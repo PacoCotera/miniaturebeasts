@@ -154,8 +154,15 @@ function place_has_unbuilt() {
   if (pieces_on) return p.run(`layout(S.exp.patch.key).feats.some((f) => ['g', 'd', 'n'].includes(f.kind))`);   // PIECES=1: only a cave's pieces are not held
   return p.run(`layout(S.exp.patch.key).feats.some((f) => f.kind !== 'b' && f.kind !== 's') || (S.exp.warm || []).some((e) => e.startsWith(S.exp.patch.key + ':'))`);
 }
+// REST=1 (rewrite-domain-rules-5): a hold at camp by day is a rest the page runs in timers, a slice each 16 ms with the keys locked. After each key the page's clock is passed until the rest has ended, then the
+// look is taken; the walk presses the check button wherever it reads "Keep still · until <part>" (NOTE=<range> already presses it on any "Keep still"). The checker runs the rewrite's slices the same way.
+const rest_on = process.env.REST === '1';
+function settle_rest() {
+  for (let n = 0; n < 40 && p.run('FX.lockUntil > 0'); n++) p.pass(400);
+}
 function next_key(s) {
   if (note_range !== '') return note_key(s);
+  if (rest_on && String(s.ok).startsWith('Keep still · until')) return 'confirm';
   const r = next();
   if (r < 0.04) return 'call';
   if (r < 0.1) {
@@ -173,7 +180,7 @@ function next_key(s) {
   return way;
 }
 
-const { start, steps } = record_loop(p, count, next_key, look);
+const { start, steps } = record_loop(p, count, next_key, look, rest_on ? settle_rest : null);
 const doc = { about: 'a step 12 replay recorded on the reference game (commit f901589fb) started from an old save, through its own act()', seed, fog_here: fog_here ? 1 : 0, storm_here: storm_here ? 1 : 0, one_plate: one_plate ? 1 : 0, no_plate: no_plate ? 1 : 0, known: known_on ? 1 : 0, note: note_range, start, presses: steps.length, left_out_checks: left_out, steps };
 writeFileSync(out, JSON.stringify(doc));
 const last = steps[steps.length - 1];

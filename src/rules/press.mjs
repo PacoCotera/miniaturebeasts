@@ -8,6 +8,7 @@ import { dark_refuses, dark_refuse } from './dark.mjs';
 import { notes_begin, notes_end } from './notes.mjs';
 import { dock_refuses } from './dock.mjs';
 import { act_mark, act_turn } from './act-turn.mjs';
+import { keep_rest_next } from './keep.mjs';
 
 // What his action was, for the creatures' hearing (rules/ease.mjs) and their notice (rules/notice.mjs): whether he stepped, at what gait,
 // from which tile; how far his Call reached (0 when he did not call); the tile a strike landed on (the place's turn writes it).
@@ -44,6 +45,13 @@ export function press_action(game, lv, action, world = null) {
   // an act that waited turned the place itself
   if (game.acts !== acts_before && game.turn_acts !== game.acts) act_turn(game, lv, world, STEP, MARK);
   if (game.presses !== before) notes_end(game);
+}
+
+// One slice of the rest at camp: still the press that began it (no notes_begin), so what the slice made joins the press's notes and the
+// box is settled again.
+export function press_rest_slice(game, lv, world) {
+  keep_rest_next(game, lv, world);
+  notes_end(game);
 }
 
 function action_run(game, lv, action, world) {

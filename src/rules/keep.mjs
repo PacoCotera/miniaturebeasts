@@ -3,17 +3,25 @@
 // The hold is one beat while any habit plays in the place; else waits until a stop, KEEP_MAX at most, the stops tested after each wait
 // in this order: her ease is not what it was when the hold began, a tell started or ended in the place, the rain over the place started
 // or stopped, the part of day changed. The plain hold is a loop inside one press: nothing of it is kept in the game.
-// Not here: the rest at camp, and the offer's hold (the next job). The reference's "the day ends" stop is not made: no wait can end
-// the walk.
+// At camp by day (keep_rest_left) the hold is a rest to the next part's first light, run in slices of KEEP_MAX: the first in the press, the
+// others one a frame (keep_rest_next, while game.rest.on), the keys waiting; a strike waiting to land and a lost plate end it too.
+// Not here: the offer's hold (the next job). The reference's "the day ends" stop is not made: no wait can end the walk.
 import { MSG_KEPT, MSG_HAB_NOTE } from '../data/codes.mjs';
-import { NOTE_PRI_PLAIN, NOTE_PRI_DAY } from '../data/day.mjs';
+import { NOTE_PRI_PLAIN, NOTE_PRI_DAY, PART_AFTERNOON, PART_FROM } from '../data/day.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { CR_MAX, ST_TELLS } from '../data/creatures.mjs';
-import { KEEP_MAX, KEEP_TEN, KEEP_EASE, KEEP_TELL, KEEP_WEATHER, KEEP_PART, KEEP_BEAT } from '../data/ease.mjs';
+import {
+  KEEP_MAX, KEEP_TEN, KEEP_EASE, KEEP_TELL, KEEP_WEATHER, KEEP_PART, KEEP_WARN, KEEP_PLATE, KEEP_BEAT, KEEP_RESTING,
+} from '../data/ease.mjs';
 import { HAB_NONE } from '../data/habit.mjs';
 import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
-import { game_here, game_note_add, game_events_clear, game_msg_clear, game_count_press } from '../state/game.mjs';
+import {
+  game_here, game_note_add, game_events_clear, game_msg_clear, game_count_press,
+} from '../state/game.mjs';
+import { strike_is_waiting } from '../state/strike.mjs';
+import { rest_begin, rest_end } from '../state/rest.mjs';
+import { end_can_send } from '../state/hold.mjs';
 import { day_part } from '../state/night.mjs';
 import { weather_rain } from '../state/weather.mjs';
 import { seen_is_seen } from './seen.mjs';
@@ -25,8 +33,8 @@ import { wait_light } from './wait.mjs';
 const tell_ids = new Int16Array(CR_MAX);
 let tell_count = 0;
 
-// What was true before the wait: her ease when the hold began, the rain over the place, the part of day.
-const before = { ease: 0, rain: 0, part: 0 };
+// What was true before the wait: her ease when the hold began, the rain over the place, the part of day, the plates held.
+const before = { ease: 0, rain: 0, part: 0, plates: 0 };
 
 function tells_take(game) {
   const place = game_here(game);
@@ -61,30 +69,75 @@ function habit_playing(game) {
   return 0;
 }
 
-// The stop after a wait, in the reference's order, or -1 to go on.
-function keep_stop(game, lv, i) {
-  if (game_here(game).cr_ease[i] !== before.ease) return KEEP_EASE;
-  if (tells_changed(game) === 1) return KEEP_TELL;
-  if (rain_now(game, lv) !== before.rain) return KEEP_WEATHER;
-  return day_part(game.spent) !== before.part ? KEEP_PART : -1;
+// The stops of a hold at camp only, after the part's: a strike waits to land (the place's, the map's or a stray), a plate was lost.
+function rest_stop(game) {
+  if (strike_is_waiting(game.strike, game.cell, 1) === 1) return KEEP_WARN;
+  return game.dock.exp_shield < before.plates ? KEEP_PLATE : -1;
 }
 
-// The hold: why it ended (KEEP_*); KEEP_BEAT for one beat while a habit plays.
-function keep_run(game, lv, places, i) {
-  if (habit_playing(game) === 1) {
-    wait_light(game, lv, places);
-    return KEEP_BEAT;
-  }
-  before.ease = game_here(game).cr_ease[i];
-  for (let count = 0; count < KEEP_MAX; count++) {
+// The stop after a wait, in the reference's order, or -1 to go on. Her ease is looked at only when the hold is on one.
+function keep_stop(game, lv, i) {
+  if (i >= 0 && game_here(game).cr_ease[i] !== before.ease) return KEEP_EASE;
+  if (tells_changed(game) === 1) return KEEP_TELL;
+  if (rain_now(game, lv) !== before.rain) return KEEP_WEATHER;
+  if (day_part(game.spent) !== before.part) return KEEP_PART;
+  return game.rest.on === 1 ? rest_stop(game) : -1;
+}
+
+// Up to `max` waits, each read before and after, until one of the stops: why it ended (KEEP_TEN at the count). `i` is the creature the
+// hold is on, or -1 for none.
+function keep_waits(game, lv, places, i, max) {
+  before.ease = i >= 0 ? game_here(game).cr_ease[i] : 0;
+  for (let count = 0; count < max; count++) {
     before.rain = rain_now(game, lv);
     before.part = day_part(game.spent);
+    before.plates = game.dock.exp_shield;
     tells_take(game);
     wait_light(game, lv, places);
     const why = keep_stop(game, lv, i);
     if (why >= 0) return why;
   }
   return KEEP_TEN;
+}
+
+// The light a hold at camp runs for: from dawn through the afternoon, to the next part of day's first light; 0 anywhere else and from dusk
+// on, where a hold is KEEP_MAX at most (the reference's restTarget).
+export function keep_rest_left(game) {
+  const part = day_part(game.spent);
+  return end_can_send(game) === 1 && part <= PART_AFTERNOON ? PART_FROM[part + 1] - game.spent : 0;
+}
+
+// One slice of the rest at camp: up to KEEP_MAX waits of what is left. KEEP_RESTING while light is left and no stop came, else why the
+// rest ended (and it is over).
+function keep_rest_slice(game, lv, places) {
+  const left = game.rest.left - (game.spent - game.rest.from);
+  const why = keep_waits(game, lv, places, game.rest.slot, Math.min(KEEP_MAX, left));
+  if (why === KEEP_TEN && left > KEEP_MAX) return KEEP_RESTING;
+  rest_end(game.rest);
+  return why;
+}
+
+// The hold: why it ended (KEEP_*); KEEP_BEAT for one beat while a habit plays; KEEP_RESTING when it is a rest at camp with slices to run.
+function keep_run(game, lv, places, i) {
+  if (habit_playing(game) === 1) {
+    wait_light(game, lv, places);
+    return KEEP_BEAT;
+  }
+  const left = keep_rest_left(game);
+  if (left === 0) return keep_waits(game, lv, places, i, KEEP_MAX);
+  rest_begin(game.rest, game.spent, i, left);
+  return keep_rest_slice(game, lv, places);
+}
+
+// The hold's line, once it has ended: a beat says nothing, and a rest with slices to run says it when it ends.
+function keep_say(game, why) {
+  if (why === KEEP_BEAT || why === KEEP_RESTING) return;
+  game_note_add(game, { kind: MSG_KEPT, a: why, b: 0, pri: NOTE_PRI_PLAIN, age: 0 });
+}
+
+// The rest at camp goes on by one slice (the frame asks for it while game.rest.on): the hold's line when it ends.
+export function keep_rest_next(game, lv, places) {
+  keep_say(game, keep_rest_slice(game, lv, places));
 }
 
 // A note is written first when she keeps a routine, is not hiding, his hand holds no fruit, the place is no cave, and her tile is seen
@@ -103,7 +156,6 @@ export function keep_still(game, lv, places, i) {
   game_msg_clear(game);
   game_count_press(game);
   const noted = note_allowed(game, lv, i) === 1 ? note_take(game, lv, places, i) : 0;
-  const why = keep_run(game, lv, places, i);
-  if (why !== KEEP_BEAT) game_note_add(game, { kind: MSG_KEPT, a: why, b: 0, pri: NOTE_PRI_PLAIN, age: 0 });
+  keep_say(game, keep_run(game, lv, places, i));
   if (noted !== 0) game_note_add(game, { kind: MSG_HAB_NOTE, a: id, b: noted, pri: NOTE_PRI_DAY, age: 0 });
 }

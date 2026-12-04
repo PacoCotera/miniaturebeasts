@@ -4,7 +4,7 @@
 import { DIR_DX, DIR_DY, FEAT_BUSH } from '../data/walk.mjs';
 import {
   EV_TOOK, CHECK_NONE, CHECK_PUT_DOWN, CHECK_PICK, CHECK_VEILED, CHECK_FULL, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD,
-  CHECK_DIG_POD, CHECK_OFFER, CHECK_KEEP, CHECK_BRING_FRUIT,
+  CHECK_DIG_POD, CHECK_OFFER, CHECK_KEEP, CHECK_KEEP_TO, CHECK_BRING_FRUIT,
   CHECK_TAKE_HER, CHECK_ONE_SLEEPER, CHECK_READ_PRINTS, MSG_TOOK_FRUIT,
 } from '../data/codes.mjs';
 import {
@@ -143,7 +143,7 @@ export function finds_confirm(game, lv, world = null) {
     return;
   }
   if (idle_confirm(game, lv, action, world)) return;   // keep still, or turn to face a thing: rules/idle.mjs
-  if (action === CHECK_KEEP) {   // keeping still on a creature: the note, then the hold (every light is spent inside)
+  if (action === CHECK_KEEP || action === CHECK_KEEP_TO) {   // keeping still: the note, then the hold
     keep_still(game, lv, world, check_label_slot());
     return;
   }

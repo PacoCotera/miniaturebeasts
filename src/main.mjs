@@ -1,7 +1,7 @@
 // Boot, the frame loop and one press: input, then one rule, then what it made to the view. The game is written to the page's storage after
 // every action, taken up again when the page loads, and an old save of his can be opened from a file.
 import { CARD_W, CARD_H } from './data/cards.mjs';
-import { ACT_UP, ACT_RIGHT, ACT_CONFIRM, ACT_DOCK, ACT_LIFT, MSG_NONE, MSG_TEACH_FRUIT, MSG_TEACH_GO } from './data/codes.mjs';
+import { ACT_UP, ACT_RIGHT, ACT_CONFIRM, ACT_REST, ACT_DOCK, ACT_LIFT, MSG_NONE, MSG_TEACH_FRUIT, MSG_TEACH_GO } from './data/codes.mjs';
 import { PHASE_PLACE, MAP_CELLS } from './data/expedition.mjs';
 import { LOAD_OK, LOAD_ERR_NOT_BAKED, LOAD_ERR_NOT_HELD, LOAD_PART_PLACES } from './data/load.mjs';
 import { SAVE_OK, SAVE_ERR_NEWER, SAVE_ERR_RESET } from './data/save-limits.mjs';
@@ -219,10 +219,14 @@ function key_taken(key, action) {
 // open, the pad moves its brackets. Back opens the menu (End expedition, the Case), and closes whatever is open (main-keys.mjs).
 function on_key(key) {
   const action = keys_action(key);
-  if (action === 0 || fx_keys_wait(platform_now()) === 1 || key_taken(key, action) === 1) return;   // a plate lost: keys wait
+  if (action === 0 || fx_keys_wait(play.game, platform_now()) === 1 || key_taken(key, action) === 1) return;   // keys wait
   pan_release(pan, platform_now());   // another key ends the edge peek (it eases back), then acts as usual
-  const spent = play.game.spent;
-  const days = play.game.days;
+  press_run(action);
+}
+
+// The action goes to its rule and what it made to the view. A rest at camp's next slice is such an action too, one a frame (ACT_REST).
+function press_run(action) {
+  const { spent, days } = play.game;
   fx_before_press(play.game, far);
   if (screen_press(play.game, play.held, loaded.realm, action) === PRESS_NEW_WORLD) { menu_new_world(); return; }
   fx_press(play.game, play.game.slot >= 0 ? play.held.lv[play.game.slot] : null, platform_now(), 1 - platform_reduced_motion());
@@ -265,13 +269,13 @@ function land_resume(key) {
 // as a press every time.
 function arrow_step(key, mode) {
   if (boot_active() === 1) { on_key(key); return 0; }   // a screen of main-boot.mjs is up: the arrow is a press it refuses
-  if (!play.ready || play.peeking || fx_keys_wait(platform_now()) === 1) return 0;   // the keys wait after a plate lost
+  if (!play.ready || play.peeking || fx_keys_wait(play.game, platform_now()) === 1) return 0;  
   const watch = hold_can();
   const start = { cell: play.game.cell, x: play.game.x, y: play.game.y };
   if (watch === 1) scene.walk = mode;
   game_set_gait(play.game, mode);   // a tapped arrow creeps, a held arrow's repeat walks: the louder step (rules/ease.mjs)
   on_key(key);
-  if (card_is_up() === 1 || fx_keys_wait(platform_now()) === 1) return 0;   // a card came up, or a plate was lost: the held arrow stops
+  if (card_is_up() === 1 || fx_keys_wait(play.game, platform_now()) === 1) return 0;   // a card came up or keys wait: it stops
   return watch === 0 ? 1 : walk_after(key, start);
 }
 
@@ -473,6 +477,7 @@ async function boot() {
   platform_frames((now) => {
     boot_frame(now);
     if (play.ready) {
+      if (play.game.rest.on === 1) press_run(ACT_REST);
       fx_tally(play.game, now, 1 - platform_reduced_motion(), cargo_is_end());
       if (cargo_is_end() === 1 && end_tally_running(now) === 1) view_redraw();
       else if (fx_frame(play.game, now, 1 - platform_reduced_motion(), fx_world()) === 1) view_redraw();

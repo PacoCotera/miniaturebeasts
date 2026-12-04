@@ -137,6 +137,11 @@ export function strike_hit_set(strike, acts) {
   strike.hits += 1;
 }
 
+// Does a strike wait to land: the place's own at `cell` (`in_place` 1; the map has none), the map's, or the stray (isWarned).
+export function strike_is_waiting(strike, cell, in_place) {
+  return (in_place === 1 && strike.ps_on[cell] !== 0) || strike.ms_on !== 0 || strike.stray_on !== 0 ? 1 : 0;
+}
+
 // The tile of the place `cell` its own warned strike is aimed at: 1 with out.x and out.y filled, else 0.
 export function strike_warned_tile(strike, cell, out) {
   if (strike.ps_on[cell] === 0) return 0;

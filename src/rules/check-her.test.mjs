@@ -6,14 +6,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { check_label, check_label_slot } from './check-her.mjs';
 import { front_new, FRONT_NONE, FRONT_LOIKA } from './front.mjs';
-import { game_new, game_here, game_set_pos, game_set_cell, game_set_carry } from '../state/game.mjs';
+import {
+  game_new, game_here, game_set_pos, game_set_cell, game_set_carry, game_set_phase, game_set_out, game_light_spend,
+} from '../state/game.mjs';
 import { night_met_add, night_fed_add } from '../state/night.mjs';
 import { dock_known_add } from '../state/dock.mjs';
 import { sites_new } from '../state/sites.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
-import { MAP_W } from '../data/expedition.mjs';
-import { CHECK_NONE, CHECK_STILL, CHECK_KEEP, CHECK_OFFER, CHECK_UNKNOWN, CHECK_HER_NAME, CHECK_BRING_FRUIT } from '../data/codes.mjs';
+import { MAP_W, PHASE_PLACE } from '../data/expedition.mjs';
+import {
+  CHECK_NONE, CHECK_STILL, CHECK_KEEP, CHECK_KEEP_TO, CHECK_OFFER, CHECK_UNKNOWN, CHECK_HER_NAME, CHECK_BRING_FRUIT,
+} from '../data/codes.mjs';
 import { game_cr_add } from '../state/creature.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 
@@ -44,6 +48,20 @@ test('in front, hands free: keep still, and the amber corners belong to her plac
   const s = scene(1, 1);
   assert.equal(check_label(s.game, s.lv, s.front, CHECK_NONE), CHECK_KEEP);
   assert.equal(check_label_slot(), 0);
+});
+
+test('at camp by day the hold reads "until <part>"; from dusk on, and the plain idle button, never', () => {
+  const s = scene(1, 1);
+  game_set_phase(s.game, PHASE_PLACE);
+  game_set_out(s.game, s.game.cell, 0);
+  assert.equal(check_label(s.game, s.lv, s.front, CHECK_NONE), CHECK_KEEP_TO);
+  assert.equal(check_label(s.game, s.lv, { ...s.front, kind: FRONT_NONE }, CHECK_STILL), CHECK_KEEP_TO);   // the nearest known one at camp
+  game_light_spend(s.game, 520);
+  assert.equal(check_label(s.game, s.lv, s.front, CHECK_NONE), CHECK_KEEP);
+  const lone = scene(1, 0);
+  game_set_phase(lone.game, PHASE_PLACE);
+  game_set_out(lone.game, lone.game.cell, 0);
+  assert.equal(check_label(lone.game, lone.lv, { ...lone.front, kind: FRONT_NONE }, CHECK_STILL), CHECK_STILL);   // nobody to hold on
 });
 
 test('in front with fruit in the hand: offer fruit; once fed today keep still instead', () => {

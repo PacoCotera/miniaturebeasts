@@ -7,9 +7,12 @@
 // nearest known one within ten when the button would only wait.
 // Reads the game; writes nothing. Not here: the rows of a creature that keeps no routine and whose kind is known ("Watch, or Call",
 // "Doesn't eat fruit", "Offer fruit · <kind>": the next species jobs), the idle word's "a creature near has noticed him" (it reads her
-// alert state), the storm line of the shake habit (the rewrite does not play it), and the rest at camp's "until <part>" and the offer's
-// hold (rewrite-habit-note-3): fruit in hand facing one who is not grazing is offered at once.
-import { CHECK_NONE, CHECK_STILL, CHECK_KEEP, CHECK_OFFER, CHECK_HER_NAME, CHECK_UNKNOWN, CHECK_BRING_FRUIT } from '../data/codes.mjs';
+// alert state), the storm line of the shake habit (the rewrite does not play it), and the offer's hold (rewrite-habit-note-3): fruit in
+// hand facing one who is not grazing is offered at once. At camp by day a Keep still reads "until <part>" (CHECK_KEEP_TO); the idle
+// button with nobody to hold on never does.
+import {
+  CHECK_NONE, CHECK_STILL, CHECK_KEEP, CHECK_KEEP_TO, CHECK_OFFER, CHECK_HER_NAME, CHECK_UNKNOWN, CHECK_BRING_FRUIT,
+} from '../data/codes.mjs';
 import { SP_FLAGS, SPF_ROUTINE, SPF_EATS } from '../data/species.mjs';
 import { EASE_GONE } from '../data/ease.mjs';
 import { HAB_NONE } from '../data/habit.mjs';
@@ -18,6 +21,7 @@ import { game_here } from '../state/game.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { night_is_named } from '../state/night.mjs';
 import { cheb } from './cheb.mjs';
+import { keep_rest_left } from './keep.mjs';
 import { habit_asleep } from './habit.mjs';
 import { creatures_rt_part } from './creatures.mjs';
 import { seen_is_seen } from './seen.mjs';
@@ -35,9 +39,10 @@ export function check_label_slot() {
   return slot;
 }
 
-function keep(i) {
+// Keep still on creature `i`: at camp by day the hold runs to the next part of day, and the label says so.
+function keep(game, i) {
   slot = i;
-  return CHECK_KEEP;
+  return keep_rest_left(game) > 0 ? CHECK_KEEP_TO : CHECK_KEEP;
 }
 
 function routine(place, i) {
@@ -92,7 +97,7 @@ function her_nearest(game, lv) {
 // Fruit in the hand, facing one who keeps a routine and eats, in view: Keep still when she plays a habit, is asleep or was fed today (there
 // is nothing to offer), else Offer fruit.
 function her_fruit(game, place, i) {
-  if (playing_or_asleep(game, place, i) || game.night.fed[place.cr_id[i]] !== 0) return keep(i);
+  if (playing_or_asleep(game, place, i) || game.night.fed[place.cr_id[i]] !== 0) return keep(game, i);
   slot = i;
   return CHECK_OFFER;
 }
@@ -111,7 +116,7 @@ function her_rest(game, place, i, known) {
 function her_front(game, place, i) {
   const routined = routine(place, i);
   const known = dock_known_has(game.dock, place.cr_sp[i]) === 1;
-  if ((routined || !known) && game.carry === 0 && at_ease_in_sight(game, place, i)) return keep(i);
+  if ((routined || !known) && game.carry === 0 && at_ease_in_sight(game, place, i)) return keep(game, i);
   if (!routined && !known) return CHECK_UNKNOWN;
   return her_fed(game, place, i, known);
 }
@@ -128,10 +133,10 @@ export function check_label(game, lv, front, other) {
   slot = -1;
   if (front.kind === FRONT_LOIKA) return her_front(game, game_here(game), front.slot);
   const playing = front.kind === FRONT_NONE ? her_playing(game, lv) : -1;
-  if (playing >= 0) return keep(playing);
+  if (playing >= 0) return keep(game, playing);
   if (game.carry !== 0) return other;
   const near = her_near(game, lv, front, other);
-  return near >= 0 ? keep(near) : other;
+  return near >= 0 ? keep(game, near) : other;
 }
 
 // With hands free and no creature in front: the one whose prints are read beside him or by a tuft in front, else, when the button would

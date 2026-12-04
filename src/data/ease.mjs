@@ -66,10 +66,14 @@ export const EASE_WORD_FED = 5;
 
 // Keeping still (rules/keep.mjs): the most light one hold spends, and why a hold ended (the reference's holdRun). A beat is a hold that
 // ran one wait while a habit played in the place: it says nothing of its own. "The day ends" is not here: no wait can end the walk.
+// A warned strike and a lost plate end a hold at camp only. KEEP_RESTING is not an ending: a rest at camp has slices to run yet.
 export const KEEP_MAX = 10;
 export const KEEP_TEN = 0;
 export const KEEP_EASE = 1;
 export const KEEP_TELL = 2;
 export const KEEP_WEATHER = 3;
 export const KEEP_PART = 4;
-export const KEEP_BEAT = 5;
+export const KEEP_WARN = 5;
+export const KEEP_PLATE = 6;
+export const KEEP_BEAT = 7;
+export const KEEP_RESTING = 8;

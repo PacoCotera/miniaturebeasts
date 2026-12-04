@@ -10,11 +10,14 @@ export const WORD_HEAR_CREEP = ['creep unheard', 'creep heard'];
 export const WORD_HEAR_WALK = ['walk unheard', 'walk heard'];
 
 // The line a hold ends on, by KEEP_* why (data/ease.mjs; the reference's WORDS.ease.hold less the beat, which says nothing, and the
-// two the rewrite cannot reach: the day ends, and the rest at camp's two).
+// one the rewrite cannot reach: the day ends).
 export const WORD_KEPT = [
   'Kept still · ten light gone', 'Kept still · its ease changed', 'Kept still · something is starting', 'Kept still · the weather turned',
-  'Kept still · the day turned',
+  'Kept still · the day turned', 'Kept still · lightning is warned', 'Kept still · a plate was lost',
 ];
+
+// The check button's label at camp by day: the part of day the hold runs to follows (the reference's WORDS.ease.keepTo).
+export const WORD_KEEP_TO = 'Keep still · until ';
 
 // The check button facing a creature it has no hold for: a kind he has not met, and a kind he has met with nothing in the hand (the
 // reference's patchAction :2881-2893); the line the second says when pressed, round the kind's name.

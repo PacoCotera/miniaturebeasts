@@ -16,7 +16,8 @@ export const ACT_CASE = 7;        // open or shut the Case (the Cargo screen)
 export const ACT_BACK = 8;        // leave the Case, the sealed screen
 export const ACT_DOCK = 9;        // the page's Dock control: the Companion is seated at the Station (not a device key)
 export const ACT_LIFT = 10;       // the page's Dock control again: lifted out
-export const ACT_COUNT = 11;
+export const ACT_REST = 11;        // the rest at camp's next slice: a frame's press, never a key (main.mjs asks while game.rest.on)
+export const ACT_COUNT = 12;
 
 // ---- Events: what a press made, read by tests and by the screen
 export const EV_NONE = 0;
@@ -102,7 +103,8 @@ export const CHECK_KEEP = 34;         // "Keep still" about a creature: a hold o
 export const CHECK_HER_NAME = 35;     // a named one of a kind not yet known, bolted: "Bracken · a wild Loika"; nothing is spent
 export const CHECK_UNKNOWN = 36;      // a creature of a kind not known, no hold to offer: "Unknown creature"; nothing is spent
 export const CHECK_BRING_FRUIT = 37;  // a known kind in front, nothing in the hand: "Bring fruit, or Call"; a line, no light
-export const CHECK_COUNT = 38;
+export const CHECK_KEEP_TO = 38;      // "Keep still · until midday": the same hold at camp by day, which runs to the next part of day
+export const CHECK_COUNT = 39;
 
 // ---- The goal line, the hint under the top bar (the reference's goalLine on the first walk)
 export const GOAL_NONE = 0;

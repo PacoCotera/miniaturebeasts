@@ -3,7 +3,7 @@
 // entryPoint and crossEdge, in whole numbers. Writes only through state/; events out: EV_SET_OUT, EV_ENTERED, EV_CROSSED.
 import { DIR_UP, DIR_LEFT, DIR_RIGHT, WHY_EDGE } from '../data/walk.mjs';
 import {
-  ACT_CALL, ACT_CONFIRM, EV_REFUSED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, CHECK_SET_OUT, CHECK_LIFT,
+  ACT_CALL, ACT_CONFIRM, ACT_REST, EV_REFUSED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, CHECK_SET_OUT, CHECK_LIFT,
   CHECK_ENTER, MSG_NONE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE, MSG_DOCK_TEACH, MSG_TEACH_GO,
 } from '../data/codes.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
@@ -29,7 +29,7 @@ import { dark_check, dark_refuses, dark_refuse, dark_arrive } from './dark.mjs';
 import { sight_call_reach } from '../state/night.mjs';
 import { moment_clear } from '../state/moment.mjs';
 import { game_cr_storms_clear } from '../state/creature-turn.mjs';
-import { press_action } from './press.mjs';
+import { press_action, press_rest_slice } from './press.mjs';
 import { dock_refuses, dock_expedition_out } from './dock.mjs';
 import { dock_pods_place } from './dock-return.mjs';
 import { status_fill, status_clock, goal_fill } from './status.mjs';
@@ -278,6 +278,7 @@ function screen_press(game, world, action) {
   const lv = world.lv[game.slot];
   if (dir >= 0 && walk_check(lv, game.x, game.y, dir) === WHY_EDGE) { cross_edge(game, world, dir); return; }
   const reach = sight_call_reach(game);
-  press_action(game, lv, action, world);
+  if (action === ACT_REST) press_rest_slice(game, lv, world);   // the next slice of a rest at camp: the press that began it goes on
+  else press_action(game, lv, action, world);
   if (action === ACT_CALL) call_next_door(game, world, reach);
 }

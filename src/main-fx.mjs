@@ -116,9 +116,9 @@ export function fx_flash() {
   return fxs.fx.flash_at >= 0 ? 1 : 0;
 }
 
-// 1 while the keys wait on a plate lost (a held walk has stopped on it: main.mjs arrow_step).
-export function fx_keys_wait(now) {
-  return now < fxs.lock_until ? 1 : 0;
+// 1 while the keys wait: on a plate lost (a held walk has stopped on it: main.mjs arrow_step), and while a rest at camp has slices to run.
+export function fx_keys_wait(game, now) {
+  return now < fxs.lock_until || game.rest.on === 1 ? 1 : 0;
 }
 
 // A key for what turns on a beat in the place, never every frame: the wild ones' idle bobs and the aimed tile's blink (0 to 2, the low

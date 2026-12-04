@@ -1,0 +1,133 @@
+// Unit tests of the rest at camp (rules/keep.mjs): at the flag by day a hold is a rest to the next part of day's first light, run in
+// slices of KEEP_MAX (the first in the press, the others by keep_rest_next); a warned strike and a lost plate end it; from dusk on, and
+// away from the flag, a hold is ten. Made-up open places.
+// Run: node --test src/rules/keep-rest.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { keep_still, keep_rest_left, keep_rest_next } from './keep.mjs';
+import { press_rest_slice } from './press.mjs';
+import {
+  game_new, game_set_pos, game_set_cell, game_set_phase, game_set_out, game_light_spend, game_notes_reset, game_set_carry,
+} from '../state/game.mjs';
+import { night_met_add } from '../state/night.mjs';
+import { sites_new } from '../state/sites.mjs';
+import { strike_ms_set } from '../state/strike.mjs';
+import { place_hand } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
+import { MAP_W, PHASE_PLACE } from '../data/expedition.mjs';
+import { SLOT_BED, SLOT_N, NO_SITE, TILE_KEY, RT_MORNING } from '../data/creatures.mjs';
+import { KEEP_MAX, KEEP_TEN, KEEP_PART, KEEP_WARN } from '../data/ease.mjs';
+import { MSG_KEPT } from '../data/codes.mjs';
+import { game_cr_add, game_cr_haunts } from '../state/creature.mjs';
+import { game_cr_go } from '../state/creature-turn.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
+import { keep_line } from '../ui/keep-lines.mjs';
+import { lines_check } from '../ui/lines.mjs';
+import { status_new } from './status.mjs';
+import { CHECK_KEEP_TO } from '../data/codes.mjs';
+
+const blocked = Uint8Array.from([0, 1]);
+const ID = 8;
+const CELL = 3 * MAP_W + 8;
+
+// A named Loika asleep nowhere near (11 tiles off), the explorer at the flag's place in the cell the expedition set out from, the clock
+// at `spent`; hands full, so no note is written. `at_flag` 0 puts the flag in another cell.
+function scene(spent, at_flag = 1) {
+  const game = game_new();
+  game_set_cell(game, CELL, 0);
+  game_set_phase(game, PHASE_PLACE);
+  game_set_out(game, at_flag === 1 ? CELL : CELL + 1, 0);
+  game_set_pos(game, 16, 5);
+  game_light_spend(game, spent);
+  game_set_carry(game, 1);
+  const i = game_cr_add(game, cr_spec({ id: ID, x: 5, y: 5, wary: 50, drive: 60 }));
+  for (let slot = 0; slot < SLOT_N; slot++) game_cr_haunts(game, i, slot, slot === SLOT_BED ? 0 : NO_SITE);
+  game_cr_go(game, i, RT_MORNING, 5 * TILE_KEY + 5);
+  night_met_add(game.night, ID, 1);
+  const lv = level_make(place_hand(20, 16), blocked);
+  lv.veilable.fill(0);
+  lv.cw = {
+    seed: 1, sites: sites_new(), field_n: 0, field_key: new Int16Array(40), field: [], shut: new Uint8Array(20 * 16),
+    scratch: new Int16Array(20 * 16), loika_n: 0, loika_id: new Int16Array(12),
+  };
+  game_notes_reset(game);
+  return { game, lv, i };
+}
+const kinds = (game) => Array.from(game.note_kind.subarray(0, game.note_n));
+const why_of = (game) => game.note_a[kinds(game).indexOf(MSG_KEPT)];
+
+// The rest goes on one slice at a time, as the frame asks, until it is over; how many slices ran after the first.
+function run_out(s) {
+  let slices = 0;
+  while (s.game.rest.on === 1) { keep_rest_next(s.game, s.lv, null); slices += 1; }
+  return slices;
+}
+
+test('the light a hold at camp runs for: to the next part from dawn through the afternoon, none from dusk on or away from the flag', () => {
+  assert.equal(keep_rest_left(scene(0).game), 50);
+  assert.equal(keep_rest_left(scene(100).game), 100);
+  assert.equal(keep_rest_left(scene(349).game), 1);
+  assert.equal(keep_rest_left(scene(499).game), 1);
+  assert.equal(keep_rest_left(scene(500).game), 0);
+  assert.equal(keep_rest_left(scene(560).game), 0);
+  assert.equal(keep_rest_left(scene(100, 0).game), 0);
+});
+
+test('at camp by day the hold rests to the next part: a first slice in the press, the others a frame each, the line when it ends', () => {
+  const s = scene(100);
+  keep_still(s.game, s.lv, null, s.i);
+  assert.equal(s.game.spent, 100 + KEEP_MAX);
+  assert.equal(s.game.rest.on, 1);
+  assert.equal(kinds(s.game).includes(MSG_KEPT), false);   // it says so when it ends
+  assert.equal(run_out(s), 9);
+  assert.equal(s.game.spent, 200);   // the next part's first light
+  assert.equal(why_of(s.game), KEEP_PART);
+  assert.equal(keep_line({ msg_a: KEEP_PART }), 'Kept still · the day turned');
+  assert.equal(s.game.presses, 1);   // one press, whatever its slices
+});
+
+test('a rest of ten light or less is one slice and is over in the press', () => {
+  const s = scene(192);
+  keep_still(s.game, s.lv, null, s.i);
+  assert.equal(s.game.spent, 200);
+  assert.equal(s.game.rest.on, 0);
+  assert.equal(why_of(s.game), KEEP_PART);
+});
+
+test('a warned strike ends the rest at its first slice', () => {
+  const s = scene(100);
+  strike_ms_set(s.game.strike, CELL, 99999);
+  keep_still(s.game, s.lv, null, s.i);
+  assert.equal(s.game.rest.on, 0);
+  assert.equal(s.game.spent, 101);
+  assert.equal(why_of(s.game), KEEP_WARN);
+  assert.equal(keep_line({ msg_a: why_of(s.game) }), 'Kept still · lightning is warned');
+});
+
+test('away from the flag a hold is ten light as before', () => {
+  const s = scene(100, 0);
+  keep_still(s.game, s.lv, null, s.i);
+  assert.equal(s.game.rest.on, 0);
+  assert.equal(s.game.spent, 100 + KEEP_MAX);
+  assert.equal(why_of(s.game), KEEP_TEN);
+});
+
+test('from dusk on a hold is no rest: at most ten light, over in the press', () => {
+  const s = scene(505);
+  keep_still(s.game, s.lv, null, s.i);
+  assert.equal(s.game.rest.on, 0);
+  assert.ok(s.game.spent <= 505 + KEEP_MAX);
+});
+
+test('each slice settles the box: the hold\'s line is the message when the rest ends', () => {
+  const s = scene(100);
+  keep_still(s.game, s.lv, null, s.i);
+  while (s.game.rest.on === 1) press_rest_slice(s.game, s.lv, null);
+  assert.equal(s.game.msg_kind, MSG_KEPT);
+  assert.equal(s.game.msg_a, KEEP_PART);
+});
+
+test('the check button reads "Keep still · until <part>" at camp', () => {
+  const st = { ...status_new(), check: CHECK_KEEP_TO, part: 2 };
+  assert.equal(lines_check(st), 'Keep still · until afternoon');
+});
