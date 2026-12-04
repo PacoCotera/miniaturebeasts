@@ -71,7 +71,7 @@ function feats_hold(game, lv) {
   }
 }
 
-// The lines of the place of `slot`, the cell the game stands in (g.cell), made again: the last visit's come off, the closed ways in of
+// The lines of the place of `slot`, the cell the game stands in (game.cell), made again: the last visit's come off, the closed ways in of
 // now go on.
 export function lines_apply(game, world, slot) {
   const lv = world.lv[slot];

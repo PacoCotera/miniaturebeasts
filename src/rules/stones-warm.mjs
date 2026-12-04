@@ -3,7 +3,7 @@
 // save from before its reach was aboard); the world turn does not choose again, it makes the turn after the expedition and the next
 // set-out chooses anew. It reads the stones of every place of the reach from the baked record (state/stones.mjs, the far ones too) and
 // what the held places keep of them (state/pieces.mjs), and writes only the warm lists of the places (piece_warm_add, piece_warm_clear)
-// and a stone's warmed turn (piece_set_ws). A place he entered on the last expedition (g.place[].last_in, the reference's S.lastEntered)
+// and a stone's warmed turn (piece_set_ws). A place he entered on the last expedition (game.place[].last_in, the reference's S.lastEntered)
 // is no candidate.
 import { MAP_CELLS, MAP_W } from '../data/expedition.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
@@ -86,7 +86,7 @@ function cell_in_reach(realm, cell) {
 }
 
 // Where the stones of the place of `cell` lie in the record's lists, as out.from and out.to (exclusive): those of the fit in force
-// at a set-out from g.start_cell with the Probe's range.
+// at a set-out from game.start_cell with the Probe's range.
 export function stones_fit_range(game, world, cell, out) {
   const stones = world.stones;
   for (let k = 0; k < 4; k++) KIND[k] = stones.sides[cell * 4 + k];

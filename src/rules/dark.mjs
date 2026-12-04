@@ -41,7 +41,7 @@ function pod_or_loika_at(pl, x, y) {
   return 0;
 }
 
-// Does the set piece `s` of the level's list (one held out under a line too) lie on tile (x, y)? A slab lies where it was pushed to.
+// Does the set piece `feature` of the level's list (one held out under a line too) lie on tile (x, y)? A slab lies where it was pushed to.
 function piece_holds(lv, pl, feature, x, y) {
   if (lv.feat_kind[feature] === 0 && lv.feat_held[feature] === 0) return 0;
   const slab = lv.feat_kind[feature] === FEAT_SLAB;
@@ -146,7 +146,7 @@ export function dark_refuse(game, on_map) {
   say(game, MSG_DARK_REFUSE, NOTE_PRI_DAY, on_map);
 }
 
-// He came down into the place of g.cell: if it holds the skull, the skull is cleared and the box says the pods lie here (clearSkull :2454).
+// He came down into the place of game.cell: if it holds the skull, the skull is cleared and the box says the pods lie here (clearSkull :2454).
 export function dark_arrive(game) {
   if (game.cell < 0 || game.cell >= MAP_CELLS || strike_skull_at(game.strike, game.cell) === 0) return;
   strike_skull_clear(game.strike, game.cell);

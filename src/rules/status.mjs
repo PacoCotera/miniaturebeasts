@@ -56,7 +56,7 @@ const faced = front_new();
 
 export function status_new() {
   return {
-    // the game's name numbers by Loika id: status_fill points it at g.night.name_no (read only), no copy
+    // the game's name numbers by Loika id: status_fill points it at game.night.name_no (read only), no copy
     names: new Uint8Array(ID_MAX),
     dark: 0,                                   // 1 while the Probe is dark: the bottom line's middle starts "Probe dark" (ui/lines.mjs)
     check: 0, check_a: 0, goal: 0, goal_id: 0, send: 0, front: -1, left: 0, way: 0, walked: 0, carry: 0, msg_kind: 0, msg_a: 0, msg_b: 0,
