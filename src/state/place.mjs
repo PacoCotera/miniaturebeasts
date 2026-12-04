@@ -1,6 +1,6 @@
-// What the game keeps of each place, in one record a place: g.place[cell] (state/game.mjs), one more than there are cells, the last for "no
+// What the game keeps of each place, in one record a place: game.place[cell] (state/game.mjs), one more than there are cells, the last for "no
 // place" (before a place is entered). Every per-place fact lives here and nowhere else; the rules read the place the explorer stands in
-// through game_here(g), which is g.place[g.slot]. A place's slot is its realm cell, so the save (by cell) and the game agree. The writers
+// through game_here(game), which is game.place[game.slot]. A place's slot is its realm cell, so the save (by cell) and the game agree. The writers
 // are named beside the fields in state/game.mjs, state/hold.mjs (slabs, pods), state/creature.mjs, state/fruit.mjs, state/pieces.mjs and
 // state/restore.mjs (a record taken up).
 import { FEAT_MAX, PLACE_MAX_H } from '../data/walk.mjs';

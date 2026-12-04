@@ -65,7 +65,7 @@ function stone_pic(art, sc, feature_i) {
   const charged = stone_charge(sc.lv, pieces, feature_i) > 0;
   const small = !charged && stone_body(sc.pz, sc.lv, sc.g.cell, feature_i) === 1 ? art.small_b : art.small;
   if (charged) return small.charged[sc.motion ? Math.floor(sc.now / PIECE_CHARGED_MS) % 2 : 0];
-  if (stone_warm(sc.lv, pieces, feature_i, sc.lv.feat_id[feature_i], turn, 0) === 0) return small.plain;
+  if (stone_warm(sc.lv, pieces, { slot: feature_i, id: sc.lv.feat_id[feature_i], cave: 0 }, turn) === 0) return small.plain;
   if (!sc.motion) return small.still;
   return small.warm[pieces.wseen[feature_i] !== turn ? Math.floor((sc.now * PIECE_BLINK_PER_5S) / 5000) % 2 : 0];
 }

@@ -40,8 +40,8 @@ function broken() {
   g.exp_n = 2;
   strike_set_out(g);
   for (let i = 0; i < 5; i++) game_act(g);
-  hold_pod_put_her(g.hold, 0, 1, HOW_GROUND, 0, NO_LOIKA, 0, 0);
-  hold_pod_put_her(g.hold, 1, 2, HOW_GROUND, 0, NO_LOIKA, 0, 0);
+  hold_pod_put_her(g.hold, 0, { ground: 1, how: HOW_GROUND, day: 0, loika: NO_LOIKA, bx: 0, by: 0 });
+  hold_pod_put_her(g.hold, 1, { ground: 2, how: HOW_GROUND, day: 0, loika: NO_LOIKA, bx: 0, by: 0 });
   hold_set_mat(g.hold, 0, 3);
   hold_set_mat(g.hold, 2, 2);
   return g;

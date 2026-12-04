@@ -53,7 +53,9 @@ if (!doc.start.wx) {   // a recording without the weather (WEATHER unset) has th
   g.exp_n = converted.record.exp_own_n;   // and what it hashes with is the expedition's own number (ex.n: the creatures' places and their ready draw); an old save may carry another expN
 }
 
-if (doc.fog_here) weather_bank_set(g.weather, (g.cell % MAP_W) + 0.5, ((g.cell / MAP_W) | 0) + 0.5, 0, 0, 0);   // the recording's head says the bank sits over him (FOG_HERE=1): the same bank, standing still
+if (doc.fog_here) weather_bank_set(g.weather, {
+  x: (g.cell % MAP_W) + 0.5, y: ((g.cell / MAP_W) | 0) + 0.5, dx: 0, dy: 0, at: 0,
+});   // the recording's head says the bank sits over him (FOG_HERE=1): the same bank, standing still
 if (doc.storm_here) {   // the recording's head says the band stands over him (STORM_HERE=1): the same band, no bank, no hit yet
   const trip_was = g.weather.trip;
   weather_clear(g.weather);

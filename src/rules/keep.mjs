@@ -104,6 +104,6 @@ export function keep_still(game, lv, places, i) {
   game_count_press(game);
   const noted = note_allowed(game, lv, i) === 1 ? note_take(game, lv, places, i) : 0;
   const why = keep_run(game, lv, places, i);
-  if (why !== KEEP_BEAT) game_note_add(game, MSG_KEPT, why, 0, NOTE_PRI_PLAIN, 0);
-  if (noted !== 0) game_note_add(game, MSG_HAB_NOTE, id, noted, NOTE_PRI_DAY, 0);
+  if (why !== KEEP_BEAT) game_note_add(game, { kind: MSG_KEPT, a: why, b: 0, pri: NOTE_PRI_PLAIN, age: 0 });
+  if (noted !== 0) game_note_add(game, { kind: MSG_HAB_NOTE, a: id, b: noted, pri: NOTE_PRI_DAY, age: 0 });
 }

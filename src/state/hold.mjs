@@ -73,17 +73,17 @@ export function hold_pod_set_bur(hold, at, bur) {
   hold.pod_bur[at] = bur;
 }
 
-// A pod joins the case at place `at`; `loika` is the sleeper whose pod it is (NO_LOIKA for any other), bx and by the tile of her bed. Its
-// id and genome seed are set apart (hold_pod_set_id): until then it has none.
-export function hold_pod_put_her(hold, at, ground, how, day, loika, bx, by) {
+// A pod joins the case at place `at`: `pod` is { ground, how, day, loika, bx, by }; `loika` is the sleeper whose pod it is (NO_LOIKA for
+// any other), bx and by the tile of her bed. Its id and genome seed are set apart (hold_pod_set_id): until then it has none.
+export function hold_pod_put_her(hold, at, pod) {
   for (let i = hold.pod_n; i > at; i--) hold_pod_copy(hold, i, i - 1);
-  hold.pod_ground[at] = ground;
-  hold.pod_how[at] = how;
-  hold.pod_day[at] = day;
-  hold.pod_loika[at] = loika;
-  hold.pod_bx[at] = bx;
-  hold.pod_by[at] = by;
-  hold_pod_set_id(hold, at, 0, 0, 0, 0, NO_CELL, 0, 0);
+  hold.pod_ground[at] = pod.ground;
+  hold.pod_how[at] = pod.how;
+  hold.pod_day[at] = pod.day;
+  hold.pod_loika[at] = pod.loika;
+  hold.pod_bx[at] = pod.bx;
+  hold.pod_by[at] = pod.by;
+  hold_pod_set_id(hold, at, { sp: 0, idk: 0, ida: 0, idb: 0, cell: NO_CELL, name: 0, gs: 0 });
   hold_pod_set_got(hold, at, GOT_NONE, GOT_NONE);
   hold.pod_bur[at] = 0;
   hold.pod_n += 1;
@@ -96,16 +96,16 @@ export function hold_pod_set_got(hold, at, part, land) {
   hold.pod_land[at] = land;
 }
 
-// The pod at `at` is the one of this id (idk, ida, idb: data/pod-id.mjs), of species `sp`, taken in place `cell`, her name's number `name`,
-// with the genome seed `gs`.
-export function hold_pod_set_id(hold, at, sp, idk, ida, idb, cell, name, gs) {
-  hold.pod_sp[at] = sp;
-  hold.pod_idk[at] = idk;
-  hold.pod_ida[at] = ida;
-  hold.pod_idb[at] = idb;
-  hold.pod_cell[at] = cell;
-  hold.pod_name[at] = name;
-  hold.pod_gs[at] = gs;
+// The pod at `at` is the one of this id: `id` is { sp, idk, ida, idb, cell, name, gs }, of species `sp`, its id (idk, ida, idb:
+// data/pod-id.mjs), taken in place `cell`, her name's number `name`, with the genome seed `gs`.
+export function hold_pod_set_id(hold, at, id) {
+  hold.pod_sp[at] = id.sp;
+  hold.pod_idk[at] = id.idk;
+  hold.pod_ida[at] = id.ida;
+  hold.pod_idb[at] = id.idb;
+  hold.pod_cell[at] = id.cell;
+  hold.pod_name[at] = id.name;
+  hold.pod_gs[at] = id.gs;
 }
 
 // A pod taken up from a record has her name's number made again from the game's names (rules/pods.mjs pods_settle).
@@ -223,23 +223,24 @@ export function podw_set_night(pods, at, night) {
 }
 
 export function podw_put(pods, x, y, ground, how) {
-  podw_put_her(pods, x, y, ground, how, NO_LOIKA, 0, 0);
+  podw_put_her(pods, x, y, { ground, how, loika: NO_LOIKA, bx: 0, by: 0 });
 }
 
-// A pod lies on tile (x, y); `loika` is the sleeper whose pod it is (NO_LOIKA for any other), bx and by the tile of her bed.
-export function podw_put_her(pods, x, y, ground, how, loika, bx, by) {
+// A pod lies on tile (x, y): `pod` is { ground, how, loika, bx, by }; `loika` is the sleeper whose pod it is (NO_LOIKA for any other),
+// bx and by the tile of her bed.
+export function podw_put_her(pods, x, y, pod) {
   pods.x[pods.n] = x;
   pods.y[pods.n] = y;
-  pods.ground[pods.n] = ground;
-  pods.how[pods.n] = how;
+  pods.ground[pods.n] = pod.ground;
+  pods.how[pods.n] = pod.how;
   pods.out[pods.n] = 0;
-  pods.loika[pods.n] = loika;
-  pods.bx[pods.n] = bx;
-  pods.by[pods.n] = by;
+  pods.loika[pods.n] = pod.loika;
+  pods.bx[pods.n] = pod.bx;
+  pods.by[pods.n] = pod.by;
   pods.night[pods.n] = 0;
   pods.hid[pods.n] = 0;
   pods.bur[pods.n] = 0;
-  podw_set_id(pods, pods.n, 0, 0, 0, 0, 0, 0);
+  podw_set_id(pods, pods.n, { sp: 0, idk: 0, ida: 0, idb: 0, name: 0, gs: 0 });
   pods.n += 1;
 }
 
@@ -255,15 +256,15 @@ export function podw_show(pods, at) {
   pods.out[at] = 1;
 }
 
-// The pod at `at` of the list is the one of this id (data/pod-id.mjs), of species `sp`, with her name's number and its genome seed
-// (podw_put_her leaves them all zero: a pod made without an id).
-export function podw_set_id(pods, at, sp, idk, ida, idb, name, gs) {
-  pods.sp[at] = sp;
-  pods.idk[at] = idk;
-  pods.ida[at] = ida;
-  pods.idb[at] = idb;
-  pods.name[at] = name;
-  pods.gs[at] = gs;
+// The pod at `at` of the list is the one of this id: `id` is { sp, idk, ida, idb, name, gs }, of species `sp`, its id (data/pod-id.mjs),
+// her name's number and its genome seed (podw_put_her leaves them all zero: a pod made without an id).
+export function podw_set_id(pods, at, id) {
+  pods.sp[at] = id.sp;
+  pods.idk[at] = id.idk;
+  pods.ida[at] = id.ida;
+  pods.idb[at] = id.idb;
+  pods.name[at] = id.name;
+  pods.gs[at] = id.gs;
 }
 
 export function podw_set_name(pods, at, name) {

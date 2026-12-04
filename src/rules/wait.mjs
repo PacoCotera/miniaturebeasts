@@ -124,6 +124,8 @@ export function wait_light(game, lv, places) {
   day_spend(game, lv, COST_WAIT);
   act_turn(game, lv, places, NO_STEP, MARK);
   wait_step(game, lv);
-  if (wait_words_diff(game) > 0) game_note_add(game, MSG_WAIT_WORDS, wait_words_pack(0), wait_words_pack(1), NOTE_PRI_QUIET, 0);
-  else if (game.note_made === made) game_note_add(game, MSG_NOTHING_MOVING, 0, 0, NOTE_PRI_QUIET, 0);
+  if (wait_words_diff(game) > 0) game_note_add(game, {
+    kind: MSG_WAIT_WORDS, a: wait_words_pack(0), b: wait_words_pack(1), pri: NOTE_PRI_QUIET, age: 0,
+  });
+  else if (game.note_made === made) game_note_add(game, { kind: MSG_NOTHING_MOVING, a: 0, b: 0, pri: NOTE_PRI_QUIET, age: 0 });
 }

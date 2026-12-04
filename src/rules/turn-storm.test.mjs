@@ -16,8 +16,8 @@ function game_make() {
   realm.pass[12] = 0;
   realm.pass[13] = 0;
   const w = world_new(realm);
-  stones_far_put(w.stones, 5, 28, 32, [0, 0, 0, 0], [], [[[0, 3, 3, 0], [1, 4, 4, 0]]]);
-  stones_far_put(w.stones, 9, 28, 32, [0, 0, 0, 0], [], [[[0, 3, 3, 0]]]);
+  stones_far_put(w.stones, { cell: 5, w: 28, h: 32, sides: [0, 0, 0, 0], by: [], fits: [[[0, 3, 3, 0], [1, 4, 4, 0]]] });
+  stones_far_put(w.stones, { cell: 9, w: 28, h: 32, sides: [0, 0, 0, 0], by: [], fits: [[[0, 3, 3, 0]]] });
   const g = game_new();
   game_set_world(g, w);
   return g;

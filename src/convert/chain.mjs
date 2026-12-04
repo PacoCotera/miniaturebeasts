@@ -21,10 +21,20 @@ const is_obj = (value) => value !== null && typeof value === 'object' && !Array.
 // load, reset.mjs resetPlan, regions.mjs realmStatus).
 export function chain_check(old) {
   if (!is_obj(old) || typeof old.v !== 'number') return SAVE_ERR_BROKEN;
-  if (old.v > SAVE_V_PLAY) return SAVE_ERR_NEWER;
-  if (old.v >= SAVE_V_RESET_MIN && old.v <= SAVE_V_RESET_MAX && old.v !== SAVE_V_FLAT) return SAVE_ERR_RESET;
-  if (old.v === SAVE_V_FLAT) return chain_check_flat(old);
-  if (old.v !== SAVE_V_PLAY) return SAVE_ERR_BROKEN;
+  const refused = chain_check_version(old.v);
+  if (refused !== SAVE_OK) return refused;
+  return old.v === SAVE_V_FLAT ? chain_check_flat(old) : chain_check_play(old);
+}
+
+// Does the loader take a save of this version at all: SAVE_OK for the flat one and the realm one (their shapes are checked apart).
+function chain_check_version(version) {
+  if (version > SAVE_V_PLAY) return SAVE_ERR_NEWER;
+  if (version >= SAVE_V_RESET_MIN && version <= SAVE_V_RESET_MAX && version !== SAVE_V_FLAT) return SAVE_ERR_RESET;
+  return version === SAVE_V_FLAT || version === SAVE_V_PLAY ? SAVE_OK : SAVE_ERR_BROKEN;
+}
+
+// A save of the realm's version: no world at all, a biome newer than ours, then its regions and its first region's world.
+function chain_check_play(old) {
   if (!Array.isArray(old.regions) && old.seed == null && is_obj(old.st)) return SAVE_ERR_NOWORLD;
   if (typeof old.biomeV === 'number' && old.biomeV > BIOME_V_NEWEST) return SAVE_ERR_NEWER;
   const regions = chain_check_regions(old.regions);

@@ -51,16 +51,16 @@ test('the branch follows what was explored, what is held and how full the Bay is
   assert.equal(end_branch(g), END_EMPTY);
   hold_set_mat(g.hold, 0, 1);
   assert.equal(end_branch(g), END_SEAL);
-  hold_pod_put_her(g.hold, 0, GROUND_ROCK, HOW_SLAB, 1, NO_LOIKA, 0, 0);
+  hold_pod_put_her(g.hold, 0, { ground: GROUND_ROCK, how: HOW_SLAB, day: 1, loika: NO_LOIKA, bx: 0, by: 0 });
   g.hold.pod_loika[0] = 5;
   assert.equal(end_branch(g), END_NIGHT);
-  for (let i = 0; i < 3; i++) bay_seal(g.bay, g.hold, g.trip, i + 1, 0, 0, 0);
+  for (let i = 0; i < 3; i++) bay_seal(g.bay, g.hold, g.trip, { num: i + 1, day_end: 0, explored: 0, of: 0 });
   assert.equal(end_branch(g), END_FULL);
 });
 
 test('the tally counts pods, finds and pages, each in its own stretch of the two seconds', () => {
   const { g } = started();
-  hold_pod_put_her(g.hold, 0, GROUND_ROCK, HOW_SLAB, 1, NO_LOIKA, 0, 0);
+  hold_pod_put_her(g.hold, 0, { ground: GROUND_ROCK, how: HOW_SLAB, day: 1, loika: NO_LOIKA, bx: 0, by: 0 });
   hold_sample_put(g.hold, ITEM_TUFT, 0, 0);
   hold_sample_put(g.hold, ITEM_TUFT, 0, 0);
   const tot = new Int16Array(3);
@@ -112,7 +112,7 @@ test('End seals the hold into a crate and empties it; nothing explored seals not
   const c = started();
   game_set_exp_in(c.g, 100);
   hold_set_mat(c.g.hold, 1, 4);
-  hold_pod_put_her(c.g.hold, 0, GROUND_ROCK, HOW_SLAB, 1, NO_LOIKA, 0, 0);
+  hold_pod_put_her(c.g.hold, 0, { ground: GROUND_ROCK, how: HOW_SLAB, day: 1, loika: NO_LOIKA, bx: 0, by: 0 });
   end_run(c.g, c.w);
   assert.equal(c.g.report.kind, REP_SEALED);
   assert.equal(c.g.report.sealed, 0);
@@ -124,7 +124,7 @@ test('End seals the hold into a crate and empties it; nothing explored seals not
 
   const d = started();
   game_set_exp_in(d.g, 100);
-  for (let i = 0; i < 3; i++) bay_seal(d.g.bay, d.g.hold, d.g.trip, i + 1, 0, 0, 0);
+  for (let i = 0; i < 3; i++) bay_seal(d.g.bay, d.g.hold, d.g.trip, { num: i + 1, day_end: 0, explored: 0, of: 0 });
   hold_set_mat(d.g.hold, 0, 2);
   end_run(d.g, d.w);
   assert.equal(d.g.report.kind, REP_KEPT);
@@ -135,7 +135,7 @@ test('End seals the hold into a crate and empties it; nothing explored seals not
 test('a sleeper\'s pod that goes home in the crate takes her last sighting with it; one that stays does not', () => {
   const { g, w } = started();
   game_set_exp_in(g, 100);
-  hold_pod_put_her(g.hold, 0, GROUND_ROCK, HOW_NIGHT, 1, 6, 0, 0);
+  hold_pod_put_her(g.hold, 0, { ground: GROUND_ROCK, how: HOW_NIGHT, day: 1, loika: 6, bx: 0, by: 0 });
   her_seen_put(g.her, 6, 100, 3, 0);
   her_seen_put(g.her, 7, 100, 3, 0);
   end_run(g, w);

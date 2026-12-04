@@ -19,7 +19,9 @@ const view = new Uint8Array(450 * 600);
 function game_with_book(days, per_day) {
   const game = game_new();
   for (let day = 1; day <= days; day++) {
-    for (let k = 0; k < per_day; k++) book_add(game.book, k === 0 ? BOOK_MET : BOOK_FED, day, day, 1, 0, FROM_FLAG, 4);
+    for (let k = 0; k < per_day; k++) book_add(game.book, {
+      kind: k === 0 ? BOOK_MET : BOOK_FED, day, turn: day, part: 1, land: 0, from: FROM_FLAG, who: 4,
+    });
   }
   return game;
 }

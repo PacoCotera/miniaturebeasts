@@ -386,19 +386,20 @@ export function game_cell_lift(game, slot, x, y) {
 // A note joins this press's notes (a full list drops the new one: a press makes a handful at most). A note equal in kind, a and b to one
 // already in the list is kept once, at the younger age: the reference shows equal notes as one line and they leave together, and a hold
 // of ten waits makes the same note ten times. Every call is counted in note_made, so a wait can tell that it made a note.
-export function game_note_add(game, kind, first, second, pri, age) {
+// `note` is { kind, a, b, pri, age }, the fields of the note arrays.
+export function game_note_add(game, note) {
   game.note_made += 1;
   for (let i = 0; i < game.note_n; i++) {
-    if (game.note_kind[i] !== kind || game.note_a[i] !== first || game.note_b[i] !== second) continue;
-    if (age < game.note_age[i]) game.note_age[i] = age;
+    if (game.note_kind[i] !== note.kind || game.note_a[i] !== note.a || game.note_b[i] !== note.b) continue;
+    if (note.age < game.note_age[i]) game.note_age[i] = note.age;
     return;
   }
   if (game.note_n >= NOTE_MAX) return;
-  game.note_kind[game.note_n] = kind;
-  game.note_a[game.note_n] = first;
-  game.note_b[game.note_n] = second;
-  game.note_pri[game.note_n] = pri;
-  game.note_age[game.note_n] = age;
+  game.note_kind[game.note_n] = note.kind;
+  game.note_a[game.note_n] = note.a;
+  game.note_b[game.note_n] = note.b;
+  game.note_pri[game.note_n] = note.pri;
+  game.note_age[game.note_n] = note.age;
   game.note_n += 1;
 }
 
@@ -406,14 +407,14 @@ export function game_notes_reset(game) {
   game.note_n = 0;
 }
 
-// A note waits for the next press.
-export function game_held_set(game, kind, first, second, pri, age) {
+// A note waits for the next press: `note` is { kind, a, b, pri, age }, as game_note_add takes it.
+export function game_held_set(game, note) {
   if (game.held_n >= NOTE_MAX) return;
-  game.held_kind[game.held_n] = kind;
-  game.held_a[game.held_n] = first;
-  game.held_b[game.held_n] = second;
-  game.held_pri[game.held_n] = pri;
-  game.held_age[game.held_n] = age;
+  game.held_kind[game.held_n] = note.kind;
+  game.held_a[game.held_n] = note.a;
+  game.held_b[game.held_n] = note.b;
+  game.held_pri[game.held_n] = note.pri;
+  game.held_age[game.held_n] = note.age;
   game.held_n += 1;
 }
 

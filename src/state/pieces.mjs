@@ -188,16 +188,16 @@ export function mark_faded(lv, pieces, slot, turn) {
 }
 
 // Is the stone warm this turn (the reference's stoneWarm): not in a cave, no storm charge, not drawn this turn, and warmed by the sun this
-// turn or listed warm. `id` is the stone's number, `turn` the world turn now.
-export function stone_warm(lv, pieces, slot, id, turn, cave) {
-  if (cave || stone_charge(lv, pieces, slot) > 0 || pieces.wt[slot] === turn) return 0;
-  return pieces.ws[slot] === turn || stone_warm_listed(pieces, id) ? 1 : 0;
+// turn or listed warm. `stone` is { slot, id, cave }: its place in the place's list, its number and 1 in a cave; `turn` the world turn now.
+export function stone_warm(lv, pieces, stone, turn) {
+  if (stone.cave || stone_charge(lv, pieces, stone.slot) > 0 || pieces.wt[stone.slot] === turn) return 0;
+  return pieces.ws[stone.slot] === turn || stone_warm_listed(pieces, stone.id) ? 1 : 0;
 }
 
-// What a stone gives when drawn (the reference's stoneCharge): its storm charge, else 1 when it is warm, else 0.
-export function stone_pull(lv, pieces, slot, id, turn, cave) {
-  const ch = stone_charge(lv, pieces, slot);
-  return ch > 0 ? ch : stone_warm(lv, pieces, slot, id, turn, cave);
+// What a stone gives when drawn (the reference's stoneCharge): its storm charge, else 1 when it is warm, else 0. `stone` as in stone_warm.
+export function stone_pull(lv, pieces, stone, turn) {
+  const ch = stone_charge(lv, pieces, stone.slot);
+  return ch > 0 ? ch : stone_warm(lv, pieces, stone, turn);
 }
 
 // The tuft on tile (x, y) as its place in the place's list, or -1.

@@ -83,7 +83,7 @@ export function night_her_confirm(game, at) {
     game_events_clear(game);
     game_msg_clear(game);
     game_count_press(game);
-    game_note_add(game, MSG_ONE_SLEEPER, night_case_sleeper(game), 0, NOTE_PRI_DAY, 0);
+    game_note_add(game, { kind: MSG_ONE_SLEEPER, a: night_case_sleeper(game), b: 0, pri: NOTE_PRI_DAY, age: 0 });
     return 0;
   }
   if (game.night.confirm !== at) {
@@ -108,8 +108,8 @@ export function night_her_cancel(game) {
 
 // Dusk: the message box says so, and on a fed day names her (the first, and how many more).
 export function night_dusk(game, until) {
-  if (game.night.fed_n === 0) game_note_add(game, MSG_DUSK, until, 0, NOTE_PRI_DAY, 0);
-  else game_note_add(game, MSG_DUSK_FED, game.night.fed_id[0], game.night.fed_n, NOTE_PRI_DAY, 0);
+  if (game.night.fed_n === 0) game_note_add(game, { kind: MSG_DUSK, a: until, b: 0, pri: NOTE_PRI_DAY, age: 0 });
+  else game_note_add(game, { kind: MSG_DUSK_FED, a: game.night.fed_id[0], b: game.night.fed_n, pri: NOTE_PRI_DAY, age: 0 });
 }
 
 // Whether a Loika fed today counts at nightfall: she is not already asleep and has a name (the reference: a fed Loika without a name
@@ -128,8 +128,8 @@ function close_into_pod(game, lv, i, id) {
   }
   const x = at % 64;
   const y = (at / 64) | 0;
-  podw_put_her(pl.pod, x, y, lv.ground, HOW_NIGHT, id, x, y);
-  podw_set_id(pl.pod, pl.pod.n - 1, pl.cr_sp[i], IDK_NIGHT, id, 0, game.night.name_no[id], GS_NONE);
+  podw_put_her(pl.pod, x, y, { ground: lv.ground, how: HOW_NIGHT, loika: id, bx: x, by: y });
+  podw_set_id(pl.pod, pl.pod.n - 1, { sp: pl.cr_sp[i], idk: IDK_NIGHT, ida: id, idb: 0, name: game.night.name_no[id], gs: GS_NONE });
   podw_set_night(pl.pod, pl.pod.n - 1, game.days);
   game_cr_remove(game, i);
   game_emit(game, EV_CLOSED, id, 0);
@@ -153,9 +153,9 @@ export function night_fall(game, lv, until) {
     if (closed === 0) first = id;
     closed += 1;
   }
-  if (fed === 0) game_note_add(game, MSG_NIGHT, until, 0, NOTE_PRI_DAY, 0);
-  if (closed === 1) game_note_add(game, MSG_NIGHT_FED, first, 0, NOTE_PRI_DAY, 0);
-  else if (closed > 1) game_note_add(game, MSG_NIGHT_FED_MORE, first, closed - 1, NOTE_PRI_DAY, 0);
+  if (fed === 0) game_note_add(game, { kind: MSG_NIGHT, a: until, b: 0, pri: NOTE_PRI_DAY, age: 0 });
+  if (closed === 1) game_note_add(game, { kind: MSG_NIGHT_FED, a: first, b: 0, pri: NOTE_PRI_DAY, age: 0 });
+  else if (closed > 1) game_note_add(game, { kind: MSG_NIGHT_FED_MORE, a: first, b: closed - 1, pri: NOTE_PRI_DAY, age: 0 });
 }
 
 const WAKING = creature_spec_new();   // the one a pod wakes as: its id, kind and tile; wake_here adds her doings
@@ -197,6 +197,6 @@ export function night_wake(game, lv, say) {
     WAKING.x = x;
     WAKING.y = y;
     wake_here(game, lv, WAKING);
-    if (moved && say) game_note_add(game, MSG_WOKE_SET, id, 0, NOTE_PRI_DAY, 0);
+    if (moved && say) game_note_add(game, { kind: MSG_WOKE_SET, a: id, b: 0, pri: NOTE_PRI_DAY, age: 0 });
   }
 }

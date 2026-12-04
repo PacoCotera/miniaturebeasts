@@ -2,7 +2,7 @@
 // store/stones.mjs reads it here once, when the realm is read). The warm choice at a set-out reads the stones of every place of the reach
 // and the game holds only the places near him, so a place's stones are kept here by its cell, for each fit the place has: a stone's number,
 // tile and the charge it was made with. A cell with none has no entry. Written once by stones_far_put and read-only after; what a game does
-// to a stone is g.place[cell].piece (state/pieces.mjs).
+// to a stone is game.place[cell].piece (state/pieces.mjs).
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { STONES_FIT_SETS, STONES_MAX } from '../data/stones.mjs';
 
@@ -25,17 +25,18 @@ export function stones_new() {
   };
 }
 
-// One cell's entry: `sides` the four kinds, `by` the sixteen picks (an empty list: one fit), `fits` a list of fits each a list of [number,
-// x, y, ch]. Returns 1, or 0 when the record has no room (nothing is put).
-export function stones_far_put(stones, cell, width, height, sides, by, fits) {
+// One cell's entry: `far` is { cell, w, h, sides, by, fits }: `sides` the four kinds, `by` the sixteen picks (an empty list: one fit),
+// `fits` a list of fits each a list of [number, x, y, ch]. Returns 1, or 0 when the record has no room (nothing is put).
+export function stones_far_put(stones, far) {
+  const { cell, fits } = far;
   let room = 0;
   for (let fit = 0; fit < fits.length; fit++) room += fits[fit].length;
   if (stones.n + room > STONES_MAX || fits.length > STONES_FIT_SETS) return 0;
   stones.has[cell] = 1;
-  stones.w[cell] = width;
-  stones.h[cell] = height;
-  for (let k = 0; k < 4; k++) stones.sides[cell * 4 + k] = sides[k];
-  for (let k = 0; k < by.length && k < STONES_FIT_SETS; k++) stones.by[cell * STONES_FIT_SETS + k] = by[k];
+  stones.w[cell] = far.w;
+  stones.h[cell] = far.h;
+  for (let k = 0; k < 4; k++) stones.sides[cell * 4 + k] = far.sides[k];
+  for (let k = 0; k < far.by.length && k < STONES_FIT_SETS; k++) stones.by[cell * STONES_FIT_SETS + k] = far.by[k];
   stones.fit_n[cell] = fits.length;
   const base = cell * (STONES_FIT_SETS + 1);
   for (let fit = 0; fit < fits.length; fit++) {

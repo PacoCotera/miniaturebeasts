@@ -50,15 +50,15 @@ function game_with_crates() {
   hold_set_mat(game.hold, MAT_E, 3);
   hold_set_mat(game.hold, MAT_D, 5);
   hold_set_mat(game.hold, MAT_S, 2);
-  hold_pod_put_her(game.hold, 0, 1, HOW_SLAB, 1, NO_LOIKA, 0, 0);
-  hold_pod_set_id(game.hold, 0, LOIKA_KIND, IDK_SLAB, 211, 4, 211, 0, 960277674);
+  hold_pod_put_her(game.hold, 0, { ground: 1, how: HOW_SLAB, day: 1, loika: NO_LOIKA, bx: 0, by: 0 });
+  hold_pod_set_id(game.hold, 0, { sp: LOIKA_KIND, idk: IDK_SLAB, ida: 211, idb: 4, cell: 211, name: 0, gs: 960277674 });
   hold_pod_set_got(game.hold, 0, 3, 1);   // taken in the afternoon, in a place of pond ground
-  hold_pod_put_her(game.hold, 1, 3, 2, 1, 94, 5, 6);
-  hold_pod_set_id(game.hold, 1, LOIKA_KIND, IDK_NIGHT, 94, 0, 196, 34, 4000000001);
+  hold_pod_put_her(game.hold, 1, { ground: 3, how: 2, day: 1, loika: 94, bx: 5, by: 6 });
+  hold_pod_set_id(game.hold, 1, { sp: LOIKA_KIND, idk: IDK_NIGHT, ida: 94, idb: 0, cell: 196, name: 34, gs: 4000000001 });
   game.hold.pod_n = 2;
   hold_sample_put(game.hold, ITEM_WHISKER, 94, 123456789);
   trip_met_add(game.trip, LOIKA_KIND);
-  const at = bay_seal(game.bay, game.hold, game.trip, 1, 0, 2, 3);
+  const at = bay_seal(game.bay, game.hold, game.trip, { num: 1, day_end: 0, explored: 2, of: 3 });
   // The crate carries the events a converted save gives it: no rule seals any.
   game.bay.ev_n[at] = 2;
   game.bay.ev_kind.set([WEV_FRUIT, WEV_QUIET], at * WEV_MAX);
@@ -68,11 +68,11 @@ function game_with_crates() {
   game.hold.pod_n = 0;
   game.hold.sample_n = 0;
   hold_set_mat(game.hold, MAT_E, 4);
-  hold_pod_put_her(game.hold, 0, 0, HOW_SLAB, 2, NO_LOIKA, 0, 0);
+  hold_pod_put_her(game.hold, 0, { ground: 0, how: HOW_SLAB, day: 2, loika: NO_LOIKA, bx: 0, by: 0 });
   hold_set_mat(game.hold, MAT_D, 0);
   hold_set_mat(game.hold, MAT_S, 0);
-  hold_pod_set_id(game.hold, 0, LOIKA_KIND, IDK_SLAB, 17, 1, 17, 0, 55);
-  bay_seal(game.bay, game.hold, game.trip, 2, 1, 1, 3);
+  hold_pod_set_id(game.hold, 0, { sp: LOIKA_KIND, idk: IDK_SLAB, ida: 17, idb: 1, cell: 17, name: 0, gs: 55 });
+  bay_seal(game.bay, game.hold, game.trip, { num: 2, day_end: 1, explored: 1, of: 3 });
   game.exp_n = 3;
   return game;
 }

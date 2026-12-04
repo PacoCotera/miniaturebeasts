@@ -77,7 +77,7 @@ function bank_lay(game, seed) {
   const dx = (dice_stream_share(st) - 0.5) * BANK_DRIFT;
   const dy = (dice_stream_share(st) - 0.5) * BANK_DRIFT;
   const at = BANK_AT_FROM + dice_stream_below(st, BANK_AT_N);
-  weather_bank_set(game.weather, x, y, dx, dy, at);
+  weather_bank_set(game.weather, { x, y, dx, dy, at });
 }
 
 // Set-out: the weather of a new expedition. The anchor is the cell the last expedition ended on, else the first start place (`first`).

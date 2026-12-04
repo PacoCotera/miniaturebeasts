@@ -88,7 +88,7 @@ test('the band is gone past the map', () => {
 
 test('the bank drifts only once started, kept inside the map', () => {
   const g = game_new();
-  weather_bank_set(g.weather, 14.9, 1.05, 0.5, -0.5, 10);
+  weather_bank_set(g.weather, { x: 14.9, y: 1.05, dx: 0.5, dy: -0.5, at: 10 });
   g.acts = 9;
   weather_act(g, 7);
   assert.equal(g.weather.d[1], 14.9);

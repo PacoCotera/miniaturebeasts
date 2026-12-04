@@ -165,9 +165,9 @@ test('a stray aimed at his cell on the map is dotted as well; one aimed at his t
   const plain = draw(g, MAP_SIZE_REACH);
   const cell = FLAG - 16;                                                        // column 8, row 9
   g.rev[cell] = 1;
-  strike_stray_set(g.strike, 5, SCOPE_PLACE, cell, 3, 4);
+  strike_stray_set(g.strike, { at: 5, scope: SCOPE_PLACE, cell, x: 3, y: 4 });
   assert.deepEqual(draw(g, MAP_SIZE_REACH), plain);
-  strike_stray_set(g.strike, 5, SCOPE_MAP, cell, 0, 0);
+  strike_stray_set(g.strike, { at: 5, scope: SCOPE_MAP, cell, x: 0, y: 0 });
   const view = draw(g, MAP_SIZE_REACH);
   const rect = place_at(2, 1);
   assert.ok(pixels_of(rect, none).some(([x, y]) => at(view, x, y) === MAPSTORM_YELLOW));

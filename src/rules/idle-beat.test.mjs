@@ -42,7 +42,7 @@ function field() {
 function bury(g, x, y) {
   const p = game_here(g).pod;
   podw_put(p, x, y, 0, HOW_GROUND);
-  podw_set_id(p, p.n - 1, LOIKA_KIND, IDK_RETURNED, 0, 1, 0, GS_NONE);
+  podw_set_id(p, p.n - 1, { sp: LOIKA_KIND, idk: IDK_RETURNED, ida: 0, idb: 1, name: 0, gs: GS_NONE });
   podw_set_buried(p, p.n - 1, 1, 1);
   return p.n - 1;
 }
@@ -94,7 +94,7 @@ test('a buried pod in front says Dig up the pod, an ordinary one Take the pod; a
   assert.equal(g.hold.pod_bur[0], 1);
   const p = game_here(g).pod;
   podw_put(p, 4, 7, 0, HOW_GROUND);
-  podw_set_id(p, 0, LOIKA_KIND, IDK_RETURNED, 0, 2, 0, GS_NONE);
+  podw_set_id(p, 0, { sp: LOIKA_KIND, idk: IDK_RETURNED, ida: 0, idb: 2, name: 0, gs: GS_NONE });
   g.hold.pod_n = 0;
   assert.equal(finds_action(g, lv), CHECK_POD);
   pods_take(g, 0);

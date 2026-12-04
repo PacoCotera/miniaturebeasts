@@ -13,7 +13,7 @@ test('the weather goes through the codec and back, the doubles bit for bit', () 
   const g = game_new();
   weather_band_set(g.weather, 3, 1, 0);
   for (let i = 0; i < 5; i++) weather_band_move(g.weather, 0.2);
-  weather_bank_set(g.weather, 2.5, 12.5, (0.3568523288704455 - 0.5) * 0.16, (0.08095014747232199 - 0.5) * 0.16, 25);
+  weather_bank_set(g.weather, { x: 2.5, y: 12.5, dx: (0.3568523288704455 - 0.5) * 0.16, dy: (0.08095014747232199 - 0.5) * 0.16, at: 25 });
   weather_mark(g.weather, 17);
   weather_mark(g.weather, 300);
   weather_trip_set(g.weather);

@@ -170,9 +170,15 @@ function take_mibis(game, inn) {
       at = dock_mibi_add(dock, inn.mibi_id[i], inn.mibi_sp[i], inn.mibi_from[i]);
       game_emit(game, EV_MIBI_HOME, inn.mibi_id[i], 1);
     }
-    dock_mibi_set(
-      dock, at, inn.mibi_born[i], inn.mibi_grow_at[i], inn.mibi_since[i], inn.mibi_since_floor[i], inn.mibi_bonded[i], inn.mibi_name, i
-    );
+    dock_mibi_set(dock, at, {
+      born: inn.mibi_born[i],
+      grow_at: inn.mibi_grow_at[i],
+      since: inn.mibi_since[i],
+      since_floor: inn.mibi_since_floor[i],
+      bonded: inn.mibi_bonded[i],
+      name: inn.mibi_name,
+      name_at: i,
+    });
   }
 }
 

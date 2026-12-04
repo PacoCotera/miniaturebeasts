@@ -28,9 +28,9 @@ function at_the_station() {
   const game = game_new();
   expedition_start(game, world);
   const cell = game.cursor;
-  hold_pod_put_her(game.hold, 0, GROUND_POND, HOW_SLAB, 1, NO_LOIKA, 0, 0);
-  hold_pod_set_id(game.hold, 0, LOIKA_KIND, IDK_SLAB, cell, SLAB_NO, cell, 0, GS);
-  bay_seal(game.bay, game.hold, game.trip, 1, 0, 1, 1);
+  hold_pod_put_her(game.hold, 0, { ground: GROUND_POND, how: HOW_SLAB, day: 1, loika: NO_LOIKA, bx: 0, by: 0 });
+  hold_pod_set_id(game.hold, 0, { sp: LOIKA_KIND, idk: IDK_SLAB, ida: cell, idb: SLAB_NO, cell, name: 0, gs: GS });
+  bay_seal(game.bay, game.hold, game.trip, { num: 1, day_end: 0, explored: 1, of: 1 });
   game.hold.pod_n = 0;
   const store = store_new({ 'mb-save-v8': 'LIVE' });
   const ad = station_open(store, 'mbrw-', () => NOW, () => 0.5);
@@ -111,7 +111,7 @@ test('a released mibi\'s pod keeps its line: its name and genome are the adapter
   const pods = game_here(setup.g).pod;
   assert.deepEqual([pods.idk[0], pods.ida[0]], [IDK_RETURNED, 31]);
   assert.equal(pods_take(setup.g, 0), 1);
-  bay_seal(setup.g.bay, setup.g.hold, setup.g.trip, 2, 0, 1, 1);
+  bay_seal(setup.g.bay, setup.g.hold, setup.g.trip, { num: 2, day_end: 0, explored: 1, of: 1 });
   setup.g.hold.pod_n = 0;
   dock_seat(setup.g);
   read_station(setup);

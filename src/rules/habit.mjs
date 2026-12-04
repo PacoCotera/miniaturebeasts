@@ -117,7 +117,7 @@ function habit_play(game, i) {
   const pl = game_here(game);
   if (pl.cr_gone[i] !== 0 || habit_ease(game, i) >= 2) {
     habit_end(game, i, DAY_LOST);
-    if (visible(game, pl, i)) game_note_add(game, MSG_HAB_LOST, 0, 0, PRI_LOST, 0);
+    if (visible(game, pl, i)) game_note_add(game, { kind: MSG_HAB_LOST, a: 0, b: 0, pri: PRI_LOST, age: 0 });
     return 0;
   }
   game_cr_hab_step(game, i);
@@ -128,7 +128,7 @@ function habit_play(game, i) {
   }
   if (beats < 0) return 1;
   if (beats === 0) game_cr_face(game, i, -pl.cr_face[i]);   // the small circle
-  if (visible(game, pl, i)) game_note_add(game, MSG_HAB_BEAT, Math.min(BEATS - 1, beats), 0, PRI_BEAT, 0);
+  if (visible(game, pl, i)) game_note_add(game, { kind: MSG_HAB_BEAT, a: Math.min(BEATS - 1, beats), b: 0, pri: PRI_BEAT, age: 0 });
   return 1;
 }
 
@@ -146,7 +146,7 @@ function habit_start(game, lv, i) {
   game_cr_hab_start(game, i, HAB_SLEEP, 0, habit_tell(pl.cr_wary[i], pl.cr_drive[i]));
   const told = tell_seen(game, lv, i);
   if (told === 1 || visible(game, pl, i) === 1)
-    game_note_add(game, MSG_HAB_TELL, habit_want(game, pl.cr_id[i]), 0, told === 1 ? PRI_TOLD : PRI_TELL, 0);
+    game_note_add(game, { kind: MSG_HAB_TELL, a: habit_want(game, pl.cr_id[i]), b: 0, pri: told === 1 ? PRI_TOLD : PRI_TELL, age: 0 });
 }
 
 // One action of her habit (the reference's habitTick, called after her ease): returns 1 when the habit has her action (she does not

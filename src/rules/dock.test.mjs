@@ -32,11 +32,13 @@ function with_crates(n) {
   const g = game_new();
   for (let k = 0; k < n; k++) {
     for (let p = 0; p <= k; p++) {
-      hold_pod_put_her(g.hold, g.hold.pod_n, 0, HOW_SLAB, 1, NO_LOIKA, 0, 0);
-      hold_pod_set_id(g.hold, g.hold.pod_n - 1, LOIKA_KIND, IDK_SLAB, 40 + k, p, 40 + k, 0, 1000 + k * 10 + p);
+      hold_pod_put_her(g.hold, g.hold.pod_n, { ground: 0, how: HOW_SLAB, day: 1, loika: NO_LOIKA, bx: 0, by: 0 });
+      hold_pod_set_id(g.hold, g.hold.pod_n - 1, {
+        sp: LOIKA_KIND, idk: IDK_SLAB, ida: 40 + k, idb: p, cell: 40 + k, name: 0, gs: 1000 + k * 10 + p,
+      });
     }
     hold_set_mat(g.hold, MAT_E, 3 + k);
-    bay_seal(g.bay, g.hold, g.trip, k + 1, 0, 2, 5);
+    bay_seal(g.bay, g.hold, g.trip, { num: k + 1, day_end: 0, explored: 2, of: 5 });
     g.hold.pod_n = 0;
     hold_set_mat(g.hold, MAT_E, 0);
   }
@@ -381,7 +383,7 @@ test('what the Companion says at a dock: its numbers, its crates as they stand, 
   g.exp_n = 4;
   const d = g.dock;
   dock_mibi_add(d, 12, 0, 3);
-  dock_mibi_set(d, 0, 5, 7000, 6000, 0, 1, new Uint8Array(ROW), 0);
+  dock_mibi_set(d, 0, { born: 5, grow_at: 7000, since: 6000, since_floor: 0, bonded: 1, name: new Uint8Array(ROW), name_at: 0 });
   dock_carry_add(d, 12);
   d.refused_n = 1;
   d.refused_seq[0] = 2;

@@ -78,13 +78,14 @@ export function strike_skull_clear(strike, cell) {
   strike.skull[cell >> 3] &= ~(1 << (cell & 7));
 }
 
-export function strike_stray_set(strike, at, scope, cell, x, y) {
+// A strike waits to fall: `stray` is { at, scope, cell, x, y }, the fields of the stray_* values above.
+export function strike_stray_set(strike, stray) {
   strike.stray_on = 1;
-  strike.stray_at = at;
-  strike.stray_scope = scope;
-  strike.stray_cell = cell;
-  strike.stray_x = x;
-  strike.stray_y = y;
+  strike.stray_at = stray.at;
+  strike.stray_scope = stray.scope;
+  strike.stray_cell = stray.cell;
+  strike.stray_x = stray.x;
+  strike.stray_y = stray.y;
 }
 
 // A strike that no longer waits leaves its fields at their start values, so the record of the game says only what waits.
@@ -109,12 +110,13 @@ export function strike_ms_clear(strike) {
   strike.ms_at = 0;
 }
 
-export function strike_ps_set(strike, cell, x, y, at, peak) {
-  strike.ps_on[cell] = 1;
-  strike.ps_x[cell] = x;
-  strike.ps_y[cell] = y;
-  strike.ps_at[cell] = at;
-  strike.ps_peak[cell] = peak;
+// A place's strike waits: `ps` is { cell, x, y, at, peak }, the place and the fields of the ps_* lists above.
+export function strike_ps_set(strike, ps) {
+  strike.ps_on[ps.cell] = 1;
+  strike.ps_x[ps.cell] = ps.x;
+  strike.ps_y[ps.cell] = ps.y;
+  strike.ps_at[ps.cell] = ps.at;
+  strike.ps_peak[ps.cell] = ps.peak;
 }
 
 export function strike_ps_clear(strike, cell) {

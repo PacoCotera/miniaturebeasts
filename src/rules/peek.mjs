@@ -51,7 +51,9 @@ function piece_mark(game, lv, feature) {
   if (lv.ground === GROUND_CAVE || !peek_sees(game, lv, lv.feat_x[feature], lv.feat_y[feature])) return LOOK_MARK_NONE;
   if (k === FEAT_STONE) {
     if (stone_charge(lv, piece, feature) > 0) return LOOK_MARK_CHARGE;
-    return stone_warm(lv, piece, feature, lv.feat_id[feature], game.trip.turn, 0) === 1 ? LOOK_MARK_WARM : LOOK_MARK_NONE;
+    return stone_warm(lv, piece, {
+      slot: feature, id: lv.feat_id[feature], cave: 0,
+    }, game.trip.turn) === 1 ? LOOK_MARK_WARM : LOOK_MARK_NONE;
   }
   if (k === FEAT_CUP) return cup_full(lv, piece, feature) ? LOOK_MARK_DEW : LOOK_MARK_NONE;
   // unfaded, unread, and what it gives fits the hold

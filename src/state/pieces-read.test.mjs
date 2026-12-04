@@ -16,24 +16,24 @@ test('a charge is what the place kept, else what the stone was made with', () =>
 
 test('a stone is warm when the sun warmed it this turn or it is listed, unless it holds a charge, was drawn this turn or is in a cave', () => {
   const p = piece_new();
-  assert.equal(stone_warm(lv, p, 1, 7, 10, 0), 0);
+  assert.equal(stone_warm(lv, p, { slot: 1, id: 7, cave: 0 }, 10), 0);
   piece_set_ws(p, 1, 10);
-  assert.equal(stone_warm(lv, p, 1, 7, 10, 0), 1);
-  assert.equal(stone_warm(lv, p, 1, 7, 11, 0), 0);
+  assert.equal(stone_warm(lv, p, { slot: 1, id: 7, cave: 0 }, 10), 1);
+  assert.equal(stone_warm(lv, p, { slot: 1, id: 7, cave: 0 }, 11), 0);
   piece_warm_add(p, 7);
-  assert.equal(stone_warm(lv, p, 1, 7, 11, 0), 1);
-  assert.equal(stone_warm(lv, p, 1, 7, 11, 1), 0);   // a cave has none
+  assert.equal(stone_warm(lv, p, { slot: 1, id: 7, cave: 0 }, 11), 1);
+  assert.equal(stone_warm(lv, p, { slot: 1, id: 7, cave: 1 }, 11), 0);   // a cave has none
   piece_set_wt(p, 1, 11);
-  assert.equal(stone_warm(lv, p, 1, 7, 11, 0), 0);   // drawn this turn
-  assert.equal(stone_warm(lv, p, 0, 7, 11, 0), 0);   // a stone with a charge is not warm
+  assert.equal(stone_warm(lv, p, { slot: 1, id: 7, cave: 0 }, 11), 0);   // drawn this turn
+  assert.equal(stone_warm(lv, p, { slot: 0, id: 7, cave: 0 }, 11), 0);   // a stone with a charge is not warm
 });
 
 test('a stone is pulled for its charge, else for 1 when warm', () => {
   const p = piece_new();
-  assert.equal(stone_pull(lv, p, 0, 3, 10, 0), 2);
+  assert.equal(stone_pull(lv, p, { slot: 0, id: 3, cave: 0 }, 10), 2);
   piece_set_ws(p, 1, 10);
-  assert.equal(stone_pull(lv, p, 1, 3, 10, 0), 1);
-  assert.equal(stone_pull(lv, p, 1, 3, 11, 0), 0);
+  assert.equal(stone_pull(lv, p, { slot: 1, id: 3, cave: 0 }, 10), 1);
+  assert.equal(stone_pull(lv, p, { slot: 1, id: 3, cave: 0 }, 11), 0);
 });
 
 test('a cup is full as kept, else as made; a mark is read once and fades STRIKE_FADE turns after it came', () => {

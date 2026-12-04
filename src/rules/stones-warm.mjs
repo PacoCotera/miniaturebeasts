@@ -76,7 +76,7 @@ function stone_gives(game, world, cell, i, stand) {
   const id = world.stones.id[i];
   const piece = game_place(game, cell).piece;
   const slot = held_slot(world.lv[cell], id);
-  if (slot >= 0) return stone_warm(world.lv[cell], piece, slot, id, game.trip.turn, 0);
+  if (slot >= 0) return stone_warm(world.lv[cell], piece, { slot, id, cave: 0 }, game.trip.turn);
   return stone_warm_listed(piece, id);
 }
 

@@ -45,7 +45,7 @@ test('a stray lands on the tile it was aimed at, in the open under rain: a plate
   assert.equal(weather_rain(g.weather, 5), true);
   acts(g, 30);
   strike_pass_set(g.strike, 1);
-  strike_stray_set(g.strike, g.acts, SCOPE_PLACE, CELL, 10, 10);
+  strike_stray_set(g.strike, { at: g.acts, scope: SCOPE_PLACE, cell: CELL, x: 10, y: 10 });
   strike_land_stray(g, lv, 0);
   assert.equal(g.dock.exp_shield, 2);
   assert.equal(g.strike.pass_warned, 0);
@@ -62,15 +62,15 @@ test('a later hit says "Struck again"; the last plate says nothing', () => {
   const lv = field();
   strike_hit_set(g.strike, 1);
   acts(g, 30);
-  strike_stray_set(g.strike, g.acts, SCOPE_PLACE, CELL, 10, 10);
+  strike_stray_set(g.strike, { at: g.acts, scope: SCOPE_PLACE, cell: CELL, x: 10, y: 10 });
   strike_land_stray(g, lv, 0);
   assert.equal(g.note_kind[0], MSG_STRUCK_AGAIN);
   g.note_n = 0;
-  strike_stray_set(g.strike, g.acts, SCOPE_PLACE, CELL, 10, 10);
+  strike_stray_set(g.strike, { at: g.acts, scope: SCOPE_PLACE, cell: CELL, x: 10, y: 10 });
   strike_land_stray(g, lv, 0);
   assert.equal(g.dock.exp_shield, 1);
   g.note_n = 0;
-  strike_stray_set(g.strike, g.acts, SCOPE_PLACE, CELL, 10, 10);
+  strike_stray_set(g.strike, { at: g.acts, scope: SCOPE_PLACE, cell: CELL, x: 10, y: 10 });
   strike_land_stray(g, lv, 0);
   assert.equal(g.dock.exp_shield, 0);
   assert.equal(g.note_n, 0);
@@ -87,7 +87,7 @@ test('a stray finds nothing when he stepped off, took shelter, left, has no plat
   for (let k = 0; k < cases.length; k++) {
     const g = stormy();
     acts(g, 30);
-    strike_stray_set(g.strike, g.acts, SCOPE_PLACE, CELL, 10, 10);
+    strike_stray_set(g.strike, { at: g.acts, scope: SCOPE_PLACE, cell: CELL, x: 10, y: 10 });
     cases[k](g);
     const plates = g.dock.exp_shield;
     strike_land_stray(g, k === 1 ? lv : field(), 0);
@@ -101,7 +101,7 @@ test('a stray finds nothing when he stepped off, took shelter, left, has no plat
   g.weather.d[1] = 5.5;
   g.weather.d[2] = 5.5;
   acts(g, 30);
-  strike_stray_set(g.strike, g.acts, SCOPE_PLACE, CELL, 10, 10);
+  strike_stray_set(g.strike, { at: g.acts, scope: SCOPE_PLACE, cell: CELL, x: 10, y: 10 });
   strike_land_stray(g, field(), 0);
   assert.equal(g.dock.exp_shield, 3);
 });
@@ -110,7 +110,7 @@ test('a stray that is not due waits; with no rain over his column the pass is no
   const g = stormy();
   acts(g, 30);
   strike_pass_set(g.strike, 1);
-  strike_stray_set(g.strike, g.acts + 1, SCOPE_MAP, CELL, 0, 0);
+  strike_stray_set(g.strike, { at: g.acts + 1, scope: SCOPE_MAP, cell: CELL, x: 0, y: 0 });
   strike_land_stray(g, field(), 1);
   assert.equal(g.strike.stray_on, 1);
   assert.equal(g.strike.pass_warned, 1);
@@ -210,7 +210,7 @@ test('a place\'s warned strike charges its stone once (max of its charge, 3 at t
   const g = stormy();
   const lv = field([{ kind: FEAT_STONE, id: 1, x: 12, y: 10, ch: 0 }, { kind: FEAT_STONE, id: 2, x: 14, y: 10, ch: 3 }]);
   acts(g, 30);
-  strike_ps_set(g.strike, CELL, 12, 10, g.acts, 1);
+  strike_ps_set(g.strike, { cell: CELL, x: 12, y: 10, at: g.acts, peak: 1 });
   const was = game_seen_at(g, 11, 9);
   strike_land_place(g, lv);
   assert.equal(g.strike.ps_on[CELL], 0);
@@ -220,11 +220,11 @@ test('a place\'s warned strike charges its stone once (max of its charge, 3 at t
   assert.equal(stone_charge(lv, p, 0), 3);
   assert.equal(p.struck[0], 1);
   assert.equal(game_seen_at(g, 11, 9) >= was, true);
-  strike_ps_set(g.strike, CELL, 14, 10, g.acts, 0);   // a stone that holds 3 keeps 3
+  strike_ps_set(g.strike, { cell: CELL, x: 14, y: 10, at: g.acts, peak: 0 });   // a stone that holds 3 keeps 3
   strike_land_place(g, lv);
   assert.equal(stone_charge(lv, p, 1), 3);
   p.ch[0] = 1;
-  strike_ps_set(g.strike, CELL, 12, 10, g.acts, 1);   // struck before on this expedition: nothing more
+  strike_ps_set(g.strike, { cell: CELL, x: 12, y: 10, at: g.acts, peak: 1 });   // struck before on this expedition: nothing more
   strike_land_place(g, lv);
   assert.equal(p.ch[0], 1);
 });
@@ -264,7 +264,7 @@ test('a place\'s drawn strike aims at a stone within 8 not struck yet, else an o
 test('a place\'s warned strike is dropped when it no longer rains, and none is drawn while one waits here', () => {
   const g = stormy();
   const lv = field();
-  strike_ps_set(g.strike, CELL, 3, 3, 999, 0);
+  strike_ps_set(g.strike, { cell: CELL, x: 3, y: 3, at: 999, peak: 0 });
   strike_draw_place(g, lv);
   assert.equal(g.strike.ps_on[CELL], 1);
   assert.equal(g.strike.ps_x[CELL], 3);
@@ -277,7 +277,7 @@ test('a strike aimed in another place waits there: it does not land here and is 
   const g = stormy();
   const lv = field([{ kind: FEAT_STONE, id: 1, x: 12, y: 10, ch: 0 }]);
   acts(g, 30);
-  strike_ps_set(g.strike, CELL + 1, 12, 10, g.acts, 1);
+  strike_ps_set(g.strike, { cell: CELL + 1, x: 12, y: 10, at: g.acts, peak: 1 });
   strike_land_place(g, lv);
   assert.equal(g.strike.ps_on[CELL + 1], 1);
   assert.equal(g.weather.marks[CELL + 1], 0);
@@ -286,8 +286,8 @@ test('a strike aimed in another place waits there: it does not land here and is 
 test('each place keeps its own warned strike: one drawn in another place leaves this one waiting', () => {
   const g = stormy();
   const lv = field();
-  strike_ps_set(g.strike, CELL + 1, 12, 10, 5, 0);
-  strike_ps_set(g.strike, CELL, 3, 3, 999, 0);
+  strike_ps_set(g.strike, { cell: CELL + 1, x: 12, y: 10, at: 5, peak: 0 });
+  strike_ps_set(g.strike, { cell: CELL, x: 3, y: 3, at: 999, peak: 0 });
   strike_draw_place(g, lv);
   assert.equal(g.strike.ps_on[CELL + 1], 1);
   assert.equal(g.strike.ps_x[CELL], 3);

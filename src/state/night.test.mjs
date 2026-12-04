@@ -15,7 +15,7 @@ const CELL = 8 * MAP_W + 8;
 function in_bank_game() {
   const g = game_new();
   game_set_cell(g, CELL, 0);
-  weather_bank_set(g.weather, 8.5, 8.5, 0, 0, 3);
+  weather_bank_set(g.weather, { x: 8.5, y: 8.5, dx: 0, dy: 0, at: 3 });
   g.acts = 3;
   return g;
 }

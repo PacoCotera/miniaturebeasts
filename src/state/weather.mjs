@@ -62,13 +62,14 @@ export function weather_band_gone(weather) {
   weather.band_on = 0;
 }
 
-export function weather_bank_set(weather, x, y, dx, dy, at) {
-  weather.d[WD_BANK_X] = x;
-  weather.d[WD_BANK_Y] = y;
-  weather.d[WD_BANK_DX] = dx;
-  weather.d[WD_BANK_DY] = dy;
+// A bank stands: `bank` is { x, y, dx, dy, at }, its centre, its drift and the act it came at.
+export function weather_bank_set(weather, bank) {
+  weather.d[WD_BANK_X] = bank.x;
+  weather.d[WD_BANK_Y] = bank.y;
+  weather.d[WD_BANK_DX] = bank.dx;
+  weather.d[WD_BANK_DY] = bank.dy;
   weather.bank_on = 1;
-  weather.bank_at = at;
+  weather.bank_at = bank.at;
 }
 
 // The bank drifts: its centre to (x, y), already kept inside the map.

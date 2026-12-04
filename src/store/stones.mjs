@@ -17,7 +17,7 @@ export function stones_load(stones, rec) {
   for (let i = 0; i < rec.cells.length; i++) {
     const cell = rec.cells[i];
     if (cell.cell < 0 || cell.cell >= MAP_CELLS || cell.sides.length !== 4) return STONES_ERR_CELL;
-    if (stones_far_put(stones, cell.cell, cell.w, cell.h, cell.sides, cell.by, cell.fits) === 0) return STONES_ERR_SIZE;
+    if (stones_far_put(stones, cell) === 0) return STONES_ERR_SIZE;
   }
   return STONES_OK;
 }

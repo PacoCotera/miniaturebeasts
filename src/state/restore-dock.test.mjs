@@ -39,9 +39,9 @@ function docked_game() {
   d.dock_seen = 3;
   d.carry_seen = 9;
   dock_mibi_add(d, 12, 0, 5);
-  dock_mibi_set(d, 0, 2, 7200, 6000, 1, 1, name_bytes('Pípa'), 0);
+  dock_mibi_set(d, 0, { born: 2, grow_at: 7200, since: 6000, since_floor: 1, bonded: 1, name: name_bytes('Pípa'), name_at: 0 });
   dock_mibi_add(d, 14, 0, 6);
-  dock_mibi_set(d, 1, 3, 0, 6100, 0, 0, name_bytes('Roo'), 0);
+  dock_mibi_set(d, 1, { born: 3, grow_at: 0, since: 6100, since_floor: 0, bonded: 0, name: name_bytes('Roo'), name_at: 0 });
   d.mibi_released[1] = 1;
   dock_carry_add(d, 12);
   dock_set_lead(d, 12);

@@ -24,7 +24,7 @@ export function bay_fill(g, n) {
     hold_set_mat(g2.hold, 0, k);
     hold_set_mat(g2.hold, 1, 0);
     hold_set_mat(g2.hold, 2, 1);
-    bay_seal(g.bay, g2.hold, g2.trip, k, 0, 0, 0);
+    bay_seal(g.bay, g2.hold, g2.trip, { num: k, day_end: 0, explored: 0, of: 0 });
   }
   g.exp_n = n + 1;
 }

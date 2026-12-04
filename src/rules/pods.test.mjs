@@ -92,7 +92,7 @@ test('a pod that has its genome seed keeps it through a take', () => {
   const { g } = slab_world();
   const p = game_here(g).pod;
   podw_put(p, 2, 2, 0, HOW_SLAB);
-  podw_set_id(p, 0, LOIKA_KIND, IDK_LAID, 0, 9, 0, 777);
+  podw_set_id(p, 0, { sp: LOIKA_KIND, idk: IDK_LAID, ida: 0, idb: 9, name: 0, gs: 777 });
   g.trip.turn = 50; g.trip.camps = 0;
   pods_take(g, 0);
   assert.equal(g.hold.pod_gs[0], 777);
@@ -108,8 +108,10 @@ test('the walk meets the Loika kind once', () => {
 
 test('the crate says which end of the day it was, the world turn, the species met and the pods\' identity', () => {
   const { g, w } = slab_world();
-  hold_pod_put_her(g.hold, 0, 0, HOW_SLAB, 1, NO_LOIKA, 0, 0);
-  hold_pod_set_id(g.hold, 0, LOIKA_KIND, IDK_NIGHT, 94, 0, 211, 34, 4242);   // 34: Mallow's number in the table of names
+  hold_pod_put_her(g.hold, 0, { ground: 0, how: HOW_SLAB, day: 1, loika: NO_LOIKA, bx: 0, by: 0 });
+  hold_pod_set_id(g.hold, 0, {
+    sp: LOIKA_KIND, idk: IDK_NIGHT, ida: 94, idb: 0, cell: 211, name: 34, gs: 4242,
+  });   // 34: Mallow's number in the table of names
   hold_sample_put(g.hold, ITEM_WHISKER, 94, 5151);
   g.trip.turn = 4; g.trip.camps = 0;
   trip_met_add(g.trip, LOIKA_KIND);
@@ -143,8 +145,8 @@ test('what a record taken up lacks is filled: a pod in the case or a crate witho
   const g = game_new();
   trip_set_seed(g.trip, 1);
   g.trip.turn = 6; g.trip.camps = 0;
-  hold_pod_put_her(g.hold, 0, 0, HOW_SLAB, 1, NO_LOIKA, 0, 0);
-  hold_pod_set_id(g.hold, 0, LOIKA_KIND, IDK_LAID, 0, 7, NO_CELL, 0, GS_NONE);
+  hold_pod_put_her(g.hold, 0, { ground: 0, how: HOW_SLAB, day: 1, loika: NO_LOIKA, bx: 0, by: 0 });
+  hold_pod_set_id(g.hold, 0, { sp: LOIKA_KIND, idk: IDK_LAID, ida: 0, idb: 7, cell: NO_CELL, name: 0, gs: GS_NONE });
   hold_sample_put(g.hold, ITEM_CLAW, 8, 0);
   pods_settle(g);
   assert.equal(g.hold.pod_gs[0], pods_gs(1, 6, { sp: LOIKA_KIND, idk: IDK_LAID, ida: 0, idb: 7 }));

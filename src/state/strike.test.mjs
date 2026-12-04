@@ -19,7 +19,7 @@ test('no strike waiting: neither read answers', () => {
 
 test('a warned strike answers with its tile, for its own place only', () => {
   const s = strike_new();
-  strike_ps_set(s, CELL, 5, 7, 40, 0);
+  strike_ps_set(s, { cell: CELL, x: 5, y: 7, at: 40, peak: 0 });
   const out = { x: 0, y: 0 };
   assert.equal(strike_warned_tile(s, CELL, out), 1);
   assert.deepEqual(out, { x: 5, y: 7 });
@@ -29,7 +29,7 @@ test('a warned strike answers with its tile, for its own place only', () => {
 
 test('a stray aimed at his tile in this place answers with that tile', () => {
   const s = strike_new();
-  strike_stray_set(s, 40, SCOPE_PLACE, CELL, 3, 4);
+  strike_stray_set(s, { at: 40, scope: SCOPE_PLACE, cell: CELL, x: 3, y: 4 });
   const out = { x: 0, y: 0 };
   assert.equal(strike_stray_tile(s, CELL, out), 1);
   assert.deepEqual(out, { x: 3, y: 4 });
@@ -39,14 +39,14 @@ test('a stray aimed at his tile in this place answers with that tile', () => {
 
 test('a stray aimed at the map is not a tile of a place', () => {
   const s = strike_new();
-  strike_stray_set(s, 40, SCOPE_MAP, CELL, 0, 0);
+  strike_stray_set(s, { at: 40, scope: SCOPE_MAP, cell: CELL, x: 0, y: 0 });
   assert.equal(strike_stray_tile(s, CELL, { x: 0, y: 0 }), 0);
 });
 
 test('both waiting: each read answers with its own tile', () => {
   const s = strike_new();
-  strike_ps_set(s, CELL, 5, 7, 40, 0);
-  strike_stray_set(s, 41, SCOPE_PLACE, CELL, 3, 4);
+  strike_ps_set(s, { cell: CELL, x: 5, y: 7, at: 40, peak: 0 });
+  strike_stray_set(s, { at: 41, scope: SCOPE_PLACE, cell: CELL, x: 3, y: 4 });
   const w = { x: 0, y: 0 };
   const y = { x: 0, y: 0 };
   assert.equal(strike_warned_tile(s, CELL, w), 1);
@@ -63,8 +63,8 @@ test('the map reads the cell its warned strike waits for, and the cell a stray a
   assert.equal(strike_ms_cell(s), 197);
   strike_ms_clear(s);
   assert.equal(strike_ms_cell(s), -1);
-  strike_stray_set(s, 41, SCOPE_MAP, 196, 0, 0);
+  strike_stray_set(s, { at: 41, scope: SCOPE_MAP, cell: 196, x: 0, y: 0 });
   assert.equal(strike_stray_map_cell(s), 196);
-  strike_stray_set(s, 41, SCOPE_PLACE, 196, 3, 4);   // aimed at his tile of the place: not the map's
+  strike_stray_set(s, { at: 41, scope: SCOPE_PLACE, cell: 196, x: 3, y: 4 });   // aimed at his tile of the place: not the map's
   assert.equal(strike_stray_map_cell(s), -1);
 });

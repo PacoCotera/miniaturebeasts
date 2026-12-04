@@ -138,7 +138,7 @@ test('a sweep is the 5 x 5 square round the cell', () => {
 
 test('a sweep onto a cell in the fog bank shows that cell only; a bank not yet started, or a cell outside it, sweeps as ever', () => {
   const g = game_new();
-  weather_bank_set(g.weather, 8.5, 8.5, 0, 0, 5);
+  weather_bank_set(g.weather, { x: 8.5, y: 8.5, dx: 0, dy: 0, at: 5 });
   g.acts = 4;
   map_sweep(g, 8 * MAP_W + 8);
   assert.equal(cells_of(g.rev).length, 25, 'the bank starts at action 5: not yet');

@@ -8,7 +8,9 @@ import { day_part } from '../state/night.mjs';
 import { book_from } from '../state/book.mjs';
 
 function book_row(game, land, kind, id) {
-  book_add(game.book, kind, game.exp_n, game.days + 1, day_part(game.spent), land, book_from(game.start_cell, game.cell), id);
+  book_add(game.book, {
+    kind, day: game.exp_n, turn: game.days + 1, part: day_part(game.spent), land, from: book_from(game.start_cell, game.cell), who: id,
+  });
 }
 
 // A Loika is met and named, here, now. realm: the realm's lands, for the word of the place.

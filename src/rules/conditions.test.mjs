@@ -28,10 +28,10 @@ test('a band over his column: three bolts at the peak, the way it moves; a bank 
   weather_band_set(g.weather, 12, 1, 0);   // columns 12 to 14, centre 13.5: the peak at column 13
   conditions_fill(c, g, 1, 0);
   assert.deepEqual([c.lvl, c.dir], [3, 1]);
-  weather_bank_set(g.weather, 13.5, 1.5, 0.08, 0, 0);
+  weather_bank_set(g.weather, { x: 13.5, y: 1.5, dx: 0.08, dy: 0, at: 0 });
   conditions_fill(c, g, 1, 0);
   assert.deepEqual([c.fog, c.fdir], [1, 1]);
-  weather_bank_set(g.weather, 13.5, 1.5, -0.08, 0, 0);
+  weather_bank_set(g.weather, { x: 13.5, y: 1.5, dx: -0.08, dy: 0, at: 0 });
   conditions_fill(c, g, 1, 0);
   assert.equal(c.fdir, -1);
 });

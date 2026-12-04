@@ -50,8 +50,8 @@ test('a supply takes what fits up to the cap, and says how much went in', () => 
 test('the case holds two pods on tier 1', () => {
   const g = game_new();
   assert.equal(hold_pod_room(g), 1);
-  hold_pod_put_her(g.hold, g.hold.pod_n, 0, HOW_SLAB, 1, NO_LOIKA, 0, 0);
-  hold_pod_put_her(g.hold, g.hold.pod_n, 2, HOW_SLAB, 1, NO_LOIKA, 0, 0);
+  hold_pod_put_her(g.hold, g.hold.pod_n, { ground: 0, how: HOW_SLAB, day: 1, loika: NO_LOIKA, bx: 0, by: 0 });
+  hold_pod_put_her(g.hold, g.hold.pod_n, { ground: 2, how: HOW_SLAB, day: 1, loika: NO_LOIKA, bx: 0, by: 0 });
   assert.equal(hold_pod_room(g), 0);
   assert.equal(g.hold.pod_ground[1], 2);
 });

@@ -84,7 +84,7 @@ test('the level looks four columns ahead of a band moving west', () => {
 
 test('the bank is active from its action and a cell is in it by its centre', () => {
   const w = weather_new();
-  weather_bank_set(w, 5.5, 5.5, 0.01, -0.01, 14);
+  weather_bank_set(w, { x: 5.5, y: 5.5, dx: 0.01, dy: -0.01, at: 14 });
   assert.equal(weather_bank_active(w, 13), false);
   assert.equal(weather_bank_active(w, 14), true);
   assert.equal(weather_in_bank(w, 13, 5 * 16 + 5), 0);
@@ -97,7 +97,7 @@ test('the bank is active from its action and a cell is in it by its centre', () 
 test('clear forgets the expedition but keeps the anchor and the marks (the turn spends them); the flag has its writer', () => {
   const w = weather_new();
   weather_band_set(w, 4, 1, 3);
-  weather_bank_set(w, 5, 5, 0, 0, 20);
+  weather_bank_set(w, { x: 5, y: 5, dx: 0, dy: 0, at: 20 });
   weather_mark(w, 17);
   weather_trip_set(w);
   weather_set_anchor(w, 99);

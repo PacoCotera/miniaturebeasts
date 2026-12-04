@@ -128,8 +128,8 @@ test('taking her up: the first press opens the confirm and spends nothing, the s
   const { g, lv } = world();
   game_set_pos(g, 5, 5);
   game_set_facing(g, DIR_RIGHT);
-  podw_put_her(game_here(g).pod, 6, 5, 0, HOW_NIGHT, 8, 6, 5);
-  podw_put_her(game_here(g).pod, 6, 6, 0, HOW_NIGHT, 9, 6, 6);
+  podw_put_her(game_here(g).pod, 6, 5, { ground: 0, how: HOW_NIGHT, loika: 8, bx: 6, by: 5 });
+  podw_put_her(game_here(g).pod, 6, 6, { ground: 0, how: HOW_NIGHT, loika: 9, bx: 6, by: 6 });
   game_seen_lift(g, 6, 5);                             // the veil is up on her tile
   assert.equal(finds_action(g, lv), CHECK_TAKE_HER);
   assert.equal(night_her_confirm(g, 0), 0);
@@ -152,7 +152,7 @@ test('a second pod at her bed: hers closes on the free tile beside it', () => {
   const { g, lv } = world();
   const i = stand_beside(g, game_here(g).cr_id[0]);
   const id = game_here(g).cr_id[i];
-  podw_put_her(game_here(g).pod, game_here(g).cr_x[i], game_here(g).cr_y[i], 0, 0, NO_LOIKA, 0, 0);
+  podw_put_her(game_here(g).pod, game_here(g).cr_x[i], game_here(g).cr_y[i], { ground: 0, how: 0, loika: NO_LOIKA, bx: 0, by: 0 });
   fed(g, id);
   night_fall(g, lv, 50);
   assert.equal(game_here(g).pod.n, 2);
@@ -199,7 +199,7 @@ test('first light: her pod on the ground opens and she stands on its tile; a pod
 test('a pod that lay in a place through a night he was away opens when he comes back, with no line; the same night it stays shut', () => {
   const { g, lv } = world();
   game_here(g).cr_n = 0;                                          // arrives in an empty place: nobody of hers is in its list
-  podw_put_her(game_here(g).pod, 6, 5, 0, HOW_NIGHT, 8, 6, 5);
+  podw_put_her(game_here(g).pod, 6, 5, { ground: 0, how: HOW_NIGHT, loika: 8, bx: 6, by: 5 });
   turn_arrive(g, lv, g.slot);
   assert.equal(game_here(g).pod.n, 1);                            // the night it closed in is not over: she sleeps on
   game_light_spend(g, 0);

@@ -83,10 +83,14 @@ function leave_sleeper(game, world) {
     x = free >= 0 ? free % 64 : game.x;
     y = free >= 0 ? (free / 64) | 0 : game.y;
   }
-  podw_put_her(pods, x, y, game.hold.pod_ground[at], HOW_NIGHT, id, game.hold.pod_bx[at], game.hold.pod_by[at]);
+  podw_put_her(pods, x, y, {
+    ground: game.hold.pod_ground[at], how: HOW_NIGHT, loika: id, bx: game.hold.pod_bx[at], by: game.hold.pod_by[at],
+  });
   // the genome seed is lost, as the reference's leaveSleepers loses it
   const held = game.hold;
-  podw_set_id(pods, pods.n - 1, held.pod_sp[at], held.pod_idk[at], held.pod_ida[at], held.pod_idb[at], held.pod_name[at], GS_NONE);
+  podw_set_id(pods, pods.n - 1, {
+    sp: held.pod_sp[at], idk: held.pod_idk[at], ida: held.pod_ida[at], idb: held.pod_idb[at], name: held.pod_name[at], gs: GS_NONE,
+  });
   podw_set_night(pods, pods.n - 1, game.days);
   hold_pod_take(game.hold, at);
 }
@@ -127,7 +131,7 @@ function end_seal(game, world, branch, expedition_count, trip) {
   }
   reach_counts(game, world, SEAL);
   sleeper_home(game);
-  SEAL.sealed = bay_seal(game.bay, game.hold, game.trip, expedition_count, trip, SEAL.found, SEAL.total);
+  SEAL.sealed = bay_seal(game.bay, game.hold, game.trip, { num: expedition_count, day_end: trip, explored: SEAL.found, of: SEAL.total });
   hold_clear(game.hold);
   return REP_SEALED;
 }
@@ -158,7 +162,9 @@ export function end_run(game, world) {
   break_end(game, branch);   // a break: nothing is sealed, the hold is emptied and the plates are 0, explored or not
   // nothing explored and no night passed: the world waits, the finds stay in the hold (a break loses them), the expedition's number holds
   if (places === 0 && game.days === 0) {
-    report_set(game.report, report_kind(branch, REP_WAITED), expedition_count, days, places, tier, 0, game.moments, -1);
+    report_set(game.report, {
+      kind: report_kind(branch, REP_WAITED), n: expedition_count, days, places, tier, data: 0, acts: game.moments, sealed: -1,
+    });
     trip_met_clear(game.trip);
     game_emit(game, EV_ENDED, branch, -1);
     return branch;
@@ -168,7 +174,7 @@ export function end_run(game, world) {
   if (places > 0) dock_trip_note(game, world, expedition_count);   // an expedition that explored is a trip for the Station
   const kind = end_seal(game, world, branch, expedition_count, trip);
   trip_met_clear(game.trip);
-  report_set(game.report, kind, expedition_count, days, places, tier, 0, game.moments, SEAL.sealed);
+  report_set(game.report, { kind, n: expedition_count, days, places, tier, data: 0, acts: game.moments, sealed: SEAL.sealed });
   game_emit(game, EV_ENDED, branch, SEAL.sealed);
   return branch;
 }

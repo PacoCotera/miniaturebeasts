@@ -42,7 +42,9 @@ export function dock_take_returned(game, inn) {
       continue;
     }
     if (dock.pend_n >= RET_MAX) return;
-    dock_pend_put(dock, inn.ret_seq[next], inn.ret_sp[next], inn.ret_ground[next], inn.ret_gs[next], cell, inn.ret_shed[next]);
+    dock_pend_put(dock, {
+      ret: inn.ret_seq[next], sp: inn.ret_sp[next], ground: inn.ret_ground[next], gs: inn.ret_gs[next], cell, shed: inn.ret_shed[next],
+    });
     game_emit(game, EV_POD_RETURNED, cell, 0);
   }
 }
@@ -110,7 +112,9 @@ export function dock_pods_place(game, lv, ex, ey) {
     if (at < 0 && pods.n < WORLD_POD_MAX) at = ring_spot(game, lv, ex, ey, dock.pend_ret[i]);
     if (at >= 0) {
       podw_put(pods, at & 255, at >> 8, dock.pend_ground[i], HOW_GROUND);
-      podw_set_id(pods, pods.n - 1, dock.pend_sp[i], IDK_RETURNED, dock.pend_shed[i], dock.pend_ret[i], 0, dock.pend_gs[i]);
+      podw_set_id(pods, pods.n - 1, {
+        sp: dock.pend_sp[i], idk: IDK_RETURNED, ida: dock.pend_shed[i], idb: dock.pend_ret[i], name: 0, gs: dock.pend_gs[i],
+      });
       podw_set_buried(pods, pods.n - 1, 1, 1);   // it lies hidden and buried until a Call finds it (the reference: h 1, bur 1)
       buried += 1;
     }

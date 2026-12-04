@@ -23,11 +23,13 @@ function stone_place(lv, number) {
 
 function load_waiting(rec, strike) {
   if (rec.sk_stray_on !== 0) {
-    strike_stray_set(strike, rec.sk_stray_at, rec.sk_stray_scope, rec.sk_stray_cell, rec.sk_stray_x, rec.sk_stray_y);
+    strike_stray_set(strike, {
+      at: rec.sk_stray_at, scope: rec.sk_stray_scope, cell: rec.sk_stray_cell, x: rec.sk_stray_x, y: rec.sk_stray_y,
+    });
   }
   if (rec.sk_ms_on !== 0) strike_ms_set(strike, rec.sk_ms_cell, rec.sk_ms_at);
   for (let i = 0; i < rec.sk_ps_count; i++) {
-    strike_ps_set(strike, rec.sk_ps_cell[i], rec.sk_ps_x[i], rec.sk_ps_y[i], rec.sk_ps_at[i], rec.sk_ps_peak[i]);
+    strike_ps_set(strike, { cell: rec.sk_ps_cell[i], x: rec.sk_ps_x[i], y: rec.sk_ps_y[i], at: rec.sk_ps_at[i], peak: rec.sk_ps_peak[i] });
   }
 }
 

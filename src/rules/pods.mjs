@@ -139,7 +139,7 @@ export function pods_put_slab(game, lv, slot) {
   const pods = game_here(game).pod;
   podw_put(pods, lv.feat_x[slot], lv.feat_y[slot], lv.ground, HOW_SLAB);
   const slab_kind = pods_slab_kind(game.roster, game.trip.seed, game.cell, lv.feat_id[slot]);
-  podw_set_id(pods, pods.n - 1, slab_kind, IDK_SLAB, game.cell, lv.feat_id[slot], 0, GS_NONE);
+  podw_set_id(pods, pods.n - 1, { sp: slab_kind, idk: IDK_SLAB, ida: game.cell, idb: lv.feat_id[slot], name: 0, gs: GS_NONE });
 }
 
 // The pod at place `at` of the ground list goes into the case after the others, taken in this expedition and in this place; its genome seed
@@ -147,11 +147,15 @@ export function pods_put_slab(game, lv, slot) {
 export function pods_to_case(game, at) {
   const pods = game_here(game).pod;
   const to = game.hold.pod_n;
-  hold_pod_put_her(game.hold, to, pods.ground[at], pods.how[at], game.exp_n, pods.loika[at], pods.bx[at], pods.by[at]);
+  hold_pod_put_her(game.hold, to, {
+    ground: pods.ground[at], how: pods.how[at], day: game.exp_n, loika: pods.loika[at], bx: pods.bx[at], by: pods.by[at],
+  });
   const gs = pods.gs[at] !== GS_NONE
     ? pods.gs[at]
     : pods_gs(game.trip.seed, game.trip.turn, pod_named(pods.sp[at], pods.idk[at], pods.ida[at], pods.idb[at]));
-  hold_pod_set_id(game.hold, to, pods.sp[at], pods.idk[at], pods.ida[at], pods.idb[at], game.cell, pods.name[at], gs);
+  hold_pod_set_id(game.hold, to, {
+    sp: pods.sp[at], idk: pods.idk[at], ida: pods.ida[at], idb: pods.idb[at], cell: game.cell, name: pods.name[at], gs,
+  });
   // the reference's gotNow(): the part of day now and the place's ground word
   hold_pod_set_got(game.hold, to, day_part(game.spent), pods.ground[at]);
   hold_pod_set_bur(game.hold, to, pods.bur[at]);   // a dug pod keeps it: "from a hole"

@@ -110,20 +110,20 @@ function veil_over(inp, tx, ty) {
 test('a warned strike keeps its tile clear, with no margin', () => {
   const inp = scene();
   const s = inp.sc.g.strike;
-  strike_ps_set(s, inp.sc.g.cell, BELOW.x, BELOW.y, 5, 0);
+  strike_ps_set(s, { cell: inp.sc.g.cell, x: BELOW.x, y: BELOW.y, at: 5, peak: 0 });
   assert.equal(ask(inp).out.y, ABOVE_Y, 'every place below meets the tile: the tag goes above');
   strike_ps_clear(s, inp.sc.g.cell);
-  strike_ps_set(s, inp.sc.g.cell, BELOW.x - 2, BELOW.y, 5, 0);
+  strike_ps_set(s, { cell: inp.sc.g.cell, x: BELOW.x - 2, y: BELOW.y, at: 5, peak: 0 });
   assert.equal(ask(inp).out.y, FIRST_Y, 'two tiles left of the first place the tile is clear of it, and no margin is added');
 });
 
 test('a stray strike aimed at a tile of the place keeps it clear; one aimed at the map does not', () => {
   const inp = scene();
   const s = inp.sc.g.strike;
-  strike_stray_set(s, 5, SCOPE_PLACE, inp.sc.g.cell, BELOW.x, BELOW.y);
+  strike_stray_set(s, { at: 5, scope: SCOPE_PLACE, cell: inp.sc.g.cell, x: BELOW.x, y: BELOW.y });
   assert.equal(ask(inp).out.y, ABOVE_Y);
   strike_stray_clear(s);
-  strike_stray_set(s, 5, SCOPE_MAP, inp.sc.g.cell, BELOW.x, BELOW.y);
+  strike_stray_set(s, { at: 5, scope: SCOPE_MAP, cell: inp.sc.g.cell, x: BELOW.x, y: BELOW.y });
   assert.equal(ask(inp).out.y, FIRST_Y);
 });
 

@@ -60,17 +60,18 @@ export function bay_new() {
   };
 }
 
-// The hold goes into the next place of the Bay as one crate; returns its place. hold: the hold (state/hold.mjs), trip: the trip, num: the
-// expedition's number, day_end: which end of the day this is. The crate holds no world-turn events: the rewrite's turn collects none
-// (docs/differences.md), and bay_take empties a place.
-export function bay_seal(bay, hold, trip, num, day_end, explored, of) {
+// The hold goes into the next place of the Bay as one crate; returns its place. hold: the hold (state/hold.mjs), trip: the trip, `crate`:
+// { num, day_end, explored, of }: the expedition's number, which end of the day this is, and the places of the reach the walk explored and
+// the reach has. The crate holds no world-turn events: the rewrite's turn collects none (docs/differences.md), and bay_take empties a
+// place.
+export function bay_seal(bay, hold, trip, crate) {
   const at = bay.n;
-  bay.num[at] = num;
-  bay.trip[at] = day_end;
+  bay.num[at] = crate.num;
+  bay.trip[at] = crate.day_end;
   bay.turn[at] = trip.turn;
   for (let k = 0; k < 3; k++) bay.mat[at * 3 + k] = hold.mat[k];
-  bay.explored[at] = explored;
-  bay.of[at] = of;
+  bay.explored[at] = crate.explored;
+  bay.of[at] = crate.of;
   bay.pod_n[at] = hold.pod_n;
   for (let i = 0; i < hold.pod_n; i++) bay_seal_pod(bay, hold, at * POD_MAX + i, i);
   bay.sample_n[at] = hold.sample_n;
@@ -239,13 +240,14 @@ export function report_set_sealed(report, sealed) {
   report.sealed = sealed;
 }
 
-export function report_set(report, kind, number, days, places, tier, data, acts, sealed) {
-  report.kind = kind;
-  report.n = number;
-  report.days = days;
-  report.places = places;
-  report.tier = tier;
-  report.data = data;
-  report.acts = acts;
-  report.sealed = sealed;
+// The card of an expedition's end: `made` is { kind, n, days, places, tier, data, acts, sealed }, the fields of the report.
+export function report_set(report, made) {
+  report.kind = made.kind;
+  report.n = made.n;
+  report.days = made.days;
+  report.places = made.places;
+  report.tier = made.tier;
+  report.data = made.data;
+  report.acts = made.acts;
+  report.sealed = made.sealed;
 }

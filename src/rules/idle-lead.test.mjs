@@ -254,7 +254,7 @@ test('the lead is made again when the cell he stands in is not the one it was ke
   world_add(w, 101, place(12, 12, [OPEN_N]));
   const g = game_in(100, 1, [100]);
   assert.equal(idle_lead(g, w, w.lv[100]), WAY_W);
-  game_set_lead(g, 101, g.calls, 0, 0, WAY_S);                  // a lead kept for another cell
+  game_set_lead(g, { cell: 101, calls: g.calls, pods: 0, held: 0, way: WAY_S });                  // a lead kept for another cell
   assert.equal(idle_lead(g, w, w.lv[100]), WAY_W);
   assert.equal(g.lead_cell, 100);
 });

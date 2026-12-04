@@ -81,17 +81,17 @@ export function dock_set_carry_seen(dock, seq) {
   dock.carry_seen = seq;
 }
 
-// A pod the Station returned waits to be buried: `ret` is its number, taken in from now on.
-export function dock_pend_put(dock, ret, sp, ground, gs, cell, shed) {
+// A pod the Station returned waits to be buried: `pend` is { ret, sp, ground, gs, cell, shed }, `ret` its number, taken in from now on.
+export function dock_pend_put(dock, pend) {
   const at = dock.pend_n;
-  dock.pend_ret[at] = ret;
-  dock.pend_sp[at] = sp;
-  dock.pend_ground[at] = ground;
-  dock.pend_gs[at] = gs;
-  dock.pend_cell[at] = cell;
-  dock.pend_shed[at] = shed;
+  dock.pend_ret[at] = pend.ret;
+  dock.pend_sp[at] = pend.sp;
+  dock.pend_ground[at] = pend.ground;
+  dock.pend_gs[at] = pend.gs;
+  dock.pend_cell[at] = pend.cell;
+  dock.pend_shed[at] = pend.shed;
   dock.pend_n += 1;
-  dock.ret_seen = ret;
+  dock.ret_seen = pend.ret;
 }
 
 // A number the Station gave a returned pod is taken in without a pod to wait (its place is none the game holds): it is not asked again.
@@ -163,14 +163,15 @@ export function dock_mibi_add(dock, id, sp, from) {
 }
 
 // What the Station says of a mibi at each dock: its name, its birth, its growing time, since when it is the player's, and a bond (a bond is for good: it is only ever set).
-export function dock_mibi_set(dock, at, born, grow_at, since, since_floor, bonded, name, name_at) {
-  dock.mibi_born[at] = born;
-  if (grow_at > 0) dock.mibi_grow_at[at] = grow_at;
-  dock.mibi_since[at] = since;
-  dock.mibi_since_floor[at] = since_floor;
-  if (bonded) dock.mibi_bonded[at] = 1;
+// `says` is { born, grow_at, since, since_floor, bonded, name, name_at }: `name` is a list of name rows and `name_at` the row it takes.
+export function dock_mibi_set(dock, at, says) {
+  dock.mibi_born[at] = says.born;
+  if (says.grow_at > 0) dock.mibi_grow_at[at] = says.grow_at;
+  dock.mibi_since[at] = says.since;
+  dock.mibi_since_floor[at] = says.since_floor;
+  if (says.bonded) dock.mibi_bonded[at] = 1;
   const row = at * NAME_ROW;
-  for (let k = 0; k < NAME_MAX; k++) dock.mibi_name[row + k] = name[name_at * NAME_ROW + k];
+  for (let k = 0; k < NAME_MAX; k++) dock.mibi_name[row + k] = says.name[says.name_at * NAME_ROW + k];
   dock.mibi_name[row + NAME_MAX] = 0;
 }
 

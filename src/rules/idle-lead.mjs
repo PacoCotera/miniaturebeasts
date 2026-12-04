@@ -131,6 +131,6 @@ export function idle_lead(game, world, lv) {
   const pods = lead_pods(game, world);
   if (lead_kept(game, pods)) return game.lead_way;
   const way = lead_made(game, world, lv, start);
-  game_set_lead(game, game.cell, game.calls, pods, game.hold.pod_n, way);
+  game_set_lead(game, { cell: game.cell, calls: game.calls, pods, held: game.hold.pod_n, way });
   return way;
 }

@@ -316,7 +316,15 @@ export function prints_confirm(game, land) {
   }
   night_read_add(game.night, id, sites.x[PRINT_LIST.site[k]], sites.y[PRINT_LIST.site[k]]);
   page_put(game, k, sites);
-  book_add(game.book, BOOK_PRINTS, game.exp_n, game.days + 1, day_part(game.spent), land, book_from(game.start_cell, game.cell), id);
+  book_add(game.book, {
+    kind: BOOK_PRINTS,
+    day: game.exp_n,
+    turn: game.days + 1,
+    part: day_part(game.spent),
+    land,
+    from: book_from(game.start_cell, game.cell),
+    who: id,
+  });
   book_when_put(game.book, PRINT_LIST.part[k] + 1 + (PRINT_LIST.yday[k] ? DAY_PART_N : 0));
   if (PRINT_LIST.to[k] !== NO_SITE && (PRINT_LIST.part[k] === PART_DUSK || PRINT_LIST.part[k] === PART_NIGHT) && PRINT_LIST.gone[k] === 0)
     night_rec_set(game.night, id, HAB_SLEEP, GOT_PLACE);

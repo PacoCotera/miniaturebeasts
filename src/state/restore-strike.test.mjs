@@ -37,10 +37,10 @@ function make_world(cell) {
 
 function struck_game() {
   const g = game_new();
-  strike_stray_set(g.strike, 41, SCOPE_PLACE, CELL, 7, 3);
+  strike_stray_set(g.strike, { at: 41, scope: SCOPE_PLACE, cell: CELL, x: 7, y: 3 });
   strike_ms_set(g.strike, 88, 40);
-  strike_ps_set(g.strike, CELL, 6, 6, 42, 1);
-  strike_ps_set(g.strike, 5, 2, 3, 9, 0);   // a place he left with its strike waiting
+  strike_ps_set(g.strike, { cell: CELL, x: 6, y: 6, at: 42, peak: 1 });
+  strike_ps_set(g.strike, { cell: 5, x: 2, y: 3, at: 9, peak: 0 });   // a place he left with its strike waiting
   strike_pass_set(g.strike, 1);
   strike_hit_set(g.strike, 30);
   g.strike.hits = 2;

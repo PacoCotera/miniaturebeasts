@@ -152,10 +152,14 @@ function weather_tool(ctx, weather) {
   strike_ps_clear(game.strike, game.cell);
   strike_stray_clear(game.strike);
   map_strike_tool(game.strike, weather);
-  if (weather.warned) strike_ps_set(game.strike, game.cell, weather.warned[0], weather.warned[1], (weather.acts || 0) + 1, 0);
-  if (weather.stray) strike_stray_set(game.strike, (weather.acts || 0) + 1, SCOPE_PLACE, game.cell, weather.stray[0], weather.stray[1]);
+  if (weather.warned) strike_ps_set(game.strike, {
+    cell: game.cell, x: weather.warned[0], y: weather.warned[1], at: (weather.acts || 0) + 1, peak: 0,
+  });
+  if (weather.stray) strike_stray_set(game.strike, {
+    at: (weather.acts || 0) + 1, scope: SCOPE_PLACE, cell: game.cell, x: weather.stray[0], y: weather.stray[1],
+  });
   if (weather.band) weather_band_set(game.weather, weather.band[0], weather.band[1], weather.band[2]);
-  if (weather.bank) weather_bank_set(game.weather, weather.bank[0], weather.bank[1], 0, 0, weather.bank[2]);
+  if (weather.bank) weather_bank_set(game.weather, { x: weather.bank[0], y: weather.bank[1], dx: 0, dy: 0, at: weather.bank[2] });
   game.acts = weather.acts || 0;
   ctx.redraw();
 }
@@ -166,7 +170,7 @@ function bury_tool(ctx, x, y) {
   const { game } = ctx.play;
   const pod = game_here(game).pod;
   podw_put(pod, x, y, 0, HOW_GROUND);
-  podw_set_id(pod, pod.n - 1, LOIKA_KIND, IDK_RETURNED, 0, 1, 0, GS_NONE);
+  podw_set_id(pod, pod.n - 1, { sp: LOIKA_KIND, idk: IDK_RETURNED, ida: 0, idb: 1, name: 0, gs: GS_NONE });
   podw_set_buried(pod, pod.n - 1, 1, 1);
   ctx.redraw();
 }
@@ -180,7 +184,7 @@ function dark_tool(ctx) {
   weather_clear(game.weather);
   weather_band_set(game.weather, (game.cell % MAP_W) - 1, 1, 0);
   strike_pass_set(game.strike, 1);
-  strike_stray_set(game.strike, game.acts + 1, SCOPE_PLACE, game.cell, game.x, game.y);
+  strike_stray_set(game.strike, { at: game.acts + 1, scope: SCOPE_PLACE, cell: game.cell, x: game.x, y: game.y });
   ctx.redraw();
 }
 

@@ -62,7 +62,7 @@ test('no band, no bank: nothing changes', () => {
 
 test('in the bank he sees 4 tiles; beyond them a tile takes the fog table', () => {
   const g = game();
-  weather_bank_set(g.weather, COL + 0.5, 8.5, 0, 0, 0);
+  weather_bank_set(g.weather, { x: COL + 0.5, y: 8.5, dx: 0, dy: 0, at: 0 });
   const wl = wl_new(tables);
   wl_set(wl, g, 0);
   assert.equal(wl.fog_on, 1);
@@ -88,7 +88,7 @@ test('rain paints 110 streaks and stands still without motion; puffs keep off hi
   rain_draw(view, art, 5000, 1);
   assert.notDeepEqual(view, still);
   const g = game();
-  weather_bank_set(g.weather, COL + 0.5, 8.5, 0, 0, 0);
+  weather_bank_set(g.weather, { x: COL + 0.5, y: 8.5, dx: 0, dy: 0, at: 0 });
   const wl = wl_new(tables);
   wl_set(wl, g, 0);
   view.fill(0);

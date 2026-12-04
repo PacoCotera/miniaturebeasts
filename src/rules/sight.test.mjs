@@ -12,7 +12,7 @@ test('in the bank by day: within 4 and a half (dx squared plus dy squared at mos
   game_set_pos(g, 20, 20);
   game_set_cell(g, 8 * MAP_W + 8, 0);
   assert.equal(sight_has(g, 20 + WINDOW_X, 20), 1, 'no bank: the whole window');
-  weather_bank_set(g.weather, 8.5, 8.5, 0, 0, 0);
+  weather_bank_set(g.weather, { x: 8.5, y: 8.5, dx: 0, dy: 0, at: 0 });
   assert.equal(sight_has(g, 24, 22), 1);   // 16 + 4 = 20
   assert.equal(sight_has(g, 24, 23), 0);   // 16 + 9 = 25
   assert.equal(sight_has(g, 25, 20), 0);   // 25

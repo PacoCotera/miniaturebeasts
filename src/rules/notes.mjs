@@ -16,7 +16,9 @@ export function notes_begin(game) {
   game_notes_reset(game);
   for (let i = 0; i < game.held_n; i++) {
     const age = game.held_age[i] + 1;
-    if (age <= NOTE_HOLD_PRESSES) game_note_add(game, game.held_kind[i], game.held_a[i], game.held_b[i], game.held_pri[i], age);
+    if (age <= NOTE_HOLD_PRESSES) game_note_add(game, {
+      kind: game.held_kind[i], a: game.held_a[i], b: game.held_b[i], pri: game.held_pri[i], age,
+    });
   }
 }
 
@@ -47,7 +49,9 @@ const order = new Uint8Array(16);
 
 // Keeps note `note` waiting for the next press.
 function note_hold(game, note) {
-  game_held_set(game, game.note_kind[note], game.note_a[note], game.note_b[note], game.note_pri[note], game.note_age[note]);
+  game_held_set(game, {
+    kind: game.note_kind[note], a: game.note_a[note], b: game.note_b[note], pri: game.note_pri[note], age: game.note_age[note],
+  });
 }
 
 // The first fruit of the game: its sign (the press's own note) shows, and every note waits. The sign's flag is spent as settleOnce does
@@ -79,7 +83,9 @@ export function notes_end(game) {
   const own_b = game.msg_b;
   const sign = own_kind === MSG_TOOK_FRUIT && once_has(game.once, ONCE_FRUIT) === 0 ? 1 : 0;
   game_held_clear(game);   // what waited is in the list now; what still waits after this press is set again below
-  if (own_kind !== MSG_NONE && own_kind !== MSG_TOOK_FRUIT) game_note_add(game, own_kind, own_a, own_b, NOTE_PRI_PLAIN, 0);
+  if (own_kind !== MSG_NONE && own_kind !== MSG_TOOK_FRUIT) game_note_add(game, {
+    kind: own_kind, a: own_a, b: own_b, pri: NOTE_PRI_PLAIN, age: 0,
+  });
   notes_order(game, order);
   if (sign && notes_loudest(game) <= NOTE_PRI_PLAIN) notes_show_sign(game, own_kind, own_a, own_b);
   else notes_show_first(game);

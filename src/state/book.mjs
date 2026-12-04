@@ -33,18 +33,19 @@ function book_copy(book, to, from) {
   book.land[to] = book.land[from]; book.from[to] = book.from[from]; book.who[to] = book.who[from]; book.when[to] = book.when[from];
 }
 
-// A row at the end. Rows more than BOOK_DAYS - 1 days older than `day` are dropped, and the oldest goes when the arrays are full.
-export function book_add(book, kind, day, turn, part, land, from, who) {
-  for (let i = book.n - 1; i >= 0; i--) if (book.day[i] < day - (BOOK_DAYS - 1)) book_drop(book, i);
+// A row at the end: `entry` is { kind, day, turn, part, land, from, who }, the fields of the arrays above. Rows more than BOOK_DAYS - 1
+// days older than its day are dropped, and the oldest goes when the arrays are full.
+export function book_add(book, entry) {
+  for (let i = book.n - 1; i >= 0; i--) if (book.day[i] < entry.day - (BOOK_DAYS - 1)) book_drop(book, i);
   if (book.n >= BOOK_MAX) book_drop(book, 0);
   const row = book.n;
-  book.kind[row] = kind;
-  book.day[row] = day;
-  book.turn[row] = turn;
-  book.part[row] = part;
-  book.land[row] = land;
-  book.from[row] = from;
-  book.who[row] = who;
+  book.kind[row] = entry.kind;
+  book.day[row] = entry.day;
+  book.turn[row] = entry.turn;
+  book.part[row] = entry.part;
+  book.land[row] = entry.land;
+  book.from[row] = entry.from;
+  book.who[row] = entry.who;
   book.when[row] = 0;
   book.n += 1;
 }

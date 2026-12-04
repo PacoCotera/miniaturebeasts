@@ -52,8 +52,8 @@ function shield_hit(game) {
   strike_hit_set(game.strike, game.acts);
   game_emit(game, EV_PLATE_LOST, left, game.dock.exp_smax);
   if (left <= 0) return;
-  if (game.strike.hits === 1) game_note_add(game, MSG_PLATE_LOST_FIRST, 0, 0, NOTE_PRI_DAY, 0);
-  else game_note_add(game, MSG_STRUCK_AGAIN, 0, 0, NOTE_PRI_NEW_DAY, 0);
+  if (game.strike.hits === 1) game_note_add(game, { kind: MSG_PLATE_LOST_FIRST, a: 0, b: 0, pri: NOTE_PRI_DAY, age: 0 });
+  else game_note_add(game, { kind: MSG_STRUCK_AGAIN, a: 0, b: 0, pri: NOTE_PRI_NEW_DAY, age: 0 });
 }
 
 // A stray rolled on the action before lands now (:1748-1751). It hits if he still stands where it was aimed (the same cell on the map, the
@@ -227,7 +227,7 @@ export function strike_draw_place(game, lv) {
   if (here !== 0 || dice_draw_isii(game.trip.seed, 'sk', game.exp_n, game.acts) >= PLACE_SHARE) return;
   if (pick_tile(game, lv, game_here(game).piece) === 0) return;
   const peak = weather_peak(game.weather, game.cell % MAP_W) ? 1 : 0;
-  strike_ps_set(strike, game.cell, aim.x, aim.y, game.acts + 1, peak);
+  strike_ps_set(strike, { cell: game.cell, x: aim.x, y: aim.y, at: game.acts + 1, peak });
 }
 
 // Quiet after a hit: SAFE_AFTER_HIT actions have not gone by, or this is expedition 1 and it has taken its one hit.
@@ -245,6 +245,6 @@ export function strike_roll(game, in_place) {
   const lvl = weather_level(game.weather, game.cell % MAP_W);
   if (lvl < STRAY_LEVEL_MIN || weather_in_bank(game.weather, game.acts, game.cell) !== 0) return;
   if (dice_draw_isii(game.trip.seed, 'stray', game.exp_n, game.acts) >= (lvl === LEVEL_PEAK ? STRAY_PEAK : STRAY_RAIN)) return;
-  if (in_place !== 0) strike_stray_set(strike, game.acts + 1, SCOPE_PLACE, game.cell, game.x, game.y);
-  else strike_stray_set(strike, game.acts + 1, SCOPE_MAP, game.cell, 0, 0);
+  if (in_place !== 0) strike_stray_set(strike, { at: game.acts + 1, scope: SCOPE_PLACE, cell: game.cell, x: game.x, y: game.y });
+  else strike_stray_set(strike, { at: game.acts + 1, scope: SCOPE_MAP, cell: game.cell, x: 0, y: 0 });
 }

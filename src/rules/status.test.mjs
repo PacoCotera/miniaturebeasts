@@ -208,7 +208,7 @@ test('goal: a pod in the Case is Bring it home whoever is met', () => {
   const lv = field(9, 9);
   const g = at(lv, 4, 4, DIR_UP);
   night_met_add(g.night, 8, 2);
-  hold_pod_put_her(g.hold, g.hold.pod_n, 0, HOW_SLAB, 1, NO_LOIKA, 0, 0);
+  hold_pod_put_her(g.hold, g.hold.pod_n, { ground: 0, how: HOW_SLAB, day: 1, loika: NO_LOIKA, bx: 0, by: 0 });
   const out = status_new();
   status_fill(out, g, lv);
   assert.deepEqual([out.goal, out.goal_id], [GOAL_HOME, 0]);

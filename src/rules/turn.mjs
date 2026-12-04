@@ -70,9 +70,9 @@ export function turn_pass(game, lv) {
   game_day_turn(game);
   night_fed_clear(game.night);
   turn_place(game, lv, game.slot, 1);
-  game_note_add(game, MSG_NEW_DAY, PART_DAWN, 0, NOTE_PRI_NEW_DAY, 0);
+  game_note_add(game, { kind: MSG_NEW_DAY, a: PART_DAWN, b: 0, pri: NOTE_PRI_NEW_DAY, age: 0 });
   // the turn's line: the world turn says what changed, or that nothing did
-  if (borne > 0) game_note_add(game, MSG_TURN_FRUIT, borne, 0, NOTE_PRI_DAY, 0);
-  else game_note_add(game, MSG_TURN_QUIET, 0, 0, NOTE_PRI_DAY, 0);
+  if (borne > 0) game_note_add(game, { kind: MSG_TURN_FRUIT, a: borne, b: 0, pri: NOTE_PRI_DAY, age: 0 });
+  else game_note_add(game, { kind: MSG_TURN_QUIET, a: 0, b: 0, pri: NOTE_PRI_DAY, age: 0 });
   game_emit(game, EV_DAY_TURNED, game.days, 0);
 }

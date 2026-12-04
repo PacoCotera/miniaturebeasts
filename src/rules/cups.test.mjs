@@ -65,7 +65,7 @@ test('the world turn over a marked cell fills its cups; an unmarked cell keeps t
 
 test('under the fog bank a cup emptied three actions ago fills again, not before', () => {
   const { g, lv } = field();
-  weather_bank_set(g.weather, 5.5, 0.5, 0, 0, 0);   // cell 5 is (5, 0) on the map's row
+  weather_bank_set(g.weather, { x: 5.5, y: 0.5, dx: 0, dy: 0, at: 0 });   // cell 5 is (5, 0) on the map's row
   g.acts = 10;
   cups_confirm(g, lv, 0);
   g.acts = 12;
@@ -78,7 +78,7 @@ test('under the fog bank a cup emptied three actions ago fills again, not before
 
 test('out of the bank the cups stay empty', () => {
   const { g, lv } = field();
-  weather_bank_set(g.weather, 50, 50, 0, 0, 0);
+  weather_bank_set(g.weather, { x: 50, y: 50, dx: 0, dy: 0, at: 0 });
   g.acts = 50;
   cups_confirm(g, lv, 0);
   g.acts = 60;

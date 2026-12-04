@@ -21,7 +21,7 @@ import { warm_new, warm_choose, warm_ensure } from './stones-warm.mjs';
 
 // What the stone at place `slot` gives now: its storm charge, else 1 when it is warm, else 0 (the reference's stoneCharge).
 function stones_pull(game, lv, slot) {
-  return stone_pull(lv, game_here(game).piece, slot, lv.feat_id[slot], game.trip.turn, lv.ground === GROUND_CAVE ? 1 : 0);
+  return stone_pull(lv, game_here(game).piece, { slot, id: lv.feat_id[slot], cave: lv.ground === GROUND_CAVE ? 1 : 0 }, game.trip.turn);
 }
 
 // What the check button is with a stone at place `slot` in front (the tile is lifted: rules/pieces.mjs asks after the veil):
@@ -102,7 +102,7 @@ export function stones_confirm(game, lv, slot) {
 export function stones_left(game, lv, slot) {
   const piece = game_here(game).piece;
   if (stone_charge(lv, piece, slot) > 0) return LEFT_CHARGE;
-  return stone_warm(lv, piece, slot, lv.feat_id[slot], game.trip.turn, lv.ground === GROUND_CAVE ? 1 : 0) ? LEFT_WARM : 0;
+  return stone_warm(lv, piece, { slot, id: lv.feat_id[slot], cave: lv.ground === GROUND_CAVE ? 1 : 0 }, game.trip.turn) ? LEFT_WARM : 0;
 }
 
 // The nearest stone to face for "Face the stone" (the reference's nearStone(P, lay, 1), :894): the nearest seen stone with something to
@@ -139,7 +139,7 @@ export function stones_act(game, lv) {
     const y = lv.feat_y[feature];
     if (Math.max(Math.abs(x - game.x), Math.abs(y - game.y)) > 3 || !seen_is_seen(game, lv, x, y)) continue;
     const turn = game.trip.turn;
-    if (stone_charge(lv, piece, feature) <= 0 && stone_warm(lv, piece, feature, lv.feat_id[feature], turn, 0)) {
+    if (stone_charge(lv, piece, feature) <= 0 && stone_warm(lv, piece, { slot: feature, id: lv.feat_id[feature], cave: 0 }, turn)) {
       piece_set_wseen(piece, feature, turn);
     }
   }

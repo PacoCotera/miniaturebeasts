@@ -60,6 +60,6 @@ export function feed_offer(game, i) {
   game_count_moment(game);   // a hand-fed Loika is a moment of the walk, which the end's yield line counts
   once_spend(game.once, ONCE_TEACH_EATS);   // the fruit teaching line is said no more (awardMoment :3117)
   game_emit(game, EV_FED, id, 0);
-  game_note_add(game, MSG_FED, id, 0, NOTE_PRI_DAY, 0);
+  game_note_add(game, { kind: MSG_FED, a: id, b: 0, pri: NOTE_PRI_DAY, age: 0 });
   return 1;
 }

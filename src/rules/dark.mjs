@@ -76,10 +76,12 @@ function pods_fall(game, lv, on_map) {
     // the pods that fell already hold their tiles, so this is the list with theirs spliced out
     const free_count = free_tiles(game, lv, on_map, -1);
     const at = free_count > 0 ? free_tiles(game, lv, on_map, dice_stream_below(st, free_count)) : lv.grid.spawn_y * width + lv.grid.spawn_x;
-    podw_put_her(
-      pods, at % width, (at / width) | 0, hold.pod_ground[k], hold.pod_how[k], hold.pod_loika[k], hold.pod_bx[k], hold.pod_by[k],
-    );
-    podw_set_id(pods, pods.n - 1, hold.pod_sp[k], hold.pod_idk[k], hold.pod_ida[k], hold.pod_idb[k], hold.pod_name[k], hold.pod_gs[k]);
+    podw_put_her(pods, at % width, (at / width) | 0, {
+      ground: hold.pod_ground[k], how: hold.pod_how[k], loika: hold.pod_loika[k], bx: hold.pod_bx[k], by: hold.pod_by[k],
+    });
+    podw_set_id(pods, pods.n - 1, {
+      sp: hold.pod_sp[k], idk: hold.pod_idk[k], ida: hold.pod_ida[k], idb: hold.pod_idb[k], name: hold.pod_name[k], gs: hold.pod_gs[k],
+    });
     podw_set_buried(pods, pods.n - 1, 0, hold.pod_bur[k]);
     podw_set_out(pods, pods.n - 1);
     if (hold.pod_loika[k] !== NO_LOIKA) podw_set_night(pods, pods.n - 1, game.days);
@@ -108,7 +110,7 @@ function dark_go(game, lv, on_map, plain) {
 // view and a save's opening, which have no notes, set the line itself.
 function say(game, kind, pri, plain) {
   if (plain !== 0) { game_set_msg(game, kind, 0, 0); return; }
-  game_note_add(game, kind, 0, 0, pri, 0);
+  game_note_add(game, { kind, a: 0, b: 0, pri, age: 0 });
 }
 
 // No plates left: an expedition's Shield (the tier's most, set at the set-out) that is empty. A game never set out has no Shield
