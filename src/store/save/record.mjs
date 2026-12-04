@@ -249,6 +249,7 @@ function report_new() {
     rep_data: 0,
     rep_acts: 0,
     rep_sealed: -1,
+    rep_pods: 0,
   };
 }
 

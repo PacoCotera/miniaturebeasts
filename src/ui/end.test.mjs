@@ -2,8 +2,9 @@
 // its crates; the Case opened from End says what End will do. Run: node --test src/ui/end.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TALLY_MS } from '../data/end.mjs';
+import { TALLY_MS, REP_SEALED } from '../data/end.mjs';
 import { game_new } from '../state/game.mjs';
+import { report_set } from '../state/bay.mjs';
 import {
   end_build, end_tally_open, end_tally_skip, end_tally_running, end_tally_probe, end_case_show, end_case_hide, sealed_show, sealed_menu_show,
   sealed_hide,
@@ -56,6 +57,19 @@ test('the Case opened from End says what End will do when no crate is sealed, an
   assert.equal(end_case_show(view, game, 0, true), 0);
   assert.ok(said_since(log, from).length > 0);
   end_case_hide();
+});
+
+test('after the dock the sealed card still says the pod; a crate that held none says supplies only', () => {
+  const game = game_new();
+  report_set(game.report, { kind: REP_SEALED, n: 1, days: 1, places: 1, tier: 1, data: 0, acts: 0, sealed: -1, pods: 1 });
+  let from = log.length;
+  sealed_show(view, pods, game, status_new());
+  assert.ok(said_since(log, from).includes('Expedition 1 · one pod and supplies'));
+  report_set(game.report, { kind: REP_SEALED, n: 1, days: 1, places: 1, tier: 1, data: 0, acts: 0, sealed: -1, pods: 0 });
+  from = log.length;
+  sealed_show(view, pods, game, status_new());
+  assert.ok(said_since(log, from).includes('Expedition 1 · supplies'));
+  sealed_hide();
 });
 
 test('the sealed screen says how the expedition ended, and under the menu its bar is titled Menu', () => {

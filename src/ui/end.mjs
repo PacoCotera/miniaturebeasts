@@ -335,7 +335,7 @@ export function sealed_show(view, hart, game, st) {
   topbar_title(obj.top, type_clean(end_lines_title(rep.n)), goal_forms(game, st), game.days + 1);
   lv.obj_set_pos(obj.line, 0, BAR_H + VIEW_H);
   sealed_words(game, st);
-  end_lines_outcome(rep, rep.sealed >= 0 ? game.bay.pod_n[rep.sealed] : 0, outcome, game.strike);
+  end_lines_outcome(rep, rep.pods, outcome, game.strike);
   let y = SEALED_Y;
   for (const row of sealed_rows(game, rep)) {
     if (row.crates === undefined) {

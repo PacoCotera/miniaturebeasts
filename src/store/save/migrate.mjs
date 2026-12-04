@@ -277,6 +277,13 @@ function migrate_24_to_25(rec) {
   rec.format = 25;
 }
 
+// Format 25 to 26 (the card keeps its pods): a record of format 25 had the card count the pods of the crate it names in the Bay. That is
+// what the field holds now; a crate the Station already took leaves none to count, as the card showed before.
+function migrate_25_to_26(rec) {
+  rec.rep_pods = rec.rep_sealed >= 0 ? rec.bay_pod_n[rec.rep_sealed] : 0;
+  rec.format = 26;
+}
+
 // The fields of a text older than 16 that the migration reads, lifted out of the text into `old` before it is read into the record: some
 // have the name of a field that now holds something else (`found`), the others are no longer in the record. Refuses what the old codec
 // refused: a key that is not text, a cell off the map, a number that is not whole, a list longer than its room.
@@ -342,6 +349,7 @@ const STEPS = [
   [23, migrate_22_to_23],   // no shake is recorded today
   [24, migrate_23_to_24],   // no Loika has drawn a visitor and no calm window has gone today
   [25, migrate_24_to_25],   // no bolted Loika of an old save's list has a target tile
+  [26, migrate_25_to_26],   // the card's pods are those of the crate it names, as the card counted them
 ];
 
 export function migrate_up(format, rec, old) {

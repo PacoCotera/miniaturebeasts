@@ -46,6 +46,7 @@ export function load_bay(rec, game) {
   report.data = rec.rep_data;
   report.acts = rec.rep_acts;
   report.sealed = rec.rep_sealed;
+  report.pods = rec.rep_pods;
 }
 
 function write_bay_crate(rec, game, crate) {
@@ -81,4 +82,5 @@ export function write_bay(rec, game) {
   rec.rep_data = report.data;
   rec.rep_acts = report.acts;
   rec.rep_sealed = report.sealed;
+  rec.rep_pods = report.pods;
 }

@@ -232,6 +232,7 @@ export function report_new() {
     data: 0,            // writer: report_set. The Data the walk brought in from strike marks and creature acts.
     acts: 0,            // writer: report_set. The creature acts the walk saw.
     sealed: -1,         // writer: report_set. The crate's place in the Bay when one was sealed, else -1.
+    pods: 0,            // writer: report_set. The pods the sealed crate held; kept after the Station takes the crate, for the card.
   };
 }
 
@@ -240,7 +241,7 @@ export function report_set_sealed(report, sealed) {
   report.sealed = sealed;
 }
 
-// The card of an expedition's end: `made` is { kind, n, days, places, tier, data, acts, sealed }, the fields of the report.
+// The card of an expedition's end: `made` is { kind, n, days, places, tier, data, acts, sealed, pods }, the fields of the report.
 export function report_set(report, made) {
   report.kind = made.kind;
   report.n = made.n;
@@ -250,4 +251,5 @@ export function report_set(report, made) {
   report.data = made.data;
   report.acts = made.acts;
   report.sealed = made.sealed;
+  report.pods = made.pods;
 }

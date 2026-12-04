@@ -188,6 +188,20 @@ test('the report keeps naming the crate it sealed: its place moves up when one b
   assert.equal(g.report.sealed, -1);
 });
 
+test('the card keeps the pods of the crate the Station took: the dock does not change what it says', () => {
+  const g = with_crates(2);
+  g.report.sealed = 1;
+  g.report.pods = g.bay.pod_n[1];
+  const inn = dock_in_new();
+  inn.docked = 1;
+  inn.dock_n = 1;
+  inn.taken_n = 1;
+  inn.taken_num[0] = 2;
+  dock_take(g, inn);
+  assert.equal(g.report.sealed, -1);
+  assert.equal(g.report.pods, 2);
+});
+
 test('a record older than the dock the Companion has taken, and not docked, changes only the crates', () => {
   const g = with_crates(2);
   g.dock.dock_seen = 5;

@@ -107,6 +107,7 @@ test('End seals the hold into a crate and empties it; nothing explored seals not
   game_set_exp_in(b.g, 100);
   assert.equal(end_run(b.g, b.w), END_EMPTY);
   assert.equal(b.g.report.kind, REP_EMPTY);
+  assert.equal(b.g.report.pods, 0);
   assert.equal(b.g.exp_n, 2);
 
   const c = started();
@@ -116,6 +117,7 @@ test('End seals the hold into a crate and empties it; nothing explored seals not
   end_run(c.g, c.w);
   assert.equal(c.g.report.kind, REP_SEALED);
   assert.equal(c.g.report.sealed, 0);
+  assert.equal(c.g.report.pods, 1);
   assert.equal(c.g.bay.n, 1);
   assert.equal(c.g.bay.mat[1], 4);
   assert.equal(c.g.bay.pod_n[0], 1);
