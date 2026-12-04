@@ -21,17 +21,21 @@ const NEAR_MIN = 3;   // a buried pod lies this far from where he came in at lea
 const NEAR_MAX = 6;   // this far at most (Chebyshev tiles)
 
 // ---------------------------------------------------------------- taking them in
+// The returned pod with the lowest number above the one already taken in, or -1 when there is none.
+function returned_next(dock, inn) {
+  let next = -1;
+  for (let k = 0; k < inn.ret_n; k++) {
+    if (inn.ret_seq[k] <= dock.ret_seen) continue;
+    if (next < 0 || inn.ret_seq[k] < inn.ret_seq[next]) next = k;
+  }
+  return next;
+}
+
 // The pods of the Station's words above the number the Companion has taken in, in the order of their numbers, each once. Between expeditions only (the caller returns before this mid-expedition, so none changes a
 // place under a docked field). A pod for no cell is taken in and forgotten, as the reference's; a full waiting list leaves the rest for the next dock.
 export function dock_take_returned(game, inn) {
   const dock = game.dock;
-  for (;;) {
-    let next = -1;
-    for (let k = 0; k < inn.ret_n; k++) {
-      if (inn.ret_seq[k] <= dock.ret_seen) continue;
-      if (next < 0 || inn.ret_seq[k] < inn.ret_seq[next]) next = k;
-    }
-    if (next < 0) return;
+  for (let next = returned_next(dock, inn); next >= 0; next = returned_next(dock, inn)) {
     const cell = inn.ret_cell[next];
     if (cell < 0 || cell >= MAP_CELLS) {
       dock_set_ret_seen(dock, inn.ret_seq[next]);
@@ -74,7 +78,9 @@ function slot_spot(game, lv, ex, ey) {
 function ring_spot(game, lv, ex, ey, ret) {
   const grid = lv.grid;
   const found = { n: 0, near: -1, near_d: 0 };
-  for (let y = 0; y < grid.h; y++) for (let x = 0; x < grid.w; x++) ring_note(found, tile_free(game, lv, x, y), x, y, ex, ey);
+  for (let y = 0; y < grid.h; y++) {
+    for (let x = 0; x < grid.w; x++) if (tile_free(game, lv, x, y)) ring_note(found, x, y, ex, ey);
+  }
   if (found.n === 0) return found.near;
   const pick = dice_end(dice_int(dice_int(dice_int(dice_str(dice_start(), 'ret'), game.trip.seed), ret), game.cell)) % found.n;
   return ring[pick];
@@ -82,9 +88,8 @@ function ring_spot(game, lv, ex, ey, ret) {
 
 const ring = new Uint16Array(PLACE_MAX_W * PLACE_MAX_H);   // the tiles of the ring found, y * 256 + x, in reading order
 
-// One tile of the scan: a free one joins the ring when it is 3 to 6 from the way in, and is the nearest so far when no ring is found.
-function ring_note(found, free, x, y, ex, ey) {
-  if (!free) return;
+// One free tile of the scan: it joins the ring when it is 3 to 6 from the way in, and is the nearest so far when no ring is found.
+function ring_note(found, x, y, ex, ey) {
   const away = cheb(x, y, ex, ey);
   if (away >= NEAR_MIN && away <= NEAR_MAX) { ring[found.n] = y * 256 + x; found.n += 1; }
   const distance = dist2(x, y, ex, ey);

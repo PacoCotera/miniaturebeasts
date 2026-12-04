@@ -27,7 +27,8 @@ import { dice_draw_isii, dice_stream_new, dice_stream_below } from './dice.mjs';
 
 // Does anything hold tile (x, y) (dropPods' `taken`): a pod lying in the place (a hidden one too, and so each pod that has fallen
 // already), a set piece where it lies now (a pushed slab where it was pushed), a Loika of the place, and, in a place, himself.
-function tile_taken(game, lv, pl, x, y, on_map) {
+function tile_taken(game, lv, x, y, on_map) {
+  const pl = game_here(game);
   if (on_map === 0 && game.x === x && game.y === y) return 1;
   if (pod_or_loika_at(pl, x, y) !== 0) return 1;
   for (let feature = 0; feature < lv.feat_n; feature++) if (piece_holds(lv, pl, feature, x, y) !== 0) return 1;
@@ -52,11 +53,10 @@ function piece_holds(lv, pl, feature, x, y) {
 // The free tiles: reached ground that nothing holds. With `pick` below 0 how many there are; else the pick-th in reading order, the one the
 // reference splices out of its list when it is drawn.
 function free_tiles(game, lv, on_map, pick) {
-  const pl = game_here(game);
   const width = lv.grid.w;
   let free_count = 0;
   for (let i = 0; i < width * lv.grid.h; i++) {
-    if (lv.grid.reach[i] === 0 || tile_taken(game, lv, pl, i % width, (i / width) | 0, on_map) !== 0) continue;
+    if (lv.grid.reach[i] === 0 || tile_taken(game, lv, i % width, (i / width) | 0, on_map) !== 0) continue;
     if (free_count === pick) return i;
     free_count += 1;
   }
