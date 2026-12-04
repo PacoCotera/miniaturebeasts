@@ -162,8 +162,11 @@ function settle_rest() {
 }
 // OFFER=1 (rewrite-domain-rules-5): the check button is pressed wherever it reads "Offer fruit": she takes the fruit, or, when she is not at ease, the offer's hold keeps still until she is.
 const offer_on = process.env.OFFER === '1';
+// WAIT=1 (rewrite-domain-rules-5): the menu's Wait row is pressed on one key in eight (menuWait: at camp by day a rest to the next part, else one wait).
+const wait_on = process.env.WAIT === '1';
 function next_key(s) {
   if (note_range !== '') return note_key(s);
+  if (wait_on && next() < 0.125) return 'wait';
   if (offer_on && s.ok === 'Offer fruit') return 'confirm';
   if (rest_on && String(s.ok).startsWith('Keep still · until')) return 'confirm';
   const r = next();

@@ -5,7 +5,8 @@
 // or stopped, the part of day changed. The plain hold is a loop inside one press: nothing of it is kept in the game.
 // At camp by day (keep_rest_left) the hold is a rest to the next part's first light, run in slices of KEEP_MAX: the first in the press, the
 // others one a frame (keep_rest_next, while game.rest.on), the keys waiting; a strike waiting to land and a lost plate end it too.
-// Not here: the offer's hold (the next job). The reference's "the day ends" stop is not made: no wait can end the walk.
+// The offer's hold (keep_offer) and the menu's Wait row (keep_menu_wait) are the hold's other two callers. The reference's "the day ends"
+// stop is not made: no wait can end the walk.
 import { MSG_KEPT, MSG_HAB_NOTE } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY, PART_AFTERNOON, PART_FROM, COST_TAKE } from '../data/day.mjs';
 import { MAP_W } from '../data/expedition.mjs';
@@ -144,6 +145,21 @@ function keep_say(game, why) {
 
 // The rest at camp goes on by one slice (the frame asks for it while game.rest.on): the hold's line when it ends.
 export function keep_rest_next(game, lv, places) {
+  keep_say(game, keep_rest_slice(game, lv, places, OFFER_NONE));
+}
+
+// The menu's Wait row (the reference's menuWait :2074): at camp by day it is a rest to the next part's first light with no creature to hold
+// on and no habit's beat (the slices go on as keep_rest_next); anywhere else it is one plain wait.
+export function keep_menu_wait(game, lv, places) {
+  game_events_clear(game);
+  game_msg_clear(game);
+  game_count_press(game);
+  const left = keep_rest_left(game);
+  if (left === 0) {
+    wait_light(game, lv, places);
+    return;
+  }
+  rest_begin(game.rest, game.spent, -1, left);
   keep_say(game, keep_rest_slice(game, lv, places, OFFER_NONE));
 }
 

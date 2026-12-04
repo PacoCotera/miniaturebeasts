@@ -4,7 +4,8 @@
 // Run: node --test src/rules/keep-rest.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { keep_still, keep_rest_left, keep_rest_next } from './keep.mjs';
+import { keep_still, keep_menu_wait, keep_rest_left, keep_rest_next } from './keep.mjs';
+import { COST_WAIT } from '../data/day.mjs';
 import { press_rest_slice } from './press.mjs';
 import {
   game_new, game_set_pos, game_set_cell, game_set_phase, game_set_out, game_light_spend, game_notes_reset, game_set_carry,
@@ -84,6 +85,23 @@ test('at camp by day the hold rests to the next part: a first slice in the press
   assert.equal(why_of(s.game), KEEP_PART);
   assert.equal(keep_line({ msg_a: KEEP_PART }), 'Kept still · the day turned');
   assert.equal(s.game.presses, 1);   // one press, whatever its slices
+});
+
+test("the menu's Wait at camp by day rests to the next part with no creature held; away from the flag, or from dusk on, it is one wait", () => {
+  const s = scene(100);
+  keep_menu_wait(s.game, s.lv, null);
+  assert.equal(s.game.rest.on, 1);
+  assert.equal(s.game.rest.slot, -1, 'no creature to hold on');
+  assert.equal(run_out(s), 9);
+  assert.equal(s.game.spent, 200);
+  assert.equal(why_of(s.game), KEEP_PART);
+  assert.equal(s.game.presses, 1);
+  for (const [plain, from] of [[scene(100, 0), 100], [scene(520), 520]]) {
+    keep_menu_wait(plain.game, plain.lv, null);
+    assert.equal(plain.game.rest.on, 0);
+    assert.equal(plain.game.spent, from + COST_WAIT, 'one light');
+    assert.equal(kinds(plain.game).includes(MSG_KEPT), false, 'a plain wait says no hold line');
+  }
 });
 
 test('a rest of ten light or less is one slice and is over in the press', () => {

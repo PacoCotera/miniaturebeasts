@@ -13,7 +13,7 @@ import { set_build, SET_OK } from '../src/store/set.mjs';
 import { set_files_at, cells_of_save, cells_needed } from './set-files-at.mjs';
 import { resume_open } from '../src/rules/resume.mjs';
 import { expedition_press, expedition_status } from '../src/rules/expedition.mjs';
-import { ACT_REST } from '../src/data/codes.mjs';
+import { ACT_REST, ACT_WAIT } from '../src/data/codes.mjs';
 import { status_new } from '../src/rules/status.mjs';
 import { lines_middle, lines_message, lines_check } from '../src/ui/lines.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../src/input/keys.mjs';
@@ -258,7 +258,7 @@ doc.steps.forEach((s0, n) => {
   const s = { ...s0, cr: loikas(s0.cr), all: s0.cr };
   const at = n + 1;
   stand(prev.cr);
-  expedition_press(g, w, keys_action(KEYS[s.key]));
+  expedition_press(g, w, s.key === 'wait' ? ACT_WAIT : keys_action(KEYS[s.key]));   // 'wait': the menu's Wait row (WAIT=1)
   while (g.rest.on === 1) expedition_press(g, w, ACT_REST);   // a hold at camp: the rest's other slices, as the page runs them in its timers (REST=1)
   if (s.phase !== 'patch') { same('screen', at, s.phase, g.phase === PHASE_PLACE ? 'patch' : 'other'); return; }
   if (s.key !== 'call' && s.key !== 'confirm') same('reason', at, why_code(s.why), g.last_why);

@@ -18,6 +18,8 @@ export const WORD_KEPT = [
 
 // The check button's label at camp by day: the part of day the hold runs to follows (the reference's WORDS.ease.keepTo).
 export const WORD_KEEP_TO = 'Keep still · until ';
+// The menu's Wait row at camp by day, the same way (WORDS.ease.waitTo); the plain row says "Wait". The screen draws it (ui-2).
+export const WORD_WAIT_TO = 'Wait · until ';
 
 // The check button facing a creature it has no hold for: a kind he has not met, and a kind he has met with nothing in the hand (the
 // reference's patchAction :2881-2893); the line the second says when pressed, round the kind's name.

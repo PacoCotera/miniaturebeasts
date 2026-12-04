@@ -1,6 +1,6 @@
 // One press: the action input made goes to the one rule that answers it. The page and the replay checks both press through here. Around the
 // rule, the message box's notes: what waited comes back first, and what the press and the day said is made into the one line the box shows.
-import { ACT_CALL, ACT_CONFIRM } from '../data/codes.mjs';
+import { ACT_CALL, ACT_CONFIRM, ACT_WAIT } from '../data/codes.mjs';
 import { walk_press, walk_dir_of } from './walk.mjs';
 import { call_press } from './call.mjs';
 import { finds_confirm, finds_action } from './finds.mjs';
@@ -8,7 +8,7 @@ import { dark_refuses, dark_refuse } from './dark.mjs';
 import { notes_begin, notes_end } from './notes.mjs';
 import { dock_refuses } from './dock.mjs';
 import { act_mark, act_turn } from './act-turn.mjs';
-import { keep_rest_next } from './keep.mjs';
+import { keep_rest_next, keep_menu_wait } from './keep.mjs';
 import { OFFER_NONE } from '../data/ease.mjs';
 
 // What his action was, for the creatures' hearing (rules/ease.mjs) and their notice (rules/notice.mjs): whether he stepped, at what gait,
@@ -63,4 +63,5 @@ function action_run(game, lv, action, world) {
   if (dir >= 0) walk_press(game, lv, dir);
   else if (action === ACT_CALL) STEP.reach = call_press(game, lv);
   else if (action === ACT_CONFIRM) finds_confirm(game, lv, world);
+  else if (action === ACT_WAIT) keep_menu_wait(game, lv, world);
 }

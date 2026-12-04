@@ -3,7 +3,7 @@
 # (rewrite-domain-rules-5): the nine saves that stand at camp by day, the architect's 4.2 table. The recordings hold his games, so they stay out of the repo.
 # usage: parity/run-rest-12.sh <folder> [<name> ...]      a name is <save label>[-<range>], from the list below; with none: all of them
 # The list: name, the switches. REST=1 passes the page's clock until the rest has ended; KNOWN=1 makes the Loika's kind known (the idle site of the check button
-# asks for it); NOTE=<range> walks toward the nearest Loika and presses the check button on any "Keep still" (the label at camp reads "Keep still · until <part>").
+# asks for it); WAIT=1 presses the menu Wait row (menuWait) on one key in eight; NOTE=<range> walks toward the nearest Loika and presses the check button on any "Keep still" (the label at camp reads "Keep still · until <part>").
 here="$(cd "$(dirname "$0")/.." && pwd)"
 out="$1"; shift
 mkdir -p "$out"
@@ -24,6 +24,10 @@ loop-07-far REST=1 KNOWN=1 NOTE=far
 bug-49-near REST=1 KNOWN=1 NOTE=near
 bug-49-mid REST=1 KNOWN=1 NOTE=mid
 bug-49-far REST=1 KNOWN=1 NOTE=far
+loop-20-wait REST=1 KNOWN=1 WAIT=1
+loop-07-wait REST=1 KNOWN=1 WAIT=1
+bug-04-wait REST=1 KNOWN=1 WAIT=1
+loop-39-wait REST=1 KNOWN=1 WAIT=1
 "
 if [ "$#" -eq 0 ]; then set -- $(printf '%s\n' "$LIST" | awk 'NF {print $1}'); fi
 export REF_TREE="$here/.scratch/refx"
