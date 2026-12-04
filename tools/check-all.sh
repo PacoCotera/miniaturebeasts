@@ -4,6 +4,7 @@
 # The unit row runs no coverage (coverage made it several times slower, runs/rewrite-checks-maint-4/final.md); tools/coverage-run.sh runs it nightly and check-coverage reads the result.
 # unit-all runs at most 4 test files at once; the unit row takes about 210 seconds; the whole gate about 235 (the gate was 25 seconds without it). Measured 12-03 on the shared dev host with other jobs running beside: with the cap 230, 232 and 176 s at load averages of 15, 9 and 6; before the cap (all files at once) 188, 204 and 258 s at load averages of 18 to 31. The cap is for the load, not the time: six jobs' gates at once no longer starve each other.
 # The save tests (tools/save-pack-test.mjs) read the real saves of the handover pack ($MB_SAVES or the default folder below); with no pack the lane prints SKIPPED and never passes silently.
+# The cuts row (check-cuts: the one-caller ratchet, module records as arguments, parameters in a bag; floors per layer in tools/cuts-floor.json) takes about 1 second.
 # Prints each one's last 3 lines. Each check's exit code is its own ratchet's (sizes: tools/sizes-floor.json, budget: tools/budget-floor.json, browser: RATCHET in the file): 1 only when that ratchet failed.
 # Last line: "check-all: ok" or the names of the checks that failed; exit code 1 if any failed.
 # At most 2 runs go at once on the host (tools/check-lock.sh: a flock on /tmp/mb-check-all.slot.1 or .2, held for the whole run and dropped by the kernel when the run ends or dies); a third waits, says so, and gives up after 90 minutes. CHECK_ALL_NO_LOCK=1 skips the lock, for a human at a terminal debugging one row.
@@ -31,7 +32,7 @@ unit() {
   grep 'not ok' "$out"
 }
 
-for c in check-imports check-structure check-browser check-sizes check-maint budget check-rules-tests check-leftovers check-coverage; do lane "$c"; done
+for c in check-imports check-structure check-browser check-sizes check-maint check-cuts budget check-rules-tests check-leftovers check-coverage; do lane "$c"; done
 lane art-pack --check
 lane check-assets
 unit
