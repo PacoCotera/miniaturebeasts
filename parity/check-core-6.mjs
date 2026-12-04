@@ -11,7 +11,7 @@ import { status_new, status_fill } from '../src/rules/status.mjs';
 import { lines_message } from '../src/ui/lines.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../src/input/keys.mjs';
 import { HOW_NIGHT } from '../src/data/night.mjs';
-import { CHECK_OFFER, CHECK_TAKE_HER, CHECK_ONE_SLEEPER } from '../src/data/codes.mjs';
+import { CHECK_OFFER, CHECK_TAKE_HER } from '../src/data/codes.mjs';
 import { TILE_KEY, ST_IDLE, NO_FLIGHT } from '../src/data/creatures.mjs';
 import { realm_load } from '../src/store/realm.mjs';
 import { realm_json_bytes } from '../tools/seed-pack.mjs';
@@ -29,10 +29,10 @@ import { game_cr_ease_set } from '../src/state/creature-routine.mjs';
 
 const RT = { dawn: 0, morning: 1, midday: 2, afternoon: 3, dusk: 4, dusk2: 5, night: 6 };
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };
-const LABELS = { 'Offer fruit': CHECK_OFFER, 'Take her up': CHECK_TAKE_HER, 'One sleeper only': CHECK_ONE_SLEEPER };
-const OURS = [CHECK_OFFER, CHECK_TAKE_HER, CHECK_ONE_SLEEPER];
+const LABELS = { 'Offer fruit': CHECK_OFFER, 'Take her up': CHECK_TAKE_HER };
+const OURS = [CHECK_OFFER, CHECK_TAKE_HER];
 // The reference's lines this step makes: a ref line that matches one of them must be ours too; any other (a habit, an idle act, a young creature that appeared) is not made here.
-const MODELLED = /^(Dusk\. .* ate from your hand|Night\. |.* takes the fruit from your hand|.* woke where her pod lay|.*'s pod · it goes home|The Case holds one sleeper|Night passed|Fruit is back|A quiet turn)/;
+const MODELLED = /^(Dusk\. .* ate from your hand|Night\. |.* takes the fruit from your hand|.* woke where her pod lay|.*'s pod · it goes home|Night passed|Fruit is back|A quiet turn)/;
 
 const [file, ...replays] = process.argv.slice(2);
 const here = (rel) => new URL(rel, import.meta.url).pathname;

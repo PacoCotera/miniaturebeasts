@@ -5,7 +5,6 @@
 // The check button.
 export const WORD_CHECK_OFFER = 'Offer fruit';
 export const WORD_CHECK_TAKE_HER = 'Take her up';
-export const WORD_CHECK_ONE_SLEEPER = 'One sleeper only';
 
 // She takes the fruit from his hand (the name starts the line).
 export const WORD_FED = ' takes the fruit from your hand. Tonight she sleeps in her pod, if she is left in peace.';
@@ -27,4 +26,3 @@ export const WORD_ASLEEP_IN_POD = 'asleep in her pod';
 // First light, and her pod taken up.
 export const WORD_WOKE_SET = ' woke where her pod lay';
 export const WORD_TOOK_HER = ["'s pod · it goes home in the crate"];
-export const WORD_ONE_SLEEPER = ['The Case holds one sleeper · ', ' is in it'];

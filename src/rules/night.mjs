@@ -6,11 +6,11 @@
 // up at nightfall is not closed into her pod.
 import { HOW_NIGHT, NO_LOIKA } from '../data/night.mjs';
 import {
-  EV_CLOSED, EV_WOKE, EV_TOOK_HER, CHECK_NONE, CHECK_TAKE_HER, CHECK_ONE_SLEEPER, MSG_DUSK, MSG_NIGHT, MSG_DUSK_FED, MSG_NIGHT_FED,
-  MSG_NIGHT_FED_MORE, MSG_WOKE_SET, MSG_TOOK_HER, MSG_ONE_SLEEPER,
+  EV_CLOSED, EV_WOKE, EV_TOOK_HER, CHECK_NONE, CHECK_TAKE_HER, MSG_DUSK, MSG_NIGHT, MSG_DUSK_FED, MSG_NIGHT_FED,
+  MSG_NIGHT_FED_MORE, MSG_WOKE_SET, MSG_TOOK_HER,
 } from '../data/codes.mjs';
 import { NOTE_PRI_DAY, PART_NIGHT } from '../data/day.mjs';
-import { HOLD_PODS, IDK_NIGHT, GS_NONE } from '../data/hold.mjs';
+import { IDK_NIGHT, GS_NONE } from '../data/hold.mjs';
 import { SLOT_N } from '../data/creatures.mjs';
 import { PLACE_RECS } from '../data/expedition.mjs';
 import { game_emit, game_note_add, game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_here } from '../state/game.mjs';
@@ -19,6 +19,7 @@ import { night_woke_set, night_set_confirm, day_part } from '../state/night.mjs'
 import { doings_new, haunts_doings, haunts_on } from './haunts.mjs';
 import { free_around } from './stand.mjs';
 import { pods_to_case } from './pods.mjs';
+import { hold_pod_room } from './hold.mjs';
 import { game_cr_remove, game_cr_add, game_cr_haunts, creature_spec_new } from '../state/creature.mjs';
 
 
@@ -41,33 +42,17 @@ export function creature_of(game, id) {
 }
 
 // ---------- taking her up ----------
-// The Loika whose pod rides in the case, or NO_LOIKA: the case holds one sleeper.
-export function night_case_sleeper(game) {
-  for (let i = 0; i < game.hold.pod_n; i++) if (game.hold.pod_loika[i] !== NO_LOIKA) return game.hold.pod_loika[i];
-  return NO_LOIKA;
-}
-
-// The check button in front of her pod, the pod at place `at` of the ground list: "Take her up", dimmed to "One sleeper only" when another
-// rides in the case; no cradle free, nothing.
+// The check button in front of her pod, the pod at place `at` of the ground list: "Take her up" while a cradle is free (her pod takes a
+// cradle like any pod, owner 2026-12-04: the case may hold several sleepers); no cradle free, nothing.
 export function night_her_check(game) {
-  if (game.night.confirm < 0 && night_case_sleeper(game) !== NO_LOIKA) return CHECK_ONE_SLEEPER;
-  if (game.hold.pod_n >= HOLD_PODS && night_case_sleeper(game) === NO_LOIKA) return CHECK_NONE;
-  return CHECK_TAKE_HER;
+  return hold_pod_room(game) ? CHECK_TAKE_HER : CHECK_NONE;
 }
 
 // The check button pressed in front of her pod. The first press opens the confirm and spends nothing; the second takes her up (her
-// pod's row moves from the ground to the case) and returns 1: the take spends its light. A second sleeper is refused with a line
-// and nothing spent.
+// pod's row moves from the ground to the case) and returns 1: the take spends its light.
 export function night_her_confirm(game, at) {
   const pl = game_here(game);
-  const check = night_her_check(game);
-  if (check === CHECK_ONE_SLEEPER) {
-    game_events_clear(game);
-    game_msg_clear(game);
-    game_count_press(game);
-    game_note_add(game, { kind: MSG_ONE_SLEEPER, a: night_case_sleeper(game), b: 0, pri: NOTE_PRI_DAY, age: 0 });
-    return 0;
-  }
+  if (night_her_check(game) === CHECK_NONE) return 0;
   if (game.night.confirm !== at) {
     night_set_confirm(game.night, at);
     return 0;

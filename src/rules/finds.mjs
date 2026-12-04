@@ -5,7 +5,7 @@ import { DIR_DX, DIR_DY, FEAT_BUSH } from '../data/walk.mjs';
 import {
   EV_TOOK, CHECK_NONE, CHECK_PUT_DOWN, CHECK_PICK, CHECK_VEILED, CHECK_FULL, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD,
   CHECK_DIG_POD, CHECK_OFFER, CHECK_OFFER_HOLD, CHECK_KEEP, CHECK_KEEP_TO, CHECK_BRING_FRUIT,
-  CHECK_TAKE_HER, CHECK_ONE_SLEEPER, CHECK_READ_PRINTS, MSG_TOOK_FRUIT,
+  CHECK_TAKE_HER,CHECK_READ_PRINTS, MSG_TOOK_FRUIT,
 } from '../data/codes.mjs';
 import {
   game_events_clear, game_msg_clear, game_count_press, game_set_bare, game_set_carry, game_set_msg, game_emit, game_here,
@@ -123,7 +123,7 @@ function finds_take_there(game, lv, action) {
     night_close_fed_now(game, lv, front.slot);
     return spent;
   }
-  if (action === CHECK_TAKE_HER || action === CHECK_ONE_SLEEPER) return night_her_confirm(game, front.slot);
+  if (action === CHECK_TAKE_HER) return night_her_confirm(game, front.slot);
   return hold_act(action) ? finds_confirm_hold(game, lv, action) : 0;
 }
 

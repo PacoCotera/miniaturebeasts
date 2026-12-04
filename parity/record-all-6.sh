@@ -9,5 +9,4 @@ rec() { node "$here/parity/record-ref-6.mjs" "$@"; }
 rec 1 196 94    "pick+feed:94+wait:555+takeup:94+dawn:40"                              "$R/night-s1-c196-takeup.json" 440
 rec 1 196 94    "pick+feed:94+wait:555+dawn:80"                                        "$R/night-s1-c196-leave.json" 440
 rec 1 196 93,94 "pick+feed:94+pick+feed:93+wait:555+dawn:60"                           "$R/night-s1-c196-two.json" 380
-rec 1 196 93,94 "pick+feed:94+pick+feed:93+wait:555+takeup:94+takeup:93+dawn:30"       "$R/night-s1-c196-second.json" 380
 rec 1 29  9     "pick+feed:9+wait:555+takeup:9+dawn:50"                                "$R/night-s1-c29-takeup.json" 400

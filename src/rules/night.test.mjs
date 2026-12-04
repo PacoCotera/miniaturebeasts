@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs';
 import { creatures_tick } from './creatures.mjs';
 import { spawn_enter } from './spawn.mjs';
 import { feed_name_sight } from './feed.mjs';
-import { night_asleep, night_case_sleeper, night_her_check, night_her_confirm, night_her_cancel, night_fall, night_wake } from './night.mjs';
+import { pods_take } from './pods.mjs';
+import { night_asleep, night_her_check, night_her_confirm, night_her_cancel, night_fall, night_wake } from './night.mjs';
 import { turn_arrive } from './turn.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';
 import { press_action } from './press.mjs';
@@ -30,7 +31,7 @@ import { loika_name } from '../data/loika-names.mjs';
 import { DIR_RIGHT } from '../data/walk.mjs';
 import {
   ACT_LEFT, ACT_CONFIRM, CHECK_NONE, CHECK_STILL, CHECK_OFFER, CHECK_KEEP,
-  CHECK_TAKE_HER, CHECK_ONE_SLEEPER, MSG_DUSK_FED, MSG_NIGHT_FED, MSG_NIGHT, MSG_WOKE_SET,
+  CHECK_TAKE_HER, MSG_DUSK_FED, MSG_NIGHT_FED, MSG_NIGHT, MSG_WOKE_SET,
 } from '../data/codes.mjs';
 import { HOW_NIGHT, NO_LOIKA, EAT_ACTIONS } from '../data/night.mjs';
 import { PART_FROM, PART_DUSK, PART_NIGHT, DAY_LIGHT } from '../data/day.mjs';
@@ -125,7 +126,7 @@ test('dusk on a fed day names her; at nightfall her token gives way to her pod o
   assert.equal(g.note_kind[g.note_n - 1], MSG_NIGHT_FED);
 });
 
-test('taking her up: the first press opens the confirm and spends nothing, the second moves her one row into the case; a second sleeper is refused', () => {
+test('taking her up: the first press opens the confirm and spends nothing, the second moves her one row into the case', () => {
   const { g, lv } = world();
   game_set_pos(g, 5, 5);
   game_set_facing(g, DIR_RIGHT);
@@ -142,11 +143,39 @@ test('taking her up: the first press opens the confirm and spends nothing, the s
   night_her_confirm(g, 0);
   assert.equal(night_her_confirm(g, 0), 1);
   assert.equal(game_here(g).pod.n, 1);
-  assert.equal(night_case_sleeper(g), 8);
   assert.deepEqual([g.hold.pod_how[0], g.hold.pod_loika[0], g.hold.pod_bx[0], g.hold.pod_by[0]], [HOW_NIGHT, 8, 6, 5]);
   assert.equal(night_asleep(g, 8), 1);
-  assert.equal(night_her_check(g), CHECK_ONE_SLEEPER);
+});
+
+// A sleeper's pod takes a cradle like any pod (owner 2026-12-04, internal issue 214): two sleepers ride in the case, a third pod is refused.
+test('the case holds two sleepers; a third pod of any kind finds no cradle', () => {
+  const { g } = world();
+  const pods = game_here(g).pod;
+  podw_put_her(pods, 6, 5, { ground: 0, how: HOW_NIGHT, loika: 8, bx: 6, by: 5 });
+  podw_put_her(pods, 6, 6, { ground: 0, how: HOW_NIGHT, loika: 9, bx: 6, by: 6 });
+  podw_put_her(pods, 6, 7, { ground: 0, how: HOW_NIGHT, loika: 10, bx: 6, by: 7 });
+  assert.equal(night_her_check(g), CHECK_TAKE_HER);
+  night_her_confirm(g, 0);
+  assert.equal(night_her_confirm(g, 0), 1);
+  assert.equal(night_her_check(g), CHECK_TAKE_HER);
+  night_her_confirm(g, 0);
+  assert.equal(night_her_confirm(g, 0), 1);
+  assert.deepEqual([g.hold.pod_n, g.hold.pod_loika[0], g.hold.pod_loika[1]], [2, 8, 9]);
+  assert.equal(night_her_check(g), CHECK_NONE);
   assert.equal(night_her_confirm(g, 0), 0);
+  assert.equal(g.hold.pod_n, 2);
+  assert.equal(pods.n, 1);
+});
+
+test('a sleeper and a plain pod share the cradles', () => {
+  const { g } = world();
+  const pods = game_here(g).pod;
+  podw_put_her(pods, 6, 5, { ground: 0, how: HOW_NIGHT, loika: 8, bx: 6, by: 5 });
+  podw_put_her(pods, 6, 6, { ground: 0, how: 0, loika: NO_LOIKA, bx: 0, by: 0 });
+  night_her_confirm(g, 0);
+  assert.equal(night_her_confirm(g, 0), 1);
+  assert.equal(pods_take(g, 0), 1);
+  assert.deepEqual([g.hold.pod_n, g.hold.pod_loika[0], g.hold.pod_loika[1]], [2, 8, NO_LOIKA]);
 });
 
 test('a second pod at her bed: hers closes on the free tile beside it', () => {

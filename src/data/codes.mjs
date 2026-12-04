@@ -76,37 +76,36 @@ export const CHECK_TAKE_FIND = 8;     // "Pick up the find"
 export const CHECK_POD = 9;           // "Take the pod"
 export const CHECK_OFFER = 10;        // "Offer fruit"
 export const CHECK_TAKE_HER = 11;     // "Take her up"
-export const CHECK_ONE_SLEEPER = 12;  // "One sleeper only" (dim: the Case holds one sleeper)
-export const CHECK_STILL = 13;        // facing nothing to act on: "Keep still", one wait (rules/idle.mjs)
-export const CHECK_FACE_POD = 14;     // "Face the pod": turns him toward the nearest pod in view; nothing is spent
-export const CHECK_TURN = 15;         // "Turn north": toward where a Call's lead points (the status record's check_a is the way); nothing is spent
-export const CHECK_WAY_BACK = 16;     // "Way back: north": toward the start, when he is away from it (check_a is the way); nothing is spent
-export const CHECK_LIFT = 17;         // "Lift to explore": the start map while docked, where the set-out is refused until the Companion is lifted
-export const CHECK_NEEDS_RAMBLER = 18; // a mud or scree tile in front: "Needs a rambler", nothing is spent (no partner crosses it yet)
-export const CHECK_NEEDS_DIGGER = 19;  // an earth bank in front: "Needs a digger", nothing is spent
-export const CHECK_PUT_DOWN = 20;      // fruit in the hand, open ground in front: "Put down the fruit" (rules/fruit.mjs puts it on the tile in front)
-export const CHECK_PRESS_DIM = 21;     // fruit in the hand, something in front that is no stone or tree: "Press on a stone or tree", dimmed, nothing is spent
-export const CHECK_TAKE_CHARGE = 22;  // a stone with charge in sight in front: "Take the charge"
-export const CHECK_TAKE_DEW = 23;     // a full cup in front: "Take the dew"
-export const CHECK_READ_MARK = 24;    // an unread strike mark that fits the hold: "Read the strike mark" (its context forms: ui/pieces-lines.mjs, check_a the Data it adds)
-export const CHECK_MARK_FULL = 25;    // an unread strike mark and the hold full of Data: "Data full · mark stays", nothing is spent
-export const CHECK_TAKE_TUFT = 26;    // a tuft in front: "Pick up the tuft"
-export const CHECK_PRESS_STONE = 27;  // fruit in the hand, a stone in front: "Press fruit on the stone"
-export const CHECK_PRESS_TREE = 28;   // fruit in the hand, a tree in front: "Press fruit on the tree"
-export const CHECK_FACE_STONE = 29;   // "Face the stone": turns him toward the nearest stone to draw from; nothing is spent
-export const CHECK_FACE_MARK = 30;    // "Face the strike mark": turns him toward the nearest mark to read; nothing is spent
-export const CHECK_DIG_POD = 31;      // a buried pod in front, a cradle free: "Dig up the pod"
-export const CHECK_FACE_BEAT = 32;    // "Face the beat": turns him toward the nearest hidden pod of a place whose map sign is a slow beat; nothing is spent
+export const CHECK_STILL = 12;        // facing nothing to act on: "Keep still", one wait (rules/idle.mjs)
+export const CHECK_FACE_POD = 13;     // "Face the pod": turns him toward the nearest pod in view; nothing is spent
+export const CHECK_TURN = 14;         // "Turn north": toward where a Call's lead points (the status record's check_a is the way); nothing is spent
+export const CHECK_WAY_BACK = 15;     // "Way back: north": toward the start, when he is away from it (check_a is the way); nothing is spent
+export const CHECK_LIFT = 16;         // "Lift to explore": the start map while docked, where the set-out is refused until the Companion is lifted
+export const CHECK_NEEDS_RAMBLER = 17; // a mud or scree tile in front: "Needs a rambler", nothing is spent (no partner crosses it yet)
+export const CHECK_NEEDS_DIGGER = 18;  // an earth bank in front: "Needs a digger", nothing is spent
+export const CHECK_PUT_DOWN = 19;      // fruit in the hand, open ground in front: "Put down the fruit" (rules/fruit.mjs puts it on the tile in front)
+export const CHECK_PRESS_DIM = 20;     // fruit in the hand, something in front that is no stone or tree: "Press on a stone or tree", dimmed, nothing is spent
+export const CHECK_TAKE_CHARGE = 21;  // a stone with charge in sight in front: "Take the charge"
+export const CHECK_TAKE_DEW = 22;     // a full cup in front: "Take the dew"
+export const CHECK_READ_MARK = 23;    // an unread strike mark that fits the hold: "Read the strike mark" (its context forms: ui/pieces-lines.mjs, check_a the Data it adds)
+export const CHECK_MARK_FULL = 24;    // an unread strike mark and the hold full of Data: "Data full · mark stays", nothing is spent
+export const CHECK_TAKE_TUFT = 25;    // a tuft in front: "Pick up the tuft"
+export const CHECK_PRESS_STONE = 26;  // fruit in the hand, a stone in front: "Press fruit on the stone"
+export const CHECK_PRESS_TREE = 27;   // fruit in the hand, a tree in front: "Press fruit on the tree"
+export const CHECK_FACE_STONE = 28;   // "Face the stone": turns him toward the nearest stone to draw from; nothing is spent
+export const CHECK_FACE_MARK = 29;    // "Face the strike mark": turns him toward the nearest mark to read; nothing is spent
+export const CHECK_DIG_POD = 30;      // a buried pod in front, a cradle free: "Dig up the pod"
+export const CHECK_FACE_BEAT = 31;    // "Face the beat": turns him toward the nearest hidden pod of a place whose map sign is a slow beat; nothing is spent
 // her prints at a haunt she has left lie beside him: "Read her prints" (rules/prints.mjs); a new read spends a light, a read one spends
 // none
-export const CHECK_READ_PRINTS = 33;
-export const CHECK_KEEP = 34;         // "Keep still" about a creature: a hold on her, the note first (rules/keep.mjs)
-export const CHECK_HER_NAME = 35;     // a named one of a kind not yet known, bolted: "Bracken · a wild Loika"; nothing is spent
-export const CHECK_UNKNOWN = 36;      // a creature of a kind not known, no hold to offer: "Unknown creature"; nothing is spent
-export const CHECK_BRING_FRUIT = 37;  // a known kind in front, nothing in the hand: "Bring fruit, or Call"; a line, no light
-export const CHECK_KEEP_TO = 38;      // "Keep still · until midday": the same hold at camp by day, which runs to the next part of day
-export const CHECK_OFFER_HOLD = 39;     // "Offer fruit" to one not yet at ease: the offer's hold, then she takes it (rules/keep.mjs)
-export const CHECK_COUNT = 40;
+export const CHECK_READ_PRINTS = 32;
+export const CHECK_KEEP = 33;         // "Keep still" about a creature: a hold on her, the note first (rules/keep.mjs)
+export const CHECK_HER_NAME = 34;     // a named one of a kind not yet known, bolted: "Bracken · a wild Loika"; nothing is spent
+export const CHECK_UNKNOWN = 35;      // a creature of a kind not known, no hold to offer: "Unknown creature"; nothing is spent
+export const CHECK_BRING_FRUIT = 36;  // a known kind in front, nothing in the hand: "Bring fruit, or Call"; a line, no light
+export const CHECK_KEEP_TO = 37;      // "Keep still · until midday": the same hold at camp by day, which runs to the next part of day
+export const CHECK_OFFER_HOLD = 38;     // "Offer fruit" to one not yet at ease: the offer's hold, then she takes it (rules/keep.mjs)
+export const CHECK_COUNT = 39;
 
 // ---- The goal line, the hint under the top bar (the reference's goalLine on the first walk)
 export const GOAL_NONE = 0;
@@ -156,40 +155,39 @@ export const MSG_NIGHT_FED_MORE = 35; // a = id of the first, b = how many other
 export const MSG_NIGHT_WOKEN = 36;    // a = id: "Night. Gale was woken · no pod tonight"
 export const MSG_WOKE_SET = 37;       // a = id: "Gale woke where her pod lay"
 export const MSG_TOOK_HER = 38;       // a = id: "Gale's pod · it goes home in the crate"
-export const MSG_ONE_SLEEPER = 39;    // a = id of the sleeper already in the case: "The Case holds one sleeper · Gale is in it"
-export const MSG_NOTHING_MOVING = 40; // a wait in which nothing changed in sight: "Nothing is moving here · ← Leave"
-export const MSG_DOCKED = 41;         // a field press while docked, refused: a = DOCK_SAY_* (the first of a dock says why and what to do)
-export const MSG_STATION_HAS = 42;    // the Station took crates at the dock: a = the pods in them (0: the supplies alone) — "The Station has them · 2 pods"
-export const MSG_DOCK_TEACH = 43;     // on the start map with a crate in the Bay and nothing else to say: "Dock: the key below"
-export const MSG_BLOCK_WADE = 44;     // "Muddy water · needs a rambler"
-export const MSG_BLOCK_SCREE = 45;    // "Loose scree · needs a rambler"
-export const MSG_BLOCK_BANK = 46;     // "Earth bank · needs a digger"
-export const MSG_PRESS_BUMP = 47;     // "Press fruit on a stone or tree · or put it down"
-export const MSG_WAIT_WORDS = 48;    // a wait that changed the weather: a and b hold the parts (rules/wait-words.mjs, data/wait-words.mjs)
-export const MSG_REFUSE_DEW = 49;     // a full hold of Essence: "Your Essence is full (20 of 20) · the cup keeps its dew"; nothing is spent
-export const MSG_REFUSE_CHARGE = 50;  // a full hold of Energy: "... the stone keeps its charge"
-export const MSG_REFUSE_TUFT = 51;    // a full hold of Essence: "... the tuft stays where it is"
-export const MSG_TOOK_CHARGE = 52;    // a = Energy taken: "+2 Energy · it goes home in the crate"
-export const MSG_TOOK_ESSENCE = 53;   // a = Essence taken: "+1 Essence · it feeds the Station" (a cup, a tuft or pressed fruit)
-export const MSG_READ_MARK = 54;      // a = Data taken: "+3 Data"
-export const MSG_MARK_FULL = 55;      // facing no press with the hold full of Data: "Data full · mark stays"
-export const MSG_PRESS_NO_ROOM = 56;  // a = the Essence held: "Essence 20 of 20 · no room to press the fruit"
-export const MSG_PRESS_LOST = 57;     // "Essence full (20 of 20) · the rest is lost"
-export const MSG_STONE_KEEPS = 58;    // a = the supply that took part (MAT_*): "Your Energy is full (20 of 20) · the stone keeps the rest"
-export const MSG_PLATE_LOST_FIRST = 59;   // the first plate lost on the expedition: the 'shield' sign's own line, "Plate lost · lose them all and the Probe breaks"
-export const MSG_STRUCK_AGAIN = 60;       // a later plate lost: "Struck again · a plate lost"
-export const MSG_DARK_GOES = 61;      // "The Probe goes dark. Your pods fall here. Walk back to the flag."
-export const MSG_DARK_REFUSE = 62;    // "The Probe is dark · walk back to the flag": a take, a Call or an offer asked of a dark Probe
-export const MSG_SKULL_LIES = 63;     // "The pods you lost lie here": he came down into the place that holds the skull's pods
-export const MSG_HAB_TELL = 64;       // a named Loika's sleep habit starts: a = what the card still asks (data/habit.mjs WANT_*): "she walks a small circle · curling up to sleep · still to learn: her coat"
-export const MSG_HAB_BEAT = 65;       // a = the beat (0 to 3): "she goes round once"
-export const MSG_HAB_LOST = 66;       // "It heard you · the habit is lost"
-export const MSG_TEACH_FRUIT = 67;    // a = the Loika's id: "Mallow eats fruit · pick it from a bush"
-export const MSG_NEW_WORLD = 68;      // the sealed menu's New world armed: "Only the map changes. Your mibis ... Confirm again"
-export const MSG_PRINTS = 69;         // a = the Loika's id, b = her print (data/prints.mjs PRINT_SAY_*): "Mallow was here this morning"
-export const MSG_PRINTS_AGAIN = 70;   // the same, a print read already: no "her page has it"
-export const MSG_TEACH_GO = 71;       // on the reach view on the first walk, nothing else to say: "Press ✓ to go into this place"
-export const MSG_HAB_NOTE = 72;       // a = her id, b = the parts (data/habit.mjs NOTE_B_*): "Mallow · keeping still · from near"
-export const MSG_KEPT = 73;           // a = why the hold ended (data/ease.mjs KEEP_*): "Kept still · ten light gone"
-export const MSG_BRING_FRUIT = 74;    // a = the kind in front (data/species.mjs): "The Loika watches you · bring fruit, or Call"
-export const MSG_COUNT = 75;
+export const MSG_NOTHING_MOVING = 39; // a wait in which nothing changed in sight: "Nothing is moving here · ← Leave"
+export const MSG_DOCKED = 40;         // a field press while docked, refused: a = DOCK_SAY_* (the first of a dock says why and what to do)
+export const MSG_STATION_HAS = 41;    // the Station took crates at the dock: a = the pods in them (0: the supplies alone) — "The Station has them · 2 pods"
+export const MSG_DOCK_TEACH = 42;     // on the start map with a crate in the Bay and nothing else to say: "Dock: the key below"
+export const MSG_BLOCK_WADE = 43;     // "Muddy water · needs a rambler"
+export const MSG_BLOCK_SCREE = 44;    // "Loose scree · needs a rambler"
+export const MSG_BLOCK_BANK = 45;     // "Earth bank · needs a digger"
+export const MSG_PRESS_BUMP = 46;     // "Press fruit on a stone or tree · or put it down"
+export const MSG_WAIT_WORDS = 47;    // a wait that changed the weather: a and b hold the parts (rules/wait-words.mjs, data/wait-words.mjs)
+export const MSG_REFUSE_DEW = 48;     // a full hold of Essence: "Your Essence is full (20 of 20) · the cup keeps its dew"; nothing is spent
+export const MSG_REFUSE_CHARGE = 49;  // a full hold of Energy: "... the stone keeps its charge"
+export const MSG_REFUSE_TUFT = 50;    // a full hold of Essence: "... the tuft stays where it is"
+export const MSG_TOOK_CHARGE = 51;    // a = Energy taken: "+2 Energy · it goes home in the crate"
+export const MSG_TOOK_ESSENCE = 52;   // a = Essence taken: "+1 Essence · it feeds the Station" (a cup, a tuft or pressed fruit)
+export const MSG_READ_MARK = 53;      // a = Data taken: "+3 Data"
+export const MSG_MARK_FULL = 54;      // facing no press with the hold full of Data: "Data full · mark stays"
+export const MSG_PRESS_NO_ROOM = 55;  // a = the Essence held: "Essence 20 of 20 · no room to press the fruit"
+export const MSG_PRESS_LOST = 56;     // "Essence full (20 of 20) · the rest is lost"
+export const MSG_STONE_KEEPS = 57;    // a = the supply that took part (MAT_*): "Your Energy is full (20 of 20) · the stone keeps the rest"
+export const MSG_PLATE_LOST_FIRST = 58;   // the first plate lost on the expedition: the 'shield' sign's own line, "Plate lost · lose them all and the Probe breaks"
+export const MSG_STRUCK_AGAIN = 59;       // a later plate lost: "Struck again · a plate lost"
+export const MSG_DARK_GOES = 60;      // "The Probe goes dark. Your pods fall here. Walk back to the flag."
+export const MSG_DARK_REFUSE = 61;    // "The Probe is dark · walk back to the flag": a take, a Call or an offer asked of a dark Probe
+export const MSG_SKULL_LIES = 62;     // "The pods you lost lie here": he came down into the place that holds the skull's pods
+export const MSG_HAB_TELL = 63;       // a named Loika's sleep habit starts: a = what the card still asks (data/habit.mjs WANT_*): "she walks a small circle · curling up to sleep · still to learn: her coat"
+export const MSG_HAB_BEAT = 64;       // a = the beat (0 to 3): "she goes round once"
+export const MSG_HAB_LOST = 65;       // "It heard you · the habit is lost"
+export const MSG_TEACH_FRUIT = 66;    // a = the Loika's id: "Mallow eats fruit · pick it from a bush"
+export const MSG_NEW_WORLD = 67;      // the sealed menu's New world armed: "Only the map changes. Your mibis ... Confirm again"
+export const MSG_PRINTS = 68;         // a = the Loika's id, b = her print (data/prints.mjs PRINT_SAY_*): "Mallow was here this morning"
+export const MSG_PRINTS_AGAIN = 69;   // the same, a print read already: no "her page has it"
+export const MSG_TEACH_GO = 70;       // on the reach view on the first walk, nothing else to say: "Press ✓ to go into this place"
+export const MSG_HAB_NOTE = 71;       // a = her id, b = the parts (data/habit.mjs NOTE_B_*): "Mallow · keeping still · from near"
+export const MSG_KEPT = 72;           // a = why the hold ended (data/ease.mjs KEEP_*): "Kept still · ten light gone"
+export const MSG_BRING_FRUIT = 73;    // a = the kind in front (data/species.mjs): "The Loika watches you · bring fruit, or Call"
+export const MSG_COUNT = 74;
