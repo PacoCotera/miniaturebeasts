@@ -4,7 +4,8 @@
 // comes back as a code (store/pack.mjs).
 import {
   PIECES_ENTRY_SMALL, PIECES_ENTRY_SMALL_B, PIECES_ENTRY_TALL, PIECES_ENTRY_SHADOW, PIECES_ENTRY_CUP_FULL, PIECES_ENTRY_CUP_EMPTY,
-  PIECES_ENTRY_MARK_READ, PIECES_ENTRY_MARK_UNREAD, PIECES_ENTRY_SHARD, PIECES_ENTRY_TUFT, PIECES_ENTRY_BLEND, PIECES_ENTRIES,
+  PIECES_ENTRY_MARK_READ, PIECES_ENTRY_MARK_UNREAD, PIECES_ENTRY_SHARD, PIECES_ENTRY_TUFT, PIECES_ENTRY_BLEND,
+  PIECES_ENTRY_PAWS, PIECES_ENTRIES,
 } from '../data/pieces.mjs';
 import { PACK_PIECES } from '../data/pack-file.mjs';
 import { pack_new, pack_open_n, pack_pic_of, pack_table_of, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
@@ -40,7 +41,7 @@ function shadow_of(pack) {
 
 // bytes: the file. Returns { err, art }. art.small and art.small_b are bodies { plain, charged, warm, still } (small_b has no charged: it
 // shows the small a's), art.tall is one with no still; art.shadow (with its blend tables), art.cup_full, art.cup_empty, art.mark_read,
-// art.mark_unread (a pair), art.shard and art.tuft.
+// art.mark_unread (a pair), art.shard, art.tuft and art.paws (her prints: fresh, older, faint).
 export function piecesart_load(bytes) {
   const out = { err: PACK_OK, art: null };
   const pack = pack_new();
@@ -51,7 +52,7 @@ export function piecesart_load(bytes) {
     mark_read: pack_pic_of(pack, PIECES_ENTRY_MARK_READ, 0, 0), mark_unread: pics_of(pack, PIECES_ENTRY_MARK_UNREAD, 2),
     shard: pack_pic_of(pack, PIECES_ENTRY_SHARD, 0, 0), tuft: pack_pic_of(pack, PIECES_ENTRY_TUFT, 0, 0),
     small: body_of(pack, PIECES_ENTRY_SMALL, true, true), small_b: body_of(pack, PIECES_ENTRY_SMALL_B, false, true),
-    tall: body_of(pack, PIECES_ENTRY_TALL, true, false), shadow: shadow_of(pack),
+    tall: body_of(pack, PIECES_ENTRY_TALL, true, false), shadow: shadow_of(pack), paws: pics_of(pack, PIECES_ENTRY_PAWS, 3),
   };
   if (Object.values(art).includes(null)) { out.err = PACK_ERR_PICTURE; return out; }
   out.art = art;

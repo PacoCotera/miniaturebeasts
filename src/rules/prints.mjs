@@ -9,12 +9,13 @@
 // one light. A print read already says its line again, and spends nothing.
 // Writes only through state/ (night_read_set, night_rec_set, her_keep_put, book_add and the message). The place's creatures and haunts are
 // read as they are.
-// Not here: the paw drawn on the print's tile and its juice (art for the art desk), a tuft lying on the print (picked up with the tufts'
+// The paw drawn on the print's tile is the pieces pack's (prints_marks gives the tiles and ages; dew turns the page gives its paws are not
+// built). Not here: the paw's juice (art for the art desk), a tuft lying on the print (picked up with the tufts'
 // own check),
 // and ✓ being hers while a named Loika is near (the reference's keep still, which the rewrite does not make).
 import {
-  PRINT_RT, PRINT_MAX, PRINT_MARK_RING, PRINT_NEAR, PRINT_STAY, PRINT_WENT_ANY, PRINT_SAY_YDAY, PRINT_SAY_BOLTED, PRINT_SAY_WENT,
-  PRINT_SAY_LEFT,
+  PRINT_RT, PRINT_MAX, PRINT_AGE_FRESH, PRINT_AGE_OLDER, PRINT_AGE_FAINT, PRINT_MARK_RING, PRINT_NEAR, PRINT_STAY, PRINT_WENT_ANY,
+  PRINT_SAY_YDAY, PRINT_SAY_BOLTED, PRINT_SAY_WENT, PRINT_SAY_LEFT,
 } from '../data/prints.mjs';
 import { SLOT_BED, SLOT_N, NO_SITE, TILE_KEY } from '../data/creatures.mjs';
 import { DAY_PART_N, PART_MORNING, PART_AFTERNOON, PART_DUSK, PART_NIGHT } from '../data/day.mjs';
@@ -264,6 +265,31 @@ export function prints_check(game, lv) {
   PICK.k = prints_loika_near(game) < 0 ? print_near(game) : -1;
   PICK.kind = PICK.k >= 0 ? PRINTS_AGAIN : PRINTS_NONE;
   return PICK.kind;
+}
+
+// How old print k is, from the parts of the day since she left it (the reference's printAge): fresh while she left in this part or the one
+// before, faint in the last part before they go, else older. A print of yesterday's is faint from the first part of today; one she bolted
+// from is fresh.
+function print_age(game, k) {
+  if (PRINT_LIST.gone[k] === 1) return PRINT_AGE_FRESH;
+  const now = day_part(game.spent);
+  const left_at = PRINT_LIST.yday[k] === 1 ? PRINT_LIST.part[k] - DAY_PART_N : PRINT_LIST.part[k];
+  const last = PRINT_LIST.yday[k] === 1 ? 1 : DAY_PART_N + 1;
+  if (now >= last) return PRINT_AGE_FAINT;
+  return now - left_at <= 1 ? PRINT_AGE_FRESH : PRINT_AGE_OLDER;
+}
+
+// The prints the place draws, into the status record: the tile and the age of each print that has a tile to lie on.
+export function prints_marks(out, game, lv) {
+  prints_fill(game, lv);
+  out.paw_n = 0;
+  for (let k = 0; k < PRINT_LIST.n; k++) {
+    if (PRINT_LIST.mx[k] < 0) continue;
+    out.paw_x[out.paw_n] = PRINT_LIST.mx[k];
+    out.paw_y[out.paw_n] = PRINT_LIST.my[k];
+    out.paw_age[out.paw_n] = print_age(game, k);
+    out.paw_n += 1;
+  }
 }
 
 // The tile the print the last check chose is on (the amber corners stand there): its y * TILE_KEY + x.

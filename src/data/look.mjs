@@ -46,6 +46,7 @@ export const COND_BLINK_MS = 400;      // the peak's bolts turn cream every othe
 // below are measured from there
 export const PIECE_BOX_DX = 8;
 export const PIECE_BOX_DY = 16;
+export const PIECE_BOX_SIDE = 32;        // the side of that 32 px box: a print is centred in it
 export const PIECE_STONE_SORT = 1;       // a stone and a cup stand on their tile's row + 1 among the props
 export const PIECE_TUFT_SORT = 2;         // a tuft on its tile's row + 2
 export const PIECE_TUFT_DX = 9;           // a tuft 9 px right of and 16 px below its tile's corner

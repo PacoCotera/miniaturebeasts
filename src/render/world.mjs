@@ -29,7 +29,7 @@ import { slab_x_now, slab_y_now } from '../state/hold.mjs';
 import {
   wl_new, wl_set, wl_sees, wl_sprite_table, rain_draw, puffs_draw, strike_outline_colour, strike_outlines_draw,
 } from './weather.mjs';
-import { piece_shown, piece_takeable, piece_draw, mark_draw, tuft_draw } from './pieces.mjs';
+import { piece_shown, piece_takeable, piece_draw, mark_draw, paw_draw, tuft_draw } from './pieces.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
 
@@ -290,11 +290,14 @@ function extra_pieces(sc) {
   }
 }
 
-// The strike marks, ground decals: after the ground and its light, before every sprite.
+// The strike marks and her prints, ground decals: after the ground and its light, before every sprite.
 function marks_draw(port, sc) {
   if (sc.pieces_art === null || sc.pieces_art === undefined) return;
   for (let feature_i = 0; feature_i < sc.lv.feat_n; feature_i++) {
     if (piece_in_sight(sc, feature_i, 1) === 1) mark_draw(port, sc.pieces_art, sc, feature_i);
+  }
+  for (let k = 0; k < sc.st.paw_n; k++) {
+    if (find_seen(sc, sc.st.paw_x[k] + APRON, sc.st.paw_y[k] + APRON) === 1) paw_draw(port, sc.pieces_art, sc, k);
   }
 }
 

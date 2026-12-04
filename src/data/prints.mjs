@@ -9,7 +9,12 @@ export const PRINT_RT = [RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, 
 // A creature keeps four haunts and leaves each in at most one print: the most a place can show.
 export const PRINT_MAX = CR_MAX * SLOT_N;
 
-export const PRINT_MARK_RING = 4;   // the tile a print is drawn on is looked for this many rings round her stand tile
+// How old a print is drawn: fresh, older, faint (the picture's number in the pieces pack's three prints).
+export const PRINT_AGE_FRESH = 0;
+export const PRINT_AGE_OLDER = 1;
+export const PRINT_AGE_FAINT = 2;
+
+export const PRINT_MARK_RING = 4;  // the tile a print is drawn on is looked for this many rings round her stand tile
 export const PRINT_NEAR = 1;        // the explorer reads a print from this many tiles
 export const PRINT_STAY = 2;        // while she is further than this from its stand tile
 

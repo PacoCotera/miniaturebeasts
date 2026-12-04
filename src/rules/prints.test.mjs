@@ -2,7 +2,8 @@
 // row, her page's keep) is held by the replays and the real-save test. Run: node --test src/rules/prints.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { prints_check, PRINTS_NONE } from './prints.mjs';
+import { prints_check, prints_marks, PRINTS_NONE } from './prints.mjs';
+import { status_new } from './status.mjs';
 import { finds_action } from './finds.mjs';
 import { game_new, game_set_pos, game_set_carry } from '../state/game.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
@@ -23,4 +24,11 @@ test('fruit in the hand reads no prints', () => {
   game_set_pos(g, 3, 3);
   game_set_carry(g, 1);
   assert.equal(prints_check(g, lv), PRINTS_NONE);
+});
+
+test('a place with no Loika draws no prints', () => {
+  const out = status_new();
+  out.paw_n = 5;
+  prints_marks(out, game_new(), lv);
+  assert.equal(out.paw_n, 0);
 });

@@ -10,7 +10,7 @@ import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import {
   PIECE_SHADOW_DY, PIECE_CHARGED_MS, PIECE_BLINK_PER_5S, PIECE_MARK_MS, PIECE_MARK_FLIP_TAG, PIECE_MARK_SHIFT_TAG, PIECE_MARK_SHIFT_MOD,
-  PIECE_TUFT_DX, PIECE_TUFT_DY, PIECE_MARK_SHARD_DY, PIECE_BOX_DX, PIECE_BOX_DY,
+  PIECE_TUFT_DX, PIECE_TUFT_DY, PIECE_MARK_SHARD_DY, PIECE_BOX_DX, PIECE_BOX_DY, PIECE_BOX_SIDE,
 } from '../data/look.mjs';
 import { game_here } from '../state/game.mjs';
 import { stone_charge, stone_warm, cup_full, mark_faded, mark_read } from '../state/pieces.mjs';
@@ -135,6 +135,17 @@ export function mark_draw(port, art, sc, feature_i) {
   if (sc.lv.feat_glass[feature_i] === 0 || read) return;
   const sh = art.shard;
   port_blit(port, x + ((TILE - sh.w) >> 1), y + ((TILE - sh.h) >> 1) + PIECE_MARK_SHARD_DY, sh, lut);
+}
+
+// Print `k` of the status record (rules/prints.mjs prints_marks) in the middle of its tile, as faded as its age, through its tile's light.
+export function paw_draw(port, art, sc, k) {
+  const tx = sc.st.paw_x[k];
+  const ty = sc.st.paw_y[k];
+  const pic = art.paws[sc.st.paw_age[k]];
+  const lut = wl_sprite_table(sc.wl, tx + APRON, ty + APRON, port.x, sc.light.art);
+  const x = (tx + APRON) * TILE + PIECE_BOX_DX + ((PIECE_BOX_SIDE - pic.w) >> 1);
+  const y = (ty + APRON) * TILE + PIECE_BOX_DY + ((PIECE_BOX_SIDE - pic.h) >> 1);
+  port_blit(port, x, y, pic, lut);
 }
 
 // Tuft `i` of the place's list, with no light table over it (the page's: under one it read as a lilac gem).

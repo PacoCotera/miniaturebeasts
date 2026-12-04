@@ -10,7 +10,7 @@ import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { TILE, APRON, VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { port_of } from './blit.mjs';
 import { wl_new } from './weather.mjs';
-import { pieces_new, piece_shown, piece_takeable, piece_draw, mark_draw, tuft_draw } from './pieces.mjs';
+import { pieces_new, piece_shown, piece_takeable, piece_draw, mark_draw, paw_draw, tuft_draw } from './pieces.mjs';
 import { dice_start, dice_int, dice_str, dice_end } from '../data/dice-hash.mjs';
 
 const art = piecesart_load(Uint8Array.from(readFileSync(new URL('../../baked/pack/pieces.pack', import.meta.url)))).art;
@@ -129,6 +129,24 @@ test('a tuft is drawn 9 px right and 16 below its tile\'s corner, with no table 
   const through = fresh();
   tuft_draw(port_of(through, cam), art, sc, 0);
   assert.deepEqual(through, v);
+});
+
+test('her prints lie centred in their tile\'s box, and an older print has fewer pixels than a fresh one', () => {
+  const sc = scene();
+  sc.st = { paw_n: 3, paw_x: [2, 2, 2], paw_y: [3, 3, 3], paw_age: [0, 1, 2] };
+  const drawn = [];
+  for (let k = 0; k < 3; k++) {
+    const v = fresh();
+    paw_draw(port_of(v, cam), art, sc, k);
+    drawn.push(v);
+  }
+  const box_x = (2 + APRON) * TILE + 8;
+  const box_y = (3 + APRON) * TILE + 16;
+  for (let i = 0; i < drawn[0].length; i++) {
+    if (!drawn[0][i]) continue;
+    assert.ok(i % VIEW_W >= box_x && i % VIEW_W < box_x + 32 && Math.floor(i / VIEW_W) >= box_y && Math.floor(i / VIEW_W) < box_y + 32);
+  }
+  assert.ok(count(drawn[0]) > count(drawn[1]) && count(drawn[1]) > count(drawn[2]) && count(drawn[2]) > 0);
 });
 
 test('the shadow lays over the ground at two strengths, by day and in the night green when a light table is on', () => {

@@ -15,7 +15,8 @@ import {
 } from '../data/codes.mjs';
 import { MSG_NONE, MSG_TEACH_FRUIT } from '../data/codes.mjs';
 import { TILE_KEY } from '../data/creatures.mjs';
-import { prints_tile } from './prints.mjs';
+import { prints_tile, prints_marks } from './prints.mjs';
+import { PRINT_MAX } from '../data/prints.mjs';
 import { finds_action, finds_front } from './finds.mjs';
 import { check_label_slot } from './check-her.mjs';
 import { idle_way } from './idle.mjs';
@@ -76,6 +77,8 @@ export function status_new() {
     wl: wild_line_new(),                       // what the bottom line says under her (rules/wild-line.mjs)
     // the tile of a slab, a pod, a slab's leftovers or a wild Loika the check button acts on: it is marked with the amber corners
     mark_x: -1, mark_y: -1,
+    // the prints the place draws (rules/prints.mjs prints_marks): the tile of each and how faded it is
+    paw_n: 0, paw_x: new Uint8Array(PRINT_MAX), paw_y: new Uint8Array(PRINT_MAX), paw_age: new Uint8Array(PRINT_MAX),
   };
 }
 
@@ -157,6 +160,7 @@ export function status_fill(out, game, lv, world = null) {
   const creature = check_fill(out, game, lv, world);
   left_bar_fill(out, game, lv);
   check_mark_fill(out, game, lv, creature);
+  prints_marks(out, game, lv);
   out.walked = game_here(game).walked;
   out.carry = game.carry;
   out.names = game.night.name_no;
