@@ -264,24 +264,30 @@ export function ease_step(game, i, x, asleep, fed) {
 
 // A bolt keeps to the next part of day (a day's) or the next night (a night's), or until he has stayed more than GONE_SAFE tiles off for
 // GONE_REST actions (a day's): then she is at ease again at her routine
-// (the reference's hauntStep :2320-2326, backToRoutine). Called once an action for each Loika after her ease and habit.
+// (the reference's hauntStep :2320-2326, backToRoutine). Called once an action for each Loika after her ease and habit. Returns 1 when
+// the count of far actions has ended her bolt: she keeps her tile in this action (a bolt that ended with its part of day or night goes on
+// to her routine in the same action).
 export function ease_gone_step(game, i, part) {
   const pl = game_here(game);
-  if (pl.cr_gone[i] === 0) return;
+  if (pl.cr_gone[i] === 0) return 0;
   const key = pl.cr_gone_key[i];
   if (key === GONE_NONE) {   // a bolt with no part of day ends at once (the reference's hauntStep, index.html:2323 `c.gone.part == null`)
     game_cr_back(game, i);
-    return;
+    return 0;
   }
   if (key >= GONE_NIGHT_AT) {
     if (key - GONE_NIGHT_AT !== Math.min(game.days, GONE_NIGHT_MAX)) game_cr_back(game, i);
-    return;
+    return 0;
   }
   if (key !== part) {
     game_cr_back(game, i);
-    return;
+    return 0;
   }
   const rest = cheb(game.x, game.y, pl.cr_x[i], pl.cr_y[i]) > GONE_SAFE ? pl.cr_gone_rest[i] + 1 : 0;
-  if (rest >= GONE_REST) game_cr_back(game, i);
-  else game_cr_bolt_rest(game, i, rest);
+  if (rest < GONE_REST) {
+    game_cr_bolt_rest(game, i, rest);
+    return 0;
+  }
+  game_cr_back(game, i);
+  return 1;
 }

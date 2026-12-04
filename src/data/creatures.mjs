@@ -76,6 +76,9 @@ export const RT_AFTERNOON = 3;
 export const RT_DUSK = 4;
 export const RT_DUSK2 = 5;
 export const RT_NIGHT = 6;
+// The part of day a creature's target is made for (cr_go_part) while the target is her bolt's: the stand of her next haunt (made at the
+// bolt).
+export const GO_BOLT = -2;
 export const ROUTINE_EARLY = [SLOT_WATER, SLOT_GRASS, SLOT_THIRD, SLOT_GRASS, SLOT_BED, SLOT_BED, SLOT_BED];
 export const ROUTINE_LATE = [SLOT_BED, SLOT_WATER, SLOT_BED, SLOT_THIRD, SLOT_WATER, SLOT_BED, SLOT_BED];
 export const BED_LIGHT = 20;    // the last light of the dusk a late one beds down in

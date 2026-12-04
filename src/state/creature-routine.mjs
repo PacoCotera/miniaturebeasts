@@ -1,7 +1,7 @@
 // The writers of a creature that keeps a routine (data/species.mjs SPF_ROUTINE): the habit it plays, its ease and hearing, and its bolt.
 // The rules habit, note and ease import them from here; the record and its adders are state/creature.mjs, the writers of a turn
 // state/creature-turn.mjs.
-import { ST_HAB, ST_IDLE } from '../data/creatures.mjs';
+import { ST_HAB, ST_IDLE, GO_BOLT } from '../data/creatures.mjs';
 import { game_here } from './game.mjs';
 
 // A habit starts for her: its code, the count it starts at and how many actions her tell lasts. She holds still while it plays (the
@@ -48,7 +48,7 @@ export function game_cr_crowd_set(game, i, crowd) {
   game_here(game).cr_crowd[i] = crowd;
 }
 
-// She bolts: gone, the key says when it ends, no far action counted yet. (Her state and her walk to her next haunt are the ways', later.)
+// She bolts: gone, the key says when it ends, no far action counted yet. Her walk to her next haunt is her target tile (game_cr_go).
 export function game_cr_bolt(game, i, key) {
   const place = game_here(game);
   place.cr_gone[i] = 1;
@@ -59,8 +59,8 @@ export function game_cr_bolt(game, i, key) {
 export function game_cr_bolt_rest(game, i, rest) {
   game_here(game).cr_gone_rest[i] = rest;
 }
-
-// At ease again at her routine, wherever the part of day has her (the reference's backToRoutine): not gone, ease 0, idle.
+// At ease again at her routine, wherever the part of day has her (the reference's backToRoutine): not gone, ease 0, idle, and the target
+// her bolt made is gone (her routine makes its own).
 export function game_cr_back(game, i) {
   const place = game_here(game);
   place.cr_gone[i] = 0;
@@ -71,4 +71,9 @@ export function game_cr_back(game, i) {
   place.cr_crowd[i] = 0;
   place.cr_st[i] = ST_IDLE;
   place.cr_t[i] = 0;
+  place.cr_go[i] = 0;
+  if (place.cr_go_part[i] === GO_BOLT) {
+    place.cr_go_part[i] = -1;
+    place.cr_go_tile[i] = -1;
+  }
 }

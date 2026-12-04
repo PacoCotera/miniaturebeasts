@@ -47,6 +47,9 @@ const wx_look = weather_on ?'wx: { band: ex.storm ? [ex.storm.x, ex.storm.dir, e
 // at; a mark's took and read] for each stone, cup and strike mark (the fresh marks of a storm among them), the tufts lying there as [x, y], and the warm stones of the place by id (the field `pcs`, `tf`, `warm`).
 // The checker (parity/check-core-12.mjs) compares them with the rewrite's.
 const pieces_on = process.env.PIECES === '1';
+// OTHER_KINDS=1 (rewrite-domain-rules-4): the walk does not step round a wild creature of another kind than the Loika, since the rewrite holds
+// those kinds now and they stand in its way as in the reference's.
+const steer_round_others = process.env.OTHER_KINDS !== '1';
 const PIECE_KINDS = "['k', 'u', 'q', 'm']";
 const pieces_look = pieces_on ? `pcs: P ? lay.feats.filter((f) => ${PIECE_KINDS}.includes(f.kind)).map((f) => { const s = fs(P.key, f.id); return f.kind === 'k' ? [f.id, f.kind, s.ch == null ? null : s.ch, s.wt == null ? null : s.wt, s.ws == null ? null : s.ws, s.wseen == null ? null : s.wseen] : f.kind === 'u' ? [f.id, f.kind, s.full == null ? null : s.full, s.at == null ? null : s.at] : [f.id, f.kind, s.took == null ? null : s.took, s.read == null ? null : s.read]; }) : [], tf: P ? curLive().tf.map((q) => [q.x, q.y]) : [], warm: P ? (ex.warm || []).filter((e) => e.startsWith(P.key + ':')).map((e) => e.slice(P.key.length + 1)) : [], ` : '';
 
@@ -132,7 +135,8 @@ let way = 'up';
 let avoided = 0;
 function piece_at(x, y) {
   const held = pieces_on ? "f.kind !== 'k' && f.kind !== 'u' && f.kind !== 'q' && f.kind !== 'm' && " : '';   // PIECES=1: the pieces of the stone family are stepped onto like any thing in the way
-  const found = p.run(`layout(S.exp.patch.key).feats.some((f) => f.x === ${x} && f.y === ${y} && ${held}f.kind !== 'b' && f.kind !== 's') || curLive().cr.some((c) => c.sp !== 0 && c.x === ${x} && c.y === ${y})`);
+  const others = steer_round_others ? ` || curLive().cr.some((c) => c.sp !== 0 && c.x === ${x} && c.y === ${y})` : '';
+  const found = p.run(`layout(S.exp.patch.key).feats.some((f) => f.x === ${x} && f.y === ${y} && ${held}f.kind !== 'b' && f.kind !== 's')${others}`);
   if (found) avoided += 1;
   return found;
 }

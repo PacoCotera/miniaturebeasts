@@ -39,7 +39,8 @@ export function creature_new() {
     cr_face: new Int8Array(CR_MAX),      // writer: game_cr_add, game_cr_move, game_cr_face. -1 left, 1 right.
     cr_held: new Uint8Array(CR_MAX),     // writer: game_cr_move, game_cr_held. Waits behind another creature in a row.
     cr_go_part: new Int8Array(CR_MAX),   // writer: game_cr_go. The part of day her target was made for (-1 none).
-    cr_go_tile: new Int16Array(CR_MAX),  // writer: game_cr_go. Her target tile, y * TILE_KEY + x (-1 none).
+    // writer: game_cr_go, game_cr_back. Her target tile, y * TILE_KEY + x (-1 none); while she is gone, the stand of her next haunt.
+    cr_go_tile: new Int16Array(CR_MAX),
     cr_wary: new Uint8Array(CR_MAX),     // writer: game_cr_add. Her doings in whole percent.
     cr_drive: new Uint8Array(CR_MAX),
     cr_late: new Uint8Array(CR_MAX),

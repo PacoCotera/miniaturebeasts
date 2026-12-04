@@ -30,6 +30,11 @@ function field(w, h, tiles) {
   if (tiles) p.tiles.set(tiles);
   const lv = level_make(p, blocked);
   lv.veilable.fill(1);
+  // a bolt sends her to her next haunt and her routine walks: the place's sites (none here) and the walk's fields
+  lv.cw = {
+    sites: sites_new(), seed: 7, field_n: 0, field_key: new Int16Array(40), field: [], shut: new Uint8Array(w * h),
+    scratch: new Int16Array(w * h), loika_n: 0, loika_id: new Int16Array(12),
+  };
   return lv;
 }
 const ID = 8;
@@ -66,7 +71,7 @@ test('the ground the step lands on: tall grass takes a tile off, sand adds one, 
   tiles[5 * 20 + 8] = 1;   // tall grass
   tiles[5 * 20 + 9] = 4;   // sand
   const s = scene(9, 50, 60, field(20, 16, tiles));
-  s.lv.cw = { seed: north_seed(), prop_n: 1, prop_x: [10], prop_y: [5], prop_fam: [FAM_SWEEPS] };
+  s.lv.cw = { sites: sites_new(), seed: north_seed(), prop_n: 1, prop_x: [10], prop_y: [5], prop_fam: [FAM_SWEEPS] };
   ease_env_fill(s.g, s.lv, 1);
   assert.equal(ease_carry({ x: 5, y: 5, wary: 0 }, 8, 5, GAIT_WALK), 3);
   assert.equal(ease_carry({ x: 5, y: 5, wary: 0 }, 9, 5, GAIT_WALK), 5);
@@ -75,7 +80,7 @@ test('the ground the step lands on: tall grass takes a tile off, sand adds one, 
 
 test('the wind: with it blowing from her to the step the carry is a tile less, against it two more, across it as is', () => {
   const s = scene(9, 50);
-  s.lv.cw = { seed: 7, prop_n: 0, prop_x: [], prop_y: [], prop_fam: [] };
+  s.lv.cw = { sites: sites_new(), seed: 7, prop_n: 0, prop_x: [], prop_y: [], prop_fam: [] };
   const wind = wind_at(7, s.g.cell, 1);   // 0 north, 1 east, 2 south, 3 west
   ease_env_fill(s.g, s.lv, 1);
   const along = [[5, 4], [6, 5], [5, 6], [4, 5]][wind];
@@ -88,7 +93,7 @@ test('the wind: with it blowing from her to the step the carry is a tile less, a
 
 test('rain takes a tile off the carry and a fog bank two; a cave has neither', () => {
   const s = scene(9, 50);
-  s.lv.cw = { seed: 7, prop_n: 0, prop_x: [], prop_y: [], prop_fam: [] };
+  s.lv.cw = { sites: sites_new(), seed: 7, prop_n: 0, prop_x: [], prop_y: [], prop_fam: [] };
   ease_env_fill(s.g, s.lv, 1);
   assert.equal(ease_carry({ x: 5, y: 5, wary: 0 }, 9, 5, GAIT_WALK), 4);
   s.g.weather.band_on = 1;
@@ -115,7 +120,7 @@ test('sight is blocked by a prop or a rock on a tile between, never by the two e
   assert.equal(ease_los(7, 5, 5, 5), 1, 'the rock is the end of the line');
   assert.equal(ease_los(9, 8, 5, 8), 1);
   const p = scene(9, 50);
-  p.lv.cw = { seed: north_seed(), prop_n: 1, prop_x: [7], prop_y: [5], prop_fam: [FAM_TREES] };
+  p.lv.cw = { sites: sites_new(), seed: north_seed(), prop_n: 1, prop_x: [7], prop_y: [5], prop_fam: [FAM_TREES] };
   ease_env_fill(p.g, p.lv, 1);
   assert.equal(ease_los(9, 5, 5, 5), 0);
   assert.equal(ease_heard({ x: 5, y: 5, wary: 0 }, 9, 5, GAIT_WALK), 0);

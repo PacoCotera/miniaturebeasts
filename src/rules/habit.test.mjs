@@ -29,11 +29,21 @@ import { game_cr_add, game_cr_haunts } from '../state/creature.mjs';
 import { game_cr_go } from '../state/creature-turn.mjs';
 import { game_cr_hab_start, game_cr_bolt, game_cr_ease_set } from '../state/creature-routine.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
+import { sites_new } from '../state/sites.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h) {
   const lv = level_make(place_hand(w, h), blocked);
   lv.veilable.fill(1);
+  // one site, her bed at (5, 5): a bolt that has ended gives her routine's target back, and the walk's fields
+  const sites = sites_new();
+  sites.n = 1;
+  sites.x[0] = 5;
+  sites.y[0] = 5;
+  lv.cw = {
+    sites, seed: 7, field_n: 0, field_key: new Int16Array(40), field: [], shut: new Uint8Array(w * h), scratch: new Int16Array(w * h),
+    loika_n: 0, loika_id: new Int16Array(12),
+  };
   return lv;
 }
 const ID = 8;
