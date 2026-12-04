@@ -1,10 +1,10 @@
 {
  "src": {
   "long_lines": 213,
-  "params_over_5": 314,
+  "params_over_5": 313,
   "one_letter_names": 6798,
   "complexity": {
-   "count": 60,
+   "count": 59,
    "offenders": [
     "convert/chain.mjs began_of",
     "convert/chain.mjs chain_check",
@@ -33,7 +33,6 @@
     "rules/finds.mjs finds_confirm",
     "rules/finds.mjs finds_way_of",
     "rules/front.mjs front_at",
-    "rules/haunts.mjs bed_pick",
     "rules/haunts.mjs haunts_night",
     "rules/idle-lead.mjs idle_lead",
     "rules/idle-lead.mjs lead_out",
