@@ -12,7 +12,7 @@ export const ID_MAX = 320;
 // did (state/moment.mjs) has a place for each of the realm's ids and then one for each of the visitors by the realm id it was.
 export const REALM_ID_N = REALM_CR_MAX;
 export const VISITOR_ID_BASE = 1000000;
-export const ACT_ID_N = 2 * REALM_ID_N;
+export const MOMENT_ID_N = 2 * REALM_ID_N;
 export const READ_MAX = 24;     // prints read in one day (the haunt's tile and the Loika), as many as the day's record keeps
 export const FED_MAX = 12;      // Loikas fed in one day, in the order they were fed
 export const MET_MAX = 16;      // Loikas named so far, in the order they were met

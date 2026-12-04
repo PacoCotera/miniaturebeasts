@@ -3,13 +3,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { moment_new, moment_mark, moment_acts_of, moment_clear } from './moment.mjs';
-import { ID_MAX, REALM_ID_N, VISITOR_ID_BASE, ACT_ID_N } from '../data/night.mjs';
+import { ID_MAX, REALM_ID_N, VISITOR_ID_BASE, MOMENT_ID_N } from '../data/night.mjs';
 import { MOMENT_ACT_EAT, MOMENT_ACT_SETTLE } from '../data/creatures.mjs';
 
 test('the table holds every realm id and a place for each visitor by the id it had there', () => {
   const moment = moment_new();
-  assert.equal(moment.acts.length, ACT_ID_N);
-  assert.equal(ACT_ID_N, 2 * REALM_ID_N);
+  assert.equal(moment.acts.length, MOMENT_ID_N);
+  assert.equal(MOMENT_ID_N, 2 * REALM_ID_N);
   assert.equal(REALM_ID_N > ID_MAX, true, 'the realm lists creatures of other kinds with ids past the Loikas\'');
 });
 
