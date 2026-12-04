@@ -46,26 +46,32 @@ function hide(i) {
 // The floats of the record at `now`, over the view the camera shows (place pixels cam); on 0 hides them all (another screen is in front).
 export function floats_show(fx, cam, now, motion, on) {
   for (let i = 0; i < FX_FLOAT_MAX; i++) {
-    if (on === 0 || i >= fx.float_n) { hide(i); continue; }
-    const age = now - fx.float_at[i];
-    if (age < 0 || age >= FLOAT_MS || (motion === 1 && age > FLOAT_BLINK_FROM && Math.floor(age / FLOAT_BLINK_MS) % 2 === 1)) {
-      hide(i); continue;
-    }
-    const pod = fx.float_k[i] === FLOAT_POD;
-    const k = fx.float_k[i];
-    const iw = pod ? shape.pod_w : shape.hud[ICONS[k]].w;
-    const ih = pod ? shape.pod_h : shape.hud[ICONS[k]].h;
-    const text = pod ? '' : '+' + fx.float_v[i];
-    const tw = pod ? 0 : type_w(text, 0) + 6;
-    const width = iw + tw + 14;
-    const rise = motion === 1 ? Math.min(FLOAT_RISE_MAX, Math.floor(age / FLOAT_RISE_MS)) : STILL_RISE;
-    const cx = (fx.float_x[i] + APRON) * TILE + (TILE >> 1) - cam.x;
-    const y = Math.max(TOP_ROOM, (fx.float_y[i] + APRON) * TILE - cam.y - 6 - rise);
-    lv.obj_set_size(chip.box[i], width, CHIP_H);
-    lv.obj_set_pos(chip.box[i], cx - (width >> 1), BAR_H + y - 12);
-    for (let j = 0; j < ICONS.length; j++) lv.obj_set_pos(chip.icon[i][j], 7, j === k && !pod ? 12 - (ih >> 1) : SCREEN_H);
-    lv.obj_set_pos(chip.pod[i], 7, pod ? 12 - (ih >> 1) : SCREEN_H);
-    lv.label_set_text(chip.label[i], text);
-    lv.obj_set_pos(chip.label[i], 7 + iw + 6, 5);
+    if (on === 0 || i >= fx.float_n || !float_lit(now - fx.float_at[i], motion)) hide(i);
+    else float_put(fx, i, cam, now - fx.float_at[i], motion);
   }
+}
+
+// Whether a float of this age is on the screen: alive, and not in the blink's dark half near its end (less motion asked for: no blink).
+function float_lit(age, motion) {
+  if (age < 0 || age >= FLOAT_MS) return false;
+  return !(motion === 1 && age > FLOAT_BLINK_FROM && Math.floor(age / FLOAT_BLINK_MS) % 2 === 1);
+}
+
+// Float i's chip: its icon and number, rising with its age from its tile.
+function float_put(fx, i, cam, age, motion) {
+  const pod = fx.float_k[i] === FLOAT_POD;
+  const k = fx.float_k[i];
+  const iw = pod ? shape.pod_w : shape.hud[ICONS[k]].w;
+  const ih = pod ? shape.pod_h : shape.hud[ICONS[k]].h;
+  const text = pod ? '' : '+' + fx.float_v[i];
+  const width = iw + (pod ? 0 : type_w(text, 0) + 6) + 14;
+  const rise = motion === 1 ? Math.min(FLOAT_RISE_MAX, Math.floor(age / FLOAT_RISE_MS)) : STILL_RISE;
+  const cx = (fx.float_x[i] + APRON) * TILE + (TILE >> 1) - cam.x;
+  const y = Math.max(TOP_ROOM, (fx.float_y[i] + APRON) * TILE - cam.y - 6 - rise);
+  lv.obj_set_size(chip.box[i], width, CHIP_H);
+  lv.obj_set_pos(chip.box[i], cx - (width >> 1), BAR_H + y - 12);
+  for (let j = 0; j < ICONS.length; j++) lv.obj_set_pos(chip.icon[i][j], 7, j === k && !pod ? 12 - (ih >> 1) : SCREEN_H);
+  lv.obj_set_pos(chip.pod[i], 7, pod ? 12 - (ih >> 1) : SCREEN_H);
+  lv.label_set_text(chip.label[i], text);
+  lv.obj_set_pos(chip.label[i], 7 + iw + 6, 5);
 }

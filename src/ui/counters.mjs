@@ -57,30 +57,37 @@ export function counters_show(mat, pops, now, motion) {
     fresh = 0;
     for (let k = 0; k < MAT_COUNT; k++) { shown[k] = mat[k]; flash[k] = -1000000; }
   }
-  for (let k = 0; k < MAT_COUNT; k++) {
-    if (mat[k] < shown[k] || motion === 0) {
-      if (mat[k] > shown[k]) flash[k] = now;
-      shown[k] = mat[k];
-    } else if (mat[k] > shown[k] && now - rose[k] >= COUNT_STEP_MS) {
-      shown[k] += 1;
-      rose[k] = now;
-      flash[k] = now;
-    }
-  }
+  for (let k = 0; k < MAT_COUNT; k++) count_step(k, mat[k], now, motion);
   let x = RIGHT - (width(shown[0]) + width(shown[1]) + width(shown[2]) + 2 * GAP);
   for (let k = 0; k < MAT_COUNT; k++) {
-    const text = '' + shown[k];
-    const tw = type_w(text, 0);
-    const lit = now - flash[k] < COUNT_FLASH_MS;
-    lv.obj_set_pos(ui.icon[k], x + ICON_DX[k], ICON_DY[k]);
-    lv.label_set_text(ui.label[k], text);
-    lv.obj_set_style_text_color(ui.label[k], lv.color_hex(lit ? COL_INK : COL_BONE), 0);
-    lv.obj_set_pos(ui.label[k], x + TEXT_DX, 9);
-    lv.obj_set_size(ui.flash[k], tw + 6, 18);
-    lv.obj_set_pos(ui.flash[k], lit ? x + 15 : 0, lit ? 7 : SCREEN_H);
+    counter_put(k, x, now);
     bracket_put(k, x, width(shown[k]) + 2, pops[k] >= 0 && now - pops[k] >= 0 && now - pops[k] < POP_MS ? 1 : 0);
     x += width(shown[k]) + GAP;
   }
+}
+
+// Counter k's shown count moves toward `value`: a fall or less motion shows it at once, a rise climbs one a step and flashes.
+function count_step(k, value, now, motion) {
+  if (value < shown[k] || motion === 0) {
+    if (value > shown[k]) flash[k] = now;
+    shown[k] = value;
+  } else if (value > shown[k] && now - rose[k] >= COUNT_STEP_MS) {
+    shown[k] += 1;
+    rose[k] = now;
+    flash[k] = now;
+  }
+}
+
+// Counter k's icon, count and flash at x.
+function counter_put(k, x, now) {
+  const text = '' + shown[k];
+  const lit = now - flash[k] < COUNT_FLASH_MS;
+  lv.obj_set_pos(ui.icon[k], x + ICON_DX[k], ICON_DY[k]);
+  lv.label_set_text(ui.label[k], text);
+  lv.obj_set_style_text_color(ui.label[k], lv.color_hex(lit ? COL_INK : COL_BONE), 0);
+  lv.obj_set_pos(ui.label[k], x + TEXT_DX, 9);
+  lv.obj_set_size(ui.flash[k], type_w(text, 0) + 6, 18);
+  lv.obj_set_pos(ui.flash[k], lit ? x + 15 : 0, lit ? 7 : SCREEN_H);
 }
 
 // A game begins or another is opened: the counters read it as it stands.

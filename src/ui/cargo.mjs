@@ -88,6 +88,16 @@ function sel_find(game) {
   return 0;
 }
 
+// How far a place at (dx, dy) from the brackets is the way the pad points: the distance along it plus twice the distance across; -1 when it
+// does not lie that way.
+function move_score(action, dx, dy) {
+  const horizontal = action === ACT_LEFT || action === ACT_RIGHT;
+  const forward = horizontal ? dx : dy;
+  const along = action === ACT_LEFT || action === ACT_UP ? -forward : forward;
+  const across = Math.abs(horizontal ? dy : dx);
+  return along <= MOVE_MIN ? -1 : along + across * 2;
+}
+
 // Moves the brackets to the nearest place the way the pad points; false when no place lies that way (the reference then turns to its Log or
 // Riding: cargo_key returns CASE_LOG or CASE_RIDING).
 function sel_move(action) {
@@ -97,13 +107,8 @@ function sel_move(action) {
   let best_score = 1 << 30;
   for (let i = 0; i < cv.n; i++) {
     if (i === cv.sel) continue;
-    const dx = cv.x[i] + (cv.w[i] >> 1) - cx;
-    const dy = cv.y[i] + (cv.h[i] >> 1) - cy;
-    const along = action === ACT_LEFT ? -dx : action === ACT_RIGHT ? dx : action === ACT_UP ? -dy : dy;
-    const across = action === ACT_LEFT || action === ACT_RIGHT ? (dy < 0 ? -dy : dy) : (dx < 0 ? -dx : dx);
-    if (along <= MOVE_MIN) continue;
-    const score = along + across * 2;
-    if (score < best_score) { best_score = score; best = i; }
+    const score = move_score(action, cv.x[i] + (cv.w[i] >> 1) - cx, cv.y[i] + (cv.h[i] >> 1) - cy);
+    if (score >= 0 && score < best_score) { best_score = score; best = i; }
   }
   if (best < 0) return 0;
   state.sel_kind = cv.kind[best];
@@ -222,27 +227,34 @@ function thing_fill(game) {
   const kind = cv.kind[cv.sel];
   const idx = cv.idx[cv.sel];
   thing.name = ''; thing.how = ''; thing.took = '';
-  if (kind === CELL_CRATE) {
-    if (idx < game.bay.n) {   // a crate sealed for home: its number, the day, what it holds
-      thing.name = end_lines_crate_name(game.bay, idx);
-      thing.how = end_lines_crate_when(game.bay, idx);
-      thing.took = end_lines_crate_has(game.bay, idx);
-      return;
-    }
-    thing.name = WORD_CASE_CRATE_FREE; thing.how = WORD_CASE_CRATE_FREE_HOW;
-    return;
-  }
-  if (kind === CELL_POD) {
-    if (idx >= game.hold.pod_n) { thing.name = WORD_CASE_CRADLE_FREE; thing.how = WORD_CASE_CRADLE_FREE_HOW; return; }
-    // a sleeper's pod is hers, by her name
-    thing.name = game.hold.pod_loika[idx] >= 0 ? loika_name(game.night.name_no, game.hold.pod_loika[idx]) : WORD_CASE_POD;
-    thing.how = (game.hold.pod_loika[idx] >= 0 ? WORD_ASLEEP_IN_POD : WORD_CASE_POD_HOW) + WORD_CASE_TOOK[0] +
-      WORD_LAND_OF_GROUND[game.hold.pod_ground[idx]] + WORD_CASE_TOOK[1] + game.hold.pod_day[idx];
-    thing.took = WORD_CASE_POD_AT;
-    return;
-  }
-  if (kind === CELL_SUPPLY) { thing.name = WORD_CASE_SUPPLY[idx]; thing.how = game.hold.mat[idx] + WORD_CASE_SUPPLY_LINE; return; }
-  if (kind === CELL_FRUIT) { thing.name = WORD_CASE_FRUIT; thing.how = game.carry ? WORD_CASE_FRUIT_HELD : WORD_CASE_FRUIT_NONE; return; }
+  if (kind === CELL_CRATE) thing_crate(game, idx);
+  else if (kind === CELL_POD) thing_pod(game, idx);
+  else if (kind === CELL_SUPPLY) { thing.name = WORD_CASE_SUPPLY[idx]; thing.how = game.hold.mat[idx] + WORD_CASE_SUPPLY_LINE; }
+  else if (kind === CELL_FRUIT) { thing.name = WORD_CASE_FRUIT; thing.how = game.carry ? WORD_CASE_FRUIT_HELD : WORD_CASE_FRUIT_NONE; }
+  else thing_sample(game, idx);
+}
+
+// A crate sealed for home: its number, the day, what it holds; else a free place.
+function thing_crate(game, idx) {
+  if (idx >= game.bay.n) { thing.name = WORD_CASE_CRATE_FREE; thing.how = WORD_CASE_CRATE_FREE_HOW; return; }
+  thing.name = end_lines_crate_name(game.bay, idx);
+  thing.how = end_lines_crate_when(game.bay, idx);
+  thing.took = end_lines_crate_has(game.bay, idx);
+}
+
+// A pod in its cradle (a sleeper's pod is hers, by her name), else a free cradle.
+function thing_pod(game, idx) {
+  const hold = game.hold;
+  if (idx >= hold.pod_n) { thing.name = WORD_CASE_CRADLE_FREE; thing.how = WORD_CASE_CRADLE_FREE_HOW; return; }
+  const sleeper = hold.pod_loika[idx] >= 0;
+  thing.name = sleeper ? loika_name(game.night.name_no, hold.pod_loika[idx]) : WORD_CASE_POD;
+  thing.how = (sleeper ? WORD_ASLEEP_IN_POD : WORD_CASE_POD_HOW) + WORD_CASE_TOOK[0] +
+    WORD_LAND_OF_GROUND[hold.pod_ground[idx]] + WORD_CASE_TOOK[1] + hold.pod_day[idx];
+  thing.took = WORD_CASE_POD_AT;
+}
+
+// A place of the satchel: its stack, else a free place.
+function thing_sample(game, idx) {
   if (idx >= hold_stack_count(game.hold)) { thing.name = WORD_CASE_PLACE_FREE; thing.how = WORD_CASE_PLACE_FREE_HOW; return; }
   const item = hold_stack_item(game.hold, idx);
   const size = hold_stack_size(game.hold, item);
@@ -266,26 +278,28 @@ export function cargo_show(view, hart, art, game, part) {
   put(obj.sealed, WORD_CASE_SEALED, 36, 90);
   put_right(obj.home_a, WORD_CASE_GOES_HOME[0], 414, 112);
   put_right(obj.home_b, WORD_CASE_GOES_HOME[1], 414, 134);
-  for (let i = 0; i < cv.n; i++) {
-    const x = cv.x[i];
-    const y = cv.y[i];
-    if (cv.kind[i] === CELL_SUPPLY) {
-      const k = cv.idx[i];
-      lv.obj_set_pos(obj.supply_icon[k], x + HUD_SUPPLY2_AT[k][0], y + HUD_SUPPLY2_AT[k][1]);
-      put_centre(obj.supply_count[k], '' + game.hold.mat[k], x + 28, y + 40, 2);
-    } else if (cv.kind[i] === CELL_SAMPLE) {
-      const idx = cv.idx[i];
-      const filled = idx < hold_stack_count(game.hold);
-      const item = filled ? hold_stack_item(game.hold, idx) : 0;
-      put_centre(obj.sample_word[idx], filled ? WORD_CASE_SLOT[item] : '', x + (cv.w[i] >> 1), y + 8, 2);
-      put_right(obj.sample_count[idx], filled ? '' + hold_stack_size(game.hold, item) : '', x + cv.w[i] - 8, y + cv.h[i] - 20);
-    } else if (cv.kind[i] === CELL_FRUIT) {
-      put(obj.fruit_word, WORD_CASE_FRUIT, x + 10, y + 8);
-    }
-  }
+  for (let i = 0; i < cv.n; i++) cell_words(game, i);
   thing_fill(game);
   if (state.end) { thing.name = ''; thing.how = ''; thing.took = ''; }   // the tally's words are ui/end.mjs's
   put(obj.name, type_clip(type_clean(thing.name), 340, BIG), 66, 422);
   put(obj.how, type_clip(type_clean(thing.how), 340, 2), 66, 452);
   put(obj.took, type_clip(type_clean(thing.took), 340, 2), 66, 474);
+}
+
+// The words and picture that sit on place `i`: a supply's icon and count, a sample's word and count, the Fruit place's word.
+function cell_words(game, i) {
+  const x = cv.x[i];
+  const y = cv.y[i];
+  const idx = cv.idx[i];
+  if (cv.kind[i] === CELL_SUPPLY) {
+    lv.obj_set_pos(obj.supply_icon[idx], x + HUD_SUPPLY2_AT[idx][0], y + HUD_SUPPLY2_AT[idx][1]);
+    put_centre(obj.supply_count[idx], '' + game.hold.mat[idx], x + 28, y + 40, 2);
+  } else if (cv.kind[i] === CELL_SAMPLE) {
+    const filled = idx < hold_stack_count(game.hold);
+    const item = filled ? hold_stack_item(game.hold, idx) : 0;
+    put_centre(obj.sample_word[idx], filled ? WORD_CASE_SLOT[item] : '', x + (cv.w[i] >> 1), y + 8, 2);
+    put_right(obj.sample_count[idx], filled ? '' + hold_stack_size(game.hold, item) : '', x + cv.w[i] - 8, y + cv.h[i] - 20);
+  } else if (cv.kind[i] === CELL_FRUIT) {
+    put(obj.fruit_word, WORD_CASE_FRUIT, x + 10, y + 8);
+  }
 }

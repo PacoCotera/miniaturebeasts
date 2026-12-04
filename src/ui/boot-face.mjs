@@ -19,6 +19,8 @@ const PIP_GAP = 4;
 const PIP_MINT = 0xadf6e0;            // the reference's mint
 const LINES = 6;
 const SMALLS = 2;
+const LINE_NONE = { text: '', y: 0, colour: COL_BONE };   // what a slot the spec gives no line holds
+const SMALL_NONE = { text: '', y: 0 };
 const TILE = 64;                      // the ground's tile and where its dot sits in each 8 x 8 square
 const DOT = 3;
 const CENTRE = SCREEN_W >> 1;
@@ -129,12 +131,12 @@ export function face_leave(target) {
 export function face_set(spec) {
   const dx = spec.dx === undefined ? 0 : spec.dx;
   for (let i = 0; i < LINES; i++) {
-    const line = i < spec.lines.length ? spec.lines[i] : null;
-    line_put(i, line === null ? '' : line.text, line === null ? 0 : line.y, line === null ? COL_BONE : line.colour, dx);
+    const line = i < spec.lines.length ? spec.lines[i] : LINE_NONE;
+    line_put(i, line.text, line.y, line.colour, dx);
   }
   for (let i = 0; i < SMALLS; i++) {
-    const small = i < spec.small.length ? spec.small[i] : null;
-    small_put(i, small === null ? '' : small.text, small === null ? 0 : small.y);
+    const small = i < spec.small.length ? spec.small[i] : SMALL_NONE;
+    small_put(i, small.text, small.y);
   }
   pips_set(spec.pips, spec.lines.length > 0 ? spec.lines[0].y : 0);
   line_show(face.row, { ok: type_clean(spec.ok), back: '', forms: [] });
