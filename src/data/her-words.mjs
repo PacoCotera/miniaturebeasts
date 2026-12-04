@@ -23,6 +23,12 @@ export const WORD_HER_BACK = 'back';
 export const WORD_HER_ROW = ' · her page';                     // "<name> · her page", the field menu's first row
 export const WORD_HER_OPEN = 'Her page';
 export const WORD_HER_KEEPS = 'Where she keeps';
+// The habits' block (WORDS.habit.name, .rooms, .sampleName): a habit's name by code (data/habit.mjs HAB_*, 0 none), what she has given
+// by GOT_* bit order (where she goes, her coat, her face: the order they are drawn in), and the keepsake's item by ITEM_* (0 none).
+export const WORD_HER_HABIT = ['', 'curling up to sleep', 'calming a wary one', 'shaking dry'];
+export const WORD_HER_ROOMS = ['where she goes', 'her coat', 'her face'];
+export const WORD_HER_SAMPLE = ['', 'tuft', 'whisker', 'shed claw'];
+export const WORD_HER_SAMPLE_JOIN = ' · ';
 // the faces' tabs and the top bar's title (WORDS.book.title, WORDS.case.title, WORDS.riding.title)
 export const WORD_FACE_LOG = 'Log';
 export const WORD_FACE_CASE = 'Case';

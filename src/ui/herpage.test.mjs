@@ -3,8 +3,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ACT_LEFT, ACT_RIGHT, ACT_UP } from '../data/codes.mjs';
-import { HER_POD_BED, HER_POD_NONE } from '../data/her.mjs';
-import { WORD_HER_KEEPS, WORD_HER_COUNT } from '../data/her-words.mjs';
+import { HER_POD_BED, HER_POD_NONE, HER_HABIT_HELD } from '../data/her.mjs';
+import {
+  WORD_HER_KEEPS, WORD_HER_COUNT, WORD_HER_HABIT, WORD_HER_SAMPLE, WORD_HER_SAMPLE_JOIN, WORD_HER_IN_CASE, WORD_HER_ROOMS,
+} from '../data/her-words.mjs';
+import { HAB_SLEEP, HAB_SAMPLE, REC_NOTED, REC_KEPT } from '../data/habit.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { game_new } from '../state/game.mjs';
 import { night_met_add } from '../state/night.mjs';
@@ -66,6 +69,23 @@ test('the page says her name, which of those met she is, and where she keeps', (
   assert.ok(said.includes(2 + WORD_HER_COUNT + 3));
   assert.ok(said.includes(WORD_HER_KEEPS));
   assert.ok(said.some((words) => words.includes('dawn, morning')), 'the parts she keeps there, in the day’s order');
+});
+
+test("the page says the habits she was noted at: the name, the keepsake and where it is, and the three rooms", () => {
+  const rec = her_record_new();
+  rec.name_no = 1;
+  rec.habit[HAB_SLEEP] = REC_NOTED | REC_KEPT | HER_HABIT_HELD;
+  const from = log.length;
+  herpage_show(rec, 0);
+  const said = said_since(log, from);
+  assert.ok(said.includes(WORD_HER_HABIT[HAB_SLEEP]));
+  assert.ok(said.includes(WORD_HER_SAMPLE[HAB_SAMPLE[HAB_SLEEP]] + WORD_HER_SAMPLE_JOIN + WORD_HER_IN_CASE));
+  for (const room of WORD_HER_ROOMS) assert.ok(said.includes(room), room);
+  const bare = her_record_new();
+  bare.name_no = 1;
+  const after = log.length;
+  herpage_show(bare, 0);
+  assert.equal(said_since(log, after).includes(WORD_HER_HABIT[HAB_SLEEP]), false, 'a plain sight has no block');
 });
 
 test('a Loika with no pod and no haunt says nothing of where she keeps', () => {

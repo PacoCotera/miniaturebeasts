@@ -7,6 +7,10 @@ import { HER_FROM_FLAG, HER_FROM_NORTH, HER_FROM_EAST, HER_FROM_SOUTH, HER_FROM_
 import { MAP_W, MAP_CELLS } from '../data/expedition.mjs';
 import { game_new } from '../state/game.mjs';
 import { her_seen_put } from '../state/her.mjs';
+import { night_rec_set } from '../state/night.mjs';
+import { hold_sample_put } from '../state/hold.mjs';
+import { HER_HABIT_HELD } from '../data/her.mjs';
+import { HAB_SLEEP, HAB_CALM, HAB_SAMPLE, GOT_COAT, GOT_PLACE, REC_NOTED, REC_KEPT } from '../data/habit.mjs';
 
 const START = 5 * MAP_W + 5;
 const WOOD = 3;
@@ -102,6 +106,27 @@ test('fed today shows, a pod in the Case shows the Case, gone home shows her cra
   her_fill(out, g, realm, 6);
   assert.equal(out.pod, HER_POD_HOME);
   assert.equal(out.state, HER_STATE_NONE);
+});
+
+test("her page's habits: her record of each habit with a range noted, and whether her keepsake is still in the Case", () => {
+  const g = game_new();
+  const out = her_record_new();
+  her_fill(out, g, realm, 6);
+  assert.deepEqual(Array.from(out.habit), [0, 0, 0, 0], 'a plain sight has none');
+  night_rec_set(g.night, 6, HAB_SLEEP, REC_NOTED | GOT_COAT | GOT_PLACE);
+  her_fill(out, g, realm, 6);
+  assert.equal(out.habit[HAB_SLEEP], REC_NOTED | GOT_COAT | GOT_PLACE);
+  night_rec_set(g.night, 6, HAB_SLEEP, REC_NOTED | GOT_COAT | REC_KEPT);
+  her_fill(out, g, realm, 6);
+  assert.equal(out.habit[HAB_SLEEP] & HER_HABIT_HELD, 0, 'given and gone home');
+  hold_sample_put(g.hold, HAB_SAMPLE[HAB_SLEEP], 6, 77);
+  her_fill(out, g, realm, 6);
+  assert.equal(out.habit[HAB_SLEEP], REC_NOTED | GOT_COAT | GOT_PLACE | REC_KEPT | HER_HABIT_HELD, 'still in the Case');
+  night_rec_set(g.night, 6, HAB_CALM, REC_NOTED);
+  her_fill(out, g, realm, 6);
+  assert.equal(out.habit[HAB_CALM], REC_NOTED);
+  her_fill(out, g, realm, 7);
+  assert.deepEqual(Array.from(out.habit), [0, 0, 0, 0], 'another Loika has none');
 });
 
 test('the screen names no one when no one is in sight', () => {

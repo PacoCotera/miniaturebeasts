@@ -29,6 +29,7 @@ import {
 import { put, put_right } from './cargo.mjs';
 import { line_make, line_show } from './line.mjs';
 import { her_lines } from './her-lines.mjs';
+import { her_block_build, her_block_show } from './her-block.mjs';
 import { type_clean, type_clip, type_w, type_wrap } from './type.mjs';
 
 const TABS = [WORD_FACE_LOG, WORD_FACE_CASE, WORD_FACE_RIDING];
@@ -100,6 +101,7 @@ export function herpage_build(art, hud) {
   ui.rule = rect_make(root, { x: 16, y: HER_RULE_Y, w: 418, h: 2 }, COL_CLAY);
   ui.cut = image_make(root, art.her.dsc, HER_CUT_X, HER_CUT_Y);
   for (let i = 0; i < HER_LINES_MAX; i++) ui.text.push(type_label_make(root, COL_BARK, TYPE_NORMAL));
+  her_block_build(root);
   ui.dot = panel_make(root, { x: 0, y: SCREEN_H, w: POD_DOT, h: POD_DOT }, COL_CLAY);
   lv.obj_set_style_radius(ui.dot, POD_DOT >> 1, 0);
   ui.pod = type_label_make(root, COL_SOIL, TYPE_NORMAL);
@@ -198,21 +200,16 @@ function text_show(rec, y) {
   return y;
 }
 
-// Her own pod, once she has made one: a clay dot and its line, below the picture and the text.
-function top_of(y) {
-  return Math.max(HER_POD_MIN_Y, y + HER_POD_GAP);
-}
-
+// Her own pod, once she has made one: a clay dot and its line at y, below the habits' blocks. Returns where the next piece starts.
 function pod_show(rec, y) {
   if (rec.pod === HER_POD_NONE) {
     lv.obj_set_pos(ui.dot, 0, SCREEN_H);
     put(ui.pod, '', 0, SCREEN_H);
-    return top_of(y);
+    return y;
   }
-  const top = Math.max(HER_POD_MIN_Y, y + HER_POD_GAP);
-  lv.obj_set_pos(ui.dot, HER_POD_DOT_X - (POD_DOT >> 1), top + HER_POD_DOT_DY - (POD_DOT >> 1));
-  put(ui.pod, pod_words(rec.pod), HER_POD_TEXT_X, top);
-  return top + 26;
+  lv.obj_set_pos(ui.dot, HER_POD_DOT_X - (POD_DOT >> 1), y + HER_POD_DOT_DY - (POD_DOT >> 1));
+  put(ui.pod, pod_words(rec.pod), HER_POD_TEXT_X, y);
+  return y + 26;
 }
 
 // One haunt's row of where she keeps: the parts' words, then the haunt's. Returns the row's words and sets first to the first part (or -1).
@@ -262,7 +259,8 @@ export function herpage_show(rec, part) {
   put(ui.name, type_clip(name, room.name, 3), HER_NAME_X, HER_NAME_Y);
   put_right(ui.count, many ? rec.at + WORD_HER_COUNT + rec.n : '', HER_COUNT_X, room.count_y);
   const y = text_show(rec, kind_show(name, room.kind));
-  keeps_show(rec, pod_show(rec, y));
+  const below = Math.max(HER_POD_MIN_Y, y + HER_POD_GAP);   // never above y 214, under her picture
+  keeps_show(rec, pod_show(rec, her_block_show(rec, below)));
   line_show(ui.row, { ok: '', back: type_clean(WORD_HER_BACK), forms: many ? [type_clean(WORD_HER_OTHERS)] : [] });
 }
 

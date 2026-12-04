@@ -1,0 +1,80 @@
+// What he has been shown of her habits, on her page (the reference's drawHer, f901589 :6841-6849): a block for each habit noted, in the
+// order shake, calm, sleep: the habit's name, her keepsake of it ("whisker · in the Case") at the right, and three squares for what she
+// has given (where she goes, her coat, her face), filled when got. Reads the record rules/her.mjs fills; writes nothing in the game. The
+// tuft's picture that stands before a shake keepsake is not drawn: the rewrite gives no shake keepsake. Only LVGL's own calls, from
+// api.json.
+import { lv } from '../lvgl/lv.mjs';
+import { SCREEN_H } from '../data/walk.mjs';
+import { HAB_NONE, HAB_N, HAB_SAMPLE, GOT_COAT, GOT_FACE, GOT_PLACE, REC_KEPT } from '../data/habit.mjs';
+import {
+  HER_BLOCK_MAX, HER_BLOCK_X, HER_BLOCK_RIGHT, HER_BLOCK_STEP, HER_BLOCK_SQUARE_X, HER_BLOCK_SQUARE_Y, HER_BLOCK_SQUARE, HER_BLOCK_WORD_DX,
+  HER_BLOCK_WORD_DY, HER_BLOCK_GAP, HER_HABIT_HELD,
+} from '../data/her.mjs';
+import {
+  WORD_HER_HABIT, WORD_HER_ROOMS, WORD_HER_SAMPLE, WORD_HER_SAMPLE_JOIN, WORD_HER_IN_CASE, WORD_HER_HOME,
+} from '../data/her-words.mjs';
+import { rect_make, type_label_make, label_colour, TYPE_NORMAL, COL_PAPER, COL_CLAY, COL_BARK, COL_SOIL, COL_TEAL } from './parts.mjs';
+import { put, put_right } from './cargo.mjs';
+import { type_clean, type_w } from './type.mjs';
+
+// What a square stands for, in the order drawn.
+const ROOMS = [GOT_PLACE, GOT_COAT, GOT_FACE];
+const RING = 2;   // the clay ring's width: the paper square inside is this far in
+
+const rows = [];   // for each habit: { name, sample, square: [outer], hole: [paper inside], word: [] }
+
+export function her_block_build(root) {
+  for (let i = 0; i < HER_BLOCK_MAX; i++) {
+    const name = type_label_make(root, COL_SOIL, TYPE_NORMAL);
+    const row = { name, sample: type_label_make(root, COL_BARK, TYPE_NORMAL), square: [], hole: [], word: [] };
+    for (let k = 0; k < ROOMS.length; k++) {
+      row.square.push(rect_make(root, { x: 0, y: SCREEN_H, w: HER_BLOCK_SQUARE, h: HER_BLOCK_SQUARE }, COL_CLAY));
+      row.hole.push(rect_make(root, { x: 0, y: SCREEN_H, w: HER_BLOCK_SQUARE - 2 * RING, h: HER_BLOCK_SQUARE - 2 * RING }, COL_PAPER));
+      row.word.push(type_label_make(root, COL_SOIL, TYPE_NORMAL));
+    }
+    rows.push(row);
+  }
+}
+
+// Her keepsake of the habit `hab`: its word and where it is.
+function sample_words(hab, bits) {
+  return WORD_HER_SAMPLE[HAB_SAMPLE[hab]] + WORD_HER_SAMPLE_JOIN + ((bits & HER_HABIT_HELD) !== 0 ? WORD_HER_IN_CASE : WORD_HER_HOME);
+}
+
+// The three squares and their words of block `i` at y, or all of them put away (bits 0).
+function squares_show(i, bits, y) {
+  const row = rows[i];
+  let x = HER_BLOCK_SQUARE_X;
+  for (let k = 0; k < ROOMS.length; k++) {
+    const got = (bits & ROOMS[k]) !== 0;
+    const word = type_clean(WORD_HER_ROOMS[k]);
+    const at = bits !== 0 ? y + HER_BLOCK_SQUARE_Y : SCREEN_H;
+    lv.obj_set_pos(row.square[k], x, at);
+    lv.obj_set_style_bg_color(row.square[k], lv.color_hex(got ? COL_TEAL : COL_CLAY), 0);
+    lv.obj_set_pos(row.hole[k], x + RING, bits !== 0 && !got ? at + RING : SCREEN_H);
+    put(row.word[k], bits !== 0 ? word : '', x + HER_BLOCK_WORD_DX, bits !== 0 ? y + HER_BLOCK_WORD_DY : SCREEN_H);
+    label_colour(row.word[k], got ? COL_SOIL : COL_CLAY);
+    x += HER_BLOCK_WORD_DX + type_w(word, 0) + HER_BLOCK_GAP;
+  }
+}
+
+// Block `i` for the habit `hab` at y (bits: her page's record of it), or put away (hab HAB_NONE).
+function block_show(i, hab, bits, y) {
+  const kept = (bits & REC_KEPT) !== 0 && HAB_SAMPLE[hab] !== 0;
+  put(rows[i].name, WORD_HER_HABIT[hab], HER_BLOCK_X, hab !== HAB_NONE ? y : SCREEN_H);
+  put_right(rows[i].sample, kept ? sample_words(hab, bits) : '', HER_BLOCK_RIGHT, kept ? y : SCREEN_H);
+  squares_show(i, bits, y);
+}
+
+// The blocks from y down, shake, calm, sleep, each of a habit noted. Returns where the next piece of the page starts.
+export function her_block_show(rec, y) {
+  let i = 0;
+  for (let hab = HAB_N - 1; hab > HAB_NONE; hab--) {
+    if (rec.habit[hab] === 0) continue;
+    block_show(i, hab, rec.habit[hab], y + i * HER_BLOCK_STEP);
+    i += 1;
+  }
+  const shown = i;
+  for (; i < HER_BLOCK_MAX; i++) block_show(i, HAB_NONE, 0, SCREEN_H);
+  return y + shown * HER_BLOCK_STEP;
+}

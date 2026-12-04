@@ -4,12 +4,12 @@
 import { MAP_W, MAP_CELLS } from '../data/expedition.mjs';
 import {
   HER_FROM_FLAG, HER_FROM_NORTH, HER_FROM_EAST, HER_FROM_SOUTH, HER_FROM_WEST, HER_STATE_NONE, HER_STATE_FED, HER_STATE_ASLEEP,
-  HER_STATE_CASE, HER_POD_NONE, HER_POD_BED, HER_POD_CASE, HER_POD_HOME
+  HER_STATE_CASE, HER_POD_NONE, HER_POD_BED, HER_POD_CASE, HER_POD_HOME, HER_HABIT_HELD
 } from '../data/her.mjs';
-import { MET_MAX } from '../data/night.mjs';
+import { HAB_NONE, HAB_N, HAB_SAMPLE, REC_NOTED, REC_KEPT } from '../data/habit.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
 import { her_met_put } from '../state/her.mjs';
-import { day_part } from '../state/night.mjs';
+import { day_part, night_rec } from '../state/night.mjs';
 
 // Where the cell lies from the flag: at it, else the way of the longer of the two distances (east or west on a tie).
 export function her_from(start, cell) {
@@ -31,13 +31,33 @@ export function her_met(game, realm, id) {
 
 export function her_record_new() {
   return {
-    id: -1, name_no: 0, n: 0, at: 0, others: new Int16Array(MET_MAX),
+    id: -1, name_no: 0, n: 0, at: 0,
     met: 0, day: 0, turn: 0, part: 0, land: 0, from: 0,
     seen: 0, seen_today: 0, seen_turn: 0, seen_land: 0,
     state: HER_STATE_NONE, pod: HER_POD_NONE,
     // where she keeps: a row a haunt, its parts as bits
     keep_n: 0, keep_haunt: new Uint8Array(DAY_PART_N), keep_parts: new Uint8Array(DAY_PART_N),
+    // what he has been shown of her habits, by habit code: her record of it (REC_NOTED, REC_KEPT, the GOT_* bits) and HER_HABIT_HELD when
+    // her keepsake of it is still in the Case; 0 when no range of it was noted
+    habit: new Uint8Array(HAB_N),
   };
+}
+
+// Is the keepsake `item` that Loika `id` left still in the satchel.
+function sample_held(game, id, item) {
+  for (let i = 0; i < game.hold.sample_n; i++) if (game.hold.sample_from[i] === id && game.hold.sample_item[i] === item) return 1;
+  return 0;
+}
+
+// What he has been shown of her habits (the reference's drawHer: one block for each habit with a range noted): her record of each, and
+// whether the keepsake she gave of it is still in the Case.
+function habits_fill(out, game, id) {
+  for (let hab = HAB_NONE + 1; hab < HAB_N; hab++) {
+    const bits = night_rec(game.night, id, hab);
+    const noted = (bits & REC_NOTED) !== 0;
+    const held = noted && (bits & REC_KEPT) !== 0 && sample_held(game, id, HAB_SAMPLE[hab]) === 1;
+    out.habit[hab] = noted ? bits | (held ? HER_HABIT_HELD : 0) : 0;
+  }
 }
 
 // Where her own pod is: in the Case, lying in a place (at her bed), or gone home in a crate; none when she has made none (or it has not
@@ -84,10 +104,7 @@ export function her_fill(out, game, realm, id) {
   out.name_no = game.night.name_no[id];
   out.n = game.night.met_n;
   out.at = 1;
-  for (let i = 0; i < game.night.met_n; i++) {
-    out.others[i] = game.night.met_id[i];
-    if (game.night.met_id[i] === id) out.at = i + 1;
-  }
+  for (let i = 0; i < game.night.met_n; i++) if (game.night.met_id[i] === id) out.at = i + 1;
   out.met = game.her.day[id] > 0 ? 1 : 0;
   out.day = game.her.day[id];
   out.turn = game.her.turn[id];
@@ -100,6 +117,7 @@ export function her_fill(out, game, realm, id) {
   out.from = game.her.from[id];
   out.pod = pod_of(game, id);
   out.state = state_of(game, id, out.pod);
+  habits_fill(out, game, id);
   keeps_fill(out, game, id);
 }
 

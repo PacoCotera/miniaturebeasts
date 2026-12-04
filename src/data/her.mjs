@@ -55,6 +55,21 @@ export const HER_POD_GAP = 2;
 export const HER_POD_DOT_X = 30;
 export const HER_POD_DOT_DY = 9;
 export const HER_POD_TEXT_X = 46;
+// What he has been shown of her habits (the reference's drawHer, 6841-6849): a block of 46 for each habit noted, in the order shake, calm,
+// sleep: its name at x 22, the keepsake's word ending at x 430, and under them three squares of 10 (filled teal when got, else a clay
+// ring) each followed by its word, 26 below the name (the word 22 below it, 16 right of its square, 18 before the next square).
+export const HER_BLOCK_MAX = 3;
+// A bit of her page's record of a habit (above REC_KEPT's 16): her keepsake of it is still in the Case.
+export const HER_HABIT_HELD = 32;
+export const HER_BLOCK_X = 22;
+export const HER_BLOCK_RIGHT = 430;
+export const HER_BLOCK_STEP = 46;
+export const HER_BLOCK_SQUARE_X = 30;
+export const HER_BLOCK_SQUARE_Y = 26;
+export const HER_BLOCK_SQUARE = 10;
+export const HER_BLOCK_WORD_DX = 16;
+export const HER_BLOCK_WORD_DY = 22;
+export const HER_BLOCK_GAP = 18;
 // Where she keeps (the reference's drawHer, 6853-6858): the header at x 22, a sand rule 22 below it, then a row for each haunt every 24,
 // drawn no lower than y 542; the day's picture of the row's
 // first part stands at x 22 (28 x 28, 4 above the row), the words at x 58 within 330.
