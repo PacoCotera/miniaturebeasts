@@ -3,8 +3,8 @@
 // refused with a code, never cut.
 import { PLACE_MAX_H } from './walk.mjs';
 
-// the rewrite's own save version: the record of record.mjs (26: the pods the sealed card names, rep_pods, kept after the Station takes the crate;
-// 25: the tile a bolted Loika of an old save's list walks to, lc_gone_tile;
+// the rewrite's own save version: the record of record.mjs (26: the pods the sealed card names, rep_pods,
+// kept after the Station takes the crate; 25: the tile a bolted Loika of an old save's list walks to, lc_gone_tile;
 // 24: the calm window: the creature a Loika drew, pl_cr_visitor and lc_visitor
 // of record-others.mjs, and how her window went today, night_calm_win; 23: the day's record of a Loika's shake habit, night_shake, and
 // the habit a waiting tell or beat line names, held_b; 22: what the map keeps, a Loika's last sighting tile seen_tile, a place's
