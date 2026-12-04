@@ -5,7 +5,7 @@ Owner, 12-03 (decisions.md): "one letter names is not human maintainable". A par
 ## The rule
 
 - A name is the word for the thing: where the reference (`index.html`, commit f901589) names it and the function copies the reference's function, the reference's word; where the reference uses one letter too, the codebase's own word from `data/` and `architecture.md`.
-- One letter stays only as `x`, `y` (a tile's or a pixel's coordinates), `i`, `j`, `k` (a loop counter) and `_` (an unused slot). `tools/check-sizes.mjs` counts every other one-letter name (`tools/check-sizes-names.mjs`) in `src/` and in `tools/`, each folder with its own floor in `tools/sizes-floor.json`, and the sum only goes down.
+- One letter stays only as `x`, `y` (a tile's or a pixel's coordinates), `i`, `j`, `k` (a loop counter) and `_` (an unused slot). `tools/check-sizes.mjs` counts every other one-letter name (`tools/check-sizes-names.mjs`) in `src/` and in `tools/`, each folder with its own floor in `tools/sizes-floor.json`, and the sum only goes down. The floor is kept per layer (the folder of `src/`, `tools`), so a layer at 0 stays at 0; one-letter keys of object literals and one-letter exports are counted per layer too (`x y w h r` pass in a literal that has both `x` and `y`).
 - Not `data`, `info`, `tmp`, `obj`, `val`, `thing`, `item`, unless the thing is exactly that.
 - A name for a number says what it counts or measures (`count`, `width`, `radius`, `elapsed`), not that it is a number.
 
