@@ -56,7 +56,7 @@ test('her quiet count is kept up to 255; a save with no lead keeps lead_id at -1
   assert.equal(r.record.lead_id, -1);
 });
 
-test('a bolt that stands keeps its end: a day\'s bolt its part of day and its far count, a night\'s the night the save is at; one that has ended is no bolt and her ease 3 is 0', () => {
+test('a bolt that stands keeps its end: a day\'s bolt its part of day and its far count, a night\'s the night the save is at; one the clock has ended has no end (key none) and stays hers until her first action', () => {
   const r = converted((old) => {
     old.day.spent = 60;   // the morning
     cr(old, [
@@ -68,5 +68,5 @@ test('a bolt that stands keeps its end: a day\'s bolt its part of day and its fa
   const rec = r.record;
   assert.deepEqual([rec.lc_gone[0], rec.lc_gone_key[0], rec.lc_gone_rest[0], rec.lc_ease[0]], [1, 1, 2, 3]);
   assert.deepEqual([rec.lc_gone[1], rec.lc_gone_key[1] >= GONE_NIGHT_AT, rec.lc_ease[1]], [1, true, 3]);
-  assert.deepEqual([rec.lc_gone[2], rec.lc_gone_key[2], rec.lc_ease[2]], [0, GONE_NONE, 0]);
+  assert.deepEqual([rec.lc_gone[2], rec.lc_gone_key[2], rec.lc_ease[2]], [1, GONE_NONE, 3]);   // ended by the clock, still hers until her first action
 });

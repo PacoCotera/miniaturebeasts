@@ -131,7 +131,7 @@ export function map_tokens(sc, rec, toks) {
     rec.lc_hide[i] = scan_int(sc, token.hide, 0, 255, 0);
     rec.lc_face[i] = token.face < 0 ? -1 : 1;
     rec.lc_gone_key[i] = token_gone(rec, token.gone);
-    rec.lc_gone[i] = rec.lc_gone_key[i] === GONE_NONE ? 0 : 1;
+    rec.lc_gone[i] = token.gone ? 1 : 0;   // a bolt the save's clock has ended is still hers until her first action ends it (key GONE_NONE)
     token_ease(sc, rec, i, token);
     token_others(sc, rec, i, token);
     token_hab(sc, rec, i, token.hb);
@@ -182,13 +182,10 @@ function token_hs(sc, rec, i, ind) {
   }
 }
 
-// Is she still gone when the save opens? Her bolt (`gone`: { t, night, part }) ends on her first action (the reference's easeLoika
-// :2322-2323) when it was a day's bolt with no part of day, or when the part of day it
-// was made in has passed (a day's bolt), or the turn it was made in has passed (a night's bolt); the rewrite keeps only the flag, so a bolt
-// that has ended by the save's own clock is not carried.
-// Its end is kept too (a night's bolt ends with the night the save is at, a day's with the part of day it was made in, and the count of
-// actions he has stayed off): returned as the key of rec.lc_gone_key, GONE_NONE
-// when she is not gone.
+// Her bolt's end (`gone`: { t, night, part }), as the key of rec.lc_gone_key: a night's bolt ends with the night the save is at, a day's
+// with the part of day it was made in. A bolt the save's own clock has ended (a day's with no part of day or one that has passed, a night's
+// of another turn) is GONE_NONE: she stays gone until her first routine action ends it (the reference's hauntStep :2322-2323), and with no
+// bolt at all GONE_NONE is not gone.
 function token_gone(rec, gone) {
   if (!gone) return GONE_NONE;
   if (gone.night !== undefined && gone.night !== null) return gone.night === rec.turn ? gone_key(PART_NIGHT, rec.exp_nights) : GONE_NONE;
@@ -200,8 +197,8 @@ function token_gone(rec, gone) {
 // save kept them.
 function token_ease(sc, rec, i, token) {
   rec.lc_ease[i] = scan_int(sc, token.ease, 0, EASE_GONE, 0);
-  // a bolt that has ended by the save's clock sets her at ease on her first action (backToRoutine)
-  if (rec.lc_gone_key[i] === GONE_NONE && rec.lc_ease[i] === EASE_GONE) rec.lc_ease[i] = 0;
+  // ease 3 is a bolt's: with no bolt in the token she is at ease
+  if (!token.gone && rec.lc_ease[i] === EASE_GONE) rec.lc_ease[i] = 0;
   // the reference counts quiet actions without end while she grazes; only two or three are read
   rec.lc_quiet[i] = Math.min(255, scan_int(sc, token.quiet, 0, I32_MAX, 0));
   rec.lc_crowd[i] = Math.min(255, scan_int(sc, token.crowd, 0, I32_MAX, 0));

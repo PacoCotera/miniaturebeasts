@@ -86,7 +86,7 @@ test('the tiles of her four haunts are carried; a haunt the save has none for is
   assert.deepEqual(at(1), [-1, -1, -1, -1]);
 });
 
-test('her bolt is carried only while it still stands: a night\'s bolt in the turn it was made, a day\'s bolt in the part of day it was made; a day\'s bolt with no part ends on her first action', () => {
+test('her bolt is carried until her first action: a bolt the save\'s clock has ended is still hers, and only a creature with no bolt has none', () => {
   const r = converted((old) => {
     cr(old, [
       { id: 1, sp: 0, x: 1, y: 1, gone: { t: null, night: 3 } },
@@ -97,5 +97,5 @@ test('her bolt is carried only while it still stands: a night\'s bolt in the tur
       { id: 6, sp: 0, x: 6, y: 1, gone: null },
     ]);
   });
-  assert.deepEqual(Array.from(r.record.lc_gone.slice(0, 6)), [1, 0, 1, 0, 0, 0]);
+  assert.deepEqual(Array.from(r.record.lc_gone.slice(0, 6)), [1, 1, 1, 1, 1, 0]);   // an ended bolt stays hers until her first action ends it
 });
