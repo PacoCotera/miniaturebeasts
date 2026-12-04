@@ -432,10 +432,7 @@ for (const real of REAL) {
 
 // The fields every creature standing in a place holds (record-others.mjs), on each real save: the converter carries what the old save's
 // token holds, whatever the kind, and the text the record is written as reads back to the same record.
-let others_ok = 0;
-let others_tokens = 0;
-let others_not_loika = 0;
-let bolt_targets = 0;
+let others_ok = 0, others_tokens = 0, others_not_loika = 0, bolt_targets = 0;
 for (const real of REAL) {
   test('real save: the tokens\' bold, ready, go, fl, fid, wet, visit and edgeIn are carried and read back equal: ' + real.name, () => {
     const old = JSON.parse(readFileSync(real.file, 'utf8'));
@@ -456,12 +453,9 @@ for (const real of REAL) {
       assert.deepEqual([rec.lc_visit_id[at], rec.lc_visit_until[at]], token.visit ? [token.visit.id, token.visit.until] : [-1, 0], 'visit');
       const target = token.gone && token.gone.t ? token.gone.t.y * TILE_KEY + token.gone.t.x : -1;
       assert.equal(rec.lc_gone_tile[at], target, 'gone.t');
-      if (target >= 0) bolt_targets += 1;
-      others_tokens += 1;
-      if (token.sp !== 0) others_not_loika += 1;
+      bolt_targets += target >= 0 ? 1 : 0; others_tokens += 1; others_not_loika += token.sp !== 0 ? 1 : 0;
     });
-    assert.deepEqual(codec_read(codec_write(rec)).record, rec);
-    others_ok += 1;
+    assert.deepEqual(codec_read(codec_write(rec)).record, rec); others_ok += 1;
   });
 }
 
