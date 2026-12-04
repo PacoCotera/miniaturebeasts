@@ -77,3 +77,5 @@ export const KEEP_WARN = 5;
 export const KEEP_PLATE = 6;
 export const KEEP_BEAT = 7;
 export const KEEP_RESTING = 8;
+// No creature is being offered fruit (the step record's `offered`, rules/keep.mjs keep_offer: a creature's id when one is).
+export const OFFER_NONE = -1;

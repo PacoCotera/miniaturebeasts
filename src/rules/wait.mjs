@@ -7,6 +7,7 @@
 import { MSG_NOTHING_MOVING, MSG_WAIT_WORDS } from '../data/codes.mjs';
 import { COST_WAIT, NOTE_PRI_QUIET } from '../data/day.mjs';
 import { CR_MAX, ST_IDLE } from '../data/creatures.mjs';
+import { OFFER_NONE } from '../data/ease.mjs';
 import { DIR_COUNT, DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { game_here, game_note_add } from '../state/game.mjs';
 import { game_cr_move } from '../state/creature-turn.mjs';
@@ -17,7 +18,7 @@ import { stand_on, stand_ground, STAND_LOIKA } from './stand.mjs';
 import { wait_words_before, wait_words_diff, wait_words_pack } from './wait-words.mjs';
 
 // What a wait does is no step of his: the creatures hear nothing of him.
-const NO_STEP = { moved: 0, gait: 0, px: 0, py: 0, cell: 0, turned: 0, strike: -1, reach: 0, waiting: 1 };   // a wait: nobody stirs
+const NO_STEP = { moved: 0, gait: 0, px: 0, py: 0, cell: 0, turned: 0, strike: -1, reach: 0, waiting: 1, offered: OFFER_NONE };
 const MARK = { days: 0, part: 0 };
 
 // The creatures in sight before the wait, by their id: where each stood.
@@ -114,14 +115,16 @@ function wait_step(game, lv) {
   game_cr_move(game, i, place.cr_x[i] + DIR_DX[way], place.cr_y[i] + DIR_DY[way], DIR_DX[way]);
 }
 
-// One wait. places: the places he may walk to (null: the one place alone). The words: what changed at the lowest priority, or that nothing
-// is moving when this wait made no note at all.
-export function wait_light(game, lv, places) {
+// One wait. places: the places he may walk to (null: the one place alone); offered: the id of the creature being offered fruit while he
+// keeps still, or none (she does not walk and her stay does not count: rules/ease.mjs, rules/creatures.mjs). The words: what changed at the
+// lowest priority, or that nothing is moving when this wait made no note at all.
+export function wait_light(game, lv, places, offered = OFFER_NONE) {
   seen_take(game);
   wait_words_before(game);
   const made = game.note_made;
   act_mark(game, MARK);
   day_spend(game, lv, COST_WAIT);
+  NO_STEP.offered = offered;
   act_turn(game, lv, places, NO_STEP, MARK);
   wait_step(game, lv);
   if (wait_words_diff(game) > 0) game_note_add(game, {

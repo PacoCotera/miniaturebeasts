@@ -7,11 +7,10 @@
 // nearest known one within ten when the button would only wait.
 // Reads the game; writes nothing. Not here: the rows of a creature that keeps no routine and whose kind is known ("Watch, or Call",
 // "Doesn't eat fruit", "Offer fruit · <kind>": the next species jobs), the idle word's "a creature near has noticed him" (it reads her
-// alert state), the storm line of the shake habit (the rewrite does not play it), and the offer's hold (rewrite-habit-note-3): fruit in
-// hand facing one who is not grazing is offered at once. At camp by day a Keep still reads "until <part>" (CHECK_KEEP_TO); the idle
-// button with nobody to hold on never does.
+// alert state) and the storm line of the shake habit (the rewrite does not play it). At camp by day a Keep still reads "until <part>"
+// (CHECK_KEEP_TO); the idle button with nobody to hold on never does. Fruit in hand facing one who is not at ease is CHECK_OFFER_HOLD.
 import {
-  CHECK_NONE, CHECK_STILL, CHECK_KEEP, CHECK_KEEP_TO, CHECK_OFFER, CHECK_HER_NAME, CHECK_UNKNOWN, CHECK_BRING_FRUIT,
+  CHECK_NONE, CHECK_STILL, CHECK_KEEP, CHECK_KEEP_TO, CHECK_OFFER, CHECK_OFFER_HOLD, CHECK_HER_NAME, CHECK_UNKNOWN, CHECK_BRING_FRUIT,
 } from '../data/codes.mjs';
 import { SP_FLAGS, SPF_ROUTINE, SPF_EATS } from '../data/species.mjs';
 import { EASE_GONE } from '../data/ease.mjs';
@@ -22,6 +21,7 @@ import { dock_known_has } from '../state/dock.mjs';
 import { night_is_named } from '../state/night.mjs';
 import { cheb } from './cheb.mjs';
 import { keep_rest_left } from './keep.mjs';
+import { feed_takes } from './feed.mjs';
 import { habit_asleep } from './habit.mjs';
 import { creatures_rt_part } from './creatures.mjs';
 import { seen_is_seen } from './seen.mjs';
@@ -95,11 +95,11 @@ function her_nearest(game, lv) {
 }
 
 // Fruit in the hand, facing one who keeps a routine and eats, in view: Keep still when she plays a habit, is asleep or was fed today (there
-// is nothing to offer), else Offer fruit.
+// is nothing to offer); Offer fruit when she takes it now; else Offer fruit as the offer's hold, which keeps still until she is at ease.
 function her_fruit(game, place, i) {
   if (playing_or_asleep(game, place, i) || game.night.fed[place.cr_id[i]] !== 0) return keep(game, i);
   slot = i;
-  return CHECK_OFFER;
+  return feed_takes(game, i) === 1 ? CHECK_OFFER : CHECK_OFFER_HOLD;
 }
 
 // The rows after the holds: a named one of a kind not known says her name, else the creature is unknown; one of a known kind with nothing

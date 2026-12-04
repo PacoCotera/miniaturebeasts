@@ -4,7 +4,8 @@
 // every take, the offer and a strike mark read are check codes. Walking, keeping still,
 // turning to face a thing, the way back and End work as before: they are not here.
 import {
-  ACT_COUNT, ACT_CALL, CHECK_COUNT, CHECK_PICK, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_OFFER, CHECK_TAKE_HER,
+  ACT_COUNT, ACT_CALL, CHECK_COUNT, CHECK_PICK, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_OFFER,
+  CHECK_OFFER_HOLD, CHECK_TAKE_HER,
   CHECK_ONE_SLEEPER, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_READ_MARK, CHECK_TAKE_TUFT, CHECK_PRESS_STONE, CHECK_PRESS_TREE,
   CHECK_PUT_DOWN,
 } from './codes.mjs';
@@ -20,6 +21,7 @@ DARK_REFUSES_CHECK[CHECK_TAKE_FIND] = 1;    // a slab's find
 DARK_REFUSES_CHECK[CHECK_POD] = 1;          // a pod (takePod :3091)
 DARK_REFUSES_CHECK[CHECK_DIG_POD] = 1;      // a buried pod, dug up: the same take
 DARK_REFUSES_CHECK[CHECK_OFFER] = 1;        // fruit offered to a wild Loika (offer :3149)
+DARK_REFUSES_CHECK[CHECK_OFFER_HOLD] = 1;   // the offer's hold (offerHold :3142 asks darkRefuse first)
 DARK_REFUSES_CHECK[CHECK_TAKE_HER] = 1;     // her pod's confirm (:2900)
 DARK_REFUSES_CHECK[CHECK_ONE_SLEEPER] = 1;
 DARK_REFUSES_CHECK[CHECK_TAKE_CHARGE] = 1;  // a stone's charge (takeCharge :3061)

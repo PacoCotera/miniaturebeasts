@@ -9,10 +9,12 @@ import { notes_begin, notes_end } from './notes.mjs';
 import { dock_refuses } from './dock.mjs';
 import { act_mark, act_turn } from './act-turn.mjs';
 import { keep_rest_next } from './keep.mjs';
+import { OFFER_NONE } from '../data/ease.mjs';
 
 // What his action was, for the creatures' hearing (rules/ease.mjs) and their notice (rules/notice.mjs): whether he stepped, at what gait,
-// from which tile; how far his Call reached (0 when he did not call); the tile a strike landed on (the place's turn writes it).
-const STEP = { moved: 0, gait: 0, px: 0, py: 0, cell: 0, turned: 0, strike: -1, reach: 0, waiting: 0 };
+// from which tile; how far his Call reached (0 when he did not call); the tile a strike landed on (the place's turn writes it); the id of
+// the creature he is offering fruit to while he keeps still (rules/keep.mjs keep_offer), or none.
+const STEP = { moved: 0, gait: 0, px: 0, py: 0, cell: 0, turned: 0, strike: -1, reach: 0, waiting: 0, offered: OFFER_NONE };
 
 // The day and the part of day before the action (the place's turn reads them).
 const MARK = { days: 0, part: 0 };

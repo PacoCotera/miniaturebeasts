@@ -20,6 +20,10 @@ import { sight_has } from './sight.mjs';
 import { book_met } from './book.mjs';
 import { her_met } from './her.mjs';
 import { names_free } from './loika-names.mjs';
+import { habit_asleep } from './habit.mjs';
+import { creatures_rt_part } from './creatures.mjs';
+import { ease_stay_left } from './ease.mjs';
+import { HAB_NONE } from '../data/habit.mjs';
 
 // Every creature of the place in sight is named, if she is not yet, and is noted as seen here, now: in the order of the place's list.
 export function feed_name_sight(game, realm) {
@@ -47,13 +51,27 @@ export function feed_bring(game, i) {
   game_set_msg(game, MSG_BRING_FRUIT, game_here(game).cr_sp[i], 0);
 }
 
+// Does creature `i` take fruit from the hand now: she grazes (ease 0), plays no habit, is not asleep, and has stay left with him beside her
+// (the reference's herTakes). One who does not is offered it by the offer's hold (rules/keep.mjs keep_offer).
+export function feed_takes(game, i) {
+  const place = game_here(game);
+  if (place.cr_ease[i] !== 0 || place.cr_hab[i] !== HAB_NONE) return 0;
+  if (habit_asleep(game, i, creatures_rt_part(game.spent, 1), 0) === 1) return 0;
+  return ease_stay_left(game, i, game.x, game.y) > 0 ? 1 : 0;
+}
+
 // The offer: the fruit goes from his hand to hers; she stands eating and is fed for the day. Returns 1 (the act spends its light: the
 // caller pays it).
 export function feed_offer(game, i) {
-  const id = game_here(game).cr_id[i];
   game_events_clear(game);
   game_msg_clear(game);
   game_count_press(game);
+  return feed_give(game, i);
+}
+
+// The fruit changes hands and the lines of it are made, over what the press has said so far (the offer's hold says its own first).
+export function feed_give(game, i) {
+  const id = game_here(game).cr_id[i];
   game_set_carry(game, 0);
   night_eat_set(game.night, id, EAT_ACTIONS);
   night_fed_add(game.night, id);

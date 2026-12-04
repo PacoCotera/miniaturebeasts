@@ -160,8 +160,11 @@ const rest_on = process.env.REST === '1';
 function settle_rest() {
   for (let n = 0; n < 40 && p.run('FX.lockUntil > 0'); n++) p.pass(400);
 }
+// OFFER=1 (rewrite-domain-rules-5): the check button is pressed wherever it reads "Offer fruit": she takes the fruit, or, when she is not at ease, the offer's hold keeps still until she is.
+const offer_on = process.env.OFFER === '1';
 function next_key(s) {
   if (note_range !== '') return note_key(s);
+  if (offer_on && s.ok === 'Offer fruit') return 'confirm';
   if (rest_on && String(s.ok).startsWith('Keep still · until')) return 'confirm';
   const r = next();
   if (r < 0.04) return 'call';

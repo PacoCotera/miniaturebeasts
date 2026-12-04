@@ -225,9 +225,9 @@ export function ease_part(game, turned) {
 // The step she hears or not, by the gait it was made at: HEARD, HEARD_NOT, or HEARD_NO_STAY (not heard, and no stay counted either). `x` is
 // what his action was (moved, gait, the tile he stepped from).
 // The reference's exceptions: holding fruit, his creeping steps toward her are not heard; a fed Loika is not woken by his creeping steps,
-// near or far; she eating hears no step.
+// near or far; she eating hears no step; while he offers her fruit (x.offered) his keeping still counts no stay: it never crowds her.
 function step_heard(game, pl, i, x, fed) {
-  if (x.moved === 0) return HEARD_NOT;
+  if (x.moved === 0) return x.offered === pl.cr_id[i] ? HEARD_NO_STAY : HEARD_NOT;
   const creep = x.gait === GAIT_CREEP;
   const near = cheb(game.x, game.y, pl.cr_x[i], pl.cr_y[i]) <= cheb(x.px, x.py, pl.cr_x[i], pl.cr_y[i]);
   if (creep && game.carry === 1 && near) return HEARD_NO_STAY;
@@ -263,11 +263,12 @@ export function ease_step(game, i, x, asleep, fed) {
 }
 
 // A bolt keeps to the next part of day (a day's) or the next night (a night's), or until he has stayed more than GONE_SAFE tiles off for
-// GONE_REST actions (a day's): then she is at ease again at her routine
+// GONE_REST actions (a day's; while he offers her fruit, `offering` 1, every action counts whatever the distance): then she is at ease
+// again at her routine
 // (the reference's hauntStep :2320-2326, backToRoutine). Called once an action for each Loika after her ease and habit. Returns 1 when
 // the count of far actions has ended her bolt: she keeps her tile in this action (a bolt that ended with its part of day or night goes on
 // to her routine in the same action).
-export function ease_gone_step(game, i, part) {
+export function ease_gone_step(game, i, part, offering) {
   const pl = game_here(game);
   if (pl.cr_gone[i] === 0) return 0;
   const key = pl.cr_gone_key[i];
@@ -283,7 +284,7 @@ export function ease_gone_step(game, i, part) {
     game_cr_back(game, i);
     return 0;
   }
-  const rest = cheb(game.x, game.y, pl.cr_x[i], pl.cr_y[i]) > GONE_SAFE ? pl.cr_gone_rest[i] + 1 : 0;
+  const rest = offering === 1 || cheb(game.x, game.y, pl.cr_x[i], pl.cr_y[i]) > GONE_SAFE ? pl.cr_gone_rest[i] + 1 : 0;
   if (rest < GONE_REST) {
     game_cr_bolt_rest(game, i, rest);
     return 0;

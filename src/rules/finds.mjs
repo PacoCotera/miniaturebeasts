@@ -4,7 +4,7 @@
 import { DIR_DX, DIR_DY, FEAT_BUSH } from '../data/walk.mjs';
 import {
   EV_TOOK, CHECK_NONE, CHECK_PUT_DOWN, CHECK_PICK, CHECK_VEILED, CHECK_FULL, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD,
-  CHECK_DIG_POD, CHECK_OFFER, CHECK_KEEP, CHECK_KEEP_TO, CHECK_BRING_FRUIT,
+  CHECK_DIG_POD, CHECK_OFFER, CHECK_OFFER_HOLD, CHECK_KEEP, CHECK_KEEP_TO, CHECK_BRING_FRUIT,
   CHECK_TAKE_HER, CHECK_ONE_SLEEPER, CHECK_READ_PRINTS, MSG_TOOK_FRUIT,
 } from '../data/codes.mjs';
 import {
@@ -17,7 +17,7 @@ import { day_spend } from './day.mjs';
 import { seen_is_seen } from './seen.mjs';
 import { front_new, front_find, FRONT_NONE, FRONT_SLAB, FRONT_POD, FRONT_SLAB_LEFT, FRONT_LOIKA, FRONT_FRUIT } from './front.mjs';
 import { check_label, check_label_slot } from './check-her.mjs';
-import { keep_still } from './keep.mjs';
+import { keep_still, keep_offer } from './keep.mjs';
 import { idle_way_pick } from './idle-way.mjs';
 import { fruit_check, fruit_put_down, fruit_pick_up } from './fruit.mjs';
 import { pieces_front, pieces_check, pieces_acts, pieces_confirm } from './pieces.mjs';
@@ -134,6 +134,17 @@ function finds_take_here(game, lv, action) {
   return 0;
 }
 
+// What the button does about a creature (rules/check-her.mjs says which): keep still on her, the note and then the hold; offer her fruit
+// by keeping still until she is at ease; or a line that says to bring fruit, no light. Returns 1 when the action was one of these.
+function creature_confirm(game, lv, world, action) {
+  const slot = check_label_slot();
+  if (action === CHECK_KEEP || action === CHECK_KEEP_TO) keep_still(game, lv, world, slot);
+  else if (action === CHECK_OFFER_HOLD) keep_offer(game, lv, world, slot);
+  else if (action === CHECK_BRING_FRUIT) feed_bring(game, slot);
+  else return 0;
+  return 1;
+}
+
 // The check button pressed. Only a pick, a push or a take does anything; the other answers spend nothing. The acts of the two groups are
 // different actions, so a group that refuses leaves nothing for the other.
 export function finds_confirm(game, lv, world = null) {
@@ -143,14 +154,7 @@ export function finds_confirm(game, lv, world = null) {
     return;
   }
   if (idle_confirm(game, lv, action, world)) return;   // keep still, or turn to face a thing: rules/idle.mjs
-  if (action === CHECK_KEEP || action === CHECK_KEEP_TO) {   // keeping still: the note, then the hold
-    keep_still(game, lv, world, check_label_slot());
-    return;
-  }
-  if (action === CHECK_BRING_FRUIT) {   // a line and no light
-    feed_bring(game, check_label_slot());
-    return;
-  }
+  if (creature_confirm(game, lv, world, action) === 1) return;
   if (finds_take_there(game, lv, action) === 1 || finds_take_here(game, lv, action) === 1) day_spend(game, lv, COST_TAKE);
 }
 

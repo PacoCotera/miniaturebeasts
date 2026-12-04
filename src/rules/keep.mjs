@@ -7,11 +7,11 @@
 // others one a frame (keep_rest_next, while game.rest.on), the keys waiting; a strike waiting to land and a lost plate end it too.
 // Not here: the offer's hold (the next job). The reference's "the day ends" stop is not made: no wait can end the walk.
 import { MSG_KEPT, MSG_HAB_NOTE } from '../data/codes.mjs';
-import { NOTE_PRI_PLAIN, NOTE_PRI_DAY, PART_AFTERNOON, PART_FROM } from '../data/day.mjs';
+import { NOTE_PRI_PLAIN, NOTE_PRI_DAY, PART_AFTERNOON, PART_FROM, COST_TAKE } from '../data/day.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { CR_MAX, ST_TELLS } from '../data/creatures.mjs';
 import {
-  KEEP_MAX, KEEP_TEN, KEEP_EASE, KEEP_TELL, KEEP_WEATHER, KEEP_PART, KEEP_WARN, KEEP_PLATE, KEEP_BEAT, KEEP_RESTING,
+  KEEP_MAX, KEEP_TEN, KEEP_EASE, KEEP_TELL, KEEP_WEATHER, KEEP_PART, KEEP_WARN, KEEP_PLATE, KEEP_BEAT, KEEP_RESTING, OFFER_NONE,
 } from '../data/ease.mjs';
 import { HAB_NONE } from '../data/habit.mjs';
 import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
@@ -28,6 +28,8 @@ import { seen_is_seen } from './seen.mjs';
 import { sight_has } from './sight.mjs';
 import { note_take } from './note.mjs';
 import { wait_light } from './wait.mjs';
+import { feed_takes, feed_give } from './feed.mjs';
+import { day_spend } from './day.mjs';
 
 // The ids of the creatures in a tell or a habit before a wait, in the place's order (the reference joins them into a text and compares).
 const tell_ids = new Int16Array(CR_MAX);
@@ -84,16 +86,22 @@ function keep_stop(game, lv, i) {
   return game.rest.on === 1 ? rest_stop(game) : -1;
 }
 
-// Up to `max` waits, each read before and after, until one of the stops: why it ended (KEEP_TEN at the count). `i` is the creature the
-// hold is on, or -1 for none.
-function keep_waits(game, lv, places, i, max) {
+// The light a rest at camp still has to run.
+function rest_left(game) {
+  return game.rest.left - (game.spent - game.rest.from);
+}
+
+// Up to KEEP_MAX waits (fewer when a rest at camp has less light left), each read before and after, until one of the stops: why it ended
+// (KEEP_TEN at the count). `i` is the creature the hold is on, or -1 for none; `offered` the id of the one being offered fruit, or -1.
+function keep_waits(game, lv, places, i, offered) {
+  const max = game.rest.on === 1 ? Math.min(KEEP_MAX, rest_left(game)) : KEEP_MAX;
   before.ease = i >= 0 ? game_here(game).cr_ease[i] : 0;
   for (let count = 0; count < max; count++) {
     before.rain = rain_now(game, lv);
     before.part = day_part(game.spent);
     before.plates = game.dock.exp_shield;
     tells_take(game);
-    wait_light(game, lv, places);
+    wait_light(game, lv, places, offered);
     const why = keep_stop(game, lv, i);
     if (why >= 0) return why;
   }
@@ -109,24 +117,23 @@ export function keep_rest_left(game) {
 
 // One slice of the rest at camp: up to KEEP_MAX waits of what is left. KEEP_RESTING while light is left and no stop came, else why the
 // rest ended (and it is over).
-function keep_rest_slice(game, lv, places) {
-  const left = game.rest.left - (game.spent - game.rest.from);
-  const why = keep_waits(game, lv, places, game.rest.slot, Math.min(KEEP_MAX, left));
-  if (why === KEEP_TEN && left > KEEP_MAX) return KEEP_RESTING;
+function keep_rest_slice(game, lv, places, offered) {
+  const why = keep_waits(game, lv, places, game.rest.slot, offered);
+  if (why === KEEP_TEN && rest_left(game) > 0) return KEEP_RESTING;
   rest_end(game.rest);
   return why;
 }
 
 // The hold: why it ended (KEEP_*); KEEP_BEAT for one beat while a habit plays; KEEP_RESTING when it is a rest at camp with slices to run.
-function keep_run(game, lv, places, i) {
+function keep_run(game, lv, places, i, offered) {
   if (habit_playing(game) === 1) {
-    wait_light(game, lv, places);
+    wait_light(game, lv, places, offered);
     return KEEP_BEAT;
   }
   const left = keep_rest_left(game);
-  if (left === 0) return keep_waits(game, lv, places, i, KEEP_MAX);
+  if (left === 0) return keep_waits(game, lv, places, i, offered);
   rest_begin(game.rest, game.spent, i, left);
-  return keep_rest_slice(game, lv, places);
+  return keep_rest_slice(game, lv, places, offered);
 }
 
 // The hold's line, once it has ended: a beat says nothing, and a rest with slices to run says it when it ends.
@@ -137,7 +144,27 @@ function keep_say(game, why) {
 
 // The rest at camp goes on by one slice (the frame asks for it while game.rest.on): the hold's line when it ends.
 export function keep_rest_next(game, lv, places) {
-  keep_say(game, keep_rest_slice(game, lv, places));
+  keep_say(game, keep_rest_slice(game, lv, places, OFFER_NONE));
+}
+
+// The offer's hold (the reference's offerHold): fruit in the hand, facing a creature who is not yet at ease. He keeps still, writing no
+// note, while each hold ends "ease" and she is not yet at ease, KEEP_MAX light in all; her stay does not count and she does not walk while
+// it runs (the step record's `offered`). Then, with the fruit still in his hand and her at ease, she takes it.
+export function keep_offer(game, lv, places, i) {
+  const place = game_here(game);
+  game_events_clear(game);
+  game_msg_clear(game);
+  game_count_press(game);
+  for (let used = 0; used < KEEP_MAX;) {
+    const from = game.spent;
+    const why = keep_run(game, lv, places, i, place.cr_id[i]);
+    keep_say(game, why);
+    used += Math.max(1, game.spent - from);
+    if (why !== KEEP_EASE || place.cr_ease[i] === 0) break;
+  }
+  if (game.carry === 0 || feed_takes(game, i) === 0) return;
+  feed_give(game, i);
+  day_spend(game, lv, COST_TAKE);
 }
 
 // A note is written first when she keeps a routine, is not hiding, his hand holds no fruit, the place is no cave, and her tile is seen
@@ -156,6 +183,6 @@ export function keep_still(game, lv, places, i) {
   game_msg_clear(game);
   game_count_press(game);
   const noted = note_allowed(game, lv, i) === 1 ? note_take(game, lv, places, i) : 0;
-  keep_say(game, keep_run(game, lv, places, i));
+  keep_say(game, keep_run(game, lv, places, i, OFFER_NONE));
   if (noted !== 0) game_note_add(game, { kind: MSG_HAB_NOTE, a: id, b: noted, pri: NOTE_PRI_DAY, age: 0 });
 }

@@ -15,7 +15,7 @@ import {
   RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT,
 } from '../data/creatures.mjs';
 import { DAY_LIGHT, PART_LEN, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, DAY_PART_N } from '../data/day.mjs';
-import { EASE_EV_GONE } from '../data/ease.mjs';
+import { EASE_EV_GONE, OFFER_NONE } from '../data/ease.mjs';
 import { SP_FLAGS, SPF_ROUTINE, SP_PACE, SP_WANDER_BELOW } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { dice_draw_isiii, dice_draw_iiis } from './dice.mjs';
@@ -42,7 +42,7 @@ const DETOUR_MAX = 4;         // a way round the others is taken when it is at m
 const DOINGS = doings_new();
 const FREE_CTX = { g: null, lv: null, self: -1 };
 // An action that was no step of his: a take
-const NO_STEP = { moved: 0, gait: 0, px: 0, py: 0, turned: 0, strike: -1, reach: 0, waiting: 0 };
+const NO_STEP = { moved: 0, gait: 0, px: 0, py: 0, turned: 0, strike: -1, reach: 0, waiting: 0, offered: OFFER_NONE };
 const WORLD = notice_world_new();   // what the action was, as the creatures meet it: made once a tick
 
 // The routine part of day for the clock's part: the dusk's last BED_LIGHT light is a part of its own when `late_dusk` is asked for (the
@@ -221,12 +221,13 @@ function routine_target(game, level, i, rt) {
 // while she is bolted toward her next haunt, and keeps her tile in the action her bolt ends by the count of far actions.
 function creature_routine(game, level, i, rt, step) {
   const place = game_here(game);
-  if (ease_gone_step(game, i, ease_part(game, step.turned)) === 1) return;
+  const offering = step.offered === place.cr_id[i] ? 1 : 0;   // he keeps still offering her fruit: she stays where she is
+  if (ease_gone_step(game, i, ease_part(game, step.turned), offering) === 1) return;
   const target = routine_target(game, level, i, rt);
   if (target < 0) return;
   const tx = target % TILE_KEY;
   const ty = (target / TILE_KEY) | 0;
-  if (place.cr_x[i] !== tx || place.cr_y[i] !== ty) {
+  if (offering === 0 && (place.cr_x[i] !== tx || place.cr_y[i] !== ty)) {
     path_step_toward(game, level, i, target, SP_PACE[place.cr_sp[i]]);
     if (tx !== place.cr_x[i]) game_cr_face(game, i, Math.sign(tx - place.cr_x[i]));
   }

@@ -104,7 +104,8 @@ export const CHECK_HER_NAME = 35;     // a named one of a kind not yet known, bo
 export const CHECK_UNKNOWN = 36;      // a creature of a kind not known, no hold to offer: "Unknown creature"; nothing is spent
 export const CHECK_BRING_FRUIT = 37;  // a known kind in front, nothing in the hand: "Bring fruit, or Call"; a line, no light
 export const CHECK_KEEP_TO = 38;      // "Keep still · until midday": the same hold at camp by day, which runs to the next part of day
-export const CHECK_COUNT = 39;
+export const CHECK_OFFER_HOLD = 39;     // "Offer fruit" to one not yet at ease: the offer's hold, then she takes it (rules/keep.mjs)
+export const CHECK_COUNT = 40;
 
 // ---- The goal line, the hint under the top bar (the reference's goalLine on the first walk)
 export const GOAL_NONE = 0;

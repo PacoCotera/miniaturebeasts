@@ -10,7 +10,7 @@ import { teach_fruit_due } from './teach.mjs';
 import { game_here } from '../state/game.mjs';
 import {
   CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_OFFER, CHECK_KEEP,
-  CHECK_KEEP_TO, CHECK_BRING_FRUIT, CHECK_HER_NAME, CHECK_READ_MARK, CHECK_READ_PRINTS,
+  CHECK_KEEP_TO, CHECK_OFFER_HOLD, CHECK_BRING_FRUIT, CHECK_HER_NAME, CHECK_READ_MARK, CHECK_READ_PRINTS,
   GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME,
 } from '../data/codes.mjs';
 import { MSG_NONE, MSG_TEACH_FRUIT } from '../data/codes.mjs';
@@ -89,8 +89,8 @@ function check_marks_front(check) {
 
 // A check about a creature: the amber corners stand on her tile (check_label_slot), and her name's label needs her id.
 function check_of_creature(check) {
-  return check === CHECK_KEEP || check === CHECK_KEEP_TO || check === CHECK_OFFER || check === CHECK_BRING_FRUIT ||
-    check === CHECK_HER_NAME ? 1 : 0;
+  return check === CHECK_KEEP || check === CHECK_KEEP_TO || check === CHECK_OFFER || check === CHECK_OFFER_HOLD ||
+    check === CHECK_BRING_FRUIT || check === CHECK_HER_NAME ? 1 : 0;
 }
 
 // The clock the top bar's day strip and the start map's title read: the light spent, the day, the part of day and its level, and the
