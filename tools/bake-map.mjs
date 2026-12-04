@@ -1,7 +1,11 @@
-// Bakes each seed's map.bin once, from the place files already baked (places/<cell>.bin) (docs/map.md, 'Who writes it'): baked/land/<version>/seeds/<seed>/map.bin. For each cell of the seed's manifest the place is viewed (store/place.mjs,
-// store/level.mjs) and drawn whole at 48 px a tile with the game's own drawer (render/placepic.mjs: the ground, and apart from it the props and crowns) in the day's clear light with no fruit, stone, pod or creature,
-// reduced to the three levels (land/map-shrink.mjs), and packed (land/map-pack.mjs) with its landmark and the landmark's name. The flag stands where the place's spawn point is; every place is told. A cell with no place has a picture of no bytes.
-//   node tools/bake-map.mjs [--check] [seed ...]     no seeds: all the set's seeds; --check bakes again and compares with the file that is there
+// Bakes each seed's map.bin once, from the place files already baked (places/<cell>.bin) (docs/map.md, 'Who writes it'):
+// baked/land/<version>/seeds/<seed>/map.bin. For each cell of the seed's manifest the place is viewed (store/place.mjs,
+// store/level.mjs) and drawn whole at 48 px a tile with the game's own drawer (render/placepic.mjs: the ground, and apart from it the
+// props and crowns) in the day's clear light with no fruit, stone, pod or creature,
+// reduced to the three levels (land/map-shrink.mjs), and packed (land/map-pack.mjs) with its landmark and the landmark's name. The flag
+// stands where the place's spawn point is; every place is told. A cell with no place has a picture of no bytes.
+//   node tools/bake-map.mjs [--check] [seed ...]     no seeds: all the set's seeds; --check bakes
+//   again and compares with the file that is there
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
@@ -21,27 +25,33 @@ const ROOT = new URL('..', import.meta.url).pathname;
 const BAKED = process.env.MB_LAND_ROOT || join(ROOT, 'baked');
 const PIC_W = MAPFILE_TILES_W * MAPFILE_TILE_PX;
 const PIC_H = MAPFILE_TILES_H * MAPFILE_TILE_PX;
-const CHUNK_TILES_W = 8;     // the drawer's piece is VIEW_W x VIEW_H pixels; a piece of whole tiles that fits is 8 across and 11 down, so each of the three levels' blocks lies inside one piece
+// the drawer's piece is VIEW_W x VIEW_H pixels; a piece of whole tiles that fits is 8 across and 11 down, so each of the three levels'
+// blocks lies inside one piece
+const CHUNK_TILES_W = 8;
 const CHUNK_TILES_H = 11;
 const all_lifted = () => 1;
 
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const bin = (path) => new Uint8Array(readFileSync(path));
 
-// What every seed's bake shares, made once: the tile set, the walk table, the rules, the drawer and the file's record, and the buffers a place goes through.
+// What every seed's bake shares, made once: the tile set, the walk table, the rules, the drawer and the file's
+// record, and the buffers a place goes through.
 function context_make() {
   const tiles = tiles_load(bin(join(ROOT, 'baked/pack/tiles.pack')));
   if (tiles.err !== PACK_OK) throw new Error('the tile set is not whole (code ' + tiles.err + ')');
   const pic = [];
-  for (let level = 0; level < MAPFILE_LEVELS; level++) pic.push(new Uint8Array(MAPFILE_TILES_W * MAPFILE_SCALE[level] * MAPFILE_TILES_H * MAPFILE_SCALE[level]));
+  for (let level = 0; level < MAPFILE_LEVELS; level++)
+    pic.push(new Uint8Array(MAPFILE_TILES_W * MAPFILE_SCALE[level] * MAPFILE_TILES_H * MAPFILE_SCALE[level]));
   return {
     set: tiles.set, blocked: tiles.set.blocked, shrink: shrink_new(json(join(BAKED, 'land-rules/map-shrink.json'))),
-    drawer: placepic_new(), file: mappack_new(), whole: { pixels: new Uint8Array(PIC_W * PIC_H), props: new Uint8Array(PIC_W * PIC_H), w: PIC_W, h: PIC_H },
+    drawer: placepic_new(), file: mappack_new(),
+      whole: { pixels: new Uint8Array(PIC_W * PIC_H), props: new Uint8Array(PIC_W * PIC_H), w: PIC_W, h: PIC_H },
     entry: { told: 1, flag_x: 0, flag_y: 0, landmark: null, pic },
   };
 }
 
-// The place drawn whole into ctx.whole (a picture: palette numbers, and apart from them the props layer, non-zero where a prop or crown is), a piece at a time.
+// The place drawn whole into ctx.whole (a picture: palette numbers, and apart from them the props layer, non-zero
+// where a prop or crown is), a piece at a time.
 function place_draw(ctx, place, lv) {
   const drawer = ctx.drawer;
   placepic_begin(drawer, place, lv, ctx.set);
@@ -70,15 +80,19 @@ function entry_make(ctx, bytes, cell) {
   const place = place_new();
   const code = place_view(bytes, place);
   if (code !== PLACE_VIEW_OK) throw new Error('place of cell ' + cell + ' is not whole (code ' + code + ')');
-  if (place.w !== MAPFILE_TILES_W || place.h !== MAPFILE_TILES_H) throw new Error('place of cell ' + cell + ' is ' + place.w + ' x ' + place.h + ' tiles, the map file holds ' + MAPFILE_TILES_W + ' x ' + MAPFILE_TILES_H);
+  if (place.w !== MAPFILE_TILES_W || place.h !== MAPFILE_TILES_H)
+    throw new Error('place of cell ' + cell + ' is ' + place.w + ' x ' + place.h + ' tiles, the map file holds ' + MAPFILE_TILES_W + ' x '
+    + MAPFILE_TILES_H);
   place_draw(ctx, place, level_make(place, ctx.blocked));
   for (let level = 0; level < MAPFILE_LEVELS; level++) shrink_level(ctx.shrink, level, ctx.whole, ctx.entry.pic[level]);
   ctx.entry.flag_x = place.spawn_x;
   ctx.entry.flag_y = place.spawn_y;
 }
 
-// The cell's landmark, as the place's own file keeps it. The place's .bin (viewed above) does not carry it (docs/place-format-3.md): it is read
-// from the place's JSON (places/<id>.json, `place.holdLandmark`) the way tools/bake-creatures.mjs reads a place's JSON, until the land's own
+// The cell's landmark, as the place's own file keeps it. The place's .bin (viewed above) does not
+// carry it (docs/place-format-3.md): it is read
+// from the place's JSON (places/<id>.json, `place.holdLandmark`) the way
+// tools/bake-creatures.mjs reads a place's JSON, until the land's own
 // places carry it. Null for a place with none.
 function landmark_read(dir, id) {
   const landmark = json(join(dir, 'places', id + '.json')).place.holdLandmark;
@@ -122,11 +136,15 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
     biggest = Math.max(biggest, result.bytes.length);
     largest = Math.max(largest, result.largest);
     if (check) {
-      if (!existsSync(result.path) || Buffer.compare(Buffer.from(result.bytes), readFileSync(result.path)) !== 0) { stale += 1; console.log('seed ' + seed + ': map.bin differs from a new bake'); }
+      if (!existsSync(result.path) || Buffer.compare(Buffer.from(result.bytes),
+        readFileSync(result.path)) !== 0) { stale += 1; console.log('seed ' + seed + ': map.bin differs from a new bake'); }
     } else writeFileSync(result.path, result.bytes);
-    if (seeds.length === 1) console.log('seed ' + seed + ': ' + result.bytes.length + ' bytes, pictures by level ' + result.by_level.join(' / ') + ', largest place packed ' + result.largest);
+    if (seeds.length === 1) console.log('seed ' + seed + ': ' + result.bytes.length + ' bytes, pictures by level '
+      + result.by_level.join(' / ') + ', largest place packed ' + result.largest);
   }
   const secs = (performance.now() - started) / 1000;
-  console.log(seeds.length + ' seeds: ' + total + ' bytes (smallest file ' + smallest + ', largest ' + biggest + ', largest place packed ' + largest + '), ' + secs.toFixed(1) + ' s, ' + (secs / seeds.length).toFixed(1) + ' s a seed, peak ' + Math.round(process.resourceUsage().maxRSS / 1024) + ' MB' + (check ? ', ' + stale + ' differ' : ''));
+  console.log(seeds.length + ' seeds: ' + total + ' bytes (smallest file ' + smallest + ', largest ' + biggest + ', largest place packed '
+    + largest + '), ' + secs.toFixed(1) + ' s, ' + (secs / seeds.length).toFixed(1) + ' s a seed, peak '
+    + Math.round(process.resourceUsage().maxRSS / 1024) + ' MB' + (check ? ', ' + stale + ' differ' : ''));
   process.exitCode = stale === 0 ? 0 : 1;
 }

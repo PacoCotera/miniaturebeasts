@@ -1,4 +1,5 @@
-// The port's baker (tools/bake-place.mjs) against a place file the reference's baker made and git keeps (baked/places/g7-45-41.json, seed 1 cell 29, made before the fits).
+// The port's baker (tools/bake-place.mjs) against a place file the reference's baker made and git keeps
+// (baked/places/g7-45-41.json, seed 1 cell 29, made before the fits).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

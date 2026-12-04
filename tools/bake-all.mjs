@@ -1,9 +1,14 @@
-// Bakes every cell of one seed's realm by the land maker's port, into the folder the page fetches places from on demand (docs/place-format.md, "The land folder").
+// Bakes every cell of one seed's realm by the land maker's port, into the folder the page fetches places from on
+// demand (docs/place-format.md, "The land folder").
 //   node tools/bake-all.mjs --seed N --ref <reference tree> [--out baked/land/<version>/seeds/N]
-// Writes <out>/places/<id>.json (one file a cell), <out>/realm.json and <out>/creatures.json (the seed's page files, made by the port: parity/bake-realm.mjs, tools/bake-creatures.mjs) and
-// <out>/stats.json. A cell the maker does not make as a place is listed in stats.json, never skipped silently. roam.json is made by tools/bake-roam.mjs (tools/bake-all.sh calls it for every seed).
-// --ref names the reference's tree (parity/ref-unpack.sh): four answers of the two page files are still the page's, read behind it (tools/bake-page-ref.mjs: reach, named and range of each
-// start place and the four sides of each cell, for which the rewrite has no rule yet). Everything else of the seed's folder comes from the port; with --ref given, the baker needs the
+// Writes <out>/places/<id>.json (one file a cell), <out>/realm.json and <out>/creatures.json (the seed's page files, made by the port:
+// parity/bake-realm.mjs, tools/bake-creatures.mjs) and
+// <out>/stats.json. A cell the maker does not make as a place is listed in stats.json, never skipped silently. roam.json is made by
+// tools/bake-roam.mjs (tools/bake-all.sh calls it for every seed).
+// --ref names the reference's tree (parity/ref-unpack.sh): four answers of the two page files are still the page's, read behind it
+// (tools/bake-page-ref.mjs: reach, named and range of each
+// start place and the four sides of each cell, for which the rewrite has no rule yet). Everything else of the seed's folder comes from
+// the port; with --ref given, the baker needs the
 // reference only for those four answers. tools/bake-all.sh runs the seeds side by side.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
@@ -27,7 +32,8 @@ function args(argv) {
     else if (argv[i] === '--out') options.out = argv[++i];
     else throw new Error('unknown argument ' + argv[i]);
   }
-  if (!(options.seed > 0) || !options.ref) throw new Error('--seed N and --ref <reference tree> are needed (the page still answers the reach of a start and the sides of a cell)');
+  if (!(options.seed > 0) || !options.ref)
+    throw new Error('--seed N and --ref <reference tree> are needed (the page still answers the reach of a start and the sides of a cell)');
   if (!options.out) options.out = join(ROOT, 'baked', 'land', SET_LAND_VERSION, 'seeds', String(options.seed));
   return options;
 }
@@ -42,7 +48,8 @@ const made = [];   // the places made: { id, cell, openings }, for the manifest
 let baked = 0;
 let raw = 0;
 let zipped = 0;
-const fit = { placesWithFit: 0, distinctFits: 0, rawBytes: 0, gzipBytes: 0 };   // what the fits (grid.fits) add: places with any fit, distinct fits, their bytes written whole
+// what the fits (grid.fits) add: places with any fit, distinct fits, their bytes written whole
+const fit = { placesWithFit: 0, distinctFits: 0, rawBytes: 0, gzipBytes: 0 };
 for (let cell = 0; cell < MAP_CELLS; cell++) {
   let place;
   let text;
@@ -73,6 +80,9 @@ const answers = page_answers(await open_page(options.ref), options.seed);
 writeFileSync(join(options.out, 'realm.json'), realm_text(env.E.C, options.seed, realm_new(), answers));
 writeFileSync(join(options.out, 'creatures.json'), creatures_text(options.seed, rows_of_places(made, roam_rows(env.E.C, options.seed,
   roam_new()), answers)));
-writeFileSync(join(options.out, 'stats.json'), JSON.stringify({ seed: options.seed, cells: MAP_CELLS, baked: baked, failed: failed, rawBytes: raw, gzipBytes: zipped, fits: fit, ms: Date.now() - t0 }) + '\n');
+writeFileSync(join(options.out, 'stats.json'),
+  JSON.stringify({ seed: options.seed, cells: MAP_CELLS, baked: baked, failed: failed, rawBytes: raw, gzipBytes: zipped, fits: fit,
+  ms: Date.now() - t0 }) + '\n');
 const megabytes = process.memoryUsage().rss >> 20;
-console.log('seed ' + options.seed + ': ' + baked + ' of ' + MAP_CELLS + ' cells, ' + raw + ' bytes (' + zipped + ' gzip), ' + failed.length + ' not made, ' + (Date.now() - t0) + ' ms, rss ' + megabytes + ' MB');
+console.log('seed ' + options.seed + ': ' + baked + ' of ' + MAP_CELLS + ' cells, ' + raw + ' bytes (' + zipped + ' gzip), ' + failed.length
+  + ' not made, ' + (Date.now() - t0) + ' ms, rss ' + megabytes + ' MB');

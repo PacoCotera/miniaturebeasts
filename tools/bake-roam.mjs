@@ -1,11 +1,18 @@
-// Bakes what the world turn's roam asks of a seed (the reference's regionTurn :4040-4050), by the land maker's port: the kind of every cell edge (G.edge: 2 a cell, its east side then its south
-// side), the gate's cell (a kind-1 creature there goes into the cave) and the realm's creature list as a new game has it (S.cr after newWorld: id, kind, cell, in a cave, bold in hundredths, s,
-// young). The land, the island and the water of a cell are in realm.json already. One file a seed: baked/land/<version>/seeds/<seed>/roam.json.
-// Where each key comes from (rewrite-land-page-1-3): `edge` and `gate` are the home region's record (land_region: G.edge, G.gate); `cr` is land_life (src/land/life.mjs: genLife5 on the home
-// region with the realm seed itself, the home kinds at the newest kind version, as the page's newWorld calls it) with the fields it does not carry made by the formulas of
-// tools/land/check-hold-2-roam.mjs: id the creature's place in the list from 1, bold hash(seed, 'bold5', kind word, i) % 100 with i counting the kind's creatures in the list's order, s 0 and young 0
+// Bakes what the world turn's roam asks of a seed (the reference's regionTurn :4040-4050), by the land maker's port: the kind of every
+// cell edge (G.edge: 2 a cell, its east side then its south
+// side), the gate's cell (a kind-1 creature there goes into the cave) and the realm's creature list as a new game has it (S.cr after
+// newWorld: id, kind, cell, in a cave, bold in hundredths, s,
+// young). The land, the island and the water of a cell are in realm.json already. One file a
+// seed: baked/land/<version>/seeds/<seed>/roam.json.
+// Where each key comes from (rewrite-land-page-1-3): `edge` and `gate` are the home region's record (land_region: G.edge, G.gate); `cr` is
+// land_life (src/land/life.mjs: genLife5 on the home
+// region with the realm seed itself, the home kinds at the newest kind version, as the page's newWorld calls it) with the
+// fields it does not carry made by the formulas of
+// tools/land/check-hold-2-roam.mjs: id the creature's place in the list from 1, bold hash(seed, 'bold5', kind word, i) % 100 with i
+// counting the kind's creatures in the list's order, s 0 and young 0
 // (nothing in genLife5 or newWorld sets them; the page sets young only on a creature that arrives in a turn).
-//   node tools/bake-roam.mjs [seed ...]     no seeds: all the set's seeds; ROAM_SEEDS_ROOT=<folder of <seed>/ folders> writes there instead of the land folder
+//   node tools/bake-roam.mjs [seed ...]     no seeds: all the set's seeds; ROAM_SEEDS_ROOT=<folder of <seed>/
+//   folders> writes there instead of the land folder
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SET_SEEDS, SET_LAND_VERSION } from '../src/data/sets.mjs';
@@ -25,7 +32,8 @@ const KIND_VERSION = 3;   // the playtest seeds' kind version (src/data/playtest
 // The records of the creature list, made once a process.
 export function roam_new() {
   return {
-    kinds: { n: 0, sp: new Int8Array(LIFE_KINDS_PER_BIOME), hab: new Uint8Array(LIFE_KINDS_PER_BIOME), nest: new Uint8Array(LIFE_KINDS_PER_BIOME) },
+    kinds: { n: 0, sp: new Int8Array(LIFE_KINDS_PER_BIOME), hab: new Uint8Array(LIFE_KINDS_PER_BIOME),
+      nest: new Uint8Array(LIFE_KINDS_PER_BIOME) },
     life: land_life_new(), seen: new Int32Array(LIFE_KIND_WORDS.length),
   };
 }

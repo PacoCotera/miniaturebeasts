@@ -1,9 +1,13 @@
-// Bakes one place of a seed's realm into the rewrite's data format (docs/place-format.md), by the land maker's port (src/land/): no reference tree.
+// Bakes one place of a seed's realm into the rewrite's data format (docs/place-format.md), by the
+// land maker's port (src/land/): no reference tree.
 //   node tools/bake-place.mjs --seed 1 [--cell N] [--out baked]            write the place file
 //   node tools/bake-place.mjs --seed 1 [--cell N] [--out baked] --check    bake again and compare with the file
-//   node tools/bake-place.mjs --ref <reference tree> --seed 1 ...          the same by the reference's own baker (tools/bake-place-ref.mjs), and the tile set's files and walk.json too
-// The land is the reference's (f901589); its maker is src/land/. The tile set's files (baked/tiles/) and walk.json come from the reference's bytes and are in git: only the --ref path writes them.
-// A Station runs this: Node on a board with 1 GB, one seed in one process. It reads, outside src/land/, only what rules_read() and the environment of tools/land/check-ir-env.mjs read.
+//   node tools/bake-place.mjs --ref <reference tree> --seed 1 ...          the same by the reference's own baker
+//   (tools/bake-place-ref.mjs), and the tile set's files and walk.json too
+// The land is the reference's (f901589); its maker is src/land/. The tile set's files (baked/tiles/) and walk.json come from the
+// reference's bytes and are in git: only the --ref path writes them.
+// A Station runs this: Node on a board with 1 GB, one seed in one process. It reads, outside src/land/, only what rules_read() and the
+// environment of tools/land/check-ir-env.mjs read.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { open_ir_env, env_ir_seed } from './land/check-ir-env.mjs';
@@ -24,7 +28,8 @@ export const FORMAT = 1;
 const HOME_REGION = HOME_SLOT[1] * ATLAS + HOME_SLOT[0];
 
 // The grid's keys, in the order the file lists them; `raised` and `fits` follow.
-export const GRID_KEYS = ['w', 'h', 'name', 'cave', 'shade', 'tiles', 'terr', 'reach', 'clear', 'shelter', 'press', 'steep', 'rimSteps', 'compId', 'mainComp', 'compOfSide',
+export const GRID_KEYS = ['w', 'h', 'name', 'cave', 'shade', 'tiles', 'terr', 'reach', 'clear', 'shelter', 'press', 'steep', 'rimSteps',
+  'compId', 'mainComp', 'compOfSide',
   'spawnPt', 'openings', 'spawns', 'feats', 'stamps', 'strikes', 'signs', 'traces', 'findSlots', 'podSlots'];
 
 // Typed arrays become plain arrays and functions go; the result is what JSON.stringify writes.
@@ -51,13 +56,15 @@ export function homeCell(env, seed) {
   return env.E.C.W.regions[HOME_REGION].spawns[0];
 }
 
-// What land_layout asks of a cell of the home region: the region's own land, its spawn cells (the first `nsp` of the list: the rest is padding), its gate and deep cells.
+// What land_layout asks of a cell of the home region: the region's own land, its spawn cells (the first `nsp` of the list:
+// the rest is padding), its gate and deep cells.
 function layoutOf(region, cell, seed) {
   return { key: String(cell), cell, land: region.land[cell], spawns: region.spawns.subarray(0, region.nsp), gate: region.gate, deep
     : region.deep, seed, shut: 0 };
 }
 
-// The page's layout of the place as a grid: the keys of GRID_KEYS, the raised land (where a walk lifts the veil six tiles round, not four) one byte a tile, then the fits.
+// The page's layout of the place as a grid: the keys of GRID_KEYS, the raised land (where a walk lifts the veil six tiles
+// round, not four) one byte a tile, then the fits.
 function gridOf(lay, raised, fits) {
   const fields = land_grid(lay);
   const grid = {};
@@ -67,14 +74,17 @@ function gridOf(lay, raised, fits) {
   return grid;
 }
 
-const FIND_EXTRAS = ['what', 'herd', 'hollow', 'forced', 'spot'];   // what a find holds beyond x, y, kinds and chance, when it is set (placeir.mjs finds_read)
+// what a find holds beyond x, y, kinds and chance, when it is set (placeir.mjs finds_read)
+const FIND_EXTRAS = ['what', 'herd', 'hollow', 'forced', 'spot'];
 const PORT_ONLY = ['dgErrors', 'dgCode'];   // keys of the port's place the format does not hold
 
-// The place file's `place`: what the reference's reader gives back of the place's .mbplace bytes. The place's own keys, then the hold's lists as the bytes hold them: the port reads them
+// The place file's `place`: what the reference's reader gives back of the place's .mbplace bytes. The place's own keys, then the hold's
+// lists as the bytes hold them: the port reads them
 // from the IR the layout reads (placeir.mjs: readBaked's own record, made without the bytes), a find's extras onto its place find.
 function filePlace(place, read, seed, cell) {
   const out = {};
-  for (const key of Object.keys(place)) if (!PORT_ONLY.includes(key) && key !== 'rimSteps') out[key] = place[key];   // rimSteps comes with the hold's keys, as the reader lists it
+  // rimSteps comes with the hold's keys, as the reader lists it
+  for (const key of Object.keys(place)) if (!PORT_ONLY.includes(key) && key !== 'rimSteps') out[key] = place[key];
   out.finds = place.finds.map((find, i) => {
     const kept = { x: find.x, y: find.y, kinds: find.kinds, chance: find.chance };
     for (const key of FIND_EXTRAS) if (read.finds[i][key] !== undefined) kept[key] = read.finds[i][key];
@@ -82,12 +92,14 @@ function filePlace(place, read, seed, cell) {
   });
   const lm = read.landmarks[0];
   const point = (xy) => ({ x: xy[0], y: xy[1] });
-  return Object.assign(out, { seed, cell, rimSteps: place.rimSteps, groundAt: read.ground, softWade: read.soft.wade.map(point), softScree: read.soft.scree, pieces: read.pieces, shelter: read.shelter.map(point),
+  return Object.assign(out, { seed, cell, rimSteps: place.rimSteps, groundAt: read.ground, softWade: read.soft.wade.map(point),
+    softScree: read.soft.scree, pieces: read.pieces, shelter: read.shelter.map(point),
     strikes: read.strikes, signs: read.signs, traces: read.traces, stamps: read.stamps, banks: read.banks || [],
     holdLandmark: lm ? { kind: lm.kind, name: lm.name, slot: lm.slot, x: lm.x, y: lm.y } : null });
 }
 
-// One place of the seed: { id, seed, cell, grid, place, origin }, plain data. The context and the records of the seed are made once, by the first call for a seed.
+// One place of the seed: { id, seed, cell, grid, place, origin }, plain data. The context and the records of the
+// seed are made once, by the first call for a seed.
 export function bakePlace(env, seed, cell) {
   if (env.E.C.seed !== seed) env_ir_seed(env, seed);
   const ctx = env.E.C;
@@ -105,7 +117,8 @@ export function bakePlace(env, seed, cell) {
 
 // The file: a record, one top-level key to a line, so a change reads in a diff.
 export function placeFile(baked) {
-  const rec = { format: FORMAT, id: baked.id, seed: baked.seed, cell: baked.cell, slot: HOME_SLOT, biomeV: BIOME_V, reference: REF_COMMIT, origin: baked.origin, place: baked.place, grid: baked.grid };
+  const rec = { format: FORMAT, id: baked.id, seed: baked.seed, cell: baked.cell, slot: HOME_SLOT, biomeV: BIOME_V, reference: REF_COMMIT,
+    origin: baked.origin, place: baked.place, grid: baked.grid };
   return '{\n' + Object.keys(rec).map((k) => JSON.stringify(k) + ':' + JSON.stringify(rec[k])).join(',\n') + '\n}\n';
 }
 
@@ -160,4 +173,5 @@ async function main() {
   console.log(`place ${baked.id}: seed ${baked.seed}, cell ${baked.cell}`);
 }
 
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) main();   // run as a tool; importing it (tools/bake-all.mjs) runs nothing
+// run as a tool; importing it (tools/bake-all.mjs) runs nothing
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) main();

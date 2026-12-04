@@ -7,7 +7,8 @@ import { fixture, SEED } from '../src/land/ctx-fixture.test.mjs';
 
 const BAKED = new URL(`../baked/land/${SET_LAND_VERSION}/seeds/${SEED}/realm.json`, import.meta.url);
 
-// The page's answers a realm.json holds that the port does not make (reach, named, range), read from the baked file itself: the keys the port makes are then the file's whole text.
+// The page's answers a realm.json holds that the port does not make (reach, named, range), read from the baked file itself: the keys
+// the port makes are then the file's whole text.
 function answers_of(record) {
   const starts = record.start_places;
   return { starts, reach: starts.map((cell) => record.reach[cell]), named: starts.map((cell) => record.named[cell]), range: record.range };

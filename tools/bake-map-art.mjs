@@ -1,5 +1,7 @@
-// Bakes the pictures the map draws from the pixel desk's signed PNGs into baked/map-art.json (format 1): each piece as palette numbers of baked/walk-art.json with its width and height, 256 where a pixel is
-// clear (the other art files' mark for it), and `sources`: the sha256 of each source file, so a changed source is seen. A colour that is not in the palette stops the bake: the desk's marks are drawn in the game's own colours.
+// Bakes the pictures the map draws from the pixel desk's signed PNGs into baked/map-art.json (format 1): each piece as palette numbers of
+// baked/walk-art.json with its width and height, 256 where a pixel is
+// clear (the other art files' mark for it), and `sources`: the sha256 of each source file, so a changed source is seen. A colour that is
+// not in the palette stops the bake: the desk's marks are drawn in the game's own colours.
 //   node tools/bake-map-art.mjs <signed.jsonl> <marks folder> <shas.txt> [<marks folder> <shas.txt> ...]
 //   the art director's mibi-art/boards/signed.jsonl, then each run of the pixel desk that made pieces: its marks folder and its shas.txt
 //   (runs/pixel-map-marks-1, pixel-map-skull-1 and pixel-map-storm-arrow-1); a piece whose sha is not on the signed list stops the bake
@@ -30,7 +32,8 @@ const PIECES = [
   { name: 'trodden_40', file: 'dot_trodden_40.png' },
 ];
 
-// The art director's signed list (mibi-art signed.jsonl): a piece is baked only when its file's sha256 is a line of it (rules.md 17).
+// The art director's signed list (mibi-art signed.jsonl): a piece is baked only when
+// its file's sha256 is a line of it (rules.md 17).
 function signed_of(path) {
   const by_sha = new Map();
   for (const line of readFileSync(path, 'utf8').split('\n')) if (line !== '') by_sha.set(JSON.parse(line).sha256, JSON.parse(line));
@@ -40,7 +43,8 @@ function signed_of(path) {
 // The desk's own list of the shas of its marks (runs/pixel-map-marks-1/shas.txt: the first 12 letters of each sha and the file).
 function shas_of(path) {
   const by_file = new Map();
-  for (const line of readFileSync(path, 'utf8').split('\n')) if (line !== '') by_file.set(line.split(' ')[1].replace('marks/', ''), line.split(' ')[0]);
+  for (const line of readFileSync(path, 'utf8').split('\n')) if (line !== '')
+    by_file.set(line.split(' ')[1].replace('marks/', ''), line.split(' ')[0]);
   return by_file;
 }
 
@@ -55,7 +59,8 @@ function png_read(bytes) {
     if (kind === 'IHDR') {
       width = bytes.readUInt32BE(at + 8);
       height = bytes.readUInt32BE(at + 12);
-      if (bytes[at + 16] !== 8 || bytes[at + 17] !== 6 || bytes[at + 20] !== 0) throw new Error('a mark that is not an 8-bit RGBA PNG without interlace');
+      if (bytes[at + 16] !== 8 || bytes[at + 17] !== 6 || bytes[at + 20] !== 0)
+        throw new Error('a mark that is not an 8-bit RGBA PNG without interlace');
     } else if (kind === 'IDAT') parts.push(bytes.subarray(at + 8, at + 8 + len));
     at += 12 + len;
   }
@@ -106,7 +111,9 @@ if (!signed_path || runs.length === 0 || runs.length % 2 !== 0) {
   throw new Error('usage: node tools/bake-map-art.mjs <signed.jsonl> <marks folder> <shas.txt> [<marks folder> <shas.txt> ...]');
 }
 const palette = JSON.parse(readFileSync(join(ROOT, 'baked/walk-art.json'), 'utf8')).palette;
-const out = { format: 1, about: 'the pictures the map draws, palette numbers of baked/walk-art.json, 256 where clear (tools/bake-map-art.mjs, from the pixel desk\'s marks)', sources: {}, pieces: {} };
+const out = { format: 1,
+  about: 'the pictures the map draws, palette numbers of baked/walk-art.json, 256 where clear (tools/bake-map-art.mjs, '
+    + 'from the pixel desk\'s marks)', sources: {}, pieces: {} };
 const signed = signed_of(signed_path);
 const folders = [];
 const listed = new Map();
@@ -121,8 +128,11 @@ for (const piece of PIECES) {
   out.sources[piece.file] = createHash('sha256').update(bytes).digest('hex');
   const line = signed.get(out.sources[piece.file]);
   if (!line) throw new Error(piece.file + ' (sha ' + out.sources[piece.file] + ') is not on the art director\'s signed list: not baked');
-  if (!out.sources[piece.file].startsWith(listed.get(piece.file))) console.log(piece.file + ': sha ' + out.sources[piece.file].slice(0, 12) + ' is not the one in shas.txt (' + listed.get(piece.file) + '); the signed list holds it as ' + line.slot + ' (' + line.id + ')');
+  if (!out.sources[piece.file].startsWith(listed.get(piece.file)))
+    console.log(piece.file + ': sha ' + out.sources[piece.file].slice(0, 12) + ' is not the one in shas.txt (' + listed.get(piece.file)
+    + '); the signed list holds it as ' + line.slot + ' (' + line.id + ')');
   out.pieces[piece.name] = piece_make(png_read(bytes), palette, piece.name);
 }
 writeFileSync(join(ROOT, 'baked/map-art.json'), JSON.stringify(out) + '\n');
-console.log(PIECES.map((piece) => piece.name + ' ' + out.pieces[piece.name].w + ' x ' + out.pieces[piece.name].h + ' from ' + out.sources[piece.file].slice(0, 12)).join(', '));
+console.log(PIECES.map((piece) => piece.name + ' ' + out.pieces[piece.name].w + ' x ' + out.pieces[piece.name].h + ' from '
+  + out.sources[piece.file].slice(0, 12)).join(', '));

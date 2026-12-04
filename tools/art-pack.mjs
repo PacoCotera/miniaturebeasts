@@ -1,4 +1,5 @@
-// Makes the fifteen art packs of docs/art-format.md in baked/pack/ from the bakers' JSON and the binary files beside them, which stay in git
+// Makes the fifteen art packs of docs/art-format.md in baked/pack/ from the bakers' JSON and
+// the binary files beside them, which stay in git
 // as the source (docs/art-format.md, 'The writer and the sources'): the game fetches the packs only. A baker is run when a picture changes,
 // then this tool, and the entry's number goes in the family's data/ file.
 // --check makes the packs again and compares them byte for byte with the ones in git (exit code 1 when one differs or is missing).
@@ -76,7 +77,8 @@ function creature_entries() {
   const out = [table(art.rows.flatMap((k) => [k.first, k.frames, k.mini, k.hop]), 1)];
   out.push(...art.frames.pics.map((frame) => pic(art.frames.w, art.frames.h, frame)), ...art.minis.pics.map((frame) => pic(art.minis.w,
     art.minis.h, frame)));
-  out.push(table(art.tables.dusk), table(art.tables.night), table(art.palette_extra.map((entry) => entry.index)), table(art.palette_extra.map((entry) => entry.colour), 4), table([art.loika_top]));
+  out.push(table(art.tables.dusk), table(art.tables.night), table(art.palette_extra.map((entry) => entry.index)),
+    table(art.palette_extra.map((entry) => entry.colour), 4), table([art.loika_top]));
   return out;
 }
 
@@ -164,7 +166,8 @@ function cards_entries() {
   const out = [];
   CARD_NAMES.forEach((name, k) => {
     const px = bytes('cards/' + name + '.bin');
-    if (art.cards[k].name !== name || art.cards[k].colours.length > CARD_COLOURS || px.some((pixel) => pixel >= art.cards[k].colours.length)) throw new Error('card ' + name + ': a pixel has no colour');
+    if (art.cards[k].name !== name || art.cards[k].colours.length > CARD_COLOURS
+      || px.some((pixel) => pixel >= art.cards[k].colours.length)) throw new Error('card ' + name + ': a pixel has no colour');
     out.push(pic(art.w, art.h, px), table(card_table(art.cards[k].colours), 1));
   });
   return out;
@@ -173,10 +176,12 @@ function cards_entries() {
 function probe_entries() {
   const art = json('probe-art.json');
   const icons = json('probe-icons.json');
-  return [...PIECE_NAME.flatMap((name) => coloured(art.pieces[name], 1)), ...ICON_NAMES.map((name) => pic_of(icons.icons[name])), pic_of(icons.icons.paw)];
+  return [...PIECE_NAME.flatMap((name) => coloured(art.pieces[name], 1)), ...ICON_NAMES.map((name) => pic_of(icons.icons[name])),
+    pic_of(icons.icons.paw)];
 }
 
-// The family of a sprite from the first word of its kind: what the reference's famOf tells the haunt rules (tall grass, a tree, a boulder, a reed).
+// The family of a sprite from the first word of its kind: what the reference's famOf tells the haunt
+// rules (tall grass, a tree, a boulder, a reed).
 function sprite_fam(kind) {
   if (kind.startsWith('tall-grass')) return FAM_SWEEPS;
   if (kind.startsWith('tree-')) return FAM_TREES;
@@ -195,7 +200,8 @@ function tiles_entries() {
   const light = (name) => art.lightTables.find((light_table) => light_table.name === name).map;
   return [
     table(art.palette, 4), table(bytes('tiles/ninja-test.atlas48.bin')), table(bytes('tiles/ninja-test.sprites48.bin')),
-    table(sprites.map((k) => k.w48), 2), table(sprites.map((k) => k.h48), 2), table(sprites.map((k) => k.anchor48[0]), 2), table(sprites.map((k) => k.anchor48[1]), 2),
+    table(sprites.map((k) => k.w48), 2), table(sprites.map((k) => k.h48), 2), table(sprites.map((k) => k.anchor48[0]), 2),
+      table(sprites.map((k) => k.anchor48[1]), 2),
     table(sprites.map((k) => k.frames48[0]), 4), table(sprites.map((k) => (k.canopy < 0 ? SPRITE_NO_CROWN : k.canopy)), 2),
     table(sprites.map((k) => sprite_fam(k.kind)), 1), table(sprites.map((k) => sprite_flag(k.kind)), 1),
     table(art.tiles.map((tile) => tile.frames[0]), 2), table(light('dark')), table(json('tiles/told-table.json').table),
@@ -205,7 +211,8 @@ function tiles_entries() {
 }
 
 const FAMILIES = [
-  [PACK_TILES, tiles_entries], [PACK_WALK, walk_entries], [PACK_CREATURE, creature_entries], [PACK_HUD, hud_entries], [PACK_LOOK, look_entries],
+  [PACK_TILES, tiles_entries], [PACK_WALK, walk_entries], [PACK_CREATURE, creature_entries], [PACK_HUD, hud_entries],
+    [PACK_LOOK, look_entries],
   [PACK_FX, fx_entries], [PACK_WEATHER, weather_entries], [PACK_MAPMARKS, mapmarks_entries], [PACK_HOLD, hold_entries],
   [PACK_PIECES, pieces_entries], [PACK_LIGHT, light_entries], [PACK_DAYSTRIP, daystrip_entries], [PACK_FACES, faces_entries],
   [PACK_CARDS, cards_entries], [PACK_PROBE, probe_entries],
