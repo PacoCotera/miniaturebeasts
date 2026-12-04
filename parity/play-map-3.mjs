@@ -30,7 +30,7 @@ const say = (what, ok, got = '') => { if (!ok) bad += 1; console.log((ok ? 'ok  
 if (stills) mkdirSync(stills, { recursive: true });
 
 const art = JSON.parse(readFileSync(join(root, 'baked/map-art.json'), 'utf8')).pieces;
-const palette = JSON.parse(readFileSync(join(root, 'baked/walk-art.json'), 'utf8')).palette;
+const palette = JSON.parse(readFileSync(join(root, 'assets/walk/palette.json'), 'utf8')).tables['walk/palette'];
 const quantised = (rgb) => [rgb >> 19 & 31, rgb >> 10 & 63, rgb >> 3 & 31].join();
 
 // What a play can do on its page: look, press, still, and the screen's pixels.

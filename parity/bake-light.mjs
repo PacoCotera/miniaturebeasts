@@ -1,21 +1,22 @@
-// Bakes the three light tables of the day's parts for the 256-colour palette of baked/walk-art.json, with the reference's own table code (places/src/lighttables.mjs nightTable,
+// Bakes the three light tables of the day's parts for the 256-colour palette of assets/walk/palette.json, with the reference's own table code (places/src/lighttables.mjs nightTable,
 // places/src/ground.mjs duskOf and duskLitOf): night (the clock's night, level 5), dusk (the unseen land at dusk, level 6, snapped to the palette) and dusk-lit (the seen land at dusk: each colour
 // its own new colour, written into the free palette numbers; a colour with no free number keeps the dusk table's colour). Also the tile set's dark and dark2 tables, so the render holds one file.
 // usage: node parity/bake-light.mjs <out.json>
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { REF_TREE } from './ref-plain.mjs';
+import { table_read } from '../tools/art-source.mjs';
 
 const out = process.argv[2] || 'baked/light.json';
 const R = REF_TREE + '/prototypes/';
 const { nightTable } = await import(pathToFileURL(R + 'places/src/lighttables.mjs').href);
 const { duskOf, duskLitOf } = await import(pathToFileURL(R + 'places/src/ground.mjs').href);
-const art = JSON.parse(readFileSync(new URL('../baked/walk-art.json', import.meta.url), 'utf8'));
+const walk_palette = table_read(new URL('../', import.meta.url).pathname, 'walk/palette').tables['walk/palette'];
 const set = JSON.parse(readFileSync(new URL('../baked/tiles/ninja-test.json', import.meta.url), 'utf8'));
 const table = (name) => Uint8Array.from(set.lightTables.find((t) => t.name === name).map);
 
 const rgbOf = (packed) => [(packed >> 16) & 255, (packed >> 8) & 255, packed & 255];
-const palette = art.palette;
+const palette = walk_palette;
 const page_rgb = [];   // the page's PT.rgb: the core colours 0..47, then the set's
 for (let i = 0; i < 48 + set.palette.length; i++) page_rgb.push(rgbOf(palette[i]));
 const night = nightTable(page_rgb);

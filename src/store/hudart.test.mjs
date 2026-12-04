@@ -9,7 +9,6 @@ import { HUD_PIECES, HUD_ZERO, HUD_LEAVE, HUD_CHECK, HUD_GRID } from '../data/hu
 import { PAWN_FRAMES, PAWN_SIZE } from '../data/walk.mjs';
 
 const D = new URL('../../baked/', import.meta.url);
-const text = (p) => JSON.parse(readFileSync(new URL(p, D), 'utf8'));
 const pack = (name) => Uint8Array.from(readFileSync(new URL('pack/' + name + '.pack', D)));
 
 test('the HUD pack gives every piece as blue, green, red, opaque bytes the size its width and height say', () => {
@@ -31,14 +30,14 @@ test('a piece is on the bar ink where nothing is drawn: the zero starts with the
 });
 
 test('the walk art holds the nine pawn frames, and every pawn colour sits on the palette exactly', () => {
-  const rec = text('walk-art.json');
+  const palette = JSON.parse(readFileSync(new URL('../../assets/walk/palette.json', import.meta.url), 'utf8')).tables['walk/palette'];
   const r = walkart_load(pack('walk'));
   assert.equal(r.err, PACK_OK);
   assert.equal(r.art.pawn.length, PAWN_FRAMES);
   for (const f of r.art.pawn) {
     assert.equal(f.length, PAWN_SIZE * PAWN_SIZE);
-    for (const v of f) assert.ok(v === 0 || rec.palette[v] !== 0);
+    for (const v of f) assert.ok(v === 0 || palette[v] !== 0);
   }
   // the pawn's skin colours of the signed files (f6e6bc, ecd2a4, e9d9b3, d4bd9e, d6a46f) have a number each
-  for (const k of [0xf6e6bc, 0xecd2a4, 0xe9d9b3, 0xd4bd9e, 0xd6a46f]) assert.ok(rec.palette.includes(k));
+  for (const k of [0xf6e6bc, 0xecd2a4, 0xe9d9b3, 0xd4bd9e, 0xd6a46f]) assert.ok(palette.includes(k));
 });

@@ -89,7 +89,7 @@ The origin half of row 22 runs where the old game's repository is (`MB_ORIGIN_GA
 
 ## How a pack is made from its manifest
 
-A pack that has moved (today `pieces`, `hud`, `fx`, `look`, `hold`, `faces`, `cards`, `daystrip` and `probe`; every pack's job moves one) is made by `tools/art-pack.mjs` from `assets/<pack>/manifest.json` and the files beside it, and from nothing in `baked/` but the palette:
+A pack that has moved (today `walk`, `pieces`, `hud`, `fx`, `look`, `hold`, `faces`, `cards`, `daystrip` and `probe`; every pack's job moves one) is made by `tools/art-pack.mjs` from `assets/<pack>/manifest.json` and the files beside it, and from nothing in `baked/` but the palette:
 
 1. Each **entry row**, in the pack's order, names its source in `from`. `tools/art-source.mjs` finds the source's row in the manifest of the pack the name begins with, reads the file, and compares its sha256 with the row's: bytes that changed throw, with both hashes, and nothing is built from them.
 2. A picture is decoded to RGBA by `tools/png.mjs`, the one PNG reader of the repository (the old game's `prototypes/ui/png.mjs`, its origin line in the file). The row's `colours` word says how `tools/art-colours.mjs` turns the pixels into numbers: `nearest` (the palette's colour if the pixel is one, else the nearest; under half opaque is the palette's clear), `exact` (the same, and a colour that is not the palette's stops the bake), `own` (the picture's own colours as 0xAARRGGBB in the order they first show, a clear pixel the colour 0, and the entry after it is that list) or `strength` (a shadow's alpha rank). A word that is not built there is refused: a pack's job adds the way it needs to that one file, never a second copy of a way.
@@ -97,6 +97,21 @@ A pack that has moved (today `pieces`, `hud`, `fx`, `look`, `hold`, `faces`, `ca
 4. The palette is read where the tool has it: the walk pack's first 48 colours and the tile set's 208 (`pieces` was baked against that palette, which differs from the walk pack's own table in its last five places).
 
 The proof of a pack's move is `node tools/art-pack.mjs --check` saying `same`: the pack in git does not change by one byte. After it, the pack's number file and its baker are deleted, and the file leaves `art_pack_reads_outside_assets` (row 23). A source is changed by bringing in the new picture and its row, then `node tools/art-pack.mjs`; never by editing a pack.
+
+## The palette
+
+The walk view's 256 colours are entry 0 of `walk.pack` and are one table source, `assets/walk/palette.json`. Beside the numbers it has `ranges`: each a name, `spans` (first and last number, inclusive), what the range is `for` and who may `writer` there. `tools/check-assets.mjs` fails when a number is in no range or in two (a number nobody can place is put in a range named `not placed`, never left out).
+
+| Range | Numbers | Says |
+| --- | --- | --- |
+| `core` | 0 to 47 | the reference page's own colours; nobody writes there |
+| `tile set` | the drawn ones from 48 | the tile set's colours the baked places draw |
+| `explorer` | 251 to 255 | the colours of the explorer's frames that the page's palette lacked |
+| `kinds` | 19 numbers | the wild kinds' colours, put on these numbers when the game loads `creature.pack`; this table still holds the tile set's colour there |
+| `dusk-lit` | none | none today: every number holds a colour |
+| `free` | 47 numbers | no baked place draws them and no colour has taken one |
+
+A job that needs a number takes it from `free`, writes the colour in the table and moves the number to its range in the same commit. `parity/palette-free.mjs` reads `kinds` and `free` from this source (`free_slots`) and `tools/palette-free.test.mjs` holds those numbers to the baked places (`undrawn_slots`): a place baked later that draws one fails there. The explorer's frames are `exact` on this palette: a colour it lacks stops the bake until a number is given to it.
 
 ## Which row of the gate reads what
 
@@ -109,5 +124,7 @@ The proof of a pack's move is `node tools/art-pack.mjs --check` saying `same`: t
 | 23 | `tools/art-pack.mjs` reads a file of `baked/` that is not on `art_pack_reads_outside_assets` of `tools/assets-floor.json` (the names it gives its `json()` and `bytes()` readers, and the cards' files), or reads one in a way the list cannot name. A name no longer read leaves the list (`--write-floor`). Always hard |
 | 24 | A name (an entry's or a source's) is not in the grammar, its pack is not the manifest's, two names are the same, or two differ only by `-` and `_`. Always hard |
 | 25 | A bake script of `tools/` or `parity/` opens a picture and is not on `bake_scripts_that_open_a_picture`. A script opens a picture when its text has a `.png` file name, `Image.open`, `decodePNG`, `png_read`, `PROP_ART` or `STONE_ART`, a comment included. Always hard |
+
+The same tool checks the palette's ranges (above): a number in no range, or in two, or a range without its `for` or `writer`, fails. Always hard.
 
 The floor file only falls: when rows get a `from`, or a list's name is no longer needed, run `node tools/check-assets.mjs --write-floor` in the same commit (after the rebase, as every floor). Row 20 (the packs are what their sources give: `tools/art-pack.mjs --check`) is that tool; rows 26 and 27 are other jobs' (section 7.5).

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { creatureart_load } from './creatureart.mjs';
 import { PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
-import { free_slots } from '../../parity/palette-free.mjs';
+import { undrawn_slots } from '../../parity/palette-free.mjs';
 import { CREATURE_FRAMES, CREATURE_KINDS, CREATURE_ROW_N, CREATURE_SIZE, CREATURE_MINI_SIZE } from '../data/creatures.mjs';
 
 const D = new URL('../../baked/', import.meta.url);
@@ -30,7 +30,7 @@ test('the pack loads, with their colours put on the palette at the numbers it na
 test('no number that holds one of her colours is a number a light table sends another colour to: the night land past the lamp stays dark', () => {
   const light = text('light.json');
   const extra = new Set(text('creature-art.json').palette_extra.map((e) => e.index));
-  const undrawn = new Set(free_slots());   // a number nothing can put on the view: what a table sends it to is never seen
+  const undrawn = new Set(undrawn_slots());   // a number nothing can put on the view: what a table sends it to is never seen
   for (let c = 1; c < 256; c++) {
     if (extra.has(c) || undrawn.has(c)) continue;
     for (const name of TABLES) assert.equal(extra.has(light[name][c]), false, `${name} sends ${c} to ${light[name][c]}`);

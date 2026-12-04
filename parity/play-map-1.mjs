@@ -27,7 +27,7 @@ if (stills) mkdirSync(stills, { recursive: true });
 const land = join(root, 'baked/land', SET_LAND_VERSION, 'seeds', String(SEED));
 const map = mapfile_new();
 mapfile_load(map, new Uint8Array(readFileSync(join(land, 'map.bin'))));
-const palette = JSON.parse(readFileSync(join(root, 'baked/walk-art.json'), 'utf8')).palette;
+const palette = JSON.parse(readFileSync(join(root, 'assets/walk/palette.json'), 'utf8')).tables['walk/palette'];
 
 const server = url ? null : await serve(root, 0);
 const browser = await chromium.launch();

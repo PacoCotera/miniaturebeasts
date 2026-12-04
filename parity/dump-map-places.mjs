@@ -9,7 +9,7 @@ const [seed, out, ...cells] = process.argv.slice(2);
 const root = new URL('../baked/', import.meta.url).pathname;
 const map = mapfile_new();
 if (mapfile_load(map, new Uint8Array(readFileSync(root + 'land/' + SET_LAND_VERSION + '/seeds/' + seed + '/map.bin'))) !== MAPFILE_OK) throw new Error('map.bin is not whole');
-const palette = JSON.parse(readFileSync(root + 'walk-art.json', 'utf8')).palette;
+const palette = JSON.parse(readFileSync(root + '../assets/walk/palette.json', 'utf8')).tables['walk/palette'];
 const places = cells.map((c) => {
   const levels = [];
   for (let level = 0; level < MAPFILE_LEVELS; level++) {

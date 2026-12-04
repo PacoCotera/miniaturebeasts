@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { name_error, check_assets, rows_missing, art_pack_reads, outside_check } from './check-assets.mjs';
+import { name_error, check_assets, rows_missing, art_pack_reads, outside_check, palette_check } from './check-assets.mjs';
 import { pack_write, pack_size } from '../src/land/pack-write.mjs';
 import { PACK_KIND_TABLE, PACK_KIND_PICTURE, PACK_WALK } from '../src/data/pack-file.mjs';
 
@@ -141,4 +141,31 @@ test('row 23: a read that is not a literal name fails as one the list cannot nam
   const root = tree_reading(READS + 'const e = json(path_of(k));\n');
   assert.match(outside_check(root, { art_pack_reads_outside_assets: LISTED }).failures[0], /1 file\(s\) in a way row 23 cannot name/);
   rmSync(root, { recursive: true });
+});
+
+// A temp tree whose palette source has the ranges the test gives.
+function tree_with_ranges(ranges) {
+  const root = mkdtempSync(join(tmpdir(), 'check-assets-'));
+  mkdirSync(join(root, 'assets', 'walk'), { recursive: true });
+  writeFileSync(join(root, 'assets', 'walk', 'palette.json'), JSON.stringify({ format: 1, tables: {}, ranges }));
+  return root;
+}
+
+const RANGE = (name, spans) => ({ name, spans, for: 'a use', writer: 'a writer' });
+
+test('the palette: ranges that cover 0 to 255 once each are green, and a tree without the source has nothing to say', () => {
+  const root = tree_with_ranges([RANGE('core', [[0, 47]]), RANGE('rest', [[48, 250], [251, 255]]), RANGE('none', [])]);
+  assert.deepEqual(palette_check(root), []);
+  assert.deepEqual(palette_check(tree_reading('')), []);
+  rmSync(root, { recursive: true });
+});
+
+test('the palette: a number in two ranges, a number in none and a range with no use or writer fail', () => {
+  const twice = tree_with_ranges([RANGE('core', [[0, 48]]), RANGE('rest', [[48, 255]])]);
+  assert.match(palette_check(twice).join(), /numbers in two ranges: 48 \(core and rest\)/);
+  const left = tree_with_ranges([RANGE('core', [[0, 47]]), RANGE('rest', [[49, 255]])]);
+  assert.match(palette_check(left).join(), /numbers in no range .*: 48$/);
+  const bare = tree_with_ranges([{ name: 'all', spans: [[0, 255]], for: '', writer: 'nobody' }]);
+  assert.match(palette_check(bare).join(), /range "all" has no `for`/);
+  for (const root of [twice, left, bare]) rmSync(root, { recursive: true });
 });

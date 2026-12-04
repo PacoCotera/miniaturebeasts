@@ -8,7 +8,7 @@ A clean rewrite of the Miniature Beasts Companion in JS on LVGL, written so it c
 - `src/`: the game, by layer (`data`, `state`, `rules`, `store`, `lvgl`, `render`, `ui`, `input`, `platform`, `main`). Step 1b walks one baked place: serve the repo (`node parity/serve.mjs . 8766`) and open `/src/index.html`.
 - Step 3 (set out, the map, cross a place's edge and back): the page opens on the start map; the check button sets out, then goes in; the arrows walk and an edge steps into the next place for 10 light. The three places are cells 195, 196 and 197 of seed 1. `parity/record-ref-3.mjs` records a replay on the reference and `parity/check-core-3.mjs` plays it on the rewrite's core; `parity/shoot-expedition.mjs` plays it on the page.
 - `parity/`: the replay checks against the reference game (`ref-unpack.sh` unpacks the pinned commit; `record-ref.mjs` records a replay on it; `check-core.mjs`, `shoot-walk.mjs` and `tap-walk.mjs` play it on the rewrite; `shoot-ref.mjs` and `beside.py` make the stills beside each other).
-- `baked/`: what the reference's baker made (step 1a) and `walk-art.json` (the palette and the pawn).
+- `baked/`: what the reference's baker made (step 1a); the art packs are in `baked/pack/`, made from `assets/` (`docs/assets.md`).
 - `DECISIONS.md`: why it is so.
 
 How the work runs is set in the internal repo, `rewrite-ways.md`.

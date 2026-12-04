@@ -5,6 +5,7 @@
 // entry fails too. The floor tools/assets-floor.json keeps `entries_without_source`, the rows with no `from`; it only falls.
 // Row 24: every name (an entry's, and a source's) is `pack/name[_state][_dir][_size][_frame][_colours]` (name_error below, the one place
 // the grammar is written), its pack is the manifest's, no name is used twice, and no two names differ only by `-` and `_`.
+// The palette's source (assets/walk/palette.json): its ranges cover the 256 numbers, each once (palette_check below).
 // Row 23 (no second copy): the files of baked/ that tools/art-pack.mjs reads are the list `art_pack_reads_outside_assets` of the floor file
 // (art_pack_reads below); a new name fails, a name no longer read leaves the list.
 // Rows 22 and 25 are in tools/check-assets-sources.mjs (its header says what they read): every source is its row's file, and no bake script
@@ -29,6 +30,7 @@ const LIST_OUTSIDE = 'art_pack_reads_outside_assets';
 const FIELD = /^([a-z][a-z0-9]*|[0-9]+|[0-9]+px)(-[a-z0-9]+)*$/;
 const DIRS = ['up', 'down', 'left', 'right', 'n', 'e', 's', 'w'];
 const PICTURE_FIELDS = ['w', 'h', 'dx', 'dy'];
+const PALETTE_NUMBERS = 256;
 const HOW = ' (docs/assets.md; node tools/check-assets.mjs --rows <pack> prints the rows a pack lacks)';
 // The fields a name may end in, in the order they are taken off the end: the colours of the picture before it, a frame, a size,
 // a direction.
@@ -176,7 +178,7 @@ export function check_assets(root, { floor = {}, dirs = {} } = {}) {
   const sources = sources_check(root, packs, floor, dirs);
   const readers = readers_check(root, floor);
   const outside = outside_check(root, floor);
-  failures.push(...sources.failures, ...readers.failures, ...outside.failures);
+  failures.push(...sources.failures, ...readers.failures, ...outside.failures, ...palette_check(root));
   return { failures, counts, drop: { ...sources.drop, ...readers.drop, ...outside.drop }, sources, readers, outside };
 }
 
@@ -280,6 +282,30 @@ export function outside_check(root, floor) {
       + 'json(\'<name>\'), bytes(\'<name>\')');
   }
   return { failures, drop: { [LIST_OUTSIDE]: listed.filter((name) => !found.names.includes(name)) }, count: found.names.length };
+}
+
+// The palette's source (assets/walk/palette.json) says what each range of its 256 numbers is for and who may write there: every range has
+// a name, a `for` and a `writer`, and the ranges cover 0 to 255, each number in one range (a number nobody can place is in a range named
+// `not placed`, never left out). The failures; none where the tree has no palette source.
+const PALETTE_FILE = 'assets/walk/palette.json';
+const range_numbers = (range) => range.spans.flatMap(([first, last]) => Array.from({ length: last - first + 1 }, (_, k) => first + k));
+const listed = (why, list) => (list.length > 0 ? [PALETTE_FILE + ': ' + why + ': ' + list.join(', ')] : []);
+
+export function palette_check(root) {
+  if (!existsSync(join(root, PALETTE_FILE))) return [];
+  const { ranges } = JSON.parse(readFileSync(join(root, PALETTE_FILE), 'utf8'));
+  const unsaid = ranges.flatMap((range) => ['name', 'for', 'writer'].filter((field) => !range[field])
+    .map((field) => PALETTE_FILE + ' range "' + range.name + '" has no `' + field + '`'));
+  const names_of = new Map();
+  for (const range of ranges) {
+    for (const number of range_numbers(range)) names_of.set(number, [...(names_of.get(number) ?? []), range.name]);
+  }
+  const all = Array.from({ length: PALETTE_NUMBERS }, (_, number) => number);
+  const twice = [...names_of].filter(([, names]) => names.length > 1).map(([number, names]) => number + ' (' + names.join(' and ') + ')');
+  return [...unsaid,
+    ...listed('numbers in no range (a number nobody can place goes in "not placed")', all.filter((number) => !names_of.has(number))),
+    ...listed('numbers in two ranges', twice),
+    ...listed('numbers outside 0 to 255', [...names_of.keys()].filter((number) => !all.includes(number)))];
 }
 
 // The old game's repository: MB_ORIGIN_GAME, else where the dev host keeps it. A path not there makes the origin half print SKIPPED.

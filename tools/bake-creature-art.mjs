@@ -1,7 +1,7 @@
 // Bakes the pictures of the kinds a region holds (REGION_KINDS_HOME: Loika, Tuikis, Untuva) from the reference's own signed tokens (the
 // art desk's: data/tokens.mjs SPECIES_ART idle and mini, STEP_ART step),
-// put on the 256-colour palette of baked/walk-art.json as they are: a colour the palette holds exactly keeps its number, a colour it lacks
-// (theirs, and the page's dusk-lit and night colours of them) takes a free
+// put on the 256-colour palette of assets/walk/palette.json as they are: a colour the palette holds exactly keeps its number, a colour
+// it lacks (theirs, and the page's dusk-lit and night colours of them) takes a free
 // number, and nothing is redrawn. One row a kind says where its 32 x 32 frames start, how many it has (1: the idle; 2: the idle and the
 // step), whether it has a 12 x 12 mini and whether its step is drawn 1 px higher.
 //   node tools/bake-creature-art.mjs --ref <reference tree> [--out baked]          write baked/creature-art.json
@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { free_slots } from '../parity/palette-free.mjs';
+import { table_read } from './art-source.mjs';
 import { REGION_KINDS_HOME } from '../src/data/species.mjs';
 
 const FORMAT = 2;
@@ -27,8 +28,7 @@ if (!options.ref) throw new Error('--ref <reference tree> is needed');
 const harness = await import(pathToFileURL(join(options.ref, 'prototypes/exploration/tests/page-harness.mjs')).href);
 const page = harness.makePage({ console: 'silent' });
 page.run('newWorld(1);');
-const walk = JSON.parse(readFileSync(join(options.out, 'walk-art.json'), 'utf8'));
-const palette = walk.palette;
+const palette = table_read(new URL('../', import.meta.url).pathname, 'walk/palette').tables['walk/palette'];
 const exact = new Map();
 palette.forEach((colour, i) => { if (i && colour && !exact.has(colour)) exact.set(colour, i); });
 const packed = (colour) => (colour ? (colour[0] << 16) | (colour[1] << 8) | colour[2] : -1);
@@ -73,13 +73,12 @@ const dusk_of = (k) => page_colours.dusk_lit[page_index_of.get(k)];
 const night_of = (k) => page_colours.rgb[page_colours.night[page_index_of.get(k)]];
 const wanted = new Set([...own, ...[...own].map(dusk_of), ...[...own].map(night_of),
   ...kinds.flatMap((k) => rgb_of(k.mini)).filter((packed) => packed >= 0)]);
-// The colours of theirs the palette lacks go to palette numbers nothing can draw and the pawn has not taken (still the tile set's own
-// colour there), so they are the signed file's exactly, and the dusk is the page's exactly.
+// The colours of theirs the palette lacks go to palette numbers nothing can draw and the explorer has not taken (the palette source's
+// ranges `kinds` and `free`: free_slots), so they are the signed file's exactly, and the dusk is the page's exactly.
 // They are written with the pictures and put on the palette when it loads: { index, colour }.
-const set_palette = JSON.parse(readFileSync(join(options.out, 'tiles', 'ninja-test.json'), 'utf8')).palette;
 // a number that holds one of their colours already (a free number can be one of their night colours)
 const in_use = new Set([...wanted].filter((k) => exact.has(k)).map((k) => exact.get(k)));
-const candidates = free_slots().filter((i) => i >= 48 && palette[i] === set_palette[i - 48] && !in_use.has(i));
+const candidates = free_slots().filter((i) => !in_use.has(i));
 // The baked light tables send every other number to a number of the palette (at night most colours go to 247 or 248): a candidate that is
 // such a target is on the view in the dark, so their colour must never take it.
 const light = JSON.parse(readFileSync(join(options.out, 'light.json'), 'utf8'));

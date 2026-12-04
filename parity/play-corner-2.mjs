@@ -27,7 +27,7 @@ if (stills) mkdirSync(stills, { recursive: true });
 
 const map = mapfile_new();
 mapfile_load(map, new Uint8Array(readFileSync(join(root, 'baked/land', SET_LAND_VERSION, 'seeds', String(SEED), 'map.bin'))));
-const palette = JSON.parse(readFileSync(join(root, 'baked/walk-art.json'), 'utf8')).palette;
+const palette = JSON.parse(readFileSync(join(root, 'assets/walk/palette.json'), 'utf8')).tables['walk/palette'];
 const colours = JSON.parse(readFileSync(join(root, 'baked/realm.json'), 'utf8')).colours;
 // the screen is 16-bit colour: both sides cut to 5, 6 and 5 bits
 const quant = (r, g, b) => [r >> 3, g >> 2, b >> 3].join();

@@ -1,5 +1,5 @@
 // Bakes the pictures the map draws from the pixel desk's signed PNGs into baked/map-art.json (format 1): each piece as palette numbers of
-// baked/walk-art.json with its width and height, 256 where a pixel is
+// assets/walk/palette.json with its width and height, 256 where a pixel is
 // clear (the other art files' mark for it), and `sources`: the sha256 of each source file, so a changed source is seen. A colour that is
 // not in the palette stops the bake: the desk's marks are drawn in the game's own colours.
 //   node tools/bake-map-art.mjs <signed.jsonl> <marks folder> <shas.txt> [<marks folder> <shas.txt> ...]
@@ -9,6 +9,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { png_decode } from './png.mjs';
+import { table_read } from './art-source.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const CLEAR = 256;
@@ -66,9 +67,9 @@ const [signed_path, ...runs] = process.argv.slice(2);
 if (!signed_path || runs.length === 0 || runs.length % 2 !== 0) {
   throw new Error('usage: node tools/bake-map-art.mjs <signed.jsonl> <marks folder> <shas.txt> [<marks folder> <shas.txt> ...]');
 }
-const palette = JSON.parse(readFileSync(join(ROOT, 'baked/walk-art.json'), 'utf8')).palette;
+const palette = table_read(ROOT, 'walk/palette').tables['walk/palette'];
 const out = { format: 1,
-  about: 'the pictures the map draws, palette numbers of baked/walk-art.json, 256 where clear (tools/bake-map-art.mjs, '
+  about: 'the pictures the map draws, palette numbers of assets/walk/palette.json, 256 where clear (tools/bake-map-art.mjs, '
     + 'from the pixel desk\'s marks)', sources: {}, pieces: {} };
 const signed = signed_of(signed_path);
 const folders = [];

@@ -32,7 +32,7 @@ let bad = 0;
 const say = (what, ok, got = '') => { if (!ok) bad += 1; console.log((ok ? 'ok   ' : 'FAIL ') + what + (ok ? '' : ' ' + got)); };
 if (stills) mkdirSync(stills, { recursive: true });
 
-const palette = JSON.parse(readFileSync(join(root, 'baked/walk-art.json'), 'utf8')).palette;
+const palette = JSON.parse(readFileSync(join(root, 'assets/walk/palette.json'), 'utf8')).tables['walk/palette'];
 const storm = JSON.parse(readFileSync(join(root, 'baked/light.json'), 'utf8')).storm;
 const cream = JSON.parse(readFileSync(join(root, 'baked/realm.json'), 'utf8')).colours.cream;
 const quantised = (rgb) => [rgb >> 19 & 31, rgb >> 10 & 63, rgb >> 3 & 31].join();

@@ -51,13 +51,9 @@ function pic_of(picture) {
   return pic(picture.w, picture.h, picture.pixels, picture.dx || 0, picture.dy || 0);
 }
 
-function walk_entries() {
-  const art = json('walk-art.json');
-  const out = [table(art.palette, 4)];
-  for (const frame of art.pawn.frames) out.push(pic(art.pawn.w, art.pawn.h, frame));
-  for (const k of ['full', 'bare', 'full_m', 'bare_m']) out.push(pic(art.bush.w, art.bush.h, art.bush[k]));
-  out.push(table(art.bush_mirror), pic(art.fruit.w, art.fruit.h, art.fruit.pixels));
-  return out;
+// The walk view's 256 colours as 0xRRGGBB: entry 0 of the walk pack, from its table source, which also says what each number is for.
+function walk_colours() {
+  return table_read(ROOT, 'walk/palette').tables['walk/palette'];
 }
 
 function creature_entries() {
@@ -70,10 +66,15 @@ function creature_entries() {
   return out;
 }
 
+// The walk pack: the explorer's frames are `exact` on the palette and the bush and the fruit the nearest colour, a clear pixel number 0.
+function walk_entries() {
+  return manifest_entries('walk', palette_of(walk_colours()));
+}
+
 // The look's and the effects' pictures are laid on the walk art's palette whole: its number 0 is the void colour of the outlines, and
 // a clear pixel is number 256, which is why those pictures are 2 bytes a pixel.
 function walk_palette() {
-  return palette_of(json('walk-art.json').palette, 256);
+  return palette_of(walk_colours(), 256);
 }
 
 function weather_entries() {
@@ -104,7 +105,7 @@ function manifest_entries(pack, palette, own_table = (colours) => table(colours,
 
 // The page's palette the props were baked against: the 48 core colours (the first 48 of the walk pack's) and the tile set's 208.
 function page_palette() {
-  const core = json('walk-art.json').palette.slice(0, 48);
+  const core = walk_colours().slice(0, 48);
   return palette_of([...core, ...json('tiles/ninja-test.json').palette]);
 }
 
@@ -133,7 +134,7 @@ function card_table(colours) {
 // The icons are laid on the walk pack's palette once the creature art has put its colours on it. The dark body of her icon is the page's
 // colour 0, held at the lowest number above 0 (142 today): the number follows the creature art and the picture keeps the colour.
 function probe_palette() {
-  const colours = json('walk-art.json').palette.slice();
+  const colours = walk_colours().slice();
   for (const extra of json('creature-art.json').palette_extra) colours[extra.index] = extra.colour;
   return palette_of(colours);
 }

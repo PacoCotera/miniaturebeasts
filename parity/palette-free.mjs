@@ -1,8 +1,23 @@
-// The palette numbers no baked place can put on the view, which a picture whose own colours the 256 do not hold can take: not in any frame of a tile or sprite the ground, decals, props and crowns of
-// any baked place use, not the amber of the marks round the faced tile, and not where a light table sends such a number. (Moved out of bake-art.mjs so the creatures' baker finds them the same way.)
-// Baking another place can use one: run the bakers again after it.
+// The palette numbers a colour that the 256 do not hold may take. The palette's source (assets/walk/palette.json) says which numbers those
+// are: its ranges `kinds` (the wild kinds' colours, which a baker takes again each run) and `free`. `undrawn_slots` finds them from the
+// baked places: no frame of a tile or sprite that the ground, decals, props and crowns of any baked place use, not the amber of the marks
+// round the faced tile, and not where a light table sends such a number. A test holds the source's free numbers to it, so a place baked
+// later that draws one fails there.
 import { readFileSync, readdirSync } from 'node:fs';
 import { COLOUR_AMBER } from '../src/data/walk.mjs';
+
+// The numbers of a range of the palette's source: its spans [first, last], each inclusive.
+export function range_numbers(palette_source, name) {
+  const range = palette_source.ranges.find((one) => one.name === name);
+  if (range === undefined) throw new Error('assets/walk/palette.json has no range "' + name + '"');
+  return range.spans.flatMap(([first, last]) => Array.from({ length: last - first + 1 }, (_, k) => first + k));
+}
+
+// The numbers a kind's colour may take, lowest first: the `kinds` range and the `free` one.
+export function free_slots() {
+  const source = JSON.parse(readFileSync(new URL('../assets/walk/palette.json', import.meta.url), 'utf8'));
+  return [...range_numbers(source, 'kinds'), ...range_numbers(source, 'free')].sort((one, other) => one - other);
+}
 
 // Marks the palette numbers a tile set's sprite holds, in every frame: its rows are records [skip, n, n numbers] ended by [0, 0].
 function sprite_mark(used, rle, s) {
@@ -19,8 +34,8 @@ function sprite_mark(used, rle, s) {
   }
 }
 
-export function free_slots() {
-  const tiles = new URL('../baked/tiles/', import.meta.url);
+export function undrawn_slots() {
+  const tiles =new URL('../baked/tiles/', import.meta.url);
   const set = JSON.parse(readFileSync(new URL('ninja-test.json', tiles), 'utf8'));
   const atlas = readFileSync(new URL('ninja-test.atlas48.bin', tiles));
   const sprite_atlas = readFileSync(new URL('ninja-test.sprites48.bin', tiles));
