@@ -78,13 +78,13 @@ test('the place offers the reference\'s 58 sites, in its order, and each Loika t
   haunts_doings(1, 8, d);
   assert.deepEqual([d.wary, d.drive, d.late], [50, 60, 0]);
   const hs = new Int16Array(SLOT_N);
-  assert.ok(haunts_on(1, 8, lv.cw.sites, d, 0, hs));
+  assert.ok(haunts_on(d, lv.cw.sites, 0, hs));
   assert.deepEqual([hs[SLOT_WATER], hs[SLOT_GRASS], hs[SLOT_THIRD], hs[SLOT_BED]].map(at), [[19, 24], [1, 20], [11, 12], [16, 2]]);
   assert.equal(lv.cw.sites.k[hs[SLOT_WATER]], SITE_REED);
   assert.ok(haunts_apart(lv.cw.sites, hs));
   haunts_doings(1, 9, d);
   assert.deepEqual([d.wary, d.drive, d.late], [0, 60, 50]);
-  assert.ok(haunts_on(1, 9, lv.cw.sites, d, 0, hs));
+  assert.ok(haunts_on(d, lv.cw.sites, 0, hs));
   assert.deepEqual([hs[SLOT_WATER], hs[SLOT_GRASS], hs[SLOT_THIRD], hs[SLOT_BED]].map(at), [[19, 24], [1, 20], [13, 1], [3, 5]]);
 });
 
@@ -97,8 +97,8 @@ test('every night draws her haunts again from the same seed: three apart, and th
     for (let night = 0; night <= 6; night++) {
       const a = new Int16Array(SLOT_N).fill(NO_SITE);
       const b = new Int16Array(SLOT_N).fill(NO_SITE);
-      assert.ok(haunts_on(1, lv.cw.loika_id[i], lv.cw.sites, d, night, a));
-      assert.ok(haunts_on(1, lv.cw.loika_id[i], lv.cw.sites, d, night, b));
+      assert.ok(haunts_on(d, lv.cw.sites, night, a));
+      assert.ok(haunts_on(d, lv.cw.sites, night, b));
       assert.deepEqual(Array.from(a), Array.from(b));
       for (let s = 0; s < SLOT_N; s++) assert.ok(a[s] >= 0 && a[s] < lv.cw.sites.n);
     }

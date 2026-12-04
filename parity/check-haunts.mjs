@@ -41,7 +41,7 @@ for (let i = 0; i < cw.loika_n; i++) {
   const per = [];
   for (let n = 0; n <= nights; n++) {
     const hs = new Int16Array(4);
-    if (!haunts_on(cw.seed, id, cw.sites, d, n, hs)) { per.push(null); continue; }
+    if (!haunts_on(d, cw.sites, n, hs)) { per.push(null); continue; }
     per.push(Array.from(hs).map((s) => (s < 0 ? null : [KIND[cw.sites.k[s]], cw.sites.x[s], cw.sites.y[s]])));
   }
   mine.loika[id] = { doings: [d.wary, d.drive, d.late], hs: per };

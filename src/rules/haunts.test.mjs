@@ -54,7 +54,7 @@ function tiles_of(sites, hs) {
 
 test('doings: the reference\'s own wary, drive and late of seed 1\'s Loikas 8 and 9 (parity/replays/loikas-s1-c29-walk.json)', () => {
   const d = doings_new();
-  assert.deepEqual(d, { wary: 0, drive: 0, late: 0 });
+  assert.deepEqual(d, { seed: 0, id: 0, wary: 0, drive: 0, late: 0 });
   haunts_doings(1, 8, d);
   assert.deepEqual([d.wary, d.drive, d.late], [50, 60, 0]);
   haunts_doings(1, 9, d);
@@ -96,12 +96,12 @@ test('(from creatures.test.mjs) the place of seed 1 cell 29 offers the reference
   const d = doings_new();
   haunts_doings(1, 8, d);
   const hs = new Int16Array(SLOT_N);
-  assert.ok(haunts_on(1, 8, lv.cw.sites, d, 0, hs));
+  assert.ok(haunts_on(d, lv.cw.sites, 0, hs));
   assert.deepEqual([hs[SLOT_WATER], hs[SLOT_GRASS], hs[SLOT_THIRD], hs[SLOT_BED]].map(at), [[19, 24], [1, 20], [11, 12], [16, 2]]);
   assert.equal(lv.cw.sites.k[hs[SLOT_WATER]], SITE_REED);
   assert.ok(haunts_apart(lv.cw.sites, hs));
   haunts_doings(1, 9, d);
-  assert.ok(haunts_on(1, 9, lv.cw.sites, d, 0, hs));
+  assert.ok(haunts_on(d, lv.cw.sites, 0, hs));
   assert.deepEqual([hs[SLOT_WATER], hs[SLOT_GRASS], hs[SLOT_THIRD], hs[SLOT_BED]].map(at), [[19, 24], [1, 20], [13, 1], [3, 5]]);
 });
 
@@ -113,8 +113,8 @@ test('(from creatures.test.mjs) every night draws her haunts again from the same
     for (let night = 0; night <= 6; night++) {
       const a = new Int16Array(SLOT_N).fill(NO_SITE);
       const b = new Int16Array(SLOT_N).fill(NO_SITE);
-      assert.ok(haunts_on(1, lv.cw.loika_id[i], lv.cw.sites, d, night, a));
-      assert.ok(haunts_on(1, lv.cw.loika_id[i], lv.cw.sites, d, night, b));
+      assert.ok(haunts_on(d, lv.cw.sites, night, a));
+      assert.ok(haunts_on(d, lv.cw.sites, night, b));
       assert.deepEqual(Array.from(a), Array.from(b));
       for (let s = 0; s < SLOT_N; s++) assert.ok(a[s] >= 0 && a[s] < lv.cw.sites.n);
     }
@@ -147,7 +147,7 @@ for (const [file, name] of RECORDINGS) {
       const d = doings_new();
       haunts_doings(doc.seed, c.id, d);
       const hs = new Int16Array(SLOT_N).fill(NO_SITE);
-      assert.equal(haunts_on(doc.seed, c.id, lv.cw.sites, d, 0, hs), 1);
+      assert.equal(haunts_on(d, lv.cw.sites, 0, hs), 1);
       assert.deepEqual(tiles_of(lv.cw.sites, hs), c.hs, 'Loika ' + c.id);
       assert.equal(haunts_apart(lv.cw.sites, hs), 1);   // the four are at least HAUNT_GAP from each other
     }
@@ -167,7 +167,7 @@ test('the later days of two Loika replays record the same haunts as night 0 (the
         const d = doings_new();
         haunts_doings(doc.seed, c.id, d);
         const hs = new Int16Array(SLOT_N).fill(NO_SITE);
-        assert.equal(haunts_on(doc.seed, c.id, lv.cw.sites, d, 0, hs), 1);
+        assert.equal(haunts_on(d, lv.cw.sites, 0, hs), 1);
         assert.deepEqual(tiles_of(lv.cw.sites, hs), c.hs, name + ' day ' + s.days + ' Loika ' + c.id);
         compared += 1;
       }
@@ -185,11 +185,11 @@ test('haunts_on is a pure walk: the same seed, id and night give the same four, 
     const id = lv.cw.loika_id[i];
     haunts_doings(1, id, d);
     const walked = new Int16Array(SLOT_N).fill(NO_SITE);
-    haunts_first(1, id, sites, d, walked);
+    haunts_first(d, sites, walked);
     for (let night = 1; night <= 5; night++) {
-      haunts_night(1, id, walked, sites, night);
+      haunts_night(d, walked, sites, night);
       const direct = new Int16Array(SLOT_N).fill(NO_SITE);
-      assert.equal(haunts_on(1, id, sites, d, night, direct), 1);
+      assert.equal(haunts_on(d, sites, night, direct), 1);
       assert.deepEqual(Array.from(direct), Array.from(walked), 'Loika ' + id + ' night ' + night);
     }
   }
@@ -204,10 +204,10 @@ test('haunts_night changes at most two of the three haunts and the bed now and t
     const id = lv.cw.loika_id[i];
     haunts_doings(1, id, d);
     const hs = new Int16Array(SLOT_N);
-    haunts_first(1, id, sites, d, hs);
+    haunts_first(d, sites, hs);
     for (let night = 1; night <= 12; night++) {
       const before = Array.from(hs);
-      haunts_night(1, id, hs, sites, night);
+      haunts_night(d, hs, sites, night);
       let changed = 0;
       for (let s = SLOT_WATER; s <= SLOT_THIRD; s++) if (hs[s] !== before[s]) changed += 1;
       assert.ok(changed <= 2, 'Loika ' + id + ' night ' + night);
@@ -221,30 +221,30 @@ test('haunts_night changes at most two of the three haunts and the bed now and t
 // -- edges of haunts_first on made-up lists ------------------------------------------------------------------
 
 test('haunts_first: a place with no site at all gives no haunts (0), and a place of one site holds all four there', () => {
-  const d = { wary: 0, drive: 100, late: 0 };
+  const d = { seed: 1, id: 8, wary: 0, drive: 100, late: 0 };
   const hs = new Int16Array(SLOT_N).fill(NO_SITE);
-  assert.equal(haunts_first(1, 8, sites_of([]), d, hs), 0);
-  assert.equal(haunts_on(1, 8, sites_of([]), d, 3, hs), 0);
+  assert.equal(haunts_first(d, sites_of([]), hs), 0);
+  assert.equal(haunts_on(d, sites_of([]), 3, hs), 0);
   const one = sites_of([[SITE_REED, 5, 5]]);
-  assert.equal(haunts_first(1, 8, one, d, hs), 1);
+  assert.equal(haunts_first(d, one, hs), 1);
   assert.deepEqual(Array.from(hs), [0, 0, 0, 0]);
   assert.equal(haunts_apart(one, hs), 0);   // all four on one site are nearer than HAUNT_GAP
 });
 
 test('haunts_first: water is a reed before a shore; with no reed a shore; with neither, any real site', () => {
-  const d = { wary: 0, drive: 100, late: 0 };
+  const d = { seed: 1, id: 3, wary: 0, drive: 100, late: 0 };
   const hs = new Int16Array(SLOT_N);
   const reed = sites_of([[SITE_SHORE, 1, 1], [SITE_REED, 9, 1], [SITE_SWEEP, 1, 9], [SITE_GROVE, 9, 9]]);
-  haunts_first(1, 3, reed, d, hs);
+  haunts_first(d, reed, hs);
   assert.equal(hs[SLOT_WATER], 1);
   const shore = sites_of([[SITE_SHORE, 1, 1], [SITE_SWEEP, 1, 9], [SITE_GROVE, 9, 9]]);
-  haunts_first(1, 3, shore, d, hs);
+  haunts_first(d, shore, hs);
   assert.equal(hs[SLOT_WATER], 0);
   const dry = sites_of([[SITE_GROVE, 1, 1], [SITE_SWEEP, 1, 9], [SITE_OUTCROP, 9, 9]]);
-  haunts_first(1, 3, dry, d, hs);
+  haunts_first(d, dry, hs);
   assert.ok([0, 1, 2].includes(hs[SLOT_WATER]));
   const land_only = sites_of([[SITE_LAND, 1, 1], [SITE_LAND, 9, 9]]);
-  assert.equal(haunts_first(1, 3, land_only, d, hs), 0);   // plain land is no water and no real site
+  assert.equal(haunts_first(d, land_only, hs), 0);   // plain land is no water and no real site
 });
 
 test('haunts_first: the grass slot takes a sweep, the third a grove, a wary one an outcrop when the place has one, and the bed is a grove or sweep, a hollow first', () => {
@@ -253,8 +253,8 @@ test('haunts_first: the grass slot takes a sweep, the third a grove, a wary one 
   for (let id = 0; id < 12; id++) {
     const bold = new Int16Array(SLOT_N);
     const wary = new Int16Array(SLOT_N);
-    haunts_first(1, id, sites, { wary: 0, drive: 100, late: 0 }, bold);
-    haunts_first(1, id, sites, { wary: 100, drive: 100, late: 0 }, wary);
+    haunts_first({ seed: 1, id: id, wary: 0, drive: 100, late: 0 }, sites, bold);
+    haunts_first({ seed: 1, id: id, wary: 100, drive: 100, late: 0 }, sites, wary);
     assert.equal(sites.k[bold[SLOT_WATER]], SITE_REED);
     assert.equal(sites.k[bold[SLOT_GRASS]], SITE_SWEEP);
     assert.equal(sites.k[bold[SLOT_THIRD]], SITE_GROVE);
@@ -266,7 +266,7 @@ test('haunts_first: the grass slot takes a sweep, the third a grove, a wary one 
   let hollow_beds = 0;
   for (let id = 0; id < 12; id++) {
     const hs = new Int16Array(SLOT_N);
-    haunts_first(1, id, hollows, { wary: 0, drive: 100, late: 0 }, hs);
+    haunts_first({ seed: 1, id: id, wary: 0, drive: 100, late: 0 }, hollows, hs);
     if (hollows.hollow[hs[SLOT_BED]]) hollow_beds += 1;
     else assert.ok(hollows.hollow[hs[SLOT_GRASS]] || hollows.hollow[hs[SLOT_THIRD]] || hollows.k[hs[SLOT_BED]] === SITE_LAND, 'a non-hollow bed only when both hollows are taken as haunts');
   }
@@ -279,8 +279,8 @@ test('haunts_first: a restless one takes the far sites of a kind, a homebody the
   for (let id = 0; id < 12; id++) {
     const far = new Int16Array(SLOT_N);
     const near = new Int16Array(SLOT_N);
-    haunts_first(1, id, sites, { wary: 0, drive: 140, late: 0 }, far);
-    haunts_first(1, id, sites, { wary: 0, drive: 60, late: 0 }, near);
+    haunts_first({ seed: 1, id: id, wary: 0, drive: 140, late: 0 }, sites, far);
+    haunts_first({ seed: 1, id: id, wary: 0, drive: 60, late: 0 }, sites, near);
     assert.ok(far[SLOT_GRASS] >= 3, 'restless: the farther half (' + far[SLOT_GRASS] + ')');
     assert.ok(near[SLOT_GRASS] <= 2, 'homebody: the nearer half (' + near[SLOT_GRASS] + ')');
   }

@@ -305,7 +305,8 @@ function has_front_spot(lv, reached, sx, sy) {
 function has_side_spot(lv, reached, sx, sy) {
   for (let ahead = SPOT_MIN; ahead <= SPOT_MAX; ahead++) {
     for (let k = 0; k < 3; k++) {
-      if (can_stand_site(lv, reached, sx - ahead, sy + SPOT_OFFSETS[k]) || can_stand_site(lv, reached, sx + ahead, sy + SPOT_OFFSETS[k])) return 1;
+      const row = sy + SPOT_OFFSETS[k];
+      if (can_stand_site(lv, reached, sx - ahead, row) || can_stand_site(lv, reached, sx + ahead, row)) return 1;
     }
   }
   return 0;

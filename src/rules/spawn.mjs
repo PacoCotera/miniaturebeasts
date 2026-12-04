@@ -223,7 +223,7 @@ function haunts_drawn(game, level, id) {
   const cw = level.cw;
   haunts_doings(cw.seed, id, DOINGS);
   HAUNTS.fill(NO_SITE);
-  return haunts_on(cw.seed, id, cw.sites, DOINGS, game.days, HAUNTS) ? 1 : haunts_none();
+  return haunts_on(DOINGS, cw.sites, game.days, HAUNTS) ? 1 : haunts_none();
 }
 
 // The stand tile of the haunt her routine keeps at part of day `rt` (HAUNTS and DOINGS drawn), or -1 when none can be stood at.
@@ -285,7 +285,7 @@ function spawn_take_list(game, level) {
     haunts_doings(cw.seed, place.cr_id[i], DOINGS);
     game_cr_doings(game, i, DOINGS.wary, DOINGS.drive, DOINGS.late);
     HAUNTS.fill(NO_SITE);
-    if (!haunts_on(cw.seed, place.cr_id[i], cw.sites, DOINGS, game.days, HAUNTS)) HAUNTS.fill(NO_SITE);
+    if (!haunts_on(DOINGS, cw.sites, game.days, HAUNTS)) HAUNTS.fill(NO_SITE);
     haunts_saved(place, cw.sites, i);
     for (let slot = 0; slot < SLOT_N; slot++) game_cr_haunts(game, i, slot, HAUNTS[slot]);
   }

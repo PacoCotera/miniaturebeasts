@@ -157,7 +157,7 @@ function wake_here(game, lv, creature) {
   const doings = doings_new();
   haunts_doings(cw.seed, creature.id, doings);
   const hs = new Int16Array(SLOT_N);
-  if (!haunts_on(cw.seed, creature.id, cw.sites, doings, game.days, hs)) return;
+  if (!haunts_on(doings, cw.sites, game.days, hs)) return;
   creature.wary = doings.wary;
   creature.drive = doings.drive;
   creature.late = doings.late;
