@@ -16,49 +16,49 @@ export function fruit_new() {
 }
 
 // A fruit comes to lie on tile (x, y), with the place's next id. Returns 1, or 0 when the place has no room (nothing changes).
-export function fruit_add(f, x, y, put) {
-  if (f.n >= FRUIT_PLACE_MAX) return 0;
-  f.x[f.n] = x;
-  f.y[f.n] = y;
-  f.id[f.n] = f.next;
-  f.put[f.n] = put;
-  f.next += 1;
-  f.n += 1;
+export function fruit_add(fruit, x, y, put) {
+  if (fruit.n >= FRUIT_PLACE_MAX) return 0;
+  fruit.x[fruit.n] = x;
+  fruit.y[fruit.n] = y;
+  fruit.id[fruit.n] = fruit.next;
+  fruit.put[fruit.n] = put;
+  fruit.next += 1;
+  fruit.n += 1;
   return 1;
 }
 
 // The fruit at place `at` of the list leaves the ground; the ones after it move up, so the order of lying stays.
-export function fruit_remove(f, at) {
-  for (let i = at; i < f.n - 1; i++) {
-    f.x[i] = f.x[i + 1];
-    f.y[i] = f.y[i + 1];
-    f.id[i] = f.id[i + 1];
-    f.put[i] = f.put[i + 1];
+export function fruit_remove(fruit, at) {
+  for (let i = at; i < fruit.n - 1; i++) {
+    fruit.x[i] = fruit.x[i + 1];
+    fruit.y[i] = fruit.y[i + 1];
+    fruit.id[i] = fruit.id[i + 1];
+    fruit.put[i] = fruit.put[i + 1];
   }
-  f.n -= 1;
-  f.x[f.n] = 0;   // the vacated place is cleared, so two lists that hold the same fruit are the same bytes
-  f.y[f.n] = 0;
-  f.id[f.n] = 0;
-  f.put[f.n] = 0;
+  fruit.n -= 1;
+  fruit.x[fruit.n] = 0;   // the vacated place is cleared, so two lists that hold the same fruit are the same bytes
+  fruit.y[fruit.n] = 0;
+  fruit.id[fruit.n] = 0;
+  fruit.put[fruit.n] = 0;
 }
 
 // A fruit taken up from a save keeps its own id (restore-fruit.mjs); the next id is set apart (fruit_set_next).
-export function fruit_load(f, x, y, id, put) {
-  if (f.n >= FRUIT_PLACE_MAX) return 0;
-  f.x[f.n] = x;
-  f.y[f.n] = y;
-  f.id[f.n] = id;
-  f.put[f.n] = put;
-  f.n += 1;
+export function fruit_load(fruit, x, y, id, put) {
+  if (fruit.n >= FRUIT_PLACE_MAX) return 0;
+  fruit.x[fruit.n] = x;
+  fruit.y[fruit.n] = y;
+  fruit.id[fruit.n] = id;
+  fruit.put[fruit.n] = put;
+  fruit.n += 1;
   return 1;
 }
 
-export function fruit_set_next(f, next) {
-  f.next = next;
+export function fruit_set_next(fruit, next) {
+  fruit.next = next;
 }
 
 // Queries: read-only. The fruit on tile (x, y) as its place in the list, or -1.
-export function fruit_at(f, x, y) {
-  for (let i = 0; i < f.n; i++) if (f.x[i] === x && f.y[i] === y) return i;
+export function fruit_at(fruit, x, y) {
+  for (let i = 0; i < fruit.n; i++) if (fruit.x[i] === x && fruit.y[i] === y) return i;
   return -1;
 }

@@ -65,190 +65,190 @@ export function dock_new() {
   };
 }
 
-export function dock_set_seated(d, seated) {
-  d.seated = seated;
+export function dock_set_seated(dock, seated) {
+  dock.seated = seated;
 }
 
-export function dock_set_said(d, said) {
-  d.said = said;
+export function dock_set_said(dock, said) {
+  dock.said = said;
 }
 
-export function dock_set_dock_seen(d, n) {
-  d.dock_seen = n;
+export function dock_set_dock_seen(dock, count) {
+  dock.dock_seen = count;
 }
 
-export function dock_set_carry_seen(d, seq) {
-  d.carry_seen = seq;
+export function dock_set_carry_seen(dock, seq) {
+  dock.carry_seen = seq;
 }
 
 // A pod the Station returned waits to be buried: `ret` is its number, taken in from now on.
-export function dock_pend_put(d, ret, sp, ground, gs, cell, shed) {
-  const at = d.pend_n;
-  d.pend_ret[at] = ret;
-  d.pend_sp[at] = sp;
-  d.pend_ground[at] = ground;
-  d.pend_gs[at] = gs;
-  d.pend_cell[at] = cell;
-  d.pend_shed[at] = shed;
-  d.pend_n += 1;
-  d.ret_seen = ret;
+export function dock_pend_put(dock, ret, sp, ground, gs, cell, shed) {
+  const at = dock.pend_n;
+  dock.pend_ret[at] = ret;
+  dock.pend_sp[at] = sp;
+  dock.pend_ground[at] = ground;
+  dock.pend_gs[at] = gs;
+  dock.pend_cell[at] = cell;
+  dock.pend_shed[at] = shed;
+  dock.pend_n += 1;
+  dock.ret_seen = ret;
 }
 
 // A number the Station gave a returned pod is taken in without a pod to wait (its place is none the game holds): it is not asked again.
-export function dock_set_ret_seen(d, ret) {
-  d.ret_seen = ret;
+export function dock_set_ret_seen(dock, ret) {
+  dock.ret_seen = ret;
 }
 
 // The pod waiting at place `at` was buried; the ones after it move up.
-export function dock_pend_remove(d, at) {
-  for (let i = at; i < d.pend_n - 1; i++) {
-    d.pend_ret[i] = d.pend_ret[i + 1];
-    d.pend_sp[i] = d.pend_sp[i + 1];
-    d.pend_ground[i] = d.pend_ground[i + 1];
-    d.pend_gs[i] = d.pend_gs[i + 1];
-    d.pend_cell[i] = d.pend_cell[i + 1];
-    d.pend_shed[i] = d.pend_shed[i + 1];
+export function dock_pend_remove(dock, at) {
+  for (let i = at; i < dock.pend_n - 1; i++) {
+    dock.pend_ret[i] = dock.pend_ret[i + 1];
+    dock.pend_sp[i] = dock.pend_sp[i + 1];
+    dock.pend_ground[i] = dock.pend_ground[i + 1];
+    dock.pend_gs[i] = dock.pend_gs[i + 1];
+    dock.pend_cell[i] = dock.pend_cell[i + 1];
+    dock.pend_shed[i] = dock.pend_shed[i + 1];
   }
-  d.pend_n -= 1;
+  dock.pend_n -= 1;
 }
 
 // The Station's Probe number taken, with its tier and plates.
-export function dock_set_probe(d, seq, tier, shield) {
-  d.probe_seen = seq;
-  d.tier = tier;
-  d.shield = shield;
+export function dock_set_probe(dock, seq, tier, shield) {
+  dock.probe_seen = seq;
+  dock.tier = tier;
+  dock.shield = shield;
 }
 
 // An expedition sets out with the Probe as it is: its plates and its most.
-export function dock_set_out(d, shield, smax) {
-  d.shield = shield;
-  d.exp_shield = shield;
-  d.exp_smax = smax;
+export function dock_set_out(dock, shield, smax) {
+  dock.shield = shield;
+  dock.exp_shield = shield;
+  dock.exp_smax = smax;
 }
 
 // The Station mended the expedition's Shield.
 // The expedition broke: the Probe has no plates between expeditions until the cradle mends it (the reference's `S.shield = 0`).
-export function dock_set_shield(d, shield) {
-  d.shield = shield;
+export function dock_set_shield(dock, shield) {
+  dock.shield = shield;
 }
 
-export function dock_set_exp_shield(d, shield) {
-  d.exp_shield = shield;
+export function dock_set_exp_shield(dock, shield) {
+  dock.exp_shield = shield;
 }
 
-export function dock_set_lead(d, id) {
-  d.lead = id;
+export function dock_set_lead(dock, id) {
+  dock.lead = id;
 }
 
-export function dock_known_add(d, sp) {
-  d.known[d.known_n] = sp;
-  d.known_n += 1;
+export function dock_known_add(dock, sp) {
+  dock.known[dock.known_n] = sp;
+  dock.known_n += 1;
 }
 
 // A mibi comes home to the Companion's list, with the numbers it arrived with (dock_mibi_set puts the rest).
-export function dock_mibi_add(d, id, sp, from) {
-  const at = d.mibi_n;
-  d.mibi_id[at] = id;
-  d.mibi_sp[at] = sp;
-  d.mibi_from[at] = from;
-  d.mibi_born[at] = 0;
-  d.mibi_grow_at[at] = 0;
-  d.mibi_since[at] = 0;
-  d.mibi_since_floor[at] = 0;
-  d.mibi_bonded[at] = 0;
-  d.mibi_released[at] = 0;
-  d.mibi_name.fill(0, at * NAME_ROW, at * NAME_ROW + NAME_ROW);
-  d.mibi_n += 1;
+export function dock_mibi_add(dock, id, sp, from) {
+  const at = dock.mibi_n;
+  dock.mibi_id[at] = id;
+  dock.mibi_sp[at] = sp;
+  dock.mibi_from[at] = from;
+  dock.mibi_born[at] = 0;
+  dock.mibi_grow_at[at] = 0;
+  dock.mibi_since[at] = 0;
+  dock.mibi_since_floor[at] = 0;
+  dock.mibi_bonded[at] = 0;
+  dock.mibi_released[at] = 0;
+  dock.mibi_name.fill(0, at * NAME_ROW, at * NAME_ROW + NAME_ROW);
+  dock.mibi_n += 1;
   return at;
 }
 
 // What the Station says of a mibi at each dock: its name, its birth, its growing time, since when it is the player's, and a bond (a bond is for good: it is only ever set).
-export function dock_mibi_set(d, at, born, grow_at, since, since_floor, bonded, name, name_at) {
-  d.mibi_born[at] = born;
-  if (grow_at > 0) d.mibi_grow_at[at] = grow_at;
-  d.mibi_since[at] = since;
-  d.mibi_since_floor[at] = since_floor;
-  if (bonded) d.mibi_bonded[at] = 1;
+export function dock_mibi_set(dock, at, born, grow_at, since, since_floor, bonded, name, name_at) {
+  dock.mibi_born[at] = born;
+  if (grow_at > 0) dock.mibi_grow_at[at] = grow_at;
+  dock.mibi_since[at] = since;
+  dock.mibi_since_floor[at] = since_floor;
+  if (bonded) dock.mibi_bonded[at] = 1;
   const row = at * NAME_ROW;
-  for (let k = 0; k < NAME_MAX; k++) d.mibi_name[row + k] = name[name_at * NAME_ROW + k];
-  d.mibi_name[row + NAME_MAX] = 0;
+  for (let k = 0; k < NAME_MAX; k++) dock.mibi_name[row + k] = name[name_at * NAME_ROW + k];
+  dock.mibi_name[row + NAME_MAX] = 0;
 }
 
 // The Station has released it: from now the Companion treats it as gone.
-export function dock_mibi_release(d, at) {
-  d.mibi_released[at] = 1;
+export function dock_mibi_release(dock, at) {
+  dock.mibi_released[at] = 1;
 }
 
-export function dock_carry_add(d, id) {
-  d.carried[d.carried_n] = id;
-  d.carried_n += 1;
+export function dock_carry_add(dock, id) {
+  dock.carried[dock.carried_n] = id;
+  dock.carried_n += 1;
 }
 
 // The mibi at place `at` of the carried list stays home; the ones after it move up.
-export function dock_carry_remove(d, at) {
-  for (let i = at; i < d.carried_n - 1; i++) d.carried[i] = d.carried[i + 1];
-  d.carried_n -= 1;
+export function dock_carry_remove(dock, at) {
+  for (let i = at; i < dock.carried_n - 1; i++) dock.carried[i] = dock.carried[i + 1];
+  dock.carried_n -= 1;
 }
 
 // A refusal is kept; only the last REFUSED_MAX stay.
-export function dock_refused_put(d, seq, id, why) {
-  if (d.refused_n >= REFUSED_MAX) {
+export function dock_refused_put(dock, seq, id, why) {
+  if (dock.refused_n >= REFUSED_MAX) {
     for (let i = 0; i < REFUSED_MAX - 1; i++) {
-      d.refused_seq[i] = d.refused_seq[i + 1];
-      d.refused_id[i] = d.refused_id[i + 1];
-      d.refused_why[i] = d.refused_why[i + 1];
+      dock.refused_seq[i] = dock.refused_seq[i + 1];
+      dock.refused_id[i] = dock.refused_id[i + 1];
+      dock.refused_why[i] = dock.refused_why[i + 1];
     }
-    d.refused_n = REFUSED_MAX - 1;
+    dock.refused_n = REFUSED_MAX - 1;
   }
-  d.refused_seq[d.refused_n] = seq;
-  d.refused_id[d.refused_n] = id;
-  d.refused_why[d.refused_n] = why;
-  d.refused_n += 1;
+  dock.refused_seq[dock.refused_n] = seq;
+  dock.refused_id[dock.refused_n] = id;
+  dock.refused_why[dock.refused_n] = why;
+  dock.refused_n += 1;
 }
 
 // A trip made at the end of an expedition that explored (the oldest goes when the list is full).
-export function dock_trip_put(d, num, places, storm) {
-  if (d.trip_n >= TRIP_MAX) {
-    for (let i = 0; i < TRIP_MAX - 1; i++) trip_move(d, i, i + 1);
-    d.trip_n = TRIP_MAX - 1;
+export function dock_trip_put(dock, num, places, storm) {
+  if (dock.trip_n >= TRIP_MAX) {
+    for (let i = 0; i < TRIP_MAX - 1; i++) trip_move(dock, i, i + 1);
+    dock.trip_n = TRIP_MAX - 1;
   }
-  const at = d.trip_n;
-  d.trip_num[at] = num;
-  d.trip_partner[at] = -1;
-  d.trip_places[at] = places;
-  d.trip_storm[at] = storm;
-  d.trip_carried_n[at] = d.carried_n;
-  for (let k = 0; k < CARRY_MAX; k++) d.trip_carried[at * CARRY_MAX + k] = k < d.carried_n ? d.carried[k] : 0;
-  d.trip_n += 1;
+  const at = dock.trip_n;
+  dock.trip_num[at] = num;
+  dock.trip_partner[at] = -1;
+  dock.trip_places[at] = places;
+  dock.trip_storm[at] = storm;
+  dock.trip_carried_n[at] = dock.carried_n;
+  for (let k = 0; k < CARRY_MAX; k++) dock.trip_carried[at * CARRY_MAX + k] = k < dock.carried_n ? dock.carried[k] : 0;
+  dock.trip_n += 1;
 }
 
-function trip_move(d, to, from) {
-  d.trip_num[to] = d.trip_num[from];
-  d.trip_partner[to] = d.trip_partner[from];
-  d.trip_places[to] = d.trip_places[from];
-  d.trip_storm[to] = d.trip_storm[from];
-  d.trip_carried_n[to] = d.trip_carried_n[from];
-  for (let k = 0; k < CARRY_MAX; k++) d.trip_carried[to * CARRY_MAX + k] = d.trip_carried[from * CARRY_MAX + k];
+function trip_move(dock, to, from) {
+  dock.trip_num[to] = dock.trip_num[from];
+  dock.trip_partner[to] = dock.trip_partner[from];
+  dock.trip_places[to] = dock.trip_places[from];
+  dock.trip_storm[to] = dock.trip_storm[from];
+  dock.trip_carried_n[to] = dock.trip_carried_n[from];
+  for (let k = 0; k < CARRY_MAX; k++) dock.trip_carried[to * CARRY_MAX + k] = dock.trip_carried[from * CARRY_MAX + k];
 }
 
 // The trips were handed to the Station's adapter, which keeps them: none waits any more.
-export function dock_trips_handed(d) {
-  d.trip_n = 0;
+export function dock_trips_handed(dock) {
+  dock.trip_n = 0;
 }
 
 // Queries: read-only.
-export function dock_mibi_find(d, id) {
-  for (let i = 0; i < d.mibi_n; i++) if (d.mibi_id[i] === id) return i;
+export function dock_mibi_find(dock, id) {
+  for (let i = 0; i < dock.mibi_n; i++) if (dock.mibi_id[i] === id) return i;
   return -1;
 }
 
-export function dock_carried_find(d, id) {
-  for (let i = 0; i < d.carried_n; i++) if (d.carried[i] === id) return i;
+export function dock_carried_find(dock, id) {
+  for (let i = 0; i < dock.carried_n; i++) if (dock.carried[i] === id) return i;
   return -1;
 }
 
-export function dock_known_has(d, sp) {
-  for (let i = 0; i < d.known_n; i++) if (d.known[i] === sp) return 1;
+export function dock_known_has(dock, sp) {
+  for (let i = 0; i < dock.known_n; i++) if (dock.known[i] === sp) return 1;
   return 0;
 }
 
@@ -296,48 +296,48 @@ export function dock_out_new() {
 }
 
 // dock_out says what d, the bay b, the trip record t and the expedition's number n say now; `shield` is the Probe's plates as they stand (the expedition's own while one runs). The one writer of dock_out.
-export function dock_out_fill(out, d, b, t, exp_n, shield, names) {
+export function dock_out_fill(out, dock, bay, trip, exp_n, shield, names) {
   out.ver = DOCK_VER;
   out.names.set(names);
-  out.seed = t.seed;
-  out.turn = t.turn;
+  out.seed = trip.seed;
+  out.turn = trip.turn;
   out.exp_n = exp_n;
-  out.dock_seen = d.dock_seen;
-  out.probe_seen = d.probe_seen;
-  out.carry_seen = d.carry_seen;
-  out.ret_seen = d.ret_seen;
-  out.tier = d.tier;
+  out.dock_seen = dock.dock_seen;
+  out.probe_seen = dock.probe_seen;
+  out.carry_seen = dock.carry_seen;
+  out.ret_seen = dock.ret_seen;
+  out.tier = dock.tier;
   out.shield = shield;
-  out.smax = TIER_SHIELD[d.tier];
-  bay_copy(out.bay, b);
-  out.care_n = d.mibi_n;
-  for (let i = 0; i < d.mibi_n; i++) {
-    out.care_id[i] = d.mibi_id[i];
+  out.smax = TIER_SHIELD[dock.tier];
+  bay_copy(out.bay, bay);
+  out.care_n = dock.mibi_n;
+  for (let i = 0; i < dock.mibi_n; i++) {
+    out.care_id[i] = dock.mibi_id[i];
     out.care_outings[i] = 0;
     out.care_notches[i] = 0;
     out.care_plays[i] = 0;
     out.care_grown[i] = CARE_NO_GROWN;
-    out.care_bonded[i] = d.mibi_bonded[i];
+    out.care_bonded[i] = dock.mibi_bonded[i];
     out.care_mem[i] = CARE_NO_MEM;
     out.care_habits[i] = 0;
   }
-  out.carried_n = d.carried_n;
-  for (let i = 0; i < CARRY_MAX; i++) out.carried[i] = i < d.carried_n ? d.carried[i] : 0;
-  out.lead = d.lead;
-  out.refused_n = d.refused_n;
+  out.carried_n = dock.carried_n;
+  for (let i = 0; i < CARRY_MAX; i++) out.carried[i] = i < dock.carried_n ? dock.carried[i] : 0;
+  out.lead = dock.lead;
+  out.refused_n = dock.refused_n;
   for (let i = 0; i < REFUSED_MAX; i++) {
-    out.refused_seq[i] = i < d.refused_n ? d.refused_seq[i] : 0;
-    out.refused_id[i] = i < d.refused_n ? d.refused_id[i] : 0;
-    out.refused_why[i] = i < d.refused_n ? d.refused_why[i] : 0;
+    out.refused_seq[i] = i < dock.refused_n ? dock.refused_seq[i] : 0;
+    out.refused_id[i] = i < dock.refused_n ? dock.refused_id[i] : 0;
+    out.refused_why[i] = i < dock.refused_n ? dock.refused_why[i] : 0;
   }
-  out.trip_n = d.trip_n;
-  for (let i = 0; i < d.trip_n; i++) {
-    out.trip_num[i] = d.trip_num[i];
-    out.trip_partner[i] = d.trip_partner[i];
-    out.trip_places[i] = d.trip_places[i];
-    out.trip_storm[i] = d.trip_storm[i];
-    out.trip_carried_n[i] = d.trip_carried_n[i];
-    for (let k = 0; k < CARRY_MAX; k++) out.trip_carried[i * CARRY_MAX + k] = d.trip_carried[i * CARRY_MAX + k];
+  out.trip_n = dock.trip_n;
+  for (let i = 0; i < dock.trip_n; i++) {
+    out.trip_num[i] = dock.trip_num[i];
+    out.trip_partner[i] = dock.trip_partner[i];
+    out.trip_places[i] = dock.trip_places[i];
+    out.trip_storm[i] = dock.trip_storm[i];
+    out.trip_carried_n[i] = dock.trip_carried_n[i];
+    for (let k = 0; k < CARRY_MAX; k++) out.trip_carried[i * CARRY_MAX + k] = dock.trip_carried[i * CARRY_MAX + k];
   }
 }
 

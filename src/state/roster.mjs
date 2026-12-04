@@ -19,52 +19,52 @@ export function roster_new() {
 }
 
 // The list taken from the save's record (its cr_* fields).
-export function roster_set(r, rec) {
-  r.n = rec.cr_count;
-  for (let i = 0; i < r.n; i++) {
-    r.id[i] = rec.cr_id[i];
-    r.sp[i] = rec.cr_sp[i];
-    r.cell[i] = rec.cr_cell[i];
-    r.cv[i] = rec.cr_cv[i] !== 0 ? 1 : 0;
-    r.b[i] = rec.cr_b[i];
-    r.s[i] = rec.cr_s[i];
-    r.young[i] = rec.cr_young[i];
+export function roster_set(roster, rec) {
+  roster.n = rec.cr_count;
+  for (let i = 0; i < roster.n; i++) {
+    roster.id[i] = rec.cr_id[i];
+    roster.sp[i] = rec.cr_sp[i];
+    roster.cell[i] = rec.cr_cell[i];
+    roster.cv[i] = rec.cr_cv[i] !== 0 ? 1 : 0;
+    roster.b[i] = rec.cr_b[i];
+    roster.s[i] = rec.cr_s[i];
+    roster.young[i] = rec.cr_young[i];
   }
 }
 
 // The list of a new game: the realm's own (store/roam.mjs roam_load put it in the realm record, fields in the order of ROAM_FIELDS: id,
 // kind, cell, in a cave, bold, s, young).
-export function roster_from_realm(r, realm) {
-  r.n = realm.roam_n;
-  for (let i = 0; i < r.n; i++) {
+export function roster_from_realm(roster, realm) {
+  roster.n = realm.roam_n;
+  for (let i = 0; i < roster.n; i++) {
     const k = i * 7;
-    r.id[i] = realm.roam_cr[k];
-    r.sp[i] = realm.roam_cr[k + 1];
-    r.cell[i] = realm.roam_cr[k + 2];
-    r.cv[i] = realm.roam_cr[k + 3];
-    r.b[i] = realm.roam_cr[k + 4];
-    r.s[i] = realm.roam_cr[k + 5];
-    r.young[i] = realm.roam_cr[k + 6];
+    roster.id[i] = realm.roam_cr[k];
+    roster.sp[i] = realm.roam_cr[k + 1];
+    roster.cell[i] = realm.roam_cr[k + 2];
+    roster.cv[i] = realm.roam_cr[k + 3];
+    roster.b[i] = realm.roam_cr[k + 4];
+    roster.s[i] = realm.roam_cr[k + 5];
+    roster.young[i] = realm.roam_cr[k + 6];
   }
 }
 
 // The kind of each creature the realm lists, by its id, into `kinds` (ID_MAX of them): what a sample of hers is the kind of.
 // An id the list does not hold keeps what `kinds` had.
-export function roster_kinds(r, kinds) {
-  for (let i = 0; i < r.n; i++) if (r.id[i] < ID_MAX) kinds[r.id[i]] = r.sp[i];
+export function roster_kinds(roster, kinds) {
+  for (let i = 0; i < roster.n; i++) if (roster.id[i] < ID_MAX) kinds[roster.id[i]] = roster.sp[i];
 }
 
 // The list written into the save's record.
-export function roster_write(rec, r) {
-  rec.cr_count = r.n;
-  for (let i = 0; i < r.n; i++) {
-    rec.cr_id[i] = r.id[i];
-    rec.cr_sp[i] = r.sp[i];
-    rec.cr_cell[i] = r.cell[i];
-    rec.cr_cv[i] = r.cv[i];
-    rec.cr_b[i] = r.b[i];
-    rec.cr_s[i] = r.s[i];
-    rec.cr_young[i] = r.young[i];
+export function roster_write(rec, roster) {
+  rec.cr_count = roster.n;
+  for (let i = 0; i < roster.n; i++) {
+    rec.cr_id[i] = roster.id[i];
+    rec.cr_sp[i] = roster.sp[i];
+    rec.cr_cell[i] = roster.cell[i];
+    rec.cr_cv[i] = roster.cv[i];
+    rec.cr_b[i] = roster.b[i];
+    rec.cr_s[i] = roster.s[i];
+    rec.cr_young[i] = roster.young[i];
   }
 }
 
@@ -80,11 +80,11 @@ export function roster_shed(roster, i, exp) {
 }
 
 // Creature i roams to `cell` (the reference's `w.c = pick`).
-export function roster_move(r, i, cell) {
-  r.cell[i] = cell;
+export function roster_move(roster, i, cell) {
+  roster.cell[i] = cell;
 }
 
 // Creature i goes into the cell's cave (1) or comes out (0).
-export function roster_cave(r, i, cv) {
-  r.cv[i] = cv;
+export function roster_cave(roster, i, cv) {
+  roster.cv[i] = cv;
 }

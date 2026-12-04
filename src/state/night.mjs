@@ -46,56 +46,56 @@ export function night_new() {
 
 // Has the creature with this realm id been met and named. The table holds the Loikas' ids only: a creature of another kind has a higher id
 // and is never named.
-export function night_is_named(n, id) {
-  return id < ID_MAX && n.named[id] !== 0 ? 1 : 0;
+export function night_is_named(night, id) {
+  return id < ID_MAX && night.named[id] !== 0 ? 1 : 0;
 }
 
 // She is met: named at first sight with the name number `no`. Returns 1 when she was not named yet.
-export function night_met_add(n, id, no) {
-  if (n.named[id] || n.met_n >= MET_MAX) return 0;
-  n.named[id] = 1;
-  n.name_no[id] = no;
-  n.met_id[n.met_n] = id;
-  n.met_n += 1;
+export function night_met_add(night, id, no) {
+  if (night.named[id] || night.met_n >= MET_MAX) return 0;
+  night.named[id] = 1;
+  night.name_no[id] = no;
+  night.met_id[night.met_n] = id;
+  night.met_n += 1;
   return 1;
 }
 
-export function night_fed_add(n, id) {
-  if (n.fed[id] || n.fed_n >= FED_MAX) return;
-  n.fed[id] = 1;
-  n.fed_id[n.fed_n] = id;
-  n.fed_n += 1;
+export function night_fed_add(night, id) {
+  if (night.fed[id] || night.fed_n >= FED_MAX) return;
+  night.fed[id] = 1;
+  night.fed_id[night.fed_n] = id;
+  night.fed_n += 1;
 }
 
 // A new day: nobody is fed today.
-export function night_fed_clear(n) {
-  for (let i = 0; i < n.fed_n; i++) n.fed[n.fed_id[i]] = 0;
-  n.fed_n = 0;
+export function night_fed_clear(night) {
+  for (let i = 0; i < night.fed_n; i++) night.fed[night.fed_id[i]] = 0;
+  night.fed_n = 0;
 }
 
 // The day's record of her sleep habit: played or lost (the reference's S.day.hab['id:sleep']).
-export function night_sleep_set(n, id, state) {
-  n.sleep[id] = state;
+export function night_sleep_set(night, id, state) {
+  night.sleep[id] = state;
 }
 
 // A new day: no habit has played today.
-export function night_sleep_clear(n) {
-  n.sleep.fill(0);
+export function night_sleep_clear(night) {
+  night.sleep.fill(0);
 }
 
 // Her record of habit `hab` takes the bits (GOT_*, REC_*).
-export function night_rec_set(n, id, hab, bits) {
-  n.hab_rec[id * HAB_N + hab] |= bits;
+export function night_rec_set(night, id, hab, bits) {
+  night.hab_rec[id * HAB_N + hab] |= bits;
 }
 
 // Her record of habit `hab`.
-export function night_rec(n, id, hab) {
-  return n.hab_rec[id * HAB_N + hab];
+export function night_rec(night, id, hab) {
+  return night.hab_rec[id * HAB_N + hab];
 }
 
 // The day's note NOTED_* `bit` of her is made.
-export function night_noted_add(n, id, bit) {
-  n.noted[id] |= 1 << bit;
+export function night_noted_add(night, id, bit) {
+  night.noted[id] |= 1 << bit;
 }
 
 // Is the day's note NOTED_* `bit` of her made.
@@ -104,58 +104,58 @@ export function night_noted_has(night, id, bit) {
 }
 
 // A new day: none of her is noted today.
-export function night_noted_clear(n) {
-  n.noted.fill(0);
+export function night_noted_clear(night) {
+  night.noted.fill(0);
 }
 
 // Were the prints of Loika `id` at the haunt tile (x, y) read today.
-export function night_read_has(n, id, x, y) {
-  for (let i = 0; i < n.read_n; i++) if (n.read_id[i] === id && n.read_x[i] === x && n.read_y[i] === y) return 1;
+export function night_read_has(night, id, x, y) {
+  for (let i = 0; i < night.read_n; i++) if (night.read_id[i] === id && night.read_x[i] === x && night.read_y[i] === y) return 1;
   return 0;
 }
 
 // The prints of Loika `id` at the haunt tile (x, y) were read today; a full day's record keeps no more.
-export function night_read_add(n, id, x, y) {
-  if (night_read_has(n, id, x, y) || n.read_n >= READ_MAX) return;
-  n.read_id[n.read_n] = id;
-  n.read_x[n.read_n] = x;
-  n.read_y[n.read_n] = y;
-  n.read_n += 1;
+export function night_read_add(night, id, x, y) {
+  if (night_read_has(night, id, x, y) || night.read_n >= READ_MAX) return;
+  night.read_id[night.read_n] = id;
+  night.read_x[night.read_n] = x;
+  night.read_y[night.read_n] = y;
+  night.read_n += 1;
 }
 
 // A new day: no prints are read today.
-export function night_read_clear(n) {
-  n.read_n = 0;
+export function night_read_clear(night) {
+  night.read_n = 0;
 }
 
-export function night_eat_set(n, id, left) {
-  n.eat[id] = left;
+export function night_eat_set(night, id, left) {
+  night.eat[id] = left;
 }
 
 // One action of her eating has gone by; returns 1 while she is still eating after it.
-export function night_eat_tick(n, id) {
-  if (n.eat[id] > 0) n.eat[id] -= 1;
-  return n.eat[id] > 0 ? 1 : 0;
+export function night_eat_tick(night, id) {
+  if (night.eat[id] > 0) night.eat[id] -= 1;
+  return night.eat[id] > 0 ? 1 : 0;
 }
 
-export function night_woke_set(n, id) {
-  n.woke[id] = 1;
+export function night_woke_set(night, id) {
+  night.woke[id] = 1;
 }
 
 // The creatures' turn asks whether her pod opened in this press: if so her routine waits for the next one. Returns 1 once.
-export function night_woke_take(n, id) {
-  const was = n.woke[id];
-  n.woke[id] = 0;
+export function night_woke_take(night, id) {
+  const was = night.woke[id];
+  night.woke[id] = 0;
   return was;
 }
 
 // Her pod went home in the crate sealed into the Bay (the reference's sendSleepersHome).
-export function night_home_set(n, id) {
-  n.home[id] = 1;
+export function night_home_set(night, id) {
+  night.home[id] = 1;
 }
 
-export function night_set_confirm(n, pod) {
-  n.confirm = pod;
+export function night_set_confirm(night, pod) {
+  night.confirm = pod;
 }
 
 // The part of day after `spent` light is gone: 0 at dawn, the last light is night. Out of range reads as the nearest end.
@@ -172,22 +172,22 @@ export function gone_key(part, nights) {
   return part === PART_DUSK || part === PART_NIGHT ? GONE_NIGHT_AT + Math.min(nights, GONE_NIGHT_MAX) : part;
 }
 
-function at_night(g) {
-  return day_part(g.spent) === PART_NIGHT;
+function at_night(game) {
+  return day_part(game.spent) === PART_NIGHT;
 }
 
-function in_bank(g) {
-  return weather_in_bank(g.weather, g.acts, g.cell);
+function in_bank(game) {
+  return weather_in_bank(game.weather, game.acts, game.cell);
 }
 
 // The squared sight in whole numbers: 0 for no limit (by day outside the bank), the night's 12, the bank's 20 by day; at night in the bank
 // the smaller, which is the night's.
-export function sight_d2(g) {
-  if (at_night(g)) return SIGHT_NIGHT_SQ;
-  return in_bank(g) !== 0 ? SIGHT_FOG_SQ : 0;
+export function sight_d2(game) {
+  if (at_night(game)) return SIGHT_NIGHT_SQ;
+  return in_bank(game) !== 0 ? SIGHT_FOG_SQ : 0;
 }
 
 // The Call's reach in tiles: 4 at night or in the bank, else 7.
-export function sight_call_reach(g) {
-  return at_night(g) || in_bank(g) !== 0 ? CALL_R_NIGHT : CALL_R;
+export function sight_call_reach(game) {
+  return at_night(game) || in_bank(game) !== 0 ? CALL_R_NIGHT : CALL_R;
 }

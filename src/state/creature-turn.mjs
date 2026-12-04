@@ -4,14 +4,14 @@
 import { game_here } from './game.mjs';
 
 // She takes a step: the tile she leaves is kept, and her waiting count starts again.
-export function game_cr_move(g, i, x, y, face) {
-  const p = game_here(g);
-  p.cr_px[i] = p.cr_x[i];
-  p.cr_py[i] = p.cr_y[i];
-  p.cr_x[i] = x;
-  p.cr_y[i] = y;
-  p.cr_held[i] = 0;
-  if (face !== 0) p.cr_face[i] = face;
+export function game_cr_move(game, i, x, y, face) {
+  const place = game_here(game);
+  place.cr_px[i] = place.cr_x[i];
+  place.cr_py[i] = place.cr_y[i];
+  place.cr_x[i] = x;
+  place.cr_y[i] = y;
+  place.cr_held[i] = 0;
+  if (face !== 0) place.cr_face[i] = face;
 }
 
 // It is put on the next tile with no track kept (a step away from him and a small stir step, which the reference makes without takeStep):
@@ -28,18 +28,18 @@ export function game_cr_stir(game, i, tile) {
   game_here(game).cr_stir[i] = tile;
 }
 
-export function game_cr_face(g, i, face) {
-  game_here(g).cr_face[i] = face;
+export function game_cr_face(game, i, face) {
+  game_here(game).cr_face[i] = face;
 }
 
-export function game_cr_held(g, i, held) {
-  game_here(g).cr_held[i] = held;
+export function game_cr_held(game, i, held) {
+  game_here(game).cr_held[i] = held;
 }
 
-export function game_cr_go(g, i, part, tile) {
-  const p = game_here(g);
-  p.cr_go_part[i] = part;
-  p.cr_go_tile[i] = tile;
+export function game_cr_go(game, i, part, tile) {
+  const place = game_here(game);
+  place.cr_go_part[i] = part;
+  place.cr_go_tile[i] = tile;
 }
 
 // What it is doing (ST_*) and how many actions that lasts.

@@ -32,85 +32,85 @@ export function weather_new() {
 
 // A new expedition: no band, no bank, no trip flag. The anchor stays, and so do the marks: they wait for the world turn, which spends them
 // (the reference keeps them in the day's pending list across expeditions).
-export function weather_clear(w) {
-  w.d.fill(0);
-  w.band_on = 0;
-  w.band_dir = 0;
-  w.band_t = 0;
-  w.bank_on = 0;
-  w.bank_at = 0;
-  w.trip = 0;
-  w.had = 0;
+export function weather_clear(weather) {
+  weather.d.fill(0);
+  weather.band_on = 0;
+  weather.band_dir = 0;
+  weather.band_t = 0;
+  weather.bank_on = 0;
+  weather.bank_at = 0;
+  weather.trip = 0;
+  weather.had = 0;
 }
 
-// The band is laid: west edge x, going `dir`, its clock at t. The expedition had a storm.
-export function weather_band_set(w, x, dir, t) {
-  w.d[WD_BAND_X] = x;
-  w.band_on = 1;
-  w.band_dir = dir;
-  w.band_t = t;
-  w.had = 1;
+// The band is laid: west edge x, going `dir`, its clock at `turn`. The expedition had a storm.
+export function weather_band_set(weather, x, dir, turn) {
+  weather.d[WD_BAND_X] = x;
+  weather.band_on = 1;
+  weather.band_dir = dir;
+  weather.band_t = turn;
+  weather.had = 1;
 }
 
 // One action of the band: the west edge moves by `step` (already signed) and the clock goes up one.
-export function weather_band_move(w, step) {
-  w.d[WD_BAND_X] += step;
-  w.band_t += 1;
+export function weather_band_move(weather, step) {
+  weather.d[WD_BAND_X] += step;
+  weather.band_t += 1;
 }
 
-export function weather_band_gone(w) {
-  w.band_on = 0;
+export function weather_band_gone(weather) {
+  weather.band_on = 0;
 }
 
-export function weather_bank_set(w, x, y, dx, dy, at) {
-  w.d[WD_BANK_X] = x;
-  w.d[WD_BANK_Y] = y;
-  w.d[WD_BANK_DX] = dx;
-  w.d[WD_BANK_DY] = dy;
-  w.bank_on = 1;
-  w.bank_at = at;
+export function weather_bank_set(weather, x, y, dx, dy, at) {
+  weather.d[WD_BANK_X] = x;
+  weather.d[WD_BANK_Y] = y;
+  weather.d[WD_BANK_DX] = dx;
+  weather.d[WD_BANK_DY] = dy;
+  weather.bank_on = 1;
+  weather.bank_at = at;
 }
 
 // The bank drifts: its centre to (x, y), already kept inside the map.
-export function weather_bank_move(w, x, y) {
-  w.d[WD_BANK_X] = x;
-  w.d[WD_BANK_Y] = y;
+export function weather_bank_move(weather, x, y) {
+  weather.d[WD_BANK_X] = x;
+  weather.d[WD_BANK_Y] = y;
 }
 
-export function weather_mark(w, cell) {
-  w.marks[cell] = 1;
+export function weather_mark(weather, cell) {
+  weather.marks[cell] = 1;
 }
 
-export function weather_marks_clear(w) {
-  w.marks.fill(0);
-  w.kept_n = 0;
+export function weather_marks_clear(weather) {
+  weather.marks.fill(0);
+  weather.kept_n = 0;
 }
 
 // An expedition ends and the day goes on (the reference's endExpedition: day.pend.storm = the kept cells, then the expedition's own in
 // rising cell order, each once): the marked cells not kept yet are added.
-export function weather_keep(w) {
-  for (let c = 0; c < MAP_CELLS; c++) {
-    if (w.marks[c] === 0) continue;
+export function weather_keep(weather) {
+  for (let cell = 0; cell < MAP_CELLS; cell++) {
+    if (weather.marks[cell] === 0) continue;
     let at = 0;
-    while (at < w.kept_n && w.kept[at] !== c) at++;
-    if (at === w.kept_n) {
-      w.kept[at] = c;
-      w.kept_n += 1;
+    while (at < weather.kept_n && weather.kept[at] !== cell) at++;
+    if (at === weather.kept_n) {
+      weather.kept[at] = cell;
+      weather.kept_n += 1;
     }
   }
 }
 
-export function weather_trip_set(w) {
-  w.trip = 1;
+export function weather_trip_set(weather) {
+  weather.trip = 1;
 }
 
-export function weather_set_anchor(w, cell) {
-  w.anchor = cell;
+export function weather_set_anchor(weather, cell) {
+  weather.anchor = cell;
 }
 
 // The band covers the column: its west edge is left of the column's east edge and its east edge right of the column's west edge.
-export function weather_covers(w, col) {
-  return weather_band_covers(w.band_on, w.d[WD_BAND_X], col);
+export function weather_covers(weather, col) {
+  return weather_band_covers(weather.band_on, weather.d[WD_BAND_X], col);
 }
 
 // The same test on the band as the map reads it (weather_band_read): one notion of a covered column for the rules and the picture.
@@ -128,58 +128,58 @@ export function weather_band_read(weather, out) {
 }
 
 // Under the band it rains in spells: the last three of every twelve actions of its clock are quiet.
-export function weather_lull(w) {
-  return w.band_on !== 0 && w.band_t % LULL_CLOCK >= LULL_FROM;
+export function weather_lull(weather) {
+  return weather.band_on !== 0 && weather.band_t % LULL_CLOCK >= LULL_FROM;
 }
 
 // How far the column's centre is from the band's centre (99 with no band).
-function off_of(w, col) {
-  if (w.band_on === 0) return 99;
-  return Math.abs(col + 0.5 - (w.d[WD_BAND_X] + BAND_W / 2));
+function off_of(weather, col) {
+  if (weather.band_on === 0) return 99;
+  return Math.abs(col + 0.5 - (weather.d[WD_BAND_X] + BAND_W / 2));
 }
 
-export function weather_rain(w, col) {
-  return off_of(w, col) < RAIN_OFF && !weather_lull(w);
+export function weather_rain(weather, col) {
+  return off_of(weather, col) < RAIN_OFF && !weather_lull(weather);
 }
 
-export function weather_peak(w, col) {
-  return off_of(w, col) < PEAK_OFF;
+export function weather_peak(weather, col) {
+  return off_of(weather, col) < PEAK_OFF;
 }
 
 // The bolts on the bottom line at his column: 3 at the peak, 2 in rain, 1 under the band's edge, in a lull or while its leading edge is
 // under four columns away, else 0.
-export function weather_level(w, col) {
-  if (w.band_on === 0) return 0;
-  if (weather_rain(w, col)) return weather_peak(w, col) ? LEVEL_PEAK : LEVEL_RAIN;
-  if (weather_covers(w, col)) return LEVEL_COVERED;
-  const x = w.d[WD_BAND_X];
-  const gap = w.band_dir > 0 ? col - (x + BAND_W) : x - (col + 1);
+export function weather_level(weather, col) {
+  if (weather.band_on === 0) return 0;
+  if (weather_rain(weather, col)) return weather_peak(weather, col) ? LEVEL_PEAK : LEVEL_RAIN;
+  if (weather_covers(weather, col)) return LEVEL_COVERED;
+  const x = weather.d[WD_BAND_X];
+  const gap = weather.band_dir > 0 ? col - (x + BAND_W) : x - (col + 1);
   return gap < LEVEL_NEAR ? LEVEL_COVERED : 0;
 }
 
 // The bank has started: this expedition has one and its action is reached.
-export function weather_bank_active(w, acts) {
-  return w.bank_on !== 0 && acts >= w.bank_at;
+export function weather_bank_active(weather, acts) {
+  return weather.bank_on !== 0 && acts >= weather.bank_at;
 }
 
 // The cell's centre is nearer the bank's centre than its radius.
-export function weather_in_bank(w, acts, cell) {
-  if (!weather_bank_active(w, acts)) return 0;
+export function weather_in_bank(weather, acts, cell) {
+  if (!weather_bank_active(weather, acts)) return 0;
   const cx = cell % MAP_W;
   const cy = (cell / MAP_W) | 0;
-  return Math.hypot(cx + 0.5 - w.d[WD_BANK_X], cy + 0.5 - w.d[WD_BANK_Y]) < BANK_RADIUS ? 1 : 0;
+  return Math.hypot(cx + 0.5 - weather.d[WD_BANK_X], cy + 0.5 - weather.d[WD_BANK_Y]) < BANK_RADIUS ? 1 : 0;
 }
 
 // Any cell of the 5 x 5 square round the cell is in the bank.
-export function weather_bank_near(w, acts, cell) {
-  if (!weather_bank_active(w, acts)) return 0;
+export function weather_bank_near(weather, acts, cell) {
+  if (!weather_bank_active(weather, acts)) return 0;
   const px = cell % MAP_W;
   const py = (cell / MAP_W) | 0;
   for (let dy = -BANK_NEAR; dy <= BANK_NEAR; dy++) {
     for (let dx = -BANK_NEAR; dx <= BANK_NEAR; dx++) {
       const x = px + dx;
       const y = py + dy;
-      if (x >= 0 && y >= 0 && x < MAP_W && y < MAP_H && weather_in_bank(w, acts, y * MAP_W + x)) return 1;
+      if (x >= 0 && y >= 0 && x < MAP_W && y < MAP_H && weather_in_bank(weather, acts, y * MAP_W + x)) return 1;
     }
   }
   return 0;

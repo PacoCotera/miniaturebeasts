@@ -27,44 +27,44 @@ export function stones_new() {
 
 // One cell's entry: `sides` the four kinds, `by` the sixteen picks (an empty list: one fit), `fits` a list of fits each a list of [number,
 // x, y, ch]. Returns 1, or 0 when the record has no room (nothing is put).
-export function stones_far_put(s, cell, w, h, sides, by, fits) {
+export function stones_far_put(stones, cell, width, height, sides, by, fits) {
   let room = 0;
-  for (let f = 0; f < fits.length; f++) room += fits[f].length;
-  if (s.n + room > STONES_MAX || fits.length > STONES_FIT_SETS) return 0;
-  s.has[cell] = 1;
-  s.w[cell] = w;
-  s.h[cell] = h;
-  for (let k = 0; k < 4; k++) s.sides[cell * 4 + k] = sides[k];
-  for (let k = 0; k < by.length && k < STONES_FIT_SETS; k++) s.by[cell * STONES_FIT_SETS + k] = by[k];
-  s.fit_n[cell] = fits.length;
+  for (let fit = 0; fit < fits.length; fit++) room += fits[fit].length;
+  if (stones.n + room > STONES_MAX || fits.length > STONES_FIT_SETS) return 0;
+  stones.has[cell] = 1;
+  stones.w[cell] = width;
+  stones.h[cell] = height;
+  for (let k = 0; k < 4; k++) stones.sides[cell * 4 + k] = sides[k];
+  for (let k = 0; k < by.length && k < STONES_FIT_SETS; k++) stones.by[cell * STONES_FIT_SETS + k] = by[k];
+  stones.fit_n[cell] = fits.length;
   const base = cell * (STONES_FIT_SETS + 1);
-  for (let f = 0; f < fits.length; f++) {
-    s.first[base + f] = s.n;
-    for (let i = 0; i < fits[f].length; i++) {
-      s.id[s.n] = fits[f][i][0];
-      s.x[s.n] = fits[f][i][1];
-      s.y[s.n] = fits[f][i][2];
-      s.ch[s.n] = fits[f][i][3];
-      s.n += 1;
+  for (let fit = 0; fit < fits.length; fit++) {
+    stones.first[base + fit] = stones.n;
+    for (let i = 0; i < fits[fit].length; i++) {
+      stones.id[stones.n] = fits[fit][i][0];
+      stones.x[stones.n] = fits[fit][i][1];
+      stones.y[stones.n] = fits[fit][i][2];
+      stones.ch[stones.n] = fits[fit][i][3];
+      stones.n += 1;
     }
   }
-  for (let f = fits.length; f <= STONES_FIT_SETS; f++) s.first[base + f] = s.n;
+  for (let fit = fits.length; fit <= STONES_FIT_SETS; fit++) stones.first[base + fit] = stones.n;
   return 1;
 }
 
 // The fit of the cell that a set of shut sides (a four-bit number) calls for, as state/level.mjs level_fit_of says it of a place the game
 // holds: 0 is the grid's own.
-export function stones_fit_of(s, cell, sides) {
+export function stones_fit_of(stones, cell, sides) {
   if (sides < 0 || sides >= STONES_FIT_SETS) return 0;
-  const n = s.by[cell * STONES_FIT_SETS + sides];
-  return n < s.fit_n[cell] ? n : 0;
+  const pick = stones.by[cell * STONES_FIT_SETS + sides];
+  return pick < stones.fit_n[cell] ? pick : 0;
 }
 
 // Where the stones of fit `fit` of the cell lie in the lists: from stones_first to stones_end (exclusive).
-export function stones_first(s, cell, fit) {
-  return s.first[cell * (STONES_FIT_SETS + 1) + fit];
+export function stones_first(stones, cell, fit) {
+  return stones.first[cell * (STONES_FIT_SETS + 1) + fit];
 }
 
-export function stones_end(s, cell, fit) {
-  return s.first[cell * (STONES_FIT_SETS + 1) + fit + 1];
+export function stones_end(stones, cell, fit) {
+  return stones.first[cell * (STONES_FIT_SETS + 1) + fit + 1];
 }

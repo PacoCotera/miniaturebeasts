@@ -124,8 +124,8 @@ function expedition_new() {
 }
 
 // The seed's land the game is played on (never changed by the game).
-export function game_set_world(g, w) {
-  g.world = w;
+export function game_set_world(game, world) {
+  game.world = world;
 }
 
 export function game_new() {
@@ -133,117 +133,117 @@ export function game_new() {
 }
 
 // The record of the place he stands in: g.place[g.slot], or the "no place" record (the last) before he is in one.
-export function game_here(g) {
-  return game_place(g, g.slot);
+export function game_here(game) {
+  return game_place(game, game.slot);
 }
 
 // The record of the place `slot`; slot -1 is the "no place" record.
-export function game_place(g, slot) {
-  return g.place[slot >= 0 ? slot : MAP_CELLS];
+export function game_place(game, slot) {
+  return game.place[slot >= 0 ? slot : MAP_CELLS];
 }
 
 // A moment of the walk: a Loika fed from the hand (the reference's ex.moments).
-export function game_count_moment(g) {
-  g.moments += 1;
+export function game_count_moment(game) {
+  game.moments += 1;
 }
 
-export function game_act(g) {
-  g.acts += 1;
+export function game_act(game) {
+  game.acts += 1;
 }
 
 // A new expedition starts its action count at none (the reference's actions: 0 at set-out).
-export function game_acts_clear(g) {
-  g.acts = 0;
+export function game_acts_clear(game) {
+  game.acts = 0;
 }
 
 // A page of a Loika's record is written (the reference's S.pages[id].met).
-export function game_count_page(g) {
-  g.pages += 1;
+export function game_count_page(game) {
+  game.pages += 1;
 }
 
 // An expedition that explored or dug has ended: the next one is one more.
-export function game_count_exp(g) {
-  g.exp_n += 1;
+export function game_count_exp(game) {
+  game.exp_n += 1;
 }
 
-export function game_set_pos(g, x, y) {
-  g.x = x;
-  g.y = y;
+export function game_set_pos(game, x, y) {
+  game.x = x;
+  game.y = y;
 }
 
-export function game_step_to(g, x, y) {
-  g.x = x;
-  g.y = y;
-  g.moves += 1;
+export function game_step_to(game, x, y) {
+  game.x = x;
+  game.y = y;
+  game.moves += 1;
 }
 
-export function game_set_facing(g, dir) {
-  g.facing = dir;
+export function game_set_facing(game, dir) {
+  game.facing = dir;
 }
 
-export function game_set_why(g, why) {
-  g.last_why = why;
+export function game_set_why(game, why) {
+  game.last_why = why;
 }
 
-export function game_count_press(g) {
-  g.presses += 1;
+export function game_count_press(game) {
+  game.presses += 1;
 }
 
-export function game_count_call(g) {
-  g.calls += 1;
-  const here = game_here(g);
+export function game_count_call(game) {
+  game.calls += 1;
+  const here = game_here(game);
   if (here.calls < CALLS_MAX) here.calls += 1;
 }
 
 // Lifts the veil on one tile; returns 1 when the tile was still under it.
-export function game_seen_lift(g, x, y) {
-  return game_cell_lift(g, g.slot, x, y);
+export function game_seen_lift(game, x, y) {
+  return game_cell_lift(game, game.slot, x, y);
 }
 
-export function game_set_walked(g, walked) {
-  game_here(g).walked = walked;
+export function game_set_walked(game, walked) {
+  game_here(game).walked = walked;
 }
 
-export function game_set_gait(g, gait) {
-  g.gait = gait;
+export function game_set_gait(game, gait) {
+  game.gait = gait;
 }
 
-export function game_set_carry(g, carry) {
-  g.carry = carry;
+export function game_set_carry(game, carry) {
+  game.carry = carry;
 }
 
 // The bush `feat` of the place `slot` (of the level's list) has no fruit left (1) or bears again (0).
-export function game_set_bare(g, slot, feat, bare) {
-  game_place(g, slot).bare[feat] = bare;
+export function game_set_bare(game, slot, feat, bare) {
+  game_place(game, slot).bare[feat] = bare;
 }
 
 // The place `slot` has been turned to the day `days` (state/place.mjs `turned`).
-export function game_place_turned(g, slot, days) {
-  game_place(g, slot).turned = days;
+export function game_place_turned(game, slot, days) {
+  game_place(game, slot).turned = days;
 }
 
-export function game_set_msg(g, kind, a, b) {
-  g.msg_kind = kind;
-  g.msg_a = a;
-  g.msg_b = b;
+export function game_set_msg(game, kind, first, second) {
+  game.msg_kind = kind;
+  game.msg_a = first;
+  game.msg_b = second;
 }
 
-export function game_msg_clear(g) {
-  game_set_msg(g, MSG_NONE, 0, 0);
+export function game_msg_clear(game) {
+  game_set_msg(game, MSG_NONE, 0, 0);
 }
 
-export function game_events_clear(g) {
-  g.ev_count = 0;
-  g.ev_kind.fill(EV_NONE);
+export function game_events_clear(game) {
+  game.ev_count = 0;
+  game.ev_kind.fill(EV_NONE);
 }
 
 // A full queue drops the new event: one press makes at most four.
-export function game_emit(g, kind, a, b) {
-  if (g.ev_count >= EVENT_MAX) return;
-  g.ev_kind[g.ev_count] = kind;
-  g.ev_a[g.ev_count] = a;
-  g.ev_b[g.ev_count] = b;
-  g.ev_count += 1;
+export function game_emit(game, kind, first, second) {
+  if (game.ev_count >= EVENT_MAX) return;
+  game.ev_kind[game.ev_count] = kind;
+  game.ev_a[game.ev_count] = first;
+  game.ev_b[game.ev_count] = second;
+  game.ev_count += 1;
 }
 
 // The place has turned for the act the count is at.
@@ -257,103 +257,103 @@ export function game_turn_clear(game) {
 }
 
 // ---- the day ----
-export function game_light_spend(g, n) {
-  g.spent += n;
+export function game_light_spend(game, amount) {
+  game.spent += amount;
 }
 
 // The night passes: a new day starts at dawn, with the light back at none spent.
-export function game_day_turn(g) {
-  g.spent = 0;
-  g.days += 1;
-  trip_day_turn(g.trip);
+export function game_day_turn(game) {
+  game.spent = 0;
+  game.days += 1;
+  trip_day_turn(game.trip);
 }
 
 // ---- set out, the map, crossing into the next place ----
-export function game_set_phase(g, phase) {
-  g.phase = phase;
+export function game_set_phase(game, phase) {
+  game.phase = phase;
 }
 
 // The realm cell he is in and the slot of its place (-1 for a cell the game does not hold).
-export function game_set_cell(g, cell, slot) {
-  g.cell = cell;
-  g.slot = slot;
+export function game_set_cell(game, cell, slot) {
+  game.cell = cell;
+  game.slot = slot;
 }
 
-export function game_set_out(g, cell, range) {
-  g.start_cell = cell;
-  g.named_n = 0;
-  g.range = range;
+export function game_set_out(game, cell, range) {
+  game.start_cell = cell;
+  game.named_n = 0;
+  game.range = range;
 }
 
-export function game_named_clear(g) {
-  g.named_n = 0;
+export function game_named_clear(game) {
+  game.named_n = 0;
 }
 
 // A cell the reach names; a cell already named, or one past NAMED_MAX, is not added.
-export function game_named_add(g, cell) {
-  for (let k = 0; k < g.named_n; k++) if (g.named[k] === cell) return;
-  if (g.named_n >= NAMED_MAX) return;
-  g.named[g.named_n] = cell;
-  g.named_n += 1;
+export function game_named_add(game, cell) {
+  for (let k = 0; k < game.named_n; k++) if (game.named[k] === cell) return;
+  if (game.named_n >= NAMED_MAX) return;
+  game.named[game.named_n] = cell;
+  game.named_n += 1;
 }
 
 // Whether the expedition's reach names the cell.
-export function game_is_named(g, cell) {
-  for (let k = 0; k < g.named_n; k++) if (g.named[k] === cell) return 1;
+export function game_is_named(game, cell) {
+  for (let k = 0; k < game.named_n; k++) if (game.named[k] === cell) return 1;
   return 0;
 }
 
-export function game_set_cursor(g, cell) {
-  g.cursor = cell;
+export function game_set_cursor(game, cell) {
+  game.cursor = cell;
 }
 
-export function game_count_crossing(g) {
-  g.crossings += 1;
+export function game_count_crossing(game) {
+  game.crossings += 1;
 }
 
-export function game_set_last_dir(g, dir) {
-  g.last_dir = dir;
+export function game_set_last_dir(game, dir) {
+  game.last_dir = dir;
 }
 
 // The map shows a cell: returns 1 when it was not shown yet.
-export function game_map_reveal(g, cell) {
-  if (g.rev[cell]) return 0;
-  g.rev[cell] = 1;
+export function game_map_reveal(game, cell) {
+  if (game.rev[cell]) return 0;
+  game.rev[cell] = 1;
   return 1;
 }
 
-export function game_map_been(g, cell) {
-  g.been[cell] = 1;
+export function game_map_been(game, cell) {
+  game.been[cell] = 1;
 }
 
-export function game_set_entered(g, slot) {
-  g.place[slot].entered = 1;
+export function game_set_entered(game, slot) {
+  game.place[slot].entered = 1;
 }
 
 // He has entered the place on this expedition (the ever flag, entered, is game_set_entered's).
-export function game_set_exp_in(g, slot) {
-  g.place[slot].exp_in = 1;
+export function game_set_exp_in(game, slot) {
+  game.place[slot].exp_in = 1;
 }
 
 // A set-out starts the expedition's places over.
-export function game_exp_in_clear(g) {
-  for (let i = 0; i < MAP_CELLS; i++) g.place[i].exp_in = 0;
+export function game_exp_in_clear(game) {
+  for (let i = 0; i < MAP_CELLS; i++) game.place[i].exp_in = 0;
 }
 
 // A set-out starts the Calls over: the reference keeps them on the expedition (callsAt on S.exp, made new by startExpedition).
-export function game_calls_clear(g) {
-  for (let i = 0; i < MAP_CELLS; i++) g.place[i].calls = 0;
+export function game_calls_clear(game) {
+  for (let i = 0; i < MAP_CELLS; i++) game.place[i].calls = 0;
 }
 
 // The places of the last expedition are the places of this one, taken when a night passes and when the expedition ends.
-export function game_last_in_take(g) {
-  for (let i = 0; i < MAP_CELLS; i++) g.place[i].last_in = g.place[i].exp_in;
+export function game_last_in_take(game) {
+  for (let i = 0; i < MAP_CELLS; i++) game.place[i].last_in = game.place[i].exp_in;
 }
 
 // The tile (x, y) of the place `slot` is lifted from under the veil (a walk or a Call, also one that reaches into the cell next door);
 // returns 1 when the tile was still under it.
-export function game_cell_lift(g, slot, x, y) {
-  const rows = game_place(g, slot).seen;
+export function game_cell_lift(game, slot, x, y) {
+  const rows = game_place(game, slot).seen;
   const bit = 1 << x;
   if ((rows[y] & bit) !== 0) return 0;
   rows[y] = (rows[y] | bit) >>> 0;
@@ -363,42 +363,42 @@ export function game_cell_lift(g, slot, x, y) {
 // A note joins this press's notes (a full list drops the new one: a press makes a handful at most). A note equal in kind, a and b to one
 // already in the list is kept once, at the younger age: the reference shows equal notes as one line and they leave together, and a hold
 // of ten waits makes the same note ten times. Every call is counted in note_made, so a wait can tell that it made a note.
-export function game_note_add(g, kind, a, b, pri, age) {
-  g.note_made += 1;
-  for (let i = 0; i < g.note_n; i++) {
-    if (g.note_kind[i] !== kind || g.note_a[i] !== a || g.note_b[i] !== b) continue;
-    if (age < g.note_age[i]) g.note_age[i] = age;
+export function game_note_add(game, kind, first, second, pri, age) {
+  game.note_made += 1;
+  for (let i = 0; i < game.note_n; i++) {
+    if (game.note_kind[i] !== kind || game.note_a[i] !== first || game.note_b[i] !== second) continue;
+    if (age < game.note_age[i]) game.note_age[i] = age;
     return;
   }
-  if (g.note_n >= NOTE_MAX) return;
-  g.note_kind[g.note_n] = kind;
-  g.note_a[g.note_n] = a;
-  g.note_b[g.note_n] = b;
-  g.note_pri[g.note_n] = pri;
-  g.note_age[g.note_n] = age;
-  g.note_n += 1;
+  if (game.note_n >= NOTE_MAX) return;
+  game.note_kind[game.note_n] = kind;
+  game.note_a[game.note_n] = first;
+  game.note_b[game.note_n] = second;
+  game.note_pri[game.note_n] = pri;
+  game.note_age[game.note_n] = age;
+  game.note_n += 1;
 }
 
-export function game_notes_reset(g) {
-  g.note_n = 0;
+export function game_notes_reset(game) {
+  game.note_n = 0;
 }
 
 // A note waits for the next press.
-export function game_held_set(g, kind, a, b, pri, age) {
-  if (g.held_n >= NOTE_MAX) return;
-  g.held_kind[g.held_n] = kind;
-  g.held_a[g.held_n] = a;
-  g.held_b[g.held_n] = b;
-  g.held_pri[g.held_n] = pri;
-  g.held_age[g.held_n] = age;
-  g.held_n += 1;
+export function game_held_set(game, kind, first, second, pri, age) {
+  if (game.held_n >= NOTE_MAX) return;
+  game.held_kind[game.held_n] = kind;
+  game.held_a[game.held_n] = first;
+  game.held_b[game.held_n] = second;
+  game.held_pri[game.held_n] = pri;
+  game.held_age[game.held_n] = age;
+  game.held_n += 1;
 }
 
-export function game_held_clear(g) {
-  g.held_n = 0;
+export function game_held_clear(game) {
+  game.held_n = 0;
 }
 
 // Queries: read-only.
-export function game_seen_at(g, x, y) {
-  return (game_here(g).seen[y] >>> x) & 1;
+export function game_seen_at(game, x, y) {
+  return (game_here(game).seen[y] >>> x) & 1;
 }

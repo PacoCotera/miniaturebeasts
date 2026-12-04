@@ -79,277 +79,277 @@ export function creature_new() {
 }
 
 // The record of the others (a kind that keeps no routine as well as one that does) of slot i from the spec c.
-function others_set(p, i, c) {
-  p.cr_bold[i] = c.bold;
-  p.cr_ready[i] = c.ready;
-  p.cr_go[i] = c.go;
-  p.cr_fl[i] = c.fl;
-  p.cr_fid[i] = c.fid;
-  p.cr_wet[i] = c.wet;
-  p.cr_visit_id[i] = c.visit_id;
-  p.cr_visit_until[i] = c.visit_until;
-  p.cr_edge_in[i] = c.edge_in;
-  p.cr_stir[i] = -1;
+function others_set(place, i, creature) {
+  place.cr_bold[i] = creature.bold;
+  place.cr_ready[i] = creature.ready;
+  place.cr_go[i] = creature.go;
+  place.cr_fl[i] = creature.fl;
+  place.cr_fid[i] = creature.fid;
+  place.cr_wet[i] = creature.wet;
+  place.cr_visit_id[i] = creature.visit_id;
+  place.cr_visit_until[i] = creature.visit_until;
+  place.cr_edge_in[i] = creature.edge_in;
+  place.cr_stir[i] = -1;
 }
 
 // Sets every field of slot i of the place p from the spec c. Both adders call it: a save's token (haunts unset: clear_hs) and a creature
 // made for the place (its haunts are left as they are, game_cr_haunts sets them).
-function creature_set(p, i, c, clear_hs) {
-  p.cr_id[i] = c.id;
-  p.cr_sp[i] = c.sp;
-  p.cr_x[i] = c.x;
-  p.cr_y[i] = c.y;
-  p.cr_px[i] = -1;
-  p.cr_py[i] = -1;
-  p.cr_face[i] = c.face;
-  p.cr_held[i] = 0;
-  p.cr_go_part[i] = -1;
-  p.cr_go_tile[i] = -1;
-  p.cr_wary[i] = c.wary;
-  p.cr_drive[i] = c.drive;
-  p.cr_late[i] = c.late;
-  p.cr_st[i] = c.st;
-  p.cr_t[i] = c.t;
-  p.cr_hide[i] = c.hide;
-  p.cr_gone[i] = c.gone;
-  p.cr_hab[i] = 0;
-  p.cr_hab_n[i] = 0;
-  p.cr_hab_tell[i] = 0;
-  p.cr_hab_notes[i] = 0;
-  p.cr_ease[i] = 0;
-  p.cr_quiet[i] = 0;
-  p.cr_crowd[i] = 0;
-  p.cr_gone_key[i] = -1;
-  p.cr_gone_rest[i] = 0;
-  others_set(p, i, c);
-  if (clear_hs) for (let s = 0; s < SLOT_N; s++) p.cr_hs[i * SLOT_N + s] = -1;
+function creature_set(place, i, creature, clear_hs) {
+  place.cr_id[i] = creature.id;
+  place.cr_sp[i] = creature.sp;
+  place.cr_x[i] = creature.x;
+  place.cr_y[i] = creature.y;
+  place.cr_px[i] = -1;
+  place.cr_py[i] = -1;
+  place.cr_face[i] = creature.face;
+  place.cr_held[i] = 0;
+  place.cr_go_part[i] = -1;
+  place.cr_go_tile[i] = -1;
+  place.cr_wary[i] = creature.wary;
+  place.cr_drive[i] = creature.drive;
+  place.cr_late[i] = creature.late;
+  place.cr_st[i] = creature.st;
+  place.cr_t[i] = creature.t;
+  place.cr_hide[i] = creature.hide;
+  place.cr_gone[i] = creature.gone;
+  place.cr_hab[i] = 0;
+  place.cr_hab_n[i] = 0;
+  place.cr_hab_tell[i] = 0;
+  place.cr_hab_notes[i] = 0;
+  place.cr_ease[i] = 0;
+  place.cr_quiet[i] = 0;
+  place.cr_crowd[i] = 0;
+  place.cr_gone_key[i] = -1;
+  place.cr_gone_rest[i] = 0;
+  others_set(place, i, creature);
+  if (clear_hs) for (let slot = 0; slot < SLOT_N; slot++) place.cr_hs[i * SLOT_N + slot] = -1;
 }
 
 // The others' record of slot `from` copied onto slot `to`.
-function others_copy(p, to, from) {
-  p.cr_bold[to] = p.cr_bold[from];
-  p.cr_ready[to] = p.cr_ready[from];
-  p.cr_go[to] = p.cr_go[from];
-  p.cr_fl[to] = p.cr_fl[from];
-  p.cr_fid[to] = p.cr_fid[from];
-  p.cr_wet[to] = p.cr_wet[from];
-  p.cr_visit_id[to] = p.cr_visit_id[from];
-  p.cr_visit_until[to] = p.cr_visit_until[from];
-  p.cr_edge_in[to] = p.cr_edge_in[from];
-  p.cr_stir[to] = p.cr_stir[from];
+function others_copy(place, to, from) {
+  place.cr_bold[to] = place.cr_bold[from];
+  place.cr_ready[to] = place.cr_ready[from];
+  place.cr_go[to] = place.cr_go[from];
+  place.cr_fl[to] = place.cr_fl[from];
+  place.cr_fid[to] = place.cr_fid[from];
+  place.cr_wet[to] = place.cr_wet[from];
+  place.cr_visit_id[to] = place.cr_visit_id[from];
+  place.cr_visit_until[to] = place.cr_visit_until[from];
+  place.cr_edge_in[to] = place.cr_edge_in[from];
+  place.cr_stir[to] = place.cr_stir[from];
 }
 
 // Slot `from` of the place copied onto slot `to`, every field.
-function creature_copy(p, to, from) {
-  p.cr_id[to] = p.cr_id[from];
-  p.cr_sp[to] = p.cr_sp[from];
-  p.cr_x[to] = p.cr_x[from];
-  p.cr_y[to] = p.cr_y[from];
-  p.cr_px[to] = p.cr_px[from];
-  p.cr_py[to] = p.cr_py[from];
-  p.cr_face[to] = p.cr_face[from];
-  p.cr_held[to] = p.cr_held[from];
-  p.cr_go_part[to] = p.cr_go_part[from];
-  p.cr_go_tile[to] = p.cr_go_tile[from];
-  p.cr_wary[to] = p.cr_wary[from];
-  p.cr_drive[to] = p.cr_drive[from];
-  p.cr_late[to] = p.cr_late[from];
-  p.cr_st[to] = p.cr_st[from];
-  p.cr_t[to] = p.cr_t[from];
-  p.cr_hide[to] = p.cr_hide[from];
-  p.cr_gone[to] = p.cr_gone[from];
-  p.cr_hab[to] = p.cr_hab[from];
-  p.cr_hab_n[to] = p.cr_hab_n[from];
-  p.cr_hab_tell[to] = p.cr_hab_tell[from];
-  p.cr_hab_notes[to] = p.cr_hab_notes[from];
-  p.cr_ease[to] = p.cr_ease[from];
-  p.cr_quiet[to] = p.cr_quiet[from];
-  p.cr_crowd[to] = p.cr_crowd[from];
-  p.cr_gone_key[to] = p.cr_gone_key[from];
-  p.cr_gone_rest[to] = p.cr_gone_rest[from];
-  others_copy(p, to, from);
-  for (let s = 0; s < SLOT_N; s++) p.cr_hs[to * SLOT_N + s] = p.cr_hs[from * SLOT_N + s];
+function creature_copy(place, to, from) {
+  place.cr_id[to] = place.cr_id[from];
+  place.cr_sp[to] = place.cr_sp[from];
+  place.cr_x[to] = place.cr_x[from];
+  place.cr_y[to] = place.cr_y[from];
+  place.cr_px[to] = place.cr_px[from];
+  place.cr_py[to] = place.cr_py[from];
+  place.cr_face[to] = place.cr_face[from];
+  place.cr_held[to] = place.cr_held[from];
+  place.cr_go_part[to] = place.cr_go_part[from];
+  place.cr_go_tile[to] = place.cr_go_tile[from];
+  place.cr_wary[to] = place.cr_wary[from];
+  place.cr_drive[to] = place.cr_drive[from];
+  place.cr_late[to] = place.cr_late[from];
+  place.cr_st[to] = place.cr_st[from];
+  place.cr_t[to] = place.cr_t[from];
+  place.cr_hide[to] = place.cr_hide[from];
+  place.cr_gone[to] = place.cr_gone[from];
+  place.cr_hab[to] = place.cr_hab[from];
+  place.cr_hab_n[to] = place.cr_hab_n[from];
+  place.cr_hab_tell[to] = place.cr_hab_tell[from];
+  place.cr_hab_notes[to] = place.cr_hab_notes[from];
+  place.cr_ease[to] = place.cr_ease[from];
+  place.cr_quiet[to] = place.cr_quiet[from];
+  place.cr_crowd[to] = place.cr_crowd[from];
+  place.cr_gone_key[to] = place.cr_gone_key[from];
+  place.cr_gone_rest[to] = place.cr_gone_rest[from];
+  others_copy(place, to, from);
+  for (let slot = 0; slot < SLOT_N; slot++) place.cr_hs[to * SLOT_N + slot] = place.cr_hs[from * SLOT_N + slot];
 }
 
 // The others' record of slot i taken from the save's record at c.
-function others_read(p, i, rec, c) {
-  p.cr_bold[i] = rec.pl_cr_bold[c + i];
-  p.cr_ready[i] = rec.pl_cr_ready[c + i];
-  p.cr_go[i] = rec.pl_cr_go[c + i];
-  p.cr_fl[i] = rec.pl_cr_fl[c + i];
-  p.cr_fid[i] = rec.pl_cr_fid[c + i];
-  p.cr_wet[i] = rec.pl_cr_wet[c + i];
-  p.cr_visit_id[i] = rec.pl_cr_visit_id[c + i];
-  p.cr_visit_until[i] = rec.pl_cr_visit_until[c + i];
-  p.cr_edge_in[i] = rec.pl_cr_edge_in[c + i];
-  p.cr_stir[i] = -1;
+function others_read(place, i, rec, creature) {
+  place.cr_bold[i] = rec.pl_cr_bold[creature + i];
+  place.cr_ready[i] = rec.pl_cr_ready[creature + i];
+  place.cr_go[i] = rec.pl_cr_go[creature + i];
+  place.cr_fl[i] = rec.pl_cr_fl[creature + i];
+  place.cr_fid[i] = rec.pl_cr_fid[creature + i];
+  place.cr_wet[i] = rec.pl_cr_wet[creature + i];
+  place.cr_visit_id[i] = rec.pl_cr_visit_id[creature + i];
+  place.cr_visit_until[i] = rec.pl_cr_visit_until[creature + i];
+  place.cr_edge_in[i] = rec.pl_cr_edge_in[creature + i];
+  place.cr_stir[i] = -1;
 }
 
 // Slot i of the place p taken from the save's record, where the place's creatures start at c (its cell * CR_MAX).
-export function creature_read(p, i, rec, c) {
-  p.cr_id[i] = rec.pl_cr_id[c + i];
-  p.cr_sp[i] = rec.pl_cr_sp[c + i];
-  p.cr_x[i] = rec.pl_cr_x[c + i];
-  p.cr_y[i] = rec.pl_cr_y[c + i];
-  p.cr_px[i] = rec.pl_cr_px[c + i];
-  p.cr_py[i] = rec.pl_cr_py[c + i];
-  p.cr_face[i] = rec.pl_cr_face[c + i];
-  p.cr_held[i] = rec.pl_cr_held[c + i];
-  p.cr_go_part[i] = rec.pl_cr_go_part[c + i];
-  p.cr_go_tile[i] = rec.pl_cr_go_tile[c + i];
-  p.cr_wary[i] = rec.pl_cr_wary[c + i];
-  p.cr_drive[i] = rec.pl_cr_drive[c + i];
-  p.cr_late[i] = rec.pl_cr_late[c + i];
-  p.cr_st[i] = rec.pl_cr_st[c + i];
-  p.cr_t[i] = rec.pl_cr_t[c + i];
-  p.cr_hide[i] = rec.pl_cr_hide[c + i];
-  p.cr_gone[i] = rec.pl_cr_gone[c + i];
-  p.cr_hab[i] = rec.pl_cr_hab[c + i];
-  p.cr_hab_n[i] = rec.pl_cr_hab_n[c + i];
-  p.cr_hab_tell[i] = rec.pl_cr_hab_tell[c + i];
-  p.cr_hab_notes[i] = rec.pl_cr_hab_notes[c + i];
-  p.cr_ease[i] = rec.pl_cr_ease[c + i];
-  p.cr_quiet[i] = rec.pl_cr_quiet[c + i];
-  p.cr_crowd[i] = rec.pl_cr_crowd[c + i];
-  p.cr_gone_key[i] = rec.pl_cr_gone_key[c + i];
-  p.cr_gone_rest[i] = rec.pl_cr_gone_rest[c + i];
-  others_read(p, i, rec, c);
-  for (let h = 0; h < SLOT_N; h++) p.cr_hs[i * SLOT_N + h] = rec.pl_cr_hs[(c + i) * SLOT_N + h];
+export function creature_read(place, i, rec, creature) {
+  place.cr_id[i] = rec.pl_cr_id[creature + i];
+  place.cr_sp[i] = rec.pl_cr_sp[creature + i];
+  place.cr_x[i] = rec.pl_cr_x[creature + i];
+  place.cr_y[i] = rec.pl_cr_y[creature + i];
+  place.cr_px[i] = rec.pl_cr_px[creature + i];
+  place.cr_py[i] = rec.pl_cr_py[creature + i];
+  place.cr_face[i] = rec.pl_cr_face[creature + i];
+  place.cr_held[i] = rec.pl_cr_held[creature + i];
+  place.cr_go_part[i] = rec.pl_cr_go_part[creature + i];
+  place.cr_go_tile[i] = rec.pl_cr_go_tile[creature + i];
+  place.cr_wary[i] = rec.pl_cr_wary[creature + i];
+  place.cr_drive[i] = rec.pl_cr_drive[creature + i];
+  place.cr_late[i] = rec.pl_cr_late[creature + i];
+  place.cr_st[i] = rec.pl_cr_st[creature + i];
+  place.cr_t[i] = rec.pl_cr_t[creature + i];
+  place.cr_hide[i] = rec.pl_cr_hide[creature + i];
+  place.cr_gone[i] = rec.pl_cr_gone[creature + i];
+  place.cr_hab[i] = rec.pl_cr_hab[creature + i];
+  place.cr_hab_n[i] = rec.pl_cr_hab_n[creature + i];
+  place.cr_hab_tell[i] = rec.pl_cr_hab_tell[creature + i];
+  place.cr_hab_notes[i] = rec.pl_cr_hab_notes[creature + i];
+  place.cr_ease[i] = rec.pl_cr_ease[creature + i];
+  place.cr_quiet[i] = rec.pl_cr_quiet[creature + i];
+  place.cr_crowd[i] = rec.pl_cr_crowd[creature + i];
+  place.cr_gone_key[i] = rec.pl_cr_gone_key[creature + i];
+  place.cr_gone_rest[i] = rec.pl_cr_gone_rest[creature + i];
+  others_read(place, i, rec, creature);
+  for (let slot = 0; slot < SLOT_N; slot++) place.cr_hs[i * SLOT_N + slot] = rec.pl_cr_hs[(creature + i) * SLOT_N + slot];
 }
 
 // The others' record of slot i written into the save's record at c.
-function others_write(p, i, rec, c) {
-  rec.pl_cr_bold[c + i] = p.cr_bold[i];
-  rec.pl_cr_ready[c + i] = p.cr_ready[i];
-  rec.pl_cr_go[c + i] = p.cr_go[i];
-  rec.pl_cr_fl[c + i] = p.cr_fl[i];
-  rec.pl_cr_fid[c + i] = p.cr_fid[i];
-  rec.pl_cr_wet[c + i] = p.cr_wet[i];
-  rec.pl_cr_visit_id[c + i] = p.cr_visit_id[i];
-  rec.pl_cr_visit_until[c + i] = p.cr_visit_until[i];
-  rec.pl_cr_edge_in[c + i] = p.cr_edge_in[i];
+function others_write(place, i, rec, creature) {
+  rec.pl_cr_bold[creature + i] = place.cr_bold[i];
+  rec.pl_cr_ready[creature + i] = place.cr_ready[i];
+  rec.pl_cr_go[creature + i] = place.cr_go[i];
+  rec.pl_cr_fl[creature + i] = place.cr_fl[i];
+  rec.pl_cr_fid[creature + i] = place.cr_fid[i];
+  rec.pl_cr_wet[creature + i] = place.cr_wet[i];
+  rec.pl_cr_visit_id[creature + i] = place.cr_visit_id[i];
+  rec.pl_cr_visit_until[creature + i] = place.cr_visit_until[i];
+  rec.pl_cr_edge_in[creature + i] = place.cr_edge_in[i];
 }
 
 // Slot i of the place p written into the save's record at c.
-export function creature_write(p, i, rec, c) {
-  rec.pl_cr_id[c + i] = p.cr_id[i];
-  rec.pl_cr_sp[c + i] = p.cr_sp[i];
-  rec.pl_cr_x[c + i] = p.cr_x[i];
-  rec.pl_cr_y[c + i] = p.cr_y[i];
-  rec.pl_cr_px[c + i] = p.cr_px[i];
-  rec.pl_cr_py[c + i] = p.cr_py[i];
-  rec.pl_cr_face[c + i] = p.cr_face[i];
-  rec.pl_cr_held[c + i] = p.cr_held[i];
-  rec.pl_cr_go_part[c + i] = p.cr_go_part[i];
-  rec.pl_cr_go_tile[c + i] = p.cr_go_tile[i];
-  rec.pl_cr_wary[c + i] = p.cr_wary[i];
-  rec.pl_cr_drive[c + i] = p.cr_drive[i];
-  rec.pl_cr_late[c + i] = p.cr_late[i];
-  rec.pl_cr_st[c + i] = p.cr_st[i];
-  rec.pl_cr_t[c + i] = p.cr_t[i];
-  rec.pl_cr_hide[c + i] = p.cr_hide[i];
-  rec.pl_cr_gone[c + i] = p.cr_gone[i];
-  rec.pl_cr_hab[c + i] = p.cr_hab[i];
-  rec.pl_cr_hab_n[c + i] = p.cr_hab_n[i];
-  rec.pl_cr_hab_tell[c + i] = p.cr_hab_tell[i];
-  rec.pl_cr_hab_notes[c + i] = p.cr_hab_notes[i];
-  rec.pl_cr_ease[c + i] = p.cr_ease[i];
-  rec.pl_cr_quiet[c + i] = p.cr_quiet[i];
-  rec.pl_cr_crowd[c + i] = p.cr_crowd[i];
-  rec.pl_cr_gone_key[c + i] = p.cr_gone_key[i];
-  rec.pl_cr_gone_rest[c + i] = p.cr_gone_rest[i];
-  others_write(p, i, rec, c);
-  for (let h = 0; h < SLOT_N; h++) rec.pl_cr_hs[(c + i) * SLOT_N + h] = p.cr_hs[i * SLOT_N + h];
+export function creature_write(place, i, rec, creature) {
+  rec.pl_cr_id[creature + i] = place.cr_id[i];
+  rec.pl_cr_sp[creature + i] = place.cr_sp[i];
+  rec.pl_cr_x[creature + i] = place.cr_x[i];
+  rec.pl_cr_y[creature + i] = place.cr_y[i];
+  rec.pl_cr_px[creature + i] = place.cr_px[i];
+  rec.pl_cr_py[creature + i] = place.cr_py[i];
+  rec.pl_cr_face[creature + i] = place.cr_face[i];
+  rec.pl_cr_held[creature + i] = place.cr_held[i];
+  rec.pl_cr_go_part[creature + i] = place.cr_go_part[i];
+  rec.pl_cr_go_tile[creature + i] = place.cr_go_tile[i];
+  rec.pl_cr_wary[creature + i] = place.cr_wary[i];
+  rec.pl_cr_drive[creature + i] = place.cr_drive[i];
+  rec.pl_cr_late[creature + i] = place.cr_late[i];
+  rec.pl_cr_st[creature + i] = place.cr_st[i];
+  rec.pl_cr_t[creature + i] = place.cr_t[i];
+  rec.pl_cr_hide[creature + i] = place.cr_hide[i];
+  rec.pl_cr_gone[creature + i] = place.cr_gone[i];
+  rec.pl_cr_hab[creature + i] = place.cr_hab[i];
+  rec.pl_cr_hab_n[creature + i] = place.cr_hab_n[i];
+  rec.pl_cr_hab_tell[creature + i] = place.cr_hab_tell[i];
+  rec.pl_cr_hab_notes[creature + i] = place.cr_hab_notes[i];
+  rec.pl_cr_ease[creature + i] = place.cr_ease[i];
+  rec.pl_cr_quiet[creature + i] = place.cr_quiet[i];
+  rec.pl_cr_crowd[creature + i] = place.cr_crowd[i];
+  rec.pl_cr_gone_key[creature + i] = place.cr_gone_key[i];
+  rec.pl_cr_gone_rest[creature + i] = place.cr_gone_rest[i];
+  others_write(place, i, rec, creature);
+  for (let slot = 0; slot < SLOT_N; slot++) rec.pl_cr_hs[(creature + i) * SLOT_N + slot] = place.cr_hs[i * SLOT_N + slot];
 }
 
 // ---- the wild creatures of the place he is in (g.place[g.slot]: each place keeps its own, where he left them) ----
 // The record of the place he stands in, or the "no place" record (the last) before he is in one: the same as game_here in state/game.mjs, which this file cannot import.
-function here(g) {
-  return g.place[g.slot >= 0 ? g.slot : MAP_CELLS];
+function here(game) {
+  return game.place[game.slot >= 0 ? game.slot : MAP_CELLS];
 }
 
-export function game_cr_clear(g) {
-  here(g).cr_n = 0;
+export function game_cr_clear(game) {
+  here(game).cr_n = 0;
 }
 
-export function game_cr_made(g, slot) {
-  g.place[slot].cr_made = 1;
-  g.place[slot].cr_live = 0;
+export function game_cr_made(game, slot) {
+  game.place[slot].cr_made = 1;
+  game.place[slot].cr_live = 0;
 }
 
 // A creature of an old save's list joins the place `cell` (not the place he is in) as the save has it: kind, tile, what it is doing, timer,
 // hiding, facing and bolt (its doings are the spec's, none). Its doings and haunts are drawn when the place is first entered
 // (rules/spawn.mjs spawn_arrive), until then they are unset. Returns its place in the list, or -1 when it is full.
-export function game_cr_token(g, cell, c) {
-  const p = g.place[cell];
-  if (p.cr_n >= CR_MAX) return -1;
-  const i = p.cr_n;
-  creature_set(p, i, c, 1);
-  p.cr_n += 1;
-  p.cr_live = 1;
+export function game_cr_token(game, cell, creature) {
+  const place = game.place[cell];
+  if (place.cr_n >= CR_MAX) return -1;
+  const i = place.cr_n;
+  creature_set(place, i, creature, 1);
+  place.cr_n += 1;
+  place.cr_live = 1;
   return i;
 }
 
 // The habit a creature of an old save's list was playing (the one the place `cell` lists at i): her state is the save's (game_cr_token),
 // only the habit's three numbers are set here.
-export function game_cr_token_hab(g, cell, i, hab, n, tell, notes) {
-  const p = g.place[cell];
-  p.cr_hab[i] = hab;
-  p.cr_hab_n[i] = n;
-  p.cr_hab_tell[i] = tell;
-  p.cr_hab_notes[i] = notes;
+export function game_cr_token_hab(game, cell, i, hab, beats, tell, notes) {
+  const place = game.place[cell];
+  place.cr_hab[i] = hab;
+  place.cr_hab_n[i] = beats;
+  place.cr_hab_tell[i] = tell;
+  place.cr_hab_notes[i] = notes;
 }
 
 // The ease an old save's creature kept (her ease, quiet count and stay count) and her bolt's end (the key, the count of far actions): set
 // for the one the place `cell` lists at i.
-export function game_cr_token_ease(g, cell, i, ease, quiet, crowd, gone_key, gone_rest) {
-  const p = g.place[cell];
-  p.cr_ease[i] = ease;
-  p.cr_quiet[i] = quiet;
-  p.cr_crowd[i] = crowd;
-  p.cr_gone_key[i] = gone_key;
-  p.cr_gone_rest[i] = gone_rest;
+export function game_cr_token_ease(game, cell, i, ease, quiet, crowd, gone_key, gone_rest) {
+  const place = game.place[cell];
+  place.cr_ease[i] = ease;
+  place.cr_quiet[i] = quiet;
+  place.cr_crowd[i] = crowd;
+  place.cr_gone_key[i] = gone_key;
+  place.cr_gone_rest[i] = gone_rest;
 }
 
 // A haunt of a creature of an old save's list, as the save had it: its tile (y * TILE_KEY + x, -1 none), kept in her haunt as -2 - tile (a
 // value under -1 is a tile not yet made a site) until the place is first entered
 // and takes it up (rules/spawn.mjs spawn_take_list, which sets the haunt to its site with game_cr_haunts).
-export function game_cr_token_hs(g, cell, i, slot, tile) {
-  g.place[cell].cr_hs[i * SLOT_N + slot] = tile < 0 ? -1 : -2 - tile;
+export function game_cr_token_hs(game, cell, i, slot, tile) {
+  game.place[cell].cr_hs[i * SLOT_N + slot] = tile < 0 ? -1 : -2 - tile;
 }
 
 // The place holds a save's list, even an empty one: the creatures are not drawn when it is first entered.
-export function game_cr_listed(g, cell) {
-  g.place[cell].cr_live = 1;
+export function game_cr_listed(game, cell) {
+  game.place[cell].cr_live = 1;
 }
 
 // Her doings, drawn when the place she is listed in is first entered.
-export function game_cr_doings(g, i, wary, drive, late) {
-  const p = here(g);
-  p.cr_wary[i] = wary;
-  p.cr_drive[i] = drive;
-  p.cr_late[i] = late;
+export function game_cr_doings(game, i, wary, drive, late) {
+  const place = here(game);
+  place.cr_wary[i] = wary;
+  place.cr_drive[i] = drive;
+  place.cr_late[i] = late;
 }
 
 // A creature joins the place with the kind, tile and doings of the spec. Returns its place in the list, or -1 when it is full.
-export function game_cr_add(g, c) {
-  const p = here(g);
-  if (p.cr_n >= CR_MAX) return -1;
-  const i = p.cr_n;
-  creature_set(p, i, c, 0);
-  p.cr_n += 1;
+export function game_cr_add(game, creature) {
+  const place = here(game);
+  if (place.cr_n >= CR_MAX) return -1;
+  const i = place.cr_n;
+  creature_set(place, i, creature, 0);
+  place.cr_n += 1;
   return i;
 }
 
-export function game_cr_haunts(g, i, slot, site) {
-  here(g).cr_hs[i * SLOT_N + slot] = site;
+export function game_cr_haunts(game, i, slot, site) {
+  here(game).cr_hs[i * SLOT_N + slot] = site;
 }
 
 
 // ---- a Loika leaves the place (her pod closes) or joins it at a tile (her pod opens) ----
 // She leaves the list: the others keep their order (the reference splices her out of the place's creatures).
-export function game_cr_remove(g, i) {
-  const p = here(g);
-  for (let k = i; k < p.cr_n - 1; k++) creature_copy(p, k, k + 1);
-  p.cr_n -= 1;
+export function game_cr_remove(game, i) {
+  const place = here(game);
+  for (let k = i; k < place.cr_n - 1; k++) creature_copy(place, k, k + 1);
+  place.cr_n -= 1;
 }

@@ -5,23 +5,23 @@
 import { MAP_CELLS, FRUIT_MAX } from '../data/save-limits.mjs';
 import { fruit_load, fruit_set_next } from './fruit.mjs';
 
-export function load_fruit(rec, g) {
+export function load_fruit(rec, game) {
   for (let i = 0; i < rec.fr_count; i++) {
     const cell = rec.fr_cell[i];
     if (cell < 0 || cell >= MAP_CELLS || rec.fr_x[i] < 0 || rec.fr_y[i] < 0) continue;
-    const f = g.place[cell].fruit;
-    if (fruit_load(f, rec.fr_x[i], rec.fr_y[i], rec.fr_id[i], rec.fr_put[i])) {
-      if (rec.fr_id[i] >= f.next) fruit_set_next(f, rec.fr_id[i] + 1);
+    const fruit = game.place[cell].fruit;
+    if (fruit_load(fruit, rec.fr_x[i], rec.fr_y[i], rec.fr_id[i], rec.fr_put[i])) {
+      if (rec.fr_id[i] >= fruit.next) fruit_set_next(fruit, rec.fr_id[i] + 1);
     }
   }
   for (let cell = 0; cell < MAP_CELLS; cell++) {
-    const f = g.place[cell].fruit;
-    if (rec.fr_next[cell] > f.next) fruit_set_next(f, rec.fr_next[cell]);
+    const fruit = game.place[cell].fruit;
+    if (rec.fr_next[cell] > fruit.next) fruit_set_next(fruit, rec.fr_next[cell]);
   }
 }
 
-export function write_fruit(rec, g) {
-  let n = 0;
+export function write_fruit(rec, game) {
+  let kept = 0;
   rec.fr_next.fill(0);
   rec.fr_cell.fill(0);
   rec.fr_id.fill(0);
@@ -29,16 +29,16 @@ export function write_fruit(rec, g) {
   rec.fr_y.fill(0);
   rec.fr_put.fill(0);
   for (let cell = 0; cell < MAP_CELLS; cell++) {
-    const f = g.place[cell].fruit;
-    rec.fr_next[cell] = f.next;
-    for (let i = 0; i < f.n && n < FRUIT_MAX; i++) {
-      rec.fr_cell[n] = cell;
-      rec.fr_id[n] = f.id[i];
-      rec.fr_x[n] = f.x[i];
-      rec.fr_y[n] = f.y[i];
-      rec.fr_put[n] = f.put[i];
-      n += 1;
+    const fruit = game.place[cell].fruit;
+    rec.fr_next[cell] = fruit.next;
+    for (let i = 0; i < fruit.n && kept < FRUIT_MAX; i++) {
+      rec.fr_cell[kept] = cell;
+      rec.fr_id[kept] = fruit.id[i];
+      rec.fr_x[kept] = fruit.x[i];
+      rec.fr_y[kept] = fruit.y[i];
+      rec.fr_put[kept] = fruit.put[i];
+      kept += 1;
     }
   }
-  rec.fr_count = n;
+  rec.fr_count = kept;
 }

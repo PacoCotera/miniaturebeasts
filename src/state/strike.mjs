@@ -44,110 +44,110 @@ export function strike_new() {
 }
 
 // A new expedition: nothing waits, nothing has hit.
-export function strike_clear(s) {
-  strike_stray_clear(s);
-  strike_ms_clear(s);
-  for (let c = 0; c < MAP_CELLS; c++) strike_ps_clear(s, c);
-  s.pass_warned = 0;
-  s.hit_at = HIT_NEVER;
-  s.hits = 0;
-  s.dark = 0;
-  s.dark_pods = 0;
-  s.dark_mat.fill(0);
+export function strike_clear(strike) {
+  strike_stray_clear(strike);
+  strike_ms_clear(strike);
+  for (let cell = 0; cell < MAP_CELLS; cell++) strike_ps_clear(strike, cell);
+  strike.pass_warned = 0;
+  strike.hit_at = HIT_NEVER;
+  strike.hits = 0;
+  strike.dark = 0;
+  strike.dark_pods = 0;
+  strike.dark_mat.fill(0);
 }
 
 // The Probe goes dark (1) or is lit again by the cradle (0). What the break cost stays, as the reference's darkRep does: the
 // pods stay fallen.
-export function strike_dark_set(s, v) {
-  s.dark = v;
+export function strike_dark_set(strike, value) {
+  strike.dark = value;
 }
 
 // What going dark cost: the pods that fell and the three supplies lost (e, d, s).
-export function strike_cost_set(s, pods, e, d, m) {
-  s.dark_pods = pods;
-  s.dark_mat[0] = e;
-  s.dark_mat[1] = d;
-  s.dark_mat[2] = m;
+export function strike_cost_set(strike, pods, energy, data_count, essence) {
+  strike.dark_pods = pods;
+  strike.dark_mat[0] = energy;
+  strike.dark_mat[1] = data_count;
+  strike.dark_mat[2] = essence;
 }
 
-export function strike_skull_set(s, cell) {
-  s.skull[cell >> 3] |= 1 << (cell & 7);
+export function strike_skull_set(strike, cell) {
+  strike.skull[cell >> 3] |= 1 << (cell & 7);
 }
 
-export function strike_skull_clear(s, cell) {
-  s.skull[cell >> 3] &= ~(1 << (cell & 7));
+export function strike_skull_clear(strike, cell) {
+  strike.skull[cell >> 3] &= ~(1 << (cell & 7));
 }
 
-export function strike_stray_set(s, at, scope, cell, x, y) {
-  s.stray_on = 1;
-  s.stray_at = at;
-  s.stray_scope = scope;
-  s.stray_cell = cell;
-  s.stray_x = x;
-  s.stray_y = y;
+export function strike_stray_set(strike, at, scope, cell, x, y) {
+  strike.stray_on = 1;
+  strike.stray_at = at;
+  strike.stray_scope = scope;
+  strike.stray_cell = cell;
+  strike.stray_x = x;
+  strike.stray_y = y;
 }
 
 // A strike that no longer waits leaves its fields at their start values, so the record of the game says only what waits.
-export function strike_stray_clear(s) {
-  s.stray_on = 0;
-  s.stray_at = 0;
-  s.stray_scope = SCOPE_MAP;
-  s.stray_cell = 0;
-  s.stray_x = 0;
-  s.stray_y = 0;
+export function strike_stray_clear(strike) {
+  strike.stray_on = 0;
+  strike.stray_at = 0;
+  strike.stray_scope = SCOPE_MAP;
+  strike.stray_cell = 0;
+  strike.stray_x = 0;
+  strike.stray_y = 0;
 }
 
-export function strike_ms_set(s, cell, at) {
-  s.ms_on = 1;
-  s.ms_cell = cell;
-  s.ms_at = at;
+export function strike_ms_set(strike, cell, at) {
+  strike.ms_on = 1;
+  strike.ms_cell = cell;
+  strike.ms_at = at;
 }
 
-export function strike_ms_clear(s) {
-  s.ms_on = 0;
-  s.ms_cell = 0;
-  s.ms_at = 0;
+export function strike_ms_clear(strike) {
+  strike.ms_on = 0;
+  strike.ms_cell = 0;
+  strike.ms_at = 0;
 }
 
-export function strike_ps_set(s, cell, x, y, at, peak) {
-  s.ps_on[cell] = 1;
-  s.ps_x[cell] = x;
-  s.ps_y[cell] = y;
-  s.ps_at[cell] = at;
-  s.ps_peak[cell] = peak;
+export function strike_ps_set(strike, cell, x, y, at, peak) {
+  strike.ps_on[cell] = 1;
+  strike.ps_x[cell] = x;
+  strike.ps_y[cell] = y;
+  strike.ps_at[cell] = at;
+  strike.ps_peak[cell] = peak;
 }
 
-export function strike_ps_clear(s, cell) {
-  s.ps_on[cell] = 0;
-  s.ps_x[cell] = 0;
-  s.ps_y[cell] = 0;
-  s.ps_at[cell] = 0;
-  s.ps_peak[cell] = 0;
+export function strike_ps_clear(strike, cell) {
+  strike.ps_on[cell] = 0;
+  strike.ps_x[cell] = 0;
+  strike.ps_y[cell] = 0;
+  strike.ps_at[cell] = 0;
+  strike.ps_peak[cell] = 0;
 }
 
-export function strike_pass_set(s, v) {
-  s.pass_warned = v;
+export function strike_pass_set(strike, value) {
+  strike.pass_warned = value;
 }
 
 // A hit: the action it was, and one more on the expedition's count.
-export function strike_hit_set(s, acts) {
-  s.hit_at = acts;
-  s.hits += 1;
+export function strike_hit_set(strike, acts) {
+  strike.hit_at = acts;
+  strike.hits += 1;
 }
 
 // The tile of the place `cell` its own warned strike is aimed at: 1 with out.x and out.y filled, else 0.
-export function strike_warned_tile(s, cell, out) {
-  if (s.ps_on[cell] === 0) return 0;
-  out.x = s.ps_x[cell];
-  out.y = s.ps_y[cell];
+export function strike_warned_tile(strike, cell, out) {
+  if (strike.ps_on[cell] === 0) return 0;
+  out.x = strike.ps_x[cell];
+  out.y = strike.ps_y[cell];
   return 1;
 }
 
 // The tile of the place `cell` a stray strike aimed at his tile in it waits for: 1 with out.x and out.y filled, else 0.
-export function strike_stray_tile(s, cell, out) {
-  if (s.stray_on === 0 || s.stray_scope !== SCOPE_PLACE || s.stray_cell !== cell) return 0;
-  out.x = s.stray_x;
-  out.y = s.stray_y;
+export function strike_stray_tile(strike, cell, out) {
+  if (strike.stray_on === 0 || strike.stray_scope !== SCOPE_PLACE || strike.stray_cell !== cell) return 0;
+  out.x = strike.stray_x;
+  out.y = strike.stray_y;
   return 1;
 }
 
@@ -162,6 +162,6 @@ export function strike_stray_map_cell(strike) {
 }
 
 // Does the cell hold a skull: the pods that fell lie in its place?
-export function strike_skull_at(s, cell) {
-  return (s.skull[cell >> 3] >> (cell & 7)) & 1;
+export function strike_skull_at(strike, cell) {
+  return (strike.skull[cell >> 3] >> (cell & 7)) & 1;
 }

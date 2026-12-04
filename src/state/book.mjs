@@ -23,28 +23,35 @@ export function book_new() {
   };
 }
 
-function book_drop(b, i) {
-  for (let k = i; k < b.n - 1; k++) book_copy(b, k, k + 1);
-  b.n -= 1;
+function book_drop(book, i) {
+  for (let k = i; k < book.n - 1; k++) book_copy(book, k, k + 1);
+  book.n -= 1;
 }
 
-function book_copy(b, to, from) {
-  b.kind[to] = b.kind[from]; b.day[to] = b.day[from]; b.turn[to] = b.turn[from]; b.part[to] = b.part[from];
-  b.land[to] = b.land[from]; b.from[to] = b.from[from]; b.who[to] = b.who[from]; b.when[to] = b.when[from];
+function book_copy(book, to, from) {
+  book.kind[to] = book.kind[from]; book.day[to] = book.day[from]; book.turn[to] = book.turn[from]; book.part[to] = book.part[from];
+  book.land[to] = book.land[from]; book.from[to] = book.from[from]; book.who[to] = book.who[from]; book.when[to] = book.when[from];
 }
 
 // A row at the end. Rows more than BOOK_DAYS - 1 days older than `day` are dropped, and the oldest goes when the arrays are full.
-export function book_add(b, kind, day, turn, part, land, from, who) {
-  for (let i = b.n - 1; i >= 0; i--) if (b.day[i] < day - (BOOK_DAYS - 1)) book_drop(b, i);
-  if (b.n >= BOOK_MAX) book_drop(b, 0);
-  const n = b.n;
-  b.kind[n] = kind; b.day[n] = day; b.turn[n] = turn; b.part[n] = part; b.land[n] = land; b.from[n] = from; b.who[n] = who; b.when[n] = 0;
-  b.n += 1;
+export function book_add(book, kind, day, turn, part, land, from, who) {
+  for (let i = book.n - 1; i >= 0; i--) if (book.day[i] < day - (BOOK_DAYS - 1)) book_drop(book, i);
+  if (book.n >= BOOK_MAX) book_drop(book, 0);
+  const row = book.n;
+  book.kind[row] = kind;
+  book.day[row] = day;
+  book.turn[row] = turn;
+  book.part[row] = part;
+  book.land[row] = land;
+  book.from[row] = from;
+  book.who[row] = who;
+  book.when[row] = 0;
+  book.n += 1;
 }
 
 // The row just added is a prints row: it says when she was at the haunt (rules/book.mjs).
-export function book_when_put(b, when) {
-  b.when[b.n - 1] = when;
+export function book_when_put(book, when) {
+  book.when[book.n - 1] = when;
 }
 
 

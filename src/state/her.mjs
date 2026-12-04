@@ -32,30 +32,30 @@ export function her_new() {
   };
 }
 
-export function her_met_put(h, id, day, turn, part, land, from) {
-  h.day[id] = day;
-  h.turn[id] = turn;
-  h.part[id] = part;
-  h.land[id] = land;
-  h.from[id] = from;
+export function her_met_put(her, id, day, turn, part, land, from) {
+  her.day[id] = day;
+  her.turn[id] = turn;
+  her.part[id] = part;
+  her.land[id] = land;
+  her.from[id] = from;
 }
 
 // She is in the explorer's sight, here, on this world turn: the last sighting is this one.
-export function her_seen_put(h, id, cell, turn) {
-  h.seen_cell[id] = cell;
-  h.seen_turn[id] = turn;
+export function her_seen_put(her, id, cell, turn) {
+  her.seen_cell[id] = cell;
+  her.seen_turn[id] = turn;
 }
 
 // Her prints were read at the haunt she keeps at `part` of the day: her page says where she keeps then (rules/prints.mjs).
-export function her_keep_put(h, id, part, x, y, kind) {
+export function her_keep_put(her, id, part, x, y, kind) {
   const at = id * DAY_PART_N + part;
-  h.keep_x[at] = x;
-  h.keep_y[at] = y;
-  h.keep_k[at] = kind;
+  her.keep_x[at] = x;
+  her.keep_y[at] = y;
+  her.keep_k[at] = kind;
 }
 
 // Her pod went home: nobody is left to have seen.
-export function her_seen_clear(h, id) {
-  h.seen_cell[id] = -1;
-  h.seen_turn[id] = 0;
+export function her_seen_clear(her, id) {
+  her.seen_cell[id] = -1;
+  her.seen_turn[id] = 0;
 }

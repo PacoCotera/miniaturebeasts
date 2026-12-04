@@ -13,15 +13,15 @@ export function world_new(realm) {
 
 // Puts a baked place in the slot of its cell; returns the slot, or -1 when the places are full, the cell is not on the map or
 // is held already.
-export function world_add(w, cell, lv) {
-  if (w.n >= PLACES_MAX || cell < 0 || cell >= MAP_CELLS || w.lv[cell] !== null) return -1;
-  w.cell[w.n] = cell;
-  w.lv[cell] = lv;
-  w.n += 1;
+export function world_add(world, cell, lv) {
+  if (world.n >= PLACES_MAX || cell < 0 || cell >= MAP_CELLS || world.lv[cell] !== null) return -1;
+  world.cell[world.n] = cell;
+  world.lv[cell] = lv;
+  world.n += 1;
   return cell;
 }
 
 // The slot of the place that stands in a realm cell (the cell itself), or -1 for a cell the game does not hold.
-export function world_slot(w, cell) {
-  return cell >= 0 && cell < MAP_CELLS && w.lv[cell] !== null ? cell : -1;
+export function world_slot(world, cell) {
+  return cell >= 0 && cell < MAP_CELLS && world.lv[cell] !== null ? cell : -1;
 }

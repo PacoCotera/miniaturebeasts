@@ -7,27 +7,27 @@ import { DIR_DX, DIR_DY, DIR_COUNT } from '../data/walk.mjs';
 import { game_named_clear, game_named_add } from './game.mjs';
 import { realm_cheb, realm_start_index } from './realm.mjs';
 
-// reach: the cells the expedition reaches, n of them (a record's list, or the realm's for a first start).
-export function named_fill(g, realm, reach, n) {
-  game_named_clear(g);
-  for (let k = 0; k < n; k++) game_named_add(g, reach[k]);
-  const range = g.range > 0 ? g.range : realm.range;   // the expedition's own range once the game holds one, else the realm's
-  for (let k = 0; k < n; k++) {
+// reach: the cells the expedition reaches, `count` of them (a record's list, or the realm's for a first start).
+export function named_fill(game, realm, reach, count) {
+  game_named_clear(game);
+  for (let k = 0; k < count; k++) game_named_add(game, reach[k]);
+  const range = game.range > 0 ? game.range : realm.range;   // the expedition's own range once the game holds one, else the realm's
+  for (let k = 0; k < count; k++) {
     const x = reach[k] % MAP_W;
     const y = (reach[k] / MAP_W) | 0;
-    for (let d = 0; d < DIR_COUNT; d++) {
-      const nx = x + DIR_DX[d];
-      const ny = y + DIR_DY[d];
+    for (let direction = 0; direction < DIR_COUNT; direction++) {
+      const nx = x + DIR_DX[direction];
+      const ny = y + DIR_DY[direction];
       if (nx < 0 || ny < 0 || nx >= MAP_W || ny >= MAP_H) continue;
       const cell = ny * MAP_W + nx;
-      if (realm.water[cell] && !realm.island[cell] && realm_cheb(cell, g.start_cell) <= range) game_named_add(g, cell);
+      if (realm.water[cell] && !realm.island[cell] && realm_cheb(cell, game.start_cell) <= range) game_named_add(game, cell);
     }
   }
 }
 
 // An expedition with no list of its own (a new game; a record that has none): a first start's reach from the realm.
-export function named_fill_start(g, realm) {
-  const at = realm_start_index(realm, g.start_cell);
+export function named_fill_start(game, realm) {
+  const at = realm_start_index(realm, game.start_cell);
   if (at < 0) return;
-  named_fill(g, realm, realm.reach.subarray(at * REACH_MAX, at * REACH_MAX + realm.reach_n[at]), realm.reach_n[at]);
+  named_fill(game, realm, realm.reach.subarray(at * REACH_MAX, at * REACH_MAX + realm.reach_n[at]), realm.reach_n[at]);
 }

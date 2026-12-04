@@ -6,69 +6,69 @@ import { game_here } from './game.mjs';
 
 // A habit starts for her: its code, the count it starts at and how many actions her tell lasts. She holds still while it plays (the
 // reference's c.st = 'hab').
-export function game_cr_hab_start(g, i, hab, n, tell) {
-  const p = game_here(g);
-  p.cr_st[i] = ST_HAB;
-  p.cr_hab[i] = hab;
-  p.cr_hab_n[i] = n;
-  p.cr_hab_tell[i] = tell;
-  p.cr_hab_notes[i] = 0;
+export function game_cr_hab_start(game, i, hab, beats, tell) {
+  const place = game_here(game);
+  place.cr_st[i] = ST_HAB;
+  place.cr_hab[i] = hab;
+  place.cr_hab_n[i] = beats;
+  place.cr_hab_tell[i] = tell;
+  place.cr_hab_notes[i] = 0;
 }
 
 // A range was noted of the play in progress (the reference's c.hb.notes[range]).
-export function game_cr_hab_note(g, i, range) {
-  game_here(g).cr_hab_notes[i] |= 1 << range;
+export function game_cr_hab_note(game, i, range) {
+  game_here(game).cr_hab_notes[i] |= 1 << range;
 }
 
 // One more action of the habit has gone by.
-export function game_cr_hab_step(g, i) {
-  game_here(g).cr_hab_n[i] += 1;
+export function game_cr_hab_step(game, i) {
+  game_here(game).cr_hab_n[i] += 1;
 }
 
 // The habit is over (played or lost): she plays none, is idle again with no timer (the reference's end()).
-export function game_cr_hab_end(g, i) {
-  const p = game_here(g);
-  p.cr_st[i] = ST_IDLE;
-  p.cr_t[i] = 0;
-  p.cr_hab[i] = 0;
-  p.cr_hab_n[i] = 0;
-  p.cr_hab_tell[i] = 0;
-  p.cr_hab_notes[i] = 0;
+export function game_cr_hab_end(game, i) {
+  const place = game_here(game);
+  place.cr_st[i] = ST_IDLE;
+  place.cr_t[i] = 0;
+  place.cr_hab[i] = 0;
+  place.cr_hab_n[i] = 0;
+  place.cr_hab_tell[i] = 0;
+  place.cr_hab_notes[i] = 0;
 }
 
 // Her ease and the count of quiet actions at it.
-export function game_cr_ease_set(g, i, ease, quiet) {
-  const p = game_here(g);
-  p.cr_ease[i] = ease;
-  p.cr_quiet[i] = quiet;
+export function game_cr_ease_set(game, i, ease, quiet) {
+  const place = game_here(game);
+  place.cr_ease[i] = ease;
+  place.cr_quiet[i] = quiet;
 }
 
 // The stay's count: light he has stayed within 2 tiles of her.
-export function game_cr_crowd_set(g, i, crowd) {
-  game_here(g).cr_crowd[i] = crowd;
+export function game_cr_crowd_set(game, i, crowd) {
+  game_here(game).cr_crowd[i] = crowd;
 }
 
 // She bolts: gone, the key says when it ends, no far action counted yet. (Her state and her walk to her next haunt are the ways', later.)
-export function game_cr_bolt(g, i, key) {
-  const p = game_here(g);
-  p.cr_gone[i] = 1;
-  p.cr_gone_key[i] = key;
-  p.cr_gone_rest[i] = 0;
+export function game_cr_bolt(game, i, key) {
+  const place = game_here(game);
+  place.cr_gone[i] = 1;
+  place.cr_gone_key[i] = key;
+  place.cr_gone_rest[i] = 0;
 }
 
-export function game_cr_bolt_rest(g, i, rest) {
-  game_here(g).cr_gone_rest[i] = rest;
+export function game_cr_bolt_rest(game, i, rest) {
+  game_here(game).cr_gone_rest[i] = rest;
 }
 
 // At ease again at her routine, wherever the part of day has her (the reference's backToRoutine): not gone, ease 0, idle.
-export function game_cr_back(g, i) {
-  const p = game_here(g);
-  p.cr_gone[i] = 0;
-  p.cr_gone_key[i] = -1;
-  p.cr_gone_rest[i] = 0;
-  p.cr_ease[i] = 0;
-  p.cr_quiet[i] = 0;
-  p.cr_crowd[i] = 0;
-  p.cr_st[i] = ST_IDLE;
-  p.cr_t[i] = 0;
+export function game_cr_back(game, i) {
+  const place = game_here(game);
+  place.cr_gone[i] = 0;
+  place.cr_gone_key[i] = -1;
+  place.cr_gone_rest[i] = 0;
+  place.cr_ease[i] = 0;
+  place.cr_quiet[i] = 0;
+  place.cr_crowd[i] = 0;
+  place.cr_st[i] = ST_IDLE;
+  place.cr_t[i] = 0;
 }

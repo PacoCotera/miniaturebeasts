@@ -12,24 +12,24 @@ export function once_new() {
 }
 
 // Spends a flag; does nothing when it is spent already. Returns 1 when this spent it.
-export function once_spend(o, code) {
-  if (once_has(o, code) !== 0) return 0;
-  o.code[o.n] = code;
-  o.n += 1;
+export function once_spend(once, code) {
+  if (once_has(once, code) !== 0) return 0;
+  once.code[once.n] = code;
+  once.n += 1;
   return 1;
 }
 
-export function once_clear(o) {
-  o.n = 0;
-  o.code.fill(0);
+export function once_clear(once) {
+  once.n = 0;
+  once.code.fill(0);
 }
 
-export function once_has(o, code) {
-  for (let i = 0; i < o.n; i++) if (o.code[i] === code) return 1;
+export function once_has(once, code) {
+  for (let i = 0; i < once.n; i++) if (once.code[i] === code) return 1;
   return 0;
 }
 
 // The code of the i-th flag spent.
-export function once_at(o, i) {
-  return o.code[i];
+export function once_at(once, i) {
+  return once.code[i];
 }

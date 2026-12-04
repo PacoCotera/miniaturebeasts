@@ -49,10 +49,10 @@ export function level_feat_at(lv, x, y) {
 // The stone, dew cup, cave piece or (with `marks` 1) strike mark standing on tile (x, y) as its place in the list, or -1. A piece held out
 // under a line is not there.
 export function level_piece_at(lv, x, y, marks) {
-  for (let s = 0; s < lv.feat_n; s++) {
-    const k = lv.feat_kind[s];
-    if (k < FEAT_STONE || lv.feat_x[s] !== x || lv.feat_y[s] !== y) continue;
-    if (k !== FEAT_MARK || marks === 1) return s;
+  for (let feature = 0; feature < lv.feat_n; feature++) {
+    const k = lv.feat_kind[feature];
+    if (k < FEAT_STONE || lv.feat_x[feature] !== x || lv.feat_y[feature] !== y) continue;
+    if (k !== FEAT_MARK || marks === 1) return feature;
   }
   return -1;
 }
@@ -82,11 +82,12 @@ export function level_kind(lv, i) {
 // The writers, for rules/lines.mjs only. A line comes off whole and goes on again.
 export function level_line_clear(lv) {
   lv.line.fill(0);
-  for (let s = 0; s < lv.feat_n; s++) {
-    if (lv.feat_held[s] === 0) continue;
-    lv.feat_kind[s] = lv.feat_held[s];
-    lv.feat_held[s] = 0;
-    if (lv.feat_kind[s] === FEAT_BUSH) lv.feat_at[lv.feat_y[s] * lv.grid.w + lv.feat_x[s]] = s + 1;   // FEAT_BUSH: back in the tile map
+  for (let feature = 0; feature < lv.feat_n; feature++) {
+    if (lv.feat_held[feature] === 0) continue;
+    lv.feat_kind[feature] = lv.feat_held[feature];
+    lv.feat_held[feature] = 0;
+    // FEAT_BUSH: back in the tile map
+    if (lv.feat_kind[feature] === FEAT_BUSH) lv.feat_at[lv.feat_y[feature] * lv.grid.w + lv.feat_x[feature]] = feature + 1;
   }
 }
 
@@ -95,18 +96,18 @@ export function level_line_add(lv, i) {
 }
 
 // A set piece under a line is held out of the lists; a bush leaves the tile map too.
-export function level_feat_hold(lv, s) {
-  lv.feat_held[s] = lv.feat_kind[s];
-  if (lv.feat_kind[s] === FEAT_BUSH) lv.feat_at[lv.feat_y[s] * lv.grid.w + lv.feat_x[s]] = 0;
-  lv.feat_kind[s] = 0;
+export function level_feat_hold(lv, feature) {
+  lv.feat_held[feature] = lv.feat_kind[feature];
+  if (lv.feat_kind[feature] === FEAT_BUSH) lv.feat_at[lv.feat_y[feature] * lv.grid.w + lv.feat_x[feature]] = 0;
+  lv.feat_kind[feature] = 0;
 }
 
 // The fit that a set of shut sides (a four-bit number) calls for: 0 is the grid's own lists. A set past the sixteen, or one the place has
 // no fit for, is 0.
 export function level_fit_of(lv, sides) {
   if (sides < 0 || sides >= FIT_SETS) return 0;
-  const n = lv.grid.fit_by[sides];
-  return n < lv.grid.fit_n ? n : 0;
+  const count = lv.grid.fit_by[sides];
+  return count < lv.grid.fit_n ? count : 0;
 }
 
 // What the place remembers of a set piece is kept by the piece's id (and kind), not by its place in the list: the scratch
@@ -122,95 +123,98 @@ const old_y = new Uint8Array(FEAT_MAX);
 const old_left = new Int8Array(FEAT_MAX);
 
 function remember_old(lv, pl) {
-  for (let s = 0; s < lv.feat_n; s++) {
-    old_id[s] = lv.feat_id[s];
-    old_kind[s] = lv.feat_kind[s] === 0 ? lv.feat_held[s] : lv.feat_kind[s];   // a piece held out under a line is the kind it was
-    old_fresh[s] = lv.feat_fresh[s];
-    old_bare[s] = pl.bare[s];
-    old_moved[s] = pl.slab.moved[s];
-    old_x[s] = pl.slab.x[s];
-    old_y[s] = pl.slab.y[s];
-    old_left[s] = pl.slab.left[s];
+  for (let feature = 0; feature < lv.feat_n; feature++) {
+    old_id[feature] = lv.feat_id[feature];
+    // a piece held out under a line is the kind it was
+    old_kind[feature] = lv.feat_kind[feature] === 0 ? lv.feat_held[feature] : lv.feat_kind[feature];
+    old_fresh[feature] = lv.feat_fresh[feature];
+    old_bare[feature] = pl.bare[feature];
+    old_moved[feature] = pl.slab.moved[feature];
+    old_x[feature] = pl.slab.x[feature];
+    old_y[feature] = pl.slab.y[feature];
+    old_left[feature] = pl.slab.left[feature];
   }
   piece_old_keep(pl.piece);
 }
 
 // The new list's place s takes the memory of the old piece of the same kind and id (a fresh mark is told from a baked one of the same
 // number by its fresh place), or none.
-function old_place_of(lv, s, old_n) {
-  if (s >= lv.feat_n) return -1;
+function old_place_of(lv, feature, old_n) {
+  if (feature >= lv.feat_n) return -1;
   for (let k = 0; k < old_n; k++)
-    if (old_kind[k] === lv.feat_kind[s] && old_id[k] === lv.feat_id[s] && old_fresh[k] === lv.feat_fresh[s]) return k;
+    if (old_kind[k] === lv.feat_kind[feature] && old_id[k] === lv.feat_id[feature] && old_fresh[k] === lv.feat_fresh[feature]) return k;
   return -1;
 }
 
 // `slab_too` is 0 for a record just loaded, whose slabs were saved by the place in the fit's own list already.
 function carry_over(lv, pl, old_n, slab_too) {
-  for (let s = 0; s < FEAT_MAX; s++) {
-    const from = old_place_of(lv, s, old_n);
-    pl.bare[s] = from >= 0 ? old_bare[from] : 0;
-    piece_old_put(pl.piece, s, from);
+  for (let feature = 0; feature < FEAT_MAX; feature++) {
+    const from = old_place_of(lv, feature, old_n);
+    pl.bare[feature] = from >= 0 ? old_bare[from] : 0;
+    piece_old_put(pl.piece, feature, from);
     if (slab_too === 1) {
-      pl.slab.moved[s] = from >= 0 ? old_moved[from] : 0;
-      pl.slab.x[s] = from >= 0 ? old_x[from] : 0;
-      pl.slab.y[s] = from >= 0 ? old_y[from] : 0;
-      pl.slab.left[s] = from >= 0 ? old_left[from] : -1;
+      pl.slab.moved[feature] = from >= 0 ? old_moved[from] : 0;
+      pl.slab.x[feature] = from >= 0 ? old_x[from] : 0;
+      pl.slab.y[feature] = from >= 0 ? old_y[from] : 0;
+      pl.slab.left[feature] = from >= 0 ? old_left[from] : -1;
     }
   }
 }
 
 // The first n of a fit's list into the level's list `to`, the rest of `to` zeroed: a fit's list is as long as its count, the level's is
 // FEAT_MAX.
-function list_copy(to, from, n) {
-  to.set(from.subarray(0, n));
-  to.fill(0, n);
+function list_copy(to, from, count) {
+  to.set(from.subarray(0, count));
+  to.fill(0, count);
 }
 
 // The new fit's set pieces (its feat_n of them: a list's length is its count) into the level's lists in force, the rest of the lists
 // zeroed, and the tile map of its bushes.
-function lists_fill(lv, e) {
+function lists_fill(lv, fit) {
   lv.line.fill(0);
   lv.feat_held.fill(0);
   lv.feat_at.fill(0);
-  lv.feat_n = e.feat_n;
-  list_copy(lv.feat_kind, e.feat_kind, e.feat_n);
-  list_copy(lv.feat_id, e.feat_id, e.feat_n);
-  list_copy(lv.feat_x, e.feat_x, e.feat_n);
-  list_copy(lv.feat_y, e.feat_y, e.feat_n);
-  list_copy(lv.feat_under, e.feat_under, e.feat_n);
-  list_copy(lv.feat_ch, e.feat_ch, e.feat_n);
-  list_copy(lv.feat_full, e.feat_full, e.feat_n);
-  list_copy(lv.feat_hollow, e.feat_hollow, e.feat_n);
-  list_copy(lv.feat_glass, e.feat_glass, e.feat_n);
-  list_copy(lv.feat_age, e.feat_age, e.feat_n);
+  lv.feat_n = fit.feat_n;
+  list_copy(lv.feat_kind, fit.feat_kind, fit.feat_n);
+  list_copy(lv.feat_id, fit.feat_id, fit.feat_n);
+  list_copy(lv.feat_x, fit.feat_x, fit.feat_n);
+  list_copy(lv.feat_y, fit.feat_y, fit.feat_n);
+  list_copy(lv.feat_under, fit.feat_under, fit.feat_n);
+  list_copy(lv.feat_ch, fit.feat_ch, fit.feat_n);
+  list_copy(lv.feat_full, fit.feat_full, fit.feat_n);
+  list_copy(lv.feat_hollow, fit.feat_hollow, fit.feat_n);
+  list_copy(lv.feat_glass, fit.feat_glass, fit.feat_n);
+  list_copy(lv.feat_age, fit.feat_age, fit.feat_n);
   lv.feat_fresh.fill(0);
-  for (let s = 0; s < e.feat_n; s++) if (e.feat_kind[s] === FEAT_BUSH) lv.feat_at[e.feat_y[s] * lv.grid.w + e.feat_x[s]] = s + 1;
+  for (let feature = 0; feature < fit.feat_n; feature++) {
+    if (fit.feat_kind[feature] === FEAT_BUSH) lv.feat_at[fit.feat_y[feature] * lv.grid.w + fit.feat_x[feature]] = feature + 1;
+  }
 }
 
 // A fresh strike mark (the place's fresh list's place `at`) joins the lists in force at its tile, after the pieces that stand there.
 // Returns its place in the list, or -1 when the list is full.
 export function level_mark_add(lv, at, x, y) {
   if (lv.feat_n >= FEAT_MAX) return -1;
-  const s = lv.feat_n;
-  lv.feat_kind[s] = FEAT_MARK;
-  lv.feat_id[s] = at;
-  lv.feat_x[s] = x;
-  lv.feat_y[s] = y;
-  lv.feat_under[s] = 0;
-  lv.feat_ch[s] = 0;
-  lv.feat_full[s] = 0;
-  lv.feat_hollow[s] = 0;
-  lv.feat_glass[s] = 0;
-  lv.feat_age[s] = 0;
-  lv.feat_fresh[s] = at + 1;
+  const feature = lv.feat_n;
+  lv.feat_kind[feature] = FEAT_MARK;
+  lv.feat_id[feature] = at;
+  lv.feat_x[feature] = x;
+  lv.feat_y[feature] = y;
+  lv.feat_under[feature] = 0;
+  lv.feat_ch[feature] = 0;
+  lv.feat_full[feature] = 0;
+  lv.feat_hollow[feature] = 0;
+  lv.feat_glass[feature] = 0;
+  lv.feat_age[feature] = 0;
+  lv.feat_fresh[feature] = at + 1;
   lv.feat_n += 1;
-  return s;
+  return feature;
 }
 
 // The place's fresh marks (what the place kept, `pl.piece`) join the new list.
 function fresh_marks_fill(lv, pl) {
-  const p = pl.piece;
-  for (let i = 0; i < p.fresh_n; i++) level_mark_add(lv, i, p.fresh_x[i], p.fresh_y[i]);
+  const place = pl.piece;
+  for (let i = 0; i < place.fresh_n; i++) level_mark_add(lv, i, place.fresh_x[i], place.fresh_y[i]);
 }
 
 // THE one writer of the lists in force: fit n of the place (0 the grid's own) comes in force. The line mask and the pieces held under a
@@ -218,21 +222,21 @@ function fresh_marks_fill(lv, pl) {
 // bushes bare, slabs moved, stones, cups and marks) follows the pieces by id. `from_save` is 1 at load, when the slabs were read already by
 // the place in this fit's own list and only the bushes and the other pieces (read by id into the grid's own list) move. A fit already in
 // force is left as it is.
-export function level_fit_put(lv, pl, n, from_save) {
-  if (n < 0 || n >= lv.grid.fit_n || (n === lv.fit_now && from_save === 0)) return;
+export function level_fit_put(lv, pl, count, from_save) {
+  if (count < 0 || count >= lv.grid.fit_n || (count === lv.fit_now && from_save === 0)) return;
   const old_n = lv.feat_n;
   if (pl !== null) remember_old(lv, pl);
-  const e = lv.grid.fit[n];
-  lists_fill(lv, e);
+  const fit = lv.grid.fit[count];
+  lists_fill(lv, fit);
   if (pl !== null) fresh_marks_fill(lv, pl);
-  lv.find_n = e.find_n;
-  lv.find_x = e.find_x;
-  lv.find_y = e.find_y;
-  lv.find_pearl = e.find_pearl;
-  lv.pod_n = e.pod_n;
-  lv.pod_x = e.pod_x;
-  lv.pod_y = e.pod_y;
-  lv.fit_now = n;
+  lv.find_n = fit.find_n;
+  lv.find_x = fit.find_x;
+  lv.find_y = fit.find_y;
+  lv.find_pearl = fit.find_pearl;
+  lv.pod_n = fit.pod_n;
+  lv.pod_x = fit.pod_x;
+  lv.pod_y = fit.pod_y;
+  lv.fit_now = count;
   if (pl !== null) carry_over(lv, pl, old_n, from_save === 1 ? 0 : 1);
 }
 

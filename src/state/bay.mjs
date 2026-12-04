@@ -60,28 +60,28 @@ export function bay_new() {
   };
 }
 
-// The hold goes into the next place of the Bay as one crate; returns its place. h: the hold (state/hold.mjs), t: the trip, num: the
-// expedition's number, trip: which end of the day this is. The crate holds no world-turn events: the rewrite's turn collects none
+// The hold goes into the next place of the Bay as one crate; returns its place. hold: the hold (state/hold.mjs), trip: the trip, num: the
+// expedition's number, day_end: which end of the day this is. The crate holds no world-turn events: the rewrite's turn collects none
 // (docs/differences.md), and bay_take empties a place.
-export function bay_seal(b, h, t, num, trip, explored, of) {
-  const at = b.n;
-  b.num[at] = num;
-  b.trip[at] = trip;
-  b.turn[at] = t.turn;
-  for (let k = 0; k < 3; k++) b.mat[at * 3 + k] = h.mat[k];
-  b.explored[at] = explored;
-  b.of[at] = of;
-  b.pod_n[at] = h.pod_n;
-  for (let i = 0; i < h.pod_n; i++) bay_seal_pod(b, h, at * POD_MAX + i, i);
-  b.sample_n[at] = h.sample_n;
-  for (let i = 0; i < h.sample_n; i++) {
-    b.sample_item[at * SAMPLE_MAX + i] = h.sample_item[i];
-    b.sample_from[at * SAMPLE_MAX + i] = h.sample_from[i];
-    b.sample_id[at * SAMPLE_MAX + i] = h.sample_id[i];
+export function bay_seal(bay, hold, trip, num, day_end, explored, of) {
+  const at = bay.n;
+  bay.num[at] = num;
+  bay.trip[at] = day_end;
+  bay.turn[at] = trip.turn;
+  for (let k = 0; k < 3; k++) bay.mat[at * 3 + k] = hold.mat[k];
+  bay.explored[at] = explored;
+  bay.of[at] = of;
+  bay.pod_n[at] = hold.pod_n;
+  for (let i = 0; i < hold.pod_n; i++) bay_seal_pod(bay, hold, at * POD_MAX + i, i);
+  bay.sample_n[at] = hold.sample_n;
+  for (let i = 0; i < hold.sample_n; i++) {
+    bay.sample_item[at * SAMPLE_MAX + i] = hold.sample_item[i];
+    bay.sample_from[at * SAMPLE_MAX + i] = hold.sample_from[i];
+    bay.sample_id[at * SAMPLE_MAX + i] = hold.sample_id[i];
   }
-  b.met_n[at] = t.met_n;
-  for (let i = 0; i < t.met_n; i++) b.met[at * KNOWN_MAX + i] = t.met[i];
-  b.n += 1;
+  bay.met_n[at] = trip.met_n;
+  for (let i = 0; i < trip.met_n; i++) bay.met[at * KNOWN_MAX + i] = trip.met[i];
+  bay.n += 1;
   return at;
 }
 
@@ -131,10 +131,10 @@ function crate_move(dst, to, src, from) {
 const EMPTY_BAY = bay_new();   // never written: the start values a vacated crate goes back to
 
 // The Station took crate `at` (writer of the crates leaving): the crates after it move up and the last place is empty again.
-export function bay_take(b, at) {
-  for (let i = at; i < b.n - 1; i++) crate_move(b, i, b, i + 1);
-  crate_move(b, b.n - 1, EMPTY_BAY, 0);
-  b.n -= 1;
+export function bay_take(bay, at) {
+  for (let i = at; i < bay.n - 1; i++) crate_move(bay, i, bay, i + 1);
+  crate_move(bay, bay.n - 1, EMPTY_BAY, 0);
+  bay.n -= 1;
 }
 
 // The Bay `from` copied whole into `to` (dock_out carries the crates as they stand).
@@ -145,35 +145,35 @@ export function bay_copy(to, from) {
 
 // A pod or sample of a crate taken up from a record that kept no genome seed or id for it gets one (rules/pods.mjs pods_settle). `at` is
 // the row of the crates' lists.
-export function bay_pod_set_gs(b, at, gs) {
-  b.pod_gs[at] = gs;
+export function bay_pod_set_gs(bay, at, gs) {
+  bay.pod_gs[at] = gs;
 }
 
-export function bay_pod_set_name(b, at, name) {
-  b.pod_name[at] = name;
+export function bay_pod_set_name(bay, at, name) {
+  bay.pod_name[at] = name;
 }
 
-export function bay_sample_set_id(b, at, id) {
-  b.sample_id[at] = id;
+export function bay_sample_set_id(bay, at, id) {
+  bay.sample_id[at] = id;
 }
 
 // Pod `from` of the hold becomes row `to` of the crates' lists.
-function bay_seal_pod(b, h, to, from) {
-  b.pod_ground[to] = h.pod_ground[from];
-  b.pod_how[to] = h.pod_how[from];
-  b.pod_day[to] = h.pod_day[from];
-  b.pod_part[to] = h.pod_part[from];
-  b.pod_land[to] = h.pod_land[from];
-  b.pod_loika[to] = h.pod_loika[from];
-  b.pod_bx[to] = h.pod_bx[from];
-  b.pod_by[to] = h.pod_by[from];
-  b.pod_sp[to] = h.pod_sp[from];
-  b.pod_idk[to] = h.pod_idk[from];
-  b.pod_ida[to] = h.pod_ida[from];
-  b.pod_idb[to] = h.pod_idb[from];
-  b.pod_gs[to] = h.pod_gs[from];
-  b.pod_cell[to] = h.pod_cell[from];
-  b.pod_name[to] = h.pod_name[from];
+function bay_seal_pod(bay, hold, to, from) {
+  bay.pod_ground[to] = hold.pod_ground[from];
+  bay.pod_how[to] = hold.pod_how[from];
+  bay.pod_day[to] = hold.pod_day[from];
+  bay.pod_part[to] = hold.pod_part[from];
+  bay.pod_land[to] = hold.pod_land[from];
+  bay.pod_loika[to] = hold.pod_loika[from];
+  bay.pod_bx[to] = hold.pod_bx[from];
+  bay.pod_by[to] = hold.pod_by[from];
+  bay.pod_sp[to] = hold.pod_sp[from];
+  bay.pod_idk[to] = hold.pod_idk[from];
+  bay.pod_ida[to] = hold.pod_ida[from];
+  bay.pod_idb[to] = hold.pod_idb[from];
+  bay.pod_gs[to] = hold.pod_gs[from];
+  bay.pod_cell[to] = hold.pod_cell[from];
+  bay.pod_name[to] = hold.pod_name[from];
 }
 
 // The facts of the walk and of the realm's clock that a crate carries.
@@ -191,33 +191,33 @@ export function trip_new() {
   };
 }
 
-export function trip_set_seed(t, seed) {
-  t.seed = seed;
+export function trip_set_seed(trip, seed) {
+  trip.seed = seed;
 }
 
 // The night passes: the realm's clock is one more and a new day begins with no end made in it.
-export function trip_day_turn(t) {
-  t.turn += 1;
-  t.camps = 0;
+export function trip_day_turn(trip) {
+  trip.turn += 1;
+  trip.camps = 0;
 }
 
 // An expedition ends (any end that is not the night's): one more end of the day.
-export function trip_camp(t) {
-  t.camps += 1;
+export function trip_camp(trip) {
+  trip.camps += 1;
 }
 
 // A species seen on the walk for the first time: returns 1 when it was new.
-export function trip_met_add(t, sp) {
-  for (let i = 0; i < t.met_n; i++) if (t.met[i] === sp) return 0;
-  if (t.met_n >= KNOWN_MAX) return 0;
-  t.met[t.met_n] = sp;
-  t.met_n += 1;
+export function trip_met_add(trip, sp) {
+  for (let i = 0; i < trip.met_n; i++) if (trip.met[i] === sp) return 0;
+  if (trip.met_n >= KNOWN_MAX) return 0;
+  trip.met[trip.met_n] = sp;
+  trip.met_n += 1;
   return 1;
 }
 
 // The walk is over: the next one meets its species afresh.
-export function trip_met_clear(t) {
-  t.met_n = 0;
+export function trip_met_clear(trip) {
+  trip.met_n = 0;
 }
 
 // What the sealed screen says of the expedition that has ended.
@@ -235,17 +235,17 @@ export function report_new() {
 }
 
 // The crate the report names left the Bay (-1), or the ones before it did and its place is one less (writer with report_set).
-export function report_set_sealed(r, sealed) {
-  r.sealed = sealed;
+export function report_set_sealed(report, sealed) {
+  report.sealed = sealed;
 }
 
-export function report_set(r, kind, n, days, places, tier, data, acts, sealed) {
-  r.kind = kind;
-  r.n = n;
-  r.days = days;
-  r.places = places;
-  r.tier = tier;
-  r.data = data;
-  r.acts = acts;
-  r.sealed = sealed;
+export function report_set(report, kind, number, days, places, tier, data, acts, sealed) {
+  report.kind = kind;
+  report.n = number;
+  report.days = days;
+  report.places = places;
+  report.tier = tier;
+  report.data = data;
+  report.acts = acts;
+  report.sealed = sealed;
 }

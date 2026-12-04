@@ -13,60 +13,64 @@ import { strike_stray_set, strike_ms_set, strike_ps_set, strike_pass_set, strike
 import { piece_set_struck } from './pieces.mjs';
 import { strike_skull_at } from './strike.mjs';
 
-// The place in the level's list of the stone with the number n, or -1.
-function stone_place(lv, n) {
-  for (let s = 0; s < lv.feat_n; s++) if (lv.feat_kind[s] === FEAT_STONE && lv.feat_id[s] === n) return s;
+// The place in the level's list of the stone with the number `number`, or -1.
+function stone_place(lv, number) {
+  for (let feature = 0; feature < lv.feat_n; feature++) {
+    if (lv.feat_kind[feature] === FEAT_STONE && lv.feat_id[feature] === number) return feature;
+  }
   return -1;
 }
 
-function load_waiting(rec, s) {
-  if (rec.sk_stray_on !== 0) strike_stray_set(s, rec.sk_stray_at, rec.sk_stray_scope, rec.sk_stray_cell, rec.sk_stray_x, rec.sk_stray_y);
-  if (rec.sk_ms_on !== 0) strike_ms_set(s, rec.sk_ms_cell, rec.sk_ms_at);
+function load_waiting(rec, strike) {
+  if (rec.sk_stray_on !== 0) {
+    strike_stray_set(strike, rec.sk_stray_at, rec.sk_stray_scope, rec.sk_stray_cell, rec.sk_stray_x, rec.sk_stray_y);
+  }
+  if (rec.sk_ms_on !== 0) strike_ms_set(strike, rec.sk_ms_cell, rec.sk_ms_at);
   for (let i = 0; i < rec.sk_ps_count; i++) {
-    strike_ps_set(s, rec.sk_ps_cell[i], rec.sk_ps_x[i], rec.sk_ps_y[i], rec.sk_ps_at[i], rec.sk_ps_peak[i]);
+    strike_ps_set(strike, rec.sk_ps_cell[i], rec.sk_ps_x[i], rec.sk_ps_y[i], rec.sk_ps_at[i], rec.sk_ps_peak[i]);
   }
 }
 
-// rec into g, over the places of w.
-export function load_strike(rec, g, w) {
-  const s = g.strike;
-  load_waiting(rec, s);
-  strike_pass_set(s, rec.sk_pass);
-  strike_hit_set(s, rec.sk_hit_at);
-  s.hits = rec.sk_hits;   // strike_hit_set counts one: the saved count is the one kept
-  strike_dark_set(s, rec.sk_dark);
-  strike_cost_set(s, rec.sk_dark_pods, rec.sk_dark_e, rec.sk_dark_d, rec.sk_dark_s);
-  for (let c = 0; c < MAP_CELLS; c++) if (rec.sk_skull[c] !== 0) strike_skull_set(s, c);
+// rec into game, over the places of world.
+export function load_strike(rec, game, world) {
+  const strike = game.strike;
+  load_waiting(rec, strike);
+  strike_pass_set(strike, rec.sk_pass);
+  strike_hit_set(strike, rec.sk_hit_at);
+  strike.hits = rec.sk_hits;   // strike_hit_set counts one: the saved count is the one kept
+  strike_dark_set(strike, rec.sk_dark);
+  strike_cost_set(strike, rec.sk_dark_pods, rec.sk_dark_e, rec.sk_dark_d, rec.sk_dark_s);
+  for (let cell = 0; cell < MAP_CELLS; cell++) if (rec.sk_skull[cell] !== 0) strike_skull_set(strike, cell);
   for (let i = 0; i < rec.ss_count; i++) {
-    const cell = world_slot(w, rec.ss_cell[i]);
+    const cell = world_slot(world, rec.ss_cell[i]);
     if (cell < 0) continue;
-    const at = stone_place(w.lv[cell], rec.ss_n[i]);
-    if (at >= 0) piece_set_struck(g.place[cell].piece, at, 1);
+    const at = stone_place(world.lv[cell], rec.ss_n[i]);
+    if (at >= 0) piece_set_struck(game.place[cell].piece, at, 1);
   }
 }
 
 // The entries of the places the game does not hold stay at the front of the list; the ones of the places it holds are made again
 // from the game.
-function keep_others(rec, w) {
-  let n = 0;
+function keep_others(rec, world) {
+  let kept = 0;
   for (let i = 0; i < rec.ss_count; i++) {
-    if (world_slot(w, rec.ss_cell[i]) >= 0) continue;
-    rec.ss_cell[n] = rec.ss_cell[i];
-    rec.ss_n[n] = rec.ss_n[i];
-    n += 1;
+    if (world_slot(world, rec.ss_cell[i]) >= 0) continue;
+    rec.ss_cell[kept] = rec.ss_cell[i];
+    rec.ss_n[kept] = rec.ss_n[i];
+    kept += 1;
   }
-  rec.ss_count = n;
+  rec.ss_count = kept;
 }
 
-function write_struck(rec, g, w) {
-  for (let k = 0; k < w.n; k++) {
-    const cell = w.cell[k];
-    const lv = w.lv[cell];
-    const p = g.place[cell].piece;
-    for (let s = 0; s < lv.feat_n && rec.ss_count < STRUCK_SAVE_MAX; s++) {
-      if (lv.feat_kind[s] !== FEAT_STONE || p.struck[s] === 0) continue;
+function write_struck(rec, game, world) {
+  for (let k = 0; k < world.n; k++) {
+    const cell = world.cell[k];
+    const lv = world.lv[cell];
+    const pieces = game.place[cell].piece;
+    for (let feature = 0; feature < lv.feat_n && rec.ss_count < STRUCK_SAVE_MAX; feature++) {
+      if (lv.feat_kind[feature] !== FEAT_STONE || pieces.struck[feature] === 0) continue;
       rec.ss_cell[rec.ss_count] = cell;
-      rec.ss_n[rec.ss_count] = lv.feat_id[s];
+      rec.ss_n[rec.ss_count] = lv.feat_id[feature];
       rec.ss_count += 1;
     }
   }
@@ -78,32 +82,32 @@ function write_struck(rec, g, w) {
 
 // A strike that does not wait has its start values in the state (its clear writer sets them), so a save read and written again is
 // the same bytes.
-function write_waiting(rec, s) {
-  rec.sk_stray_on = s.stray_on;
-  rec.sk_stray_at = s.stray_at;
-  rec.sk_stray_scope = s.stray_scope;
-  rec.sk_stray_cell = s.stray_cell;
-  rec.sk_stray_x = s.stray_x;
-  rec.sk_stray_y = s.stray_y;
-  rec.sk_ms_on = s.ms_on;
-  rec.sk_ms_cell = s.ms_cell;
-  rec.sk_ms_at = s.ms_at;
+function write_waiting(rec, strike) {
+  rec.sk_stray_on = strike.stray_on;
+  rec.sk_stray_at = strike.stray_at;
+  rec.sk_stray_scope = strike.stray_scope;
+  rec.sk_stray_cell = strike.stray_cell;
+  rec.sk_stray_x = strike.stray_x;
+  rec.sk_stray_y = strike.stray_y;
+  rec.sk_ms_on = strike.ms_on;
+  rec.sk_ms_cell = strike.ms_cell;
+  rec.sk_ms_at = strike.ms_at;
 }
 
 // The places' warned strikes, in the order of their cells; the list is cleared past its count.
-function write_places(rec, s) {
-  let n = 0;
-  for (let c = 0; c < MAP_CELLS && n < PS_SAVE_MAX; c++) {
-    if (s.ps_on[c] === 0) continue;
-    rec.sk_ps_cell[n] = c;
-    rec.sk_ps_x[n] = s.ps_x[c];
-    rec.sk_ps_y[n] = s.ps_y[c];
-    rec.sk_ps_at[n] = s.ps_at[c];
-    rec.sk_ps_peak[n] = s.ps_peak[c];
-    n += 1;
+function write_places(rec, strike) {
+  let count = 0;
+  for (let cell = 0; cell < MAP_CELLS && count < PS_SAVE_MAX; cell++) {
+    if (strike.ps_on[cell] === 0) continue;
+    rec.sk_ps_cell[count] = cell;
+    rec.sk_ps_x[count] = strike.ps_x[cell];
+    rec.sk_ps_y[count] = strike.ps_y[cell];
+    rec.sk_ps_at[count] = strike.ps_at[cell];
+    rec.sk_ps_peak[count] = strike.ps_peak[cell];
+    count += 1;
   }
-  rec.sk_ps_count = n;
-  for (let i = n; i < PS_SAVE_MAX; i++) {
+  rec.sk_ps_count = count;
+  for (let i = count; i < PS_SAVE_MAX; i++) {
     rec.sk_ps_cell[i] = 0;
     rec.sk_ps_x[i] = 0;
     rec.sk_ps_y[i] = 0;
@@ -112,20 +116,20 @@ function write_places(rec, s) {
   }
 }
 
-// g into rec, in place. The list is cleared past its count, so two records of the same game are the same bytes.
-export function write_strike(rec, g, w) {
-  const s = g.strike;
-  write_waiting(rec, s);
-  write_places(rec, s);
-  rec.sk_pass = s.pass_warned;
-  rec.sk_hit_at = s.hit_at;
-  rec.sk_hits = s.hits;
-  rec.sk_dark = s.dark;
-  rec.sk_dark_pods = s.dark_pods;
-  rec.sk_dark_e = s.dark_mat[0];
-  rec.sk_dark_d = s.dark_mat[1];
-  rec.sk_dark_s = s.dark_mat[2];
-  for (let c = 0; c < MAP_CELLS; c++) rec.sk_skull[c] = strike_skull_at(s, c);
-  keep_others(rec, w);
-  write_struck(rec, g, w);
+// game into rec, in place. The list is cleared past its count, so two records of the same game are the same bytes.
+export function write_strike(rec, game, world) {
+  const strike = game.strike;
+  write_waiting(rec, strike);
+  write_places(rec, strike);
+  rec.sk_pass = strike.pass_warned;
+  rec.sk_hit_at = strike.hit_at;
+  rec.sk_hits = strike.hits;
+  rec.sk_dark = strike.dark;
+  rec.sk_dark_pods = strike.dark_pods;
+  rec.sk_dark_e = strike.dark_mat[0];
+  rec.sk_dark_d = strike.dark_mat[1];
+  rec.sk_dark_s = strike.dark_mat[2];
+  for (let cell = 0; cell < MAP_CELLS; cell++) rec.sk_skull[cell] = strike_skull_at(strike, cell);
+  keep_others(rec, world);
+  write_struck(rec, game, world);
 }

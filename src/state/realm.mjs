@@ -12,9 +12,9 @@ export function realm_neighbour(realm, cell, dir) {
 }
 
 // The larger of the two distances along the map's axes (the reference's cheb).
-export function realm_cheb(a, b) {
-  const dx = Math.abs((a % MAP_W) - (b % MAP_W));
-  const dy = Math.abs(((a / MAP_W) | 0) - ((b / MAP_W) | 0));
+export function realm_cheb(first, second) {
+  const dx = Math.abs((first % MAP_W) - (second % MAP_W));
+  const dy = Math.abs(((first / MAP_W) | 0) - ((second / MAP_W) | 0));
   return dx > dy ? dx : dy;
 }
 

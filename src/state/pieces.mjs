@@ -39,83 +39,83 @@ export function piece_new() {
   };
 }
 
-export function piece_set_ch(p, s, v) { p.ch[s] = v; }
-export function piece_set_wt(p, s, v) { p.wt[s] = v; }
-export function piece_set_ws(p, s, v) { p.ws[s] = v; }
-export function piece_set_wseen(p, s, v) { p.wseen[s] = v; }
-export function piece_set_full(p, s, v) { p.full[s] = v; }
-export function piece_set_at(p, s, v) { p.at[s] = v; }
-export function piece_set_took(p, s, v) { p.took[s] = v; }
-export function piece_set_read(p, s, v) { p.read[s] = v; }
-export function piece_set_struck(p, s, v) { p.struck[s] = v; }
+export function piece_set_ch(pieces, slot, value) { pieces.ch[slot] = value; }
+export function piece_set_wt(pieces, slot, value) { pieces.wt[slot] = value; }
+export function piece_set_ws(pieces, slot, value) { pieces.ws[slot] = value; }
+export function piece_set_wseen(pieces, slot, value) { pieces.wseen[slot] = value; }
+export function piece_set_full(pieces, slot, value) { pieces.full[slot] = value; }
+export function piece_set_at(pieces, slot, value) { pieces.at[slot] = value; }
+export function piece_set_took(pieces, slot, value) { pieces.took[slot] = value; }
+export function piece_set_read(pieces, slot, value) { pieces.read[slot] = value; }
+export function piece_set_struck(pieces, slot, value) { pieces.struck[slot] = value; }
 
 // A new expedition: no stone of the place has been struck.
-export function piece_struck_clear(p) {
-  p.struck.fill(0);
+export function piece_struck_clear(pieces) {
+  pieces.struck.fill(0);
 }
 
 // A fresh strike mark comes to the place. Returns its place in the fresh list, or -1 when the place holds as many as the list
 // does (nothing changes).
-export function piece_fresh_add(p, x, y, born) {
-  if (p.fresh_n >= PIECE_FRESH_MAX) return -1;
-  p.fresh_x[p.fresh_n] = x;
-  p.fresh_y[p.fresh_n] = y;
-  p.fresh_born[p.fresh_n] = born;
-  p.fresh_n += 1;
-  return p.fresh_n - 1;
+export function piece_fresh_add(pieces, x, y, born) {
+  if (pieces.fresh_n >= PIECE_FRESH_MAX) return -1;
+  pieces.fresh_x[pieces.fresh_n] = x;
+  pieces.fresh_y[pieces.fresh_n] = y;
+  pieces.fresh_born[pieces.fresh_n] = born;
+  pieces.fresh_n += 1;
+  return pieces.fresh_n - 1;
 }
 
 // The same, for a mark taken up from a save.
-export function piece_fresh_load(p, x, y, born) {
-  return piece_fresh_add(p, x, y, born);
+export function piece_fresh_load(pieces, x, y, born) {
+  return piece_fresh_add(pieces, x, y, born);
 }
 
 // A tuft comes to lie on tile (x, y) with the place's next id (the fruit's: they share it). Returns 1, or 0 when the place holds as many as
 // the list does.
-export function piece_tuft_add(p, f, x, y) {
-  if (p.tuft_n >= PIECE_TUFT_MAX) return 0;
-  p.tuft_x[p.tuft_n] = x;
-  p.tuft_y[p.tuft_n] = y;
-  p.tuft_id[p.tuft_n] = f.next;
-  p.tuft_n += 1;
-  fruit_set_next(f, f.next + 1);
+export function piece_tuft_add(pieces, fruit, x, y) {
+  if (pieces.tuft_n >= PIECE_TUFT_MAX) return 0;
+  pieces.tuft_x[pieces.tuft_n] = x;
+  pieces.tuft_y[pieces.tuft_n] = y;
+  pieces.tuft_id[pieces.tuft_n] = fruit.next;
+  pieces.tuft_n += 1;
+  fruit_set_next(fruit, fruit.next + 1);
   return 1;
 }
 
 // The tuft at place `at` of the list leaves the ground; the ones after it move up, the vacated place is cleared.
-export function piece_tuft_remove(p, at) {
-  for (let i = at; i < p.tuft_n - 1; i++) {
-    p.tuft_x[i] = p.tuft_x[i + 1];
-    p.tuft_y[i] = p.tuft_y[i + 1];
-    p.tuft_id[i] = p.tuft_id[i + 1];
+export function piece_tuft_remove(pieces, at) {
+  for (let i = at; i < pieces.tuft_n - 1; i++) {
+    pieces.tuft_x[i] = pieces.tuft_x[i + 1];
+    pieces.tuft_y[i] = pieces.tuft_y[i + 1];
+    pieces.tuft_id[i] = pieces.tuft_id[i + 1];
   }
-  p.tuft_n -= 1;
-  p.tuft_x[p.tuft_n] = 0;
-  p.tuft_y[p.tuft_n] = 0;
-  p.tuft_id[p.tuft_n] = 0;
+  pieces.tuft_n -= 1;
+  pieces.tuft_x[pieces.tuft_n] = 0;
+  pieces.tuft_y[pieces.tuft_n] = 0;
+  pieces.tuft_id[pieces.tuft_n] = 0;
 }
 
 // A tuft taken up from a save keeps its own id; the place's next id is the fruit's (restore-fruit.mjs).
-export function piece_tuft_load(p, x, y, id) {
-  if (p.tuft_n >= PIECE_TUFT_MAX) return 0;
-  p.tuft_x[p.tuft_n] = x;
-  p.tuft_y[p.tuft_n] = y;
-  p.tuft_id[p.tuft_n] = id;
-  p.tuft_n += 1;
+export function piece_tuft_load(pieces, x, y, id) {
+  if (pieces.tuft_n >= PIECE_TUFT_MAX) return 0;
+  pieces.tuft_x[pieces.tuft_n] = x;
+  pieces.tuft_y[pieces.tuft_n] = y;
+  pieces.tuft_id[pieces.tuft_n] = id;
+  pieces.tuft_n += 1;
   return 1;
 }
 
 // A stone of the place is warm this turn. Returns 1, or 0 when the list is full.
-export function piece_warm_add(p, id) {
-  if (p.warm_n >= WARM_PLACE_MAX) return 0;
-  p.warm_id[p.warm_n] = id;
-  p.warm_n += 1;
+export function piece_warm_add(pieces, id) {
+  if (pieces.warm_n >= WARM_PLACE_MAX) return 0;
+  pieces.warm_id[pieces.warm_n] = id;
+  pieces.warm_n += 1;
   return 1;
 }
 
-export function piece_warm_clear(p) {
-  p.warm_id.fill(0);
-  p.warm_n = 0;
+export function piece_warm_clear(pieces) {
+  pieces.warm_id.fill(0);
+  pieces.warm_n = 0;
 }
 
 // The scratch copy of the old memory of the pieces, one slot a place in the old list: the place's pieces follow their kind and id when a
@@ -130,78 +130,78 @@ const o_took = new Int8Array(FEAT_MAX);
 const o_read = new Int16Array(FEAT_MAX);
 const o_struck = new Uint8Array(FEAT_MAX);
 
-export function piece_old_keep(p) {
-  o_ch.set(p.ch);
-  o_wt.set(p.wt);
-  o_ws.set(p.ws);
-  o_wseen.set(p.wseen);
-  o_full.set(p.full);
-  o_at.set(p.at);
-  o_took.set(p.took);
-  o_read.set(p.read);
-  o_struck.set(p.struck);
+export function piece_old_keep(pieces) {
+  o_ch.set(pieces.ch);
+  o_wt.set(pieces.wt);
+  o_ws.set(pieces.ws);
+  o_wseen.set(pieces.wseen);
+  o_full.set(pieces.full);
+  o_at.set(pieces.at);
+  o_took.set(pieces.took);
+  o_read.set(pieces.read);
+  o_struck.set(pieces.struck);
 }
 
 // Place s of the new list takes the memory of place `from` of the old list, or the start values when `from` is -1.
-export function piece_old_put(p, s, from) {
-  p.ch[s] = from >= 0 ? o_ch[from] : -1;
-  p.wt[s] = from >= 0 ? o_wt[from] : TURN_NONE;
-  p.ws[s] = from >= 0 ? o_ws[from] : TURN_NONE;
-  p.wseen[s] = from >= 0 ? o_wseen[from] : TURN_NONE;
-  p.full[s] = from >= 0 ? o_full[from] : -1;
-  p.at[s] = from >= 0 ? o_at[from] : TURN_NONE;
-  p.took[s] = from >= 0 ? o_took[from] : 0;
-  p.read[s] = from >= 0 ? o_read[from] : TURN_NONE;
-  p.struck[s] = from >= 0 ? o_struck[from] : 0;
+export function piece_old_put(pieces, slot, from) {
+  pieces.ch[slot] = from >= 0 ? o_ch[from] : -1;
+  pieces.wt[slot] = from >= 0 ? o_wt[from] : TURN_NONE;
+  pieces.ws[slot] = from >= 0 ? o_ws[from] : TURN_NONE;
+  pieces.wseen[slot] = from >= 0 ? o_wseen[from] : TURN_NONE;
+  pieces.full[slot] = from >= 0 ? o_full[from] : -1;
+  pieces.at[slot] = from >= 0 ? o_at[from] : TURN_NONE;
+  pieces.took[slot] = from >= 0 ? o_took[from] : 0;
+  pieces.read[slot] = from >= 0 ? o_read[from] : TURN_NONE;
+  pieces.struck[slot] = from >= 0 ? o_struck[from] : 0;
 }
 
 // The storm charge a stone has left (the reference's stormCharge): what the place kept, else what it was made with. Place `s` of
 // the level's list.
-export function stone_charge(lv, p, s) {
-  return p.ch[s] >= 0 ? p.ch[s] : lv.feat_ch[s];
+export function stone_charge(lv, pieces, slot) {
+  return pieces.ch[slot] >= 0 ? pieces.ch[slot] : lv.feat_ch[slot];
 }
 
 // Is the cup full (the reference's cupFull): what the place kept, else what it was made as.
-export function cup_full(lv, p, s) {
-  return p.full[s] >= 0 ? p.full[s] === 1 : lv.feat_full[s] === 1;
+export function cup_full(lv, pieces, slot) {
+  return pieces.full[slot] >= 0 ? pieces.full[slot] === 1 : lv.feat_full[slot] === 1;
 }
 
 // The world turn a strike mark came: a baked one is minus its age, a fresh one the turn the place kept (the reference's `born`).
-export function mark_born(lv, p, s) {
-  return lv.feat_fresh[s] > 0 ? p.fresh_born[lv.feat_fresh[s] - 1] : -lv.feat_age[s];
+export function mark_born(lv, pieces, slot) {
+  return lv.feat_fresh[slot] > 0 ? pieces.fresh_born[lv.feat_fresh[slot] - 1] : -lv.feat_age[slot];
 }
 
 // Has the mark been read whole (the reference's strikeIsRead: `read` is not null)?
-export function mark_read(p, s) {
-  return p.read[s] !== TURN_NONE;
+export function mark_read(pieces, slot) {
+  return pieces.read[slot] !== TURN_NONE;
 }
 
 // Is the stone with number `id` among the stones warm this turn in the place (the reference's ex.warm)?
-export function stone_warm_listed(p, id) {
-  for (let i = 0; i < p.warm_n; i++) if (p.warm_id[i] === id) return 1;
+export function stone_warm_listed(pieces, id) {
+  for (let i = 0; i < pieces.warm_n; i++) if (pieces.warm_id[i] === id) return 1;
   return 0;
 }
 
 // Has the mark faded (the reference's strikeFaded): STRIKE_FADE world turns after the strike, `turn` the world turn now.
-export function mark_faded(lv, p, s, turn) {
-  return turn - mark_born(lv, p, s) >= STRIKE_FADE ? 1 : 0;
+export function mark_faded(lv, pieces, slot, turn) {
+  return turn - mark_born(lv, pieces, slot) >= STRIKE_FADE ? 1 : 0;
 }
 
 // Is the stone warm this turn (the reference's stoneWarm): not in a cave, no storm charge, not drawn this turn, and warmed by the sun this
 // turn or listed warm. `id` is the stone's number, `turn` the world turn now.
-export function stone_warm(lv, p, s, id, turn, cave) {
-  if (cave || stone_charge(lv, p, s) > 0 || p.wt[s] === turn) return 0;
-  return p.ws[s] === turn || stone_warm_listed(p, id) ? 1 : 0;
+export function stone_warm(lv, pieces, slot, id, turn, cave) {
+  if (cave || stone_charge(lv, pieces, slot) > 0 || pieces.wt[slot] === turn) return 0;
+  return pieces.ws[slot] === turn || stone_warm_listed(pieces, id) ? 1 : 0;
 }
 
 // What a stone gives when drawn (the reference's stoneCharge): its storm charge, else 1 when it is warm, else 0.
-export function stone_pull(lv, p, s, id, turn, cave) {
-  const ch = stone_charge(lv, p, s);
-  return ch > 0 ? ch : stone_warm(lv, p, s, id, turn, cave);
+export function stone_pull(lv, pieces, slot, id, turn, cave) {
+  const ch = stone_charge(lv, pieces, slot);
+  return ch > 0 ? ch : stone_warm(lv, pieces, slot, id, turn, cave);
 }
 
 // The tuft on tile (x, y) as its place in the place's list, or -1.
-export function tuft_at(p, x, y) {
-  for (let i = 0; i < p.tuft_n; i++) if (p.tuft_x[i] === x && p.tuft_y[i] === y) return i;
+export function tuft_at(pieces, x, y) {
+  for (let i = 0; i < pieces.tuft_n; i++) if (pieces.tuft_x[i] === x && pieces.tuft_y[i] === y) return i;
   return -1;
 }

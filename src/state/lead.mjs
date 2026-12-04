@@ -12,10 +12,10 @@ export function lead_new() {
 }
 
 // The lead pinned for the place `cell` after `calls` Calls, with `pods` lying in all places and `held` in the Case; way 0 lets go of it.
-export function game_set_lead(g, cell, calls, pods, held, way) {
-  g.lead_cell = cell;
-  g.lead_calls = calls;
-  g.lead_pods = pods;
-  g.lead_held = held;
-  g.lead_way = way;
+export function game_set_lead(game, cell, calls, pods, held, way) {
+  game.lead_cell = cell;
+  game.lead_calls = calls;
+  game.lead_pods = pods;
+  game.lead_held = held;
+  game.lead_way = way;
 }

@@ -4,58 +4,58 @@
 import { BOOK_MAX } from '../data/log.mjs';
 import { ID_MAX } from '../data/night.mjs';
 
-export function load_pages(rec, g) {
-  const b = g.book;
-  b.n = rec.book_n;
+export function load_pages(rec, game) {
+  const book = game.book;
+  book.n = rec.book_n;
   for (let i = 0; i < BOOK_MAX; i++) {
-    b.kind[i] = rec.book_kind[i];
-    b.day[i] = rec.book_day[i];
-    b.turn[i] = rec.book_turn[i];
-    b.part[i] = rec.book_part[i];
-    b.land[i] = rec.book_land[i];
-    b.from[i] = rec.book_from[i];
-    b.who[i] = rec.book_who[i];
-    b.when[i] = rec.book_when[i];
+    book.kind[i] = rec.book_kind[i];
+    book.day[i] = rec.book_day[i];
+    book.turn[i] = rec.book_turn[i];
+    book.part[i] = rec.book_part[i];
+    book.land[i] = rec.book_land[i];
+    book.from[i] = rec.book_from[i];
+    book.who[i] = rec.book_who[i];
+    book.when[i] = rec.book_when[i];
   }
-  const h = g.her;
+  const her = game.her;
   for (let id = 0; id < ID_MAX; id++) {
-    h.day[id] = rec.her_day[id];
-    h.turn[id] = rec.her_turn[id];
-    h.part[id] = rec.her_part[id];
-    h.land[id] = rec.her_land[id];
-    h.from[id] = rec.her_from[id];
-    h.seen_cell[id] = rec.seen_cell[id];
-    h.seen_turn[id] = rec.seen_turn[id];
+    her.day[id] = rec.her_day[id];
+    her.turn[id] = rec.her_turn[id];
+    her.part[id] = rec.her_part[id];
+    her.land[id] = rec.her_land[id];
+    her.from[id] = rec.her_from[id];
+    her.seen_cell[id] = rec.seen_cell[id];
+    her.seen_turn[id] = rec.seen_turn[id];
   }
-  h.keep_x.set(rec.her_keep_x);
-  h.keep_y.set(rec.her_keep_y);
-  h.keep_k.set(rec.her_keep_k);
+  her.keep_x.set(rec.her_keep_x);
+  her.keep_y.set(rec.her_keep_y);
+  her.keep_k.set(rec.her_keep_k);
 }
 
-export function write_pages(rec, g) {
-  const b = g.book;
-  rec.book_n = b.n;
+export function write_pages(rec, game) {
+  const book = game.book;
+  rec.book_n = book.n;
   for (let i = 0; i < BOOK_MAX; i++) {
-    rec.book_kind[i] = b.kind[i];
-    rec.book_day[i] = b.day[i];
-    rec.book_turn[i] = b.turn[i];
-    rec.book_part[i] = b.part[i];
-    rec.book_land[i] = b.land[i];
-    rec.book_from[i] = b.from[i];
-    rec.book_who[i] = b.who[i];
-    rec.book_when[i] = b.when[i];
+    rec.book_kind[i] = book.kind[i];
+    rec.book_day[i] = book.day[i];
+    rec.book_turn[i] = book.turn[i];
+    rec.book_part[i] = book.part[i];
+    rec.book_land[i] = book.land[i];
+    rec.book_from[i] = book.from[i];
+    rec.book_who[i] = book.who[i];
+    rec.book_when[i] = book.when[i];
   }
-  const h = g.her;
+  const her = game.her;
   for (let id = 0; id < ID_MAX; id++) {
-    rec.her_day[id] = h.day[id];
-    rec.her_turn[id] = h.turn[id];
-    rec.her_part[id] = h.part[id];
-    rec.her_land[id] = h.land[id];
-    rec.her_from[id] = h.from[id];
-    rec.seen_cell[id] = h.seen_cell[id];
-    rec.seen_turn[id] = h.seen_turn[id];
+    rec.her_day[id] = her.day[id];
+    rec.her_turn[id] = her.turn[id];
+    rec.her_part[id] = her.part[id];
+    rec.her_land[id] = her.land[id];
+    rec.her_from[id] = her.from[id];
+    rec.seen_cell[id] = her.seen_cell[id];
+    rec.seen_turn[id] = her.seen_turn[id];
   }
-  rec.her_keep_x.set(h.keep_x);
-  rec.her_keep_y.set(h.keep_y);
-  rec.her_keep_k.set(h.keep_k);
+  rec.her_keep_x.set(her.keep_x);
+  rec.her_keep_y.set(her.keep_y);
+  rec.her_keep_k.set(her.keep_k);
 }
