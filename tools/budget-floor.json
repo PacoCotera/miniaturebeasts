@@ -1,7 +1,7 @@
 {
- "total": 2687230,
+ "total": 2692366,
  "rows": {
-  "a place's facts x 321": 537996,
+  "a place's facts x 321": 543132,
   "the place drawer's pieces (ground, props and crowns)": 478800,
   "the cover picture": 240424,
   "the view picture": 239400,
@@ -236,6 +236,16 @@
    ],
    "why": "save format 22 (rewrite-domain-state-store-1): the map's five fields the architect sized in runs/rewrite-architect-16: seen_tile 640 bytes (internal), pl_tracks 1280, pl_tracks_turn 640, pl_seen_day 640, pl_fruit 320 and trod_rows 40960 (PSRAM, the places' facts); the place record carries the same fields, +41728 in all",
    "commit": "ce45ff4"
+  },
+  {
+   "before": 2687230,
+   "after": 2692366,
+   "rows": [
+    "the total: 2687230 -> 2692366",
+    "a place's facts x 321: 537996 -> 543132"
+   ],
+   "why": "species-7: a creature's curl count (a byte for each of 16 creatures in each of the 321 places; the reference's c.curl) and the place's rain-shed mask; PSRAM place rows, not internal",
+   "commit": "732cf03"
   }
  ]
 }
