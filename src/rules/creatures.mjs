@@ -223,7 +223,7 @@ function routine_target(game, level, i, rt) {
 function creature_routine(game, level, i, rt, step) {
   const place = game_here(game);
   const offering = step.offered === place.cr_id[i] ? 1 : 0;   // he keeps still offering her fruit: she stays where she is
-  if (ease_gone_step(game, i, ease_part(game, step.turned), offering) === 1) return;
+  if (ease_gone_step(game, i, step.turned, offering) === 1) return;
   const target = routine_target(game, level, i, rt);
   if (target < 0) return;
   const tx = target % TILE_KEY;

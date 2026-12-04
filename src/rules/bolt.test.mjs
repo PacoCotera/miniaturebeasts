@@ -78,7 +78,7 @@ test('a bolt that the count of far actions ends keeps her tile in that action', 
   place.cr_gone_rest[play.i] = GONE_REST - 1;
   play.g.x = 12;
   play.g.y = 14;
-  assert.equal(ease_gone_step(play.g, play.i, creatures_rt_part(play.g.spent, 0)), 1);
+  assert.equal(ease_gone_step(play.g, play.i, 0), 1);
   assert.equal(place.cr_gone[play.i], 0);
   assert.equal(place.cr_go_part[play.i], -1, 'her routine makes its own target');
 });

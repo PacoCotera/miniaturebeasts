@@ -228,9 +228,10 @@ test('a bolt is kept with its end: a day\'s ends at the next part of day, a nigh
   assert.equal(pl.cr_ease[day.i], EASE_GONE);
   assert.equal(pl.cr_gone[day.i], 1);
   assert.equal(pl.cr_gone_key[day.i], 1, 'made in the morning');
-  ease_gone_step(day.g, day.i, 1);
+  ease_gone_step(day.g, day.i, 0);
   assert.equal(pl.cr_gone[day.i], 1, 'the same part of day: still gone');
-  ease_gone_step(day.g, day.i, 2);   // midday
+  game_light_spend(day.g, 140);   // midday
+  ease_gone_step(day.g, day.i, 0);
   assert.equal(pl.cr_gone[day.i], 0);
   assert.equal(pl.cr_ease[day.i], EASE_GRAZE);
   assert.equal(pl.cr_gone_key[day.i], GONE_NONE);
@@ -242,20 +243,31 @@ test('a bolt is kept with its end: a day\'s ends at the next part of day, a nigh
   assert.equal(game_here(night.g).cr_gone[night.i], 0);
 });
 
+test('a night\'s bolt is still hers in the action that turns the day (the clock has turned it, the reference\'s S.turn has not) and ends in the next', () => {
+  const s = scene(7, 50, 590, field(20, 16), RT_NIGHT);
+  bolt_now(s);
+  const pl = game_here(s.g);
+  s.g.days += 1;   // the action's light ended the day
+  ease_gone_step(s.g, s.i, 1);
+  assert.equal(pl.cr_gone[s.i], 1, 'the press that turns the day');
+  ease_gone_step(s.g, s.i, 0);
+  assert.equal(pl.cr_gone[s.i], 0, 'the next action');
+});
+
 test('a day\'s bolt ends once he has stayed more than 4 tiles off for six actions; nearer resets the count', () => {
   const s = scene(7);
   creatures_tick(s.g, s.lv, 0, step(1, GAIT_WALK, 8, 5));
   creatures_tick(s.g, s.lv, 0, step(1, GAIT_WALK, 7, 5));
   game_set_pos(s.g, 12, 5);
   const pl = game_here(s.g);
-  for (let k = 0; k < GONE_REST - 1; k++) ease_gone_step(s.g, s.i, 1);
+  for (let k = 0; k < GONE_REST - 1; k++) ease_gone_step(s.g, s.i, 0);
   assert.equal(pl.cr_gone[s.i], 1);
   assert.equal(pl.cr_gone_rest[s.i], GONE_REST - 1);
   game_set_pos(s.g, 7, 5);
-  ease_gone_step(s.g, s.i, 1);
+  ease_gone_step(s.g, s.i, 0);
   assert.equal(pl.cr_gone_rest[s.i], 0);
   game_set_pos(s.g, 12, 5);
-  for (let k = 0; k < GONE_REST; k++) ease_gone_step(s.g, s.i, 1);
+  for (let k = 0; k < GONE_REST; k++) ease_gone_step(s.g, s.i, 0);
   assert.equal(pl.cr_gone[s.i], 0);
 });
 
@@ -275,7 +287,7 @@ test('a bolt with no key ends at once: she is at ease again (index.html:2323)', 
   const pl = game_here(s.g);
   assert.equal(pl.cr_gone[s.i], 1);
   pl.cr_gone_key[s.i] = GONE_NONE;
-  ease_gone_step(s.g, s.i, 1);
+  ease_gone_step(s.g, s.i, 0);
   assert.deepEqual([pl.cr_gone[s.i], pl.cr_ease[s.i]], [0, EASE_GRAZE]);
 });
 
@@ -324,7 +336,8 @@ test('a bolt made at dusk ends with the night, not with the dusk', () => {
   bolt_now(s);
   const pl = game_here(s.g);
   assert.equal(pl.cr_gone_key[s.i], GONE_NIGHT_AT + s.g.days);
-  ease_gone_step(s.g, s.i, PART_NIGHT);
+  game_light_spend(s.g, 60);   // the night begins
+  ease_gone_step(s.g, s.i, 0);
   assert.equal(pl.cr_gone[s.i], 1, 'the night has begun and the bolt is still on');
 });
 
@@ -333,13 +346,13 @@ test('a day\'s bolt: 4 tiles off is not far and 5 is; the sixth far action ends 
   bolt_now(s);
   const pl = game_here(s.g);
   game_set_pos(s.g, 9, 5);   // 4 tiles off
-  for (let k = 0; k < 10; k++) ease_gone_step(s.g, s.i, 1);
+  for (let k = 0; k < 10; k++) ease_gone_step(s.g, s.i, 0);
   assert.equal(pl.cr_gone_rest[s.i], 0);
   game_set_pos(s.g, 10, 5);   // 5 tiles off
-  for (let k = 0; k < 5; k++) ease_gone_step(s.g, s.i, 1);
+  for (let k = 0; k < 5; k++) ease_gone_step(s.g, s.i, 0);
   assert.equal(pl.cr_gone[s.i], 1);
   assert.equal(pl.cr_gone_rest[s.i], 5);
-  ease_gone_step(s.g, s.i, 1);
+  ease_gone_step(s.g, s.i, 0);
   assert.equal(pl.cr_gone[s.i], 0);
 });
 
@@ -348,7 +361,8 @@ test('at ease again, her stay count is none; a new bolt starts its far count at 
   bolt_now(s);
   const pl = game_here(s.g);
   pl.cr_crowd[s.i] = 4;
-  ease_gone_step(s.g, s.i, 2);   // the next part of day
+  game_light_spend(s.g, 140);   // the next part of day
+  ease_gone_step(s.g, s.i, 0);
   assert.equal(pl.cr_gone[s.i], 0);
   assert.equal(pl.cr_crowd[s.i], 0);
   pl.cr_gone_rest[s.i] = 3;   // left from an earlier bolt

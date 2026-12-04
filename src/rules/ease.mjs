@@ -222,6 +222,12 @@ export function ease_part(game, turned) {
   return turned === 1 ? PART_NIGHT : day_part(game.spent);
 }
 
+// The night her bolt is kept to: the day's own, or the one that ends when the action's light ended the day (the clock has turned it
+// already, the reference's S.turn turns after the creatures do).
+function ease_night(game, turned) {
+  return game.days - turned;
+}
+
 // The step she hears or not, by the gait it was made at: HEARD, HEARD_NOT, or HEARD_NO_STAY (not heard, and no stay counted either). `x` is
 // what his action was (moved, gait, the tile he stepped from).
 // The reference's exceptions: holding fruit, his creeping steps toward her are not heard; a fed Loika is not woken by his creeping steps,
@@ -248,7 +254,7 @@ function hears(game, pl, i, habit, fed) {
 
 // A bolt made now ends with the night (dusk and night) or with the part of day.
 function bolt_key(game, turned) {
-  return gone_key(ease_part(game, turned), game.days);
+  return gone_key(ease_part(game, turned), ease_night(game, turned));
 }
 
 // One action for a named Loika (the reference's easeLoika): her ease from his step and his stay. `asleep` is 1 for a sleeper at her bed
@@ -268,7 +274,8 @@ export function ease_step(game, i, x, asleep, fed) {
 // (the reference's hauntStep :2320-2326, backToRoutine). Called once an action for each Loika after her ease and habit. Returns 1 when
 // the count of far actions has ended her bolt: she keeps her tile in this action (a bolt that ended with its part of day or night goes on
 // to her routine in the same action).
-export function ease_gone_step(game, i, part, offering) {
+export function ease_gone_step(game, i, turned, offering) {
+  const part = ease_part(game, turned);
   const pl = game_here(game);
   if (pl.cr_gone[i] === 0) return 0;
   const key = pl.cr_gone_key[i];
@@ -277,7 +284,7 @@ export function ease_gone_step(game, i, part, offering) {
     return 0;
   }
   if (key >= GONE_NIGHT_AT) {
-    if (key - GONE_NIGHT_AT !== Math.min(game.days, GONE_NIGHT_MAX)) game_cr_back(game, i);
+    if (key - GONE_NIGHT_AT !== Math.min(ease_night(game, turned), GONE_NIGHT_MAX)) game_cr_back(game, i);
     return 0;
   }
   if (key !== part) {
