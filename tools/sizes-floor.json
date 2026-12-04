@@ -1,12 +1,11 @@
 {
  "src": {
   "long_lines": 205,
-  "params_over_5": 231,
+  "params_over_5": 213,
   "one_letter_names": 5852,
   "complexity": {
-   "count": 2,
+   "count": 1,
    "offenders": [
-    "convert/chain.mjs chain_check",
     "main-page.mjs page_boot"
    ]
   },
