@@ -101,29 +101,36 @@ export function wl_set(wl, game, level) {
   const by_clock = level !== LEVEL_NIGHT;   // the storm's grade is never lighter than the night, so the night keeps its own table
   wl.overcast = 0; wl.band = 0; wl.fog_on = 0; wl.rain = 0; wl.puffs = 0;
   wl.d2 = sight_d2(game);
-  if (weather.band_on !== 0 && by_clock && weather_covers(weather, col)) wl.overcast = 1;
-  if (weather.band_on !== 0 && !weather_covers(weather, col)) {
-    const x = weather.d[WD_BAND_X];
-    const gap = weather.band_dir > 0 ? col - (x + BAND_W) : x - (col + 1);
-    if (gap >= 0 && gap < BAND_REACH && by_clock) {
-      wl.band = 1;
-      wl.dark_w = Math.floor((7 * Math.round((BAND_REACH - gap) * 20) + 99) / 100) * TILE;
-      wl.dark_left = weather.band_dir > 0 ? 1 : 0;
-      wl.band_seed = Math.imul(game.cell, 7919) ^ (BAND_W * 131 + weather.band_dir);
-    }
+  if (weather.band_on !== 0) {
+    if (weather_covers(weather, col)) wl.overcast = by_clock ? 1 : 0;
+    else if (by_clock) band_set(wl, game, weather, col);
+    if (weather_rain(weather, col)) wl.rain = 1;
   }
-  if (weather.band_on !== 0 && weather_rain(weather, col)) wl.rain = 1;
-  if (weather_in_bank(weather, game.acts, game.cell) !== 0) {
-    wl.fog_on = 1;
-    wl.puffs = 1;
-    wl.sight = isqrt(wl.d2);
-    wl.px = game.x + APRON;
-    wl.py = game.y + APRON;
-    wl.fog_cx = wl.px * TILE + (TILE >> 1);
-    wl.fog_cy = wl.py * TILE + (TILE >> 1);
-    wl.fog_r = wl.sight * TILE + (TILE >> 1);
-    wl.fog_seed = Math.imul(game.cell, 2654435761);
-  }
+  if (weather_in_bank(weather, game.acts, game.cell) !== 0) fog_set(wl, game);
+}
+
+// The band's dark edge on a place beside the band's own columns, when it is within reach of its side.
+function band_set(wl, game, weather, col) {
+  const x = weather.d[WD_BAND_X];
+  const gap = weather.band_dir > 0 ? col - (x + BAND_W) : x - (col + 1);
+  if (gap < 0 || gap >= BAND_REACH) return;
+  wl.band = 1;
+  wl.dark_w = Math.floor((7 * Math.round((BAND_REACH - gap) * 20) + 99) / 100) * TILE;
+  wl.dark_left = weather.band_dir > 0 ? 1 : 0;
+  wl.band_seed = Math.imul(game.cell, 7919) ^ (BAND_W * 131 + weather.band_dir);
+}
+
+// The fog bank round him: its sight, its centre and its radius in picture pixels.
+function fog_set(wl, game) {
+  wl.fog_on = 1;
+  wl.puffs = 1;
+  wl.sight = isqrt(wl.d2);
+  wl.px = game.x + APRON;
+  wl.py = game.y + APRON;
+  wl.fog_cx = wl.px * TILE + (TILE >> 1);
+  wl.fog_cy = wl.py * TILE + (TILE >> 1);
+  wl.fog_r = wl.sight * TILE + (TILE >> 1);
+  wl.fog_seed = Math.imul(game.cell, 2654435761);
 }
 
 // Whether the picture tile (tx, ty) is in the fog's sight (always, with no bank).
@@ -142,12 +149,13 @@ export function wl_sprite_table(wl, tx, ty, cam_x, base) {
   const cy = ty * TILE + (TILE >> 1);
   if (wl.fog_on !== 0 && wl_sees(wl, tx, ty) === 0 && fog_hit(wl, cx, cy)) return wl.fog;
   if (wl.overcast !== 0) return wl.storm;
-  if (wl.band !== 0) {
-    const sx = cx - cam_x;
-    const ds = wl.dark_left !== 0 ? sx : VIEW_W - 1 - sx;
-    if (band_hit(ds, storm_wobble(cy, wl.band_seed), wl.dark_w, cy, cx)) return wl.storm;
-  }
-  return base;
+  return wl.band !== 0 && band_covers(wl, cx - cam_x, cy, cx) ? wl.storm : base;
+}
+
+// Whether the band's dark edge takes the point (cx, cy) of the picture, `sx` its x on the screen.
+function band_covers(wl, sx, cy, cx) {
+  const ds = wl.dark_left !== 0 ? sx : VIEW_W - 1 - sx;
+  return band_hit(ds, storm_wobble(cy, wl.band_seed), wl.dark_w, cy, cx);
 }
 
 // The page's hash of two whole numbers (the dice's FNV with its part mixes, data/dice-hash.mjs).

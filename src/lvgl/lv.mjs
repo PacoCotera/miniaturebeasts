@@ -12,28 +12,28 @@ export const calls = { n: 0 };   // how many C calls went through the binding (t
 const SLOT_BYTES = 256;
 const SLOTS = 6;
 const callbacks = new Map();
-let M = null;
+let wasm = null;
 let scratch = 0;
 
 function put_string(slot, text) {
   const at = scratch + slot * SLOT_BYTES;
-  M.stringToUTF8(String(text), at, SLOT_BYTES);
+  wasm.stringToUTF8(String(text), at, SLOT_BYTES);
   return at;
 }
 
 // lv_color_t is three bytes (blue, green, red) passed by reference to a copy.
 function put_color(slot, rgb) {
   const at = scratch + slot * SLOT_BYTES;
-  M.HEAPU8[at] = rgb & 255;
-  M.HEAPU8[at + 1] = (rgb >> 8) & 255;
-  M.HEAPU8[at + 2] = (rgb >> 16) & 255;
+  wasm.HEAPU8[at] = rgb & 255;
+  wasm.HEAPU8[at + 1] = (rgb >> 8) & 255;
+  wasm.HEAPU8[at + 2] = (rgb >> 16) & 255;
   return at;
 }
 
 function put_callback(fn) {
   let at = callbacks.get(fn);
   if (at === undefined) {
-    at = M.addFunction(fn, 'vi');
+    at = wasm.addFunction(fn, 'vi');
     callbacks.set(fn, at);
   }
   return at;
@@ -64,14 +64,14 @@ function c_format(fmt, values) {
 }
 
 export function lv_bind(module) {
-  M = module;
-  scratch = M._malloc(SLOT_BYTES * SLOTS);
-  for (const name of Object.keys(FUNCTIONS)) lv[name] = wrap(M['_lv_' + name], FUNCTIONS[name]);
+  wasm = module;
+  scratch = wasm._malloc(SLOT_BYTES * SLOTS);
+  for (const name of Object.keys(FUNCTIONS)) lv[name] = wrap(wasm['_lv_' + name], FUNCTIONS[name]);
   for (const name of Object.keys(CONSTS)) {
     if (name.startsWith('LV_')) lv[name.slice(3)] = CONSTS[name];
   }
   lv.color_hex = (rgb) => rgb;
   lv.label_set_text_fmt = (obj, fmt, ...values) => lv.label_set_text(obj, c_format(fmt, values));
-  font_get = wrap(M._font_get, HELPERS.font_get);
-  asset_get = wrap(M._asset_get, HELPERS.asset_get);
+  font_get = wrap(wasm._font_get, HELPERS.font_get);
+  asset_get = wrap(wasm._asset_get, HELPERS.asset_get);
 }

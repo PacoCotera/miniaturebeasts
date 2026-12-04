@@ -45,19 +45,30 @@ const pos = { x: 0, y: 0, ok: 0 };
 
 // Where an event's effect stands, in place tiles: pos.ok is 0 when the thing is not found.
 function pos_of(at, game, lv, first, second) {
-  const pl = game_here(game);
   pos.ok = 1;
   if (at === AT_PAWN) { pos.x = game.x; pos.y = game.y; return; }
   if (at === AT_FRONT) { pos.x = game.x + DIR_DX[game.facing]; pos.y = game.y + DIR_DY[game.facing]; return; }
   if (at === AT_TILE) { pos.x = first; pos.y = second; return; }
-  if (at === AT_BUSH && second >= 0 && second < lv.feat_n) { pos.x = lv.feat_x[second]; pos.y = lv.feat_y[second]; return; }
-  if (at === AT_SLAB && first >= 0 && first < lv.feat_n) {
-    pos.x = slab_x_now(pl.slab, first, lv.feat_x[first]); pos.y = slab_y_now(pl.slab, first, lv.feat_y[first]); return;
-  }
-  if (at === AT_LOIKA) {
-    for (let i = 0; i < pl.cr_n; i++) if (pl.cr_id[i] === first) { pos.x = pl.cr_x[i]; pos.y = pl.cr_y[i]; return; }
-  }
+  if (at === AT_BUSH) pos_of_piece(game, lv, second, 0);
+  else if (at === AT_SLAB) pos_of_piece(game, lv, first, 1);
+  else if (at === AT_LOIKA) pos_of_loika(game, first);
+  else pos.ok = 0;
+}
+
+// The bush or slab (`moves` 1) at place `piece` of the level's pieces: a slab is where it stands now, mid-slide.
+function pos_of_piece(game, lv, piece, moves) {
+  if (piece < 0 || piece >= lv.feat_n) { pos.ok = 0; return; }
+  pos.x = moves === 1 ? slab_x_now(game_here(game).slab, piece, lv.feat_x[piece]) : lv.feat_x[piece];
+  pos.y = moves === 1 ? slab_y_now(game_here(game).slab, piece, lv.feat_y[piece]) : lv.feat_y[piece];
+}
+
+// The wild one whose id is `id`, where she stands in this place.
+function pos_of_loika(game, id) {
+  const pl = game_here(game);
   pos.ok = 0;
+  for (let i = 0; i < pl.cr_n; i++) {
+    if (pl.cr_id[i] === id) { pos.x = pl.cr_x[i]; pos.y = pl.cr_y[i]; pos.ok = 1; return; }
+  }
 }
 
 function burst_add(fx, x, y, now) {
@@ -142,8 +153,9 @@ export function fx_events(fx, game, lv, clock) {
 }
 
 // ---------- the Call's sweep: the veil lifts behind the ring ----------
-// Before a press the page keeps the veil as it was (far: 1 under the veil, the picture's source, with EDGE_M tiles of margin round the place). While the Call's ring is out, the tiles that Call lifted show only inside the ring
-// (the reference's pulse test: a lifted tile is seen once (dx^2 + dy^2) <= (ring + 1/2)^2, the ring being reach * age / 300 tiles), in whole numbers.
+// Before a press the page keeps the veil as it was (far: 1 under the veil, the picture's source, with EDGE_M tiles of margin round the
+// place). While the Call's ring is out, the tiles that Call lifted show only inside the ring (the reference's pulse test: a lifted tile
+// is seen once (dx^2 + dy^2) <= (ring + 1/2)^2, the ring being reach * age / 300 tiles), in whole numbers.
 export function fx_snapshot(fx, game, far) {
   fx.snap.set(far);
   fx.snap_slot = game.slot;
