@@ -1,37 +1,13 @@
 {
  "src": {
-  "long_lines": 206,
-  "params_over_5": 248,
+  "long_lines": 205,
+  "params_over_5": 231,
   "one_letter_names": 5852,
   "complexity": {
-   "count": 26,
+   "count": 2,
    "offenders": [
     "convert/chain.mjs chain_check",
-    "main-page.mjs page_boot",
-    "rules/call-next.mjs call_next_door",
-    "rules/creatures.mjs path_step_toward",
-    "rules/edge.mjs edge_side_open",
-    "rules/finds.mjs finds_confirm",
-    "rules/finds.mjs finds_way_of",
-    "rules/front.mjs front_at",
-    "rules/haunts.mjs haunts_night",
-    "rules/idle-lead.mjs idle_lead",
-    "rules/idle-lead.mjs lead_out",
-    "rules/idle-way.mjs idle_way_of",
-    "rules/idle.mjs idle_confirm",
-    "rules/lines.mjs line_cells",
-    "rules/night.mjs night_fall",
-    "rules/notes.mjs notes_end",
-    "rules/seen.mjs seen_call_lift",
-    "rules/seen.mjs seen_next_door",
-    "rules/seen.mjs seen_walk_lift",
-    "rules/sites.mjs bins_make",
-    "rules/sites.mjs sites_field",
-    "rules/sites.mjs sites_of",
-    "rules/sites.mjs sites_reach",
-    "rules/wait-words.mjs storm_part",
-    "rules/walk.mjs block_message",
-    "rules/walk.mjs walk_press"
+    "main-page.mjs page_boot"
    ]
   },
   "long_functions": {
