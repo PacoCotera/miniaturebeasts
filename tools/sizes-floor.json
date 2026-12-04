@@ -1,8 +1,8 @@
 {
  "src": {
-  "long_lines": 214,
+  "long_lines": 213,
   "params_over_5": 314,
-  "one_letter_names": 7514,
+  "one_letter_names": 6798,
   "complexity": {
    "count": 60,
    "offenders": [
