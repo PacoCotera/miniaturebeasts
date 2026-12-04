@@ -1,10 +1,10 @@
 {
  "src": {
   "long_lines": 213,
-  "params_over_5": 313,
+  "params_over_5": 306,
   "one_letter_names": 6798,
   "complexity": {
-   "count": 59,
+   "count": 50,
    "offenders": [
     "convert/chain.mjs began_of",
     "convert/chain.mjs chain_check",
@@ -55,16 +55,7 @@
     "store/creatures.mjs creatures_load",
     "store/land.mjs land_need",
     "store/realm.mjs realm_load",
-    "store/save/codec.mjs codec_read",
-    "ui/boot-face.mjs face_set",
-    "ui/cargo.mjs sel_move",
-    "ui/cargo.mjs thing_fill",
-    "ui/counters.mjs counters_show",
-    "ui/fx-floats.mjs floats_show",
-    "ui/log.mjs days_fill",
-    "ui/log.mjs entries_show",
-    "ui/log.mjs log_key",
-    "ui/log.mjs log_show"
+    "store/save/codec.mjs codec_read"
    ]
   },
   "long_functions": {
