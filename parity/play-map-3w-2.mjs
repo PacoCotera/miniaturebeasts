@@ -16,6 +16,7 @@ import { serve } from './serve.mjs';
 import { SET_SEEDS } from '../src/data/sets.mjs';
 import { PHASE_MAP } from '../src/data/expedition.mjs';
 import { map_whole_top } from '../src/render/map.mjs';
+import { MAPCARD_ROOM } from '../src/data/map.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(join(process.env.PW_DIR || '/home/mb/pw156', 'node_modules/playwright'));
@@ -114,11 +115,11 @@ function frame_diff(first, second, rect) {
   return { all, outside };
 }
 
-async function check_reach(at) {
+async function check_reach(at, up) {
   const shown = await at.pixels();
-  say('the square, top: 6 on 6 off from (45, 56)', dashed(shown, 45, 56, 1, { on: 6, off: 6 }, 360) === 0);
-  say('the square, left, right and bottom', dashed(shown, 45, 56, 0, { on: 6, off: 6 }, 420) + dashed(shown, 404, 56, 0, { on: 6, off: 6 }, 420)
-    + dashed(shown, 45, 475, 1, { on: 6, off: 6 }, 360) === 0);
+  say('the square, top: 6 on 6 off from (45, 56)', dashed(shown, 45, 56 - up, 1, { on: 6, off: 6 }, 360) === 0);
+  say('the square, left, right and bottom', dashed(shown, 45, 56 - up, 0, { on: 6, off: 6 }, 420) + dashed(shown, 404, 56 - up, 0, { on: 6, off: 6 }, 420)
+    + dashed(shown, 45, 475 - up, 1, { on: 6, off: 6 }, 360) === 0);
   let dark = 0, total = 0;
   for (let y = 100; y < 400; y += 7) for (let x = 2; x < 44; x += 3) { total += 1; if (DARK.includes(colour_at(shown, x, y))) dark += 1; }
   say('the ring: the place left of the square is land, not the map\'s dark (' + dark + ' of ' + total + ' sampled pixels dark)', dark < total / 4);
@@ -160,12 +161,12 @@ async function check_map_row(at) {
   await at.shot('5-whole');
   const whole = await at.pixels();
   const left = 33 + ((START % COLS) - 2) * 24;
-  const top = (((START / COLS) | 0) - 2) * 28 - map_whole_top(opened.cell, 0);
+  const top = (((START / COLS) | 0) - 2) * 28 - map_whole_top(opened.cell, MAPCARD_ROOM);
   const wrong = dashed(whole, left, top, 1, { on: 4, off: 4 }, 5 * 24) + dashed(whole, left, top, 0, { on: 4, off: 4 }, 5 * 28);
   say('the whole land has the dashed square, 4 on 4 off, on the reach\'s places', wrong === 0, wrong + ' wrong');
   const called = await at.press('c', 500);
   say('Call changes to the reach', called.map_open === 1 && called.map_size === 0, JSON.stringify([called.map_open, called.map_size]));
-  await check_reach(at);
+  await check_reach(at, MAPCARD_ROOM >> 1);
   const back = await at.press('Escape', 500);
   await at.shot('6-reach-again');
   say('Back closes the map to the reach view', back.map_open === 0 && back.phase === PHASE_MAP, JSON.stringify([back.map_open, back.phase]));
@@ -180,7 +181,7 @@ async function play(browser, server) {
   say('set out: the reach view', out.phase === PHASE_MAP, JSON.stringify([out.phase, out.cursor]));
   await at.page.waitForTimeout(800);
   await at.shot('1-reach');
-  await check_reach(at);
+  await check_reach(at, 0);
   await check_map_row(at);
   await check_bump(at);
   say('no page error', at.errors.length === 0, at.errors.join('; '));
