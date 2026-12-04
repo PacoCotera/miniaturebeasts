@@ -5,10 +5,18 @@ import { PROP_FAM_MAX, CR_MAX, FIELD_CACHE_MAX, FAM_NONE, SPRITE_FLAG_HOLLOW } f
 import { PLACE_SIDE_N, PLACE_SIDE_S, PLACE_SIDE_W } from '../data/place-file.mjs';
 import { TILE, APRON } from '../data/walk.mjs';
 import { sites_new } from '../state/sites.mjs';
+import { MAP_CELLS } from '../data/expedition.mjs';
+import { PACK_MANIFEST } from '../data/pack-file.mjs';
+import {
+  MANIFEST_T_HEAD, MANIFEST_T_HAS, MANIFEST_T_SIDES, MANIFEST_T_WAYS, MANIFEST_T_LOIKA_AT, MANIFEST_T_LOIKA, MANIFEST_TABLES,
+} from '../data/seed-file.mjs';
+import { pack_new, pack_open_n, pack_table, pack_table_of, PACK_OK } from './pack.mjs';
 
 export const CREATURES_OK = 0;
 const CREATURES_ERR_FORMAT = 1;   // not a file of this format version
 const CREATURES_ERR_PLACE = 2;    // the file has no row for this place
+const CREATURES_ERR_SIZE = 3;     // a table of the manifest is not the length the game is built for
+const PLACE_SIDES = 4;            // N, S, W, E
 
 const START_MAX = 256;
 
@@ -26,6 +34,35 @@ function start_add(cw, x, y) {
   cw.start_x[cw.start_n] = x;
   cw.start_y[cw.start_n] = y;
   cw.start_n += 1;
+}
+
+// The manifest of a seed from its manifest.bin: { seed, has, sides, ways, loika_at, loika }, every table a view of the file's bytes and
+// by cell (has[cell] 1 where the seed has a place; the cell's four sides; its ways in as bits; its Loikas' ids from loika[loika_at[cell]]
+// up to loika[loika_at[cell + 1]]). Returns { err, manifest }: CREATURES_ERR_FORMAT for a file that is not whole, CREATURES_ERR_SIZE for a
+// table that is not the length the game is built for.
+export function manifest_load_pack(bytes) {
+  const out = { err: CREATURES_OK, manifest: null };
+  const pack = pack_new();
+  if (pack_open_n(bytes, PACK_MANIFEST, MANIFEST_TABLES, pack) !== PACK_OK) { out.err = CREATURES_ERR_FORMAT; return out; }
+  const head = pack_table_of(pack, MANIFEST_T_HEAD, 1);
+  const has = pack_table_of(pack, MANIFEST_T_HAS, MAP_CELLS);
+  const sides = pack_table_of(pack, MANIFEST_T_SIDES, MAP_CELLS * PLACE_SIDES);
+  const ways = pack_table_of(pack, MANIFEST_T_WAYS, MAP_CELLS);
+  const loika_at = pack_table_of(pack, MANIFEST_T_LOIKA_AT, MAP_CELLS + 1);
+  const loika = pack_table(pack, MANIFEST_T_LOIKA);
+  const tables = [head, has, sides, ways, loika_at, loika];
+  if (tables.some((table) => table === null) || loika_at[MAP_CELLS] !== loika.length) { out.err = CREATURES_ERR_SIZE; return out; }
+  out.manifest = { seed: head[0], has, sides, ways, loika_at, loika };
+  return out;
+}
+
+// creatures_ranks for a manifest record (manifest_load_pack): a mark for each id that is there, then a running count over the marks.
+export function creatures_ranks_pack(manifest, rank) {
+  rank.fill(-1);
+  for (const id of manifest.loika) if (id < rank.length) rank[id] = 0;
+  let count = 0;
+  for (let id = 0; id < rank.length; id++) if (rank[id] === 0) rank[id] = count++;
+  return count;
 }
 
 // The realm's Loikas by id, from the seed's manifest (every place's list): rank[id] is how many of the realm's Loikas have a smaller id

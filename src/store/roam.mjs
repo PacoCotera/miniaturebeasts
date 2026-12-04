@@ -4,9 +4,11 @@
 // never a throw.
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { CR_MAX as ROSTER_MAX } from '../data/save-limits.mjs';
+import { PACK_ROAM } from '../data/pack-file.mjs';
+import { ROAM_T_HEAD, ROAM_T_EDGE, ROAM_T_CREATURES, ROAM_TABLES, ROAM_FIELDS } from '../data/seed-file.mjs';
+import { pack_new, pack_open_n, pack_table, pack_table_of, PACK_OK } from './pack.mjs';
 
 const ROAM_FORMAT = 1;
-const ROAM_FIELDS = 7;          // id, kind, cell, in a cave, bold in hundredths, s, young: one creature of a new game's list
 export const ROAM_OK = 0;
 export const ROAM_ERR_FORMAT = 1;
 export const ROAM_ERR_SIZE = 2;
@@ -17,6 +19,24 @@ export function roam_new(realm) {
   realm.gate = -1;
   realm.roam_n = 0;
   realm.roam_cr = new Int32Array(ROSTER_MAX * ROAM_FIELDS);
+}
+
+// bytes: the seed's roam.bin, or null for none. The edges and the creature list stay views of the file's bytes. Returns ROAM_OK or the code
+// it failed with.
+export function roam_load_pack(realm, bytes) {
+  if (bytes === null || bytes === undefined) return ROAM_OK;
+  const pack = pack_new();
+  if (pack_open_n(bytes, PACK_ROAM, ROAM_TABLES, pack) !== PACK_OK) return ROAM_ERR_FORMAT;
+  const head = pack_table_of(pack, ROAM_T_HEAD, 2);
+  const edge = pack_table_of(pack, ROAM_T_EDGE, 2 * MAP_CELLS);
+  const creatures = pack_table(pack, ROAM_T_CREATURES);
+  if (head === null || edge === null || creatures === null) return ROAM_ERR_SIZE;
+  if (creatures.length % ROAM_FIELDS !== 0 || creatures.length > ROSTER_MAX * ROAM_FIELDS) return ROAM_ERR_SIZE;
+  realm.edge = edge;
+  realm.gate = head[1];
+  realm.roam_n = creatures.length / ROAM_FIELDS;
+  realm.roam_cr = creatures;
+  return ROAM_OK;
 }
 
 // rec: the parsed JSON, or null. Returns ROAM_OK or the code it failed with.
