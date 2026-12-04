@@ -7,7 +7,7 @@ const file = (path, text) => ({ path, text });
 
 test('an ask in a made rules file fails, and is the hard row', () => {
   const asks = asks_outside([menu, file('rules/walk.mjs', 'export function go(m) { return menu_is_open(m); }')]);
-  assert.deepEqual(asks.map((a) => [a.path, a.name]), [['rules/walk.mjs', 'menu_is_open']]);
+  assert.deepEqual(asks.map((ask) => [ask.path, ask.name]), [['rules/walk.mjs', 'menu_is_open']]);
   assert.equal(in_render_or_rules(asks).length, 1);
 });
 
@@ -19,7 +19,7 @@ test('an ask in main-screen.mjs, in the defining file, or in the rig passes', ()
 test('an ask in another main-*.mjs file counts, and so does boot_active', () => {
   const boot = file('main-boot.mjs', 'export function boot_active() { return 1; }');
   const asks = asks_outside([menu, boot, file('main.mjs', 'if (boot_active()) menu_is_open(1);')]);
-  assert.deepEqual(asks.map((a) => a.name), ['boot_active', 'menu_is_open']);
+  assert.deepEqual(asks.map((ask) => ask.name), ['boot_active', 'menu_is_open']);
   assert.equal(in_render_or_rules(asks).length, 0);
 });
 

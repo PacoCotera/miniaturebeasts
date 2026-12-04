@@ -16,14 +16,24 @@ const RIG = 'main-test.mjs';
 // Paths are relative to src/. A screen's function is defined in a ui/ file or a main-*.mjs file.
 const defines_screens = (path) => path.startsWith('ui/') || /^main-[^/]*\.mjs$/.test(path);
 
-// The asks outside their place, as { path, line, name }, for files given as [{ path, text }] with paths relative to src/.
-export function asks_outside(files) {
-  const parsed = files.map((file) => ({ path: file.path, parsed: parse_text(file.text) }));
+// The screen asks that are defined, as a map from name to the set of files that define it.
+function defined_asks(parsed) {
   const defined = new Map();
   for (const { path, parsed: tree } of parsed) {
     if (!defines_screens(path)) continue;
-    for (const fn of functions_of(tree)) if (ASK_NAME.test(fn.name)) defined.set(fn.name, (defined.get(fn.name) ?? new Set()).add(path));
+    for (const fn of functions_of(tree)) {
+      if (!ASK_NAME.test(fn.name)) continue;
+      if (!defined.has(fn.name)) defined.set(fn.name, new Set());
+      defined.get(fn.name).add(path);
+    }
   }
+  return defined;
+}
+
+// The asks outside their place, as { path, line, name }, for files given as [{ path, text }] with paths relative to src/.
+export function asks_outside(files) {
+  const parsed = files.map((file) => ({ path: file.path, parsed: parse_text(file.text) }));
+  const defined = defined_asks(parsed);
   const out = [];
   for (const { path, parsed: tree } of parsed) {
     if (path === HOME || path === RIG) continue;
@@ -49,7 +59,7 @@ function main() {
   for (const ask of asks) by_file[ask.path] = (by_file[ask.path] ?? 0) + 1;
   for (const ask of asks) console.log(`src/${ask.path}:${ask.line}: ${ask.name}() asked outside ${HOME}`);
   const hard = in_render_or_rules(asks);
-  console.log(`screen asks outside ${HOME}: ${asks.length} (${Object.entries(by_file).map(([f, n]) => `${f} ${n}`).join(', ') || 'none'})`);
+  console.log(`screen asks outside ${HOME}: ${asks.length} (${Object.entries(by_file).map(([path, count]) => `${path} ${count}`).join(', ') || 'none'})`);
   console.log(`asks under render/ or rules/: ${hard.length}`);
   if (process.argv.includes('--write-floor')) {
     writeFileSync(FLOOR_FILE, JSON.stringify({ asks_outside_main_screen: asks.length }, null, 1) + '\n');
