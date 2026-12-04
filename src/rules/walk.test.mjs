@@ -142,3 +142,15 @@ test('a refusal by water says water; an open step clears the message', () => {
   walk_press(g, lv, DIR_DOWN);
   assert.equal(g.msg_kind, MSG_NONE);
 });
+
+test('each step he takes, and coming into the place, leave the tile he stands on trodden; a refused step leaves none', () => {
+  const lv = level_small();
+  const g = game_new();
+  game_set_pos(g, 1, 0);
+  walk_arrive(g, lv);
+  assert.equal(game_here(g).trod[0], 1 << 1, 'the way in');
+  walk_press(g, lv, DIR_LEFT);
+  assert.equal(game_here(g).trod[0], (1 << 1) | 1, 'one step left');
+  walk_press(g, lv, DIR_UP);   // the rim line at the top left tile refuses it
+  assert.deepEqual([game_here(g).trod[0], game_here(g).trod[1]], [(1 << 1) | 1, 0], 'a refused step has no tile');
+});

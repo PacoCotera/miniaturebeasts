@@ -5,7 +5,8 @@
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import { MSG_NEXT_DOOR } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN } from '../data/day.mjs';
-import { game_cell_lift, game_map_reveal, game_set_msg, game_is_named, game_place } from '../state/game.mjs';
+import { game_cell_lift, game_set_msg, game_is_named, game_place } from '../state/game.mjs';
+import { tracks_show } from './tracks.mjs';
 import { pods_call_find } from './pods.mjs';
 import { notes_loudest } from './notes.mjs';
 // The eight neighbours, as the reference's PEEK_DIRS.
@@ -51,7 +52,7 @@ function call_into(game, world, cell, peek, radius) {
   const grid = world.lv[game.slot].grid;
   if (lift_neighbour(game, grid, cell, peek, radius) === 0) return 0;
   pods_call_find(game_place(game, cell), game.x - PEEK_DX[peek] * grid.w, game.y - PEEK_DY[peek] * grid.h, radius);
-  game_map_reveal(game, cell);
+  tracks_show(game, cell);
   return !world.realm.water[cell] || world.realm.pass[cell] ? 1 : 0;
 }
 

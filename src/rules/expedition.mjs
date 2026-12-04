@@ -12,8 +12,10 @@ import { COST_MAP_STEP } from '../data/day.mjs';
 import {
   game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_set_why, game_set_msg, game_emit, game_set_phase,
   game_set_cell, game_set_out, game_set_cursor, game_set_pos, game_map_been, game_set_entered, game_set_last_dir, game_count_crossing,
-  game_calls_clear, game_set_exp_in, game_exp_in_clear, game_turn_clear, game_acts_clear,
+  game_calls_clear, game_set_exp_in, game_exp_in_clear, game_turn_clear, game_acts_clear, game_trod_clear,
 } from '../state/game.mjs';
+import { tracks_read } from './tracks.mjs';
+import { fruit_known_update } from './fruit-known.mjs';
 import { trip_set_seed } from '../state/bay.mjs';
 import { realm_neighbour, realm_start_index } from '../state/realm.mjs';
 import { named_fill_start } from '../state/named.mjs';
@@ -106,6 +108,7 @@ function arrive(game, world, entry, dir, along) {
   turn_arrive(game, world.lv[slot], slot);
   dock_pods_place(game, world.lv[slot], x, y);   // a pod the Station returned to this place is buried now, near where he came in
   feed_name_sight(game, world.realm);      // a Loika in sight on arrival is named at once
+  tracks_read(game, game.cell);   // the reference's recordSigns on coming into a place (:2441)
   game_emit(game, EV_ENTERED, game.cell, first);
   if (first && game.msg_kind === MSG_NONE) game_set_msg(game, MSG_PLACE_NAMED, 0, 0);
 }
@@ -125,6 +128,7 @@ function set_out(game, world) {
   game_cr_storms_clear(game);   // and the rain's sheds
   moment_clear(game.moment);   // and what the creatures did
   game_exp_in_clear(game);   // and the places entered (the reference's ex.entered is made new)
+  game_trod_clear(game);   // and the line he treads (not kept between expeditions: the proposal's 2.2)
   weather_set_out(game, realm.seed, realm.start_cell[0]);   // the band and the bank of this expedition
   strike_set_out(game);   // no strike waits, no hit, no stone struck
   stones_set_out(game, world);   // the warm stones of the places in reach (rules/stones.mjs)
@@ -193,6 +197,7 @@ function cross_edge(game, world, dir) {
   const left = world.lv[game.slot];
   const along = dir === DIR_LEFT || dir === DIR_RIGHT ? game.y : game.x;   // the row or column he leaves on: the reference's alongOf
   game_count_crossing(game);
+  tracks_read(game, from);   // the reference's recordSigns on leaving the place across its edge (:2787)
   game_set_last_dir(game, dir);
   game_set_cell(game, verdict.to, game.slot);
   game_map_been(game, verdict.to);
@@ -248,6 +253,8 @@ export function expedition_press(game, world, action) {
   // docked: the field is frozen (the reach view, a place's edge), and an expedition does not set out
   if (dock_refuses(game, action)) return;
   screen_press(game, world, action);
+  // the one call where a press's results are made: what he has seen of the fruit in the place he stands in
+  if (game.phase === PHASE_PLACE) fruit_known_update(game, world.lv[game.slot]);
 }
 
 // A press on the reach view that is not a step: a Call a dark Probe refuses, or the check button going into the place.

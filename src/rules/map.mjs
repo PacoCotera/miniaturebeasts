@@ -6,8 +6,9 @@ import { EV_MAP_STEP, EV_REFUSED, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP } f
 import { WHY_LINE, WHY_BLOCKED } from '../data/walk.mjs';
 import {
   game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_emit, game_set_facing, game_set_last_dir, game_set_cell,
-  game_map_reveal, game_map_been, game_set_cursor,
+  game_map_been, game_set_cursor,
 } from '../state/game.mjs';
+import { tracks_show } from './tracks.mjs';
 import { COST_MAP_STEP } from '../data/day.mjs';
 import { day_spend } from './day.mjs';
 import { strike_tick_map, strike_roll } from './strike.mjs';
@@ -24,7 +25,7 @@ export function map_reveal_square(game, cell, radius) {
   let fresh = 0;
   for (let y = cy - radius; y <= cy + radius; y++) {
     for (let x = cx - radius; x <= cx + radius; x++) {
-      if (x >= 0 && y >= 0 && x < MAP_W && y < MAP_H) fresh += game_map_reveal(game, y * MAP_W + x);
+      if (x >= 0 && y >= 0 && x < MAP_W && y < MAP_H) fresh += tracks_show(game, y * MAP_W + x);
     }
   }
   return fresh;
@@ -33,7 +34,7 @@ export function map_reveal_square(game, cell, radius) {
 // A step shows the cell it ends on, and lifts the 5 x 5 square round it unless the cell is in the fog bank (the reference's sweep). The
 // callers have spent the action's light first, so the bank has drifted.
 export function map_sweep(game, cell) {
-  if (weather_in_bank(game.weather, game.acts, cell) !== 0) { game_map_reveal(game, cell); return; }
+  if (weather_in_bank(game.weather, game.acts, cell) !== 0) { tracks_show(game, cell); return; }
   map_reveal_square(game, cell, 2);
 }
 
@@ -53,7 +54,7 @@ export function map_cursor_move(game, realm, dir) {
 
 // A step the map refuses with the cell he aimed at shown: the words say why and the pawn jitters.
 function map_refuse(game, to, message, why, dir) {
-  game_map_reveal(game, to);
+  tracks_show(game, to);
   game_set_msg(game, message, 0, 0);
   game_emit(game, EV_REFUSED, why, dir);
 }

@@ -370,3 +370,25 @@ test('the check button on the sealed screen is "Next expedition": the start map 
   expedition_press(g, w, ACT_CONFIRM);
   assert.equal(g.phase, PHASE_MAP);
 });
+
+test('the map keeps what the walk shows it: the trodden line from the way in, the tracks read on coming in and on leaving, and a set-out starts the line over', () => {
+  const w = world_made([[5, place(8, 8)], [6, place(8, 8)]]);
+  const g = game_new();
+  g.roster.n = 3;
+  for (let i = 0; i < 3; i++) { g.roster.sp[i] = i + 1; g.roster.cell[i] = 5; }
+  expedition_start(g, w);
+  expedition_press(g, w, ACT_CONFIRM);
+  expedition_press(g, w, ACT_CONFIRM);
+  assert.equal(g.cell, 5);
+  assert.equal(g.place[5].trod[g.y] & (1 << g.x), 1 << g.x, 'the way in is trodden');
+  assert.equal(g.place[5].tracks, 0b1110, 'read on coming in');
+  g.roster.cell[0] = 9;
+  while (g.x < 7) expedition_press(g, w, ACT_RIGHT);
+  expedition_press(g, w, ACT_RIGHT);   // across the edge into 6
+  assert.equal(g.cell, 6);
+  assert.equal(g.place[5].tracks, 0, 'read again on leaving: two creatures are left');
+  assert.equal(g.place[6].trod[g.y] & 1, 1, 'and the place across is trodden at his way in');
+  g.phase = PHASE_START;
+  expedition_press(g, w, ACT_CONFIRM);   // set out again
+  assert.equal(g.place[5].trod.every((row) => row === 0) && g.place[6].trod.every((row) => row === 0), true);
+});

@@ -342,18 +342,19 @@ export function game_set_entered(game, slot) {
 
 // The Probe read the kinds `kinds` (one bit a kind number) of tracks in the place on this world turn; no kinds clears the reading.
 export function game_tracks_put(game, slot, kinds, turn) {
-  game.place[slot].tracks = kinds;
-  game.place[slot].tracks_turn = kinds === 0 ? 0 : turn;
+  game_place(game, slot).tracks = kinds;
+  game_place(game, slot).tracks_turn = kinds === 0 ? 0 : turn;
 }
 
 // How many fruit he has seen in the place and not taken (a place he is not in keeps the count he left it with).
 export function game_fruit_known_put(game, slot, count) {
-  game.place[slot].fruit_known = count;
+  game_place(game, slot).fruit_known = count;
 }
 
 // He stepped on tile (x, y) of the place `slot` this expedition.
 export function game_trod_put(game, slot, x, y) {
-  game.place[slot].trod[y] = (game.place[slot].trod[y] | (1 << x)) >>> 0;
+  const place = game_place(game, slot);
+  place.trod[y] = (place.trod[y] | (1 << x)) >>> 0;
 }
 
 // A set-out starts the expedition's trodden line over; the line is not kept between expeditions.

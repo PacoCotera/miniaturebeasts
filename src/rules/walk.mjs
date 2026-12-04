@@ -12,7 +12,7 @@ import {
   MSG_BLOCK_THING, MSG_BLOCK_VEILED, MSG_BLOCK_LOIKA, MSG_BLOCK_SLAB, MSG_BLOCK_POD, MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_BANK,
 } from '../data/codes.mjs';
 import {
-  game_step_to, game_set_facing, game_set_why, game_count_press, game_events_clear, game_emit, game_msg_clear, game_set_msg,
+  game_step_to, game_trod_put, game_set_facing, game_set_why, game_count_press, game_events_clear, game_emit, game_msg_clear, game_set_msg,
 } from '../state/game.mjs';
 import { COST_STEP } from '../data/day.mjs';
 import { level_feat_at, level_walks, level_kind } from '../state/level.mjs';
@@ -70,8 +70,9 @@ function block_message(game, lv, tx, ty) {
   return ground_message(lv, ty * lv.grid.w + tx);
 }
 
-// The explorer arrives in the place: the veil lifts round him as it does after a step.
+// The explorer arrives in the place, or has taken a step in it: the tile he stands on is trodden and the veil lifts round him.
 export function walk_arrive(game, lv) {
+  game_trod_put(game, game.slot, game.x, game.y);
   seen_walk_lift(game, lv, game.x, game.y);
   seen_check_walked(game, lv);
 }

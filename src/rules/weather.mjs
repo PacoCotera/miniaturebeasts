@@ -15,7 +15,7 @@ import {
   weather_trip_set,
 } from '../state/weather.mjs';
 import { weather_covers, weather_lull, weather_bank_active } from '../state/weather.mjs';
-import { game_map_reveal } from '../state/game.mjs';
+import { tracks_show } from './tracks.mjs';
 import { dice_draw_isi, dice_draw_isii, dice_stream_new, dice_stream_below, dice_stream_share } from './dice.mjs';
 
 // Lays the band for an anchor cell (the reference's stormFor): three columns upwind of the anchor's column, width 3, clock 0. The first
@@ -111,7 +111,7 @@ function flash(game, seed) {
   const cell = weather_flash_cell(weather, seed, game.exp_n, game.acts);
   if (cell < 0) return;
   if (dice_draw_isii(seed, 'chg', game.exp_n, game.acts) % FLASH_MARK === 0) weather_mark(weather, cell);
-  if (dice_draw_isii(seed, 'lit', game.exp_n, game.acts) % FLASH_LIT === 0) game_map_reveal(game, cell);
+  if (dice_draw_isii(seed, 'lit', game.exp_n, game.acts) % FLASH_LIT === 0) tracks_show(game, cell);
 }
 
 function clamp(value, lo, hi) {
