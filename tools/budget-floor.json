@@ -1,5 +1,5 @@
 {
- "total": 2709322,
+ "total": 2709642,
  "rows": {
   "a place's facts x 321": 563676,
   "the place drawer's pieces (ground, props and crowns)": 478800,
@@ -11,10 +11,10 @@
   "render/decals-small.mjs Uint8Array(FULL_MAX)": 131072,
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 42702,
+  "the game record, without its places": 43022,
   "a level x 3": 32499
  },
- "internal": 172090,
+ "internal": 172410,
  "raises": [
   {
    "before": 2496710,
@@ -266,6 +266,17 @@
    ],
    "why": "creature ids widen from 16 to 32 bits (cr_id, 16 slots x 2 bytes x 321 places = 10272 bytes): the reference's visitor from the next cell has the id 1000000 + a realm id, and its random steps draw by that id; truncated to 16 bits the draws differed (9 replays, 555 differing presses)",
    "commit": "63b1a83"
+  },
+  {
+   "before": 2709322,
+   "after": 2709642,
+   "rows": [
+    "the total: 2709322 -> 2709642",
+    "the internal rows: 172090 -> 172410",
+    "the game record, without its places: 42702 -> 43022"
+   ],
+   "why": "format 23: the day's record of the shake habit, night_shake, one byte for each Loika id (320 bytes, internal): the reference's S.day.hab['id:shake'], which the shake habit reads once a day",
+   "commit": "5f58a7f"
   }
  ]
 }
