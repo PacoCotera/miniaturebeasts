@@ -45,8 +45,8 @@ function ir_part(ref, mine) {
   return key === null ? null : { key, index: -1 };
 }
 
-// The layout's record `o` of a cell of the home region G the port made: the region's own land, its spawn cells (the first nsp of the list),
-// its gate and deep cells.
+// The layout's record `layout_in` of a cell of the home region `region` the port made: the region's own land, its spawn cells
+// (the first nsp of the list), its gate and deep cells.
 export function layout_o(region, cell, seed) {
   return { key: String(cell), cell, land: region.land[cell], spawns: region.spawns.subarray(0, region.nsp), gate: region.gate, deep
     : region.deep, seed, shut: 0 };

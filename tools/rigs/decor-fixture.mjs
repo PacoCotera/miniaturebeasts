@@ -40,7 +40,7 @@ function at(grid, outside, x, y) {
   return x < 0 || y < 0 || x >= GRID_SIZE || y >= GRID_SIZE ? outside : grid[y * GRID_SIZE + x];
 }
 
-// The land record over the grids: the five readers and the data; R gives the biome numbers.
+// The land record over the grids: the five readers and the data; `rules` gives the biome numbers.
 export function make_land(rules) {
   const { t: terrain, g: ground } = make_grids(), woods = rules.biomeWords.indexOf('woods'), mixed = rules.biomeWords.indexOf('mixed');
   const rec = { t: terrain, g: ground, woods, mixed };

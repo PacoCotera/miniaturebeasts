@@ -69,7 +69,7 @@ function walk_cells(seed, X0, Y0) {
   return cells;
 }
 
-// The cache's proof on one seed: the same answers for 8, 400 and 1,000 slots. The seed's context E.C is the one the cells are made
+// The cache's proof on one seed: the same answers for 8, 400 and 1,000 slots. The seed's context env.C is the one the cells are made
 // from; each run lays its own cache arrays on it and puts the first back.
 export function check_cache(env, seed) {
   const keep = { cells: env.C.cells, tags: env.C.cell_tags, win: env.C.cell_win, made: env.C.cell_made };

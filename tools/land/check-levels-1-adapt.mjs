@@ -1,6 +1,6 @@
 // The adapters of the raster part of the levels checker: for one tapped call of the reference (its name and the arguments it was given), run the reference's function and the port's on
 // copies of the arguments and compare the answer and every array the call changes. Each adapter answers null when equal, else a short text.
-// R is the reference's module (exports and taps from tools/land/check-levels-1-ref.mjs), S the port's raster scratch record, C a components record.
+// `reference` is the reference's module (exports and taps from tools/land/check-levels-1-ref.mjs), `scratch` the port's raster scratch record, `comps` a components record.
 import { bits_pack, bits_unpack, bits_repad, bits_stage, raster_open_close, raster_open_close_near } from '../../src/land/levels-raster-bits.mjs';
 import { raster_flatten_bumps } from '../../src/land/levels-raster-bumps.mjs';
 import { raster_cleanup, raster_reclean_near } from '../../src/land/levels-raster-clean.mjs';
