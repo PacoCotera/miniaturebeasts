@@ -12,6 +12,8 @@ This page is the standard. The numbers come from scripts kept in `runs/rewrite-a
 
 **What stops it getting worse.** Every measure becomes a row of the gate every job already runs (`tools/check-all.sh`). A row fails when a number is worse than its kept floor; a floor only moves down. Six rows exist (the parameter row and the one-letter row landed while this was written); four jobs add the rest.
 
+**What gates, and what is only reported.** OWNER ruling 2026-12-03 22:1x (via the lead, bus 48211dea27): our limits are the standard that gates the code: at most 5 inputs a function, McCabe at most 10, cognitive at most 15, at most 60 lines. SIG's star score is reported, not gating; SIG's bands of 3+ and 5+ inputs and McCabe over 5 are not chased: a function is never split or rewritten only to get under them.
+
 **The reader test.** At each review a new AI session that has only the code and its documents makes three ordinary changes cold: a number of a rule, a line of words, a field in the save. We count the files it opened, the files it changed that it should not have, the mistakes the gate caught and the time. The first run is a baseline, not a verdict; what matters is whether the numbers get worse between reviews. An AI reader is not a person: it shows whether the code and its documents lead to the right place, not whether the design is pleasant to work in.
 
 **What it costs.** Four check jobs (three small, one medium), then the fixes by layer, of which the names jobs are already queued. The reader test is three small jobs and one to read them, at each review. The gate gets about 5 seconds slower for the three counting rows; what measuring test coverage adds is measured by its own job before it is switched on.
