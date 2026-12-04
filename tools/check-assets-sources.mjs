@@ -4,9 +4,11 @@
 // MB_ORIGIN_GAME, else the old game's repository where the dev host keeps it; the objects are read through git at the pinned commit,
 // never a checkout): the object at the row's `path` hashes to the row's sha256, and the signed list at that commit holds that hash
 // under the row's `sign`. Elsewhere the half prints ORIGIN_SKIPPED, never a silent pass and never red.
-// A row whose sign is `none`, or whose `made`, `desk` or `sign` is `not recorded`, is on `sources_without_record` of the floor file by
-// name; a source the signed list at the pin does not hold (signed by the art director after it) is on `sources_signed_after_pin`. A
-// name leaves a list when its row is whole; none joins a list but by the lead.
+// A row `cut from a still` of the reference's page has no `path` (the still is kept nowhere) and no object to hash; its sign is `pending`
+// until the art director signs its hash.
+// A row whose sign is `none` or `pending`, or whose `made`, `desk` or `sign` is `not recorded`, is on `sources_without_record` of the
+// floor file by name; a source the signed list at the pin does not hold (signed by the art director after it) is on
+// `sources_signed_after_pin`. A name leaves a list when its row is whole; none joins a list but by the lead.
 // Row 25, no picture read but through the manifest. A bake script of tools/ or parity/ (bake-*.mjs, .py, .sh) "opens a picture" when
 // its text matches OPENS_A_PICTURE below: a `.png` file name, `Image.open`, `decodePNG`, `png_read`, `PROP_ART` or `STONE_ART`, a
 // comment included (a script that only names a picture in a comment stays on the list until the word goes). The scripts that do so
@@ -20,6 +22,8 @@ export const SOURCE_FIELDS = ['name', 'file', 'sha256', 'origin', 'path', 'made'
 export const ORIGIN_SKIPPED = 'SKIPPED: the origin is not here (set MB_ORIGIN_GAME)';
 const NOT_RECORDED = 'not recorded';
 const NO_SIGN = 'none';
+const PENDING_SIGN = 'pending';   // a piece cut from the reference's still that the art director has not signed by its hash yet
+const CUT_FROM_A_STILL = 'cut from a still';   // no file of the origin to point at: the still is kept nowhere, so such a row has no `path`
 const OPENS_A_PICTURE = /\.png|Image\.open|decodePNG|png_read|PROP_ART|STONE_ART/;
 const BAKE_SCRIPT = /^bake-.*\.(mjs|py|sh)$/;
 const HOW = ' (docs/assets.md, how a source is added)';
@@ -36,7 +40,8 @@ const git = (repo, args) => execFileSync('git', ['-C', repo, ...args], GIT_OPTIO
 // The fields of a row that are missing or empty, and an origin that is not a key of origins.json.
 function fields_failures(pack, row, origins) {
   const where = pack + ': source "' + row.name + '"';
-  const bad = SOURCE_FIELDS.filter((field) => typeof row[field] !== 'string' || row[field] === '');
+  const needed = SOURCE_FIELDS.filter((field) => field !== 'path' || row.made !== CUT_FROM_A_STILL);
+  const bad = needed.filter((field) => typeof row[field] !== 'string' || row[field] === '');
   if (bad.length > 0) {
     return [where + ' has no ' + bad.join(', ') + ': every field is text and none is empty (licence: `ours` or its name)' + HOW];
   }
@@ -75,7 +80,7 @@ function loose_failures(root) {
 }
 
 // A row with no sign or a value that is not recorded: it has to be on the floor's list by name.
-export const has_gap = (row) => row.sign === NO_SIGN || [row.made, row.desk, row.sign].includes(NOT_RECORDED);
+export const has_gap = (row) => [NO_SIGN, PENDING_SIGN].includes(row.sign) || [row.made, row.desk, row.sign].includes(NOT_RECORDED);
 
 // Row 22 on every machine: the fields, the files, the files without a row, and the floor's list of rows with a gap.
 function local_half(root, packs, origins, floor) {
@@ -103,6 +108,7 @@ function signed_ids(dir, origin) {
 // One row against the origin: its object's bytes, and its sign against the signed list.
 function origin_row_failures(dir, origin, ids, floor, row) {
   const where = 'source "' + row.name + '"';
+  if (row.path === undefined) return [];
   let bytes;
   try { bytes = git(dir, ['cat-file', 'blob', origin.commit + ':' + row.path]); } catch {
     return [where + ' path ' + row.path + ' is not in the origin at ' + origin.commit.slice(0, 9)];

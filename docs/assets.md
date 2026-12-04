@@ -8,7 +8,7 @@ For whoever adds an entry to a pack or changes a picture. This is the how-to; th
 assets/
   origins.json              the repositories the sources came from, each with its pinned commit
   <pack>/manifest.json      one a pack: { "format": 1, "pack": "<name>", "sources": [...], "entries": [...] }
-  <pack>/<name>.png         the source pictures, named by the grammar below (93 pictures today: the 77 the bakers read from the old game, the 16 map marks; and the table source `assets/pieces/shadow-blend.json`)
+  <pack>/<name>.png         the source pictures, named by the grammar below (111 pictures today: the 77 the bakers read from the old game, the 16 map marks, the 18 pieces of the bars cut from a still of the reference's page; and the table source `assets/pieces/shadow-blend.json`)
 baked/pack/<pack>.pack      the built art
 ```
 
@@ -27,7 +27,7 @@ One row for every entry of the pack, in the entry's order. In this job's state e
 | `kind` | `picture` or `table`, as the pack's directory says | 21 |
 | `w`, `h`, `dx`, `dy` | A picture's size and where the page lays it, as the directory says. A table has none of the four | 21 |
 | `from` | The source, or sources, it is made from (a source row's `name`). Absent until the entry has a source | 21 (counts the rows without it) |
-| `colours` | How a pixel becomes a palette number: a word of `tools/art-colours.mjs` (`nearest`, `strength`; a pack's job adds the one it needs). A table has none | `tools/art-pack.mjs` follows it |
+| `colours` | How a pixel becomes a palette number: a word of `tools/art-colours.mjs` (`exact`, `nearest`, `own`, `strength`; a pack's job adds the one it needs). A table has one only when it is a picture's own colour list: `own`, with `from` the picture | `tools/art-pack.mjs` follows it |
 | `scale` | 2 where the entry is its source doubled | not read yet (a later job's) |
 
 `kind`, `w`, `h`, `dx` and `dy` are never typed: `node tools/check-assets.mjs --rows <pack>` prints them from the directory.
@@ -53,6 +53,8 @@ One row for each picture in `assets/<pack>/`, in the manifest of the first pack 
 | `licence` | `ours` for the desks' own pictures; never empty |
 
 A source that is not a picture is a **table source**: a JSON of numbers the reference's code makes and no picture holds, `assets/pieces/shadow-blend.json` (`{ "format": 1, "tables": { "<an entry's name>": [numbers], ... } }`). Its row has `made` `taken from the reference's code`, `sign` `table` (there is no picture to sign), origin `rewrite` (`assets/origins.json`: this repository at the commit the numbers were saved from) and one more field, `by`: the baker's name and the commit it ran at. An entry that is one of its tables has `from` the source's name and takes the table that has its own name.
+
+A source that is a **baker's output** (a piece cut from a still of the reference's page, or a picture laid on a ground colour) was saved once from the numbers in git, never by running the baker or the reference again. Its row has `by` (the baker and the commit it ran at) and, where it was made from a source already in `assets/`, `from` (that source's name). A piece cut from a still has `made` `cut from a still`, origin `game` and no `path` (the still is kept nowhere, so there is no object to hash); its `sign` is `pending` until the art director signs its hash, and it is on `sources_without_record` until then.
 
 `made` and `desk` are read from the old repository's records (the signed list's class, `props/manifest.json`, the `SOURCE.md` files, a picture's steps file) and not guessed: where they do not say, the value is `not recorded`, and the row is named on `sources_without_record` in `tools/assets-floor.json` until the desk answers.
 
@@ -87,10 +89,10 @@ The origin half of row 22 runs where the old game's repository is (`MB_ORIGIN_GA
 
 ## How a pack is made from its manifest
 
-A pack that has moved (today `pieces`; every pack's job moves one) is made by `tools/art-pack.mjs` from `assets/<pack>/manifest.json` and the files beside it, and from nothing in `baked/` but the palette:
+A pack that has moved (today `pieces` and `hud`; every pack's job moves one) is made by `tools/art-pack.mjs` from `assets/<pack>/manifest.json` and the files beside it, and from nothing in `baked/` but the palette:
 
 1. Each **entry row**, in the pack's order, names its source in `from`. `tools/art-source.mjs` finds the source's row in the manifest of the pack the name begins with, reads the file, and compares its sha256 with the row's: bytes that changed throw, with both hashes, and nothing is built from them.
-2. A picture is decoded to RGBA by `tools/png.mjs`, the one PNG reader of the repository (the old game's `prototypes/ui/png.mjs`, its origin line in the file). The row's `colours` word says how `tools/art-colours.mjs` turns the pixels into numbers: `nearest` (the palette's colour if the pixel is one, else the nearest; under half opaque is 0) or `strength` (a shadow's alpha rank). A word that is not built there is refused: a pack's job adds the way it needs to that one file, never a second copy of a way.
+2. A picture is decoded to RGBA by `tools/png.mjs`, the one PNG reader of the repository (the old game's `prototypes/ui/png.mjs`, its origin line in the file). The row's `colours` word says how `tools/art-colours.mjs` turns the pixels into numbers: `nearest` (the palette's colour if the pixel is one, else the nearest; under half opaque is the palette's clear), `exact` (the same, and a colour that is not the palette's stops the bake), `own` (the picture's own colours in the order they first show, and the entry after it is that list) or `strength` (a shadow's alpha rank). A word that is not built there is refused: a pack's job adds the way it needs to that one file, never a second copy of a way.
 3. The picture is laid at the row's `dx`, `dy`, and its width and height are the source's; a table row takes the table of its own name from its table source.
 4. The palette is read where the tool has it: the walk pack's first 48 colours and the tile set's 208 (`pieces` was baked against that palette, which differs from the walk pack's own table in its last five places).
 

@@ -9,7 +9,6 @@ import {
   PACK_KIND_TABLE, PACK_KIND_PICTURE, PACK_NAME, PACK_EXT, PACK_TILES, PACK_WALK, PACK_CREATURE, PACK_HUD, PACK_LOOK, PACK_FX, PACK_WEATHER,
   PACK_MAPMARKS, PACK_HOLD, PACK_PIECES, PACK_LIGHT, PACK_DAYSTRIP, PACK_FACES, PACK_CARDS, PACK_PROBE,
 } from '../src/data/pack-file.mjs';
-import { HUD_NAMES } from '../src/data/hud.mjs';
 import { MAPPIECE_NAME } from '../src/data/map.mjs';
 import { PIECE_NAME } from '../src/data/probe-tiles.mjs';
 import { LIGHT_TABLE_NAMES, DAYSTRIP_ENTRY_STRIP } from '../src/data/day.mjs';
@@ -17,7 +16,7 @@ import { CARD_NAMES, CARD_COLOURS } from '../src/data/cards.mjs';
 import { FAM_NONE, FAM_SWEEPS, FAM_TREES, FAM_ROCKS, FAM_REEDS, SPRITE_FLAG_CLIFF, SPRITE_FLAG_HOLLOW } from '../src/data/creatures.mjs';
 import { SPRITE_NO_CROWN } from '../src/data/tileset.mjs';
 import { manifest_read, picture_read, table_read } from './art-source.mjs';
-import { palette_of, picture_numbers } from './art-colours.mjs';
+import { palette_of, picture_numbers, picture_colours } from './art-colours.mjs';
 
 const ROOT = new URL('../', import.meta.url).pathname;
 const BAKED = ROOT + 'baked/';
@@ -84,11 +83,6 @@ function creature_entries() {
   return out;
 }
 
-function hud_entries() {
-  const art = json('hud-art.json');
-  return HUD_NAMES.flatMap((name) => coloured(art.pieces[name], 1));
-}
-
 function look_entries() {
   const art = json('look-art.json');
   const out = ['you', 'pod', 'fruit', 'charge', 'warm', 'dew', 'tuft'].map((name) => pic_of(art.marks[name]));
@@ -123,9 +117,11 @@ function hold_entries() {
 }
 
 // The entries of a pack made from its manifest, one a row in the row's order: a picture row's source through the row's `colours` word at
-// the row's dx, dy; a table row's own table in its table source, found by the row's name.
+// the row's dx, dy; a table row of the `own` colours is the colour list of its picture (4 bytes a colour), any other its own table in its
+// table source, found by the row's name.
 function manifest_entries(pack, palette) {
   return manifest_read(ROOT, pack).entries.map((row) => {
+    if (row.kind === 'table' && row.colours === 'own') return table(picture_colours(picture_read(ROOT, row.from)), 4);
     if (row.kind === 'table') return table(table_read(ROOT, row.from).tables[row.name]);
     const source = picture_read(ROOT, row.from);
     return pic(source.width, source.height, picture_numbers(row.colours, source, palette), row.dx, row.dy);
@@ -220,7 +216,7 @@ function tiles_entries() {
 }
 
 const FAMILIES = [
-  [PACK_TILES, tiles_entries], [PACK_WALK, walk_entries], [PACK_CREATURE, creature_entries], [PACK_HUD, hud_entries],
+  [PACK_TILES, tiles_entries], [PACK_WALK, walk_entries], [PACK_CREATURE, creature_entries], [PACK_HUD, () => manifest_entries('hud')],
     [PACK_LOOK, look_entries],
   [PACK_FX, fx_entries], [PACK_WEATHER, weather_entries], [PACK_MAPMARKS, mapmarks_entries], [PACK_HOLD, hold_entries],
   [PACK_PIECES, pieces_entries], [PACK_LIGHT, light_entries], [PACK_DAYSTRIP, daystrip_entries], [PACK_FACES, faces_entries],

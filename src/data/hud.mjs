@@ -1,6 +1,6 @@
 // The pieces of the reference's top bar and bottom line that the screen shows, and where the reference puts each (its 450 x 600 screen, in
-// the state a walk starts in). The pictures are baked from the reference's own still by parity/bake-hud.py into baked/hud-art.json, one per
-// name below, at 1:1; nothing here draws a picture.
+// the state a walk starts in). The pictures are the reference's own still cut into assets/hud/, one per name
+// below, at 1:1 (baked/pack/hud.pack is made from them); nothing here draws a picture.
 export const HUD_GRID = 0;         // the reach grid: no longer in the bar (the corner map is); the piece keeps its place in the pack
 export const HUD_SHIELD = 1;       // one full shield bar
 export const HUD_POD_EMPTY = 2;    // a free pod slot, dashed

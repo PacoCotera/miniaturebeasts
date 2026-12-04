@@ -60,6 +60,20 @@ test('a row with no licence fails, and so does an empty field or an origin that 
   assert.match(check([{ ...ROW, origin: 'nowhere' }]).failures[0], /origin "nowhere" is not a key of assets\/origins\.json/);
 });
 
+test('a row cut from a still has no path; any other row without one fails', () => {
+  const { path: _drop, ...bare } = ROW;
+  const cut = { ...bare, made: 'cut from a still', sign: 'pending' };
+  assert.deepEqual(check([cut], undefined, { sources_without_record: [ROW.name] }).failures, []);
+  assert.match(check([{ ...bare, sign: 'pending' }], undefined, { sources_without_record: [ROW.name] }).failures[0], /has no path/);
+});
+
+test('a sign still pending is a gap: on the floor list by name, and off it when signed', () => {
+  const pending = { ...ROW, sign: 'pending' };
+  assert.match(check([pending]).failures[0], /is not on sources_without_record/);
+  assert.deepEqual(check([pending], undefined, { sources_without_record: [ROW.name] }).failures, []);
+  assert.deepEqual(check([ROW], undefined, { sources_without_record: [ROW.name] }).drop.sources_without_record, [ROW.name]);
+});
+
 test('a row with no sign or a value not recorded is on the floor list by name, and only then', () => {
   const gap = { ...ROW, made: 'not recorded' };
   const why = /source "walk\/pawn_step_down_0" has no sign or a value not recorded and is not on sources_without_record/;

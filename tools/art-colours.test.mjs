@@ -1,7 +1,7 @@
 // The colours of tools/art-colours.mjs on a made palette: node --test tools/art-colours.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { palette_of, picture_numbers } from './art-colours.mjs';
+import { palette_of, picture_numbers, picture_colours } from './art-colours.mjs';
 
 // Number 0 is nothing, 1 black-ish red, 2 green, 3 white; the rest of the 256 are empty (colour 0).
 const PALETTE = palette_of([0, 0xc80000, 0x00c800, 0xffffff, ...new Array(252).fill(0)]);
@@ -32,6 +32,28 @@ test('strength: a shadow of three strengths is refused', () => {
   assert.throws(() => picture_numbers('strength', picture([0, 0, 0, 50], [0, 0, 0, 100], [0, 0, 0, 170]), PALETTE), /3 strengths/);
 });
 
+test('exact: a colour of the palette is its number, and one that is not there stops the bake', () => {
+  assert.deepEqual(picture_numbers('exact', picture([0, 200, 0, 255], [255, 255, 255, 255]), PALETTE), [2, 3]);
+  assert.throws(() => picture_numbers('exact', picture([210, 10, 10, 255]), PALETTE), /colour d20a0a is not on the palette/);
+});
+
+test('a palette whose clear is 256 has number 0 as a colour and a clear pixel is 256', () => {
+  const void_first = palette_of([0x0c0a12, 0x00c800, ...new Array(254).fill(0)], 256);
+  const pixels = picture([12, 10, 18, 255], [0, 200, 0, 255], [0, 0, 0, 0]);
+  assert.deepEqual(picture_numbers('exact', pixels, void_first), [0, 1, 256]);
+  assert.deepEqual(picture_numbers('nearest', picture([12, 10, 18, 255], [1, 190, 0, 255], [0, 0, 0, 0]), void_first), [0, 1, 256]);
+});
+
+test('own: each colour is its place in the order the colours first show, and the table is those colours opaque', () => {
+  const two = picture([0, 0, 255, 255], [1, 2, 3, 255], [0, 0, 255, 255]);
+  assert.deepEqual(picture_numbers('own', two), [0, 1, 0]);
+  assert.deepEqual(picture_colours(two), [0xff0000ff, 0xff010203]);
+});
+
+test('own: a picture with a pixel that is not opaque is refused', () => {
+  assert.throws(() => picture_numbers('own', picture([0, 0, 0, 254])), /is opaque: pixel 0 has alpha 254/);
+});
+
 test('a colours word that is not built is refused and the built ones are named', () => {
-  assert.throws(() => picture_numbers('exact', picture([0, 0, 0, 255]), PALETTE), /not built; the ways are nearest, strength/);
+  assert.throws(() => picture_numbers('guess', picture([0, 0, 0, 255]), PALETTE), /not built; the ways are exact, nearest, own, strength/);
 });
