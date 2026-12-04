@@ -25,6 +25,7 @@ import { strike_is_waiting } from '../state/strike.mjs';
 import { rest_begin, rest_end } from '../state/rest.mjs';
 import { end_can_send } from '../state/hold.mjs';
 import { day_part } from '../state/night.mjs';
+import { night_close_fed_now } from './night.mjs';
 import { weather_rain } from '../state/weather.mjs';
 import { seen_is_seen } from './seen.mjs';
 import { sight_reaches } from './sight.mjs';
@@ -187,6 +188,7 @@ export function keep_offer(game, lv, places, i) {
   }
   if (game.carry === 0 || feed_takes(game, i) === 0) return;
   feed_give(game, i);
+  night_close_fed_now(game, lv, i);
   day_spend(game, lv, COST_TAKE);
 }
 

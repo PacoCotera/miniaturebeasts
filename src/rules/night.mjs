@@ -9,13 +9,13 @@ import {
   EV_CLOSED, EV_WOKE, EV_TOOK_HER, CHECK_NONE, CHECK_TAKE_HER, CHECK_ONE_SLEEPER, MSG_DUSK, MSG_NIGHT, MSG_DUSK_FED, MSG_NIGHT_FED,
   MSG_NIGHT_FED_MORE, MSG_WOKE_SET, MSG_TOOK_HER, MSG_ONE_SLEEPER,
 } from '../data/codes.mjs';
-import { NOTE_PRI_DAY } from '../data/day.mjs';
+import { NOTE_PRI_DAY, PART_NIGHT } from '../data/day.mjs';
 import { HOLD_PODS, IDK_NIGHT, GS_NONE } from '../data/hold.mjs';
 import { SLOT_N } from '../data/creatures.mjs';
 import { PLACE_RECS } from '../data/expedition.mjs';
 import { game_emit, game_note_add, game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_here } from '../state/game.mjs';
 import { podw_put_her, podw_set_id, podw_set_night, podw_remove, podw_at } from '../state/hold.mjs';
-import { night_woke_set, night_set_confirm } from '../state/night.mjs';
+import { night_woke_set, night_set_confirm, day_part } from '../state/night.mjs';
 import { doings_new, haunts_doings, haunts_on } from './haunts.mjs';
 import { free_around } from './stand.mjs';
 import { pods_to_case } from './pods.mjs';
@@ -136,8 +136,23 @@ export function night_fall(game, lv, until) {
     closed += 1;
   }
   if (fed === 0) game_note_add(game, { kind: MSG_NIGHT, a: until, b: 0, pri: NOTE_PRI_DAY, age: 0 });
+  night_say_closed(game, first, closed);
+}
+
+// The line of the pods closed: the first one's name, and how many more.
+function night_say_closed(game, first, closed) {
   if (closed === 1) game_note_add(game, { kind: MSG_NIGHT_FED, a: first, b: 0, pri: NOTE_PRI_DAY, age: 0 });
   else if (closed > 1) game_note_add(game, { kind: MSG_NIGHT_FED_MORE, a: first, b: closed - 1, pri: NOTE_PRI_DAY, age: 0 });
+}
+
+// A Loika fed from the hand in the night itself lies down in her pod where she stands: the fall of night that closes the day's fed ones
+// has gone by, and nothing else would close her (internal issue 211). Before night this does nothing: her fruit is then the day's.
+// `i`: her place in the creatures of this place.
+export function night_close_fed_now(game, lv, i) {
+  const id = game_here(game).cr_id[i];
+  if (day_part(game.spent) !== PART_NIGHT || !fed_counts(game, id)) return;
+  close_into_pod(game, lv, i, id);
+  night_say_closed(game, id, 1);
 }
 
 const WAKING = creature_spec_new();   // the one a pod wakes as: its id, kind and tile; wake_here adds her doings

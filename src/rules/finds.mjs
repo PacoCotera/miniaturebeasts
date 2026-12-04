@@ -23,7 +23,7 @@ import { fruit_check, fruit_put_down, fruit_pick_up } from './fruit.mjs';
 import { pieces_front, pieces_check, pieces_acts, pieces_confirm } from './pieces.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { feed_offer, feed_bring } from './feed.mjs';
-import { night_her_check, night_her_confirm } from './night.mjs';
+import { night_her_check, night_her_confirm, night_close_fed_now } from './night.mjs';
 import { slabs_push, slabs_take_left } from './slabs.mjs';
 import { pods_take } from './pods.mjs';
 import { hold_pod_room } from './hold.mjs';
@@ -118,7 +118,11 @@ function finds_pick_bush(game, lv) {
 // The acts on a creature or a pod: fruit offered, her pod taken up (the first press opens the confirm, the second takes her), and a push
 // or a take of what a slab left or a pod into the case. Returns 1 when something was spent, a refusal 0.
 function finds_take_there(game, lv, action) {
-  if (action === CHECK_OFFER) return feed_offer(game, front.slot);
+  if (action === CHECK_OFFER) {
+    const spent = feed_offer(game, front.slot);
+    night_close_fed_now(game, lv, front.slot);
+    return spent;
+  }
   if (action === CHECK_TAKE_HER || action === CHECK_ONE_SLEEPER) return night_her_confirm(game, front.slot);
   return hold_act(action) ? finds_confirm_hold(game, lv, action) : 0;
 }
