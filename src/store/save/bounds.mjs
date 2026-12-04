@@ -12,6 +12,7 @@ import { WORD_LAND_NAME } from '../../data/words.mjs';
 import { MAP_CELLS, FRUIT_MAX } from '../../data/save-limits.mjs';
 import { FEAT_MAX, PLACE_MAX_H } from '../../data/walk.mjs';
 import { SP_N } from '../../data/species.mjs';
+import { TILE_KEY } from '../../data/creatures.mjs';
 
 const TRACKS_ALL = 2 ** SP_N - 1;   // one bit a kind number
 import { RANGE_N, GOT_COAT, GOT_FACE, GOT_PLACE, REC_NOTED, REC_KEPT, NOTED_SIGHT, CW_STATE, CW_CAME } from '../../data/habit.mjs';
@@ -45,7 +46,7 @@ const CODES = [
   ['pl_cr_hab_notes', NOTES_ALL, 0], ['lc_hab_notes', NOTES_ALL, 0], ['night_hab_rec', REC_ALL, 0], ['night_noted', NOTED_ALL, 0],
   ['night_calm_win', CW_STATE | CW_CAME, 0],
   ['seen_cell', MAP_CELLS - 1, 0], ['pl_tracks', TRACKS_ALL, 0], ['pl_fruit', FEAT_MAX + FRUIT_MAX, 0],
-  ['seen_tile', PLACE_MAX_H * 256 - 1, 0],
+  ['seen_tile', PLACE_MAX_H * 256 - 1, 0], ['lc_gone_tile', PLACE_MAX_H * TILE_KEY - 1, 'lc_count'],
   ['pl_cr_bold', 100, 0], ['lc_bold', 100, 0], ['pl_cr_ready', 1, 0], ['lc_ready', 1, 0], ['pl_cr_go', 1, 0], ['lc_go', 1, 0],
   ['pl_cr_wet', 1, 0], ['lc_wet', 1, 0], ['pl_cr_edge_in', 1, 0], ['lc_edge_in', 1, 0],
 ];
@@ -68,9 +69,9 @@ export function bounds_fit(to, from) {
   return true;
 }
 
-// The lists that hold a number below zero only as -1 for "none" (a last sighting's cell and tile, the day a place was last seen), or none
-// at all (the turn of a reading of tracks): [list, the least a value of it may be].
-const LEAST = [['seen_cell', -1], ['seen_tile', -1], ['pl_seen_day', -1], ['pl_tracks_turn', 0]];
+// The lists that hold a number below zero only as -1 for "none" (a last sighting's cell and tile, a bolt's target tile, the day a place was
+// last seen), or none at all (the turn of a reading of tracks): [list, the least a value of it may be].
+const LEAST = [['seen_cell', -1], ['seen_tile', -1], ['lc_gone_tile', -1], ['pl_seen_day', -1], ['pl_tracks_turn', 0]];
 
 // Is every code of the record one the game has a word for, and every cell of a last sighting a cell of the map or -1?
 export function bounds_codes(rec) {

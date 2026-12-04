@@ -36,6 +36,7 @@ function token_fill(rec, entry) {
   TOKEN.crowd = rec.lc_crowd[entry];
   TOKEN.gone_key = rec.lc_gone_key[entry];
   TOKEN.gone_rest = rec.lc_gone_rest[entry];
+  TOKEN.gone_tile = rec.lc_gone_tile[entry];
 }
 
 // An old save holds, for each place it has a live entry for, the creatures that stand there: the place holds exactly those, of every kind

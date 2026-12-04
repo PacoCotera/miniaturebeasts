@@ -5,7 +5,7 @@
 // the place or take it out (the adders, the save's tokens, the remover); the writers of a turn are state/creature-turn.mjs, those of a
 // creature's habit, ease and bolt state/creature-routine.mjs. A kind that keeps a routine (data/species.mjs SPF_ROUTINE) has fields the
 // others do not use: her doings, her haunts, her habit, her ease.
-import { CR_MAX, SLOT_N, NO_FLIGHT, NO_VISITOR } from '../data/creatures.mjs';
+import { CR_MAX, SLOT_N, NO_FLIGHT, NO_VISITOR, GO_BOLT } from '../data/creatures.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 
 // What a creature is set with when it joins a place: the fields creature_set takes. The caller fills one (a scratch of its own, as
@@ -14,7 +14,7 @@ import { MAP_CELLS } from '../data/expedition.mjs';
 export function creature_spec_new() {
   return {
     id: 0, sp: 0, x: 0, y: 0, face: 1, wary: 0, drive: 0, late: 0, st: 0, t: 0, hide: 0, gone: 0,
-    hab: 0, hab_n: 0, hab_tell: 0, hab_notes: 0, ease: 0, quiet: 0, crowd: 0, gone_key: -1, gone_rest: 0,
+    hab: 0, hab_n: 0, hab_tell: 0, hab_notes: 0, ease: 0, quiet: 0, crowd: 0, gone_key: -1, gone_rest: 0, gone_tile: -1,
     bold: 0, ready: 0, go: 0, fl: NO_FLIGHT, fid: 0, wet: 0, visit_id: NO_VISITOR, visit_until: 0, visitor: NO_VISITOR,
     edge_in: 0,
   };
@@ -131,8 +131,8 @@ function creature_set(place, i, creature, clear_hs) {
   place.cr_py[i] = -1;
   place.cr_face[i] = creature.face;
   place.cr_held[i] = 0;
-  place.cr_go_part[i] = -1;
-  place.cr_go_tile[i] = -1;
+  place.cr_go_part[i] = creature.gone !== 0 ? GO_BOLT : -1;   // a bolted creature's target is her bolt's (-1: none, she stays)
+  place.cr_go_tile[i] = creature.gone !== 0 ? creature.gone_tile : -1;
   place.cr_wary[i] = creature.wary;
   place.cr_drive[i] = creature.drive;
   place.cr_late[i] = creature.late;

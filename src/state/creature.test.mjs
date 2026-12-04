@@ -6,7 +6,7 @@ import { game_new, game_here } from './game.mjs';
 import { game_cr_add, game_cr_token, game_cr_remove, creature_new, creature_read, creature_write } from './creature.mjs';
 import { cr_spec } from './creature-fixture.mjs';
 import { save_new } from '../store/save/record.mjs';
-import { CR_MAX } from '../data/creatures.mjs';
+import { CR_MAX, GO_BOLT, TILE_KEY } from '../data/creatures.mjs';
 
 test('a creature added to the place has the kind it was given; the others keep theirs when one leaves', () => {
   const g = game_new();
@@ -24,6 +24,16 @@ test('a creature of an old save\'s list joins a place with the kind the save has
   const at = game_cr_token(g, 3, cr_spec({ id: 21, sp: 6, x: 4, y: 5, st: 1, t: 2 }));
   assert.equal(at, 0);
   assert.deepEqual([g.place[3].cr_sp[0], g.place[3].cr_id[0], g.place[3].cr_st[0]], [6, 21, 1]);
+});
+
+test('a bolted creature of an old save\'s list walks to the target the save has; one at ease has none', () => {
+  const g = game_new();
+  game_cr_token(g, 3, cr_spec({ id: 21, sp: 0, x: 4, y: 5, gone: 1, gone_tile: 12 * TILE_KEY + 9 }));
+  game_cr_token(g, 3, cr_spec({ id: 22, sp: 0, x: 6, y: 5, gone: 1 }));
+  game_cr_token(g, 3, cr_spec({ id: 23, sp: 0, x: 7, y: 5, gone_tile: 14 }));
+  const place = g.place[3];
+  assert.deepEqual(Array.from(place.cr_go_part.slice(0, 3)), [GO_BOLT, GO_BOLT, -1]);
+  assert.deepEqual(Array.from(place.cr_go_tile.slice(0, 3)), [12 * TILE_KEY + 9, -1, -1]);
 });
 
 test('a place keeps sixteen creatures and refuses the next', () => {

@@ -210,8 +210,7 @@ function creature_wander(game, level, i) {
 }
 
 // Her target tile for this action (-1 for none): the stand of her next haunt while her bolt's target stands (GO_BOLT: made at the bolt),
-// else the haunt her routine keeps at the part of day it now is (made once for the part). A bolt an old save kept has no target of its own
-// (the converter drops the reference's `gone.t`), so a bolted Loika of an old save walks her routine's target until the bolt ends.
+// else the haunt her routine keeps at the part of day it now is (made once for the part).
 function routine_target(game, level, i, rt) {
   const place = game_here(game);
   if (place.cr_go_part[i] !== GO_BOLT && place.cr_go_part[i] !== rt) game_cr_go(game, i, rt, routine_spot(game, level, level.cw, i, rt));

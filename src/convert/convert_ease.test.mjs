@@ -8,6 +8,7 @@ import { fix_v10_afoot } from '../../tools/rigs/convert-fixtures.mjs';
 import { SAVE_OK } from '../data/save-limits.mjs';
 import { EASE_WATCH, GONE_NONE, GONE_NIGHT_AT } from '../data/ease.mjs';
 import { PART_FROM } from '../data/day.mjs';
+import { TILE_KEY } from '../data/creatures.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
 
 const NOW = Date.UTC(2026, 11, 1);
@@ -69,4 +70,13 @@ test('a bolt that stands keeps its end: a day\'s bolt its part of day and its fa
   assert.deepEqual([rec.lc_gone[0], rec.lc_gone_key[0], rec.lc_gone_rest[0], rec.lc_ease[0]], [1, 1, 2, 3]);
   assert.deepEqual([rec.lc_gone[1], rec.lc_gone_key[1] >= GONE_NIGHT_AT, rec.lc_ease[1]], [1, true, 3]);
   assert.deepEqual([rec.lc_gone[2], rec.lc_gone_key[2], rec.lc_ease[2]], [1, GONE_NONE, 3]);   // ended by the clock, still hers until her first action
+});
+
+test('a bolt\'s target (`gone.t`) is carried as its tile; a bolt with none, or a creature not bolted, has none', () => {
+  const r = converted((old) => cr(old, [
+    { id: 5, sp: 0, x: 3, y: 4, st: 'flee', ease: 3, gone: { t: { x: 9, y: 12 }, night: null, part: 'morning' } },
+    { id: 6, sp: 0, x: 5, y: 5, st: 'flee', ease: 3, gone: { t: null, night: null, part: 'morning' } },
+    { id: 7, sp: 0, x: 6, y: 5, st: 'idle' },
+  ]));
+  assert.deepEqual(Array.from(r.record.lc_gone_tile.slice(0, 3)), [12 * TILE_KEY + 9, -1, -1]);
 });

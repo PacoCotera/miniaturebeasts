@@ -8,6 +8,7 @@ import { EASE_GONE, GONE_NONE } from '../data/ease.mjs';
 import { day_part, gone_key } from '../state/night.mjs';
 import { PART_NIGHT } from '../data/day.mjs';
 import { SP_N } from '../data/species.mjs';
+import { PLACE_MAX_H } from '../data/walk.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
 import { scan_int, scan_hundredths, scan_len, scan_fail, scan_add, scan_elems, scan_keys } from './scan.mjs';
 import { piece_id_kind, pieces_entry } from './convert_pieces.mjs';
@@ -115,7 +116,7 @@ function token_st(sc, word) {
 }
 
 // The creatures standing in the places of the expedition: place, id, kind, tile, and what she is doing (state, timer, hiding, facing,
-// gone). `gone` is the reference's record of a bolt (where she went to and when); it is kept as a flag, the routine makes the rest again.
+// gone). `gone` is the reference's record of a bolt (where she went to and when): the flag, its end (token_gone) and its target tile.
 // The ways of her habits, ease and cues are step 5's and stay in `dropped`.
 export function map_tokens(sc, rec, toks) {
   const count = scan_len(sc, toks, LIVE_CR_MAX);
@@ -132,6 +133,7 @@ export function map_tokens(sc, rec, toks) {
     rec.lc_face[i] = token.face < 0 ? -1 : 1;
     rec.lc_gone_key[i] = token_gone(rec, token.gone);
     rec.lc_gone[i] = token.gone ? 1 : 0;   // a bolt the save's clock has ended is still hers until her first action ends it (key GONE_NONE)
+    rec.lc_gone_tile[i] = token_gone_tile(sc, token.gone);
     token_ease(sc, rec, i, token);
     token_others(sc, rec, i, token);
     token_hab(sc, rec, i, token.hb);
@@ -194,6 +196,14 @@ function token_gone(rec, gone) {
   if (gone.night !== undefined && gone.night !== null) return gone.night === rec.turn ? gone_key(PART_NIGHT, rec.exp_nights) : GONE_NONE;
   const part = day_part(rec.day_spent);
   return gone.part === WORD_PARTS[part] ? part : GONE_NONE;
+}
+
+// The tile her bolt walks to (`gone.t`: { x, y }, the stand of her next haunt) as y * TILE_KEY + x, or -1 when the bolt has none.
+function token_gone_tile(sc, gone) {
+  if (!gone || typeof gone !== 'object' || !gone.t || typeof gone.t !== 'object') return -1;
+  const x = scan_int(sc, gone.t.x, 0, TILE_KEY - 1, -1);
+  const y = scan_int(sc, gone.t.y, 0, PLACE_MAX_H - 1, -1);
+  return x >= 0 && y >= 0 ? y * TILE_KEY + x : -1;
 }
 
 // Her ease (0 to 3), her quiet count, her stay's count and the count of far actions of a day's bolt (`gone.rest`), as the old

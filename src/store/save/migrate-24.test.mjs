@@ -21,10 +21,6 @@ function with_calm() {
   return rec;
 }
 
-test('the format is 24', () => {
-  assert.equal(SAVE_FORMAT, 24);
-});
-
 test('a record holding the calm window\'s fields reads back as it was written', () => {
   const rec = with_calm();
   const back = codec_read(codec_write(rec));

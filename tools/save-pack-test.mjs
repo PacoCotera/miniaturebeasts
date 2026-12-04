@@ -10,7 +10,7 @@ import { codec_write, codec_read } from '../src/store/save/codec.mjs';
 import { pages_new } from '../src/store/save/record-pages.mjs';
 import { chain_check, chain_run, step_8_to_10 } from '../src/convert/chain.mjs';
 import { DROPPED } from '../src/convert/dropped.mjs';
-import { ST_WORDS } from '../src/data/creatures.mjs';
+import { ST_WORDS, TILE_KEY } from '../src/data/creatures.mjs';
 import { BOOK_MAX, BOOK_PRINTS, BOOK_MET, BOOK_FED } from '../src/data/log.mjs';
 import { ID_MAX } from '../src/data/night.mjs';
 import { DAY_PLAYED, DAY_LOST, DAY_MISSED } from '../src/data/habit.mjs';
@@ -435,6 +435,7 @@ for (const real of REAL) {
 let others_ok = 0;
 let others_tokens = 0;
 let others_not_loika = 0;
+let bolt_targets = 0;
 for (const real of REAL) {
   test('real save: the tokens\' bold, ready, go, fl, fid, wet, visit and edgeIn are carried and read back equal: ' + real.name, () => {
     const old = JSON.parse(readFileSync(real.file, 'utf8'));
@@ -453,6 +454,9 @@ for (const real of REAL) {
       assert.equal(rec.lc_edge_in[at], token.edgeIn ? 1 : 0, 'edgeIn');
       assert.equal(rec.lc_visitor[at], token.visitor > 0 ? token.visitor : -1, 'visitor');
       assert.deepEqual([rec.lc_visit_id[at], rec.lc_visit_until[at]], token.visit ? [token.visit.id, token.visit.until] : [-1, 0], 'visit');
+      const target = token.gone && token.gone.t ? token.gone.t.y * TILE_KEY + token.gone.t.x : -1;
+      assert.equal(rec.lc_gone_tile[at], target, 'gone.t');
+      if (target >= 0) bolt_targets += 1;
       others_tokens += 1;
       if (token.sp !== 0) others_not_loika += 1;
     });
@@ -491,7 +495,8 @@ test('every real save kept its pages fields and migrated: N of N', () => {
     'with their Log, her pages and last sightings kept: ' + pages_ok + ' of ' + REAL.length +
       '; 16 to 17 migrated and 17 round-tripped: ' + migrated_ok + ' of ' + REAL.length +
       '; tokens carried whole: ' + others_tokens + ' (' + others_not_loika + ' of a kind that is not the Loika) in ' + others_ok +
-      ' of ' + REAL.length + ' saves; sightings with a tile: ' + sightings + '; places with tracks: ' + tracked
+      ' of ' + REAL.length + ' saves; bolt targets: ' + bolt_targets + '; sightings with a tile: ' + sightings +
+      '; places with tracks: ' + tracked
   );
   assert.equal(others_ok, REAL.length);
   assert.equal(pages_ok, REAL.length);

@@ -20,5 +20,6 @@ export function ease_rec_new() {
     lc_crowd: new Uint8Array(LIVE_CR_MAX),
     lc_gone_key: new Int16Array(LIVE_CR_MAX).fill(GONE_NONE),
     lc_gone_rest: new Uint8Array(LIVE_CR_MAX),
+    lc_gone_tile: new Int16Array(LIVE_CR_MAX).fill(-1),   // the tile her bolt walks to, y * TILE_KEY + x (-1 none)
   };
 }
