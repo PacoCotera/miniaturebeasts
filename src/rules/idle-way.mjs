@@ -4,24 +4,25 @@ import {
   WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT,
 } from '../data/walk.mjs';
 
+// The word of a way from the sides it leans: `up` is -1 north, 1 south or 0, `side` is -1 west, 1 east or 0 (the reference's dirWord, once
+// the lean is decided). A leg more than twice the other is said alone when both lean.
+export function idle_way_pick(dx, dy, up, side) {
+  if (up === 0 && side === 0) return WAY_CLOSE;
+  if (up !== 0 && side !== 0) {
+    if (dx * dx > 4 * dy * dy) return side > 0 ? WAY_E : WAY_W;
+    if (dy * dy > 4 * dx * dx) return up < 0 ? WAY_N : WAY_S;
+    if (up < 0) return side > 0 ? WAY_NE : WAY_NW;
+    return side > 0 ? WAY_SE : WAY_SW;
+  }
+  if (up !== 0) return up < 0 ? WAY_N : WAY_S;
+  return side > 0 ? WAY_E : WAY_W;
+}
+
 export function idle_way_of(dx, dy) {
   const n2 = dx * dx + dy * dy;
-  const lean_x = 400 * dx * dx > 9 * n2;
-  const lean_y = 400 * dy * dy > 9 * n2;
-  const north = lean_y && dy < 0;
-  const south = lean_y && dy > 0;
-  const east = lean_x && dx > 0;
-  const west = lean_x && dx < 0;
-  if (!north && !south && !east && !west) return WAY_CLOSE;
-  if ((north || south) && (east || west)) {
-    if (dx * dx > 4 * dy * dy) return east ? WAY_E : WAY_W;
-    if (dy * dy > 4 * dx * dx) return north ? WAY_N : WAY_S;
-    if (north) return east ? WAY_NE : WAY_NW;
-    return east ? WAY_SE : WAY_SW;
-  }
-  if (north) return WAY_N;
-  if (south) return WAY_S;
-  return east ? WAY_E : WAY_W;
+  const up = 400 * dy * dy > 9 * n2 ? Math.sign(dy) : 0;
+  const side = 400 * dx * dx > 9 * n2 ? Math.sign(dx) : 0;
+  return idle_way_pick(dx, dy, up, side);
 }
 
 // One step of a way in x and in y (the reference's DIR_VEC), by WAY_ code; WAY_CLOSE is none.

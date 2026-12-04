@@ -1,7 +1,7 @@
 // The find: the fruit of a bush. What the check button does with the tile in front (a query the bottom line reads), taking the fruit, and
 // what is left to take in sight. Writes only through state/. A bush starts full; picking it leaves it bare and puts one fruit in the hand;
 // a hand with fruit takes no second (the reference's "Hands full").
-import { DIR_DX, DIR_DY, FEAT_BUSH, WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW } from '../data/walk.mjs';
+import { DIR_DX, DIR_DY, FEAT_BUSH } from '../data/walk.mjs';
 import {
   EV_TOOK, CHECK_NONE, CHECK_PUT_DOWN, CHECK_PICK, CHECK_VEILED, CHECK_FULL, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD,
   CHECK_DIG_POD, CHECK_OFFER, CHECK_KEEP, CHECK_BRING_FRUIT,
@@ -18,6 +18,7 @@ import { seen_is_seen } from './seen.mjs';
 import { front_new, front_find, FRONT_NONE, FRONT_SLAB, FRONT_POD, FRONT_SLAB_LEFT, FRONT_LOIKA, FRONT_FRUIT } from './front.mjs';
 import { check_label, check_label_slot } from './check-her.mjs';
 import { keep_still } from './keep.mjs';
+import { idle_way_pick } from './idle-way.mjs';
 import { fruit_check, fruit_put_down, fruit_pick_up } from './fruit.mjs';
 import { pieces_front, pieces_check, pieces_acts, pieces_confirm } from './pieces.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
@@ -101,7 +102,40 @@ function finds_confirm_hold(game, lv, action) {
   return 0;
 }
 
-// The check button pressed. Only a pick, a push or a take does anything; the other answers spend nothing.
+// A fruit taken from the bush in front: the one act that opens a press of its own and pays its light itself.
+function finds_pick_bush(game, lv) {
+  const slot = finds_front(game, lv);
+  game_events_clear(game);
+  game_msg_clear(game);
+  game_count_press(game);
+  game_set_bare(game, game.slot, slot, 1);
+  game_set_carry(game, 1);
+  game_set_msg(game, MSG_TOOK_FRUIT, 0, 0);
+  game_emit(game, EV_TOOK, FEAT_BUSH, slot);
+  day_spend(game, lv, COST_TAKE);
+}
+
+// The acts on a creature or a pod: fruit offered, her pod taken up (the first press opens the confirm, the second takes her), and a push
+// or a take of what a slab left or a pod into the case. Returns 1 when something was spent, a refusal 0.
+function finds_take_there(game, lv, action) {
+  if (action === CHECK_OFFER) return feed_offer(game, front.slot);
+  if (action === CHECK_TAKE_HER || action === CHECK_ONE_SLEEPER) return night_her_confirm(game, front.slot);
+  return hold_act(action) ? finds_confirm_hold(game, lv, action) : 0;
+}
+
+// The acts on the ground and its things: the stone family's take, read or press, a fruit of the ground, the fruit of the hand put down,
+// a fruit from a bush. Returns 1 when one light is due.
+function finds_take_here(game, lv, action) {
+  if (pieces_acts(action)) return pieces_confirm(game, lv, action, front);
+  if (action === CHECK_PUT_DOWN) return fruit_put_down(game, front.x, front.y);
+  if (action !== CHECK_PICK) return 0;
+  if (front.kind === FRONT_FRUIT) return fruit_pick_up(game, front.slot);
+  finds_pick_bush(game, lv);
+  return 0;
+}
+
+// The check button pressed. Only a pick, a push or a take does anything; the other answers spend nothing. The acts of the two groups are
+// different actions, so a group that refuses leaves nothing for the other.
 export function finds_confirm(game, lv, world = null) {
   const action = finds_action(game, lv, world);
   if (action === CHECK_READ_PRINTS) {   // her prints: a new read costs a light as a note does, one read already costs none
@@ -117,41 +151,7 @@ export function finds_confirm(game, lv, world = null) {
     feed_bring(game, check_label_slot());
     return;
   }
-  if (action === CHECK_OFFER) {   // fruit from the hand to a wild Loika
-    if (feed_offer(game, front.slot)) day_spend(game, lv, COST_TAKE);
-    return;
-  }
-  if (action === CHECK_TAKE_HER || action === CHECK_ONE_SLEEPER) {   // her pod: the first press opens the confirm, the second takes her up
-    if (night_her_confirm(game, front.slot)) day_spend(game, lv, COST_TAKE);
-    return;
-  }
-  if (hold_act(action)) {
-    // a push, a take of what a slab left, a pod into the case: one act, one light; a refusal spends nothing
-    if (finds_confirm_hold(game, lv, action)) day_spend(game, lv, COST_TAKE);
-    return;
-  }
-  if (pieces_acts(action)) {   // a take, a read or a press of the stone family
-    if (pieces_confirm(game, lv, action, front)) day_spend(game, lv, COST_TAKE);
-    return;
-  }
-  if (action === CHECK_PICK && front.kind === FRONT_FRUIT) {   // a fruit of the ground
-    if (fruit_pick_up(game, front.slot)) day_spend(game, lv, COST_TAKE);
-    return;
-  }
-  if (action === CHECK_PUT_DOWN) {   // the fruit of the hand onto the tile in front
-    if (fruit_put_down(game, front.x, front.y)) day_spend(game, lv, COST_TAKE);
-    return;
-  }
-  if (action !== CHECK_PICK) return;
-  const slot = finds_front(game, lv);
-  game_events_clear(game);
-  game_msg_clear(game);
-  game_count_press(game);
-  game_set_bare(game, game.slot, slot, 1);
-  game_set_carry(game, 1);
-  game_set_msg(game, MSG_TOOK_FRUIT, 0, 0);
-  game_emit(game, EV_TOOK, FEAT_BUSH, slot);
-  day_spend(game, lv, COST_TAKE);
+  if (finds_take_there(game, lv, action) === 1 || finds_take_here(game, lv, action) === 1) day_spend(game, lv, COST_TAKE);
 }
 
 // The reference's reachableTile (rules/near.mjs, which the check button's lead reads too).
@@ -163,22 +163,15 @@ export function finds_fruit_in_sight(game, lv, slot) {
   return seen_is_seen(game, lv, lv.feat_x[slot], lv.feat_y[slot]) & finds_reachable_near(lv, lv.feat_x[slot], lv.feat_y[slot]);
 }
 
-// The reference's dirWord(dx, dy, n) with n the longer leg: a leg leans its way when it is more than 15 hundredths of n (3 / 20); one leg
-// more than twice the other is said alone. WAY_CLOSE when it leans no way.
+// The lean of one leg against the longer leg `span`: 1 or -1 when it is more than 15 hundredths of it (3 / 20), else 0.
+function leg_lean(leg, span) {
+  if (leg * 20 > 3 * span) return 1;
+  return leg * 20 < -3 * span ? -1 : 0;
+}
+
+// The reference's dirWord(dx, dy, n) with n the longer leg: a leg leans its way when it is more than 15 hundredths of n; one leg more than
+// twice the other is said alone. WAY_CLOSE when it leans no way. (idle_way_of is the same word with n the length of the two legs.)
 export function finds_way_of(dx, dy) {
   const span = Math.max(Math.abs(dx), Math.abs(dy));
-  const south = dy * 20 > 3 * span;
-  const north = dy * 20 < -3 * span;
-  const east = dx * 20 > 3 * span;
-  const west = dx * 20 < -3 * span;
-  if (!north && !south && !east && !west) return WAY_CLOSE;
-  if ((north || south) && (east || west)) {
-    if (Math.abs(dx) > 2 * Math.abs(dy)) return east ? WAY_E : WAY_W;
-    if (Math.abs(dy) > 2 * Math.abs(dx)) return north ? WAY_N : WAY_S;
-    if (north) return east ? WAY_NE : WAY_NW;
-    return east ? WAY_SE : WAY_SW;
-  }
-  if (north) return WAY_N;
-  if (south) return WAY_S;
-  return east ? WAY_E : WAY_W;
+  return idle_way_pick(dx, dy, leg_lean(dy, span), leg_lean(dx, span));
 }

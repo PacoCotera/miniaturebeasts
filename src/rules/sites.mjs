@@ -61,28 +61,38 @@ function site_add(out, kind, x, y, hollow) {
   out.n += 1;
 }
 
-// The props of a family inside the place (not on its outer ring), binned by 4 x 4 tiles in the order a bin is first met: the first prop of
-// each bin, how many it holds, its first hollow trunk.
-function bins_make(cw, width, height, fam, first, count, hollow) {
-  const key = BIN_KEY;
+// Whether a prop's tile is inside the place, off its outer ring of tiles.
+function prop_inside(lv, x, y) {
+  return x >= 1 && y >= 1 && x < lv.grid.w - 1 && y < lv.grid.h - 1 ? 1 : 0;
+}
+
+// The bin of a 4 x 4 tile square among the bins made so far, or `bin_count` when the square has none yet.
+function bin_find(square, bin_count) {
+  let bin = 0;
+  while (bin < bin_count && BIN_KEY[bin] !== square) bin++;
+  return bin;
+}
+
+// The props of a family inside the place, binned by 4 x 4 tiles in the order a bin is first met, into BIN_FIRST (the first prop of each
+// bin), BIN_COUNT (how many it holds) and BIN_HOLLOW (its first hollow trunk, -1 for none). Returns how many bins there are.
+function bins_make(cw, lv, fam) {
   let bin_count = 0;
   for (let i = 0; i < cw.prop_n; i++) {
     const x = cw.prop_x[i];
     const y = cw.prop_y[i];
-    if (cw.prop_fam[i] !== fam || x < 1 || y < 1 || x >= width - 1 || y >= height - 1) continue;
-    const k = (x >> 2) * 16 + (y >> 2);
-    let bin = 0;
-    while (bin < bin_count && key[bin] !== k) bin++;
+    if (cw.prop_fam[i] !== fam || prop_inside(lv, x, y) === 0) continue;
+    const square = (x >> 2) * 16 + (y >> 2);
+    const bin = bin_find(square, bin_count);
     if (bin === bin_count) {
       if (bin_count >= BIN_MAX) continue;
-      key[bin_count] = k;
-      first[bin_count] = i;
-      count[bin_count] = 0;
-      hollow[bin_count] = -1;
+      BIN_KEY[bin_count] = square;
+      BIN_FIRST[bin_count] = i;
+      BIN_COUNT[bin_count] = 0;
+      BIN_HOLLOW[bin_count] = -1;
       bin_count += 1;
     }
-    count[bin] += 1;
-    if (cw.prop_hollow[i] && hollow[bin] < 0) hollow[bin] = i;
+    BIN_COUNT[bin] += 1;
+    if (cw.prop_hollow[i] && BIN_HOLLOW[bin] < 0) BIN_HOLLOW[bin] = i;
   }
   return bin_count;
 }
@@ -97,85 +107,108 @@ function has_site(out, kind, x, y, close) {
   return 0;
 }
 
-// The sites of one place, in a fixed order: reed banks, tall-grass sweeps, groves, outcrops, shores, then the spare land sites. Each gets
-// its number in the list as `id`.
-export function sites_of(cw, lv, out) {
-  out.n = 0;
-  const width = lv.grid.w;
-  const height = lv.grid.h;
-  const first = BIN_FIRST;
-  const count = BIN_COUNT;
-  const hollow = BIN_HOLLOW;
-  let bins = bins_make(cw, width, height, FAM_REEDS, first, count, hollow);
+// A reed bank for the first prop of each bin of reeds, dropped when another reed bank is within REED_CLOSE.
+function reed_sites(cw, lv, out) {
+  const bins = bins_make(cw, lv, FAM_REEDS);
   for (let bin = 0; bin < bins; bin++) {
-    const prop = first[bin];
-    const prop_x = cw.prop_x[prop];
-    const prop_y = cw.prop_y[prop];
+    const prop_x = cw.prop_x[BIN_FIRST[bin]];
+    const prop_y = cw.prop_y[BIN_FIRST[bin]];
     if (!has_site(out, SITE_REED, prop_x, prop_y, REED_CLOSE)) site_add(out, SITE_REED, prop_x, prop_y, 0);
   }
-  bins = bins_make(cw, width, height, FAM_SWEEPS, first, count, hollow);
-  for (let bin = 0; bin < bins; bin++) site_add(out, SITE_SWEEP, cw.prop_x[first[bin]], cw.prop_y[first[bin]], 0);
-  bins = bins_make(cw, width, height, FAM_TREES, first, count, hollow);
+}
+
+// One site of `kind` on the first prop of each bin of a family (the sweeps of tall grass, the rock outcrops).
+function first_prop_sites(cw, lv, out, fam, kind) {
+  const bins = bins_make(cw, lv, fam);
+  for (let bin = 0; bin < bins; bin++) site_add(out, kind, cw.prop_x[BIN_FIRST[bin]], cw.prop_y[BIN_FIRST[bin]], 0);
+}
+
+// A grove for each bin of two or more trees, on its hollow trunk when it has one; then a hollow trunk in no grove is a grove of its own.
+function grove_sites(cw, lv, out) {
+  const bins = bins_make(cw, lv, FAM_TREES);
   for (let bin = 0; bin < bins; bin++) {
-    if (count[bin] < 2) continue;
-    const prop = hollow[bin] >= 0 ? hollow[bin] : first[bin];
-    site_add(out, SITE_GROVE, cw.prop_x[prop], cw.prop_y[prop], hollow[bin] >= 0 ? 1 : 0);
+    if (BIN_COUNT[bin] < 2) continue;
+    const hollow = BIN_HOLLOW[bin] >= 0;
+    const prop = hollow ? BIN_HOLLOW[bin] : BIN_FIRST[bin];
+    site_add(out, SITE_GROVE, cw.prop_x[prop], cw.prop_y[prop], hollow ? 1 : 0);
   }
-  for (let i = 0; i < cw.prop_n; i++) {   // a hollow trunk in no grove is a grove of its own
+  for (let i = 0; i < cw.prop_n; i++) {
     const x = cw.prop_x[i];
     const y = cw.prop_y[i];
-    if (
-      cw.prop_fam[i] === FAM_TREES && cw.prop_hollow[i] && x >= 1 && y >= 1 && x < width - 1 && y < height - 1 &&
-        !has_site(out, SITE_GROVE, x, y, -1)
-    )
-      site_add(out, SITE_GROVE, x, y, 1);
+    const lone_hollow = cw.prop_fam[i] === FAM_TREES && cw.prop_hollow[i] && prop_inside(lv, x, y) === 1;
+    if (lone_hollow && !has_site(out, SITE_GROVE, x, y, -1)) site_add(out, SITE_GROVE, x, y, 1);
   }
-  bins = bins_make(cw, width, height, FAM_ROCKS, first, count, hollow);
-  for (let bin = 0; bin < bins; bin++) site_add(out, SITE_OUTCROP, cw.prop_x[first[bin]], cw.prop_y[first[bin]], 0);
-  let shore_count = 0;   // shores: every fifth land tile that touches water
-  for (let y = 1; y < height - 1; y++) {
-    for (let x = 1; x < width - 1; x++) {
-      if (!is_land(lv, x, y) || is_water(lv, x, y)) continue;
-      if (!(is_water(lv, x + 1, y) || is_water(lv, x - 1, y) || is_water(lv, x, y + 1) || is_water(lv, x, y - 1))) continue;
-      if (shore_count++ % SHORE_EVERY) continue;
-      site_add(out, SITE_SHORE, x, y, 0);
-    }
-  }
-  const real = out.n;
-  for (let y = 2; y < height - 2; y += LAND_STEP) {   // plain land: a spare site every third tile where no site is within a tile
-    for (let x = 2; x < width - 2; x += LAND_STEP) {
-      if (!is_land(lv, x, y) || is_water(lv, x, y)) continue;
-      let near = 0;
-      for (let site = 0; site < real; site++) if (Math.abs(out.x[site] - x) <= 1 && Math.abs(out.y[site] - y) <= 1) near = 1;
-      if (!near) site_add(out, SITE_LAND, x, y, 0);
+}
+
+// Whether a tile touches water on one of its four sides.
+function beside_water(lv, x, y) {
+  return is_water(lv, x + 1, y) || is_water(lv, x - 1, y) || is_water(lv, x, y + 1) || is_water(lv, x, y - 1) ? 1 : 0;
+}
+
+// Shores: every SHORE_EVERY-th land tile that touches water, in reading order.
+function shore_sites(lv, out) {
+  let shore_count = 0;
+  for (let y = 1; y < lv.grid.h - 1; y++) {
+    for (let x = 1; x < lv.grid.w - 1; x++) {
+      if (!is_land(lv, x, y) || is_water(lv, x, y) || beside_water(lv, x, y) === 0) continue;
+      if (shore_count++ % SHORE_EVERY === 0) site_add(out, SITE_SHORE, x, y, 0);
     }
   }
 }
 
+// Whether one of the first `real` sites is within a tile of (x, y).
+function site_within_one(out, real, x, y) {
+  for (let site = 0; site < real; site++) if (Math.abs(out.x[site] - x) <= 1 && Math.abs(out.y[site] - y) <= 1) return 1;
+  return 0;
+}
+
+// Plain land: a spare site every LAND_STEP tiles where no real site is within a tile.
+function land_sites(lv, out) {
+  const real = out.n;
+  for (let y = 2; y < lv.grid.h - 2; y += LAND_STEP) {
+    for (let x = 2; x < lv.grid.w - 2; x += LAND_STEP) {
+      if (!is_land(lv, x, y) || is_water(lv, x, y) || site_within_one(out, real, x, y) === 1) continue;
+      site_add(out, SITE_LAND, x, y, 0);
+    }
+  }
+}
+
+// The sites of one place, in a fixed order: reed banks, tall-grass sweeps, groves, outcrops, shores, then the spare land sites. Each gets
+// its number in the list as `id`.
+export function sites_of(cw, lv, out) {
+  out.n = 0;
+  reed_sites(cw, lv, out);
+  first_prop_sites(cw, lv, out, FAM_SWEEPS, SITE_SWEEP);
+  grove_sites(cw, lv, out);
+  first_prop_sites(cw, lv, out, FAM_ROCKS, SITE_OUTCROP);
+  shore_sites(lv, out);
+  land_sites(lv, out);
+}
+
 // ---------- the ground walked from the place's ways in ----------
+function in_grid(lv, x, y) {
+  return x >= 0 && y >= 0 && x < lv.grid.w && y < lv.grid.h ? 1 : 0;
+}
+
+// Marks the tile reached and queues it at `queued` when it is in the place, not reached yet and not solid; returns the queue's new length.
+function reach_push(lv, reached, queued, x, y) {
+  if (in_grid(lv, x, y) === 0 || reached[y * lv.grid.w + x] || level_solid(lv, x, y)) return queued;
+  reached[y * lv.grid.w + x] = 1;
+  QUEUE[queued] = y * lv.grid.w + x;
+  return queued + 1;
+}
+
 // reached[y * w + x] = 1 for every tile walked from the place's own start and the open ways in, four-way over what is not solid.
 export function sites_reach(cw, lv, reached) {
   const width = lv.grid.w;
-  const height = lv.grid.h;
-  const queue = QUEUE;
-  let qn = 0;
+  let queued = 0;
   reached.fill(0);
-  for (let i = 0; i < cw.start_n; i++) {
-    const x = cw.start_x[i];
-    const y = cw.start_y[i];
-    if (x < 0 || y < 0 || x >= width || y >= height || reached[y * width + x] || level_solid(lv, x, y)) continue;
-    reached[y * width + x] = 1;
-    queue[qn++] = y * width + x;
-  }
-  for (let k = 0; k < qn; k++) {
-    const cx = queue[k] % width;
-    const cy = (queue[k] / width) | 0;
+  for (let i = 0; i < cw.start_n; i++) queued = reach_push(lv, reached, queued, cw.start_x[i], cw.start_y[i]);
+  for (let at = 0; at < queued; at++) {
+    const cx = QUEUE[at] % width;
+    const cy = (QUEUE[at] / width) | 0;
     for (let direction = 0; direction < 4; direction++) {
-      const x = cx + REACH_DX[direction];
-      const y = cy + REACH_DY[direction];
-      if (x < 0 || y < 0 || x >= width || y >= height || reached[y * width + x] || level_solid(lv, x, y)) continue;
-      reached[y * width + x] = 1;
-      queue[qn++] = y * width + x;
+      queued = reach_push(lv, reached, queued, cx + REACH_DX[direction], cy + REACH_DY[direction]);
     }
   }
 }
@@ -187,30 +220,37 @@ export function sites_rim_refuses(lv, fx, fy, tx, ty) {
   return (lv.grid.rim[fy * lv.grid.w + fx] >> dir) & 1;
 }
 
-// The walking distance to tile (tx, ty) from every tile that can be walked to it, into d (Int16Array, -1 for none): one step costs one, a
-// rim line is not crossed, a creature's tile in `shut` (or none) is closed.
 const FIELD_DX = [0, 0, -1, 1];   // up, down, left, right, the reference's DIRS order
 const FIELD_DY = [-1, 1, 0, 0];
+
+// Whether the walk may step from the queued tile (`from`, an index into the grid) in direction `dir`: onto a tile of the place not yet
+// walked, one that can be stood on, with no rim line between, not solid and not shut.
+function field_steps(lv, distance, shut, from, dir) {
+  const width = lv.grid.w;
+  const cx = from % width;
+  const cy = (from / width) | 0;
+  const ax = cx + FIELD_DX[dir];
+  const ay = cy + FIELD_DY[dir];
+  if (in_grid(lv, ax, ay) === 0 || distance[ay * width + ax] >= 0) return 0;
+  if (sites_no_stand(lv.grid.tiles[ay * width + ax]) || sites_rim_refuses(lv, ax, ay, cx, cy)) return 0;
+  return level_solid(lv, ax, ay) || (shut !== null && shut[ay * width + ax]) ? 0 : 1;
+}
+
+// The walking distance to tile (tx, ty) from every tile that can be walked to it, into `distance` (Int16Array, -1 for none): one step costs
+// one, a rim line is not crossed, a creature's tile in `shut` (or none) is closed.
 export function sites_field(lv, tx, ty, shut, distance) {
   const width = lv.grid.w;
-  const height = lv.grid.h;
   distance.fill(-1);
-  if (tx < 0 || ty < 0 || tx >= width || ty >= height) return;
-  const queue = QUEUE;
-  let qn = 0;
-  queue[qn++] = ty * width + tx;
+  if (in_grid(lv, tx, ty) === 0) return;
+  let queued = 0;
+  QUEUE[queued++] = ty * width + tx;
   distance[ty * width + tx] = 0;
-  for (let i = 0; i < qn; i++) {
-    const cx = queue[i] % width;
-    const cy = (queue[i] / width) | 0;
-    for (let k = 0; k < 4; k++) {
-      const ax = cx + FIELD_DX[k];
-      const ay = cy + FIELD_DY[k];
-      if (ax < 0 || ay < 0 || ax >= width || ay >= height || distance[ay * width + ax] >= 0) continue;
-      if (sites_no_stand(lv.grid.tiles[ay * width + ax]) || sites_rim_refuses(lv, ax, ay, cx, cy)) continue;
-      if (level_solid(lv, ax, ay) || (shut !== null && shut[ay * width + ax])) continue;
-      distance[ay * width + ax] = distance[queue[i]] + 1;
-      queue[qn++] = ay * width + ax;
+  for (let at = 0; at < queued; at++) {
+    for (let dir = 0; dir < 4; dir++) {
+      if (field_steps(lv, distance, shut, QUEUE[at], dir) === 0) continue;
+      const to = QUEUE[at] + FIELD_DX[dir] + FIELD_DY[dir] * width;
+      distance[to] = distance[QUEUE[at]] + 1;
+      QUEUE[queued++] = to;
     }
   }
 }
@@ -251,19 +291,29 @@ function can_stand_site(lv, reached, x, y) {
   return reached[y * lv.grid.w + x] && !level_solid(lv, x, y) ? 1 : 0;
 }
 
-// Front: below the site within a tile either side; side: level with it, to its left or right; both 3 to 5 tiles off, on ground reached from
-// the ways in.
-function has_spots(lv, reached, sx, sy) {
-  let front = 0;
-  let side = 0;
+const SPOT_OFFSETS = [0, -1, 1];   // a tile either side of the line through the site
+
+// A tile 3 to 5 below the site, within a tile either side, that a Loika can stand on.
+function has_front_spot(lv, reached, sx, sy) {
+  for (let ahead = SPOT_MIN; ahead <= SPOT_MAX; ahead++) {
+    for (let k = 0; k < 3; k++) if (can_stand_site(lv, reached, sx + SPOT_OFFSETS[k], sy + ahead)) return 1;
+  }
+  return 0;
+}
+
+// A tile 3 to 5 to the left or right of the site, level with it or a tile off, that a Loika can stand on.
+function has_side_spot(lv, reached, sx, sy) {
   for (let ahead = SPOT_MIN; ahead <= SPOT_MAX; ahead++) {
     for (let k = 0; k < 3; k++) {
-      const off = k === 0 ? 0 : k === 1 ? -1 : 1;
-      if (can_stand_site(lv, reached, sx + off, sy + ahead)) front = 1;
-      if (can_stand_site(lv, reached, sx - ahead, sy + off) || can_stand_site(lv, reached, sx + ahead, sy + off)) side = 1;
+      if (can_stand_site(lv, reached, sx - ahead, sy + SPOT_OFFSETS[k]) || can_stand_site(lv, reached, sx + ahead, sy + SPOT_OFFSETS[k])) return 1;
     }
   }
-  return front && side ? 1 : 0;
+  return 0;
+}
+
+// A spot in front and one at the side, on ground reached from the ways in.
+function has_spots(lv, reached, sx, sy) {
+  return has_front_spot(lv, reached, sx, sy) === 1 && has_side_spot(lv, reached, sx, sy) === 1 ? 1 : 0;
 }
 
 function near_reached(lv, distance, x, y) {
