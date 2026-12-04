@@ -1,7 +1,7 @@
 {
- "total": 2699078,
+ "total": 2709350,
  "rows": {
-  "a place's facts x 321": 553404,
+  "a place's facts x 321": 563676,
   "the place drawer's pieces (ground, props and crowns)": 478800,
   "the cover picture": 240424,
   "the view picture": 239400,
@@ -256,6 +256,16 @@
    ],
    "why": "species-7 settle: the settle count and the warm count (one byte each a creature slot, 16 x 2 x 321 = 10272 bytes), the plan's cr_calm and cr_warm (architect-13 section on the other kinds' state); run-time, not saved",
    "commit": "fb69586"
+  },
+  {
+   "before": 2699078,
+   "after": 2709350,
+   "rows": [
+    "the total: 2699078 -> 2709350",
+    "a place's facts x 321: 553404 -> 563676"
+   ],
+   "why": "creature ids widen from 16 to 32 bits (cr_id, 16 slots x 2 bytes x 321 places = 10272 bytes): the reference's visitor from the next cell has the id 1000000 + a realm id, and its random steps draw by that id; truncated to 16 bits the draws differed (9 replays, 555 differing presses)",
+   "commit": "63b1a83"
   }
  ]
 }
