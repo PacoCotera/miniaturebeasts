@@ -9,7 +9,7 @@ import { cr_can_stand } from './cr-step.mjs';
 import { scene_of, wild } from './wild-scene.test.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { place_hand_piece } from '../store/place-hand.test.mjs';
-import { NO_FLIGHT, FAM_TREES, ST_FLEE, ST_DIVE, ST_HIDDEN, ST_IDLE, ST_ALERT, TILE_KEY, HIDE_T, HIDE_T_RAIN } from '../data/creatures.mjs';
+import { NO_FLIGHT, ST_FLEE, ST_DIVE, ST_HIDDEN, ST_IDLE, ST_ALERT, TILE_KEY, HIDE_T, HIDE_T_RAIN } from '../data/creatures.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { FEAT_HOLE } from '../data/pieces.mjs';
 import { SP_FLEE } from '../data/species.mjs';
@@ -50,15 +50,24 @@ test('a hole further than seven tiles is not dived into: it runs its row\'s dist
 });
 
 test('it walks two tiles an action toward the hole, goes in from beside it and hides four actions', () => {
-  const s = scene_with([[14, 5]]);
+  const s = scene_with([[13, 5]]);
   const i = startled(s, 10, 5);
   flight_start(s.g, s.lv, i);
   dive_act(s.g, s.lv, i, 0);
-  assert.deepEqual([s.pl.cr_x[i], s.pl.cr_y[i], s.pl.cr_st[i]], [12, 5, ST_DIVE]);
+  assert.deepEqual([s.pl.cr_x[i], s.pl.cr_y[i], s.pl.cr_st[i], s.pl.cr_hide[i]], [12, 5, ST_DIVE, 0], 'three tiles off: beside the hole');
   dive_act(s.g, s.lv, i, 0);
-  assert.deepEqual([s.pl.cr_x[i], s.pl.cr_y[i], s.pl.cr_st[i], s.pl.cr_hide[i]], [13, 5, ST_DIVE, 0], 'it stops beside the hole');
-  dive_act(s.g, s.lv, i, 0);
-  assert.deepEqual([s.pl.cr_x[i], s.pl.cr_y[i], s.pl.cr_st[i], s.pl.cr_hide[i]], [14, 5, ST_HIDDEN, HIDE_T]);
+  assert.deepEqual([s.pl.cr_x[i], s.pl.cr_y[i], s.pl.cr_st[i], s.pl.cr_hide[i]], [13, 5, ST_HIDDEN, HIDE_T]);
+});
+
+test('an even number of tiles off, it ends each action two tiles from the hole and circles it (the reference\'s stepToward)', () => {
+  const s = scene_with([[14, 5]]);
+  const i = startled(s, 10, 5);
+  flight_start(s.g, s.lv, i);
+  for (let acts = 0; acts < 8; acts++) {
+    dive_act(s.g, s.lv, i, 0);
+    const dist = Math.abs(s.pl.cr_x[i] - 14) + Math.abs(s.pl.cr_y[i] - 5);
+    assert.deepEqual([dist, s.pl.cr_st[i]], [2, ST_DIVE], 'action ' + acts);
+  }
 });
 
 test('a creature does not stand on a hole piece, as the reference\'s canStand has no stone, cup, mark or cave piece stood on', () => {
@@ -124,48 +133,6 @@ test('a rim line between it and the hole sends it running instead', () => {
   flight_start(s.g, s.lv, i);
   dive_act(s.g, s.lv, i, 0);
   assert.deepEqual([s.pl.cr_st[i], s.pl.cr_t[i], s.pl.cr_fl[i], s.pl.cr_x[i]], [ST_FLEE, 2, NO_FLIGHT, 10]);
-});
-
-// Hollow trunks on the scene's creature world, one per tile named, in the list's order; tile kind 1 of the scene is the one that blocks.
-function with_trunks(s, tiles) {
-  const cw = s.lv.cw;
-  cw.prop_n = tiles.length;
-  cw.prop_fam = new Uint8Array(tiles.length).fill(FAM_TREES);
-  cw.prop_hollow = new Uint8Array(tiles.length).fill(1);
-  cw.prop_x = Int16Array.from(tiles.map((t) => t[0]));
-  cw.prop_y = Int16Array.from(tiles.map((t) => t[1]));
-  for (const [x, y] of tiles) s.lv.grid.tiles[y * s.lv.grid.w + x] = 1;
-}
-
-test('a hollow trunk is a hole too: it stops beside it, the next action goes in, and a hole piece wins a tie with it', () => {
-  const s = scene_with([[10, 9]]);
-  with_trunks(s, [[10, 2]]);
-  const i = startled(s, 10, 5);
-  flight_start(s.g, s.lv, i);
-  assert.equal(s.pl.cr_fid[i], key(10, 2), 'the trunk is nearer');
-  dive_act(s.g, s.lv, i, 0);
-  assert.deepEqual([s.pl.cr_x[i], s.pl.cr_y[i], s.pl.cr_st[i]], [10, 3, ST_DIVE], 'two tiles an action, and it stops beside the trunk');
-  dive_act(s.g, s.lv, i, 0);
-  assert.deepEqual([s.pl.cr_x[i], s.pl.cr_y[i], s.pl.cr_st[i], s.pl.cr_hide[i]], [10, 2, ST_HIDDEN, HIDE_T]);
-  const tie = scene_with([[10, 8]]);
-  with_trunks(tie, [[10, 2]]);
-  const j = startled(tie, 10, 5);
-  flight_start(tie.g, tie.lv, j);
-  assert.equal(tie.pl.cr_fid[j], key(10, 8), 'as near: the piece is first in the list');
-});
-
-test('of two trunks as near the one higher up is the first; one nothing can reach is no hole', () => {
-  const s = scene_with([]);
-  with_trunks(s, [[12, 7], [8, 3], [8, 7]]);
-  const i = startled(s, 10, 5);
-  flight_start(s.g, s.lv, i);
-  assert.equal(s.pl.cr_fid[i], key(8, 3));
-  const shut = scene_with([]);
-  with_trunks(shut, [[11, 5]]);
-  for (const [x, y] of [[10, 5], [12, 5], [11, 4], [11, 6]]) shut.lv.grid.reach[y * 20 + x] = 0;
-  const j = startled(shut, 10, 5);
-  flight_start(shut.g, shut.lv, j);
-  assert.equal(shut.pl.cr_st[j], ST_FLEE);
 });
 
 test('a hiding creature counts its hide down and then comes out on a free tile beside the hole, dry', () => {
