@@ -1,10 +1,10 @@
 {
  "src": {
   "long_lines": 210,
-  "params_over_5": 259,
-  "one_letter_names": 6797,
+  "params_over_5": 256,
+  "one_letter_names": 6604,
   "complexity": {
-   "count": 45,
+   "count": 40,
    "offenders": [
     "convert/chain.mjs began_of",
     "convert/chain.mjs chain_check",
@@ -17,11 +17,6 @@
     "convert/convert_weather.mjs conv_marks",
     "convert/leftout.mjs record_words",
     "main-page.mjs page_boot",
-    "main.mjs arrow_step",
-    "platform/dock-bar.mjs dock_key",
-    "platform/station-keys.mjs key_dress",
-    "platform/station-old-in.mjs read_taken",
-    "platform/station-old-out.mjs mibi_rows",
     "rules/call-next.mjs call_next_door",
     "rules/creatures.mjs path_step_toward",
     "rules/edge.mjs edge_side_open",
