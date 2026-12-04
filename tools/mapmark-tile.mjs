@@ -1,10 +1,10 @@
-// The pixel desk's map marks come on a dark tile: a fill with a lighter frame along the edge and rounded at the corners. On the map the tile
+// The pixel desk's map marks come on a dark tile: a fill with a lighter frame along the edge, rounded at the corners. On the map the tile
 // shows as a black square round the icon, so the pack of the map marks (tools/art-pack.mjs) is made with the tile clear and only the icon
 // left. The tile is the fill and the frame colour reached from the piece's edge; a pixel of the same colours inside the icon (the gate's
 // threshold) is not reached, and the frame is taken only within one pixel of the edge.
 const FRAME_DEPTH = 1;
 
-// Is the pixel at (col, line) of the piece, on the piece at all, a pixel of the tile: its fill, or its frame within FRAME_DEPTH of the edge?
+// Is the pixel at (col, line), on the piece at all, one of the tile: its fill, or its frame within FRAME_DEPTH of the edge?
 function tile_has(piece, tile, col, line) {
   if (col < 0 || line < 0 || col >= piece.w || line >= piece.h) return false;
   const colour = piece.pixels[line * piece.w + col];
