@@ -243,7 +243,7 @@ test('a bolt is kept with its end: a day\'s ends at the next part of day, a nigh
   assert.equal(game_here(night.g).cr_gone[night.i], 0);
 });
 
-test('a night\'s bolt is still hers in the action that turns the day (the clock has turned it, the reference\'s S.turn has not) and ends in the next', () => {
+test('a night\'s bolt is still hers in the action that turns the day, and ends in the next', () => {
   const s = scene(7, 50, 590, field(20, 16), RT_NIGHT);
   bolt_now(s);
   const pl = game_here(s.g);

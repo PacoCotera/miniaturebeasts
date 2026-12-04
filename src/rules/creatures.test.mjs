@@ -228,7 +228,7 @@ test('a place an old save lists holds exactly its list: none made, none left out
   assert.equal(game_here(g).cr_made, 1);
 });
 
-test('a place an old save lists takes up the haunts the save gave her (the tiles of her four) when they hold, not the ones drawn for the night the save is at; ones that do not hold (a tile with no site) are drawn again (keepHaunts)', () => {
+test('a place an old save lists keeps the haunts the save gave her when they hold, and draws them again when they do not (keepHaunts)', () => {
   const lv = place_world();
   const g = game_new();
   game_set_cell(g, 29, 29);

@@ -289,7 +289,8 @@ function spawn_take_list(game, level) {
     const drawn = haunts_on(DOINGS, cw.sites, game.trip.turn, HAUNTS);
     if (!drawn) HAUNTS.fill(NO_SITE);
     const saved = haunts_saved(place, cw.sites, i);
-    if (saved === SAVED_HOLD || (saved === SAVED_BROKEN && !drawn)) HAUNTS.set(SAVED);   // a draw that fails leaves hers as the save has them
+    // A draw that fails leaves hers as the save has them.
+    if (saved === SAVED_HOLD || (saved === SAVED_BROKEN && !drawn)) HAUNTS.set(SAVED);
     for (let slot = 0; slot < SLOT_N; slot++) game_cr_haunts(game, i, slot, HAUNTS[slot]);
   }
 }
