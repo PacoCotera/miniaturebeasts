@@ -45,7 +45,6 @@ import { end_build, end_tally_running } from './ui/end.mjs';
 import { log_build } from './ui/log.mjs';
 import { map_ask, map_line_show, map_card_show } from './ui/map.mjs';
 import { map_hold } from './ui/map-layers.mjs';
-import { walk_can, map_up, hold_can } from './main-hold.mjs';
 import { menu_build, menu_show, menu_hide } from './ui/menu.mjs';
 import { riding_build } from './ui/riding.mjs';
 import { screen_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip } from './ui/screen.mjs';
@@ -73,7 +72,9 @@ import { page_boot, page_sync, page_dock } from './main-page.mjs';
 import { loaded_new, scene_new, play_new, band_fill, pawn_right, pawn_foot } from './main-scene.mjs';
 import { wipe_build, wipe_before, wipe_after, wipe_paint } from './main-wipe.mjs';
 import { wipe_frame } from './ui/wipe.mjs';
-import { screen_up, SCREEN_FIELD, SCREEN_FACES, SCREEN_MAP, SCREEN_MENU, SCREEN_LOG, SCREEN_RIDING } from './main-screen.mjs';
+import {
+  screen_up, screen_hold, HOLD_NONE, HOLD_PEEK, HOLD_MAP, SCREEN_FIELD, SCREEN_FACES, SCREEN_MAP, SCREEN_MENU, SCREEN_LOG, SCREEN_RIDING,
+} from './main-screen.mjs';
 import { sheets_show } from './main-sheets.mjs';
 
 const STORE_KEY = 'mbrw-companion-save-1';   // the rewrite's own keys: the game on the same site keeps its saves under others
@@ -237,13 +238,12 @@ function game_changed() {
   page_sync();
 }
 
-// The hold of Call begins (1) or ends (0): the map's next layers or the peek (main-hold.mjs); no action, no light, no save.
+const hold_can = () => (screen_hold(play) === HOLD_NONE ? 0 : 1);   // Call can be held where the screen says (main-screen.mjs)
+// The hold of Call begins (1) or ends (0): the map's next layers or the peek; no action, no light, no save.
 function hold_set(on) {
-  if (map_up(play.game) === 1) {
-    if (on === 1 && hold_can(play) === 1) { map_hold(); view_redraw(); }
-    return;
-  }
-  play.peeking = on === 1 && walk_can(play) === 1 ? 1 : 0;
+  const hold = screen_hold(play);
+  if (hold === HOLD_MAP && on === 1) map_hold();
+  play.peeking = on === 1 && hold === HOLD_PEEK ? 1 : 0;
   if (play.peeking === 1) pan_end(pan);
   view_redraw();
 }
@@ -261,7 +261,7 @@ function land_resume(key) {
 function arrow_step(key, mode) {
   if (boot_active() === 1) { on_key(key); return 0; }   // a screen of main-boot.mjs is up: the arrow is a press it refuses
   if (!play.ready || play.peeking || fx_keys_wait(play.game, platform_now()) === 1) return 0;  
-  const watch = walk_can(play);
+  const watch = screen_hold(play) === HOLD_PEEK ? 1 : 0;
   const start = { cell: play.game.cell, x: play.game.x, y: play.game.y };
   if (watch === 1) scene.walk = mode;
   game_set_gait(play.game, mode);   // a tapped arrow creeps, a held arrow's repeat walks: the louder step (rules/ease.mjs)
@@ -481,7 +481,7 @@ async function boot() {
   view = platform_view(lvgl, VIEW_W, VIEW_H);
   boot_open(lvgl, { new_world });   // the wait is up before any file is read
   const frame = platform_screen(lvgl, platform_element('screen'), SCREEN_W, SCREEN_H);
-  platform_keys(platform_element('pad'), on_key, PAD_KEYS, { ms: PEEK_MS, can_hold: () => hold_can(play), on_hold: hold_set },
+  platform_keys(platform_element('pad'), on_key, PAD_KEYS, { ms: PEEK_MS, can_hold: hold_can, on_hold: hold_set },
     { delay: REPEAT_DELAY_MS, every: REPEAT_EVERY_MS, on_step: arrow_step, on_up: arrow_up });
   platform_file_text(platform_element('open-save'), open_old);
   // the wait's pips follow the files, the tally counts up on the clock, the edge peek slides on it
