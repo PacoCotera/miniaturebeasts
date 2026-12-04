@@ -75,9 +75,9 @@ export function expedition_next(game, world) {
   return 1;
 }
 
-// He is in the place of the cell he stands in, at its way in: its veil is as he left it, the veil lifts round him, and the first time the
+// He is in the place of the cell he stands in, at its way in (`entry`, as y * 256 + x): its veil is as he left it, the veil lifts round him, and the first time the
 // place is named.
-function arrive(game, world, x, y, dir, along) {
+function arrive(game, world, entry, dir, along) {
   const slot = world_slot(world, game.cell);
   game_set_cell(game, game.cell, slot);
   fit_enter(game, world, slot);
@@ -85,13 +85,14 @@ function arrive(game, world, x, y, dir, along) {
   game_set_phase(game, PHASE_PLACE);
   // a crossing: the place's Loikas stand before he does (the reference's ensureLive comes before entryPoint), and a tile taken moves him to
   // the nearest free one
+  let at = entry;
   if (along >= 0) {
     game_set_pos(game, -1, -1);
     spawn_arrive(game, world.lv[slot]);
-    const at = landing_of(game, world.lv[slot], dir, y * 256 + x, along);
-    x = at & 255;
-    y = at >> 8;
+    at = landing_of(game, world.lv[slot], dir, entry, along);
   }
+  const x = at & 255;
+  const y = at >> 8;
   game_set_pos(game, x, y);
   game_set_facing(game, dir);
   game_map_been(game, game.cell);
@@ -142,7 +143,7 @@ function go_in(game, world) {
   fit_enter(game, world, slot);   // the place is laid for the sides shut now before the entry point is chosen on it
   lines_apply(game, world, slot);
   const at = landing_entry(game, world.lv[slot], game.last_dir);
-  arrive(game, world, at & 255, at >> 8, game.last_dir >= 0 ? game.last_dir : DIR_UP, -1);
+  arrive(game, world, at, game.last_dir >= 0 ? game.last_dir : DIR_UP, -1);
 }
 
 // Why a step off the place's edge toward dir cannot cross, as the words' code, or 0 when it can; `land` takes the tile it would land on (y
@@ -201,7 +202,7 @@ function cross_edge(game, world, dir) {
   strike_roll(game, 0);
   // a crossing is a map action: the pods fall in the place across, before he comes down into it
   dark_check(game, world.lv[verdict.slot], 1);
-  arrive(game, world, verdict.land & 255, verdict.land >> 8, dir, along);
+  arrive(game, world, verdict.land, dir, along);
   game_emit(game, EV_CROSSED, from, game.cell);
 }
 
