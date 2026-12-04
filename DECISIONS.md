@@ -593,3 +593,9 @@ The save's fields (format 22) were built by rewrite-domain-state-store-1; this j
 5. **The JSON loaders, their `*_ERR_*` codes with no reader left and `STONES_FORMAT` are deleted.** `tools/seed-pack.mjs` (the bridge) stays until the baker hands its records to the writer; the node scripts read an older land's JSON through its `..._json_bytes`.
 6. **`tools/seed-check.mjs` was the proof and is gone with the JSON side it needed:** 48 seeds, realm, manifest, roam and stones equal, number for number, before the JSON loaders were deleted. The standing checks are `tools/seed-pack.mjs --land --check` and the replays.
 7. **The packs are on the host beside the JSON,** compressed in transit on `/rewrite/` only (`tools/rewrite.caddy`, as the places' `.bin`). The kept releases still read the JSON; a `.bin` made again in place after a deploy is stale for four hours behind Cloudflare, so it is a version's new folder, never an overwrite.
+
+## rewrite-habit-note-3: what was left of the hold's other callers (2026-12-04)
+
+1. **The rest at camp, the offer's hold, her page's block and the menu Wait were already on main** (rewrite-domain-rules-5, 660d49a and aaf9161, RC5): this job built no code. It made the pairs those steps had not (the block on a noted sleeper, the whisker in the Case, the label at camp) and wrote what they show. Why: building them again would have been a second writer of one rule.
+2. **The block's session is made, not found:** no real save has a noted sleeper's page, so both sides take loop-28's save and the same presses (`parity/stills/habit-note-3.mjs`).
+3. **The keepsake's page in the Case is a difference, not built here** (`docs/differences.md`): it is a new thing on a screen.
