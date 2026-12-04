@@ -137,6 +137,12 @@ function row_draw(row, cell, left, top) {
   }
 }
 
+// Is the row drawn for `show` ({ size, layers }): it names the size, and its group is on (a row of group 0 is never switched)?
+function row_shown(row, show) {
+  const at_size = ((row.sizes >> show.size) & 1) === 1;
+  return at_size && (row.group === 0 || (row.group & show.layers) !== 0) ? 1 : 0;
+}
+
 // Draws the marks of every place of the window into view. win: { x, y, scale, col, row, cols, rows }, the places `cols` across and `rows`
 // down from place (col, row) of the land, the first one's corner at (x, y) of the view and `scale` pixels a tile; a place off the land
 // has none.
@@ -153,8 +159,7 @@ export function mapmarks_draw(view, loaded, game, win, show) {
   scene.size = show.size;
   row_used.fill(0);
   for (const row of MAPMARK_ROWS) {
-    if (((row.sizes >> show.size) & 1) === 0) continue;
-    if (row.group !== 0 && (row.group & show.layers) === 0) continue;
+    if (row_shown(row, show) === 0) continue;
     for (let j = 0; j < win.rows; j++) {
       for (let i = 0; i < win.cols; i++) {
         const col = win.col + i;
