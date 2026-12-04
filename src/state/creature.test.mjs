@@ -46,3 +46,9 @@ test('a creature written to the save\'s record and read back keeps its kind, at 
   for (let i = 0; i < 2; i++) creature_read(back, i, rec, c);
   assert.deepEqual([back.cr_id[0], back.cr_sp[0], back.cr_id[1], back.cr_sp[1]], [7, 4, 8, 13]);
 });
+
+test('a creature that came in over the edge keeps its id of 1000000 and a realm id, whole', () => {
+  const g = game_new();
+  game_cr_add(g, cr_spec({ id: 1000565, sp: 2, x: 4, y: 5, edge_in: 1 }));
+  assert.equal(game_here(g).cr_id[0], 1000565);
+});

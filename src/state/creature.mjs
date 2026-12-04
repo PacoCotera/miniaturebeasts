@@ -28,7 +28,9 @@ export function creature_new() {
     // expedition (not saved).
     cr_taken: 0,
     cr_n: 0,                             // writer: game_cr_add, game_cr_clear, game_cr_remove. How many creatures the place holds.
-    cr_id: new Int16Array(CR_MAX),       // writer: game_cr_add. The realm's id of each.
+    // writer: game_cr_add. The realm's id of each, or 1000000 + a realm id for one that came in over the place's edge (the reference's
+    // visitor): the tables by realm id (data/night.mjs ID_MAX) do not hold it.
+    cr_id: new Int32Array(CR_MAX),
     cr_sp: new Uint8Array(CR_MAX),       // writer: game_cr_add, game_cr_token. Its kind (data/species.mjs).
     cr_x: new Uint8Array(CR_MAX),        // writer: game_cr_add, game_cr_move
     cr_y: new Uint8Array(CR_MAX),        // writer: game_cr_add, game_cr_move
