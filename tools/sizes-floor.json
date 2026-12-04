@@ -23,9 +23,8 @@
   "params_over_5": 19,
   "one_letter_names": 5,
   "complexity": {
-   "count": 55,
+   "count": 54,
    "offenders": [
-    "bake-map-art.mjs png_read",
     "budget-scan.mjs blank",
     "budget-scan.mjs structure",
     "check-imports.mjs main",
