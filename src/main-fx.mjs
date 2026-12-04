@@ -6,6 +6,7 @@ import {
 } from './render/fx.mjs';
 import { PHASE_MAP } from './data/expedition.mjs';
 import { fx_draw } from './render/fx-draw.mjs';
+import { pic_of } from './render/blit.mjs';
 import { strike_outline_beat } from './render/weather.mjs';
 import { sound_new, sound_event, sound_take, sound_tally, sound_tally_open, sound_set_on } from './sound/sound.mjs';
 import { SND_GAIN } from './data/effects.mjs';
@@ -58,14 +59,14 @@ export function fx_before_press(g, far) {
 
 // The veil as the picture reads it, with the tiles the Call's ring has not yet reached put back under it.
 export function fx_veil(g, far, w, h, now) {
-  fx_sweep(fxs.fx, g, far, w, h, now);
+  fx_sweep(fxs.fx, g, pic_of(far, w, h, false), now);
 }
 
 // After a key: the events of its press, through the table. motion: 0 when the player asks for less motion.
 export function fx_press(g, lv, now, motion) {
   fxs.motion = motion;
   const reach = sight_call_reach(g);
-  if (g.slot >= 0 && lv !== null) fx_events(fxs.fx, g, lv, now, motion, reach);
+  if (g.slot >= 0 && lv !== null) fx_events(fxs.fx, g, lv, { now, motion, reach });
   for (let e = 0; e < g.ev_count; e++) {
     sound_event(fxs.snd, g.ev_kind[e]);
     if (g.ev_kind[e] === EV_PLATE_LOST) fxs.lock_until = now + HIT_LOCK_MS;   // a plate lost: the keys wait (lockInput(250))

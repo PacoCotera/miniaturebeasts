@@ -76,8 +76,8 @@ function glint_add(fx, x, y, at) {
   fx.glint_n += 1;
 }
 
-// The oldest float goes first when the pool is full (the reference keeps the newest twenty).
-function float_add(fx, x, y, k, value, now) {
+// The oldest float goes first when the pool is full (the reference keeps the newest twenty). `where`: its place ({ x, y }, place tiles).
+function float_add(fx, where, k, value, now) {
   if (fx.float_n >= FX_FLOAT_MAX) {
     for (let i = 1; i < fx.float_n; i++) {
       fx.float_x[i - 1] = fx.float_x[i]; fx.float_y[i - 1] = fx.float_y[i]; fx.float_at[i - 1] = fx.float_at[i];
@@ -86,7 +86,7 @@ function float_add(fx, x, y, k, value, now) {
     fx.float_n -= 1;
   }
   const i = fx.float_n;
-  fx.float_x[i] = x; fx.float_y[i] = y; fx.float_at[i] = now; fx.float_k[i] = k; fx.float_v[i] = value;
+  fx.float_x[i] = where.x; fx.float_y[i] = where.y; fx.float_at[i] = now; fx.float_k[i] = k; fx.float_v[i] = value;
   fx.float_n += 1;
 }
 
@@ -101,30 +101,43 @@ function glint_pods(fx, game, now, reach) {
   }
 }
 
-// One event's row.
-function event_fx(fx, game, lv, kind, first, second, now, motion, reach) {
-  const flags = EVENT_FLAGS[kind];
-  if (flags === 0) return;
-  pos_of(EVENT_AT[kind], game, lv, first, second);
-  if (pos.ok === 0) return;
-  if (flags & FXF_BURST && motion === 1) burst_add(fx, pos.x, pos.y, now);
-  if (flags & FXF_GLINT) glint_add(fx, pos.x, pos.y, now);
-  if (flags & FXF_FLOAT) {
-    if (EVENT_TAKES[kind] === 1 && second > 0) { float_add(fx, pos.x, pos.y, first, second, now); fx.pop_at[first] = now; }
-    else if (kind === EV_TOOK_POD || kind === EV_TOOK_HER) float_add(fx, pos.x, pos.y, FLOAT_POD, 0, now);
-  }
-  if (flags & FXF_PULSE && motion === 1) { fx.pulse_at = now; fx.pulse_x = game.x; fx.pulse_y = game.y; fx.pulse_r = reach; }
-  if (flags & FXF_BUMP && motion === 1) fx.bump_at = now;
-  if (flags & FXF_FLASH && motion === 1) fx.flash_at = now;
-  if (flags & FXF_GLINT_PODS) glint_pods(fx, game, now, reach);
+// The floating chip of a take: the supply's number and count (`first`, `second`), or the pod's picture for a pod or her taken.
+function float_event(fx, kind, first, second, now) {
+  if (EVENT_TAKES[kind] === 1 && second > 0) {
+    float_add(fx, pos, first, second, now);
+    fx.pop_at[first] = now;
+  } else if (kind === EV_TOOK_POD || kind === EV_TOOK_HER) float_add(fx, pos, FLOAT_POD, 0, now);
 }
 
-// The events of the press that was just made: each reads its row of data/effects.mjs. reach: the Call's range in tiles; motion: 0 when the
-// player asks for less.
-export function fx_events(fx, game, lv, now, motion, reach) {
+// The effects that only move: with less motion asked for the reference does not show them.
+function motion_fx(fx, game, flags, clock) {
+  if (flags & FXF_BURST) burst_add(fx, pos.x, pos.y, clock.now);
+  if (flags & FXF_PULSE) { fx.pulse_at = clock.now; fx.pulse_x = game.x; fx.pulse_y = game.y; fx.pulse_r = clock.reach; }
+  if (flags & FXF_BUMP) fx.bump_at = clock.now;
+  if (flags & FXF_FLASH) fx.flash_at = clock.now;
+}
+
+// One event's row (event `event` of the press).
+function event_fx(fx, game, lv, event, clock) {
+  const kind = game.ev_kind[event];
+  const flags = EVENT_FLAGS[kind];
+  if (flags === 0) return;
+  const first = game.ev_a[event];
+  const second = game.ev_b[event];
+  pos_of(EVENT_AT[kind], game, lv, first, second);
+  if (pos.ok === 0) return;
+  if (clock.motion === 1) motion_fx(fx, game, flags, clock);
+  if (flags & FXF_GLINT) glint_add(fx, pos.x, pos.y, clock.now);
+  if (flags & FXF_FLOAT) float_event(fx, kind, first, second, clock.now);
+  if (flags & FXF_GLINT_PODS) glint_pods(fx, game, clock.now, clock.reach);
+}
+
+// The events of the press that was just made: each reads its row of data/effects.mjs. `clock` is { now: ms on the page's clock, motion: 0
+// when the player asks for less, reach: the Call's range in tiles }.
+export function fx_events(fx, game, lv, clock) {
   for (let event = 0; event < game.ev_count; event++) {
-    if (game.ev_kind[event] === EV_PLATE_LOST) { fx.plate_at = now; fx.plate_i = game.ev_a[event]; }
-    event_fx(fx, game, lv, game.ev_kind[event], game.ev_a[event], game.ev_b[event], now, motion, reach);
+    if (game.ev_kind[event] === EV_PLATE_LOST) { fx.plate_at = clock.now; fx.plate_i = game.ev_a[event]; }
+    event_fx(fx, game, lv, event, clock);
   }
 }
 
@@ -136,27 +149,27 @@ export function fx_snapshot(fx, game, far) {
   fx.snap_slot = game.slot;
 }
 
-// far: the veil as the picture reads it (1 under the veil), width x height the place's tiles; the tiles this Call lifted that the ring
-// has not reached are put back under it.
-export function fx_sweep(fx, game, far, width, height, now) {
+// far: the veil as the picture reads it (1 under the veil) as a picture of the place's width x height tiles; the tiles this Call lifted that
+// the ring has not reached are put back under it.
+export function fx_sweep(fx, game, far, now) {
   const age = now - fx.pulse_at;
   if (fx.pulse_at < 0 || age >= PULSE_MS || fx.snap_slot !== game.slot) return;
+  const { pixels, w: width, h: height } = far;
   const stride = width + 2 * EDGE_M;
   const reach = 2 * fx.pulse_r * age + PULSE_MS;
   const room = reach * reach;   // 4 * 90000 * (ring + 1/2)^2
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = (y + EDGE_M) * stride + x + EDGE_M;
-      if (far[i] !== 0 || fx.snap[i] !== 1) continue;
+      if (pixels[i] !== 0 || fx.snap[i] !== 1) continue;
       const dx = x - fx.pulse_x;
       const dy = y - fx.pulse_y;
-      if (360000 * (dx * dx + dy * dy) > room) far[i] = 1;
+      if (360000 * (dx * dx + dy * dy) > room) pixels[i] = 1;
     }
   }
 }
 
-// What has played out is dropped.
-export function fx_expire(fx, now) {
+function burst_expire(fx, now) {
   let kept = 0;
   for (let i = 0; i < fx.burst_n; i++) {
     if (now - fx.burst_at[i] >= BURST_MS) continue;
@@ -164,7 +177,10 @@ export function fx_expire(fx, now) {
     kept += 1;
   }
   fx.burst_n = kept;
-  kept = 0;
+}
+
+function float_expire(fx, now) {
+  let kept = 0;
   for (let i = 0; i < fx.float_n; i++) {
     if (now - fx.float_at[i] >= FLOAT_MS) continue;
     fx.float_x[kept] = fx.float_x[i];
@@ -175,17 +191,30 @@ export function fx_expire(fx, now) {
     kept += 1;
   }
   fx.float_n = kept;
-  kept = 0;
+}
+
+function glint_expire(fx, now) {
+  let kept = 0;
   for (let i = 0; i < fx.glint_n; i++) {
     if (now - fx.glint_at[i] >= GLINT_MS) continue;
     fx.glint_x[kept] = fx.glint_x[i]; fx.glint_y[kept] = fx.glint_y[i]; fx.glint_at[kept] = fx.glint_at[i];
     kept += 1;
   }
   fx.glint_n = kept;
-  if (fx.pulse_at >= 0 && now - fx.pulse_at >= PULSE_MS) fx.pulse_at = -1;
-  if (fx.bump_at >= 0 && now - fx.bump_at >= BUMP_MS) fx.bump_at = -1;
-  if (fx.flash_at >= 0 && now - fx.flash_at >= FLASH_MS) fx.flash_at = -1;
-  if (fx.plate_at >= 0 && now - fx.plate_at >= PLATE_BLINK_MS) fx.plate_at = -1;
+}
+
+// A timer that has run its length is put away (-1).
+const over = (started, now, length) => started >= 0 && now - started >= length;
+
+// What has played out is dropped.
+export function fx_expire(fx, now) {
+  burst_expire(fx, now);
+  float_expire(fx, now);
+  glint_expire(fx, now);
+  if (over(fx.pulse_at, now, PULSE_MS)) fx.pulse_at = -1;
+  if (over(fx.bump_at, now, BUMP_MS)) fx.bump_at = -1;
+  if (over(fx.flash_at, now, FLASH_MS)) fx.flash_at = -1;
+  if (over(fx.plate_at, now, PLATE_BLINK_MS)) fx.plate_at = -1;
 }
 
 // Whether anything shown is still moving (the page redraws each frame while it is).

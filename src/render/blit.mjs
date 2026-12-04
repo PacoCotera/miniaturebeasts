@@ -19,6 +19,11 @@ function cut_hit(cut, px, py) {
   return (wx - cut.cx) * (wx - cut.cx) + (wy - cut.cy) * (wy - cut.cy) < CUT_R2;
 }
 
+// A box: its top left corner and its size, in whatever coordinates the drawing function that takes it works in.
+export function rect(x, y, width, height) {
+  return { x, y, w: width, h: height };
+}
+
 // A picture stored plainly: width x height numbers. flip turns it round its middle.
 export function pic_of(pixels, width, height, flip) {
   return { pixels, w: width, h: height, flip };

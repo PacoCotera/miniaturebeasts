@@ -6,7 +6,7 @@
 // page's own, 450 x 600: the view starts BAR_H down.
 import { VIEW_W, VIEW_H, BAR_H, FRUIT_W, FRUIT_H, BAYER4 } from '../data/walk.mjs';
 import { CELL_CRATE, CELL_POD, CELL_SUPPLY, CELL_SAMPLE, CELL_FRUIT } from '../data/cargo.mjs';
-import { blit_raw } from './blit.mjs';
+import { blit_raw, rect } from './blit.mjs';
 
 // The page's colour numbers (its C table).
 const INK = 1;
@@ -72,11 +72,6 @@ const MARK_X = 46;        // the label's marker: an 8 x 8 clay square with a 4 x
 const MARK_Y = 428;
 const MARK_SIZE = 8;
 const MARK_IN = 2;
-
-// A box in the page's coordinates: its top left corner and its size.
-export function rect(x, y, width, height) {
-  return { x, y, w: width, h: height };
-}
 
 // A rectangle in the page's coordinates, clipped to the view.
 export function fill(view, box, colour) {

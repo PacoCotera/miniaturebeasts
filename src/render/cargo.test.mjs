@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { VIEW_W, VIEW_H, BAR_H, BAYER4 } from '../data/walk.mjs';
 import { CELL_CRATE, CELL_POD, CELL_SUPPLY, CELL_FRUIT } from '../data/cargo.mjs';
-import { pic_of } from './blit.mjs';
-import { rect, fill, cut, panel, dither, dashed, brackets, cargo_draw } from './cargo.mjs';
+import { pic_of, rect } from './blit.mjs';
+import { fill, cut, panel, dither, dashed, brackets, cargo_draw } from './cargo.mjs';
 
 const blank = () => new Uint8Array(VIEW_W * VIEW_H);
 const at = (view, x, y) => view[(y - BAR_H) * VIEW_W + x];

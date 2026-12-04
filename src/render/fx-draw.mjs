@@ -6,6 +6,7 @@ import {
   BURST_MS, BURST_FRAME_MS, BURST_R0, BURST_R_STEP, BURST_TICK_N, GLINT_MS, PULSE_MS,
 } from '../data/effects.mjs';
 import { FX_NOTHING } from '../data/effects.mjs';
+import { rect } from './blit.mjs';
 
 const ICE = 24;
 const WHITE = 8;
@@ -20,7 +21,9 @@ function dot(view, cam, x, y, colour) {
   if (vx >= 0 && vx < VIEW_W && vy >= 0 && vy < VIEW_H) view[vy * VIEW_W + vx] = colour;
 }
 
-function ring_part(view, cam, cx, cy, radius, colour, dotted) {
+// `circle` is { x, y, r }: its centre and radius in place pixels.
+function ring_part(view, cam, circle, colour, dotted) {
+  const { x: cx, y: cy, r: radius } = circle;
   let x = radius;
   let y = 0;
   let decision = 1 - radius;
@@ -43,13 +46,13 @@ function ring_part(view, cam, cx, cy, radius, colour, dotted) {
   }
 }
 
-function circle_draw(view, cam, cx, cy, radius, colour, dotted) {
-  ring_part(view, cam, cx, cy, radius, colour, dotted);
-  ring_part(view, cam, cx, cy, radius - 1, colour, dotted);
+function circle_draw(view, cam, circle, colour, dotted) {
+  ring_part(view, cam, circle, colour, dotted);
+  ring_part(view, cam, { x: circle.x, y: circle.y, r: circle.r - 1 }, colour, dotted);
 }
 
-function square_draw(view, cam, x, y, side, colour) {
-  for (let j = 0; j < side; j++) for (let i = 0; i < side; i++) dot(view, cam, x + i, y + j, colour);
+function box_draw(view, cam, box, colour) {
+  for (let j = 0; j < box.h; j++) for (let i = 0; i < box.w; i++) dot(view, cam, box.x + i, box.y + j, colour);
 }
 
 // A picture of palette numbers at the world pixel (x, y); FX_NOTHING leaves what lies under it.
@@ -72,13 +75,11 @@ function burst_draw(view, cam, x, y, age) {
   const cx = tile_cx(x);
   const cy = tile_cx(y);
   const radius = BURST_R0 + fr * BURST_R_STEP;
-  circle_draw(view, cam, cx, cy, radius, fr < 2 ? CREAM : AMBER, fr >= 2 ? 1 : 0);
+  circle_draw(view, cam, { x: cx, y: cy, r: radius }, fr < 2 ? CREAM : AMBER, fr >= 2 ? 1 : 0);
   for (let i = 0; i < BURST_TICK_N; i++) {
     const angle = (i * Math.PI) / 4;
-    square_draw(
-      view, cam, Math.round(cx + Math.cos(angle) * (radius + 4)) - 1, Math.round(cy + Math.sin(angle) * (radius + 4)) - 1, 2,
-      fr < 2 ? WHITE : AMBER
-    );
+    const tick = rect(Math.round(cx + Math.cos(angle) * (radius + 4)) - 1, Math.round(cy + Math.sin(angle) * (radius + 4)) - 1, 2, 2);
+    box_draw(view, cam, tick, fr < 2 ? WHITE : AMBER);
   }
 }
 
@@ -97,6 +98,6 @@ export function fx_draw(view, cam, fx, art, now) {
   if (fx.pulse_at >= 0 && now - fx.pulse_at < PULSE_MS) {
     const max_r = ((2 * fx.pulse_r + 1) * TILE) >> 1;
     const radius = 8 + Math.floor(((max_r - 8) * (now - fx.pulse_at)) / PULSE_MS);
-    circle_draw(view, cam, tile_cx(fx.pulse_x), tile_cx(fx.pulse_y), radius, ICE, 0);
+    circle_draw(view, cam, { x: tile_cx(fx.pulse_x), y: tile_cx(fx.pulse_y), r: radius }, ICE, 0);
   }
 }

@@ -29,7 +29,7 @@ const ART = { glint: { w: 3, h: 3, pixels: Uint16Array.from([FX_NOTHING, 43, FX_
 function press(g, lv, fx, now, motion, make) {
   game_events_clear(g);
   make(g);
-  fx_events(fx, g, lv, now, motion, 7);
+  fx_events(fx, g, lv, { now, motion, reach: 7 });
 }
 
 test('a take of fruit bursts at its bush; with less motion asked for nothing bursts', () => {
@@ -223,7 +223,7 @@ test('the Call lifts the veil behind its ring: a tile it lifted shows once the r
   fx.pulse_r = 7;
   const swept = (now) => {
     const f = far.slice();
-    fx_sweep(fx, g, f, w, h, now);
+    fx_sweep(fx, g, { pixels: f, w, h }, now);
     return [[10, 10], [13, 10], [17, 10], [10, 4]].map(([x, y]) => f[at(x, y)]);
   };
   assert.deepEqual(swept(1000), [0, 1, 1, 1], 'at the start only the explorer\'s own tile');
@@ -234,6 +234,6 @@ test('the Call lifts the veil behind its ring: a tile it lifted shows once the r
   fx_snapshot(other, g, far.fill(1));
   other.pulse_at = 1000;
   const copy = far.slice();
-  fx_sweep(other, g, copy, w, h, 1000);
+  fx_sweep(other, g, { pixels: copy, w, h }, 1000);
   assert.deepEqual(copy, far, 'a tile that was lifted before the Call is never put back');
 });

@@ -5,8 +5,8 @@
 // signed pictures (store/holdart.mjs).
 // Coordinates are the page's own, 450 x 600: the view starts BAR_H down.
 import { VIEW_W, VIEW_H, BAR_H, COVER_CLEAR } from '../data/walk.mjs';
-import { rect, fill, panel, dashed, brackets, dither } from './cargo.mjs';
-import { blit_raw } from './blit.mjs';
+import { fill, panel, dashed, brackets, dither } from './cargo.mjs';
+import { blit_raw, rect } from './blit.mjs';
 
 const VOID = 0;
 const INK = 1;
