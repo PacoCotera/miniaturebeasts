@@ -6,22 +6,22 @@ import { MAP_SHOW } from '../data/map.mjs';
 import { WORD_LAYER_STATE, WORD_LAYER_HOLD, WORD_LAYER_HOLD_SHORT } from '../data/map-words.mjs';
 import { MID } from './text.mjs';
 
-let state = 0;   // the index into MAP_SHOW: All marks first
+const state = new Uint8Array(1);   // the index into MAP_SHOW, one byte: All marks first (0)
 
 // The bits of the groups the marks are drawn in, for the drawer (render/map.mjs).
 export function map_layers() {
-  return MAP_SHOW[state];
+  return MAP_SHOW[state[0]];
 }
 
 // Holding Call steps to the next state, and from the last to the first.
 export function map_hold() {
-  state = (state + 1) % MAP_SHOW.length;
+  state[0] = (state[0] + 1) % MAP_SHOW.length;
 }
 
 // The menu's Map line, longest first: the state, what Call does here (`call`, empty where the line says none), the key as "hold Call ·
 // layers" and as "hold · layers"; then the state with the key, then the state alone.
 export function map_layers_forms(call) {
-  const name = WORD_LAYER_STATE[state];
+  const name = WORD_LAYER_STATE[state[0]];
   const tails = [name + MID + WORD_LAYER_HOLD, name + MID + WORD_LAYER_HOLD_SHORT, name];
   if (call === '') return tails;
   return [name + MID + call + MID + WORD_LAYER_HOLD, name + MID + call + MID + WORD_LAYER_HOLD_SHORT, tails[0], name];
