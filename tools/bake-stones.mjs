@@ -1,6 +1,9 @@
-// Bakes each seed's stones once, from the place records already baked (no reference run): baked/land/<version>/seeds/<seed>/stones.json. The warm choice at a set-out reads the stones of every place of the reach,
-// and the game holds only the places near him, so the far places' stones are read from here (state/stones.mjs). For each cell that has a stone in any fit: the place's width and height (the sun's choice counts
-// say which sides are shut), the table that picks a fit from a set of shut sides (the record's fit_by), and for each fit its stones as [number, x, y, made charge].
+// Bakes each seed's stones once, from the place records already baked (no reference run): baked/land/<version>/seeds/<seed>/stones.json.
+// The warm choice at a set-out reads the stones of every place of the reach,
+// and the game holds only the places near him, so the far places' stones are read from here (state/stones.mjs). For each cell that has a
+// stone in any fit: the place's width and height (the sun's choice counts
+// say which sides are shut), the table that picks a fit from a set of shut sides (the record's fit_by), and for each
+// fit its stones as [number, x, y, made charge].
 // The places are read as the game reads them: places/<cell>.bin through place_view (docs/place-format-3.md).
 //   node tools/bake-stones.mjs [seed ...]     no seeds: all the set's seeds
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -15,7 +18,8 @@ const BAKED = process.env.MB_LAND_ROOT || join(ROOT, 'baked');
 // The stones of a fit of the record: [number, x, y, charge] in the fit's order.
 function stones_of(fit) {
   const out = [];
-  for (let feature = 0; feature < fit.feat_n; feature++) if (fit.feat_kind[feature] === FEAT_STONE) out.push([fit.feat_id[feature], fit.feat_x[feature], fit.feat_y[feature], fit.feat_ch[feature]]);
+  for (let feature = 0; feature < fit.feat_n; feature++) if (fit.feat_kind[feature] === FEAT_STONE)
+    out.push([fit.feat_id[feature], fit.feat_x[feature], fit.feat_y[feature], fit.feat_ch[feature]]);
   return out;
 }
 
@@ -27,7 +31,8 @@ export function bake_seed(seed) {
   const cells = [];
   const place = place_new();
   for (const file of readdirSync(join(dir, 'places')).filter((name) => name.endsWith('.bin')).sort()) {
-    if (place_view(new Uint8Array(readFileSync(join(dir, 'places', file))), place) !== PLACE_VIEW_OK) throw new Error('place ' + file + ' is not whole');
+    if (place_view(new Uint8Array(readFileSync(join(dir, 'places', file))), place) !== PLACE_VIEW_OK)
+      throw new Error('place ' + file + ' is not whole');
     const fits = [];
     for (let fit_index = 0; fit_index < place.fit_n; fit_index++) fits.push(stones_of(place.fit[fit_index]));
     if (fits.every((fit_stones) => fit_stones.length === 0)) continue;
@@ -36,7 +41,9 @@ export function bake_seed(seed) {
   cells.sort((left, right) => left.cell - right.cell);
   const text = JSON.stringify({ format: 1, seed, cells });
   writeFileSync(join(dir, 'stones.json'), text + '\n');
-  return { cells: cells.length, bytes: text.length, stones: cells.reduce((sum, cell) => sum + cell.fits.reduce((sum, fit) => sum + fit.length, 0), 0), fits: cells.reduce((most, cell) => Math.max(most, cell.fits.length), 0) };
+  return { cells: cells.length, bytes: text.length,
+    stones: cells.reduce((sum, cell) => sum + cell.fits.reduce((sum, fit) => sum + fit.length, 0), 0),
+    fits: cells.reduce((most, cell) => Math.max(most, cell.fits.length), 0) };
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
@@ -50,5 +57,6 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
     fits = Math.max(fits, result.fits);
     most = Math.max(most, result.stones);
   }
-  console.log(seeds.length + ' seeds: ' + cells + ' cells with stones, ' + stones + ' stones in all fits (most in a seed ' + most + '), most fits ' + fits + ', ' + bytes + ' bytes');
+  console.log(seeds.length + ' seeds: ' + cells + ' cells with stones, ' + stones + ' stones in all fits (most in a seed ' + most
+    + '), most fits ' + fits + ', ' + bytes + ' bytes');
 }

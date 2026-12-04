@@ -1,11 +1,16 @@
 // Renames the parameters and locals of the functions of a module, with every use, and proves the module is the same code.
 // usage: node tools/rename-locals.mjs --list <file...>             the functions and their one-letter bindings, as the map names them
 //        node tools/rename-locals.mjs <map.json> [--root <dir>] [--write]
-// The map is { "<file under root>": { "<function>": { "<old>": "<new>" } } }. A function is named by its dotted path (`draw.fill`), an arrow held by
-// a const or a key by that name, an anonymous one `@<line>`; two functions of one path are `path#1`, `path#2` (--list prints them as they are).
-// A rename applies to every binding of that name the function itself declares (its parameters and its locals), not to a nested function's own.
-// A rename is refused when the new name is already declared in the scope, would capture a use of another binding, would shadow a global or an import,
-// is a reserved word, or is a module-level binding the module exports. After the renames the file's token stream is read again with every binding replaced by the
+// The map is { "<file under root>": { "<function>": { "<old>": "<new>" } } }. A function is named by
+// its dotted path (`draw.fill`), an arrow held by
+// a const or a key by that name, an anonymous one `@<line>`; two functions of one path are
+// `path#1`, `path#2` (--list prints them as they are).
+// A rename applies to every binding of that name the function itself declares (its parameters
+// and its locals), not to a nested function's own.
+// A rename is refused when the new name is already declared in the scope, would capture a use of
+// another binding, would shadow a global or an import,
+// is a reserved word, or is a module-level binding the module exports. After the renames the file's token stream is
+// read again with every binding replaced by the
 // number of its declaration (comments left out): the file is written only when that stream is identical before and after: `renamed only`.
 // Comments naming a renamed binding are not edited here (they are listed, the job corrects them by hand).
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -53,7 +58,8 @@ function refusal(analysis, binding, name) {
   const mine = analysis.refs.filter((use) => use.decl === binding);
   for (const use of mine) {
     for (let scope = innermost(analysis, use.t); scope !== binding.scope; scope = scope.parent) {
-      if (scope.decls.has(name)) return name + ' is declared between a use (line ' + line_of(analysis, use.t) + ') and the binding: the use would read it';
+      if (scope.decls.has(name)) return name + ' is declared between a use (line ' + line_of(analysis, use.t)
+        + ') and the binding: the use would read it';
     }
   }
   for (const use of analysis.refs) {
@@ -61,7 +67,8 @@ function refusal(analysis, binding, name) {
     const inside = use.t >= binding.scope.start && use.t <= binding.scope.end;
     const owner = use.decl === null ? null : use.decl.scope;
     const nested = owner !== null && owner !== binding.scope && owner.start >= binding.scope.start && owner.end <= binding.scope.end;
-    if (inside && !nested) return name + ' is used on line ' + line_of(analysis, use.t) + ' (' + (use.decl === null ? 'a global or an import' : 'a name outside') + '): the renamed binding would shadow it';
+    if (inside && !nested) return name + ' is used on line ' + line_of(analysis, use.t) + ' ('
+      + (use.decl === null ? 'a global or an import' : 'a name outside') + '): the renamed binding would shadow it';
   }
   return null;
 }
@@ -70,32 +77,40 @@ function line_of(analysis, token) {
   return analysis.src.slice(0, analysis.toks[token].a).split('\n').length;
 }
 
+// The renames of one function { old: new }: each is refused with a reason or adds its edits to the plan { edits, report }.
+function rename_in_function(analysis, fn, names, scope, plan) {
+  for (const [old, name] of Object.entries(names)) {
+    const targets = analysis.decls.filter(
+      (binding) => binding.name === old && binding.kind !== 'function' && analysis.function_scope(binding.scope) === scope);
+    if (targets.length === 0) { plan.report.refused.push(fn + ': no binding ' + old); continue; }
+    const why = targets.map((binding) => refusal(analysis, binding, name)).find((reason) => reason !== null);
+    if (why !== undefined) { plan.report.refused.push(fn + ': ' + old + ' -> ' + name + ': ' + why); continue; }
+    let count = 0;
+    for (const binding of targets) {
+      for (const use of analysis.refs.filter((candidate) => candidate.decl === binding)) {
+        plan.edits.push({ a: analysis.toks[use.t].a, b: analysis.toks[use.t].b, text: use.shorthand ? old + ': ' + name : name });
+        count++;
+      }
+    }
+    plan.report.renamed.push({ fn, old, name, count });
+  }
+}
+
 // The renamed source and a report { renamed: [{ fn, old, name, count }], refused: [text] }.
 export function rename(src, map) {
   const analysis = analyse(src);
   analysis.src = src;
   const by_key = new Map([...function_keys(analysis)].map(([scope, k]) => [k, scope]));
-  const edits = [];
-  const report = { renamed: [], refused: [] };
+  const plan = { edits: [], report: { renamed: [], refused: [] } };
   for (const [fn, names] of Object.entries(map)) {
     const scope = by_key.get(fn);
-    if (scope === undefined) { report.refused.push('no function ' + fn + ' (' + [...by_key.keys()].slice(0, 8).join(', ') + ' ...)'); continue; }
-    for (const [old, name] of Object.entries(names)) {
-      const targets = analysis.decls.filter(
-        (binding) => binding.name === old && binding.kind !== 'function' && analysis.function_scope(binding.scope) === scope);
-      if (targets.length === 0) { report.refused.push(fn + ': no binding ' + old); continue; }
-      const why = targets.map((binding) => refusal(analysis, binding, name)).find((reason) => reason !== null);
-      if (why !== undefined) { report.refused.push(fn + ': ' + old + ' -> ' + name + ': ' + why); continue; }
-      let count = 0;
-      for (const binding of targets) {
-        for (const use of analysis.refs.filter((candidate) => candidate.decl === binding)) {
-          edits.push({ a: analysis.toks[use.t].a, b: analysis.toks[use.t].b, text: use.shorthand ? old + ': ' + name : name });
-          count++;
-        }
-      }
-      report.renamed.push({ fn, old, name, count });
+    if (scope === undefined) {
+      plan.report.refused.push('no function ' + fn + ' (' + [...by_key.keys()].slice(0, 8).join(', ') + ' ...)');
+      continue;
     }
+    rename_in_function(analysis, fn, names, scope, plan);
   }
+  const { edits, report } = plan;
   const distinct = [...new Map(edits.map((edit) => [edit.a, edit])).values()].sort((left, right) => right.a - left.a);
   let out = src;
   for (const edit of distinct) out = out.slice(0, edit.a) + edit.text + out.slice(edit.b);
@@ -140,7 +155,8 @@ export function listing(src) {
   for (const binding of analysis.decls) {
     if (binding.name.length !== 1 || PASSES.has(binding.name) || binding.name === '_' || binding.kind === 'function') continue;
     const scope = analysis.function_scope(binding.scope);
-    out.push({ fn: keys.get(scope), name: binding.name, kind: binding.kind, line: line_of(analysis, binding.toks[0]), uses: analysis.refs.filter((use) => use.decl === binding).length });
+    out.push({ fn: keys.get(scope), name: binding.name, kind: binding.kind, line: line_of(analysis, binding.toks[0]),
+      uses: analysis.refs.filter((use) => use.decl === binding).length });
   }
   return out;
 }
@@ -165,7 +181,8 @@ function main(args) {
       const rows = listing(readFileSync(file, 'utf8'));
       const by_fn = new Map();
       for (const row of rows) by_fn.set(row.fn, [...(by_fn.get(row.fn) || []), row]);
-      for (const [fn, list] of by_fn) console.log(file + ' ' + fn + ': ' + list.map((row) => row.name + (row.kind === 'parameter' ? '(p' : '(l') + row.line + ',' + row.uses + ')').join(' '));
+      for (const [fn, list] of by_fn) console.log(file + ' ' + fn + ': '
+        + list.map((row) => row.name + (row.kind === 'parameter' ? '(p' : '(l') + row.line + ',' + row.uses + ')').join(' '));
     }
     return 0;
   }
@@ -180,10 +197,13 @@ function main(args) {
     const differs = difference(src, out);
     if (report.refused.length > 0 || differs !== null) {
       bad = 1;
-      console.log(file + ': NOT written: ' + [...report.refused, ...(differs === null ? [] : ['not the same code: ' + differs])].join('; '));
+      console.log(file + ': NOT written: ' + [...report.refused,
+        ...(differs === null ? [] : ['not the same code: ' + differs])].join('; '));
       continue;
     }
-    console.log(file + ': ' + report.renamed.reduce((count, renamed) => count + 1, 0) + ' names (' + report.renamed.map((renamed) => renamed.fn + ' ' + renamed.old + '->' + renamed.name + 'x' + renamed.count).join(', ') + '): renamed only');
+    console.log(file + ': ' + report.renamed.reduce((count, renamed) => count + 1, 0) + ' names ('
+      + report.renamed.map((renamed) => renamed.fn + ' ' + renamed.old + '->' + renamed.name + 'x' + renamed.count).join(', ')
+      + '): renamed only');
     for (const hint of comment_hints(src, comments, report.renamed)) console.log('  comment line ' + hint.line + ' names ' + hint.old);
     if (args.includes('--write')) writeFileSync(path, out);
   }

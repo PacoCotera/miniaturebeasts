@@ -23,7 +23,8 @@ export function grid_for_pack(grid) {
   return out;
 }
 
-// Packs the JSON place `rec` with the record `p` of land/place-pack.mjs. Returns the writer's code; on PLACE_PACK_OK the bytes are p.out[0 .. p.size).
+// Packs the JSON place `rec` with the record `p` of land/place-pack.mjs. Returns the writer's code; on
+// PLACE_PACK_OK the bytes are p.out[0 .. p.size).
 export function place_json_pack(place, rec) {
   return place_pack(place, rec.place, grid_for_pack(rec.grid), rec.cell, rec.seed);
 }
@@ -51,7 +52,8 @@ function out_run(out, inputs) {
   for (const input of inputs) {
     for (const file of files_of(input)) {
       const rec = JSON.parse(readFileSync(file, 'utf8'));
-      try { writeFileSync(join(out, rec.cell + '.bin'), place_json_bytes(rec)); written += 1; } catch (error) { console.error(file + ': ' + error.message); refused += 1; }
+      try { writeFileSync(join(out, rec.cell + '.bin'), place_json_bytes(rec)); written += 1; } catch (error) { console.error(file + ': '
+        + error.message); refused += 1; }
     }
   }
   console.log('place-pack: ' + written + ' places written to ' + out + ', ' + refused + ' refused');
@@ -80,7 +82,8 @@ function land_run(check) {
     done += count;
     console.log('seed ' + seed + ': ' + count + ' places');
   }
-  if (check) console.log('place-pack --land --check: ' + done + ' packed, ' + refused + ' refused, ' + differ + ' differ, ' + missing + ' missing');
+  if (check) console.log('place-pack --land --check: ' + done + ' packed, ' + refused + ' refused, ' + differ + ' differ, ' + missing
+    + ' missing');
   else console.log('place-pack --land: ' + done + ' written, ' + refused + ' refused');
   return refused + differ + missing === 0 ? 0 : 1;
 }
@@ -88,7 +91,10 @@ function land_run(check) {
 function main(args) {
   if (args.includes('--land')) return land_run(args.includes('--check'));
   const at = args.indexOf('--out');
-  if (at < 0 || at + 1 >= args.length) { console.error('usage: node tools/place-pack.mjs --out <folder> <place.json | folder> ... | --land [--check]'); return 2; }
+  if (at < 0 || at + 1 >= args.length) {
+    console.error('usage: node tools/place-pack.mjs --out <folder> <place.json | folder> ... | --land [--check]');
+    return 2;
+  }
   const inputs = args.filter((_, i) => i !== at && i !== at + 1);
   if (inputs.length === 0) { console.error('no place file or folder given'); return 2; }
   return out_run(args[at + 1], inputs);

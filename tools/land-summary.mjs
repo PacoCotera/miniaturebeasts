@@ -1,4 +1,5 @@
-// Sums what tools/bake-all.mjs wrote under baked/land/<version>/seeds/ into baked/land-summary.json (committed: the land itself is not, it is made again by tools/bake-all.sh): seeds, cells, bytes raw and
+// Sums what tools/bake-all.mjs wrote under baked/land/<version>/seeds/ into baked/land-summary.json (committed: the land itself is not, it
+// is made again by tools/bake-all.sh): seeds, cells, bytes raw and
 // gzip, what was not made, and one hash over every file, so a bake made again can be told to be the same land.
 //   node tools/land-summary.mjs [--check]     --check compares the folder with the summary written
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -10,16 +11,20 @@ const ROOT = new URL('..', import.meta.url).pathname;
 const dir = join(ROOT, 'baked', 'land', SET_LAND_VERSION, 'seeds');
 const tree = createHash('sha256');
 const sum = { format: 1, version: SET_LAND_VERSION, reference: 'f901589',   // fits: the places' grid.fits, summed (tools/bake-all.mjs)
- seeds: SET_SEEDS.length, cells: 0, baked: 0, rawBytes: 0, gzipBytes: 0, fits: { placesWithFit: 0, distinctFits: 0, rawBytes: 0, gzipBytes: 0 }, notMade: [], perSeed: [] };
+ seeds: SET_SEEDS.length, cells: 0, baked: 0, rawBytes: 0, gzipBytes: 0,
+   fits: { placesWithFit: 0, distinctFits: 0, rawBytes: 0, gzipBytes: 0 }, notMade: [], perSeed: [] };
 let missing = 0;
 for (const seed of SET_SEEDS) {
   let st;
-  try { st = JSON.parse(readFileSync(join(dir, String(seed), 'stats.json'), 'utf8')); } catch (error) { missing += 1; console.error('seed ' + seed + ' has no stats.json'); continue; }
+  try { st = JSON.parse(readFileSync(join(dir, String(seed), 'stats.json'), 'utf8')); } catch (error) { missing += 1; console.error('seed '
+    + seed + ' has no stats.json'); continue; }
   // the .json of places/ only: the summary names the land the baker made; the .bin beside them are the bridge's (tools/place-pack.mjs)
   const files = readdirSync(join(dir, String(seed), 'places')).filter((name) => name.endsWith('.json')).sort();
   let folder = 0;
-  for (const file of files) { tree.update(seed + '/' + file + ':'); tree.update(readFileSync(join(dir, String(seed), 'places', file))); folder += 1; }
-  for (const file of ['realm.json', 'creatures.json', 'stones.json', 'map.bin']) { tree.update(seed + '/' + file + ':'); tree.update(readFileSync(join(dir, String(seed), file))); }
+  for (const file of files) { tree.update(seed + '/' + file
+    + ':'); tree.update(readFileSync(join(dir, String(seed), 'places', file))); folder += 1; }
+  for (const file of ['realm.json', 'creatures.json', 'stones.json', 'map.bin']) { tree.update(seed + '/' + file
+    + ':'); tree.update(readFileSync(join(dir, String(seed), file))); }
   if (folder !== st.baked) { missing += 1; console.error('seed ' + seed + ': ' + folder + ' files, stats say ' + st.baked); }
   sum.cells += st.cells;
   sum.baked += st.baked;
@@ -38,5 +43,6 @@ if (process.argv.includes('--check')) {
   process.exit(same && missing === 0 ? 0 : 1);
 }
 writeFileSync(file, JSON.stringify(sum, null, 1) + '\n');
-console.log(sum.seeds + ' seeds, ' + sum.baked + ' of ' + sum.cells + ' cells, ' + sum.rawBytes + ' bytes (' + sum.gzipBytes + ' gzip), ' + sum.notMade.length + ' not made, tree ' + sum.treeSha256.slice(0, 12));
+console.log(sum.seeds + ' seeds, ' + sum.baked + ' of ' + sum.cells + ' cells, ' + sum.rawBytes + ' bytes (' + sum.gzipBytes + ' gzip), '
+  + sum.notMade.length + ' not made, tree ' + sum.treeSha256.slice(0, 12));
 if (missing > 0) process.exit(1);

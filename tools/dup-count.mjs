@@ -1,4 +1,5 @@
-// Counts duplicated lines: a line is duplicated when it sits in a run of at least MIN consecutive non-trivial lines (trimmed, over 3 characters) that occurs again elsewhere (another place or file).
+// Counts duplicated lines: a line is duplicated when it sits in a run of at least MIN consecutive non-trivial lines (trimmed, over 3
+// characters) that occurs again elsewhere (another place or file).
 // dup_count(dir) is what tools/check-structure.mjs reads: { lines, blocks, pairs } with each pair as "file:line = file:line".
 // usage: node tools/dup-count.mjs <dir> [min=6]   prints "<lines> duplicated lines in <blocks> blocks" and, with --list, each pair.
 import { readdirSync, readFileSync, statSync } from 'node:fs';

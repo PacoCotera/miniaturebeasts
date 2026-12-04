@@ -389,7 +389,8 @@ function declare_parameters(reader, functions, scope_of, decls) {
   for (const fn of functions) {
     for (const param of fn.params) declare(decls, fn.scope,
       { name: toks[param.t].s, kind: fn.catch ? 'local' : 'parameter', t: param.t, shorthand: param.shorthand });
-    if (fn.decl_at >= 0) declare(decls, scope_of[fn.decl_at], { name: toks[fn.decl_at].s, kind: 'function', t: fn.decl_at, shorthand: false });
+    if (fn.decl_at >= 0) declare(decls, scope_of[fn.decl_at],
+      { name: toks[fn.decl_at].s, kind: 'function', t: fn.decl_at, shorthand: false });
   }
 }
 
@@ -401,7 +402,8 @@ function declare_locals(reader, scope_of, decls) {
     for (let next_at = at + 1; next_at < count;) {
       const names = [];
       next_at = reader.skip_default(reader.pattern_names(next_at, names), count);
-      for (const name_at of names) declare(decls, home, { name: toks[name_at.t].s, kind: 'local', t: name_at.t, shorthand: name_at.shorthand });
+      for (const name_at of names) declare(decls, home,
+        { name: toks[name_at.t].s, kind: 'local', t: name_at.t, shorthand: name_at.shorthand });
       if (!reader.is(next_at, ',')) break;
       next_at++;
     }
