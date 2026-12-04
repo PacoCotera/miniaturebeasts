@@ -60,7 +60,9 @@ export function pods_settle(game) {
   const seed = game.trip.seed;
   pods_settle_names(game);
   for (let i = 0; i < hold.pod_n; i++) {
-    if (hold.pod_gs[i] === GS_NONE) hold_pod_set_gs(hold, i, pods_gs(seed, game.trip.turn, hold.pod_sp[i], hold.pod_idk[i], hold.pod_ida[i], hold.pod_idb[i]));
+    if (hold.pod_gs[i] === GS_NONE) {
+      hold_pod_set_gs(hold, i, pods_gs(seed, game.trip.turn, hold.pod_sp[i], hold.pod_idk[i], hold.pod_ida[i], hold.pod_idb[i]));
+    }
   }
   for (let i = 0; i < hold.sample_n; i++) {
     if (hold.sample_id[i] === 0) hold_sample_set_id(hold, i, hold_sample_id(seed, hold.sample_from[i], hold.sample_item[i]));
@@ -119,7 +121,8 @@ export function pods_slab_kind(roster, seed, cell, feat) {
 export function pods_put_slab(game, lv, slot) {
   const pods = game_here(game).pod;
   podw_put(pods, lv.feat_x[slot], lv.feat_y[slot], lv.ground, HOW_SLAB);
-  podw_set_id(pods, pods.n - 1, pods_slab_kind(game.roster, game.trip.seed, game.cell, lv.feat_id[slot]), IDK_SLAB, game.cell, lv.feat_id[slot], 0, GS_NONE);
+  const slab_kind = pods_slab_kind(game.roster, game.trip.seed, game.cell, lv.feat_id[slot]);
+  podw_set_id(pods, pods.n - 1, slab_kind, IDK_SLAB, game.cell, lv.feat_id[slot], 0, GS_NONE);
 }
 
 // The pod at place `at` of the ground list goes into the case after the others, taken in this expedition and in this place; its genome seed
@@ -128,7 +131,9 @@ export function pods_to_case(game, at) {
   const pods = game_here(game).pod;
   const to = game.hold.pod_n;
   hold_pod_put_her(game.hold, to, pods.ground[at], pods.how[at], game.exp_n, pods.loika[at], pods.bx[at], pods.by[at]);
-  const gs = pods.gs[at] !== GS_NONE ? pods.gs[at] : pods_gs(game.trip.seed, game.trip.turn, pods.sp[at], pods.idk[at], pods.ida[at], pods.idb[at]);
+  const gs = pods.gs[at] !== GS_NONE
+    ? pods.gs[at]
+    : pods_gs(game.trip.seed, game.trip.turn, pods.sp[at], pods.idk[at], pods.ida[at], pods.idb[at]);
   hold_pod_set_id(game.hold, to, pods.sp[at], pods.idk[at], pods.ida[at], pods.idb[at], game.cell, pods.name[at], gs);
   // the reference's gotNow(): the part of day now and the place's ground word
   hold_pod_set_got(game.hold, to, day_part(game.spent), pods.ground[at]);

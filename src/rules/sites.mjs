@@ -90,7 +90,9 @@ function bins_make(cw, width, height, fam, first, count, hollow) {
 function has_site(out, kind, x, y, close) {
   for (let site = 0; site < out.n; site++) {
     if (out.k[site] !== kind) continue;
-    if (close < 0 ? out.x[site] === x && out.y[site] === y : Math.abs(out.x[site] - x) <= close && Math.abs(out.y[site] - y) <= close) return 1;
+    const same = out.x[site] === x && out.y[site] === y;
+    const near = Math.abs(out.x[site] - x) <= close && Math.abs(out.y[site] - y) <= close;
+    if (close < 0 ? same : near) return 1;
   }
   return 0;
 }
@@ -107,7 +109,9 @@ export function sites_of(cw, lv, out) {
   let bins = bins_make(cw, width, height, FAM_REEDS, first, count, hollow);
   for (let bin = 0; bin < bins; bin++) {
     const prop = first[bin];
-    if (!has_site(out, SITE_REED, cw.prop_x[prop], cw.prop_y[prop], REED_CLOSE)) site_add(out, SITE_REED, cw.prop_x[prop], cw.prop_y[prop], 0);
+    const prop_x = cw.prop_x[prop];
+    const prop_y = cw.prop_y[prop];
+    if (!has_site(out, SITE_REED, prop_x, prop_y, REED_CLOSE)) site_add(out, SITE_REED, prop_x, prop_y, 0);
   }
   bins = bins_make(cw, width, height, FAM_SWEEPS, first, count, hollow);
   for (let bin = 0; bin < bins; bin++) site_add(out, SITE_SWEEP, cw.prop_x[first[bin]], cw.prop_y[first[bin]], 0);

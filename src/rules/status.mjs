@@ -146,7 +146,8 @@ export function status_fill(out, game, lv, world = null) {
   goal_fill(out, game);
   const her = her_screen(game, lv);
   const at = creature_of(game, her);
-  out.wild = at >= 0 && !dock_known_has(game.dock, game_here(game).cr_sp[at]) ? her : -1;   // the one place this reads `known`: spName :1090
+  // the one place this reads `known`: spName :1090
+  out.wild = at >= 0 && !dock_known_has(game.dock, game_here(game).cr_sp[at]) ? her : -1;
   out.her = her;
   wild_line_fill(out.wl, game, lv, her);
   teach_fill(out, game);

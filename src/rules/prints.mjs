@@ -159,11 +159,13 @@ function creature_prints(game, i, part) {
   WORK.dew_now = dew_lies(part);
   if (pl.cr_gone[i] !== 0 && WORK.cur !== NO_SITE) list_push(game, WORK.cur, part, 0, 1, NO_SITE, 0);
   for (let part_of_day = part - 1; part_of_day >= 0; part_of_day--) {
-    if (!same_site(haunt_at(game, part_of_day), haunt_at(game, part_of_day + 1))) left_add(game, haunt_at(game, part_of_day), part_of_day, 0);
+    const here = haunt_at(game, part_of_day);
+    if (!same_site(here, haunt_at(game, part_of_day + 1))) left_add(game, here, part_of_day, 0);
   }
   if (part > PART_MORNING || game.exp_n === 1) return;
   for (let part_of_day = DAY_PART_N - 1; part_of_day >= PART_AFTERNOON; part_of_day--) {
-    if (!same_site(haunt_at(game, part_of_day), haunt_at(game, (part_of_day + 1) % DAY_PART_N))) left_add(game, haunt_at(game, part_of_day), part_of_day, 1);
+    const here = haunt_at(game, part_of_day);
+    if (!same_site(here, haunt_at(game, (part_of_day + 1) % DAY_PART_N))) left_add(game, here, part_of_day, 1);
   }
 }
 
@@ -194,7 +196,8 @@ function print_y(k) {
 }
 
 function was_read(game, k) {
-  return night_read_has(game.night, game_here(game).cr_id[PRINT_LIST.cr[k]], WORK.sites.x[PRINT_LIST.site[k]], WORK.sites.y[PRINT_LIST.site[k]]);
+  const site = PRINT_LIST.site[k];
+  return night_read_has(game.night, game_here(game).cr_id[PRINT_LIST.cr[k]], WORK.sites.x[site], WORK.sites.y[site]);
 }
 
 // The print waiting to be read (the reference's printsToRead): within a tile of it, not read today, and she gone, hiding or more than
@@ -204,7 +207,8 @@ function print_to_read(game) {
   for (let k = 0; k < PRINT_LIST.n; k++) {
     const i = PRINT_LIST.cr[k];
     if (was_read(game, k) || cheb(game.x, game.y, print_x(k), print_y(k)) > PRINT_NEAR) continue;
-    if (pl.cr_gone[i] !== 0 || pl.cr_hide[i] !== 0 || cheb(pl.cr_x[i], pl.cr_y[i], PRINT_LIST.sx[k], PRINT_LIST.sy[k]) > PRINT_STAY) return k;
+    const away = cheb(pl.cr_x[i], pl.cr_y[i], PRINT_LIST.sx[k], PRINT_LIST.sy[k]) > PRINT_STAY;
+    if (pl.cr_gone[i] !== 0 || pl.cr_hide[i] !== 0 || away) return k;
   }
   return -1;
 }
@@ -283,7 +287,8 @@ function page_put(game, k, sites) {
   if (night_is_named(game.night, id) === 0) return;
   const site = PRINT_LIST.site[k];
   const bed = pl.cr_hs[PRINT_LIST.cr[k] * SLOT_N + SLOT_BED];
-  her_keep_put(game.her, id, PRINT_LIST.part[k], sites.x[site], sites.y[site], same_site(bed, site) ? HINT_BED : HINT_OF_SITE[sites.k[site]]);
+  const hint = same_site(bed, site) ? HINT_BED : HINT_OF_SITE[sites.k[site]];
+  her_keep_put(game.her, id, PRINT_LIST.part[k], sites.x[site], sites.y[site], hint);
 }
 
 // The check button pressed on the prints the last check chose. A new read marks the haunt read today, writes her page, the Log's row (land:

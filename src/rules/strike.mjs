@@ -180,7 +180,10 @@ function stones_near(game, lv, piece) {
   let count = 0;
   for (let i = 0; i < lv.feat_n; i++) {
     if (lv.feat_kind[i] !== FEAT_STONE || piece.struck[i] !== 0) continue;
-    if (Math.max(Math.abs(lv.feat_x[i] - game.x), Math.abs(lv.feat_y[i] - game.y)) <= PLACE_STONE_RANGE) { aim_stones[count] = i; count += 1; }
+    if (Math.max(Math.abs(lv.feat_x[i] - game.x), Math.abs(lv.feat_y[i] - game.y)) <= PLACE_STONE_RANGE) {
+      aim_stones[count] = i;
+      count += 1;
+    }
   }
   return count;
 }
@@ -202,7 +205,11 @@ function pick_tile(game, lv, piece) {
   for (let k = 0; k < PLACE_TRIES; k++) {
     const x = game.x + dice_pick_index(dice_draw_isii(seed, 'zx', game.acts, k), PLACE_TRY_SPAN) - PLACE_TRY_FROM;
     const y = game.y + dice_pick_index(dice_draw_isii(seed, 'zy', game.acts, k), PLACE_TRY_SPAN) - PLACE_TRY_FROM;
-    if (aim_open(lv, x, y) !== 0 && Math.max(Math.abs(x - game.x), Math.abs(y - game.y)) >= PLACE_TRY_MIN) { aim.x = x; aim.y = y; return 1; }
+    if (aim_open(lv, x, y) !== 0 && Math.max(Math.abs(x - game.x), Math.abs(y - game.y)) >= PLACE_TRY_MIN) {
+      aim.x = x;
+      aim.y = y;
+      return 1;
+    }
   }
   return 0;
 }

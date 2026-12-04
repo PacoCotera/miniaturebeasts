@@ -59,8 +59,10 @@ export function notes_end(game) {
     game_set_msg(game, own_kind, own_a, own_b);
     once_spend(game.once, ONCE_FRUIT);   // spent as settleOnce does (:841-842): the sign's flag, then the Probe tile it shows
     once_spend(game.once, ONCE_MET + TILE_FRUIT);
-    for (let k = 0; k < game.note_n; k++)
-      game_held_set(game, game.note_kind[order[k]], game.note_a[order[k]], game.note_b[order[k]], game.note_pri[order[k]], game.note_age[order[k]]);
+    for (let k = 0; k < game.note_n; k++) {
+      const note = order[k];
+      game_held_set(game, game.note_kind[note], game.note_a[note], game.note_b[note], game.note_pri[note], game.note_age[note]);
+    }
     return;
   }
   game_set_msg(game, MSG_NONE, 0, 0);

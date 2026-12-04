@@ -132,8 +132,8 @@ export function weather_act(game, seed) {
     else flash(game, seed);
   }
   if (weather_bank_active(weather, game.acts)) {
-    weather_bank_move(
-      weather, clamp(weather.d[WD_BANK_X] + weather.d[WD_BANK_DX], BANK_EDGE, BANK_X_MAX), clamp(weather.d[WD_BANK_Y] + weather.d[WD_BANK_DY], BANK_EDGE, BANK_Y_MAX)
-    );
+    const bank_x = clamp(weather.d[WD_BANK_X] + weather.d[WD_BANK_DX], BANK_EDGE, BANK_X_MAX);
+    const bank_y = clamp(weather.d[WD_BANK_Y] + weather.d[WD_BANK_DY], BANK_EDGE, BANK_Y_MAX);
+    weather_bank_move(weather, bank_x, bank_y);
   }
 }

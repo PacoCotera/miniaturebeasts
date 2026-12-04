@@ -107,7 +107,8 @@ function target_next(game, world, lv) {
     target.y = game.y + 60 * idle_way_vy(lead);
     return;
   }
-  if (game.start_cell >= 0 && game.cell !== game.start_cell) {   // away from the start: the flag is the way back (the reference's nearestSend)
+  // away from the start: the flag is the way back (the reference's nearestSend)
+  if (game.start_cell >= 0 && game.cell !== game.start_cell) {
     const dx = (game.start_cell % MAP_W) - (game.cell % MAP_W);
     const dy = ((game.start_cell / MAP_W) | 0) - ((game.cell / MAP_W) | 0);
     target.kind = TARGET_FLAG;

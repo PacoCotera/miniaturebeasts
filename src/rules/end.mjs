@@ -85,7 +85,8 @@ function leave_sleeper(game, world) {
   }
   podw_put_her(pods, x, y, game.hold.pod_ground[at], HOW_NIGHT, id, game.hold.pod_bx[at], game.hold.pod_by[at]);
   // the genome seed is lost, as the reference's leaveSleepers loses it
-  podw_set_id(pods, pods.n - 1, game.hold.pod_sp[at], game.hold.pod_idk[at], game.hold.pod_ida[at], game.hold.pod_idb[at], game.hold.pod_name[at], GS_NONE);
+  const held = game.hold;
+  podw_set_id(pods, pods.n - 1, held.pod_sp[at], held.pod_idk[at], held.pod_ida[at], held.pod_idb[at], held.pod_name[at], GS_NONE);
   podw_set_night(pods, pods.n - 1, game.days);
   hold_pod_take(game.hold, at);
 }

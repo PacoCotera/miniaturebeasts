@@ -73,9 +73,12 @@ function pods_fall(game, lv, on_map) {
   const st = dice_stream_new(dice_draw_isii(game.trip.seed, 'drop', game.exp_n, game.acts));
   let fell = 0;
   for (let k = 0; k < hold.pod_n && pods.n < WORLD_POD_MAX; k++) {
-    const free_count = free_tiles(game, lv, on_map, -1);   // the pods that fell already hold their tiles, so this is the list with theirs spliced out
+    // the pods that fell already hold their tiles, so this is the list with theirs spliced out
+    const free_count = free_tiles(game, lv, on_map, -1);
     const at = free_count > 0 ? free_tiles(game, lv, on_map, dice_stream_below(st, free_count)) : lv.grid.spawn_y * width + lv.grid.spawn_x;
-    podw_put_her(pods, at % width, (at / width) | 0, hold.pod_ground[k], hold.pod_how[k], hold.pod_loika[k], hold.pod_bx[k], hold.pod_by[k]);
+    podw_put_her(
+      pods, at % width, (at / width) | 0, hold.pod_ground[k], hold.pod_how[k], hold.pod_loika[k], hold.pod_bx[k], hold.pod_by[k],
+    );
     podw_set_id(pods, pods.n - 1, hold.pod_sp[k], hold.pod_idk[k], hold.pod_ida[k], hold.pod_idb[k], hold.pod_name[k], hold.pod_gs[k]);
     podw_set_buried(pods, pods.n - 1, 0, hold.pod_bur[k]);
     podw_set_out(pods, pods.n - 1);

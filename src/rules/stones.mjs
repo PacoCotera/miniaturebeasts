@@ -138,7 +138,10 @@ export function stones_act(game, lv) {
     const x = lv.feat_x[feature];
     const y = lv.feat_y[feature];
     if (Math.max(Math.abs(x - game.x), Math.abs(y - game.y)) > 3 || !seen_is_seen(game, lv, x, y)) continue;
-    if (stone_charge(lv, piece, feature) <= 0 && stone_warm(lv, piece, feature, lv.feat_id[feature], game.trip.turn, 0)) piece_set_wseen(piece, feature, game.trip.turn);
+    const turn = game.trip.turn;
+    if (stone_charge(lv, piece, feature) <= 0 && stone_warm(lv, piece, feature, lv.feat_id[feature], turn, 0)) {
+      piece_set_wseen(piece, feature, turn);
+    }
   }
 }
 

@@ -64,7 +64,12 @@ export function map_step(game, world, dir) {
   if (to < 0) { game_emit(game, EV_REFUSED, WHY_BLOCKED, dir); return; }
   if (!map_in_range(game, to)) { game_set_msg(game, MSG_RANGE, 0, 0); game_emit(game, EV_REFUSED, WHY_LINE, dir); return; }
   const slot = world_slot(world, to);
-  if (slot < 0) { game_map_reveal(game, to); game_set_msg(game, MSG_NOT_ABOARD, 0, 0); game_emit(game, EV_REFUSED, WHY_BLOCKED, dir); return; }
+  if (slot < 0) {
+    game_map_reveal(game, to);
+    game_set_msg(game, MSG_NOT_ABOARD, 0, 0);
+    game_emit(game, EV_REFUSED, WHY_BLOCKED, dir);
+    return;
+  }
   const here = world_slot(world, game.cell);
   if (here < 0 || !edge_side_open(world.lv[here], world.lv[slot], dir)) {
     game_map_reveal(game, to);

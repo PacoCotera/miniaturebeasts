@@ -99,7 +99,8 @@ function arrive(game, world, x, y, dir, along) {
   dark_arrive(game);   // the place that holds the skull: it is cleared, "The pods you lost lie here"
   walk_arrive(game, world.lv[slot]);
   spawn_arrive(game, world.lv[slot]);   // the place's wild creatures, made the first time
-  turn_arrive(game, world.lv[slot], slot);   // a place that lay through a night without him is turned now: its bushes bear, a pod of hers opens
+  // a place that lay through a night without him is turned now: its bushes bear, a pod of hers opens
+  turn_arrive(game, world.lv[slot], slot);
   dock_pods_place(game, world.lv[slot], x, y);   // a pod the Station returned to this place is buried now, near where he came in
   feed_name_sight(game, world.realm);      // a Loika in sight on arrival is named at once
   game_emit(game, EV_ENTERED, game.cell, first);
@@ -194,7 +195,8 @@ function cross_edge(game, world, dir) {
   strike_tick_map(game);
   map_sweep(game, verdict.to);
   strike_roll(game, 0);
-  dark_check(game, world.lv[verdict.slot], 1);   // a crossing is a map action: the pods fall in the place across, before he comes down into it
+  // a crossing is a map action: the pods fall in the place across, before he comes down into it
+  dark_check(game, world.lv[verdict.slot], 1);
   arrive(game, world, verdict.land & 255, verdict.land >> 8, dir, along);
   game_emit(game, EV_CROSSED, from, game.cell);
 }
@@ -238,7 +240,8 @@ function map_teach(game) {
 // One press, to the rule of the screen he is on. A key on the start map moves its cursor or sets out; on the reach view it steps from cell
 // to cell or goes in; in a place a direction that meets the edge crosses it, and anything else is the place's own (walk, Call, check).
 export function expedition_press(game, world, action) {
-  if (dock_refuses(game, action)) return;   // docked: the field is frozen (the reach view, a place's edge), and an expedition does not set out
+  // docked: the field is frozen (the reach view, a place's edge), and an expedition does not set out
+  if (dock_refuses(game, action)) return;
   screen_press(game, world, action);
 }
 

@@ -40,7 +40,8 @@ export function slabs_at(game, lv, x, y) {
 // The slab whose old tile this is and that left something on it, or -1.
 export function slabs_left_at(game, lv, x, y) {
   for (let feature = 0; feature < lv.feat_n; feature++) {
-    if (lv.feat_kind[feature] === FEAT_SLAB && lv.feat_x[feature] === x && lv.feat_y[feature] === y && game_here(game).slab.left[feature] > 0) return feature;
+    const is_slab_here = lv.feat_kind[feature] === FEAT_SLAB && lv.feat_x[feature] === x && lv.feat_y[feature] === y;
+    if (is_slab_here && game_here(game).slab.left[feature] > 0) return feature;
   }
   return -1;
 }

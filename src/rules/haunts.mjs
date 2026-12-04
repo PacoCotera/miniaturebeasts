@@ -193,7 +193,9 @@ function bed_pick(sites, seed, id, water_site, grass_site, third, chosen) {
     for (let i = 0; i < strict_n; i++) pool[pool_n++] = strict[i];
   }
   if (pool_n === 0) {
-    for (let site = 0; site < sites.n; site++) if ((KINDS_BED & bit(sites.k[site])) !== 0 && site !== third && site !== water_site) pool[pool_n++] = site;
+    for (let site = 0; site < sites.n; site++) {
+      if ((KINDS_BED & bit(sites.k[site])) !== 0 && site !== third && site !== water_site) pool[pool_n++] = site;
+    }
   }
   const hol = BED_HOLLOW;
   let hol_n = 0;

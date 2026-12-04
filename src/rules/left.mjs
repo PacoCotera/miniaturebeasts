@@ -129,7 +129,9 @@ function left_features(game, lv, out) {
   for (let feature = 0; feature < lv.feat_n; feature++) {
     const kind = lv.feat_kind[feature];
     if (kind === FEAT_SLAB) left_slab(game, lv, out, feature);
-    else if (kind === FEAT_BUSH && finds_fruit_in_sight(game, lv, feature)) left_item(game, out, LEFT_FRUIT, lv.feat_x[feature], lv.feat_y[feature]);
+    else if (kind === FEAT_BUSH && finds_fruit_in_sight(game, lv, feature)) {
+      left_item(game, out, LEFT_FRUIT, lv.feat_x[feature], lv.feat_y[feature]);
+    }
     else left_piece(game, lv, out, feature);
   }
 }

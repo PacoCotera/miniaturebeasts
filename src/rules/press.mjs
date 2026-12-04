@@ -41,7 +41,8 @@ export function press_action(game, lv, action, world = null) {
   notes_begin(game);
   action_run(game, lv, action, world);
   step_end(game);
-  if (game.acts !== acts_before && game.turn_acts !== game.acts) act_turn(game, lv, world, STEP, MARK);   // an act that waited turned the place itself
+  // an act that waited turned the place itself
+  if (game.acts !== acts_before && game.turn_acts !== game.acts) act_turn(game, lv, world, STEP, MARK);
   if (game.presses !== before) notes_end(game);
 }
 

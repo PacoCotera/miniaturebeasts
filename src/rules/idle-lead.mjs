@@ -26,7 +26,9 @@ function lead_finds(game, world, cell) {
   }
   for (let feature = 0; feature < lv.feat_n; feature++) {
     if (lv.feat_kind[feature] !== FEAT_SLAB || pl.slab.left[feature] <= 0) continue;
-    if (seen_is_seen_in(game, cell, lv, lv.feat_x[feature], lv.feat_y[feature]) && near_reachable(lv, lv.feat_x[feature], lv.feat_y[feature])) found += 1;
+    const x = lv.feat_x[feature];
+    const y = lv.feat_y[feature];
+    if (seen_is_seen_in(game, cell, lv, x, y) && near_reachable(lv, x, y)) found += 1;
   }
   return found;
 }
@@ -77,7 +79,10 @@ function lead_out(game, world, lv, start) {
     const next_cell = side_cell(game.cell, side);
     if (next_cell < 0 || !reach_has(world, start, next_cell) || game.been[next_cell]) continue;
     const along = Math.abs(grid.open_from[i] + grid.open_to[i] - 2 * (side === PLACE_SIDE_N || side === PLACE_SIDE_S ? game.x : game.y));
-    const across = side === PLACE_SIDE_N ? game.y : side === PLACE_SIDE_S ? grid.h - game.y : side === PLACE_SIDE_W ? game.x : grid.w - game.x;
+    const across = side === PLACE_SIDE_N ? game.y
+      : side === PLACE_SIDE_S ? grid.h - game.y
+      : side === PLACE_SIDE_W ? game.x
+      : grid.w - game.x;
     const score = along + 2 * across;
     if (best < 0 || score < best) { best = score; way = side_way(side); }
   }
@@ -99,8 +104,8 @@ export function idle_lead(game, world, lv) {
   const start = realm_start_index(world.realm, game.start_cell);
   if (start < 0 || lead_finds(game, world, game.cell) > 0) return 0;
   const pods = lead_pods(game, world);
-  if (game.lead_way !== 0 && game.lead_cell === game.cell && game.lead_calls === game.calls && game.lead_pods === pods && game.lead_held === game.hold.pod_n)
-    return game.lead_way;
+  const kept = game.lead_way !== 0 && game.lead_cell === game.cell && game.lead_calls === game.calls;
+  if (kept && game.lead_pods === pods && game.lead_held === game.hold.pod_n) return game.lead_way;
   const beat = beat_way(game, world);   // a buried pod's beat leads before anything else (the reference's leadWay puts it first)
   const take = beat !== 0 ? beat : lead_take(game, world, start);
   const way = take !== 0 ? take : lead_out(game, world, lv, start);

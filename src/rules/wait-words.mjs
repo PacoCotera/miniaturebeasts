@@ -50,7 +50,9 @@ function storm_part() {
   const level_before = before[S_LEVEL];
   const level_after = after[S_LEVEL];
   const dir = after[S_DIR];
-  if (level_after > level_before) return level_after >= LEVEL_RAIN && level_before < LEVEL_RAIN ? WAIT_RAIN_SETS_IN : part_way(WAIT_STORM_MOVES, dir);
+  if (level_after > level_before) {
+    return level_after >= LEVEL_RAIN && level_before < LEVEL_RAIN ? WAIT_RAIN_SETS_IN : part_way(WAIT_STORM_MOVES, dir);
+  }
   if (level_after < level_before) return level_after === 0 ? part_way(WAIT_STORM_MOVES_OFF, dir) : WAIT_RAIN_EASES;
   return part_way(WAIT_STORM_CREEPS, dir);
 }
