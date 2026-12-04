@@ -248,6 +248,12 @@ function migrate_20_to_21(rec) {
   }
 }
 
+// Format 21 to 22 (what the map keeps): nothing was kept, so no sighting has a tile, no place has a reading, a day or fruit known, and
+// no tile is trodden. The record's start values say so; only the format changes.
+function migrate_21_to_22(rec) {
+  rec.format = 22;
+}
+
 // The fields of a text older than 16 that the migration reads, lifted out of the text into `old` before it is read into the record: some
 // have the name of a field that now holds something else (`found`), the others are no longer in the record. Refuses what the old codec
 // refused: a key that is not text, a cell off the map, a number that is not whole, a list longer than its room.
@@ -309,6 +315,7 @@ const STEPS = [
   [19, migrate_18_to_19],   // no prints are read: nobody is read keeping any haunt, no prints row has a time, none is read today
   [20, migrate_19_to_20],   // her sleep card's learnt bits are the sleep byte of her habit record; no note is made or kept
   [21, migrate_20_to_21],   // a creature kept takes the bold of the realm's list; no creature is ready, going, fleeing, wet or visited
+  [22, migrate_21_to_22],   // no sighting has a tile, no place a reading, a day or fruit known, no tile is trodden
 ];
 
 export function migrate_up(format, rec, old) {

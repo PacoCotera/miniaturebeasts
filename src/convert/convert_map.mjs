@@ -7,6 +7,7 @@ import { HAB_SLEEP, RANGE_FAR, RANGE_MID, RANGE_NEAR } from '../data/habit.mjs';
 import { EASE_GONE, GONE_NONE } from '../data/ease.mjs';
 import { day_part, gone_key } from '../state/night.mjs';
 import { PART_NIGHT } from '../data/day.mjs';
+import { SP_N } from '../data/species.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
 import { scan_int, scan_hundredths, scan_len, scan_fail, scan_add, scan_elems, scan_keys } from './scan.mjs';
 import { piece_id_kind, pieces_entry } from './convert_pieces.mjs';
@@ -57,6 +58,30 @@ function map_tiles(sc, rec, seen) {
 export function map_seen(sc, rec, seen) {
   map_flags(sc, rec, seen);
   map_tiles(sc, rec, seen);
+}
+
+// A sign's `tr`: the kinds of creature the Probe read tracks of, as kind numbers. One bit a kind; a number the rewrite has no kind for
+// is counted.
+function sign_kinds(sc, tr) {
+  let kinds = 0;
+  for (const sp of Array.isArray(tr) ? tr : []) {
+    if (Number.isInteger(sp) && sp >= 0 && sp < SP_N) kinds |= 1 << sp;
+    else scan_add(sc, 'regions[].map.signs{}.tr (a kind the rewrite has no number for)', 1);
+  }
+  return kinds;
+}
+
+// The places' signs (`regions[].map.signs{}`): the tracks and the turn they were read on are carried (format 22); the rest of a sign (the
+// beat, the charge, the deep read, the pod, the gate) is counted. A sign with no tracks keeps no reading.
+export function map_signs(sc, rec, signs) {
+  for (const key of Object.keys(signs || {})) {
+    const cell = cell_of_key(key);
+    const sign = signs[key];
+    if (cell < 0 || sign === null || typeof sign !== 'object') { scan_add(sc, 'regions[].map.signs{} (a key that is not a place cell)', 1); continue; }
+    rec.pl_tracks[cell] = sign_kinds(sc, sign.tr);
+    if (rec.pl_tracks[cell] !== 0) rec.pl_tracks_turn[cell] = scan_int(sc, sign.t, 0, 32767, 0);
+    if (sign.b || sign.k || sign.pd || sign.d || sign.g) scan_add(sc, 'regions[].map.signs', 1);
+  }
 }
 
 // The wild creatures of the region: one record each. b is the reference's own percent over 100 (a draw of pct(), two decimals), kept as whole hundredths, 0 to 100, with no rounding;

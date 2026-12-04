@@ -11,7 +11,7 @@ import { chain_run } from './chain.mjs';
 import { ONCE_KEY } from '../data/once.mjs';
 import { save_new } from '../store/save/record.mjs';
 import { scan_new, scan_int, scan_len, scan_fail, scan_add, scan_keys, scan_elems } from './scan.mjs';
-import { map_seen, map_creatures, map_cells, map_tokens } from './convert_map.mjs';
+import { map_seen, map_creatures, map_cells, map_tokens, map_signs } from './convert_map.mjs';
 import { conv_world_pods, conv_case, conv_bay, conv_trips } from './convert_hold.mjs';
 import { conv_weather } from './convert_weather.mjs';
 import { conv_strike, conv_skulls } from './convert_strike.mjs';
@@ -90,10 +90,11 @@ function conv_region(sc, rec, save) {
   map_seen(sc, rec, map.seen || { rev: [], been: [], into: [], walked: {}, tile: {} });
   map_creatures(sc, rec, map.cr);
   map_cells(sc, rec, map.cells || {});
+  map_signs(sc, rec, map.signs);
   conv_skulls(sc, rec, map.skulls);
   conv_last_in(sc, rec, map.lastEntered);
   // lastPos: the weather's anchor (convert_weather.mjs)
-  scan_keys(sc, 'regions[].map', map, ['seen', 'cr', 'cells', 'pods', 'lastPos', 'skulls', 'lastEntered']);
+  scan_keys(sc, 'regions[].map', map, ['seen', 'cr', 'cells', 'pods', 'lastPos', 'skulls', 'lastEntered', 'signs']);
 }
 
 // Step 6 keeps who has been met and named: the ids in the order met (`metIds`), then any other named id. An id past the rewrite's table, or

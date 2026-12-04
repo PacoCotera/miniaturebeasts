@@ -9,7 +9,11 @@ import { DAY_PART_N } from '../../data/day.mjs';
 import { HINT_BED } from '../../data/diet.mjs';
 import { ID_MAX } from '../../data/night.mjs';
 import { WORD_LAND_NAME } from '../../data/words.mjs';
-import { MAP_CELLS } from '../../data/save-limits.mjs';
+import { MAP_CELLS, FRUIT_MAX } from '../../data/save-limits.mjs';
+import { FEAT_MAX, PLACE_MAX_H } from '../../data/walk.mjs';
+import { SP_N } from '../../data/species.mjs';
+
+const TRACKS_ALL = 2 ** SP_N - 1;   // one bit a kind number
 import { RANGE_N, GOT_COAT, GOT_FACE, GOT_PLACE, REC_NOTED, REC_KEPT, NOTED_SIGHT } from '../../data/habit.mjs';
 
 const NOTES_ALL = (1 << RANGE_N) - 1;
@@ -38,6 +42,7 @@ const CODES = [
   ['her_part', DAY_PART_N - 1, 0], ['her_land', WORD_LAND_NAME.length - 1, 0], ['her_from', FROM_WEST, 0],
   ['book_when', 2 * DAY_PART_N, 'book_n'], ['her_keep_k', HINT_BED, 0], ['night_read_id', ID_MAX - 1, 'night_read_n'],
   ['pl_cr_hab_notes', NOTES_ALL, 0], ['lc_hab_notes', NOTES_ALL, 0], ['night_hab_rec', REC_ALL, 0], ['night_noted', NOTED_ALL, 0],
+  ['pl_tracks', TRACKS_ALL, 0], ['pl_fruit', FEAT_MAX + FRUIT_MAX, 0], ['seen_tile', PLACE_MAX_H * 256 - 1, 0],
   ['pl_cr_bold', 100, 0], ['lc_bold', 100, 0], ['pl_cr_ready', 1, 0], ['lc_ready', 1, 0], ['pl_cr_go', 1, 0], ['lc_go', 1, 0],
   ['pl_cr_wet', 1, 0], ['lc_wet', 1, 0], ['pl_cr_edge_in', 1, 0], ['lc_edge_in', 1, 0],
 ];
@@ -67,6 +72,10 @@ export function bounds_codes(rec) {
     for (let i = 0; i < length; i++) if (rec[list][i] > most) return false;
   }
   for (let i = 0; i < rec.seen_cell.length; i++) if (rec.seen_cell[i] >= MAP_CELLS || rec.seen_cell[i] < -1) return false;
+  for (let i = 0; i < rec.seen_tile.length; i++) if (rec.seen_tile[i] < -1) return false;
+  for (let cell = 0; cell < MAP_CELLS; cell++) {
+    if (rec.pl_tracks_turn[cell] < 0 || rec.pl_seen_day[cell] < -1) return false;
+  }
   return true;
 }
 

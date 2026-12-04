@@ -1,0 +1,16 @@
+// The save record's part for what the map keeps of each place (format 22), by the place's realm cell: the kinds of tracks the Probe read
+// and the turn of that reading, the world turn a tile of the place was last lifted or he was last in it, the fruit he has seen there and
+// not taken, and where he stepped on this expedition (one bit a tile, as the veil's rows are, ROWS_MAX rows a place). The same plain
+// numbers as the place record of state/place.mjs, which state/restore-map.mjs moves them from and to. A Loika's last sighting tile is
+// seen_tile, beside her other sighting fields (record-pages.mjs).
+import { MAP_CELLS, ROWS_MAX } from '../../data/save-limits.mjs';
+
+export function map_rec_new() {
+  return {
+    pl_tracks: new Uint32Array(MAP_CELLS),
+    pl_tracks_turn: new Int16Array(MAP_CELLS),
+    pl_seen_day: new Int16Array(MAP_CELLS).fill(-1),
+    pl_fruit: new Uint8Array(MAP_CELLS),
+    trod_rows: new Uint32Array(MAP_CELLS * ROWS_MAX),
+  };
+}

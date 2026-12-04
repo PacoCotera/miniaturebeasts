@@ -8,7 +8,7 @@
 // are the record's her_keep_*.
 // Her met rows are `pages[id].met`; the reference's page also reads the Log's own met row when the page has none (drawHer :6833), so that
 // row fills hers.
-import { SAVE_ERR_FIELD, MAP_CELLS } from '../data/save-limits.mjs';
+import { SAVE_ERR_FIELD, MAP_CELLS, ROWS_MAX } from '../data/save-limits.mjs';
 import { BOOK_MAX, BOOK_PRINTS, BOOK_MET, BOOK_FED } from '../data/log.mjs';
 import { WORD_PRINTS_WAS_HERE, WORD_PRINTS_WHEN, WORD_PRINTS_WHEN_YDAY, WORD_LOG_PRINTS } from '../data/prints-words.mjs';
 import { ID_MAX } from '../data/night.mjs';
@@ -150,7 +150,7 @@ function conv_her(sc, rec, pages) {
   }
 }
 
-// `seenAt[id]`: the cell (a key string in the reference) and the world turn. Where she stood in it and her kind are dropped and counted.
+// `seenAt[id]`: the cell (a key string in the reference), the tile she stood on (x, y) and the world turn. Her kind is dropped and counted.
 function conv_seen(sc, rec, seen) {
   if (seen === undefined) return;
   if (!is_object(seen)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
@@ -162,7 +162,8 @@ function conv_seen(sc, rec, seen) {
     if (id < 0 || cell < 0) { scan_add(sc, 'seenAt{} (an id or a place the rewrite has no room for)', 1); continue; }
     rec.seen_cell[id] = cell;
     rec.seen_turn[id] = scan_int(sc, seen_row.t, 0, I16_MAX, 0);
-    scan_elems(sc, 'seenAt{}', [seen_row], ['k', 't']);
+    rec.seen_tile[id] = scan_int(sc, seen_row.y, 0, ROWS_MAX - 1, 0) * 256 + scan_int(sc, seen_row.x, 0, 255, 0);
+    scan_elems(sc, 'seenAt{}', [seen_row], ['k', 't', 'x', 'y']);
   }
 }
 

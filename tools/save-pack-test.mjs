@@ -361,6 +361,8 @@ const has_words = (r) => KIND_CODE[r.kind] !== undefined && PLACES.includes(r.pl
 const logged = (old) => (old.book || []).filter(has_words);
 const HAUNT_OF = { reed: HINT_REED, shore: HINT_SHORE, sweep: HINT_SWEEP, grove: HINT_GROVE, outcrop: HINT_OUTCROP };
 let pages_ok = 0;
+let sightings = 0;
+let tracked = 0;
 for (const real of REAL) {
   test('real save keeps its Log, her met rows, where she keeps and last sightings: ' + real.name, () => {
     const old = JSON.parse(readFileSync(real.file, 'utf8'));
@@ -392,7 +394,19 @@ for (const real of REAL) {
     }
     const seen = Object.keys(old.seenAt || {});
     assert.equal(r.seen_cell.filter((c) => c >= 0).length, seen.length);
-    for (const id of seen) assert.deepEqual([r.seen_cell[+id], r.seen_turn[+id]], [+old.seenAt[id].k, old.seenAt[id].t]);
+    for (const id of seen) {
+      assert.deepEqual([r.seen_cell[+id], r.seen_turn[+id]], [+old.seenAt[id].k, old.seenAt[id].t]);
+      assert.equal(r.seen_tile[+id], old.seenAt[id].y * 256 + old.seenAt[id].x, 'sighting tile ' + id);
+    }
+    sightings += seen.length;
+    const signs = old.regions[0].map.signs || {};
+    const read = Object.keys(signs).filter((key) => signs[key].tr.length > 0);
+    assert.equal(r.pl_tracks.filter((kinds) => kinds !== 0).length, read.length);
+    for (const key of read) {
+      assert.equal(r.pl_tracks[+key], signs[key].tr.reduce((kinds, sp) => kinds | (1 << sp), 0), 'tracks of ' + key);
+      assert.equal(r.pl_tracks_turn[+key], signs[key].t, 'turn of tracks of ' + key);
+    }
+    tracked += read.length;
     pages_ok += 1;
   });
 }
@@ -453,7 +467,7 @@ test('every real save kept its pages fields and migrated: N of N', () => {
     'real saves with their Log, her pages and last sightings kept: ' + pages_ok + ' of ' + REAL.length +
       '; 16 to 17 migrated and 17 round-tripped: ' + migrated_ok + ' of ' + REAL.length +
       '; tokens carried whole: ' + others_tokens + ' (' + others_not_loika + ' of a kind that is not the Loika) in ' + others_ok +
-      ' of ' + REAL.length + ' saves'
+      ' of ' + REAL.length + ' saves; sightings with a tile: ' + sightings + '; places with tracks: ' + tracked
   );
   assert.equal(others_ok, REAL.length);
   assert.equal(pages_ok, REAL.length);

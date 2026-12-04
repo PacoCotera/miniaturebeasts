@@ -47,12 +47,13 @@ test('her met row is her page\'s, else the Log\'s own met row; a page with a met
   assert.equal(dropped(out, 'pages{}.bed'), 2);   // the keys it held: x and y
 });
 
-test('a last sighting keeps her cell and the turn; where she stood and her kind are dropped and counted', () => {
+test('a last sighting keeps her cell, her tile and the turn; her kind is dropped and counted', () => {
   const out = old_with((o) => { o.seenAt = { 74: { k: '154', x: 14, y: 20, sp: 0, t: 1 }, 9999: { k: '3', x: 1, y: 1, sp: 0, t: 1 }, 75: { k: 'cave', x: 1, y: 1, sp: 0, t: 1 } }; });
   const r = out.record;
   assert.deepEqual([r.seen_cell[74], r.seen_turn[74]], [154, 1]);
   assert.equal(r.seen_cell.filter((c) => c >= 0).length, 1);
-  assert.equal(dropped(out, 'seenAt{}.x'), 1);
+  assert.equal(r.seen_tile[74], 20 * 256 + 14);
+  assert.equal(r.seen_tile.filter((t) => t >= 0).length, 1);
   assert.equal(dropped(out, 'seenAt{}.sp'), 1);
   assert.equal(dropped(out, 'seenAt{} (an id or a place the rewrite has no room for)'), 2);
 });

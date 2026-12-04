@@ -67,7 +67,7 @@ test('her page fills where she was last seen: the place\'s land, the T the page 
   const out = her_record_new();
   her_fill(out, g, realm, 5);
   assert.equal(out.seen, 0, 'never seen');
-  her_seen_put(g.her, 5, START + 3, 6);
+  her_seen_put(g.her, 5, START + 3, 6, 5 * 256 + 7);
   her_fill(out, g, realm, 5);
   assert.deepEqual([out.seen, out.seen_today, out.seen_turn, out.seen_land], [1, 1, 7, WOOD]);
   g.days = 8;

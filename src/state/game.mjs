@@ -328,6 +328,28 @@ export function game_map_been(game, cell) {
 
 export function game_set_entered(game, slot) {
   game.place[slot].entered = 1;
+  game.place[slot].seen_day = game.days;
+}
+
+// The Probe read the kinds `kinds` (one bit a kind number) of tracks in the place on this world turn; no kinds clears the reading.
+export function game_tracks_put(game, slot, kinds, turn) {
+  game.place[slot].tracks = kinds;
+  game.place[slot].tracks_turn = kinds === 0 ? 0 : turn;
+}
+
+// How many fruit he has seen in the place and not taken (a place he is not in keeps the count he left it with).
+export function game_fruit_known_put(game, slot, count) {
+  game.place[slot].fruit_known = count;
+}
+
+// He stepped on tile (x, y) of the place `slot` this expedition.
+export function game_trod_put(game, slot, x, y) {
+  game.place[slot].trod[y] = (game.place[slot].trod[y] | (1 << x)) >>> 0;
+}
+
+// A set-out starts the expedition's trodden line over; the line is not kept between expeditions.
+export function game_trod_clear(game) {
+  for (let i = 0; i < MAP_CELLS; i++) game.place[i].trod.fill(0);
 }
 
 // He has entered the place on this expedition (the ever flag, entered, is game_set_entered's).
@@ -353,10 +375,11 @@ export function game_last_in_take(game) {
 // The tile (x, y) of the place `slot` is lifted from under the veil (a walk or a Call, also one that reaches into the cell next door);
 // returns 1 when the tile was still under it.
 export function game_cell_lift(game, slot, x, y) {
-  const rows = game_place(game, slot).seen;
+  const place = game_place(game, slot);
   const bit = 1 << x;
-  if ((rows[y] & bit) !== 0) return 0;
-  rows[y] = (rows[y] | bit) >>> 0;
+  if ((place.seen[y] & bit) !== 0) return 0;
+  place.seen[y] = (place.seen[y] | bit) >>> 0;
+  place.seen_day = game.days;
   return 1;
 }
 

@@ -25,7 +25,16 @@ export function place_new() {
     // writer: game_seen_lift, game_cell_lift. One bit a tile, row y bit x: lifted by a walk or a Call. A tile with no bit is
     // under the veil.
     seen: new Uint32Array(PLACE_MAX_H),
-    bare: new Uint8Array(FEAT_MAX),      // writer: game_set_bare. 1 where the bush of that place in the level's list has no fruit left.
+    // writer: game_tracks_put. The kinds the Probe read tracks of in the place, one bit a kind number, and the world turn of that reading.
+    tracks: 0,
+    tracks_turn: 0,                      // writer: game_tracks_put
+    // writer: game_seen_day_put (game_cell_lift and game_set_entered call it). The world turn a tile of the place was last lifted or he
+    // was last in it; -1 for never.
+    seen_day: -1,
+    fruit_known: 0,                      // writer: game_fruit_known_put. The fruit he has seen in the place and not taken, a count.
+    // writer: game_trod_put, game_trod_clear. One bit a tile, row y bit x, as seen is: where he stepped on this expedition.
+    trod: new Uint32Array(PLACE_MAX_H),
+    bare: new Uint8Array(FEAT_MAX),     // writer: game_set_bare. 1 where the bush of that place in the level's list has no fruit left.
     slab: slab_new(),                    // what has become of each slab (state/hold.mjs)
     pod: podw_new(),                     // the pods lying in the place (state/hold.mjs)
     fruit: fruit_new(),                  // the fruit lying on the ground of the place (state/fruit.mjs)

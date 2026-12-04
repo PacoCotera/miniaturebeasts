@@ -29,7 +29,8 @@ export function feed_name_sight(game, realm) {
     trip_met_add(game.trip, pl.cr_sp[i]);   // the walk has met her kind (the crate says which kinds)
     // one that keeps no routine is not named or noted here (the next species jobs)
     if ((SP_FLAGS[pl.cr_sp[i]] & SPF_ROUTINE) === 0) continue;
-    if (pl.cr_hide[i] === 0) her_seen_put(game.her, pl.cr_id[i], game.cell, game.days);   // :3385; a hiding one is not seen
+    // :3385; a hiding one is not seen
+    if (pl.cr_hide[i] === 0) her_seen_put(game.her, pl.cr_id[i], game.cell, game.days, pl.cr_y[i] * 256 + pl.cr_x[i]);
     // naming her is the first page of her record, which the end's tally counts, a row of the Log, and what her page keeps
     const id = pl.cr_id[i];
     if (!game.night.named[id] && night_met_add(game.night, id, names_free(realm, game.night, id, game.night.met_n))) {

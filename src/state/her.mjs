@@ -24,6 +24,7 @@ export function her_new() {
     from: new Uint8Array(ID_MAX),                 // writer: her_met_put. Where that place lies from the flag (data/log.mjs FROM_*)
     seen_cell: new Int16Array(ID_MAX).fill(-1),   // writer: her_seen_put, her_seen_clear. The realm cell she was last seen in, -1 for none
     seen_turn: new Int16Array(ID_MAX),            // writer: her_seen_put. The world turn she was last seen on
+    seen_tile: new Int16Array(ID_MAX).fill(-1),   // writer: her_seen_put, her_seen_clear. The tile she stood on then, y * 256 + x, -1 for none
     // writer: her_keep_put. The tile in the place of the haunt she was read keeping at a part of day (id * DAY_PART_N + part)
     keep_x: new Uint8Array(ID_MAX * DAY_PART_N),
     keep_y: new Uint8Array(ID_MAX * DAY_PART_N),  // writer: her_keep_put
@@ -40,10 +41,11 @@ export function her_met_put(her, id, day, turn, part, land, from) {
   her.from[id] = from;
 }
 
-// She is in the explorer's sight, here, on this world turn: the last sighting is this one.
-export function her_seen_put(her, id, cell, turn) {
+// She is in the explorer's sight, here, on this tile (y * 256 + x), on this world turn: the last sighting is this one.
+export function her_seen_put(her, id, cell, turn, tile) {
   her.seen_cell[id] = cell;
   her.seen_turn[id] = turn;
+  her.seen_tile[id] = tile;
 }
 
 // Her prints were read at the haunt she keeps at `part` of the day: her page says where she keeps then (rules/prints.mjs).
@@ -58,4 +60,5 @@ export function her_keep_put(her, id, part, x, y, kind) {
 export function her_seen_clear(her, id) {
   her.seen_cell[id] = -1;
   her.seen_turn[id] = 0;
+  her.seen_tile[id] = -1;
 }

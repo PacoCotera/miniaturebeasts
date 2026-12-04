@@ -2,6 +2,8 @@
 // answered from what the game keeps for every place (the lifted tiles, the places walked in, the pods lying there) and what the map file
 // and the manifest's sides say. One seen test of a tile stands behind all of them, so a mark and the land under it cannot disagree.
 // Tiles are named by their place in the whole land: x across, y down.
+import { SP_N } from '../data/species.mjs';
+import { dock_known_has } from './dock.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
 
 const LAND_TILES_W = MAPFILE_CELLS_W * MAPFILE_TILES_W;
@@ -49,4 +51,37 @@ export function known_gate_learned(game, sides, cell, side) {
 export function known_pod(game, cell, i) {
   const pods = game.place[cell].pod;
   return i < pods.n && pods.hid[i] === 0 ? place_tile_seen(game, cell, pods.x[i], pods.y[i]) : 0;
+}
+
+// The tile (y * 256 + x) Loika `id` was last seen on, in the cell she was last seen in: -1 when she was never seen or her pod went home.
+export function known_sighting_tile(game, id) {
+  return game.her.seen_cell[id] < 0 ? -1 : game.her.seen_tile[id];
+}
+
+// Was Loika `id` last seen today, or on an earlier day? Today is the world turn the game is on (the reference's only use of the turn,
+// :6167 and :6839: a sighting does not age beyond that). 1 for today, 0 for an earlier day or for never.
+export function known_sighting_today(game, id) {
+  return game.her.seen_cell[id] >= 0 && game.her.seen_turn[id] === game.days ? 1 : 0;
+}
+
+// Are the tracks the Probe read in the place at `cell` shown on the map: the reading is of this turn or the one before, one of its kinds
+// is not yet known to the Station, and the place is not explored (the reference's :5117 and :5126 to :5128; the fog bank's hiding is not
+// asked here: the weather's record gives no bank to ask).
+export function known_tracks_shown(game, cell) {
+  const place = game.place[cell];
+  if (place.tracks === 0 || game.days - place.tracks_turn > 1 || place.walked === 1) return 0;
+  for (let sp = 0; sp < SP_N; sp++) {
+    if (((place.tracks >>> sp) & 1) === 1 && dock_known_has(game.dock, sp) === 0) return 1;
+  }
+  return 0;
+}
+
+// How many fruit he has seen in the place at `cell` and not taken.
+export function known_fruit(game, cell) {
+  return game.place[cell].fruit_known;
+}
+
+// Has he stepped on tile (tx, ty) of the place at `cell` this expedition?
+export function known_trodden(game, cell, tx, ty) {
+  return (game.place[cell].trod[ty] >>> tx) & 1;
 }

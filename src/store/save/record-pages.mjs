@@ -30,5 +30,6 @@ export function pages_new() {
     her_from: new Uint8Array(ID_MAX),
     seen_cell: new Int16Array(ID_MAX).fill(-1),
     seen_turn: new Int16Array(ID_MAX),
+    seen_tile: new Int16Array(ID_MAX).fill(-1),   // format 22: the tile she stood on, y * 256 + x, -1 for none
   };
 }

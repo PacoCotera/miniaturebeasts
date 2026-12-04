@@ -242,8 +242,8 @@ test('the Log\'s rows, when and where she was met and where she was last seen re
   book_add(g.book, BOOK_MET, 2, 9, PART_MIDDAY, 1, FROM_EAST, 87);
   book_add(g.book, BOOK_FED, 2, 10, PART_AFTERNOON, 3, FROM_FLAG, 87);
   her_met_put(g.her, 87, 2, 9, PART_MIDDAY, 1, FROM_EAST);
-  her_seen_put(g.her, 87, w.cell[1], 11);
-  her_seen_put(g.her, 88, w.cell[2], 4);
+  her_seen_put(g.her, 87, w.cell[1], 11, 9 * 256 + 3);
+  her_seen_put(g.her, 88, w.cell[2], 4, 2 * 256 + 20);
   her_seen_clear(g.her, 88);
   const back = through_bytes(rec, g, w);
   const b = back.g.book;
@@ -251,7 +251,7 @@ test('the Log\'s rows, when and where she was met and where she was last seen re
   assert.deepEqual([b.kind[1], b.day[1], b.turn[1], b.part[1], b.land[1], b.from[1], b.who[1]], [BOOK_FED, 2, 10, PART_AFTERNOON, 3, FROM_FLAG, 87]);
   const h = back.g.her;
   assert.deepEqual([h.day[87], h.turn[87], h.part[87], h.land[87], h.from[87], h.seen_cell[87], h.seen_turn[87]], [2, 9, PART_MIDDAY, 1, FROM_EAST, w.cell[1], 11]);
-  assert.deepEqual([h.day[88], h.seen_cell[88], h.seen_turn[88]], [0, -1, 0]);
+  assert.deepEqual([h.day[88], h.seen_cell[88], h.seen_turn[88], h.seen_tile[87], h.seen_tile[88]], [0, -1, 0, 9 * 256 + 3, -1]);
   assert.deepEqual(snapshot(back.g, w), snapshot(g, w));
 });
 

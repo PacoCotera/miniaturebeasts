@@ -136,8 +136,8 @@ test('a sleeper\'s pod that goes home in the crate takes her last sighting with 
   const { g, w } = started();
   game_set_exp_in(g, 100);
   hold_pod_put_her(g.hold, 0, GROUND_ROCK, HOW_NIGHT, 1, 6, 0, 0);
-  her_seen_put(g.her, 6, 100, 3);
-  her_seen_put(g.her, 7, 100, 3);
+  her_seen_put(g.her, 6, 100, 3, 0);
+  her_seen_put(g.her, 7, 100, 3, 0);
   end_run(g, w);
   assert.equal(g.night.home[6], 1);
   assert.deepEqual([g.her.seen_cell[6], g.her.seen_turn[6]], [-1, 0]);

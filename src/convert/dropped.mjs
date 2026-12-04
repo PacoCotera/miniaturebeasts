@@ -51,7 +51,8 @@ export const DROPPED = [
   ['found[] (a key with no code)', ON_PURPOSE, 'a once-flag no build of the reference writes: it has no code in data/once.mjs'],
   ['exp.moments', ON_PURPOSE, 'moments shown to him: display history'],
   ['exp.momented', ON_PURPOSE, 'which moments were shown: display history'],
-  ['exp.trail', 3, 'player-visible, not yet carried: the far draws read it (:3882, :4003); it comes with the map\'s trodden line'],
+  ['exp.trail', 6, 'the places he went through, a list of places and not of tiles: only the far draws read it (:3882, :4003; a bloom\'s '
+    + 'centre and where the young arrive), which the rewrite does not build yet (the world turn, step 6); the map\'s trodden line starts empty'],
   // The weather's band, bank, marks, flags and anchor are carried (weather part 1, convert_weather.mjs). What of them the rewrite's
   // constants cannot hold is listed:
   ['exp.storm.w', 12, 'a band of another width than the rewrite\'s: none is expected'],
@@ -119,8 +120,6 @@ export const DROPPED = [
     'seenAt{} (an id or a place the rewrite has no room for)', 5,
     'a last sighting of a creature, or in a place, with no room in the rewrite'
   ],
-  ['seenAt{}.x', 4, 'where in the place she stood: the map\'s target line reads it (map step 4); her page does not'],
-  ['seenAt{}.y', 4, 'where in the place she stood: the map\'s target line reads it (map step 4); her page does not'],
   ['seenAt{}.sp', ON_PURPOSE, 'her kind: the wild Loika of the realm\'s roster'],
   [
     'named{} (more than the rewrite names)', 6,
@@ -147,10 +146,14 @@ export const DROPPED = [
   ['day.hab', 6, 'what each named Loika\'s habits did today, but the fed: keys, the sleep habit\'s, the notes made and the prints read '
     + '(carried: the night closes the fed Loikas, the sleep record stops her habit, a note made today is not made twice, a print read '
     + 'today is not read twice): the calm and shake habits\' keys are dropped, step 6'],
-  ['day.pend.trail', 3, 'the trail waiting for the next turn (its storm cells are carried): step 3'],
+  ['day.pend.trail', 6, 'the trail waiting for the next turn, a list of places: only the far draws read it, which the rewrite does not build '
+    + 'yet (the world turn, step 6); its storm cells are carried'],
 
   // The region's map (step 3) and the places' own state (steps 3 to 5).
-  ['regions[].map.signs', 11, 'first-sight sign cards per place: step 11'],
+  // A sign's tracks and their turn are carried (format 22). Counted: the rest of a sign.
+  ['regions[].map.signs', 11, 'the rest of a place\'s first-sight sign (the slow beat, the storm charge, the deep read, the pod and the gate): step 11'],
+  ['regions[].map.signs{}.tr (a kind the rewrite has no number for)', 5, 'tracks of a kind past the rewrite\'s twenty'],
+  ['regions[].map.signs{} (a key that is not a place cell)', 5, 'a sign of a place the map does not hold'],
   ['regions[].map.pins', 3, 'the map\'s pins: step 3'],
   ['regions[].map.opened', 3, 'places opened by an action (gates): step 3'],
   ['regions[].map.lastStorm', ON_PURPOSE, 'weather (plan step 12)'],

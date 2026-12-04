@@ -12,6 +12,7 @@ import { named_fill, named_fill_start } from './named.mjs';
 import { load_crate, write_crate } from './restore-crate.mjs';
 import { load_dock, write_dock } from './restore-dock.mjs';
 import { load_pages, write_pages } from './restore-pages.mjs';
+import { load_map, write_map } from './restore-map.mjs';
 import { load_weather, write_weather } from './restore-weather.mjs';
 import { load_strike, write_strike } from './restore-strike.mjs';
 import { roster_set, roster_write, roster_from_realm } from './roster.mjs';
@@ -98,6 +99,7 @@ function load_sides(rec, game) {
   load_crate(rec, game);
   load_dock(rec, game);
   load_pages(rec, game);
+  load_map(rec, game);
   load_weather(rec, game);
 }
 
@@ -106,6 +108,7 @@ function write_sides(rec, game) {
   write_crate(rec, game);
   write_dock(rec, game);
   write_pages(rec, game);
+  write_map(rec, game);
   write_weather(rec, game);
 }
 

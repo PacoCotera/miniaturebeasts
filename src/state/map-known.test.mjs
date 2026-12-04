@@ -1,0 +1,49 @@
+// Unit tests of the queries the map's marks ask of what the game keeps (state/map-known.mjs): a sighting and whether it is of today, tracks
+// shown, fruit known and a tile trodden. Run: node --test src/state/map-known.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { game_new, game_tracks_put, game_fruit_known_put, game_trod_put } from './game.mjs';
+import { her_seen_put, her_seen_clear } from './her.mjs';
+import { dock_known_add } from './dock.mjs';
+import { known_sighting_tile, known_sighting_today, known_tracks_shown, known_fruit, known_trodden } from './map-known.mjs';
+
+test('a sighting has its tile, and is of today only on the turn it was made', () => {
+  const g = game_new();
+  assert.deepEqual([known_sighting_tile(g, 87), known_sighting_today(g, 87)], [-1, 0]);
+  g.days = 5;
+  her_seen_put(g.her, 87, 100, 5, 9 * 256 + 3);
+  assert.deepEqual([known_sighting_tile(g, 87), known_sighting_today(g, 87)], [9 * 256 + 3, 1]);
+  g.days = 6;
+  assert.equal(known_sighting_today(g, 87), 0, 'a sighting of an earlier day');
+  her_seen_clear(g.her, 87);
+  assert.deepEqual([known_sighting_tile(g, 87), known_sighting_today(g, 87)], [-1, 0]);
+});
+
+test('tracks are shown while the reading is this turn\'s or the last, a kind is not known and the place is not explored', () => {
+  const g = game_new();
+  g.days = 10;
+  game_tracks_put(g, 4, 0b110, 10);
+  assert.equal(known_tracks_shown(g, 4), 1);
+  g.days = 11;
+  assert.equal(known_tracks_shown(g, 4), 1, 'the turn before');
+  g.days = 12;
+  assert.equal(known_tracks_shown(g, 4), 0, 'two turns old');
+  g.days = 11;
+  dock_known_add(g.dock, 1);
+  assert.equal(known_tracks_shown(g, 4), 1, 'one kind is still not known');
+  dock_known_add(g.dock, 2);
+  assert.equal(known_tracks_shown(g, 4), 0, 'every kind is known');
+  game_tracks_put(g, 5, 0b1, 11);
+  g.place[5].walked = 1;
+  assert.equal(known_tracks_shown(g, 5), 0, 'an explored place');
+  assert.equal(known_tracks_shown(g, 6), 0, 'no reading');
+});
+
+test('fruit known and a tile trodden answer from the place', () => {
+  const g = game_new();
+  game_fruit_known_put(g, 3, 4);
+  game_trod_put(g, 3, 7, 2);
+  assert.equal(known_fruit(g, 3), 4);
+  assert.equal(known_fruit(g, 2), 0);
+  assert.deepEqual([known_trodden(g, 3, 7, 2), known_trodden(g, 3, 6, 2), known_trodden(g, 3, 7, 3)], [1, 0, 0]);
+});

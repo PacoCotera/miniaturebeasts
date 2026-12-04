@@ -26,6 +26,7 @@ export function load_pages(rec, game) {
     her.from[id] = rec.her_from[id];
     her.seen_cell[id] = rec.seen_cell[id];
     her.seen_turn[id] = rec.seen_turn[id];
+    her.seen_tile[id] = rec.seen_tile[id];
   }
   her.keep_x.set(rec.her_keep_x);
   her.keep_y.set(rec.her_keep_y);
@@ -54,6 +55,7 @@ export function write_pages(rec, game) {
     rec.her_from[id] = her.from[id];
     rec.seen_cell[id] = her.seen_cell[id];
     rec.seen_turn[id] = her.seen_turn[id];
+    rec.seen_tile[id] = her.seen_tile[id];
   }
   rec.her_keep_x.set(her.keep_x);
   rec.her_keep_y.set(her.keep_y);
