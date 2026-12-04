@@ -29,7 +29,8 @@ export function source_files(dir = SRC_ROOT) {
   return out;
 }
 
-// The parse of one source text: { ast, lines, code } where code[n] is 1 when line n (1-based) holds code.
+// The parse of one source text: { ast, lines, code, comments } where code[n] is 1 when line n (1-based) holds code and comments are
+// acorn's own (type Line or Block, value, start, end, loc).
 export function parse_text(text) {
   const comments = [];
   const ast = acorn.parse(text, { ecmaVersion: 'latest', sourceType: 'module', locations: true, onComment: comments });
@@ -46,7 +47,7 @@ export function parse_text(text) {
     }
     at += line.length + 1;
   }
-  return { ast, lines, code };
+  return { ast, lines, code, comments };
 }
 
 // The parse of one file; a syntax error names the file.
