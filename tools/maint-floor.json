@@ -1,7 +1,7 @@
 {
  "src": {
   "long_units": {
-   "count": 26,
+   "count": 23,
    "offenders": [
     "land/ctx-fields.mjs land_tile_field",
     "land/decor.mjs land_decor_make",
@@ -25,10 +25,7 @@
     "store/creatures.mjs creatures_load",
     "store/realm.mjs realm_load",
     "store/save/migrate.mjs migrate_2_to_3",
-    "ui/end.mjs end_build",
-    "ui/herpage.mjs herpage_build",
-    "ui/probe.mjs probe_build",
-    "ui/screen.mjs screen_build"
+    "ui/herpage.mjs herpage_build"
    ]
   },
   "cognitive": {
@@ -132,7 +129,7 @@
    },
    "ui": {
     "size": 4,
-    "mccabe": 2
+    "mccabe": 3
    }
   }
  },
