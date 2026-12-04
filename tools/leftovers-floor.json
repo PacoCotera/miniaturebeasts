@@ -1,0 +1,20 @@
+{
+ "reexport_lines": {
+  "land": 22,
+  "rules": 5
+ },
+ "uncalled_functions": {
+  "land": 20,
+  "main": 1,
+  "render": 1,
+  "state": 4,
+  "ui": 2
+ },
+ "test_only_files": {
+  "land": 1,
+  "ui": 1
+ },
+ "dev_paths": {
+  "data": 1
+ }
+}
