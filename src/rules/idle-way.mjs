@@ -4,16 +4,19 @@ import {
   WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT,
 } from '../data/walk.mjs';
 
+// A way that leans both up or down and to a side: a leg more than twice the other is said alone, else the corner.
+function way_corner(dx, dy, up, side) {
+  if (dx * dx > 4 * dy * dy) return side > 0 ? WAY_E : WAY_W;
+  if (dy * dy > 4 * dx * dx) return up < 0 ? WAY_N : WAY_S;
+  if (up < 0) return side > 0 ? WAY_NE : WAY_NW;
+  return side > 0 ? WAY_SE : WAY_SW;
+}
+
 // The word of a way from the sides it leans: `up` is -1 north, 1 south or 0, `side` is -1 west, 1 east or 0 (the reference's dirWord, once
-// the lean is decided). A leg more than twice the other is said alone when both lean.
+// the lean is decided).
 export function idle_way_pick(dx, dy, up, side) {
   if (up === 0 && side === 0) return WAY_CLOSE;
-  if (up !== 0 && side !== 0) {
-    if (dx * dx > 4 * dy * dy) return side > 0 ? WAY_E : WAY_W;
-    if (dy * dy > 4 * dx * dx) return up < 0 ? WAY_N : WAY_S;
-    if (up < 0) return side > 0 ? WAY_NE : WAY_NW;
-    return side > 0 ? WAY_SE : WAY_SW;
-  }
+  if (up !== 0 && side !== 0) return way_corner(dx, dy, up, side);
   if (up !== 0) return up < 0 ? WAY_N : WAY_S;
   return side > 0 ? WAY_E : WAY_W;
 }

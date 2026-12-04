@@ -35,19 +35,25 @@ export function front_new() {
   return { kind: FRONT_NONE, slot: -1, x: -1, y: -1 };
 }
 
+// The creature standing on tile (x, y) as its place in the place's list, or -1. One that keeps no routine has its own rows (the next species
+// jobs) and is none here.
+function creature_on(pl, x, y) {
+  for (let i = 0; i < pl.cr_n; i++) {
+    if ((SP_FLAGS[pl.cr_sp[i]] & SPF_ROUTINE) !== 0 && pl.cr_x[i] === x && pl.cr_y[i] === y) return i;
+  }
+  return -1;
+}
+
 // The thing on tile (x, y), whatever it is. `out.slot` is its place in the level's list (a bush or a slab) or in the pod list.
 export function front_at(game, lv, x, y, out) {
-  const pl = game_here(game);
   out.kind = FRONT_NONE;
   out.slot = -1;
   out.x = x;
   out.y = y;
   if (x < 0 || y < 0 || x >= lv.grid.w || y >= lv.grid.h) return;
-  for (let i = 0; i < pl.cr_n; i++) {   // the reference's occupant() looks at the creatures before the place's finds
-    if ((SP_FLAGS[pl.cr_sp[i]] & SPF_ROUTINE) === 0) continue;   // one that keeps no routine has its own rows (the next species jobs)
-    if (pl.cr_x[i] === x && pl.cr_y[i] === y) { out.kind = FRONT_LOIKA; out.slot = i; return; }
-  }
-  let slot = level_feat_at(lv, x, y);
+  let slot = creature_on(game_here(game), x, y);   // the reference's occupant() looks at the creatures before the place's finds
+  if (slot >= 0) { out.kind = FRONT_LOIKA; out.slot = slot; return; }
+  slot = level_feat_at(lv, x, y);
   if (slot >= 0) { out.kind = FRONT_BUSH; out.slot = slot; return; }
   slot = slabs_at(game, lv, x, y);
   if (slot >= 0) { out.kind = FRONT_SLAB; out.slot = slot; return; }

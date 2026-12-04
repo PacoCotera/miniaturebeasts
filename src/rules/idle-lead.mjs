@@ -67,24 +67,35 @@ function side_way(side) {
   return side === PLACE_SIDE_W ? WAY_W : WAY_E;
 }
 
-// The nearest side of this place that leads on to a cell of the reach not walked yet. An opening's distance is how far its middle lies
-// along the side from where he stands plus how far he is from the side (kept doubled: the middle may be half a tile). The first opening of
-// the nearest wins a tie.
+// How far he is from the side of the place (N, S, W or E).
+function side_across(game, grid, side) {
+  if (side === PLACE_SIDE_N) return game.y;
+  if (side === PLACE_SIDE_S) return grid.h - game.y;
+  return side === PLACE_SIDE_W ? game.x : grid.w - game.x;
+}
+
+// Whether the opening on `side` leads on to a cell of the reach that he has not walked yet.
+function opening_leads(game, world, start, side) {
+  const next_cell = side_cell(game.cell, side);
+  return next_cell >= 0 && reach_has(world, start, next_cell) && !game.been[next_cell];
+}
+
+// An opening's distance: how far its middle lies along the side from where he stands plus twice how far he is from the side (kept doubled:
+// the middle may be half a tile).
+function opening_score(game, grid, i) {
+  const side = grid.open_side[i];
+  const along_him = side === PLACE_SIDE_N || side === PLACE_SIDE_S ? game.x : game.y;
+  return Math.abs(grid.open_from[i] + grid.open_to[i] - 2 * along_him) + 2 * side_across(game, grid, side);
+}
+
+// The nearest side of this place that leads on to a cell of the reach not walked yet. The first opening of the nearest wins a tie.
 function lead_out(game, world, lv, start) {
-  const grid = lv.grid;
   let way = 0;
   let best = -1;
-  for (let i = 0; i < grid.open_n; i++) {
-    const side = grid.open_side[i];
-    const next_cell = side_cell(game.cell, side);
-    if (next_cell < 0 || !reach_has(world, start, next_cell) || game.been[next_cell]) continue;
-    const along = Math.abs(grid.open_from[i] + grid.open_to[i] - 2 * (side === PLACE_SIDE_N || side === PLACE_SIDE_S ? game.x : game.y));
-    const across = side === PLACE_SIDE_N ? game.y
-      : side === PLACE_SIDE_S ? grid.h - game.y
-      : side === PLACE_SIDE_W ? game.x
-      : grid.w - game.x;
-    const score = along + 2 * across;
-    if (best < 0 || score < best) { best = score; way = side_way(side); }
+  for (let i = 0; i < lv.grid.open_n; i++) {
+    if (!opening_leads(game, world, start, lv.grid.open_side[i])) continue;
+    const score = opening_score(game, lv.grid, i);
+    if (best < 0 || score < best) { best = score; way = side_way(lv.grid.open_side[i]); }
   }
   return way;
 }
@@ -96,6 +107,20 @@ function lead_pods(game, world) {
   return found;
 }
 
+// Whether the lead made after the first Call here still stands: the place, the Calls and the pods lying and carried are as they were.
+function lead_kept(game, pods) {
+  const made_here = game.lead_way !== 0 && game.lead_cell === game.cell && game.lead_calls === game.calls;
+  return made_here && game.lead_pods === pods && game.lead_held === game.hold.pod_n;
+}
+
+// The lead made now: a buried pod's beat first (the reference's leadWay puts it first), else a take, else the nearest opening on.
+function lead_made(game, world, lv, start) {
+  const beat = beat_way(game, world);
+  if (beat !== 0) return beat;
+  const take = lead_take(game, world, start);
+  return take !== 0 ? take : lead_out(game, world, lv, start);
+}
+
 // The lead from where he stands, as a way (WAY_ code), or 0 for none. w is the places he may walk to (null: the one place alone, no lead).
 // The first lead made after a Call is kept for the place and the Call while the pods lying and carried stay as they were, wherever he walks
 // in the place meanwhile: it points where it did when it was made.
@@ -104,11 +129,8 @@ export function idle_lead(game, world, lv) {
   const start = realm_start_index(world.realm, game.start_cell);
   if (start < 0 || lead_finds(game, world, game.cell) > 0) return 0;
   const pods = lead_pods(game, world);
-  const kept = game.lead_way !== 0 && game.lead_cell === game.cell && game.lead_calls === game.calls;
-  if (kept && game.lead_pods === pods && game.lead_held === game.hold.pod_n) return game.lead_way;
-  const beat = beat_way(game, world);   // a buried pod's beat leads before anything else (the reference's leadWay puts it first)
-  const take = beat !== 0 ? beat : lead_take(game, world, start);
-  const way = take !== 0 ? take : lead_out(game, world, lv, start);
+  if (lead_kept(game, pods)) return game.lead_way;
+  const way = lead_made(game, world, lv, start);
   game_set_lead(game, game.cell, game.calls, pods, game.hold.pod_n, way);
   return way;
 }

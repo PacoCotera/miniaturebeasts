@@ -19,24 +19,30 @@ function across_y(lb, dir, y) {
   return dir === DIR_DOWN ? 0 : dir === DIR_UP ? lb.grid.h - 1 : y;
 }
 
+// Whether pair `k` of the tiles along the side walks on both sides: the west cell's last column (or the north cell's last row) against the
+// east cell's first (or the south's).
+function side_pair_walks(west, east, sideways, k) {
+  const from_tile = sideways ? k * west.grid.w + west.grid.w - 1 : (west.grid.h - 1) * west.grid.w + k;
+  const to_tile = sideways ? k * east.grid.w : k;
+  return tiles_walk(west, from_tile, east, to_tile);
+}
+
 // Does the side between `la` and `lb` open? dir is the way from la to lb. Open where a run of two or more neighbouring pairs of tiles walk
 // on both sides.
 export function edge_side_open(la, lb, dir) {
-  const west = dir === DIR_RIGHT || dir === DIR_DOWN ? la : lb;     // the west cell (or the north one) comes first
-  const east = dir === DIR_RIGHT || dir === DIR_DOWN ? lb : la;
+  const west_first = dir === DIR_RIGHT || dir === DIR_DOWN;   // the west cell (or the north one) comes first
+  const west = west_first ? la : lb;
+  const east = west_first ? lb : la;
   const sideways = dir === DIR_RIGHT || dir === DIR_LEFT;
   const len = sideways ? west.grid.h : west.grid.w;
   let run = 0;
   for (let k = 0; k <= len; k++) {
-    let pair = 0;
-    if (k < len) {
-      const from_tile = sideways ? k * west.grid.w + west.grid.w - 1 : (west.grid.h - 1) * west.grid.w + k;
-      const to_tile = sideways ? k * east.grid.w : k;
-      pair = tiles_walk(west, from_tile, east, to_tile);
+    if (k < len && side_pair_walks(west, east, sideways, k)) {
+      run += 1;
+    } else {
+      if (run >= 2) return 1;
+      run = 0;
     }
-    if (pair) { run += 1; continue; }
-    if (run >= 2) return 1;
-    run = 0;
   }
   return 0;
 }
