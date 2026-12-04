@@ -1,7 +1,7 @@
 {
  "src": {
   "long_units": {
-   "count": 13,
+   "count": 7,
    "offenders": [
     "land/ctx-fields.mjs land_tile_field",
     "land/decor.mjs land_decor_make",
@@ -9,17 +9,11 @@
     "land/realm-shape.mjs spine_axis",
     "land/region-comp.mjs comps_flood",
     "land/simplex.mjs single",
-    "rules/creatures.mjs path_step_toward",
-    "rules/end.mjs end_run",
-    "rules/finds.mjs finds_confirm",
-    "rules/haunts.mjs haunts_night",
-    "rules/sites.mjs sites_of",
-    "rules/status.mjs status_fill",
     "ui/herpage.mjs herpage_build"
    ]
   },
   "cognitive": {
-   "count": 51,
+   "count": 30,
    "offenders": {
     "land/biome.mjs land_slot_biomes": "",
     "land/decor-decals.mjs ground_decals": "",
@@ -50,28 +44,7 @@
     "land/region-starts.mjs glow_of": "",
     "land/window-shore.mjs land_win_coast": "",
     "land/window-split.mjs ford_across": "",
-    "land/window-trails-cell.mjs bend_find": "",
-    "rules/call-next.mjs call_next_door": "",
-    "rules/creatures.mjs path_step_toward": "",
-    "rules/dock-return.mjs dock_take_returned": "",
-    "rules/edge.mjs edge_side_open": "",
-    "rules/finds.mjs finds_confirm": "",
-    "rules/finds.mjs finds_way_of": "",
-    "rules/haunts.mjs haunts_night": "",
-    "rules/idle-lead.mjs lead_out": "",
-    "rules/idle-way.mjs idle_way_of": "",
-    "rules/landing.mjs search": "",
-    "rules/lines.mjs line_cells": "",
-    "rules/night.mjs night_fall": "",
-    "rules/pods.mjs pods_settle": "",
-    "rules/prints.mjs print_mark": "",
-    "rules/roam.mjs roam_turn": "",
-    "rules/seen.mjs seen_call_lift": "",
-    "rules/seen.mjs seen_round_div_sqrt": "",
-    "rules/sites.mjs has_spots": "",
-    "rules/sites.mjs sites_field": "",
-    "rules/sites.mjs sites_of": "",
-    "rules/walk.mjs block_message": ""
+    "land/window-trails-cell.mjs bend_find": ""
    }
   },
   "scores": {
@@ -97,9 +70,9 @@
     "mccabe": 2
    },
    "rules": {
-    "size": 4,
+    "size": 5,
     "mccabe": 1,
-    "worst_mccabe": 2.5
+    "worst_mccabe": 2.1
    },
    "state": {
     "size": 4,
