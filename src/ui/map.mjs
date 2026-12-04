@@ -1,7 +1,8 @@
 // The map screen opened from the field's menu (in a place at the reach, on the reach view at the whole land): its own state (open, which
 // size, where the cursor is) and its bottom line. The picture is
 // render/map.mjs's, drawn into the view; nothing here changes the game, spends light or is saved.
-// The pad moves the cursor one place; Call changes between the reach and the whole land; back closes the map back to the field.
+// The pad moves the cursor one place; Call changes between the reach and the whole land; back closes the map back to the field. Holding
+// Call steps the layers, which main.mjs's hold does on every screen that draws the map (ui/map-layers.mjs).
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_BACK } from '../data/codes.mjs';
 import { MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAPCARD_LINES } from '../data/map.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H } from '../data/mapfile.mjs';
@@ -11,10 +12,11 @@ import { map_reach_has } from '../render/map.mjs';
 import { screen_line_set, message_lines_show } from './screen.mjs';
 import { map_card_lines } from './map-card.mjs';
 import { type_clean } from './type.mjs';
+import { map_layers, map_layers_forms } from './map-layers.mjs';
 
 // open, the size shown, and the cursor: the realm cell of the place the pad has chosen (it is no part of the game and not saved)
 const st = { open: 0, size: MAP_SIZE_REACH, cursor: -1 };
-const ask = { size: MAP_SIZE_REACH, cursor: -1, bump: 0 };
+const ask = { size: MAP_SIZE_REACH, cursor: -1, bump: 0, layers: 0 };
 const card = [];   // the lines of the card under the cursor
 const PAD = [];   // the places across and down one press of the pad moves the cursor, by action
 PAD[ACT_UP] = [0, -1];
@@ -36,11 +38,12 @@ export function map_cursor() {
   return st.open === 1 ? st.cursor : -1;
 }
 
-// What the screen asks of the map's draw (render/map.mjs map_draw), one record filled for each draw. bump: the pixels the pawn's jitter has
-// moved him across, from the effects (main-fx.mjs).
+// What the screen asks of the map's draw (render/map.mjs map_draw), one record filled for each draw: the layers are the same on the three
+// screens that draw the map (ui/map-layers.mjs). bump: the pixels the pawn's jitter has moved him across, from the effects (main-fx.mjs).
 export function map_ask(bump) {
   ask.size = map_size();
   ask.cursor = map_cursor();
+  ask.layers = map_layers();
   ask.bump = bump;
   return ask;
 }
@@ -82,7 +85,7 @@ export function map_card_show(loaded, game) {
   message_lines_show(card.map(type_clean), -1, 0);
 }
 
-// The bottom line while the map is up: back closes it, Call says what it changes to.
+// The bottom line while the map is up: back closes it, the state of the layers and what Call changes to, then the hold's hint.
 export function map_line_show() {
-  screen_line_set('', WORD_MAP_CLOSE, false, [st.size === MAP_SIZE_REACH ? WORD_MAP_CALL_WHOLE : WORD_MAP_CALL_CLOSER]);
+  screen_line_set('', WORD_MAP_CLOSE, false, map_layers_forms(st.size === MAP_SIZE_REACH ? WORD_MAP_CALL_WHOLE : WORD_MAP_CALL_CLOSER));
 }

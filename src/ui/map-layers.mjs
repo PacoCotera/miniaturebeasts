@@ -1,0 +1,35 @@
+// The map's layer switch (docs/map.md, step 3L): which of the four states the marks are in, and the words that name it on the bottom line.
+// The state is the screen's: it lives while the page lives, the map opening does not reset it, and nothing here is saved or reaches the
+// rules. It has its own module because the map's own (ui/map.mjs) draws the menu's line through ui/screen.mjs, which has to name the state
+// on the start map and the reach view too.
+import { MAP_SHOW } from '../data/map.mjs';
+import { WORD_LAYER_STATE, WORD_LAYER_HOLD, WORD_LAYER_HOLD_SHORT } from '../data/map-words.mjs';
+import { MID } from './text.mjs';
+
+let state = 0;   // the index into MAP_SHOW: All marks first
+
+// The bits of the groups the marks are drawn in, for the drawer (render/map.mjs).
+export function map_layers() {
+  return MAP_SHOW[state];
+}
+
+// Holding Call steps to the next state, and from the last to the first.
+export function map_hold() {
+  state = (state + 1) % MAP_SHOW.length;
+}
+
+// The menu's Map line, longest first: the state, what Call does here (`call`, empty where the line says none), the key as "hold Call ·
+// layers" and as "hold · layers"; then the state with the key, then the state alone.
+export function map_layers_forms(call) {
+  const name = WORD_LAYER_STATE[state];
+  const tails = [name + MID + WORD_LAYER_HOLD, name + MID + WORD_LAYER_HOLD_SHORT, name];
+  if (call === '') return tails;
+  return [name + MID + call + MID + WORD_LAYER_HOLD, name + MID + call + MID + WORD_LAYER_HOLD_SHORT, tails[0], name];
+}
+
+// The line of the start map and the reach view, which say things of their own (the place, the storm, what lies ahead): each of their
+// forms, longest first, with the state's words after it, as many of them as fit; then the forms as they are.
+export function map_layers_join(forms) {
+  const tails = map_layers_forms('');
+  return forms.flatMap((form) => tails.map((tail) => form + MID + tail)).concat(forms);
+}

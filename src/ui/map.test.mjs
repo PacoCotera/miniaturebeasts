@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_BACK } from '../data/codes.mjs';
-import { MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAPCARD_ROOM } from '../data/map.mjs';
+import { MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAPCARD_ROOM, MAP_SHOW } from '../data/map.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_H } from '../data/mapfile.mjs';
 import { land_make } from '../render/map-fixture.test.mjs';
 import { screens_fixture, said_since } from './screens-fixture.mjs';
@@ -57,12 +57,12 @@ test('opened from the reach view the map is the whole land, cursor on his place;
   assert.equal(map_size(), MAP_SIZE_REACH, 'closed, the reach view is the reach');
 });
 
-test('what the draw is asked: the size, the cursor and the bump, the cursor and the size as the screen has them', () => {
+test('what the draw is asked: the size, the cursor, the layers and the bump, as the screen has them', () => {
   const game = game_at(8, 10, 2, 9, 11);
-  assert.deepEqual({ ...map_ask(1) }, { size: MAP_SIZE_REACH, cursor: -1, bump: 1 }, 'no map open');
+  assert.deepEqual({ ...map_ask(1) }, { size: MAP_SIZE_REACH, cursor: -1, bump: 1, layers: MAP_SHOW[0] }, 'no map open');
   map_open(game);
   map_key(game, ACT_CALL);
-  assert.deepEqual({ ...map_ask(-1) }, { size: MAP_SIZE_WHOLE, cursor: cell_of(9, 11), bump: -1 });
+  assert.deepEqual({ ...map_ask(-1) }, { size: MAP_SIZE_WHOLE, cursor: cell_of(9, 11), bump: -1, layers: MAP_SHOW[0] });
   map_key(game, ACT_BACK);
 });
 
