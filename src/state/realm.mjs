@@ -1,4 +1,4 @@
-// The queries the rules ask of the realm record (store/realm.mjs realm_load fills it from baked/realm.json).
+// The queries the rules ask of the realm record (store/realm.mjs realm_load fills it from the seed's realm.bin).
 // Pure; the rules never change the realm.
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';

@@ -12,6 +12,7 @@ import { place_json_bytes } from '../../tools/place-pack.mjs';
 import { tiles_load } from '../store/tiles.mjs';
 import { PACK_OK } from '../store/pack.mjs';
 import { creatures_load, CREATURES_OK } from '../store/creatures.mjs';
+import { manifest_record } from '../store/seed-hand.test.mjs';
 import { PLACE_MAX_W, PLACE_MAX_H, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
 import {
   SITE_MAX, FAM_SWEEPS, FAM_TREES, FAM_ROCKS, FAM_REEDS, SITE_REED, SITE_SHORE, SITE_SWEEP, SITE_GROVE, SITE_OUTCROP, SITE_LAND,
@@ -320,7 +321,7 @@ test('walkable: the reference\'s own place (seed 1, cell 29, baked g7-45-41) kee
   const place = place_new();
   const viewed = place_view(place_json_bytes(json('../../baked/places/g7-45-41.json')), place);
   assert.equal(viewed, PLACE_VIEW_OK);
-  const made = creatures_load(place, TILES.set, json('../../baked/creatures.json'));
+  const made = creatures_load(place, TILES.set, manifest_record(json('../../baked/creatures.json')));
   assert.equal(made.err, CREATURES_OK);
   const lv = level_make(place, WALK.blocked);
   lv.cw = made.cw;

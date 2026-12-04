@@ -9,7 +9,8 @@ import { place_new, place_view, PLACE_VIEW_OK } from '../src/store/place.mjs';
 import { place_json_bytes } from '../tools/place-pack.mjs';
 import { tile_set } from './set-files.mjs';
 import { level_make } from '../src/store/level.mjs';
-import { creatures_load, CREATURES_OK } from '../src/store/creatures.mjs';
+import { creatures_load, manifest_load, CREATURES_OK } from '../src/store/creatures.mjs';
+import { manifest_json_bytes } from '../tools/seed-pack.mjs';
 import { sites_walkable } from '../src/rules/sites.mjs';
 import { doings_new, haunts_doings, haunts_on } from '../src/rules/haunts.mjs';
 import { SITE_REED, SITE_SHORE, SITE_SWEEP, SITE_GROVE, SITE_OUTCROP, SITE_LAND } from '../src/data/creatures.mjs';
@@ -25,9 +26,9 @@ const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const rec = json(file);
 const place = place_new();
 const tiles = tile_set();
-const cr_file = json(join(HERE, '..', 'baked', 'creatures.json'));
+const manifest = manifest_load(manifest_json_bytes(json(join(HERE, '..', 'baked', 'creatures.json')))).manifest;
 if (place_view(place_json_bytes(rec), place) !== PLACE_VIEW_OK) { console.error('a baked file is not whole'); process.exit(2); }
-const made = creatures_load(place, tiles, cr_file);
+const made = creatures_load(place, tiles, manifest);
 if (made.err !== CREATURES_OK) { console.error('creatures: error ' + made.err); process.exit(2); }
 const cw = made.cw;
 const lv = level_make(place, tiles.blocked);

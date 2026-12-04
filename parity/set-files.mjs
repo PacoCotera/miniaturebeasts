@@ -1,8 +1,9 @@
 // Reads the files of a set from disk for the node scripts: what the page fetches, in the shape store/set.mjs takes (the places as the bytes of
-// their records). An older set holds JSON place files only: the bridge (tools/place-pack.mjs) makes their records.
+// their records). An older set holds JSON files only: the bridges (tools/place-pack.mjs, tools/seed-pack.mjs) make their records.
 //   set_files(seed)   the new game's set for seed 1 (baked/), the baked/seeds/<seed>/ set for any other
 import { readFileSync } from 'node:fs';
 import { place_json_bytes } from '../tools/place-pack.mjs';
+import { realm_json_bytes, manifest_json_bytes } from '../tools/seed-pack.mjs';
 import { SET_NEW_SEED, SET_NEW_PLACES } from '../src/data/sets.mjs';
 import { tiles_load } from '../src/store/tiles.mjs';
 import { place_new, place_view, PLACE_VIEW_OK } from '../src/store/place.mjs';
@@ -32,7 +33,8 @@ export function set_files(seed) {
   const ids = seed === SET_NEW_SEED ? SET_NEW_PLACES : json(dir + 'index.json').places;
   const tiles = tile_set();
   return {
-    realm: json(dir + 'realm.json'), creatures: json(dir + 'creatures.json'), places: ids.map((id) => place_json_bytes(json(dir + 'places/' + id + '.json'))),
+    realm: realm_json_bytes(json(dir + 'realm.json')), creatures: manifest_json_bytes(json(dir + 'creatures.json')),
+    places: ids.map((id) => place_json_bytes(json(dir + 'places/' + id + '.json'))),
     blocked: tiles.blocked, tiles,
   };
 }

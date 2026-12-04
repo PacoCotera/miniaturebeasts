@@ -13,6 +13,7 @@ import { place_json_bytes } from '../../tools/place-pack.mjs';
 import { tiles_load } from '../store/tiles.mjs';
 import { PACK_OK } from '../store/pack.mjs';
 import { creatures_load, CREATURES_OK } from '../store/creatures.mjs';
+import { manifest_record } from '../store/seed-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import {
   SITE_REED, SITE_SHORE, SITE_SWEEP, SITE_GROVE, SITE_OUTCROP, SITE_LAND, SLOT_WATER, SLOT_GRASS, SLOT_THIRD, SLOT_BED, SLOT_N, NO_SITE, HAUNT_GAP, TILE_KEY, STAND_RING,
@@ -29,7 +30,7 @@ function place_of(file) {
   const tiles = tiles_load(new Uint8Array(readFileSync(here('../../baked/pack/tiles.pack'))));
   assert.equal(viewed, PLACE_VIEW_OK);
   assert.equal(tiles.err, PACK_OK);
-  const made = creatures_load(place, tiles.set, json('../../baked/creatures.json'));
+  const made = creatures_load(place, tiles.set, manifest_record(json('../../baked/creatures.json')));
   assert.equal(made.err, CREATURES_OK);
   const lv = level_make(place, tiles.set.blocked);
   lv.cw = made.cw;

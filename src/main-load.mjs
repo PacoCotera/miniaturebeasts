@@ -299,8 +299,8 @@ export async function set_fetch(loaded, seed) {
   let got = null;
   try {
     got = await Promise.all([
-      platform_fetch_json(dir + 'realm.json'), platform_fetch_json(dir + 'creatures.json'), platform_fetch_json(dir + 'stones.json'),
-      platform_fetch_json(dir + 'roam.json'), platform_fetch(dir + 'map.bin'),
+      platform_fetch(dir + 'realm.bin'), platform_fetch(dir + 'manifest.bin'), platform_fetch(dir + 'stones.bin'),
+      platform_fetch(dir + 'roam.bin'), platform_fetch(dir + 'map.bin'),
     ]);
   } catch (error) { return { fail: load_failure(LOAD_ERR_FILE, LOAD_PART_PLACES, 0, error.message), set: null }; }
   const [realm, creatures, stones, roam, map] = got;

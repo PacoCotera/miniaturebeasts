@@ -100,7 +100,7 @@ function one(label) {
   const built = set_build(files);
   if (built.err !== SET_OK) return { label, error: 'set ' + built.err + ' ' + built.what };
   const w = built.world;
-  const known = new Set(Object.keys(files.creatures.places).map((id) => files.creatures.places[id].cell));
+  const known = new Set(Array.from(built.has.keys()).filter((cell) => built.has[cell] === 1));
   const cells = marked_cells(w.realm, cells_of_save(converted.record), known);
   const ref = JSON.parse(page_from_save(file).run(ref_run(cells.order)));
   const g = game_new();

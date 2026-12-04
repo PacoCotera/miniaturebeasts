@@ -6,7 +6,8 @@ import { dice_stream_new, dice_stream_next } from './dice.mjs';
 import { game_new, game_set_world } from '../state/game.mjs';
 import { weather_mark, weather_keep, weather_marks_clear } from '../state/weather.mjs';
 import { world_new } from '../state/world.mjs';
-import { stones_far_put } from '../state/stones.mjs';
+import { stones_load } from '../store/stones.mjs';
+import { stones_bytes } from '../store/seed-hand.test.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 
 // A realm of passable land with a lake at cell 12, three cells with 2, 1 and 0 stones.
@@ -16,8 +17,10 @@ function game_make() {
   realm.pass[12] = 0;
   realm.pass[13] = 0;
   const w = world_new(realm);
-  stones_far_put(w.stones, { cell: 5, w: 28, h: 32, sides: [0, 0, 0, 0], by: [], fits: [[[0, 3, 3, 0], [1, 4, 4, 0]]] });
-  stones_far_put(w.stones, { cell: 9, w: 28, h: 32, sides: [0, 0, 0, 0], by: [], fits: [[[0, 3, 3, 0]]] });
+  stones_load(w.stones, stones_bytes({ seed: 1, cells: [
+    { cell: 5, w: 28, h: 32, sides: [0, 0, 0, 0], by: [], fits: [[[0, 3, 3, 0], [1, 4, 4, 0]]] },
+    { cell: 9, w: 28, h: 32, sides: [0, 0, 0, 0], by: [], fits: [[[0, 3, 3, 0]]] },
+  ] }));
   const g = game_new();
   game_set_world(g, w);
   return g;

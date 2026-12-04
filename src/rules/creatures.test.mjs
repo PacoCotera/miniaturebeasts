@@ -21,6 +21,7 @@ import { place_json_bytes } from '../../tools/place-pack.mjs';
 import { tiles_load } from '../store/tiles.mjs';
 import { PACK_OK } from '../store/pack.mjs';
 import { creatures_load, CREATURES_OK } from '../store/creatures.mjs';
+import { manifest_record } from '../store/seed-hand.test.mjs';
 import { sites_new } from '../state/sites.mjs';
 import { level_make } from '../store/level.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
@@ -62,7 +63,7 @@ function place_world() {
   const tiles = tiles_load(new Uint8Array(readFileSync(here('../../baked/pack/tiles.pack'))));
   assert.equal(viewed, PLACE_VIEW_OK);
   assert.equal(tiles.err, PACK_OK);
-  const made = creatures_load(place, tiles.set, json('../../baked/creatures.json'));
+  const made = creatures_load(place, tiles.set, manifest_record(json('../../baked/creatures.json')));
   assert.equal(made.err, CREATURES_OK);
   const lv = level_make(place, tiles.set.blocked);
   lv.cw = made.cw;

@@ -12,7 +12,6 @@ export const WARM_NEAR_SHIFT = 30;
 // sides is the most a place has fits for).
 export const STONES_FIT_SETS = 16;
 export const STONES_MAX = 1280;
-export const STONES_FORMAT = 1;
 
 // The ground kinds fruit is pressed on as a stone (the reference's T.CWALL and T.FACE; the trunk, T_TRUNK in data/walk.mjs, is the tree).
 export const T_CWALL = 11;

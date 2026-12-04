@@ -14,6 +14,7 @@ import { HOW_NIGHT } from '../src/data/night.mjs';
 import { CHECK_OFFER, CHECK_TAKE_HER, CHECK_ONE_SLEEPER } from '../src/data/codes.mjs';
 import { TILE_KEY, ST_IDLE, NO_FLIGHT } from '../src/data/creatures.mjs';
 import { realm_load } from '../src/store/realm.mjs';
+import { realm_json_bytes } from '../tools/seed-pack.mjs';
 import { world_new, world_add } from '../src/state/world.mjs';
 import { game_set_out, game_set_cell, game_set_phase, game_set_entered, game_set_exp_in } from '../src/state/game.mjs';
 import { hold_set_mat } from '../src/state/hold.mjs';
@@ -121,7 +122,7 @@ for (const path of replays) {
     if (ground().length < before_pods && cargo().length === before_cargo) tally.woke += 1;
   });
   if (doc.end) {   // step 7: the walk ends where it began, by the page's own menu: the hold as the reference had it, then what End does with it
-    const w = world_new(realm_load(json(here('../baked/realm.json'))).realm);
+    const w = world_new(realm_load(realm_json_bytes(json(here('../baked/realm.json')))).realm);
     world_add(w, doc.cell, lv);
     game_set_out(g, doc.cell, 2);   // the first tier's range
     game_set_cell(g, doc.cell, doc.cell);

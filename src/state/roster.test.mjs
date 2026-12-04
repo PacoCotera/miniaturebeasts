@@ -3,8 +3,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { roster_new, roster_set, roster_write, roster_move, roster_cave, roster_from_realm } from './roster.mjs';
 import { roam_new, roam_load, ROAM_OK, ROAM_ERR_FORMAT, ROAM_ERR_SIZE } from '../store/roam.mjs';
+import { roam_bytes } from '../store/seed-hand.test.mjs';
 import { save_new } from '../store/save/record.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
+import { ROAM_T_CREATURES, ROAM_FIELDS } from '../data/seed-file.mjs';
+import { PACK_HEADER, PACK_ENTRY, PACK_E_N } from '../data/pack-file.mjs';
 
 test('the list goes out to the record and comes back, field by field', () => {
   const r = roster_new();
@@ -34,13 +37,19 @@ test('a roam file puts edges, the gate and the new game\'s list in the realm; no
   roam_new(realm);
   assert.equal(roam_load(realm, null), ROAM_OK);
   assert.equal(realm.edge[5], 255);
-  const rec = { format: 1, gate: 184, edge: new Array(2 * MAP_CELLS).fill(0), cr: [[1, 0, 16, 0, 80, 0, 0], [2, 1, 18, 1, 47, 3, 1]] };
-  assert.equal(roam_load(realm, rec), ROAM_OK);
+  const bytes = roam_bytes({ seed: 9, gate: 184, edge: new Array(2 * MAP_CELLS).fill(0), cr: [[1, 0, 16, 0, 80, 0, 0], [2, 1, 18, 1, 47, 3, 1]] });
+  assert.equal(roam_load(realm, bytes), ROAM_OK);
   assert.equal(realm.gate, 184);
+  assert.equal(realm.edge[5], 0);
   const r = roster_new();
   roster_from_realm(r, realm);
   assert.deepEqual([r.n, r.id[1], r.sp[1], r.cell[1], r.cv[1], r.b[1], r.s[1], r.young[1]], [2, 2, 1, 18, 1, 47, 3, 1]);
-  assert.equal(roam_load(realm, { ...rec, format: 2 }), ROAM_ERR_FORMAT);
-  assert.equal(roam_load(realm, { ...rec, edge: [0] }), ROAM_ERR_SIZE);
-  assert.equal(roam_load(realm, { ...rec, cr: [[1, 2]] }), ROAM_ERR_SIZE);
+  assert.equal(roam_load(realm, bytes.subarray(0, bytes.length - 4)), ROAM_ERR_FORMAT);
+  assert.equal(roam_load(realm, new Uint8Array(64)), ROAM_ERR_FORMAT);
+});
+
+test('a roam file whose creature table is not whole rows is refused', () => {
+  const bytes = roam_bytes({ seed: 9, gate: 184, edge: new Array(2 * MAP_CELLS).fill(0), cr: [[1, 0, 16, 0, 80, 0, 0]] });
+  new Uint32Array(bytes.buffer, PACK_HEADER + PACK_ENTRY * ROAM_T_CREATURES + PACK_E_N, 1)[0] = ROAM_FIELDS - 1;
+  assert.equal(roam_load({}, bytes), ROAM_ERR_SIZE);
 });

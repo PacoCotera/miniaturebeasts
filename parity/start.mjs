@@ -5,7 +5,8 @@ import { place_new, place_view, PLACE_VIEW_OK } from '../src/store/place.mjs';
 import { place_json_bytes } from '../tools/place-pack.mjs';
 import { tile_set } from './set-files.mjs';
 import { level_make } from '../src/store/level.mjs';
-import { creatures_load, creatures_ranks, CREATURES_OK } from '../src/store/creatures.mjs';
+import { creatures_load, creatures_ranks, manifest_load, CREATURES_OK } from '../src/store/creatures.mjs';
+import { realm_json_bytes, manifest_json_bytes } from '../tools/seed-pack.mjs';
 import { realm_load, REALM_OK } from '../src/store/realm.mjs';
 import { world_new, world_add } from '../src/state/world.mjs';
 import { game_new, game_set_pos, game_set_facing, game_light_spend } from '../src/state/game.mjs';
@@ -63,7 +64,7 @@ export function start_recorded_place(file) {
 
 // The wild Loikas of the place from the tracked manifest (baked/creatures.json): { cw, everyone }. Exits 2 when it is not whole.
 export function start_creatures(place, file) {
-  const made = creatures_load(place, tile_set(), json(BAKED + 'creatures.json'));
+  const made = creatures_load(place, tile_set(), manifest_load(manifest_json_bytes(json(BAKED + 'creatures.json'))).manifest);
   if (made.err !== CREATURES_OK) { console.error('a baked file is not whole: ' + file); process.exit(2); }
   return { cw: made.cw, everyone: Array.from(made.cw.loika_id.slice(0, made.cw.loika_n)) };
 }
@@ -72,7 +73,9 @@ export function start_creatures(place, file) {
 export function start_names(r, seed) {
   const list = json(new URL('fixtures/loika-ids-s1.json', import.meta.url).pathname);
   if (seed !== list.seed) throw new Error('no list of the realm\'s Loikas for seed ' + seed + ': parity/make-ranks-s1.mjs makes seed 1\'s');
-  creatures_ranks({ places: { all: { loika: list.ids } } }, r.loika_rank);   // the whole realm's ranks: the tracked baked/creatures.json holds only the baked places' ten
+  // the whole realm's ranks: the tracked baked/creatures.json holds only the baked places' ten, so the list is one place's of a manifest made here
+  const everyone = manifest_json_bytes({ seed, places: { all: { cell: 0, ways: [], loika: list.ids } } });
+  creatures_ranks(manifest_load(everyone).manifest, r.loika_rank);
   names_order(seed, r.name_order);
 }
 
@@ -111,7 +114,7 @@ export function start_walk(g, doc, lv) {
 
 // The world of a replay's chain of cells: the realm and each cell's baked place.
 export function start_world(chain) {
-  const realm = realm_load(json(BAKED + 'realm.json'));
+  const realm = realm_load(realm_json_bytes(json(BAKED + 'realm.json')));
   const blocked = tile_set().blocked;
   if (realm.err !== REALM_OK) throw new Error('a baked file is not whole');
   const place_of = {};

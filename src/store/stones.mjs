@@ -1,20 +1,19 @@
-// The reader of a seed's baked stones (tools/bake-stones.mjs): the parsed stones.json into the record of state/stones.mjs, once, when the
-// realm is read. The bytes come in from the caller; a file that is not whole comes back as an error code, never a throw. A seed with no
-// file (null) has no far stones: the warm choice then reads the places the game holds only.
+// The reader of a seed's stones.bin (a pack, docs/place-format-2.md 'The seed's other files'; land/seed-pack.mjs writes it): its tables
+// become the record of state/stones.mjs, once, when the realm is read, as views of the file's bytes (which stay alive with the record).
+// The bytes come in from the caller; a file that is not whole comes back as an error code, never a throw. A seed with no file (null) has
+// no far stones: the warm choice then reads the places the game holds only.
 import { MAP_CELLS } from '../data/expedition.mjs';
-import { STONES_FORMAT, STONES_FIT_SETS, STONES_MAX } from '../data/stones.mjs';
+import { STONES_FIT_SETS, STONES_MAX } from '../data/stones.mjs';
 import { PACK_STONES } from '../data/pack-file.mjs';
 import {
   STONES_T_HAS, STONES_T_W, STONES_T_H, STONES_T_SIDES, STONES_T_BY, STONES_T_FIT_N, STONES_T_FIRST, STONES_T_ID, STONES_T_X, STONES_T_Y,
   STONES_T_CH, STONES_TABLES,
 } from '../data/seed-file.mjs';
 import { pack_new, pack_open_n, pack_table, pack_table_of, PACK_OK } from './pack.mjs';
-import { stones_far_put } from '../state/stones.mjs';
 
 export const STONES_OK = 0;
-export const STONES_ERR_FORMAT = 1;
-export const STONES_ERR_CELL = 2;
-export const STONES_ERR_SIZE = 3;
+export const STONES_ERR_FORMAT = 1;   // not a stones pack
+export const STONES_ERR_SIZE = 2;     // a table is not the length the game is built for, or a fit starts past the last stone
 
 // The tables a stones pack holds a thing a cell has of: the record's field, the table's number, how many numbers a cell has.
 const CELL_TABLES = [
@@ -36,26 +35,14 @@ function stones_tables(pack) {
   return tables.first.every((at) => at <= stone_numbers.length) ? tables : null;
 }
 
-// bytes: the seed's stones.bin, or null for none. stones: the record to fill (state/stones.mjs stones_new): its tables become views of
-// the file's bytes. Returns STONES_OK or the code it failed with.
-export function stones_load_pack(stones, bytes) {
+// bytes: the seed's stones.bin, or null for none. stones: the record to fill (state/stones.mjs stones_new). This is the one writer of the
+// record. Returns STONES_OK or the code it failed with.
+export function stones_load(stones, bytes) {
   if (bytes === null || bytes === undefined) return STONES_OK;
   const pack = pack_new();
   if (pack_open_n(bytes, PACK_STONES, STONES_TABLES, pack) !== PACK_OK) return STONES_ERR_FORMAT;
   const tables = stones_tables(pack);
   if (tables === null) return STONES_ERR_SIZE;
   Object.assign(stones, tables, { n: tables.id.length });
-  return STONES_OK;
-}
-
-// rec: the parsed JSON, or null. s: the record to fill (state/stones.mjs stones_new). Returns STONES_OK or the code it failed with.
-export function stones_load(stones, rec) {
-  if (rec === null || rec === undefined) return STONES_OK;
-  if (rec.format !== STONES_FORMAT) return STONES_ERR_FORMAT;
-  for (let i = 0; i < rec.cells.length; i++) {
-    const cell = rec.cells[i];
-    if (cell.cell < 0 || cell.cell >= MAP_CELLS || cell.sides.length !== 4) return STONES_ERR_CELL;
-    if (stones_far_put(stones, cell) === 0) return STONES_ERR_SIZE;
-  }
   return STONES_OK;
 }

@@ -6,6 +6,7 @@ import { place_json_bytes } from '../tools/place-pack.mjs';
 import { tile_set } from './set-files.mjs';
 import { level_make } from '../src/store/level.mjs';
 import { realm_load, REALM_OK } from '../src/store/realm.mjs';
+import { realm_json_bytes } from '../tools/seed-pack.mjs';
 import { world_new, world_add } from '../src/state/world.mjs';
 import { game_new } from '../src/state/game.mjs';
 import { restore_load } from '../src/state/restore.mjs';
@@ -25,7 +26,7 @@ const PLACES = ['g7-35-52', 'g7-36-52', 'g7-37-52', 'g7-35-53'];   // cells 195,
 
 // The world of the replay's four places.
 export function world_of_chain() {
-  const realm = realm_load(json(ROOT + 'realm.json'));
+  const realm = realm_load(realm_json_bytes(json(ROOT + 'realm.json')));
   const walk = { blocked: tile_set().blocked };
   if (realm.err !== REALM_OK) throw new Error('a baked file is not whole');
   const w = world_new(realm.realm);

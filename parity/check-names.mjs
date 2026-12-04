@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { makePage } from './ref-plain.mjs';
 import { names_order, names_free } from '../src/rules/loika-names.mjs';
 import { night_new, night_met_add } from '../src/state/night.mjs';
-import { creatures_ranks } from '../src/store/creatures.mjs';
+import { creatures_ranks, manifest_load } from '../src/store/creatures.mjs';
+import { manifest_json_bytes } from '../tools/seed-pack.mjs';
 import { loika_name } from '../src/data/loika-names.mjs';
 import { ID_MAX, MET_MAX } from '../src/data/night.mjs';
 import { LOIKA_NAME_COUNT } from '../src/data/loika-names.mjs';
@@ -49,9 +50,10 @@ let wrong = 0;
 const rows = [];
 const beside = [];
 for (const seed of seeds) {
-  const manifest = JSON.parse(readFileSync(join(LAND, String(seed), 'creatures.json'), 'utf8'));
+  const baked = JSON.parse(readFileSync(join(LAND, String(seed), 'creatures.json'), 'utf8'));
+  const manifest = manifest_load(manifest_json_bytes(baked)).manifest;
   const ids = [];
-  for (const row of Object.values(manifest.places)) for (const id of row.loika) ids.push(id);
+  for (const row of Object.values(baked.places)) for (const id of row.loika) ids.push(id);
   ids.sort((a, b) => a - b);
   if (ids[ids.length - 1] >= ID_MAX) { console.log('seed ' + seed + ': an id (' + ids[ids.length - 1] + ') is past ID_MAX'); wrong += 1; }
   let compared = 0;

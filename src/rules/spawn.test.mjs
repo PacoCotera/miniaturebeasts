@@ -15,6 +15,7 @@ import { place_json_bytes } from '../../tools/place-pack.mjs';
 import { tiles_load } from '../store/tiles.mjs';
 import { PACK_OK } from '../store/pack.mjs';
 import { creatures_load, CREATURES_OK } from '../store/creatures.mjs';
+import { manifest_record } from '../store/seed-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { SP_WANDER_BELOW, SP_SHED_BELOW } from '../data/species.mjs';
 import { ST_IDLE, ST_HAB, NO_SITE, SLOT_N } from '../data/creatures.mjs';
@@ -33,7 +34,7 @@ function level_of_place() {
   assert.equal(place_view(place_json_bytes(json('../../baked/places/g7-45-41.json')), place), PLACE_VIEW_OK);
   const tiles = tiles_load(new Uint8Array(readFileSync(here('../../baked/pack/tiles.pack'))));
   assert.equal(tiles.err, PACK_OK);
-  const made = creatures_load(place, tiles.set, json('../../baked/creatures.json'));
+  const made = creatures_load(place, tiles.set, manifest_record(json('../../baked/creatures.json')));
   assert.equal(made.err, CREATURES_OK);
   const level = level_make(place, tiles.set.blocked);
   level.cw = made.cw;

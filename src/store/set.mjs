@@ -6,7 +6,7 @@ import { place_new, place_view, PLACE_VIEW_OK } from './place.mjs';
 import { level_make } from './level.mjs';
 import { realm_load, REALM_OK } from './realm.mjs';
 import { world_new, world_add } from '../state/world.mjs';
-import { creatures_load, creatures_ranks, CREATURES_OK } from './creatures.mjs';
+import { creatures_load, creatures_ranks, manifest_load, CREATURES_OK } from './creatures.mjs';
 import { stones_load, STONES_OK } from './stones.mjs';
 import { roam_load, ROAM_OK } from './roam.mjs';
 import { mapfile_new, mapfile_load, MAPFILE_OK } from './mapfile.mjs';
@@ -26,32 +26,28 @@ function map_load(map, bytes) {
   return bytes ? mapfile_load(map, bytes) : MAPFILE_OK;
 }
 
-// The cells the seed's manifest has a place for: 1 for each, 0 for a cell the reference makes none of.
-function has_make(creatures) {
-  const has = new Uint8Array(MAP_CELLS);
-  if (creatures && creatures.places) for (const id of Object.keys(creatures.places)) has[creatures.places[id].cell] = 1;
-  return has;
-}
-
 // src: { realm, creatures, places: [the bytes of each place's record], blocked: the walk table's blocked list, tiles: the tile set
-// (store/tiles.mjs), stones: the seed's stones.json parsed (or absent), roam: the same, map: the seed's map.bin's bytes (or null for
-// none) }. Returns { err, what, world, places, has, seed }: places[cell] is the record of a cell's place (null for a cell the game does
-// not hold; its arrays look into the bytes handed in, which stay alive with it), world.lv[cell] its level, has[cell] 1 where the
-// manifest has a place, and `what` the cell of the place that was not whole (empty when the bytes were not a record).
+// (store/tiles.mjs), stones: the bytes of the seed's stones.bin (or null for none), roam: the seed's roam.bin (or null for none), map: the
+// seed's map.bin (or null for none) }; `realm` and `creatures` are the bytes of realm.bin and manifest.bin. Returns { err, what, world,
+// places, has, seed }: places[cell] is the record of a cell's place (null for a cell the game does not hold; its arrays look into the
+// bytes handed in, which stay alive with it), world.lv[cell] its level, has[cell] 1 where the manifest has a place (the manifest's own
+// table), and `what` the cell of the place that was not whole (empty when the bytes were not a record).
 export function set_build(src) {
   const out = {
-    err: SET_OK, what: '', world: null, places: new Array(MAP_CELLS).fill(null), has: has_make(src.creatures), seed: 0, map: mapfile_new(),
-    creatures: src.creatures, blocked: src.blocked, tiles: src.tiles
+    err: SET_OK, what: '', world: null, places: new Array(MAP_CELLS).fill(null), has: null, seed: 0, map: mapfile_new(),
+    creatures: null, blocked: src.blocked, tiles: src.tiles
   };
   const realm = realm_load(src.realm);
   if (realm.err !== REALM_OK) { out.err = SET_ERR_REALM; return out; }
+  const manifest = manifest_load(src.creatures);
+  if (manifest.err !== CREATURES_OK) { out.err = SET_ERR_CREATURES; return out; }
   if (src.places.length > PLACES_MAX) { out.err = SET_ERR_SIZE; return out; }
-  out.seed = src.realm.seed;
-  if (src.creatures && src.creatures.places) creatures_ranks(src.creatures, realm.realm.loika_rank);
+  out.seed = realm.realm.seed;
+  out.creatures = manifest.manifest;
+  out.has = manifest.manifest.has;
+  creatures_ranks(manifest.manifest, realm.realm.loika_rank);
   out.world = world_new(realm.realm);
-  // src.stones: the seed's baked stones, or null for none
   if (stones_load(out.world.stones, src.stones) !== STONES_OK) { out.err = SET_ERR_STONES; return out; }
-  // src.roam: the seed's baked edges, gate and creature list, or null for none
   if (roam_load(realm.realm, src.roam) !== ROAM_OK) { out.err = SET_ERR_ROAM; return out; }
   if (map_load(out.map, src.map) !== MAPFILE_OK) { out.err = SET_ERR_MAP; return out; }
   for (let i = 0; i < src.places.length; i++) {
