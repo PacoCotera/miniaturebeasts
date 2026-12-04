@@ -253,6 +253,21 @@ test('a place an old save lists takes up the haunts the save gave her (the tiles
   assert.ok(Array.from(p.cr_hs.slice(0, 3 * SLOT_N)).every((v) => v >= NO_SITE), 'the saved tiles are made sites');
 });
 
+test('her haunts are drawn for the realm\'s world turn (the reference\'s S.turn), not for the nights of this walk', () => {
+  const lv = place_world();
+  const g = game_new();
+  game_set_cell(g, 29, 29);
+  g.trip.turn = 7;   // an old save at its seventh world turn, two nights into this walk
+  g.days = 2;
+  game_cr_token(g, 29, cr_spec({ id: 8, x: 19, y: 24 }));
+  spawn_arrive(g, lv);
+  const drawn = doings_new();
+  haunts_doings(lv.cw.seed, 8, drawn);
+  const hs = new Int16Array(SLOT_N);
+  assert.ok(haunts_on(drawn, lv.cw.sites, 7, hs), 'the place offers her haunts');
+  assert.deepEqual(Array.from(game_here(g).cr_hs.slice(0, SLOT_N)), Array.from(hs));
+});
+
 // A made-up open place for presses, with one Loika (id 8, wary 50, drive 60) at (5, 5), the explorer at (px, 5) walking, the clock at
 // `spent`. `bed`: her four haunts are the one site at (5, 5), so her bed is where she stands; else she has no haunt at all.
 function press_scene(px, spent, bed) {
