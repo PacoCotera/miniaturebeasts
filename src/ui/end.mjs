@@ -73,6 +73,14 @@ export function end_build(hud) {
   obj.top = topbar_make(root, hud);
   obj.line = bar_make(root, SCREEN_H, LINE_H);
   obj.row = line_make(obj.line);
+  report_build(label);
+  crates_build(root, label, hud);
+  end_case_hide();
+  sealed_hide();
+}
+
+// The sealed screen's report: why it ended, what it gave, the headline and its lines, the Bay's and the Station's words, the turn.
+function report_build(label) {
   obj.why = label(COL_MIST, TYPE_NORMAL);
   obj.gave = label(COL_MIST, TYPE_NORMAL);
   obj.head = label(COL_BONE, TYPE_BIG);
@@ -81,6 +89,10 @@ export function end_build(hud) {
   obj.station = label(COL_MIST, TYPE_NORMAL);
   obj.turn_head = label(COL_STONE, TYPE_NORMAL);
   obj.turn = label(COL_MIST, TYPE_NORMAL);
+}
+
+// The crates of the Bay: each its name, its "empty" and, for each supply, a count and an icon.
+function crates_build(root, label, hud) {
   for (let i = 0; i < BAY; i++) {
     obj.crate_name.push(label(COL_PAPER, TYPE_NORMAL));
     obj.crate_none.push(label(COL_SAND, TYPE_NORMAL));
@@ -89,8 +101,6 @@ export function end_build(hud) {
       obj.crate_icon.push(image_make(root, hud[HUD_CRATE[k]].dsc, 0, SCREEN_H));
     }
   }
-  end_case_hide();
-  sealed_hide();
 }
 
 // ---------- the Case opened from End expedition ----------

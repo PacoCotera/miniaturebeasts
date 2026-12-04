@@ -116,6 +116,15 @@ export function probe_build(art) {
   plates_make(root);
   dots_make(root);
   ui.count = type_label_make(root, COL_FOG, TYPE_NORMAL);
+  hold_make(root, art);
+  signs_make(root, art);
+  ui.line = bar_make(root, BAR_H + VIEW_H, LINE_H);
+  ui.row = line_make(ui.line);
+  probe_hide();
+}
+
+// The hold's pod slots, the Energy beside them and the price panel of the next tier.
+function hold_make(root, art) {
   for (let i = 0; i < POD_MAX; i++) {
     ui.slot.push(image_make(root, art.slot[i].dsc, SLOT_X + SLOT_STEP * i, SCREEN_H));
     ui.slot_pod.push(image_make(root, art.pods[0].dsc, SLOT_X + SLOT_STEP * i, SCREEN_H));
@@ -126,6 +135,10 @@ export function probe_build(art) {
   ui.price_box = rect_make(root, { x: PRICE_X, y: SCREEN_H, w: PRICE_W, h: PRICE_H }, COL_NIGHT);
   lv.obj_set_style_radius(ui.price_box, 2, 0);
   ui.price = type_label_make(root, COL_AMBER, TYPE_NORMAL);
+}
+
+// The signs met with their brackets and name, and the field guide.
+function signs_make(root, art) {
   ui.signs = type_label_make(root, COL_MIST, TYPE_NORMAL);
   ui.signs_none = type_label_make(root, COL_STONE, TYPE_NORMAL);
   for (let i = 0; i < TILE_SHOWN; i++) ui.tile.push(image_make(root, art.tile[0].dsc, 0, SCREEN_H));
@@ -134,9 +147,6 @@ export function probe_build(art) {
   ui.guide = type_label_make(root, COL_MIST, TYPE_NORMAL);
   ui.guide_none = type_label_make(root, COL_STONE, TYPE_NORMAL);
   for (let i = 0; i < GUIDE_SHOWN; i++) ui.guide_name.push(type_label_make(root, COL_BONE, TYPE_NORMAL));
-  ui.line = bar_make(root, BAR_H + VIEW_H, LINE_H);
-  ui.row = line_make(ui.line);
-  probe_hide();
 }
 
 export function probe_is_open() {

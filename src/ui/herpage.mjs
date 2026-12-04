@@ -56,6 +56,28 @@ function panel_make(parent, box, colour) {
   return panel;
 }
 
+// The page's bar: the rule under it, the title, the part of day with its pictures, the battery.
+function bar_build(root, art, hud) {
+  rect_make(root, { x: 0, y: BAR_H - 1, w: SCREEN_W, h: 1 }, COL_NIGHT);
+  ui.title = type_label_make(root, COL_BONE, TYPE_NORMAL);
+  ui.part = type_label_make(root, COL_MIST, TYPE_NORMAL);
+  for (let i = 0; i < art.day.length; i++) ui.part_pic.push(image_make(root, art.day[i].dsc, 0, SCREEN_H));
+  image_make(root, hud[HUD_BATTERY].dsc, SCREEN_W - 6 - 27, 11);
+}
+
+// The tabs above the paper: the first raised, the others sunk.
+function tabs_build(root) {
+  let x = FACE_TAB_X;
+  for (let i = 0; i < TABS.length; i++) {
+    const width = type_w(type_clean(TABS[i]), 0) + 2 * FACE_TAB_PAD;
+    ui.tab_box.push(panel_make(root, { x, y: i === 0 ? 36 : 40, w: width, h: i === 0 ? 30 : 22 }, i === 0 ? COL_PAPER : COL_NIGHT));
+    const label = type_label_make(root, i === 0 ? COL_SOIL : COL_MIST, TYPE_NORMAL);
+    put(label, TABS[i], x + FACE_TAB_PAD, i === 0 ? 43 : 44);
+    ui.tab.push(label);
+    x += width + FACE_TAB_GAP;
+  }
+}
+
 // art: { day: [{ dsc }] by part, margin: [dsc] by part (the Log's margin pictures), her: { dsc } } as images; hud: the top bar's pieces ({
 // dsc, w, h }).
 export function herpage_build(art, hud) {
@@ -68,20 +90,8 @@ export function herpage_build(art, hud) {
   lv.obj_set_style_bg_opa(root, lv.OPA_COVER, 0);
   lv.obj_set_style_radius(root, 0, 0);
   lv.obj_set_style_border_width(root, 0, 0);
-  rect_make(root, { x: 0, y: BAR_H - 1, w: SCREEN_W, h: 1 }, COL_NIGHT);
-  ui.title = type_label_make(root, COL_BONE, TYPE_NORMAL);
-  ui.part = type_label_make(root, COL_MIST, TYPE_NORMAL);
-  for (let i = 0; i < art.day.length; i++) ui.part_pic.push(image_make(root, art.day[i].dsc, 0, SCREEN_H));
-  image_make(root, hud[HUD_BATTERY].dsc, SCREEN_W - 6 - 27, 11);
-  let x = FACE_TAB_X;
-  for (let i = 0; i < TABS.length; i++) {
-    const width = type_w(type_clean(TABS[i]), 0) + 2 * FACE_TAB_PAD;
-    ui.tab_box.push(panel_make(root, { x, y: i === 0 ? 36 : 40, w: width, h: i === 0 ? 30 : 22 }, i === 0 ? COL_PAPER : COL_NIGHT));
-    const label = type_label_make(root, i === 0 ? COL_SOIL : COL_MIST, TYPE_NORMAL);
-    put(label, TABS[i], x + FACE_TAB_PAD, i === 0 ? 43 : 44);
-    ui.tab.push(label);
-    x += width + FACE_TAB_GAP;
-  }
+  bar_build(root, art, hud);
+  tabs_build(root);
   panel_make(root, { x: FACE_PAGE_X, y: FACE_PAGE_Y, w: FACE_PAGE_W, h: FACE_PAGE_H }, COL_PAPER);
   rect_make(root, { x: FACE_PAGE_X, y: FACE_PAGE_Y + 4, w: 2, h: FACE_PAGE_H - 8 }, COL_SAND);
   ui.name = type_label_make(root, COL_SOIL, TYPE_BIG);

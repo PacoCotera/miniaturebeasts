@@ -94,13 +94,8 @@ function message_box_make(parent) {
   return box;
 }
 
-// image: the module's view picture, cover: the cover's, corner: the corner map's (LVGL image descriptor handles). hud: one { dsc, w, h } a
-// piece of data/hud.mjs, same kind of handle.
-export function screen_build(image, cover, hud, day, corner) {
-  ui.screen = lv.obj_create(lv.NULL);
-  lv.obj_set_scrollable(ui.screen, 0);
-  lv.obj_set_style_bg_color(ui.screen, lv.color_hex(COL_INK), 0);
-  lv.obj_set_style_bg_opa(ui.screen, lv.OPA_COVER, 0);
+// The top bar of the field: the corner map, the fixed pieces, the plates, the day strip, the dock chip and the counters.
+function top_bar_build(hud, day, corner) {
   const top = bar_make(ui.screen, 0, BAR_H);
   ui.corner = image_make(top, corner, HUD_CORNER_X, HUD_CORNER_Y);
   for (let i = 0; i < HUD_TOP.length; i++) image_make(top, hud[HUD_TOP[i][0]].dsc, HUD_TOP[i][1], HUD_TOP[i][2]);
@@ -109,6 +104,16 @@ export function screen_build(image, cover, hud, day, corner) {
   daystrip_build(top, day);
   chip_make(top);
   counters_build(top, hud);
+}
+
+// image: the module's view picture, cover: the cover's, corner: the corner map's (LVGL image descriptor handles). hud: one { dsc, w, h } a
+// piece of data/hud.mjs, same kind of handle.
+export function screen_build(image, cover, hud, day, corner) {
+  ui.screen = lv.obj_create(lv.NULL);
+  lv.obj_set_scrollable(ui.screen, 0);
+  lv.obj_set_style_bg_color(ui.screen, lv.color_hex(COL_INK), 0);
+  lv.obj_set_style_bg_opa(ui.screen, lv.OPA_COVER, 0);
+  top_bar_build(hud, day, corner);
   ui.title = topbar_make(ui.screen, hud);   // the start map's title bar, over the top bar while that map is up
   ui.view = lv.image_create(ui.screen);
   lv.image_set_src(ui.view, image);
