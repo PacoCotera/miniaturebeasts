@@ -16,7 +16,7 @@ import { game_cr_state, game_cr_wet, game_cr_storm_shed, game_cr_taken, game_cr_
 import { roster_index, roster_shed } from '../state/roster.mjs';
 import { piece_tuft_add, tuft_at } from '../state/pieces.mjs';
 import { dice_draw_isii } from './dice.mjs';
-import { free_around } from './night.mjs';
+import { free_around } from './stand.mjs';
 import { hold_mat_add } from './hold.mjs';
 
 // The creature has eaten or settled this expedition.

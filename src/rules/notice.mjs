@@ -7,7 +7,7 @@
 // partner's calm. The weather's shelter is
 // rules/shelter.mjs, called after the strike and the Call.
 import {
-  NO_FLIGHT, NO_VISITOR, ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_APPROACH, ST_EAT, ST_SEEK, ST_SHELTER, ST_HUDDLE, BOLD_CURIOUS,
+  NO_FLIGHT, NO_VISITOR, ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_DIVE, ST_APPROACH, ST_EAT, ST_SEEK, ST_SHELTER, ST_HUDDLE, BOLD_CURIOUS,
   BOLD_NOTICE,
   NOTICE_FOG, ALERT_T, APPROACH_T, APPROACH_FRUIT_T, APPROACH_STOP, STRIKE_STARTLE, SETTLE_STAYS_AT, TILE_KEY,
 } from '../data/creatures.mjs';
@@ -20,6 +20,7 @@ import { ease_in_fog } from './ease.mjs';
 import { cr_step_toward } from './cr-step.mjs';
 import { calm_visit } from './calm.mjs';
 import { flight_start, flight_act } from './flight.mjs';
+import { dive_act } from './dive.mjs';
 import { seek_act, seek_eat_act } from './seek.mjs';
 import { shelter_raining, shelter_weather, shelter_act } from './shelter.mjs';
 
@@ -89,31 +90,31 @@ function called(game, i) {
 }
 
 // A strike near it, or his Call within its reach, startles it (unless it is eating): a strike sends it running.
-function startle(game, i, world) {
+function startle(game, level, i, world) {
   const place = game_here(game);
   if (place.cr_st[i] === ST_EAT) return;
-  if (struck_near(place, i, world) === 1) flight_start(game, i);
+  if (struck_near(place, i, world) === 1) flight_start(game, level, i);
   else if (world.reach > 0 && cheb(place.cr_x[i], place.cr_y[i], game.x, game.y) <= world.reach) called(game, i);
 }
 
 // An alert creature startled again: a curious one that eats comes for the fruit in his hand, any other hides or flees at once.
-function startled_again(game, i, world) {
+function startled_again(game, level, i, world) {
   const place = game_here(game);
   const eats = (SP_FLAGS[place.cr_sp[i]] & SPF_EATS) !== 0;
   if (place.cr_bold[i] > BOLD_CURIOUS && world.carry === 1 && eats) {
     game_cr_state(game, i, ST_APPROACH, APPROACH_FRUIT_T);
   } else {
     game_cr_goes(game, i, 0);
-    flight_start(game, i);
+    flight_start(game, level, i);
   }
 }
 
 // A threat makes an idle, watching or fruit-seeking creature alert ("!" for ALERT_T actions) and a curious one already coming stays
 // coming; an alert one is startled again.
-function react(game, i, world) {
+function react(game, level, i, world) {
   const place = game_here(game);
   const state = place.cr_st[i];
-  if (state === ST_ALERT) startled_again(game, i, world);
+  if (state === ST_ALERT) startled_again(game, level, i, world);
   else if (state === ST_IDLE || state === ST_WATCH || state === ST_SEEK) game_cr_state(game, i, ST_ALERT, ALERT_T);
   else if (state === ST_APPROACH && place.cr_bold[i] <= BOLD_CURIOUS) game_cr_state(game, i, ST_ALERT, ALERT_T);
 }
@@ -142,14 +143,14 @@ function act_watch(game, i, threat) {
 
 // An alert creature faces him and, at the end of its "!", hides or flees if it was meant to, else it is idle (a creature that keeps a
 // routine holds its alert while its ease is ears up: the ease ends it).
-function act_alert(game, i) {
+function act_alert(game, level, i) {
   const place = game_here(game);
   face_him(game, i);
   if (keeps_routine(place, i) && place.cr_ease[i] === EASE_UP && place.cr_go[i] === 0) return;
   if (timer_out(game, i) === 0) return;
   if (place.cr_go[i] === 1) {
     game_cr_goes(game, i, 0);
-    flight_start(game, i);
+    flight_start(game, level, i);
   } else {
     game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
   }
@@ -166,9 +167,10 @@ function act_approach(game, level, i) {
 function act(game, level, i, threat, world) {
   const state = game_here(game).cr_st[i];
   if (state === ST_WATCH) act_watch(game, i, threat);
-  else if (state === ST_ALERT) act_alert(game, i);
+  else if (state === ST_ALERT) act_alert(game, level, i);
   else if (state === ST_APPROACH) act_approach(game, level, i);
   else if (state === ST_FLEE) flight_act(game, level, i);
+  else if (state === ST_DIVE) dive_act(game, level, i, world.raining);
   else if (state === ST_SEEK) seek_act(game, level, i, world);
   else if (state === ST_EAT) seek_eat_act(game, level, i);
   else if (state === ST_SHELTER) shelter_act(game, level, i);
@@ -180,7 +182,7 @@ function act(game, level, i, threat, world) {
 // What a creature that keeps a routine does with what it heard (rules/ease.mjs returns it): a sleeper stirred shows "!" for one action; a
 // first heard step shows "!" for two and then it hides or flees; a second one sends it running; settling back to ears up is "!" for one
 // action, back to grazing is idle.
-export function notice_heard(game, i, event) {
+export function notice_heard(game, level, i, event) {
   if (event === EASE_EV_STIRRED) {
     game_cr_state(game, i, ST_ALERT, 1);
     game_cr_goes(game, i, 0);
@@ -191,7 +193,7 @@ export function notice_heard(game, i, event) {
     game_cr_flight(game, i, NO_FLIGHT);
   } else if (event === EASE_EV_GONE) {
     game_cr_goes(game, i, 0);
-    flight_start(game, i);
+    flight_start(game, level, i);
   } else if (event === EASE_EV_SETTLED && game_here(game).cr_ease[i] === EASE_UP) {
     game_cr_state(game, i, ST_ALERT, 1);
     game_cr_goes(game, i, 0);
@@ -213,10 +215,10 @@ function drawn_walk(game, level, i) {
 // threat his step is, then what it does in the state it is in. Returns 1 when its state took the action, 0 when it is idle and goes about
 // its own: its routine or a wander.
 export function notice_tick(game, level, i, world) {
-  startle(game, i, world);
+  startle(game, level, i, world);
   if (shelter_weather(game, level, i, world) === 1) return 1;
   const threat = is_threat(game, i, world);
   if (threat === 0 && drawn_walk(game, level, i) === 1) return 1;
-  if (threat === 1) react(game, i, world);
+  if (threat === 1) react(game, level, i, world);
   return act(game, level, i, threat, world);
 }

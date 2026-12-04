@@ -12,8 +12,10 @@ export const SPF_DRINKS = 2;
 export const SPF_NEST = 4;
 // The kind keeps individuals with haunts, a bed and a routine (walk-data.mjs routineBase(sp)): the Loika alone today.
 export const SPF_ROUTINE = 8;
+// The kind dives into a free hole near by when it is startled out of a cave (hideOrFlee, index.html f901589 :3607): the Tuikis.
+export const SPF_DIVES = 16;
 // The flag bits of each kind.
-export const SP_FLAGS = Uint8Array.from([9, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 2, 1, 1, 1]);
+export const SP_FLAGS = Uint8Array.from([9, 22, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 2, 1, 1, 1]);
 // Where a quiet settle can happen (SPECIES[sp].settle): never, by a burrow, anywhere, in fog only.
 export const SETTLE_NONE = 0;
 export const SETTLE_BURROW = 1;

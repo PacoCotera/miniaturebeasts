@@ -17,13 +17,10 @@ import { game_emit, game_note_add, game_events_clear, game_msg_clear, game_count
 import { podw_put_her, podw_set_id, podw_set_night, podw_remove, podw_at } from '../state/hold.mjs';
 import { night_woke_set, night_set_confirm } from '../state/night.mjs';
 import { doings_new, haunts_doings, haunts_on } from './haunts.mjs';
-import { sites_rim_refuses } from './sites.mjs';
-import { stand_on, stand_ground } from './stand.mjs';
+import { free_around } from './stand.mjs';
 import { pods_to_case } from './pods.mjs';
 import { game_cr_remove, game_cr_add, game_cr_haunts, creature_spec_new } from '../state/creature.mjs';
 
-const NEXT_DX = [0, 1, -1, 0, 1, -1, 1, -1];   // the reference's freeAround order: south, east, west, north, then the corners
-const NEXT_DY = [1, 0, 0, -1, 1, 1, -1, -1];
 
 // Is Loika `id` a pod now: on the ground of any place, or in the case? (Or gone home in a sealed crate: the realm never makes her again.)
 export function night_asleep(game, id) {
@@ -40,21 +37,6 @@ export function night_asleep(game, id) {
 export function creature_of(game, id) {
   const pl = game_here(game);
   for (let i = 0; i < pl.cr_n; i++) if (pl.cr_id[i] === id) return i;
-  return -1;
-}
-
-// A free tile beside (x, y) for a second pod (the reference's freeAround): reachable ground that can be stood on, nothing on it, no rim
-// line between. Returns y * 64 + x, or -1.
-export function free_around(game, lv, x, y) {
-  const grid = lv.grid;
-  for (let k = 0; k < 8; k++) {
-    const nx = x + NEXT_DX[k];
-    const ny = y + NEXT_DY[k];
-    if (nx < 0 || ny < 0 || nx >= grid.w || ny >= grid.h) continue;
-    if (!stand_ground(lv, nx, ny) || !grid.reach[ny * grid.w + nx]) continue;
-    if (stand_on(game, lv, nx, ny, -1) || sites_rim_refuses(lv, x, y, nx, ny)) continue;
-    return ny * 64 + nx;
-  }
   return -1;
 }
 

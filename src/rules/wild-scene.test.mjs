@@ -12,7 +12,14 @@ import { GAIT_CREEP, GAIT_WALK } from '../data/ease.mjs';
 export { GAIT_CREEP, GAIT_WALK };
 
 export function scene(w, h) {
-  const lv = level_make(place_hand(w, h), Uint8Array.from([0, 1]));
+  return scene_of(place_hand(w, h));
+}
+
+// The same for a place made by hand and given its pieces first (place_hand_piece).
+export function scene_of(place) {
+  const w = place.w;
+  const h = place.h;
+  const lv = level_make(place, Uint8Array.from([0, 1]));
   lv.veilable.fill(1);
   lv.cw = {
     seed: 1, sites: sites_new(), field_n: 0, field_key: new Int16Array(40), field: [], shut: new Uint8Array(w * h),

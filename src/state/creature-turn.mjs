@@ -54,7 +54,12 @@ export function game_cr_goes(game, i, go) {
   game_here(game).cr_go[i] = go;
 }
 
-// The id of the fruit it goes for.
+// The actions it has left to hide in a hole, 0 when it does not.
+export function game_cr_hide(game, i, hide) {
+  game_here(game).cr_hide[i] = hide;
+}
+
+// What it goes for: the id of a fruit (a seek), the tile of a hole (a dive, rules/dive.mjs).
 export function game_cr_fid(game, i, fid) {
   game_here(game).cr_fid[i] = fid;
 }

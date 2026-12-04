@@ -15,7 +15,7 @@ test('a creature runs its kind\'s distance, a tile more than the row, in actions
   for (const sp of [TUIKIS, UNTUVA]) {
     const s = scene(20, 11);
     const i = wild(s, { id: 40, sp, x: 5, y: 5 });
-    flight_start(s.g, i);
+    flight_start(s.g, s.lv, i);
     const run = SP_FLEE[sp] + 1;
     assert.deepEqual([s.pl.cr_st[i], s.pl.cr_t[i], s.pl.cr_fl[i]], [ST_FLEE, Math.ceil(run / 2), run], 'kind ' + sp);
   }
@@ -24,7 +24,7 @@ test('a creature runs its kind\'s distance, a tile more than the row, in actions
 test('it steps away from him, two tiles an action, and watches when its time is up', () => {
   const s = scene(20, 11);
   const i = wild(s, { id: 40, sp: TUIKIS, x: s.g.x + 1, y: s.g.y });
-  flight_start(s.g, i);
+  flight_start(s.g, s.lv, i);
   flight_act(s.g, s.lv, i);
   assert.deepEqual([s.pl.cr_x[i], s.pl.cr_y[i], s.pl.cr_st[i], s.pl.cr_t[i], s.pl.cr_fl[i]], [s.g.x + 3, s.g.y, ST_FLEE, 1, 1]);
   flight_act(s.g, s.lv, i);
@@ -34,7 +34,7 @@ test('it steps away from him, two tiles an action, and watches when its time is 
 test('it does not leave his view', () => {
   const s = scene(20, 11);
   const i = wild(s, { id: 40, sp: TUIKIS, x: s.g.x + 6, y: s.g.y });
-  flight_start(s.g, i);
+  flight_start(s.g, s.lv, i);
   flight_act(s.g, s.lv, i);
   assert.equal(s.pl.cr_x[i], s.g.x + 6, 'it keeps to the 6 tiles of the window and slides along the edge or stays');
 });
@@ -43,7 +43,7 @@ test('a creature with nowhere to go stays where it is and still watches in the e
   const s = scene(20, 1);
   const i = wild(s, { id: 40, sp: UNTUVA, x: 19, y: 0 });
   s.g.x = 18;
-  flight_start(s.g, i);
+  flight_start(s.g, s.lv, i);
   flight_act(s.g, s.lv, i);
   assert.deepEqual([s.pl.cr_x[i], s.pl.cr_y[i], s.pl.cr_st[i]], [19, 0, ST_WATCH]);
 });

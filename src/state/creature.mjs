@@ -54,7 +54,8 @@ export function creature_new() {
     // writer: game_cr_add, game_cr_token, game_cr_hab_start, game_cr_hab_end, game_cr_state. What it does (data/creatures.mjs ST_*).
     cr_st: new Uint8Array(CR_MAX),
     cr_t: new Int16Array(CR_MAX),        // writer: game_cr_add, game_cr_token, game_cr_hab_end, game_cr_state. Its timer.
-    // writer: game_cr_add, game_cr_token. Not 0 while she is hiding: she is not on her tile for a step.
+    // writer: game_cr_add, game_cr_token, game_cr_hide. The actions it has left to hide in a hole; not 0 while it hides, off the tiles'
+    // steps.
     cr_hide: new Uint8Array(CR_MAX),
     cr_gone: new Uint8Array(CR_MAX),     // writer: game_cr_add, game_cr_token, game_cr_bolt, game_cr_back. 1 while she is gone (bolted).
     // writer: game_cr_hab_start, game_cr_hab_end. The habit that plays (data/habit.mjs HAB_*), HAB_NONE when none.
@@ -88,7 +89,7 @@ function others_new() {
     cr_ready: new Uint8Array(CR_MAX),
     cr_go: new Uint8Array(CR_MAX),     // writer: game_cr_goes (and the add and token writers above)
     cr_fl: new Int8Array(CR_MAX).fill(NO_FLIGHT),   // writer: game_cr_flight (and the add and token writers above)
-    cr_fid: new Int16Array(CR_MAX),    // writer: game_cr_fid
+    cr_fid: new Int16Array(CR_MAX),    // writer: game_cr_fid. What it goes for: a fruit's id (seek) or a hole's tile (dive).
     cr_wet: new Uint8Array(CR_MAX),    // writer: game_cr_wet
     cr_curl: new Int8Array(CR_MAX),    // writer: game_cr_curl
     cr_calm: new Uint8Array(CR_MAX),   // writer: game_cr_calm. Quiet actions it has settled for (not saved).

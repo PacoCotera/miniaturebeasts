@@ -28,6 +28,9 @@ const FLAG_EATS = 1;
 const FLAG_DRINKS = 2;
 const FLAG_NEST = 4;
 const FLAG_ROUTINE = 8;
+const FLAG_DIVES = 16;
+// The reference keeps no row for it: hideOrFlee tests `c.sp === 1` (index.html f901589 :3607), the Tuikis, as it does for the wet's curl.
+const DIVER = 1;
 
 // A chance as the first draw that fails it: the reference's `rnd(...) < p` over a 32-bit draw is `draw < ceil(p * 2^32)` (data/turn.mjs keeps its shares the same way)
 const share_below = (chance) => Math.ceil(chance * 4294967296);
@@ -46,7 +49,7 @@ const rows = SPECIES.map((s, sp) => {
   const routine = routineBase(sp);
   return {
     hab: s.hab.reduce((m, h) => m | land_bit(h), 0),
-    flags: (s.eats ? FLAG_EATS : 0) | (s.drinks ? FLAG_DRINKS : 0) | nest | (routine ? FLAG_ROUTINE : 0),
+    flags: (s.eats ? FLAG_EATS : 0) | (s.drinks ? FLAG_DRINKS : 0) | nest | (routine ? FLAG_ROUTINE : 0) | (sp === DIVER ? FLAG_DIVES : 0),
     pace: routine ? routine.pace : 0,
     creep: s.notice[0],
     walk: s.notice[1],
@@ -84,6 +87,8 @@ const table = [
   'export const SPF_NEST = ' + FLAG_NEST + ';',
   '// The kind keeps individuals with haunts, a bed and a routine (walk-data.mjs routineBase(sp)): the Loika alone today.',
   'export const SPF_ROUTINE = ' + FLAG_ROUTINE + ';',
+  '// The kind dives into a free hole near by when it is startled out of a cave (hideOrFlee, index.html f901589 :3607): the Tuikis.',
+  'export const SPF_DIVES = ' + FLAG_DIVES + ';',
   '// The flag bits of each kind.',
   'export const SP_FLAGS = Uint8Array.from(' + list('flags') + ');',
   '// Where a quiet settle can happen (SPECIES[sp].settle): never, by a burrow, anywhere, in fog only.',

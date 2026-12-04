@@ -2,17 +2,20 @@
 // runs its kind's own distance (data/species.mjs SP_FLEE, a run covers one tile more), two tiles an action at most, and then stops and
 // watches. Each step goes to the neighbour that is further from him, by the larger of the two differences first and the walking distance
 // second, and never leaves the view round him. Writes only through state/ (game_cr_*).
-// Not here, later: a Tuikis's dive into a hole near by (the level does not tell a hole from the cave's other pieces yet), and the hide.
+// A kind that dives (SPF_DIVES) goes into a hole near by when it can instead (rules/dive.mjs).
 import { NO_FLIGHT, ST_FLEE, ST_WATCH, WATCH_T, FLEE_PACE } from '../data/creatures.mjs';
 import { WINDOW_X, WINDOW_Y } from '../data/night.mjs';
-import { SP_FLEE } from '../data/species.mjs';
+import { SP_FLEE, SP_FLAGS, SPF_DIVES } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { game_cr_state, game_cr_flight, game_cr_slide } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
 import { DX, DY, cr_can_stand, cr_manhattan } from './cr-step.mjs';
+import { dive_start } from './dive.mjs';
 
-// The creature runs: the row's distance and the actions it takes to cover it, two tiles at a time.
-export function flight_start(game, i) {
+// The creature dives if its kind does and a hole is free; else it runs: the row's distance and the actions it takes to cover it, two
+// tiles at a time.
+export function flight_start(game, level, i) {
+  if ((SP_FLAGS[game_here(game).cr_sp[i]] & SPF_DIVES) !== 0 && dive_start(game, level, i) === 1) return;
   const run = SP_FLEE[game_here(game).cr_sp[i]] + 1;
   game_cr_state(game, i, ST_FLEE, Math.ceil(run / 2));
   game_cr_flight(game, i, run);

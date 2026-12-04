@@ -158,6 +158,13 @@ export const APPROACH_STOP = 2;       // it stops coming at this many tiles
 export const WATCH_T = 3;             // quiet actions it watches after a flight before it is idle again
 export const STRIKE_STARTLE = 3;      // a strike within this many tiles startles a creature
 export const FLEE_PACE = 2;           // tiles of flight in one action, at most
+// The dive (the reference's hideOrFlee and its `dive` branch, index.html f901589 :3607, :3724-3729): a diver goes into a free hole within
+// DIVE_RANGE tiles (walking distance), two tiles an action, and hides there HIDE_T actions, HIDE_T_RAIN while it rains.
+export const DIVE_RANGE = 7;
+export const NO_HOLE = 0;   // a diver's hole (cr_fid) when it has none: no hole stands on the corner of a place's ring
+export const DIVE_PACE = 2;
+export const HIDE_T = 4;
+export const HIDE_T_RAIN = 6;
 // Coming for fruit on the ground (the reference's creatureTick, seek and eat, and seekPace in logic/creatures.mjs).
 export const SEEK_RANGE = 10;         // fruit further than this, in tiles each way, is not gone for
 export const SEEK_KEEP = 3;           // tiles he must stand from a fruit before an eater goes for it

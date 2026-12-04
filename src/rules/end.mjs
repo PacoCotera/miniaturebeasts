@@ -19,7 +19,7 @@ import {
 import { night_home_set } from '../state/night.mjs';
 import { her_seen_clear } from '../state/her.mjs';
 import { dock_set_shield } from '../state/dock.mjs';
-import { free_around } from './night.mjs';
+import { free_around } from './stand.mjs';
 import { idle_way_of } from './idle-way.mjs';
 
 import { dock_trip_note } from './dock.mjs';

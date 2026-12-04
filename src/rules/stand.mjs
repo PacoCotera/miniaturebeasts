@@ -1,13 +1,14 @@
 // What stands on a tile: the one query. A set piece (a bush), a wild Loika, the explorer, a pod, a slab and what a slab left each answer
 // for a tile here, and the rules that ask (a Loika's step, a haunt's stand tile, a pod's free tile, a slab's push, the explorer's step)
-// keep the bits they care about. Whether the ground itself is stood on is stand_ground. Reads state/ and the level record, writes nothing.
+// keep the bits they care about. Whether the ground itself is stood on is stand_ground, a free tile beside one is free_around. Reads state/
+// and the level record, writes nothing.
 import { FEAT_SLAB } from '../data/hold.mjs';
 import { game_here } from '../state/game.mjs';
 import { slab_x_now, slab_y_now, podw_shown_at } from '../state/hold.mjs';
 import { fruit_at } from '../state/fruit.mjs';
 import { tuft_at } from '../state/pieces.mjs';
 import { level_feat_at, level_walks, level_piece_at } from '../state/level.mjs';
-import { sites_no_stand } from './sites.mjs';
+import { sites_no_stand, sites_rim_refuses } from './sites.mjs';
 
 export const STAND_PIECE = 1;       // a bush
 export const STAND_LOIKA = 2;       // a wild Loika, hiding or not, other than `self`
@@ -17,7 +18,7 @@ export const STAND_POD = 16;        // a pod lying on the ground
 export const STAND_SLAB = 32;       // a slab
 export const STAND_LEFT = 64;       // what a slab left on its old tile
 export const STAND_FRUIT = 128;     // a fruit lying on the ground (the explorer steps over it; nothing else stands on it)
-const STAND_SET = 256;       // a stone, a dew cup, a strike mark (an unfaded one is a thing, the reference's featAt) or the cave's piece
+export const STAND_SET = 256;       // a stone, a dew cup, an unfaded strike mark or the cave's piece (the reference's featAt)
 const STAND_TUFT = 512;      // a tuft lying on the ground (after the fruit)
 
 // Where slab `slot` lies now: its tile in the baked place, or the one it was pushed to.
@@ -93,4 +94,22 @@ export function stand_ground(lv, x, y) {
   const grid = lv.grid;
   if (x < 0 || y < 0 || x >= grid.w || y >= grid.h) return 0;
   return level_walks(lv, y * grid.w + x) && !sites_no_stand(grid.tiles[y * grid.w + x]) ? 1 : 0;
+}
+
+const NEXT_DX = [0, 1, -1, 0, 1, -1, 1, -1];   // the reference's freeAround order: south, east, west, north, then the corners
+const NEXT_DY = [1, 0, 0, -1, 1, 1, -1, -1];
+
+// A free tile beside (x, y) for a second pod, or for a creature coming out of its hole (the reference's freeAround): reachable ground that
+// can be stood on, nothing on it, no rim line between. Returns y * 64 + x, or -1.
+export function free_around(game, lv, x, y) {
+  const grid = lv.grid;
+  for (let k = 0; k < 8; k++) {
+    const nx = x + NEXT_DX[k];
+    const ny = y + NEXT_DY[k];
+    if (nx < 0 || ny < 0 || nx >= grid.w || ny >= grid.h) continue;
+    if (!stand_ground(lv, nx, ny) || !grid.reach[ny * grid.w + nx]) continue;
+    if (stand_on(game, lv, nx, ny, -1) || sites_rim_refuses(lv, x, y, nx, ny)) continue;
+    return ny * 64 + nx;
+  }
+  return -1;
 }

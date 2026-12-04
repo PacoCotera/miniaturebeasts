@@ -26,6 +26,7 @@ import { DX, DY, cr_can_stand, cr_step_toward, cr_step_random } from './cr-step.
 import { habit_tick, habit_asleep } from './habit.mjs';
 import { ease_env_fill, ease_step, ease_gone_step, ease_part } from './ease.mjs';
 import { notice_world_new, notice_world, notice_tick, notice_heard } from './notice.mjs';
+import { hide_tick } from './dive.mjs';
 import { stir_step } from './stir.mjs';
 import { calm_world } from './calm.mjs';
 import { seek_start } from './seek.mjs';
@@ -196,7 +197,7 @@ function creature_hears(game, level, i, rt, step) {
   const place = game_here(game);
   if (place.cr_hide[i] !== 0) return;
   const heard = ease_step(game, i, step, habit_asleep(game, i, rt, step.turned), night_fed_of(game.night, place.cr_id[i]));
-  notice_heard(game, i, heard);
+  notice_heard(game, level, i, heard);
   if (heard === EASE_EV_GONE) game_cr_go(game, i, GO_BOLT, bolt_spot(game, level, i, step.turned));
 }
 
@@ -255,14 +256,15 @@ function creature_idle(game, level, i, rt, step) {
 
 // One action of one creature (the reference's creatureTick, in its order): a creature that keeps a routine hears his action and its habit
 // may take hers; then the strike, his Call and his step meet it (rules/notice.mjs), and the state it is in may take the action; else it
-// goes about its own (creature_idle). A hiding creature does none of it.
+// goes about its own (creature_idle). A hiding creature counts its hide down first and does none of it (rules/dive.mjs).
 function creature_act(game, level, i, rt, step) {
+  if (hide_tick(game, level, i, WORLD.raining) === 1) return;
   if ((SP_FLAGS[game_here(game).cr_sp[i]] & SPF_ROUTINE) !== 0) {
     creature_hears(game, level, i, rt, step);
     if (creature_action_taken(game, level, i, rt, step.turned)) return;
     creature_released(game, i, rt);
   }
-  if (game_here(game).cr_hide[i] !== 0 || moment_finish(game, level, i) === 1 || notice_tick(game, level, i, WORLD) === 1) return;
+  if (moment_finish(game, level, i) === 1 || notice_tick(game, level, i, WORLD) === 1) return;
   if (shelter_huddle(game, level, i, WORLD) === 1) return;
   creature_idle(game, level, i, rt, step);
 }
