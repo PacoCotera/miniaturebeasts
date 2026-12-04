@@ -18,29 +18,29 @@ const OWN_KEYS = ['dgErrors', 'dgCode'];   // keys the port adds (the dual grid'
 const kind_of = (x) => Object.prototype.toString.call(x);
 
 // The path of the first difference between two values, or null. strict: the kind of each typed array and array must be the same too, else only the numbers count.
-export function deep_diff(a, b, path, strict) {
-  const ta = ArrayBuffer.isView(a), tb = ArrayBuffer.isView(b);
-  if (ta || tb) return ta && tb && a.length === b.length && (!strict || a.constructor === b.constructor) && a.every((v, i) => Object.is(v, b[i])) ? null : path + (ta !== tb || strict && a.constructor !== b.constructor ? ' (kind)' : '');
-  if (Array.isArray(a) || Array.isArray(b)) return array_diff(a, b, path, strict);
-  if (a && b && typeof a === 'object' && typeof b === 'object') return object_diff(a, b, path, strict);
-  return Object.is(a, b) ? null : path;
+export function deep_diff(mine, reference, path, strict) {
+  const ta = ArrayBuffer.isView(mine), tb = ArrayBuffer.isView(reference);
+  if (ta || tb) return ta && tb && mine.length === reference.length && (!strict || mine.constructor === reference.constructor) && mine.every((value, i) => Object.is(value, reference[i])) ? null : path + (ta !== tb || strict && mine.constructor !== reference.constructor ? ' (kind)' : '');
+  if (Array.isArray(mine) || Array.isArray(reference)) return array_diff(mine, reference, path, strict);
+  if (mine && reference && typeof mine === 'object' && typeof reference === 'object') return object_diff(mine, reference, path, strict);
+  return Object.is(mine, reference) ? null : path;
 }
 
-function array_diff(a, b, path, strict) {
-  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return path;
-  for (let i = 0; i < a.length; i++) {
-    const d = deep_diff(a[i], b[i], path + '[' + i + ']', strict);
-    if (d) return d;
+function array_diff(mine, reference, path, strict) {
+  if (!Array.isArray(mine) || !Array.isArray(reference) || mine.length !== reference.length) return path;
+  for (let i = 0; i < mine.length; i++) {
+    const difference = deep_diff(mine[i], reference[i], path + '[' + i + ']', strict);
+    if (difference) return difference;
   }
   return null;
 }
 
-function object_diff(a, b, path, strict) {
-  const ka = Object.keys(a).sort(), kb = Object.keys(b).sort();
+function object_diff(mine, reference, path, strict) {
+  const ka = Object.keys(mine).sort(), kb = Object.keys(reference).sort();
   if (ka.join() !== kb.join()) return path + ' (keys)';
   for (const k of ka) {
-    const d = deep_diff(a[k], b[k], path + '.' + k, strict);
-    if (d) return d;
+    const difference = deep_diff(mine[k], reference[k], path + '.' + k, strict);
+    if (difference) return difference;
   }
   return null;
 }
@@ -48,8 +48,8 @@ function object_diff(a, b, path, strict) {
 // The first key that differs between the port's place and the reference's: { key, index } for run_module, or null.
 export function place_diff(mine, ref) {
   for (const k of Object.keys(ref)) {
-    const d = deep_diff(mine[k], ref[k], k, true);
-    if (d) return { key: d, index: -1 };
+    const difference = deep_diff(mine[k], ref[k], k, true);
+    if (difference) return { key: difference, index: -1 };
   }
   for (const k of Object.keys(mine)) if (!(k in ref) && !OWN_KEYS.includes(k)) return { key: k + ' (not in the reference)', index: -1 };
   return null;
@@ -65,53 +65,56 @@ function bytes_changes(ref, back, acc, where) {
   }
 }
 
-function pick_cells(R, seed, G, n) {
+function pick_cells(reference, seed, world, count) {
   const sea = [], rest = [];
-  for (let c = 0; c < CELLS; c++) {
-    const [X, Y] = R.w7.cellWorldXY(SLOT, c);
-    if (R.sea.isSeaCell(seed, X, Y)) sea.push(c);
-    else if (c !== G.spawns[0]) rest.push(c);
+  for (let cell = 0; cell < CELLS; cell++) {
+    const [world_x, world_y] = reference.w7.cellWorldXY(SLOT, cell);
+    if (reference.sea.isSeaCell(seed, world_x, world_y)) sea.push(cell);
+    else if (cell !== world.spawns[0]) rest.push(cell);
   }
-  const out = [G.spawns[0], ...sea.slice(0, 3)], want = Math.max(0, n - out.length);
+  const out = [world.spawns[0], ...sea.slice(0, 3)], want = Math.max(0, count - out.length);
   for (let i = 0; i < want; i++) out.push(rest[Math.floor((i * rest.length) / want)]);
-  return out.slice(0, n);
+  return out.slice(0, count);
 }
 
-async function check_seed(R, rules, seed, cells) {
-  const G = R.w7.genWorld7(seed, SLOT), list = cells === 0 ? Array.from({ length: CELLS }, (_, c) => c) : pick_cells(R, seed, G, cells);
+async function check_seed(reference, rules, seed, cells) {
+  const world = reference.w7.genWorld7(seed, SLOT), list = cells === 0 ? Array.from({ length: CELLS }, (_, cell) => cell)
+    : pick_cells(reference, seed, world, cells);
   const res = { seed, cells: list.length, equal: 0, first: null, bytes: {}, wordsBad: 0 };
-  for (const c of list) {
-    const b = R.w7.bakedCell(R.ctx, seed, SLOT, c, BIOME_V);
-    const mine = land_bake(structuredClone(b.ir), rules), d = place_diff(mine, b.place);
-    if (d === null) res.equal++;
-    else if (res.first === null) res.first = { cell: c, key: d.key };
-    if (words_differ(mine, b, rules)) res.wordsBad++;
-    bytes_changes(b.place, R.baked.readBaked(R.baked.writeBaked(b.ir, b.place, { seed, cell: c })).place, res.bytes, 'seed ' + seed + ' cell ' + c);
+  for (const cell of list) {
+    const baked = reference.w7.bakedCell(reference.ctx, seed, SLOT, cell, BIOME_V);
+    const mine = land_bake(structuredClone(baked.ir), rules), difference = place_diff(mine, baked.place);
+    if (difference === null) res.equal++;
+    else if (res.first === null) res.first = { cell: cell, key: difference.key };
+    if (words_differ(mine, baked, rules)) res.wordsBad++;
+    bytes_changes(baked.place, reference.baked.readBaked(reference.baked.writeBaked(baked.ir, baked.place, { seed, cell: cell })).place, res.bytes, 'seed ' + seed + ' cell ' + cell);
   }
   return res;
 }
 
 // The words written out must give the IR's own words back (props, decals and canopy by kind; finds by kind).
-function words_differ(mine, b, rules) {
-  const w = land_bake_words(mine, rules), kinds = (l) => l.map((p) => p.kind).join();
-  const finds = (l) => l.map((f) => f.kinds.join('+')).join();
-  return kinds(w.props) !== kinds(b.ir.props) || kinds(w.canopy) !== kinds(b.ir.canopy) || finds(w.finds) !== finds(b.ir.finds);
+function words_differ(mine, reference_baked, rules) {
+  const words = land_bake_words(mine, rules), kinds = (list) => list.map((piece) => piece.kind).join();
+  const finds = (list) => list.map((find) => find.kinds.join('+')).join();
+  return kinds(words.props) !== kinds(reference_baked.ir.props) || kinds(words.canopy) !== kinds(reference_baked.ir.canopy)
+    || finds(words.finds) !== finds(reference_baked.ir.finds);
 }
 
 async function open_all() {
-  const R = await openReference(), root = ref_root() + '/prototypes/exploration/src/gen7/';
-  R.sea = await import(pathToFileURL(root + 'sea.mjs').href);
-  return R;
+  const reference = await openReference(), root = ref_root() + '/prototypes/exploration/src/gen7/';
+  reference.sea = await import(pathToFileURL(root + 'sea.mjs').href);
+  return reference;
 }
 
 function run_worker(seed, cells) {
   return new Promise((resolve) => {
-    const p = spawn(process.execPath, [new URL(import.meta.url).pathname, '--worker', String(seed), String(cells)], { env: process.env });
+    const child = spawn(process.execPath, [new URL(import.meta.url).pathname, '--worker', String(seed), String(cells)], { env
+      : process.env });
     let out = '';
-    p.stdout.on('data', (d) => { out += d; });
-    p.stderr.on('data', (d) => { out += d; });
-    p.on('close', () => {
-      const line = out.split('\n').find((l) => l.startsWith('RESULT '));
+    child.stdout.on('data', (chunk) => { out += chunk; });
+    child.stderr.on('data', (chunk) => { out += chunk; });
+    child.on('close', () => {
+      const line = out.split('\n').find((line) => line.startsWith('RESULT '));
       resolve(line ? JSON.parse(line.slice(7)) : { seed, cells: 0, equal: 0, first: { cell: -1, key: 'worker failed: ' + out.slice(-300) }, bytes: {}, wordsBad: 0 });
     });
   });
@@ -122,9 +125,9 @@ async function run_parallel(seeds, cells) {
   let next = 0;
   const lane = async () => {
     while (next < seeds.length) {
-      const seed = seeds[next++], r = await run_worker(seed, cells);
-      results.push(r);
-      console.log(`seed ${seed}: ${r.equal} of ${r.cells} cells equal` + (r.first ? `; first difference cell ${r.first.cell}, key ${r.first.key}` : ''));
+      const seed = seeds[next++], result = await run_worker(seed, cells);
+      results.push(result);
+      console.log(`seed ${seed}: ${result.equal} of ${result.cells} cells equal` + (result.first ? `; first difference cell ${result.first.cell}, key ${result.first.key}` : ''));
     }
   };
   await Promise.all(Array.from({ length: PARALLEL }, lane));
@@ -133,10 +136,10 @@ async function run_parallel(seeds, cells) {
 
 function report_bytes(results) {
   const all = {};
-  for (const r of results) for (const [k, v] of Object.entries(r.bytes)) { const a = all[k] || (all[k] = { count: 0, path: v.path }); a.count += v.count; }
+  for (const result of results) for (const [k, entry] of Object.entries(result.bytes)) { const total = all[k] || (all[k] = { count: 0, path: entry.path }); total.count += entry.count; }
   const keys = Object.keys(all).sort();
   console.log(keys.length === 0 ? 'the bytes change no key' : 'the bytes change: ' + keys.map((k) => `${k} (${all[k].count} cells, e.g. ${all[k].path})`).join('; '));
-  const bad = results.reduce((n, r) => n + r.wordsBad, 0);
+  const bad = results.reduce((sum, result) => sum + result.wordsBad, 0);
   if (bad > 0) console.log(`the words written out differ from the IR's on ${bad} cells`);
 }
 
@@ -144,15 +147,16 @@ async function main() {
   const argv = process.argv.slice(2), all = argv.includes('--all');
   const arg = (name, dflt) => (argv.includes(name) ? Number(argv[argv.indexOf(name) + 1]) : dflt);
   if (argv[0] === '--worker') {
-    const r = await check_seed(await open_all(), rules_read(), Number(argv[1]), Number(argv[2]));
-    console.log('RESULT ' + JSON.stringify(r));
+    const result = await check_seed(await open_all(), rules_read(), Number(argv[1]), Number(argv[2]));
+    console.log('RESULT ' + JSON.stringify(result));
     return 0;
   }
   const seeds = seeds_of(all).slice(0, arg('--seeds', all ? 48 : 3)), cells = all ? 0 : arg('--cells', 20);
   const results = await run_parallel(seeds, cells);
-  const by = Object.fromEntries(results.map((r) => [r.seed, r.first ? { key: r.first.key, index: r.first.cell } : null]));
+  const by = Object.fromEntries(results.map((result) => [result.seed, result.first ? { key: result.first.key, index: result.first.cell }
+    : null]));
   report_bytes(results);
-  const code = await run_module('bake', seeds, (s) => by[s]);
+  const code = await run_module('bake', seeds, (seed) => by[seed]);
   parts_line('bake', ['cells', 'words']);
   return code;
 }

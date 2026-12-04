@@ -26,16 +26,16 @@ const FIND_KINDS = ['pod', 'fruit', 'dew', 'stone', 'material'];
 const L_WATER = 4;
 
 function args(argv) {
-  const a = { all: false, cells: 20, seed: 0, jobs: 0, files: true };
+  const options = { all: false, cells: 20, seed: 0, jobs: 0, files: true };
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--all') a.all = true;
-    else if (argv[i] === '--cells') a.cells = Number(argv[++i]);
-    else if (argv[i] === '--seed') a.seed = Number(argv[++i]);
-    else if (argv[i] === '--jobs') a.jobs = Number(argv[++i]);
-    else if (argv[i] === '--no-files') a.files = false;
+    if (argv[i] === '--all') options.all = true;
+    else if (argv[i] === '--cells') options.cells = Number(argv[++i]);
+    else if (argv[i] === '--seed') options.seed = Number(argv[++i]);
+    else if (argv[i] === '--jobs') options.jobs = Number(argv[++i]);
+    else if (argv[i] === '--no-files') options.files = false;
     else throw new Error('unknown argument ' + argv[i]);
   }
-  return a;
+  return options;
 }
 
 // Typed arrays become plain arrays and functions go (what bake-place writes of a grid).
@@ -44,9 +44,9 @@ function plain(x) {
   if (ArrayBuffer.isView(x)) return Array.from(x);
   if (Array.isArray(x)) return x.map(plain);
   if (x && typeof x === 'object') {
-    const o = {};
-    for (const k of Object.keys(x)) { const v = plain(x[k]); if (v !== undefined) o[k] = v; }
-    return o;
+    const copy = {};
+    for (const k of Object.keys(x)) { const value = plain(x[k]); if (value !== undefined) copy[k] = value; }
+    return copy;
   }
   return x;
 }
@@ -55,30 +55,31 @@ const GRID_KEYS = ['w', 'h', 'name', 'cave', 'shade', 'tiles', 'terr', 'reach', 
   'spawnPt', 'openings', 'spawns', 'feats', 'stamps', 'strikes', 'signs', 'traces', 'findSlots', 'podSlots'];
 
 function grid_of(lay) {
-  const g = {};
-  for (const k of GRID_KEYS) g[k] = plain(lay[k]);
-  return g;
+  const grid = {};
+  for (const k of GRID_KEYS) grid[k] = plain(lay[k]);
+  return grid;
 }
 
 // the cells a seed's run takes: the home cell, up to three sea cells, up to three coast cells, then cells spread over the map, n in all
-function cells_of(G, n) {
-  if (n >= MAP_CELLS) return Array.from({ length: MAP_CELLS }, (_, i) => i);
+function cells_of(world, count) {
+  if (count >= MAP_CELLS) return Array.from({ length: MAP_CELLS }, (_, i) => i);
   const out = [];
-  const add = (c) => { if (c >= 0 && c < MAP_CELLS && !out.includes(c) && out.length < n) out.push(c); };
-  add(G.spawns[0]);
+  const add = (cell) => { if (cell >= 0 && cell < MAP_CELLS && !out.includes(cell) && out.length < count) out.push(cell); };
+  add(world.spawns[0]);
   let k = 0;
-  for (let c = 0; c < MAP_CELLS && k < 3; c++) if (G.land[c] === L_WATER) { add(c); k++; }
+  for (let cell = 0; cell < MAP_CELLS && k < 3; cell++) if (world.land[cell] === L_WATER) { add(cell); k++; }
   k = 0;
-  for (let c = 0; c < MAP_CELLS && k < 3; c++) if (G.coast && G.coast[c] && G.land[c] !== L_WATER) { add(c); k++; }
-  for (let c = 7; out.length < n; c += 16) add(c % MAP_CELLS === 0 ? c + 1 : c % MAP_CELLS);
-  for (let c = 0; out.length < n && c < MAP_CELLS; c++) add(c);
+  for (let cell = 0; cell < MAP_CELLS && k < 3; cell++) if (world.coast && world.coast[cell] && world.land[cell] !== L_WATER) { add(cell);
+    k++; }
+  for (let cell = 7; out.length < count; cell += 16) add(cell % MAP_CELLS === 0 ? cell + 1 : cell % MAP_CELLS);
+  for (let cell = 0; out.length < count && cell < MAP_CELLS; cell++) add(cell);
   return out;
 }
 
 // bake-place.mjs fitsOf, on the reference's layouts of every set (a set masked to the sides with a way in is a set already laid)
 function fits_ref(grids) {
   let ways = 0;
-  for (const o of grids[0].openings) ways |= SHUT_BIT[o.side];
+  for (const opening of grids[0].openings) ways |= SHUT_BIT[opening.side];
   const by = new Array(16).fill(0), list = [], index = new Map(), own = canon(FIT_KEYS.map((k) => grids[0][k])), done = new Map();
   for (let set = 1; set < 16; set++) {
     const mask = set & ways;
@@ -96,37 +97,38 @@ function fits_ref(grids) {
   return { by, list };
 }
 
-function tag(d, cell, set) {
-  return d ? { key: d.key, index: d.index, cell, set } : null;
+function tag(difference, cell, set) {
+  return difference ? { key: difference.key, index: difference.index, cell, set } : null;
 }
 
 // one cell against the reference: the IR, the sixteen layouts, the fits. Returns null or the first difference.
-function check_cell(R, rules, G, seed, cell) {
-  const b = R.w7.bakedCell(R.ctx, seed, HOME_SLOT, cell, BIOME_V);
-  const bytes = R.baked.writeBaked(b.ir, b.place, { seed, cell });
-  const ir = land_ir_read(b.ir, b.place), dIr = diff_record(R.baked.readBaked(bytes).ir, ir);
+function check_cell(reference, rules, world, seed, cell) {
+  const baked = reference.w7.bakedCell(reference.ctx, seed, HOME_SLOT, cell, BIOME_V);
+  const bytes = reference.baked.writeBaked(baked.ir, baked.place, { seed, cell });
+  const ir = land_ir_read(baked.ir, baked.place), dIr = diff_record(reference.baked.readBaked(bytes).ir, ir);
   if (dIr) return tag({ key: 'ir.' + dIr.key, index: dIr.index }, cell, -1);
   const grids = [], mine = [];
   for (let set = 0; set < 16; set++) {
-    const read = R.baked.readBaked(bytes);
+    const read = reference.baked.readBaked(bytes);
     const shut = (side) => (set & SHUT_BIT[side]) !== 0;
-    grids.push(grid_of(R.w7.layout7(R.ctx, G, seed, HOME_SLOT, String(cell), shut, BIOME_V, read)));
-    const lay = land_layout(read.place, ir, rules, { key: String(cell), cell, land: G.land[cell], spawns: G.spawns, gate: G.gate, deep: G.deep, seed, shut: set });
-    const d = diff_record(grids[set], land_grid(lay));
-    if (d) return tag(d, cell, set);
+    grids.push(grid_of(reference.w7.layout7(reference.ctx, world, seed, HOME_SLOT, String(cell), shut, BIOME_V, read)));
+    const lay = land_layout(read.place, ir, rules, { key: String(cell), cell, land: world.land[cell], spawns: world.spawns, gate: world.gate, deep: world.deep, seed, shut: set });
+    const difference = diff_record(grids[set], land_grid(lay));
+    if (difference) return tag(difference, cell, set);
   }
-  const read = R.baked.readBaked(bytes);
-  const fits = land_fits(read.place, ir, rules, { key: String(cell), cell, land: G.land[cell], spawns: G.spawns, gate: G.gate, deep: G.deep, seed });
+  const read = reference.baked.readBaked(bytes);
+  const fits = land_fits(read.place, ir, rules, { key: String(cell), cell, land: world.land[cell], spawns: world.spawns, gate: world.gate, deep: world.deep, seed });
   return tag(diff_record(fits_ref(grids), fits), cell, 16);
 }
 
-async function check_ref(R, seed, ncells) {
-  const G = R.w7.genWorld7(seed, HOME_SLOT), rules = land_layout_rules(R.ts.sprites, R.ctx.terrains);
+async function check_ref(reference, seed, ncells) {
+  const world = reference.w7.genWorld7(seed, HOME_SLOT), rules = land_layout_rules(reference.ts.sprites, reference.ctx.terrains);
   let made = 0;
-  for (const cell of cells_of(G, ncells)) {
-    try { made += 1; const d = check_cell(R, rules, G, seed, cell); if (d) return d; } catch (e) {
-      if (/not aboard|no place/i.test(String(e.message))) { made -= 1; continue; }
-      return { key: 'threw: ' + String(e.message).slice(0, 80), index: -1, cell, set: -1 };
+  for (const cell of cells_of(world, ncells)) {
+    try { made += 1; const difference = check_cell(reference, rules, world, seed, cell); if (difference) return difference;
+      } catch (error) {
+      if (/not aboard|no place/i.test(String(error.message))) { made -= 1; continue; }
+      return { key: 'threw: ' + String(error.message).slice(0, 80), index: -1, cell, set: -1 };
     }
   }
   return null;
@@ -140,41 +142,41 @@ function read_json(path) {
 
 // readBaked's place and ir, from a place file's `place` (what readPlace returned, as plain data) and `origin`
 function rec_inputs(rec) {
-  const p = rec.place, lm = p.holdLandmark;
+  const recorded = rec.place, lm = recorded.holdLandmark;
   const ir = {
-    origin: rec.origin, seed: p.seed, names: p.names, openings: p.openings.map((o) => ({ side: o.side, from: o.from, to: o.to })), spawns: p.spawns,
-    finds: p.finds.map((f) => ({ ...f, kinds: f.kinds.map((k) => FIND_KINDS[k]) })),
+    origin: rec.origin, seed: recorded.seed, names: recorded.names, openings: recorded.openings.map((opening) => ({ side: opening.side, from: opening.from, to: opening.to })), spawns: recorded.spawns,
+    finds: recorded.finds.map((find) => ({ ...find, kinds: find.kinds.map((k) => FIND_KINDS[k]) })),
     landmarks: lm ? [{ kind: lm.kind, name: lm.name, label: lm.name, slot: lm.slot, x: lm.x, y: lm.y }] : [],
-    ground: p.groundAt, soft: { wade: p.softWade.map((q) => [q.x, q.y]), scree: p.softScree }, pieces: p.pieces, shelter: p.shelter.map((q) => [q.x, q.y]), strikes: p.strikes,
-    signs: p.signs, traces: p.traces, stamps: p.stamps, ...(p.banks.length ? { banks: p.banks } : {}),
+    ground: recorded.groundAt, soft: { wade: recorded.softWade.map((point) => [point.x, point.y]), scree: recorded.softScree }, pieces: recorded.pieces, shelter: recorded.shelter.map((point) => [point.x, point.y]), strikes: recorded.strikes,
+    signs: recorded.signs, traces: recorded.traces, stamps: recorded.stamps, ...(recorded.banks.length ? { banks: recorded.banks } : {}),
   };
-  const place = { ...p, finds: p.finds.map((f) => ({ x: f.x, y: f.y, kinds: f.kinds, chance: f.chance })) };
+  const place = { ...recorded, finds: recorded.finds.map((find) => ({ x: find.x, y: find.y, kinds: find.kinds, chance: find.chance })) };
   for (const k of ['seed', 'cell', 'groundAt', 'softWade', 'softScree', 'pieces', 'shelter', 'strikes', 'signs', 'traces', 'stamps', 'banks', 'holdLandmark']) delete place[k];
   return { ir, place };
 }
 
 function has_feat(rec, id) {
-  return rec.grid.feats.some((f) => f.id === id);
+  return rec.grid.feats.some((feat) => feat.id === id);
 }
 
 function file_grid(rec) {
-  const g = {};
-  for (const k of GRID_KEYS) g[k] = rec.grid[k];
-  return g;
+  const grid = {};
+  for (const k of GRID_KEYS) grid[k] = rec.grid[k];
+  return grid;
 }
 
 // one place file: the grid of the layout and its fits. A spawn cell's first bush is the one thing the files do not hold (the region's spawn list is not baked): the open layout is tried without it, then with it.
 function check_file(rules, realm, rec) {
   const { ir, place } = rec_inputs(rec), cell = rec.cell;
   const base = { key: String(cell), cell, land: realm.land[cell], gate: has_feat(rec, 'g') ? cell : -1, deep: has_feat(rec, 'd') ? cell : -1, seed: rec.seed };
-  let o = { ...base, spawns: [], shut: 0 }, spawn = 0;
-  let d = diff_record(file_grid(rec), land_grid(land_layout(place, ir, rules, o)));
-  if (d) {
-    o = { ...base, spawns: [cell], shut: 0 };
-    if (diff_record(file_grid(rec), land_grid(land_layout(place, ir, rules, o))) === null) { d = null; spawn = 1; }
+  let inputs = { ...base, spawns: [], shut: 0 }, spawn = 0;
+  let difference = diff_record(file_grid(rec), land_grid(land_layout(place, ir, rules, inputs)));
+  if (difference) {
+    inputs = { ...base, spawns: [cell], shut: 0 };
+    if (diff_record(file_grid(rec), land_grid(land_layout(place, ir, rules, inputs))) === null) { difference = null; spawn = 1; }
   }
-  if (d) return { d: tag(d, cell, 0), spawn };
-  const fits = land_fits(place, ir, rules, { ...o, shut: undefined });
+  if (difference) return { d: tag(difference, cell, 0), spawn };
+  const fits = land_fits(place, ir, rules, { ...inputs, shut: undefined });
   return { d: tag(diff_record(rec.grid.fits, fits), cell, 16), spawn };
 }
 
@@ -183,66 +185,67 @@ function check_files(seed) {
   if (!existsSync(dir + 'realm.json')) return { skipped: true };
   const realm = read_json(dir + 'realm.json'), tiles = read_json(ROOT + 'baked/tiles/ninja-test.json'), terrains = read_json(ROOT + 'baked/land-rules/terrain-baked.json').terrains;
   const rules = land_layout_rules(tiles.sprites, terrains), man = read_json(dir + 'creatures.json').places;
-  let n = 0, spawns = 0;
+  let count = 0, spawns = 0;
   for (const id of Object.keys(man)) {
     if (!man[id] || typeof man[id] !== 'object' || man[id].cell === undefined) continue;
-    const r = check_file(rules, realm, read_json(dir + 'places/' + id + '.json'));
-    n += 1;
-    spawns += r.spawn;
-    if (r.d) return { d: r.d, n };
+    const result = check_file(rules, realm, read_json(dir + 'places/' + id + '.json'));
+    count += 1;
+    spawns += result.spawn;
+    if (result.d) return { d: result.d, n: count };
   }
-  return { d: null, n, spawns };
+  return { d: null, n: count, spawns };
 }
 
 // ---- the run ----
 
-async function one_seed(a) {
-  const out = { seed: a.seed, ref: null, files: null, notes: '' };
-  const R = await openReference();
-  out.ref = await check_ref(R, a.seed, a.cells);
-  if (a.files) {
-    const f = check_files(a.seed);
-    out.files = f.skipped ? { skipped: true } : f.d;
-    out.notes = f.skipped ? 'files skipped (no baked/land link)' : 'files ' + f.n + ' places, ' + f.spawns + ' as spawn cells';
+async function one_seed(options) {
+  const out = { seed: options.seed, ref: null, files: null, notes: '' };
+  const reference = await openReference();
+  out.ref = await check_ref(reference, options.seed, options.cells);
+  if (options.files) {
+    const files = check_files(options.seed);
+    out.files = files.skipped ? { skipped: true } : files.d;
+    out.notes = files.skipped ? 'files skipped (no baked/land link)' : 'files ' + files.n + ' places, ' + files.spawns + ' as spawn cells';
   }
   console.log(JSON.stringify(out));
 }
 
-function run_child(seed, a) {
+function run_child(seed, options) {
   return new Promise((resolve) => {
-    const argv = [SELF, '--seed', String(seed), '--cells', String(a.all ? MAP_CELLS : a.cells)];
-    if (!a.files) argv.push('--no-files');
-    const p = spawn(process.execPath, argv, { stdio: ['ignore', 'pipe', 'inherit'] });
+    const argv = [SELF, '--seed', String(seed), '--cells', String(options.all ? MAP_CELLS : options.cells)];
+    if (!options.files) argv.push('--no-files');
+    const child = spawn(process.execPath, argv, { stdio: ['ignore', 'pipe', 'inherit'] });
     let text = '';
-    p.stdout.on('data', (d) => { text += d; });
-    p.on('close', () => {
+    child.stdout.on('data', (chunk) => { text += chunk; });
+    child.on('close', () => {
       const line = text.trim().split('\n').pop();
       try { resolve(JSON.parse(line)); } catch { resolve({ seed, ref: { key: 'child failed', index: -1 }, files: null, notes: '' }); }
     });
   });
 }
 
-async function pool(seeds, jobs, a) {
+async function pool(seeds, jobs, options) {
   const res = {};
   let next = 0;
-  const worker = async () => { while (next < seeds.length) { const s = seeds[next++]; res[s] = await run_child(s, a); } };
+  const worker = async () => { while (next < seeds.length) { const seed = seeds[next++]; res[seed] = await run_child(seed, options); } };
   await Promise.all(Array.from({ length: jobs }, worker));
   return res;
 }
 
 async function main() {
-  const a = args(process.argv.slice(2));
-  if (a.seed) { await one_seed(a); return; }
-  const seeds = seeds_of(a.all), res = await pool(seeds, a.jobs || (a.all ? 4 : 3), a);
+  const options = args(process.argv.slice(2));
+  if (options.seed) { await one_seed(options); return; }
+  const seeds = seeds_of(options.all), res = await pool(seeds, options.jobs || (options.all ? 4 : 3), options);
   let code = 0;
-  if (a.files) {
-    const skipped = seeds.every((s) => res[s].files && res[s].files.skipped);
+  if (options.files) {
+    const skipped = seeds.every((seed) => res[seed].files && res[seed].files.skipped);
     if (skipped) console.log('layout files: skipped (link baked/land first: ln -s <main tree>/baked/land baked/land)');
-    else code |= await run_module('layout files', seeds, async (s) => (res[s].files && res[s].files.skipped ? null : res[s].files));
-    for (const s of seeds) if (res[s].notes) console.log('  seed ' + s + ': ' + res[s].notes);
+    else code |= await run_module('layout files', seeds, async (seed) => (res[seed].files && res[seed].files.skipped ? null
+      : res[seed].files));
+    for (const seed of seeds) if (res[seed].notes) console.log('  seed ' + seed + ': ' + res[seed].notes);
   }
-  code |= await run_module('layout', seeds, async (s) => res[s].ref);
-  parts_line('layout', a.files ? ['files', 'layout'] : ['layout']);
+  code |= await run_module('layout', seeds, async (seed) => res[seed].ref);
+  parts_line('layout', options.files ? ['files', 'layout'] : ['layout']);
   process.exit(code);
 }
 

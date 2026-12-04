@@ -9,61 +9,63 @@ import { fail } from './check-terrain-1-util.mjs';
 
 const BARE = new Set([3, 14, 11, 5, 8]);   // sand, scree, leaf litter, path, raised land: the terrain values of the reference's TV
 
-function ref_bare(ref, seed, X, Y) {
-  const c = ref.place.cellTerrain(seed, X, Y);
-  let n = 0;
+function ref_bare(ref, seed, slot_x, slot_y) {
+  const terrain = ref.place.cellTerrain(seed, slot_x, slot_y);
+  let count = 0;
   for (let y = 1; y <= CH; y++) {
-    for (let x = 1; x <= CW; x++) n += BARE.has(c.terrain[y * c.w + x]) ? 1 : 0;
+    for (let x = 1; x <= CW; x++) count += BARE.has(terrain.terrain[y * terrain.w + x]) ? 1 : 0;
   }
-  return n;
+  return count;
 }
 
-function is_start_diff(E, ref, seed) {
-  for (let Y = 0; Y < MH * ATLAS; Y++) {
-    for (let X = 0; X < MW * ATLAS; X++) {
-      if (ref.hold.isStartCell(seed, X, Y) !== (land_is_start(E.C, E.S.ST, X, Y) === 1)) return fail(`isStartCell ${X},${Y}`, X);
+function is_start_diff(env, ref, seed) {
+  for (let slot_y = 0; slot_y < MH * ATLAS; slot_y++) {
+    for (let slot_x = 0; slot_x < MW * ATLAS; slot_x++) {
+      if (ref.hold.isStartCell(seed, slot_x, slot_y) !== (land_is_start(env.C, env.S.ST, slot_x,
+        slot_y) === 1)) return fail(`isStartCell ${slot_x},${slot_y}`, slot_x);
     }
   }
   return null;
 }
 
 // The reference's starts, as [X, Y, slot] in the order the port lists them (every region's spawn cells, by region).
-function starts_diff(E, ref, seed) {
+function starts_diff(env, ref, seed) {
   const want = [...ref.hold.startsOf(seed).values()];
-  const ST = E.S.ST;
+  const ST = env.S.ST;
   if (want.length !== ST.n) return fail(`starts: reference ${want.length}, port ${ST.n}`);
   for (let i = 0; i < ST.n; i++) {
-    const w = want.find((s) => s.X === ST.X[i] && s.Y === ST.Y[i]);
-    if (!w) return fail(`start ${i} is no start of the reference`, i);
+    const want_start = want.find((start) => start.X === ST.X[i] && start.Y === ST.Y[i]);
+    if (!want_start) return fail(`start ${i} is no start of the reference`, i);
   }
   return null;
 }
 
-function hosts_diff(E, ref, seed) {
-  const ST = E.S.ST;
-  const bare = (X, Y) => ref_bare(ref, seed, X, Y);
+function hosts_diff(env, ref, seed) {
+  const ST = env.S.ST;
+  const bare = (slot_x, slot_y) => ref_bare(ref, seed, slot_x, slot_y);
   const hosts = [];
   for (let i = 0; i < ST.n; i++) {
     const st = ref.hold.startsOf(seed).get(ST.X[i] * 1000 + ST.Y[i]);
-    const h = ref.hold.hostOf(seed, st, bare);
-    land_host(E.C, ST, i);
-    if (h[0] !== ST.host_x[i] || h[1] !== ST.host_y[i]) return fail(`host of start ${ST.X[i]},${ST.Y[i]}`, i);
-    hosts.push(h);
+    const want_host = ref.hold.hostOf(seed, st, bare);
+    land_host(env.C, ST, i);
+    if (want_host[0] !== ST.host_x[i] || want_host[1] !== ST.host_y[i]) return fail(`host of start ${ST.X[i]},${ST.Y[i]}`, i);
+    hosts.push(want_host);
   }
   for (let i = 0; i < ST.n; i++) {
     for (let dy = -1; dy <= 1; dy++) {
       for (let dx = -1; dx <= 1; dx++) {
-        const X = ST.X[i] + dx;
-        const Y = ST.Y[i] + dy;
-        const want = hosts.some((h, k) => h[0] === X && h[1] === Y && Math.abs(ST.X[k] - X) <= 1 && Math.abs(ST.Y[k] - Y) <= 1);
-        if (want !== (land_hosts_strike(E.C, ST, X, Y) === 1)) return fail(`hosts the strike ${X},${Y}`, i);
+        const slot_x = ST.X[i] + dx;
+        const slot_y = ST.Y[i] + dy;
+        const want = hosts.some((host, k) => host[0] === slot_x && host[1] === slot_y && Math.abs(ST.X[k] - slot_x) <= 1
+          && Math.abs(ST.Y[k] - slot_y) <= 1);
+        if (want !== (land_hosts_strike(env.C, ST, slot_x, slot_y) === 1)) return fail(`hosts the strike ${slot_x},${slot_y}`, i);
       }
     }
   }
   return null;
 }
 
-export function check_starts(E, ref, seed) {
-  land_starts(E.C, E.S.ST);
-  return is_start_diff(E, ref, seed) || starts_diff(E, ref, seed) || hosts_diff(E, ref, seed);
+export function check_starts(env, ref, seed) {
+  land_starts(env.C, env.S.ST);
+  return is_start_diff(env, ref, seed) || starts_diff(env, ref, seed) || hosts_diff(env, ref, seed);
 }

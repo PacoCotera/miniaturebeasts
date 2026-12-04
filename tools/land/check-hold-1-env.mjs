@@ -20,13 +20,13 @@ import { L_WATER } from '../../src/land/realm-level-k.mjs';
 import { sampler } from './check-terrain-1-util.mjs';
 
 const RULES = new URL('../../baked/land-rules/', import.meta.url);
-export const json = (f) => JSON.parse(readFileSync(new URL(f, RULES), 'utf8'));
+export const json = (file) => JSON.parse(readFileSync(new URL(file, RULES), 'utf8'));
 const GEN7 = '/prototypes/exploration/src/gen7/';
 const HOME = [2, 2];
 export const OTHER = 40;
 
 export async function open_hold_ref() {
-  const url = (f) => pathToFileURL(ref_root().replace(/\/$/, '') + GEN7 + f).href;
+  const url = (file) => pathToFileURL(ref_root().replace(/\/$/, '') + GEN7 + file).href;
   const place = await import(url('place.mjs'));
   return {
     place, hold: await import(url('hold.mjs')), lm: await import(url('landmarks.mjs')), places: await import(url('places.mjs')),
@@ -37,38 +37,39 @@ export async function open_hold_ref() {
 export function env_make() {
   land_pairs_build(json('set.json'), json('terrain.json'));
   const mr = json('map-rules.json');
-  const C = land_ctx_new(json('land-rule.json'), mr.tone.noise);
+  const ctx = land_ctx_new(json('land-rule.json'), mr.tone.noise);
   const words = Object.keys(mr.biomes);
-  const D = decor_new();
-  land_plan_rules(C, json('stamps.json'), D);
+  const decor = decor_new();
+  land_plan_rules(ctx, json('stamps.json'), decor);
   return {
-    C, words, L: land_of_new(words), R: decor_rules(mr, json('set.json'), json('pieces.json')), O: land_openings_new(),
+    C: ctx, words, L: land_of_new(words), R: decor_rules(mr, json('set.json'), json('pieces.json')), O: land_openings_new(),
       LM: land_landmarks_new(),
-    list: land_landmark_list_new(), D, ms: {},
+    list: land_landmark_list_new(), D: decor, ms: {},
   };
 }
 
 // The seed's records: the context, the land record and the port's decor on it.
-export function env_seed(E, seed) {
-  land_ctx(seed, E.C);
-  land_of(E.C, E.L);
-  land_decor_make(seed, E.L, E.R, E.D);
+export function env_seed(env, seed) {
+  land_ctx(seed, env.C);
+  land_of(env.C, env.L);
+  land_decor_make(seed, env.L, env.R, env.D);
 }
 
-function is_land(C, X, Y) {
-  const w = Y * RW + X;
-  return C.landC[w] !== L_WATER && C.W.regions[Math.floor(Y / MH) * ATLAS + Math.floor(X / MW)].island[(Y % MH) * MW + (X % MW)] === 0;
+function is_land(ctx, slot_x, slot_y) {
+  const index = slot_y * RW + slot_x;
+  return ctx.landC[index] !== L_WATER && ctx.W.regions[Math.floor(slot_y / MH) * ATLAS + Math.floor(slot_x / MW)].island[(slot_y % MH) * MW
+    + (slot_x % MW)] === 0;
 }
 
 // Every land cell of the home region, then OTHER seeded land cells of the other regions: [[X, Y], ...].
-export function pick_cells(E, seed) {
+export function pick_cells(env, seed) {
   const home = [];
   const others = [];
-  for (let Y = 0; Y < MH * ATLAS; Y++) {
-    for (let X = 0; X < MW * ATLAS; X++) {
-      if (!is_land(E.C, X, Y)) continue;
-      const slot = [Math.floor(X / MW), Math.floor(Y / MH)];
-      (slot[0] === HOME[0] && slot[1] === HOME[1] ? home : others).push([X, Y]);
+  for (let slot_y = 0; slot_y < MH * ATLAS; slot_y++) {
+    for (let slot_x = 0; slot_x < MW * ATLAS; slot_x++) {
+      if (!is_land(env.C, slot_x, slot_y)) continue;
+      const slot = [Math.floor(slot_x / MW), Math.floor(slot_y / MH)];
+      (slot[0] === HOME[0] && slot[1] === HOME[1] ? home : others).push([slot_x, slot_y]);
     }
   }
   const pick = sampler(seed * 29 + 7);

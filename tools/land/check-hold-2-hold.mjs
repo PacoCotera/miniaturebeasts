@@ -31,96 +31,96 @@ function input_new() {
 }
 
 // The reference's record irOf gave holdOf for the cell, by the tap.
-function tap_input(ref, seed, X, Y) {
+function tap_input(ref, seed, slot_x, slot_y) {
   let got = null;
-  globalThis.LAND_TAP = (name, a) => {
-    if (name === 'holdOf') got = a;
+  globalThis.LAND_TAP = (name, input) => {
+    if (name === 'holdOf') got = input;
   };
-  ref.place.cellIR(seed, X, Y, 3);
+  ref.place.cellIR(seed, slot_x, slot_y, 3);
   globalThis.LAND_TAP = undefined;
   return got;
 }
 
-function rects_in(L, list) {
-  L.n = list.length;
-  list.forEach((r, i) => {
-    L.x[i] = r.x;
-    L.y[i] = r.y;
-    L.w[i] = r.w;
-    L.h[i] = r.h;
+function rects_in(lists, list) {
+  lists.n = list.length;
+  list.forEach((rect, i) => {
+    lists.x[i] = rect.x;
+    lists.y[i] = rect.y;
+    lists.w[i] = rect.w;
+    lists.h[i] = rect.h;
   });
 }
 
 // The input from the reference's record: its terrain, props (their words as codes), reed banks and way ups.
-function ref_input(E, I, a) {
-  I.X = a.X;
-  I.Y = a.Y;
-  I.v = a.v;
-  I.x0 = a.x0;
-  I.y0 = a.y0;
-  I.w = a.w;
-  I.h = a.h;
-  I.terrain = a.terrain;
-  rects_in(I.way, a.wayups);
-  rects_in(I.reeds, a.reedbanks);
-  I.props.n = a.props.length;
-  a.props.forEach((p, i) => {
-    I.props.kind[i] = E.R.words.indexOf(p.kind);
-    I.props.x[i] = p.tx;
-    I.props.y[i] = p.ty;
-    I.props.fam[i] = FAM_WORDS.indexOf(p.fam);
+function ref_input(env, input, tapped) {
+  input.X = tapped.X;
+  input.Y = tapped.Y;
+  input.v = tapped.v;
+  input.x0 = tapped.x0;
+  input.y0 = tapped.y0;
+  input.w = tapped.w;
+  input.h = tapped.h;
+  input.terrain = tapped.terrain;
+  rects_in(input.way, tapped.wayups);
+  rects_in(input.reeds, tapped.reedbanks);
+  input.props.n = tapped.props.length;
+  tapped.props.forEach((prop, i) => {
+    input.props.kind[i] = env.R.words.indexOf(prop.kind);
+    input.props.x[i] = prop.tx;
+    input.props.y[i] = prop.ty;
+    input.props.fam[i] = FAM_WORDS.indexOf(prop.fam);
   });
 }
 
 // The input from the port: the cell's terrain (copied: the record is valid until the next land_cell), its way ups in the area's own
 // tiles, and the decor's props and reed banks of the window.
-function port_input(E, I, X, Y, v) {
-  const c = land_cell(E.C, X, Y);
-  I.X = X;
-  I.Y = Y;
-  I.v = v;
-  I.x0 = c.x0;
-  I.y0 = c.y0;
-  I.w = c.w;
-  I.h = c.h;
-  I.terrain = c.terrain.slice();
-  I.way.n = c.wayups.n;
-  for (let i = 0; i < c.wayups.n; i++) {
-    I.way.x[i] = c.wayups.x[i] - c.x0;
-    I.way.y[i] = c.wayups.y[i] - c.y0;
-    I.way.w[i] = c.wayups.w[i];
-    I.way.h[i] = c.wayups.h[i];
+function port_input(env, input, slot_x, slot_y, version) {
+  const cell = land_cell(env.C, slot_x, slot_y);
+  input.X = slot_x;
+  input.Y = slot_y;
+  input.v = version;
+  input.x0 = cell.x0;
+  input.y0 = cell.y0;
+  input.w = cell.w;
+  input.h = cell.h;
+  input.terrain = cell.terrain.slice();
+  input.way.n = cell.wayups.n;
+  for (let i = 0; i < cell.wayups.n; i++) {
+    input.way.x[i] = cell.wayups.x[i] - cell.x0;
+    input.way.y[i] = cell.wayups.y[i] - cell.y0;
+    input.way.w[i] = cell.wayups.w[i];
+    input.way.h[i] = cell.wayups.h[i];
   }
-  decor_props_in(E.D, c.x0 - 2, c.y0, c.x0 + c.w + 1, c.y0 + c.h + 2, I.props);
-  decor_reeds_in(E.D, c.x0, c.y0, c.x0 + c.w, c.y0 + c.h, I.banks);
-  const SS = E.D.R.re.stretch;
-  I.reeds.n = I.banks.n;
-  for (let i = 0; i < I.banks.n; i++) {
-    I.reeds.x[i] = SS * I.banks.bx[i] - c.x0;
-    I.reeds.y[i] = SS * I.banks.by[i] - c.y0;
-    I.reeds.w[i] = 3;
-    I.reeds.h[i] = 3;
+  decor_props_in(env.D, cell.x0 - 2, cell.y0, cell.x0 + cell.w + 1, cell.y0 + cell.h + 2, input.props);
+  decor_reeds_in(env.D, cell.x0, cell.y0, cell.x0 + cell.w, cell.y0 + cell.h, input.banks);
+  const SS = env.D.R.re.stretch;
+  input.reeds.n = input.banks.n;
+  for (let i = 0; i < input.banks.n; i++) {
+    input.reeds.x[i] = SS * input.banks.bx[i] - cell.x0;
+    input.reeds.y[i] = SS * input.banks.by[i] - cell.y0;
+    input.reeds.w[i] = 3;
+    input.reeds.h[i] = 3;
   }
 }
 
-function hold_diff(E, ref, want, what) {
-  if (E.S.over > 0) return fail(`hold of ${what}: a list was full`, E.S.over);
-  const d = diff_record(want, port_hold_record(E, ref));
-  return d ? fail(`hold of ${what}: ${d.key}`, d.index) : null;
+function hold_diff(env, ref, want, what) {
+  if (env.S.over > 0) return fail(`hold of ${what}: a list was full`, env.S.over);
+  const difference = diff_record(want, port_hold_record(env, ref));
+  return difference ? fail(`hold of ${what}: ${difference.key}`, difference.index) : null;
 }
 
-function cell_diff(E, ref, seed, X, Y, I) {
-  const a = tap_input(ref, seed, X, Y);
-  for (const v of VERSIONS) {
-    a.v = v;
-    const want = ref.hold.holdOf(a);
-    ref_input(E, I, a);
-    land_hold(I, E.S);
-    const x = hold_diff(E, ref, want, `${X},${Y} version ${v} on the reference's input`);
+function cell_diff(env, ref, seed, slot_x, slot_y, input) {
+  const tapped = tap_input(ref, seed, slot_x, slot_y);
+  for (const version of VERSIONS) {
+    tapped.v = version;
+    const want = ref.hold.holdOf(tapped);
+    ref_input(env, input, tapped);
+    land_hold(input, env.S);
+    const x = hold_diff(env, ref, want, `${slot_x},${slot_y} version ${version} on the reference's input`);
     if (x) return x;
-    port_input(E, I, X, Y, v);
-    land_hold(I, E.S);
-    const y = hold_diff(E, ref, want, `${X},${Y} version ${v} on the port's input`);
+    port_input(env, input, slot_x, slot_y, version);
+    land_hold(input, env.S);
+    const y = hold_diff(env, ref, want, `${slot_x},${slot_y} version ${version} on the port's input`);
     if (y) return y;
   }
   return null;
@@ -130,30 +130,30 @@ function cell_diff(E, ref, seed, X, Y, I) {
 function soft_cells(ref, seed, taken) {
   const found = [];
   const regions = ref.region.realm7(seed).regions;
-  for (let r = 0; r < ATLAS * ATLAS; r++) {
-    const G = regions[r];
-    const soft = ref.world.softGround(G, seed);
-    const at = (c) => [G.slot[0] * MW + (c % MW), G.slot[1] * MH + ((c / MW) | 0)];
-    for (let c = 0; c < MW * MH; c++) if (soft.wade[c] === 1) found.push(at(c));
-    for (let e = 0; e < 2 * MW * MH; e++) {
-      if (soft.scree[e] !== 1) continue;
-      const a = e >> 1;
-      found.push(at(a), at(e % 2 === 0 ? a + 1 : a + MW));
+  for (let region_index = 0; region_index < ATLAS * ATLAS; region_index++) {
+    const region = regions[region_index];
+    const soft = ref.world.softGround(region, seed);
+    const at = (cell) => [region.slot[0] * MW + (cell % MW), region.slot[1] * MH + ((cell / MW) | 0)];
+    for (let cell = 0; cell < MW * MH; cell++) if (soft.wade[cell] === 1) found.push(at(cell));
+    for (let edge = 0; edge < 2 * MW * MH; edge++) {
+      if (soft.scree[edge] !== 1) continue;
+      const from_cell = edge >> 1;
+      found.push(at(from_cell), at(edge % 2 === 0 ? from_cell + 1 : from_cell + MW));
     }
   }
-  const fresh = found.filter(([X, Y]) => !taken.some(([x, y]) => x === X && y === Y));
+  const fresh = found.filter(([slot_x, slot_y]) => !taken.some(([x, y]) => x === slot_x && y === slot_y));
   const pick = sampler(seed * 17 + 3);
   const out = [];
   for (let i = 0; i < EXTRA && fresh.length > 0; i++) out.push(fresh.splice(pick(fresh.length), 1)[0]);
   return out;
 }
 
-export function check_hold(E, ref, seed, cells) {
-  const I = input_new();
-  for (const [X, Y] of [...cells, ...soft_cells(ref, seed, cells)]) {
-    const d = cell_diff(E, ref, seed, X, Y, I);
-    if (d) return d;
+export function check_hold(env, ref, seed, cells) {
+  const input = input_new();
+  for (const [slot_x, slot_y] of [...cells, ...soft_cells(ref, seed, cells)]) {
+    const difference = cell_diff(env, ref, seed, slot_x, slot_y, input);
+    if (difference) return difference;
   }
-  E.notes.push(`hold: seed ${seed} ${cells.length} cells and the soft ground's`);
+  env.notes.push(`hold: seed ${seed} ${cells.length} cells and the soft ground's`);
   return null;
 }

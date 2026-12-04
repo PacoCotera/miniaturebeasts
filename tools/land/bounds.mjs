@@ -20,19 +20,19 @@ if (!name) {
 const dir = mkdtempSync(join(tmpdir(), 'land-bounds-'));
 const out = join(dir, 'sites.jsonl');
 const env = { ...process.env, LAND_BOUNDS_OUT: out, NODE_OPTIONS: `--import ${HERE}bounds-hook.mjs` };
-const r = spawnSync(process.execPath, [`${HERE}check-${name}.mjs`, ...args], { env, encoding: 'utf8', maxBuffer: 1 << 26 });
-const lines = (r.stdout || '').trim().split('\n');
-console.log(`${name}: exit ${r.status}; ${lines[lines.length - 1]}`);
+const result = spawnSync(process.execPath, [`${HERE}check-${name}.mjs`, ...args], { env, encoding: 'utf8', maxBuffer: 1 << 26 });
+const lines = (result.stdout || '').trim().split('\n');
+console.log(`${name}: exit ${result.status}; ${lines[lines.length - 1]}`);
 
 // Each process (the checker, and the workers it starts) appended one line of [site, { count, key, length }].
 const sites = new Map();
 try {
   for (const line of readFileSync(out, 'utf8').split('\n')) {
     if (line === '') continue;
-    for (const [site, s] of JSON.parse(line)) {
+    for (const [site, entry] of JSON.parse(line)) {
       const have = sites.get(site);
-      if (have) have.count += s.count;
-      else sites.set(site, { ...s });
+      if (have) have.count += entry.count;
+      else sites.set(site, { ...entry });
     }
   }
 } catch {
@@ -45,6 +45,6 @@ const mine = [...sites].filter(([site]) => site.startsWith(MAKER));
 const rest = [...sites].filter(([site]) => !site.startsWith(MAKER));
 for (const [title, list] of [['in src/ (the maker)', mine], ['elsewhere (the reference, a checker)', rest]]) {
   console.log(`${title}: ${list.length} sites`);
-  for (const [site, s] of list) console.log(`  ${site}: key ${s.key} of length ${s.length}, ${s.count} times`);
+  for (const [site, entry] of list) console.log(`  ${site}: key ${entry.key} of length ${entry.length}, ${entry.count} times`);
 }
-process.exit(r.status !== 0 || mine.length > 0 ? 1 : 0);
+process.exit(result.status !== 0 || mine.length > 0 ? 1 : 0);

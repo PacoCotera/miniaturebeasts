@@ -19,26 +19,26 @@ const BYTE_KEYS = ['land', 'wkind', 'ford', 'level'];
 const DOUBLE_KEYS = ['E', 'M', 'T', 'F', 'K', 'acc', 'e0', 'line'];
 
 async function open_ref() {
-  const P = ref_root().replace(/\/$/, '') + '/prototypes/exploration/src/';
-  return import(pathToFileURL(P + 'gen7/world.mjs').href);
+  const prefix = ref_root().replace(/\/$/, '') + '/prototypes/exploration/src/';
+  return import(pathToFileURL(prefix + 'gen7/world.mjs').href);
 }
 
 // A fixed stream of tries: xorshift32 from the seed, 0 to 3 a slot.
 function tries_of(seed) {
   let x = (seed * 2654435761 + 12345) | 0 || 1;
-  const t = new Uint8Array(25);
-  for (let s = 0; s < 25; s++) {
+  const tries = new Uint8Array(25);
+  for (let slot = 0; slot < 25; slot++) {
     x ^= x << 13;
     x ^= x >>> 17;
     x ^= x << 5;
-    t[s] = (x >>> 8) % 4;
+    tries[slot] = (x >>> 8) % 4;
   }
-  return t;
+  return tries;
 }
 
 // The same stream, 16 to 24 a slot: from attempt 17 the cap's factor can reach 0 and the reference's threshold is NaN.
 function high_tries_of(seed) {
-  return tries_of(seed).map((t) => 16 + t * 2 + (seed & 1));
+  return tries_of(seed).map((tries) => 16 + tries * 2 + (seed & 1));
 }
 
 const run_of =(arr, start, count) => Array.from(arr.subarray(start, start + count));
@@ -70,11 +70,11 @@ function diff_realm(want, got) {
   if (want.seed !== got.seed) return { key: 'seed', index: -1 };
   const dt = diff_ints(want.tries, got.tries);
   if (dt) return { key: 'tries', index: dt.index };
-  const words = Array.from(got.slot_biome, (b) => BIOME_WORDS[b]);
-  for (let s = 0; s < 25; s++) if (want.slotBiome[s] !== words[s]) return { key: 'slotBiome', index: s };
+  const words = Array.from(got.slot_biome, (biome) => BIOME_WORDS[biome]);
+  for (let slot = 0; slot < 25; slot++) if (want.slotBiome[slot] !== words[slot]) return { key: 'slotBiome', index: slot };
   for (const k of BYTE_KEYS.slice(0, 3)) {
-    const d = diff_ints(want[k], got[k]);
-    if (d) return { key: k, index: d.index };
+    const difference = diff_ints(want[k], got[k]);
+    if (difference) return { key: k, index: difference.index };
   }
   const dc = diff_record(plain(want.cuts), view_cuts(got.cuts));
   if (dc) return { key: 'cuts' + (dc.key ? '.' + dc.key : ''), index: dc.index };
@@ -83,8 +83,8 @@ function diff_realm(want, got) {
   const dw = diff_doubles(want.worn, got.worn);
   if (dw) return { key: 'worn', index: dw.index };
   for (const k of DOUBLE_KEYS) {
-    const d = diff_doubles(want[k], got[k]);
-    if (d) return { key: k, index: d.index };
+    const difference = diff_doubles(want[k], got[k]);
+    if (difference) return { key: k, index: difference.index };
   }
   return null;
 }

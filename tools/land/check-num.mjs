@@ -26,9 +26,9 @@ function whole(st, lo, hi) {
 }
 // A double of a random sign and a random size, 10^-2 .. 10^5.
 function wide(st) {
-  let m = 0.01;
-  for (let k = whole(st, 0, 7); k > 0; k--) m *= 10;
-  return (share(st) - 0.5) * 2 * m;
+  let margin = 0.01;
+  for (let k = whole(st, 0, 7); k > 0; k--) margin *= 10;
+  return (share(st) - 0.5) * 2 * margin;
 }
 
 // ---- num ----
@@ -57,23 +57,23 @@ function compare_one(name, mine, ref, make_args, seed) {
 }
 
 // Every argument list the reference's Math.round, hypot, sin and cos get while the reference bakes cells: compared on the fly, counted.
-async function reference_calls(R) {
+async function reference_calls(reference) {
   const original = { round: Math.round, hypot: Math.hypot, sin: Math.sin, cos: Math.cos };
   const mine = { round: num_round, hypot: num_hypot, sin: num_sin, cos: num_cos };
   const out = { calls: { round: 0, hypot: 0, sin: 0, cos: 0 }, bad: null, cells: 0 };
   for (const k of Object.keys(mine)) {
-    Math[k] = function (a, b) {
-      const r = original[k].apply(Math, arguments);
+    Math[k] = function (first, second) {
+      const want = original[k].apply(Math, arguments);
       out.calls[k]++;
-      const m = k === 'hypot' && arguments.length !== 2 ? r : mine[k](a, b);
-      if (!same_double(m, r) && !out.bad) out.bad = { name: k, args: Array.from(arguments), got: m, want: r };
-      return r;
+      const got = k === 'hypot' && arguments.length !== 2 ? want : mine[k](first, second);
+      if (!same_double(got, want) && !out.bad) out.bad = { name: k, args: Array.from(arguments), got: got, want: want };
+      return want;
     };
   }
   try {
     for (const seed of seeds_of(false)) {
-      R.w7.genWorld7(seed, HOME_SLOT);
-      for (let i = 0; i < 40; i++, out.cells++) R.w7.bakedCell(R.ctx, seed, HOME_SLOT, i * 8, BIOME_V);
+      reference.w7.genWorld7(seed, HOME_SLOT);
+      for (let i = 0; i < 40; i++, out.cells++) reference.w7.bakedCell(reference.ctx, seed, HOME_SLOT, i * 8, BIOME_V);
     }
   } finally {
     Object.assign(Math, original);
@@ -84,39 +84,39 @@ async function reference_calls(R) {
 function sort_check(seed) {
   const st = stream_of(seed);
   for (let run = 0; run < 2000; run++) {
-    const n = whole(st, 0, 60);
-    const keys = new Int32Array(n);
-    for (let i = 0; i < n; i++) keys[i] = whole(st, 0, 7);
-    const want = Array.from({ length: n }, (_, i) => i).sort((a, b) => keys[a] - keys[b]);
-    const idx = Int32Array.from({ length: n }, (_, i) => i);
-    num_sort(idx, n, by_key, keys, new Int32Array(n));
-    if (want.some((v, i) => v !== idx[i])) return { name: 'sort', args: [run, n] };
+    const count = whole(st, 0, 60);
+    const keys = new Int32Array(count);
+    for (let i = 0; i < count; i++) keys[i] = whole(st, 0, 7);
+    const want = Array.from({ length: count }, (_, i) => i).sort((left, right) => keys[left] - keys[right]);
+    const idx = Int32Array.from({ length: count }, (_, i) => i);
+    num_sort(idx, count, by_key, keys, new Int32Array(count));
+    if (want.some((value, i) => value !== idx[i])) return { name: 'sort', args: [run, count] };
   }
   return null;
 }
 
-function by_key(a, b, keys) {
-  return keys[a] - keys[b];
+function by_key(left, right, keys) {
+  return keys[left] - keys[right];
 }
 
 async function reference_whole(ref) {
-  const W = await import(pathToFileURL(ref + '/prototypes/core/base/whole.mjs').href);
+  const whole_module = await import(pathToFileURL(ref + '/prototypes/core/base/whole.mjs').href);
   const st = stream_of(77);
   for (let i = 0; i < 200000; i++) {
-    const a = whole(st, 0, 2 ** 30) * whole(st, 1, 1000);
-    const b = whole(st, 1, 100000);
-    const s = whole(st, -(2 ** 40), 2 ** 40);
+    const product = whole(st, 0, 2 ** 30) * whole(st, 1, 1000);
+    const large = whole(st, 1, 100000);
+    const signed = whole(st, -(2 ** 40), 2 ** 40);
     const bits = whole(st, 0, 32);
-    const n = whole(st, 0, 2 ** 24);
-    const m = whole(st, 0, 2 ** 20);
+    const bounded = whole(st, 0, 2 ** 24);
+    const mid = whole(st, 0, 2 ** 20);
     const sb = whole(st, 1, 32);
-    const equal = num_div(a, b) === W.div(a, b) && num_shr(s, bits) === W.shr(s, bits) && num_quot(s, b) === W.quot(s, b) && num_scale(n, m, sb) === W.scale(n, m, sb) && num_isqrt(a) === W.isqrt(a);
-    if (!equal) return { name: 'whole', args: [a, b, s, bits, n, m, sb] };
+    const equal = num_div(product, large) === whole_module.div(product, large) && num_shr(signed, bits) === whole_module.shr(signed, bits) && num_quot(signed, large) === whole_module.quot(signed, large) && num_scale(bounded, mid, sb) === whole_module.scale(bounded, mid, sb) && num_isqrt(product) === whole_module.isqrt(product);
+    if (!equal) return { name: 'whole', args: [product, large, signed, bits, bounded, mid, sb] };
   }
   return null;
 }
 
-async function check_num(R, ref) {
+async function check_num(reference, ref) {
   const rs = Math;
   const pairs = [
     ['round', num_round, rs.round, (st) => [wide(st)]],
@@ -126,46 +126,46 @@ async function check_num(R, ref) {
   ];
   const lines = [];
   for (const [name, mine, theirs, args] of pairs) {
-    const d = compare_one(name, mine, theirs, args, 1000 + lines.length);
-    if (d) return `num: DIFFERENT ${d.name} at ${JSON.stringify(d.args)}`;
+    const difference = compare_one(name, mine, theirs, args, 1000 + lines.length);
+    if (difference) return `num: DIFFERENT ${difference.name} at ${JSON.stringify(difference.args)}`;
     lines.push(`${name} ${MILLION} inputs`);
   }
   const bad = sort_check(5) || (await reference_whole(ref));
   if (bad) return `num: DIFFERENT ${bad.name} at ${JSON.stringify(bad.args)}`;
-  const r = await reference_calls(R);
-  if (r.bad) return `num: DIFFERENT ${r.bad.name} on the reference's own call ${JSON.stringify(r.bad.args)}: got ${r.bad.got}, want ${r.bad.want}`;
-  const c = r.calls;
-  return `num: equal (${lines.join(', ')}, sort 2000 runs, whole 200000 draws, and on bakedCell ${r.cells} cells: round ${c.round}, hypot ${c.hypot}, sin ${c.sin}, cos ${c.cos} calls)`;
+  const want = await reference_calls(reference);
+  if (want.bad) return `num: DIFFERENT ${want.bad.name} on the reference's own call ${JSON.stringify(want.bad.args)}: got ${want.bad.got}, want ${want.bad.want}`;
+  const calls = want.calls;
+  return `num: equal (${lines.join(', ')}, sort 2000 runs, whole 200000 draws, and on bakedCell ${want.cells} cells: round ${calls.round}, hypot ${calls.hypot}, sin ${calls.sin}, cos ${calls.cos} calls)`;
 }
 
 // ---- noise-q ----
 
 const NAMES = ['oct', 'warpx', 'warpy', 'detail', 'a', 'forest'];
 
-function noise_seed(N, seed, st) {
+function noise_seed(noise, seed, st) {
   for (let i = 0; i < 20000; i++) {
     const px = whole(st, -1048576, 1048576);
     const py = whole(st, -1048576, 1048576);
-    const s = whole(st, 0, 8);
+    const small = whole(st, 0, 8);
     const s0 = whole(st, 3, 8);
     const oct = whole(st, 1, 4);
-    const t = whole(st, 0, 65535);
+    const large = whole(st, 0, 65535);
     const name = NAMES[i % NAMES.length];
     const reach = i % 3 === 0 ? 6 : whole(st, 1, 12);
-    const w = N.warp(px, py, seed, reach);
-    const got = [noise_hash1(px, seed), noise_hash2(px, py, seed), noise_sub_seed(seed, name, i % 5), noise_fade(t), noise_grad2(px, py, s, seed), noise_fbm(px, py, s0, oct, seed), noise_warp_x(px, py, seed, reach), noise_warp_y(px, py, seed, reach), noise_detail(px >> 8, py >> 8, seed, reach)];
-    const want = [N.hash1(px, seed), N.hash2(px, py, seed), N.subSeed(seed, name, i % 5), N.fade(t), N.grad2(px, py, s, seed), N.fbm(px, py, s0, oct, seed), w.x, w.y, N.detail(px >> 8, py >> 8, seed, reach)];
+    const warp = noise.warp(px, py, seed, reach);
+    const got = [noise_hash1(px, seed), noise_hash2(px, py, seed), noise_sub_seed(seed, name, i % 5), noise_fade(large), noise_grad2(px, py, small, seed), noise_fbm(px, py, s0, oct, seed), noise_warp_x(px, py, seed, reach), noise_warp_y(px, py, seed, reach), noise_detail(px >> 8, py >> 8, seed, reach)];
+    const want = [noise.hash1(px, seed), noise.hash2(px, py, seed), noise.subSeed(seed, name, i % 5), noise.fade(large), noise.grad2(px, py, small, seed), noise.fbm(px, py, s0, oct, seed), warp.x, warp.y, noise.detail(px >> 8, py >> 8, seed, reach)];
     for (let k = 0; k < got.length; k++) if (got[k] !== want[k]) return { seed, k, px, py };
   }
   return null;
 }
 
 async function check_noise_q(ref, seeds) {
-  const N = await import(pathToFileURL(ref + '/prototypes/core/base/noise.mjs').href);
+  const noise = await import(pathToFileURL(ref + '/prototypes/core/base/noise.mjs').href);
   const st = stream_of(3);
   for (const seed of seeds) {
-    const d = noise_seed(N, seed, st);
-    if (d) return `noise-q: DIFFERENT seed ${d.seed}, function ${['hash1', 'hash2', 'subSeed', 'fade', 'grad2', 'fbm', 'warp.x', 'warp.y', 'detail'][d.k]}, at ${d.px}, ${d.py}`;
+    const difference = noise_seed(noise, seed, st);
+    if (difference) return `noise-q: DIFFERENT seed ${difference.seed}, function ${['hash1', 'hash2', 'subSeed', 'fade', 'grad2', 'fbm', 'warp.x', 'warp.y', 'detail'][difference.k]}, at ${difference.px}, ${difference.py}`;
   }
   return `noise-q: equal (hash1, hash2, subSeed, fade, grad2, fbm, warp x and y, detail: ${seeds.length} seeds, 20000 positions each, negatives among them)`;
 }
@@ -181,12 +181,12 @@ const FIELDS = [
   ['t-chan-gap', 0.09090909090909091, 'FBm', 2], ['ground-mix', 0.2, 'FBm', 2], ['g3-grove', 0.05555555555555555, 'FBm', 2], ['g3-meadow', 0.18181818181818182, 'FBm', 2],
 ];
 
-function field_seed(W, seed, st) {
-  let n = 0;
+function field_seed(world, seed, st) {
+  let count = 0;
   for (const [tag, freq, fractal, oct] of FIELDS) {
-    const want = W.noiseField(seed, tag, freq, fractal, oct);
+    const want = world.noiseField(seed, tag, freq, fractal, oct);
     const mine = simplex_field(seed, tag, freq, fractal === 'Ridged' ? 1 : 0, oct);
-    for (let i = 0; i < 16000; i++, n++) {
+    for (let i = 0; i < 16000; i++, count++) {
       const x = i < 8000 ? i % 80 : whole(st, 0, 1919);
       const y = i < 8000 ? Math.floor(i / 80) : whole(st, 0, 2799);
       if (!same_double(simplex_at(mine, x, y), want(x, y))) return { seed, tag, x, y };
@@ -196,11 +196,11 @@ function field_seed(W, seed, st) {
 }
 
 async function check_simplex(ref, seeds) {
-  const W = await import(pathToFileURL(ref + '/prototypes/exploration/src/gen7/world.mjs').href);
+  const world = await import(pathToFileURL(ref + '/prototypes/exploration/src/gen7/world.mjs').href);
   const st = stream_of(9);
   for (const seed of seeds) {
-    const d = field_seed(W, seed, st);
-    if (d) return `simplex: DIFFERENT seed ${d.seed}, tag ${d.tag}, at ${d.x}, ${d.y}`;
+    const difference = field_seed(world, seed, st);
+    if (difference) return `simplex: DIFFERENT seed ${difference.seed}, tag ${difference.tag}, at ${difference.x}, ${difference.y}`;
   }
   return `simplex: equal (${FIELDS.length} fields of noiseField, ${seeds.length} seeds, 8000 cell centres and 8000 tile positions each, by bits)`;
 }
@@ -208,22 +208,23 @@ async function check_simplex(ref, seeds) {
 // ---- heap ----
 
 async function check_heap(ref) {
-  const Q = (await import(pathToFileURL(ref + '/prototypes/exploration/node_modules/flatqueue/index.js').href)).default;
+  const FlatQueue = (await import(pathToFileURL(ref + '/prototypes/exploration/node_modules/flatqueue/index.js').href)).default;
   const st = stream_of(21);
   for (let run = 0; run < 200; run++) {
-    const q = new Q();
-    const h = heap_new(5000);
+    const queue = new FlatQueue();
+    const heap = heap_new(5000);
     const spread = whole(st, 3, 60);
     for (let i = 0; i < 5000; i++) {
-      if (whole(st, 0, 2) === 0 && q.length > 0) {
-        if (q.peekValue() !== heap_peek_value(h) || q.pop() !== heap_pop(h)) return `heap: DIFFERENT run ${run}, step ${i} (pop)`;
+      if (whole(st, 0, 2) === 0 && queue.length > 0) {
+        if (queue.peekValue() !== heap_peek_value(heap)
+          || queue.pop() !== heap_pop(heap)) return `heap: DIFFERENT run ${run}, step ${i} (pop)`;
       } else {
-        const v = whole(st, 0, spread) * (run % 2 === 0 ? 1 : 0.5);
-        q.push(i, v);
-        heap_push(h, i, v);
+        const value = whole(st, 0, spread) * (run % 2 === 0 ? 1 : 0.5);
+        queue.push(i, value);
+        heap_push(heap, i, value);
       }
     }
-    while (q.length > 0) if (q.pop() !== heap_pop(h)) return `heap: DIFFERENT run ${run} (drain)`;
+    while (queue.length > 0) if (queue.pop() !== heap_pop(heap)) return `heap: DIFFERENT run ${run} (drain)`;
   }
   const small = heap_new(2);
   heap_push(small, 1, 1);
@@ -235,17 +236,17 @@ async function check_heap(ref) {
 // ---- the stream ----
 
 async function check_stream(ref) {
-  const W = await import(pathToFileURL(ref + '/prototypes/exploration/src/logic/world.mjs').href);
+  const world = await import(pathToFileURL(ref + '/prototypes/exploration/src/logic/world.mjs').href);
   const st = stream_of(33);
   for (let k = 0; k < 20; k++) {
     const seed = dice_stream_next(st);
-    const R = W.makeRng(seed);
+    const rng = world.makeRng(seed);
     const mine = dice_stream_new(seed);
     for (let i = 0; i < 10000; i++) {
-      const n = whole(st, 1, 2097152);
-      if (R.int(n) !== dice_stream_below(mine, n)) return `stream: DIFFERENT int, seed ${seed}, draw ${i}`;
+      const count = whole(st, 1, 2097152);
+      if (rng.int(count) !== dice_stream_below(mine, count)) return `stream: DIFFERENT int, seed ${seed}, draw ${i}`;
     }
-    const R2 = W.makeRng(seed);
+    const R2 = world.makeRng(seed);
     const mine2 = dice_stream_new(seed);
     for (let i = 0; i < 10000; i++) if (R2.f() !== dice_stream_next(mine2) / 4294967296) return `stream: DIFFERENT f, seed ${seed}, draw ${i}`;
   }
@@ -255,20 +256,20 @@ async function check_stream(ref) {
 async function main() {
   const args = process.argv.slice(2);
   const all = args.includes('--all');
-  const want = args.filter((a) => !a.startsWith('--'));
+  const want = args.filter((argument) => !argument.startsWith('--'));
   const ref = ref_root().replace(/\/$/, '');
   const seeds = seeds_of(all);
-  const on = (m) => want.length === 0 || want.includes(m);
-  const R = on('num') ? await openReference(ref) : null;
+  const on = (module) => want.length === 0 || want.includes(module);
+  const reference = on('num') ? await openReference(ref) : null;
   const lines = [];
-  if (on('num')) lines.push(await check_num(R, ref));
+  if (on('num')) lines.push(await check_num(reference, ref));
   if (on('noise-q')) lines.push(await check_noise_q(ref, seeds));
   if (on('simplex')) lines.push(await check_simplex(ref, seeds));
   if (on('heap')) lines.push(await check_heap(ref));
   if (on('stream')) lines.push(await check_stream(ref));
-  for (const l of lines) console.log(l);
+  for (const line of lines) console.log(line);
   parts_line('num', ['num', 'noise-q', 'simplex', 'heap', 'stream'].filter(on));
-  process.exit(lines.every((l) => l.includes(': equal')) ? 0 : 1);
+  process.exit(lines.every((line) => line.includes(': equal')) ? 0 : 1);
 }
 
 await main();

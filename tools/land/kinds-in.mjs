@@ -17,9 +17,9 @@ const NONE = -1;
 const WORDS_A_LINE = 6;
 
 function mask_of(lands) {
-  let m = 0;
-  for (const l of lands) m |= 1 << l;
-  return m;
+  let mask = 0;
+  for (const land of lands) mask |= 1 << land;
+  return mask;
 }
 
 // The kinds a biome draws at a kind version, as places of SP_ORDER, padded
@@ -36,15 +36,15 @@ function biome_rows(RG, version) {
 }
 
 // The lands of each kind: by the family's ground, and as a starter of the home region (and of the Loika's last place from version 3).
-function lands_of(RG, W, version) {
+function lands_of(RG, world, version) {
   const family = RG.KIND_INFO.map((k) => mask_of(k.hab));
   const starter = RG.regionKinds({ n: 1, biome: 'mixed' }, version).map((k) => [k.sp, mask_of(k.hab)]);
   const other = RG.regionKinds({ n: 2, biome: 'mixed' }, 3).find((k) => k.sp === 0);
-  return { family, starter, loika_other: mask_of(other.hab), roster: W.ROSTER.map((r) => mask_of(r.hab)) };
+  return { family, starter, loika_other: mask_of(other.hab), roster: world.ROSTER.map((kind) => mask_of(kind.hab)) };
 }
 
 function rows_text(name, rows) {
-  const lines = rows.map((r, i) => `  ${r.join(', ')},   // ${BIOME_WORDS[i]}`);
+  const lines = rows.map((row, i) => `  ${row.join(', ')},   // ${BIOME_WORDS[i]}`);
   return [`export const ${name} = Int8Array.of(`, ...lines, ');'];
 }
 
@@ -56,7 +56,7 @@ function note(comment, ...code) {
 function words_text(name, words) {
   const lines = [];
   for (let i = 0; i < words.length; i += WORDS_A_LINE) {
-    lines.push(`  ${words.slice(i, i + WORDS_A_LINE).map((w) => JSON.stringify(w)).join(', ')},`);
+    lines.push(`  ${words.slice(i, i + WORDS_A_LINE).map((word) => JSON.stringify(word)).join(', ')},`);
   }
   return [`export const ${name} = [`, ...lines, '];'];
 }
@@ -64,12 +64,12 @@ function words_text(name, words) {
 export async function tables_text(ref = ref_root()) {
   const src = ref.replace(/\/$/, '') + '/prototypes/exploration/src/logic/';
   const RG = await import(pathToFileURL(src + 'regions.mjs').href);
-  const W = await import(pathToFileURL(src + 'world.mjs').href);
-  const now = lands_of(RG, W, 3);
-  const starters = now.starter.map((s) => s[1]);
+  const world = await import(pathToFileURL(src + 'world.mjs').href);
+  const now = lands_of(RG, world, 3);
+  const starters = now.starter.map((starter) => starter[1]);
   const nests = RG.KIND_INFO.map((k, sp) => (sp === 1 ? 1 : 0));
   const names = RG.KIND_INFO.map((k) => (k.name || '').toLowerCase());
-  const grounds = Array.from({ length: 6 }, (_, l) => W.groundName(l, false));
+  const grounds = Array.from({ length: 6 }, (_, land) => world.groundName(land, false));
   const u8 = (list) => `Uint8Array.of(${list.join(', ')})`;
   const body = [
     `export const LIFE_KIND_COUNT = ${RG.SP_ORDER.length};`,
@@ -78,11 +78,12 @@ export async function tables_text(ref = ref_root()) {
     `export const LIFE_KINDS_PER_BIOME = ${KINDS_PER_BIOME};`,
     `export const LIFE_NONE = ${NONE};`,
     ...note("the land's word, by land code", ...words_text('LIFE_GROUND_WORDS', grounds)),
-    `export const LIFE_HERD_SIZE = ${W.HERD.SIZE};`,
-    `export const LIFE_HERD_FLOOR = ${W.HERD.FLOOR};`,
+    `export const LIFE_HERD_SIZE = ${world.HERD.SIZE};`,
+    `export const LIFE_HERD_FLOOR = ${world.HERD.FLOOR};`,
     ...note('the lands of each kind by its family, as a mask of land codes', `export const LIFE_FAMILY_LANDS = ${u8(now.family)};`),
     ...note("the roster's lands of kinds 0, 1, 2 (the home region's)", `export const LIFE_STARTER_LANDS = ${u8(starters)};`),
-    ...note("the home region's kinds, in order", `export const LIFE_STARTERS = Int8Array.of(${now.starter.map((s) => s[0]).join(', ')});`),
+    ...note("the home region's kinds, in order",
+      `export const LIFE_STARTERS = Int8Array.of(${now.starter.map((starter) => starter[0]).join(', ')});`),
     ...note("the Loika's lands from version 3: the roster's, not its family's", `export const LIFE_LOIKA_LANDS = ${now.loika_other};`),
     ...note('1: the kind holds the glow cells and the cave under the cliff', `export const LIFE_NEST = ${u8(nests)};`),
     ...note('the kind version from which the lists below are read', 'export const LIFE_V3 = 3;'),

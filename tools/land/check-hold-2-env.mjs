@@ -13,7 +13,7 @@ import { land_hold_new } from '../../src/land/hold.mjs';
 
 export async function open_hold_2_ref() {
   const ref = await open_hold_ref();
-  const logic = (f) => import(pathToFileURL(ref_root().replace(/\/$/, '') + '/prototypes/exploration/src/logic/' + f).href);
+  const logic = (file) => import(pathToFileURL(ref_root().replace(/\/$/, '') + '/prototypes/exploration/src/logic/' + file).href);
   ref.world = await logic('world.mjs');
   ref.regions = await logic('regions.mjs');
   if (typeof ref.hold.lifeOf !== 'function' || typeof ref.hold.hostOf !== 'function') {
@@ -23,10 +23,10 @@ export async function open_hold_2_ref() {
 }
 
 export function env_hold_2() {
-  const E = env_make();
-  E.content = land_content_new(E.R, E.C.pl.ST);
-  E.LF = land_lifes_new();
-  E.S = land_hold_new(E.C, E.D, E.LM, E.LF, E.content);
-  E.life = land_life_new();
-  return E;
+  const env = env_make();
+  env.content = land_content_new(env.R, env.C.pl.ST);
+  env.LF = land_lifes_new();
+  env.S = land_hold_new(env.C, env.D, env.LM, env.LF, env.content);
+  env.life = land_life_new();
+  return env;
 }

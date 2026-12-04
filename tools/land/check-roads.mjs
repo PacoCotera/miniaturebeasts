@@ -22,33 +22,35 @@ const KEYS = ['hubs', 'tree', 'loops', 'paths', 'lists', 'kinds', 'bridges', 'de
 
 const run_of = (arr, start, count) => Array.from(arr.subarray(start, start + count));
 
-function view_hubs(R) {
+function view_hubs(roads) {
   const out = [];
-  for (let h = 0; h < R.nh; h++) {
-    const o = { c: R.h_c[h], slot: [R.h_sx[h], R.h_sy[h]] };
-    if (R.h_dest[h]) o.dest = true;
-    if (R.h_bridge[h] >= 0) o.bridge = 'bridge-' + R.h_bridge[h];
-    out.push(o);
+  for (let hub = 0; hub < roads.nh; hub++) {
+    const hub_view = { c: roads.h_c[hub], slot: [roads.h_sx[hub], roads.h_sy[hub]] };
+    if (roads.h_dest[hub]) hub_view.dest = true;
+    if (roads.h_bridge[hub] >= 0) hub_view.bridge = 'bridge-' + roads.h_bridge[hub];
+    out.push(hub_view);
   }
   return out;
 }
 
-const view_pair = (R, p) => ({ a: R.pr_a[p], b: R.pr_b[p], w: R.pr_w[p], x: R.pr_x[p], y: R.pr_y[p] });
+const view_pair = (roads, pair) => ({ a: roads.pr_a[pair], b: roads.pr_b[pair], w: roads.pr_w[pair], x: roads.pr_x[pair], y
+  : roads.pr_y[pair] });
 
-function view_paths(R) {
+function view_paths(roads) {
   const out = [];
-  for (let i = 0; i < R.ntree + R.nloops; i++) {
-    const p = i < R.ntree ? R.tree[i] : R.loops[i - R.ntree];
-    out.push({ a: R.pr_a[p], b: R.pr_b[p], loop: i >= R.ntree, cells: run_of(R.ls_cells, R.ls_start[i], R.ls_count[i]) });
+  for (let i = 0; i < roads.ntree + roads.nloops; i++) {
+    const pair = i < roads.ntree ? roads.tree[i] : roads.loops[i - roads.ntree];
+    out.push({ a: roads.pr_a[pair], b: roads.pr_b[pair], loop: i >= roads.ntree, cells: run_of(roads.ls_cells, roads.ls_start[i],
+      roads.ls_count[i]) });
   }
   return out;
 }
 
-function view_bridges(R) {
+function view_bridges(roads) {
   const out = [];
-  for (let b = 0; b < R.nbridges; b++) {
-    const cells = Array.from(R.br_cells.subarray(b * 2, b * 2 + R.br_n[b]));
-    out.push({ id: 'bridge-' + b, cells, ends: [R.br_a[b], R.br_b[b]], axis: R.br_axis[b], mid: R.br_cells[b * 2], around: R.br_around[b], body: -1 });
+  for (let bridge = 0; bridge < roads.nbridges; bridge++) {
+    const cells = Array.from(roads.br_cells.subarray(bridge * 2, bridge * 2 + roads.br_n[bridge]));
+    out.push({ id: 'bridge-' + bridge, cells, ends: [roads.br_a[bridge], roads.br_b[bridge]], axis: roads.br_axis[bridge], mid: roads.br_cells[bridge * 2], around: roads.br_around[bridge], body: -1 });
   }
   return out;
 }
@@ -57,59 +59,61 @@ function feature_id(fk, fn) {
   return fk === FK_LAND || fk === FK_MARSH || fk === FK_SEA ? ROAD_ID_WORDS[fk] : ROAD_ID_WORDS[fk] + '-' + fn;
 }
 
-function view_dest(R, i) {
-  const d = { kind: ROAD_DEST_WORDS[R.d_kind[i]], c: R.d_c[i], feature: feature_id(R.d_fk[i], R.d_fn[i]), index: R.d_index[i], heart: ROAD_HEART_WORDS[R.d_heart[i]] };
-  if (R.d_foot[i]) d.foot = true;
-  if (R.d_spot[i]) d.spot = SPOT_WORDS[R.d_spot[i]];
-  if (R.d_along[i]) d.along = true;
-  if (R.d_branch[i]) d.branch = true;
-  return d;
+function view_dest(roads, i) {
+  const dest = { kind: ROAD_DEST_WORDS[roads.d_kind[i]], c: roads.d_c[i], feature: feature_id(roads.d_fk[i], roads.d_fn[i]), index: roads.d_index[i], heart: ROAD_HEART_WORDS[roads.d_heart[i]] };
+  if (roads.d_foot[i]) dest.foot = true;
+  if (roads.d_spot[i]) dest.spot = SPOT_WORDS[roads.d_spot[i]];
+  if (roads.d_along[i]) dest.along = true;
+  if (roads.d_branch[i]) dest.branch = true;
+  return dest;
 }
 
 // A far shore is the same object as its destination in the reference: it shows the branch the destination got.
-function view_far(R) {
+function view_far(roads) {
   const out = [];
-  for (let i = 0; i < R.nfar; i++) {
-    const d = { kind: ROAD_DEST_WORDS[DK_FAR], c: R.far_c[i], feature: 'lake-' + R.far_body[i], index: 0, heart: ROAD_HEART_WORDS[HEART_LANDMARK] };
-    if (R.far_dest[i] >= 0 && R.d_branch[R.far_dest[i]]) d.branch = true;
-    out.push(d);
+  for (let i = 0; i < roads.nfar; i++) {
+    const dest = { kind: ROAD_DEST_WORDS[DK_FAR], c: roads.far_c[i], feature: 'lake-' + roads.far_body[i], index: 0, heart: ROAD_HEART_WORDS[HEART_LANDMARK] };
+    if (roads.far_dest[i] >= 0 && roads.d_branch[roads.far_dest[i]]) dest.branch = true;
+    out.push(dest);
   }
   return out;
 }
 
-function view_stats(R) {
-  const s = { ...R.stats };
-  if (s.bridgesMoved === 0) delete s.bridgesMoved;
-  return s;
+function view_stats(roads) {
+  const stats = { ...roads.stats };
+  if (stats.bridgesMoved === 0) delete stats.bridgesMoved;
+  return stats;
 }
 
-function view_result(R) {
+function view_result(roads) {
   const lists = [];
   const kinds = [];
-  for (let i = 0; i < R.nlists; i++) {
-    lists.push(run_of(R.ls_cells, R.ls_start[i], R.ls_count[i]));
-    kinds.push(LK_WORDS[R.ls_kind[i]]);
+  for (let i = 0; i < roads.nlists; i++) {
+    lists.push(run_of(roads.ls_cells, roads.ls_start[i], roads.ls_count[i]));
+    kinds.push(LK_WORDS[roads.ls_kind[i]]);
   }
   const dest = [];
-  for (let i = 0; i < R.nd; i++) dest.push(view_dest(R, i));
+  for (let i = 0; i < roads.nd; i++) dest.push(view_dest(roads, i));
   const stuck = [];
-  for (let i = 0; i < R.nstuck; i++) stuck.push({ from: R.sk_from[i], to: R.sk_to[i], len: R.sk_len[i], why: WHY_WORDS[R.sk_why[i]] });
+  for (let i = 0; i < roads.nstuck; i++) stuck.push({ from: roads.sk_from[i], to: roads.sk_to[i], len: roads.sk_len[i], why
+    : WHY_WORDS[roads.sk_why[i]] });
   return {
-    hubs: view_hubs(R), tree: Array.from(R.tree.subarray(0, R.ntree), (p) => view_pair(R, p)), loops: Array.from(R.loops.subarray(0, R.nloops), (p) => view_pair(R, p)),
-    paths: view_paths(R), lists, kinds, bridges: view_bridges(R), dest, far: view_far(R), on: R.g.on, ends: Array.from(R.ends.subarray(0, R.nends)),
-    forks: Array.from(R.forks.subarray(0, R.nforks)), branchEnds: Array.from(R.be_cells.subarray(0, R.nbe)), stuck, stats: view_stats(R),
+    hubs: view_hubs(roads), tree: Array.from(roads.tree.subarray(0, roads.ntree), (pair) => view_pair(roads, pair)), loops: Array.from(roads.loops.subarray(0, roads.nloops), (pair) => view_pair(roads, pair)),
+    paths: view_paths(roads), lists, kinds, bridges: view_bridges(roads), dest, far: view_far(roads), on: roads.g.on, ends: Array.from(roads.ends.subarray(0, roads.nends)),
+    forks: Array.from(roads.forks.subarray(0, roads.nforks)), branchEnds: Array.from(roads.be_cells.subarray(0, roads.nbe)), stuck, stats
+      : view_stats(roads),
   };
 }
 
 // roadGraph's E (in order of insertion) and adj (Map entries in order of insertion), for the reference's and for the port's graph.
 const view_graph = {
   ref: (wg) => ({ E: Array.from(wg.E), adj: Array.from(wg.adj.entries()) }),
-  port: (g) => {
-    const E = [];
-    for (let k = 0; k < g.ne; k++) E.push(g.ea[k] * 16384 + g.eb[k]);
+  port: (graph) => {
+    const edge_keys = [];
+    for (let k = 0; k < graph.ne; k++) edge_keys.push(graph.ea[k] * 16384 + graph.eb[k]);
     const adj = [];
-    for (let i = 0; i < g.nkeys; i++) adj.push([g.keys[i], run_of(g.nbr, g.keys[i] * 4, g.deg[g.keys[i]])]);
-    return { E, adj };
+    for (let i = 0; i < graph.nkeys; i++) adj.push([graph.keys[i], run_of(graph.nbr, graph.keys[i] * 4, graph.deg[graph.keys[i]])]);
+    return { E: edge_keys, adj };
   },
 };
 
@@ -123,22 +127,22 @@ async function open_gen7() {
 }
 
 // A copy of what the reference handed over: arrays cloned, plain data cloned whole, functions kept; the seat function of the features' input as a byte a cell.
-function clone_input(J) {
+function clone_input(input) {
   const out = {};
-  for (const k of Object.keys(J)) {
-    if (ArrayBuffer.isView(J[k])) out[k] = J[k].slice();
-    else out[k] = typeof J[k] === 'function' ? J[k] : structuredClone(J[k]);
+  for (const k of Object.keys(input)) {
+    if (ArrayBuffer.isView(input[k])) out[k] = input[k].slice();
+    else out[k] = typeof input[k] === 'function' ? input[k] : structuredClone(input[k]);
   }
-  if (typeof J.seat === 'function') {
-    out.seat = new Uint8Array(J.RW * J.RH);
-    for (let c = 0; c < out.seat.length; c++) out.seat[c] = J.seat(c) ? 1 : 0;
+  if (typeof input.seat === 'function') {
+    out.seat = new Uint8Array(input.RW * input.RH);
+    for (let cell = 0; cell < out.seat.length; cell++) out.seat[cell] = input.seat(cell) ? 1 : 0;
   }
   return out;
 }
 
 function tap_realm(gen, seed) {
   const taps = [];
-  globalThis.LAND_TAP = (name, J) => taps.push({ name, J: clone_input(J) });
+  globalThis.LAND_TAP = (name, input) => taps.push({ name, J: clone_input(input) });
   gen.region.realm7(seed);
   globalThis.LAND_TAP = null;
   return taps;
@@ -152,81 +156,83 @@ function plain(x) {
 }
 
 // The reference's probes wrapped: a named function with its record (the checker hands the port the same functions the reference calls).
-function probe_call(a, b, rec) {
-  return rec.fn(a, b);
+function probe_call(first, second, rec) {
+  return rec.fn(first, second);
 }
 
-function probes_of(I) {
+function probes_of(input) {
   return {
-    edge_fn: I.edgeOk ? probe_call : null, edge_rec: { fn: I.edgeOk }, bank_fn: I.bankOk ? probe_call : null, bank_rec: { fn: I.bankOk },
+    edge_fn: input.edgeOk ? probe_call : null, edge_rec: { fn: input.edgeOk }, bank_fn: input.bankOk ? probe_call : null, bank_rec: { fn
+      : input.bankOk },
   };
 }
 
 // The port's input: the reference's arrays, with the features' record made by the port from the tapped features input.
-function port_input(I, F) {
-  return { seed: I.seed, rw: I.RW, rh: I.RH, mw: I.MW, mh: I.MH, walk: I.walk, ford: I.ford, land: I.land, level: I.level, comp: I.comp, e: I.e, stair: I.stair, coast: I.coast, F };
+function port_input(input, features) {
+  return { seed: input.seed, rw: input.RW, rh: input.RH, mw: input.MW, mh: input.MH, walk: input.walk, ford: input.ford, land: input.land, level: input.level, comp: input.comp, e: input.e, stair: input.stair, coast: input.coast, F: features };
 }
 
 function features_of(taps) {
   let cuts = null;
-  let F = null;
-  for (const t of taps) {
-    if (t.name === 'planCuts') cuts = land_cuts(t.J);
-    if (t.name === 'realmFeatures') F = land_features({ ...t.J, cuts });
+  let features = null;
+  for (const tap_entry of taps) {
+    if (tap_entry.name === 'planCuts') cuts = land_cuts(tap_entry.J);
+    if (tap_entry.name === 'realmFeatures') features = land_features({ ...tap_entry.J, cuts });
   }
-  return F;
+  return features;
 }
 
 const HIGH = {};
-function note(name, n) {
-  HIGH[name] = Math.max(HIGH[name] || 0, n);
+function note(name, count) {
+  HIGH[name] = Math.max(HIGH[name] || 0, count);
 }
 
-function note_sizes(R) {
+function note_sizes(roads) {
   const sizes = {
-    HUBS: R.nh, PAIRS: R.hw_pairs, LOOPS: R.hw_loops, BRIDGES: R.nbridges, BR_CANDS: R.nbc, HUB_CANDS: R.hw_hub_cands, LISTS: R.nlists, LIST_CELLS: Math.max(R.ncells, R.nrcells),
-    DESTS: R.nd, FAR: R.nfar, RUNS: R.hw_runs, STUCK: R.hw_stuck, TREE_DEG: R.hw_tree_deg, PATH: R.hw_path, SHORE: R.hw_shore,
+    HUBS: roads.nh, PAIRS: roads.hw_pairs, LOOPS: roads.hw_loops, BRIDGES: roads.nbridges, BR_CANDS: roads.nbc, HUB_CANDS: roads.hw_hub_cands, LISTS: roads.nlists, LIST_CELLS: Math.max(roads.ncells, roads.nrcells),
+    DESTS: roads.nd, FAR: roads.nfar, RUNS: roads.hw_runs, STUCK: roads.hw_stuck, TREE_DEG: roads.hw_tree_deg, PATH: roads.hw_path, SHORE
+      : roads.hw_shore,
   };
   for (const k of Object.keys(sizes)) note(k, sizes[k]);
-  note('over', R.over + R.heap.refused);
+  note('over', roads.over + roads.heap.refused);
 }
 
 // roadGraph and ringDist of the reference and of the port on the lists of the result.
-function check_graph(gen, want, R, I) {
-  const nr = I.RW * I.RH;
-  const wg = gen.roads.roadGraph(nr, I.RW, want.lists);
-  const g = graph_build(graph_make(nr), I.RW, R.nlists, R.ls_start, R.ls_count, R.ls_cells);
-  const a = plain({ on: wg.on, ...view_graph.ref(wg) });
-  const b = plain({ on: g.on, ...view_graph.port(g) });
-  const d = diff_record(a, b, 'graph');
-  if (d) return d;
-  const ra = Array.from(gen.roads.ringDist(wg.on, I.RW, I.RH));
-  return diff_record(ra, Array.from(ring_dist_into(new Int16Array(nr), new Int32Array(nr), g.on, I.RW, I.RH)), 'ringDist');
+function check_graph(gen, want, roads, input) {
+  const nr = input.RW * input.RH;
+  const wg = gen.roads.roadGraph(nr, input.RW, want.lists);
+  const graph = graph_build(graph_make(nr), input.RW, roads.nlists, roads.ls_start, roads.ls_count, roads.ls_cells);
+  const want_graph = plain({ on: wg.on, ...view_graph.ref(wg) });
+  const got_graph = plain({ on: graph.on, ...view_graph.port(graph) });
+  const difference = diff_record(want_graph, got_graph, 'graph');
+  if (difference) return difference;
+  const ra = Array.from(gen.roads.ringDist(wg.on, input.RW, input.RH));
+  return diff_record(ra, Array.from(ring_dist_into(new Int16Array(nr), new Int32Array(nr), graph.on, input.RW, input.RH)), 'ringDist');
 }
 
 function check_seed(gen, seed) {
   const taps = tap_realm(gen, seed);
-  const tap = taps.find((t) => t.name === 'realmRoads');
-  if (!tap || !taps.some((t) => t.name === 'planCuts') || !taps.some((t) => t.name === 'realmFeatures')) return { key: 'no realmRoads, planCuts or realmFeatures tap', index: -1 };
-  const F = features_of(taps);
-  const I = tap.J;
-  const want = plain(gen.roads.realmRoads(clone_input(I)));
+  const tap = taps.find((tap_entry) => tap_entry.name === 'realmRoads');
+  if (!tap || !taps.some((tap_entry) => tap_entry.name === 'planCuts') || !taps.some((tap_entry) => tap_entry.name === 'realmFeatures')) return { key: 'no realmRoads, planCuts or realmFeatures tap', index: -1 };
+  const features = features_of(taps);
+  const input = tap.J;
+  const want = plain(gen.roads.realmRoads(clone_input(input)));
   for (const k of Object.keys(want.stats)) if (k.startsWith('t_')) delete want.stats[k];
-  const R = land_roads(port_input(I, F), probes_of(I));
-  note_sizes(R);
-  const got = plain(view_result(R));
+  const roads = land_roads(port_input(input, features), probes_of(input));
+  note_sizes(roads);
+  const got = plain(view_result(roads));
   for (const k of KEYS) {
-    const d = diff_record(want[k], got[k], k);
-    if (d) return d;
+    const difference = diff_record(want[k], got[k], k);
+    if (difference) return difference;
   }
-  return check_graph(gen, want, R, I);
+  return check_graph(gen, want, roads, input);
 }
 
 async function main() {
   const gen = await open_gen7();
   const lines = [];
   const log = console.log;
-  console.log = (s) => lines.push(s);
+  console.log = (line) => lines.push(line);
   const code = await run_module('roads', seeds_of(process.argv.includes('--all'), 'roads'), (seed) => check_seed(gen, seed));
   console.log = log;
   if (HIGH.HUBS === undefined) {

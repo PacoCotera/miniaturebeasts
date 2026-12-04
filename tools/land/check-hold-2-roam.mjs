@@ -30,43 +30,43 @@ function roam_of(seed) {
 }
 
 // The list the port gives, as rows of the same seven fields: what land_life says, and what the formulas above add.
-function port_rows(seed, C) {
-  const K = { n: 0, sp: new Int8Array(KPB), hab: new Uint8Array(KPB), nest: new Uint8Array(KPB) };
-  const L = land_life_new();
-  land_life_kinds(C.W.regions[HOME].biome, true, KIND_VERSION, K);
-  land_life(C.W.regions[HOME], seed, K, L);
+function port_rows(seed, ctx) {
+  const kinds = { n: 0, sp: new Int8Array(KPB), hab: new Uint8Array(KPB), nest: new Uint8Array(KPB) };
+  const life = land_life_new();
+  land_life_kinds(ctx.W.regions[HOME].biome, true, KIND_VERSION, kinds);
+  land_life(ctx.W.regions[HOME], seed, kinds, life);
   const rows = [];
   const seen = new Int32Array(KPB * 32);
-  for (let i = 0; i < L.n; i++) {
-    seen[L.sp[i]]++;
-    rows.push([i + 1, L.sp[i], L.c[i], L.cv[i], bold_of(seed, LIFE_KIND_WORDS[L.sp[i]], seen[L.sp[i]] - 1), 0, 0]);
+  for (let i = 0; i < life.n; i++) {
+    seen[life.sp[i]]++;
+    rows.push([i + 1, life.sp[i], life.c[i], life.cv[i], bold_of(seed, LIFE_KIND_WORDS[life.sp[i]], seen[life.sp[i]] - 1), 0, 0]);
   }
   return rows;
 }
 
 // The fields that differ, by field name: how many creatures differ in each, and a count of the lists' lengths when they differ.
 function diff_rows(want, got) {
-  const d = { length: want.length === got.length ? 0 : 1 };
-  for (const f of FIELDS) d[f] = 0;
+  const differences = { length: want.length === got.length ? 0 : 1 };
+  for (const field of FIELDS) differences[field] = 0;
   for (let i = 0; i < Math.min(want.length, got.length); i++) {
-    FIELDS.forEach((f, k) => {
-      if (want[i][k] !== got[i][k]) d[f]++;
+    FIELDS.forEach((field, k) => {
+      if (want[i][k] !== got[i][k]) differences[field]++;
     });
   }
-  return d;
+  return differences;
 }
 
 function main() {
   const seeds = process.argv.length > 2 ? process.argv.slice(2).map(Number) : SET_SEEDS;
-  const C = ctx_new();
+  const ctx = ctx_new();
   let bad = 0;
   for (const seed of seeds) {
-    land_ctx(seed, C);
+    land_ctx(seed, ctx);
     const want = roam_of(seed);
-    const d = diff_rows(want, port_rows(seed, C));
-    const wrong = Object.values(d).reduce((a, b) => a + b, 0);
+    const differences = diff_rows(want, port_rows(seed, ctx));
+    const wrong = Object.values(differences).reduce((sum, value) => sum + value, 0);
     bad += wrong > 0 ? 1 : 0;
-    console.log(`seed ${seed}: ${want.length} creatures, ${wrong === 0 ? 'all fields equal' : 'differ ' + JSON.stringify(d)}`);
+    console.log(`seed ${seed}: ${want.length} creatures, ${wrong === 0 ? 'all fields equal' : 'differ ' + JSON.stringify(differences)}`);
   }
   console.log(`roam: ${seeds.length - bad} of ${seeds.length} seeds equal`);
   process.exitCode = bad === 0 ? 0 : 1;

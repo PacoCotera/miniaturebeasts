@@ -25,15 +25,15 @@ function count_file(name) {
   const lines = readFileSync(join(land, name + '.mjs'), 'utf8').split('\n');
   let fn = null, hot = 0, setup = 0;
   for (const raw of lines) {
-    const m = /^(?:export )?function (\w+)\(/.exec(raw);
-    if (m) fn = m[1];
+    const found = /^(?:export )?function (\w+)\(/.exec(raw);
+    if (found) fn = found[1];
     else if (/^}/.test(raw)) { fn = null; continue; }
     if (fn === null) continue;
     const line = strip(raw);
-    let n = 0;
-    for (const [, re] of PATTERNS) n += (line.match(re) || []).length;
-    if (SETUP.test(fn)) setup += n;
-    else hot += n;
+    let count = 0;
+    for (const [, re] of PATTERNS) count += (line.match(re) || []).length;
+    if (SETUP.test(fn)) setup += count;
+    else hot += count;
   }
   return { hot, setup };
 }

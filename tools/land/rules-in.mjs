@@ -26,7 +26,7 @@ const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 // What the copy holds: each file's bytes and the text of sources.json.
 function gather(root) {
   const files = TABLES.map(([from, name]) => ({ from, name, bytes: readFileSync(root + '/' + from) }));
-  const pin = { reference: REF_COMMIT, files: files.map((f) => ({ name: f.name, from: f.from, sha256: sha(f.bytes) })) };
+  const pin = { reference: REF_COMMIT, files: files.map((file) => ({ name: file.name, from: file.from, sha256: sha(file.bytes) })) };
   return { files, pinText: JSON.stringify(pin, null, 2) + '\n' };
 }
 
@@ -37,15 +37,15 @@ function main() {
   const { files, pinText } = gather(root);
   let bad = 0;
   if (!check) mkdirSync(OUT, { recursive: true });
-  for (const f of [...files.map((x) => [x.name, x.bytes]), ['sources.json', Buffer.from(pinText)]]) {
-    const path = OUT + f[0];
+  for (const file of [...files.map((x) => [x.name, x.bytes]), ['sources.json', Buffer.from(pinText)]]) {
+    const path = OUT + file[0];
     if (check) {
-      const same = existsSync(path) && Buffer.compare(readFileSync(path), Buffer.from(f[1])) === 0;
-      console.log((same ? 'same  ' : 'DIFF  ') + 'baked/land-rules/' + f[0]);
+      const same = existsSync(path) && Buffer.compare(readFileSync(path), Buffer.from(file[1])) === 0;
+      console.log((same ? 'same  ' : 'DIFF  ') + 'baked/land-rules/' + file[0]);
       if (!same) bad++;
     } else {
-      writeFileSync(path, f[1]);
-      console.log('wrote baked/land-rules/' + f[0] + ' (' + f[1].length + ' bytes)');
+      writeFileSync(path, file[1]);
+      console.log('wrote baked/land-rules/' + file[0] + ' (' + file[1].length + ' bytes)');
     }
   }
   if (bad) process.exit(1);

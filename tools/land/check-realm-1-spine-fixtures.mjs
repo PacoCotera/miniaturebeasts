@@ -3,44 +3,44 @@
 // compares the port's shape_spine with the reference's spineRanges on them by bits.
 // The reference has the spines for the ranges of its own earlier worlds: no seed the game can make reaches them (the 48 seeds' erosion never leaves 12
 // connected cells 0.32 over the raising height), so a made grid is the only way the code runs.
-const W = 40;
-const H = 30;
+const WIDTH = 40;
+const HEIGHT = 30;
 
 function base() {
-  const e0 = new Float64Array(W * H), E = new Float64Array(W * H);
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      const c = y * W + x;
-      e0[c] = 0.3 + 0.01 * ((x * 7 + y * 3) % 11);
-      E[c] = e0[c] + 0.05 * ((x + y) % 3);
+  const e0 = new Float64Array(WIDTH * HEIGHT), elevation = new Float64Array(WIDTH * HEIGHT);
+  for (let y = 0; y < HEIGHT; y++) {
+    for (let x = 0; x < WIDTH; x++) {
+      const cell = y * WIDTH + x;
+      e0[cell] = 0.3 + 0.01 * ((x * 7 + y * 3) % 11);
+      elevation[cell] = e0[cell] + 0.05 * ((x + y) % 3);
     }
   }
-  return { E, e0, avoid: new Uint8Array(W * H), W, H };
+  return { E: elevation, e0, avoid: new Uint8Array(WIDTH * HEIGHT), W: WIDTH, H: HEIGHT };
 }
 
 // the cells of an ellipse (centre cx, cy; radii rx, ry) get `lift` over e0, with a small slope so the crest is not flat
-function raise(g, cx, cy, rx, ry, lift) {
-  let n = 0;
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      const d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2;
-      if (d > 1) continue;
-      const c = y * W + x;
-      g.E[c] = g.e0[c] + lift + 0.05 * (1 - d);
-      n++;
+function raise(grid, cx, cy, rx, ry, lift) {
+  let count = 0;
+  for (let y = 0; y < HEIGHT; y++) {
+    for (let x = 0; x < WIDTH; x++) {
+      const distance = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2;
+      if (distance > 1) continue;
+      const cell = y * WIDTH + x;
+      grid.E[cell] = grid.e0[cell] + lift + 0.05 * (1 - distance);
+      count++;
     }
   }
-  return n;
+  return count;
 }
 
 // the cells of the rectangle x0..x1, y0..y1 get `lift` over e0
-function raise_box(g, x0, y0, x1, y1, lift) {
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) g.E[y * W + x] = g.e0[y * W + x] + lift;
+function raise_box(grid, x0, y0, x1, y1, lift) {
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) grid.E[y * WIDTH + x] = grid.e0[y * WIDTH + x] + lift;
 }
 
 export function spine_fixtures() {
   const out = [];
-  const add = (name, g) => out.push({ name, args: [g.E, g.e0, g.avoid, g.W, g.H] });
+  const add = (name, grid) => out.push({ name, args: [grid.E, grid.e0, grid.avoid, grid.W, grid.H] });
 
   const belt = base();
   raise(belt, 20, 15, 9, 3, 0.4);
@@ -74,12 +74,12 @@ export function spine_fixtures() {
 
   const avoided = base();
   raise(avoided, 20, 15, 9, 3, 0.4);
-  for (let y = 0; y < H; y++) for (let x = 20; x < W; x++) avoided.avoid[y * W + x] = 1;
+  for (let y = 0; y < HEIGHT; y++) for (let x = 20; x < WIDTH; x++) avoided.avoid[y * WIDTH + x] = 1;
   add('a belt with half its cells avoided', avoided);
 
   const rim = base();
   raise_box(rim, 0, 0, 14, 1, 0.4);
-  raise_box(rim, W - 14, H - 2, W - 1, H - 1, 0.4);
+  raise_box(rim, WIDTH - 14, HEIGHT - 2, WIDTH - 1, HEIGHT - 1, 0.4);
   add('belts on the rim rows (the lay skips the outer ring)', rim);
 
   add('a flat grid', base());

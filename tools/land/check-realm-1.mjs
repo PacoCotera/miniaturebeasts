@@ -16,26 +16,26 @@ const VERSIONS = [1, 2, 3];
 const ATLAS = 5;
 
 async function open_ref() {
-  const P = ref_root().replace(/\/$/, '') + '/prototypes/exploration/src/';
-  const regions = await import(pathToFileURL(P + 'logic/regions.mjs').href);
-  const world = await import(pathToFileURL(P + 'gen7/world.mjs').href);
-  const shape = await import(pathToFileURL(P + 'gen7/shape.mjs').href);
+  const src_dir = ref_root().replace(/\/$/, '') + '/prototypes/exploration/src/';
+  const regions = await import(pathToFileURL(src_dir + 'logic/regions.mjs').href);
+  const world = await import(pathToFileURL(src_dir + 'gen7/world.mjs').href);
+  const shape = await import(pathToFileURL(src_dir + 'gen7/shape.mjs').href);
   return { regions, world, shape };
 }
 
 function biome_check(ref) {
   return (seed) => {
-    for (const v of VERSIONS) {
+    for (const version of VERSIONS) {
       for (let ay = 0; ay < ATLAS; ay++) {
         for (let ax = 0; ax < ATLAS; ax++) {
-          const want = ref.regions.slotBiome(seed, ax, ay, v), got = BIOME_WORDS[land_slot_biome(seed, ax, ay, v)];
-          if (want !== got) return { key: `slotBiome v${v} (${ax},${ay}) ${got} want ${want}`, index: ay * ATLAS + ax };
+          const want = ref.regions.slotBiome(seed, ax, ay, version), got = BIOME_WORDS[land_slot_biome(seed, ax, ay, version)];
+          if (want !== got) return { key: `slotBiome v${version} (${ax},${ay}) ${got} want ${want}`, index: ay * ATLAS + ax };
         }
       }
     }
     const all = ref.world.slotBiomes(seed), out = new Int8Array(25);
     land_slot_biomes(seed, out);
-    for (let s = 0; s < 25; s++) if (BIOME_WORDS[out[s]] !== all[s]) return { key: 'slotBiomes', index: s };
+    for (let slot = 0; slot < 25; slot++) if (BIOME_WORDS[out[slot]] !== all[slot]) return { key: 'slotBiomes', index: slot };
     return null;
   };
 }
@@ -50,63 +50,66 @@ function tapped_calls(ref, seed) {
   return calls;
 }
 
-function named(key, d) {
-  return d ? { key: key + (d.key ? '.' + d.key : ''), index: d.index } : null;
+function named(key, difference) {
+  return difference ? { key: key + (difference.key ? '.' + difference.key : ''), index: difference.index } : null;
 }
 
 function check_erode(ref, ws, args) {
-  const [E, wet, W, H] = args, out = new Float64Array(W * H);
-  shape_erode(ws, E, wet, W, H, out);
-  return named('erodeHeight', diff_doubles(ref.shape.erodeHeight(E, wet, W, H), out));
+  const [elevation, wet, width, height] = args, out = new Float64Array(width * height);
+  shape_erode(ws, elevation, wet, width, height, out);
+  return named('erodeHeight', diff_doubles(ref.shape.erodeHeight(elevation, wet, width, height), out));
 }
 
-function check_drainage(ref, ws, E, W, H) {
-  const want = ref.shape.drainage(E, W, H);
-  shape_drainage(ws, E, W, H);
+function check_drainage(ref, ws, elevation, width, height) {
+  const want = ref.shape.drainage(elevation, width, height);
+  shape_drainage(ws, elevation, width, height);
   return named('drainage.Z', diff_doubles(want.Z, ws.z)) || named('drainage.down', diff_ints(want.down, ws.down)) || named('drainage.order', diff_ints(want.order, ws.order));
 }
 
-function check_accumulate(ref, ws, E, M0, W, H) {
-  const wet = Float64Array.from(M0, (v) => 0.4 + v), want = ref.shape.drainage(E, W, H), mine = new Float64Array(W * H);
-  shape_accumulate(want.order, want.down, wet, W * H, mine);
+function check_accumulate(ref, ws, elevation, M0, width, height) {
+  const wet = Float64Array.from(M0, (value) => 0.4 + value), want = ref.shape.drainage(elevation, width, height),
+    mine = new Float64Array(width * height);
+  shape_accumulate(want.order, want.down, wet, width * height, mine);
   return named('accumulate', diff_doubles(ref.shape.accumulate(want.order, want.down, wet), mine));
 }
 
 function check_wind(ref, ws, args) {
-  const [E, M0, W, H] = args, N = W * H, g = new Float64Array(N);
-  shape_wind_grid(ws, E, M0, W, H, g);
-  const want = ref.shape.windGrid(E, M0, W, H);
-  const d = named('windGrid', diff_doubles(want, g));
-  if (d) return d;
-  const dr = ref.shape.drainage(E, W, H), A = ref.shape.accumulate(dr.order, dr.down, Float64Array.from(M0, (v) => 0.4 + v)), water = new Uint8Array(N);
-  for (let c = 0; c < N; c++) if (A[c] >= ref.shape.WIND.WATER_ACC || dr.Z[c] - E[c] >= ref.shape.WIND.WATER_DEPTH) water[c] = 1;
-  const rain = new Float64Array(N);
-  shape_wind_rain(ws, E, water, W, H, rain);
-  const dw = named('windRain', diff_doubles(ref.shape.windRain(E, water, W, H), rain));
-  return dw || check_grid_at(ref, want, W, H);
+  const [elevation, M0, width, height] = args, size = width * height, grid = new Float64Array(size);
+  shape_wind_grid(ws, elevation, M0, width, height, grid);
+  const want = ref.shape.windGrid(elevation, M0, width, height);
+  const difference = named('windGrid', diff_doubles(want, grid));
+  if (difference) return difference;
+  const dr = ref.shape.drainage(elevation, width, height), accumulation = ref.shape.accumulate(dr.order, dr.down, Float64Array.from(M0, (value) => 0.4 + value)), water = new Uint8Array(size);
+  for (let cell = 0; cell < size; cell++) if (accumulation[cell] >= ref.shape.WIND.WATER_ACC
+    || dr.Z[cell] - elevation[cell] >= ref.shape.WIND.WATER_DEPTH) water[cell] = 1;
+  const rain = new Float64Array(size);
+  shape_wind_rain(ws, elevation, water, width, height, rain);
+  const dw = named('windRain', diff_doubles(ref.shape.windRain(elevation, water, width, height), rain));
+  return dw || check_grid_at(ref, want, width, height);
 }
 
-function check_grid_at(ref, g, W, H) {
+function check_grid_at(ref, grid, width, height) {
   for (let i = 0; i < 4000; i++) {
-    const X = i * 0.0197 - 1.3 + (i % 7) * 0.11, Y = i * 0.0263 - 1.7 + (i % 5) * 0.13;
-    if (!Object.is(ref.shape.gridAt(g, W, H, X, Y), shape_grid_at(g, W, H, X, Y))) return { key: 'gridAt', index: i };
+    const sample_x = i * 0.0197 - 1.3 + (i % 7) * 0.11, sample_y = i * 0.0263 - 1.7 + (i % 5) * 0.13;
+    if (!Object.is(ref.shape.gridAt(grid, width, height, sample_x, sample_y), shape_grid_at(grid, width, height, sample_x,
+      sample_y))) return { key: 'gridAt', index: i };
   }
   return null;
 }
 
 function check_spine(ref, ws, args) {
-  const [E, e0, avoid, W, H] = args, out = new Float64Array(W * H);
-  shape_spine(ws, E, e0, avoid, W, H, out);
-  return named('spineRanges', diff_doubles(ref.shape.spineRanges(E, e0, avoid, W, H), out));
+  const [elevation, e0, avoid, width, height] = args, out = new Float64Array(width * height);
+  shape_spine(ws, elevation, e0, avoid, width, height, out);
+  return named('spineRanges', diff_doubles(ref.shape.spineRanges(elevation, e0, avoid, width, height), out));
 }
 
 // the range spines never run on a seed's own grids, so made ones (check-realm-1-spine-fixtures.mjs) run the code on every call
 function spine_made_check(ref) {
   const made = spine_fixtures();
   return () => {
-    for (const f of made) {
-      const d = check_spine(ref, shape_ws_new(f.args[0].length), f.args);
-      if (d) return { key: `${d.key} on ${f.name}`, index: d.index };
+    for (const call of made) {
+      const difference = check_spine(ref, shape_ws_new(call.args[0].length), call.args);
+      if (difference) return { key: `${difference.key} on ${call.name}`, index: difference.index };
     }
     return null;
   };
@@ -119,15 +122,16 @@ function shape_check(ref) {
     if (bad) return bad;
     const calls = tapped_calls(ref, seed);
     for (const name of ['erodeHeight', 'windGrid', 'spineRanges']) {
-      if (!calls.some((c) => c.name === name)) return { key: `no ${name} tap in the reference copy (see this file's head)`, index: -1 };
+      if (!calls.some((call) => call.name === name)) return { key: `no ${name} tap in the reference copy (see this file's head)`, index
+        : -1 };
     }
     const ws = shape_ws_new(calls[0].args[0].length);
-    for (const c of calls) {
-      let d = null;
-      if (c.name === 'erodeHeight') d = check_erode(ref, ws, c.args);
-      else if (c.name === 'spineRanges') d = check_spine(ref, ws, c.args);
-      else if (c.name === 'windGrid') d = check_wind(ref, ws, c.args) || check_drainage(ref, ws, c.args[0], c.args[2], c.args[3]) || check_accumulate(ref, ws, c.args[0], c.args[1], c.args[2], c.args[3]);
-      if (d) return d;
+    for (const call of calls) {
+      let difference = null;
+      if (call.name === 'erodeHeight') difference = check_erode(ref, ws, call.args);
+      else if (call.name === 'spineRanges') difference = check_spine(ref, ws, call.args);
+      else if (call.name === 'windGrid') difference = check_wind(ref, ws, call.args) || check_drainage(ref, ws, call.args[0], call.args[2], call.args[3]) || check_accumulate(ref, ws, call.args[0], call.args[1], call.args[2], call.args[3]);
+      if (difference) return difference;
     }
     return null;
   };
@@ -141,7 +145,7 @@ const RAW_DOUBLES = ['E', 'Ee', 'M', 'T', 'F', 'K', 'Z', 'acc'];
 // the positions the fields are read at: every cell's centre, then 4000 fractional ones (tiles) that run past the realm's edge
 function positions() {
   const out = [];
-  for (let Y = 0; Y < RH; Y++) for (let X = 0; X < RW; X++) out.push(X, Y);
+  for (let slot_y = 0; slot_y < RH; slot_y++) for (let slot_x = 0; slot_x < RW; slot_x++) out.push(slot_x, slot_y);
   for (let i = 0; i < 4000; i++) out.push((i * 0.3711) % 85 - 2.3, (i * 0.5233) % 105 - 2.9);
   return out;
 }
@@ -152,8 +156,8 @@ function raw_check(ref) {
     const want = ref.world.rawRealm(seed), mine = land_raw_new();
     land_raw(mine, seed);
     for (const k of RAW_DOUBLES) {
-      const d = diff_doubles(want[k], mine[k]);
-      if (d) return { key: 'rawRealm.' + k, index: d.index };
+      const difference = diff_doubles(want[k], mine[k]);
+      if (difference) return { key: 'rawRealm.' + k, index: difference.index };
     }
     const dd = diff_ints(want.down, mine.down);
     if (dd) return { key: 'rawRealm.down', index: dd.index };
@@ -162,28 +166,28 @@ function raw_check(ref) {
 }
 
 function height_check(ref, seed, pos) {
-  const want = ref.world.heightAt(seed), h = land_height_new();
-  land_height(h, seed);
-  for (let i = 0; i < pos.length; i += 2) if (!same_double(want(pos[i], pos[i + 1]), land_height_at(h, pos[i], pos[i + 1]))) return { key: 'heightAt', index: i / 2 };
+  const want = ref.world.heightAt(seed), heights = land_height_new();
+  land_height(heights, seed);
+  for (let i = 0; i < pos.length; i += 2) if (!same_double(want(pos[i], pos[i + 1]), land_height_at(heights, pos[i], pos[i + 1]))) return { key: 'heightAt', index: i / 2 };
   return null;
 }
 
-function fields_check(ref, seed, pos, f) {
+function fields_check(ref, seed, pos, field) {
   const want = ref.world.fieldsAt(seed), out = { height: 0, temperature: 0, humidity: 0, wildness: 0, rockiness: 0 };
-  land_fields(f, seed);
+  land_fields(field, seed);
   for (let i = 0; i < pos.length; i += 2) {
-    const w = want(pos[i], pos[i + 1]);
-    land_fields_at(f, pos[i], pos[i + 1], out);
-    for (const k of FIELD_KEYS) if (!same_double(w[k], out[k])) return { key: 'fieldsAt.' + k, index: i / 2 };
+    const expected = want(pos[i], pos[i + 1]);
+    land_fields_at(field, pos[i], pos[i + 1], out);
+    for (const k of FIELD_KEYS) if (!same_double(expected[k], out[k])) return { key: 'fieldsAt.' + k, index: i / 2 };
   }
   return null;
 }
 
 function first_diff(checks) {
   return (seed) => {
-    for (const c of checks) {
-      const d = c(seed);
-      if (d) return d;
+    for (const check of checks) {
+      const difference = check(seed);
+      if (difference) return difference;
     }
     return null;
   };

@@ -80,8 +80,8 @@ export function check_sector_cells(ref, ctx, seed) {
     const cell_x = HOME[0] * MW + (cell % MW);
     const cell_y = HOME[1] * MH + Math.floor(cell / MW);
     land_sector(ctx, cell_x, cell_y, out);
-    const d = diff_sector(ref.sectorOf(seed, cell_x, cell_y), out, cell);
-    if (d) return d;
+    const difference = diff_sector(ref.sectorOf(seed, cell_x, cell_y), out, cell);
+    if (difference) return difference;
     if (out.over !== 0) return fail('sector.over', cell);
   }
   return null;

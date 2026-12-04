@@ -24,7 +24,7 @@ function args(argv) {
   return run;
 }
 
-const count = (n) => n.toLocaleString('en-US');
+const count = (number) => number.toLocaleString('en-US');
 
 // The place file's lines (one top-level key to a line) but the keys that went.
 function lines_of(path) {
@@ -46,8 +46,8 @@ function place_diff(oldPath, newPath) {
   if (before.length === after.length && before.every((line, i) => line === after[i])) return null;
   try {
     return first_key(before, after) || 'order of the lines';
-  } catch (e) {
-    return 'unreadable file: ' + String(e.message).slice(0, 60);
+  } catch (error) {
+    return 'unreadable file: ' + String(error.message).slice(0, 60);
   }
 }
 

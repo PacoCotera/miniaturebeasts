@@ -6,13 +6,13 @@ import { fail } from './check-terrain-1-util.mjs';
 
 const CELLS = 40;
 
-export function check_decor(E, ref, seed) {
+export function check_decor(env, ref, seed) {
   const Dr = ref.place.decorOf(seed);
-  const W = E.work || (E.work = work_lists());
-  for (const c of cells_of(ref.place, seed, CELLS)) {
-    const d = cell_diff(Dr, E.D, E.R, c, W);
-    if (d) return fail(`decor of cell ${c.X},${c.Y}: ${d.key}`, d.index);
+  const work = env.work || (env.work = work_lists());
+  for (const cell of cells_of(ref.place, seed, CELLS)) {
+    const difference = cell_diff(Dr, env.D, env.R, cell, work);
+    if (difference) return fail(`decor of cell ${cell.X},${cell.Y}: ${difference.key}`, difference.index);
   }
-  E.notes.push(`decor: seed ${seed} ${CELLS} cells`);
+  env.notes.push(`decor: seed ${seed} ${CELLS} cells`);
   return null;
 }

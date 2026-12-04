@@ -16,12 +16,12 @@ function element_key(key) {
 
 function note(kind, key, length) {
   const frames = new Error().stack.split('\n').slice(2);
-  const frame = frames.find((f) => !f.includes('bounds-hook.mjs')) || '?';
+  const frame = frames.find((line) => !line.includes('bounds-hook.mjs')) || '?';
   const where = frame.replace(/^\s*at /, '').replace(/^.*\((.*)\)$/, '$1').replace(/^file:\/\//, '');
   const site = `${where} ${kind}`;
-  const s = sites.get(site) || { count: 0, key, length };
-  s.count += 1;
-  sites.set(site, s);
+  const entry = sites.get(site) || { count: 0, key, length };
+  entry.count += 1;
+  sites.set(site, entry);
 }
 
 function outside(key, length) {
@@ -35,11 +35,11 @@ const traps = {
       if (outside(key, target.length)) note('read', key, target.length);
       return target[key];
     }
-    const v = Reflect.get(target, key, target);
-    if (typeof v !== 'function') return v;
+    const method = Reflect.get(target, key, target);
+    if (typeof method !== 'function') return method;
     return (...args) => {
-      const r = v.apply(target, args.map((a) => (made.has(a) ? unwrap.get(a) : a)));
-      return is_view(r) ? wrap(r) : r;
+      const result = method.apply(target, args.map((argument) => (made.has(argument) ? unwrap.get(argument) : argument)));
+      return is_view(result) ? wrap(result) : result;
     };
   },
   set(target, key, value) {
@@ -52,38 +52,38 @@ const traps = {
 const unwrap = new WeakMap();
 
 function wrap(array) {
-  const p = new Proxy(array, traps);
-  made.add(p);
-  unwrap.set(p, array);
-  return p;
+  const proxy = new Proxy(array, traps);
+  made.add(proxy);
+  unwrap.set(proxy, array);
+  return proxy;
 }
 
 // structuredClone refuses a Proxy: it is given a copy of the records and lists in which every wrapped array is the array itself.
-function unwrapped(v, seen = new Map()) {
-  if (made.has(v)) return unwrap.get(v);
-  if (v === null || typeof v !== 'object' || is_view(v) || seen.has(v)) return seen.has(v) ? seen.get(v) : v;
-  if (Array.isArray(v)) {
+function unwrapped(value, seen = new Map()) {
+  if (made.has(value)) return unwrap.get(value);
+  if (value === null || typeof value !== 'object' || is_view(value) || seen.has(value)) return seen.has(value) ? seen.get(value) : value;
+  if (Array.isArray(value)) {
     const out = [];
-    seen.set(v, out);
-    for (const x of v) out.push(unwrapped(x, seen));
+    seen.set(value, out);
+    for (const x of value) out.push(unwrapped(x, seen));
     return out;
   }
-  const proto = Object.getPrototypeOf(v);
-  if (proto !== Object.prototype && proto !== null) return v;
+  const proto = Object.getPrototypeOf(value);
+  if (proto !== Object.prototype && proto !== null) return value;
   const out = {};
-  seen.set(v, out);
-  for (const k of Object.keys(v)) out[k] = unwrapped(v[k], seen);
+  seen.set(value, out);
+  for (const k of Object.keys(value)) out[k] = unwrapped(value[k], seen);
   return out;
 }
 const clone = structuredClone;
-globalThis.structuredClone = (v, options) => clone(unwrapped(v), options);
+globalThis.structuredClone = (value, options) => clone(unwrapped(value), options);
 
 // ArrayBuffer.isView answers false for a Proxy: the code under test (and the checkers) call it to tell an array from a record.
 ArrayBuffer.isView = (x) => is_view(x) || made.has(x);
 
 for (const Kind of KINDS) {
   const Wrapped = function (...args) {
-    return wrap(new Kind(...args.map((a) => (made.has(a) ? unwrap.get(a) : a))));
+    return wrap(new Kind(...args.map((argument) => (made.has(argument) ? unwrap.get(argument) : argument))));
   };
   Wrapped.prototype = Kind.prototype;
   Wrapped.BYTES_PER_ELEMENT = Kind.BYTES_PER_ELEMENT;

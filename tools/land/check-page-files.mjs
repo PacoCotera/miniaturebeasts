@@ -16,9 +16,9 @@ const BAKED = new URL('../../baked/land/' + SET_LAND_VERSION + '/seeds/', import
 // The first difference of two texts of one file: null when the bytes are equal, else { key: '<file> <key path>', index }.
 function diff_text(file, want, got) {
   if (want === got) return null;
-  const d = diff_record(JSON.parse(want), JSON.parse(got));
-  if (d === null) return { key: file + ' (bytes: the same data written another way)', index: -1 };
-  return { key: file + ' ' + d.key, index: d.index };
+  const difference = diff_record(JSON.parse(want), JSON.parse(got));
+  if (difference === null) return { key: file + ' (bytes: the same data written another way)', index: -1 };
+  return { key: file + ' ' + difference.key, index: difference.index };
 }
 
 // Makes the three files of the seed under PAGE_OUT and compares each with the land folder's. ctx holds the seed (land_ctx); recs the records of the bakers { realm, roam }; answers the page's.

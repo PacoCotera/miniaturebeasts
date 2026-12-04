@@ -22,121 +22,129 @@ function pairs(list) {
   return list.map(([x, y]) => [x, y]);
 }
 
-function spot_view(P, E, i) {
-  const ST = E.C.pl.ST;
+function spot_view(plan, env, i) {
+  const ST = env.C.pl.ST;
   const at = i * 40;
-  const s = {
-    id: ST.words[P.id[i]], kind: STK_WORDS[P.kind[i]], flip: P.flip[i] === 1, x: P.x[i], y: P.y[i], w: P.w[i], h: P.h[i],
-      anchor: [P.ax[i], P.ay[i]],
-    cells: [], role: ROLE_WORDS[P.role[i]], spineDist: num(P.spine_dist[i]), entryDist: num(P.entry_dist[i]), candidates: P.cands[i],
+  const spot = {
+    id: ST.words[plan.id[i]], kind: STK_WORDS[plan.kind[i]], flip: plan.flip[i] === 1, x: plan.x[i], y: plan.y[i], w: plan.w[i], h
+      : plan.h[i],
+      anchor: [plan.ax[i], plan.ay[i]],
+    cells: [], role: ROLE_WORDS[plan.role[i]], spineDist: num(plan.spine_dist[i]), entryDist: num(plan.entry_dist[i]), candidates
+      : plan.cands[i],
   };
-  for (let k = 0; k < P.nc[i]; k++) s.cells.push({ x: P.c_x[at + k], y: P.c_y[at + k], k: String.fromCharCode(P.c_k[at + k]) });
-  if (P.tier[i] >= 0) s.tier = P.tier[i];
-  if (P.dest[i] >= 0) s.dest = ROAD_DEST_WORDS[P.dest[i]];
-  if (P.role[i] === 1 && P.tier[i] > 0) s.seenFrom = P.seen_x[i] >= 0 ? [P.seen_x[i], P.seen_y[i]] : null;
-  return s;
+  for (let k = 0; k < plan.nc[i]; k++) spot.cells.push({ x: plan.c_x[at + k], y: plan.c_y[at + k], k: String.fromCharCode(plan.c_k[at
+    + k]) });
+  if (plan.tier[i] >= 0) spot.tier = plan.tier[i];
+  if (plan.dest[i] >= 0) spot.dest = ROAD_DEST_WORDS[plan.dest[i]];
+  if (plan.role[i] === 1 && plan.tier[i] > 0) spot.seenFrom = plan.seen_x[i] >= 0 ? [plan.seen_x[i], plan.seen_y[i]] : null;
+  return spot;
 }
 
-function ref_spot(s) {
-  const r = { ...s, cells: s.cells.map((c) => ({ x: c.x, y: c.y, k: c.k })), spineDist: num(s.spineDist), entryDist: num(s.entryDist) };
-  if (r.seenFrom) r.seenFrom = [r.seenFrom[0], r.seenFrom[1]];
-  return r;
+function ref_spot(spot) {
+  const copy = { ...spot, cells: spot.cells.map((cell) => ({ x: cell.x, y: cell.y, k: cell.k })), spineDist: num(spot.spineDist), entryDist
+    : num(spot.entryDist) };
+  if (copy.seenFrom) copy.seenFrom = [copy.seenFrom[0], copy.seenFrom[1]];
+  return copy;
 }
 
 // The record of the port's plan P in the shape of the reference's (the typed arrays left out: they are compared by their bits).
-export function port_view(E, P) {
+export function port_view(env, plan) {
   const view = {
-    seed: E.C.seed, X: P.X, Y: P.Y, x0: P.x0, y0: P.y0, w: 26, h: 30, land: LAND_WORDS[P.land], zw: 34, entries: [], samples: [],
+    seed: env.C.seed, X: plan.X, Y: plan.Y, x0: plan.x0, y0: plan.y0, w: 26, h: 30, land: LAND_WORDS[plan.land], zw: 34, entries: [],
+      samples: [],
       sightLine: [],
-    wayups: [], spots: [], dest: P.dest_kind >= 0 ? { kind: ROAD_DEST_WORDS[P.dest_kind], heart: ROAD_HEART_WORDS[P.dest_heart] } : null,
+    wayups: [], spots: [], dest: plan.dest_kind >= 0 ? { kind: ROAD_DEST_WORDS[plan.dest_kind], heart: ROAD_HEART_WORDS[plan.dest_heart] }
+      : null,
   };
-  for (let i = 0; i < P.entries.n; i++) {
-    const L = P.entries;
-    view.entries.push({ side: SIDE_WORD[L.side[i]], at: [L.x[i], L.y[i]], run: [L.from[i], L.to[i]] });
+  for (let i = 0; i < plan.entries.n; i++) {
+    const entries = plan.entries;
+    view.entries.push({ side: SIDE_WORD[entries.side[i]], at: [entries.x[i], entries.y[i]], run: [entries.from[i], entries.to[i]] });
   }
-  for (let i = 0; i < P.samples.n; i++) view.samples.push([P.samples.x[i], P.samples.y[i]]);
-  for (let i = 0; i < P.line.n; i++) view.sightLine.push([P.line.x[i], P.line.y[i]]);
-  for (let i = 0; i < P.ways.n; i++) view.wayups.push({ x: P.ways.x[i], y: P.ways.y[i], w: P.ways.w[i], h: P.ways.h[i] });
-  for (let i = 0; i < P.ns; i++) view.spots.push(spot_view(P, E, i));
-  if (P.cand >= 0) view.overhangCandidates = P.cand;
+  for (let i = 0; i < plan.samples.n; i++) view.samples.push([plan.samples.x[i], plan.samples.y[i]]);
+  for (let i = 0; i < plan.line.n; i++) view.sightLine.push([plan.line.x[i], plan.line.y[i]]);
+  for (let i = 0; i < plan.ways.n; i++) view.wayups.push({ x: plan.ways.x[i], y: plan.ways.y[i], w: plan.ways.w[i], h: plan.ways.h[i] });
+  for (let i = 0; i < plan.ns; i++) view.spots.push(spot_view(plan, env, i));
+  if (plan.cand >= 0) view.overhangCandidates = plan.cand;
   return view;
 }
 
-function ref_view(p) {
+function ref_view(plan) {
   return {
-    seed: p.seed, X: p.X, Y: p.Y, x0: p.x0, y0: p.y0, w: p.w, h: p.h, land: p.land, zw: p.zw,
-      entries: p.entries.map((e) => ({ side: e.side, at: [...e.at], run: [...e.run] })),
-    samples: pairs(p.samples), sightLine: pairs(p.sightLine), wayups: p.wayups.map((a) => ({ x: a.x, y: a.y, w: a.w, h: a.h })),
-      spots: p.spots.map(ref_spot),
-    dest: p.dest, ...(p.overhangCandidates === undefined ? {} : { overhangCandidates: p.overhangCandidates }),
+    seed: plan.seed, X: plan.X, Y: plan.Y, x0: plan.x0, y0: plan.y0, w: plan.w, h: plan.h, land: plan.land, zw: plan.zw,
+      entries: plan.entries.map((entry) => ({ side: entry.side, at: [...entry.at], run: [...entry.run] })),
+    samples: pairs(plan.samples), sightLine: pairs(plan.sightLine), wayups: plan.wayups.map((wayup) => ({ x: wayup.x, y: wayup.y, w
+      : wayup.w, h: wayup.h })),
+      spots: plan.spots.map(ref_spot),
+    dest: plan.dest, ...(plan.overhangCandidates === undefined ? {} : { overhangCandidates: plan.overhangCandidates }),
   };
 }
 
 // null, or the first difference of one plan: its keys, the plain record, the byte tables and the distances' bits.
-export function plan_diff(E, want, P, what) {
-  if (want === null || P === null) return want === P ? null : fail(`plan of ${what}: reference ${want === null ? 'none' : 'one'},
-    port ${P === null ? 'none' : 'one'}`);
+export function plan_diff(env, want, plan, what) {
+  if (want === null || plan === null) return want === plan ? null : fail(`plan of ${what}: reference ${want === null ? 'none' : 'one'},
+    port ${plan === null ? 'none' : 'one'}`);
   const keys = Object.keys(want).sort().join(',');
   if (keys !== 'X,Y,cliff,dent,dest,dsp,entries,grass,h,land,samples,seed,sightLine,solid,spine,spots,topGrass,w,wayups,x0,y0,zone,zw' &&
       keys !== 'X,Y,cliff,dent,dest,dsp,entries,grass,h,land,overhangCandidates,samples,seed,sightLine,solid,spine,spots,topGrass,'
         + 'w,wayups,x0,y0,zone,zw') {
     return fail(`plan keys of ${what}: ${keys}`);
   }
-  const d = diff_record(ref_view(want), port_view(E, P));
-  if (d) return fail(`plan of ${what}: ${d.key}`, d.index);
-  const bytes = [['spine', P.spine], ['grass', P.grass], ['topGrass', P.top_grass], ['cliff', P.cliff], ['solid', P.solid], ['zone',
-    P.zone],
-    ['dent', P.dent], ['dsp', P.dsp]];
+  const difference = diff_record(ref_view(want), port_view(env, plan));
+  if (difference) return fail(`plan of ${what}: ${difference.key}`, difference.index);
+  const bytes = [['spine', plan.spine], ['grass', plan.grass], ['topGrass', plan.top_grass], ['cliff', plan.cliff], ['solid', plan.solid],
+    ['zone',
+    plan.zone],
+    ['dent', plan.dent], ['dsp', plan.dsp]];
   for (const [k, mine] of bytes) {
-    const t = diff_typed(want[k], mine, k);
-    if (t) return fail(`plan of ${what}: ${k}`, t.index);
+    const typed_difference = diff_typed(want[k], mine, k);
+    if (typed_difference) return fail(`plan of ${what}: ${k}`, typed_difference.index);
   }
-  return P.over === 0 ? null : fail(`plan of ${what}: a table was full`, P.over);
+  return plan.over === 0 ? null : fail(`plan of ${what}: a table was full`, plan.over);
 }
 
 // ---- the reference's cell laid into the port's cell cache ----
 
 function copy_list(to, from, keys) {
   to.n = from.length;
-  from.forEach((a, i) => keys.forEach((k) => { to[k][i] = a[k]; }));
+  from.forEach((row, i) => keys.forEach((k) => { to[k][i] = row[k]; }));
 }
 
 // The slot of the cell (X, Y) takes the reference's terrain, tops, land and lists; the plan then reads them through land_cell.
-export function lay_cell(E, ct, X, Y) {
-  const C = E.C;
-  const s = land_cell_slot(X, Y, C.cell_tags.length);
-  const c = C.cells[s];
-  c.x0 = ct.x0;
-  c.y0 = ct.y0;
-  c.terrain.set(ct.terrain);
-  c.top.set(ct.top);
-  c.land.raised.set(ct.land.raised);
-  copy_list(c.wayups, ct.wayups, ['x', 'y', 'w', 'h']);
-  copy_list(c.falls, ct.falls || [], ['x', 'y']);
-  c.banks.n = 0;
-  C.cell_tags[s] = Y * KEY_SPAN + X;
+export function lay_cell(env, ct, slot_x, slot_y) {
+  const ctx = env.C;
+  const slot = land_cell_slot(slot_x, slot_y, ctx.cell_tags.length);
+  const cell = ctx.cells[slot];
+  cell.x0 = ct.x0;
+  cell.y0 = ct.y0;
+  cell.terrain.set(ct.terrain);
+  cell.top.set(ct.top);
+  cell.land.raised.set(ct.land.raised);
+  copy_list(cell.wayups, ct.wayups, ['x', 'y', 'w', 'h']);
+  copy_list(cell.falls, ct.falls || [], ['x', 'y']);
+  cell.banks.n = 0;
+  ctx.cell_tags[slot] = slot_y * KEY_SPAN + slot_x;
 }
 
-function forget(E, X, Y) {
-  E.C.pl.tags.fill(NaN);
-  E.C.cell_tags[land_cell_slot(X, Y, E.C.cell_tags.length)] = NaN;
+function forget(env, slot_x, slot_y) {
+  env.C.pl.tags.fill(NaN);
+  env.C.cell_tags[land_cell_slot(slot_x, slot_y, env.C.cell_tags.length)] = NaN;
 }
 
-function plan_cell(E, ref, seed, X, Y) {
-  const want = ref.places.planOf(seed, X, Y);
-  if (want !== null) lay_cell(E, ref.place.cellTerrain(seed, X, Y), X, Y);
-  E.C.pl.tags.fill(NaN);
-  const a = plan_diff(E, want, land_plan(E.C, X, Y), `${X},${Y} on the reference's terrain`);
-  if (a) return a;
-  forget(E, X, Y);
-  return plan_diff(E, want, land_plan(E.C, X, Y), `${X},${Y} on the port's terrain`);
+function plan_cell(env, ref, seed, slot_x, slot_y) {
+  const want = ref.places.planOf(seed, slot_x, slot_y);
+  if (want !== null) lay_cell(env, ref.place.cellTerrain(seed, slot_x, slot_y), slot_x, slot_y);
+  env.C.pl.tags.fill(NaN);
+  const difference = plan_diff(env, want, land_plan(env.C, slot_x, slot_y), `${slot_x},${slot_y} on the reference's terrain`);
+  if (difference) return difference;
+  forget(env, slot_x, slot_y);
+  return plan_diff(env, want, land_plan(env.C, slot_x, slot_y), `${slot_x},${slot_y} on the port's terrain`);
 }
 
-export function check_plans(E, ref, seed, cells) {
-  for (const [X, Y] of cells) {
-    const d = plan_cell(E, ref, seed, X, Y);
-    if (d) return d;
+export function check_plans(env, ref, seed, cells) {
+  for (const [slot_x, slot_y] of cells) {
+    const difference = plan_cell(env, ref, seed, slot_x, slot_y);
+    if (difference) return difference;
   }
-  E.notes.push(`plans: seed ${seed} ${cells.length} cells, ${E.C.pl.made} plans made, ${PN} tiles a plan`);
+  env.notes.push(`plans: seed ${seed} ${cells.length} cells, ${env.C.pl.made} plans made, ${PN} tiles a plan`);
   return null;
 }

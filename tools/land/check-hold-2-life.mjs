@@ -16,63 +16,63 @@ function kinds_new() {
 }
 
 // null, or the first difference of the port's kinds K with the reference's list.
-function kinds_diff(want, K, what) {
-  if (want.length !== K.n) return fail(`kinds of ${what}: reference ${want.length}, port ${K.n}`);
+function kinds_diff(want, kinds, what) {
+  if (want.length !== kinds.n) return fail(`kinds of ${what}: reference ${want.length}, port ${kinds.n}`);
   for (let j = 0; j < want.length; j++) {
     const k = want[j];
-    const mask = k.hab.reduce((m, l) => m | (1 << l), 0);
-    if (k.sp !== K.sp[j] || LIFE_KIND_WORDS[K.sp[j]] !== k.id || mask !== K.hab[j] || (k.nest ? 1 : 0) !== K.nest[j]) {
+    const mask = k.hab.reduce((bits, habitat) => bits | (1 << habitat), 0);
+    if (k.sp !== kinds.sp[j] || LIFE_KIND_WORDS[kinds.sp[j]] !== k.id || mask !== kinds.hab[j] || (k.nest ? 1 : 0) !== kinds.nest[j]) {
       return fail(`kind ${j} of ${what}`, j);
     }
   }
   return null;
 }
 
-function creatures_diff(cr, L, what) {
-  if (L.over > 0) return fail(`creatures of ${what}: the list was full`, L.over);
-  if (cr.length !== L.n) return fail(`creatures of ${what}: reference ${cr.length}, port ${L.n}`);
+function creatures_diff(cr, life, what) {
+  if (life.over > 0) return fail(`creatures of ${what}: the list was full`, life.over);
+  if (cr.length !== life.n) return fail(`creatures of ${what}: reference ${cr.length}, port ${life.n}`);
   for (let i = 0; i < cr.length; i++) {
-    if (cr[i].sp !== L.sp[i] || cr[i].c !== L.c[i] || cr[i].cv !== L.cv[i]) return fail(`creature ${i} of ${what}`, i);
+    if (cr[i].sp !== life.sp[i] || cr[i].c !== life.c[i] || cr[i].cv !== life.cv[i]) return fail(`creature ${i} of ${what}`, i);
   }
   return null;
 }
 
 // The reference's counts of a region: its Map a cell by kind, against the port's table.
-function counts_diff(by, LF, r, what) {
-  for (let c = 0; c < NC; c++) {
-    for (let j = 0; j < LF.kn[r]; j++) {
-      const want = by[c].get(LF.ksp[r * KPB + j]) || 0;
-      if (want !== LF.count[(r * NC + c) * KPB + j]) return fail(`count of ${what} cell ${c} kind ${j}`, c);
+function counts_diff(by, LF, region_index, what) {
+  for (let kind = 0; kind < NC; kind++) {
+    for (let j = 0; j < LF.kn[region_index]; j++) {
+      const want = by[kind].get(LF.ksp[region_index * KPB + j]) || 0;
+      if (want !== LF.count[(region_index * NC + kind) * KPB + j]) return fail(`count of ${what} cell ${kind} kind ${j}`, kind);
     }
-    if (by[c].size > LF.kn[r]) return fail(`count of ${what} cell ${c}: more kinds`, c);
+    if (by[kind].size > LF.kn[region_index]) return fail(`count of ${what} cell ${kind}: more kinds`, kind);
   }
   return null;
 }
 
-function region_diff(E, ref, seed, v, r) {
-  const G = ref.region.realm7(seed).regions[r];
-  const [ax, ay] = G.slot;
+function region_diff(env, ref, seed, version, region_index) {
+  const region = ref.region.realm7(seed).regions[region_index];
+  const [ax, ay] = region.slot;
   const home = ax === 2 && ay === 2;
-  const what = `${ax},${ay} version ${v}`;
-  const want = ref.regions.regionKinds({ n: home ? 1 : 2, biome: G.biome }, v);
-  const K = kinds_new();
-  const L = E.life;
-  land_life_kinds(BIOME_WORDS.indexOf(G.biome), home, v, K);
-  const k = kinds_diff(want, K, what);
+  const what = `${ax},${ay} version ${version}`;
+  const want = ref.regions.regionKinds({ n: home ? 1 : 2, biome: region.biome }, version);
+  const kinds = kinds_new();
+  const life = env.life;
+  land_life_kinds(BIOME_WORDS.indexOf(region.biome), home, version, kinds);
+  const k = kinds_diff(want, kinds, what);
   if (k) return k;
   const base = ref.world.hash(seed, 'gen7', 'life', ax, ay);
-  land_life(E.C.W.regions[r], base, K, L);
-  const c = creatures_diff(ref.world.genLife5(G, base, want).cr, L, what);
-  if (c) return c;
-  return counts_diff(ref.hold.lifeOf(seed, v).get(ay * ATLAS + ax).by, E.LF, r, what);
+  land_life(env.C.W.regions[region_index], base, kinds, life);
+  const difference = creatures_diff(ref.world.genLife5(region, base, want).cr, life, what);
+  if (difference) return difference;
+  return counts_diff(ref.hold.lifeOf(seed, version).get(ay * ATLAS + ax).by, env.LF, region_index, what);
 }
 
-export function check_life(E, ref, seed) {
-  for (const v of VERSIONS) {
-    land_lifes(E.C.W, seed, v, E.LF);
-    for (let r = 0; r < ATLAS * ATLAS; r++) {
-      const d = region_diff(E, ref, seed, v, r);
-      if (d) return d;
+export function check_life(env, ref, seed) {
+  for (const version of VERSIONS) {
+    land_lifes(env.C.W, seed, version, env.LF);
+    for (let region_index = 0; region_index < ATLAS * ATLAS; region_index++) {
+      const difference = region_diff(env, ref, seed, version, region_index);
+      if (difference) return difference;
     }
   }
   return null;

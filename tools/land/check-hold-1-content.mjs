@@ -12,67 +12,71 @@ import { FAM_ROCKS, FAM_STUMPS } from '../../src/land/decor-k.mjs';
 
 const FAM_WORD = { [FAM_ROCKS]: 'rocks', [FAM_STUMPS]: 'stumps', 7: 'landmark' };
 
-function prop_word(E, k) {
-  return k < 0 ? CK_WORDS[-k - 1] : E.R.words[k];
+function prop_word(env, k) {
+  return k < 0 ? CK_WORDS[-k - 1] : env.R.words[k];
 }
 
 // The port's content as the reference's record (the spots' copy is the plan's: the plan check holds it).
-export function port_content(E, P, out) {
-  const ST = E.C.pl.ST;
-  const v = { setProps: [], pieces: [], shelter: [], slots: [], roof: [], bare: [], patches: [], landmark: null };
+export function port_content(env, plan, out) {
+  const ST = env.C.pl.ST;
+  const view = { setProps: [], pieces: [], shelter: [], slots: [], roof: [], bare: [], patches: [], landmark: null };
   for (let i = 0; i < out.nprop; i++) {
-    v.setProps.push({ kind: prop_word(E, out.prop_kind[i]), x: out.prop_x[i], y: out.prop_y[i], fam: FAM_WORD[out.prop_fam[i]],
-      spot: ST.words[P.id[out.prop_spot[i]]] });
+    view.setProps.push({ kind: prop_word(env, out.prop_kind[i]), x: out.prop_x[i], y: out.prop_y[i], fam: FAM_WORD[out.prop_fam[i]],
+      spot: ST.words[plan.id[out.prop_spot[i]]] });
   }
   for (let i = 0; i < out.npiece; i++) {
-    v.pieces.push({ piece: 'heart-slab', x: out.piece_x[i], y: out.piece_y[i], w: out.piece_w[i],
-      spot: ST.words[P.id[out.piece_spot[i]]] });
+    view.pieces.push({ piece: 'heart-slab', x: out.piece_x[i], y: out.piece_y[i], w: out.piece_w[i],
+      spot: ST.words[plan.id[out.piece_spot[i]]] });
   }
-  for (let i = 0; i < out.nshelter; i++) v.shelter.push([out.shelter_x[i], out.shelter_y[i]]);
-  for (let i = 0; i < out.nroof; i++) v.roof.push([out.roof_x[i], out.roof_y[i]]);
-  for (let i = 0; i < out.nbare; i++) v.bare.push([out.bare_x[i], out.bare_y[i]]);
-  for (let n = 0; n < out.nslot; n++) {
-    const i = out.slot_ord[n];
-    v.slots.push({ k: String.fromCharCode(out.slot_k[i]), x: out.slot_x[i], y: out.slot_y[i], spot: ST.words[P.id[out.slot_spot[i]]],
+  for (let i = 0; i < out.nshelter; i++) view.shelter.push([out.shelter_x[i], out.shelter_y[i]]);
+  for (let i = 0; i < out.nroof; i++) view.roof.push([out.roof_x[i], out.roof_y[i]]);
+  for (let i = 0; i < out.nbare; i++) view.bare.push([out.bare_x[i], out.bare_y[i]]);
+  for (let slot = 0; slot < out.nslot; slot++) {
+    const i = out.slot_ord[slot];
+    view.slots.push({ k: String.fromCharCode(out.slot_k[i]), x: out.slot_x[i], y: out.slot_y[i], spot: ST.words[plan.id[out.slot_spot[i]]],
       heart: out.slot_heart[i] === 1 });
   }
-  for (let p = 0; p < out.npatch; p++) {
+  for (let patch = 0; patch < out.npatch; patch++) {
     const tiles = [];
-    for (let t = 0; t < out.patch_n[p]; t++) tiles.push([out.patch_tx[p * PATCH_TILES + t], out.patch_ty[p * PATCH_TILES + t]]);
-    v.patches.push({ kind: PATCH_WORDS[out.patch_kind[p]], rect: [out.patch_x[p], out.patch_y[p], out.patch_w[p], out.patch_h[p]], tiles });
+    for (let tile = 0; tile < out.patch_n[patch]; tile++) tiles.push([out.patch_tx[patch * PATCH_TILES + tile],
+      out.patch_ty[patch * PATCH_TILES + tile]]);
+    view.patches.push({ kind: PATCH_WORDS[out.patch_kind[patch]], rect: [out.patch_x[patch], out.patch_y[patch], out.patch_w[patch],
+      out.patch_h[patch]], tiles });
   }
-  if (out.lm_x >= 0) v.landmark = { x: out.lm_x, y: out.lm_y };
-  return v;
+  if (out.lm_x >= 0) view.landmark = { x: out.lm_x, y: out.lm_y };
+  return view;
 }
 
-function ref_content(c) {
-  const r = { ...c };
-  delete r.spots;
-  return r;
+function ref_content(content) {
+  const copy = { ...content };
+  delete copy.spots;
+  return copy;
 }
 
-function content_diff(E, want, P, out, what) {
-  const d = diff_record(ref_content(want), P === null ? port_content(E, null, { ...out, nprop: 0, npiece: 0, nshelter: 0, nroof: 0,
-    nbare: 0, nslot: 0, npatch: 0, lm_x: -1 }) : port_content(E, P, out));
-  return d ? fail(`content of ${what}: ${d.key}`, d.index) : null;
+function content_diff(env, want, plan, out, what) {
+  const difference = diff_record(ref_content(want), plan === null ? port_content(env, null, { ...out, nprop: 0, npiece: 0, nshelter: 0,
+    nroof: 0,
+    nbare: 0, nslot: 0, npatch: 0, lm_x: -1 }) : port_content(env, plan, out));
+  return difference ? fail(`content of ${what}: ${difference.key}`, difference.index) : null;
 }
 
-function one(E, ref, seed, X, Y, lay) {
-  const plan = ref.places.planOf(seed, X, Y);
-  if (lay && plan !== null) lay_cell(E, ref.place.cellTerrain(seed, X, Y), X, Y);
-  const P = land_plan(E.C, X, Y);
-  if (P !== null) land_content(P, seed, E.content);
-  return content_diff(E, ref.places.contentOf(plan, seed), P, E.content, `${X},${Y} on the ${lay ? "reference's" : "port's"} terrain`);
+function one(env, ref, seed, slot_x, slot_y, lay) {
+  const plan = ref.places.planOf(seed, slot_x, slot_y);
+  if (lay && plan !== null) lay_cell(env, ref.place.cellTerrain(seed, slot_x, slot_y), slot_x, slot_y);
+  const cell_plan = land_plan(env.C, slot_x, slot_y);
+  if (cell_plan !== null) land_content(cell_plan, seed, env.content);
+  return content_diff(env, ref.places.contentOf(plan, seed), cell_plan, env.content, `${slot_x},${slot_y} on the ${lay ? "reference's"
+    : "port's"} terrain`);
 }
 
-export function check_content(E, ref, seed, cells) {
-  if (!E.content) E.content = land_content_new(E.R, E.C.pl.ST);
-  for (const [X, Y] of cells) {
-    const a = one(E, ref, seed, X, Y, true);
-    if (a) return a;
-    E.C.pl.tags.fill(NaN);
-    const b = one(E, ref, seed, X, Y, false);
-    if (b) return b;
+export function check_content(env, ref, seed, cells) {
+  if (!env.content) env.content = land_content_new(env.R, env.C.pl.ST);
+  for (const [slot_x, slot_y] of cells) {
+    const laid = one(env, ref, seed, slot_x, slot_y, true);
+    if (laid) return laid;
+    env.C.pl.tags.fill(NaN);
+    const unlaid = one(env, ref, seed, slot_x, slot_y, false);
+    if (unlaid) return unlaid;
   }
   return null;
 }
