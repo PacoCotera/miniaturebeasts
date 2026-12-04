@@ -1,7 +1,7 @@
 {
  "src": {
   "long_units": {
-   "count": 23,
+   "count": 13,
    "offenders": [
     "land/ctx-fields.mjs land_tile_field",
     "land/decor.mjs land_decor_make",
@@ -15,27 +15,12 @@
     "rules/haunts.mjs haunts_night",
     "rules/sites.mjs sites_of",
     "rules/status.mjs status_fill",
-    "state/dock.mjs dock_out_fill",
-    "state/restore-pieces.mjs clear_past",
-    "state/restore-pieces.mjs keep_others",
-    "state/restore.mjs load_bay",
-    "state/restore.mjs restore_load",
-    "state/restore.mjs restore_write",
-    "state/restore.mjs write_bay",
-    "store/creatures.mjs creatures_load",
-    "store/realm.mjs realm_load",
-    "store/save/migrate.mjs migrate_2_to_3",
     "ui/herpage.mjs herpage_build"
    ]
   },
   "cognitive": {
-   "count": 59,
+   "count": 51,
    "offenders": {
-    "convert/chain.mjs chain_check": "",
-    "convert/convert.mjs conv_exp": "",
-    "convert/convert_hold.mjs conv_world_pods": "",
-    "convert/convert_hold.mjs crate_events": "",
-    "convert/convert_hold.mjs pod_ident": "",
     "land/biome.mjs land_slot_biomes": "",
     "land/decor-decals.mjs ground_decals": "",
     "land/decor-rules.mjs rules_ground": "",
@@ -86,17 +71,14 @@
     "rules/sites.mjs has_spots": "",
     "rules/sites.mjs sites_field": "",
     "rules/sites.mjs sites_of": "",
-    "rules/walk.mjs block_message": "",
-    "state/level.mjs carry_over": "",
-    "store/creatures.mjs creatures_load": "",
-    "store/save/codec.mjs codec_read": ""
+    "rules/walk.mjs block_message": ""
    }
   },
   "scores": {
    "convert": {
     "size": 4,
     "mccabe": 1,
-    "worst_mccabe": 2.9
+    "worst_mccabe": 2.8
    },
    "land": {
     "size": 4,
@@ -125,7 +107,7 @@
    },
    "store": {
     "size": 4,
-    "mccabe": 2
+    "mccabe": 3
    },
    "ui": {
     "size": 4,
