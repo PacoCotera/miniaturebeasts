@@ -24,7 +24,7 @@ export function her_new() {
     from: new Uint8Array(ID_MAX),                 // writer: her_met_put. Where that place lies from the flag (data/log.mjs FROM_*)
     seen_cell: new Int16Array(ID_MAX).fill(-1),   // writer: her_seen_put, her_seen_clear. The realm cell she was last seen in, -1 for none
     seen_turn: new Int16Array(ID_MAX),            // writer: her_seen_put. The world turn she was last seen on
-    // writer: her_seen_put, her_seen_clear. The tile she stood on then, y * 256 + x, -1 for none
+    // writer: her_seen_put, her_seen_gone, her_seen_clear. The tile she stood on then, y * 256 + x, -1 for none
     seen_tile: new Int16Array(ID_MAX).fill(-1),
     // writer: her_keep_put. The tile in the place of the haunt she was read keeping at a part of day (id * DAY_PART_N + part)
     keep_x: new Uint8Array(ID_MAX * DAY_PART_N),
@@ -57,6 +57,11 @@ export function her_keep_put(her, id, part, tile, kind) {
   her.keep_x[at] = tile & 255;
   her.keep_y[at] = tile >> 8;
   her.keep_k[at] = kind;
+}
+
+// The tile she was last seen on is in the explorer's sight and she is not on it: the tile goes, the cell and the turn stay.
+export function her_seen_gone(her, id) {
+  her.seen_tile[id] = -1;
 }
 
 // Her pod went home: nobody is left to have seen.

@@ -15,7 +15,8 @@ import { night_met_add, night_fed_add, night_eat_set } from '../state/night.mjs'
 import { trip_met_add } from '../state/bay.mjs';
 import { once_spend } from '../state/once.mjs';
 import { ONCE_TEACH_EATS } from '../data/once.mjs';
-import { her_seen_put } from '../state/her.mjs';
+import { her_seen_put, her_seen_gone } from '../state/her.mjs';
+import { ID_MAX } from '../data/night.mjs';
 import { sight_reaches, sight_on_screen } from './sight.mjs';
 import { book_met } from './book.mjs';
 import { her_met } from './her.mjs';
@@ -25,7 +26,28 @@ import { creatures_rt_part } from './creatures.mjs';
 import { ease_stay_left } from './ease.mjs';
 import { HAB_NONE } from '../data/habit.mjs';
 
+// Does Loika `id` stand unhidden on the tile (y * 256 + x) in the place's list?
+function stands_on(pl, id, tile) {
+  for (let i = 0; i < pl.cr_n; i++) {
+    if (pl.cr_id[i] === id && pl.cr_hide[i] === 0 && pl.cr_y[i] * 256 + pl.cr_x[i] === tile) return 1;
+  }
+  return 0;
+}
+
+// A last sighting in this place whose tile is in sight now, with nobody standing on it, is where she is not: the map's mark goes with the
+// tile. Her page and the card keep the turn she was last seen; a tile out of sight is still where she was last seen.
+function forget_gone(game) {
+  const pl = game_here(game);
+  for (let id = 0; id < ID_MAX; id++) {
+    const tile = game.her.seen_tile[id];
+    if (game.her.seen_cell[id] !== game.cell || tile < 0) continue;
+    const x = tile & 255, y = tile >> 8;
+    if (sight_on_screen(game, x, y) && sight_reaches(game, x, y) && stands_on(pl, id, tile) === 0) her_seen_gone(game.her, id);
+  }
+}
+
 // Every creature of the place in sight is named, if she is not yet, and is noted as seen here, now: in the order of the place's list.
+// A sighting the explorer can see she has left is dropped after it (forget_gone).
 export function feed_name_sight(game, realm) {
   const pl = game_here(game);
   for (let i = 0; i < pl.cr_n; i++) {
@@ -42,6 +64,7 @@ export function feed_name_sight(game, realm) {
       game_count_page(game); book_met(game, realm, id); her_met(game, realm, id);
     }
   }
+  forget_gone(game);
 }
 
 // The check button facing a creature of a known kind with nothing in the hand: a line that says to bring fruit, no light spent.

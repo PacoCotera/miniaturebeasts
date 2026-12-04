@@ -72,11 +72,13 @@ ASKS[MAPMARK_POD] = {
 
 ASKS[MAPMARK_SKULL] = { count: () => 1, there: (cell) => strike_skull_at(scene.game.strike, cell) };
 ASKS[MAPMARK_TRACKS] = { count: () => 1, there: (cell) => known_tracks_shown(scene.game, cell) };
-// The tile Loika `id` was last seen on is where her mark stands.
+// The tile Loika `id` was last seen on is where her mark stands; 0 when the tile is gone (she was seen not to be there), so no mark.
 function sighting_spot(id) {
   const tile = known_sighting_tile(scene.game, id);
+  if (tile < 0) return 0;
   spot.x = tile & 255;
   spot.y = tile >> 8;
+  return 1;
 }
 
 // A Loika seen today stands on the tile she was last seen on, in the place of that sighting.
@@ -84,8 +86,7 @@ ASKS[MAPMARK_LOIKA_SEEN] = {
   count: () => ID_MAX,
   there: (cell, id) => {
     if (scene.game.her.seen_cell[id] !== cell || known_sighting_today(scene.game, id) === 0) return 0;
-    sighting_spot(id);
-    return 1;
+    return sighting_spot(id);
   },
 };
 // One seen on an earlier day stands as her kind's mini on the same tile, if the page has the creature art and her kind has a mini.
@@ -96,8 +97,7 @@ ASKS[MAPMARK_LOIKA_EARLIER] = {
     const mini = scene.creature.rows[known_sighting_kind(scene.game, id) * CREATURE_ROW_N + CREATURE_ROW_MINI];
     if (mini === 0) return 0;
     spot.mini = mini - 1;
-    sighting_spot(id);
-    return 1;
+    return sighting_spot(id);
   },
 };
 // The trodden line: every tile of a place he stepped in is asked, and the dot stands on those that fall on the size's lattice.

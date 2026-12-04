@@ -150,6 +150,23 @@ test('feed_name_sight notes a Loika in sight as seen here on this turn, her last
   assert.deepEqual([g.her.seen_cell[8], g.her.seen_turn[8]], [12, 3]);
 });
 
+test('feed_name_sight drops the tile of a sighting that is in sight with nobody on it (internal issue 201); one out of sight keeps it', () => {
+  const g = game_at(20, 20);
+  g.cell = 7;
+  g.days = 2;
+  game_cr_add(g, cr_spec({ id: 8, x: 22, y: 20, drive: 100 }));
+  feed_name_sight(g, R);
+  assert.equal(g.her.seen_tile[8], 20 * 256 + 22);
+  game_cr_move(g, 0, 22 + WINDOW_X + 1, 20);   // she walks out of sight; the tile she stood on is in sight and empty
+  feed_name_sight(g, R);
+  assert.deepEqual([g.her.seen_tile[8], g.her.seen_cell[8], g.her.seen_turn[8]], [-1, 7, 2], 'the tile goes, the turn and the cell stay');
+  game_set_pos(g, 20 + WINDOW_X + 6, 20);   // he walks on: a tile he cannot see is still where she was last seen
+  g.her.seen_tile[9] = 20 * 256 + 20;
+  g.her.seen_cell[9] = 7;
+  feed_name_sight(g, R);
+  assert.equal(g.her.seen_tile[9], 20 * 256 + 20);
+});
+
 test('feed_offer spends the fruit teaching line\'s flag; naming her, the check and the walk do not', () => {
   const g = game_at(20, 20);
   game_cr_add(g, cr_spec({ id: 8, x: 21, y: 20, drive: 100 }));
