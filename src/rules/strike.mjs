@@ -37,54 +37,54 @@ import { seen_is_seen, seen_square_lift } from './seen.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
 
 // A new expedition: nothing waits and nothing has hit, and no stone of any place has been struck.
-export function strike_set_out(g) {
-  strike_clear(g.strike);
-  for (let c = 0; c < PLACE_RECS; c++) piece_struck_clear(game_place(g, c).piece);
+export function strike_set_out(game) {
+  strike_clear(game.strike);
+  for (let cell = 0; cell < PLACE_RECS; cell++) piece_struck_clear(game_place(game, cell).piece);
 }
 
 // A plate goes (the reference's shieldHit): the warning is spent, the hit is kept, the plate's fill blinks in the top bar (EV_PLATE_LOST;
 // the page stops a held walk and waits 250 ms on it). The first loss of
 // the expedition says the sign's own line and a later one "Struck again · a plate lost"; the last plate says nothing.
-function shield_hit(g) {
-  const left = g.dock.exp_shield - 1;
-  dock_set_exp_shield(g.dock, left);
-  strike_pass_set(g.strike, 0);
-  strike_hit_set(g.strike, g.acts);
-  game_emit(g, EV_PLATE_LOST, left, g.dock.exp_smax);
+function shield_hit(game) {
+  const left = game.dock.exp_shield - 1;
+  dock_set_exp_shield(game.dock, left);
+  strike_pass_set(game.strike, 0);
+  strike_hit_set(game.strike, game.acts);
+  game_emit(game, EV_PLATE_LOST, left, game.dock.exp_smax);
   if (left <= 0) return;
-  if (g.strike.hits === 1) game_note_add(g, MSG_PLATE_LOST_FIRST, 0, 0, NOTE_PRI_DAY, 0);
-  else game_note_add(g, MSG_STRUCK_AGAIN, 0, 0, NOTE_PRI_NEW_DAY, 0);
+  if (game.strike.hits === 1) game_note_add(game, MSG_PLATE_LOST_FIRST, 0, 0, NOTE_PRI_DAY, 0);
+  else game_note_add(game, MSG_STRUCK_AGAIN, 0, 0, NOTE_PRI_NEW_DAY, 0);
 }
 
 // A stray rolled on the action before lands now (:1748-1751). It hits if he still stands where it was aimed (the same cell on the map, the
 // same tile of the same place, the same of the two), has plates, it rains over his column, he is not sheltered (a tile of the place; never
 // on the map) and his cell is not in the bank; the cell is marked either way. Then, with no rain over his column, the pass's warning ends
 // (:1752). `lv` is the place he is in, `on_map` 1 for a step of the map (a crossing is one, though the place is still `lv`).
-export function strike_land_stray(g, lv, on_map) {
-  const s = g.strike;
-  if (s.stray_on !== 0 && s.stray_at <= g.acts) {
-    const hit = stray_hits(g, lv, on_map);
-    const aimed = s.stray_cell;
-    strike_stray_clear(s);
-    weather_mark(g.weather, hit !== 0 ? g.cell : aimed);
-    if (hit !== 0) shield_hit(g);
+export function strike_land_stray(game, lv, on_map) {
+  const strike = game.strike;
+  if (strike.stray_on !== 0 && strike.stray_at <= game.acts) {
+    const hit = stray_hits(game, lv, on_map);
+    const aimed = strike.stray_cell;
+    strike_stray_clear(strike);
+    weather_mark(game.weather, hit !== 0 ? game.cell : aimed);
+    if (hit !== 0) shield_hit(game);
   }
-  if (!weather_rain(g.weather, g.cell % MAP_W)) strike_pass_set(s, 0);
+  if (!weather_rain(game.weather, game.cell % MAP_W)) strike_pass_set(strike, 0);
 }
 
 // Does the stray that is due find him: where it was aimed (the same scope, cell and, in a place, tile), plates, rain over his column, the
 // open (never on the map) and out of the bank.
-function stray_hits(g, lv, on_map) {
-  const s = g.strike;
+function stray_hits(game, lv, on_map) {
+  const strike = game.strike;
   const scope = on_map !== 0 ? SCOPE_MAP : SCOPE_PLACE;
-  if (s.stray_scope !== scope || s.stray_cell !== g.cell || s.dark !== 0) return 0;
-  if (scope === SCOPE_PLACE && stray_tile_safe(g, lv) !== 0) return 0;
-  return weather_rain(g.weather, g.cell % MAP_W) && weather_in_bank(g.weather, g.acts, g.cell) === 0 ? 1 : 0;
+  if (strike.stray_scope !== scope || strike.stray_cell !== game.cell || strike.dark !== 0) return 0;
+  if (scope === SCOPE_PLACE && stray_tile_safe(game, lv) !== 0) return 0;
+  return weather_rain(game.weather, game.cell % MAP_W) && weather_in_bank(game.weather, game.acts, game.cell) === 0 ? 1 : 0;
 }
 
 // He is not on the tile the stray was aimed at, or that tile is sheltered.
-function stray_tile_safe(g, lv) {
-  return g.strike.stray_x !== g.x || g.strike.stray_y !== g.y || level_sheltered(lv, g.y * lv.grid.w + g.x) !== 0 ? 1 : 0;
+function stray_tile_safe(game, lv) {
+  return game.strike.stray_x !== game.x || game.strike.stray_y !== game.y || level_sheltered(lv, game.y * lv.grid.w + game.x) !== 0 ? 1 : 0;
 }
 
 // The cells round a cell that lie inside the map, in the reference's order (up, down, left, right): written to `out`, how many.
@@ -95,43 +95,43 @@ const OPT_DY = [-1, 1, 0, 0];
 function map_neighbours(cell) {
   const px = cell % MAP_W;
   const py = (cell / MAP_W) | 0;
-  let n = 0;
-  for (let d = 0; d < 4; d++) {
-    const x = px + OPT_DX[d];
-    const y = py + OPT_DY[d];
-    if (x >= 0 && y >= 0 && x < MAP_W && y < MAP_H) { opts[n] = y * MAP_W + x; n += 1; }
+  let next_door = 0;
+  for (let direction = 0; direction < 4; direction++) {
+    const x = px + OPT_DX[direction];
+    const y = py + OPT_DY[direction];
+    if (x >= 0 && y >= 0 && x < MAP_W && y < MAP_H) { opts[next_door] = y * MAP_W + x; next_door += 1; }
   }
-  return n;
+  return next_door;
 }
 
 // The map's tick (:1879-1892), after the action's light is spent: a warned strike that is due lands (its cell marked and shown on the map,
 // the pass warned); then under rain and with none waiting one is drawn
 // with a share of 0.3 onto one of the neighbour cells inside the map, for the next action.
-export function strike_tick_map(g) {
-  const s = g.strike;
-  const seed = g.trip.seed;
-  if (s.ms_on !== 0 && s.ms_at <= g.acts) {
-    const c = s.ms_cell;
-    strike_ms_clear(s);
-    weather_mark(g.weather, c);
-    game_map_reveal(g, c);
-    strike_pass_set(s, 1);
+export function strike_tick_map(game) {
+  const strike = game.strike;
+  const seed = game.trip.seed;
+  if (strike.ms_on !== 0 && strike.ms_at <= game.acts) {
+    const cell = strike.ms_cell;
+    strike_ms_clear(strike);
+    weather_mark(game.weather, cell);
+    game_map_reveal(game, cell);
+    strike_pass_set(strike, 1);
   }
-  if (s.ms_on !== 0 || !weather_rain(g.weather, g.cell % MAP_W)) return;
-  if (dice_draw_isii(seed, 'ms', g.exp_n, g.acts) >= MAP_SHARE) return;
-  const n = map_neighbours(g.cell);
-  strike_ms_set(s, opts[dice_pick_index(dice_draw_isii(seed, 'mo', g.exp_n, g.acts), n)], g.acts + 1);
+  if (strike.ms_on !== 0 || !weather_rain(game.weather, game.cell % MAP_W)) return;
+  if (dice_draw_isii(seed, 'ms', game.exp_n, game.acts) >= MAP_SHARE) return;
+  const next_door = map_neighbours(game.cell);
+  strike_ms_set(strike, opts[dice_pick_index(dice_draw_isii(seed, 'mo', game.exp_n, game.acts), next_door)], game.acts + 1);
 }
 
 // Does it rain on the place he is in? (A cave has no weather.)
-function place_rain(g, lv) {
-  return lv.ground !== GROUND_CAVE && weather_rain(g.weather, g.cell % MAP_W) ? 1 : 0;
+function place_rain(game, lv) {
+  return lv.ground !== GROUND_CAVE && weather_rain(game.weather, game.cell % MAP_W) ? 1 : 0;
 }
 
 // A warned strike of the place is due (the reference's live.strike, kept for the one place it was aimed in).
-function place_due(g) {
-  const s = g.strike;
-  return s.ps_on[g.cell] !== 0 && s.ps_at[g.cell] <= g.acts ? 1 : 0;
+function place_due(game) {
+  const strike = game.strike;
+  return strike.ps_on[game.cell] !== 0 && strike.ps_at[game.cell] <= game.acts ? 1 : 0;
 }
 
 // The stone on tile (x, y) as its place in the level's list, or -1.
@@ -144,24 +144,24 @@ function stone_at(lv, x, y) {
 // takes the charge max(what it holds, 3 at the peak else 2) and, if its tile
 // was veiled, the 3 x 3 round it lifts (:1458); the place's cell is marked. Returns the tile it landed on (y * TILE_KEY + x), -1 when none
 // was due: the creatures near it are startled.
-export function strike_land_place(g, lv) {
-  if (place_due(g) === 0) return -1;
-  const s = g.strike;
-  const p = game_here(g).piece;
-  const x = s.ps_x[g.cell];
-  const y = s.ps_y[g.cell];
-  const peak = s.ps_peak[g.cell];
-  strike_ps_clear(s, g.cell);
-  strike_pass_set(s, 1);
+export function strike_land_place(game, lv) {
+  if (place_due(game) === 0) return -1;
+  const strike = game.strike;
+  const piece = game_here(game).piece;
+  const x = strike.ps_x[game.cell];
+  const y = strike.ps_y[game.cell];
+  const peak = strike.ps_peak[game.cell];
+  strike_ps_clear(strike, game.cell);
+  strike_pass_set(strike, 1);
   const st = stone_at(lv, x, y);
-  if (st >= 0 && p.struck[st] === 0) {
-    piece_set_struck(p, st, 1);
-    const own = stone_charge(lv, p, st);
+  if (st >= 0 && piece.struck[st] === 0) {
+    piece_set_struck(piece, st, 1);
+    const own = stone_charge(lv, piece, st);
     const want = peak !== 0 ? STONE_CHARGE_PEAK : STONE_CHARGE_RAIN;
-    piece_set_ch(p, st, own > want ? own : want);
-    if (lv.ground !== GROUND_CAVE && seen_is_seen(g, lv, x, y) === 0) seen_square_lift(g, lv, x, y, STONE_LIFT_R);
+    piece_set_ch(piece, st, own > want ? own : want);
+    if (lv.ground !== GROUND_CAVE && seen_is_seen(game, lv, x, y) === 0) seen_square_lift(game, lv, x, y, STONE_LIFT_R);
   }
-  weather_mark(g.weather, g.cell);
+  weather_mark(game.weather, game.cell);
   return y * TILE_KEY + x;
 }
 
@@ -176,13 +176,13 @@ function aim_open(lv, x, y) {
 // how many.
 const aim_stones = new Uint8Array(64);
 
-function stones_near(g, lv, p) {
-  let n = 0;
+function stones_near(game, lv, piece) {
+  let count = 0;
   for (let i = 0; i < lv.feat_n; i++) {
-    if (lv.feat_kind[i] !== FEAT_STONE || p.struck[i] !== 0) continue;
-    if (Math.max(Math.abs(lv.feat_x[i] - g.x), Math.abs(lv.feat_y[i] - g.y)) <= PLACE_STONE_RANGE) { aim_stones[n] = i; n += 1; }
+    if (lv.feat_kind[i] !== FEAT_STONE || piece.struck[i] !== 0) continue;
+    if (Math.max(Math.abs(lv.feat_x[i] - game.x), Math.abs(lv.feat_y[i] - game.y)) <= PLACE_STONE_RANGE) { aim_stones[count] = i; count += 1; }
   }
-  return n;
+  return count;
 }
 
 const aim = { x: 0, y: 0 };
@@ -190,19 +190,19 @@ const aim = { x: 0, y: 0 };
 // The tile a warned strike is aimed at (the reference's pickStrike): with a share of 0.65 a stone within 8 not yet struck, picked by 'st2';
 // else up to ten tries ('zx', 'zy') for a tile within 5 that is open, not
 // sheltered and 2 or more from him. Returns 1 with aim.x and aim.y filled, or 0 for none.
-function pick_tile(g, lv, p) {
-  const seed = g.trip.seed;
-  const n = stones_near(g, lv, p);
-  if (n > 0 && dice_draw_isii(seed, 'st', g.exp_n, g.acts) < PLACE_STONE_SHARE) {
-    const i = aim_stones[dice_pick_index(dice_draw_isii(seed, 'st2', g.exp_n, g.acts), n)];
+function pick_tile(game, lv, piece) {
+  const seed = game.trip.seed;
+  const count = stones_near(game, lv, piece);
+  if (count > 0 && dice_draw_isii(seed, 'st', game.exp_n, game.acts) < PLACE_STONE_SHARE) {
+    const i = aim_stones[dice_pick_index(dice_draw_isii(seed, 'st2', game.exp_n, game.acts), count)];
     aim.x = lv.feat_x[i];
     aim.y = lv.feat_y[i];
     return 1;
   }
   for (let k = 0; k < PLACE_TRIES; k++) {
-    const x = g.x + dice_pick_index(dice_draw_isii(seed, 'zx', g.acts, k), PLACE_TRY_SPAN) - PLACE_TRY_FROM;
-    const y = g.y + dice_pick_index(dice_draw_isii(seed, 'zy', g.acts, k), PLACE_TRY_SPAN) - PLACE_TRY_FROM;
-    if (aim_open(lv, x, y) !== 0 && Math.max(Math.abs(x - g.x), Math.abs(y - g.y)) >= PLACE_TRY_MIN) { aim.x = x; aim.y = y; return 1; }
+    const x = game.x + dice_pick_index(dice_draw_isii(seed, 'zx', game.acts, k), PLACE_TRY_SPAN) - PLACE_TRY_FROM;
+    const y = game.y + dice_pick_index(dice_draw_isii(seed, 'zy', game.acts, k), PLACE_TRY_SPAN) - PLACE_TRY_FROM;
+    if (aim_open(lv, x, y) !== 0 && Math.max(Math.abs(x - game.x), Math.abs(y - game.y)) >= PLACE_TRY_MIN) { aim.x = x; aim.y = y; return 1; }
   }
   return 0;
 }
@@ -210,34 +210,34 @@ function pick_tile(g, lv, p) {
 // After the creatures' turn (:3396-3400): under rain and with none waiting in this place, a warned strike is drawn with a share of 0.5 for
 // the next action, keeping whether it is the peak; with no rain the one
 // waiting here is dropped.
-export function strike_draw_place(g, lv) {
-  const s = g.strike;
-  const here = s.ps_on[g.cell];
-  if (place_rain(g, lv) === 0) {
-    if (here !== 0) strike_ps_clear(s, g.cell);
+export function strike_draw_place(game, lv) {
+  const strike = game.strike;
+  const here = strike.ps_on[game.cell];
+  if (place_rain(game, lv) === 0) {
+    if (here !== 0) strike_ps_clear(strike, game.cell);
     return;
   }
-  if (here !== 0 || dice_draw_isii(g.trip.seed, 'sk', g.exp_n, g.acts) >= PLACE_SHARE) return;
-  if (pick_tile(g, lv, game_here(g).piece) === 0) return;
-  const peak = weather_peak(g.weather, g.cell % MAP_W) ? 1 : 0;
-  strike_ps_set(s, g.cell, aim.x, aim.y, g.acts + 1, peak);
+  if (here !== 0 || dice_draw_isii(game.trip.seed, 'sk', game.exp_n, game.acts) >= PLACE_SHARE) return;
+  if (pick_tile(game, lv, game_here(game).piece) === 0) return;
+  const peak = weather_peak(game.weather, game.cell % MAP_W) ? 1 : 0;
+  strike_ps_set(strike, game.cell, aim.x, aim.y, game.acts + 1, peak);
 }
 
 // Quiet after a hit: SAFE_AFTER_HIT actions have not gone by, or this is expedition 1 and it has taken its one hit.
-function roll_quiet(g) {
-  return g.acts - g.strike.hit_at < SAFE_AFTER_HIT || (g.exp_n === 1 && g.strike.hits >= FIRST_EXP_HITS) ? 1 : 0;
+function roll_quiet(game) {
+  return game.acts - game.strike.hit_at < SAFE_AFTER_HIT || (game.exp_n === 1 && game.strike.hits >= FIRST_EXP_HITS) ? 1 : 0;
 }
 
 // The stray's roll for the next action (:1774-1777): none waiting, plates left, the level 2 or 3, his cell not in the bank, a warned strike
 // landed on this pass, SAFE_AFTER_HIT actions or more since the last hit,
 // on expedition 1 no hit yet, and the draw under 1 in 10 at the peak or 1 in 20 in rain. It is aimed at his own tile (a place) or cell (the
 // map). `in_place` 0 on the map and on a crossing.
-export function strike_roll(g, in_place) {
-  const s = g.strike;
-  if (s.stray_on !== 0 || s.dark !== 0 || s.pass_warned === 0 || roll_quiet(g) !== 0) return;
-  const lvl = weather_level(g.weather, g.cell % MAP_W);
-  if (lvl < STRAY_LEVEL_MIN || weather_in_bank(g.weather, g.acts, g.cell) !== 0) return;
-  if (dice_draw_isii(g.trip.seed, 'stray', g.exp_n, g.acts) >= (lvl === LEVEL_PEAK ? STRAY_PEAK : STRAY_RAIN)) return;
-  if (in_place !== 0) strike_stray_set(s, g.acts + 1, SCOPE_PLACE, g.cell, g.x, g.y);
-  else strike_stray_set(s, g.acts + 1, SCOPE_MAP, g.cell, 0, 0);
+export function strike_roll(game, in_place) {
+  const strike = game.strike;
+  if (strike.stray_on !== 0 || strike.dark !== 0 || strike.pass_warned === 0 || roll_quiet(game) !== 0) return;
+  const lvl = weather_level(game.weather, game.cell % MAP_W);
+  if (lvl < STRAY_LEVEL_MIN || weather_in_bank(game.weather, game.acts, game.cell) !== 0) return;
+  if (dice_draw_isii(game.trip.seed, 'stray', game.exp_n, game.acts) >= (lvl === LEVEL_PEAK ? STRAY_PEAK : STRAY_RAIN)) return;
+  if (in_place !== 0) strike_stray_set(strike, game.acts + 1, SCOPE_PLACE, game.cell, game.x, game.y);
+  else strike_stray_set(strike, game.acts + 1, SCOPE_MAP, game.cell, 0, 0);
 }
