@@ -19,7 +19,7 @@ import { DAY_PART_N } from '../data/day.mjs';
 import { WORD_CASE_TITLE, WORD_CASE_BACK } from '../data/hold-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { book_from } from '../state/book.mjs';
-import { fill, panel, brackets } from '../render/cargo.mjs';
+import { rect, fill, panel, brackets } from '../render/cargo.mjs';
 import { MID } from './text.mjs';
 import { screen_root, screen_hide_message } from './screen.mjs';
 import { bar_make, image_make, type_label_make, TYPE_NORMAL, TYPE_BIG, COL_SOIL, COL_BARK, COL_CLAY } from './parts.mjs';
@@ -282,13 +282,13 @@ function line_set(game) {
 
 // The page itself: ink ground, the tabs, the paper with its bound edge, the heading rule, the ruled lines and the red margin.
 function page_draw(view) {
-  fill(view, 0, BAR_H, VIEW_W, VIEW_H, INK);
-  panel(view, 6, 62, 438, 496, PAPER, -1);
-  fill(view, 6, 66, 2, 488, SAND);
+  fill(view, rect(0, BAR_H, VIEW_W, VIEW_H), INK);
+  panel(view, rect(6, 62, 438, 496), PAPER, -1);
+  fill(view, rect(6, 66, 2, 488), SAND);
   tabs_show(view, FACE_LOG);
-  fill(view, 16, 104, 418, 2, CLAY);
-  for (let y = 136; y <= 544; y += 24) fill(view, 16, y, 418, 1, SAND);
-  fill(view, 58, 116, 1, 434, PEACH);
+  fill(view, rect(16, 104, 418, 2), CLAY);
+  for (let y = 136; y <= 544; y += 24) fill(view, rect(16, y, 418, 1), SAND);
+  fill(view, rect(58, 116, 1, 434), PEACH);
 }
 
 // Shows the Log: paints the page into the view and puts its words and pictures. view: the view's palette numbers; game: the game record
@@ -329,7 +329,7 @@ function entries_show(view, game, k) {
     const row = dv.first[k] + i;
     lay_of(game, row);
     if (!entry_fits(at)) break;
-    if (i === mark) brackets(view, 62, at.y - 4, 372, lay.h - 16, ORANGE);
+    if (i === mark) brackets(view, rect(62, at.y - 4, 372, lay.h - 16), ORANGE);
     entry_put(game, row, at);
     at.lines += lay.hd.length > lay.ls.length ? lay.hd.length : lay.ls.length;
     at.slot += 1;

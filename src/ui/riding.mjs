@@ -11,7 +11,7 @@ import { WORD_PARTS } from '../data/words.mjs';
 import { WORD_CASE_BACK } from '../data/hold-words.mjs';
 import { WORD_RIDING_TITLE } from '../data/log-words.mjs';
 import { WORD_RIDING_NONE, WORD_RIDING_BRING, WORD_RIDING_ALSO, WORD_RIDING_PAGES } from '../data/riding-words.mjs';
-import { fill, panel, dashed } from '../render/cargo.mjs';
+import { rect, fill, panel, dashed } from '../render/cargo.mjs';
 import { screen_root, screen_hide_message } from './screen.mjs';
 import { bar_make, type_label_make, TYPE_NORMAL, TYPE_BIG, COL_SOIL, COL_BARK, COL_CLAY } from './parts.mjs';
 import { topbar_make, topbar_put, topbar_case } from './topbar.mjs';
@@ -79,12 +79,12 @@ export function riding_key(action) {
 
 // The page: the paper with its bound edge, the tabs, the rule above the row of places and the places dashed.
 function page_draw(view) {
-  fill(view, 0, BAR_H, VIEW_W, VIEW_H, INK);
-  panel(view, 6, 62, 438, 496, PAPER, -1);
-  fill(view, 6, 66, 2, 488, SAND);
+  fill(view, rect(0, BAR_H, VIEW_W, VIEW_H), INK);
+  panel(view, rect(6, 62, 438, 496), PAPER, -1);
+  fill(view, rect(6, 66, 2, 488), SAND);
   tabs_show(view, FACE_RIDING);
-  fill(view, 16, 434, 418, 1, SAND);
-  for (let i = 0; i < CARRY_MAX; i++) dashed(view, PLACE_X + PLACE_STEP * i, PLACE_Y, PLACE_SIZE, PLACE_SIZE, CLAY);
+  fill(view, rect(16, 434, 418, 1), SAND);
+  for (let i = 0; i < CARRY_MAX; i++) dashed(view, rect(PLACE_X + PLACE_STEP * i, PLACE_Y, PLACE_SIZE, PLACE_SIZE), CLAY);
 }
 
 // Shows the page. view: the view's palette numbers; game: the game record (read).

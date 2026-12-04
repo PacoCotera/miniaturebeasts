@@ -220,7 +220,7 @@ function crate_show(view, hart, game, i, spot) {
   const grounds = new Array(POD_MAX).fill(0);
   const pods = holds ? game.bay.pod_n[i] : 0;
   for (let pod = 0; pod < pods && pod < POD_MAX; pod++) grounds[pod] = game.bay.pod_ground[i * POD_MAX + pod];
-  crate_draw(view, x, y, hart.pod_one, grounds, pods, holds ? 1 : 0);
+  crate_draw(view, x, y, hart.pod_one, { holds: holds ? 1 : 0, pods, grounds });
   put(obj.crate_name[i], 'E' + (holds ? game.bay.num[i] : game.report.n), x + CRATE_TEXT_DX, y + CRATE_NAME_DY);
   if (!holds) { put(obj.crate_none[i], 'empty', x + CRATE_TEXT_DX, y + CRATE_NONE_DY); return; }
   let mx = x + CRATE_TEXT_DX;

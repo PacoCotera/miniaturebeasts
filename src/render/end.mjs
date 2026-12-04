@@ -5,7 +5,7 @@
 // signed pictures (store/holdart.mjs).
 // Coordinates are the page's own, 450 x 600: the view starts BAR_H down.
 import { VIEW_W, VIEW_H, BAR_H, COVER_CLEAR } from '../data/walk.mjs';
-import { fill, panel, dashed, brackets, dither } from './cargo.mjs';
+import { rect, fill, panel, dashed, brackets, dither } from './cargo.mjs';
 import { blit_raw } from './blit.mjs';
 
 const VOID = 0;
@@ -26,7 +26,7 @@ const CRATE_H = 66;
 
 // The cover (the picture over the screens' words) with nothing on it: every number see-through.
 export function cover_clear(cover) {
-  fill(cover, 0, BAR_H, VIEW_W, VIEW_H, COVER_CLEAR);
+  fill(cover, rect(0, BAR_H, VIEW_W, VIEW_H), COVER_CLEAR);
 }
 
 // The menu's box: its shadow, the paper with an ink rim, the chosen row on blush with an orange bar and each row's icon (icons[i], a
@@ -34,12 +34,12 @@ export function cover_clear(cover) {
 export function menu_draw(view, box, sel, icons) {
   const row_count = icons.length;
   const height = row_count * box.row_h + 20;
-  panel(view, box.x, box.y + 4, box.w, height, VOID, -1);
-  panel(view, box.x, box.y, box.w, height, PAPER, INK);
+  panel(view, rect(box.x, box.y + 4, box.w, height), VOID, -1);
+  panel(view, rect(box.x, box.y, box.w, height), PAPER, INK);
   if (sel >= 0 && sel < row_count) {
     const row = box.y + 10 + sel * box.row_h;
-    panel(view, box.x + 10, row + 3, box.w - 20, box.row_h - 6, BLUSH, -1);
-    fill(view, box.x + 10, row + 7, 5, box.row_h - 14, ORANGE);
+    panel(view, rect(box.x + 10, row + 3, box.w - 20, box.row_h - 6), BLUSH, -1);
+    fill(view, rect(box.x + 10, row + 7, 5, box.row_h - 14), ORANGE);
   }
   for (let i = 0; i < row_count; i++) {   // each row's icon (28 x 28) in the column before its words
     const icon = icons[i];
@@ -51,36 +51,38 @@ export function menu_draw(view, box, sel, icons) {
 // The sealed screen's menu (the reference's drawMenu off the field): the screen behind it dimmed by the void's dither, the box large and
 // centred, and a dotted rule above its last row (New world).
 export function menu_big_draw(view, box, sel, icons) {
-  dither(view, 0, BAR_H, VIEW_W, VIEW_H, VOID, 10);
+  dither(view, rect(0, BAR_H, VIEW_W, VIEW_H), VOID, 10);
   menu_draw(view, box, sel, icons);
   const rule_y = box.y + 10 + (icons.length - 1) * box.row_h - 1;
-  for (let k = box.x + 16; k < box.x + box.w - 16; k += 6) fill(view, k, rule_y, 3, 2, STONE);
+  for (let k = box.x + 16; k < box.x + box.w - 16; k += 6) fill(view, rect(k, rule_y, 3, 2), STONE);
 }
 
 // The orange corners round a count that is rising in the tally: x the count's left, `width` its width.
 export function tally_mark(view, x, width) {
-  brackets(view, x - 4, 428, width + 8, 28, ORANGE);
+  brackets(view, rect(x - 4, 428, width + 8, 28), ORANGE);
 }
 
 // The sealed screen's ground (the reference's viewBg: the night colour).
 export function sealed_back(view) {
-  fill(view, 0, BAR_H, VIEW_W, VIEW_H, NIGHT);
+  fill(view, rect(0, BAR_H, VIEW_W, VIEW_H), NIGHT);
 }
 
 // A free place in the Bay: a dashed outline.
 export function crate_free_draw(view, x, y) {
-  dashed(view, x, y, CRATE_W, CRATE_H, SLATE);
+  dashed(view, rect(x, y, CRATE_W, CRATE_H), SLATE);
 }
 
 // A crate: its shadow, the clay box with a bark rim and its ruled lines; a crate that holds something has a red tag and its pods (up to
-// three, one picture each at 1x) in a row. grounds: the pods' ground numbers.
+// three, one picture each at 1x) in a row. `crate` says what it holds: { holds: 1 when it is a crate of the Bay, pods: how many pods,
+// grounds: the pods' ground numbers }.
 // The words and the supplies' numbers are the screen's. pod_one: the pods' pictures at 1x (store/holdart.mjs).
-export function crate_draw(view, x, y, pod_one, grounds, pods, holds) {
-  panel(view, x, y + 3, CRATE_W, CRATE_H, VOID, -1);
-  panel(view, x, y, CRATE_W, CRATE_H, CLAY, BARK);
-  for (let i = 8; i < 62; i += 10) fill(view, x + 3, y + i, CRATE_W - 6, 1, BARK);
+export function crate_draw(view, x, y, pod_one, crate) {
+  const { holds, pods, grounds } = crate;
+  panel(view, rect(x, y + 3, CRATE_W, CRATE_H), VOID, -1);
+  panel(view, rect(x, y, CRATE_W, CRATE_H), CLAY, BARK);
+  for (let i = 8; i < 62; i += 10) fill(view, rect(x + 3, y + i, CRATE_W - 6, 1), BARK);
   if (!holds) return;
-  fill(view, x + CRATE_W - 14, y + 6, 8, 8, RED);
+  fill(view, rect(x + CRATE_W - 14, y + 6, 8, 8), RED);
   let px = x + 34;
   const shown = pods < 3 ? pods : 3;
   for (let i = 0; i < shown; i++) {

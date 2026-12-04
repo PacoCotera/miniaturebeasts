@@ -8,7 +8,7 @@ import { PHASE_PLACE, PHASE_MAP } from '../data/expedition.mjs';
 import { day_part } from '../state/night.mjs';
 import { WORD_LOG_TITLE, WORD_RIDING_TITLE } from '../data/log-words.mjs';
 import { WORD_CASE_TITLE } from '../data/hold-words.mjs';
-import { fill, panel } from '../render/cargo.mjs';
+import { rect, fill, panel } from '../render/cargo.mjs';
 import { screen_root } from './screen.mjs';
 import { image_make, label_colour, type_label_make, TYPE_NORMAL, COL_SOIL, COL_MIST } from './parts.mjs';
 import { type_w } from './type.mjs';
@@ -41,12 +41,12 @@ export function tabs_hide() {
 // Paints the tabs into the view (the space the page's panel leaves free above the paper page is the ink) and sets their
 // words. active: FACE_*.
 export function tabs_show(view, active) {
-  fill(view, 0, BAR_H, 450, 30, INK);
+  fill(view, rect(0, BAR_H, 450, 30), INK);
   let x = TAB_X;
   for (let i = 0; i < FACE_N; i++) {
     const width = type_w(FACE_WORDS[i], 0) + TAB_PAD;
-    if (i === active) panel(view, x, 36, width, 30, PAPER, -1);
-    else panel(view, x, 40, width, 22, NIGHT, -1);
+    if (i === active) panel(view, rect(x, 36, width, 30), PAPER, -1);
+    else panel(view, rect(x, 40, width, 22), NIGHT, -1);
     lv.label_set_text(label[i], FACE_WORDS[i]);
     label_colour(label[i], i === active ? COL_SOIL : COL_MIST);
     lv.obj_set_pos(label[i], x + 13, i === active ? 43 : 44);
