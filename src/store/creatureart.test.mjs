@@ -8,7 +8,6 @@ import { undrawn_slots } from '../../parity/palette-free.mjs';
 import { CREATURE_FRAMES, CREATURE_KINDS, CREATURE_ROW_N, CREATURE_SIZE, CREATURE_MINI_SIZE } from '../data/creatures.mjs';
 
 const D = new URL('../../baked/', import.meta.url);
-const text = (p) => JSON.parse(readFileSync(new URL(p, D), 'utf8'));
 const tables = JSON.parse(readFileSync(new URL('../../assets/creature/tables.json', import.meta.url), 'utf8')).tables;
 // the numbers the kinds' colours take and the colours, as the source holds them
 const extras = tables['creature/palette-extra_at'].map((index, i) => ({ index, colour: tables['creature/palette-extra_colour'][i] }));
@@ -30,7 +29,8 @@ test('the pack loads, with their colours put on the palette at the numbers it na
 });
 
 test('no number that holds one of her colours is a number a light table sends another colour to: the night land past the lamp stays dark', () => {
-  const light = text('light.json');
+  const tables_of_light = JSON.parse(readFileSync(new URL('../../assets/light/tables.json', import.meta.url), 'utf8')).tables;
+  const light = Object.fromEntries(TABLES.map((name) => [name, tables_of_light['light/table_' + name.replace('_', '-')]]));
   const extra = new Set(extras.map((e) => e.index));
   const undrawn = new Set(undrawn_slots());   // a number nothing can put on the view: what a table sends it to is never seen
   for (let c = 1; c < 256; c++) {

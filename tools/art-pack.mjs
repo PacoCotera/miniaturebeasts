@@ -11,7 +11,7 @@ import {
 } from '../src/data/pack-file.mjs';
 import { MAPPIECE_NAME, MAPMARK_CLEAR } from '../src/data/map.mjs';
 import { mapmark_tile_cleared } from './mapmark-tile.mjs';
-import { LIGHT_TABLE_NAMES } from '../src/data/day.mjs';
+import { cover_table } from '../src/render/veil-cover.mjs';
 import { CARD_COLOURS } from '../src/data/cards.mjs';
 import { FAM_NONE, FAM_SWEEPS, FAM_TREES, FAM_ROCKS, FAM_REEDS, SPRITE_FLAG_CLIFF, SPRITE_FLAG_HOLLOW } from '../src/data/creatures.mjs';
 import { SPRITE_NO_CROWN } from '../src/data/tileset.mjs';
@@ -94,9 +94,12 @@ function mapmarks_entries() {
 // The entries of a pack made from its manifest, one a row in the row's order: a picture row's source through the row's `colours` word at
 // the row's dx, dy, the source doubled first where the row's `scale` is 2; a table row of the `own` colours is the colour list of its
 // picture (`own_table` makes the entry of it: 4 bytes a colour unless the pack says otherwise), any other its own table in its table
-// source, found by the row's name.
+// source, found by the row's name; a table row with `by` is made by our own code, the function it names (no source file holds it).
+const MADE_BY = { 'cover_table of src/render/veil-cover.mjs': cover_table };
+
 function manifest_entries(pack, palette, own_table = (colours) => table(colours, 4)) {
   return manifest_read(ROOT, pack).entries.map((row) => {
+    if (row.by !== undefined) return table(MADE_BY[row.by]());
     if (row.kind === 'table' && row.colours !== 'own') return table(table_read(ROOT, row.from).tables[row.name]);
     const source = picture_scaled(picture_read(ROOT, row.from), row.scale);
     if (row.kind === 'table') return own_table(picture_colours(source));
@@ -117,8 +120,7 @@ function pieces_entries() {
 }
 
 function light_entries() {
-  const art = json('light.json');
-  return [...LIGHT_TABLE_NAMES.map((name) => table(art[name])), table(bytes('veil-cover.bin'))];
+  return manifest_entries('light');
 }
 
 // A card's table: CARD_COLOURS colours of 4 bytes (blue, green, red, alpha), the ones the card does not hold 0. A card is opaque and has

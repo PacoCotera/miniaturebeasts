@@ -139,7 +139,7 @@ const broken = await open((p) => p.addInitScript(() => localStorage.setItem('mbr
 await broken.page.waitForTimeout(4000);
 await sample(broken.page, 'the failure screen: a save that does not read');
 errors.push(...broken.errors);
-const lost = await open((p) => p.route('**/baked/light.json', (r) => r.abort()));
+const lost = await open((p) => p.route('**/baked/pack/light.pack', (r) => r.abort()));
 await lost.page.waitForTimeout(4000);
 await sample(lost.page, 'the failure screen: a file that does not come');
 errors.push(...lost.errors);

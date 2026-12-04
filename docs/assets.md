@@ -27,6 +27,7 @@ One row for every entry of the pack, in the entry's order. In this job's state e
 | `kind` | `picture` or `table`, as the pack's directory says | 21 |
 | `w`, `h`, `dx`, `dy` | A picture's size and where the page lays it, as the directory says. A table has none of the four | 21 |
 | `from` | The source, or sources, it is made from (a source row's `name`). Absent until the entry has a source | 21 (counts the rows without it) |
+| `by` | A table made by our own code, which no file holds: the function (`cover_table of src/render/veil-cover.mjs`, the light pack's veil); `tools/art-pack.mjs` calls it. It counts as having its source | 21 |
 | `colours` | How a pixel becomes a palette number: a word of `tools/art-colours.mjs` (`exact`, `nearest`, `own`, `strength`; a pack's job adds the one it needs). A table has one only when it is a picture's own colour list: `own`, with `from` the picture | `tools/art-pack.mjs` follows it |
 | `scale` | 2 where the entry is its source doubled by the nearest pixel (the pods and the day's faces at 2x) | `tools/art-pack.mjs` follows it |
 
@@ -89,7 +90,7 @@ The origin half of row 22 runs where the old game's repository is (`MB_ORIGIN_GA
 
 ## How a pack is made from its manifest
 
-A pack that has moved (today `walk`, `creature`, `weather`, `pieces`, `hud`, `fx`, `look`, `hold`, `faces`, `cards`, `daystrip` and `probe`; every pack's job moves one) is made by `tools/art-pack.mjs` from `assets/<pack>/manifest.json` and the files beside it, and from nothing in `baked/` but the palette:
+A pack that has moved (today `walk`, `creature`, `weather`, `light`, `pieces`, `hud`, `fx`, `look`, `hold`, `faces`, `cards`, `daystrip` and `probe`; every pack's job moves one) is made by `tools/art-pack.mjs` from `assets/<pack>/manifest.json` and the files beside it, and from nothing in `baked/` but the palette:
 
 1. Each **entry row**, in the pack's order, names its source in `from`. `tools/art-source.mjs` finds the source's row in the manifest of the pack the name begins with, reads the file, and compares its sha256 with the row's: bytes that changed throw, with both hashes, and nothing is built from them.
 2. A picture is decoded to RGBA by `tools/png.mjs`, the one PNG reader of the repository (the old game's `prototypes/ui/png.mjs`, its origin line in the file). The row's `colours` word says how `tools/art-colours.mjs` turns the pixels into numbers: `nearest` (the palette's colour if the pixel is one, else the nearest; under half opaque is the palette's clear), `exact` (the same, and a colour that is not the palette's stops the bake), `own` (the picture's own colours as 0xAARRGGBB in the order they first show, a clear pixel the colour 0, and the entry after it is that list) or `strength` (a shadow's alpha rank) or `share` (a puff's alpha in sixteenths). A word that is not built there is refused: a pack's job adds the way it needs to that one file, never a second copy of a way.
@@ -116,6 +117,10 @@ A job that needs a number takes it from `free`, writes the colour in the table a
 ## A kind comes in
 
 `tools/bake-creature-art.mjs` stays: it reads the reference's code and no picture file. A species job that adds a kind runs it where the reference is (`--ref <tree>`): it writes each frame and mini as a picture and its tables as one table source into `assets/creature/` (`tables.json`: the rows, the dusk and night tables, the colours the palette lacks and the numbers they take, the name tag's top), with their source rows and sha256 in the manifest. The job commits those files and adds the entries' rows (`node tools/check-assets.mjs --rows creature`), `from` the picture and `colours` `exact`; `tools/art-pack.mjs` makes the pack from `assets/creature/` alone and the gate checks it everywhere. The reference is needed only to run the baker; `--check` bakes again and says the files are what it gives. The numbers the kinds' colours take must be the `kinds` range of the palette's source: the baker says so when they are not, and `tools/check-assets.mjs` fails.
+
+## The light tables
+
+`assets/light/tables.json` holds the light pack's eight tables, which only the reference's code makes. Four are over the palette's numbers (`night`, `dusk`, `dusk-lit`, `lit-near`): the job that moves a palette number runs `parity/bake-light.mjs` where the reference is (`REF_TREE=<tree> node parity/bake-light.mjs`), which writes the file and its row, and then the creature baker, which reads these tables. The other four (`dark`, `dark2`, `storm`, `fog`) are the tile set's own and are copied. The saved numbers are the ones taken before the explorer's colours took numbers 251 to 255: a run of the baker today gives other numbers there, and where a table sends a colour to one of those five, so taking them again changes what a player sees and is a job of its own, with stills. The veil's table is made by `cover_table` of `src/render/veil-cover.mjs`.
 
 ## Which row of the gate reads what
 

@@ -1,5 +1,5 @@
 {
- "entries_without_source": 41,
+ "entries_without_source": 32,
  "sources_without_record": [
   "creature/loika_idle",
   "creature/loika_step",
@@ -128,13 +128,11 @@
   "tools/bake-map-art.mjs"
  ],
  "art_pack_reads_outside_assets": [
-  "baked/light.json",
   "baked/map-art.json",
   "baked/tiles/ninja-test.atlas48.bin",
   "baked/tiles/ninja-test.json",
   "baked/tiles/ninja-test.sprites48.bin",
   "baked/tiles/told-table.json",
-  "baked/veil-cover.bin",
   "baked/walk.json"
  ]
 }

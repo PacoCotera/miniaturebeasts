@@ -121,7 +121,7 @@ The 28 are D1 to D26, the review's functions, with D28 and D29. D27 is not one o
 | `mapfile_place` `store/mapfile.mjs:89` | Handed to the map's drawer as `loaded.map_place` (`main.mjs:83`, `render/mapland.mjs:34`) since `rewrite-map-1`. A function held in a record is review 5.6; it is `rewrite-main-1`'s to settle with `loaded_new()` |
 | `store/mapart.mjs` `mapart_load` | Called by `main-load.mjs:132` since `rewrite-map-1` |
 | `map_picture` `render/map.mjs` | Gone: `rewrite-map-1` replaced the block map |
-| `cover_table` `render/veil-cover.mjs:36` | The baker's: `tools/bake-veil-cover.mjs:7` makes `baked/veil-cover.bin` from it and `render/veil.test.mjs` holds the file to it. The file's head says so. The C port's file list leaves the maker out; the four constants the veil reads stay |
+| `cover_table` `render/veil-cover.mjs:36` | The pack tool's: `tools/art-pack.mjs` calls it to make the veil's table of `light.pack` (no file holds the table) and `render/veil.test.mjs` holds its size. The file's head still names the deleted file. The C port's file list leaves the maker out; the four constants the veil reads stay |
 | `sleep_got` `state/night.mjs:20` | In use: a converted save fills it (`convert/convert_day.mjs`), `rules/habit.mjs:51` reads it for her tell's card line (it made replay bug-20's words equal). Only its setter is dead (D13) |
 
 ## Decisions left for the lead

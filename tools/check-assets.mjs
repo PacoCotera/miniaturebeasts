@@ -168,7 +168,7 @@ export function check_assets(root, { floor = {}, dirs = {} } = {}) {
     if (found.manifest === null) continue;
     const rows = found.manifest.entries;
     counts.rows += rows.length;
-    counts.no_source += rows.filter((row) => row.from === undefined).length;
+    counts.no_source += rows.filter((row) => row.from === undefined && row.by === undefined).length;
     failures.push(...entries_check(pack, entries, rows));
     for (const row of rows) named.push({ pack, where: 'entry ' + row.entry, name: row.name });
     for (const row of found.manifest.sources) source_named.push({ pack, where: 'source ' + row.file, name: row.name });

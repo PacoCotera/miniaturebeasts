@@ -47,6 +47,11 @@ test('a row with a from is a source the floor does not count', () => {
   assert.equal(counts.no_source, 1);
 });
 
+test('a table row made by our own code (`by`) is a source the floor does not count either', () => {
+  const { counts } = failures_of([{ ...ROWS[0], by: 'a function' }, ROWS[1]]);
+  assert.equal(counts.no_source, 1);
+});
+
 test('an entry without a row fails and says what to do', () => {
   const { failures } = failures_of([ROWS[0]]);
   assert.equal(failures.length, 1);

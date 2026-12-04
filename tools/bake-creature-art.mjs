@@ -28,7 +28,8 @@ if (!options.ref) throw new Error('--ref <reference tree> is needed');
 const harness = await import(pathToFileURL(join(options.ref, 'prototypes/exploration/tests/page-harness.mjs')).href);
 const page = harness.makePage({ console: 'silent' });
 page.run('newWorld(1);');
-const palette_source = table_read(new URL('../', import.meta.url).pathname, 'walk/palette');
+const ROOT = new URL('../', import.meta.url).pathname;
+const palette_source = table_read(ROOT, 'walk/palette');
 const palette = palette_source.tables['walk/palette'];
 const exact = new Map();
 palette.forEach((colour, i) => { if (i && colour && !exact.has(colour)) exact.set(colour, i); });
@@ -82,12 +83,14 @@ const in_use = new Set([...wanted].filter((k) => exact.has(k)).map((k) => exact.
 const candidates = free_slots().filter((i) => !in_use.has(i));
 // The baked light tables send every other number to a number of the palette (at night most colours go to 247 or 248): a candidate that is
 // such a target is on the view in the dark, so their colour must never take it.
-const light = JSON.parse(readFileSync(new URL('../baked/light.json', import.meta.url), 'utf8'));
+const light_tables = table_read(ROOT, 'light/tables').tables;
+const LIGHT_NAMES = ['night', 'dusk', 'dusk_lit', 'lit_near', 'dark', 'dark2'];
+const light = Object.fromEntries(LIGHT_NAMES.map((name) => [name, light_tables['light/table_' + name.replace('_', '-')]]));
 const is_candidate = new Set(candidates);
 const sent_to = new Set();
 for (let colour_index = 1; colour_index < 256; colour_index++) {
   if (is_candidate.has(colour_index)) continue;
-  for (const name of ['night', 'dusk', 'dusk_lit', 'lit_near', 'dark', 'dark2']) sent_to.add(light[name][colour_index]);
+  for (const name of LIGHT_NAMES) sent_to.add(light[name][colour_index]);
   sent_to.add(light.dark[light.night[colour_index]]);
   sent_to.add(light.dark[light.dusk[colour_index]]);
 }
@@ -121,7 +124,6 @@ const rows = kinds.map((k, index) => {
 // What the baker saves, as sources of assets/creature/ (docs/assets.md): each frame and mini as a picture of the token's own colours (the
 // art desk's signed pictures, a clear pixel alpha 0), and the tables as one table source. The pack tool puts the pictures back on the
 // palette numbers with `colours` `exact`, the kinds' colours on the palette as the `palette-extra` tables say.
-const ROOT = new URL('../', import.meta.url).pathname;
 const BAKER = 'tools/bake-creature-art.mjs';
 const BY = BAKER + ', from the reference\'s tokens (data/tokens.mjs SPECIES_ART and STEP_ART) put on the walk palette';
 const TABLES_BY = BY + ': the rows, the dusk and night tables of the numbers the walk frames use as the page draws them, '
