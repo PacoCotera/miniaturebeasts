@@ -1,7 +1,7 @@
 {
  "src": {
   "long_units": {
-   "count": 30,
+   "count": 29,
    "offenders": [
     "land/ctx-fields.mjs land_tile_field",
     "land/decor.mjs land_decor_make",
@@ -12,7 +12,6 @@
     "main-page.mjs page_boot",
     "main-sheets.mjs sheets_show",
     "platform/frame-fit.mjs frame_fit",
-    "render/fx.mjs fx_expire",
     "rules/creatures.mjs path_step_toward",
     "rules/end.mjs end_run",
     "rules/finds.mjs finds_confirm",
@@ -36,7 +35,7 @@
    ]
   },
   "cognitive": {
-   "count": 65,
+   "count": 61,
    "offenders": {
     "convert/chain.mjs chain_check": "",
     "convert/convert.mjs conv_exp": "",
@@ -75,10 +74,6 @@
     "land/window-trails-cell.mjs bend_find": "",
     "platform/station-keys.mjs key_dress": "",
     "platform/station-old-out.mjs mibi_rows": "",
-    "render/fx.mjs event_fx": "",
-    "render/fx.mjs fx_expire": "",
-    "render/peek.mjs place_tiles": "",
-    "render/veil.mjs row_dist": "",
     "rules/call-next.mjs call_next_door": "",
     "rules/creatures.mjs path_step_toward": "",
     "rules/dock-return.mjs dock_take_returned": "",
