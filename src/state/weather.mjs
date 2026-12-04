@@ -7,7 +7,8 @@
 import { MAP_CELLS, MAP_W, MAP_H } from '../data/expedition.mjs';
 import {
   WD_N, WD_BAND_X, WD_BANK_X, WD_BANK_Y, WD_BANK_DX, WD_BANK_DY,
-  BAND_W, RAIN_OFF, PEAK_OFF, LULL_CLOCK, LULL_FROM, LEVEL_NEAR, LEVEL_PEAK, LEVEL_RAIN, LEVEL_COVERED, BANK_RADIUS, BANK_NEAR,
+  BAND_W, BAND_SPEED, BAND_CRAWL, RAIN_OFF, PEAK_OFF, LULL_CLOCK, LULL_FROM, LEVEL_NEAR, LEVEL_PEAK, LEVEL_RAIN, LEVEL_COVERED,
+  BANK_RADIUS, BANK_NEAR,
 } from '../data/weather.mjs';
 
 export function weather_new() {
@@ -133,18 +134,36 @@ export function weather_lull(weather) {
   return weather.band_on !== 0 && weather.band_t % LULL_CLOCK >= LULL_FROM;
 }
 
+// How far the column's centre is from the band's centre when its west edge is at x.
+function off_at(x, col) {
+  return Math.abs(col + 0.5 - (x + BAND_W / 2));
+}
+
 // How far the column's centre is from the band's centre (99 with no band).
-function off_of(weather, col) {
+export function weather_off(weather, col) {
   if (weather.band_on === 0) return 99;
-  return Math.abs(col + 0.5 - (weather.d[WD_BAND_X] + BAND_W / 2));
+  return off_at(weather.d[WD_BAND_X], col);
+}
+
+// The actions until the band's core has passed the column (the reference's rainEndsIn): 0 when the core is not over it now, or does not
+// leave within `within` actions; else 1 to `within`. The band is stepped as an action steps it (rules/weather.mjs weather_act): a crawl
+// while it covers the column, else its speed.
+export function weather_rain_ends_in(weather, col, within) {
+  if (weather.band_on === 0 || off_at(weather.d[WD_BAND_X], col) >= RAIN_OFF) return 0;
+  let x = weather.d[WD_BAND_X];
+  for (let step = 1; step <= within; step++) {
+    x += (weather_band_covers(1, x, col) ? BAND_CRAWL : BAND_SPEED) * weather.band_dir;
+    if (off_at(x, col) >= RAIN_OFF) return step;
+  }
+  return 0;
 }
 
 export function weather_rain(weather, col) {
-  return off_of(weather, col) < RAIN_OFF && !weather_lull(weather);
+  return weather_off(weather, col) < RAIN_OFF && !weather_lull(weather);
 }
 
 export function weather_peak(weather, col) {
-  return off_of(weather, col) < PEAK_OFF;
+  return weather_off(weather, col) < PEAK_OFF;
 }
 
 // The bolts on the bottom line at his column: 3 at the peak, 2 in rain, 1 under the band's edge, in a lull or while its leading edge is

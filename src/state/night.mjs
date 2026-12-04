@@ -28,6 +28,8 @@ export function night_new() {
     // writer: night_sleep_set, night_sleep_clear. The day's record of her sleep habit (data/habit.mjs DAY_*): none, played, lost. Cleared
     // with the fed flags.
     sleep: new Uint8Array(ID_MAX),
+    // writer: night_shake_set, night_shake_clear. The day's record of her shake habit, the same codes as sleep's. Cleared with it.
+    shake: new Uint8Array(ID_MAX),
     // writer: restore, night_rec_set. What she has learnt and given of each habit, a byte for each of her habits (index id * HAB_N + the
     // habit's code, data/habit.mjs: the plain sight is HAB_NONE): the GOT_* bits, REC_NOTED and REC_KEPT.
     hab_rec: new Uint8Array(ID_MAX * HAB_N),
@@ -81,6 +83,16 @@ export function night_sleep_set(night, id, state) {
 // A new day: no habit has played today.
 export function night_sleep_clear(night) {
   night.sleep.fill(0);
+}
+
+// The day's record of her shake habit: played or lost (the reference's S.day.hab['id:shake']).
+export function night_shake_set(night, id, state) {
+  night.shake[id] = state;
+}
+
+// A new day: no shake has played today.
+export function night_shake_clear(night) {
+  night.shake.fill(0);
 }
 
 // Her record of habit `hab` takes the bits (GOT_*, REC_*).

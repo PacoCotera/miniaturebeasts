@@ -1,8 +1,8 @@
 // The day's habit record of an old save (`day.hab`): the keys `fed:<id>` say which named Loikas were fed from the hand today; the record
 // carries them, in the order the save lists them, because
-// nightfall closes each into her pod (rules/night.mjs). The keys `<id>:sleep` say what her sleep habit did today (played, lost, missed):
-// they are carried as the day's sleep record. The other keys of `day.hab`
-// (the calm and shake habits' keys) are not carried (a counted line of the dropped list), but the keys `sn:`, `st:` and `sight:` (the
+// nightfall closes each into her pod (rules/night.mjs). The keys `<id>:sleep` and `<id>:shake` say what her sleep and her shake habit did
+// today (played, lost, missed): they are carried as the day's sleep and shake records. The other keys of `day.hab`
+// (the calm habit's keys) are not carried (a counted line of the dropped list), but the keys `sn:`, `st:` and `sight:` (the
 // notes made today) and `read:<id>:<x>,<y>` (the prints read today, rules/prints.mjs) are. `habits{}` (what each named Loika has learnt)
 // carries what her notes gave, that a range was noted and that the keepsake was given.
 import { scan_add } from './scan.mjs';
@@ -20,10 +20,10 @@ function fed_id_of(key, value) {
   return +digits;
 }
 
-// A key `<id>:sleep` with a plain id inside the table and a state the rewrite names. Returns the id, or -1.
-function sleep_id_of(key, value) {
-  const match = /^([0-9]+):sleep$/.exec(key);
-  if (!match || +match[1] >= ID_MAX || (value !== 'played' && value !== 'lost' && value !== 'missed')) return -1;
+// A key `<id>:sleep` or `<id>:shake` with a plain id inside the table and a state the rewrite names. Returns the id, or -1.
+function habit_id_of(key, value, habit) {
+  const match = /^([0-9]+):([a-z]+)$/.exec(key);
+  if (!match || match[2] !== habit || +match[1] >= ID_MAX || (value !== 'played' && value !== 'lost' && value !== 'missed')) return -1;
   return +match[1];
 }
 
@@ -34,7 +34,8 @@ function read_of(key, value) {
   return [+match[1], +match[2], +match[3]];
 }
 
-const SLEEP_STATE = { played: DAY_PLAYED, lost: DAY_LOST, missed: DAY_MISSED };
+const DAY_RECORDS = [['sleep', 'night_sleep'], ['shake', 'night_shake']];   // a habit's key in the old day.hab, and the record's field
+const DAY_STATE ={ played: DAY_PLAYED, lost: DAY_LOST, missed: DAY_MISSED };
 const RANGE_OF = { far: RANGE_FAR, mid: RANGE_MID, near: RANGE_NEAR };
 
 // A key of a note made today: `sn:<id>:<range>` of a sleeper, `st:<id>:<range>` of a plain sight, `sight:<id>` the sighting paid. Returns
@@ -56,9 +57,10 @@ function hab_key(rec, key, value) {
     rec.night_fed_count += 1;
     return 1;
   }
-  const sleep = sleep_id_of(key, value);
-  if (sleep >= 0) {
-    rec.night_sleep[sleep] = SLEEP_STATE[value];
+  for (const [habit, record] of DAY_RECORDS) {
+    const kept = habit_id_of(key, value, habit);
+    if (kept < 0) continue;
+    rec[record][kept] = DAY_STATE[value];
     return 1;
   }
   const noted = noted_of(key, value);

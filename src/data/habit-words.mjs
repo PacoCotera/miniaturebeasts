@@ -2,15 +2,23 @@
 // commit f901589). None is new.
 // The tell's line is "<tell> · <card>": the card names the habit and what is still to learn of it.
 
-// The tell of the sleep habit, and its four beats.
-export const WORD_TELL_SLEEP = 'she walks a small circle';
-export const WORD_BEAT_SLEEP = ['she goes round once', 'she folds her legs', 'her nose goes under her tail', 'her breathing slows'];
+// The tell of each habit and its four beats, by habit code (data/habit.mjs: none, sleep, calm, shake). Calm is not built: its entries are
+// empty. The shake's last beat is the reference's own working words ([copy] there: "editorial's wording to confirm"); the editor has
+// given none.
+export const WORD_TELL = ['', 'she walks a small circle', '', 'her nose lifts · the rain is thinning'];
+export const WORD_BEAT = [
+  [],
+  ['she goes round once', 'she folds her legs', 'her nose goes under her tail', 'her breathing slows'],
+  [],
+  ['a shiver runs from her head back', 'the fur flies', 'she turns to the water and trots on', 'the drops settle where she stood'],
+];
 
 // Said when the habit is lost to a heard step, in sight.
 export const WORD_LOST = 'It heard you · the habit is lost';
 
 // The card: the habit's name, then what is still to learn ("curling up to sleep · still to learn: her coat"), or "learned".
 export const WORD_NAME_SLEEP = 'curling up to sleep';
+export const WORD_NAME_SHAKE = 'shaking dry';
 export const WORD_CARD_JOIN = ' · ';
 export const WORD_CARD_STILL = 'still to learn: ';
 export const WORD_CARD_KNOWN = ' · learned';
@@ -26,6 +34,7 @@ export const WORD_NOTE_GAVE = ['her coat', 'her face', 'where she goes'];
 // (A note on the sleep habit in play says where she goes as the card does: WORD_WANT_SLEEP.)
 export const WORD_NOTE_SHAPE_STILL = 'a small shape in the grass';
 export const WORD_NOTE_SHAPE_SLEEP = 'a round shape low in the grass';
+export const WORD_NOTE_SHAPE_SHAKE = 'a small grey shape shivering';
 // The tail: the first note of a habit, the day's first sighting of her (each adds 1 Data), a stirring sleeper, a keepsake by item
 // (data/hold.mjs ITEM_*, 0 is none), and a full satchel.
 export const WORD_NOTE_FIRST = ' · +1 Data';
@@ -33,3 +42,9 @@ export const WORD_NOTE_SIGHTING = ' · a sighting · +1 Data';
 export const WORD_NOTE_STIRRED = ' · she is stirring · no keepsake until she settles';
 export const WORD_NOTE_SAMPLE = ['', '', ' · a whisker for the Station', ' · a shed claw for the Station'];
 export const WORD_NOTE_NO_ROOM = ' · The satchel is full · the sample stays';
+
+// By habit code (none, sleep, calm, shake): its name, what its card still asks by want (the sleep card's last is its own line; the
+// shake's are what a note gave), and the shape of her a note says when it gave nothing. Calm is not built.
+export const WORD_NAME = [WORD_NOTE_STILL, WORD_NAME_SLEEP, '', WORD_NAME_SHAKE];
+export const WORD_WANT = [[], WORD_WANT_SLEEP, [], WORD_NOTE_GAVE];
+export const WORD_SHAPE = [WORD_NOTE_SHAPE_STILL, WORD_NOTE_SHAPE_SLEEP, '', WORD_NOTE_SHAPE_SHAKE];

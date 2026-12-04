@@ -1,7 +1,7 @@
 // The numbers of a named Loika's habit that plays (the reference's logic/habits.mjs and index.html habitDue / habitTick, commit
 // f901589). Plain numbers, each with a C twin.
-// A habit is its code in a creature's `cr_hab` (HAB_NONE when none plays); the table below has a row for each, and the rows of calm and
-// shake are empty: they are not built (docs/differences.md).
+// A habit is its code in a creature's `cr_hab` (HAB_NONE when none plays); the table below has a row for each, and the row of calm is
+// empty: it is not built (docs/differences.md).
 
 import { ITEM_WHISKER, ITEM_CLAW } from './hold.mjs';
 
@@ -11,9 +11,9 @@ export const HAB_CALM = 2;
 export const HAB_SHAKE = 3;
 export const HAB_N = 4;
 
-// What a habit does, by code: 1 where the rewrite plays it. Calm (a wary one comes near her) needs the creatures' visitors and ease;
-// shake (after rain) needs the rain's end for a Loika: neither is here.
-export const HAB_BUILT = [0, 1, 0, 0];
+// What a habit does, by code: 1 where the rewrite plays it. Calm (a wary one comes near her) needs the creatures' visitors and ease: it
+// is not here.
+export const HAB_BUILT = [0, 1, 0, 1];
 
 // The tell is a few actions before the beats: 2, a wary one (wary of a half or more) waits one more, a steady one (drive under 1) is
 // slower to start by one. Doings are whole percent.
@@ -24,6 +24,9 @@ export const TELL_DRIVE_PLUS = 1;
 export const TELL_DRIVE_UNDER = 100;
 // Then four beats; after the fourth the habit has played.
 export const BEATS = 4;
+// The beat she turns on: the sleep habit's small circle turns her round on the first, the shake turns her to the water on the third.
+export const SLEEP_TURN_BEAT = 0;
+export const SHAKE_TURN_BEAT = 2;
 // A tell is seen, and the veil lifted along the line between them, within this many tiles (the larger of the two distances).
 export const TELL_RANGE = 10;
 

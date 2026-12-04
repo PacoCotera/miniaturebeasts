@@ -57,19 +57,22 @@ test('the keys sn:, st: and sight: of day.hab are the day\'s notes by range; a k
   assert.equal(row(r, 'day.hab').count, 2);
 });
 
-test('a creature playing the sleep habit carries its numbers and the ranges noted; a calm or shake habit is counted', () => {
+test('a creature playing the sleep or the shake habit carries its numbers and the ranges noted; a calm habit is counted', () => {
   const r = converted((old) => {
     cr(old, [
       { id: 5, sp: 0, x: 3, y: 4, st: 'hab', hb: { k: 'sleep', n: 5, tell: 3, notes: {}, pose: 'idle' } },
       { id: 6, sp: 0, x: 5, y: 5, st: 'hab', hb: { k: 'calm', n: 1, tell: 2, v: 9, notes: {} } },
       { id: 7, sp: 0, x: 6, y: 5, st: 'hab', hb: { k: 'sleep', n: 0, tell: 4, notes: { near: 'near', far: 'far' } } },
       { id: 8, sp: 0, x: 7, y: 5, st: 'idle' },
+      { id: 9, sp: 0, x: 8, y: 5, st: 'hab', hb: { k: 'shake', n: 2, tell: 3, notes: { mid: 'mid' } } },
     ]);
   });
   const rec = r.record;
-  assert.deepEqual([0, 1, 2, 3].map((t) => rec.lc_hab[t]), [HAB_SLEEP, HAB_NONE, HAB_SLEEP, HAB_NONE]);
+  assert.deepEqual([0, 1, 2, 3, 4].map((t) => rec.lc_hab[t]), [HAB_SLEEP, HAB_NONE, HAB_SLEEP, HAB_NONE, HAB_SHAKE]);
   assert.deepEqual([rec.lc_hab_n[0], rec.lc_hab_tell[0], rec.lc_hab_n[2], rec.lc_hab_tell[2]], [5, 3, 0, 4]);
+  assert.deepEqual([rec.lc_hab_n[4], rec.lc_hab_tell[4]], [2, 3]);
   assert.deepEqual([rec.lc_hab_notes[0], rec.lc_hab_notes[2]], [0, (1 << RANGE_NEAR) | (1 << RANGE_FAR)]);
+  assert.equal(rec.lc_hab_notes[4], 1 << RANGE_MID);
   assert.equal(row(r, 'exp.live{}.cr[].hb').count, 1);
   assert.equal(r.dropped.every((d) => d.listed === 1), true, 'nothing is dropped without a row');
 });

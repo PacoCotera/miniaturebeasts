@@ -84,6 +84,7 @@ export function load_night(rec, game) {
   night.eat.set(rec.night_eat);
   night.woke.set(rec.night_woke);
   night.sleep.set(rec.night_sleep);
+  night.shake.set(rec.night_shake);
   night.hab_rec.set(rec.night_hab_rec);
   night.noted.set(rec.night_noted);
   night.read_n = rec.night_read_n;
@@ -104,6 +105,7 @@ export function write_night(rec, game) {
   rec.night_eat.set(night.eat);
   rec.night_woke.set(night.woke);
   rec.night_sleep.set(night.sleep);
+  rec.night_shake.set(night.shake);
   rec.night_hab_rec.set(night.hab_rec);
   rec.night_noted.set(night.noted);
   rec.night_read_n = night.read_n;

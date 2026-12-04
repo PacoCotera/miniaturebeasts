@@ -15,6 +15,7 @@ import { POD_MAX, WORLD_POD_MAX, IDK_NIGHT, IDK_LAID, IDK_RETURNED } from '../..
 import { NO_LOIKA, ID_MAX } from '../../data/night.mjs';
 import { HAB_N, HAB_SLEEP, GOT_COAT, GOT_FACE, GOT_PLACE } from '../../data/habit.mjs';
 import { BAY } from '../../data/cargo.mjs';
+import { MSG_HAB_TELL, MSG_HAB_BEAT } from '../../data/codes.mjs';
 import { MAP_CELLS, FOUND_MAX, SAVE_OK, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../../data/save-limits.mjs';
 import { ONCE_KEY, ONCE_FRUIT, ONCE_MET } from '../../data/once.mjs';
 import { TILE_FRUIT } from '../../data/probe-tiles.mjs';
@@ -254,6 +255,16 @@ function migrate_21_to_22(rec) {
   rec.format = 22;
 }
 
+// Format 22 to 23 (the day's record of her shake habit, night_shake, and the habit in a tell or beat line's second number): no shake is
+// recorded today. A tell or beat line still waiting for the next press (a held note) is of the sleep habit, the only one that played: its
+// second number was 0 and now names the habit.
+function migrate_22_to_23(rec) {
+  rec.format = 23;
+  for (let k = 0; k < rec.held_n; k++) {
+    if (rec.held_kind[k] === MSG_HAB_TELL || rec.held_kind[k] === MSG_HAB_BEAT) rec.held_b[k] = HAB_SLEEP;
+  }
+}
+
 // The fields of a text older than 16 that the migration reads, lifted out of the text into `old` before it is read into the record: some
 // have the name of a field that now holds something else (`found`), the others are no longer in the record. Refuses what the old codec
 // refused: a key that is not text, a cell off the map, a number that is not whole, a list longer than its room.
@@ -316,6 +327,7 @@ const STEPS = [
   [20, migrate_19_to_20],   // her sleep card's learnt bits are the sleep byte of her habit record; no note is made or kept
   [21, migrate_20_to_21],   // a creature kept takes the bold of the realm's list; no creature is ready, going, fleeing, wet or visited
   [22, migrate_21_to_22],   // no sighting has a tile, no place a reading, a day or fruit known, no tile is trodden
+  [23, migrate_22_to_23],   // no shake is recorded today
 ];
 
 export function migrate_up(format, rec, old) {

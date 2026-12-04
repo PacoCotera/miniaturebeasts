@@ -1,8 +1,8 @@
 // What the walk writes in the Log (the reference's bookEv): a row at the moment a thing happens, with the day, the world turn, the part of
 // day, the place and where it lies from the flag (bookFrom). A Loika met and named ("Met her. She is Mallow now."), a habit noted from far
 // or mid, a creep to two steps from her, a keepsake she left. Writes only through state/.
-import { BOOK_MET, BOOK_HABIT, BOOK_NEAR, BOOK_FIND, LOG_NOTE_SLEEP, LOG_NOTE_MID, LOG_NOTE_GAVE } from '../data/log.mjs';
-import { HAB_SLEEP, RANGE_MID } from '../data/habit.mjs';
+import { BOOK_MET, BOOK_HABIT, BOOK_NEAR, BOOK_FIND, LOG_NOTE_SLEEP, LOG_NOTE_SHAKE, LOG_NOTE_MID, LOG_NOTE_GAVE } from '../data/log.mjs';
+import { HAB_SLEEP, HAB_SHAKE, RANGE_MID } from '../data/habit.mjs';
 import { book_add, book_when_put } from '../state/book.mjs';
 import { day_part } from '../state/night.mjs';
 import { book_from } from '../state/book.mjs';
@@ -21,7 +21,8 @@ export function book_met(game, realm, id) {
 // What a far or mid note's row keeps for the Log's line (data/log.mjs LOG_NOTE_*, plus 1 so that it is never 0): what she was doing, the
 // range and whether the note gave what its range gives.
 export function book_note_detail(hab, range, gave) {
-  return 1 + (hab === HAB_SLEEP ? LOG_NOTE_SLEEP : 0) + (range === RANGE_MID ? LOG_NOTE_MID : 0) + (gave !== 0 ? LOG_NOTE_GAVE : 0);
+  const does = hab === HAB_SLEEP ? LOG_NOTE_SLEEP : hab === HAB_SHAKE ? LOG_NOTE_SHAKE : 0;
+  return 1 + does + (range === RANGE_MID ? LOG_NOTE_MID : 0) + (gave !== 0 ? LOG_NOTE_GAVE : 0);
 }
 
 // A habit is noted from far or mid (from near the row is book_near). land: the land of the place (0 when there is no realm).

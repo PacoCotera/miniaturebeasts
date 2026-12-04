@@ -4,7 +4,7 @@
 // out of range means the text is not one this game wrote, and cutting it would load a different game).
 // A count is a scalar of the record and its list is another field; the pairs are written out here because the record's names carry no
 // rule for them.
-import { BOOK_FED, FROM_WEST } from '../../data/log.mjs';
+import { BOOK_FED, FROM_WEST, LOG_NOTE_MAX } from '../../data/log.mjs';
 import { DAY_PART_N } from '../../data/day.mjs';
 import { HINT_BED } from '../../data/diet.mjs';
 import { ID_MAX } from '../../data/night.mjs';
@@ -40,7 +40,8 @@ const CODES = [
   ['book_kind', BOOK_FED, 'book_n'], ['book_part', DAY_PART_N - 1, 'book_n'], ['book_land', WORD_LAND_NAME.length - 1, 'book_n'],
   ['book_from', FROM_WEST, 'book_n'],
   ['her_part', DAY_PART_N - 1, 0], ['her_land', WORD_LAND_NAME.length - 1, 0], ['her_from', FROM_WEST, 0],
-  ['book_when', 2 * DAY_PART_N, 'book_n'], ['her_keep_k', HINT_BED, 0], ['night_read_id', ID_MAX - 1, 'night_read_n'],
+  ['book_when', Math.max(2 * DAY_PART_N, LOG_NOTE_MAX), 'book_n'], ['her_keep_k', HINT_BED, 0],
+  ['night_read_id', ID_MAX - 1, 'night_read_n'],
   ['pl_cr_hab_notes', NOTES_ALL, 0], ['lc_hab_notes', NOTES_ALL, 0], ['night_hab_rec', REC_ALL, 0], ['night_noted', NOTED_ALL, 0],
   ['seen_cell', MAP_CELLS - 1, 0], ['pl_tracks', TRACKS_ALL, 0], ['pl_fruit', FEAT_MAX + FRUIT_MAX, 0],
   ['seen_tile', PLACE_MAX_H * 256 - 1, 0],

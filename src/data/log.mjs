@@ -14,6 +14,8 @@ export const BOOK_FED = 5;         // she took fruit from his hand; read from a 
 export const LOG_NOTE_SLEEP = 1;   // the habit is sleep (else a plain sight)
 export const LOG_NOTE_MID = 2;     // the range is mid (else far)
 export const LOG_NOTE_GAVE = 4;    // the note gave what its range gives (else the shape only)
+export const LOG_NOTE_SHAKE = 8;   // the habit is shake (never with sleep)
+export const LOG_NOTE_MAX = 1 + LOG_NOTE_SHAKE + LOG_NOTE_MID + LOG_NOTE_GAVE;   // the most a BOOK_HABIT row's byte holds
 // Where from the flag (the expedition's start cell), as the reference's bookFrom: at it, or the way the cell lies from it.
 export const FROM_FLAG = 0;
 export const FROM_NORTH = 1;

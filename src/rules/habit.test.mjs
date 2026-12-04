@@ -9,7 +9,7 @@ import { creatures_tick } from './creatures.mjs';
 import {
   game_new, game_set_pos, game_set_cell, game_light_spend, game_here, game_notes_reset,
 } from '../state/game.mjs';
-import { night_met_add, night_sleep_set } from '../state/night.mjs';
+import { night_met_add, night_sleep_set, night_shake_set } from '../state/night.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
@@ -20,16 +20,17 @@ import {
 import { GAIT_CREEP, EASE_UP, EASE_WATCH, EASE_GONE } from '../data/ease.mjs';
 import { MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST } from '../data/codes.mjs';
 import {
-  HAB_NONE, HAB_SLEEP, HAB_N, BEATS, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE, WANT_COAT, WANT_FACE, WANT_PLACE, WANT_KNOWN, PRI_TOLD,
-  PRI_TELL, PRI_LOST, PRI_BEAT,
+  HAB_NONE, HAB_SLEEP, HAB_SHAKE, HAB_N, BEATS, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE, WANT_COAT, WANT_FACE, WANT_PLACE,
+  WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT,
 } from '../data/habit.mjs';
 import { habit_tell_line, habit_beat_line, habit_lost_line, habit_card } from '../ui/habit-lines.mjs';
 import { MSG_TEXT, MSG_COMPOSE } from '../ui/line-table.mjs';
 import { game_cr_add, game_cr_haunts } from '../state/creature.mjs';
-import { game_cr_go } from '../state/creature-turn.mjs';
+import { game_cr_go, game_cr_wet } from '../state/creature-turn.mjs';
 import { game_cr_hab_start, game_cr_bolt, game_cr_ease_set } from '../state/creature-routine.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 import { sites_new } from '../state/sites.mjs';
+import { weather_band_set } from '../state/weather.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h) {
@@ -82,15 +83,15 @@ test('her tell is 2 actions, one more when she is wary (a half or more), one mor
 
 test('the card asks her coat, then her face, then where she goes; all three given, it is learned', () => {
   const g = game_new();
-  assert.equal(habit_want(g, ID), WANT_COAT);
+  assert.equal(habit_want(g, ID, HAB_SLEEP), WANT_COAT);
   g.night.hab_rec[ID * HAB_N + HAB_SLEEP] = GOT_COAT;
-  assert.equal(habit_want(g, ID), WANT_FACE);
+  assert.equal(habit_want(g, ID, HAB_SLEEP), WANT_FACE);
   g.night.hab_rec[ID * HAB_N + HAB_SLEEP] = GOT_COAT | GOT_PLACE;
-  assert.equal(habit_want(g, ID), WANT_FACE);
+  assert.equal(habit_want(g, ID, HAB_SLEEP), WANT_FACE);
   g.night.hab_rec[ID * HAB_N + HAB_SLEEP] = GOT_COAT | GOT_FACE;
-  assert.equal(habit_want(g, ID), WANT_PLACE);
+  assert.equal(habit_want(g, ID, HAB_SLEEP), WANT_PLACE);
   g.night.hab_rec[ID * HAB_N + HAB_SLEEP] = GOT_COAT | GOT_FACE | GOT_PLACE;
-  assert.equal(habit_want(g, ID), WANT_KNOWN);
+  assert.equal(habit_want(g, ID, HAB_SLEEP), WANT_KNOWN);
   assert.equal(habit_ease(g, 0), 0);
 });
 
@@ -271,16 +272,104 @@ test('the habit holds her action in creatures_tick: she does not walk her routin
 });
 
 test('the words: the tell with the card (coat, face, place, learned), the four beats and the lost line, letter for letter', () => {
-  const st = (a) => ({ msg_a: a, msg_b: 0 });
+  const st = (a) => ({ msg_a: a, msg_b: HAB_SLEEP });
   assert.equal(habit_tell_line(st(WANT_COAT)), 'she walks a small circle · curling up to sleep · still to learn: her coat');
   assert.equal(habit_tell_line(st(WANT_FACE)), 'she walks a small circle · curling up to sleep · still to learn: her face');
   assert.equal(habit_tell_line(st(WANT_PLACE)), 'she walks a small circle · curling up to sleep · still to learn: where she goes at first light');
   assert.equal(habit_tell_line(st(WANT_KNOWN)), 'she walks a small circle · curling up to sleep · learned');
-  assert.equal(habit_card(WANT_KNOWN), 'curling up to sleep · learned');
+  assert.equal(habit_card(WANT_KNOWN, HAB_SLEEP), 'curling up to sleep · learned');
   assert.deepEqual([0, 1, 2, 3].map((b) => habit_beat_line(st(b))), ['she goes round once', 'she folds her legs', 'her nose goes under her tail', 'her breathing slows']);
   assert.equal(habit_lost_line(), 'It heard you · the habit is lost');
   assert.equal(MSG_COMPOSE[MSG_HAB_TELL], habit_tell_line);
   assert.equal(MSG_COMPOSE[MSG_HAB_BEAT], habit_beat_line);
   assert.equal(MSG_COMPOSE[MSG_HAB_LOST], habit_lost_line);
   assert.equal(MSG_TEXT[MSG_HAB_LOST], '');
+});
+
+// ---------- the shake habit: after the rain, wet, wherever she stands ----------
+// The scene of her at the Probe's column (8), in the morning, wet, with the band going east and its west edge at `x`: the band's core
+// has the column's centre inside 1.5 until the edge reaches 8.5.
+function wet_scene(x) {
+  const s = scene(100, RT_MORNING);
+  game_cr_wet(s.g, s.i, 1);
+  if (x !== null) weather_band_set(s.g.weather, x, 1, 0);
+  return s;
+}
+
+test('the shake is due when she is wet and the rain over her column ends within her tell, or the core has left: any hour, anywhere', () => {
+  const ends = wet_scene(8.4);   // one action left of the rain
+  assert.equal(habit_due(ends.g, ends.lv, ends.i, RT_MORNING, 0), HAB_SHAKE);
+  const long = wet_scene(7.4);   // six actions left: past her tell of 4
+  assert.equal(habit_due(long.g, long.lv, long.i, RT_MORNING, 0), HAB_NONE, 'the core is still over her column');
+  const left = wet_scene(9);
+  assert.equal(habit_due(left.g, left.lv, left.i, RT_MORNING, 0), HAB_SHAKE, 'the core has left the column');
+  const none = wet_scene(null);
+  assert.equal(habit_due(none.g, none.lv, none.i, RT_MORNING, 0), HAB_SHAKE, 'no band: the rain is over');
+  const dry = wet_scene(9);
+  game_cr_wet(dry.g, dry.i, 0);
+  assert.equal(habit_due(dry.g, dry.lv, dry.i, RT_MORNING, 0), HAB_NONE, 'dry she does not shake');
+  const played = wet_scene(9);
+  night_shake_set(played.g.night, ID, DAY_PLAYED);
+  assert.equal(habit_due(played.g, played.lv, played.i, RT_MORNING, 0), HAB_NONE, 'once a day');
+  const cave = wet_scene(9);
+  cave.lv.ground = GROUND_CAVE;
+  assert.equal(habit_due(cave.g, cave.lv, cave.i, RT_MORNING, 0), HAB_NONE);
+});
+
+test('the shake comes before the sleep when she is wet at dusk at her bed, and a played shake leaves the sleep to her', () => {
+  const s = scene(500, RT_DUSK);
+  game_cr_wet(s.g, s.i, 1);
+  assert.equal(habit_due(s.g, s.lv, s.i, RT_DUSK, 0), HAB_SHAKE);
+  night_shake_set(s.g.night, ID, DAY_PLAYED);
+  assert.equal(habit_due(s.g, s.lv, s.i, RT_DUSK, 0), HAB_SLEEP);
+});
+
+test('her nose lifts before the rain stops: the count starts at the tell less the actions left, so the beats follow the rain', () => {
+  const s = wet_scene(8.4);
+  assert.equal(tick(s), 1);
+  const p = game_here(s.g);
+  assert.deepEqual([p.cr_hab[s.i], p.cr_hab_n[s.i], p.cr_hab_tell[s.i], p.cr_st[s.i]], [HAB_SHAKE, 3, 4, ST_HAB]);
+  assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, WANT_COAT, PRI_TOLD]]);
+  const after = wet_scene(9);
+  tick(after);
+  assert.equal(game_here(after.g).cr_hab_n[after.i], 0, 'the rain has stopped: the tell is spent in the full count');
+});
+
+test('four beats, the third turns her to her water; played, the day\'s shake is recorded, she is dry, and her sleep is untouched', () => {
+  const s = wet_scene(8.4);
+  game_cr_haunts(s.g, s.i, SLOT_WATER, 0);
+  game_here(s.g).cr_x[s.i] = 7;
+  const face = game_here(s.g).cr_face[s.i];
+  tick(s);
+  for (let b = 0; b < BEATS; b++) {
+    assert.equal(tick(s), 1);
+    assert.deepEqual(notes(s.g), [[MSG_HAB_BEAT, b, PRI_BEAT]]);
+    assert.equal(game_here(s.g).cr_face[s.i], b < 2 ? face : -1, 'she turns to the water at the third beat: x 5 is west of her');
+  }
+  assert.equal(tick(s), 0);
+  const p = game_here(s.g);
+  const after = [p.cr_hab[s.i], p.cr_st[s.i], p.cr_wet[s.i], s.g.night.shake[ID], s.g.night.sleep[ID]];
+  assert.deepEqual(after, [HAB_NONE, ST_IDLE, 0, DAY_PLAYED, 0]);
+  assert.equal(tick(s), 0, 'it plays once a day');
+});
+
+test('lost: heard while it plays, the day\'s shake says lost and she is dry', () => {
+  const s = wet_scene(8.4);
+  tick(s);
+  game_cr_ease_set(s.g, s.i, EASE_WATCH, 0);
+  assert.equal(tick(s), 0);
+  assert.deepEqual([s.g.night.shake[ID], game_here(s.g).cr_wet[s.i], game_here(s.g).cr_hab[s.i]], [DAY_LOST, 0, HAB_NONE]);
+  assert.deepEqual(notes(s.g), [[MSG_HAB_LOST, 0, PRI_LOST]]);
+});
+
+test('the words of the shake: the tell with its card, the four beats and the card learned, as the reference has them', () => {
+  const st = (a, b) => ({ msg_a: a, msg_b: b });
+  assert.equal(habit_tell_line(st(WANT_COAT, HAB_SHAKE)), 'her nose lifts · the rain is thinning · shaking dry · still to learn: her coat');
+  assert.equal(
+    habit_tell_line(st(WANT_PLACE, HAB_SHAKE)), 'her nose lifts · the rain is thinning · shaking dry · still to learn: where she goes',
+  );
+  assert.equal(habit_card(WANT_KNOWN, HAB_SHAKE), 'shaking dry · learned');
+  assert.deepEqual([0, 1, 2, 3].map((b) => habit_beat_line(st(b, HAB_SHAKE))), [
+    'a shiver runs from her head back', 'the fur flies', 'she turns to the water and trots on', 'the drops settle where she stood',
+  ]);
 });

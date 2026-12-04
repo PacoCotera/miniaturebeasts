@@ -6,6 +6,7 @@ import { save_convert } from './convert.mjs';
 import { fix_v10_idle } from '../../tools/rigs/convert-fixtures.mjs';
 import { SAVE_OK } from '../data/save-limits.mjs';
 import { FED_MAX, ID_MAX } from '../data/night.mjs';
+import { DAY_PLAYED, DAY_LOST, DAY_MISSED } from '../data/habit.mjs';
 
 function converted(hab) {
   const old = fix_v10_idle();
@@ -41,6 +42,17 @@ test('a fed key with a false value, a bad id or one past the table is not carrie
   assert.equal(r.record.night_fed_count, FED_MAX);
   assert.equal(r.record.night_fed_id[0], 20);
   assert.equal(hab_row(r).count, 3 + 2);
+});
+
+test('the sleep and shake keys of day.hab are the day\'s records, each in its own; a calm key or an unknown state stays dropped', () => {
+  const r = converted({
+    '12:sleep': 'played', '12:shake': 'lost', '7:shake': 'played', '9:shake': 'missed', '4:calm': 'played', '5:shake': 'nonsense',
+  });
+  assert.deepEqual([r.record.night_sleep[12], r.record.night_shake[12]], [DAY_PLAYED, DAY_LOST]);
+  assert.deepEqual([r.record.night_shake[7], r.record.night_shake[9]], [DAY_PLAYED, DAY_MISSED]);
+  assert.equal(r.record.night_shake[5], 0);
+  assert.equal(r.record.night_sleep[7], 0);
+  assert.equal(hab_row(r).count, 2);
 });
 
 test("the read keys of day.hab are carried as the prints read today, by Loika and haunt tile", () => {

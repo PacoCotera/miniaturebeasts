@@ -14,6 +14,8 @@ import { chain_check, chain_run, step_8_to_10 } from '../src/convert/chain.mjs';
 import { DROPPED } from '../src/convert/dropped.mjs';
 import { ST_WORDS } from '../src/data/creatures.mjs';
 import { BOOK_MAX, BOOK_PRINTS, BOOK_MET, BOOK_FED } from '../src/data/log.mjs';
+import { ID_MAX } from '../src/data/night.mjs';
+import { DAY_PLAYED, DAY_LOST, DAY_MISSED } from '../src/data/habit.mjs';
 import { HINT_REED, HINT_SHORE, HINT_SWEEP, HINT_GROVE, HINT_OUTCROP, HINT_BED } from '../src/data/diet.mjs';
 import { WORD_PRINTS_WHEN as PRINTS_WHEN, WORD_PRINTS_WHEN_YDAY as PRINTS_WHEN_YDAY } from '../src/data/prints-words.mjs';
 import { fix_v10_idle, fix_v10_afoot, fix_v10_old_seen, fix_v10_sparse, fix_v8_flat } from './rigs/convert-fixtures.mjs';
@@ -462,9 +464,29 @@ for (const real of REAL) {
   });
 }
 
+// The day's shake record (format 23, night_shake): each `<id>:shake` key of the old save's day.hab, read here by its own pattern, is the
+// record's byte of that Loika; no other Loika has one, and the sleep record is its own.
+let shake_ok = 0;
+let shake_keys = 0;
+const DAY_OF = { played: DAY_PLAYED, lost: DAY_LOST, missed: DAY_MISSED };
+const day_bytes = (hab, name) => Uint8Array.from({ length: ID_MAX }, (none, id) => DAY_OF[hab[id + ':' + name]] || 0);
+for (const real of REAL) {
+  test('real save: the day\'s shake keys are carried as night_shake, apart from the sleep record: ' + real.name, () => {
+    const old = JSON.parse(readFileSync(real.file, 'utf8'));
+    const rec = conv(old).record;
+    const hab = (old.day && old.day.hab) || {};
+    assert.deepEqual(rec.night_shake, day_bytes(hab, 'shake'));
+    assert.deepEqual(rec.night_sleep, day_bytes(hab, 'sleep'));
+    shake_keys += rec.night_shake.filter((state) => state !== 0).length;
+    shake_ok += 1;
+  });
+}
+
 test('every real save kept its pages fields and migrated: N of N', () => {
+  assert.equal(shake_ok, REAL.length);
   console.log(
-    'real saves with their Log, her pages and last sightings kept: ' + pages_ok + ' of ' + REAL.length +
+    'real saves with the day\'s shake record carried: ' + shake_ok + ' of ' + REAL.length + ' (' + shake_keys + ' shake keys); ' +
+    'with their Log, her pages and last sightings kept: ' + pages_ok + ' of ' + REAL.length +
       '; 16 to 17 migrated and 17 round-tripped: ' + migrated_ok + ' of ' + REAL.length +
       '; tokens carried whole: ' + others_tokens + ' (' + others_not_loika + ' of a kind that is not the Loika) in ' + others_ok +
       ' of ' + REAL.length + ' saves; sightings with a tile: ' + sightings + '; places with tracks: ' + tracked

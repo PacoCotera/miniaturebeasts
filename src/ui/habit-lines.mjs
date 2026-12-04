@@ -1,32 +1,33 @@
 // The words of a habit that plays: the tell with her card, one of the four beats, the lost line. Each composer takes the status record
-// (msg_a). Joined to their codes by ui/line-table.mjs.
+// (msg_a; msg_b is the habit). Joined to their codes by ui/line-table.mjs.
 // Pure: strings in, strings out.
 import {
-  WORD_TELL_SLEEP, WORD_BEAT_SLEEP, WORD_LOST, WORD_NAME_SLEEP, WORD_CARD_JOIN, WORD_CARD_STILL, WORD_CARD_KNOWN, WORD_WANT_SLEEP,
-  WORD_NOTE_STILL, WORD_NOTE_ASLEEP, WORD_NOTE_RANGE, WORD_NOTE_GAVE, WORD_NOTE_SHAPE_STILL, WORD_NOTE_SHAPE_SLEEP, WORD_NOTE_FIRST,
+  WORD_TELL, WORD_BEAT, WORD_LOST, WORD_NAME, WORD_WANT, WORD_SHAPE, WORD_CARD_JOIN, WORD_CARD_STILL, WORD_CARD_KNOWN,
+  WORD_WANT_SLEEP, WORD_NOTE_ASLEEP, WORD_NOTE_RANGE, WORD_NOTE_GAVE, WORD_NOTE_FIRST,
   WORD_NOTE_SIGHTING, WORD_NOTE_STIRRED, WORD_NOTE_SAMPLE, WORD_NOTE_NO_ROOM,
 } from '../data/habit-words.mjs';
 import {
-  WANT_KNOWN, HAB_SLEEP, HAB_NONE, RANGE_MID, RANGE_FAR, GOT_COAT, GOT_FACE, GOT_PLACE, NOTE_B_HAB,
+  WANT_KNOWN, HAB_SLEEP, HAB_SHAKE, HAB_NONE, RANGE_MID, RANGE_FAR, GOT_COAT, GOT_FACE, GOT_PLACE, NOTE_B_HAB,
   NOTE_B_ASLEEP, NOTE_B_RANGE, NOTE_B_GIVES, NOTE_B_FIRST,
   NOTE_B_SIGHTING, NOTE_B_STIRRED, NOTE_B_ITEM, NOTE_B_NO_ROOM,
 } from '../data/habit.mjs';
 import { loika_name } from '../data/loika-names.mjs';
-import { LOG_NOTE_SLEEP, LOG_NOTE_MID, LOG_NOTE_GAVE } from '../data/log.mjs';
+import { LOG_NOTE_SLEEP, LOG_NOTE_SHAKE, LOG_NOTE_MID, LOG_NOTE_GAVE } from '../data/log.mjs';
 import { WORD_LOG_NOTE, WORD_LOG_NEAR, WORD_LOG_FIND, WORD_LOG_ITEM } from '../data/log-words.mjs';
 
-// The card of the sleep habit: "curling up to sleep · still to learn: her coat", or "curling up to sleep · learned".
-export function habit_card(want) {
-  if (want >= WANT_KNOWN) return WORD_NAME_SLEEP + WORD_CARD_KNOWN;
-  return WORD_NAME_SLEEP + WORD_CARD_JOIN + WORD_CARD_STILL + WORD_WANT_SLEEP[want];
+// The card of the habit `hab`: "curling up to sleep · still to learn: her coat", or "curling up to sleep · learned".
+export function habit_card(want, hab) {
+  if (want >= WANT_KNOWN) return WORD_NAME[hab] + WORD_CARD_KNOWN;
+  return WORD_NAME[hab] + WORD_CARD_JOIN + WORD_CARD_STILL + WORD_WANT[hab][want];
 }
 
+// The tell and a beat of the habit in the status record's msg_b (data/habit.mjs HAB_*).
 export function habit_tell_line(st) {
-  return WORD_TELL_SLEEP + WORD_CARD_JOIN + habit_card(st.msg_a);
+  return WORD_TELL[st.msg_b] + WORD_CARD_JOIN + habit_card(st.msg_a, st.msg_b);
 }
 
 export function habit_beat_line(st) {
-  return WORD_BEAT_SLEEP[st.msg_a];
+  return WORD_BEAT[st.msg_b][st.msg_a];
 }
 
 export function habit_lost_line() {
@@ -36,7 +37,7 @@ export function habit_lost_line() {
 // What a note says it gave: the word of the one thing given (the reference's roomWord: for the sleep habit where she goes is the card's
 // "where she goes at first light"), else the shape of her, which a far note never claims more than.
 function note_said(gives, hab) {
-  if (gives === 0) return hab === HAB_SLEEP ? WORD_NOTE_SHAPE_SLEEP : WORD_NOTE_SHAPE_STILL;
+  if (gives === 0) return WORD_SHAPE[hab];
   if (gives === GOT_PLACE && hab === HAB_SLEEP) return WORD_WANT_SLEEP[2];
   return WORD_NOTE_GAVE[gives === GOT_COAT ? 0 : gives === GOT_FACE ? 1 : 2];
 }
@@ -57,12 +58,17 @@ function note_tail(parts) {
 // its detail (data/log.mjs LOG_NOTE_*); what it gave is what its range gives: where she goes from far, her coat from mid.
 export function habit_log_line(name, detail) {
   const bits = detail - 1;
-  const hab = (bits & LOG_NOTE_SLEEP) !== 0 ? HAB_SLEEP : HAB_NONE;
+  const hab = log_note_habit(bits);
   const mid = (bits & LOG_NOTE_MID) !== 0;
   const gives = (bits & LOG_NOTE_GAVE) === 0 ? 0 : mid ? GOT_COAT : GOT_PLACE;
   const range = WORD_NOTE_RANGE[mid ? RANGE_MID : RANGE_FAR];
-  const does = hab === HAB_SLEEP ? WORD_NAME_SLEEP : WORD_NOTE_STILL;
-  return name + WORD_LOG_NOTE[0] + does + WORD_LOG_NOTE[1] + range + WORD_LOG_NOTE[2] + note_said(gives, hab) + WORD_LOG_NOTE[3];
+  return name + WORD_LOG_NOTE[0] + WORD_NAME[hab] + WORD_LOG_NOTE[1] + range + WORD_LOG_NOTE[2] + note_said(gives, hab) + WORD_LOG_NOTE[3];
+}
+
+// The habit a Log row's detail says (data/log.mjs LOG_NOTE_*): sleep, shake, or a plain sight.
+function log_note_habit(bits) {
+  if ((bits & LOG_NOTE_SLEEP) !== 0) return HAB_SLEEP;
+  return (bits & LOG_NOTE_SHAKE) !== 0 ? HAB_SHAKE : HAB_NONE;
 }
 
 export function near_log_line(name) {
@@ -78,7 +84,7 @@ export function find_log_line(name, item) {
 export function habit_note_line(status) {
   const parts = status.msg_b;
   const hab = (parts >> NOTE_B_HAB) & 3;
-  const does = ((parts >> NOTE_B_ASLEEP) & 1) === 1 ? WORD_NOTE_ASLEEP : hab === HAB_SLEEP ? WORD_NAME_SLEEP : WORD_NOTE_STILL;
+  const does = ((parts >> NOTE_B_ASLEEP) & 1) === 1 ? WORD_NOTE_ASLEEP : WORD_NAME[hab];
   const said = note_said((parts >> NOTE_B_GIVES) & 7, hab);
   return loika_name(status.names, status.msg_a) + WORD_CARD_JOIN + does + WORD_CARD_JOIN + WORD_NOTE_RANGE[(parts >> NOTE_B_RANGE) & 3] +
     WORD_CARD_JOIN + said + note_tail(parts);

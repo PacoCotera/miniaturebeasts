@@ -5,7 +5,7 @@ import { game_new } from './game.mjs';
 import {
   weather_new, weather_clear, weather_band_set, weather_band_move, weather_band_gone, weather_bank_set, weather_mark, weather_marks_clear, weather_trip_set, weather_set_anchor,
 } from './weather.mjs';
-import { weather_band_read, weather_band_covers } from './weather.mjs';
+import { weather_band_read, weather_band_covers, weather_off, weather_rain_ends_in } from './weather.mjs';
 import { weather_covers, weather_lull, weather_rain, weather_peak, weather_level, weather_in_bank, weather_bank_near, weather_bank_active } from './weather.mjs';
 
 test('the game record holds a weather record with no band and no bank', () => {
@@ -92,6 +92,28 @@ test('the bank is active from its action and a cell is in it by its centre', () 
   assert.equal(weather_in_bank(w, 14, 5 * 16 + 8), 0);   // 3 columns off: over the radius 2.4
   assert.equal(weather_bank_near(w, 14, 5 * 16 + 8), 1); // a cell of the 5 x 5 round it is in the bank
   assert.equal(weather_bank_near(w, 14, 5 * 16 + 13), 0);
+});
+
+test('the rain ends in as many actions as the band\'s core takes to pass the column: a crawl while it covers it, else its speed', () => {
+  const w = weather_new();
+  weather_band_set(w, 8.4, 1, 0);   // the column 8's centre is 1.4 from the core: 8.6 is 1.6
+  assert.equal(weather_rain_ends_in(w, 8, 4), 1);
+  weather_band_set(w, 7.4, 1, 0);   // six crawls of 0.2 to 8.6
+  assert.equal(weather_rain_ends_in(w, 8, 6), 6);
+  assert.equal(weather_rain_ends_in(w, 8, 5), 0, 'not within five');
+  weather_band_set(w, 9.6, -1, 0);   // its core is 2.6 from the column's centre: not over it now
+  assert.equal(weather_rain_ends_in(w, 8, 4), 0);
+  weather_band_set(w, 7.7, -1, 0);   // going west, its core 0.7 from the centre: it passes before twelve actions
+  assert.ok(weather_rain_ends_in(w, 8, 12) > 0);
+  assert.equal(weather_rain_ends_in(weather_new(), 8, 4), 0, 'no band');
+});
+
+test('how far the column is from the core: 99 with no band', () => {
+  const w = weather_new();
+  assert.equal(weather_off(w, 8), 99);
+  weather_band_set(w, 7, 1, 0);
+  assert.equal(weather_off(w, 8), 0);
+  assert.equal(weather_off(w, 10), 2);
 });
 
 test('clear forgets the expedition but keeps the anchor and the marks (the turn spends them); the flag has its writer', () => {
