@@ -15,14 +15,17 @@ export function note_context(build, game, screen) {
     builtAt: build.built,
     device: screen.touch ? 'touch' : 'pointer',
     layout: { phone: screen.w < 600, w: screen.w, h: screen.h },
-    companion: { place: 'cell ' + game.cell, patch: game.cell, tile: game.x + ',' + game.y, phase: game.phase, replay: { save: game.save } },
+    companion: {
+      place: 'cell ' + game.cell, patch: game.cell, tile: game.x + ',' + game.y, phase: game.phase, replay: { save: game.save }
+    },
   };
 }
 
 // The words "Sent with it" shows, in plain values.
 export function note_sent_with(context) {
   const c = context.companion;
-  return ['build ' + context.build, c.place, 'tile ' + c.tile, (context.layout.phone ? 'phone ' : 'laptop ') + context.layout.w + ' × ' + context.layout.h].join(' · ');
+  const screen = (context.layout.phone ? 'phone ' : 'laptop ') + context.layout.w + ' × ' + context.layout.h;
+  return ['build ' + context.build, c.place, 'tile ' + c.tile, screen].join(' · ');
 }
 
 // The text "Copy playtest notes" puts on the clipboard: what the page knows, then his words.

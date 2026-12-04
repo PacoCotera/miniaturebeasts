@@ -436,8 +436,7 @@ async function game_start() {
   boot_game_on();
   play.ready = 1;
   land_ahead();
-  // the switch, the Dock control and, where it is served, the Station; the save text is what a note carries for replay
-  await page_boot(play, on_key, game_changed, () => codec_write(play.rec));
+  await page_boot(play, on_key, game_changed, () => codec_write(play.rec));   // the switch, the Dock, the Station; the save text goes in a note
   await tests_open();
   platform_ready();
 }
