@@ -19,9 +19,9 @@
   }
  },
  "tools": {
-  "long_lines": 733,
+  "long_lines": 729,
   "params_over_5": 19,
-  "one_letter_names": 1794,
+  "one_letter_names": 5,
   "complexity": {
    "count": 59,
    "offenders": [
