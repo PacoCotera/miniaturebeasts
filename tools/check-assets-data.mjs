@@ -97,27 +97,26 @@ function list_failures(rows, floor) {
   return { failures, drop };
 }
 
-// Whether `path` is a file of the old game's repository at its pinned commit; null where the repository is not here.
-function in_game(game_dir, commit, path) {
+// The files of the old game's repository at its pinned commit (one listing, not a call a file), as a Set; null where the repository is
+// not here or the listing fails.
+function game_files(game_dir, commit) {
   if (!existsSync(join(game_dir, '.git'))) return null;
   try {
-    execFileSync('git', ['-C', game_dir, 'cat-file', '-e', commit + ':' + path], { stdio: 'ignore' });
-    return true;
-  } catch { return false; }
+    const listing = execFileSync('git', ['-C', game_dir, 'ls-tree', '-r', '--name-only', commit], { encoding: 'utf8', maxBuffer: 1 << 28 });
+    return new Set(listing.split('\n'));
+  } catch { return null; }
 }
 
 // The `path` of each row of origin game, found at the pin: { failures, checked } (checked is 0 where the repository is not here).
 function origin_failures(rows, origins, game_dir) {
-  const failures = [];
-  let checked = 0;
+  const files = origins.game === undefined ? null : game_files(game_dir, origins.game.commit);
   const pairs = rows.filter((row) => row.origin === 'game').flatMap((row) => paths_of(row).map((path) => ({ name: row.name, path })));
-  for (const { name, path } of pairs) {
-    const found = origins.game === undefined ? null : in_game(game_dir, origins.game.commit, path);
-    if (found === null) continue;
-    checked += 1;
-    if (!found) failures.push(name + ': `path` ' + path + ' is not a file of the old game at ' + origins.game.commit.slice(0, 7) + HOW);
-  }
-  return { failures, checked };
+  if (files === null) return { failures: [], checked: 0 };
+  const lost = pairs.filter(({ path }) => !files.has(path));
+  const failures = lost.map(({ name, path }) => {
+    return name + ': `path` ' + path + ' is not a file of the old game at ' + origins.game.commit.slice(0, 7) + HOW;
+  });
+  return { failures, checked: pairs.length };
 }
 
 // The failures and counts of row 27 under `root`; `floor` is the floor file's text, `game_dir` the old game's repository.
