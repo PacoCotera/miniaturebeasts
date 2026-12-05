@@ -54,6 +54,15 @@ test('a tile with something standing on it is not stepped on', () => {
   assert.deepEqual(at(s), [5, 4]);   // (6,5) is taken: the next nearest are (5,4) and (5,6) at 5; the first of them
 });
 
+test('her routine step in a wait moves her last sighting with her: the tile she left in sight is not left on the map (internal issue 201)', () => {
+  const s = scene(9);
+  s.g.her.seen_cell[ID] = s.g.cell;
+  s.g.her.seen_tile[ID] = 5 * 256 + 5;          // she was seen standing here
+  wait_light(s.g, s.lv, null);                  // and steps to (6,5), after the turn's naming of what is in sight
+  assert.deepEqual(at(s), [6, 5]);
+  assert.equal(s.g.her.seen_tile[ID], 5 * 256 + 6, 'her last sighting is the tile she stands on now');
+});
+
 test('a creature that hides, or plays a habit, takes no routine step', () => {
   const hid = scene(9, 1);
   wait_light(hid.g, hid.lv, null);

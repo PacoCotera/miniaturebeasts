@@ -46,13 +46,29 @@ function forget_gone(game) {
   }
 }
 
+// The reference's nameSeen: creature `i` is on the screen (not `away`) and in sight.
+function in_sight(game, pl, i) {
+  return sight_on_screen(game, pl.cr_x[i], pl.cr_y[i]) === 1 && sight_reaches(game, pl.cr_x[i], pl.cr_y[i]) === 1;
+}
+
+// A creature that took a step after the turn's naming (a wait's routine step) is noted where she stands now, so her last sighting is not
+// the tile she has just left. Naming her waits for the next turn, as in the reference.
+export function feed_note_stepped(game) {
+  const pl = game_here(game);
+  for (let i = 0; i < pl.cr_n; i++) {
+    if (in_sight(game, pl, i) && (SP_FLAGS[pl.cr_sp[i]] & SPF_ROUTINE) !== 0 && pl.cr_hide[i] === 0) {
+      her_seen_put(game.her, pl.cr_id[i], game.cell, game.days, pl.cr_y[i] * 256 + pl.cr_x[i]);
+    }
+  }
+  forget_gone(game);
+}
+
 // Every creature of the place in sight is named, if she is not yet, and is noted as seen here, now: in the order of the place's list.
 // A sighting the explorer can see she has left is dropped after it (forget_gone).
 export function feed_name_sight(game, realm) {
   const pl = game_here(game);
   for (let i = 0; i < pl.cr_n; i++) {
-    // the reference's nameSeen: on the screen (not `away`) and in sight
-    if (!sight_on_screen(game, pl.cr_x[i], pl.cr_y[i]) || !sight_reaches(game, pl.cr_x[i], pl.cr_y[i])) continue;
+    if (!in_sight(game, pl, i)) continue;
     trip_met_add(game.trip, pl.cr_sp[i]);   // the walk has met her kind (the crate says which kinds)
     // one that keeps no routine is not named or noted here (the next species jobs)
     if ((SP_FLAGS[pl.cr_sp[i]] & SPF_ROUTINE) === 0) continue;

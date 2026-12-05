@@ -14,6 +14,7 @@ import { game_cr_move } from '../state/creature-turn.mjs';
 import { day_spend } from './day.mjs';
 import { act_mark, act_turn } from './act-turn.mjs';
 import { sight_reaches } from './sight.mjs';
+import { feed_note_stepped } from './feed.mjs';
 import { stand_on, stand_ground, STAND_LOIKA } from './stand.mjs';
 import { wait_words_before, wait_words_diff, wait_words_pack } from './wait-words.mjs';
 
@@ -113,6 +114,7 @@ function wait_step(game, lv) {
   const way = step_way(game, lv, place, i);
   if (way < 0) return;
   game_cr_move(game, i, place.cr_x[i] + DIR_DX[way], place.cr_y[i] + DIR_DY[way], DIR_DX[way]);
+  feed_note_stepped(game);
 }
 
 // One wait. places: the places he may walk to (null: the one place alone); offered: the id of the creature being offered fruit while he
