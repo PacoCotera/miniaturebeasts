@@ -866,6 +866,7 @@ function windowOf(S, X, Y) {
     for (const a of anchors) { const fx = a[0] - gx0, fy = a[1] - gy0; if (a[0] >= cx * CW && a[0] < cx * CW + CW && a[1] >= cy * CH && a[1] < cy * CH + CH) continue; if (fx < 1 || fy < 1 || fx >= W - 3 || fy >= H - 3) continue; paint(fx, fy, true); routeBox(fx, fy, ox + lx(a), oy + ly(a)); }
   }
   snap('trail'); if (stg) stg('trails+gates');
+  const trailT = t.slice();   // the land as the trails left it (bug 161): which ford tiles a trail ran to, read by extendTrails
   // the set's pairs are all opaque (Rule 1.2-1.3): every 2 x 2 block holds at most two terrains and they must be a pair; the lesser gives way to grass. The 2 x 2 rule alternates
   // with the legal pass (Rule 1.9), and no one-row gully stays under a raised edge. The gates (openGates) are cut once the land has settled, and it settles again round them.
   const wuTile = new Set(); for (const a of wayups) for (let y = a.y; y < a.y + a.h; y++) for (let x = a.x; x < a.x + a.w; x++) { const wx = x - gx0, wy = y - gy0; if (wx >= 0 && wy >= 0 && wx < W && wy < H) wuTile.add(wy * W + wx); }
@@ -1086,7 +1087,47 @@ function windowOf(S, X, Y) {
       }
     }
   }
-  return { t, W, H, gx0, gy0, wayups, gaps, falls: fallsSlots, banks, top: topLayer };
+  return { t, W, H, gx0, gy0, wayups, gaps, falls: fallsSlots, banks, top: topLayer, trailT, recipe, pathTop };
+}
+
+// ---- owner bug 161: a trail that runs to a ford goes on to one grass tile off it ----
+// The settle step gives up the last cells of a trail beside a ford, so the trail stops 2 or more tiles short. This runs AFTER the decor: the decor reads the settled land (cellTerrain, untouched), so what stands
+// on it (props, flecks, reeds) is exactly what it was; the tiles laid here are on the drawn land only (cellExt, which the bake reads), and none is laid on a tile that holds one. From each ford tile a trail ran to, the
+// nearest path tile within FREACH (a king's step) that is 3 or more tiles from it is run on in a straight line toward the ford, at the width the trail has 3 tiles back from that end (1 or 2, never more), a column
+// at a time on grass only, until one grass tile off the ford. It stops before a tile that is not grass, holds a prop, touches a ford, or whose 2 x 2 blocks the set cannot draw.
+const FREACH = 10;
+function extendTrails(win, propAt) {
+  const { W, H, trailT } = win, N = W * H, t = win.t.slice(); let laidN = 0;
+  const fordK = []; for (let k = 0; k < N; k++) if (t[k] === TV.FORD) fordK.push(k);
+  if (!fordK.length) return null;
+  const cheb = (a, b) => Math.max(Math.abs((a % W) - (b % W)), Math.abs(((a / W) | 0) - ((b / W) | 0)));
+  const nearFord = k => fordK.some(f => cheb(f, k) <= 1);
+  const okAround = k => { const x = k % W, y = (k / W) | 0; for (let oy = -1; oy <= 0; oy++) for (let ox = -1; ox <= 0; ox++) { const a = x + ox, b = y + oy; if (a < 0 || b < 0 || a + 1 >= W || b + 1 >= H) continue; const j = b * W + a; if (!blockOk([t[j], t[j + 1], t[j + W], t[j + W + 1]])) return false; } return true; };
+  for (const f of fordK) {
+    if (![1, -1, W, -W].some(d => trailT[f + d] === TV.PATH)) continue;   // a ford tile a trail ran to
+    const fx = f % W, fy = (f / W) | 0; let p = -1, pd = 99, pe = 0;
+    for (let k = 0; k < N; k++) { if (t[k] !== TV.PATH) continue; const d = cheb(f, k); if (d > FREACH) continue; const e = Math.hypot((k % W) - fx, ((k / W) | 0) - fy); if (d < pd || (d === pd && e < pe)) { p = k; pd = d; pe = e; } }
+    if (p < 0 || pd <= 2) continue;   // none near, or already within one grass tile
+    const px = p % W, py = (p / W) | 0, ddx = fx - px, ddy = fy - py, horiz = Math.abs(ddx) >= Math.abs(ddy), sgn = Math.sign(horiz ? ddx : ddy), span = Math.abs(horiz ? ddx : ddy);
+    const lat = q => horiz ? ((q / W) | 0) : q % W, mainOf = q => horiz ? q % W : ((q / W) | 0), at = (m, l) => horiz ? l * W + m : m * W + l, latMax = horiz ? H : W, mainMax = horiz ? W : H;
+    // the trail's width 3 tiles back from its end: the run of path across the line there (the end's own column when the trail is shorter), 2 at most
+    const across = (m, l) => { if (m < 0 || m >= mainMax || l < 0 || l >= latMax || t[at(m, l)] !== TV.PATH) return 0; let n = 1; for (let q = l - 1; q >= 0 && t[at(m, q)] === TV.PATH && n < 3; q--) n++; for (let q = l + 1; q < latMax && t[at(m, q)] === TV.PATH && n < 3; q++) n++; return n; };
+    const back = across(mainOf(p) - 3 * sgn, lat(p)), width = Math.min(back || across(mainOf(p), lat(p)) || 1, 2);
+    const l0 = width === 2 && t[at(mainOf(p), lat(p) - 1)] === TV.PATH && t[at(mainOf(p), lat(p) + 1)] !== TV.PATH ? lat(p) - 1 : lat(p);   // the second tile lies on the side the path has
+    for (let n = 1; n <= span; n++) {
+      const m = mainOf(p) + n * sgn, cells = [];
+      if (m < 2 || m >= mainMax - 2 || l0 < 2 || l0 + width > latMax - 2) break;   // keep off the window's edge
+      for (let l = l0; l < l0 + width; l++) cells.push(at(m, l));
+      if (cells.some(nearFord)) break;   // the line has come to the ford's edge
+      if (cells.some(k => t[k] !== TV.GRASS && t[k] !== TV.PATH)) break;   // water, thicket, cliff or other ground in the way
+      if (cells.some(k => t[k] === TV.GRASS && propAt(k))) break;   // a prop stands there: stop before it
+      const mine = cells.filter(k => t[k] === TV.GRASS); for (const k of mine) t[k] = TV.PATH;
+      if (!mine.every(okAround)) { for (const k of mine) t[k] = TV.GRASS; break; }   // the line stops at the last column the set can draw
+      laidN += mine.length;
+      if (cells.some(k => fordK.some(g => cheb(g, k) <= 2))) break;   // one grass tile off the ford: arrived
+    }
+  }
+  return laidN ? t : null;
 }
 
 // ---- the ground under raised land (amendment L): a raised tile's top is the biome's recipe ground there ----
@@ -1140,7 +1181,33 @@ export function cellTerrain(seed, X, Y) {
   const banks = win.banks.filter(a => a.x + 3 > x0 && a.x - 1 < x0 + w && a.y + 5 > y0 && a.y < y0 + h).map(a => ({ x: a.x, y: a.y, w: a.w, h: a.h }));   // in world tiles (the page's, never the bake's)
   const out = { x0, y0, w, h, terrain, top, wayups, falls, banks, land: { m: LAND_M, w: lw, h: lh, raised } };
   if (CELLS.size > 4000) CELLS.clear();
-  CELLS.set(key, out); return out;
+  CELLS.set(key, out); WINS.set(key, win); if (WINS.size > 8) WINS.delete(WINS.keys().next().value); return out;
+}
+// the cell as it is DRAWN (bug 161): cellTerrain's land with the trails run on to the fords (extendTrails), the tops made again over it. The decor, the holds and everything else that reads the land read cellTerrain, so
+// they are what they were; only the picture (cellIR, windowIR) reads this. A cell with no ford a trail ran to is cellTerrain itself.
+const EXT = new Map(), WINS = new Map();
+export function cellExt(seed, X, Y) {
+  const key = seed + ':' + X + ',' + Y, hit = EXT.get(key); if (hit) return hit;
+  const base = cellTerrain(seed, X, Y); let out = base;
+  const win = WINS.get(key) || windowOf(ctxOf(seed), X, Y);
+  let blocked = null;   // the tiles that hold a prop, a fleck or a reed bed, read from the decor on the first tile asked
+  const propAt = k => {
+    if (!blocked) {
+      blocked = new Set(); const D = decorOf(seed), x0 = win.gx0, y0 = win.gy0, x1 = x0 + win.W - 1, y1 = y0 + win.H - 1, add = (x, y) => { if (x >= x0 && y >= y0 && x <= x1 && y <= y1) blocked.add((y - y0) * win.W + x - x0); };
+      for (const p of D.propsIn(x0, y0, x1, y1)) { const fp = D.footprint(p); add(p.x, p.y); for (const [a, b] of fp) add(a, b); }
+      for (const d of D.decalsIn(x0, y0, x1, y1)) add(d.x, d.y);
+      for (const c of D.reedClumpsIn(x0, y0, x1, y1)) add(c.tx, c.ty);
+    }
+    return blocked.has(k);
+  };
+  const t = extendTrails(win, propAt);
+  if (t) {
+    const topLayer = topsOf(t, win.recipe, win.W, win.H, win.pathTop), w = CW + 2, h = CH + 2, terrain = new Uint8Array(w * h), top = new Uint8Array(w * h), ox = HX * CW - 1, oy = HY * CH - 1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { terrain[y * w + x] = t[(oy + y) * win.W + ox + x]; top[y * w + x] = topLayer[(oy + y) * win.W + ox + x]; }
+    out = { ...base, terrain, top };
+  }
+  if (EXT.size > 4000) EXT.clear();
+  EXT.set(key, out); return out;
 }
 
 // grass tone (terrain layers, ground patches of Rule 1.6): the lipless tone layer over plain grass, in patches of a few tiles from a noise field at world position (about 3 to 8 tiles a patch), never a per-tile repeat. A tile carries tone only when
@@ -1270,14 +1337,14 @@ function bareTiles(seed, X, Y) {
 }
 // One cell for the bake: terrain with its one-tile apron.
 export function cellIR(seed, X, Y, v) {
-  const c = cellTerrain(seed, X, Y);
+  const c = cellExt(seed, X, Y);
   return irOf(seed, `g7-${X}-${Y}`, c.x0, c.y0, c.w, c.h, c.terrain, c.wayups.map(a => ({ x: a.x - c.x0, y: a.y - c.y0, w: a.w, h: a.h })), [X, Y], c.top, v, c.land, c.falls.map(f => ({ x: f.x - c.x0, y: f.y - c.y0, w: f.w, h: f.h })), c.banks.map(a => ({ x: a.x - c.x0, y: a.y - c.y0, w: a.w, h: a.h })));
 }
 // A block of nx x ny cells as one picture (for the goldens): each cell's own tiles, side by side, with no apron. Equal to baking each cell with its apron.
 export function windowIR(seed, X0, Y0, nx, ny) {
   const w = nx * CW, h = ny * CH, terrain = new Uint8Array(w * h), top = new Uint8Array(w * h), x0 = X0 * CW, y0 = Y0 * CH, seen = new Set(), wayups = [];
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-    const c = cellTerrain(seed, X0 + i, Y0 + j);
+    const c = cellExt(seed, X0 + i, Y0 + j);
     for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) { terrain[(j * CH + y) * w + i * CW + x] = c.terrain[(y + 1) * c.w + x + 1]; top[(j * CH + y) * w + i * CW + x] = c.top[(y + 1) * c.w + x + 1]; }
     for (const a of c.wayups) { const k = a.x + ',' + a.y; if (!seen.has(k)) { seen.add(k); wayups.push({ x: a.x - x0, y: a.y - y0, w: a.w, h: a.h }); } }
   }
