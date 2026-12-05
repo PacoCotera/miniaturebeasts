@@ -19,8 +19,8 @@ test('the state starts at All marks and the hold walks the four states and retur
   assert.equal(map_layers(), MAP_SHOW[0], 'back to All marks');
 });
 
-test('MAP_SHOW is All marks, Mibis, Finds, Land only', () => {
-  assert.deepEqual(MAP_SHOW, [7, 1, 2, 0]);
+test('MAP_SHOW is All marks, Mibis, Finds, Trail, Land only', () => {
+  assert.deepEqual(MAP_SHOW, [3, 1, 2, 4, 0]);
 });
 
 test('opening the map keeps the state he left; the draw is asked the same bits', () => {

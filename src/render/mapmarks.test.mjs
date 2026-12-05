@@ -184,7 +184,7 @@ test('the trodden line is a dot on each trodden tile that falls on the size\'s l
   game_trod_put(game, FLAG, 9, 23);   // land x + land y = 472 + 32: a multiple of 4, of 12 and of 3
   game_trod_put(game, FLAG, 10, 23);  // 505: on no lattice
   for (const size of [MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SIZE_CLOSE]) {
-    const view = draw(game, size);
+    const view = draw(game, size, MAP_SHOW[3]);
     const [x, y] = tile_middle(size, 0, 9, 23);
     assert.equal(at(view, x, y), dot(size), 'size ' + size);
     const side = size === MAP_SIZE_CLOSE ? 40 : 20;
@@ -196,7 +196,7 @@ test('the dots keep one lattice across a place\'s shared side: a tile of the nex
   const game = game_make();
   game_trod_put(game, LM_CELL, 5, 27);   // land x 9 * 24 + 5, land y 10 * 28 + 27: 221 + 307 = 528, a multiple of 12
   game_trod_put(game, LM_CELL, 6, 27);
-  const view = draw(game, MAP_SIZE_WHOLE);
+  const view = draw(game, MAP_SIZE_WHOLE, MAP_SHOW[3]);
   const [x, y] = tile_middle(MAP_SIZE_WHOLE, 1, 5, 27);
   assert.equal(at(view, x, y), colour_of(MAPPIECE_TRODDEN_20));
   assert.equal(count(view, colour_of(MAPPIECE_TRODDEN_20)), 400);
@@ -252,12 +252,13 @@ test('a state draws no row of the groups it leaves off and every row of group 0,
   assert.deepEqual(drawn(MAP_SHOW[0]), [1, 1, 1, 1, 1], 'All marks');
   assert.deepEqual(drawn(MAP_SHOW[1]), [1, 1, 1, 0, 1], 'Mibis: tracks and her, not the pod');
   assert.deepEqual(drawn(MAP_SHOW[2]), [1, 1, 0, 1, 0], 'Finds: the pod only');
-  assert.deepEqual(drawn(MAP_SHOW[3]), [1, 1, 0, 0, 0], 'Land only: the flag and the skull stay');
+  assert.deepEqual(drawn(MAP_SHOW[3]), [1, 1, 0, 0, 0], 'Trail: the flag and the skull stay, no Mibis or finds');
+  assert.deepEqual(drawn(MAP_SHOW[4]), [1, 1, 0, 0, 0], 'Land only: the flag and the skull stay');
 });
 
-test('the trodden line is drawn in All marks only', () => {
+test('the trodden line is drawn in the Trail state only', () => {
   const game = game_make();
   game_trod_put(game, LM_CELL, 5, 27);
   const dots = (layers) => count(draw(game, MAP_SIZE_WHOLE, layers), colour_of(MAPPIECE_TRODDEN_20));
-  assert.deepEqual(MAP_SHOW.map(dots), [400, 0, 0, 0]);
+  assert.deepEqual(MAP_SHOW.map(dots), [0, 0, 0, 400, 0]);
 });

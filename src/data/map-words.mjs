@@ -5,9 +5,9 @@ export const WORD_MAP_CLOSE = 'Leave';                // what back does on the m
 export const WORD_MAP_CALL_WHOLE = 'Call · whole land';
 export const WORD_MAP_CALL_CLOSER = 'Call · your reach';
 
-// The layers' words: STAND-INS until the editor rules (rewrite-map-layers-2). The four states of Call's hold, in the order MAP_SHOW has
+// The layers' words: STAND-INS until the editor rules (rewrite-map-layers-2). The five states of Call's hold, in the order MAP_SHOW has
 // them (data/map.mjs), and the hint of the key, long and short.
-export const WORD_LAYER_STATE = ['All marks', 'Mibis', 'Finds', 'Land only'];
+export const WORD_LAYER_STATE = ['All marks', 'Mibis', 'Finds', 'Trail', 'Land only'];
 export const WORD_LAYER_HOLD = 'hold Call · layers';
 export const WORD_LAYER_HOLD_SHORT = 'hold · layers';
 

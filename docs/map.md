@@ -424,9 +424,9 @@ Every mark belongs to one group. The map itself is never switched.
 | Finds | Fruit, pods and energy he knows of and has not taken; a pod he left | 3 | step 3's "things known and not taken" | none new |
 | Trail | The trodden line | 3 | step 3's field | none new |
 
-**The states, one cycle:** All marks (Mibis, Finds and Trail) → Mibis → Finds → Land only → All marks. The map opens at All marks the first time; after that it opens at the state he left it in, for as long as the page lives. The state is the screen's: one byte in `ui/map.mjs`, not saved (the save keeps no screen).
+**The states, one cycle:** All marks (Mibis and Finds) → Mibis → Finds → Trail (the dots, the land, the flag, him) → Land only → All marks. The map opens at All marks the first time; after that it opens at the state he left it in, for as long as the page lives. The state is the screen's: one byte in `ui/map.mjs`, not saved (the save keeps no screen).
 
-The table is data: `LAYER_MIBIS = 1`, `LAYER_FINDS = 2`, `LAYER_TRAIL = 4`, and `MAP_SHOW = [7, 1, 2, 0]` in `data/map.mjs`. Each row of the marks' table names its group; the drawer skips a row whose group is off. No mark is tested by name.
+The table is data: `LAYER_MIBIS = 1`, `LAYER_FINDS = 2`, `LAYER_TRAIL = 4`, and `MAP_SHOW = [3, 1, 2, 4, 0]` in `data/map.mjs`. Each row of the marks' table names its group; the drawer skips a row whose group is off. No mark is tested by name.
 
 **Why the storm, gates and landmarks are not layers:** the storm is a danger and must not be switched away; a gate or a landmark is part of the land he has learned, like the river. The trodden line is switchable because it runs across everything else.
 
@@ -435,7 +435,7 @@ The table is data: `LAYER_MIBIS = 1`, `LAYER_FINDS = 2`, `LAYER_TRAIL = 4`, and 
 - **Holding Call steps to the next state, once a hold.** A tap of Call stays what it is (the size on the menu's Map; the call next door on the set-out's reach view). Back closes. The pad and the check button stay free for the cursor (step 3) and the target (step 4).
 - It is the hold the field already has (`PEEK_MS`, `hold_can` and `hold_set` in `main.mjs`): on the map the hold is free today, so no key changes its meaning. While a hold can begin, a tap fires on release, as in the field.
 - The same hold on the three screens that draw the map: the start map, the set-out's reach view, the menu's Map.
-- **The bottom line** names the state, then the keys: `<state> · <the editor's words for what Call does> · hold Call · layers`, with shorter forms for a narrow line (`ui/screen.mjs` already picks the longest that fits). Stand-in words, the editor's to rule: "All marks", "Mibis", "Finds", "Land only", "hold Call · layers", "hold · layers".
+- **The bottom line** names the state, then the keys: `<state> · <the editor's words for what Call does> · hold Call · layers`, with shorter forms for a narrow line (`ui/screen.mjs` already picks the longest that fits). Stand-in words, the editor's to rule: "All marks", "Mibis", "Finds", "Trail", "Land only", "hold Call · layers", "hold · layers".
 
 ### The mibis' layer
 
