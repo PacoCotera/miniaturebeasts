@@ -866,6 +866,7 @@ function windowOf(S, X, Y) {
     for (const a of anchors) { const fx = a[0] - gx0, fy = a[1] - gy0; if (a[0] >= cx * CW && a[0] < cx * CW + CW && a[1] >= cy * CH && a[1] < cy * CH + CH) continue; if (fx < 1 || fy < 1 || fx >= W - 3 || fy >= H - 3) continue; paint(fx, fy, true); routeBox(fx, fy, ox + lx(a), oy + ly(a)); }
   }
   snap('trail'); if (stg) stg('trails+gates');
+  const trailT = t.slice();   // the land as the trails left it: the settle step below shortens a trail that meets a ford (bug 161), and the pass after the fords gives those cells back
   // the set's pairs are all opaque (Rule 1.2-1.3): every 2 x 2 block holds at most two terrains and they must be a pair; the lesser gives way to grass. The 2 x 2 rule alternates
   // with the legal pass (Rule 1.9), and no one-row gully stays under a raised edge. The gates (openGates) are cut once the land has settled, and it settles again round them.
   const wuTile = new Set(); for (const a of wayups) for (let y = a.y; y < a.y + a.h; y++) for (let x = a.x; x < a.x + a.w; x++) { const wx = x - gx0, wy = y - gy0; if (wx >= 0 && wy >= 0 && wx < W && wy < H) wuTile.add(wy * W + wx); }
@@ -1053,6 +1054,23 @@ function windowOf(S, X, Y) {
       if (to === v) continue;
       t[i] = to; if (!okAt(i)) t[i] = v;
     } }
+  // owner bug 161 (general rule): a trail that runs to a ford continues to one grass tile off it. The settle step (path meets grass only) gives up the last cells of a trail beside a ford, and the fade the rest, so
+  // the trail stopped 2 or more tiles short. On the settled land with the fords laid, the cells the trail had at the trail stage that lie within reach of a ford and 2 or more tiles (a king's step) from every ford
+  // are laid as path again, grown only from path that is there, so the trail stays one piece; a cell that would make a 2 x 2 block the set cannot draw, or lies on raised land, is not laid. The path never meets the ford.
+  { const FREACH = 10, fordK = []; for (let k = 0; k < N; k++) if (t[k] === TV.FORD) fordK.push(k);
+    const near = new Set(), cheb = new Uint8Array(N);   // cells within FREACH of a ford that the trail touched at the trail stage; cells within 1 of any ford
+    for (const k of fordK) { const fx = k % W, fy = (k / W) | 0; let touched = false;
+      for (const d of [1, -1, W, -W]) if (trailT[k + d] === TV.PATH) touched = true;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X2 = fx + dx, Y2 = fy + dy; if (X2 >= 0 && Y2 >= 0 && X2 < W && Y2 < H) cheb[Y2 * W + X2] = 1; }
+      if (!touched) continue;
+      for (let dy = -FREACH; dy <= FREACH; dy++) for (let dx = -FREACH; dx <= FREACH; dx++) { const X2 = fx + dx, Y2 = fy + dy; if (X2 >= 2 && Y2 >= 2 && X2 < W - 2 && Y2 < H - 2) near.add(Y2 * W + X2); } }
+    if (near.size) {
+      const okAround = k => { const x = k % W, y = (k / W) | 0; for (let oy = -1; oy <= 0; oy++) for (let ox = -1; ox <= 0; ox++) { const a = x + ox, b = y + oy; if (a < 0 || b < 0 || a + 1 >= W || b + 1 >= H) continue; const j = b * W + a; if (!blockOk([t[j], t[j + 1], t[j + W], t[j + W + 1]])) return false; } return true; };
+      const cand = [...near].filter(k => trailT[k] === TV.PATH && t[k] === TV.GRASS && !cheb[k]).sort((p, q) => p - q);
+      for (let round = 0, grown = 1; grown && round < 2 * FREACH; round++) { grown = 0;
+        for (const k of cand) { if (t[k] !== TV.GRASS) continue;
+          if (![1, -1, W, -W].some(d => t[k + d] === TV.PATH)) continue;
+          t[k] = TV.PATH; if (okAround(k)) grown++; else t[k] = TV.GRASS; } } } }
   const topLayer = topsOf(t, recipe, W, H, pathTop); if (stg) stg('tops');
   // owner bug 161: a trail's dead end (the hub of a cell with one neighbour) runs on to the drawn edge of what it was cut back to. The generator cuts on cell data, but the water and the trees are drawn a few tiles
   // off the hub (and the passes above shave them), so on the settled land the end is run on, a brush at a time in the arm's direction, to the nearest water or thicket tile ahead of it within END_REACH tiles; a brush
