@@ -1,5 +1,6 @@
 // Makes the fifteen art packs of docs/art-format.md in baked/pack/, each from its manifest and the sources in assets/<pack>/ (the pieces:
-// docs/assets.md; docs/art-format.md, 'The writer and the sources'). The game fetches the packs only. The entry's number goes in the family's data/ file.
+// docs/assets.md; docs/art-format.md, 'The writer and the sources'). The game fetches the packs only.
+// The entry's number goes in the family's data/ file.
 // --check makes the packs again and compares them byte for byte with the ones in git (exit code 1 when one differs or is missing).
 // usage: node tools/art-pack.mjs [--check]
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
