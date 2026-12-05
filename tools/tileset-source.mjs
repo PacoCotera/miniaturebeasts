@@ -26,8 +26,8 @@ function kit_file(desk, file) {
 // The terrain of a picture of the set's folder named `fill-<terrain>.png` or `over-<terrain>.png`, or undefined.
 const terrain_of = (terrains, file) => terrains.find((one) => file === 'fill-' + one.id + '.png' || file === 'over-' + one.id + '.png');
 
-// The terrains whose fill or overlay picture is cut from the kit: terrain value -> the kit's file. A tile of a pair with one of them is
-// modified from that file.
+// The terrains whose fill or overlay picture is cut from the kit: terrain value -> the kit's file. A tile of a pair with one of them
+// is modified from that file.
 function kit_terrains(desk, terrains) {
   const found = new Map();
   for (const file of Object.keys(desk)) {
@@ -75,8 +75,8 @@ const sprite_row = (sprite, name, kit) => ({ name, kind: sprite.kind, group: spr
 const pair_row = (pair) => ({ lower: pair.lower, upper: pair.upper, mode: pair.mode, tiles: pair.tiles, fullVariants: pair.fullVariants,
   emptyVariants: pair.emptyVariants });
 
-// tileset.json: the palette, the light tables by name, the tiles and sprites with their names and licences, and the pairs the land
-// rules read.
+// tileset.json: the palette, the light tables by name, the tiles and sprites with their names and licences, and the pairs that the
+// land rules read.
 function tileset_json(ts, reference, desk, terrains) {
   const cut = tile_kits(ts, desk, terrains);
   const names = sprite_names(ts.sprites);
