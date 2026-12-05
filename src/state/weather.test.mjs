@@ -48,7 +48,7 @@ test('the map reads the band as { on, x, dir, heading }: its west edge as the ga
 test('the band keeps the reference doubles: five crawls from 3 are 4.000000000000001', () => {
   const w = weather_new();
   weather_band_set(w, 3, 1, 0);
-  for (let i = 0; i < 5; i++) weather_band_move(w, 0.2);
+  for (let i = 0; i < 5; i++) weather_band_move(w, 0.2, 1);
   assert.equal(w.d[0], 4.000000000000001);
   assert.equal(w.band_t, 5);
 });
@@ -64,13 +64,13 @@ test('rain, peak, lull and the level at a column', () => {
   assert.equal(weather_level(w, 3), 1);        // not covered, the band is the edge of the gap: approaching
   assert.equal(weather_level(w, 9), 1);        // past the band moving east: the gap 9 - 7 = 2 is under four
   assert.equal(weather_level(w, 12), 0);       // past it by more than four
-  w.band_t = 9;
+  w.band_t = 90;
   assert.equal(weather_lull(w), true);
   assert.equal(weather_rain(w, 5), false);
   assert.equal(weather_level(w, 5), 1);
-  w.band_t = 21;
+  w.band_t = 210;
   assert.equal(weather_lull(w), true);
-  w.band_t = 8;
+  w.band_t = 80;
   assert.equal(weather_lull(w), false);
 });
 
@@ -94,17 +94,18 @@ test('the bank is active from its action and a cell is in it by its centre', () 
   assert.equal(weather_bank_near(w, 14, 5 * 16 + 13), 0);
 });
 
-test('the rain ends in as many actions as the band\'s core takes to pass the column: a crawl while it covers it, else its speed', () => {
+test('the rain ends in as many light as the band\'s core takes to pass the column: a crawl while it covers it, else its speed', () => {
   const w = weather_new();
-  weather_band_set(w, 8.4, 1, 0);   // the column 8's centre is 1.4 from the core: 8.6 is 1.6
-  assert.equal(weather_rain_ends_in(w, 8, 4), 1);
-  weather_band_set(w, 7.4, 1, 0);   // six crawls of 0.2 to 8.6
-  assert.equal(weather_rain_ends_in(w, 8, 6), 6);
-  assert.equal(weather_rain_ends_in(w, 8, 5), 0, 'not within five');
+  weather_band_set(w, 8.4, 1, 0);   // the column 8's centre is 1.4 from the core: the rain ends at 1.5, five crawls of 0.024 on
+  assert.equal(weather_rain_ends_in(w, 8, 5), 5);
+  assert.equal(weather_rain_ends_in(w, 8, 4), 0, 'not within four');
+  weather_band_set(w, 7.4, 1, 0);   // 46 crawls to 8.504
+  assert.equal(weather_rain_ends_in(w, 8, 46), 46);
+  assert.equal(weather_rain_ends_in(w, 8, 45), 0, 'not within 45');
   weather_band_set(w, 9.6, -1, 0);   // its core is 2.6 from the column's centre: not over it now
   assert.equal(weather_rain_ends_in(w, 8, 4), 0);
-  weather_band_set(w, 7.7, -1, 0);   // going west, its core 0.7 from the centre: it passes before twelve actions
-  assert.ok(weather_rain_ends_in(w, 8, 12) > 0);
+  weather_band_set(w, 7.7, -1, 0);   // going west, its core 0.7 from the centre: it passes within 100 light
+  assert.ok(weather_rain_ends_in(w, 8, 100) > 0);
   assert.equal(weather_rain_ends_in(weather_new(), 8, 4), 0, 'no band');
 });
 

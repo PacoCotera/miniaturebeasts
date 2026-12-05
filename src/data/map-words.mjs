@@ -23,7 +23,7 @@ export const WORD_START_NOTE = 'storm start';   // the start map's title bar, ri
 // The start map's storm words for the cell under the cursor (the reference's START_TEXT), copied as the reference says them.
 export const WORD_STORM_IN = 'in the storm';
 export const WORD_STORM_BEHIND = 'storm moving away';
-export const WORD_STORM_ACTIONS = ['storm here in ', ' action', ' actions'];   // before the number, after it for one, after it for more
+export const WORD_STORM_LIGHT = ['storm here in ', ' light'];   // before the number, after it
 
 // The map card's words, the editor's, final (/home/mb/mb/editorial/game-words/map-card.md, bus 0065f716d4 and 4fa67f, 2026-12-03),
 // letter for letter. What the game fills stands before or after the piece as its comment says; the middle dot is the game's own.

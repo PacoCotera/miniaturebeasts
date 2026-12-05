@@ -4,8 +4,10 @@ import { MAP_W, MAP_H } from './expedition.mjs';
 
 // The band: one storm crossing the map.
 export const BAND_W = 3;                    // columns wide
-export const BAND_SPEED = 0.25;             // columns an action, away from the Probe
-export const BAND_CRAWL = 0.2;              // columns an action while it covers the Probe's column
+export const BAND_SPEED = 0.03;             // columns a light, away from the Probe: a crossing (10 light) moves it about as an action did
+export const BAND_CRAWL = 0.024;            // columns a light while it covers the Probe's column
+export const BAND_BEAT = 8;                 // the band's clock beats once in this many light: one flash and one strike roll a beat
+export const STORM_SHARE = 0.5;             // the share of expeditions that have a band (the first always does)
 export const BAND_FROM_WEST = MAP_W / 2;    // an anchor column this far east or beyond has the band start in the west, moving east
 export const BAND_LEAD = 3;                 // a start from the west: the west edge is this many columns plus the width upwind of the anchor's column
 export const BAND_LEAD_EAST = 4;            // a start from the east: the west edge is the anchor's column plus this
@@ -15,7 +17,7 @@ export const BAND_GONE_WEST = -1;           // east edge before this: gone
 export const DIR_EAST = 1;
 export const DIR_WEST = -1;
 
-// What the start map says of the storm at a cell (rules/weather.mjs weather_start_gap): a number of actions from 1 up, or one of these.
+// What the start map says of the storm at a cell (rules/weather.mjs weather_start_gap): a number of light from 1 up, or one of these.
 export const GAP_NONE = -3;                 // no storm to speak of
 export const GAP_IN = -2;                   // the cell is under the band
 export const GAP_BEHIND = -1;               // the band has passed the cell
@@ -23,8 +25,8 @@ export const GAP_BEHIND = -1;               // the band has passed the cell
 // Rain, the peak, the lull and the level at his column.
 export const RAIN_OFF = 1.5;                // rain while the column's centre is nearer than this to the band's centre
 export const PEAK_OFF = 0.65;               // the peak: nearer than this
-export const LULL_CLOCK = 12;               // the band's own clock goes round in this many actions ...
-export const LULL_FROM = 9;                 // ... and the last of them are a lull (three quiet out of twelve)
+export const LULL_CLOCK = 120;              // the band's own clock (light) goes round in this many light ...
+export const LULL_FROM = 90;                // ... and the last of them are a lull (30 quiet of every 120)
 export const LEVEL_NEAR = 4;                // level 1 while the band's leading edge is less than this many columns away
 export const LEVEL_PEAK = 3;                // the level at the peak
 export const LEVEL_RAIN = 2;                // the level in rain

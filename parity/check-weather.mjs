@@ -3,6 +3,10 @@
 // the flash's and the bank's lines of `advance` (index.html:1743-1767, ported here word for word over the reference's own hash, makeRng and stormFor) play beside rules/weather.mjs and day_spend. At
 // the set-out and after every action they must be equal bit for bit: the band's x, direction and clock, the level at his column, the flash's cell, the cells marked, the cells lit, the trip's flag, the bank's
 // centre and its start action. Output: one JSON line with counts and the first difference (a scenario and a field); exit 1 when anything differs.
+// RE-PINNED for the clock-paced storm (rewrite-storm-pace-1, docs/differences.md): the reference's advance is ported with the new pace, not the
+// reference's own: the band moves 0.03 columns a light (0.024 over him), its clock counts light (lull 90 of 120), a flash only on a beat (once
+// in 8 light), and a band only on the first expedition and on those whose draw hash(seed, 'storm', n) is under a half. A path's every fifth
+// action spends 10 light (a crossing), the others 1. Stays the reference's own: stormFor, the hash, the bank, the flash's cell and its draws.
 // usage: node parity/check-weather.mjs [<reference tree: default .scratch/refx>]
 import { readFileSync, readdirSync } from 'node:fs';
 import { game_new, game_set_cell } from '../src/state/game.mjs';
@@ -23,13 +27,13 @@ const cxy = (c) => ({ x: c % MW, y: (c / MW) | 0 });
 // ---- the reference's lines, ported from index.html (1634-1653 the band's reads, 1713-1724 the set-out, 1743-1767 advance) ----
 function ref_setout(seed, expN, anchor) {
   const R = makeRng(hash(seed, 'exp', expN));
-  const st = stormFor(anchor); if (expN === 1) st.x -= 2 * st.dir;
+  const st = expN === 1 || makeRng(hash(seed, 'storm', expN)).f() < 0.5 ? stormFor(anchor) : null; if (st && expN === 1) st.x -= 2 * st.dir;
   const fogOn = R.chance(0.45);
   const fog = fogOn ? { x: 2.5 + R.int(11), y: 3.5 + R.int(13), r: 2.4, dx: (R.f() - 0.5) * 0.16, dy: (R.f() - 0.5) * 0.16, at: 14 + R.int(16) } : null;
   return { seed, expN, ex: { n: expN, actions: 0, storm: st, fog, stormCells: {}, tripStorm: false, pos: 0 }, rev: new Array(MW * MH).fill(0), lit: 0 };
 }
 const stormCovers = (S, col) => { const st = S.ex.storm; return !!st && col + 1 > st.x && col < st.x + st.w; };
-const stormLull = (S) => { const st = S.ex.storm; return !!st && (st.t || 0) % 12 >= 9; };
+const stormLull = (S) => { const st = S.ex.storm; return !!st && (st.t || 0) % 120 >= 90; };
 const stormOff = (S, col) => { const st = S.ex.storm; return st ? Math.abs(col + 0.5 - (st.x + st.w / 2)) : 99; };
 const stormRain = (S, col) => stormOff(S, col) < 1.5 && !stormLull(S);
 const stormPeak = (S, col) => stormOff(S, col) < 0.65;
@@ -41,17 +45,18 @@ function stormLevel(S) {
   return gap < 4 ? 1 : 0;
 }
 // One action: the reference's lines. Returns the flash's cell (-1 for none).
-function ref_advance(S) {
+function ref_advance(S, light) {
   const ex = S.ex; ex.actions++;
   let flash = -1;
   if (ex.storm) {
     const over = stormCovers(S, cxy(ex.pos).x); if (over) ex.tripStorm = true;
-    ex.storm.x += (over ? 0.2 : ex.storm.v) * ex.storm.dir;
-    ex.storm.t = (ex.storm.t || 0) + 1;
+    ex.storm.x += (over ? 0.024 : 0.03) * light * ex.storm.dir;
+    const beat = Math.floor(((ex.storm.t || 0) + light) / 8) > Math.floor((ex.storm.t || 0) / 8);
+    ex.storm.t = (ex.storm.t || 0) + light;
     if (ex.storm.x > MW + 1 || ex.storm.x + ex.storm.w < -1) { ex.storm = null; }
     else {
       const cols = []; for (let x = 0; x < MW; x++) if (stormCovers(S, x)) cols.push(x);
-      if (cols.length && !stormLull(S)) {
+      if (beat && cols.length && !stormLull(S)) {
         const x = cols[hash(S.seed, 'sm', ex.n, ex.actions) % cols.length], y = hash(S.seed, 'smy', ex.n, ex.actions) % MH, c = y * MW + x;
         flash = c;
         if (hash(S.seed, 'chg', ex.n, ex.actions) % 4 === 0) ex.stormCells[c] = 1;
@@ -112,8 +117,10 @@ for (const seed of seeds) {
           game_set_cell(g, S.ex.pos, 0);
           const was_over = S.ex.storm ? stormCovers(S, cxy(S.ex.pos).x) : false;
           const had_band = S.ex.storm !== null;
-          const flash = ref_advance(S);
-          day_spend(g, null, 1);
+          const light = n % 5 === 0 ? 10 : 1;
+          const flash = ref_advance(S, light);
+          g.spent = 0;   // the weather is read, not the day: 400 actions of up to 10 light would turn the day
+          day_spend(g, null, light);
           t.actions += 1;
           if (was_over) t.bands_covering_the_probe += 1;
           if (had_band && S.ex.storm === null) t.bands_gone += 1;
@@ -121,7 +128,7 @@ for (const seed of seeds) {
           same(label, `action ${n} count`, S.ex.actions, g.acts);
           same(label, `action ${n} band`, ref_band(S), mine_band(g));
           same(label, `action ${n} level`, stormLevel(S), weather_level(g.weather, cxy(S.ex.pos).x));
-          same(label, `action ${n} flash`, flash, S.ex.storm ? weather_flash_cell(g.weather, seed, g.exp_n, g.acts) : -1);
+          same(label, `action ${n} flash`, flash, S.ex.storm && g.weather.beat ? weather_flash_cell(g.weather, seed, g.exp_n, g.acts) : -1);
           same(label, `action ${n} marks`, Object.keys(S.ex.stormCells).map(Number).sort((a, b) => a - b), list_of(g.weather.marks));
           same(label, `action ${n} lit`, list_of(S.rev), list_of(g.rev));
           same(label, `action ${n} trip`, S.ex.tripStorm ? 1 : 0, g.weather.trip);

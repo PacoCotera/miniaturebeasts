@@ -218,7 +218,7 @@ export function expedition_status(out, game, world) {
   out.phase = game.phase;
   out.cell = game.phase === PHASE_START ? game.cursor : game.cell;
   out.dark = game.phase === PHASE_MAP ? game.strike.dark : 0;   // the start map is before any expedition; a place's fill sets its own
-  out.storm = game.phase === PHASE_START ? weather_start_gap(game, world.realm.start_cell[0], game.cursor) : GAP_NONE;
+  out.storm = game.phase === PHASE_START ? weather_start_gap(game, world.realm.seed, world.realm.start_cell[0], game.cursor) : GAP_NONE;
   if (game.phase === PHASE_PLACE) {
     status_fill(out, game, world.lv[game.slot], world);
     out.phase = game.phase;

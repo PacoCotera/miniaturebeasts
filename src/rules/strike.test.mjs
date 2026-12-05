@@ -31,6 +31,7 @@ function stormy() {
   game_set_pos(g, 10, 10);
   g.trip.seed = 7;
   weather_band_set(g.weather, 4, 1, 0);
+  g.weather.beat = 1;   // the action is a beat of the band's clock: the rolls and draws are made
   strike_set_out(g);
   return g;
 }

@@ -40,7 +40,8 @@ export function day_spend(game, lv, light, on_map = 0) {
   game_light_spend(game, light);
   // a stray rolled on the action before lands now, and no rain over him ends the pass's warning (:1748-1752)
   strike_land_stray(game, lv, on_map);
-  weather_act(game, game.trip.seed);   // the band and the bank move once an action, after the count and before the day turns
+  // the band moves by the light spent and the bank once an action, after the count and before the day turns
+  weather_act(game, game.trip.seed, light);
   if (game.spent >= DAY_LIGHT) {
     turn_pass(game, lv);
     return;

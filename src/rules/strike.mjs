@@ -30,7 +30,7 @@ import {
 } from '../state/strike.mjs';
 import { piece_set_ch, piece_set_struck, piece_struck_clear } from '../state/pieces.mjs';
 import { weather_mark } from '../state/weather.mjs';
-import { weather_rain, weather_peak, weather_level, weather_in_bank } from '../state/weather.mjs';
+import { weather_rain, weather_peak, weather_level, weather_in_bank, weather_beat } from '../state/weather.mjs';
 import { LEVEL_PEAK } from '../data/weather.mjs';
 import { stone_charge } from '../state/pieces.mjs';
 import { level_sheltered, level_walks } from '../state/level.mjs';
@@ -118,7 +118,7 @@ export function strike_tick_map(game) {
     tracks_show(game, cell);
     strike_pass_set(strike, 1);
   }
-  if (strike.ms_on !== 0 || !weather_rain(game.weather, game.cell % MAP_W)) return;
+  if (strike.ms_on !== 0 || !weather_beat(game.weather) || !weather_rain(game.weather, game.cell % MAP_W)) return;
   if (dice_draw_isii(seed, 'ms', game.exp_n, game.acts) >= MAP_SHARE) return;
   const next_door = map_neighbours(game.cell);
   strike_ms_set(strike, opts[dice_pick_index(dice_draw_isii(seed, 'mo', game.exp_n, game.acts), next_door)], game.acts + 1);
@@ -225,14 +225,18 @@ export function strike_draw_place(game, lv) {
     if (here !== 0) strike_ps_clear(strike, game.cell);
     return;
   }
-  if (here !== 0 || dice_draw_isii(game.trip.seed, 'sk', game.exp_n, game.acts) >= PLACE_SHARE) return;
+  if (here !== 0 || !weather_beat(game.weather)) return;
+  if (dice_draw_isii(game.trip.seed, 'sk', game.exp_n, game.acts) >= PLACE_SHARE) return;
   if (pick_tile(game, lv, game_here(game).piece) === 0) return;
   const peak = weather_peak(game.weather, game.cell % MAP_W) ? 1 : 0;
   strike_ps_set(strike, { cell: game.cell, x: aim.x, y: aim.y, at: game.acts + 1, peak });
 }
 
-// Quiet after a hit: SAFE_AFTER_HIT actions have not gone by, or this is expedition 1 and it has taken its one hit.
+// No stray is rolled: the action is not a beat of the band's clock (the rolls and draws of this file are made once in BAND_BEAT light, so a
+// storm that lasts longer in light does not strike more often), or SAFE_AFTER_HIT actions have not gone by since a hit, or this is
+// expedition 1 and it has taken its one hit.
 function roll_quiet(game) {
+  if (!weather_beat(game.weather)) return 1;
   return game.acts - game.strike.hit_at < SAFE_AFTER_HIT || (game.exp_n === 1 && game.strike.hits >= FIRST_EXP_HITS) ? 1 : 0;
 }
 

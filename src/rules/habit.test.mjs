@@ -297,9 +297,9 @@ function wet_scene(x) {
 }
 
 test('the shake is due when she is wet and the rain over her column ends within her tell, or the core has left: any hour, anywhere', () => {
-  const ends = wet_scene(8.4);   // one action left of the rain
+  const ends = wet_scene(8.48);   // one light left of the rain (a crawl is 0.024)
   assert.equal(habit_due(ends.g, ends.lv, ends.i, RT_MORNING, 0), HAB_SHAKE);
-  const long = wet_scene(7.4);   // six actions left: past her tell of 4
+  const long = wet_scene(7.4);   // 46 light left: past her tell of 4
   assert.equal(habit_due(long.g, long.lv, long.i, RT_MORNING, 0), HAB_NONE, 'the core is still over her column');
   const left = wet_scene(9);
   assert.equal(habit_due(left.g, left.lv, left.i, RT_MORNING, 0), HAB_SHAKE, 'the core has left the column');
@@ -324,8 +324,8 @@ test('the shake comes before the sleep when she is wet at dusk at her bed, and a
   assert.equal(habit_due(s.g, s.lv, s.i, RT_DUSK, 0), HAB_SLEEP);
 });
 
-test('her nose lifts before the rain stops: the count starts at the tell less the actions left, so the beats follow the rain', () => {
-  const s = wet_scene(8.4);
+test('her nose lifts before the rain stops: the count starts at the tell less the light left, so the beats follow the rain', () => {
+  const s = wet_scene(8.48);
   assert.equal(tick(s), 1);
   const p = game_here(s.g);
   assert.deepEqual([p.cr_hab[s.i], p.cr_hab_n[s.i], p.cr_hab_tell[s.i], p.cr_st[s.i]], [HAB_SHAKE, 3, 4, ST_HAB]);
@@ -336,7 +336,7 @@ test('her nose lifts before the rain stops: the count starts at the tell less th
 });
 
 test('four beats, the third turns her to her water; played, the day\'s shake is recorded, she is dry, and her sleep is untouched', () => {
-  const s = wet_scene(8.4);
+  const s = wet_scene(8.48);
   game_cr_haunts(s.g, s.i, SLOT_WATER, 0);
   game_here(s.g).cr_x[s.i] = 7;
   const face = game_here(s.g).cr_face[s.i];
@@ -354,7 +354,7 @@ test('four beats, the third turns her to her water; played, the day\'s shake is 
 });
 
 test('lost: heard while it plays, the day\'s shake says lost and she is dry', () => {
-  const s = wet_scene(8.4);
+  const s = wet_scene(8.48);
   tick(s);
   game_cr_ease_set(s.g, s.i, EASE_WATCH, 0);
   assert.equal(tick(s), 0);

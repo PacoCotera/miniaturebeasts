@@ -19,7 +19,7 @@ function wait_band(x, dir, t, step) {
   game_set_cell(g, 3 * MAP_W + COL, 0);
   weather_band_set(g.weather, x, dir, t);
   wait_words_before(g);
-  weather_band_move(g.weather, step);
+  weather_band_move(g.weather, step, 1);
   return wait_words_diff(g) === 0 ? '' : said(g);
 }
 
@@ -69,7 +69,7 @@ test('the fog bank rolls in and drifts off, joined to the storm\'s part by " · 
   weather_bank_set(k.weather, { x: 8.5, y: 3.5, dx: 0, dy: 0, at: 5 });
   wait_words_before(k);
   k.acts = 5;
-  weather_band_move(k.weather, 0.25);
+  weather_band_move(k.weather, 0.25, 1);
   assert.equal(wait_words_diff(k), 2);
   assert.equal(said(k), 'The rain sets in · the fog bank rolls in');
 });

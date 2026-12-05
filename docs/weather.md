@@ -9,6 +9,8 @@ Architect's note, 2026-12-02. The reference is the JS game at `f901589`; `index.
 3. **It is taken in four parts.** Part 1 is the band and the bank as state, moved once an action, in the save. Parts 2 to 4 (the fog's effects, lightning and the Shield, the look) each read part 1's record and share no file with each other.
 4. **One decision breaks a habit of the core:** the band's and the bank's positions are kept as doubles, not whole numbers (below).
 
+**Since rewrite-storm-pace-1 (2026-12-05) the band's pace is no longer the reference's:** it moves per light, its clock counts light, the flash and strike rolls come on a beat of 8 light, and a band comes on about one expedition in two (docs/differences.md). The table below is the reference's own; the rows for "One action", "The flash" and "Covers, rain, peak, lull and level" read in light, not actions, for the rewrite.
+
 ## What the reference does
 
 | Thing | Where | What |

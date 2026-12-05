@@ -7,7 +7,7 @@
 import { MAP_CELLS, MAP_W, MAP_H } from '../data/expedition.mjs';
 import {
   WD_N, WD_BAND_X, WD_BANK_X, WD_BANK_Y, WD_BANK_DX, WD_BANK_DY,
-  BAND_W, BAND_SPEED, BAND_CRAWL, RAIN_OFF, PEAK_OFF, LULL_CLOCK, LULL_FROM, LEVEL_NEAR, LEVEL_PEAK, LEVEL_RAIN, LEVEL_COVERED,
+  BAND_W, BAND_SPEED, BAND_CRAWL, BAND_BEAT, RAIN_OFF, PEAK_OFF, LULL_CLOCK, LULL_FROM, LEVEL_NEAR, LEVEL_PEAK, LEVEL_RAIN, LEVEL_COVERED,
   BANK_RADIUS, BANK_NEAR,
 } from '../data/weather.mjs';
 
@@ -17,7 +17,10 @@ export function weather_new() {
     d: new Float64Array(WD_N),
     band_on: 0,                     // writer: weather_band_set, weather_band_gone. 1 while the band is on the map.
     band_dir: 0,                    // writer: weather_band_set. 1 moving east, -1 moving west.
-    band_t: 0,                      // writer: weather_band_set, weather_band_move. The band's own clock, in actions.
+    band_t: 0,                      // writer: weather_band_set, weather_band_move. The band's own clock, in light.
+    // writer: weather_band_move, weather_band_gone, weather_clear. 1 when the action just taken was a beat of the band's clock. Not saved:
+    // it is read within the action that set it.
+    beat: 0,
     bank_on: 0,                     // writer: weather_bank_set, weather_clear. 1 when this expedition has a bank.
     bank_at: 0,                     // writer: weather_bank_set. The action it starts at.
     marks: new Uint8Array(MAP_CELLS),   // writer: weather_mark, weather_marks_clear. 1 where a flash marked the cell for the turn.
@@ -38,6 +41,7 @@ export function weather_clear(weather) {
   weather.band_on = 0;
   weather.band_dir = 0;
   weather.band_t = 0;
+  weather.beat = 0;
   weather.bank_on = 0;
   weather.bank_at = 0;
   weather.trip = 0;
@@ -53,14 +57,17 @@ export function weather_band_set(weather, x, dir, turn) {
   weather.had = 1;
 }
 
-// One action of the band: the west edge moves by `step` (already signed) and the clock goes up one.
-export function weather_band_move(weather, step) {
+// One action of the band: the west edge moves by `step` (already signed) and the clock goes up by the light the action spent. The action is
+// a beat when the clock passed a multiple of BAND_BEAT.
+export function weather_band_move(weather, step, light) {
   weather.d[WD_BAND_X] += step;
-  weather.band_t += 1;
+  weather.beat = Math.floor((weather.band_t + light) / BAND_BEAT) > Math.floor(weather.band_t / BAND_BEAT) ? 1 : 0;
+  weather.band_t += light;
 }
 
 export function weather_band_gone(weather) {
   weather.band_on = 0;
+  weather.beat = 0;
 }
 
 // A bank stands: `bank` is { x, y, dx, dy, at }, its centre, its drift and the act it came at.
@@ -129,7 +136,12 @@ export function weather_band_read(weather, out) {
   out.heading = 1;
 }
 
-// Under the band it rains in spells: the last three of every twelve actions of its clock are quiet.
+// The action just taken was a beat of the band's clock (once in BAND_BEAT light): the flash and the strikes' rolls are made on a beat only.
+export function weather_beat(weather) {
+  return weather.band_on !== 0 && weather.beat !== 0;
+}
+
+// Under the band it rains in spells: the last thirty of every hundred and twenty light of its clock are quiet.
 export function weather_lull(weather) {
   return weather.band_on !== 0 && weather.band_t % LULL_CLOCK >= LULL_FROM;
 }
@@ -145,9 +157,9 @@ export function weather_off(weather, col) {
   return off_at(weather.d[WD_BAND_X], col);
 }
 
-// The actions until the band's core has passed the column (the reference's rainEndsIn): 0 when the core is not over it now, or does not
-// leave within `within` actions; else 1 to `within`. The band is stepped as an action steps it (rules/weather.mjs weather_act): a crawl
-// while it covers the column, else its speed.
+// The light until the band's core has passed the column (the reference's rainEndsIn, which counted actions): 0 when the core is not over it
+// now, or does not leave within `within` light; else 1 to `within`. The band is stepped a light at a time: a crawl while it covers the
+// column, else its speed.
 export function weather_rain_ends_in(weather, col, within) {
   if (weather.band_on === 0 || off_at(weather.d[WD_BAND_X], col) >= RAIN_OFF) return 0;
   let x = weather.d[WD_BAND_X];
