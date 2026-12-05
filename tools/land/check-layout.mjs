@@ -196,7 +196,7 @@ function check_file(rules, realm, rec) {
 function check_files(seed) {
   const dir = ROOT + 'baked/land/' + LAND_VERSION + '/seeds/' + seed + '/';
   if (!existsSync(dir + 'realm.json')) return { skipped: true };
-  const realm = read_json(dir + 'realm.json'), tiles = read_json(ROOT + 'baked/tiles/ninja-test.json'),
+  const realm = read_json(dir + 'realm.json'), tiles = read_json(ROOT + 'assets/tiles/tileset.json'),
     terrains = read_json(ROOT + 'baked/land-rules/terrain-baked.json').terrains;
   const rules = land_layout_rules(tiles.sprites, terrains), man = read_json(dir + 'creatures.json').places;
   let count = 0, spawns = 0;

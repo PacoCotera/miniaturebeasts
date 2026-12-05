@@ -1,6 +1,6 @@
-// Makes the fifteen art packs of docs/art-format.md in baked/pack/. A pack whose job has moved is made from its manifest and the pictures
-// in assets/<pack>/ (the pieces: docs/assets.md); the others from their bakers' JSON and the binary files beside them in baked/
-// (docs/art-format.md, 'The writer and the sources'). The game fetches the packs only. The entry's number goes in the family's data/ file.
+// Makes the fifteen art packs of docs/art-format.md in baked/pack/. A pack whose job has moved is made from its manifest and the sources
+// in assets/<pack>/ (the pieces: docs/assets.md); the map marks' pack from the map baker's JSON in baked/ (docs/art-format.md, 'The writer
+// and the sources'). The game fetches the packs only. The entry's number goes in the family's data/ file.
 // --check makes the packs again and compares them byte for byte with the ones in git (exit code 1 when one differs or is missing).
 // usage: node tools/art-pack.mjs [--check]
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -15,7 +15,7 @@ import { cover_table } from '../src/render/veil-cover.mjs';
 import { CARD_COLOURS } from '../src/data/cards.mjs';
 import { FAM_NONE, FAM_SWEEPS, FAM_TREES, FAM_ROCKS, FAM_REEDS, SPRITE_FLAG_CLIFF, SPRITE_FLAG_HOLLOW } from '../src/data/creatures.mjs';
 import { SPRITE_NO_CROWN } from '../src/data/tileset.mjs';
-import { manifest_read, picture_read, table_read } from './art-source.mjs';
+import { manifest_read, picture_read, table_read, bytes_read } from './art-source.mjs';
 import { palette_of, picture_numbers, picture_colours, picture_scaled } from './art-colours.mjs';
 
 const ROOT = new URL('../', import.meta.url).pathname;
@@ -24,10 +24,6 @@ const PACKS = BAKED + 'pack/';
 
 function json(name) {
   return JSON.parse(readFileSync(BAKED + name, 'utf8'));
-}
-
-function bytes(name) {
-  return Uint8Array.from(readFileSync(BAKED + name));
 }
 
 function wide_of(numbers) {
@@ -110,7 +106,7 @@ function manifest_entries(pack, palette, own_table = (colours) => table(colours,
 // The page's palette the props were baked against: the 48 core colours (the first 48 of the walk pack's) and the tile set's 208.
 function page_palette() {
   const core = walk_colours().slice(0, 48);
-  return palette_of([...core, ...json('tiles/ninja-test.json').palette]);
+  return palette_of([...core, ...table_read(ROOT, 'tiles/tileset').palette]);
 }
 
 // The pieces were baked against the page's palette. The walk pack's own table holds five other colours in its last five places (251 to
@@ -156,18 +152,20 @@ function sprite_flag(kind) {
   return cliff | (kind === 'tree-hollow' ? SPRITE_FLAG_HOLLOW : 0);
 }
 
+// The tile set's pack: its sources are the two atlases, `tiles/tileset` (the palette, the light tables, each tile and sprite by name),
+// the pixel desk's told table and the kinds that block (assets/tiles/, docs/assets.md 'The tile set').
 function tiles_entries() {
-  const art = json('tiles/ninja-test.json');
+  const art = table_read(ROOT, 'tiles/tileset');
   const sprites = art.sprites;
   const light = (name) => art.lightTables.find((light_table) => light_table.name === name).map;
   return [
-    table(art.palette, 4), table(bytes('tiles/ninja-test.atlas48.bin')), table(bytes('tiles/ninja-test.sprites48.bin')),
+    table(art.palette, 4), table(bytes_read(ROOT, 'tiles/atlas')), table(bytes_read(ROOT, 'tiles/sprite-atlas')),
     table(sprites.map((k) => k.w48), 2), table(sprites.map((k) => k.h48), 2), table(sprites.map((k) => k.anchor48[0]), 2),
       table(sprites.map((k) => k.anchor48[1]), 2),
     table(sprites.map((k) => k.frames48[0]), 4), table(sprites.map((k) => (k.canopy < 0 ? SPRITE_NO_CROWN : k.canopy)), 2),
     table(sprites.map((k) => sprite_fam(k.kind)), 1), table(sprites.map((k) => sprite_flag(k.kind)), 1),
-    table(art.tiles.map((tile) => tile.frames[0]), 2), table(light('dark')), table(json('tiles/told-table.json').table),
-    table(json('walk.json').T_BLOCK),
+    table(art.tiles.map((tile) => tile.frames[0]), 2), table(light('dark')), table(table_read(ROOT, 'tiles/told').table),
+    table(table_read(ROOT, 'tiles/blocks').tables['tiles/table_blocked']),
     table(light('fade')),
   ];
 }

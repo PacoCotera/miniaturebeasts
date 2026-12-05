@@ -8,7 +8,8 @@
   "about": "the pixel desk's work folders: a folder of a desk, not a repository with a signed list, so a row's hash is checked against its own file only; the sign is the art director's ledger row for that hash (mibi-art signed.jsonl)",
   "folders": [
    "art-jobs/2026-12-03-map-marks/marks/ on branch pixel/desk of miniaturebeasts-internal, commit 5b9bfbc70d4230076cd2862001f8557dae27ec72",
-   "tools/credit-runner/runs/pixel-map-storm-arrow-1/marks/ of miniaturebeasts-internal's working tree (not committed; the two storm arrows)"
+   "tools/credit-runner/runs/pixel-map-storm-arrow-1/marks/ of miniaturebeasts-internal's working tree (not committed; the two storm arrows)",
+   "runs/rewrite-map-3t-pictures-1/seed1/told-table.json of companion-lvgl (the told table, the one table of this origin)"
   ]
  },
  "rewrite": {

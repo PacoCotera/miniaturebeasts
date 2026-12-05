@@ -90,7 +90,7 @@ The origin half of row 22 runs where the old game's repository is (`MB_ORIGIN_GA
 
 ## How a pack is made from its manifest
 
-A pack that has moved (today `walk`, `creature`, `weather`, `light`, `pieces`, `hud`, `fx`, `look`, `hold`, `faces`, `cards`, `daystrip` and `probe`; every pack's job moves one) is made by `tools/art-pack.mjs` from `assets/<pack>/manifest.json` and the files beside it, and from nothing in `baked/` but the palette:
+A pack that has moved (today `walk`, `creature`, `weather`, `light`, `pieces`, `hud`, `fx`, `look`, `hold`, `faces`, `cards`, `daystrip`, `probe` and `tiles`; the map marks' job moves the last) is made by `tools/art-pack.mjs` from `assets/<pack>/manifest.json` and the files beside it, and from nothing in `baked/` but the palette:
 
 1. Each **entry row**, in the pack's order, names its source in `from`. `tools/art-source.mjs` finds the source's row in the manifest of the pack the name begins with, reads the file, and compares its sha256 with the row's: bytes that changed throw, with both hashes, and nothing is built from them.
 2. A picture is decoded to RGBA by `tools/png.mjs`, the one PNG reader of the repository (the old game's `prototypes/ui/png.mjs`, its origin line in the file). The row's `colours` word says how `tools/art-colours.mjs` turns the pixels into numbers: `nearest` (the palette's colour if the pixel is one, else the nearest; under half opaque is the palette's clear), `exact` (the same, and a colour that is not the palette's stops the bake), `own` (the picture's own colours as 0xAARRGGBB in the order they first show, a clear pixel the colour 0, and the entry after it is that list) or `strength` (a shadow's alpha rank) or `share` (a puff's alpha in sixteenths). A word that is not built there is refused: a pack's job adds the way it needs to that one file, never a second copy of a way.
@@ -117,6 +117,40 @@ A job that needs a number takes it from `free`, writes the colour in the table a
 ## A kind comes in
 
 `tools/bake-creature-art.mjs` stays: it reads the reference's code and no picture file. A species job that adds a kind runs it where the reference is (`--ref <tree>`): it writes each frame and mini as a picture and its tables as one table source into `assets/creature/` (`tables.json`: the rows, the dusk and night tables, the colours the palette lacks and the numbers they take, the name tag's top), with their source rows and sha256 in the manifest. The job commits those files and adds the entries' rows (`node tools/check-assets.mjs --rows creature`), `from` the picture and `colours` `exact`; `tools/art-pack.mjs` makes the pack from `assets/creature/` alone and the gate checks it everywhere. The reference is needed only to run the baker; `--check` bakes again and says the files are what it gives. The numbers the kinds' colours take must be the `kinds` range of the palette's source: the baker says so when they are not, and `tools/check-assets.mjs` fails.
+
+## The tile set
+
+`assets/tiles/` holds the tile set `ninja-test` (the 48 px terrain tiles and the sprites of the land: trees, stones, reeds, cliff pieces). The tile set's 208 pictures stay behind the pin (docs/maintainability.md 7.3): they are baked by the old repository's tools into one binary, `prototypes/places/baked/ninja-test.mbtiles` of the game at the pinned commit, and what is here is what the reference's reader gives of it. `tools/bake-place.mjs --ref <tree>` (with `tools/bake-place-ref.mjs` and `tools/tileset-source.mjs`) writes the files and their rows where the reference is; with `--check` it says each file is what the reference gives. The pack (`tiles.pack`, 16 entries) is made from these files on every machine.
+
+| Source | File | Holds | Row |
+| --- | --- | --- | --- |
+| `tiles/atlas` | `atlas48.bin` | the 344 tile frames, 48 x 48, one byte a pixel, numbers of the palette | origin `game`, `path` the binary, `path_sha256` the binary's hash, `sign` `pending` |
+| `tiles/sprite-atlas` | `sprite-atlas48.bin` | the 192 sprites' frames, in rows of (skip, n, n numbers) ended by (0, 0) | the same |
+| `tiles/tileset` | `tileset.json` | the metadata below | the same; `sign` `table` |
+| `tiles/told` | `told-table.json` | the pixel desk's 256 numbers for told land (docs/map.md); the file is the signed one, byte for byte | origin `pixel-desk`, `sign` its ledger row |
+| `tiles/blocks` | `blocks.json` | the tile kinds of the reference (`kinds`) and which of them block a step (`tables`, 21 numbers) | origin `rewrite`, `by` names the baker |
+
+The row of a file made from the binary carries one field more, `path_sha256`: the hash of the object at `path` in the origin. `sha256` is the file's own. Row 22 holds the object to `path_sha256` where the origin is, and the file to `sha256` everywhere. Its `licence` is the art director's wording (`mixed: pieces painted or recoloured by Miniature Beasts (ours); pieces modified from the Ninja Adventure Asset Pack (CC0, used as a base, never as is), credited in website/credits.json`); each piece's own licence is in `tileset.json`, which is why the row does not say one word. The two atlases' `sign` is `pending` (they are on `sources_without_record` of the floor file by name) until the art director signs their hashes as class `cut-of-signed` ('atlas re-baked from the signed set pieces, layout only', as `sprites.png` of the old repository).
+
+`tileset.json`'s fields (the baker's names stay where a reader had them):
+
+| Field | Says | Read by |
+| --- | --- | --- |
+| `format`, `reference`, `id`, `tile` | the file's version, the commit it was taken from, the set's id, the tile's size in pixels (48) | |
+| `kit` | the kit's licence record: SPDX name, author, source address, date fetched, hash of the archive | review |
+| `palette` | the set's 208 colours, `0xRRGGBB` | `tiles.pack` entry 0, the page palette |
+| `lightTables` | `[{ name, map }]`: the 256-number tables by name (`dark`, `light`, `dark2`, `fog`, `fade`, `storm`, `veil`) | `tiles.pack` entries 12 and 15; the light baker |
+| `tiles[]` | each tile: `name` (`tile-<number>`: the reference gives a tile no name, only its number), `kind` (`ground`), `frames` (the atlas frames; the pack carries the first), `desk`, `licence`, and `kit` where the piece is modified from the kit | `tiles.pack` entry 11 |
+| `sprites[]` | each sprite: `name` (its `kind`, with `-<group>` where two share one), `kind` (the reference's word, which the pack tool reads for family and flags), `group` (`prop`, `decal` or `canopy`), `w48`, `h48` (size), `anchor48` (the foot, from the top left), `footprint`, `frames48` (the first is its place in the sprite atlas), `canopy` (the sprite number of the crown drawn over it, -1 for none), `desk`, `licence`, `kit` | `tiles.pack` entries 3 to 10; the land rules |
+| `pairs[]` | `lower`, `upper` (terrain values), `mode`, and the tile numbers of the pair (`tiles`, `fullVariants`, `emptyVariants`) | the land rules, and the licence of a tile |
+
+`licence` is `ours` (painted or recoloured by the art desk) or `CC0-1.0` (modified from the Ninja Adventure Asset Pack: a part of the set's cliff, whose fill and overlay pictures are cut from its relief sheet); `kit` then names the kit's file. The 28 tiles of the pairs that hold the cliff and the 5 cliff pictures (`cliff-face-1` to `-3`, `cliff-cap-w`, `cliff-cap-e`) have it, read off the set's own `DESK.json` (a picture whose `from` is a kit file) and its pairs; the other 307 tiles and 187 sprites are ours. A tile is the kit's when any pair that holds it has a cliff.
+
+**How it maps to the tile set file of a map editor** (docs/maintainability.md 7.2: the idea, not a third party's format). Tiled's tileset has the tile size, the tile count, the image, and for each tile an id, a `class` and properties; LDtk's has the grid size, the image and tags. Here: `tile` is the tile size; `tiles.length` the count; the atlas is the image (a file of palette numbers, not one an editor opens); `tiles[]` and `sprites[]` hold each piece's name, size, anchor and its properties (`kind`, `group`, `licence`), as Tiled's per-tile properties do. Not taken over: their file shapes, Wang sets and rule layers (the land maker's own layering rules are the edges), animation frames with times (the draw's rules, in `src/data/`).
+
+**What is left out.** The 24 px half (`w24`, `h24`, `anchor24`, `frames24` and its atlas), the frame times (`frameMs`) and the cycles (the set has none) of the reference's file, and the two atlases' own hashes and sizes (a source row holds them).
+
+**A reader outside `assets/`.** `src/store/tiles.test.mjs` compares the pack's told table with `baked/tiles/told-table.json`, the pixel desk's signed file. It is left where it is (no change under `src/`); `assets/tiles/told-table.json` is the same bytes, the source the pack is made from.
 
 ## The light tables
 

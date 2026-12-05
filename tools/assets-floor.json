@@ -108,6 +108,8 @@
   "probe/tile_warm",
   "probe/tile_warned",
   "probe/tile_wpod",
+  "tiles/atlas",
+  "tiles/sprite-atlas",
   "weather/bolt_cream",
   "weather/bolt_yellow",
   "weather/fog-mark",

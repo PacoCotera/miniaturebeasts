@@ -19,14 +19,22 @@ function manifest_text(manifest) {
   return '{ "format": 1, "pack": "' + manifest.pack + '", "sources": ' + sources + '\n"entries": [\n' + lines(manifest.entries) + '\n] }\n';
 }
 
-// A baker's output saved as sources of `pack`: each { row, picture } (a picture { width, height, data }, saved as `<name>.png`) or
-// { row, text } (a table source, saved as `<name>.json`) is written to assets/<pack>/, and its row (the file and its sha256 set from the
-// bytes) takes the place of the manifest's row of that name, or is added at the end of the sources.
+// The bytes of a baker's output: a picture { width, height, data } is a PNG, `text` is text, `bytes` are bytes as they are.
+function made_bytes({ picture, text, bytes }) {
+  if (picture !== undefined) return png_encode(picture.width, picture.height, picture.data);
+  return bytes ?? Buffer.from(text);
+}
+
+// A baker's output saved as sources of `pack`: each { row, picture } (a picture { width, height, data }, saved as `<name>.png`),
+// { row, text } (a table source, `<name>.json`) or { row, bytes, file } (bytes as they are, in `file`) is written to assets/<pack>/, and
+// its row (the file and its sha256 set from the bytes) takes the place of the manifest's row of that name, or is added at the end of the
+// sources.
 export function sources_write(root, pack, made) {
   const manifest = manifest_read(root, pack);
-  for (const { row, picture, text } of made) {
-    const bytes = picture === undefined ? Buffer.from(text) : png_encode(picture.width, picture.height, picture.data);
-    const file = row.name.slice(pack.length + 1) + (picture === undefined ? '.json' : '.png');
+  for (const one of made) {
+    const { row, picture } = one;
+    const bytes = made_bytes(one);
+    const file = one.file ?? row.name.slice(pack.length + 1) + (picture === undefined ? '.json' : '.png');
     writeFileSync(join(root, 'assets', pack, file), bytes);
     const whole = { name: row.name, file, sha256: createHash('sha256').update(bytes).digest('hex'), ...row };
     const at = manifest.sources.findIndex((one) => one.name === row.name);
@@ -44,6 +52,11 @@ function source_bytes(root, name) {
   const sha256 = createHash('sha256').update(bytes).digest('hex');
   if (sha256 !== row.sha256) throw new Error(name + ': assets/' + pack + '/' + row.file + ' is ' + sha256 + ', its row says ' + row.sha256);
   return bytes;
+}
+
+// A source that is bytes (an atlas of the tile set), as they are.
+export function bytes_read(root, name) {
+  return Uint8Array.from(source_bytes(root, name));
 }
 
 // A picture source as { width, height, data } (RGBA).

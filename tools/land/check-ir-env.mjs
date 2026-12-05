@@ -21,7 +21,7 @@ export async function open_ir_env(ref = true) {
   const reference = ref ? await openReference() : null;
   const env = env_hold_2();
   const tone = json('map-rules.json').tone;
-  const tiles = JSON.parse(readFileSync(new URL('tiles/ninja-test.json', BAKED), 'utf8'));
+  const tiles = JSON.parse(readFileSync(new URL('../../assets/tiles/tileset.json', import.meta.url), 'utf8'));
   const baked = JSON.parse(readFileSync(new URL('land-rules/terrain-baked.json', BAKED), 'utf8'));
   return {
     R: reference, E: env, O: land_ir_new(env.D, env.S, land_sea_new(), { decor: env.R, tone, terrains: json('terrain.json') }), rules

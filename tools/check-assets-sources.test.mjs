@@ -132,6 +132,21 @@ test('the origin half where the origin is: green, a differing object, a wrong si
   assert.deepEqual(origin_check(BYTES, listed, ROW, after_pin).drop.sources_signed_after_pin, [ROW.name]);
 });
 
+test('a file made from one object of the origin: the object is held to path_sha256, the file to sha256, and the signed list is not asked', () => {
+  const binary = Buffer.from('the binary the file was made from');
+  const row = { ...ROW, path_sha256: createHash('sha256').update(binary).digest('hex'), sign: 'pending' };
+  const floor = { sources_without_record: [ROW.name] };
+  const green = origin_check(binary, [], row, floor);
+  assert.deepEqual(green.failures, []);
+  assert.equal(green.origin.checked, 1);
+  assert.match(origin_check(BYTES, [], row, floor).failures[0], /differs from the origin's object at art\/pawn\.png/);
+});
+
+test('path_sha256 must be a sha256', () => {
+  const failures = check([{ ...ROW, path_sha256: 'abc' }]).failures;
+  assert.match(failures[0], /path_sha256 is not a sha256/);
+});
+
 test('the command prints the SKIPPED line, and stays green, when MB_ORIGIN_GAME does not exist', () => {
   const env = { ...process.env, MB_ORIGIN_GAME: NOWHERE };
   const out = execFileSync('node', [CHECK_ASSETS], { env, encoding: 'utf8' });

@@ -13,7 +13,7 @@ const R = REF_TREE + '/prototypes/';
 const { nightTable } = await import(pathToFileURL(R + 'places/src/lighttables.mjs').href);
 const { duskOf, duskLitOf } = await import(pathToFileURL(R + 'places/src/ground.mjs').href);
 const walk_palette = table_read(new URL('../', import.meta.url).pathname, 'walk/palette').tables['walk/palette'];
-const set = JSON.parse(readFileSync(new URL('../baked/tiles/ninja-test.json', import.meta.url), 'utf8'));
+const set = JSON.parse(readFileSync(new URL('../assets/tiles/tileset.json', import.meta.url), 'utf8'));
 const table = (name) => Uint8Array.from(set.lightTables.find((t) => t.name === name).map);
 
 const rgbOf = (packed) => [(packed >> 16) & 255, (packed >> 8) & 255, packed & 255];

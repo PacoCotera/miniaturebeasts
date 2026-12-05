@@ -2,15 +2,13 @@
 // the port's place can be compared with it a cell.
 // <reference tree> is the game repo's commit f901589 unpacked into scratch (docs/place-format.md says how); nothing here writes there.
 // bakedCell makes the place, layout7 reads it as the page does, writeBaked gives the .mbplace bytes the place file's grid is read back
-// from. This path also writes the tile set's files and
-// walk.json (baked/tiles/, baked/walk.json): the port does not make them, they stay the reference's bytes in git.
-import { createHash } from 'node:crypto';
+// from. This path also makes the tile set's sources (assets/tiles/, tools/tileset-source.mjs): the port does not make them, they stay the
+// reference's bytes in git.
+import { readFileSync } from 'node:fs';
 import { canon } from './canon.mjs';
 import { openReference } from './land/ref.mjs';
-import { REF_COMMIT, HOME_SLOT, BIOME_V, FORMAT, GRID_KEYS, plain, placeFile } from './bake-place.mjs';
-
-const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
-const jsonRecord = (rec) => '{\n' + Object.keys(rec).map((k) => JSON.stringify(k) + ':' + JSON.stringify(rec[k])).join(',\n') + '\n}\n';
+import { tileset_made } from './tileset-source.mjs';
+import { REF_COMMIT, HOME_SLOT, BIOME_V, GRID_KEYS, plain, placeFile } from './bake-place.mjs';
 
 // The reference lays a place against the sides shut at play time (index.html layout(): layout7In(..., side => crossReason(...))), which
 // moves set pieces off the band along a shut side.
@@ -90,31 +88,24 @@ export function bakePlaceRef(ref, seed, cell) {
     layoutDiffers: differing(made, grid) };
 }
 
-// The tile set: JSON for the tables, the two 8-bit atlases raw (48 px frames, one byte a pixel, indexes into the palette).
-function tileFiles(ts) {
-  const meta = { format: FORMAT, reference: REF_COMMIT, id: ts.id, tile: ts.tile, palette: ts.palette,
-    lightTables: ts.lightTables.map((table) => ({ name: table.name, map: Array.from(table.map) })),
-    tiles: ts.tiles, pairs: ts.pairs, sprites: ts.sprites, cycles: ts.cycles, atlas48Bytes: ts.atlas48.length,
-      spriteAtlas48Bytes: ts.spriteAtlas48.length,
-    atlas48Sha256: sha(ts.atlas48), spriteAtlas48Sha256: sha(ts.spriteAtlas48) };
-  return { meta: jsonRecord(meta), atlas: ts.atlas48, sprites: ts.spriteAtlas48 };
+// The tile set's sources by the reference (tools/tileset-source.mjs): the binary the atlases are read from, the set folder's DESK.json (who
+// made each piece), the terrain list and the tile kinds' table.
+function tileSources(ref, reference) {
+  const prefix = ref.replace(/\/$/, '') + '/';
+  const read = (path) => readFileSync(prefix + path);
+  return tileset_made({ ts: reference.ts, world: reference.world, reference: REF_COMMIT, terrains: reference.ctx.terrains,
+    mbtiles: read('prototypes/places/baked/ninja-test.mbtiles'),
+    desk: JSON.parse(read('art/places/sets/' + reference.ts.id + '/DESK.json').toString('utf8')) });
 }
 
-// The reference's own tile-kind table: which kinds block a step (logic/world.mjs T and T_BLOCK).
-function walkFile(world) {
-  return jsonRecord({ format: FORMAT, reference: REF_COMMIT, T: world.T, T_BLOCK: world.T_BLOCK });
-}
-
-// The files of one place by the reference, [path, bytes] each, and bad: 1 when the layout read from
-// the bytes is not the layout of the cell as made.
+// The files of one place by the reference, [path, bytes] each; the tile set's sources, [{ row, file, bytes | text }] each, which the
+// tool saves to assets/tiles/ (or compares with them); and bad: 1 when the layout read from the bytes is not the layout of the cell as made.
 export async function bakeFiles(ref, seed, cell, out) {
   const reference = await openReference(ref);
-  const baked = bakePlaceRef(reference, seed, cell), tiles = tileFiles(reference.ts);
+  const baked = bakePlaceRef(reference, seed, cell);
   console.log((baked.layoutDiffers.length ? 'DIFF  ' : 'same  ')
     + 'the layout read from the .mbplace bytes against the layout of the cell as made'
     + (baked.layoutDiffers.length ? ': ' + baked.layoutDiffers.join(', ') : ''));
-  const files = [[`${out}/places/${baked.id}.json`, placeFile(baked)], [`${out}/tiles/${reference.ts.id}.json`, tiles.meta],
-    [`${out}/tiles/${reference.ts.id}.atlas48.bin`, tiles.atlas],
-    [`${out}/tiles/${reference.ts.id}.sprites48.bin`, tiles.sprites], [`${out}/walk.json`, walkFile(reference.world)]];
-  return { p: baked, files, bad: baked.layoutDiffers.length ? 1 : 0 };
+  return { p: baked, files: [[`${out}/places/${baked.id}.json`, placeFile(baked)]], tiles: tileSources(ref, reference),
+    bad: baked.layoutDiffers.length ? 1 : 0 };
 }

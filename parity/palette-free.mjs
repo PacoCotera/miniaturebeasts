@@ -35,10 +35,10 @@ function sprite_mark(used, rle, s) {
 }
 
 export function undrawn_slots() {
-  const tiles =new URL('../baked/tiles/', import.meta.url);
-  const set = JSON.parse(readFileSync(new URL('ninja-test.json', tiles), 'utf8'));
-  const atlas = readFileSync(new URL('ninja-test.atlas48.bin', tiles));
-  const sprite_atlas = readFileSync(new URL('ninja-test.sprites48.bin', tiles));
+  const tiles = new URL('../assets/tiles/', import.meta.url);
+  const set = JSON.parse(readFileSync(new URL('tileset.json', tiles), 'utf8'));
+  const atlas = readFileSync(new URL('atlas48.bin', tiles));
+  const sprite_atlas = readFileSync(new URL('sprite-atlas48.bin', tiles));
   const used = new Uint8Array(256);
   used[COLOUR_AMBER] = 1;
   const kinds = new Set();

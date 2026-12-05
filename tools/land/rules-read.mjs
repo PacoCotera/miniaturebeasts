@@ -1,4 +1,4 @@
-// Builds the land's rules record from the tables copied at the pin (baked/land-rules/) and the baked tile set (baked/tiles/): the fixed
+// Builds the land's rules record from the tables copied at the pin (baked/land-rules/) and the tile set's metadata (assets/tiles/): the fixed
 // arrays src/land/ reads in place of the reference's Maps and Sets.
 // No land module reads a file; the baker and the checkers call rules_read() and hand the record in (docs/land-maker-port.md, 'The layer').
 // Only this file knows the tables' JSON and their words.
@@ -15,6 +15,7 @@ import { TAG_NONE, TAG_FLAT_TOP, TAG_PATH_TOP, TAG_LIP_W, TAG_LIP_E, VALUES } fr
 import { GROUP_PROP, GROUP_DECAL, GROUP_CANOPY } from '../../src/land/bake-steps.mjs';
 
 const BASE = new URL('../../baked/', import.meta.url).pathname;
+const TILESET = new URL('../../assets/tiles/tileset.json', import.meta.url).pathname;
 const TAGS = { 'flat-top': TAG_FLAT_TOP, 'path-top': TAG_PATH_TOP, 'lip-w': TAG_LIP_W, 'lip-e': TAG_LIP_E };
 const GROUPS = { prop: GROUP_PROP, decal: GROUP_DECAL, canopy: GROUP_CANOPY };
 const DRAW_AS_MAX = 8;
@@ -89,9 +90,9 @@ function tone_of(tone) {
 }
 
 // The rules record of a set (default: the one the 48 seeds use).
-export function rules_read(setId = 'ninja-test') {
+export function rules_read() {
   const tables = terrain_tables(json('land-rules/terrain-baked.json').terrains), layers = json('land-rules/layers.json'),
-    ts = json('tiles/' + setId + '.json');
+    ts = JSON.parse(readFileSync(TILESET, 'utf8'));
   const lay = layers_of(layers.layers);
   const sprites = ts.sprites.map((sprite) => ({ group: GROUPS[sprite.group], kind: sprite.kind, footprint: sprite.footprint.slice() }));
   const pairs = ts.pairs.map((pair) => ({ tiles: pair.tiles.slice(), full: pair.fullVariants.slice() }));

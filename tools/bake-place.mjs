@@ -3,9 +3,9 @@
 //   node tools/bake-place.mjs --seed 1 [--cell N] [--out baked]            write the place file
 //   node tools/bake-place.mjs --seed 1 [--cell N] [--out baked] --check    bake again and compare with the file
 //   node tools/bake-place.mjs --ref <reference tree> --seed 1 ...          the same by the reference's own baker
-//   (tools/bake-place-ref.mjs), and the tile set's files and walk.json too
-// The land is the reference's (f901589); its maker is src/land/. The tile set's files (baked/tiles/) and walk.json come from the
-// reference's bytes and are in git: only the --ref path writes them.
+//   (tools/bake-place-ref.mjs), and the tile set's sources in assets/tiles/ too (with --check: they are the files in git)
+// The land is the reference's (f901589); its maker is src/land/. The tile set's sources (assets/tiles/, tools/tileset-source.mjs) come from
+// the reference's bytes and are in git: only the --ref path writes them.
 // A Station runs this: Node on a board with 1 GB, one seed in one process. It reads, outside src/land/, only what rules_read() and the
 // environment of tools/land/check-ir-env.mjs read.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -21,6 +21,7 @@ import { land_fits } from '../src/land/layout-fit.mjs';
 import { MW, MH, ATLAS } from '../src/land/realm-k.mjs';
 import { CW, CH } from '../src/land/levels-k.mjs';
 
+const ROOT = new URL('../', import.meta.url).pathname;
 export const REF_COMMIT = 'f901589';
 export const HOME_SLOT = [2, 2];   // the home region's slot (logic/regions.mjs CENTER); the first world of a seed lives there
 export const BIOME_V = 3;   // the playtest seeds' kind version (data/playtest-seeds.mjs PLAYTEST_BIOME_V)
@@ -156,20 +157,42 @@ function put(files, check) {
   return bad;
 }
 
+// The tile set's sources, saved to assets/tiles/ with their rows, or with check compared with the files and rows in git; returns how many
+// differ.
+async function put_tiles(tiles, check) {
+  if (tiles.length === 0) return 0;   // the port alone makes no tile set; the picture readers are not loaded on a Station
+  const { manifest_read, sources_write } = await import('./art-source.mjs');
+  if (!check) {
+    sources_write(ROOT, 'tiles', tiles);
+    for (const { file } of tiles) console.log('wrote assets/tiles/' + file);
+    return 0;
+  }
+  const rows = manifest_read(ROOT, 'tiles').sources;
+  let bad = 0;
+  for (const { row, file, bytes, text } of tiles) {
+    const kept = rows.find((one) => one.name === row.name);
+    const same = sameFile(ROOT + 'assets/tiles/' + file, bytes ?? text) && kept !== undefined && kept.path_sha256 === row.path_sha256;
+    console.log((same ? 'same  ' : 'DIFF  ') + 'assets/tiles/' + file);
+    if (!same) bad++;
+  }
+  return bad;
+}
+
 async function main() {
   const options = args(process.argv.slice(2));
   let baked;
   let files;
+  let tiles = [];
   let bad = 0;   // what the reference's own path found wrong before any file
   if (options.ref) {
     const ref = await import('./bake-place-ref.mjs');
-    ({ p: baked, files, bad } = await ref.bakeFiles(options.ref, options.seed, options.cell, options.out));
+    ({ p: baked, files, tiles, bad } = await ref.bakeFiles(options.ref, options.seed, options.cell, options.out));
   } else {
     const env = await portOpen();
     baked = bakePlace(env, options.seed, options.cell < 0 ? homeCell(env, options.seed) : options.cell);
     files = [[`${options.out}/places/${baked.id}.json`, placeFile(baked)]];
   }
-  if (put(files, options.check) + bad) process.exit(1);
+  if (put(files, options.check) + await put_tiles(tiles, options.check) + bad) process.exit(1);
   console.log(`place ${baked.id}: seed ${baked.seed}, cell ${baked.cell}`);
 }
 

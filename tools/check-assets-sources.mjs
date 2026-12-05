@@ -4,6 +4,8 @@
 // MB_ORIGIN_GAME, else the old game's repository where the dev host keeps it; the objects are read through git at the pinned commit,
 // never a checkout): the object at the row's `path` hashes to the row's sha256, and the signed list at that commit holds that hash
 // under the row's `sign`. Elsewhere the half prints ORIGIN_SKIPPED, never a silent pass and never red.
+// A row of a file made from one object of the origin (the tile set's atlases, from its binary) has `path_sha256`, the object's hash: the
+// object is held to it, and the file to `sha256`; the signed list at the pin holds the object's picture pieces, not the file made from them.
 // A row `cut from a still` of the reference's page has no `path` (the still is kept nowhere) and no object to hash; its sign is `pending`
 // until the art director signs its hash.
 // A row whose sign is `none` or `pending`, or whose `made`, `desk` or `sign` is `not recorded`, is on `sources_without_record` of the
@@ -45,6 +47,7 @@ function fields_failures(pack, row, origins) {
   if (bad.length > 0) {
     return [where + ' has no ' + bad.join(', ') + ': every field is text and none is empty (licence: `ours` or its name)' + HOW];
   }
+  if (row.path_sha256 !== undefined && !/^[0-9a-f]{64}$/.test(row.path_sha256)) return [where + ' path_sha256 is not a sha256 (64 hex digits)'];
   return Object.hasOwn(origins, row.origin) ? [] : [where + ' origin "' + row.origin + '" is not a key of assets/origins.json'];
 }
 
@@ -113,7 +116,9 @@ function origin_row_failures(dir, origin, ids, floor, row) {
   try { bytes = git(dir, ['cat-file', 'blob', origin.commit + ':' + row.path]); } catch {
     return [where + ' path ' + row.path + ' is not in the origin at ' + origin.commit.slice(0, 9)];
   }
-  if (sha256(bytes) !== row.sha256) return [where + ' differs from the origin\'s object at ' + row.path];
+  if (sha256(bytes) !== (row.path_sha256 ?? row.sha256)) return [where + ' differs from the origin\'s object at ' + row.path];
+  // A file made from the object (`path_sha256` is the object's hash) is not on the origin's signed list: its sign is the art director's row.
+  if (row.path_sha256 !== undefined) return [];
   const held = ids.get(row.sha256);
   if (held === undefined) {
     const after_pin = (floor[LIST_AFTER_PIN] ?? []).includes(row.name);
