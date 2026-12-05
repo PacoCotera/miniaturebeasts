@@ -27,6 +27,9 @@ mkdir -p "$p/face/dist" "$p/node_modules" "$work/pq"
 git -C "$GAME" archive "$PIN" --format=tar prototypes/station prototypes/ui prototypes/play/src prototypes/exploration/src prototypes/places prototypes/core prototypes/species prototypes/genome-stamp prototypes/genome-ring \
   | tar -x -C "$tree" --exclude='tests' --exclude='perf' --exclude='golden' --exclude='goldens'
 
+# 1b. the one patch on the pin: the Station's crate label "Expedition n · k pods inside" (game PR 837, 78c7dc2d4), cut from the pin to that commit for those two files only,
+# so the pin stays where it is and nothing else of the game's later commits comes in. A patch that does not apply stops the stage (set -e).
+patch -p1 --forward --batch -d "$tree" -i "$here/tools/station-patches/crate-pod-label.patch" >/dev/null || { echo "stage-station: tools/station-patches/crate-pod-label.patch does not apply to the pin" >&2; exit 1; }
 # 2. p-queue, from the pin's own lock file, offline (the Station's import map points at prototypes/node_modules)
 git -C "$GAME" archive "$PIN" --format=tar prototypes/package.json prototypes/package-lock.json | tar -x -C "$work/pq"
 npm ci --offline --ignore-scripts --omit=dev --no-audit --no-fund --prefix "$work/pq/prototypes" >/dev/null
