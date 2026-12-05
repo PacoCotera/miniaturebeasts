@@ -21,8 +21,6 @@ import { PROP_CAP } from './hold-k.mjs';
 import { IR_PROP_CAP, IR_DECAL_CAP, IR_REED_CAP, IR_CLUMP_CAP, PX, FOOT_X, FOOT_Y, REED_PX, REED_PER_TILE, REED_BANK_SIZE,
   CLUSTER_REEDS } from './ir-k.mjs';
 
-const FOOT_CAP = 8;   // the hollow tree's footprint, the largest
-
 function cmp_words(first, second, words) {
   const x = words[first];
   const y = words[second];
@@ -62,7 +60,7 @@ export function ir_lists_new() {
     at: { tx: 0, ty: 0, fam: 0, cluster: 0 }, pre, props: props_new(IR_PROP_CAP), dpre, decals: decals_new(IR_DECAL_CAP),
     reeds: ir_rects_new(IR_REED_CAP),
     wprops: props_list(PROP_CAP), wdecals: decals_list(IR_DECAL_CAP), wbanks: banks_list(IR_REED_CAP), wclumps: clumps_list(IR_CLUMP_CAP),
-    fp: { n: 0, x: new Int32Array(FOOT_CAP), y: new Int32Array(FOOT_CAP) }, idx: new Int32Array(IR_DECAL_CAP), tmp: new Int32Array(IR_DECAL_CAP), pkey: { y: pre.y, x: pre.x, kind: pre.kind, rank: null },
+    idx: new Int32Array(IR_DECAL_CAP), tmp: new Int32Array(IR_DECAL_CAP), pkey: { y: pre.y, x: pre.x, kind: pre.kind, rank: null },
     dkey: { y: dpre.y, x: dpre.x, kind: dpre.kind, rank: null },
   };
 }
@@ -176,19 +174,19 @@ function list_move(list, keys, from, to) {
   for (let k = 0; k < keys.length; k++) list[keys[k]][to] = list[keys[k]][from];
 }
 
-// Keeps the entries of the list that stand clear of the laid tiles (kind 0 the props by foot and footprint, 1 the flecks and decals by their
-// tile, 2 the reed clumps by their tile), in order.
-function laid_drop(lists, rect, list, kind) {
+// Keeps the entries of the list that stand clear of the laid tiles, in order: kind 0 the props (by foot and footprint), 1 the decals and
+// flecks (by their tile), 2 the reed clumps (by their tile).
+function laid_drop(decor, rect, list, kind) {
   const keys = kind === 0 ? PROP_KEYS : kind === 1 ? DECAL_KEYS : CLUMP_KEYS;
-  let n = 0;
+  let kept = 0;
   for (let i = 0; i < list.n; i++) {
-    const gone = kind === 0 ? prop_gone(rect, lists.fp, list, i)
+    const gone = kind === 0 ? prop_gone(rect, decor.fp, list, i)
       : kind === 1 ? laid_at(rect, list.x[i], list.y[i]) : laid_at(rect, list.tx[i], list.ty[i]);
     if (gone) continue;
-    if (n !== i) list_move(list, keys, i, n);
-    n++;
+    if (kept !== i) list_move(list, keys, i, kept);
+    kept++;
   }
-  list.n = n;
+  list.n = kept;
 }
 
 export function ir_decor_place(decor, lists, rect) {
@@ -196,17 +194,17 @@ export function ir_decor_place(decor, lists, rect) {
   lists.pre.n = 0;
   lists.pre.lost = 0;
   decor_props_in(decor, x0 - 2, y0, x0 + width + 1, y0 + height + 2, lists.wprops);
-  if (rect.has_laid === 1) laid_drop(lists, rect, lists.wprops, 0);
+  if (rect.has_laid === 1) laid_drop(decor, rect, lists.wprops, 0);
   props_place(lists, x0, y0);
   lists.dpre.n = 0;
   lists.dpre.lost = 0;
   decor_decals_in(decor, x0, y0, x0 + width - 1, y0 + height - 1, lists.wdecals);
-  if (rect.has_laid === 1) laid_drop(lists, rect, lists.wdecals, 1);
+  if (rect.has_laid === 1) laid_drop(decor, rect, lists.wdecals, 1);
   decals_place(lists, x0, y0);
   decor_reeds_in(decor, x0, y0, x0 + width, y0 + height, lists.wbanks);
   reeds_place(decor, lists, x0, y0);
   decor_reed_clumps_in(decor, x0, y0, x0 + width - 1, y0 + height - 1, lists.wclumps);
-  if (rect.has_laid === 1) laid_drop(lists, rect, lists.wclumps, 2);
+  if (rect.has_laid === 1) laid_drop(decor, rect, lists.wclumps, 2);
   clumps_place(lists, x0, y0);
 }
 

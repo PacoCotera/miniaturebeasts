@@ -73,7 +73,8 @@ function cell_take(record, cell) {
   record.y0 = cell.y0;
   record.w = cell.w;
   record.h = cell.h;
-  // the picture is the cell as it is drawn (cell.mjs, owner bug 161); what stands on a tile a trail was run on to is not drawn (ir-decor.mjs)
+  // the picture is the cell as it is drawn (cell.mjs, owner bug 161); what
+  // stands on a tile a trail was run on to is not drawn (ir-decor.mjs)
   record.has_laid = cell.drawn;
   if (cell.drawn === 1) {
     record.terrain.set(cell.dterrain);

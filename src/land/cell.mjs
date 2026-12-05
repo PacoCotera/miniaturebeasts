@@ -64,16 +64,18 @@ function area_take(win, terrain, top) {
   }
 }
 
-// The cell as it is DRAWN (owner bug 161; the reference's cellExt): the terrain with the trails run on to the fords (window-extend.mjs) and the
-// tops made again over it, and the tiles laid. The decor and the hold read the land (terrain, top), so they are what they were; only the picture
+// The cell as it is DRAWN (owner bug 161; the reference's cellExt): the
+// terrain with the trails run on to the fords (window-extend.mjs) and the
+// tops made again over it, and the tiles laid. The decor and the hold read
+// the land (terrain, top), so they are what they were; only the picture
 // (ir.mjs) reads the drawn arrays. A cell with no ford a trail ran to is drawn as it is (drawn 0). Changes the window.
-function cell_drawn(c, win) {
-  c.drawn = 0;
+function cell_drawn(record, win) {
+  record.drawn = 0;
   if (land_win_extend(win) === 0) return;
   land_tops(win);
-  area_take(win, c.dterrain, c.dtop);
-  for (let i = 0; i < CELL_W * CELL_H; i++) c.laid[i] = c.dterrain[i] === TV_PATH && c.terrain[i] !== TV_PATH ? 1 : 0;
-  c.drawn = 1;
+  area_take(win, record.dterrain, record.dtop);
+  for (let i = 0; i < CELL_W * CELL_H; i++) record.laid[i] = record.dterrain[i] === TV_PATH && record.terrain[i] !== TV_PATH ? 1 : 0;
+  record.drawn = 1;
 }
 
 // The terrain and the tops of the area and the land: the window's tiles from the area's first tile on.

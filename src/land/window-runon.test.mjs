@@ -1,4 +1,5 @@
-// Unit tests of the run-on of a trail's dead end (window-runon.mjs) on a ground made by hand. Run: node --test src/land/window-runon.test.mjs
+// Unit tests of the run-on of a trail's dead end (window-runon.mjs) on a ground made by hand.
+// Run: node --test src/land/window-runon.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { land_win_run_on } from './window-runon.mjs';
@@ -12,9 +13,9 @@ const TIP_Y = 70;
 function dead_end() {
   const { win } = kit();
   blank(win, 28, 40);
-  const W = win.W;
-  for (let y = 60; y < 80; y++) for (let x = 78; x < 82; x++) win.t[y * W + x] = TV_WATER;
-  for (const d of [0, 1, W, W + 1]) win.t[TIP_Y * W + TIP_X + d] = TV_PATH;
+  const cols = win.W;
+  for (let y = 60; y < 80; y++) for (let x = 78; x < 82; x++) win.t[y * cols + x] = TV_WATER;
+  for (const step of [0, 1, cols, cols + 1]) win.t[TIP_Y * cols + TIP_X + step] = TV_PATH;
   win.tips.n = 1;
   win.tips.x[0] = TIP_X;
   win.tips.y[0] = TIP_Y;
@@ -26,10 +27,10 @@ function dead_end() {
 test('a dead end runs on towards the water ahead of it and stops short of it', () => {
   const win = dead_end();
   land_win_run_on(win);
-  const W = win.W;
-  assert.equal(win.t[TIP_Y * W + TIP_X + 4], TV_PATH);
-  assert.notEqual(win.t[TIP_Y * W + 78], TV_PATH);
-  for (let y = 60; y < 80; y++) for (let x = 78; x < 82; x++) assert.equal(win.t[y * W + x], TV_WATER);
+  const cols = win.W;
+  assert.equal(win.t[TIP_Y * cols + TIP_X + 4], TV_PATH);
+  assert.notEqual(win.t[TIP_Y * cols + 78], TV_PATH);
+  for (let y = 60; y < 80; y++) for (let x = 78; x < 82; x++) assert.equal(win.t[y * cols + x], TV_WATER);
 });
 
 test('a dead end whose hub is not path is left alone, and so is one with no water ahead', () => {

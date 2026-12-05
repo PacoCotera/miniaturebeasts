@@ -156,7 +156,8 @@ function feet_route(C, win, n) {
   }
 }
 
-// A dead end's hub (the junction of the cell's one port) and the way the arm runs to it, in window tiles: land_win_run_on runs the end on once the
+// A dead end's hub (the junction of the cell's one port) and the way the
+// arm runs to it, in window tiles: land_win_run_on runs the end on once the
 // land has settled.
 function tip_add(win) {
   const tr = win.tr;
