@@ -179,12 +179,11 @@
   {
    "name": "words/prints-words",
    "file": "src/data/prints-words.mjs",
-   "sha256": "db68adea5d89ba50a87daf75e9a89c8d24b8b7ecd812158f05d88669b4be5a37",
+   "sha256": "6b66815245eaf5d1a43f7802e67ea91db1a2f3a170ffcd404b8c7a80f4e6cd4e",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",
-   "check": "none",
-   "note": "the header names parity/check-words-prints.mjs, which does not exist"
+   "check": "none"
   },
   {
    "name": "words/probe-words",
@@ -255,41 +254,45 @@
    "name": "type/ref_font",
    "file": "spike/src/ref_font.c",
    "sha256": "648a20c043af82f9c335232bf1731ff369aee5cede3019dd6645586c169a1b09",
-   "origin": "game",
+   "origin": "ours",
+   "given_by": "b4ae88f4e (Paco Cotera, 2026-10-05), the commit of the reference that first holds the 5x7 glyph table; no outside font is named",
    "path": "prototypes/exploration/src/render/font.mjs",
    "made": "written by a script, tools/bake-font.mjs (the reference's glyph table, 2x, glyphs one glyph pixel apart, lv_font_conv 1.5.3)",
    "check": "none",
-   "licence": "not found"
+   "licence": "ours"
   },
   {
    "name": "type/ref_font_tight",
    "file": "spike/src/ref_font_tight.c",
    "sha256": "116f66b6db65f3d24c76c769fb641706d8d6a81d32e0d3559f8980237a3a0c5f",
-   "origin": "game",
+   "origin": "ours",
+   "given_by": "b4ae88f4e (Paco Cotera, 2026-10-05), the commit of the reference that first holds the 5x7 glyph table; no outside font is named",
    "path": "prototypes/exploration/src/render/font.mjs",
    "made": "written by a script, tools/bake-font.mjs (the reference's glyph table, 2x, glyphs one screen pixel apart, lv_font_conv 1.5.3)",
    "check": "none",
-   "licence": "not found"
+   "licence": "ours"
   },
   {
    "name": "type/ref_font3",
    "file": "spike/src/ref_font3.c",
    "sha256": "0dc03d010c32383da473d68dce6570fba5bb4ce8a2c69eb838d2f5cc7722e97a",
-   "origin": "game",
+   "origin": "ours",
+   "given_by": "b4ae88f4e (Paco Cotera, 2026-10-05), the commit of the reference that first holds the 5x7 glyph table; no outside font is named",
    "path": "prototypes/exploration/src/render/font.mjs",
    "made": "written by a script, tools/bake-font.mjs (the reference's glyph table, 3x, lv_font_conv 1.5.3)",
    "check": "none",
-   "licence": "not found"
+   "licence": "ours"
   },
   {
    "name": "type/ref-type",
    "file": "src/data/ref-type.mjs",
    "sha256": "c87a5c28b5f6168106eb119b8a148b1b469a2b45be672632632f3524f56d9016",
-   "origin": "game",
+   "origin": "ours",
+   "given_by": "b4ae88f4e (Paco Cotera, 2026-10-05), the commit of the reference that first holds the 5x7 glyph table; no outside font is named",
    "path": "prototypes/exploration/src/render/font.mjs",
    "made": "written by a script, tools/bake-font.mjs (the glyph widths)",
    "check": "none",
-   "licence": "not found"
+   "licence": "ours"
   }
  ]
 }

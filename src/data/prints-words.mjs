@@ -1,5 +1,4 @@
-// The words of her prints as the reference's WORDS.prints, WORDS.book.prints and WORDS.haunt give them (commit f901589, src/data/words.mjs;
-// parity/check-words-prints.mjs finds each in the reference).
+// The words of her prints as the reference's WORDS.prints, WORDS.book.prints and WORDS.haunt give them (commit f901589, src/data/words.mjs).
 // A line with a name or a time in it is its pieces, the value between them.
 export const WORD_PRINTS_READ = 'Read her prints';                  // the check button's label
 export const WORD_PRINTS_READ_CTX = 'read the prints she left';     // its short context, beside the label
