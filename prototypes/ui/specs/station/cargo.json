@@ -53,6 +53,7 @@
   "newPods": {"one": "Look at the pods", "few": "Look at the pods"},
   "end": {"confirm": "See the portrait"},
   "tag": "Expedition {n}",
+  "tagPods": {"one": "Expedition {n} · 1 pod inside", "many": "Expedition {n} · {k} pods inside"},
   "tagShort": "{n}",
   "shelf": {"title": "Nursery shelf", "count": "{n} on the shelf"},
   "counters": {"e": "Energy", "d": "Data", "s": "Essence"},

@@ -32,9 +32,10 @@ export function cargoBuild(m, spec, home, frame) {
 
   // ---- the crates: the first is on the table, the next two on the ledge ----
   const crateView = (e, size) => {
-    const walk = e.kind === "walk", tag = walk && e.c.n != null ? e.c.n : null;
+    const walk = e.kind === "walk", tag = walk && e.c.n != null ? e.c.n : null, k = walk ? (e.c.pods || []).length : 0;
+    const tagWords = k === 0 ? Sg.tag : plural(k, Sg.tagPods.one, Sg.tagPods.many);
     return { parcel: !walk, picture: walk ? slot(size === "table" ? P.sealed : P.crate, size === "table" ? [256, 176] : [64, 64]) : slot(size === "table" ? "crate-sitting-256x176" : "crate-sitting-80x56", size === "table" ? [256, 176] : [80, 56]),
-      tag: tag == null ? "" : fill(Sg.tag, { n: tag }), tagShort: tag == null ? "" : fill(Sg.tagShort, { n: tag }), ring: walk && (e.c.pods || []).length > 0 };
+      tag: tag == null ? "" : fill(tagWords, { n: tag, k }), tagShort: tag == null ? "" : fill(Sg.tagShort, { n: tag }), ring: walk && (e.c.pods || []).length > 0 };
   };
   const hand = ready[0] ?? null, table = hand && { ...crateView(hand, "table"), open: !!c.open };
   if (table && c.open) {
