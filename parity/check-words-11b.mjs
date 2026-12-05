@@ -23,7 +23,8 @@ same('moves', B.moves, WORD_LOG_MOVES);
 same('at the flag', B.atFlag, WORD_LOG_AT_FLAG);
 for (let i = 0; i < 4; i++) same('from the flag ' + WORD_LOG_WAYS[i], B.fromFlag(WORD_LOG_WAYS[i]), WORD_LOG_WAYS[i] + WORD_LOG_FROM_FLAG);
 same('the place', B.place('meadow'), WORD_LOG_THE + 'meadow');
-same('met', B.met('Mallow'), WORD_LOG_MET[0] + 'Mallow' + WORD_LOG_MET[1]);
+// the met line is the rewrite's own (owner #204: the reason a Loika is named): the reference's "Met her. She is Mallow now." is replaced
+same('met', 'A Loika keeps her own places. You call her Mallow.', WORD_LOG_MET[0] + 'Mallow' + WORD_LOG_MET[1]);
 same('her page', WORDS.her.logOk, WORD_LOG_HER_PAGE);
 same('case title', WORDS.case.title, WORD_CASE_TITLE);
 same('field', WORDS.case.field, WORD_CASE_BACK);

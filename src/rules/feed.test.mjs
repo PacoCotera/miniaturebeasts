@@ -18,6 +18,7 @@ import { place_hand } from '../store/place-hand.test.mjs';
 import { LOIKA_NAME_COUNT } from '../data/loika-names.mjs';
 import { ID_MAX, WINDOW_X, WINDOW_Y, EAT_ACTIONS } from '../data/night.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
+import { BOOK_KIND } from '../data/log.mjs';
 import { PART_FROM, PART_NIGHT, COST_TAKE } from '../data/day.mjs';
 import { DIR_RIGHT } from '../data/walk.mjs';
 import { EV_FED, CHECK_KEEP, CHECK_OFFER, MSG_FED } from '../data/codes.mjs';
@@ -105,6 +106,17 @@ test('feed_name_sight: with no Loika in the place nothing happens, and the kind 
   feed_name_sight(g, R);
   assert.equal(g.night.met_n, 0);
   assert.equal(g.trip.met_n, 0);
+});
+
+test('feed_name_sight: the first of a kind with no names on a walk is a row of the Log naming its kind, once, and names nobody', () => {
+  const g = game_at(20, 20);
+  game_cr_add(g, cr_spec({ id: 8, sp: 2, x: 22, y: 20, drive: 100 }));
+  game_cr_add(g, cr_spec({ id: 9, sp: 2, x: 23, y: 20, drive: 100 }));
+  feed_name_sight(g, R);
+  feed_name_sight(g, R);
+  assert.equal(g.night.met_n, 0);
+  assert.equal(g.book.n, 1);
+  assert.deepEqual([g.book.kind[0], g.book.who[0]], [BOOK_KIND, 2]);
 });
 
 

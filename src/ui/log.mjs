@@ -9,10 +9,11 @@ import { SCREEN_H, BAR_H, VIEW_W, VIEW_H, LINE_H } from '../data/walk.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { ACT_UP, ACT_DOWN, ACT_RIGHT, ACT_CONFIRM, ACT_BACK, ACT_CASE } from '../data/codes.mjs';
 import { WORD_PARTS, WORD_LAND_NAME } from '../data/words.mjs';
-import { BOOK_PRINTS, BOOK_MET, BOOK_HABIT, BOOK_NEAR, BOOK_FIND, BOOK_FED, FROM_FLAG, LOG_Y0, LOG_Y1 } from '../data/log.mjs';
+import { WORD_SPECIES } from '../data/species-words.mjs';
+import { BOOK_PRINTS, BOOK_MET, BOOK_HABIT, BOOK_NEAR, BOOK_FIND, BOOK_FED, BOOK_KIND, FROM_FLAG, LOG_Y0, LOG_Y1 } from '../data/log.mjs';
 import { habit_log_line, near_log_line, find_log_line } from './habit-lines.mjs';
 import {
-  WORD_LOG_TITLE, WORD_LOG_EMPTY, WORD_LOG_DAY, WORD_LOG_EARLIER, WORD_LOG_MOVES, WORD_LOG_AT_FLAG, WORD_LOG_FROM_FLAG, WORD_LOG_WAYS, WORD_LOG_THE, WORD_LOG_MET, WORD_LOG_FED, WORD_LOG_HER_PAGE, WORD_NEXT_PAGE,
+  WORD_LOG_TITLE, WORD_LOG_EMPTY, WORD_LOG_DAY, WORD_LOG_EARLIER, WORD_LOG_MOVES, WORD_LOG_AT_FLAG, WORD_LOG_FROM_FLAG, WORD_LOG_WAYS, WORD_LOG_THE, WORD_LOG_MET, WORD_LOG_KIND, WORD_LOG_FED, WORD_LOG_HER_PAGE, WORD_NEXT_PAGE,
 } from '../data/log-words.mjs';
 import { WORD_LOG_PRINTS, WORD_PRINTS_WAS_HERE, WORD_PRINTS_WHEN, WORD_PRINTS_WHEN_YDAY } from '../data/prints-words.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
@@ -134,11 +135,18 @@ function prints_when(when) {
   return when > DAY_PART_N ? WORD_PRINTS_WHEN_YDAY[when - DAY_PART_N - 1] : WORD_PRINTS_WHEN[when - 1];
 }
 
+// A kind's name in the plural, as a herd of it: "Untuvas" (a name that ends in s, Tuikis, is already one).
+function kinds_name(sp) {
+  const name = WORD_SPECIES[sp];
+  return name.endsWith('s') ? name : name + 's';
+}
+
 // An entry's words: the line the walk wrote. A kind with no line yet reads as ''.
 function row_text(game, i) {
   const kind = game.book.kind[i];
   const name = loika_name(game.night.name_no, game.book.who[i]);
   if (kind === BOOK_MET) return WORD_LOG_MET[0] + name + WORD_LOG_MET[1];
+  if (kind === BOOK_KIND) return kinds_name(game.book.who[i]) + WORD_LOG_KIND;
   if (kind === BOOK_PRINTS) return WORD_LOG_PRINTS[0] + name + WORD_PRINTS_WAS_HERE + prints_when(game.book.when[i]) + WORD_LOG_PRINTS[1];
   return kind === BOOK_FED ? name + WORD_LOG_FED : note_row_text(game, i, name);
 }

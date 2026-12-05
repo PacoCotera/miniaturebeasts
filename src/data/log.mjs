@@ -9,6 +9,7 @@ export const BOOK_HABIT = 2;
 export const BOOK_NEAR = 3;
 export const BOOK_FIND = 4;
 export const BOOK_FED = 5;         // she took fruit from his hand; read from a save (the converter), not written by the walk yet
+export const BOOK_KIND = 6;        // a kind with no names, met for the first time on the walk: `who` holds the kind (a species number)
 // A note's row says what the Log's line needs in the row's `when` byte (a prints row's byte is its time; no row is both). A BOOK_HABIT row
 // (a far or mid note; a near one is BOOK_NEAR) holds 1 + the bits below; a BOOK_FIND row holds the keepsake's item (data/hold.mjs ITEM_*).
 export const LOG_NOTE_SLEEP = 1;   // the habit is sleep (else a plain sight)

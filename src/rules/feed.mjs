@@ -18,7 +18,7 @@ import { ONCE_TEACH_EATS } from '../data/once.mjs';
 import { her_seen_put, her_seen_gone } from '../state/her.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import { sight_reaches, sight_on_screen } from './sight.mjs';
-import { book_met } from './book.mjs';
+import { book_met, book_kind } from './book.mjs';
 import { her_met } from './her.mjs';
 import { names_free } from './loika-names.mjs';
 import { habit_asleep } from './habit.mjs';
@@ -69,9 +69,12 @@ export function feed_name_sight(game, realm) {
   const pl = game_here(game);
   for (let i = 0; i < pl.cr_n; i++) {
     if (!in_sight(game, pl, i)) continue;
-    trip_met_add(game.trip, pl.cr_sp[i]);   // the walk has met her kind (the crate says which kinds)
-    // one that keeps no routine is not named or noted here (the next species jobs)
-    if ((SP_FLAGS[pl.cr_sp[i]] & SPF_ROUTINE) === 0) continue;
+    const first_of_kind = trip_met_add(game.trip, pl.cr_sp[i]);   // the walk has met her kind (the crate says which kinds)
+    // one that keeps no routine is not named or noted here (the next species jobs); the Log says once why it has no name
+    if ((SP_FLAGS[pl.cr_sp[i]] & SPF_ROUTINE) === 0) {
+      if (first_of_kind === 1) book_kind(game, realm, pl.cr_sp[i]);
+      continue;
+    }
     // :3385; a hiding one is not seen
     if (pl.cr_hide[i] === 0) her_seen_put(game.her, pl.cr_id[i], game.cell, game.days, pl.cr_y[i] * 256 + pl.cr_x[i]);
     // naming her is the first page of her record, which the end's tally counts, a row of the Log, and what her page keeps

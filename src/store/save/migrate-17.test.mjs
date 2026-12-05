@@ -8,7 +8,7 @@ import { save_new } from './record.mjs';
 import { pages_new } from './record-pages.mjs';
 import { codec_write, codec_read } from './codec.mjs';
 import { SAVE_OK, SAVE_ERR_FIELD, SAVE_ERR_SIZE, SAVE_FORMAT, MAP_CELLS } from '../../data/save-limits.mjs';
-import { BOOK_MAX, BOOK_MET, BOOK_FED, FROM_WEST } from '../../data/log.mjs';
+import { BOOK_MAX, BOOK_MET, BOOK_FED, BOOK_KIND, FROM_WEST } from '../../data/log.mjs';
 import { ID_MAX } from '../../data/night.mjs';
 
 function with_pages() {
@@ -55,7 +55,7 @@ test('a format 16 text, which held none of the fields, reads with them at their 
 });
 
 test('a code the game has no word for is refused: a kind, a part of day, a land, a flag, in a row or on her page', () => {
-  assert.equal(codec_read(text_of((d) => { d.book_kind[0] = BOOK_FED + 1; })).err, SAVE_ERR_FIELD);
+  assert.equal(codec_read(text_of((d) => { d.book_kind[0] = BOOK_KIND + 1; })).err, SAVE_ERR_FIELD);
   assert.equal(codec_read(text_of((d) => { d.book_part[1] = 6; })).err, SAVE_ERR_FIELD);
   assert.equal(codec_read(text_of((d) => { d.book_land[0] = 6; })).err, SAVE_ERR_FIELD);
   assert.equal(codec_read(text_of((d) => { d.book_from[0] = FROM_WEST + 1; })).err, SAVE_ERR_FIELD);

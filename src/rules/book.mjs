@@ -1,7 +1,9 @@
 // What the walk writes in the Log (the reference's bookEv): a row at the moment a thing happens, with the day, the world turn, the part of
 // day, the place and where it lies from the flag (bookFrom). A Loika met and named ("Met her. She is Mallow now."), a habit noted from far
 // or mid, a creep to two steps from her, a keepsake she left. Writes only through state/.
-import { BOOK_MET, BOOK_HABIT, BOOK_NEAR, BOOK_FIND, LOG_NOTE_SLEEP, LOG_NOTE_SHAKE, LOG_NOTE_MID, LOG_NOTE_GAVE } from '../data/log.mjs';
+import {
+  BOOK_MET, BOOK_KIND, BOOK_HABIT, BOOK_NEAR, BOOK_FIND, LOG_NOTE_SLEEP, LOG_NOTE_SHAKE, LOG_NOTE_MID, LOG_NOTE_GAVE,
+} from '../data/log.mjs';
 import { HAB_SLEEP, HAB_SHAKE, RANGE_MID } from '../data/habit.mjs';
 import { book_add, book_when_put } from '../state/book.mjs';
 import { day_part } from '../state/night.mjs';
@@ -16,6 +18,11 @@ function book_row(game, land, kind, id) {
 // A Loika is met and named, here, now. realm: the realm's lands, for the word of the place.
 export function book_met(game, realm, id) {
   book_row(game, realm.land[game.cell], BOOK_MET, id);
+}
+
+// A kind that keeps no names is met for the first time on this walk, here, now: the Log says why it has none. `sp` goes in the row's `who`.
+export function book_kind(game, realm, sp) {
+  book_row(game, realm.land[game.cell], BOOK_KIND, sp);
 }
 
 // What a far or mid note's row keeps for the Log's line (data/log.mjs LOG_NOTE_*, plus 1 so that it is never 0): what she was doing, the
