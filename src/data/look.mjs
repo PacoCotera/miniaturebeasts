@@ -60,6 +60,24 @@ export const PIECE_MARK_FLIP_TAG = 9;     // the hashes of a mark's place: the m
 export const PIECE_MARK_SHIFT_TAG = 3;
 export const PIECE_MARK_SHIFT_MOD = 1000;
 
+// The take marks the field lays over what can be taken (the reference's draw of the take marks, :5797-5812). A charged stone keeps its bolt
+// (12 x 16, its foot 8 px above the tile's top, its middle on the tile's), blinking yellow and cream every 500 ms; a find's glint is
+// centred on the tile 4 px above its middle, bright for 400 ms of every 1600 ms (each shifted by a hash of its tile) and between those
+// pulses the same picture at 40 per cent.
+export const TAKE_BOLT = 1;              // the bolt over a charged stone (a bit: a stone carries a bolt and a glint together)
+export const TAKE_GLINT = 2;             // the glint of a takeable stone or cup, once the place is explored
+export const TAKE_GLINT_MARK = 4;        // the glint on an unread strike mark, whether or not the place is explored
+export const TAKE_BOLT_DX = 6;           // the bolt's left edge is 6 px left of its tile's middle
+export const TAKE_BOLT_DY = 8;           // and its top 8 px above the tile's top
+export const TAKE_BOLT_BLINK_MS = 500;
+export const TAKE_GLINT_DY = 4;
+export const TAKE_GLINT_PERIOD_MS = 1600;
+export const TAKE_GLINT_BRIGHT_MS = 400;
+export const TAKE_GLINT_DIM_PERCENT = 40;
+export const TAKE_GLINT_MARK_TAG = 5;     // the hashes of a glint's shift: a mark's, and a stone's or a cup's
+export const TAKE_GLINT_FIND_TAG = 7;
+export const TAKE_GLINT_COLOURS = 24;     // the most colours the dim glint mixes: the file has 17
+
 // The wild one's name tag (the reference's TAG, src/render/cues.mjs): a panel TAG_H high under her feet, joined to her by a pointer TAG_PTR
 // long; it keeps TAG_MARGIN clear of what it may not cover, slides
 // down in steps of TAG_SLIDE, and stays inside the screen rectangle TAG_VIEW_*.

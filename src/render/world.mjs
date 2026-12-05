@@ -30,6 +30,7 @@ import {
   wl_new, wl_set, wl_sees, wl_sprite_table, rain_draw, puffs_draw, strike_outline_colour, strike_outlines_draw,
 } from './weather.mjs';
 import { piece_shown, piece_takeable, piece_draw, mark_draw, paw_draw, tuft_draw } from './pieces.mjs';
+import { take_draw } from './takemarks.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
 
@@ -410,6 +411,14 @@ function crowns_draw(port, world, set, sc) {
   }
 }
 
+// The bolts and glints on the pieces whose tile is in sight (the record is rules/takemarks.mjs's).
+function takes_draw(port, art, sc) {
+  const take = sc.st.take;
+  for (let i = 0; i < take.n; i++) {
+    if (find_seen(sc, sc.lv.feat_x[take.slot[i]] + APRON, sc.lv.feat_y[take.slot[i]] + APRON) === 1) take_draw(port, art, sc, i);
+  }
+}
+
 // What lies over the crowns: the bushes with fruit, the pods, then the marks round the faced bush and the tile the check button acts on.
 function over_draw(port, art, sc) {
   const lv = sc.lv;
@@ -425,6 +434,7 @@ function over_draw(port, art, sc) {
       pod_draw(port, sc.hold_art, game, i,
         lit(sc, port, game_here(game).pod.x[i] + APRON, game_here(game).pod.y[i] + APRON, sc.light.art));
   }
+  takes_draw(port, art, sc);
   if (sc.st.front >= 0) brackets_draw(port, lv.feat_x[sc.st.front], lv.feat_y[sc.st.front]);
   // a slab, a pod or a slab's leftovers the check button acts on
   if (sc.st.mark_x >= 0) brackets_draw(port, sc.st.mark_x, sc.st.mark_y);

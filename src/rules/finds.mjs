@@ -15,7 +15,7 @@ import { UNDER_MAT } from '../data/hold.mjs';
 import { level_feat_at } from '../state/level.mjs';
 import { day_spend } from './day.mjs';
 import { seen_is_seen } from './seen.mjs';
-import { front_new, front_find, FRONT_NONE, FRONT_SLAB, FRONT_POD, FRONT_SLAB_LEFT, FRONT_LOIKA, FRONT_FRUIT } from './front.mjs';
+import { front_new, front_find, FRONT_NONE, FRONT_SLAB, FRONT_POD, FRONT_SLAB_LEFT, FRONT_LOIKA, FRONT_FRUIT, FRONT_STONE, FRONT_CUP, FRONT_MARK } from './front.mjs';
 import { check_label, check_label_slot } from './check-her.mjs';
 import { keep_still, keep_offer } from './keep.mjs';
 import { idle_way_pick } from './idle-way.mjs';
@@ -40,6 +40,11 @@ const front = front_new();
 
 function front_is_ground(front) {
   return front.kind === FRONT_NONE || pieces_front(front) === 1;
+}
+
+function front_is_veiled_piece(game, lv) {
+  const piece = front.kind === FRONT_STONE || front.kind === FRONT_CUP || front.kind === FRONT_MARK;
+  return piece && !seen_is_seen(game, lv, front.x, front.y);
 }
 
 // What the check button is with a stone, a cup, a mark or a tuft in front: the answer of its module, or, when it has none, what the button
@@ -81,6 +86,8 @@ function finds_thing(game, lv, places) {
 function finds_other(game, lv, places) {
   // her prints beside him: ✓ reads them (the reference's patchAction)
   if (front.kind === FRONT_NONE && prints_check(game, lv) !== PRINTS_NONE) return CHECK_READ_PRINTS;
+  // a stone, a cup or a mark under the veil is unknown until a Call: the reference offers nothing there (its patchAction)
+  if (front_is_veiled_piece(game, lv)) return CHECK_VEILED;
   // nothing in front, or a stone, a cup, a mark or a tuft: its module's word, else the idle words (rules/idle.mjs, rules/pieces.mjs)
   if (front_is_ground(front)) return pieces_check_or_idle(game, lv, places);
   if (front.kind === FRONT_LOIKA) return CHECK_NONE;

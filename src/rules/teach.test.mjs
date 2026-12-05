@@ -2,7 +2,13 @@
 // The line is the reference's loikaTeach :989: a named Loika in sight with ease below gone, the first walk, no fruit in hand, `teach:eats` not spent; no pod in the Case (:905-909).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { teach_fruit_due } from './teach.mjs';
+import { teach_fruit_due, teach_take_due } from './teach.mjs';
+import { MSG_NONE, MSG_TEACH_STONE, MSG_TEACH_STRIKE } from '../data/codes.mjs';
+import { FEAT_STONE, FEAT_MARK } from '../data/pieces.mjs';
+import { MAT_E } from '../data/hold.mjs';
+import { hold_set_mat } from '../state/hold.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { game_new, game_set_pos, game_set_facing, game_here, game_set_carry } from '../state/game.mjs';
 import { night_met_add } from '../state/night.mjs';
 import { dock_known_add, dock_mibi_add } from '../state/dock.mjs';
@@ -75,4 +81,38 @@ test('not due once she has bolted', () => {
   const g = setup();
   game_here(g).cr_ease[0] = 3;
   assert.equal(teach_fruit_due(g, 1), 0);
+});
+
+// A place of 9 x 9 with a stone holding a storm charge at (3, 3) and an unread strike mark at (6, 3), no veil; he stands at (1, 3).
+function take_field(veiled) {
+  const p = place_hand(9, 9);
+  const stone = place_hand_piece(p, 0, FEAT_STONE, 0, 3, 3);
+  p.fit[0].feat_ch[stone] = 2;
+  const mark = place_hand_piece(p, 0, FEAT_MARK, 0, 6, 3);
+  p.fit[0].feat_age[mark] = 4;
+  const g = game_new();
+  g.slot = 5;
+  g.x = 1;
+  g.y = 3;
+  g.trip.turn = 3;
+  const lv = level_make(p, Uint8Array.from([0, 1]));
+  if (!veiled) lv.veilable.fill(0);
+  return { g, lv };
+}
+
+test('the first walk teaches the charged stone on the screen, and the nearer strike mark once it is the nearer', () => {
+  const { g, lv } = take_field(false);
+  assert.equal(teach_take_due(g, lv), MSG_TEACH_STONE);
+  g.x = 5;
+  assert.equal(teach_take_due(g, lv), MSG_TEACH_STRIKE);
+});
+
+test('no line for a stone or a mark under the veil, nor once a pod is home, nor with Energy in the hold', () => {
+  const veiled = take_field(true);
+  assert.equal(teach_take_due(veiled.g, veiled.lv), MSG_NONE);
+  const { g, lv } = take_field(false);
+  hold_set_mat(g.hold, MAT_E, 1);
+  assert.equal(teach_take_due(g, lv), MSG_TEACH_STRIKE);
+  g.dock.mibi_n = 1;
+  assert.equal(teach_take_due(g, lv), MSG_NONE);
 });

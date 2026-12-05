@@ -16,6 +16,7 @@ import { game_events_clear, game_msg_clear, game_count_press, game_set_msg, game
 import { level_walks, level_kind, level_piece_at, level_feat_at } from '../state/level.mjs';
 import { piece_set_ch, piece_set_wt, piece_set_wseen, stone_charge, stone_warm, stone_pull } from '../state/pieces.mjs';
 import { seen_is_seen } from './seen.mjs';
+import { marks_on_screen } from './marks.mjs';
 import { hold_mat_add } from './hold.mjs';
 import { warm_new, warm_choose, warm_ensure } from './stones-warm.mjs';
 
@@ -109,14 +110,32 @@ export function stones_left(game, lv, slot) {
 // take, anywhere in the place; 1 and out.x, out.y, out.d (Manhattan distance from him) filled, or 0 for none. It answers 0 itself while the
 // hold has Energy (the reference's `!ex.cargo.e`); the first of the nearest in the list wins a tie.
 export function stones_near(game, lv, out) {
+  return stones_nearest(game, lv, out, 0);
+}
+
+// The same, kept to the stones on the walk view's screen (the reference's nearStone(P, lay) without `any`): what the first walk's teaching
+// line follows.
+export function stones_near_on_screen(game, lv, out) {
+  return stones_nearest(game, lv, out, 1);
+}
+
+// A stone with something to take, whose tile he has seen (and that is on the screen when `on_screen` is 1).
+function stone_listed(game, lv, feature, on_screen) {
+  if (lv.feat_kind[feature] !== FEAT_STONE || stones_pull(game, lv, feature) <= 0) return 0;
+  const x = lv.feat_x[feature];
+  const y = lv.feat_y[feature];
+  if (!seen_is_seen(game, lv, x, y)) return 0;
+  return on_screen === 0 || marks_on_screen(game, lv, x, y) === 1 ? 1 : 0;
+}
+
+function stones_nearest(game, lv, out, on_screen) {
   if (game.hold.mat[MAT_E] > 0) return 0;
   let best = -1;
   let best_d = 0;
   for (let feature = 0; feature < lv.feat_n; feature++) {
-    if (lv.feat_kind[feature] !== FEAT_STONE || stones_pull(game, lv, feature) <= 0) continue;
+    if (stone_listed(game, lv, feature, on_screen) === 0) continue;
     const x = lv.feat_x[feature];
     const y = lv.feat_y[feature];
-    if (!seen_is_seen(game, lv, x, y)) continue;
     const distance = Math.abs(x - game.x) + Math.abs(y - game.y);
     if (best < 0 || distance < best_d) { best = feature; best_d = distance; }
   }

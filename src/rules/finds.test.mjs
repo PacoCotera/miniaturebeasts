@@ -13,7 +13,7 @@ import { podw_put } from '../state/hold.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { HOW_SLAB, FEAT_SLAB, UNDER_MAT, UNDER_FIND } from '../data/hold.mjs';
-import { FEAT_CUP } from '../data/pieces.mjs';
+import { FEAT_CUP, FEAT_STONE, FEAT_MARK } from '../data/pieces.mjs';
 import { COST_TAKE, COST_WAIT } from '../data/day.mjs';
 import {
   DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, T_DEEP, T_SCREE, FEAT_BUSH, WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW,
@@ -114,6 +114,16 @@ test('finds_action: a thing in front under the veil says veiled and spends nothi
   assert.equal(g.carry, 0);
   call_press(g, lv);
   assert.equal(finds_action(g, lv), CHECK_PICK);
+});
+
+test('finds_action: a stone, a cup or a mark in front under the veil says veiled and offers nothing; the Call lifts it', () => {
+  for (const kind of [FEAT_STONE, FEAT_CUP, FEAT_MARK]) {
+    const lv = field(30, 30, [{ kind, id: 0, x: 15, y: 12 }], true);
+    const g = game_at(15, 13);
+    assert.equal(finds_action(g, lv), CHECK_VEILED, `feature kind ${kind}`);
+    call_press(g, lv);
+    assert.notEqual(finds_action(g, lv), CHECK_VEILED, `feature kind ${kind} after the Call`);
+  }
 });
 
 test('finds_action: a slab is pushed; what a pushed slab left is taken, as Essence or as a find; a pod is taken when a cradle is free', () => {

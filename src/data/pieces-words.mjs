@@ -4,6 +4,10 @@
 // labels in patchAction and LEFT_WORDS). None is new. A line with a number in it is its halves, the number between them; the 20 is the
 // hold's cap (data/hold.mjs CAP), as the reference's words say it.
 
+// The first walk's teaching lines for what is on the screen (the reference's FIRST_TEXT.teach.stone and WORDS.strike.tile).
+export const WORD_TEACH_STONE = 'A charged stone · ✓ takes its Energy';
+export const WORD_TEACH_STRIKE = 'Strike mark · Data';
+
 // The check button.
 export const WORD_CHECK_TAKE_CHARGE = 'Take the charge';
 export const WORD_CHECK_TAKE_DEW = 'Take the dew';

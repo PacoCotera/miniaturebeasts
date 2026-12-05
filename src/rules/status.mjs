@@ -6,17 +6,18 @@ import { dock_known_has } from '../state/dock.mjs';
 import { her_screen } from './her-screen.mjs';
 import { wild_line_new, wild_line_fill } from './wild-line.mjs';
 import { creature_of } from './night.mjs';
-import { teach_fruit_due } from './teach.mjs';
+import { teach_fruit_due, teach_take_due } from './teach.mjs';
 import { game_here } from '../state/game.mjs';
 import {
   CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_OFFER, CHECK_KEEP,
   CHECK_KEEP_TO, CHECK_OFFER_HOLD, CHECK_BRING_FRUIT, CHECK_HER_NAME, CHECK_READ_MARK, CHECK_READ_PRINTS, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW,
   GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME,
 } from '../data/codes.mjs';
-import { MSG_NONE, MSG_TEACH_FRUIT } from '../data/codes.mjs';
+import { MSG_NONE, MSG_TEACH_FRUIT, MSG_TEACH_GO, MSG_TEACH_STONE, MSG_TEACH_STRIKE } from '../data/codes.mjs';
 import { TILE_KEY } from '../data/creatures.mjs';
 import { prints_tile, prints_marks } from './prints.mjs';
 import { PRINT_MAX } from '../data/prints.mjs';
+import { takemarks_new, takemarks_fill } from './takemarks.mjs';
 import { finds_action, finds_front } from './finds.mjs';
 import { check_label_slot } from './check-her.mjs';
 import { idle_way } from './idle.mjs';
@@ -31,10 +32,20 @@ import { day_part } from '../state/night.mjs';
 const scan = left_new();
 
 // The teaching line takes the message box only when no other line holds it (it needs out.her, so it is filled after her).
-function teach_fill(out, game) {
-  if (out.msg_kind !== MSG_NONE || teach_fruit_due(game, out.her) === 0) return;
-  out.msg_kind = MSG_TEACH_FRUIT;
-  out.msg_a = out.her;
+function teach_fill(out, game, lv) {
+  if (out.msg_kind !== MSG_NONE) return;
+  if (teach_fruit_due(game, out.her) === 1) {
+    out.msg_kind = MSG_TEACH_FRUIT;
+    out.msg_a = out.her;
+    return;
+  }
+  out.msg_kind = teach_take_due(game, lv);
+}
+
+// Is the line in the message box one of the first walk's standing teaching lines (no menu and no map shows it)?
+export function status_is_teach(out) {
+  const kind = out.msg_kind;
+  return kind === MSG_TEACH_FRUIT || kind === MSG_TEACH_GO || kind === MSG_TEACH_STONE || kind === MSG_TEACH_STRIKE ? 1 : 0;
 }
 
 // The goal line (the reference's goalLine on the first walk, which lasts until a pod is home; here the line is filled on every walk, with
@@ -79,6 +90,8 @@ export function status_new() {
     mark_x: -1, mark_y: -1,
     // the prints the place draws (rules/prints.mjs prints_marks): the tile of each and how faded it is
     paw_n: 0, paw_x: new Uint8Array(PRINT_MAX), paw_y: new Uint8Array(PRINT_MAX), paw_age: new Uint8Array(PRINT_MAX),
+    // the bolts and glints the place lays over what can be taken (rules/takemarks.mjs)
+    take: takemarks_new(),
   };
 }
 
@@ -161,6 +174,7 @@ export function status_fill(out, game, lv, world = null) {
   left_bar_fill(out, game, lv);
   check_mark_fill(out, game, lv, creature);
   prints_marks(out, game, lv);
+  takemarks_fill(out.take, game, lv);
   out.walked = game_here(game).walked;
   out.carry = game.carry;
   out.names = game.night.name_no;
@@ -176,5 +190,5 @@ export function status_fill(out, game, lv, world = null) {
   out.wild = at >= 0 && !dock_known_has(game.dock, game_here(game).cr_sp[at]) ? her : -1;
   out.her = her;
   wild_line_fill(out.wl, game, lv, her);
-  teach_fill(out, game);
+  teach_fill(out, game, lv);
 }

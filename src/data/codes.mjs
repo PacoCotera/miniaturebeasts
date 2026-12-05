@@ -190,4 +190,6 @@ export const MSG_TEACH_GO = 70;       // on the reach view on the first walk, no
 export const MSG_HAB_NOTE = 71;       // a = her id, b = the parts (data/habit.mjs NOTE_B_*): "Mallow · keeping still · from near"
 export const MSG_KEPT = 72;           // a = why the hold ended (data/ease.mjs KEEP_*): "Kept still · ten light gone"
 export const MSG_BRING_FRUIT = 73;    // a = the kind in front (data/species.mjs): "The Loika watches you · bring fruit, or Call"
-export const MSG_COUNT = 74;
+export const MSG_TEACH_STONE = 74;    // on the first walk, a charged stone on the screen: "A charged stone · ✓ takes its Energy"
+export const MSG_TEACH_STRIKE = 75;   // on the first walk, an unread strike mark on the screen: "Strike mark · Data"
+export const MSG_COUNT = 76;

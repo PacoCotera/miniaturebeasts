@@ -110,7 +110,7 @@ export function piece_draw(port, art, sc, feature_i) {
   pic_draw(port, at, stone_pic(art, sc, feature_i), lut);
 }
 
-const hash_xy = (x, y, tag) => dice_end(dice_int(dice_int(dice_int(dice_start(), x), y), tag));
+export const hash_xy =(x, y, tag) => dice_end(dice_int(dice_int(dice_int(dice_start(), x), y), tag));
 
 // Does the strike mark on tile (tx, ty) lie as its mirror? Its place says, in the walk and in the peek alike.
 export function mark_mirrored(tx, ty) {

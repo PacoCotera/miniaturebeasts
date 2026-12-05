@@ -1,7 +1,7 @@
 // Boot, the frame loop and one press: input, then one rule, then what it made to the view. The game is written to the page's storage after
 // every action, taken up again when the page loads, and an old save of his can be opened from a file.
 import { CARD_W, CARD_H } from './data/cards.mjs';
-import { ACT_UP, ACT_RIGHT, ACT_CONFIRM, ACT_REST, ACT_DOCK, ACT_LIFT, MSG_NONE, MSG_TEACH_FRUIT, MSG_TEACH_GO } from './data/codes.mjs';
+import { ACT_UP, ACT_RIGHT, ACT_CONFIRM, ACT_REST, ACT_DOCK, ACT_LIFT, MSG_NONE } from './data/codes.mjs';
 import { PHASE_PLACE, MAP_CELLS } from './data/expedition.mjs';
 import { LOAD_OK, LOAD_ERR_NOT_BAKED, LOAD_ERR_NOT_HELD, LOAD_PART_PLACES } from './data/load.mjs';
 import { SAVE_OK, SAVE_ERR_NEWER, SAVE_ERR_RESET } from './data/save-limits.mjs';
@@ -22,7 +22,7 @@ import { expedition_status } from './rules/expedition.mjs';
 import { peek_new, peek_fill } from './rules/peek.mjs';
 import { resume_open } from './rules/resume.mjs';
 import { seen_far_fill } from './rules/seen.mjs';
-import { status_new } from './rules/status.mjs';
+import { status_new, status_is_teach } from './rules/status.mjs';
 import { codec_write, codec_read } from './store/save/codec.mjs';
 import { record_keep_player } from './store/save/new-world.mjs';
 import { side_take, side_drop } from './main-side.mjs';
@@ -172,7 +172,7 @@ function view_paint() {
   status.send = end_can_send(play.game);
   const up = screen_up();
   const menu = up === SCREEN_MENU;   // no teaching line under a menu or the map opened from the reach view
-  if ((menu || up === SCREEN_MAP) && (status.msg_kind === MSG_TEACH_FRUIT || status.msg_kind === MSG_TEACH_GO)) status.msg_kind = MSG_NONE;
+  if ((menu || up === SCREEN_MAP) && status_is_teach(status) === 1) status.msg_kind = MSG_NONE;
   // the Probe or her page lies over the whole screen (main-faces.mjs)
   if (faces_show(play.game, loaded.realm, status.part) === 1) { screen_view_changed(); return; }
   // the Log, Riding, the sealed report or the Case lies over the whole screen (main-sheets.mjs)

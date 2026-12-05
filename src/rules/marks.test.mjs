@@ -128,6 +128,7 @@ test('a fresh mark carries the turn the place kept', () => {
 
 test('a mark in front gives the status the Data a read adds, and the bottom line leads with it', () => {
   const { g, lv } = field();
+  lv.veilable.fill(0);   // a mark under the veil says "Veiled · Call to see" instead
   g.y = 4;
   g.facing = DIR_UP;
   const st = status_new();
