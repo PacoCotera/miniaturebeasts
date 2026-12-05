@@ -169,10 +169,5 @@
   "type/ref_font3",
   "type/ref-type"
  ],
- "type_licence_not_found": [
-  "type/ref_font",
-  "type/ref_font_tight",
-  "type/ref_font3",
-  "type/ref-type"
- ]
+ "type_licence_not_found": []
 }
