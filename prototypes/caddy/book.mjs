@@ -37,13 +37,20 @@ export const PDF_URLS = { full: "/admin/index/book/miniature-beasts-proof.pdf", 
 export function createBook({ dataDir, now = () => Date.now() }) {
   const read = (name) => { try { const o = JSON.parse(readFileSync(path.join(dataDir, "book", name + ".json"), "utf8")); return o && typeof o === "object" ? o : null; } catch { return null; } };
 
+  // The proof's number and time: pdf.json is rebuilt from the published proof with every publish, while proof.json went stale
+  // at 179 (12-04: pdf.json said 206). The newer proof number wins; a tie or a missing pdf.json reads proof.json.
+  const proofNow = (proof, pdf) => {
+    const p = { version: proof && Number.isInteger(proof.version) ? proof.version : null, published: proof && isoOk(proof.published) ? proof.published : null };
+    return pdf && Number.isInteger(pdf.proof_version) && isoOk(pdf.built) && (p.version == null || pdf.proof_version > p.version) ? { version: pdf.proof_version, published: pdf.built } : p;
+  };
+
   function figures() {
-    const proof = read("proof"), comments = read("comments");
+    const proof = proofNow(read("proof"), read("pdf")), comments = read("comments");
     const threads = comments && Array.isArray(comments.threads) ? comments.threads.filter((c) => c && typeof c === "object") : null;
     return {
       open: threads ? threads.filter((c) => c.status === "open").length : null,
-      proof: proof && Number.isInteger(proof.version) ? proof.version : null,
-      published: proof && isoOk(proof.published) ? proof.published : null,
+      proof: proof.version,
+      published: proof.published,
       comments_as_of: comments && isoOk(comments.generated) ? comments.generated : null,
     };
   }
@@ -52,8 +59,8 @@ export function createBook({ dataDir, now = () => Date.now() }) {
 
   function page() {
     const t = now(), proof = read("proof"), pdf = read("pdf"), comments = read("comments"), spreads = read("spreads");
-    const version = proof && Number.isInteger(proof.version) ? proof.version : null;
-    const lede = proof && version != null ? `Proof ${version}${isoOk(proof.published) ? ` · updated ${esc(whenMX(proof.published, t))}` : ""}` : "No proof published yet";
+    const { version, published } = proofNow(proof, pdf);
+    const lede = version != null ? `Proof ${version}${published ? ` · updated ${esc(whenMX(published, t))}` : ""}` : "No proof published yet";
     // The PDFs are served by the admin's own server behind the same login (PDF_URLS): the release they come from is private, so a link to it is a "Not Found" page (owner 11-17)
     const proofUrl = proof && safeUrl(proof.url), pdfUrl = pdf ? PDF_URLS.full : "", pdfLightUrl = pdf && Number.isFinite(pdf.size_mb_light) ? PDF_URLS.light : "";
     const pdfOld = !!(pdf && pdf.stale);
