@@ -127,5 +127,22 @@
   "look/take-tuft_still"
  ],
  "bake_scripts_that_open_a_picture": [],
- "art_pack_reads_outside_assets": []
+ "art_pack_reads_outside_assets": [],
+ "loaded_never_drawn": {
+  "hud/grid": "the reach grid left the bar for the corner map (data/hud.mjs HUD_GRID: 'the piece keeps its place in the pack'); no code names HUD_GRID but its test; docs/dead-code.md does not name it",
+  "hud/zero": "the count 0 in the reference's type: the counters set their numbers in the Companion's own type; nothing names HUD_ZERO but its test; docs/dead-code.md does not name it",
+  "hud/check": "the orange check mark: the bottom line sets it in type now ('the piece stays in the baked file', data/hud.mjs); nothing names HUD_CHECK but its test; docs/dead-code.md does not name it (its 3.4 is the Log's check, another thing)",
+  "hud/leave": "the arrow and the word Leave: set in type now (data/hud.mjs); nothing names HUD_LEAVE but its test; docs/dead-code.md does not name it",
+  "fx/icon_energy": "fxart_load reads the three supplies' icons into loaded.fxart.icon; render/fx-draw.mjs asks only art.glint; the counters and float chips draw the hud's icons; docs/dead-code.md does not name it",
+  "fx/icon_data": "as fx/icon_energy",
+  "fx/icon_essence": "as fx/icon_energy",
+  "hold/crate_icon": "holdart_load reads art.crate_icon; nothing asks it: the sealed crate's icons are the hud's crate_* pieces (ui/end.mjs, HUD_CRATE); docs/dead-code.md does not name it",
+  "pieces/stone-tall_plain": "piecesart_load reads art.tall, a body of five pictures; render/pieces.mjs stone_pic picks only art.small or art.small_b, and no code names art.tall; docs/dead-code.md does not name it",
+  "pieces/stone-tall_charged_0": "as pieces/stone-tall_plain",
+  "pieces/stone-tall_charged_1": "as pieces/stone-tall_plain",
+  "pieces/stone-tall_warm_0": "as pieces/stone-tall_plain",
+  "pieces/stone-tall_warm_1": "as pieces/stone-tall_plain",
+  "tiles/palette": "tiles_load puts the tile set's palette in set.palette; no game code asks set.palette (the ground and sprites draw in the walk art's palette numbers); only parity/bake-light.mjs reads a tile set palette, from its own source; docs/dead-code.md does not name it"
+ },
+ "loaded_never_drawn_floor": 14
 }
