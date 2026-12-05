@@ -1,5 +1,5 @@
 {
- "entries_without_source": 16,
+ "entries_without_source": 0,
  "sources_without_record": [
   "creature/loika_idle",
   "creature/loika_step",
@@ -126,10 +126,6 @@
   "look/take-pod_still",
   "look/take-tuft_still"
  ],
- "bake_scripts_that_open_a_picture": [
-  "tools/bake-map-art.mjs"
- ],
- "art_pack_reads_outside_assets": [
-  "baked/map-art.json"
- ]
+ "bake_scripts_that_open_a_picture": [],
+ "art_pack_reads_outside_assets": []
 }
