@@ -5,7 +5,7 @@ import { mapart_load } from './mapart.mjs';
 import { PACK_OK } from './pack.mjs';
 import { MAPPIECE_FLAG_20, MAPMARK_CLEAR } from '../data/map.mjs';
 
-const baked = JSON.parse(readFileSync(new URL('../../baked/map-art.json', import.meta.url), 'utf8'));
+const manifest = JSON.parse(readFileSync(new URL('../../assets/mapmarks/manifest.json', import.meta.url), 'utf8'));
 
 test('the flag is a 20 x 20 piece of palette numbers', () => {
   const art = mapart_load(Uint8Array.from(readFileSync(new URL('../../baked/pack/mapmarks.pack', import.meta.url))));
@@ -17,5 +17,6 @@ test('the flag is a 20 x 20 piece of palette numbers', () => {
 });
 
 test('a source is named by its hash, the desk\'s own for the flag', () => {
-  assert.equal(baked.sources['reuse_flag_20.png'].slice(0, 12), 'dbc3277981f0');
+  const flag = manifest.sources.find((row) => row.name === 'mapmarks/flag_20px');
+  assert.equal(flag.sha256.slice(0, 12), 'dbc3277981f0');
 });

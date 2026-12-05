@@ -90,14 +90,18 @@ The origin half of row 22 runs where the old game's repository is (`MB_ORIGIN_GA
 
 ## How a pack is made from its manifest
 
-A pack that has moved (today `walk`, `creature`, `weather`, `light`, `pieces`, `hud`, `fx`, `look`, `hold`, `faces`, `cards`, `daystrip`, `probe` and `tiles`; the map marks' job moves the last) is made by `tools/art-pack.mjs` from `assets/<pack>/manifest.json` and the files beside it, and from nothing in `baked/` but the palette:
+A pack that has moved (today `walk`, `creature`, `weather`, `light`, `pieces`, `hud`, `fx`, `look`, `hold`, `faces`, `cards`, `daystrip`, `probe`, `tiles` and `mapmarks`: every pack) is made by `tools/art-pack.mjs` from `assets/<pack>/manifest.json` and the files beside it, and from nothing in `baked/` but the palette:
 
 1. Each **entry row**, in the pack's order, names its source in `from`. `tools/art-source.mjs` finds the source's row in the manifest of the pack the name begins with, reads the file, and compares its sha256 with the row's: bytes that changed throw, with both hashes, and nothing is built from them.
 2. A picture is decoded to RGBA by `tools/png.mjs`, the one PNG reader of the repository (the old game's `prototypes/ui/png.mjs`, its origin line in the file). The row's `colours` word says how `tools/art-colours.mjs` turns the pixels into numbers: `nearest` (the palette's colour if the pixel is one, else the nearest; under half opaque is the palette's clear), `exact` (the same, and a colour that is not the palette's stops the bake), `own` (the picture's own colours as 0xAARRGGBB in the order they first show, a clear pixel the colour 0, and the entry after it is that list) or `strength` (a shadow's alpha rank) or `share` (a puff's alpha in sixteenths). A word that is not built there is refused: a pack's job adds the way it needs to that one file, never a second copy of a way.
 3. The picture is laid at the row's `dx`, `dy`, and its width and height are the source's (twice that where the row's `scale` is 2: the source is doubled before anything else is done to it); a table row takes the table of its own name from its table source.
 4. The palette is read where the tool has it: the walk pack's first 48 colours and the tile set's 208 (`pieces` was baked against that palette, which differs from the walk pack's own table in its last five places).
 
-The proof of a pack's move is `node tools/art-pack.mjs --check` saying `same`: the pack in git does not change by one byte. After it, the pack's number file and its baker are deleted, and the file leaves `art_pack_reads_outside_assets` (row 23). A source is changed by bringing in the new picture and its row, then `node tools/art-pack.mjs`; never by editing a pack.
+The proof of a pack's move is `node tools/art-pack.mjs --check` saying `same`: the pack in git does not change by one byte. After it, the pack's number file and its baker are deleted (row 23 and row 25 name no file any more). A source is changed by bringing in the new picture and its row, then `node tools/art-pack.mjs`; never by editing a pack.
+
+## A map mark comes in
+
+The pixel desk's signed file is copied, byte for byte, into `assets/mapmarks/` (`<mark>_<size>px.png`), by the job that draws the mark, with its source row (the desk's folder as `path`, the sha256, the sign) and its entry row (`from` its own name, `colours` `exact`, the size in the name where one mark is kept at two sizes); the mark's code goes in `src/data/map.mjs` in the entry's order. Nothing else: no JSON of the marks, no baker. `tools/art-pack.mjs` reads each mark `exact` on the walk palette and takes the pixel desk's dark tile off it (`tools/mapmark-tile.mjs`). A mark with no sign line from the pixel desk is not brought in.
 
 ## The palette
 
@@ -164,9 +168,9 @@ The row of a file made from the binary carries one field more, `path_sha256`: th
 | --- | --- |
 | 21 | An entry has no row, a row has no entry, two rows have one entry, or a row's `kind`, `w`, `h`, `dx` or `dy` is not the directory's. Always hard. Also: the number of rows with no `from` is above `entries_without_source` in `tools/assets-floor.json` |
 | 22 | A source row lacks a field or has an empty one (`licence` too), its origin is no key of `origins.json`, its file is missing or not the row's `sha256`, a file of `assets/<pack>/` has no row, a row is `none` or `not recorded` and is not on `sources_without_record`; where the origin is: the origin's object at `path` is not the row's hash, or the signed list at the pin does not hold that hash under the row's `sign` (and the name is not on `sources_signed_after_pin`). Always hard |
-| 23 | `tools/art-pack.mjs` reads a file of `baked/` that is not on `art_pack_reads_outside_assets` of `tools/assets-floor.json` (the names it gives its `json()` and `bytes()` readers, and the cards' files), or reads one in a way the list cannot name. A name no longer read leaves the list (`--write-floor`). Always hard |
+| 23 | `tools/art-pack.mjs` reads a file of `baked/`: the list `art_pack_reads_outside_assets` is empty, so any name fails, or a read in a way no name can be told. Always hard |
 | 24 | A name (an entry's or a source's) is not in the grammar, its pack is not the manifest's, two names are the same, or two differ only by `-` and `_`. Always hard |
-| 25 | A bake script of `tools/` or `parity/` opens a picture and is not on `bake_scripts_that_open_a_picture`. A script opens a picture when its text has a `.png` file name, `Image.open`, `decodePNG`, `png_read`, `PROP_ART` or `STONE_ART`, a comment included. Always hard |
+| 25 | A bake script of `tools/` or `parity/` opens a picture (the list `bake_scripts_that_open_a_picture` is empty: any name fails). A script opens a picture when its text has a `.png` file name, `Image.open`, `decodePNG`, `png_read`, `PROP_ART` or `STONE_ART`, a comment included. Always hard |
 
 The same tool checks the palette's ranges (above): a number in no range, or in two, or a range without its `for` or `writer`, fails. Always hard.
 

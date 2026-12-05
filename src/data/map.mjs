@@ -1,5 +1,5 @@
-// What the map screen draws, in its own numbers (docs/map.md). The marks are the pixel desk's signed pieces, baked to baked/map-art.json
-// (tools/bake-map-art.mjs); a step of the map adds a mark here when it draws one.
+// What the map screen draws, in its own numbers (docs/map.md). The marks are the pixel desk's signed pieces, in assets/mapmarks/ and
+// made into baked/pack/mapmarks.pack by tools/art-pack.mjs; a step of the map adds a mark here when it draws one.
 export const MAPPIECE_FLAG_20 = 0;           // the pieces, by code: the entry of each in the pack (store/mapart.mjs)
 export const MAPPIECE_LANDMARK_Q_20 = 1;
 export const MAPPIECE_LANDMARK_Q_40 = 2;
@@ -19,7 +19,7 @@ export const MAPPIECE_TRODDEN_40 = 15;
 export const MAPPIECE_NONE = -1;             // a mark with no piece at a size
 export const MAPPIECE_KIND_MINI = -2;        // a mark whose picture is its kind's mini in the creature pack, not a piece of this file
 export const MAPPIECES = 16;
-export const MAPPIECE_NAME = [               // the piece's name in baked/map-art.json, by code
+export const MAPPIECE_NAME = [               // the piece's name in the parity scripts, by code
   'flag_20', 'landmark_q_20', 'landmark_q_40', 'landmark_found_20', 'landmark_found_40', 'gate_20', 'gate_40', 'pod_20', 'skull_20',
   'arrow_storm_E_20', 'arrow_storm_W_20', 'loika_seen_20', 'loika_seen_40', 'tracks_20', 'trodden_20', 'trodden_40',
 ];

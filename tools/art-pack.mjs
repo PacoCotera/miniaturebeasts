@@ -1,6 +1,5 @@
-// Makes the fifteen art packs of docs/art-format.md in baked/pack/. A pack whose job has moved is made from its manifest and the sources
-// in assets/<pack>/ (the pieces: docs/assets.md); the map marks' pack from the map baker's JSON in baked/ (docs/art-format.md, 'The writer
-// and the sources'). The game fetches the packs only. The entry's number goes in the family's data/ file.
+// Makes the fifteen art packs of docs/art-format.md in baked/pack/, each from its manifest and the sources in assets/<pack>/ (the pieces:
+// docs/assets.md; docs/art-format.md, 'The writer and the sources'). The game fetches the packs only. The entry's number goes in the family's data/ file.
 // --check makes the packs again and compares them byte for byte with the ones in git (exit code 1 when one differs or is missing).
 // usage: node tools/art-pack.mjs [--check]
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -9,7 +8,7 @@ import {
   PACK_KIND_TABLE, PACK_KIND_PICTURE, PACK_NAME, PACK_EXT, PACK_TILES, PACK_WALK, PACK_CREATURE, PACK_HUD, PACK_LOOK, PACK_FX, PACK_WEATHER,
   PACK_MAPMARKS, PACK_HOLD, PACK_PIECES, PACK_LIGHT, PACK_DAYSTRIP, PACK_FACES, PACK_CARDS, PACK_PROBE,
 } from '../src/data/pack-file.mjs';
-import { MAPPIECE_NAME, MAPMARK_CLEAR } from '../src/data/map.mjs';
+import { MAPMARK_CLEAR } from '../src/data/map.mjs';
 import { mapmark_tile_cleared } from './mapmark-tile.mjs';
 import { cover_table } from '../src/render/veil-cover.mjs';
 import { CARD_COLOURS } from '../src/data/cards.mjs';
@@ -21,10 +20,6 @@ import { palette_of, picture_numbers, picture_colours, picture_scaled } from './
 const ROOT = new URL('../', import.meta.url).pathname;
 const BAKED = ROOT + 'baked/';
 const PACKS = BAKED + 'pack/';
-
-function json(name) {
-  return JSON.parse(readFileSync(BAKED + name, 'utf8'));
-}
 
 function wide_of(numbers) {
   let top = 0;
@@ -82,9 +77,13 @@ function weather_entries() {
 // The pixel desk's tile (the dark fill and its frame, walk palette numbers 2 and 3) is not part of a mark on the map.
 const MAPMARK_TILE = { fill: 2, frame: 3, clear: MAPMARK_CLEAR };
 
+// The marks are `exact` on the walk palette, a clear pixel number 256 (MAPMARK_CLEAR), the tile taken off each.
 function mapmarks_entries() {
-  const art = json('map-art.json');
-  return MAPPIECE_NAME.map((name) => pic_of(mapmark_tile_cleared(art.pieces[name], MAPMARK_TILE)));
+  return manifest_read(ROOT, 'mapmarks').entries.map((row) => {
+    const source = picture_read(ROOT, row.from);
+    const pixels = picture_numbers(row.colours, source, walk_palette());
+    return pic_of(mapmark_tile_cleared({ w: source.width, h: source.height, pixels }, MAPMARK_TILE));
+  });
 }
 
 // The entries of a pack made from its manifest, one a row in the row's order: a picture row's source through the row's `colours` word at

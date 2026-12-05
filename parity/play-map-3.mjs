@@ -13,6 +13,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
 import { SET_SEEDS } from '../src/data/sets.mjs';
+import { MAPPIECE_NAME } from '../src/data/map.mjs';
+import { mapart_load } from '../src/store/mapart.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(join(process.env.PW_DIR || '/home/mb/pw156', 'node_modules/playwright'));
@@ -29,7 +31,8 @@ let bad = 0;
 const say = (what, ok, got = '') => { if (!ok) bad += 1; console.log((ok ? 'ok   ' : 'FAIL ') + what + (ok ? '' : ' ' + got)); };
 if (stills) mkdirSync(stills, { recursive: true });
 
-const art = JSON.parse(readFileSync(join(root, 'baked/map-art.json'), 'utf8')).pieces;
+const loaded = mapart_load(Uint8Array.from(readFileSync(join(root, 'baked/pack/mapmarks.pack'))));
+const art = Object.fromEntries(MAPPIECE_NAME.map((name, code) => [name, { w: loaded.w[code], h: loaded.h[code], pixels: loaded.pixels[code] }]));
 const palette = JSON.parse(readFileSync(join(root, 'assets/walk/palette.json'), 'utf8')).tables['walk/palette'];
 const quantised = (rgb) => [rgb >> 19 & 31, rgb >> 10 & 63, rgb >> 3 & 31].join();
 
