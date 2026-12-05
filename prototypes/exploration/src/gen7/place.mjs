@@ -1092,11 +1092,11 @@ function windowOf(S, X, Y) {
 
 // ---- owner bug 161: a trail that runs to a ford goes on to one grass tile off it ----
 // The settle step gives up the last cells of a trail beside a ford, so the trail stops 2 or more tiles short. This runs AFTER the decor: the decor reads the settled land (cellTerrain, untouched), so what stands
-// on it (props, flecks, reeds) is exactly what it was; the tiles laid here are on the drawn land only (cellExt, which the bake reads), and none is laid on a tile that holds one. From each ford tile a trail ran to, the
+// on it (props, flecks, reeds) is what it was; the tiles laid here are on the drawn land only (cellExt, which the bake reads), and a prop, fleck or reed bed standing on a tile laid is not drawn (cellExt `laid`, decorIR). From each ford tile a trail ran to, the
 // nearest path tile within FREACH (a king's step) that is 3 or more tiles from it is run on in a straight line toward the ford, at the width the trail has 3 tiles back from that end (1 or 2, never more), a column
-// at a time on grass only, until one grass tile off the ford. It stops before a tile that is not grass, holds a prop, touches a ford, or whose 2 x 2 blocks the set cannot draw.
+// at a time on grass only, until one grass tile off the ford. It runs through props on its own tiles; it stops before a tile that is not grass, touches a ford, or whose 2 x 2 blocks the set cannot draw.
 const FREACH = 10;
-function extendTrails(win, propAt) {
+function extendTrails(win) {
   const { W, H, trailT } = win, N = W * H, t = win.t.slice(); let laidN = 0;
   const fordK = []; for (let k = 0; k < N; k++) if (t[k] === TV.FORD) fordK.push(k);
   if (!fordK.length) return null;
@@ -1120,7 +1120,6 @@ function extendTrails(win, propAt) {
       for (let l = l0; l < l0 + width; l++) cells.push(at(m, l));
       if (cells.some(nearFord)) break;   // the line has come to the ford's edge
       if (cells.some(k => t[k] !== TV.GRASS && t[k] !== TV.PATH)) break;   // water, thicket, cliff or other ground in the way
-      if (cells.some(k => t[k] === TV.GRASS && propAt(k))) break;   // a prop stands there: stop before it
       const mine = cells.filter(k => t[k] === TV.GRASS); for (const k of mine) t[k] = TV.PATH;
       if (!mine.every(okAround)) { for (const k of mine) t[k] = TV.GRASS; break; }   // the line stops at the last column the set can draw
       laidN += mine.length;
@@ -1190,21 +1189,14 @@ export function cellExt(seed, X, Y) {
   const key = seed + ':' + X + ',' + Y, hit = EXT.get(key); if (hit) return hit;
   const base = cellTerrain(seed, X, Y); let out = base;
   const win = WINS.get(key) || windowOf(ctxOf(seed), X, Y);
-  let blocked = null;   // the tiles that hold a prop, a fleck or a reed bed, read from the decor on the first tile asked
-  const propAt = k => {
-    if (!blocked) {
-      blocked = new Set(); const D = decorOf(seed), x0 = win.gx0, y0 = win.gy0, x1 = x0 + win.W - 1, y1 = y0 + win.H - 1, add = (x, y) => { if (x >= x0 && y >= y0 && x <= x1 && y <= y1) blocked.add((y - y0) * win.W + x - x0); };
-      for (const p of D.propsIn(x0, y0, x1, y1)) { const fp = D.footprint(p); add(p.x, p.y); for (const [a, b] of fp) add(a, b); }
-      for (const d of D.decalsIn(x0, y0, x1, y1)) add(d.x, d.y);
-      for (const c of D.reedClumpsIn(x0, y0, x1, y1)) add(c.tx, c.ty);
-    }
-    return blocked.has(k);
-  };
-  const t = extendTrails(win, propAt);
+  const t = extendTrails(win);
   if (t) {
-    const topLayer = topsOf(t, win.recipe, win.W, win.H, win.pathTop), w = CW + 2, h = CH + 2, terrain = new Uint8Array(w * h), top = new Uint8Array(w * h), ox = HX * CW - 1, oy = HY * CH - 1;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { terrain[y * w + x] = t[(oy + y) * win.W + ox + x]; top[y * w + x] = topLayer[(oy + y) * win.W + ox + x]; }
-    out = { ...base, terrain, top };
+    const topLayer = topsOf(t, win.recipe, win.W, win.H, win.pathTop), w = CW + 2, h = CH + 2, terrain = new Uint8Array(w * h), top = new Uint8Array(w * h), ox = HX * CW - 1, oy = HY * CH - 1, laid = new Set();
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      terrain[y * w + x] = t[(oy + y) * win.W + ox + x]; top[y * w + x] = topLayer[(oy + y) * win.W + ox + x];
+      if (terrain[y * w + x] === TV.PATH && base.terrain[y * w + x] !== TV.PATH) laid.add((base.y0 + y) * 100000 + base.x0 + x);   // a tile the trail was run on to (world tile)
+    }
+    out = { ...base, terrain, top, laid };
   }
   if (EXT.size > 4000) EXT.clear();
   EXT.set(key, out); return out;
@@ -1291,21 +1283,23 @@ export const decorOf = seed => { let d = DEC.get(seed); if (!d) { if (DEC.size >
 export const biomeAtTile = (seed, gx, gy) => landOf(seed).biome(gx, gy);
 // the decor of the tiles x0 .. x0 + w - 1, y0 .. y0 + h - 1 as IR lists (pixels at 48 a tile, relative to the IR's own corner). A prop is in the list when its foot is within two tiles sideways or
 // three tiles below: its crown (up to three tiles above the foot, one or two either side) then hangs into the rectangle, and the neighbour draws it identically
-function decorIR(seed, x0, y0, w, h) {
+function decorIR(seed, x0, y0, w, h, laid = null) {
   const D = decorOf(seed), props = [], decals = [], at = (tx, ty, dx = 0, dy = 0) => ({ x: (tx - x0) * 48 + 24 + 3 * dx, y: (ty - y0) * 48 + 47 + 3 * dy });
   const placed = (kind, p) => ({ kind, x: p.x, y: p.y, sortY: p.y, cx: Math.floor(p.x / 48), cy: Math.floor(p.y / 48) });
-  for (const p of D.propsIn(x0 - 2, y0, x0 + w + 1, y0 + h + 2)) props.push({ ...placed(p.kind, at(p.x, p.y)), tx: p.x, ty: p.y, fam: p.fam, cluster: p.cluster });
-  for (const d of D.decalsIn(x0, y0, x0 + w - 1, y0 + h - 1)) decals.push({ ...placed(d.kind, d.mx === undefined ? at(d.x, d.y, d.dx, d.dy) : { x: (d.x - x0) * 48 + d.mx, y: (d.y - y0) * 48 + d.my }), tx: d.x, ty: d.y });   // a fleck sits by its own pixel offset
+  // bug 161: what stands on a tile a trail was run on to (laid, world tile keys y * 100000 + x) is not drawn: a prop by its foot or any footprint tile, a fleck or reed bed by its tile; nothing else is dropped
+  const gone = (x, y) => laid && laid.has(y * 100000 + x);
+  for (const p of D.propsIn(x0 - 2, y0, x0 + w + 1, y0 + h + 2)) { if (laid && (gone(p.x, p.y) || D.footprint(p).some(([a, b]) => gone(a, b)))) continue; props.push({ ...placed(p.kind, at(p.x, p.y)), tx: p.x, ty: p.y, fam: p.fam, cluster: p.cluster }); }
+  for (const d of D.decalsIn(x0, y0, x0 + w - 1, y0 + h - 1)) if (!gone(d.x, d.y)) decals.push({ ...placed(d.kind, d.mx === undefined ? at(d.x, d.y, d.dx, d.dy) : { x: (d.x - x0) * 48 + d.mx, y: (d.y - y0) * 48 + d.my }), tx: d.x, ty: d.y });   // a fleck sits by its own pixel offset
   const SS = RULES.reeds.stretch, reedbanks = D.reedsIn(x0, y0, x0 + w, y0 + h).map(r => ({ x: SS * r.bx - x0, y: SS * r.by - y0, w: 3, h: 3 }));
   // the reed beds: props with no footprint (they sort with the walkers and block nothing), at the reed's foot, 3 master pixels to a native one
-  const reedProps = D.reedClumpsIn(x0, y0, x0 + w - 1, y0 + h - 1).map(c => { const x = (c.px - x0 * 16) * 3, y = (c.py - y0 * 16) * 3; return { ...placed(c.kind, { x, y }), tx: c.tx, ty: c.ty, fam: 'reeds', cluster: -3 }; });
+  const reedProps = D.reedClumpsIn(x0, y0, x0 + w - 1, y0 + h - 1).filter(c => !gone(c.tx, c.ty)).map(c => { const x = (c.px - x0 * 16) * 3, y = (c.py - y0 * 16) * 3; return { ...placed(c.kind, { x, y }), tx: c.tx, ty: c.ty, fam: 'reeds', cluster: -3 }; });
   const byPos = (a, b) => a.sortY - b.sortY || a.x - b.x || (a.kind < b.kind ? -1 : a.kind > b.kind ? 1 : 0);
   return { props: props.sort(byPos), decals: decals.sort(byPos), reedbanks, reedProps };
 }
 
 // the bake's IR for the tiles x0 .. x0 + w, y0 .. y0 + h of the world (window: whole cells, no apron needed on the picture's own border, which then clamps like any place's)
-function irOf(seed, id, x0, y0, w, h, terrain, wayups, cell = null, top = null, v, land = null, falls = [], banks = null) {   // v: the realm's kind version, for what the cell's creatures are
-  const d = decorIR(seed, x0, y0, w, h);
+function irOf(seed, id, x0, y0, w, h, terrain, wayups, cell = null, top = null, v, land = null, falls = [], banks = null, laid = null) {   // v: the realm's kind version, for what the cell's creatures are
+  const d = decorIR(seed, x0, y0, w, h, laid);
   // what the cell holds (G4a, hold.mjs): only for a whole cell with its apron; a window of cells (the goldens' picture) holds nothing
   const hold = cell ? holdOf({ seed, v, X: cell[0], Y: cell[1], x0, y0, w, h, terrain, props: d.props, reedbanks: d.reedbanks, wayups, D: decorOf(seed), terrainOf: (X2, Y2) => cellTerrain(seed, X2, Y2), landmarks: landmarksOf(seed, decorOf(seed), [[Math.floor(cell[0] / MW), Math.floor(cell[1] / MH)]]), bareOf: (X, Y) => bareTiles(seed, X, Y) }) : null;
   // what the place's set pieces add: their wall props (the land's boulders or stumps, the Split Stone), as props at their tiles
@@ -1338,20 +1332,21 @@ function bareTiles(seed, X, Y) {
 // One cell for the bake: terrain with its one-tile apron.
 export function cellIR(seed, X, Y, v) {
   const c = cellExt(seed, X, Y);
-  return irOf(seed, `g7-${X}-${Y}`, c.x0, c.y0, c.w, c.h, c.terrain, c.wayups.map(a => ({ x: a.x - c.x0, y: a.y - c.y0, w: a.w, h: a.h })), [X, Y], c.top, v, c.land, c.falls.map(f => ({ x: f.x - c.x0, y: f.y - c.y0, w: f.w, h: f.h })), c.banks.map(a => ({ x: a.x - c.x0, y: a.y - c.y0, w: a.w, h: a.h })));
+  return irOf(seed, `g7-${X}-${Y}`, c.x0, c.y0, c.w, c.h, c.terrain, c.wayups.map(a => ({ x: a.x - c.x0, y: a.y - c.y0, w: a.w, h: a.h })), [X, Y], c.top, v, c.land, c.falls.map(f => ({ x: f.x - c.x0, y: f.y - c.y0, w: f.w, h: f.h })), c.banks.map(a => ({ x: a.x - c.x0, y: a.y - c.y0, w: a.w, h: a.h })), c.laid);
 }
 // A block of nx x ny cells as one picture (for the goldens): each cell's own tiles, side by side, with no apron. Equal to baking each cell with its apron.
 export function windowIR(seed, X0, Y0, nx, ny) {
-  const w = nx * CW, h = ny * CH, terrain = new Uint8Array(w * h), top = new Uint8Array(w * h), x0 = X0 * CW, y0 = Y0 * CH, seen = new Set(), wayups = [];
+  const w = nx * CW, h = ny * CH, terrain = new Uint8Array(w * h), top = new Uint8Array(w * h), x0 = X0 * CW, y0 = Y0 * CH, seen = new Set(), wayups = [], laid = new Set();
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
     const c = cellExt(seed, X0 + i, Y0 + j);
+    if (c.laid) for (const k of c.laid) laid.add(k);
     for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) { terrain[(j * CH + y) * w + i * CW + x] = c.terrain[(y + 1) * c.w + x + 1]; top[(j * CH + y) * w + i * CW + x] = c.top[(y + 1) * c.w + x + 1]; }
     for (const a of c.wayups) { const k = a.x + ',' + a.y; if (!seen.has(k)) { seen.add(k); wayups.push({ x: a.x - x0, y: a.y - y0, w: a.w, h: a.h }); } }
   }
   // the cliff rules' land: the world's tiles round the window (through the neighbouring cells' own passes)
   const T = worldTiles(seed), lw = w + 2 * LAND_M, lh = h + 2 * LAND_M, raised = new Uint8Array(lw * lh);
   for (let y = 0; y < lh; y++) for (let x = 0; x < lw; x++) raised[y * lw + x] = T(x0 - LAND_M + x, y0 - LAND_M + y) === TV.CLIFF ? 1 : 0;
-  return irOf(seed, `g7-window-${X0}-${Y0}`, x0, y0, w, h, terrain, wayups.filter(a => a.x - 1 >= 0 && a.x + a.w + 1 <= w && a.y >= 0 && a.y + 2 <= h), null, top, undefined, { m: LAND_M, w: lw, h: lh, raised });
+  return irOf(seed, `g7-window-${X0}-${Y0}`, x0, y0, w, h, terrain, wayups.filter(a => a.x - 1 >= 0 && a.x + a.w + 1 <= w && a.y >= 0 && a.y + 2 <= h), null, top, undefined, { m: LAND_M, w: lw, h: lh, raised }, [], null, laid.size ? laid : null);
 }
 // ---- the sector of a place (world-topdown-spec-1 2.4): what the reach view paints, made from the realm alone, before any place is built ----
 // The place is 4 x 4 blocks of 6 x 7 tiles. A block holds a ground class (0 grass, 1 wood floor, 2 thicket or scrub, 3 rock, 4 sand, 5 water; +8 when the water is the deep sea) that is the majority of
