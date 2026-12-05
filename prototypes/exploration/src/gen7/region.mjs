@@ -408,7 +408,7 @@ const ROUNDS = 64;   // was 24: with stairs only where a south-facing face exist
 const cache = new Map();
 // The realm made elsewhere (a Web Worker, or the page's store) is put in the cache, so the page never makes it on its own thread. REALM_REV names this generator's output: it changes with any
 // change that moves a realm (a stored realm of another revision is never used).
-export const REALM_REV = 15;   // the land's revision: raised whenever what a seed makes changes; a save keeps the number it was made on, and the page says when it differs (the landChanged line)
+export const REALM_REV = 16;   // the land's revision: raised whenever what a seed makes changes; a save keeps the number it was made on, and the page says when it differs (the landChanged line)
 export const hasRealm7 = seed => cache.has(seed);
 // the realm's stairs for the place (levels.mjs seats each way up): every south stair, by the cell it stands on and its port, read from the regions that stayed. Plain data: the realm reads no tile land
 export function attachStairs(R) {
