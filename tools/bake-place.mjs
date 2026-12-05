@@ -157,8 +157,8 @@ function put(files, check) {
   return bad;
 }
 
-// The tile set's sources, saved to assets/tiles/ with their rows, or with check compared with the files and rows in git; returns how many
-// differ.
+// The tile set's sources, saved to assets/tiles/ with their rows, or with check compared with the files and rows in git;
+// returns how many of them differ.
 async function put_tiles(tiles, check) {
   if (tiles.length === 0) return 0;   // the port alone makes no tile set; the picture readers are not loaded on a Station
   const { manifest_read, sources_write } = await import('./art-source.mjs');

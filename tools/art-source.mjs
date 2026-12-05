@@ -27,8 +27,8 @@ function made_bytes({ picture, text, bytes }) {
 
 // A baker's output saved as sources of `pack`: each { row, picture } (a picture { width, height, data }, saved as `<name>.png`),
 // { row, text } (a table source, `<name>.json`) or { row, bytes, file } (bytes as they are, in `file`) is written to assets/<pack>/, and
-// its row (the file and its sha256 set from the bytes) takes the place of the manifest's row of that name, or is added at the end of the
-// sources.
+// its row (the file and its sha256 set from the bytes) takes the place of the manifest's row of that name,
+// or is added at the end of the sources.
 export function sources_write(root, pack, made) {
   const manifest = manifest_read(root, pack);
   for (const one of made) {

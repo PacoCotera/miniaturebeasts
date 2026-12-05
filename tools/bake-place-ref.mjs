@@ -2,8 +2,8 @@
 // the port's place can be compared with it a cell.
 // <reference tree> is the game repo's commit f901589 unpacked into scratch (docs/place-format.md says how); nothing here writes there.
 // bakedCell makes the place, layout7 reads it as the page does, writeBaked gives the .mbplace bytes the place file's grid is read back
-// from. This path also makes the tile set's sources (assets/tiles/, tools/tileset-source.mjs): the port does not make them, they stay the
-// reference's bytes in git.
+// from. This path also makes the tile set's sources (assets/tiles/, tools/tileset-source.mjs): the port does not make them,
+// they stay the reference's bytes in git.
 import { readFileSync } from 'node:fs';
 import { canon } from './canon.mjs';
 import { openReference } from './land/ref.mjs';
@@ -99,8 +99,8 @@ function tileSources(ref, reference) {
 }
 
 // The files of one place by the reference, [path, bytes] each; the tile set's sources, [{ row, file, bytes | text }] each, which the
-// tool saves to assets/tiles/ (or compares with them); and bad: 1 when the layout read from the bytes is not the layout of the cell
-// as made.
+// tool saves to assets/tiles/ (or compares with them); and bad: 1 when the layout read from the bytes
+// is not the layout of the cell as made.
 export async function bakeFiles(ref, seed, cell, out) {
   const reference = await openReference(ref);
   const baked = bakePlaceRef(reference, seed, cell);
