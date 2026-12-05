@@ -66,7 +66,8 @@ export const MAPROW_INSET = 2;               // the mark row's pieces stand this
 export const LAYER_MIBIS = 1;
 export const LAYER_FINDS = 2;
 export const LAYER_TRAIL = 4;
-export const MAP_SHOW = [LAYER_MIBIS | LAYER_FINDS, LAYER_MIBIS, LAYER_FINDS, LAYER_TRAIL, 0];   // All marks, Mibis, Finds, Trail, Land only
+// All marks, Mibis, Finds, Trail, Land only; the trodden line is its own state, never part of All marks
+export const MAP_SHOW = [LAYER_MIBIS | LAYER_FINDS, LAYER_MIBIS, LAYER_FINDS, LAYER_TRAIL, 0];
 const REACH = 1 << MAP_SIZE_REACH;
 const WHOLE = 1 << MAP_SIZE_WHOLE;
 const CLOSE = 1 << MAP_SIZE_CLOSE;
