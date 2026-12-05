@@ -1,0 +1,295 @@
+{
+ "format": 1,
+ "about": "one row for the sound table, each words file of src/data/ (every *words.mjs and loika-names.mjs) and each font file; docs/assets.md says the fields",
+ "rows": [
+  {
+   "name": "sound/table",
+   "file": "src/data/effects.mjs",
+   "sha256": "8daf8c1c246b582ce4bdce2e401703b22added818455fa99fdd7e6d54f7d08d8",
+   "origin": "game",
+   "path": "prototypes/exploration/src/sound/blips.mjs",
+   "made": "typed",
+   "check": "parity/check-sound.mjs"
+  },
+  {
+   "name": "words/back-words",
+   "file": "src/data/back-words.mjs",
+   "sha256": "691cdfdce3b2f5452324f7d9541cb4d1b157b49341b74f575e4d6358fd3ce619",
+   "origin": "not found",
+   "path": "",
+   "made": "typed",
+   "check": "none",
+   "note": "the header names the reference for one word ('back') and no author for the others; commit 756f1d2f moved them"
+  },
+  {
+   "name": "words/boot-words",
+   "file": "src/data/boot-words.mjs",
+   "sha256": "6e975e281b9b0721c132645f7ed73ea20bd21a506211e7eda5de420867bc5cf4",
+   "origin": "ours",
+   "given_by": "the copywriter's words (keys reset.notice.companion, reset.button.companion), by the header; commit 756f1d2f (rewrite-rigs-1)",
+   "made": "typed",
+   "check": "none"
+  },
+  {
+   "name": "words/dark-words",
+   "file": "src/data/dark-words.mjs",
+   "sha256": "934fa2d150ef82b5409c6b5f0be99dec8f58b3a7f75e02aadc63e4dabd201cea",
+   "origin": "game",
+   "path": [
+    "prototypes/exploration/src/data/expedition-lines.mjs",
+    "prototypes/exploration/index.html"
+   ],
+   "made": "typed",
+   "check": "none"
+  },
+  {
+   "name": "words/diet-words",
+   "file": "src/data/diet-words.mjs",
+   "sha256": "afe0c5934525873e9ab7ad9454b18418f21103130752391b1b6962c736261ea7",
+   "origin": "game",
+   "path": [
+    "prototypes/exploration/index.html",
+    "prototypes/exploration/src/data/line-words.mjs",
+    "prototypes/exploration/src/data/words.mjs"
+   ],
+   "made": "typed",
+   "check": "parity/check-words-diet.mjs"
+  },
+  {
+   "name": "words/dock-words",
+   "file": "src/data/dock-words.mjs",
+   "sha256": "4bc91d71b0e54e0dcfc093a3b2ceacd8c6e720c46eadbe01118cf5f3b62434ef",
+   "origin": "game",
+   "path": [
+    "prototypes/exploration/src/data/field-lines.mjs",
+    "prototypes/exploration/src/data/field-words.mjs"
+   ],
+   "made": "typed",
+   "check": "none"
+  },
+  {
+   "name": "words/ease-words",
+   "file": "src/data/ease-words.mjs",
+   "sha256": "1a1703f26691a84cbe54a3689adb9398d015cba3f9ddbe82ddb55f3a4c197e56",
+   "origin": "game",
+   "path": [
+    "prototypes/exploration/index.html",
+    "prototypes/exploration/src/data/words.mjs"
+   ],
+   "made": "typed",
+   "check": "parity/check-words-ease.mjs"
+  },
+  {
+   "name": "words/end-words",
+   "file": "src/data/end-words.mjs",
+   "sha256": "724adc1720e255196171682379337c627b9df6715c8412fd341b330ef2d1bcb7",
+   "origin": "game",
+   "path": [
+    "prototypes/exploration/src/data/words.mjs",
+    "prototypes/exploration/src/data/field-words.mjs",
+    "prototypes/exploration/src/data/field-lines.mjs",
+    "prototypes/exploration/index.html"
+   ],
+   "made": "typed",
+   "check": "none"
+  },
+  {
+   "name": "words/habit-words",
+   "file": "src/data/habit-words.mjs",
+   "sha256": "d3193c4fb405ffed746aefd1b5a365ee3499a6c97306787f5351ad099f5a537a",
+   "origin": "game",
+   "path": "prototypes/exploration/src/data/words.mjs",
+   "made": "typed",
+   "check": "none"
+  },
+  {
+   "name": "words/her-words",
+   "file": "src/data/her-words.mjs",
+   "sha256": "6da61da74276aea9641f27d82cf18d1d944e7b506ca25b05aff6a73b74fb7db2",
+   "origin": "game",
+   "path": "prototypes/exploration/src/data/words.mjs",
+   "made": "typed",
+   "check": "parity/check-probe-words.mjs"
+  },
+  {
+   "name": "words/hold-words",
+   "file": "src/data/hold-words.mjs",
+   "sha256": "f8a96ce6f85785b458b38a9a2905c88b468e06ae1acbc2ee6544c7fea099d7cd",
+   "origin": "game",
+   "path": [
+    "prototypes/exploration/src/data/words.mjs",
+    "prototypes/exploration/src/data/walk-lines.mjs",
+    "prototypes/exploration/index.html"
+   ],
+   "made": "typed",
+   "check": "parity/check-words-11b.mjs"
+  },
+  {
+   "name": "words/loika-names",
+   "file": "src/data/loika-names.mjs",
+   "sha256": "5ce765be4c2bc77f0c5fc4ea6bb5ed8356137605b57180dd31e479ea020caa89",
+   "origin": "game",
+   "path": "prototypes/exploration/src/gen7/haunts.mjs",
+   "made": "typed",
+   "check": "none"
+  },
+  {
+   "name": "words/log-words",
+   "file": "src/data/log-words.mjs",
+   "sha256": "af32769aa98256a3695582a9fba2b8d3afaa22699f37c103a542faf988a36488",
+   "origin": "game",
+   "path": "prototypes/exploration/src/data/words.mjs",
+   "made": "typed",
+   "check": "parity/check-words-11b.mjs"
+  },
+  {
+   "name": "words/map-words",
+   "file": "src/data/map-words.mjs",
+   "sha256": "396fe3b91484744ed1d6d05397a8ee3dc98ace59a6cd573adfd9d7f06b7a1d44",
+   "origin": "ours",
+   "given_by": "the editor's, internal repo bus 0958ef6e0e, 2026-12-02 (the header); the reach view's words are the reference's MAP_TEXT",
+   "made": "typed",
+   "check": "none"
+  },
+  {
+   "name": "words/night-words",
+   "file": "src/data/night-words.mjs",
+   "sha256": "43ee38512d203b5b9b20f3d25728d287ca92e3fd2d02ff832e7a5df80fdcd704",
+   "origin": "game",
+   "path": [
+    "prototypes/exploration/src/data/words.mjs",
+    "prototypes/exploration/src/data/field-lines.mjs"
+   ],
+   "made": "typed",
+   "check": "none"
+  },
+  {
+   "name": "words/pieces-words",
+   "file": "src/data/pieces-words.mjs",
+   "sha256": "22b2766f139da1d4fb5ddcce16d74e4324aedc8705e5fcbc757055a69df4691a",
+   "origin": "game",
+   "path": [
+    "prototypes/exploration/src/data/words.mjs",
+    "prototypes/exploration/src/data/field-lines.mjs",
+    "prototypes/exploration/index.html"
+   ],
+   "made": "typed",
+   "check": "none"
+  },
+  {
+   "name": "words/prints-words",
+   "file": "src/data/prints-words.mjs",
+   "sha256": "db68adea5d89ba50a87daf75e9a89c8d24b8b7ecd812158f05d88669b4be5a37",
+   "origin": "game",
+   "path": "prototypes/exploration/src/data/words.mjs",
+   "made": "typed",
+   "check": "none",
+   "note": "the header names parity/check-words-prints.mjs, which does not exist"
+  },
+  {
+   "name": "words/probe-words",
+   "file": "src/data/probe-words.mjs",
+   "sha256": "f814fb3c5b990a15f12a8fc314d6e5f8f67d1b798236f2ee737e330eb47492da",
+   "origin": "game",
+   "path": [
+    "prototypes/exploration/index.html",
+    "prototypes/exploration/src/data/tuning.mjs"
+   ],
+   "made": "typed",
+   "check": "parity/check-probe-words.mjs"
+  },
+  {
+   "name": "words/riding-words",
+   "file": "src/data/riding-words.mjs",
+   "sha256": "35aed26f68791cd5f44ef09c32e6f48f23e5cf74eb725ff58bce4d579acdd92f",
+   "origin": "game",
+   "path": [
+    "prototypes/exploration/index.html",
+    "prototypes/exploration/src/data/words.mjs"
+   ],
+   "made": "typed",
+   "check": "none"
+  },
+  {
+   "name": "words/save-words",
+   "file": "src/data/save-words.mjs",
+   "sha256": "2143c9512b490aceab8d20608c5cf2b67e8868d3d2e04e57616440ad054aa8ee",
+   "origin": "not found",
+   "path": "",
+   "made": "typed",
+   "check": "none",
+   "note": "the header says nothing of who wrote the lines; commit 06e1253c (Step 8b) added the file"
+  },
+  {
+   "name": "words/species-words",
+   "file": "src/data/species-words.mjs",
+   "sha256": "26b47405b341190b7cffc181488868a0450129e5c39128837d73a067d5890a9e",
+   "origin": "game",
+   "path": "prototypes/exploration/src/logic/species.mjs",
+   "made": "written by a script, parity/bake-species.mjs",
+   "check": "parity/check-words-diet.mjs"
+  },
+  {
+   "name": "words/wait-words",
+   "file": "src/data/wait-words.mjs",
+   "sha256": "41a2535dd55d7c014c277477b50ed342c4c2e0d29a287f91dcc3c9a961cfd4ae",
+   "origin": "game",
+   "path": "prototypes/exploration/index.html",
+   "made": "typed",
+   "check": "none"
+  },
+  {
+   "name": "words/words",
+   "file": "src/data/words.mjs",
+   "sha256": "314b9f1bde1705a4406d43829392f6c902986b3eba0f3c81c7f1e0486f19cb4c",
+   "origin": "game",
+   "path": [
+    "prototypes/exploration/src/data/words.mjs",
+    "prototypes/exploration/src/data/field-lines.mjs",
+    "prototypes/exploration/src/data/line-words.mjs"
+   ],
+   "made": "typed",
+   "check": "parity/check-words-acts.mjs, parity/check-words-11b.mjs"
+  },
+  {
+   "name": "type/ref_font",
+   "file": "spike/src/ref_font.c",
+   "sha256": "648a20c043af82f9c335232bf1731ff369aee5cede3019dd6645586c169a1b09",
+   "origin": "game",
+   "path": "prototypes/exploration/src/render/font.mjs",
+   "made": "written by a script, tools/bake-font.mjs (the reference's glyph table, 2x, glyphs one glyph pixel apart, lv_font_conv 1.5.3)",
+   "check": "none",
+   "licence": "not found"
+  },
+  {
+   "name": "type/ref_font_tight",
+   "file": "spike/src/ref_font_tight.c",
+   "sha256": "116f66b6db65f3d24c76c769fb641706d8d6a81d32e0d3559f8980237a3a0c5f",
+   "origin": "game",
+   "path": "prototypes/exploration/src/render/font.mjs",
+   "made": "written by a script, tools/bake-font.mjs (the reference's glyph table, 2x, glyphs one screen pixel apart, lv_font_conv 1.5.3)",
+   "check": "none",
+   "licence": "not found"
+  },
+  {
+   "name": "type/ref_font3",
+   "file": "spike/src/ref_font3.c",
+   "sha256": "0dc03d010c32383da473d68dce6570fba5bb4ce8a2c69eb838d2f5cc7722e97a",
+   "origin": "game",
+   "path": "prototypes/exploration/src/render/font.mjs",
+   "made": "written by a script, tools/bake-font.mjs (the reference's glyph table, 3x, lv_font_conv 1.5.3)",
+   "check": "none",
+   "licence": "not found"
+  },
+  {
+   "name": "type/ref-type",
+   "file": "src/data/ref-type.mjs",
+   "sha256": "c87a5c28b5f6168106eb119b8a148b1b469a2b45be672632632f3524f56d9016",
+   "origin": "game",
+   "path": "prototypes/exploration/src/render/font.mjs",
+   "made": "written by a script, tools/bake-font.mjs (the glyph widths)",
+   "check": "none",
+   "licence": "not found"
+  }
+ ]
+}

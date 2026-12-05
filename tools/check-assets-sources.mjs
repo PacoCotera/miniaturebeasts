@@ -78,10 +78,10 @@ function unlisted_failures(root, packs) {
   return failures;
 }
 
-// A file of assets/ itself that is not origins.json.
+// A file of assets/ itself that is not origins.json or data.json (the rows of row 27: tools/check-assets-data.mjs).
 function loose_failures(root) {
   const top = existsSync(join(root, 'assets')) ? readdirSync(join(root, 'assets'), { withFileTypes: true }) : [];
-  return top.filter((one) => one.isFile() && one.name !== 'origins.json')
+  return top.filter((one) => one.isFile() && one.name !== 'origins.json' && one.name !== 'data.json')
     .map((one) => 'assets/' + one.name + ' is a file of no pack: put it in its pack\'s folder with a row' + HOW);
 }
 

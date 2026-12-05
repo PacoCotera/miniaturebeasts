@@ -358,7 +358,28 @@ function main(args) {
   return report(result, floor);
 }
 
-// `--row 26` is row 26 alone (it runs the loaders, which the other rows do not); anything else is rows 21 to 25.
-const run = (args) => (args[0] === '--row' && args[1] === '26' ? row_26(args) : main(args));
+// Row 27: the rows of assets/data.json against the files, the floor's lists and (where it is) the old game's repository. --write-hashes
+// is the one command that updates a row's sha256 after its file was edited; --write-floor drops the names a list no longer needs.
+async function row_27(args) {
+  const { data_check, data_lines, write_hashes, LISTS } = await import('./check-assets-data.mjs');
+  if (args.includes('--write-hashes')) { write_hashes(GAME_ROOT); console.log('hashes written: assets/data.json'); return 0; }
+  const floor = existsSync(FLOOR_FILE) ? JSON.parse(readFileSync(FLOOR_FILE, 'utf8')) : {};
+  const result = data_check(GAME_ROOT, floor, origin_dirs().game);
+  for (const line of result.failures) console.log('FAIL ' + line);
+  for (const line of data_lines(result, floor)) console.log(line);
+  if (args.includes('--write-floor') && result.failures.length === 0) {
+    require_rebased(FLOOR_FILE);
+    const kept = { ...floor };
+    for (const list of LISTS) kept[list] = (floor[list] ?? []).filter((name) => !result.drop[list].includes(name));
+    writeFileSync(FLOOR_FILE, JSON.stringify(kept, null, 1) + '\n');
+    console.log('floor written: ' + FLOOR_FILE);
+  }
+  return result.failures.length > 0 ? 1 : 0;
+}
+
+// `--row 26` and `--row 27` are those rows alone (26 runs the loaders, 27 reads the rows of assets/data.json); anything else is rows
+// 21 to 25.
+const ROWS = { 26: row_26, 27: row_27 };
+const run = (args) => (args[0] === '--row' && ROWS[args[1]] !== undefined ? ROWS[args[1]](args) : main(args));
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) process.exit(await run(process.argv.slice(2)));

@@ -4,7 +4,7 @@ import {
   EV_COUNT, EV_MOVED, EV_TOOK, EV_PUSHED, EV_TOOK_POD, EV_FED, EV_TOOK_LEFT, EV_TOOK_HER,
 } from '../data/codes.mjs';
 import {
-  EVENT_ROWS, EVENT_SOUND, EVENT_FLAGS, EVENT_AT, SND_COUNT, SND_FIRST, SND_LEN, SND_HZ, SND_MS, SND_NONE, SND_FRUIT, SND_POD, SND_SLAB, SND_FEED,
+  EVENT_ROWS, EVENT_SOUND, EVENT_FLAGS, EVENT_AT, SND_COUNT, SND_FIRST, SND_LEN, SND_HZ, SND_MS, SND_NOTES_MAX, SND_NONE, SND_FRUIT, SND_POD, SND_SLAB, SND_FEED,
   FXF_BURST, FXF_FLOAT, AT_BUSH, AT_SLAB, AT_FRONT, AT_LOIKA, AT_TILE,
 } from '../data/effects.mjs';
 import { sound_new, sound_event, sound_play, sound_take, sound_tally, sound_tally_open, sound_set_on } from './sound.mjs';
@@ -18,13 +18,16 @@ test('every event has its row, in the order of the codes, and no row names a sou
   }
 });
 
-test('the sound table is the reference blips.mjs, note for note', () => {
-  const ref = { [SND_FRUIT]: [[500, 70]], [SND_POD]: [[262, 80], [392, 80], [523, 110]], [SND_SLAB]: [[130, 110], [98, 90]], [SND_FEED]: [[500, 70], [700, 70]] };
-  for (const code of Object.keys(ref)) {
-    const got = [];
-    for (let i = 0; i < SND_LEN[code]; i++) got.push([SND_HZ[SND_FIRST[code] + i], SND_MS[SND_FIRST[code] + i]]);
-    assert.deepEqual(got, ref[code], 'sound ' + code);
+// The notes are the reference's: parity/check-sound.mjs compares all of them with the reference's blips.mjs (row 27, docs/assets.md).
+test('the sound table lays each sound\'s notes one after the other, none over the end of the tables', () => {
+  let next = 0;
+  for (let code = 1; code < SND_COUNT; code++) {
+    assert.equal(SND_FIRST[code], next, 'sound ' + code);
+    assert.ok(SND_LEN[code] >= 1 && SND_LEN[code] <= SND_NOTES_MAX);
+    next += SND_LEN[code];
   }
+  assert.equal(SND_HZ.length, next);
+  assert.equal(SND_MS.length, next);
 });
 
 test('the takes, the push and the feeding have the reference rows', () => {

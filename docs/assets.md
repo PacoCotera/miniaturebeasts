@@ -7,6 +7,7 @@ For whoever adds an entry to a pack or changes a picture. This is the how-to; th
 ```
 assets/
   origins.json              the repositories the sources came from, each with its pinned commit
+  data.json                 one row for the sound table, each words file and each font (section "Sound, words and type")
   <pack>/manifest.json      one a pack: { "format": 1, "pack": "<name>", "sources": [...], "entries": [...] }
   <pack>/<name>.png         the source pictures, named by the grammar below (212 pictures today: the 10 of the weather, saved from the numbers the reference's drawing gave; the 8 frames and minis of the kinds, written by their baker; the 77 the bakers read from the old game, the 16 map marks, the 18 pieces of the bars cut from a still of the reference's page, the 4 wind marks laid on the bar's ink, the 3 menu icons the reference's code draws, the 20 of the day strip and the 56 of the Probe's pack (cut from stills, composed or drawn by the reference's code) saved from the numbers the bakers left; and the table source `assets/pieces/shadow-blend.json`)
 baked/pack/<pack>.pack      the built art
@@ -180,4 +181,29 @@ By reading (a person, not the machine): an entry a loader reads but nothing draw
 
 The same tool checks the palette's ranges (above): a number in no range, or in two, or a range without its `for` or `writer`, fails. Always hard.
 
-The floor file only falls: when rows get a `from`, or a list's name is no longer needed, run `node tools/check-assets.mjs --write-floor` in the same commit (after the rebase, as every floor). Row 20 (the packs are what their sources give: `tools/art-pack.mjs --check`) is that tool; row 27 is another job's (section 7.5).
+The floor file only falls: when rows get a `from`, or a list's name is no longer needed, run `node tools/check-assets.mjs --write-floor` in the same commit (after the rebase, as every floor). Row 20 (the packs are what their sources give: `tools/art-pack.mjs --check`) is that tool; row 27 is the next section.
+
+## Sound, words and type: `assets/data.json` (row 27)
+
+The sound table, the words and the fonts stay where the game imports them (`src/data/`, `spike/src/`); `assets/data.json` is one row for each file: `{ "format": 1, "rows": [...] }`.
+
+| Field | Says |
+| --- | --- |
+| `name` | `sound/table`, `words/<the file's name without .mjs>`, `type/<the font's name>` |
+| `file` | The file, from the root of this repository. The sound table is `src/data/effects.mjs` whole, so any edit of that file changes the hash |
+| `sha256` | The file's hash |
+| `origin` | A key of `origins.json` (`game`: the old game at its pinned commit), `ours` (words the editor or the copywriter wrote and the reference never held) or `not found` |
+| `path` | Where the file was written from at the pin: one path of the old game's repository, or a list of them. Where the repository is here, each is read at the pin and a path that is no file fails |
+| `given_by` | For origin `ours`: the brief, bus line or decision that gave the words |
+| `made` | `typed`, or `written by a script, <the script>` (`parity/bake-species.mjs` for the kinds' names, `tools/bake-font.mjs` for the fonts and the widths) |
+| `check` | The one or more scripts of `tools/check-words-parity.mjs` (comma between) that compare it with its origin, or `none` |
+| `licence` | A font's licence: never empty; `not found` where neither the tool nor the reference's file says one |
+| `note` | Optional: what an origin or a check lacks, in a line |
+
+The files the row finds are the sound table, every `src/data/*words.mjs` and `src/data/loika-names.mjs` (the rule `runs/rewrite-architect-20/count-assets.mjs` used to count 22), `spike/src/ref_font*.c` and `src/data/ref-type.mjs`. Row 27 (`node tools/check-assets.mjs --row 27`, 0.1 second, its own line in `tools/check-all.sh`) fails on: a file with no row, a row whose file is not there, a row whose `sha256` is not the file's, a missing field, an origin that is not a key of `origins.json`, `ours` or `not found`, a `check` that is not one of the scripts below, and a `path` that is not a file of the old game at the pin. Always hard.
+
+**Editing a file means updating its row's hash in the same commit.** The one command: `node tools/check-assets.mjs --row 27 --write-hashes` (it writes each row's `sha256` from its file; read the diff of `data.json` before the commit).
+
+The comparisons with the reference run in `tools/check-words-parity.mjs` (its own line in `tools/check-all.sh`): `parity/check-sound.mjs` (all 11 sounds and the tally's tick against the reference's `blips.mjs`), `parity/check-probe-words.mjs`, `check-words-11b.mjs`, `check-words-acts.mjs`, `check-words-diet.mjs` and `check-words-ease.mjs`. The reference is found at `REF_TREE`, else at `.scratch/refx`; where it is not, the line prints `SKIPPED: the reference is not here` and the gate stays green. `parity/check-words-note.mjs` is a seventh that compares lines the UI builds, not a words file, and is not run here.
+
+The floor file has three lists of row names, `data_origin_not_found`, `data_check_none` and `type_licence_not_found`: the rows that lack what the list says. A row that lacks it and is not listed fails, so the lists only fall; `node tools/check-assets.mjs --row 27 --write-floor` (after the rebase) drops the names that no longer need to be there. A check is added by writing it in `parity/`, putting it in `tools/check-words-parity.mjs` and naming it in the row.

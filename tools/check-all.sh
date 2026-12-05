@@ -36,6 +36,8 @@ for c in check-imports check-structure check-browser check-sizes check-maint che
 lane art-pack --check
 lane check-assets
 lane check-assets "--row 26"
+lane check-assets "--row 27"
+lane check-words-parity
 lane check-screens
 unit
 for c in check-creatures check-teach ../parity/run-all; do lane "$c"; done

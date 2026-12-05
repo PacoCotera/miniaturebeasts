@@ -22,11 +22,11 @@ export const SND_SLAB = 3;          // a slab pushed
 export const SND_FEED = 4;          // a Loika fed
 export const SND_TALLY_POD = 5;     // a pod counted in the end tally: a knock
 export const SND_TALLY_SETTLE = 6;  // the tally's count has settled
-const SND_STONE = 7;         // a stone's charge drawn
-const SND_CUP = 8;           // a cup of dew taken
-const SND_TUFT = 9;          // a tuft picked up
-const SND_PRESS = 10;        // fruit pressed on a stone or tree
-const SND_STRIKE = 11;       // a strike mark read
+export const SND_STONE = 7;         // a stone's charge drawn
+export const SND_CUP = 8;           // a cup of dew taken
+export const SND_TUFT = 9;          // a tuft picked up
+export const SND_PRESS = 10;        // fruit pressed on a stone or tree
+export const SND_STRIKE = 11;       // a strike mark read
 export const SND_COUNT = 12;        // (the tally's ticks are made from the row and the count: sound/sound.mjs)
 
 export const SND_NOTES_MAX = 3;

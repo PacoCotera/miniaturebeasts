@@ -144,5 +144,35 @@
   "pieces/stone-tall_warm_1": "as pieces/stone-tall_plain",
   "tiles/palette": "tiles_load puts the tile set's palette in set.palette; no game code asks set.palette (the ground and sprites draw in the walk art's palette numbers); only parity/bake-light.mjs reads a tile set palette, from its own source; docs/dead-code.md does not name it"
  },
- "loaded_never_drawn_floor": 14
+ "loaded_never_drawn_floor": 14,
+ "data_origin_not_found": [
+  "words/back-words",
+  "words/save-words"
+ ],
+ "data_check_none": [
+  "words/back-words",
+  "words/boot-words",
+  "words/dark-words",
+  "words/dock-words",
+  "words/end-words",
+  "words/habit-words",
+  "words/loika-names",
+  "words/map-words",
+  "words/night-words",
+  "words/pieces-words",
+  "words/prints-words",
+  "words/riding-words",
+  "words/save-words",
+  "words/wait-words",
+  "type/ref_font",
+  "type/ref_font_tight",
+  "type/ref_font3",
+  "type/ref-type"
+ ],
+ "type_licence_not_found": [
+  "type/ref_font",
+  "type/ref_font_tight",
+  "type/ref_font3",
+  "type/ref-type"
+ ]
 }
