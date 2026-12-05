@@ -1140,7 +1140,21 @@ function extendTrails(win) {
       if (cells.some(k => fordK.some(g => cheb(g, k) <= 2))) break;   // one grass tile off the ford: arrived
     }
   }
-  return laidN ? t : null;
+  // a ford a trail ran to that crosses nothing (water on one side only, the settle step having filled the stream's other bank) is a tan lobe on the bank: it is drawn as grass, so the path stops a grass tile off the water
+  let trimN = 0; const done = new Set();
+  for (const f of fordK) {
+    if (done.has(f)) continue;
+    const comp = [f], water = { l: false, r: false, u: false, d: false }; let ran = false, edge = false; done.add(f);
+    for (let i = 0; i < comp.length; i++) {
+      const k = comp[i], x = k % W, y = (k / W) | 0; if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) edge = true;
+      for (const [d, side] of [[-1, 'l'], [1, 'r'], [-W, 'u'], [W, 'd']]) {
+        const n = k + d; if (trailT[n] === TV.PATH) ran = true;
+        if (t[n] === TV.FORD) { if (!done.has(n)) { done.add(n); comp.push(n); } } else if (t[n] === TV.WATER || t[n] === TV.DEEP) water[side] = true;
+      }
+    }
+    if (ran && !edge && !(water.l && water.r) && !(water.u && water.d)) { for (const k of comp) t[k] = TV.GRASS; trimN += comp.length; }
+  }
+  return laidN || trimN ? t : null;
 }
 
 // ---- the ground under raised land (amendment L): a raised tile's top is the biome's recipe ground there ----
