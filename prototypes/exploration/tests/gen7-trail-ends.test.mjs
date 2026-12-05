@@ -25,6 +25,6 @@ test('every dead end of the trail has a feature on its own cell (seeds 64, 7, 13
     assert.ok(roads.ends.length > 100, 'seed ' + seed + ' has trail ends: ' + roads.ends.length);
     const bare = roads.ends.filter(c => !shows(c));
     assert.deepEqual(bare.map(c => X(c) + ',' + Y(c)), [], 'seed ' + seed + ': trail ends with nothing on them');
-    assert.equal(roads.stats.endsLeft, 0, 'seed ' + seed + ': no bare arm was left longer than ARM_MAX');
+    assert.equal(roads.stats.endsLeft, 0, 'seed ' + seed + ': no bare arm was left');
   }
 });
