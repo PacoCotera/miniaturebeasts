@@ -48,6 +48,7 @@ function make_cells(nr) {
     st_at: i32(nr).fill(-1), st_i: i32(nr), body_at: i32(nr).fill(-1), face_esc: i32(nr).fill(-1), dd: i16(nr), d0: i16(nr),
     ring_q: i32(nr), wet: u8(nr), shore_mark: u8(nr), blocked: u8(nr * 2), probed: u8(nr * 2), places: i32(nr), bq: i32(nr),
     bdist: i16(nr).fill(-1), slot_used: u8(nr), ends: i32(nr), forks: i32(nr), be_mark: u8(nr),
+    dest_at: i32(nr).fill(-1), tr_gone: u8(nr), tr_arm: i32(nr),
   };
 }
 
@@ -60,6 +61,7 @@ function make_lists() {
     bt_cells: i32(SIZE.PATH), bt_n: 0, best_cells: i32(SIZE.PATH), path: i32(SIZE.PATH), path_n: 0,
     shore: i32(SIZE.SHORE), shore_tmp: i32(SIZE.SHORE), shore_cmp: i32(SIZE.SHORE), nshore: 0, one: i32(1),
     nruns: 0, nrcells: 0, run_start: i32(SIZE.RUNS), run_count: i32(SIZE.RUNS), run_cells: i32(SIZE.LIST_CELLS),
+    tr_n: 0, tr_cells: i32(SIZE.LIST_CELLS), tr_start: i32(SIZE.LISTS), tr_count: i32(SIZE.LISTS), tr_kind: u8(SIZE.LISTS),
   };
 }
 
@@ -121,7 +123,7 @@ function make_scratch() {
 function make_stats() {
   return {
     bridgesMoved: 0, bridges: 0, edgeRounds: 0, edgesBlocked: 0, probedNet: 0, holesFilled: 0, edgesProbed: 0, trailSpots: 0,
-    trailSpotsTied: 0, trailGapsStuck: 0, hubs: 0, loops: 0, spurs: 0, stuck: 0, destBranches: 0,
+    trailSpotsTied: 0, trailGapsStuck: 0, hubs: 0, loops: 0, spurs: 0, stuck: 0, destBranches: 0, endsCut: 0, endsDropped: 0, endsLeft: 0,
   };
 }
 

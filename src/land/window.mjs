@@ -32,10 +32,12 @@ import { GROUND_KEYS } from './ground.mjs';
 import { TV_GRASS } from './terrain-k.mjs';
 import { CW, CH } from './levels-k.mjs';
 import { HX, HY } from './gates-k.mjs';
-import { WIN_W, WIN_H, WIN_N, WAYUP_CAP, FALLS_CAP, BANKS_CAP, RUNS_CAP, RUN_TILES_CAP } from './window-k.mjs';
+import { WIN_W, WIN_H, WIN_N, WAYUP_CAP, FALLS_CAP, BANKS_CAP, RUNS_CAP, RUN_TILES_CAP, RUNON_CANDS, TIPS_CAP } from './window-k.mjs';
 
 export const ROUTE_CAP = 3 * CW * 3 * CH;   // the largest grid a trail or a spur is routed on
 const TR_CAP = 16;                          // the neighbours, anchors and stems of one cell
+const UNDO_CAP = 24;                        // the tiles a run-on brush changes: its 4 and the 16 round it
+const EXT_CELLS = 4;                        // the tiles of one column of the run to a ford, and the sideways step's
 
 function bytes() {
   return new Uint8Array(WIN_N);
@@ -100,6 +102,13 @@ function trail_make(win) {
   win.band = bytes();
   win.nearford = bytes();
   win.ring = new Int32Array(8);
+  win.tips = list_new(TIPS_CAP, ['x', 'y', 'dx', 'dy']);
+  win.trail_t = bytes();
+  win.ro = { n: 0, d: new Float64Array(RUNON_CANDS), x: new Int32Array(RUNON_CANDS), y: new Int32Array(RUNON_CANDS), sx: 0, sy: 0, un: 0,
+    uk: new Int32Array(UNDO_CAP), uv: new Uint8Array(UNDO_CAP) };
+  win.ext = { nf: 0, ford: new Int32Array(WIN_N), comp: new Int32Array(WIN_N), ncomp: 0, done: bytes(), cells: new Int32Array(EXT_CELLS),
+    mine: new Int32Array(EXT_CELLS), water: new Uint8Array(4), laid: 0, ran: 0, edge: 0, jogged: 0, near_d: 0, horiz: false, sgn: 0, span: 0,
+    lat_max: 0, main_max: 0, main_p: 0, lat_p: 0, flat: 0, width: 0, l0: 0 };
   win.td = { guard: false, side: new Int32Array(4), ord: new Uint8Array(4), cnt: new Uint8Array(4) };
   win.lab = new Int32Array(WIN_N);
   win.prev = new Int32Array(WIN_N);

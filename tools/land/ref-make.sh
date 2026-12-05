@@ -26,6 +26,8 @@ if made; then
   exit 0
 fi
 if [ ! -f "$GEN7/levels.mjs" ]; then bash "$HERE/parity/ref-unpack.sh" "$DIR"; fi
+# The land is the reference's pin with the owner-bug-161 road change on top (rewrite-roads-carry-1): the net of #831, #832 and #842 to #845 on place.mjs and roads.mjs.
+if ! grep -q "trimEnds" "$GEN7/roads.mjs"; then patch -d "$DIR" -p1 < "$HERE/tools/land/ref-roads-161.patch" > /dev/null; fi
 node "$HERE/tools/land/check-levels-1-ref.mjs" "$DIR"
 node "$HERE/tools/land/check-levels-2-ref.mjs" "$DIR"
 node "$HERE/tools/land/ref-taps.mjs" "$DIR"

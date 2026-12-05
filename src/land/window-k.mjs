@@ -62,3 +62,9 @@ export const SEA_NEAR = 2;
 export const TIDY_PASSES = 9;
 export const TIDY_GUARD_PASSES = 6;
 export const TIDY_BAND = 2;
+// The trails' dead ends (owner bug 161): a dead end runs on to water or thicket within 8 tiles (the nearest 6 are tried); a trail that runs
+// to a ford is run on to one grass tile off it, from a path tile within 10 tiles.
+export const RUNON_REACH = 8;
+export const RUNON_CANDS = 6;
+export const EXT_REACH = 10;
+export const TIPS_CAP = 64;

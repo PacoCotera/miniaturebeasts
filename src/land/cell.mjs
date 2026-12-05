@@ -16,9 +16,11 @@
 // C.cell_made counts the windows made (one a cell not in the cache), C.cell_over the list entries a cell had no room for.
 import { CW, CH, KEY_SPAN } from './levels-k.mjs';
 import { HX, HY } from './gates-k.mjs';
-import { TV_CLIFF } from './terrain-k.mjs';
+import { TV_CLIFF, TV_PATH } from './terrain-k.mjs';
 import { land_window_new } from './window.mjs';
 import { land_window } from './window-make.mjs';
+import { land_win_extend } from './window-extend.mjs';
+import { land_tops } from './tops.mjs';
 import { CELL_W, CELL_H, LAND_M, LAND_W, LAND_H, CELL_LIST_CAP, CELL_ROW_STEP } from './cell-k.mjs';
 
 function list_new(keys) {
@@ -30,6 +32,7 @@ function list_new(keys) {
 function cell_new() {
   return {
     x0: 0, y0: 0, w: CELL_W, h: CELL_H, terrain: new Uint8Array(CELL_W * CELL_H), top: new Uint8Array(CELL_W * CELL_H),
+    drawn: 0, dterrain: new Uint8Array(CELL_W * CELL_H), dtop: new Uint8Array(CELL_W * CELL_H), laid: new Uint8Array(CELL_W * CELL_H),
     wayups: list_new(['x', 'y', 'w', 'h']), banks: list_new(['x', 'y', 'w', 'h']),
     falls: list_new(['x', 'y', 'w', 'h', 'held', 'run']),
     land: { m: LAND_M, w: LAND_W, h: LAND_H, raised: new Uint8Array(LAND_W * LAND_H) },
@@ -49,16 +52,35 @@ export function land_cell_slot(X, Y, n) {
   return (((X + CELL_ROW_STEP * Y) % n) + n) % n;
 }
 
-// The terrain and the tops of the area and the land: the window's tiles from the area's first tile on.
-function cell_tiles(c, win) {
+// The window's terrain and tops of the area (from the area's first tile on) into the arrays terrain and top.
+function area_take(win, terrain, top) {
   const ox = HX * CW - 1;
   const oy = HY * CH - 1;
   for (let y = 0; y < CELL_H; y++) {
     for (let x = 0; x < CELL_W; x++) {
-      c.terrain[y * CELL_W + x] = win.t[(oy + y) * win.W + ox + x];
-      c.top[y * CELL_W + x] = win.top[(oy + y) * win.W + ox + x];
+      terrain[y * CELL_W + x] = win.t[(oy + y) * win.W + ox + x];
+      top[y * CELL_W + x] = win.top[(oy + y) * win.W + ox + x];
     }
   }
+}
+
+// The cell as it is DRAWN (owner bug 161; the reference's cellExt): the terrain with the trails run on to the fords (window-extend.mjs) and the
+// tops made again over it, and the tiles laid. The decor and the hold read the land (terrain, top), so they are what they were; only the picture
+// (ir.mjs) reads the drawn arrays. A cell with no ford a trail ran to is drawn as it is (drawn 0). Changes the window.
+function cell_drawn(c, win) {
+  c.drawn = 0;
+  if (land_win_extend(win) === 0) return;
+  land_tops(win);
+  area_take(win, c.dterrain, c.dtop);
+  for (let i = 0; i < CELL_W * CELL_H; i++) c.laid[i] = c.dterrain[i] === TV_PATH && c.terrain[i] !== TV_PATH ? 1 : 0;
+  c.drawn = 1;
+}
+
+// The terrain and the tops of the area and the land: the window's tiles from the area's first tile on.
+function cell_tiles(c, win) {
+  const ox = HX * CW - 1;
+  const oy = HY * CH - 1;
+  area_take(win, c.terrain, c.top);
   for (let y = 0; y < LAND_H; y++) {
     for (let x = 0; x < LAND_W; x++) {
       c.land.raised[y * LAND_W + x] = win.t[(oy - LAND_M + y) * win.W + ox - LAND_M + x] === TV_CLIFF ? 1 : 0;
@@ -119,6 +141,7 @@ export function land_cell(C, X, Y) {
   c.y0 = Y * CH - 1;
   cell_tiles(c, win);
   cell_lists(C, c, win, X, Y);
+  cell_drawn(c, win);
   C.cell_tags[s] = tag;
   C.cell_made++;
   return c;

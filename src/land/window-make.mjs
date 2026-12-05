@@ -18,6 +18,7 @@ import { land_win_split_fords } from './window-split.mjs';
 import { land_win_tidy } from './window-tidy.mjs';
 import { land_win_lips, land_win_wander } from './window-finish.mjs';
 import { land_tops } from './tops.mjs';
+import { land_win_run_on } from './window-runon.mjs';
 
 export function land_window(C, X, Y, win) {
   win.over = 0;
@@ -34,6 +35,7 @@ export function land_window(C, X, Y, win) {
   land_win_wayups(C, win, X, Y);
   land_win_streams(C, win, X, Y);
   land_win_trails(C, win, X, Y);
+  win.trail_t.set(win.t);   // the land as the trails left it: which ford tiles a trail ran to (land_win_extend reads it)
   land_win_settle_prep(C, win, X, Y);
   land_win_settle(win, false);
   land_win_off_lane(win);
@@ -48,4 +50,5 @@ export function land_window(C, X, Y, win) {
   land_win_wander(C, win);
   land_win_banks(C, win, X, Y);
   land_tops(win);
+  land_win_run_on(win);
 }

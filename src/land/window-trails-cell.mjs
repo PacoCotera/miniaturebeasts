@@ -21,6 +21,7 @@ import { land_win_anchor } from './window-trails-port.mjs';
 import { land_win_near_open, land_win_route_to, land_win_route_box, tr_lx, tr_ly } from './window-trails-route.mjs';
 import { HUB_X, HUB_Y, HUB_SPREAD, HUB_HALF, BEND_MIN, BEND_SPAN, BEND_TRIES, BEND_EDGE_X, BEND_EDGE_Y } from './window-trails-k.mjs';
 import { clampi } from './passes-work.mjs';
+import { TIPS_CAP } from './window-k.mjs';
 
 // hash(seed, 'gen7', tag, x, y)
 function cell_hash(seed, tag, x, y) {
@@ -155,6 +156,21 @@ function feet_route(C, win, n) {
   }
 }
 
+// A dead end's hub (the junction of the cell's one port) and the way the arm runs to it, in window tiles: land_win_run_on runs the end on once the
+// land has settled.
+function tip_add(win) {
+  const tr = win.tr;
+  const tips = win.tips;
+  if (tips.n >= TIPS_CAP) {
+    win.over++;
+    return;
+  }
+  tips.x[tips.n] = tr.ox + tr_lx(tr, tr.tx);
+  tips.y[tips.n] = tr.oy + tr_ly(tr, tr.ty);
+  tips.dx[tips.n] = tr_lx(tr, tr.tx) - tr_lx(tr, tr.ax[0]);
+  tips.dy[tips.n++] = tr_ly(tr, tr.ty) - tr_ly(tr, tr.ay[0]);
+}
+
 function cell_draw(C, win, cx, cy, i, j) {
   const c = cy * RW + cx;
   const tr = win.tr;
@@ -171,6 +187,7 @@ function cell_draw(C, win, cx, cy, i, j) {
   win.laid.fill(0);
   ports_paint(C, win, n);
   routes_make(C, win, n);
+  if (n === 1 && !tr.top) tip_add(win);
   feet_route(C, win, n);
 }
 
@@ -180,6 +197,7 @@ export function land_win_trails(C, win, X, Y) {
   win.tr.top = 0;
   win.lane.fill(0);
   win.pathtop.fill(0);
+  win.tips.n = 0;
   for (let j = 0; j < WIN_Y; j++) {
     for (let i = 0; i < WIN_X; i++) {
       const cx = X - HX + i;

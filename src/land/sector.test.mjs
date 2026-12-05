@@ -31,8 +31,8 @@ test('the home region of seed 1: the lines, marks, destinations and ramps the re
     }
     assert.equal(out.over, 0);
   }
-  assert.deepEqual(total, { trails: 236, streams: 46, marks: 30, dests: 18, ramps: 4, raised: 1372 });
-  assert.deepEqual(classes, { 0: 3543, 1: 312, 2: 6, 3: 805, 5: 454 });
+  assert.deepEqual(total, { trails: 231, streams: 46, marks: 30, dests: 18, ramps: 4, raised: 1372 });
+  assert.deepEqual(classes, { 0: 3541, 1: 314, 2: 6, 3: 805, 5: 454 });
 });
 
 test('a water block is low, and a sector is made again the same', () => {
@@ -60,7 +60,7 @@ test('the region record holds each cell\'s blocks and the positions from the reg
   assert.deepEqual(region.cls.subarray(cell * SEC_NB, cell * SEC_NB + SEC_NB), out.cls);
   assert.deepEqual(region.lv.subarray(cell * SEC_NB, cell * SEC_NB + SEC_NB), out.lv);
   assert.equal(region.over, 0);
-  assert.equal(region.nl, 282);
+  assert.equal(region.nl, 277);
   assert.equal(region.nm, 30);
   for (let line = 0; line < region.nl; line++) assert.ok(region.l_pts[line * 6] >= -50 && region.l_pts[line * 6] <= MW * 24 + 50);
 });

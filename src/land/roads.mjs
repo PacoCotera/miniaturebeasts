@@ -19,6 +19,7 @@ import { join_dest } from './roads-branch.mjs';
 import { reach_start, fill_holes } from './roads-holes.mjs';
 import { make_spurs } from './roads-spurs.mjs';
 import { spots_start, make_spots } from './roads-spots.mjs';
+import { trim_ends } from './roads-trim.mjs';
 import { list_begin, list_push, list_end, list_mark } from './roads-lists.mjs';
 import { graph_build } from './roads-graph.mjs';
 
@@ -64,7 +65,9 @@ export function land_roads(I, probes) {
   fill_holes(R);
   make_spurs(R);
   spots_start(R);
+  trim_ends(R);
   make_spots(R);
+  trim_ends(R);
   finish(R);
   return R;
 }

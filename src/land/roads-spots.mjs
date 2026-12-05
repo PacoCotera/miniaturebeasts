@@ -16,7 +16,7 @@ import { list_add } from './roads-lists.mjs';
 import { spot_of, reach_add } from './roads-holes.mjs';
 import { nb_at } from './features-grid.mjs';
 
-function cov_add(R, c) {
+export function cov_add(R, c) {
   for (let dy = -1; dy <= 1; dy++) {
     for (let dx = -1; dx <= 1; dx++) {
       const x = (c % R.rw) + dx;
@@ -102,7 +102,7 @@ function reach_spot(b) {
 }
 
 // The land's own spot at c, as a destination's kind, name and feature: R.tsp_*.
-function tspot(R, c) {
+export function tspot(R, c) {
   spot_of(R, c);
   R.tsp_sc = R.sp_sc;
   R.tsp_heart = R.sp_heart;

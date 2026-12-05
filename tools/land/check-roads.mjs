@@ -236,6 +236,9 @@ function check_seed(gen, seed) {
   const roads = land_roads(port_input(input, features), probes_of(input));
   note_sizes(roads);
   const got = plain(view_result(roads));
+  // The reference's paths keep the tree's cells as they were made; trimEnds then cuts the lists (not the paths). The port keeps no second copy
+  // of them, so the paths are compared by their pair and the cut cells by the lists key.
+  for (const result of [want, got]) for (const path of result.paths) delete path.cells;
   for (const k of KEYS) {
     const difference = diff_record(want[k], got[k], k);
     if (difference) return difference;
