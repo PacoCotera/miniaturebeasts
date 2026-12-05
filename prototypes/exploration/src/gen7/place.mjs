@@ -866,7 +866,6 @@ function windowOf(S, X, Y) {
     for (const a of anchors) { const fx = a[0] - gx0, fy = a[1] - gy0; if (a[0] >= cx * CW && a[0] < cx * CW + CW && a[1] >= cy * CH && a[1] < cy * CH + CH) continue; if (fx < 1 || fy < 1 || fx >= W - 3 || fy >= H - 3) continue; paint(fx, fy, true); routeBox(fx, fy, ox + lx(a), oy + ly(a)); }
   }
   snap('trail'); if (stg) stg('trails+gates');
-  const trailT = t.slice();   // the land as the trails left it (bug 161): which ford tiles a trail ran to, read by the pass after the fords
   // the set's pairs are all opaque (Rule 1.2-1.3): every 2 x 2 block holds at most two terrains and they must be a pair; the lesser gives way to grass. The 2 x 2 rule alternates
   // with the legal pass (Rule 1.9), and no one-row gully stays under a raised edge. The gates (openGates) are cut once the land has settled, and it settles again round them.
   const wuTile = new Set(); for (const a of wayups) for (let y = a.y; y < a.y + a.h; y++) for (let x = a.x; x < a.x + a.w; x++) { const wx = x - gx0, wy = y - gy0; if (wx >= 0 && wy >= 0 && wx < W && wy < H) wuTile.add(wy * W + wx); }
@@ -1054,41 +1053,6 @@ function windowOf(S, X, Y) {
       if (to === v) continue;
       t[i] = to; if (!okAt(i)) t[i] = v;
     } }
-  // owner bug 161 (general rule): a trail that runs to a ford continues to one grass tile off it. The settle step gives up the last cells of a trail beside a ford, so the trail stopped 2 or more tiles short. For each ford
-  // tile the trail stage ran a trail to, the nearest path tile within FREACH (a king's step) that is 3 or more tiles from it is run on in a straight line toward the ford tile, at the width the path has there (1 or 2), until
-  // the line is one grass tile off a ford (2 by a king's step). It is laid a column at a time on grass only, never within 1 of a ford, and stops at the last column that is not grass or whose 2 x 2 blocks the set cannot
-  // draw. Only tiles on the line are laid, so what stands beside the trail stays.
-  { const FREACH = 10, fordK = []; for (let k = 0; k < N; k++) if (t[k] === TV.FORD) fordK.push(k);
-    const cheb = (a, b) => Math.max(Math.abs((a % W) - (b % W)), Math.abs(((a / W) | 0) - ((b / W) | 0)));
-    const okAround = k => { const x = k % W, y = (k / W) | 0; for (let oy = -1; oy <= 0; oy++) for (let ox = -1; ox <= 0; ox++) { const a = x + ox, b = y + oy; if (a < 0 || b < 0 || a + 1 >= W || b + 1 >= H) continue; const j = b * W + a; if (!blockOk([t[j], t[j + 1], t[j + W], t[j + W + 1]])) return false; } return true; };
-    const nearFord = k => fordK.some(f => cheb(f, k) <= 1);
-    for (const f of fordK) {
-      const pathK = []; for (let k = 0; k < N; k++) if (t[k] === TV.PATH) pathK.push(k);
-      if (![1, -1, W, -W].some(d => trailT[f + d] === TV.PATH)) continue;   // a ford tile the trail ran to
-      const fx = f % W, fy = (f / W) | 0; let p = -1, pd = 99, pe = 0;
-      for (const k of pathK) { const d = cheb(f, k); if (d > FREACH) continue; const e = Math.hypot((k % W) - fx, ((k / W) | 0) - fy); if (d < pd || (d === pd && e < pe)) { p = k; pd = d; pe = e; } }
-      if (p < 0 || pd <= 2) continue;   // none near, or already within one grass tile
-      const px = p % W, py = (p / W) | 0, ddx = fx - px, ddy = fy - py, horiz = Math.abs(ddx) >= Math.abs(ddy), sgn = Math.sign(horiz ? ddx : ddy), span = Math.abs(horiz ? ddx : ddy);
-      const lat = (q) => horiz ? ((q / W) | 0) : q % W, mainOf = (q) => horiz ? q % W : ((q / W) | 0), at = (m, l) => horiz ? l * W + m : m * W + l;
-      // the trail's own width: a trail is a 2-tile line, 1 where it was shaved; the narrower of the path's runs across and along the line at its end, 2 at most
-      const runAt = (stepA, stepB) => { let n = 1; for (const s of [stepA, stepB]) for (let q = p + s; t[q] === TV.PATH && n < 3; q += s) n++; return n; };
-      const width = Math.min(runAt(1, -1), runAt(W, -W), 2);
-      const l0 = width === 2 && t[at(mainOf(p), lat(p) - 1)] === TV.PATH && t[at(mainOf(p), lat(p) + 1)] !== TV.PATH ? lat(p) - 1 : lat(p);   // the second tile lies on the side the path has
-      const run = slope => { const laid = []; let done = false;
-        for (let n = 1; n <= span && !done; n++) {
-          const m = mainOf(p) + n * sgn, sh = Math.round(n * slope), cells = [];
-          if (m < 2 || m >= (horiz ? W : H) - 2 || l0 + sh < 2 || l0 + sh + width > (horiz ? H : W) - 2) break;   // keep off the window's edge
-          for (let l = l0 + sh; l < l0 + sh + width; l++) cells.push(at(m, l));
-          if (cells.some(k => nearFord(k))) break;   // the line has come to the ford's edge
-          if (cells.some(k => t[k] !== TV.GRASS && t[k] !== TV.PATH)) break;   // water, thicket, cliff or other ground in the way
-          const mine = cells.filter(k => t[k] === TV.GRASS); for (const k of mine) t[k] = TV.PATH;
-          if (!mine.every(okAround)) { for (const k of mine) t[k] = TV.GRASS; break; }   // the line stops at the last column the set can draw
-          for (const k of mine) laid.push(k);
-          if (cells.some(k => fordK.some(g => cheb(g, k) <= 2))) done = true; }
-        return { laid, done }; };
-      // the trail's own row first (the line stays as straight as the trail); only if that does not come to the ford, the line aimed at the ford tile
-      let r = run(0); if (!r.done) { for (const k of r.laid) t[k] = TV.GRASS; r = run((horiz ? ddy : ddx) / span); } }
-  }
   const topLayer = topsOf(t, recipe, W, H, pathTop); if (stg) stg('tops');
   // owner bug 161: a trail's dead end (the hub of a cell with one neighbour) runs on to the drawn edge of what it was cut back to. The generator cuts on cell data, but the water and the trees are drawn a few tiles
   // off the hub (and the passes above shave them), so on the settled land the end is run on, a brush at a time in the arm's direction, to the nearest water or thicket tile ahead of it within END_REACH tiles; a brush
