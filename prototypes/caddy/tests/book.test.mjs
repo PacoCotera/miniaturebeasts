@@ -79,6 +79,11 @@ test("book summary: open comments, proof number and time; a missing or broken fi
     put(dir, "comments", { threads: [thread("a"), thread("b"), thread("c", { status: "fixed" })] });
     const s = await (await fetch(base + "/admin/book/summary.json", { headers: H })).json();
     assert.deepEqual([s.open, s.proof, s.published], [2, 105, "2026-11-17T10:36:48-06:00"]);
+    // proof.json is hand-updated and stale (179); pdf.json is rebuilt with every publish (206): the newer number is the proof line, on the page and the summary
+    put(dir, "pdf", { built: "2026-12-04T08:24:00+00:00", proof_version: 206, pages: 153, stale: false });
+    const n = await (await fetch(base + "/admin/book/summary.json", { headers: H })).json();
+    assert.deepEqual([n.proof, n.published], [206, "2026-12-04T08:24:00+00:00"]);
+    assert.match(await (await fetch(base + "/admin/book", { headers: H })).text(), /Proof 206 · updated 4 Dec 02:24/);
     writeFileSync(path.join(dir, "book", "comments.json"), "{ not json");
     assert.equal((await (await fetch(base + "/admin/book/summary.json", { headers: H })).json()).open, null);
     assert.equal((await fetch(base + "/admin/book/nothing", { headers: H })).status, 404);
