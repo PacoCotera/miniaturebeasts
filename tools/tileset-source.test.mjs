@@ -29,7 +29,8 @@ function made() {
 
 test('the sources: the two atlases as they are, the metadata, the table of the kinds that block', () => {
   const [atlas, sprites, meta, blocks] = made();
-  assert.deepEqual([atlas.file, sprites.file, meta.file, blocks.file], ['atlas48.bin', 'sprite-atlas48.bin', 'tileset.json', 'blocks.json']);
+  const files = [atlas.file, sprites.file, meta.file, blocks.file];
+  assert.deepEqual(files, ['atlas48.bin', 'sprite-atlas48.bin', 'tileset.json', 'blocks.json']);
   assert.deepEqual(Array.from(atlas.bytes), [1, 2]);
   assert.equal(atlas.row.path_sha256, meta.row.path_sha256);
   assert.equal(atlas.row.licence, MIXED_LICENCE);
@@ -44,7 +45,7 @@ test('a tile of a pair with a terrain whose picture is cut from the kit is CC0 a
   assert.equal(tiles[0].kit, undefined);
 });
 
-test('a sprite is the kit\'s where its own file in the desk\'s folder is cut from the kit; two of one kind are told apart by their group', () => {
+test('a sprite is the kit\'s where its own file of the desk\'s folder is cut from it; two of a kind differ by group', () => {
   const sprites = JSON.parse(made()[2].text).sprites;
   assert.deepEqual(sprites.map((one) => one.name), ['tree-broad', 'cliff-cap-w', 'rock-a-decal', 'rock-a-prop']);
   assert.deepEqual(sprites.map((one) => one.licence), ['ours', 'CC0-1.0', 'ours', 'ours']);

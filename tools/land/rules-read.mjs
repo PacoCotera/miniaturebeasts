@@ -1,5 +1,5 @@
-// Builds the land's rules record from the tables copied at the pin (baked/land-rules/) and the tile set's metadata (assets/tiles/): the fixed
-// arrays src/land/ reads in place of the reference's Maps and Sets.
+// Builds the land's rules record from the tables copied at the pin (baked/land-rules/) and the tile set's metadata (assets/tiles/): the
+// fixed arrays src/land/ reads in place of the reference's Maps and Sets.
 // No land module reads a file; the baker and the checkers call rules_read() and hand the record in (docs/land-maker-port.md, 'The layer').
 // Only this file knows the tables' JSON and their words.
 //   rules.thas / tz / tblock    by terrain value (256): defined, z, blocks the walk (play 'block' or 'deep')

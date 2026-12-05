@@ -99,7 +99,8 @@ function tileSources(ref, reference) {
 }
 
 // The files of one place by the reference, [path, bytes] each; the tile set's sources, [{ row, file, bytes | text }] each, which the
-// tool saves to assets/tiles/ (or compares with them); and bad: 1 when the layout read from the bytes is not the layout of the cell as made.
+// tool saves to assets/tiles/ (or compares with them); and bad: 1 when the layout read from the bytes is not the layout of the cell
+// as made.
 export async function bakeFiles(ref, seed, cell, out) {
   const reference = await openReference(ref);
   const baked = bakePlaceRef(reference, seed, cell);

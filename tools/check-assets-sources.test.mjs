@@ -132,7 +132,7 @@ test('the origin half where the origin is: green, a differing object, a wrong si
   assert.deepEqual(origin_check(BYTES, listed, ROW, after_pin).drop.sources_signed_after_pin, [ROW.name]);
 });
 
-test('a file made from one object of the origin: the object is held to path_sha256, the file to sha256, and the signed list is not asked', () => {
+test('a file made from one object of the origin: the object is held to path_sha256, the file to sha256, no signed list', () => {
   const binary = Buffer.from('the binary the file was made from');
   const row = { ...ROW, path_sha256: createHash('sha256').update(binary).digest('hex'), sign: 'pending' };
   const floor = { sources_without_record: [ROW.name] };
