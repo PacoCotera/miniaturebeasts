@@ -1094,7 +1094,7 @@ function windowOf(S, X, Y) {
 // The settle step gives up the last cells of a trail beside a ford, so the trail stops 2 or more tiles short. This runs AFTER the decor: the decor reads the settled land (cellTerrain, untouched), so what stands
 // on it (props, flecks, reeds) is what it was; the tiles laid here are on the drawn land only (cellExt, which the bake reads), and a prop, fleck or reed bed standing on a tile laid is not drawn (cellExt `laid`, decorIR). From each ford tile a trail ran to, the
 // nearest path tile within FREACH (a king's step) that is 3 or more tiles from it is run on in a straight line toward the ford, at the width the trail has 3 tiles back from that end (1 or 2, never more), a column
-// at a time on grass only, until one grass tile off the ford. It runs through props on its own tiles; it stops before a tile that is not grass, touches a ford, or whose 2 x 2 blocks the set cannot draw.
+// at a time on grass only, until one grass tile off the ford. It runs through props on its own tiles; it stops before a tile that is not grass or touches a ford. Where a column's 2 x 2 blocks cannot be drawn (water at a diagonal), the line takes ONE step sideways toward the ford (same width) and goes on; never a second.
 const FREACH = 10;
 function extendTrails(win) {
   const { W, H, trailT } = win, N = W * H, t = win.t.slice(); let laidN = 0;
@@ -1113,16 +1113,30 @@ function extendTrails(win) {
     // the trail's width 3 tiles back from its end: the run of path across the line there (the end's own column when the trail is shorter), 2 at most
     const across = (m, l) => { if (m < 0 || m >= mainMax || l < 0 || l >= latMax || t[at(m, l)] !== TV.PATH) return 0; let n = 1; for (let q = l - 1; q >= 0 && t[at(m, q)] === TV.PATH && n < 3; q--) n++; for (let q = l + 1; q < latMax && t[at(m, q)] === TV.PATH && n < 3; q++) n++; return n; };
     const back = across(mainOf(p) - 3 * sgn, lat(p)), width = Math.min(back || across(mainOf(p), lat(p)) || 1, 2);
-    const l0 = width === 2 && t[at(mainOf(p), lat(p) - 1)] === TV.PATH && t[at(mainOf(p), lat(p) + 1)] !== TV.PATH ? lat(p) - 1 : lat(p);   // the second tile lies on the side the path has
+    let l0 = width === 2 && t[at(mainOf(p), lat(p) - 1)] === TV.PATH && t[at(mainOf(p), lat(p) + 1)] !== TV.PATH ? lat(p) - 1 : lat(p);   // the second tile lies on the side the path has
+    const fl = horiz ? fy : fx; let jogged = false;
+    // lay a column's cells (all grass or path, none beside the ford, each 2 x 2 it makes drawable); false (and nothing laid) when it cannot
+    const lay = cells => {
+      if (cells.some(nearFord) || cells.some(k => t[k] !== TV.GRASS && t[k] !== TV.PATH)) return false;
+      const mine = cells.filter(k => t[k] === TV.GRASS); for (const k of mine) t[k] = TV.PATH;
+      if (!mine.every(okAround)) { for (const k of mine) t[k] = TV.GRASS; return false; }
+      laidN += mine.length; return true;
+    };
     for (let n = 1; n <= span; n++) {
       const m = mainOf(p) + n * sgn, cells = [];
       if (m < 2 || m >= mainMax - 2 || l0 < 2 || l0 + width > latMax - 2) break;   // keep off the window's edge
       for (let l = l0; l < l0 + width; l++) cells.push(at(m, l));
       if (cells.some(nearFord)) break;   // the line has come to the ford's edge
       if (cells.some(k => t[k] !== TV.GRASS && t[k] !== TV.PATH)) break;   // water, thicket, cliff or other ground in the way
-      const mine = cells.filter(k => t[k] === TV.GRASS); for (const k of mine) t[k] = TV.PATH;
-      if (!mine.every(okAround)) { for (const k of mine) t[k] = TV.GRASS; break; }   // the line stops at the last column the set can draw
-      laidN += mine.length;
+      if (!lay(cells)) {
+        // the straight line's next column cannot be drawn (water at a diagonal): ONE step sideways toward the ford, same width, and on from there; a second jog is never made
+        const dl = Math.sign(fl - (l0 + (width - 1) / 2)); if (jogged || !dl) break;
+        const l1 = l0 + dl; if (l1 < 2 || l1 + width > latMax - 2) break;
+        const moved = []; for (let l = l1; l < l1 + width; l++) moved.push(at(m, l));
+        if (width === 1) moved.push(at(m, l0));   // one wide: the old row too, so the step joins edge to edge
+        if (!lay(moved)) break;
+        l0 = l1; jogged = true; cells.length = 0; for (let l = l0; l < l0 + width; l++) cells.push(at(m, l));
+      }
       if (cells.some(k => fordK.some(g => cheb(g, k) <= 2))) break;   // one grass tile off the ford: arrived
     }
   }
