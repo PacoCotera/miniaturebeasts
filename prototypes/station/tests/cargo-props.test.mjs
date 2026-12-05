@@ -45,9 +45,13 @@ test("the Bay's props validate against cargo.props.json in every state and name 
     for (const r of b.requests) assert.ok(typeof r.id === "string" && r.id.length, name + ": every request has an id");
   }
 });
-test("the Bay: the first crate is on the table, the next two on the ledge, tagged with their expedition; a crate that holds a pod has the ring, one with none has none", () => {
+test("the Bay: a crate's label says how many pods are inside; with none it is the expedition alone", () => {
+  const tagOf = (pods) => build(world(), sv0([crate(1, pods)])).props.bay.table.tag;
+  assert.deepEqual([tagOf(1), tagOf(0)], ["Expedition 1 · 1 pod inside", "Expedition 1"]);
+});
+test("the Bay: the first crate is on the table,the next two on the ledge, tagged with their expedition; a crate that holds a pod has the ring, one with none has none", () => {
   const st = world(), sv = sv0([crate(5), crate(6, 0), crate(7)]), b = build(st, sv).props.bay;
-  assert.equal(b.table.tag, spec.strings.tag.replace("{n}", 5)); assert.equal(b.table.ring, true); assert.equal(b.table.open, false);
+  assert.equal(b.table.tag, "Expedition 5 · 2 pods inside"); assert.equal(b.table.ring, true); assert.equal(b.table.open, false);
   assert.deepEqual(b.ledge.map((c) => [c.tagShort, c.ring]), [["6", false], ["7", true]]); assert.equal(b.behind, 0);
 });
 test("the Bay open: the crate in hand shows its pods and each supply with its amount; the line says Put away", () => {
