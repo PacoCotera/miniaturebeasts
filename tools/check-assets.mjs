@@ -323,6 +323,28 @@ export function palette_check(root) {
 // The old game's repository: MB_ORIGIN_GAME, else where the dev host keeps it. A path not there makes the origin half print SKIPPED.
 const origin_dirs = () => ({ game: process.env.MB_ORIGIN_GAME ?? GAME_REPOSITORY });
 
+// The packs of `root` that are packs, each with its manifest's rows: what row 26 (tools/check-assets-reads.mjs) reads.
+export function packs_with_rows(root) {
+  return packs_of(root).filter((one) => one.entries !== null)
+    .map((one) => ({ ...one, rows: manifest_of(root, one.pack).manifest?.entries ?? [] }));
+}
+
+// Row 26: the loaders run on the packs, the failures and counts.
+async function row_26(args) {
+  const { reads_check, reads_lines, reads_floor } = await import('./check-assets-reads.mjs');
+  const floor = existsSync(FLOOR_FILE) ? JSON.parse(readFileSync(FLOOR_FILE, 'utf8')) : {};
+  const packs = packs_with_rows(GAME_ROOT);
+  const result = await reads_check(GAME_ROOT, packs, floor);
+  for (const line of result.failures) console.log('FAIL ' + line);
+  for (const line of reads_lines(result)) console.log(line);
+  if (args.includes('--write-floor') && result.failures.length === 0) {
+    require_rebased(FLOOR_FILE);
+    writeFileSync(FLOOR_FILE, JSON.stringify(reads_floor(floor, result), null, 1) + '\n');
+    console.log('floor written: ' + FLOOR_FILE);
+  }
+  return result.failures.length > 0 ? 1 : 0;
+}
+
 function main(args) {
   if (args[0] === '--rows') {
     const rows = args[1] === undefined ? null : rows_missing(GAME_ROOT, args[1]);
@@ -336,4 +358,7 @@ function main(args) {
   return report(result, floor);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) process.exit(main(process.argv.slice(2)));
+// `--row 26` is row 26 alone (it runs the loaders, which the other rows do not); anything else is rows 21 to 25.
+const run = (args) => (args[0] === '--row' && args[1] === '26' ? row_26(args) : main(args));
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) process.exit(await run(process.argv.slice(2)));

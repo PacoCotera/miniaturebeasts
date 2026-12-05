@@ -172,6 +172,12 @@ The row of a file made from the binary carries one field more, `path_sha256`: th
 | 24 | A name (an entry's or a source's) is not in the grammar, its pack is not the manifest's, two names are the same, or two differ only by `-` and `_`. Always hard |
 | 25 | A bake script of `tools/` or `parity/` opens a picture (the list `bake_scripts_that_open_a_picture` is empty: any name fails). A script opens a picture when its text has a `.png` file name, `Image.open`, `decodePNG`, `png_read`, `PROP_ART` or `STONE_ART`, a comment included. Always hard |
 
+Row 26 is `node tools/check-assets.mjs --row 26` (about 0.1 second; its own line in `tools/check-all.sh`, because it runs the loaders). It has two halves.
+
+By machine: each loader of `src/store/` is run on its pack in `baked/pack/` with `tools/pack-reads.mjs` in place of `src/store/pack.mjs` (`tools/pack-reads-hook.mjs` points the loaders' import of `./pack.mjs` there; no loader is edited), and the entries each asks for are counted. An entry no loader asks for fails by its manifest name; a pack with no loader row in `tools/check-assets-reads.mjs` fails; a loader that refuses its pack fails.
+
+By reading (a person, not the machine): an entry a loader reads but nothing draws or uses is on `loaded_never_drawn` of `tools/assets-floor.json`, entry name to one line of why (what follows the loader's result, and what `docs/dead-code.md` says of it). A picture's `_colours` entry is read with it and is not listed apart. The machine holds the list to real entries a loader reads, to a reason on each name and to `loaded_never_drawn_floor` (the list is never longer than that). It cannot see whether an entry on the list is drawn now: a name stays until a person who has read the drawing code takes it off, and a name taken off while the entry is still not drawn is not a fault it can find. Listing is not deleting: the entry stays in its pack and its loader until its own job.
+
 The same tool checks the palette's ranges (above): a number in no range, or in two, or a range without its `for` or `writer`, fails. Always hard.
 
-The floor file only falls: when rows get a `from`, or a list's name is no longer needed, run `node tools/check-assets.mjs --write-floor` in the same commit (after the rebase, as every floor). Row 20 (the packs are what their sources give: `tools/art-pack.mjs --check`) is that tool; rows 26 and 27 are other jobs' (section 7.5).
+The floor file only falls: when rows get a `from`, or a list's name is no longer needed, run `node tools/check-assets.mjs --write-floor` in the same commit (after the rebase, as every floor). Row 20 (the packs are what their sources give: `tools/art-pack.mjs --check`) is that tool; row 27 is another job's (section 7.5).
