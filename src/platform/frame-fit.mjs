@@ -1,9 +1,9 @@
 // How the page's frame is sized to the window, as the live page sizes its own (play/src/layout.mjs, the phone held upright): the panels are
 // the window's width less 24 each side (at most 402), the keys' step is the largest that fits (frame-plan.mjs), the Companion's screen is
 // drawn at the scale that fits the panel's width, or the window's height where that is less, in whole device pixels (1/64 of one at the
-// finest). The Companion's panel and the dock row hang as one group centred between the bar and the build line; the Station's face stands
-// on the Companion's line, in a frame of its own (station_place). Not C-shaped, never ported (the device has its own screen).
-import { pick_a, tray_h, EDGE } from './frame-plan.mjs';
+// finest). The Companion's panel and the dock row hang as one group centred between the bar and the build line; the Station's panel, with
+// its own keys, stands on the Companion's line (station_place). Not C-shaped, never ported (the device has its own screen).
+import { pick_a, tray_h, tray_keys, side_cols, side_h, side_keys, EDGE } from './frame-plan.mjs';
 import { keys_place } from './station-keys.mjs';
 
 const SCREEN_W = 450;
@@ -13,6 +13,10 @@ const FACE_H = 600;
 // the widest upright window the form is built for (450 wide): the laptop and sideways forms of the live page are not built
 const PANEL_MAX = 402;
 const GAP = 16;
+// the Station's wide form: the D-pad's step is the laptop's (the live page's 44), the window's side margin 48 (24 under 1024 wide)
+const STEPS_WIDE = 44;
+const SIDE_LAPTOP = 48;
+const SIDE_PHONE = 24;
 const DOCK_H = 44;
 const BAR = 52;
 const FOOT = 40;          // the build line's block: 12 above, 12 of text, 16 below
@@ -68,8 +72,8 @@ export function frame_fit() {
   // raw: the live page centres the group by the panel before its whole-pixel rounding
   const plan = { bw, step, scale, tray_c, zone, raw: EDGE + SCREEN_H * scale + tray_c };
   document.documentElement.style.setProperty('--col-w', bw + 'px');
-  companion_place(plan, { pos: fit_pos, up: fit_up });
-  station_place(bw);
+  const snap = { pos: fit_pos, up: fit_up };
+  station_place(bw, companion_place(plan, snap), snap);
   for (const fn of listeners) fn(last);
 }
 
@@ -91,18 +95,52 @@ function companion_place(plan, snap) {
   const pad = document.getElementById('pad');
   pad.style.width = bw + 'px';
   pad.style.height = tray_c + 'px';
-  keys_place(pad, plan.step, bw, snap);
+  keys_place(pad, plan.step, tray_keys(plan.step, bw), snap);
+  return panel;
 }
 
-// The Station is its own device, not the Companion's: its whole 1024 x 600 face at 1x where the window is wide enough, scaled down
-// uniformly to the window's width less 12 each side where it is not; never cropped, panned or stretched. Nothing stands round it.
-function station_place(bw) {
-  const zoom = snap64(Math.min(1, (window.innerWidth - 2 * EDGE) / FACE_W));
+// The Station's panel (the live page's two forms of it): its whole 1024 x 600 face, never cropped, panned or stretched, scaled down
+// uniformly where it must, with the Station's own key tray: under the face in the Companion's panel width (a window taller than wide),
+// or a key column each side of it (a wide window). cap: the tallest the panel may be, the Companion's. -> { zoom, panel: [w, h],
+// face: [x, y, h] (its width is FACE_W * zoom), tray: [x, y, w, h], step, keys }
+function station_plan(bw, cap) {
+  if (window.innerWidth <= window.innerHeight) {
+    const step = pick_a(bw);
+    const tray_s = tray_h(step, true);
+    const zoom = snap64(Math.max(1 / 16, Math.min(1, (bw - 2 * EDGE) / FACE_W, (cap - EDGE - tray_s) / FACE_H)));
+    const face_h = fit_up(FACE_H * zoom);
+    const face_x = fit_pos((bw - FACE_W * zoom) / 2);
+    return {
+      zoom, panel: [bw, EDGE + face_h + tray_s], face: [face_x, EDGE, face_h], tray: [0, EDGE + face_h, bw, tray_s],
+      step, keys: tray_keys(step, bw, true)
+    };
+  }
+  const step = STEPS_WIDE;
+  const cols = side_cols(step);
+  const side = window.innerWidth >= FACE_W ? SIDE_LAPTOP : SIDE_PHONE;
+  const by_width = (window.innerWidth - 2 * side - cols.left - cols.right) / FACE_W;
+  const zoom = snap64(Math.max(1 / 16, Math.min(1, by_width, (cap - 2 * EDGE) / FACE_H)));
+  const face_h = fit_up(FACE_H * zoom);
+  const panel = [cols.left + FACE_W * zoom + cols.right, Math.max(face_h, side_h(step)) + 2 * EDGE];
+  return {
+    zoom, panel, face: [cols.left, fit_pos((panel[1] - face_h) / 2), face_h], tray: [0, 0, panel[0], panel[1]], step,
+    keys: side_keys(step, panel[0], panel[1])
+  };
+}
+
+function station_place(bw, cap, snap) {
+  const plan = station_plan(bw, cap);
   const view = document.getElementById('station-view');
-  view.style.width = FACE_W * zoom + 'px';
-  view.style.height = fit_up(FACE_H * zoom) + 'px';
+  view.style.width = plan.panel[0] + 'px';
+  view.style.height = plan.panel[1] + 'px';
+  const face = document.getElementById('st-window');
+  face.style.cssText =
+    'left:' + plan.face[0] + 'px;top:' + plan.face[1] + 'px;width:' + FACE_W * plan.zoom + 'px;height:' + plan.face[2] + 'px';
+  const pad = document.getElementById('st-pad');
+  pad.style.cssText = 'left:' + plan.tray[0] + 'px;top:' + plan.tray[1] + 'px;width:' + plan.tray[2] + 'px;height:' + plan.tray[3] + 'px';
+  keys_place(pad, plan.step, plan.keys, snap);
   for (const id of ['companion-view', 'asleep']) document.getElementById(id).style.width = bw + 'px';
-  last = { zoom };
+  last = { zoom: plan.zoom };
 }
 
 export function fit_open() {

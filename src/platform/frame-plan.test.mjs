@@ -2,7 +2,7 @@
 // the boxes every key stands in.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sizes, pick_a, tray_h, tray_keys } from './frame-plan.mjs';
+import { sizes, pick_a, tray_h, tray_keys, side_cols, side_h, side_keys } from './frame-plan.mjs';
 
 const inside = (box, width, height) => box[0] >= 0 && box[1] >= 0 && box[0] + box[2] <= width && box[1] + box[3] <= height;
 const apart = (one, other) =>
@@ -34,6 +34,32 @@ test('the tray holds the pad and the three round keys inside its panel, apart fr
   for (const box of boxes) assert.ok(inside(box, width, tray.h));
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) assert.ok(apart(boxes[i], boxes[j]));
   assert.equal(tray.h, tray_h(48));
+});
+
+test('the Station\'s upright tray adds the four rooms in a row above the D-pad row, all apart and inside', () => {
+  const width = 402;
+  const tray = tray_keys(48, width, true);
+  assert.equal(Object.keys(tray.keys).length, 11);
+  assert.equal(tray.h, tray_h(48, true));
+  const boxes = Object.values(tray.keys);
+  for (const box of boxes) assert.ok(inside(box, width, tray.h));
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) assert.ok(apart(boxes[i], boxes[j]));
+  assert.ok(tray.keys.home[1] + tray.keys.home[3] <= tray.keys.up[1]);
+});
+
+test('the Station\'s wide tray keeps the D-pad and rooms in the left column and the actions in the right, apart and inside', () => {
+  const cols = side_cols(44);
+  const height = side_h(44) + 24;
+  const width = cols.left + 600 + cols.right;
+  const tray = side_keys(44, width, height);
+  const boxes = Object.values(tray.keys);
+  assert.equal(boxes.length, 11);
+  for (const box of boxes) assert.ok(inside(box, width, height));
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) assert.ok(apart(boxes[i], boxes[j]));
+  for (const id of ['up', 'left', 'right', 'down', 'home', 'research', 'vivarium', 'library']) {
+    assert.ok(tray.keys[id][0] + tray.keys[id][2] <= cols.left);
+  }
+  for (const id of ['call', 'back', 'confirm']) assert.ok(tray.keys[id][0] >= width - cols.right);
 });
 
 test('the hub sits on the pad\'s middle', () => {

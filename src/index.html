@@ -42,8 +42,11 @@ try { if (sessionStorage.getItem('mbrw-fresh')) { sessionStorage.removeItem('mbr
   /* the keys before the pin's look is there (a build with no Station beside it): plain buttons in a row */
   #pad.plain { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; box-sizing: border-box; }
   #pad.plain button { min-width: 64px; height: 44px; background: var(--ground); color: var(--bone); border: 1px solid var(--bevel); border-radius: 8px; font: inherit; font-size: 14px; }
-  /* the Station is a device of its own: its 1024 x 600 face alone, no panel or keys (frame-fit.mjs sizes the box, station-frame.mjs the scale) */
-  #station-view { position: relative; overflow: hidden; background: var(--void); }
+  /* the Station's panel: its 1024 x 600 face and its own key tray, under it or a column each side (frame-fit.mjs sizes and places them, station-frame.mjs scales the face) */
+  #station-view { position: relative; box-sizing: border-box; background: var(--panel); box-shadow: inset 0 0 0 1px var(--hairline); border-radius: 12px; }
+  #st-window { position: absolute; overflow: hidden; background: var(--void); }
+  #st-pad { position: absolute; touch-action: none; }
+  #st-pad:not(.dressed) { visibility: hidden; }
   #st-frame { position: absolute; left: 0; top: 0; border: 0; display: block; background: var(--void); image-rendering: pixelated; }
   /* the asleep Station's note (the live page's #asleepStrip): the mark and one line above its panel */
   #asleep { box-sizing: border-box; width: var(--col-w); height: 56px; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; padding: 0 12px; background: var(--bar); border: 1px solid var(--hairline); border-radius: 8px; color: var(--mist); font-size: 12px; line-height: 16px; }
@@ -139,7 +142,20 @@ try { if (sessionStorage.getItem('mbrw-fresh')) { sessionStorage.removeItem('mbr
 </div>
 <div id="asleep" role="status" hidden><img id="asleep-mark" alt="" hidden><span>It wakes when your first pod comes home.</span></div>
 <div id="station-view" hidden>
-  <iframe id="st-frame" title="Station screen" allow="" loading="eager"></iframe>
+  <div id="st-window"><iframe id="st-frame" title="Station screen" allow="" loading="eager"></iframe></div>
+  <div id="st-pad" role="group" aria-label="Station keys">
+    <button data-key="up" aria-label="Up">&#9650;</button>
+    <button data-key="left" aria-label="Left">&#9664;</button>
+    <button data-key="down" aria-label="Down">&#9660;</button>
+    <button data-key="right" aria-label="Right">&#9654;</button>
+    <button data-key="home" aria-label="Home">Home</button>
+    <button data-key="research" aria-label="Pods">Pods</button>
+    <button data-key="vivarium" aria-label="Vivarium">Vivarium</button>
+    <button data-key="library" aria-label="Library">Library</button>
+    <button data-key="call" aria-label="Call">Call</button>
+    <button data-key="back" aria-label="Back">Back</button>
+    <button data-key="confirm" aria-label="Confirm">OK</button>
+  </div>
 </div>
 </div>
 <div id="dockrow">

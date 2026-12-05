@@ -1,8 +1,7 @@
-// The Companion's key tray on the page, drawn from the pin's own key look (ui/keys.css, served with the Station): the D-pad row, laid
-// out as the play page's phone held upright lays it (frame-plan.mjs; the live page's play/src/keyplan.mjs). The keys are the game's pad
-// buttons, put in that look. The Station has no keys on the page: it is a device of its own. Page chrome: UI components by code, no
-// art. Not C-shaped, never ported.
-import { tray_keys } from './frame-plan.mjs';
+// The key trays on the page, drawn from the pin's own key look (ui/keys.css, served with the Station), laid out as the live page lays them
+// (frame-plan.mjs; the live page's play/src/keyplan.mjs). The Companion's keys are the game's pad buttons, put in that look; the Station's
+// are its own tray (four room keys, the D-pad, call, back, ok), whose presses go to the Station's frame as the keys of the keyboard. Page
+// chrome: UI components by code, no art. Not C-shaped, never ported.
 
 // The glyph's size on each key as a share of the key (the live page's: the D-pad's triangles 0.4, Call's wave 0.46, Back and the check
 // half).
@@ -27,6 +26,12 @@ export function station_keys_style(root) {
   }
 }
 
+// The keyboard's code each Station key sends, as the live page's tray does (play/src/shell.mjs DEFS).
+const CODE = {
+  up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', home: 'KeyH', research: 'KeyR', vivarium: 'KeyB',
+  library: 'KeyL', call: 'KeyC', back: 'Escape', confirm: 'Enter'
+};
+
 const ROUND_GLYPH = { call: GLYPH_CALL, back: GLYPH_BACK, confirm: GLYPH_CONFIRM };
 
 // A Companion key's picture and classes, in the pin's look (its own look for the D-pad and Back).
@@ -40,10 +45,9 @@ function key_dress(el, name) {
   }
 }
 
-// Every key of a tray put where the plan says (a = the D-pad's arm, w = the tray's width, snap = a length made whole device pixels: pos for
-// a place, up for a size); the hub with it.
-export function keys_place(tray, step, width, snap) {
-  const plan = tray_keys(step, width);
+// Every key of a tray put where the plan says (step = the D-pad's arm, plan = frame-plan's boxes for the tray, snap = a length made whole
+// device pixels: pos for a place, up for a size); the hub with it.
+export function keys_place(tray, step, plan, snap) {
   tray.style.setProperty('--pk', step + 'px');
   const hub = tray.querySelector('.hub');
   if (hub !== null)
@@ -71,6 +75,51 @@ export function companion_keys_dress(pad) {
     key_dress(el, el.dataset.key);
     el.addEventListener('pointerdown', () => el.classList.add('dn'));
     for (const kind of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(kind, () => el.classList.remove('dn'));
+  }
+}
+
+// The Station's keys: the tray's buttons in the Station's look. A press is the keyboard's key going down on the Station's frame
+// (send(code, true)), its release the key coming up, as the live page's tray does.
+export function station_keys_dress(pad, root, send) {
+  pad.classList.add('fktray', 'st', 'dressed');
+  const hub = document.createElement('div');
+  hub.className = 'hub';
+  pad.appendChild(hub);
+  for (const el of pad.querySelectorAll('button[data-key]')) {
+    const name = el.dataset.key;
+    if (ROUND_GLYPH[name] !== undefined) {
+      el.className = 'fk round ' + name;
+      el.innerHTML = ROUND_GLYPH[name];
+    } else if (ARROW[name] !== undefined) {
+      el.className = 'fk arm pad ' + name;
+      el.innerHTML = '<svg viewBox="0 0 16 16"><path d="' + ARROW[name] + '"/></svg>';
+    } else {
+      el.className = 'fk room ' + name;
+      const mark = name === 'research' ? 'pods' : name;
+      el.innerHTML = '<img alt="" src="' + root + 'ui/assets/masters/shell/shell-key-' + mark + '-24.png">';
+    }
+    key_press_bind(el, () => send(CODE[name], true), () => send(CODE[name], false));
+  }
+}
+
+// A key held lights (the class `dn`): down once on the press, up once on the release; the finger's capture keeps both on this key.
+function key_press_bind(el, down, up) {
+  let held = false;
+  el.addEventListener('pointerdown', (event) => {
+    event.preventDefault();
+    if (held) return;
+    held = true;
+    el.setPointerCapture(event.pointerId);
+    el.classList.add('dn');
+    down();
+  });
+  for (const kind of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    el.addEventListener(kind, () => {
+      if (!held) return;
+      held = false;
+      el.classList.remove('dn');
+      up();
+    });
   }
 }
 

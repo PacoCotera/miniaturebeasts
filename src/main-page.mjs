@@ -16,8 +16,8 @@ import { options_open, options_is_open } from './platform/options-panel.mjs';
 import { notes_open } from './platform/notes-panel.mjs';
 import { sheet_open, sheet_set } from './platform/dock-sheet.mjs';
 import { stamp_show } from './platform/build-stamp.mjs';
-import { frame_present, frame_open, frame_focus_set, frame_on_storage } from './platform/station-frame.mjs';
-import { station_keys_style, companion_keys_dress } from './platform/station-keys.mjs';
+import { frame_present, frame_open, frame_key, frame_focus_set, frame_on_storage } from './platform/station-frame.mjs';
+import { station_keys_style, companion_keys_dress, station_keys_dress } from './platform/station-keys.mjs';
 import { fit_open, frame_fit } from './platform/frame-fit.mjs';
 import { tap_open } from './main-tap.mjs';
 import { link_open,link_dock, link_lift, link_read, link_reconcile, link_note } from './main-dock.mjs';
@@ -120,6 +120,7 @@ function pad_dress(pad) {
   }
   station_keys_style(page.root);
   companion_keys_dress(pad);
+  station_keys_dress(platform_element('st-pad'), page.root, frame_key);
   frame_fit();
 }
 

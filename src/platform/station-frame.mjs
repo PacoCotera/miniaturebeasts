@@ -1,6 +1,6 @@
 // The page's side of the Station: its frame, the words the two pages speak (the Station's own, kept as they are: `mb-dock` and `mb-view` to
 // it; `mb-caddy`, `mb-notice` and `mb-sleep` from it; its `mb-focus` has nothing to pan now and is not heard). The Station is a device
-// of its own: its pointer events are the frame's own, and no keys of the page's stand round it. From the play
+// of its own: its pointer events are the frame's own, and its own key tray (station-keys.mjs) speaks to it through frame_key. From the play
 // page's shell (play/src/shell.mjs, commit f901589) without the Caddy service: the page senses the cradle itself, and every `mb-sleep` is
 // answered "not seated" so no request waits.
 // Both ends check the origin and the source, as the Station does (station/src/main.mjs). It knows nothing of the game: main hands it what
@@ -60,6 +60,15 @@ export function frame_open(frame, url, on) {
 // Station while it docks (the page's own seat).
 export function frame_dock(want, keys_elsewhere, id, name) {
   post({ t: 'mb-dock', want: want === 1, keysElsewhere: keys_elsewhere === 1, companion: { id, name, pub: null } });
+}
+
+// A key of the Station's own tray: the keyboard's key going down or up on the Station's window, as the live page's tray fires it; the
+// Station hears it as it hears the keyboard.
+export function frame_key(code, down) {
+  try {
+    const type = down ? 'keydown' : 'keyup';
+    st.frame.contentWindow.dispatchEvent(new KeyboardEvent(type, { code, key: code, bubbles: true, cancelable: true }));
+  } catch { /* the frame is loading */ }
 }
 
 // The keyboard goes to the Station while it is in view, to the page's own window while it is not.
