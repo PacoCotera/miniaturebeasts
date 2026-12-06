@@ -43,8 +43,8 @@ export const WORD_CARD_GATE_TO = 'Gate · to ';                  // before the p
 export const WORD_CARD_GATE_UNKNOWN = 'Gate · where to, not known';
 export const WORD_CARD_TRAIL = 'Trail · the way you walked';
 
-// The finder's line for a named Loika (docs/map.md): "Mallow · seen today · 2 places north", with the way in the words the goal band uses
-// (data/words.mjs WORD_WAY).
+// The finder's line for a named Loika (docs/map.md): "Mallow · seen today · 2 places north", with
+// the way in the words the goal band uses (data/words.mjs WORD_WAY).
 export const WORD_FIND_PLACE = ' place ';                      // after the count of one
 export const WORD_FIND_PLACES = ' places ';
 export const WORD_FIND_HERE = ' · here';                        // after her name, when she was last seen in his own place
@@ -52,10 +52,10 @@ export const WORD_FIND_HERE = ' · here';                        // after her na
 export const WORD_FIND_HER = 'Find her';
 
 // The way to the target, on the card of the place that is the target (docs/map.md): the crossings and the light they cost, then what
-// the flag costs from there, with its unit: "3 crossings · 30 light · then 10 light to the flag".
+// the flag costs from there, in light as the line's own unit: "3 crossings · 30 light · +10 to the flag".
 export const WORD_WAY_CROSSING = ' crossing';
 export const WORD_WAY_CROSSINGS = ' crossings';
 export const WORD_WAY_LIGHT = ' light';
-export const WORD_WAY_THEN_FLAG = ' · then ';
-export const WORD_WAY_TO_FLAG = ' light to the flag';
+export const WORD_WAY_THEN_FLAG = ' · +';
+export const WORD_WAY_TO_FLAG = ' to the flag';
 export const WORD_WAY_NONE = 'No way known yet';

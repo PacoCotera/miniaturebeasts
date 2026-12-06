@@ -7,8 +7,8 @@
 import {
   WORD_CARD_SEEN_TODAY, WORD_CARD_SEEN_BEFORE, WORD_CARD_SURVEYED, WORD_CARD_NOT_KNOWN, WORD_CARD_WHO_TODAY, WORD_CARD_TRACKS,
   WORD_CARD_POD, WORD_CARD_FRUIT_ONE, WORD_CARD_FRUIT_MORE, WORD_CARD_LANDMARK, WORD_CARD_LANDMARK_NO_NAME, WORD_CARD_LANDMARK_TOLD,
-  WORD_CARD_GATE_TO, WORD_CARD_GATE_UNKNOWN, WORD_CARD_TRAIL, WORD_WAY_CROSSING, WORD_WAY_CROSSINGS, WORD_WAY_LIGHT, WORD_WAY_THEN_FLAG, WORD_WAY_TO_FLAG,
-  WORD_WAY_NONE, WORD_FIND_PLACE, WORD_FIND_PLACES, WORD_FIND_HERE,
+  WORD_CARD_GATE_TO, WORD_CARD_GATE_UNKNOWN, WORD_CARD_TRAIL, WORD_WAY_CROSSING, WORD_WAY_CROSSINGS, WORD_WAY_LIGHT, WORD_WAY_THEN_FLAG,
+  WORD_WAY_TO_FLAG, WORD_WAY_NONE,WORD_FIND_PLACE, WORD_FIND_PLACES, WORD_FIND_HERE,
 } from '../data/map-words.mjs';
 import { COST_MAP_STEP } from '../data/day.mjs';
 import { map_way_crossings, map_beyond } from '../state/map-way.mjs';
@@ -96,7 +96,7 @@ function gate_line(loaded, game, cell, side) {
   return next >= 0 && known_place_seen(game, next) === 1 ? WORD_CARD_GATE_TO + place_name(loaded, game, next) : WORD_CARD_GATE_UNKNOWN;
 }
 
-// The way to the target and its price in light, on the card of the place that is the target: "3 crossings · 30 light · then the flag 10",
+// The way to the target and its price in light, on the card of the place that is the target: "3 crossings · 30 light · +10 to the flag",
 // the part after the dot left out where the flag is that place or no way to it is known, and the whole line where it would crowd its room.
 function way_line(game, cell) {
   if (cell !== target_place(game)) return '';
