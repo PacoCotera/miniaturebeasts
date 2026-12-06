@@ -2,7 +2,8 @@
 // record. Each function reads one field group, writes fixed fields and accounts for what it leaves (scan.mjs). The record holds a pod as
 // the rewrite names it (data/pod-id.mjs: kind and two numbers); the old save spells it as text, parsed here.
 //  - a pod lying in a place (regions[].map.pods with a tile) is a row of the place's part, hidden (`h`) and buried (`bur`) as the old save
-// has it; a pod with no tile yet (x -1: a returned pod waiting for its first visit) is a row of the dock's waiting list (pend_*), as one the Station returns;
+// has it; a pod with no tile yet (x -1: a returned pod waiting for its first visit) is a row of the dock's waiting list (pend_*),
+// as one the Station returns;
 //  - the pods and samples in the case are exp.cargo's, or the hold the old save keeps between expeditions (`hold`)
 // when no expedition is under way;
 //  - the Bay's crates are `bay`: each its supplies, pods, samples, species met and the world's events; a crate's end of the day (`trip`)
@@ -28,6 +29,8 @@ const I16_MAX = 32767;
 const I32_MIN = -2147483648;
 const I32_MAX = 2147483647;
 const NUMBER_MAX = 65535;       // an id's second number is 16 bits
+// the id kinds whose second number is the pod's own, which a waiting pod keeps as its number
+const POD_NUMBERED = [IDK_RETURNED, IDK_GROUND, IDK_LAID];
 const HOWS = ['ground', 'slab', 'night'];
 const HOW_CODE = [HOW_GROUND, HOW_SLAB, HOW_NIGHT];
 const ITEMS = ['', 'tuft', 'whisker', 'claw'];
@@ -177,7 +180,7 @@ export function conv_world_pods(sc, rec, pods) {
 // buries it hidden 3 to 6 tiles from where he comes in (rules/dock-return.mjs). Its number is the id's, or the next of the realm.
 function waiting_put(sc, rec, pod) {
   const at = rec.pend_count;
-  const lettered = row.idk === IDK_RETURNED || row.idk === IDK_GROUND || row.idk === IDK_LAID;
+  const lettered = POD_NUMBERED.includes(row.idk);
   rec.pend_ret[at] = lettered ? row.idb : Math.min(rec.next_id, NUMBER_MAX);
   if (!lettered) rec.next_id += 1;
   rec.pend_sp[at] = row.sp;
@@ -193,12 +196,8 @@ function waiting_put(sc, rec, pod) {
 function world_pod_lies(sc, rec, pod) {
   if (!pod || typeof pod !== 'object') { scan_fail(sc, SAVE_ERR_FIELD); return false; }
   if (!/^[0-9]+$/.test(String(pod.k)) || +pod.k >= MAP_CELLS) { scan_add(sc, 'regions[].map.pods (in a cave)', 1); return false; }
-  if (!(pod.x >= 0 && pod.y >= 0)) {
-    if (rec.pend_count < PEND_MAX) return true;
-    scan_fail(sc, SAVE_ERR_SIZE);
-    return false;
-  }
-  if (rec.pl_pod_n[+pod.k] >= WORLD_POD_MAX) { scan_fail(sc, SAVE_ERR_SIZE); return false; }
+  const waits = !(pod.x >= 0 && pod.y >= 0);
+  if (waits ? rec.pend_count >= PEND_MAX : rec.pl_pod_n[+pod.k] >= WORLD_POD_MAX) { scan_fail(sc, SAVE_ERR_SIZE); return false; }
   return true;
 }
 

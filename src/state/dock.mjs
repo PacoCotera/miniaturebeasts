@@ -12,7 +12,9 @@
 import { BAY } from '../data/cargo.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import { MIBI_MAX, KNOWN_MAX, CARRY_MAX } from '../data/save-limits.mjs';
-import { DOCK_VER, TRIP_MAX, REQ_MAX, RET_MAX, PEND_MAX, REFUSED_MAX, NAME_MAX, TIER_SHIELD, CARE_NO_GROWN, CARE_NO_MEM } from '../data/dock.mjs';
+import {
+  DOCK_VER, TRIP_MAX, REQ_MAX, RET_MAX, PEND_MAX, REFUSED_MAX, NAME_MAX, TIER_SHIELD, CARE_NO_GROWN, CARE_NO_MEM,
+} from '../data/dock.mjs';
 import { bay_new, bay_copy } from './bay.mjs';
 
 const NAME_ROW = NAME_MAX + 1;

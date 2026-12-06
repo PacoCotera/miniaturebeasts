@@ -3,9 +3,8 @@
 // he has not acted in yet, or acted in away from the rain, says nothing: one action back in the band does not answer it, because he may
 // come to a place after other actions elsewhere.
 import { MAP_W } from '../data/expedition.mjs';
-import { RAIN_OFF } from '../data/weather.mjs';
+import { RAIN_OFF, NOTE_PRI_FAINT } from '../data/weather.mjs';
 import { MSG_RAIN_LULL } from '../data/codes.mjs';
-import { NOTE_PRI_FAINT } from '../data/day.mjs';
 import { game_here, game_rain_on_put } from '../state/game.mjs';
 import { game_note_say } from '../state/note-say.mjs';
 import { weather_lull, weather_off, weather_rain } from '../state/weather.mjs';

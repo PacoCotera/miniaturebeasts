@@ -26,6 +26,7 @@ export const GAP_BEHIND = -1;               // the band has passed the cell
 
 // Rain, the peak, the lull and the level at his column.
 export const RAIN_OFF = 1.5;                // rain while the column's centre is nearer than this to the band's centre
+export const NOTE_PRI_FAINT = 0;            // a place's lull in the rain: fxMsg priority 0, under every other note
 export const PEAK_OFF = 0.65;               // the peak: nearer than this
 export const LULL_CLOCK = 120;              // the band's own clock (light) goes round in this many light ...
 export const LULL_FROM = 90;                // ... and the last of them are a lull (30 quiet of every 120)

@@ -38,10 +38,12 @@ test('a night pod lying in a place is kept with her id, her bed, the night it cl
   assert.equal(count(out, 'regions[].map.pods (in a cave)'), 1);
 });
 
-test('more than eight pods waiting for their first visit are all kept, in the old save\'s order, with the shed number of a returned one', () => {
+test('more than eight pods waiting for a first visit are all kept, in the old save\'s order, with a returned one\'s shed number', () => {
   const old = fix_v10_stock();
   for (let i = 0; i < 28; i++) {
-    old.regions[0].map.pods.push({ id: 'r' + (500 + i), k: String(100 + (i % 3)), x: -1, y: -1, sp: 2, h: 1, bur: 1, g: 'meadow', how: 'ground', ...(i === 5 ? { shed: 41 } : {}) });
+    const pod = { id: 'r' + (500 + i), k: String(100 + (i % 3)), x: -1, y: -1, sp: 2, h: 1, bur: 1, g: 'meadow', how: 'ground' };
+    if (i === 5) pod.shed = 41;
+    old.regions[0].map.pods.push(pod);
   }
   const out = conv(old);
   assert.equal(out.err, SAVE_OK);

@@ -339,7 +339,8 @@ function migrate_32_to_33(rec) {
 }
 
 // Format 33 to 34 (room for every Loika named and for the pods waiting): the list of the ones named was 16 long and is now as long as the
-// table of ids, and the list of pods waiting for their first visit was 8 and is 64. A record of 33 wrote at most as many as it had room for,
+// table of ids, and the list of pods waiting for their first visit was 8 and is 64.
+// A record of 33 wrote at most as many as it had room for,
 // and the longer lists take them as they are. A place keeps whether it was raining at his last action in it (pl_rain_on): a record of 33
 // kept none, so every place starts dry and says no lull until it has been in the rain again.
 function migrate_33_to_34(rec) {
