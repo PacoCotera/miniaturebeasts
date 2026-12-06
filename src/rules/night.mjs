@@ -32,7 +32,7 @@ export function night_asleep(game, id) {
   if (game.night.home[id]) return 1;
   for (let cell = 0; cell < PLACE_RECS; cell++) {
     const pods = game.place[cell].pod;
-    for (let i = 0; i < pods.n; i++) if (pods.loika[i] === id) return 1;
+    for (let i = 0; i < pods.count; i++) if (pods.loika[i] === id) return 1;
   }
   for (let i = 0; i < game.hold.pod_n; i++) if (game.hold.pod_loika[i] === id) return 1;
   return 0;
@@ -81,10 +81,10 @@ export function night_her_cancel(game) {
 // becomes the target, so the map's band points him to her (her pod, when night has fallen).
 export function night_dusk(game, until) {
   if (game.night.fed_n === 0) {
-    game_note_add(game, { kind: MSG_DUSK, a: until, b: 0, pri: NOTE_PRI_DAY, age: 0 });
+    game_note_add(game, { kind: MSG_DUSK, first: until, second: 0, pri: NOTE_PRI_DAY, age: 0 });
     return;
   }
-  game_note_add(game, { kind: MSG_DUSK_FED, a: game.night.fed_id[0], b: game.night.fed_n, pri: NOTE_PRI_DAY, age: 0 });
+  game_note_add(game, { kind: MSG_DUSK_FED, first: game.night.fed_id[0], second: game.night.fed_n, pri: NOTE_PRI_DAY, age: 0 });
   target_at_dusk(game, game.night.fed_id[0]);
 }
 
@@ -107,8 +107,8 @@ function close_into_pod(game, cell, ground, i, id) {
     y = bed >> 8;
   }
   podw_put_her(pl.pod, x, y, { ground, how: HOW_NIGHT, loika: id, bx: x, by: y });
-  podw_set_id(pl.pod, pl.pod.n - 1, { sp: pl.cr_sp[i], idk: IDK_NIGHT, ida: id, idb: 0, name: game.night.name_no[id], gs: GS_NONE });
-  podw_set_night(pl.pod, pl.pod.n - 1, game.days);
+  podw_set_id(pl.pod, pl.pod.count - 1, { sp: pl.cr_sp[i], idk: IDK_NIGHT, ida: id, idb: 0, name: game.night.name_no[id], gs: GS_NONE });
+  podw_set_night(pl.pod, pl.pod.count - 1, game.days);
   game_cr_remove_at(game, cell, i);
   game_emit(game, EV_CLOSED, id, 0);
 }
@@ -131,7 +131,7 @@ export function night_fall(game, lv, until) {
     if (closed === 0) first = id;
     closed += 1;
   }
-  if (fed === 0) game_note_add(game, { kind: MSG_NIGHT, a: until, b: 0, pri: NOTE_PRI_DAY, age: 0 });
+  if (fed === 0) game_note_add(game, { kind: MSG_NIGHT, first: until, second: 0, pri: NOTE_PRI_DAY, age: 0 });
   night_say_closed(game, first, closed);
 }
 
@@ -152,8 +152,8 @@ export function night_fall_elsewhere(game, world) {
 
 // The line of the pods closed: the first one's name, and how many more.
 function night_say_closed(game, first, closed) {
-  if (closed === 1) game_note_add(game, { kind: MSG_NIGHT_FED, a: first, b: 0, pri: NOTE_PRI_DAY, age: 0 });
-  else if (closed > 1) game_note_add(game, { kind: MSG_NIGHT_FED_MORE, a: first, b: closed - 1, pri: NOTE_PRI_DAY, age: 0 });
+  if (closed === 1) game_note_add(game, { kind: MSG_NIGHT_FED, first: first, second: 0, pri: NOTE_PRI_DAY, age: 0 });
+  else if (closed > 1) game_note_add(game, { kind: MSG_NIGHT_FED_MORE, first: first, second: closed - 1, pri: NOTE_PRI_DAY, age: 0 });
 }
 
 // A Loika fed from the hand in the night itself lies down in her pod at her bed: the fall of night that closes the day's fed ones
@@ -192,7 +192,7 @@ function wake_here(game, lv, creature) {
 export function night_wake(game, lv, say) {
   if (day_part(game.spent) < PART_MORNING) return;
   const pods = game_here(game).pod;
-  for (let i = 0; i < pods.n;) {
+  for (let i = 0; i < pods.count;) {
     if (pods.loika[i] === NO_LOIKA || pods.night[i] >= game.days) { i += 1; continue; }
     const id = pods.loika[i];
     const x = pods.x[i];
@@ -206,6 +206,6 @@ export function night_wake(game, lv, say) {
     WAKING.x = x;
     WAKING.y = y;
     wake_here(game, lv, WAKING);
-    if (moved && say) game_note_add(game, { kind: MSG_WOKE_SET, a: id, b: 0, pri: NOTE_PRI_DAY, age: 0 });
+    if (moved && say) game_note_add(game, { kind: MSG_WOKE_SET, first: id, second: 0, pri: NOTE_PRI_DAY, age: 0 });
   }
 }

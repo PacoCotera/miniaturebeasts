@@ -108,7 +108,7 @@ test('a slab does not go onto a pod, another slab or the explorer', () => {
   const g = at(lv, 4, 5, DIR_UP);
   finds_confirm(g, lv);                              // slab 0 goes to y 3 and shows a pod on y 4
   assert.equal(g.msg_kind, MSG_PUSH_POD);
-  assert.equal(game_here(g).pod.n, 1);
+  assert.equal(game_here(g).pod.count, 1);
   assert.equal(game_here(g).pod.x[0] + ',' + game_here(g).pod.y[0], '4,4');
   assert.equal(finds_action(g, lv), CHECK_POD);      // the pod lies in front
   finds_confirm(g, lv);
@@ -125,14 +125,14 @@ test('a pod is taken into the case, and with the case full the check button offe
   finds_confirm(g, lv);
   assert.equal(finds_action(g, lv), CHECK_POD);
   finds_confirm(g, lv);
-  assert.equal(game_here(g).pod.n, 0);
+  assert.equal(game_here(g).pod.count, 0);
   assert.equal(g.hold.pod_n, 1);
   assert.equal(g.hold.pod_how[0], HOW_SLAB);
   assert.equal(g.msg_kind, MSG_TOOK_POD);
   const h = at(lv, 4, 5, DIR_UP);
   h.hold.pod_n = 2;
   finds_confirm(h, lv);                              // push: the pod shows
-  assert.equal(game_here(h).pod.n, 1);
+  assert.equal(game_here(h).pod.count, 1);
   assert.equal(finds_action(h, lv), 0);              // the swap with a held pod is a later step's
   assert.equal(pods_take(h, 0), 0);
 });
@@ -190,12 +190,12 @@ test('each place keeps its own slabs and pods when he crosses into another and c
   walk_arrive(g, lv);
   finds_confirm(g, lv);                              // the slab moves and a pod shows
   assert.equal(game_here(g).slab.moved[0], 1);
-  assert.equal(game_here(g).pod.n, 1);
+  assert.equal(game_here(g).pod.count, 1);
   game_set_cell(g, 0, 0);                            // across the edge into cell 0: nothing is pushed there
   assert.equal(game_here(g).slab.moved[0], 0);
-  assert.equal(game_here(g).pod.n, 0);
+  assert.equal(game_here(g).pod.count, 0);
   game_set_cell(g, 3, 3);                            // and back
   assert.equal(game_here(g).slab.moved[0], 1);
   assert.equal(game_here(g).slab.y[0], 3);
-  assert.equal(game_here(g).pod.n, 1);
+  assert.equal(game_here(g).pod.count, 1);
 });

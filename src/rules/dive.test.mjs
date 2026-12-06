@@ -28,7 +28,7 @@ function scene_with(holes, ground) {
 
 // A startled Tuikis at (x, y), alert and meaning to go: its timer run out.
 function startled(s, x, y, id = 40) {
-  return wild(s, { id, sp: TUIKIS, x, y, st: ST_ALERT, t: 0, fl: NO_FLIGHT });
+  return wild(s, { id, sp: TUIKIS, x, y, st: ST_ALERT, timer: 0, fl: NO_FLIGHT });
 }
 
 test('a Tuikis dives into the nearest hole within seven tiles, and keeps its timer and its tiles of flight', () => {
@@ -119,7 +119,7 @@ test('in a cave a Tuikis runs, though a hole is beside it', () => {
 
 test('a kind that does not dive runs, though a hole is beside it', () => {
   const s = scene_with([[11, 5]]);
-  const i = wild(s, { id: 40, sp: UNTUVA, x: 10, y: 5, st: ST_ALERT, t: 0 });
+  const i = wild(s, { id: 40, sp: UNTUVA, x: 10, y: 5, st: ST_ALERT, timer: 0 });
   flight_start(s.g, s.lv, i);
   assert.equal(s.pl.cr_st[i], ST_FLEE);
 });

@@ -263,7 +263,7 @@ export function expedition_status(out, game, world) {
 // with a pod in the Case at the start cell, is not built: the line stays empty there.)
 function map_teach(game) {
   if (game.msg_kind !== MSG_NONE || game.dock.seated !== 0) return MSG_NONE;
-  if (game.phase === PHASE_START) return game.bay.n > 0 ? MSG_DOCK_TEACH : MSG_NONE;
+  if (game.phase === PHASE_START) return game.bay.count > 0 ? MSG_DOCK_TEACH : MSG_NONE;
   const at_start_with_pod = game.hold.pod_n > 0 && game.cell === game.start_cell;
   return game.phase === PHASE_MAP && first_walk(game) === 1 && !at_start_with_pod ? MSG_TEACH_GO : MSG_NONE;
 }

@@ -67,7 +67,7 @@ function grid_fill(out, game, realm, ex) {
 // (A tile is listed where its first flag was spent.)
 function signs_fill(out, game) {
   out.sign_n = 0;
-  for (let i = 0; i < game.once.n && out.sign_n < TILE_SHOWN; i++) {
+  for (let i = 0; i < game.once.count && out.sign_n < TILE_SHOWN; i++) {
     const tile = ONCE_TILE[once_at(game.once, i)];
     if (tile < 0 || sign_listed(out, tile) === 1) continue;
     out.sign[out.sign_n] = tile;

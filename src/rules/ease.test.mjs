@@ -100,13 +100,13 @@ test('rain takes a tile off the carry and a fog bank two; a cave has neither', (
   ease_env_fill(s.g, s.lv, 1);
   assert.equal(ease_carry({ x: 5, y: 5, wary: 0 }, 9, 5, GAIT_WALK), 4);
   s.g.weather.band_on = 1;
-  s.g.weather.d[WD_BAND_X] = 7;   // the band's centre is the column of cell 40 (8)
+  s.g.weather.values[WD_BAND_X] = 7;   // the band's centre is the column of cell 40 (8)
   ease_env_fill(s.g, s.lv, 1);
   assert.equal(ease_carry({ x: 5, y: 5, wary: 0 }, 9, 5, GAIT_WALK), 3, 'rain');
   s.g.weather.bank_on = 1;
   s.g.weather.bank_at = 0;
-  s.g.weather.d[WD_BANK_X] = 8.5;
-  s.g.weather.d[WD_BANK_Y] = 2.5;
+  s.g.weather.values[WD_BANK_X] = 8.5;
+  s.g.weather.values[WD_BANK_Y] = 2.5;
   ease_env_fill(s.g, s.lv, 1);
   assert.equal(ease_carry({ x: 5, y: 5, wary: 0 }, 9, 5, GAIT_WALK), 1, 'rain and fog: 4 - 1 - 2');
   s.lv.ground = GROUND_CAVE;
@@ -327,7 +327,7 @@ test('the carry is never under 1, with cover, the wind, rain and a calm Loika al
   const s = scene(9, 50, 60, field(20, 16, tiles));
   s.lv.cw = { seed: north_seed(), prop_n: 0, prop_x: [], prop_y: [], prop_fam: [] };
   s.g.weather.band_on = 1;
-  s.g.weather.d[WD_BAND_X] = 7;   // rain over the column of cell 40
+  s.g.weather.values[WD_BAND_X] = 7;   // rain over the column of cell 40
   ease_env_fill(s.g, s.lv, 1);
   assert.equal(ease_carry({ x: 5, y: 5, wary: -1 }, 5, 4, GAIT_CREEP), 1, '2 creeping - 1 cover - 1 downwind - 1 rain - 1 calm is -2');
 });

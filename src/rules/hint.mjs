@@ -21,5 +21,5 @@ export function hint_code(game, lv, i) {
   const site = pl.cr_hs[i * SLOT_N + slot];
   if (site === NO_SITE || !lv.cw) return HINT_NONE;
   if (rt === RT_DUSK2 && slot === SLOT_BED) return HINT_BED;
-  return HINT_OF_SITE[lv.cw.sites.k[site]];
+  return HINT_OF_SITE[lv.cw.sites.kind[site]];
 }

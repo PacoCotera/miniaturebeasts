@@ -45,7 +45,7 @@ function scene(px, spent = 100, sleeper = 0) {
   return { g, i, lv: level_make(place_hand(20, 16), blocked) };
 }
 const bit = (b, n) => (b >> n) & 1;
-const row_kinds = (g) => Array.from(g.book.kind.subarray(0, g.book.n));
+const row_kinds = (g) => Array.from(g.book.kind.subarray(0, g.book.count));
 
 test('a first note from near gives 1 Data, her face, the record and the whisker, and writes the near row and the find row', () => {
   const s = scene(6);
@@ -83,10 +83,10 @@ test('a repeat of a range writes nothing, spends nothing and returns 0', () => {
   const s = scene(6);
   note_take(s.g, s.lv, null, s.i);
   const spent = s.g.spent;
-  const rows = s.g.book.n;
+  const rows = s.g.book.count;
   const data = s.g.hold.mat[MAT_D];
   assert.equal(note_take(s.g, s.lv, null, s.i), 0);
-  assert.deepEqual([s.g.spent, s.g.book.n, s.g.hold.mat[MAT_D]], [spent, rows, data]);
+  assert.deepEqual([s.g.spent, s.g.book.count, s.g.hold.mat[MAT_D]], [spent, rows, data]);
   assert.equal(night_noted_has(s.g.night, ID, NOTED_STILL + RANGE_NEAR), 1);
 });
 

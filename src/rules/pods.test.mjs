@@ -72,7 +72,7 @@ test('a slab shows its pod with the id of its cell and feature; taking it fixes 
   g.exp_n = 2;
   finds_confirm(g, lv);   // the push shows the pod
   const p = game_here(g).pod;
-  assert.deepEqual([p.n, p.sp[0], p.idk[0], p.ida[0], p.idb[0], p.gs[0]], [1, LOIKA_KIND, IDK_SLAB, 211, 0, GS_NONE]);
+  assert.deepEqual([p.count, p.sp[0], p.idk[0], p.ida[0], p.idb[0], p.gs[0]], [1, LOIKA_KIND, IDK_SLAB, 211, 0, GS_NONE]);
   assert.equal(pods_take(g, 0), 1);
   const h = g.hold;
   assert.deepEqual([h.pod_n, h.pod_how[0], h.pod_idk[0], h.pod_ida[0], h.pod_idb[0], h.pod_cell[0], h.pod_day[0], h.pod_sp[0]], [1, HOW_SLAB, IDK_SLAB, 211, 0, 211, 2, LOIKA_KIND]);
@@ -117,7 +117,7 @@ test('the crate says which end of the day it was, the world turn, the species me
   trip_met_add(g.trip, LOIKA_KIND);
   end_run(g, w);
   const b = g.bay;
-  assert.deepEqual([b.n, b.trip[0], b.turn[0], b.met_n[0], b.met[0], b.ev_n[0]], [1, 0, 4, 1, LOIKA_KIND, 0]);
+  assert.deepEqual([b.count, b.trip[0], b.turn[0], b.met_n[0], b.met[0], b.ev_n[0]], [1, 0, 4, 1, LOIKA_KIND, 0]);
   assert.deepEqual([b.pod_idk[0], b.pod_ida[0], b.pod_gs[0], b.pod_cell[0], b.pod_name[0], b.sample_id[0]], [IDK_NIGHT, 94, 4242, 211, 34, 5151]);
   assert.equal(loika_name_of(b.pod_name[0]), 'Mallow');
   assert.equal(g.trip.met_n, 0, 'the next walk meets its species afresh');
@@ -163,7 +163,7 @@ const HOME_KINDS = [0, 1, 2];   // the home region's kinds in the reference's or
 function roster_of(rows) {
   const r = roster_new();
   rows.forEach(([cell, sp, cv], i) => { r.id[i] = i + 1; r.cell[i] = cell; r.sp[i] = sp; r.cv[i] = cv; });
-  r.n = rows.length;
+  r.count = rows.length;
   return r;
 }
 // cell 211 holds, outside its cave, kinds 1, 2, 1, 0 in this order

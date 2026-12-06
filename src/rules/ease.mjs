@@ -31,12 +31,12 @@ import { game_cr_ease_set, game_cr_crowd_set, game_cr_bolt, game_cr_bolt_rest, g
 // and the fog. A view over the place, never part of it.
 const MARK_COVER = 1;
 const MARK_BLOCK = 2;
-const ENV = { w: 0, h: 0, tiles: null, mark: new Uint8Array(PLACE_MAX_W * PLACE_MAX_H), wind: -1, rain: 0, fog: 0 };
+const ENV = { width: 0, height: 0, tiles: null, mark: new Uint8Array(PLACE_MAX_W * PLACE_MAX_H), wind: -1, rain: 0, fog: 0 };
 
 // The props of the place, marked on the cleared marks: grass and reeds are cover, a tree and a boulder block sight.
 function env_marks(cw) {
   for (let prop = 0; prop < cw.prop_n; prop++) {
-    const at = cw.prop_y[prop] * ENV.w + cw.prop_x[prop];
+    const at = cw.prop_y[prop] * ENV.width + cw.prop_x[prop];
     const fam = cw.prop_fam[prop];
     if (fam === FAM_SWEEPS || fam === FAM_REEDS) ENV.mark[at] |= MARK_COVER;
     else if (fam === FAM_TREES || fam === FAM_ROCKS) ENV.mark[at] |= MARK_BLOCK;
@@ -47,8 +47,8 @@ function env_marks(cw) {
 export function ease_env_fill(game, lv, rt_part) {
   if (game_here(game).cr_n === 0) return;   // nobody to hear
   const out = lv.ground === GROUND_CAVE ? 0 : 1;
-  ENV.w = lv.grid.w;
-  ENV.h = lv.grid.h;
+  ENV.width = lv.grid.w;
+  ENV.height = lv.grid.h;
   ENV.tiles = lv.grid.tiles;
   ENV.mark.fill(0);
   ENV.wind = -1;
@@ -66,7 +66,7 @@ export function ease_in_fog() {
 }
 
 function tile_at(x, y) {
-  return x < 0 || y < 0 || x >= ENV.w || y >= ENV.h ? -1 : ENV.tiles[y * ENV.w + x];
+  return x < 0 || y < 0 || x >= ENV.width || y >= ENV.height ? -1 : ENV.tiles[y * ENV.width + x];
 }
 
 // Does a prop or a raised edge stop sight on tile (x, y)? A rock, trunk, cliff, cave wall, cliff face and lip do; so does off the place.
@@ -74,13 +74,13 @@ function blocks(x, y) {
   const tile = tile_at(x, y);
   if (tile < 0) return 1;
   if (tile === T_ROCK || tile === T_TRUNK || tile === T_CLIFF || tile === T_CWALL || tile === T_FACE || tile === T_LIP) return 1;
-  return (ENV.mark[y * ENV.w + x] & MARK_BLOCK) !== 0 ? 1 : 0;
+  return (ENV.mark[y * ENV.width + x] & MARK_BLOCK) !== 0 ? 1 : 0;
 }
 
 // The ground under a step: tall grass, reeds and a prop of grass or reeds are cover; sand, scree and a wade are open.
 function ground_at(x, y) {
   const tile = tile_at(x, y);
-  if (tile === T_TALL || tile === T_REEDS || (tile >= 0 && (ENV.mark[y * ENV.w + x] & MARK_COVER) !== 0)) return GROUND_COVER;
+  if (tile === T_TALL || tile === T_REEDS || (tile >= 0 && (ENV.mark[y * ENV.width + x] & MARK_COVER) !== 0)) return GROUND_COVER;
   return tile === T_SAND || tile === T_SCREE || tile === T_WADE ? GROUND_OPEN : GROUND_PLAIN;
 }
 
@@ -156,43 +156,43 @@ export function ease_stay_left(game, i, px, py) {
 }
 
 // Her ease, quiet count and what happened, while one light is worked out.
-const NEXT = { e: 0, q: 0, ev: 0 };
+const NEXT = { ease: 0, quiet: 0, ev: 0 };
 
 // One light goes by for her: `heard` is a heard step (or the stay running out). Two quiet actions in a row lower ears up to grazing, three
 // lower watching to ears up; a first heard step is watching, a second is a bolt. `asleep` (curled at her bed, grazing): the first heard
 // step only stirs her (ears up); after that she is heard as awake. Returns what happened (EV_*).
 export function ease_tick(game, i, heard, asleep) {
   const pl = game_here(game);
-  NEXT.e = pl.cr_ease[i];
-  NEXT.q = pl.cr_quiet[i];
+  NEXT.ease = pl.cr_ease[i];
+  NEXT.quiet = pl.cr_quiet[i];
   NEXT.ev = EASE_EV_NONE;
-  if (NEXT.e >= EASE_GONE) return EASE_EV_NONE;
+  if (NEXT.ease >= EASE_GONE) return EASE_EV_NONE;
   if (heard === 1) next_heard(asleep);
   else next_quiet();
-  game_cr_ease_set(game, i, NEXT.e, NEXT.q);
+  game_cr_ease_set(game, i, NEXT.ease, NEXT.quiet);
   return NEXT.ev;
 }
 
 function next_heard(asleep) {
-  NEXT.q = 0;
-  if (asleep === 1 && NEXT.e < EASE_UP) {
-    NEXT.e = EASE_UP;
+  NEXT.quiet = 0;
+  if (asleep === 1 && NEXT.ease < EASE_UP) {
+    NEXT.ease = EASE_UP;
     NEXT.ev = EASE_EV_STIRRED;
-  } else if (NEXT.e >= EASE_WATCH) {
-    NEXT.e = EASE_GONE;
+  } else if (NEXT.ease >= EASE_WATCH) {
+    NEXT.ease = EASE_GONE;
     NEXT.ev = EASE_EV_GONE;
   } else {
-    NEXT.e = EASE_WATCH;
+    NEXT.ease = EASE_WATCH;
     NEXT.ev = EASE_EV_HEARD;
   }
 }
 
 function next_quiet() {
-  NEXT.q = Math.min(255, NEXT.q + 1);
-  const to = NEXT.e === EASE_UP && NEXT.q >= QUIET_UP ? EASE_GRAZE : NEXT.e === EASE_WATCH && NEXT.q >= QUIET_WATCH ? EASE_UP : -1;
+  NEXT.quiet = Math.min(255, NEXT.quiet + 1);
+  const to = NEXT.ease === EASE_UP && NEXT.quiet >= QUIET_UP ? EASE_GRAZE : NEXT.ease === EASE_WATCH && NEXT.quiet >= QUIET_WATCH ? EASE_UP : -1;
   if (to < 0) return;
-  NEXT.e = to;
-  NEXT.q = 0;
+  NEXT.ease = to;
+  NEXT.quiet = 0;
   NEXT.ev = EASE_EV_SETTLED;
 }
 

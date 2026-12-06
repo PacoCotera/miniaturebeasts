@@ -92,7 +92,7 @@ test('Face the stone: the nearest seen charged stone while he carries no Energy;
   const o = { x: 0, y: 0, d: 0 };
   const got = stones_near(g, lv, o);
   assert.equal(got, 1);
-  assert.deepEqual([o.x, o.y, o.d], [3, 3, 2]);   // (3, 3) is 2 from (1, 3); (5, 3) is 4
+  assert.deepEqual([o.x, o.y, o.distance], [3, 3, 2]);   // (3, 3) is 2 from (1, 3); (5, 3) is 4
   hold_set_mat(g.hold, MAT_E, 1);
   assert.equal(stones_near(g, lv, o), 0);
 });

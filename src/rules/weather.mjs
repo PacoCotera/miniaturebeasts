@@ -137,13 +137,13 @@ export function weather_act(game, seed, light) {
     const over = weather_covers(weather, game.cell % MAP_W);
     if (over) weather_trip_set(weather);
     weather_band_move(weather, (over ? BAND_CRAWL : BAND_SPEED) * light * weather.band_dir, light);
-    const x = weather.d[WD_BAND_X];
+    const x = weather.values[WD_BAND_X];
     if (x > BAND_GONE_EAST || x + BAND_W < BAND_GONE_WEST) weather_band_gone(weather);
     else flash(game, seed);
   }
   if (weather_bank_active(weather, game.acts)) {
-    const bank_x = clamp(weather.d[WD_BANK_X] + weather.d[WD_BANK_DX], BANK_EDGE, BANK_X_MAX);
-    const bank_y = clamp(weather.d[WD_BANK_Y] + weather.d[WD_BANK_DY], BANK_EDGE, BANK_Y_MAX);
+    const bank_x = clamp(weather.values[WD_BANK_X] + weather.values[WD_BANK_DX], BANK_EDGE, BANK_X_MAX);
+    const bank_y = clamp(weather.values[WD_BANK_Y] + weather.values[WD_BANK_DY], BANK_EDGE, BANK_Y_MAX);
     weather_bank_move(weather, bank_x, bank_y);
   }
 }

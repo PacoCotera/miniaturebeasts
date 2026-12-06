@@ -117,7 +117,7 @@ test('feed_name_sight: the first of a kind with no names on a walk is a row of t
   feed_name_sight(g, R);
   feed_name_sight(g, R);
   assert.equal(g.night.met_n, 0);
-  assert.equal(g.book.n, 1);
+  assert.equal(g.book.count, 1);
   assert.deepEqual([g.book.kind[0], g.book.who[0]], [BOOK_KIND, 2]);
 });
 
@@ -190,7 +190,7 @@ test('feed_offer spends the fruit teaching line\'s flag; naming her, the check a
   assert.equal(once_has(g.once, ONCE_TEACH_EATS), 0);
   feed_offer(g, field(40, 40), 0);
   assert.equal(once_has(g.once, ONCE_TEACH_EATS), 1);
-  assert.equal(g.once.n, 1, 'nothing else is spent with it');
+  assert.equal(g.once.count, 1, 'nothing else is spent with it');
 });
 
 test("the check button end to end: Offer fruit, one COST_TAKE of light; fed today the button keeps still", () => {

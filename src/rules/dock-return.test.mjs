@@ -112,7 +112,7 @@ test('the pod is buried when he first comes into its place: three to six tiles f
   const g = arrived(lv, [[4, 5, 0], [5, 8, 0]]);
   assert.equal(dock_pods_place(g, lv, 6, 7), 1);
   const p = game_here(g).pod;
-  assert.equal(p.n, 1);
+  assert.equal(p.count, 1);
   const d = cheb(p.x[0], p.y[0], 6, 7);
   assert.ok(d >= 3 && d <= 6, 'it lies 3 to 6 from the way in: ' + d);
   assert.equal(lv.blocked[lv.grid.tiles[p.y[0] * 12 + p.x[0]]], 0);
@@ -121,7 +121,7 @@ test('the pod is buried when he first comes into its place: three to six tiles f
   assert.equal(g.dock.pend_n, 1, 'the pod of another place still waits');
   assert.equal(g.dock.pend_cell[0], 8);
   assert.equal(dock_pods_place(g, lv, 6, 7), 0, 'each pod is buried once');
-  assert.equal(p.n, 1);
+  assert.equal(p.count, 1);
 });
 
 test('a baked pod slot nearest the way in is where it lies', () => {
@@ -146,7 +146,7 @@ test('no room in the place: the pod is dropped, the reference\'s "had no room"',
   const p = game_here(g).pod;
   for (let k = 0; k < WORLD_POD_MAX; k++) podw_put(p, k, 0, 0, HOW_GROUND);
   assert.equal(dock_pods_place(g, lv, 6, 7), 0);
-  assert.equal(p.n, WORLD_POD_MAX);
+  assert.equal(p.count, WORLD_POD_MAX);
   assert.equal(g.dock.pend_n, 0);
 });
 

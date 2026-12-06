@@ -45,13 +45,13 @@ function level_of_place() {
 function game_with(level, kinds) {
   const game = game_new();
   game_set_pos(game, 14, 14);
-  game.roster.n = kinds.length;
+  game.roster.count = kinds.length;
   kinds.forEach((kind, at) => {
     game.roster.id[at] = 40 + at;
     game.roster.sp[at] = kind;
     game.roster.cell[at] = level.cw.cell;
     game.roster.cv[at] = 0;
-    game.roster.b[at] = 10 + at;
+    game.roster.bold[at] = 10 + at;
   });
   return game;
 }

@@ -17,7 +17,7 @@ function meal(apart, gap, sp = UNTUVA) {
   const play = scene(24, 11);
   const i = wild(play, { id: 40, sp, x: HIM_X + apart, y: HIM_Y });
   fruit_add(play.pl.fruit, HIM_X + gap, HIM_Y, 1);
-  play.g.roster.n = 1;
+  play.g.roster.count = 1;
   play.g.roster.id[0] = 40;
   return { ...play, i };
 }
@@ -53,7 +53,7 @@ test('beside the fruit it eats it: the fruit leaves the ground and the act is a 
   play.pl.cr_fid[play.i] = play.pl.fruit.id[0];
   wait(play);
   assert.equal(play.pl.cr_st[play.i], ST_EAT);
-  assert.equal(play.pl.fruit.n, 0);
+  assert.equal(play.pl.fruit.count, 0);
   assert.equal(play.g.moments, 1);
   assert.equal(play.g.moment.acts[40], MOMENT_ACT_EAT);
 });
@@ -65,7 +65,7 @@ test('he comes within a tile of the fruit and the creature gives it up', () => {
   play.g.x = HIM_X + 4;
   wait(play);
   assert.equal(play.pl.cr_st[play.i], ST_IDLE);
-  assert.equal(play.pl.fruit.n, 1);
+  assert.equal(play.pl.fruit.count, 1);
 });
 
 test('the fruit is gone before it gets there: it is idle', () => {
@@ -102,7 +102,7 @@ test('a meal ends after two actions: a ready eater is full, then it sheds a tuft
   assert.equal(play.pl.cr_st[play.i], ST_IDLE);
   assert.equal(play.pl.piece.tuft_n, 1);
   assert.equal(play.g.moment.sheds, 1);
-  assert.equal(play.g.roster.s[0], play.g.exp_n);
+  assert.equal(play.g.roster.shed_exp[0], play.g.exp_n);
 });
 
 test('an eater not ready to shed is idle after its meal and leaves no tuft', () => {

@@ -49,7 +49,7 @@ function bloom_pick(scratch, realm, st) {
 function occupied_fill(scratch, roster, realm) {
   scratch.seen.fill(0);
   scratch.used = 0;
-  for (let i = 0; i < roster.n; i++) {
+  for (let i = 0; i < roster.count; i++) {
     const cell = roster.cell[i];
     if (roster.cv[i] !== 0 || realm.comp[cell] === 0 || scratch.away[cell] === 0 || scratch.seen[cell] !== 0) continue;
     scratch.seen[cell] = 1;
@@ -60,7 +60,7 @@ function occupied_fill(scratch, roster, realm) {
 // How many creatures out of the cave stand on `cell` (anywhere when it is under 0), of kind `sp` (of every kind when it is under 0).
 function out_at(roster, cell, sp) {
   let count = 0;
-  for (let i = 0; i < roster.n; i++) {
+  for (let i = 0; i < roster.count; i++) {
     const here = cell < 0 || roster.cell[i] === cell;
     if (here && roster.cv[i] === 0 && (sp < 0 || roster.sp[i] === sp)) count++;
   }
@@ -107,7 +107,7 @@ function kind_most_at(scratch, roster, cell) {
 // The id after the highest the realm lists.
 function id_next(roster) {
   let top = 0;
-  for (let i = 0; i < roster.n; i++) if (roster.id[i] > top) top = roster.id[i];
+  for (let i = 0; i < roster.count; i++) if (roster.id[i] > top) top = roster.id[i];
   return top + 1;
 }
 

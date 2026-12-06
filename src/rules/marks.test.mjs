@@ -106,7 +106,7 @@ test('the nearest unread mark seen on the screen is faced, its distance Manhatta
   assert.equal(marks_near(g, lv, out), 0);   // under the veil
   game_cell_lift(g, 5, 3, 3);
   assert.equal(marks_near(g, lv, out), 1);
-  assert.deepEqual([out.x, out.y, out.d], [3, 3, 2]);
+  assert.deepEqual([out.x, out.y, out.distance], [3, 3, 2]);
   marks_confirm(g, lv, 0);
   assert.equal(marks_near(g, lv, out), 0);
   const full = field();

@@ -52,13 +52,13 @@ function is_water(lv, x, y) {
 }
 
 function site_add(out, kind, x, y, hollow) {
-  if (out.n >= SITE_MAX) return;
-  out.k[out.n] = kind;
-  out.x[out.n] = x;
-  out.y[out.n] = y;
-  out.hollow[out.n] = hollow;
-  out.id[out.n] = out.n;
-  out.n += 1;
+  if (out.count >= SITE_MAX) return;
+  out.kind[out.count] = kind;
+  out.x[out.count] = x;
+  out.y[out.count] = y;
+  out.hollow[out.count] = hollow;
+  out.id[out.count] = out.count;
+  out.count += 1;
 }
 
 // Whether a prop's tile is inside the place, off its outer ring of tiles.
@@ -98,8 +98,8 @@ function bins_make(cw, lv, fam) {
 }
 
 function has_site(out, kind, x, y, close) {
-  for (let site = 0; site < out.n; site++) {
-    if (out.k[site] !== kind) continue;
+  for (let site = 0; site < out.count; site++) {
+    if (out.kind[site] !== kind) continue;
     const same = out.x[site] === x && out.y[site] === y;
     const near = Math.abs(out.x[site] - x) <= close && Math.abs(out.y[site] - y) <= close;
     if (close < 0 ? same : near) return 1;
@@ -164,7 +164,7 @@ function site_within_one(out, real, x, y) {
 
 // Plain land: a spare site every LAND_STEP tiles where no real site is within a tile.
 function land_sites(lv, out) {
-  const real = out.n;
+  const real = out.count;
   for (let y = 2; y < lv.grid.h - 2; y += LAND_STEP) {
     for (let x = 2; x < lv.grid.w - 2; x += LAND_STEP) {
       if (!is_land(lv, x, y) || is_water(lv, x, y) || site_within_one(out, real, x, y) === 1) continue;
@@ -176,7 +176,7 @@ function land_sites(lv, out) {
 // The sites of one place, in a fixed order: reed banks, tall-grass sweeps, groves, outcrops, shores, then the spare land sites. Each gets
 // its number in the list as `id`.
 export function sites_of(cw, lv, out) {
-  out.n = 0;
+  out.count = 0;
   reed_sites(cw, lv, out);
   first_prop_sites(cw, lv, out, FAM_SWEEPS, SITE_SWEEP);
   grove_sites(cw, lv, out);
@@ -354,11 +354,11 @@ function sites_kept(cw, lv, keep) {
   const all = SITES_ALL;
   sites_of(cw, lv, all);
   sites_reach(cw, lv, REACHED);
-  keep.n = 0;
-  for (let site = 0; site < all.n; site++) {
+  keep.count = 0;
+  for (let site = 0; site < all.count; site++) {
     const x = all.x[site];
     const y = all.y[site];
-    if (all.k[site] === SITE_LAND && !site_roomy(lv, x, y)) continue;
+    if (all.kind[site] === SITE_LAND && !site_roomy(lv, x, y)) continue;
     if (!can_stand_near(lv, REACHED, x, y) || !has_spots(lv, REACHED, x, y)) continue;
     site_copy(keep, all, site);
   }
@@ -371,9 +371,9 @@ function walk_both(i, j) {
 
 // The walk from each kept site to the others, into REACH_TABLE: row i is the walk from site i.
 function walk_table(lv, keep) {
-  for (let i = 0; i < keep.n; i++) {
+  for (let i = 0; i < keep.count; i++) {
     sites_field(lv, keep.x[i], keep.y[i], null, SITE_FIELD);
-    for (let j = 0; j < keep.n; j++) REACH_TABLE[i * SITE_MAX + j] = near_reached(lv, SITE_FIELD, keep.x[j], keep.y[j]);
+    for (let j = 0; j < keep.count; j++) REACH_TABLE[i * SITE_MAX + j] = near_reached(lv, SITE_FIELD, keep.x[j], keep.y[j]);
   }
 }
 
@@ -381,9 +381,9 @@ function walk_table(lv, keep) {
 function walk_hub(keep) {
   let best = 0;
   let best_i = 0;
-  for (let i = 0; i < keep.n; i++) {
+  for (let i = 0; i < keep.count; i++) {
     let linked = 0;
-    for (let j = 0; j < keep.n; j++) if (j === i || walk_both(i, j)) linked += 1;
+    for (let j = 0; j < keep.count; j++) if (j === i || walk_both(i, j)) linked += 1;
     if (linked > best) { best = linked; best_i = i; }
   }
   return best_i;
@@ -397,15 +397,15 @@ export function sites_walkable(cw, lv) {
   walk_table(lv, keep);
   const hub = walk_hub(keep);
   const out = cw.sites;
-  out.n = 0;
-  for (let j = 0; j < keep.n; j++) if (keep.n < 2 || j === hub || walk_both(hub, j)) site_copy(out, keep, j);
+  out.count = 0;
+  for (let j = 0; j < keep.count; j++) if (keep.count < 2 || j === hub || walk_both(hub, j)) site_copy(out, keep, j);
 }
 
 function site_copy(out, from, site) {
-  out.k[out.n] = from.k[site];
-  out.x[out.n] = from.x[site];
-  out.y[out.n] = from.y[site];
-  out.hollow[out.n] = from.hollow[site];
-  out.id[out.n] = from.id[site];
-  out.n += 1;
+  out.kind[out.count] = from.kind[site];
+  out.x[out.count] = from.x[site];
+  out.y[out.count] = from.y[site];
+  out.hollow[out.count] = from.hollow[site];
+  out.id[out.count] = from.id[site];
+  out.count += 1;
 }

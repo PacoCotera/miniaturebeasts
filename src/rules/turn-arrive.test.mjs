@@ -25,7 +25,7 @@ function game_make(comp, kinds = []) {
 // n creatures of kind sp on cell, out of the cave, ids from `first`.
 function roster_put(game, first, sp, cell, n) {
   for (let i = 0; i < n; i++) {
-    const at = game.roster.n++;
+    const at = game.roster.count++;
     game.roster.id[at] = first + i;
     game.roster.sp[at] = sp;
     game.roster.cell[at] = cell;
@@ -62,7 +62,7 @@ test('a land with no walkable part draws no bloom', () => {
 
 test('each ground pod is two picks, a cell among the occupied ones and a creature of it', () => {
   const game = game_make(new Uint8Array(MAP_CELLS).fill(1));
-  game.roster.n = 2;
+  game.roster.count = 2;
   game.roster.cell[0] = 100;
   game.roster.cell[1] = 100;
   assert.equal(draws_of(game), 3 + 2 * pods_of(1));
@@ -70,7 +70,7 @@ test('each ground pod is two picks, a cell among the occupied ones and a creatur
 
 test('a creature in a cave, or on a cell near the trail, makes its cell no place for a pod', () => {
   const game = game_make(new Uint8Array(MAP_CELLS).fill(1));
-  game.roster.n = 2;
+  game.roster.count = 2;
   game.roster.cell[0] = 100;
   game.roster.cv[0] = 1;
   game.roster.cell[1] = 3;
@@ -86,17 +86,17 @@ test('two of a kind out of the cave on an occupied cell are a family: a young on
   turn_arrive(game, dice_stream_new(7), news);
   assert.deepEqual([news.young_kind, news.young_cell], [5, 100]);   // the first young one is the one told
   const r = game.roster;
-  assert.ok(r.n === 5 || r.n === 6, 'one or two young: ' + r.n);
-  assert.deepEqual([r.id[4], r.sp[4], r.cell[4], r.cv[4], r.s[4], r.young[4]], [12, 5, 100, 0, 0, 1]);   // the kind with most there; the next id after 11
-  assert.ok(r.b[4] >= 0 && r.b[4] <= 100);
-  if (r.n === 6) assert.deepEqual([r.id[5], r.sp[5], r.young[5]], [13, 5, 1]);
+  assert.ok(r.count === 5 || r.count === 6, 'one or two young: ' + r.count);
+  assert.deepEqual([r.id[4], r.sp[4], r.cell[4], r.cv[4], r.shed_exp[4], r.young[4]], [12, 5, 100, 0, 0, 1]);   // the kind with most there; the next id after 11
+  assert.ok(r.bold[4] >= 0 && r.bold[4] <= 100);
+  if (r.count === 6) assert.deepEqual([r.id[5], r.sp[5], r.young[5]], [13, 5, 1]);
 });
 
 test('a young one\'s bold is the reference\'s hash(seed, "bold", id), in hundredths rounded half up', () => {
   const game = game_make(new Uint8Array(MAP_CELLS).fill(1), [5]);
   roster_put(game, 9, 5, 100, 2);
   turn_arrive(game, dice_stream_new(7), news_new());
-  assert.equal(game.roster.b[2], Math.round((dice_draw_isi(20, 'bold', 11) / 4294967296) * 100));
+  assert.equal(game.roster.bold[2], Math.round((dice_draw_isi(20, 'bold', 11) / 4294967296) * 100));
 });
 
 test('no kind with two on a cell, no young one: the count is drawn all the same', () => {
@@ -104,14 +104,14 @@ test('no kind with two on a cell, no young one: the count is drawn all the same'
   roster_put(game, 1, 5, 100, 1);
   roster_put(game, 2, 3, 100, 1);
   assert.equal(draws_of(game), 3 + 2 * pods_of(1));
-  assert.equal(game.roster.n, 2);
+  assert.equal(game.roster.count, 2);
 });
 
 test('a full roster takes no young one, and does not fail', () => {
   const game = game_make(new Uint8Array(MAP_CELLS).fill(1), [5]);
   roster_put(game, 1, 5, 100, CR_MAX);
   turn_arrive(game, dice_stream_new(7), news_new());
-  assert.equal(game.roster.n, CR_MAX);
+  assert.equal(game.roster.count, CR_MAX);
 });
 
 test('a kind of the land with none out of the cave surfaces as one herd of three to five on one cell of its habitat, ids after the highest', () => {
@@ -122,12 +122,12 @@ test('a kind of the land with none out of the cave surfaces as one herd of three
   turn_arrive(game, dice_stream_new(7), news_new());
   const r = game.roster;
   const herd = [];
-  for (let i = 2; i < r.n; i++) if (r.sp[i] === 5 && r.young[i] === 0) herd.push(i);
+  for (let i = 2; i < r.count; i++) if (r.sp[i] === 5 && r.young[i] === 0) herd.push(i);
   assert.ok(herd.length >= 3 && herd.length <= 5, 'a herd: ' + herd.length);
   assert.deepEqual(herd.map((i) => r.id[i]), herd.map((_, k) => 31 + k));
   assert.equal(new Set(herd.map((i) => r.cell[i])).size, 1);
-  assert.equal(herd.every((i) => r.cv[i] === 0 && r.s[i] === 0), true);
-  assert.equal(r.b[herd[0]], Math.round((dice_draw_isi(20, 'bold', 31) / 4294967296) * 100));
+  assert.equal(herd.every((i) => r.cv[i] === 0 && r.shed_exp[i] === 0), true);
+  assert.equal(r.bold[herd[0]], Math.round((dice_draw_isi(20, 'bold', 31) / 4294967296) * 100));
 });
 
 test('a land with a creature of every kind out of the cave surfaces no herd', () => {
@@ -135,7 +135,7 @@ test('a land with a creature of every kind out of the cave surfaces no herd', ()
   roster_put(game, 4, 3, 100, 1);
   roster_put(game, 5, 5, 101, 1);
   turn_arrive(game, dice_stream_new(7), news_new());
-  assert.equal(game.roster.n, 2);
+  assert.equal(game.roster.count, 2);
 });
 
 test('a herd waits for a turn when no cell of its habitat is away from the trail', () => {
@@ -143,7 +143,7 @@ test('a herd waits for a turn when no cell of its habitat is away from the trail
   roster_put(game, 4, 3, 100, 1);
   for (let cell = 0; cell < MAP_CELLS; cell++) weather_trail_add(game.weather, cell);
   turn_arrive(game, dice_stream_new(7), news_new());
-  assert.equal(game.roster.n, 1);
+  assert.equal(game.roster.count, 1);
 });
 
 test('every cell within four steps of the trail is no place for a bloom: a trail that covers the walkable part leaves none', () => {

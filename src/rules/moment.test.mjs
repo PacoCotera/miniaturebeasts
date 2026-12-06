@@ -18,7 +18,7 @@ const UNTUVA = 2;
 function listed() {
   const play = scene(12, 9);
   const i = wild(play, { id: 40, sp: UNTUVA, x: 6, y: 4 });
-  play.g.roster.n = 1;
+  play.g.roster.count = 1;
   play.g.roster.id[0] = 40;
   return { ...play, i };
 }
@@ -60,14 +60,14 @@ test('a ready creature may shed, once: not after it did, not when the expedition
   moment_shed(play.g, play.lv, play.i);
   assert.equal(play.pl.piece.tuft_n, 1);
   assert.equal(moment_shed_allowed(play.g, play.lv, play.i), 0);
-  play.g.roster.s[0] = 0;
+  play.g.roster.shed_exp[0] = 0;
   assert.equal(moment_shed_allowed(play.g, play.lv, play.i), 0, 'the expedition holds one pod');
 });
 
 test('a creature the realm does not list does not shed', () => {
   const play = listed();
   play.pl.cr_ready[play.i] = 1;
-  play.g.roster.n = 0;
+  play.g.roster.count = 0;
   assert.equal(moment_shed_allowed(play.g, play.lv, play.i), 0);
 });
 

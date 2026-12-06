@@ -7,7 +7,7 @@ import { game_new } from '../state/game.mjs';
 // The realm's list: kind, cell and cave of each creature.
 function roster_of(list) {
   const g = game_new();
-  g.roster.n = list.length;
+  g.roster.count = list.length;
   list.forEach(([sp, cell, cv], i) => { g.roster.sp[i] = sp; g.roster.cell[i] = cell; g.roster.cv[i] = cv; });
   return g;
 }

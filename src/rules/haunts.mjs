@@ -96,7 +96,7 @@ function is_restless(doings) {
 // A set of sites: `at` holds their places in the site list and `n` says how many of its first entries are meant (the shared record of the
 // pick functions below; a C struct of a fixed array and a count).
 function set_new(max) {
-  return { at: new Int16Array(max), n: 0 };
+  return { at: new Int16Array(max), count: 0 };
 }
 const NO_SITES = set_new(0);
 
@@ -106,52 +106,52 @@ function gap_of(sites, first, second) {
 
 // Is the site at least HAUNT_GAP from each of the set (NO_SITE entries are none)?
 function is_clear(sites, site, apart) {
-  for (let i = 0; i < apart.n; i++) if (apart.at[i] !== NO_SITE && gap_of(sites, site, apart.at[i]) < HAUNT_GAP) return 0;
+  for (let i = 0; i < apart.count; i++) if (apart.at[i] !== NO_SITE && gap_of(sites, site, apart.at[i]) < HAUNT_GAP) return 0;
   return 1;
 }
 
 function is_in(set, site) {
-  for (let i = 0; i < set.n; i++) if (set.at[i] === site) return 1;
+  for (let i = 0; i < set.count; i++) if (set.at[i] === site) return 1;
   return 0;
 }
 
 // Into `out`, the sites of the kinds in mask, in the list's order, not among `skip` and at least HAUNT_GAP from each of `apart`.
 function list_make(sites, mask, skip, apart, out) {
-  out.n = 0;
-  for (let site = 0; site < sites.n; site++) {
-    if ((mask & bit(sites.k[site])) === 0 || is_in(skip, site) || !is_clear(sites, site, apart)) continue;
-    out.at[out.n++] = site;
+  out.count = 0;
+  for (let site = 0; site < sites.count; site++) {
+    if ((mask & bit(sites.kind[site])) === 0 || is_in(skip, site) || !is_clear(sites, site, apart)) continue;
+    out.at[out.count++] = site;
   }
 }
 
 // Into `out`, the first `count` of the four haunts `held`, or all but the one of `slot` (-1 leaves none out).
 function set_of_haunts(held, count, slot, out) {
-  out.n = 0;
-  for (let i = 0; i < count; i++) if (i !== slot) out.at[out.n++] = held[i];
+  out.count = 0;
+  for (let i = 0; i < count; i++) if (i !== slot) out.at[out.count++] = held[i];
 }
 
 // Into `out`, the sites of `set` that are hollow trunks.
 function set_hollow(sites, set, out) {
-  out.n = 0;
-  for (let i = 0; i < set.n; i++) if (sites.hollow[set.at[i]]) out.at[out.n++] = set.at[i];
+  out.count = 0;
+  for (let i = 0; i < set.count; i++) if (sites.hollow[set.at[i]]) out.at[out.count++] = set.at[i];
 }
 
 // pick: one of the set by the draw of the realm's seed, her id and the tag, or NO_SITE for an empty set.
 function pick_of(set, doings, tag) {
-  if (set.n === 0) return NO_SITE;
-  return set.at[dice_pick_index(dice_draw_isis(doings.seed, 'pick', doings.id, tag), set.n)];
+  if (set.count === 0) return NO_SITE;
+  return set.at[dice_pick_index(dice_draw_isis(doings.seed, 'pick', doings.id, tag), set.count)];
 }
 
 // The same pick with the tag held in the TAG buffer (its first tag_n characters).
 function pick_of_tag(set, doings, tag_n) {
-  if (set.n === 0) return NO_SITE;
-  return set.at[dice_pick_index(dice_draw_isib(doings.seed, 'pick', doings.id, TAG, tag_n), set.n)];
+  if (set.count === 0) return NO_SITE;
+  return set.at[dice_pick_index(dice_draw_isib(doings.seed, 'pick', doings.id, TAG, tag_n), set.count)];
 }
 
 // The set to pick a bed from: its hollow trunks (made into `hollow`) when there are any, else the whole set.
 function hollow_or_all(sites, set, hollow) {
   set_hollow(sites, set, hollow);
-  return hollow.n > 0 ? hollow : set;
+  return hollow.count > 0 ? hollow : set;
 }
 
 function dist2(sites, site, from) {
@@ -170,7 +170,7 @@ function order_before(sites, first, other, from, restless) {
 
 // The set ordered by distance from `from`, in place (insertion sort: a total order, so stable or not is the same).
 function order_by_distance(sites, order, from, restless) {
-  for (let i = 1; i < order.n; i++) {
+  for (let i = 1; i < order.count; i++) {
     const inserted = order.at[i];
     let j = i - 1;
     while (j >= 0 && order_before(sites, inserted, order.at[j], from, restless) < 0) {
@@ -184,12 +184,12 @@ function order_by_distance(sites, order, from, restless) {
 // farthest: a restless one takes the far ones, a homebody the near ones: the set ordered by squared distance from `from` (then the site's
 // own number), the first half (rounded up) picked from.
 function farthest_of(sites, set, from, doings, tag) {
-  if (set.n === 0) return NO_SITE;
+  if (set.count === 0) return NO_SITE;
   const order = ORDER_LIST;
-  order.n = set.n;
-  for (let i = 0; i < set.n; i++) order.at[i] = set.at[i];
+  order.count = set.count;
+  for (let i = 0; i < set.count; i++) order.at[i] = set.at[i];
   order_by_distance(sites, order, from, is_restless(doings));
-  order.n = Math.max(1, Math.ceil(set.n / 2));
+  order.count = Math.max(1, Math.ceil(set.count / 2));
   return pick_of(order, doings, tag);
 }
 
@@ -200,30 +200,30 @@ function farthest_of(sites, set, from, doings, tag) {
 function room_slot(sites, doings, kinds, taken, tag) {
   const list = ROOM_LIST;
   list_make(sites, kinds, taken, taken, list);
-  if (list.n === 0) list_make(sites, KINDS_REAL, taken, taken, list);
-  if (list.n === 0) list_make(sites, bit(SITE_LAND), taken, taken, list);
+  if (list.count === 0) list_make(sites, KINDS_REAL, taken, taken, list);
+  if (list.count === 0) list_make(sites, bit(SITE_LAND), taken, taken, list);
   return farthest_of(sites, list, taken.at[0], doings, tag);
 }
 
 function count_kinds(sites, mask) {
   let count = 0;
-  for (let site = 0; site < sites.n; site++) if (mask & bit(sites.k[site])) count += 1;
+  for (let site = 0; site < sites.count; site++) if (mask & bit(sites.kind[site])) count += 1;
   return count;
 }
 
 // The groves and sweeps that are none of her other haunts (`also` is one more site left out, NO_SITE for none), into out.
 function bed_kind_sites(sites, chosen, also, out) {
-  out.n = 0;
-  for (let site = 0; site < sites.n; site++) {
-    if ((KINDS_BED & bit(sites.k[site])) === 0) continue;
-    if (site !== chosen.at[2] && site !== chosen.at[0] && site !== also) out.at[out.n++] = site;
+  out.count = 0;
+  for (let site = 0; site < sites.count; site++) {
+    if ((KINDS_BED & bit(sites.kind[site])) === 0) continue;
+    if (site !== chosen.at[2] && site !== chosen.at[0] && site !== also) out.at[out.count++] = site;
   }
 }
 
 // Into `out`, the members of `set` at a gap from the chosen haunts.
 function set_clear(sites, set, chosen, out) {
-  out.n = 0;
-  for (let i = 0; i < set.n; i++) if (is_clear(sites, set.at[i], chosen)) out.at[out.n++] = set.at[i];
+  out.count = 0;
+  for (let i = 0; i < set.count; i++) if (is_clear(sites, set.at[i], chosen)) out.at[out.count++] = set.at[i];
 }
 
 // The sites her bed may be, into BED_POOL: a grove or a sweep spaced from her three haunts (chosen: water, grass, third); else land spaced
@@ -233,18 +233,18 @@ function bed_pool(sites, chosen) {
   const pool = BED_POOL;
   bed_kind_sites(sites, chosen, chosen.at[1], strict);
   set_clear(sites, strict, chosen, pool);
-  if (pool.n === 0) list_make(sites, bit(SITE_LAND), NO_SITES, chosen, pool);
-  if (pool.n === 0) {
-    pool.n = strict.n;
-    for (let i = 0; i < strict.n; i++) pool.at[i] = strict.at[i];
+  if (pool.count === 0) list_make(sites, bit(SITE_LAND), NO_SITES, chosen, pool);
+  if (pool.count === 0) {
+    pool.count = strict.count;
+    for (let i = 0; i < strict.count; i++) pool.at[i] = strict.at[i];
   }
-  if (pool.n === 0) bed_kind_sites(sites, chosen, NO_SITE, pool);
+  if (pool.count === 0) bed_kind_sites(sites, chosen, NO_SITE, pool);
 }
 
 // The sites of every kind but plain land that are not her third haunt: the bed when nothing else holds.
 function bed_rest(sites, third, out) {
-  out.n = 0;
-  for (let site = 0; site < sites.n; site++) if (sites.k[site] !== SITE_LAND && site !== third) out.at[out.n++] = site;
+  out.count = 0;
+  for (let site = 0; site < sites.count; site++) if (sites.kind[site] !== SITE_LAND && site !== third) out.at[out.count++] = site;
 }
 
 // The bed: a grove or a sweep, a hollow before any other, never the third haunt; spaced from the rest when it can be. chosen holds
@@ -263,7 +263,7 @@ function bed_pick(sites, doings, chosen) {
 function water_haunt(sites, doings) {
   list_make(sites, KINDS_REED, NO_SITES, NO_SITES, FIRST_REEDS);
   list_make(sites, KINDS_WATER, NO_SITES, NO_SITES, FIRST_WATER);
-  const first = FIRST_REEDS.n > 0 ? pick_of(FIRST_REEDS, doings, 'water') : pick_of(FIRST_WATER, doings, 'water');
+  const first = FIRST_REEDS.count > 0 ? pick_of(FIRST_REEDS, doings, 'water') : pick_of(FIRST_WATER, doings, 'water');
   if (first !== NO_SITE) return first;
   list_make(sites, KINDS_REAL, NO_SITES, NO_SITES, FIRST_REAL);
   return pick_of(FIRST_REAL, doings, 'water');
@@ -276,16 +276,16 @@ export function haunts_first(doings, sites, hs) {
   const chosen = FIRST_CHOSEN;
   chosen.at.fill(NO_SITE);
   chosen.at[0] = water_site;
-  chosen.n = 1;
+  chosen.count = 1;
   let grass_site = room_slot(sites, doings, KINDS_SWEEP, chosen, 'grass');
   if (grass_site === NO_SITE) grass_site = water_site;
   chosen.at[1] = grass_site;
-  chosen.n = 2;
+  chosen.count = 2;
   const third_kinds = haunts_is_wary(doings) && count_kinds(sites, KINDS_OUTCROP) > 0 ? KINDS_OUTCROP : KINDS_GROVE;
   let third = room_slot(sites, doings, third_kinds, chosen, 'third');
   if (third === NO_SITE) third = grass_site;
   chosen.at[2] = third;
-  chosen.n = 3;
+  chosen.count = 3;
   hs[SLOT_WATER] = water_site;
   hs[SLOT_GRASS] = grass_site;
   hs[SLOT_THIRD] = third;
@@ -307,7 +307,7 @@ export function haunts_apart(sites, hs) {
 function slot_kinds(sites, hs, slot) {
   if (slot === SLOT_WATER) return KINDS_WATER;
   if (slot === SLOT_GRASS) return KINDS_SWEEP;
-  return sites.k[hs[SLOT_THIRD]] === SITE_OUTCROP ? KINDS_OUTCROP : KINDS_GROVE;
+  return sites.kind[hs[SLOT_THIRD]] === SITE_OUTCROP ? KINDS_OUTCROP : KINDS_GROVE;
 }
 
 // The three haunts that may change, in the order of the night's draws (a stable insertion sort on them), into NIGHT_ORDER.

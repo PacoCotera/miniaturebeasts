@@ -99,8 +99,8 @@ test('a stray finds nothing when he stepped off, took shelter, left, has no plat
   const g = stormy();
   g.weather.bank_on = 1;
   g.weather.bank_at = 0;
-  g.weather.d[1] = 5.5;
-  g.weather.d[2] = 5.5;
+  g.weather.values[1] = 5.5;
+  g.weather.values[2] = 5.5;
   acts(g, 30);
   strike_stray_set(g.strike, { at: g.acts, scope: SCOPE_PLACE, cell: CELL, x: 10, y: 10 });
   strike_land_stray(g, field(), 0);

@@ -17,7 +17,7 @@ import { fit_sides_of } from './fit.mjs';
 // What a set-out's choice leaves: the warm stones it keeps in their order (n of them: place cell[i], stone id[i], order key[i])
 // and the stone the sun warmed (sun_cell -1 for none). The caller owns it.
 export function warm_new() {
-  return { n: 0, cell: new Int16Array(WARM_MAX), id: new Uint8Array(WARM_MAX), key: new Float64Array(WARM_MAX), sun_cell: -1, sun_id: 0 };
+  return { count: 0, cell: new Int16Array(WARM_MAX), id: new Uint8Array(WARM_MAX), key: new Float64Array(WARM_MAX), sun_cell: -1, sun_id: 0 };
 }
 
 const KIND = new Uint8Array(4);       // the kinds of the four sides of the cell asked about
@@ -97,8 +97,8 @@ export function stones_fit_range(game, world, cell, out) {
 
 // The most candidates the choice reads at once; a stone enters the top list in the order of its key, ties after the earlier.
 function top_add(warm, limit, cell, id, key) {
-  let at = warm.n;
-  if (warm.n < limit) warm.n += 1;
+  let at = warm.count;
+  if (warm.count < limit) warm.count += 1;
   else if (key < warm.key[limit - 1]) at = limit - 1;
   else return;
   warm.cell[at] = cell;
@@ -127,7 +127,7 @@ export function warm_choose(game, world, warm) {
   const stones = world.stones;
   const fit = { from: 0, to: 0 };
   const stand = { ch: 0, drawn: 0 };
-  warm.n = 0;
+  warm.count = 0;
   for (let k = 0; k < game.named_n; k++) {
     const cell = game.named[k];
     if (!cell_in_reach(world.realm, cell) || stones.has[cell] === 0) continue;
@@ -141,8 +141,8 @@ export function warm_choose(game, world, warm) {
     }
   }
   for (let cell_index = 0; cell_index < MAP_CELLS; cell_index++) piece_warm_clear(game_place(game, cell_index).piece);
-  for (let i = 0; i < warm.n; i++) piece_warm_add(game_place(game, warm.cell[i]).piece, warm.id[i]);
-  return warm.n;
+  for (let i = 0; i < warm.count; i++) piece_warm_add(game_place(game, warm.cell[i]).piece, warm.id[i]);
+  return warm.count;
 }
 
 // ---------------------------------------------------------------- the sun's one stone

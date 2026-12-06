@@ -96,11 +96,11 @@ test('one in a habit of its own, or already drawn to another, is not free', () =
 
 test('a place with no wary creature gets one from the next cell, in at the rim nearest her haunt, with the id 1000000 + its own', () => {
   const play = window_scene();
-  play.g.roster.n = 1;
+  play.g.roster.count = 1;
   play.g.roster.id[0] = 5;
   play.g.roster.sp[0] = 2;
   play.g.roster.cell[0] = 41;
-  play.g.roster.b[0] = 30;
+  play.g.roster.bold[0] = 30;
   calm_world(play.g, play.lv);
   const at = play.pl.cr_n - 1;
   assert.equal(play.pl.cr_id[at], VISITOR_ID_BASE + 5);
@@ -113,11 +113,11 @@ test('a place with no wary creature gets one from the next cell, in at the rim n
 
 test('with no wary creature in the place and none in the cells next to it the day says none', () => {
   const play = window_scene();
-  play.g.roster.n = 1;
+  play.g.roster.count = 1;
   play.g.roster.id[0] = 5;
   play.g.roster.sp[0] = 2;
   play.g.roster.cell[0] = 43;
-  play.g.roster.b[0] = 30;
+  play.g.roster.bold[0] = 30;
   calm_world(play.g, play.lv);
   assert.equal(play.pl.cr_n, 1);
   assert.equal(night_calm_of(play.g.night, HER), CW_ALONE);

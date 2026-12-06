@@ -21,7 +21,7 @@ function bushes_seen(game, lv) {
 function lying_seen(game, lv) {
   const fruit = game_here(game).fruit;
   let count = 0;
-  for (let i = 0; i < fruit.n; i++) count += seen_is_seen(game, lv, fruit.x[i], fruit.y[i]);
+  for (let i = 0; i < fruit.count; i++) count += seen_is_seen(game, lv, fruit.x[i], fruit.y[i]);
   return count;
 }
 

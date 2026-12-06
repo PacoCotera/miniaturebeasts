@@ -83,7 +83,7 @@ export function turn_pass(game, lv) {
   game_day_turn(game);
   night_fed_clear(game.night);
   turn_place(game, lv, game.slot, 1);
-  game_note_add(game, { kind: MSG_NEW_DAY, a: PART_DAWN, b: 0, pri: NOTE_PRI_NEW_DAY, age: 0 });
+  game_note_add(game, { kind: MSG_NEW_DAY, first: PART_DAWN, second: 0, pri: NOTE_PRI_NEW_DAY, age: 0 });
   news_notes(game, news, borne);   // the turn's lines: what changed, or that nothing did
   game_emit(game, EV_DAY_TURNED, game.days, 0);
 }

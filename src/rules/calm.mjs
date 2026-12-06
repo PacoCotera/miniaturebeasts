@@ -34,7 +34,7 @@ import { DX, DY, cr_step_toward } from './cr-step.mjs';
 const DOINGS = doings_new();
 const WINDOW = { from: 0, to: 0 };
 const FOUND = { best: -1, any: 0 };
-const FREE_CTX = { g: null, lv: null, self: -1 };
+const FREE_CTX = { game: null, lv: null, self: -1 };
 const VISITOR = creature_spec_new();
 const FREE_FROM = new Int16Array(DAY_PART_N);
 const FREE_TO = new Int16Array(DAY_PART_N);
@@ -123,7 +123,7 @@ function rim_tile(game, level, her) {
   const spot = her_spot(game_here(game), her);
   let nearest = CALM_FAR;
   let at = -1;
-  FREE_CTX.g = game;
+  FREE_CTX.game = game;
   FREE_CTX.lv = level;
   for (let y = 1; y < grid.h - 1; y++) {
     for (let x = 1; x < grid.w - 1; x++) {
@@ -140,9 +140,9 @@ function rim_tile(game, level, her) {
 
 // The realm's creature in the cell that is a wary one of a kind that keeps no routine and is not in a cave: its place in the list, or -1.
 function roster_wary_in(roster, cell) {
-  for (let i = 0; i < roster.n; i++) {
+  for (let i = 0; i < roster.count; i++) {
     if (roster.cell[i] !== cell || roster.cv[i] !== 0 || (SP_FLAGS[roster.sp[i]] & SPF_ROUTINE) !== 0) continue;
-    if (roster.b[i] <= BOLD_CURIOUS) return i;
+    if (roster.bold[i] <= BOLD_CURIOUS) return i;
   }
   return -1;
 }
@@ -172,7 +172,7 @@ function edge_visitor(game, level, her) {
   VISITOR.sp = roster.sp[from];
   VISITOR.x = tile % TILE_KEY;
   VISITOR.y = (tile / TILE_KEY) | 0;
-  VISITOR.bold = roster.b[from];
+  VISITOR.bold = roster.bold[from];
   VISITOR.edge_in = 1;
   const at = game_cr_add(game, VISITOR);
   for (let slot = 0; slot < SLOT_N && at >= 0; slot++) game_cr_haunts(game, at, slot, NO_SITE);

@@ -318,3 +318,16 @@ A one-letter key of an object literal is renamed like a binding, with every read
 | `a`, `b` (seps) | `with_wind`, `without_wind` | where the conditions' divider stands with and without the wind's words | ui |
 | `n` (days, rows, cells) | `days`, `rows`, `cells` | how many days the Log holds, rows the menu shows, cells the cargo screen has | ui |
 | `d`, `h`, `y` (Log) | `day`, `height`, `top` | a day's number, an entry's height, where the next entry goes | ui |
+| `a`, `b` (a note) | `first`, `second` | the two numbers a note carries (`{ kind, first, second, pri, age }`) | rules, state |
+| `n` (a list) | `count` | how many entries of a list or table are in use (roster, fruit, book, once, world, bay, pods, sites, stones, sets of sites, marks) | rules, state, store, render, sound, lvgl |
+| `n` (a report) | `number` | the expedition's number on its end card | rules, state |
+| `n` (her record) | `met_count` | how many times she has been met | rules |
+| `k` (sites) | `kind` | a site's kind | rules, state |
+| `g` (a context) | `game` | the game in a haunt's stand context and in a drawn scene | rules, render, main |
+| `w`, `h` (the ease environment) | `width`, `height` | the place's size in tiles | rules |
+| `e`, `q` (the ease step) | `ease`, `quiet` | her ease and her quiet count while one light is worked out | rules |
+| `d` (near) | `distance` | the Manhattan distance a near-search fills | rules |
+| `d` (weather) | `values` | the weather's numbers (`WD_*` slots) | state |
+| `b`, `s` (roster) | `bold`, `shed_exp` | her bold in hundredths, the expedition she last dropped a pod on | state |
+| `t` (a creature) | `timer` | how many actions its state lasts | state |
+| `i`, `k` (prints) | `creature`, `print` | the creature a print search is for, the print picked | rules |

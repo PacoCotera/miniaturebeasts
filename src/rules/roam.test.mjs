@@ -48,7 +48,7 @@ function reference(cells, cv, sp, realm, seed) {
 
 function roster_make(n) {
   const r = roster_new();
-  r.n = n;
+  r.count = n;
   for (let i = 0; i < n; i++) {
     r.id[i] = i + 1;
     r.sp[i] = i % 4 === 0 ? 1 : i % 20;
@@ -62,13 +62,13 @@ test('the roam is the reference\'s turn, creature by creature, for many streams'
   const realm = realm_make();
   for (let seed = 1; seed <= 300; seed++) {
     const r = roster_make(120);
-    const cells = Array.from(r.cell.slice(0, r.n));
-    const cv = Array.from(r.cv.slice(0, r.n));
-    const sp = Array.from(r.sp.slice(0, r.n));
+    const cells = Array.from(r.cell.slice(0, r.count));
+    const cv = Array.from(r.cv.slice(0, r.count));
+    const sp = Array.from(r.sp.slice(0, r.count));
     reference(cells, cv, sp, realm, seed * 7919);
     roam_turn(r, realm, dice_stream_new(seed * 7919), news_new());
-    assert.deepEqual(Array.from(r.cell.slice(0, r.n)), cells, 'cells, stream ' + seed);
-    assert.deepEqual(Array.from(r.cv.slice(0, r.n)), cv, 'caves, stream ' + seed);
+    assert.deepEqual(Array.from(r.cell.slice(0, r.count)), cells, 'cells, stream ' + seed);
+    assert.deepEqual(Array.from(r.cv.slice(0, r.count)), cv, 'caves, stream ' + seed);
   }
 });
 
@@ -76,9 +76,9 @@ test('a creature steps only to ground beside it: never water, never across a shu
   const realm = realm_make();
   for (let seed = 1; seed <= 200; seed++) {
     const r = roster_make(80);
-    const before = Array.from(r.cell.slice(0, r.n));
+    const before = Array.from(r.cell.slice(0, r.count));
     roam_turn(r, realm, dice_stream_new(seed), news_new());
-    for (let i = 0; i < r.n; i++) {
+    for (let i = 0; i < r.count; i++) {
       if (r.cell[i] === before[i]) continue;
       const dx = Math.abs((r.cell[i] % MAP_W) - (before[i] % MAP_W));
       const dy = Math.abs(((r.cell[i] / MAP_W) | 0) - ((before[i] / MAP_W) | 0));

@@ -58,7 +58,7 @@ test('the last plate gone: the pods fall on free tiles drawn from the stream of 
   assert.deepEqual([g.hold.mat[0], g.hold.mat[1], g.hold.mat[2]], [0, 0, 0]);
   assert.equal(strike_skull_at(g.strike, CELL), 1);
   const p = game_here(g).pod;
-  assert.equal(p.n, 2);
+  assert.equal(p.count, 2);
   // the reference: the free tiles in reading order (all but his own), each pod splices one out by R.int(free.length)
   const st = dice_stream_new(dice_draw_isii(7, 'drop', 2, 5));
   const free = [];
@@ -85,7 +85,7 @@ test('a tile with a pod, a set piece, a Loika or himself takes no pod; none free
   reach[4 * W + 3] = 0;
   dark_check(g, field(reach), 0);
   const p = game_here(g).pod;
-  assert.equal(p.n, 2);
+  assert.equal(p.count, 2);
   assert.equal(p.x[0], 3);   // no free tile: both lie on the way in, stacked
   assert.equal(p.y[0], 4);
   assert.equal(p.x[1], 3);
@@ -96,7 +96,7 @@ test('a tile with a pod, a set piece, a Loika or himself takes no pod; none free
   podw_put(game_here(h).pod, 2, 2, 0, HOW_GROUND);   // a pod lies on the one other reached tile
   dark_check(h, field(only), 1);   // on the map he takes no tile: his own is free
   const q = game_here(h).pod;
-  assert.equal(q.n, 3);
+  assert.equal(q.count, 3);
   assert.equal(q.x[1], 10);
   assert.equal(q.y[1], 10);
 });
@@ -162,7 +162,7 @@ test('the cradle mends the plates mid-expedition: a dark Probe lights again, the
   g.dock.exp_shield = 2;
   dark_relight(g);
   assert.equal(g.strike.dark, 0);
-  assert.equal(game_here(g).pod.n, 2);
+  assert.equal(game_here(g).pod.count, 2);
   assert.equal(g.strike.dark_pods, 2);
 });
 

@@ -140,21 +140,21 @@ test('an undocked game is never refused', () => {
 
 test('the crates the Station took leave the Bay once; a record applied twice changes nothing the second time', () => {
   const g = with_crates(3);
-  assert.equal(g.bay.n, 3);
+  assert.equal(g.bay.count, 3);
   const inn = dock_in_new();
   inn.docked = 1;
   inn.dock_n = 1;
   inn.taken_n = 2;
   inn.taken_num.set([1, 3]);
   dock_take(g, inn);
-  assert.equal(g.bay.n, 1);
+  assert.equal(g.bay.count, 1);
   assert.equal(g.bay.num[0], 2, 'the crate that stayed is the second');
   assert.equal(g.bay.pod_n[0], 2);
   assert.equal(g.bay.pod_gs[0], 1010);
   assert.equal(g.bay.pod_n[1], 0, 'the vacated places are empty again');
   assert.deepEqual(events(g), [[EV_CRATES_TAKEN, 2, 1 + 3]]);
   dock_take(g, inn);
-  assert.equal(g.bay.n, 1);
+  assert.equal(g.bay.count, 1);
   assert.deepEqual(events(g), []);
 });
 
@@ -167,10 +167,10 @@ test('a crate is told by its number and its end of the day: the second end of a 
   inn.taken_num[0] = 1;
   inn.taken_trip[0] = 1;
   dock_take(g, inn);
-  assert.equal(g.bay.n, 1, 'expedition 1, second end, is not the crate in the Bay');
+  assert.equal(g.bay.count, 1, 'expedition 1, second end, is not the crate in the Bay');
   inn.taken_trip[0] = 0;
   dock_take(g, inn);
-  assert.equal(g.bay.n, 0);
+  assert.equal(g.bay.count, 0);
 });
 
 test('the report keeps naming the crate it sealed: its place moves up when one before it left, and is none when it left', () => {
@@ -218,7 +218,7 @@ test('a record older than the dock the Companion has taken, and not docked, chan
   inn.probe_shield = 4;
   req(inn, 1, REQ_ADD, 9);
   dock_take(g, inn);
-  assert.equal(g.bay.n, 1);
+  assert.equal(g.bay.count, 1);
   assert.deepEqual([g.dock.mibi_n, g.dock.known_n, g.dock.tier, g.dock.probe_seen, g.dock.carry_seen, g.dock.dock_seen], [0, 0, 1, 0, 0, 5]);
   inn.dock_n = 6;
   dock_take(g, inn);
@@ -412,7 +412,7 @@ test('what the Companion says at a dock: its numbers, its crates as they stand, 
   const out = dock_out_new();
   dock_offer(g, out);
   assert.deepEqual([out.seed, out.turn, out.exp_n, out.dock_seen, out.probe_seen, out.carry_seen, out.tier, out.shield, out.smax], [777, 9, 4, 2, 3, 6, 2, 4, 4]);
-  assert.equal(out.bay.n, 2);
+  assert.equal(out.bay.count, 2);
   assert.deepEqual(Array.from(out.bay.num.subarray(0, 2)), [1, 2]);
   assert.deepEqual(Array.from(out.bay.pod_gs.subarray(3, 5)), Array.from(g.bay.pod_gs.subarray(3, 5)));
   assert.deepEqual([out.care_n, out.care_id[0], out.care_bonded[0], out.care_outings[0], out.care_grown[0], out.care_mem[0]], [1, 12, 1, 0, -1, 255]);

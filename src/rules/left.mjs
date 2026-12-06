@@ -109,7 +109,7 @@ export function left_pack_counts(out) {
 // The pods lying in the place that are in sight (the reference's live.pods).
 function left_pods(game, lv, out) {
   const pod = game_here(game).pod;
-  for (let i = 0; i < pod.n; i++) {
+  for (let i = 0; i < pod.count; i++) {
     if (pod.hid[i] === 0 && left_sees(game, lv, pod.x[i], pod.y[i])) left_item(game, out, LEFT_POD, pod.x[i], pod.y[i]);
   }
 }
@@ -139,7 +139,7 @@ function left_features(game, lv, out) {
 // The fruit on the ground comes after the bushes' (the reference's live.fr): one he put down counts wherever it lies.
 function left_ground_fruit(game, lv, out) {
   const fruit = game_here(game).fruit;
-  for (let i = 0; i < fruit.n; i++) {
+  for (let i = 0; i < fruit.count; i++) {
     if (fruit.put[i] === 1 || left_sees(game, lv, fruit.x[i], fruit.y[i])) left_item(game, out, LEFT_FRUIT, fruit.x[i], fruit.y[i]);
   }
 }

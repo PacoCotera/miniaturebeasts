@@ -108,7 +108,7 @@ test('End seals the hold into a crate and empties it; nothing explored seals not
   assert.equal(end_run(g, w), END_NOTHING);
   assert.equal(g.phase, PHASE_SEALED);
   assert.equal(g.report.kind, REP_WAITED);
-  assert.equal(g.bay.n, 0);
+  assert.equal(g.bay.count, 0);
   assert.equal(g.hold.mat[1], 4);
   assert.equal(g.exp_n, 1);
 
@@ -127,7 +127,7 @@ test('End seals the hold into a crate and empties it; nothing explored seals not
   assert.equal(c.g.report.kind, REP_SEALED);
   assert.equal(c.g.report.sealed, 0);
   assert.equal(c.g.report.pods, 1);
-  assert.equal(c.g.bay.n, 1);
+  assert.equal(c.g.bay.count, 1);
   assert.equal(c.g.bay.mat[1], 4);
   assert.equal(c.g.bay.pod_n[0], 1);
   assert.equal(c.g.hold.pod_n, 0);
@@ -139,7 +139,7 @@ test('End seals the hold into a crate and empties it; nothing explored seals not
   hold_set_mat(d.g.hold, 0, 2);
   end_run(d.g, d.w);
   assert.equal(d.g.report.kind, REP_KEPT);
-  assert.equal(d.g.bay.n, 3);
+  assert.equal(d.g.bay.count, 3);
   assert.equal(d.g.hold.mat[0], 2);
 });
 
@@ -183,7 +183,7 @@ test('a dark Probe\'s End is the break: nothing sealed, the hold emptied (sample
   assert.equal(end_seals(a.g), 0);
   end_run(a.g, a.w);
   assert.equal(a.g.report.kind, REP_BREAK);
-  assert.equal(a.g.bay.n, 0);
+  assert.equal(a.g.bay.count, 0);
   assert.equal(a.g.hold.sample_n, 0);
   assert.equal(a.g.dock.shield, 0);
   assert.equal(a.g.dock.broken, 1);

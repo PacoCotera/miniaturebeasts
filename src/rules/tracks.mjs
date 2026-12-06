@@ -14,7 +14,7 @@ export const TRACKS_MIN = 3;   // creatures in a cell that leave tracks
 export function tracks_kinds(roster, cell) {
   let count = 0;
   let kinds = 0;
-  for (let i = 0; i < roster.n; i++) {
+  for (let i = 0; i < roster.count; i++) {
     if (roster.cell[i] !== cell || roster.cv[i] !== 0) continue;
     count += 1;
     kinds |= 1 << roster.sp[i];

@@ -25,6 +25,6 @@ export function conditions_fill(out, game, seed, part) {
   out.lvl = weather_level(weather, game.cell % MAP_W);
   out.dir = weather.band_on !== 0 ? weather.band_dir : 0;
   out.fog = weather_bank_near(weather, game.acts, game.cell);
-  out.fdir = out.fog !== 0 && weather.d[WD_BANK_DX] > 0 ? 1 : -1;
+  out.fdir = out.fog !== 0 && weather.values[WD_BANK_DX] > 0 ? 1 : -1;
   if (game.phase === PHASE_PLACE) out.wind = wind_at(seed, game.cell, part);
 }

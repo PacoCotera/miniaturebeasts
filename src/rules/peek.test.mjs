@@ -23,7 +23,7 @@ function field(w, h, feats) {
   }
   return level_make(p, blocked);
 }
-const marks = (out) => Array.from({ length: out.n }, (_, i) => [out.mark[i], out.x[i], out.y[i]]);
+const marks = (out) => Array.from({ length: out.count }, (_, i) => [out.mark[i], out.x[i], out.y[i]]);
 
 test('nothing is marked under the veil, and a Call shows the fruit and the pod in sight, row by row', () => {
   const lv = field(30, 30, [{ kind: FEAT_BUSH, id: 0, x: 18, y: 14 }, { kind: FEAT_BUSH, id: 1, x: 13, y: 12 }]);
@@ -32,7 +32,7 @@ test('nothing is marked under the veil, and a Call shows the fruit and the pod i
   podw_put(game_here(g).pod, 16, 13, GROUND_MEADOW, HOW_GROUND);
   const out = peek_new();
   peek_fill(out, g, lv);
-  assert.equal(out.n, 0);
+  assert.equal(out.count, 0);
   call_press(g, lv);
   peek_fill(out, g, lv);
   assert.deepEqual(marks(out), [[LOOK_MARK_FRUIT, 13, 12], [LOOK_MARK_POD, 16, 13], [LOOK_MARK_FRUIT, 18, 14]]);
@@ -57,7 +57,7 @@ test('a full cup and a charged stone under the veil are not marked: only those i
   game_set_pos(g, 15, 16);
   const out = peek_new();
   peek_fill(out, g, lv);
-  assert.equal(out.n, 0);
+  assert.equal(out.count, 0);
   call_press(g, lv);
   peek_fill(out, g, lv);
   assert.deepEqual(marks(out), [[LOOK_MARK_DEW, 13, 13]]);
@@ -71,5 +71,5 @@ test('a bush with no fruit left is not marked', () => {
   game_set_bare(g, g.slot, 0, 1);
   const out = peek_new();
   peek_fill(out, g, lv);
-  assert.equal(out.n, 0);
+  assert.equal(out.count, 0);
 });

@@ -47,7 +47,7 @@ const DETOUR_MAX = 4;         // a way round the others is taken when it is at m
 
 // Scratch, fixed as C statics would be: her doings while she is sent, and the record haunts_stand hands to stand_haunt_free.
 const DOINGS = doings_new();
-const FREE_CTX = { g: null, lv: null, self: -1 };
+const FREE_CTX = { game: null, lv: null, self: -1 };
 // An action that was no step of his: a take
 const NO_STEP = { moved: 0, gait: 0, px: 0, py: 0, turned: 0, strike: -1, reach: 0, waiting: 0, offered: OFFER_NONE };
 // What is said of each event, by EASE_EV_*; a heard step may instead be the stay's.
@@ -75,7 +75,7 @@ function doings_of(game, i, doings) {
 
 // The tile she stands at for the haunt at `site` (her own tile counts as free), or -1.
 function haunt_spot(game, lv, cw, i, site) {
-  FREE_CTX.g = game;
+  FREE_CTX.game = game;
   FREE_CTX.lv = lv;
   FREE_CTX.self = i;
   return haunts_stand(cw.sites, site, stand_haunt_free, FREE_CTX);

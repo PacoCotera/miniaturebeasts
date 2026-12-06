@@ -14,7 +14,7 @@ import { marks_check_a } from './marks.mjs';
 
 // One entry for each piece of the level's list that carries a mark: its place in the list, and the marks it carries (TAKE_ bits).
 export function takemarks_new() {
-  return { n: 0, slot: new Uint8Array(FEAT_MAX), bits: new Uint8Array(FEAT_MAX) };
+  return { count: 0, slot: new Uint8Array(FEAT_MAX), bits: new Uint8Array(FEAT_MAX) };
 }
 
 // Something on the stone at `feature` to take: a storm charge, or warmth this turn.
@@ -42,7 +42,7 @@ function piece_bits(game, lv, feature, explored) {
 
 // out: the record of takemarks_new, filled again for the place in play.
 export function takemarks_fill(out, game, lv) {
-  out.n = 0;
+  out.count = 0;
   if (lv.ground === GROUND_CAVE) return;
   const explored = game_here(game).walked;
   for (let feature = 0; feature < lv.feat_n; feature++) {
@@ -50,8 +50,8 @@ export function takemarks_fill(out, game, lv) {
     if (kind !== FEAT_STONE && kind !== FEAT_CUP && kind !== FEAT_MARK) continue;
     const bits = seen_is_seen(game, lv, lv.feat_x[feature], lv.feat_y[feature]) === 1 ? piece_bits(game, lv, feature, explored) : 0;
     if (bits === 0) continue;
-    out.slot[out.n] = feature;
-    out.bits[out.n] = bits;
-    out.n += 1;
+    out.slot[out.count] = feature;
+    out.bits[out.count] = bits;
+    out.count += 1;
   }
 }

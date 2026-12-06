@@ -14,7 +14,7 @@ import { marks_near } from './marks.mjs';
 import { stones_near_on_screen } from './stones.mjs';
 import { front_new, front_find, FRONT_STONE } from './front.mjs';
 
-const near = { x: 0, y: 0, d: 0 };   // what the module asked fills (its tile, its distance from him); only the distance is read here
+const near = { x: 0, y: 0, distance: 0 };   // what the module asked fills (its tile, its distance from him); only the distance is read here
 const faced = front_new();
 
 // The line for what is on the screen on the first walk (the reference's teachStep, its strike mark and stone lines): the nearer of an
@@ -22,11 +22,11 @@ const faced = front_new();
 // the check button is the fruit's (fruit in the hand and a tile in front that is no stone). MSG_NONE when neither is on the screen.
 export function teach_take_due(game, lv) {
   if (first_walk(game) === 0) return MSG_NONE;
-  const mark_d = marks_near(game, lv, near) === 1 ? near.d : -1;
+  const mark_d = marks_near(game, lv, near) === 1 ? near.distance : -1;
   const stone = stones_near_on_screen(game, lv, near);
   front_find(game, lv, faced);
   const fruit_is_check = game.carry !== 0 && faced.kind !== FRONT_STONE;
-  if (mark_d >= 0 && (stone === 0 || mark_d <= near.d)) return MSG_TEACH_STRIKE;
+  if (mark_d >= 0 && (stone === 0 || mark_d <= near.distance)) return MSG_TEACH_STRIKE;
   return stone === 1 && fruit_is_check === false ? MSG_TEACH_STONE : MSG_NONE;
 }
 

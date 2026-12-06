@@ -18,12 +18,12 @@ const LOOK_MARK_NONE = -1;
 
 export function peek_new() {
   const room = FEAT_MAX + WORLD_POD_MAX + PIECE_TUFT_MAX;
-  return { n: 0, mark: new Uint8Array(room), x: new Uint8Array(room), y: new Uint8Array(room) };
+  return { count: 0, mark: new Uint8Array(room), x: new Uint8Array(room), y: new Uint8Array(room) };
 }
 
 // One thing at (x, y), put in among the others by its row: after those on the same row or above (the reference's sort is stable).
 function peek_add(out, mark, x, y) {
-  let at = out.n;
+  let at = out.count;
   while (at > 0 && out.y[at - 1] > y) {
     out.mark[at] = out.mark[at - 1];
     out.x[at] = out.x[at - 1];
@@ -33,7 +33,7 @@ function peek_add(out, mark, x, y) {
   out.mark[at] = mark;
   out.x[at] = x;
   out.y[at] = y;
-  out.n += 1;
+  out.count += 1;
 }
 
 // Is tile (x, y) one a thing to take on it is marked on: in sight, and where the explorer could reach
@@ -79,8 +79,8 @@ function tufts_add(out, game, lv) {
 // the tufts; a row's order is that order.
 export function peek_fill(out, game, lv) {
   const pl = game_here(game);
-  out.n = 0;
-  for (let i = 0; i < pl.pod.n; i++) {
+  out.count = 0;
+  for (let i = 0; i < pl.pod.count; i++) {
     if (pl.pod.hid[i] === 0 && peek_sees(game, lv, pl.pod.x[i], pl.pod.y[i])) peek_add(out, LOOK_MARK_POD, pl.pod.x[i], pl.pod.y[i]);
   }
   for (let feature = 0; feature < lv.feat_n; feature++) {

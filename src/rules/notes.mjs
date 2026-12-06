@@ -19,7 +19,7 @@ export function notes_begin(game) {
   for (let i = 0; i < game.held_n; i++) {
     const age = game.held_age[i] + 1;
     if (age <= NOTE_HOLD_PRESSES) game_note_add(game, {
-      kind: game.held_kind[i], a: game.held_a[i], b: game.held_b[i], pri: game.held_pri[i], age,
+      kind: game.held_kind[i], first: game.held_a[i], second: game.held_b[i], pri: game.held_pri[i], age,
     });
   }
 }
@@ -57,7 +57,7 @@ const order = new Uint8Array(16);
 // Keeps note `note` waiting for the next press.
 function note_hold(game, note) {
   game_held_set(game, {
-    kind: game.note_kind[note], a: game.note_a[note], b: game.note_b[note], pri: game.note_pri[note], age: game.note_age[note],
+    kind: game.note_kind[note], first: game.note_a[note], second: game.note_b[note], pri: game.note_pri[note], age: game.note_age[note],
   });
 }
 
@@ -116,7 +116,7 @@ export function notes_end(game) {
   const own_b = game.msg_b;
   game_held_clear(game);   // what waited is in the list now; what still waits after this press is set again below
   if (own_kind !== MSG_NONE && sign_row(own_kind) < 0) game_note_add(game, {
-    kind: own_kind, a: own_a, b: own_b, pri: NOTE_PRI_PLAIN, age: 0,
+    kind: own_kind, first: own_a, second: own_b, pri: NOTE_PRI_PLAIN, age: 0,
   });
   const plain_n = notes_order(game, order);
   const row = sign_pick(game, own_kind);

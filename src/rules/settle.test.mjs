@@ -24,7 +24,7 @@ const FAR = 14;
 function quiet(sp, apart = FAR) {
   const play = scene(24, 11);
   const i = wild(play, { id: 40, sp, x: play.g.x + apart, y: play.g.y });
-  play.g.roster.n = 1;
+  play.g.roster.count = 1;
   play.g.roster.id[0] = 40;
   return { ...play, i };
 }

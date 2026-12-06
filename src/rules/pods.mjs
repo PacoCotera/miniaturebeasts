@@ -51,7 +51,7 @@ function pods_settle_names(game) {
   const bay = game.bay;
   const no = game.night.name_no;
   for (let i = 0; i < hold.pod_n; i++) if (hold.pod_loika[i] !== NO_LOIKA) hold_pod_set_name(hold, i, no[hold.pod_loika[i]]);
-  for (let crate = 0; crate < bay.n; crate++) {
+  for (let crate = 0; crate < bay.count; crate++) {
     for (let i = 0; i < bay.pod_n[crate]; i++) {
       const at = crate * POD_MAX + i;
       if (bay.pod_loika[at] !== NO_LOIKA) bay_pod_set_name(bay, at, no[bay.pod_loika[at]]);
@@ -59,7 +59,7 @@ function pods_settle_names(game) {
   }
   for (let cell = 0; cell < MAP_CELLS; cell++) {
     const pods = game.place[cell].pod;
-    for (let i = 0; i < pods.n; i++) if (pods.loika[i] !== NO_LOIKA) podw_set_name(pods, i, no[pods.loika[i]]);
+    for (let i = 0; i < pods.count; i++) if (pods.loika[i] !== NO_LOIKA) podw_set_name(pods, i, no[pods.loika[i]]);
   }
 }
 
@@ -94,7 +94,7 @@ function settle_crate(bay, crate, seed) {
 export function pods_settle(game) {
   pods_settle_names(game);
   settle_hold(game, game.trip.seed);
-  for (let crate = 0; crate < game.bay.n; crate++) settle_crate(game.bay, crate, game.trip.seed);
+  for (let crate = 0; crate < game.bay.count; crate++) settle_crate(game.bay, crate, game.trip.seed);
 }
 
 // The pod in sight on tile (x, y) as its place in the list, or -1 (a hidden pod is nothing to act on).
@@ -122,7 +122,7 @@ function slab_hash(seed, cell, feat) {
 // modulo their count; with none there, among the region's kinds, the one at hash(seed, 'slab', key) modulo their count.
 export function pods_slab_kind(roster, seed, cell, feat) {
   let here = 0;
-  for (let i = 0; i < roster.n; i++) if (roster.cell[i] === cell && roster.cv[i] === 0) here += 1;
+  for (let i = 0; i < roster.count; i++) if (roster.cell[i] === cell && roster.cv[i] === 0) here += 1;
   if (here === 0) return REGION_KINDS_HOME[slab_hash(seed, cell, -1) % REGION_KINDS_HOME_N];
   let pick = slab_hash(seed, cell, feat) % here;
   for (let i = 0; ; i++) {
@@ -138,7 +138,7 @@ export function pods_put_slab(game, lv, slot) {
   const pods = game_here(game).pod;
   podw_put(pods, lv.feat_x[slot], lv.feat_y[slot], lv.ground, HOW_SLAB);
   const slab_kind = pods_slab_kind(game.roster, game.trip.seed, game.cell, lv.feat_id[slot]);
-  podw_set_id(pods, pods.n - 1, { sp: slab_kind, idk: IDK_SLAB, ida: game.cell, idb: lv.feat_id[slot], name: 0, gs: GS_NONE });
+  podw_set_id(pods, pods.count - 1, { sp: slab_kind, idk: IDK_SLAB, ida: game.cell, idb: lv.feat_id[slot], name: 0, gs: GS_NONE });
 }
 
 // The pod at place `at` of the ground list goes into the case after the others, taken in this expedition and in this place; its genome seed
@@ -179,7 +179,7 @@ export function pods_take(game, at) {
 // A Call that shows a pod outlines it until it is taken: every pod in sight on a lifted tile (a hidden one is not in sight).
 export function pods_call_mark(game, lv) {
   const pl = game_here(game);
-  for (let i = 0; i < pl.pod.n; i++) {
+  for (let i = 0; i < pl.pod.count; i++) {
     if (pl.pod.hid[i] === 0 && seen_is_seen(game, lv, pl.pod.x[i], pl.pod.y[i])) podw_set_out(pl.pod, i);
   }
 }
@@ -190,7 +190,7 @@ export function pods_call_mark(game, lv) {
 export function pods_call_find(pl, cx, cy, radius) {
   const limit = radius * radius + radius;
   let found = 0;
-  for (let i = 0; i < pl.pod.n; i++) {
+  for (let i = 0; i < pl.pod.count; i++) {
     if (pl.pod.hid[i] === 0) continue;
     const dx = pl.pod.x[i] - cx;
     const dy = pl.pod.y[i] - cy;

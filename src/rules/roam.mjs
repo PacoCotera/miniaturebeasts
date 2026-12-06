@@ -66,6 +66,6 @@ function roam_one(roam, realm, st, news, i) {
 // `news`. Returns how many moved to another cell.
 export function roam_turn(roam, realm, st, news) {
   let moved = 0;
-  for (let i = 0; i < roam.n; i++) moved += roam_one(roam, realm, st, news, i);
+  for (let i = 0; i < roam.count; i++) moved += roam_one(roam, realm, st, news, i);
   return moved;
 }

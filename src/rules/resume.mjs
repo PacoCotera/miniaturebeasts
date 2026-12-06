@@ -23,7 +23,7 @@ import { dark_open } from './dark.mjs';
 function make_old_places(game, world) {
   const cell = game.cell;
   const slot = game.slot;
-  for (let k = 0; k < world.n; k++) {
+  for (let k = 0; k < world.count; k++) {
     const place = world.cell[k];
     if (!game.place[place].cr_live || !world.lv[place].cw) continue;
     game_set_cell(game, place, place);

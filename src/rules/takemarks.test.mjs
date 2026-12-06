@@ -29,8 +29,8 @@ function field(veiled) {
   return { g, lv };
 }
 
-const marks = (out) => Array.from(out.bits.subarray(0, out.n));
-const slots = (out) => Array.from(out.slot.subarray(0, out.n));
+const marks = (out) => Array.from(out.bits.subarray(0, out.count));
+const slots = (out) => Array.from(out.slot.subarray(0, out.count));
 
 test('a charged stone has its bolt and an unread mark its glint at once; the stone\'s glint waits until the place is explored', () => {
   const { g, lv } = field(false);
@@ -48,5 +48,5 @@ test('a stone and a mark under the veil have no bolt and no glint, however explo
   game_set_walked(g, 1);
   const out = takemarks_new();
   takemarks_fill(out, g, lv);
-  assert.equal(out.n, 0);
+  assert.equal(out.count, 0);
 });

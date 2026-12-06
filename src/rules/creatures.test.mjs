@@ -73,7 +73,7 @@ function place_world() {
 test('the place offers the reference\'s 58 sites, in its order, and each Loika the reference\'s doings and haunts', () => {
   const lv = place_world();
   sites_walkable(lv.cw, lv);
-  assert.equal(lv.cw.sites.n, 58);
+  assert.equal(lv.cw.sites.count, 58);
   const at = (s) => [lv.cw.sites.x[s], lv.cw.sites.y[s]];
   const d = doings_new();
   haunts_doings(1, 8, d);
@@ -81,7 +81,7 @@ test('the place offers the reference\'s 58 sites, in its order, and each Loika t
   const hs = new Int16Array(SLOT_N);
   assert.ok(haunts_on(d, lv.cw.sites, 0, hs));
   assert.deepEqual([hs[SLOT_WATER], hs[SLOT_GRASS], hs[SLOT_THIRD], hs[SLOT_BED]].map(at), [[19, 24], [1, 20], [11, 12], [16, 2]]);
-  assert.equal(lv.cw.sites.k[hs[SLOT_WATER]], SITE_REED);
+  assert.equal(lv.cw.sites.kind[hs[SLOT_WATER]], SITE_REED);
   assert.ok(haunts_apart(lv.cw.sites, hs));
   haunts_doings(1, 9, d);
   assert.deepEqual([d.wary, d.drive, d.late], [0, 60, 50]);
@@ -101,7 +101,7 @@ test('every night draws her haunts again from the same seed: three apart, and th
       assert.ok(haunts_on(d, lv.cw.sites, night, a));
       assert.ok(haunts_on(d, lv.cw.sites, night, b));
       assert.deepEqual(Array.from(a), Array.from(b));
-      for (let s = 0; s < SLOT_N; s++) assert.ok(a[s] >= 0 && a[s] < lv.cw.sites.n);
+      for (let s = 0; s < SLOT_N; s++) assert.ok(a[s] >= 0 && a[s] < lv.cw.sites.count);
     }
   }
 });
@@ -185,8 +185,8 @@ test('a Loika walks round another that stands in her way, and waits when there i
   p.spawn_y = 2;
   const lv = level_make(p, Uint8Array.from([0, 1]));
   lv.cw = { seed: 1, sites: sites_new(), field_n: 0, field_key: new Int16Array(40), field: [], shut: new Uint8Array(w * h), scratch: new Int16Array(w * h), loika_n: 0, loika_id: new Int16Array(12) };
-  lv.cw.sites.n = 1;
-  lv.cw.sites.k[0] = SITE_REED;
+  lv.cw.sites.count = 1;
+  lv.cw.sites.kind[0] = SITE_REED;
   lv.cw.sites.x[0] = 10;
   lv.cw.sites.y[0] = 2;
   const g = game_new();
@@ -207,8 +207,8 @@ test('a place an old save lists holds exactly its list: none made, none left out
   const lv = place_world();
   const g = game_new();
   game_set_cell(g, 29, 29);
-  game_cr_token(g, 29, cr_spec({ id: 9, x: 3, y: 5, st: ST_APPROACH, t: 2, face: -1, gone: 1 }));
-  game_cr_token(g, 29, cr_spec({ id: 77, x: 4, y: 5, st: ST_ALERT, t: 1, hide: 3 }));   // an id the realm does not name: she is the save's, so she stays
+  game_cr_token(g, 29, cr_spec({ id: 9, x: 3, y: 5, st: ST_APPROACH, timer: 2, face: -1, gone: 1 }));
+  game_cr_token(g, 29, cr_spec({ id: 77, x: 4, y: 5, st: ST_ALERT, timer: 1, hide: 3 }));   // an id the realm does not name: she is the save's, so she stays
   assert.equal(game_here(g).cr_live, 1);
   assert.equal(game_here(g).cr_made, 0);
   spawn_arrive(g, lv);
@@ -281,8 +281,8 @@ function press_scene(px, spent, bed) {
     seed: 1, sites: sites_new(), field_n: 0, field_key: new Int16Array(40), field: [], shut: plain(), scratch: new Int16Array(w * h),
     loika_n: 0, loika_id: new Int16Array(12),
   };
-  lv.cw.sites.n = 1;
-  lv.cw.sites.k[0] = SITE_REED;
+  lv.cw.sites.count = 1;
+  lv.cw.sites.kind[0] = SITE_REED;
   lv.cw.sites.x[0] = 5;
   lv.cw.sites.y[0] = 5;
   const g = game_new();

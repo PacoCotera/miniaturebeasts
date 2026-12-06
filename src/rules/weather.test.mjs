@@ -30,16 +30,16 @@ test('set-out: the band three columns upwind of the anchor, the first expedition
   const g = game_new();
   g.exp_n = 2;
   weather_band_lay(g, 5 * 16 + 10);        // column 10, east half: from the west moving east
-  assert.equal(g.weather.d[0], 4);
+  assert.equal(g.weather.values[0], 4);
   assert.equal(g.weather.band_dir, 1);
   weather_band_lay(g, 5 * 16 + 3);         // column 3: from the east moving west
-  assert.equal(g.weather.d[0], 7);
+  assert.equal(g.weather.values[0], 7);
   assert.equal(g.weather.band_dir, -1);
   g.exp_n = 1;
   weather_band_lay(g, 5 * 16 + 10);
-  assert.equal(g.weather.d[0], 2);
+  assert.equal(g.weather.values[0], 2);
   weather_band_lay(g, 5 * 16 + 3);
-  assert.equal(g.weather.d[0], 9);
+  assert.equal(g.weather.values[0], 9);
   assert.equal(g.weather.had, 1);
 });
 
@@ -49,10 +49,10 @@ test('set-out: the bank comes from the expedition stream in the reference order,
   weather_set_out(g, 7, 99);
   assert.equal(g.weather.band_dir, -1);    // the anchor's column 2
   assert.equal(g.weather.bank_on, 1);      // seed 7, expedition 1: the first draw 0.4425 is under 0.45 (the recorded draws above)
-  assert.equal(g.weather.d[1], 2.5);
-  assert.equal(g.weather.d[2], 12.5);
-  assert.equal(g.weather.d[3], (0.3568523288704455 - 0.5) * 0.16);
-  assert.equal(g.weather.d[4], (0.08095014747232199 - 0.5) * 0.16);
+  assert.equal(g.weather.values[1], 2.5);
+  assert.equal(g.weather.values[2], 12.5);
+  assert.equal(g.weather.values[3], (0.3568523288704455 - 0.5) * 0.16);
+  assert.equal(g.weather.values[4], (0.08095014747232199 - 0.5) * 0.16);
   assert.equal(g.weather.bank_at, 25);
 });
 
@@ -62,7 +62,7 @@ test('one action: a crawl while the band covers the Probe, the trip flag, the cl
   weather_band_set(g.weather, 4, 1, 0);
   g.acts = 1;
   weather_act(g, 7, 10);
-  assert.equal(g.weather.d[0], 4.24);
+  assert.equal(g.weather.values[0], 4.24);
   assert.equal(g.weather.band_t, 10);
   assert.equal(g.weather.trip, 1);
   game_set_cell(g, 5 * 16 + 14, 0);
@@ -71,7 +71,7 @@ test('one action: a crawl while the band covers the Probe, the trip flag, the cl
   weather_band_set(g2.weather, 4, 1, 0);
   g2.acts = 1;
   weather_act(g2, 7, 10);
-  assert.equal(g2.weather.d[0], 4.3);
+  assert.equal(g2.weather.values[0], 4.3);
   assert.equal(g2.weather.trip, 0);
 });
 
@@ -86,7 +86,7 @@ test('the band moves by light: a step in a place a tenth of a crossing, and a be
     beats += g.weather.beat;
   }
   assert.equal(beats, 10);
-  assert.ok(Math.abs(g.weather.d[0] - 6.4) < 1e-9);
+  assert.ok(Math.abs(g.weather.values[0] - 6.4) < 1e-9);
   assert.equal(g.weather.band_t, 80);
 });
 
@@ -126,11 +126,11 @@ test('the bank drifts only once started, kept inside the map', () => {
   weather_bank_set(g.weather, { x: 14.9, y: 1.05, dx: 0.5, dy: -0.5, at: 10 });
   g.acts = 9;
   weather_act(g, 7, 1);
-  assert.equal(g.weather.d[1], 14.9);
+  assert.equal(g.weather.values[1], 14.9);
   g.acts = 10;
   weather_act(g, 7, 1);
-  assert.equal(g.weather.d[1], 15);
-  assert.equal(g.weather.d[2], 1);
+  assert.equal(g.weather.values[1], 15);
+  assert.equal(g.weather.values[2], 1);
 });
 
 test('day_spend counts the action once and moves the weather', () => {
@@ -178,6 +178,6 @@ test('the start map\'s picture lies where its words say: the preview band covers
   g.weather.anchor = 5 * 16 + 10;
   weather_band_preview(g, 1, first, band);
   weather_band_lay(g, g.weather.anchor);   // what set-out lays from the same anchor
-  assert.equal(band.x, g.weather.d[0]);
+  assert.equal(band.x, g.weather.values[0]);
   assert.equal(band.dir, g.weather.band_dir);
 });

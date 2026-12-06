@@ -36,7 +36,7 @@ function tile_taken(game, lv, x, y, on_map) {
 }
 
 function pod_or_loika_at(pl, x, y) {
-  for (let i = 0; i < pl.pod.n; i++) if (pl.pod.x[i] === x && pl.pod.y[i] === y) return 1;
+  for (let i = 0; i < pl.pod.count; i++) if (pl.pod.x[i] === x && pl.pod.y[i] === y) return 1;
   for (let i = 0; i < pl.cr_n; i++) if (pl.cr_x[i] === x && pl.cr_y[i] === y) return 1;
   return 0;
 }
@@ -72,19 +72,19 @@ function pods_fall(game, lv, on_map) {
   const width = lv.grid.w;
   const st = dice_stream_new(dice_draw_isii(game.trip.seed, 'drop', game.exp_n, game.acts));
   let fell = 0;
-  for (let k = 0; k < hold.pod_n && pods.n < WORLD_POD_MAX; k++) {
+  for (let k = 0; k < hold.pod_n && pods.count < WORLD_POD_MAX; k++) {
     // the pods that fell already hold their tiles, so this is the list with theirs spliced out
     const free_count = free_tiles(game, lv, on_map, -1);
     const at = free_count > 0 ? free_tiles(game, lv, on_map, dice_stream_below(st, free_count)) : lv.grid.spawn_y * width + lv.grid.spawn_x;
     podw_put_her(pods, at % width, (at / width) | 0, {
       ground: hold.pod_ground[k], how: hold.pod_how[k], loika: hold.pod_loika[k], bx: hold.pod_bx[k], by: hold.pod_by[k],
     });
-    podw_set_id(pods, pods.n - 1, {
+    podw_set_id(pods, pods.count - 1, {
       sp: hold.pod_sp[k], idk: hold.pod_idk[k], ida: hold.pod_ida[k], idb: hold.pod_idb[k], name: hold.pod_name[k], gs: hold.pod_gs[k],
     });
-    podw_set_buried(pods, pods.n - 1, 0, hold.pod_bur[k]);
-    podw_set_out(pods, pods.n - 1);
-    if (hold.pod_loika[k] !== NO_LOIKA) podw_set_night(pods, pods.n - 1, game.days);
+    podw_set_buried(pods, pods.count - 1, 0, hold.pod_bur[k]);
+    podw_set_out(pods, pods.count - 1);
+    if (hold.pod_loika[k] !== NO_LOIKA) podw_set_night(pods, pods.count - 1, game.days);
     fell += 1;
   }
   return fell;
@@ -110,7 +110,7 @@ function dark_go(game, lv, on_map, plain) {
 // view and a save's opening, which have no notes, set the line itself.
 function say(game, kind, pri, plain) {
   if (plain !== 0) { game_set_msg(game, kind, 0, 0); return; }
-  game_note_add(game, { kind, a: 0, b: 0, pri, age: 0 });
+  game_note_add(game, { kind, first: 0, second: 0, pri, age: 0 });
 }
 
 // No plates left: an expedition's Shield (the tier's most, set at the set-out) that is empty. A game never set out has no Shield

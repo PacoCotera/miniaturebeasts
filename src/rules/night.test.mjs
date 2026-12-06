@@ -127,7 +127,7 @@ test('dusk on a fed day names her; at nightfall her token gives way to her pod o
   day_night_close(g, lv, PART_DUSK);
   assert.equal(game_here(g).cr_n, before - 1);
   assert.equal(night_asleep(g, id), 1);
-  assert.equal(game_here(g).pod.n, 1);
+  assert.equal(game_here(g).pod.count, 1);
   assert.deepEqual([game_here(g).pod.x[0], game_here(g).pod.y[0], game_here(g).pod.how[0], game_here(g).pod.loika[0], game_here(g).pod.bx[0], game_here(g).pod.by[0]], [x, y, HOW_NIGHT, id, x, y]);
   assert.equal(g.note_kind[g.note_n - 1], MSG_NIGHT_FED);
 });
@@ -148,7 +148,7 @@ test('taking her up: the first press opens the confirm and spends nothing, the s
   assert.equal(g.night.confirm, -1);
   night_her_confirm(g, 0);
   assert.equal(night_her_confirm(g, 0), 1);
-  assert.equal(game_here(g).pod.n, 1);
+  assert.equal(game_here(g).pod.count, 1);
   assert.deepEqual([g.hold.pod_how[0], g.hold.pod_loika[0], g.hold.pod_bx[0], g.hold.pod_by[0]], [HOW_NIGHT, 8, 6, 5]);
   assert.equal(night_asleep(g, 8), 1);
 });
@@ -170,7 +170,7 @@ test('the case holds two sleepers; a third pod of any kind finds no cradle', () 
   assert.equal(night_her_check(g), CHECK_NONE);
   assert.equal(night_her_confirm(g, 0), 0);
   assert.equal(g.hold.pod_n, 2);
-  assert.equal(pods.n, 1);
+  assert.equal(pods.count, 1);
 });
 
 test('a sleeper and a plain pod share the cradles', () => {
@@ -229,7 +229,7 @@ test('nightfall closes a fed Loika of a place he is not in, at her bed there, wi
   pl.cr_n = 0;
   const notes = g.note_n;
   night_fall_elsewhere(g, { lv: Object.assign(new Array(MAP_CELLS).fill(null), { 7: lv }) });
-  assert.deepEqual([there.pod.n, there.pod.x[0], there.pod.y[0], there.pod.loika[0]], [1, 9, 9, id]);
+  assert.deepEqual([there.pod.count, there.pod.x[0], there.pod.y[0], there.pod.loika[0]], [1, 9, 9, id]);
   assert.equal(g.note_n, notes);
   assert.equal(night_asleep(g, ease_up), 0);
 });
@@ -254,11 +254,11 @@ test('a fed Loika whose ease is up at nightfall is not closed into her pod: only
   fed(g, id);
   game_cr_ease_set(g, i, 1, 0);
   night_fall(g, lv, 50);
-  assert.equal(game_here(g).pod.n, 0);
+  assert.equal(game_here(g).pod.count, 0);
   assert.equal(game_here(g).cr_n, 4);
   game_cr_ease_set(g, i, 0, 0);
   night_fall(g, lv, 50);
-  assert.equal(game_here(g).pod.n, 1);
+  assert.equal(game_here(g).pod.count, 1);
 });
 
 test('the start of morning: her pod opens and she stands on its tile; one moved off her bed says so; first light leaves it shut', () => {
@@ -272,13 +272,13 @@ test('the start of morning: her pod opens and she stands on its tile; one moved 
   game_light_spend(g, DAY_LIGHT - g.spent - 1);
   day_spend(g, lv, 1);
   assert.equal(g.days, 1);
-  assert.equal(game_here(g).pod.n, 1, 'the day turned, the dawn is not morning: her pod is shut');
+  assert.equal(game_here(g).pod.count, 1, 'the day turned, the dawn is not morning: her pod is shut');
   game_light_spend(g, PART_FROM[PART_MORNING] - g.spent - 2);
   day_spend(g, lv, 1);
-  assert.equal(game_here(g).pod.n, 1, 'the last light of the dawn');
+  assert.equal(game_here(g).pod.count, 1, 'the last light of the dawn');
   day_spend(g, lv, 1);
   assert.equal(g.spent, PART_FROM[PART_MORNING]);
-  assert.equal(game_here(g).pod.n, 0);
+  assert.equal(game_here(g).pod.count, 0);
   assert.equal(g.night.fed_n, 0);                      // nobody is fed in the new day
   const j = (() => { for (let k = 0; k < game_here(g).cr_n; k++) if (game_here(g).cr_id[k] === id) return k; return -1; })();
   assert.equal(j >= 0, true);
@@ -286,7 +286,7 @@ test('the start of morning: her pod opens and she stands on its tile; one moved 
   for (let k = 0; k < g.note_n; k++) if (g.note_kind[k] === MSG_WOKE_SET) said = 1;
   assert.equal(said, 1);
   night_wake(g, lv, 1);                                // nothing left to open
-  assert.equal(game_here(g).pod.n, 0);
+  assert.equal(game_here(g).pod.count, 0);
 });
 
 test('a pod that lay in a place through a night he was away opens when he comes back, with no line; the same night it stays shut', () => {
@@ -294,14 +294,14 @@ test('a pod that lay in a place through a night he was away opens when he comes 
   game_here(g).cr_n = 0;                                          // arrives in an empty place: nobody of hers is in its list
   podw_put_her(game_here(g).pod, 6, 5, { ground: 0, how: HOW_NIGHT, loika: 8, bx: 6, by: 5 });
   turn_arrive(g, lv, g.slot);
-  assert.equal(game_here(g).pod.n, 1);                            // the night it closed in is not over: she sleeps on
+  assert.equal(game_here(g).pod.count, 1);                            // the night it closed in is not over: she sleeps on
   game_light_spend(g, 0);
   g.days = 1;                                          // a night has passed while he was elsewhere
   turn_arrive(g, lv, g.slot);
-  assert.equal(game_here(g).pod.n, 1);                            // he comes in at the dawn: her pod is shut till morning
+  assert.equal(game_here(g).pod.count, 1);                            // he comes in at the dawn: her pod is shut till morning
   game_light_spend(g, PART_FROM[PART_MORNING]);
   turn_arrive(g, lv, g.slot);
-  assert.equal(game_here(g).pod.n, 0);
+  assert.equal(game_here(g).pod.count, 0);
   assert.equal(game_here(g).cr_n, 1);
   assert.deepEqual([game_here(g).cr_id[0], game_here(g).cr_x[0], game_here(g).cr_y[0]], [8, 6, 5]);
   assert.equal(g.note_n, 0);
@@ -371,7 +371,7 @@ test('the action that crosses into night: her step to her bed comes first, then 
   press_action(g, lv, ACT_LEFT);
   assert.equal(g.spent, PART_FROM[PART_NIGHT]);
   assert.equal(night_asleep(g, id), 1);
-  assert.equal(pl.pod.n, 1);
+  assert.equal(pl.pod.count, 1);
   assert.deepEqual([pl.pod.x[0], pl.pod.y[0]], bed);
 });
 

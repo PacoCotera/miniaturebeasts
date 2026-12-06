@@ -174,11 +174,11 @@ test('water next door with no way across is lifted and shown on the map but does
 test('a louder note of the day outranks the message, a plain one does not', () => {
   const r = realm();
   const loud = stand_at(r, 23, 10);
-  game_note_add(loud, { kind: 1, a: 0, b: 0, pri: NOTE_PRI_DAY, age: 0 });
+  game_note_add(loud, { kind: 1, first: 0, second: 0, pri: NOTE_PRI_DAY, age: 0 });
   assert.equal(call_next_door(loud, world(r), 7), 1, 'the round still reached next door');
   assert.equal(loud.msg_kind, 0, 'but the dusk line stands');
   const plain = stand_at(r, 23, 10);
-  game_note_add(plain, { kind: 1, a: 0, b: 0, pri: NOTE_PRI_PLAIN, age: 0 });
+  game_note_add(plain, { kind: 1, first: 0, second: 0, pri: NOTE_PRI_PLAIN, age: 0 });
   call_next_door(plain, world(r), 7);
   assert.equal(plain.msg_kind, MSG_NEXT_DOOR);
 });

@@ -50,7 +50,7 @@ test('a creature with nowhere to go stays where it is and still watches in the e
 
 test('a creature from an older save, with no count of tiles, runs two actions of two then one by its timer', () => {
   const s = scene(20, 11);
-  const i = wild(s, { id: 40, sp: UNTUVA, x: s.g.x + 1, y: s.g.y, st: ST_FLEE, t: 2, fl: NO_FLIGHT });
+  const i = wild(s, { id: 40, sp: UNTUVA, x: s.g.x + 1, y: s.g.y, st: ST_FLEE, timer: 2, fl: NO_FLIGHT });
   flight_act(s.g, s.lv, i);
   assert.deepEqual([s.pl.cr_x[i], s.pl.cr_st[i], s.pl.cr_t[i], s.pl.cr_fl[i]], [s.g.x + 3, ST_FLEE, 1, NO_FLIGHT]);
   flight_act(s.g, s.lv, i);

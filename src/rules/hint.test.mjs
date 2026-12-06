@@ -17,8 +17,8 @@ function scene(spent) {
   game_light_spend(g, spent);
   const i = game_cr_add(g, cr_spec({ id: 8, x: 5, y: 5, drive: 60 }));
   const sites = sites_new();
-  sites.n = 6;
-  sites.k.set([SITE_REED, SITE_SHORE, SITE_SWEEP, SITE_GROVE, SITE_OUTCROP, SITE_LAND]);
+  sites.count = 6;
+  sites.kind.set([SITE_REED, SITE_SHORE, SITE_SWEEP, SITE_GROVE, SITE_OUTCROP, SITE_LAND]);
   const hs = [0, 2, 3, 4];
   for (let s = 0; s < SLOT_N; s++) game_cr_haunts(g, i, s, hs[s]);
   return { g, lv: { cw: { sites } }, i };

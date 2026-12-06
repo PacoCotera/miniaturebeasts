@@ -41,8 +41,8 @@ function place_of(file) {
 // A site list made by hand: [kind, x, y, hollow] in the list's order, ids in that order.
 function sites_of(rows) {
   const s = sites_new();
-  rows.forEach(([k, x, y, hollow], i) => { s.k[i] = k; s.x[i] = x; s.y[i] = y; s.hollow[i] = hollow || 0; s.id[i] = i; });
-  s.n = rows.length;
+  rows.forEach(([k, x, y, hollow], i) => { s.kind[i] = k; s.x[i] = x; s.y[i] = y; s.hollow[i] = hollow || 0; s.id[i] = i; });
+  s.count = rows.length;
   return s;
 }
 
@@ -92,14 +92,14 @@ test('doings: wary and late flags read the thresholds (50 percent) and no other'
 
 test('(from creatures.test.mjs) the place of seed 1 cell 29 offers the reference\'s 58 sites, and Loikas 8 and 9 the reference\'s haunts, apart from each other', () => {
   const lv = place_of('g7-45-41.json');
-  assert.equal(lv.cw.sites.n, 58);
+  assert.equal(lv.cw.sites.count, 58);
   const at = (s) => [lv.cw.sites.x[s], lv.cw.sites.y[s]];
   const d = doings_new();
   haunts_doings(1, 8, d);
   const hs = new Int16Array(SLOT_N);
   assert.ok(haunts_on(d, lv.cw.sites, 0, hs));
   assert.deepEqual([hs[SLOT_WATER], hs[SLOT_GRASS], hs[SLOT_THIRD], hs[SLOT_BED]].map(at), [[19, 24], [1, 20], [11, 12], [16, 2]]);
-  assert.equal(lv.cw.sites.k[hs[SLOT_WATER]], SITE_REED);
+  assert.equal(lv.cw.sites.kind[hs[SLOT_WATER]], SITE_REED);
   assert.ok(haunts_apart(lv.cw.sites, hs));
   haunts_doings(1, 9, d);
   assert.ok(haunts_on(d, lv.cw.sites, 0, hs));
@@ -117,7 +117,7 @@ test('(from creatures.test.mjs) every night draws her haunts again from the same
       assert.ok(haunts_on(d, lv.cw.sites, night, a));
       assert.ok(haunts_on(d, lv.cw.sites, night, b));
       assert.deepEqual(Array.from(a), Array.from(b));
-      for (let s = 0; s < SLOT_N; s++) assert.ok(a[s] >= 0 && a[s] < lv.cw.sites.n);
+      for (let s = 0; s < SLOT_N; s++) assert.ok(a[s] >= 0 && a[s] < lv.cw.sites.count);
     }
   }
 });
@@ -213,7 +213,7 @@ test('haunts_night changes at most two of the three haunts and the bed now and t
       for (let s = SLOT_WATER; s <= SLOT_THIRD; s++) if (hs[s] !== before[s]) changed += 1;
       assert.ok(changed <= 2, 'Loika ' + id + ' night ' + night);
       moved += changed;
-      for (let s = 0; s < SLOT_N; s++) assert.ok(hs[s] >= 0 && hs[s] < sites.n);
+      for (let s = 0; s < SLOT_N; s++) assert.ok(hs[s] >= 0 && hs[s] < sites.count);
     }
   }
   assert.ok(moved > 0, 'over twelve nights some haunt moves');
@@ -256,11 +256,11 @@ test('haunts_first: the grass slot takes a sweep, the third a grove, a wary one 
     const wary = new Int16Array(SLOT_N);
     haunts_first({ seed: 1, id: id, wary: 0, drive: 100, late: 0 }, sites, bold);
     haunts_first({ seed: 1, id: id, wary: 100, drive: 100, late: 0 }, sites, wary);
-    assert.equal(sites.k[bold[SLOT_WATER]], SITE_REED);
-    assert.equal(sites.k[bold[SLOT_GRASS]], SITE_SWEEP);
-    assert.equal(sites.k[bold[SLOT_THIRD]], SITE_GROVE);
-    assert.equal(sites.k[wary[SLOT_THIRD]], SITE_OUTCROP);
-    assert.ok(sites.k[bold[SLOT_BED]] === SITE_GROVE || sites.k[bold[SLOT_BED]] === SITE_SWEEP);
+    assert.equal(sites.kind[bold[SLOT_WATER]], SITE_REED);
+    assert.equal(sites.kind[bold[SLOT_GRASS]], SITE_SWEEP);
+    assert.equal(sites.kind[bold[SLOT_THIRD]], SITE_GROVE);
+    assert.equal(sites.kind[wary[SLOT_THIRD]], SITE_OUTCROP);
+    assert.ok(sites.kind[bold[SLOT_BED]] === SITE_GROVE || sites.kind[bold[SLOT_BED]] === SITE_SWEEP);
   }
   // a hollow is taken before any other bed: the second sweep and the second grove are hollows, the bed is one of them whatever the draw
   const hollows = sites_of([[SITE_REED, 1, 1], [SITE_SWEEP, 10, 1], [SITE_GROVE, 1, 10], [SITE_GROVE, 20, 20, 1], [SITE_SWEEP, 20, 1, 1], [SITE_GROVE, 20, 10]]);
@@ -269,7 +269,7 @@ test('haunts_first: the grass slot takes a sweep, the third a grove, a wary one 
     const hs = new Int16Array(SLOT_N);
     haunts_first({ seed: 1, id: id, wary: 0, drive: 100, late: 0 }, hollows, hs);
     if (hollows.hollow[hs[SLOT_BED]]) hollow_beds += 1;
-    else assert.ok(hollows.hollow[hs[SLOT_GRASS]] || hollows.hollow[hs[SLOT_THIRD]] || hollows.k[hs[SLOT_BED]] === SITE_LAND, 'a non-hollow bed only when both hollows are taken as haunts');
+    else assert.ok(hollows.hollow[hs[SLOT_GRASS]] || hollows.hollow[hs[SLOT_THIRD]] || hollows.kind[hs[SLOT_BED]] === SITE_LAND, 'a non-hollow bed only when both hollows are taken as haunts');
   }
   assert.ok(hollow_beds > 0);
 });

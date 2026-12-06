@@ -79,13 +79,13 @@ export function stand_on(game, lv, x, y, self) {
   return mask;
 }
 
-// A haunt's stand tile (the callback haunts_stand asks, `ctx` is { g, lv, self }): ground a creature is let on (the place's reach, the
+// A haunt's stand tile (the callback haunts_stand asks, `ctx` is { game, lv, self }): ground a creature is let on (the place's reach, the
 // inside of its ring) and nothing on it that stops her, the creature `self` apart.
 export function stand_haunt_free(ctx, x, y) {
   const grid = ctx.lv.grid;
   if (x < 1 || y < 1 || x >= grid.w - 1 || y >= grid.h - 1) return 0;
   if (!grid.reach[y * grid.w + x] || !stand_ground(ctx.lv, x, y)) return 0;
-  return stand_on(ctx.g, ctx.lv, x, y, ctx.self) & (STAND_PIECE | STAND_LOIKA | STAND_PAWN | STAND_FRUIT) ? 0 : 1;
+  return stand_on(ctx.game, ctx.lv, x, y, ctx.self) & (STAND_PIECE | STAND_LOIKA | STAND_PAWN | STAND_FRUIT) ? 0 : 1;
 }
 
 // Ground a creature or a pod may be on: on the grid, not blocked, not a kind nobody stands on (a step, a stair, an

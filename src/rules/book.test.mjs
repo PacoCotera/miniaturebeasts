@@ -32,14 +32,14 @@ test('a Loika met and named writes one row: the expedition, the turn, the part o
   g.cell = at(4, 3);
   book_met(g, realm, 94);
   const b = g.book;
-  assert.equal(b.n, 1);
+  assert.equal(b.count, 1);
   assert.deepEqual([b.kind[0], b.day[0], b.turn[0], b.part[0], b.land[0], b.from[0], b.who[0]], [BOOK_MET, 2, 4, PART_AFTERNOON, 2, FROM_NORTH, 94]);
 });
 
 test('days older than the last BOOK_DAYS are dropped as a row is added', () => {
   const b = book_new();
   for (let d = 1; d <= BOOK_DAYS + 1; d++) book_add(b, { kind: BOOK_MET, day: d, turn: 1, part: 0, land: 0, from: FROM_FLAG, who: d });
-  assert.equal(b.n, BOOK_DAYS);
+  assert.equal(b.count, BOOK_DAYS);
   assert.equal(b.day[0], 2);
   assert.equal(b.day[BOOK_DAYS - 1], BOOK_DAYS + 1);
 });
@@ -47,7 +47,7 @@ test('days older than the last BOOK_DAYS are dropped as a row is added', () => {
 test('a full book drops its oldest row, whatever the day', () => {
   const b = book_new();
   for (let i = 0; i < BOOK_MAX + 3; i++) book_add(b, { kind: BOOK_MET, day: 1, turn: 1, part: 0, land: 0, from: FROM_FLAG, who: i });
-  assert.equal(b.n, BOOK_MAX);
+  assert.equal(b.count, BOOK_MAX);
   assert.equal(b.who[0], 3);
   assert.equal(b.who[BOOK_MAX - 1], BOOK_MAX + 2);
 });

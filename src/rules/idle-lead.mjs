@@ -20,7 +20,7 @@ function lead_finds(game, world, cell) {
   const lv = world.lv[cell];
   const pl = game_place(game, cell);
   let found = 0;
-  for (let i = 0; i < pl.pod.n; i++) {
+  for (let i = 0; i < pl.pod.count; i++) {
     if (pl.pod.hid[i] === 0 && seen_is_seen_in(game, cell, lv, pl.pod.x[i], pl.pod.y[i]) && near_reachable(lv, pl.pod.x[i], pl.pod.y[i]))
       found += 1;
   }
@@ -103,7 +103,7 @@ function lead_out(game, world, lv, start) {
 // How many pods lie in all the places (the reference's S.pods.length): the lead is kept until one is added or taken.
 function lead_pods(game, world) {
   let found = 0;
-  for (let i = 0; i < world.n; i++) found += game_place(game, world.cell[i]).pod.n;
+  for (let i = 0; i < world.count; i++) found += game_place(game, world.cell[i]).pod.count;
   return found;
 }
 

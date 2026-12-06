@@ -111,8 +111,8 @@ export function wait_light(game, lv, places, offered = OFFER_NONE) {
   wait_step(game, lv);
   const said = wait_words_diff(game) + wait_creatures_diff(game);
   if (said > 0) game_note_add(game, {
-    kind: MSG_WAIT_WORDS, a: wait_words_pack(0) | (wait_creatures_part(0) << CREATURE_SHIFT),
-    b: wait_words_pack(1) | (wait_creatures_part(1) << CREATURE_SHIFT), pri: NOTE_PRI_QUIET, age: 0,
+    kind: MSG_WAIT_WORDS, first: wait_words_pack(0) | (wait_creatures_part(0) << CREATURE_SHIFT),
+    second: wait_words_pack(1) | (wait_creatures_part(1) << CREATURE_SHIFT), pri: NOTE_PRI_QUIET, age: 0,
   });
-  else if (game.note_made === made) game_note_add(game, { kind: MSG_NOTHING_MOVING, a: 0, b: 0, pri: NOTE_PRI_QUIET, age: 0 });
+  else if (game.note_made === made) game_note_add(game, { kind: MSG_NOTHING_MOVING, first: 0, second: 0, pri: NOTE_PRI_QUIET, age: 0 });
 }

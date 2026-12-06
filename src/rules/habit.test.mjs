@@ -38,7 +38,7 @@ function field(w, h) {
   lv.veilable.fill(1);
   // one site, her bed at (5, 5): a bolt that has ended gives her routine's target back, and the walk's fields
   const sites = sites_new();
-  sites.n = 1;
+  sites.count = 1;
   sites.x[0] = 5;
   sites.y[0] = 5;
   lv.cw = {

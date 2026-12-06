@@ -12,5 +12,5 @@
 
 // 1 while no pod is home.
 export function first_walk(game) {
-  return game.dock.mibi_n === 0 && game.dock.ret_seen === 0 && game.dock.pend_n === 0 && game.bay.n === 0 ? 1 : 0;
+  return game.dock.mibi_n === 0 && game.dock.ret_seen === 0 && game.dock.pend_n === 0 && game.bay.count === 0 ? 1 : 0;
 }

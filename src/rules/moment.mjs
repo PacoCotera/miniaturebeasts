@@ -74,7 +74,7 @@ function in_rain_moment(place, i) {
 export function moment_shed_allowed(game, level, i) {
   const place = game_here(game);
   const at = roster_index(game.roster, place.cr_id[i]);
-  if (at < 0 || game.roster.s[at] === game.exp_n || game.moment.sheds >= SHED_MAX) return 0;
+  if (at < 0 || game.roster.shed_exp[at] === game.exp_n || game.moment.sheds >= SHED_MAX) return 0;
   if (in_rain_moment(place, i) && (place.cr_storm & (1 << place.cr_sp[i])) !== 0) return 0;
   if (place.cr_st[i] === ST_GLOW && moment_taken(place, i) === 1) return 0;
   return shed_ready(game, level, i);

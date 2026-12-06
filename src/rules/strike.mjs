@@ -56,8 +56,8 @@ function shield_hit(game) {
   strike_hit_set(game.strike, game.acts);
   game_emit(game, EV_PLATE_LOST, left, game.dock.exp_smax);
   if (left <= 0) return;
-  if (game.strike.hits === 1) game_note_add(game, { kind: MSG_PLATE_LOST_FIRST, a: 0, b: 0, pri: NOTE_PRI_DAY, age: 0 });
-  else game_note_add(game, { kind: MSG_STRUCK_AGAIN, a: 0, b: 0, pri: NOTE_PRI_NEW_DAY, age: 0 });
+  if (game.strike.hits === 1) game_note_add(game, { kind: MSG_PLATE_LOST_FIRST, first: 0, second: 0, pri: NOTE_PRI_DAY, age: 0 });
+  else game_note_add(game, { kind: MSG_STRUCK_AGAIN, first: 0, second: 0, pri: NOTE_PRI_NEW_DAY, age: 0 });
 }
 
 // A stray rolled on the action before lands now (:1748-1751). It hits if he still stands where it was aimed (the same cell on the map, the

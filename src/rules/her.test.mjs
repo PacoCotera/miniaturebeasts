@@ -56,7 +56,7 @@ test('her page fills the facts of her meeting and her place among those met', ()
   const out = her_record_new();
   her_fill(out, g, realm, 9);
   assert.equal(out.id, 9);
-  assert.equal(out.n, 2);
+  assert.equal(out.met_count, 2);
   assert.equal(out.at, 2);
   assert.equal(out.met, 1);
   assert.equal(out.day, 1);

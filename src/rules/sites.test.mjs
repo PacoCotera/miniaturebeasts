@@ -48,7 +48,7 @@ function make(rows, props, starts) {
 }
 const field = () => new Int16Array(PLACE_MAX_W * PLACE_MAX_H);
 const grass = (w, h) => Array.from({ length: h }, () => '.'.repeat(w));
-const list = (s) => Array.from({ length: s.n }, (_, i) => [s.k[i], s.x[i], s.y[i], s.hollow[i]]);
+const list = (s) => Array.from({ length: s.count }, (_, i) => [s.kind[i], s.x[i], s.y[i], s.hollow[i]]);
 
 // -- sites_no_stand ----------------------------------------------------------------------------------------
 
@@ -65,7 +65,7 @@ test('sites of: an empty open place makes only spare land sites, every third til
   sites_of(cw, lv, out);
   const xs = [2, 5, 8];
   assert.deepEqual(list(out), xs.flatMap((y) => xs.map((x) => [SITE_LAND, x, y, 0])));
-  assert.deepEqual(Array.from(out.id.slice(0, out.n)), Array.from({ length: 9 }, (_, i) => i));
+  assert.deepEqual(Array.from(out.id.slice(0, out.count)), Array.from({ length: 9 }, (_, i) => i));
 });
 
 test('sites of: a reed bank is one site per 4 x 4 bin, and a reed site within three tiles of another is dropped', () => {
@@ -145,7 +145,7 @@ test('sites of: the order is reeds, sweeps, groves, outcrops, shores, then land,
   const kinds = list(out).map((s) => s[0]);
   assert.deepEqual(kinds.slice(0, 4), [SITE_REED, SITE_SWEEP, SITE_GROVE, SITE_OUTCROP]);
   assert.ok(kinds.slice(4).every((k) => k === SITE_LAND));
-  assert.deepEqual(Array.from(out.id.slice(0, out.n)), Array.from({ length: out.n }, (_, i) => i));
+  assert.deepEqual(Array.from(out.id.slice(0, out.count)), Array.from({ length: out.count }, (_, i) => i));
 });
 
 test('sites of: no more than SITE_MAX sites, the rest dropped', () => {
@@ -154,7 +154,7 @@ test('sites of: no more than SITE_MAX sites, the rest dropped', () => {
   const { lv, cw } = make(grass(PLACE_MAX_W, PLACE_MAX_H), props);
   const out = sites_new();
   sites_of(cw, lv, out);
-  assert.ok(out.n <= SITE_MAX);
+  assert.ok(out.count <= SITE_MAX);
 });
 
 // -- sites_reach -------------------------------------------------------------------------------------------
@@ -277,17 +277,17 @@ test('walkable: a site stands only where the pawn comes to it; a grove behind a 
 test('walkable: a site needs a front spot and a side spot three to five tiles off on reached ground', () => {
   const wide = make(grass(6, 6), [[FAM_ROCKS, 2, 2]], [[2, 2]]);
   sites_walkable(wide.cw, wide.lv);
-  assert.equal(wide.cw.sites.n, 1, 'in 6 x 6 there is room below (5) and to the east (5)');
+  assert.equal(wide.cw.sites.count, 1, 'in 6 x 6 there is room below (5) and to the east (5)');
   const narrow = make(grass(4, 8), [[FAM_ROCKS, 1, 1]], [[1, 1]]);
   sites_walkable(narrow.cw, narrow.lv);
-  assert.equal(narrow.cw.sites.n, 0, 'in a place 4 wide neither side has a tile 3 to 5 off');
+  assert.equal(narrow.cw.sites.count, 0, 'in a place 4 wide neither side has a tile 3 to 5 off');
 });
 
 test('walkable: a place with one site that can be kept keeps that one', () => {
   const { lv, cw } = make(grass(20, 20), [[FAM_ROCKS, 10, 8]], [[10, 8]]);
   sites_walkable(cw, lv);
-  assert.ok(cw.sites.n >= 1);
-  assert.equal(cw.sites.k[0] === SITE_OUTCROP || cw.sites.k[0] === SITE_LAND, true);
+  assert.ok(cw.sites.count >= 1);
+  assert.equal(cw.sites.kind[0] === SITE_OUTCROP || cw.sites.kind[0] === SITE_LAND, true);
 });
 
 test('walkable: the kept sites are all walkable from each other, and a second call gives the same list', () => {
@@ -326,13 +326,13 @@ test('walkable: the reference\'s own place (seed 1, cell 29, baked g7-45-41) kee
   const lv = level_make(place, WALK.blocked);
   lv.cw = made.cw;
   sites_walkable(lv.cw, lv);
-  assert.equal(lv.cw.sites.n, 58);
+  assert.equal(lv.cw.sites.count, 58);
   const reached = new Uint8Array(PLACE_MAX_W * PLACE_MAX_H);
   sites_reach(lv.cw, lv, reached);
   const kinds = new Set(list(lv.cw.sites).map((s) => s[0]));
   assert.ok(kinds.has(SITE_REED) && kinds.size >= 3, 'a mix of kinds');
   const d = field();
-  for (let s = 0; s < lv.cw.sites.n; s++) {
+  for (let s = 0; s < lv.cw.sites.count; s++) {
     const near = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
       const x = lv.cw.sites.x[s] + dx;
       const y = lv.cw.sites.y[s] + dy;
@@ -340,9 +340,9 @@ test('walkable: the reference\'s own place (seed 1, cell 29, baked g7-45-41) kee
     });
     assert.ok(near, 'site ' + s);
   }
-  for (let a = 0; a < lv.cw.sites.n; a++) {
+  for (let a = 0; a < lv.cw.sites.count; a++) {
     sites_field(lv, lv.cw.sites.x[a], lv.cw.sites.y[a], null, d);
-    for (let b = 0; b < lv.cw.sites.n; b++) {
+    for (let b = 0; b < lv.cw.sites.count; b++) {
       const near = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
         const x = lv.cw.sites.x[b] + dx;
         const y = lv.cw.sites.y[b] + dy;

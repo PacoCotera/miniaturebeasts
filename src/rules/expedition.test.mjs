@@ -110,7 +110,7 @@ test('a start whose place the game does not hold says so and stays on the start 
   expedition_press(g, w, ACT_CONFIRM);
   assert.equal(g.phase, PHASE_START);
   assert.equal(g.msg_kind, MSG_NOT_ABOARD);
-  assert.equal(g.once.n, 0);   // nothing was met: no flag
+  assert.equal(g.once.count, 0);   // nothing was met: no flag
 });
 
 test('a second start map offers a revealed place that is not on the first start\'s list: the arrows reach it and the check button sets out from it', () => {
@@ -141,10 +141,10 @@ test('setting out meets the flag (met:flag, once): the second set-out adds nothi
   expedition_start(g, w);
   expedition_press(g, w, ACT_CONFIRM);
   assert.equal(once_has(g.once, ONCE_MET + TILE_FLAG), 1);
-  assert.equal(g.once.n, 1);
+  assert.equal(g.once.count, 1);
   g.phase = PHASE_START;
   expedition_press(g, w, ACT_CONFIRM);
-  assert.equal(g.once.n, 1);
+  assert.equal(g.once.count, 1);
 });
 
 test('a second expedition: the places entered start over at the set-out, the ever flag and the last expedition\'s places stay, and the place is named again (firstIn :2435)', () => {
@@ -449,7 +449,7 @@ test('a set-out by day, or with no end of the day before it, keeps the clock', (
 test('the map keeps what the walk shows it: the trodden line, tracks read on coming in and leaving, a set-out clears the line', () => {
   const w = world_made([[5, place(8, 8)], [6, place(8, 8)]]);
   const g = game_new();
-  g.roster.n = 3;
+  g.roster.count = 3;
   for (let i = 0; i < 3; i++) { g.roster.sp[i] = i + 1; g.roster.cell[i] = 5; }
   expedition_start(g, w);
   expedition_press(g, w, ACT_CONFIRM);

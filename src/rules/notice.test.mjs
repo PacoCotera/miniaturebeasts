@@ -56,7 +56,7 @@ test('a wait is no step, and a creature that eats does not look up', () => {
   const waited = meet(UNTUVA, 1);
   creatures_tick(waited.g, waited.lv, 0, step_of(0, GAIT_WALK, { waiting: 1 }));
   assert.equal(waited.pl.cr_st[waited.i], ST_IDLE);
-  const eating = meet(UNTUVA, 1, { st: ST_EAT, t: 3 });
+  const eating = meet(UNTUVA, 1, { st: ST_EAT, timer: 3 });
   walk(eating);
   assert.equal(eating.pl.cr_st[eating.i], ST_EAT);
 });

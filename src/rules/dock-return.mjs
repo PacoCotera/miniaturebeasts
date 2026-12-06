@@ -79,12 +79,12 @@ function slot_spot(game, lv, ex, ey) {
 // stream: the tile may differ, never the rule), else the nearest free tile, or -1.
 function ring_spot(game, lv, ex, ey, ret) {
   const grid = lv.grid;
-  const found = { n: 0, near: -1, near_d: 0 };
+  const found = { count: 0, near: -1, near_d: 0 };
   for (let y = 0; y < grid.h; y++) {
     for (let x = 0; x < grid.w; x++) if (tile_free(game, lv, x, y)) ring_note(found, x, y, ex, ey);
   }
-  if (found.n === 0) return found.near;
-  const pick = dice_end(dice_int(dice_int(dice_int(dice_str(dice_start(), 'ret'), game.trip.seed), ret), game.cell)) % found.n;
+  if (found.count === 0) return found.near;
+  const pick = dice_end(dice_int(dice_int(dice_int(dice_str(dice_start(), 'ret'), game.trip.seed), ret), game.cell)) % found.count;
   return ring[pick];
 }
 
@@ -93,7 +93,7 @@ const ring = new Uint16Array(PLACE_MAX_W * PLACE_MAX_H);   // the tiles of the r
 // One free tile of the scan: it joins the ring when it is 3 to 6 from the way in, and is the nearest so far when no ring is found.
 function ring_note(found, x, y, ex, ey) {
   const away = cheb(x, y, ex, ey);
-  if (away >= NEAR_MIN && away <= NEAR_MAX) { ring[found.n] = y * 256 + x; found.n += 1; }
+  if (away >= NEAR_MIN && away <= NEAR_MAX) { ring[found.count] = y * 256 + x; found.count += 1; }
   const distance = dist2(x, y, ex, ey);
   if (found.near < 0 || distance < found.near_d) { found.near = y * 256 + x; found.near_d = distance; }
 }
@@ -108,14 +108,14 @@ export function dock_pods_place(game, lv, ex, ey) {
   let i = 0;
   while (i < dock.pend_n) {
     if (dock.pend_cell[i] !== game.cell) { i += 1; continue; }
-    let at = pods.n < WORLD_POD_MAX ? slot_spot(game, lv, ex, ey) : -1;
-    if (at < 0 && pods.n < WORLD_POD_MAX) at = ring_spot(game, lv, ex, ey, dock.pend_ret[i]);
+    let at = pods.count < WORLD_POD_MAX ? slot_spot(game, lv, ex, ey) : -1;
+    if (at < 0 && pods.count < WORLD_POD_MAX) at = ring_spot(game, lv, ex, ey, dock.pend_ret[i]);
     if (at >= 0) {
       podw_put(pods, at & 255, at >> 8, dock.pend_ground[i], HOW_GROUND);
-      podw_set_id(pods, pods.n - 1, {
+      podw_set_id(pods, pods.count - 1, {
         sp: dock.pend_sp[i], idk: IDK_RETURNED, ida: dock.pend_shed[i], idb: dock.pend_ret[i], name: 0, gs: dock.pend_gs[i],
       });
-      podw_set_buried(pods, pods.n - 1, 1, 1);   // it lies hidden and buried until a Call finds it (the reference: h 1, bur 1)
+      podw_set_buried(pods, pods.count - 1, 1, 1);   // it lies hidden and buried until a Call finds it (the reference: h 1, bur 1)
       buried += 1;
     }
     dock_pend_remove(dock, i);

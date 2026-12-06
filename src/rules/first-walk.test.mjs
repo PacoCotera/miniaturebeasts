@@ -28,6 +28,6 @@ test('a pod the Station gave back, taken in or waiting for its place, ends it', 
 
 test('a crate sealed in the Bay ends it: its pods go to the Station, whose tray the game cannot read', () => {
   const g = game_new();
-  g.bay.n = 1;
+  g.bay.count = 1;
   assert.equal(first_walk(g), 0);
 });

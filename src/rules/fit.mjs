@@ -53,5 +53,5 @@ export function fit_added(game, world, cells) {
 
 // At load, every place the game holds takes its fit; the record's slabs were saved under the fit they were in.
 export function fit_load(game, world) {
-  for (let k = 0; k < world.n; k++) put(game, world, world.cell[k], 1);
+  for (let k = 0; k < world.count; k++) put(game, world, world.cell[k], 1);
 }

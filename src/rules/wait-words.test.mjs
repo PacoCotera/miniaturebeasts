@@ -60,7 +60,7 @@ test('the fog bank rolls in and drifts off, joined to the storm\'s part by " · 
   assert.equal(said(h), 'The fog bank rolls in');
   wait_words_before(h);
   h.acts = 5;
-  h.weather.d[1] = 3;   // the bank's centre moves away
+  h.weather.values[1] = 3;   // the bank's centre moves away
   assert.equal(wait_words_diff(h), 1);
   assert.equal(said(h), 'The fog bank drifts off');
   const k = game_new();

@@ -34,15 +34,15 @@ test('state: fruit_add gives the place\'s next id, fruit_remove keeps the order,
   const f = fruit_new();
   assert.equal(fruit_add(f, 3, 4, 1), 1);
   assert.equal(fruit_add(f, 5, 6, 0), 1);
-  assert.deepEqual([f.n, f.id[0], f.id[1], f.next, f.put[0], f.put[1]], [2, 0, 1, 2, 1, 0]);
+  assert.deepEqual([f.count, f.id[0], f.id[1], f.next, f.put[0], f.put[1]], [2, 0, 1, 2, 1, 0]);
   assert.equal(fruit_at(f, 5, 6), 1);
   assert.equal(fruit_at(f, 9, 9), -1);
   fruit_remove(f, 0);
-  assert.deepEqual([f.n, f.x[0], f.y[0], f.id[0], f.next], [1, 5, 6, 1, 2]);
+  assert.deepEqual([f.count, f.x[0], f.y[0], f.id[0], f.next], [1, 5, 6, 1, 2]);
   const full = fruit_new();
   for (let i = 0; i < FRUIT_PLACE_MAX; i++) assert.equal(fruit_add(full, i, 0, 1), 1);
   assert.equal(fruit_add(full, 0, 1, 1), 0);
-  assert.equal(full.n, FRUIT_PLACE_MAX);
+  assert.equal(full.count, FRUIT_PLACE_MAX);
 });
 
 test('put down: fruit in the hand and open ground in front, the fruit lies there with put 1, the hand is empty, one take of light, one event', () => {
@@ -52,7 +52,7 @@ test('put down: fruit in the hand and open ground in front, the fruit lies there
   assert.equal(finds_action(g, lv), CHECK_PUT_DOWN);
   finds_confirm(g, lv);
   const f = game_here(g).fruit;
-  assert.deepEqual([f.n, f.x[0], f.y[0], f.put[0], g.carry, g.spent], [1, 2, 2, 1, 0, COST_TAKE]);
+  assert.deepEqual([f.count, f.x[0], f.y[0], f.put[0], g.carry, g.spent], [1, 2, 2, 1, 0, COST_TAKE]);
   assert.deepEqual(last_event(g), [EV_PUT_FRUIT, 2, 2]);
   assert.equal(g.msg_kind, MSG_NONE);
 });
@@ -65,7 +65,7 @@ test('put down: a place with no room for one more offers nothing and the hand ke
   assert.equal(finds_action(g, lv), CHECK_NONE);
   finds_confirm(g, lv);
   assert.equal(g.carry, 1);
-  assert.equal(game_here(g).fruit.n, FRUIT_PLACE_MAX);
+  assert.equal(game_here(g).fruit.count, FRUIT_PLACE_MAX);
 });
 
 test('pick up: a fruit in front goes into a free hand; the label, the message, the event and one take of light', () => {
@@ -74,7 +74,7 @@ test('pick up: a fruit in front goes into a free hand; the label, the message, t
   fruit_add(game_here(g).fruit, 2, 2, 0);
   assert.equal(finds_action(g, lv), CHECK_PICK);
   finds_confirm(g, lv);
-  assert.deepEqual([game_here(g).fruit.n, g.carry, g.spent, g.msg_kind], [0, 1, COST_TAKE, MSG_TOOK_FRUIT]);
+  assert.deepEqual([game_here(g).fruit.count, g.carry, g.spent, g.msg_kind], [0, 1, COST_TAKE, MSG_TOOK_FRUIT]);
   assert.deepEqual(last_event(g), [EV_TOOK_FRUIT, 2, 2]);
 });
 
@@ -85,7 +85,7 @@ test('pick up: with a full hand the label is "Hands full" and nothing moves', ()
   game_set_carry(g, 1);
   assert.equal(finds_action(g, lv), CHECK_FULL);
   finds_confirm(g, lv);
-  assert.deepEqual([game_here(g).fruit.n, g.carry, g.spent], [1, 1, 0]);
+  assert.deepEqual([game_here(g).fruit.count, g.carry, g.spent], [1, 1, 0]);
 });
 
 test('the veil: a fruit he put down is acted on under the veil, one that fell is "Veiled" until its tile is seen', () => {
@@ -104,7 +104,7 @@ test('standing on a fruit with the hand free and nothing in front: the check but
   fruit_add(game_here(g).fruit, 2, 3, 0);
   assert.equal(finds_action(g, lv), CHECK_PICK);
   finds_confirm(g, lv);
-  assert.deepEqual([game_here(g).fruit.n, g.carry], [0, 1]);
+  assert.deepEqual([game_here(g).fruit.count, g.carry], [0, 1]);
   fruit_add(game_here(g).fruit, 2, 3, 0);
   assert.equal(finds_action(g, lv), CHECK_PUT_DOWN);
 });

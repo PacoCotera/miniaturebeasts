@@ -43,5 +43,5 @@ export function bed_told(game, lv, pl, i) {
   if (tile < 0) return 0;
   her_keep_put(game.her, pl.cr_id[i], PART_NIGHT, tile, HINT_BED);
   her_keep_place(game.her, pl.cr_id[i], game.cell);
-  return bed_say(lv.cw.sites.k[pl.cr_hs[i * SLOT_N + SLOT_BED]], tile, game.x, game.y);
+  return bed_say(lv.cw.sites.kind[pl.cr_hs[i * SLOT_N + SLOT_BED]], tile, game.x, game.y);
 }

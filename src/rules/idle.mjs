@@ -43,7 +43,7 @@ function target_pod(game, lv) {
   const pl = game_here(game);
   let best = -1;
   let best_d = 0;
-  for (let i = 0; i < pl.pod.n; i++) {
+  for (let i = 0; i < pl.pod.count; i++) {
     if (pl.pod.hid[i] !== 0 || !seen_is_seen(game, lv, pl.pod.x[i], pl.pod.y[i])) continue;
     const distance = Math.abs(pl.pod.x[i] - game.x) + Math.abs(pl.pod.y[i] - game.y);
     if (best < 0 || distance < best_d) { best = i; best_d = distance; }
@@ -76,8 +76,8 @@ function target_beat(game, world) {
   return 1;
 }
 
-const near_stone = { x: 0, y: 0, d: 0 };
-const near_mark = { x: 0, y: 0, d: 0 };
+const near_stone = { x: 0, y: 0, distance: 0 };
+const near_mark = { x: 0, y: 0, distance: 0 };
 
 // The nearest strike mark or stone to face (the reference's nextThing: a mark nearer than the stone, or as near, wins): the modules
 // answer where they are (rules/marks.mjs, rules/stones.mjs).
@@ -85,7 +85,7 @@ function target_stone_mark(game, lv) {
   const mark = marks_near(game, lv, near_mark);
   const stone = stones_near(game, lv, near_stone);
   if (mark === 0 && stone === 0) return 0;
-  const is_mark = mark !== 0 && (stone === 0 || near_mark.d <= near_stone.d);
+  const is_mark = mark !== 0 && (stone === 0 || near_mark.distance <= near_stone.distance);
   target.kind = is_mark ? TARGET_MARK : TARGET_STONE;
   target.x = is_mark ? near_mark.x : near_stone.x;
   target.y = is_mark ? near_mark.y : near_stone.y;
@@ -153,7 +153,7 @@ function fruit_check(game, lv, fx, fy) {
   if (press !== CHECK_NONE) return press;
   if (!level_walks(lv, i)) return fruit_blocked(lv, i);
   // a place holds so many fruit on its ground (data/hold.mjs)
-  if (front_plain(game, lv, fx, fy)) return game_here(game).fruit.n < FRUIT_PLACE_MAX ? CHECK_PUT_DOWN : CHECK_NONE;
+  if (front_plain(game, lv, fx, fy)) return game_here(game).fruit.count < FRUIT_PLACE_MAX ? CHECK_PUT_DOWN : CHECK_NONE;
   return CHECK_NONE;
 }
 

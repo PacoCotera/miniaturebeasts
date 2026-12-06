@@ -36,7 +36,7 @@ function seek_pace(dist) {
 
 // The place in the fruit list of the fruit with this id, or NO_FRUIT.
 function fruit_slot(fruit, id) {
-  for (let k = 0; k < fruit.n; k++) if (fruit.id[k] === id) return k;
+  for (let k = 0; k < fruit.count; k++) if (fruit.id[k] === id) return k;
   return NO_FRUIT;
 }
 
@@ -56,7 +56,7 @@ function fruit_to_seek(game, i, keep) {
   const fruit = place.fruit;
   let best = NO_FRUIT;
   let best_dist = Infinity;
-  for (let k = 0; k < fruit.n; k++) {
+  for (let k = 0; k < fruit.count; k++) {
     if (cheb(place.cr_x[i], place.cr_y[i], fruit.x[k], fruit.y[k]) > SEEK_RANGE) continue;
     const dist = cr_manhattan(place.cr_x[i], place.cr_y[i], fruit.x[k], fruit.y[k]);
     if (dist < best_dist && cheb(game.x, game.y, fruit.x[k], fruit.y[k]) >= keep) {
@@ -71,7 +71,7 @@ function fruit_to_seek(game, i, keep) {
 // bolted from him (its ease) does not come. Returns 1 when it set out (its action is taken).
 export function seek_start(game, level, i, world) {
   const place = game_here(game);
-  if ((SP_FLAGS[place.cr_sp[i]] & SPF_EATS) === 0 || place.fruit.n === 0 || place.cr_ease[i] >= EASE_GONE) return 0;
+  if ((SP_FLAGS[place.cr_sp[i]] & SPF_EATS) === 0 || place.fruit.count === 0 || place.cr_ease[i] >= EASE_GONE) return 0;
   const at = fruit_to_seek(game, i, keep_of(place.cr_bold[i], world.fog));
   if (at === NO_FRUIT) return 0;
   game_cr_state(game, i, ST_SEEK, place.cr_t[i]);

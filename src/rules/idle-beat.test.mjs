@@ -42,9 +42,9 @@ function field() {
 function bury(g, x, y) {
   const p = game_here(g).pod;
   podw_put(p, x, y, 0, HOW_GROUND);
-  podw_set_id(p, p.n - 1, { sp: LOIKA_KIND, idk: IDK_RETURNED, ida: 0, idb: 1, name: 0, gs: GS_NONE });
-  podw_set_buried(p, p.n - 1, 1, 1);
-  return p.n - 1;
+  podw_set_id(p, p.count - 1, { sp: LOIKA_KIND, idk: IDK_RETURNED, ida: 0, idb: 1, name: 0, gs: GS_NONE });
+  podw_set_buried(p, p.count - 1, 1, 1);
+  return p.count - 1;
 }
 
 test('a Call finds the hidden pods whose tile is in its round and no other: they show and stay outlined', () => {
@@ -118,7 +118,7 @@ test('a hidden pod of another place is told by the cell it lies in', () => {
   const p = g.place[other].pod;
   podw_put(p, 3, 3, 0, HOW_GROUND);
   podw_set_buried(p, 0, 1, 1);
-  w.cell[w.n] = other;
-  w.n += 1;
+  w.cell[w.count] = other;
+  w.count += 1;
   assert.equal(beat_way(g, w), WAY_E);
 });

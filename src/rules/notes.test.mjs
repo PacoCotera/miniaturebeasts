@@ -28,9 +28,9 @@ const held_of = (g) => Array.from({ length: g.held_n }, (_, i) => [g.held_kind[i
 
 test('notes_begin: the held notes come back a press older, in order; the list starts empty', () => {
   const g = game_new();
-  game_note_add(g, { kind: MSG_DUSK, a: 1, b: 0, pri: NOTE_PRI_DAY, age: 0 });   // a stale note of an earlier press
-  game_held_set(g, { kind: MSG_DUSK, a: 7, b: 0, pri: NOTE_PRI_DAY, age: 0 });
-  game_held_set(g, { kind: MSG_CALL_FRUIT, a: 3, b: 1, pri: NOTE_PRI_PLAIN, age: 1 });
+  game_note_add(g, { kind: MSG_DUSK, first: 1, second: 0, pri: NOTE_PRI_DAY, age: 0 });   // a stale note of an earlier press
+  game_held_set(g, { kind: MSG_DUSK, first: 7, second: 0, pri: NOTE_PRI_DAY, age: 0 });
+  game_held_set(g, { kind: MSG_CALL_FRUIT, first: 3, second: 1, pri: NOTE_PRI_PLAIN, age: 1 });
   notes_begin(g);
   assert.equal(g.note_n, 2);
   assert.deepEqual([g.note_kind[0], g.note_a[0], g.note_age[0]], [MSG_DUSK, 7, 1]);
@@ -40,8 +40,8 @@ test('notes_begin: the held notes come back a press older, in order; the list st
 
 test('notes_begin: a note past the holding presses is dropped', () => {
   const g = game_new();
-  game_held_set(g, { kind: MSG_DUSK, a: 0, b: 0, pri: NOTE_PRI_DAY, age: NOTE_HOLD_PRESSES });   // a third press: gone
-  game_held_set(g, { kind: MSG_NIGHT, a: 0, b: 0, pri: NOTE_PRI_DAY, age: NOTE_HOLD_PRESSES - 1 });
+  game_held_set(g, { kind: MSG_DUSK, first: 0, second: 0, pri: NOTE_PRI_DAY, age: NOTE_HOLD_PRESSES });   // a third press: gone
+  game_held_set(g, { kind: MSG_NIGHT, first: 0, second: 0, pri: NOTE_PRI_DAY, age: NOTE_HOLD_PRESSES - 1 });
   notes_begin(g);
   assert.equal(g.note_n, 1);
   assert.equal(g.note_kind[0], MSG_NIGHT);
@@ -51,9 +51,9 @@ test('notes_begin: a note past the holding presses is dropped', () => {
 test('notes_loudest: 0 for no notes, else the highest priority', () => {
   const g = game_new();
   assert.equal(notes_loudest(g), 0);
-  game_note_add(g, { kind: MSG_DUSK, a: 0, b: 0, pri: NOTE_PRI_QUIET, age: 0 });
-  game_note_add(g, { kind: MSG_NEW_DAY, a: 0, b: 0, pri: NOTE_PRI_NEW_DAY, age: 0 });
-  game_note_add(g, { kind: MSG_NIGHT, a: 0, b: 0, pri: NOTE_PRI_DAY, age: 0 });
+  game_note_add(g, { kind: MSG_DUSK, first: 0, second: 0, pri: NOTE_PRI_QUIET, age: 0 });
+  game_note_add(g, { kind: MSG_NEW_DAY, first: 0, second: 0, pri: NOTE_PRI_NEW_DAY, age: 0 });
+  game_note_add(g, { kind: MSG_NIGHT, first: 0, second: 0, pri: NOTE_PRI_DAY, age: 0 });
   assert.equal(notes_loudest(g), NOTE_PRI_NEW_DAY);
 });
 
@@ -77,8 +77,8 @@ test('notes_end: no note at all leaves the box empty', () => {
 test('notes_end: the loudest is shown, the others wait with their age, loudest first', () => {
   const g = game_new();
   notes_begin(g);
-  game_note_add(g, { kind: MSG_DUSK, a: 1, b: 0, pri: NOTE_PRI_DAY, age: 0 });
-  game_note_add(g, { kind: MSG_NEW_DAY, a: 2, b: 0, pri: NOTE_PRI_NEW_DAY, age: 0 });
+  game_note_add(g, { kind: MSG_DUSK, first: 1, second: 0, pri: NOTE_PRI_DAY, age: 0 });
+  game_note_add(g, { kind: MSG_NEW_DAY, first: 2, second: 0, pri: NOTE_PRI_NEW_DAY, age: 0 });
   game_set_msg(g, MSG_SLAB_BUDGE, 0, 0);
   notes_end(g);
   assert.equal(g.msg_kind, MSG_NEW_DAY);
@@ -87,9 +87,9 @@ test('notes_end: the loudest is shown, the others wait with their age, loudest f
 
 test('notes_end: ties keep the order they were made in (a held note first)', () => {
   const g = game_new();
-  game_held_set(g, { kind: MSG_DUSK, a: 1, b: 0, pri: NOTE_PRI_DAY, age: 0 });
+  game_held_set(g, { kind: MSG_DUSK, first: 1, second: 0, pri: NOTE_PRI_DAY, age: 0 });
   notes_begin(g);
-  game_note_add(g, { kind: MSG_NIGHT, a: 2, b: 0, pri: NOTE_PRI_DAY, age: 0 });
+  game_note_add(g, { kind: MSG_NIGHT, first: 2, second: 0, pri: NOTE_PRI_DAY, age: 0 });
   notes_end(g);
   assert.equal(g.msg_kind, MSG_DUSK);
   assert.deepEqual(held_of(g), [[MSG_NIGHT, 2, NOTE_PRI_DAY, 0]]);
@@ -97,14 +97,14 @@ test('notes_end: ties keep the order they were made in (a held note first)', () 
 
 test('notes_end: a note that says the same as the shown one is dropped; a different b is not the same', () => {
   const g = game_new();
-  game_held_set(g, { kind: MSG_CALL_FRUIT, a: 3, b: 0, pri: NOTE_PRI_PLAIN, age: 0 });
+  game_held_set(g, { kind: MSG_CALL_FRUIT, first: 3, second: 0, pri: NOTE_PRI_PLAIN, age: 0 });
   notes_begin(g);
   game_set_msg(g, MSG_CALL_FRUIT, 3, 0);
   notes_end(g);
   assert.equal(g.msg_kind, MSG_CALL_FRUIT);
   assert.equal(g.held_n, 0);
   const h = game_new();
-  game_held_set(h, { kind: MSG_CALL_FRUIT, a: 3, b: 0, pri: NOTE_PRI_PLAIN, age: 0 });
+  game_held_set(h, { kind: MSG_CALL_FRUIT, first: 3, second: 0, pri: NOTE_PRI_PLAIN, age: 0 });
   notes_begin(h);
   game_set_msg(h, MSG_CALL_FRUIT, 3, 1);
   notes_end(h);
@@ -113,7 +113,7 @@ test('notes_end: a note that says the same as the shown one is dropped; a differ
 
 test('notes_end: the fruit\'s line is a sign: said once ever, alone, and the held notes stay held', () => {
   const g = game_new();
-  game_held_set(g, { kind: MSG_CALL_FRUIT, a: 3, b: 0, pri: NOTE_PRI_PLAIN, age: 0 });
+  game_held_set(g, { kind: MSG_CALL_FRUIT, first: 3, second: 0, pri: NOTE_PRI_PLAIN, age: 0 });
   notes_begin(g);
   game_set_msg(g, MSG_TOOK_FRUIT, 1, 0);
   notes_end(g);
@@ -137,7 +137,7 @@ test('notes_end: once told, the fruit\'s line is never a note again', () => {
 test('notes_end: a louder note stands over the fruit\'s line without spending it', () => {
   const g = game_new();
   notes_begin(g);
-  game_note_add(g, { kind: MSG_NEW_DAY, a: 0, b: 0, pri: NOTE_PRI_NEW_DAY, age: 0 });
+  game_note_add(g, { kind: MSG_NEW_DAY, first: 0, second: 0, pri: NOTE_PRI_NEW_DAY, age: 0 });
   game_set_msg(g, MSG_TOOK_FRUIT, 1, 0);
   notes_end(g);
   assert.equal(g.msg_kind, MSG_NEW_DAY);
@@ -147,7 +147,7 @@ test('notes_end: a louder note stands over the fruit\'s line without spending it
 test('notes_end: a full list drops the note that does not fit (a press makes a handful at most)', () => {
   const g = game_new();
   notes_begin(g);
-  for (let i = 0; i < NOTE_MAX + 2; i++) game_note_add(g, { kind: MSG_DUSK, a: i, b: 0, pri: NOTE_PRI_DAY, age: 0 });
+  for (let i = 0; i < NOTE_MAX + 2; i++) game_note_add(g, { kind: MSG_DUSK, first: i, second: 0, pri: NOTE_PRI_DAY, age: 0 });
   assert.equal(g.note_n, NOTE_MAX);
 });
 
@@ -157,7 +157,7 @@ test('a note held for two presses is said again, then dropped (played through pr
   game_set_pos(g, 4, 6);
   game_set_facing(g, DIR_UP);
   // a held note of the day, three presses of walking: it comes back at the first, is shown, and is gone
-  game_held_set(g, { kind: MSG_DUSK, a: 5, b: 0, pri: NOTE_PRI_DAY, age: 0 });
+  game_held_set(g, { kind: MSG_DUSK, first: 5, second: 0, pri: NOTE_PRI_DAY, age: 0 });
   press_action(g, lv, ACT_UP);
   assert.equal(g.msg_kind, MSG_DUSK);
   assert.equal(g.msg_a, 5);
@@ -170,7 +170,7 @@ test('a check on nothing leaves the held list as it was (notes_end runs only whe
   const lv = field(9, 9);
   const g = game_new();
   game_set_pos(g, 4, 4);
-  game_held_set(g, { kind: MSG_DUSK, a: 5, b: 0, pri: NOTE_PRI_DAY, age: 1 });
+  game_held_set(g, { kind: MSG_DUSK, first: 5, second: 0, pri: NOTE_PRI_DAY, age: 1 });
   game_set_msg(g, MSG_NIGHT, 0, 0);
   const presses = g.presses;
   press_action(g, lv, ACT_CALL + 100);   // no action: no press counted

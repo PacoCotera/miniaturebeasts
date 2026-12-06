@@ -29,7 +29,7 @@ function bolted(spent) {
     sites.x[site] = at[0];
     sites.y[site] = at[1];
   });
-  sites.n = 4;
+  sites.count = 4;
   const i = wild(play, { id: 40, sp: 0, x: 12, y: 3, wary: 50, drive: 60 });
   [SLOT_WATER, SLOT_GRASS, SLOT_THIRD, SLOT_BED].forEach((slot) => game_cr_haunts(play.g, i, slot, slot));
   return { ...play, i, sites };

@@ -122,7 +122,7 @@ function take_crates(game, inn) {
   let pods = 0;
   for (let k = 0; k < inn.taken_n; k++) {
     let at = -1;
-    for (let i = 0; i < game.bay.n; i++) if (game.bay.num[i] === inn.taken_num[k] && game.bay.trip[i] === inn.taken_trip[k]) at = i;
+    for (let i = 0; i < game.bay.count; i++) if (game.bay.num[i] === inn.taken_num[k] && game.bay.trip[i] === inn.taken_trip[k]) at = i;
     if (at < 0) continue;
     crates += 1;
     pods += game.bay.pod_n[at];

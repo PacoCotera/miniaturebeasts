@@ -21,7 +21,7 @@ export function her_met(game, realm, id) {
 
 export function her_record_new() {
   return {
-    id: -1, name_no: 0, n: 0, at: 0,
+    id: -1, name_no: 0, met_count: 0, at: 0,
     met: 0, day: 0, turn: 0, part: 0, land: 0, from: 0,
     seen: 0, seen_today: 0, seen_turn: 0, seen_land: 0, find: 0,
     state: HER_STATE_NONE, home_day: 0, pod: HER_POD_NONE,
@@ -56,7 +56,7 @@ function pod_of(game, id) {
   for (let i = 0; i < game.hold.pod_n; i++) if (game.hold.pod_loika[i] === id) return HER_POD_CASE;
   for (let cell = 0; cell < MAP_CELLS; cell++) {
     const pods = game.place[cell].pod;
-    for (let i = 0; i < pods.n; i++) if (pods.loika[i] === id) return HER_POD_BED;
+    for (let i = 0; i < pods.count; i++) if (pods.loika[i] === id) return HER_POD_BED;
   }
   return game.night.home[id] !== 0 ? HER_POD_HOME : HER_POD_NONE;
 }
@@ -98,7 +98,7 @@ export function her_can_find(game, id) {
 export function her_fill(out, game, realm, id) {
   out.id = id;
   out.name_no = game.night.name_no[id];
-  out.n = game.night.met_n;
+  out.met_count = game.night.met_n;
   out.at = 1;
   for (let i = 0; i < game.night.met_n; i++) if (game.night.met_id[i] === id) out.at = i + 1;
   out.met = game.her.day[id] > 0 ? 1 : 0;

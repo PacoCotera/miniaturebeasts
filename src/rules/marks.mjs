@@ -94,7 +94,7 @@ export function marks_on_screen(game, lv, x, y) {
 }
 
 // The nearest mark to face for "Face the strike mark" (nearStrike): the unread, unfaded mark he has seen, on the screen, with a gain above
-// 0; 1 and out.x, out.y, out.d (Manhattan distance from him) filled, or 0 for none. The first of the nearest in the list wins a tie.
+// 0; 1 and out.x, out.y, out.distance (Manhattan distance from him) filled, or 0 for none. The first of the nearest in the list wins a tie.
 export function marks_near(game, lv, out) {
   let best = -1;
   let best_d = 0;
@@ -109,7 +109,7 @@ export function marks_near(game, lv, out) {
   if (best < 0) return 0;
   out.x = lv.feat_x[best];
   out.y = lv.feat_y[best];
-  out.d = best_d;
+  out.distance = best_d;
   return 1;
 }
 

@@ -38,7 +38,7 @@ const WILD_BOLD = new Uint8Array(CR_MAX);
 const DOINGS = doings_new();
 const HAUNTS = new Int16Array(SLOT_N);
 const MADE = creature_spec_new();
-const FREE_CTX = { g: null, lv: null, self: -1 };
+const FREE_CTX = { game: null, lv: null, self: -1 };
 const OWN = new Uint8Array(PLACE_AREA_MAX);
 const SEARCH = { own_n: 0, area: NO_AREA, any_own: 0, apart: 0, box_x: 0, box_y: 0, box_w: 0, box_h: 0 };
 
@@ -47,7 +47,7 @@ const SEARCH = { own_n: 0, area: NO_AREA, any_own: 0, apart: 0, box_x: 0, box_y:
 // baked Loikas, as the cell was made. Their ids go to WILD_ID, their kinds to WILD_SP, their bold to WILD_BOLD. Returns how many.
 function spawn_wild(roster, cw) {
   let count = 0;
-  if (roster.n === 0) {
+  if (roster.count === 0) {
     for (; count < cw.loika_n; count++) {
       WILD_ID[count] = cw.loika_id[count];
       WILD_SP[count] = 0;   // the baked place's list is its Loikas (store/creatures.mjs loika_id), the first kind of the table
@@ -55,11 +55,11 @@ function spawn_wild(roster, cw) {
     }
     return count;
   }
-  for (let i = 0; i < roster.n && count < CR_MAX; i++) {
+  for (let i = 0; i < roster.count && count < CR_MAX; i++) {
     if (roster.cell[i] !== cw.cell || roster.cv[i] !== 0) continue;
     WILD_ID[count] = roster.id[i];
     WILD_SP[count] = roster.sp[i];
-    WILD_BOLD[count] = roster.b[i];
+    WILD_BOLD[count] = roster.bold[i];
     count += 1;
   }
   return count;
@@ -228,7 +228,7 @@ function haunts_drawn(game, level, id) {
 
 // The stand tile of the haunt her routine keeps at part of day `rt` (HAUNTS and DOINGS drawn), or -1 when none can be stood at.
 function haunt_stand_at(game, level, rt) {
-  FREE_CTX.g = game;
+  FREE_CTX.game = game;
   FREE_CTX.lv = level;
   FREE_CTX.self = -1;
   return haunts_stand(level.cw.sites, HAUNTS[haunts_slot(DOINGS, rt)], stand_haunt_free, FREE_CTX);
@@ -306,7 +306,7 @@ function haunts_saved(place, sites, i) {
     const saved = place.cr_hs[i * SLOT_N + slot];
     if (saved >= NO_SITE) continue;
     given = 1;
-    for (let site = 0; site < sites.n && HAUNTS[slot] === NO_SITE; site++) {
+    for (let site = 0; site < sites.count && HAUNTS[slot] === NO_SITE; site++) {
       if (sites.y[site] * TILE_KEY + sites.x[site] === -2 - saved) HAUNTS[slot] = site;
     }
     if (HAUNTS[slot] === NO_SITE) on_ground = 0;

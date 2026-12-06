@@ -15,7 +15,7 @@ function world_make() {
 }
 
 function roster_fill(g) {
-  g.roster.n = 60;
+  g.roster.count = 60;
   for (let i = 0; i < 60; i++) {
     g.roster.id[i] = i + 1;
     g.roster.cell[i] = 20 + i;

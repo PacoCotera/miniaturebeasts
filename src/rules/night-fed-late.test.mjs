@@ -60,7 +60,7 @@ test('fed in the night she is a pod at her bed, in the same press', () => {
   finds_confirm(g, lv);
   const pl = game_here(g);
   assert.equal(night_asleep(g, id), 1);
-  assert.equal(pl.pod.n, 1);
+  assert.equal(pl.pod.count, 1);
   const bed = bed_kept(g, id);
   assert.ok(bed >= 0, 'feeding told her bed');
   assert.deepEqual([pl.pod.x[0], pl.pod.y[0], pl.pod.how[0], pl.pod.loika[0]], [bed & 255, bed >> 8, HOW_NIGHT, id]);
@@ -71,14 +71,14 @@ test('fruit offered at dusk does not make a pod before nightfall', () => {
   const { g, lv, id } = world(PART_FROM[PART_DUSK] + 5);
   finds_confirm(g, lv);
   assert.equal(night_asleep(g, id), 0);
-  assert.equal(game_here(g).pod.n, 0);
+  assert.equal(game_here(g).pod.count, 0);
 });
 
 test('a Loika not fed in the night is no pod', () => {
   const { g, lv, id } = world(PART_FROM[PART_NIGHT] + 40);
   day_spend(g, lv, 1);
   assert.equal(night_asleep(g, id), 0);
-  assert.equal(game_here(g).pod.n, 0);
+  assert.equal(game_here(g).pod.count, 0);
 });
 
 test('a Loika fed by day and woken at nightfall stays up through the night', () => {

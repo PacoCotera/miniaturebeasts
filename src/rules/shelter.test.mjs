@@ -23,7 +23,7 @@ function weather(sp, x, rain) {
   for (let y = 0; y < 11; y++) play.lv.grid.shelter[y * 20 + COVER_X] = 1;
   const i = wild(play, { id: 40, sp, x, y: OPEN_ROW });
   if (rain === 1) weather_band_set(play.g.weather, (play.g.cell % MAP_W) - 1, 1, 0);
-  play.g.roster.n = 1;
+  play.g.roster.count = 1;
   play.g.roster.id[0] = 40;
   return { ...play, i };
 }

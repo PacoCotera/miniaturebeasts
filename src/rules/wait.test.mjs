@@ -76,7 +76,7 @@ test('a creature that hides, or plays a habit, takes no routine step', () => {
 
 test('a wait that made no note says nothing is moving, whatever waited from before; one that made a note does not', () => {
   const quiet = scene(9, 1);   // her creature hides: no step to say ("The creature wanders" says it otherwise)
-  game_note_add(quiet.g, { kind: MSG_PRESS_BUMP, a: 0, b: 0, pri: NOTE_PRI_QUIET, age: 0 });   // a note from before the wait does not count
+  game_note_add(quiet.g, { kind: MSG_PRESS_BUMP, first: 0, second: 0, pri: NOTE_PRI_QUIET, age: 0 });   // a note from before the wait does not count
   wait_light(quiet.g, quiet.lv, null);
   assert.equal(quiet.g.note_kind[quiet.g.note_n - 1], MSG_NOTHING_MOVING);
   const dusk = scene(9);
@@ -96,12 +96,12 @@ test('a creature\'s routine step in a wait is said, as the reference says it', (
 test('equal notes are kept once at the younger age and every call is counted', () => {
   const g = game_new();
   game_notes_reset(g);
-  for (let k = 0; k < 12; k++) game_note_add(g, { kind: MSG_NOTHING_MOVING, a: 0, b: 0, pri: NOTE_PRI_QUIET, age: 2 });
+  for (let k = 0; k < 12; k++) game_note_add(g, { kind: MSG_NOTHING_MOVING, first: 0, second: 0, pri: NOTE_PRI_QUIET, age: 2 });
   assert.equal(g.note_n, 1);
   assert.equal(g.note_made, 12);
-  game_note_add(g, { kind: MSG_NOTHING_MOVING, a: 0, b: 0, pri: NOTE_PRI_QUIET, age: 1 });
+  game_note_add(g, { kind: MSG_NOTHING_MOVING, first: 0, second: 0, pri: NOTE_PRI_QUIET, age: 1 });
   assert.equal(g.note_n, 1);
   assert.equal(g.note_age[0], 1);
-  game_note_add(g, { kind: MSG_NOTHING_MOVING, a: 1, b: 0, pri: NOTE_PRI_QUIET, age: 0 });
+  game_note_add(g, { kind: MSG_NOTHING_MOVING, first: 1, second: 0, pri: NOTE_PRI_QUIET, age: 0 });
   assert.equal(g.note_n, 2);
 });

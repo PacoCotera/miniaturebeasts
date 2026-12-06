@@ -169,7 +169,7 @@ test('slabs_push: a pod under it stands on the old tile, and the box says so', (
   const g = at(lv, 4, 5, DIR_UP);
   slabs_push(g, lv, 0);
   assert.equal(g.msg_kind, MSG_PUSH_POD);
-  assert.equal(game_here(g).pod.n, 1);
+  assert.equal(game_here(g).pod.count, 1);
   assert.deepEqual([game_here(g).pod.x[0], game_here(g).pod.y[0]], [4, 4]);
 });
 
@@ -302,7 +302,7 @@ test('slab recordings: a pod shown by a first push stands where the reference pu
   for (const [place, name] of SLAB_REPLAYS) {
     replay_play(place, name, (s, g, lv, i) => {
       if (/ light to the next place$/.test(s.mid)) return;
-      if (!s.pods || s.pods.length !== game_here(g).pod.n) return;
+      if (!s.pods || s.pods.length !== game_here(g).pod.count) return;
       for (let k = 0; k < s.pods.length; k++) {
         assert.deepEqual([game_here(g).pod.x[k], game_here(g).pod.y[k]], [s.pods[k].x, s.pods[k].y], `${name} press ${i + 1}: pod ${k}`);
         seen += 1;

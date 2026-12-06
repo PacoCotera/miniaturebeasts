@@ -89,10 +89,10 @@ function leave_sleeper(game, world) {
   });
   // the genome seed is lost, as the reference's leaveSleepers loses it
   const held = game.hold;
-  podw_set_id(pods, pods.n - 1, {
+  podw_set_id(pods, pods.count - 1, {
     sp: held.pod_sp[at], idk: held.pod_idk[at], ida: held.pod_ida[at], idb: held.pod_idb[at], name: held.pod_name[at], gs: GS_NONE,
   });
-  podw_set_night(pods, pods.n - 1, game.days);
+  podw_set_night(pods, pods.count - 1, game.days);
   hold_pod_take(game.hold, at);
 }
 
@@ -130,7 +130,7 @@ function end_seal(game, world, branch, expedition_count, trip) {
   SEAL.sealed = -1;
   SEAL.pods = 0;
   if (end_hold_empty(game.hold)) return report_kind(branch, REP_EMPTY);
-  if (game.bay.n >= BAY) {
+  if (game.bay.count >= BAY) {
     leave_sleeper(game, world);
     return REP_KEPT;
   }
@@ -169,7 +169,7 @@ export function end_run(game, world) {
   // nothing explored and no night passed: the world waits, the finds stay in the hold (a break loses them), the expedition's number holds
   if (places === 0 && game.days === 0) {
     const waited = report_kind(branch, REP_WAITED);
-    report_set(game.report, { kind: waited, n: expedition_count, days, places, tier, data: 0, acts: game.moments }, NO_CRATE);
+    report_set(game.report, { kind: waited, number: expedition_count, days, places, tier, data: 0, acts: game.moments }, NO_CRATE);
     trip_met_clear(game.trip);
     game_emit(game, EV_ENDED, branch, -1);
     return branch;
@@ -179,7 +179,7 @@ export function end_run(game, world) {
   if (places > 0) dock_trip_note(game, world, expedition_count);   // an expedition that explored is a trip for the Station
   const kind = end_seal(game, world, branch, expedition_count, trip);
   trip_met_clear(game.trip);
-  report_set(game.report, { kind, n: expedition_count, days, places, tier, data: 0, acts: game.moments }, SEAL);
+  report_set(game.report, { kind, number: expedition_count, days, places, tier, data: 0, acts: game.moments }, SEAL);
   game_emit(game, EV_ENDED, branch, SEAL.sealed);
   return branch;
 }

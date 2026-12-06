@@ -148,7 +148,7 @@ function keep_run(game, lv, places, i, offered) {
 // The hold's line, once it has ended: a beat says nothing, and a rest with slices to run says it when it ends.
 function keep_say(game, why) {
   if (why === KEEP_BEAT || why === KEEP_RESTING) return;
-  game_note_add(game, { kind: MSG_KEPT, a: why, b: 0, pri: NOTE_PRI_PLAIN, age: 0 });
+  game_note_add(game, { kind: MSG_KEPT, first: why, second: 0, pri: NOTE_PRI_PLAIN, age: 0 });
 }
 
 // The rest at camp goes on by one slice (the frame asks for it while game.rest.on): the hold's line when it ends.
@@ -209,5 +209,5 @@ export function keep_still(game, lv, places, i) {
   game_count_press(game);
   const noted = note_allowed(game, lv, i) === 1 ? note_take(game, lv, places, i) : 0;
   keep_say(game, keep_run(game, lv, places, i, OFFER_NONE));
-  if (noted !== 0) game_note_add(game, { kind: MSG_HAB_NOTE, a: id, b: noted, pri: NOTE_PRI_DAY, age: 0 });
+  if (noted !== 0) game_note_add(game, { kind: MSG_HAB_NOTE, first: id, second: noted, pri: NOTE_PRI_DAY, age: 0 });
 }
