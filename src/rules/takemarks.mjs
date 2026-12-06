@@ -51,10 +51,12 @@ function piece_bits(game, lv, feature, explored) {
   return explored === 1 && reach && cup_full(lv, game_here(game).piece, feature) ? TAKE_GLINT : 0;
 }
 
-// The glint on what a slab left on its tile, once the place is explored (the reference's `slab` find).
-function slab_glint(out, game, lv, feature) {
-  if (game_here(game).slab.left[feature] > 0 && left_sees(game, lv, lv.feat_x[feature], lv.feat_y[feature])) {
-    take_add(out, lv.feat_x[feature], lv.feat_y[feature], TAKE_GLINT);
+// The glint on what each slab left on its tile, in sight (the reference's `slab` find).
+function slab_glints(out, game, lv) {
+  const slab = game_here(game).slab;
+  for (let feature = 0; feature < lv.feat_n; feature++) {
+    if (lv.feat_kind[feature] !== FEAT_SLAB || slab.left[feature] <= 0) continue;
+    if (left_sees(game, lv, lv.feat_x[feature], lv.feat_y[feature])) take_add(out, lv.feat_x[feature], lv.feat_y[feature], TAKE_GLINT);
   }
 }
 
@@ -71,13 +73,6 @@ function lying_glints(out, game, lv) {
   }
 }
 
-// The marks of a stone, a cup or a strike mark at `feature` when its tile is in sight.
-function piece_marks(out, game, lv, feature, explored) {
-  if (seen_is_seen(game, lv, lv.feat_x[feature], lv.feat_y[feature]) === 0) return;
-  const bits = piece_bits(game, lv, feature, explored);
-  if (bits !== 0) take_add(out, lv.feat_x[feature], lv.feat_y[feature], bits);
-}
-
 // out: the record of takemarks_new, filled again for the place in play.
 export function takemarks_fill(out, game, lv) {
   out.count = 0;
@@ -85,9 +80,12 @@ export function takemarks_fill(out, game, lv) {
   const explored = game_here(game).walked;
   for (let feature = 0; feature < lv.feat_n; feature++) {
     const kind = lv.feat_kind[feature];
-    if (kind === FEAT_SLAB) {
-      if (explored === 1) slab_glint(out, game, lv, feature);
-    } else if (kind === FEAT_STONE || kind === FEAT_CUP || kind === FEAT_MARK) piece_marks(out, game, lv, feature, explored);
+    if (kind !== FEAT_STONE && kind !== FEAT_CUP && kind !== FEAT_MARK) continue;
+    const bits = seen_is_seen(game, lv, lv.feat_x[feature], lv.feat_y[feature]) === 1 ? piece_bits(game, lv, feature, explored) : 0;
+    if (bits !== 0) take_add(out, lv.feat_x[feature], lv.feat_y[feature], bits);
   }
-  if (explored === 1) lying_glints(out, game, lv);
+  if (explored === 1) {
+    slab_glints(out, game, lv);
+    lying_glints(out, game, lv);
+  }
 }
