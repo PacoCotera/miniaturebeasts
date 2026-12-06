@@ -22,6 +22,7 @@ import {
   WORD_HER_KIND, WORD_HER_COUNT, WORD_HER_IN_CASE, WORD_HER_POD, WORD_HER_POD_BED,
   WORD_HER_HOME, WORD_HER_OTHERS, WORD_HER_BACK, WORD_HER_KEEPS, WORD_FACE_LOG, WORD_FACE_CASE, WORD_FACE_RIDING,
 } from '../data/her-words.mjs';
+import { WORD_FIND_HER } from '../data/map-words.mjs';
 import { screen_root, screen_hide_message } from './screen.mjs';
 import {
   bar_make, rect_make, image_make, type_label_make, TYPE_NORMAL, TYPE_BIG, COL_INK, COL_NIGHT, COL_MIST, COL_BONE, COL_PAPER, COL_SAND, COL_BARK, COL_SOIL, COL_CLAY,
@@ -261,6 +262,8 @@ export function herpage_show(rec, part) {
   const y = text_show(rec, kind_show(name, room.kind));
   const below = Math.max(HER_POD_MIN_Y, y + HER_POD_GAP);   // never above y 214, under her picture
   keeps_show(rec, pod_show(rec, her_block_show(rec, below)));
-  line_show(ui.row, { ok: '', back: type_clean(WORD_HER_BACK), forms: many ? [type_clean(WORD_HER_OTHERS)] : [] });
+  line_show(ui.row, {
+    ok: rec.find === 1 ? type_clean(WORD_FIND_HER) : '', back: type_clean(WORD_HER_BACK), forms: many ? [type_clean(WORD_HER_OTHERS)] : [],
+  });
 }
 

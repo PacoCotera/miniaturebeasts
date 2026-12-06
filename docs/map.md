@@ -178,11 +178,22 @@ One function draws the land at a size into the 450 x 532 view picture. For each 
 
 ## Step 4: the target
 
-- **State:** `game.target`, the realm cell of the target place, -1 for none; saved as `target_cell` (one `Int16`, format 27, `store/save/record-map.mjs`, `state/restore-map.mjs`). The design's 6 bytes (kind, place, tile, which mark) are two here: only a place can be a target until the finder job gives a Loika a tile. Migration 26 to 27 sets none; `bounds.mjs` refuses a cell that is no place.
+- **State:** `game.target`, the realm cell of the target place, -1 for none; saved as `target_cell` (one `Int16`, format 27, `store/save/record-map.mjs`, `state/restore-map.mjs`). The design's 6 bytes (kind, place, tile, which mark) are two here: a place needs no tile; a Loika target is its own field (step 4b). Migration 26 to 27 sets none; `bounds.mjs` refuses a cell that is no place.
 - **Rules:** `rules/target.mjs` sets and clears it (the check button; arriving in the place, in `rules/map.mjs` and the crossing of `rules/expedition.mjs`; a set-out). Nothing spends light.
 - **The way:** `state/map-way.mjs`, a read-only query: breadth first over the places he has seen, one side at a time, the target counting though unseen; fewest crossings, the places in order. A crossing is 10 light (`COST_MAP_STEP`), the price a step on the reach view costs.
 - **The band:** `GOAL_TARGET` in `rules/status.mjs` (`goal_id` the compass way from his place), words in `ui/lines.mjs`; main fills `status.goal_name` with the place's name (`ui/map-card.mjs` `place_name`).
 - **The map:** `render/map.mjs` `way_draw` draws amber dots every 6 px along the way and amber corner marks on the target; the card (`ui/map-card.mjs` `way_line`) says "N crossings · L light · then the flag F" on the target's own card.
+
+## Step 4b: the Mibis finder and "Find her" (rewrite-find-her-1, save format 28; owner #206 "how to find named mibis on the map", the proposal `design-proposal-5-1`, parts 1 to 4)
+
+- **State:** the target is a place or a Loika, never both: `game.target` (a realm cell) or `game.target_who` (a Loika's id), -1 for none, set by `game_set_target` and `game_set_target_who`. A Loika target is not a cell of its own: `state/map-target.mjs` `target_place` gives the place she was last seen in, so the way follows her when he sees her elsewhere and is none if her sighting is gone. Saved as `target_who` (one `Int16`, format 28, `store/save/record-map.mjs`, `state/restore-map.mjs`); `bounds.mjs` refuses an id that is not the realm's. Migration 27 to 28 sets none, a format 27 target place stays.
+- **The list:** `state/map-finder.mjs` `finder_list`: the Loikas the game keeps a sighting of (one never seen is not listed), those seen today and the one last seen in his own place first, then the rest, each group nearest first (the larger of the places across or down), a tie to the lower id.
+- **The pad:** in the Mibis layer (`ui/map.mjs`) right and down go to the next Loika in that order, left and up to the one before, round; the cursor stands on the place she was last seen in. At the reach the Loikas past the Probe's reach are left out; the whole land lists all. With no Loika to go to the pad moves from place to place as before.
+- **The card:** her line first, "Mallow · seen today · 2 places north" (the day, then the way, drop out of a line too wide for the box; "here" in his own place), then her place's lines without her own again (`ui/map-card.mjs` `map_card_finder`).
+- **The check button** makes the Loika the finder is on the target (`rules/target.mjs` `target_toggle_who`), and again clears it; one last seen in his own place is none. Arriving in the place she was last seen in clears it. The band under the top bar names her and says the way by the compass word, as for a place ("Mallow · south-west"); the map draws the way to her place as for a place target.
+- **On the whole land** the Loika's mark (the signed 20 px "last seen" piece, or her kind's 12 px mini for an earlier day) is drawn at the whole land too (`data/map.mjs` rows), so all of them can be seen at once.
+- **"Find her"** is the check button's label on her page in the Log once she has been seen and he is on an expedition (`rules/her.mjs` `her_can_find`); it shuts the page and the Log and opens the map on her (`ui/map.mjs` `map_open_on`): at the reach when her place is within it, else at the whole land.
+- **Words, the editor's to rule:** " place ", " places ", " · here" (`data/map-words.mjs`), "Find her" (`data/map-words.mjs`). The band says the way in words, not an arrow: the pixel desk's signed band arrow is not in `assets/mapmarks/`; if it is made, it takes the place of `WORD_WAY` in `ui/lines.mjs` `lines_goal`.
 
 ## RAM and flash
 

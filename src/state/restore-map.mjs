@@ -13,6 +13,7 @@ export function load_map(rec, game) {
     place.trod.set(rec.trod_rows.subarray(cell * ROWS_MAX, (cell + 1) * ROWS_MAX));
   }
   game.target = rec.target_cell[0];
+  game.target_who = rec.target_who[0];
 }
 
 export function write_map(rec, game) {
@@ -25,4 +26,5 @@ export function write_map(rec, game) {
     rec.trod_rows.set(place.trod, cell * ROWS_MAX);
   }
   rec.target_cell[0] = game.target;
+  rec.target_who[0] = game.target_who;
 }

@@ -1,7 +1,7 @@
 // Her page (the reference's openHer, herKey, drawHer, herState and screenLoika), as rules: writing when and where a Loika was met, which
 // Loika the screen names, and the facts her page says, as plain numbers. Writes only through state/ (her_met_put) and the caller's own
 // record (her_new, filled again each time); the ui reads the record and never calls a rule.
-import { MAP_W, MAP_CELLS } from '../data/expedition.mjs';
+import { MAP_W, MAP_CELLS, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import {
   HER_FROM_FLAG, HER_FROM_NORTH, HER_FROM_EAST, HER_FROM_SOUTH, HER_FROM_WEST, HER_STATE_NONE, HER_STATE_FED, HER_STATE_ASLEEP,
   HER_STATE_CASE, HER_POD_NONE, HER_POD_BED, HER_POD_CASE, HER_POD_HOME, HER_HABIT_HELD
@@ -33,7 +33,7 @@ export function her_record_new() {
   return {
     id: -1, name_no: 0, n: 0, at: 0,
     met: 0, day: 0, turn: 0, part: 0, land: 0, from: 0,
-    seen: 0, seen_today: 0, seen_turn: 0, seen_land: 0,
+    seen: 0, seen_today: 0, seen_turn: 0, seen_land: 0, find: 0,
     state: HER_STATE_NONE, pod: HER_POD_NONE,
     // where she keeps: a row a haunt, its parts as bits
     keep_n: 0, keep_haunt: new Uint8Array(DAY_PART_N), keep_parts: new Uint8Array(DAY_PART_N),
@@ -97,6 +97,11 @@ function keeps_fill(out, game, id) {
   }
 }
 
+// Can her page open the map on her ("Find her")? She has been seen, and he is on an expedition, where the map is.
+export function her_can_find(game, id) {
+  return game.her.seen_cell[id] >= 0 && (game.phase === PHASE_PLACE || game.phase === PHASE_MAP) ? 1 : 0;
+}
+
 // Fills the record for the page of Loika `id`: her place in the order met, the facts of her meeting, where and when she was last seen
 // (realm: the realm's lands), her state and her pod.
 export function her_fill(out, game, realm, id) {
@@ -114,6 +119,7 @@ export function her_fill(out, game, realm, id) {
   out.seen_today = game.her.seen_turn[id] === game.days ? 1 : 0;
   out.seen_turn = game.her.seen_turn[id] + 1;   // the T the page says: the turns are counted from T1
   out.seen_land = out.seen === 1 ? realm.land[game.her.seen_cell[id]] : 0;
+  out.find = her_can_find(game, id);
   out.from = game.her.from[id];
   out.pod = pod_of(game, id);
   out.state = state_of(game, id, out.pod);

@@ -7,13 +7,15 @@ import { mappack_new, mappack_start, mappack_cell, mappack_bytes } from '../land
 import { mapfile_new, mapfile_load } from '../store/mapfile.mjs';
 import { MAPFILE_CELLS, MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
 import { MAPCARD_LINES } from '../data/map.mjs';
-import { game_new, game_set_entered, game_cell_lift, game_tracks_put, game_fruit_known_put, game_trod_put } from '../state/game.mjs';
+import {
+  game_new, game_set_entered, game_cell_lift, game_tracks_put, game_fruit_known_put, game_trod_put, game_set_cell, game_set_target_who,
+} from '../state/game.mjs';
 import { her_seen_put } from '../state/her.mjs';
 import { podw_put } from '../state/hold.mjs';
 import { stones_new } from '../state/stones.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { type_clean, type_w, MSG_ROOM } from './type.mjs';
-import { map_card_lines } from './map-card.mjs';
+import { map_card_lines, map_card_finder, target_name } from './map-card.mjs';
 
 const loaded = { realm: { land: new Uint8Array(MAPFILE_CELLS) }, map: land_make() };
 const MANY = 20;
@@ -101,6 +103,30 @@ test('who was seen here: a Loika by her name, today\'s first and then the latest
   assert.deepEqual(lines, [
     'Meadow · seen today', `${loika_name_of(2)} · seen T9`, `${loika_name_of(1)} · seen before`,
   ]);
+});
+
+test('the finder\'s card on a Loika: her name, when and the way to her first, then her place without her line again', () => {
+  const game = game_new_on(9);
+  game_set_cell(game, FLAG, -1);
+  game_set_entered(game, FLAG);
+  game_set_entered(game, FLAG - 32);
+  game.night.name_no[87] = 34;
+  game.night.name_no[88] = 2;
+  her_seen_put(game.her, 87, FLAG - 32, 9, 0);
+  her_seen_put(game.her, 88, FLAG - 32, 4, 0);
+  const lines = [];
+  map_card_finder(loaded, game, 87, lines, MANY);
+  assert.deepEqual(lines, ['Mallow · seen today · 2 places north', 'Meadow · seen today', `${loika_name_of(2)} · seen before`]);
+  game.days = 10;
+  map_card_finder(loaded, game, 87, lines, MANY);
+  assert.equal(lines[0], 'Mallow · seen before · 2 places north');
+  her_seen_put(game.her, 87, FLAG, 9, 0);
+  map_card_finder(loaded, game, 87, lines, MANY);
+  assert.equal(lines[0], 'Mallow · seen before · here', 'seen in his own place');
+  game.target = FLAG - 32;
+  assert.equal(target_name(loaded, game), 'Meadow', 'the band names a place target by its place');
+  game_set_target_who(game, 87);
+  assert.equal(target_name(loaded, game), 'Mallow', 'the band names the Loika');
 });
 
 test('a pod, fruit (one, then more), tracks, a gate and the trail, in that order, after the place', () => {

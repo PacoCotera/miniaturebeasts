@@ -202,15 +202,16 @@ test('the dots keep one lattice across a place\'s shared side: a tile of the nex
   assert.equal(count(view, colour_of(MAPPIECE_TRODDEN_20)), 400);
 });
 
-test('a Loika seen today stands on her tile at the reach and the close size; an earlier day\'s and the whole land\'s have none', () => {
+test('a Loika seen today stands on her tile at the three sizes; an earlier day\'s has none of the piece', () => {
   const game = game_make();
   game.days = 7;
   her_seen_put(game.her, 40, FLAG, 7, 6 * 256 + 5);
-  for (const [size, piece] of [[MAP_SIZE_REACH, MAPPIECE_LOIKA_SEEN_20], [MAP_SIZE_CLOSE, MAPPIECE_LOIKA_SEEN_40]]) {
+  for (const [size, piece] of [
+    [MAP_SIZE_REACH, MAPPIECE_LOIKA_SEEN_20], [MAP_SIZE_WHOLE, MAPPIECE_LOIKA_SEEN_20], [MAP_SIZE_CLOSE, MAPPIECE_LOIKA_SEEN_40],
+  ]) {
     const [x, y] = tile_middle(size, 0, 5, 6);
     assert.equal(at(draw(game, size), x, y), colour_of(piece), 'size ' + size);
   }
-  assert.equal(count(draw(game, MAP_SIZE_WHOLE), colour_of(MAPPIECE_LOIKA_SEEN_20)), 0, 'no piece at the whole land');
   game.days = 8;
   assert.equal(count(draw(game, MAP_SIZE_REACH), colour_of(MAPPIECE_LOIKA_SEEN_20)), 0, 'seen on an earlier day');
   game.days = 7;

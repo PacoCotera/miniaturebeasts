@@ -8,6 +8,7 @@ import { wild_line_new, wild_line_fill } from './wild-line.mjs';
 import { creature_of } from './night.mjs';
 import { teach_fruit_due, teach_take_due } from './teach.mjs';
 import { game_here } from '../state/game.mjs';
+import { target_place } from '../state/map-target.mjs';
 import {
   CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_OFFER, CHECK_KEEP,
   CHECK_KEEP_TO, CHECK_OFFER_HOLD, CHECK_BRING_FRUIT, CHECK_HER_NAME, CHECK_READ_MARK, CHECK_READ_PRINTS, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW,
@@ -56,10 +57,12 @@ export function status_is_teach(out) {
 // The reference's own-pod, her-pod-in-sight and last-seen forms are not made.
 export function goal_fill(out, game) {
   out.goal_id = 0;
-  if (game.target >= 0 && game.cell >= 0) {
-    // the target he chose on the map comes before any other goal: its way from the place he is in, by the places across and down
+  const target = target_place(game);
+  if (target >= 0 && game.cell >= 0) {
+    // the target he chose on the map (a place, or the place a Loika was last seen in) comes before any other goal: its way from the place
+    // he is in, by the places across and down
     out.goal = GOAL_TARGET;
-    out.goal_id = idle_way_of((game.target % MAP_W) - (game.cell % MAP_W), ((game.target / MAP_W) | 0) - ((game.cell / MAP_W) | 0));
+    out.goal_id = idle_way_of((target % MAP_W) - (game.cell % MAP_W), ((target / MAP_W) | 0) - ((game.cell / MAP_W) | 0));
     return;
   }
   out.goal = game.hold.pod_n > 0 ? GOAL_HOME : GOAL_FIND;

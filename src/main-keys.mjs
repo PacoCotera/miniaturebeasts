@@ -17,10 +17,10 @@ import { tab_at, FACE_LOG, FACE_CASE, FACE_RIDING } from './ui/case-tabs.mjs';
 import { riding_open,riding_close, riding_key, RIDING_BACK, RIDING_CASE } from './ui/riding.mjs';
 import { menu_open, menu_close, menu_key, menu_far, menu_back, menu_her, menu_armed, menu_arm, menu_wait_set } from './ui/menu.mjs';
 import { NW_ARMED, new_world_after, new_world_go } from './rules/new-world.mjs';
-import { map_open, map_key, map_cursor } from './ui/map.mjs';
-import { target_toggle } from './rules/target.mjs';
+import { map_open, map_open_on, map_key, map_cursor, map_finding } from './ui/map.mjs';
+import { target_toggle, target_toggle_who } from './rules/target.mjs';
 import { end_tally_open, end_tally_skip } from './ui/end.mjs';
-import { faces_probe_open, faces_her_open, faces_press, FACE_TO_MENU } from './main-faces.mjs';
+import { faces_probe_open, faces_her_open, faces_her_id, faces_press, FACE_TO_MENU, FACE_TO_MAP } from './main-faces.mjs';
 import {
   screen_up, SCREEN_FACES, SCREEN_MAP, SCREEN_MENU, SCREEN_RIDING, SCREEN_LOG, SCREEN_END_CASE, SCREEN_CASE,
 } from './main-screen.mjs';
@@ -155,9 +155,12 @@ function case_press(game, action) {
   if (action === ACT_CASE || action === ACT_BACK) cargo_close(); else case_pad(game, action);
 }
 
-// The map, open: the check button makes the place under its cursor the target, and again clears it; every other key is the map screen's.
+// The map, open: the check button makes the Loika the finder is on, else the place under its cursor, the target, and again clears it;
+// every other key is the map screen's.
 function map_press(game, action) {
-  if (action === ACT_CONFIRM) target_toggle(game, map_cursor()); else map_key(game, action);
+  if (action !== ACT_CONFIRM) map_key(game, action);
+  else if (map_finding() >= 0) target_toggle_who(game, map_finding());
+  else target_toggle(game, map_cursor());
 }
 
 // The Log, open: ← back to the field, ▶ on to the Case, the pad moves the mark. ✓ on an entry about a wild one met opens her page over the
@@ -183,11 +186,19 @@ function field_press(game, held, action) {
   else if (action === ACT_CONFIRM) expedition_next(game, held);
 }
 
+// A press on the Probe or her page: the Probe's back is the menu again; "Find her" shuts her page and the Log under it,
+// and then the map opens on her.
+function faces_pressed(game, realm, action) {
+  const to = faces_press(game, realm, action);
+  if (to === FACE_TO_MENU) menu_back();
+  else if (to === FACE_TO_MAP) { log_close(); map_open_on(game, faces_her_id()); }
+}
+
 // The action goes to the screen that is open, the one on top first (the map, opened from the menu, takes Call and back). `realm` is the
 // realm of the game in play (the Probe reads it). Returns PRESS_*.
 export function screen_press(game, held, realm, action) {
   switch (screen_up()) {
-    case SCREEN_FACES: if (faces_press(game, realm, action) === FACE_TO_MENU) menu_back(); break;
+    case SCREEN_FACES: faces_pressed(game, realm, action); break;
     case SCREEN_MAP: map_press(game, action); break;
     case SCREEN_MENU: return menu_press(game, held, action);
     case SCREEN_RIDING: riding_press(action); break;

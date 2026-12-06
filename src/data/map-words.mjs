@@ -5,8 +5,8 @@ export const WORD_MAP_CLOSE = 'Leave';                // what back does on the m
 export const WORD_MAP_CALL_WHOLE = 'Call · whole land';
 export const WORD_MAP_CALL_CLOSER = 'Call · your reach';
 
-// The layers' words: STAND-INS until the editor rules (rewrite-map-layers-2). The five states of Call's hold, in the order MAP_SHOW has
-// them (data/map.mjs), and the hint of the key, long and short.
+// The layers' words, the editor's (bus ca6a99, 2026-12-05): they stand as they are. The five states of Call's hold, in the order
+// MAP_SHOW has them (data/map.mjs), and the hint of the key, long and short.
 export const WORD_LAYER_STATE = ['All marks', 'Mibis', 'Finds', 'Trail', 'Land only'];
 export const WORD_LAYER_HOLD = 'hold Call · layers';
 export const WORD_LAYER_HOLD_SHORT = 'hold · layers';
@@ -42,6 +42,14 @@ export const WORD_CARD_LANDMARK_TOLD = '? · told by the Station';
 export const WORD_CARD_GATE_TO = 'Gate · to ';                  // before the place beyond
 export const WORD_CARD_GATE_UNKNOWN = 'Gate · where to, not known';
 export const WORD_CARD_TRAIL = 'Trail · the way you walked';
+
+// The finder's line for a named Loika (docs/map.md): "Mallow · seen today · 2 places north", with the way in the words the goal band uses
+// (data/words.mjs WORD_WAY). STAND-INS until the editor rules.
+export const WORD_FIND_PLACE = ' place ';                      // after the count of one
+export const WORD_FIND_PLACES = ' places ';
+export const WORD_FIND_HERE = ' · here';                        // after her name, when she was last seen in his own place
+// ✓ on her page once she has been seen: the map opens on her. Not the reference's words, so not in her-words.mjs (checked against it).
+export const WORD_FIND_HER = 'Find her';
 
 // The way to the target, on the card of the place that is the target (docs/map.md). STAND-INS until the editor rules (the design's
 // own example is "3 crossings · 30 light · then the flag 10"): the crossings and the light they cost, then what the flag costs from there.

@@ -3,7 +3,8 @@
 // Run: node --test src/rules/target.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { target_toggle, target_arrive, target_clear } from './target.mjs';
+import { target_toggle, target_toggle_who, target_arrive, target_clear } from './target.mjs';
+import { her_seen_put } from '../state/her.mjs';
 import { map_step, map_reveal_square } from './map.mjs';
 import { game_new, game_set_cell, game_set_phase, game_set_out, game_map_been } from '../state/game.mjs';
 import { json, start_world, start_game } from '../../parity/start.mjs';
@@ -62,6 +63,35 @@ test('a step on the reach view into the target clears it; a step elsewhere leave
   map_step(game, world, DIR_RIGHT);
   assert.equal(game.cell, doc.start + 1);
   assert.equal(game.target, -1, 'in it');
+});
+
+test('the check button on a Loika makes her the target, and again clears it; the place she was seen in, his own, is none', () => {
+  const game = game_new();
+  game_set_cell(game, 100, -1);
+  her_seen_put(game.her, 5, 130, 1, 0);
+  her_seen_put(game.her, 6, 100, 1, 0);
+  target_toggle_who(game, 5);
+  assert.deepEqual([game.target, game.target_who], [-1, 5]);
+  target_toggle_who(game, 5);
+  assert.equal(game.target_who, -1);
+  target_toggle_who(game, 6);
+  assert.equal(game.target_who, -1, 'seen in his own place');
+  target_toggle_who(game, 5);
+  target_toggle(game, 131);
+  assert.deepEqual([game.target, game.target_who], [131, -1], 'a place takes the Loika off');
+});
+
+test('arriving in the place she was last seen in clears the Loika target', () => {
+  const game = game_new();
+  game_set_cell(game, 100, -1);
+  her_seen_put(game.her, 5, 130, 1, 0);
+  target_toggle_who(game, 5);
+  game_set_cell(game, 101, -1);
+  target_arrive(game);
+  assert.equal(game.target_who, 5);
+  game_set_cell(game, 130, -1);
+  target_arrive(game);
+  assert.equal(game.target_who, -1);
 });
 
 test('a set-out clears the target', () => {

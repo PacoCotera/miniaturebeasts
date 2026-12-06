@@ -10,7 +10,7 @@ import { weather_band_preview } from './rules/weather.mjs';
 import { SET_SEEDS } from './data/sets.mjs';
 import { PHASE_START, PHASE_PLACE } from './data/expedition.mjs';
 import { GOAL_TARGET } from './data/codes.mjs';
-import { place_name } from './ui/map-card.mjs';
+import { target_name } from './ui/map-card.mjs';
 import { APRON, BAR_H, SCREEN_W, TILE } from './data/walk.mjs';
 
 // What the page loaded: the files every game shares, then what the game in play adds.
@@ -38,7 +38,7 @@ function band_fill(loaded, game) {
 // the goal band says its way to (the band names it as the map's card does, by its landmark when found).
 export function goal_fill_name(status, loaded, game) {
   band_fill(loaded, game);
-  status.goal_name = status.goal === GOAL_TARGET ? place_name(loaded, game, game.target) : '';
+  status.goal_name = status.goal === GOAL_TARGET ? target_name(loaded, game) : '';
 }
 
 // Is the explorer on the right half of the screen? Then the menu's box stands on the left (the reference puts it on the side away from

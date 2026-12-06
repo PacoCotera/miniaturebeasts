@@ -3,10 +3,10 @@
 // their records say. main.mjs asks `faces_open` first and hands the press and the redraw on.
 import { TILE_COUNT, PIECE_HER, PIECE_DAY, PIECE_BG, PIECE_SLOT, PIECE_ENERGY } from './data/probe-tiles.mjs';
 import { POD_MAX } from './data/hold.mjs';
-import { ACT_BACK } from './data/codes.mjs';
+import { ACT_BACK, ACT_CONFIRM } from './data/codes.mjs';
 import { WORD_PARTS } from './data/words.mjs';
 import { probe_new, probe_fill } from './rules/probe.mjs';
-import { her_record_new, her_fill } from './rules/her.mjs';
+import { her_record_new, her_fill, her_can_find } from './rules/her.mjs';
 import { probe_build, probe_is_open, probe_open, probe_close, probe_key, probe_show, probe_hide } from './ui/probe.mjs';
 import {
   herpage_build, herpage_is_open, herpage_open, herpage_close, herpage_id, herpage_key, herpage_show, herpage_hide
@@ -17,6 +17,7 @@ import { platform_image } from './platform/browser.mjs';
 const FACE_STAYS = 0;       // the press was the face's own: it stays open
 export const FACE_TO_MENU = 1;     // the Probe was closed: the menu it was opened from is up again
 const FACE_TO_FIELD = 2;    // her page was closed: the field is up again
+export const FACE_TO_MAP = 3;      // her page was closed by "Find her": the map opens on the Loika (faces_her_id)
 
 const probe_rec = probe_new();
 const her_rec = her_record_new();
@@ -62,6 +63,11 @@ export function faces_her_open(id) {
   herpage_open(id);
 }
 
+// The Loika whose page is, or was last, up.
+export function faces_her_id() {
+  return herpage_id();
+}
+
 // One press while a face is open. Back shuts it (the Probe to the menu it came from, her page to what is under it: the field, or the Log it
 // was opened from); the pad moves the Probe's brackets and turns her page to the others met.
 export function faces_press(game, realm, action) {
@@ -72,6 +78,7 @@ export function faces_press(game, realm, action) {
     return FACE_STAYS;
   }
   if (action === ACT_BACK) { herpage_close(); return FACE_TO_FIELD; }
+  if (action === ACT_CONFIRM && her_can_find(game, herpage_id()) === 1) { herpage_close(); return FACE_TO_MAP; }
   herpage_key(game, action);
   return FACE_STAYS;
 }

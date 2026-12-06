@@ -1,5 +1,5 @@
 // Tests of the Loika last seen on an earlier day (render/mapmarks.mjs): her kind's 12 px mini on her tile through the set's fade table
-// at the reach and the close size, never at the whole land; one seen today is the signed piece instead; a kind with no mini, or a page
+// at the reach, the whole land and the close size; one seen today is the signed piece instead; a kind with no mini, or a page
 // that has not the creature art, draws nothing. Run: node --test src/render/mapmarks-earlier.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -31,7 +31,7 @@ const art = { creature_rows: rows, creature_minis: [mini] };
 
 function game_with(kind, turn, days) {
   const game = game_new();
-  game.start_cell = FLAG;
+  game.start_cell = FLAG + 2;   // the flag stands out of the window, so its piece never covers the mini
   game.world = { stones: stones_new() };
   game.days = days;
   game.roster.n = 1;
@@ -52,9 +52,9 @@ const loaded_with_art = { map: land_make(), mapart, art, set: { fade } };
 const centre = (size) => [LEFT + TILE_X * SCALE[size] + (SCALE[size] >> 1), TOP + TILE_Y * SCALE[size] + (SCALE[size] >> 1)];
 const at = (view, x, y) => view[y * VIEW_W + x];
 
-test('a Loika seen on an earlier day is her kind\'s mini through the fade table on her tile, at the reach and the close size', () => {
+test('a Loika seen on an earlier day is her kind\'s mini through the fade table on her tile, at the three sizes', () => {
   const game = game_with(1, 3, 8);
-  for (const size of [MAP_SIZE_REACH, MAP_SIZE_CLOSE]) {
+  for (const size of [MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SIZE_CLOSE]) {
     const view = draw(loaded_with_art, game, size);
     const [x, y] = centre(size);
     assert.equal(at(view, x, y), fade[MINI_COLOUR], 'size ' + size);
@@ -64,10 +64,7 @@ test('a Loika seen on an earlier day is her kind\'s mini through the fade table 
   }
 });
 
-test('none at the whole land, and none for a sighting of today (the signed piece is that row\'s)', () => {
-  const unseen = game_with(1, 3, 8);
-  unseen.her.seen_cell[ID] = -1;
-  assert.deepEqual(draw(loaded_with_art, game_with(1, 3, 8), MAP_SIZE_WHOLE), draw(loaded_with_art, unseen, MAP_SIZE_WHOLE));
+test('none for a sighting of today (the signed piece is that row\'s)', () => {
   const [rx, ry] = centre(MAP_SIZE_REACH);
   assert.equal(at(draw(loaded_with_art, game_with(1, 8, 8), MAP_SIZE_REACH), rx, ry), 200, 'today: the piece, not the mini');
 });

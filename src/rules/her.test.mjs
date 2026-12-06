@@ -1,11 +1,11 @@
 // Unit tests of her page's rules (step 11a): where a cell lies from the flag, a Loika met and written, which Loika her page names, and the facts the page says. Run: node --test src/rules/her.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { her_from, her_met, her_record_new, her_fill } from './her.mjs';
+import { her_from, her_met, her_record_new, her_fill, her_can_find } from './her.mjs';
 import { her_screen } from './her-screen.mjs';
 import { HER_FROM_FLAG, HER_FROM_NORTH, HER_FROM_EAST, HER_FROM_SOUTH, HER_FROM_WEST, HER_STATE_NONE, HER_STATE_FED, HER_STATE_CASE, HER_POD_NONE, HER_POD_CASE, HER_POD_HOME } from '../data/her.mjs';
-import { MAP_W, MAP_CELLS } from '../data/expedition.mjs';
-import { game_new } from '../state/game.mjs';
+import { MAP_W, MAP_CELLS, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
+import { game_new, game_set_phase } from '../state/game.mjs';
 import { her_seen_put } from '../state/her.mjs';
 import { night_rec_set } from '../state/night.mjs';
 import { hold_sample_put } from '../state/hold.mjs';
@@ -77,6 +77,23 @@ test('her page fills where she was last seen: the place\'s land, the T the page 
   g.days = 8;
   her_fill(out, g, realm, 5);
   assert.deepEqual([out.seen, out.seen_today, out.seen_turn, out.seen_land], [1, 0, 7, WOOD]);
+});
+
+test('her page offers "Find her" once she has been seen, on an expedition', () => {
+  const g = game_new();
+  g.night.met_n = 1;
+  g.night.met_id[0] = 5;
+  const out = her_record_new();
+  game_set_phase(g, PHASE_PLACE);
+  her_fill(out, g, realm, 5);
+  assert.equal(out.find, 0, 'never seen');
+  her_seen_put(g.her, 5, START + 3, 6, 5 * 256 + 7);
+  her_fill(out, g, realm, 5);
+  assert.equal(out.find, 1);
+  game_set_phase(g, PHASE_MAP);
+  assert.equal(her_can_find(g, 5), 1, 'on the reach view too');
+  game_set_phase(g, PHASE_START);
+  assert.equal(her_can_find(g, 5), 0, 'there is no map between expeditions');
 });
 
 test('a Loika never written has no meeting on her page', () => {

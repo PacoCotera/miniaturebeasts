@@ -296,3 +296,19 @@ test('a target he chose on the map is the goal, before a pod to bring home: its 
   goal_fill(out, g);
   assert.deepEqual([out.goal, out.goal_id], [GOAL_FIND, 0]);
 });
+
+test('a Loika he is finding is the goal too: the way to the place she was last seen in, and none once her sighting is gone', () => {
+  const g = game_new();
+  g.cell = 5 * MAP_W + 5;
+  const out = status_new();
+  g.her.seen_cell[40] = 2 * MAP_W + 5;
+  g.target_who = 40;
+  goal_fill(out, g);
+  assert.deepEqual([out.goal, out.goal_id], [GOAL_TARGET, WAY_N]);
+  g.her.seen_cell[40] = 7 * MAP_W + 3;
+  goal_fill(out, g);
+  assert.deepEqual([out.goal, out.goal_id], [GOAL_TARGET, WAY_SW], 'seen again elsewhere: the way follows her');
+  g.her.seen_cell[40] = -1;
+  goal_fill(out, g);
+  assert.deepEqual([out.goal, out.goal_id], [GOAL_FIND, 0]);
+});
