@@ -163,12 +163,23 @@ function conv_seen(sc, rec, seen) {
     rec.seen_cell[id] = cell;
     rec.seen_turn[id] = scan_int(sc, seen_row.t, 0, I16_MAX, 0);
     rec.seen_tile[id] = scan_int(sc, seen_row.y, 0, ROWS_MAX - 1, 0) * 256 + scan_int(sc, seen_row.x, 0, 255, 0);
+    rec.last_tile[id] = rec.seen_tile[id];
     scan_elems(sc, 'seenAt{}', [seen_row], ['k', 't', 'x', 'y']);
   }
 }
 
-// Fills the Log's rows, her met rows and her last sightings of the record from the old save `s` (read by chain_run).
+// `follow`: the id (a string in the reference) of the Loika the goal follows. One past the rewrite's table is dropped and counted.
+function conv_follow(sc, rec, follow) {
+  if (follow === undefined) return;
+  const id = id_of(follow);
+  if (id < 0) { scan_add(sc, 'follow (an id past the rewrite\'s table)', 1); return; }
+  rec.her_follow[0] = id;
+}
+
+// Fills the Log's rows, her met rows, her last sightings and the Loika the goal follows of the record from the old save `s` (read by
+// chain_run).
 export function conv_pages(sc, rec, save) {
+  conv_follow(sc, rec, save.follow);
   conv_her(sc, rec, save.pages);
   conv_book(sc, rec, save.book);
   conv_seen(sc, rec, save.seenAt);

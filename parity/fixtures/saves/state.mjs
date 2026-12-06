@@ -216,6 +216,7 @@ const ADDED = {
   33: ['wx_last_storm'],
   34: ['pl_rain_on'],
   35: ['fp_ch', 'fp_cup'],
+  36: ['last_tile', 'her_follow'],
 };
 
 export function state_apply(rec, format, written) {
@@ -226,4 +227,7 @@ export function state_apply(rec, format, written) {
   state_flags(rec, format, written);
   if (format >= 14) state_habits(rec, format, written);
   for (let at = 3; at <= format; at++) state_generic(rec, ADDED[at]);
+  // format 36 made the sighting's tile apart from the map's mark: a record before it reads with the mark's tile as the sighting's (the
+  // record of an old tree, which write-frozen.mjs fills, has no such list)
+  if (format < 36 && rec.last_tile !== undefined) rec.last_tile.set(rec.seen_tile);
 }

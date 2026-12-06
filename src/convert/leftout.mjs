@@ -6,7 +6,7 @@ import { world_slot } from '../state/world.mjs';
 // The words for the old save's fields, by the start of the field's path (the first row that matches).
 const GROUPS = [
   ['exp.live', 'creature ways'], ['exp.newMet', 'creatures met'], ['metIds', 'creatures met'], ['named', 'creatures met'],
-  ['pages{}', 'where she keeps'], ['seenAt{}', 'the map\'s target'], ['book[]', 'the Log\'s other rows'], ['follow', 'creatures met'],
+  ['pages{}', 'where she keeps'], ['seenAt{}', 'the map\'s target'], ['book[]', 'the Log\'s other rows'],
   ['habits', 'creature habits'], ['looks', 'creature looks'], ['cells{}', 'place pieces'], ['exp.dug', 'place pieces'],
   ['exp.dField', 'place pieces'], ['regions[].map.signs', 'sign cards'], ['regions[].map.pins', 'map pins'],
   ['regions[].map.opened', 'map pins'],

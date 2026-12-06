@@ -354,6 +354,13 @@ function migrate_34_to_35(rec) {
   rec.format = 35;
 }
 
+// Format 35 to 36 (the goal band's last-seen line): the tile a Loika was last seen on is kept apart from the map's mark, and the goal
+// follows no Loika. A sighting's tile stands as the arrow's tile; one the map had dropped (-1) has none, and the band then names the place.
+function migrate_35_to_36(rec) {
+  for (let id = 0; id < rec.last_tile.length; id++) rec.last_tile[id] = rec.seen_tile[id];
+  rec.format = 36;
+}
+
 // The fields of a text older than 16 that the migration reads, lifted out of the text into `old` before it is read into the record: some
 // have the name of a field that now holds something else (`found`), the others are no longer in the record. Refuses what the old codec
 // refused: a key that is not text, a cell off the map, a number that is not whole, a list longer than its room.
@@ -452,6 +459,7 @@ const STEPS = [
   [33, migrate_32_to_33],   // the last turn said no storm
   [34, migrate_33_to_34],   // the Loikas named and the pods waiting have room for all; no place was raining at his last action
   [35, migrate_34_to_35],   // no place not held keeps a charge or filled cups of the storm
+  [36, migrate_35_to_36],   // a sighting keeps its tile beside the map's mark; the goal follows no Loika
 ];
 
 export function migrate_up(format, rec, old) {

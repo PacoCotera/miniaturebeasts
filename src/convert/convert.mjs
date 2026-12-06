@@ -29,7 +29,7 @@ const TAKEN_TOP = [
   'v', 'seed', 'began', 'turn', 'expN', 'tier', 'deepRead', 'totalActions', 'nextId', 'realmRev', 'biomeV', 'shield', 'walkTurn',
   'probeSeen', 'carrySeen', 'lead',
   'known', 'found', 'met', 'carried', 'mibis', 'day', 'exp', 'regions', 'named', 'metIds', 'bay', 'trips', 'hold', 'habits', 'dockSeen',
-    'retSeen', 'carryRefused', 'book', 'pages', 'seenAt'];
+    'retSeen', 'carryRefused', 'book', 'pages', 'seenAt', 'follow'];
 
 // The realm's own numbers.
 function conv_realm(sc, rec, save) {

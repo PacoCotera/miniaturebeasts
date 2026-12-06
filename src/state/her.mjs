@@ -25,6 +25,11 @@ export function her_new() {
     seen_turn: new Int16Array(ID_MAX),            // writer: her_seen_put. The world turn she was last seen on
     // writer: her_seen_put, her_seen_gone, her_seen_clear. The tile she stood on then, y * 256 + x, -1 for none
     seen_tile: new Int16Array(ID_MAX).fill(-1),
+    // writer: her_seen_put, her_seen_clear. The tile she was last seen on, y * 256 + x, which stays when she is seen to have left it: the
+    // goal band's arrow points at it (the reference's S.seenAt[id].x, y), never at her live place. -1 for none
+    last_tile: new Int16Array(ID_MAX).fill(-1),
+    // writer: her_follow_put. The Loika the goal follows (the reference's S.follow): the one he last faced, watched or noted; -1 for none
+    follow: -1,
     // writer: her_keep_put. The tile in the place of the haunt she was read keeping at a part of day (id * DAY_PART_N + part)
     keep_x: new Uint8Array(ID_MAX * DAY_PART_N),
     keep_y: new Uint8Array(ID_MAX * DAY_PART_N),  // writer: her_keep_put
@@ -49,6 +54,12 @@ export function her_seen_put(her, id, cell, turn, tile) {
   her.seen_cell[id] = cell;
   her.seen_turn[id] = turn;
   her.seen_tile[id] = tile;
+  her.last_tile[id] = tile;
+}
+
+// He faced, watched or noted Loika `id`: the goal follows her from now.
+export function her_follow_put(her, id) {
+  her.follow = id;
 }
 
 // Her prints were read at the haunt she keeps at `part` of the day, on this tile (y * 256 + x): her page
@@ -75,4 +86,5 @@ export function her_seen_clear(her, id) {
   her.seen_cell[id] = -1;
   her.seen_turn[id] = 0;
   her.seen_tile[id] = -1;
+  her.last_tile[id] = -1;
 }

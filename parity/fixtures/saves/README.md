@@ -1,4 +1,4 @@
-# Frozen saves: one written record for each format 2 to 34
+# Frozen saves: one written record for each format 2 to 35
 
 `<format>.bin` is the text the save code wrote at the commit that made that format, kept as bytes. `state.mjs` is the one game state every
 record holds (the fields that format had; the generic pass gives each field a format added a value, the explicit part sets the pods,
@@ -44,6 +44,7 @@ and `codec_write`: no record was written by a documented layout. Each commit is 
 | 32 | 035cfded | that commit's codec_write (the last commit of format 32 when this was made; made by rewrite-turn-lines-1, the job that made format 33) |
 | 33 | 56d3529a | that commit's codec_write (the last commit of format 33; made by rewrite-save-fields-1, the job that made format 34) |
 | 34 | d8e3b263 | that commit's codec_write (the last commit of format 34 when this was made; made by rewrite-far-place-1, the job that made format 35) |
+| 35 | e7ba2bae | that commit's codec_write (the last commit of format 35 on main when this was made; made by rewrite-minis-2, the job that made format 36) |
 
 A new format adds its own record here in the commit that makes it: write it with `write-frozen.mjs` at that commit, add its row, and add
 the names it added to `ADDED` in `state.mjs`.
