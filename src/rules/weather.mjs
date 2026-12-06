@@ -15,6 +15,8 @@ import {
   weather_trip_set,
 } from '../state/weather.mjs';
 import { weather_covers, weather_lull, weather_bank_active, weather_beat } from '../state/weather.mjs';
+import { EV_STORM_FLASH } from '../data/codes.mjs';
+import { game_emit } from '../state/game.mjs';
 import { sweep_show } from './sweep.mjs';
 import { dice_draw_isi, dice_draw_isii, dice_stream_new, dice_stream_below, dice_stream_share } from './dice.mjs';
 
@@ -113,13 +115,14 @@ export function weather_flash_cell(world, seed, expedition, acts) {
   return (dice_draw_isii(seed, 'smy', expedition, acts) % MAP_H) * MAP_W + col;
 }
 
-// The flash of one beat. One in FLASH_MARK marks the cell for the world turn; one in FLASH_LIT lights it on the map if
+// The flash of one beat, told to the map as an event. One in FLASH_MARK marks the cell for the world turn; one in FLASH_LIT lights it on the map if
 // the map did not show it.
 function flash(game, seed) {
   const weather = game.weather;
   if (!weather_beat(weather)) return;
   const cell = weather_flash_cell(weather, seed, game.exp_n, game.acts);
   if (cell < 0) return;
+  game_emit(game, EV_STORM_FLASH, cell, 0);
   if (dice_draw_isii(seed, 'chg', game.exp_n, game.acts) % FLASH_MARK === 0) weather_mark(weather, cell);
   if (dice_draw_isii(seed, 'lit', game.exp_n, game.acts) % FLASH_LIT === 0) sweep_show(game, cell);
 }

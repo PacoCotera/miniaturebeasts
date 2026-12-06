@@ -2,8 +2,9 @@
 // The recorded draws are the reference's own makeRng (prototypes/core/base/random.mjs) on the same seeds.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { game_new, game_set_cell } from '../state/game.mjs';
-import { weather_set_out, weather_act, weather_band_lay, weather_start_gap, weather_band_preview } from './weather.mjs';
+import { game_new, game_set_cell, game_events_clear } from '../state/game.mjs';
+import { EV_STORM_FLASH } from '../data/codes.mjs';
+import { weather_set_out, weather_act, weather_band_lay, weather_start_gap, weather_band_preview, weather_flash_cell } from './weather.mjs';
 import { weather_band_covers } from '../state/weather.mjs';
 import { GAP_IN, GAP_BEHIND, GAP_NONE } from '../data/weather.mjs';
 import { dice_stream_new, dice_stream_next, dice_stream_below, dice_stream_share } from './dice.mjs';
@@ -88,6 +89,23 @@ test('the band moves by light: a step in a place a tenth of a crossing, and a be
   assert.equal(beats, 10);
   assert.ok(Math.abs(g.weather.values[0] - 6.4) < 1e-9);
   assert.equal(g.weather.band_t, 80);
+});
+
+test('each beat of the band tells the map the cell it flashes on, the one weather_flash_cell draws', () => {
+  const g = game_new();
+  game_set_cell(g, 5 * 16 + 14, 0);
+  weather_band_set(g.weather, 4, 1, 0);
+  let told = 0;
+  for (let step = 0; step < 80; step++) {
+    g.acts += 1;
+    game_events_clear(g);
+    weather_act(g, 7, 1);
+    if (g.ev_count === 0) continue;
+    assert.equal(g.ev_kind[0], EV_STORM_FLASH);
+    assert.equal(g.ev_a[0], weather_flash_cell(g.weather, 7, g.exp_n, g.acts));
+    told += 1;
+  }
+  assert.ok(told > 0);
 });
 
 test('a storm comes on one expedition in two, the first always', () => {

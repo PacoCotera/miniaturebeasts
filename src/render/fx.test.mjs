@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   fx_new, fx_events, fx_expire, fx_live, fx_bump_dx, wild_sync, wild_pose, wild_beat, wild_sliding, FLOAT_POD, fx_snapshot, fx_sweep,
-  fx_strike,
+  fx_strike, fx_mapflash,
 } from './fx.mjs';
 import { fx_draw } from './fx-draw.mjs';
 import { port_of } from './blit.mjs';
@@ -15,8 +15,8 @@ import { MAT_S, MAT_D } from '../data/hold.mjs';
 import { PLATE_BLINK_MS } from '../data/strike.mjs';
 import { DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
 import { VIEW_W, VIEW_H, TILE, APRON, PAWN_DX, EDGE_M } from '../data/walk.mjs';
-import { BURST_MS, BURST_FRAME_MS, FLASH_MS, FLOAT_MS, GLINT_MS, BUMP_MS, PULSE_MS, FX_NOTHING, WILD_TWEEN_MS } from '../data/effects.mjs';
-import { MAPSTRIKE_MS } from '../data/map.mjs';
+import { BURST_MS, BURST_FRAME_MS, FLASH_MS, FLOAT_MS, GLINT_MS, BUMP_MS, PULSE_MS, FX_NOTHING, WILD_TWEEN_MS, FX_MAPFLASH_MAX } from '../data/effects.mjs';
+import { MAPSTRIKE_MS, MAPFLASH_MS } from '../data/map.mjs';
 import { game_cr_clear, game_cr_add } from '../state/creature.mjs';
 import { game_cr_move } from '../state/creature-turn.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
@@ -249,4 +249,19 @@ test('a strike that landed on the map is kept with its cell for 380 ms, then dro
   assert.equal(fx.strike_at, 1000);
   fx_expire(fx, 1000 + MAPSTRIKE_MS);
   assert.equal(fx.strike_at, -1);
+});
+
+test('the band\'s flashes are kept in order for 300 ms each, the oldest dropped first, and no more than the room holds', () => {
+  const fx = fx_new();
+  fx_mapflash(fx, 20, 1000);
+  fx_mapflash(fx, 21, 1200);
+  assert.equal(fx.mapflash_n, 2);
+  fx_expire(fx, 1000 + MAPFLASH_MS);
+  assert.equal(fx.mapflash_n, 1);
+  assert.equal(fx.mapflash_cell[0], 21);
+  assert.equal(fx.mapflash_at[0], 1200);
+  fx_expire(fx, 1200 + MAPFLASH_MS);
+  assert.equal(fx.mapflash_n, 0);
+  for (let i = 0; i < FX_MAPFLASH_MAX + 2; i++) fx_mapflash(fx, i, 5000);
+  assert.equal(fx.mapflash_n, FX_MAPFLASH_MAX);
 });

@@ -6,12 +6,12 @@ import assert from 'node:assert/strict';
 import { fxs, fx_press, fx_frame, fx_map_look } from './main-fx.mjs';
 import { mapweather_new } from './render/mapweather.mjs';
 import { weather_band_set } from './state/weather.mjs';
-import { EV_STRIKE_LANDED } from './data/codes.mjs';
-import { MAPSTRIKE_MS } from './data/map.mjs';
+import { EV_STRIKE_LANDED, EV_STORM_FLASH } from './data/codes.mjs';
+import { MAPSTRIKE_MS, MAPFLASH_MS } from './data/map.mjs';
 
 fxs.layer = mapweather_new();
 const fx_map_bump = (now) => fx_map_look(now, 1);   // the bump alone: the weather's clock is the layer's, read in the test below
-import { fx_new } from './render/fx.mjs';
+import { fx_new, fx_expire } from './render/fx.mjs';
 import { game_new, game_set_phase, game_set_cell, game_events_clear, game_emit } from './state/game.mjs';
 import { EV_REFUSED } from './data/codes.mjs';
 import { PHASE_MAP, PHASE_PLACE } from './data/expedition.mjs';
@@ -98,6 +98,29 @@ test('a strike landed on the map reaches the layer with its cell and age for 380
   assert.ok(asked.slice(0, 19).every((ask) => ask === 1), 'every frame while it plays');
   assert.equal(asked[19], 1, 'the frame it ends in is drawn once more');
   assert.equal(asked[20], 0, 'then quiet');
+});
+
+test('a beat\'s flash reaches the layer with its cell and time; the map draws every frame of its 300 ms, and once more', () => {
+  fxs.fx = fx_new();
+  fxs.bump = 0;
+  fxs.struck = 0;
+  const game = game_new();
+  game_set_phase(game, PHASE_MAP);
+  game_events_clear(game);
+  game_emit(game, EV_STORM_FLASH, 91, 0);
+  fx_press(game, null, T0, 1);
+  fx_map_look(T0 + 100, 1);
+  assert.equal(fxs.layer.flash_n, 1);
+  assert.equal(fxs.layer.flash_cell[0], 91);
+  assert.equal(fxs.layer.flash_at[0], T0);
+  const asked = [];
+  for (let now = T0; now <= T0 + MAPFLASH_MS + 40; now += 20) {
+    fx_expire(fxs.fx, now);
+    asked.push(fx_frame(game, now, 0, 0));
+  }
+  assert.ok(asked.slice(0, 15).every((ask) => ask === 1), 'every frame while it plays');
+  assert.equal(asked[15], 1, 'the frame it ends in is drawn once more');
+  assert.equal(asked[16], 0, 'then quiet');
 });
 
 test('the rain asks for a frame each time with a band on the map and motion; not with less motion or no band', () => {

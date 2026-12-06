@@ -24,10 +24,12 @@ const rain_box = { x: 0, y: 0, w: 0, h: 0 };   // the band's part of it, where t
 // The record the layer is drawn from, made once: storm (the light's 256 table that shades a pixel under the band) and bolt (the weather
 // art's yellow bolt, 0 where clear), both bound once after the files are loaded (main-load.mjs); band: { on, west, dir, heading } as the
 // reads say, filled before each draw; rain: the weather art's rain piece; now and motion: the page's clock for what falls and what flashes,
-// and strike_cell and strike_age: the strike landing on the map, its cell and its age in ms (-1 for none), all filled by main-fx.mjs.
+// and strike_cell and strike_age: the strike landing on the map, its cell and its age in ms (-1 for none), and the band's beat flashes
+// (flash_n of them: their cells and the times they began, the fx record's own arrays), all filled by main-fx.mjs.
 export function mapweather_new() {
   return {
     storm: null, bolt: null, rain: null, now: 0, motion: 0, strike_cell: -1, strike_age: -1, band: { on: 0, west: 0, dir: 0, heading: 0 },
+    flash_n: 0, flash_cell: null, flash_at: null,
   };
 }
 

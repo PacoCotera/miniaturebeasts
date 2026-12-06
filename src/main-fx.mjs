@@ -3,7 +3,7 @@
 // lives here, the page's clock comes from main.
 import { pawn_sync, pawn_sliding } from './render/pawnslide.mjs';
 import {
-  fx_new, fx_events, fx_expire, fx_live, fx_bump_dx, wild_sync, wild_beat, wild_sliding, fx_snapshot, fx_sweep, fx_strike,
+  fx_new, fx_events, fx_expire, fx_live, fx_bump_dx, wild_sync, wild_beat, wild_sliding, fx_snapshot, fx_sweep, fx_strike, fx_mapflash,
 } from './render/fx.mjs';
 import { PHASE_MAP, PHASE_PLACE } from './data/expedition.mjs';
 import { fx_draw } from './render/fx-draw.mjs';
@@ -11,7 +11,7 @@ import { pic_of, port_of } from './render/blit.mjs';
 import { strike_outline_beat } from './render/weather.mjs';
 import { sound_new, sound_event, sound_take, sound_tally, sound_tally_open, sound_set_on } from './sound/sound.mjs';
 import { SND_GAIN } from './data/effects.mjs';
-import { EV_PLATE_LOST, EV_STRIKE_LANDED } from './data/codes.mjs';
+import { EV_PLATE_LOST, EV_STRIKE_LANDED, EV_STORM_FLASH } from './data/codes.mjs';
 import { HIT_LOCK_MS } from './data/strike.mjs';
 import { MAPSTRIKE_MS } from './data/map.mjs';
 import { sight_call_reach } from './state/night.mjs';
@@ -40,7 +40,7 @@ const MUTE_KEY = 'mbrw-mute-1';   // the rewrite's own key: the live game's opti
 
 export const fxs = {
   lock_until: 0, fx: fx_new(), snd: sound_new(), motion: 1, was_live: 0, beat: 0, bump: 0, tally_on: 0, shown: new Int16Array(TALLY_N),
-  struck: 0,        // 1 while a strike's flash was live at the last frame (the map draws once more when it ends)
+  struck: 0,        // 1 while a strike's or a beat's flash was live at the last frame (the map draws once more when it ends)
   layer: null,      // the weather's layer of the map (loaded.mapweather), bound by fx_build
 };
 
@@ -81,6 +81,7 @@ export function fx_press(game, lv, now, motion) {
     sound_event(fxs.snd, game.ev_kind[event_i]);
     if (game.ev_kind[event_i] === EV_PLATE_LOST) fxs.lock_until = now + HIT_LOCK_MS;   // a plate lost: the keys wait (lockInput(250))
     if (game.ev_kind[event_i] === EV_STRIKE_LANDED) fx_strike(fxs.fx, game.ev_a[event_i], now);
+    if (game.ev_kind[event_i] === EV_STORM_FLASH) fx_mapflash(fxs.fx, game.ev_a[event_i], now);
   }
   sound_flush();
 }
@@ -157,6 +158,9 @@ export function fx_map_look(now, motion) {
   const live = fx.strike_at >= 0 && now - fx.strike_at < MAPSTRIKE_MS;
   layer.strike_cell = live ? fx.strike_cell : -1;
   layer.strike_age = live ? now - fx.strike_at : -1;
+  layer.flash_n = fx.mapflash_n;
+  layer.flash_cell = fx.mapflash_cell;
+  layer.flash_at = fx.mapflash_at;
   return fx_bump_dx(fx, now);
 }
 
@@ -170,9 +174,9 @@ function bump_turned(game, now) {
 }
 
 // 1 while the weather moves on a map in view, so every frame draws it again: the rain falls (the band is on the map and the player has not
-// asked for less motion), or a strike's flash is playing or has just ended (its last frame is drawn once more, without it).
+// asked for less motion), or a strike's or a beat's flash is playing or has just ended (its last frame is drawn once more, without it).
 function map_weather_moves(game, motion) {
-  const struck = fxs.fx.strike_at >= 0 ? 1 : 0;
+  const struck = fxs.fx.strike_at >= 0 || fxs.fx.mapflash_n > 0 ? 1 : 0;
   const flashed = Math.max(struck, fxs.struck);
   fxs.struck = struck;
   const rains = motion !== 0 && game.weather.band_on !== 0 ? 1 : 0;

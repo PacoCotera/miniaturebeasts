@@ -18,6 +18,7 @@ import { mapmarks_draw, mark_blit } from './mapmarks.mjs';
 import { mapweather_under, mapweather_over } from './mapweather.mjs';
 import { mapfog_draw } from './mapfog.mjs';
 import { mapstrike_draw } from './mapstrike.mjs';
+import { mapflash_draw } from './mapflash.mjs';
 import { dash_line } from './mapdash.mjs';
 
 const WHOLE_LEVEL = MAPFILE_LEVELS - 1;                 // the level that holds the whole land: one pixel a tile
@@ -260,6 +261,7 @@ export function map_draw(view, loaded, game, ask) {
   mapweather_under(view, loaded, game, win);
   mapmarks_draw(view, loaded, game, win, ask);
   mapweather_over(view, loaded, win);
+  mapflash_draw(view, loaded.mapweather, win);
   mapstrike_draw(view, loaded.mapweather, win);
   mapfog_draw(view, game, win);
   reach_dash_draw(view, realm, game, ask.size);

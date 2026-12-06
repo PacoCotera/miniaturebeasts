@@ -235,6 +235,8 @@ export const MAPRAIN_PIECE_SEED = 7;
 // place, in the place's line at the reach sizes (3 px of cream and a white core, swings of 9, :5821) and in the map's at the whole land
 // (2 px of cream, swings of 7), at most MAPSTRIKE_LEGS legs of at least MAPSTRIKE_LEG_MIN px, 1 / LEGS_DIV of the way down.
 export const MAPSTRIKE_MS = 380;
+// The band's flash of a beat (render/mapflash.mjs, the reference's FX.bolts :5452): a 1 px cream outline round its cell for this long.
+export const MAPFLASH_MS = 300;
 export const MAPSTRIKE_BOLT_MS = 200;
 export const MAPSTRIKE_PAST = 2;
 export const MAPSTRIKE_CORE = 4;

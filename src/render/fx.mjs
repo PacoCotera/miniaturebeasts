@@ -7,13 +7,13 @@ import {
   EVENT_FLAGS, EVENT_AT, EVENT_TAKES, FXF_BURST, FXF_FLOAT, FXF_GLINT, FXF_PULSE, FXF_BUMP, FXF_GLINT_PODS, FXF_FLASH, AT_PAWN, AT_FRONT,
   AT_BUSH, AT_SLAB, AT_LOIKA, AT_TILE,
   BURST_MS, FLOAT_MS, GLINT_MS, GLINT_CALL_DELAY_MS, PULSE_MS, FLASH_MS, BUMP_MS, BUMP_STEP_MS, POP_MS, FX_BURST_MAX, FX_FLOAT_MAX,
-  FX_GLINT_MAX, WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID, WILD_JIGGLE_RATE,
+  FX_GLINT_MAX, FX_MAPFLASH_MAX, WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID, WILD_JIGGLE_RATE,
 } from '../data/effects.mjs';
 import { wild_motion, wild_steps, MOTION_BOB, MOTION_SHAKE } from './wild-motion.mjs';
 import { EV_TOOK_POD, EV_TOOK_HER, EV_PLATE_LOST } from '../data/codes.mjs';
 import { MAT_COUNT } from '../data/hold.mjs';
 import { PLATE_BLINK_MS } from '../data/strike.mjs';
-import { MAPSTRIKE_MS } from '../data/map.mjs';
+import { MAPSTRIKE_MS, MAPFLASH_MS } from '../data/map.mjs';
 import { CR_MAX } from '../data/creatures.mjs';
 import { DIR_DX, DIR_DY, TILE, APRON, EDGE_M, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
@@ -32,6 +32,8 @@ export function fx_new() {
     bump_at: -1,
     flash_at: -1,   // the Call's flash of the tiles it lifted in the top bar's corner map (ui/screen.mjs shows it): when (ms)
     strike_at: -1, strike_cell: -1,   // a strike landed on the map: when (ms) and where (render/mapstrike.mjs draws it)
+    // the band's flashes of the last beats on the map: how many, their realm cells and when (ms) (render/mapflash.mjs draws them)
+    mapflash_n: 0, mapflash_cell: new Int16Array(FX_MAPFLASH_MAX), mapflash_at: new Int32Array(FX_MAPFLASH_MAX),
     plate_at: -1, plate_i: -1,   // a plate lost: when (ms) and its place in the bar (ui/plates.mjs blinks its fill)
     pop_at: new Int32Array(MAT_COUNT).fill(-1),
     wild_n: 0, wild_id: new Int16Array(CR_MAX), wild_from_x: new Int16Array(CR_MAX), wild_from_y: new Int16Array(CR_MAX),
@@ -220,6 +222,18 @@ function glint_expire(fx, now) {
   fx.glint_n = kept;
 }
 
+// The band's flashes that have run their length are put away; the others keep their order.
+function mapflash_expire(fx, now) {
+  let kept = 0;
+  for (let i = 0; i < fx.mapflash_n; i++) {
+    if (now - fx.mapflash_at[i] >= MAPFLASH_MS) continue;
+    fx.mapflash_cell[kept] = fx.mapflash_cell[i];
+    fx.mapflash_at[kept] = fx.mapflash_at[i];
+    kept += 1;
+  }
+  fx.mapflash_n = kept;
+}
+
 // A timer that has run its length is put away (-1).
 const over = (started, now, length) => started >= 0 && now - started >= length;
 
@@ -228,6 +242,7 @@ export function fx_expire(fx, now) {
   burst_expire(fx, now);
   float_expire(fx, now);
   glint_expire(fx, now);
+  mapflash_expire(fx, now);
   if (over(fx.pulse_at, now, PULSE_MS)) fx.pulse_at = -1;
   if (over(fx.bump_at, now, BUMP_MS)) fx.bump_at = -1;
   if (over(fx.flash_at, now, FLASH_MS)) fx.flash_at = -1;
@@ -239,6 +254,15 @@ export function fx_expire(fx, now) {
 export function fx_strike(fx, cell, now) {
   fx.strike_at = now;
   fx.strike_cell = cell;
+}
+
+// The band's flash of a beat fell on the map's cell `cell` (the event EV_STORM_FLASH): outlined from now. A fifth flash within 300 ms is
+// not kept.
+export function fx_mapflash(fx, cell, now) {
+  if (fx.mapflash_n >= FX_MAPFLASH_MAX) return;
+  fx.mapflash_cell[fx.mapflash_n] = cell;
+  fx.mapflash_at[fx.mapflash_n] = now;
+  fx.mapflash_n += 1;
 }
 
 // Whether anything shown is still moving (the page redraws each frame while it is).
