@@ -18,7 +18,7 @@ import {
 } from '../state/hold.mjs';
 import { night_home_set } from '../state/night.mjs';
 import { her_seen_clear } from '../state/her.mjs';
-import { dock_break } from '../state/dock.mjs';
+import { dock_break, dock_set_plates } from '../state/dock.mjs';
 import { free_around } from './stand.mjs';
 import { idle_way_of } from './idle-way.mjs';
 
@@ -104,11 +104,14 @@ function sleeper_home(game) {
   her_seen_clear(game.her, game.hold.pod_loika[at]);   // the reference forgets where she was last seen when her pod goes home (:1828)
 }
 
-// A dark Probe's End (the reference's endExpedition('break'), :3887-3905): what was in the hold was lost where it went dark (the
-// pods lie on the ground, the supplies are gone) and the samples go with the rest
-// of the hold; the plates between expeditions are 0 until the cradle mends the Probe.
-function break_end(game, branch) {
-  if (branch !== END_BREAK) return;
+// The plates the end leaves the Station (the reference's endExpedition, :3903-3905). A dark Probe's End is the break: what was in the hold
+// was lost where it went dark (the pods lie on the ground, the supplies are gone, the samples with them) and the plates are 0 until the
+// cradle mends the Probe. Any other end leaves the plates the expedition has now.
+function end_plates(game, branch) {
+  if (branch !== END_BREAK) {
+    dock_set_plates(game.dock, game.dock.exp_shield);
+    return;
+  }
   hold_clear(game.hold);
   dock_break(game.dock);
 }
@@ -162,7 +165,7 @@ export function end_run(game, world) {
   const days = game.days + 1;
   const tier = walk_tier(game, world);
   game_set_phase(game, PHASE_SEALED);
-  break_end(game, branch);   // a break: nothing is sealed, the hold is emptied and the plates are 0, explored or not
+  end_plates(game, branch);   // a break: nothing is sealed, the hold is emptied and the plates are 0, explored or not
   // nothing explored and no night passed: the world waits, the finds stay in the hold (a break loses them), the expedition's number holds
   if (places === 0 && game.days === 0) {
     const waited = report_kind(branch, REP_WAITED);

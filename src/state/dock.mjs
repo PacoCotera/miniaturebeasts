@@ -33,7 +33,7 @@ export function dock_new() {
     pend_cell: new Int16Array(RET_MAX),               // writer: dock_pend_put, dock_pend_remove. The place it is buried in.
     pend_shed: new Uint16Array(RET_MAX),              // writer: dock_pend_put, dock_pend_remove. Its kept line (a released mibi), 0 none.
     tier: 1,                                         // writer: dock_set_probe. The Probe's tier; a new one waits for the next set-out (dock_set_out).
-    shield: 0,                                        // writer: dock_set_probe, dock_set_out, dock_break. Plates between expeditions; 0 till told.
+    shield: 0,                                        // writer: dock_set_probe, dock_set_out, dock_set_plates, dock_break.
     broken: 0,                                        // writer: dock_break, dock_set_probe. 1 from a break until the cradle mends it.
     exp_shield: 0,                                    // writer: dock_set_out, dock_set_exp_shield. The Shield of the expedition under way.
     exp_smax: 0,                                      // writer: dock_set_out. The most the expedition's Shield has (its tier's, as set out).
@@ -134,6 +134,11 @@ export function dock_set_out(dock, shield, smax) {
 export function dock_break(dock) {
   dock.shield = 0;
   dock.broken = 1;
+}
+
+// An expedition ended without breaking: the Probe has the plates the expedition had left (the reference's `S.shield = ex.shield`).
+export function dock_set_plates(dock, shield) {
+  dock.shield = shield;
 }
 
 export function dock_set_exp_shield(dock, shield) {

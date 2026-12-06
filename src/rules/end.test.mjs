@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { end_far, end_run } from './end.mjs';
-import { dock_set_probe } from '../state/dock.mjs';
+import { dock_set_probe, dock_set_out, dock_set_exp_shield } from '../state/dock.mjs';
 import { strike_dark_set } from '../state/strike.mjs';
 import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_entered, game_set_exp_in } from '../state/game.mjs';
 import { hold_set_mat, hold_pod_put_her, hold_sample_put } from '../state/hold.mjs';
@@ -42,6 +42,15 @@ test('End works only where the expedition was set out from', () => {
   game_set_cell(g, 100, 100);
   game_set_phase(g, PHASE_MAP);
   assert.equal(end_can_send(g), 1);
+});
+
+test('an End that does not break leaves the Station the plates the expedition has now', () => {
+  const a = started();
+  dock_set_out(a.g.dock, 4, 4);
+  dock_set_exp_shield(a.g.dock, 2);
+  end_run(a.g, a.w);
+  assert.equal(a.g.dock.shield, 2);
+  assert.equal(a.g.dock.broken, 0);
 });
 
 test('the branch follows what was explored, what is held and how full the Bay is', () => {
