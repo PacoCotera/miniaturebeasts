@@ -35,6 +35,7 @@ export function fx_new() {
     wild_n: 0, wild_id: new Int16Array(CR_MAX), wild_from_x: new Int16Array(CR_MAX), wild_from_y: new Int16Array(CR_MAX),
     wild_to_x: new Int16Array(CR_MAX), wild_to_y: new Int16Array(CR_MAX), wild_at: new Int32Array(CR_MAX),
     wild_cell: -1,
+    curled: 0,   // bit i is set for each creature i of the place that is a Loika asleep at her bed (main-fx.mjs sets it before a draw)
     pl: pawn_slide_new(),   // the pawn's slide (render/pawnslide.mjs)
     // the veil before the press (fx_snapshot)
     snap: new Uint8Array((PLACE_MAX_W + 2 * EDGE_M) * (PLACE_MAX_H + 2 * EDGE_M)), snap_slot: -1,

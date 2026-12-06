@@ -83,7 +83,8 @@ export function fx_before_draw(game, scene, now, motion) {
   scene.motion = motion;
   wild_sync(fxs.fx, game, now, motion);
   pawn_sync(fxs.fx.pl, game, now, motion, scene.walk);
-  if (game.slot >= 0) for (let i = 0; i < game_here(game).cr_n; i++) scene.curled[i] = wild_curled(game, i);
+  fxs.fx.curled = 0;
+  if (game.slot >= 0) for (let i = 0; i < game_here(game).cr_n; i++) fxs.fx.curled |= wild_curled(game, i) << i;
 }
 
 // After the world: the effects painted into its picture.

@@ -42,12 +42,12 @@ function dim_of(dim, glint, under) {
 }
 
 // The glint's picture with its corner at the place pixel (x, y): its own colours, or mixed over what is under it when `dim` is not null.
-export function glint_blit(port, pic, at, dim) {
+export function glint_blit(port, pic, x, y, dim) {
   for (let j = 0; j < pic.height; j++) {
     for (let i = 0; i < pic.width; i++) {
       const colour = pic.pixels[j * pic.width + i];
-      const vx = at.x + i - port.x;
-      const vy = at.y + j - port.y;
+      const vx = x + i - port.x;
+      const vy = y + j - port.y;
       if (colour === FX_NOTHING || vx < 0 || vy < 0 || vx >= VIEW_W || vy >= VIEW_H) continue;
       const k = vy * VIEW_W + vx;
       port.pixels[k] = dim === null ? colour : dim_of(dim, colour, port.pixels[k]);
@@ -73,7 +73,7 @@ function glint_draw(port, art, sc, tile) {
     y: (tile.y + APRON) * TILE + (TILE >> 1) - TAKE_GLINT_DY - (pic.height >> 1) + pic.dy,
   };
   if (!bright && (sc.glint_dim === null || sc.glint_dim === undefined)) sc.glint_dim = dim_new(art.palette);
-  glint_blit(port, pic, at, bright ? null : sc.glint_dim);
+  glint_blit(port, pic, at.x, at.y, bright ? null : sc.glint_dim);
 }
 
 // The marks of the piece `i` of sc.st.take, whose tile the caller has found in sight (the lamp, the fog and the veil have their say there).

@@ -8,7 +8,6 @@ import { SCREEN_W, SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT } from '../data/codes.mjs';
 import { REACH_MAX } from '../data/expedition.mjs';
 import { POD_MAX } from '../data/hold.mjs';
-import { CREATURE_KINDS } from '../data/creatures.mjs';
 import { WORD_CLOSE } from '../data/end-words.mjs';
 import {
   GRID_X, GRID_Y, GRID_DOT, GRID_PITCH, DOT_HERE, DOT_EXPLORED, DOT_SHOWN, PLATE_X, PLATE_STEP, PLATE_Y, PLATE_W, PLATE_H, SLOT_X,
@@ -285,7 +284,7 @@ function guide_show(pr) {
     if (i < pr.known_n) put(ui.guide_name[i], WORD_SPECIES[pr.known[i]], 24 + i * GUIDE_STEP + 42, GUIDE_Y + 32);
     else put(ui.guide_name[i], '', 0, SCREEN_H);
     // a kind the creature pack does not hold yet has no picture: the pack's kinds are the first numbers
-    if (i < pr.known_n && pr.known[i] < CREATURE_KINDS) {
+    if (i < pr.known_n && pr.known[i] < ui.art.guide.length) {
       lv.image_set_src(ui.guide_pic[i], ui.art.guide[pr.known[i]].dsc);
       lv.obj_set_pos(ui.guide_pic[i], 24 + i * GUIDE_STEP + GUIDE_PIC_DX, GUIDE_Y + GUIDE_PIC_DY);
     } else lv.obj_set_pos(ui.guide_pic[i], 0, SCREEN_H);

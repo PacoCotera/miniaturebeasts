@@ -234,7 +234,7 @@ function creature_draw(port, art, sc, i) {
   const bx = pose.x + PAWN_DX + pose.dx;
   const by = pose.y + PAWN_DY + (pose.step >= 0 && has_step ? 0 : pose.dy) - (stepping ? rows[row + CREATURE_ROW_HOP] : 0);
   const frame = art.creature_frames[rows[row + CREATURE_ROW_FIRST] + (stepping ? 1 : 0)];
-  const shown = sc.curled[i] === 1 ? art.creature_curl[pose.beat] : frame;
+  const shown = ((sc.fx.curled >> i) & 1) === 1 ? art.creature_curl[pose.beat] : frame;
   port_blit(port, bx, by, pic_of(shown, CREATURE_SIZE, CREATURE_SIZE, pl.cr_face[i] < 0), creature_lut(art, sc.light));
   wild_marks_draw(port, sc, i, pose.x + PAWN_DX, pose.y + PAWN_DY);
 }

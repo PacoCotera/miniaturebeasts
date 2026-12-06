@@ -12,7 +12,6 @@ import { PHASE_START, PHASE_PLACE } from './data/expedition.mjs';
 import { GOAL_TARGET } from './data/codes.mjs';
 import { target_name } from './ui/map-card.mjs';
 import { APRON, BAR_H, SCREEN_W, TILE } from './data/walk.mjs';
-import { CR_MAX } from './data/creatures.mjs';
 
 // What the page loaded: the files every game shares, then what the game in play adds.
 export function loaded_new() {
@@ -67,8 +66,7 @@ export function play_new(game) {
 
 // What one picture is drawn from. game: the game; st: the status record; fx: the effects' record, whose clock (now) and motion are set
 // before each draw; lv: the level of the place in play; walk: 1 while the last step was one of a held arrow (the pawn is drawn
-// standing); curled: 1 for each creature of the place that is a Loika asleep at her bed (set before each draw, main-fx.mjs). The art
-// and the light come from main-load.mjs, which fills them as each file arrives.
+// standing). The art and the light come from main-load.mjs.
 export function scene_new(game, status, fx) {
   return {
     game, lv: null, st: status, fx, now: 0, motion: 1, walk: 0, veil: veil_new(), pz: pieces_new(),

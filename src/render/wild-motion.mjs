@@ -23,12 +23,10 @@ function habit_motion(pl, i) {
   return MOTION_BOB;
 }
 
-// The motion of each state (the reference's POSE of the state): the idle, nest and watch poses bob, the shake, the full belly and the
-// glow jiggle, the rest stand still. A habit's (ST_HAB) is by its beat, so its row is not read.
-const STATE_MOTION = Uint8Array.from([
-  MOTION_BOB, MOTION_STILL, MOTION_BOB, MOTION_STILL, MOTION_STILL, MOTION_BOB, MOTION_BOB, MOTION_STILL,
-  MOTION_STILL, MOTION_BOB, MOTION_BOB, MOTION_SHAKE, MOTION_STILL, MOTION_SHAKE, MOTION_BOB, MOTION_SHAKE,
-]);
+// The states that bob (bit n is state n: idle, watch, shelter, hidden, seek, curl and, by its beat, a habit) and the states that jiggle
+// (the full belly, the shake, the glow), the reference's POSE of the state; the rest stand still. A bit mask, not a table, so no RAM.
+const BOB_STATES = 18021;
+const SHAKE_STATES = 43008;
 
 // A Tuikis that settles (calm for 3 actions on an idle state) or curls stands still in the reference's settle and curl poses.
 function tuikis_settled(pl, i) {
@@ -40,7 +38,8 @@ function tuikis_settled(pl, i) {
 export function wild_motion(pl, i) {
   if (pl.cr_st[i] === ST_HAB) return habit_motion(pl, i);
   if (pl.cr_sp[i] === SP_TUIKIS && tuikis_settled(pl, i) === 1) return MOTION_STILL;
-  return STATE_MOTION[pl.cr_st[i]];
+  if (((SHAKE_STATES >> pl.cr_st[i]) & 1) === 1) return MOTION_SHAKE;
+  return ((BOB_STATES >> pl.cr_st[i]) & 1) === 1 ? MOTION_BOB : MOTION_STILL;
 }
 
 // The states she slides in with her step frame (the reference's CR_MOVING): a tween in another state moves her in her picture only.
