@@ -1,5 +1,5 @@
 {
- "total": 2258051,
+ "total": 2258127,
  "rows": {
   "a place's facts x 321": 584220,
   "the cover picture": 240424,
@@ -14,7 +14,7 @@
   "a level x 3": 32499,
   "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600
  },
- "internal": 179075,
+ "internal": 179151,
  "raises": [
   {
    "before": 2496710,
@@ -458,6 +458,16 @@
    ],
    "why": "128 x 8 B far strike draws (cell, born, draw per place not held), rewrite-bare-bit-1, save format 40; the bare bit itself is baked flash data, not RAM",
    "commit": "abea888a"
+  },
+  {
+   "before": 2258051,
+   "after": 2258127,
+   "rows": [
+    "the total: 2258051 -> 2258127",
+    "the internal rows: 179075 -> 179151"
+   ],
+   "why": "the take marks' list (rules/takemarks.mjs) keeps each mark's tile and room for the pods and tufts of the place (D5: their glints), 28 entries of 3 bytes where it held 16 of 2 (+52 bytes); the band's beat flashes on the map (U4): 4 cells of 6 bytes in the effects record (+24 bytes)",
+   "commit": "c6ac8e6b"
   }
  ]
 }
