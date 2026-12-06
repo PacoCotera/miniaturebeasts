@@ -65,7 +65,7 @@ const INTERNAL = 256 * 1024;
 const PSRAM = 32 * 1024 * 1024;
 // The rows planned into PSRAM, by the start of their name: large, and touched a part at a time or only during an effect. Moving a row here
 // or out of here is the architect's call, with the doc.
-const IN_PSRAM = ['the view picture', 'the cover picture', 'render/panview.mjs Uint8Array(VIEW_W * VIEW_H)', 'the place drawer\'s pieces',
+const IN_PSRAM = ['the view picture', 'the cover picture', 'render/scratch.mjs Uint8Array(VIEW_W * VIEW_H)',
   'the map file\'s tables',
   'the veil of the place in play', 'the creatures\' walking-distance fields', 'rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)',
   'a place\'s facts x', 'a level x', 'a camera x', 'a place\'s creature fields',
@@ -120,8 +120,6 @@ const records = [
   ['the dither disc', 'render/world.mjs:321', bytes_of(cut_new())],
   ['the panview\'s drawing lists', 'render/panview.mjs:12', bytes_of(world_new())],
   ['the peek\'s drawing lists', 'render/placepic.mjs placepic_new (the peek\'s own)', bytes_of(placepic_new().things)],
-  ['the place drawer\'s pieces (ground, props and crowns)', 'render/placepic.mjs placepic_new', bytes_of(placepic_new().ground)
-    + bytes_of(placepic_new().sprites)],
   ['the map\'s one place, unpacked', 'render/mapland.mjs mapland_new', bytes_of(mapland_new())],
   ['the map file\'s tables', 'store/mapfile.mjs mapfile_new (read only: flash on the device)', bytes_of(mapfile_new())],
   ['the top bar\'s corner map (its record: one place unpacked, the answers\' tables, the rows it drew)',

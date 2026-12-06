@@ -8,12 +8,14 @@ import { VIEW_W, VIEW_H, TILE, APRON } from '../data/walk.mjs';
 import { ground_draw } from './ground.mjs';
 import { canvas_new, spr_of, blit_rle, port_of } from './blit.mjs';
 import { world_new, world_fill } from './world.mjs';
+import { scratch_ground, scratch_sprites } from './scratch.mjs';
 
-// The record a place is cut from, made once: the ground and the sprite chunk (VIEW_W x VIEW_H palette numbers each, 0 where nothing is
-// drawn), the place's props and crowns listed, the place being cut (its record, level and tile set) and the corner of the chunk being cut.
+// The record a place is cut from, made once: the ground and the sprite chunk (the shared scratch pictures, VIEW_W x VIEW_H palette numbers
+// each, 0 where nothing is drawn), the place's props and crowns listed, the place being cut (its record, level and tile set) and the
+// corner of the chunk being cut.
 export function placepic_new() {
   return {
-    ground: new Uint8Array(VIEW_W * VIEW_H), sprites: new Uint8Array(VIEW_W * VIEW_H), things: world_new(),
+    ground: scratch_ground, sprites: scratch_sprites, things: world_new(),
     place: null, lv: null, set: null, cx: 0, cy: 0,
   };
 }

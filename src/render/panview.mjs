@@ -8,9 +8,8 @@ import { world_slot } from '../state/world.mjs';
 import { world_new, world_fill, world_draw, neighbour_draw } from './world.mjs';
 import { fog_fill, cell_fits } from './peek.mjs';
 import { port_of } from './blit.mjs';
+import { scratch_ground as piece } from './scratch.mjs';
 
-const place_view = new Uint8Array(VIEW_W * VIEW_H);   // the explorer's place as the walk draws it
-const next_view = new Uint8Array(VIEW_W * VIEW_H);    // one place next door
 const scratch = world_new();                          // the place next door, its props and crowns listed
 const off = { x: 0, y: 0 };                           // how far the view is slid
 const ring = [[0, -1], [0, 1], [-1, 0], [1, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]];   // the eight cells round the place
@@ -71,8 +70,8 @@ function next_draw(out, frame, neighbour, step) {
   if (cx >= pic_w || cx + VIEW_W <= 0 || cy >= pic_h || cy + VIEW_H <= 0) return;
   world_fill(scratch, places[neighbour], set);
   // the neighbour's own lists in force drop its decor
-  neighbour_draw(port_of(next_view, { x: cx, y: cy }), scratch, set, sc, { tx, ty, lv: held.lv[neighbour] });
-  put(out, next_view, at, world, 0);
+  neighbour_draw(port_of(piece, { x: cx, y: cy }), scratch, set, sc, { tx, ty, lv: held.lv[neighbour] });
+  put(out, piece, at, world, 0);
 }
 
 // Draws the view slid into out (VIEW_W x VIEW_H palette numbers): `slid` = { world, cam, dir, frac } the place's world record, its camera,
@@ -87,12 +86,13 @@ export function panview_draw(out, slid, loaded, sc, held) {
     { x: (game.x + APRON) * TILE + (TILE >> 1) - cam.x, y: (game.y + APRON) * TILE + (TILE >> 1) - cam.y }
   );
   const at = { x: cam.x + off.x, y: cam.y + off.y };
-  world_draw(port_of(place_view, at), world, loaded.set, loaded.art, sc);
   fog_fill(out, loaded.realm);
   const frame = { world, set: loaded.set, sc, at, places: loaded.places, tiles, held };
   for (let k = 0; k < ring.length; k++) {
     const neighbour = next_slot(game, held, loaded.places, ring[k][0], ring[k][1]);
     if (neighbour >= 0) next_draw(out, frame, neighbour, ring[k]);
   }
-  put(out, place_view, at, world, 1);
+  // the place is drawn last: the neighbours put only outside its picture and it only inside, so the one picture serves both
+  world_draw(port_of(piece, at), world, loaded.set, loaded.art, sc);
+  put(out, piece, at, world, 1);
 }
