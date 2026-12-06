@@ -85,3 +85,17 @@ test('her bed is the bed piece at the reach and the close size and a pip at the 
   const bottom = TOP + 28 * SCALE[MAP_SIZE_WHOLE] - MAPROW_INSET - 6;
   assert.equal(at(whole, LEFT + MAPROW_INSET, bottom), colour_of(MAPPIECE_BED_PIP_6));
 });
+
+test('the pip stands clear of the cursor\'s 2 px frame: 2 px of the place\'s edge between them', () => {
+  const game = game_make();
+  her_keep_put(game.her, ID, PART_NIGHT, 20 * 256 + 4, HINT_BED);
+  her_keep_place(game.her, ID, FLAG);
+  const whole = draw(game, MAP_SIZE_WHOLE);
+  const pip = colour_of(MAPPIECE_BED_PIP_6);
+  const edge = TOP + 28 * SCALE[MAP_SIZE_WHOLE];
+  for (let y = TOP; y < edge; y++) {
+    for (let x = LEFT; x < LEFT + 28 * SCALE[MAP_SIZE_WHOLE]; x++) {
+      if (at(whole, x, y) === pip) assert.ok(x >= LEFT + 4 && y < edge - 4, `pip pixel (${x}, ${y}) inside the 4 px of the place's edge`);
+    }
+  }
+});

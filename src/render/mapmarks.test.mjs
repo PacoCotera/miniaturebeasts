@@ -144,7 +144,7 @@ test('a pod stands on its tile at the reach when it is in sight and lifted; a hi
   assert.equal(pod(MAP_SIZE_CLOSE), 0);
 });
 
-test('the skull stands in the place\'s mark row, 2 px in from its bottom left corner, where the cell holds one; not at the close', () => {
+test('the skull stands in the place\'s mark row, MAPROW_INSET in from its bottom left corner, where the cell holds one; not at the close', () => {
   const game = game_make();
   const skull = colour_of(MAPPIECE_SKULL_20);
   assert.equal(count(draw(game, MAP_SIZE_REACH), skull), 0, 'no skull kept');
