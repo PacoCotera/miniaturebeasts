@@ -1,5 +1,5 @@
 {
- "total": 2250478,
+ "total": 2250798,
  "rows": {
   "a place's facts x 321": 584220,
   "the cover picture": 240424,
@@ -10,11 +10,11 @@
   "render/decals-small.mjs Uint8Array(FULL_MAX)": 131072,
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 45070,
+  "the game record, without its places": 45390,
   "a level x 3": 32499,
   "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600
  },
- "internal": 171502,
+ "internal": 171822,
  "raises": [
   {
    "before": 2496710,
@@ -319,6 +319,17 @@
    ],
    "why": "map step 4 (rewrite-map-4-1): the way to the target, three arrays of 320 Int16 (state/map-way.mjs back and queue, ui/map.mjs ask.way) = 1920 bytes internal",
    "commit": "50e6cfbf"
+  },
+  {
+   "before": 2250478,
+   "after": 2250798,
+   "rows": [
+    "the total: 2250478 -> 2250798",
+    "the internal rows: 171502 -> 171822",
+    "the game record, without its places: 45070 -> 45390"
+   ],
+   "why": "rewrite-turn-stream-2: one byte a map cell for the trail he walked (320 bytes, weather.trail: bit 1 this expedition's, bit 2 kept by an earlier end of the day), which the turn's arrivals keep away from; the arrivals' own scratch is made for the night and let go",
+   "commit": "ce61b684"
   }
  ]
 }
