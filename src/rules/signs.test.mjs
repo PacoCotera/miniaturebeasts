@@ -49,7 +49,7 @@ test('a sign is said once ever: the second time it makes no line', () => {
   press_with(g, [sign(MSG_SIGN_WARN, SIGN_PRI_HAZARD)]);
   press_with(g, [sign(MSG_SIGN_WARN, SIGN_PRI_HAZARD)]);
   assert.equal(g.msg_kind, MSG_NONE);
-  assert.equal(g.once.n, 2);
+  assert.equal(g.once.count, 2);
 });
 
 test('the fog sign waits out the first walk, unspent and not held', () => {

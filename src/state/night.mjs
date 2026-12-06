@@ -209,7 +209,8 @@ export function night_woke_take(night, id) {
 
 // Her pod went home in the crate sealed into the Bay (the reference's sendSleepersHome).
 export function night_home_set(night, id, expedition) {
-  night.home[id] = Math.min(Math.max(expedition, 1), 255);   // the reference's homeIds[id].d (:1828); a crate may carry 0, and a byte holds 255
+  // the reference's homeIds[id].d (:1828); a crate may carry 0, and a byte holds 255
+  night.home[id] = Math.min(Math.max(expedition, 1), 255);
 }
 
 export function night_set_confirm(night, pod) {

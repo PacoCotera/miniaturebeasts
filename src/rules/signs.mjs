@@ -14,7 +14,7 @@ import { weather_level, weather_bank_near, weather_in_bank } from '../state/weat
 
 // Open ground: an overhang or a cave shelters, trees do not.
 function is_sheltered(lv, game) {
-  return lv.ground === GROUND_CAVE || level_sheltered(lv, game.y * lv.grid.w + game.x) === 1;
+  return lv.ground === GROUND_CAVE || level_sheltered(lv, game.y * lv.grid.width + game.x) === 1;
 }
 
 // After an action that spent light in a place. `lv` is the place he is in.
