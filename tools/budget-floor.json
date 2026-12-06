@@ -1,5 +1,5 @@
 {
- "total": 2256387,
+ "total": 2256707,
  "rows": {
   "a place's facts x 321": 584220,
   "the cover picture": 240424,
@@ -14,7 +14,7 @@
   "a level x 3": 32499,
   "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600
  },
- "internal": 177411,
+ "internal": 177731,
  "raises": [
   {
    "before": 2496710,
@@ -426,6 +426,16 @@
    ],
    "why": "rewrite-coat-read-2: looks per Loika, 320 B (ID_MAX x 1 byte) in the game record: whether each named Loika shows the saddle, kept once asked as the reference's S.looks is (plan job 2, format 37)",
    "commit": "1bba64ee"
+  },
+  {
+   "before": 2256387,
+   "after": 2256707,
+   "rows": [
+    "the total: 2256387 -> 2256707",
+    "the internal rows: 177411 -> 177731"
+   ],
+   "why": "rewrite-sweep-signs-2: pl_signs, one byte a place (320 bytes) in the save record: the sweep's slow beat and charged stone (save format 38)",
+   "commit": "2a56acee"
   }
  ]
 }
