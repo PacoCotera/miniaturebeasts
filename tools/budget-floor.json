@@ -1,5 +1,5 @@
 {
- "total": 2252180,
+ "total": 2252184,
  "rows": {
   "a place's facts x 321": 584220,
   "the cover picture": 240424,
@@ -14,7 +14,7 @@
   "a level x 3": 32499,
   "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600
  },
- "internal": 173204,
+ "internal": 173208,
  "raises": [
   {
    "before": 2496710,
@@ -362,6 +362,16 @@
    ],
    "why": "format 31: night_calmed, the day's record of the calm habit, one byte for each Loika id (320 bytes, internal): the reference's S.day.hab['id:calm'], which the calm habit reads once a day",
    "commit": "412945a1"
+  },
+  {
+   "before": 2252180,
+   "after": 2252184,
+   "rows": [
+    "the total: 2252180 -> 2252184",
+    "the internal rows: 173204 -> 173208"
+   ],
+   "why": "format 32: wx_last_storm, where the last turn said the storm was (the reference's map.lastStorm), one Int32 in the weather record: 4 bytes, internal",
+   "commit": "df6627e0"
   }
  ]
 }
