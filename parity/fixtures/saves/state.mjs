@@ -211,6 +211,7 @@ const ADDED = {
   28: ['target_who'],
   29: ['wx_trail'],
   30: ['keep_cell', 'pl_kinds'],
+  31: ['night_calmed'],
 };
 
 export function state_apply(rec, format, written) {

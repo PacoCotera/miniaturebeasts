@@ -1,14 +1,15 @@
-// A named Loika's habits that play: sleep and shake (the reference's index.html habitDue :2112-2124 and habitTick :2130-2155, tellSeen
-// :1461-1464, src/logic/habits.mjs tellOf and rainEndsIn). At dusk or night, standing at her bed (within 1 of the
+// A named Loika's habits that play: sleep, shake and calm (the reference's index.html habitDue :2112-2129 and habitTick :2130-2155,
+// tellSeen :1461-1464, src/logic/habits.mjs tellOf and rainEndsIn). At dusk or night, standing at her bed (within 1 of the
 // tile her routine has her at, and that part's haunt her bed), she curls up to sleep. Wet, in the last actions of the rain over her
-// column or after it, she shakes dry wherever she stands. After her tell she plays four beats, each said
+// column or after it, she shakes dry wherever she stands. Standing at her spot with the wary creature drawn to her haunt come within four
+// tiles (rules/calm.mjs), she calms it. After her tell she plays four beats, each said
 // when she is in sight, and then the day's record of the habit says "played". Gone, or her
-// ease at 2 or more, while it plays: the record says "lost". Her tell, when she is named and within ten tiles, lifts the veil on the
-// line from him to her.
-// Writes only through state/ (game_cr_hab_*, game_cr_face, game_cr_wet, game_note_add, night_sleep_set, night_shake_set, game_seen_lift
-// through rules/seen.mjs). Not here: the calm habit (HAB_BUILT in data/habit.mjs), her ease.
+// ease at 2 or more, or (calm) the wary one startled or gone, while it plays: the record says "lost". Her tell, when she is named and
+// within ten tiles, lifts the veil on the line from him to her.
+// Writes only through state/ (game_cr_hab_*, game_cr_face, game_cr_wet, game_cr_visitor_clear, game_note_add, night_sleep_set,
+// night_shake_set, night_calmed_set, game_seen_lift through rules/seen.mjs). Not here: her ease.
 import {
-  HAB_NONE, HAB_SLEEP, HAB_SHAKE, BEATS, SHAKE_TURN_BEAT, SLEEP_TURN_BEAT, TELL_BASE, TELL_WARY_PLUS, TELL_WARY_AT, TELL_DRIVE_PLUS,
+  HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE, BEATS, SHAKE_TURN_BEAT, SLEEP_TURN_BEAT, TELL_BASE, TELL_WARY_PLUS, TELL_WARY_AT, TELL_DRIVE_PLUS,
   TELL_DRIVE_UNDER, TELL_RANGE, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE, WANT_COAT, WANT_FACE, WANT_PLACE, WANT_KNOWN,
   PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT,
 } from '../data/habit.mjs';
@@ -19,14 +20,17 @@ import { RAIN_OFF } from '../data/weather.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST } from '../data/codes.mjs';
 import { game_here, game_note_add } from '../state/game.mjs';
-import { night_sleep_set, night_sleep_of, night_shake_set, night_rec, day_part, night_is_named } from '../state/night.mjs';
+import {
+  night_sleep_set, night_sleep_of, night_shake_set, night_calmed_set, night_rec, day_part, night_is_named,
+} from '../state/night.mjs';
 import { weather_off, weather_rain_ends_in } from '../state/weather.mjs';
 import { cheb } from './cheb.mjs';
 import { doings_new, haunts_slot } from './haunts.mjs';
 import { sight_reaches, sight_on_screen } from './sight.mjs';
 import { seen_line_lift } from './seen.mjs';
 import { game_cr_face, game_cr_wet } from '../state/creature-turn.mjs';
-import { game_cr_hab_start, game_cr_hab_step, game_cr_hab_end } from '../state/creature-routine.mjs';
+import { game_cr_hab_start, game_cr_hab_step, game_cr_hab_end, game_cr_visitor_clear } from '../state/creature-routine.mjs';
+import { calm_due, calm_lost, calm_beat } from './calm.mjs';
 
 const DOINGS = doings_new();
 
@@ -104,19 +108,23 @@ function shake_start_count(game, i) {
 export function habit_due(game, lv, i, rt, turned) {
   if (lv.ground === GROUND_CAVE) return HAB_NONE;
   if (shake_due(game, i) === 1) return HAB_SHAKE;
-  // Calm (a wary one has come near her; the visitor is rules/calm.mjs's) is not played: its tell and beats with the visitor near are not
-  // built; its row of HAB_BUILT is 0.
   const id = game_here(game).cr_id[i];
-  if (night_sleep_of(game.night, id) !== 0 || !sleep_part(game, turned)) return HAB_NONE;
-  return habit_at_bed(game, i, rt) === 1 ? HAB_SLEEP : HAB_NONE;
+  if (night_sleep_of(game.night, id) === 0 && sleep_part(game, turned) === 1 && habit_at_bed(game, i, rt) === 1) return HAB_SLEEP;
+  // Calm: the wary one drawn to her haunt has come near her, and she stands at her spot.
+  return calm_due(game, i) === 1 && habit_at_spot(game, i, rt) === 1 ? HAB_CALM : HAB_NONE;
 }
 
-// Is she at her bed: within 1 of the tile her routine has her at for the part `rt`, and that part's
-// haunt her bed (the reference's atBedNow)?
+// Is she within 1 of the tile her routine has her at for the part `rt` (the reference's `here` of habitDue)?
+function habit_at_spot(game, i, rt) {
+  const pl = game_here(game);
+  const spot = pl.cr_go_part[i] === rt ? pl.cr_go_tile[i] : -1;
+  return spot >= 0 && cheb(pl.cr_x[i], pl.cr_y[i], spot % TILE_KEY, (spot / TILE_KEY) | 0) <= 1 ? 1 : 0;
+}
+
+// Is she at her bed: at her spot for the part `rt`, and that part's haunt her bed (the reference's atBedNow)?
 function habit_at_bed(game, i, rt) {
   const pl = game_here(game);
-  const bed_tile = pl.cr_go_part[i] === rt ? pl.cr_go_tile[i] : -1;
-  if (bed_tile < 0 || cheb(pl.cr_x[i], pl.cr_y[i], bed_tile % TILE_KEY, (bed_tile / TILE_KEY) | 0) > 1) return 0;
+  if (habit_at_spot(game, i, rt) === 0) return 0;
   DOINGS.wary = pl.cr_wary[i];
   DOINGS.drive = pl.cr_drive[i];
   DOINGS.late = pl.cr_late[i];
@@ -133,12 +141,15 @@ function tell_seen(game, lv, i) {
   return 1;
 }
 
-// The habit ends: the day's record of it says how, and a shake leaves her dry, played or lost.
+// The habit ends: the day's record of it says how; a shake leaves her dry, and a calm leaves her with no visitor, played or lost.
 function habit_end(game, i, state) {
   const pl = game_here(game);
   if (pl.cr_hab[i] === HAB_SHAKE) {
     night_shake_set(game.night, pl.cr_id[i], state);
     game_cr_wet(game, i, 0);
+  } else if (pl.cr_hab[i] === HAB_CALM) {
+    night_calmed_set(game.night, pl.cr_id[i], state);
+    game_cr_visitor_clear(game, i);
   } else {
     night_sleep_set(game.night, pl.cr_id[i], state);
   }
@@ -150,23 +161,37 @@ function sign_of(value) {
   return value > 0 ? 1 : value < 0 ? -1 : 0;
 }
 
-// The beat that turns her: the sleep habit's small circle turns her round, the shake turns her to the water she keeps (where she goes
-// after the shake: no turn when she keeps none, or she stands in line with it).
-function habit_turn(game, lv, i, beat) {
+// The shake's third beat turns her to the water she keeps (where she goes after the shake: no turn when she keeps none, or she stands in
+// line with it).
+function shake_turn(game, lv, i) {
   const pl = game_here(game);
-  if (pl.cr_hab[i] === HAB_SLEEP && beat === SLEEP_TURN_BEAT) game_cr_face(game, i, -pl.cr_face[i]);
-  if (pl.cr_hab[i] !== HAB_SHAKE || beat !== SHAKE_TURN_BEAT) return;
   const water = pl.cr_hs[i * SLOT_N + SLOT_WATER];
   const toward = water === NO_SITE || !lv.cw ? 0 : sign_of(lv.cw.sites.x[water] - pl.cr_x[i]);
   if (toward !== 0) game_cr_face(game, i, toward);
 }
 
-// She is playing: lost when she is gone or her ease is 2 or more; else one more action, and after the tell the beats (one turns her,
+// What a beat does besides its line: the sleep habit's small circle turns her round, the shake turns her to the water, the calm habit
+// turns her to the wary one and brings it a step closer.
+function habit_turn(game, lv, i, beat) {
+  const pl = game_here(game);
+  if (pl.cr_hab[i] === HAB_SLEEP && beat === SLEEP_TURN_BEAT) game_cr_face(game, i, -pl.cr_face[i]);
+  if (pl.cr_hab[i] === HAB_SHAKE && beat === SHAKE_TURN_BEAT) shake_turn(game, lv, i);
+  if (pl.cr_hab[i] === HAB_CALM) calm_beat(game, lv, i, beat);
+}
+
+// Is the habit that plays lost: she is gone, her ease is 2 or more, or (the calm habit) the one she is calming is startled or gone.
+function habit_is_lost(game, i) {
+  const pl = game_here(game);
+  if (pl.cr_gone[i] !== 0 || habit_ease(game, i) >= 2) return 1;
+  return pl.cr_hab[i] === HAB_CALM ? calm_lost(game, i) : 0;
+}
+
+// She is playing: lost when habit_is_lost; else one more action, and after the tell the beats (one turns her,
 // each is said in sight); after the fourth it has played.
 // Returns 1 while the habit has her action.
 function habit_play(game, lv, i) {
   const pl = game_here(game);
-  if (pl.cr_gone[i] !== 0 || habit_ease(game, i) >= 2) {
+  if (habit_is_lost(game, i) === 1) {
     if (visible(game, pl, i)) game_note_add(game, { kind: MSG_HAB_LOST, a: 0, b: 0, pri: PRI_LOST, age: 0 });
     habit_end(game, i, DAY_LOST);
     return 0;

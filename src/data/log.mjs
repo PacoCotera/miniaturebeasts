@@ -15,8 +15,11 @@ export const BOOK_KIND = 6;        // a kind with no names, met for the first ti
 export const LOG_NOTE_SLEEP = 1;   // the habit is sleep (else a plain sight)
 export const LOG_NOTE_MID = 2;     // the range is mid (else far)
 export const LOG_NOTE_GAVE = 4;    // the note gave what its range gives (else the shape only)
-export const LOG_NOTE_SHAKE = 8;   // the habit is shake (never with sleep)
-export const LOG_NOTE_MAX = 1 + LOG_NOTE_SHAKE + LOG_NOTE_MID + LOG_NOTE_GAVE;   // the most a BOOK_HABIT row's byte holds
+export const LOG_NOTE_SHAKE = 8;   // the habit is shake (never with sleep or calm)
+export const LOG_NOTE_CALM = 16;   // the habit is calm (never with sleep or shake)
+// The bit of each habit by its code (data/habit.mjs: none, sleep, calm, shake); a plain sight has none.
+export const LOG_NOTE_OF_HAB = [0, LOG_NOTE_SLEEP, LOG_NOTE_CALM, LOG_NOTE_SHAKE];
+export const LOG_NOTE_MAX =1 + LOG_NOTE_CALM + LOG_NOTE_MID + LOG_NOTE_GAVE;   // the most a BOOK_HABIT row's byte holds
 // Where from the flag (the expedition's start cell), as the reference's bookFrom: at it, or the way the cell lies from it.
 export const FROM_FLAG = 0;
 export const FROM_NORTH = 1;

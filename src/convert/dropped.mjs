@@ -140,10 +140,10 @@ export const DROPPED = [
   ['mibis[].habitsDone', 6, 'a mibi\'s habits done: step 6'],
   ['mibis[].tendDay', 6, 'the day a mibi was last tended: step 6'],
   ['day.camp', 6, 'the day\'s camp: step 6 (night)'],
-  ['day.hab', 6, 'what each named Loika\'s habits did today, but the fed: keys, the sleep and shake habits\', the notes made and the '
-    + 'prints read (carried: the night closes the fed Loikas, the sleep and shake records stop her habit, a note made today is not made '
-    + 'twice, a print read today is not read twice), and the calm window\'s cw: and cwc: keys: the calm habit\'s own keys are dropped, '
-    + 'step 6'],
+  ['day.hab', 6, 'what each named Loika\'s habits did today, but the fed: keys, the sleep, shake and calm habits\', the notes made and the '
+    + 'prints read (carried: the night closes the fed Loikas, the sleep, shake and calm records stop her habit, a note made today is not '
+    + 'made twice, a print read today is not read twice), and the calm window\'s cw: and cwc: keys: the calm-logged: keys, a bot\'s count, '
+    + 'are dropped, step 6'],
 
   // The region's map and the places' own state.
   // A sign's tracks and their turn are carried (format 22). Counted: the rest of a sign.
@@ -210,7 +210,7 @@ export const DROPPED = [
   ['exp.live{}.cr[].px', 5, 'a creature\'s last tile x: step 5'],
   ['exp.live{}.cr[].py', 5, 'a creature\'s last tile y: step 5'],
   ['exp.live{}.cr[].wary', 5, 'a creature wary: step 5'],
-  ['exp.live{}.cr[].hb', 5, 'a creature playing the calm habit (the sleep and shake habits are carried): step 5'],
+  ['exp.live{}.cr[].hb', 5, 'a creature playing a habit of a kind the rewrite does not know (the sleep, calm and shake habits are carried): step 5'],
   ['exp.live{}.cr[].eat', 6, 'a creature eating from his hand: step 6 (feeding)'],
   ['exp.live{}.cr[].warm', 5, 'a creature warmed by a warmstone: step 5'],
   ['exp.live{}.cr[].tufted', 5, 'a creature\'s tuft state: step 5'],

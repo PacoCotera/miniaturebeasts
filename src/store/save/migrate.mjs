@@ -321,6 +321,12 @@ function migrate_29_to_30(rec) {
   }
 }
 
+// Format 30 to 31 (the day's record of her calm habit, night_calmed, and the calm habit as a Log row's habit): no calm habit has played
+// today, the reader's start value; a Log row a record of 30 holds names sleep, shake or a plain sight, none calm.
+function migrate_30_to_31(rec) {
+  rec.format = 31;
+}
+
 // The fields of a text older than 16 that the migration reads, lifted out of the text into `old` before it is read into the record: some
 // have the name of a field that now holds something else (`found`), the others are no longer in the record. Refuses what the old codec
 // refused: a key that is not text, a cell off the map, a number that is not whole, a list longer than its room.
@@ -414,6 +420,7 @@ const STEPS = [
   [28, migrate_27_to_28],   // no Loika is the target
   [29, migrate_28_to_29],   // no trail was walked
   [30, migrate_29_to_30],   // her haunts lie where she was last seen
+  [31, migrate_30_to_31],   // no calm habit has played today
 ];
 
 export function migrate_up(format, rec, old) {

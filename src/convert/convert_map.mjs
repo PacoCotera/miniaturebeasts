@@ -3,7 +3,7 @@
 // entry of the wrong kind sets the scan's error; the record is then thrown away by the caller.
 import { MAP_CELLS, ROWS_MAX, CR_MAX, BARE_MAX, LIVE_CR_MAX, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../data/save-limits.mjs';
 import { ST_WORDS, ST_IDLE, SLOT_N, SLOT_TAG, TILE_KEY, NO_FLIGHT, NO_VISITOR } from '../data/creatures.mjs';
-import { HAB_SLEEP, HAB_SHAKE, RANGE_FAR, RANGE_MID, RANGE_NEAR } from '../data/habit.mjs';
+import { HAB_SLEEP, HAB_CALM, HAB_SHAKE, RANGE_FAR, RANGE_MID, RANGE_NEAR } from '../data/habit.mjs';
 import { EASE_GONE, GONE_NONE } from '../data/ease.mjs';
 import { day_part, gone_key } from '../state/night.mjs';
 import { PART_NIGHT } from '../data/day.mjs';
@@ -217,11 +217,11 @@ function token_ease(sc, rec, i, token) {
   if (token.gone && typeof token.gone === 'object') rec.lc_gone_rest[i] = Math.min(255, scan_int(sc, token.gone.rest, 0, I32_MAX, 0));
 }
 
-const HAB_PLAYING = { sleep: HAB_SLEEP, shake: HAB_SHAKE };
+const HAB_PLAYING = { sleep: HAB_SLEEP, calm: HAB_CALM, shake: HAB_SHAKE };
 
-// The habit a creature is playing (`hb`: { k, n, tell, v, notes, pose }): a sleep or shake habit is carried as its three numbers (the
-// pose is told by the count, and neither has a visitor); the calm habit is not built and is counted as left out; the ranges noted of
-// a habit in play are carried.
+// The habit a creature is playing (`hb`: { k, n, tell, v, notes, pose }): carried as its three numbers (the pose is told by the count; the
+// wary one a calm habit calms, `v`, is the creature's own `visitor` of its token, which a habit with none left ends lost); the ranges
+// noted of a habit in play are carried.
 function token_hab(sc, rec, i, hb) {
   if (hb === undefined || hb === null) return;
   if (typeof hb !== 'object' || Array.isArray(hb)) { scan_fail(sc, SAVE_ERR_FIELD); return; }

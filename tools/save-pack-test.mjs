@@ -460,7 +460,7 @@ for (const real of REAL) {
   });
 }
 
-// The day's shake record (night_shake) and calm window (night_calm_win), each key of the old save's day.hab read here by its own pattern.
+// The day's shake and calm records (night_shake, night_calmed) and calm window (night_calm_win), each key of the old save's day.hab read here by its own pattern.
 let shake_ok = 0, shake_keys = 0;
 const DAY_OF = { played: DAY_PLAYED, lost: DAY_LOST, missed: DAY_MISSED };
 const day_bytes = (hab, name) => Uint8Array.from({ length: ID_MAX }, (none, id) => DAY_OF[hab[id + ':' + name]] || 0);
@@ -471,6 +471,7 @@ for (const real of REAL) {
     const hab = (old.day && old.day.hab) || {};
     assert.deepEqual(rec.night_shake, day_bytes(hab, 'shake'));
     assert.deepEqual(rec.night_sleep, day_bytes(hab, 'sleep'));
+    assert.deepEqual(rec.night_calmed, day_bytes(hab, 'calm'));
     shake_keys += rec.night_shake.filter((state) => state !== 0).length;
     const calm = new Uint8Array(ID_MAX);   // the day's calm window (night_calm_win): keys cw:<id> and cwc:<id>, read by their own pattern
     for (const [key, value] of Object.entries(hab)) {

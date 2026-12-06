@@ -2,14 +2,18 @@
 // habitVisit, commit f901589): in a ten-light stretch of a part of the day she is not at her bed, a wary creature of her place is drawn to
 // her haunt, the nearest one that is free; a place with no wary creature at all has one come in over its edge from the next cell. The drawn
 // one (her visitor) walks to within CALM_STAY tiles of her and stays while it is calm. The day's record says how each window went
-// (night.calm_win). Not here: the calm habit's own play (her tell and four beats with the visitor near, HAB_BUILT in data/habit.mjs) and
-// the partner's calm (the reference's calmedBy).
-// Writes only through state/ (game_cr_visit, game_cr_visit_end, game_cr_visitor_clear, game_cr_add, night_calm_*).
-import { SLOT_BED, SLOT_N, NO_SITE, NO_VISITOR, BOLD_CURIOUS, TILE_KEY, ST_IDLE, ST_WATCH, ST_SEEK } from '../data/creatures.mjs';
+// (night.calm_win). The calm habit's own play (her tell and four beats with the visitor near, rules/habit.mjs) asks this module whether it
+// is due or lost and for its beats. Not here: the partner's calm (the reference's calmedBy).
+// Writes only through state/ (game_cr_visit, game_cr_visit_end, game_cr_visitor_clear, game_cr_add, game_cr_face, night_calm_*) and the
+// visitor's step (rules/cr-step.mjs).
+import {
+  SLOT_BED, SLOT_N, NO_SITE, NO_VISITOR, BOLD_CURIOUS, TILE_KEY, ST_IDLE, ST_WATCH, ST_SEEK, ST_ALERT, ST_FLEE, ST_DIVE, ST_HIDDEN,
+} from '../data/creatures.mjs';
 import { DAY_PART_N, PART_FROM, PART_LEN, PART_NIGHT } from '../data/day.mjs';
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import {
-  HAB_NONE, CALM_OPENS, CALM_SHUTS, CALM_SPAN, CALM_ARRIVE, CALM_PART_MIN, CALM_STAY, CALM_CAME, CALM_FAR,
+  HAB_NONE, HAB_CALM, CALM_OPENS, CALM_SHUTS, CALM_SPAN, CALM_ARRIVE, CALM_PART_MIN, CALM_STAY, CALM_CAME, CALM_FAR, CALM_TURN_BEAT, CALM_COME_BEAT,
+  CALM_COME_APART,
   CW_NONE, CW_DRAWN, CW_BUSY, CW_ALONE, CW_OFF,
 } from '../data/habit.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
@@ -18,6 +22,7 @@ import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { creature_spec_new, game_cr_add, game_cr_haunts } from '../state/creature.mjs';
 import { game_cr_visit, game_cr_visit_end, game_cr_visitor_clear } from '../state/creature-routine.mjs';
+import { game_cr_face } from '../state/creature-turn.mjs';
 import { night_calm_of, night_calm_set, night_calm_came } from '../state/night.mjs';
 import { cheb } from './cheb.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
@@ -189,10 +194,11 @@ function draw_visitor(game, level, her) {
   }
 }
 
-// Outside her window the visitor she drew is forgotten once it has had its time to arrive (with no window today, at once).
+// Outside her window the visitor she drew is forgotten once it has had its time to arrive (with no window today, at once), unless her calm
+// habit is playing: she is calming it still, and the habit's end forgets it.
 function forget_visitor(game, her, has) {
   const place = game_here(game);
-  if (place.cr_visitor[her] === NO_VISITOR) return;
+  if (place.cr_visitor[her] === NO_VISITOR || place.cr_hab[her] === HAB_CALM) return;
   if (game.spent >= (has === 1 ? WINDOW.to + CALM_ARRIVE : 0)) game_cr_visitor_clear(game, her);
 }
 
@@ -216,6 +222,46 @@ export function calm_world(game, level) {
   if (level.ground === GROUND_CAVE) return;
   const place = game_here(game);
   for (let i = 0; i < place.cr_n; i++) if (has_individual(place, i) === 1) calm_one(game, level, i);
+}
+
+// The place in the creature list of the one drawn to her haunt for her window, or -1 when she has none or it is no longer in the place.
+function visitor_of(game, her) {
+  return creature_of(game, game_here(game).cr_visitor[her]);
+}
+
+// Is her calm habit due (the calm branch of the reference's habitDue, the tile test apart: it is the habit's): none played today, and
+// the one drawn to her is in the place, not hiding, idle, seeking or watching, and has come within CALM_CAME tiles of her.
+export function calm_due(game, her) {
+  const place = game_here(game);
+  const visitor = visitor_of(game, her);
+  if (game.night.calmed[place.cr_id[her]] !== 0 || visitor < 0 || place.cr_hide[visitor] !== 0) return 0;
+  const state = place.cr_st[visitor];
+  if (state !== ST_IDLE && state !== ST_SEEK && state !== ST_WATCH) return 0;
+  return cheb(place.cr_x[visitor], place.cr_y[visitor], place.cr_x[her], place.cr_y[her]) <= CALM_CAME ? 1 : 0;
+}
+
+// Is her calm habit lost: the one she is calming is gone from the place, hides, or is startled, alert, diving or hidden.
+export function calm_lost(game, her) {
+  const place = game_here(game);
+  const visitor = visitor_of(game, her);
+  if (visitor < 0 || place.cr_hide[visitor] !== 0) return 1;
+  const state = place.cr_st[visitor];
+  return state === ST_FLEE || state === ST_ALERT || state === ST_DIVE || state === ST_HIDDEN ? 1 : 0;
+}
+
+// A beat of her calm habit: the first turns her to it (when it does not stand in her column), the last brings it a step closer when it is
+// more than CALM_COME_APART tiles from her.
+export function calm_beat(game, level, her, beat) {
+  const place = game_here(game);
+  const visitor = visitor_of(game, her);
+  if (visitor < 0) return;
+  if (beat === CALM_TURN_BEAT && place.cr_x[visitor] !== place.cr_x[her]) {
+    game_cr_face(game, her, Math.sign(place.cr_x[visitor] - place.cr_x[her]));
+  }
+  const apart = cheb(place.cr_x[visitor], place.cr_y[visitor], place.cr_x[her], place.cr_y[her]);
+  if (beat === CALM_COME_BEAT && apart > CALM_COME_APART) {
+    cr_step_toward(game, level, visitor, place.cr_y[her] * TILE_KEY + place.cr_x[her], 0);
+  }
 }
 
 // The walk of a creature drawn to a Loika's haunt (the reference's habitVisit): it comes to within CALM_STAY tiles of her and stays. Its

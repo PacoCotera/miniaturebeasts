@@ -28,6 +28,7 @@ export function habit_rec_new() {
     night_hab_rec: new Uint8Array(ID_MAX * HAB_N),   // format 20: what she has learnt and given of each habit (was night_sleep_got)
     night_noted: new Uint8Array(ID_MAX),             // format 20: the day's notes of her
     night_calm_win: new Uint8Array(ID_MAX),          // format 24: how her calm window went today (CW_* of data/habit.mjs)
+    night_calmed: new Uint8Array(ID_MAX),            // format 31: the day's record of her calm habit
     night_read_n: 0,                       // format 19: the prints read today: how many, and for each the Loika and the tile of her haunt
     night_read_id: new Int16Array(READ_MAX),
     night_read_x: new Uint8Array(READ_MAX),

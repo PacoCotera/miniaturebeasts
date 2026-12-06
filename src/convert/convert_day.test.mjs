@@ -44,7 +44,7 @@ test('a fed key with a false value, a bad id or one past the table is not carrie
   assert.equal(hab_row(r).count, 3 + 2);
 });
 
-test('the sleep and shake keys of day.hab are the day\'s records, each in its own; a calm key or an unknown state stays dropped', () => {
+test('the sleep, shake and calm keys of day.hab are the day\'s records, each in its own; an unknown state stays dropped', () => {
   const r = converted({
     '12:sleep': 'played', '12:shake': 'lost', '7:shake': 'played', '9:shake': 'missed', '4:calm': 'played', '5:shake': 'nonsense',
   });
@@ -52,7 +52,8 @@ test('the sleep and shake keys of day.hab are the day\'s records, each in its ow
   assert.deepEqual([r.record.night_shake[7], r.record.night_shake[9]], [DAY_PLAYED, DAY_MISSED]);
   assert.equal(r.record.night_shake[5], 0);
   assert.equal(r.record.night_sleep[7], 0);
-  assert.equal(hab_row(r).count, 2);
+  assert.equal(r.record.night_calmed[4], DAY_PLAYED);
+  assert.equal(hab_row(r).count, 1);
 });
 
 test("the read keys of day.hab are carried as the prints read today, by Loika and haunt tile", () => {

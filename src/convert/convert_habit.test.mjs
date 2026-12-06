@@ -24,13 +24,14 @@ function converted(edit) {
 const row = (r, field) => r.dropped.find((d) => d.field === field);
 const cr = (old, list) => { old.exp.live['100'].cr = list; };
 
-test('a key <id>:sleep of day.hab is the day\'s sleep record (played, lost, missed); the calm and shake keys stay dropped, counted', () => {
+test('a key <id>:sleep of day.hab is the day\'s sleep record (played, lost, missed); the calm key is the day\'s calm record, apart from it', () => {
   const r = converted((old) => { old.day.hab = { '12:sleep': 'played', '7:sleep': 'lost', '9:sleep': 'missed', '87:calm': 'played', '5:sleep': 'later' }; });
   assert.equal(r.record.night_sleep[12], DAY_PLAYED);
   assert.equal(r.record.night_sleep[7], DAY_LOST);
   assert.equal(r.record.night_sleep[9], DAY_MISSED);
   assert.equal(r.record.night_sleep[5], 0);
-  assert.equal(row(r, 'day.hab').count, 2);
+  assert.equal(r.record.night_calmed[87], DAY_PLAYED);
+  assert.equal(row(r, 'day.hab').count, 1);
 });
 
 test('habits{}: what her notes gave, a range noted and the keepsake given are carried by habit; the rest of her records stays dropped, one for each', () => {
@@ -57,7 +58,7 @@ test('the keys sn:, st: and sight: of day.hab are the day\'s notes by range; a k
   assert.equal(row(r, 'day.hab').count, 2);
 });
 
-test('a creature playing the sleep or the shake habit carries its numbers and the ranges noted; a calm habit is counted', () => {
+test('a creature playing the sleep, calm or shake habit carries its numbers and the ranges noted; a habit of another kind is counted', () => {
   const r = converted((old) => {
     cr(old, [
       { id: 5, sp: 0, x: 3, y: 4, st: 'hab', hb: { k: 'sleep', n: 5, tell: 3, notes: {}, pose: 'idle' } },
@@ -65,10 +66,13 @@ test('a creature playing the sleep or the shake habit carries its numbers and th
       { id: 7, sp: 0, x: 6, y: 5, st: 'hab', hb: { k: 'sleep', n: 0, tell: 4, notes: { near: 'near', far: 'far' } } },
       { id: 8, sp: 0, x: 7, y: 5, st: 'idle' },
       { id: 9, sp: 0, x: 8, y: 5, st: 'hab', hb: { k: 'shake', n: 2, tell: 3, notes: { mid: 'mid' } } },
+      { id: 10, sp: 0, x: 9, y: 5, st: 'hab', hb: { k: 'dance', n: 2, tell: 3, notes: {} } },
     ]);
   });
   const rec = r.record;
-  assert.deepEqual([0, 1, 2, 3, 4].map((t) => rec.lc_hab[t]), [HAB_SLEEP, HAB_NONE, HAB_SLEEP, HAB_NONE, HAB_SHAKE]);
+  assert.deepEqual([0, 1, 2, 3, 4].map((t) => rec.lc_hab[t]), [HAB_SLEEP, HAB_CALM, HAB_SLEEP, HAB_NONE, HAB_SHAKE]);
+  assert.equal(rec.lc_hab[5], HAB_NONE);
+  assert.deepEqual([rec.lc_hab_n[1], rec.lc_hab_tell[1]], [1, 2]);
   assert.deepEqual([rec.lc_hab_n[0], rec.lc_hab_tell[0], rec.lc_hab_n[2], rec.lc_hab_tell[2]], [5, 3, 0, 4]);
   assert.deepEqual([rec.lc_hab_n[4], rec.lc_hab_tell[4]], [2, 3]);
   assert.deepEqual([rec.lc_hab_notes[0], rec.lc_hab_notes[2]], [0, (1 << RANGE_NEAR) | (1 << RANGE_FAR)]);

@@ -30,6 +30,8 @@ export function night_new() {
     sleep: new Uint8Array(ID_MAX),
     // writer: night_shake_set, night_shake_clear. The day's record of her shake habit, the same codes as sleep's. Cleared with it.
     shake: new Uint8Array(ID_MAX),
+    // writer: restore, night_calmed_set, night_calmed_clear. The day's record of her calm habit, the same codes as sleep's. Cleared with it.
+    calmed: new Uint8Array(ID_MAX),
     // writer: restore, night_calm_set, night_calm_came, night_calm_clear. How her calm window went today (data/habit.mjs CW_*, and CW_CAME
     // once the drawn one came near). Cleared with the day's sleep record.
     calm_win: new Uint8Array(ID_MAX),
@@ -107,6 +109,16 @@ export function night_shake_set(night, id, state) {
 // A new day: no shake has played today.
 export function night_shake_clear(night) {
   night.shake.fill(0);
+}
+
+// The day's record of her calm habit: played or lost (the reference's S.day.hab['id:calm']).
+export function night_calmed_set(night, id, state) {
+  night.calmed[id] = state;
+}
+
+// A new day: no calm habit has played today.
+export function night_calmed_clear(night) {
+  night.calmed.fill(0);
 }
 
 // How her calm window went today: CW_NONE until a draw was made or failed.

@@ -7,14 +7,14 @@ import {
   WORD_NOTE_SIGHTING, WORD_NOTE_STIRRED, WORD_NOTE_SAMPLE, WORD_NOTE_NO_ROOM,
 } from '../data/habit-words.mjs';
 import {
-  WANT_KNOWN, HAB_SLEEP, HAB_SHAKE, HAB_NONE, RANGE_MID, RANGE_FAR, GOT_COAT, GOT_FACE, GOT_PLACE, NOTE_B_HAB,
+  WANT_KNOWN, HAB_SLEEP, HAB_N, HAB_NONE, RANGE_MID, RANGE_FAR, GOT_COAT, GOT_FACE, GOT_PLACE, NOTE_B_HAB,
   NOTE_B_ASLEEP, NOTE_B_RANGE, NOTE_B_GIVES, NOTE_B_FIRST,
   NOTE_B_SIGHTING, NOTE_B_STIRRED, NOTE_B_ITEM, NOTE_B_NO_ROOM,
 } from '../data/habit.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { WORD_EASE_SAY } from '../data/ease-words.mjs';
 import { EASE_SAY_STIRRED } from '../data/ease.mjs';
-import { LOG_NOTE_SLEEP, LOG_NOTE_SHAKE, LOG_NOTE_MID, LOG_NOTE_GAVE } from '../data/log.mjs';
+import { LOG_NOTE_OF_HAB, LOG_NOTE_MID, LOG_NOTE_GAVE } from '../data/log.mjs';
 import { WORD_LOG_NOTE, WORD_LOG_NEAR, WORD_LOG_FIND, WORD_LOG_ITEM } from '../data/log-words.mjs';
 
 // The card of the habit `hab`: "curling up to sleep · still to learn: her coat", or "curling up to sleep · learned".
@@ -75,10 +75,10 @@ export function habit_log_line(name, detail) {
   return name + WORD_LOG_NOTE[0] + WORD_NAME[hab] + WORD_LOG_NOTE[1] + range + WORD_LOG_NOTE[2] + note_said(gives, hab) + WORD_LOG_NOTE[3];
 }
 
-// The habit a Log row's detail says (data/log.mjs LOG_NOTE_*): sleep, shake, or a plain sight.
+// The habit a Log row's detail says (data/log.mjs LOG_NOTE_OF_HAB): sleep, calm, shake, or a plain sight.
 function log_note_habit(bits) {
-  if ((bits & LOG_NOTE_SLEEP) !== 0) return HAB_SLEEP;
-  return (bits & LOG_NOTE_SHAKE) !== 0 ? HAB_SHAKE : HAB_NONE;
+  for (let hab = HAB_SLEEP; hab < HAB_N; hab++) if ((bits & LOG_NOTE_OF_HAB[hab]) !== 0) return hab;
+  return HAB_NONE;
 }
 
 export function near_log_line(name) {
