@@ -54,9 +54,8 @@ function ground_of(ir, rules) {
 }
 
 // land_bake(ir, rules): the place of a cell's IR, with every key of the reference's bakeCell: id, formatVersion, set, w, h, type, names,
-// mirrorOf, terrain, ground, decals, props, canopy, heart, clues,
-// finds, landmarks, openings, spawns, blockMask, rimSteps, top. A fault of the dual grid (dg.errors) is in `dgErrors` and `dgCode` and
-// the ground is empty.
+// mirrorOf, terrain, ground, decals, props, canopy, heart, clues, finds, landmarks, openings, spawns, blockMask, rimSteps, top. A fault of
+// the dual grid (dg.errors) is in `dgErrors` and `dgCode` and the ground is empty.
 export function land_bake(ir, rules) {
   const g = ground_of(ir, rules), info = cliff_info(ir, rules);
   return {
@@ -77,9 +76,8 @@ function words_of(rules, list) {
   return list.map((p) => ({ kind: rules.sprites[p.kind].kind, x: p.x, y: p.y, sortY: p.sortY }));
 }
 
-// The place with its names written out (used only by the baker and the checker): the sprite indexes of the props, decals and canopy and
-// the landmarks' props become the sprites' words, the finds'
-// kinds the words of FIND_KINDS.
+// The place with its names written out (used only by the baker and the checker): the sprite indexes of the props, decals and canopy and the
+// landmarks' props become the sprites' words, the finds' kinds the words of FIND_KINDS.
 export function land_bake_words(place, rules) {
   return {
     ...place, props: words_of(rules, place.props), decals: words_of(rules, place.decals), canopy: words_of(rules, place.canopy),

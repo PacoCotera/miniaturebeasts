@@ -1,5 +1,4 @@
-// The lines of the terrain-3 checker, laid into the private copy of the reference at LAND_REF (docs/land-maker-port.md, rule 7; job
-// rewrite-land-terrain-3-3).
+// The lines of the terrain-3 checker, laid into the private copy of the reference at LAND_REF (docs/land-maker-port.md, rule 7).
 // usage: LAND_REF=<private copy> node tools/land/check-terrain-3-taps.mjs     (idempotent: a copy that has them is left as it is)
 // gen7/place.mjs gets the stage taps of check-terrain-2-taps.mjs (the window's marks), and two lines of its own:
 //   export { landOf };    (the page does not export it; the decor's checker adds the same line)

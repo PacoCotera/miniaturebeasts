@@ -55,9 +55,9 @@ function creep_range(sp) {
   return Math.max(1, SP_NOTICE_CREEP[sp] - 1);
 }
 
-// Does creature i take his step for a threat: a creature that keeps a routine never does (it hears by the carry), and one that eats does
-// not look up. A walking step is noticed within the walking range; a creeping step only within the creeping range, never in fog and not by
-// a curious creature.
+// Does creature i take his step for a threat: a creature that keeps a routine never does (it hears by the carry), and one that eats
+// does not look up. A walking step is noticed within the walking range; a creeping step only within the creeping range, never in fog
+// and not by a curious creature.
 function is_threat(game, i, world) {
   const place = game_here(game);
   const sp = place.cr_sp[i];

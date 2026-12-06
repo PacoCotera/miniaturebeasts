@@ -63,8 +63,8 @@ export function storm_wobble(py, seed) {
   return Math.round(vnoise(py, 240, seed) * 72 + vnoise(py, 96, seed ^ 0x5bd1e995) * 24);
 }
 
-// Whether the pixel takes the storm table in the band's soft edge: ds its distance from the screen side the band comes from, wob
-// its row's offset.
+// Whether the pixel takes the storm table in the band's soft edge: ds its distance from the screen side the band
+// comes from, wob its row's offset.
 export function band_hit(ds, wob, dark_w, py, px) {
   const depth = dark_w + wob - ds;
   return depth >= BAND_PX || (depth > 0 && BAYER4[(py & 3) * 4 + (px & 3)] * BAND_PX < depth * 16);

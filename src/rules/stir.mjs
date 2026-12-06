@@ -53,8 +53,8 @@ function anchor_of(game, i) {
   return place.cr_y[i] * TILE_KEY + place.cr_x[i];
 }
 
-// Is (x, y) a tile it may be on: in the place, within one tile of the anchor, one it can stand on that is not his, of the same shelter as
-// its own.
+// Is (x, y) a tile it may be on: in the place, within one tile of the anchor, one it can stand on that is not his, of
+// the same shelter as its own.
 function fits_place(game, level, i, x, y) {
   const place = game_here(game);
   if (x < 0 || y < 0 || x >= level.grid.w || y >= level.grid.h) return 0;

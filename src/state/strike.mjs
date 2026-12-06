@@ -37,8 +37,8 @@ export function strike_new() {
     dark_pods: 0,        
     // writer: strike_cost_set, strike_clear. The supplies lost, by MAT_*: the break card's "Lost: ...".
     dark_mat: new Uint8Array(MAT_COUNT),
-    // writer: strike_skull_set, strike_skull_clear. 1 on a cell whose place holds the pods that fell; the map draws it, and the
-    // arrival there clears it.
+    // writer: strike_skull_set, strike_skull_clear. 1 on a cell whose place holds the pods that fell; the map draws it,
+    // and the arrival there clears it.
     skull: new Uint8Array((MAP_CELLS + 7) >> 3),   // one bit a cell (a byte a cell would cost 323 bytes of RAM, a bit 41)
   };
 }
@@ -56,8 +56,8 @@ export function strike_clear(strike) {
   strike.dark_mat.fill(0);
 }
 
-// The Probe goes dark (1) or is lit again by the cradle (0). What the break cost stays, as the reference's darkRep does: the
-// pods stay fallen.
+// The Probe goes dark (1) or is lit again by the cradle (0). What the break cost stays, as the reference's
+// darkRep does: the pods stay fallen.
 export function strike_dark_set(strike, value) {
   strike.dark = value;
 }

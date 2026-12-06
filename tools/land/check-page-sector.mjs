@@ -1,4 +1,4 @@
-// The sector part of the page checker (rewrite-land-page-1-3): the reference's sectorOf(seed, X, Y) for every cell of the home region, and
+// The sector part of the page checker: the reference's sectorOf(seed, X, Y) for every cell of the home region, and
 // sectorOfRegion for the home region, beside land_sector and
 // land_sector_region, every key whole and every number by its bits. The reference's module is read as it stands
 // (gen7/place.mjs, gen7/world7.mjs): no export or tap line.

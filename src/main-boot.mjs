@@ -141,8 +141,8 @@ function fail_press(action) {
   boot.hooks.new_world().then((fail) => { if (fail.code !== LOAD_OK) boot_failed(fail); });
 }
 
-// A key while a screen of this file is up: 1 when it took it (every key does, but while the game is on), 0 when the game's own keys
-// are to run.
+// A key while a screen of this file is up: 1 when it took it (every key does, but while the game is on), 0 when the
+// game's own keys are to run.
 export function boot_press(action) {
   if (boot.stage === STAGE_GAME) return 0;
   if (boot.stage === STAGE_WAIT) {

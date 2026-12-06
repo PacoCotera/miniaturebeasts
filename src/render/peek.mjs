@@ -62,8 +62,8 @@ function tile_lifted(game, cell, x, y) {
   return (game.place[cell].seen[y] >>> x) & 1;
 }
 
-// Is tile (x, y) seen: lifted, or a tile no Call could ever reach, which the walk shows plainly (the reference's isSeen): what the bushes
-// and marks stand on.
+// Is tile (x, y) seen: lifted, or a tile no Call could ever reach, which the walk shows plainly (the reference's isSeen): what
+// the bushes and marks stand on.
 function tile_seen(game, lv, cell, x, y) {
   return tile_lifted(game, cell, x, y) | (lv.veilable[y * lv.grid.w + x] ^ 1);
 }
@@ -82,8 +82,8 @@ export function cell_fits(game, places, slot0, neighbour) {
     && game.rev[neighbour] === 1 && cell_any_lifted(game, neighbour) === 1;
 }
 
-// The world's slot of each place of the window: the place in play in the middle and the eight round it, -1 where the game holds none or
-// the land has none.
+// The world's slot of each place of the window: the place in play in the middle and the eight round it, -1 where the game holds
+// none or the land has none.
 function window_slots(game, held) {
   scene.col = (game.cell % MAP_W) - 1;
   scene.row = ((game.cell / MAP_W) | 0) - 1;
@@ -160,9 +160,9 @@ function cur_lifted(x, y) {
   return tile_lifted(scene.g, scene.cell, x, y);
 }
 
-// The picture pixel (from the grid's corner, apron skipped) under the small pixel i of a place drawn Tp px a tile. The reference draws the
-// place at 2 Tp px a tile and keeps the second pixel of every two: that pixel is the middle of its block of the picture's pixels, which is
-// the one read here.
+// The picture pixel (from the grid's corner, apron skipped) under the small pixel i of a place drawn Tp px a tile. The reference draws
+// the place at 2 Tp px a tile and keeps the second pixel of every two: that pixel is the middle of its block of the picture's pixels,
+// which is the one read here.
 function source_at(i, Tp) {
   return APRON * TILE + (((4 * i + 3) * TILE / (4 * Tp)) | 0);
 }

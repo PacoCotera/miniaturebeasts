@@ -305,8 +305,8 @@ export function wild_pose(fx, game, i, now, motion) {
   return wild;
 }
 
-// A key for the idle bob of every wild one in the place: it changes when one of them takes her next beat, so the page redraws then and
-// not every frame.
+// A key for the idle bob of every wild one in the place: it changes when one of them takes her next beat, so the page
+// redraws then and not every frame.
 export function wild_beat(game, now, motion) {
   if (motion === 0) return 0;
   const pl = game_here(game);

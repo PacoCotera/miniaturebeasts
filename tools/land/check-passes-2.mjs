@@ -1,5 +1,5 @@
 // The land checker of the three window passes that read the seed's context: gates, pond causeways, thicket gaps (docs/land-maker-port.md,
-// rule 7; job rewrite-land-passes-2-3): src/land/gates*.mjs, causeways.mjs, gaps*.mjs against the reference's openGates, pondCauseways and
+// rule 7): src/land/gates*.mjs, causeways.mjs, gaps*.mjs against the reference's openGates, pondCauseways and
 // cutThicketGaps (gen7/place.mjs lines 378-594).
 //   LAND_REF=<private copy> node tools/land/check-passes-2.mjs [--all]
 // The reference builds 8 cells of each seed (two where a pond lies on a trail, two in wood, two on a ford, two near the coast; the port's

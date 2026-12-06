@@ -50,10 +50,10 @@ export const MAP_SIZE_REACH = 0;
 export const MAP_SIZE_WHOLE = 1;
 export const MAP_SIZE_CLOSE = 2;
 
-// The marks' table (docs/map.md): the question that decides a mark (state/map-known.mjs), then one row a mark in the order they are drawn,
-// the first under the rest: its piece at 20 px (the map's two sizes) and at 40 px (the close size), MAPPIECE_NONE where it has none, the
-// sizes that show it (a bit each: 1 << MAP_SIZE_*), what it stands on (a tile of its place or the middle of one of its sides) and its
-// layer group (LAYER_*, below).
+// The marks' table (docs/map.md): the question that decides a mark (state/map-known.mjs), then one row a mark in the order they are
+// drawn, the first under the rest: its piece at 20 px (the map's two sizes) and at 40 px (the close size), MAPPIECE_NONE where it has
+// none, the sizes that show it (a bit each: 1 << MAP_SIZE_*), what it stands on (a tile of its place or the middle of one of its sides)
+// and its layer group (LAYER_*, below).
 export const MAPMARK_FLAG = 0;               // the flag of the place he set out from
 export const MAPMARK_LANDMARK_Q = 1;         // a landmark not found yet
 export const MAPMARK_LANDMARK_FOUND = 2;     // a landmark found
@@ -68,13 +68,13 @@ export const MAPMARK_BED = 10;               // the bed of a Loika he fed today,
 export const MAPSTAND_TILE = 0;
 export const MAPSTAND_SIDE = 1;
 export const MAPSTAND_ROW = 2;               // a mark with no tile: pieces side by side along the place's bottom, from its left corner
-// The trodden line's lattice (the proposal's 2.2): a dot stands on a trodden tile whose land x + land y is a multiple of the step, so the
-// line is the same dots across two places' shared side. By the pixels a tile is at the reach and the whole land (index 1 to 3), and at the
-// close size.
+// The trodden line's lattice (the proposal's 2.2): a dot stands on a trodden tile whose land x + land y is a multiple of the step,
+// so the line is the same dots across two places' shared side. By the pixels a tile is at the reach and the whole land (index 1 to
+// 3), and at the close size.
 export const MAPTROD_STEP = [0, 12, 6, 4];
 export const MAPTROD_STEP_CLOSE = 3;
 export const MAPROW_INSET = 2;               // the mark row's pieces stand this many pixels in from the place's left and bottom edges
-// The layer groups (docs/map.md, step 3L) and the states Call's hold steps through, each the bits of the groups it shows. A row with group
+// The layer groups (docs/map.md) and the states Call's hold steps through, each the bits of the groups it shows. A row with group
 // 0 is never switched: the skull is a danger, the gates, the landmarks and the flag are the land he has learned. The storm, him and what he
 // set himself (the cursor, the card, the target, his own marks) are not rows of this table and stand on top of every state.
 export const LAYER_MIBIS = 1;
@@ -137,9 +137,9 @@ export const MAPWHOLE_DASH_ON = 4;           // and at the whole land's
 export const MAPWHOLE_DASH_OFF = 4;
 export const MAPREACH_RING = 1;              // places of land drawn past the square at the reach's size
 
-// The storm on the map (render/mapweather.mjs; the numbers are the mock's, runs/rewrite-map-3w-mock-1): the band's two edges are dashed
-// lines of one pixel, the bolt stands a little under the top of the land in view, and a cell a strike is aimed at is dotted in the bolt's
-// yellow.
+// The storm on the map (render/mapweather.mjs; the numbers are the mock's, runs/rewrite-map-3w-mock-1): the band's two edges
+// are dashed lines of one pixel, the bolt stands a little under the top of the land in view, and a cell a strike is aimed at
+// is dotted in the bolt's yellow.
 export const MAPSTORM_DASH_ON = 3;           // pixels of a dash of an edge
 export const MAPSTORM_DASH_OFF = 3;          // pixels of the gap between two
 export const MAPSTORM_BOLT_TOP = 4;          // the bolt's top is this many pixels under the top of the land in view

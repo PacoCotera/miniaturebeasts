@@ -1,7 +1,7 @@
 // The failure screens, as the reference's drawKept and drawLoadFailed and its actReadOnly: a load that failed (✓ reloads), a save from a
-// newer page (✓ reloads; the save is never touched) and a save that cannot be shown (✓ arms, ✓ again keeps the old bytes aside and starts a
-// new world). A key that is not ✓ shakes the lines and clears the arm. The save itself is the caller's: this holds what the screen says and
-// what a key means.
+// newer page (✓ reloads; the save is never touched) and a save that cannot be shown (✓ arms, ✓ again keeps the old bytes aside and
+// starts a new world). A key that is not ✓ shakes the lines and clears the arm. The save itself is the caller's: this holds what the
+// screen says and what a key means.
 import { COL_BONE, COL_AMBER } from './parts.mjs';
 import { face_set } from './boot-face.mjs';
 import { small_w } from './boot-small.mjs';

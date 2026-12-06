@@ -1,4 +1,4 @@
-// The world part of the terrain-3 checker (rewrite-land-terrain-3-3): the readers of any world tile and the land record of src/land/
+// The world part of the terrain-3 checker: the readers of any world tile and the land record of src/land/
 // world-read*.mjs against the reference's worldTiles, worldGround and landOf.
 //   check_tiles   worldTiles and worldGround on TILES seeded tiles: most inside the cells the checker picked (a cell is a window, and a
 //                 window costs a second in the reference), the rest in a ring of tiles beyond the world, where the answer is thicket

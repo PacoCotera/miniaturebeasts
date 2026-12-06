@@ -100,8 +100,8 @@ function small_patch_shrub(D, x, y) {
   return pick === 0;
 }
 
-// The shrub of the four at the sides of the open tile (cx, cy) that comes last in the order, into `last`; 0 when one of the four is no
-// shrub (or touches a trail).
+// The shrub of the four at the sides of the open tile (cx, cy) that comes last in the order, into `last`; 0 when one of the four is
+// no shrub (or touches a trail).
 function ring_last(D, cx, cy, last) {
   for (let j = 0; j < 4; j++) {
     const a = cx + SIDE_X[j], b = cy + SIDE_Y[j];

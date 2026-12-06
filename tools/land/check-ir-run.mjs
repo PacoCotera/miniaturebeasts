@@ -1,4 +1,4 @@
-// The IR checker's helpers (rewrite-land-ir-1-3): the cells a seed is checked on, the kinds'
+// The IR checker's helpers: the cells a seed is checked on, the kinds'
 // rank against the reference's compare, and the run
 // of a whole region by the port alone (the Station's first whole figure of time and memory).
 //   cells_pick(R, seed, G, n)   the cells of the home region checked: the home cell, up to three sea cells, up to three coast cells, then

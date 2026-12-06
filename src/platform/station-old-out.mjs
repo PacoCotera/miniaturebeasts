@@ -1,7 +1,7 @@
 // The Companion's side of the old Station's file: dock_out (what the rewrite says at a dock) laid out as the fields the reference's
-// Companion writes into the shared save (step 9 design, tables 2.1 and 5). Pure: a plain object in, a plain object out, no storage. The
-// Station's part (`st`) is carried through as it was stored and never read into the rest. Not C-shaped and never ported: the device has a
-// link driver in its place.
+// Companion writes into the shared save (the file layout is in station-old.mjs). Pure: a plain object in, a plain object out, no storage.
+// The Station's part (`st`) is carried through as it was stored and never read into the rest. Not C-shaped and never ported: the device has
+// a link driver in its place.
 import { WEV_NAME, WEV_MAX } from '../data/cargo.mjs';
 import { POD_MAX, SAMPLE_MAX, NO_CELL, GOT_NONE, POD_DV, ITEM_HABIT_WORD, IDK_RETURNED } from '../data/hold.mjs';
 import { ret_fields, ret_shed_find } from './station-old-ret.mjs';
@@ -191,8 +191,8 @@ export function station_doc_make(out, prev, id, at) {
   return doc;
 }
 
-// The Station's part of the stored document, when it is of this world (a part of another world is left out, as the reference
-// does), or null.
+// The Station's part of the stored document, when it is of this world (a part of another world is left out,
+// as the reference does), or null.
 function station_part(prev, wid) {
   return prev && prev.st && typeof prev.st === 'object' && prev.st.wid === wid ? prev.st : null;
 }

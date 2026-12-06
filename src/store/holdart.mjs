@@ -1,6 +1,6 @@
-// The reader of the hold art's pack (baked/pack/hold.pack): the slab's picture and the pods' (one for each shell, at 1x in a place and 2x
-// in the Case's cradle), as palette numbers of the walk art's palette. The bytes come in from the caller. A bad file comes back as a code
-// (store/pack.mjs), not a throw.
+// The reader of the hold art's pack (baked/pack/hold.pack): the slab's picture and the pods' (one for each shell, at 1x in a place and
+// 2x in the Case's cradle), as palette numbers of the walk art's palette. The bytes come in from the caller. A bad file comes back as
+// a code (store/pack.mjs), not a throw.
 import {
   POD_SHELL_COUNT, SLAB_W, SLAB_H, HOLD_ENTRY_SLAB, HOLD_ENTRY_POD, HOLD_ENTRY_CRATE_LID, HOLD_ENTRY_CRATE_ICON, HOLD_ENTRY_ICON_SEND,
   HOLD_ENTRY_ICON_CARGO, HOLD_ENTRY_ICON_LOG, HOLD_ENTRIES,

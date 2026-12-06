@@ -42,8 +42,8 @@ function edge_solid(r, W, H, x, y) {
   return !(rd(r, W, H, x + 1, y) && rd(r, W, H, x - 1, y) && rd(r, W, H, x, y + 1) && rd(r, W, H, x, y - 1));
 }
 
-// A low tile blocks when raised land is beside it or in the 3 rows over it (the rows under a south lip are rock), read at the raster's
-// edge.
+// A low tile blocks when raised land is beside it or in the 3 rows over it (the rows under a south lip are
+// rock), read at the raster's edge.
 function edge_rock(r, W, H, x, y) {
   if (rd(r, W, H, x, y - 1) || rd(r, W, H, x, y - 2) || rd(r, W, H, x, y - 3)) return true;
   return rd(r, W, H, x - 1, y) || rd(r, W, H, x + 1, y);

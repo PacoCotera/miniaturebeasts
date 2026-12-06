@@ -1,9 +1,8 @@
-// What the Probe screen says (the reference's drawProbe), as plain numbers: the Shield, the reach grid, the hold, the Energy, the price
-// of the next tier, the signs met and the field guide. Reads the game and the realm; writes only the caller's own record (made once
-// with probe_new, filled again each time). The ui never calls a rule: main fills this and the ui reads it. Mid-expedition the Probe is
-// as it set out (a docked upgrade applies from the next expedition). The rewrite's reach and hold are tier 1's whatever the tier (the
-// range is the tier's, set at set-out: g.range; the hold has two places): the screen shows what the rewrite plays, and the tier word
-// is the Station's.
+// What the Probe screen says (the reference's drawProbe), as plain numbers: the Shield, the reach grid, the hold, the Energy, the price of
+// the next tier, the signs met and the field guide. Reads the game and the realm; writes only the caller's own record (made once with
+// probe_new, filled again each time). The ui never calls a rule: main fills this and the ui reads it. Mid-expedition the Probe is as it set
+// out (a docked upgrade applies from the next expedition). The rewrite's reach and hold are tier 1's whatever the tier (the range is the
+// tier's, set at set-out: g.range; the hold has two places): the screen shows what the rewrite plays, and the tier word is the Station's.
 import { MAP_W, REACH_MAX } from '../data/expedition.mjs';
 import { TIER_SHIELD, TIER_MAX } from '../data/dock.mjs';
 import { HOLD_PODS, MAT_E, POD_MAX } from '../data/hold.mjs';

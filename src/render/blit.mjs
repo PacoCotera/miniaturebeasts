@@ -55,14 +55,14 @@ export function port_blit(port, x, y, pic, lut) {
   blit_raw(port.pixels, x - port.x, y - port.y, pic, lut);
 }
 
-// The destination of an RLE sprite: the picture dst, dw wide, the light table lut (or null) and the dither disc cut (or null), which drops
-// the pixels it covers.
+// The destination of an RLE sprite: the picture dst, dw wide, the light table lut (or null) and the dither disc cut (or null),
+// which drops the pixels it covers.
 export function canvas_new(dst, dw, lut, cut) {
   return { dst, dw, lut, cut };
 }
 
-// Sprite `kind` of a tile set as the blitter reads it: its RLE bytes, where its record starts, its size and its anchor. Made once for each
-// set and kind.
+// Sprite `kind` of a tile set as the blitter reads it: its RLE bytes, where its record starts, its size and its anchor. Made
+// once for each set and kind.
 const sprites = new WeakMap();
 export function spr_of(set, kind) {
   let known = sprites.get(set);

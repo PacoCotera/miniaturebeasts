@@ -193,8 +193,8 @@ function dg_full_code(S, d, i, j) {
   return KIND_STRIDE * kind + FULL_BASE + (dg_vh(S, i, j) % Math.max(1, d.kinds[kind].fullCount || 1));
 }
 
-// The cliff rim where every raised corner is a trail's top (the lip of a gap, bug #148): its raised quadrants are the path, so the trail
-// runs on into the gap.
+// The cliff rim where every raised corner is a trail's top (the lip of a gap, bug #148): its raised quadrants are the path, so the
+// trail runs on into the gap.
 function dg_rim_kind(S, T, d) {
   const R = S.R;
   if (R.cliff < 0 || T !== R.cliff || R.pathTopAs < 0) return -1;
@@ -217,8 +217,8 @@ function dg_lip_kind(S, T, d, mask) {
   return dg_kind_tag(d, gs[1] === R.pathTopAs ? TAG_LIP_W : TAG_LIP_E);
 }
 
-// The kind of a tile's over sheet: the lip, the rim, the edge of grass on a raised path, the mix of two lowers, else the first kind that
-// holds any lower.
+// The kind of a tile's over sheet: the lip, the rim, the edge of grass on a raised path, the mix of two lowers, else the
+// first kind that holds any lower.
 function dg_pick_kind(S, T, d, mask, ec) {
   let k = dg_lip_kind(S, T, d, mask);
   if (k < 0) k = dg_rim_kind(S, T, d);

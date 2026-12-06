@@ -12,8 +12,8 @@ export const DX = [0, 0, -1, 1];     // up, down, left, right
 export const DY = [-1, 1, 0, 0];
 
 // The reference's canStand for a creature at place `self` (-1 for none yet): the tile is in the place, not blocked, no bush, stone, dew
-// cup, strike mark or cave piece (a hole too), no creature, not the pawn's tile, not a tile only the partner stands on, and no rim line is
-// crossed from where it is.
+// cup, strike mark or cave piece (a hole too), no creature, not the pawn's tile, not a tile only the partner stands on, and no rim line
+// is crossed from where it is.
 export function cr_can_stand(game, level, self, x, y) {
   const place = game_here(game);
   if (!stand_ground(level, x, y)) return 0;
@@ -79,8 +79,8 @@ export function cr_step_toward(game, level, i, target, k) {
   return 1;
 }
 
-// A step to the first of its four neighbours, from the one a draw picks, that it can stand on and that is inside the place's ring (the
-// reference's stepRandom).
+// A step to the first of its four neighbours, from the one a draw picks, that it can stand on and that is inside
+// the place's ring (the reference's stepRandom).
 export function cr_step_random(game, level, i) {
   const place = game_here(game);
   const first = dice_draw_isii(level.cw.seed, 'wr', place.cr_id[i], game.acts) % 4;

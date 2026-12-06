@@ -6,8 +6,8 @@
 //   (tools/bake-place-ref.mjs), and the tile set's sources in assets/tiles/ too (with --check: they are the files in git)
 // The land is the reference's (f901589); its maker is src/land/. The tile set's sources (assets/tiles/, tools/tileset-source.mjs) come from
 // the reference's bytes and are in git: only the --ref path writes them.
-// A Station runs this: Node on a board with 1 GB, one seed in one process. It reads, outside src/land/, only what rules_read() and the
-// environment of tools/land/check-ir-env.mjs read.
+// A Station runs this: Node on a board with 1 GB, one seed in one process. It reads, outside src/land/, only what rules_read()
+// and the environment of tools/land/check-ir-env.mjs read.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { open_ir_env, env_ir_seed } from './land/check-ir-env.mjs';

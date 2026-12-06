@@ -15,8 +15,8 @@ import { hold_mat_add } from './hold.mjs';
 const REFILL_ACTIONS = 3;
 const NEVER = -99;
 
-// What the check button is with a cup at place `slot` in front: CHECK_TAKE_DEW when it is full, else CHECK_NONE (an empty cup is nothing
-// to act on).
+// What the check button is with a cup at place `slot` in front: CHECK_TAKE_DEW when it is full, else CHECK_NONE (an empty
+// cup is nothing to act on).
 export function cups_check(game, lv, slot) {
   return cup_full(lv, game_here(game).piece, slot) ? CHECK_TAKE_DEW : CHECK_NONE;
 }
@@ -41,8 +41,8 @@ export function cups_confirm(game, lv, slot) {
   return 1;
 }
 
-// Whether the cup at place `slot` is full and can be taken: 1 or 0. The caller has checked that the tile is lifted and ground to reach it
-// lies beside it.
+// Whether the cup at place `slot` is full and can be taken: 1 or 0. The caller has checked that the tile is lifted and ground
+// to reach it lies beside it.
 export function cups_left(game, lv, slot) {
   return cup_full(lv, game_here(game).piece, slot) ? 1 : 0;
 }
@@ -69,9 +69,9 @@ export function cups_fog(game, lv) {
   }
 }
 
-// What the check button is with the tuft at place `i` of the place's list in front or under his feet: "Pick up the tuft". In the
-// reference a named Loika within two tiles makes the button hers (her ✓); the rewrite's Loikas have no stay, so the tuft's label is
-// always the one given.
+// What the check button is with the tuft at place `i` of the place's list in front or under his feet: "Pick up the tuft". In
+// the reference a named Loika within two tiles makes the button hers (her ✓); the rewrite's Loikas have no stay, so the tuft's
+// label is always the one given.
 export function tufts_check(game, i) {
   return i >= 0 && i < game_here(game).piece.tuft_n ? CHECK_TAKE_TUFT : CHECK_NONE;
 }

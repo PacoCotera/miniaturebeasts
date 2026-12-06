@@ -98,9 +98,9 @@ export function walk_dir_of(action) {
   return -1;
 }
 
-// What stands on the tile ahead and is not baked in the level (a wild Loika, a pushed slab, a pod, what a slab left): whether it stops the
-// step. A stone stops it, charged or not (the reference steps over cups and marks only); a fruit is stepped over, except in a cave
-// (stepsOver).
+// What stands on the tile ahead and is not baked in the level (a wild Loika, a pushed slab, a pod, what a slab left): whether
+// it stops the step. A stone stops it, charged or not (the reference steps over cups and marks only); a fruit is stepped
+// over, except in a cave (stepsOver).
 function thing_stops(game, lv, tx, ty) {
   if (stand_loika_out(game, tx, ty)) return 1;
   front_at(game, lv, tx, ty, front);

@@ -55,8 +55,8 @@ function cond_line_width(conditions, word) {
   return ww;
 }
 
-// Where the section's divider stands: its width and the two paddings in from the right edge; the whole line's width when there
-// is no section.
+// Where the section's divider stands: its width and the two paddings in from the right edge; the whole line's
+// width when there is no section.
 export function cond_line_sep(conditions, word) {
   const ww = cond_line_width(conditions, word);
   return ww === 0 ? SCREEN_W : SCREEN_W - WIND_SECTION_PAD - ww - WIND_SECTION_PAD;

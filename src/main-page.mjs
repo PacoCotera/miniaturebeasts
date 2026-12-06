@@ -22,8 +22,8 @@ import { fit_open, frame_fit } from './platform/frame-fit.mjs';
 import { tap_open } from './main-tap.mjs';
 import { link_open,link_dock, link_lift, link_read, link_reconcile, link_note } from './main-dock.mjs';
 
-// "first pod home" as the Station last said it (the live page's mb-play-podhome, renamed like the Station's keys): until a pod is home
-// the Station sleeps
+// "first pod home" as the Station last said it (the live page's mb-play-podhome, renamed like the Station's keys): until a
+// pod is home the Station sleeps
 const HOME_KEY = 'mbrw-play-podhome';
 const page = { root: '', present: 0, play: null, changed: null, notice: '', home: 0, woke: 0, mark: '' };
 fit_open();   // the frame is sized from the first paint, before the game is in play (the boot screens stand in it)

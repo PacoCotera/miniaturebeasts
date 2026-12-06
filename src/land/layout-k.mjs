@@ -21,8 +21,8 @@ export const T_DEEP = 13;
 export const T_ISLE = 14;
 export const T_WADE = 19;
 export const T_SCREE = 20;
-// 1 where a tile kind blocks a step (15 to 18 are generator 2's: faces and lips block, stairs and aprons walk; 19 to 21 block until a
-// partner crosses them)
+// 1 where a tile kind blocks a step (15 to 18 are generator 2's: faces and lips block, stairs and aprons walk; 19 to 21
+// block until a partner crosses them)
 export const T_BLOCK = [0, 0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1];
 
 // the region's land kinds the layout reads

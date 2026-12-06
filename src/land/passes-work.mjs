@@ -1,7 +1,7 @@
 // The scratch and the small helpers the six plain passes share (passes.mjs, passes-2.mjs; reference gen7/place.mjs lines 224-373;
 // docs/land-maker-port.md, job 5).
-// A window is W x H bytes (7 x 9 cells: 168 x 252 tiles). The work arrays are a record the caller holds, sized for the window, so a
-// pass allocates nothing.
+// A window is W x H bytes (7 x 9 cells: 168 x 252 tiles). The work arrays are a record the caller holds, sized for the
+// window, so a pass allocates nothing.
 export const NVAL = 16;       // the counting passes' slots; a value of 16 or more is lost (the reference counts into 16 slots)
 export const R_N = 0;         // the work record's `r`: tiles in the body, then its flags and box
 export const R_FLAG = 1;      // dropPools: the body reaches the window's rim; fillPockets: the ground stays

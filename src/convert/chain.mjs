@@ -2,8 +2,8 @@
 // folded, its carried list and its defaults filled). One function per step, each pure (the input is never changed) and returning a new
 // object; the old save is JSON, so it is copied with structuredClone. Nothing here throws on a bad save: chain_check answers with a code
 // first, and the steps run only on a save it let through. The reference's own steps are ported as they are, with the file they come from:
-// src/logic/regions.mjs (migrate8, foldOldSeen, realmStatus), src/logic/seen.mjs (seenFromOld), src/logic/care.mjs (migrateCarried),
-// index.html (load, worldFields).
+// src/logic/regions.mjs (migrate8, foldOldSeen, realmStatus), src/logic/seen.mjs
+// (seenFromOld), src/logic/care.mjs (migrateCarried), index.html (load, worldFields).
 import {
   MAP_CELLS, SAVE_V_PLAY, SAVE_V_FLAT, SAVE_V_RESET_MIN, SAVE_V_RESET_MAX, GEN_PLAYED, SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER,
   SAVE_ERR_RESET, SAVE_ERR_NOWORLD
@@ -17,8 +17,8 @@ const MAP_KEYS = [
 const OLD_SEEN_KEYS = ['revealed', 'visited', 'called', 'veil'];
 const is_obj = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
-// What the loader would do with these bytes, as a code: SAVE_OK (the chain can run), or why not. The order is the reference's (index.html
-// load, reset.mjs resetPlan, regions.mjs realmStatus).
+// What the loader would do with these bytes, as a code: SAVE_OK (the chain can run), or why not. The order is the reference's
+// (index.html load, reset.mjs resetPlan, regions.mjs realmStatus).
 export function chain_check(old) {
   if (!is_obj(old) || typeof old.v !== 'number') return SAVE_ERR_BROKEN;
   const refused = chain_check_version(old.v);
@@ -167,8 +167,8 @@ function defaults() {
       totalActions: 0, log: [], hist: [] };
 }
 
-// Step "defaults filled": every field a new world has and the save lacks, and a nextId counted from the ids the save holds when it has none
-// (load() does both).
+// Step "defaults filled": every field a new world has and the save lacks, and a nextId counted from the ids the save holds when
+// it has none (load() does both).
 function step_fill(old) {
   const save = structuredClone(old);
   const start = defaults();

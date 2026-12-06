@@ -27,8 +27,8 @@ export function pieces_acts(action) {
   return action >= CHECK_TAKE_CHARGE && action <= CHECK_PRESS_TREE ? 1 : 0;
 }
 
-// The check button pressed with `action` (one of pieces_acts): the module's act. Returns 1 when a turn was spent (the caller pays the day's
-// light), else 0.
+// The check button pressed with `action` (one of pieces_acts): the module's act. Returns 1 when a turn was spent (the caller
+// pays the day's light), else 0.
 export function pieces_confirm(game, lv, action, front) {
   if (action === CHECK_TAKE_CHARGE) return stones_confirm(game, lv, front.slot);
   if (action === CHECK_TAKE_DEW) return cups_confirm(game, lv, front.slot);

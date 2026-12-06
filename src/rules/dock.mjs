@@ -34,8 +34,8 @@ export function dock_on_exp(game) {
   return game.phase === PHASE_MAP || game.phase === PHASE_PLACE ? 1 : 0;
 }
 
-// Docked in the middle of an expedition: the field is frozen (the reference's fieldFrozen), and the expedition goes on as it was when the
-// Companion is lifted.
+// Docked in the middle of an expedition: the field is frozen (the reference's fieldFrozen), and the expedition goes on as it
+// was when the Companion is lifted.
 export function dock_frozen(game) {
   return game.dock.seated !== 0 && dock_on_exp(game) !== 0 ? 1 : 0;
 }
@@ -68,8 +68,8 @@ export function dock_refuses(game, action) {
   return 1;
 }
 
-// The Dock control pressed: the Companion is seated. Returns 1 when it was not already. EV_DOCKED a = 1 when an expedition runs, so
-// the field freezes.
+// The Dock control pressed: the Companion is seated. Returns 1 when it was not already. EV_DOCKED a = 1 when an
+// expedition runs, so the field freezes.
 export function dock_seat(game) {
   if (game.dock.seated) return 0;
   game_events_clear(game);
@@ -88,8 +88,8 @@ export function dock_lift(game) {
   return 1;
 }
 
-// An expedition sets out with the Probe as it is: its tier's plates, or the ones the Station left it if fewer (the reference's
-// startExpedition: clamp(S.shield, 1, tier.shield)).
+// An expedition sets out with the Probe as it is: its tier's plates, or the ones the Station left it if fewer
+// (the reference's startExpedition: clamp(S.shield, 1, tier.shield)).
 export function dock_expedition_out(game) {
   const dock = game.dock;
   const smax = TIER_SHIELD[dock.tier];
@@ -146,8 +146,8 @@ function probe_plates(game, inn) {
   return shield;
 }
 
-// The Probe as the Station mended or upgraded it, once by its number. A new tier waits for the next set-out (the expedition's
-// own most stays).
+// The Probe as the Station mended or upgraded it, once by its number. A new tier waits for the next
+// set-out (the expedition's own most stays).
 function take_probe(game, inn) {
   const dock = game.dock;
   if (inn.probe_seq <= dock.probe_seen) return;
@@ -199,8 +199,8 @@ function why_not(game, inn, id) {
   return dock.carried_n >= CARRY_MAX ? REFUSE_FULL : -1;
 }
 
-// One request of the Station: take a mibi along (refused for a reason, which is kept), or leave it at home (nothing when it is
-// not with him).
+// One request of the Station: take a mibi along (refused for a reason, which is kept), or leave it at home (nothing
+// when it is not with him).
 function answer_request(game, inn, k) {
   const dock = game.dock;
   const id = inn.req_id[k];
@@ -223,8 +223,8 @@ function answer_request(game, inn, k) {
   game_emit(game, EV_CARRY_LEFT, id, 0);
 }
 
-// The Station's requests, between expeditions only, in the order of their numbers, each once (the ones at or below the number the Companion
-// has answered are skipped).
+// The Station's requests, between expeditions only, in the order of their numbers, each once (the ones at or below the number
+// the Companion has answered are skipped).
 function take_requests(game, inn) {
   for (;;) {
     let next = -1;

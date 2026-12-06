@@ -20,8 +20,8 @@ export function piece_new() {
     at: new Int16Array(FEAT_MAX).fill(TURN_NONE),       // writer: piece_set_at. The action the cup was emptied at.
     took: new Int8Array(FEAT_MAX),                     // writer: piece_set_took. What was taken of a strike mark's Data.
     read: new Int16Array(FEAT_MAX).fill(TURN_NONE),     // writer: piece_set_read. The turn a strike mark was read whole.
-    // writer: piece_set_struck, piece_struck_clear. 1 for a stone a warned strike has charged on this expedition
-    // (the reference's live[key].struck).
+    // writer: piece_set_struck, piece_struck_clear. 1 for a stone a warned strike has charged
+    // on this expedition (the reference's live[key].struck).
     struck: new Uint8Array(FEAT_MAX),
     // writer: piece_fresh_add, piece_fresh_load. The fresh strike marks the place has kept, in the order they came.
     fresh_n: 0,
@@ -54,8 +54,8 @@ export function piece_struck_clear(pieces) {
   pieces.struck.fill(0);
 }
 
-// A fresh strike mark comes to the place. Returns its place in the fresh list, or -1 when the place holds as many as the list
-// does (nothing changes).
+// A fresh strike mark comes to the place. Returns its place in the fresh list, or -1 when the place holds as many
+// as the list does (nothing changes).
 export function piece_fresh_add(pieces, x, y, born) {
   if (pieces.fresh_n >= PIECE_FRESH_MAX) return -1;
   pieces.fresh_x[pieces.fresh_n] = x;
@@ -70,8 +70,8 @@ export function piece_fresh_load(pieces, x, y, born) {
   return piece_fresh_add(pieces, x, y, born);
 }
 
-// A tuft comes to lie on tile (x, y) with the place's next id (the fruit's: they share it). Returns 1, or 0 when the place holds as many as
-// the list does.
+// A tuft comes to lie on tile (x, y) with the place's next id (the fruit's: they share it). Returns 1, or 0 when the place holds
+// as many as the list does.
 export function piece_tuft_add(pieces, fruit, x, y) {
   if (pieces.tuft_n >= PIECE_TUFT_MAX) return 0;
   pieces.tuft_x[pieces.tuft_n] = x;
@@ -155,8 +155,8 @@ export function piece_old_put(pieces, slot, from) {
   pieces.struck[slot] = from >= 0 ? o_struck[from] : 0;
 }
 
-// The storm charge a stone has left (the reference's stormCharge): what the place kept, else what it was made with. Place `s` of
-// the level's list.
+// The storm charge a stone has left (the reference's stormCharge): what the place kept, else what it was made with.
+// Place `s` of the level's list.
 export function stone_charge(lv, pieces, slot) {
   return pieces.ch[slot] >= 0 ? pieces.ch[slot] : lv.feat_ch[slot];
 }

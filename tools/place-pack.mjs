@@ -1,6 +1,6 @@
 // The bridge from today's JSON place files (docs/place-format.md) to place format 2 (docs/place-format-3.md): each place file is read and
-// its records handed to the writer, land/place-pack.mjs. The tool lives only while the JSON files do (docs/place-format-3.md, 'The order',
-// step 4). Three ways to run it:
+// its records handed to the writer, land/place-pack.mjs. The tool lives only while the JSON files do (docs/place-format-3.md, 'The order').
+// Three ways to run it:
 //   node tools/place-pack.mjs --out <folder> <place.json | folder of place files> ...    each place to <folder>/<cell>.bin
 //   node tools/place-pack.mjs --land                  every seed of the land in force: places/<id>.json to places/<cell>.bin beside it
 //   node tools/place-pack.mjs --land --check          packs again and compares with the .bin there, byte for byte; exit 1 on a difference

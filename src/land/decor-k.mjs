@@ -2,8 +2,8 @@
 // the coarse cell.
 // A prop's and a decal's kind is a code; its word is in one table (R.words, made by decor_rules in decor-rules.mjs) and is written only
 // by the baker.
-// Every table here is a constant of the reference. The hash is whole numbers; U is the hash over 2^32, a division to a double: kept as
-// the reference has it.
+// Every table here is a constant of the reference. The hash is whole numbers; U is the hash over 2^32, a division to a double:
+// kept as the reference has it.
 export const TERR = { DEEP: 1, WATER: 2, SAND: 3, MUD: 4, PATH: 5, GRASS: 6, EARTH: 7, CLIFF: 8, THICKET: 9, SCRUB: 10, LITTER: 11,
     DRY: 12, TURF: 13, SCREE: 14, PATHTOP: 19, FORD: 20, BRIDGE: 21 };
 

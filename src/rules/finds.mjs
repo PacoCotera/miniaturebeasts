@@ -71,8 +71,8 @@ function finds_pod(game) {
   return place.pod.bur[front.slot] ? CHECK_DIG_POD : CHECK_POD;
 }
 
-// A seen thing in front that is not ground: a slab, a pod, what a slab left, or a bush (bare ones are nothing to act on; with fruit in the
-// hand the press is dimmed).
+// A seen thing in front that is not ground: a slab, a pod, what a slab left, or a bush (bare ones are nothing to act on; with fruit in
+// the hand the press is dimmed).
 function finds_thing(game, lv, places) {
   if (front.kind === FRONT_SLAB) return CHECK_PUSH;
   if (front.kind === FRONT_POD) return finds_pod(game);

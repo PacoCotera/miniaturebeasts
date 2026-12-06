@@ -53,8 +53,8 @@ function clear_far(R) {
   for (let i = 0; i < R.far_n; i++) R.pv2[R.q2[i]] = -2;
 }
 
-// The longest stretch of one part of the uncovered trail, into R.path (its count in R.path_n); 0 where no part has more than TRAIL_RUN
-// places.
+// The longest stretch of one part of the uncovered trail, into R.path (its count in R.path_n); 0 where no
+// part has more than TRAIL_RUN places.
 function find_stretch(R, g) {
   R.seen_u.fill(0);
   for (let s = 0; s < R.nr; s++) {
@@ -139,8 +139,8 @@ function keep_best(R, c, key, n) {
   for (let i = 0; i < n; i++) R.best_cells[i] = R.bt_cells[i];
 }
 
-// The cell c beside (or on) the path cell p at index i of a path of L: with its branch if it is off the trail; kept if it is the best so
-// far.
+// The cell c beside (or on) the path cell p at index i of a path of L: with its branch if it is off the trail; kept if
+// it is the best so far.
 function spot_try(R, g, c, p, i, L) {
   let n = 0;
   if (!g.on[c]) {

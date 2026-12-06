@@ -3,8 +3,8 @@
 // the cliff lines and escarpments, the list with its ids, the destinations and the springs at the cliff foot.
 // J holds: RW, RH, level, land, coast, E, e0 (thousandths), acc, down, stair, walk, comp (arrays a cell; walk and comp may be
 // null) and cuts, the record land_cuts made.
-// Every list is a run in a shared array with a count; a list that would pass its size (features-k.mjs SIZE) is counted in F.over,
-// never grown.
+// Every list is a run in a shared array with a count; a list that would pass its size (features-k.mjs SIZE)
+// is counted in F.over, never grown.
 import { SIZE, FLOW_PATH_MAX, DROP_RAVINE, DROP_FALLS, DROP_SPILL } from './features-k.mjs';
 
 const NEAR_MAX = 64; // the ranges within 3 cells of a pass: at most the 49 cells of the window
@@ -94,8 +94,8 @@ function features_reset(F, J) {
   F.ravhead.fill(0);
 }
 
-// Where a stream leaves the raised land: it comes out at its first low cell (seen counts the cells hidden before it); a south face
-// makes a falls.
+// Where a stream leaves the raised land: it comes out at its first low cell (seen counts the cells hidden before it);
+// a south face makes a falls.
 function drop_of(F, s) {
   const w = F.w;
   const st = w.st_start[s];

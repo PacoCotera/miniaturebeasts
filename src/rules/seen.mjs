@@ -136,8 +136,8 @@ export function seen_call_lift(game, lv, cx, cy, radius = CALL_R) {
   return lifted;
 }
 
-// A strike's flash: the square of tiles within r of (cx, cy), lifted whole (the reference's liftSquare, index.html :1458). Returns the
-// tiles newly lifted.
+// A strike's flash: the square of tiles within r of (cx, cy), lifted whole (the reference's liftSquare, index.html
+// :1458). Returns the tiles newly lifted.
 export function seen_square_lift(game, lv, cx, cy, radius) {
   const grid = lv.grid;
   let lifted = 0;

@@ -12,8 +12,8 @@ import {
 import { frame_dock } from './platform/station-frame.mjs';
 import { platform_store_get, platform_store_set, platform_wall, platform_random } from './platform/browser.mjs';
 
-// the staged Station's keys (tools/stage-station.sh renames every `mb-` key of the copy): on the live hostname the live game's
-// are never named
+// the staged Station's keys (tools/stage-station.sh renames every `mb-` key of the copy): on the live hostname
+// the live game's are never named
 const STATION_KEY_PREFIX = 'mbrw-';
 const COMPANION_NAME = 'Companion';
 const NOTES = {

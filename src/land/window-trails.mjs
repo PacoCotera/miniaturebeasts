@@ -39,8 +39,8 @@ function on_rim(win, x, y) {
   return x < 1 || y < 1 || x + 2 >= win.W || y + 2 >= win.H;
 }
 
-// The 4 x 4 box round the brush at (x, y): bit 1 where water, cliff or thicket stands, bit 2 where water or cliff stands, bit 4 where the
-// ground is not all grass.
+// The 4 x 4 box round the brush at (x, y): bit 1 where water, cliff or thicket stands, bit 2 where water or cliff stands, bit 4 where
+// the ground is not all grass.
 function box_flags(win, x, y) {
   let hard = on_rim(win, x, y);
   let hard_t = hard;
@@ -85,8 +85,8 @@ function far_blocked(win, x, y, hard) {
   return false;
 }
 
-// The raised tiles whose 6 x 6 box (the 2 x 2 brush and 2 tiles round it) is all raised land: a trail runs over such a top as over low
-// land.
+// The raised tiles whose 6 x 6 box (the 2 x 2 brush and 2 tiles round it) is all raised land: a trail runs over such
+// a top as over low land.
 function top_free(win) {
   const { W, H, ps } = win;
   const P = W + 1;

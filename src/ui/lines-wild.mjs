@@ -50,8 +50,8 @@ function name_or_stage(forms, name) {
   return forms.filter((form) => form.includes(name) || WORD_EASE_STAGE.includes(form));
 }
 
-// The forms for the one he faces (the reference's creature in front): her name, the hint of her haunt, and the kind's diet words once
-// the kind is identified.
+// The forms for the one he faces (the reference's creature in front): her name, the hint of her haunt, and the kind's diet
+// words once the kind is identified.
 function faced_forms(st, name) {
   const hint = WORD_HINT[st.wl.hint];
   if (st.wild >= 0) return [lines_wild(st) + hint, lines_wild(st)];

@@ -207,8 +207,8 @@ function walk_expand(cw, J, u, k, tail) {
   return t;
 }
 
-// The steps on foot from a to b over low ground, or WALK_FAR; a walk that has gone lim steps does not widen. The cells touched
-// clear the distances.
+// The steps on foot from a to b over low ground, or WALK_FAR; a walk that has gone lim steps does not widen.
+// The cells touched clear the distances.
 function walk_dist(cw, J, a, b, lim) {
   let tail = 1;
   let res = WALK_FAR;
@@ -314,8 +314,8 @@ function add_gap(cw, i, m) {
   cw.ngap++;
 }
 
-// One neck, in order: a gap is cut where no gap stands in its slot or within PASS_GAP, the low land does not already join round
-// it, and the tests pass.
+// One neck, in order: a gap is cut where no gap stands in its slot or within PASS_GAP, the low land does not already join
+// round it, and the tests pass.
 function try_gap(cw, J, i) {
   const d = neck_step(cw.g, cw.neck_axis[i]);
   const m = cw.neck_c0[i] + (cw.neck_len[i] >> 1) * d;

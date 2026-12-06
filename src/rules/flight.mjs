@@ -12,8 +12,8 @@ import { cheb } from './cheb.mjs';
 import { DX, DY, cr_can_stand, cr_manhattan } from './cr-step.mjs';
 import { dive_start } from './dive.mjs';
 
-// The creature dives if its kind does and a hole is free; else it runs: the row's distance and the actions it takes to cover it, two
-// tiles at a time.
+// The creature dives if its kind does and a hole is free; else it runs: the row's distance and the actions it takes to cover
+// it, two tiles at a time.
 export function flight_start(game, level, i) {
   if ((SP_FLAGS[game_here(game).cr_sp[i]] & SPF_DIVES) !== 0 && dive_start(game, level, i) === 1) return;
   const run = SP_FLEE[game_here(game).cr_sp[i]] + 1;

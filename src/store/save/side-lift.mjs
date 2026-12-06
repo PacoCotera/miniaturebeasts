@@ -19,8 +19,8 @@ function entry_of(text, began, room, width) {
   return ok ? doc.rows : null;
 }
 
-// The Log's rows of the old entry [kind, day, turn, part, cell, from, who]. A row with a cell off the map ends the lift: the Log
-// is left empty.
+// The Log's rows of the old entry [kind, day, turn, part, cell, from, who]. A row with a cell off the map ends the
+// lift: the Log is left empty.
 function lift_book(rec, realm, text) {
   const rows = entry_of(text, rec.began, BOOK_MAX, 7);
   if (rows === null || rows.some((row) => row[4] < 0 || row[4] >= MAP_CELLS)) return 0;

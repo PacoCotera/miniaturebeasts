@@ -10,8 +10,8 @@ import { type_clean, type_clip, type_w } from './type.mjs';
 const TURN_RIGHT = 407;       // where the world turn's number ends (the reference's right - STATUS_W - 6)
 const PART_RIGHT = 404;       // where the Case's part of day ends
 
-// parent: the screen. hud: the pieces ({ dsc, w, h } in the order of data/hud.mjs). Returns the record of the bar's objects, the bar below
-// the screen's edge.
+// parent: the screen. hud: the pieces ({ dsc, w, h } in the order of data/hud.mjs). Returns the record of the bar's objects,
+// the bar below the screen's edge.
 export function topbar_make(parent, hud) {
   const bar = bar_make(parent, SCREEN_H, BAR_H);
   rect_make(bar, { x: 0, y: BAR_H - 1, w: SCREEN_W, h: 1 }, COL_NIGHT);

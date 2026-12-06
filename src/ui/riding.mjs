@@ -1,8 +1,8 @@
 // The Riding page when no mibi is home yet (the reference's drawRiding on drawRidingNone, commit f901589): the paper page under the
-// Riding tab, "No mibi yet" and where one comes from, and the row of three empty places "also riding". The page of a mibi that is home
-// is not built: the Case's ▶ opens this page only while the Station holds none (main-keys.mjs). The screen's own state (open or shut),
-// the paper, the rule and the dashed places painted into the view's picture, the words on LVGL labels in the reference's type. Only
-// LVGL's own calls, from api.json.
+// Riding tab, "No mibi yet" and where one comes from, and the row of three empty places "also riding". The page of a mibi that is
+// home is not built: the Case's ▶ opens this page only while the Station holds none (main-keys.mjs). The screen's own state (open or
+// shut), the paper, the rule and the dashed places painted into the view's picture, the words on LVGL labels in the reference's type.
+// Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H, BAR_H, VIEW_W, VIEW_H, LINE_H } from '../data/walk.mjs';
 import { ACT_LEFT, ACT_BACK, ACT_CASE } from '../data/codes.mjs';

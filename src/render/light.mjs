@@ -34,9 +34,9 @@ function palette_nearest(palette, colour) {
   return best;
 }
 
-// The table the explorer is drawn through at dusk and at night (he is drawn through the dusk step at night, not the night one, so he
-// does not vanish): each number goes to the dark table's entry for its nearest colour of the page's palette. A colour of the page's own
-// is its own nearest.
+// The table the explorer is drawn through at dusk and at night (he is drawn through the dusk step at night, not the night one, so
+// he does not vanish): each number goes to the dark table's entry for its nearest colour of the page's palette. A colour of the
+// page's own is its own nearest.
 function hero_table(palette, dark) {
   const table = new Uint8Array(256);
   for (let colour = 1; colour < 256; colour++) table[colour] = dark[is_added(colour) === 1 ? palette_nearest(palette, colour) : colour];
@@ -58,8 +58,8 @@ export function light_new(tables) {
   };
 }
 
-// The table the explorer is drawn through now: none by day; at dusk and at night the table of hero_table, made once from
-// the page's palette.
+// The table the explorer is drawn through now: none by day; at dusk and at night the table of hero_table,
+// made once from the page's palette.
 export function light_hero(light, palette) {
   if (light.hero_lit === 0) return null;
   if (light.hero === null) light.hero = hero_table(palette, light.tables.dark);
@@ -74,8 +74,8 @@ export function light_set(light, level) {
   light.pawn = null; light.art = null; light.lamp = 0;
   if (level === LEVEL_DUSK) {
     light.ground = tables.dusk_lit; light.veil = light.veil_dusk; light.dots = 0;
-    // the painted props (the bush, the pods) are the page's prop pieces: at dusk the tile set's dark table over each colour's
-    // nearest palette number
+    // the painted props (the bush, the pods) are the page's prop pieces: at dusk the tile set's dark table
+    // over each colour's nearest palette number
     light.prop = tables.dusk; light.trunk = tables.dusk; light.crown = tables.dusk;
     light.pawn = tables.lit_near; light.art = tables.dark;
   } else if (level === LEVEL_NIGHT) {
@@ -86,9 +86,8 @@ export function light_set(light, level) {
 }
 
 // The reference's lampHit in whole numbers: a pixel past the lamp's inner radius goes dark where the 4 x 4 matrix reads under ten times the
-// share of the band it has crossed. Squared: 100 d^2 > (10 r0 + band bayer)^2
-// for a matrix number `bayer` under 10, d from the pixel's centre to the lamp's centre (cx, cy), which doubling the coordinates keeps
-// whole.
+// share of the band it has crossed. Squared: 100 d^2 > (10 r0 + band bayer)^2 for a matrix number `bayer` under 10, d from the pixel's
+// centre to the lamp's centre (cx, cy), which doubling the coordinates keeps whole.
 export function lamp_hit(px, py, cx, cy) {
   const bayer = BAYER4[(py & 3) * 4 + (px & 3)];
   if (bayer >= 10) return 0;

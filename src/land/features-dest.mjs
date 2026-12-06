@@ -186,8 +186,8 @@ function spring_better(F, J, c, best) {
   return best < 0 || J.E[c] < J.E[best] || (J.E[c] === J.E[best] && c < best);
 }
 
-// A spring at the lowest of the foot cells feet[lo..hi) that may hold one (a destination keeps DEST_GAP from the others); false
-// when none does.
+// A spring at the lowest of the foot cells feet[lo..hi) that may hold one (a destination keeps DEST_GAP from
+// the others); false when none does.
 function spring_at(F, J, e, lo, hi) {
   let best = -1;
   for (let i = lo; i < hi; i++) if (spring_better(F, J, F.feet[i], best)) best = F.feet[i];

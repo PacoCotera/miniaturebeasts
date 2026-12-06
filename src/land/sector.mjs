@@ -48,8 +48,8 @@ function raising_height(ctx, gx, gy) {
     + e0[land_cell_idx(left, top + 1)] * (1 - across) * down + e0[land_cell_idx(left + 1, top + 1)] * across * down;
 }
 
-// The coast raises the height a block needs: nothing at SEC_COAST_AT tiles in from the border line, more the closer to it (no more than at
-// SEC_COAST_FROM). In 65,536ths of height.
+// The coast raises the height a block needs: nothing at SEC_COAST_AT tiles in from the border line, more the closer to it (no more than
+// at SEC_COAST_FROM). In 65,536ths of height.
 function coast_sink(inland) {
   return inland >= SEC_COAST_AT ? 0 : Math.floor(((SEC_COAST_AT - Math.max(inland, SEC_COAST_FROM)) * SEC_COAST_STEP) / 10);
 }

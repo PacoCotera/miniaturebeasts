@@ -1,5 +1,5 @@
-// The trail network's destinations: the features' own, the far shore of each big lake, the bridges' middles; and the marks a destination
-// leaves (here, near, covered).
+// The trail network's destinations: the features' own, the far shore of each big lake, the bridges' middles; and the marks
+// a destination leaves (here, near, covered).
 import { P, SIZE, DK_FAR, DK_BRIDGE, FK_BRIDGE, HEART_LANDMARK, HEART_OWN } from './roads-k.mjs';
 import { KIND_LAKE } from './features-k.mjs';
 import { ring_dist_into } from './roads-graph.mjs';
@@ -84,8 +84,8 @@ function cmp_far(a, b, R) {
   return (R.dd[b] - R.dd[a]) || (a - b);
 }
 
-// The walk over land from the entry cell, not through the lake's own cells: R.dd the steps (Int16, -1 unreached), R.q_cell the cells
-// reached.
+// The walk over land from the entry cell, not through the lake's own cells: R.dd the steps (Int16,
+// -1 unreached), R.q_cell the cells reached.
 function walk_from(R, entry, b) {
   let qn = 1;
   R.dd.fill(-1);
@@ -104,8 +104,8 @@ function walk_from(R, entry, b) {
   set_wet(R, b, 0);
 }
 
-// The shore cell the farthest walk from the shore cell nearest the trail (the lowest cell on a tie), or -1 where the lake has no far
-// shore of 4 steps.
+// The shore cell the farthest walk from the shore cell nearest the trail (the lowest cell on a tie), or -1 where the lake has
+// no far shore of 4 steps.
 function far_shore_of(R, b) {
   lake_shore(R, b);
   if (R.nshore < 4) return -1;
@@ -141,8 +141,8 @@ function dest_apart(R, c, gap) {
   return true;
 }
 
-// The far shores that stand DEST_GAP from every destination so far are destinations (far_dest the index or -1); each bridge's middle is
-// one as well.
+// The far shores that stand DEST_GAP from every destination so far are destinations (far_dest the index or -1); each
+// bridge's middle is one as well.
 export function add_far_and_bridges(R) {
   find_far(R);
   for (let i = 0; i < R.nfar; i++) {

@@ -100,8 +100,8 @@ function ring_step(K, c, m, n) {
   return n;
 }
 
-// Outward through thicket from the starts, a step a ring, to the first ring that touches another part (at most GAP_MAX rings). g_hit is
-// -1 where none does.
+// Outward through thicket from the starts, a step a ring, to the first ring that touches another part (at most GAP_MAX rings).
+// g_hit is -1 where none does.
 function crossing_search(K, c, n) {
   K.g_hit = -1;
   K.g_hit_from = -1;
@@ -255,8 +255,8 @@ function carve_path(C, K) {
   for (let n = 0; n < K.g_npath; n++) carve_step(C, K, n, path_horizontal(K, n));
 }
 
-// The gap for the pocket c: the thinnest crossing, then the deer path along it carved. Returns 1 where a gap was cut, 0 where no other
-// part is within reach.
+// The gap for the pocket c: the thinnest crossing, then the deer path along it carved. Returns 1 where a gap was cut, 0 where
+// no other part is within reach.
 export function land_cut_gap(C, K, c) {
   const nseed = crossing_starts(K, c);
   crossing_search(K, c, nseed);

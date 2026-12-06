@@ -1,6 +1,6 @@
-// The check button's lead after a Call, kept until it is reached (the reference's RT.leadPin; not saved: a loaded game works it out
-// again): the place, the Calls made, the pods lying and carried it was made for, and its way. Its fields sit flat in the game record
-// (game_new spreads lead_new).
+// The check button's lead after a Call, kept until it is reached (the reference's RT.leadPin; not saved: a loaded game works
+// it out again): the place, the Calls made, the pods lying and carried it was made for, and its way. Its fields sit flat in
+// the game record (game_new spreads lead_new).
 export function lead_new() {
   return {
     lead_cell: -1,                // writer: game_set_lead

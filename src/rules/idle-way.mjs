@@ -12,8 +12,8 @@ function way_corner(dx, dy, up, side) {
   return side > 0 ? WAY_SE : WAY_SW;
 }
 
-// The word of a way from the sides it leans: `up` is -1 north, 1 south or 0, `side` is -1 west, 1 east or 0 (the reference's dirWord, once
-// the lean is decided).
+// The word of a way from the sides it leans: `up` is -1 north, 1 south or 0, `side` is -1 west, 1 east or 0 (the reference's
+// dirWord, once the lean is decided).
 export function idle_way_pick(dx, dy, up, side) {
   if (up === 0 && side === 0) return WAY_CLOSE;
   if (up !== 0 && side !== 0) return way_corner(dx, dy, up, side);
@@ -40,8 +40,8 @@ export function idle_way_vy(way) {
   return WAY_VY[way];
 }
 
-// The facing that turns him toward the tile (tx, ty) from (x, y) (the reference's faceDirOf): the longer axis wins, the row on a tie; -1 on
-// his own tile.
+// The facing that turns him toward the tile (tx, ty) from (x, y) (the reference's faceDirOf): the longer axis wins, the row on a
+// tie; -1 on his own tile.
 export function idle_face_of(x, y, tx, ty) {
   const dx = tx - x;
   const dy = ty - y;

@@ -54,8 +54,8 @@ function step_tile(game, lv, out) {
   if (front.kind === FRONT_NONE) { out.x = x; out.y = y; }
 }
 
-// Would the step in front be heard creeping and walking, and the stay (a fed Loika runs none: the reference's fedToday). A bolted one
-// has no hearing words.
+// Would the step in front be heard creeping and walking, and the stay (a fed Loika runs none: the reference's fedToday). A
+// bolted one has no hearing words.
 function hear_fill(out, game, lv, i) {
   const pl = game_here(game);
   out.hear = pl.cr_ease[i] < EASE_GONE ? 1 : 0;

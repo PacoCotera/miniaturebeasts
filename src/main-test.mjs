@@ -119,9 +119,9 @@ function emit_tool(ctx, event, k, count) {
   ctx.redraw();
 }
 
-// The place's wild Loikas stood where a recording of the reference has them ([id, x, y, face] each), to compare how she is drawn at the
-// reference's own positions. A row may add her ease and the stay's count ([id, x, y, face, ease, crowd]), for the stills of the bottom
-// line's ease words.
+// The place's wild Loikas stood where a recording of the reference has them ([id, x, y, face] each), to compare how she is drawn
+// at the reference's own positions. A row may add her ease and the stay's count ([id, x, y, face, ease, crowd]), for the stills
+// of the bottom line's ease words.
 function stand_tool(ctx, list) {
   const { game } = ctx.play;
   game_cr_clear(game);

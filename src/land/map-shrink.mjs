@@ -7,8 +7,8 @@
 // 2. a colour on the keep list keeps its block: the row's colours together cover at least the row's percent of it, and the colour is the
 // commoner of them;
 //   3. otherwise the commonest colour of the block.
-// A tie goes to the lowest palette number. The rules are data (baked/land-rules/map-shrink.json), handed in as a record; no file is read
-// here.
+// A tie goes to the lowest palette number. The rules are data (baked/land-rules/map-shrink.json), handed in as a
+// record; no file is read here.
 import { MAPFILE_SCALE, MAPFILE_LEVELS, MAPFILE_TILE_PX } from '../data/mapfile.mjs';
 
 const COLOURS = 256;

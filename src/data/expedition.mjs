@@ -1,8 +1,8 @@
 // Constants of the expedition: the realm's map, the screens an expedition passes through, the light a step costs, and the codes of what a
 // crossing says. Plain numbers, each with a C twin.
 
-// The realm of a seed is MAP_W x MAP_H cells; a cell holds one place. The map's own sizes are data/mapfile.mjs's
-// (the land's pictures) and data/map.mjs's.
+// The realm of a seed is MAP_W x MAP_H cells; a cell holds one place. The map's own sizes are
+// data/mapfile.mjs's (the land's pictures) and data/map.mjs's.
 export const MAP_W = 16;
 export const MAP_H = 20;
 export const MAP_CELLS = 320;
@@ -18,8 +18,8 @@ export const NAMED_MAX = 64;       // the cells a Call's wave may lift next door
 
 // How many places the game holds at once, as slots. Each slot keeps its own veil rows, its explored flag and what its bushes hold while the
 // explorer is elsewhere.
-// places are fetched as a walk comes to them and kept for the session: up to every cell of the realm (an old save of his stands in up to 27
-// of its own)
+// places are fetched as a walk comes to them and kept for the session: up to every cell of the realm (an old save of his stands in
+// up to 27 of its own)
 export const PLACES_MAX = MAP_CELLS;
 
 // The screen the explorer is on. The reference's phases 'place' (the start map), 'map' (the reach view) and 'patch' (in a place).

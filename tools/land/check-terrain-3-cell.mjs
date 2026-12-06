@@ -1,10 +1,10 @@
-// The cell part of the terrain-3 checker (rewrite-land-terrain-3-3): land_cell (src/land/cell.mjs) against the reference's cellTerrain, key
+// The cell part of the terrain-3 checker: land_cell (src/land/cell.mjs) against the reference's cellTerrain, key
 // by key, and the proof of the cache.
 // check_cell: the terrain, the tops, the ways up, the falls, the banks and the raised bytes of the land, for one cell.
 // check_cache: a seeded walk of WALK cells read through a cache of 8 slots and through one of 400; every cell's answer (a digest of every
 // key) must be the same in both, and the same as a cache of 1,000 slots that never evicts (the reference's own cache is of 4,000 cells).
-// walk_misses: the windows a walk of a region's bake makes for a number of slots, counted without making them (the cache's slot of a
-// cell is land_cell_slot).
+// walk_misses: the windows a walk of a region's bake makes for a number of slots, counted without making them (the cache's
+// slot of a cell is land_cell_slot).
 import { land_cell, land_cell_arrays, land_cell_slot } from '../../src/land/cell.mjs';
 import { KEY_SPAN } from '../../src/land/levels-k.mjs';
 import { RW, RH, MW, MH } from '../../src/land/realm-k.mjs';

@@ -1,13 +1,13 @@
 // The Companion's screen on LVGL, laid out as the reference lays out its 450 x 600 canvas: a top bar (the reference's own pieces: the
 // corner map, shield bars, pod slots, counters, battery and radio and the day strip), the world view (the one 450 x 532 indexed picture
-// the platform's module holds), the goal line's band over the view's top, the message box over its foot and the bottom line. Only LVGL's
-// own calls, from api.json. The words are set in the reference's own type (ui/parts.mjs, the baked fonts of tools/bake-font.mjs); where
-// each piece stands is the reference's (drawGoalBand, msgGeom, drawMessage; the line is ui/line.mjs's). The pieces of the top bar are
-// pictures baked from the reference (data/hud.mjs, store/hudart.mjs) and shown at 1:1. What lies over what is made once, here, as named
-// layers (plain objects the screen's size), bottom to top: the bars, the view, the goal band and the bottom line; the faces' layer (every
-// screen's own words and pictures: screen_root); the cover's words (the words of a box laid over a screen); the message box; the top
-// layer (the cards). The reference paints all of these into one canvas in that order; here the order was the order of the build calls in
-// main.mjs, written nowhere.
+// the platform's module holds), the goal line's band over the view's top, the message box over its foot and the bottom line. Only
+// LVGL's own calls, from api.json. The words are set in the reference's own type (ui/parts.mjs, the baked fonts of
+// tools/bake-font.mjs); where each piece stands is the reference's (drawGoalBand, msgGeom, drawMessage; the line is ui/line.mjs's). The
+// pieces of the top bar are pictures baked from the reference (data/hud.mjs, store/hudart.mjs) and shown at 1:1. What lies over what is
+// made once, here, as named layers (plain objects the screen's size), bottom to top: the bars, the view, the goal band and the bottom
+// line; the faces' layer (every screen's own words and pictures: screen_root); the cover's words (the words of a box laid over a
+// screen); the message box; the top layer (the cards). The reference paints all of these into one canvas in that order; here the order
+// was the order of the build calls in main.mjs, written nowhere.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
 import { HUD_TOP, HUD_CORNER_X, HUD_CORNER_Y, HUD_DIR_FIRST, HUD_DIR_HERE, HUD_DIR_SIZE } from '../data/hud.mjs';
@@ -55,8 +55,8 @@ const ui = {
   sep_a: SCREEN_W, sep_b: SCREEN_W,   // where the conditions' divider stands with and without the wind's words (ui/cond-line.mjs)
 };
 
-// The chip of the top bar while the field is frozen: "Docked" in mint on ink with a mint edge (the reference's DOCK_TEXT.chip, in the panel
-// it draws after the pods).
+// The chip of the top bar while the field is frozen: "Docked" in mint on ink with a mint edge (the reference's DOCK_TEXT.chip, in the
+// panel it draws after the pods).
 function chip_make(parent) {
   const width = type_w(WORD_DOCK_CHIP, 0) + 16;
   ui.chip = lv.obj_create(parent);
@@ -152,8 +152,8 @@ function back_words(st) {
   return st.send ? BACK_END : BACK_MENU;
 }
 
-// The bottom line: the land's name in mist and what is to take in fog in a place (the reference's two parts); every other line
-// is mist throughout.
+// The bottom line: the land's name in mist and what is to take in fog in a place (the reference's two parts);
+// every other line is mist throughout.
 function line_set(st, land) {
   const in_place = st.phase === PHASE_PLACE && !st.edge && st.wild < 0;
   ui.sep_a = cond_line_sep(st.wx, 1);
@@ -214,8 +214,8 @@ export function message_show(text, foot, band) {
   message_lines_show(type_wrap(text, MSG_ROOM, MSG_MAX), foot, band);
 }
 
-// The same box for lines already broken (the map's card: one fact a line, whatever its spaces). lines: clean words, three at most, each
-// within the box's room.
+// The same box for lines already broken (the map's card: one fact a line, whatever its spaces). lines: clean words, three at
+// most, each within the box's room.
 export function message_lines_show(lines, foot, band) {
   if (lines.length === 0) {
     screen_hide_message();
@@ -295,8 +295,8 @@ export function screen_hide_message() {
   ui.msg_rect.h = 0;
 }
 
-// Where the message box stands now, for what has to keep clear of it (the name tag): out is { x, y, w, h } on the screen, h 0 when there
-// is no box.
+// Where the message box stands now, for what has to keep clear of it (the name tag): out is { x, y, w, h } on the screen, h
+// 0 when there is no box.
 export function message_rect(out) {
   out.x = ui.msg_rect.x;
   out.y = ui.msg_rect.y;

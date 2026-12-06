@@ -1,7 +1,7 @@
 // A cell's settled window: the record every stage of it works on (reference gen7/place.mjs lines 595-1051: windowOf, one function of 460
 // lines on a window of 7 x 9 cells; docs/land-maker-port.md, job 13). The reference keeps this state in the closure of that function;
 // here it is one record, made once by land_window_new(face_rows) and reused for every cell: no stage makes an array.
-// It is rewrite-land-terrain-1's win = { t, raised, mask, W, H, gx0, gy0 } (streams-draw.mjs) with fields added. Every array is a byte (or
+// It is the terrain stage's win = { t, raised, mask, W, H, gx0, gy0 } (streams-draw.mjs) with fields added. Every array is a byte (or
 // a single, where the reference has Float32Array) a tile of the window, N = 168 x 252 of them, in rows of W; a window tile (x, y) is the
 // world tile (gx0 + x, gy0 + y).
 //   t         the terrain (TV_* codes), changed in place by every stage

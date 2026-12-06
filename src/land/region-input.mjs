@@ -1,7 +1,6 @@
-// What the realm hands the features and the trails (gen7/region.mjs attachStairs, featureInput, roadInput, addRoads): the realm's
-// stairs, the arrays of the regions' final land laid over the
-// realm's cells, the two edge probes and the bridges joined to the features. All records of fixed arrays; the probes are named functions
-// with their record.
+// What the realm hands the features and the trails (gen7/region.mjs attachStairs, featureInput, roadInput, addRoads): the realm's stairs,
+// the arrays of the regions' final land laid over the realm's cells, the two edge probes and the bridges joined to the features. All
+// records of fixed arrays; the probes are named functions with their record.
 import { RW, RH, NR, MW, MH, ATLAS } from './realm-k.mjs';
 import { L_WATER, L_POND } from './realm-level-k.mjs';
 import { num_round } from './num.mjs';

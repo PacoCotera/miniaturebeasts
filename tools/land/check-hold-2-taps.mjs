@@ -1,5 +1,5 @@
-// The lines of the hold-2 checker, laid into the private copy of the reference at LAND_REF (docs/land-maker-port.md, rule 7; job
-// rewrite-land-hold-2-3). usage: LAND_REF=<private copy> node tools/land/check-hold-2-taps.mjs     (idempotent: a copy that has them is
+// The lines of the hold-2 checker, laid into the private copy of the reference at LAND_REF (docs/land-maker-port.md, rule 7).
+// usage: LAND_REF=<private copy> node tools/land/check-hold-2-taps.mjs     (idempotent: a copy that has them is
 // left as it is) gen7/hold.mjs gets two edits and nothing else of the reference is changed:
 //   a tap at the head of holdOf: if (globalThis.LAND_TAP) globalThis.LAND_TAP('holdOf', a); it hands over the record irOf
 //     (place.mjs:1210) gives the hold, which the checker then runs through the reference's holdOf and the port's land_hold

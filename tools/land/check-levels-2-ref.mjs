@@ -5,8 +5,8 @@
 //   bash parity/ref-unpack.sh /tmp/<id>/refx-land
 //   node tools/land/check-levels-1-ref.mjs /tmp/<id>/refx-land      (the exports and taps of the first half: the raster tools)
 //   node tools/land/check-levels-2-ref.mjs /tmp/<id>/refx-land
-// then LAND_REF=/tmp/<id>/refx-land node tools/land/check-levels-2.mjs. Refuses a path under .scratch (that tree is shared by every
-// worktree).
+// then LAND_REF=/tmp/<id>/refx-land node tools/land/check-levels-2.mjs. Refuses a path under .scratch (that
+// tree is shared by every worktree).
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const EXPORT_ONLY = ['windowLevelsMake', 'noBankWindow', 'siteOf', 'natSite', 'rf0Cell', 'rfCell', 'rfAt', 'partAt', 'partRuns',

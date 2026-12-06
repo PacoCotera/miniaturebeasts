@@ -62,8 +62,8 @@ export function land_fields_new() {
   return f;
 }
 
-// The seven noise fields: the height's four, moist 1/9 FBm 3, wild 1/6 FBm 3, temp 1/24 FBm 2. The wind is made again on the next
-// land_fields_at.
+// The seven noise fields: the height's four, moist 1/9 FBm 3, wild 1/6 FBm 3, temp 1/24 FBm 2. The wind is
+// made again on the next land_fields_at.
 export function land_fields(f, seed) {
   land_height(f, seed);
   f.moist = simplex_field(seed, 'moist', 1 / 9, 0, 3);
@@ -72,8 +72,8 @@ export function land_fields(f, seed) {
   f.wind_ready = 0;
 }
 
-// The five fields at (X, Y) into out; with_wind 0 is the reference's `wn === undefined` (humidity from the noise alone), else wn is the
-// wind's humidity there.
+// The five fields at (X, Y) into out; with_wind 0 is the reference's `wn === undefined` (humidity from the noise alone), else
+// wn is the wind's humidity there.
 function fields_core(f, X, Y, wn, with_wind, out) {
   const height = warped_height(f, X, Y, f.r);
   const r = f.r[0];
@@ -90,8 +90,8 @@ function fields_core(f, X, Y, wn, with_wind, out) {
   out.rockiness = clamp((0.5 + 0.5 * r) * (height > 0.5 ? 1 : 0.55), 0, 1);
 }
 
-// The rain with the wind (windOf): the noise height and humidity of every cell, the height drawn as spines, then the wind's humidity grid
-// into f.wind.
+// The rain with the wind (windOf): the noise height and humidity of every cell, the height drawn as spines, then
+// the wind's humidity grid into f.wind.
 function wind_make(f) {
   const out = { height: 0, temperature: 0, humidity: 0, wildness: 0, rockiness: 0 };
   for (let Y = 0; Y < RH; Y++) {

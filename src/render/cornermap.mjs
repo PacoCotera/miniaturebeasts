@@ -21,9 +21,8 @@ export function cornermap_new() {
   };
 }
 
-// Has anything the corner shows changed since it was drawn? The rows of lifted tiles are kept in corner.last; where they differ, the
-// tiles the change lifted are kept in corner.fresh (none when he changed place). A flash that begins with nothing newly lifted flashes
-// nothing.
+// Has anything the corner shows changed since it was drawn? The rows of lifted tiles are kept in corner.last; where they differ, the tiles
+// the change lifted are kept in corner.fresh (none when he changed place). A flash that begins with nothing newly lifted flashes nothing.
 function corner_lifted(corner, game, rows) {
   let lifted = 0;
   for (let y = 0; y < MAPFILE_TILES_H; y++) if (rows[y] !== corner.last[y]) lifted = 1;

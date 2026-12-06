@@ -133,8 +133,8 @@ function draw_cell(C, win, c, i, j) {
 
 // ---- the banks ----
 
-// What stands within a tile of a stream's water that is not grass, sand or scree, and any thicket or scrub within two, is grass (else the
-// passes bite the stream's rim).
+// What stands within a tile of a stream's water that is not grass, sand or scree, and any thicket or scrub within two, is grass (else
+// the passes bite the stream's rim).
 function bank_marks(win) {
   win.bank.fill(0);
   for (let k = 0; k < win.W * win.H; k++) {
@@ -172,8 +172,7 @@ function grass_block(t, W, k) {
 }
 
 // A bit of grass on the rim with no 2 x 2 block of grass would make its own block by biting the water in the passes (minFeature): the rim
-// is smoothed here instead, such a bit
-// becomes water (twice over).
+// is smoothed here instead, such a bit becomes water (twice over).
 function rim_smooth(win) {
   for (let pass = 0; pass < BANK_RIM_PASSES; pass++) {
     const n = rim_bits(win);
@@ -198,8 +197,8 @@ function rim_bits(win) {
   return n;
 }
 
-// The water of a stream within PORT_HOLD tiles of a place edge is held (its port rows): no pass shaves it, so a stream never stops at the
-// seam.
+// The water of a stream within PORT_HOLD tiles of a place edge is held (its port rows): no pass shaves it, so a
+// stream never stops at the seam.
 function port_hold(win) {
   win.hold.fill(0);
   for (let k = 0; k < win.W * win.H; k++) {

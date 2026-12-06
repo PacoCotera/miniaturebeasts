@@ -78,8 +78,8 @@ function pairs_of(W, i) {
 
 // ---- the forest ----
 
-// The order of two whole numbers' decimal words (the reference sorts the pairs by their keys `i,j` as strings): the shorter word first when
-// it begins the longer.
+// The order of two whole numbers' decimal words (the reference sorts the pairs by their keys `i,j` as strings): the shorter word
+// first when it begins the longer.
 function word_cmp(a, b) {
   let pa = a;
   let pb = b;

@@ -76,8 +76,8 @@ function open_ring(win, bl, px, py, r) {
 
 // ---- inside the cell ----
 
-// The step cost into the cell-local tile n at the tier's mask: blocked tiles but for the goal, else 1 plus the trail noise, sand, rough
-// ground, thicket cleared, the pinch.
+// The step cost into the cell-local tile n at the tier's mask: blocked tiles but for the goal, else 1 plus the trail noise, sand,
+// rough ground, thicket cleared, the pinch.
 function cell_cost(c, n, tr) {
   const win = tr.win;
   const w = w_at(win, n % CW, (n / CW) | 0);
@@ -112,8 +112,8 @@ function tier_mask(tr, tier) {
   return tier === -1 ? tr.bk[BL_2] : tr.bk[BL_ANY];
 }
 
-// The route found, cut where it first comes near a line laid and joined to it by straight steps (the brushes between overlap, never only
-// touch at a corner).
+// The route found, cut where it first comes near a line laid and joined to it by straight steps (the brushes between overlap,
+// never only touch at a corner).
 function route_join(win, n) {
   const path = win.rt.path;
   for (let i = 0; i < n; i++) {
@@ -167,8 +167,8 @@ function box_cost(c, n, tr) {
   return 1 + COST_WANDER * (0.5 + 0.5 * wob) + COST_ROUGH * win.rough[w] + (tr.rclear && tr.bk[BL_ANY][w] ? COST_CLEAR : 0);
 }
 
-// The box round the two window tiles (a pad before the nearer, one more after the farther), held inside the window; into win.tr.bx0, by0,
-// bw, bh.
+// The box round the two window tiles (a pad before the nearer, one more after the farther), held inside the
+// window; into win.tr.bx0, by0, bw, bh.
 function box_set(win, ax, ay, bx, by) {
   const tr = win.tr;
   tr.bx0 = clampi(Math.min(ax, bx) - BOX_PAD, 1, win.W - 3);

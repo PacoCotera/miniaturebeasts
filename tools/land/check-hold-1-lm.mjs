@@ -1,4 +1,4 @@
-// The landmarks part of the hold-1 checker (rewrite-land-hold-1-3): land_landmarks (src/land/landmarks.mjs) against the reference's
+// The landmarks part of the hold-1 checker: land_landmarks (src/land/landmarks.mjs) against the reference's
 // landmarksOf(seed, D) (gen7/landmarks.mjs:33): the whole list in order, every field, the Map by cell, and the one region at a time that
 // the plans ask (`landmarksOf(seed, D, [slot])` and its entry for a cell).
 import { land_landmarks, land_landmark_at } from '../../src/land/landmarks.mjs';

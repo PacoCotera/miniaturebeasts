@@ -6,8 +6,8 @@
 // Log has no words for yet (a habit noted, crept near, a find)
 // is dropped and counted; so is a row whose place or part is no word of the game's. Her page's haunts (`pages[id][part]`, where she keeps)
 // are the record's her_keep_*.
-// Her met rows are `pages[id].met`; the reference's page also reads the Log's own met row when the page has none (drawHer :6833), so that
-// row fills hers.
+// Her met rows are `pages[id].met`; the reference's page also reads the Log's own met row when the page has none (drawHer
+// :6833), so that row fills hers.
 import { SAVE_ERR_FIELD, MAP_CELLS, ROWS_MAX } from '../data/save-limits.mjs';
 import { BOOK_MAX, BOOK_PRINTS, BOOK_MET, BOOK_FED } from '../data/log.mjs';
 import { WORD_PRINTS_WAS_HERE, WORD_PRINTS_WHEN, WORD_PRINTS_WHEN_YDAY, WORD_LOG_PRINTS } from '../data/prints-words.mjs';
@@ -38,8 +38,8 @@ function cell_of(value) {
   return Number.isInteger(number) && number >= 0 && number < MAP_CELLS ? number : -1;
 }
 
-// { day, turn, part, land, from } of a reference row (the Log's, or `pages[id].met`), or null when its part, place or flag is no word
-// of the game's.
+// { day, turn, part, land, from } of a reference row (the Log's, or `pages[id].met`), or null when its part, place or flag
+// is no word of the game's.
 function when_where(sc, row) {
   const part = WORD_PARTS.indexOf(row.part);
   const land = WORD_LAND_NAME.indexOf(row.place);

@@ -1,8 +1,8 @@
-// Bakes who lives in each baked place (docs/place-format.md, step 5), by the land maker's port: the ids of the cell's wild Loikas in the
+// Bakes who lives in each baked place (docs/place-format.md), by the land maker's port: the ids of the cell's wild Loikas in the
 // realm's order, which of the place's openings are ways in
 // (the reference's openingKind is not 'closed' on a fresh game), and the code of each side (N, S, W, E). The land itself is the place
 // file's; this is what a realm holds on top of it.
-// Where each key of a place's row comes from (rewrite-land-page-1-3):
+// Where each key of a place's row comes from:
 //   cell    the place's cell
 //   loika   the ids of the realm's creatures of kind 0 (the Loika) in the cell, in the list's order: the creature list of
 //   tools/bake-roam.mjs (roam_rows, from land_life), the realm's order

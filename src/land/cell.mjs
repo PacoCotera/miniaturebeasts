@@ -90,8 +90,8 @@ function cell_tiles(c, win) {
   }
 }
 
-// Adds the box (x, y, w, h) of the entry k of the window's list S to the cell's list D; answers its place in D, or -1 for a full list,
-// which counts the refusal.
+// Adds the box (x, y, w, h) of the entry k of the window's list S to the cell's list D; answers its place in D, or -1 for a
+// full list, which counts the refusal.
 function list_add(C, D, S, k) {
   if (D.n === CELL_LIST_CAP) {
     C.cell_over++;

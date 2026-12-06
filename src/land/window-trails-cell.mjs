@@ -10,8 +10,8 @@
 // one or three or more at the cell's hub tile; each port is routed to the junction. A port slides along its edge (+1, -1, +2, ...) to the
 // first pair of tiles that is open on both
 // sides, so the trail crosses the edge where both places can draw it. A trail clears thicket only where no way round it exists.
-//   land_win_trails(C, win, X, Y)   the masks, then every cell's trail: the terrain with the paths laid, the lanes (win.lane) and the
-//   trails' tops (win.pathtop)
+//   land_win_trails(C, win, X, Y)   the masks, then every cell's trail: the terrain with the paths laid, the lanes
+//   (win.lane) and the trails' tops (win.pathtop).
 import { dice_start, dice_int, dice_str, dice_end } from '../rules/dice.mjs';
 import { RW, RH } from './realm-k.mjs';
 import { CW, CH } from './levels-k.mjs';
@@ -60,8 +60,8 @@ function nb_add(tr, n, o) {
   return n + 1;
 }
 
-// The anchors of the cell: the tile each neighbour's edge is met at, on this cell's side; the cell's stems are listed too. Answers their
-// count.
+// The anchors of the cell: the tile each neighbour's edge is met at, on this cell's side; the cell's stems
+// are listed too. Answers their count.
 function anchors_make(C, win, n) {
   const tr = win.tr;
   tr.nstem = 0;
@@ -78,8 +78,8 @@ function anchors_make(C, win, n) {
   return count;
 }
 
-// A bend: 3-6 tiles off the straight line between the two ports, to the side the hash picks, on open ground. Answers 1 with the tile in
-// win.tr.tx, ty.
+// A bend: 3-6 tiles off the straight line between the two ports, to the side the hash picks, on open ground. Answers 1
+// with the tile in win.tr.tx, ty.
 function bend_find(win, seed) {
   const tr = win.tr;
   const mx = (tr_lx(tr, tr.ax[0]) + tr_lx(tr, tr.ax[1])) >> 1;
@@ -104,8 +104,8 @@ function bend_find(win, seed) {
   return 0;
 }
 
-// The cell's hub tile: the cell's middle moved 3 tiles either way by the hash, into win.tr.px, py (the nearest open tile is then
-// land_win_near_open's).
+// The cell's hub tile: the cell's middle moved 3 tiles either way by the hash, into win.tr.px, py (the
+// nearest open tile is then land_win_near_open's).
 function hub_set(win, seed) {
   const tr = win.tr;
   const hh = cell_hash(seed, 'hub', tr.cx, tr.cy);
@@ -156,9 +156,8 @@ function feet_route(C, win, n) {
   }
 }
 
-// A dead end's hub (the junction of the cell's one port) and the way the
-// arm runs to it, in window tiles: land_win_run_on runs the end on once the
-// land has settled.
+// A dead end's hub (the junction of the cell's one port) and the way the arm runs to it, in window tiles: land_win_run_on runs the end
+// on once the land has settled.
 function tip_add(win) {
   const tr = win.tr;
   const tips = win.tips;

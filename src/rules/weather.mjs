@@ -113,8 +113,8 @@ export function weather_flash_cell(world, seed, expedition, acts) {
   return (dice_draw_isii(seed, 'smy', expedition, acts) % MAP_H) * MAP_W + col;
 }
 
-// The flash of one beat. One in FLASH_MARK marks the cell for the world turn; one in FLASH_LIT lights it on the map if the map did
-// not show it.
+// The flash of one beat. One in FLASH_MARK marks the cell for the world turn; one in FLASH_LIT lights it on the map if
+// the map did not show it.
 function flash(game, seed) {
   const weather = game.weather;
   if (!weather_beat(weather)) return;

@@ -1,7 +1,6 @@
-// The reference's own region laid into the port's record (a region of regionAt, or its realm of realm7 with the regions as the coast
-// left them), so a difference in what the port makes
-// from it is the port's: the checker's "laid in" mode. The words of the codes are read back here, the same tables the view writes them
-// from.
+// The reference's own region laid into the port's record (a region of regionAt, or its realm of realm7 with the regions as the coast left
+// them), so a difference in what the port makes from it is the port's: the checker's "laid in" mode. The words of the codes are read back
+// here, the same tables the view writes them from.
 import { BIOME_WORDS } from '../../src/land/biome.mjs';
 import { FAIL_WORDS, BK_WORDS } from '../../src/land/region-k.mjs';
 

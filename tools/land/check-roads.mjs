@@ -1,4 +1,4 @@
-// The land checker for the realm's trail network (docs/land-maker-port.md, rule 7; job rewrite-land-roads-1).
+// The land checker for the realm's trail network (docs/land-maker-port.md, rule 7).
 // It runs the reference's realmRoads, roadGraph and ringDist and the port's land_roads, graph_build and ring_dist on the very input the
 // reference made, and compares every key of both results whole
 // (but the milliseconds of `stats`: the reference's t_* marks are clock readings, the port reads no clock).
@@ -6,7 +6,7 @@
 // one at the head of realmRoads in gen7/roads.mjs,
 //   if (globalThis.LAND_TAP) globalThis.LAND_TAP('<name>', J);
 // and realm7(seed) is called on it. The features' record the port reads is made by the port's own land_cuts and land_features on the
-// tapped inputs (rewrite-land-features-1 proved them equal),
+// tapped inputs (check-features.mjs proves them equal),
 // and the reference's two probes (edgeOk, bankOk) are wrapped as a named function with its record each.
 // equal by arithmetic: roads-step.mjs `R.level[n] > R.level[c]` to `>=` (the call is made only where the two levels differ); the slope
 // step's `| 0` dropped (the Int32 store the result goes into truncates the same).

@@ -1,4 +1,4 @@
-// The helpers of the terrain checker (rewrite-land-terrain-1): the reference's modules opened from LAND_REF, a seeded
+// The helpers of the terrain checker: the reference's modules opened from LAND_REF, a seeded
 // sampler, and the comparisons of the checker's parts.
 // Each comparison answers null when equal, else { key, index } as tools/land/ref.mjs does.
 import { pathToFileURL } from 'node:url';

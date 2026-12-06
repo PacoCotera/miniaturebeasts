@@ -33,8 +33,8 @@ const KIND_RIVER = 1;
 const KIND_LAKE = 2;
 const THRESHOLD_NAN = NaN;
 
-// The work record of the water: per slot values, the blends of them (a double a cell), the score and kind of every cell, and scratch
-// runs of a slot.
+// The work record of the water: per slot values, the blends of them (a double a cell), the score and kind of every cell,
+// and scratch runs of a slot.
 export function water_new() {
   const w = {
     riv_s: new Float64Array(SLOT_COUNT), lake_s: new Float64Array(SLOT_COUNT),
@@ -51,8 +51,8 @@ export function water_new() {
   return w;
 }
 
-// The slot's rules, pulled by the attempt: river and lake are jittered by their tags, pool and pond are the biome's; each blended over
-// the borders.
+// The slot's rules, pulled by the attempt: river and lake are jittered by their tags, pool and pond are the
+// biome's; each blended over the borders.
 export function water_pulls(w, seed, tries, sb) {
   for (let s = 0; s < SLOT_COUNT; s++) {
     const b = sb[s];
@@ -98,8 +98,8 @@ export function water_thresholds(w, seed, tries, sb) {
   blend_apply(w.bl, w.th_s, w.thc);
 }
 
-// A cell is water at a score of the blended threshold or more; a NaN threshold (see water_thresholds) is reached by no score, as in the
-// reference's `score >= thc`.
+// A cell is water at a score of the blended threshold or more; a NaN threshold (see water_thresholds) is reached by no score, as
+// in the reference's `score >= thc`.
 export function water_mark(w, land, wkind) {
   for (let c = 0; c < NR; c++) {
     if (!(w.score[c] >= w.thc[c])) continue;
@@ -134,8 +134,8 @@ export function water_calibrate(w, F, K, land, sb) {
   for (let s = 0; s < SLOT_COUNT; s++) slot_ground(w, s, F, K, sb[s], slot_dry(w, s, land));
 }
 
-// Wood where the wildness reaches the blended wood threshold, else rock where the rockiness reaches the rock one, else meadow: every
-// dry cell.
+// Wood where the wildness reaches the blended wood threshold, else rock where the rockiness reaches the rock
+// one, else meadow: every dry cell.
 export function water_ground(w, F, K, land) {
   blend_apply(w.bl, w.wt_s, w.wtc);
   blend_apply(w.bl, w.rt_s, w.rtc);
@@ -157,8 +157,8 @@ function water_beside(land, x, y) {
 
 // Pond edge: meadow that touches water (a side) where the moisture reaches the blended pond rule. The reference collects these and
 // then sets them;
-// a pond is read by no other cell's test (a test reads its own meadow and the water beside it), so setting in one pass gives the same
-// cells.
+// a pond is read by no other cell's test (a test reads its own meadow and the water beside it), so setting in
+// one pass gives the same cells.
 export function water_ponds(w, M, land) {
   for (let c = 0; c < NR; c++) {
     if (land[c] !== L_MEADOW || M[c] < w.pondc[c]) continue;

@@ -172,8 +172,8 @@ function manifest_lay(rows, by_cell) {
   by_cell.loika_at.push(by_cell.loika.length);
 }
 
-// The manifest of one seed (tools/bake-creatures.mjs): { seed, places }. A place with no `sides` is refused: the bridge gives an older
-// manifest its rule.
+// The manifest of one seed (tools/bake-creatures.mjs): { seed, places }. A place with no `sides` is refused: the bridge
+// gives an older manifest its rule.
 export function manifest_pack(packer, rec) {
   if (!rec.places) return fail(packer, SEED_PACK_ERR_SHAPE, 'places');
   const rows = new Array(MAP_CELLS).fill(null);

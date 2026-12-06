@@ -34,8 +34,8 @@ const TARGET_STONE = 4;
 const TARGET_MARK = 5;
 const TARGET_BEAT = 6;
 
-// What the last check made of the tile in front, as the press that follows reads it: what he would turn toward (a tile, and the way
-// for the words).
+// What the last check made of the tile in front, as the press that follows reads it: what he would turn toward (a tile,
+// and the way for the words).
 const target = { kind: TARGET_NONE, x: 0, y: 0, way: 0 };
 
 // The nearest pod in view (Manhattan distance; the first of the nearest in the place's list wins a tie).
@@ -79,8 +79,8 @@ function target_beat(game, world) {
 const near_stone = { x: 0, y: 0, d: 0 };
 const near_mark = { x: 0, y: 0, d: 0 };
 
-// The nearest strike mark or stone to face (the reference's nextThing: a mark nearer than the stone, or as near, wins): the modules answer
-// where they are (rules/marks.mjs, rules/stones.mjs).
+// The nearest strike mark or stone to face (the reference's nextThing: a mark nearer than the stone, or as near, wins): the modules
+// answer where they are (rules/marks.mjs, rules/stones.mjs).
 function target_stone_mark(game, lv) {
   const mark = marks_near(game, lv, near_mark);
   const stone = stones_near(game, lv, near_stone);

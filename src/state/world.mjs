@@ -11,8 +11,8 @@ export function world_new(realm) {
   return { realm: realm, n: 0, cell: cell, lv: new Array(MAP_CELLS).fill(null), stones: stones_new() };
 }
 
-// Puts a baked place in the slot of its cell; returns the slot, or -1 when the places are full, the cell is not on the map or
-// is held already.
+// Puts a baked place in the slot of its cell; returns the slot, or -1 when the places are full, the cell is not on
+// the map or is held already.
 export function world_add(world, cell, lv) {
   if (world.n >= PLACES_MAX || cell < 0 || cell >= MAP_CELLS || world.lv[cell] !== null) return -1;
   world.cell[world.n] = cell;

@@ -18,8 +18,8 @@ export const WORD_CHECK_PRESS_TREE = 'Press fruit on the tree';
 export const WORD_CHECK_FACE_STONE = 'Face the stone';
 export const WORD_CHECK_FACE_MARK = 'Face the strike mark';
 
-// What a read of a strike mark would add, said with the label when there is room (the long form), else shorter: "strike mark · +3
-// Data", "+3 Data".
+// What a read of a strike mark would add, said with the label when there is room (the long form), else shorter: "strike
+// mark · +3 Data", "+3 Data".
 export const WORD_MARK_CTX = ['strike mark · +', ' Data'];
 export const WORD_MARK_CTX_SHORT = ['+', ' Data'];
 
@@ -48,8 +48,8 @@ export const WORD_STRUCK_AGAIN = 'Struck again · a plate lost';
 // A take that did not fit whole, from a stone: the supply (data/hold-words.mjs WORD_MATS) between the halves.
 export const WORD_STONE_KEEPS = ['Your ', ' is full (20 of 20) · the stone keeps the rest'];
 
-// What is left to take in sight, by kind (the reference's LEFT_WORDS): one, then many. data/hold-words.mjs puts them in the
-// order of LEFT_*.
+// What is left to take in sight, by kind (the reference's LEFT_WORDS): one, then many. data/hold-words.mjs puts
+// them in the order of LEFT_*.
 export const WORD_LEFT_CHARGE = ['a charged stone', 'charged stones'];
 export const WORD_LEFT_WARM = ['a warm stone', 'warm stones'];
 export const WORD_LEFT_DEW = ['a full cup', 'full cups'];

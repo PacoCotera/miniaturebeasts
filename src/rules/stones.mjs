@@ -2,8 +2,8 @@
 // on a stone or a tree, and what the world turn and a set-out do to them (the reference's stormCharge :1389, stoneWarm :1392, stoneCharge
 // :1415, the label :2915, takeCharge :3060, pressFruit :3012, nearStone :894, the left to take :1555, index.html f901589). A stone is a
 // place `slot` of the level's list (lv.feat_kind[slot] === FEAT_STONE); what the place keeps of it is g.place[...].piece (state/pieces.mjs:
-// ch, wt, ws, wseen, and the warm list), what it was made as is lv.feat_ch[slot]. Writers: state/pieces.mjs only. The warm choice of a
-// set-out is rules/stones-warm.mjs.
+// ch, wt, ws, wseen, and the warm list), what it was made as is lv.feat_ch[slot]. Writers: state/pieces.mjs only. The warm
+// choice of a set-out is rules/stones-warm.mjs.
 import {
   CHECK_NONE, CHECK_TAKE_CHARGE, CHECK_PRESS_STONE, CHECK_PRESS_TREE, EV_TOOK_CHARGE, EV_PRESSED,
   MSG_TOOK_CHARGE, MSG_REFUSE_CHARGE, MSG_STONE_KEEPS, MSG_PRESS_NO_ROOM, MSG_PRESS_LOST, MSG_TOOK_ESSENCE,
@@ -113,8 +113,8 @@ export function stones_near(game, lv, out) {
   return stones_nearest(game, lv, out, 0);
 }
 
-// The same, kept to the stones on the walk view's screen (the reference's nearStone(P, lay) without `any`): what the first walk's teaching
-// line follows.
+// The same, kept to the stones on the walk view's screen (the reference's nearStone(P, lay) without `any`): what
+// the first walk's teaching line follows.
 export function stones_near_on_screen(game, lv, out) {
   return stones_nearest(game, lv, out, 1);
 }
@@ -167,9 +167,9 @@ export function stones_act(game, lv) {
 // The world turn charges the stones of the cells the storm marked (:4051-4058) in rules/turn-storm.mjs, on the turn's own stream. The
 // warmth is not chosen again in the turn: the reference chooses it at the set-out only.
 
-// An expedition sets out (rules/expedition.mjs, after the range and the reach are known): the warm stones of the places in reach are
-// chosen (the reference's chooseWarm) into each place's warm list, and when no stone of the reach gives anything the sun warms one near a
-// way in (ensureCharge).
+// An expedition sets out (rules/expedition.mjs, after the range and the reach are known): the warm stones of the places in reach
+// are chosen (the reference's chooseWarm) into each place's warm list, and when no stone of the reach gives anything the sun warms
+// one near a way in (ensureCharge).
 export function stones_set_out(game, world) {
   const warm = warm_new();
   warm_choose(game, world, warm);

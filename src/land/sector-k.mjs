@@ -12,8 +12,8 @@ export const SEC_NY = CH / SEC_BY;          // blocks down: 4
 export const SEC_NB = SEC_NX * SEC_NY;      // blocks of a place: 16
 export const SEC_TILES = SEC_BX * SEC_BY;   // tiles of a block: 42
 
-// The ground classes of a block: 0 grass, 1 wood floor, 2 thicket or scrub, 3 rock, 4 sand, 5 water; plus SEC_DEEP when the water is the
-// deep sea.
+// The ground classes of a block: 0 grass, 1 wood floor, 2 thicket or scrub, 3 rock, 4 sand, 5 water; plus SEC_DEEP when
+// the water is the deep sea.
 export const SEC_GRASS = 0;
 export const SEC_WOOD = 1;
 export const SEC_THICKET = 2;
@@ -35,8 +35,7 @@ SEC_CLS[TV_LITTER] = SEC_WOOD;
 SEC_CLS[TV_SCREE] = SEC_ROCK;
 
 // Per class the least tiles of a block's 42 that claim it; the trail lane is this many tiles from the line; water is claimed whole at
-// SEC_WT tiles; thicket also needs SEC_TH tiles of
-// true thicket (not scrub).
+// SEC_WT tiles; thicket also needs SEC_TH tiles of true thicket (not scrub).
 export const SEC_MIN = Uint8Array.of(0, 19, 36, 20, 0, 6);
 export const SEC_LANE = 5;
 export const SEC_WT = 27;

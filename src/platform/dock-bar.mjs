@@ -52,8 +52,8 @@ function dock_key(event) {
   if (el['dock-key'].getAttribute('aria-disabled') !== 'true') keys_on();
 }
 
-// The Station's frame hears keys itself while it has the keyboard: the same catch goes on its window (the page's own origin, loaded
-// by the page).
+// The Station's frame hears keys itself while it has the keyboard: the same catch goes on its window (the page's
+// own origin, loaded by the page).
 export function bar_frame_keys(win) {
   try { win.addEventListener('keydown', dock_key, true); } catch (err) { /* a frame of another origin keeps its keys */ }
 }
@@ -102,8 +102,8 @@ export function bar_station_news(on) {
   el['tab-dot'].hidden = !(on && tab !== 'station');
 }
 
-// The width the Dock key's long words need (14 px Inter, its padding, mark and gap, and the "⇧D" hint where it is shown), as the reference
-// measures it (play/src/shell.mjs dockNeed).
+// The width the Dock key's long words need (14 px Inter, its padding, mark and gap, and the "⇧D" hint where it is shown), as
+// the reference measures it (play/src/shell.mjs dockNeed).
 let ctx = null;
 function need(text, hint) {
   ctx = ctx || document.createElement('canvas').getContext('2d');

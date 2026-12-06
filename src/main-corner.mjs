@@ -1,6 +1,6 @@
-// The top bar's corner map, kept out of main.mjs: the picture the screen shows (made once, in the module's memory), and the draw of his
-// place into it after a press, only when something it shows has changed (render/cornermap.mjs). The flash of the tiles a Call lifted is
-// the effects' (main-fx.mjs).
+// The top bar's corner map, kept out of main.mjs: the picture the screen shows (made once, in the module's memory), and the draw
+// of his place into it after a press, only when something it shows has changed (render/cornermap.mjs). The flash of the tiles a
+// Call lifted is the effects' (main-fx.mjs).
 import { cornermap_new, cornermap_draw } from './render/cornermap.mjs';
 import { corner_image } from './main-load.mjs';
 import { fx_flash } from './main-fx.mjs';

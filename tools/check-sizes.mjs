@@ -1,4 +1,4 @@
-// Counts what the size controls limit (docs/rewrite-plan-2.md and rewrite-ways.md, control 4): lines over 140 characters,
+// Counts what the size controls limit (the plan and the ways page, control 4): lines over 140 characters,
 // files over 500 lines, functions over 60 lines.
 // Complexity is a text count of branches (if, for, while, case, &&, ||, ?) in a function, 10 at most. Generated files (src/lvgl/dist,
 // src/lvgl/gen) and tests are not read; the vendored parser under vendor/ is not ours and is not read.

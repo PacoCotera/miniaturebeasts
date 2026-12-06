@@ -1,4 +1,4 @@
-// The environment of the hold-1 checker (rewrite-land-hold-1-3): the reference's modules opened from LAND_REF, the port's records made
+// The environment of the hold-1 checker: the reference's modules opened from LAND_REF, the port's records made
 // once a worker, and the cells a seed is checked on.
 //   open_hold_ref()      the reference's place, hold, landmarks, places and rules modules
 //   env_make(ref)        the port's records: the context, the land record, the decor rules, the openings' record

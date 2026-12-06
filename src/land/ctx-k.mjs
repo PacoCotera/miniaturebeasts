@@ -5,8 +5,8 @@ export const COAST_REACH = 14;       // the coast band's width in tiles, from th
 export const EDGE_RUN = 3;           // coastEdges: rows of one block of the shore's edges
 export const EDGE_SLOW = 2;          // coastEdges: the noise is read at a half of the tile's place along the coast
 
-// The noise fields of the context: tag, frequency, octaves, in the reference's order. ground-mix takes its two numbers from the map rules'
-// tone noise.
+// The noise fields of the context: tag, frequency, octaves, in the reference's order. ground-mix takes its two numbers
+// from the map rules' tone noise.
 export const NOISE_FOREST = { tag: 't-forest', freq: 1 / 10, octaves: 2 };
 export const NOISE_WET = { tag: 't-wet', freq: 1 / 12, octaves: 2 };
 export const NOISE_ROCK = { tag: 't-rock', freq: 1 / 9, octaves: 2 };

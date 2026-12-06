@@ -24,8 +24,8 @@ export function veil_cover_load(bytes) {
   return VEIL_OK;
 }
 
-// room_w, room_h: the most tiles the mask will hold (the walk's own size when none is given: the peek's window of nine places
-// asks for more).
+// room_w, room_h: the most tiles the mask will hold (the walk's own size when none is given: the peek's window
+// of nine places asks for more).
 export function veil_new(room_w = MASK_W, room_h = MASK_H) {
   const eighths = 16 * room_w * room_h;
   return {
@@ -80,8 +80,8 @@ function tile_far(mask, ex, ey) {
   return mask.far[(ey >> 2) * mask.w + (ex >> 2)];
 }
 
-// The grid of the mask before the lone near tiles are looked at: an eighth is far when its tile is, or when no near core of the mask lies
-// within the disc.
+// The grid of the mask before the lone near tiles are looked at: an eighth is far when its tile is, or when no near core of
+// the mask lies within the disc.
 function grid_open(mask, ew, eh) {
   for (let y = 0; y < eh; y++) for (let x = 0; x < ew; x++) mask.core[y * ew + x] = tile_far(mask, x, y);
   row_dist(mask.core, mask.hf, ew, eh);
@@ -116,8 +116,8 @@ function tile_m8(mask, tx, ty) {
   return m8;
 }
 
-// The eighths of the mask: 1 far. A near tile whose sixteen eighths all came out far takes its quarter look, so a lone near tile or a
-// narrow lift never vanishes.
+// The eighths of the mask: 1 far. A near tile whose sixteen eighths all came out far takes its quarter look, so a lone near tile
+// or a narrow lift never vanishes.
 function eighth_grid(mask) {
   const ew = 4 * mask.w;
   const eh = 4 * mask.h;

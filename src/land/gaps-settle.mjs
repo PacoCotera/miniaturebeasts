@@ -2,8 +2,8 @@
 // 5b): a gap's thicket edge may run straight for GAP_RUN tiles, and every gap tile sits in a 2 x 2 block of grass. Both are decided from
 // the tiles' own place in the window, in scan order, so two windows agree. Also on a call that cuts no new gap: the settling between
 // rounds may have grown thicket against an earlier gap's edge.
-// The record K (gates.mjs) holds t, gate and gaps (1 on a gap tile); K.w.q holds the notches of a round, and K.cut and K.best_cut the
-// tiles of a block (land_settle_arrays).
+// The record K (gates.mjs) holds t, gate and gaps (1 on a gap tile); K.w.q holds the notches of a round, and K.cut and K.best_cut
+// the tiles of a block (land_settle_arrays).
 import { TV_GRASS, TV_THICKET } from './terrain-k.mjs';
 import { GAP_RUN, GAP_NOTCH_ROUNDS } from './gates-k.mjs';
 import { gap_cuttable } from './gaps-path.mjs';

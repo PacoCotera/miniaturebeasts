@@ -50,8 +50,8 @@ export function type_clip(text, room, scale) {
   return clipped + '…';
 }
 
-// The text broken at spaces into lines no wider than room, at most `max` of them (the rest is dropped); a word wider than the
-// room stands alone.
+// The text broken at spaces into lines no wider than room, at most `max` of them (the rest is dropped); a word
+// wider than the room stands alone.
 export function type_wrap(text, room, max) {
   const lines = [];
   let cur = '';

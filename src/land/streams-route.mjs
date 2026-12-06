@@ -5,8 +5,8 @@
 //        answers their count, or 0 when `to` cannot be reached.
 //        cost(c, n, rec) is the cost of moving from the cell c to its 4-neighbour n, or a number below zero when the move is not allowed;
 //        rec is the caller's record, passed through.
-//        The neighbours are tried up, right, down, left; the heap's pops on equal keys are the package's (heap.mjs). A push the heap
-//        refused is counted in Rt.heap.refused.
+//        The neighbours are tried up, right, down, left; the heap's pops on equal keys are the package's (heap.mjs).
+//        A push the heap refused is counted in Rt.heap.refused.
 import { heap_new, heap_clear, heap_push, heap_pop } from './heap.mjs';
 
 const SIDE_DX = [0, 1, 0, -1];

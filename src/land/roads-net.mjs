@@ -1,7 +1,6 @@
 // The trail network proper: one multi-source Dijkstra over the cost field (each cell learns its nearest hub), the pairs of hubs whose
-// catchments touch, Kruskal's tree over them, the worst detours
-// made loops, and the paths traced into the lists; made again (at most NET_ROUNDS times) while the edge probe closes a crossing a path
-// uses.
+// catchments touch, Kruskal's tree over them, the worst detours made loops, and the paths traced into the lists; made again (at most
+// NET_ROUNDS times) while the edge probe closes a crossing a path uses.
 import { P, SIZE, FAR, NET_ROUNDS, LK_TREE, LK_LOOP } from './roads-k.mjs';
 import { rheap_push, rheap_pop, rheap_clear } from './roads-heap.mjs';
 import { road_step, cross_ok } from './roads-step.mjs';
@@ -43,8 +42,8 @@ function dijkstra(R) {
   }
 }
 
-// The entry of the pair `key` to write: the existing one if (w, c) is cheaper (the lower cell on a tie), a new one if there is none, else
-// -1.
+// The entry of the pair `key` to write: the existing one if (w, c) is cheaper (the lower cell on a tie), a new one
+// if there is none, else -1.
 function pair_slot(R, key, w, c) {
   let cur = R.pair_at[key];
   if (cur >= 0) return w < R.pr_w[cur] || (w === R.pr_w[cur] && c < R.pr_x[cur]) ? cur : -1;

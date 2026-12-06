@@ -1,6 +1,6 @@
 // The realm's ranges, hills and passes (reference gen7/features.mjs realmFeatures, the crest belts and the saddles between them).
-// The record F is made by features.mjs; this module fills its range and pass arrays from J (E, e0 in thousandths, down, acc,
-// coast, land) and F.level.
+// The record F is made by features.mjs; this module fills its range and pass arrays from J (E, e0 in thousandths,
+// down, acc, coast, land) and F.level.
 import { P, WATER, SIZE, NO_FLOW, FLOW_PATH_MAX, DIVIDE_STEPS } from './features-k.mjs';
 import { gx, gy, in_grid, nb_at, cheb } from './features-grid.mjs';
 import { num_sort } from './num.mjs';
@@ -87,8 +87,8 @@ function commit_range(F, J, start, n) {
   return id;
 }
 
-// Ranges: raised dry components of RANGE_MIN cells or more of the cells lifted RANGE_LIFT over the raise line. rid is a cell's
-// range, or negative.
+// Ranges: raised dry components of RANGE_MIN cells or more of the cells lifted RANGE_LIFT over the raise line. rid
+// is a cell's range, or negative.
 function find_ranges(F, J) {
   F.rid.fill(-1);
   mark_range_cells(F, J);

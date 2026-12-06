@@ -20,8 +20,8 @@ import { dice_start, dice_int, dice_str, dice_end } from '../data/dice-hash.mjs'
 
 const BODY_NONE = -1;
 
-// What the view keeps between frames: each stone's body (0 or 1) by the place's cell and the stone's number, made when the place or
-// the stone changes.
+// What the view keeps between frames: each stone's body (0 or 1) by the place's cell and the stone's number, made when
+// the place or the stone changes.
 export function pieces_new() {
   return { cell: -2, id: new Int16Array(FEAT_MAX).fill(-1), body: new Int8Array(FEAT_MAX).fill(BODY_NONE) };
 }

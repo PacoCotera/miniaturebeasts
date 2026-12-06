@@ -1,4 +1,4 @@
-// The join's checker (rewrite-land-join-1-3): the land the port baked against the land of the reference's baker,
+// The join's checker: the land the port baked against the land of the reference's baker,
 // read from the two folders; neither is made here.
 //   node tools/land/check-join.mjs [--from <land version>] [seed ...]      the land in force (src/data/sets.mjs SET_LAND_VERSION) against
 //   --from (default f901589-2); every seed of the set with none named

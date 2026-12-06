@@ -30,8 +30,8 @@ import { gate_walk, gate_put, gate_region } from './gates-tiles.mjs';
 const SHORE_CAP = 2 * CW + 2 * CH;   // the tiles on the four sides of a cell
 const DX4 = Int8Array.of(1, -1, 0, 0);
 const DY4 = Int8Array.of(0, 0, 1, -1);
-// The pond cell's four sides in the reference's order: the neighbour's step, the side of the pond cell that faces it, and the side of
-// the neighbour that faces back.
+// The pond cell's four sides in the reference's order: the neighbour's step, the side of the pond cell that faces it, and the side
+// of the neighbour that faces back.
 const SIDE_EX = Int8Array.of(1, -1, 0, 0);
 const SIDE_EY = Int8Array.of(0, 0, 1, -1);
 const SIDE_OUT = Int8Array.of(SIDE_RIGHT, SIDE_LEFT, SIDE_DOWN, SIDE_UP);
@@ -97,8 +97,8 @@ function label_flood(K, s, id) {
   return n;
 }
 
-// The land is labelled inside the rect (the pond cell and the ring of one cell round it) only, so the cell and its neighbours' windows
-// reach the same verdict.
+// The land is labelled inside the rect (the pond cell and the ring of one cell round it) only, so the cell and its
+// neighbours' windows reach the same verdict.
 function label_land(K, rx0, ry0, rx1, ry1) {
   K.rect[0] = rx0;
   K.rect[1] = ry0;
@@ -277,8 +277,7 @@ function cut_pond(C, K, cx, cy) {
   for (let i = 0; i < K.norder; i++) K.joined[K.order[i]] = 0;
 }
 
-// The causeways of the window of the cell (X, Y) (the window set by land_gates_window): the pond cells of the 3 x 3 cells round the
-// centre.
+// The causeways of the window of the cell (X, Y) (the window set by land_gates_window): the pond cells of the 3 x 3 cells round the centre.
 export function land_pond_causeways(C, K, X, Y) {
   K.w.src.set(K.t);
   for (let j = HY - 1; j <= HY + 1; j++) {

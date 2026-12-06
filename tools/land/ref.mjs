@@ -33,8 +33,8 @@ export async function openReference(ref = ref_root()) {
 // (runs/rewrite-land-review-2/final.md, H5: seven mutations died only on more seeds).
 // Seed 1 stays in every list: most mutations die on it. Seeds 31 and 68 make ten rounds of the region where seed 1 makes one. The others
 // are the first seed each of those mutations died on in the 48:
-// realm-2 the cut input's lift (4) and seat (23), roads BR_GAP (6), levels-1 dropSmall's SMALL (15), decor DISP (9), region
-// G2_MIN_COMP_PCT (61) and STRANDED_MAX_PCT (24).
+// realm-2 the cut input's lift (4) and seat (23), roads BR_GAP (6), levels-1 dropSmall's SMALL (15), decor DISP (9),
+// region G2_MIN_COMP_PCT (61) and STRANDED_MAX_PCT (24).
 const OTHER_SEEDS = [1, 31, 68];
 const DEFAULT_SEEDS = {
   'realm-2': [1, 4, 23],

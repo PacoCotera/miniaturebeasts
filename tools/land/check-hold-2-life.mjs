@@ -1,4 +1,4 @@
-// The life part of the hold-2 checker (rewrite-land-hold-2-3): the port's kinds, creatures and counts against the reference's
+// The life part of the hold-2 checker: the port's kinds, creatures and counts against the reference's
 // regionKinds, genLife5 (logic/world.mjs:629) and lifeOf (gen7/hold.mjs:37), for the 25 regions of the seed at the kind versions 1 and 3.
 // The creatures are compared by kind and cell in the reference's order, and whether they are the cave's; the counts by cell and kind.
 import { land_life_kinds, land_life, land_lifes } from '../../src/land/life.mjs';

@@ -48,8 +48,8 @@ function sealed_report_show(view, game, scene, status) {
   }
 }
 
-// The Case lies over the world: its face is painted into the same picture, its words on its own labels; from End expedition the tally
-// takes the panel.
+// The Case lies over the world: its face is painted into the same picture, its words on its own labels; from End
+// expedition the tally takes the panel.
 function case_show(view, game, scene, loaded, status) {
   cargo_show(view, scene.hold_art, loaded.art, game, status.part);
   if (cargo_is_end() === 1) end_case_show(view, game, platform_now(), end_can_send(game) === 1);

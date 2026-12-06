@@ -152,8 +152,8 @@ function open_edge(C, K, cx, cy, dx) {
   cut_side(K, K.base + off, trail, 0);
 }
 
-// The gates of the window of the cell (X, Y) (the window set by land_gates_window). Clears K.gate and K.gaps, opens the gates, then cuts
-// the pond causeways. Returns K.gate.
+// The gates of the window of the cell (X, Y) (the window set by land_gates_window). Clears K.gate and K.gaps, opens the gates, then
+// cuts the pond causeways. Returns K.gate.
 export function land_open_gates(C, K, X, Y) {
   K.gate.fill(0);
   K.gaps.fill(0);

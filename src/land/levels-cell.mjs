@@ -1,7 +1,7 @@
 // The levels of one cell (gen7/levels.mjs:1283-1374: levelCell, tileLevel, loweredAt, raised, findWayup, checkSite, pocketWayups,
 // bankWayups, windowInfo): the 24 x 28 level of each tile of a cell, made by the land pipeline over the cell's window, and the ways up read
 // off it.
-// The record V holds everything: the levels of rewrite-land-levels-1 (V.L, its q and wet caches), the realm's land codes and fords, the
+// The record V holds everything: the levels (V.L, its q and wet caches), the realm's land codes and fords, the
 // stairs and their sites, the terraced field, the part tables of the banks, the two windows and every cache, all fixed tables. A cache
 // never
 // changes an answer (land_lv_new(rule, 1) makes the small sizes the checker's second run reads).

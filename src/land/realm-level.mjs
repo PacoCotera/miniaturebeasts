@@ -74,8 +74,8 @@ export function level_fix_saddles(lv, W, H) {
 
 // ---- zones ----
 
-// A record for zones over at most cap cells: id (a cell's zone, -1 for none), cells (every zone's cells, run after run), start, count,
-// lv (a zone's level), n.
+// A record for zones over at most cap cells: id (a cell's zone, -1 for none), cells (every zone's cells, run after run), start,
+// count, lv (a zone's level), n.
 export function zones_new(cap) {
   return {
     n: 0, id: new Int32Array(cap), cells: new Int32Array(cap),
@@ -188,8 +188,8 @@ function merge_round(wk, land, lv, W, H, zone_min) {
   return changed;
 }
 
-// mergeSmallZones: a small zone whose bordering zones all have one level takes it (not upward beside water); up to 4 rounds, then the
-// saddles.
+// mergeSmallZones: a small zone whose bordering zones all have one level takes it (not upward beside water); up
+// to 4 rounds, then the saddles.
 export function level_merge_small(wk, land, ford, lv, W, H, zone_min) {
   fill_ok(wk.ok, land, ford, W * H);
   for (let round = 0; round < MERGE_ROUNDS; round++) {
@@ -214,8 +214,8 @@ function uni(u, a, b) {
   if (ra !== rb) u[ra < rb ? rb : ra] = ra < rb ? ra : rb;
 }
 
-// The edge from cell c to n (a neighbour east or south), if n is walkable and of another level: zones joined in uA, and in uS where
-// the edge faces south.
+// The edge from cell c to n (a neighbour east or south), if n is walkable and of another level: zones joined in uA, and in
+// uS where the edge faces south.
 function edge_to(wk, c, n, south) {
   const loc = wk.loc;
   if (n < 0 || n >= SLOT_N || !wk.ok[n] || loc[c] === loc[n]) return;
@@ -342,10 +342,9 @@ function join_slot(wk, land, ford, lv, s) {
   return join_classes(wk, land, lv);
 }
 
-// joinSouth: a way up exists only in a south-facing face, so a level zone of a slot whose only cliff edges to the rest face north,
-// east or west takes the
-// level of what rings it; raised level never goes next to water. Per slot window, repeated over the realm until nothing moves (8
-// rounds).
+// joinSouth: a way up exists only in a south-facing face, so a level zone of a slot whose only cliff edges to the rest face
+// north, east or west takes the level of what rings it; raised level never goes next to water. Per slot window, repeated over the
+// realm until nothing moves (8 rounds).
 export function level_join_south(wk, land, ford, lv) {
   for (let round = 0; round < JOIN_ROUNDS; round++) {
     let flips = 0;
@@ -358,8 +357,8 @@ export function level_join_south(wk, land, ford, lv) {
 
 // ---- the raising height and the level of a cell ----
 
-// The raising height of each slot (e0_s[s]): the height's quantile over the slot's dry cells at the raise line, moved by the attempt's
-// jitter.
+// The raising height of each slot (e0_s[s]): the height's quantile over the slot's dry cells at the raise
+// line, moved by the attempt's jitter.
 export function level_slot_lines(wk, seed, tries, Eh, land, out) {
   for (let s = 0; s < SLOT_COUNT; s++) {
     const n = slot_cells(s, wk.cells);
@@ -371,8 +370,8 @@ export function level_slot_lines(wk, seed, tries, Eh, land, out) {
   }
 }
 
-// The level of every cell: 1 where the worn height reaches the raising height and the cell is not water; then water's eight neighbours
-// are held low.
+// The level of every cell: 1 where the worn height reaches the raising height and the cell is not water; then
+// water's eight neighbours are held low.
 export function level_cells(land, Eh, e0c, level) {
   for (let c = 0; c < NR; c++) level[c] = land[c] !== L_WATER && Eh[c] >= e0c[c] ? 1 : 0;
   for (let c = 0; c < NR; c++) if (land[c] === L_WATER) hold_low(level, c);

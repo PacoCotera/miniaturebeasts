@@ -31,8 +31,8 @@ function decal_tiles_make(place, lv) {
 }
 
 // place: a place record filled by place_view (or made by hand, store/place-hand.test.mjs); blocked: the walk table's blocked list.
-// Returns the level record; its ground gives the shell of a pod lying in the place, the word for the place is
-// data/hold-words.mjs's WORD_LAND_OF_GROUND by that ground.
+// Returns the level record; its ground gives the shell of a pod lying in the place, the word for the place
+// is data/hold-words.mjs's WORD_LAND_OF_GROUND by that ground.
 export function level_make(place, blocked) {
   const lv = level_new(place, blocked, place.ground);
   level_fit_put(lv, null, 0, 1);   // the place's own lists in force: the one writer fills the level's lists from fit 0

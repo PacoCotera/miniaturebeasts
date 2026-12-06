@@ -125,8 +125,8 @@ export function end_tally_running(now) {
   return elapsed(now) < TALLY_MS ? 1 : 0;
 }
 
-// What each count of the tally shows now, into out, and how far into the count it is in ms: the page's sounds follow
-// it (sound/sound.mjs sound_tally).
+// What each count of the tally shows now, into out, and how far into the count it is in ms: the
+// page's sounds follow it (sound/sound.mjs sound_tally).
 export function end_tally_probe(game, now, out) {
   const passed = elapsed(now);
   end_tally(game, tally.tot);
@@ -350,9 +350,9 @@ export function sealed_show(view, hart, game, st) {
   }
 }
 
-// The sealed screen under its menu: the screen is shown as ever (the menu's cover dims and covers it, and does not ask the screen to
-// change), the bar is titled "Menu" (the reference draws the title over the screen's own) and the bottom line is the menu's: ok and
-// back, clean words.
+// The sealed screen under its menu: the screen is shown as ever (the menu's cover dims and covers it, and does not ask the
+// screen to change), the bar is titled "Menu" (the reference draws the title over the screen's own) and the bottom line is the
+// menu's: ok and back, clean words.
 export function sealed_menu_show(view, hart, game, st, words) {
   sealed_show(view, hart, game, st);
   topbar_title(obj.top, type_clean(WORD_MENU_TITLE), [], game.days + 1);

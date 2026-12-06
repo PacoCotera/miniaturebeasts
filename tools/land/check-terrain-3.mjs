@@ -1,5 +1,5 @@
 // The land checker of the ground on top of raised land, a cell's terrain, the grass tone, the world readers and the sea cells
-// (docs/land-maker-port.md, rule 7; job rewrite-land-terrain-3-3): src/land/tops.mjs, cell*.mjs, tone.mjs, world-read*.mjs and sea.mjs
+// (docs/land-maker-port.md, rule 7): src/land/tops.mjs, cell*.mjs, tone.mjs, world-read*.mjs and sea.mjs
 // against the reference's topsOf, cellTerrain, toneField, worldTiles, worldGround, landOf, isSeaCell and seaTerrain
 // (gen7/place.mjs lines 1059-1191, gen7/sea.mjs lines 1-53).
 //   LAND_REF=<private copy> node tools/land/check-terrain-3.mjs [--all]

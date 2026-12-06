@@ -4,10 +4,9 @@
 // three rounds, the land
 // settling after each.
 //   land_win_gates(C, win, X, Y)   the gates and the pond causeways (win.K.gate); a gate's path joins the lanes; then, where any gate was
-//   cut, the settling, the lanes'
-//                                  corners and the fade, all keeping the gates' ground
-//   land_win_gap_rounds(C, win)    up to three rounds of the thicket gaps (win.K.gaps, and win.K.gate), the land settling after each round
-//   that cut one
+//   cut, the settling, the lanes' corners and the fade, all keeping the gates' ground.
+//   land_win_gap_rounds(C, win)    up to three rounds of the thicket gaps (win.K.gaps, and win.K.gate);
+//   the land settles after each round that cut one.
 import { land_open_gates } from './gates.mjs';
 import { land_cut_gaps } from './gaps.mjs';
 import { TV_PATH } from './terrain-k.mjs';

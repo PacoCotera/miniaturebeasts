@@ -1,4 +1,4 @@
-// The terrain checker's stream parts (rewrite-land-terrain-1): flowClasses, streamPieces for every cell and bridgeList of the reference
+// The terrain checker's stream parts: flowClasses, streamPieces for every cell and bridgeList of the reference
 // beside the port's; and drawStream, fallsSite and layBridge on
 // every call the reference makes while it builds 12 cells of a seed. The calls are tapped (rule 7): the private copy of gen7/streams.mjs
 // hands each call's arguments, cloned, to globalThis.LAND_TAP

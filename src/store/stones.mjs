@@ -23,8 +23,8 @@ const CELL_TABLES = [
 // The tables of the stones themselves, one number each: the stone's number, its tile and the charge.
 const STONE_TABLES = [['id', STONES_T_ID], ['x', STONES_T_X], ['y', STONES_T_Y], ['ch', STONES_T_CH]];
 
-// The pack's tables as views, by the record's field names, or null when one is missing, is not the length the game is built for, or a fit
-// starts past the last stone.
+// The pack's tables as views, by the record's field names, or null when one is missing, is not the length the game is built for, or a
+// fit starts past the last stone.
 function stones_tables(pack) {
   const tables = {};
   for (const [field, id, per_cell] of CELL_TABLES) tables[field] = pack_table_of(pack, id, MAP_CELLS * per_cell);

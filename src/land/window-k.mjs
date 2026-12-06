@@ -1,5 +1,5 @@
-// The numbers of a cell's settled window (reference gen7/place.mjs lines 595-1051: windowOf), copied at f901589. The window's size in
-// cells is gates-k.mjs's.
+// The numbers of a cell's settled window (reference gen7/place.mjs lines 595-1051: windowOf), copied at f901589. The
+// window's size in cells is gates-k.mjs's.
 import { CW, CH } from './levels-k.mjs';
 import { WIN_X, WIN_Y } from './gates-k.mjs';
 
@@ -49,8 +49,8 @@ export const SETTLE_FEATURE_ROUNDS = 4;
 export const FADE_ROUNDS = 24;
 export const GAP_ROUNDS = 3;
 
-// The fords across the streams: a stretch of 6 tiles or more has a strip across it; the strip is searched 7 tiles round the stretch's
-// middle.
+// The fords across the streams: a stretch of 6 tiles or more has a strip across it; the strip is searched
+// 7 tiles round the stretch's middle.
 export const FORD_RUN_MIN = 6;
 export const FORD_REACH = 7;
 // The split fords: up to 6 rounds, over parts of 10 tiles or more, the water at most 4 tiles deep; the sea is near within 2 tiles.

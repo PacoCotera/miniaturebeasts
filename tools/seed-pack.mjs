@@ -1,7 +1,7 @@
 // The bridge from the seed's four JSON files (realm.json, creatures.json, roam.json, stones.json) to their packs (docs/place-format-2.md,
 // 'The seed's other files'): each file is read and its record handed to the writer, land/seed-pack.mjs, which makes realm.bin,
 // manifest.bin, roam.bin and stones.bin beside it. The tool lives only while the JSON does: the job which makes the bakers hand their
-// records to land/seed-pack.mjs (docs/place-format-2.md, 'The order', step 4) deletes it with the four JSON files. Two ways to run it:
+// records to land/seed-pack.mjs (docs/place-format-2.md, 'The order') deletes it with the four JSON files. Two ways to run it:
 //   node tools/seed-pack.mjs --land                  every seed of the land in force: the four packs beside the JSON of each
 //   node tools/seed-pack.mjs --land --check          packs again and compares with the .bin there, byte for byte; exit 1 on a difference
 // Only --land writes into baked/land/. A manifest made before the sides were baked (the tracked baked/creatures.json, land f901589-1's) has
@@ -53,8 +53,8 @@ const FILES = [
   ['roam.json', 'roam.bin', roam_json_bytes], ['stones.json', 'stones.bin', stones_json_bytes],
 ];
 
-// One seed folder: writes the four packs beside the JSON, or with `check` compares with the file there. Returns the counts of the files
-// done, refused, differing and missing.
+// One seed folder: writes the four packs beside the JSON, or with `check` compares with the file there. Returns the counts of the
+// files done, refused, differing and missing.
 function seed_run(dir, check) {
   const count = { done: 0, refused: 0, differ: 0, missing: 0 };
   for (const [json, pack, maker] of FILES) {

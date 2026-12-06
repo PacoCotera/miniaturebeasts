@@ -233,8 +233,8 @@ function owner_of(decl, init) {
   return init && is_function(init) ? decl.declarations[0].id.name : '';
 }
 
-// Every reference to a top-level function: Map "path name" to [{ from, owner }]; owner is the top-level function holding the
-// reference ('' outside any).
+// Every reference to a top-level function: Map "path name" to [{ from, owner }]; owner is the top-level function
+// holding the reference ('' outside any).
 function references(infos) {
   const refs = new Map();
   for (const info of infos.values()) {

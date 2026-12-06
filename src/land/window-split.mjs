@@ -51,8 +51,8 @@ function wet_stream(C, win, k) {
   return win.t[k] === TV_WATER && win.mask[k] === 1 && !(C.any_near && sea_near(C, win, k));
 }
 
-// The walkable parts of the middle cell: win.lab (a part's number a tile, -1 elsewhere) and win.cs (a part's size); answers the count of
-// parts.
+// The walkable parts of the middle cell: win.lab (a part's number a tile, -1 elsewhere) and win.cs (a part's
+// size); answers the count of parts.
 function parts(win) {
   const { t, W, lab } = win;
   lab.fill(-1);
@@ -86,8 +86,8 @@ function part_grow(win, s, id) {
   return n;
 }
 
-// The smallest part of 10 tiles or more that no ford failed to reach (the first of equals); -1 where none or fewer than two parts that
-// large.
+// The smallest part of 10 tiles or more that no ford failed to reach (the first of equals); -1 where none or
+// fewer than two parts that large.
 function part_pick(win, np) {
   let big = 0;
   let from = -1;

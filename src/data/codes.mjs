@@ -49,7 +49,7 @@ export const EV_MIBI_HOME = 24;   // a = the mibi's id: new at home, b = 1 when 
 export const EV_CARRY_TOOK = 25;  // a = the mibi's id: with him now
 export const EV_CARRY_LEFT = 26;  // a = the mibi's id: stays home
 export const EV_CARRY_REFUSED = 27;   // a = the mibi's id, b = why (REFUSE_*)
-export const EV_POD_RETURNED = 28;    // a = the cell (step 9g)
+export const EV_POD_RETURNED = 28;    // a = the cell
 export const EV_PUT_FRUIT = 29;       // a = the tile x, b = the tile y: the fruit from his hand onto the ground
 export const EV_TOOK_FRUIT = 30;      // a = the tile x, b = the tile y: a fruit of the ground into his hand
 export const EV_TOOK_CHARGE = 31;     // a = the supply (MAT_E), b = how much: a stone's charge into the hold
@@ -96,8 +96,8 @@ export const CHECK_FACE_STONE = 28;   // "Face the stone": turns him toward the 
 export const CHECK_FACE_MARK = 29;    // "Face the strike mark": turns him toward the nearest mark to read; nothing is spent
 export const CHECK_DIG_POD = 30;      // a buried pod in front, a cradle free: "Dig up the pod"
 export const CHECK_FACE_BEAT = 31;    // "Face the beat": turns him toward the nearest hidden pod of a place whose map sign is a slow beat; nothing is spent
-// her prints at a haunt she has left lie beside him: "Read her prints" (rules/prints.mjs); a new read spends a light, a read one spends
-// none
+// her prints at a haunt she has left lie beside him: "Read her prints" (rules/prints.mjs); a new read spends a
+// light, a read one spends none
 export const CHECK_READ_PRINTS = 32;
 export const CHECK_KEEP = 33;         // "Keep still" about a creature: a hold on her, the note first (rules/keep.mjs)
 export const CHECK_HER_NAME = 34;     // a named one of a kind not yet known, bolted: "Bracken · a wild Loika"; nothing is spent

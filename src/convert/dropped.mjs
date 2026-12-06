@@ -1,16 +1,15 @@
-// What the converter does not carry, and why: one row for each old field the rewrite's record does not hold yet. A row is [field, step,
-// why]; step 0 means dropped on purpose (the plan's part (a)),
-// any other number is the plan step that needs the field and will give it a place in the record. The converter lists each such field it
-// met, with its count, in its own `dropped` result;
-// a field the converter met that is in no row here comes back with `listed: 0`, and the test fails on it, so nothing is lost without a
-// stated reason.
+// What the converter does not carry, and why: one row for each old field the rewrite's record does not hold. A row is [field, plan part,
+// why]; part 0 means dropped on purpose (the plan's part (a)), any other number is the part of the plan that owns the field's rules and
+// would give it a place in the record. The converter lists each such field it met, with its count, in its own `dropped` result; a field
+// the converter met that is in no row here comes back with `listed: 0`, and the test fails on it, so nothing is lost without a stated
+// reason.
 // A field path names the old save's own fields; `[]` is any entry of a list, and `{}` any entry of an object keyed by cell or id. Paths are
 // the reference's (commit f901589fb).
 
 const ON_PURPOSE = 0;
 
-// What each pod row and each sample row carries that the record has no field for: the same under every prefix (a pod lying, in the case,
-// in a crate).
+// What each pod row and each sample row carries that the record has no field for: the same under every prefix (a pod lying,
+// in the case, in a crate).
 const POD_LEFT = [
   ['nm', ON_PURPOSE, 'her name: made again from her id'],
   [
@@ -51,8 +50,8 @@ export const DROPPED = [
   ['found[] (a key with no code)', ON_PURPOSE, 'a once-flag no build of the reference writes: it has no code in data/once.mjs'],
   ['exp.moments', ON_PURPOSE, 'moments shown to him: display history'],
   ['exp.momented', ON_PURPOSE, 'which moments were shown: display history'],
-  // The weather's band, bank, marks, flags and anchor are carried (weather part 1, convert_weather.mjs). What of them the rewrite's
-  // constants cannot hold is listed:
+  // The weather's band, bank, marks, flags and anchor are carried (weather part 1, convert_weather.mjs). What of them the
+  // rewrite's constants cannot hold is listed:
   ['exp.storm.w', 12, 'a band of another width than the rewrite\'s: none is expected'],
   ['exp.storm.v', 12, 'a band of another speed than the rewrite\'s: none is expected'],
   ['exp.fog.r', 12, 'a bank of another radius than the rewrite\'s: none is expected'],
@@ -91,7 +90,7 @@ export const DROPPED = [
   ['with', ON_PURPOSE, 'the old one-slot carry, turned into carried by the chain'],
   ['veilPre', ON_PURPOSE, 'folded into the seen rows by the chain'],
 
-  // The creatures' own record and their ways (step 5), and what the player learned about each kind.
+  // The creatures' own record and their ways, and what the player learned about each kind.
   [
     'habits', 5,
     'what each named Loika\'s habit records hold, but what her notes gave, that a range was noted and that the keepsake was given '
@@ -146,7 +145,7 @@ export const DROPPED = [
     + 'twice, a print read today is not read twice), and the calm window\'s cw: and cwc: keys: the calm habit\'s own keys are dropped, '
     + 'step 6'],
 
-  // The region's map (step 3) and the places' own state (steps 3 to 5).
+  // The region's map and the places' own state.
   // A sign's tracks and their turn are carried (format 22). Counted: the rest of a sign.
   ['regions[].map.signs', 11,
     'the rest of a place\'s first-sight sign (the slow beat, the storm charge, the deep read, the pod and the gate): step 11'],
@@ -175,7 +174,7 @@ export const DROPPED = [
   ['cells{}{}.up', 3, 'a lit beacon: step 3'],
   ['regions[2..]', 3, 'a second region and later: left out of the first version (plan part (e), question 3)'],
 
-  // The expedition (steps 2 to 7).
+  // The expedition.
   ['exp.dug', 4, 'tiles dug: step 4'],
   ['exp.dField', 7, 'the Data taken from strike marks this expedition, for the report yield (:3899): step 7'],
   ['exp.rider', 5, 'a creature riding with him: step 5'],
@@ -198,7 +197,7 @@ export const DROPPED = [
   ['exp.live{}.sa', 5, 'a creature\'s scent trail: step 5'],
 
   // A creature's token in a place: the plan keeps one record of a creature (3.4); its place, tile, state, timer, hiding, facing, bolt,
-  // ease, quiet count and stay count are kept (convert_map.mjs map_tokens), its other ways are step 5's.
+  // ease, quiet count and stay count are kept (convert_map.mjs map_tokens), its other ways are not carried.
   ['exp.live{}.cr[].calm', 5, 'how calm a creature is: step 5'],
   ['exp.live{}.cr[].cue', 5, 'a creature\'s cue: step 5'],
   ['exp.live{}.cr[].curl', 5, 'a creature curled: step 5'],

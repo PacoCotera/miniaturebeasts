@@ -96,8 +96,8 @@ function pipe_locks(V, w) {
   }
 }
 
-// The closed parts of the round: the walkable parts that touch neither the window's edge nor a way up, in w.shut; and their boxes (world
-// tiles) in w.pk.
+// The closed parts of the round: the walkable parts that touch neither the window's edge nor a way up, in w.shut; and
+// their boxes (world tiles) in w.pk.
 function pipe_shut(V, w) {
   const C = V.C;
   raster_walk_parts(w.wk, w.r, w.W, w.H, w.way, w.wblock);

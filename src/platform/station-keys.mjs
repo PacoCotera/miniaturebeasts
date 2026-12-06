@@ -3,8 +3,8 @@
 // are its own tray (four room keys, the D-pad, call, back, ok), whose presses go to the Station's frame as the keys of the keyboard. Page
 // chrome: UI components by code, no art. Not C-shaped, never ported.
 
-// The glyph's size on each key as a share of the key (the live page's: the D-pad's triangles 0.4, Call's wave 0.46, Back and the check
-// half).
+// The glyph's size on each key as a share of the key (the live page's: the D-pad's triangles 0.4, Call's wave
+// 0.46, Back and the check half).
 const GLYPH = { up: 0.4, down: 0.4, left: 0.4, right: 0.4, call: 0.46, back: 0.5, confirm: 0.5 };
 // The glyphs are the live page's own paths (play/options/src/keytray.jsx) for the arrows and Call; ← and ✓ are strokes standing in for the
 // signed cap pictures (ui/exploration/shell/cap-*-10mm.png), which the staged Station tree does not carry (differences.md).

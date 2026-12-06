@@ -21,7 +21,7 @@ function wind_number(hash, number) {
   return Math.imul(hash ^ WIND_PART_MIX, WIND_PRIME) >>> 0;
 }
 
-// The hash of (seed, word, cell) or, from step 1, of (seed, word, cell, step): a whole number of 32 bits.
+// The hash of (seed, word, cell) or, with a count of turns, of (seed, word, cell, step): a whole number of 32 bits.
 function wind_hash(seed, word, cell, step) {
   let hash = wind_number(WIND_START, seed);
   hash = wind_word(hash, word);

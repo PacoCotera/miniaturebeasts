@@ -22,8 +22,8 @@ export function her_from(start, cell) {
   return dy > 0 ? HER_FROM_SOUTH : HER_FROM_NORTH;
 }
 
-// A Loika is met and named, here, now: her page keeps the four facts of it and the turn (realm: the realm's lands, for the word
-// of the place).
+// A Loika is met and named, here, now: her page keeps the four facts of it and the turn (realm: the realm's lands,
+// for the word of the place).
 export function her_met(game, realm, id) {
   const from = her_from(game.start_cell, game.cell);
   her_met_put(game.her, id, { day: game.exp_n, turn: game.days + 1, part: day_part(game.spent), land: realm.land[game.cell], from });
@@ -60,8 +60,8 @@ function habits_fill(out, game, id) {
   }
 }
 
-// Where her own pod is: in the Case, lying in a place (at her bed), or gone home in a crate; none when she has made none (or it has not
-// been seen again).
+// Where her own pod is: in the Case, lying in a place (at her bed), or gone home in a crate; none when she has made none (or
+// it has not been seen again).
 function pod_of(game, id) {
   for (let i = 0; i < game.hold.pod_n; i++) if (game.hold.pod_loika[i] === id) return HER_POD_CASE;
   for (let cell = 0; cell < MAP_CELLS; cell++) {
@@ -71,8 +71,8 @@ function pod_of(game, id) {
   return game.night.home[id] !== 0 ? HER_POD_HOME : HER_POD_NONE;
 }
 
-// Her state line: fed today, asleep in her pod in a place, her pod in the Case. Gone home has a day in its words that the rewrite does not
-// keep: no line.
+// Her state line: fed today, asleep in her pod in a place, her pod in the Case. Gone home has a day in its words that the
+// rewrite does not keep: no line.
 function state_of(game, id, pod) {
   if (pod === HER_POD_CASE) return HER_STATE_CASE;
   if (pod === HER_POD_BED) return HER_STATE_ASLEEP;

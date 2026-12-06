@@ -6,8 +6,7 @@
 //   bold   hash(seed, 'bold5', kind word, i) % 100, i counting a kind's creatures in the list's order (genLife5's `mine`)
 //   s, young   0 for every creature: genLife5 sets s: 0 and nothing in newWorld sets young (index.html:4081
 //   sets it on a creature that arrives in a turn)
-// usage: node tools/land/check-hold-2-roam.mjs [seed ...]     no seeds: the set's 48; prints a line a seed and a total of the fields
-// that differ
+// usage: node tools/land/check-hold-2-roam.mjs [seed ...]   no seeds: the set's 48; prints a line a seed and the fields that differ.
 import { readFileSync } from 'node:fs';
 import { dice_start, dice_str, dice_int, dice_end } from '../../src/rules/dice.mjs';
 import { SET_SEEDS, SET_LAND_VERSION } from '../../src/data/sets.mjs';

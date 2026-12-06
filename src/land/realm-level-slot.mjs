@@ -51,8 +51,7 @@ export function run_cut_top(v, cells, n, k) {
   return (v[cells[k - 1]] + v[cells[k]]) / 2;
 }
 
-// jit(seed, s, t, tag): 0 on attempt 0, otherwise a stable hash of the slot and the attempt, -1..1, the swing widening with each
-// attempt.
+// jit(seed, s, t, tag): 0 on attempt 0, otherwise a stable hash of the slot and the attempt, -1..1, the swing widening with each attempt.
 export function realm_jit(seed, s, t, tag) {
   if (!t) return 0;
   let h = dice_str(dice_int(dice_start(), seed), 'gen7');

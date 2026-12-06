@@ -2,9 +2,8 @@
 // and the numbers they are built from. Plain numbers only.
 import { PIECE_COUNT } from './probe-tiles.mjs';
 
-// The Probe's pack (baked/pack/probe.pack): two entries a piece in the order of PIECE_NAME (the picture at 2 * i, its colours after
-// it), then the menus' seven icons: the field menu's probe, her page, the map and Wait, and the sealed screen's next, riding and world
-// rows.
+// The Probe's pack (baked/pack/probe.pack): two entries a piece in the order of PIECE_NAME (the picture at 2 * i, its colours after it),
+// then the menus' seven icons: the field menu's probe, her page, the map and Wait, and the sealed screen's next, riding and world rows.
 export const PROBE_ENTRY_ICON = 2 * PIECE_COUNT;
 export const PROBE_ICON_PROBE = 0;
 export const PROBE_ICON_HER = 1;

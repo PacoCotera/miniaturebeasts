@@ -64,8 +64,8 @@ function loika_mask(game, x, y, self) {
   return mask;
 }
 
-// The bits of what stands on tile (x, y): STAND_* or'd. `self` is the Loika that asks (her own place in the list does not count),
-// -1 for none.
+// The bits of what stands on tile (x, y): STAND_* or'd. `self` is the Loika that asks (her own place in the list
+// does not count), -1 for none.
 export function stand_on(game, lv, x, y, self) {
   let mask = loika_mask(game, x, y, self);
   if (level_feat_at(lv, x, y) >= 0) mask |= STAND_PIECE;
@@ -88,8 +88,8 @@ export function stand_haunt_free(ctx, x, y) {
   return stand_on(ctx.g, ctx.lv, x, y, ctx.self) & (STAND_PIECE | STAND_LOIKA | STAND_PAWN | STAND_FRUIT) ? 0 : 1;
 }
 
-// Ground a creature or a pod may be on: on the grid, not blocked, not a kind nobody stands on (a step, a stair, an apron, a wade,
-// scree, a bank).
+// Ground a creature or a pod may be on: on the grid, not blocked, not a kind nobody stands on (a step, a stair, an
+// apron, a wade, scree, a bank).
 export function stand_ground(lv, x, y) {
   const grid = lv.grid;
   if (x < 0 || y < 0 || x >= grid.w || y >= grid.h) return 0;

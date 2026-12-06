@@ -217,8 +217,8 @@ function fits_collect(P, kind) {
   }
 }
 
-// The extras pack tight: of the cells that still fit, the one that shuts out the fewest other cells of its kind (min-degree greedy), ties
-// by the hashed order.
+// The extras pack tight: of the cells that still fit, the one that shuts out the fewest other cells of its kind (min-degree
+// greedy), ties by the hashed order.
 function take_tight(P, kind) {
   fits_collect(P, kind);
   if (P.nfit === 0) return false;
@@ -284,8 +284,8 @@ function cmp_name(a, b, P) {
   return ka !== kb ? ka - kb : a - b;
 }
 
-// The own landmarks by row then column; each takes its kind's next name in the hashed order, and one past the list's end has none and
-// is left out.
+// The own landmarks by row then column; each takes its kind's next name in the hashed order, and one past the list's end
+// has none and is left out.
 function name_mine(P) {
   let m = 0;
   for (let i = 0; i < P.n; i++) if (P.ax[i] === P.rax && P.ay[i] === P.ray) P.mine_tmp[m++] = i;

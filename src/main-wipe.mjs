@@ -30,8 +30,8 @@ export function wipe_before(game) {
   was.waits = game.waits;
 }
 
-// After it, at `now`: a change of screen wipes, a Wait ripples while an expedition is out. motion: 0 with reduced motion, which has
-// neither.
+// After it, at `now`: a change of screen wipes, a Wait ripples while an expedition is out. motion: 0
+// with reduced motion, which has neither.
 export function wipe_after(game, now, motion) {
   if (motion === 0) return;
   if (view_of(game) !== was.view) wipe_start(now);

@@ -171,8 +171,8 @@ function box_grow(bx, k, x, y) {
   if (y > bx[k + 3]) bx[k + 3] = y;
 }
 
-// The changed tiles are grouped into boxes, one per 16 x 16 block of tiles in the order the blocks are first met; returns the number of
-// boxes.
+// The changed tiles are grouped into boxes, one per 16 x 16 block of tiles in the order the blocks are first
+// met; returns the number of boxes.
 function boxes_of(S, r, prev, W, H) {
   const bw = Math.ceil(W / BOX);
   const bmap = S.bmap;
@@ -207,8 +207,8 @@ function box_area(bx, k, W, H) {
   return crop_area(bx[k * 4], bx[k * 4 + 1], bx[k * 4 + 2], bx[k * 4 + 3], W, H);
 }
 
-// Boxes a and c are merged into a when one crop round the merged box is no larger than the two crops apart; c is taken out (the later
-// ones move up).
+// Boxes a and c are merged into a when one crop round the merged box is no larger than the two crops apart; c is taken
+// out (the later ones move up).
 function box_merge(bx, nb, a, c) {
   const u0 = Math.min(bx[a * 4], bx[c * 4]);
   const u1 = Math.min(bx[a * 4 + 1], bx[c * 4 + 1]);
@@ -243,8 +243,8 @@ function merge_once(bx, nb, W, H) {
   return nb;
 }
 
-// One box made again: the crop round it (the box grown by 2 OC_REACH) is opened and closed, and the tiles within OC_REACH of the box are
-// copied to out.
+// One box made again: the crop round it (the box grown by 2 OC_REACH) is opened and closed, and the tiles within OC_REACH of
+// the box are copied to out.
 function near_box(S, out, r, k, W, H, E, lk) {
   const M = 2 * OC_REACH;
   const x0 = S.bx[k * 4];

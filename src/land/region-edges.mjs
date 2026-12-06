@@ -64,8 +64,8 @@ function ramp_key(seed, n) {
   return dice_end(dice_int(dice_str(dice_str(dice_int(dice_start(), seed), 'gen7'), 'ramp'), n));
 }
 
-// The candidate edges: a cliff edge between two zone cells, with the key hash(seed, 'gen7', 'ramp', 2 * wc(a) + (i & 1)); sorted by the
-// key, then the edge.
+// The candidate edges: a cliff edge between two zone cells, with the key hash(seed, 'gen7', 'ramp', 2 * wc(a) + (i & 1)); sorted
+// by the key, then the edge.
 function stair_cands(G, ax, ay) {
   const W = G.w;
   let n = 0;
@@ -194,8 +194,8 @@ function region_cross(G) {
   }
 }
 
-// Everything of the edges: cliffs, the tree, the extras, the stairs list. Leaves the zones in G.w.Z and the trees in G.w.up and
-// G.w.up_all for the stranded count.
+// Everything of the edges: cliffs, the tree, the extras, the stairs list. Leaves the zones in G.w.Z and the trees in G.w.up
+// and G.w.up_all for the stranded count.
 export function region_edges(G, realm, ax, ay, s0) {
   region_cliffs(G);
   fill_pass(G);

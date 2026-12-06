@@ -2,8 +2,8 @@
 // sleepers' bed, or the Split Stone's ground where the region put that landmark), and a smaller spot besides, each placed by distance to
 // the spine and the ways in and by sight from a way in.
 //   land_spots(C, D, P, W)   places the set pieces of the plan P (its structure laid: the ways in, the spine, the distances) for the cell
-//                            (W.seed, W.X, W.Y, W.land set, with the stamps W.ST), the seed's context C and decor D; sets P.dest_kind,
-//                            P.dest_heart and P.cand
+//                            (W.seed, W.X, W.Y, W.land set, with the stamps W.ST), the seed's context C and decor D;
+//                            sets P.dest_kind, P.dest_heart and P.cand.
 import { L_ROCK } from './realm-level-k.mjs';
 import { RW } from './realm-k.mjs';
 import { HEART_OVERHANG } from './features-k.mjs';

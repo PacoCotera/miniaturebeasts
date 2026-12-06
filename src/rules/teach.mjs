@@ -30,8 +30,7 @@ export function teach_take_due(game, lv) {
   return stone === 1 && fruit_is_check === false ? MSG_TEACH_STONE : MSG_NONE;
 }
 
-// 1 when the line is due for `her`, the named Loika the screen names in the place where he stands
-// (rules/her-screen.mjs, -1 for none).
+// 1 when the line is due for `her`, the named Loika the screen names in the place where he stands (rules/her-screen.mjs, -1 for none).
 export function teach_fruit_due(game, her) {
   if (her < 0 || game.carry !== 0 || game.hold.pod_n > 0) return 0;
   if (first_walk(game) === 0 || once_has(game.once, ONCE_TEACH_EATS) === 1) return 0;

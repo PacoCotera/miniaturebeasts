@@ -5,9 +5,9 @@ import { WD_N } from '../../data/weather.mjs';
 import { PIECE_SAVE_MAX, FRESH_SAVE_MAX, TUFT_SAVE_MAX, WARM_MAX } from '../../data/pieces.mjs';
 import { MAP_CELLS } from '../../data/save-limits.mjs';
 
-// Added in format 7 (a record of format 6 reads them at their start values: no band, no bank, nothing marked, no anchor): the weather of
-// the expedition (state/weather.mjs). wx_d is the doubles: the band's x, then the bank's x, y, dx, dy (the one list the codec takes
-// finite numbers for).
+// Added in format 7 (a record of format 6 reads them at their start values: no band, no bank, nothing marked, no anchor): the
+// weather of the expedition (state/weather.mjs). wx_d is the doubles: the band's x, then the bank's x, y, dx, dy (the one list
+// the codec takes finite numbers for).
 export function weather_new() {
   return {
     wx_d: new Float64Array(WD_N),
@@ -17,8 +17,8 @@ export function weather_new() {
     wx_bank_on: 0,
     wx_bank_at: 0,
     wx_marks: new Uint8Array(MAP_CELLS),
-    // added in format 11: the cells an earlier end of the day kept, in the order the turn visits them first
-    // (the reference's day.pend.storm)
+    // added in format 11: the cells an earlier end of the day kept, in the order the turn
+    // visits them first (the reference's day.pend.storm)
     wx_kept: new Int16Array(MAP_CELLS),
     wx_kept_n: 0,
     // added in format 29: the cells he walked on the map, a bit each: 1 this expedition's, 2 kept by an earlier end of the day (the

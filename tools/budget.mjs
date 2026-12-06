@@ -1,8 +1,7 @@
 // Prints the build's memory budget: the bytes of every fixed array (typed array) the game holds, against the plan's budget for the
-// ESP32-P4 (docs/ram-plan.md "The budget"; docs/rewrite-plan-2.md,
-// "How the device's size and memory shape this"). The board has two memories. INTERNAL is the chip's own 768 KB: after the L2 cache, the
-// system's share and headroom the game has 256 KB of it, for what
-// every press and every frame touch. PSRAM (32 MB in the chip's package) holds the rest: the view picture and the other large rows named
+// ESP32-P4 (docs/ram-plan.md "The budget"; the plan's section "How the device's size and memory shape this"). The board has two memories.
+// INTERNAL is the chip's own 768 KB: after the L2 cache, the system's share and headroom the game has 256 KB of it, for what every
+// press and every frame touch. PSRAM (32 MB in the chip's package) holds the rest: the view picture and the other large rows named
 // in IN_PSRAM below. A row is internal unless it is named there.
 // RAM is what the game writes while it runs. Two figures: what ONE place in play holds (every module's own arrays, the records, one level
 // with its distance fields at their most), and what GROWS with the
@@ -59,7 +58,7 @@ import { FIELD_CACHE_MAX } from '../src/data/creatures.mjs';
 import { scan } from './budget-scan.mjs';
 import { require_rebased } from './rebased-tree.mjs';
 
-// The ESP32-P4's budget (docs/ram-plan.md "The budget", rewrite-architect-6): the game's line in internal
+// The ESP32-P4's budget (docs/ram-plan.md "The budget"): the game's line in internal
 // memory, and the PSRAM of the boards shortlisted.
 const INTERNAL = 256 * 1024;
 const PSRAM = 32 * 1024 * 1024;

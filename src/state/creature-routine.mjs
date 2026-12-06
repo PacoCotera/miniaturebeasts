@@ -1,11 +1,11 @@
 // The writers of a creature that keeps a routine (data/species.mjs SPF_ROUTINE): the habit it plays, its ease and hearing, and its bolt.
-// The rules habit, note and ease import them from here; the record and its adders are state/creature.mjs, the writers of a turn
-// state/creature-turn.mjs.
+// The rules habit, note and ease import them from here; the record and its adders are state/creature.mjs,
+// the writers of a turn state/creature-turn.mjs.
 import { ST_HAB, ST_IDLE, GO_BOLT, NO_VISITOR } from '../data/creatures.mjs';
 import { game_here } from './game.mjs';
 
-// A habit starts for her: its code, the count it starts at and how many actions her tell lasts. She holds still while it plays (the
-// reference's c.st = 'hab').
+// A habit starts for her: its code, the count it starts at and how many actions her tell lasts. She holds still while it
+// plays (the reference's c.st = 'hab').
 export function game_cr_hab_start(game, i, hab, beats, tell) {
   const place = game_here(game);
   place.cr_st[i] = ST_HAB;

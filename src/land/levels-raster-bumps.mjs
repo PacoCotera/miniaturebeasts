@@ -40,8 +40,8 @@ function is_edge(S, a, b, ox, oy) {
   return rd(S, a, b) === 1 && rd(S, a + ox, b + oy) === 0;
 }
 
-// The straight run of edge tiles through (x, y) that face (ox, oy), along the edge; a run that reaches the cell's edge is taken as over
-// its cap.
+// The straight run of edge tiles through (x, y) that face (ox, oy), along the edge; a run that reaches the cell's edge
+// is taken as over its cap.
 function run_at(S, x, y, ox, oy) {
   const ax = oy ? 1 : 0;
   const ay = ox ? 1 : 0;
@@ -151,8 +151,8 @@ function accept(S, tn) {
   S.ac_before[a] = S.bfore;
 }
 
-// The try tn judged on the snapshot (the tiles set, the checks counted, the tiles put back); 1 when it is kept in the list of accepted
-// edits.
+// The try tn judged on the snapshot (the tiles set, the checks counted, the tiles put back); 1 when it is kept
+// in the list of accepted edits.
 function judge(S, tn) {
   const b = S.bbox;
   const before = count(S, S.br, b[0], b[1], b[2], b[3]);

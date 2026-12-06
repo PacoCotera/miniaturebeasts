@@ -1,5 +1,5 @@
-// Her prints at a haunt she has left (the reference's leftHaunts, printFree, printMark and readPrints, index.html f901589): the numbers of
-// the rule, plain.
+// Her prints at a haunt she has left (the reference's leftHaunts, printFree, printMark and readPrints, index.html f901589):
+// the numbers of the rule, plain.
 import { CR_MAX, SLOT_N, RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_NIGHT } from './creatures.mjs';
 
 // The routine part each part of the clock's day keeps her haunts by (the dusk's last light is a routine part of its own, which the prints

@@ -6,8 +6,8 @@
 // The menu's row and the Case's bottom line.
 export const WORD_END = 'End expedition';
 export const WORD_FIELD = 'field';
-// The place's menu: its Wait row away from camp (at camp by day it is WORD_WAIT_TO, data/ease-words.mjs) and what the check button says
-// on it (the reference's LINE_OK.waitOne).
+// The place's menu: its Wait row away from camp (at camp by day it is WORD_WAIT_TO, data/ease-words.mjs) and what the check button
+// says on it (the reference's LINE_OK.waitOne).
 export const WORD_WAIT = 'Wait';
 export const WORD_WAIT_ONE = 'Wait one action';
 
@@ -47,8 +47,8 @@ export const WORD_CRATE_WHEN = 'sealed · day ';
 export const WORD_CRATE_NONE = 'A crate with nothing in it';
 export const WORD_CRATE_HAS = [' pod', ' pods', ' Energy', ' Data', ' Essence'];
 
-// The goal line of the sealed screen (the reference's goalLine after the end, with a crate in the Bay), the teaching line over it, and the
-// bottom line's check words there.
+// The goal line of the sealed screen (the reference's goalLine after the end, with a crate in the Bay), the teaching line over it, and
+// the bottom line's check words there.
 export const WORD_GOAL_DOCK = 'Dock the Companion · the pod goes home';
 export const WORD_GOAL_DOCK_FINDS = 'Dock the Companion · your finds go home';
 export const WORD_TEACH_DOCK = 'Dock: the key below';

@@ -1,7 +1,7 @@
-// What the Companion's faces share (the reference's faceFrame): the tabs of the Log, the Case and Riding over the paper page, the open
-// one raised on the paper, and in the top bar the part of day in mist with its small picture. The tabs are painted into the view's
-// picture (the page's panels, the paper page itself is the face's); their words are LVGL labels in the reference's type. Only LVGL's own
-// calls, from api.json.
+// What the Companion's faces share (the reference's faceFrame): the tabs of the Log, the Case and Riding over the paper page, the
+// open one raised on the paper, and in the top bar the part of day in mist with its small picture. The tabs are painted into the
+// view's picture (the page's panels, the paper page itself is the face's); their words are LVGL labels in the reference's type.
+// Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H, BAR_H } from '../data/walk.mjs';
 import { PHASE_PLACE, PHASE_MAP } from '../data/expedition.mjs';
@@ -41,8 +41,8 @@ export function tabs_hide() {
   for (let i = 0; i < FACE_N; i++) lv.obj_set_pos(label[i], 0, SCREEN_H);
 }
 
-// Paints the tabs into the view (the space the page's panel leaves free above the paper page is the ink) and sets their
-// words. active: FACE_*.
+// Paints the tabs into the view (the space the page's panel leaves free above the paper page is the ink)
+// and sets their words. active: FACE_*.
 export function tabs_show(view, active) {
   fill(view, rect(0, BAR_H, 450, 30), INK);
   let x = TAB_X;

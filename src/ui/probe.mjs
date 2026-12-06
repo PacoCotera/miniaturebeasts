@@ -1,8 +1,8 @@
-// The Probe screen (the reference's drawProbe): the Shield, the reach grid, the hold with the Energy, the price of the next tier, the signs
-// he has met as tiles, and the field guide. The screen's own state (open or shut, which sign the brackets are on), its objects on one LVGL
-// object that lies over the walk's top bar's left part (the day strip, the turn and the battery stay) and over the view, its own bottom
-// line, and the words in the reference's type. It reads the record rules/probe.mjs fills and writes nothing in the game. Only LVGL's own
-// calls, from api.json.
+// The Probe screen (the reference's drawProbe): the Shield, the reach grid, the hold with the Energy, the price of the next tier, the
+// signs he has met as tiles, and the field guide. The screen's own state (open or shut, which sign the brackets are on), its objects on
+// one LVGL object that lies over the walk's top bar's left part (the day strip, the turn and the battery stay) and over the view, its
+// own bottom line, and the words in the reference's type. It reads the record rules/probe.mjs fills and writes nothing in the game.
+// Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT } from '../data/codes.mjs';
@@ -162,15 +162,15 @@ export function probe_close() {
   state.open = 0;
 }
 
-// The focus one step on the signs in reading order (left and right one, up and down a row): the new place, or -1 when no sign
-// lies that way.
+// The focus one step on the signs in reading order (left and right one, up and down a row): the new place, or -1
+// when no sign lies that way.
 function probe_focus_move(focus, count, per_row, dx, dy) {
   const to = focus + dx + dy * per_row;
   return to < 0 || to >= count ? -1 : to;
 }
 
-// The pad on the Probe: it moves the brackets over the signs in reading order; a way with no sign leaves them where they are. pr: the
-// record of rules/probe.mjs.
+// The pad on the Probe: it moves the brackets over the signs in reading order; a way with no sign leaves them where they
+// are. pr: the record of rules/probe.mjs.
 export function probe_key(pr, action) {
   if (state.focus >= pr.sign_n) state.focus = pr.sign_n > 0 ? pr.sign_n - 1 : 0;
   const dx = action === ACT_LEFT ? -1 : action === ACT_RIGHT ? 1 : 0;
@@ -209,8 +209,8 @@ function plates_show(pr) {
   }
 }
 
-// The reach grid: a dot for each cell the Probe reaches, framed where he stands, mint where explored, a hollow stone square else; the count
-// of explored under it.
+// The reach grid: a dot for each cell the Probe reaches, framed where he stands, mint where explored, a hollow stone square else;
+// the count of explored under it.
 function dots_show(pr) {
   let k = 0;
   for (let cell = 0; cell < pr.side * pr.side && k < REACH_MAX; cell++) {
@@ -249,8 +249,8 @@ function hold_show(pr) {
   put(ui.energy_n, '' + pr.energy, ENERGY_N_X, ENERGY_N_Y);
 }
 
-// The signs met, nine to a row, the brackets on the one in focus and its name at the right of the heading. Returns the sign in focus,
-// -1 for none.
+// The signs met, nine to a row, the brackets on the one in focus and its name at the right of the heading. Returns the
+// sign in focus, -1 for none.
 function signs_show(pr) {
   put(ui.signs, WORD_SIGNS, 24, 208);
   put(ui.signs_none, pr.sign_n === 0 ? WORD_SIGNS_NONE : '', 24, pr.sign_n === 0 ? 236 : SCREEN_H);

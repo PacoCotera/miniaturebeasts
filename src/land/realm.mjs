@@ -64,8 +64,8 @@ function realm_water(out, raw) {
   water_mark(w, out.land, out.wkind);
 }
 
-// The land: the per slot calibrations (wood and rock, and the raising height, which is read while only water is set), then the ground,
-// ponds and fords.
+// The land: the per slot calibrations (wood and rock, and the raising height, which is read while only water is set),
+// then the ground, ponds and fords.
 function realm_ground(out, raw) {
   const w = out.wt;
   water_calibrate(w, raw.F, raw.K, out.land, out.slot_biome);
@@ -77,8 +77,8 @@ function realm_ground(out, raw) {
   water_fords(out.seed, out.land, out.ford);
 }
 
-// The levels: fixed thresholds on the worn height, water and its eight neighbours low, then the closure, the saddles, the small zones
-// and the join.
+// The levels: fixed thresholds on the worn height, water and its eight neighbours low, then the closure, the saddles,
+// the small zones and the join.
 function realm_levels(out, raw) {
   const lv = out.level;
   level_cells(out.land, raw.Ee, out.wt.e0c, lv);
@@ -89,9 +89,8 @@ function realm_levels(out, raw) {
 }
 
 // The cuts' input, made as the reference's cutIn: the rounded flow, the coast ring and the slot of a cell, the lift (worn height over
-// the raise line) in
-// thousandths, and seat: 1 where a stair could stand on the face under the cell (not on the last row of a slot, not into water unless
-// a ford).
+// the raise line) in thousandths, and seat: 1 where a stair could stand on the face under the cell (not on the last row of a slot,
+// not into water unless a ford).
 function realm_cut_input(out, raw) {
   const cin = out.cin;
   const land = out.land;

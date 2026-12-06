@@ -59,8 +59,8 @@ function slivers(S, r, W, H) {
   return nf;
 }
 
-// A one-tile sliver (a tile with no 2 x 2 block of its own level) is flipped to what rings it, never a held one; then the patterns are
-// fixed again.
+// A one-tile sliver (a tile with no 2 x 2 block of its own level) is flipped to what rings it, never a held one;
+// then the patterns are fixed again.
 function clean_slivers(S, W, H, rule, lk) {
   const n = W * H;
   for (let round = 0; round < SWEEPS; round++) {
@@ -80,8 +80,8 @@ function clean_slivers(S, W, H, rule, lk) {
   }
 }
 
-// The cleanup of the raster r0: out gets the result (out must not be r0). lk: the held tiles (1 raised, 2 low) or null; rule: {
-// minFeature: [w, h], faceRows }.
+// The cleanup of the raster r0: out gets the result (out must not be r0). lk: the held tiles (1 raised, 2 low) or null; rule:
+// { minFeature: [w, h], faceRows }.
 export function raster_cleanup(S, out, r0, W, H, rule, lk) {
   const n = W * H;
   raster_elem(S.E, rule.minFeature[0], rule.minFeature[1]);

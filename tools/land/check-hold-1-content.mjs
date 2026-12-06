@@ -1,4 +1,4 @@
-// The content part of the hold-1 checker (rewrite-land-hold-1-3): land_content (src/land/content.mjs) against the reference's contentOf
+// The content part of the hold-1 checker: land_content (src/land/content.mjs) against the reference's contentOf
 // (gen7/places.mjs:352), every list whole and in order, for each cell: with the reference's terrain laid into the port's cell cache, then
 // with
 // the port's own. A cell with no plan has the empty content on both sides.

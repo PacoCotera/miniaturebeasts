@@ -1,9 +1,8 @@
 // The steps of the bake (the reference's places/src/bake/steps.mjs): the find kinds, the sprites by their group and kind, the cells a
-// prop's footprint blocks, and the tile codes turned into the
-// tile set's tile ids. The tile set arrives in the rules record: rules.sprites: [{ group, kind (the word, kept here), footprint: [dx, dy,
-// ...] }], rules.pairs: [{ tiles, full }] (the rows of the baked
-// tile set), rules.tone = { on, of, also, row, rowRaised }. A group is a code; a kind is a sprite's index in rules.sprites, and its word
-// stays in the table.
+// prop's footprint blocks, and the tile codes turned into the tile set's tile ids. The tile set arrives in the rules record:
+// rules.sprites: [{ group, kind (the word, kept here), footprint: [dx, dy, ...] }], rules.pairs: [{ tiles, full }] (the rows of the
+// baked tile set), rules.tone = { on, of, also, row, rowRaised }. A group is a code; a kind is a sprite's index in rules.sprites, and
+// its word stays in the table.
 import { EMPTY, FILL_CODE, ALT_CODE, splitCode } from './dualgrid.mjs';
 
 export const GROUP_PROP = 0, GROUP_DECAL = 1, GROUP_CANOPY = 2;
@@ -24,8 +23,8 @@ export function sprite_for(rules, group, kind) {
   return -1;
 }
 
-// Marks in `bits` (one byte a cell, w * h) the cells blocked by prop footprints (flat dx, dy pairs from the prop's cell cx, cy); a prop
-// with no sprite blocks nothing.
+// Marks in `bits` (one byte a cell, w * h) the cells blocked by prop footprints (flat dx, dy pairs from the prop's cell cx, cy); a
+// prop with no sprite blocks nothing.
 export function footprint_cells(ir, rules, bits) {
   for (const p of ir.props) {
     const s = sprite_for(rules, GROUP_PROP, p.kind);

@@ -56,9 +56,9 @@ function put(out, src, corner, world, inside) {
   }
 }
 
-// The place next door at the cell step `step` ([dx, dy]), drawn where it lies beside the place (`frame`: the world, the tile set, the
-// scene, the view's corner `at` in the place's picture, the baked places, the place's tiles and the held world) and put in out outside
-// the place's picture.
+// The place next door at the cell step `step` ([dx, dy]), drawn where it lies beside the place (`frame`: the world, the tile
+// set, the scene, the view's corner `at` in the place's picture, the baked places, the place's tiles and the held world) and put
+// in out outside the place's picture.
 function next_draw(out, frame, neighbour, step) {
   const { world, set, sc, at, places, tiles, held } = frame;
   const tx = step[0] * tiles.w;

@@ -3,9 +3,8 @@
 //   land_win_lips(win)     a cliff tile beside a trail's top (win.pathtop on a cliff tile) and beside path is a lip of that top: it is
 //   marked too (found first, marked after)
 //   land_win_wander(C, win) the rim of every patch of grass, dry grass, turf, litter and scrub wanders -2..2 tiles by the world's own
-//   wander of its row and column: a tile takes the
-//                          terrain of the tile that far off (as it was before) when that leaves every block legal; litter and scrub give
-//                          way to grass
+//   wander of its row and column: a tile takes the terrain of the tile that far off (as it was before) when that leaves every block
+//   legal; litter and scrub give way to grass.
 import { TV_PATH, TV_GRASS, TV_CLIFF, TV_DRY, TV_TURF, TV_LITTER, TV_SCRUB, land_wander } from './terrain-k.mjs';
 import { clampi } from './passes-work.mjs';
 import { land_win_blocks_ok } from './window-tidy.mjs';

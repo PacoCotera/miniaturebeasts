@@ -171,9 +171,9 @@ export function keep_menu_wait(game, lv, places) {
   keep_say(game, keep_rest_slice(game, lv, places, OFFER_NONE));
 }
 
-// The offer's hold (the reference's offerHold): fruit in the hand, facing a creature who is not yet at ease. He keeps still, writing no
-// note, while each hold ends "ease" and she is not yet at ease, KEEP_MAX light in all; her stay does not count and she does not walk while
-// it runs (the step record's `offered`). Then, with the fruit still in his hand and her at ease, she takes it.
+// The offer's hold (the reference's offerHold): fruit in the hand, facing a creature who is not at ease. He keeps still, writing no
+// note, while each hold ends "ease" and she is not at ease, KEEP_MAX light in all; her stay does not count and she does not walk while
+// it runs (the record of the press's `offered`). Then, with the fruit still in his hand and her at ease, she takes it.
 export function keep_offer(game, lv, places, i) {
   const place = game_here(game);
   game_events_clear(game);
@@ -192,8 +192,8 @@ export function keep_offer(game, lv, places, i) {
   day_spend(game, lv, COST_TAKE);
 }
 
-// A note is written first when she keeps a routine, is not hiding, his hand holds no fruit, the place is no cave, and her tile is seen
-// and in sight.
+// A note is written first when she keeps a routine, is not hiding, his hand holds no fruit, the place is no cave, and her
+// tile is seen and in sight.
 function note_allowed(game, lv, i) {
   const place = game_here(game);
   if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) === 0 || place.cr_hide[i] !== 0 || game.carry !== 0 || lv.ground === GROUND_CAVE) return 0;

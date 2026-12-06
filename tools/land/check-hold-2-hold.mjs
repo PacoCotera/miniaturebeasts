@@ -1,4 +1,4 @@
-// The hold part of the hold-2 checker (rewrite-land-hold-2-3): land_hold (src/land/hold.mjs) against the reference's holdOf
+// The hold part of the hold-2 checker: land_hold (src/land/hold.mjs) against the reference's holdOf
 // (gen7/hold.mjs:87), every key of the record whole and its lists in order, for the cells the checker picked and, to meet the soft
 // ground, a few cells of wade crossings (water) and scree edges. A cell is held at the kind versions 3 and 1, each time twice:
 //   - on the reference's own input: the record irOf (place.mjs:1210) hands

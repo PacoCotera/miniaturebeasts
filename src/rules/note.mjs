@@ -85,8 +85,8 @@ function air_clear(game, lv) {
   return !weather_rain(game.weather, game.cell % MAP_W) && !weather_in_bank(game.weather, game.acts, game.cell) ? 1 : 0;
 }
 
-// What the note gives, and her record of the habit: the GOT_* bits and that a range was noted. The keepsake is from near; of a sleeper's
-// note it is the table's.
+// What the note gives, and her record of the habit: the GOT_* bits and that a range was noted. The keepsake is from near; of a
+// sleeper's note it is the table's.
 function note_gain(game, lv) {
   const part = day_part(game.spent);
   let gives;

@@ -4,8 +4,8 @@
 import { MAP_CELLS, MAP_W, MAP_H, PHASE_START } from '../data/expedition.mjs';
 import { realm_cheb, realm_revealed_start } from '../state/realm.mjs';
 
-// (cr_cell is not here: it lists where the realm's wild Loikas live, in cells he has never been to; a place's Loikas are made when he
-// first enters it.)
+// (cr_cell is not here: it lists where the realm's wild Loikas live, in cells he has never been to; a place's Loikas are
+// made when he first enters it.)
 const CELL_ARRAYS = ['bare_cell', 'lc_cell', 'fr_cell', 'hold_pod_cell', 'bay_pod_cell', 'pend_cell'];
 
 // Puts `cell` on the list once, when the seed has a place for it.
@@ -42,9 +42,9 @@ function want_round(game, has, sides, out) {
   }
 }
 
-// The cells a save record stands on: every place it has been in, walked or seen, where it stands and set out from, the cells its reach
-// view names, and the cells its creatures, bushes, fruit and pods sit in. A cell nothing in the record names is fetched when the game
-// comes to it.
+// The cells a save record stands on: every place it has been in, walked or seen, where it stands and set out from, the cells its
+// reach view names, and the cells its creatures, bushes, fruit and pods sit in. A cell nothing in the record names is fetched
+// when the game comes to it.
 export function land_of_record(rec, has) {
   const out = [];
   for (let cell = 0; cell < MAP_CELLS; cell++) if (rec.into[cell] || rec.been[cell] || rec.walked[cell]) want(has, cell, out);

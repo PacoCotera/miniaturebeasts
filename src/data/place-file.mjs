@@ -1,6 +1,6 @@
-// The numbers of a place record (docs/place-format-3.md), read by the writer (land/place-pack.mjs) and by the reader (store/place.mjs) so
-// the two cannot drift. Little-endian, format 3 (docs/place-format-3.md). Offsets are from the record's first byte; a section starts on
-// a multiple of 4.
+// The numbers of a place record (docs/place-format-3.md), read by the writer (land/place-pack.mjs) and by the reader (store/place.mjs)
+// so the two cannot drift. Little-endian, format 3 (docs/place-format-3.md). Offsets are from the record's first byte; a section
+// starts on a multiple of 4.
 export const PLACE_MAGIC = [0x4d, 0x42, 0x50, 0x4c];   // the letters MBPL
 export const PLACE_FORMAT = 3;
 

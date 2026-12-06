@@ -74,8 +74,8 @@ function nearest(win, ox, oy, bw, bh) {
   return to;
 }
 
-// The box the spur is drawn in: the foot's cell; where it has no path, the foot's cell and the stair's low cell together. Answers 1 when it
-// holds a path tile (win.sp.to).
+// The box the spur is drawn in: the foot's cell; where it has no path, the foot's cell and the stair's low cell together. Answers 1 when
+// it holds a path tile (win.sp.to).
 function box_find(C, win, i, X, Y) {
   const sp = win.sp;
   sp.ox = (sp.fcx - (X - HX)) * CW;
@@ -130,8 +130,8 @@ function reach_grow(win, q, n) {
   return n;
 }
 
-// 1 when the foot's path reaches the trail tile the spur aimed at, any break 3 tiles at most (the pinch rule): the path within the box,
-// tile to tile.
+// 1 when the foot's path reaches the trail tile the spur aimed at, any break 3 tiles at most (the pinch rule): the path
+// within the box, tile to tile.
 function reaches(win) {
   const sp = win.sp;
   const tx = sp.ox + (sp.to % sp.bw);
@@ -144,8 +144,8 @@ function reaches(win) {
   return false;
 }
 
-// 1 when water, deep water, cliff (or thicket, with th) lies within r tiles of the 2 x 2 brush at the box tile (x, y), or the window ends
-// there.
+// 1 when water, deep water, cliff (or thicket, with th) lies within r tiles of the 2 x 2 brush at the box tile (x,
+// y), or the window ends there.
 function hard(win, x, y, r, th) {
   const sp = win.sp;
   for (let dy = -r; dy <= 1 + r; dy++) {

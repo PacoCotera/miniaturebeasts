@@ -4,8 +4,8 @@
 
 import { CR_MAX as REALM_CR_MAX } from './save-limits.mjs';
 
-// Loikas are told apart by the realm's id (a small whole number); a table by id has this many places. The 48 start seeds' Loikas go up to
-// id 276 (parity/check-names.mjs holds it).
+// Loikas are told apart by the realm's id (a small whole number); a table by id has this many places. The 48 start seeds' Loikas go up
+// to id 276 (parity/check-names.mjs holds it).
 export const ID_MAX = 320;
 // The creatures of one kind of the realm all have an id below this (the lists hold 647 to 872 of them, the largest id of the 48 seeds is
 // 872), and a creature that came in from the next cell has the id VISITOR_ID_BASE + the realm id it had there. The table of what a creature

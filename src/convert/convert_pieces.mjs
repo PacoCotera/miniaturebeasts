@@ -1,8 +1,8 @@
-// The old save's stones, dew cups, strike marks, tufts and warm stones into the record (format 9). The reference keeps a feature's state in
-// S.cells[place][id] (a stone `k3`: ch, wt, ws, wseen; a cup `u2`: full, at; a strike mark `m0` of the layout: took, read; a fresh one
-// `sf12`: x, y, born, fresh, took, read), the stones warm this turn in exp.warm ("<place>:<id>") and the tufts of a place in
-// exp.live[place].tf ({ id, x, y }, the id from the fruit's). Pure; no throw: what does not fit comes back as an error code or a dropped
-// name through the scan.
+// The old save's stones, dew cups, strike marks, tufts and warm stones into the record (format 9). The reference keeps a feature's
+// state in S.cells[place][id] (a stone `k3`: ch, wt, ws, wseen; a cup `u2`: full, at; a strike mark `m0` of the layout: took, read;
+// a fresh one `sf12`: x, y, born, fresh, took, read), the stones warm this turn in exp.warm ("<place>:<id>") and the tufts of a
+// place in exp.live[place].tf ({ id, x, y }, the id from the fruit's). Pure; no throw: what does not fit comes back as an error code
+// or a dropped name through the scan.
 import { MAP_CELLS, SAVE_ERR_SIZE, SAVE_ERR_FIELD } from '../data/save-limits.mjs';
 import { PK_STONE, PK_CUP, PK_MARK, PK_FRESH, PIECE_SAVE_MAX, FRESH_SAVE_MAX, TUFT_SAVE_MAX, WARM_MAX } from '../data/pieces.mjs';
 import { scan_int, scan_add, scan_fail, scan_len, scan_keys, scan_elems } from './scan.mjs';

@@ -1,7 +1,7 @@
-// The effects painted into the world view's picture of palette numbers, after the world: the burst at a thing, the Call's pulse and the
-// find glints (the reference's frame loop at f901589). The rings and ticks are UI marks drawn by code, as the owner allowed; the glint is
-// the signed piece of the reference (assets/fx/glint.png). Coordinates are place pixels; `port` (render/blit.mjs port_of) is the view
-// and the camera.
+// The effects painted into the world view's picture of palette numbers, after the world: the burst at a thing, the Call's pulse and
+// the find glints (the reference's frame loop at f901589). The rings and ticks are UI marks drawn by code, as the owner allowed; the
+// glint is the signed piece of the reference (assets/fx/glint.png). Coordinates are place pixels; `port` (render/blit.mjs port_of)
+// is the view and the camera.
 import { VIEW_W, VIEW_H, TILE, APRON } from '../data/walk.mjs';
 import {
   BURST_MS, BURST_FRAME_MS, BURST_R0, BURST_R_STEP, BURST_TICK_N, GLINT_MS, PULSE_MS,
@@ -14,8 +14,8 @@ const WHITE = 8;
 const AMBER = 40;
 const CREAM = 43;
 
-// The eight points of a circle's octants, the reference's midpoint circle two pixels thick; dotted draws the dashes (every other
-// pair of steps).
+// The eight points of a circle's octants, the reference's midpoint circle two pixels thick; dotted draws the
+// dashes (every other pair of steps).
 function dot(port, x, y, colour) {
   const vx = x - port.x;
   const vy = y - port.y;

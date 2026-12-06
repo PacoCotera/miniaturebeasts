@@ -1,4 +1,4 @@
-// The tone part of the terrain-3 checker (rewrite-land-terrain-3-3): land_tone (src/land/tone.mjs) against the reference's toneField,
+// The tone part of the terrain-3 checker: land_tone (src/land/tone.mjs) against the reference's toneField,
 // on the area of each cell the checker picked.
 // The map rules lay no tone (`tone.enabled` is false), so the reference answers zeros for every area; the checker turns the rule on in the
 // reference's own rules object and in the port's record (the rule's other numbers as they are), and the area of every cell is compared with

@@ -1,4 +1,4 @@
-// The terrain-2 checker's marks (rewrite-land-terrain-2-3): what the reference's windowOf hands over at each stage mark
+// The terrain-2 checker's marks: what the reference's windowOf hands over at each stage mark
 // (check-terrain-2-taps.mjs), laid into the port's
 // window record, and compared with what a stage of the port made.
 // A mark is { label, a } with a the payload of its tap line copied: a typed array is cloned, a list of ways up or falls slots becomes

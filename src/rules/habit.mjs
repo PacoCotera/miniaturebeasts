@@ -45,8 +45,8 @@ export function habit_asleep(game, i, rt, turned) {
   return habit_at_bed(game, i, rt);
 }
 
-// How many actions her tell lasts: 2, one more when she is wary (a half or more), one more when she is steady (drive under 1). In whole
-// percent, as the doings are.
+// How many actions her tell lasts: 2, one more when she is wary (a half or more), one more when she is steady (drive under 1). In
+// whole percent, as the doings are.
 export function habit_tell(wary, drive) {
   return TELL_BASE + (wary >= TELL_WARY_AT ? TELL_WARY_PLUS : 0) + (drive < TELL_DRIVE_UNDER ? TELL_DRIVE_PLUS : 0);
 }
@@ -74,8 +74,8 @@ function sleep_part(game, turned) {
   return part === PART_DUSK || part === PART_NIGHT ? 1 : 0;
 }
 
-// The actions until the rain over her column ends, when that is within her tell (0 when it does not: no rain over the column, or it
-// lasts longer).
+// The actions until the rain over her column ends, when that is within her tell (0 when it does not: no rain over
+// the column, or it lasts longer).
 function shake_rain_ends(game, i) {
   const pl = game_here(game);
   return weather_rain_ends_in(game.weather, game.cell % MAP_W, habit_tell(pl.cr_wary[i], pl.cr_drive[i]));
@@ -111,8 +111,8 @@ export function habit_due(game, lv, i, rt, turned) {
   return habit_at_bed(game, i, rt) === 1 ? HAB_SLEEP : HAB_NONE;
 }
 
-// Is she at her bed: within 1 of the tile her routine has her at for the part `rt`, and that part's haunt her bed
-// (the reference's atBedNow)?
+// Is she at her bed: within 1 of the tile her routine has her at for the part `rt`, and that part's
+// haunt her bed (the reference's atBedNow)?
 function habit_at_bed(game, i, rt) {
   const pl = game_here(game);
   const bed_tile = pl.cr_go_part[i] === rt ? pl.cr_go_tile[i] : -1;
@@ -204,8 +204,8 @@ function habit_start(game, lv, i, hab) {
   game_note_add(game, { kind: MSG_HAB_TELL, a: want, b: hab, pri: told === 1 ? PRI_TOLD : PRI_TELL, age: 0 });
 }
 
-// One action of her habit (the reference's habitTick, called after her ease): returns 1 when the habit has her action (she does not
-// walk her routine), else 0.
+// One action of her habit (the reference's habitTick, called after her ease): returns 1 when the habit has her action (she does
+// not walk her routine), else 0.
 export function habit_tick(game, lv, i, rt, turned) {
   if (game_here(game).cr_hab[i] !== HAB_NONE) return habit_play(game, lv, i);
   if (habit_may_start(game, i) === 0) return 0;

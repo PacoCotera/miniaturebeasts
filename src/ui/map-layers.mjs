@@ -1,4 +1,4 @@
-// The map's layer switch (docs/map.md, step 3L): which of the four states the marks are in, and the words that name it on the bottom line.
+// The map's layer switch (docs/map.md): which of the four states the marks are in, and the words that name it on the bottom line.
 // The state is the screen's: it lives while the page lives, the map opening does not reset it, and nothing here is saved or reaches the
 // rules. It has its own module because the map's own (ui/map.mjs) draws the menu's line through ui/screen.mjs, which has to name the state
 // on the start map and the reach view too.

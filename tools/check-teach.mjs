@@ -1,7 +1,7 @@
 // The ratchet on the standing teaching line: plays the rewrite's side of the eight saves recorded with a frame after each press
-// (parity/record-teach-12.sh, .scratch/parity12t) and fails when, in any of
-// them, more presses differ in the `teach` column than parity/baseline-teach.json records (tools/ratchet-counts.mjs). rewrite-save-carry-1
-// is the job that lowers it (the spent flag, the first-walk rule).
+// (parity/record-teach-12.sh, .scratch/parity12t) and fails when, in any of them, more presses differ in the `teach` column than
+// parity/baseline-teach.json records (tools/ratchet-counts.mjs). The count falls when the rules that carry the teaching line over
+// (the spent flag, the first-walk rule) match the reference.
 // usage: node tools/check-teach.mjs            checks
 //        node tools/check-teach.mjs --write    records the counts as the new baseline (only ever lower than before: it refuses a rise)
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';

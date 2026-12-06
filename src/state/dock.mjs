@@ -1,5 +1,5 @@
 // The dock's part of the one game record (state/game.mjs holds it as g.dock) and the two records the dock exchanges with the Station: dock_out, what the Companion says at a dock, and dock_in, what the Station says back
-// (the design: step 9 of the plan, sections 2.1 and 2.2). A note beside a field names the setters here that the rules call; the save's load (restore-dock.mjs load_*) and the old-save converter (convert/) assign the fields too, and nothing else does. Plain numbers in fixed arrays, so each record is a C struct.
+// A note beside a field names the setters here that the rules call; the save's load (restore-dock.mjs load_*) and the old-save converter (convert/) assign the fields too, and nothing else does. Plain numbers in fixed arrays, so each record is a C struct.
 // Readers, outside this file: seated, said and carry_seen are read by rules/dock.mjs (seated also by main-dock.mjs, main-page.mjs,
 // rules/expedition.mjs, ui/menu.mjs and ui/end.mjs); exp_shield and exp_smax by main-fx.mjs, rules/dark.mjs, rules/strike.mjs and
 // rules/probe.mjs;
@@ -24,7 +24,7 @@ export function dock_new() {
     dock_seen: 0,                                     // writer: dock_set_dock_seen. The Station's dock count the Companion has taken (the reference's S.dockSeen).
     probe_seen: 0,                                    // writer: dock_set_probe. The Station's Probe number the Companion has taken.
     carry_seen: 0,                                    // writer: dock_set_carry_seen. The Station's last carry request the Companion has answered.
-    ret_seen: 0,                                      // writer: dock_pend_put, dock_set_ret_seen. The number of the last pod the Station returned that the Companion has taken in (the adapter numbers them, step 9g).
+    ret_seen: 0,                                      // writer: dock_pend_put, dock_set_ret_seen. The number of the last pod the Station returned that the Companion has taken in (the adapter numbers them).
     pend_n: 0,                                        // writer: dock_pend_put, dock_pend_remove. Pods returned and not yet buried: each waits for the first time he comes into its place (the reference's x -1).
     pend_ret: new Uint16Array(RET_MAX),               // writer: dock_pend_put, dock_pend_remove. Its number: the pod's id is `r` and this.
     pend_sp: new Uint8Array(RET_MAX),                 // writer: dock_pend_put, dock_pend_remove
@@ -58,7 +58,7 @@ export function dock_new() {
     refused_why: new Uint8Array(REFUSED_MAX),         // writer: dock_refused_put
     trip_n: 0,                                        // writer: dock_trip_put, dock_trips_handed. The trips made and not yet handed to the Station.
     trip_num: new Uint16Array(TRIP_MAX),              // writer: dock_trip_put. The expedition's number.
-    trip_partner: new Int32Array(TRIP_MAX).fill(-1),  // writer: dock_trip_put. The mibi that walked with him: none yet (the partner on the field is left out of step 9).
+    trip_partner: new Int32Array(TRIP_MAX).fill(-1),  // writer: dock_trip_put. The mibi that walked with him: none when he walked alone (a partner on the field is not recorded).
     trip_places: new Uint8Array(TRIP_MAX),            // writer: dock_trip_put. A bit for each ground entered (1 << GROUND_*).
     trip_storm: new Uint8Array(TRIP_MAX),             // writer: dock_trip_put
     trip_carried_n: new Uint8Array(TRIP_MAX),         // writer: dock_trip_put
@@ -387,7 +387,7 @@ export function dock_in_new() {
     req_seq: new Uint16Array(REQ_MAX),
     req_op: new Uint8Array(REQ_MAX),
     req_id: new Int32Array(REQ_MAX),
-    ret_n: 0,                     // returned (step 9g): a pod the Station gives back to the wild
+    ret_n: 0,                     // returned: a pod the Station gives back to the wild
     ret_seq: new Uint16Array(RET_MAX),
     ret_sp: new Uint8Array(RET_MAX),
     ret_ground: new Uint8Array(RET_MAX),

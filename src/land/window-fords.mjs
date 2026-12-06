@@ -4,8 +4,8 @@
 // ford, and the ground beside the ford
 // (sand, scree, thicket, scrub, litter, dry, turf) grass.
 //   land_win_run_fords(C, win)   every stretch's strip
-//   land_win_ford_edges(win, n)  the tiles in win.list2[0 .. n) are ford now: the ground in the 3 x 3 round each that is not plain grass
-//   becomes grass
+//   land_win_ford_edges(win, n)  the tiles in win.list2[0 .. n) are ford now:
+//                                the ground in the 3 x 3 round each that is not plain grass becomes grass.
 import { dice_start, dice_int, dice_str, dice_end } from '../rules/dice.mjs';
 import { num_hypot } from './num.mjs';
 import { PORT_NONE } from './ctx-k.mjs';

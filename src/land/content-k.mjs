@@ -45,8 +45,8 @@ export const PATCH_LATTICE = 3;
 export const PATCH_RUN = 4;
 export const PATCH_AMP = 3;
 
-// The sizes of the lists of a content record (a plan has SPOT_MAX spots of SPOT_CELLS cells at most; a spot's cells are props, slots,
-// pieces).
+// The sizes of the lists of a content record (a plan has SPOT_MAX spots of SPOT_CELLS cells at most; a
+// spot's cells are props, slots, pieces).
 export const CONTENT_SPOTS = SPOT_MAX;
 export const CONTENT_CELLS = SPOT_MAX * SPOT_CELLS;
 export const PATCH_MAX = SPOT_MAX;   // the patches of a plan: one a spot at most

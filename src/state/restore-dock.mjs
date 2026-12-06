@@ -1,4 +1,4 @@
-// The dock's part of the game in the record and out of it (step 9b, format 4): the Probe, the Station's numbers taken, the mibis, the
+// The dock's part of the game in the record and out of it (format 4): the Probe, the Station's numbers taken, the mibis, the
 // carried set, the kinds known, the refusals kept, the trips waiting. Like restore.mjs it assigns to the game record's fields and goes
 // through no rule. A mibi's name is text in the record (the old save's) and a run of bytes in the game, UTF-8 bounded to NAME_MAX bytes at
 // a letter's edge, the way the C record bounds a char array.

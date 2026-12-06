@@ -1,4 +1,4 @@
-// The port's records of rewrite-land-region-1 put in the reference's shape (the words of the codes are written only here and by the
+// The port's region and realm records put in the reference's shape (the words of the codes are written only here and by the
 // baker): a region (the 30 keys of regionAt's G) and the realm
 // of realm7(seed) with its stairs, features, destinations, feature stats and trails. Sets become arrays in the order they were filled.
 import { MW, MH, RW, RH, ATLAS, SLOT_COUNT } from '../../src/land/realm-k.mjs';

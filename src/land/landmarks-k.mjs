@@ -1,8 +1,8 @@
 // The landmarks' numbers and names (reference gen7/landmarks.mjs:13-25, 27 and gen7/landmark-names.mjs). Four kinds, as codes; the words of
 // a kind and of its names are written only by the baker.
-// Spacing: no two landmarks within two cells of each other (Chebyshev distance 3 or more), and none of one kind within five places (6 or
-// more). Across a region's edge the same holds because a landmark stands LM_KIND_EDGE or more cells in from its region's edge (3 + 3 + 1 =
-// 7 apart at least).
+// Spacing: no two landmarks within two cells of each other (Chebyshev distance 3 or more), and none of one kind within five places (6
+// or more). Across a region's edge the same holds because a landmark stands LM_KIND_EDGE or more cells in from its region's edge (3 + 3
+// + 1 = 7 apart at least).
 import { MW, MH } from './realm-k.mjs';
 
 export const LM_HOLLOW = 0;

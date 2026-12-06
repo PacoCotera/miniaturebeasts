@@ -1,4 +1,4 @@
-// The levels-2 checker's cache proof (docs/land-maker-port.md rule 4, as rewrite-land-levels-1 did): the caches of the port are fixed
+// The levels-2 checker's cache proof (docs/land-maker-port.md rule 4, as the first levels checker does): the caches of the port are fixed
 // slots that
 // never change an answer. The first seed is read through the reference's sizes and through the small sizes (LIM_SMALL: 3 cells a cache of
 // cells, 40 of the field, the no-bank windows 2 of 13, and the q and wet cache of 64) with a seeded order of cells; both are compared with

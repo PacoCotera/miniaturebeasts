@@ -63,8 +63,8 @@ function coast_tile(ctx, gx, gy, inland) {
   return inland < edges[2] ? TV_SAND : TV_GRASS;
 }
 
-// Scree, litter, dry grass or turf, in that order of right; none holds: grass. The fields are those of ctx.tf (forest, rock, wet, scrub,
-// push).
+// Scree, litter, dry grass or turf, in that order of right; none holds: grass. The fields are those of
+// ctx.tf (forest, rock, wet, scrub, push).
 function ground_base(ctx, gx, gy) {
   const rec = ctx.sec_rec;
   const fields = ctx.tf;
@@ -221,9 +221,8 @@ function lane_tiles(out, cell_x, cell_y, block) {
 }
 
 // The effective count of every class of the block into ctx.sec_eff (single precision, as the reference's Float32Array): the lane's tiles
-// count as grass, raised land holds no thicket on
-// its top, water counts by its core (the passes shave a body's rim) or all of it when the block is nearly all water; the grass is what is
-// left of the 42.
+// count as grass, raised land holds no thicket on its top, water counts by its core (the passes shave a body's rim) or all of it when the
+// block is nearly all water; the grass is what is left of the 42.
 function effective(ctx, base, block, keep, raised) {
   const eff = ctx.sec_eff;
   let rest = SEC_TILES;

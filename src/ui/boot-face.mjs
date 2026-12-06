@@ -1,8 +1,8 @@
 // The face of the screens outside the game, as the reference's boot-screens.mjs lays it out: an empty top bar over the plain ground (the
 // night tile with its slate dots), up to three lines centred in the view, ten pips under the first line (the notice may carry up to six
-// lines), and the bottom line that carries only what ✓ does. The wait, the notice and the failure screens each set this one face (boot.mjs,
-// fail.mjs); it has its own LVGL screen, built before any file of the game is loaded, so it needs the fonts and nothing else. Only LVGL's
-// own calls, from api.json.
+// lines), and the bottom line that carries only what ✓ does. The wait, the notice and the failure screens each set this one face
+// (boot.mjs, fail.mjs); it has its own LVGL screen, built before any file of the game is loaded, so it needs the fonts and nothing else.
+// Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
 import {

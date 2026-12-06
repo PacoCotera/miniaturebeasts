@@ -342,8 +342,8 @@ for (const real of REAL) {
   });
 }
 
-// The Log's rows, her met rows and her last sightings (format 17), counted from the old save itself with the words written out here, not
-// through the converter's tables.
+// The Log's rows, her met rows and her last sightings (format 17), counted from the old save itself with the words written out
+// here, not through the converter's tables.
 const PLACES = ['meadow', 'pond edge', 'rock field', 'wood', 'ford', 'cliff'];
 const PARTS = ['dawn', 'morning', 'midday', 'afternoon', 'dusk', 'night'];
 // The time a prints row's sentence says, as book_when codes it: the part + 1, six more for yesterday's; 0 for none of the game's.

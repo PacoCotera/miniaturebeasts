@@ -113,8 +113,8 @@ function trail_neighbours(ctx, out, cell) {
   return count;
 }
 
-// The bend point of the two ports (ctx.sec_ports 0..3), into ctx.sec_bend: 3 to 6 tiles off their straight line, clamped to the cell's
-// inside.
+// The bend point of the two ports (ctx.sec_ports 0..3), into ctx.sec_bend: 3 to 6 tiles off their straight
+// line, clamped to the cell's inside.
 function bend_point(ctx, cell_x, cell_y) {
   const ports = ctx.sec_ports;
   const mid_x = (ports[0] + ports[2]) / 2;
@@ -236,8 +236,8 @@ export function sector_dest(ctx, out, cell_x, cell_y) {
   }
 }
 
-// The stairs that start in the cell (every south stair: the way up is seated beside its port), each at the stair's port on the cell's
-// south edge.
+// The stairs that start in the cell (every south stair: the way up is seated beside its port), each at the stair's
+// port on the cell's south edge.
 export function sector_ramps(ctx, out, cell_x, cell_y) {
   const own = land_cell_idx(cell_x, cell_y);
   const below = land_cell_idx(cell_x, cell_y + 1);

@@ -20,8 +20,8 @@ export function placepic_new() {
   };
 }
 
-// The place whose chunks are cut next (place: a place record, store/place.mjs, lv: its level, set: the tile set): its props and crowns
-// are listed.
+// The place whose chunks are cut next (place: a place record, store/place.mjs, lv: its level, set: the tile set):
+// its props and crowns are listed.
 export function placepic_begin(pp, place, lv, set) {
   pp.place = place;
   pp.lv = lv;
@@ -29,8 +29,8 @@ export function placepic_begin(pp, place, lv, set) {
   world_fill(pp.things, place, set);
 }
 
-// One sprite of the tile set on the sprite chunk at the chunk's corner, its anchor on (x, y) of the place's picture; no light and
-// no cut disc.
+// One sprite of the tile set on the sprite chunk at the chunk's corner, its anchor on (x, y) of the place's picture;
+// no light and no cut disc.
 function chunk_sprite(pp, kind, x, y) {
   const set = pp.set;
   const left = x - set.sprite_ax[kind];
@@ -60,9 +60,9 @@ function chunk_things(pp, lifted) {
   }
 }
 
-// Cuts the VIEW_W x VIEW_H piece of the place (placepic_begin named it and listed its things) whose corner is (cx, cy) of its
-// picture: pp.ground has the ground, pp.sprites the props and crowns that stand where lifted(tx, ty) is 1. bare 1: the ground without
-// its decals (see ground_draw).
+// Cuts the VIEW_W x VIEW_H piece of the place (placepic_begin named it and listed its things) whose corner is (cx, cy) of
+// its picture: pp.ground has the ground, pp.sprites the props and crowns that stand where lifted(tx, ty) is 1. bare 1: the
+// ground without its decals (see ground_draw).
 export function placepic_cut(pp, lifted, cx, cy, bare = 0) {
   pp.cx = cx;
   pp.cy = cy;

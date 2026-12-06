@@ -1,4 +1,4 @@
-// The port's hold as the reference's record (rewrite-land-hold-2-3): what land_hold left in the record S, with the words the baker writes
+// The port's hold as the reference's record: what land_hold left in the record S, with the words the baker writes
 // (the kinds' words, the sides', the landmarks' names), in the shape
 // and key order the reference's holdOf makes, so the two compare whole.
 //   port_hold_record(E, ref)    the record of the cell last held in E.S;

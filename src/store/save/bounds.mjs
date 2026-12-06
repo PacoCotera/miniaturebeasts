@@ -2,8 +2,8 @@
 // and a count must not be more than the list it counts; a code of a word table must be in the table. The codec refuses a text that breaks
 // any (it never clamps: a count or a value
 // out of range means the text is not one this game wrote, and cutting it would load a different game).
-// A count is a scalar of the record and its list is another field; the pairs are written out here because the record's names carry no
-// rule for them.
+// A count is a scalar of the record and its list is another field; the pairs are written out here because the record's
+// names carry no rule for them.
 import { BOOK_KIND, FROM_WEST, LOG_NOTE_MAX } from '../../data/log.mjs';
 import { DAY_PART_N } from '../../data/day.mjs';
 import { HINT_BED } from '../../data/diet.mjs';

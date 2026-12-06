@@ -1,4 +1,4 @@
-// The levels checker, second half (docs/land-maker-port.md, rule 7; job rewrite-land-levels-2): gen7/levels.mjs lines 721-1374 beside
+// The levels checker, second half (docs/land-maker-port.md, rule 7): gen7/levels.mjs lines 721-1374 beside
 // src/land/levels-window*, -sites*, -banks*, -cell and -probe, every number by its bits.
 //   node tools/land/check-levels-2.mjs [--all] [--cells N] [--full K] [--probe N] [--shard i/n] [--part stages|cells|cache]
 // 1 seed by default (tools/land/ref.mjs), the 48 with --all. --cells N checks every Nth cell of a seed

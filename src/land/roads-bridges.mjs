@@ -10,8 +10,8 @@ function dry(R, c) {
   return c >= 0 && c < R.nr && R.walk[c] && !R.ford[c] && !deep_water(R, c) && R.comp[c] && rim_of(R, c) >= P.SHORE_IN;
 }
 
-// The water cells from c in steps of d (at most BR_SPAN, none on the coast) into R.span, their count in R.span_n; answers the cell after
-// them.
+// The water cells from c in steps of d (at most BR_SPAN, none on the coast) into R.span, their count in
+// R.span_n; answers the cell after them.
 function water_run(R, c, d, ax) {
   let n = 0;
   let k = c + d;
@@ -105,8 +105,8 @@ function gap_ok(R, k) {
   return true;
 }
 
-// Whether candidate k is taken: its region has no bridge yet, none is within BR_GAP, and the bank probe passes (a bridge it refuses is
-// counted in stats.bridgesMoved).
+// Whether candidate k is taken: its region has no bridge yet, none is within BR_GAP, and the bank probe passes (a bridge
+// it refuses is counted in stats.bridgesMoved).
 function bridge_takes(R, k) {
   if (R.slot_used[slot_of(R, R.bc_a[k])] || !gap_ok(R, k)) return false;
   if (R.probes.bank_fn !== null && !R.probes.bank_fn(R.bc_a[k], R.bc_b[k], R.probes.bank_rec)) {

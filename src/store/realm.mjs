@@ -1,7 +1,7 @@
-// The reader of a seed's realm.bin (a pack, docs/place-format-2.md 'The seed's other files'; land/seed-pack.mjs writes it): the realm of
-// one seed as the map and the expedition rules read it. The bytes come in from the caller; a bad file comes back as an error code. The
-// map's tables are views of the file's bytes, which stay alive with the record; the rules never change it, and ask it through the
-// queries of state/realm.mjs.
+// The reader of a seed's realm.bin (a pack, docs/place-format-2.md 'The seed's other files'; land/seed-pack.mjs writes it): the
+// realm of one seed as the map and the expedition rules read it. The bytes come in from the caller; a bad file comes back as an
+// error code. The map's tables are views of the file's bytes, which stay alive with the record; the rules never change it, and ask
+// it through the queries of state/realm.mjs.
 import { MAP_CELLS, MAP_BLOCKS, CORE_COLOURS, START_MAX, REACH_MAX, NAMED_MAX } from '../data/expedition.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import { LOIKA_NAME_COUNT } from '../data/loika-names.mjs';
@@ -57,8 +57,8 @@ function realm_make(tables) {
     seed: tables.head[0],
     // filled by store/set.mjs from the seed's manifest (creatures_ranks): each Loika's place among the realm's by id
     loika_rank: new Int16Array(ID_MAX).fill(-1),
-    // the seed's order of the names (rules/loika-names.mjs names_order, filled where a game begins): name_order[k] is the table place (from
-    // 0) of the k-th name
+    // the seed's order of the names (rules/loika-names.mjs names_order, filled where a game begins): name_order[k] is the table place
+    // (from 0) of the k-th name
     name_order: new Uint8Array(LOIKA_NAME_COUNT),
     land: tables.land, pass: tables.pass, island: tables.island, water: tables.water, blocks: tables.blocks, fade: tables.fade,
     start_n: tables.start.length, start_cell: new Int16Array(START_MAX).fill(-1), reach: new Int16Array(START_MAX * REACH_MAX).fill(-1),

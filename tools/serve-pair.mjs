@@ -1,14 +1,14 @@
 // Serves the rewrite and the staged Station together on localhost, on two origins (two ports of 127.0.0.1): a browser
 // keeps its store per origin, so what the rewrite
 // stores and what the Station stores can never meet, and neither can meet the live game's (that is on another host
-// altogether). Step 9 section 4 of the step-9 brief.
+// altogether). The layout of the two origins:
 //   origin A  the rewrite: its folder at /, and the staged Station's tree at /station-ref/ (where the page
 //   that frames both finds it, on its own origin)
 //   origin B  the staged Station alone: its tree at /, so the Station opens as a page of its own at /prototypes/station/
 // Nothing answers /caddy-api or /no-caddy: the Station has no painting service here.
 //   usage: node tools/serve-pair.mjs [--rewrite <folder>] [--station <folder>] [--port-a N] [--port-b N]
-//   defaults: the repo root as the rewrite (its page is /src/index.html) and .scratch/station-stage/station-ref (made by
-//   tools/stage-station.sh); ports 8771 and 8772.
+//   defaults: the repo root as the rewrite (its page is /src/index.html) and .scratch/station-stage/station-ref
+//   (made by tools/stage-station.sh); ports 8771 and 8772.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { join, normalize, extname, resolve, dirname } from 'node:path';

@@ -1,4 +1,4 @@
-// The reference's own baker, kept for the proof (tools/bake-place.mjs --ref <tree>): it makes a place by the reference's modules, so
+// The reference's own baker, held as the proof (tools/bake-place.mjs --ref <tree>): it makes a place by the reference's modules, so
 // the port's place can be compared with it a cell.
 // <reference tree> is the game repo's commit f901589 unpacked into scratch (docs/place-format.md says how); nothing here writes there.
 // bakedCell makes the place, layout7 reads it as the page does, writeBaked gives the .mbplace bytes the place file's grid is read back

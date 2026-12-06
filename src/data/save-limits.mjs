@@ -41,8 +41,8 @@ export const MAP_H = 20;
 export const MAP_CELLS = 320;
 export const ROWS_MAX = PLACE_MAX_H;   // seen rows of one place: the record's stride is the game's place height, one number
 
-// The old save's versions. The reference plays only SAVE_V_PLAY; it resets 7, 8 and 9 (play/src/realm/reset.mjs RESET_FROM) and keeps
-// anything above as it is.
+// The old save's versions. The reference plays only SAVE_V_PLAY; it resets 7, 8 and 9 (play/src/realm/reset.mjs RESET_FROM) and
+// keeps anything above as it is.
 export const SAVE_V_PLAY = 10;
 export const SAVE_V_FLAT = 8;          // the last flat (one map) version; src/logic/regions.mjs migrate8 makes a realm of it
 export const SAVE_V_RESET_MIN = 7;

@@ -80,8 +80,8 @@ function pick_weighted(group, h) {
   return -1;
 }
 
-// the four slots around the centre hold woods, fells and marsh and one repeat of the three; order is the stable sort of 0..3 by hash then
-// by index
+// the four slots around the centre hold woods, fells and marsh and one repeat of the three; order is the stable sort of
+// 0..3 by hash then by index
 function ring1(seed, ax, ay, W) {
   let i = 0;
   while (i < 4 && !(NEIGHBOUR_X[i] === ax && NEIGHBOUR_Y[i] === ay)) i++;

@@ -16,7 +16,7 @@ export const TURN_ARRIVE_GAP = 4;           // an arrival keeps more than this m
 export const ROAM_DX = [0, 0, -1, 1];
 export const ROAM_DY = [-1, 1, 0, 0];
 export const LAND_WATER = 4;                 // the reference's L.WATER: never stepped to
-// the edges a step may cross with no partner along (the reference's EDGE.OPEN and EDGE.RAMP; a cliff edge needs the Probe's partner, none
-// is along in the rewrite)
+// the edges a step may cross with no partner along (the reference's EDGE.OPEN and EDGE.RAMP; a cliff edge needs the Probe's partner,
+// none is along in the rewrite)
 export const EDGE_OPEN = 0;
 export const EDGE_RAMP = 2;

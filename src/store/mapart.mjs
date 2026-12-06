@@ -5,8 +5,8 @@ import { MAPPIECES, MAPMARK_CLEAR } from '../data/map.mjs';
 import { PACK_MAPMARKS } from '../data/pack-file.mjs';
 import { pack_new, pack_open_n, pack_pic_of, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
 
-// bytes: the file. Returns { err, w, h, pixels }: for each mark, in the order of data/map.mjs, its width and height and w * h numbers (a
-// palette number, or MAPMARK_CLEAR).
+// bytes: the file. Returns { err, w, h, pixels }: for each mark, in the order of data/map.mjs, its width and height and w * h
+// numbers (a palette number, or MAPMARK_CLEAR).
 export function mapart_load(bytes) {
   const out = { err: PACK_OK, w: new Int32Array(MAPPIECES), h: new Int32Array(MAPPIECES), pixels: [] };
   const pack = pack_new();

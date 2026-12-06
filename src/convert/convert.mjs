@@ -75,8 +75,8 @@ function conv_calls(sc, rec, calls) {
   }
 }
 
-// The one region: its generator, its place in the atlas, its map. Region 1 keeps the realm's seed (checked); a second region
-// is dropped, counted.
+// The one region: its generator, its place in the atlas, its map. Region 1 keeps the realm's seed (checked);
+// a second region is dropped, counted.
 function conv_region(sc, rec, save) {
   const region = save.regions[0];
   if (region.seed !== save.seed) scan_fail(sc, SAVE_ERR_BROKEN);
@@ -97,7 +97,7 @@ function conv_region(sc, rec, save) {
   scan_keys(sc, 'regions[].map', map, ['seen', 'cr', 'cells', 'pods', 'lastPos', 'skulls', 'lastEntered', 'signs']);
 }
 
-// Step 6 keeps who has been met and named: the ids in the order met (`metIds`), then any other named id. An id past the rewrite's table, or
+// Keeps who has been met and named: the ids in the order met (`metIds`), then any other named id. An id past the rewrite's table, or
 // a name past its room, is counted as dropped.
 function conv_named(sc, rec, save) {
   const named = save.named && typeof save.named === 'object' && !Array.isArray(save.named) ? save.named : {};
@@ -128,7 +128,7 @@ function conv_lists(sc, rec, save) {
   for (let i = 0; i < rec.carried_count; i++) rec.carried_id[i] = scan_int(sc, save.carried[i], I32_MIN, I32_MAX, 0);
 }
 
-// The mibis: who they are. What each has done is step 6's, and is dropped by field name.
+// The mibis: who they are. What each has done is not carried, and is dropped by field name.
 function conv_mibis(sc, rec, save) {
   const count = scan_len(sc, save.mibis, MIBI_MAX);
   for (let i = 0; i < count; i++) {
@@ -147,8 +147,8 @@ function conv_mibis(sc, rec, save) {
 
 const FACES = { up: FACE_UP, down: FACE_DOWN, left: FACE_LEFT, right: FACE_RIGHT };
 
-// The creatures standing in the places of the expedition, and the fruit on the ground: place, id, kind, tile. The rest of a token
-// is step 5's.
+// The creatures standing in the places of the expedition, and the fruit on the ground: place, id, kind, tile. The rest of
+// a token is carried by map_tokens.
 function conv_live(sc, rec, live) {
   const keys = Object.keys(live);
   const toks = [];
@@ -226,7 +226,7 @@ function conv_exp_more(sc, rec, ex, patch) {
   rec.cargo_d = scan_int(sc, cg.d, 0, I32_MAX, 0);
   rec.cargo_e = scan_int(sc, cg.e, 0, I32_MAX, 0);
   rec.cargo_s = scan_int(sc, cg.s, 0, I32_MAX, 0);
-  rec.exp_nights = scan_int(sc, ex.nights, 0, I32_MAX, 0);   // step 8b: the rewrite keeps the nights that passed (state `days`)
+  rec.exp_nights = scan_int(sc, ex.nights, 0, I32_MAX, 0);   // the nights that passed (state `days`)
   rec.exp_met_count = scan_len(sc, ex.met || [], KNOWN_MAX);   // the kinds met on this walk: the crate sealed at its end lists them
   for (let i = 0; i < rec.exp_met_count; i++) rec.exp_met[i] = scan_int(sc, ex.met[i], 0, 255, 0);
   conv_cells(sc, rec, ex);

@@ -1,4 +1,4 @@
-// The environment of the hold-2 checker (rewrite-land-hold-2-3): the reference's modules opened from LAND_REF (hold-1's, and the life's),
+// The environment of the hold-2 checker: the reference's modules opened from LAND_REF (hold-1's, and the life's),
 // and the port's records of the hold made once a worker on top of hold-1's
 // environment (context, land record, decor, landmarks, plan rules).
 //   open_hold_2_ref()    the reference's place, hold, landmarks, places, region, world and regions modules; the private copy needs the

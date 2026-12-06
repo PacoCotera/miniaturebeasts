@@ -99,8 +99,8 @@ function strip_join(win, ns) {
   return n;
 }
 
-// The path beside the lone grass tile k (the 3 x 3 round it) given up to grass, but a gate's and the path at an edge; answers the tiles
-// changed.
+// The path beside the lone grass tile k (the 3 x 3 round it) given up to grass, but a gate's and the path at
+// an edge; answers the tiles changed.
 function lone_give(win, k, gated) {
   let n = 0;
   for (let dy = -1; dy <= 1; dy++) {

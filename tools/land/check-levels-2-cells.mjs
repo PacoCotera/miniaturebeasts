@@ -1,6 +1,6 @@
-// The levels-2 checker's cells: levelCell for the cells asked (bytes), the pocket and bank ways up of each cell, tileLevel, loweredAt and
-// raised on seeded tiles of the cells (50,000 a seed in all), the window's sites (windowInfo) of every 25th cell, findWayup for every
-// stair.
+// The levels-2 checker's cells: levelCell for the cells asked (bytes), the pocket and bank ways up of each cell,
+// tileLevel, loweredAt and raised on seeded tiles of the cells (50,000 a seed in all), the window's sites (windowInfo) of
+// every 25th cell, findWayup for every stair.
 import { dice_stream_new, dice_stream_below } from '../../src/rules/dice.mjs';
 import { RW, RH } from '../../src/land/realm-k.mjs';
 import { CW, CH, CELL_TILES } from '../../src/land/levels-k.mjs';

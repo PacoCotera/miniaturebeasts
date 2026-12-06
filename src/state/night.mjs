@@ -25,8 +25,8 @@ export function night_new() {
     woke: new Uint8Array(ID_MAX),
     // writer: night_home_set. 1 once her pod went home in a sealed crate: the realm never makes her again.
     home: new Uint8Array(ID_MAX),
-    // writer: night_sleep_set, night_sleep_clear. The day's record of her sleep habit (data/habit.mjs DAY_*): none, played, lost. Cleared
-    // with the fed flags.
+    // writer: night_sleep_set, night_sleep_clear. The day's record of her sleep habit (data/habit.mjs DAY_*): none, played,
+    // lost. Cleared with the fed flags.
     sleep: new Uint8Array(ID_MAX),
     // writer: night_shake_set, night_shake_clear. The day's record of her shake habit, the same codes as sleep's. Cleared with it.
     shake: new Uint8Array(ID_MAX),
@@ -49,8 +49,8 @@ export function night_new() {
   };
 }
 
-// Has the creature with this realm id been met and named. The table holds the Loikas' ids only: a creature of another kind has a higher id
-// and is never named.
+// Has the creature with this realm id been met and named. The table holds the Loikas' ids only: a creature of another kind has a
+// higher id and is never named.
 export function night_is_named(night, id) {
   return id < ID_MAX && night.named[id] !== 0 ? 1 : 0;
 }

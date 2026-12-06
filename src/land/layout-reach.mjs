@@ -139,8 +139,8 @@ function on_main(c, x, y) {
   return reach_walks(c, x, y) && c.compId[y * LAND_W + x] === c.mainComp;
 }
 
-// the first tile where a walk that comes from no side may start: an arrival, else the run tiles nearest an arrival's middle, that lies on
-// the main ground
+// the first tile where a walk that comes from no side may start: an arrival, else the run tiles nearest an arrival's middle,
+// that lies on the main ground
 function main_entry(c) {
   for (let k = 0; k < c.ops.length; k++) { const a = reach_arrive(c.ops[k]); if (on_main(c, a.x, a.y)) return a; }
   for (let k = 0; k < c.ops.length; k++) {

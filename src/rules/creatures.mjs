@@ -8,8 +8,7 @@
 // rules/stir.mjs. Who stands where when a place is made is rules/spawn.mjs. A creature that eats comes for fruit on the ground
 // (rules/seek.mjs), a full one sheds (rules/moment.mjs), a quiet one settles and glows (rules/settle.mjs) and the rain sends one to cover
 // (rules/shelter.mjs); a bolted Loika walks to her next haunt (rules/bolt.mjs). Not here, later steps': the dive, the other moments, her
-// calm and shake habits, and the night's
-// turn (her bed, the pod).
+// calm and shake habits, and the night's turn (her bed, the pod).
 import {
   SLOT_N, TILE_KEY, FIELD_CACHE_MAX, HELD_GREEDY, BED_LIGHT, GO_BOLT, ST_IDLE, ST_ALERT, ST_WATCH,
   RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT,
@@ -88,7 +87,7 @@ function bolt_spot(game, lv, i, turned) {
 }
 
 // ---------- the walk ----------
-// The walking distance to a target tile, kept for the next time (open ground only); the way round the others is made for the one step.
+// The walking distance to a target tile, cached for the next time (open ground only); the way round the others is made for the one move.
 // The cache is FIELD_CACHE_MAX fields, each made the first time its place is used and written over after that; when it is full it is dropped whole (field_n back to 0).
 function field_for(cw, lv, tx, ty) {
   const key = ty * TILE_KEY + tx;
@@ -137,8 +136,8 @@ function shut_fill(game, lv, i, target) {
   return count;
 }
 
-// The walking distance she steps by: the way round the others when it is at most DETOUR_MAX longer than the open one (`open_field`), else
-// the open one.
+// The walking distance she steps by: the way round the others when it is at most DETOUR_MAX longer than the open
+// one (`open_field`), else the open one.
 function field_round_others(game, lv, i, target, open_field) {
   if (shut_fill(game, lv, i, target) === 0) return open_field;
   const pl = game_here(game);
@@ -171,16 +170,14 @@ function path_step_once(game, lv, i, target) {
   return 1;
 }
 
-// Walks `steps` tiles toward the target tile (y * TILE_KEY + x) by the walking distance: the creature-shut field when its way round is
-// short, else the open one.
+// Walks `steps` tiles toward the target tile (y * TILE_KEY + x) by the walking distance: the creature-shut field when its way round
+// is short, else the open one.
 function path_step_toward(game, lv, i, target, steps) {
   for (let k = 0; k < steps; k++) if (path_step_once(game, lv, i, target) === 0) return;
 }
 
-// ---------- one action ----------
-// Does something other than her routine have her action? Her pod opened in this press (her routine starts with the next action), she stands
-// eating, or her sleep habit plays (the tell, then four beats: she holds
-// still, rules/habit.mjs).
+// ---------- one action ---------- Does something other than her routine have her action? Her pod opened in this press (her routine starts
+// with the next action), she stands eating, or her sleep habit plays (the tell, then four beats: she holds still, rules/habit.mjs).
 function creature_action_taken(game, lv, i, rt, turned) {
   const id = game_here(game).cr_id[i];
   if (night_woke_take(game.night, id)) return 1;

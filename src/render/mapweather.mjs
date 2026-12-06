@@ -43,8 +43,8 @@ function land_rect(win, out) {
   out.h = Math.min(VIEW_H, win.y + (bottom - win.row) * height) - y;
 }
 
-// Every pixel of the place at (col, row), clipped to the view, through the storm table: one lookup on the pixel the land drew, seen,
-// soft edge and told alike.
+// Every pixel of the place at (col, row), clipped to the view, through the storm table: one lookup on the pixel the land drew,
+// seen, soft edge and told alike.
 function place_shade(view, storm, win, col, row) {
   const width = MAPFILE_TILES_W * win.scale;
   const height = MAPFILE_TILES_H * win.scale;
@@ -55,8 +55,8 @@ function place_shade(view, storm, win, col, row) {
   }
 }
 
-// The dark: each place of the window in a column the band covers that the map tells. A place that is not told, or off the land, stays the
-// map's dark.
+// The dark: each place of the window in a column the band covers that the map tells. A place that is not told, or off
+// the land, stays the map's dark.
 function dark_draw(view, layer, map, win) {
   const band = layer.band;
   for (let i = 0; i < win.cols; i++) {
@@ -114,9 +114,9 @@ function bolt_draw(view, bolt, west, east) {
   if (middle >= land.x && middle < land.x + land.w) blit_raw(view, left, land.y + MAPSTORM_BOLT_TOP, bolt, null);
 }
 
-// Over the marks: the band's two edges at its own x and x + BAND_W (rounded to a pixel once; the east one on the pixel before the next
-// column), 1 px dashed from the top to the bottom of the land in view, each where it lies inside the land; the bolt; the heading when
-// the record says so.
+// Over the marks: the band's two edges at its own x and x + BAND_W (rounded to a pixel once; the east one on the pixel before the
+// next column), 1 px dashed from the top to the bottom of the land in view, each where it lies inside the land; the bolt; the
+// heading when the record says so.
 export function mapweather_over(view, loaded, win) {
   const layer = loaded.mapweather;
   const band = layer.band;

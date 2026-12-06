@@ -51,21 +51,21 @@ function turn_borne(game) {
   return borne;
 }
 
-// The cells the flashes marked, and those the day kept, are spent in the turn (the reference's `ex.stormCells = {}` in nightPasses and
-// the day's pending list made new). The places that read them before they go: the turn's stream (the stones' charge) and the cups, ahead
-// of this call.
+// The cells the flashes marked, and those the day kept, are spent in the turn (the reference's `ex.stormCells = {}` in
+// nightPasses and the day's pending list made new). The places that read them before they go: the turn's stream (the stones'
+// charge) and the cups, ahead of this call.
 function turn_marks_spent(game) {
   weather_marks_clear(game.weather);
   weather_trail_spent(game.weather);
 }
 
-// The night passes. The order of the notes is the reference's: her waking where her pod lay, "Night passed. A new day", then
-// the turn's line.
+// The night passes. The order of the notes is the reference's: her waking where her pod lay, "Night passed. A
+// new day", then the turn's line.
 export function turn_pass(game, lv) {
   game_last_in_take(game);   // the places entered so far are the last expedition's for the turn's draws (nightPasses :1848)
   const borne = turn_borne(game);
-  // the creatures roam between cells, then the storm's marked cells charge their stones (the turn's own stream); the marks are still
-  // on the record
+  // the creatures roam between cells, then the storm's marked cells charge their stones (the turn's own stream); the
+  // marks are still on the record
   turn_stream_run(game);
   cups_turn(game, lv);     // the cups of the marked place he stands in fill (no draw)
   turn_marks_spent(game);

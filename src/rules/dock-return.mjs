@@ -1,4 +1,4 @@
-// The pods the Station gives back to the wild (step 9g): the reference's syncStation `returned` rows and the place's ensureLive, in whole
+// The pods the Station gives back to the wild: the reference's syncStation `returned` rows and the place's ensureLive, in whole
 // numbers. A returned pod is taken in at a dock between expeditions, each once by its number, and waits in the dock's own list
 // (state/dock.mjs pend_*) with the cell it goes back to; the first time he comes into that place it is buried 3 to 6 tiles from where he
 // came in, so the first Call can find it (the reference's x -1 pod and findSlotFor / freeSpot). Writes only through state/; events out:

@@ -7,8 +7,8 @@ import { MAP_W } from '../data/expedition.mjs';
 import { game_place, game_here } from '../state/game.mjs';
 import { idle_way_of } from './idle-way.mjs';
 
-// The nearest hidden pod of this place (Manhattan, the first of the nearest wins a tie) when the place's sign is the beat: its tile into
-// `out`, or 0.
+// The nearest hidden pod of this place (Manhattan, the first of the nearest wins a tie) when the place's sign is the beat:
+// its tile into `out`, or 0.
 export function beat_here(game, out) {
   const pl = game_here(game);
   let best = -1;

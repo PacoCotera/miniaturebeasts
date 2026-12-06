@@ -1,4 +1,4 @@
-// The land checker for a seed's place context (docs/land-maker-port.md, rule 7; job rewrite-land-terrain-1): the reference's
+// The land checker for a seed's place context (docs/land-maker-port.md, rule 7): the reference's
 // contextOf(seed) and the functions of its place, ground, shore and streams modules
 // beside land_ctx and the port's, by bits.
 //   ctx       the cell arrays and wide-water arrays of contextOf, its ten noise fields (10,000 tile positions each)

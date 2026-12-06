@@ -1,5 +1,5 @@
-// The numbers of a cell's terrain (reference gen7/place.mjs lines 1093-1111: cellTerrain), copied at f901589. The cache's slots are
-// ctx-k.mjs's CELL_SLOTS.
+// The numbers of a cell's terrain (reference gen7/place.mjs lines 1093-1111: cellTerrain), copied at f901589.
+// The cache's slots are ctx-k.mjs's CELL_SLOTS.
 import { CW, CH } from './levels-k.mjs';
 
 export const CELL_W = CW + 2;          // a cell and one tile of apron: 26 x 30 tiles

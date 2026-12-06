@@ -25,8 +25,8 @@ export function dice_str(h, s) {
   return dice_part_end(h);
 }
 
-// The same part for a string held in a fixed buffer of character codes (the first n of buf), so a tag with a number in it needs no string
-// made per call.
+// The same part for a string held in a fixed buffer of character codes (the first n of buf), so a tag with a number in it
+// needs no string made per call.
 export function dice_bytes(h, buf, n) {
   for (let j = 0; j < n; j++) {
     h ^= buf[j];

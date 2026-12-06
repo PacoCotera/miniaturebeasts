@@ -1,7 +1,6 @@
 // The land's own spots and the holes they fill: the places' walk from the nearest destination, kept as destinations are added; while a
-// walkable place is farther than REACH_FILL the best spot
-// within two cells of the farthest place becomes a destination of its own (a 'reach' one), joined to the trail by a branch where one
-// fits.
+// walkable place is farther than REACH_FILL the best spot within two cells of the farthest place becomes a destination of its own (a
+// 'reach' one), joined to the trail by a branch where one fits.
 import { P, HOLE_ROUNDS, HASH_HOLE, LAND_POND, LAND_WOOD, DK_REACH, FK_LAND } from './roads-k.mjs';
 import { SP_POND, SP_BEND, SP_CLIFF, SP_HOLLOW, SP_TREE, SP_OPEN } from './roads-k.mjs';
 import { HEART_OVERHANG, HEART_BED, HEART_HERD } from './features-k.mjs';

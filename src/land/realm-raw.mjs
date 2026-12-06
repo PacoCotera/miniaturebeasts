@@ -46,8 +46,8 @@ function raw_fields(r, seed) {
   }
 }
 
-// Z is the height with every depression filled, the flow goes to the lowest filled neighbour, and the catchment counts each cell's 0.4 +
-// humidity.
+// Z is the height with every depression filled, the flow goes to the lowest filled neighbour, and the catchment
+// counts each cell's 0.4 + humidity.
 function raw_flow(r) {
   const ws = r.f.ws;
   shape_drainage(ws, r.E, RW, RH);

@@ -1,4 +1,4 @@
-// The adapter between the rewrite and the old Station (step 9 design, section 5): it turns dock_out into the Companion's part of the one
+// The adapter between the rewrite and the old Station: it turns dock_out into the Companion's part of the one
 // JSON save the old Companion and the Station share, and reads dock_in out of the Station's part of it. The Station is used as it is, from
 // the pin; it speaks no messages, only that file. It touches the store through two keys and no others: the Companion's id
 // (`mbrw-companion-id-1`, the rewrite's own) and the shared save of the Station it is staged with (`<prefix>save-v8@<id>`). It never writes
@@ -31,8 +31,8 @@ function station_id_make(rand) {
   return id;
 }
 
-// The adapter: its store (getItem, setItem), the Station's key prefix, the clock and the random source, and its Companion id, made
-// once and kept.
+// The adapter: its store (getItem, setItem), the Station's key prefix, the clock and the random source, and its
+// Companion id, made once and kept.
 export function station_open(store, prefix, now, rand) {
   const keys = station_keys(prefix);
   let id = null;
@@ -56,8 +56,8 @@ function stored_read(ad) {
   return { held: -1, doc };
 }
 
-// After dock_offer, and after any dock_take that changed what dock_out says: the document, with the Station's part as it was
-// stored. Returns OLD_*.
+// After dock_offer, and after any dock_take that changed what dock_out says: the document, with the Station's part
+// as it was stored. Returns OLD_*.
 export function station_offer(ad, out) {
   if (out.ver !== DOCK_VER) return OLD_BAD_OUT;
   const had = stored_read(ad);

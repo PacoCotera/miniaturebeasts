@@ -1,6 +1,6 @@
-// The layout's checker (docs/land-maker-port.md rule 7; job rewrite-land-layout-1). Two proofs, one line each:
+// The layout's checker (docs/land-maker-port.md rule 7). Two proofs, one line each:
 //   layout files: the port's grid and fits against the `grid` of every place file in baked/land/f901589-2/seeds/<seed>/places/ (no
-//   reference; `raised` is left out: the join gets it from rewrite-land-ir-1's raisedAt).
+//   reference; `raised` is left out: the join gets it from the IR's raisedAt).
 //   layout:       the reference's layout7 and the port's lay the same record, for the open layout and for each of the sixteen sets of shut
 //   sides: every key of the grid whole, then the fits against bake-place's fitsOf
 //                 (copied here: it is not exported), and the IR the port makes (land_ir_read) against readBaked(writeBaked(...)).ir, every

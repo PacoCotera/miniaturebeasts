@@ -79,9 +79,9 @@ export function map_reach_has(game, cell) {
   return across <= game.range && down <= game.range ? 1 : 0;
 }
 
-// The window of the reach: the places the Probe reaches round the flag's place and the ring of land past them, centred in the view and cut
-// by it. The level is the reach's own side's, so a ring never makes the places smaller. room: as for map_whole_top; the window is centred
-// above it.
+// The window of the reach: the places the Probe reaches round the flag's place and the ring of land past them, centred in the
+// view and cut by it. The level is the reach's own side's, so a ring never makes the places smaller. room: as for map_whole_top;
+// the window is centred above it.
 function window_reach(game, room) {
   const range = game.range;
   const side = 2 * range + 1;
@@ -227,8 +227,8 @@ function on_target(ask, cell) {
   return ask.way_n > 0 && ask.way[ask.way_n - 1] === cell;
 }
 
-// The start map: the whole land scrolled to the cursor's place, the lights as amber corner marks round their places, the cursor's place in
-// an orange frame.
+// The start map: the whole land scrolled to the cursor's place, the lights as amber corner marks round their places, the
+// cursor's place in an orange frame.
 function start_draw(view, loaded, game) {
   const realm = loaded.realm;
   window_whole(game.cursor, 0);

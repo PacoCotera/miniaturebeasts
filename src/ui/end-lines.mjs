@@ -28,8 +28,8 @@ export function end_lines_far(st) {
   return WORD_FAR + end_lines_hint(st.msg_a, st.msg_b);
 }
 
-// What a hold seals, in words: "two pods + supplies", or `alone` when no pod is in it. Every crate carries the walk's Data, so the
-// pods-only form is never shown.
+// What a hold seals, in words: "two pods + supplies", or `alone` when no pod is in it. Every crate carries the walk's Data, so
+// the pods-only form is never shown.
 export function end_lines_hold(pods, join, alone) {
   if (pods === 0) return alone;
   return WORD_NUM_SMALL[pods] + (pods === 1 ? WORD_POD_ONE : WORD_POD_MANY) + join + WORD_SUPPLIES;
@@ -52,8 +52,8 @@ export function end_lines_preview(branch, pods, bay_n, sleeper, out) {
   else out.push(WORD_SEALS[0] + end_lines_hold(pods, WORD_PLUS, WORD_THE_SUPPLIES) + crate, WORD_SEALS_TAIL);
 }
 
-// What else goes in the crate beside the sleeper: "+ one pod + supplies", or "+ supplies" when no other pod is in it (the reference's
-// sealedWords with 'supplies' alone).
+// What else goes in the crate beside the sleeper: "+ one pod + supplies", or "+ supplies" when no other pod is in it
+// (the reference's sealedWords with 'supplies' alone).
 function end_lines_rest(others) {
   return end_lines_hold(others, WORD_PLUS, WORD_SUPPLIES);
 }

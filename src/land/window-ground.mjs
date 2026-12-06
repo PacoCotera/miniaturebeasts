@@ -39,8 +39,8 @@ export function land_win_fields(C, win, X, Y) {
   }
 }
 
-// Scree, litter, dry grass or turf, in that order of right: the first that holds is the tile's ground; a tile none holds for stays as it
-// is.
+// Scree, litter, dry grass or turf, in that order of right: the first that holds is the tile's ground; a tile none
+// holds for stays as it is.
 function ground_base(C, win, i, gx, gy) {
   const r = win.rec;
   if (win.rock[i] + r[GR_ROCK_ADD] > SAND_AT && !land_lowered_at(C.V, gx, gy)) {

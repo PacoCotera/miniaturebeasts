@@ -1,4 +1,4 @@
-// The openings part of the hold-1 checker (rewrite-land-hold-1-3): land_openings against the reference's openingsOf (gen7/hold.mjs
+// The openings part of the hold-1 checker: land_openings against the reference's openingsOf (gen7/hold.mjs
 // :267) for every cell the checker picked, twice: on the reference's own terrain and decor (the reference's tiles and its isLip laid
 // in), then on the port's (its land cell and its decor's lip).
 import { land_openings } from '../../src/land/openings.mjs';
@@ -25,8 +25,8 @@ export function openings_diff(want, openings, what) {
   return null;
 }
 
-// The port's area of a cell: its terrain copied (a land cell's record is valid only until the next land_cell, and the decor's lip asks
-// the cells).
+// The port's area of a cell: its terrain copied (a land cell's record is valid only until the next land_cell, and
+// the decor's lip asks the cells).
 export function port_area(env, slot_x, slot_y) {
   const cell = land_cell(env.C, slot_x, slot_y);
   return { x0: cell.x0, y0: cell.y0, w: cell.w, h: cell.h, terrain: cell.terrain.slice(), lip: decor_is_lip, rec: env.D };

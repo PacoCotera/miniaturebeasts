@@ -121,8 +121,8 @@ export function fx_keys_wait(game, now) {
   return now < fxs.lock_until || game.rest.on === 1 ? 1 : 0;
 }
 
-// A key for what turns on a beat in the place, never every frame: the wild ones' idle bobs and the aimed tile's blink (0 to 2, the low
-// digit).
+// A key for what turns on a beat in the place, never every frame: the wild ones' idle bobs and the aimed tile's blink
+// (0 to 2, the low digit).
 function beat_key(game, now, motion) {
   return wild_beat(game, now, motion) * 4 + strike_outline_beat(game.strike, game.cell, now, motion);
 }

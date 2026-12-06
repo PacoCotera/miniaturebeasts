@@ -1,4 +1,4 @@
-// The cells the terrain-2 checker builds (rewrite-land-terrain-2-3): found by the port's own context, proved equal by check-terrain-1,
+// The cells the terrain-2 checker builds: found by the port's own context, proved equal by check-terrain-1,
 // from the realm's land and trails.
 // Ten classes: coast (the ring of cells beside the realm's border), sea edge (beside wide water, inland), river (a stream through it),
 // pond, ford, stair (a south stair's

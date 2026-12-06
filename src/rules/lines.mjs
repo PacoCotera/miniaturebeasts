@@ -31,8 +31,8 @@ function across_is_coast(cell) {
   return x === 0 || y === 0 || x === MAP_W - 1 || y === MAP_H - 1 ? 1 : 0;
 }
 
-// Does the line of this way in stand? It does unless the side is a range side: the cell across lies past the Probe's range and is
-// not the coast.
+// Does the line of this way in stand? It does unless the side is a range side: the cell across lies past the Probe's
+// range and is not the coast.
 function line_stands(game, realm, dir) {
   const across = realm_neighbour(realm, game.cell, dir);
   if (across_is_coast(across)) return 1;
@@ -58,8 +58,8 @@ function line_cells(lv, origin) {
   }
 }
 
-// The set pieces a line stands over, held out of the place's lists (the reference's LINE_FEATS: bushes and slabs are the pieces
-// the rewrite has).
+// The set pieces a line stands over, held out of the place's lists (the reference's LINE_FEATS: bushes and slabs
+// are the pieces the rewrite has).
 function feats_hold(game, lv) {
   for (let feature = 0; feature < lv.feat_n; feature++) {
     const kind = lv.feat_kind[feature];
@@ -71,8 +71,8 @@ function feats_hold(game, lv) {
   }
 }
 
-// The lines of the place of `slot`, the cell the game stands in (game.cell), made again: the last visit's come off, the closed ways in of
-// now go on.
+// The lines of the place of `slot`, the cell the game stands in (game.cell), made again: the last visit's come off, the closed
+// ways in of now go on.
 export function lines_apply(game, world, slot) {
   const lv = world.lv[slot];
   level_line_clear(lv);

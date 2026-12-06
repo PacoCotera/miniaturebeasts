@@ -87,8 +87,8 @@ function arrive(game, world, entry, dir, along) {
   fit_enter(game, world, slot);
   lines_apply(game, world, slot);
   game_set_phase(game, PHASE_PLACE);
-  // a crossing: the place's Loikas stand before he does (the reference's ensureLive comes before entryPoint), and a tile taken moves him to
-  // the nearest free one
+  // a crossing: the place's Loikas stand before he does (the reference's ensureLive comes before entryPoint), and a tile taken moves
+  // him to the nearest free one
   let at = entry;
   if (along >= 0) {
     game_set_pos(game, -1, -1);
@@ -173,8 +173,8 @@ function cross_verdict(game, world, dir) {
   if (verdict.land < 0) verdict.why = edge_refusal_message(world.lv[verdict.slot], dir, game.x, game.y);
 }
 
-// Would the next step cross into the next place? (The bottom line says what it costs.) Facing the edge of a place across which
-// the grids open.
+// Would the next step cross into the next place? (The bottom line says what it costs.) Facing the edge of a
+// place across which the grids open.
 export function expedition_edge_crosses(game, world) {
   if (game.phase !== PHASE_PLACE) return 0;
   const lv = world.lv[game.slot];
@@ -216,8 +216,8 @@ function cross_edge(game, world, dir) {
   game_emit(game, EV_CROSSED, from, game.cell);
 }
 
-// What the screens say of the screen he is on: in a place the place's record plus whether the next step crosses; on the maps the one check
-// label and the message.
+// What the screens say of the screen he is on: in a place the place's record plus whether the next step crosses; on the maps the
+// one check label and the message.
 export function expedition_status(out, game, world) {
   out.phase = game.phase;
   out.cell = game.phase === PHASE_START ? game.cursor : game.cell;

@@ -5,8 +5,8 @@ export const SET_SEEDS = [
   1, 2, 3, 4, 6, 7, 9, 10, 11, 14, 15, 17, 19, 20, 21, 23, 24, 25, 28, 30, 31, 33, 35, 43, 44, 45, 46, 48, 49, 52, 53, 54, 58, 59, 60, 61,
   63, 64, 65, 67, 68, 69, 70, 71, 72, 73, 74, 75
 ];
-// the reference commit and the format of the files: a change of either is a new folder, so a page of one build never reads the
-// files of another
+// the reference commit and the format of the files: a change of either is a new folder, so a page of one build
+// never reads the files of another
 export const SET_LAND_VERSION = 'f901589-5';
 export const SET_LAND_DIR = 'land/' + SET_LAND_VERSION + '/seeds/';
 

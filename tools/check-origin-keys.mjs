@@ -1,5 +1,5 @@
-// The check of step 9f: on the public origin (default https://miniaturebeasts.com), which browser-store keys does each rewrite page touch,
-// and do any of them meet the live game's or the live Station's?
+// The check of the browser-store keys: on the public origin (default https://miniaturebeasts.com), which keys does each rewrite page
+// touch, and do any of them meet the live game's or the live Station's?
 //   1. the live pages (/play/ and /play/station/) are opened once, as a visitor does, in a throwaway browser profile: the keys they touch
 //   are the live set (with the names the pin's code uses, see LIVE_NAMES);
 //   2. in a fresh profile a stand-in for each live key is planted (a known value), then each rewrite page is played: the Companion at
@@ -11,8 +11,8 @@
 //   touched by the rewrite that the live pages touch.
 // Nothing is written to the owner's browser: the profile is a new headless one. The live game's files are read only
 // as a page is (two page loads, nothing pressed).
-// usage: node tools/check-origin-keys.mjs [--url <origin + /rewrite/>] [--stills <folder>] [--report <json>]      PW_DIR
-// names the folder with node_modules/playwright
+// usage: node tools/check-origin-keys.mjs [--url <origin + /rewrite/>] [--stills <folder>] [--report <json>]
+// PW_DIR names the folder with node_modules/playwright.
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';

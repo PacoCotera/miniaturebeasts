@@ -79,8 +79,8 @@ function cells_fill(game) {
   cv.end = state.end;
 }
 
-// The place the brackets are on: the one chosen, else the first sample's, else the first pod's, else the first supply
-// (the reference's caseSel).
+// The place the brackets are on: the one chosen, else the first sample's, else the first pod's, else
+// the first supply (the reference's caseSel).
 function sel_find(game) {
   for (let i = 0; i < cv.n; i++) if (cv.kind[i] === state.sel_kind && cv.idx[i] === state.sel_idx) return i;
   const want = hold_stack_count(game.hold) > 0 ? CELL_SAMPLE : game.hold.pod_n > 0 ? CELL_POD : CELL_SUPPLY;
@@ -88,8 +88,8 @@ function sel_find(game) {
   return 0;
 }
 
-// How far a place at (dx, dy) from the brackets is the way the pad points: the distance along it plus twice the distance across; -1 when it
-// does not lie that way.
+// How far a place at (dx, dy) from the brackets is the way the pad points: the distance along it plus twice the distance across; -1 when
+// it does not lie that way.
 function move_score(action, dx, dy) {
   const horizontal = action === ACT_LEFT || action === ACT_RIGHT;
   const forward = horizontal ? dx : dy;

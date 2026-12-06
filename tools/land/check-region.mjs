@@ -1,4 +1,4 @@
-// The land checker for the region and the realm whole (docs/land-maker-port.md, rule 7; job rewrite-land-region-1).
+// The land checker for the region and the realm whole (docs/land-maker-port.md, rule 7).
 // It runs the reference's realm7(seed) and the port's land_realm7 and compares `rounds`, every key of the realm (doubles by their bits;
 // the stairs, features, destinations, trails with their
 // lists, kinds, ends, forks, hubs, bridges; no times) and every key of each of the 25 regions, whole. Two runs of the port:

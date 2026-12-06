@@ -1,4 +1,4 @@
-// The realm's second checker (docs/land-maker-port.md, rule 7; job rewrite-land-realm-2): the reference's buildRealm(seed, tries)
+// The realm's second checker (docs/land-maker-port.md, rule 7): the reference's buildRealm(seed, tries)
 // beside land_realm,
 // once with no tries and once with tries drawn by a fixed stream (0 to 3 a slot). The doubles by their bits, the bytes whole, the cuts
 // as

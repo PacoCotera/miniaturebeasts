@@ -64,8 +64,8 @@ function pods_show(bars) {
   for (let k = 0; k < PODS_N; k++) put(ui.pod[k], PODS_X + shift + POD_STEP * k, bars > 0 ? POD_Y : SCREEN_H);
 }
 
-// plates: { have: the plates left, max: the plates the tier has, lost: the place in the bar of the plate last lost (-1 for none), at: when
-// (ms; -1 for never) }.
+// plates: { have: the plates left, max: the plates the tier has, lost: the place in the bar of the plate last lost (-1 for none), at:
+// when (ms; -1 for never) }.
 export function plates_show(plates, now, motion) {
   const { have, max, lost, at } = plates;
   const bars = max < BARS_MAX ? max : BARS_MAX;

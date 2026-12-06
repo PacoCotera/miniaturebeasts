@@ -5,8 +5,8 @@ import { CARD_N, CARD_W, CARD_H, CARD_COLOURS, CARD_ENTRIES } from '../data/card
 import { PACK_CARDS } from '../data/pack-file.mjs';
 import { pack_new, pack_open_n, pack_pic_of, pack_table_of, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
 
-// bytes: the file. Returns { err, table, px }: table[k] is a Uint8Array of CARD_COLOURS * 4 bytes, px[k] the card's colour numbers, in the
-// order of data/cards.mjs.
+// bytes: the file. Returns { err, table, px }: table[k] is a Uint8Array of CARD_COLOURS * 4 bytes, px[k] the card's colour
+// numbers, in the order of data/cards.mjs.
 export function cardart_load(bytes) {
   const out = { err: PACK_OK, table: [], px: [] };
   const pack = pack_new();

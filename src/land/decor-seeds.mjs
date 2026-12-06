@@ -113,14 +113,14 @@ export function seeds_count(D, fi, cx, cy) {
   return D.seeds[fi].n[seeds_in(D, fi, cx, cy)];
 }
 
-// The i-th seed of the coarse cell copied into the record `rec` (the cell is asked again each time: the cache may have given its slot
-// to another cell since).
+// The i-th seed of the coarse cell copied into the record `rec` (the cell is asked again each time: the cache may have given
+// its slot to another cell since).
 export function seed_at(D, fi, cx, cy, i, rec) {
   seed_copy(rec, D.seeds[fi], seeds_in(D, fi, cx, cy) * CAP + i);
 }
 
-// The nearest seed of the family to the tile, into the family's owner record D.own[fi]; 1 when it is within its reach (wide: its reach
-// and DISP more).
+// The nearest seed of the family to the tile, into the family's owner record D.own[fi]; 1 when it is within its reach
+// (wide: its reach and DISP more).
 function nearest(D, fi, x, y, wide) {
   const cx = Math.floor(x / CS), cy = Math.floor(y / CS), O = D.own[fi];
   let bd = Infinity;
@@ -157,8 +157,7 @@ function inner_ok(D, fi, x, y, bd) {
 }
 
 // The seed whose claim the tile lies in: 1 and the seed in D.own[fi], or 0. inner: only when the tile is at least `bisector` from every
-// other seed's claim, so two tiles beside each other never belong
-// to two clusters.
+// other seed's claim, so two tiles beside each other never belong to two clusters.
 export function owner(D, fi, x, y, inner, wide) {
   D.own[fi].k = Infinity;
   const bd = nearest(D, fi, x, y, wide);

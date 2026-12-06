@@ -1,5 +1,5 @@
 // The Station's side of the old file: the Station's part of the shared save (`doc.st`) read into dock_in, the record the rewrite applies
-// (step 9 design, tables 2.2 and 5). Pure: a parsed document and a dock_in record in; the record is filled, nothing is written. Not
+// (the file layout is in station-old.mjs). Pure: a parsed document and a dock_in record in; the record is filled, nothing is written. Not
 // C-shaped and never ported (the device has a link driver in its place).
 import { BAY } from '../data/cargo.mjs';
 import { MIBI_MAX, KNOWN_MAX } from '../data/save-limits.mjs';

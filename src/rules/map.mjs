@@ -1,6 +1,6 @@
 // The realm's map as rules: which cells the map shows, how far the Probe reaches, and the step from cell to cell on the reach view. The
-// reference's revealAround and sweep (what a set-out and a step lift), inRange, and mapStep. Writes only through state/; reads the realm
-// and the world of state/.
+// reference's revealAround and sweep (what a set-out and a step lift), inRange, and mapStep. Writes only through state/; reads the
+// realm and the world of state/.
 import { MAP_W, MAP_H, MAP_CELLS } from '../data/expedition.mjs';
 import { EV_MAP_STEP, EV_REFUSED, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP } from '../data/codes.mjs';
 import { WHY_LINE, WHY_BLOCKED, DIR_DX, DIR_DY } from '../data/walk.mjs';
@@ -49,8 +49,8 @@ function is_offered(game, realm, cell) {
   return realm_start_index(realm, cell) >= 0 || realm_revealed_start(realm, game.rev, cell) === 1;
 }
 
-// The squared distance from `from` to `to` when `to` lies in the 90-degree cone the arrow points into (sideways no further than the way
-// along), else -1.
+// The squared distance from `from` to `to` when `to` lies in the 90-degree cone the arrow points into (sideways no further
+// than the way along), else -1.
 function cone_dist2(from, to, dir) {
   const dx = (to % MAP_W) - (from % MAP_W);
   const dy = ((to / MAP_W) | 0) - ((from / MAP_W) | 0);

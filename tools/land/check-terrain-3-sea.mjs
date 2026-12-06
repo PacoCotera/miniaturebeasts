@@ -1,4 +1,4 @@
-// The sea part of the terrain-3 checker (rewrite-land-terrain-3-3): land_is_sea_cell and land_sea_terrain (src/land/sea.mjs) against the
+// The sea part of the terrain-3 checker: land_is_sea_cell and land_sea_terrain (src/land/sea.mjs) against the
 // reference's isSeaCell and seaTerrain (gen7/sea.mjs).
 //   check_sea_cells    isSeaCell for every cell of the realm and one ring beyond it
 //   check_sea_terrain  seaTerrain for SEA_CELLS sea cells: most of them beside land (the coast), the rest anywhere in the sea

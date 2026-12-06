@@ -27,8 +27,8 @@ for (const t of [TV_SAND, TV_PATH, TV_GRASS, TV_LITTER, TV_DRY, TV_TURF, TV_SCRE
 // The sides in the order the reference walks them: north, south, west, east.
 const ORDER = Int8Array.of(SIDE_UP, SIDE_DOWN, SIDE_LEFT, SIDE_RIGHT);
 
-// By side (SIDE_UP, SIDE_RIGHT, SIDE_DOWN, SIDE_LEFT): the row or column of the cell's own tiles a run lies on, the one across the border,
-// and the run's length.
+// By side (SIDE_UP, SIDE_RIGHT, SIDE_DOWN, SIDE_LEFT): the row or column of the cell's own tiles a run lies on, the one across
+// the border, and the run's length.
 const AT_TILE = Int8Array.of(1, CW, CH, 1);
 const ACROSS_TILE = Int8Array.of(0, CW + 1, CH + 1, 0);
 const RUN_LEN = Int8Array.of(CW, CH, CW, CH);

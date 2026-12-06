@@ -161,8 +161,8 @@ function spot_in_area(game, level, stream, mine, herd) {
   return spot_find(game, level, stream, AVOID_START_NEAR);
 }
 
-// The tile of a creature no haunt stands: its area `mine` (NO_AREA for none), then any area of its kind, then anywhere. Returns -1 when
-// none fits.
+// The tile of a creature no haunt stands: its area `mine` (NO_AREA for none), then any area of its kind, then
+// anywhere. Returns -1 when none fits.
 function spot_for(game, level, stream, mine, herd) {
   if (mine !== NO_AREA) {
     const spot = spot_in_area(game, level, stream, mine, herd);
@@ -201,8 +201,8 @@ function herd_of(kind, wild_n) {
   return count > HERD_WIDE ? 1 : 0;
 }
 
-// Ready to shed a pod: always for a kind the Station has not identified, else by the kind's share, drawn for this creature and this
-// expedition.
+// Ready to shed a pod: always for a kind the Station has not identified, else by the kind's share, drawn
+// for this creature and this expedition.
 function spawn_ready(game, seed, id, kind) {
   if (!dock_known_has(game.dock, kind)) return 1;
   return dice_draw_isii(seed, 'ready', id, game.exp_n) < SP_SHED_BELOW[kind] ? 1 : 0;
@@ -217,8 +217,8 @@ function haunts_none() {
   return 0;
 }
 
-// Her doings and her haunts after the nights the realm has turned, into DOINGS and HAUNTS. Returns 0 when the place offers her no haunts
-// (she has none then).
+// Her doings and her haunts after the nights the realm has turned, into DOINGS and HAUNTS. Returns 0 when the place offers her
+// no haunts (she has none then).
 function haunts_drawn(game, level, id) {
   const cw = level.cw;
   haunts_doings(cw.seed, id, DOINGS);

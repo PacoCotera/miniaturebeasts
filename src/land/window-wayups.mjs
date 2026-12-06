@@ -34,8 +34,8 @@ function list_add(win, L, cap, x, y) {
   L.h[L.n++] = WAYUP_H;
 }
 
-// The stairs' ways up: a stair stands in its cell or the one south of it, so one further from the window than its cells has none in it
-// (and is not looked for).
+// The stairs' ways up: a stair stands in its cell or the one south of it, so one further from the window than its cells has none in
+// it (and is not looked for).
 function stair_wayups(C, win, X, Y) {
   const out = win.wu;
   for (let i = 0; i < C.st_n; i++) {

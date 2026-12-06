@@ -95,8 +95,8 @@ function wild_new() {
   };
 }
 
-// What the player changed in a place: bushes emptied. bare_kind is the first letter's code of the feature's id (b: a bush),
-// bare_n its number.
+// What the player changed in a place: bushes emptied. bare_kind is the first letter's code of the feature's id
+// (b: a bush), bare_n its number.
 function bare_new() {
   return {
     bare_count: 0,
@@ -182,8 +182,8 @@ function live_new() {
   };
 }
 
-// What the page's own game keeps that the old save has no field for. An old save leaves all of it at its start values; the page
-// writes it after every action.
+// What the page's own game keeps that the old save has no field for. An old save leaves all of it at its start values; the
+// page writes it after every action.
 function play_new() {
   return {
     exp_nights: 0,                // the nights that have passed in the expedition (state `days`)
@@ -217,9 +217,9 @@ export function case_new() {
   };
 }
 
-// Who has been met and named (in the order they were met; an old save's `named` and `metIds`), who is fed today, who stands eating,
-// whose pod opened in the press, the pod a confirm waits on, and the Loika's pod rows of the case (hold_pod_*, 1 to 3) and of the
-// places (pl_pod_*, below).
+// Who has been met and named (in the order they were met; an old save's `named` and `metIds`), who is fed today, who stands
+// eating, whose pod opened in the press, the pod a confirm waits on, and the Loika's pod rows of the case (hold_pod_*, 1 to 3)
+// and of the places (pl_pod_*, below).
 export function night_new() {
   return {
     named_count: 0,

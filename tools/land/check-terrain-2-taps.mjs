@@ -1,4 +1,4 @@
-// The tap lines of the terrain-2 checker (docs/land-maker-port.md, rule 7; job rewrite-land-terrain-2-3), laid into the private copy of
+// The tap lines of the terrain-2 checker (docs/land-maker-port.md, rule 7), laid into the private copy of
 // the reference at LAND_REF.
 // usage: LAND_REF=<private copy> node tools/land/check-terrain-2-taps.mjs     (idempotent: a copy that has them is left as it is)
 // One tap line beside every stg(label) call of windowOf (gen7/place.mjs), and three marks the reference's stage clock does not have, so a

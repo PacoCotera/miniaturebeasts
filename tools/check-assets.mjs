@@ -32,8 +32,8 @@ const DIRS = ['up', 'down', 'left', 'right', 'n', 'e', 's', 'w'];
 const PICTURE_FIELDS = ['w', 'h', 'dx', 'dy'];
 const PALETTE_NUMBERS = 256;
 const HOW = ' (docs/assets.md; node tools/check-assets.mjs --rows <pack> prints the rows a pack lacks)';
-// The fields a name may end in, in the order they are taken off the end: the colours of the picture before it, a frame, a size,
-// a direction.
+// The fields a name may end in, in the order they are taken off the end: the colours of the picture before it,
+// a frame, a size, a direction.
 const TAILS = [
   (field) => field === 'colours',
   (field) => /^[0-9]+$/.test(field),
@@ -66,8 +66,8 @@ export function name_error(name, pack) {
   return fields_error(fields) ?? order_error(fields);
 }
 
-// The entries of the pack file `file`, as its directory gives them: [{ entry, kind, w, h, dx, dy }], or null when it is not a pack of
-// `family`.
+// The entries of the pack file `file`, as its directory gives them: [{ entry, kind, w, h, dx, dy }], or null when it
+// is not a pack of `family`.
 export function pack_directory(file, family) {
   const pack = pack_new();
   if (pack_open(Uint8Array.from(readFileSync(file)), family, pack) !== 0) return null;
@@ -237,8 +237,8 @@ function count_text(counts, kept) {
     + counts.no_source + ' entries with no source (floor ' + floor_text + ')';
 }
 
-// --write-floor: the floor takes today's count when it is lower (or the file is new), and each list loses the names that no longer
-// need it; it never rises.
+// --write-floor: the floor takes today's count when it is lower (or the file is new), and each list loses the names that no
+// longer need it; it never rises.
 function write_floor(result, floor) {
   const now = result.counts.no_source;
   if (floor !== null && now > floor.entries_without_source) {
@@ -268,8 +268,8 @@ export function art_pack_reads(root) {
   return { names, unnamed: calls - named.length - (cards.length > 0 ? 1 : 0) };
 }
 
-// Row 23 against the floor's list: { failures, drop, count }; a name read that is not on the list fails, a name on it that is no longer
-// read leaves it.
+// Row 23 against the floor's list: { failures, drop, count }; a name read that is not on the list fails, a name on it that
+// is no longer read leaves it.
 export function outside_check(root, floor) {
   const found = art_pack_reads(root);
   if (found === null) return { failures: [], drop: { [LIST_OUTSIDE]: [] }, count: 0 };
@@ -377,8 +377,8 @@ async function row_27(args) {
   return result.failures.length > 0 ? 1 : 0;
 }
 
-// `--row 26` and `--row 27` are those rows alone (26 runs the loaders, 27 reads the rows of assets/data.json); anything else is rows
-// 21 to 25.
+// `--row 26` and `--row 27` are those rows alone (26 runs the loaders, 27 reads the rows of assets/data.json); anything
+// else is rows 21 to 25.
 const ROWS = { 26: row_26, 27: row_27 };
 const run = (args) => (args[0] === '--row' && ROWS[args[1]] !== undefined ? ROWS[args[1]](args) : main(args));
 

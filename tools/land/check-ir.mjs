@@ -1,4 +1,4 @@
-// The IR's checker (docs/land-maker-port.md, rule 7; job rewrite-land-ir-1-3): the first checker
+// The IR's checker (docs/land-maker-port.md, rule 7): the first checker
 // that runs the port from the seed alone against
 // the reference from the seed alone. For a seed and a cell: the reference's `bakedCell(ctx, seed, [2, 2], cell, 3).ir` beside the port's
 // land_ir written as the reference's object (land_ir_words), every key; then the port's chain

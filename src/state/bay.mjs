@@ -10,15 +10,15 @@ import { REP_NONE } from '../data/end.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 
 // The crates. A crate is the hold as it was sealed: its supplies, its pods, its satchel's samples, how much of the reach the walk
-// explored, and what the day and the world were: which end of the day it was (trip), the world turn, the species met on the walk and the
-// events the world turn at its end made. Crate i holds pods at i * POD_MAX, samples at i * SAMPLE_MAX, met kinds at i * KNOWN_MAX and
-// events at i * WEV_MAX.
+// explored, and what the day and the world were: which end of the day it was (trip), the world turn, the species met on the walk and
+// the events the world turn at its end made. Crate i holds pods at i * POD_MAX, samples at i * SAMPLE_MAX, met kinds at i * KNOWN_MAX
+// and events at i * WEV_MAX.
 export function bay_new() {
   return {
     n: 0,                                               // writer: bay_seal. The crates in the Bay.
     num: new Uint16Array(BAY),                          // writer: bay_seal. The number of the expedition that sealed it.
-    // writer: bay_seal. Which end of the day it was: 0 the first, one more for each end made since the day began (the reference's crate
-    // id suffix `c<trip>`).
+    // writer: bay_seal. Which end of the day it was: 0 the first, one more for each end made since the day began
+    // (the reference's crate id suffix `c<trip>`).
     trip: new Uint8Array(BAY),
     turn: new Uint32Array(BAY),                         // writer: bay_seal. The world turn when it was sealed (the reference's S.turn).
     mat: new Uint8Array(BAY * 3),                       // writer: bay_seal. Energy, Data, Essence (data/hold.mjs MAT_*).
@@ -61,9 +61,9 @@ export function bay_new() {
 }
 
 // The hold goes into the next place of the Bay as one crate; returns its place. hold: the hold (state/hold.mjs), trip: the trip, `crate`:
-// { num, day_end, explored, of }: the expedition's number, which end of the day this is, and the places of the reach the walk explored and
-// the reach has. The crate holds no world-turn events: the rewrite's turn collects none (docs/differences.md), and bay_take empties a
-// place.
+// { num, day_end, explored, of }: the expedition's number, which end of the day this is, and the places of the reach the
+// walk explored and the reach has. The crate holds no world-turn events: the rewrite's turn collects none
+// (docs/differences.md), and bay_take empties a place.
 export function bay_seal(bay, hold, trip, crate) {
   const at = bay.n;
   bay.num[at] = crate.num;
@@ -91,8 +91,8 @@ function run_move(dst, src, size, to, from) {
   for (let k = 0; k < size; k++) dst[to * size + k] = src[from * size + k];
 }
 
-// Crate `from` of the Bay `src` becomes crate `to` of the Bay `dst`, every field of it (the one list of a crate's fields: a new field of
-// the crate is added here).
+// Crate `from` of the Bay `src` becomes crate `to` of the Bay `dst`, every field of it (the one list of a crate's fields: a new field
+// of the crate is added here).
 function crate_move(dst, to, src, from) {
   dst.num[to] = src.num[from];
   dst.trip[to] = src.trip[from];

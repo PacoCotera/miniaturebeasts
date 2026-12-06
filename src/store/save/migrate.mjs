@@ -93,9 +93,8 @@ function migrate_4_to_5(rec) {
 }
 
 // Format 5 to 6: a place's creatures keep their state, timer, hiding, facing and bolt, and a place is kept as made from a save's list. A
-// record of format 5 kept none of them: the reader has filled them with the
-// start values (idle, timer 0, not hiding, not gone, no place made from a list), which is what a game of format 5 had, so nothing changes
-// but the version.
+// record of format 5 kept none of them: the reader has filled them with the start values (idle, timer 0, not hiding, not gone, no place
+// made from a list), which is what a game of format 5 had, so nothing changes but the version.
 function migrate_5_to_6(rec) {
   rec.format = 6;
 }
@@ -206,10 +205,10 @@ function migrate_16_to_17(rec) {
   rec.format = 17;
 }
 
-// Format 17 to 18 (a creature's kind, sixteen to a place): a place held 12 creatures, creature k of cell c at c * 12 + k (its four
-// haunts at (c * 12 + k) * SLOT_N), and none had a kind. It holds 16 now: every creature list of a place moves to c * 16 + k, the room
-// the move leaves has the record's start values, and each creature kept is kind 0, which is what every one of them was (the rewrite
-// knew the Loika alone).
+// Format 17 to 18 (a creature's kind, sixteen to a place): a place held 12 creatures, creature k of cell c at c * 12 + k (its
+// four haunts at (c * 12 + k) * SLOT_N), and none had a kind. It holds 16 now: every creature list of a place moves to c * 16 +
+// k, the room the move leaves has the record's start values, and each creature kept is kind 0, which is what every one of them
+// was (the rewrite knew the Loika alone).
 const CR_PLACE_OLD = 12;
 const CR_PLACE_18 = 16;
 function migrate_17_to_18(rec) {
@@ -231,8 +230,8 @@ function migrate_17_to_18(rec) {
   rec.format = 18;
 }
 
-// Format 18 to 19 (where she keeps, a prints row's time, the day's prints read): a record of format 18 held none of them, so the reader's
-// start values stand.
+// Format 18 to 19 (where she keeps, a prints row's time, the day's prints read): a record of format 18 held none of them,
+// so the reader's start values stand.
 function migrate_18_to_19(rec) {
   rec.format = 19;
 }

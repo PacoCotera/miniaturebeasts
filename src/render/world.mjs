@@ -1,8 +1,8 @@
 // The world view: one 450 x 532 picture of palette numbers, written from the baked place. Our own blitter, no LVGL call: LVGL shows the
-// picture (ui/). Order, as the reference draws a baked place by day: the ground (with its decals) cut at the camera, the veil over it, the
-// props, the bare bushes and the pawn sorted by their feet, then the crowns over everything, dithered away in a disc round the pawn, then a
-// bush with fruit on top of them, and the marks round the faced bush. What stands on a veiled tile is not drawn. Index 0 in a sprite is
-// "nothing". Whole numbers only.
+// picture (ui/). Order, as the reference draws a baked place by day: the ground (with its decals) cut at the camera, the veil over it,
+// the props, the bare bushes and the pawn sorted by their feet, then the crowns over everything, dithered away in a disc round the pawn,
+// then a bush with fruit on top of them, and the marks round the faced bush. What stands on a veiled tile is not drawn. Index 0 in a
+// sprite is "nothing". Whole numbers only.
 import {
   VIEW_W, VIEW_H, TILE, APRON, PROP_MAX, CROWN_MAX, PROP_SORT_BIAS, FEAT_MAX,
   PAWN_DX, PAWN_DY, PAWN_SORT, PAWN_SIZE, PAWN_FRAME_CREEP_DOWN, PAWN_FRAME_CREEP_LEFT, PAWN_FRAME_CREEP_UP,
@@ -102,7 +102,7 @@ export function world_fill(world, place, set) {
 
 // The pawn's frame: down, left and up are baked, right is left turned round (pawn_mirror).
 // A tap (walk = 0) is answered with the creep frames, as in the reference; a step of a held arrow (walk = 1) is drawn standing, and
-// stepping every 75 ms of its slide (step 0 or 1), as the reference draws it.
+// stepping every 75 ms of its slide (foot 0 or 1), as the reference draws it.
 function pawn_frame(facing, walk, step) {
   if (walk === 1) {
     return step + (facing === DIR_UP ? PAWN_FRAME_STAND_UP : facing === DIR_DOWN ? PAWN_FRAME_STAND_DOWN : PAWN_FRAME_STAND_LEFT);
@@ -127,15 +127,15 @@ function bush_picture(art, lv, game, slot) {
 }
 
 function bush_draw(port, art, sc, slot, lut) {
-  // the page's: its foot (the file's bottom centre, 16 - w / 2 of 32) on the tile's middle, so an odd width stands a pixel right of (TILE -
-  // w) / 2
+  // the page's: its foot (the file's bottom centre, 16 - w / 2 of 32) on the tile's middle, so an odd width stands a pixel right
+  // of (TILE - w) / 2
   const x = (sc.lv.feat_x[slot] + APRON) * TILE + (TILE >> 1) - (BUSH_W >> 1);
   const y = (sc.lv.feat_y[slot] + APRON) * TILE + (TILE - BUSH_H);
   port_blit(port, x, y, pic_of(bush_picture(art, sc.lv, sc.g, slot), BUSH_W, BUSH_H, false), lut);
 }
 
-// What the explorer sees of a tile (picture tile coordinates): not under the veil and, at night, within the lamp's three tiles and a half
-// (squared, 12 whole tiles).
+// What the explorer sees of a tile (picture tile coordinates): not under the veil and, at night, within the lamp's three tiles and
+// a half (squared, 12 whole tiles).
 function tile_seen(sc, tx, ty) {
   if (veil_hidden(sc.veil, tx, ty)) return 0;
   return lamp_sees(sc, tx, ty);
@@ -149,8 +149,8 @@ function lamp_sees(sc, tx, ty) {
   return dx * dx + dy * dy <= sc.wl.d2 ? 1 : 0;
 }
 
-// What stands on a tile to act on (a find, a Loika, a pod, fruit) is drawn only within the sight, the fog's four tiles too (the veil and
-// the lamp as tile_seen).
+// What stands on a tile to act on (a find, a Loika, a pod, fruit) is drawn only within the sight, the fog's four tiles too (the
+// veil and the lamp as tile_seen).
 export function find_seen(sc, tx, ty) {
   return tile_seen(sc, tx, ty) === 1 && wl_sees(sc.wl, tx, ty) === 1 ? 1 : 0;
 }
@@ -223,7 +223,7 @@ function creature_lut(art, light) {
 }
 
 // It is alive as the reference draws it (render/fx.mjs wild_pose): it slides to its new tile, the first half in its idle picture (the
-// reference's step 0 is the idle) and the second in its step frame when its kind has one, a hopper's drawn 1 px higher, and standing it
+// reference's frame 0 is the idle) and the second in its walking frame when its kind has one, a hopper's drawn 1 px higher, and standing it
 // bobs a pixel to its own beat; with less motion asked for it stands still. The pictures are the kind's (its row in the creature art).
 function creature_draw(port, art, sc, i) {
   const game = sc.g;
@@ -276,8 +276,8 @@ function piece_in_sight(sc, feature_i, marks) {
   return piece_shown(sc, feature_i) === 1 && find_seen(sc, sc.lv.feat_x[feature_i] + APRON, sc.lv.feat_y[feature_i] + APRON) === 1 ? 1 : 0;
 }
 
-// The stones and cups with nothing to take stand among the props (the ones with something to take are drawn over the crowns),
-// then the tufts.
+// The stones and cups with nothing to take stand among the props (the ones with something to take are drawn
+// over the crowns), then the tufts.
 function extra_pieces(sc) {
   if (sc.pieces_art === null || sc.pieces_art === undefined) return;
   for (let feature_i = 0; feature_i < sc.lv.feat_n; feature_i++) {
@@ -351,8 +351,8 @@ function extra_draw(port, art, sc, slot) {
   else bush_draw(port, art, sc, slot, lit(sc, port, lv.feat_x[slot] + APRON, lv.feat_y[slot] + APRON, sc.light.art));
 }
 
-// Fruit i of the ground, with the fruit picture the game already has, through the find's light (the pods'): 10 px right and 14 px below
-// its tile's corner.
+// Fruit i of the ground, with the fruit picture the game already has, through the find's light (the pods'): 10 px right and
+// 14 px below its tile's corner.
 function fruit_draw(port, art, sc, i) {
   const fruit = game_here(sc.g).fruit;
   const x = (fruit.x[i] + APRON) * TILE + FRUIT_GROUND_DX;
@@ -440,10 +440,10 @@ function over_draw(port, art, sc) {
   if (sc.st.mark_x >= 0) brackets_draw(port, sc.st.mark_x, sc.st.mark_y);
 }
 
-// A place next door in the edge peek, its picture lying at (next.tx, next.ty) tiles from the explorer's place's picture and `next.lv` its
-// level, seen by the port's camera of its own picture: the ground, the place's veil mask read there, the lamp, and its props and crowns on
-// the tiles that are lifted. No bush, creature or mark is drawn (the reference's window draws the ground and the props of a neighbour
-// alone).
+// A place next door in the edge peek, its picture lying at (next.tx, next.ty) tiles from the explorer's place's picture and
+// `next.lv` its level, seen by the port's camera of its own picture: the ground, the place's veil mask read there, the lamp, and
+// its props and crowns on the tiles that are lifted. No bush, creature or mark is drawn (the reference's window draws the ground
+// and the props of a neighbour alone).
 export function neighbour_draw(port, world, set, sc, next) {
   const light = sc.light;
   const { tx, ty } = next;
@@ -462,8 +462,8 @@ export function neighbour_draw(port, world, set, sc, next) {
   }
 }
 
-// Draws the whole view. sc = { g, lv, st, veil }: the game record and the level (read only), the status record (the faced bush) and
-// the veil's mask.
+// Draws the whole view. sc = { g, lv, st, veil }: the game record and the level (read only), the status record (the
+// faced bush) and the veil's mask.
 export function world_draw(port, world, set, art, sc) {
   const light = sc.light;
   cut.cx = sc.fx.pl.x + (TILE >> 1);

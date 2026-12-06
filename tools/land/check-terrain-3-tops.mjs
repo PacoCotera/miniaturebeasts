@@ -1,4 +1,4 @@
-// The tops part of the terrain-3 checker (rewrite-land-terrain-3-3): land_tops (src/land/tops.mjs) against the reference's topsOf, on the
+// The tops part of the terrain-3 checker: land_tops (src/land/tops.mjs) against the reference's topsOf, on the
 // cells of the terrain-2 checker (ten classes).
 // For each cell the reference's windowGaps runs with the taps on; its tap at the head of topsOf hands over the terrain, the recipe and the
 // path tops. The port's land_tops runs alone on a window laid with them, and its `top` is compared with the reference's; then the whole

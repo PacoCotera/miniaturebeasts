@@ -1,5 +1,5 @@
-// The region's border, its stranded cells and its checks (gen7/region.mjs:211-229, 304-329): today's g2Check on the region's cells plus
-// the walkable-cells floor.
+// The region's border, its stranded cells and its checks (gen7/region.mjs:211-229, 304-329): today's g2Check on the
+// region's cells plus the walkable-cells floor.
 import { RW, MW, MH, ATLAS } from './realm-k.mjs';
 import { L_WATER } from './realm-level-k.mjs';
 import { level_saddle } from './realm-level.mjs';
@@ -41,8 +41,8 @@ function border_entry(G, realm, ax, ay, k, i) {
   G.bd_kind[j] = G.level[c] !== realm.level[w] ? BK_CLIFF : BK_OPEN;
 }
 
-// The shared borders: per side, per cell along it, this region's cell, the neighbour region's cell and the edge between (read from the
-// realm).
+// The shared borders: per side, per cell along it, this region's cell, the neighbour region's cell and the
+// edge between (read from the realm).
 export function region_border(G, realm, ax, ay) {
   for (let k = 0; k < 4; k++) for (let i = 0; i < BORDER_N[k]; i++) border_entry(G, realm, ax, ay, k, i);
 }
@@ -81,8 +81,8 @@ const NB8_DY = Int8Array.of(-1, -1, 0, 1, 1, 1, 0, -1);
 
 const on_region = (X, Y) => X >= 0 && Y >= 0 && X < MW && Y < MH;
 
-// A neighbour more than one level apart (a step), and water whose neighbour is raised (a ring); the coast's water has none within twelve
-// tiles.
+// A neighbour more than one level apart (a step), and water whose neighbour is raised (a ring); the coast's
+// water has none within twelve tiles.
 function check_neighbours(G, c) {
   const x = c % MW;
   const y = (c / MW) | 0;

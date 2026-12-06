@@ -113,8 +113,7 @@ export function reads_lines({ counts, length, kept }) {
     + length + ' on the list loaded_never_drawn (floor ' + (kept ?? 'missing') + ')'];
 }
 
-// The floor file's text with row 26's two keys as they are now: the list loses names that are gone, the floor falls to the list's
-// length.
+// The floor file's text with row 26's two keys as they are now: the list loses names that are gone, the floor falls to the list's length.
 export function reads_floor(floor, result) {
   const list = Object.fromEntries(Object.entries(floor[LIST_NEVER_DRAWN] ?? {}).filter(([name]) => !result.drop.includes(name)));
   const lower = Math.min(floor[FLOOR_NEVER_DRAWN] ?? Infinity, Object.keys(list).length);

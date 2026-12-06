@@ -1,4 +1,4 @@
-// The land checker for the realm's cuts and features (docs/land-maker-port.md, rule 7; job rewrite-land-features-1).
+// The land checker for the realm's cuts and features (docs/land-maker-port.md, rule 7).
 // It runs the reference's planCuts and realmFeatures and the port's land_cuts and land_features on the very input the reference made,
 // and compares every key of both results whole.
 // The inputs are tapped: the reference copy at LAND_REF has one line at the head of planCuts and of realmFeatures in gen7/features.mjs,

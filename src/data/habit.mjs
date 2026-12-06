@@ -34,8 +34,8 @@ export const TELL_RANGE = 10;
 export const DAY_NONE = 0;
 export const DAY_PLAYED = 1;
 export const DAY_LOST = 2;
-// an old save's 'missed' (the moment passed): no rule of the rewrite sets it, a save's is carried because it stops the habit for the day as
-// the reference's does
+// an old save's 'missed' (the moment passed): no rule of the rewrite sets it, a save's is carried because it stops the habit for
+// the day as the reference's does
 export const DAY_MISSED = 3;
 
 // What her sleep card has learnt (the reference's S.habits[id].sleep.got), one bit each, in the order the card asks for them: her coat,
@@ -72,9 +72,9 @@ export const RANGE_MID_FROM = 3;
 export const REC_NOTED = 8;
 export const REC_KEPT = 16;
 
-// The day's notes of one creature (a byte of `night.noted[id]`, the reference's day keys sn:, st: and sight:): the bit of a range noted of
-// a sleeper (NOTED_SLEEPER + range), of a plain sight (NOTED_STILL + range), and the sighting paid its Data. Cleared with the day's sleep
-// record.
+// The day's notes of one creature (a byte of `night.noted[id]`, the reference's day keys sn:, st: and sight:): the bit of a
+// range noted of a sleeper (NOTED_SLEEPER + range), of a plain sight (NOTED_STILL + range), and the sighting paid its Data.
+// Cleared with the day's sleep record.
 export const NOTED_SLEEPER = 0;
 export const NOTED_STILL = 3;
 export const NOTED_SIGHT = 6;
@@ -97,10 +97,10 @@ export const NOTE_B_MADE = 14;   // always set: a note was made (every other par
 // gives the first of these she has not yet given; the shake habit gives none.
 export const HAB_SAMPLE = [0, ITEM_CLAW, ITEM_WHISKER, 0];
 
-// The calm window (the reference's logic/habits.mjs calmWindow and index.html habitWorld, habitVisit, edgeVisitor): a wary creature is
-// drawn toward a named Loika's haunt for CALM_SPAN light, in a part of the day she is not at her bed. The window opens CALM_OPENS light
-// into the part and shuts CALM_SHUTS before its end; a part shorter than CALM_PART_MIN holds none. The drawn one has CALM_ARRIVE light
-// more to come.
+// The calm window (the reference's logic/habits.mjs calmWindow and index.html habitWorld, habitVisit, edgeVisitor): a wary creature
+// is drawn toward a named Loika's haunt for CALM_SPAN light, in a part of the day she is not at her bed. The window opens
+// CALM_OPENS light into the part and shuts CALM_SHUTS before its end; a part shorter than CALM_PART_MIN holds none. The drawn one
+// has CALM_ARRIVE light more to come.
 export const CALM_OPENS = 2;
 export const CALM_SHUTS = 12;
 export const CALM_SPAN = 12;

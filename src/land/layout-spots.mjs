@@ -16,8 +16,8 @@ export function spots_ok_at(c, x, y, bare) {
   return c.ground[i] === 1 && !c.ring[i] && !T_BLOCK[c.tiles[i]] && !c.used[i] && (!bare || c.clear[i] === 1);
 }
 
-// the first tile in rings of 0 (or r0) to PLACE_SEARCH round (x, y) that passes (and, with `walked`, is on the walk round the standing
-// features); -1 when none does
+// the first tile in rings of 0 (or r0) to PLACE_SEARCH round (x, y) that passes (and, with `walked`, is on the walk round the
+// standing features); -1 when none does
 function near_ok(c, x, y, r0, bare, walked) {
   for (let r = r0; r <= PLACE_SEARCH; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
     if (Math.max(Math.abs(dx), Math.abs(dy)) !== r || !spots_ok_at(c, x + dx, y + dy, bare)) continue;
@@ -219,8 +219,8 @@ export function spots_strikes(c) {
   }
 }
 
-// decor keeps a one-tile gap round a find (a pearl has none) and a strike mark, and none stands on the foot of one below it that its
-// picture would cover
+// decor keeps a one-tile gap round a find (a pearl has none) and a strike mark, and none stands on the foot of one below
+// it that its picture would cover
 function in_gap(c, d) {
   const dx = Math.floor(d.x / 48) - 1, dy = Math.floor(d.y / 48) - 1;
   for (let k = 0; k < c.finds.length; k++) {

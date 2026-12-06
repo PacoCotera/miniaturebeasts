@@ -1,4 +1,4 @@
-// The check of step 9c's first half, in headless Chromium, on tools/serve-pair.mjs:
+// The check of the staged Station beside the rewrite, in headless Chromium, on tools/serve-pair.mjs:
 //  1. the staged Station opens from 127.0.0.1 (its own origin) and shows its home screen: a still of the page and of the screen, and the
 //  pictures and scripts that failed to load (none may);
 //  2. a short play on each origin (the rewrite's keys; the Station's keys), after which the keys of each origin's store are listed;
@@ -6,8 +6,8 @@
 //  mb-station-companions, with a known value), every Storage
 //     call of each page is logged, and the check fails on any call that names an mb-* key, on a stand-in that changed, and on
 //     any stored key that does not start with mbrw-.
-// usage: node tools/check-station-pair.mjs [--stills <folder>] [--rewrite <folder>] [--station <folder>]      PW_DIR
-// names the folder with node_modules/playwright
+// usage: node tools/check-station-pair.mjs [--stills <folder>] [--rewrite <folder>] [--station <folder>]
+// PW_DIR names the folder with node_modules/playwright.
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';

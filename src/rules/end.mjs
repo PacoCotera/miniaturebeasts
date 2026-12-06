@@ -1,7 +1,7 @@
-// The end of an expedition as rules: where it may be ended, what it will do with the hold, the tally "Brought home" and how it counts
-// up, and the end itself: the hold sealed as one crate into the Bay, or why not. The reference's canSend, sealBranch, tallyTotals,
-// tallyShown and endExpedition('sent') (index.html sections 9 and the Case, commit f901589), in whole numbers. Writes only through
-// state/; events out: EV_ENDED.
+// The end of an expedition as rules: where it may be ended, what it will do with the hold, the tally "Brought home" and how it
+// counts up, and the end itself: the hold sealed as one crate into the Bay, or why not. The reference's canSend, sealBranch,
+// tallyTotals, tallyShown and endExpedition('sent') (index.html sections 9 and the Case, commit f901589), in whole numbers. Writes
+// only through state/; events out: EV_ENDED.
 import { PHASE_PLACE, MAP_CELLS, REACH_MAX, MAP_W } from '../data/expedition.mjs';
 import { BAY } from '../data/cargo.mjs';
 import {
@@ -28,8 +28,8 @@ import { bay_seal, report_set, trip_camp, trip_met_clear } from '../state/bay.mj
 import { realm_start_index } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
 
-// End was pressed away from the start: the message says where the start lies, by the way in a place and by the count of cells on
-// the reach view.
+// End was pressed away from the start: the message says where the start lies, by the way in a place and by the count
+// of cells on the reach view.
 export function end_far(game) {
   game_events_clear(game);
   game_msg_clear(game);

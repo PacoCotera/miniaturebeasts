@@ -75,8 +75,8 @@ function by_height(a, b, E) {
   return E[a] - E[b];
 }
 
-// The p quantile of slot s's heights: the cells of the slot sorted by height, the one at floor(p * (n - 1)); cells and tmp are scratch of
-// SLOT_CELLS.
+// The p quantile of slot s's heights: the cells of the slot sorted by height, the one at floor(p * (n - 1)); cells
+// and tmp are scratch of SLOT_CELLS.
 function slot_quantile(E, s, p, cells, tmp) {
   const ax = s % ATLAS;
   const ay = (s / ATLAS) | 0;

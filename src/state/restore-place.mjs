@@ -37,8 +37,8 @@ function load_world_pods(rec, place, cell) {
   }
 }
 
-// The place's own part of the record (at its cell) into its record. An old save has no play block: it was written at its own last night,
-// so nothing is behind.
+// The place's own part of the record (at its cell) into its record. An old save has no play block: it was written at its own
+// last night, so nothing is behind.
 export function load_place(rec, game, cell) {
   const place = game.place[cell];
   place.turned = rec.play_on ? rec.pl_turned[cell] : rec.exp_nights;
@@ -109,8 +109,8 @@ export function load_bare(rec, game, world) {
   }
 }
 
-// The bushes emptied in the places the game holds replace the record's own for those places; the entries of other places (and of other
-// kinds of feature) stay.
+// The bushes emptied in the places the game holds replace the record's own for those places; the entries of other places (and
+// of other kinds of feature) stay.
 export function write_bare(rec, game, world) {
   let kept = 0;
   for (let i = 0; i < rec.bare_count; i++) {

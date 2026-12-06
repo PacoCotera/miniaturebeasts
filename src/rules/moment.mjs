@@ -68,8 +68,8 @@ export function moment_shed_allowed(game, level, i) {
   return shed_ready(game, level, i);
 }
 
-// The creature sheds: a tuft lies on a free tile beside it (its own when none is free), one a tile at most, and the expedition has it
-// noted.
+// The creature sheds: a tuft lies on a free tile beside it (its own when none is free), one a tile at most,
+// and the expedition has it noted.
 export function moment_shed(game, level, i) {
   const place = game_here(game);
   if (in_rain_moment(place, i)) game_cr_storm_shed(game, place.cr_sp[i]);

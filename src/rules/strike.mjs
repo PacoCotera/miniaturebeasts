@@ -216,8 +216,7 @@ function pick_tile(game, lv, piece) {
 }
 
 // After the creatures' turn (:3396-3400): under rain and with none waiting in this place, a warned strike is drawn with a share of 0.5 for
-// the next action, keeping whether it is the peak; with no rain the one
-// waiting here is dropped.
+// the next action, keeping whether it is the peak; with no rain the one waiting here is dropped.
 export function strike_draw_place(game, lv) {
   const strike = game.strike;
   const here = strike.ps_on[game.cell];

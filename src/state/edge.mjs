@@ -27,8 +27,8 @@ function side_pair_walks(west, east, sideways, k) {
   return tiles_walk(west, from_tile, east, to_tile);
 }
 
-// Does the side between `la` and `lb` open? dir is the way from la to lb. Open where a run of two or more neighbouring pairs of tiles walk
-// on both sides.
+// Does the side between `la` and `lb` open? dir is the way from la to lb. Open where a run of two or more neighbouring pairs
+// of tiles walk on both sides.
 export function edge_side_open(la, lb, dir) {
   const west_first = dir === DIR_RIGHT || dir === DIR_DOWN;   // the west cell (or the north one) comes first
   const west = west_first ? la : lb;
@@ -60,8 +60,8 @@ export function edge_landing(la, lb, dir, x, y) {
   return by * 256 + bx;
 }
 
-// The words for a step across the side that the grids refuse (the reference's crossBlockWords): the tile across, when it is one a word
-// names, else the cliff's.
+// The words for a step across the side that the grids refuse (the reference's crossBlockWords): the tile across, when it is one
+// a word names, else the cliff's.
 export function edge_refusal_message(lb, dir, x, y) {
   const i = across_y(lb, dir, y) * lb.grid.w + across_x(lb, dir, x);
   if (level_walks(lb, i) || lb.grid.steep[i]) return MSG_CROSS_STEEP;

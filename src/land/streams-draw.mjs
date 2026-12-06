@@ -196,8 +196,8 @@ function bridge_wet(win, k) {
   return k >= 0 && (win.t[k] === TV_WATER || win.t[k] === TV_DEEP);
 }
 
-// One row of the bridge: the unbroken run of water or deep tiles through the tile (px, py), both ways, becomes bridge; answers the tiles
-// laid.
+// One row of the bridge: the unbroken run of water or deep tiles through the tile (px, py), both ways,
+// becomes bridge; answers the tiles laid.
 function bridge_row(win, horiz, px, py) {
   let n = 0;
   if (!bridge_wet(win, bridge_at(win, horiz, px, py, 0))) return 0;

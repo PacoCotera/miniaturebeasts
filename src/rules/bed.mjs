@@ -25,8 +25,8 @@ export function bed_kept(game, id) {
   return game.her.keep_k[at] === HINT_BED ? game.her.keep_y[at] * 256 + game.her.keep_x[at] : -1;
 }
 
-// The fed line's number for a bed: 1 + the kind of the haunt's word * 4 + the side of (from_x, from_y), where he stands
-// (data/night-words.mjs reads it).
+// The fed line's number for a bed: 1 + the kind of the haunt's word * 4 + the side of (from_x, from_y),
+// where he stands (data/night-words.mjs reads it).
 function bed_say(site_kind, tile, from_x, from_y) {
   const dx = (tile & 255) - from_x;
   const dy = (tile >> 8) - from_y;

@@ -28,8 +28,8 @@ function level_cost(R, c, n) {
   return -1;
 }
 
-// Whether the step c to n is shut: off the walkable cells, over a closed edge, or across a bridge's axis (a bridge is entered and left
-// straight).
+// Whether the step c to n is shut: off the walkable cells, over a closed edge, or across a bridge's axis (a
+// bridge is entered and left straight).
 function step_shut(R, c, n) {
   if (!walk_b(R, n) || !walk_b(R, c)) return true;
   if (R.nblocked > 0 && R.blocked[edge_slot(c, n)]) return true;

@@ -1,6 +1,5 @@
 // What a seed's files still read from the reference's page (commit f901589), behind `--ref <reference tree>`: the rewrite has no rule for
-// them yet (rewrite-land-page-1-3 asked for every
-// key; these are the ones it could not answer from the port or the rewrite's own rules, so the architect briefs them):
+// them (the page's every key is asked for; these are the ones the port and the rewrite's own rules cannot answer):
 //   range     tierOf(S.tier).range                          index.html:1569 (the Probe's first tier's reach in cells)
 //   reach     setOutReach('weather', start).reach           index.html:1705 and reachCells (the cells a set-out
 //   from the start reaches), for each start place
@@ -12,11 +11,10 @@
 // range is raised so no side is "past the range".
 // The rules behind reach, named and range live in the reference's logic/map-rules.mjs
 // (reachCellsIn, reachWaterIn, tierOf); the page calls them.
-//   open_page(tree)        the reference's page harness from the tree
-//   (prototypes/exploration/tests/page-harness.mjs): a function that makes a page
+//   open_page(tree)        the reference's page harness from the tree (prototypes/exploration/tests/page-harness.mjs): a function that
+//   makes a page
 //   page_answers(page, seed)  { range, starts, reach, named, sides } of the seed: starts the cells of G.spawns; reach[i], named[i] the
-//   cells of start i; sides[cell * 4 + side] the codes
-//                           of SIDE_ANSWERS below
+//   cells of start i; sides[cell * 4 + side] the codes of SIDE_ANSWERS below.
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 

@@ -1,4 +1,4 @@
-// The crate whole in the record and out of it (step 9a, format 3): what restore.mjs leaves to this file, which has the room: the pods'
+// The crate whole in the record and out of it (format 3): what restore.mjs leaves to this file, which has the room: the pods'
 // species, ids, genome seeds, places taken in and her name's number in the case, the crates and the places; the samples' ids; the crates'
 // day, world turn, species met and world events; the walk's own species met; and the realm's seed and clock the crate and the genome seeds
 // are made from. Like restore.mjs it assigns to the game record's fields and goes through no rule.

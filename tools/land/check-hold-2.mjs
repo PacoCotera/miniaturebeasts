@@ -1,5 +1,5 @@
-// The land checker of the life of the regions, the starts and what a cell holds (docs/land-maker-port.md, rule 7; job
-// rewrite-land-hold-2-3): src/land/life*.mjs and hold*.mjs against the reference's genLife5 (logic/world.mjs), regionKinds
+// The land checker of the life of the regions, the starts and what a cell holds (docs/land-maker-port.md, rule 7):
+// src/land/life*.mjs and hold*.mjs against the reference's genLife5 (logic/world.mjs), regionKinds
 // (logic/regions.mjs), and gen7/hold.mjs (lifeOf, startsOf, hostOf, isStartCell, holdOf).
 //   LAND_REF=<private copy> node tools/land/check-hold-2.mjs [--all] [--only=life,starts,hold]
 // The private copy at LAND_REF needs two edits to gen7/hold.mjs (node tools/land/check-hold-2-taps.mjs lays them): a tap at the head of

@@ -56,8 +56,8 @@ function call_into(game, world, cell, peek, radius) {
   return !world.realm.water[cell] || world.realm.pass[cell] ? 1 : 0;
 }
 
-// `radius` is the Call's reach in tiles. Sets the message when the round reached next door (a louder note of the day outranks it, as
-// the reference's fxMsg does).
+// `radius` is the Call's reach in tiles. Sets the message when the round reached next door (a louder note of the day outranks
+// it, as the reference's fxMsg does).
 export function call_next_door(game, world, radius) {
   const grid = world.lv[game.slot].grid;
   let reached = 0;

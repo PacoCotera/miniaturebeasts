@@ -1,7 +1,7 @@
-// Pods lying in a place: one coming to light under a slab, taking one into the case, and marking the ones a Call has shown. As the
-// reference's takePod (a free cradle only: the full case's swap is a later step) and callPlace's `out`. A pod has an id made of a kind and
-// two numbers (data/pod-id.mjs), and a genome seed fixed at the take: the reference's hash(seed, 'gs', its id, its species, the world
-// turn). Writes only through state/.
+// Pods lying in a place: one coming to light under a slab, taking one into the case, and marking the ones a Call has shown. As
+// the reference's takePod (a free cradle only: no swap with a full case) and callPlace's `out`. A pod has an id made of a kind
+// and two numbers (data/pod-id.mjs), and a genome seed fixed at the take: the reference's hash(seed, 'gs', its id, its species,
+// the world turn). Writes only through state/.
 import { EV_TOOK_POD, MSG_TOOK_POD } from '../data/codes.mjs';
 import { HOW_SLAB, IDK_SLAB, GS_NONE, POD_ID_MAX, POD_MAX, SAMPLE_MAX } from '../data/hold.mjs';
 import { pod_id_spell, pod_id_digits } from '../data/pod-id.mjs';
@@ -106,8 +106,7 @@ const LETTER_S = 0x73;
 const slab_text = new Uint8Array(POD_ID_MAX);
 
 // hash(seed, 'slab', key) with the feature's id after the key when `feat` is not -1, as the reference's pushSlab writes it: the key is the
-// place's cell as text and the feature's id the text s<n>, both text there, so a number
-// would hash to another value.
+// place's cell as text and the feature's id the text s<n>, both text there, so a number would hash to another value.
 function slab_hash(seed, cell, feat) {
   let hash = dice_str(dice_int(dice_start(), seed), 'slab');
   hash = dice_bytes(hash, slab_text, pod_id_digits(slab_text, 0, cell));

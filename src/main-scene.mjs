@@ -1,6 +1,6 @@
-// The two records main fills and every screen reads, each named once: what the page loaded (`loaded`) and what one picture is drawn
-// from (`scene`). A field is added here and nowhere else; main-load.mjs fills the ones that are null here, and main.mjs those of the
-// game in play.
+// The two records main fills and every screen reads, each named once: what the page loaded (`loaded`) and what one picture is
+// drawn from (`scene`). A field is added here and nowhere else; main-load.mjs fills the ones that are null here, and main.mjs
+// those of the game in play.
 import { veil_new } from './render/veil.mjs';
 import { pieces_new } from './render/pieces.mjs';
 import { mapfile_place } from './store/mapfile.mjs';
@@ -41,15 +41,15 @@ export function goal_fill_name(status, loaded, game) {
   status.goal_name = status.goal === GOAL_TARGET ? target_name(loaded, game) : '';
 }
 
-// Is the explorer on the right half of the screen? Then the menu's box stands on the left (the reference puts it on the side away from
-// him).
+// Is the explorer on the right half of the screen? Then the menu's box stands on the left (the reference puts it
+// on the side away from him).
 export function pawn_right(play) {
   if (play.game.phase !== PHASE_PLACE) return 0;
   return (play.game.x + APRON) * TILE + (TILE >> 1) - play.cams[play.game.slot].x > (SCREEN_W >> 1) ? 1 : 0;
 }
 
-// The screen y of the foot of the explorer's tile (under the top bar), for the message box to keep clear of him; -1 when he is not in a
-// place.
+// The screen y of the foot of the explorer's tile (under the top bar), for the message box to keep clear of him; -1 when
+// he is not in a place.
 export function pawn_foot(play) {
   if (play.game.phase !== PHASE_PLACE) return -1;
   return BAR_H + (play.game.y + APRON + 1) * TILE - play.cams[play.game.slot].y;

@@ -1,5 +1,5 @@
-// The wind: the constants of the hash its heading comes from (the reference's logic/ease.mjs mix), and the words and marks the screens
-// show. Plain numbers only.
+// The wind: the constants of the hash its heading comes from (the reference's logic/ease.mjs mix), and the words and marks
+// the screens show. Plain numbers only.
 export const WIND_START = 2166136261;
 export const WIND_PRIME = 16777619;
 export const WIND_PART_MIX = 0x9e37;

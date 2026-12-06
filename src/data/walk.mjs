@@ -11,8 +11,8 @@ export const COVER_CLEAR = 255;   // the cover's see-through palette number (ren
 export const LINE_H = 36;
 export const TILE = 48;
 
-// Fixed sizes: a place of the Companion is at most this many tiles; its picture has the apron of one tile round it (the page's tile 0, 0 is
-// the picture's tile 1, 1).
+// Fixed sizes: a place of the Companion is at most this many tiles; its picture has the apron of one tile round it (the page's tile 0, 0
+// is the picture's tile 1, 1).
 export const PLACE_MAX_W = 28;
 export const PLACE_MAX_H = 32;
 export const APRON = 1;
@@ -43,8 +43,8 @@ export const PAN_MS = 250;
 export const PAN_MARGIN = 72;
 export const PAN_ONE = 1024;
 
-// A prop sorts against the pawn by its foot: the reference's page y of a prop is its baked sortY less the apron and 43
-// px (places/src/page.mjs propItems).
+// A prop sorts against the pawn by its foot: the reference's page y of a prop is its baked sortY less the
+// apron and 43 px (places/src/page.mjs propItems).
 export const PROP_SORT_BIAS = 43;
 
 // Directions, in the order the baked rim bits are written.
@@ -83,8 +83,8 @@ export const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 // ---- the veil, the Call, one find ----
 
 // Veil radii in whole numbers (the reference's CALL_R_PLACE 7 and WALK_R 4): a tile is lifted when its squared distance is within the
-// limit. The reference tests (r + .5)^2 for a Call and (r + .3)^2 for a walk; for whole squared distances that is r * r + r and, for r = 4,
-// 18 (floor of 18.49).
+// limit. The reference tests (r + .5)^2 for a Call and (r + .3)^2 for a walk; for whole squared distances that is r * r + r and, for r
+// = 4, 18 (floor of 18.49).
 export const CALL_R = 7;
 export const CALL_D2 = 56;
 export const CALL_GAP_DEEP = 3;       // a gap tile lifts when seen land lies within 3 tiles straight behind it, outward
@@ -118,8 +118,8 @@ export const FRUIT_W = 12;
 export const FRUIT_H = 12;
 export const FRUIT_DX = 10;
 export const FRUIT_DY = -6;
-// a fruit lying on the ground is drawn 10 px right of and 14 px below its tile's corner (the reference's SX(x) + 10, SY(y) + 14), sorted 3
-// px below the tile's top
+// a fruit lying on the ground is drawn 10 px right of and 14 px below its tile's corner (the reference's SX(x) + 10, SY(y) + 14), sorted
+// 3 px below the tile's top
 export const FRUIT_GROUND_DX = 10;
 export const FRUIT_GROUND_DY = 14;
 export const FRUIT_GROUND_SORT = 3;
@@ -141,17 +141,17 @@ export const T_CWALL = 11;
 export const T_DEEP = 13;
 export const T_FACE = 15;
 export const T_LIP = 16;
-// a wade, loose scree and an earth bank block until a partner crosses them; each has its own check word ("Needs a rambler", "Needs a
-// digger"), a later step's
+// a wade, loose scree and an earth bank block until a partner crosses them; each has its own check word
+// ("Needs a rambler", "Needs a digger").
 export const T_WADE = 19;
 export const T_SCREE = 20;
 export const T_BANK = 21;
 export const PRESS_STONE = 1;
 export const PRESS_TREE = 2;
 
-// The peek (the reference's PEEK_MS and wholeScale): Call held this long shows the whole place on one screen for as long as it is held; a
-// place wider than 18 or taller than 22 tiles (the baked place, apron included) is drawn 8 px a tile, else 12. Its marks are the
-// reference's own pictures (data/look.mjs).
+// The peek (the reference's PEEK_MS and wholeScale): Call held this long shows the whole place on one screen for as long as it is
+// held; a place wider than 18 or taller than 22 tiles (the baked place, apron included) is drawn 8 px a tile, else 12. Its marks
+// are the reference's own pictures (data/look.mjs).
 export const PEEK_MS = 400;
 export const PEEK_TILE_BIG = 8;
 export const PEEK_TILE_SMALL = 12;

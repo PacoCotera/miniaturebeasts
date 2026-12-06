@@ -1,4 +1,4 @@
-// The realm's checker (docs/land-maker-port.md, rule 7; job rewrite-land-realm-1): the reference's slotBiome / slotBiomes, shape.mjs's
+// The realm's checker (docs/land-maker-port.md, rule 7): the reference's slotBiome / slotBiomes, shape.mjs's
 // functions, rawRealm, heightAt and fieldsAt beside the port's, every array by its bits.
 //   node tools/land/check-realm-1.mjs [--all] [--part biome|shape|raw]    the default seeds (tools/land/ref.mjs), the
 //   48 with --all; no --part runs all three parts

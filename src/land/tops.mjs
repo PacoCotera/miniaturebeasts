@@ -56,8 +56,8 @@ function popcount(mask) {
   return n;
 }
 
-// The four tiles of the block whose lower right tile is k, as idx; their grounds into win.vals. Answers the set of the grounds (bit v for
-// the ground v).
+// The four tiles of the block whose lower right tile is k, as idx; their grounds into win.vals. Answers the set of the grounds
+// (bit v for the ground v).
 function block_read(win, k) {
   const idx = win.idx;
   idx[0] = k - win.W - 1;

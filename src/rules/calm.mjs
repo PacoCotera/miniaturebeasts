@@ -35,8 +35,8 @@ const FREE_FROM = new Int16Array(DAY_PART_N);
 const FREE_TO = new Int16Array(DAY_PART_N);
 
 // The parts of the day she is not at her bed in, as the light they leave the window to open and shut in (FREE_FROM, FREE_TO): how many.
-// A routine part of day has the number of the clock's part for the first five (data/creatures.mjs RT_DAWN to RT_DUSK); the night is her
-// bed's.
+// A routine part of day has the number of the clock's part for the first five (data/creatures.mjs RT_DAWN to
+// RT_DUSK); the night is her bed's.
 function free_parts(doings) {
   let count = 0;
   for (let part = 0; part < PART_NIGHT; part++) {
@@ -72,8 +72,8 @@ function is_wary(place, i) {
   return haunts_is_wary(DOINGS);
 }
 
-// May it be drawn to her haunt: not hiding, not drawn to anyone and drawing no one, in no habit of its own, idle, seeking or watching,
-// its ease under 2.
+// May it be drawn to her haunt: not hiding, not drawn to anyone and drawing no one, in no habit of its own, idle, seeking
+// or watching, its ease under 2.
 function is_free(place, i) {
   const state = place.cr_st[i];
   if (place.cr_hide[i] !== 0 || place.cr_visit_id[i] !== NO_VISITOR || place.cr_visitor[i] !== NO_VISITOR) return 0;
@@ -111,8 +111,8 @@ function her_spot(place, her) {
   return target >= 0 ? target : place.cr_y[her] * TILE_KEY + place.cr_x[her];
 }
 
-// The free tile on the rim of the place nearest the one her haunt has her at (y * TILE_KEY + x, the first of equals in reading order),
-// or -1.
+// The free tile on the rim of the place nearest the one her haunt has her at (y * TILE_KEY + x, the first of
+// equals in reading order), or -1.
 function rim_tile(game, level, her) {
   const grid = level.grid;
   const spot = her_spot(game_here(game), her);
@@ -142,8 +142,8 @@ function roster_wary_in(roster, cell) {
   return -1;
 }
 
-// The first wary creature of the realm's list that stands in a cell next to this one, the cells tried up, down, left, right: its place in
-// the list, or -1.
+// The first wary creature of the realm's list that stands in a cell next to this one, the cells tried up, down, left, right: its
+// place in the list, or -1.
 function neighbour_wary(roster, cell) {
   for (let dir = 0; dir < 4; dir++) {
     const x = (cell % MAP_W) + DX[dir];
@@ -210,8 +210,8 @@ function calm_one(game, level, her) {
   else if (place.cr_visitor[her] === NO_VISITOR) draw_visitor(game, level, her);
 }
 
-// The calm windows of the place at the start of an action, before the creatures take their turn (the reference's habitWorld). A cave has
-// none.
+// The calm windows of the place at the start of an action, before the creatures take their turn (the
+// reference's habitWorld). A cave has none.
 export function calm_world(game, level) {
   if (level.ground === GROUND_CAVE) return;
   const place = game_here(game);

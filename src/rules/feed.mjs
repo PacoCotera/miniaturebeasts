@@ -104,8 +104,8 @@ export function feed_takes(game, i) {
   return ease_stay_left(game, i, game.x, game.y) > 0 ? 1 : 0;
 }
 
-// The offer: the fruit goes from his hand to hers; she stands eating and is fed for the day. Returns 1 (the act spends its light: the
-// caller pays it).
+// The offer: the fruit goes from his hand to hers; she stands eating and is fed for the day. Returns 1 (the act spends
+// its light: the caller pays it).
 export function feed_offer(game, lv, i) {
   game_events_clear(game);
   game_msg_clear(game);

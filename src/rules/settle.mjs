@@ -85,8 +85,8 @@ export function settle_stays(game, i) {
   return SP_MOMENT[place.cr_sp[i]] === MOMENT_WARM && place.cr_warm[i] >= 1 ? 1 : 0;
 }
 
-// The creature has begun to settle (the reference's `calm >= 1`, or a Tepor's `warm >= 1`): its small idle step (rules/stir.mjs) leaves
-// it be.
+// The creature has begun to settle (the reference's `calm >= 1`, or a Tepor's `warm >= 1`): its small
+// idle step (rules/stir.mjs) leaves it be.
 export function settle_begun(game, i) {
   const place = game_here(game);
   return (SP_SETTLE[place.cr_sp[i]] !== SETTLE_NONE && place.cr_calm[i] >= 1) || place.cr_warm[i] >= 1 ? 1 : 0;

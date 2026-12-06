@@ -42,10 +42,9 @@ function block_wayup_flanks(info, ir) {
   }
 }
 
-// What the cliff does to a level: { A (its land), wayup, block, ring } with one flag a cell (Uint8Array of w * h): the cells under a
-// WayUp area, the cells that block (the ring, the face and the flank cells
-// that lie under a lip's face rows, the leaning sides and the way up U's flanks) and the ring cells (the lip alone, which the level rules
-// treat as a prop-sized obstacle).
+// What the cliff does to a level: { A (its land), wayup, block, ring } with one flag a cell (Uint8Array of w * h): the cells under a WayUp
+// area, the cells that block (the ring, the face and the flank cells that lie under a lip's face rows, the leaning sides and the way up U's
+// flanks) and the ring cells (the lip alone, which the level rules treat as a prop-sized obstacle).
 export function cliff_info(ir, rules) {
   const { w, h } = ir, V = rules.cliffV;
   const info = { A: land_of(ir, V, rules.P, true), wayup: new Uint8Array(w * h), block: new Uint8Array(w * h) };
@@ -82,8 +81,8 @@ export function rim_steps(ir, info) {
   return out;
 }
 
-// 1-row gullies: a column of cliff, one low row, cliff again (the face cannot be drawn there). { n, xy } with xy the x and y of each, in
-// the order of the scan.
+// 1-row gullies: a column of cliff, one low row, cliff again (the face cannot be drawn there). { n, xy } with xy the x and y of each,
+// in the order of the scan.
 export function gullies(ir, rules) {
   const V = rules.cliffV, xy = new Int32Array(2 * ir.w * ir.h);
   let n = 0;
@@ -122,8 +121,8 @@ function top_at(ir, x, y) {
   return ir.top[Math.max(0, Math.min(ir.h - 1, y)) * ir.w + Math.max(0, Math.min(ir.w - 1, x))];
 }
 
-// The litter tile of the cliff's fill at (i, j): the corners that are raised, and which of them have litter for their top ground. 0 for
-// none.
+// The litter tile of the cliff's fill at (i, j): the corners that are raised, and which of them have litter for
+// their top ground. 0 for none.
 function litter_tile(ir, rules, i, j) {
   const at = [[i - 1, j - 1, NW], [i, j - 1, NE], [i - 1, j, SW], [i, j, SE]];
   let all = 0, mask = 0, n = 0;
@@ -231,8 +230,8 @@ export function cliff_pieces(ir, A, rules) {
     const hh = vhash(key, null, 0, y0w + y);
     for (let x = -m; x < w + m; x++) if (is_lip(A, x, y)) lip_pieces(out, A, ir, rules, x, y, hh);
   }
-  // the way up U (a WayUp area with `u`): one canvas piece at the area's lip row, drawn at the foot line of its lip row plus 3 after
-  // every piece of that line
+  // the way up U (a WayUp area with `u`): one canvas piece at the area's lip row, drawn at the foot line of its lip row plus 3
+  // after every piece of that line
   for (const a of ir.wayups || []) {
     const U = rules.pk.wayU, cell = rules.P.cell;
     if (a.u) out.push({ kind: U, x: a.x * cell, y: a.y * cell, line: foot_line_of(rules.P, U, a.y), cls: CLS_WAYUP });
@@ -254,8 +253,8 @@ function sort_pieces(a) {
   }
 }
 
-// Every cliff decal of a level in draw order: [{ kind, x, y }] in game px, keeping only those that reach the place's picture. The bake's
-// one entry.
+// Every cliff decal of a level in draw order: [{ kind, x, y }] in game px, keeping only those that reach the
+// place's picture. The bake's one entry.
 export function cliff_decals(ir, A, rules) {
   const items = cliff_pieces(ir, A, rules), P = rules.P, W = ir.w * P.cell, H = ir.h * P.cell, out = [];
   sort_pieces(items);

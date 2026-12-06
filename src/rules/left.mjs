@@ -1,8 +1,8 @@
 // What is left to take in sight, by kind: the pods lying in the place, what pushed slabs left on their old tiles, the fruit of the bushes
-// and the fruit on the ground, and (for the Call's list only) slabs not yet pushed. As the reference's leftItemsAll / barItems / callExtras
-// (index.html, commit f901589): an item counts when its tile is lifted and ground to reach it lies beside it. For each kind the count and
-// the way to the nearest one; for the bottom line, the one nearest of all and how many there are. The caller owns the record; nothing in
-// the game changes.
+// and the fruit on the ground, and (for the Call's list only) slabs not yet pushed. As the reference's leftItemsAll / barItems /
+// callExtras (index.html, commit f901589): an item counts when its tile is lifted and ground to reach it lies beside it. For each kind
+// the count and the way to the nearest one; for the bottom line, the one nearest of all and how many there are. The caller owns the
+// record; nothing in the game changes.
 import {
   FEAT_BUSH, WAY_CLOSE,
 } from '../data/walk.mjs';
@@ -58,17 +58,17 @@ export function left_total(out) {
   return total;
 }
 
-// What kind of left-to-take place s of feat kind k is, 0 for nothing: LEFT_CHARGE or LEFT_WARM for a stone, LEFT_DEW for a cup, LEFT_STRIKE
-// for a mark.
+// What kind of left-to-take place s of feat kind k is, 0 for nothing: LEFT_CHARGE or LEFT_WARM for a stone, LEFT_DEW for
+// a cup, LEFT_STRIKE for a mark.
 function piece_left_kind(game, lv, k, feature) {
   if (k === FEAT_STONE) return stones_left(game, lv, feature);
   if (k === FEAT_CUP) return cups_left(game, lv, feature) !== 0 ? LEFT_DEW : 0;
   return marks_left(game, lv, feature) !== 0 ? LEFT_STRIKE : 0;
 }
 
-// The kind of the thing to take (stone, cup or mark) at place s of the level's list, counted when its tile is lifted and ground to reach it
-// lies beside it (the reference's `see`); the modules of the stone family say whether there is anything to take (each answers nothing until
-// it is built).
+// The kind of the thing to take (stone, cup or mark) at place s of the level's list, counted when its tile is lifted and ground to
+// reach it lies beside it (the reference's `see`); the modules of the stone family say whether there is anything to take (each
+// answers nothing until it is built).
 function left_piece(game, lv, out, feature) {
   const k = lv.feat_kind[feature];
   if (k !== FEAT_STONE && k !== FEAT_CUP && k !== FEAT_MARK) return;
@@ -89,8 +89,8 @@ function left_tufts(game, lv, out) {
   }
 }
 
-// The Call's message carries the way to each kind's nearest and each kind's count, one digit a kind, kind 0 the lowest (the bases and what
-// is told at most: data/hold.mjs).
+// The Call's message carries the way to each kind's nearest and each kind's count, one digit a kind, kind 0 the lowest (the bases and
+// what is told at most: data/hold.mjs).
 export function left_pack_ways(out) {
   let sum = 0;
   for (let k = LEFT_KINDS - 1; k >= 0; k--) sum = sum * LEFT_WAY_BASE + out.way[k];

@@ -38,8 +38,8 @@ function candidates(S, r, W, H, lk, noRaise, x, y) {
   }
 }
 
-// A lip with a raised tile too near below it (a short foot): the low tiles between are S.fill[0 .. S.fn), the raised tile is S.near (-1
-// when none).
+// A lip with a raised tile too near below it (a short foot): the low tiles between are S.fill[0 .. S.fn), the raised
+// tile is S.near (-1 when none).
 function foot_fill(S, r, W, fr, x, y) {
   S.fn = 0;
   S.near = -1;
@@ -52,8 +52,8 @@ function foot_fill(S, r, W, fr, x, y) {
   }
 }
 
-// The set S.tset[0 .. n) flipped and counted in the box bx, then put back; the best set so far is kept in S.pick. Returns whether the box
-// fails nothing.
+// The set S.tset[0 .. n) flipped and counted in the box bx, then put back; the best set so far is kept in S.pick.
+// Returns whether the box fails nothing.
 function try_set(S, r, W, H, fr, n) {
   const bx = S.bx6;
   for (let k = 0; k < n; k++) r[S.tset[k]] ^= 1;

@@ -9,8 +9,8 @@ export const SEC_COLOUR = Uint8Array.of(17, 16, 15, 46, 10, 22);
 // The colour of the deep sea (a block whose class has the deep bit).
 export const SEC_SEA = 21;
 
-// The level tint's step of each colour a block can hold (the page's TINT): a raised block takes it. Water is never raised, so its entry is
-// never read.
+// The level tint's step of each colour a block can hold (the page's TINT): a raised block takes it. Water is never raised,
+// so its entry is never read.
 export const SEC_TINT = new Uint8Array(48);
 SEC_TINT[17] = 18;
 SEC_TINT[16] = 17;

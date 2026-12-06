@@ -4,7 +4,7 @@
 // newWorld: id, kind, cell, in a cave, bold in hundredths, s,
 // young). The land, the island and the water of a cell are in realm.json already. One file a
 // seed: baked/land/<version>/seeds/<seed>/roam.json.
-// Where each key comes from (rewrite-land-page-1-3): `edge` and `gate` are the home region's record (land_region: G.edge, G.gate); `cr` is
+// Where each key comes from: `edge` and `gate` are the home region's record (land_region: G.edge, G.gate); `cr` is
 // land_life (src/land/life.mjs: genLife5 on the home
 // region with the realm seed itself, the home kinds at the newest kind version, as the page's newWorld calls it) with the
 // fields it does not carry made by the formulas of

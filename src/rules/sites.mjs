@@ -14,8 +14,8 @@ import { sites_new } from '../state/sites.mjs';
 
 const REED_CLOSE = 3;   // a prop's reed site is dropped when another reed site is within 3 tiles
 
-// Scratch, fixed in size as C statics would be (a place is at most PLACE_MAX_W x PLACE_MAX_H); each is made, used and left behind
-// within one call.
+// Scratch, fixed in size as C statics would be (a place is at most PLACE_MAX_W x PLACE_MAX_H); each is made, used
+// and left behind within one call.
 const PLACE_N = PLACE_MAX_W * PLACE_MAX_H;
 const QUEUE = new Int16Array(PLACE_N);   // the walks' queue of tiles
 const REACHED = new Uint8Array(PLACE_N);   // sites_walkable: ground walked from the ways in
@@ -223,8 +223,8 @@ export function sites_rim_refuses(lv, fx, fy, tx, ty) {
 const FIELD_DX = [0, 0, -1, 1];   // up, down, left, right, the reference's DIRS order
 const FIELD_DY = [-1, 1, 0, 0];
 
-// Whether the walk may step from the queued tile (`from`, an index into the grid) in direction `dir`: onto a tile of the place not yet
-// walked, one that can be stood on, with no rim line between, not solid and not shut.
+// Whether the walk may go from the queued tile (`from`, an index into the grid) in direction `dir`: onto a tile of the place that the
+// walk has not reached, one that can be stood on, with no rim line between, not solid and not shut.
 function field_steps(lv, distance, shut, from, dir) {
   const width = lv.grid.w;
   const cx = from % width;

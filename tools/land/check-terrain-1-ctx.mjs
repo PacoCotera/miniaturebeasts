@@ -1,4 +1,4 @@
-// The terrain checker's context parts (rewrite-land-terrain-1): the cell arrays and the noise fields of contextOf(seed), chunk,
+// The terrain checker's context parts: the cell arrays and the noise fields of contextOf(seed), chunk,
 // stairsInfo, trailsOf, portOff, portTiles and coastEdges, each of the
 // reference beside the port's by bits.
 import { RW, RH, NR } from '../../src/land/realm-k.mjs';

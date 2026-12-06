@@ -1,7 +1,7 @@
 // The realm's water bodies and streams (reference gen7/features.mjs waterOf), read off the land, the flow and the level.
 // A body is a run of cells in one shared array (start and count); a stream is the same; a Set of cells is a byte a cell.
-// J holds: land, coast, wkind, ford, acc, down (arrays a cell); the level is passed on its own because the cuts step asks with its
-// working copy.
+// J holds: land, coast, wkind, ford, acc, down (arrays a cell); the level is passed on its own because the cuts
+// step asks with its working copy.
 import { P, WATER, SIZE, SOURCE_ROUNDS, KIND_RIVER, KIND_LAKE, KIND_POND, DROP_NONE } from './features-k.mjs';
 import { MOUTH_END, MOUTH_COAST, MOUTH_BODY, MOUTH_WATER, MOUTH_STREAM } from './features-k.mjs';
 import { nb_at } from './features-grid.mjs';

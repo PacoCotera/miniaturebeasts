@@ -282,8 +282,8 @@ function scree_cands(G, seed, W) {
   }
 }
 
-// softGround(G, seed): wade (a byte a cell) and scree (a byte an edge), the first few candidates of the order. biome is a code of
-// biome.mjs.
+// softGround(G, seed): wade (a byte a cell) and scree (a byte an edge), the first few candidates of the order.
+// biome is a code of biome.mjs.
 export function soft_ground(G, seed, biome, W, wade, scree) {
   const wet = biome === BIOME_MARSH || biome === BIOME_MERES;
   const high = biome === BIOME_FELLS || biome === BIOME_TARNS;

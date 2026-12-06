@@ -38,8 +38,8 @@ function table_set(table, values) {
 table_set(LAND_GRASS_FAMILY, [TV_GRASS, TV_LITTER, TV_DRY, TV_TURF]);
 table_set(LAND_VALUES_CLIFF, [TV_CLIFF]);
 
-// KEEP as value, rank pairs of the reference's table: { 8: 10, 2: 9, 9: 7, 5: 6, 15: 6, 11: 5, 3: 4, 14: 4, 10: 3, 12: 2, 13: 2, 6: 0,
-// 20: 8, 21: 11 }.
+// KEEP as value, rank pairs of the reference's table: { 8: 10, 2: 9, 9: 7, 5: 6, 15: 6, 11: 5, 3: 4, 14: 4, 10: 3, 12: 2, 13: 2, 6:
+// 0, 20: 8, 21: 11 }.
 const KEEP_PAIRS = [8, 10, 2, 9, 9, 7, 5, 6, 15, 6, 11, 5, 3, 4, 14, 4, 10, 3, 12, 2, 13, 2, 6, 0, 20, 8, 21, 11];
 for (let i = 0; i < KEEP_PAIRS.length; i += 2) LAND_KEEP[KEEP_PAIRS[i]] = KEEP_PAIRS[i + 1];
 
@@ -93,9 +93,8 @@ function mask_count(mask) {
 }
 
 // The land rule's two shapes of a tile in no 2 x 2 block of its own, in a grid t of row length W (k has its four neighbours): a
-// diagonal step, and the one-tile grass buffer
-// (grass joined to grass on a side, with two terrains among its eight neighbours that are no pair of each other). The reference's
-// lonePlainAt.
+// diagonal step, and the one-tile grass buffer (grass joined to grass on a side, with two terrains among its eight neighbours that are
+// no pair of each other). The reference's lonePlainAt.
 export function land_lone_plain(t, W, k) {
   const v = t[k];
   const l = t[k - 1] === v;
@@ -116,8 +115,8 @@ export function land_lone_plain(t, W, k) {
   return !mask_pairs_ok(around & ~(1 << v));
 }
 
-// The terrains of one 2 x 2 block (the first n bytes of values, repeats allowed): at most three distinct, every two a legal pair. The
-// reference's blockOk.
+// The terrains of one 2 x 2 block (the first n bytes of values, repeats allowed): at most three distinct, every two
+// a legal pair. The reference's blockOk.
 export function land_block_ok(values, n) {
   let mask = 0;
   for (let i = 0; i < n; i++) mask |= 1 << values[i];

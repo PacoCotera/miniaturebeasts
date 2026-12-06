@@ -27,8 +27,8 @@ function gate_refuses(v, gx, gy) {
   return v === TV_CLIFF || v === TV_DEEP || land_inland(gx, gy) < COAST_REACH;
 }
 
-// Lays `ground` on the tile and marks it as a gate tile; false where the tile is outside the window or refused. Water that a stream
-// drew becomes ford.
+// Lays `ground` on the tile and marks it as a gate tile; false where the tile is outside the window or refused. Water
+// that a stream drew becomes ford.
 export function gate_put(K, gx, gy, ground) {
   const x = gx - K.gx0;
   const y = gy - K.gy0;

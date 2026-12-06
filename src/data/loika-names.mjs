@@ -9,8 +9,8 @@ export const LOIKA_NAMES = [
   'Reed', 'Sorrel', 'Tansy', 'Wren', 'Plover', 'Pollen', 'Flint',
 ];
 
-// The name of a number (1 for the first), or 'a Loika' for 0: the words read her so until she is met (the reference's nameNow is undefined
-// before first sight).
+// The name of a number (1 for the first), or 'a Loika' for 0: the words read her so until she is met (the reference's
+// nameNow is undefined before first sight).
 export function loika_name_of(no) {
   return no > 0 && no <= LOIKA_NAME_COUNT ? LOIKA_NAMES[no - 1] : 'a Loika';
 }

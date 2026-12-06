@@ -6,8 +6,8 @@
 //                                          is at least two off
 //   find_take(S, F, kind, tag, near)       takes a find of the kind from its pool: near is a herd's index (the nearest tile within 8
 //                                          steps of its tile), -1 for none; answers the find's index, -1 when the pool has no tile for it
-//   find_near_tile(S, F, hd)               a pod on the nearest free tile (within three rings) of the herd hd, which no pool holds: its
-//                                          index, or -1
+//   find_near_tile(S, F, hd)               a pod on the nearest free tile (within three rings) of the herd hd, which no pool holds:
+//                                          its index, or -1.
 import { ground_free, pool_remove_at_xy } from './hold-ground.mjs';
 import { FIND_POD, FIND_WORDS, FIND_CAP } from './hold-k.mjs';
 import { hold_roulette, hold_u_sss } from './hold-hash.mjs';

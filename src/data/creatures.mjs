@@ -48,15 +48,15 @@ export const SHORE_EVERY = 5;
 // Plain land: a spare site every third tile.
 export const LAND_STEP = 3;
 
-// The doings of a wild Loika, in whole percent (the frame's pools: species-S01.json). Two copies of each, drawn from the realm's seed
-// and her id.
+// The doings of a wild Loika, in whole percent (the frame's pools: species-S01.json). Two copies of each, drawn from
+// the realm's seed and her id.
 export const DOING_COPIES = 2;
 export const DRIVE_LOW = 60;
 export const DRIVE_HIGH = 140;
 export const EFF_LOW = 60;
 export const EFF_HIGH = 100;
-// A copy of the attitude gene is curious when its draw is under 0.6325 / (0.3675 + 0.6325) of 2^32; the draw is under a half for the low
-// drive and the low efficiency.
+// A copy of the attitude gene is curious when its draw is under 0.6325 / (0.3675 + 0.6325) of 2^32; the draw is under a half for the
+// low drive and the low efficiency.
 export const CURIOUS_BELOW = 2716566815;
 export const HALF_DRAW = 2147483648;
 export const WARY_AT = 50;      // wary >= 50 percent: a curious pair is bold (0), one copy 50, a content pair 100
@@ -76,8 +76,8 @@ export const RT_AFTERNOON = 3;
 export const RT_DUSK = 4;
 export const RT_DUSK2 = 5;
 export const RT_NIGHT = 6;
-// The part of day a creature's target is made for (cr_go_part) while the target is her bolt's: the stand of her next haunt (made at the
-// bolt).
+// The part of day a creature's target is made for (cr_go_part) while the target is her bolt's: the stand of her
+// next haunt (made at the bolt).
 export const GO_BOLT = -2;
 export const ROUTINE_EARLY = [SLOT_WATER, SLOT_GRASS, SLOT_THIRD, SLOT_GRASS, SLOT_BED, SLOT_BED, SLOT_BED];
 export const ROUTINE_LATE = [SLOT_BED, SLOT_WATER, SLOT_BED, SLOT_THIRD, SLOT_WATER, SLOT_BED, SLOT_BED];
@@ -88,7 +88,7 @@ export const HELD_GREEDY = 3;
 
 // The ring round a haunt a stand is looked for in, when the haunt's own tile is taken.
 export const STAND_RING = 3;
-// Walking-distance fields kept for the next step; the cache is dropped whole when full (the reference's).
+// Walking-distance fields cached for the next move; the cache is dropped whole when full (the reference's).
 export const FIELD_CACHE_MAX = 40;
 // A tile as one number: y * TILE_KEY + x (a place is at most 28 wide).
 export const TILE_KEY = 64;
@@ -104,8 +104,8 @@ export const T_BANK = 21;
 export const T_WATER_K = 5;
 export const T_DEEP_K = 13;
 
-// A wild creature's pictures: 32 x 32 frames and a 12 x 12 mini; a frame is drawn on the tile as the pawn is (centred, its feet on
-// the tile's foot).
+// A wild creature's pictures: 32 x 32 frames and a 12 x 12 mini; a frame is drawn on the tile as the pawn is (centred,
+// its feet on the tile's foot).
 export const CREATURE_SIZE = 32;
 export const CREATURE_MINI_SIZE = 12;
 export const CREATURE_SORT = 4;   // a creature is sorted by its tile's top plus 4 (the pawn's is 5)
@@ -143,8 +143,8 @@ export const ST_WORDS = [
   'idle', 'alert', 'watch', 'flee', 'approach', 'hab', 'shelter', 'eat', 'dive', 'hidden', 'seek', 'full', 'huddle', 'shake', 'curl',
   'glow',
 ];
-// 1 for the states that show a tell or play a habit: a hold ends when the set of creatures in them changes (the reference's TELLING: shake,
-// glow, full, curl and hab).
+// 1 for the states that show a tell or play a habit: a hold ends when the set of creatures in them changes (the reference's TELLING:
+// shake, glow, full, curl and hab).
 export const ST_TELLS = Uint8Array.from([0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 1, 1]);
 
 // How a creature meets him (the reference's creatureTick), in whole hundredths of a creature's bold and in tiles and actions.

@@ -116,8 +116,8 @@ function shape_receivers(ws, W, H) {
   }
 }
 
-// The catchment of every cell into acc[0..n-1]: the cells outlets first reversed, each adds its own wet to itself and its total to its
-// receiver.
+// The catchment of every cell into acc[0..n-1]: the cells outlets first reversed, each adds its own wet to itself
+// and its total to its receiver.
 export function shape_accumulate(order, down, wet, n, acc) {
   acc.fill(0, 0, n);
   for (let k = n - 1; k >= 0; k--) {
@@ -251,8 +251,8 @@ export function shape_grid_at(g, W, H, X, Y) {
 
 // ---- ranges as spines with spurs ----
 
-// The 4-connected group of cells from s that are SPINE_LIFT or more over e0 and not avoided, into ws.cells in the reference's queue
-// order; answers the count.
+// The 4-connected group of cells from s that are SPINE_LIFT or more over e0 and not avoided, into ws.cells in the
+// reference's queue order; answers the count.
 function spine_group(ws, E, e0, avoid, s, W, H) {
   const cells = ws.cells;
   const seen = ws.seen;

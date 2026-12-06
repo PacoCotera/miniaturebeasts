@@ -3,8 +3,8 @@
 // place and its neighbour answer the same for a tile they share.
 //   land_raised_grid(context, cell_x, cell_y, out)   the byte of each tile of the cell (cell_x, cell_y): 1 on raised land, where a walk
 //                                        lifts the veil six tiles round, not four; into out (CW x CH bytes, in rows of CW)
-//   land_coast_water(context, cell_x, cell_y, x, y)   1 when the tile (x, y) of the cell is water within the coast band: the coast's
-//                                        wide water, no way across
+//   land_coast_water(context, cell_x, cell_y, x, y)   1 when the tile (x, y) of the cell is water within the coast band:
+//                                        the coast's wide water, no way across.
 import { CW, CH } from './levels-k.mjs';
 import { land_raised } from './levels-cell.mjs';
 import { land_inland } from './levels-coast.mjs';

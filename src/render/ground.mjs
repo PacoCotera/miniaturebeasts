@@ -51,16 +51,16 @@ export function decal_dropped(lv, set, kind, x, y) {
   return decal_on_mark(lv, tx, ty);
 }
 
-// Whether any of the decal's picture (sprite spr, anchored at the decal at pixel (x, y)) lies inside the view whose corner is
-// (cam_x, cam_y).
+// Whether any of the decal's picture (sprite spr, anchored at the decal at pixel (x, y)) lies inside the
+// view whose corner is (cam_x, cam_y).
 function decal_in_view(spr, x, y, cam_x, cam_y) {
   const left = x - spr.ax;
   const top = y - spr.ay;
   return left < cam_x + VIEW_W && top < cam_y + VIEW_H && left + spr.w > cam_x && top + spr.h > cam_y;
 }
 
-// Each ground layer's tiles that touch the view, laid half a tile up and left of their grid point. place: a place record
-// (store/place.mjs); set: from tiles_load.
+// Each ground layer's tiles that touch the view, laid half a tile up and left of their grid point. place: a
+// place record (store/place.mjs); set: from tiles_load.
 function tiles_lay(port, place, set) {
   const pic_w = place.w + 2 * place.apron;
   const pic_h = place.h + 2 * place.apron;

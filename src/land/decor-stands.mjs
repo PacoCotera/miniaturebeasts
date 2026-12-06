@@ -31,16 +31,16 @@ function member_stand(D, fi, x, y) {
   return plain_of(D, x, y) && !near9(D, x, y, 1) && !near9(D, x, y, 2) && !way_zone(D, x, y) && !hollow_near(D, x, y, fi === FAM_TREES);
 }
 
-// May a member of the family stand on the tile? useMask: the places' rings count (a cluster made without them is the count a ring took
-// from).
+// May a member of the family stand on the tile? useMask: the places' rings count (a cluster made without them is
+// the count a ring took from).
 export function stands(D, fi, x, y, useMask) {
   if (!in_map(D.L, x, y) || is_foot(D, x, y)) return false;
   if (useMask && masked_off(D, fi, x, y)) return false;
   return fi === FAM_SWEEPS ? sweeps_stand(D, x, y) : member_stand(D, fi, x, y);
 }
 
-// Does a ring the places keep clear lie within the reach of this seed's cluster (and the DISP tiles a displaced member may stand beyond
-// it)?
+// Does a ring the places keep clear lie within the reach of this seed's cluster (and the DISP tiles a
+// displaced member may stand beyond it)?
 export function masked_near(D, s) {
   const R = Math.ceil(s.rmax + DISP);
   for (let y = s.y - R; y <= s.y + R; y++) for (let x = s.x - R; x <= s.x + R; x++) if (in_map(D.L, x, y) &&

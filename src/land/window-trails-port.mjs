@@ -46,8 +46,8 @@ function pair_refused(C, win, mode, s) {
   return tile_refused(win, mode, fx, fy);
 }
 
-// 1 when every tile the mode asks of the slide s is free: mode 1 the pairs at s, s - 1, s + 1 and s + 2, mode 2 those at s and s + 1, the
-// rest the pair alone.
+// 1 when every tile the mode asks of the slide s is free: mode 1 the pairs at s, s - 1, s + 1 and s + 2, mode 2 those at s and s +
+// 1, the rest the pair alone.
 function slide_free(C, win, mode, s) {
   if (mode !== 1 && mode !== 2) return !pair_refused(C, win, mode, s);
   const ks = mode === 1 ? PAIR_K1 : PAIR_K2;
@@ -63,8 +63,8 @@ function port_at_slide(C, win, s) {
   tr.py = win.pt[1];
 }
 
-// Slide along the whole edge (+1, -1, +2, ...) to the first pair of tiles open on both sides (the same test from either place); else to the
-// first pair that only walks.
+// Slide along the whole edge (+1, -1, +2, ...) to the first pair of tiles open on both sides (the same test from either place); else to
+// the first pair that only walks.
 function anchor_slide(C, win) {
   for (let mode = -1; mode < 4; mode++) {
     const s = slide_find(C, win, mode);
@@ -190,16 +190,16 @@ function anchor_bank(C, win, e) {
 
 // ---- the stairs ----
 
-// The last stair of the realm whose A cell is (ax, ay) and whose edge is south (1) or east (0): the reference keeps them in a map by that
-// key, the last set stays.
+// The last stair of the realm whose A cell is (ax, ay) and whose edge is south (1) or east (0): the reference keeps them in a map by
+// that key, the last set stays.
 function stair_find(C, ax, ay, south) {
   let found = -1;
   for (let i = 0; i < C.st_n; i++) if (C.st_ax[i] === ax && C.st_ay[i] === ay && C.st_south[i] === south) found = i;
   return found;
 }
 
-// This cell is the stair's high side: the trail meets the way up's top, 3 rows above its lip (a raised top: the path is laid on it by the
-// tops).
+// This cell is the stair's high side: the trail meets the way up's top, 3 rows above its lip (a raised top: the path is
+// laid on it by the tops).
 function anchor_high(C, win) {
   const tr = win.tr;
   const i = tr.cx === tr.nx && tr.cy < tr.ny ? stair_find(C, tr.cx, tr.cy, 1) : -1;
@@ -210,8 +210,8 @@ function anchor_high(C, win) {
   return true;
 }
 
-// This cell is a stair's low side: the trail meets the way up's foot (and its stem from the cut, where the foot lies 3 rows under it), else
-// the port.
+// This cell is a stair's low side: the trail meets the way up's foot (and its stem from the cut, where the foot lies 3
+// rows under it), else the port.
 function anchor_low(C, win) {
   const tr = win.tr;
   const vertical = tr.cx === tr.nx;

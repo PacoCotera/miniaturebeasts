@@ -1,10 +1,10 @@
-// The Probe goes dark (weather part 3, second half): the last plate is gone, so where he stands the pods in the case fall, the
+// The Probe goes dark (weather, docs/weather.md): the last plate is gone, so where he stands the pods in the case fall, the
 // supplies and the fruit in the hand are lost, the place gets its skull, and from then on
 // what needs the Probe is refused until he is back at the flag (End is then the break's card) or the cradle mends it. The
 // reference's goDark, dropPods, darkRefuse and clearSkull (index.html f901589
 // :3854-3879, :2454, :1336, :8194). Writes only through state/; events out: EV_DARK, EV_DARK_REFUSED; its notes join the press's.
-// dark_check    the last step of an action, after the stray's roll (rules/map.mjs, rules/press.mjs, a crossing in
-// rules/expedition.mjs): no plates left and not yet dark goes dark.
+// dark_check    the last check of an action, after the stray's roll (rules/map.mjs, rules/press.mjs, a crossing in
+// rules/expedition.mjs): no plates left and still lit goes dark.
 //   dark_open     a save that opens on an expedition with no plates goes dark as it opens (rules/resume.mjs).
 // dark_refused  where a press is handed to its rule (rules/press.mjs, rules/expedition.mjs): the one table (data/dark.mjs) says
 // whether a dark Probe refuses it; the answer says so and spends nothing.
@@ -138,8 +138,8 @@ export function dark_refuses(game, action, check) {
   return check >= 0 && DARK_REFUSES_CHECK[check] !== 0 ? 1 : 0;
 }
 
-// The refusal (darkRefuse): the pawn bumps, the box says the Probe is dark, nothing is spent. The press counts, as any press
-// that says something.
+// The refusal (darkRefuse): the pawn bumps, the box says the Probe is dark, nothing is spent. The press counts,
+// as any press that says something.
 export function dark_refuse(game, on_map) {
   game_events_clear(game);
   game_msg_clear(game);
@@ -148,8 +148,8 @@ export function dark_refuse(game, on_map) {
   say(game, MSG_DARK_REFUSE, NOTE_PRI_DAY, on_map);
 }
 
-// He came down into the place of game.cell: if it holds the skull, the skull is cleared and the box says the pods lie here (clearSkull
-// :2454).
+// He came down into the place of game.cell: if it holds the skull, the skull is cleared and the box says
+// the pods lie here (clearSkull :2454).
 export function dark_arrive(game) {
   if (game.cell < 0 || game.cell >= MAP_CELLS || strike_skull_at(game.strike, game.cell) === 0) return;
   strike_skull_clear(game.strike, game.cell);

@@ -1,4 +1,4 @@
-// The terrain checker's ground and shore parts (rewrite-land-terrain-1): recipeAt, shoreValue and sandWidth of the reference beside
+// The terrain checker's ground and shore parts: recipeAt, shoreValue and sandWidth of the reference beside
 // land_recipe_at, land_shore_value and land_sand_width on
 // 50,000 seeded tiles a seed. Half of the tiles lie near a slot's edge (the recipe's blends), a quarter near the realm's border (the
 // coast), a quarter beside wide water (the shores).

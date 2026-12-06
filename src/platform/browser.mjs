@@ -10,8 +10,8 @@ export async function platform_load() {
   return module;
 }
 
-// The view picture the module holds: its descriptor handle, its view_w x view_h palette numbers and the 256-entry palette (blue,
-// green, red, alpha).
+// The view picture the module holds: its descriptor handle, its view_w x view_h palette numbers and the
+// 256-entry palette (blue, green, red, alpha).
 export function platform_view(module, view_w, view_h) {
   const heap = module.HEAPU8.buffer;
   return {
@@ -32,17 +32,17 @@ export function platform_view_palette(palette, rgb) {
   }
 }
 
-// A picture of 32-bit pixels (blue, green, red, alpha a byte each) put in the module's memory and made an LVGL image descriptor by
-// the module's own plat_image_make, for the screens to show: returns the descriptor's handle. The pixels and the descriptor live as
-// long as the page.
+// A picture of 32-bit pixels (blue, green, red, alpha a byte each) put in the module's memory and made an LVGL image descriptor
+// by the module's own plat_image_make, for the screens to show: returns the descriptor's handle. The pixels and the descriptor
+// live as long as the page.
 export function platform_image(module, width, height, bgra) {
   const data = module._malloc(bgra.length);
   module.HEAPU8.set(bgra, data);
   return module._plat_image_make(width, height, data);
 }
 
-// The reply to a request. A request that fails says so in the reference's words and names the file ("Failed to fetch meadow.json"), the
-// failure screen's detail line.
+// The reply to a request. A request that fails says so in the reference's words and names the file ("Failed to fetch
+// meadow.json"), the failure screen's detail line.
 async function reply_get(url) {
   const file = url.slice(url.lastIndexOf('/') + 1);
   let reply = null;
@@ -203,8 +203,8 @@ export function platform_keys_gate(gate) {
   keys_gate = gate;
 }
 
-// A keyboard key: its name in the game, or undefined (a key the game does not use, or one held with Ctrl, Meta or Alt, or the Companion
-// not in view).
+// A keyboard key: its name in the game, or undefined (a key the game does not use, or one held with Ctrl, Meta or Alt,
+// or the Companion not in view).
 function key_name(event) {
   return event.ctrlKey || event.metaKey || event.altKey || keys_gate() === 0 ? undefined : NAME_OF_KEY[event.key];
 }
@@ -264,8 +264,8 @@ export function platform_reduced_motion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0;
 }
 
-// The wall clock in milliseconds (a crate's time of sealing for the Station's save), and a random number from 0 up to 1 (the
-// Companion's id, made once).
+// The wall clock in milliseconds (a crate's time of sealing for the Station's save), and a random number from 0 up to
+// 1 (the Companion's id, made once).
 export function platform_wall() {
   return Date.now();
 }
@@ -274,8 +274,8 @@ export function platform_random() {
   return Math.random();
 }
 
-// An element of the page by its id (the screen's canvas, the pad, the Station's frame): the handle the platform_* functions and the
-// page's bars take.
+// An element of the page by its id (the screen's canvas, the pad, the Station's frame): the handle the platform_*
+// functions and the page's bars take.
 export function platform_element(id) {
   return document.getElementById(id);
 }

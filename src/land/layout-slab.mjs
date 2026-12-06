@@ -1,7 +1,7 @@
 // The layout's slab (reference: gen7/adapt7.mjs, the slab block): about one place in five lays one pushable slab (feat kind 's'), under the
 // old rule: a free tile beyond, a tile to stand on, water or cliff on at most one side.
 // What lies under is seeded by the land and never empty: a pod about one time in three, else a material (Essence) or a find (Data).
-// The sort of the candidates is a stable insertion sort of this file (rewrite-land-num-1's num_sort had not landed): the reference's sort
+// The sort of the candidates is a stable insertion sort of this file: the reference's sort
 // is stable, so equal scores keep the scan order.
 import { dice_draw_isi, dice_draw_isiii } from '../rules/dice.mjs';
 import { LAND_W, LAND_H, LAND_NP, T_BLOCK, T_WATER, T_DEEP, T_CLIFF, T_CWALL, T_ISLE, T_WADE, T_STEP, SLAB_EVERY } from './layout-k.mjs';

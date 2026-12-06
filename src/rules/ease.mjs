@@ -134,8 +134,7 @@ export function ease_los(ax, ay, bx, by) {
   return 1;
 }
 
-// Does the ear hear a step at (x, y)? Round, like the drawn carry ring: within the carry's radius from the tile's centre,
-// and in sight.
+// Does the ear hear a step at (x, y)? Round, like the drawn carry ring: within the carry's radius from the tile's centre, and in sight.
 export function ease_heard(ear, x, y, gait) {
   const carry = ease_carry(ear, x, y, gait);
   const dx = x - ear.x;
@@ -160,9 +159,8 @@ export function ease_stay_left(game, i, px, py) {
 const NEXT = { e: 0, q: 0, ev: 0 };
 
 // One light goes by for her: `heard` is a heard step (or the stay running out). Two quiet actions in a row lower ears up to grazing, three
-// lower watching to ears up; a first heard step is watching, a second is a
-// bolt. `asleep` (curled at her bed, grazing): the first heard step only stirs her (ears up); after that she is heard as awake. Returns
-// what happened (EV_*).
+// lower watching to ears up; a first heard step is watching, a second is a bolt. `asleep` (curled at her bed, grazing): the first heard
+// step only stirs her (ears up); after that she is heard as awake. Returns what happened (EV_*).
 export function ease_tick(game, i, heard, asleep) {
   const pl = game_here(game);
   NEXT.e = pl.cr_ease[i];
@@ -198,8 +196,8 @@ function next_quiet() {
   NEXT.ev = EASE_EV_SETTLED;
 }
 
-// The stay: each light he ends within 2 tiles adds one; beyond 2 tiles it is reset; past the stay it is a heard step. Returns 1 when the
-// stay runs out.
+// The stay: each light he ends within 2 tiles adds one; beyond 2 tiles it is reset; past the stay it is a heard step. Returns
+// 1 when the stay runs out.
 function stay_tick(game, i, px, py) {
   const pl = game_here(game);
   if (pl.cr_ease[i] >= EASE_GONE) return 0;

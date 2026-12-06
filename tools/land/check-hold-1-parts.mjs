@@ -1,4 +1,4 @@
-// The table of the parts the hold-1 checker runs (rewrite-land-hold-1-3). A part is { name, run(E, ref, seed, cells) }: it answers null
+// The table of the parts the hold-1 checker runs. A part is { name, run(E, ref, seed, cells) }: it answers null
 // when equal, else { key, index } of the first difference (tools/land/ref.mjs); `cells` are the cells [X, Y] the checker picked, E the
 // port's environment (check-hold-1-env.mjs), ref the reference's modules.
 import { check_openings } from './check-hold-1-open.mjs';

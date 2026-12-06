@@ -1,7 +1,6 @@
-// The parts of the terrain-3 checker (rewrite-land-terrain-3-3): the reference's modules opened from LAND_REF, and the table of the
-// parts the checker runs. A part is { name, run(env, ref, seed, cells) } and answers null when equal, else { key, index } of the first
-// difference (tools/land/ref.mjs); `cells` are the cells [slot_x, slot_y] of the seed the checker picked, `env` the port's
-// environment (context, window, records, times).
+// The parts of the terrain-3 checker: the reference's modules opened from LAND_REF, and the table of the parts the checker runs. A part is
+// { name, run(env, ref, seed, cells) } and answers null when equal, else { key, index } of the first difference (tools/land/ref.mjs);
+// `cells` are the cells [slot_x, slot_y] of the seed the checker picked, `env` the port's environment (context, window, records, times).
 import { pathToFileURL } from 'node:url';
 import { ref_root } from './ref.mjs';
 import { land_of_new } from '../../src/land/world-read.mjs';

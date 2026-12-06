@@ -73,8 +73,8 @@ function inner(win, k) {
   return x >= 1 && y >= 1 && x < win.W - 1 && y < win.H - 1;
 }
 
-// The wet tiles beside k are one run round it (k drying cuts nothing): the 8 tiles round k, clockwise from the north, in runs of wet tiles
-// that have an orthogonal tile.
+// The wet tiles beside k are one run round it (k drying cuts nothing): the 8 tiles round k, clockwise from the north, in runs of wet
+// tiles that have an orthogonal tile.
 function joined(win, k) {
   let runs = 0;
   let all = true;

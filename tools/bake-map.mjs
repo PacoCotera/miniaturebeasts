@@ -25,8 +25,8 @@ const ROOT = new URL('..', import.meta.url).pathname;
 const BAKED = process.env.MB_LAND_ROOT || join(ROOT, 'baked');
 const PIC_W = MAPFILE_TILES_W * MAPFILE_TILE_PX;
 const PIC_H = MAPFILE_TILES_H * MAPFILE_TILE_PX;
-// the drawer's piece is VIEW_W x VIEW_H pixels; a piece of whole tiles that fits is 8 across and 11 down, so each of the three levels'
-// blocks lies inside one piece
+// the drawer's piece is VIEW_W x VIEW_H pixels; a piece of whole tiles that fits is 8 across and 11 down, so each of the three
+// levels' blocks lies inside one piece
 const CHUNK_TILES_W = 8;
 const CHUNK_TILES_H = 11;
 const all_lifted = () => 1;

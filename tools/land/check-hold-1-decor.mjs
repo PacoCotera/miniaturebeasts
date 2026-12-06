@@ -1,4 +1,4 @@
-// The decor part of the hold-1 checker (rewrite-land-hold-1-3): the port's decor made on the port's own land record (whose mask reader is
+// The decor part of the hold-1 checker: the port's decor made on the port's own land record (whose mask reader is
 // now the port's plan), against the reference's decorOf(seed): the four lists of a cell (props, decals, reed banks, reed clumps) on the
 // rectangles check-decor.mjs's cell_diff uses, 40 cells a seed, every list whole and in order.
 import { cell_diff, cells_of, work_lists } from './check-decor.mjs';

@@ -1,6 +1,6 @@
-// The files part of the page checker (rewrite-land-page-1-3): realm.json, creatures.json and roam.json of a seed made by the baker
+// The files part of the page checker: realm.json, creatures.json and roam.json of a seed made by the baker
 // (parity/bake-realm.mjs, tools/bake-creatures.mjs,
-// tools/bake-roam.mjs) into /tmp/rewrite-land-page-1-3/<seed>/, against the files of the land folder baked/land/<version>/seeds/<seed>/,
+// tools/bake-roam.mjs) into PAGE_OUT/<seed>/, against the files of the land folder baked/land/<version>/seeds/<seed>/,
 // byte for byte. A difference answers the file, the
 // key and the first index.
 // The page's answers (reach, named, range and the sides of each cell) are read from the reference's page, as the baker reads them behind

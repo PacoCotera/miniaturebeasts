@@ -129,8 +129,8 @@ function peek_redraw() {
   screen_peek(status);
 }
 
-// The walk or the map in the view, with the screen's words. The map is the start map and the reach view before a place, and the menu's Map
-// over a place.
+// The walk or the map in the view, with the screen's words. The map is the start map and the reach view before a place, and
+// the menu's Map over a place.
 function world_redraw() {
   const over = screen_up();
   goal_fill_name(status, loaded, play.game);
@@ -254,10 +254,10 @@ function land_resume(key) {
   view_redraw();
 }
 
-// A step of an arrow, the press (mode 0, drawn creeping) or one of its repeats (mode 1, drawn standing). Returns 1 when the walk may go
-// on, 0 when it stops: the step was refused (the arrow held against it is the edge peek, the view slides that way: input/pan.mjs), or
-// the keys are consumed by the peek. A step across a place's edge goes on walking in the next place. Any other screen takes the arrow
-// as a press every time.
+// A step of an arrow, the press (mode 0, drawn creeping) or one of its repeats (mode 1, drawn standing). Returns 1 when the walk may
+// go on, 0 when it stops: the step was refused (the arrow held against it is the edge peek, the view slides that way: input/pan.mjs),
+// or the keys are consumed by the peek. A step across a place's edge goes on walking in the next place. Any other screen takes the
+// arrow as a press every time.
 function arrow_step(key, mode) {
   if (boot_active() === 1) { on_key(key); return 0; }   // a screen of main-boot.mjs is up: the arrow is a press it refuses
   if (!play.ready || play.peeking || fx_keys_wait(play.game, platform_now()) === 1) return 0;  
@@ -350,10 +350,9 @@ const OPEN_NEWER = 1;
 const OPEN_BROKEN = 2;
 const OPEN_FAILED = 3;   // a file of the save's seed did not come: the failure screen is up
 
-// The page opens on what this browser kept of the last game, if it reads; else on a new game when none was kept. A save of a newer
-// page, or one that cannot be shown, is never touched: the failure screen says so (main-boot.mjs) and a new world starts only when he
-// has chosen it twice, the old save copied whole beside. A file of the places that did not come is the failure screen's. Returns
-// OPEN_*.
+// The page opens on what this browser kept of the last game, if it reads; else on a new game when none was kept. A save of a newer page, or
+// one that cannot be shown, is never touched: the failure screen says so (main-boot.mjs) and a new world starts only when he has chosen it
+// twice, the old save copied whole beside. A file of the places that did not come is the failure screen's. Returns OPEN_*.
 async function boot_game() {
   const text = platform_store_get(STORE_KEY);
   if (text !== null) {
@@ -457,9 +456,9 @@ async function boot_after_files() {
   else await game_start();
 }
 
-// One frame of the game on screen: the rest at camp's next slice, what moves on the clock (the tally, the effects, the sweeps of the wipe
-// and of Wait's ripple, the edge peek, the bottom line's blink, the place's name in the message line), and the picture drawn again when
-// one did.
+// One frame of the game on screen: the rest at camp's next slice, what moves on the clock (the tally, the effects, the sweeps
+// of the wipe and of Wait's ripple, the edge peek, the bottom line's blink, the place's name in the message line), and the
+// picture drawn again when one did.
 function game_frame(now) {
   const motion = 1 - platform_reduced_motion();
   if (play.game.rest.on === 1) press_run(ACT_REST);

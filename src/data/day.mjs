@@ -31,8 +31,8 @@ export const DAWN_DUSK_UNTIL = 25;
 // At night a Call reaches as in a fog bank: 4 tiles, where the day's is 7 (the reference's CALL_R_FOG_PLACE).
 export const CALL_R_NIGHT = 4;
 
-// The night's lamp: past three and a half tiles of the explorer the land goes dark, over a band of one tile (the reference's SIGHT_NIGHT
-// 3, edge.mjs lampHit).
+// The night's lamp: past three and a half tiles of the explorer the land goes dark, over a band of one tile
+// (the reference's SIGHT_NIGHT 3, edge.mjs lampHit).
 export const LAMP_R = 168;
 export const LAMP_BAND = 48;
 

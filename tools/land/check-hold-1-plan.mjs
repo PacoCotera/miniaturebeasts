@@ -1,8 +1,6 @@
-// The plan part of the hold-1 checker (rewrite-land-hold-1-3): land_plan (src/land/plan.mjs) against the reference's planOf
-// (gen7/places.mjs
-// :53), every key of the plan, twice: with the reference's cell terrain laid into the port's cell cache (the port's plan then reads the
-// reference's tiles through its own reader), then with the port's own terrain all the way. A cell of water, an island or off the map has
-// no plan: both answer null.
+// The plan part of the hold-1 checker: land_plan (src/land/plan.mjs) against the reference's planOf (gen7/places.mjs :53), every key of the
+// plan, twice: with the reference's cell terrain laid into the port's cell cache (the port's plan then reads the reference's tiles through
+// its own reader), then with the port's own terrain all the way. A cell of water, an island or off the map has no plan: both answer null.
 import { land_plan } from '../../src/land/plan.mjs';
 import { land_cell_slot } from '../../src/land/cell.mjs';
 import { STK_WORDS, ROLE_WORDS, PN } from '../../src/land/plan-k.mjs';

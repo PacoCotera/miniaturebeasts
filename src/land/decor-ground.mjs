@@ -26,8 +26,8 @@ function ground_of(t) {
   return t === TERR.SCREE ? 3 : -1;
 }
 
-// May the tile hold ground decor at all: plain, off the lip's rows, off a way up and the Hollow Tree, a raised top one tile clear of
-// the lip.
+// May the tile hold ground decor at all: plain, off the lip's rows, off a way up and the Hollow Tree, a raised top
+// one tile clear of the lip.
 function ground_free(D, x, y) {
   return plain_of(D, x, y) && !is_foot(D, x, y) && !(D.L.t(D.L.rec, x, y) === TERR.CLIFF && near9(D, x, y, 4)) && !way_zone(D, x, y) &&
       !hollow_near(D, x, y, false) && D.L.mask(D.L.rec, x, y) < 2;

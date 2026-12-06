@@ -1,6 +1,6 @@
-// The reader of the effects' pack (baked/pack/fx.pack): the find glint and the three supplies' icons (Energy, Data, Essence: the order of
-// data/hold.mjs MAT_*) as palette numbers of the walk art's palette, FX_NOTHING for a clear pixel. A bad file comes back as a code
-// (store/pack.mjs), not a throw.
+// The reader of the effects' pack (baked/pack/fx.pack): the find glint and the three supplies' icons (Energy, Data, Essence: the
+// order of data/hold.mjs MAT_*) as palette numbers of the walk art's palette, FX_NOTHING for a clear pixel. A bad file comes back as
+// a code (store/pack.mjs), not a throw.
 import { MAT_COUNT } from '../data/hold.mjs';
 import { FX_ENTRY_GLINT, FX_ENTRY_ICON, FX_ENTRIES } from '../data/effects.mjs';
 import { PACK_FX } from '../data/pack-file.mjs';

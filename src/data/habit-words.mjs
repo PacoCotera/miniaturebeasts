@@ -2,9 +2,9 @@
 // commit f901589). None is new.
 // The tell's line is "<tell> · <card>": the card names the habit and what is still to learn of it.
 
-// The tell of each habit and its four beats, by habit code (data/habit.mjs: none, sleep, calm, shake). Calm is not built: its entries are
-// empty. The shake's last beat is the reference's own working words ([copy] there: "editorial's wording to confirm"); the editor has
-// given none.
+// The tell of each habit and its four beats, by habit code (data/habit.mjs: none, sleep, calm, shake). Calm is not built: its
+// entries are empty. The shake's last beat is the reference's own working words ([copy] there: "editorial's wording to
+// confirm"); the editor has given none.
 export const WORD_TELL = ['', 'she walks a small circle', '', 'her nose lifts · the rain is thinning'];
 export const WORD_BEAT = [
   [],

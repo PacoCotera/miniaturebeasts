@@ -1,9 +1,9 @@
-// The event-to-effect table (step 10): what each event of the loop makes the page show and play. The rules only emit events (state/game.mjs
+// The event-to-effect table: what each event of the loop makes the page show and play. The rules only emit events (state/game.mjs
 // game_emit); main hands each press's events to this table's readers (render/fx.mjs for what is seen, sound/sound.mjs for what is heard),
-// so no rule calls a sound or an effect. The effects and the sounds are the reference's (commit f901589): fxJuice, addMat, fxGlint and the
-// Call's pulse in index.html, src/sound/blips.mjs and src/render/effects.mjs. A row stands for every event, in the order of the EV_ codes
-// (data/codes.mjs): data/effects.test.mjs fails when an event has no row. An event that shows and plays nothing has a row of nothing, with
-// its reason beside it.
+// so no rule calls a sound or an effect. The effects and the sounds are the reference's (commit f901589): fxJuice, addMat, fxGlint and
+// the Call's pulse in index.html, src/sound/blips.mjs and src/render/effects.mjs. A row stands for every event, in the order of the EV_
+// codes (data/codes.mjs): data/effects.test.mjs fails when an event has no row. An event that shows and plays nothing has a row of
+// nothing, with its reason beside it.
 import {
   EV_COUNT, EV_NONE, EV_MOVED, EV_REFUSED, EV_CALLED, EV_TOOK, EV_PART, EV_DAY_TURNED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, EV_MAP_STEP,
   EV_PUSHED, EV_TOOK_POD,
@@ -143,8 +143,8 @@ export const EVENT_ROWS = [
   // a plate lost (shieldHit): no sound or burst of its own; the top bar blinks the plate's fill 700 ms (ui/screen.mjs) and the input stops
   // a held walk and waits 250 ms (input/)
   [EV_PLATE_LOST, SND_NONE, 0, AT_NONE],
-  // the Probe goes dark (goDark): the reference's goDark makes no sound or burst, only its line (and stopRepeat, which the plate
-  // lost before it already did)
+  // the Probe goes dark (goDark): the reference's goDark makes no sound or burst, only its line (and stopRepeat, which the
+  // plate lost before it already did)
   [EV_DARK, SND_NONE, 0, AT_NONE],         
   // a dark Probe refuses a take, the Call or an offer (darkRefuse): the pawn bumps (FX.bumpAt), nothing else
   [EV_DARK_REFUSED, SND_NONE, FXF_BUMP, AT_PAWN],
@@ -161,7 +161,7 @@ for (let i = 0; i < EVENT_ROWS.length; i++) {
   EVENT_AT[r[0]] = r[3];
 }
 
-// The events whose a is a supply and b how much of it came in: the +N over the thing and the bracket round the counter
-// that rose (render/fx.mjs).
+// The events whose a is a supply and b how much of it came in: the +N over the thing and the bracket
+// round the counter that rose (render/fx.mjs).
 export const EVENT_TAKES = new Uint8Array(EV_COUNT);
 for (const kind of [EV_TOOK_LEFT, EV_TOOK_CHARGE, EV_TOOK_DEW, EV_READ_MARK, EV_TOOK_TUFT, EV_PRESSED]) EVENT_TAKES[kind] = 1;

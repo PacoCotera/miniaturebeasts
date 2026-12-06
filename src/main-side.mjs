@@ -7,8 +7,8 @@ import { side_lift } from './store/save/side-lift.mjs';
 const BOOK_KEY = 'mbrw-companion-book-1';
 const HER_KEY = 'mbrw-companion-her-1';
 
-// Lifts what the two keys hold into `record`, as the lands of `realm`. Returns 1 when either key was there (the record must be written
-// and side_drop called), else 0.
+// Lifts what the two keys hold into `record`, as the lands of `realm`. Returns 1 when either key was there (the record must be
+// written and side_drop called), else 0.
 export function side_take(record, realm) {
   const book_text = platform_store_get(BOOK_KEY);
   const her_text = platform_store_get(HER_KEY);

@@ -10,8 +10,7 @@ import { creatures_rt_part } from './creatures.mjs';
 
 const DOINGS = doings_new();
 
-// The hint's form for her `i` of the place: none when she keeps no haunt now (or none the place has a
-// word for, plain land).
+// The hint's form for her `i` of the place: none when she keeps no haunt now (or none the place has a word for, plain land).
 export function hint_code(game, lv, i) {
   const pl = game_here(game);
   DOINGS.wary = pl.cr_wary[i];

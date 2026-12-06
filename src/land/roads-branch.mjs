@@ -1,5 +1,5 @@
-// Branches: a short walk from a cell to the nearest cell of a trail (the reference's branchTo), and the join of a destination to the
-// trail by one.
+// Branches: a short walk from a cell to the nearest cell of a trail (the reference's branchTo), and the join of a
+// destination to the trail by one.
 import { P, LK_DEST, LAND_POND } from './roads-k.mjs';
 import { DK_PASS, DK_RAVINE } from './features-k.mjs';
 import { DK_BRIDGE } from './roads-k.mjs';

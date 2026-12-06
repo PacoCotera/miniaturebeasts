@@ -9,8 +9,8 @@ import { BAY } from '../data/cargo.mjs';
 import { END_NOTHING, END_EMPTY, END_FULL, END_NIGHT, END_SEAL, END_BREAK, TALLY_N, TALLY_FROM, TALLY_TO } from '../data/end.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 
-// What is carried: the three supplies, the pods in the case, the satchel's samples (flat, like kinds kept together in the order each kind
-// first came: the reference's capStacks).
+// What is carried: the three supplies, the pods in the case, the satchel's samples (flat, like kinds kept together in the order each
+// kind first came: the reference's capStacks).
 export function hold_new() {
   return {
     mat: new Uint8Array(MAT_COUNT),         // writer: hold_set_mat. Energy, Data, Essence, each at most CAP.
@@ -145,8 +145,8 @@ export function hold_lose(hold) {
   hold.pod_n = 0;
 }
 
-// A sample joins the end of its kind's run, or the end of the list when its kind is new. `id` is the reference's sample id, fixed
-// at the find.
+// A sample joins the end of its kind's run, or the end of the list when its kind is new. `id` is the reference's
+// sample id, fixed at the find.
 export function hold_sample_put(hold, item, from, id) {
   let at = hold.sample_n;
   for (let i = hold.sample_n - 1; i >= 0; i--) {
@@ -197,23 +197,23 @@ export function podw_new() {
     loika: new Int16Array(WORLD_POD_MAX).fill(NO_LOIKA),   // writer: podw_put_her, podw_put, podw_remove. Whose pod it is, or NO_LOIKA.
     bx: new Uint8Array(WORLD_POD_MAX),      // writer: podw_put_her, podw_remove. The tile of her bed.
     by: new Uint8Array(WORLD_POD_MAX),
-    // writer: podw_set_night, podw_remove. The night (days passed) her pod closed in: it opens at the first light after it, here or when
-    // he comes back.
+    // writer: podw_set_night, podw_remove. The night (days passed) her pod closed in: it opens at the first light after it,
+    // here or when he comes back.
     night: new Uint8Array(WORLD_POD_MAX),
     sp: new Uint8Array(WORLD_POD_MAX),      // writer: podw_set_id, podw_remove. The species (SP_*).
     idk: new Uint8Array(WORLD_POD_MAX),     // writer: podw_set_id, podw_remove. How its id is made (IDK_*).
     // writer: podw_set_id, podw_remove. The id's numbers, as in the case (pod_ida and pod_idb above).
     ida: new Int16Array(WORLD_POD_MAX),
     idb: new Uint16Array(WORLD_POD_MAX),    // writer: podw_set_id, podw_remove
-    // writer: podw_set_id, podw_remove. The genome seed it carries: GS_NONE until a take fixes it (a pod set down again loses it,
-    // as the reference's).
+    // writer: podw_set_id, podw_remove. The genome seed it carries: GS_NONE until a take fixes it (a pod set down
+    // again loses it, as the reference's).
     gs: new Uint32Array(WORLD_POD_MAX),
     name: new Uint16Array(WORLD_POD_MAX),   // writer: podw_set_id, podw_remove. Her name's number, 0 for any other pod.
-    // writer: podw_put_her (0), podw_set_buried, podw_show, podw_remove. 1 while it lies hidden: a Call whose reach holds its tile finds it
-    // (the reference's `h`).
+    // writer: podw_put_her (0), podw_set_buried, podw_show, podw_remove. 1 while it lies hidden: a Call whose reach holds its
+    // tile finds it (the reference's `h`).
     hid: new Uint8Array(WORLD_POD_MAX),
-    // writer: podw_put_her (0), podw_set_buried, podw_remove. 1 for a pod buried (the reference's `bur`): the check button says "Dig
-    // up the pod".
+    // writer: podw_put_her (0), podw_set_buried, podw_remove. 1 for a pod buried (the reference's `bur`): the check
+    // button says "Dig up the pod".
     bur: new Uint8Array(WORLD_POD_MAX),
   };
 }
@@ -298,8 +298,8 @@ export function podw_set_out(pods, at) {
   pods.out[at] = 1;
 }
 
-// Queries: read-only. The satchel's stacks: the kinds in the order each first came (the flat list keeps a kind's samples together), each
-// with how many it holds.
+// Queries: read-only. The satchel's stacks: the kinds in the order each first came (the flat list keeps a kind's samples together),
+// each with how many it holds.
 export function hold_stack_count(hold) {
   const seen = new Uint8Array(ITEM_COUNT);
   let count = 0;
@@ -345,15 +345,15 @@ export function podw_at(pods, x, y) {
   return -1;
 }
 
-// The pod in sight on tile (x, y): a hidden pod is nothing to act on or to stand on (the reference's `standers` and occupant
-// count only `!p.h`).
+// The pod in sight on tile (x, y): a hidden pod is nothing to act on or to stand on (the reference's
+// `standers` and occupant count only `!p.h`).
 export function podw_shown_at(pods, x, y) {
   for (let i = 0; i < pods.n; i++) if (pods.hid[i] === 0 && pods.x[i] === x && pods.y[i] === y) return i;
   return -1;
 }
 
-// The expedition may be ended where it was set out from (the reference's ex.pos === ex.start): on the reach view at the start, or in the
-// start's own place.
+// The expedition may be ended where it was set out from (the reference's ex.pos === ex.start): on the reach view at the start,
+// or in the start's own place.
 export function end_can_send(game) {
   return (game.phase === PHASE_MAP || game.phase === PHASE_PLACE) && game.cell === game.start_cell ? 1 : 0;
 }
@@ -375,8 +375,8 @@ export function end_sleeper(hold) {
   return -1;
 }
 
-// What End does with the hold (the reference's sealBranch). Nothing has been dug yet (the burrows are a later step's), so only a walk into
-// a place counts as exploring.
+// What End does with the hold (the reference's sealBranch). Nothing is dug (the rewrite has no burrows), so only a walk
+// into a place counts as exploring.
 export function end_branch(game) {
   if (game.strike.dark !== 0) return END_BREAK;   // a dark Probe's End is the break (:3887), whatever it explored
   if (end_places(game) === 0) return END_NOTHING;
@@ -399,8 +399,8 @@ export function end_tally(game, out) {
   out[2] = game.pages;
 }
 
-// What each count shows e milliseconds into the tally: a stretch counts 0 to N evenly, one step more than N values so the last lands at its
-// end. out: TALLY_N numbers.
+// What each count shows e milliseconds into the tally: a stretch counts 0 to N evenly, one step more than N values so the last lands
+// at its end. out: TALLY_N numbers.
 export function end_tally_shown(tot, elapsed, out) {
   for (let i = 0; i < TALLY_N; i++) {
     const from_ms = TALLY_FROM[i];

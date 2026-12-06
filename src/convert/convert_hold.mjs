@@ -85,8 +85,8 @@ function pod_loika(sc, value) {
   return NO_LOIKA;
 }
 
-// The old pod row `p` into `row`; false when it is not a pod. `day` is the expedition it was taken on when the row says none (the case's
-// own, the crate's number).
+// The old pod row `p` into `row`; false when it is not a pod. `day` is the expedition it was taken on when the row says none
+// (the case's own, the crate's number).
 function pod_read(sc, rec, pod, day) {
   const ground = pod && typeof pod === 'object' ? WORD_GROUND.indexOf(pod.g) : -1;
   if (ground < 0 || typeof pod.id !== 'string') { scan_fail(sc, SAVE_ERR_FIELD); return 0; }
@@ -284,8 +284,8 @@ function event_kind(event) {
   return Array.isArray(event) ? WEV_NAME.indexOf(event[0]) : -1;
 }
 
-// The land of an event row in the rewrite's table, -1 for none (the row names no land), EVENT_LAND_BAD when it names one the rewrite has no
-// word for.
+// The land of an event row in the rewrite's table, -1 for none (the row names no land), EVENT_LAND_BAD when it names one
+// the rewrite has no word for.
 function event_land(event) {
   if (!Array.isArray(event)) return EVENT_LAND_BAD;
   if (event[1] === null || event[1] === undefined) return -1;

@@ -1,8 +1,8 @@
 // The strike marks: what the check button is and does for a mark in front, whether one can be read, the nearest to face, and what the world
 // turn does to them (the reference's strikeWorth, strikeGain, readStrike :1368-1378, nearStrike :894, the label :2916, index.html f901589).
 // A mark is a place `slot` of the level's list (lv.feat_kind[slot] === FEAT_MARK: a baked one has lv.feat_age[slot], a fresh one has
-// lv.feat_fresh[slot] > 0 and its turn in g.place[...].piece.fresh_born); what the place keeps is state/pieces.mjs (took, read); this file
-// writes only through its writers.
+// lv.feat_fresh[slot] > 0 and its turn in g.place[...].piece.fresh_born); what the place keeps is state/pieces.mjs (took, read); this
+// file writes only through its writers.
 import { CHECK_NONE, CHECK_READ_MARK, CHECK_MARK_FULL, EV_READ_MARK, MSG_READ_MARK, MSG_MARK_FULL } from '../data/codes.mjs';
 import { FEAT_MARK } from '../data/pieces.mjs';
 import { STRIKE_DATA } from '../data/marks.mjs';
@@ -47,9 +47,9 @@ export function marks_check(game, lv, slot) {
   return marks_gain(game, lv, slot) > 0 ? CHECK_READ_MARK : CHECK_MARK_FULL;
 }
 
-// The check button pressed on that mark: reads it into the hold (readStrike). With no room the line says so and nothing is spent and the
-// mark stays. The mark keeps what was taken and is read, with the turn, only once its whole worth is taken. Returns 1 when a turn was
-// spent, else 0.
+// The check button pressed on that mark: reads it into the hold (readStrike). With no room the line says so and nothing is spent
+// and the mark stays. The mark keeps what was taken and is read, with the turn, only once its whole worth is taken. Returns 1 when
+// a turn was spent, else 0.
 export function marks_confirm(game, lv, slot) {
   const piece = game_here(game).piece;
   game_events_clear(game);

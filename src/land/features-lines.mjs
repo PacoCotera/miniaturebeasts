@@ -138,8 +138,8 @@ function find_stair_cells(F, J) {
   }
 }
 
-// An escarpment's stairs (the stair cells among its faces, by cell) and falls (the feet of the falls whose lip is a face, in the
-// falls' order).
+// An escarpment's stairs (the stair cells among its faces, by cell) and falls (the feet of the falls whose lip is
+// a face, in the falls' order).
 function stairs_and_falls(F, e) {
   F.es_stair_start[e] = F.nesstairs;
   for (let i = 0; i < F.nstair; i++) {

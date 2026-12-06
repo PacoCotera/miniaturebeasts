@@ -6,9 +6,8 @@
 // Log's entry of her meeting is state/book.mjs.
 // A note names the setter rules call; the save's load (restore-pages.mjs) assigns too. Nothing else outside state/ assigns to them.
 // Readers: rules/her.mjs her_fill (every field but keep_x and keep_y) for her page, state/restore-pages.mjs write_pages (every field). The
-// haunts' tiles keep_x and keep_y are read by the map's layers step
-// (docs/map.md step 3L, where she keeps), which is not built yet: it needs them in the record, where the converter and the walk both put
-// them.
+// haunts' tiles keep_x and keep_y are read by state/map-known.mjs and rules/bed.mjs (docs/map.md, where she keeps); the converter and the
+// walk both put them in the record.
 // The Log drops its row after three days, her page keeps hers.
 import { ID_MAX } from '../data/night.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
@@ -50,8 +49,8 @@ export function her_seen_put(her, id, cell, turn, tile) {
   her.seen_tile[id] = tile;
 }
 
-// Her prints were read at the haunt she keeps at `part` of the day, on this tile (y * 256 + x): her page says where she keeps then
-// (rules/prints.mjs).
+// Her prints were read at the haunt she keeps at `part` of the day, on this tile (y * 256 + x): her page
+// says where she keeps then (rules/prints.mjs).
 export function her_keep_put(her, id, part, tile, kind) {
   const at = id * DAY_PART_N + part;
   her.keep_x[at] = tile & 255;

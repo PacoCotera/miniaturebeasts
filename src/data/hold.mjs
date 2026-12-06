@@ -9,8 +9,8 @@ export const UNDER_POD = 1;     // a pod, shown on the slab's old tile when it i
 export const UNDER_MAT = 2;     // 2 Essence
 export const UNDER_FIND = 3;    // 1 Data
 
-// The hold: three supplies capped at 20 each, the pods in the case (2 on tier 1), and the satchel's places for samples (8 places, each a
-// stack of up to 9).
+// The hold: three supplies capped at 20 each, the pods in the case (2 on tier 1), and the satchel's places for samples (8 places, each
+// a stack of up to 9).
 export const CAP = 20;
 export const MAT_E = 0;         // Energy
 export const MAT_D = 1;         // Data
@@ -26,8 +26,8 @@ export const ITEM_WHISKER = 2;
 export const ITEM_CLAW = 3;
 export const ITEM_COUNT = 4;
 
-// A pod lies on the ground of a place or rides in the case. The ground of the place gives its shell (the reference's POD_SHELL); how it
-// came is a code.
+// A pod lies on the ground of a place or rides in the case. The ground of the place gives its shell (the reference's POD_SHELL);
+// how it came is a code.
 export const GROUND_MEADOW = 0;
 export const GROUND_POND = 1;
 export const GROUND_ROCK = 2;
@@ -49,12 +49,12 @@ export const IDK_GROUND = 2;
 export const IDK_LAID = 3;
 export const IDK_RETURNED = 4;
 export const POD_ID_MAX = 16;   // the longest spelling: `s:` + a cell of up to three digits + `:s` + a feature number of up to three
-// a pod's genome seed before it is taken (fixed at the take, as the reference's takePod); a hash that lands on 0 is fixed again at
-// the next take
+// a pod's genome seed before it is taken (fixed at the take, as the reference's takePod); a hash that lands on 0 is
+// fixed again at the next take
 export const GS_NONE = 0;
 export const NO_CELL = -1;      // the place a pod was taken in, when the record does not know
-// a pod's part of day and place word (`got.part`, `got.place`) when the record does not know them: a pod of a save from before
-// they were kept
+// a pod's part of day and place word (`got.part`, `got.place`) when the record does not know them: a pod of a
+// save from before they were kept
 export const GOT_NONE = 255;
 export const POD_DV = 2;       // the version of a pod's genome the reference writes at every take (`dv: 2`); the Station reads it
 

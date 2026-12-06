@@ -137,8 +137,8 @@ function riding_press(action) {
   else if (out === RIDING_CASE) { riding_close(); cargo_open(); }
 }
 
-// The Case opened from End expedition: the check button skips the count-up while it counts, then ends the expedition; back goes to
-// the menu again.
+// The Case opened from End expedition: the check button skips the count-up while it counts, then ends the expedition;
+// back goes to the menu again.
 function end_case_press(game, held, action) {
   if (action === ACT_CONFIRM) {
     if (end_seals(game) === 1 && end_tally_skip(platform_now()) === 1) return;
@@ -172,9 +172,9 @@ function log_press(game, action) {
   else if (out === LOG_HER) faces_her_open(log_her());
 }
 
-// No screen open: the Case key opens the Case, back the menu; any other key is the expedition's, which a sealed one does not take but for
-// ✓, "Next expedition". While the take-her-up confirm waits only ✓ and back act (the reference's chooser): back leaves her asleep, the Case
-// key does nothing.
+// No screen open: the Case key opens the Case, back the menu; any other key is the expedition's, which a sealed one does not take but
+// for ✓, "Next expedition". While the take-her-up confirm waits only ✓ and back act (the reference's chooser): back leaves her
+// asleep, the Case key does nothing.
 function field_press(game, held, action) {
   const sealed = game.phase === PHASE_SEALED;
   if (game.night.confirm >= 0 && action !== ACT_CONFIRM) {

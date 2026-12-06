@@ -1,6 +1,6 @@
-// The reader of the light's pack (baked/pack/light.pack, parity/bake-light.mjs): the tables the day's parts draw the world through, as byte
-// tables over the 256 palette numbers, and the veil's cover table. The bytes come in from the caller; a bad file comes back as a code
-// (store/pack.mjs), not a throw.
+// The reader of the light's pack (baked/pack/light.pack, parity/bake-light.mjs): the tables the day's parts draw the world through,
+// as byte tables over the 256 palette numbers, and the veil's cover table. The bytes come in from the caller; a bad file comes back
+// as a code (store/pack.mjs), not a throw.
 import { LIGHT_TABLE_NAMES, LIGHT_ENTRY_VEIL_COVER, LIGHT_ENTRIES } from '../data/day.mjs';
 import { PACK_LIGHT } from '../data/pack-file.mjs';
 import { pack_new, pack_open_n, pack_table, pack_table_of, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';

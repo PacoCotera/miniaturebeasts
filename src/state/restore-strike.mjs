@@ -51,8 +51,8 @@ export function load_strike(rec, game, world) {
   }
 }
 
-// The entries of the places the game does not hold stay at the front of the list; the ones of the places it holds are made again
-// from the game.
+// The entries of the places the game does not hold stay at the front of the list; the ones of the places it holds
+// are made again from the game.
 function keep_others(rec, world) {
   let kept = 0;
   for (let i = 0; i < rec.ss_count; i++) {
@@ -82,8 +82,8 @@ function write_struck(rec, game, world) {
   }
 }
 
-// A strike that does not wait has its start values in the state (its clear writer sets them), so a save read and written again is
-// the same bytes.
+// A strike that does not wait has its start values in the state (its clear writer sets them), so a save read and
+// written again is the same bytes.
 function write_waiting(rec, strike) {
   rec.sk_stray_on = strike.stray_on;
   rec.sk_stray_at = strike.stray_at;

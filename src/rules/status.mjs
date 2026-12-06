@@ -167,8 +167,8 @@ function left_bar_fill(out, game, lv) {
   out.lway.set(scan.way);
 }
 
-// The tile the check button marks with the amber corners: the one in front, the creature's (its id is what the label says), or the print
-// it reads; -1 for none.
+// The tile the check button marks with the amber corners: the one in front, the creature's (its id is what the label says), or the
+// print it reads; -1 for none.
 function check_mark_fill(out, game, lv, creature) {
   out.mark_x = -1;
   out.mark_y = -1;

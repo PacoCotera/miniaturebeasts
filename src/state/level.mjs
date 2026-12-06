@@ -26,8 +26,8 @@ export function level_new(grid, blocked, ground) {
     feat_under: new Uint8Array(FEAT_MAX),   // what lies under a slab (UNDER_*)
     feat_ch: new Uint8Array(FEAT_MAX), feat_full: new Uint8Array(FEAT_MAX), feat_hollow: new Uint8Array(FEAT_MAX),
     feat_glass: new Uint8Array(FEAT_MAX), feat_age: new Uint8Array(FEAT_MAX),
-    // the place in the place's fresh-mark list + 1 of a fresh strike mark, 0 for any other piece (written by level_fit_put
-    // and level_mark_add only)
+    // the place in the place's fresh-mark list + 1 of a fresh strike mark, 0 for any other piece
+    // (written by level_fit_put and level_mark_add only)
     feat_fresh: new Uint8Array(FEAT_MAX),
     // the kind of a piece a line stands over, held out of the lists (feat_kind is 0 for it) until the line draws back
     feat_held: new Uint8Array(FEAT_MAX),
@@ -67,9 +67,9 @@ export function level_solid(lv, x, y) {
   return !level_walks(lv, y * lv.grid.w + x) || level_feat_at(lv, x, y) >= 0 ? 1 : 0;
 }
 
-// Is tile i sheltered from strikes (the reference's sheltered(): a cave, or the baked shelter mask: an overhang)? Trees are not. The mask
-// is the baked grid's, read as `press` is; a fit of the place changes the set pieces and their lists, never the grid's bytes, so it does
-// not change the mask.
+// Is tile i sheltered from strikes (the reference's sheltered(): a cave, or the baked shelter mask: an overhang)? Trees are not. The
+// mask is the baked grid's, read as `press` is; a fit of the place changes the set pieces and their lists, never the grid's bytes, so
+// it does not change the mask.
 export function level_sheltered(lv, i) {
   return lv.ground === GROUND_CAVE || lv.grid.shelter[i] !== 0 ? 1 : 0;
 }
@@ -102,17 +102,17 @@ export function level_feat_hold(lv, feature) {
   lv.feat_kind[feature] = 0;
 }
 
-// The fit that a set of shut sides (a four-bit number) calls for: 0 is the grid's own lists. A set past the sixteen, or one the place has
-// no fit for, is 0.
+// The fit that a set of shut sides (a four-bit number) calls for: 0 is the grid's own lists. A set past the sixteen, or one the place
+// has no fit for, is 0.
 export function level_fit_of(lv, sides) {
   if (sides < 0 || sides >= FIT_SETS) return 0;
   const count = lv.grid.fit_by[sides];
   return count < lv.grid.fit_n ? count : 0;
 }
 
-// What the place remembers of a set piece is kept by the piece's id (and kind), not by its place in the list: the scratch
-// copy of the old memory, one slot a place in the old list. What it remembers of its stones, cups and marks is in
-// state/pieces.mjs (piece_old_keep, piece_old_put).
+// What the place remembers of a set piece is kept by the piece's id (and kind), not by its place in the list: the
+// scratch copy of the old memory, one slot a place in the old list. What it remembers of its stones, cups and
+// marks is in state/pieces.mjs (piece_old_keep, piece_old_put).
 const old_id = new Uint8Array(FEAT_MAX);
 const old_kind = new Uint8Array(FEAT_MAX);
 const old_fresh = new Uint8Array(FEAT_MAX);
@@ -164,8 +164,8 @@ function carry_over(lv, pl, old_n, slab_too) {
   }
 }
 
-// The first n of a fit's list into the level's list `to`, the rest of `to` zeroed: a fit's list is as long as its count, the level's is
-// FEAT_MAX.
+// The first n of a fit's list into the level's list `to`, the rest of `to` zeroed: a fit's list is as long as
+// its count, the level's is FEAT_MAX.
 function list_copy(to, from, count) {
   to.set(from.subarray(0, count));
   to.fill(0, count);

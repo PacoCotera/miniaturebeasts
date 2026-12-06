@@ -207,8 +207,8 @@ function was_read(game, k) {
   return night_read_has(game.night, game_here(game).cr_id[PRINT_LIST.cr[k]], WORK.sites.x[site], WORK.sites.y[site]);
 }
 
-// The print waiting to be read (the reference's printsToRead): within a tile of it, not read today, and she gone, hiding or more than
-// PRINT_STAY from it.
+// The print waiting to be read (the reference's printsToRead): within a tile of it, not read today, and she gone, hiding
+// or more than PRINT_STAY from it.
 function print_to_read(game) {
   const pl = game_here(game);
   for (let k = 0; k < PRINT_LIST.n; k++) {
@@ -296,8 +296,8 @@ export function prints_tile() {
   return print_y(PICK.k) * TILE_KEY + print_x(PICK.k);
 }
 
-// Where she went, as the message says it: her bed when she left at dusk or night for it, else the kind of the haunt, else a haunt
-// with no name.
+// Where she went, as the message says it: her bed when she left at dusk or night for it, else the kind of the haunt,
+// else a haunt with no name.
 function went_of(k, sites) {
   if (PRINT_LIST.to_part[k] === PART_DUSK || PRINT_LIST.to_part[k] === PART_NIGHT) return HINT_BED;
   const kind = HINT_OF_SITE[sites.k[PRINT_LIST.to[k]]];

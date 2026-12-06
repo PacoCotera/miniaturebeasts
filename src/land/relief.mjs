@@ -36,8 +36,8 @@ export function top_of(P, kind) {
   return p ? p.anchorY : 0;
 }
 
-// The foot line of a piece whose reference row is `row` (the lip row of its run, or the southmost row of its side run): the row plus the
-// face's rows.
+// The foot line of a piece whose reference row is `row` (the lip row of its run, or the southmost row of its side run):
+// the row plus the face's rows.
 export function foot_line_of(P, kind, row) {
   const p = piece_of(P, kind);
   if (p && p.footGround) return FAR_FOOT;

@@ -1,4 +1,4 @@
-// The levels checker, first half (docs/land-maker-port.md, rule 7; job rewrite-land-levels-1): gen7/levels.mjs lines 1-720 beside
+// The levels checker, first half (docs/land-maker-port.md, rule 7): gen7/levels.mjs lines 1-720 beside
 // src/land/levels-*.mjs, every number by its bits.
 //   node tools/land/check-levels-1.mjs [--all] [--part coast|field|raster]    the default seeds
 //   (ref.mjs), the 48 with --all; no --part runs all three

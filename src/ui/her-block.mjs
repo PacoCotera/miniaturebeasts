@@ -1,8 +1,7 @@
 // What he has been shown of her habits, on her page (the reference's drawHer, f901589 :6841-6849): a block for each habit noted, in the
-// order shake, calm, sleep: the habit's name, her keepsake of it ("whisker · in the Case") at the right, and three squares for what she
-// has given (where she goes, her coat, her face), filled when got. Reads the record rules/her.mjs fills; writes nothing in the game. The
-// tuft's picture that stands before a shake keepsake is not drawn: the rewrite gives no shake keepsake. Only LVGL's own calls, from
-// api.json.
+// order shake, calm, sleep: the habit's name, her keepsake of it ("whisker · in the Case") at the right, and three squares for what she has
+// given (where she goes, her coat, her face), filled when got. Reads the record rules/her.mjs fills; writes nothing in the game. The tuft's
+// picture that stands before a shake keepsake is not drawn: the rewrite gives no shake keepsake. Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H } from '../data/walk.mjs';
 import { HAB_NONE, HAB_N, HAB_SAMPLE, GOT_COAT, GOT_FACE, GOT_PLACE, REC_KEPT } from '../data/habit.mjs';

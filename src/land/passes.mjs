@@ -6,8 +6,8 @@
 // skip, never   a byte a VALUE (32 bytes: LAND_VALUES_NONE, LAND_VALUES_CLIFF), for the reference asks them of a terrain value, never
 // of a tile
 //   lane, hold    a byte a tile, or null for none
-// A value of 16 or more is no value of the counting: majority never changes such a tile, minFeature never counts it (the reference's 16
-// slots).
+// A value of 16 or more is no value of the counting: majority never changes such a tile, minFeature never
+// counts it (the reference's 16 slots).
 import { TV_PATH, TV_GRASS, land_block_ok } from './terrain-k.mjs';
 import { NVAL, DX4, DY4, at, count_add } from './passes-work.mjs';
 
@@ -75,8 +75,8 @@ function mf_best(cnt) {
   return best;
 }
 
-// A stray tile of another terrain takes the commonest terrain of its four neighbours in the pass's start copy; with toGrass it only
-// ever turns to grass.
+// A stray tile of another terrain takes the commonest terrain of its four neighbours in the pass's start copy; with toGrass
+// it only ever turns to grass.
 function mf_stray(a, W, H, x, y, v, never, to_grass, w) {
   mf_count4(w.src, W, H, x, y, v, never, w.cnt);
   let best = mf_best(w.cnt);
@@ -128,8 +128,8 @@ function mf_join_legal(a, W, H, x, y, best, w) {
   return own;
 }
 
-// The cost of making the block at (xs, ys) grass: the tiles not grass, or -1 when one is never given up (a `never` value, a path or a
-// held tile).
+// The cost of making the block at (xs, ys) grass: the tiles not grass, or -1 when one is never given up (a `never` value,
+// a path or a held tile).
 function mf_block_cost(a, W, xs, ys, never, hold) {
   let foreign = 0;
   let bad = 0;

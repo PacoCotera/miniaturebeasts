@@ -97,8 +97,7 @@ function make_rounds(W, seed) {
   return round;
 }
 
-// The start branches the piece pass found are trails of their own: lists of the kind 'start', then the graph, the ends and the forks
-// again.
+// The start branches the piece pass found are trails of their own: lists of the kind 'start', then the graph, the ends and the forks again.
 function lay_branches(W) {
   const R = W.R;
   const P = W.P;

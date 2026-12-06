@@ -95,8 +95,8 @@ export function land_flow_width(C, c) {
   return a < C.fc_t1 ? 2 : a < C.fc_t2 ? 3 : 4;
 }
 
-// The port of the edge between two world cells as seen from cur: the side of cur it lies on (into p.in_side or p.out_side) and its offset
-// along the edge.
+// The port of the edge between two world cells as seen from cur: the side of cur it lies on (into p.in_side or p.out_side)
+// and its offset along the edge.
 function port_of(C, p, which, cx, cy, ox, oy) {
   let side;
   let off;

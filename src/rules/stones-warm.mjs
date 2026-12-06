@@ -37,8 +37,8 @@ function name_put(lead, value) {
   return length;
 }
 
-// The reference's rnd(seed, 'warm', turn, key, id) as 32 bits (the draw before the division): key is the cell as text, id
-// the stone's `k<number>`.
+// The reference's rnd(seed, 'warm', turn, key, id) as 32 bits (the draw before the division): key is the cell
+// as text, id the stone's `k<number>`.
 export function warm_draw(seed, turn, cell, id) {
   let hash = dice_int(dice_str(dice_int(dice_start(), seed), 'warm'), turn);
   hash = dice_bytes(hash, NAME, name_put(0, cell));
@@ -46,8 +46,8 @@ export function warm_draw(seed, turn, cell, id) {
   return dice_end(hash);
 }
 
-// The place in the held level's list of the stone with that number, or -1 (a place the game does not hold, or a fit that has
-// not the stone).
+// The place in the held level's list of the stone with that number, or -1 (a place the game does not hold, or a
+// fit that has not the stone).
 export function held_slot(lv, id) {
   if (lv === null) return -1;
   for (let slot = 0; slot < lv.feat_n; slot++) if (lv.feat_kind[slot] === FEAT_STONE && lv.feat_id[slot] === id) return slot;
@@ -67,8 +67,8 @@ function stone_stand(game, world, cell, i, out) {
   out.drawn = piece.wt[slot] === game.trip.turn ? 1 : 0;
 }
 
-// Is stone i one that gives something now (the reference's stoneCharge above 0): a storm charge, or warm by the list or by the
-// sun this turn.
+// Is stone i one that gives something now (the reference's stoneCharge above 0): a storm charge, or warm by the list
+// or by the sun this turn.
 function stone_gives(game, world, cell, i, stand) {
   stone_stand(game, world, cell, i, stand);
   if (stand.ch > 0) return 1;

@@ -247,8 +247,8 @@ function blob_box(w, n, out) {
   }
 }
 
-// A closed part of 60 to FILL_UNDER walkable tiles is filled to its neighbours' level where every window the seam compares on the cells the
-// fill sets sees it whole.
+// A closed part of 60 to FILL_UNDER walkable tiles is filled to its neighbours' level where every window the seam compares on the cells
+// the fill sets sees it whole.
 function pocket_fill_mid(V, w, id, raised, cb) {
   let n = raised ? blob_raised(V, w, id, cb, 1200) : blob_pit(V, w, id);
   if (n >= 0 && (raised ? blob_blocked(w, n, true) : blob_blocked(w, n, false))) n = -1;

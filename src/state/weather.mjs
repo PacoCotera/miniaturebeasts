@@ -24,8 +24,8 @@ export function weather_new() {
     bank_on: 0,                     // writer: weather_bank_set, weather_clear. 1 when this expedition has a bank.
     bank_at: 0,                     // writer: weather_bank_set. The action it starts at.
     marks: new Uint8Array(MAP_CELLS),   // writer: weather_mark, weather_marks_clear. 1 where a flash marked the cell for the turn.
-    // writer: weather_keep, weather_marks_clear, restore-weather. The cells an earlier end of the day kept, in the order the turn visits
-    // them first (the reference's day.pend.storm).
+    // writer: weather_keep, weather_marks_clear, restore-weather. The cells an earlier end of the day kept, in the order the turn
+    // visits them first (the reference's day.pend.storm).
     kept: new Int16Array(MAP_CELLS),
     kept_n: 0,                      // writer: weather_keep, weather_marks_clear, restore-weather. How many of kept are in use.
     // writer: weather_trail_add, weather_clear, weather_keep, weather_trail_spent, restore-weather. The cells he has walked on the map:
@@ -173,9 +173,9 @@ export function weather_off(weather, col) {
   return off_at(weather.d[WD_BAND_X], col);
 }
 
-// The light until the band's core has passed the column (the reference's rainEndsIn, which counted actions): 0 when the core is not over it
-// now, or does not leave within `within` light; else 1 to `within`. The band is stepped a light at a time: a crawl while it covers the
-// column, else its speed.
+// The light until the band's core has passed the column (the reference's rainEndsIn, which counted actions): 0 when the core is not
+// over it now, or does not leave within `within` light; else 1 to `within`. The band is stepped a light at a time: a crawl while it
+// covers the column, else its speed.
 export function weather_rain_ends_in(weather, col, within) {
   if (weather.band_on === 0 || off_at(weather.d[WD_BAND_X], col) >= RAIN_OFF) return 0;
   let x = weather.d[WD_BAND_X];

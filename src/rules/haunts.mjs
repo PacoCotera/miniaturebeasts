@@ -40,8 +40,8 @@ const NIGHT_USED = set_new(SLOT_N);
 const NIGHT_APART = set_new(SLOT_N);
 const NIGHT_HOLLOW = set_new(SITE_MAX);
 
-// A night's pick is tagged with a prefix, the night's number and a word ('n' + night + 'water'), written as character codes into
-// one fixed buffer.
+// A night's pick is tagged with a prefix, the night's number and a word ('n' + night + 'water'), written as
+// character codes into one fixed buffer.
 const TAG_MAX = 24;
 const TAG = new Uint8Array(TAG_MAX);
 function tag_make(prefix, night, word) {
@@ -247,8 +247,8 @@ function bed_rest(sites, third, out) {
   for (let site = 0; site < sites.n; site++) if (sites.k[site] !== SITE_LAND && site !== third) out.at[out.n++] = site;
 }
 
-// The bed: a grove or a sweep, a hollow before any other, never the third haunt; spaced from the rest when it can be. chosen holds her
-// water, grass and third haunts.
+// The bed: a grove or a sweep, a hollow before any other, never the third haunt; spaced from the rest when it can be. chosen holds
+// her water, grass and third haunts.
 function bed_pick(sites, doings, chosen) {
   bed_pool(sites, chosen);
   let bed = pick_of(hollow_or_all(sites, BED_POOL, BED_HOLLOW), doings, 'bed');

@@ -80,7 +80,7 @@ function reach_of(ST, G, c0) {
   return tail;
 }
 
-// The cell one step from c in dir that the start at (x0, y0) reaches and has not yet seen, or -1.
+// The cell next to c in dir that the start at (x0, y0) reaches and has not seen before, or -1.
 function reach_next(ST, G, c, dir, x0, y0) {
   const X = (c % MW) + SIDE_DX[dir];
   const Y = ((c / MW) | 0) + SIDE_DY[dir];

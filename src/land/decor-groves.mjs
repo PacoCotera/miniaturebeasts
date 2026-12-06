@@ -124,9 +124,8 @@ function grow_next(D, fi, s, B, mode, lim, at) {
   return found;
 }
 
-// The first member: the seed's own tile (a seed on water, thicket or beside a wall holds no cluster: a grove thins toward a shore
-// instead of crowding onto it); a displaced cluster starts on the nearest tile
-// that may hold a member.
+// The first member: the seed's own tile (a seed on water, thicket or beside a wall holds no cluster: a grove thins toward a shore instead
+// of crowding onto it); a displaced cluster starts on the nearest tile that may hold a member.
 function grow_first(D, fi, s, mode, wide, reach2, at) {
   if (ok_at(D, fi, s, mode, s.x, s.y)) {
     at.x = s.x;
@@ -150,8 +149,8 @@ function grow_first(D, fi, s, mode, wide, reach2, at) {
   return found;
 }
 
-// Grows one cluster of the seed s into the record B: `mode` says which tiles may hold a member, `target` how many members, `wide` the
-// displaced kind of growth.
+// Grows one cluster of the seed s into the record B: `mode` says which tiles may hold a member, `target` how many members,
+// `wide` the displaced kind of growth.
 function grow(D, fi, s, B, mode, target, wide) {
   const R = D.R, i = s.b * FAM_N + fi, at = { x: 0, y: 0 };
   const lim = { reach2: wide ? s.rmaxW2 : s.rmax2, touch2: wide ? 18 : R.touchD2[fi], minD2: R.minD2[i] };
@@ -198,8 +197,8 @@ function cluster_make(D, fi, s, slot) {
   F.key[slot] = s.k;
 }
 
-// The slot of the cache that holds the cluster of the seed O (made if not yet); its members are S.x[slot * MEMBER_CAP + i] for i below
-// S.n[slot].
+// The slot of the cache that holds the cluster of the seed O (made if not yet); its members are S.x[slot * MEMBER_CAP
+// + i] for i below S.n[slot].
 export function cluster_of(D, fi, O) {
   const F = D.groves[fi], slot = O.k % SLOTS;
   if (F.key[slot] === O.k) return slot;

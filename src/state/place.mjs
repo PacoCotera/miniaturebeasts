@@ -16,14 +16,14 @@ export function place_new() {
     exp_in: 0,                           // writer: game_set_exp_in, game_exp_in_clear. 1 once he has entered it on this expedition.
     last_in: 0,                          // writer: game_last_in_take. 1 if he had entered it when the last night passed or walk ended.
     walked: 0,                          // writer: game_set_walked. 1 once most of the place's walkable ground is seen ("explored").
-    // writer: game_count_call. How many Calls were made in the place (the reference's callsAt): the check button's lead after a
-    // Call reads it.
+    // writer: game_count_call. How many Calls were made in the place (the reference's callsAt): the check button's
+    // lead after a Call reads it.
     calls: 0,
-    // writer: game_place_turned. The days that had passed when the place was last turned (bushes bear again, pods open): behind g.days
-    // while he was away.
+    // writer: game_place_turned. The days that had passed when the place was last turned (bushes bear again, pods open):
+    // behind g.days while he was away.
     turned: 0,
-    // writer: game_seen_lift, game_cell_lift. One bit a tile, row y bit x: lifted by a walk or a Call. A tile with no bit is
-    // under the veil.
+    // writer: game_seen_lift, game_cell_lift. One bit a tile, row y bit x: lifted by a walk or a Call. A tile with
+    // no bit is under the veil.
     seen: new Uint32Array(PLACE_MAX_H),
     // writer: game_tracks_put. The kinds the Probe read tracks of in the place, one bit a kind number, and the world turn of that reading.
     tracks: 0,

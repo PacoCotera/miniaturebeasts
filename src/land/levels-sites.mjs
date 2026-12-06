@@ -87,8 +87,8 @@ function site_qcells(V, i) {
   V.qa.set(V.L.q.subarray(b, b + CELL_TILES), CELL_TILES);
 }
 
-// The lip row: where the field falls under the threshold going south on both middle columns, nearest the cell edge; else below the upper
-// cell's middle.
+// The lip row: where the field falls under the threshold going south on both middle columns, nearest the cell edge;
+// else below the upper cell's middle.
 function lip_at(V, tx, y) {
   if (!(qa_at(V, tx, y) >= 0 && qa_at(V, tx + 1, y) >= 0)) return false;
   return qa_at(V, tx, y + 1) < 0 || qa_at(V, tx + 1, y + 1) < 0;
@@ -117,8 +117,8 @@ function nat_up1(V, gx, gy) {
   return (V.nat_s[k] = field_at(V, gx, gy));
 }
 
-// The low land under the foot (v 0) and the raised land over the top (v 1) go on: the field's part holds NAT_PART tiles or reaches the
-// box's rim.
+// The low land under the foot (v 0) and the raised land over the top (v 1) go on: the field's part holds NAT_PART
+// tiles or reaches the box's rim.
 function nat_wide(V, x, y, v) {
   const N = V.nat;
   const rad = V.rule.smooth | 0;

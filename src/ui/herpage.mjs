@@ -107,8 +107,8 @@ function keeps_build(root, art) {
   }
 }
 
-// art: { day: [{ dsc }] by part, margin: [dsc] by part (the Log's margin pictures), her: { dsc } } as images; hud: the top bar's pieces ({
-// dsc, w, h }).
+// art: { day: [{ dsc }] by part, margin: [dsc] by part (the Log's margin pictures), her: { dsc } } as images; hud: the top bar's
+// pieces ({ dsc, w, h }).
 export function herpage_build(art, hud) {
   const root = root_make();
   ui.root = root;

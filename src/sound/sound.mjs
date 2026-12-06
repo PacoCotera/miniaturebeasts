@@ -49,9 +49,9 @@ export function sound_event(sound, kind) {
   sound_play(sound, EVENT_SOUND[kind]);
 }
 
-// The tally's sounds as it counts (the reference's tallySounds): a tick as each count rises, the pods' with a knock, and the settle
-// once at the end. shown: what each count shows at e ms into the tally. The sounds are asked once each; a tally that opens again starts
-// from nothing (sound_tally_open).
+// The tally's sounds as it counts (the reference's tallySounds): a tick as each count rises, the pods' with a knock, and the
+// settle once at the end. shown: what each count shows at e ms into the tally. The sounds are asked once each; a tally that
+// opens again starts from nothing (sound_tally_open).
 export function sound_tally(sound, shown, passed) {
   for (let i = 0; i < TALLY_N; i++) {
     if (shown[i] <= sound.seen[i]) continue;

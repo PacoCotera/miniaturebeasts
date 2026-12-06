@@ -6,7 +6,7 @@
 // first of up to four places in its cell whose foot box (0.7 of its width by
 // a quarter of its height, one pixel clear) meets no piece of a higher hash and no prop's picture; a piece's fate depends only on
 // higher-hash pieces round it, so a cell and its neighbour keep the same pieces.
-// The pieces of a cell and the places taken are kept for one call in caches of fixed slots stamped with the call's number (a miss makes
+// The pieces of a cell and the places taken are held for one call in caches of fixed slots stamped with the call's number (a miss makes
 // them again; the answer is the same).
 // Doubles: the field's values, the quantiles of its sample, the density (lam), the step value, the 0.7 and 0.25 of a foot box, the
 // jitter amount, each as the reference has them.
@@ -79,8 +79,8 @@ function quantile(vals, idx, n, p) {
 }
 
 // The level above which a cell is in a patch (the quantile 1 - patchShare of an even sample of the map's cells) and the level of the
-// highest peaks (0.995): made once. The sample has room for LEVEL_CAP cells; a map that would need more counts the rest in Z.over and
-// is sampled to the cap.
+// highest peaks (0.995): made once. The sample has room for LEVEL_CAP cells; a map that would need more counts the rest in Z.over
+// and is sampled to the cap.
 function levels(D) {
   const Z = D.sc.zone;
   if (Z.done) return Z;

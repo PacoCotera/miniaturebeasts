@@ -20,8 +20,8 @@ export function bank_site_arrays(V) {
   Object.assign(V, { bsite: new Int32Array(3), bk_qx: new Int32Array(256), bk_qy: new Int32Array(256), hs_bank: hset_new(10) });
 }
 
-// The contour test: the six columns as the field has them (loose: the way's two columns, and half the six raised two rows above and low
-// three rows below).
+// The contour test: the six columns as the field has them (loose: the way's two columns, and half the six raised two rows
+// above and low three rows below).
 function contour_strict(V, x0, ly) {
   const up = SITE_UP + 2;
   const down = raster_foot_room(V.rule.faceRows) + NAT_FOOT - 1;

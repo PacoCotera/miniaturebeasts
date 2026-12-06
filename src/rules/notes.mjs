@@ -75,8 +75,8 @@ function notes_show_first(game) {
   }
 }
 
-// The press made its own note (the rule left it in the message fields) and the day its notes: choose the one the box shows and
-// keep what waits.
+// The press made its own note (the rule left it in the message fields) and the day its notes: choose the one the
+// box shows and keep what waits.
 export function notes_end(game) {
   const own_kind = game.msg_kind;
   const own_a = game.msg_a;

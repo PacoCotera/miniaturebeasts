@@ -32,8 +32,8 @@ function step_end(game) {
   STEP.gait = game.gait;
 }
 
-// w: the places he may walk to; the check button's lead, the way back and the naming of a Loika in sight read it (null: the
-// one place alone)
+// w: the places he may walk to; the check button's lead, the way back and the naming of a Loika in sight read
+// it (null: the one place alone)
 export function press_action(game, lv, action, world = null) {
   if (dock_refuses(game, action)) return;   // docked in the middle of an expedition: the field is frozen, nothing is spent
   const before = game.presses;
@@ -49,8 +49,8 @@ export function press_action(game, lv, action, world = null) {
   if (game.presses !== before) notes_end(game);
 }
 
-// One slice of the rest at camp: still the press that began it (no notes_begin), so what the slice made joins the press's notes and the
-// box is settled again.
+// One slice of the rest at camp: still the press that began it (no notes_begin), so what the slice made joins the press's notes
+// and the box is settled again.
 export function press_rest_slice(game, lv, world) {
   keep_rest_next(game, lv, world);
   notes_end(game);

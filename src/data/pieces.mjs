@@ -4,8 +4,8 @@
 
 export const FEAT_STONE = 3;     // a stone ('k'): its storm charge as made, feat_ch
 export const FEAT_CUP = 4;       // a dew cup ('u'): feat_full and feat_hollow as made
-// a strike mark ('q'): the baked one carries its age (feat_age) and glass (feat_glass); a fresh one has feat_fresh, its place in the
-// place's fresh list + 1
+// a strike mark ('q'): the baked one carries its age (feat_age) and glass (feat_glass); a fresh one has feat_fresh, its place in
+// the place's fresh list + 1
 export const FEAT_MARK = 5;
 // The three pieces of the cave family, each its own kind (the reference's lay.feats 'g', 'd' and 'n'); only their tile is known, so the
 // walk refuses them as it did when the pieces were a loose list.
@@ -33,8 +33,8 @@ export const FRESH_SAVE_MAX = 128;   // fresh strike marks the places keep, all 
 export const TUFT_SAVE_MAX = 64;
 export const WARM_MAX = 16;          // pairs of cell and number in the save (the reference holds 6 to 8)
 
-// The kind letter of an entry of the save (the first letter of the reference's feature id): k a stone, u a cup, m a baked mark, s a
-// fresh one ('sf12').
+// The kind letter of an entry of the save (the first letter of the reference's feature id): k a stone, u a cup, m a baked
+// mark, s a fresh one ('sf12').
 export const PK_STONE = 107;
 export const PK_CUP = 117;
 export const PK_MARK = 109;

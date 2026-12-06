@@ -1,4 +1,4 @@
-// The starts part of the hold-2 checker (rewrite-land-hold-2-3): land_is_start for every cell of the realm against the reference's
+// The starts part of the hold-2 checker: land_is_start for every cell of the realm against the reference's
 // isStartCell, and the host cell of every start (land_host) against hostOf (gen7/hold.mjs:64), with the strike mark's host test
 // (land_hosts_strike) on the cells round each start against the reference's hostsStrike (its rule: a start within one cell whose host the
 // cell is). The reference's bareOf is the count of bare tiles of its own cell terrain (place.mjs bareTiles).

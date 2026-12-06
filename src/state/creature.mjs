@@ -25,8 +25,8 @@ export function creature_new() {
     cr_made: 0,                      // writer: game_cr_made. 1 once the place's wild creatures have been made (the first time he is in it).
     // writer: game_cr_storm_shed, game_cr_storms_clear. Bit sp: a creature of kind sp shed in the rain here this expedition (not saved).
     cr_storm: 0,
-    // writer: game_cr_taken, game_cr_storms_clear. Bit sp: a creature of kind sp has had its settle moment (calm or warm) here this
-    // expedition (not saved).
+    // writer: game_cr_taken, game_cr_storms_clear. Bit sp: a creature of kind sp has had its settle moment (calm or
+    // warm) here this expedition (not saved).
     cr_taken: 0,
     cr_n: 0,                             // writer: game_cr_add, game_cr_clear, game_cr_remove_at. How many creatures the place holds.
     // writer: game_cr_add. The realm's id of each, or 1000000 + a realm id for one that came in over the place's edge (the reference's
@@ -54,8 +54,8 @@ export function creature_new() {
     // writer: game_cr_add, game_cr_token, game_cr_hab_start, game_cr_hab_end, game_cr_state. What it does (data/creatures.mjs ST_*).
     cr_st: new Uint8Array(CR_MAX),
     cr_t: new Int16Array(CR_MAX),        // writer: game_cr_add, game_cr_token, game_cr_hab_end, game_cr_state. Its timer.
-    // writer: game_cr_add, game_cr_token, game_cr_hide. The actions it has left to hide in a hole; not 0 while it hides, off the tiles'
-    // steps.
+    // writer: game_cr_add, game_cr_token, game_cr_hide. The actions it has left to hide in a hole; not 0 while
+    // it hides, off the tiles' steps.
     cr_hide: new Uint8Array(CR_MAX),
     cr_gone: new Uint8Array(CR_MAX),     // writer: game_cr_add, game_cr_token, game_cr_bolt, game_cr_back. 1 while she is gone (bolted).
     // writer: game_cr_hab_start, game_cr_hab_end. The habit that plays (data/habit.mjs HAB_*), HAB_NONE when none.

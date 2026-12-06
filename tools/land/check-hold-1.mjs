@@ -1,5 +1,5 @@
-// The land checker of the places' ways in, landmarks, plans, mask and content (docs/land-maker-port.md, rule 7; job
-// rewrite-land-hold-1-3): src/land/openings.mjs, landmarks*.mjs, plan*.mjs and content*.mjs against the reference's openingsOf
+// The land checker of the places' ways in, landmarks, plans, mask and content (docs/land-maker-port.md, rule 7):
+// src/land/openings.mjs, landmarks*.mjs, plan*.mjs and content*.mjs against the reference's openingsOf
 // (gen7/hold.mjs),
 // landmarksOf (gen7/landmarks.mjs), planOf, maskFn and contentOf (gen7/places.mjs).
 //   LAND_REF=<private copy> node tools/land/check-hold-1.mjs [--all] [--only=name,name]

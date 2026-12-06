@@ -1,4 +1,4 @@
-// The land checker of a cell's settled window (docs/land-maker-port.md, rule 7; job rewrite-land-terrain-2-3): src/land/window*.mjs
+// The land checker of a cell's settled window (docs/land-maker-port.md, rule 7): src/land/window*.mjs
 // against the reference's windowOf
 // (gen7/place.mjs lines 595-1058, read through its exported `windowGaps(seed, X, Y)`), stage by stage.
 //   LAND_REF=<private copy> node tools/land/check-terrain-2.mjs [--all] [--per=N]

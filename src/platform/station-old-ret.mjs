@@ -1,4 +1,4 @@
-// The adapter's two small tables for the pods the Station returns to the wild (step 9g): the old Station names a returned pod by its text
+// The adapter's two small tables for the pods the Station returns to the wild: the old Station names a returned pod by its text
 // id and keeps a released mibi's line (its name and genome) on the pod; the rewrite carries a number and no genome. So the adapter gives
 // each returned pod's id a number, once, in the order it first saw them, and keeps a side table of the lines by the mibi's number. Both
 // live in the adapter's own part of the shared save (`retLog`, `retN`, `retSheds`), carried from one document to the next. Pure: a parsed
@@ -44,8 +44,8 @@ function shed_row(row) {
   return [row.shed, typeof row.of === 'string' ? row.of : null, row.genome === undefined ? null : row.genome];
 }
 
-// The table of lines: the ones the document had and those of the pods the Station now returns (the newest last, the oldest
-// dropped past SHED_TABLE_MAX).
+// The table of lines: the ones the document had and those of the pods the Station now returns (the newest
+// last, the oldest dropped past SHED_TABLE_MAX).
 function ret_sheds(doc, list) {
   const table = doc && Array.isArray(doc.retSheds) ? doc.retSheds.slice() : [];
   for (let i = 0; i < list.length; i++) {

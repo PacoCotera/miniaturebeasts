@@ -89,7 +89,7 @@ function creatures_new(place, manifest) {
     start_n: 0, start_x: new Int16Array(START_MAX), start_y: new Int16Array(START_MAX),
     loika_n: 0, loika_id: new Int16Array(CR_MAX),
     sites: sites_new(),
-    // the walking-distance fields kept for the next step, and the two lists a way round the others is made in (rules/creatures.mjs)
+    // the walking-distance fields cached for the next move, and the two lists a way round the others is made in (rules/creatures.mjs)
     field_n: 0, field_key: new Int16Array(FIELD_CACHE_MAX), field: [], shut: new Uint8Array(place.w * place.h),
     scratch: new Int16Array(place.w * place.h),
   };

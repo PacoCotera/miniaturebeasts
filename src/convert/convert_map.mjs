@@ -61,8 +61,8 @@ export function map_seen(sc, rec, seen) {
   map_tiles(sc, rec, seen);
 }
 
-// A sign's `tr`: the kinds of creature the Probe read tracks of, as kind numbers. One bit a kind; a number the rewrite has no kind for
-// is counted.
+// A sign's `tr`: the kinds of creature the Probe read tracks of, as kind numbers. One bit a kind; a number the rewrite
+// has no kind for is counted.
 function sign_kinds(sc, tr) {
   let kinds = 0;
   for (const sp of Array.isArray(tr) ? tr : []) {
@@ -90,7 +90,7 @@ export function map_signs(sc, rec, signs) {
 }
 
 // The wild creatures of the region: one record each. b is the reference's own percent over 100 (a draw of pct(), two decimals), kept as whole hundredths, 0 to 100, with no rounding;
-// s and cv are carried as they are; step 5 names them.
+// s and cv are carried as they are.
 export function map_creatures(sc, rec, cr) {
   const count = scan_len(sc, cr, CR_MAX);
   for (let i = 0; i < count; i++) {
@@ -117,7 +117,7 @@ function token_st(sc, word) {
 
 // The creatures standing in the places of the expedition: place, id, kind, tile, and what she is doing (state, timer, hiding, facing,
 // gone). `gone` is the reference's record of a bolt (where she went to and when): the flag, its end (token_gone) and its target tile.
-// The ways of her habits, ease and cues are step 5's and stay in `dropped`.
+// The ways of her habits, ease and cues are not carried and stay in `dropped`.
 export function map_tokens(sc, rec, toks) {
   const count = scan_len(sc, toks, LIVE_CR_MAX);
   for (let i = 0; i < count; i++) {
@@ -152,8 +152,7 @@ function token_flag(sc, value) {
 
 // What a creature of any kind holds beyond its place and state (record-others.mjs): her bold in whole hundredths, ready, the go that ends
 // an alert in flight, the tiles of flight left (null is none), the fruit she goes for, wet, who she is drawn to (`visit`: { id, until }),
-// the one she drew (`visitor`, 0 for none) and
-// edgeIn.
+// the one she drew (`visitor`, 0 for none) and edgeIn.
 function token_others(sc, rec, i, token) {
   rec.lc_bold[i] = scan_hundredths(sc, token.b, 0, 100, 0);
   rec.lc_ready[i] = token_flag(sc, token.ready);
@@ -206,8 +205,8 @@ function token_gone_tile(sc, gone) {
   return x >= 0 && y >= 0 ? y * TILE_KEY + x : -1;
 }
 
-// Her ease (0 to 3), her quiet count, her stay's count and the count of far actions of a day's bolt (`gone.rest`), as the old
-// save kept them.
+// Her ease (0 to 3), her quiet count, her stay's count and the count of far actions of a day's bolt (`gone.rest`),
+// as the old save kept them.
 function token_ease(sc, rec, i, token) {
   rec.lc_ease[i] = scan_int(sc, token.ease, 0, EASE_GONE, 0);
   // ease 3 is a bolt's: with no bolt in the token she is at ease
@@ -220,9 +219,9 @@ function token_ease(sc, rec, i, token) {
 
 const HAB_PLAYING = { sleep: HAB_SLEEP, shake: HAB_SHAKE };
 
-// The habit a creature is playing (`hb`: { k, n, tell, v, notes, pose }): a sleep or shake habit is carried as its three numbers (the pose
-// is told by the count, and neither has a visitor); the calm habit is not built and is counted as left out; the ranges noted of a habit in
-// play are carried.
+// The habit a creature is playing (`hb`: { k, n, tell, v, notes, pose }): a sleep or shake habit is carried as its three numbers (the
+// pose is told by the count, and neither has a visitor); the calm habit is not built and is counted as left out; the ranges noted of
+// a habit in play are carried.
 function token_hab(sc, rec, i, hb) {
   if (hb === undefined || hb === null) return;
   if (typeof hb !== 'object' || Array.isArray(hb)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
@@ -252,8 +251,8 @@ function map_bare_one(sc, rec, cell, id) {
   rec.bare_count += 1;
 }
 
-// What the player changed in each place: S.cells[place][feature] = { bare, took, ... }. The bushes emptied are kept; the rest of each state
-// is dropped, by field name.
+// What the player changed in each place: S.cells[place][feature] = { bare, took, ... }. The bushes emptied are kept; the rest of each
+// state is dropped, by field name.
 export function map_cells(sc, rec, cells) {
   const places = Object.keys(cells);
   for (let i = 0; i < places.length; i++) {

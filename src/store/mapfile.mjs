@@ -63,9 +63,9 @@ function landmarks_ok(map) {
   return map.names.every((byte) => byte >= MAPFILE_NAME_MIN && byte <= MAPFILE_NAME_MAX) ? 1 : 0;
 }
 
-// Reads the landmarks and their names (the header's tables and the names after it) into map. Returns MAPFILE_OK, MAPFILE_ERR_SIZE for a
-// name that starts past the names or before the one ahead of it, or MAPFILE_ERR_FORMAT for a landmark outside its place or a name byte
-// outside 32 to 126.
+// Reads the landmarks and their names (the header's tables and the names after it) into map. Returns MAPFILE_OK, MAPFILE_ERR_SIZE
+// for a name that starts past the names or before the one ahead of it, or MAPFILE_ERR_FORMAT for a landmark outside its place or a
+// name byte outside 32 to 126.
 function landmarks_load(map, bytes, names_len) {
   for (let i = 0; i < MAPFILE_OFFSETS; i++) map.name_at[i] = number_at(bytes, MAPFILE_AT_NAME_AT + i * 2, 2);
   if (name_at_ok(map, names_len) === 0) return MAPFILE_ERR_SIZE;

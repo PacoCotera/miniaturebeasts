@@ -42,8 +42,8 @@ export const COND_BLINK_MS = 400;      // the peak's bolts turn cream every othe
 // The stone family's pieces in a place (the reference's draw, index.html :5705-5742): where each lies against its tile's corner, and how it
 // moves. The stone, cup and tuft are sorted on their tile's row plus the sort; a strike mark is a ground decal, drawn before the sprites.
 // The pictures' own offsets (a stone's foot on the tile's foot row) come with them (the pieces pack's rows, assets/pieces/manifest.json).
-// the page lays a 32 px sprite in its 48 px tile bottom-aligned and centred (sprOff): 8 right and 16 down of the tile's corner; the pieces
-// below are measured from there
+// the page lays a 32 px sprite in its 48 px tile bottom-aligned and centred (sprOff): 8 right and 16 down of the tile's corner; the
+// pieces below are measured from there
 export const PIECE_BOX_DX = 8;
 export const PIECE_BOX_DY = 16;
 export const PIECE_BOX_SIDE = 32;        // the side of that 32 px box: a print is centred in it
@@ -90,9 +90,9 @@ export const TAG_VIEW_Y0 = 38;
 export const TAG_VIEW_X1 = 444;
 export const TAG_VIEW_Y1 = 558;
 
-// The 30 places to try under her, nearest first: a slide down of 0 to 5 TAG_SLIDEs with 0, +1, -1, +2, -2 slides aside, sorted by the
-// slide down plus the slide aside, the first of equals first (the reference sorts its list of tries so). Two rows, the slide down and
-// the slide aside, in pixels.
+// The 30 places to try under her, nearest first: a slide down of 0 to 5 TAG_SLIDEs with 0, +1, -1, +2, -2 slides aside, sorted by
+// the slide down plus the slide aside, the first of equals first (the reference sorts its list of tries so). Two rows, the slide
+// down and the slide aside, in pixels.
 export const TAG_TRY_N = 30;
 export const TAG_TRY_DY = Int8Array.from([
   0, 0, 0, 4, 0, 0, 4, 4, 8, 4, 4, 8, 8, 12, 8, 8, 12, 12, 16, 12, 12, 16, 16, 20, 16, 16, 20, 20, 20, 20,
