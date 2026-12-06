@@ -1,0 +1,58 @@
+// The words of the bottom line under a named Loika in sight, copied letter for letter from the reference (index.html wildCtx and
+// hearLineOf; src/data/words.mjs WORDS.ease; commit f901589). None is new. parity/check-words-ease.mjs finds each in the reference.
+
+// Her stage word, by EASE_WORD_* (data/ease.mjs): the first four are her ease (the bolted one reads "ears up": the bar never says
+// "gone" of one he can see), then a curled or settling sleeper, then one he has fed today.
+export const WORD_EASE_STAGE = ['grazing', 'ears up', 'watching', 'ears up', 'asleep', 'fed'];
+
+// Whether the step in front would be heard, by the gait and then 0 unheard, 1 heard ("creep heard", "walk unheard").
+export const WORD_HEAR_CREEP = ['creep unheard', 'creep heard'];
+export const WORD_HEAR_WALK = ['walk unheard', 'walk heard'];
+
+// What the message box says when her ease changes in sight, by EASE_SAY_* (data/ease.mjs): [what follows her name, the whole line of
+// one with no name]. The sleeper's line says no name (the reference's WORDS.ease.heard, stayHeard, heardTwice, stirred and settled).
+export const WORD_EASE_SAY = [
+  [' heard that · she is watching', 'It heard that · it is watching'],
+  [' looked up · you stayed too long', 'It looked up · you stayed too long'],
+  [' heard that again · she is going', 'It heard that again · it is going'],
+  ['', 'She stirred · ears up, still curled'],
+  [' settles again', 'It settles again'],
+];
+
+// What the message box says of a creature's meal and its settle (the reference's seek case and awardMoment, index.html :3742 and
+// :3120-3128): the kind's name goes between the two ends. The first is said when it comes to the fruit, the second when it has eaten, the
+// third when it settled and the hold took its Data (the Data's number goes before the first end), the fourth when the hold was full
+// (WORD_ACT_TAG's " · Data full (20 of 20)" follows).
+export const WORD_MEAL_EATING = ['The ', ' is eating the fruit'];
+export const WORD_MEAL_ATE = ['The ', ' ate your fruit'];
+// A meal off the screen (the reference's seek case, :3742): the first word, then where, by WHERE_* (data/where.mjs; the reference's
+// whereWord, logic/creatures.mjs :16-24). The nine sides name a side of him, "to the side" when it is none.
+export const WORD_MEAL_AWAY = 'Something ate the fruit ';
+export const WORD_WHERE = [
+  'near the overhang', 'under a tree', 'by a bush', 'by a hole', 'by the water',
+  'to the side', 'to the east', 'to the west', 'to the north', 'to the north-east', 'to the north-west',
+  'to the south', 'to the south-east', 'to the south-west',
+];
+export const WORD_SETTLED_PAID = ['+', ' Data · the ', ' settled'];
+export const WORD_SETTLED_FULL = ['The ', ' settled'];
+
+// The line a hold ends on, by KEEP_* why (data/ease.mjs; the reference's WORDS.ease.hold less the beat, which says nothing, and the
+// one the rewrite cannot reach: the day ends).
+export const WORD_KEPT = [
+  'Kept still · ten light gone', 'Kept still · its ease changed', 'Kept still · something is starting', 'Kept still · the weather turned',
+  'Kept still · the day turned', 'Kept still · lightning is warned', 'Kept still · a plate was lost',
+];
+
+// The check button's label at camp by day: the part of day the hold runs to follows (the reference's WORDS.ease.keepTo).
+export const WORD_KEEP_TO = 'Keep still · until ';
+// The menu's Wait row at camp by day, the same way (WORDS.ease.waitTo); the plain row says "Wait". The screen draws it (ui-2).
+export const WORD_WAIT_TO = 'Wait · until ';
+
+// The check button facing a creature it has no hold for: a kind he has not met, and a kind he has met with nothing in the hand (the
+// reference's patchAction :2881-2893); the line the second says when pressed, round the kind's name.
+export const WORD_CHECK_UNKNOWN = 'Unknown creature';
+export const WORD_CHECK_BRING = 'Bring fruit, or Call';
+export const WORD_BRING_LINE = ['The ', ' watches you · bring fruit, or Call'];
+
+// Within 2 tiles, the light she still lets him stay: "stay 7" (the number follows).
+export const WORD_STAY = 'stay ';

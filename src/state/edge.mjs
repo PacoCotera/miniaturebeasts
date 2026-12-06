@@ -1,0 +1,74 @@
+// What two places say about the side they share: whether it opens at all (a run of two or more tile pairs that both walk) and where a step
+// across it lands (the same row or column continued). Pure reads of two level records, the reference's logic/tile-sides.mjs sideOf and
+// landingOf in whole numbers. The same answer from either place.
+import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, T_WATER, T_ROCK, T_TRUNK, T_DEEP, PRESS_STONE, PRESS_TREE } from '../data/walk.mjs';
+import { level_walks, level_kind } from './level.mjs';
+import { MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK, MSG_CROSS_STEEP } from '../data/codes.mjs';
+
+function tiles_walk(la, from_tile, lb, to_tile) {
+  return level_walks(la, from_tile) && level_walks(lb, to_tile) ? 1 : 0;
+}
+
+// The column and the row in `lb` that a step toward dir from column x, row y of the place beside it lands on:
+// the edge it crosses, the same row or column continued.
+function across_x(lb, dir, x) {
+  return dir === DIR_RIGHT ? 0 : dir === DIR_LEFT ? lb.grid.width - 1 : x;
+}
+
+function across_y(lb, dir, y) {
+  return dir === DIR_DOWN ? 0 : dir === DIR_UP ? lb.grid.height - 1 : y;
+}
+
+// Whether pair `k` of the tiles along the side walks on both sides: the west cell's last column (or the north cell's last row) against the
+// east cell's first (or the south's).
+function side_pair_walks(west, east, sideways, k) {
+  const from_tile = sideways ? k * west.grid.width + west.grid.width - 1 : (west.grid.height - 1) * west.grid.width + k;
+  const to_tile = sideways ? k * east.grid.width : k;
+  return tiles_walk(west, from_tile, east, to_tile);
+}
+
+// Does the side between `la` and `lb` open? dir is the way from la to lb. Open where a run of two or more neighbouring pairs
+// of tiles walk on both sides.
+export function edge_side_open(la, lb, dir) {
+  const west_first = dir === DIR_RIGHT || dir === DIR_DOWN;   // the west cell (or the north one) comes first
+  const west = west_first ? la : lb;
+  const east = west_first ? lb : la;
+  const sideways = dir === DIR_RIGHT || dir === DIR_LEFT;
+  const len = sideways ? west.grid.height : west.grid.width;
+  let run = 0;
+  for (let k = 0; k <= len; k++) {
+    if (k < len && side_pair_walks(west, east, sideways, k)) {
+      run += 1;
+    } else {
+      if (run >= 2) return 1;
+      run = 0;
+    }
+  }
+  return 0;
+}
+
+// The tile a step from (x, y) of `la` toward dir lands on in `lb`, as y * 256 + x, or -1 where the grids refuse it: a tile that does not
+// walk, or a rim line drawn across the side in either place.
+export function edge_landing(la, lb, dir, x, y) {
+  const bx = across_x(lb, dir, x);
+  const by = across_y(lb, dir, y);
+  const from_tile = y * la.grid.width + x;
+  const to_tile = by * lb.grid.width + bx;
+  if (!tiles_walk(la, from_tile, lb, to_tile)) return -1;
+  if ((la.grid.rim[from_tile] >> dir) & 1) return -1;
+  if ((lb.grid.rim[to_tile] >> (dir ^ 1)) & 1) return -1;
+  return by * 256 + bx;
+}
+
+// The words for a step across the side that the grids refuse (the reference's crossBlockWords): the tile across, when it is one
+// a word names, else the cliff's.
+export function edge_refusal_message(lb, dir, x, y) {
+  const i = across_y(lb, dir, y) * lb.grid.width + across_x(lb, dir, x);
+  if (level_walks(lb, i) || lb.grid.steep[i]) return MSG_CROSS_STEEP;
+  const kind = level_kind(lb, i);
+  const press = lb.grid.press[i];
+  if (kind === T_WATER || kind === T_DEEP) return MSG_BLOCK_WATER;
+  if (kind === T_TRUNK || (kind === T_ROCK && press === PRESS_TREE)) return MSG_BLOCK_TREE;
+  if (kind === T_ROCK) return press === PRESS_STONE ? MSG_BLOCK_STONE : MSG_BLOCK_ROCK;
+  return MSG_CROSS_STEEP;
+}

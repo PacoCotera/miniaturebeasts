@@ -1,0 +1,31 @@
+#!/bin/sh
+# A push to main of origin must be the checked-out commit, on top of the current origin/main, and green under tools/check-all.sh on exactly that tree.
+# Why: a gate run on a tree from before the rebase says nothing about what main will hold (runs/rewrite-gate-green-1: a floor written from a stale tree put main red).
+# Installed by `git config core.hooksPath tools/hooks` (tools/worktree-ready.sh does it; the setting is shared by every worktree of the repo).
+# git's own `git push --no-verify` skips it, for a human; a job never does.
+# git calls it as: pre-push <remote name> <url>, with "<local ref> <local sha> <remote ref> <remote sha>" lines on stdin.
+[ "$1" = "origin" ] || exit 0
+zero=0000000000000000000000000000000000000000
+pushes_main=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ] && [ "$local_sha" != "$zero" ]; then pushes_main=1; pushed="$local_sha"; fi
+done
+[ "$pushes_main" = 1 ] || exit 0
+
+if ! git fetch --quiet origin; then echo "pre-push: cannot fetch origin; refusing" >&2; exit 1; fi
+if ! git merge-base --is-ancestor origin/main "$pushed"; then echo "pre-push: rebase onto origin/main first" >&2; exit 1; fi
+if [ "$pushed" != "$(git rev-parse HEAD)" ]; then echo "pre-push: the check runs on the checked-out tree; push from the commit you push (HEAD)" >&2; exit 1; fi
+if [ -n "$(git status --porcelain --untracked-files=all)" ]; then echo "pre-push: the tree has changes that are not in the commit; commit or remove them first" >&2; exit 1; fi
+
+out=$(mktemp)
+sh tools/check-all.sh > "$out" 2>&1
+code=$?
+if [ "$code" != 0 ]; then
+  echo "pre-push: check-all is red on the rebased tree; not pushed" >&2
+  tail -1 "$out" >&2
+  for name in $(tail -1 "$out" | sed -n 's/^check-all: failed://p'); do
+    awk -v n="== $name" '$0 == n { show = 1; print; next } /^== / { show = 0 } show' "$out" >&2
+  done
+fi
+rm -f "$out"
+exit "$code"

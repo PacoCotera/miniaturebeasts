@@ -1,0 +1,76 @@
+// The words of the map screen, by code: the editor's (internal repo bus 0958ef6e0e, 2026-12-02). Each fits the bottom line's 18 characters.
+// The back word carries no arrow of its own: the bottom line draws the back arrow before it, as it does for "Leave" in a place.
+export const WORD_MAP_ROW = 'Map';                    // the field menu's row
+export const WORD_MAP_CLOSE = 'Leave';                // what back does on the map (the bottom line)
+export const WORD_MAP_CALL_WHOLE = 'Call · whole land';
+export const WORD_MAP_CALL_CLOSER = 'Call · your reach';
+
+// The layers' words, the editor's (bus ca6a99, 2026-12-05): they stand as they are. The five states of Call's hold, in the order
+// MAP_SHOW has them (data/map.mjs), and the hint of the key, long and short.
+export const WORD_LAYER_STATE = ['All marks', 'Mibis', 'Finds', 'Trail', 'Land only'];
+export const WORD_LAYER_HOLD = 'hold Call · layers';
+export const WORD_LAYER_HOLD_SHORT = 'hold · layers';
+
+// The reach view's words, copied from the reference's MAP_TEXT: the cell he faces, a shut side, a cell not shown, one past the reach.
+export const WORD_MAP_AHEAD = 'Ahead: ';
+export const WORD_MAP_CLIFF = 'cliff';
+export const WORD_MAP_FOG = 'fog';
+export const WORD_MAP_RANGE_EDGE = 'edge of range';
+export const WORD_MAP_SCREE = 'loose scree';
+export const WORD_MAP_BANK = 'earth bank';
+export const WORD_MAP_MORE_LAND = 'more land';
+export const WORD_MAP_HIGH_CLIFFS = 'high cliffs';
+export const WORD_MAP_SHORE = 'shore';
+export const WORD_SIGN_POD = 'pod found';                // the signs the reach view names, in the reference's SIGN_NAME
+export const WORD_SIGN_TRACKS = 'tracks';
+export const WORD_SIGN_BEAT = 'slow beat';
+export const WORD_SIGN_BOLT = 'bolt';
+export const WORD_TEACH_END = '← End · your finds go in a crate';   // the reference's FIRST_TEXT.teach.endHere
+export const WORD_TEACH_GO ='Press ✓ to go into this place';   // the reference's FIRST_TEXT.teach.go
+
+export const WORD_START_NOTE = 'storm start';   // the start map's title bar, right side (the reference's START_TEXT.noteWeather)
+
+// The start map's storm words for the cell under the cursor (the reference's START_TEXT), copied as the reference says them.
+export const WORD_STORM_IN = 'in the storm';
+export const WORD_STORM_BEHIND = 'storm moving away';
+export const WORD_STORM_LIGHT = ['storm here in ', ' light'];   // before the number, after it
+
+// The map card's words, the editor's, final (/home/mb/mb/editorial/game-words/map-card.md, bus 0065f716d4 and 4fa67f, 2026-12-03),
+// letter for letter. What the game fills stands before or after the piece as its comment says; the middle dot is the game's own.
+export const WORD_CARD_SEEN_TODAY = ' · seen today';            // after the place's name
+export const WORD_CARD_SEEN_BEFORE = ' · seen before';
+export const WORD_CARD_SURVEYED = 'Surveyed · not seen yet';
+export const WORD_CARD_NOT_KNOWN = 'Not known';
+export const WORD_CARD_WHO_TODAY = ' · seen T';                 // after a Loika's name, the turn after it (her page writes the T so)
+export const WORD_CARD_TRACKS = 'Tracks · creatures here';
+export const WORD_CARD_POD = 'Pod · found, not taken';
+export const WORD_CARD_FRUIT_ONE = 'Fruit · seen, not taken';
+export const WORD_CARD_FRUIT_MORE = ' fruit · seen, not taken';  // after the count
+export const WORD_CARD_LANDMARK = ' · a landmark';              // after the landmark's name
+export const WORD_CARD_LANDMARK_NO_NAME = '? · a landmark, not named';
+export const WORD_CARD_LANDMARK_TOLD = '? · told by the Station';
+export const WORD_CARD_GATE_TO = 'Gate · to ';                  // before the place beyond
+export const WORD_CARD_GATE_UNKNOWN = 'Gate · where to, not known';
+export const WORD_CARD_TRAIL = 'Trail · the way you walked';
+// The two lines of names (the editor, bus edf8ca 2026-12-06): the Loikas that keep in the place, the kinds seen in it. The names run on
+// after the words, joined with ', '; names that run past the line's room are cut at the last that fits and end with the count left out.
+export const WORD_CARD_KEEPS = 'Keeps here · ';
+export const WORD_CARD_KINDS = 'Kinds seen · ';
+export const WORD_CARD_MORE = ' +';                              // before the count of the names left out
+
+// The finder's line for a named Loika (docs/map.md): "Mallow · seen today · 2 places north", with
+// the way in the words the goal band uses (data/words.mjs WORD_WAY).
+export const WORD_FIND_PLACE = ' place ';                      // after the count of one
+export const WORD_FIND_PLACES = ' places ';
+export const WORD_FIND_HERE = ' · here';                        // after her name, when she was last seen in his own place
+// ✓ on her page once she has been seen: the map opens on her. Not the reference's words, so not in her-words.mjs (checked against it).
+export const WORD_FIND_HER = 'Find her';
+
+// The way to the target, on the card of the place that is the target (docs/map.md): the crossings and the light they cost, then what
+// the flag costs from there, in light as the line's own unit: "3 crossings · 30 light · +10 to the flag".
+export const WORD_WAY_CROSSING = ' crossing';
+export const WORD_WAY_CROSSINGS = ' crossings';
+export const WORD_WAY_LIGHT = ' light';
+export const WORD_WAY_THEN_FLAG = ' · +';
+export const WORD_WAY_TO_FLAG = ' to the flag';
+export const WORD_WAY_NONE = 'No way known yet';

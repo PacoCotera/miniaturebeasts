@@ -1,0 +1,20 @@
+caught: wind test 4*dot*dot becomes 3*dot*dot (cport: 8073 vectors (6714 calls, 1359 constants and tables), 2 mismatches)
+MISSED: stay floor 0 becomes 1
+caught: quiet count one more (cport: 8073 vectors (6714 calls, 1359 constants and tables), 3 mismatches)
+caught: line walk rounding (cport: 8073 vectors (6714 calls, 1359 constants and tables), 3 mismatches)
+caught: walk carry 4 becomes 5 (cport: 8073 vectors (6714 calls, 1359 constants and tables), 4 mismatches)
+caught: night starts a light late (cport: 8073 vectors (6714 calls, 1359 constants and tables), 1 mismatches)
+caught: met count moves by two (cport: 8073 vectors (6714 calls, 1359 constants and tables), 21 mismatches)
+caught: night record starts with confirm 0 (cport: 8073 vectors (6714 calls, 1359 constants and tables), 7 mismatches)
+caught: dawn's dusk light lasts a light longer (cport: 8073 vectors (6714 calls, 1359 constants and tables), 1 mismatches)
+MISSED: the event queue takes one more than it holds
+MISSED: the reach names one cell too many
+MISSED: a map reveal reports the wrong way round
+MISSED: a tile under the veil counts as lifted
+MISSED: the seen bit reads two bits
+MISSED: a step counts twice
+caught: a tile under a line walks (cport: 8073 vectors (6714 calls, 1359 constants and tables), 58 mismatches)
+MISSED: a strike mark is found without asking for marks
+MISSED: the grid's first column is off the grid
+planted faults: 18; caught by the vectors: 9; missed: 9; catch rate: 50 per cent
+of the missed, in state_game.c (the game record holds the world's pointers to levels: the harness cannot call those functions yet): 6

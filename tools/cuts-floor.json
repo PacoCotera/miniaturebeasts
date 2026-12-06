@@ -1,0 +1,37 @@
+{
+ "one_caller": {
+  "convert": 2,
+  "data": 0,
+  "input": 0,
+  "land": 127,
+  "lvgl": 0,
+  "main": 0,
+  "platform": 1,
+  "render": 10,
+  "rules": 7,
+  "sound": 0,
+  "state": 0,
+  "store": 0,
+  "ui": 1
+ },
+ "records": {
+  "convert": 2,
+  "data": 0,
+  "input": 0,
+  "land": 1,
+  "lvgl": 2,
+  "main": 17,
+  "platform": 10,
+  "render": 9,
+  "rules": 22,
+  "sound": 0,
+  "state": 0,
+  "store": 0,
+  "ui": 33
+ },
+ "bags": {
+  "render": 53,
+  "rules": 52,
+  "state": 5
+ }
+}

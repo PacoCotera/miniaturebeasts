@@ -1,0 +1,32 @@
+name: Build
+
+# tools/ci-build.sh: the part of the gate (tools/check-all.sh) that runs from a plain checkout. The rows that read local inputs
+# (the nightly coverage result, the reference replays, the handover save pack, the generated baked/land folder) stay in
+# tools/check-all.sh, which the push script runs before every push; the script's header lists them.
+# The repo has no package.json: there is no npm install step.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('build-pr-{0}', github.event.pull_request.number) || format('build-{0}', github.sha) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository   # never a fork on the build host
+    runs-on: [self-hosted, mb-dev]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Gate, the part a runner can run (tools/ci-build.sh)
+        run: sh tools/ci-build.sh

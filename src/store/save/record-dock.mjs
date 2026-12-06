@@ -1,0 +1,44 @@
+// The dock part of the save's record (format 4, and the returned pods waiting, added to it later). record.mjs spreads it into save_new.
+import { TRIP_MAX, REFUSED_MAX, PEND_MAX } from '../../data/dock.mjs';
+import { MIBI_MAX, CARRY_MAX } from '../../data/save-limits.mjs';
+
+// Format 4, the dock. The Probe's tier and Shield, the Station's numbers taken (probe_seen, carry_seen above), the mibis, the
+// carried set and the kinds known are the fields above; the dock adds whether the Companion sits in the cradle, the dock count taken, what
+// each mibi carries from the Station (growing time, arrival time, the pod it came from, released), the refusals kept and the trips waiting.
+export function dock_new() {
+  return {
+    dock_seated: 0,
+    dock_seen: 0,
+    mibi_grow_at: new Uint32Array(MIBI_MAX),           // real seconds, 0 none
+    mibi_since: new Uint32Array(MIBI_MAX),             // real seconds, 0 none
+    mibi_since_floor: new Uint8Array(MIBI_MAX),
+    mibi_from: new Uint16Array(MIBI_MAX),
+    mibi_released: new Uint8Array(MIBI_MAX),
+    refused_count: 0,
+    refused_seq: new Uint16Array(REFUSED_MAX),
+    refused_id: new Int32Array(REFUSED_MAX),
+    refused_why: new Uint8Array(REFUSED_MAX),
+    trip_count: 0,
+    trip_num: new Uint16Array(TRIP_MAX),
+    trip_partner: new Int32Array(TRIP_MAX).fill(-1),
+    trip_places: new Uint8Array(TRIP_MAX),
+    trip_storm: new Uint8Array(TRIP_MAX),
+    trip_carried_n: new Uint8Array(TRIP_MAX),
+    trip_carried: new Int32Array(TRIP_MAX * CARRY_MAX),
+  };
+}
+
+// Added to format 4 (a text without them reads them at their start values: no pod returned, none waiting): the last pod the
+// Station returned that was taken in, and the ones waiting to be buried.
+export function pending_new() {
+  return {
+    ret_seen: 0,
+    pend_count: 0,
+    pend_ret: new Uint16Array(PEND_MAX),
+    pend_sp: new Uint8Array(PEND_MAX),
+    pend_ground: new Uint8Array(PEND_MAX),
+    pend_gs: new Uint32Array(PEND_MAX),
+    pend_cell: new Int16Array(PEND_MAX),
+    pend_shed: new Uint16Array(PEND_MAX),
+  };
+}

@@ -1,0 +1,85 @@
+// The page's side of the Station: its frame, the words the two pages speak (the Station's own, kept as they are: `mb-dock` and `mb-view` to
+// it; `mb-caddy`, `mb-notice` and `mb-sleep` from it; its `mb-focus` has nothing to pan now and is not heard). The Station is a device
+// of its own: its pointer events are the frame's own, and its own key tray (station-keys.mjs) speaks to it through frame_key. From the play
+// page's shell (play/src/shell.mjs, commit f901589) without the Caddy service: the page senses the cradle itself, and every `mb-sleep` is
+// answered "not seated" so no request waits.
+// Both ends check the origin and the source, as the Station does (station/src/main.mjs). It knows nothing of the game: main hands it what
+// to say and takes what the Station says. Not C-shaped, never ported (the device has a link in its place).
+import { fit_on } from './frame-fit.mjs';
+// the Station's face is its own landscape size, shown whole: scaled by the page to its width (frame-fit.mjs), never cropped or panned
+const FACE_W = 1024;
+const FACE_H = 600;
+
+const st = { frame: null, origin: '', on: null, loaded: 0 };
+
+function post(msg) {
+  if (!st.frame || !st.frame.contentWindow) return;
+  try { st.frame.contentWindow.postMessage(msg, st.origin); } catch { /* the frame is loading: its load event says it all again */ }
+}
+
+// The Station's words, one at a time. Anything from another origin or another window is ignored.
+function heard(event) {
+  if (event.origin !== st.origin || !st.frame || event.source !== st.frame.contentWindow) return;
+  const message = event.data || {};
+  if (message.t === 'mb-caddy') st.on.caddy(message);
+  else if (message.t === 'mb-notice') st.on.notice(String(message.text || '').slice(0, 120));
+  // nothing here puts a realm to sleep: the Station shows its own dimmed state
+  else if (message.t === 'mb-sleep') post({ t: 'mb-sleep-ack', nonce: message.nonce, op: message.op, ok: false, why: 'lifted' });
+}
+
+// The Station's view told to it: the whole face, no window (Home draws its wide form).
+function view_tell() {
+  post({ t: 'mb-view', narrow: false, window: false, w: 0, h: 0, smooth: false });
+}
+
+// The zoom the page has now (frame-fit.mjs): the whole face scaled by it.
+function zoom_set(frame) {
+  st.frame.style.transform = 'scale(' + frame.zoom + ')';
+}
+
+// Is the Station's page on this server? A HEAD for its address: the page offers the Station only where it answers.
+export async function frame_present(url) {
+  try { return (await fetch(url, { method: 'HEAD' })).ok; } catch { return false; }
+}
+
+// Opens the frame `frame` on `url` (inside the page's window for it). on = { caddy(m), notice(text) }.
+export function frame_open(frame, url, on) {
+  st.frame = frame;
+  st.origin = window.location.origin;
+  st.on = on;
+  frame.style.width = FACE_W + 'px';
+  frame.style.height = FACE_H + 'px';
+  frame.style.transformOrigin = '0 0';
+  fit_on(zoom_set);
+  window.addEventListener('message', heard);
+  frame.addEventListener('load', () => { st.loaded = 1; view_tell(); });
+  frame.src = url;
+}
+
+// The Dock control's word to the Station: docked (want 1) or lifted (want 0), and who docked. keys_elsewhere: the keys are not on the
+// Station while it docks (the page's own seat).
+export function frame_dock(want, keys_elsewhere, id, name) {
+  post({ t: 'mb-dock', want: want === 1, keysElsewhere: keys_elsewhere === 1, companion: { id, name, pub: null } });
+}
+
+// A key of the Station's own tray: the keyboard's key going down or up on the Station's window, as the live page's tray fires it; the
+// Station hears it as it hears the keyboard.
+export function frame_key(code, down) {
+  try {
+    const type = down ? 'keydown' : 'keyup';
+    st.frame.contentWindow.dispatchEvent(new KeyboardEvent(type, { code, key: code, bubbles: true, cancelable: true }));
+  } catch { /* the frame is loading */ }
+}
+
+// The keyboard goes to the Station while it is in view, to the page's own window while it is not.
+export function frame_focus_set(on) {
+  try {
+    if (on === 1) { st.frame.focus(); st.frame.contentWindow.focus(); } else { st.frame.blur(); window.focus(); }
+  } catch { /* not loaded yet */ }
+}
+
+// A change of the page that keeps the Station's keys: the storage key of the shared save changed in the other frame (the `storage` event
+// reaches this window for the frame's writes).
+export function frame_on_storage(key, fn) {
+  window.addEventListener('storage', (event) => { if (event.key === key || event.key === null) fn(); });
+}

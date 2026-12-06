@@ -1,0 +1,106 @@
+// Unit tests of what rain does to a creature (rules/shelter.mjs): it runs for cover, huddles, and a wet one shakes or curls; after the rain
+// all of them are idle and dry again. Kinds used: Untuva (row 2: dries at once), Loika (row 0: keeps a routine), Tuikis (row 1: curls)
+// and Tuliko (row 19: airs).
+// The place is open ground 20 x 11 with cover on its right edge tile column 18. Run: node --test src/rules/shelter.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { creatures_tick } from './creatures.mjs';
+import { scene, wild, step_of, GAIT_CREEP } from './wild-scene.test.mjs';
+import { ST_IDLE, ST_SHELTER, ST_HUDDLE, ST_SHAKE, ST_CURL, ST_FLEE, CURL_DONE } from '../data/creatures.mjs';
+import { MAP_W } from '../data/expedition.mjs';
+import { weather_band_set } from '../state/weather.mjs';
+
+const LOIKA = 0;
+const TULIKO = 19;
+const TUIKIS = 1;
+const UNTUVA = 2;
+const COVER_X = 18;
+const OPEN_ROW = 5;
+
+// A place with a creature of kind `sp` at (x, OPEN_ROW) and cover along column COVER_X; it rains over the place when `rain` is 1.
+function weather(sp, x, rain) {
+  const play = scene(20, 11);
+  for (let y = 0; y < 11; y++) play.lv.grid.shelter[y * 20 + COVER_X] = 1;
+  const i = wild(play, { id: 40, sp, x, y: OPEN_ROW });
+  if (rain === 1) weather_band_set(play.g.weather, (play.g.cell % MAP_W) - 1, 1, 0);
+  play.g.roster.count = 1;
+  play.g.roster.id[0] = 40;
+  return { ...play, i };
+}
+
+function wait(play, times = 1) {
+  for (let k = 0; k < times; k++) creatures_tick(play.g, play.lv, 0, step_of(0, GAIT_CREEP, { waiting: 1 }));
+}
+
+test('in rain a creature out of cover is wet and runs for shelter', () => {
+  const play = weather(UNTUVA, 10, 1);
+  wait(play);
+  assert.equal(play.pl.cr_st[play.i], ST_SHELTER);
+  assert.equal(play.pl.cr_wet[play.i], 1);
+});
+
+test('it comes under cover a step at a time and huddles there', () => {
+  const play = weather(UNTUVA, 14, 1);
+  wait(play, 8);
+  assert.equal(play.pl.cr_st[play.i], ST_HUDDLE);
+  assert.equal(play.pl.cr_x[play.i], COVER_X);
+});
+
+test('a creature that flees in the rain goes on fleeing', () => {
+  const play = weather(UNTUVA, 10, 1);
+  play.pl.cr_st[play.i] = ST_FLEE;
+  play.pl.cr_t[play.i] = 3;
+  wait(play);
+  assert.equal(play.pl.cr_st[play.i], ST_FLEE);
+});
+
+test('a Loika is wet in the rain wherever she keeps and does not run for shelter', () => {
+  const play = weather(LOIKA, 10, 1);
+  wait(play);
+  assert.equal(play.pl.cr_wet[play.i], 1);
+  assert.notEqual(play.pl.cr_st[play.i], ST_SHELTER);
+});
+
+test('a wet Tuikis under cover curls up, and after three actions of it a ready one sheds, once', () => {
+  const play = weather(TUIKIS, COVER_X, 1);
+  play.pl.cr_wet[play.i] = 1;
+  play.pl.cr_ready[play.i] = 1;
+  wait(play, 2);
+  assert.equal(play.pl.cr_st[play.i], ST_CURL);
+  assert.equal(play.pl.piece.tuft_n, 0);
+  wait(play);
+  assert.equal(play.pl.piece.tuft_n, 1);
+  assert.equal(play.pl.cr_curl[play.i], CURL_DONE);
+  assert.equal(play.pl.cr_storm, 1 << TUIKIS);
+});
+
+test('when the rain stops a huddling or curled creature is idle again and a wet one that does not air is dry', () => {
+  const play = weather(UNTUVA, COVER_X, 0);
+  play.pl.cr_st[play.i] = ST_HUDDLE;
+  play.pl.cr_wet[play.i] = 1;
+  wait(play);
+  assert.equal(play.pl.cr_st[play.i], ST_IDLE);
+  assert.equal(play.pl.cr_wet[play.i], 0);
+  const curled = weather(TUIKIS, COVER_X, 0);
+  curled.pl.cr_st[curled.i] = ST_CURL;
+  curled.pl.cr_curl[curled.i] = 2;
+  wait(curled);
+  assert.equal(curled.pl.cr_st[curled.i], ST_IDLE);
+  assert.equal(curled.pl.cr_curl[curled.i], 0);
+});
+
+test('after the rain a wet creature that airs shakes, then it is dry and idle', () => {
+  const play = weather(TULIKO, 10, 0);
+  play.pl.cr_wet[play.i] = 1;
+  wait(play);
+  assert.equal(play.pl.cr_st[play.i], ST_SHAKE);
+  wait(play);
+  assert.equal(play.pl.cr_st[play.i], ST_IDLE);
+  assert.equal(play.pl.cr_wet[play.i], 0);
+});
+
+test('a creature under cover in the rain huddles when it is idle', () => {
+  const play = weather(UNTUVA, COVER_X, 1);
+  wait(play);
+  assert.equal(play.pl.cr_st[play.i], ST_HUDDLE);
+});

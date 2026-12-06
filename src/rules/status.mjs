@@ -1,0 +1,244 @@
+// What the screens say, as plain numbers: the rule queries gathered into one record that main hands to the ui after each press. The ui
+// never calls a rule; it reads this. Writes nothing in the game; the record is the caller's own (made once, filled again each time).
+import { LEFT_FRUIT, LEFT_KINDS } from '../data/hold.mjs';
+import { ID_MAX } from '../data/night.mjs';
+import { dock_known_has } from '../state/dock.mjs';
+import { her_screen } from './her-screen.mjs';
+import { wild_line_new, wild_line_fill } from './wild-line.mjs';
+import { creature_of } from './night.mjs';
+import { teach_fruit_due, teach_take_due } from './teach.mjs';
+import { game_here } from '../state/game.mjs';
+import { target_place } from '../state/map-target.mjs';
+import { known_sighting_today, known_sighting_kind } from '../state/map-known.mjs';
+import {
+  CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_OFFER, CHECK_KEEP,
+  CHECK_KEEP_TO, CHECK_OFFER_HOLD, CHECK_BRING_FRUIT, CHECK_HER_NAME, CHECK_READ_MARK, CHECK_READ_PRINTS, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW,
+  GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME, GOAL_TARGET, GOAL_LAST, LAST_NO_WAY,
+} from '../data/codes.mjs';
+import { MSG_NONE, MSG_TEACH_FRUIT, MSG_TEACH_GO, MSG_TEACH_END, MSG_TEACH_STONE, MSG_TEACH_STRIKE } from '../data/codes.mjs';
+import { TILE_KEY } from '../data/creatures.mjs';
+import { prints_tile, prints_marks } from './prints.mjs';
+import { PRINT_MAX } from '../data/prints.mjs';
+import { takemarks_new, takemarks_fill } from './takemarks.mjs';
+import { finds_action, finds_front } from './finds.mjs';
+import { check_label_slot } from './check-her.mjs';
+import { idle_way } from './idle.mjs';
+import { idle_way_of } from './idle-way.mjs';
+import { follow_best } from './follow.mjs';
+import { feed_sees } from './feed.mjs';
+import { MAP_W, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
+import { marks_check_a } from './marks.mjs';
+import { day_level } from './day.mjs';
+import { left_new, left_fill } from './left.mjs';
+import { front_new, front_find } from './front.mjs';
+import { conditions_new } from './conditions.mjs';
+import { GAP_NONE } from '../data/weather.mjs';
+import { day_part } from '../state/night.mjs';
+
+const scan = left_new();
+
+// The teaching line takes the message box only when no other line holds it (it needs out.her, so it is filled after her).
+function teach_fill(out, game, lv) {
+  if (out.msg_kind !== MSG_NONE) return;
+  if (teach_fruit_due(game, out.her) === 1) {
+    out.msg_kind = MSG_TEACH_FRUIT;
+    out.msg_a = out.her;
+    return;
+  }
+  out.msg_kind = teach_take_due(game, lv);
+}
+
+// Is the line in the message box one of the first walk's standing teaching lines (no menu and no map shows it)?
+export function status_is_teach(out) {
+  const kind = out.msg_kind;
+  return kind === MSG_TEACH_FRUIT || kind === MSG_TEACH_GO || kind === MSG_TEACH_END || kind === MSG_TEACH_STONE ||
+    kind === MSG_TEACH_STRIKE ? 1 : 0;
+}
+
+// The compass way (a WAY_* code) from the place he is in to the place at realm cell `cell`, by the places across and down.
+export function way_to_cell(game, cell) {
+  return idle_way_of((cell % MAP_W) - (game.cell % MAP_W), ((cell / MAP_W) | 0) - ((game.cell / MAP_W) | 0));
+}
+
+// The way to where Loika `id` was last seen (the reference's targetLine): by the tiles when it was in the place he stands in, else by the
+// places across and down. WAY_CLOSE is where he stands; LAST_NO_WAY when she was seen here on a tile the save does not hold.
+function last_seen_way(game, id) {
+  const her = game.her;
+  if (game.phase !== PHASE_PLACE || her.seen_cell[id] !== game.cell) return way_to_cell(game, her.seen_cell[id]);
+  const tile = her.last_tile[id];
+  return tile < 0 ? LAST_NO_WAY : idle_way_of((tile & 255) - game.x, (tile >> 8) - game.y);
+}
+
+// Makes the goal the last-seen line when he has seen Loika `id` and she is not in sight now: 1, else 0 and the goal is as it was. Sets
+// out.goal_way, out.goal_seen (1 for a sighting of today, 0 for an earlier day) and out.goal_kind (her kind, for her mini on the chip).
+function last_seen_fill(out, game, id) {
+  if (game.phase !== PHASE_PLACE && game.phase !== PHASE_MAP) return 0;   // the band is on those two screens only
+  if (game.her.seen_cell[id] < 0 || game.cell < 0) return 0;
+  if (game.phase === PHASE_PLACE && feed_sees(game, id) === 1) return 0;
+  out.goal = GOAL_LAST;
+  out.goal_way = last_seen_way(game, id);
+  out.goal_seen = known_sighting_today(game, id);
+  out.goal_kind = known_sighting_kind(game, id);
+  return 1;
+}
+
+// The goal line (the reference's goalLine on the first walk, which lasts until a pod is home; here the line is filled on every walk, with
+// no first-walk limit): the Case holds a pod, or the Loika he follows (rules/follow.mjs) is out of sight and was seen (the last-seen line)
+// or wants feeding, or none is met. Sets out.goal (a GOAL_ code) and out.goal_id (her id).
+// The reference's own-pod and her-pod-in-sight forms are not made.
+export function goal_fill(out, game) {
+  out.goal_id = 0;
+  out.goal_way = 0;
+  out.goal_seen = 1;
+  const target = target_place(game);
+  if (target >= 0 && game.cell >= 0) {
+    // the target he chose on the map (a place, or the place a Loika was last seen in) comes before any other goal: its way from the place
+    // he is in, by the places across and down. The band's arrow is cream for a place and for a Loika last seen today, mist for one last
+    // seen on an earlier day (the reference's targetLine).
+    out.goal = GOAL_TARGET;
+    out.goal_id = way_to_cell(game, target);
+    if (game.target_who >= 0) out.goal_seen = known_sighting_today(game, game.target_who);
+    return;
+  }
+  out.goal = game.hold.pod_n > 0 ? GOAL_HOME : GOAL_FIND;
+  if (out.goal === GOAL_HOME) return;
+  const id = follow_best(game);
+  if (id < 0) return;
+  out.goal_id = id;
+  if (last_seen_fill(out, game, id) === 1) return;   // she is out of sight, and he has seen her: the band says where
+  out.goal = game.night.fed[id] ? GOAL_FED : GOAL_FEED;
+}
+const faced = front_new();
+
+export function status_new() {
+  return {
+    // the game's name numbers by Loika id: status_fill points it at game.night.name_no (read only), no copy
+    names: new Uint8Array(ID_MAX),
+    dark: 0,                                   // 1 while the Probe is dark: the bottom line's middle starts "Probe dark" (ui/lines.mjs)
+    check: 0, check_a: 0, goal: 0, goal_id: 0, goal_seen: 1,   // goal_seen: 0 for the target a Loika last seen on an earlier day
+    goal_way: 0,                               // the way to where she was last seen (GOAL_LAST), a WAY_* code or LAST_NO_WAY
+    goal_kind: 0,                              // her kind (GOAL_LAST), whose mini stands on the band's chip
+    send: 0, front: -1, left: 0, way: 0, walked: 0, carry: 0, msg_kind: 0, msg_a: 0, msg_b: 0,
+    goal_name: '',                             // the place the goal band names when it is the target (main-scene.mjs goal_fill_name)
+    spent: 0, days: 0, part: 0, level: 0, exp_n: 1, edge: 0, phase: 2, cell: 0,
+    near: LEFT_FRUIT,                          // the kind of the nearest thing in sight to take (pods, slab finds and fruit)
+    lcount: new Uint8Array(LEFT_KINDS),        // how many of each kind are in sight, and the way to the nearest of each
+    lway: new Uint8Array(LEFT_KINDS),
+    wild: -1,                                  // the named one while her kind is unidentified, else -1: "a wild Loika" (spName :1090)
+    // the conditions at the bottom line's right end (rules/conditions.mjs), filled by the caller that knows the seed
+    wx: conditions_new(),
+    // the start map's storm words for the cell under the cursor (rules/weather.mjs weather_start_gap), GAP_NONE on every other screen
+    storm: GAP_NONE,
+    // the reach view's bottom line: what lies in the cell he faces (map-ahead.mjs, ahead an AHEAD_ code) and whether the side to it is shut
+    // (ahead_cliff is a SIDE_ code; the signs are SIGN_ bits of his own cell and the faced one; the names are the landmarks'
+    // of the two cells when he has been in them, main-scene.mjs goal_fill_name)
+    ahead: 0, ahead_land: 0, ahead_cliff: 0, ahead_cell: -1, here_signs: 0, ahead_signs: 0, here_name: '', ahead_name: '',
+    // the id of the named Loika the screen names (rules/her-screen.mjs) whose name tag stands by her, else -1
+    her: -1,
+    wl: wild_line_new(),                       // what the bottom line says under her (rules/wild-line.mjs)
+    // the tile of a slab, a pod, a slab's leftovers or a wild Loika the check button acts on: it is marked with the amber corners
+    mark_x: -1, mark_y: -1,
+    // the prints the place draws (rules/prints.mjs prints_marks): the tile of each and how faded it is
+    paw_n: 0, paw_x: new Uint8Array(PRINT_MAX), paw_y: new Uint8Array(PRINT_MAX), paw_age: new Uint8Array(PRINT_MAX),
+    // the bolts and glints the place lays over what can be taken (rules/takemarks.mjs)
+    take: takemarks_new(),
+  };
+}
+
+// The checks that act on the tile in front (a slab, what a slab left, a pod, a Loika, a stone's charge, a cup's dew, a strike mark): that
+// tile is marked with the amber corners, as the reference marks every action that runs (index.html :5814).
+const CHECKS_MARKING_FRONT = new Set([
+  CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_READ_MARK,
+]);
+
+function check_marks_front(check) {
+  return CHECKS_MARKING_FRONT.has(check) ? 1 : 0;
+}
+
+// A check about a creature: the amber corners stand on her tile (check_label_slot), and her name's label needs her id.
+function check_of_creature(check) {
+  return check === CHECK_KEEP || check === CHECK_KEEP_TO || check === CHECK_OFFER || check === CHECK_OFFER_HOLD ||
+    check === CHECK_BRING_FRUIT || check === CHECK_HER_NAME ? 1 : 0;
+}
+
+// The clock the top bar's day strip and the start map's title read: the light spent, the day, the part of day and its level, and the
+// expedition's number. Every screen has them, so the maps fill them as a place does.
+export function status_clock(out, game) {
+  out.spent = game.spent;
+  out.days = game.days;
+  out.part = day_part(game.spent);
+  out.level = day_level(game.spent);
+  out.exp_n = game.exp_n;
+}
+
+// The check button: its label and the number the label says. Returns the creature the label is about (read at once: the lines after ask the
+// label again for other things), or -1.
+function check_fill(out, game, lv, world) {
+  out.check = finds_action(game, lv, world);
+  const creature = check_label_slot();
+  out.check_a = idle_way(out.check);
+  if (out.check === CHECK_READ_MARK) {   // the Data the read would add, for the label's context forms
+    front_find(game, lv, faced);
+    out.check_a = marks_check_a(game, lv, faced.slot);
+  }
+  return creature;
+}
+
+// The bar of what lies out of sight to the left, and the way to the nearest.
+function left_bar_fill(out, game, lv) {
+  out.front = finds_front(game, lv);
+  left_fill(game, lv, scan);
+  out.left = scan.bar_n;
+  out.way = scan.near_way;
+  out.near = scan.near_kind;
+  out.lcount.set(scan.count);
+  out.lway.set(scan.way);
+}
+
+// The tile the check button marks with the amber corners: the one in front, the creature's (its id is what the label says), or the
+// print it reads; -1 for none.
+function check_mark_fill(out, game, lv, creature) {
+  out.mark_x = -1;
+  out.mark_y = -1;
+  if (check_marks_front(out.check) === 1) {
+    front_find(game, lv, faced);
+    out.mark_x = faced.x;
+    out.mark_y = faced.y;
+  }
+  if (check_of_creature(out.check) === 1 && creature >= 0) {
+    const place = game_here(game);
+    out.mark_x = place.cr_x[creature];
+    out.mark_y = place.cr_y[creature];
+    out.check_a = place.cr_id[creature];
+  }
+  if (out.check === CHECK_READ_PRINTS) {   // the print the check reads: the amber corners stand on its tile
+    const at = prints_tile();
+    out.mark_x = at % TILE_KEY;
+    out.mark_y = (at / TILE_KEY) | 0;
+  }
+}
+
+export function status_fill(out, game, lv, world = null) {
+  out.dark = game.strike.dark;
+  const creature = check_fill(out, game, lv, world);
+  left_bar_fill(out, game, lv);
+  check_mark_fill(out, game, lv, creature);
+  prints_marks(out, game, lv);
+  takemarks_fill(out.take, game, lv);
+  out.walked = game_here(game).walked;
+  out.carry = game.carry;
+  out.names = game.night.name_no;
+  // the take-her-up confirm has the message box's place (the reference's chooser covers it)
+  out.msg_kind = game.night.confirm >= 0 ? 0 : game.msg_kind;
+  out.msg_a = game.msg_a;
+  out.msg_b = game.msg_b;
+  status_clock(out, game);
+  goal_fill(out, game);
+  const her = her_screen(game, lv);
+  const at = creature_of(game, her);
+  // the one place this reads `known`: spName :1090
+  out.wild = at >= 0 && !dock_known_has(game.dock, game_here(game).cr_sp[at]) ? her : -1;
+  out.her = her;
+  wild_line_fill(out.wl, game, lv, her);
+  teach_fill(out, game, lv);
+}

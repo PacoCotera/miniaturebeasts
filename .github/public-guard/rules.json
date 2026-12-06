@@ -473,6 +473,54 @@
    "value": "micromark-util-subtokenize",
    "rule": "secret-value",
    "reason": "a dependency name in the lockfile (the package micromark-util-subtokenize), not a secret"
+  },
+  {
+   "path": "cport/mutate.sh",
+   "value": "$1",
+   "rule": "cost-prose",
+   "reason": "a shell positional parameter in a comment, not a cost"
+  },
+  {
+   "path": "cport/mutate.sh",
+   "value": "$2",
+   "rule": "cost-prose",
+   "reason": "a shell positional parameter in a comment, not a cost"
+  },
+  {
+   "path": "cport/mutate.sh",
+   "value": "$3",
+   "rule": "cost-prose",
+   "reason": "a shell positional parameter in a comment, not a cost"
+  },
+  {
+   "path": "cport/scan-grep.sh",
+   "value": "$1",
+   "rule": "cost-prose",
+   "reason": "a shell positional parameter in a comment, not a cost"
+  },
+  {
+   "path": "cport/scan-grep.sh",
+   "value": "$2",
+   "rule": "cost-prose",
+   "reason": "a shell positional parameter in a comment, not a cost"
+  },
+  {
+   "path": "tools/check-lock-test.sh",
+   "value": "$1",
+   "rule": "cost-prose",
+   "reason": "a shell positional parameter in a comment, not a cost"
+  },
+  {
+   "path": "vendor/acorn/acorn.mjs",
+   "value": "$1",
+   "rule": "cost-prose",
+   "reason": "a generated identifier suffix (after$1, ch$1) in the vendored acorn parser, not a cost"
+  },
+  {
+   "path": "vendor/lvgl/env_support/cmsis-pack/LVGL.lvgl.pdsc",
+   "value": "python VM",
+   "rule": "host",
+   "reason": "'VM' as a virtual machine in the vendored LVGL package description (pikascript), not a host"
   }
  ],
  "commitTrailers": [

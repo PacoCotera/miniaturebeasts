@@ -1,0 +1,30 @@
+// The words of the bottom line for an identified kind, copied letter for letter from the reference
+// (index.html dietLine; src/data/line-words.mjs DIET_TEXT; src/data/words.mjs WORDS.haunt,
+// WORDS.her.bed and WORDS.creature.holdFull; commit f901589). None is new.
+// parity/check-words-diet.mjs finds each in the reference.
+
+// After the kind's name, by DIET_* (data/diet.mjs); the first is the unknown line, which carries no name.
+export const WORD_DIET = [
+  'Unknown creature · watch what it does',
+  ' · eats fruit',
+  ' · drinks dew',
+  ' · doesn’t eat fruit',
+  ' · drinks dew · settles when you keep still',
+  ' · drinks dew · settles in fog when you keep still',
+  ' · doesn’t eat fruit · settles when you keep still',
+  ' · doesn’t eat fruit · settles in fog when you keep still',
+];
+
+// The act tag after the diet words, by TAG_* (data/diet.mjs): the reference's actTag, " · +" ACT_DATA " Data" and " · " holdFull.
+export const WORD_ACT_TAG = ['', ' · +1 Data', ' · Data full (20 of 20)'];
+
+// The haunt hint under a wild one, by HINT_*: the word of her haunt, or "her bed" at the dusk's end.
+export const WORD_HINT = [
+  '', ' · at the reeds', ' · at the water', ' · in the tall grass', ' · in the shade', ' · on the lookout', ' · her bed',
+];
+
+// The teaching line of a named Loika in sight when no fruit is in the hand (the reference's WORDS.pod.fruitTeach and fruitTeachShort):
+// the long form's two ends around her name while the whole line is at most TEACH_LONG_MAX letters, else her name and the short end.
+export const WORD_TEACH_FRUIT_LONG = ['Fruit from a bush · ', ' eats from your hand'];
+export const WORD_TEACH_FRUIT_SHORT = ' eats fruit · pick it from a bush';
+export const TEACH_LONG_MAX = 44;

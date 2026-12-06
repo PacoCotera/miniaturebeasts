@@ -1,0 +1,113 @@
+// The boot-and-play smoke of the `browser` check (.github/workflows/browser.yml): the page in headless Chromium at the two phone sizes
+// the owner plays at, 390x844 and 522x800, from a plain checkout (no reference tree, no generated baked/land beyond seed 1).
+// Per size: boot the page (body[data-ready=1]), set out with the keys a new game takes (Enter), walk with the arrows, make a Call (c),
+// open the menu (m), her page (first row) and the map (second row), closing each with Escape, reading the game's own state after each
+// (window.__mbw.look()). It fails on any page error or console error, on a page that does not boot, and on a step that changes nothing.
+// usage: node tools/browser-smoke.mjs      PW_DIR names the folder with node_modules/playwright (default: the plain `playwright` lookup)
+//        BROKEN=1 node tools/browser-smoke.mjs   asserts something false on purpose: the check must fail (used to prove it can)
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
+import { serve } from '../parity/serve.mjs';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PW_DIR ? join(process.env.PW_DIR, 'node_modules/playwright') : 'playwright');
+const root = new URL('..', import.meta.url).pathname;
+const SIZES = [[390, 844], [522, 800]];
+const WALK = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowRight'];
+// not errors of a checkout: build.json is made by the deploy, and the Station device's tree (station-ref/) is staged from the reference
+const NOT_IN_CHECKOUT = ['/build.json', '/station-ref/'];
+let failures = 0;
+
+function say(size, what, ok, detail) {
+  if (!ok) failures += 1;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${size} ${what}${ok || !detail ? '' : ' ' + detail}`);
+}
+
+function collect_errors(page) {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    const text = message.text();
+    if (message.type() === 'error' && !text.startsWith('Failed to load resource')) errors.push(text);
+  });
+  page.on('response', (response) => {
+    const url = response.url();
+    const missing = response.status() >= 400 && !NOT_IN_CHECKOUT.some((part) => url.includes(part));
+    if (missing) errors.push(response.status() + ' ' + url);
+  });
+  return errors;
+}
+
+async function open_page(browser, server, [width, height]) {
+  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  page.setDefaultTimeout(90000);
+  await page.addInitScript(() => { Math.random = () => 0; });   // the page picks its seed by Math.random: pinned to the first of the list
+  const errors = collect_errors(page);
+  await page.goto(`http://127.0.0.1:${server.address().port}/src/index.html`);
+  await page.waitForSelector('body[data-ready="1"]', { timeout: 90000 });
+  return { context, page, errors };
+}
+
+const look = (page) => page.evaluate(() => window.__mbw.look());
+async function press(page, key) {
+  await page.keyboard.press(key);
+  await page.waitForTimeout(60);
+}
+
+async function walk(size, page) {
+  for (let tries = 0; tries < 4 && (await look(page)).phase !== 2; tries++) await press(page, 'Enter');
+  const start = await look(page);
+  say(size, 'set out: in a place (phase 2)', start.phase === 2, `phase ${start.phase}`);
+  for (const key of WALK) {
+    await press(page, key);
+    for (let pass = 0; pass < 4 && (await look(page)).card_up; pass++) await press(page, 'Enter');
+  }
+  const walked = await look(page);
+  say(size, 'the arrows count as presses', walked.presses > start.presses, `${start.presses} -> ${walked.presses}`);
+  say(size, 'the pawn moved', walked.x !== start.x || walked.y !== start.y, `(${start.x},${start.y}) -> (${walked.x},${walked.y})`);
+  say(size, 'walking spent the day\'s light', walked.spent > start.spent, `${start.spent} -> ${walked.spent}`);
+  await press(page, 'c');
+  await page.waitForTimeout(500);
+  const called = await look(page);
+  say(size, 'a Call is counted', called.calls > walked.calls, `${walked.calls} -> ${called.calls}`);
+}
+
+async function screens(size, page) {
+  await press(page, 'm');
+  say(size, 'the menu opens (m)', (await look(page)).menu === 1);
+  await press(page, 'Enter');
+  say(size, 'her page opens (first menu row)', (await look(page)).face === 1);
+  await press(page, 'Escape');
+  say(size, 'her page closes', (await look(page)).face === 0);
+  await press(page, 'm');
+  await press(page, 'ArrowDown');
+  await press(page, 'Enter');
+  say(size, 'the map opens (second menu row)', (await look(page)).map_open === 1);
+  await press(page, 'Escape');
+  say(size, 'the map closes', (await look(page)).map_open === 0);
+}
+
+async function play(browser, server, dims) {
+  const size = dims.join('x');
+  const { context, page, errors } = await open_page(browser, server, dims);
+  say(size, 'booted, the page has a title', (await page.title()).length > 0);
+  say(size, 'the page fits the phone width', await page.evaluate((limit) => document.documentElement.scrollWidth <= limit, dims[0]));
+  await walk(size, page);
+  await screens(size, page);
+  const broken = process.env.BROKEN === '1';
+  if (broken) say(size, 'BROKEN=1: a false assertion on purpose', (await look(page)).presses < 0, 'presses are not negative');
+  say(size, 'no page error, no console error', errors.length === 0, errors.join(' | '));
+  await context.close();
+}
+
+const server = await serve(root, 0);
+const browser = await chromium.launch();
+try {
+  for (const dims of SIZES) await play(browser, server, dims);
+} finally {
+  await browser.close();
+  server.close();
+}
+console.log(failures === 0 ? 'browser-smoke: ok' : `browser-smoke: ${failures} failed`);
+process.exitCode = failures === 0 ? 0 : 1;

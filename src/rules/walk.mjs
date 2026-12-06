@@ -1,0 +1,138 @@
+// The walking rule: one press of a direction. The state and the level in; the pawn moved or the refusal named, through state/, and events
+// out. The order of the checks is the reference's patchStepRun: the place's edge (a rim line there first), a range line, a rim line, then
+// what is on the tile (its kind, then a bush). What it reads is the baked grid: the tile kind of each tile (grid.tiles), the kinds that
+// block (the reference's T_BLOCK) and the rim steps (grid.rim, one bit a direction), and the bushes of the level. A step that lands
+// lifts the veil round the explorer; a refusal says why in the message box.
+import {
+  DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, DIR_DX, DIR_DY, DIR_COUNT, WHY_OPEN, WHY_EDGE, WHY_RIM, WHY_BLOCKED,
+  T_WATER, T_ROCK, T_TRUNK, T_DEEP, T_WADE, T_SCREE, T_BANK, PRESS_STONE, PRESS_TREE,
+} from '../data/walk.mjs';
+import {
+  ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, EV_MOVED, EV_REFUSED, MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK,
+  MSG_BLOCK_THING, MSG_BLOCK_VEILED, MSG_BLOCK_LOIKA, MSG_BLOCK_SLAB, MSG_BLOCK_POD, MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_BANK,
+  MSG_POD_SHUT,
+} from '../data/codes.mjs';
+import {
+  game_step_to, game_trod_put, game_set_facing, game_set_why, game_count_press, game_events_clear, game_emit, game_msg_clear, game_set_msg,
+  game_here,
+} from '../state/game.mjs';
+import { COST_STEP, PART_MORNING, PART_NIGHT } from '../data/day.mjs';
+import { NO_LOIKA } from '../data/night.mjs';
+import { day_part } from '../state/night.mjs';
+import { level_feat_at, level_walks, level_kind } from '../state/level.mjs';
+import { day_spend } from './day.mjs';
+import { stand_loika_out } from './stand.mjs';
+import { seen_walk_lift, seen_check_walked, seen_is_seen } from './seen.mjs';
+import { front_new, front_at, front_stops, FRONT_SLAB, FRONT_POD, FRONT_FRUIT, FRONT_STONE } from './front.mjs';
+import { GROUND_CAVE } from '../data/hold.mjs';
+
+const front = front_new();
+
+// Why a step from (x, y) toward dir does not happen, or WHY_OPEN. A pure read of the level.
+// No range line is read here: a step past the Probe's reach is answered by the map rules (rules/map.mjs, rules/expedition.mjs).
+export function walk_check(lv, x, y, dir) {
+  const grid = lv.grid;
+  const tx = x + DIR_DX[dir];
+  const ty = y + DIR_DY[dir];
+  const rim = (grid.rim[y * grid.width + x] >> dir) & 1;
+  if (tx < 0 || ty < 0 || tx >= grid.width || ty >= grid.height) return rim ? WHY_RIM : WHY_EDGE;
+  if (rim) return WHY_RIM;
+  if (!level_walks(lv, ty * grid.width + tx)) return WHY_BLOCKED;
+  if (level_feat_at(lv, tx, ty) >= 0) return WHY_BLOCKED;
+  return WHY_OPEN;
+}
+
+// The words for a tile that blocks by its kind alone (water, a wade, scree, a bank), or -1 for a kind that says more.
+function kind_block_message(kind) {
+  if (kind === T_WATER || kind === T_DEEP) return MSG_BLOCK_WATER;
+  if (kind === T_WADE) return MSG_BLOCK_WADE;
+  if (kind === T_SCREE) return MSG_BLOCK_SCREE;
+  return kind === T_BANK ? MSG_BLOCK_BANK : -1;
+}
+
+// The words for the ground itself: its kind, then a tree, a pressed stone, else rock.
+function ground_message(lv, tile) {
+  const kind = level_kind(lv, tile);
+  const by_kind = kind_block_message(kind);
+  if (by_kind >= 0) return by_kind;
+  if (kind === T_TRUNK || lv.grid.press[tile] === PRESS_TREE) return MSG_BLOCK_TREE;
+  return kind === T_ROCK && lv.grid.press[tile] === PRESS_STONE && !lv.grid.steep[tile] ? MSG_BLOCK_STONE : MSG_BLOCK_ROCK;
+}
+
+// The Loika asleep in the pod in `front`, while her pod stays shut (the night and the dawn after it, till the start of morning:
+// rules/night.mjs night_wake); else NO_LOIKA.
+function pod_shut_id(game) {
+  const part = day_part(game.spent);
+  return part === PART_NIGHT || part < PART_MORNING ? game_here(game).pod.loika[front.slot] : NO_LOIKA;
+}
+
+// The words for a refused step onto (tx, ty), the reference's patchStepRun and blockWords: a thing under the veil is not named; a bush is
+// "In the way"; a tile by its kind.
+function block_message(game, lv, tx, ty) {
+  if (stand_loika_out(game, tx, ty)) return MSG_BLOCK_LOIKA;   // a wild Loika there, seen or not
+  front_at(game, lv, tx, ty, front);
+  const seen = seen_is_seen(game, lv, tx, ty);
+  if (front_stops(front.kind)) {
+    if (!seen) return MSG_BLOCK_VEILED;
+    if (front.kind === FRONT_SLAB) return MSG_BLOCK_SLAB;
+    if (front.kind !== FRONT_POD) return MSG_BLOCK_THING;
+    return pod_shut_id(game) === NO_LOIKA ? MSG_BLOCK_POD : MSG_POD_SHUT;
+  }
+  if (front.kind === FRONT_STONE) return seen ? MSG_BLOCK_STONE : MSG_BLOCK_VEILED;   // the reference's blockWords for a stone feat
+  return ground_message(lv, ty * lv.grid.width + tx);
+}
+
+// The explorer arrives in the place, or has taken a step in it: the tile he stands on is trodden and the veil lifts round him.
+export function walk_arrive(game, lv) {
+  game_trod_put(game, game.slot, game.x, game.y);
+  seen_walk_lift(game, lv, game.x, game.y);
+  seen_check_walked(game, lv);
+}
+
+// The direction a press of an arrow action walks, or -1 for any other action.
+export function walk_dir_of(action) {
+  if (action === ACT_UP) return DIR_UP;
+  if (action === ACT_DOWN) return DIR_DOWN;
+  if (action === ACT_LEFT) return DIR_LEFT;
+  if (action === ACT_RIGHT) return DIR_RIGHT;
+  return -1;
+}
+
+// What stands on the tile ahead and is not baked in the level (a wild Loika, a pushed slab, a pod, what a slab left): whether
+// it stops the step. A stone stops it, charged or not (the reference steps over cups and marks only); a fruit is stepped
+// over, except in a cave (stepsOver).
+function thing_stops(game, lv, tx, ty) {
+  if (stand_loika_out(game, tx, ty)) return 1;
+  front_at(game, lv, tx, ty, front);
+  if (front.kind === FRONT_STONE) return 1;
+  return front_stops(front.kind) && !(front.kind === FRONT_FRUIT && lv.ground !== GROUND_CAVE) ? 1 : 0;
+}
+
+// A step that is refused: the event, and the words for what stopped it (a rim line says rock).
+function walk_refused(game, lv, why, dir) {
+  game_emit(game, EV_REFUSED, why, dir);
+  if (why === WHY_BLOCKED) {
+    const msg = block_message(game, lv, game.x + DIR_DX[dir], game.y + DIR_DY[dir]);
+    game_set_msg(game, msg, msg === MSG_POD_SHUT ? pod_shut_id(game) : 0, 0);
+  } else if (why === WHY_RIM) game_set_msg(game, MSG_BLOCK_ROCK, 0, 0);
+}
+
+// One press. The pawn turns to the direction either way.
+export function walk_press(game, lv, dir) {
+  if (dir < 0 || dir >= DIR_COUNT) return;
+  game_events_clear(game);
+  game_msg_clear(game);
+  game_count_press(game);
+  game_set_facing(game, dir);
+  let why = walk_check(lv, game.x, game.y, dir);
+  if (why === WHY_OPEN && thing_stops(game, lv, game.x + DIR_DX[dir], game.y + DIR_DY[dir]) === 1) why = WHY_BLOCKED;
+  game_set_why(game, why);
+  if (why !== WHY_OPEN) {
+    walk_refused(game, lv, why, dir);
+    return;
+  }
+  game_step_to(game, game.x + DIR_DX[dir], game.y + DIR_DY[dir]);
+  walk_arrive(game, lv);
+  game_emit(game, EV_MOVED, game.x, game.y);
+  day_spend(game, lv, COST_STEP);
+}

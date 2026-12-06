@@ -1,0 +1,155 @@
+{
+ "src": {
+  "long_units": {
+   "count": 6,
+   "offenders": [
+    "land/ctx-fields.mjs land_tile_field",
+    "land/decor.mjs land_decor_make",
+    "land/realm-shape.mjs shape_wind_rain",
+    "land/realm-shape.mjs spine_axis",
+    "land/region-comp.mjs comps_flood",
+    "land/simplex.mjs single"
+   ]
+  },
+  "cognitive": {
+   "count": 30,
+   "offenders": {
+    "land/biome.mjs land_slot_biomes": "",
+    "land/decor-decals.mjs ground_decals": "",
+    "land/decor-rules.mjs rules_ground": "",
+    "land/decor-scatter.mjs scatter_in": "",
+    "land/edge.mjs bank_apart": "",
+    "land/features-ranges.mjs near_ranges": "",
+    "land/hold-finds.mjs start_finds": "",
+    "land/hold-soft.mjs crossing_goal": "",
+    "land/hold-starts.mjs land_hosts_strike": "",
+    "land/layout-spots.mjs near_ok": "",
+    "land/levels-banks-site.mjs site_on_run": "",
+    "land/levels-probe.mjs edge_row_good": "",
+    "land/levels-raster-bits.mjs stage_cols": "",
+    "land/levels-raster-bumps.mjs make_edits": "",
+    "land/levels-raster-gaps.mjs candidate_sets": "",
+    "land/levels-sites-piece.mjs pick_row": "",
+    "land/levels-sites.mjs nat_cols": "",
+    "land/levels-sites.mjs site_fallback": "",
+    "land/levels-sites.mjs site_room": "",
+    "land/levels-window-pipe.mjs pipe_locks": "",
+    "land/life.mjs land_life_kinds": "",
+    "land/passes-2.mjs bb_cut": "",
+    "land/realm-shape.mjs shape_wind_rain": "",
+    "land/reeds.mjs reed_clumps": "",
+    "land/region-comp.mjs comps_flood": "",
+    "land/region-pieces.mjs make_conf": "",
+    "land/region-starts.mjs glow_of": "",
+    "land/window-shore.mjs land_win_coast": "",
+    "land/window-split.mjs ford_across": "",
+    "land/window-trails-cell.mjs bend_find": ""
+   }
+  },
+  "scores": {
+   "convert": {
+    "size": 4,
+    "mccabe": 1,
+    "worst_mccabe": 2.7
+   },
+   "land": {
+    "size": 4,
+    "mccabe": 2
+   },
+   "main": {
+    "size": 5,
+    "mccabe": 3
+   },
+   "platform": {
+    "size": 4,
+    "mccabe": 3
+   },
+   "render": {
+    "size": 5,
+    "mccabe": 2
+   },
+   "rules": {
+    "size": 5,
+    "mccabe": 1,
+    "worst_mccabe": 2
+   },
+   "state": {
+    "size": 4,
+    "mccabe": 4
+   },
+   "store": {
+    "size": 4,
+    "mccabe": 3
+   },
+   "ui": {
+    "size": 4,
+    "mccabe": 3
+   }
+  }
+ },
+ "tools": {
+  "long_units": {
+   "count": 7,
+   "offenders": [
+    "check-maint.mjs unit_measure",
+    "check-origin-keys.mjs visit",
+    "land/check-levels-2.mjs main",
+    "land/check-realm-1-spine-fixtures.mjs spine_fixtures",
+    "land/kinds-in.mjs tables_text",
+    "rename-locals.mjs main",
+    "save-pack-test.mjs (anon)"
+   ]
+  },
+  "cognitive": {
+   "count": 39,
+   "offenders": {
+    "bake-place-ref.mjs fitsOf": "",
+    "budget-scan.mjs blank": "",
+    "budget-scan.mjs structure": "",
+    "check-imports.mjs main": "",
+    "check-maint.mjs unit_measure": "",
+    "check-origin-keys.mjs visit": "",
+    "check-structure.mjs cycles_of": "",
+    "dup-count.mjs dup_count": "",
+    "land/check-bake.mjs deep_diff": "",
+    "land/check-decor.mjs tile_diff": "",
+    "land/check-hold-1-lm.mjs region_diff": "",
+    "land/check-hold-1-plan.mjs plan_diff": "",
+    "land/check-hold-2-hold.mjs soft_cells": "",
+    "land/check-ir-run.mjs cells_pick": "",
+    "land/check-layout.mjs cells_of": "",
+    "land/check-layout.mjs main": "",
+    "land/check-levels-1-field.mjs cells_of": "",
+    "land/check-levels-2-banks.mjs probe_check": "",
+    "land/check-levels-2-stages.mjs nobank_stage": "",
+    "land/check-levels-2-stages.mjs parts_stage": "",
+    "land/check-num.mjs check_heap": "",
+    "land/check-passes.mjs check_tiles": "",
+    "land/check-realm-1.mjs biome_check": "",
+    "land/check-realm-1.mjs shape_check": "",
+    "land/check-realm-2.mjs diff_realm": "",
+    "land/check-region.mjs edge_cells": "",
+    "land/check-terrain-1-ctx.mjs check_bridges": "",
+    "land/check-terrain-1-ctx.mjs check_lists": "",
+    "land/check-terrain-1-ctx.mjs check_ports": "",
+    "land/check-terrain-2-cells.mjs class_lists": "",
+    "land/ref.mjs diff_record": "",
+    "rename-locals.mjs main": "",
+    "rename-locals.mjs refusal": "",
+    "save-pack-test.mjs (anon)": "",
+    "save-pack-test.mjs independent": "",
+    "save-shape.mjs walk": "",
+    "src-parse.mjs bindings_of": "",
+    "src-parse.mjs child_nodes": "",
+    "station-face/face.mjs createFace": ""
+   }
+  },
+  "scores": {
+   "tools": {
+    "size": 4,
+    "mccabe": 1,
+    "worst_mccabe": 2.1
+   }
+  }
+ }
+}

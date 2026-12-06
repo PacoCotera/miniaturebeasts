@@ -1,0 +1,22 @@
+lines holding each construct (rules, state, data; 147 files, 13032 lines)
+     1  arrow function  =>
+     0  class
+    13  template literal
+     6  spread or rest  ...
+     2  for...of / for...in
+     1  try / catch / throw
+     0  typeof / instanceof
+     0  optional chaining / nullish
+     0  loose equality == !=
+    21  unsigned shift >>>
+    20  Math.* other than max min abs floor
+    26  fractional number literal
+    27  null
+     8  module-level let (mutable module state)
+    27  method call .push .pop .slice .map .filter .join .indexOf .includes .set .subarray
+    72  .fill(
+    19  new Map / Set / Array / Float*Array / Uint32Array
+   347  new typed array (Uint8/Int8/Uint16/Int16/Int32)
+  1244  string literal
+    16  object literal started in a body  = {
+     8  default parameter  (a = 0)

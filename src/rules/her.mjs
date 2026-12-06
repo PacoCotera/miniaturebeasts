@@ -1,0 +1,127 @@
+// Her page (the reference's openHer, herKey, drawHer, herState and screenLoika), as rules: writing when and where a Loika was met, which
+// Loika the screen names, and the facts her page says, as plain numbers. Writes only through state/ (her_met_put) and the caller's own
+// record (her_new, filled again each time); the ui reads the record and never calls a rule.
+import { MAP_CELLS, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
+import {
+  HER_STATE_NONE, HER_STATE_FED, HER_STATE_ASLEEP,
+  HER_STATE_CASE, HER_STATE_HOME, HER_POD_NONE, HER_POD_BED, HER_POD_CASE, HER_POD_HOME, HER_HABIT_HELD,
+} from '../data/her.mjs';
+import { HAB_NONE, HAB_N, HAB_SAMPLE, REC_NOTED, REC_KEPT } from '../data/habit.mjs';
+import { DAY_PART_N } from '../data/day.mjs';
+import { HINT_BED } from '../data/diet.mjs';
+import { her_met_put } from '../state/her.mjs';
+import { book_from } from '../state/book.mjs';
+import { day_part, night_rec } from '../state/night.mjs';
+
+// A Loika is met and named, here, now: her page keeps the four facts of it and the turn (realm: the realm's lands,
+// for the word of the place).
+export function her_met(game, realm, id) {
+  const from = book_from(game.start_cell, game.cell);
+  her_met_put(game.her, id, { day: game.exp_n, turn: game.days + 1, part: day_part(game.spent), land: realm.land[game.cell], from });
+}
+
+export function her_record_new() {
+  return {
+    id: -1, name_no: 0, met_count: 0, at: 0,
+    met: 0, day: 0, turn: 0, part: 0, land: 0, from: 0,
+    seen: 0, seen_today: 0, seen_turn: 0, seen_land: 0, find: 0,
+    state: HER_STATE_NONE, home_day: 0, pod: HER_POD_NONE,
+    // where she keeps: a row a haunt, its parts as bits
+    keep_n: 0, keep_haunt: new Uint8Array(DAY_PART_N), keep_parts: new Uint8Array(DAY_PART_N),
+    // what he has been shown of her habits, by habit code: her record of it (REC_NOTED, REC_KEPT, the GOT_* bits) and HER_HABIT_HELD when
+    // her keepsake of it is still in the Case; 0 when no range of it was noted
+    habit: new Uint8Array(HAB_N),
+  };
+}
+
+// Is the keepsake `item` that Loika `id` left still in the satchel.
+function sample_held(game, id, item) {
+  for (let i = 0; i < game.hold.sample_n; i++) if (game.hold.sample_from[i] === id && game.hold.sample_item[i] === item) return 1;
+  return 0;
+}
+
+// What he has been shown of her habits (the reference's drawHer: one block for each habit with a range noted): her record of each, and
+// whether the keepsake she gave of it is still in the Case.
+function habits_fill(out, game, id) {
+  for (let hab = HAB_NONE + 1; hab < HAB_N; hab++) {
+    const bits = night_rec(game.night, id, hab);
+    const noted = (bits & REC_NOTED) !== 0;
+    const held = noted && (bits & REC_KEPT) !== 0 && sample_held(game, id, HAB_SAMPLE[hab]) === 1;
+    out.habit[hab] = noted ? bits | (held ? HER_HABIT_HELD : 0) : 0;
+  }
+}
+
+// Where her own pod is: in the Case, lying in a place (at her bed), or gone home in a crate; none when she has made none (or
+// it has not been seen again).
+function pod_of(game, id) {
+  for (let i = 0; i < game.hold.pod_n; i++) if (game.hold.pod_loika[i] === id) return HER_POD_CASE;
+  for (let cell = 0; cell < MAP_CELLS; cell++) {
+    const pods = game.place[cell].pod;
+    for (let i = 0; i < pods.count; i++) if (pods.loika[i] === id) return HER_POD_BED;
+  }
+  return game.night.home[id] !== 0 ? HER_POD_HOME : HER_POD_NONE;
+}
+
+// Her state line (the reference's herState :1819): gone home first, which says the expedition it went home in; then her pod in the Case,
+// asleep in her pod in a place, fed today.
+function state_of(game, id, pod) {
+  if (game.night.home[id] !== 0) return HER_STATE_HOME;
+  if (pod === HER_POD_CASE) return HER_STATE_CASE;
+  if (pod === HER_POD_BED) return HER_STATE_ASLEEP;
+  return game.night.fed[id] !== 0 ? HER_STATE_FED : HER_STATE_NONE;
+}
+
+// The row of haunt `kind` in her keeps, started at the end when it has none.
+function keep_row(out, kind) {
+  let row = 0;
+  while (row < out.keep_n && out.keep_haunt[row] !== kind) row++;
+  if (row === out.keep_n) {
+    out.keep_haunt[row] = kind;
+    out.keep_parts[row] = 0;
+    out.keep_n++;
+  }
+  return row;
+}
+
+// Where she keeps (the reference's herKeeps): one row for each haunt kind in the order of the day's parts, with the parts she was noted
+// there as bits; a part with no kind has no row. Her bed seen (bed_seen) is a row of its own after them when no part is her bed.
+function keeps_fill(out, game, id) {
+  out.keep_n = 0;
+  for (let part = 0; part < DAY_PART_N; part++) {
+    const kind = game.her.keep_k[id * DAY_PART_N + part];
+    if (kind !== 0) out.keep_parts[keep_row(out, kind)] |= 1 << part;
+  }
+  if (game.her.bed_seen[id] !== 0) keep_row(out, HINT_BED);
+}
+
+// Can her page open the map on her ("Find her")? She has been seen, and he is on an expedition, where the map is.
+export function her_can_find(game, id) {
+  return game.her.seen_cell[id] >= 0 && (game.phase === PHASE_PLACE || game.phase === PHASE_MAP) ? 1 : 0;
+}
+
+// Fills the record for the page of Loika `id`: her place in the order met, the facts of her meeting, where and when she was last seen
+// (realm: the realm's lands), her state and her pod.
+export function her_fill(out, game, realm, id) {
+  out.id = id;
+  out.name_no = game.night.name_no[id];
+  out.met_count = game.night.met_n;
+  out.at = 1;
+  for (let i = 0; i < game.night.met_n; i++) if (game.night.met_id[i] === id) out.at = i + 1;
+  out.met = game.her.day[id] > 0 ? 1 : 0;
+  out.day = game.her.day[id];
+  out.turn = game.her.turn[id];
+  out.part = game.her.part[id];
+  out.land = game.her.land[id];
+  out.seen = game.her.seen_cell[id] >= 0 ? 1 : 0;
+  out.seen_today = game.her.seen_turn[id] === game.days ? 1 : 0;
+  out.seen_turn = game.her.seen_turn[id] + 1;   // the T the page says: the turns are counted from T1
+  out.seen_land = out.seen === 1 ? realm.land[game.her.seen_cell[id]] : 0;
+  out.find = her_can_find(game, id);
+  out.from = game.her.from[id];
+  out.pod = pod_of(game, id);
+  out.state = state_of(game, id, out.pod);
+  out.home_day = game.night.home[id];
+  habits_fill(out, game, id);
+  keeps_fill(out, game, id);
+}
+

@@ -1,0 +1,48 @@
+name: Public guard
+
+# No cost record, host or tunnel detail, session trace, absolute path or secret value reaches this public repository
+# (rules and allowlist in .github/public-guard/rules.json).
+# Tree mode checks every tracked file; diff mode checks the lines and images a change adds and its commit messages.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('guard-pr-{0}', github.event.pull_request.number) || format('guard-{0}', github.sha) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  guard:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository   # never a fork on the build host
+    runs-on: [self-hosted, mb-dev]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Self-test (one positive and one negative fixture per rule)
+        run: node .github/public-guard/guard.mjs --self-test
+      - name: Check every tracked file
+        run: node .github/public-guard/guard.mjs --tree
+      - name: Check the lines this change adds and its commit messages
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            BASE="$PR_BASE"
+          elif [ -n "$BEFORE" ] && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
+            BASE="$BEFORE"
+          else
+            BASE="HEAD~1"
+          fi
+          node .github/public-guard/guard.mjs --base "$BASE"

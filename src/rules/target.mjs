@@ -1,0 +1,35 @@
+// The map's target (docs/map.md): one place he has chosen to go to, or one named Loika he is finding (the place she was last seen in). The
+// check button on the map sets it on the place under the cursor or on the Loika the finder is on, and again clears it; arriving in the
+// place clears it; a set-out starts without one. The way to it and its price are the map's own query (state/map-way.mjs),
+// and nothing in this file spends any light.
+import { game_set_target, game_set_target_who } from '../state/game.mjs';
+import { target_place } from '../state/map-target.mjs';
+// The check button on the map: the place at `cell` becomes the target, or stops being it when it is. His own place is not one.
+export function target_toggle(game, cell) {
+  if (cell === game.cell) return;
+  game_set_target(game, cell === game.target ? -1 : cell);
+}
+
+// The check button on the map with the finder on Loika `id`: she becomes the target, or stops being it when she is. A Loika last seen in
+// his own place is not one.
+export function target_toggle_who(game, id) {
+  if (game.her.seen_cell[id] === game.cell) return;
+  if (game.target_who === id) game_set_target(game, -1); else game_set_target_who(game, id);
+}
+
+// Dusk on a fed day: with no target set, Loika `id` (fed today) becomes the target, so the band points him to her bed and then her pod.
+// A Loika in his own place is not one, as with the finder.
+export function target_at_dusk(game, id) {
+  if (game.target >= 0 || game.target_who >= 0) return;
+  target_toggle_who(game, id);
+}
+
+// He has come into a place: the target clears when it is this one.
+export function target_arrive(game) {
+  if (game.cell === target_place(game)) game_set_target(game, -1);
+}
+
+// A set-out starts without a target.
+export function target_clear(game) {
+  game_set_target(game, -1);
+}

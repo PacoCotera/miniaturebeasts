@@ -1,0 +1,32 @@
+// The world turn's shares, each named once (the reference's regionTurn, index.html :4040-4058 of f901589). The reference asks
+// `rng.chance(p)`: the draw over 2^32 below the double p. A draw is a whole number, so each share is kept as the first draw that fails it:
+// ceil(p * 2^32). p * 2^32 is exact in a double (a power of two scales it), so "draw < threshold" gives the reference's answer for every
+// draw (src/rules/dice.test.mjs proves the draws each side of each one).
+export const TURN_COME_OUT = 515396076;      // 0.12: a creature in a cave comes out
+export const TURN_TO_CAVE = 1288490189;      // 0.3: a creature of the kind that keeps the nest, on the gate's cell, goes into the cave
+export const TURN_MOVES = 1932735284;        // 0.45: any other creature moves
+export const TURN_HABITAT = 3435973837;      // 0.8: of the cells it may step to, those of its habitat are chosen from
+export const TURN_STONE_CHARGES = 2576980378; // 0.6: a stone of a marked cell takes a charge
+export const TURN_STONE_MIN = 2;             // a charge is at least this
+export const TURN_HERD_SIZE = 3;             // a herd that surfaces has this many (HERD.SIZE) and up to two more (rg.int(3))
+export const TURN_HERD_EXTRA = 3;
+export const TURN_ARRIVE_GAP = 4;           // an arrival keeps more than this many steps (Manhattan) from every cell of the trail (:1401)
+
+// The roam (index.html :4040-4050). The four ways a creature may step to, in the order of the reference's DIRS: up, down, left, right.
+export const ROAM_DX = [0, 0, -1, 1];
+export const ROAM_DY = [-1, 1, 0, 0];
+export const LAND_WATER = 4;                 // the reference's L.WATER: never stepped to
+// the edges a step may cross with no partner along (the reference's EDGE.OPEN and EDGE.RAMP; a cliff edge needs the Probe's partner,
+// none is along in the rewrite)
+export const EDGE_OPEN = 0;
+export const EDGE_CLIFF = 1;
+export const LAND_CLIFF = 5;
+
+// The kind of place a turn's line names (the reference's PLACE_KIND, in the order of WORD_TURN_PLACE): the first four are the lands' own
+// codes (meadow, pond, rock, wood); near a river and near a cliff are chosen first, by how close one lies to the middle of the cells.
+export const TURN_PLACE_LANDS = 4;
+export const TURN_PLACE_SHALLOWS = 4;
+export const TURN_PLACE_CLIFF = 5;
+export const TURN_CLIFF_NEAR = 2;
+export const TURN_RIVER_NEAR = 1;
+export const EDGE_RAMP = 2;

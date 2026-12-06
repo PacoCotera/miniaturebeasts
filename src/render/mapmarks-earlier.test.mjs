@@ -1,0 +1,100 @@
+// Tests of the Loika last seen on an earlier day (render/mapmarks.mjs): her kind's 12 px mini on her tile through the set's fade table
+// at the reach, the whole land and the close size; one seen today is the signed piece instead; a kind with no mini, or a page
+// that has not the creature art, draws nothing. Run: node --test src/render/mapmarks-earlier.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { land_make, FLAG, fade } from './map-fixture.test.mjs';
+import { mapmarks_draw } from './mapmarks.mjs';
+import { game_new } from '../state/game.mjs';
+import { her_seen_put } from '../state/her.mjs';
+import { stones_new } from '../state/stones.mjs';
+import { VIEW_W, VIEW_H } from '../data/walk.mjs';
+import { CREATURE_ROW_N, CREATURE_ROW_MINI, CREATURE_MINI_SIZE } from '../data/creatures.mjs';
+import { MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SIZE_CLOSE, MAPPIECES, MAP_SHOW } from '../data/map.mjs';
+
+const LEFT = 20, TOP = 20;
+const SCALE = { [MAP_SIZE_REACH]: 3, [MAP_SIZE_WHOLE]: 1, [MAP_SIZE_CLOSE]: 8 };
+const MINI_COLOUR = 5;                  // every pixel of kind 1's mini, but its corner (0: clear)
+const ID = 87;
+const TILE_X = 9, TILE_Y = 10;
+
+const mapart = {
+  widths: new Int32Array(MAPPIECES).fill(20), heights: new Int32Array(MAPPIECES).fill(20),
+  pixels: Array.from({ length: MAPPIECES }, () => new Uint16Array(400).fill(200)),
+};
+// Kind 0 has no mini; kind 1's is the first of the minis; its top left pixel is clear.
+const rows = new Uint8Array(3 * CREATURE_ROW_N);
+rows[1 * CREATURE_ROW_N + CREATURE_ROW_MINI] = 1;
+const mini = new Uint8Array(CREATURE_MINI_SIZE ** 2).fill(MINI_COLOUR);
+mini[0] = 0;
+rows[2 * CREATURE_ROW_N + CREATURE_ROW_MINI] = 2;
+const second = new Uint8Array(CREATURE_MINI_SIZE ** 2).fill(MINI_COLOUR + 1);
+const art = { creature_rows: rows, creature_minis: [mini, second] };
+
+function game_with(kind, turn, days) {
+  const game = game_new();
+  game.start_cell = FLAG + 2;   // the flag stands out of the window, so its piece never covers the mini
+  game.world = { stones: stones_new() };
+  game.days = days;
+  game.roster.count = 1;
+  game.roster.id[0] = ID;
+  game.roster.sp[0] = kind;
+  her_seen_put(game.her, ID, FLAG, turn, TILE_Y * 256 + TILE_X);
+  return game;
+}
+
+function draw(loaded, game, size) {
+  const view = new Uint8Array(VIEW_W * VIEW_H);
+  const win = { x: LEFT, y: TOP, scale: SCALE[size], col: FLAG % 16, row: (FLAG / 16) | 0, cols: 1, rows: 1 };
+  mapmarks_draw(view, loaded, game, win, { size, layers: MAP_SHOW[0] });
+  return view;
+}
+
+const loaded_with_art = { map: land_make(), mapart, art, set: { fade } };
+const centre = (size) => [LEFT + TILE_X * SCALE[size] + (SCALE[size] >> 1), TOP + TILE_Y * SCALE[size] + (SCALE[size] >> 1)];
+const at = (view, x, y) => view[y * VIEW_W + x];
+
+test('a Loika seen on an earlier day is her kind\'s mini through the fade table on her tile, at the three sizes', () => {
+  const game = game_with(1, 3, 8);
+  for (const size of [MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SIZE_CLOSE]) {
+    const view = draw(loaded_with_art, game, size);
+    const [x, y] = centre(size);
+    assert.equal(at(view, x, y), fade[MINI_COLOUR], 'size ' + size);
+    assert.equal(at(view, x + 5, y + 5), fade[MINI_COLOUR], 'the mini reaches five pixels right and down of its middle');
+    assert.equal(at(view, x + 6, y), 0, 'and not past its 12 px');
+    assert.equal(at(view, x - 6, y - 6), 0, 'its clear corner shows what is under it');
+  }
+});
+
+test('none for a sighting of today (the signed piece is that row\'s)', () => {
+  const [rx, ry] = centre(MAP_SIZE_REACH);
+  assert.equal(at(draw(loaded_with_art, game_with(1, 8, 8), MAP_SIZE_REACH), rx, ry), 200, 'today: the piece, not the mini');
+});
+
+test('the kinds seen in a place are their minis in rows from its top left, two to a row on the whole land, in Mibis only', () => {
+  const game = game_with(1, 3, 8);
+  game.place[FLAG].kinds = 1 | (1 << 1) | (1 << 2);   // kind 0 has no mini: it takes no room
+  const gap = CREATURE_MINI_SIZE;
+  const reach = draw(loaded_with_art, game, MAP_SIZE_REACH);
+  assert.equal(at(reach, LEFT + 6, TOP + 6), fade[MINI_COLOUR], 'the first kind at the corner');
+  assert.equal(at(reach, LEFT + gap + 6, TOP + 6), fade[MINI_COLOUR + 1], 'the next beside it');
+  const whole = draw(loaded_with_art, game, MAP_SIZE_WHOLE);
+  assert.equal(at(whole, LEFT + 6, TOP + 6), fade[MINI_COLOUR]);
+  assert.equal(at(whole, LEFT + gap + 6, TOP + 6), fade[MINI_COLOUR + 1], 'a 24 px place holds two');
+  const close = draw(loaded_with_art, game, MAP_SIZE_CLOSE);
+  assert.equal(at(close, LEFT + 6, TOP + 6), 0, 'the close size has no row of kinds');
+  const finds = new Uint8Array(VIEW_W * VIEW_H);
+  const win = { x: LEFT, y: TOP, scale: 3, col: FLAG % 16, row: (FLAG / 16) | 0, cols: 1, rows: 1 };
+  mapmarks_draw(finds, loaded_with_art, game, win, { size: MAP_SIZE_REACH, layers: MAP_SHOW[2] });
+  assert.equal(at(finds, LEFT + 6, TOP + 6), 0, 'Finds draws none');
+});
+
+test('a kind with no mini, a Loika never seen, and a page without the creature art draw no mini', () => {
+  const [x, y] = centre(MAP_SIZE_REACH);
+  assert.equal(at(draw(loaded_with_art, game_with(0, 3, 8), MAP_SIZE_REACH), x, y), 0, 'kind 0 has no mini');
+  const never = game_with(1, 3, 8);
+  never.her.seen_cell[ID] = -1;
+  assert.equal(at(draw(loaded_with_art, never, MAP_SIZE_REACH), x, y), 0);
+  const bare = { map: land_make(), mapart };
+  assert.equal(at(draw(bare, game_with(1, 3, 8), MAP_SIZE_REACH), x, y), 0);
+});

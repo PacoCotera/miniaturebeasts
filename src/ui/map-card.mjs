@@ -1,0 +1,216 @@
+// The card under the menu's map (docs/map.md): what he knows of the place under the cursor, in the editor's words (data/map-words.mjs), one
+// line each, in this order: the place, the way to it when it is the target, a landmark, who was seen, a pod, fruit, the Loikas that keep
+// there, the kinds seen, tracks, the gates, the trail. It asks only what the marks ask (state/map-known.mjs), so a card and a mark cannot
+// disagree. Pure: the game and the page's files in, an array of lines out; the box that says them is ui/screen.mjs's.
+// Not said, for want of what the game keeps: a creature seen by kind (a sighting is kept for a Loika by her id only), so no "{Kind} · seen"
+// and no "Creature · seen" line.
+import {
+  WORD_CARD_SEEN_TODAY, WORD_CARD_SEEN_BEFORE, WORD_CARD_SURVEYED, WORD_CARD_NOT_KNOWN, WORD_CARD_WHO_TODAY, WORD_CARD_TRACKS,
+  WORD_CARD_POD, WORD_CARD_FRUIT_ONE, WORD_CARD_FRUIT_MORE, WORD_CARD_LANDMARK, WORD_CARD_LANDMARK_NO_NAME, WORD_CARD_LANDMARK_TOLD,
+  WORD_CARD_GATE_TO, WORD_CARD_GATE_UNKNOWN, WORD_CARD_TRAIL, WORD_WAY_CROSSING, WORD_WAY_CROSSINGS, WORD_WAY_LIGHT, WORD_WAY_THEN_FLAG,
+  WORD_WAY_TO_FLAG, WORD_WAY_NONE,WORD_FIND_PLACE, WORD_FIND_PLACES, WORD_FIND_HERE, WORD_CARD_KEEPS, WORD_CARD_KINDS, WORD_CARD_MORE,
+} from '../data/map-words.mjs';
+import { WORD_SPECIES } from '../data/species-words.mjs';
+import { SP_N } from '../data/species.mjs';
+import { DAY_PART_N } from '../data/day.mjs';
+import { COST_MAP_STEP } from '../data/day.mjs';
+import { map_way_crossings, map_beyond } from '../state/map-way.mjs';
+import { WORD_LAND_NAME, WORD_WAY } from '../data/words.mjs';
+import { MAPCARD_LINES, SIGN_TRACKS } from '../data/map.mjs';
+import { target_place } from '../state/map-target.mjs';
+import { finder_distance } from '../state/map-finder.mjs';
+import { ID_MAX } from '../data/night.mjs';
+import { loika_name } from '../data/loika-names.mjs';
+import {
+  known_place_seen, known_place_today, known_place_trodden, known_has_landmark, known_landmark_found, known_landmark_name,
+  known_gate_learned, known_pod, known_fruit, known_sighting_today,
+  known_keeps, known_kinds,
+} from '../state/map-known.mjs';
+import { known_signs } from '../state/map-signs.mjs';
+import { text_cap, MID } from './text.mjs';
+import { type_clean, type_w, MSG_ROOM } from './type.mjs';
+
+const SIDES = 4;     // the sides of a place, in the manifest's order: north, south, west, east
+const who = [];      // the Loikas seen in the place being asked about
+
+// The place's name: its found landmark's, else its land's word with a capital. The band under the top bar names the target by it too.
+export function place_name(loaded, game, cell) {
+  if (known_landmark_found(game, loaded.map, cell) === 1) {
+    const name = known_landmark_name(loaded.map, cell);
+    if (name !== '') return name;
+  }
+  return text_cap(WORD_LAND_NAME[loaded.realm.land[cell]]);
+}
+
+// The place as a sentence says it ("in the meadow"): its found landmark's name, else its land's word as it is. The goal band's last-seen
+// line names where she was seen by it.
+export function place_where(loaded, game, cell) {
+  if (known_landmark_found(game, loaded.map, cell) === 1) {
+    const name = known_landmark_name(loaded.map, cell);
+    if (name !== '') return name;
+  }
+  return WORD_LAND_NAME[loaded.realm.land[cell]];
+}
+
+// The place's own line. A name that would crowd the line out of its room stands alone.
+function place_line(loaded, game, cell) {
+  if (known_place_seen(game, cell) === 0) {
+    return loaded.map.ok === 1 && loaded.map.told[cell] === 1 ? WORD_CARD_SURVEYED : WORD_CARD_NOT_KNOWN;
+  }
+  const name = place_name(loaded, game, cell);
+  const line = name + (known_place_today(game, cell) === 1 ? WORD_CARD_SEEN_TODAY : WORD_CARD_SEEN_BEFORE);
+  return type_w(type_clean(line), 0) > MSG_ROOM ? name : line;
+}
+
+function landmark_line(loaded, game, cell) {
+  if (known_has_landmark(loaded.map, cell) === 0) return '';
+  if (known_landmark_found(game, loaded.map, cell) === 0) return WORD_CARD_LANDMARK_TOLD;
+  const name = known_landmark_name(loaded.map, cell);
+  return name === '' ? WORD_CARD_LANDMARK_NO_NAME : name + WORD_CARD_LANDMARK;
+}
+
+// The Loikas last seen in the place at `cell`, those of today first, then the latest turn first (insertion: a place holds few).
+function who_gather(game, cell) {
+  who.length = 0;
+  for (let id = 0; id < ID_MAX; id++) {
+    if (game.her.seen_cell[id] !== cell) continue;
+    let at = who.length;
+    while (at > 0 && sighting_before(game, who[at - 1], id)) at--;
+    who.splice(at, 0, id);
+  }
+}
+
+// Does sighting `id` come before sighting `prior` on the card?
+function sighting_before(game, prior, id) {
+  const today_prior = known_sighting_today(game, prior);
+  const today_id = known_sighting_today(game, id);
+  return today_id !== today_prior ? today_id > today_prior : game.her.seen_turn[id] > game.her.seen_turn[prior];
+}
+
+function who_line(game, id) {
+  const name = loika_name(game.night.name_no, id);
+  return known_sighting_today(game, id) === 1 ? name + WORD_CARD_WHO_TODAY + game.her.seen_turn[id] : name + WORD_CARD_SEEN_BEFORE;
+}
+
+function fruit_line(game, cell) {
+  const count = known_fruit(game, cell);
+  if (count === 0) return '';
+  return count === 1 ? WORD_CARD_FRUIT_ONE : count + WORD_CARD_FRUIT_MORE;
+}
+
+function pod_line(game, cell) {
+  for (let i = 0; i < game.place[cell].pod.count; i++) if (known_pod(game, cell, i) === 1) return WORD_CARD_POD;
+  return '';
+}
+
+// A line of names after `words`, joined with ', ': the whole of them when it fits its room, else cut at the last name that does and
+// ended with the count left out, "Kinds seen · Tuikis, Hiljan +3". '' for no names. One name that alone overruns its room still stands.
+function names_line(words, names) {
+  if (names.length === 0) return '';
+  for (let shown = names.length; shown > 1; shown--) {
+    const left = names.length - shown;
+    const line = words + names.slice(0, shown).join(', ') + (left > 0 ? WORD_CARD_MORE + left : '');
+    if (type_w(type_clean(line), 0) <= MSG_ROOM) return line;
+  }
+  return words + names[0] + (names.length > 1 ? WORD_CARD_MORE + (names.length - 1) : '');
+}
+
+// The Loikas whose haunts lie in the place at `cell`, by id, named as her page names her.
+function keeps_line(game, cell) {
+  const names = [];
+  for (let id = 0; id < ID_MAX; id++) {
+    for (let part = 0; part < DAY_PART_N; part++) {
+      if (known_keeps(game, cell, id * DAY_PART_N + part) === 0) continue;
+      names.push(loika_name(game.night.name_no, id));
+      break;
+    }
+  }
+  return names_line(WORD_CARD_KEEPS, names);
+}
+
+// The kinds seen in the place at `cell`, in the kinds' order, as the game names them.
+function kinds_line(game, cell) {
+  const names = [];
+  const kinds = known_kinds(game, cell);
+  for (let sp = 0; sp < SP_N; sp++) if (((kinds >>> sp) & 1) === 1) names.push(WORD_SPECIES[sp]);
+  return names_line(WORD_CARD_KINDS, names);
+}
+
+// The line of the gate on side `side` of the place at `cell`, '' where no gate is learned.
+function gate_line(loaded, game, cell, side) {
+  const sides = game.world === null ? null : game.world.stones.sides;
+  if (sides === null || known_gate_learned(game, sides, cell, side) === 0) return '';
+  const next = map_beyond(cell, side);
+  return next >= 0 && known_place_seen(game, next) === 1 ? WORD_CARD_GATE_TO + place_name(loaded, game, next) : WORD_CARD_GATE_UNKNOWN;
+}
+
+// The way to the target and its price in light, on the card of the place that is the target: "3 crossings · 30 light · +10 to the flag",
+// the part after the dot left out where the flag is that place or no way to it is known, and the whole line where it would crowd its room.
+function way_line(game, cell) {
+  if (cell !== target_place(game)) return '';
+  const crossings = map_way_crossings(game, game.cell, cell);
+  if (crossings < 0) return WORD_WAY_NONE;
+  const price = crossings + (crossings === 1 ? WORD_WAY_CROSSING : WORD_WAY_CROSSINGS) + MID + crossings * COST_MAP_STEP + WORD_WAY_LIGHT;
+  const home = map_way_crossings(game, cell, game.start_cell);
+  const full = home > 0 ? price + WORD_WAY_THEN_FLAG + home * COST_MAP_STEP + WORD_WAY_TO_FLAG : price;
+  return type_w(type_clean(full), 0) > MSG_ROOM ? price : full;
+}
+
+// What the band under the top bar names the target by: the Loika's name, or the place's as the card says it.
+export function target_name(loaded, game) {
+  return game.target_who >= 0 ? loika_name(game.night.name_no, game.target_who) : place_name(loaded, game, target_place(game));
+}
+
+// How far she is from his place, in the words after her name: " · 2 places north", " · here" in his own place. `way`: the compass way
+// to her (a WAY_* code, rules/target.mjs finder_way).
+function finder_words(game, id, way) {
+  const places = finder_distance(game, id);
+  if (places === 0) return WORD_FIND_HERE;
+  return MID + places + (places === 1 ? WORD_FIND_PLACE : WORD_FIND_PLACES) + WORD_WAY[way];
+}
+
+// The finder's line for Loika `id`: her name, when she was seen, and the way to her, "Mallow · seen today · 2 places north". What would
+// crowd out its room goes in turn: when she was seen, then the way, leaving the name.
+function finder_line(game, id, way) {
+  const name = loika_name(game.night.name_no, id);
+  const seen = known_sighting_today(game, id) === 1 ? WORD_CARD_SEEN_TODAY : WORD_CARD_SEEN_BEFORE;
+  const words = finder_words(game, id, way);
+  for (const line of [name + seen + words, name + words]) if (type_w(type_clean(line), 0) <= MSG_ROOM) return line;
+  return name;
+}
+
+// The lines of the place at `cell` after the first: what is known there, in the card's order. `skip`: the id of a Loika whose line is not
+// said (the finder's line says her).
+function place_lines(loaded, game, cell, put, skip) {
+  put(way_line(game, cell));
+  put(landmark_line(loaded, game, cell));
+  who_gather(game, cell);
+  for (const id of who) if (id !== skip) put(who_line(game, id));
+  put(pod_line(game, cell));
+  put(fruit_line(game, cell));
+  put(keeps_line(game, cell));
+  put(kinds_line(game, cell));
+  if ((known_signs(game)[cell] & SIGN_TRACKS) !== 0) put(WORD_CARD_TRACKS);
+  for (let side = 0; side < SIDES; side++) put(gate_line(loaded, game, cell, side));
+  if (known_place_trodden(game, cell) === 1) put(WORD_CARD_TRAIL);
+}
+
+// Fills `lines` (an array, emptied first) with up to `most` lines of the card of the place at `cell`: the place's first. loaded: the page's
+// files (the realm, the map file).
+export function map_card_lines(loaded, game, cell, lines, most) {
+  lines.length = 0;
+  const put = (line) => { if (line !== '' && lines.length < most) lines.push(line); };
+  put(place_line(loaded, game, cell));
+  place_lines(loaded, game, cell, put, -1);
+}
+
+// The same for the finder on Loika `id`, to the card's own room: her line first, then the place she was last seen in, which says her no
+// more. `way`: the compass way to her.
+export function map_card_finder(loaded, game, id, way, lines) {
+  lines.length = 0;
+  const put = (line) => { if (line !== '' && lines.length < MAPCARD_LINES) lines.push(line); };
+  const cell = game.her.seen_cell[id];
+  put(finder_line(game, id, way));
+  put(place_line(loaded, game, cell));
+  place_lines(loaded, game, cell, put, id);
+}

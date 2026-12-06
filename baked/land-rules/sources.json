@@ -1,0 +1,45 @@
+{
+  "reference": "f901589",
+  "files": [
+    {
+      "name": "map-rules.json",
+      "from": "art/places/map-rules.json",
+      "sha256": "c35dffea8338a7a96c9c6839ec84fb9ff6046bb91215c34e967db30b6612fe3d"
+    },
+    {
+      "name": "pieces.json",
+      "from": "art/places/pieces.json",
+      "sha256": "1d53a88d811111e4af4b828fb06205cdaa0c8f12b8f4ed64ffe504928c679d72"
+    },
+    {
+      "name": "terrain.json",
+      "from": "art/places/terrain.json",
+      "sha256": "2458090f68b37fe8fb405dc909bbb0b71732fe6563770e47ad3aa2869c908916"
+    },
+    {
+      "name": "set.json",
+      "from": "art/places/sets/ninja-test/set.json",
+      "sha256": "7d40373714c115d73abb02713eb2a0221c5a8595114d213c43819d0cc64fcd52"
+    },
+    {
+      "name": "terrain-baked.json",
+      "from": "prototypes/places/baked/terrain.json",
+      "sha256": "2458090f68b37fe8fb405dc909bbb0b71732fe6563770e47ad3aa2869c908916"
+    },
+    {
+      "name": "layers.json",
+      "from": "prototypes/exploration/art/gen7/layers.json",
+      "sha256": "feb242e38eb1128cf343729ce1b1adad39c7ef9fad813442b51a1e8a4de94a7a"
+    },
+    {
+      "name": "land-rule.json",
+      "from": "prototypes/exploration/src/gen7/land-rule.json",
+      "sha256": "e57bd28b7806d08c36c4fd0a2d453675a096f1c4bb3d79e660df90a4fefa73be"
+    },
+    {
+      "name": "stamps.json",
+      "from": "prototypes/exploration/src/gen7/stamps.json",
+      "sha256": "1bbfd8d0ddab7c2e9f6d4d0ad41ac7e9d243727dd808e61b1b50ee7b81d3ddd0"
+    }
+  ]
+}

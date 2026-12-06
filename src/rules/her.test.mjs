@@ -1,0 +1,155 @@
+// Unit tests of her page's rules (step 11a): where a cell lies from the flag, a Loika met and written, which Loika her page names, and the facts the page says. Run: node --test src/rules/her.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { her_met, her_record_new, her_fill, her_can_find } from './her.mjs';
+import { her_screen } from './her-screen.mjs';
+import { book_from } from '../state/book.mjs';
+import { FROM_FLAG, FROM_NORTH, FROM_EAST, FROM_SOUTH, FROM_WEST } from '../data/log.mjs';
+import { HER_STATE_NONE, HER_STATE_FED, HER_STATE_CASE, HER_STATE_HOME, HER_POD_NONE, HER_POD_CASE, HER_POD_HOME } from '../data/her.mjs';
+import { MAP_W, MAP_CELLS, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
+import { game_new, game_set_phase } from '../state/game.mjs';
+import { her_seen_put } from '../state/her.mjs';
+import { night_rec_set } from '../state/night.mjs';
+import { hold_sample_put } from '../state/hold.mjs';
+import { HER_HABIT_HELD } from '../data/her.mjs';
+import { HAB_SLEEP, HAB_CALM, HAB_SAMPLE, GOT_COAT, GOT_PLACE, REC_NOTED, REC_KEPT } from '../data/habit.mjs';
+
+const START = 5 * MAP_W + 5;
+const WOOD = 3;
+const realm = { land: new Uint8Array(MAP_CELLS).fill(1) };   // every place a pond edge, but the one a Loika is met in
+realm.land[START + 3] = WOOD;
+
+test('a cell lies at the flag or the way of the longer distance (east or west on a tie)', () => {
+  assert.equal(book_from(START, START), FROM_FLAG);
+  assert.equal(book_from(START, START - MAP_W), FROM_NORTH);
+  assert.equal(book_from(START, START + MAP_W), FROM_SOUTH);
+  assert.equal(book_from(START, START + 2), FROM_EAST);
+  assert.equal(book_from(START, START - 2), FROM_WEST);
+  assert.equal(book_from(START, START + MAP_W + 1), FROM_EAST);
+  assert.equal(book_from(START, START - MAP_W - 1), FROM_WEST);
+  assert.equal(book_from(START, START + 2 * MAP_W + 1), FROM_SOUTH);
+});
+
+test('meeting a Loika writes the expedition, the world turn, the land of the place and where from the flag', () => {
+  const g = game_new();
+  g.start_cell = START;
+  g.cell = START + 3;
+  g.exp_n = 2;
+  g.days = 4;
+  her_met(g, realm, 9);
+  assert.equal(g.her.day[9], 2);
+  assert.equal(g.her.turn[9], 5);
+  assert.equal(g.her.land[9], WOOD);
+  assert.equal(g.her.from[9], FROM_EAST);
+  assert.equal(g.her.day[8], 0);
+});
+
+test('her page fills the facts of her meeting and her place among those met', () => {
+  const g = game_new();
+  g.start_cell = START;
+  g.cell = START;
+  g.exp_n = 1;
+  g.night.met_n = 2;
+  g.night.met_id[0] = 4;
+  g.night.met_id[1] = 9;
+  her_met(g, realm, 9);
+  const out = her_record_new();
+  her_fill(out, g, realm, 9);
+  assert.equal(out.id, 9);
+  assert.equal(out.met_count, 2);
+  assert.equal(out.at, 2);
+  assert.equal(out.met, 1);
+  assert.equal(out.day, 1);
+  assert.equal(out.from, FROM_FLAG);
+  assert.equal(out.pod, HER_POD_NONE);
+  assert.equal(out.state, HER_STATE_NONE);
+});
+
+test('her page fills where she was last seen: the place\'s land, the T the page says, and whether it was today', () => {
+  const g = game_new();
+  g.night.met_n = 1;
+  g.night.met_id[0] = 5;
+  g.days = 6;
+  const out = her_record_new();
+  her_fill(out, g, realm, 5);
+  assert.equal(out.seen, 0, 'never seen');
+  her_seen_put(g.her, 5, START + 3, 6, 5 * 256 + 7);
+  her_fill(out, g, realm, 5);
+  assert.deepEqual([out.seen, out.seen_today, out.seen_turn, out.seen_land], [1, 1, 7, WOOD]);
+  g.days = 8;
+  her_fill(out, g, realm, 5);
+  assert.deepEqual([out.seen, out.seen_today, out.seen_turn, out.seen_land], [1, 0, 7, WOOD]);
+});
+
+test('her page offers "Find her" once she has been seen, on an expedition', () => {
+  const g = game_new();
+  g.night.met_n = 1;
+  g.night.met_id[0] = 5;
+  const out = her_record_new();
+  game_set_phase(g, PHASE_PLACE);
+  her_fill(out, g, realm, 5);
+  assert.equal(out.find, 0, 'never seen');
+  her_seen_put(g.her, 5, START + 3, 6, 5 * 256 + 7);
+  her_fill(out, g, realm, 5);
+  assert.equal(out.find, 1);
+  game_set_phase(g, PHASE_MAP);
+  assert.equal(her_can_find(g, 5), 1, 'on the reach view too');
+  game_set_phase(g, PHASE_START);
+  assert.equal(her_can_find(g, 5), 0, 'there is no map between expeditions');
+});
+
+test('a Loika never written has no meeting on her page', () => {
+  const g = game_new();
+  g.night.met_n = 1;
+  g.night.met_id[0] = 3;
+  const out = her_record_new();
+  her_fill(out, g, realm, 3);
+  assert.equal(out.met, 0);
+});
+
+test('fed today shows, a pod in the Case shows the Case, gone home shows her crate', () => {
+  const g = game_new();
+  g.night.met_n = 1;
+  g.night.met_id[0] = 6;
+  g.night.fed[6] = 1;
+  const out = her_record_new();
+  her_fill(out, g, realm, 6);
+  assert.equal(out.state, HER_STATE_FED);
+  g.hold.pod_n = 1;
+  g.hold.pod_loika[0] = 6;
+  her_fill(out, g, realm, 6);
+  assert.equal(out.pod, HER_POD_CASE);
+  assert.equal(out.state, HER_STATE_CASE);
+  g.hold.pod_n = 0;
+  g.night.home[6] = 3;
+  her_fill(out, g, realm, 6);
+  assert.equal(out.pod, HER_POD_HOME);
+  assert.equal(out.state, HER_STATE_HOME);
+  assert.equal(out.home_day, 3);
+});
+
+test("her page's habits: her record of each habit with a range noted, and whether her keepsake is still in the Case", () => {
+  const g = game_new();
+  const out = her_record_new();
+  her_fill(out, g, realm, 6);
+  assert.deepEqual(Array.from(out.habit), [0, 0, 0, 0], 'a plain sight has none');
+  night_rec_set(g.night, 6, HAB_SLEEP, REC_NOTED | GOT_COAT | GOT_PLACE);
+  her_fill(out, g, realm, 6);
+  assert.equal(out.habit[HAB_SLEEP], REC_NOTED | GOT_COAT | GOT_PLACE);
+  night_rec_set(g.night, 6, HAB_SLEEP, REC_NOTED | GOT_COAT | REC_KEPT);
+  her_fill(out, g, realm, 6);
+  assert.equal(out.habit[HAB_SLEEP] & HER_HABIT_HELD, 0, 'given and gone home');
+  hold_sample_put(g.hold, HAB_SAMPLE[HAB_SLEEP], 6, 77);
+  her_fill(out, g, realm, 6);
+  assert.equal(out.habit[HAB_SLEEP], REC_NOTED | GOT_COAT | GOT_PLACE | REC_KEPT | HER_HABIT_HELD, 'still in the Case');
+  night_rec_set(g.night, 6, HAB_CALM, REC_NOTED);
+  her_fill(out, g, realm, 6);
+  assert.equal(out.habit[HAB_CALM], REC_NOTED);
+  her_fill(out, g, realm, 7);
+  assert.deepEqual(Array.from(out.habit), [0, 0, 0, 0], 'another Loika has none');
+});
+
+test('the screen names no one when no one is in sight', () => {
+  const g = game_new();
+  assert.equal(her_screen(g), -1);
+});

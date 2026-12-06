@@ -1,0 +1,240 @@
+// What main hands to the effects and the sounds, kept out of main.mjs: after a press its events go through the event-to-effect table
+// (data/effects.mjs) to what is seen (render/fx.mjs) and what is heard (sound/sound.mjs); no rule calls either. The record of the effects
+// lives here, the page's clock comes from main.
+import { pawn_sync, pawn_sliding } from './render/pawnslide.mjs';
+import {
+  fx_new, fx_events, fx_expire, fx_live, fx_bump_dx, wild_sync, wild_beat, wild_sliding, fx_snapshot, fx_sweep, fx_strike, fx_mapflash,
+} from './render/fx.mjs';
+import { PHASE_MAP, PHASE_PLACE } from './data/expedition.mjs';
+import { fx_draw } from './render/fx-draw.mjs';
+import { pic_of, port_of } from './render/blit.mjs';
+import { strike_outline_beat } from './render/weather.mjs';
+import { sound_new, sound_event, sound_take, sound_tally, sound_tally_open, sound_set_on } from './sound/sound.mjs';
+import { SND_GAIN } from './data/effects.mjs';
+import { EV_PLATE_LOST, EV_STRIKE_LANDED, EV_STORM_FLASH } from './data/codes.mjs';
+import { HIT_LOCK_MS } from './data/strike.mjs';
+import { MAPSTRIKE_MS } from './data/map.mjs';
+import { sight_call_reach } from './state/night.mjs';
+import { wild_curled } from './rules/wild-curled.mjs';
+import { wild_saddled } from './rules/wild-coat.mjs';
+import { SP_LOIKA } from './data/species.mjs';
+import { ID_MAX } from './data/night.mjs';
+import { game_events_clear } from './state/game.mjs';
+import { TALLY_N } from './data/end.mjs';
+import { MAT_COUNT } from './data/hold.mjs';
+import { counters_show, counters_busy, counters_reset } from './ui/counters.mjs';
+import { plates_show } from './ui/plates.mjs';
+import { floats_build, floats_show } from './ui/fx-floats.mjs';
+import { nametag_show } from './ui/nametag.mjs';
+import { tag_in_new } from './render/tag.mjs';
+import { game_here } from './state/game.mjs';
+import { screen_root, message_rect } from './ui/screen.mjs';
+import { screen_up, SCREEN_MAP } from './main-screen.mjs';
+import { end_tally_probe } from './ui/end.mjs';
+import { pod_image } from './main-load.mjs';
+import { platform_tones } from './platform/audio.mjs';
+import { platform_mute_bind } from './platform/mute.mjs';
+import { platform_element } from './platform/browser.mjs';
+
+const MUTE_KEY = 'mbrw-mute-1';   // the rewrite's own key: the live game's options are never touched
+
+export const fxs = {
+  lock_until: 0, fx: fx_new(), snd: sound_new(), motion: 1, was_live: 0, beat: 0, bump: 0, tally_on: 0, shown: new Int16Array(TALLY_N),
+  struck: 0,        // 1 while a strike's or a beat's flash was live at the last frame (the map draws once more when it ends)
+  layer: null,      // the weather's layer of the map (loaded.mapweather), bound by fx_build
+};
+
+const tag_in = tag_in_new();   // what the wild one's name tag is asked from, filled in fx_screen
+
+// The floats' chips over the screen, the mute from the Options panel.
+export function fx_build(lvgl, loaded, scene, hud) {
+  fxs.layer = loaded.mapweather;
+  floats_build(screen_root(), hud, pod_image(lvgl, loaded, scene));
+  counters_reset();
+  platform_mute_bind(platform_element('op-mute'), MUTE_KEY, (on) => sound_set_on(fxs.snd, on === 1 ? 0 : 1));
+}
+
+// The queue goes to the player.
+function sound_flush() {
+  const taken = sound_take(fxs.snd);
+  platform_tones(fxs.snd.hz, fxs.snd.ms, fxs.snd.at, taken, SND_GAIN);
+}
+
+// Before a key is read: what the last press left is not read again.
+// far: the veil as it was drawn, kept so the Call's ring can lift it behind itself.
+export function fx_before_press(game, far) {
+  if (game.slot >= 0) fx_snapshot(fxs.fx, game, far);
+  game_events_clear(game);
+}
+
+// The veil as the picture reads it, with the tiles the Call's ring has not yet reached put back under it.
+export function fx_veil(game, far, width, height, now) {
+  fx_sweep(fxs.fx, game, pic_of(far, width, height, false), now);
+}
+
+// After a key: the events of its press, through the table. motion: 0 when the player asks for less motion.
+export function fx_press(game, lv, now, motion) {
+  fxs.motion = motion;
+  const reach = sight_call_reach(game);
+  if (game.slot >= 0 && lv !== null) fx_events(fxs.fx, game, lv, { now, motion, reach });
+  for (let event_i = 0; event_i < game.ev_count; event_i++) {
+    sound_event(fxs.snd, game.ev_kind[event_i]);
+    if (game.ev_kind[event_i] === EV_PLATE_LOST) fxs.lock_until = now + HIT_LOCK_MS;   // a plate lost: the keys wait (lockInput(250))
+    if (game.ev_kind[event_i] === EV_STRIKE_LANDED) fx_strike(fxs.fx, game.ev_a[event_i], now);
+    if (game.ev_kind[event_i] === EV_STORM_FLASH) fx_mapflash(fxs.fx, game.ev_a[event_i], now);
+  }
+  sound_flush();
+}
+
+// The scene's clock and the wild ones' places for the draw about to be made.
+export function fx_before_draw(game, scene, now, motion) {
+  scene.fx = fxs.fx;
+  scene.now = now;
+  scene.motion = motion;
+  wild_sync(fxs.fx, game, now, motion);
+  pawn_sync(fxs.fx.pl, game, now, motion, scene.walk);
+  fxs.fx.curled = 0;
+  fxs.fx.saddled = 0;
+  if (game.slot < 0) return;
+  const here = game_here(game);
+  for (let i = 0; i < here.cr_n; i++) {
+    fxs.fx.curled |= wild_curled(game, i) << i;
+    if (here.cr_sp[i] === SP_LOIKA && here.cr_id[i] < ID_MAX) fxs.fx.saddled |= wild_saddled(game, here.cr_id[i]) << i;
+  }
+}
+
+// After the world: the effects painted into its picture.
+export function fx_over(view, cam, art, now) {
+  fx_draw(port_of(view, cam), fxs.fx, art, now);
+}
+
+// The counters and chips for the screen. world: 1 the place alone, 2 the place with a menu over it (no chips; the tag stays), 0 any other.
+// look: { cam, now, motion, scene, art }, what this frame is drawn with.
+export function fx_screen(game, look, world, status) {
+  counters_show(game.hold.mat, fxs.fx.pop_at, look.now, look.motion);
+  plates_show({ have: game.dock.exp_shield, max: game.dock.exp_smax, lost: fxs.fx.plate_i, at: fxs.fx.plate_at }, look.now, look.motion);
+  floats_show(fxs.fx, look.cam, look.now, look.motion, world === 1 ? 1 : 0);
+  tag_in.sc = look.scene;
+  tag_in.art = look.art;
+  tag_in.cam = look.cam;
+  tag_in.self = world !== 0 ? creature_of(game, status.her) : -1;
+  tag_in.now = look.now;
+  tag_in.motion = look.motion;
+  message_rect(tag_in.msg);
+  nametag_show(tag_in, status.names, status.her, world !== 0 ? 1 : 0);
+}
+
+// Her place in the creature list of the place the game stands in, or -1.
+function creature_of(game, id) {
+  const pl = game_here(game);
+  for (let i = 0; i < pl.cr_n; i++) if (pl.cr_id[i] === id) return i;
+  return -1;
+}
+
+// 1 while the tiles the Call lifted flash in the top bar's corner map (render/cornermap.mjs); never with less motion asked for.
+export function fx_flash() {
+  return fxs.fx.flash_at >= 0 ? 1 : 0;
+}
+
+// 1 while the keys wait: on a plate lost (a held walk has stopped on it: main.mjs arrow_step), and while a rest at camp has slices to run.
+export function fx_keys_wait(game, now) {
+  return now < fxs.lock_until || game.rest.on === 1 ? 1 : 0;
+}
+
+// A key for what turns on a beat in the place, never every frame: the wild ones' idle bobs and the aimed tile's blink
+// (0 to 2, the low digit).
+function beat_key(game, now, motion) {
+  return wild_beat(game, now, motion) * 4 + strike_outline_beat(game.strike, game.cell, now, motion);
+}
+
+// What the effects give each draw of the map. Returns the pixels the pawn's jitter has moved him across on the reach view (render/fx.mjs
+// fx_bump_dx), and hands the weather's layer (render/mapweather.mjs) the page's clock for what falls and flashes, with the strike that has
+// landed on the map: its cell and age (-1 for none).
+export function fx_map_look(now, motion) {
+  const fx = fxs.fx;
+  const layer = fxs.layer;
+  layer.now = now;
+  layer.motion = motion;
+  const live = fx.strike_at >= 0 && now - fx.strike_at < MAPSTRIKE_MS;
+  layer.strike_cell = live ? fx.strike_cell : -1;
+  layer.strike_age = live ? now - fx.strike_at : -1;
+  layer.flash_n = fx.mapflash_n;
+  layer.flash_cell = fx.mapflash_cell;
+  layer.flash_at = fx.mapflash_at;
+  return fx_bump_dx(fx, now);
+}
+
+// 1 when the reach view's jitter has turned a step or ended since the last frame, else 0: the key is the pawn's x as the bump has it, so
+// the page draws again then and never otherwise. With less motion asked for no bump is made and the key stays 0.
+function bump_turned(game, now) {
+  const key = game.phase === PHASE_MAP ? fx_bump_dx(fxs.fx, now) : 0;
+  const turned = key !== fxs.bump ? 1 : 0;
+  fxs.bump = key;
+  return turned;
+}
+
+// 1 while the weather moves on a map in view, so every frame draws it again: the rain falls (the band is on the map and the player has not
+// asked for less motion), or a strike's or a beat's flash is playing or has just ended (its last frame is drawn once more, without it).
+function map_weather_moves(game, motion) {
+  const struck = fxs.fx.strike_at >= 0 || fxs.fx.mapflash_n > 0 ? 1 : 0;
+  const flashed = Math.max(struck, fxs.struck);
+  fxs.struck = struck;
+  const rains = motion !== 0 && game.weather.band_on !== 0 ? 1 : 0;
+  const map_up = game.phase !== PHASE_PLACE || screen_up() === SCREEN_MAP ? 1 : 0;   // as main.mjs world_redraw draws the map
+  return map_up === 1 ? Math.max(rains, flashed) : 0;
+}
+
+// Each frame: what has played out goes; the tally's sounds follow its count. Returns 1 when the view has to be drawn again
+// (something moves, or has just stopped).
+export function fx_frame(game, now, motion, world) {
+  const fx = fxs.fx;
+  const plate = fx.plate_at >= 0 ? 1 : 0;   // a blink that ends in this frame is drawn once more, off
+  fx_expire(fx, now);
+  const gone = world === 1 && fxs.was_live === 1 && fx_live(fx, now) === 0;
+  let want = counters_busy(game.hold.mat, fx.pop_at, now);
+  want = Math.max(want, plate, bump_turned(game, now), map_weather_moves(game, motion));
+  if (world === 1) {
+    const beat = beat_key(game, now, motion);
+    if (fx_live(fx, now) === 1 || wild_sliding(fx, now) === 1 || pawn_sliding(fx.pl, now) === 1 || beat !== fxs.beat || gone) want = 1;
+    fxs.beat = beat;
+  }
+  fxs.was_live = fx_live(fx, now);
+  return want;
+}
+
+// The end tally while it is open: its counts make their sounds (only with motion, as the reference); a tally that has closed starts again
+// from nothing when it next opens.
+export function fx_tally(game, now, motion, open) {
+  if (open === 0) { fxs.tally_on = 0; return; }
+  if (fxs.tally_on === 0) { fxs.tally_on = 1; sound_tally_open(fxs.snd); }
+  const tally = end_tally_probe(game, now, fxs.shown);
+  if (motion === 1) sound_tally(fxs.snd, fxs.shown, tally);
+  sound_flush();
+}
+
+// For the stills beside the reference's: every effect alive is made ms older, so a still is taken at a chosen frame of it.
+export function fx_age(ms) {
+  const fx = fxs.fx;
+  for (let i = 0; i < fx.burst_n; i++) fx.burst_at[i] -= ms;
+  for (let i = 0; i < fx.float_n; i++) fx.float_at[i] -= ms;
+  for (let i = 0; i < fx.glint_n; i++) fx.glint_at[i] -= ms;
+  if (fx.pulse_at >= 0) fx.pulse_at -= ms;
+  if (fx.bump_at >= 0) fx.bump_at -= ms;
+  if (fx.flash_at >= 0) fx.flash_at -= ms;
+  for (let k = 0; k < MAT_COUNT; k++) if (fx.pop_at[k] >= 0) fx.pop_at[k] -= ms;
+}
+
+// What the played tests read: the sounds asked and the effects alive.
+export function fx_look(now) {
+  const fx = fxs.fx;
+  const pops = [];
+  for (let k = 0; k < MAT_COUNT; k++) pops.push(fx.pop_at[k] >= 0 && now - fx.pop_at[k] < 1000 ? 1 : 0);
+  const floats = [];
+  for (let i = 0; i < fx.float_n; i++) floats.push([fx.float_x[i], fx.float_y[i], fx.float_k[i], fx.float_v[i]]);
+  return {
+    played: fxs.snd.played, last: fxs.snd.last, on: fxs.snd.on, bursts: fx.burst_n, floats, glints: fx.glint_n,
+    pulse: fx.pulse_at >= 0 ? 1 : 0, bump: fx.bump_at >= 0 ? 1 : 0, flash: fx.flash_at >= 0 ? 1 : 0, pops,
+    wild: fx.wild_n,
+  };
+}
+
