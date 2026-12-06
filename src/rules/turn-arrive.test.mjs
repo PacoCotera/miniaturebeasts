@@ -15,7 +15,8 @@ function game_make(comp, kinds = []) {
   const game = game_new();
   const roam_cr = new Uint16Array(kinds.length * FIELDS);
   kinds.forEach((sp, i) => { roam_cr[i * FIELDS] = i + 1; roam_cr[i * FIELDS + 1] = sp; });
-  game_set_world(game, { realm: { comp, roam_n: kinds.length, roam_cr } });
+  const pass = new Uint8Array(MAP_CELLS).fill(1);
+  game_set_world(game, { realm: { comp, pass, land: new Uint8Array(MAP_CELLS), roam_n: kinds.length, roam_cr } });
   game.trip.seed = 20;
   return game;
 }
@@ -108,6 +109,38 @@ test('a full roster takes no young one, and does not fail', () => {
   roster_put(game, 1, 5, 100, CR_MAX);
   turn_arrive(game, dice_stream_new(7));
   assert.equal(game.roster.n, CR_MAX);
+});
+
+test('a kind of the land with none out of the cave surfaces as one herd of three to five on one cell of its habitat, ids after the highest', () => {
+  const game = game_make(new Uint8Array(MAP_CELLS).fill(1), [5, 3]);
+  roster_put(game, 4, 3, 100, 1);
+  roster_put(game, 30, 5, 101, 1);
+  game.roster.cv[1] = 1;   // the only one of kind 5 is in the cave
+  turn_arrive(game, dice_stream_new(7));
+  const r = game.roster;
+  const herd = [];
+  for (let i = 2; i < r.n; i++) if (r.sp[i] === 5 && r.young[i] === 0) herd.push(i);
+  assert.ok(herd.length >= 3 && herd.length <= 5, 'a herd: ' + herd.length);
+  assert.deepEqual(herd.map((i) => r.id[i]), herd.map((_, k) => 31 + k));
+  assert.equal(new Set(herd.map((i) => r.cell[i])).size, 1);
+  assert.equal(herd.every((i) => r.cv[i] === 0 && r.s[i] === 0), true);
+  assert.equal(r.b[herd[0]], Math.round((dice_draw_isi(20, 'bold', 31) / 4294967296) * 100));
+});
+
+test('a land with a creature of every kind out of the cave surfaces no herd', () => {
+  const game = game_make(new Uint8Array(MAP_CELLS).fill(1), [5, 3]);
+  roster_put(game, 4, 3, 100, 1);
+  roster_put(game, 5, 5, 101, 1);
+  turn_arrive(game, dice_stream_new(7));
+  assert.equal(game.roster.n, 2);
+});
+
+test('a herd waits for a turn when no cell of its habitat is away from the trail', () => {
+  const game = game_make(new Uint8Array(MAP_CELLS).fill(1), [5, 3]);
+  roster_put(game, 4, 3, 100, 1);
+  for (let cell = 0; cell < MAP_CELLS; cell++) weather_trail_add(game.weather, cell);
+  turn_arrive(game, dice_stream_new(7));
+  assert.equal(game.roster.n, 1);
 });
 
 test('every cell within four steps of the trail is no place for a bloom: a trail that covers the walkable part leaves none', () => {

@@ -1,14 +1,15 @@
 // What arrives in the world turn, after the storm's marks (the reference's regionTurn :4064-4082), on the turn's one stream: the bloom's
-// far cell, the ground pods' kept draws, the young, then (not built yet) a missing kind's herd. Every arrival keeps away from where
+// far cell, the ground pods' kept draws, the young, then a missing kind's herd. Every arrival keeps away from where
 // he last walked (the reference's arrival guard, awayFromLast :1403): more than ARRIVE_GAP steps (Manhattan) from every cell of the trail.
 import { MAP_CELLS, MAP_W } from '../data/expedition.mjs';
-import { TURN_ARRIVE_GAP } from '../data/turn.mjs';
+import { TURN_ARRIVE_GAP, TURN_HERD_SIZE, TURN_HERD_EXTRA, LAND_WATER } from '../data/turn.mjs';
 import { ROAM_FIELDS, ROAM_F_KIND } from '../data/seed-file.mjs';
-import { SP_N } from '../data/species.mjs';
+import { SP_N, SP_HAB } from '../data/species.mjs';
 import { roster_add, roster_young } from '../state/roster.mjs';
-import { dice_stream_pick, dice_stream_below, dice_draw_isi } from './dice.mjs';
+import { dice_stream_new, dice_stream_pick, dice_stream_below, dice_draw_isi, dice_draw_isii } from './dice.mjs';
 
 const BOLD_TAG = 'bold';
+const SURFACE_TAG = 'surface';
 const TWO_32 = 4294967296;
 const HALF_2_32 = 2147483648;
 
@@ -146,6 +147,42 @@ function young_draw(game, st, occupied, kinds) {
   }
 }
 
+// How many creatures of kind `sp` stand out of the cave anywhere in the realm.
+function kind_out(roster, sp) {
+  let count = 0;
+  for (let i = 0; i < roster.n; i++) if (roster.sp[i] === sp && roster.cv[i] === 0) count++;
+  return count;
+}
+
+// The cells a kind that is missing may surface on: the walkable part (comp is 1), ground a creature can stand on and of its habitat,
+// away from the trail. Returns how many (the cells are in OCCUPIED, which the herd's draws no longer need).
+function surface_fill(realm, sp) {
+  let count = 0;
+  for (let cell = 0; cell < MAP_CELLS; cell++) {
+    if (realm.comp[cell] === 0 || realm.pass[cell] === 0 || realm.land[cell] === LAND_WATER || AWAY[cell] === 0) continue;
+    if (((SP_HAB[sp] >> realm.land[cell]) & 1) !== 0) OCCUPIED[count++] = cell;
+  }
+  return count;
+}
+
+// A kind of the land with no creature out of the cave anywhere (an old save from before every land held every kind, or a kind all in
+// the cave) surfaces as one herd of three or more on one of its cells, and nothing is said. It draws on a stream of its own, so the turn's
+// other draws never move; a land that holds every kind draws nothing.
+function herd_draw(game, kinds) {
+  const { roster, trip, world } = game;
+  for (let k = 0; k < kinds; k++) {
+    const sp = KINDS[k];
+    if (kind_out(roster, sp) > 0) continue;
+    const rg = dice_stream_new(dice_draw_isii(trip.seed, SURFACE_TAG, trip.turn, sp));
+    const cells = surface_fill(world.realm, sp);
+    if (cells === 0) continue;   // nowhere away from the trail this turn: it waits for the next
+    const cell = OCCUPIED[dice_stream_pick(rg, cells)];
+    const herd = TURN_HERD_SIZE + dice_stream_below(rg, TURN_HERD_EXTRA);
+    let id = id_next(roster);
+    for (let i = 0; i < herd; i++, id++) roster_add(roster, id, sp, cell, bold_of(trip.seed, id));
+  }
+}
+
 // The arrivals of the turn on the turn's stream st.
 export function turn_arrive(game, st) {
   const realm = game.world.realm;
@@ -155,4 +192,5 @@ export function turn_arrive(game, st) {
   pods_draw(game.roster, st, occupied);
   const kinds = kinds_fill(realm);
   young_draw(game, st, occupied, kinds);
+  herd_draw(game, kinds);
 }

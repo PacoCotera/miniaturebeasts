@@ -8,7 +8,9 @@ export const TURN_MOVES = 1932735284;        // 0.45: any other creature moves
 export const TURN_HABITAT = 3435973837;      // 0.8: of the cells it may step to, those of its habitat are chosen from
 export const TURN_STONE_CHARGES = 2576980378; // 0.6: a stone of a marked cell takes a charge
 export const TURN_STONE_MIN = 2;             // a charge is at least this
-export const TURN_ARRIVE_GAP = 4;            // an arrival keeps more than this many steps (Manhattan) from every cell of the trail (:1401)
+export const TURN_HERD_SIZE = 3;             // a herd that surfaces has this many (HERD.SIZE) and up to two more (rg.int(3))
+export const TURN_HERD_EXTRA = 3;
+export const TURN_ARRIVE_GAP = 4;           // an arrival keeps more than this many steps (Manhattan) from every cell of the trail (:1401)
 
 // The roam (index.html :4040-4050). The four ways a creature may step to, in the order of the reference's DIRS: up, down, left, right.
 export const ROAM_DX = [0, 0, -1, 1];
