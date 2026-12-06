@@ -37,6 +37,8 @@ export function her_new() {
     keep_k: new Uint8Array(ID_MAX * DAY_PART_N),
     // writer: her_keep_place. The realm cell her haunts lie in (all four are in one place), -1 where none was ever put on her page
     keep_cell: new Int16Array(ID_MAX).fill(-1),
+    // writer: her_bed_seen_put. 1 once he saw her at her bed from dusk on, read or not (the reference's pages[id].bed): her page keeps a row
+    bed_seen: new Uint8Array(ID_MAX),
     // writer: her_looks_put. Whether she shows the saddle (data/her.mjs LOOKS_*), LOOKS_UNKNOWN until asked
     looks: new Uint8Array(ID_MAX),
   };
@@ -81,6 +83,11 @@ export function her_keep_put(her, id, part, tile, kind) {
 // The haunts her page keeps lie in the place at `cell`: the map shows them there, whether or not she is seen there.
 export function her_keep_place(her, id, cell) {
   her.keep_cell[id] = cell;
+}
+
+// He saw Loika `id` at her bed from dusk on: her page keeps her bed from now.
+export function her_bed_seen_put(her, id) {
+  her.bed_seen[id] = 1;
 }
 
 // The tile she was last seen on is in the explorer's sight and she is not on it: the tile goes, the cell and the turn stay.

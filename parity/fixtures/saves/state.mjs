@@ -219,6 +219,7 @@ const ADDED = {
   36: ['last_tile', 'her_follow'],
   37: ['looks'],
   38: ['pl_signs'],
+  39: ['bed_seen'],
 };
 
 export function state_apply(rec, format, written) {

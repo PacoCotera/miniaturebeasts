@@ -46,6 +46,7 @@ test('her met row is her page\'s, else the Log\'s own met row; a page with a met
   assert.equal(r.her_day[12], 0);
   assert.equal(dropped(out, 'pages{}.met (a part or place the game has no word for)'), 1);
   assert.equal(dropped(out, 'pages{}.bed'), 2);   // the keys it held: x and y
+  assert.deepEqual([r.bed_seen[10], r.bed_seen[11], r.bed_seen[12]], [1, 0, 0], 'her bed seen is kept; the Loika with no bed key has none');
 });
 
 test('a last sighting keeps her cell, her tile and the turn; her kind is dropped and counted', () => {

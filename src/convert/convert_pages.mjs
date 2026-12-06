@@ -133,7 +133,7 @@ function conv_keeps(sc, rec, id, pg) {
   }
 }
 
-// `pages[id].met` and the haunts she was read keeping, of each Loika; the rest of a page (her bed) is dropped and counted.
+// `pages[id].met`, the haunts she was read keeping and whether her bed was seen, of each Loika; the tile of that bed is dropped and counted.
 function conv_her(sc, rec, pages) {
   if (pages === undefined) return;
   if (!is_object(pages)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
@@ -147,6 +147,7 @@ function conv_her(sc, rec, pages) {
       if (where === null) scan_add(sc, 'pages{}.met (a part or place the game has no word for)', 1); else her_put(rec, id, where);
     }
     conv_keeps(sc, rec, id, pg);
+    if (is_object(pg.bed)) rec.bed_seen[id] = 1;   // her bed seen: its tile is read by nothing, and counted as dropped below
     scan_elems(sc, 'pages{}', [pg], ['met'].concat(WORD_PARTS));
   }
 }

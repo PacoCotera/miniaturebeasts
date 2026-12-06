@@ -373,3 +373,26 @@ test('the words of the shake: the tell with its card, the four beats and the car
     'a shiver runs from her head back', 'the fur flies', 'she turns to the water and trots on', 'the drops settle where she stood',
   ]);
 });
+
+test('her bed goes on her page when he sees her at it from dusk on: once, and it is a page of the walk (pageBed :2105)', () => {
+  const s = scene(500, RT_DUSK);
+  assert.equal(s.g.her.bed_seen[ID], 0);
+  tick(s);
+  assert.equal(s.g.her.bed_seen[ID], 1);
+  assert.equal(s.g.pages, 1);
+  tick(s);
+  assert.equal(s.g.pages, 1, 'the page entry is written once');
+});
+
+test('her bed is not seen by day, from off the screen, or when she is not at it', () => {
+  const day = scene(100, RT_MORNING);
+  habit_tick(day.g, day.lv, day.i, RT_MORNING, 0);
+  assert.equal(day.g.her.bed_seen[ID], 0, 'not by day');
+  const far = scene(500, RT_DUSK, 20);
+  tick(far);
+  assert.equal(far.g.her.bed_seen[ID], 0, 'fifteen tiles off is off the screen');
+  const elsewhere = scene(500, RT_DUSK);
+  game_here(elsewhere.g).cr_x[elsewhere.i] = 9;
+  tick(elsewhere);
+  assert.equal(elsewhere.g.her.bed_seen[ID], 0, 'four tiles from her bed');
+});

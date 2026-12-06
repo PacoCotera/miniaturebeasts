@@ -4,10 +4,11 @@
 import { MAP_CELLS, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import {
   HER_STATE_NONE, HER_STATE_FED, HER_STATE_ASLEEP,
-  HER_STATE_CASE, HER_STATE_HOME, HER_POD_NONE, HER_POD_BED, HER_POD_CASE, HER_POD_HOME, HER_HABIT_HELD
+  HER_STATE_CASE, HER_STATE_HOME, HER_POD_NONE, HER_POD_BED, HER_POD_CASE, HER_POD_HOME, HER_HABIT_HELD,
 } from '../data/her.mjs';
 import { HAB_NONE, HAB_N, HAB_SAMPLE, REC_NOTED, REC_KEPT } from '../data/habit.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
+import { HINT_BED } from '../data/diet.mjs';
 import { her_met_put } from '../state/her.mjs';
 import { book_from } from '../state/book.mjs';
 import { day_part, night_rec } from '../state/night.mjs';
@@ -70,22 +71,27 @@ function state_of(game, id, pod) {
   return game.night.fed[id] !== 0 ? HER_STATE_FED : HER_STATE_NONE;
 }
 
-// Where she keeps (the reference's herKeeps): one row for each haunt kind in the order of the day's parts,
-// with the parts she was noted there as bits; a part with no kind has no row.
+// The row of haunt `kind` in her keeps, started at the end when it has none.
+function keep_row(out, kind) {
+  let row = 0;
+  while (row < out.keep_n && out.keep_haunt[row] !== kind) row++;
+  if (row === out.keep_n) {
+    out.keep_haunt[row] = kind;
+    out.keep_parts[row] = 0;
+    out.keep_n++;
+  }
+  return row;
+}
+
+// Where she keeps (the reference's herKeeps): one row for each haunt kind in the order of the day's parts, with the parts she was noted
+// there as bits; a part with no kind has no row. Her bed seen (bed_seen) is a row of its own after them when no part is her bed.
 function keeps_fill(out, game, id) {
   out.keep_n = 0;
   for (let part = 0; part < DAY_PART_N; part++) {
     const kind = game.her.keep_k[id * DAY_PART_N + part];
-    if (kind === 0) continue;
-    let row = 0;
-    while (row < out.keep_n && out.keep_haunt[row] !== kind) row++;
-    if (row === out.keep_n) {
-      out.keep_haunt[row] = kind;
-      out.keep_parts[row] = 0;
-      out.keep_n++;
-    }
-    out.keep_parts[row] |= 1 << part;
+    if (kind !== 0) out.keep_parts[keep_row(out, kind)] |= 1 << part;
   }
+  if (game.her.bed_seen[id] !== 0) keep_row(out, HINT_BED);
 }
 
 // Can her page open the map on her ("Find her")? She has been seen, and he is on an expedition, where the map is.

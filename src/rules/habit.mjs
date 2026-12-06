@@ -7,7 +7,7 @@
 // ease at 2 or more, or (calm) the wary one startled or gone, while it plays: the record says "lost". Her tell, when she is named and
 // within ten tiles, lifts the veil on the line from him to her.
 // Writes only through state/ (game_cr_hab_*, game_cr_face, game_cr_wet, game_cr_visitor_clear, game_note_add, night_sleep_set,
-// night_shake_set, night_calmed_set, game_seen_lift through rules/seen.mjs). Not here: her ease.
+// night_shake_set, night_calmed_set, her_bed_seen_put, game_count_page, game_seen_lift through rules/seen.mjs). Not here: her ease.
 import {
   HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE, BEATS, SHAKE_TURN_BEAT, SLEEP_TURN_BEAT, TELL_BASE, TELL_WARY_PLUS, TELL_WARY_AT,
   TELL_DRIVE_PLUS, TELL_DRIVE_UNDER, TELL_RANGE, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE, WANT_COAT, WANT_FACE, WANT_PLACE,
@@ -19,7 +19,8 @@ import { MAP_W } from '../data/expedition.mjs';
 import { RAIN_OFF } from '../data/weather.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST } from '../data/codes.mjs';
-import { game_here, game_note_add } from '../state/game.mjs';
+import { game_here, game_note_add, game_count_page } from '../state/game.mjs';
+import { her_bed_seen_put } from '../state/her.mjs';
 import {
   night_sleep_set, night_sleep_of, night_shake_set, night_calmed_set, night_rec, day_part, night_is_named,
 } from '../state/night.mjs';
@@ -229,9 +230,20 @@ function habit_start(game, lv, i, hab) {
   game_note_add(game, { kind: MSG_HAB_TELL, first: want, second: hab, pri: told === 1 ? PRI_TOLD : PRI_TELL, age: 0 });
 }
 
+// Her bed goes on her page from any sighting of her in it, at her bed from dusk on in sight on the screen (the reference's pageBed, which
+// habitTick starts with). It is a page entry of the walk, which the end's tally counts.
+function bed_seen(game, i, rt, turned) {
+  const pl = game_here(game);
+  const id = pl.cr_id[i];
+  if (game.her.bed_seen[id] !== 0 || visible(game, pl, i) === 0 || sleep_part(game, turned) === 0 || habit_at_bed(game, i, rt) === 0) return;
+  her_bed_seen_put(game.her, id);
+  game_count_page(game);
+}
+
 // One action of her habit (the reference's habitTick, called after her ease): returns 1 when the habit has her action (she does
 // not walk her routine), else 0.
 export function habit_tick(game, lv, i, rt, turned) {
+  bed_seen(game, i, rt, turned);
   if (game_here(game).cr_hab[i] !== HAB_NONE) return habit_play(game, lv, i);
   if (habit_may_start(game, i) === 0) return 0;
   const hab = habit_due(game, lv, i, rt, turned);

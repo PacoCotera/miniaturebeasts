@@ -373,6 +373,12 @@ function migrate_37_to_38(rec) {
   rec.format = 38;
 }
 
+// Format 38 to 39 (her bed seen): a record of 38 kept no sighting of a Loika at her bed, so none is seen until he sees her there again; the
+// bed her page already holds as a haunt she keeps at night (her_keep_k) is a row of its own.
+function migrate_38_to_39(rec) {
+  rec.format = 39;
+}
+
 // The fields of a text older than 16 that the migration reads, lifted out of the text into `old` before it is read into the record: some
 // have the name of a field that now holds something else (`found`), the others are no longer in the record. Refuses what the old codec
 // refused: a key that is not text, a cell off the map, a number that is not whole, a list longer than its room.
@@ -474,6 +480,7 @@ const STEPS = [
   [36, migrate_35_to_36],   // a sighting keeps its tile beside the map's mark; the goal follows no Loika
   [37, migrate_36_to_37],   // no Loika's saddle has been asked yet
   [38, migrate_37_to_38],   // no place has a beat or a charge read yet
+  [39, migrate_38_to_39],   // no Loika is seen at her bed yet
 ];
 
 export function migrate_up(format, rec, old) {

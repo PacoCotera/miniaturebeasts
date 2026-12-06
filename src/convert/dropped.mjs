@@ -110,7 +110,7 @@ export const DROPPED = [
   ),
   [
     'pages{}.bed', 4,
-    'the tile of her bed once seen: the map\'s layers step reads it (map step 3L); her page says her bed from where she keeps'
+    'the tile of her bed once seen: the page keeps that it was seen (bed_seen), and the reference reads no tile of it'
   ],
   [
     'seenAt{} (an id or a place the rewrite has no room for)', 5,
