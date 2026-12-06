@@ -8,7 +8,7 @@ A clean rewrite of the Miniature Beasts Companion in JS on LVGL, written so it c
 - `docs/rewrite-plan-2.md`: the plan (what is kept, the module layout, how it is checked against the reference, where it lives).
 - `docs/maintainability.md` and `docs/names.md`: how a person's ability to maintain the code is measured, and the names rule.
 - `docs/differences.md`: where the rewrite differs from the reference, and what is not built.
-- `DECISIONS.md`: why it is so.
+- `DECISIONS`: why it is so.
 - `src/`: the game, by layer (`data`, `state`, `rules`, `store`, `convert`, `lvgl`, `render`, `ui`, `input`, `sound`, `platform`, `land`; `main*.mjs` in the folder itself).
 - `tools/`: the checks, the bakers and the deploy script.
 - `parity/`: the replay checks against the reference game, and the stills made beside it.
@@ -23,7 +23,7 @@ A clean rewrite of the Miniature Beasts Companion in JS on LVGL, written so it c
 - The replays: `node parity/run-all.mjs` plays every tracked replay of `parity/replays/` through its checker and prints a line each; `node parity/check-core.mjs <baked place json> <replay.json>` plays one on the rewrite's core and compares every press with what the reference did. `parity/rerun-all-12.sh <out dir>` plays again the replays the reference has recorded under `.scratch/parity12/` (made by `parity/ref-unpack.sh` and `parity/record-ref.mjs`), after `tools/worktree-ready.sh <worktree>` has linked them in a new worktree.
 - All the checks at once: `tools/check-all.sh`, below.
 
-How the work runs is set in the internal repo, `rewrite-ways.md`.
+How the work runs is set in the internal repo, `rewrite-ways`.
 
 ## The checks
 

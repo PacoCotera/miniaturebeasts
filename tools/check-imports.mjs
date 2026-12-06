@@ -21,7 +21,7 @@ const MAY = {
 };
 const LAND_FILES = ['rules/dice.mjs'];   // the one file outside data/ that land may import
 
-// The one exception of the layer table (DECISIONS.md): the adapter of the old Station reads constants of data/ (record sizes,
+// The one exception of the layer table (DECISIONS): the adapter of the old Station reads constants of data/ (record sizes,
 // codes, her names). It is the stand-in for the wire and the old file's shape, never ported.
 const EXCEPT = { 'platform/station-old.mjs': ['data'], 'platform/station-old-in.mjs': ['data'], 'platform/station-old-out.mjs': ['data'] };
 

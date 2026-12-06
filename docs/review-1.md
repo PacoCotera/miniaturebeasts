@@ -112,7 +112,7 @@ Size: S under an hour, M a job, L more than one job. "Beside" says whether it ca
 - **Control:** a comment records a decision and why.
 - 91 comment lines are tags of the step that added the line (19 of the 25 in `main.mjs`, 12 in `state/game.mjs`). The history is in the commits. One excuse: `ui/screen.mjs:142` ("fixed for now").
 - Names by step: `finds_confirm_step4` (`rules/finds.mjs:40`); the constants files (`data/walk`, `day`, `expedition`, `hold`, `creatures`, step 6's `night`); the words in `data/words.mjs` and one more words file a step; `ui/lines.mjs` with one more lines file a step.
-- **Smallest fix:** no new step tag; files named for what they hold; tags dropped as files are touched. Decisions are in two places (`DECISIONS.md` by step, `src/store/save/README.md`): one record.
+- **Smallest fix:** no new step tag; files named for what they hold; tags dropped as files are touched. Decisions are in two places (`DECISIONS` by step, `src/store/save/README.md`): one record.
 
 ### 11. Sizes. S each. Beside: yes.
 - Files: all within 500 lines, but 337 lines are over 160 characters and 74 over 200 (`main.mjs:182` is 308). Agree a line length (140), or the limit measures nothing.

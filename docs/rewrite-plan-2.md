@@ -2,7 +2,7 @@
 
 Architect's plan, 2026-12-01, for the lead to judge. Serves OWNER 2026-12-01 12:0x: "a proper JS rewrite with LVGL, with proper architecture and clean codebase, so we can then port to C"; "don't overwrite what we have ... play elsewhere, in another url"; "make it agile, don't bog it down with an innecesary CI pipeline before we even take a look at it".
 
-Read for it: `rewrite-ways.md` (it wins where this differs), handover-pack-1 (ARCHITECTURE, COMMENTS-REVIEW, DECISIONS, STRUCTURE, the walkthrough, port-plan-3, next-project-ways-of-working), and the game repo read-only. "The reference" below is the JS game.
+Read for it: `rewrite-ways` (it wins where this differs), handover-pack-1 (ARCHITECTURE, COMMENTS-REVIEW, DECISIONS, STRUCTURE, the walkthrough, port-plan-3, next-project-ways-of-working), and the game repo read-only. "The reference" below is the JS game.
 
 ## In short
 
@@ -15,7 +15,7 @@ Read for it: `rewrite-ways.md` (it wins where this differs), handover-pack-1 (AR
 
 | Keeps from the reference | How |
 | --- | --- |
-| The rules of play, as the live game plays them and as the walkthrough says | Re-written module by module; where two recorded rulings disagree (DECISIONS.md K1 to K9) the later one is taken |
+| The rules of play, as the live game plays them and as the walkthrough says | Re-written module by module; where two recorded rulings disagree (DECISIONS K1 to K9) the later one is taken |
 | The land | The game reads baked places and never makes one. The places were first baked by the reference's own baker, so the same seed is the same land by construction; since 2026-12-02 the maker is being ported into `src/land/`, proven equal to the reference, and it runs on the Station ('The Station makes, the Companion plays' below) |
 | The dice (seeded hash, whole-number maths) | Ported first, checked on its recorded results |
 | Content tables: tuning, the day's parts, kinds, palette, words | Moved to data files; words keyed by a code, as the editor wrote them, none new |
@@ -37,7 +37,7 @@ Read for it: `rewrite-ways.md` (it wins where this differs), handover-pack-1 (AR
 
 ## (b) The module layout
 
-Layers as `rewrite-ways.md` names them. Imports go down this table only.
+Layers as `rewrite-ways` names them. Imports go down this table only.
 
 | Layer (folder) | Holds | May import | Shaped like C |
 | --- | --- | --- | --- |

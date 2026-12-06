@@ -4,7 +4,7 @@
 // (`mbrw-companion-id-1`, the rewrite's own) and the shared save of the Station it is staged with (`<prefix>save-v8@<id>`). It never writes
 // the Station's part, never writes another key of the Station's, never deletes a key and never calls the Caddy service. No `mb-` key of the
 // live store is read or written: the prefix is the staged Station's `mbrw-`. Not C-shaped and never ported (the stand-in for the wire; the
-// device has a link driver in its place, DECISIONS.md step 9c2). main hands it the two records.
+// device has a link driver in its place, DECISIONS step 9c2). main hands it the two records.
 import { DOCK_VER } from '../data/dock.mjs';
 import { station_doc_make, OLD_SAVE_V } from './station-old-out.mjs';
 import { station_in_read } from './station-old-in.mjs';

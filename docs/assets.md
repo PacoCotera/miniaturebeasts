@@ -58,7 +58,7 @@ A source that is not a picture is a **table source**: a JSON of numbers the refe
 
 A source that is a **baker's output** (a piece cut from a still of the reference's page, or a picture laid on a ground colour) was saved once from the numbers in git, never by running the baker or the reference again. Its row has `by` (the baker and the commit it ran at) and, where it was made from a source already in `assets/`, `from` (that source's name). A piece cut from a still has `made` `cut from a still`, origin `game` and no `path` (the still is kept nowhere, so there is no object to hash); its `sign` is `pending` until the art director signs its hash, and it is on `sources_without_record` until then.
 
-`made` and `desk` are read from the old repository's records (the signed list's class, `props/manifest.json`, the `SOURCE.md` files, a picture's steps file) and not guessed: where they do not say, the value is `not recorded`, and the row is named on `sources_without_record` in `tools/assets-floor.json` until the desk answers.
+`made` and `desk` are read from the old repository's records (the signed list's class, `props/manifest.json`, the `SOURCE` files, a picture's steps file) and not guessed: where they do not say, the value is `not recorded`, and the row is named on `sources_without_record` in `tools/assets-floor.json` until the desk answers.
 
 ## The names
 

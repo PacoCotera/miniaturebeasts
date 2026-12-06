@@ -141,7 +141,7 @@ function piece_at(x, y) {
   return found;
 }
 // The check button (✓) is pressed only while the reference's label is one of the fruit's ("Pick up the fruit", "Veiled · Call to see", "Hands full") or empty. The acts of a stone, a strike mark, a beat or the
-// fruit in the hand ("Put down the fruit", "Offer fruit") are listed in docs/differences.md and DECISIONS.md as not built; the idle acts ("Keep still", "Turn <way>", "Way back") lead toward what the
+// fruit in the hand ("Put down the fruit", "Offer fruit") are listed in docs/differences.md and DECISIONS as not built; the idle acts ("Keep still", "Turn <way>", "Way back") lead toward what the
 // place still holds, and the rewrite's lead is known to differ (docs/differences.md), so a press on them costs the one light the other word does not and shifts every press after it (found on the first run: 4 of 6
 // replays that differed in state did so from such a press). The words of every press are compared all the same. The labels left out are counted.
 const BUILT_LABEL = /^(|Pick up the fruit|Keep still|Face the pod|Turn [a-z-]+|Way back: [a-z-]+|Veiled · Call to see|Hands full)$/;

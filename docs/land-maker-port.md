@@ -14,7 +14,7 @@ Changed 2026-12-02 19:0x (rewrite-architect-8) for the owner's line of 2026-12-0
 
 ## The Station makes, the Companion plays
 
-Written 2026-12-02 19:0x (rewrite-architect-8). The owner's rulings it rests on (decisions.md):
+Written 2026-12-02 19:0x (rewrite-architect-8). The owner's rulings it rests on (decisions):
 
 - 2026-11-13 17:4x: "receive it from the dock". The handheld receives its world at the dock and never generates it.
 - 2026-11-13 21:2x: the Companion carries the land in play and the next one, on 32 MB of flash ("yes. when can even make a map desk in the station").
@@ -22,7 +22,7 @@ Written 2026-12-02 19:0x (rewrite-architect-8). The owner's rulings it rests on 
 - 2026-11-14 03:0x: "move to integers"; the ruling ends "Made regions are still stored at the Station."
 - 2026-12-02 18:4x: "weren't we going to move the map maker to the station? and upload ready made maps to the companion?"
 
-The device side of the same split is the hardware desk's (`hardware-desk/boards/devices/architecture.md` sections 2 and 3, `dock-link.md`, `bom-1.md`); the link's and the boards' figures below are copied from those pages. Nothing here has run on a board. "The land" or "a region" below is what a game plays: one seed's home region, 16 x 20 cells, each cell a place of 24 x 28 tiles.
+The device side of the same split is the hardware desk's (`hardware-desk/boards/devices/architecture.md` sections 2 and 3, `dock-link`, `bom-1`); the link's and the boards' figures below are copied from those pages. Nothing here has run on a board. "The land" or "a region" below is what a game plays: one seed's home region, 16 x 20 cells, each cell a place of 24 x 28 tiles.
 
 ### What changes and what does not
 
@@ -38,11 +38,11 @@ The device side of the same split is the hardware desk's (`hardware-desk/boards/
 
 ### The Station's memory
 
-The board: a Raspberry Pi 4 Model B with 1 GB for the first prototype, and "the same board" for the product (`bom-1.md` S1; game repo `design/devices.md`: "the Station's hardware is the Pi 4 and will not grow"); the hardware desk's test 10 has the mark "the Station runs on a 1 GB Raspberry Pi 4". Its storage is a 32 GB microSD card, "the system and working realm" (`bom-1.md` S3). The maker's figures are rewrite-architect-7's measure on seed 1 at main `21b4359` (every typed array counted by the function that made it).
+The board: a Raspberry Pi 4 Model B with 1 GB for the first prototype, and "the same board" for the product (`bom-1` S1; game repo `design/devices.md`: "the Station's hardware is the Pi 4 and will not grow"); the hardware desk's test 10 has the mark "the Station runs on a 1 GB Raspberry Pi 4". Its storage is a 32 GB microSD card, "the system and working realm" (`bom-1` S3). The maker's figures are rewrite-architect-7's measure on seed 1 at main `21b4359` (every typed array counted by the function that made it).
 
 | What | MB | Source |
 | --- | --- | --- |
-| The board's memory | 1,024 | `bom-1.md` S1 |
+| The board's memory | 1,024 | `bom-1` S1 |
 | The system, the Station's face and its own logic in Node | about 300 | ESTIMATE: no figure read or measured; test 10 gives the real one |
 | **The maker's arrays, as coded** | **223** | measured (architect-7) |
 | of them, the levels | 139 | measured; 61 of it is two tables with one entry a tile of the world, for the earth banks |
@@ -97,7 +97,7 @@ What a place is as bytes, and what a dock costs:
 | The seed's four other files (realm, creatures, roam, stones, as today's JSON) | 109,899 | 0.4 s | 1.6 s |
 
 - **The packed sizes are an estimate, not a format.** 17,040 bytes is rewrite-architect-7's own packing of seed 1's keys; the other seeds are scaled from their JSON by seed 1's ratio (measured today over the 48 seeds: every seed has 320 places and offers 5 or 6 starts). The largest keys of a packed place: ground 3,787, decals 3,539, terrain 782, rim steps 782, ten grid arrays of 674 each, props 438, top 290.
-- **The wire's and the flash's rates are the hardware desk's estimates** (`dock-link.md` 5.2): about 285 KB a second over the pins at 3 Mbaud, about 70 KB a second into littlefs. Its test 4 passes at 200 KB a second, where a packed region takes 27 to 31 s. Neither has run on a board.
+- **The wire's and the flash's rates are the hardware desk's estimates** (`dock-link` 5.2): about 285 KB a second over the pins at 3 Mbaud, about 70 KB a second into littlefs. Its test 4 passes at 200 KB a second, where a packed region takes 27 to 31 s. Neither has run on a board.
 - **The format is decided (2026-12-03, rewrite-architect-12): `docs/place-format-3.md`.** A place is 14,619 bytes on average as a flat record (measured over the 48 seeds, in place of the 17,040 estimated above), a region's 320 places are 4.56 to 4.81 MB plain and 0.99 to 1.23 MB with each place deflated, and the walk grid and its fits travel ready made. The rest of this point is what stood before that decision. No device reads today's files, and the packed estimate is over the hardware desk's line of 4 MB a region ("two regions plus land art in the 16 MB file space"), while its own deflated format is under it. The format job decides: each cell deflated (what inflating costs on the P4 is not measured), and whether the walk grid and its sixteen fits travel ready made (40 % of a packed place) or are laid by the Companion. I recommend ready made: "upload ready made maps" is the owner's line, and the layout is the maker's code. An arriving file may be up to 6 MB of PSRAM by the hardware desk's plan; the largest packed regions pass that, one more reason to deflate.
 
 ### What the Companion holds, and where
@@ -187,7 +187,7 @@ Where the numbers are doubles and where they are whole:
 
 ## Whole numbers: the ruling, and what the port keeps until the join
 
-- **The ruling** (decisions.md 2026-11-14 03:0x). OWNER: "move to integers". RULING: "the current map maker moves to whole-number (integer) maths now; same seed = same land on every device; existing test worlds may change once (no outside players yet). Made regions are still stored at the Station."
+- **The ruling** (decisions 2026-11-14 03:0x). OWNER: "move to integers". RULING: "the current map maker moves to whole-number (integer) maths now; same seed = same land on every device; existing test worlds may change once (no outside players yet). Made regions are still stored at the Station."
 - **Where the reference stands.** At `f901589` the move is done in part. Whole: the hash and the stream, the core's Q16 noise, the trails, the features, the levels' rasters, the bake, the layout and its fits. Still doubles: the realm's fields (OpenSimplex2), the fill, the flow, the blends and quantiles, the erosion and the ranges, a tile's fields (singles made from doubles), the A* costs, and the shares and a few distances of the decor, the hold, the shore and the streams (the table in 'What was measured').
 - **What the port keeps.** It copies the reference as it stands, because its proof is equality with the reference: whole where the reference is whole, the reference's doubles where it has doubles, fenced into named files. Counted at main `f7a2cd6` (a script over `src/land/`, tests left out): 90 of 129 files hold no float at all; the 39 that do are in simplex (2), realm (9), decor (9), levels (4), streams (3), region (3), ctx (2), and one each in ground, shore, reeds, num, edge, heap and roads.
 - **Why not whole numbers before the join.** The realm of a seed starts from noise in doubles, thresholds on it, and an erosion with square roots. Whole-number noise gives other numbers, so other water, other levels, another realm for every seed. His saves, the 114 listed saves and the 83 replays stand on this land, and the port's checkers compare with the reference bit for bit: a port that changed the numbers would have nothing to be checked against.

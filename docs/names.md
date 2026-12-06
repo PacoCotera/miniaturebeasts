@@ -1,6 +1,6 @@
 # Names: one word for one thing
 
-Owner, 12-03 (decisions.md): "one letter names is not human maintainable". A parameter or a local is a word a maintainer reads without decoding it. This page is the glossary: the same thing has the same name in every layer, so a reader who learned `game` in `render/` meets it again in `rules/` and `land/`. Each layer's rename job extends the table with its own names (the layer's column says where the name was used).
+Owner, 12-03 (decisions): "one letter names is not human maintainable". A parameter or a local is a word a maintainer reads without decoding it. This page is the glossary: the same thing has the same name in every layer, so a reader who learned `game` in `render/` meets it again in `rules/` and `land/`. Each layer's rename job extends the table with its own names (the layer's column says where the name was used).
 
 ## The rule
 

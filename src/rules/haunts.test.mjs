@@ -156,7 +156,7 @@ for (const [file, name] of RECORDINGS) {
 }
 
 // The recordings' own fact: on days 1 and 2 (the world turn 1 and 2) the reference's Loikas still show their night-0 haunts (probed: night 1 to 4 do not match them). haunts_on's later nights are therefore
-// pinned by the walk test below and not by a recording; whether the creatures' module should be walking nights is not this file's to say (final.md).
+// pinned by the walk test below and not by a recording; whether the creatures' module should be walking nights is not this file's to say (final).
 test('the later days of two Loika replays record the same haunts as night 0 (the reference\'s record)', () => {
   for (const [file, name] of [['g7-36-52.json', 'loikas-s1-c196-days'], ['g7-45-41.json', 'loikas-s1-c29-days']]) {
     const lv = place_of(file);

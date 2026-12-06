@@ -1,5 +1,5 @@
 // Lists every read of the browser (page, clock, storage, timers) in src/ outside platform/: the layer table gives the browser to
-// platform/ alone (rewrite-ways.md, control 1).
+// platform/ alone (rewrite-ways, control 1).
 // A ratchet: the count of reads may only fall. When it falls, lower RATCHET to the new number in
 // this file; when it is above, the check fails.
 // Tests (*.test.mjs) and generated files (src/lvgl/dist, src/lvgl/gen) are not read. Comment lines,

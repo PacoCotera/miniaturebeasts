@@ -1,6 +1,6 @@
 // The weather's numbers, each named once (the reference's stormFor, stormRain, stormPeak, stormLevel, startExpeditionNow and advance;
 // docs/weather.md). The band's and the bank's positions and speeds are doubles, the reference's own values: whole numbers would not give
-// the same game (DECISIONS.md, weather part 1).
+// the same game (DECISIONS, weather part 1).
 import { MAP_W, MAP_H } from './expedition.mjs';
 
 // The band: one storm crossing the map.

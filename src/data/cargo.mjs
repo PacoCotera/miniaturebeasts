@@ -13,7 +13,7 @@ export const BAY = 3;            // the sealed bay holds three consignments
 
 // What the world turn at the end of an expedition leaves in its crate: up to WEV_MAX records [kind, place, who, n] (specs/world-events.md
 // of the game), the kinds the Station draws. A kind is its place in this list; `place` is a kind of land (0 none) and `who` a creature or
-// mibi id (-1 none), `n` a count or a code. The rewrite's world turn makes the fruit and quiet kinds only (DECISIONS.md).
+// mibi id (-1 none), `n` a count or a code. The rewrite's world turn makes the fruit and quiet kinds only (DECISIONS).
 export const WEV_MAX = 8;
 export const WEV_GROWN = 0;
 export const WEV_ELDER = 1;

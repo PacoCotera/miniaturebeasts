@@ -102,7 +102,7 @@ Added 2026-12-02 19:0x (rewrite-architect-8), for OWNER 2026-12-02 18:4x: "weren
 | The level in play | 19,230 | internal | already in the split above |
 
 - **With the arriving region the PSRAM in use is about 9.5 MB at the dock** (the 3.5 MB of the split and 6 MB), 30 % of 32 MB, and back to about 3.6 MB in play. The internal rows do not change.
-- **Not counted here yet:** the dock's receive ring of 16 KB of internal memory that `dock-link.md` 3.2 asks for. It is a DMA buffer, so it would come out of the 32 KB pool of the budget table's "Drivers and DMA" row, half of that pool; the first build says whether the pool holds.
+- **Not counted here yet:** the dock's receive ring of 16 KB of internal memory that `dock-link` 3.2 asks for. It is a DMA buffer, so it would come out of the 32 KB pool of the budget table's "Drivers and DMA" row, half of that pool; the first build says whether the pool holds.
 - **Cut 5** (a limit on the levels kept) now has its number: nine places, the one he is in and its neighbours. It is the reader's job with the place format.
 
 ## The map
@@ -125,7 +125,7 @@ Added 2026-12-02 19:5x (rewrite-architect-9), for OWNER 2026-12-02 19:3x: "I lik
 
 ## The cover
 
-Added 2026-12-03 (rewrite-overlay-1b); built by `rewrite-overlay-2` (the row "the cover picture" in `tools/budget.mjs`, floor raised). The whole of it is `runs/rewrite-overlay-1b/final.md` and `DECISIONS.md`.
+Added 2026-12-03 (rewrite-overlay-1b); built by `rewrite-overlay-2` (the row "the cover picture" in `tools/budget.mjs`, floor raised). The whole of it is `runs/rewrite-overlay-1b/final.md` and `DECISIONS`.
 
 | What | Bytes | Where |
 | --- | --- | --- |
