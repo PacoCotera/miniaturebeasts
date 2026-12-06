@@ -103,7 +103,7 @@ for (const path of replays) {
     if (eq(s.slept.slice().sort((a, b) => a - b), asleep)) tally.slept += 1; else say('who sleeps', n, s.key, s.slept, asleep);
     // the message box
     // the fed line names her bed (issue 202); the reference's says her pod
-    const msg = lines_message(st, START_LAND).replace(/Tonight she sleeps at her bed, [^.]*\./, 'Tonight she sleeps in her pod, if she is left in peace.');
+    const msg = lines_message(st, START_LAND).replace(/Tonight she sleeps (?:on|in|at) (?!her pod)[^.]*\./, 'Tonight she sleeps in her pod, if she is left in peace.');
     if (MODELLED.test(s.msg)) { tally.message_n += 1; if (msg === s.msg) tally.message += 1; else say('message', n, s.key, s.msg, msg); }
     else if (msg !== '' && !MODELLED.test(msg)) { tally.message_n += 1; if (msg === s.msg) tally.message += 1; else if (s.msg === '') tally.skipped += 0; else tally.skipped += 1; }
     else if (msg !== '') say('message the reference does not say', n, s.key, s.msg, msg);

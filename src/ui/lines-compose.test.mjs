@@ -11,7 +11,7 @@ import {
 import {
   walk_call_fruit, walk_call_none, walk_dusk, walk_night, walk_new_day, walk_turn_fruit,
 } from './walk-lines.mjs';
-import { night_fed, night_dusk_fed, night_night_fed, night_took_her, night_woke_set } from './night-lines.mjs';
+import { night_fed, night_dusk_fed, night_night_fed, night_took_her, night_woke_set, night_pod_shut } from './night-lines.mjs';
 import { hold_left_phrase, hold_call_left, hold_push_mat, hold_full } from './hold-lines.mjs';
 import { text_cap, MID } from './text.mjs';
 import {
@@ -78,8 +78,8 @@ test('the night names the Loika by her number, and one sleeper reads differently
   const no_bed = 'takes the fruit from your hand. Tonight she sleeps in her pod, if she is left in peace.';
   assert.ok(night_fed({ ...one, msg_b: 0 }).endsWith(no_bed));
   // with a bed (rules/bed.mjs): 1 + the haunt's word * 4 + the side; the reed bank (1) to the north (0) is 5
-  assert.ok(night_fed({ ...one, msg_b: 5 }).endsWith('Tonight she sleeps at her bed, the reed bank, north.'));
-  assert.ok(night_fed({ ...one, msg_b: 1 + 0 * 4 + 3 }).endsWith('at her bed, open ground, east.'));
+  assert.ok(night_fed({ ...one, msg_b: 5 }).endsWith('Tonight she sleeps in the reed bank to the north.'));
+  assert.ok(night_fed({ ...one, msg_b: 1 + 0 * 4 + 3 }).endsWith('sleeps on open ground to the east.'));
   assert.ok(night_dusk_fed(one).includes('ate from your hand today'));
   assert.notEqual(night_dusk_fed(several), night_dusk_fed(one));
   assert.ok(night_dusk_fed(several).includes('2'), 'the others are counted without her');
@@ -94,6 +94,10 @@ test('what the Call leaves is a list of kinds with their ways, cut when the line
   const pods_north = status_with({ msg_a: 1 << 1, msg_b: 1 });   // one pod, its way 1, the place not just explored
   assert.equal(hold_call_left(pods_north, 'meadow'), 'A pod north');
   assert.ok(hold_call_left(status_with({ msg_a: (1 << 1) | 1, msg_b: 1 }), 'meadow').startsWith('Meadow · explored · '));
+});
+
+test('her shut pod names her first', () => {
+  assert.ok(night_pod_shut(status_with({ names: [1], msg_a: 0 })).endsWith(' sleeps. Her pod stays shut till first light.'));
 });
 
 test('a push and a full Probe say how much and of what', () => {

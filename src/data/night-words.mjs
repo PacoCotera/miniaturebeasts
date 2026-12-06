@@ -9,11 +9,16 @@ export const WORD_CHECK_TAKE_HER = 'Take her up';
 // She takes the fruit from his hand (the name starts the line).
 export const WORD_FED = ' takes the fruit from your hand. Tonight she sleeps in her pod, if she is left in peace.';
 
-// The same when she has a bed (internal issue 202; stand-in words for the editor): the line tells him her bed, the kind of haunt it is
-// (by the haunt hint's code, data/diet.mjs, none for plain land) and which way it lies from him.
-export const WORD_FED_BED = [' takes the fruit from your hand. Tonight she sleeps at her bed, ', ', ', '.'];
-export const WORD_BED_AT = ['open ground', 'the reed bank', 'the water’s edge', 'the tall grass', 'the grove', 'the outcrop'];
+// The same when she has a bed (internal issue 202; the editor's final copy, 12-05): the line tells him where she sleeps, the kind of haunt
+// it is (by the haunt hint's code, data/diet.mjs, none for plain land) and which way it lies from him: "in the tall grass to the south".
+export const WORD_FED_BED = [' takes the fruit from your hand. Tonight she sleeps ', ' to the ', '.'];
+export const WORD_BED_AT = [
+  'on open ground', 'in the reed bank', 'at the water’s edge', 'in the tall grass', 'in the grove', 'on the outcrop',
+];
 export const WORD_BED_SIDE = ['north', 'south', 'west', 'east'];
+
+// Her pod before morning (the name starts the line): "first light" is the game's word for morning (WORD_WOKE_SET).
+export const WORD_POD_SHUT = [' sleeps. Her pod stays shut till first light.'];
 
 // Dusk on a fed day: one Loika, or the first and how many more (a count n, the line says "n other Loika" and an "s" from two).
 export const WORD_DUSK_FED_ONE = ['Dusk. ', ' ate from your hand today. She will sleep in her pod if you do not wake her.'];

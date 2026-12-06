@@ -10,11 +10,15 @@ import {
 import {
   ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, EV_MOVED, EV_REFUSED, MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK,
   MSG_BLOCK_THING, MSG_BLOCK_VEILED, MSG_BLOCK_LOIKA, MSG_BLOCK_SLAB, MSG_BLOCK_POD, MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_BANK,
+  MSG_POD_SHUT,
 } from '../data/codes.mjs';
 import {
   game_step_to, game_trod_put, game_set_facing, game_set_why, game_count_press, game_events_clear, game_emit, game_msg_clear, game_set_msg,
+  game_here,
 } from '../state/game.mjs';
-import { COST_STEP } from '../data/day.mjs';
+import { COST_STEP, PART_MORNING } from '../data/day.mjs';
+import { NO_LOIKA } from '../data/night.mjs';
+import { day_part } from '../state/night.mjs';
 import { level_feat_at, level_walks, level_kind } from '../state/level.mjs';
 import { day_spend } from './day.mjs';
 import { stand_loika_out } from './stand.mjs';
@@ -55,6 +59,11 @@ function ground_message(lv, tile) {
   return kind === T_ROCK && lv.grid.press[tile] === PRESS_STONE && !lv.grid.steep[tile] ? MSG_BLOCK_STONE : MSG_BLOCK_ROCK;
 }
 
+// The Loika asleep in the pod in `front`, while her pod stays shut (before morning, rules/night.mjs night_wake); else NO_LOIKA.
+function pod_shut_id(game) {
+  return day_part(game.spent) < PART_MORNING ? game_here(game).pod.loika[front.slot] : NO_LOIKA;
+}
+
 // The words for a refused step onto (tx, ty), the reference's patchStepRun and blockWords: a thing under the veil is not named; a bush is
 // "In the way"; a tile by its kind.
 function block_message(game, lv, tx, ty) {
@@ -64,7 +73,8 @@ function block_message(game, lv, tx, ty) {
   if (front_stops(front.kind)) {
     if (!seen) return MSG_BLOCK_VEILED;
     if (front.kind === FRONT_SLAB) return MSG_BLOCK_SLAB;
-    return front.kind === FRONT_POD ? MSG_BLOCK_POD : MSG_BLOCK_THING;
+    if (front.kind !== FRONT_POD) return MSG_BLOCK_THING;
+    return pod_shut_id(game) === NO_LOIKA ? MSG_BLOCK_POD : MSG_POD_SHUT;
   }
   if (front.kind === FRONT_STONE) return seen ? MSG_BLOCK_STONE : MSG_BLOCK_VEILED;   // the reference's blockWords for a stone feat
   return ground_message(lv, ty * lv.grid.w + tx);
@@ -99,8 +109,10 @@ function thing_stops(game, lv, tx, ty) {
 // A step that is refused: the event, and the words for what stopped it (a rim line says rock).
 function walk_refused(game, lv, why, dir) {
   game_emit(game, EV_REFUSED, why, dir);
-  if (why === WHY_BLOCKED) game_set_msg(game, block_message(game, lv, game.x + DIR_DX[dir], game.y + DIR_DY[dir]), 0, 0);
-  else if (why === WHY_RIM) game_set_msg(game, MSG_BLOCK_ROCK, 0, 0);
+  if (why === WHY_BLOCKED) {
+    const msg = block_message(game, lv, game.x + DIR_DX[dir], game.y + DIR_DY[dir]);
+    game_set_msg(game, msg, msg === MSG_POD_SHUT ? pod_shut_id(game) : 0, 0);
+  } else if (why === WHY_RIM) game_set_msg(game, MSG_BLOCK_ROCK, 0, 0);
 }
 
 // One press. The pawn turns to the direction either way.

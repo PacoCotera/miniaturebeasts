@@ -193,4 +193,5 @@ export const MSG_KEPT = 72;           // a = why the hold ended (data/ease.mjs K
 export const MSG_BRING_FRUIT = 73;    // a = the kind in front (data/species.mjs): "The Loika watches you · bring fruit, or Call"
 export const MSG_TEACH_STONE = 74;    // on the first walk, a charged stone on the screen: "A charged stone · ✓ takes its Energy"
 export const MSG_TEACH_STRIKE = 75;   // on the first walk, an unread strike mark on the screen: "Strike mark · Data"
-export const MSG_COUNT = 76;
+export const MSG_POD_SHUT = 76;       // a = her id: a step into her pod before morning, "Gale sleeps. Her pod stays shut till first light."
+export const MSG_COUNT = 77;

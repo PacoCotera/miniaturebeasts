@@ -2,7 +2,7 @@
 // composer takes the status record. Joined to their codes by ui/line-table.mjs. Pure: strings in, strings out.
 import {
   WORD_FED, WORD_FED_BED, WORD_BED_AT, WORD_BED_SIDE, WORD_DUSK_FED_ONE, WORD_DUSK_FED_MANY, WORD_NIGHT_FED, WORD_NIGHT_FED_MANY,
-  WORD_NIGHT_WOKEN, WORD_WOKE_SET, WORD_TOOK_HER,
+  WORD_NIGHT_WOKEN, WORD_WOKE_SET, WORD_TOOK_HER, WORD_POD_SHUT,
 } from '../data/night-words.mjs';
 import { WORD_TEACH_FRUIT_LONG, WORD_TEACH_FRUIT_SHORT, TEACH_LONG_MAX } from '../data/diet-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
@@ -18,7 +18,7 @@ export function night_teach_fruit(st) {
 export function night_fed(st) {
   if (st.msg_b === 0) return loika_name(st.names, st.msg_a) + WORD_FED;
   const bed = st.msg_b - 1;
-  const where = WORD_BED_AT[bed >> 2] + WORD_FED_BED[1] + WORD_BED_SIDE[bed & 3];
+  const where = WORD_BED_AT[bed >> 2] + WORD_FED_BED[1] + WORD_BED_SIDE[bed & 3];   // "in the tall grass" + " to the " + "south"
   return loika_name(st.names, st.msg_a) + WORD_FED_BED[0] + where + WORD_FED_BED[2];
 }
 
@@ -43,6 +43,10 @@ export function night_night_woken(st) {
 
 export function night_woke_set(st) {
   return loika_name(st.names, st.msg_a) + WORD_WOKE_SET;
+}
+
+export function night_pod_shut(st) {
+  return loika_name(st.names, st.msg_a) + WORD_POD_SHUT[0];
 }
 
 export function night_took_her(st) {

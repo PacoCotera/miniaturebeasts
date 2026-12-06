@@ -36,7 +36,7 @@ import { level_make } from '../store/level.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { DIR_RIGHT } from '../data/walk.mjs';
 import {
-  ACT_LEFT, ACT_CONFIRM, CHECK_NONE, CHECK_STILL, CHECK_OFFER, CHECK_KEEP,
+  ACT_LEFT, ACT_RIGHT, ACT_CONFIRM, MSG_POD_SHUT, MSG_BLOCK_POD, CHECK_NONE, CHECK_STILL, CHECK_OFFER, CHECK_KEEP,
   CHECK_TAKE_HER, MSG_DUSK_FED, MSG_NIGHT_FED, MSG_NIGHT, MSG_WOKE_SET,
 } from '../data/codes.mjs';
 import { HOW_NIGHT, NO_LOIKA, EAT_ACTIONS } from '../data/night.mjs';
@@ -389,4 +389,17 @@ test('a Loika at her bed when the night comes closes where she stands, as before
   press_action(g, lv, ACT_LEFT);
   assert.equal(night_asleep(g, id), 1);
   assert.deepEqual([pl.pod.x[0], pl.pod.y[0]], bed);
+});
+
+test('a step into her pod says her pod stays shut before morning, and the pod\'s plain line after', () => {
+  const { g, lv } = world();
+  game_set_pos(g, 5, 5);
+  game_set_facing(g, DIR_RIGHT);
+  podw_put_her(game_here(g).pod, 6, 5, { ground: 0, how: HOW_NIGHT, loika: 8, bx: 6, by: 5 });
+  game_seen_lift(g, 6, 5);
+  press_action(g, lv, ACT_RIGHT);
+  assert.deepEqual([g.msg_kind, g.msg_a], [MSG_POD_SHUT, 8]);
+  game_light_spend(g, PART_FROM[PART_MORNING]);
+  press_action(g, lv, ACT_RIGHT);
+  assert.equal(g.msg_kind, MSG_BLOCK_POD);
 });
