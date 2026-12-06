@@ -37,7 +37,8 @@ try { played = read_json(played_result_path(root)); } catch { /* not run on this
 const played_age = played ? (Date.now() - Date.parse(played.time)) / 3600000 : Infinity;
 const played_ran = played !== null && played_age <= MAX_AGE_HOURS;
 if (played_ran) for (const layer of PLAYED_LAYERS) result.layers[layer] = played.layers[layer];
-const hours = played_ran ? (Date.now() - Math.min(Date.parse(result.time), Date.parse(played.time))) / 3600000 : (Date.now() - Date.parse(result.time)) / 3600000;
+const oldest = played_ran ? Math.min(Date.parse(result.time), Date.parse(played.time)) : Date.parse(result.time);
+const hours = (Date.now() - oldest) / 3600000;
 const age = Math.floor(hours);
 const where = 'unit result of commit ' + result.commit.slice(0, 9)
   + (played_ran ? ', played result of commit ' + played.commit.slice(0, 9) : ', played lane not run')
@@ -61,8 +62,11 @@ if (hours > MAX_AGE_HOURS) {
 const red = [];
 for (const [layer, got] of Object.entries(result.layers)) {
   const need = floor[layer];
-  if (!played_ran && PLAYED_LAYERS.includes(layer)) { console.log(layer + ' ' + got.percent + '% (unit lines), played lane not run: no floor held'); continue; }
-  const state =need === undefined ? 'no floor' : got.percent < need - HALF_POINT ? 'UNDER' : 'ok';
+  if (!played_ran && PLAYED_LAYERS.includes(layer)) {
+    console.log(layer + ' ' + got.percent + '% (unit lines), played lane not run: no floor held');
+    continue;
+  }
+  const state = need === undefined ? 'no floor' : got.percent < need - HALF_POINT ? 'UNDER' : 'ok';
   if (state !== 'ok') red.push(layer);
   console.log((state === 'ok' ? '' : 'RATCHET: ') + layer + ' ' + got.percent + '%, floor ' + (need ?? 'none') + ' (' + state + ')');
 }
