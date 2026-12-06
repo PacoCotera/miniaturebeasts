@@ -2,12 +2,18 @@
 // Run: node --test src/ui/moment-lines.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { meal_eating_line, meal_ate_line, settled_line } from './moment-lines.mjs';
+import { meal_eating_line, meal_ate_line, meal_away_line, settled_line } from './moment-lines.mjs';
+import { WHERE_WATER, WHERE_SIDE } from '../data/where.mjs';
 
 test('the meal: the kind\'s name when the Station knows it, else "creature"', () => {
   assert.equal(meal_eating_line({ msg_a: 2, msg_b: 1 }), 'The Untuva is eating the fruit');
   assert.equal(meal_eating_line({ msg_a: 2, msg_b: 0 }), 'The creature is eating the fruit');
   assert.equal(meal_ate_line({ msg_a: 2, msg_b: 1 }), 'The Untuva ate your fruit');
+});
+
+test('a meal off the screen: "Something ate the fruit" and where', () => {
+  assert.equal(meal_away_line({ msg_a: WHERE_WATER }), 'Something ate the fruit by the water');
+  assert.equal(meal_away_line({ msg_a: WHERE_SIDE + 4 }), 'Something ate the fruit to the north-east');
 });
 
 test('the settle: the Data it paid first, or the hold is full', () => {
