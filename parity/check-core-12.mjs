@@ -98,7 +98,7 @@ function mine() {
   for (let f = 0; f < lv.feat_n; f++) if (lv.feat_kind[f] === FEAT_BUSH) bare.push(game_here(g).bare[f] === 1);
   const cells = (list) => Array.from(list).map((v, i) => (v ? i : -1)).filter((i) => i >= 0);
   const pods = [];
-  for (let i = 0; i < game_here(g).pod.n; i++) pods.push([game_here(g).pod.x[i], game_here(g).pod.y[i]]);
+  for (let i = 0; i < game_here(g).pod.count; i++) pods.push([game_here(g).pod.x[i], game_here(g).pod.y[i]]);
   const fr = [];
   const f = game_here(g).fruit;
   for (let i = 0; i < f.n; i++) fr.push([f.x[i], f.y[i], f.put[i]]);
@@ -196,9 +196,9 @@ function same_wx(name, at, want, got) {
 }
 function compare_wx(at, s) {
   const wk = g.weather;
-  same_wx('band', at, s.wx.band, wk.band_on ? [wk.d[0], wk.band_dir, wk.band_t] : null);
+  same_wx('band', at, s.wx.band, wk.band_on ? [wk.values[0], wk.band_dir, wk.band_t] : null);
   same_wx('level', at, s.wx.lvl, weather_level(wk, g.cell % MAP_W));
-  same_wx('bank', at, s.wx.bank, wk.bank_on ? [wk.d[1], wk.d[2], wk.bank_at] : null);
+  same_wx('bank', at, s.wx.bank, wk.bank_on ? [wk.values[1], wk.values[2], wk.bank_at] : null);
   same_wx('marks', at, s.wx.marks, Array.from(wk.marks).map((v, i) => (v ? i : -1)).filter((i) => i >= 0));
   same_wx('trip', at, s.wx.trip, wk.trip);
 }
@@ -222,7 +222,7 @@ function compare_habits(at, s) {
 // The strikes' fields (recorded with the weather's): the plates, the stray, the map's warned strike, the place's, the pass's flag, the last hit and the hits.
 function compare_sk(at, s) {
   const k = g.strike;
-  if (at <= Number(process.env.SK_TRACE || 0)) console.error(JSON.stringify({ at, ref: s.sk, ref_marks: s.wx && s.wx.marks, ref_lvl: s.wx && s.wx.lvl, acts: s.actions, mine: [k.stray_on, k.ms_on, k.ps_on[g.cell], k.ps_x[g.cell], k.ps_y[g.cell], k.ps_at[g.cell], k.pass_warned, k.hit_at, k.hits, g.dock.exp_shield, g.acts, g.cell], mine_marks: Array.from(g.weather.marks).map((v, i) => (v ? i : -1)).filter((i) => i >= 0), band: [g.weather.d[0], g.weather.band_t, g.trip.seed, g.exp_n] }));   // SK_TRACE=<n>: the first n presses of both sides on stderr
+  if (at <= Number(process.env.SK_TRACE || 0)) console.error(JSON.stringify({ at, ref: s.sk, ref_marks: s.wx && s.wx.marks, ref_lvl: s.wx && s.wx.lvl, acts: s.actions, mine: [k.stray_on, k.ms_on, k.ps_on[g.cell], k.ps_x[g.cell], k.ps_y[g.cell], k.ps_at[g.cell], k.pass_warned, k.hit_at, k.hits, g.dock.exp_shield, g.acts, g.cell], mine_marks: Array.from(g.weather.marks).map((v, i) => (v ? i : -1)).filter((i) => i >= 0), band: [g.weather.values[0], g.weather.band_t, g.trip.seed, g.exp_n] }));   // SK_TRACE=<n>: the first n presses of both sides on stderr
   same_wx('sk plates', at, Math.max(s.sk.plates, 0), g.dock.exp_shield);
   same_wx('sk stray', at, s.sk.stray, k.stray_on ? [k.stray_at, k.stray_scope === 0 ? 'map' : 'patch', k.stray_cell, k.stray_x, k.stray_y] : null);
   same_wx('sk map strike', at, s.sk.ms, k.ms_on ? [k.ms_cell, k.ms_at] : null);
@@ -270,7 +270,7 @@ const keys = {};
 for (const s of doc.steps) keys[s.key] = (keys[s.key] || 0) + 1;
 const summary = { replay: replay_file.split('/').pop(), presses: doc.steps.length, keys, presses_with_a_loika_busy: busy, creature_wrong_presses: creature_wrong.size, teach_wrong_presses: teach_wrong.size, state_wrong_presses: state_wrong.size, first_state_press: state_wrong.size ? Math.min(...state_wrong) : -1, wrong_presses: wrong_presses.size,
   sleep_habits: habit_n.ids.size, sleep_habit_starts: habit_n.starts,   // with HABIT=1: the Loikas that played a sleep habit in the recording, and the starts
-  places_needed: cells_needed(converted.record).size, places_held: w.n, left_out_checks: doc.left_out_checks || {}, pods_laid: doc.steps.reduce((n, s) => n + s.pods.length, 0),
+  places_needed: cells_needed(converted.record).size, places_held: w.count, left_out_checks: doc.left_out_checks || {}, pods_laid: doc.steps.reduce((n, s) => n + s.pods.length, 0),
   fields: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, { n: v.n, ok: v.ok, first: v.first, pairs: v.pairs, presses: v.presses }])) };
 if (Object.keys(wx_n).length > 0) {   // judged up to the first press where the tile or the light differs: the weather's fields must be equal before it
   const cut = Math.min(...[(fields.tile || { presses: [] }).presses[0], (fields.light || { presses: [] }).presses[0]].filter((v) => v !== undefined), Infinity);

@@ -34,7 +34,7 @@ const cw = made.cw;
 const lv = level_make(place, tiles.blocked);
 sites_walkable(cw, lv);
 const mine = { sites: [], loika: {} };
-for (let s = 0; s < cw.sites.n; s++) mine.sites.push([KIND[cw.sites.k[s]], cw.sites.x[s], cw.sites.y[s], cw.sites.id[s], cw.sites.hollow[s]]);
+for (let s = 0; s < cw.sites.count; s++) mine.sites.push([KIND[cw.sites.kind[s]], cw.sites.x[s], cw.sites.y[s], cw.sites.id[s], cw.sites.hollow[s]]);
 for (let i = 0; i < cw.loika_n; i++) {
   const id = cw.loika_id[i];
   const d = doings_new();
@@ -43,7 +43,7 @@ for (let i = 0; i < cw.loika_n; i++) {
   for (let n = 0; n <= nights; n++) {
     const hs = new Int16Array(4);
     if (!haunts_on(d, cw.sites, n, hs)) { per.push(null); continue; }
-    per.push(Array.from(hs).map((s) => (s < 0 ? null : [KIND[cw.sites.k[s]], cw.sites.x[s], cw.sites.y[s]])));
+    per.push(Array.from(hs).map((s) => (s < 0 ? null : [KIND[cw.sites.kind[s]], cw.sites.x[s], cw.sites.y[s]])));
   }
   mine.loika[id] = { doings: [d.wary, d.drive, d.late], hs: per };
 }

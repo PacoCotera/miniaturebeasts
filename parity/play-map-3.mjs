@@ -32,7 +32,7 @@ const say = (what, ok, got = '') => { if (!ok) bad += 1; console.log((ok ? 'ok  
 if (stills) mkdirSync(stills, { recursive: true });
 
 const loaded = mapart_load(Uint8Array.from(readFileSync(join(root, 'baked/pack/mapmarks.pack'))));
-const art = Object.fromEntries(MAPPIECE_NAME.map((name, code) => [name, { w: loaded.w[code], h: loaded.h[code], pixels: loaded.pixels[code] }]));
+const art = Object.fromEntries(MAPPIECE_NAME.map((name, code) => [name, { w: loaded.widths[code], h: loaded.heights[code], pixels: loaded.pixels[code] }]));
 const palette = JSON.parse(readFileSync(join(root, 'assets/walk/palette.json'), 'utf8')).tables['walk/palette'];
 const quantised = (rgb) => [rgb >> 19 & 31, rgb >> 10 & 63, rgb >> 3 & 31].join();
 

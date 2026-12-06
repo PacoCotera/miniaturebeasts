@@ -44,7 +44,7 @@ for (const path of replays) {
   const doc = json(path);
   const g = start_game(doc);
   game_set_cell(g, doc.cell, g.slot);   // the cell the replay is of: a slab pod's id and kind are made from it
-  g.roster.n = 0;   // the recording's fixture empties the realm's list (record-ref-4.mjs: S.cr.length = 0): the pod's kind is the region's pick
+  g.roster.count = 0;   // the recording's fixture empties the realm's list (record-ref-4.mjs: S.cr.length = 0): the pod's kind is the region's pick
   const st = status_new();
   hold_set_mat(g.hold, 0, doc.start.hold.e);
   hold_set_mat(g.hold, 1, doc.start.hold.d);
@@ -91,7 +91,7 @@ for (const path of replays) {
     if (JSON.stringify(s.slabs.map((q) => ({ id: q.id, moved: q.moved, x: q.x, y: q.y, left: q.left }))) === JSON.stringify(slabs)) tally.slabs += 1; else said('slabs', i, s.key, s.slabs, slabs);
     // the pods lying in the place
     const lying = [];
-    for (let p = 0; p < game_here(g).pod.n; p++) lying.push({ x: game_here(g).pod.x[p], y: game_here(g).pod.y[p], g: WORD_GROUND[game_here(g).pod.ground[p]], how: game_here(g).pod.how[p] === HOW_SLAB ? 'slab' : 'ground', sp: game_here(g).pod.sp[p], out: game_here(g).pod.out[p] });
+    for (let p = 0; p < game_here(g).pod.count; p++) lying.push({ x: game_here(g).pod.x[p], y: game_here(g).pod.y[p], g: WORD_GROUND[game_here(g).pod.ground[p]], how: game_here(g).pod.how[p] === HOW_SLAB ? 'slab' : 'ground', sp: game_here(g).pod.sp[p], out: game_here(g).pod.out[p] });
     if (JSON.stringify(s.pods.map((q) => ({ x: q.x, y: q.y, g: q.g, how: q.how, sp: q.sp, out: q.out }))) === JSON.stringify(lying)) tally.pods += 1; else said('pods', i, s.key, s.pods, lying);
   });
   const n = doc.steps.length;

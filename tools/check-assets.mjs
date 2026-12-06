@@ -73,8 +73,8 @@ export function pack_directory(file, family) {
   if (pack_open(Uint8Array.from(readFileSync(file)), family, pack) !== 0) return null;
   const entries = [];
   for (let entry = 0; entry < pack.entry_n; entry++) {
-    const pic = { w: 0, h: 0, dx: 0, dy: 0 };
-    if (pack_pic(pack, entry, pic) === 0) entries.push({ entry, kind: 'picture', w: pic.w, h: pic.h, dx: pic.dx, dy: pic.dy });
+    const pic = { width: 0, height: 0, dx: 0, dy: 0 };
+    if (pack_pic(pack, entry, pic) === 0) entries.push({ entry, kind: 'picture', w: pic.width, h: pic.height, dx: pic.dx, dy: pic.dy });
     else entries.push({ entry, kind: 'table' });
   }
   return entries;

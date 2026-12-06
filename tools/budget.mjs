@@ -137,7 +137,7 @@ const level_ram = (lv) => bytes_of({ ...lv, grid: null, find_x: null, find_y: nu
 // One level, as the set loads them: each of the loaded ones, and the distance fields of the creatures at their most on it.
 const levels = [];
 for (let i = 0; i < set.world.lv.length; i++) if (set.world.lv[i] !== null) levels.push([i, level_ram(set.world.lv[i]),
-  set.world.lv[i].grid.w * set.world.lv[i].grid.h * 2]);
+  set.world.lv[i].grid.width * set.world.lv[i].grid.height * 2]);
 const level_one = levels[0];
 const fields_max = FIELD_CACHE_MAX * level_one[2];
 const camera_bytes = bytes_of(camera_new());

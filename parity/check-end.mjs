@@ -48,7 +48,7 @@ export function check_end(e, g, w, check) {
   } else {
     const lines = [];
     check('branch', [BRANCH[e.branch], e.seals === 1 || e.seals === true], [end_branch(g), end_seals(g) === 1]);
-    end_lines_preview(end_branch(g), g.hold.pod_n, g.bay.n, end_sleeper(g.hold) >= 0 ? loika_name(g.night.name_no, g.hold.pod_loika[end_sleeper(g.hold)]) : '', lines);
+    end_lines_preview(end_branch(g), g.hold.pod_n, g.bay.count, end_sleeper(g.hold) >= 0 ? loika_name(g.night.name_no, g.hold.pod_loika[end_sleeper(g.hold)]) : '', lines);
     check('preview', e.preview, lines);
     const tot = new Int16Array(TALLY_N);
     end_tally(g, tot);
@@ -64,14 +64,14 @@ export function check_end(e, g, w, check) {
     const r = e.report;
     const kind = r.waited ? REP_WAITED : r.kept ? REP_KEPT : r.empty ? REP_EMPTY : REP_SEALED;
     check('report', { kind, n: r.n, days: r.days, places: r.places, yield: r.yield ? [r.yield.tier, r.yield.data, r.yield.moments] : null },
-      { kind: g.report.kind, n: g.report.n, days: g.report.days, places: g.report.places, yield: g.report.places > 0 && g.report.kind !== REP_WAITED ? [g.report.tier, g.report.data, g.report.acts] : null });
-    check('bay', e.bay.length, g.bay.n);
+      { kind: g.report.kind, n: g.report.number, days: g.report.days, places: g.report.places, yield: g.report.places > 0 && g.report.kind !== REP_WAITED ? [g.report.tier, g.report.data, g.report.acts] : null });
+    check('bay', e.bay.length, g.bay.count);
     for (let at = 0; at < e.bay.length; at++) check('crate', crate_of_reference(e.bay_whole[at]), crate_of_rewrite(g, at));   // the whole crate: every field the Station reads (parity/crate-whole.mjs)
     const held = Array.from({ length: g.hold.pod_n }, (_, i) => { const q = pod_of(g.hold.pod_ground[i], g.hold.pod_how[i], g.hold.pod_loika[i]); return { g: q.g, how: q.how, loika: q.loika }; });
     check('hold', { ...e.hold, pods: e.hold.pods.map((q) => ({ g: q.g, how: q.how, loika: q.loika })) }, { e: g.hold.mat[0], d: g.hold.mat[1], s: g.hold.mat[2], pods: held, samples: g.hold.sample_n });
     if (e.ground) {   // the sleeper set down when the Bay is full, and who went home in a crate
       const lying = [];
-      for (let s = 0; s < MAP_CELLS; s++) for (let i = 0; i < g.place[s].pod.n; i++) if (g.place[s].pod.loika[i] !== NO_LOIKA) lying.push(String(g.place[s].pod.loika[i]));
+      for (let s = 0; s < MAP_CELLS; s++) for (let i = 0; i < g.place[s].pod.count; i++) if (g.place[s].pod.loika[i] !== NO_LOIKA) lying.push(String(g.place[s].pod.loika[i]));
       check('ground', e.ground.map((q) => q.loika), lying);
       const home = [];
       for (let id = 0; id < ID_MAX; id++) if (g.night.home[id]) home.push(String(id));
@@ -80,7 +80,7 @@ export function check_end(e, g, w, check) {
     const out = { head: '', gave: '', lines: [] };
     end_lines_outcome(g.report, g.report.pods, out, g.strike);
     check('words', true, out.head !== '' && out.gave !== '');
-    for (let at = 0; at < g.bay.n; at++) {   // the Case's words for a crate: named and dated by its number, what it holds from the pods first
+    for (let at = 0; at < g.bay.count; at++) {   // the Case's words for a crate: named and dated by its number, what it holds from the pods first
       check('words', ['Crate ' + e.bay[at].n, 'sealed · day ' + e.bay[at].n], [end_lines_crate_name(g.bay, at), end_lines_crate_when(g.bay, at)]);
       end_lines_crate_has(g.bay, at);
     }

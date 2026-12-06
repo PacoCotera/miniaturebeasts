@@ -73,12 +73,12 @@ const ref_run = (storm) => `JSON.stringify((() => {
 
 function creatures_wrong(r, ref, k, res) {
   const kept = ref.out[k];
-  for (let i = 0; i < kept.length || i < r.n; i++) {
+  for (let i = 0; i < kept.length || i < r.count; i++) {
     const want = kept[i];
-    const got = i < r.n ? [r.id[i], r.cell[i], r.cv[i], r.sp[i], r.b[i], r.young[i]] : null;
+    const got = i < r.count ? [r.id[i], r.cell[i], r.cv[i], r.sp[i], r.bold[i], r.young[i]] : null;
     if (want !== undefined && got !== null && got.every((v, j) => v === want[j])) continue;
     res.wrong++;
-    if (res.first_wrong === null) res.first_wrong = { night: k, i, rewrite: got, ref: want, ref_n: kept.length, rewrite_n: r.n };
+    if (res.first_wrong === null) res.first_wrong = { night: k, i, rewrite: got, ref: want, ref_n: kept.length, rewrite_n: r.count };
   }
 }
 
@@ -138,10 +138,10 @@ function one(label) {
   g.weather.kept_n = cells.kept.length;
   const r = g.roster;
   const res = {
-    label, seed: converted.record.seed, creatures: r.n, ref_creatures: ref.n0, seed_same: ref.seed === ref.rseed, turn_same: g.trip.turn === ref.t0, moved: 0, wrong: 0, first_wrong: null,
+    label, seed: converted.record.seed, creatures: r.count, ref_creatures: ref.n0, seed_same: ref.seed === ref.rseed, turn_same: g.trip.turn === ref.t0, moved: 0, wrong: 0, first_wrong: null,
     marked: cells.all.length, held_marked: 0, stones: 0, stones_charged: 0, stones_wrong: 0, stones_count_differs: 0, first_stone: null, told: 0, told_wrong: 0, first_told: null,
   };
-  const start = Array.from(r.cell.slice(0, r.n));
+  const start = Array.from(r.cell.slice(0, r.count));
   for (let k = 0; k < NIGHTS; k++) {
     g.trip.turn = ref.t0 + k;
     const news = news_new();
@@ -151,7 +151,7 @@ function one(label) {
     told_wrong(g, news, ref.said[k], k, res);
   }
   for (let i = 0; i < start.length; i++) if (r.cell[i] !== start[i]) res.moved++;
-  res.young = r.n - res.creatures;   // the young of the three nights, the reference's number beside it
+  res.young = r.count - res.creatures;   // the young of the three nights, the reference's number beside it
   res.ref_young = ref.out[NIGHTS - 1].length - ref.n0;
   return res;
 }

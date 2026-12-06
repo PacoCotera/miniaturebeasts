@@ -82,9 +82,9 @@ const rewrite_setout = (seed, expN, anchor) => {
   weather_set_out(g, seed, anchor);
   return g;
 };
-const mine_band = (g) => (g.weather.band_on ? [g.weather.d[0], g.weather.band_dir, g.weather.band_t] : null);
+const mine_band = (g) => (g.weather.band_on ? [g.weather.values[0], g.weather.band_dir, g.weather.band_t] : null);
 const ref_band = (S) => (S.ex.storm ? [S.ex.storm.x, S.ex.storm.dir, S.ex.storm.t || 0] : null);
-const mine_bank = (g) => (g.weather.bank_on ? [g.weather.d[1], g.weather.d[2], g.weather.bank_at] : null);
+const mine_bank = (g) => (g.weather.bank_on ? [g.weather.values[1], g.weather.values[2], g.weather.bank_at] : null);
 const ref_bank = (S) => (S.ex.fog ? [S.ex.fog.x, S.ex.fog.y, S.ex.fog.at] : null);
 const list_of = (arr) => Array.from(arr).map((v, i) => (v ? i : -1)).filter((i) => i >= 0);
 
@@ -133,7 +133,7 @@ for (const seed of seeds) {
           same(label, `action ${n} lit`, list_of(S.rev), list_of(g.rev));
           same(label, `action ${n} trip`, S.ex.tripStorm ? 1 : 0, g.weather.trip);
           same(label, `action ${n} bank`, ref_bank(S), mine_bank(g));
-          same(label, `action ${n} bank drift`, S.ex.fog ? [S.ex.fog.dx, S.ex.fog.dy] : null, g.weather.bank_on ? [g.weather.d[3], g.weather.d[4]] : null);
+          same(label, `action ${n} bank drift`, S.ex.fog ? [S.ex.fog.dx, S.ex.fog.dy] : null, g.weather.bank_on ? [g.weather.values[3], g.weather.values[4]] : null);
           const cells = Object.keys(S.ex.stormCells).length;
           if (cells > prev_cells) t.marks += 1;
           if (S.lit > prev_lit) t.lit += 1;
