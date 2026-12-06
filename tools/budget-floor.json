@@ -1,5 +1,5 @@
 {
- "total": 2251860,
+ "total": 2252180,
  "rows": {
   "a place's facts x 321": 584220,
   "the cover picture": 240424,
@@ -10,11 +10,11 @@
   "render/decals-small.mjs Uint8Array(FULL_MAX)": 131072,
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 46030,
+  "the game record, without its places": 46350,
   "a level x 3": 32499,
   "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600
  },
- "internal": 172884,
+ "internal": 173204,
  "raises": [
   {
    "before": 2496710,
@@ -351,6 +351,17 @@
    ],
    "why": "rewrite-map-layers-3: the place her haunts lie in (keep_cell, an Int16 for each of the 320 Loikas = 640 bytes in the game record) and the kinds seen in each place (kinds, one number a place in the place's record)",
    "commit": "cd4e5231"
+  },
+  {
+   "before": 2251860,
+   "after": 2252180,
+   "rows": [
+    "the total: 2251860 -> 2252180",
+    "the internal rows: 172884 -> 173204",
+    "the game record, without its places: 46030 -> 46350"
+   ],
+   "why": "format 31: night_calmed, the day's record of the calm habit, one byte for each Loika id (320 bytes, internal): the reference's S.day.hab['id:calm'], which the calm habit reads once a day",
+   "commit": "412945a1"
   }
  ]
 }
