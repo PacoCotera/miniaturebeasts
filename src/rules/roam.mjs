@@ -9,6 +9,7 @@ import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import { dice_stream_chance, dice_stream_pick } from './dice.mjs';
 import { roster_move, roster_cave } from '../state/roster.mjs';
 import { news_moved } from './turn-news.mjs';
+import { realm_edge } from './realm-edge.mjs';
 import {
   TURN_COME_OUT, TURN_TO_CAVE, TURN_MOVES, TURN_HABITAT, ROAM_DX, ROAM_DY, LAND_WATER, EDGE_OPEN, EDGE_RAMP,
 } from '../data/turn.mjs';
@@ -17,21 +18,13 @@ import { SP_HAB, SP_FLAGS, SPF_NEST } from '../data/species.mjs';
 const OPTS = new Int16Array(4);   // the cells creature i may step to, in the order of the ways
 const GOOD = new Int16Array(4);   // those of its habitat
 
-// The edge between cell a and its neighbour toward way d (the reference's edgeIndex): the east and south sides are kept for each cell.
-function roam_edge(realm, cell, way) {
-  if (way === 3) return realm.edge[2 * cell];
-  if (way === 2) return realm.edge[2 * (cell - 1)];
-  if (way === 1) return realm.edge[2 * cell + 1];
-  return realm.edge[2 * (cell - MAP_W) + 1];
-}
-
 // The reference's canStepIn (no partner) with the roam's own tests: the cell beside, or -1 when creature of cell `a` may not step that way.
 function roam_step(realm, cell, way) {
   const x = (cell % MAP_W) + ROAM_DX[way];
   const y = ((cell / MAP_W) | 0) + ROAM_DY[way];
   if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return -1;
   const next_cell = y * MAP_W + x;
-  const k = roam_edge(realm, cell, way);
+  const k = realm_edge(realm, cell, way);
   if (realm.pass[next_cell] === 0 || (k !== EDGE_OPEN && k !== EDGE_RAMP)) return -1;
   return realm.land[next_cell] !== LAND_WATER && realm.island[next_cell] === realm.island[cell] ? next_cell : -1;
 }

@@ -64,3 +64,14 @@ test('the trail he walked is carried (format 29): the expedition\'s cells one bi
   assert.equal(out.dropped.some((d) => d.field === 'day.pend.trail (an entry that is not a cell)' && d.count === 1), true);
   for (const f of ['exp.trail', 'day.pend.trail']) assert.equal(out.dropped.some((d) => d.field === f), false, f);
 });
+
+test('where the last turn said the storm was is carried (format 33): the place the words name, none for null, a phrase no word names is counted', () => {
+  const said = conv(with_weather((s) => { s.regions[0].map.lastStorm = 'by the river'; }));
+  assert.equal(said.err, SAVE_OK);
+  assert.equal(said.record.wx_last_storm, 5);
+  assert.equal(said.dropped.some((d) => d.field.startsWith('regions[].map.lastStorm')), false);
+  assert.equal(conv(with_weather((s) => { s.regions[0].map.lastStorm = null; })).record.wx_last_storm, 0);
+  const odd = conv(with_weather((s) => { s.regions[0].map.lastStorm = 'over the hill'; }));
+  assert.equal(odd.record.wx_last_storm, 0);
+  assert.equal(odd.dropped.some((d) => d.field === 'regions[].map.lastStorm (a place the words do not name)' && d.count === 1), true);
+});

@@ -19,4 +19,14 @@ export const LAND_WATER = 4;                 // the reference's L.WATER: never s
 // the edges a step may cross with no partner along (the reference's EDGE.OPEN and EDGE.RAMP; a cliff edge needs the Probe's partner,
 // none is along in the rewrite)
 export const EDGE_OPEN = 0;
+export const EDGE_CLIFF = 1;
+export const LAND_CLIFF = 5;
+
+// The kind of place a turn's line names (the reference's PLACE_KIND, in the order of WORD_TURN_PLACE): the first four are the lands' own
+// codes (meadow, pond, rock, wood); near a river and near a cliff are chosen first, by how close one lies to the middle of the cells.
+export const TURN_PLACE_LANDS = 4;
+export const TURN_PLACE_SHALLOWS = 4;
+export const TURN_PLACE_CLIFF = 5;
+export const TURN_CLIFF_NEAR = 2;
+export const TURN_RIVER_NEAR = 1;
 export const EDGE_RAMP = 2;

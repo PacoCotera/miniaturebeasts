@@ -11,11 +11,14 @@ import { save_convert } from '../src/convert/convert.mjs';
 import { set_build, SET_OK } from '../src/store/set.mjs';
 import { set_files_at, cells_of_save } from './set-files-at.mjs';
 import { resume_open } from '../src/rules/resume.mjs';
-import { game_new, game_place } from '../src/state/game.mjs';
+import { game_new, game_place, game_notes_reset } from '../src/state/game.mjs';
 import { weather_mark, weather_marks_clear } from '../src/state/weather.mjs';
 import { stone_charge } from '../src/state/pieces.mjs';
 import { turn_stream_run } from '../src/rules/turn-stream.mjs';
-import { news_new } from '../src/rules/turn-news.mjs';
+import { news_new, news_notes } from '../src/rules/turn-news.mjs';
+import { MSG_COMPOSE } from '../src/ui/line-table.mjs';
+import { status_new } from '../src/rules/status.mjs';
+import { MSG_TURN_MOVED, MSG_TURN_STORM } from '../src/data/codes.mjs';
 import { SAVE_OK } from '../src/data/save-limits.mjs';
 import { FEAT_STONE } from '../src/data/pieces.mjs';
 import { MAP_CELLS } from '../src/data/expedition.mjs';
@@ -26,6 +29,8 @@ const lines = (name) => readFileSync(ROOT + '.scratch/' + name, 'utf8').split('\
 const LISTS = { bug: lines('bugsaves.txt'), loop: lines('loopsaves.txt'), owner: lines('owner-saves.txt') };
 const NIGHTS = 3;
 const KEPT = 2;
+const TOLD_KINDS = [MSG_TURN_MOVED, MSG_TURN_STORM];
+const TOLD_WORDS = /moved|spread out|A storm charged|The storm reached/;
 
 function labels_all() {
   return readdirSync(ROOT + '.scratch/parity12').filter((f) => /^(bug|loop|owner)-[0-9]+\.json$/.test(f)).map((f) => f.replace(/\.json$/, '')).sort();
@@ -51,17 +56,18 @@ function marked_cells(realm, held, known) {
 
 // What the reference's creatures and stones are after each night.
 const ref_run = (storm) => `JSON.stringify((() => {
-  const R = regionById(S, S.here), n0 = S.cr.length, t0 = S.turn, out = [], storm = ${JSON.stringify(storm)};
+  const R = regionById(S, S.here), n0 = S.cr.length, t0 = S.turn, out = [], said = [], storm = ${JSON.stringify(storm)};
   if (S.exp) S.exp.pt = null;
   const walked = S.exp && S.exp.trail ? S.exp.trail : [];   // the expedition's trail stays after a night; the day's pending one is spent by the first
   let stones = [];
   for (let k = 0; k < ${NIGHTS}; k++) {
     const trail = k === 0 ? [...new Set([...S.day.pend.trail, ...walked])] : walked, last = { trail, entered: S.lastEntered || [] };
-    regionTurn(R, t0 + k, { trail, storm: k === 0 ? storm : [] }, c => awayFromLast(c, last));
+    const pending = { trail, storm: k === 0 ? storm : [] }, turned = regionTurn(R, t0 + k, pending, c => awayFromLast(c, last));
+    said.push(realmTurn(turned, pending).lines);
     out.push(S.cr.map(w => [w.id, w.c, w.cv ? 1 : 0, w.sp, Math.round(w.b * 100), w.young ? 1 : 0]));
     if (k === 0) stones = storm.map(c => { const key = String(c); return [c, placeHave(key) ? layout(key).feats.filter(f => f.kind === 'k').map(f => [Number(f.id.slice(1)), stormCharge(key, f)]) : null]; });
   }
-  return { t0, n0, seed: S.seed, rseed: R.seed, out, stones };
+  return { t0, n0, seed: S.seed, rseed: R.seed, out, stones, said };
 })())`;
 
 function creatures_wrong(r, ref, k, res) {
@@ -96,6 +102,21 @@ function stones_wrong(g, w, ref, res) {
   }
 }
 
+// The lines of the herd, the storm and the young that night k told, against the reference's (its lines of other kinds are not compared).
+function told_wrong(g, news, want, k, res) {
+  game_notes_reset(g);
+  news_notes(g, news, 0);
+  const got = [];
+  for (let at = 0; at < g.note_n; at++) {
+    if (TOLD_KINDS.includes(g.note_kind[at])) got.push(MSG_COMPOSE[g.note_kind[at]]({ ...status_new(), msg_a: g.note_a[at], msg_b: g.note_b[at] }));
+  }
+  const wanted = want.filter((line) => TOLD_WORDS.test(line));
+  res.told += got.length;
+  if (JSON.stringify(got) === JSON.stringify(wanted)) return;
+  res.told_wrong += 1;
+  if (res.first_told === null) res.first_told = { night: k, rewrite: got, ref: wanted };
+}
+
 function one(label) {
   const file = save_of(label);
   const converted = save_convert(json(file), Date.UTC(2026, 11, 1));
@@ -117,14 +138,16 @@ function one(label) {
   const r = g.roster;
   const res = {
     label, seed: converted.record.seed, creatures: r.n, ref_creatures: ref.n0, seed_same: ref.seed === ref.rseed, turn_same: g.trip.turn === ref.t0, moved: 0, wrong: 0, first_wrong: null,
-    marked: cells.all.length, held_marked: 0, stones: 0, stones_charged: 0, stones_wrong: 0, stones_count_differs: 0, first_stone: null,
+    marked: cells.all.length, held_marked: 0, stones: 0, stones_charged: 0, stones_wrong: 0, stones_count_differs: 0, first_stone: null, told: 0, told_wrong: 0, first_told: null,
   };
   const start = Array.from(r.cell.slice(0, r.n));
   for (let k = 0; k < NIGHTS; k++) {
     g.trip.turn = ref.t0 + k;
-    turn_stream_run(g, news_new());
+    const news = news_new();
+    turn_stream_run(g, news);
     if (k === 0) { stones_wrong(g, w, ref, res); weather_marks_clear(g.weather); }
     creatures_wrong(r, ref, k, res);
+    told_wrong(g, news, ref.said[k], k, res);
   }
   for (let i = 0; i < start.length; i++) if (r.cell[i] !== start[i]) res.moved++;
   res.young = r.n - res.creatures;   // the young of the three nights, the reference's number beside it
@@ -134,14 +157,18 @@ function one(label) {
 
 const want = process.argv.length > 2 ? process.argv.slice(2) : labels_all();
 let bad = 0;
+let told_differ = 0;
+let told = 0;
 let moving = 0;
 let charging = 0;
 let held_charged = 0;
 for (const label of want) {
   const res = one(label);
   if (res.error || res.wrong > 0 || res.stones_wrong > 0 || res.creatures !== res.ref_creatures || !res.seed_same || !res.turn_same) bad++;
+  if (res.told_wrong > 0) told_differ++;
+  told += res.told || 0;
   if (res.moved > 0) moving++;
   if (res.stones_charged > 0) { charging++; held_charged += res.stones_charged; }
   console.log(JSON.stringify(res));
 }
-console.log(JSON.stringify({ saves: want.length, differ: bad, saves_with_a_creature_that_moves: moving, saves_with_a_held_stone_that_charges: charging, held_stones_charged: held_charged }));
+console.log(JSON.stringify({ saves: want.length, differ: bad, lines_told: told, saves_whose_lines_differ: told_differ, saves_with_a_creature_that_moves: moving, saves_with_a_held_stone_that_charges: charging, held_stones_charged: held_charged }));

@@ -332,6 +332,12 @@ function migrate_31_to_32(rec) {
   rec.format = 32;
 }
 
+// Format 32 to 33 (where the last turn said the storm was): the reader's start value stands, none said. A record of 32 kept no word of
+// it, so the next turn tells the storm as if it were the first.
+function migrate_32_to_33(rec) {
+  rec.format = 33;
+}
+
 // The fields of a text older than 16 that the migration reads, lifted out of the text into `old` before it is read into the record: some
 // have the name of a field that now holds something else (`found`), the others are no longer in the record. Refuses what the old codec
 // refused: a key that is not text, a cell off the map, a number that is not whole, a list longer than its room.
@@ -427,6 +433,7 @@ const STEPS = [
   [30, migrate_29_to_30],   // her haunts lie where she was last seen
   [31, migrate_30_to_31],   // no calm habit has played today
   [32, migrate_31_to_32],   // no Probe is broken
+  [33, migrate_32_to_33],   // the last turn said no storm
 ];
 
 export function migrate_up(format, rec, old) {

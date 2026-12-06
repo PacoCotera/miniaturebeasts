@@ -9,7 +9,7 @@ import {
   pieces_took_charge, pieces_took_essence, pieces_read_mark, pieces_press_no_room, pieces_stone_keeps, pieces_mark_ctx,
 } from './pieces-lines.mjs';
 import {
-  walk_call_fruit, walk_call_none, walk_dusk, walk_night, walk_new_day, walk_turn_fruit,
+  walk_call_fruit, walk_call_none, walk_dusk, walk_night, walk_new_day, walk_turn_fruit, walk_turn_storm,
 } from './walk-lines.mjs';
 import { night_fed, night_dusk_fed, night_night_fed, night_took_her, night_woke_set, night_pod_shut } from './night-lines.mjs';
 import { hold_left_phrase, hold_call_left, hold_push_mat, hold_full } from './hold-lines.mjs';
@@ -69,6 +69,12 @@ test('fruit back on one bush is told apart from fruit back on several, in words 
   assert.equal(walk_turn_fruit(status_with({ msg_a: 1 })), 'Fruit is back on one bush.');
   assert.equal(walk_turn_fruit(status_with({ msg_a: 3 })), 'Fruit is back on three bushes.');
   assert.equal(walk_turn_fruit(status_with({ msg_a: 12 })), 'Fruit is back on 12 bushes.');
+});
+
+test('the storm\'s line says where it charged stones, and that it reached them when it moved', () => {
+  assert.equal(walk_turn_storm(status_with({ msg_a: 0, msg_b: 0 })), 'A storm charged stones in the meadows.');
+  assert.equal(walk_turn_storm(status_with({ msg_a: 5, msg_b: 1 })), 'The storm reached stones near the cliff.');
+  assert.equal(walk_turn_storm(status_with({ msg_a: 4, msg_b: 0 })), 'A storm charged stones by the river.');
 });
 
 test('the night names the Loika by her number, and one sleeper reads differently from several', () => {

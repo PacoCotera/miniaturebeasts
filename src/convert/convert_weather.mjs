@@ -1,11 +1,12 @@
 // The old save's weather into the record (format 7): the band (exp.storm), the bank (exp.fog), whether the expedition had a storm and the
 // trip's flag, the cells marked for the turn (exp.stormCells and day.pend.storm, one list of cells: the world turn reads both and spends
-// both), and the cell the last expedition ended on (the map's lastPos, the reference's ui.lastPos). The reference's constants are the
+// both), and the cell the last expedition ended on (the map's lastPos, the reference's ui.lastPos), and where the last turn said the storm was (lastStorm). The reference's constants are the
 // rewrite's (data/weather.mjs): a band of another speed or width, or a bank of another radius, goes to the left-out list. Pure; no throw.
 import { MAP_CELLS, SAVE_ERR_FIELD } from '../data/save-limits.mjs';
 import {
   BAND_W, BAND_SPEED, BANK_RADIUS, WD_BAND_X, WD_BANK_X, WD_BANK_Y, WD_BANK_DX, WD_BANK_DY, TRAIL_THIS, TRAIL_KEPT,
 } from '../data/weather.mjs';
+import { WORD_TURN_PLACE } from '../data/words.mjs';
 import { scan_int, scan_add, scan_fail, scan_keys } from './scan.mjs';
 
 const BIG = Number.MAX_SAFE_INTEGER;
@@ -97,6 +98,15 @@ function conv_pending(sc, rec, day) {
   scan_keys(sc, 'day.pend', pend, ['storm', 'trail']);
 }
 
+// Where the last turn said the storm was (map.lastStorm: the words of the line, "in the meadows"): the place's code plus one. A phrase no
+// word names is counted.
+function conv_last_storm(sc, rec, said) {
+  if (said === undefined || said === null) return;
+  const place = WORD_TURN_PLACE.indexOf(said);
+  if (place >= 0) rec.wx_last_storm = place + 1;
+  else scan_add(sc, 'regions[].map.lastStorm (a place the words do not name)', 1);
+}
+
 // The marks of the expedition's flashes and the day's pending list of them.
 function conv_marks(sc, rec, ex, day) {
   conv_flashes(sc, rec, ex);
@@ -116,4 +126,5 @@ export function conv_weather(sc, rec, save) {
   conv_marks(sc, rec, ex, is_obj(save.day) ? save.day : null);
   const map = save.regions[0].map;
   rec.wx_anchor = scan_int(sc, map.lastPos, 0, MAP_CELLS - 1, -1);
+  conv_last_storm(sc, rec, map.lastStorm);
 }

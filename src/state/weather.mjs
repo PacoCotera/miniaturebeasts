@@ -34,6 +34,9 @@ export function weather_new() {
     trip: 0,                        // writer: weather_trip_set, weather_clear. 1 once the band was over the Probe on an action.
     had: 0,                         // writer: weather_band_set, weather_clear. 1 when the expedition set out with a band.
     anchor: -1,                     // writer: weather_set_anchor. The cell the last expedition ended on, -1 before any.
+    // writer: weather_last_storm_set, restore-weather. Where the last turn said the storm was (the reference's S.lastStorm): the place
+    // kind (data/turn.mjs TURN_PLACE_*) plus one, 0 when it said none.
+    last_storm: 0,
   };
 }
 
@@ -131,6 +134,11 @@ export function weather_trip_set(weather) {
 
 export function weather_set_anchor(weather, cell) {
   weather.anchor = cell;
+}
+
+// The turn said the storm was in the kind of place `place` (a TURN_PLACE_* code), or said none (-1).
+export function weather_last_storm_set(weather, place) {
+  weather.last_storm = place + 1;
 }
 
 // The band covers the column: its west edge is left of the column's east edge and its east edge right of the column's west edge.

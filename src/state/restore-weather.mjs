@@ -19,6 +19,7 @@ export function load_weather(rec, game) {
   weather.trip = rec.wx_trip;
   weather.had = rec.wx_had;
   weather.anchor = rec.wx_anchor;
+  weather.last_storm = rec.wx_last_storm;
 }
 
 export function write_weather(rec, game) {
@@ -36,4 +37,5 @@ export function write_weather(rec, game) {
   rec.wx_trip = weather.trip;
   rec.wx_had = weather.had;
   rec.wx_anchor = weather.anchor;
+  rec.wx_last_storm = weather.last_storm;
 }

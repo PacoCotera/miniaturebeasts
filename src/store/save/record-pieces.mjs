@@ -27,6 +27,9 @@ export function weather_new() {
     wx_trip: 0,
     wx_had: 0,
     wx_anchor: -1,
+    // added in format 33: where the last turn said the storm was, a place kind plus one (0: it said none), so that the next turn tells
+    // only a storm that moved (the reference's S.lastStorm)
+    wx_last_storm: 0,
   };
 }
 

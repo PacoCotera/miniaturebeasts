@@ -1,4 +1,4 @@
-# Frozen saves: one written record for each format 2 to 30
+# Frozen saves: one written record for each format 2 to 31
 
 `<format>.bin` is the text the save code wrote at the commit that made that format, kept as bytes. `state.mjs` is the one game state every
 record holds (the fields that format had; the generic pass gives each field a format added a value, the explicit part sets the pods,

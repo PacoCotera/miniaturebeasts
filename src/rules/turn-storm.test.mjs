@@ -2,7 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { turn_storm } from './turn-storm.mjs';
-import { dice_stream_new, dice_stream_next } from './dice.mjs';
+import { news_new } from './turn-news.mjs';
+import { dice_stream_new, dice_stream_next, dice_stream_chance } from './dice.mjs';
+import { TURN_STONE_CHARGES } from '../data/turn.mjs';
 import { game_new, game_set_world } from '../state/game.mjs';
 import { weather_mark, weather_keep, weather_marks_clear } from '../state/weather.mjs';
 import { world_new } from '../state/world.mjs';
@@ -41,7 +43,7 @@ test('the kept cells come first in their order, then the rest rising: the draws 
   g.weather.kept[0] = 9;
   g.weather.kept_n = 1;
   const st = dice_stream_new(11);
-  assert.equal(turn_storm(g, st), 3);
+  assert.equal(turn_storm(g, st, news_new()), 3);
   assert.equal(st[0], expected([9, 3, 5], STONES));
 });
 
@@ -50,7 +52,7 @@ test('a cell that is water or cannot be stood on draws nothing and is not visite
   weather_mark(g.weather, 12);
   weather_mark(g.weather, 13);
   const st = dice_stream_new(11);
-  assert.equal(turn_storm(g, st), 0);
+  assert.equal(turn_storm(g, st, news_new()), 0);
   assert.equal(st[0], 11);
 });
 
@@ -66,4 +68,21 @@ test('weather_keep keeps the marked cells once, in rising order after those alre
   assert.deepEqual(Array.from(w.kept.slice(0, w.kept_n)), [2, 8, 1]);
   weather_marks_clear(w);
   assert.equal(w.kept_n, 0);
+});
+
+test('the tally hears of the marked cells and of those where a stone drew a charge, in the order visited', () => {
+  const g = game_make();
+  for (const c of [3, 5, 9]) weather_mark(g.weather, c);
+  const news = news_new();
+  turn_storm(g, dice_stream_new(11), news);
+  const replay = dice_stream_new(11);
+  const hits = [];
+  for (const c of [3, 5, 9]) {
+    let hit = false;
+    for (let stone = 0; stone < STONES[c]; stone++) hit = dice_stream_chance(replay, TURN_STONE_CHARGES) === 1 || hit;
+    dice_stream_next(replay);
+    if (hit) hits.push(c);
+  }
+  assert.equal(news.marked_n, 3);
+  assert.deepEqual(Array.from(news.charged.slice(0, news.charged_n)), hits);
 });

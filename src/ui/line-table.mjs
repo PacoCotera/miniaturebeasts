@@ -7,7 +7,7 @@ import {
   CHECK_STILL, CHECK_FACE_POD, CHECK_LIFT, MSG_NOTHING_MOVING, MSG_WAIT_WORDS,
   MSG_SET_OUT_DAWN,
   MSG_COUNT, MSG_CALL_FRUIT, MSG_CALL_NONE, MSG_TOOK_FRUIT, MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK, MSG_BLOCK_THING, MSG_BLOCK_VEILED, MSG_BLOCK_LOIKA,
-  MSG_DUSK, MSG_NIGHT, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_TURN_MOVED, MSG_TURN_QUIET, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP, MSG_PLACE_NAMED, MSG_SHORE, MSG_NEXT_DOOR,
+  MSG_DUSK, MSG_NIGHT, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_TURN_MOVED, MSG_TURN_STORM, MSG_TURN_QUIET, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP, MSG_PLACE_NAMED, MSG_SHORE, MSG_NEXT_DOOR,
   MSG_BLOCK_SLAB, MSG_BLOCK_POD, MSG_SLAB_BUDGE, MSG_PUSH_POD, MSG_PUSH_MAT, MSG_PUSH_FIND, MSG_FULL, MSG_TOOK_POD, MSG_CALL_LEFT, MSG_END_FAR,
   MSG_FED, MSG_DUSK_FED, MSG_NIGHT_FED, MSG_NIGHT_FED_MORE, MSG_NIGHT_WOKEN, MSG_WOKE_SET, MSG_TOOK_HER, MSG_DOCKED, MSG_STATION_HAS, MSG_DOCK_TEACH, MSG_POD_SHUT,
   CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_READ_MARK, CHECK_MARK_FULL, CHECK_TAKE_TUFT, CHECK_PRESS_STONE, CHECK_PRESS_TREE, CHECK_FACE_STONE, CHECK_FACE_MARK,
@@ -35,7 +35,7 @@ import {
 import { WORD_CHECK_OFFER, WORD_CHECK_TAKE_HER, WORD_NEW_DAY_SET_OUT } from '../data/night-words.mjs';
 import { WORD_FACE_STILL, WORD_FACE_POD, WORD_FACE_BEAT, WORD_NOTHING_MOVING } from '../data/words.mjs';
 import {
-  walk_call_fruit, walk_call_none, walk_dusk, walk_night, walk_new_day, walk_turn_fruit, walk_turn_moved,
+  walk_call_fruit, walk_call_none, walk_dusk, walk_night, walk_new_day, walk_turn_fruit, walk_turn_moved, walk_turn_storm,
 } from './walk-lines.mjs';
 import { lines_map_next_door, lines_map_place_named } from './lines-map.mjs';
 import { hold_call_left, hold_push_mat, hold_push_find, hold_full } from './hold-lines.mjs';
@@ -146,6 +146,7 @@ MSG_COMPOSE[MSG_NIGHT] = walk_night;
 MSG_COMPOSE[MSG_NEW_DAY] = walk_new_day;
 MSG_COMPOSE[MSG_TURN_FRUIT] = walk_turn_fruit;
 MSG_COMPOSE[MSG_TURN_MOVED] = walk_turn_moved;
+MSG_COMPOSE[MSG_TURN_STORM] = walk_turn_storm;
 MSG_COMPOSE[MSG_PLACE_NAMED] = lines_map_place_named;
 MSG_COMPOSE[MSG_NEXT_DOOR] = lines_map_next_door;
 MSG_COMPOSE[MSG_PUSH_MAT] = hold_push_mat;

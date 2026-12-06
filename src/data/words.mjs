@@ -64,6 +64,10 @@ export const WORD_TURN_FRUIT = ['Fruit is back on one bush.', 'Fruit is back on 
 export const WORD_TURN_WHO = ['The ', 'Unfamiliar creatures'];
 export const WORD_TURN_MOVED = [' moved ', '.'];
 export const WORD_TURN_SPREAD = ' spread out.';
+// The turn's lines of the storm and where they say it was (the reference's PLACE_PHRASE, in the order of its PLACE_KIND: the four lands,
+// the river, the cliff): "A storm charged stones in the meadows." / "The storm reached stones near the cliff."
+export const WORD_TURN_PLACE = ['in the meadows', 'by the ponds', 'in the rock fields', 'in the woods', 'by the river', 'near the cliff'];
+export const WORD_TURN_STORM = ['A storm charged stones ', 'The storm reached stones ', '.'];
 export const WORD_NUM =['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 export const WORD_TURN_QUIET = 'A quiet turn. Little changed.';
 

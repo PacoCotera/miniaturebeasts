@@ -1,23 +1,33 @@
 // What the night's world turn tells (the reference's realmTurn :4101-4130): the turn's draws leave a tally (a kind's drift) and
 // `news_notes` makes the day's notes from it, at most three, in the reference's order. The tally is made for the night and let go with
 // it (nothing of it is held between turns).
-import { MAP_W } from '../data/expedition.mjs';
+import { MAP_W, MAP_CELLS } from '../data/expedition.mjs';
 import { NOTE_PRI_DAY } from '../data/day.mjs';
-import { MSG_TURN_FRUIT, MSG_TURN_MOVED, MSG_TURN_QUIET } from '../data/codes.mjs';
+import { MSG_TURN_FRUIT, MSG_TURN_MOVED, MSG_TURN_STORM, MSG_TURN_QUIET } from '../data/codes.mjs';
 import { ROAM_FIELDS, ROAM_F_KIND } from '../data/seed-file.mjs';
 import { SP_N } from '../data/species.mjs';
 import { WAY_CLOSE } from '../data/walk.mjs';
 import { game_note_add } from '../state/game.mjs';
+import { weather_last_storm_set } from '../state/weather.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { idle_way_over } from './idle-way.mjs';
+import { turn_place_kind } from './turn-place.mjs';
 
-const NEWS_LINES = 3;     // the reference's `lines.slice(0, 3)`
 const NEWS_MOVED_MIN = 2; // a kind that moved fewer times than this is not told of
 const NEWS_STEPS_SPAN = 4096; // above any count of creatures: a drift's rank is known, way, count
 
-// dx, dy, steps: a kind's drift in x and in y, and how many steps it made; kinds: the kinds of the land (kinds_of), kinds_n how many.
+// dx, dy, steps: a kind's drift in x and in y, and how many steps it made; kinds: the kinds of the land (kinds_of), kinds_n how many;
+// charged: the cells where the storm charged a stone, charged_n how many; marked_n: the cells the storm had marked.
 export function news_new() {
-  return { dx: new Int16Array(SP_N), dy: new Int16Array(SP_N), steps: new Int16Array(SP_N), kinds: new Uint8Array(SP_N), kinds_n: 0 };
+  return {
+    dx: new Int16Array(SP_N), dy: new Int16Array(SP_N), steps: new Int16Array(SP_N), kinds: new Uint8Array(SP_N), kinds_n: 0,
+    charged: new Int16Array(MAP_CELLS), charged_n: 0, marked_n: 0,
+  };
+}
+
+// The storm charged a stone in `cell`.
+export function news_charged(news, cell) {
+  news.charged[news.charged_n++] = cell;
 }
 
 // kinds: the kinds the land holds, in the order the new game's list first has them (the reference's hereKinds: the land's kinds, each of
@@ -74,10 +84,22 @@ function moved_say(game, news) {
   return say(game, MSG_TURN_MOVED, dock_known_has(game.dock, sp) === 1 ? sp : -1, way);
 }
 
+// The storm's line, said once: where it charged stones, and again only when that place changed. What it said is kept (a turn that
+// charged nothing keeps the last word, unless the storm marked nothing at all). Returns how many lines it made.
+function storm_say(game, news) {
+  const weather = game.weather;
+  const place = news.charged_n > 0 ? turn_place_kind(game.world.realm, news.charged, news.charged_n) : -1;
+  let lines = 0;
+  if (place >= 0 && weather.last_storm === 0) lines = say(game, MSG_TURN_STORM, place, 0);
+  else if (place >= 0 && weather.last_storm !== place + 1) lines = say(game, MSG_TURN_STORM, place, 1);
+  if (place >= 0 || news.marked_n === 0) weather_last_storm_set(weather, place);
+  return lines;
+}
+
 // The notes of the night's turn: `borne` is how many bushes bear again. A turn with nothing to tell says so.
 export function news_notes(game, news, borne) {
   news.kinds_n = game.world === null ? 0 : kinds_of(game.world.realm, news.kinds);
-  let lines = moved_say(game, news);
-  if (borne > 0 && lines < NEWS_LINES) lines += say(game, MSG_TURN_FRUIT, borne, 0);
+  let lines = moved_say(game, news) + storm_say(game, news);
+  if (borne > 0) lines += say(game, MSG_TURN_FRUIT, borne, 0);
   if (lines === 0) say(game, MSG_TURN_QUIET, 0, 0);
 }

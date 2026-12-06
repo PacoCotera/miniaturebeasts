@@ -94,8 +94,8 @@ function conv_region(sc, rec, save) {
   map_signs(sc, rec, map.signs);
   conv_skulls(sc, rec, map.skulls);
   conv_last_in(sc, rec, map.lastEntered);
-  // lastPos: the weather's anchor (convert_weather.mjs)
-  scan_keys(sc, 'regions[].map', map, ['seen', 'cr', 'cells', 'pods', 'lastPos', 'skulls', 'lastEntered', 'signs']);
+  // lastPos and lastStorm: the weather's anchor and where the turn said the storm was (convert_weather.mjs)
+  scan_keys(sc, 'regions[].map', map, ['seen', 'cr', 'cells', 'pods', 'lastPos', 'lastStorm', 'skulls', 'lastEntered', 'signs']);
 }
 
 // Keeps who has been met and named: the ids in the order met (`metIds`), then any other named id. An id past the rewrite's table, or
