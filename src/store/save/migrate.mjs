@@ -327,6 +327,11 @@ function migrate_30_to_31(rec) {
   rec.format = 31;
 }
 
+// Format 31 to 32 (the Probe broke): a record of 31 did not say, so none is broken; a Probe that broke sets out again with all its plates.
+function migrate_31_to_32(rec) {
+  rec.format = 32;
+}
+
 // The fields of a text older than 16 that the migration reads, lifted out of the text into `old` before it is read into the record: some
 // have the name of a field that now holds something else (`found`), the others are no longer in the record. Refuses what the old codec
 // refused: a key that is not text, a cell off the map, a number that is not whole, a list longer than its room.
@@ -421,6 +426,7 @@ const STEPS = [
   [29, migrate_28_to_29],   // no trail was walked
   [30, migrate_29_to_30],   // her haunts lie where she was last seen
   [31, migrate_30_to_31],   // no calm habit has played today
+  [32, migrate_31_to_32],   // no Probe is broken
 ];
 
 export function migrate_up(format, rec, old) {

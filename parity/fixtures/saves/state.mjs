@@ -212,6 +212,7 @@ const ADDED = {
   29: ['wx_trail'],
   30: ['keep_cell', 'pl_kinds'],
   31: ['night_calmed'],
+  32: ['dock_broken'],
 };
 
 export function state_apply(rec, format, written) {
