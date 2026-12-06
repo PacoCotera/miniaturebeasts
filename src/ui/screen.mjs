@@ -151,8 +151,8 @@ function band_build(hud) {
   ui.band_chip = band_chip_make(ui.band);
 }
 
-// Her mini on the band's chip, laid over it: minis is one { dsc } for each kind of the creature pack, null for a kind with no mini (at
-// least one kind has one).
+// Her mini on the band's chip, laid over it: minis is one { dsc } for each kind of the creature pack, null for a kind with no mini
+// (the Loika's kind has one, so at least one kind does).
 export function band_minis_build(minis) {
   ui.minis = minis;
   ui.band_mini = image_make(ui.band, minis.find((mini) => mini !== null).dsc, SCREEN_W, BAND_MINI_Y);
