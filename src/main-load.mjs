@@ -187,7 +187,7 @@ LOAD_TABLE[LOAD_PART_LOOK_ART] = {   // the peek's marks and the wind's
 LOAD_TABLE[LOAD_PART_FX_ART] = {   // the find glint and the supplies' icons
   files: [pack_file(PACK_FX)],
   parse: (chunks) => fxart_load(chunks[0]),
-  take: (made, loaded, scene) => { loaded.fxart = made; scene.glint = made.glint; },
+  take: (made, loaded, scene) => { loaded.fxart = made; scene.glint = made.glint; scene.marks = made; },
 };
 LOAD_TABLE[LOAD_PART_WEATHER_ART] = {   // the rain, the bolt, the fog's mark and the puffs
   files: [pack_file(PACK_WEATHER)],

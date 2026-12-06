@@ -75,6 +75,6 @@ export function play_new(game) {
 export function scene_new(game, status, fx) {
   return {
     game, lv: null, st: status, fx, now: 0, motion: 1, walk: 0, veil: veil_new(), pz: pieces_new(),
-    hold_art: null, pieces_art: null, wart: null, glint: null, glint_dim: null, light: null,
+    hold_art: null, pieces_art: null, wart: null, glint: null, glint_dim: null, marks: null, light: null,
   };
 }

@@ -28,7 +28,7 @@ test('green: every entry of the packs in git is read by a loader and the list is
 test('an entry in a pack and its manifest that no loader reads fails by its name', async () => {
   const { failures } = await reads_check(ROOT, with_unread_entry(), FLOOR);
   assert.equal(failures.length, 1);
-  assert.match(failures[0], /fx: entry 4 "fx\/extra" is read by no loader/);
+  assert.match(failures[0], /fx: entry 12 "fx\/extra" is read by no loader/);
 });
 
 test('an unread entry on the list is not a failure of the first half, but a listed name no loader reads is', async () => {

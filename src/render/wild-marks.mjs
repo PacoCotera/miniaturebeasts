@@ -1,9 +1,12 @@
-// The marks the reference draws beside a wild one (drawCreature index.html f901589 :5871-5873): the glint over a Tuikis that glows, and the
-// three short lines trailing a creature that flees, on the side she runs from. (x, y) is the corner of her picture,
-// before her bob or her jiggle moves it.
-import { ST_GLOW, ST_FLEE } from '../data/creatures.mjs';
-import { SP_TUIKIS } from '../data/species.mjs';
+// The marks the reference draws beside a wild one (drawCreature index.html f901589 :5867-5873): her bubble, the pips under a settling one
+// and the drop on a wet one (the pixel desk's signed pictures, placed byte for byte), the glint over a Tuikis that glows, and the three
+// short lines trailing a creature that flees, on the side she runs from. (x, y) is the corner of her picture, before her bob or her
+// jiggle moves it, so the marks stay put while she bobs.
+import { ST_ALERT, ST_APPROACH, ST_SEEK, ST_EAT, ST_FLEE, ST_GLOW, ST_SHAKE } from '../data/creatures.mjs';
+import { SP_TUIKIS, SP_FLAGS, SPF_EATS, SP_SETTLE, SETTLE_NONE } from '../data/species.mjs';
+import { BUBBLE_NOTICE, BUBBLE_SETTLE, BUBBLE_FRUIT, BUBBLE_CURIOUS } from '../data/effects.mjs';
 import { game_here } from '../state/game.mjs';
+import { dock_known_has } from '../state/dock.mjs';
 import { VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { glint_blit } from './takemarks.mjs';
 
@@ -17,6 +20,52 @@ const FLEE_FIRST_DY = 14;
 const FLEE_STEP_DY = 4;
 const FLEE_LINES = 3;
 
+const NO_BUBBLE = -1;
+const BUBBLE_DX = 11;
+const BUBBLE_DY = -9;
+const PIPS = 4;
+const PIP_DX = 2;
+const PIP_STEP = 7;
+const PIP_DY = 30;
+const CALM_PER_PIP = 2;   // a pip lights for each two quiet actions, all four by the eighth
+const DROP_DX = 25;
+const DROP_DY = 6;
+
+// The bubble a state wears whatever else is true: startled, curious, going for fruit.
+function state_bubble(st) {
+  if (st === ST_ALERT) return BUBBLE_NOTICE;
+  if (st === ST_APPROACH) return BUBBLE_CURIOUS;
+  return st === ST_SEEK ? BUBBLE_FRUIT : NO_BUBBLE;
+}
+
+// A kind that takes fruit and that he knows wears the fruit bubble while he carries one, unless it is eating or running.
+function takes_fruit_carried(game, pl, i) {
+  const sp = pl.cr_sp[i];
+  const busy = pl.cr_st[i] === ST_EAT || pl.cr_st[i] === ST_FLEE;
+  return game.carry === 1 && (SP_FLAGS[sp] & SPF_EATS) !== 0 && dock_known_has(game.dock, sp) === 1 && !busy;
+}
+
+// Which bubble she wears, in the reference's order (bubbleOf, :3641). The partner's cue (BUBBLE_PARTNER) has no rule here yet.
+function bubble_of(game, pl, i) {
+  const by_state = state_bubble(pl.cr_st[i]);
+  if (by_state !== NO_BUBBLE) return by_state;
+  if (takes_fruit_carried(game, pl, i)) return BUBBLE_FRUIT;
+  return SP_SETTLE[pl.cr_sp[i]] !== SETTLE_NONE && pl.cr_calm[i] >= 1 && pl.cr_st[i] !== ST_GLOW ? BUBBLE_SETTLE : NO_BUBBLE;
+}
+
+function bubbles_draw(port, sc, i, x, y) {
+  const pl = game_here(sc.game);
+  const bubble = bubble_of(sc.game, pl, i);
+  if (bubble !== NO_BUBBLE) glint_blit(port, sc.marks.bubble[bubble], x + BUBBLE_DX, y + BUBBLE_DY, null);
+  if (bubble === BUBBLE_SETTLE) {
+    const lit = Math.min(PIPS, Math.floor(pl.cr_calm[i] / CALM_PER_PIP));
+    for (let k = 0; k < PIPS; k++) {
+      glint_blit(port, k < lit ? sc.marks.pip_on : sc.marks.pip_off, x + PIP_DX + k * PIP_STEP, y + PIP_DY, null);
+    }
+  }
+  if (pl.cr_wet[i] !== 0 && pl.cr_st[i] !== ST_SHAKE) glint_blit(port, sc.marks.drop, x + DROP_DX, y + DROP_DY, null);
+}
+
 // One flee line: FLEE_W pixels of bone from the place pixel (x, y), inside the view.
 function flee_line(port, x, y) {
   const view_y = y - port.y;
@@ -29,6 +78,7 @@ function flee_line(port, x, y) {
 
 export function wild_marks_draw(port, sc, i, x, y) {
   const pl = game_here(sc.game);
+  if (sc.marks !== null) bubbles_draw(port, sc, i, x, y);
   if (pl.cr_st[i] === ST_GLOW && pl.cr_sp[i] === SP_TUIKIS && sc.glint !== null) {
     glint_blit(port, sc.glint, x + GLOW_DX, y + GLOW_DY, null);
   }
