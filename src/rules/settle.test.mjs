@@ -11,7 +11,7 @@ import {
   ST_IDLE, ST_ALERT, ST_GLOW, SETTLE_STAYS_AT, SETTLE_GLOW_AT, WARM_GLOW_AT, MOMENT_ACT_SETTLE,
 } from '../data/creatures.mjs';
 import { SETTLE_NONE, SETTLE_BURROW, SETTLE_ANY, SETTLE_FOG } from '../data/species.mjs';
-import { FEAT_STONE } from '../data/pieces.mjs';
+import { FEAT_STONE, FEAT_HOLE } from '../data/pieces.mjs';
 import { GROUND_CAVE, MAT_D } from '../data/hold.mjs';
 
 const TUIKIS = 1;
@@ -102,6 +102,31 @@ test('the Tuikis settles in a cave and does not settle in the open', () => {
   cave.lv.ground = GROUND_CAVE;
   wait(cave, 3);
   assert.equal(cave.pl.cr_calm[cave.i], 3);
+});
+
+// A hole piece at (x, y) of the place.
+function hole_at(play, x, y) {
+  play.lv.feat_n = 1;
+  play.lv.feat_kind[0] = FEAT_HOLE;
+  play.lv.feat_x[0] = x;
+  play.lv.feat_y[0] = y;
+}
+
+test('the Tuikis settles in the open within two tiles of a free hole, and not three, nor by one that holds a hider', () => {
+  const near = quiet(TUIKIS);
+  hole_at(near, near.pl.cr_x[near.i], near.pl.cr_y[near.i]);
+  wait(near, 3);
+  assert.equal(near.pl.cr_calm[near.i], 3);
+  const far = quiet(TUIKIS);
+  hole_at(far, far.pl.cr_x[far.i] + 5, far.pl.cr_y[far.i]);
+  wait(far, 3);
+  assert.equal(far.pl.cr_calm[far.i], 0);
+  const held = quiet(TUIKIS);
+  const hider = wild(held, { id: 41, sp: TUIKIS, x: held.pl.cr_x[held.i] + 1, y: held.pl.cr_y[held.i] });
+  held.pl.cr_hide[hider] = 3;
+  hole_at(held, held.pl.cr_x[held.i] + 1, held.pl.cr_y[held.i]);
+  wait(held, 3);
+  assert.equal(held.pl.cr_calm[held.i], 0);
 });
 
 test('the Peplos does not settle out of the fog', () => {

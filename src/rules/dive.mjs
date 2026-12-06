@@ -23,12 +23,12 @@ function hole_held(place, x, y) {
   return 0;
 }
 
-// The nearest free hole to creature i within DIVE_RANGE tiles walking distance, as a tile (y * TILE_KEY + x), or NO_HOLE; of two as near
+// The nearest free hole to creature i within `range` tiles walking distance, as a tile (y * TILE_KEY + x), or NO_HOLE; of two as near
 // the first in the place's list wins.
-function hole_nearest(game, level, i) {
+export function hole_nearest(game, level, i, range) {
   const place = game_here(game);
   let best = NO_HOLE;
-  let best_dist = DIVE_RANGE + 1;
+  let best_dist = range + 1;
   for (let feature = 0; feature < level.feat_n; feature++) {
     if (level.feat_kind[feature] !== FEAT_HOLE) continue;
     const x = level.feat_x[feature];
@@ -46,7 +46,7 @@ function hole_nearest(game, level, i) {
 // and it runs as any kind does. It keeps its timer and its tiles of flight, as the reference's dive does.
 export function dive_start(game, level, i) {
   if (level.ground === GROUND_CAVE) return 0;
-  const hole = hole_nearest(game, level, i);
+  const hole = hole_nearest(game, level, i, DIVE_RANGE);
   if (hole === NO_HOLE) return 0;
   game_cr_state(game, i, ST_DIVE, game_here(game).cr_t[i]);
   game_cr_fid(game, i, hole);

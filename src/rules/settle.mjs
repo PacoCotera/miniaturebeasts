@@ -4,11 +4,11 @@
 // closer or walks; from SETTLE_STAYS_AT counts it stays put, and from SETTLE_GLOW_AT it glows, which rules/moment.mjs ends with its
 // moment. A Tepor (SP_MOMENT warm) within a tile of a warm stone glows after WARM_GLOW_AT quiet actions in a row; his walking within
 // WARM_WALK_NEAR tiles breaks them. A kind whose moment is calm or warm settles once a place an expedition (moment_taken).
-// Not here, later: the Tuikis settling by a hole outside a cave (a hole within two tiles, as rules/dive.mjs finds one), the partner's
-// calm (one tile closer), the words of a settle.
+// The Tuikis also settles outside a cave within SETTLE_HOLE_REACH tiles of a free hole (rules/dive.mjs hole_nearest).
+// Not here, later: the partner's calm (one tile closer), the words of a settle.
 // Writes only through state/ (game_cr_state, game_cr_calm, game_cr_warm).
 import {
-  ST_GLOW, SETTLE_NEAR, SETTLE_STAYS_AT, SETTLE_GLOW_AT, WARM_STONE_REACH, WARM_WALK_NEAR, WARM_GLOW_AT,
+  ST_GLOW, NO_HOLE, SETTLE_NEAR, SETTLE_HOLE_REACH, SETTLE_STAYS_AT, SETTLE_GLOW_AT, WARM_STONE_REACH, WARM_WALK_NEAR, WARM_GLOW_AT,
 } from '../data/creatures.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
@@ -18,14 +18,15 @@ import { stone_warm } from '../state/pieces.mjs';
 import { game_cr_state, game_cr_calm, game_cr_warm } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
 import { moment_taken } from './moment.mjs';
+import { hole_nearest } from './dive.mjs';
 
 // The stone asked about: its place in the place's list, its number and 1 in a cave (state/pieces.mjs stone_warm).
 const STONE = { slot: 0, id: 0, cave: 0 };
 
-// May a kind whose settle is `code` settle in a place that is a cave (`cave` 1) or lies in a fog bank (`fog` 1): the Tuikis only where it
-// can burrow, the Wickle anywhere, the Peplos only in fog.
-export function settle_can(code, cave, fog) {
-  if (code === SETTLE_BURROW) return cave;
+// May a kind whose settle is `code` settle where it stands, which is a burrow (`burrow` 1: a cave, or by a free hole) or in a fog bank
+// (`fog` 1): the Tuikis only where it can burrow, the Wickle anywhere, the Peplos only in fog.
+export function settle_can(code, burrow, fog) {
+  if (code === SETTLE_BURROW) return burrow;
   if (code === SETTLE_ANY) return 1;
   return code === SETTLE_FOG ? fog : 0;
 }
@@ -44,13 +45,20 @@ function warm_stone_near(game, level, i) {
   return 0;
 }
 
+// Can the creature burrow where it stands: in a cave, or outside one within SETTLE_HOLE_REACH tiles of a free hole. Asked only of a kind
+// whose settle is the burrow's.
+function can_burrow(game, level, i, code) {
+  if (level.ground === GROUND_CAVE) return 1;
+  return code === SETTLE_BURROW && hole_nearest(game, level, i, SETTLE_HOLE_REACH) !== NO_HOLE ? 1 : 0;
+}
+
 // One quiet action of a creature that settles: counted when he stands far enough off and is not walking, else the count starts over.
 // Returns 1 when the creature has settled long enough to glow.
 function settle_count(game, level, i, world) {
   const place = game_here(game);
   const code = SP_SETTLE[place.cr_sp[i]];
   if (code === SETTLE_NONE) return 0;
-  if (settle_can(code, level.ground === GROUND_CAVE ? 1 : 0, world.fog) === 0) {
+  if (settle_can(code, can_burrow(game, level, i, code), world.fog) === 0) {
     if (code === SETTLE_FOG) game_cr_calm(game, i, 0);
     return 0;
   }

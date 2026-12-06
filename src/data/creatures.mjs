@@ -181,6 +181,8 @@ export const CURL_DONE = -99;         // its curl count once it has shed for it:
 // counts one; it stays put from SETTLE_STAYS_AT counts, glows from SETTLE_GLOW_AT. A Tepor within WARM_STONE_REACH tiles of a warm stone
 // settles by it in WARM_GLOW_AT quiet actions in a row; his walking within WARM_WALK_NEAR tiles breaks them.
 export const SETTLE_NEAR = 3;
+// A Tuikis outside a cave settles within SETTLE_HOLE_REACH tiles (walking distance) of a free hole (the reference's canSettle).
+export const SETTLE_HOLE_REACH = 2;
 export const SETTLE_STAYS_AT = 2;
 export const SETTLE_GLOW_AT = 8;
 export const WARM_STONE_REACH = 1;
