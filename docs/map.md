@@ -37,7 +37,7 @@ OWNER 2026-12-02 19:3x, for every rewrite brief and review: "ensure you maintain
 - **Imports go down as the layer table has them** (`docs/rewrite-plan-2.md` (b)). `store/` imports `data/` only. `land/` imports `data/` only. `tools/bake-map.mjs` is the one place that joins `store/` (the place reader), `render/` (the drawer) and `land/` (the shrink and the packing).
 - **`rules/` does not change in steps 1 and 2.** The veil (`rules/seen.mjs`), the map's sweep and the step on the reach view (`rules/map.mjs`) stay as they are. The map reads what they write.
 - **`render/` and `ui/` do not open the game's record.** They read the fields (`place[cell].seen`, `place[cell].entered`, `start_cell`) as render reads the rest of the record; `state/read-map.mjs` was deleted as one function per field (rewrite-tidy-state-1).
-- **Step 2 adds** `render/cornermap.mjs` (the corner's 24 x 28 picture), changes `render/peek.mjs` (look around drawn seen over told) and `ui/screen.mjs` (the corner in the top bar).
+- **Step 2 adds** `render/cornermap.mjs` (the corner's 24 x 28 picture), changes `render/peek.mjs` (look around first drawn seen over told; since `rewrite-peek-island-1` the island on dark ground, as the reference) and `ui/screen.mjs` (the corner in the top bar).
 
 ## The map file
 
@@ -165,7 +165,7 @@ One function draws the land at a size into the 450 x 532 view picture. For each 
 | The whole land | 1 (384 x 560) | Centred across; it is 28 rows taller than the view, so it scrolls to keep his place in view (the cursor's place on the start map) | The start map; Call on the menu's Map |
 | Close (step 2) | 8 | The place and half of each neighbour, as look around today | Call held in a place |
 
-- **The close size is not in the file.** At 8 px a tile a land would be 13.8 MB raw. Look around shows nine places, which are the nine the Companion holds, so it reads their ground as it does today (`render/placepic.mjs`) and draws seen over told with the same three answers.
+- **The close size is not in the file.** At 8 px a tile a land would be 13.8 MB raw. Look around shows nine places, which are the nine the Companion holds, so it reads their ground as it does today (`render/placepic.mjs`). It draws what the reference draws (the lead, 12-06): the ragged island of what is lifted on dark ground, with no told land; the other sizes draw seen over told.
 - **Him and the flag (step 1).** At the reach size: the pawn as the reach view draws him today, and the 20 px flag mark on the flag's tile. At the whole-land size: the 20 px flag, and him as the reach view's own start mark was drawn, a small square in the frame's colours.
 - **The corner map (step 2)** is his place at 1 px a tile, 24 x 28 pixels, in the top bar where the reach's dot grid is. It is redrawn when a tile is lifted, and the tiles a Call lifts flash once.
 
@@ -295,7 +295,7 @@ Not built yet (the proposal's later steps): marks other than him and the flag, t
 Step 2 adds to "Different on purpose":
 
 ```
-- **Look around** (Call held) draws unseen land of a told place as the land's 1 px picture through the `told` table, and the places next door even where nothing is lifted. The reference draws the fog there, and a place next door only once something in it is lifted. It covers the same land: the place and half of each neighbour. It is still free.
+- **Look around** (Call held) matches the reference (`rewrite-peek-island-1`, the lead 12-06): the ragged island of what is lifted, in the place and in a place next door once something in it is lifted, on dark ground, in clear weather and in a storm. Step 2 first drew told land round it; that is gone. It is still free.
 - **The top bar's corner** is the place he is in at 1 px a tile, live. The reference has a grid of dots for the reach.
 ```
 

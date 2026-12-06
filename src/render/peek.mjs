@@ -1,10 +1,9 @@
 // The peek: the whole place on one screen while Call is held (the reference's drawLookAround for 'peek'), and half of each place next door.
-// It is the map's close size (docs/map.md, 'How the map is drawn'): 8 px a tile, with the map's three answers for every tile of the nine
-// places of the window, the land of the map's file, the ground of the places the game holds:
+// It is the map's close size (docs/map.md, 'How the map is drawn'): 8 px a tile, and the reference's picture: the ragged island of what
+// is lifted, in the place and in the places next door that the game holds, on dark ground. Two answers for every tile of the nine places:
 //   a seen tile (lifted, in a place the game holds)  its own colours with its props and crowns, cut by render/placepic.mjs as the walk
 //                                                    draws them; within PEEK_EDGE tiles of one not seen, through the `fade` table;
-//   a tile not seen, in a place the map file tells    the land's 1 px picture through the `told` table (render/mapanswer.mjs);
-//   anything else (a place not told, past the land)   the map's dark.
+//   anything else                                    the map's dark.
 // Free: nothing in the game changes, no creature is drawn, the light is the day's clear one. Then the bushes with fruit at the small size,
 // the marks of what is left to take, and the explorer, each mark the reference's own picture 1:1 on its tile's bottom centre. Our own
 // blitter, no LVGL call. Whole numbers only.
@@ -22,15 +21,14 @@ import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import { MAP_SIZE_CLOSE, MAP_SHOW } from '../data/map.mjs';
 import { placepic_new, placepic_begin, placepic_cut } from './placepic.mjs';
 import { world_slot } from '../state/world.mjs';
-import { answer_new, answer_bind, answer_dark, answer_cell, answer_told, answer_survey, answer_near_unseen } from './mapanswer.mjs';
+import { answer_new, answer_bind, answer_dark, answer_cell, answer_near_unseen } from './mapanswer.mjs';
 import { mapmarks_draw } from './mapmarks.mjs';
 
 const NOTHING = 256;                              // a clear pixel of a mark (store/lookart.mjs)
 const WIN = 3;                                    // the window is three places across and down
 const ANS_DARK = 0;                               // what a tile of a place of the window shows: the dark,
-const ANS_TOLD = 1;                             // the land's 1 px picture through the told table,
 const ANS_SEEN = 2;                               // its own colours,
-const ANS_EDGE = 3;                               // its own colours through the fade table
+const ANS_EDGE = 3;                             // its own colours through the fade table
 // the place being cut: a view-sized piece of its ground, and of its props and crowns, at full size (render/placepic.mjs)
 const pp = placepic_new();
 const decal = new Uint8Array(DECALS_SMALL_BYTES);   // the decals of the place being cut, laid at the size shown (render/decals-small.mjs)
@@ -126,20 +124,19 @@ function tile_lay(k, tx, ty, colour) {
 
 const sorted = { x: 0, y: 0, tx: 0, ty: 0 };   // the tile being sorted: its place on the whole land and in place k of the window
 
-// The map's answer for the tile `sorted` of place k of the window (`told` 1 when the map tells that place): a seen tile is left to the
-// picture; the told land and the dark are laid on the view here.
-function tile_sort(game, k, told) {
+// The answer for the tile `sorted` of place k of the window: a seen tile is left to the picture; every other tile is the dark laid on the
+// view here (the reference's peek draws the lifted island on dark ground and nothing of the land not seen).
+function tile_sort(game, k) {
   const { x, y } = sorted;
   if (tile_shown(game, x, y) === 1) return answer_near_unseen(tile_shown, game, x, y, PEEK_EDGE) === 1 ? ANS_EDGE : ANS_SEEN;
-  tile_lay(k, sorted.tx, sorted.ty, told === 1 ? answer_survey(answers, x, y) : -1);
-  return told === 1 ? ANS_TOLD : ANS_DARK;
+  tile_lay(k, sorted.tx, sorted.ty, -1);
+  return ANS_DARK;
 }
 
 // Sorts the tiles of place k of the window into the map's answers (tiles[]). Returns how many tiles are seen.
 function place_tiles(game, k) {
   const x0 = (scene.col + (k % WIN)) * MAPFILE_TILES_W;
   const y0 = (scene.row + ((k / WIN) | 0)) * MAPFILE_TILES_H;
-  const told = answer_told(answers, answer_cell(x0, y0));
   let seen_n = 0;
   for (let ty = 0; ty < MAPFILE_TILES_H; ty++) {
     for (let tx = 0; tx < MAPFILE_TILES_W; tx++) {
@@ -147,7 +144,7 @@ function place_tiles(game, k) {
       sorted.y = y0 + ty;
       sorted.tx = tx;
       sorted.ty = ty;
-      const answer = tile_sort(game, k, told);
+      const answer = tile_sort(game, k);
       tiles[ty * MAPFILE_TILES_W + tx] = answer;
       if (answer >= ANS_SEEN) seen_n += 1;
     }

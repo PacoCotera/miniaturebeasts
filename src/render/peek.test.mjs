@@ -1,14 +1,13 @@
-// Tests of look around (render/peek.mjs) on a small land: the map's three answers for the tiles of the nine places of the window (a seen
-// tile in its own colours, a tile not seen in a told place the land's picture told, anything else the dark), the soft
-// seen
-// edge two tiles wide, a neighbour with nothing lifted drawn as its blocks, and the same tiles covered as the veil lifted them.
+// Tests of look around (render/peek.mjs) on a small land: the two answers for the tiles of the nine places of the window (a seen tile in
+// its own colours, anything else the dark), the soft edge two tiles wide, a neighbour with nothing lifted dark, and the same tiles
+// covered as the veil lifted them.
 // Run: node --test src/render/peek.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { peek_draw } from './peek.mjs';
 import { peek_new } from '../rules/peek.mjs';
-import { land_make, FLAG, ABSENT, told_table, fade, TOLD_LOW, TOLD_HIGH, mapart_clear } from './map-fixture.test.mjs';
+import { land_make, FLAG, ABSENT, told_table, fade, mapart_clear } from './map-fixture.test.mjs';
 import { mapfile_new, mapfile_place } from '../store/mapfile.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
@@ -27,7 +26,7 @@ const set = tiles_load(new Uint8Array(readFileSync(new URL('../../baked/pack/til
 const identity = Uint8Array.from({ length: 256 }, (_, c) => c);
 const map = land_make();
 const dark_at = (x, y) => (BAYER4[(y & 3) * 4 + (x & 3)] < 3 ? NIGHT : INK);
-const in_told = (c) => c >= TOLD_LOW && c <= TOLD_HIGH;
+const is_dark = (c) => c === INK || c === NIGHT;
 
 // The page's files, reduced to what the peek reads; `fade_table` is the tile set's fade table (the identity shows a tile's own colour).
 function files_of(cells, fade_table) {
@@ -71,12 +70,11 @@ const block = (cell, x0, y0, x1, y1) => {
 // The pixel at the middle of tile (tx, ty) of the place in play, and of the place `across` places east and `down` south of it.
 const at = (view, tx, ty, across = 0, down = 0) => view[(Y0 + down * 28 * TP + ty * TP + 4) * VIEW_W + X0 + across * 24 * TP + tx * TP + 4];
 
-test('a seen tile shows its own colours, a tile not seen in a told place the land\'s picture through the told table', () => {
+test('a seen tile shows its own colours, a tile not seen the dark: the lifted island on dark ground, nothing of the told land', () => {
   const view = peeked(FLAG, [FLAG], block(FLAG, 6, 8, 16, 18));
-  const own = at(view, 11, 13);
-  assert.ok(!in_told(own) && own !== INK && own !== NIGHT, 'a seen tile far from the edge: its own colour ' + own);
-  assert.ok(in_told(at(view, 2, 2)), 'a tile not seen: a pixel of the picture through the told table');
-  assert.ok(in_told(at(view, 20, 25)));
+  assert.ok(!is_dark(at(view, 11, 13)), 'a seen tile far from the edge: its own colour');
+  assert.equal(at(view, 2, 2), dark_at(X0 + 2 * TP + 4, Y0 + 2 * TP + 4), 'a tile not seen: the dark');
+  assert.equal(at(view, 20, 25), dark_at(X0 + 20 * TP + 4, Y0 + 25 * TP + 4));
 });
 
 test('the soft edge is two tiles wide: a seen tile within two tiles of one not seen is in the fade table', () => {
@@ -90,12 +88,12 @@ test('the soft edge is two tiles wide: a seen tile within two tiles of one not s
   assert.equal(at(view, 11, 10), at(plain, 11, 10));
 });
 
-test('a neighbour with nothing lifted shows its blocks, and so does one the game does not hold', () => {
+test('a neighbour with nothing lifted is dark, and so is one the game does not hold', () => {
   const held_one = peeked(FLAG, [FLAG, FLAG + 1], block(FLAG, 6, 8, 16, 18));
-  assert.ok(in_told(at(held_one, 5, 14, 1)), 'a held neighbour with nothing lifted');
+  assert.ok(is_dark(at(held_one, 5, 14, 1)), 'a held neighbour with nothing lifted');
   const alone = peeked(FLAG, [FLAG], block(FLAG, 6, 8, 16, 18));
-  assert.ok(in_told(at(alone, 5, 14, 1)), 'a neighbour that is not held');
-  assert.ok(in_told(at(alone, 5, 14, -1, 1)), 'a corner neighbour');
+  assert.ok(is_dark(at(alone, 5, 14, 1)), 'a neighbour that is not held');
+  assert.ok(is_dark(at(alone, 5, 14, -1, 1)), 'a corner neighbour');
 });
 
 test('a seen patch across the shared side of two places has no edge on the side, and has one at its own end', () => {
@@ -108,11 +106,11 @@ test('a seen patch across the shared side of two places has no edge on the side,
   assert.equal(at(view, 5, 14, 1), fade[at(plain, 5, 14, 1)]);
 });
 
-test('past the land\'s edge, and in a place the map file does not tell, it is the dark', () => {
+test('past the land\'s edge, and in a place the map file does not tell, it is the dark; so is a place it does tell', () => {
   const corner = peeked(0, [0], block(0, 4, 4, 14, 14));
   assert.equal(at(corner, 22, 4, -1), dark_at(X0 - 24 * TP + 22 * TP + 4, Y0 + 4 * TP + 4), 'west of the land');
   assert.equal(at(corner, 4, 26, 0, -1), dark_at(X0 + 4 * TP + 4, Y0 - 28 * TP + 26 * TP + 4), 'north of the land');
-  assert.ok(in_told(at(corner, 4, 4, 1)), 'east of it is a place that is told');
+  assert.ok(is_dark(at(corner, 4, 4, 1)), 'east of it is a place that is told: still the dark');
   const beside = peeked(ABSENT + 1, [ABSENT + 1], []);
   assert.equal(at(beside, 22, 5, -1), dark_at(X0 - 24 * TP + 22 * TP + 4, Y0 + 5 * TP + 4), 'a place the land has none of');
 });
@@ -124,7 +122,7 @@ test('the tiles covered are the tiles lifted: a lifted tile is never a block, a 
   const lifted = new Set(lift.map(([, x, y]) => y * 24 + x));
   for (let ty = 0; ty < 28; ty++) {
     for (let tx = 0; tx < 24; tx++) {
-      assert.equal(in_told(at(plain, tx, ty)), !lifted.has(ty * 24 + tx), 'tile ' + tx + ', ' + ty);
+      assert.equal(is_dark(at(plain, tx, ty)), !lifted.has(ty * 24 + tx), 'tile ' + tx + ', ' + ty);
     }
   }
   assert.ok(view.every((c) => c !== 0), 'every pixel of the view is drawn');
