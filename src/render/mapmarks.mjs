@@ -7,14 +7,16 @@ import { MAPFILE_CELLS, MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFI
 import {
   MAPMARK_ROWS, MAPMARK_FLAG, MAPMARK_LANDMARK_Q, MAPMARK_LANDMARK_FOUND, MAPMARK_GATE, MAPMARK_POD, MAPMARK_SKULL, MAPMARK_CLEAR,
   MAPMARK_LOIKA_SEEN, MAPMARK_LOIKA_EARLIER, MAPMARK_BED, MAPMARK_TRACKS, MAPMARK_TRODDEN, MAPTROD_STEP, MAPTROD_STEP_CLOSE,
-  MAPSTAND_SIDE, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_NONE, MAPPIECE_KIND_MINI, MAP_SIZE_CLOSE, MAPMARK_KINDS, MAPSTAND_KINDS,
+  MAPMARK_BED_PIP, MAPMARK_KEEPS, MAPSTAND_SIDE, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_NONE, MAPPIECE_KIND_MINI, MAP_SIZE_CLOSE,
+  MAPMARK_KINDS, MAPSTAND_KINDS,
 } from '../data/map.mjs';
 import { SP_N } from '../data/species.mjs';
 import { CREATURE_ROW_N, CREATURE_ROW_MINI, CREATURE_MINI_SIZE } from '../data/creatures.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import {
   known_has_landmark, known_landmark_found, known_gate_learned, known_pod, known_sighting_tile, known_sighting_today, known_tracks_shown,
-  known_sighting_kind, known_place_trodden, known_trodden, known_bed, known_bed_tile, known_kinds,
+  known_sighting_kind, known_place_trodden, known_trodden, known_bed, known_bed_tile, known_kinds, known_keeps, known_keeps_tile,
+  KEEPS_SLOTS,
 } from '../state/map-known.mjs';
 import { strike_skull_at } from '../state/strike.mjs';
 
@@ -108,6 +110,19 @@ ASKS[MAPMARK_BED] = {
   there: (cell, id) => {
     if (known_bed(scene.game, cell, id) === 0) return 0;
     const tile = known_bed_tile(scene.game, id);
+    spot.x = tile & 255;
+    spot.y = tile >> 8;
+    return 1;
+  },
+};
+// The bed at the whole land is a pip in the place's mark row: the same question as the bed's, which stands on a tile at the other sizes.
+ASKS[MAPMARK_BED_PIP] = ASKS[MAPMARK_BED];
+// A haunt she keeps by day stands on its tile: one slot of her page a try (a Loika's id and a part of the day).
+ASKS[MAPMARK_KEEPS] = {
+  count: () => KEEPS_SLOTS,
+  there: (cell, at) => {
+    if (known_keeps(scene.game, cell, at) === 0) return 0;
+    const tile = known_keeps_tile(scene.game, at);
     spot.x = tile & 255;
     spot.y = tile >> 8;
     return 1;

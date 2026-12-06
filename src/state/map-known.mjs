@@ -3,9 +3,9 @@
 // and the manifest's sides say. One seen test of a tile stands behind all of them, so a mark and the land under it cannot disagree.
 // Tiles are named by their place in the whole land: x across, y down.
 import { SP_N } from '../data/species.mjs';
-import { NO_LOIKA } from '../data/night.mjs';
+import { NO_LOIKA, ID_MAX } from '../data/night.mjs';
 import { DAY_PART_N, PART_NIGHT } from '../data/day.mjs';
-import { HINT_BED } from '../data/diet.mjs';
+import { HINT_BED, HINT_NONE } from '../data/diet.mjs';
 import { dock_known_has } from './dock.mjs';
 import { weather_in_bank } from './weather.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
@@ -80,6 +80,22 @@ export function known_bed(game, cell, id) {
   for (let i = 0; i < pods.count; i++) if (pods.loika[i] === id) return 0;
   for (let i = 0; i < game.hold.pod_n; i++) if (game.hold.pod_loika[i] === id) return 0;
   return 1;
+}
+
+export const KEEPS_SLOTS = ID_MAX * DAY_PART_N;   // the slots of her page's haunts, a part of the day to each Loika
+
+// Is slot `at` (id * DAY_PART_N + part) of her page a haunt to mark in the place at `cell`: her haunts lie there, she is not gone home, and
+// it is one she was read keeping by day, not her bed (the bed has its own mark)?
+export function known_keeps(game, cell, at) {
+  const id = (at / DAY_PART_N) | 0;
+  if (game.her.keep_cell[id] !== cell || game.night.home[id] !== 0) return 0;
+  const kind = game.her.keep_k[at];
+  return kind !== HINT_NONE && kind !== HINT_BED ? 1 : 0;
+}
+
+// The tile (y * 256 + x) of the haunt in slot `at` of her page (id * DAY_PART_N + part).
+export function known_keeps_tile(game, at) {
+  return game.her.keep_y[at] * 256 + game.her.keep_x[at];
 }
 
 // The tile (y * 256 + x) of Loika `id`'s bed on her page.

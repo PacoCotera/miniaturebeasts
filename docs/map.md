@@ -463,7 +463,7 @@ The table is data: `LAYER_MIBIS = 1`, `LAYER_FINDS = 2`, `LAYER_TRAIL = 4`, and 
 | A Loika last seen today | The signed 20 px "last seen" piece on her tile | Her kind's 12 px picture in the place | `seen_*` |
 | Last seen on an earlier day | Her 12 px picture through the set's `fade` table, on her tile | the same picture as today's: age does not read at this size | `seen_*`, `seen_turn` against the day's first turn |
 | Her bed, found | The signed 20 px bed piece on the bed's tile | A red pip of 6 px at the place's bottom left | new: `bed_x`, `bed_y` by creature, her place in `keep_cell` |
-| Where she keeps by day (the owner's "graze") | A mark on the haunt's tile: an empty slot for the pixel desk (`keeps_20`) | not drawn | new: `keep_x`, `keep_y`, three slots a creature (water, grass, the third) |
+| Where she keeps by day (the owner's "graze") | The signed `keeps_20` ring on the haunt's tile (`keeps_40` at the close size) | not drawn | new: `keep_x`, `keep_y`, three slots a creature (water, grass, the third) |
 | The kinds seen in a place | For kinds without a routine: the kind's 12 px picture, in a row at the place's top left | The 12 px picture of every kind seen there, two a row | new: `kinds_seen`, 32 bits a place |
 | Tracks, nobody seen yet | The signed tracks piece at the place's middle | A cream pip | step 3's |
 

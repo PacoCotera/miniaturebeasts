@@ -42,7 +42,10 @@
 {"name":"mapmarks/arrow_s_40px","file":"arrow_s_40px.png","sha256":"7ec3ec06506e6379fa3f44ae532f1be6ba6c15491e349ff9153e801278878694","origin":"pixel-desk","path":"art-jobs/2026-12-03-map-marks/marks/arrow_S_40.png","made":"pixel","desk":"pixel","sign":"838e909de3","licence":"ours"},
 {"name":"mapmarks/arrow_sw_40px","file":"arrow_sw_40px.png","sha256":"dd4577099406e7b980ee7db96c1778edb9b81d28ae532b72a4bb5aea240c263f","origin":"pixel-desk","path":"art-jobs/2026-12-03-map-marks/marks/arrow_SW_40.png","made":"pixel","desk":"pixel","sign":"44a7b7d862","licence":"ours"},
 {"name":"mapmarks/arrow_w_40px","file":"arrow_w_40px.png","sha256":"992647049e4200a917ca13b88a1f47384680d1627c7a27a6f8e0ee69e878b87c","origin":"pixel-desk","path":"art-jobs/2026-12-03-map-marks/marks/arrow_W_40.png","made":"pixel","desk":"pixel","sign":"99e220d8d7","licence":"ours"},
-{"name":"mapmarks/arrow_nw_40px","file":"arrow_nw_40px.png","sha256":"08b5eec123bd9f5f8bdf5f93c3d789f7c208abaaebed953ecb6de3ab65c62327","origin":"pixel-desk","path":"art-jobs/2026-12-03-map-marks/marks/arrow_NW_40.png","made":"pixel","desk":"pixel","sign":"1149a44377","licence":"ours"}
+{"name":"mapmarks/arrow_nw_40px","file":"arrow_nw_40px.png","sha256":"08b5eec123bd9f5f8bdf5f93c3d789f7c208abaaebed953ecb6de3ab65c62327","origin":"pixel-desk","path":"art-jobs/2026-12-03-map-marks/marks/arrow_NW_40.png","made":"pixel","desk":"pixel","sign":"1149a44377","licence":"ours"},
+{"name":"mapmarks/keeps_20px","file":"keeps_20px.png","sha256":"48868ae2ae488b0e3259d4888832052403f126e7f180954ca8ff98e09c407be8","origin":"pixel-desk","path":"art-jobs/2026-12-03-map-marks/marks/keeps_20.png","made":"pixel","desk":"pixel","sign":"dd5fbf6d8b","licence":"ours"},
+{"name":"mapmarks/keeps_40px","file":"keeps_40px.png","sha256":"4aac732a5a7574c243266074f78ebf7981272c2a05bf18319b016bc5fb9c7548","origin":"pixel-desk","path":"art-jobs/2026-12-03-map-marks/marks/keeps_40.png","made":"pixel","desk":"pixel","sign":"efc2712ab8","licence":"ours"},
+{"name":"mapmarks/bed_pip_6px","file":"bed_pip_6px.png","sha256":"96cb43e55faeb099b44cb4323f3e3e8cd72e9377d77f6b8bae17f5bba945322d","origin":"pixel-desk","path":"tools/credit-runner/runs/pixel-bed-pip-1/marks/bed_pip_6.png","made":"pixel","desk":"pixel","sign":"50b74c759f","licence":"ours"}
 ],
 "entries": [
 {"entry":0,"name":"mapmarks/flag_20px","kind":"picture","w":20,"h":20,"dx":0,"dy":0,"from":"mapmarks/flag_20px","colours":"exact"},
@@ -88,5 +91,8 @@
 {"entry":40,"name":"mapmarks/arrow_s_40px","kind":"picture","w":40,"h":40,"dx":0,"dy":0,"from":"mapmarks/arrow_s_40px","colours":"exact"},
 {"entry":41,"name":"mapmarks/arrow_sw_40px","kind":"picture","w":40,"h":40,"dx":0,"dy":0,"from":"mapmarks/arrow_sw_40px","colours":"exact"},
 {"entry":42,"name":"mapmarks/arrow_w_40px","kind":"picture","w":40,"h":40,"dx":0,"dy":0,"from":"mapmarks/arrow_w_40px","colours":"exact"},
-{"entry":43,"name":"mapmarks/arrow_nw_40px","kind":"picture","w":40,"h":40,"dx":0,"dy":0,"from":"mapmarks/arrow_nw_40px","colours":"exact"}
+{"entry":43,"name":"mapmarks/arrow_nw_40px","kind":"picture","w":40,"h":40,"dx":0,"dy":0,"from":"mapmarks/arrow_nw_40px","colours":"exact"},
+{"entry":44,"name":"mapmarks/keeps_20px","kind":"picture","w":20,"h":20,"dx":0,"dy":0,"from":"mapmarks/keeps_20px","colours":"exact"},
+{"entry":45,"name":"mapmarks/keeps_40px","kind":"picture","w":40,"h":40,"dx":0,"dy":0,"from":"mapmarks/keeps_40px","colours":"exact"},
+{"entry":46,"name":"mapmarks/bed_pip_6px","kind":"picture","w":6,"h":6,"dx":0,"dy":0,"from":"mapmarks/bed_pip_6px","colours":"exact"}
 ] }

@@ -24,9 +24,12 @@ export const MAPPIECE_WAY_ARROW_20 = 23;    // the way's arrows, eight, clockwis
 export const MAPPIECE_CORNER_40 = 31;       // the same set at the close size, which draws no way yet
 export const MAPPIECE_DOT_WAY_40 = 35;
 export const MAPPIECE_WAY_ARROW_40 = 36;
+export const MAPPIECE_KEEPS_20 = 44;        // where a named Loika keeps by day: a ring of dots on the haunt's tile
+export const MAPPIECE_KEEPS_40 = 45;
+export const MAPPIECE_BED_PIP_6 = 46;       // her bed at the whole land, standing in the place's mark row in place of the bed piece
 export const MAPPIECE_NONE = -1;            // a mark with no piece at a size
 export const MAPPIECE_KIND_MINI = -2;        // a mark whose picture is its kind's mini in the creature pack, not a piece of this file
-export const MAPPIECES = 44;
+export const MAPPIECES = 47;
 export const MAPPIECE_NAME = [               // the piece's name in the parity scripts, by code
   'flag_20', 'landmark_q_20', 'landmark_q_40', 'landmark_found_20', 'landmark_found_40', 'gate_20', 'gate_40', 'pod_20', 'skull_20',
   'arrow_storm_E_20', 'arrow_storm_W_20', 'loika_seen_20', 'loika_seen_40', 'tracks_20', 'trodden_20', 'trodden_40',
@@ -35,6 +38,7 @@ export const MAPPIECE_NAME = [               // the piece's name in the parity s
   'arrow_n_20', 'arrow_ne_20', 'arrow_e_20', 'arrow_se_20', 'arrow_s_20', 'arrow_sw_20', 'arrow_w_20', 'arrow_nw_20',
   'corner_tl_40', 'corner_tr_40', 'corner_bl_40', 'corner_br_40', 'dot_way_40',
   'arrow_n_40', 'arrow_ne_40', 'arrow_e_40', 'arrow_se_40', 'arrow_s_40', 'arrow_sw_40', 'arrow_w_40', 'arrow_nw_40',
+  'keeps_20', 'keeps_40', 'bed_pip_6',
 ];
 export const MAPMARK_CLEAR = 256;            // a clear pixel of a mark, as the other art files mark it
 
@@ -83,6 +87,8 @@ export const MAPMARK_TRODDEN = 8;            // a dot of the trodden line, on th
 export const MAPMARK_LOIKA_EARLIER = 9;      // a Loika last seen on an earlier day: her kind's mini on her tile, through fade
 export const MAPMARK_BED = 10;               // the bed of a Loika he fed today, until she is her pod
 export const MAPMARK_KINDS = 11;             // a kind seen in the place: its mini, in the place's row of kinds
+export const MAPMARK_KEEPS = 12;             // a haunt a named Loika was read keeping by day, her bed apart, on its tile
+export const MAPMARK_BED_PIP = 13;           // the bed at the whole land, a pip in the place's mark row (the bed piece is too large there)
 export const MAPSTAND_TILE = 0;
 export const MAPSTAND_SIDE = 1;
 export const MAPSTAND_ROW = 2;               // a mark with no tile: pieces side by side along the place's bottom, from its left corner
@@ -129,7 +135,11 @@ export const MAPMARK_ROWS = [
     mark: MAPMARK_LOIKA_EARLIER, small: MAPPIECE_KIND_MINI, big: MAPPIECE_KIND_MINI, sizes: EVERY, stand: MAPSTAND_TILE,
     group: LAYER_MIBIS,
   },
-  { mark: MAPMARK_BED, small: MAPPIECE_BED_20, big: MAPPIECE_BED_40, sizes: EVERY, stand: MAPSTAND_TILE, group: LAYER_MIBIS },
+  {
+    mark: MAPMARK_KEEPS, small: MAPPIECE_KEEPS_20, big: MAPPIECE_KEEPS_40, sizes: REACH | CLOSE, stand: MAPSTAND_TILE, group: LAYER_MIBIS,
+  },
+  { mark: MAPMARK_BED, small: MAPPIECE_BED_20, big: MAPPIECE_BED_40, sizes: REACH | CLOSE, stand: MAPSTAND_TILE, group: LAYER_MIBIS },
+  { mark: MAPMARK_BED_PIP, small: MAPPIECE_BED_PIP_6, big: MAPPIECE_NONE, sizes: WHOLE, stand: MAPSTAND_ROW, group: LAYER_MIBIS },
   {
     mark: MAPMARK_KINDS, small: MAPPIECE_KIND_MINI, big: MAPPIECE_NONE, sizes: REACH | WHOLE, stand: MAPSTAND_KINDS, group: LAYER_MIBIS,
   },
