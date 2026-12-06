@@ -24,8 +24,8 @@ import { HAB_NONE, HAB_SLEEP, GOT_PLACE } from '../data/habit.mjs';
 import { EASE_GONE } from '../data/ease.mjs';
 import { HINT_BED, HINT_OF_SITE } from '../data/diet.mjs';
 import { BOOK_PRINTS } from '../data/log.mjs';
-import { MSG_PRINTS, MSG_PRINTS_AGAIN } from '../data/codes.mjs';
-import { game_here, game_events_clear, game_msg_clear, game_count_press, game_set_msg } from '../state/game.mjs';
+import { MSG_PRINTS, MSG_PRINTS_AGAIN, EV_READ_PRINTS } from '../data/codes.mjs';
+import { game_here, game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_emit } from '../state/game.mjs';
 import { night_read_has, night_read_add, night_rec_set, night_is_named } from '../state/night.mjs';
 import { her_keep_put, her_keep_place } from '../state/her.mjs';
 import { book_add, book_when_put } from '../state/book.mjs';
@@ -356,5 +356,6 @@ export function prints_confirm(game, land) {
   if (PRINT_LIST.to[k] !== NO_SITE && (PRINT_LIST.part[k] === PART_DUSK || PRINT_LIST.part[k] === PART_NIGHT) && PRINT_LIST.gone[k] === 0)
     night_rec_set(game.night, id, HAB_SLEEP, GOT_PLACE);
   game_set_msg(game, MSG_PRINTS, id, say_of(k, sites));
+  game_emit(game, EV_READ_PRINTS, print_x(k), print_y(k));
   return 1;
 }

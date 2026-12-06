@@ -125,7 +125,7 @@ export function feed_offer(game, lv, i) {
 }
 
 // A Loika eats fruit lying on the ground: she is fed for the day as from his hand, no Data (the reference's awardMoment, :3115-3117: fed
-// flag, the teaching line spent, her line), and her bed goes on her page for tonight's pod. She stands eating from the seek (rules/seek.mjs).
+// flag, the teaching line spent, her line), and her bed goes on her page for tonight's pod. The seek (rules/seek.mjs) has her stand eating.
 export function feed_ground(game, lv, i) {
   const pl = game_here(game);
   const id = pl.cr_id[i];

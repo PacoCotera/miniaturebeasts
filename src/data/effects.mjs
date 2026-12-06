@@ -7,7 +7,8 @@
 import {
   EV_COUNT, EV_NONE, EV_MOVED, EV_REFUSED, EV_CALLED, EV_TOOK, EV_PART, EV_DAY_TURNED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, EV_MAP_STEP,
   EV_PUSHED, EV_TOOK_POD,
-  EV_TOOK_LEFT, EV_ENDED, EV_FED, EV_CLOSED, EV_WOKE, EV_TOOK_HER, EV_DOCKED, EV_LIFTED, EV_CRATES_TAKEN, EV_PROBE_MENDED, EV_TIER_UP,
+  EV_TOOK_LEFT, EV_ENDED, EV_FED, EV_READ_PRINTS, EV_CLOSED, EV_WOKE, EV_TOOK_HER, EV_DOCKED, EV_LIFTED, EV_CRATES_TAKEN,
+  EV_PROBE_MENDED, EV_TIER_UP,
   EV_MIBI_HOME, EV_CARRY_TOOK,
   EV_CARRY_LEFT, EV_CARRY_REFUSED, EV_POD_RETURNED, EV_PUT_FRUIT, EV_TOOK_FRUIT, EV_TOOK_CHARGE, EV_TOOK_DEW, EV_READ_MARK, EV_TOOK_TUFT,
   EV_PRESSED,
@@ -27,13 +28,16 @@ export const SND_CUP = 8;           // a cup of dew taken
 export const SND_TUFT = 9;          // a tuft picked up
 export const SND_PRESS = 10;        // fruit pressed on a stone or tree
 export const SND_STRIKE = 11;       // a strike mark read
-export const SND_COUNT = 12;        // (the tally's ticks are made from the row and the count: sound/sound.mjs)
+export const SND_PRINTS = 12;        // her prints read (fxJuice prints)
+export const SND_COUNT = 13;        // (the tally's ticks are made from the row and the count: sound/sound.mjs)
 
 export const SND_NOTES_MAX = 3;
-export const SND_FIRST = [0, 0, 1, 4, 6, 8, 10, 13, 15, 17, 19, 21];   // the first note of each sound in SND_HZ and SND_MS
-export const SND_LEN = [0, 1, 3, 2, 2, 2, 3, 2, 2, 2, 2, 2];
-export const SND_HZ = [500, 262, 392, 523, 130, 98, 500, 700, 110, 82, 392, 523, 659, 330, 660, 520, 660, 440, 550, 392, 588, 700, 900];
-export const SND_MS = [70, 80, 80, 110, 110, 90, 70, 70, 70, 90, 90, 90, 150, 60, 90, 60, 70, 60, 70, 60, 90, 50, 80];
+export const SND_FIRST = [0, 0, 1, 4, 6, 8, 10, 13, 15, 17, 19, 21, 23];   // the first note of each sound in SND_HZ and SND_MS
+export const SND_LEN = [0, 1, 3, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2];
+export const SND_HZ = [
+  500, 262, 392, 523, 130, 98, 500, 700, 110, 82, 392, 523, 659, 330, 660, 520, 660, 440, 550, 392, 588, 700, 900, 600, 450,
+];
+export const SND_MS = [70, 80, 80, 110, 110, 90, 70, 70, 70, 90, 90, 90, 150, 60, 90, 60, 70, 60, 70, 60, 90, 50, 80, 50, 70];
 export const SND_STEP_NUM = 4;      // a note starts 4 / 5 of the one before's length after it
 export const SND_STEP_DEN = 5;
 export const SND_GAIN = 4;          // the reference's gain, in hundredths, ramping to nothing over the note
@@ -163,6 +167,8 @@ export const EVENT_ROWS = [
   // a strike landed on the map: the map's flash on its cell (render/mapstrike.mjs, 380 ms), made by main-fx.mjs from the event's cell; the
   // reference plays no sound for it
   [EV_STRIKE_LANDED, SND_NONE, 0, AT_NONE],
+  // her prints read: the burst and the sound at the print's tile (fxJuice 'prints'); no +N, the reference's row has no counter
+  [EV_READ_PRINTS, SND_PRINTS, FXF_BURST, AT_TILE],
 ];
 
 // The row of each event as three arrays by event code (the form a C port keeps in flash).

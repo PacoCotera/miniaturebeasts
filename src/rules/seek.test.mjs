@@ -157,7 +157,8 @@ function at_fruit(apart, sp) {
 test('a meal off the screen says "Something ate the fruit" and where, by the reference\'s whereWord (:3742)', () => {
   const play = at_fruit(14, UNTUVA);
   wait(play);
-  assert.deepEqual(notes(play).filter((n) => n[0] === MSG_MEAL_AWAY), [[MSG_MEAL_AWAY, WHERE_SIDE + 1, 0]], 'twelve tiles east of him: "to the east"');
+  const away = notes(play).filter((n) => n[0] === MSG_MEAL_AWAY);
+  assert.deepEqual(away, [[MSG_MEAL_AWAY, WHERE_SIDE + 1, 0]], 'twelve tiles east of him: "to the east"');
   assert.equal(notes(play).some((n) => n[0] === MSG_MEAL_EATING), false, 'the kind\'s own line is for a meal he sees');
 });
 
