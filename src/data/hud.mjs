@@ -27,7 +27,10 @@ const HUD_CRATE_ESSENCE = 17;
 export const HUD_DIR_FIRST = 18;
 export const HUD_DIR_HERE = 8;     // the pair of "here", after the eight ways
 export const HUD_DIR_SIZE = 9;
-export const HUD_PIECES = 36;
+// The three sign pictures of the message box's card, 32 x 32, the pixel desk's signed files byte for byte (docs/assets.md, a sign card).
+export const HUD_SIGN_FIRST = 36;
+export const HUD_SIGN_SIZE = 32;
+export const HUD_PIECES = 39;
 export const HUD_CRATE = [HUD_CRATE_ENERGY, HUD_CRATE_DATA, HUD_CRATE_ESSENCE];
 export const HUD_SUPPLY2 = [HUD_ENERGY2, HUD_DATA2, HUD_ESSENCE2];   // by supply: Energy, Data, Essence
 // where each stands in its tile (the reference centres the smaller icon)
@@ -41,6 +44,7 @@ export const HUD_NAMES = [
   'target-n_seen', 'target-n_last', 'target-ne_seen', 'target-ne_last', 'target-e_seen', 'target-e_last',
   'target-se_seen', 'target-se_last', 'target-s_seen', 'target-s_last', 'target-sw_seen', 'target-sw_last',
   'target-w_seen', 'target-w_last', 'target-nw_seen', 'target-nw_last', 'target-here_seen', 'target-here_last',
+  'sign-warn_32px', 'sign-shelter_32px', 'sign-fog_32px',
 ];
 
 // The corner map of the top bar (render/cornermap.mjs, ui/screen.mjs) where the reach's dot grid stood: his place at one screen pixel a

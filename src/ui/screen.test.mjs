@@ -11,6 +11,8 @@ import {
   screen_cover_words, screen_game, screen_view_changed, screen_corner_changed,
 } from './screen.mjs';
 import { type_w, type_clean } from './type.mjs';
+import { lines_message } from './lines.mjs';
+import { MSG_SIGN_WARN } from '../data/codes.mjs';
 import { screens_fixture, said_since } from './screens-fixture.mjs';
 
 const log = screens_fixture();
@@ -49,6 +51,18 @@ test('a long text wraps to three lines at most, and no text takes the box away',
   message_show('Back again', -1, 0);
   screen_hide_message();
   assert.equal(rect_now().h, 0);
+});
+
+test('a sign’s card is 48 high and 60 wider than its line, and goes to the top as the plain box does', () => {
+  const st = { ...status_new(), phase: PHASE_PLACE };
+  screen_show({ ...st, msg_kind: MSG_SIGN_WARN }, 'meadow', -1, 0);
+  const card = rect_now();
+  assert.equal(card.h, 48);
+  assert.equal(card.w, type_w(type_clean(lines_message({ ...st, msg_kind: MSG_SIGN_WARN }, 'meadow')), 0) + 60);
+  assert.equal(card.y, SCREEN_H - LINE_H - 48 - MSG_EDGE);
+  screen_show({ ...st, msg_kind: MSG_SIGN_WARN }, 'meadow', SCREEN_H, 0);
+  assert.equal(rect_now().y, BAR_H + MSG_EDGE, 'the card goes to the top as the plain box does');
+  screen_hide_message();
 });
 
 test('the start map’s top bar is titled with the expedition, and the bar is its own again in a place', () => {

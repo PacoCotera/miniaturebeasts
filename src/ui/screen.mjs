@@ -10,8 +10,9 @@
 // was the order of the build calls in main.mjs, written nowhere.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
-import { HUD_TOP, HUD_CORNER_X, HUD_CORNER_Y, HUD_DIR_FIRST, HUD_DIR_HERE, HUD_DIR_SIZE } from '../data/hud.mjs';
+import { HUD_TOP, HUD_CORNER_X, HUD_CORNER_Y, HUD_DIR_FIRST, HUD_DIR_HERE, HUD_DIR_SIZE, HUD_SIGN_FIRST } from '../data/hud.mjs';
 import { GOAL_TARGET } from '../data/codes.mjs';
+import { sign_piece } from '../data/signs.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { BACK_LEAVE, BACK_END, BACK_MENU, BACK_START } from '../data/back-words.mjs';
 import { WORD_DOCK_CHIP } from '../data/dock-words.mjs';
@@ -42,6 +43,11 @@ const MSG_MAX = 3;              // lines in the message box
 
 const MSG_LINE = 20;
 const MSG_EDGE = 8;             // the box stands 8 px off the bottom line or the view's top
+const SIGN_CARD_H = 48;         // a sign's card: the picture's 32, 8 over and 8 under
+const SIGN_CARD_EXTRA = 60;     // its width over the line's: 8, the picture, 8, and 12 at the right
+const SIGN_CARD_MARGIN = 16;    // a card keeps 8 px off each side of the screen
+const SIGN_PIC_AT = 7;          // the picture's top left (the reference's 8 from the box's outer edge, less the 1 px border)
+const SIGN_TEXT_X = 47;         // the line's left, the reference's 48 less the border
 
 const CHIP_X = 104;             // the top bar's free room after the shield bars and the pod slots
 const CHIP_Y = 6;
@@ -50,7 +56,7 @@ const COL_MINT = 0xadf6e0;      // the reference's mint (the Station's token)
 const ui = {
   screen: 0, view: 0, corner: 0, faces: 0, cover: 0, cover_words: 0, top: 0, band: 0, band_text: 0,
   band_arrow: 0, hud: null, line: 0, row: null,
-  msg_box: 0, msg_line: [0, 0, 0], chip: 0, title: null,
+  msg_box: 0, msg_pic: 0, msg_line: [0, 0, 0], chip: 0, title: null,
   msg_rect: { x: 0, y: 0, w: 0, h: 0 },   // where the box stands on the screen; h 0 while it is empty or off (message_rect)
   sep_a: SCREEN_W, sep_b: SCREEN_W,   // where the conditions' divider stands with and without the wind's words (ui/cond-line.mjs)
 };
@@ -141,6 +147,7 @@ export function screen_build(image, cover, hud, day, corner) {
   ui.cover_words = layer_make(ui.screen);
   ui.msg_box = message_box_make(ui.screen);
   ui.top = layer_make(ui.screen);
+  ui.msg_pic = image_make(ui.msg_box, hud[HUD_SIGN_FIRST].dsc, SCREEN_W, 0);
   for (let i = 0; i < MSG_MAX; i++) ui.msg_line[i] = type_label_make(ui.msg_box, COL_BONE, TYPE_NORMAL);
   lv.screen_load(ui.screen);
 }
@@ -225,6 +232,34 @@ export function message_lines_show(lines, foot, band) {
   for (let i = 0; i < lines.length; i++) room = Math.max(room, type_w(lines[i], 0));
   const width = room + 26;
   const height = lines.length * MSG_LINE + 12;
+  const x = message_box_put(width, height, foot, band);
+  lv.obj_set_pos(ui.msg_pic, SCREEN_W, 0);
+  for (let i = 0; i < MSG_MAX; i++) {
+    lv.label_set_text(ui.msg_line[i], i < lines.length ? lines[i] : '');
+    if (i < lines.length) lv.obj_set_pos(ui.msg_line[i], (SCREEN_W >> 1) - Math.round(type_w(lines[i], 0) / 2) - x - 1, 7 + i * MSG_LINE);
+  }
+}
+
+// A sign's card (the reference's msgGeom with a sign): 48 high, the 32 px picture 8 px in from the box's top left, the line to its right
+// (the line alone: centred on its height; two lines: 7 from the top, 20 apart), the box 60 px wider than the longest line. text: clean
+// words; a line too wide for the screen goes on two. piece: the HUD piece of the picture (HUD_SIGN_FIRST on).
+export function message_sign_show(text, piece, foot, band) {
+  const one = type_w(text, 0) + SIGN_CARD_EXTRA <= SCREEN_W - SIGN_CARD_MARGIN;
+  const lines = one ? [text] : type_wrap(text, SCREEN_W - SIGN_CARD_MARGIN - SIGN_CARD_EXTRA, 2);
+  let room = 0;
+  for (let i = 0; i < lines.length; i++) room = Math.max(room, type_w(lines[i], 0));
+  message_box_put(room + SIGN_CARD_EXTRA, SIGN_CARD_H, foot, band);
+  lv.image_set_src(ui.msg_pic, ui.hud[piece].dsc);
+  lv.obj_set_pos(ui.msg_pic, SIGN_PIC_AT, SIGN_PIC_AT);
+  for (let i = 0; i < MSG_MAX; i++) {
+    lv.label_set_text(ui.msg_line[i], i < lines.length ? lines[i] : '');
+    if (i < lines.length) lv.obj_set_pos(ui.msg_line[i], SIGN_TEXT_X, (lines.length > 1 ? 6 : 14) + i * MSG_LINE);
+  }
+}
+
+// Stands the box at its place, 8 px above the bottom line or at the view's top (under the goal band) when the explorer's tile would reach
+// it, and keeps the rect for what has to clear it. Returns the box's x.
+function message_box_put(width, height, foot, band) {
   const low = SCREEN_H - LINE_H - height - MSG_EDGE;
   const x = Math.round((SCREEN_W - width) / 2);
   const y = foot > low ? BAR_H + MSG_EDGE + (band === 1 ? GOAL_H : 0) : low;
@@ -234,10 +269,7 @@ export function message_lines_show(lines, foot, band) {
   ui.msg_rect.y = y;
   ui.msg_rect.w = width;
   ui.msg_rect.h = height;
-  for (let i = 0; i < MSG_MAX; i++) {
-    lv.label_set_text(ui.msg_line[i], i < lines.length ? lines[i] : '');
-    if (i < lines.length) lv.obj_set_pos(ui.msg_line[i], (SCREEN_W >> 1) - Math.round(type_w(lines[i], 0) / 2) - x - 1, 7 + i * MSG_LINE);
-  }
+  return x;
 }
 
 // Says what the status record (rules/status.mjs) holds, in the goal band, the bottom line and the message box. land: the place's word,
@@ -248,7 +280,10 @@ export function screen_show(st, land, foot, goal_on) {
   title_show(st);
   const band = band_show(st, goal_on);
   line_set(st, land);
-  message_show(type_clean(lines_message(st, land)), foot, band);
+  const words = type_clean(lines_message(st, land));
+  const piece = sign_piece(st.msg_kind);
+  if (piece >= 0) message_sign_show(words, piece, foot, band);
+  else message_show(words, foot, band);
 }
 
 // The screen while the peek is held (the reference's view over the place: no goal line, no message, a bottom line with only the

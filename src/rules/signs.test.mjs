@@ -8,10 +8,11 @@ import { notes_begin, notes_end } from './notes.mjs';
 import { game_new, game_note_add, game_msg_clear } from '../state/game.mjs';
 import { once_has } from '../state/once.mjs';
 import {
-  MSG_NONE, MSG_SIGN_WARN, MSG_SIGN_FOG, MSG_SIGN_SHELTER, MSG_SIGN_MUFFLED, MSG_DUSK, MSG_CALL_FRUIT,
+  MSG_NONE, MSG_SIGN_WARN, MSG_SIGN_FOG, MSG_SIGN_SHELTER, MSG_SIGN_MUFFLED, MSG_DUSK, MSG_CALL_FRUIT, MSG_TOOK_FRUIT,
 } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY } from '../data/day.mjs';
-import { SIGN_PRI_HAZARD, SIGN_PRI_NOTICE } from '../data/signs.mjs';
+import { SIGN_PRI_HAZARD, SIGN_PRI_NOTICE, sign_piece } from '../data/signs.mjs';
+import { HUD_SIGN_FIRST } from '../data/hud.mjs';
 import { ONCE_MET } from '../data/once.mjs';
 import { TILE_WARNED, TILE_FOGBANK, TILE_SHELTER } from '../data/probe-tiles.mjs';
 import { MSG_TEXT } from '../ui/line-table.mjs';
@@ -82,4 +83,13 @@ test('of two signs the louder shows, the other stays unspent', () => {
   press_with(g, [sign(MSG_SIGN_FOG, SIGN_PRI_NOTICE), sign(MSG_SIGN_WARN, SIGN_PRI_HAZARD)]);
   assert.equal(g.msg_kind, MSG_SIGN_WARN);
   assert.equal(once_has(g.once, ONCE_FOG), 0);
+});
+
+test('warn, shelter and fog have a picture on their card (the muffled line the fog\u2019s), the fruit sign and a plain note none', () => {
+  assert.equal(sign_piece(MSG_SIGN_WARN), HUD_SIGN_FIRST);
+  assert.equal(sign_piece(MSG_SIGN_SHELTER), HUD_SIGN_FIRST + 1);
+  assert.equal(sign_piece(MSG_SIGN_FOG), HUD_SIGN_FIRST + 2);
+  assert.equal(sign_piece(MSG_SIGN_MUFFLED), HUD_SIGN_FIRST + 2);
+  assert.equal(sign_piece(MSG_TOOK_FRUIT), -1);
+  assert.equal(sign_piece(MSG_DUSK), -1);
 });

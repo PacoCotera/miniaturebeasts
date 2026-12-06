@@ -34,7 +34,10 @@
 {"name":"hud/target-nw_seen","file":"target-nw_seen.png","sha256":"c6655db77db3139fee13aac8da4acc699f58a1db4f29ed507a163fd77236ed4d","origin":"game","path":"prototypes/exploration/art/hud/target-dir-nw-seen.png","made":"pixel","desk":"pixel","sign":"5305aa81dd","licence":"ours"},
 {"name":"hud/target-nw_last","file":"target-nw_last.png","sha256":"e49a2f9101a3d6c92a7e9b14c639bf20f2063ed69bd3a1840c3aea686cf2c61a","origin":"game","path":"prototypes/exploration/art/hud/target-dir-nw-last.png","made":"pixel","desk":"pixel","sign":"7fd936df3a","licence":"ours"},
 {"name":"hud/target-here_seen","file":"target-here_seen.png","sha256":"a13ad85d6216b67fb4c675eca40c68d369cf3d85c497f6c40656eabbcdd440df","origin":"game","path":"prototypes/exploration/art/hud/target-dir-here-seen.png","made":"pixel","desk":"pixel","sign":"4213ded429","licence":"ours"},
-{"name":"hud/target-here_last","file":"target-here_last.png","sha256":"b95297c1d41f5c349a871fd1c4b40e0cdb0b1989972d04a0ae87771d7dd427a5","origin":"game","path":"prototypes/exploration/art/hud/target-dir-here-last.png","made":"pixel","desk":"pixel","sign":"f3d8fa08fc","licence":"ours"}
+{"name":"hud/target-here_last","file":"target-here_last.png","sha256":"b95297c1d41f5c349a871fd1c4b40e0cdb0b1989972d04a0ae87771d7dd427a5","origin":"game","path":"prototypes/exploration/art/hud/target-dir-here-last.png","made":"pixel","desk":"pixel","sign":"f3d8fa08fc","licence":"ours"},
+{"name":"hud/sign-warn_32px","file":"sign-warn_32px.png","sha256":"d76f89bb46a2cee70814d4d84cc7a3e9ac3c04aaa5814912c1280e1fc34235fb","origin":"pixel-desk","path":"tools/credit-runner/runs/pixel-sign-pics-1/marks/sign_warn_32.png","made":"pixel","desk":"pixel","sign":"325916820b","licence":"ours"},
+{"name":"hud/sign-shelter_32px","file":"sign-shelter_32px.png","sha256":"468b35b4c399ad84b45acf2a343400e8f63a243c9f6b2b60f3d46623011c7556","origin":"pixel-desk","path":"tools/credit-runner/runs/pixel-sign-pics-1/marks/sign_shelter_32.png","made":"pixel","desk":"pixel","sign":"09f688b183","licence":"ours"},
+{"name":"hud/sign-fog_32px","file":"sign-fog_32px.png","sha256":"78b1737276ea20fee9612847d68f27b422f160f1a266e00d2cc6c8cf88fd0b2c","origin":"pixel-desk","path":"tools/credit-runner/runs/pixel-sign-pics-1/marks/sign_fog_32.png","made":"pixel","desk":"pixel","sign":"b0d61c22a9","licence":"ours"}
 ],
 "entries": [
 {"entry":0,"name":"hud/grid","kind":"picture","w":23,"h":23,"dx":0,"dy":0,"from":"hud/grid","colours":"own"},
@@ -108,5 +111,11 @@
 {"entry":68,"name":"hud/target-here_seen","kind":"picture","w":9,"h":9,"dx":0,"dy":0,"from":"hud/target-here_seen","colours":"own"},
 {"entry":69,"name":"hud/target-here_seen_colours","kind":"table","from":"hud/target-here_seen","colours":"own"},
 {"entry":70,"name":"hud/target-here_last","kind":"picture","w":9,"h":9,"dx":0,"dy":0,"from":"hud/target-here_last","colours":"own"},
-{"entry":71,"name":"hud/target-here_last_colours","kind":"table","from":"hud/target-here_last","colours":"own"}
+{"entry":71,"name":"hud/target-here_last_colours","kind":"table","from":"hud/target-here_last","colours":"own"},
+{"entry":72,"name":"hud/sign-warn_32px","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"hud/sign-warn_32px","colours":"own"},
+{"entry":73,"name":"hud/sign-warn_32px_colours","kind":"table","from":"hud/sign-warn_32px","colours":"own"},
+{"entry":74,"name":"hud/sign-shelter_32px","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"hud/sign-shelter_32px","colours":"own"},
+{"entry":75,"name":"hud/sign-shelter_32px_colours","kind":"table","from":"hud/sign-shelter_32px","colours":"own"},
+{"entry":76,"name":"hud/sign-fog_32px","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"hud/sign-fog_32px","colours":"own"},
+{"entry":77,"name":"hud/sign-fog_32px_colours","kind":"table","from":"hud/sign-fog_32px","colours":"own"}
 ] }
