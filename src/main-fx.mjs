@@ -4,6 +4,7 @@
 import { pawn_sync, pawn_sliding } from './render/pawnslide.mjs';
 import {
   fx_new, fx_events, fx_expire, fx_live, fx_bump_dx, wild_sync, wild_beat, wild_sliding, fx_snapshot, fx_sweep, fx_strike, fx_mapflash,
+  fx_pstrike,
 } from './render/fx.mjs';
 import { PHASE_MAP, PHASE_PLACE } from './data/expedition.mjs';
 import { fx_draw } from './render/fx-draw.mjs';
@@ -11,7 +12,7 @@ import { pic_of, port_of } from './render/blit.mjs';
 import { strike_outline_beat } from './render/weather.mjs';
 import { sound_new, sound_event, sound_take, sound_tally, sound_tally_open, sound_set_on } from './sound/sound.mjs';
 import { SND_GAIN } from './data/effects.mjs';
-import { EV_PLATE_LOST, EV_STRIKE_LANDED, EV_STORM_FLASH } from './data/codes.mjs';
+import { EV_PLATE_LOST, EV_STRIKE_LANDED, EV_STORM_FLASH, EV_STRIKE_PLACE } from './data/codes.mjs';
 import { HIT_LOCK_MS } from './data/strike.mjs';
 import { MAPSTRIKE_MS } from './data/map.mjs';
 import { sight_call_reach } from './state/night.mjs';
@@ -81,6 +82,7 @@ export function fx_press(game, lv, now, motion) {
     sound_event(fxs.snd, game.ev_kind[event_i]);
     if (game.ev_kind[event_i] === EV_PLATE_LOST) fxs.lock_until = now + HIT_LOCK_MS;   // a plate lost: the keys wait (lockInput(250))
     if (game.ev_kind[event_i] === EV_STRIKE_LANDED) fx_strike(fxs.fx, game.ev_a[event_i], now);
+    if (game.ev_kind[event_i] === EV_STRIKE_PLACE) fx_pstrike(fxs.fx, game.ev_a[event_i], game.ev_b[event_i], now);
     if (game.ev_kind[event_i] === EV_STORM_FLASH) fx_mapflash(fxs.fx, game.ev_a[event_i], now);
   }
   sound_flush();

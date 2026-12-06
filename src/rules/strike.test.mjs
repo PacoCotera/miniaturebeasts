@@ -10,7 +10,7 @@ import { strike_land_stray, strike_tick_map, strike_land_place, strike_draw_plac
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
-import { EV_PLATE_LOST, EV_STRIKE_LANDED, MSG_PLATE_LOST_FIRST, MSG_STRUCK_AGAIN } from '../data/codes.mjs';
+import { EV_PLATE_LOST, EV_STRIKE_LANDED, EV_STRIKE_PLACE, MSG_PLATE_LOST_FIRST, MSG_STRUCK_AGAIN } from '../data/codes.mjs';
 import { SCOPE_MAP, SCOPE_PLACE, HIT_NEVER } from '../data/strike.mjs';
 import { piece_set_struck, stone_charge } from '../state/pieces.mjs';
 
@@ -54,7 +54,8 @@ test('a stray lands on the tile it was aimed at, in the open under rain: a plate
   assert.equal(g.strike.hits, 1);
   assert.equal(g.strike.stray_on, 0);
   assert.equal(g.weather.marks[CELL], 1);
-  assert.equal(g.ev_kind[0], EV_PLATE_LOST);
+  assert.deepEqual([g.ev_kind[0], g.ev_a[0], g.ev_b[0]], [EV_STRIKE_PLACE, 10, 10]);   // the place's bolt and ring on the aimed tile
+  assert.equal(g.ev_kind[1], EV_PLATE_LOST);
   assert.equal(g.note_kind[0], MSG_PLATE_LOST_FIRST);
 });
 
@@ -215,6 +216,7 @@ test('a place\'s warned strike charges its stone once (max of its charge, 3 at t
   const was = game_seen_at(g, 11, 9);
   strike_land_place(g, lv);
   assert.equal(g.strike.ps_on[CELL], 0);
+  assert.deepEqual([g.ev_kind[0], g.ev_a[0], g.ev_b[0]], [EV_STRIKE_PLACE, 12, 10]);   // the bolt and ring on its tile
   assert.equal(g.strike.pass_warned, 1);
   assert.equal(g.weather.marks[CELL], 1);
   const p = g.place[CELL].piece;

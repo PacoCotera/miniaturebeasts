@@ -9,7 +9,10 @@ import { weatherart_load } from '../store/weatherart.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { TILE, APRON, VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { LEVEL_NIGHT } from '../data/day.mjs';
-import { wl_new, wl_set, wl_sees, wl_sprite_table, rain_draw, puffs_draw } from './weather.mjs';
+import { wl_new, wl_set, wl_sees, wl_sprite_table, rain_draw, puffs_draw, strike_bolts_draw } from './weather.mjs';
+import { fx_new, fx_pstrike, fx_expire } from './fx.mjs';
+import { COLOUR_CREAM } from '../data/hold.mjs';
+import { COLOUR_YELLOW, COLOUR_WHITE } from '../data/weather.mjs';
 
 const pack = (name) => Uint8Array.from(readFileSync(new URL('../../baked/pack/' + name + '.pack', import.meta.url)));
 const tables = light_load(pack('light')).tables;
@@ -101,4 +104,57 @@ test('rain paints 110 streaks and stands still without motion; puffs keep off hi
   puffs_draw(view, art, wl, { x: 225, y: 266 }, { now: 0, motion: 0 });   // he stands in the middle: the puffs within 5.5 tiles of him are left out
   assert.ok(view.filter((v) => v === art.puff_tone).length < far);
   assert.ok(cx > 0 && cy > 0);
+});
+
+// ---------- the strike's bolt and ring in a place (the reference's :5819-5822) ----------
+const BOLT = { tx: 4, ty: 6 };
+const MIDDLE = { x: (BOLT.tx + APRON) * TILE + (TILE >> 1), y: (BOLT.ty + APRON) * TILE + (TILE >> 1) };
+
+function struck_view(age, motion) {
+  const fx = fx_new();
+  fx_pstrike(fx, BOLT.tx, BOLT.ty, 1000);
+  const view = new Uint8Array(VIEW_W * VIEW_H);
+  strike_bolts_draw(view, fx, { x: 0, y: 0 }, { now: 1000 + age, motion });
+  return view;
+}
+
+const at = (view, x, y) => view[y * VIEW_W + x];
+
+test('the bolt starts 10 px right of the tile middle at the view top: 3 px of cream with a white core one right', () => {
+  const view = struck_view(0, 1);
+  assert.equal(at(view, MIDDLE.x + 10, 0), COLOUR_CREAM);
+  assert.equal(at(view, MIDDLE.x + 11, 0), COLOUR_WHITE);
+  assert.equal(at(view, MIDDLE.x + 12, 0), COLOUR_CREAM);
+});
+
+test('the bolt shows for 220 ms with motion and the whole 380 ms with less; the ring grows a pixel every 30 ms', () => {
+  assert.equal(at(struck_view(219, 1), MIDDLE.x + 10, 0), COLOUR_CREAM);
+  assert.equal(at(struck_view(220, 1), MIDDLE.x + 10, 0), 0);
+  assert.equal(at(struck_view(379, 0), MIDDLE.x + 10, 0), COLOUR_CREAM);
+  assert.equal(at(struck_view(0, 1), MIDDLE.x + 10, MIDDLE.y), COLOUR_YELLOW);
+  assert.equal(at(struck_view(300, 1), MIDDLE.x + 20, MIDDLE.y), COLOUR_YELLOW);
+  assert.equal(at(struck_view(300, 1), MIDDLE.x + 10, MIDDLE.y), 0);
+});
+
+test('with less motion the ring stands at 18', () => {
+  assert.equal(at(struck_view(0, 0), MIDDLE.x + 18, MIDDLE.y), COLOUR_YELLOW);
+  assert.equal(at(struck_view(300, 0), MIDDLE.x + 18, MIDDLE.y), COLOUR_YELLOW);
+});
+
+test('a strike is put away after 380 ms and the room holds two', () => {
+  const fx = fx_new();
+  for (let i = 0; i < 3; i++) fx_pstrike(fx, i, i, 100);
+  assert.equal(fx.pstrike_n, 2);
+  fx_expire(fx, 479);
+  assert.equal(fx.pstrike_n, 2);
+  fx_expire(fx, 480);
+  assert.equal(fx.pstrike_n, 0);
+});
+
+test('the world draws the bolt before the weather that falls over it', () => {
+  const src = readFileSync(new URL('./world.mjs', import.meta.url), 'utf8');
+  assert.ok(src.indexOf('strike_over(port, sc);') > src.indexOf('over_draw(port'));
+  assert.ok(src.indexOf('strike_over(port, sc);') < src.indexOf('weather_over(port, sc);'));
+  const own = readFileSync(new URL('./weather.mjs', import.meta.url), 'utf8');
+  assert.ok(own.indexOf('strike_outlines_draw(port.pixels') < own.indexOf('strike_bolts_draw(port.pixels'));
 });

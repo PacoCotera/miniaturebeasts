@@ -28,7 +28,7 @@ import { FEAT_SLAB, SLAB_SORT, FRUIT_PLACE_MAX } from '../data/hold.mjs';
 import { slab_draw, pod_draw } from './slabs.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
 import {
-  wl_new, wl_set, wl_sees, wl_sprite_table, rain_draw, puffs_draw, strike_outline_colour, strike_outlines_draw,
+  wl_new, wl_set, wl_sees, wl_sprite_table, rain_draw, puffs_draw, strike_over,
 } from './weather.mjs';
 import { piece_shown, piece_takeable, piece_draw, mark_draw, paw_draw, tuft_draw } from './pieces.mjs';
 import { take_draw } from './takemarks.mjs';
@@ -480,7 +480,7 @@ export function world_draw(port, world, set, art, sc) {
   sprites_draw(port, world, set, art, sc);
   crowns_draw(port, world, set, sc);
   over_draw(port, art, sc);
-  strike_outlines_draw(port.pixels, sc.game.strike, sc.game.cell, port, strike_outline_colour(sc.now, sc.motion));
+  strike_over(port, sc);
   weather_over(port, sc);
 }
 

@@ -6,7 +6,10 @@
 // the reference draws with floats (the edge is drawn once a frame, not a rule of the game). No LVGL call.
 import { VIEW_W, VIEW_H, TILE, APRON, BAYER4 } from '../data/walk.mjs';
 import { LEVEL_NIGHT } from '../data/day.mjs';
-import { BAND_W, WD_BAND_X, STRIKE_OUTLINE_W, STRIKE_BLINK_MS, COLOUR_YELLOW } from '../data/weather.mjs';
+import {
+  BAND_W, WD_BAND_X, STRIKE_OUTLINE_W, STRIKE_BLINK_MS, COLOUR_YELLOW, COLOUR_WHITE, PSTRIKE_BOLT_MS, PSTRIKE_LEGS, PSTRIKE_LEG,
+  PSTRIKE_SWING, PSTRIKE_START, PSTRIKE_THICK, PSTRIKE_RING, PSTRIKE_GROW_MS, PSTRIKE_STILL,
+} from '../data/weather.mjs';
 import { COLOUR_CREAM } from '../data/hold.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { strike_warned_tile, strike_stray_tile } from '../state/strike.mjs';
@@ -216,6 +219,88 @@ function outline_put(view, cam, tx, ty, colour) {
 export function strike_outlines_draw(view, strike, cell, cam, colour) {
   if (strike_warned_tile(strike, cell, aimed) === 1) outline_put(view, cam, aimed.x, aimed.y, colour);
   if (strike_stray_tile(strike, cell, aimed) === 1) outline_put(view, cam, aimed.x, aimed.y, colour);
+}
+
+// The strokes of the strike: a square `size` wide stamped along a line, moved `shift` px right, and its colour.
+const BOLT_STROKE = { size: PSTRIKE_THICK, shift: 0, colour: COLOUR_CREAM };
+const CORE_STROKE = { size: 1, shift: 1, colour: COLOUR_WHITE };
+const RING_STROKE = { size: 1, shift: 0, colour: COLOUR_YELLOW };
+
+// A line from (x0, y0) to (x1, y1) with the stroke's square stamped along it (Bresenham, as the reference's pline), clipped to the view.
+function line_put(view, line, stroke) {
+  let { x0, y0 } = line;
+  const dx = Math.abs(line.x1 - x0);
+  const dy = -Math.abs(line.y1 - y0);
+  const sx = x0 < line.x1 ? 1 : -1;
+  const sy = y0 < line.y1 ? 1 : -1;
+  let err = dx + dy;
+  for (;;) {
+    rect_put(view, rect(x0 + stroke.shift, y0, stroke.size, stroke.size), stroke.colour);
+    if (x0 === line.x1 && y0 === line.y1) return;
+    const twice = 2 * err;
+    if (twice >= dy) { err += dy; x0 += sx; }
+    if (twice <= dx) { err += dx; y0 += sy; }
+  }
+}
+
+// The eight pixels the midpoint circle makes of one octant step (x, y) about `centre`.
+function octants_put(view, centre, x, y) {
+  for (let side = -1; side <= 1; side += 2) {
+    for (let flip = -1; flip <= 1; flip += 2) {
+      rect_put(view, rect(centre.x + side * x, centre.y + flip * y, 1, 1), RING_STROKE.colour);
+      rect_put(view, rect(centre.x + side * y, centre.y + flip * x, 1, 1), RING_STROKE.colour);
+    }
+  }
+}
+
+// A one pixel circle of radius about `centre` by the midpoint rule, clipped to the view.
+function circle_put(view, centre, radius) {
+  let x = radius;
+  let y = 0;
+  let err = 1 - radius;
+  while (x >= y) {
+    octants_put(view, centre, x, y);
+    y += 1;
+    if (err < 0) err += 2 * y + 1;
+    else { x -= 1; err += 2 * (y - x) + 1; }
+  }
+}
+
+// The bolt of a strike on the tile middle (x, y): from the view's top, legs that swing to either side of the middle, in cream with a white
+// core line one pixel right of it.
+function bolt_put(view, x, y) {
+  const line = { x0: x + PSTRIKE_START, y0: 0, x1: 0, y1: 0 };
+  for (let leg = 0; line.y0 < y && leg < PSTRIKE_LEGS; leg++) {
+    line.x1 = x + (leg % 2 === 1 ? PSTRIKE_SWING : -PSTRIKE_SWING);
+    line.y1 = Math.min(y, line.y0 + PSTRIKE_LEG);
+    line_put(view, line, BOLT_STROKE);
+    line_put(view, line, CORE_STROKE);
+    line.x0 = line.x1;
+    line.y0 = line.y1;
+  }
+}
+
+// The strikes that landed on tiles of the place `fx` holds (fx.pstrike_*), each with its bolt for PSTRIKE_BOLT_MS (all along with less
+// motion asked for) and its 2 px yellow ring. `cam` is the picture's camera, `clock` { now, motion }.
+export function strike_bolts_draw(view, fx, cam, clock) {
+  for (let i = 0; i < fx.pstrike_n; i++) {
+    const age = clock.now - fx.pstrike_at[i];
+    const middle = {
+      x: (fx.pstrike_x[i] + APRON) * TILE + (TILE >> 1) - cam.x,
+      y: (fx.pstrike_y[i] + APRON) * TILE + (TILE >> 1) - cam.y,
+    };
+    if (age < PSTRIKE_BOLT_MS || clock.motion === 0) bolt_put(view, middle.x, middle.y);
+    const radius = clock.motion !== 0 ? PSTRIKE_RING + Math.floor(age / PSTRIKE_GROW_MS) : PSTRIKE_STILL;
+    circle_put(view, middle, radius);
+    circle_put(view, middle, radius - 1);
+  }
+}
+
+// What a strike draws over the place, in the reference's order: the outline of the tiles aimed at, then the bolts and rings of the strikes
+// that have landed. `port` is the picture's camera and view, `sc` the scene ({ game, fx, now, motion }).
+export function strike_over(port, sc) {
+  strike_outlines_draw(port.pixels, sc.game.strike, sc.game.cell, port, strike_outline_colour(sc.now, sc.motion));
+  strike_bolts_draw(port.pixels, sc.fx, port, sc);
 }
 
 // Rain: 110 streaks in screen space, still under reduced motion (t_ms the clock; motion 0 stands them still).
