@@ -59,6 +59,15 @@ function turn_marks_spent(game) {
   weather_trail_spent(game.weather);
 }
 
+// The night passes with no place under him (a set-out in the night's light; the reference's night end, worldTurnQuick): the creatures
+// roam, the storm's marks are spent and the day starts at dawn. The places are turned as he comes into each (turn_arrive).
+export function turn_world_pass(game) {
+  turn_stream_run(game);
+  turn_marks_spent(game);
+  game_day_turn(game);
+  night_fed_clear(game.night);
+}
+
 // The night passes. The order of the notes is the reference's: her waking where her pod lay, "Night passed. A
 // new day", then the turn's line.
 export function turn_pass(game, lv) {

@@ -5,6 +5,7 @@ import { DIR_UP, DIR_LEFT, DIR_RIGHT, WHY_EDGE } from '../data/walk.mjs';
 import {
   ACT_CALL, ACT_CONFIRM, ACT_REST, EV_REFUSED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, CHECK_SET_OUT, CHECK_LIFT,
   CHECK_ENTER, MSG_NONE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE, MSG_DOCK_TEACH, MSG_TEACH_GO,
+  MSG_SET_OUT_DAWN,
 } from '../data/codes.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { PHASE_SEALED } from '../data/end.mjs';
@@ -43,7 +44,7 @@ import { landing_of, landing_entry } from './landing.mjs';
 import { map_reveal_square, map_sweep, map_in_range, map_cursor_move, map_step } from './map.mjs';
 import { call_next_door } from './call-next.mjs';
 import { spawn_arrive } from './spawn.mjs';
-import { turn_arrive } from './turn.mjs';
+import { turn_arrive, turn_world_pass } from './turn.mjs';
 import { feed_name_sight } from './feed.mjs';
 import { lines_apply } from './lines.mjs';
 import { fit_enter } from './fit.mjs';
@@ -122,6 +123,9 @@ function set_out(game, world) {
   const cell = game.cursor;
   const offered = realm_start_index(realm, cell) >= 0 || realm_revealed_start(realm, game.rev, cell) === 1;
   if (!offered || world_slot(world, cell) < 0) { game_set_msg(game, MSG_NOT_ABOARD, 0, 0); return; }
+  // a set-out in the night's light after an end of the day (a camp): the night passes first and the expedition starts at dawn
+  const dawn = game.trip.camps > 0 && day_part(game.spent) === PART_NIGHT;
+  if (dawn) turn_world_pass(game);
   dock_expedition_out(game);   // the Probe's plates and tier as they stand
   game_set_out(game, cell, TIER_RANGE[game.dock.tier]);   // the range is the tier's (the reference's startExpedition)
   named_fill_start(game, realm);   // the cells the reach names, for a Call's wave next door
@@ -142,6 +146,7 @@ function set_out(game, world) {
   map_reveal_square(game, cell, 1);
   game_map_been(game, cell);
   game_emit(game, EV_SET_OUT, cell, 0);
+  if (dawn) game_set_msg(game, MSG_SET_OUT_DAWN, 0, 0);
 }
 
 // The check button on the reach view: go into the place of the cell he stands in.

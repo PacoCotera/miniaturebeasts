@@ -198,4 +198,5 @@ export const MSG_EASE_SAY = 77;       // a = her id, b = what her ease did (data
 export const MSG_MEAL_EATING = 78;    // a = the kind, b = 1 when the Station knows it: "The Untuva is eating the fruit"
 export const MSG_MEAL_ATE = 79;       // the same: "The Untuva ate your fruit" (a kind that keeps no routine; she is fed instead)
 export const MSG_SETTLED = 80;        // a = the kind, b = 1 if it paid Data, +2 if the kind is known: "+1 Data · the Tuikis settled"
-export const MSG_COUNT = 81;
+export const MSG_SET_OUT_DAWN = 81;   // a set-out in the night's light: the night passed first, "A new day · you set out at dawn"
+export const MSG_COUNT = 82;

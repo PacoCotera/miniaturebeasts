@@ -17,7 +17,7 @@ import { lines_middle, lines_message } from '../ui/lines.mjs';
 import { DIR_RIGHT, DIR_LEFT, WHY_EDGE, T_WATER, FEAT_BUSH } from '../data/walk.mjs';
 import {
   ACT_UP, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, EV_SET_OUT, EV_CROSSED, MSG_BLOCK_WATER, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP,
-  MSG_PLACE_NAMED, MSG_NEXT_DOOR, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_DOCKED, MSG_NONE,
+  MSG_PLACE_NAMED, MSG_NEXT_DOOR, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_DOCKED, MSG_SET_OUT_DAWN, MSG_NONE,
 } from '../data/codes.mjs';
 import { MAP_CELLS, MAP_W, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { COST_MAP_STEP, DAY_LIGHT } from '../data/day.mjs';
@@ -401,6 +401,33 @@ test('the next expedition\'s cursor stands on the cell the last one ended on, no
   game_set_phase(g, PHASE_SEALED);
   assert.equal(expedition_next(g, w), 1);
   assert.equal(g.cursor, 6);
+});
+
+test('a set-out in the night\'s light after an end of the day lets the night pass first and starts at dawn', () => {
+  const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);
+  const g = started(w);
+  game_light_spend(g, 560);
+  g.trip.camps = 1;
+  game_set_phase(g, PHASE_SEALED);
+  expedition_next(g, w);
+  const days = g.days;
+  expedition_press(g, w, ACT_CONFIRM);
+  assert.equal(g.spent, 0);
+  assert.equal(g.days, days + 1);
+  assert.equal(g.msg_kind, MSG_SET_OUT_DAWN);
+  assert.equal(g.phase, PHASE_MAP);
+});
+
+test('a set-out by day, or with no end of the day before it, keeps the clock', () => {
+  const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);
+  const g = started(w);
+  game_light_spend(g, 300);
+  g.trip.camps = 1;
+  game_set_phase(g, PHASE_SEALED);
+  expedition_next(g, w);
+  expedition_press(g, w, ACT_CONFIRM);
+  assert.equal(g.spent, 300);
+  assert.notEqual(g.msg_kind, MSG_SET_OUT_DAWN);
 });
 
 test('the map keeps what the walk shows it: the trodden line, tracks read on coming in and leaving, a set-out clears the line', () => {

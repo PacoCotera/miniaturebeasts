@@ -26,7 +26,8 @@ check.same('night: night, two', DAY_TEXT.nightFedMore('A', 1), with_count(NIGHT.
 check.same('night: night, three', DAY_TEXT.nightFedMore('A', 2), with_count(NIGHT.WORD_NIGHT_FED_MANY, 'A', 2));
 check.same('night: woken', DAY_TEXT.nightWoken('A'), NIGHT.WORD_NIGHT_WOKEN[0] + 'A' + NIGHT.WORD_NIGHT_WOKEN[1]);
 check.same('night: asleep in her pod', WORDS.pod.asleepPage, NIGHT.WORD_ASLEEP_IN_POD);
-check.same('night: woke', WORDS.pod.wokeSet(''), NIGHT.WORD_WOKE_SET);
+check.same('night: a set-out at night starts at dawn', DAY_TEXT.newDay, NIGHT.WORD_NEW_DAY_SET_OUT);
+check.same('night: woke',WORDS.pod.wokeSet(''), NIGHT.WORD_WOKE_SET);
 check.same('night: took her', JUICE.pod.line(1, 'A'), 'A' + NIGHT.WORD_TOOK_HER[0]);
 check.wanted('night: the bed words', [NIGHT.WORD_FED_BED, NIGHT.WORD_BED_AT, NIGHT.WORD_BED_SIDE, NIGHT.WORD_POD_SHUT], '07cbf3297ee8d684',
   'the editor, 12-05, rewrite-night-pod-1');

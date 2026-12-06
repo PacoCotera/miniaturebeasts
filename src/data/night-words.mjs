@@ -34,6 +34,9 @@ export const WORD_NIGHT_WOKEN = ['Night. ', ' was woken · no pod tonight'];
 // The Case's line for her pod in place of "picked up" (the reference's WORDS.pod.asleepPage).
 export const WORD_ASLEEP_IN_POD = 'asleep in her pod';
 
+// A set-out in the night's light: the night passes first and the expedition starts at dawn (the reference's DAY_TEXT.newDay).
+export const WORD_NEW_DAY_SET_OUT = 'A new day · you set out at dawn';
+
 // First light, and her pod taken up.
 export const WORD_WOKE_SET = ' woke where her pod lay';
 export const WORD_TOOK_HER = ["'s pod · it goes home in the crate"];
