@@ -15,7 +15,7 @@ export function roster_new() {
     cv: new Uint8Array(ROSTER_MAX),        // writer: roster_set, roster_cave, roster_add. 1 while she is in the cell's cave.
     b: new Int32Array(ROSTER_MAX),         // writer: roster_set, roster_add. Her bold, in hundredths (the record's, kept whole).
     s: new Int32Array(ROSTER_MAX),         // writer: roster_set, roster_add. The record's unnamed field, carried as it is.
-    young: new Uint8Array(ROSTER_MAX),     // writer: roster_set, roster_from_realm, roster_add, roster_young. 1 for a young one that came in a turn.
+    young: new Uint8Array(ROSTER_MAX),     // writer: roster_set, roster_from_realm, roster_add, roster_young. 1 for a young one of a turn.
   };
 }
 
