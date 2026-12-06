@@ -1,5 +1,5 @@
 {
- "total": 2253467,
+ "total": 2255427,
  "rows": {
   "a place's facts x 321": 584220,
   "the cover picture": 240424,
@@ -10,11 +10,11 @@
   "render/decals-small.mjs Uint8Array(FULL_MAX)": 131072,
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 47630,
+  "the game record, without its places": 49590,
   "a level x 3": 32499,
   "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600
  },
- "internal": 174491,
+ "internal": 176451,
  "raises": [
   {
    "before": 2496710,
@@ -393,6 +393,17 @@
    ],
    "why": "map weather (rewrite-map-weather-1): the effects record keeps when and where a strike landed on the map (strike_at, strike_cell) so the map can flash it for 380 ms; 3 bytes by the scan, nothing is saved",
    "commit": "e4c95334"
+  },
+  {
+   "before": 2253467,
+   "after": 2255427,
+   "rows": [
+    "the total: 2253467 -> 2255427",
+    "the internal rows: 174491 -> 176451",
+    "the game record, without its places: 47630 -> 49590"
+   ],
+   "why": "rewrite-far-place-1: the far-place record (state/far.mjs), fp_ch 1,920 bytes and fp_cup 40 bytes in the game record and again in the save's record; the plan said 320 bytes (2 bits a baked stone), but a stone number repeats in every cell (0 to 8) and a charge has five states (none, 0, 1, 2, 3), so the record is a nibble a cell and number: 3,840 slots",
+   "commit": "23e5b9d0"
   }
  ]
 }
