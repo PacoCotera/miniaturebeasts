@@ -2,14 +2,15 @@
 // creatureTick, index.html f901589 :3738-3745 for the seek and the eat, :3763-3769 for the choice, seekPace in logic/creatures.mjs). It
 // goes for the nearest fruit he stands far enough from; it gives up when he comes too close, and it stops for none of its own routine.
 // Writes only through state/ (game_cr_*, fruit_remove, game_moment_mark).
-// Not here, later: the "!" sign of a fruit it is too shy to come for, the lines of the Log and the words of a meal, and the Hiljan's grab.
+// A Loika that eats is fed for the day (rules/feed.mjs feed_ground). Not here: the "!" sign of a fruit it is too shy to come for, the Log's
+// rows of a meal (the reference's observer trail) and the Hiljan's grab.
 import {
   ST_IDLE, ST_SEEK, ST_EAT, ST_FULL, BOLD_CURIOUS, SEEK_RANGE, SEEK_KEEP, SEEK_KEEP_CLOSE, SEEK_PACE_FAR, SEEK_PACE_MID, EAT_T, TILE_KEY,
   MOMENT_ACT_EAT,
 } from '../data/creatures.mjs';
 import { EASE_GONE } from '../data/ease.mjs';
-import { SP_FLAGS, SPF_EATS, SP_MOMENT, MOMENT_MEAL, MOMENT_DIG } from '../data/species.mjs';
-import { MSG_MEAL_EATING } from '../data/codes.mjs';
+import { SP_FLAGS, SPF_EATS, SPF_ROUTINE, SP_MOMENT, MOMENT_MEAL, MOMENT_DIG } from '../data/species.mjs';
+import { MSG_MEAL_EATING, MSG_MEAL_AWAY } from '../data/codes.mjs';
 import { NOTE_PRI_QUIET } from '../data/day.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { game_here } from '../state/game.mjs';
@@ -20,6 +21,8 @@ import { game_cr_state, game_cr_fid, game_cr_face } from '../state/creature-turn
 import { cheb } from './cheb.mjs';
 import { cr_manhattan, cr_step_toward } from './cr-step.mjs';
 import { moment_award, moment_shed_allowed } from './moment.mjs';
+import { feed_ground } from './feed.mjs';
+import { where_of } from './where.mjs';
 
 const NO_FRUIT = -1;
 
@@ -89,7 +92,7 @@ function seekers_give_up(game, id) {
 }
 
 // It is beside the fruit: the fruit is gone from the ground and it stands eating.
-function eat_fruit(game, i, at) {
+function eat_fruit(game, level, i, at) {
   const place = game_here(game);
   const id = place.fruit.id[at];
   const x = place.fruit.x[at];
@@ -99,8 +102,11 @@ function eat_fruit(game, i, at) {
   if (x !== place.cr_x[i]) game_cr_face(game, i, Math.sign(x - place.cr_x[i]));
   if (sight_on_screen(game, place.cr_x[i], place.cr_y[i]) === 1) {
     game_note_say(game, MSG_MEAL_EATING, place.cr_sp[i], dock_known_has(game.dock, place.cr_sp[i]), NOTE_PRI_QUIET);
+  } else {
+    game_note_say(game, MSG_MEAL_AWAY, where_of(level, place.cr_x[i], place.cr_y[i], game.x, game.y), 0, NOTE_PRI_QUIET);
   }
-  moment_award(game, i, MOMENT_ACT_EAT);
+  const first = moment_award(game, i, MOMENT_ACT_EAT);
+  if (first === 1 && (SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) !== 0) feed_ground(game, level, i);
 }
 
 // A creature going for fruit: it gives up when the fruit is gone or he came too close, eats it when it stands beside it, else walks on.
@@ -110,7 +116,7 @@ export function seek_act(game, level, i, world) {
   if (at === NO_FRUIT || cheb(game.x, game.y, place.fruit.x[at], place.fruit.y[at]) < keep_of(place.cr_bold[i], world.fog) - 1) {
     game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
   } else if (cheb(place.cr_x[i], place.cr_y[i], place.fruit.x[at], place.fruit.y[at]) <= 1) {
-    eat_fruit(game, i, at);
+    eat_fruit(game, level, i, at);
   } else {
     walk_to_fruit(game, level, i, at);
   }

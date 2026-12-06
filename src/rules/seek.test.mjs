@@ -6,6 +6,10 @@ import { creatures_tick } from './creatures.mjs';
 import { scene, wild, step_of, GAIT_CREEP } from './wild-scene.test.mjs';
 import { ST_IDLE, ST_SEEK, ST_EAT, ST_FULL, TILE_KEY, SEEK_KEEP, MOMENT_ACT_EAT } from '../data/creatures.mjs';
 import { fruit_add } from '../state/fruit.mjs';
+import { once_has } from '../state/once.mjs';
+import { ONCE_TEACH_EATS } from '../data/once.mjs';
+import { MSG_MEAL_AWAY, MSG_MEAL_EATING, MSG_FED } from '../data/codes.mjs';
+import { WHERE_SIDE } from '../data/where.mjs';
 
 const TUIKIS = 1;
 const UNTUVA = 2;
@@ -133,4 +137,54 @@ test('the tuft lies beside it and never on another tuft', () => {
   wait(play);
   assert.equal(play.pl.piece.tuft_n, 1);
   assert.notEqual(play.pl.piece.tuft_y[0] * TILE_KEY + play.pl.piece.tuft_x[0], at);
+});
+
+const LOIKA = 0;
+
+// The notes the press has made, as [kind, a, b].
+function notes(play) {
+  return Array.from({ length: play.g.note_n }, (_, k) => [play.g.note_kind[k], play.g.note_a[k], play.g.note_b[k]]);
+}
+
+// An eater beside its fruit, `apart` tiles from him: it eats at its next turn.
+function at_fruit(apart, sp) {
+  const play = meal(apart, apart - 1, sp);
+  play.pl.cr_st[play.i] = ST_SEEK;
+  play.pl.cr_fid[play.i] = play.pl.fruit.id[0];
+  return play;
+}
+
+test('a meal off the screen says "Something ate the fruit" and where, by the reference\'s whereWord (:3742)', () => {
+  const play = at_fruit(14, UNTUVA);
+  wait(play);
+  assert.deepEqual(notes(play).filter((n) => n[0] === MSG_MEAL_AWAY), [[MSG_MEAL_AWAY, WHERE_SIDE + 1, 0]], 'twelve tiles east of him: "to the east"');
+  assert.equal(notes(play).some((n) => n[0] === MSG_MEAL_EATING), false, 'the kind\'s own line is for a meal he sees');
+});
+
+test('a meal on the screen says the kind eats, not the away line', () => {
+  const play = at_fruit(5, UNTUVA);
+  wait(play);
+  assert.equal(notes(play).some((n) => n[0] === MSG_MEAL_EATING), true);
+  assert.equal(notes(play).some((n) => n[0] === MSG_MEAL_AWAY), false);
+});
+
+test('a Loika that eats the fruit lying on the ground is fed for the day, no Data (:3115-3117)', () => {
+  const play = at_fruit(5, LOIKA);
+  assert.equal(play.g.night.fed[40], 0);
+  wait(play);
+  assert.equal(play.g.night.fed[40], 1);
+  assert.equal(once_has(play.g.once, ONCE_TEACH_EATS), 1, 'the fruit teaching line is spent');
+  assert.equal(notes(play).some((n) => n[0] === MSG_FED && n[1] === 40), true);
+  assert.equal(play.g.hold.mat[0], 0, 'feeding pays no Data');
+});
+
+test('a Loika that ate once is fed the once: a second fruit the same walk says nothing more', () => {
+  const play = at_fruit(5, LOIKA);
+  wait(play);
+  const first = notes(play).filter((n) => n[0] === MSG_FED).length;
+  fruit_add(play.pl.fruit, HIM_X + 5, HIM_Y + 1, 1);
+  play.pl.cr_st[play.i] = ST_SEEK;
+  play.pl.cr_fid[play.i] = play.pl.fruit.id[0];
+  wait(play, 3);
+  assert.equal(notes(play).filter((n) => n[0] === MSG_FED).length, first);
 });

@@ -37,11 +37,11 @@ function shed_ready(game, level, i) {
 }
 
 // A creature that did an act (MOMENT_ACT_EAT or MOMENT_ACT_SETTLE): it counts as a moment of the walk, once an expedition for each act. A
-// settle pays MOMENT_DATA of Data while the hold has room; an eaten fruit pays none.
+// settle pays MOMENT_DATA of Data while the hold has room; an eaten fruit pays none. Returns 1 when it was the creature's first of the act.
 export function moment_award(game, i, act) {
   const place = game_here(game);
   const id = place.cr_id[i];
-  if ((moment_acts_of(game.moment, id) & act) !== 0) return;
+  if ((moment_acts_of(game.moment, id) & act) !== 0) return 0;
   moment_mark(game.moment, id, act);
   game_count_moment(game);
   const known = dock_known_has(game.dock, place.cr_sp[i]);
@@ -52,6 +52,7 @@ export function moment_award(game, i, act) {
     // a Loika that eats is fed instead (her own line, rules/feed.mjs); any other kind ate your fruit
     game_note_say(game, MSG_MEAL_ATE, place.cr_sp[i], known, NOTE_PRI_PLAIN);
   }
+  return 1;
 }
 
 // A kind's calm and warm moments are had once a place an expedition (the Peplos' and the Wickle's settles have no such limit).

@@ -25,6 +25,14 @@ export const WORD_EASE_SAY = [
 // (WORD_ACT_TAG's " · Data full (20 of 20)" follows).
 export const WORD_MEAL_EATING = ['The ', ' is eating the fruit'];
 export const WORD_MEAL_ATE = ['The ', ' ate your fruit'];
+// A meal off the screen (the reference's seek case, :3742): the first word, then where, by WHERE_* (data/where.mjs; the reference's
+// whereWord, logic/creatures.mjs :16-24). The nine sides name a side of him, "to the side" when it is none.
+export const WORD_MEAL_AWAY = 'Something ate the fruit ';
+export const WORD_WHERE = [
+  'near the overhang', 'under a tree', 'by a bush', 'by a hole', 'by the water',
+  'to the side', 'to the east', 'to the west', 'to the north', 'to the north-east', 'to the north-west',
+  'to the south', 'to the south-east', 'to the south-west',
+];
 export const WORD_SETTLED_PAID = ['+', ' Data · the ', ' settled'];
 export const WORD_SETTLED_FULL = ['The ', ' settled'];
 

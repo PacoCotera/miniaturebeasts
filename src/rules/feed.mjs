@@ -124,6 +124,17 @@ export function feed_offer(game, lv, i) {
   return feed_give(game, lv, i);
 }
 
+// A Loika eats fruit lying on the ground: she is fed for the day as from his hand, no Data (the reference's awardMoment, :3115-3117: fed
+// flag, the teaching line spent, her line), and her bed goes on her page for tonight's pod. She stands eating from the seek (rules/seek.mjs).
+export function feed_ground(game, lv, i) {
+  const pl = game_here(game);
+  const id = pl.cr_id[i];
+  const bed = bed_told(game, lv, pl, i);
+  night_fed_add(game.night, id);
+  once_spend(game.once, ONCE_TEACH_EATS);
+  game_note_add(game, { kind: MSG_FED, first: id, second: bed, pri: NOTE_PRI_DAY, age: 0 });
+}
+
 // The fruit changes hands and the lines of it are made, over what the press has said so far (the offer's hold says its own first). It
 // tells him her bed: on her page, and in the line.
 export function feed_give(game, lv, i) {

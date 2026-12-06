@@ -228,4 +228,5 @@ export const MSG_SIGN_FOG = 87;       // a sign: "Fog · creatures calm, sight s
 export const MSG_SIGN_MUFFLED = 88;   // a sign: "The fog muffles your Call"
 export const MSG_RAIN_LULL = 89;      // a lull in a place where it was raining: "The rain eases for a moment"
 export const MSG_TEACH_END = 90;     // on the reach view on the first walk, a pod in the Case at the start: "← End · ..."
-export const MSG_COUNT = 91;
+export const MSG_MEAL_AWAY = 91;     // a = where it stands (data/where.mjs): "Something ate the fruit by the water", a meal off the screen
+export const MSG_COUNT = 92;
