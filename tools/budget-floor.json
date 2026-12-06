@@ -1,5 +1,5 @@
 {
- "total": 2253464,
+ "total": 2253467,
  "rows": {
   "a place's facts x 321": 584220,
   "the cover picture": 240424,
@@ -14,7 +14,7 @@
   "a level x 3": 32499,
   "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600
  },
- "internal": 174488,
+ "internal": 174491,
  "raises": [
   {
    "before": 2496710,
@@ -383,6 +383,16 @@
    ],
    "why": "format 34 (rewrite-save-fields-1): the Loikas named have room for every id, met_id 16 -> 320 Int16 (+608 bytes: a save names up to 49 and the realm has 276 Loikas, so no name is ever cut), the pods waiting for their first visit 8 -> 64 rows of 12 bytes in the dock (+672: an old save holds 28), and one byte a place for whether it rained at his last action (rain_on, 321 bytes in a place's facts): the reference keeps all three without a limit",
    "commit": "c0a3a2ea"
+  },
+  {
+   "before": 2253464,
+   "after": 2253467,
+   "rows": [
+    "the total: 2253464 -> 2253467",
+    "the internal rows: 174488 -> 174491"
+   ],
+   "why": "map weather (rewrite-map-weather-1): the effects record keeps when and where a strike landed on the map (strike_at, strike_cell) so the map can flash it for 380 ms; 3 bytes by the scan, nothing is saved",
+   "commit": "e4c95334"
   }
  ]
 }
