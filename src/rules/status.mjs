@@ -49,7 +49,8 @@ function teach_fill(out, game, lv) {
 // Is the line in the message box one of the first walk's standing teaching lines (no menu and no map shows it)?
 export function status_is_teach(out) {
   const kind = out.msg_kind;
-  return kind === MSG_TEACH_FRUIT || kind === MSG_TEACH_GO || kind === MSG_TEACH_END || kind === MSG_TEACH_STONE || kind === MSG_TEACH_STRIKE ? 1 : 0;
+  return kind === MSG_TEACH_FRUIT || kind === MSG_TEACH_GO || kind === MSG_TEACH_END || kind === MSG_TEACH_STONE ||
+    kind === MSG_TEACH_STRIKE ? 1 : 0;
 }
 
 // The compass way (a WAY_* code) from the place he is in to the place at realm cell `cell`, by the places across and down.
@@ -104,8 +105,8 @@ export function status_new() {
     // the start map's storm words for the cell under the cursor (rules/weather.mjs weather_start_gap), GAP_NONE on every other screen
     storm: GAP_NONE,
     // the reach view's bottom line: what lies in the cell he faces (map-ahead.mjs, ahead an AHEAD_ code) and whether the side to it is shut
-    // (ahead_cliff is a SIDE_ code; the signs are SIGN_ bits of his own cell and the faced one; the names are the landmarks' of the two cells
-    // when he has been in them, main-scene.mjs goal_fill_name)
+    // (ahead_cliff is a SIDE_ code; the signs are SIGN_ bits of his own cell and the faced one; the names are the landmarks'
+    // of the two cells when he has been in them, main-scene.mjs goal_fill_name)
     ahead: 0, ahead_land: 0, ahead_cliff: 0, ahead_cell: -1, here_signs: 0, ahead_signs: 0, here_name: '', ahead_name: '',
     // the id of the named Loika the screen names (rules/her-screen.mjs) whose name tag stands by her, else -1
     her: -1,

@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { GAP_NONE, GAP_IN, GAP_BEHIND } from '../data/weather.mjs';
 import { PHASE_START, PHASE_MAP } from '../data/expedition.mjs';
 import {
-  AHEAD_NONE, AHEAD_LAND, AHEAD_FOG, AHEAD_SHORE, AHEAD_HIGH_CLIFFS, AHEAD_MORE_LAND, SIDE_OPEN, SIDE_SCREE, SIDE_BANK, SIGN_POD, SIGN_TRACKS,
+  AHEAD_NONE, AHEAD_LAND, AHEAD_FOG, AHEAD_SHORE, AHEAD_HIGH_CLIFFS, AHEAD_MORE_LAND, SIDE_OPEN, SIDE_SCREE, SIDE_BANK, SIGN_POD,
+  SIGN_TRACKS,
 } from '../data/map.mjs';
 import { status_new } from '../rules/status.mjs';
 import { lines_map_storm } from './lines-map.mjs';
@@ -42,7 +43,8 @@ test('the reach view says the side kind, the signs and the names, in the referen
   st.ahead = AHEAD_LAND;
   st.ahead_cliff = SIDE_SCREE;
   assert.deepEqual(lines_middle(st, 'rock'), [
-    'rock · Ahead: loose scree · meadow', 'Ahead: loose scree · meadow', 'rock · Ahead: loose scree', 'Ahead: loose scree', 'loose scree', 'rock',
+    'rock · Ahead: loose scree · meadow', 'Ahead: loose scree · meadow', 'rock · Ahead: loose scree', 'Ahead: loose scree',
+    'loose scree', 'rock',
   ]);
   st.ahead_cliff = SIDE_BANK;
   assert.equal(lines_middle(st, 'rock')[4], 'earth bank');

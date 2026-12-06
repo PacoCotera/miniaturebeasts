@@ -8,8 +8,8 @@ import { world_new, world_add } from '../state/world.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import {
-  AHEAD_LAND, AHEAD_FOG, AHEAD_RANGE, AHEAD_SHORE, AHEAD_HIGH_CLIFFS, AHEAD_MORE_LAND, SIDE_CLIFF, SIDE_SCREE, SIDE_BANK, SIDE_CODE_MORE_LAND,
-  SIDE_CODE_SCREE, SIDE_CODE_BANK, SIGN_TRACKS,
+  AHEAD_LAND, AHEAD_FOG, AHEAD_RANGE, AHEAD_SHORE, AHEAD_HIGH_CLIFFS, AHEAD_MORE_LAND, SIDE_CLIFF, SIDE_SCREE, SIDE_BANK,
+  SIDE_CODE_MORE_LAND, SIDE_CODE_SCREE, SIDE_CODE_BANK, SIGN_TRACKS,
 } from '../data/map.mjs';
 import { LAND_CLIFF } from '../data/turn.mjs';
 import { MAP_CELLS, MAP_W } from '../data/expedition.mjs';

@@ -8,8 +8,8 @@ import {
   WORD_MAP_SCREE, WORD_MAP_BANK, WORD_MAP_MORE_LAND, WORD_MAP_HIGH_CLIFFS, WORD_MAP_SHORE, WORD_SIGN_POD, WORD_SIGN_TRACKS,
 } from '../data/map-words.mjs';
 import {
-  AHEAD_NONE, AHEAD_LAND, AHEAD_FOG, AHEAD_RANGE, AHEAD_SHORE, AHEAD_HIGH_CLIFFS, AHEAD_MORE_LAND, SIDE_CLIFF, SIDE_SCREE, SIDE_BANK, SIGN_POD,
-  SIGN_TRACKS,
+  AHEAD_NONE, AHEAD_LAND, AHEAD_FOG, AHEAD_RANGE, AHEAD_SHORE, AHEAD_HIGH_CLIFFS, AHEAD_MORE_LAND, SIDE_CLIFF, SIDE_SCREE, SIDE_BANK,
+  SIGN_POD, SIGN_TRACKS,
 } from '../data/map.mjs';
 import { GAP_NONE, GAP_IN, GAP_BEHIND } from '../data/weather.mjs';
 import { text_cap, MID } from './text.mjs';
@@ -68,20 +68,31 @@ function sign_words(signs) {
   return names.join(', ');
 }
 
+// A cell's words and, after them, the signs it carries.
+function with_signs(words, signs) {
+  const named = sign_words(signs);
+  return named === '' ? words : words + MID + named;
+}
+
+// Where he stands: the place's word or its landmark's name once he has been in, and "explored" once walked.
+function here_words(st, land) {
+  return (st.here_name === '' ? land : st.here_name) + (st.walked ? MID + WORD_EXPLORED : '');
+}
+
 // The reach view's middle (the reference's mapContext): where he stands with the signs of his place, then the cell he faces and the side to
-// it with its signs, longest first. A side that does not open is never cut away: the cell beyond goes first, then the signs. land: the
-// place's word, lower case.
+// it with its signs, longest first. A side that does not open is never cut away: the cell beyond goes first, then the signs.
+// land: the place's word, lower case, which stands for the place's name until he has been in it.
 export function lines_map_reach(st, land) {
-  const here = (st.here_name === '' ? land : st.here_name) + (st.walked ? MID + WORD_EXPLORED : '');
+  const here = here_words(st, land);
   if (st.ahead === AHEAD_NONE) return [here];
   const side = side_words(st);
   const there = side === '' ? beyond_words(st) : side + MID + beyond_words(st);
-  const ahead_signs = st.ahead === AHEAD_LAND ? sign_words(st.ahead_signs) : '';
-  const full = WORD_MAP_AHEAD + there + (ahead_signs === '' ? '' : MID + ahead_signs);
+  const full = WORD_MAP_AHEAD + with_signs(there, st.ahead_signs);
   const short = WORD_MAP_AHEAD + (side === '' ? there : side);
-  const here_signs = sign_words(st.here_signs);
-  const head = here_signs === '' ? here : here + MID + here_signs;
-  const forms = here_signs === '' ? [here + MID + full, full, here + MID + short, short] : [head + MID + full, head + MID + short, head, here + MID + full, full];
+  const head = with_signs(here, st.here_signs);
+  const plain = [here + MID + full, full, here + MID + short, short];
+  const signed = [head + MID + full, head + MID + short, head, here + MID + full, full];
+  const forms = head === here ? plain : signed;
   if (side !== '') forms.push(side);
   forms.push(here);
   return forms.filter((form, i) => forms.indexOf(form) === i);

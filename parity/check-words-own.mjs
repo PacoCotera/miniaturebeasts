@@ -23,7 +23,8 @@ const REFERENCE_MAP_WORDS = ['WORD_MAP_CLOSE', 'WORD_MAP_AHEAD', 'WORD_MAP_CLIFF
   'WORD_MAP_SHORE', 'WORD_SIGN_POD', 'WORD_SIGN_TRACKS', 'WORD_TEACH_END'];
 check.same('map: the words the reference says', [LINE_BACK.leave, MAP_TEXT.ahead, MAP_TEXT.cliff, MAP_TEXT.fog, MAP_TEXT.rangeEdge,
   FIRST_TEXT.teach.go, START_TEXT.noteWeather, START_TEXT.stormIn, START_TEXT.stormBehind,
-  MAP_TEXT.scree, MAP_TEXT.bank, MAP_TEXT.moreLand, MAP_TEXT.highCliffs, MAP_TEXT.shore, SIGN_NAME.pod, SIGN_NAME.t, FIRST_TEXT.teach.endHere], REFERENCE_MAP_WORDS.map((name) => MAP[name]));
+  MAP_TEXT.scree, MAP_TEXT.bank, MAP_TEXT.moreLand, MAP_TEXT.highCliffs, MAP_TEXT.shore, SIGN_NAME.pod, SIGN_NAME.t,
+  FIRST_TEXT.teach.endHere], REFERENCE_MAP_WORDS.map((name) => MAP[name]));
 const own_map = Object.fromEntries(Object.entries(MAP).filter(([name]) => !REFERENCE_MAP_WORDS.includes(name)));
 check.wanted('map: the rewrite\'s own words', own_map, '39f37b4da2204f12','the editor\'s map words, docs/differences.md "The map"');
 

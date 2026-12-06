@@ -42,7 +42,8 @@ export function goal_fill_name(status, loaded, game) {
   band_fill(loaded, game);
   status.goal_name = status.goal === GOAL_TARGET ? target_name(loaded, game) : '';
   status.here_name = game.phase === PHASE_MAP ? known_entered_name(game, loaded.map, game.cell) : '';
-  status.ahead_name = game.phase === PHASE_MAP && status.ahead === AHEAD_LAND ? known_entered_name(game, loaded.map, status.ahead_cell) : '';
+  const facing_land = game.phase === PHASE_MAP && status.ahead === AHEAD_LAND;
+  status.ahead_name = facing_land ? known_entered_name(game, loaded.map, status.ahead_cell) : '';
 }
 
 // Is the explorer on the right half of the screen? Then the menu's box stands on the left (the reference puts it
