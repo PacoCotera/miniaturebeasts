@@ -70,7 +70,7 @@ function load_far(rec, game, world) {
 }
 
 // rec into game, over the places of world. The fresh marks come first: an entry may name one. A held place then takes what the far-place
-// record kept for it, after its own entries, as it is the later word.
+// record holds for it, after its own entries, as it is the later word.
 export function load_pieces(rec, game, world) {
   load_far(rec, game, world);
   load_fresh(rec, game, world);

@@ -1,5 +1,5 @@
-// Unit tests of the far-place record (state/far.mjs) and of how it goes through the save: a nibble a stone, a bit a cell, taken up by a place
-// when it is first held, and the charge an old record kept for a place not held moved into it at load.
+// Unit tests of the far-place record (state/far.mjs) and of how it goes through the save: a nibble a stone, a bit a cell, taken up by a
+// place when it is first held, and the charge an old record kept for a place not held moved into it at load.
 // Run: node --test src/state/far.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';

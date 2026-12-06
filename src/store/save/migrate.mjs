@@ -347,8 +347,9 @@ function migrate_33_to_34(rec) {
   rec.format = 34;
 }
 
-// Format 34 to 35 (the far-place record): a record of 34 kept no charge and no filled cups for a place not held, so the reader's start values
-// stand. The charge a record of 34 kept for such a stone is in its piece entries (pc_*), which the game's load moves into the far-place record.
+// Format 34 to 35 (the far-place record): a record of 34 has no field for a place not held, so the reader's start values stand. The charge
+// such a record holds for a stone of a place not held is in its piece entries (pc_*), which the game's load moves into the far-place
+// record, so this step loses no old charge.
 function migrate_34_to_35(rec) {
   rec.format = 35;
 }

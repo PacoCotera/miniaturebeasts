@@ -1,10 +1,10 @@
 // The storm's half of the world turn (the reference's regionTurn :4051-4063): each cell the storm marked, in the order of turnPending (the
 // cells an earlier end of the day kept first, in their order, then the expedition's in rising cell order, each once), is passable land with
 // a place: each stone of the place in its own order draws a share of 0.6 and takes a charge of at least 2; each cup fills (no draw);
-// then the cell's strike mark draws its tile (freshStrike: one pick). The draws are made whatever places the game holds: the stones of a place it
-// does not hold are the seed's baked ones (state/stones.mjs). A held place keeps the charge on its stone and the cups full; a place not
-// held keeps them in the far-place record (state/far.mjs) until it is first held. The strike mark's draw is made and its tile is not
-// placed (left: docs/differences.md).
+// then the cell's strike mark draws its tile (freshStrike: one pick). The draws are made whatever places the game holds: the stones of a
+// place it does not hold are the seed's baked ones (state/stones.mjs). A held place keeps the charge on its stone and the cups full; a
+// place not held keeps them in the far-place record (state/far.mjs) until it is first held. The strike mark's draw is made and its tile
+// is not placed (left, with its cause: docs/differences.md).
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
 import { TURN_STONE_CHARGES, TURN_STONE_MIN } from '../data/turn.mjs';

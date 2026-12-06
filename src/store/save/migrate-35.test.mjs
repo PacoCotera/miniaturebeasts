@@ -1,5 +1,5 @@
-// Unit tests of the step of format 34 to 35 (migrate.mjs): the far-place record (fp_ch, fp_cup of record-pieces.mjs) round-trips, a list of the
-// wrong length is refused, and a format 34 text reads with nothing kept for a place not held.
+// Unit tests of the step of format 34 to 35 (migrate.mjs): the far-place record (fp_ch, fp_cup of record-pieces.mjs) round-trips, a list
+// of the wrong length is refused, and a format 34 text reads with nothing kept for a place not held.
 // Run: node --test src/store/save/migrate-35.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';

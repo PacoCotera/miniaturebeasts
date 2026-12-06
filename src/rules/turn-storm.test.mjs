@@ -102,7 +102,7 @@ test('a stone made with a charge of 3 keeps 3, and a charge the record kept is n
   assert.equal(far_ch(g.far, 5, 1), 3);
 });
 
-test('a held place keeps the charge on its stone and fills its cups, whether or not he stands in it; the record keeps nothing for it', () => {
+test('a held place keeps the charge on its stone and fills its cups, wherever he stands; the record keeps none', () => {
   const g = game_make();
   const p = place_hand(9, 9);
   place_hand_piece(p, 0, FEAT_STONE, 0, 3, 3);

@@ -45,7 +45,7 @@ export function far_cup_set(far, cell, on) {
 
 // The place of `cell` is held now (its level `lv` in force, its pieces `piece`): each stone takes the charge kept for its number, each cup
 // is full when the storm filled them, and the record forgets both. A charge kept for a number the level's list does not hold, a stone of
-// another fit, stays kept.
+// another fit of the place, stays in the record.
 export function far_hold(far, cell, lv, piece) {
   const filled = far_cup(far, cell) === 1;
   for (let slot = 0; slot < lv.feat_n; slot++) {
