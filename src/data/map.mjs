@@ -27,9 +27,13 @@ export const MAPPIECE_WAY_ARROW_40 = 36;
 export const MAPPIECE_KEEPS_20 = 44;        // where a named Loika keeps by day: a ring of dots on the haunt's tile
 export const MAPPIECE_KEEPS_40 = 45;
 export const MAPPIECE_BED_PIP_6 = 46;       // her bed at the whole land, standing in the place's mark row in place of the bed piece
+export const MAPPIECE_BEAT_20 = 47;        // a pod not found yet, the slow beat (the pixel desk's sign_beat, signed 3d1d8b58ca and 5bc21aa02b)
+export const MAPPIECE_BEAT_40 = 48;
+export const MAPPIECE_BOLT_20 = 49;        // a stone holding a storm charge (sign_bolt, signed a2a8eb0829 and 8d10831b04)
+export const MAPPIECE_BOLT_40 = 50;
 export const MAPPIECE_NONE = -1;            // a mark with no piece at a size
 export const MAPPIECE_KIND_MINI = -2;        // a mark whose picture is its kind's mini in the creature pack, not a piece of this file
-export const MAPPIECES = 47;
+export const MAPPIECES = 51;
 export const MAPPIECE_NAME = [               // the piece's name in the parity scripts, by code
   'flag_20', 'landmark_q_20', 'landmark_q_40', 'landmark_found_20', 'landmark_found_40', 'gate_20', 'gate_40', 'pod_20', 'skull_20',
   'arrow_storm_E_20', 'arrow_storm_W_20', 'loika_seen_20', 'loika_seen_40', 'tracks_20', 'trodden_20', 'trodden_40',
@@ -38,7 +42,7 @@ export const MAPPIECE_NAME = [               // the piece's name in the parity s
   'arrow_n_20', 'arrow_ne_20', 'arrow_e_20', 'arrow_se_20', 'arrow_s_20', 'arrow_sw_20', 'arrow_w_20', 'arrow_nw_20',
   'corner_tl_40', 'corner_tr_40', 'corner_bl_40', 'corner_br_40', 'dot_way_40',
   'arrow_n_40', 'arrow_ne_40', 'arrow_e_40', 'arrow_se_40', 'arrow_s_40', 'arrow_sw_40', 'arrow_w_40', 'arrow_nw_40',
-  'keeps_20', 'keeps_40', 'bed_pip_6',
+  'keeps_20', 'keeps_40', 'bed_pip_6', 'beat_20', 'beat_40', 'bolt_20', 'bolt_40',
 ];
 export const MAPMARK_CLEAR = 256;            // a clear pixel of a mark, as the other art files mark it
 
@@ -113,6 +117,8 @@ export const MAPMARK_BED = 10;               // the bed of a Loika he fed today,
 export const MAPMARK_KINDS = 11;             // a kind seen in the place: its mini, in the place's row of kinds
 export const MAPMARK_KEEPS = 12;             // a haunt a named Loika was read keeping by day, her bed apart, on its tile
 export const MAPMARK_BED_PIP = 13;           // the bed at the whole land, a pip in the place's mark row (the bed piece is too large there)
+export const MAPMARK_BEAT = 14;              // a pod not found yet: the slow beat the sweep read in the place
+export const MAPMARK_BOLT = 15;              // a stone holding a storm charge, read by the sweep
 export const MAPSTAND_TILE = 0;
 export const MAPSTAND_SIDE = 1;
 export const MAPSTAND_ROW = 2;               // a mark with no tile: pieces side by side along the place's bottom, from its left corner
@@ -140,7 +146,11 @@ export const MAPMARK_ROWS = [
     mark: MAPMARK_TRODDEN, small: MAPPIECE_TRODDEN_20, big: MAPPIECE_TRODDEN_40, sizes: EVERY, stand: MAPSTAND_TILE, group: LAYER_TRAIL,
   },
   { mark: MAPMARK_SKULL, small: MAPPIECE_SKULL_20, big: MAPPIECE_NONE, sizes: REACH | WHOLE, stand: MAPSTAND_ROW, group: 0 },
+  // The sweep's signs stand in the mark row in the reference's order, skull, beat, tracks, charge (SIGN_ORDER). The beat and the charge are
+  // finds; they have a piece at the close size as well, and none at the whole land, where a place is smaller than the piece.
+  { mark: MAPMARK_BEAT, small: MAPPIECE_BEAT_20, big: MAPPIECE_BEAT_40, sizes: REACH | CLOSE, stand: MAPSTAND_ROW, group: LAYER_FINDS },
   { mark: MAPMARK_TRACKS, small: MAPPIECE_TRACKS_20, big: MAPPIECE_NONE, sizes: REACH, stand: MAPSTAND_ROW, group: LAYER_MIBIS },
+  { mark: MAPMARK_BOLT, small: MAPPIECE_BOLT_20, big: MAPPIECE_BOLT_40, sizes: REACH | CLOSE, stand: MAPSTAND_ROW, group: LAYER_FINDS },
   { mark: MAPMARK_FLAG, small: MAPPIECE_FLAG_20, big: MAPPIECE_NONE, sizes: REACH | WHOLE, stand: MAPSTAND_TILE, group: 0 },
   {
     mark: MAPMARK_LANDMARK_Q, small: MAPPIECE_LANDMARK_Q_20, big: MAPPIECE_LANDMARK_Q_40, sizes: EVERY, stand: MAPSTAND_TILE, group: 0,

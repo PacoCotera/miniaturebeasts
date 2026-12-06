@@ -8,7 +8,7 @@ import {
   MAPMARK_ROWS, MAPMARK_FLAG, MAPMARK_LANDMARK_Q, MAPMARK_LANDMARK_FOUND, MAPMARK_GATE, MAPMARK_POD, MAPMARK_SKULL, MAPMARK_CLEAR,
   MAPMARK_LOIKA_SEEN, MAPMARK_LOIKA_EARLIER, MAPMARK_BED, MAPMARK_TRACKS, MAPMARK_TRODDEN, MAPTROD_STEP, MAPTROD_STEP_CLOSE,
   MAPMARK_BED_PIP, MAPMARK_KEEPS, MAPSTAND_SIDE, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_NONE, MAPPIECE_KIND_MINI, MAP_SIZE_CLOSE,
-  MAPMARK_KINDS, MAPSTAND_KINDS, SIGN_TRACKS,
+  MAPMARK_KINDS, MAPSTAND_KINDS, MAPMARK_BEAT, MAPMARK_BOLT, SIGN_BEAT, SIGN_BOLT, SIGN_TRACKS, SIGN_OLD,
 } from '../data/map.mjs';
 import { SP_N } from '../data/species.mjs';
 import { CREATURE_ROW_N, CREATURE_ROW_MINI, CREATURE_MINI_SIZE } from '../data/creatures.mjs';
@@ -27,18 +27,19 @@ const SIDE_HALVES = [[1, 0], [1, 2], [0, 1], [2, 1]];   // the middle of each si
 // the page has not loaded the creature art.
 const scene = { view: null, art: null, game: null, map: null, sides: null, win: null, size: 0, creature: null, fade: null, signs: null };
 // Where the mark being asked about stands: a tile of its place, or a side; and the mini a kind's mark draws.
-const spot = { x: 0, y: 0, mini: 0 };
+const spot = { x: 0, y: 0, mini: 0, faded: 0 };   // faded: 1 for a sign the sweep read a turn ago
 const row_used = new Uint8Array(MAPFILE_CELLS);   // by place: the pieces of its mark row already stood; the next stands beside them
 const kinds_used = new Uint8Array(MAPFILE_CELLS); // by place: the minis of its row of kinds already stood
 
-// A piece of the map art with its top left on (x, y), clipped to the view.
-export function mark_blit(view, art, which, x, y) {
+// A piece of the map art with its top left on (x, y), clipped to the view; through the set's `fade` table when one is given.
+export function mark_blit(view, art, which, x, y, fade = null) {
   const width = art.widths[which];
   const height = art.heights[which];
   const pixels = art.pixels[which];
   for (let j = Math.max(0, -y); j < Math.min(height, VIEW_H - y); j++) {
     for (let i = Math.max(0, -x); i < Math.min(width, VIEW_W - x); i++) {
-      if (pixels[j * width + i] !== MAPMARK_CLEAR) view[(y + j) * VIEW_W + x + i] = pixels[j * width + i];
+      const colour = pixels[j * width + i];
+      if (colour !== MAPMARK_CLEAR) view[(y + j) * VIEW_W + x + i] = fade === null ? colour : fade[colour];
     }
   }
 }
@@ -77,6 +78,14 @@ ASKS[MAPMARK_POD] = {
 
 ASKS[MAPMARK_SKULL] = { count: () => 1, there: (cell) => strike_skull_at(scene.game.strike, cell) };
 ASKS[MAPMARK_TRACKS] = { count: () => 1, there: (cell) => (scene.signs[cell] & SIGN_TRACKS) !== 0 ? 1 : 0 };
+// A slow beat and a charged stone stand in the place's mark row, faded when the sweep that read them was a turn ago.
+function sign_there(cell, sign) {
+  if ((scene.signs[cell] & sign) === 0) return 0;
+  spot.faded = (scene.signs[cell] & SIGN_OLD) !== 0 ? 1 : 0;
+  return 1;
+}
+ASKS[MAPMARK_BEAT] = { count: () => 1, there: (cell) => sign_there(cell, SIGN_BEAT) };
+ASKS[MAPMARK_BOLT] = { count: () => 1, there: (cell) => sign_there(cell, SIGN_BOLT) };
 // The tile Loika `id` was last seen on is where her mark stands; 0 when the tile is gone (she was seen not to be there), so no mark.
 function sighting_spot(id) {
   const tile = known_sighting_tile(scene.game, id);
@@ -192,7 +201,8 @@ function mini_blit(x, y) {
 function row_blit(piece, cell, left, top) {
   const art = scene.art;
   const x = left + MAPROW_INSET + row_used[cell] * art.widths[piece];
-  mark_blit(scene.view, art, piece, x, top + MAPFILE_TILES_H * scene.win.scale - MAPROW_INSET - art.heights[piece]);
+  const y = top + MAPFILE_TILES_H * scene.win.scale - MAPROW_INSET - art.heights[piece];
+  mark_blit(scene.view, art, piece, x, y, spot.faded === 1 ? scene.fade : null);
   row_used[cell] += 1;
 }
 
@@ -213,6 +223,7 @@ function row_draw(row, cell, left, top) {
   const ask = ASKS[row.mark];
   const instances = ask.count(cell);
   for (let k = 0; k < instances; k++) {
+    spot.faded = 0;
     if (ask.there(cell, k) === 0) continue;
     if (row.stand === MAPSTAND_ROW) { row_blit(piece, cell, left, top); continue; }
     if (row.stand === MAPSTAND_KINDS) { kinds_blit(cell, left, top); continue; }

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { GAP_NONE, GAP_IN, GAP_BEHIND } from '../data/weather.mjs';
 import { PHASE_START, PHASE_MAP } from '../data/expedition.mjs';
 import {
-  AHEAD_NONE, AHEAD_LAND, AHEAD_FOG, AHEAD_SHORE, AHEAD_HIGH_CLIFFS, AHEAD_MORE_LAND, SIDE_OPEN, SIDE_SCREE, SIDE_BANK, SIGN_POD,
+  AHEAD_NONE, AHEAD_LAND, AHEAD_FOG, AHEAD_SHORE, AHEAD_HIGH_CLIFFS, AHEAD_MORE_LAND, SIDE_OPEN, SIDE_SCREE, SIDE_BANK, SIGN_BEAT, SIGN_POD, SIGN_BOLT,
   SIGN_TRACKS,
 } from '../data/map.mjs';
 import { status_new } from '../rules/status.mjs';
@@ -57,6 +57,19 @@ test('the reach view says the side kind, the signs and the names, in the referen
     'The Weir · tracks · Ahead: Hollow Oak · pod found, tracks', 'The Weir · tracks · Ahead: Hollow Oak', 'The Weir · tracks',
     'The Weir · Ahead: Hollow Oak · pod found, tracks', 'Ahead: Hollow Oak · pod found, tracks', 'The Weir',
   ]);
+});
+
+test('a slow beat is said first and a charged stone last, in the reference\'s order of signs', () => {
+  const st = status_new();
+  st.phase = PHASE_MAP;
+  st.ahead = AHEAD_LAND;
+  st.ahead_signs = SIGN_BEAT | SIGN_POD | SIGN_TRACKS | SIGN_BOLT;
+  st.here_signs = SIGN_BOLT;
+  st.here_name = 'The Weir';
+  st.ahead_name = 'Oak';
+  assert.equal(lines_middle(st, 'rock')[0], 'The Weir · bolt · Ahead: Oak · slow beat, pod found, tracks, bolt');
+  st.ahead_signs = SIGN_BEAT | SIGN_BOLT;
+  assert.equal(lines_middle(st, 'rock')[0], 'The Weir · bolt · Ahead: Oak · slow beat, bolt');
 });
 
 test('off the land and on the border ring the line says shore, high cliffs or more land', () => {

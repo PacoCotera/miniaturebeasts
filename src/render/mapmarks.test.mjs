@@ -17,11 +17,13 @@ import {
   MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SIZE_CLOSE, MAPPIECES, MAPPIECE_FLAG_20, MAPPIECE_LANDMARK_Q_20, MAPPIECE_LANDMARK_Q_40,
   MAPPIECE_LANDMARK_FOUND_20, MAPPIECE_LANDMARK_FOUND_40, MAPPIECE_GATE_20, MAPPIECE_GATE_40, MAPPIECE_POD_20, MAPPIECE_SKULL_20,
   MAPMARK_ROWS, MAPMARK_SKULL, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_LOIKA_SEEN_20, MAPPIECE_LOIKA_SEEN_40, MAPPIECE_TRACKS_20,
-  MAPPIECE_TRODDEN_20, MAPPIECE_TRODDEN_40, MAP_SHOW, LAYER_MIBIS, LAYER_FINDS, LAYER_TRAIL,
+  MAPPIECE_TRODDEN_20, MAPPIECE_TRODDEN_40, MAP_SHOW, LAYER_MIBIS, LAYER_FINDS, LAYER_TRAIL, MAPPIECE_BEAT_20, MAPPIECE_BOLT_20,
+  MAPPIECE_BEAT_40, MAPPIECE_BOLT_40, SWEEP_ALL, SWEEP_BOLT,
 } from '../data/map.mjs';
 import { strike_skull_set } from '../state/strike.mjs';
 
-const SIDE_SIZE = [20, 20, 40, 20, 40, 20, 40, 20, 20, 20, 20, 20, 40, 20, 20, 40];      // each piece's side, by code
+// each piece's side, by code: the first sixteen, then 20 for those no test here draws, then the beat and the charge at 20 and 40
+const SIDE_SIZE = [20, 20, 40, 20, 40, 20, 40, 20, 20, 20, 20, 20, 40, 20, 20, 40, ...new Array(31).fill(20), 20, 40, 20, 40];
 const colour_of = (piece) => 100 + piece;                            // a piece's pixels are all this colour
 const mapart = {
   widths: Int32Array.from(SIDE_SIZE), heights: Int32Array.from(SIDE_SIZE),
@@ -234,10 +236,52 @@ test('tracks stand in the mark row beside the skull, at the reach only, and only
   assert.equal(count(draw(game, MAP_SIZE_REACH), tracks), 0, 'every kind is known');
 });
 
+test('a slow beat and a charged stone stand in the mark row after the skull, at the reach and the close size, never at the whole land', () => {
+  const game = game_make();
+  const beat = colour_of(MAPPIECE_BEAT_20);
+  const bolt = colour_of(MAPPIECE_BOLT_20);
+  game_sweep_put(game, FLAG, 1 << 3, SWEEP_ALL, 0);
+  strike_skull_set(game.strike, FLAG);
+  const top = TOP + place_height(MAP_SIZE_REACH) - MAPROW_INSET - 20;
+  const view = draw(game, MAP_SIZE_REACH);
+  assert.equal(at(view, LEFT + MAPROW_INSET + 20, top), beat, 'the beat after the skull, before the tracks');
+  assert.equal(at(view, LEFT + MAPROW_INSET + 60, top), bolt, 'the charge after the tracks');
+  assert.deepEqual([count(view, beat), count(view, bolt)], [400, 400]);
+  assert.deepEqual([count(draw(game, MAP_SIZE_WHOLE), beat), count(draw(game, MAP_SIZE_WHOLE), bolt)], [0, 0]);
+  const close = draw(game, MAP_SIZE_CLOSE);
+  assert.deepEqual([count(close, colour_of(MAPPIECE_BEAT_40)), count(close, colour_of(MAPPIECE_BOLT_40))], [1600, 1600]);
+});
+
+test('a beat or a charge read a turn ago is drawn through the set\'s fade table, and a charge of two turns ago not at all', () => {
+  const game = game_make();
+  const faded = { ...loaded, art: { creature_rows: [], creature_minis: [] }, set: { fade: new Uint8Array(256).map((_, colour) => 255 - colour) } };
+  const draw_faded = () => {
+    const view = new Uint8Array(VIEW_W * VIEW_H);
+    mapmarks_draw(view, faded, game, { x: LEFT, y: TOP, scale: SCALE[MAP_SIZE_REACH], col: FLAG % 16, row: (FLAG / 16) | 0, cols: 2, rows: 1 },
+      { size: MAP_SIZE_REACH, layers: MAP_SHOW[0] });
+    return view;
+  };
+  game_sweep_put(game, FLAG, 0, SWEEP_BOLT, 5);
+  game.days = 5;
+  assert.equal(count(draw_faded(), colour_of(MAPPIECE_BOLT_20)), 400, 'this turn: its own colours');
+  game.days = 6;
+  assert.equal(count(draw_faded(), colour_of(MAPPIECE_BOLT_20)), 0);
+  assert.equal(count(draw_faded(), 255 - colour_of(MAPPIECE_BOLT_20)), 400, 'a turn ago: through the table');
+  game.days = 7;
+  assert.equal(count(draw_faded(), 255 - colour_of(MAPPIECE_BOLT_20)), 0, 'two turns ago');
+});
+
+test('the beat and the charge are finds: only the Finds state and All marks draw them', () => {
+  const game = game_make();
+  game_sweep_put(game, FLAG, 0, SWEEP_ALL, 0);
+  const drawn = (layers) => [MAPPIECE_BEAT_20, MAPPIECE_BOLT_20].map((piece) => count(draw(game, MAP_SIZE_REACH, layers), colour_of(piece)) / 400);
+  assert.deepEqual(MAP_SHOW.map(drawn), [[1, 1], [0, 0], [1, 1], [0, 0], [0, 0]]);
+});
+
 test('every row of the marks\' table has a group that is 0 or one bit of the layers', () => {
   const bits = [LAYER_MIBIS, LAYER_FINDS, LAYER_TRAIL];
   for (const row of MAPMARK_ROWS) assert.ok(row.group === 0 || bits.includes(row.group), 'mark ' + row.mark);
-  assert.deepEqual(MAPMARK_ROWS.map((row) => row.group).filter((group) => group !== 0).sort(), [1, 1, 1, 1, 1, 1, 1, 2, 4]);
+  assert.deepEqual(MAPMARK_ROWS.map((row) => row.group).filter((group) => group !== 0).sort(), [1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 4]);
 });
 
 test('a state draws no row of the groups it leaves off and every row of group 0, counted on a fixed record', () => {

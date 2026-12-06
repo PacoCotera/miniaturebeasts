@@ -23,6 +23,8 @@ export const WORD_MAP_HIGH_CLIFFS = 'high cliffs';
 export const WORD_MAP_SHORE = 'shore';
 export const WORD_SIGN_POD = 'pod found';                // the signs the reach view names, in the reference's SIGN_NAME
 export const WORD_SIGN_TRACKS = 'tracks';
+export const WORD_SIGN_BEAT = 'slow beat';
+export const WORD_SIGN_BOLT = 'bolt';
 export const WORD_TEACH_END = '← End · your finds go in a crate';   // the reference's FIRST_TEXT.teach.endHere
 export const WORD_TEACH_GO ='Press ✓ to go into this place';   // the reference's FIRST_TEXT.teach.go
 
