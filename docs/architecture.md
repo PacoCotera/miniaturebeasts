@@ -47,6 +47,36 @@ The replay checks of `parity/` play the same path without the page: `rules/press
 - **The land.** `baked/land/<version>/seeds/<seed>/` holds a seed's realm and its places (`places/<cell>.bin`, `docs/place-format-3.md`); the version in force is `SET_LAND_VERSION` of `data/sets.mjs`. The page fetches a place when a walk comes near it (`main-land.mjs` asks `store/land.mjs` which are wanted); `store/set.mjs` makes them into what the rules read. The land itself is made by `land/` and baked by `tools/`; the game only reads the result.
 - **Words.** Every sentence the player reads is a table in `data/` (the `*words.mjs` files), never a literal in a rule.
 
-## How the layers are kept honest
+A turn of the world is not a clock: it runs inside the press that spends the light (`act_turn` of `rules/act-turn.mjs`, called from `rules/press.mjs`, runs the turn's files, `rules/turn*.mjs`), so a replay and the page see the same turns.
 
-`tools/check-all.sh` runs the layer table (`check-imports`), import cycles and fan-in (`check-structure`), page reads (`check-browser`), sizes and complexity (`check-sizes`, `check-maint`), the RAM budget, rules without tests and line coverage. What each measures and its floor are in `docs/maintainability.md`; the names rule is `docs/names.md`.
+## Save versions
+
+`SAVE_FORMAT` of `data/save-limits.mjs` is the version of the rewrite's own save (38 today). A change to the record raises it and brings, in the same commit, a step in `store/save/migrate.mjs`, a `migrate-<n>.test.mjs` beside it and a frozen record, the bytes of the version before in `parity/fixtures/saves/<format>.bin`. `store/save/frozen.test.mjs` fails when a format has none, so an old save always loads.
+
+## The Companion and the Station
+
+The Companion is everything in `src/` outside `land/` and `platform/`'s adapter of the Station's files: the game on the device. The Station is the other half of the page (the dock, the Caddy, the tabs; the reference's own files, staged by `tools/stage-station.sh`) and is not ported. `land/` is the one piece of the Station's reference code the rewrite carries: the land maker, run by the bakers in `tools/` and checked against the reference by bits (`tools/land/`); the game reads only what it baked.
+
+## The checks
+
+One line each; `tools/check-all.sh` runs them and fails the gate when any of them fails.
+
+- `check-imports`: a file imports a layer not on its row of the table above.
+- `check-structure`: an import cycle, a file read by more than 50 others, a fan-in score below its floor, more duplicated lines than the floor.
+- `check-browser`: a read of the page outside `platform/` above its count.
+- `check-sizes`, `check-maint`: a new function over the size, complexity or parameter limits, a name or a comment line over its rule; floors in `tools/sizes-floor.json` and `tools/maint-floor.json`.
+- `check-cuts`: a function cut in pieces only to pass a limit (a one-caller function, a bag of parameters), per layer, floors in `tools/cuts-floor.json`.
+- `budget`: RAM above `tools/budget-floor.json`; `check-rules-tests`: a rule file with no test; `check-leftovers`: code left after it stopped being needed (a function nothing calls, a re-export-only file).
+- `check-coverage`: a layer's line coverage under `tools/coverage-floor.json`, or the nightly result over 36 hours old.
+- `art-pack --check` and `check-assets`: a pack that is not what its sources make, byte for byte; a source with no manifest row or no sign.
+- `check-words-parity` and `check-screens`: the reference's own words, type and sound checks find a difference; which screen is up is asked outside `main-screen.mjs`.
+- `unit`: any `*.test.mjs` fails. `check-creatures`, `check-teach` and `parity/run-all`: the replays against the reference rise above their baselines.
+- `save-pack-test` and `save-frozen-test`: a real save does not convert; a frozen format does not load.
+
+The floors and what each measures are in `docs/maintainability.md`; the names rule is `docs/names.md`.
+
+## What the port to C keeps
+
+Kept: `data`, `state`, `rules`, `store`, whose functions take and return whole numbers and plain records; `cport/` translates them to C and `cport/REPORT.md` says how far it goes. The record is a struct of fixed arrays. The packs and the save bytes are read as they are.
+
+Not kept: `convert/` (a browser-only step), `land/` (made at build time; only its baked files go to the device), `lvgl/` (the binding is replaced by LVGL's own C calls), `platform/` (the device's drivers replace it) and the `main*.mjs` files that wire the page.
