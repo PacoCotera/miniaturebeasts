@@ -5,7 +5,7 @@
   {
    "name": "sound/table",
    "file": "src/data/effects.mjs",
-   "sha256": "8daf8c1c246b582ce4bdce2e401703b22added818455fa99fdd7e6d54f7d08d8",
+   "sha256": "5beafd0f67ded6cd71c0be1668053d22b63f5a6bd6bbd6996202cc6a500b10f7",
    "origin": "game",
    "path": "prototypes/exploration/src/sound/blips.mjs",
    "made": "typed",
@@ -82,7 +82,7 @@
   {
    "name": "words/end-words",
    "file": "src/data/end-words.mjs",
-   "sha256": "724adc1720e255196171682379337c627b9df6715c8412fd341b330ef2d1bcb7",
+   "sha256": "9addecb0d19977748c7fd25b977f6c4034c741c2466aeb12ef954a0528e6b404",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",
@@ -96,7 +96,7 @@
   {
    "name": "words/habit-words",
    "file": "src/data/habit-words.mjs",
-   "sha256": "d3193c4fb405ffed746aefd1b5a365ee3499a6c97306787f5351ad099f5a537a",
+   "sha256": "ff5f1bce632c9b970999c6055030ac6cfae09ed9e6255bfe3fa3b1ad7975b904",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",
@@ -127,7 +127,7 @@
   {
    "name": "words/loika-names",
    "file": "src/data/loika-names.mjs",
-   "sha256": "5ce765be4c2bc77f0c5fc4ea6bb5ed8356137605b57180dd31e479ea020caa89",
+   "sha256": "93f69ae1c03b85ab7a5838f3e51d68385848aa81933abf1253596f1010fb8026",
    "origin": "game",
    "path": "prototypes/exploration/src/gen7/haunts.mjs",
    "made": "typed",
@@ -166,7 +166,7 @@
   {
    "name": "words/pieces-words",
    "file": "src/data/pieces-words.mjs",
-   "sha256": "e54547809580aac1e311c1674623a593d0c2aa596db28e77145a418b36b610c5",
+   "sha256": "f1016ef55d2962454252f58e6241becebad629513cff17ee19b671884d7273cf",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",
@@ -286,7 +286,7 @@
   {
    "name": "type/ref-type",
    "file": "src/data/ref-type.mjs",
-   "sha256": "c87a5c28b5f6168106eb119b8a148b1b469a2b45be672632632f3524f56d9016",
+   "sha256": "e18fa031ced254715be1a21aff89696e522aa4a6b1bc1b555a9a7394274c018b",
    "origin": "ours",
    "given_by": "b4ae88f4e (Paco Cotera, 2026-10-05), the commit of the reference that first holds the 5x7 glyph table; no outside font is named",
    "path": "prototypes/exploration/src/render/font.mjs",
