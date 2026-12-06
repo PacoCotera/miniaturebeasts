@@ -98,7 +98,7 @@ export const MAPSTAND_KINDS = 3;             // the minis of the kinds seen, in 
 // 3), and at the close size.
 export const MAPTROD_STEP = [0, 12, 6, 4];
 export const MAPTROD_STEP_CLOSE = 3;
-export const MAPROW_INSET = 4;               // the mark row's pieces stand this far in from the place's left and bottom edges: the cursor's 2 px frame and 2 clear, as the page's flag clears it
+export const MAPROW_INSET = 4;               // the mark row stands this far in from the place's left and bottom edges: clear of the cursor's frame
 // The layer groups (docs/map.md) and the states Call's hold steps through, each the bits of the groups it shows. A row with group
 // 0 is never switched: the skull is a danger, the gates, the landmarks and the flag are the land he has learned. The storm, him and what he
 // set himself (the cursor, the card, the target, his own marks) are not rows of this table and stand on top of every state.
