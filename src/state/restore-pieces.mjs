@@ -13,6 +13,7 @@ import {
   piece_fresh_load, piece_tuft_load, piece_warm_add,
 } from './pieces.mjs';
 import { fruit_set_next } from './fruit.mjs';
+import { far_has_id, far_ch, far_ch_set, far_hold } from './far.mjs';
 
 // The place in the level's list of the piece the entry names, or -1.
 function entry_place(lv, pieces, kind, number) {
@@ -56,8 +57,22 @@ function load_tufts(rec, game, world) {
   }
 }
 
-// rec into game, over the places of world. The fresh marks come first: an entry may name one.
+// The charge of a stone in a place the game does not hold moves from its entry into the far-place record, which the storm's turn reads and
+// writes there (state/far.mjs); the entry keeps what else it holds. What the record kept itself is the later word and stays.
+function load_far(rec, game, world) {
+  game.far.ch.set(rec.fp_ch);
+  game.far.cup.set(rec.fp_cup);
+  for (let i = 0; i < rec.pc_count; i++) {
+    if (rec.pc_kind[i] !== PK_STONE || rec.pc_ch[i] < 0 || world_slot(world, rec.pc_cell[i]) >= 0 || !far_has_id(rec.pc_n[i])) continue;
+    if (far_ch(game.far, rec.pc_cell[i], rec.pc_n[i]) < 0) far_ch_set(game.far, rec.pc_cell[i], rec.pc_n[i], rec.pc_ch[i]);
+    rec.pc_ch[i] = -1;
+  }
+}
+
+// rec into game, over the places of world. The fresh marks come first: an entry may name one. A held place then takes what the far-place
+// record kept for it, after its own entries, as it is the later word.
 export function load_pieces(rec, game, world) {
+  load_far(rec, game, world);
   load_fresh(rec, game, world);
   for (let i = 0; i < rec.pc_count; i++) {
     const cell = world_slot(world, rec.pc_cell[i]);
@@ -66,6 +81,7 @@ export function load_pieces(rec, game, world) {
     const feature = entry_place(world.lv[cell], pieces, rec.pc_kind[i], rec.pc_n[i]);
     if (feature >= 0) load_entry(rec, i, pieces, feature);
   }
+  for (let k = 0; k < world.count; k++) far_hold(game.far, world.cell[k], world.lv[world.cell[k]], game.place[world.cell[k]].piece);
   load_tufts(rec, game, world);
   for (let i = 0; i < rec.wm_count; i++) {
     const cell = world_slot(world, rec.wm_cell[i]);
@@ -89,11 +105,21 @@ function pc_copy(rec, to, from) {
   rec.pc_read[to] = rec.pc_read[from];
 }
 
+// Has entry i nothing left to say (its charge moved to the far-place record and no other field was ever set)?
+function entry_empty(rec, i) {
+  return rec.pc_ch[i] < 0 && rec.pc_wt[i] < 0 && rec.pc_ws[i] < 0 && rec.pc_wseen[i] < 0 && rec.pc_full[i] < 0 && rec.pc_at[i] < 0 &&
+    rec.pc_took[i] === 0 && rec.pc_read[i] < 0;
+}
+
 // The entries of the places the game does not hold stay; the ones of the places it holds are made again from the game.
 // Each returns how many it kept.
 function pc_keep(rec, world) {
   let kept = 0;
-  for (let i = 0; i < rec.pc_count; i++) if (world_slot(world, rec.pc_cell[i]) < 0) { pc_copy(rec, kept, i); kept += 1; }
+  for (let i = 0; i < rec.pc_count; i++) {
+    if (world_slot(world, rec.pc_cell[i]) >= 0 || entry_empty(rec, i)) continue;
+    pc_copy(rec, kept, i);
+    kept += 1;
+  }
   return kept;
 }
 
@@ -244,6 +270,8 @@ function clear_lists(rec) {
 
 // game into rec, in place.
 export function write_pieces(rec, game, world) {
+  rec.fp_ch.set(game.far.ch);
+  rec.fp_cup.set(game.far.cup);
   keep_others(rec, world);
   for (let k = 0; k < world.count; k++) {
     write_place_entries(rec, game, world, world.cell[k]);

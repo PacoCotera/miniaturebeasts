@@ -18,6 +18,7 @@ import { book_new } from './book.mjs';
 import { her_new } from './her.mjs';
 import { lead_new } from './lead.mjs';
 import { weather_new, weather_trail_add } from './weather.mjs';
+import { far_new } from './far.mjs';
 import { strike_new } from './strike.mjs';
 import { rest_new } from './rest.mjs';
 import { roster_new } from './roster.mjs';
@@ -39,6 +40,7 @@ function parts_new() {
     her: her_new(),
     report: report_new(),         // what the sealed screen says of the expedition that ended
     weather: weather_new(),       // the storm band and the fog bank (state/weather.mjs holds its writers)
+    far: far_new(),               // what the storm did to the stones and cups of the places not held (state/far.mjs holds its writers)
     strike: strike_new(),         // the stray and the warned strikes, the hits (state/strike.mjs holds its writers)
     rest: rest_new(),             // the rest at camp, run-time only (state/rest.mjs holds its writers)
     roster: roster_new(),        // the realm's creatures, which cell each is in (state/roster.mjs holds its writers)

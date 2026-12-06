@@ -347,6 +347,12 @@ function migrate_33_to_34(rec) {
   rec.format = 34;
 }
 
+// Format 34 to 35 (the far-place record): a record of 34 kept no charge and no filled cups for a place not held, so the reader's start values
+// stand. The charge a record of 34 kept for such a stone is in its piece entries (pc_*), which the game's load moves into the far-place record.
+function migrate_34_to_35(rec) {
+  rec.format = 35;
+}
+
 // The fields of a text older than 16 that the migration reads, lifted out of the text into `old` before it is read into the record: some
 // have the name of a field that now holds something else (`found`), the others are no longer in the record. Refuses what the old codec
 // refused: a key that is not text, a cell off the map, a number that is not whole, a list longer than its room.
@@ -444,6 +450,7 @@ const STEPS = [
   [32, migrate_31_to_32],   // no Probe is broken
   [33, migrate_32_to_33],   // the last turn said no storm
   [34, migrate_33_to_34],   // the Loikas named and the pods waiting have room for all; no place was raining at his last action
+  [35, migrate_34_to_35],   // no place not held keeps a charge or filled cups of the storm
 ];
 
 export function migrate_up(format, rec, old) {

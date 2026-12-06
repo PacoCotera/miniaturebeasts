@@ -3,6 +3,7 @@
 import { POD_MAX, WORLD_POD_MAX } from '../../data/hold.mjs';
 import { WD_N } from '../../data/weather.mjs';
 import { PIECE_SAVE_MAX, FRESH_SAVE_MAX, TUFT_SAVE_MAX, WARM_MAX } from '../../data/pieces.mjs';
+import { FAR_CH_BYTES, FAR_CUP_BYTES } from '../../data/far.mjs';
 import { MAP_CELLS } from '../../data/save-limits.mjs';
 
 // Added in format 7 (a record of format 6 reads them at their start values: no band, no bank, nothing marked, no anchor): the
@@ -65,6 +66,16 @@ export function pieces_new() {
     wm_count: 0,
     wm_cell: new Int16Array(WARM_MAX),
     wm_id: new Int32Array(WARM_MAX),
+  };
+}
+
+// Added in format 35 (a record of format 34 reads them at their start values: nothing kept for a place not held): what the storm did to the
+// stones and cups of the places the game does not hold (state/far.mjs). fp_ch is a nibble a stone by cell and number (0 none, else the
+// charge plus one), fp_cup a bit a cell (the storm filled the cups).
+export function far_rec_new() {
+  return {
+    fp_ch: new Uint8Array(FAR_CH_BYTES),
+    fp_cup: new Uint8Array(FAR_CUP_BYTES),
   };
 }
 
