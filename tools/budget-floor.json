@@ -1,5 +1,5 @@
 {
- "total": 2252184,
+ "total": 2253464,
  "rows": {
   "a place's facts x 321": 584220,
   "the cover picture": 240424,
@@ -10,11 +10,11 @@
   "render/decals-small.mjs Uint8Array(FULL_MAX)": 131072,
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 46350,
+  "the game record, without its places": 47630,
   "a level x 3": 32499,
   "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600
  },
- "internal": 173208,
+ "internal": 174488,
  "raises": [
   {
    "before": 2496710,
@@ -372,6 +372,17 @@
    ],
    "why": "format 32: wx_last_storm, where the last turn said the storm was (the reference's map.lastStorm), one Int32 in the weather record: 4 bytes, internal",
    "commit": "df6627e0"
+  },
+  {
+   "before": 2252184,
+   "after": 2253464,
+   "rows": [
+    "the total: 2252184 -> 2253464",
+    "the internal rows: 173208 -> 174488",
+    "the game record, without its places: 46350 -> 47630"
+   ],
+   "why": "format 34 (rewrite-save-fields-1): the Loikas named have room for every id, met_id 16 -> 320 Int16 (+608 bytes: a save names up to 49 and the realm has 276 Loikas, so no name is ever cut), the pods waiting for their first visit 8 -> 64 rows of 12 bytes in the dock (+672: an old save holds 28), and one byte a place for whether it rained at his last action (rain_on, 321 bytes in a place's facts): the reference keeps all three without a limit",
+   "commit": "c0a3a2ea"
   }
  ]
 }
