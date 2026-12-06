@@ -29,4 +29,5 @@ jobs:
           node-version: 22
       - name: Gate (tools/check-all.sh)
         env:
-          CHECK_ALL_NO_LOCK: "1"   # the runner's user cannot create the host's shared slot files in /tmp        run: sh tools/check-all.sh
+          CHECK_ALL_NO_LOCK: "1"   # the runner's user cannot create the host's shared slot files in /tmp
+        run: sh tools/check-all.sh
