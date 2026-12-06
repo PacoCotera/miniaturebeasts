@@ -290,8 +290,8 @@ function stir_anchor(game, level, i, rt) {
   return place.cr_gone[i] !== 0 ? place.cr_go_tile[i] : routine_spot(game, level, level.cw, i, rt);
 }
 
-// The creature's turn, and then the small step it may take if it did not move: a kind that keeps no routine keeps the tile it stood on, and a
-// Loika keeps her routine's.
+// The creature's turn, and then the small step it may take if it did not move: a kind that keeps no routine
+// keeps the tile it stood on, and a Loika keeps the tile her routine or her bolt gives her.
 function creature_turn(game, level, i, rt, step) {
   const place = game_here(game);
   const from = place.cr_y[i] * TILE_KEY + place.cr_x[i];
