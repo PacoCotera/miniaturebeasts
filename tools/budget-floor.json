@@ -1,5 +1,5 @@
 {
- "total": 2256067,
+ "total": 2256387,
  "rows": {
   "a place's facts x 321": 584220,
   "the cover picture": 240424,
@@ -10,11 +10,11 @@
   "render/decals-small.mjs Uint8Array(FULL_MAX)": 131072,
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 50230,
+  "the game record, without its places": 50550,
   "a level x 3": 32499,
   "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600
  },
- "internal": 177091,
+ "internal": 177411,
  "raises": [
   {
    "before": 2496710,
@@ -415,6 +415,17 @@
    ],
    "why": "rewrite-minis-2: the tile a Loika was last seen on, kept when she leaves it (last_tile, an Int16 a Loika id, 320 x 2 = 640 bytes), and the Loika the goal follows (her.follow, a number in the game record); save format 36",
    "commit": "17fb0182"
+  },
+  {
+   "before": 2256067,
+   "after": 2256387,
+   "rows": [
+    "the total: 2256067 -> 2256387",
+    "the internal rows: 177091 -> 177411",
+    "the game record, without its places: 50230 -> 50550"
+   ],
+   "why": "rewrite-coat-read-2: looks per Loika, 320 B (ID_MAX x 1 byte) in the game record: whether each named Loika shows the saddle, kept once asked as the reference's S.looks is (plan job 2, format 37)",
+   "commit": "1bba64ee"
   }
  ]
 }
