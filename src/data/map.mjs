@@ -61,9 +61,18 @@ export const SIDE_CODE_MORE_LAND = 1;
 export const SIDE_CODE_SCREE = 7;
 export const SIDE_CODE_BANK = 8;
 
+// What the Probe's sweep reads in a place besides its tracks, a bit each, as the game keeps it (place.signs): a pod not found yet (the
+// reference's `b`, the slow beat) and a stone holding a storm charge (`k`).
+export const SWEEP_BEAT = 1;
+export const SWEEP_BOLT = 2;
+export const SWEEP_ALL = SWEEP_BEAT | SWEEP_BOLT;
+
 // The signs of a cell the reach view names, in the reference's SIGN_ORDER (a bit each: the order of the bits is the order said).
-export const SIGN_POD = 1;
-export const SIGN_TRACKS = 2;
+export const SIGN_BEAT = 1;
+export const SIGN_POD = 2;
+export const SIGN_TRACKS = 4;
+export const SIGN_BOLT = 8;
+export const SIGN_OLD = 16;        // not a sign: the sweep that read the cell's signs was a turn ago, so the marks are drawn faded
 
 // The sizes the land is shown at (the screen that holds the choice is ui/map.mjs): the reach, the largest level of map.bin that fits
 // the square of places the Probe reaches, and the whole land at one pixel a tile; and the close size, look around (render/peek.mjs).

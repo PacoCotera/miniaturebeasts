@@ -367,6 +367,12 @@ function migrate_36_to_37(rec) {
   rec.format = 37;
 }
 
+// Format 37 to 38 (the sweep's slow beat and charged stone): a record of 37 read no beat or charge, so no place has either until the
+// Probe's next sweep of it reads them.
+function migrate_37_to_38(rec) {
+  rec.format = 38;
+}
+
 // The fields of a text older than 16 that the migration reads, lifted out of the text into `old` before it is read into the record: some
 // have the name of a field that now holds something else (`found`), the others are no longer in the record. Refuses what the old codec
 // refused: a key that is not text, a cell off the map, a number that is not whole, a list longer than its room.
@@ -467,6 +473,7 @@ const STEPS = [
   [35, migrate_34_to_35],   // no place not held keeps a charge or filled cups of the storm
   [36, migrate_35_to_36],   // a sighting keeps its tile beside the map's mark; the goal follows no Loika
   [37, migrate_36_to_37],   // no Loika's saddle has been asked yet
+  [38, migrate_37_to_38],   // no place has a beat or a charge read yet
 ];
 
 export function migrate_up(format, rec, old) {

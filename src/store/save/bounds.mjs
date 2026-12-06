@@ -13,6 +13,7 @@ import { WORD_LAND_NAME } from '../../data/words.mjs';
 import { MAP_CELLS, FRUIT_MAX } from '../../data/save-limits.mjs';
 import { FEAT_MAX, PLACE_MAX_H } from '../../data/walk.mjs';
 import { SP_N } from '../../data/species.mjs';
+import { SWEEP_ALL } from '../../data/map.mjs';
 import { TILE_KEY } from '../../data/creatures.mjs';
 
 const TRACKS_ALL = 2 ** SP_N - 1;   // one bit a kind number: the tracks read in a place, and the kinds seen in it
@@ -48,7 +49,7 @@ const CODES = [
   ['night_calm_win', CW_STATE | CW_CAME, 0],
   ['looks', LOOKS_SADDLE, 0],
   ['seen_cell', MAP_CELLS - 1, 0], ['keep_cell', MAP_CELLS - 1, 0], ['target_cell', MAP_CELLS - 1, 0],
-  ['target_who', ID_MAX - 1, 0], ['pl_tracks', TRACKS_ALL, 0], ['pl_kinds', TRACKS_ALL, 0],
+  ['target_who', ID_MAX - 1, 0], ['pl_tracks', TRACKS_ALL, 0], ['pl_signs', SWEEP_ALL, 0],['pl_kinds', TRACKS_ALL, 0],
   ['pl_fruit', FEAT_MAX + FRUIT_MAX, 0],
   ['seen_tile', PLACE_MAX_H * 256 - 1, 0], ['last_tile', PLACE_MAX_H * 256 - 1, 0], ['her_follow', ID_MAX - 1, 0],
   ['lc_gone_tile', PLACE_MAX_H * TILE_KEY - 1, 'lc_count'],

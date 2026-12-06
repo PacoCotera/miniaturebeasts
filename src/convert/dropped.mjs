@@ -144,9 +144,9 @@ export const DROPPED = [
     + 'are dropped, step 6'],
 
   // The region's map and the places' own state.
-  // A sign's tracks and their turn are carried (format 22). Counted: the rest of a sign.
+  // A sign's tracks and their turn are carried (format 22), its slow beat and storm charge too (format 38). Counted: the rest of a sign.
   ['regions[].map.signs', 11,
-    'the rest of a place\'s first-sight sign (the slow beat, the storm charge, the deep read, the pod and the gate): step 11'],
+    'the rest of a place\'s first-sight sign (the deep read, the pod and the gate): step 11'],
   ['regions[].map.signs{}.tr (a kind the rewrite has no number for)', 5, 'tracks of a kind past the rewrite\'s twenty'],
   ['regions[].map.signs{} (a key that is not a place cell)', 5, 'a sign of a place the map does not hold'],
   ['regions[].map.pins', 3, 'the map\'s pins: step 3'],

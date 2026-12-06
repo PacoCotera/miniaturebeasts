@@ -346,10 +346,13 @@ export function game_set_entered(game, slot) {
   game.place[slot].seen_day = game.days;
 }
 
-// The Probe read the kinds `kinds` (one bit a kind number) of tracks in the place on this world turn; no kinds clears the reading.
-export function game_tracks_put(game, slot, kinds, turn) {
-  game_place(game, slot).tracks = kinds;
-  game_place(game, slot).tracks_turn = kinds === 0 ? 0 : turn;
+// The Probe's sweep read the kinds `kinds` (one bit a kind number) of tracks and the SWEEP_* bits `signs` in the place on this world turn;
+// a reading of nothing clears the one before.
+export function game_sweep_put(game, slot, kinds, signs, turn) {
+  const place = game_place(game, slot);
+  place.tracks = kinds;
+  place.signs = signs;
+  place.sweep_turn = kinds === 0 && signs === 0 ? 0 : turn;
 }
 
 // A creature of kind `sp` was in sight in the place: the place keeps the kind, one bit a kind number, for the map's kinds seen there.

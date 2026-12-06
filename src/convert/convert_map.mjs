@@ -9,6 +9,7 @@ import { day_part, gone_key } from '../state/night.mjs';
 import { PART_NIGHT } from '../data/day.mjs';
 import { SP_N } from '../data/species.mjs';
 import { PLACE_MAX_H } from '../data/walk.mjs';
+import { SWEEP_BEAT, SWEEP_BOLT } from '../data/map.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
 import { scan_int, scan_hundredths, scan_len, scan_fail, scan_add, scan_elems, scan_keys } from './scan.mjs';
 import { piece_id_kind, pieces_entry } from './convert_pieces.mjs';
@@ -72,12 +73,13 @@ function sign_kinds(sc, tr) {
   return kinds;
 }
 
-// One place's sign: its tracks and the turn they were read on are carried; a sign with no tracks keeps no reading, and the rest of it
-// (the beat, the charge, the deep read, the pod, the gate) is counted.
+// One place's sign: its tracks, its slow beat and its charged stone are carried with the turn they were read on; a sign with none of them
+// keeps no reading, and the rest of it (the deep read, the pod, the gate) is counted.
 function sign_one(sc, rec, cell, sign) {
   rec.pl_tracks[cell] = sign_kinds(sc, sign.tr);
-  if (rec.pl_tracks[cell] !== 0) rec.pl_tracks_turn[cell] = scan_int(sc, sign.t, 0, 32767, 0);
-  if (sign.b || sign.k || sign.pd || sign.d || sign.g) scan_add(sc, 'regions[].map.signs', 1);
+  rec.pl_signs[cell] = (sign.b ? SWEEP_BEAT : 0) | (sign.k ? SWEEP_BOLT : 0);
+  if (rec.pl_tracks[cell] !== 0 || rec.pl_signs[cell] !== 0) rec.pl_tracks_turn[cell] = scan_int(sc, sign.t, 0, 32767, 0);
+  if (sign.pd || sign.d || sign.g) scan_add(sc, 'regions[].map.signs', 1);
 }
 
 // The places' signs (`regions[].map.signs{}`), carried in part (format 22).

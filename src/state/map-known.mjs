@@ -132,7 +132,7 @@ export function known_sighting_kind(game, id) {
 // :5128; the weather's record gives the bank, state/weather.mjs weather_in_bank).
 export function known_tracks_shown(game, cell) {
   const place = game.place[cell];
-  if (place.tracks === 0 || game.days - place.tracks_turn > 1 || place.walked === 1) return 0;
+  if (place.tracks === 0 || game.days - place.sweep_turn > 1 || place.walked === 1) return 0;
   if (weather_in_bank(game.weather, game.acts, cell) !== 0) return 0;
   for (let sp = 0; sp < SP_N; sp++) {
     if (((place.tracks >>> sp) & 1) === 1 && dock_known_has(game.dock, sp) === 0) return 1;

@@ -28,9 +28,11 @@ export function place_new() {
     // writer: game_seen_lift, game_cell_lift. One bit a tile, row y bit x: lifted by a walk or a Call. A tile with
     // no bit is under the veil.
     seen: new Uint32Array(PLACE_MAX_H),
-    // writer: game_tracks_put. The kinds the Probe read tracks of in the place, one bit a kind number, and the world turn of that reading.
+    // writer: game_sweep_put. What the Probe's sweep read in the place, and the world turn of that reading: the kinds it read tracks of (one
+    // bit a kind number) and a slow beat and a charged stone (SWEEP_* bits). The turn is 0 when it read nothing.
     tracks: 0,
-    tracks_turn: 0,                      // writer: game_tracks_put
+    signs: 0,
+    sweep_turn: 0,
     kinds: 0,                            // writer: game_kinds_put. The kinds seen in the place, one bit a kind number; never cleared
     // writer: game_seen_day_put (game_cell_lift and game_set_entered call it). The world turn a tile of the place was last lifted or he
     // was last in it; -1 for never.

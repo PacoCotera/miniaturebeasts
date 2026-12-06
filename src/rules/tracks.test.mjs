@@ -28,11 +28,11 @@ test('the reading is kept with the world turn, and an empty reading clears it', 
   const g = roster_of([[1, 40, 0], [2, 40, 0], [3, 40, 0]]);
   g.days = 6;
   tracks_read(g, 40);
-  assert.deepEqual([g.place[40].tracks, g.place[40].tracks_turn], [0b1110, 6]);
+  assert.deepEqual([g.place[40].tracks, g.place[40].sweep_turn], [0b1110, 6]);
   g.roster.cell[2] = 41;
   g.days = 7;
   tracks_read(g, 40);
-  assert.deepEqual([g.place[40].tracks, g.place[40].tracks_turn], [0, 0], 'two left: the cell reads empty');
+  assert.deepEqual([g.place[40].tracks, g.place[40].sweep_turn], [0, 0], 'two left: the cell reads empty');
 });
 
 test('the sweep that shows a cell shows it and reads it, and says whether it was new', () => {
