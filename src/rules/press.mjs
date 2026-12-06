@@ -6,6 +6,7 @@ import { call_press } from './call.mjs';
 import { finds_confirm, finds_action } from './finds.mjs';
 import { dark_refuses, dark_refuse } from './dark.mjs';
 import { notes_begin, notes_end } from './notes.mjs';
+import { signs_after_act, signs_after_call } from './signs.mjs';
 import { dock_refuses } from './dock.mjs';
 import { act_mark, act_turn } from './act-turn.mjs';
 import { keep_rest_next, keep_menu_wait } from './keep.mjs';
@@ -46,6 +47,7 @@ export function press_action(game, lv, action, world = null) {
   step_end(game);
   // an act that waited turned the place itself
   if (game.acts !== acts_before && game.turn_acts !== game.acts) act_turn(game, lv, world, STEP, MARK);
+  if (game.acts !== acts_before) signs_after_act(game, lv);
   if (game.presses !== before) notes_end(game);
 }
 
@@ -61,7 +63,10 @@ function action_run(game, lv, action, world) {
   if (dark_refuses(game, action, action === ACT_CONFIRM ? finds_action(game, lv, world) : -1) !== 0) { dark_refuse(game, 0); return; }
   const dir = walk_dir_of(action);
   if (dir >= 0) walk_press(game, lv, dir);
-  else if (action === ACT_CALL) STEP.reach = call_press(game, lv);
+  else if (action === ACT_CALL) {
+    STEP.reach = call_press(game, lv);
+    signs_after_call(game, lv);
+  }
   else if (action === ACT_CONFIRM) finds_confirm(game, lv, world);
   else if (action === ACT_WAIT) keep_menu_wait(game, lv, world);
 }

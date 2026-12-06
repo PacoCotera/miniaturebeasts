@@ -55,3 +55,9 @@ export const WORD_LEFT_WARM = ['a warm stone', 'warm stones'];
 export const WORD_LEFT_DEW = ['a full cup', 'full cups'];
 export const WORD_LEFT_TUFT = ['a tuft', 'tufts'];
 export const WORD_LEFT_STRIKE = ['a strike mark', 'strike marks'];
+
+// The signs' lines (the reference's SIGN_LINE, field-lines.mjs).
+export const WORD_SIGN_WARN = 'Lightning strikes here next';
+export const WORD_SIGN_SHELTER = 'Overhangs and caves, not trees';
+export const WORD_SIGN_FOG = 'Fog · creatures calm, sight short';
+export const WORD_SIGN_MUFFLED = 'The fog muffles your Call';

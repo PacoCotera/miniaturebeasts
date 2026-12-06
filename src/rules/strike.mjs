@@ -18,8 +18,10 @@ import {
   STRAY_PEAK, STRAY_RAIN, SAFE_AFTER_HIT, STRAY_LEVEL_MIN, FIRST_EXP_HITS, MAP_SHARE, PLACE_SHARE, PLACE_STONE_SHARE, PLACE_STONE_RANGE,
   PLACE_TRIES, PLACE_TRY_SPAN, PLACE_TRY_FROM, PLACE_TRY_MIN, STONE_CHARGE_PEAK, STONE_CHARGE_RAIN, STONE_LIFT_R, SCOPE_MAP, SCOPE_PLACE,
 } from '../data/strike.mjs';
-import { EV_PLATE_LOST, MSG_PLATE_LOST_FIRST, MSG_STRUCK_AGAIN } from '../data/codes.mjs';
+import { EV_PLATE_LOST, MSG_PLATE_LOST_FIRST, MSG_STRUCK_AGAIN, MSG_SIGN_WARN } from '../data/codes.mjs';
 import { NOTE_PRI_DAY, NOTE_PRI_NEW_DAY } from '../data/day.mjs';
+import { SIGN_PRI_HAZARD } from '../data/signs.mjs';
+import { sight_on_screen } from './sight.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { game_emit, game_note_add, game_here, game_place } from '../state/game.mjs';
 import { tracks_show } from './tracks.mjs';
@@ -41,6 +43,11 @@ import { dice_draw_isii, dice_pick_index } from './dice.mjs';
 export function strike_set_out(game) {
   strike_clear(game.strike);
   for (let cell = 0; cell < PLACE_RECS; cell++) piece_struck_clear(game_place(game, cell).piece);
+}
+
+// A strike has been aimed where he can see it: the 'warn' sign's moment (:1777, :1890, :3398).
+function warn_sign(game) {
+  game_note_add(game, { kind: MSG_SIGN_WARN, a: 0, b: 0, pri: SIGN_PRI_HAZARD, age: 0 });
 }
 
 // A plate goes (the reference's shieldHit): the warning is spent, the hit is kept, the plate's fill blinks in the top bar (EV_PLATE_LOST;
@@ -229,6 +236,7 @@ export function strike_draw_place(game, lv) {
   if (pick_tile(game, lv, game_here(game).piece) === 0) return;
   const peak = weather_peak(game.weather, game.cell % MAP_W) ? 1 : 0;
   strike_ps_set(strike, { cell: game.cell, x: aim.x, y: aim.y, at: game.acts + 1, peak });
+  if (sight_on_screen(game, aim.x, aim.y) === 1) warn_sign(game);
 }
 
 // No stray is rolled: the action is not a beat of the band's clock (the rolls and draws of this file are made once in BAND_BEAT light, so a
@@ -249,6 +257,8 @@ export function strike_roll(game, in_place) {
   const lvl = weather_level(game.weather, game.cell % MAP_W);
   if (lvl < STRAY_LEVEL_MIN || weather_in_bank(game.weather, game.acts, game.cell) !== 0) return;
   if (dice_draw_isii(game.trip.seed, 'stray', game.exp_n, game.acts) >= (lvl === LEVEL_PEAK ? STRAY_PEAK : STRAY_RAIN)) return;
-  if (in_place !== 0) strike_stray_set(strike, { at: game.acts + 1, scope: SCOPE_PLACE, cell: game.cell, x: game.x, y: game.y });
-  else strike_stray_set(strike, { at: game.acts + 1, scope: SCOPE_MAP, cell: game.cell, x: 0, y: 0 });
+  if (in_place !== 0) {
+    strike_stray_set(strike, { at: game.acts + 1, scope: SCOPE_PLACE, cell: game.cell, x: game.x, y: game.y });
+    warn_sign(game);
+  } else strike_stray_set(strike, { at: game.acts + 1, scope: SCOPE_MAP, cell: game.cell, x: 0, y: 0 });
 }
