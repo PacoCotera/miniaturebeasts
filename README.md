@@ -1,15 +1,27 @@
 # The Companion on LVGL
 
-A clean rewrite of the Miniature Beasts Companion in JS on LVGL, written so it can be ported to C. The JS game stays live and is the reference; this is a separate repository and plays at its own URL.
+A clean rewrite of the Miniature Beasts Companion in JS on LVGL, written so it can be ported to C. The JS game stays live and is the reference (commit `f901589`); this is a separate repository and plays at its own URL, `/rewrite/`.
 
-- `docs/rewrite-plan-2.md`: the plan (what is kept, the module layout, the order of steps, how it is checked against the reference, where it lives, the open questions).
+## Where things are
+
+- `docs/architecture.md`: the layers, what each owns, who may import whom, what one key press does, where the save and the packs sit. Start here.
+- `docs/rewrite-plan-2.md`: the plan (what is kept, the module layout, how it is checked against the reference, where it lives).
+- `docs/maintainability.md` and `docs/names.md`: how a person's ability to maintain the code is measured, and the names rule.
+- `docs/differences.md`: where the rewrite differs from the reference, and what is not built.
+- `DECISIONS.md`: why it is so.
+- `src/`: the game, by layer (`data`, `state`, `rules`, `store`, `convert`, `lvgl`, `render`, `ui`, `input`, `sound`, `platform`, `land`; `main*.mjs` in the folder itself).
+- `tools/`: the checks, the bakers and the deploy script.
+- `parity/`: the replay checks against the reference game, and the stills made beside it.
+- `baked/`: what the bakers made: the art packs (`baked/pack/`, made from `assets/`, see `docs/assets.md`) and the land of each seed (`baked/land/`).
 - `spike/`: LVGL 9.6.0 compiled to WebAssembly and driven from JS at 450 x 600, with the same screen in C for comparison. Start at `spike/README.md`.
 - `vendor/lvgl/`: LVGL v9.6.0, unmodified (see its `PROVENANCE.md`).
-- `src/`: the game, by layer (`data`, `state`, `rules`, `store`, `lvgl`, `render`, `ui`, `input`, `platform`, `main`). Step 1b walks one baked place: serve the repo (`node parity/serve.mjs . 8766`) and open `/src/index.html`.
-- Step 3 (set out, the map, cross a place's edge and back): the page opens on the start map; the check button sets out, then goes in; the arrows walk and an edge steps into the next place for 10 light. The three places are cells 195, 196 and 197 of seed 1. `parity/record-ref-3.mjs` records a replay on the reference and `parity/check-core-3.mjs` plays it on the rewrite's core; `parity/shoot-expedition.mjs` plays it on the page.
-- `parity/`: the replay checks against the reference game (`ref-unpack.sh` unpacks the pinned commit; `record-ref.mjs` records a replay on it; `check-core.mjs`, `shoot-walk.mjs` and `tap-walk.mjs` play it on the rewrite; `shoot-ref.mjs` and `beside.py` make the stills beside each other).
-- `baked/`: what the reference's baker made (step 1a); the art packs are in `baked/pack/`, made from `assets/` (`docs/assets.md`).
-- `DECISIONS.md`: why it is so.
+
+## Running it
+
+- The page: `node parity/serve.mjs . 8766`, then open `http://localhost:8766/src/index.html`. The arrows walk and the check button confirms.
+- The unit tests: `tools/unit-all.sh` (every `*.test.mjs` of `src/` and `tools/`).
+- The replays: `node parity/run-all.mjs` plays every tracked replay of `parity/replays/` through its checker and prints a line each; `node parity/check-core.mjs <baked place json> <replay.json>` plays one on the rewrite's core and compares every press with what the reference did. `parity/rerun-all-12.sh <out dir>` plays again the replays the reference has recorded under `.scratch/parity12/` (made by `parity/ref-unpack.sh` and `parity/record-ref.mjs`), after `tools/worktree-ready.sh <worktree>` has linked them in a new worktree.
+- All the checks at once: `tools/check-all.sh`, below.
 
 How the work runs is set in the internal repo, `rewrite-ways.md`.
 
