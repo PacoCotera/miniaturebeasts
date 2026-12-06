@@ -132,6 +132,8 @@ The rule, so the next review recomputes it (`node runs/rewrite-architect-17/meas
 | store | 2636 of 2637 | 100.0 |
 | ui | 2061 of 4596 | 44.8 |
 
+**Main and platform are counted from the played tests, not the unit tests** (owner 12-03: the code passes all the standard checks; lead 12-06, bus d35409: "the played test, as the range assumes"). They are browser glue that the played tests and replays exercise and node's unit run cannot (the unit figures above, main 23.8 and platform 48.1, are what a unit run sees of them). `tools/check-coverage-played.mjs` runs `parity/run-played.mjs` with `MB_V8_DIR` set: `tools/played-coverage-hook.mjs` is preloaded into each test (no test is edited), starts Chromium's JS coverage on every page the test opens and writes V8's block counts when it closes the browser; `tools/coverage-played.mjs` applies the ranges to the sources as served from `src/`, and a line counts when it holds code (not blank, not comment) and one of its characters ran in any test. A test that fails still counts what it ran. The run takes about 8 minutes, so it is a lane of its own, run on demand and nightly beside `tools/coverage-run.sh`; the gate row `check-coverage` reads its result for the two layers and is red when it is missing or over 36 hours old. The lines no played path reaches are written beside the result (`companion-lvgl-played-missed.json`) for the job that adds a path.
+
 Recomputed 2026-12-03 with SIG's v18.2 lines, on main `2f22d79` (before: the architect's earlier lines and the plain mean, 3.1 for all code).
 
 | Layer | Size | McCabe | Cognitive | Parameters | Fan-in | Duplication | Names | Tests | Comments | Mean |

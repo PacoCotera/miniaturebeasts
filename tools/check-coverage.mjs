@@ -1,5 +1,6 @@
 // The gate row for line coverage by layer. It runs no test: it reads THE RESULT the nightly tools/coverage-run.sh wrote
-// (tools/coverage-result.mjs) and is red when the result is missing, older than 36 hours, or a layer is more than HALF_POINT
+// (tools/coverage-result.mjs), and for main and platform the played result of tools/check-coverage-played.mjs, and is red when
+// either result is missing, older than 36 hours, or a layer is more than HALF_POINT
 // under its floor in tools/coverage-floor.json (a layer with no floor is red too).
 // The half point is for lines only some runs reach (a timing-dependent branch).
 // usage: node tools/check-coverage.mjs [result file]        the row; the file defaults to the nightly's
@@ -8,7 +9,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { result_path } from './coverage-result.mjs';
+import { played_result_path, result_path } from './coverage-result.mjs';
 import { require_rebased } from './rebased-tree.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -19,14 +20,21 @@ const MAX_AGE_HOURS = 36;
 const read_json = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const fail = (message) => { console.log(message); process.exit(1); };
 
+// Main and platform are browser glue that node's unit run cannot reach: their lines are counted from the played tests
+// (tools/check-coverage-played.mjs), every other layer from the unit tests.
+const PLAYED_LAYERS = ['main', 'platform'];
+
 const writing = process.argv[2] === '--write-floor';
 const path = writing || process.argv[2] === undefined ? result_path(root) : process.argv[2];
 
 let result;
 try { result = read_json(path); } catch { fail('check-coverage: no coverage result at ' + path + ': run tools/coverage-run.sh'); }
-const hours = (Date.now() - Date.parse(result.time)) / 3600000;
+let played;
+try { played = read_json(played_result_path(root)); } catch { fail('check-coverage: no played coverage result at ' + played_result_path(root) + ': run tools/check-coverage-played.mjs'); }
+for (const layer of PLAYED_LAYERS) result.layers[layer] = played.layers[layer];
+const hours = (Date.now() - Math.min(Date.parse(result.time), Date.parse(played.time))) / 3600000;
 const age = Math.floor(hours);
-const where = 'result of commit ' + result.commit.slice(0, 9) + ', ' + age + ' hours old';
+const where = 'unit result of commit ' + result.commit.slice(0, 9) + ', played result of commit ' + played.commit.slice(0, 9) + ', the older ' + age + ' hours old';
 
 if (writing) {
   require_rebased(floor_file);
@@ -39,7 +47,7 @@ if (writing) {
 }
 
 const floor = read_json(floor_file);
-if (hours > MAX_AGE_HOURS) fail('check-coverage: the nightly coverage result is ' + age + ' hours old: run tools/coverage-run.sh');
+if (hours > MAX_AGE_HOURS) fail('check-coverage: a coverage result is ' + age + ' hours old: run tools/coverage-run.sh and tools/check-coverage-played.mjs');
 const red = [];
 for (const [layer, got] of Object.entries(result.layers)) {
   const need = floor[layer];
