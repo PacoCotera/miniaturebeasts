@@ -61,11 +61,13 @@ function slab_glint(out, game, lv, feature) {
 // The glints on the pods and the tufts lying in sight, once the place is explored (the reference's `pod` and `tuft` finds).
 function lying_glints(out, game, lv) {
   const here = game_here(game);
-  for (let i = 0; i < here.pod.count; i++) {
-    if (here.pod.hid[i] === 0 && left_sees(game, lv, here.pod.x[i], here.pod.y[i])) take_add(out, here.pod.x[i], here.pod.y[i], TAKE_GLINT);
+  const pod = here.pod;
+  const piece = here.piece;
+  for (let i = 0; i < pod.count; i++) {
+    if (pod.hid[i] === 0 && left_sees(game, lv, pod.x[i], pod.y[i])) take_add(out, pod.x[i], pod.y[i], TAKE_GLINT);
   }
-  for (let i = 0; i < here.piece.tuft_n; i++) {
-    if (left_sees(game, lv, here.piece.tuft_x[i], here.piece.tuft_y[i])) take_add(out, here.piece.tuft_x[i], here.piece.tuft_y[i], TAKE_GLINT);
+  for (let i = 0; i < piece.tuft_n; i++) {
+    if (left_sees(game, lv, piece.tuft_x[i], piece.tuft_y[i])) take_add(out, piece.tuft_x[i], piece.tuft_y[i], TAKE_GLINT);
   }
 }
 
