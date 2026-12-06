@@ -1,6 +1,6 @@
-// Row 27 of docs/maintainability.md (section 7.5), the comparisons with the reference: the words checks, the type check and the sound check of
-// parity/ run in the gate where the reference is (REF_TREE, else .scratch/refx of this tree) and print SKIPPED with the reason where it is
-// not. `assets/data.json` names, in each row's `check`, the one of these that covers the file.
+// Row 27 of docs/maintainability.md (section 7.5), the comparisons with the reference: the words checks, the type check and the sound
+// check of parity/ run in the gate where the reference is (REF_TREE, else .scratch/refx of this tree) and print SKIPPED with the reason
+// where it is not. `assets/data.json` names, in each row's `check`, the one of these that covers the file.
 // usage: node tools/check-words-parity.mjs      exit code 1 when a check finds a difference
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
