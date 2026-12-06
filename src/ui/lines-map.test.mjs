@@ -3,7 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { GAP_NONE, GAP_IN, GAP_BEHIND } from '../data/weather.mjs';
 import { PHASE_START, PHASE_MAP } from '../data/expedition.mjs';
-import { AHEAD_NONE, AHEAD_LAND, AHEAD_FOG } from '../data/map.mjs';
+import {
+  AHEAD_NONE, AHEAD_LAND, AHEAD_FOG, AHEAD_SHORE, AHEAD_HIGH_CLIFFS, AHEAD_MORE_LAND, SIDE_OPEN, SIDE_SCREE, SIDE_BANK, SIGN_POD, SIGN_TRACKS,
+} from '../data/map.mjs';
 import { status_new } from '../rules/status.mjs';
 import { lines_map_storm } from './lines-map.mjs';
 import { lines_middle } from './lines.mjs';
@@ -32,6 +34,38 @@ test('the reach view\'s middle: where he stands, then the cell he faces, a close
   assert.equal(lines_middle(st, 'meadow')[1], 'Ahead: cliff · fog');
   st.ahead = AHEAD_NONE;
   assert.deepEqual(lines_middle(st, 'meadow'), ['meadow · explored']);
+});
+
+test('the reach view says the side kind, the signs and the names, in the reference\'s order of forms', () => {
+  const st = status_new();
+  st.phase = PHASE_MAP;
+  st.ahead = AHEAD_LAND;
+  st.ahead_cliff = SIDE_SCREE;
+  assert.deepEqual(lines_middle(st, 'rock'), [
+    'rock · Ahead: loose scree · meadow', 'Ahead: loose scree · meadow', 'rock · Ahead: loose scree', 'Ahead: loose scree', 'loose scree', 'rock',
+  ]);
+  st.ahead_cliff = SIDE_BANK;
+  assert.equal(lines_middle(st, 'rock')[4], 'earth bank');
+  st.ahead_cliff = SIDE_OPEN;
+  st.ahead_signs = SIGN_POD | SIGN_TRACKS;
+  st.here_signs = SIGN_TRACKS;
+  st.ahead_name = 'Hollow Oak';
+  st.here_name = 'The Weir';
+  assert.deepEqual(lines_middle(st, 'rock'), [
+    'The Weir · tracks · Ahead: Hollow Oak · pod found, tracks', 'The Weir · tracks · Ahead: Hollow Oak', 'The Weir · tracks',
+    'The Weir · Ahead: Hollow Oak · pod found, tracks', 'Ahead: Hollow Oak · pod found, tracks', 'The Weir',
+  ]);
+});
+
+test('off the land and on the border ring the line says shore, high cliffs or more land', () => {
+  const st = status_new();
+  st.phase = PHASE_MAP;
+  st.ahead = AHEAD_SHORE;
+  assert.deepEqual(lines_middle(st, 'meadow'), ['meadow · Ahead: shore', 'Ahead: shore', 'meadow']);
+  st.ahead = AHEAD_HIGH_CLIFFS;
+  assert.equal(lines_middle(st, 'meadow')[1], 'Ahead: high cliffs');
+  st.ahead = AHEAD_MORE_LAND;
+  assert.equal(lines_middle(st, 'meadow')[1], 'Ahead: more land');
 });
 
 test('the start map\'s middle: the place and the storm, the storm alone, the place; the place alone on the reach view', () => {

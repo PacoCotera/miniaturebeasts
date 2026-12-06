@@ -8,8 +8,7 @@ import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, FEAT_BUSH } from '../data/walk.m
 import { FEAT_SLAB } from '../data/hold.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { PLACE_SIDE_N, PLACE_SIDE_S, PLACE_SIDE_W, PLACE_SIDE_E } from '../data/place-file.mjs';
-import { MAP_W, MAP_H } from '../data/expedition.mjs';
-import { realm_neighbour } from '../state/realm.mjs';
+import { realm_neighbour, realm_on_coast } from '../state/realm.mjs';
 import { level_line_clear, level_line_add, level_feat_hold } from '../state/level.mjs';
 import { map_in_range } from './map.mjs';
 import { slabs_x, slabs_y } from './stand.mjs';
@@ -23,19 +22,11 @@ function side_dir(side) {
   return side === PLACE_SIDE_W ? DIR_LEFT : DIR_RIGHT;
 }
 
-// Is the cell across a side the realm's border ring (the reference's G.coast) or off the map?
-function across_is_coast(cell) {
-  if (cell < 0) return 1;
-  const x = cell % MAP_W;
-  const y = (cell / MAP_W) | 0;
-  return x === 0 || y === 0 || x === MAP_W - 1 || y === MAP_H - 1 ? 1 : 0;
-}
-
 // Does the line of this way in stand? It does unless the side is a range side: the cell across lies past the Probe's
 // range and is not the coast.
 function line_stands(game, realm, dir) {
   const across = realm_neighbour(realm, game.cell, dir);
-  if (across_is_coast(across)) return 1;
+  if (realm_on_coast(across)) return 1;
   return map_in_range(game, across);
 }
 

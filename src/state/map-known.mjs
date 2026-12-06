@@ -44,6 +44,12 @@ export function known_landmark_found(game, map, cell) {
   return known_has_landmark(map, cell) === 1 ? place_tile_seen(game, cell, map.lm_x[cell], map.lm_y[cell]) : 0;
 }
 
+// The landmark's name the reach view's bottom line gives a place he has been in (the reference's landWord: the name stands for the land's
+// word once he has been in), '' for a place with no landmark, no name, or one he has not been in.
+export function known_entered_name(game, map, cell) {
+  return game.place[cell].entered === 1 && known_has_landmark(map, cell) === 1 ? known_landmark_name(map, cell) : '';
+}
+
 // Is the gate of a side of the place at `cell` learned (the side's code is a gate's, and any tile of the place's row or column along that
 // side is seen)? `sides` holds the four codes of every place, north, south, west, east (state/stones.mjs); `side` is 0 to 3 in that order.
 export function known_gate_learned(game, sides, cell, side) {

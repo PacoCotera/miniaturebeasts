@@ -8,7 +8,9 @@ import { mapweather_new } from './render/mapweather.mjs';
 import { weather_band_read } from './state/weather.mjs';
 import { weather_band_preview } from './rules/weather.mjs';
 import { SET_SEEDS } from './data/sets.mjs';
-import { PHASE_START, PHASE_PLACE } from './data/expedition.mjs';
+import { PHASE_START, PHASE_MAP, PHASE_PLACE } from './data/expedition.mjs';
+import { AHEAD_LAND } from './data/map.mjs';
+import { known_entered_name } from './state/map-known.mjs';
 import { GOAL_TARGET } from './data/codes.mjs';
 import { target_name } from './ui/map-card.mjs';
 import { APRON, BAR_H, SCREEN_W, TILE } from './data/walk.mjs';
@@ -39,6 +41,8 @@ function band_fill(loaded, game) {
 export function goal_fill_name(status, loaded, game) {
   band_fill(loaded, game);
   status.goal_name = status.goal === GOAL_TARGET ? target_name(loaded, game) : '';
+  status.here_name = game.phase === PHASE_MAP ? known_entered_name(game, loaded.map, game.cell) : '';
+  status.ahead_name = game.phase === PHASE_MAP && status.ahead === AHEAD_LAND ? known_entered_name(game, loaded.map, status.ahead_cell) : '';
 }
 
 // Is the explorer on the right half of the screen? Then the menu's box stands on the left (the reference puts it

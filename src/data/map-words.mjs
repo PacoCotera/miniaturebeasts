@@ -16,7 +16,15 @@ export const WORD_MAP_AHEAD = 'Ahead: ';
 export const WORD_MAP_CLIFF = 'cliff';
 export const WORD_MAP_FOG = 'fog';
 export const WORD_MAP_RANGE_EDGE = 'edge of range';
-export const WORD_TEACH_GO = 'Press ✓ to go into this place';   // the reference's FIRST_TEXT.teach.go
+export const WORD_MAP_SCREE = 'loose scree';
+export const WORD_MAP_BANK = 'earth bank';
+export const WORD_MAP_MORE_LAND = 'more land';
+export const WORD_MAP_HIGH_CLIFFS = 'high cliffs';
+export const WORD_MAP_SHORE = 'shore';
+export const WORD_SIGN_POD = 'pod found';                // the signs the reach view names, in the reference's SIGN_NAME
+export const WORD_SIGN_TRACKS = 'tracks';
+export const WORD_TEACH_END = '← End · your finds go in a crate';   // the reference's FIRST_TEXT.teach.endHere
+export const WORD_TEACH_GO ='Press ✓ to go into this place';   // the reference's FIRST_TEXT.teach.go
 
 export const WORD_START_NOTE = 'storm start';   // the start map's title bar, right side (the reference's START_TEXT.noteWeather)
 

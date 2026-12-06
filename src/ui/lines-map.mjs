@@ -5,8 +5,12 @@ import { COST_MAP_STEP } from '../data/day.mjs';
 import { WORD_EDGE_COST, WORD_NEXT_DOOR, WORD_LAND_NAME, WORD_EXPLORED } from '../data/words.mjs';
 import {
   WORD_STORM_IN, WORD_STORM_BEHIND, WORD_STORM_LIGHT, WORD_MAP_AHEAD, WORD_MAP_CLIFF, WORD_MAP_FOG, WORD_MAP_RANGE_EDGE,
+  WORD_MAP_SCREE, WORD_MAP_BANK, WORD_MAP_MORE_LAND, WORD_MAP_HIGH_CLIFFS, WORD_MAP_SHORE, WORD_SIGN_POD, WORD_SIGN_TRACKS,
 } from '../data/map-words.mjs';
-import { AHEAD_NONE, AHEAD_LAND, AHEAD_FOG } from '../data/map.mjs';
+import {
+  AHEAD_NONE, AHEAD_LAND, AHEAD_FOG, AHEAD_RANGE, AHEAD_SHORE, AHEAD_HIGH_CLIFFS, AHEAD_MORE_LAND, SIDE_CLIFF, SIDE_SCREE, SIDE_BANK, SIGN_POD,
+  SIGN_TRACKS,
+} from '../data/map.mjs';
 import { GAP_NONE, GAP_IN, GAP_BEHIND } from '../data/weather.mjs';
 import { text_cap, MID } from './text.mjs';
 
@@ -34,22 +38,53 @@ export function lines_map_start(st, land) {
   return storm === '' ? [land] : [land + MID + storm, storm, land];
 }
 
-// What lies in the cell he faces (status.ahead, rules/map-ahead.mjs): its land, "fog" while the map does not show it, or the reach's edge.
-function beyond_words(st) {
-  if (st.ahead === AHEAD_LAND) return WORD_LAND_NAME[st.ahead_land];
-  return st.ahead === AHEAD_FOG ? WORD_MAP_FOG : WORD_MAP_RANGE_EDGE;
+// The words for a cell the map shows no land for, by status.ahead.
+const BEYOND_WORDS = [];
+BEYOND_WORDS[AHEAD_FOG] = WORD_MAP_FOG;
+BEYOND_WORDS[AHEAD_RANGE] = WORD_MAP_RANGE_EDGE;
+BEYOND_WORDS[AHEAD_SHORE] = WORD_MAP_SHORE;
+BEYOND_WORDS[AHEAD_HIGH_CLIFFS] = WORD_MAP_HIGH_CLIFFS;
+BEYOND_WORDS[AHEAD_MORE_LAND] = WORD_MAP_MORE_LAND;
+
+// The words of the side he faces when it does not open: the reference's es, '' when it opens.
+function side_words(st) {
+  if (st.ahead_cliff === SIDE_SCREE) return WORD_MAP_SCREE;
+  if (st.ahead_cliff === SIDE_BANK) return WORD_MAP_BANK;
+  return st.ahead_cliff === SIDE_CLIFF ? WORD_MAP_CLIFF : '';
 }
 
-// The reach view's middle (the reference's mapContext without the signs): where he stands, then the cell he faces and the side to it,
-// longest first; a side that does not open is never cut away, the cell beyond goes first. land: the place's word, lower case.
+// What lies in the cell he faces (status.ahead, rules/map-ahead.mjs): its land or its landmark's name once he has been in, "fog" while
+// the map does not show it, the reach's edge, or the words for a step off the land.
+function beyond_words(st) {
+  if (st.ahead === AHEAD_LAND) return st.ahead_name === '' ? WORD_LAND_NAME[st.ahead_land] : st.ahead_name;
+  return BEYOND_WORDS[st.ahead];
+}
+
+// The signs a cell carries, as the reference's signWords says them: in its order, joined by a comma.
+function sign_words(signs) {
+  const names = [];
+  if ((signs & SIGN_POD) !== 0) names.push(WORD_SIGN_POD);
+  if ((signs & SIGN_TRACKS) !== 0) names.push(WORD_SIGN_TRACKS);
+  return names.join(', ');
+}
+
+// The reach view's middle (the reference's mapContext): where he stands with the signs of his place, then the cell he faces and the side to
+// it with its signs, longest first. A side that does not open is never cut away: the cell beyond goes first, then the signs. land: the
+// place's word, lower case.
 export function lines_map_reach(st, land) {
-  const here = st.walked ? land + MID + WORD_EXPLORED : land;
+  const here = (st.here_name === '' ? land : st.here_name) + (st.walked ? MID + WORD_EXPLORED : '');
   if (st.ahead === AHEAD_NONE) return [here];
-  const cliff = st.ahead_cliff ? WORD_MAP_CLIFF : '';
-  const full = WORD_MAP_AHEAD + (cliff ? cliff + MID + beyond_words(st) : beyond_words(st));
-  if (!cliff) return [here + MID + full, full, here];
-  const short = WORD_MAP_AHEAD + cliff;
-  return [here + MID + full, full, here + MID + short, short, cliff, here];
+  const side = side_words(st);
+  const there = side === '' ? beyond_words(st) : side + MID + beyond_words(st);
+  const ahead_signs = st.ahead === AHEAD_LAND ? sign_words(st.ahead_signs) : '';
+  const full = WORD_MAP_AHEAD + there + (ahead_signs === '' ? '' : MID + ahead_signs);
+  const short = WORD_MAP_AHEAD + (side === '' ? there : side);
+  const here_signs = sign_words(st.here_signs);
+  const head = here_signs === '' ? here : here + MID + here_signs;
+  const forms = here_signs === '' ? [here + MID + full, full, here + MID + short, short] : [head + MID + full, head + MID + short, head, here + MID + full, full];
+  if (side !== '') forms.push(side);
+  forms.push(here);
+  return forms.filter((form, i) => forms.indexOf(form) === i);
 }
 
 // The place's name, the first time he is in it. land: the place's word, lower case.

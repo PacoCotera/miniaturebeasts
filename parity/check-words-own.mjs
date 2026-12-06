@@ -13,14 +13,17 @@ import { compare } from './words-ref.mjs';
 const check = compare();
 const { LINE_BACK, MAP_TEXT, START_TEXT } = await check.load('src/data/line-words.mjs');
 const { FIRST_TEXT } = await check.load('src/data/field-lines.mjs');
+const { SIGN_NAME } = await check.load('src/data/field-words.mjs');
 
 check.same('back: the four', [LINE_BACK.leave, LINE_BACK.end, LINE_BACK.menu, LINE_BACK.back],
   [BACK.BACK_LEAVE, BACK.BACK_END, BACK.BACK_MENU, BACK.BACK_START]);
 
 const REFERENCE_MAP_WORDS = ['WORD_MAP_CLOSE', 'WORD_MAP_AHEAD', 'WORD_MAP_CLIFF', 'WORD_MAP_FOG', 'WORD_MAP_RANGE_EDGE', 'WORD_TEACH_GO',
-  'WORD_START_NOTE', 'WORD_STORM_IN', 'WORD_STORM_BEHIND'];
+  'WORD_START_NOTE', 'WORD_STORM_IN', 'WORD_STORM_BEHIND', 'WORD_MAP_SCREE', 'WORD_MAP_BANK', 'WORD_MAP_MORE_LAND', 'WORD_MAP_HIGH_CLIFFS',
+  'WORD_MAP_SHORE', 'WORD_SIGN_POD', 'WORD_SIGN_TRACKS', 'WORD_TEACH_END'];
 check.same('map: the words the reference says', [LINE_BACK.leave, MAP_TEXT.ahead, MAP_TEXT.cliff, MAP_TEXT.fog, MAP_TEXT.rangeEdge,
-  FIRST_TEXT.teach.go, START_TEXT.noteWeather, START_TEXT.stormIn, START_TEXT.stormBehind], REFERENCE_MAP_WORDS.map((name) => MAP[name]));
+  FIRST_TEXT.teach.go, START_TEXT.noteWeather, START_TEXT.stormIn, START_TEXT.stormBehind,
+  MAP_TEXT.scree, MAP_TEXT.bank, MAP_TEXT.moreLand, MAP_TEXT.highCliffs, MAP_TEXT.shore, SIGN_NAME.pod, SIGN_NAME.t, FIRST_TEXT.teach.endHere], REFERENCE_MAP_WORDS.map((name) => MAP[name]));
 const own_map = Object.fromEntries(Object.entries(MAP).filter(([name]) => !REFERENCE_MAP_WORDS.includes(name)));
 check.wanted('map: the rewrite\'s own words', own_map, '39f37b4da2204f12','the editor\'s map words, docs/differences.md "The map"');
 

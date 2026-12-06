@@ -3,11 +3,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { map_ahead_fill } from './map-ahead.mjs';
 import { status_new } from './status.mjs';
-import { game_new, game_set_cell, game_set_facing, game_set_out, game_map_reveal } from '../state/game.mjs';
+import { game_new, game_set_cell, game_set_facing, game_set_out, game_map_reveal, game_tracks_put } from '../state/game.mjs';
 import { world_new, world_add } from '../state/world.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
-import { AHEAD_NONE, AHEAD_LAND, AHEAD_FOG, AHEAD_RANGE } from '../data/map.mjs';
+import {
+  AHEAD_LAND, AHEAD_FOG, AHEAD_RANGE, AHEAD_SHORE, AHEAD_HIGH_CLIFFS, AHEAD_MORE_LAND, SIDE_CLIFF, SIDE_SCREE, SIDE_BANK, SIDE_CODE_MORE_LAND,
+  SIDE_CODE_SCREE, SIDE_CODE_BANK, SIGN_TRACKS,
+} from '../data/map.mjs';
+import { LAND_CLIFF } from '../data/turn.mjs';
 import { MAP_CELLS, MAP_W } from '../data/expedition.mjs';
 import { DIR_RIGHT } from '../data/walk.mjs';
 
@@ -58,7 +62,60 @@ test('a side that does not open is a cliff; a cell not shown is fog', () => {
   assert.equal(out.ahead_cliff, 1);
 });
 
-test('past the Probe\'s reach is the reach\'s edge, with no cliff said; off the land says nothing', () => {
+test('a shut side the manifest calls loose scree or an earth bank says so; any other shut side is a cliff', () => {
+  const { g, w } = set_up(1);
+  game_set_facing(g, DIR_RIGHT);
+  const out = status_new();
+  w.stones.sides[START * 4 + DIR_RIGHT] = SIDE_CODE_SCREE;
+  map_ahead_fill(out, g, w);
+  assert.equal(out.ahead_cliff, SIDE_SCREE);
+  w.stones.sides[START * 4 + DIR_RIGHT] = SIDE_CODE_BANK;
+  map_ahead_fill(out, g, w);
+  assert.equal(out.ahead_cliff, SIDE_BANK);
+  w.stones.sides[START * 4 + DIR_RIGHT] = 4;
+  map_ahead_fill(out, g, w);
+  assert.equal(out.ahead_cliff, SIDE_CLIFF);
+});
+
+test('the border ring is the shore, named before the range\'s edge', () => {
+  const { g, w } = set_up(0);
+  game_set_out(g, MAP_W - 3, 4);
+  game_set_cell(g, MAP_W - 2, 0);
+  game_set_facing(g, DIR_RIGHT);
+  const out = status_new();
+  map_ahead_fill(out, g, w);
+  assert.equal(out.ahead, AHEAD_SHORE);
+});
+
+test('off the land: more land where the side code names a region beyond, high cliffs on a cliff cell, else the shore', () => {
+  const { g, w } = set_up(0);
+  const out = status_new();
+  game_set_cell(g, MAP_W - 1, 2);
+  game_set_facing(g, DIR_RIGHT);
+  map_ahead_fill(out, g, w);
+  assert.equal(out.ahead, AHEAD_SHORE);
+  w.realm.land[MAP_W - 1] = LAND_CLIFF;
+  map_ahead_fill(out, g, w);
+  assert.equal(out.ahead, AHEAD_HIGH_CLIFFS);
+  w.stones.sides[(MAP_W - 1) * 4 + DIR_RIGHT] = SIDE_CODE_MORE_LAND;
+  map_ahead_fill(out, g, w);
+  assert.equal(out.ahead, AHEAD_MORE_LAND);
+  assert.equal(out.ahead_cell, -1);
+});
+
+test('the signs of his cell and the cell he faces: tracks the Probe read and a pod he saw', () => {
+  const { g, w } = set_up(0);
+  game_map_reveal(g, START + 1);
+  game_set_facing(g, DIR_RIGHT);
+  game_tracks_put(g, START + 1, 1, g.days);
+  const out = status_new();
+  map_ahead_fill(out, g, w);
+  assert.equal(out.here_signs, 0);
+  assert.equal(out.ahead_signs & SIGN_TRACKS, SIGN_TRACKS);
+  assert.equal(out.ahead_cell, START + 1);
+});
+
+test('past the Probe\'s reach is the reach\'s edge, with no cliff said', () => {
   const { g, w } = set_up(1);
   const out = status_new();
   game_set_cell(g, START + 1, 1);   // the edge of the reach (range 1): the cell east of it is out of range
@@ -66,7 +123,4 @@ test('past the Probe\'s reach is the reach\'s edge, with no cliff said; off the 
   map_ahead_fill(out, g, w);
   assert.equal(out.ahead, AHEAD_RANGE);
   assert.equal(out.ahead_cliff, 0);
-  game_set_cell(g, MAP_W - 1, 2);   // the last column: the map ends
-  map_ahead_fill(out, g, w);
-  assert.equal(out.ahead, AHEAD_NONE);
 });

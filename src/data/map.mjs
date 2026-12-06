@@ -43,6 +43,23 @@ export const AHEAD_NONE = 0;    // off the land, or a cell no word is built for
 export const AHEAD_LAND = 1;    // a cell the map shows: its land's word
 export const AHEAD_FOG = 2;     // a cell in reach the map does not show yet
 export const AHEAD_RANGE = 3;   // a cell past the Probe's reach
+export const AHEAD_SHORE = 4;        // the realm's border ring, or the edge of the land with no land beyond it
+export const AHEAD_HIGH_CLIFFS = 5;  // the edge of the land, where his own place is a cliff
+export const AHEAD_MORE_LAND = 6;    // the edge of the land with a region beyond it
+
+// The side he faces, for the "Ahead" words: open, a cliff the grids do not cross, or one of the two kinds of gate a side's code names.
+export const SIDE_OPEN = 0;
+export const SIDE_CLIFF = 1;
+export const SIDE_SCREE = 2;
+export const SIDE_BANK = 3;
+// The manifest's side codes the reach view reads (docs/place-format.md, the table of `sides` codes).
+export const SIDE_CODE_MORE_LAND = 1;
+export const SIDE_CODE_SCREE = 7;
+export const SIDE_CODE_BANK = 8;
+
+// The signs of a cell the reach view names, in the reference's SIGN_ORDER (a bit each: the order of the bits is the order said).
+export const SIGN_POD = 1;
+export const SIGN_TRACKS = 2;
 
 // The sizes the land is shown at (the screen that holds the choice is ui/map.mjs): the reach, the largest level of map.bin that fits
 // the square of places the Probe reaches, and the whole land at one pixel a tile; and the close size, look around (render/peek.mjs).
