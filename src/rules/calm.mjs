@@ -4,16 +4,16 @@
 // one (her visitor) walks to within CALM_STAY tiles of her and stays while it is calm. The day's record says how each window went
 // (night.calm_win). The calm habit's own play (her tell and four beats with the visitor near, rules/habit.mjs) asks this module whether it
 // is due or lost and for its beats. Not here: the partner's calm (the reference's calmedBy).
-// Writes only through state/ (game_cr_visit, game_cr_visit_end, game_cr_visitor_clear, game_cr_add, game_cr_face, night_calm_*) and the
-// visitor's step (rules/cr-step.mjs).
+// Writes only through state/ (game_cr_visit, game_cr_visit_end, game_cr_visitor_clear, game_cr_add, game_cr_face, night_calm_*); the
+// visitor's step is rules/cr-step.mjs's, which writes through state/ too.
 import {
   SLOT_BED, SLOT_N, NO_SITE, NO_VISITOR, BOLD_CURIOUS, TILE_KEY, ST_IDLE, ST_WATCH, ST_SEEK, ST_ALERT, ST_FLEE, ST_DIVE, ST_HIDDEN,
 } from '../data/creatures.mjs';
 import { DAY_PART_N, PART_FROM, PART_LEN, PART_NIGHT } from '../data/day.mjs';
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import {
-  HAB_NONE, HAB_CALM, CALM_OPENS, CALM_SHUTS, CALM_SPAN, CALM_ARRIVE, CALM_PART_MIN, CALM_STAY, CALM_CAME, CALM_FAR, CALM_TURN_BEAT, CALM_COME_BEAT,
-  CALM_COME_APART,
+  HAB_NONE, HAB_CALM, CALM_OPENS, CALM_SHUTS, CALM_SPAN, CALM_ARRIVE, CALM_PART_MIN, CALM_STAY, CALM_CAME, CALM_FAR,
+  CALM_TURN_BEAT, CALM_COME_BEAT, CALM_COME_APART,
   CW_NONE, CW_DRAWN, CW_BUSY, CW_ALONE, CW_OFF,
 } from '../data/habit.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';

@@ -210,7 +210,7 @@ export const DROPPED = [
   ['exp.live{}.cr[].px', 5, 'a creature\'s last tile x: step 5'],
   ['exp.live{}.cr[].py', 5, 'a creature\'s last tile y: step 5'],
   ['exp.live{}.cr[].wary', 5, 'a creature wary: step 5'],
-  ['exp.live{}.cr[].hb', 5, 'a creature playing a habit of a kind the rewrite does not know (the sleep, calm and shake habits are carried): step 5'],
+  ['exp.live{}.cr[].hb', 5, 'a creature playing a habit the rewrite does not know (the sleep, calm and shake habits are carried): step 5'],
   ['exp.live{}.cr[].eat', 6, 'a creature eating from his hand: step 6 (feeding)'],
   ['exp.live{}.cr[].warm', 5, 'a creature warmed by a warmstone: step 5'],
   ['exp.live{}.cr[].tufted', 5, 'a creature\'s tuft state: step 5'],

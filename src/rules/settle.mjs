@@ -45,8 +45,8 @@ function warm_stone_near(game, level, i) {
   return 0;
 }
 
-// Can the creature burrow where it stands: in a cave, or outside one within SETTLE_HOLE_REACH tiles of a free hole. Asked only of a kind
-// whose settle is the burrow's.
+// Can the creature burrow where it stands: in a cave, or outside one within SETTLE_HOLE_REACH tiles of a free hole (the hole is looked
+// for only for a kind whose settle is the burrow's).
 function can_burrow(game, level, i, code) {
   if (level.ground === GROUND_CAVE) return 1;
   return code === SETTLE_BURROW && hole_nearest(game, level, i, SETTLE_HOLE_REACH) !== NO_HOLE ? 1 : 0;

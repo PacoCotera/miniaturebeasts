@@ -1,7 +1,5 @@
 // Checks the habit and prints words against the reference, letter for letter (rewrite-words-checks-1): data/habit-words.mjs and
-// data/prints-words.mjs against WORDS.habit, WORDS.prints, WORDS.book.prints, WORDS.haunt and WORDS.her of src/data/words.mjs. The
-// reference has no words for the calm habit's tell and beats (not built, docs/differences.md "Her sleep tell" and the calm entries), so
-// the rewrite's entries for it are empty.
+// data/prints-words.mjs against WORDS.habit, WORDS.prints, WORDS.book.prints, WORDS.haunt and WORDS.her of src/data/words.mjs.
 // usage: REF_TREE=<unpacked reference> node parity/check-words-habit.mjs      exit code 1 on a difference
 import * as HABIT from '../src/data/habit-words.mjs';
 import * as PRINTS from '../src/data/prints-words.mjs';
@@ -13,17 +11,17 @@ const habit = WORDS.habit;
 const PARTS = ['dawn', 'morning', 'midday', 'afternoon', 'dusk', 'night'];
 const by_part = (table) => PARTS.map((part) => table[part]);
 
-check.same('habit: tell', ['', habit.tell.sleep, '', habit.tell.shake], HABIT.WORD_TELL);
-check.same('habit: beats', [[], habit.beat.sleep, [], habit.beat.shake], HABIT.WORD_BEAT);
+check.same('habit: tell', ['', habit.tell.sleep, habit.tell.calm, habit.tell.shake], HABIT.WORD_TELL);
+check.same('habit: beats', [[], habit.beat.sleep, habit.beat.calm, habit.beat.shake], HABIT.WORD_BEAT);
 check.same('habit: lost', habit.lost, HABIT.WORD_LOST);
-check.same('habit: names', [habit.name.still, habit.name.sleep, '', habit.name.shake], HABIT.WORD_NAME);
+check.same('habit: names', [habit.name.still, habit.name.sleep, habit.name.calm, habit.name.shake], HABIT.WORD_NAME);
 check.same('habit: card still', habit.card('A', 'B', false), 'A' + HABIT.WORD_CARD_JOIN + HABIT.WORD_CARD_STILL + 'B');
 check.same('habit: card known', habit.cardKnown('A'), 'A' + HABIT.WORD_CARD_KNOWN);
 check.same('habit: sleep wants', [habit.rooms.coat, habit.rooms.face, habit.sleepPlace], HABIT.WORD_WANT_SLEEP);
 check.same('habit: note asleep', habit.asleep, HABIT.WORD_NOTE_ASLEEP);
 check.same('habit: note range', [habit.range.far, habit.range.mid, habit.range.near], HABIT.WORD_NOTE_RANGE);
 check.same('habit: note gave', [habit.rooms.coat, habit.rooms.face, habit.rooms.place], HABIT.WORD_NOTE_GAVE);
-check.same('habit: shapes', [habit.shape.still, habit.shape.sleep, '', habit.shape.shake], HABIT.WORD_SHAPE);
+check.same('habit: shapes', [habit.shape.still, habit.shape.sleep, habit.shape.calm, habit.shape.shake], HABIT.WORD_SHAPE);
 check.same('habit: first note', habit.first, HABIT.WORD_NOTE_FIRST);
 check.same('habit: sighting', habit.sighting, HABIT.WORD_NOTE_SIGHTING);
 check.same('habit: stirring', habit.asleepStirred, HABIT.WORD_NOTE_STIRRED);

@@ -22,8 +22,8 @@ export const BEATS = 4;
 // The beat she turns on: the sleep habit's small circle turns her round on the first, the shake turns her to the water on the third.
 export const SLEEP_TURN_BEAT = 0;
 export const SHAKE_TURN_BEAT = 2;
-// The calm habit's beats: she turns to the wary one on the first, and on the last it comes a step closer when it stands more than
-// CALM_COME_APART tiles from her.
+// The calm habit's beats: she turns to the wary one on the first beat, and on the last beat it comes a step closer when it stands
+// more than CALM_COME_APART tiles from her; the beats are counted from 0.
 export const CALM_TURN_BEAT = 0;
 export const CALM_COME_BEAT = 3;
 export const CALM_COME_APART = 1;

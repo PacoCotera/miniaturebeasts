@@ -30,7 +30,7 @@ export function night_new() {
     sleep: new Uint8Array(ID_MAX),
     // writer: night_shake_set, night_shake_clear. The day's record of her shake habit, the same codes as sleep's. Cleared with it.
     shake: new Uint8Array(ID_MAX),
-    // writer: restore, night_calmed_set, night_calmed_clear. The day's record of her calm habit, the same codes as sleep's. Cleared with it.
+    // writer: restore, night_calmed_set, night_calmed_clear. The day's record of her calm habit, the codes of sleep's. Cleared with it.
     calmed: new Uint8Array(ID_MAX),
     // writer: restore, night_calm_set, night_calm_came, night_calm_clear. How her calm window went today (data/habit.mjs CW_*, and CW_CAME
     // once the drawn one came near). Cleared with the day's sleep record.

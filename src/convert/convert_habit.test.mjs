@@ -24,7 +24,7 @@ function converted(edit) {
 const row = (r, field) => r.dropped.find((d) => d.field === field);
 const cr = (old, list) => { old.exp.live['100'].cr = list; };
 
-test('a key <id>:sleep of day.hab is the day\'s sleep record (played, lost, missed); the calm key is the day\'s calm record, apart from it', () => {
+test('a key <id>:sleep of day.hab is the day\'s sleep record (played, lost, missed); a calm key is the calm record', () => {
   const r = converted((old) => { old.day.hab = { '12:sleep': 'played', '7:sleep': 'lost', '9:sleep': 'missed', '87:calm': 'played', '5:sleep': 'later' }; });
   assert.equal(r.record.night_sleep[12], DAY_PLAYED);
   assert.equal(r.record.night_sleep[7], DAY_LOST);
@@ -58,7 +58,7 @@ test('the keys sn:, st: and sight: of day.hab are the day\'s notes by range; a k
   assert.equal(row(r, 'day.hab').count, 2);
 });
 
-test('a creature playing the sleep, calm or shake habit carries its numbers and the ranges noted; a habit of another kind is counted', () => {
+test('a creature playing the sleep, calm or shake habit carries its numbers and notes; another habit is counted', () => {
   const r = converted((old) => {
     cr(old, [
       { id: 5, sp: 0, x: 3, y: 4, st: 'hab', hb: { k: 'sleep', n: 5, tell: 3, notes: {}, pose: 'idle' } },

@@ -97,13 +97,16 @@ test('the tell starts it on the count 0 and says its words with her card; four b
   const pl = game_here(s.g);
   assert.deepEqual([pl.cr_hab[s.her], pl.cr_hab_n[s.her], pl.cr_hab_tell[s.her], pl.cr_st[s.her]], [HAB_CALM, 0, 4, ST_HAB]);
   assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, WANT_COAT, PRI_TOLD]]);
-  assert.equal(habit_tell_line({ msg_a: WANT_COAT, msg_b: HAB_CALM }), 'she stops · ears up, her head turns · calming a wary one · still to learn: her coat');
+  assert.equal(
+    habit_tell_line({ msg_a: WANT_COAT, msg_b: HAB_CALM }),
+    'she stops · ears up, her head turns · calming a wary one · still to learn: her coat',
+  );
   assert.equal(habit_card(WANT_COAT, HAB_CALM), 'calming a wary one · still to learn: her coat');
   const said = ['she stops and looks', 'she sits a little lower', 'the wary one\'s startle drops', 'it comes closer'];
   for (let beat = 0; beat < BEATS; beat++) assert.equal(habit_beat_line({ msg_a: beat, msg_b: HAB_CALM }), said[beat]);
 });
 
-test('the first beat turns her to the wary one; the last brings it one step closer when it is more than a tile off; then it has played', () => {
+test('the first beat turns her to the wary one; the last brings it a step closer when it is over a tile off; then it has played', () => {
   const s = calm_scene(3);
   const pl = game_here(s.g);
   game_cr_face(s.g, s.her, -1);
@@ -118,7 +121,8 @@ test('the first beat turns her to the wary one; the last brings it one step clos
   assert.deepEqual(notes(s.g), [[MSG_HAB_BEAT, 3, PRI_BEAT]]);
   assert.equal(cheb(pl.cr_x[s.visitor], pl.cr_y[s.visitor], 5, 8), 2, 'it came a step closer');
   assert.equal(tick(s), 0, 'the fourth beat is over: her routine has the action');
-  assert.deepEqual([pl.cr_hab[s.her], pl.cr_st[s.her], s.g.night.calmed[ID], pl.cr_visitor[s.her]], [HAB_NONE, ST_IDLE, DAY_PLAYED, NO_VISITOR]);
+  const ended = [pl.cr_hab[s.her], pl.cr_st[s.her], s.g.night.calmed[ID], pl.cr_visitor[s.her]];
+  assert.deepEqual(ended, [HAB_NONE, ST_IDLE, DAY_PLAYED, NO_VISITOR]);
   assert.equal(tick(s), 0, 'it plays once a day');
 });
 

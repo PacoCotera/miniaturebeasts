@@ -1,10 +1,12 @@
 // The day's habit record of an old save (`day.hab`): the keys `fed:<id>` say which named Loikas were fed from the hand today; the record
 // carries them, in the order the save lists them, because
 // nightfall closes each into her pod (rules/night.mjs). The keys `<id>:sleep`, `<id>:shake` and `<id>:calm` say what her sleep, her shake
-// and her calm habit did today (played, lost, missed): they are carried as the day's sleep, shake and calm records. The keys `cw:<id>` (how her calm window went:
+// and her calm habit did today (played, lost, missed): they are carried as the day's sleep, shake and calm records. The keys `cw:<id>`
+// (how her calm window went:
 // drawn, busy, none or off) and `cwc:<id>` (the drawn one came near her) are carried as the day's calm record, the keys `sn:`, `st:` and
 // `sight:` (the notes made today) and `read:<id>:<x>,<y>` (the prints read today, rules/prints.mjs) as theirs. The other keys of
-// `day.hab` (`calm-logged:<id>`, a bot's count) are not carried, a counted line of the dropped list. `habits{}` (what each named Loika has learnt)
+// `day.hab` (`calm-logged:<id>`, a bot's count) are not carried, a counted line of the dropped list. `habits{}` (what each named Loika
+// has learnt)
 // carries what her notes gave, that a range was noted and that the keepsake was given.
 import { scan_add } from './scan.mjs';
 import { FED_MAX, ID_MAX, READ_MAX } from '../data/night.mjs';
@@ -35,7 +37,8 @@ function read_of(key, value) {
   return [+match[1], +match[2], +match[3]];
 }
 
-const DAY_RECORDS = [['sleep', 'night_sleep'], ['shake', 'night_shake'], ['calm', 'night_calmed']];   // a habit's key in the old day.hab, and the record's field
+// a habit's key in the old day.hab, and the record's field
+const DAY_RECORDS = [['sleep', 'night_sleep'], ['shake', 'night_shake'], ['calm', 'night_calmed']];
 const DAY_STATE ={ played: DAY_PLAYED, lost: DAY_LOST, missed: DAY_MISSED };
 const RANGE_OF = { far: RANGE_FAR, mid: RANGE_MID, near: RANGE_NEAR };
 
