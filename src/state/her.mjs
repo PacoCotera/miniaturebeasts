@@ -6,8 +6,8 @@
 // Log's entry of her meeting is state/book.mjs.
 // A note names the setter rules call; the save's load (restore-pages.mjs) assigns too. Nothing else outside state/ assigns to them.
 // Readers: rules/her.mjs her_fill (every field but keep_x and keep_y) for her page, state/restore-pages.mjs write_pages (every field). The
-// haunts' tiles keep_x and keep_y are read by state/map-known.mjs and rules/bed.mjs (docs/map.md, where she keeps); the converter and the
-// walk both put them in the record.
+// haunts' tiles keep_x, keep_y and keep_cell are read by state/map-known.mjs and rules/bed.mjs (the map's Mibis layer: her bed); the
+// converter and the walk both put them in the record.
 // The Log drops its row after three days, her page keeps hers.
 import { ID_MAX } from '../data/night.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
@@ -30,6 +30,8 @@ export function her_new() {
     keep_y: new Uint8Array(ID_MAX * DAY_PART_N),  // writer: her_keep_put
     // writer: her_keep_put. That haunt's kind (HINT_*, her bed among them); HINT_NONE where she was never read
     keep_k: new Uint8Array(ID_MAX * DAY_PART_N),
+    // writer: her_keep_place. The realm cell her haunts lie in (all four are in one place), -1 where none was ever put on her page
+    keep_cell: new Int16Array(ID_MAX).fill(-1),
   };
 }
 
@@ -56,6 +58,11 @@ export function her_keep_put(her, id, part, tile, kind) {
   her.keep_x[at] = tile & 255;
   her.keep_y[at] = tile >> 8;
   her.keep_k[at] = kind;
+}
+
+// The haunts her page keeps lie in the place at `cell`: the map shows them there, whether or not she is seen there.
+export function her_keep_place(her, id, cell) {
+  her.keep_cell[id] = cell;
 }
 
 // The tile she was last seen on is in the explorer's sight and she is not on it: the tile goes, the cell and the turn stay.

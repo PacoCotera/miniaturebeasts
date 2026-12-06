@@ -3,9 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { game_new, game_tracks_put, game_fruit_known_put, game_trod_put, game_cell_lift, game_set_entered } from './game.mjs';
-import { her_seen_put, her_seen_clear, her_keep_put } from './her.mjs';
+import { her_seen_put, her_seen_clear, her_keep_put, her_keep_place } from './her.mjs';
 import { podw_put_her } from './hold.mjs';
-import { night_fed_add } from './night.mjs';
 import { HOW_NIGHT, NO_LOIKA } from '../data/night.mjs';
 import { PART_NIGHT } from '../data/day.mjs';
 import { HINT_BED } from '../data/diet.mjs';
@@ -98,13 +97,12 @@ test('a Loika\'s pod is known on an unseen tile; a plain pod only once its tile 
   assert.equal(known_pod(g, 6, 1), 1);
 });
 
-test('a bed is marked from the day she was fed until she is a pod, in the place she was seen in, once her page holds it', () => {
+test('a bed is marked in the place her page keeps it in, seen there or not, until she is a pod', () => {
   const g = game_new();
-  assert.equal(known_bed(g, 6, 12), 0, 'not fed');
-  night_fed_add(g.night, 12);
-  her_seen_put(g.her, 12, 6, 0, 0);
   assert.equal(known_bed(g, 6, 12), 0, 'her page holds no bed');
   her_keep_put(g.her, 12, PART_NIGHT, 7 * 256 + 2, HINT_BED);
+  assert.equal(known_bed(g, 6, 12), 0, 'the haunt has no place yet');
+  her_keep_place(g.her, 12, 6);
   assert.deepEqual([known_bed(g, 6, 12), known_bed(g, 7, 12), known_bed_tile(g, 12)], [1, 0, 7 * 256 + 2]);
   podw_put_her(g.place[6].pod, 2, 7, { ground: 0, how: HOW_NIGHT, loika: 12, bx: 2, by: 7 });
   assert.equal(known_bed(g, 6, 12), 0, 'her pod stands in its place');

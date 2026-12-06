@@ -172,4 +172,15 @@ export function conv_pages(sc, rec, save) {
   conv_her(sc, rec, save.pages);
   conv_book(sc, rec, save.book);
   conv_seen(sc, rec, save.seenAt);
+  conv_keep_cells(rec);
+}
+
+// The reference's page keeps no place for her haunts; they lie where she lives, which is where she was last seen. A Loika with a haunt on
+// her page and no sighting keeps none on the map.
+function conv_keep_cells(rec) {
+  for (let id = 0; id < ID_MAX; id++) {
+    let kept = 0;
+    for (let part = 0; part < WORD_PARTS.length; part++) kept |= rec.her_keep_k[id * WORD_PARTS.length + part];
+    if (kept !== 0) rec.keep_cell[id] = rec.seen_cell[id];
+  }
 }

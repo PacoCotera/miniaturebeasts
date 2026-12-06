@@ -30,7 +30,7 @@ import { PLACE_MAX_H } from './walk.mjs';
 // band and bank, the marked cells and the anchor, wx_*; 6: a creature keeps state, timer, hiding, facing and bolt; 5: a pod keeps
 // the part of day and the ground of the place it was taken in; 4: the dock's part, the mibis whole, the trips; 3: the crate
 // whole, pods with ids and genome seeds; 2: a place's part at its realm cell, no list of cells; 1 kept them by load order)
-export const SAVE_FORMAT = 29;
+export const SAVE_FORMAT = 30;
 export const SAVE_FORMAT_MIN = 2;      // the oldest the reader takes up: format 2 is read and brought to the newest (store/save/migrate.mjs); format 1 kept the places by load order and is refused as broken
 export const SAVE_REALM_REV = 12;      // the land revision and kind version the baked places are made from (the reference's playtest numbers); a new game's record says so
 export const SAVE_BIOME_V = 3;

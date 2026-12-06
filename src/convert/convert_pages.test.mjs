@@ -95,6 +95,15 @@ test('a Log longer than its room keeps its newest rows and counts the oldest as 
   assert.equal(dropped(out, 'book[] (older than the Log keeps)'), 3);
 });
 
+test('her haunts lie where she was last seen: a Loika with a haunt and no sighting keeps none on the map', () => {
+  const out = old_with((o) => {
+    o.pages = { 10: { dawn: { x: 4, y: 7, k: 'reed', bed: 0 } }, 11: { dawn: { x: 5, y: 5, k: 'reed', bed: 0 } } };
+    o.seenAt = { 10: { k: '154', x: 14, y: 20, sp: 0, t: 1 } };
+  });
+  assert.equal(out.err, SAVE_OK);
+  assert.deepEqual([out.record.keep_cell[10], out.record.keep_cell[11], out.record.keep_cell[12]], [154, -1, -1]);
+});
+
 test('where she keeps: the tile and kind of each haunt, her bed by its flag; a kind with no word is dropped and counted', () => {
   const out = old_with((o) => {
     const dawn = { x: 4, y: 7, k: 'reed', bed: 0 };

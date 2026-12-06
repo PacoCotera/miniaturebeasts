@@ -27,7 +27,7 @@ import { BOOK_PRINTS } from '../data/log.mjs';
 import { MSG_PRINTS, MSG_PRINTS_AGAIN } from '../data/codes.mjs';
 import { game_here, game_events_clear, game_msg_clear, game_count_press, game_set_msg } from '../state/game.mjs';
 import { night_read_has, night_read_add, night_rec_set, night_is_named } from '../state/night.mjs';
-import { her_keep_put } from '../state/her.mjs';
+import { her_keep_put, her_keep_place } from '../state/her.mjs';
 import { book_add, book_when_put } from '../state/book.mjs';
 import { day_part } from '../state/night.mjs';
 import { book_from } from '../state/book.mjs';
@@ -322,6 +322,7 @@ function page_put(game, k, sites) {
   const bed = pl.cr_hs[PRINT_LIST.cr[k] * SLOT_N + SLOT_BED];
   const hint = same_site(bed, site) ? HINT_BED : HINT_OF_SITE[sites.k[site]];
   her_keep_put(game.her, id, PRINT_LIST.part[k], sites.y[site] * 256 + sites.x[site], hint);
+  her_keep_place(game.her, id, game.cell);
 }
 
 // The check button pressed on the prints the last check chose. A new read marks the haunt read today, writes her page, the Log's row (land:

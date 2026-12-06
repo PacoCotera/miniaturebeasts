@@ -64,10 +64,10 @@ export function known_pod(game, cell, i) {
   return pods.loika[i] !== NO_LOIKA ? 1 : place_tile_seen(game, cell, pods.x[i], pods.y[i]);
 }
 
-// Is Loika `id`'s bed to be marked in the place at `cell`: she was fed today, in that place, her page holds her bed, and she is not her pod
-// yet (her pod stands in the bed's place on the map)?
+// Is Loika `id`'s bed to be marked in the place at `cell`: her page holds her bed there (told by feeding her, or read from her prints),
+// she is not gone home, and she is not her pod yet (her pod stands in the bed's place on the map)?
 export function known_bed(game, cell, id) {
-  if (game.night.fed[id] === 0 || game.her.seen_cell[id] !== cell || game.night.home[id] !== 0) return 0;
+  if (game.her.keep_cell[id] !== cell || game.night.home[id] !== 0) return 0;
   const at = id * DAY_PART_N + PART_NIGHT;
   if (game.her.keep_k[at] !== HINT_BED) return 0;
   const pods = game.place[cell].pod;

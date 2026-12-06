@@ -5,7 +5,7 @@
 import { SLOT_BED, SLOT_N, NO_SITE } from '../data/creatures.mjs';
 import { HINT_BED, HINT_OF_SITE } from '../data/diet.mjs';
 import { DAY_PART_N, PART_NIGHT } from '../data/day.mjs';
-import { her_keep_put } from '../state/her.mjs';
+import { her_keep_put, her_keep_place } from '../state/her.mjs';
 
 // The bed's side of him, as the fed line says it: the way of the longer of the two distances (south or east on a tie, as her_from).
 const BED_NORTH = 0;
@@ -42,5 +42,6 @@ export function bed_told(game, lv, pl, i) {
   const tile = bed_tile(lv, pl, i);
   if (tile < 0) return 0;
   her_keep_put(game.her, pl.cr_id[i], PART_NIGHT, tile, HINT_BED);
+  her_keep_place(game.her, pl.cr_id[i], game.cell);
   return bed_say(lv.cw.sites.k[pl.cr_hs[i * SLOT_N + SLOT_BED]], tile, game.x, game.y);
 }

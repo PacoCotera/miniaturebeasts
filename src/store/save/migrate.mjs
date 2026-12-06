@@ -21,6 +21,7 @@ import { ONCE_KEY, ONCE_FRUIT, ONCE_MET } from '../../data/once.mjs';
 import { TILE_FRUIT } from '../../data/probe-tiles.mjs';
 import { day_part, gone_key } from '../../state/night.mjs';
 import { SLOT_N, CR_MAX } from '../../data/creatures.mjs';
+import { DAY_PART_N } from '../../data/day.mjs';
 import { save_new } from './record.mjs';
 
 const ID_NUMBER_MAX = 65535;   // idb is a 16-bit number
@@ -308,6 +309,17 @@ function migrate_28_to_29(rec) {
   rec.format = 29;
 }
 
+// Format 29 to 30 (the place her haunts lie in): a record of 29 kept the haunts' tiles but not their place. A Loika with a haunt on her
+// page has it where she was last seen, as the converter puts it; one never seen keeps none, and her haunts show on no map.
+function migrate_29_to_30(rec) {
+  rec.format = 30;
+  for (let id = 0; id < ID_MAX; id++) {
+    let kept = 0;
+    for (let part = 0; part < DAY_PART_N; part++) kept |= rec.her_keep_k[id * DAY_PART_N + part];
+    if (kept !== 0) rec.keep_cell[id] = rec.seen_cell[id];
+  }
+}
+
 // The fields of a text older than 16 that the migration reads, lifted out of the text into `old` before it is read into the record: some
 // have the name of a field that now holds something else (`found`), the others are no longer in the record. Refuses what the old codec
 // refused: a key that is not text, a cell off the map, a number that is not whole, a list longer than its room.
@@ -400,6 +412,7 @@ const STEPS = [
   [27, migrate_26_to_27],   // no place is the target
   [28, migrate_27_to_28],   // no Loika is the target
   [29, migrate_28_to_29],   // no trail was walked
+  [30, migrate_29_to_30],   // her haunts lie where she was last seen
 ];
 
 export function migrate_up(format, rec, old) {

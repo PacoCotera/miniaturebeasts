@@ -31,5 +31,6 @@ export function pages_new() {
     seen_cell: new Int16Array(ID_MAX).fill(-1),
     seen_turn: new Int16Array(ID_MAX),
     seen_tile: new Int16Array(ID_MAX).fill(-1),   // format 22: the tile she stood on, y * 256 + x, -1 for none
+    keep_cell: new Int16Array(ID_MAX).fill(-1),   // format 30: the place her haunts lie in, -1 for none
   };
 }
