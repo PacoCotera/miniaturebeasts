@@ -1,5 +1,5 @@
 {
- "total": 2255427,
+ "total": 2256067,
  "rows": {
   "a place's facts x 321": 584220,
   "the cover picture": 240424,
@@ -10,11 +10,11 @@
   "render/decals-small.mjs Uint8Array(FULL_MAX)": 131072,
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 49590,
+  "the game record, without its places": 50230,
   "a level x 3": 32499,
   "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600
  },
- "internal": 176451,
+ "internal": 177091,
  "raises": [
   {
    "before": 2496710,
@@ -404,6 +404,17 @@
    ],
    "why": "rewrite-far-place-1: the far-place record (state/far.mjs), fp_ch 1,920 bytes and fp_cup 40 bytes in the game record and again in the save's record; the plan said 320 bytes (2 bits a baked stone), but a stone number repeats in every cell (0 to 8) and a charge has five states (none, 0, 1, 2, 3), so the record is a nibble a cell and number: 3,840 slots",
    "commit": "23e5b9d0"
+  },
+  {
+   "before": 2255427,
+   "after": 2256067,
+   "rows": [
+    "the total: 2255427 -> 2256067",
+    "the internal rows: 176451 -> 177091",
+    "the game record, without its places: 49590 -> 50230"
+   ],
+   "why": "rewrite-minis-2: the tile a Loika was last seen on, kept when she leaves it (last_tile, an Int16 a Loika id, 320 x 2 = 640 bytes), and the Loika the goal follows (her.follow, a number in the game record); save format 36",
+   "commit": "17fb0182"
   }
  ]
 }
