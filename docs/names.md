@@ -89,7 +89,7 @@ Whole words: `abs`, `act`, `add`, `age`, `aim`, `air`, `all`, `alt`, `an`, `and`
 | `mat` | material: what a crate or strike is made of (`bay_mat`, `MAT_*`) | 281 |
 | `ui` | the user interface layer (`src/ui/`) | 258 |
 | `exp` | expedition (`exp_n`, `pl_exp_in`) | 239 |
-| `cw` | meaning unknown (`CW_DRAWN`, `CW_BUSY`, `CW_ALONE`: a flag of the day record in `convert_day.mjs`) | 219 |
+| `cw` | calm window: how one Loika's calm window went in the day record (`CW_DRAWN`, `CW_BUSY`, `CW_ALONE`, `CW_CAME` in data/habit.mjs; `lv.cw` in rules/creatures.mjs is the level's cache of its sites and fields, a different record) | 219 |
 | `hud` | head-up display: the bar and icons over the world (`data/hud.mjs`) | 206 |
 | `pos` | position | 197 |
 | `ty` | tile y | 192 |
@@ -97,42 +97,42 @@ Whole words: `abs`, `act`, `add`, `age`, `aim`, `air`, `all`, `alt`, `an`, `and`
 | `rt` | routine: a part of the day a creature keeps (`RT_DAWN`, `RT_MORNING`) | 146 |
 | `ret` | return: a station creature coming back (`ret_seen`, `RET_MAX`) | 144 |
 | `px` | pixels | 143 |
-| `cam` | meaning unknown (e.g. `CAM_MARGIN`) | 139 |
-| `wl` | meaning unknown (`wl_sprite_table`, `wl_set`, `wl_sees` in render/weather.mjs and pieces.mjs) | 138 |
+| `cam` | camera: the view's top-left corner in place pixels (`cam.x`, `cam.y`; `CAM_MARGIN` is the pixels left before the camera moves) | 139 |
+| `wl` | in render/ the frame's weather record (`wl_new`, `wl_set`, `wl_sees`, `wl_sprite_table`: band, fog, storm, sight); in ui/ and rules/wild-line.mjs the wild line record (`st.wl`: stage word, hearing, stay, diet and hint codes) | 138 |
 | `rep` | report: a closing report kind (`REP_*` in `data/end.mjs`) | 132 |
 | `pri` | priority (`NOTE_PRI_*`: which note wins the line) | 127 |
-| `cv` | meaning unknown (`cr_cv`, a creature field in `convert_map.mjs`) | 126 |
-| `idk` | meaning unknown (`IDK_SLAB`, `IDK_NIGHT`, `IDK_GROUND`: kinds in `convert_hold.mjs`) | 126 |
+| `cv` | in ui/ and render/cargo.mjs the cargo view record (cells, selection, positions); in the save and roster (`cr_cv`, `roster.cv`) a creature's cave flag, 1 while she is in the cell's cave | 126 |
+| `idk` | id kind: how a pod's id is made (`IDK_SLAB`, `IDK_NIGHT`, `IDK_GROUND`, `IDK_LAID`, `IDK_RETURNED` in data/hold.mjs) | 126 |
 | `wcr` | wait creature: the words said while a creature waits (`data/wait-words.mjs`) | 122 |
-| `ex` | meaning unknown (`ex`, `ex0`, `ex1`) | 120 |
+| `ex` | three meanings by file: the reference's expedition record (`ex` in convert/convert.mjs, rules/probe.mjs); an eighth's column in render/veil.mjs (`ex`, `ex0` the first, `ex1` the last eighth column); an end x in rules/dock-return.mjs (`dist2`) | 120 |
 | `py` | pixel y | 117 |
-| `ps` | meaning unknown (`PS_SAVE_MAX`, `sk_ps_count`: a list of the strike record) | 116 |
-| `gs` | meaning unknown (`GS_NONE`, `pl_pod_gs`: a field of a pod) | 113 |
+| `ps` | place strike: the warned strike kept for one place, aimed at a tile and landing at an action (`ps_on`, `ps_x`, `ps_y`, `ps_at`, `ps_peak` in state/strike.mjs; `PS_SAVE_MAX`, `sk_ps_count` its save rows) | 116 |
+| `gs` | genome seed: the number fixed when a pod is taken (`pod_gs`, `GS_NONE` before the take) | 113 |
 | `cx` | centre x | 112 |
 | `sk` | strike: the record of going dark (`sk_stray_on`, `sk_ms_cell`) | 111 |
 | `doc` | document | 107 |
-| `lc` | meaning unknown (`lc_live`, `lc_cell`, `lc_sp`: the map's live-creature rows in `convert_map.mjs`) | 107 |
+| `lc` | live creature: one row of the save's per-place live entry (`lc_live`, `lc_cell`, `lc_sp`, `lc_fl`, `lc_hs_at`: a creature that is out in a place) | 107 |
 | `snd` | sound (`SND_*` in `data/effects.mjs`) | 107 |
 | `src` | source | 102 |
 | `el` | element | 101 |
 | `pc` | piece: a stone, mark or tuft of a place (`pc_count`, `pc_cell`) | 100 |
 | `cy` | centre y | 97 |
 | `ctx` | context | 89 |
-| `bx` | meaning unknown (`bx`, `pod_bx`: a field of a pod) | 84 |
+| `bx` | bed x: the tile column of her bed (`pod_bx`, `bx` in the Station's rows; `by` is the row) | 84 |
 | `len` | length | 83 |
-| `wd` | meaning unknown (`WD_BAND_X`, `WD_BANK_DX`: the weather record's band and bank in `convert_weather.mjs`) | 78 |
-| `ch` | meaning unknown (e.g. `ch`) | 76 |
+| `wd` | weather doubles: a slot of the weather record's one Float64Array (`WD_BAND_X`, `WD_BANK_DX`: the band's and the bank's position and step in data/weather.mjs) | 78 |
+| `ch` | charge: a stone's storm charge, 2 or 3 for a storm stone, else 0 (`ch` in state/stones.mjs, pieces and the save's piece keys) | 76 |
 | `wx` | weather (`wx_band_on`, `wx_bank_on`) | 76 |
-| `ida` | meaning unknown (`ida`, `pod_ida`: one of two ids of a pod, with `idb`) | 72 |
+| `ida` | id first number: a slab's cell, or her id (`pod_ida`; with `idk`, `idb`) | 72 |
 | `num` | number | 72 |
 | `pk` | piece kind (`PK_STONE`, `PK_CUP`, `PK_MARK`) | 70 |
-| `idb` | meaning unknown (`idb`, `pod_idb`: one of two ids of a pod, with `ida`) | 69 |
+| `idb` | id second number: a slab's feature, or a count (`pod_idb`; with `idk`, `ida`) | 69 |
 | `fam` | family: a family of props (`FAM_TREES`, `FAM_ROCKS`) | 67 |
 | `spf` | species flag (`SPF_EATS`, `SPF_DRINKS`, `SPF_NEST`) | 67 |
 | `lut` | look-up table (`lut565_make`, `creature_lut`) | 63 |
-| `hs` | meaning unknown (`token_hs`, `cr_hs`, `lc_hs_at`) | 60 |
-| `dv` | meaning unknown (`POD_DV`, `ret_dv`) | 59 |
-| `tp` | meaning unknown (`Tp`, `tp` in render/peek.mjs and decals-small.mjs) | 59 |
+| `hs` | haunts: a creature's four haunts as places in the place's site list (`cr_hs`, `token_hs`, `lc_hs_at`; rules/haunts.mjs) | 60 |
+| `dv` | two meanings: genome version of a pod, written 2 at every take (`POD_DV`, `ret_dv`); in ui/log.mjs the day view, the log's table of days (day, first entry, count) | 59 |
+| `tp` | tile pixels: how many screen pixels one tile is drawn at (`scene.tp` in render/peek.mjs, `tp` in render/decals-small.mjs) | 59 |
 | `sel` | selected: the chosen entry (`sel_kind`, `sel_idx`) | 55 |
 | `vx` | velocity in x | 55 |
 | `vy` | velocity in y | 55 |
@@ -141,170 +141,170 @@ Whole words: `abs`, `act`, `add`, `age`, `aim`, `air`, `all`, `alt`, `an`, `and`
 | `fxf` | effect form: the shape of an effect (`FXF_BURST`, `FXF_FLOAT`, `FXF_GLINT`) | 53 |
 | `wev` | weather event (`WEV_GROWN`, `WEV_LAMP_LOW`, `WEV_MAX` in `data/cargo.mjs`) | 48 |
 | `idx` | index | 47 |
-| `pf` | meaning unknown (`pf_count`, `pf_cell`, `pf_born` in convert_pieces.mjs) | 47 |
-| `fr` | face rows (`fr` in a shape check) or meaning unknown (`fr_next`, `fr_cell` in convert.mjs) | 46 |
-| `fxs` | meaning unknown (`fxs` in main-fx.mjs) | 46 |
-| `pr` | meaning unknown (`pr` in ui/probe.mjs) | 46 |
+| `pf` | piece, fresh: a fresh mark of a place in the save (`pf_count`, `pf_cell`, `pf_x`, `pf_y`, `pf_born` in the pieces' save record and its restore) | 47 |
+| `fr` | fruit in the save and restore (`fr_id`, `fr_put`, `fr_next`, `fr_cell`: a fruit lying in a place, the place's next fruit id); face rows in render/fx-draw.mjs (`fr` in a shape check) | 46 |
+| `fxs` | effects state: the one record of the main loop's effects (sound, input lock, floats; `fxs` in main-fx.mjs) | 46 |
+| `pr` | probe: the record of rules/probe.mjs read by the probe screen (`pr` in ui/probe.mjs) | 46 |
 | `tf` | tuft: a tuft of grass (`tf_cell`, `tf_id`) | 46 |
-| `dsc` | meaning unknown (`dsc` in main-corner.mjs) | 45 |
-| `ids` | meaning unknown (e.g. `ids_max`) | 44 |
+| `dsc` | descriptor: the LVGL image descriptor of the loaded picture (`image.dsc` in main-corner.mjs) | 45 |
+| `ids` | identifiers: a list of ids (`ids` in convert/convert_map.mjs and migrate.mjs, `ids_max` the largest id in a save) | 44 |
 | `nx` | next x | 44 |
 | `ny` | next y | 44 |
 | `req` | request (`REQ_ADD`, `REQ_HOME`, `req_seq`) | 44 |
 | `seq` | sequence number | 43 |
-| `lay` | meaning unknown (e.g. `pic_lay`) | 42 |
-| `bur` | meaning unknown (`bur`, `pod_bur`: a field of a pod) | 41 |
+| `lay` | layout: the log page's layout record, picture flag, lines, heading and height (`lay` in ui/log.mjs); in `pic_lay` and `weather_band_lay` the verb 'lay': put a picture on a layer, set a storm band down | 42 |
+| `bur` | buried: 1 when a pod was dug up, so it says it came from a hole (`pod_bur`, the reference's `bur`) | 41 |
 | `dst` | destination (blit) | 41 |
 | `ey` | end y | 38 |
 | `sep` | separator | 38 |
 | `env` | envelope: how a creature eases in and out (`ease_env_fill`, `ENV`) | 36 |
 | `bg` | background | 35 |
-| `ew` | meaning unknown (`ew`) | 34 |
+| `ew` | eighth width: the veil mask's width in eighths (`ew` in render/veil.mjs; `eh` its height) | 34 |
 | `str` | string | 33 |
-| `rev` | meaning unknown (e.g. `rev`) | 32 |
-| `fe` | meaning unknown (`fe`) | 31 |
+| `rev` | revealed: 1 where the map shows the cell (`rev`, the reference's `seen.rev`) | 32 |
+| `fe` | feature count: how many features a place's fit holds (`fe` in store/place.mjs, read into `feat_n`) | 31 |
 | `spr` | sprite | 31 |
 | `url` | URL | 31 |
-| `fid` | meaning unknown (`fid`, `cr_fid`: a creature field) | 30 |
-| `pp` | meaning unknown (`pp`) | 30 |
+| `fid` | fruit id or target: a fruit's id, or a hole's tile, that a creature goes for (`cr_fid`); a place's next fruit id (`fid` in state/fruit.mjs) | 30 |
+| `pp` | place picture: the record a place's picture is drawn into (`pp` in render/placepic.mjs and render/peek.mjs) | 30 |
 | `lm` | landmark (`MAPFILE_AT_LM_KIND`, `lm_x`) | 29 |
-| `wm` | meaning unknown (`wm_cell`, `wm_keep` in the pieces and their restore) | 29 |
+| `wm` | warm: the stones warm this turn, one entry each by cell and stone id (`wm_count`, `wm_cell`, `wm_id`; the reference's `ex.warm`) | 29 |
 | `hid` | hidden | 28 |
-| `ss` | meaning unknown (`ss_count`, `ss_cell` in convert_strike.mjs) | 28 |
-| `sx` | start x or screen x (`sx` in render/veil.mjs): meaning unknown | 28 |
-| `wt` | meaning unknown (`wt`, `pc_wt`, `piece_set_wt`: a piece field) | 28 |
+| `ss` | struck stones: the stones charged on this expedition, one entry each by cell and stone number (`ss_count`, `ss_cell`, `ss_n`) | 28 |
+| `sx` | site x: in rules/ the tile column of a site (`sx` in sites, prints, haunts, probe); in render/ the screen column (`sx` in render/veil.mjs and weather.mjs) | 28 |
+| `wt` | warm taken: the world turn a stone's warmth was drawn, spending it for that turn (`wt`, `pc_wt`, `piece_set_wt`) | 28 |
 | `inp` | input record of the tag (`inp` in render/tag.mjs) | 27 |
-| `ws` | meaning unknown (`ws`, `pc_ws`, `piece_set_ws`: a piece field) | 27 |
-| `ad` | meaning unknown (`ad` in main-dock.mjs) | 26 |
-| `bw` | meaning unknown (`bw` in platform/frame-fit.mjs) | 26 |
-| `sy` | meaning unknown (e.g. `sy`) | 26 |
+| `ws` | warm set: the world turn a stone was warmed by the sun (`ws`, `pc_ws`, `piece_set_ws`) | 27 |
+| `ad` | adapter: the open Station adapter (`link.ad` in main-dock.mjs, `ad` in platform/station-old.mjs) | 26 |
+| `bw` | browser width: the width in pixels of the browser window the page fits to (`bw` in platform/frame-fit.mjs) | 26 |
+| `sy` | site y: in rules/ the tile row of a site (`sy` in sites, prints, haunts); in render/ the screen row | 26 |
 | `cur` | current | 25 |
 | `img` | image | 24 |
 | `dig` | dig: the creature digs a pod (`CHECK_DIG_POD`, `MOMENT_DIG`) | 23 |
-| `fy` | meaning unknown (`fy` in rules/her-screen.mjs) | 23 |
-| `lb` | meaning unknown (`lb` in state/edge.mjs) | 23 |
+| `fy` | from y: the row of the tile a step or a look starts from (`fy` in rules/her-screen.mjs, idle.mjs, sites.mjs; `fx` its column, against `tx`, `ty`) | 23 |
+| `lb` | level b: the second of two places that share a side (`lb` in state/edge.mjs; `la` the first) | 23 |
 | `lvl` | level (the weather level in `rules/conditions.mjs`) | 23 |
 | `ans` | answer (`ANS_*` of the map answer record) | 22 |
-| `fl` | meaning unknown (`lc_fl`, `cr_fl`: a creature field in flight) | 22 |
+| `fl` | flight: the flight a creature is in, NO_FLIGHT when none (`cr_fl`, `lc_fl`, `pl_cr_fl`) | 22 |
 | `mx` | Mexico: the Mexico City clock (`MX_TIME`, `MX`) | 22 |
 | `hex` | hexadecimal | 21 |
-| `eh` | meaning unknown (`eh` in render/veil.mjs) | 20 |
+| `eh` | eighth height: the veil mask's height in eighths (`eh` in render/veil.mjs; `ew` its width) | 20 |
 | `opa` | opacity (LVGL style names) | 20 |
-| `gen` | meaning unknown (`GEN_PLAYED`) | 19 |
+| `gen` | generation: the generation a region was written at, 7 for what is played (`GEN_PLAYED`, `region_gen`) | 19 |
 | `rle` | run-length encoding | 19 |
 | `wid` | width | 19 |
 | `buf` | buffer | 18 |
-| `isi` | meaning unknown (e.g. `dice_draw_isi`) | 17 |
+| `isi` | the shape of a dice draw: integer, string, integer (`dice_draw_isi`, beside `isis`, `isisi`) | 17 |
 | `hz` | hertz (`SND_HZ`) | 15 |
 | `rel` | relative (`rel_at`, `rel_from` in input/pan.mjs) | 15 |
 | `eff` | effect (`EFF_LOW`) | 14 |
-| `nb` | meaning unknown (e.g. `nb`) | 14 |
+| `nb` | number been: how many cells the save says she has been in (`nb` in convert/convert_map.mjs) | 14 |
 | `rgb` | red, green, blue | 14 |
 | `fn` | function | 13 |
 | `nw` | north-west | 13 |
 | `sw` | south-west | 13 |
-| `dw` | meaning unknown (e.g. `dw`) | 12 |
+| `dw` | destination width: the width of the target picture in pixels (`dw` in render/blit.mjs and render/peek.mjs) | 12 |
 | `lo` | low | 12 |
-| `mem` | meaning unknown (`CARE_NO_MEM`) | 12 |
+| `mem` | memory: the ground a creature remembers, `CARE_NO_MEM` (255) when none (`care_mem`, `row.mem`) | 12 |
 | `ref` | reference (`FONT_REF`) | 12 |
-| `ww` | meaning unknown (e.g. `ww`) | 12 |
-| `es` | meaning unknown (`es`) | 11 |
-| `fi` | meaning unknown (`fi`) | 11 |
-| `hb` | meaning unknown (`hb`) | 11 |
+| `ww` | word width: the width of a line of words in pixels (`ww` in ui/cond-line.mjs) | 12 |
+| `es` | ease stage: her stage word in the wild line (`es` in ui/lines-wild.mjs, from `WORD_EASE_STAGE`) | 11 |
+| `fi` | find count: how many finds a place's fit holds (`fi` in store/place.mjs, read into `find_n`) | 11 |
+| `hb` | habit: the habit of a creature's token in a save (`hb` in convert/convert_map.mjs `token_hab`) | 11 |
 | `opt` | option (`OPT_X`) | 11 |
 | `pal` | palette | 11 |
-| `sn` | meaning unknown (`sn`) | 11 |
+| `sn` | seen: a stone's seen flag and the seen record of a save (`sn` in convert/chain.mjs; the reference's stone flag `sn: 1`) | 11 |
 | `tot` | total | 11 |
 | `ver` | version (`DOCK_VER`) | 11 |
-| `yy` | meaning unknown (`yy`) | 11 |
+| `yy` | y offset: a row offset inside a loop around a centre (`yy` in render/veil.mjs and render/cargo.mjs) | 11 |
 | `amt` | amount | 10 |
 | `div` | divide | 10 |
 | `dur` | duration | 10 |
 | `smp` | sample | 10 |
-| `tfs` | meaning unknown (e.g. `tfs`) | 10 |
-| `ac` | meaning unknown (e.g. `ac`) | 9 |
-| `cg` | meaning unknown (e.g. `cg`) | 9 |
-| `hd` | meaning unknown (e.g. `hd`) | 9 |
-| `la` | meaning unknown (e.g. `la`) | 9 |
+| `tfs` | tufts: a list of a save's tufts as [cell, tuft] pairs (`tfs` in convert/convert.mjs, convert_pieces.mjs) | 10 |
+| `ac` | audio context: the browser's audio context (`ac` in platform/audio.mjs) | 9 |
+| `cg` | cargo: the expedition's cargo record of a save (`cg` in convert/convert.mjs, convert_hold.mjs) | 9 |
+| `hd` | heading: the heading lines of a log entry (`lay.hd` in ui/log.mjs) | 9 |
+| `la` | level a: the first of two places that share a side (`la` in state/edge.mjs; `lb` the second) | 9 |
 | `lum` | luminance | 9 |
-| `mv` | meaning unknown (e.g. `mv`) | 9 |
-| `op` | meaning unknown (e.g. `op`) | 9 |
-| `ox` | meaning unknown (e.g. `ox`) | 9 |
-| `oy` | meaning unknown (e.g. `oy`) | 9 |
-| `cf` | meaning unknown (e.g. `cf`) | 8 |
+| `mv` | mask value: the veil mask's value at an eighth (`mv`, `drawn.mv` in render/veil.mjs; 511 reads as all far) | 9 |
+| `op` | operation: what a request to the Station asks, add or home (`req_op`, `request.op`); `op-mute` in main-fx.mjs is the page's option element for sound | 9 |
+| `ox` | offset x: where a window or a cut begins, in pixels or tiles (`ox` in render/blit.mjs, render/world.mjs, render/veil-cover.mjs, rules/call-next.mjs) | 9 |
+| `oy` | offset y: as `ox`, down (`oy` in the same files) | 9 |
+| `cf` | creature in front: 1 while a creature that is not the named one stands in front, so its kind's words are used (`cf` in rules/wild-line.mjs) | 8 |
 | `fnv` | FNV: the Fowler-Noll-Vo hash (`FNV_START`) | 8 |
-| `frs` | meaning unknown (e.g. `frs`) | 8 |
-| `ix` | meaning unknown (e.g. `ix`) | 8 |
-| `lat` | meaning unknown (`lat_h`) | 8 |
-| `ls` | meaning unknown (e.g. `ls`) | 8 |
+| `frs` | fruits: a list of a save's fruits as [cell, fruit] pairs (`frs` in convert/convert.mjs) | 8 |
+| `ix` | index across: the camera's rest column in its anchor table (`cam.ix`; `iy` the row) | 8 |
+| `lat` | lattice noise: a number between -1 and 1 hashed from an index and a seed (`lat`, `lat_h` in render/weather.mjs) | 8 |
+| `ls` | lines: the wrapped body lines of a log entry (`lay.ls` in ui/log.mjs) | 8 |
 | `pg` | page | 8 |
-| `ph` | meaning unknown (`ph` in render) | 8 |
-| `pw` | meaning unknown (`pw` in render) | 8 |
-| `sh` | meaning unknown (e.g. `sh`) | 8 |
+| `ph` | height of a pointer in render/tag.mjs (`ph`, with `pw`); height of a stone's picture in rules/stones-warm.mjs | 8 |
+| `pw` | width of a pointer in render/tag.mjs (`pw`, with `ph`); width of a stone's picture in rules/stones-warm.mjs | 8 |
+| `sh` | shard: the broken-stone picture of the art (`sh` in render/pieces.mjs); sprite height in render/decals-small.mjs (`sh`) | 8 |
 | `sig` | signature (`last_sig`) | 8 |
 | `sq` | square (`SIGHT_NIGHT_SQ`) | 8 |
-| `eb` | meaning unknown (e.g. `eb`) | 7 |
+| `eb` | eighth block: the pixels in one eighth of a tile, tile size over 4 (`eb` in render/veil.mjs `veil_far_small`) | 7 |
 | `hi` | high | 7 |
-| `hx` | meaning unknown (e.g. `hx`) | 7 |
-| `hy` | meaning unknown (e.g. `hy`) | 7 |
+| `hx` | hole x: the tile column of a hole (`hx` in rules/dive.mjs, rules/flight.mjs; `hy` the row) | 7 |
+| `hy` | hole y: the tile row of a hole (`hy`; `hx` the column) | 7 |
 | `ind` | index | 7 |
-| `iy` | meaning unknown (e.g. `iy`) | 7 |
-| `xx` | meaning unknown (`xx`) | 7 |
-| `db` | meaning unknown (e.g. `db`) | 6 |
-| `dg` | meaning unknown (e.g. `dg`) | 6 |
-| `dr` | meaning unknown (e.g. `dr`) | 6 |
+| `iy` | index down: the camera's rest row in its anchor table (`cam.iy`; `ix` the column) | 7 |
+| `xx` | x offset: a column offset inside a loop around a centre (`xx` in render/cargo.mjs) | 7 |
+| `db` | difference in blue: the blue step between two palette colours (`db` in render/light.mjs, render/takemarks.mjs; `dr` red, `dg` green) | 6 |
+| `dg` | difference in green: the green step between two palette colours (`dg`; `dr`, `db`) | 6 |
+| `dr` | difference in red: the red step between two palette colours (`dr`; `dg`, `db`) | 6 |
 | `lim` | limit | 6 |
-| `np` | meaning unknown (e.g. `np`) | 6 |
-| `ns` | meaning unknown (e.g. `ns`) | 6 |
+| `np` | number of pods: how many pods a save's case holds (`np` in convert/convert_hold.mjs) | 6 |
+| `ns` | number of samples: how many samples a save's case holds (`ns` in convert/convert_hold.mjs) | 6 |
 | `ptr` | pointer (`TAG_PTR`) | 6 |
 | `re` | regular expression | 6 |
 | `tap` | tap: a press on the screen (`tap_open`) | 6 |
 | `xy` | x and y together (`hash_xy`) | 6 |
-| `dh` | meaning unknown (e.g. `dh`) | 5 |
-| `dpr` | meaning unknown (e.g. `dpr_get`) | 5 |
+| `dh` | destination height: the height of the target picture in pixels (`dh` in render/blit.mjs, render/peek.mjs) | 5 |
+| `dpr` | device pixel ratio: the browser's pixels per CSS pixel (`dpr_get` in platform/frame-fit.mjs) | 5 |
 | `fmt` | format | 5 |
-| `po` | meaning unknown (e.g. `po`) | 5 |
-| `wob` | meaning unknown (e.g. `wob`) | 5 |
-| `co` | meaning unknown (e.g. `co`) | 4 |
+| `po` | pod count: how many pods a place's fit holds (`po` in store/place.mjs, read into `pod_n`) | 5 |
+| `wob` | wobble: the storm band's edge wobble at a row (`wob` in render/veil.mjs, render/weather.mjs `band_hit`) | 5 |
+| `co` | the page's `co-window` element that holds the screen canvas (`co` in platform/frame-fit.mjs); the word the letters shorten is not written anywhere | 4 |
 | `css` | CSS | 4 |
-| `di` | meaning unknown (e.g. `di`) | 4 |
-| `ds` | meaning unknown (e.g. `ds`) | 4 |
+| `di` | day index: the index of the log's page day (`di` in ui/log.mjs `log_key`) | 4 |
+| `ds` | distance from the band's dark edge, in pixels across the screen (`ds` in render/weather.mjs `band_hit`) | 4 |
 | `ext` | extension (`PACK_EXT`) | 4 |
 | `hop` | hop (`CREATURE_ROW_HOP`: a creature's step in a row) | 4 |
-| `im` | meaning unknown (e.g. `im`) | 4 |
+| `im` | image: a browser image being loaded (`im` in platform/dock-sheet.mjs) | 4 |
 | `mul` | multiply | 4 |
 | `ne` | north-east | 4 |
-| `nm` | meaning unknown (e.g. `nm`) | 4 |
+| `nm` | name: a Loika's name in the Station's rows (`row.nm` in platform/station-old-out.mjs); number of met in convert/convert_hold.mjs (`nm`) | 4 |
 | `nth` | nth (`idle_nth`: the nth of a series) | 4 |
-| `qn` | meaning unknown (e.g. `qn`) | 4 |
+| `qn` | queue length: how many cells wait in the shelter search's queue (`qn` in rules/sites.mjs) | 4 |
 | `se` | south-east | 4 |
-| `tr` | meaning unknown (e.g. `tr`) | 4 |
-| `wk` | meaning unknown (e.g. `wk`) | 4 |
-| `wy` | meaning unknown (e.g. `wy`) | 4 |
-| `bd` | meaning unknown (e.g. `bd`) | 3 |
-| `dd` | meaning unknown (e.g. `dd`) | 3 |
-| `ddx` | meaning unknown (e.g. `ddx`) | 3 |
-| `ddy` | meaning unknown (e.g. `ddy`) | 3 |
-| `fb` | meaning unknown (e.g. `fb16`) | 3 |
-| `gw` | meaning unknown (e.g. `gw`) | 3 |
-| `hc` | meaning unknown (e.g. `hc`) | 3 |
-| `hf` | meaning unknown (e.g. `hf`) | 3 |
-| `ih` | meaning unknown (e.g. `ih`) | 3 |
+| `tr` | tracks: the tracks kinds of a place's sign (`sign.tr`, `tr` in convert/convert_map.mjs) | 4 |
+| `wk` | walked keys: the keys of the places she walked (`wk` in convert/convert_map.mjs) | 4 |
+| `wy` | world y: a pixel's row in the world, window row plus the cut's offset (`wy` in render/blit.mjs; `wx` the column) | 4 |
+| `bd` | best distance: the nearest distance found so far (`bd` in rules/creatures.mjs) | 3 |
+| `dd` | distance: the distance of an eighth to the nearest one that is set (`dd` in render/veil.mjs) | 3 |
+| `ddx` | distance x: a cell's column offset from her (`ddx` in rules/call-next.mjs; `ddy` the row) | 3 |
+| `ddy` | distance y: a cell's row offset from her (`ddy`; `ddx` the column) | 3 |
+| `fb` | framebuffer: the 16-bit colour framebuffer of the LVGL build (`fb16` in platform/browser.mjs) | 3 |
+| `gw` | glyph width: the width of one character in pixels (`gw` in ui/type.mjs) | 3 |
+| `hc` | horizontal distance to the core: for each eighth, the distance along its row to the nearest core eighth (`mask.hc` in render/veil.mjs; `hf` the far one) | 3 |
+| `hf` | horizontal distance to far: for each eighth, the distance along its row to the nearest far eighth (`mask.hf` in render/veil.mjs; `hc` the core one) | 3 |
+| `ih` | icon height: the height of a float's icon in pixels (`ih` in ui/fx-floats.mjs; `iw` the width) | 3 |
 | `iso` | ISO (a date format) | 3 |
-| `iw` | meaning unknown (e.g. `iw`) | 3 |
-| `kx` | meaning unknown (e.g. `kx`) | 3 |
-| `mw` | meaning unknown (e.g. `mw`) | 3 |
+| `iw` | icon width: the width of a float's icon in pixels (`iw` in ui/fx-floats.mjs; `ih` the height) | 3 |
+| `kx` | kind x: the pixel column the kind word starts at, after her name (`kx` in ui/herpage.mjs) | 3 |
+| `mw` | map width: a place's width plus the edge margin on both sides, in tiles (`mw` in rules/seen.mjs; `mh` its height) | 3 |
 | `na` | not a number (`isNaN`) | 3 |
-| `nc` | meaning unknown (e.g. `nc`) | 3 |
-| `rx` | meaning unknown (e.g. `rx`) | 3 |
-| `los` | meaning unknown (e.g. `ease_los`) | 2 |
-| `mh` | meaning unknown (e.g. `mh`) | 2 |
-| `ni` | meaning unknown (e.g. `ni`) | 2 |
-| `pz` | meaning unknown (e.g. `pz`) | 2 |
+| `nc` | number carried: how many things a save's carried list holds (`nc` in convert/convert_hold.mjs) | 3 |
+| `rx` | right x: the right end of the top bar's title room, 26 pixels left of the clock (`rx` in ui/topbar.mjs) | 3 |
+| `los` | line of sight: whether one tile sees another (`ease_los` in rules/ease.mjs) | 2 |
+| `mh` | map height: a place's height plus the edge margin on both sides, in tiles (`mh` in rules/seen.mjs; `mw` its width) | 2 |
+| `ni` | number into: how many cells the save says she went into (`ni` in convert/convert_map.mjs, from `seen.into`) | 2 |
+| `pz` | pieces: the scene's pieces record (`pz` in main-scene.mjs, from `pieces_new`) | 2 |
 | `uri` | URI (`baseURI`) | 2 |
 | `utf` | UTF-8 (`stringToUTF8`) | 2 |
 | `mbw` | Miniature Beasts web (`__mbw`, the page's global) | 1 |
-| `pd` | meaning unknown (e.g. `pd`) | 1 |
+| `pd` | pod: the key of a sign's pod in the reference's sign record (`sign.pd` in convert/convert_map.mjs) | 1 |
 | `utc` | UTC | 1 |
 ## The fields
 
