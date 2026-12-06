@@ -35,9 +35,8 @@ export const SIGNS = [
 ];
 
 // The row of a message kind, -1 when it is not a sign.
-const ROW_OF = new Int8Array(256).fill(-1);
-for (let i = 0; i < SIGNS.length; i++) ROW_OF[SIGNS[i].kind] = i;
 export function sign_row(kind) {
-  return ROW_OF[kind];
+  for (let row = 0; row < SIGNS.length; row++) if (SIGNS[row].kind === kind) return row;
+  return -1;
 }
 

@@ -23,8 +23,8 @@ export function night_new() {
     eat: new Uint8Array(ID_MAX),            // writer: night_eat_set, night_eat_tick. Actions she still stands eating.
     // writer: night_woke_set, night_woke_take. 1 for a Loika whose pod opened in this press: her routine starts with the next.
     woke: new Uint8Array(ID_MAX),
-    // writer: night_home_set. The expedition (1 or more) her pod went home in a sealed crate, 0 before: the realm never makes her again.
-    home: new Uint16Array(ID_MAX),
+    // writer: night_home_set. The expedition (1 to 255) her pod went home in a sealed crate, 0 before: the realm never makes her again.
+    home: new Uint8Array(ID_MAX),
     // writer: night_sleep_set, night_sleep_clear. The day's record of her sleep habit (data/habit.mjs DAY_*): none, played,
     // lost. Cleared with the fed flags.
     sleep: new Uint8Array(ID_MAX),
@@ -209,7 +209,7 @@ export function night_woke_take(night, id) {
 
 // Her pod went home in the crate sealed into the Bay (the reference's sendSleepersHome).
 export function night_home_set(night, id, expedition) {
-  night.home[id] = Math.max(expedition, 1);   // the reference's homeIds[id].d (:1828); a crate of an old save may carry 0
+  night.home[id] = Math.min(Math.max(expedition, 1), 255);   // the reference's homeIds[id].d (:1828); a crate may carry 0, and a byte holds 255
 }
 
 export function night_set_confirm(night, pod) {
