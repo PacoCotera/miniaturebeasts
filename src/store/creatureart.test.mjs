@@ -41,6 +41,17 @@ test('no number that holds one of her colours is a number a light table sends an
   }
 });
 
+test('the saddled Loika has her idle, her step and her two curled frames, each a picture of its own beside the plain ones', () => {
+  const art = creatureart_load(pack, new Uint8Array(768)).art;
+  assert.equal(art.saddled.length, 2);
+  assert.equal(art.saddled_curl.length, 2);
+  const plain = [art.frames[0], art.frames[1], art.curl[0], art.curl[1]];
+  [...art.saddled, ...art.saddled_curl].forEach((pic, i) => {
+    assert.equal(pic.length, CREATURE_SIZE * CREATURE_SIZE);
+    assert.notDeepEqual(Array.from(pic), Array.from(plain[i]), 'saddled frame ' + i + ' is not the plain one');
+  });
+});
+
 test('the rows: the Loika and the Tuikis step and hop, the Untuva has the idle alone, and the frames follow in order', () => {
   const rows = Array.from(creatureart_load(pack, new Uint8Array(768)).art.rows);
   assert.equal(rows.length, CREATURE_KINDS * CREATURE_ROW_N);

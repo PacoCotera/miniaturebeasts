@@ -16,6 +16,9 @@ import { HIT_LOCK_MS } from './data/strike.mjs';
 import { MAPSTRIKE_MS } from './data/map.mjs';
 import { sight_call_reach } from './state/night.mjs';
 import { wild_curled } from './rules/wild-curled.mjs';
+import { wild_saddled } from './rules/wild-coat.mjs';
+import { SP_LOIKA } from './data/species.mjs';
+import { ID_MAX } from './data/night.mjs';
 import { game_events_clear } from './state/game.mjs';
 import { TALLY_N } from './data/end.mjs';
 import { MAT_COUNT } from './data/hold.mjs';
@@ -90,7 +93,13 @@ export function fx_before_draw(game, scene, now, motion) {
   wild_sync(fxs.fx, game, now, motion);
   pawn_sync(fxs.fx.pl, game, now, motion, scene.walk);
   fxs.fx.curled = 0;
-  if (game.slot >= 0) for (let i = 0; i < game_here(game).cr_n; i++) fxs.fx.curled |= wild_curled(game, i) << i;
+  fxs.fx.saddled = 0;
+  if (game.slot < 0) return;
+  const here = game_here(game);
+  for (let i = 0; i < here.cr_n; i++) {
+    fxs.fx.curled |= wild_curled(game, i) << i;
+    if (here.cr_sp[i] === SP_LOIKA && here.cr_id[i] < ID_MAX) fxs.fx.saddled |= wild_saddled(game, here.cr_id[i]) << i;
+  }
 }
 
 // After the world: the effects painted into its picture.

@@ -9,7 +9,11 @@
 {"name":"creature/mini_untuva","file":"mini_untuva.png","sha256":"8ec277af2da59e6fabcd6075efd42ce63ffe2be6a3f21a7530803432d6fc9235","origin":"rewrite","path":"tools/bake-creature-art.mjs","made":"converted","by":"tools/bake-creature-art.mjs, from the reference's tokens (data/tokens.mjs SPECIES_ART and STEP_ART) put on the walk palette","desk":"art","sign":"pending","licence":"ours"},
 {"name":"creature/tables","file":"tables.json","sha256":"2653c8f366a74af496909764d0241fbf5f8776fba6ec932b5fc18884668506d9","origin":"rewrite","path":"tools/bake-creature-art.mjs","made":"taken from the reference's code","by":"tools/bake-creature-art.mjs, from the reference's tokens (data/tokens.mjs SPECIES_ART and STEP_ART) put on the walk palette: the rows, the dusk and night tables of the numbers the walk frames use as the page draws them, the colours the palette lacks and the numbers they take, the name tag's top","desk":"art","sign":"table","licence":"ours"},
 {"name":"creature/loika_curl_0","file":"loika_curl_0.png","sha256":"f0e6fb7536a19b06ef4dbfec0eb9609d49599f4f32d6f3a25addba8ec3289d16","origin":"game","path":"prototypes/exploration/art/walk/loika-curl-loika-s01-idle-right-plain-curl-0.png","made":"pixel","desk":"pixel","sign":"58f1b4519b","licence":"ours"},
-{"name":"creature/loika_curl_1","file":"loika_curl_1.png","sha256":"0676107781e17c9f7631c604a7e710b597aeaafc550eaf21f3560e5f7ee8e820","origin":"game","path":"prototypes/exploration/art/walk/loika-curl-loika-s01-idle-right-plain-curl-1.png","made":"pixel","desk":"pixel","sign":"c387cca74f","licence":"ours"}
+{"name":"creature/loika_curl_1","file":"loika_curl_1.png","sha256":"0676107781e17c9f7631c604a7e710b597aeaafc550eaf21f3560e5f7ee8e820","origin":"game","path":"prototypes/exploration/art/walk/loika-curl-loika-s01-idle-right-plain-curl-1.png","made":"pixel","desk":"pixel","sign":"c387cca74f","licence":"ours"},
+{"name":"creature/loika_saddled-idle","file":"loika_saddled-idle.png","sha256":"44b4a1e4f6c9d6bfefb180d87bc631dc22226b15d18a3b1da4416c3de656fbbb","origin":"game","path":"art/walk-token-saddle-2/frames/loika-s01-idle-right-saddled.png","made":"pixel","desk":"pixel","sign":"1de971750a","licence":"ours"},
+{"name":"creature/loika_saddled-step","file":"loika_saddled-step.png","sha256":"53d05416014431e7d194af67e648e55a00f1d37e31c58f61b0fddd89ea1976d2","origin":"game","path":"art/walk-token-saddle-2/frames/loika-s01-step-b-right-saddled.png","made":"pixel","desk":"pixel","sign":"f5a60ab0c3","licence":"ours"},
+{"name":"creature/loika_saddled-curl_0","file":"loika_saddled-curl_0.png","sha256":"c49a23b36afa53676bea877705adced63986780441bc341da1225fd7e6f63e48","origin":"game","path":"prototypes/exploration/art/walk/loika-curl-loika-s01-idle-right-saddled-curl-0.png","made":"pixel","desk":"pixel","sign":"ab8f253d7b","licence":"ours"},
+{"name":"creature/loika_saddled-curl_1","file":"loika_saddled-curl_1.png","sha256":"dc616634a155bfb625f184ec917b769f6b1418b75586fc10236acdaa35bf5062","origin":"game","path":"prototypes/exploration/art/walk/loika-curl-loika-s01-idle-right-saddled-curl-1.png","made":"pixel","desk":"pixel","sign":"f785f883f2","licence":"ours"}
 ],
 "entries": [
 {"entry":0,"name":"creature/rows","kind":"table","from":"creature/tables"},
@@ -27,5 +31,9 @@
 {"entry":12,"name":"creature/palette-extra_colour","kind":"table","from":"creature/tables"},
 {"entry":13,"name":"creature/top_loika","kind":"table","from":"creature/tables"},
 {"entry":14,"name":"creature/loika_curl_0","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/loika_curl_0","colours":"exact"},
-{"entry":15,"name":"creature/loika_curl_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/loika_curl_1","colours":"exact"}
+{"entry":15,"name":"creature/loika_curl_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/loika_curl_1","colours":"exact"},
+{"entry":16,"name":"creature/loika_saddled-idle","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/loika_saddled-idle","colours":"exact"},
+{"entry":17,"name":"creature/loika_saddled-step","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/loika_saddled-step","colours":"exact"},
+{"entry":18,"name":"creature/loika_saddled-curl_0","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/loika_saddled-curl_0","colours":"exact"},
+{"entry":19,"name":"creature/loika_saddled-curl_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/loika_saddled-curl_1","colours":"exact"}
 ] }

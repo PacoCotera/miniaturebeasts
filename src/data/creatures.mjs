@@ -216,7 +216,12 @@ export const CREATURE_ENTRY_EXTRA_AT = 11;
 export const CREATURE_ENTRY_EXTRA_COLOUR = 12;
 export const CREATURE_ENTRY_TOP = 13;
 export const CREATURE_ENTRY_CURL = 14;
-export const CREATURE_ENTRIES = 16;
+// The saddled Loika's four frames, after the plain ones: her idle (her step's first frame too), her step's second frame, and her two curled
+// frames (the reference's SADDLED_ART and CURLED_LOIKA.saddled), drawn in place of the plain ones when `wild_saddled` says so.
+export const CREATURE_ENTRY_SADDLED = 16;
+export const CREATURE_SADDLED_FRAMES = 2;
+export const CREATURE_ENTRY_SADDLED_CURL = 18;
+export const CREATURE_ENTRIES = 20;
 
 // What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
 export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops

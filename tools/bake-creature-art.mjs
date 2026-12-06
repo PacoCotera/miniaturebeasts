@@ -83,7 +83,37 @@ const curls = [0, 1].map((frame) => {
   if (!same) throw new Error('the page\'s curled token ' + frame + ' is not its signed file');
   return made_token;
 });
-const walk_tokens = [...kinds.flatMap((k) => k.frames), ...curls];
+// The saddled Loika's four frames (the pixel desk's signed pictures, kept byte for byte): her idle (also her step's first frame), her step's
+// second frame and her two curled frames. Each is found in the signed list by the path the list gives it, its file is read from where the
+// reference keeps it, and the page's token of the same frame must be the file's pixels. Her left-facing files are not kept: the draw turns
+// the right-facing one, as the page does for every kind.
+const SADDLED_WALK = 'prototypes/exploration/index.html#STEP_ART/loika-s01-';
+const SADDLED_DIR = 'art/walk-token-saddle-2/frames/loika-s01-';
+const CURL_SADDLED = 'prototypes/exploration/art/walk/loika-curl-loika-s01-idle-right-saddled-curl-';
+const EXT = extname(curl_files[0].path);   // the reference's picture files all carry one extension
+const saddled_specs = [
+  { name: 'saddled-idle', ledger: SADDLED_WALK + 'idle-right-saddled', path: SADDLED_DIR + 'idle-right-saddled' + EXT,
+    call: 'creatureArt(0, \'idle\', 0, 1, false, true)' },
+  { name: 'saddled-step', ledger: SADDLED_WALK + 'step-b-right-saddled', path: SADDLED_DIR + 'step-b-right-saddled' + EXT,
+    call: 'creatureArt(0, \'step\', 1, 1, false, true)' },
+  ...[0, 1].map((frame) => ({ name: 'saddled-curl_' + frame, ledger: CURL_SADDLED + frame + EXT, path: CURL_SADDLED + frame + EXT,
+    call: 'tokenPB(CURLED_LOIKA.saddled[' + frame + '], 32)' })),
+];
+const saddled_files = saddled_specs.map((spec) => {
+  const sign = signed_rows.signed.find((one) => one.path === spec.ledger);
+  if (sign === undefined) throw new Error(spec.ledger + ' is not in the signed list');
+  const bytes = readFileSync(join(options.ref, spec.path));
+  if (sign.sha256 !== createHash('sha256').update(bytes).digest('hex')) throw new Error(spec.path + ' is not its signed file');
+  const made_token = token(spec.call, SIZE);
+  const file = png_decode(bytes);
+  const same = made_token.rgb.every((colour, i) => {
+    const pixel = Array.from(file.data.subarray(i * 4, i * 4 + 4));
+    return colour === null ? pixel[3] === 0 : pixel[3] === 255 && colour.join() === pixel.slice(0, 3).join();
+  });
+  if (!same) throw new Error('the page\'s token ' + spec.name + ' is not its signed file');
+  return { ...spec, bytes, sign: sign.id, token: made_token, file: 'loika_' + spec.name + EXT };
+});
+const walk_tokens = [...kinds.flatMap((k) => k.frames), ...curls, ...saddled_files.map((one) => one.token)];
 // the page colour each of their colours is (two page colours can share one rgb: the token's own)
 walk_tokens.forEach((token) => token.rgb.forEach((colour, i) => { if (colour) page_index_of.set(packed(colour), token.page[i]); }));
 
@@ -169,13 +199,14 @@ const pictures = [...kinds.flatMap((k) => k.frames.map((token, i) => ({ name: k.
 const made = pictures.map(({ name, token }) => ({
   row: { name: 'creature/' + name, ...PICTURE_SOURCE }, picture: { width: token.w, height: token.h, data: rgba_of(token) },
 }));
-// The curled frames are the reference's signed files as they are: its own path, its pixel desk and its signed list's id.
-const curl_made = curl_files.map((file, frame) => ({
-  row: {
-    name: 'creature/loika_curl_' + frame, origin: 'game', path: file.path, made: 'pixel', desk: 'pixel', sign: file.sign, licence: 'ours',
-  },
-  bytes: file.bytes, file: file.file,
-}));
+// The curled frames and the saddled ones are the reference's signed files as they are: its own path, its pixel desk and its signed list's id.
+const signed_row = (name, path, sign) => ({
+  name: 'creature/' + name, origin: 'game', path, made: 'pixel', desk: 'pixel', sign, licence: 'ours',
+});
+const curl_made = [
+  ...curl_files.map((file, frame) => ({ row: signed_row('loika_curl_' + frame, file.path, file.sign), bytes: file.bytes, file: file.file })),
+  ...saddled_files.map((one) => ({ row: signed_row('loika_' + one.name, one.path, one.sign), bytes: one.bytes, file: one.file })),
+];
 const tables_of = {
   'creature/rows': rows.flatMap((row) => [row.first, row.frames, row.mini, row.hop]),
   'creature/table_dusk': tables.dusk,
