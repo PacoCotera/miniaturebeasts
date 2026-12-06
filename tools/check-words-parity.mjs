@@ -1,4 +1,4 @@
-// Row 27 of docs/maintainability.md (section 7.5), the comparisons with the reference: the five words checks and the sound check of
+// Row 27 of docs/maintainability.md (section 7.5), the comparisons with the reference: the words checks, the type check and the sound check of
 // parity/ run in the gate where the reference is (REF_TREE, else .scratch/refx of this tree) and print SKIPPED with the reason where it is
 // not. `assets/data.json` names, in each row's `check`, the one of these that covers the file.
 // usage: node tools/check-words-parity.mjs      exit code 1 when a check finds a difference
@@ -18,6 +18,12 @@ export const PARITY_CHECKS = [
   { script: 'parity/check-words-acts.mjs', by_argument: false },
   { script: 'parity/check-words-diet.mjs', by_argument: false },
   { script: 'parity/check-words-ease.mjs', by_argument: false },
+  { script: 'parity/check-words-lines.mjs', by_argument: false },
+  { script: 'parity/check-words-habit.mjs', by_argument: false },
+  { script: 'parity/check-words-night.mjs', by_argument: false },
+  { script: 'parity/check-words-end.mjs', by_argument: false },
+  { script: 'parity/check-words-own.mjs', by_argument: false },
+  { script: 'parity/check-type.mjs', by_argument: false },
 ];
 
 // Where the reference is, or null: REF_TREE, else the .scratch/refx of the tree.

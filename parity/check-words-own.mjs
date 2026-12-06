@@ -1,0 +1,30 @@
+// Checks the words the rewrite writes itself against the reference (rewrite-words-checks-1): data/back-words.mjs, data/map-words.mjs,
+// data/boot-words.mjs and data/save-words.mjs. A word the reference also says is compared letter for letter. The rest has no reference
+// counterpart (docs/differences.md "The map (wanted: the rewrite's map is its own design)", the start map's "storm here in N light" in
+// the first entry of "Wanted", "The page frame"; the converter's and the kept-save screens exist only in the rewrite) and is pinned by
+// a hash of its words, so that a change to them is seen and is the editor's to make.
+// usage: REF_TREE=<unpacked reference> node parity/check-words-own.mjs      exit code 1 on a difference
+import * as BACK from '../src/data/back-words.mjs';
+import * as BOOT from '../src/data/boot-words.mjs';
+import * as MAP from '../src/data/map-words.mjs';
+import * as SAVE from '../src/data/save-words.mjs';
+import { compare } from './words-ref.mjs';
+
+const check = compare();
+const { LINE_BACK, MAP_TEXT, START_TEXT } = await check.load('src/data/line-words.mjs');
+const { FIRST_TEXT } = await check.load('src/data/field-lines.mjs');
+
+check.same('back: the four', [LINE_BACK.leave, LINE_BACK.end, LINE_BACK.menu, LINE_BACK.back],
+  [BACK.BACK_LEAVE, BACK.BACK_END, BACK.BACK_MENU, BACK.BACK_START]);
+
+const REFERENCE_MAP_WORDS = ['WORD_MAP_CLOSE', 'WORD_MAP_AHEAD', 'WORD_MAP_CLIFF', 'WORD_MAP_FOG', 'WORD_MAP_RANGE_EDGE', 'WORD_TEACH_GO',
+  'WORD_START_NOTE', 'WORD_STORM_IN', 'WORD_STORM_BEHIND'];
+check.same('map: the words the reference says', [LINE_BACK.leave, MAP_TEXT.ahead, MAP_TEXT.cliff, MAP_TEXT.fog, MAP_TEXT.rangeEdge,
+  FIRST_TEXT.teach.go, START_TEXT.noteWeather, START_TEXT.stormIn, START_TEXT.stormBehind], REFERENCE_MAP_WORDS.map((name) => MAP[name]));
+const own_map = Object.fromEntries(Object.entries(MAP).filter(([name]) => !REFERENCE_MAP_WORDS.includes(name)));
+check.wanted('map: the rewrite\'s own words', own_map, '1322c4f916d15a06','the editor\'s map words, docs/differences.md "The map"');
+
+check.wanted('boot: the screens outside the game', BOOT, 'b55af052ab47149b','the rewrite\'s own notice, kept-save and load-failed screens');
+check.wanted('save: what a save the page cannot play says', SAVE, 'f1d0fb4cc69823bb','the converter\'s messages, only in the rewrite');
+
+check.finish('the words the rewrite writes itself stand as pinned, the shared ones are the reference\'s');

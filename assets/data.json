@@ -18,7 +18,7 @@
    "origin": "not found",
    "path": "",
    "made": "typed",
-   "check": "none",
+   "check": "parity/check-words-own.mjs",
    "note": "the header names the reference for one word ('back') and no author for the others; commit 756f1d2f moved them"
   },
   {
@@ -28,7 +28,7 @@
    "origin": "ours",
    "given_by": "the copywriter's words (keys reset.notice.companion, reset.button.companion), by the header; commit 756f1d2f (rewrite-rigs-1)",
    "made": "typed",
-   "check": "none"
+   "check": "parity/check-words-own.mjs"
   },
   {
    "name": "words/dark-words",
@@ -40,7 +40,7 @@
     "prototypes/exploration/index.html"
    ],
    "made": "typed",
-   "check": "none"
+   "check": "parity/check-words-lines.mjs"
   },
   {
    "name": "words/diet-words",
@@ -65,7 +65,7 @@
     "prototypes/exploration/src/data/field-words.mjs"
    ],
    "made": "typed",
-   "check": "none"
+   "check": "parity/check-words-lines.mjs"
   },
   {
    "name": "words/ease-words",
@@ -91,7 +91,7 @@
     "prototypes/exploration/index.html"
    ],
    "made": "typed",
-   "check": "none"
+   "check": "parity/check-words-end.mjs"
   },
   {
    "name": "words/habit-words",
@@ -100,7 +100,7 @@
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",
-   "check": "none"
+   "check": "parity/check-words-habit.mjs"
   },
   {
    "name": "words/her-words",
@@ -131,7 +131,7 @@
    "origin": "game",
    "path": "prototypes/exploration/src/gen7/haunts.mjs",
    "made": "typed",
-   "check": "none"
+   "check": "parity/check-words-lines.mjs"
   },
   {
    "name": "words/log-words",
@@ -149,7 +149,7 @@
    "origin": "ours",
    "given_by": "the editor's, internal repo bus 0958ef6e0e, 2026-12-02 (the header); the reach view's words are the reference's MAP_TEXT",
    "made": "typed",
-   "check": "none"
+   "check": "parity/check-words-own.mjs"
   },
   {
    "name": "words/night-words",
@@ -161,7 +161,7 @@
     "prototypes/exploration/src/data/field-lines.mjs"
    ],
    "made": "typed",
-   "check": "none"
+   "check": "parity/check-words-night.mjs"
   },
   {
    "name": "words/pieces-words",
@@ -174,7 +174,7 @@
     "prototypes/exploration/index.html"
    ],
    "made": "typed",
-   "check": "none"
+   "check": "parity/check-words-night.mjs"
   },
   {
    "name": "words/prints-words",
@@ -183,7 +183,7 @@
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",
-   "check": "none"
+   "check": "parity/check-words-habit.mjs"
   },
   {
    "name": "words/probe-words",
@@ -207,7 +207,7 @@
     "prototypes/exploration/src/data/words.mjs"
    ],
    "made": "typed",
-   "check": "none"
+   "check": "parity/check-words-lines.mjs"
   },
   {
    "name": "words/save-words",
@@ -216,7 +216,7 @@
    "origin": "not found",
    "path": "",
    "made": "typed",
-   "check": "none",
+   "check": "parity/check-words-own.mjs",
    "note": "the header says nothing of who wrote the lines; commit 06e1253c (Step 8b) added the file"
   },
   {
@@ -235,7 +235,7 @@
    "origin": "game",
    "path": "prototypes/exploration/index.html",
    "made": "typed",
-   "check": "none"
+   "check": "parity/check-words-lines.mjs"
   },
   {
    "name": "words/words",
@@ -258,7 +258,7 @@
    "given_by": "b4ae88f4e (Paco Cotera, 2026-10-05), the commit of the reference that first holds the 5x7 glyph table; no outside font is named",
    "path": "prototypes/exploration/src/render/font.mjs",
    "made": "written by a script, tools/bake-font.mjs (the reference's glyph table, 2x, glyphs one glyph pixel apart, lv_font_conv 1.5.3)",
-   "check": "none",
+   "check": "parity/check-type.mjs",
    "licence": "ours"
   },
   {
@@ -269,7 +269,7 @@
    "given_by": "b4ae88f4e (Paco Cotera, 2026-10-05), the commit of the reference that first holds the 5x7 glyph table; no outside font is named",
    "path": "prototypes/exploration/src/render/font.mjs",
    "made": "written by a script, tools/bake-font.mjs (the reference's glyph table, 2x, glyphs one screen pixel apart, lv_font_conv 1.5.3)",
-   "check": "none",
+   "check": "parity/check-type.mjs",
    "licence": "ours"
   },
   {
@@ -280,7 +280,7 @@
    "given_by": "b4ae88f4e (Paco Cotera, 2026-10-05), the commit of the reference that first holds the 5x7 glyph table; no outside font is named",
    "path": "prototypes/exploration/src/render/font.mjs",
    "made": "written by a script, tools/bake-font.mjs (the reference's glyph table, 3x, lv_font_conv 1.5.3)",
-   "check": "none",
+   "check": "parity/check-type.mjs",
    "licence": "ours"
   },
   {
@@ -291,7 +291,7 @@
    "given_by": "b4ae88f4e (Paco Cotera, 2026-10-05), the commit of the reference that first holds the 5x7 glyph table; no outside font is named",
    "path": "prototypes/exploration/src/render/font.mjs",
    "made": "written by a script, tools/bake-font.mjs (the glyph widths)",
-   "check": "none",
+   "check": "parity/check-type.mjs",
    "licence": "ours"
   }
  ]

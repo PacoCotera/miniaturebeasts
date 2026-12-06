@@ -1,0 +1,42 @@
+// Checks the words of the dark Probe, the dock, the Riding page, the wait and the wild Loika's names against the reference, letter for
+// letter (rewrite-words-checks-1): data/dark-words.mjs, dock-words.mjs, riding-words.mjs, wait-words.mjs, loika-names.mjs. A table the
+// reference keeps in a module is compared as a value; a line the reference types in index.html is a literal of it.
+// usage: REF_TREE=<unpacked reference> node parity/check-words-lines.mjs      exit code 1 on a difference
+import * as DARK from '../src/data/dark-words.mjs';
+import * as DOCK from '../src/data/dock-words.mjs';
+import * as RIDING from '../src/data/riding-words.mjs';
+import * as WAIT from '../src/data/wait-words.mjs';
+import { LOIKA_NAMES, LOIKA_NAME_COUNT } from '../src/data/loika-names.mjs';
+import { compare } from './words-ref.mjs';
+
+const check = compare();
+const { DARK_TEXT } = await check.load('src/data/expedition-lines.mjs');
+const { DOCK_TEXT } = await check.load('src/data/field-lines.mjs');
+const { PRESS_TEXT } = await check.load('src/data/field-words.mjs');
+const { LINE_OK, LINE_MID } = await check.load('src/data/line-words.mjs');
+const { WORDS } = await check.load('src/data/words.mjs');
+const { NAMES } = await check.load('src/gen7/haunts.mjs');
+const html = check.text('index.html');
+
+check.same('dark: goes', DARK_TEXT.goes, DARK.WORD_DARK_GOES);
+check.same('dark: refuse', DARK_TEXT.refuse, DARK.WORD_DARK_REFUSE);
+check.same('dark: line', DARK_TEXT.line, DARK.WORD_DARK_LINE);
+check.literals('dark: skull', DARK.WORD_SKULL_LIES, html);
+
+check.same('dock: say', [DOCK_TEXT.first, DOCK_TEXT.again, PRESS_TEXT.docked], DOCK.WORD_DOCK_SAY);
+check.same('dock: chip', DOCK_TEXT.chip, DOCK.WORD_DOCK_CHIP);
+check.same('dock: lift', LINE_OK.lift, DOCK.WORD_LIFT_TO_EXPLORE);
+check.same('dock: docked lift', LINE_MID.dockedLift, DOCK.WORD_DOCKED_LIFT);
+check.literals('dock: the Station has them', [DOCK.WORD_STATION_HAS, DOCK.WORD_STATION_HAS_PODS, DOCK.WORD_STATION_HAS_SUPPLIES], html);
+
+check.same('riding: also', WORDS.riding.also, RIDING.WORD_RIDING_ALSO);
+check.same('riding: pages', WORDS.riding.pages, RIDING.WORD_RIDING_PAGES);
+// drawRidingNone types these in index.html:7300; index.html never reads WORDS.riding.empty ("No one rides").
+check.literals('riding: none', [RIDING.WORD_RIDING_NONE, RIDING.WORD_RIDING_BRING], html);
+
+check.literals('wait', [WAIT.WAIT_WORDS, WAIT.WAIT_WAY_WORDS], html);
+
+check.same('loika names: count', NAMES.length, LOIKA_NAME_COUNT);
+check.same('loika names: order', [...NAMES], LOIKA_NAMES);
+
+check.finish('the dark, dock, riding, wait and name words are the reference\'s');
