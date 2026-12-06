@@ -48,7 +48,8 @@ const CODES = [
   ['seen_cell', MAP_CELLS - 1, 0], ['keep_cell', MAP_CELLS - 1, 0], ['target_cell', MAP_CELLS - 1, 0],
   ['target_who', ID_MAX - 1, 0], ['pl_tracks', TRACKS_ALL, 0], ['pl_kinds', TRACKS_ALL, 0],
   ['pl_fruit', FEAT_MAX + FRUIT_MAX, 0],
-  ['seen_tile', PLACE_MAX_H * 256 - 1, 0], ['last_tile', PLACE_MAX_H * 256 - 1, 0], ['her_follow', ID_MAX - 1, 0], ['lc_gone_tile', PLACE_MAX_H * TILE_KEY - 1, 'lc_count'],
+  ['seen_tile', PLACE_MAX_H * 256 - 1, 0], ['last_tile', PLACE_MAX_H * 256 - 1, 0], ['her_follow', ID_MAX - 1, 0],
+  ['lc_gone_tile', PLACE_MAX_H * TILE_KEY - 1, 'lc_count'],
   ['pl_cr_bold', 100, 0], ['lc_bold', 100, 0], ['pl_cr_ready', 1, 0], ['lc_ready', 1, 0], ['pl_cr_go', 1, 0], ['lc_go', 1, 0],
   ['pl_cr_wet', 1, 0], ['lc_wet', 1, 0], ['pl_cr_edge_in', 1, 0], ['lc_edge_in', 1, 0],
 ];
@@ -74,7 +75,8 @@ export function bounds_fit(to, from) {
 // The lists that hold a number below zero only as -1 for "none" (a last sighting's cell and tile, a bolt's target tile, the day a place was
 // last seen), or none at all (the turn of a reading of tracks): [list, the least a value of it may be].
 const LEAST = [
-  ['seen_cell', -1], ['keep_cell', -1], ['target_cell', -1], ['target_who', -1], ['seen_tile', -1], ['last_tile', -1], ['her_follow', -1], ['lc_gone_tile', -1],
+  ['seen_cell', -1], ['keep_cell', -1], ['target_cell', -1], ['target_who', -1], ['seen_tile', -1], ['last_tile', -1], ['her_follow', -1],
+  ['lc_gone_tile', -1],
   ['pl_seen_day', -1], ['pl_tracks_turn', 0],
 ];
 

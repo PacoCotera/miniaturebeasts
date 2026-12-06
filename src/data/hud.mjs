@@ -29,8 +29,8 @@ const HUD_CRATE_ESSENCE = 17;
 export const HUD_DIR_FIRST = 18;
 export const HUD_DIR_HERE = 8;     // the pair of "here", after the eight ways
 export const HUD_DIR_SIZE = 9;
-// The goal band's words stand at x 28 (the mini's chip before them, or the goal mark's empty slot); when the band ends in an arrow, the arrow
-// and its margin off the right edge and 4 more take the room the words can have.
+// The goal band's words stand at x 28 (the mini's chip before them, or the goal mark's empty slot); when the band ends in an arrow, the
+// arrow and its margin off the right edge and 4 more take the room the words can have.
 export const HUD_BAND_X = 28;
 export const HUD_BAND_MARGIN = 8;
 export const HUD_BAND_ROOM = SCREEN_W - HUD_BAND_X - HUD_BAND_MARGIN - HUD_DIR_SIZE - 4;

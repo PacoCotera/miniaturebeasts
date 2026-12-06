@@ -52,8 +52,8 @@ function in_sight(game, pl, i) {
   return sight_on_screen(game, pl.cr_x[i], pl.cr_y[i]) === 1 && sight_reaches(game, pl.cr_x[i], pl.cr_y[i]) === 1;
 }
 
-// Is Loika `id` in the explorer's sight now, in the place he stands in, and not hiding? (The goal band's last-seen line is only for one
-// who is not.)
+// Is Loika `id` in the explorer's sight now, in the place he stands in, and not hiding? The goal band says where she was
+// last seen only when she is not in sight.
 export function feed_sees(game, id) {
   const pl = game_here(game);
   for (let i = 0; i < pl.cr_n; i++) {

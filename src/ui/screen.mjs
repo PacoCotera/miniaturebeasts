@@ -11,7 +11,8 @@
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
 import {
-  HUD_TOP, HUD_CORNER_X, HUD_CORNER_Y, HUD_DIR_FIRST, HUD_DIR_HERE, HUD_DIR_SIZE, HUD_SIGN_FIRST, HUD_BAND_X, HUD_BAND_MARGIN, HUD_BAND_ROOM,
+  HUD_TOP, HUD_CORNER_X, HUD_CORNER_Y, HUD_DIR_FIRST, HUD_DIR_HERE, HUD_DIR_SIZE, HUD_SIGN_FIRST, HUD_BAND_X, HUD_BAND_MARGIN,
+  HUD_BAND_ROOM,
 } from '../data/hud.mjs';
 import { GOAL_TARGET, GOAL_LAST, LAST_NO_WAY } from '../data/codes.mjs';
 import { sign_piece } from '../data/signs.mjs';
@@ -140,21 +141,25 @@ function top_bar_build(hud, day, corner) {
   counters_build(top, hud);
 }
 
-// The goal line's band, off the screen until a goal fills it: the words, the arrow of a way, and her chip and mini.
-function band_build(hud, minis) {
+// The goal line's band, off the screen until a goal fills it: the words, the arrow of a way, and her chip.
+function band_build(hud) {
   ui.band = bar_make(ui.screen, SCREEN_H, GOAL_H);
   rect_make(ui.band, { x: 0, y: GOAL_H - 1, w: SCREEN_W, h: 1 }, COL_NIGHT);
   ui.band_text = type_label_make(ui.band, COL_BONE, TYPE_NORMAL);
   ui.hud = hud;
   ui.band_arrow = image_make(ui.band, hud[HUD_DIR_FIRST].dsc, SCREEN_W, BAND_ARROW_Y);
   ui.band_chip = band_chip_make(ui.band);
+}
+
+// Her mini on the band's chip: minis is one { dsc } the mini of each kind of the creature pack, laid over the chip.
+export function band_minis_build(minis) {
   ui.minis = minis;
   ui.band_mini = image_make(ui.band, minis[0].dsc, SCREEN_W, BAND_MINI_Y);
 }
 
 // image: the module's view picture, cover: the cover's, corner: the corner map's (LVGL image descriptor handles). hud: one { dsc, width,
-// height } a piece of data/hud.mjs, same kind of handle. minis: one { dsc } the mini of each kind of the creature pack.
-export function screen_build(image, cover, hud, day, corner, minis) {
+// height } a piece of data/hud.mjs, same kind of handle.
+export function screen_build(image, cover, hud, day, corner) {
   ui.screen = lv.obj_create(lv.NULL);
   lv.obj_set_scrollable(ui.screen, 0);
   lv.obj_set_style_bg_color(ui.screen, lv.color_hex(COL_INK), 0);
@@ -167,7 +172,7 @@ export function screen_build(image, cover, hud, day, corner, minis) {
   // Right over the view and under the goal band, the bottom line and the message box, as the reference draws it (after the crowns, before
   // the bars); the menus and pages are built later still.
   nametag_build(ui.screen);
-  band_build(hud, minis);
+  band_build(hud);
   ui.line = bar_make(ui.screen, BAR_H + VIEW_H, LINE_H);
   ui.row = line_make(ui.line);
   ui.faces = layer_make(ui.screen);
@@ -227,6 +232,27 @@ function band_way(st) {
   return st.goal === GOAL_LAST ? st.goal_way : LAST_NO_WAY;
 }
 
+// The arrow of the way at the band's right end: cream for a sighting of today or a place, mist for an earlier day. Off the screen when
+// the goal has no way to point.
+function band_arrow_show(st) {
+  const way = band_way(st);
+  if (way === LAST_NO_WAY) {
+    lv.obj_set_pos(ui.band_arrow, SCREEN_W, BAND_ARROW_Y);
+    return;
+  }
+  const piece = way === 0 ? HUD_DIR_HERE : way - 1;
+  lv.image_set_src(ui.band_arrow, ui.hud[HUD_DIR_FIRST + 2 * piece + (st.goal_seen === 1 ? 0 : 1)].dsc);
+  lv.obj_set_pos(ui.band_arrow, BAND_ARROW_X, BAND_ARROW_Y);
+}
+
+// Her mini on its chip, where the goal mark's slot is, on the last-seen line; off the screen with any other goal.
+function band_chip_show(st) {
+  const on = st.goal === GOAL_LAST;
+  if (on) lv.image_set_src(ui.band_mini, ui.minis[st.goal_kind].dsc);
+  lv.obj_set_pos(ui.band_mini, on ? BAND_MINI_X : SCREEN_W, BAND_MINI_Y);
+  lv.obj_set_pos(ui.band_chip, on ? BAND_CHIP_X : SCREEN_W, BAND_CHIP_Y);
+}
+
 // The goal line's band over the view's top: its words after the mark's slot, cut to the room.
 // With the target as the goal the band ends in the arrow of its way (the reference's targetLine): the words give up the arrow's
 // width and its margins to it. On the last-seen line her mini stands first on its chip, where the goal mark's slot is, and the arrow
@@ -238,21 +264,9 @@ function band_show(st, on) {
     return 0;
   }
   lv.obj_set_pos(ui.band, 0, BAR_H);
-  const way = band_way(st);
-  if (way !== LAST_NO_WAY) {
-    const piece = way === 0 ? HUD_DIR_HERE : way - 1;
-    lv.image_set_src(ui.band_arrow, ui.hud[HUD_DIR_FIRST + 2 * piece + (st.goal_seen === 1 ? 0 : 1)].dsc);
-    lv.obj_set_pos(ui.band_arrow, BAND_ARROW_X, BAND_ARROW_Y);
-  } else lv.obj_set_pos(ui.band_arrow, SCREEN_W, BAND_ARROW_Y);
-  if (st.goal === GOAL_LAST) {
-    lv.image_set_src(ui.band_mini, ui.minis[st.goal_kind].dsc);
-    lv.obj_set_pos(ui.band_mini, BAND_MINI_X, BAND_MINI_Y);
-    lv.obj_set_pos(ui.band_chip, BAND_CHIP_X, BAND_CHIP_Y);
-  } else {
-    lv.obj_set_pos(ui.band_mini, SCREEN_W, BAND_MINI_Y);
-    lv.obj_set_pos(ui.band_chip, SCREEN_W, BAND_CHIP_Y);
-  }
-  const room = way !== LAST_NO_WAY || st.goal === GOAL_LAST ? HUD_BAND_ROOM : SCREEN_W - 16 - 12 - 8;
+  band_arrow_show(st);
+  band_chip_show(st);
+  const room = st.goal === GOAL_TARGET || st.goal === GOAL_LAST ? HUD_BAND_ROOM : SCREEN_W - 16 - 12 - 8;
   lv.label_set_text(ui.band_text, type_clip(goal, room));
   lv.obj_set_pos(ui.band_text, GOAL_X, 4);
   return 1;

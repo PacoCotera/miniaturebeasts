@@ -117,7 +117,10 @@ export const DROPPED = [
     'seenAt{} (an id or a place the rewrite has no room for)', 5,
     'a last sighting of a creature, or in a place, with no room in the rewrite'
   ],
-  ['follow (an id past the rewrite\'s table)', 5, 'the creature the goal follows, when its id is past the rewrite\'s table of ID_MAX (data/night.mjs)'],
+  [
+    'follow (an id past the rewrite\'s table)', 5,
+    'the creature the goal follows, when its id is past the rewrite\'s table of ID_MAX (data/night.mjs)'
+  ],
   ['seenAt{}.sp', ON_PURPOSE, 'her kind: the wild Loika of the realm\'s roster'],
   [
     'named{} (an id past the rewrite\'s table)', 6,

@@ -176,8 +176,8 @@ function conv_follow(sc, rec, follow) {
   rec.her_follow[0] = id;
 }
 
-// Fills the Log's rows, her met rows, her last sightings and the Loika the goal follows of the record from the old save `s` (read by
-// chain_run).
+// Fills the Log's rows, her met rows, her last sightings and the Loika the goal follows of the record from the old save `save`, the one
+// that chain_run reads and every other part of the converter takes.
 export function conv_pages(sc, rec, save) {
   conv_follow(sc, rec, save.follow);
   conv_her(sc, rec, save.pages);

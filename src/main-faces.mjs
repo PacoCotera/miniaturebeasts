@@ -3,7 +3,9 @@
 // their records say. main.mjs asks `faces_open` first and hands the press and the redraw on.
 import { TILE_COUNT, PIECE_HER, PIECE_DAY, PIECE_BG, PIECE_SLOT, PIECE_ENERGY } from './data/probe-tiles.mjs';
 import { POD_MAX } from './data/hold.mjs';
-import { CREATURE_KINDS, CREATURE_SIZE, CREATURE_MINI_SIZE, CREATURE_ROW_N, CREATURE_ROW_FIRST, CREATURE_ROW_MINI } from './data/creatures.mjs';
+import {
+  CREATURE_KINDS, CREATURE_SIZE, CREATURE_MINI_SIZE, CREATURE_ROW_N, CREATURE_ROW_FIRST, CREATURE_ROW_MINI,
+} from './data/creatures.mjs';
 import { ACT_BACK, ACT_CONFIRM } from './data/codes.mjs';
 import { WORD_PARTS } from './data/words.mjs';
 import { probe_new, probe_fill } from './rules/probe.mjs';
@@ -13,6 +15,7 @@ import {
   herpage_build, herpage_is_open, herpage_open, herpage_close, herpage_id, herpage_key, herpage_show, herpage_hide
 } from './ui/herpage.mjs';
 import { menu_hide } from './ui/menu.mjs';
+import { band_minis_build } from './ui/screen.mjs';
 import { platform_image } from './platform/browser.mjs';
 import { pic_of } from './render/blit.mjs';
 
@@ -50,7 +53,7 @@ function guide_images(module, art) {
 }
 
 // The mini of each kind the creature pack holds as an image, by kind: her picture on the goal band's chip.
-export function mini_images(module, art) {
+function mini_images(module, art) {
   const images = [];
   for (let kind = 0; kind < CREATURE_KINDS; kind++) {
     const mini = art.creature_minis[art.creature_rows[kind * CREATURE_ROW_N + CREATURE_ROW_MINI]];
@@ -60,7 +63,7 @@ export function mini_images(module, art) {
   return images;
 }
 
-// Builds the two screens on the screen's objects; module: the LVGL module; hud: the top bar's pieces.
+// Builds the two screens on the screen's objects; module: the LVGL module; hud: the top bar's pieces. The goal band takes its minis here.
 export function faces_build(module, loaded, scene, hud, margin) {
   const art = loaded.probe;
   const image = (i) => ({ dsc: platform_image(module, art.widths[i], art.heights[i], art.bgra[i]) });
@@ -74,6 +77,7 @@ export function faces_build(module, loaded, scene, hud, margin) {
   const guide = guide_images(module, loaded.art);
   probe_build({ tile, bg: image(PIECE_BG), slot, energy: image(PIECE_ENERGY), pods, guide });
   herpage_build({ day, margin, her: image(PIECE_HER), paw: pod_image(module, art.paw, loaded.art.palette) }, hud);
+  band_minis_build(mini_images(module, loaded.art));   // her picture on the goal band's last-seen line
 }
 
 export function faces_is_open() {
