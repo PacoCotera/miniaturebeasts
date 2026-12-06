@@ -1,0 +1,55 @@
+name: Browser
+
+# The `browser` check: the page played in headless Chromium at 390x844 and 522x800 (tools/browser-smoke.mjs): boot, set out, walk, a Call,
+# the menu, her page, the map; it fails on a page that does not boot, a step that changes nothing, or any page or console error.
+#
+# WHAT RUNS: that smoke, from a plain checkout, on the same runner as `build`.
+# WHAT DOES NOT RUN, and why: the 14 played tests of parity/run-played.mjs (play-4 ... play-names). Each plays the page beside the pinned
+# reference game (the old JS game, commit f901589fb, unpacked by parity/ref-unpack.sh from a repository the runner user cannot read) or reads
+# baked/land for all 48 seeds, which tools/bake-all.sh makes from that same reference tree (6.8 GB, hours). They stay in tools/check-all.sh /
+# tools/check-coverage-played.mjs, run on the dev machine by tools/push-rewrite.sh and the nightly. Not a skip: this job plays the page itself.
+# The page cannot boot without the land of its seed, which a checkout does not hold (baked/land is generated and git-ignored). The smoke pins
+# the seed to the first of the list (seed 1), and this job links seed 1's folder from the host's read-only cache /opt/mb-ci-land/<land version>/seeds/1
+# (made once from the bake). The land version (src/data/sets.mjs SET_LAND_VERSION) names the cache folder: a land change that bumps the version
+# fails this job at the link step until the cache is made again; it never falls back to nothing.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('browser-pr-{0}', github.event.pull_request.number) || format('browser-{0}', github.sha) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  browser:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository   # never a fork on the build host
+    runs-on: [self-hosted, mb-dev]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Land of seed 1 (the host's cache, by the land version)
+        run: |
+          set -euo pipefail
+          version="$(sed -n "s/^export const SET_LAND_VERSION = '\(.*\)';.*/\1/p" src/data/sets.mjs)"
+          test -n "$version"
+          test -d "/opt/mb-ci-land/$version/seeds/1" || { echo "browser: no land cache for $version at /opt/mb-ci-land/$version/seeds/1: make it again from the bake"; exit 1; }
+          mkdir -p "baked/land/$version/seeds"
+          ln -s "/opt/mb-ci-land/$version/seeds/1" "baked/land/$version/seeds/1"
+      - name: Playwright and its Chromium (under the job's temp folder)
+        run: |
+          set -euo pipefail
+          npm --prefix "$RUNNER_TEMP" install --silent playwright@1.56.1
+          PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/pw" npx --prefix "$RUNNER_TEMP" playwright install chromium >/dev/null
+          echo "PW_DIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
+          echo "PLAYWRIGHT_BROWSERS_PATH=$RUNNER_TEMP/pw" >> "$GITHUB_ENV"
+      - name: The page played at 390x844 and 522x800 (tools/browser-smoke.mjs)
+        run: node tools/browser-smoke.mjs
