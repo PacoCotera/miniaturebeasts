@@ -69,7 +69,7 @@ import {
   load_why, load_stopped,
 } from './main-load.mjs';
 import { page_boot, page_sync, page_dock } from './main-page.mjs';
-import { loaded_new, scene_new, play_new, band_fill, pawn_right, pawn_foot } from './main-scene.mjs';
+import { loaded_new, scene_new, play_new, goal_fill_name, pawn_right, pawn_foot } from './main-scene.mjs';
 import { wipe_build, wipe_before, wipe_after, wipe_paint } from './main-wipe.mjs';
 import { wipe_frame } from './ui/wipe.mjs';
 import {
@@ -133,9 +133,9 @@ function peek_redraw() {
 // over a place.
 function world_redraw() {
   const over = screen_up();
+  goal_fill_name(status, loaded, play.game);
   if (play.game.phase !== PHASE_PLACE || over === SCREEN_MAP) {
-    band_fill(loaded, play.game);
-    map_draw(view.pixels, loaded, play.game, map_ask(fx_map_bump(platform_now())));
+    map_draw(view.pixels, loaded, play.game, map_ask(play.game, fx_map_bump(platform_now())));
   } else place_redraw();
   screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]], pawn_foot(play), over === SCREEN_MENU || over === SCREEN_MAP ? 0 : 1);
   if (over === SCREEN_MAP) {

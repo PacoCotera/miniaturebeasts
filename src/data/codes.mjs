@@ -113,7 +113,8 @@ export const GOAL_FIND = 1;       // no Loika met yet: "Find a Loika · feed her
 export const GOAL_FEED = 2;       // a = her id: "Mallow · feed her" (named, not fed today)
 export const GOAL_FED = 3;        // a = her id: "Mallow" (fed today)
 export const GOAL_HOME = 4;       // a pod is in the Case: "Bring it home · back to the start"
-export const GOAL_COUNT = 5;
+export const GOAL_TARGET = 5;      // a = the way to the target (WAY_*): "Pond · south-west"; it comes first
+export const GOAL_COUNT = 6;
 
 // ---- Messages: what the message box says (a and b carry what the line needs)
 export const MSG_NONE = 0;

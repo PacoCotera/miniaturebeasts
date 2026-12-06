@@ -284,6 +284,11 @@ function migrate_25_to_26(rec) {
   rec.format = 26;
 }
 
+// Format 26 to 27 (the map's target): the reader's start value stands, no target (-1); a record of the reference kept none either.
+function migrate_26_to_27(rec) {
+  rec.format = 27;
+}
+
 // The fields of a text older than 16 that the migration reads, lifted out of the text into `old` before it is read into the record: some
 // have the name of a field that now holds something else (`found`), the others are no longer in the record. Refuses what the old codec
 // refused: a key that is not text, a cell off the map, a number that is not whole, a list longer than its room.
@@ -350,6 +355,7 @@ const STEPS = [
   [24, migrate_23_to_24],   // no Loika has drawn a visitor and no calm window has gone today
   [25, migrate_24_to_25],   // no bolted Loika of an old save's list has a target tile
   [26, migrate_25_to_26],   // the card's pods are those of the crate it names, as the card counted them
+  [27, migrate_26_to_27],   // no place is the target
 ];
 
 export function migrate_up(format, rec, old) {

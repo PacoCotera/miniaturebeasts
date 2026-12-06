@@ -12,5 +12,6 @@ export function map_rec_new() {
     pl_seen_day: new Int16Array(MAP_CELLS).fill(-1),
     pl_fruit: new Uint8Array(MAP_CELLS),
     trod_rows: new Uint32Array(MAP_CELLS * ROWS_MAX),
+    target_cell: new Int16Array(1).fill(-1),   // format 27: the realm cell of the place he has made his target, -1 for none
   };
 }

@@ -5,7 +5,8 @@
 // render/mapmarks.mjs). Our own blitter, no LVGL call. Whole numbers only.
 import { VIEW_W, VIEW_H, PAWN_SIZE, DIR_UP, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
 import {
-  MAP_SIZE_WHOLE, MAPCARD_ROOM, MAPREACH_RING, MAPREACH_DASH_ON, MAPREACH_DASH_OFF, MAPWHOLE_DASH_ON, MAPWHOLE_DASH_OFF,
+  MAP_SIZE_WHOLE, MAPCARD_ROOM, MAPWAY_DOT, MAPWAY_PITCH, MAPWAY_ARM, MAPREACH_RING, MAPREACH_DASH_ON, MAPREACH_DASH_OFF,
+  MAPWHOLE_DASH_ON, MAPWHOLE_DASH_OFF,
 } from '../data/map.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE, MAPFILE_LEVELS } from '../data/mapfile.mjs';
 import { PHASE_START } from '../data/expedition.mjs';
@@ -21,6 +22,7 @@ const HIM_SIDE = 8;                                      // him on the whole lan
 const DASH_REACH = { on: MAPREACH_DASH_ON, off: MAPREACH_DASH_OFF };
 const DASH_WHOLE = { on: MAPWHOLE_DASH_ON, off: MAPWHOLE_DASH_OFF };
 const VIEW_RECT ={ x: 0, y: 0, w: VIEW_W, h: VIEW_H };
+const spot = { x: 0, y: 0, w: 0, h: 0 };                 // the rectangle the way's dots and the target's corner marks are drawn through
 const land = mapland_new();
 const win = { level: 0, scale: 0, x: 0, y: 0, col: 0, row: 0, cols: 0, rows: 0 };   // the window being drawn
 
@@ -173,6 +175,33 @@ function cursor_draw(view, realm, cell) {
   brackets_draw(view, { x: x - 4, y: y - 4, w: width + 8, h: height + 8 }, 8, realm.col_amber);
 }
 
+// The way to the target (the places of ask.way, from his place to the target's): a line of dots from the middle of one place to the middle
+// of the next, and amber corner marks round the target's place. The places lie side by side, so every stretch runs straight across or down.
+function way_draw(view, realm, ask) {
+  const half_w = (MAPFILE_TILES_W * win.scale) >> 1;
+  const half_h = (MAPFILE_TILES_H * win.scale) >> 1;
+  spot.w = MAPWAY_DOT;
+  spot.h = MAPWAY_DOT;
+  for (let i = 0; i + 1 < ask.way_n; i++) {
+    const x = place_x(ask.way[i]) + half_w;
+    const y = place_y(ask.way[i]) + half_h;
+    const across = place_x(ask.way[i + 1]) + half_w - x;
+    const down = place_y(ask.way[i + 1]) + half_h - y;
+    for (let at = 0; at < Math.abs(across) + Math.abs(down); at += MAPWAY_PITCH) {
+      spot.x = x + Math.sign(across) * at;
+      spot.y = y + Math.sign(down) * at;
+      rect_fill(view, spot, realm.col_amber);
+    }
+  }
+  if (ask.way_n === 0) return;
+  const target = ask.way[ask.way_n - 1];
+  spot.x = place_x(target);
+  spot.y = place_y(target);
+  spot.w = half_w * 2;
+  spot.h = half_h * 2;
+  brackets_draw(view, spot, MAPWAY_ARM, realm.col_amber);
+}
+
 // The start map: the whole land scrolled to the cursor's place, the lights as amber corner marks round their places, the cursor's place in
 // an orange frame.
 function start_draw(view, loaded, game) {
@@ -191,7 +220,7 @@ function start_draw(view, loaded, game) {
 // page's files (realm, walk art, tile set, map file, map art). ask, what the screen asks of the draw: size (MAP_SIZE_REACH or
 // MAP_SIZE_WHOLE, data/map.mjs); cursor: the realm cell of the menu's map's cursor, -1 for none (the reach view at a set-out has none), and
 // the whole land scrolls to keep it in view; layers: the bits of the marks' groups on (data/map.mjs MAP_SHOW); bump: the pixels the reach
-// view's jitter has moved the pawn across, 0 when it is still.
+// view's jitter has moved the pawn across, 0 when it is still; way and way_n: the places of the way to the target, 0 for none.
 export function map_draw(view, loaded, game, ask) {
   const realm = loaded.realm;
   mapland_bind(land, loaded);
@@ -203,6 +232,7 @@ export function map_draw(view, loaded, game, ask) {
   mapweather_under(view, loaded, game, win);
   mapmarks_draw(view, loaded, game, win, ask);
   mapweather_over(view, loaded, win);
+  way_draw(view, realm, ask);
   reach_dash_draw(view, realm, game, ask.size);
   if (ask.cursor >= 0) cursor_draw(view, realm, ask.cursor);
   if (ask.size === MAP_SIZE_WHOLE) square_draw(view, realm, game); else pawn_draw(view, realm, game, loaded.art, ask.bump);

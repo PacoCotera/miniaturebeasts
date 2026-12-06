@@ -40,7 +40,7 @@ function game_at(range, cell) {
 const see = (g, cell, tx, ty) => { g.place[cell].seen[ty] |= 1 << tx; };
 const draw = (g, size, cursor = -1, bump = 0) => {
   const view = new Uint8Array(VIEW_W * VIEW_H);
-  map_draw(view, loaded, g, { size, cursor, bump, layers: MAP_SHOW[0] });
+  map_draw(view, loaded, g, { size, cursor, bump, layers: MAP_SHOW[0], way_n: 0 });
   return view;
 };
 const dark_at = (x, y) => (BAYER4[(y & 3) * 4 + (x & 3)] < 3 ? NIGHT : INK);
@@ -235,11 +235,28 @@ test('the menu\'s map draws its cursor as an orange frame round the cursor\'s pl
   assert.equal(whole[(wy + 27) * VIEW_W + wx + 10], ORANGE, 'the bottom edge at the whole land');
 });
 
+test('the way to the target is amber dots every 6 pixels, middle of one place to the next, and amber corner marks round the target', () => {
+  const g = game_at(2, FLAG - 1);
+  const view = new Uint8Array(VIEW_W * VIEW_H);
+  const way = Int16Array.of(FLAG, FLAG + 1);
+  map_draw(view, loaded, g, { size: MAP_SIZE_REACH, cursor: -1, bump: 0, layers: MAP_SHOW[0], way, way_n: 2 });
+  const x = REACH_X + 2 * 72 + 36;             // the middle of the flag's place, across
+  const y = REACH_Y + 2 * 84 + 42;             // and down
+  for (const at of [0, 6, 12, 66]) assert.equal(view[y * VIEW_W + x + at], AMBER, 'a dot at ' + at);
+  for (const at of [3, 9, 69]) assert.notEqual(view[y * VIEW_W + x + at], AMBER, 'no dot at ' + at);
+  assert.notEqual(view[y * VIEW_W + x + 72 + 1], AMBER, 'the line ends in the middle of the target\'s place, past the last pitch');
+  const left = REACH_X + 3 * 72;               // the target's place: its top left corner mark
+  const top = REACH_Y + 2 * 84;
+  assert.equal(view[top * VIEW_W + left], AMBER);
+  assert.equal(view[(top + 8) * VIEW_W + left], AMBER);
+  assert.notEqual(view[(top + 20) * VIEW_W + left], AMBER, 'a corner mark, not a frame');
+});
+
 test('a seed without a map file shows the dark, him and the flag', () => {
   const none = { ...loaded, map: mapfile_new() };
   const g = game_at(2, FLAG);
   const view = new Uint8Array(VIEW_W * VIEW_H);
-  map_draw(view, none, g, { size: MAP_SIZE_REACH, cursor: -1, bump: 0, layers: MAP_SHOW[0] });
+  map_draw(view, none, g, { size: MAP_SIZE_REACH, cursor: -1, bump: 0, layers: MAP_SHOW[0], way_n: 0 });
   assert.equal(view[(REACH_Y + 3) * VIEW_W + REACH_X + 3], dark_at(REACH_X + 3, REACH_Y + 3));
   assert.equal(view[(REACH_Y + 2 * 84 + 42) * VIEW_W + REACH_X + 2 * 72 + 36], PAWN);
 });

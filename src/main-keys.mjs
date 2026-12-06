@@ -17,7 +17,8 @@ import { tab_at, FACE_LOG, FACE_CASE, FACE_RIDING } from './ui/case-tabs.mjs';
 import { riding_open,riding_close, riding_key, RIDING_BACK, RIDING_CASE } from './ui/riding.mjs';
 import { menu_open, menu_close, menu_key, menu_far, menu_back, menu_her, menu_armed, menu_arm, menu_wait_set } from './ui/menu.mjs';
 import { NW_ARMED, new_world_after, new_world_go } from './rules/new-world.mjs';
-import { map_open, map_key } from './ui/map.mjs';
+import { map_open, map_key, map_cursor } from './ui/map.mjs';
+import { target_toggle } from './rules/target.mjs';
 import { end_tally_open, end_tally_skip } from './ui/end.mjs';
 import { faces_probe_open, faces_her_open, faces_press, FACE_TO_MENU } from './main-faces.mjs';
 import {
@@ -154,6 +155,11 @@ function case_press(game, action) {
   if (action === ACT_CASE || action === ACT_BACK) cargo_close(); else case_pad(game, action);
 }
 
+// The map, open: the check button makes the place under its cursor the target, and again clears it; every other key is the map screen's.
+function map_press(game, action) {
+  if (action === ACT_CONFIRM) target_toggle(game, map_cursor()); else map_key(game, action);
+}
+
 // The Log, open: ← back to the field, ▶ on to the Case, the pad moves the mark. ✓ on an entry about a wild one met opens her page over the
 // Log, which stays open under it: ← from her page (faces_press) is the Log again, with its day and mark as they were.
 function log_press(game, action) {
@@ -182,7 +188,7 @@ function field_press(game, held, action) {
 export function screen_press(game, held, realm, action) {
   switch (screen_up()) {
     case SCREEN_FACES: if (faces_press(game, realm, action) === FACE_TO_MENU) menu_back(); break;
-    case SCREEN_MAP: map_key(game, action); break;
+    case SCREEN_MAP: map_press(game, action); break;
     case SCREEN_MENU: return menu_press(game, held, action);
     case SCREEN_RIDING: riding_press(action); break;
     case SCREEN_LOG: log_press(game, action); break;

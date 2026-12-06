@@ -2,7 +2,7 @@
 // the amber mark of the tile the check button acts on, the message (hidden under a waiting confirm), the day's numbers and the goal line. Run: node --test src/rules/status.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { status_new, status_fill } from './status.mjs';
+import { status_new, status_fill, goal_fill } from './status.mjs';
 import { finds_action, finds_front } from './finds.mjs';
 import { left_new, left_fill } from './left.mjs';
 import { idle_way } from './idle.mjs';
@@ -18,10 +18,11 @@ import { level_make } from '../store/level.mjs';
 import { day_level } from './day.mjs';
 import { ID_MAX, NO_LOIKA } from '../data/night.mjs';
 import { LEFT_FRUIT, LEFT_KINDS, HOW_SLAB, FEAT_SLAB, UNDER_MAT } from '../data/hold.mjs';
-import { DIR_UP, DIR_LEFT, DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
+import { DIR_UP, DIR_LEFT, DIR_RIGHT, FEAT_BUSH, WAY_N, WAY_SW } from '../data/walk.mjs';
+import { MAP_W } from '../data/expedition.mjs';
 import { FEAT_CUP, FEAT_STONE, FEAT_MARK } from '../data/pieces.mjs';
 import {
-  ACT_CONFIRM, CHECK_NONE, CHECK_PICK, CHECK_PUSH, CHECK_STILL, CHECK_TAKE_DEW, CHECK_TAKE_CHARGE, CHECK_READ_MARK, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME, MSG_NONE, MSG_PUSH_MAT,
+  ACT_CONFIRM, CHECK_NONE, CHECK_PICK, CHECK_PUSH, CHECK_STILL, CHECK_TAKE_DEW, CHECK_TAKE_CHARGE, CHECK_READ_MARK, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME, GOAL_TARGET, MSG_NONE, MSG_PUSH_MAT,
 } from '../data/codes.mjs';
 import { replay_play, SLAB_REPLAYS } from '../../parity/replay-kit.mjs';
 
@@ -279,4 +280,19 @@ test('slab recordings: after each press the record agrees with the game and the 
   }
   assert.ok(n > 100, 'presses ' + n);
   assert.ok(marked > 5, 'marked ' + marked);
+});
+
+test('a target he chose on the map is the goal, before a pod to bring home: its way from the place he is in', () => {
+  const g = game_new();
+  g.cell = 5 * MAP_W + 5;
+  const out = status_new();
+  g.target = 2 * MAP_W + 5;
+  goal_fill(out, g);
+  assert.deepEqual([out.goal, out.goal_id], [GOAL_TARGET, WAY_N]);
+  g.target = 7 * MAP_W + 3;
+  goal_fill(out, g);
+  assert.deepEqual([out.goal, out.goal_id], [GOAL_TARGET, WAY_SW]);
+  g.target = -1;
+  goal_fill(out, g);
+  assert.deepEqual([out.goal, out.goal_id], [GOAL_FIND, 0]);
 });

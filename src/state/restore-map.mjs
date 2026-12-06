@@ -1,6 +1,6 @@
 // What the map keeps of each place, in the record and out of it (format 22): tracks read, the day a tile was last lifted, fruit known and
-// the trodden line. Like restore.mjs it assigns to the game record's fields and goes through no rule; the record's fields are
-// store/save/record-map.mjs's, the game's are the place record's (state/place.mjs).
+// the trodden line; and the place he made his target (format 27). Like restore.mjs it assigns to the game record's fields and goes through
+// no rule; the record's fields are store/save/record-map.mjs's, the game's are the place record's (state/place.mjs).
 import { MAP_CELLS, ROWS_MAX } from '../data/save-limits.mjs';
 
 export function load_map(rec, game) {
@@ -12,6 +12,7 @@ export function load_map(rec, game) {
     place.fruit_known = rec.pl_fruit[cell];
     place.trod.set(rec.trod_rows.subarray(cell * ROWS_MAX, (cell + 1) * ROWS_MAX));
   }
+  game.target = rec.target_cell[0];
 }
 
 export function write_map(rec, game) {
@@ -23,4 +24,5 @@ export function write_map(rec, game) {
     rec.pl_fruit[cell] = place.fruit_known;
     rec.trod_rows.set(place.trod, cell * ROWS_MAX);
   }
+  rec.target_cell[0] = game.target;
 }

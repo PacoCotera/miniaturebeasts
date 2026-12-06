@@ -1,37 +1,32 @@
 // The card under the menu's map (docs/map.md): what he knows of the place under the cursor, in the editor's words (data/map-words.mjs), one
-// line each, in this order: the place, a landmark, who was seen, a pod, fruit, tracks, the gates, the trail. It asks only what the marks
-// ask (state/map-known.mjs), so a card and a mark cannot disagree. Pure: the game and the page's files in, an array of lines out; the box
-// that says them is ui/screen.mjs's.
+// line each, in this order: the place, the way to it when it is the target, a landmark, who was seen, a pod, fruit, tracks, the gates, the
+// trail. It asks only what the marks ask (state/map-known.mjs), so a card and a mark cannot disagree. Pure: the game and the page's files
+// in, an array of lines out; the box that says them is ui/screen.mjs's.
 // Not said, for want of what the game keeps: a creature seen by kind (a sighting is kept for a Loika by her id only), so no "{Kind} · seen"
 // and no "Creature · seen" line.
 import {
   WORD_CARD_SEEN_TODAY, WORD_CARD_SEEN_BEFORE, WORD_CARD_SURVEYED, WORD_CARD_NOT_KNOWN, WORD_CARD_WHO_TODAY, WORD_CARD_TRACKS,
   WORD_CARD_POD, WORD_CARD_FRUIT_ONE, WORD_CARD_FRUIT_MORE, WORD_CARD_LANDMARK, WORD_CARD_LANDMARK_NO_NAME, WORD_CARD_LANDMARK_TOLD,
-  WORD_CARD_GATE_TO, WORD_CARD_GATE_UNKNOWN, WORD_CARD_TRAIL,
+  WORD_CARD_GATE_TO, WORD_CARD_GATE_UNKNOWN, WORD_CARD_TRAIL, WORD_WAY_CROSSING, WORD_WAY_CROSSINGS, WORD_WAY_LIGHT, WORD_WAY_THEN_FLAG,
+  WORD_WAY_NONE,
 } from '../data/map-words.mjs';
+import { COST_MAP_STEP } from '../data/day.mjs';
+import { map_way_crossings, map_beyond } from '../state/map-way.mjs';
 import { WORD_LAND_NAME } from '../data/words.mjs';
-import { MAPFILE_CELLS_W, MAPFILE_CELLS_H } from '../data/mapfile.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import {
   known_place_seen, known_place_today, known_place_trodden, known_has_landmark, known_landmark_found, known_landmark_name,
   known_gate_learned, known_pod, known_fruit, known_tracks_shown, known_sighting_today,
 } from '../state/map-known.mjs';
-import { text_cap } from './text.mjs';
+import { text_cap, MID } from './text.mjs';
 import { type_clean, type_w, MSG_ROOM } from './type.mjs';
 
-const SIDE_STEPS = [-MAPFILE_CELLS_W, MAPFILE_CELLS_W, -1, 1];   // the cell beyond a side, in the manifest's order
-const who = [];                                                  // the Loikas seen in the place being asked about
+const SIDES = 4;     // the sides of a place, in the manifest's order: north, south, west, east
+const who = [];      // the Loikas seen in the place being asked about
 
-// The place beyond side `side` of the place at `cell`, -1 where the land ends.
-function beyond(cell, side) {
-  const col = cell % MAPFILE_CELLS_W + (side === 2 ? -1 : side === 3 ? 1 : 0);
-  const row = ((cell / MAPFILE_CELLS_W) | 0) + (side === 0 ? -1 : side === 1 ? 1 : 0);
-  return col < 0 || row < 0 || col >= MAPFILE_CELLS_W || row >= MAPFILE_CELLS_H ? -1 : cell + SIDE_STEPS[side];
-}
-
-// The place's name: its found landmark's, else its land's word with a capital.
-function place_name(loaded, game, cell) {
+// The place's name: its found landmark's, else its land's word with a capital. The band under the top bar names the target by it too.
+export function place_name(loaded, game, cell) {
   if (known_landmark_found(game, loaded.map, cell) === 1) {
     const name = known_landmark_name(loaded.map, cell);
     if (name !== '') return name;
@@ -94,8 +89,20 @@ function pod_line(game, cell) {
 function gate_line(loaded, game, cell, side) {
   const sides = game.world === null ? null : game.world.stones.sides;
   if (sides === null || known_gate_learned(game, sides, cell, side) === 0) return '';
-  const next = beyond(cell, side);
+  const next = map_beyond(cell, side);
   return next >= 0 && known_place_seen(game, next) === 1 ? WORD_CARD_GATE_TO + place_name(loaded, game, next) : WORD_CARD_GATE_UNKNOWN;
+}
+
+// The way to the target and its price in light, on the card of the place that is the target: "3 crossings · 30 light · then the flag 10",
+// the part after the dot left out where the flag is that place or no way to it is known, and the whole line where it would crowd its room.
+function way_line(game, cell) {
+  if (cell !== game.target) return '';
+  const crossings = map_way_crossings(game, game.cell, cell);
+  if (crossings < 0) return WORD_WAY_NONE;
+  const price = crossings + (crossings === 1 ? WORD_WAY_CROSSING : WORD_WAY_CROSSINGS) + MID + crossings * COST_MAP_STEP + WORD_WAY_LIGHT;
+  const home = map_way_crossings(game, cell, game.start_cell);
+  const full = home > 0 ? price + WORD_WAY_THEN_FLAG + home * COST_MAP_STEP : price;
+  return type_w(type_clean(full), 0) > MSG_ROOM ? price : full;
 }
 
 // Fills `lines` (an array, emptied first) with up to `most` lines of the card of the place at `cell`: the place's first. loaded: the page's
@@ -104,12 +111,13 @@ export function map_card_lines(loaded, game, cell, lines, most) {
   lines.length = 0;
   const put = (line) => { if (line !== '' && lines.length < most) lines.push(line); };
   put(place_line(loaded, game, cell));
+  put(way_line(game, cell));
   put(landmark_line(loaded, game, cell));
   who_gather(game, cell);
   for (const id of who) put(who_line(game, id));
   put(pod_line(game, cell));
   put(fruit_line(game, cell));
   if (known_tracks_shown(game, cell) === 1) put(WORD_CARD_TRACKS);
-  for (let side = 0; side < SIDE_STEPS.length; side++) put(gate_line(loaded, game, cell, side));
+  for (let side = 0; side < SIDES; side++) put(gate_line(loaded, game, cell, side));
   if (known_place_trodden(game, cell) === 1) put(WORD_CARD_TRAIL);
 }

@@ -50,7 +50,7 @@ function game_at(start) {
 function draw(g, size, band = { on: 0, x: 0, dir: 1, heading: 1 }) {
   Object.assign(loaded.mapweather.band, band);
   const view = new Uint8Array(VIEW_W * VIEW_H);
-  map_draw(view, loaded, g, { size, cursor: -1, bump: 0 });
+  map_draw(view, loaded, g, { size, cursor: -1, bump: 0, way_n: 0 });
   return view;
 }
 

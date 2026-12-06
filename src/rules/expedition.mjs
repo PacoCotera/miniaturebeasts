@@ -15,6 +15,7 @@ import {
   game_calls_clear, game_set_exp_in, game_exp_in_clear, game_turn_clear, game_acts_clear, game_trod_clear,
 } from '../state/game.mjs';
 import { tracks_read } from './tracks.mjs';
+import { target_arrive, target_clear } from './target.mjs';
 import { fruit_known_update } from './fruit-known.mjs';
 import { trip_set_seed } from '../state/bay.mjs';
 import { realm_neighbour, realm_start_index, realm_revealed_start } from '../state/realm.mjs';
@@ -130,6 +131,7 @@ function set_out(game, world) {
   moment_clear(game.moment);   // and what the creatures did
   game_exp_in_clear(game);   // and the places entered (the reference's ex.entered is made new)
   game_trod_clear(game);   // and the line he treads (not kept between expeditions: the proposal's 2.2)
+  target_clear(game);   // and the target is his to choose again
   weather_set_out(game, realm.seed, realm.start_cell[0]);   // the band and the bank of this expedition
   strike_set_out(game);   // no strike waits, no hit, no stone struck
   stones_set_out(game, world);   // the warm stones of the places in reach (rules/stones.mjs)
@@ -202,6 +204,7 @@ function cross_edge(game, world, dir) {
   game_set_last_dir(game, dir);
   game_set_cell(game, verdict.to, game.slot);
   game_map_been(game, verdict.to);
+  target_arrive(game);
   day_spend(game, left, COST_MAP_STEP, 1);
   strike_tick_map(game);
   map_sweep(game, verdict.to);

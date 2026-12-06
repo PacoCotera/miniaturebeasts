@@ -42,3 +42,11 @@ export const WORD_CARD_LANDMARK_TOLD = '? · told by the Station';
 export const WORD_CARD_GATE_TO = 'Gate · to ';                  // before the place beyond
 export const WORD_CARD_GATE_UNKNOWN = 'Gate · where to, not known';
 export const WORD_CARD_TRAIL = 'Trail · the way you walked';
+
+// The way to the target, on the card of the place that is the target (docs/map.md). STAND-INS until the editor rules (the design's
+// own example is "3 crossings · 30 light · then the flag 10"): the crossings and the light they cost, then what the flag costs from there.
+export const WORD_WAY_CROSSING = ' crossing';
+export const WORD_WAY_CROSSINGS = ' crossings';
+export const WORD_WAY_LIGHT = ' light';
+export const WORD_WAY_THEN_FLAG = ' · then the flag ';
+export const WORD_WAY_NONE = 'No way known yet';

@@ -9,6 +9,7 @@ import {
   game_map_been, game_set_cursor,
 } from '../state/game.mjs';
 import { tracks_show } from './tracks.mjs';
+import { target_arrive } from './target.mjs';
 import { COST_MAP_STEP } from '../data/day.mjs';
 import { day_spend } from './day.mjs';
 import { strike_tick_map, strike_roll } from './strike.mjs';
@@ -100,6 +101,7 @@ export function map_step(game, world, dir) {
   game_set_last_dir(game, dir);
   game_set_cell(game, to, slot);   // the place he stands on at the map is the one the turn of a night reaches
   game_map_been(game, to);
+  target_arrive(game);
   day_spend(game, world.lv[here], COST_MAP_STEP, 1);
   strike_tick_map(game);
   map_sweep(game, to);

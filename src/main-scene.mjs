@@ -9,6 +9,8 @@ import { weather_band_read } from './state/weather.mjs';
 import { weather_band_preview } from './rules/weather.mjs';
 import { SET_SEEDS } from './data/sets.mjs';
 import { PHASE_START, PHASE_PLACE } from './data/expedition.mjs';
+import { GOAL_TARGET } from './data/codes.mjs';
+import { place_name } from './ui/map-card.mjs';
 import { APRON, BAR_H, SCREEN_W, TILE } from './data/walk.mjs';
 
 // What the page loaded: the files every game shares, then what the game in play adds.
@@ -26,10 +28,17 @@ export function loaded_new() {
 
 // The band the map draws (render/mapweather.mjs), filled before each draw of it: the game's own band in an expedition, and on the start
 // map the one the next set-out would lay. Render reads no rules, so main reads both and hands the draw one record.
-export function band_fill(loaded, game) {
+function band_fill(loaded, game) {
   const band = loaded.mapweather.band;
   if (game.phase === PHASE_START) weather_band_preview(game, loaded.realm.seed, loaded.realm.start_cell[0], band);
   else weather_band_read(game.weather, band);
+}
+
+// What the picture of the world and the screen's words read before each draw: the storm's band the map draws, and the name of the place
+// the goal band says its way to (the band names it as the map's card does, by its landmark when found).
+export function goal_fill_name(status, loaded, game) {
+  band_fill(loaded, game);
+  status.goal_name = status.goal === GOAL_TARGET ? place_name(loaded, game, game.target) : '';
 }
 
 // Is the explorer on the right half of the screen? Then the menu's box stands on the left (the reference puts it on the side away from

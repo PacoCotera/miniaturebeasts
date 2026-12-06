@@ -149,6 +149,29 @@ test('the card holds as many lines as it is asked for, the place first', () => {
   assert.deepEqual(card(game, FLAG, loaded, 1), ['Meadow · seen today']);
 });
 
+test('the target\'s card says the way: its crossings and light, then what the flag costs; nothing more when it is the flag', () => {
+  const game = game_new_on(3);
+  game.start_cell = FLAG;
+  game.cell = FLAG;
+  for (const cell of [FLAG, FLAG + 1, FLAG + 2]) game_set_entered(game, cell);
+  game.target = FLAG + 3;
+  assert.deepEqual(card(game, FLAG + 3), ['Surveyed · not seen yet', '3 crossings · 30 light · then the flag 30']);
+  assert.deepEqual(card(game, FLAG + 2), ['Meadow · seen today'], 'only the target\'s card has the way');
+  game.target = FLAG + 1;
+  assert.equal(card(game, FLAG + 1)[1], '1 crossing · 10 light · then the flag 10');
+  game.start_cell = FLAG + 1;
+  assert.equal(card(game, FLAG + 1)[1], '1 crossing · 10 light', 'the flag is the target: nothing after it');
+});
+
+test('the target\'s card says so when no way over what he has seen is known', () => {
+  const game = game_new_on(3);
+  game.start_cell = FLAG;
+  game.cell = FLAG;
+  game_set_entered(game, FLAG);
+  game.target = FLAG + 3;
+  assert.deepEqual(card(game, FLAG + 3), ['Surveyed · not seen yet', 'No way known yet']);
+});
+
 test('with no world (no game in play) a seen place has no gate line', () => {
   const game = game_new();
   game_set_entered(game, FLAG);

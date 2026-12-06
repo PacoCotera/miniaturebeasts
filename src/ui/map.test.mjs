@@ -15,6 +15,7 @@ import { map_open, map_key, map_cursor, map_size, map_is_open, map_ask, map_card
 import { map_whole_top } from '../render/map.mjs';
 
 const cell_of = (col, row) => row * MAPFILE_CELLS_W + col;
+const ask_way = new Int16Array(MAPFILE_CELLS_W * MAPFILE_CELLS_H);   // the places of the way, none while no target is set
 
 // A game set out from the place at (col, row) with `range`, standing in the place at (here_col, here_row).
 function game_at(col, row, range, here_col = col, here_row = row) {
@@ -59,10 +60,12 @@ test('opened from the reach view the map is the whole land, cursor on his place;
 
 test('what the draw is asked: the size, the cursor, the layers and the bump, as the screen has them', () => {
   const game = game_at(8, 10, 2, 9, 11);
-  assert.deepEqual({ ...map_ask(1) }, { size: MAP_SIZE_REACH, cursor: -1, bump: 1, layers: MAP_SHOW[0] }, 'no map open');
+  const layers = MAP_SHOW[0];
+  assert.deepEqual({ ...map_ask(game, 1) }, { size: MAP_SIZE_REACH, cursor: -1, bump: 1, layers, way: ask_way, way_n: 0 }, 'no map open');
   map_open(game);
   map_key(game, ACT_CALL);
-  assert.deepEqual({ ...map_ask(-1) }, { size: MAP_SIZE_WHOLE, cursor: cell_of(9, 11), bump: -1, layers: MAP_SHOW[0] });
+  const whole = { size: MAP_SIZE_WHOLE, cursor: cell_of(9, 11), bump: -1, layers, way: ask_way, way_n: 0 };
+  assert.deepEqual({ ...map_ask(game, -1) }, whole);
   map_key(game, ACT_BACK);
 });
 
@@ -164,5 +167,20 @@ test('the card is said in the message box for the cursor\'s place, and changes w
   map_key(game, ACT_LEFT);
   map_card_show(loaded, game);
   assert.deepEqual(said_since(log, 0).slice(-3), ['Surveyed · not seen yet', '', '']);
+  map_key(game, ACT_BACK);
+});
+
+test('with a target set the draw is asked for the way to it, his place first; with none, for no way', () => {
+  const game = game_at(8, 10, 2);
+  game_set_phase(game, PHASE_MAP);
+  for (const col of [8, 9, 10]) game_set_entered(game, cell_of(col, 10));
+  map_open(game);
+  assert.equal(map_ask(game, 0).way_n, 0);
+  game.target = cell_of(10, 10);
+  const ask = map_ask(game, 0);
+  assert.equal(ask.way_n, 3);
+  assert.deepEqual(Array.from(ask.way.subarray(0, 3)), [cell_of(8, 10), cell_of(9, 10), cell_of(10, 10)]);
+  game.target = cell_of(10, 12);
+  assert.equal(map_ask(game, 0).way_n, 0, 'no way over what he has seen');
   map_key(game, ACT_BACK);
 });

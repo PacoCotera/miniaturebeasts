@@ -112,6 +112,7 @@ function expedition_new() {
     named: new Int16Array(NAMED_MAX),   // writer: game_named_clear, game_named_add. The cells the reach names (ex.reach with reachWaterIn)
     named_n: 0,                   // writer: game_named_clear, game_named_add. How many of named are in use; 0 until the reach is known.
     cursor: -1,                   // writer: game_set_cursor. The start map's cursor.
+    target: -1,                   // writer: game_set_target, restore. The realm cell of his target place (format 27); -1 for none.
     crossings: 0,                 // writer: game_count_crossing
     last_dir: -1,                 // writer: game_set_last_dir. The way he last stepped between cells (ex.lastDir); -1 before any.
     rev: new Uint8Array(MAP_CELLS),    // writer: game_map_reveal. 1 where the map shows the cell (the reference's seen.rev).
@@ -349,6 +350,11 @@ export function game_tracks_put(game, slot, kinds, turn) {
 // How many fruit he has seen in the place and not taken (a place he is not in keeps the count he left it with).
 export function game_fruit_known_put(game, slot, count) {
   game_place(game, slot).fruit_known = count;
+}
+
+// The place at realm cell `cell` is his target, or none when `cell` is -1.
+export function game_set_target(game, cell) {
+  game.target = cell;
 }
 
 // He stepped on tile (x, y) of the place `slot` this expedition.

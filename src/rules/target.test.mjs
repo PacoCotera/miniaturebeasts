@@ -1,0 +1,73 @@
+// Unit tests of rules/target.mjs: the check button sets the target on a place and clears it on the same place, his own place is no target,
+// a step on the reach view into the target's place clears it and a step elsewhere leaves it, and a set-out starts without one.
+// Run: node --test src/rules/target.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { target_toggle, target_arrive, target_clear } from './target.mjs';
+import { map_step, map_reveal_square } from './map.mjs';
+import { game_new, game_set_cell, game_set_phase, game_set_out, game_map_been } from '../state/game.mjs';
+import { json, start_world, start_game } from '../../parity/start.mjs';
+import { PHASE_MAP } from '../data/expedition.mjs';
+import { DIR_RIGHT } from '../data/walk.mjs';
+
+const REPLAY = new URL('../../parity/replays/expedition-s1-c196-map.json', import.meta.url).pathname;
+
+test('the check button makes a place the target, and the same place again clears it', () => {
+  const game = game_new();
+  game_set_cell(game, 100, -1);
+  assert.equal(game.target, -1, 'a new game has none');
+  target_toggle(game, 130);
+  assert.equal(game.target, 130);
+  target_toggle(game, 131);
+  assert.equal(game.target, 131, 'another place takes it over');
+  target_toggle(game, 131);
+  assert.equal(game.target, -1);
+});
+
+test('the place he is in is not a target', () => {
+  const game = game_new();
+  game_set_cell(game, 100, -1);
+  target_toggle(game, 100);
+  assert.equal(game.target, -1);
+});
+
+test('arriving in the target clears it, arriving elsewhere does not', () => {
+  const game = game_new();
+  game_set_cell(game, 100, -1);
+  target_toggle(game, 130);
+  game_set_cell(game, 101, -1);
+  target_arrive(game);
+  assert.equal(game.target, 130);
+  game_set_cell(game, 130, -1);
+  target_arrive(game);
+  assert.equal(game.target, -1);
+});
+
+test('a step on the reach view into the target clears it; a step elsewhere leaves it', () => {
+  const doc = json(REPLAY);
+  const world = start_world(doc.chain);
+  const game = start_game(doc);
+  game_set_out(game, doc.start, 2);
+  game_set_cell(game, doc.start, game.slot);
+  game_set_phase(game, PHASE_MAP);
+  map_reveal_square(game, doc.start, 1);
+  game_map_been(game, doc.start);
+  target_toggle(game, doc.start + 3);
+  map_step(game, world, DIR_RIGHT);
+  assert.equal(game.cell, doc.start + 1);
+  assert.equal(game.target, doc.start + 3, 'a place short of it');
+  game_set_cell(game, doc.start, game.slot);
+  target_toggle(game, doc.start + 1);
+  assert.equal(game.target, doc.start + 1, 'one place over, the target is changed');
+  map_step(game, world, DIR_RIGHT);
+  assert.equal(game.cell, doc.start + 1);
+  assert.equal(game.target, -1, 'in it');
+});
+
+test('a set-out clears the target', () => {
+  const game = game_new();
+  game_set_cell(game, 100, -1);
+  target_toggle(game, 130);
+  target_clear(game);
+  assert.equal(game.target, -1);
+});

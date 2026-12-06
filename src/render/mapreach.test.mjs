@@ -35,7 +35,7 @@ function game_at(start, range) {
 
 const draw = (g, size, cursor = -1, bump = 0) => {
   const view = new Uint8Array(VIEW_W * VIEW_H);
-  map_draw(view, loaded, g, { size, cursor, bump });
+  map_draw(view, loaded, g, { size, cursor, bump, way_n: 0 });
   return view;
 };
 const at = (view, x, y) => view[y * VIEW_W + x];

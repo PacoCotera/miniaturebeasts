@@ -3,8 +3,8 @@
 // refused with a code, never cut.
 import { PLACE_MAX_H } from './walk.mjs';
 
-// the rewrite's own save version: the record of record.mjs (26: the pods the sealed card names, rep_pods,
-// kept after the Station takes the crate; 25: the tile a bolted Loika of an old save's list walks to, lc_gone_tile;
+// the rewrite's own save version: the record of record.mjs (27: the map's target, target_cell of record-map.mjs; 26: the pods the sealed
+// card names, rep_pods, kept after the Station takes the crate; 25: the tile a bolted Loika of an old save's list walks to, lc_gone_tile;
 // 24: the calm window: the creature a Loika drew, pl_cr_visitor and lc_visitor
 // of record-others.mjs, and how her window went today, night_calm_win; 23: the day's record of a Loika's shake habit, night_shake, and
 // the habit a waiting tell or beat line names, held_b; 22: what the map keeps, a Loika's last sighting tile seen_tile, a place's
@@ -29,7 +29,7 @@ import { PLACE_MAX_H } from './walk.mjs';
 // band and bank, the marked cells and the anchor, wx_*; 6: a creature keeps state, timer, hiding, facing and bolt; 5: a pod keeps
 // the part of day and the ground of the place it was taken in; 4: the dock's part, the mibis whole, the trips; 3: the crate
 // whole, pods with ids and genome seeds; 2: a place's part at its realm cell, no list of cells; 1 kept them by load order)
-export const SAVE_FORMAT = 26;
+export const SAVE_FORMAT = 27;
 export const SAVE_FORMAT_MIN = 2;      // the oldest the reader takes up: format 2 is read and brought to the newest (store/save/migrate.mjs); format 1 kept the places by load order and is refused as broken
 export const SAVE_REALM_REV = 12;      // the land revision and kind version the baked places are made from (the reference's playtest numbers); a new game's record says so
 export const SAVE_BIOME_V = 3;

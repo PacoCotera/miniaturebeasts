@@ -174,7 +174,15 @@ One function draws the land at a size into the 450 x 532 view picture. For each 
 - **The start map** keeps its keys: the pad moves among the places a start offers, the check button sets out.
 - **The set-out's reach view** keeps its keys and its rules: the pad steps from place to place for 10 light, the check button goes in.
 - **The menu gets a "Map" row**, first in the field's menu after her page, where the reference has "Leave this place". It opens the map at the reach size. On it: Call changes between the reach and the whole land, Back closes it. Nothing is spent and nothing in the game changes.
-- The cursor, the card and setting a target are steps 3 and 4.
+- The cursor and the card are step 3. **The target is step 4 (rewrite-map-4-1, save format 27):** the check button on the map sets the place under the cursor as the target and again clears it; the band under the top bar names it and points; the map draws the way and the target's card prices it. See `docs/differences.md` for what is built and what is not.
+
+## Step 4: the target
+
+- **State:** `game.target`, the realm cell of the target place, -1 for none; saved as `target_cell` (one `Int16`, format 27, `store/save/record-map.mjs`, `state/restore-map.mjs`). The design's 6 bytes (kind, place, tile, which mark) are two here: only a place can be a target until the finder job gives a Loika a tile. Migration 26 to 27 sets none; `bounds.mjs` refuses a cell that is no place.
+- **Rules:** `rules/target.mjs` sets and clears it (the check button; arriving in the place, in `rules/map.mjs` and the crossing of `rules/expedition.mjs`; a set-out). Nothing spends light.
+- **The way:** `state/map-way.mjs`, a read-only query: breadth first over the places he has seen, one side at a time, the target counting though unseen; fewest crossings, the places in order. A crossing is 10 light (`COST_MAP_STEP`), the price a step on the reach view costs.
+- **The band:** `GOAL_TARGET` in `rules/status.mjs` (`goal_id` the compass way from his place), words in `ui/lines.mjs`; main fills `status.goal_name` with the place's name (`ui/map-card.mjs` `place_name`).
+- **The map:** `render/map.mjs` `way_draw` draws amber dots every 6 px along the way and amber corner marks on the target; the card (`ui/map-card.mjs` `way_line`) says "N crossings · L light · then the flag F" on the target's own card.
 
 ## RAM and flash
 

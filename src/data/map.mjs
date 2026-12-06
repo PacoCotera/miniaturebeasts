@@ -98,6 +98,12 @@ export const MAPMARK_ROWS = [
   },
 ];
 
+// The way to the target on the map (render/map.mjs way_draw): a line of dots from his place to the target's through the places between,
+// one dot of MAPWAY_DOT pixels square every MAPWAY_PITCH pixels, in the page's amber; the target's place carries amber corner marks.
+export const MAPWAY_DOT = 2;
+export const MAPWAY_PITCH = 6;
+export const MAPWAY_ARM = 9;
+
 // The card under the menu's map (ui/map-card.mjs) stands in the message box: three lines of 20 px, 12 for its frame and 8 off the bottom
 // line. The menu's map draws its land in the view above that room, so the card never covers the cursor's place.
 export const MAPCARD_LINES = 3;

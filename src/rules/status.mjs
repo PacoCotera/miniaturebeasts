@@ -11,7 +11,7 @@ import { game_here } from '../state/game.mjs';
 import {
   CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_OFFER, CHECK_KEEP,
   CHECK_KEEP_TO, CHECK_OFFER_HOLD, CHECK_BRING_FRUIT, CHECK_HER_NAME, CHECK_READ_MARK, CHECK_READ_PRINTS, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW,
-  GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME,
+  GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME, GOAL_TARGET,
 } from '../data/codes.mjs';
 import { MSG_NONE, MSG_TEACH_FRUIT, MSG_TEACH_GO, MSG_TEACH_STONE, MSG_TEACH_STRIKE } from '../data/codes.mjs';
 import { TILE_KEY } from '../data/creatures.mjs';
@@ -21,6 +21,8 @@ import { takemarks_new, takemarks_fill } from './takemarks.mjs';
 import { finds_action, finds_front } from './finds.mjs';
 import { check_label_slot } from './check-her.mjs';
 import { idle_way } from './idle.mjs';
+import { idle_way_of } from './idle-way.mjs';
+import { MAP_W } from '../data/expedition.mjs';
 import { marks_check_a } from './marks.mjs';
 import { day_level } from './day.mjs';
 import { left_new, left_fill } from './left.mjs';
@@ -53,8 +55,14 @@ export function status_is_teach(out) {
 // follows (the first he met that has not gone home) wants feeding, or none is met. Sets out.goal (a GOAL_ code) and out.goal_id (her id).
 // The reference's own-pod, her-pod-in-sight and last-seen forms are not made.
 export function goal_fill(out, game) {
-  out.goal = game.hold.pod_n > 0 ? GOAL_HOME : GOAL_FIND;
   out.goal_id = 0;
+  if (game.target >= 0 && game.cell >= 0) {
+    // the target he chose on the map comes before any other goal: its way from the place he is in, by the places across and down
+    out.goal = GOAL_TARGET;
+    out.goal_id = idle_way_of((game.target % MAP_W) - (game.cell % MAP_W), ((game.target / MAP_W) | 0) - ((game.cell / MAP_W) | 0));
+    return;
+  }
+  out.goal = game.hold.pod_n > 0 ? GOAL_HOME : GOAL_FIND;
   if (out.goal === GOAL_HOME) return;
   for (let i = 0; i < game.night.met_n; i++) {
     const id = game.night.met_id[i];
@@ -72,6 +80,7 @@ export function status_new() {
     names: new Uint8Array(ID_MAX),
     dark: 0,                                   // 1 while the Probe is dark: the bottom line's middle starts "Probe dark" (ui/lines.mjs)
     check: 0, check_a: 0, goal: 0, goal_id: 0, send: 0, front: -1, left: 0, way: 0, walked: 0, carry: 0, msg_kind: 0, msg_a: 0, msg_b: 0,
+    goal_name: '',                             // the place the goal band names when it is the target (main-scene.mjs goal_fill_name)
     spent: 0, days: 0, part: 0, level: 0, exp_n: 1, edge: 0, phase: 2, cell: 0,
     near: LEFT_FRUIT,                          // the kind of the nearest thing in sight to take (pods, slab finds and fruit)
     lcount: new Uint8Array(LEFT_KINDS),        // how many of each kind are in sight, and the way to the nearest of each
