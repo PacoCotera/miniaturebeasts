@@ -45,7 +45,7 @@
   {
    "name": "words/diet-words",
    "file": "src/data/diet-words.mjs",
-   "sha256": "afe0c5934525873e9ab7ad9454b18418f21103130752391b1b6962c736261ea7",
+   "sha256": "d317b0b046935924c498b0e86422a7156932fcd0b434974376fba52857766495",
    "origin": "game",
    "path": [
     "prototypes/exploration/index.html",
@@ -70,7 +70,7 @@
   {
    "name": "words/ease-words",
    "file": "src/data/ease-words.mjs",
-   "sha256": "1a1703f26691a84cbe54a3689adb9398d015cba3f9ddbe82ddb55f3a4c197e56",
+   "sha256": "2334d34b77629e9e526b227aad94ef0cbefabd3a7b1be522f4337d645e4fc4c0",
    "origin": "game",
    "path": [
     "prototypes/exploration/index.html",
@@ -222,7 +222,7 @@
   {
    "name": "words/species-words",
    "file": "src/data/species-words.mjs",
-   "sha256": "26b47405b341190b7cffc181488868a0450129e5c39128837d73a067d5890a9e",
+   "sha256": "ee79f708c37dbd267554e4d7b7f90c992fb29647c69d9ebb6b6b73926c6a7bac",
    "origin": "game",
    "path": "prototypes/exploration/src/logic/species.mjs",
    "made": "written by a script, parity/bake-species.mjs",
@@ -231,7 +231,7 @@
   {
    "name": "words/wait-words",
    "file": "src/data/wait-words.mjs",
-   "sha256": "41a2535dd55d7c014c277477b50ed342c4c2e0d29a287f91dcc3c9a961cfd4ae",
+   "sha256": "d9ae864734bc9b096cf31b576011c68bf2130e6b23619645a17a1af707a0428a",
    "origin": "game",
    "path": "prototypes/exploration/index.html",
    "made": "typed",

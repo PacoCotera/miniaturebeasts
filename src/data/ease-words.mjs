@@ -9,6 +9,25 @@ export const WORD_EASE_STAGE = ['grazing', 'ears up', 'watching', 'ears up', 'as
 export const WORD_HEAR_CREEP = ['creep unheard', 'creep heard'];
 export const WORD_HEAR_WALK = ['walk unheard', 'walk heard'];
 
+// What the message box says when her ease changes in sight, by EASE_SAY_* (data/ease.mjs): [what follows her name, the whole line of
+// one with no name]. The sleeper's line says no name (the reference's WORDS.ease.heard, stayHeard, heardTwice, stirred and settled).
+export const WORD_EASE_SAY = [
+  [' heard that · she is watching', 'It heard that · it is watching'],
+  [' looked up · you stayed too long', 'It looked up · you stayed too long'],
+  [' heard that again · she is going', 'It heard that again · it is going'],
+  ['', 'She stirred · ears up, still curled'],
+  [' settles again', 'It settles again'],
+];
+
+// What the message box says of a creature's meal and its settle (the reference's seek case and awardMoment, index.html :3742 and
+// :3120-3128): the kind's name goes between the two ends. The first is said when it comes to the fruit, the second when it has eaten, the
+// third when it settled and the hold took its Data (the Data's number goes before the first end), the fourth when the hold was full
+// (WORD_ACT_TAG's " · Data full (20 of 20)" follows).
+export const WORD_MEAL_EATING = ['The ', ' is eating the fruit'];
+export const WORD_MEAL_ATE = ['The ', ' ate your fruit'];
+export const WORD_SETTLED_PAID = ['+', ' Data · the ', ' settled'];
+export const WORD_SETTLED_FULL = ['The ', ' settled'];
+
 // The line a hold ends on, by KEEP_* why (data/ease.mjs; the reference's WORDS.ease.hold less the beat, which says nothing, and the
 // one the rewrite cannot reach: the day ends).
 export const WORD_KEPT = [

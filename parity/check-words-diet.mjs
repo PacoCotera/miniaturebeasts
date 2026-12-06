@@ -4,9 +4,10 @@
 // WORDS.haunt and WORDS.her.bed.
 // usage: REF_TREE=<unpacked reference> node parity/check-words-diet.mjs      exit code 1 on a difference
 // Run it with `node parity/bake-species.mjs <unpacked reference> --check`, which compares the species table these words read.
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { WORD_DIET, WORD_HINT } from '../src/data/diet-words.mjs';
+import { WORD_DIET, WORD_HINT, WORD_ACT_TAG } from '../src/data/diet-words.mjs';
 import { HINT_OF_SITE, HINT_BED } from '../src/data/diet.mjs';
 import { SP_N } from '../src/data/species.mjs';
 import { WORD_SPECIES } from '../src/data/species-words.mjs';
@@ -38,6 +39,11 @@ for (let sp = 0; sp < SP_N; sp++) {
     same('diet ' + SPECIES[sp].name + (long ? ' long' : ' short'), ref_line(SPECIES[sp], long), mine);
   }
 }
+// actTag of index.html: " · +" ACT_DATA " Data" while the hold has room, " · " WORDS.creature.holdFull when it is full.
+const html = readFileSync(join(dir, 'index.html'), 'utf8');
+same('act tag: data', ' · +' + html.match(/const ACT_DATA = (\d+);/)[1] + ' Data', WORD_ACT_TAG[1]);
+same('act tag: full', ' · ' + WORDS.creature.holdFull, WORD_ACT_TAG[2]);
+same('act tag: none', '', WORD_ACT_TAG[0]);
 same('unknown', DIET_TEXT.unknown, WORD_DIET[diet_code(0, 0, 1)]);
 same('bed', ' · ' + WORDS.her.bed, WORD_HINT[HINT_BED]);
 ['reed', 'shore', 'sweep', 'grove', 'outcrop'].forEach((k, site) => {

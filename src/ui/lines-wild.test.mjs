@@ -7,7 +7,8 @@ import { lines_middle } from './lines.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { LOIKA_NAMES } from '../data/loika-names.mjs';
 import { EASE_UP, EASE_WATCH, EASE_WORD_ASLEEP } from '../data/ease.mjs';
-import { DIET_EATS_FRUIT, HINT_REED, HINT_NONE } from '../data/diet.mjs';
+import { DIET_EATS_FRUIT, DIET_DEW, DIET_DEW_SETTLES, DIET_UNKNOWN, HINT_REED, HINT_NONE } from '../data/diet.mjs';
+import { TAG_NONE, TAG_DATA, TAG_FULL } from '../data/diet.mjs';
 
 const ID = 5;
 
@@ -127,6 +128,25 @@ test('faced and identified: her forms, then the name with the haunt and the kind
   assert.ok(!forms.some((form) => form.includes('meadow')), 'the place does not follow a faced Loika');
   st.wl.hint = HINT_NONE;
   assert.equal(lines_middle(st, 'meadow').at(-8), 'Bracken · Loika · eats fruit');
+});
+
+test('a creature of another kind in front, no Loika named: its diet words with the act tag, then without, in place of the place', () => {
+  const st = status_new();
+  st.phase = PHASE_PLACE;
+  st.wl.cf = 1;
+  st.wl.kind = 1;
+  st.wl.diet_long = DIET_DEW_SETTLES;
+  st.wl.diet_short = DIET_DEW;
+  st.wl.cf_tag = TAG_DATA;
+  assert.deepEqual(lines_middle(st, 'meadow'), [
+    'Tuikis · drinks dew · settles when you keep still · +1 Data','Tuikis · drinks dew · +1 Data',
+    'Tuikis · drinks dew · settles when you keep still', 'Tuikis · drinks dew']);
+  st.wl.cf_tag = TAG_FULL;
+  assert.equal(lines_middle(st, 'meadow')[1], 'Tuikis · drinks dew · Data full (20 of 20)');
+  st.wl.diet_long = DIET_UNKNOWN;
+  st.wl.diet_short = DIET_UNKNOWN;
+  st.wl.cf_tag = TAG_NONE;
+  assert.equal(lines_middle(st, 'meadow')[0], 'Unknown creature · watch what it does');
 });
 
 test('none in sight: the place\'s own forms', () => {

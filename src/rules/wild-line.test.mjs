@@ -16,8 +16,14 @@ import { EASE_UP, EASE_WATCH, EASE_GONE, EASE_WORD_ASLEEP, EASE_WORD_FED } from 
 import { DAY_PLAYED } from '../data/habit.mjs';
 import { RT_MORNING, RT_NIGHT, TILE_KEY } from '../data/creatures.mjs';
 import { DIR_LEFT, DIR_RIGHT, DIR_UP } from '../data/walk.mjs';
-import { DIET_EATS_FRUIT, DIET_UNKNOWN, HINT_NONE } from '../data/diet.mjs';
+import { DIET_EATS_FRUIT, DIET_UNKNOWN, DIET_DEW, DIET_DEW_SETTLES, HINT_NONE, TAG_NONE, TAG_DATA, TAG_FULL } from '../data/diet.mjs';
+import { hold_set_mat } from '../state/hold.mjs';
+import { moment_mark } from '../state/moment.mjs';
+import { CAP, MAT_D } from '../data/hold.mjs';
+import { MOMENT_ACT_SETTLE } from '../data/creatures.mjs';
 const LOIKA_KIND = 0;   // the Loika's number in data/species.mjs: this test names it itself
+const TUIKIS_KIND = 1;  // drinks dew, settles by a burrow
+const EATER_KIND = 2;   // eats fruit
 
 const ID = 8;
 const blocked = Uint8Array.from([0, 1]);
@@ -110,6 +116,44 @@ test('the one he faces has her kind\'s diet words once the kind is identified; t
   game_set_facing(s.g, DIR_UP);
   wild_line_fill(s.out, s.g, s.lv, ID);
   assert.deepEqual([s.out.faced, s.out.hint], [0, HINT_NONE]);
+});
+
+// A Tuikis (a kind that settles, drinks dew and keeps no routine) on the tile he faces, no Loika named.
+function settler_scene() {
+  const g = game_new();
+  game_set_cell(g, 40, 40);
+  game_set_pos(g, 7, 5);
+  game_set_facing(g, DIR_RIGHT);
+  game_cr_add(g, cr_spec({ id: 30, sp: TUIKIS_KIND, x: 8, y: 5 }));
+  return { g, lv: field(20, 16), out: wild_line_new() };
+}
+
+test('a creature of a kind without a routine in front: its diet words, and the Data its settle would pay', () => {
+  const s = settler_scene();
+  wild_line_fill(s.out, s.g, s.lv, -1);
+  const first = [s.out.cf, s.out.kind, s.out.diet_long, s.out.cf_tag];
+  assert.deepEqual(first, [1, TUIKIS_KIND, DIET_UNKNOWN, TAG_NONE], 'unidentified: no name, no tag');
+  dock_known_add(s.g.dock, TUIKIS_KIND);
+  wild_line_fill(s.out, s.g, s.lv, -1);
+  assert.deepEqual([s.out.diet_short, s.out.diet_long, s.out.cf_tag], [DIET_DEW, DIET_DEW_SETTLES, TAG_DATA]);
+  hold_set_mat(s.g.hold, MAT_D, CAP);
+  wild_line_fill(s.out, s.g, s.lv, -1);
+  assert.equal(s.out.cf_tag, TAG_FULL);
+  moment_mark(s.g.moment, 30, MOMENT_ACT_SETTLE);
+  wild_line_fill(s.out, s.g, s.lv, -1);
+  assert.equal(s.out.cf_tag, TAG_NONE, 'its settle is paid');
+});
+
+test('a kind that eats pays no Data, so its tag is empty; nothing in front clears the record', () => {
+  const s = settler_scene();
+  game_cr_add(s.g, cr_spec({ id: 31, sp: EATER_KIND, x: 9, y: 5 }));
+  dock_known_add(s.g.dock, EATER_KIND);
+  game_set_pos(s.g, 8, 5);
+  wild_line_fill(s.out, s.g, s.lv, -1);
+  assert.deepEqual([s.out.cf, s.out.diet_long, s.out.cf_tag], [1, DIET_EATS_FRUIT, TAG_NONE]);
+  game_set_facing(s.g, DIR_UP);
+  wild_line_fill(s.out, s.g, s.lv, -1);
+  assert.equal(s.out.cf, 0);
 });
 
 test('no Loika named: the record is cleared', () => {

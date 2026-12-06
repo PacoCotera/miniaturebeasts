@@ -22,3 +22,10 @@ export const WORD_SPECIES = [
   "Curlop",
   "Tuliko",
 ];
+// The same kinds, said of several (SPECIES[sp].plural): "two Loikas wander".
+export const WORD_SPECIES_PLURAL = [
+  "Loikas", "Tuikis", "Untuvas", "Hiljan", "Tepor",
+  "Pesko", "Azkon", "Rupar", "Belatz", "Igara",
+  "Kilpo", "Peplos", "Oskol", "Usvel", "Lehten",
+  "Blikur", "Wickle", "Drapet", "Curlop", "Tuliko",
+];

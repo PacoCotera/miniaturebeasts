@@ -11,7 +11,8 @@ import { cr_spec } from '../state/creature-fixture.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { COST_WAIT, NOTE_PRI_QUIET } from '../data/day.mjs';
-import { MSG_NOTHING_MOVING, MSG_PRESS_BUMP } from '../data/codes.mjs';
+import { MSG_NOTHING_MOVING, MSG_PRESS_BUMP, MSG_WAIT_WORDS } from '../data/codes.mjs';
+import { wait_lines } from '../ui/wait-lines.mjs';
 import { HAB_SLEEP } from '../data/habit.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
@@ -74,7 +75,7 @@ test('a creature that hides, or plays a habit, takes no routine step', () => {
 });
 
 test('a wait that made no note says nothing is moving, whatever waited from before; one that made a note does not', () => {
-  const quiet = scene(9);
+  const quiet = scene(9, 1);   // her creature hides: no step to say ("The creature wanders" says it otherwise)
   game_note_add(quiet.g, { kind: MSG_PRESS_BUMP, a: 0, b: 0, pri: NOTE_PRI_QUIET, age: 0 });   // a note from before the wait does not count
   wait_light(quiet.g, quiet.lv, null);
   assert.equal(quiet.g.note_kind[quiet.g.note_n - 1], MSG_NOTHING_MOVING);
@@ -82,6 +83,14 @@ test('a wait that made no note says nothing is moving, whatever waited from befo
   game_light_spend(dusk.g, 499);   // this wait crosses into dusk, and the day says so
   wait_light(dusk.g, dusk.lv, null);
   for (let k = 0; k < dusk.g.note_n; k++) assert.notEqual(dusk.g.note_kind[k], MSG_NOTHING_MOVING);
+});
+
+test('a creature\'s routine step in a wait is said, as the reference says it', () => {
+  const s = scene(9);
+  wait_light(s.g, s.lv, null);
+  const last = s.g.note_n - 1;
+  assert.equal(s.g.note_kind[last], MSG_WAIT_WORDS);
+  assert.equal(wait_lines({ msg_a: s.g.note_a[last], msg_b: s.g.note_b[last] }), 'The creature wanders');
 });
 
 test('equal notes are kept once at the younger age and every call is counted', () => {

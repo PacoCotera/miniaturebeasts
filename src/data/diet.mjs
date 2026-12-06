@@ -16,6 +16,11 @@ export const DIET_FORM = [DIET_NO_FRUIT, DIET_NO_FRUIT_SETTLES, DIET_NO_FRUIT_FO
 // The line says "settles" alike for a burrow and for anywhere: by SETTLE_* (data/species.mjs): none, settles, settles, in fog.
 export const DIET_SETTLE_FORM = [0, 1, 1, 2];
 
+// The act tag after the diet words of a creature that settles (WORD_ACT_TAG): none, the Data its settle pays, the hold full of Data.
+export const TAG_NONE = 0;
+export const TAG_DATA = 1;
+export const TAG_FULL = 2;
+
 // The haunt hint's forms (WORD_HINT): none, one for each kind of site (data/creatures.mjs SITE_*),
 // and her bed at the dusk's end.
 export const HINT_NONE = 0;

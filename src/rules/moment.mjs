@@ -9,8 +9,12 @@ import {
   ST_IDLE, ST_FULL, ST_SHAKE, ST_CURL, ST_GLOW, MOMENT_ACT_EAT, MOMENT_ACT_SETTLE, MOMENT_DATA, SHED_MAX, SHED_BOND_BELOW, TILE_KEY,
 } from '../data/creatures.mjs';
 import { MAT_D } from '../data/hold.mjs';
-import { SP_MOMENT, SP_SETTLE, MOMENT_CALM, MOMENT_WARM } from '../data/species.mjs';
+import { SP_MOMENT, SP_SETTLE, SP_FLAGS, SPF_ROUTINE, MOMENT_CALM, MOMENT_WARM } from '../data/species.mjs';
+import { MSG_MEAL_ATE, MSG_SETTLED } from '../data/codes.mjs';
+import { NOTE_PRI_PLAIN } from '../data/day.mjs';
+import { dock_known_has } from '../state/dock.mjs';
 import { game_here, game_count_moment } from '../state/game.mjs';
+import { game_note_say } from '../state/note-say.mjs';
 import { moment_mark, moment_acts_of, moment_count_shed } from '../state/moment.mjs';
 import { game_cr_state, game_cr_wet, game_cr_storm_shed, game_cr_taken, game_cr_calm, game_cr_warm } from '../state/creature-turn.mjs';
 import { roster_index, roster_shed } from '../state/roster.mjs';
@@ -35,11 +39,19 @@ function shed_ready(game, level, i) {
 // A creature that did an act (MOMENT_ACT_EAT or MOMENT_ACT_SETTLE): it counts as a moment of the walk, once an expedition for each act. A
 // settle pays MOMENT_DATA of Data while the hold has room; an eaten fruit pays none.
 export function moment_award(game, i, act) {
-  const id = game_here(game).cr_id[i];
+  const place = game_here(game);
+  const id = place.cr_id[i];
   if ((moment_acts_of(game.moment, id) & act) !== 0) return;
   moment_mark(game.moment, id, act);
   game_count_moment(game);
-  if (act === MOMENT_ACT_SETTLE) hold_mat_add(game, MAT_D, MOMENT_DATA);
+  const known = dock_known_has(game.dock, place.cr_sp[i]);
+  if (act === MOMENT_ACT_SETTLE) {
+    const paid = hold_mat_add(game, MAT_D, MOMENT_DATA) > 0 ? 1 : 0;
+    game_note_say(game, MSG_SETTLED, place.cr_sp[i], paid | (known << 1), NOTE_PRI_PLAIN);
+  } else if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) === 0) {
+    // a Loika that eats is fed instead (her own line, rules/feed.mjs); any other kind ate your fruit
+    game_note_say(game, MSG_MEAL_ATE, place.cr_sp[i], known, NOTE_PRI_PLAIN);
+  }
 }
 
 // A kind's calm and warm moments are had once a place an expedition (the Peplos' and the Wickle's settles have no such limit).

@@ -12,6 +12,8 @@ import {
   NOTE_B_SIGHTING, NOTE_B_STIRRED, NOTE_B_ITEM, NOTE_B_NO_ROOM,
 } from '../data/habit.mjs';
 import { loika_name } from '../data/loika-names.mjs';
+import { WORD_EASE_SAY } from '../data/ease-words.mjs';
+import { EASE_SAY_STIRRED } from '../data/ease.mjs';
 import { LOG_NOTE_SLEEP, LOG_NOTE_SHAKE, LOG_NOTE_MID, LOG_NOTE_GAVE } from '../data/log.mjs';
 import { WORD_LOG_NOTE, WORD_LOG_NEAR, WORD_LOG_FIND, WORD_LOG_ITEM } from '../data/log-words.mjs';
 
@@ -32,6 +34,14 @@ export function habit_beat_line(st) {
 
 export function habit_lost_line() {
   return WORD_LOST;
+}
+
+// What her ease did in sight: her name and what followed, or the whole line of one the Station has not named (msg_a her id, msg_b the
+// EASE_SAY_ code). The sleeper's line says no name.
+export function ease_say_line(st) {
+  const row = WORD_EASE_SAY[st.msg_b];
+  if (st.msg_b === EASE_SAY_STIRRED || st.names[st.msg_a] === 0) return row[1];
+  return loika_name(st.names, st.msg_a) + row[0];
 }
 
 // What a note says it gave: the word of the one thing given (the reference's roomWord: for the sleep habit where she goes is the card's

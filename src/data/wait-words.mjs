@@ -33,3 +33,55 @@ export const WAIT_WORDS = [
 
 // The way a part names, by WAIT_WAY_*: the word after the part's own ("the storm moves east").
 export const WAIT_WAY_WORDS = ['', ' east', ' west'];
+
+// ---- the creatures' parts: what a wait says a creature in view did (the reference's VERB and ROUTINE, walk-lines.mjs) ----
+// A creature part is 15 bits: the verb (WCR_*), how many did it (1 to 31), the kind, and whether the Station knows the kind.
+// The wait's message numbers hold the weather's parts in their low 16 bits and one creature part each above (CREATURE_MASK).
+export const CREATURE_SHIFT = 16;
+export const CREATURE_MASK = 0x7fff;
+export const WCR_VIEW = 0;
+export const WCR_ATE = 1;
+export const WCR_EAT = 2;
+export const WCR_SEEK = 3;
+export const WCR_RUN = 4;
+export const WCR_COVER = 5;
+export const WCR_SETTLE = 6;
+export const WCR_WANDER = 7;
+export const WCR_HOLE = 8;
+export const WCR_GONE = 9;
+export const WCR_ROUTINE = 10;   // back to its routine: the words are the kind's (WORD_WCR_ROUTINE)
+export const WCR_N_SHIFT = 4;
+export const WCR_N_MASK = 31;
+export const WCR_SP_SHIFT = 9;
+export const WCR_SP_MASK = 31;
+export const WCR_KNOWN_SHIFT = 14;
+
+// What follows "the Loika" (one) and "two Loikas" (several), by WCR_* up to WCR_GONE.
+export const WORD_WCR_VERB = [
+  ['comes into view', 'come into view'], ['finished its meal', 'finished their meals'], ['is eating', 'are eating'],
+  ['heads for the fruit', 'head for the fruit'], ['runs off', 'run off'], ['heads for cover', 'head for cover'],
+  ['settles a little more', 'settle a little more'], ['wanders', 'wander'], ['ducks into a hole', 'duck into holes'],
+  ['moves out of sight', 'move out of sight'],
+];
+
+// Back to its routine, by kind (data/species.mjs): [one, several]; and for a kind the Station has not identified.
+export const WORD_WCR_ROUTINE = [
+  ['grazes again', 'graze again'], ['pokes about again', 'poke about again'],
+  ['potters about again', 'potter about again'], ['climbs about again', 'climb about again'],
+  ['waddles about again', 'waddle about again'], ['noses about again', 'nose about again'],
+  ['lumbers about again', 'lumber about again'], ['pushes on again', 'push on again'],
+  ['strides about again', 'stride about again'], ['is at play again', 'are at play again'],
+  ['plods on again', 'plod on again'], ['flutters about again', 'flutter about again'],
+  ['picks its way about again', 'pick their way about again'], ['slides along again', 'slide along again'],
+  ['walks on again', 'walk on again'], ['floats about again', 'float about again'],
+  ['sways along again', 'sway along again'], ['glides about again', 'glide about again'],
+  ['hops about again', 'hop about again'], ['rambles about again', 'ramble about again'],
+];
+export const WORD_WCR_ROUTINE_ANY = ['is at ease again', 'are at ease again'];
+
+// Who it was: "the Loika", "a Loika" (one coming into view), "two Loikas", and for a kind not identified "the creature", "five creatures".
+export const WORD_WCR_THE = 'the ';
+export const WORD_WCR_A = 'a ';
+export const WORD_WCR_AN = 'an ';
+export const WORD_WCR_CREATURE = 'creature';
+export const WORD_WCR_CREATURES = 'creatures';

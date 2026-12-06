@@ -15,6 +15,9 @@ export const WORD_DIET = [
   ' · doesn’t eat fruit · settles in fog when you keep still',
 ];
 
+// The act tag after the diet words, by TAG_* (data/diet.mjs): the reference's actTag, " · +" ACT_DATA " Data" and " · " holdFull.
+export const WORD_ACT_TAG = ['', ' · +1 Data', ' · Data full (20 of 20)'];
+
 // The haunt hint under a wild one, by HINT_*: the word of her haunt, or "her bed" at the dusk's end.
 export const WORD_HINT = [
   '', ' · at the reeds', ' · at the water', ' · in the tall grass', ' · in the shade', ' · on the lookout', ' · her bed',

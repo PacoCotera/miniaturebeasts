@@ -6,6 +6,12 @@ import { scene, wild } from './wild-scene.test.mjs';
 import { moment_award, moment_shed_allowed, moment_shed, moment_finish } from './moment.mjs';
 import { ST_IDLE, ST_FULL, MOMENT_ACT_EAT, MOMENT_ACT_SETTLE } from '../data/creatures.mjs';
 
+import { MSG_MEAL_ATE, MSG_SETTLED } from '../data/codes.mjs';
+import { NOTE_PRI_PLAIN } from '../data/day.mjs';
+import { CAP, MAT_D } from '../data/hold.mjs';
+import { hold_set_mat } from '../state/hold.mjs';
+import { dock_known_add } from '../state/dock.mjs';
+
 const UNTUVA = 2;
 
 // An Untuva in the realm's list, standing in the middle of an open place.
@@ -25,6 +31,21 @@ test('an act counts as a moment once an expedition, each act on its own', () => 
   moment_award(play.g, play.i, MOMENT_ACT_SETTLE);
   assert.equal(play.g.moments, 2);
   assert.equal(play.g.moment.acts[40], MOMENT_ACT_EAT | MOMENT_ACT_SETTLE);
+});
+
+test('the meal and the settle are said once each, the Data when the hold has room and the full hold when it has none', () => {
+  const notes = (g) => Array.from({ length: g.note_n }, (_, k) => [g.note_kind[k], g.note_a[k], g.note_b[k], g.note_pri[k]]);
+  const play = listed();
+  moment_award(play.g, play.i, MOMENT_ACT_EAT);
+  moment_award(play.g, play.i, MOMENT_ACT_EAT);
+  assert.deepEqual(notes(play.g), [[MSG_MEAL_ATE, UNTUVA, 0, NOTE_PRI_PLAIN]], 'unknown kind; said once');
+  moment_award(play.g, play.i, MOMENT_ACT_SETTLE);
+  assert.deepEqual(notes(play.g)[1], [MSG_SETTLED, UNTUVA, 1, NOTE_PRI_PLAIN], 'paid, kind unknown');
+  const full = listed();
+  hold_set_mat(full.g.hold, MAT_D, CAP);
+  dock_known_add(full.g.dock, UNTUVA);
+  moment_award(full.g, full.i, MOMENT_ACT_SETTLE);
+  assert.deepEqual(notes(full.g), [[MSG_SETTLED, UNTUVA, 2, NOTE_PRI_PLAIN]], 'hold full, kind known');
 });
 
 test('a creature that is neither ready nor has done an act does not shed', () => {

@@ -3,7 +3,8 @@
 // holds her id and, in `wl`, her stage word, the hearing and stay numbers and the codes of the diet and hint words (rules/wild-line.mjs).
 import { WORD_WILD_KIND } from '../data/words.mjs';
 import { WORD_EASE_STAGE, WORD_HEAR_CREEP, WORD_HEAR_WALK, WORD_STAY } from '../data/ease-words.mjs';
-import { WORD_DIET, WORD_HINT } from '../data/diet-words.mjs';
+import { WORD_DIET, WORD_HINT, WORD_ACT_TAG } from '../data/diet-words.mjs';
+import { DIET_UNKNOWN } from '../data/diet.mjs';
 import { WORD_SPECIES } from '../data/species-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { MID } from './text.mjs';
@@ -61,10 +62,25 @@ function faced_forms(st, name) {
   return [joined([name + hint, short]), joined([name, short]), name + hint, name, long, short, long, short];
 }
 
+// A kind's diet words (the reference's dietLine): the name and what follows it, or the unknown line alone.
+function diet_text(kind, code) {
+  return code === DIET_UNKNOWN ? WORD_DIET[DIET_UNKNOWN] : WORD_SPECIES[kind] + WORD_DIET[code];
+}
+
+// Any other creature he faces: its diet words with the act tag, long form first, then without the tag, then the diet words alone
+// (the reference's ctx for a creature in front, which replaces the place's forms).
+function creature_forms(st) {
+  const wild = st.wl;
+  const tag = WORD_ACT_TAG[wild.cf_tag];
+  const long = diet_text(wild.kind, wild.diet_long);
+  const short = diet_text(wild.kind, wild.diet_short);
+  return [long + tag, short + tag, long, short];
+}
+
 // The forms that lead the line while a named Loika is in sight, then what follows them: the place's own forms (`base`) when she is
 // only in sight, nothing when she is the one he faces (her kind's forms are the line then). `base` itself when none is in sight.
 export function lines_wild_forms(st, base) {
-  if (st.her < 0) return base;
+  if (st.her < 0) return st.wl.cf === 1 ? creature_forms(st) : base;
   const name = loika_name(st.names, st.her);
   if (st.wl.faced === 1) {
     const ease = st.wild >= 0 ? name_or_stage(ease_forms(st, lines_wild(st)), name) : ease_forms(st, name);

@@ -7,6 +7,9 @@ import {
   ease_env_fill, ease_carry, ease_los, ease_heard, ease_stay_at, ease_stay_left, ease_tick, ease_wary_row, ease_gone_step, ease_step,
 } from './ease.mjs';
 import { creatures_tick } from './creatures.mjs';
+import { MSG_EASE_SAY } from '../data/codes.mjs';
+import { EASE_SAY_HEARD, EASE_SAY_STAYED, EASE_SAY_GONE, EASE_PRI, EASE_PRI_GONE } from '../data/ease.mjs';
+import { game_cr_ease_set } from '../state/creature-routine.mjs';
 import { habit_ease } from './habit.mjs';
 import { wind_at } from './wind.mjs';
 import { game_new, game_set_pos, game_set_cell, game_light_spend, game_here, game_set_carry } from '../state/game.mjs';
@@ -181,6 +184,24 @@ test('a creeping step into her ring raises her ease from creatures_tick; one out
   const walk = scene(9);
   creatures_tick(walk.g, walk.lv, 0, step(1, GAIT_WALK, 10, 5));
   assert.equal(ease(walk), EASE_WATCH, 'a walking step carries 4 tiles');
+});
+
+test('her ease changing in sight is said: a heard step, a heard stay, and the second heard step; nothing when unseen', () => {
+  const said = (g) => Array.from({ length: g.note_n }, (_, k) => [g.note_kind[k], g.note_a[k], g.note_b[k], g.note_pri[k]]);
+  const near = scene(7);
+  creatures_tick(near.g, near.lv, 0, step(1, GAIT_CREEP, 8, 5));
+  assert.deepEqual(said(near.g), [[MSG_EASE_SAY, ID, EASE_SAY_HEARD, EASE_PRI]]);
+  const again = scene(7);
+  game_cr_ease_set(again.g, again.i, EASE_WATCH, 0);
+  creatures_tick(again.g, again.lv, 0, step(1, GAIT_CREEP, 8, 5));
+  assert.deepEqual(said(again.g), [[MSG_EASE_SAY, ID, EASE_SAY_GONE, EASE_PRI_GONE]]);
+  const stay = scene(6);
+  for (let k = 0; k < 7; k++) creatures_tick(stay.g, stay.lv, 0, step(0, 0, 6, 5));
+  assert.deepEqual(said(stay.g), [[MSG_EASE_SAY, ID, EASE_SAY_STAYED, EASE_PRI]]);
+  const dark = scene(9, 50, 560);
+  creatures_tick(dark.g, dark.lv, 0, step(1, GAIT_WALK, 9, 5));
+  assert.equal(ease(dark), EASE_WATCH, 'a walking step 4 tiles off is heard');
+  assert.deepEqual(said(dark.g).filter((n) => n[0] === MSG_EASE_SAY), [], 'a night, outside the lamp: not in sight');
 });
 
 test('a Call (no step) runs only the stay: within 2 tiles it counts, the count past the stay is a heard step; beyond 2 tiles the count is reset', () => {

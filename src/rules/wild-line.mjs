@@ -4,7 +4,11 @@
 // and haunt words. ui/lines-wild.mjs makes the words from them. Reads the game and the place; writes only the record it is handed.
 import { EASE_UP, EASE_GONE, EASE_WORD_ASLEEP, EASE_WORD_FED, GAIT_CREEP, GAIT_WALK } from '../data/ease.mjs';
 import { HAB_SLEEP } from '../data/habit.mjs';
-import { DIET_UNKNOWN, HINT_NONE } from '../data/diet.mjs';
+import { DIET_UNKNOWN, HINT_NONE, TAG_NONE, TAG_DATA, TAG_FULL } from '../data/diet.mjs';
+import { ST_HIDDEN, MOMENT_ACT_SETTLE } from '../data/creatures.mjs';
+import { SP_FLAGS, SP_SETTLE, SPF_EATS, SETTLE_NONE } from '../data/species.mjs';
+import { CAP, MAT_D } from '../data/hold.mjs';
+import { moment_acts_of } from '../state/moment.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
 import { dock_known_has } from '../state/dock.mjs';
@@ -28,6 +32,7 @@ const EAR = ease_ear_new();   // the one who hears: hear_fill
 export function wild_line_new() {
   return {
     hud: 1, faced: 0, kind: 0, ear: 0, hear: 0, hear_c: 0, hear_w: 0, stay: -1,
+    cf: 0, cf_tag: TAG_NONE,   // cf: 1 while a creature that is not the named one stands in front (diet_* are its kind's words)
     diet_short: DIET_UNKNOWN, diet_long: DIET_UNKNOWN, hint: HINT_NONE,
   };
 }
@@ -80,6 +85,29 @@ function faced_fill(out, game, lv, i) {
   out.diet_long = diet_code(known, sp, 1);
 }
 
+// The creature on the tile he faces that is not the named Loika the line already speaks of, as the reference's `dietLine` and `actTag`
+// ctx for any creature in front: its kind's diet words, and the Data its settle would pay (only a known kind that settles and has not
+// yet: a kind that eats pays none, walkthrough p-2a). Fills `cf` (1 when there is one), the diet codes and the tag.
+function creature_front_fill(out, game) {
+  const pl = game_here(game);
+  const x = game.x + DIR_DX[game.facing];
+  const y = game.y + DIR_DY[game.facing];
+  out.cf = 0;
+  for (let i = 0; i < pl.cr_n; i++) {
+    if (pl.cr_x[i] !== x || pl.cr_y[i] !== y || pl.cr_st[i] === ST_HIDDEN) continue;
+    const sp = pl.cr_sp[i];
+    const known = dock_known_has(game.dock, sp);
+    out.cf = 1;
+    out.kind = sp;
+    out.diet_short = diet_code(known, sp, 0);
+    out.diet_long = diet_code(known, sp, 1);
+    const settled = (moment_acts_of(game.moment, pl.cr_id[i]) & MOMENT_ACT_SETTLE) !== 0;
+    const pays = known && (SP_FLAGS[sp] & SPF_EATS) === 0 && SP_SETTLE[sp] !== SETTLE_NONE && !settled;
+    out.cf_tag = !pays ? TAG_NONE : game.hold.mat[MAT_D] < CAP ? TAG_DATA : TAG_FULL;
+    return;
+  }
+}
+
 // Fills the record for the named Loika `id` the screen names (rules/her-screen.mjs), or clears it for -1.
 export function wild_line_fill(out, game, lv, id) {
   const i = id >= 0 ? creature_of(game, id) : -1;
@@ -87,10 +115,13 @@ export function wild_line_fill(out, game, lv, id) {
   out.hear = 0;
   out.stay = -1;
   out.hint = HINT_NONE;
-  if (i < 0) return;
-  const pl = game_here(game);
-  out.ear = ear_word(game, pl, i);
-  out.faced = pl.cr_x[i] === game.x + DIR_DX[game.facing] && pl.cr_y[i] === game.y + DIR_DY[game.facing] ? 1 : 0;
-  hear_fill(out, game, lv, i);
-  if (out.faced === 1) faced_fill(out, game, lv, i);
+  out.cf = 0;
+  if (i >= 0) {
+    const pl = game_here(game);
+    out.ear = ear_word(game, pl, i);
+    out.faced = pl.cr_x[i] === game.x + DIR_DX[game.facing] && pl.cr_y[i] === game.y + DIR_DY[game.facing] ? 1 : 0;
+    hear_fill(out, game, lv, i);
+    if (out.faced === 1) faced_fill(out, game, lv, i);
+  }
+  if (out.faced === 0) creature_front_fill(out, game);
 }

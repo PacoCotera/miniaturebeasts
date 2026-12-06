@@ -52,6 +52,16 @@ export const EASE_EV_GONE = 2;        // a second heard step: she bolts
 export const EASE_EV_SETTLED = 3;     // one step calmer
 export const EASE_EV_STIRRED = 4;     // a sleeper's first heard step
 
+// What the message box says of an event in sight (the reference's WORDS.ease lines, by the order its easeLoika picks them): the code is
+// the note's b. A heard step that was his staying too long has a line of its own. A bolt's line stands over the others.
+export const EASE_SAY_HEARD = 0;
+export const EASE_SAY_STAYED = 1;
+export const EASE_SAY_GONE = 2;
+export const EASE_SAY_STIRRED = 3;
+export const EASE_SAY_SETTLED = 4;
+export const EASE_PRI = 2;
+export const EASE_PRI_GONE = 3;
+
 // A bolt ends once he has stayed more than GONE_SAFE tiles off for GONE_REST actions (or at the next part of day, or the next night).
 export const GONE_SAFE = 4;
 export const GONE_REST = 6;

@@ -60,6 +60,7 @@ const rows = SPECIES.map((s, sp) => {
     moment,
     wet,
     name: s.name,
+    plural: s.plural,
   };
 });
 
@@ -128,6 +129,10 @@ const words = [
   '// Written by parity/bake-species.mjs; never edited by hand.',
   'export const WORD_SPECIES = [',
   ...rows.map((r) => '  ' + q(r.name) + ','),
+  '];',
+  '// The same kinds, said of several (SPECIES[sp].plural): "two Loikas wander".',
+  'export const WORD_SPECIES_PLURAL = [',
+  ...Array.from({ length: Math.ceil(rows.length / 5) }, (_, line) => '  ' + rows.slice(line * 5, line * 5 + 5).map((r) => q(r.plural)).join(', ') + ','),
   '];',
 ];
 const files = [

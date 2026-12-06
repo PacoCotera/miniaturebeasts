@@ -194,4 +194,8 @@ export const MSG_BRING_FRUIT = 73;    // a = the kind in front (data/species.mjs
 export const MSG_TEACH_STONE = 74;    // on the first walk, a charged stone on the screen: "A charged stone · ✓ takes its Energy"
 export const MSG_TEACH_STRIKE = 75;   // on the first walk, an unread strike mark on the screen: "Strike mark · Data"
 export const MSG_POD_SHUT = 76;       // a = her id: a step into her pod before morning, "Gale sleeps. Her pod stays shut till first light."
-export const MSG_COUNT = 77;
+export const MSG_EASE_SAY = 77;       // a = her id, b = what her ease did (data/ease.mjs EASE_SAY_*): "Hazel heard that · she is watching"
+export const MSG_MEAL_EATING = 78;    // a = the kind, b = 1 when the Station knows it: "The Untuva is eating the fruit"
+export const MSG_MEAL_ATE = 79;       // the same: "The Untuva ate your fruit" (a kind that keeps no routine; she is fed instead)
+export const MSG_SETTLED = 80;        // a = the kind, b = 1 if it paid Data, +2 if the kind is known: "+1 Data · the Tuikis settled"
+export const MSG_COUNT = 81;

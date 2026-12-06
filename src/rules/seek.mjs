@@ -9,7 +9,12 @@ import {
 } from '../data/creatures.mjs';
 import { EASE_GONE } from '../data/ease.mjs';
 import { SP_FLAGS, SPF_EATS, SP_MOMENT, MOMENT_MEAL, MOMENT_DIG } from '../data/species.mjs';
+import { MSG_MEAL_EATING } from '../data/codes.mjs';
+import { NOTE_PRI_QUIET } from '../data/day.mjs';
+import { dock_known_has } from '../state/dock.mjs';
 import { game_here } from '../state/game.mjs';
+import { game_note_say } from '../state/note-say.mjs';
+import { sight_on_screen } from './sight.mjs';
 import { fruit_remove } from '../state/fruit.mjs';
 import { game_cr_state, game_cr_fid, game_cr_face } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
@@ -92,6 +97,9 @@ function eat_fruit(game, i, at) {
   seekers_give_up(game, id);
   game_cr_state(game, i, ST_EAT, EAT_T);
   if (x !== place.cr_x[i]) game_cr_face(game, i, Math.sign(x - place.cr_x[i]));
+  if (sight_on_screen(game, place.cr_x[i], place.cr_y[i]) === 1) {
+    game_note_say(game, MSG_MEAL_EATING, place.cr_sp[i], dock_known_has(game.dock, place.cr_sp[i]), NOTE_PRI_QUIET);
+  }
   moment_award(game, i, MOMENT_ACT_EAT);
 }
 

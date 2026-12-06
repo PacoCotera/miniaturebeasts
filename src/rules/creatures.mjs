@@ -14,9 +14,15 @@ import {
   RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT,
 } from '../data/creatures.mjs';
 import { DAY_LIGHT, PART_LEN, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, DAY_PART_N } from '../data/day.mjs';
-import { EASE_EV_GONE, OFFER_NONE } from '../data/ease.mjs';
+import {
+  EASE_EV_NONE, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED, OFFER_NONE,
+  EASE_SAY_HEARD, EASE_SAY_STAYED, EASE_SAY_GONE, EASE_SAY_STIRRED, EASE_SAY_SETTLED, EASE_PRI, EASE_PRI_GONE,
+} from '../data/ease.mjs';
+import { MSG_EASE_SAY } from '../data/codes.mjs';
 import { SP_FLAGS, SPF_ROUTINE, SP_PACE, SP_WANDER_BELOW } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
+import { game_note_say } from '../state/note-say.mjs';
+import { sight_reaches } from './sight.mjs';
 import { dice_draw_isiii, dice_draw_iiis } from './dice.mjs';
 import { doings_new, haunts_slot, haunts_stand } from './haunts.mjs';
 import { sites_field } from './sites.mjs';
@@ -44,6 +50,8 @@ const DOINGS = doings_new();
 const FREE_CTX = { g: null, lv: null, self: -1 };
 // An action that was no step of his: a take
 const NO_STEP = { moved: 0, gait: 0, px: 0, py: 0, turned: 0, strike: -1, reach: 0, waiting: 0, offered: OFFER_NONE };
+// What is said of each event, by EASE_EV_*; a heard step may instead be the stay's.
+const SAY_OF_EVENT = [0, EASE_SAY_HEARD, EASE_SAY_GONE, EASE_SAY_SETTLED, EASE_SAY_STIRRED];
 const WORLD = notice_world_new();   // what the action was, as the creatures meet it: made once a tick
 
 // The routine part of day for the clock's part: the dusk's last BED_LIGHT light is a part of its own when `late_dusk` is asked for (the
@@ -196,6 +204,14 @@ function creature_hears(game, level, i, rt, step) {
   const heard = ease_step(game, i, step, habit_asleep(game, i, rt, step.turned), night_fed_of(game.night, place.cr_id[i]));
   notice_heard(game, level, i, heard);
   if (heard === EASE_EV_GONE) game_cr_go(game, i, GO_BOLT, bolt_spot(game, level, i, step.turned));
+  ease_say(game, place, i, heard, step.moved);
+}
+
+// What her ease did, said in sight (the reference's easeLoika's fxMsg): a heard step that was only his staying has its own line.
+function ease_say(game, place, i, event, moved) {
+  if (event === EASE_EV_NONE || sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 0) return;
+  const code = event === EASE_EV_HEARD ? (moved === 0 ? EASE_SAY_STAYED : EASE_SAY_HEARD) : SAY_OF_EVENT[event];
+  game_note_say(game, MSG_EASE_SAY, place.cr_id[i], code, event === EASE_EV_GONE ? EASE_PRI_GONE : EASE_PRI);
 }
 
 // The idle step (the reference's creatureTick's `rnd(seed, id, actions, 'w') < sp.wander`): a creature that is idle and not hiding takes
