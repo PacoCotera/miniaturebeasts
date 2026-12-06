@@ -24,6 +24,7 @@ const say = (what, ok, detail) => { if (!ok) failed = 1; console.log(`${ok ? 'ok
 
 async function open(options) {
   const page = await (await browser.newContext({ viewport: { width: 412, height: 915 }, reducedMotion: 'reduce', ...options })).newPage();
+  await page.addInitScript(() => { Math.random = () => 0; });   // the page picks its seed by Math.random: pinned to the first of the list (seed 1, start cell 196)
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(pair.rewriteOrigin + '/src/index.html');
@@ -42,7 +43,8 @@ async function press(page, key) {
   await press(page, 'Enter');
   for (const k of journey) await press(page, KEY[k]);
   await press(page, 'm');
-  await press(page, 'ArrowDown');   // the place's menu has the Map first (rewrite-map-1): End expedition is one row down
+  await press(page, 'ArrowDown');
+  await press(page, 'ArrowDown');   // her page (a named Loika is in sight), the Map, End expedition
   await press(page, 'Enter');
   await page.evaluate(() => window.__mbw.tally(-1));
   await press(page, 'Enter');

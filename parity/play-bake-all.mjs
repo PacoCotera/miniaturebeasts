@@ -211,8 +211,9 @@ try {
   // ---- 3. a slow line: the place files come 2.5 s late, so the walk reaches the edge first: the wait comes up, the key is held, and it is pressed again when the place is in ----
   {
     const page = await (await browser.newContext({ viewport: { width: 450, height: 800 } })).newPage();
+    await page.addInitScript(() => { Math.random = () => 0; });   // the page picks its seed by Math.random: pinned to the first of the list (seed 1, start cell 196)
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.route('**/places/*.json', async (route) => { const r = route.request().url(); if (r.includes('/seeds/')) await new Promise((ok) => setTimeout(ok, 2500)); await route.continue(); });
+    await page.route('**/places/*.bin', async (route) => { const r = route.request().url(); if (r.includes('/seeds/')) await new Promise((ok) => setTimeout(ok, 2500)); await route.continue(); });
     await page.addInitScript(() => {
       window.__stages = [];
       const watch = () => new MutationObserver(() => window.__stages.push(document.body.dataset.stage)).observe(document.body, { attributes: true, attributeFilter: ['data-stage'] });

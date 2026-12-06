@@ -20,6 +20,7 @@ const base = url || `http://127.0.0.1:${server.address().port}/src/index.html`;
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 450, height: 800 }, reducedMotion: 'reduce' });
 const page = await context.newPage();
+await context.addInitScript(() => { Math.random = () => 0; });   // the page picks its seed by Math.random: pinned to the first of the list (seed 1, start cell 196)
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 let fails = 0;
@@ -38,12 +39,12 @@ try {
   await wait(1200);
   let s = await look();
   ok(s.phase === 2, 'in the first place');
-  ok(s.log_rows === 1 && s.named.length === 1, 'Mallow is named and the Log has one row (rows ' + s.log_rows + ', named ' + s.named.length + ')');
+  ok(s.log_rows === 2 && s.named.length === 1, 'Mallow is named and the Log has her row and the first-met kind row (BOOK_KIND) (rows ' + s.log_rows + ', named ' + s.named.length + ')');
   await press('Escape');
-  for (let i = 0; i < 4; i++) await press('ArrowDown');   // the place's menu: the Map, End expedition, the Probe, the Case, the Log
+  for (let i = 0; i < 6; i++) await press('ArrowDown');   // the place's menu: her page, the Map, End expedition, the Probe, the Case, the Log (Mallow is in sight, so her page is the first row)
   await press('Enter');
   s = await look();
-  ok(s.log_open === 1, 'the menu\'s fifth row opens the Log');
+  ok(s.log_open === 1, 'the menu\'s sixth row opens the Log');
   await still('log-entry');
   await press('ArrowRight');
   s = await look();
@@ -62,12 +63,13 @@ try {
   // reload: the game and the Log's row are read back
   await boot();
   s = await look();
-  ok(s.log_rows === 1, 'a reload keeps the Log\'s row (rows ' + s.log_rows + ')');
+  ok(s.log_rows === 2, 'a reload keeps the Log\'s row (rows ' + s.log_rows + ')');
 
   // the cards: a press that crosses into dusk (light 500), into night (550) and over the night (600)
   const spendTo = async (n) => { const cur = (await look()).spent; await page.evaluate((k) => window.__mbw.spend(k), n - cur); };
+  const walk_to_light = async (n) => { const keys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']; for (let i = 0; i < 40; i++) { const r = await look(); if (r.spent >= n || r.card_up) return; await press(keys[i % 4]); } };   // a step into a wall or a creature costs no light, so the keys turn
   await spendTo(498);
-  await press('ArrowUp'); await press('ArrowUp'); await press('ArrowUp');
+  await walk_to_light(500);
   s = await look();
   ok(s.card_up === 1, 'a press into dusk raises a card (spent ' + s.spent + ')');
   await still('card-dusk');
@@ -79,13 +81,13 @@ try {
   s = await look();
   ok(s.card_up === 0, '✓ passes the card');
   await spendTo(548);
-  await press('ArrowLeft'); await press('ArrowLeft'); await press('ArrowLeft');
+  await walk_to_light(550);
   s = await look();
   ok(s.card_up === 1, 'a press into night raises a card (spent ' + s.spent + ')');
   await press('Enter');
   await spendTo(598);
   const days = (await look()).days;
-  await press('ArrowRight'); await press('ArrowRight'); await press('ArrowRight');
+  await walk_to_light(600);
   s = await look();
   ok(s.card_up === 1 && s.days === days + 1, 'a press over the night raises the dawn card (days ' + days + ' to ' + s.days + ')');
   await still('card-dawn');

@@ -31,6 +31,7 @@ const say = (what, ok, detail) => { if (!ok) failed = 1; console.log(`${ok ? 'ok
 
 async function open(motion) {
   const page = await (await browser.newContext({ viewport: { width: 450, height: 600 }, reducedMotion: motion ? 'no-preference' : 'reduce' })).newPage();
+  await page.addInitScript(() => { Math.random = () => 0; });   // the page picks its seed by Math.random: pinned to the first of the list (seed 1, start cell 196)
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) errors.push(m.text()); });
@@ -85,16 +86,15 @@ async function open(motion) {
   // the wild ones alive: the picture beats between two stills of one place
   r = await t.look();
   await t.page.waitForTimeout(1500);
-  const a = await t.shot();
-  await t.page.waitForTimeout(440);
-  const b = await t.shot();
-  await t.page.waitForTimeout(400);
-  const c = await t.shot();
+  const stills_seen = [];   // stills every 50 ms for two seconds: the beat shows as a second picture, and the first comes back
+  for (let i = 0; i < 40; i++) { stills_seen.push(await t.shot()); await t.page.waitForTimeout(50); }
+  const changed = stills_seen.findIndex((s) => s !== stills_seen[0]);
   say('1. she is in the place', r.cr.length > 0, '(' + r.cr.length + ' wild)');
-  say('1. the view beats: it changes between two stills a half beat apart and is back a beat on', a !== b && (a === c || b === c), '');
+  say('1. the view beats: it changes to a second picture and comes back to the first', changed > 0 && stills_seen.indexOf(stills_seen[0], changed) > changed, '');
   // the end tally: its counts tick, the settle comes
   r = await t.press('m');
-  r = await t.press('ArrowDown');   // the place's menu has the Map first (rewrite-map-1): End expedition is one row down
+  r = await t.press('ArrowDown');
+  r = await t.press('ArrowDown');   // the place's menu: her page (a named Loika is in sight), the Map, End expedition
   r = await t.press('Enter');
   const tally_from = r.fx.played;
   await t.page.waitForTimeout(2600);

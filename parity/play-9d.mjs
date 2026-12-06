@@ -12,6 +12,7 @@ import { readFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { servePair } from '../tools/serve-pair.mjs';
+import { MSG_DOCKED, MSG_STATION_HAS } from '../src/data/codes.mjs';   // the message codes, read from the page's own table
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(join(process.env.PW_DIR || '/home/mb/pw156', 'node_modules/playwright'));
@@ -26,8 +27,6 @@ const PHASE_START = 0;
 const PHASE_MAP = 1;
 const PHASE_PLACE = 2;
 const PHASE_SEALED = 3;
-const MSG_DOCKED = 41;
-const MSG_STATION_HAS = 42;
 const journey = JSON.parse(readFileSync(join(root, 'parity/replays/end-s1-c196-journey-pod.json'), 'utf8')).keys;
 
 mkdirSync(out_dir, { recursive: true });
@@ -39,6 +38,7 @@ const say = (what, ok, detail) => { if (!ok) failed = 1; console.log(`${ok ? 'ok
 
 async function open(width, height) {
   const page = await (await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' })).newPage();
+  await page.addInitScript(() => { Math.random = () => 0; });   // the page picks its seed by Math.random: pinned to the first of the list (seed 1, start cell 196)
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/no-caddy|404/.test(m.text())) errors.push(m.text()); });
@@ -58,7 +58,8 @@ async function end_expedition(page, t) {
   let r = await t.press('Enter');
   for (const k of journey) r = await t.press(KEY[k]);
   r = await t.press('m');
-  r = await t.press('ArrowDown');   // the place's menu has the Map first (rewrite-map-1): End expedition is one row down
+  r = await t.press('ArrowDown');
+  r = await t.press('ArrowDown');   // her page (a named Loika is in sight), the Map, End expedition
   r = await t.press('Enter');
   await page.evaluate(() => window.__mbw.tally(-1));   // the count-up is at its end
   r = await t.press('Enter');

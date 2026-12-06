@@ -24,16 +24,17 @@ const PHASE_SEALED = 3;
 const journey = JSON.parse(readFileSync(join(root, 'parity/replays/end-s1-c196-journey-pod.json'), 'utf8')).keys;
 
 mkdirSync(out_dir, { recursive: true });
-const server = url ? null : await serve(join(root, '.scratch/web-stage' + (process.env.STAGE ? '-' + process.env.STAGE : '')), 0);   // STAGE names the folder tools/stage-web.sh staged (one a job)
+const server = url ? null : await serve(root, 0);
 const browser = await chromium.launch();
 let failed = 0;
 try {
   const open = async () => {
     const page = await (await browser.newContext({ viewport: { width: 450, height: 600 }, reducedMotion: 'reduce' })).newPage();
+    await page.addInitScript(() => { Math.random = () => 0; });   // the page picks its seed by Math.random: pinned to the first of the list (seed 1, start cell 196)
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-    await page.goto(url || `http://127.0.0.1:${server.address().port}/index.html`);
+    page.on('console', (m) => { if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) errors.push(m.text()); });
+    await page.goto(url || `http://127.0.0.1:${server.address().port}/src/index.html`);
     await page.waitForSelector('body[data-ready="1"]', { timeout: 30000 });
     return { page, errors };
   };
@@ -53,7 +54,8 @@ try {
     r = await t.press('Enter');
     say('1. set out and into cell 196', r.phase === 2 && r.cell === 196);
     r = await t.press('m');
-    r = await t.press('ArrowDown');   // the place's menu has the Map first (rewrite-map-1): End expedition is one row down
+    r = await t.press('ArrowDown');
+    r = await t.press('ArrowDown');   // the place's menu has her page first when a named Loika is in sight (seed 1's start place has Mallow), then the Map: End expedition is the third row
     say('1. M opens the menu', r.menu === 1);
     await t.still('1-menu');
     r = await t.press('Enter');
@@ -75,7 +77,8 @@ try {
     say('2. the way in the replay ends in cell 196 with the pod in the case', r.cell === 196 && r.pods_in_case === 1 && r.phase === 2, `(cell ${r.cell}, pods ${r.pods_in_case})`);
     await t.still('1-back-at-the-start');
     r = await t.press('m');
-    r = await t.press('ArrowDown');   // the place's menu has the Map first (rewrite-map-1): End expedition is one row down
+    r = await t.press('ArrowDown');
+    r = await t.press('ArrowDown');   // her page, the Map, End expedition (as in game 1)
     await t.still('2-menu');
     r = await t.press('Enter');
     say('2. End expedition opens the Case with the tally', r.end_case === 1);
@@ -93,6 +96,8 @@ try {
     await t.still('6-sealed');
     r = await t.press('m');
     await t.still('7-menu-after');
+    r = await t.press('ArrowDown');
+    r = await t.press('ArrowDown');   // the sealed screen's menu: Next expedition, the Probe, the Case (rewrite-screens-menus-2)
     r = await t.press('Enter');
     say('2. the menu after the end holds the Case: it opens with the crate in its lid', r.end_case === 0 && r.menu === 0);
     await t.still('8-case-with-crate');

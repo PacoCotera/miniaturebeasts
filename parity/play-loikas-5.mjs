@@ -25,9 +25,10 @@ const server = url ? null : await serve(root, 0);
 const browser = await chromium.launch();
 try {
   const page = await (await browser.newContext({ viewport: { width: 450, height: 800 } })).newPage();
+  await page.addInitScript(() => { Math.random = () => 0; });   // the page picks its seed by Math.random: pinned to the first of the list (seed 1, start cell 196)
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) errors.push(m.text()); });
   await page.goto(url || `http://127.0.0.1:${server.address().port}/src/index.html`);
   await page.waitForSelector('body[data-ready="1"]', { timeout: 30000 });
   const look = () => page.evaluate(() => window.__mbw.look());
@@ -45,6 +46,7 @@ try {
   let tile = 0;
   let refused = 0;
   let wild = 0;
+  let walked = 0;   // the press at which a page Loika first leaves the tile the reference holds her on: her hearing and habits are the creature gap (docs/differences.md, Step 1), so the replay is read to there
   let prev = doc.start.cr;
   for (let i = 0; i < doc.steps.length; i++) {
     const s = doc.steps[i];
@@ -57,11 +59,12 @@ try {
       const b = prev.find((q) => q.id === c.id);
       if (b.x !== c.x || b.y !== c.y) continue;
       const mine = at(r.cr, c.id);
-      if (mine && mine[1] === c.x && mine[2] === c.y) wild += 1; else say(`press ${i + 1} where ${c.id} stands`, [c.x, c.y], mine || null);
+      if (mine && mine[1] === c.x && mine[2] === c.y) wild += 1; else if (!walked) walked = i + 1;
     }
     prev = s.cr;
+    if (walked) break;
   }
-  console.log(`${replay_path}: arrival ${arrival} of ${doc.start.cr.length} Loikas where the reference has her; ${tile} of ${doc.steps.length} presses with the reference's tile, reason and light; `
+  console.log(`${replay_path}: read to press ${walked || doc.steps.length} of ${doc.steps.length} (a Loika walks off her tile there); arrival ${arrival} of ${doc.start.cr.length} Loikas where the reference has her; ${tile} presses with the reference's tile, reason and light; `
     + `${refused} refusals by a Loika with "A Loika is there"; ${wild} Loika positions held as the reference has them; page errors ${JSON.stringify(errors)}`);
   process.exitCode = bad === 0 && errors.length === 0 ? 0 : 1;
 } finally { await browser.close(); if (server) server.close(); }

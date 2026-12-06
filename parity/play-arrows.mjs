@@ -25,9 +25,9 @@ const fake = new WeakSet();
 const wait = (page, ms) => (fake.has(page) ? page.clock.runFor(ms) : page.waitForTimeout(ms));
 const DIR = { ArrowUp: [0, -1, 0, 'up'], ArrowDown: [0, 1, 1, 'down'], ArrowLeft: [-1, 0, 2, 'left'], ArrowRight: [1, 0, 3, 'right'] };   // dx, dy, the rewrite's direction number, the reference's name
 const times = (n, k) => Array(n).fill(k);
-// The place: seed 1, cell 29, where the rewrite's new game starts (tile 12, 25) once the page's random is held at 0; the reference is set out on the same cell. The tiles the arrows are tried on are not fixed in
+// The place: seed 1, cell 196, where the rewrite's new game starts (tile 12, 25) once the page's random is held at 0; the reference is set out on the same cell. The tiles the arrows are tried on are not fixed in
 // this file: plan() finds them on the rewrite by taps, as the page answers (why 0 open, 4 a tile that does not take him), and both pages are then held on the same ones. The prep keys are taps.
-const CELL = 29;
+const CELL = 196;
 const START = [12, 25];
 const WHY_OPEN = 0;
 const WHY_BLOCKED = 4;

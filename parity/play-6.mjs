@@ -158,7 +158,7 @@ try {
   }
 
   // through the turn to first light
-  await shuttle((s) => s.days >= 1);
+  await shuttle((s) => s.days >= 1 && (takeup || s.hers.length === 0));   // her pod opens at the start of morning, after the day turns (docs/differences.md, rewrite-night-pod-1)
   for (let k = 0; k < 3; k++) r = await press(KEY.left);
   const woke = r.cr.some((c) => c[0] === id);
   if (takeup) say('first light: her pod stays asleep in the case, she is not in the place', r.case_hers.includes(id) && !woke, `(case ${r.case_hers.join()}, in the place ${woke})`);
