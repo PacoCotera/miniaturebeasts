@@ -220,8 +220,8 @@ function token_ease(sc, rec, i, token) {
 const HAB_PLAYING = { sleep: HAB_SLEEP, calm: HAB_CALM, shake: HAB_SHAKE };
 
 // The habit a creature is playing (`hb`: { k, n, tell, v, notes, pose }): carried as its three numbers (the pose is told by the count; the
-// wary one a calm habit calms is the creature's own `visitor` of its token, and a habit with none left ends lost); the ranges noted of a
-// habit in play are carried.
+// wary one a calm habit calms is the creature's own `visitor` of its token, and a habit with none left ends lost); the ranges noted of
+// a habit in play are carried.
 function token_hab(sc, rec, i, hb) {
   if (hb === undefined || hb === null) return;
   if (typeof hb !== 'object' || Array.isArray(hb)) { scan_fail(sc, SAVE_ERR_FIELD); return; }

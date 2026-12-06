@@ -161,8 +161,8 @@ function sign_of(value) {
   return value > 0 ? 1 : value < 0 ? -1 : 0;
 }
 
-// The shake's third beat turns her to the water she keeps (where she goes after the shake: no turn when she keeps none, or she stands in
-// line with it).
+// The shake's third beat turns her to the water she keeps (where she goes after the shake): no turn when she keeps none, or when she
+// already stands in line with that water.
 function shake_turn(game, lv, i) {
   const pl = game_here(game);
   const water = pl.cr_hs[i * SLOT_N + SLOT_WATER];
