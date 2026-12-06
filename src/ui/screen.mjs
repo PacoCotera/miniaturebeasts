@@ -163,7 +163,7 @@ function line_set(st, land) {
     ok: type_clean(lines_check(st)), back: back_words(st), head: in_place ? land + MID : '',
     forms: (st.phase === PHASE_PLACE ? middle : map_layers_join(middle)).map(type_clean),   // the maps name the layers
   };
-  const word = line_show(ui.row, words, { a: ui.sep_a, b: ui.sep_b });
+  const word = line_show(ui.row, words, { with_wind: ui.sep_a, without_wind: ui.sep_b });
   cond_line_show(st.wx, word);
 }
 
@@ -258,7 +258,7 @@ export function screen_peek(st) {
   band_show(st, 0);
   ui.sep_a = cond_line_sep(st.wx, 1);
   ui.sep_b = cond_line_sep(st.wx, 0);
-  const word = line_show(ui.row, { ok: '', back: '', forms: [] }, { a: ui.sep_a, b: ui.sep_b });
+  const word = line_show(ui.row, { ok: '', back: '', forms: [] }, { with_wind: ui.sep_a, without_wind: ui.sep_b });
   message_show('', -1, 0);
   cond_line_show(st.wx, word);
 }

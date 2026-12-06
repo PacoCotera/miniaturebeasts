@@ -206,7 +206,7 @@ const CORNER_Y = [72, 72, 538, 538];
 // The crates of the lid: a dashed place for an empty one, the sealed picture for a full one.
 function lid_draw(view, hart, cv) {
   const lid = hart.crate_lid;
-  for (let i = 0; i < cv.n; i++) {
+  for (let i = 0; i < cv.cells; i++) {
     if (cv.kind[i] !== CELL_CRATE) continue;
     if (cv.what[i] < 0) dashed(view, rect(cv.x[i], cv.y[i], cv.w[i], cv.h[i]), BARK);
     else blit_raw(view, cv.x[i], cv.y[i] - BAR_H, lid, null);
@@ -273,7 +273,7 @@ export function cargo_draw(view, hart, art, cv) {
   half(view, CASE_X, LID_Y, CASE_W, LID_H);   // the lid: the crates sealed for home
   lid_draw(view, hart, cv);
   tray_draw(view);
-  for (let i = 0; i < cv.n; i++) cell_draw(view, hart, art, cv, i);
+  for (let i = 0; i < cv.cells; i++) cell_draw(view, hart, art, cv, i);
   const sel = cv.sel;
   brackets(view, rect(cv.x[sel] - 4, cv.y[sel] - 4, cv.w[sel] + 8, cv.h[sel] + 8), ORANGE);
   label_draw(view, cv);

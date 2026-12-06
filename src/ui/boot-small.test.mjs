@@ -13,8 +13,8 @@ test('a line is a glyph and a pixel a letter, less the last pixel', () => {
 
 test('a picture lights the glyph pixels and nothing else', () => {
   const picture = small_picture('I', 0x112233);
-  assert.equal(picture.h, SMALL_H);
-  assert.equal(picture.w, 3);
+  assert.equal(picture.height, SMALL_H);
+  assert.equal(picture.width, 3);
   assert.equal(picture.bgra.length, 3 * SMALL_H * 4);
   assert.deepEqual(Array.from(picture.bgra.slice(0, 4)), [0x33, 0x22, 0x11, 255]);   // the top row of the I is lit across
   assert.deepEqual(Array.from(picture.bgra.slice((3 + 1) * 4, (3 + 1) * 4 + 4)), [0x33, 0x22, 0x11, 255]);   // the next row's middle

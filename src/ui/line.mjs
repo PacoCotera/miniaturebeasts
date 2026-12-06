@@ -85,13 +85,13 @@ function line_left(rec, ok, back, dim) {
 // The whole line. words: { ok, back, forms, dim, head }: ok, back: words ('' for none); forms: the middle's candidates, longest first
 // (empty list: no middle, no divider); dim: the check part is dim; head: the first part of the middle that is mist while the rest is fog
 // ('': the whole middle is mist). The divider is drawn only when the middle has words. The conditions section at the right
-// (ui/cond-line.mjs) takes the room from its divider: seps { a, b }: a is where that divider stands with the wind's words, b without them
-// (SCREEN_W when no section stands). The words stay only when the middle that fits is the same either way (the reference's lineCtx);
-// returns 1 then, else 0.
-export function line_show(rec, words, seps = { a: SCREEN_W, b: SCREEN_W }) {
+// (ui/cond-line.mjs) takes the room from its divider: seps { with_wind, without_wind } is where that divider stands with the wind's
+// words and without them (SCREEN_W when no section stands). The words stay only when the middle that fits is the same either way (the
+// reference's lineCtx); returns 1 then, else 0.
+export function line_show(rec, words, seps = { with_wind: SCREEN_W, without_wind: SCREEN_W }) {
   const { ok, back, forms, dim = false, head = '' } = words;
-  const sep_a = seps.a;
-  const sep_b = seps.b;
+  const sep_a = seps.with_wind;
+  const sep_b = seps.without_wind;
   const x_end = line_left(rec, line_ok_cut(ok), back, dim);
   const mx = x_end + PAD + 1 + PAD;
   const r_b = middle_for(forms, sep_b - PAD - mx);

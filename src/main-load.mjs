@@ -54,7 +54,7 @@ const YELLOW_NO = 42;   // the bolt's yellow in the walk art's palette
 export function hud_images(module, loaded) {
   const out = [];
   const hud = loaded.hud;
-  for (let i = 0; i < HUD_PIECES; i++) out.push({ dsc: platform_image(module, hud.w[i], hud.h[i], hud.bgra[i]), w: hud.w[i], h: hud.h[i] });
+  for (let i = 0; i < HUD_PIECES; i++) out.push({ dsc: platform_image(module, hud.w[i], hud.h[i], hud.bgra[i]), width: hud.w[i], height: hud.h[i] });
   return out;
 }
 
@@ -90,11 +90,11 @@ export function face_images(module, loaded) {
   };
 }
 
-// The pod's picture (the default shell, at 1x) as an image in the module's memory for the float chip: { dsc, w, h
+// The pod's picture (the default shell, at 1x) as an image in the module's memory for the float chip: { dsc, width, height
 // }. Palette number 0 is nothing.
 export function pod_image(module, loaded, scene) {
   const pic = scene.hold_art.pod_one[POD_SHELL_COUNT];
-  return { dsc: palette_image(module, loaded.art.palette, pic), w: pic.w, h: pic.h };
+  return { dsc: palette_image(module, loaded.art.palette, pic), width: pic.w, height: pic.h };
 }
 
 // A picture of palette numbers as an image in the module's memory (0 is nothing): its image descriptor handle.

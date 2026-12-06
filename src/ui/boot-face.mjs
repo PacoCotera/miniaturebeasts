@@ -19,8 +19,8 @@ const PIP_GAP = 4;
 const PIP_MINT = 0xadf6e0;            // the reference's mint
 const LINES = 6;
 const SMALLS = 2;
-const LINE_NONE = { text: '', y: 0, colour: COL_BONE };   // what a slot the spec gives no line holds
-const SMALL_NONE = { text: '', y: 0 };
+const LINE_NONE = { text: '', top: 0, colour: COL_BONE };   // what a slot the spec gives no line holds
+const SMALL_NONE = { text: '', top: 0 };
 const TILE = 64;                      // the ground's tile and where its dot sits in each 8 x 8 square
 const DOT = 3;
 const CENTRE = SCREEN_W >> 1;
@@ -48,7 +48,7 @@ function face_ground() {
       bgra[i + 3] = 255;
     }
   }
-  return { w: width, h: height, bgra };
+  return { width, height, bgra };
 }
 
 // make(w, h, bgra) gives an LVGL image descriptor of a picture (the platform's). Builds the screen and loads it.
@@ -60,7 +60,7 @@ export function face_build(make) {
   const top = bar_make(face.screen, 0, BAR_H);
   rect_make(top, { x: 0, y: BAR_H - 1, w: SCREEN_W, h: 1 }, COL_NIGHT);
   const ground = face_ground();
-  image_make(face.screen, make(ground.w, ground.h, ground.bgra), 0, BAR_H);
+  image_make(face.screen, make(ground.width, ground.height, ground.bgra), 0, BAR_H);
   for (let i = 0; i < LINES; i++) face.lines.push(type_label_make(face.screen, COL_BONE, TYPE_NORMAL));
   for (let i = 0; i < SMALLS; i++) face.smalls.push(image_make(face.screen, make(1, 1, new Uint8Array(4)), 0, 0));
   for (let i = 0; i < PIPS; i++) {
@@ -111,7 +111,7 @@ function small_put(i, text, y) {
   }
   if (face.small_text[i] !== text) {
     const picture = small_picture(text, COL_BONE);
-    lv.image_set_src(img, face.make(picture.w, picture.h, picture.bgra));
+    lv.image_set_src(img, face.make(picture.width, picture.height, picture.bgra));
     face.small_text[i] = text;
   }
   lv.obj_set_pos(img, CENTRE - Math.round(small_w(text) / 2), y);
@@ -126,18 +126,18 @@ export function face_leave(target) {
   lv.screen_load(target);
 }
 
-// What the face shows: lines [{ text, y, colour }] in the type at 2x (centred, moved dx sideways), small [{ text, y }] in the type at 1x,
+// What the face shows: lines [{ text, top, colour }] in the type at 2x (centred, moved dx sideways), small [{ text, top }] in the type at 1x,
 // pips (-1: none; else how many are lit, under the first line) and ok, the words of ✓ ('' for none). Every slot not given is put away.
 export function face_set(spec) {
   const dx = spec.dx === undefined ? 0 : spec.dx;
   for (let i = 0; i < LINES; i++) {
     const line = i < spec.lines.length ? spec.lines[i] : LINE_NONE;
-    line_put(i, line.text, line.y, line.colour, dx);
+    line_put(i, line.text, line.top, line.colour, dx);
   }
   for (let i = 0; i < SMALLS; i++) {
     const small = i < spec.small.length ? spec.small[i] : SMALL_NONE;
-    small_put(i, small.text, small.y);
+    small_put(i, small.text, small.top);
   }
-  pips_set(spec.pips, spec.lines.length > 0 ? spec.lines[0].y : 0);
+  pips_set(spec.pips, spec.lines.length > 0 ? spec.lines[0].top : 0);
   line_show(face.row, { ok: type_clean(spec.ok), back: '', forms: [] });
 }

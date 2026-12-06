@@ -39,7 +39,7 @@ const BIG = 3;   // the headlines and counts are the reference's type at 3x
 
 // The model of the places (plain arrays) and the screen's own state.
 const cv = {
-  n: 0, sel: 0, carry: 0, end: 0,
+  cells: 0, sel: 0, carry: 0, end: 0,
   kind: new Uint8Array(CELL_MAX), idx: new Uint8Array(CELL_MAX), x: new Int16Array(CELL_MAX), y: new Int16Array(CELL_MAX),
   w: new Int16Array(CELL_MAX), h: new Int16Array(CELL_MAX),
   r: new Uint8Array(CELL_MAX), what: new Int8Array(CELL_MAX),
@@ -51,24 +51,24 @@ const obj = {
 };
 
 function cell_add(kind, idx, box, radius) {
-  const cell = cv.n;
+  const cell = cv.cells;
   cv.kind[cell] = kind; cv.idx[cell] = idx; cv.x[cell] = box.x; cv.y[cell] = box.y;
   cv.w[cell] = box.w; cv.h[cell] = box.h; cv.r[cell] = radius; cv.what[cell] = -1;
-  cv.n += 1;
+  cv.cells += 1;
 }
 
 // The places, as the reference's caseCells lays them: the crates, the pods' cradles, the supplies, the satchel's eight, the Fruit place (on
 // a walk, which is always, until the Station's step).
 function cells_fill(game) {
-  cv.n = 0;
+  cv.cells = 0;
   const radius = HOLD_PODS > 2 ? CRADLE_R_SMALL : CRADLE_R_BIG;
   for (let i = 0; i < BAY; i++) {
     cell_add(CELL_CRATE, i, { x: CRATE_X + i * CRATE_STEP, y: CRATE_Y, w: CRATE_W, h: CRATE_H }, 0);
-    cv.what[cv.n - 1] = i < game.bay.n ? 1 : -1;   // a crate sealed for home
+    cv.what[cv.cells - 1] = i < game.bay.n ? 1 : -1;   // a crate sealed for home
   }
   for (let i = 0; i < HOLD_PODS; i++) {
     cell_add(CELL_POD, i, { x: CRADLE_X + i * (2 * radius + CRADLE_GAP), y: CRADLE_BASE - radius, w: 2 * radius, h: 2 * radius }, radius);
-    cv.what[cv.n - 1] = i < game.hold.pod_n ? game.hold.pod_ground[i] : -1;
+    cv.what[cv.cells - 1] = i < game.hold.pod_n ? game.hold.pod_ground[i] : -1;
   }
   for (let i = 0; i < MAT_COUNT; i++) cell_add(CELL_SUPPLY, i, { x: SUPPLY_X + i * SUPPLY_STEP, y: SUPPLY_Y, w: SUPPLY_W, h: SUPPLY_H }, 0);
   for (let i = 0; i < SATCHEL; i++)
@@ -82,9 +82,9 @@ function cells_fill(game) {
 // The place the brackets are on: the one chosen, else the first sample's, else the first pod's, else
 // the first supply (the reference's caseSel).
 function sel_find(game) {
-  for (let i = 0; i < cv.n; i++) if (cv.kind[i] === state.sel_kind && cv.idx[i] === state.sel_idx) return i;
+  for (let i = 0; i < cv.cells; i++) if (cv.kind[i] === state.sel_kind && cv.idx[i] === state.sel_idx) return i;
   const want = hold_stack_count(game.hold) > 0 ? CELL_SAMPLE : game.hold.pod_n > 0 ? CELL_POD : CELL_SUPPLY;
-  for (let i = 0; i < cv.n; i++) if (cv.kind[i] === want && cv.idx[i] === 0) return i;
+  for (let i = 0; i < cv.cells; i++) if (cv.kind[i] === want && cv.idx[i] === 0) return i;
   return 0;
 }
 
@@ -105,7 +105,7 @@ function sel_move(action) {
   const cy = cv.y[cv.sel] + (cv.h[cv.sel] >> 1);
   let best = -1;
   let best_score = 1 << 30;
-  for (let i = 0; i < cv.n; i++) {
+  for (let i = 0; i < cv.cells; i++) {
     if (i === cv.sel) continue;
     const score = move_score(action, cv.x[i] + (cv.w[i] >> 1) - cx, cv.y[i] + (cv.h[i] >> 1) - cy);
     if (score >= 0 && score < best_score) { best_score = score; best = i; }
@@ -278,7 +278,7 @@ export function cargo_show(view, hart, art, game, part) {
   put(obj.sealed, WORD_CASE_SEALED, 36, 90);
   put_right(obj.home_a, WORD_CASE_GOES_HOME[0], 414, 112);
   put_right(obj.home_b, WORD_CASE_GOES_HOME[1], 414, 134);
-  for (let i = 0; i < cv.n; i++) cell_words(game, i);
+  for (let i = 0; i < cv.cells; i++) cell_words(game, i);
   thing_fill(game);
   if (state.end) { thing.name = ''; thing.how = ''; thing.took = ''; }   // the tally's words are ui/end.mjs's
   put(obj.name, type_clip(type_clean(thing.name), 340, BIG), 66, 422);

@@ -6,8 +6,8 @@ import { BOOT_GLYPHS, BOOT_ALIAS } from './boot-glyphs.mjs';
 export const SMALL_H = 9;     // the rows of a line: seven of capitals and two of descenders
 
 function glyph_rows(ch) {
-  const glyph = BOOT_GLYPHS[ch] !== undefined ? BOOT_GLYPHS[ch] : BOOT_GLYPHS[BOOT_ALIAS[ch]];
-  return (glyph !== undefined ? glyph : BOOT_GLYPHS['?']).split('|');
+  const glyph = BOOT_GLYPHS.get(ch) ?? BOOT_GLYPHS.get(BOOT_ALIAS[ch]);
+  return (glyph ?? BOOT_GLYPHS.get('?')).split('|');
 }
 
 // The width of the text in screen pixels: a glyph and a pixel a letter, less the last pixel.
@@ -17,7 +17,7 @@ export function small_w(text) {
   return Math.max(0, width - 1);
 }
 
-// The line as { w, h, bgra }: colour (0xRRGGBB) where a glyph pixel is lit, clear elsewhere.
+// The line as { width, height, bgra }: colour (0xRRGGBB) where a glyph pixel is lit, clear elsewhere.
 export function small_picture(text, colour) {
   const width = Math.max(1, small_w(text));
   const bgra = new Uint8Array(width * SMALL_H * 4);
@@ -39,5 +39,5 @@ export function small_picture(text, colour) {
     }
     x += rows[0].length + 1;
   }
-  return { w: width, h: SMALL_H, bgra };
+  return { width, height: SMALL_H, bgra };
 }

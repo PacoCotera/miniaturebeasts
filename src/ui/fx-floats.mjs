@@ -17,11 +17,11 @@ const TOP_ROOM = 14;   // never above the view's top edge
 const chip = { box: [], icon: [], pod: [], label: [] };
 const shape = { hud: null, pod_w: 0, pod_h: 0 };
 
-// parent: the screen; hud: the top bar's pieces; pod: { dsc, w, h } the pod's picture as an LVGL image.
+// parent: the screen; hud: the top bar's pieces; pod: { dsc, width, height } the pod's picture as an LVGL image.
 export function floats_build(parent, hud, pod) {
   shape.hud = hud;
-  shape.pod_w = pod.w;
-  shape.pod_h = pod.h;
+  shape.pod_w = pod.width;
+  shape.pod_h = pod.height;
   for (let i = 0; i < FX_FLOAT_MAX; i++) {
     const box = lv.obj_create(parent);
     lv.obj_set_scrollable(box, 0);
@@ -61,8 +61,8 @@ function float_lit(age, motion) {
 function float_put(fx, i, cam, age, motion) {
   const pod = fx.float_k[i] === FLOAT_POD;
   const k = fx.float_k[i];
-  const iw = pod ? shape.pod_w : shape.hud[ICONS[k]].w;
-  const ih = pod ? shape.pod_h : shape.hud[ICONS[k]].h;
+  const iw = pod ? shape.pod_w : shape.hud[ICONS[k]].width;
+  const ih = pod ? shape.pod_h : shape.hud[ICONS[k]].height;
   const text = pod ? '' : '+' + fx.float_v[i];
   const width = iw + (pod ? 0 : type_w(text, 0) + 6) + 14;
   const rise = motion === 1 ? Math.min(FLOAT_RISE_MAX, Math.floor(age / FLOAT_RISE_MS)) : STILL_RISE;

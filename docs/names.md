@@ -306,3 +306,15 @@ Whole words: `abs`, `act`, `add`, `age`, `aim`, `air`, `all`, `alt`, `an`, `and`
 | `mbw` | Miniature Beasts web (`__mbw`, the page's global) | 1 |
 | `pd` | meaning unknown (e.g. `pd`) | 1 |
 | `utc` | UTC | 1 |
+## The fields
+
+A one-letter key of an object literal is renamed like a binding, with every reader and writer. A field a save or a pack carries keeps its wire name.
+
+| Old | New | What it is | Where |
+| --- | --- | --- | --- |
+| `BOOT_GLYPHS` keys | a `Map` | the small type's glyphs, keyed by the character they draw (`ui/boot-glyphs.mjs`) | ui |
+| `y` (a line) | `top` | the row a boot or failure line stands on | ui |
+| `w`, `h` (a picture) | `width`, `height` | a picture `{ width, height, bgra }` or a HUD piece `{ dsc, width, height }` | ui, main |
+| `a`, `b` (seps) | `with_wind`, `without_wind` | where the conditions' divider stands with and without the wind's words | ui |
+| `n` (days, rows, cells) | `days`, `rows`, `cells` | how many days the Log holds, rows the menu shows, cells the cargo screen has | ui |
+| `d`, `h`, `y` (Log) | `day`, `height`, `top` | a day's number, an entry's height, where the next entry goes | ui |

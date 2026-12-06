@@ -43,7 +43,7 @@ const BIG = { x: 60, y: 116, w: 330, row_h: 62 };   // the sealed screen's box (
 const BIG_ROWS_Y = 10;        // the first row's top lies 10 px into the box; a row's words stand 11 px above its middle
 
 const st = {
-  open: 0, big: 0, arm: 0, n: 0, sel: 0, her: -1, her_no: 0, wait: MENU_WAIT_NONE,
+  open: 0, big: 0, arm: 0, rows: 0, sel: 0, her: -1, her_no: 0, wait: MENU_WAIT_NONE,
   far_end: 0, far_wait: 0,    // the two rows that are dimmed where they do not work: End expedition away from the start, Wait while docked
   row: new Uint8Array(MENU_ROWS_MAX),
 };
@@ -73,7 +73,7 @@ export function menu_open(game, sealed, her, wait) {
   st.big = sealed;
   st.arm = 0;
   st.sel = 0;
-  st.n = 0;
+  st.rows = 0;
   st.her = her;
   st.her_no = her >= 0 ? game.night.name_no[her] : 0;
   st.wait = wait;
@@ -100,8 +100,8 @@ function sealed_rows(game) {
 }
 
 function row_add(row) {
-  st.row[st.n] = row;
-  st.n += 1;
+  st.row[st.rows] = row;
+  st.rows += 1;
 }
 
 // The menu is up again as it was left (the Probe was opened from it and closed): the same rows, the same one chosen.
@@ -126,8 +126,8 @@ export function menu_close() {
 // The pad on the menu: up and down move the chosen row round. Returns the row's code when the check button is on it (ROW_*), else -1.
 export function menu_key(action, confirm) {
   if (confirm) return st.row[st.sel];
-  if (action === ACT_UP) st.sel = (st.sel + st.n - 1) % st.n;
-  else if (action === ACT_DOWN) st.sel = (st.sel + 1) % st.n;
+  if (action === ACT_UP) st.sel = (st.sel + st.rows - 1) % st.rows;
+  else if (action === ACT_DOWN) st.sel = (st.sel + 1) % st.rows;
   return -1;
 }
 
@@ -218,10 +218,10 @@ function row_put(i, x, room) {
 // The large box: its rows 62 px apart, each row's words on one line in the 3x type, New world in rust.
 function big_show(hart) {
   const icons = [];
-  for (let i = 0; i < st.n; i++) icons.push(row_icon(hart, st.row[i]));
+  for (let i = 0; i < st.rows; i++) icons.push(row_icon(hart, st.row[i]));
   menu_big_draw(cover.pixels(), BIG, st.sel, icons);
   labels_hide();
-  for (let i = 0; i < st.n; i++) {
+  for (let i = 0; i < st.rows; i++) {
     const obj = big_label[i];
     put(obj, row_words(st.row[i]), BIG.x + TEXT_X, BIG.y + BIG_ROWS_Y + i * BIG.row_h + (BIG.row_h >> 1) - 11);
     label_colour(obj, st.row[i] === ROW_WORLD ? COL_RUST : COL_INK);
@@ -239,15 +239,15 @@ export function menu_show(left, hart) {
     return;
   }
   let widest = 0;
-  for (let i = 0; i < st.n; i++) widest = Math.max(widest, type_w(row_words(st.row[i]), 0));
+  for (let i = 0; i < st.rows; i++) widest = Math.max(widest, type_w(row_words(st.row[i]), 0));
   const width = Math.min(MENU_W_MAX, TEXT_X + TEXT_PAD + widest);
   const x = left ? MENU_X_GAP : SCREEN_W - width - MENU_X_GAP;
   const icons = [];
-  for (let i = 0; i < st.n; i++) icons.push(row_icon(hart, st.row[i]));
+  for (let i = 0; i < st.rows; i++) icons.push(row_icon(hart, st.row[i]));
   menu_draw(cover.pixels(), { x, y: MENU_Y, w: width, row_h: MENU_ROW_H }, st.sel, icons);
   labels_hide();
   screen_cover(1);
-  for (let i = 0; i < st.n; i++) row_put(i, x + TEXT_X, width - TEXT_X - TEXT_PAD);
+  for (let i = 0; i < st.rows; i++) row_put(i, x + TEXT_X, width - TEXT_X - TEXT_PAD);
   const on = st.row[st.sel];
   screen_line_set(row_ok(on), WORD_CLOSE, menu_far(on) === 1, []);
 }

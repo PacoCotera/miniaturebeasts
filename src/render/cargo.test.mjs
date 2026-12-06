@@ -80,7 +80,7 @@ function case_model() {
     [CELL_POD, 40, 300, 60, 60, 30, 0], [CELL_POD, 120, 300, 60, 60, 30, -1],
     [CELL_SUPPLY, 40, 380, 80, 24, 0, -1], [CELL_FRUIT, 200, 380, 80, 24, 0, -1],
   ];
-  const cv = { n: cells.length, sel: 2, carry: 1, end: 0, kind: [], idx: [], x: [], y: [], w: [], h: [], r: [], what: [] };
+  const cv = { cells: cells.length, sel: 2, carry: 1, end: 0, kind: [], idx: [], x: [], y: [], w: [], h: [], r: [], what: [] };
   cells.forEach(([kind, x, y, width, height, radius, what], i) => {
     cv.kind[i] = kind; cv.idx[i] = i; cv.x[i] = x; cv.y[i] = y; cv.w[i] = width; cv.h[i] = height; cv.r[i] = radius; cv.what[i] = what;
   });

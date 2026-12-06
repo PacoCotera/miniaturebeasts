@@ -7,7 +7,7 @@ const PICTURE = 3;
 const PIECES = 64;   // more than data/hud.mjs has pieces
 const PARTS = 6;
 
-export const hud_pieces = Array.from({ length: PIECES }, () => ({ dsc: PICTURE, w: 8, h: 8 }));
+export const hud_pieces = Array.from({ length: PIECES }, () => ({ dsc: PICTURE, width: 8, height: 8 }));
 export const part_pictures = Array.from({ length: PARTS }, () => PICTURE);
 export const page_art = {
   one: part_pictures, two: part_pictures, sketch: PICTURE, day: hud_pieces, margin: part_pictures, her: hud_pieces[0], paw: hud_pieces[0],

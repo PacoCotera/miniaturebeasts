@@ -52,9 +52,9 @@ const DAYS_MAX = 4;
 
 const st = { open: 0, day: 0, top: 0, mark: -1, her: -1 };
 // The days the book holds, in order: each a first row, a count and where from the flag its page ends.
-const dv = { n: 0, d: new Int16Array(DAYS_MAX), first: new Int16Array(DAYS_MAX), count: new Int16Array(DAYS_MAX), from: new Uint8Array(DAYS_MAX) };
+const dv = { days: 0, day: new Int16Array(DAYS_MAX), first: new Int16Array(DAYS_MAX), count: new Int16Array(DAYS_MAX), from: new Uint8Array(DAYS_MAX) };
 // The layout of one entry: whether it carries a picture, its body lines, its head lines and its height.
-const lay = { pic: 0, ls: [], hd: [], h: 0 };
+const lay = { pic: 0, ls: [], hd: [], height: 0 };
 const obj = {
   top: null, day: null, line: 0, row: null, title: 0, from: 0, empty: 0, earlier: 0,
   head: [], body: [], part: [], sketch: [],
@@ -107,23 +107,23 @@ function log_hide() {
 
 // Opens a page for `day` after the last, whose first entry is `first`; returns its index, or -1 when the book has no room for one more.
 function day_add(day, first) {
-  if (dv.n >= DAYS_MAX) return -1;
-  dv.d[dv.n] = day; dv.first[dv.n] = first; dv.count[dv.n] = 0; dv.n += 1;
-  return dv.n - 1;
+  if (dv.days >= DAYS_MAX) return -1;
+  dv.day[dv.days] = day; dv.first[dv.days] = first; dv.count[dv.days] = 0; dv.days += 1;
+  return dv.days - 1;
 }
 
 // The days of the book, and today's page where he stands in a place (its "from" is where he is now).
 function days_fill(game) {
   const book = game.book;
-  dv.n = 0;
+  dv.days = 0;
   for (let i = 0; i < book.n; i++) {
-    if ((dv.n === 0 || dv.d[dv.n - 1] !== book.day[i]) && day_add(book.day[i], i) < 0) continue;
-    dv.count[dv.n - 1] += 1;
-    dv.from[dv.n - 1] = book.from[i];
+    if ((dv.days === 0 || dv.day[dv.days - 1] !== book.day[i]) && day_add(book.day[i], i) < 0) continue;
+    dv.count[dv.days - 1] += 1;
+    dv.from[dv.days - 1] = book.from[i];
   }
   if (game.phase !== PHASE_PLACE) return;
   let today = -1;
-  for (let k = 0; k < dv.n; k++) if (dv.d[k] === game.exp_n) today = k;
+  for (let k = 0; k < dv.days; k++) if (dv.day[k] === game.exp_n) today = k;
   if (today < 0) today = day_add(game.exp_n, book.n);
   if (today >= 0) dv.from[today] = book_from(game.start_cell, game.cell);
 }
@@ -173,7 +173,7 @@ function lay_of(game, i) {
   const first = (book.turn[i] > 0 ? 'T' + book.turn[i] + MID : '') + WORD_PARTS[book.part[i]];
   const room = lay.pic === 1 ? 288 : 360;
   lay.hd = type_w(type_clean(first + MID + place), 0) <= room ? [first + MID + place] : [first].concat(type_wrap(type_clean(place), room, 2));
-  lay.h = 48 + 24 * (lay.ls.length + lay.hd.length - 1);
+  lay.height = 48 + 24 * (lay.ls.length + lay.hd.length - 1);
 }
 
 // The first entry of the day's page that still lets the last stand in the room (the reference's logFitTop), as an index in the day.
@@ -182,8 +182,8 @@ function fit_top(game, k) {
   let i = dv.count[k];
   while (i > 0) {
     lay_of(game, dv.first[k] + i - 1);
-    if (y + lay.h > ROOM) break;
-    y += lay.h;
+    if (y + lay.height > ROOM) break;
+    y += lay.height;
     i -= 1;
   }
   return i;
@@ -191,11 +191,11 @@ function fit_top(game, k) {
 
 // The page the Log stands on, kept inside the days the book has.
 function day_in_book() {
-  return st.day < dv.n ? st.day : (dv.n > 0 ? dv.n - 1 : 0);
+  return st.day < dv.days ? st.day : (dv.days > 0 ? dv.days - 1 : 0);
 }
 
 function can_move() {
-  return dv.n > 1 || (dv.n === 1 && dv.count[0] > 1) ? 1 : 0;
+  return dv.days > 1 || (dv.days === 1 && dv.count[0] > 1) ? 1 : 0;
 }
 
 // The entry marked: the one chosen, else the first drawn.
@@ -207,7 +207,7 @@ function mark_at(k) {
 
 function fits(game, k, top, mark) {
   let y = 0;
-  for (let i = top; i <= mark; i++) { lay_of(game, dv.first[k] + i); y += lay.h; }
+  for (let i = top; i <= mark; i++) { lay_of(game, dv.first[k] + i); y += lay.height; }
   return y <= ROOM;
 }
 
@@ -228,8 +228,8 @@ export function log_her() {
 export function log_open(game) {
   days_fill(game);
   st.open = 1;
-  st.day = dv.n > 0 ? dv.n - 1 : 0;
-  st.top = dv.n > 0 ? fit_top(game, st.day) : 0;
+  st.day = dv.days > 0 ? dv.days - 1 : 0;
+  st.top = dv.days > 0 ? fit_top(game, st.day) : 0;
   st.mark = -1;
   st.her = -1;
 }
@@ -276,7 +276,7 @@ function mark_up(game, day) {
 function mark_down(game, day) {
   const marked = mark_at(day);
   if (dv.count[day] === 0 || marked >= dv.count[day] - 1) {
-    if (day < dv.n - 1) day_turn(game, day + 1);
+    if (day < dv.days - 1) day_turn(game, day + 1);
     return;
   }
   st.mark = marked + 1;
@@ -313,11 +313,11 @@ export function log_show(view, game) {
   bar_show(game);
   line_set(game);
   page_park();
-  if (dv.n > 0) {
-    put(obj.title, type_clip(type_clean(WORD_LOG_DAY + dv.d[day]), 400, 3), 22, 74);
+  if (dv.days > 0) {
+    put(obj.title, type_clip(type_clean(WORD_LOG_DAY + dv.day[day]), 400, 3), 22, 74);
     put_right(obj.from, from_words(dv.from[day]), 430, 80);
   }
-  if (dv.n === 0 || dv.count[day] === 0) put(obj.empty, WORD_LOG_EMPTY, 68, 128);
+  if (dv.days === 0 || dv.count[day] === 0) put(obj.empty, WORD_LOG_EMPTY, 68, 128);
   else entries_show(view, game, day);
   if (day > 0) put_right(obj.earlier, '▲ ' + WORD_LOG_EARLIER, 430, 526);
 }
@@ -336,29 +336,29 @@ function bar_show(game) {
 function entries_show(view, game, k) {
   const top = st.top < 0 ? 0 : (st.top > dv.count[k] - 1 ? dv.count[k] - 1 : st.top);
   const mark = mark_at(k);
-  const at = { y: LOG_Y0, lines: 0, slot: 0 };   // where the next entry goes: its top, the label lines used, the picture slots used
+  const at = { top: LOG_Y0, lines: 0, slot: 0 };   // where the next entry goes: its top, the label lines used, the picture slots used
   for (let i = top; i < dv.count[k]; i++) {
     const row = dv.first[k] + i;
     lay_of(game, row);
     if (!entry_fits(at)) break;
-    if (i === mark) brackets(view, rect(62, at.y - 4, 372, lay.h - 16), ORANGE);
+    if (i === mark) brackets(view, rect(62, at.top - 4, 372, lay.height - 16), ORANGE);
     entry_put(game, row, at);
     at.lines += lay.hd.length > lay.ls.length ? lay.hd.length : lay.ls.length;
     at.slot += 1;
-    at.y += lay.h;
+    at.top += lay.height;
   }
 }
 
 // Whether the entry laid out in `lay` still has room: on the page, in the picture slots and in the label lines.
 function entry_fits(at) {
-  return at.y + lay.h <= LOG_Y1 && at.slot < SLOTS && at.lines + lay.hd.length <= LINES_MAX && at.lines + lay.ls.length <= LINES_MAX;
+  return at.top + lay.height <= LOG_Y1 && at.slot < SLOTS && at.lines + lay.hd.length <= LINES_MAX && at.lines + lay.ls.length <= LINES_MAX;
 }
 
 // One entry at `at`: the part-of-day picture in the margin, the head, the words and, for a met one, the sketch.
 function entry_put(game, row, at) {
   lv.image_set_src(obj.part[at.slot], faces.two[game.book.part[row]]);
-  lv.obj_set_pos(obj.part[at.slot], 22, at.y);
-  for (let j = 0; j < lay.hd.length; j++) put(obj.head[at.lines + j], lay.hd[j], 68, at.y + 2 + j * 24);
-  for (let j = 0; j < lay.ls.length; j++) put(obj.body[at.lines + j], lay.ls[j], 68, at.y + 26 + (lay.hd.length - 1) * 24 + j * 24);
-  if (game.book.kind[row] === BOOK_MET) lv.obj_set_pos(obj.sketch[at.slot], 378, at.y + 8);
+  lv.obj_set_pos(obj.part[at.slot], 22, at.top);
+  for (let j = 0; j < lay.hd.length; j++) put(obj.head[at.lines + j], lay.hd[j], 68, at.top + 2 + j * 24);
+  for (let j = 0; j < lay.ls.length; j++) put(obj.body[at.lines + j], lay.ls[j], 68, at.top + 26 + (lay.hd.length - 1) * 24 + j * 24);
+  if (game.book.kind[row] === BOOK_MET) lv.obj_set_pos(obj.sketch[at.slot], 378, at.top + 8);
 }

@@ -28,10 +28,10 @@ const fail = { kind: -1, armed: 0, bump: -1e9, build: null, lead: '', why: '', d
 
 function kept_show() {
   const broken = fail.kind === KIND_BROKEN;
-  const lines = [{ text: broken ? KEPT_TEXT.broken : KEPT_TEXT.newer, y: LINE_Y, colour: COL_BONE }];
-  if (fail.armed === 1) lines.push({ text: KEPT_TEXT.armed, y: ARMED_Y, colour: COL_AMBER });
+  const lines = [{ text: broken ? KEPT_TEXT.broken : KEPT_TEXT.newer, top: LINE_Y, colour: COL_BONE }];
+  if (fail.armed === 1) lines.push({ text: KEPT_TEXT.armed, top: ARMED_Y, colour: COL_AMBER });
   face_set({
-    lines, small: broken ? [{ text: build_tag(fail.build), y: BUILD_Y }] : [], pips: -1, dx: fail.dx,
+    lines, small: broken ? [{ text: build_tag(fail.build), top: BUILD_Y }] : [], pips: -1, dx: fail.dx,
     ok: broken ? (fail.armed === 1 ? KEPT_TEXT.confirm : KEPT_TEXT.start) : KEPT_TEXT.reload,
   });
 }
@@ -39,8 +39,8 @@ function kept_show() {
 function load_show() {
   const detail = break_lines(fail.lead, fail.why, fail.build, small_w, DETAIL_ROOM);
   face_set({
-    lines: [{ text: LOAD_FAILED.line, y: LINE_Y, colour: COL_BONE }],
-    small: detail.map((text, i) => ({ text, y: DETAIL_Y + i * DETAIL_STEP })), pips: -1, dx: fail.dx, ok: LOAD_FAILED.button,
+    lines: [{ text: LOAD_FAILED.line, top: LINE_Y, colour: COL_BONE }],
+    small: detail.map((text, i) => ({ text, top: DETAIL_Y + i * DETAIL_STEP })), pips: -1, dx: fail.dx, ok: LOAD_FAILED.button,
   });
 }
 
