@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { expedition_start, expedition_next, expedition_press, expedition_status, expedition_edge_crosses } from './expedition.mjs';
 import { dock_seat, dock_lift } from './dock.mjs';
 import { PHASE_SEALED } from '../data/end.mjs';
-import { edge_side_open, edge_landing, edge_refusal_message } from './edge.mjs';
+import { edge_side_open, edge_landing, edge_refusal_message } from '../state/edge.mjs';
 import { map_in_range } from './map.mjs';
 import { game_new, game_seen_at, game_here, game_set_bare, game_light_spend, game_set_phase, game_set_cell, game_count_call } from '../state/game.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';

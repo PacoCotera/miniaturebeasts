@@ -14,7 +14,7 @@ import { COST_MAP_STEP } from '../data/day.mjs';
 import { day_spend } from './day.mjs';
 import { strike_tick_map, strike_roll } from './strike.mjs';
 import { dark_check } from './dark.mjs';
-import { edge_side_open } from './edge.mjs';
+import { edge_side_open } from '../state/edge.mjs';
 import { realm_neighbour, realm_cheb, realm_start_index, realm_revealed_start } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
 import { weather_in_bank } from '../state/weather.mjs';

@@ -1,6 +1,6 @@
-// Unit tests of the side two places share (rules/edge.mjs): whether it opens (a run of two or more walking pairs), where a step across it lands, and the words for a step the grids refuse.
+// Unit tests of the side two places share (state/edge.mjs): whether it opens (a run of two or more walking pairs), where a step across it lands, and the words for a step the grids refuse.
 // Hand-made grids for each rule, and the real neighbours the replays cross (baked places g7-35-52, g7-36-52, g7-37-52: the chain of parity/replays/expedition-s1-c196-*, the same answer from either side).
-// Run: node --test src/rules/edge.test.mjs
+// Run: node --test src/state/edge.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

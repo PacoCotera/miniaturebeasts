@@ -37,7 +37,7 @@ import { dock_refuses, dock_expedition_out } from './dock.mjs';
 import { dock_pods_place } from './dock-return.mjs';
 import { status_fill, status_clock, goal_fill } from './status.mjs';
 import { walk_check, walk_arrive, walk_dir_of } from './walk.mjs';
-import { edge_landing, edge_refusal_message } from './edge.mjs';
+import { edge_landing, edge_refusal_message } from '../state/edge.mjs';
 import { landing_of, landing_entry } from './landing.mjs';
 import { map_reveal_square, map_sweep, map_in_range, map_cursor_move, map_step } from './map.mjs';
 import { call_next_door } from './call-next.mjs';

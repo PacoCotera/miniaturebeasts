@@ -16,6 +16,7 @@ import { stones_new } from '../state/stones.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { type_clean, type_w, MSG_ROOM } from './type.mjs';
 import { WAY_N } from '../data/walk.mjs';
+import { world_hold } from '../state/map-world-fixture.test.mjs';
 import { map_card_lines, map_card_finder, target_name } from './map-card.mjs';
 
 const loaded = { realm: { land: new Uint8Array(MAPFILE_CELLS) }, map: land_make() };
@@ -181,6 +182,7 @@ test('the target\'s card says the way: its crossings and light, then what the fl
   game.start_cell = FLAG;
   game.cell = FLAG;
   for (const cell of [FLAG, FLAG + 1, FLAG + 2]) game_set_entered(game, cell);
+  world_hold(game, [FLAG, FLAG + 1, FLAG + 2, FLAG + 3]);
   game.target = FLAG + 3;
   assert.deepEqual(card(game, FLAG + 3), ['Surveyed · not seen yet', '3 crossings · 30 light · then the flag 30']);
   assert.deepEqual(card(game, FLAG + 2), ['Meadow · seen today'], 'only the target\'s card has the way');
@@ -195,6 +197,15 @@ test('the target\'s card says so when no way over what he has seen is known', ()
   game.start_cell = FLAG;
   game.cell = FLAG;
   game_set_entered(game, FLAG);
+  game.target = FLAG + 3;
+  assert.deepEqual(card(game, FLAG + 3), ['Surveyed · not seen yet', 'No way known yet']);
+});
+
+test('the target\'s card says so when a side on the way is shut by water', () => {
+  const game = game_new_on(3);
+  game.cell = FLAG;
+  for (const cell of [FLAG, FLAG + 1, FLAG + 2]) game_set_entered(game, cell);
+  world_hold(game, [FLAG, FLAG + 1, FLAG + 2, FLAG + 3], [FLAG + 1]);
   game.target = FLAG + 3;
   assert.deepEqual(card(game, FLAG + 3), ['Surveyed · not seen yet', 'No way known yet']);
 });

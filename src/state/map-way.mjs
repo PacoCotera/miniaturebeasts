@@ -1,8 +1,11 @@
 // The way to a place over the land he has seen, for the map's target (docs/map.md): a read-only query like state/map-known.mjs,
-// which it asks what a place is. The places are those of the realm's grid, crossed one side at a time; nothing is spent and nothing is
-// written but the caller's own list. Whole numbers only.
+// which it asks what a place is. The places are those of the realm's grid, crossed one side at a time, and only where the reach view's
+// own step would cross: a place within the Probe's reach, held by the game, over a side that opens (state/edge.mjs); where no such way
+// is known the answer is none. Nothing is spent and nothing is written but the caller's own list. Whole numbers only.
 import { MAP_W, MAP_H, MAP_CELLS } from '../data/expedition.mjs';
 import { known_place_seen } from './map-known.mjs';
+import { edge_side_open } from './edge.mjs';
+import { realm_cheb } from './realm.mjs';
 
 const STEP_DX = [0, 0, -1, 1];   // the four places next door: north, south, west, east
 const STEP_DY = [-1, 1, 0, 0];
@@ -16,8 +19,19 @@ export function map_beyond(cell, side) {
   return x < 0 || y < 0 || x >= MAP_W || y >= MAP_H ? -1 : y * MAP_W + x;
 }
 
-// Breadth first from the place `from` until `to` is reached, over the places he has seen and `to` itself (a target may not be seen yet).
-// Fills `back`; returns whether `to` was reached.
+// Can he cross from the place at `cell` to the one beyond its side `side` (`next`, on the land) as the reach view's step does: the place
+// within the Probe's reach, held by the game, and the side between the two places open (a cliff or water along it is not a way)? The
+// sides are numbered as the walk's directions are (DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT).
+function crossing_open(game, cell, side, next) {
+  const world = game.world;
+  if (world === null || realm_cheb(next, game.start_cell) > game.range) return false;
+  const here = world.lv[cell];
+  const there = world.lv[next];
+  return here !== null && there !== null && edge_side_open(here, there, side) === 1;
+}
+
+// Breadth first from the place `from` until `to` is reached, over the places he has seen and `to` itself (a target may not be seen yet),
+// by the crossings he can make. Fills `back`; returns whether `to` was reached.
 function search(game, from, to) {
   back.fill(-1);
   back[from] = from;
@@ -30,6 +44,7 @@ function search(game, from, to) {
       const next = map_beyond(cell, side);
       if (next < 0 || back[next] >= 0) continue;
       if (next !== to && known_place_seen(game, next) === 0) continue;
+      if (!crossing_open(game, cell, side, next)) continue;
       back[next] = cell;
       queue[tail++] = next;
     }

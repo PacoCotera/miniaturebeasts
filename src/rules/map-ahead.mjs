@@ -6,7 +6,7 @@ import { AHEAD_NONE, AHEAD_LAND, AHEAD_FOG, AHEAD_RANGE } from '../data/map.mjs'
 import { realm_neighbour } from '../state/realm.mjs';
 import { game_place } from '../state/game.mjs';
 import { world_slot } from '../state/world.mjs';
-import { edge_side_open } from './edge.mjs';
+import { edge_side_open } from '../state/edge.mjs';
 import { map_in_range } from './map.mjs';
 
 // 1 when both places are held and the side between them does not open: the step is refused as a cliff (rules/map.mjs map_step).

@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { map_reveal_square, map_sweep, map_in_range, map_cursor_move, map_step } from './map.mjs';
-import { edge_side_open } from './edge.mjs';
+import { edge_side_open } from '../state/edge.mjs';
 import { weather_bank_set } from '../state/weather.mjs';
 import { game_new, game_set_cell, game_set_phase, game_set_out, game_map_been, game_set_cursor } from '../state/game.mjs';
 import { world_new, world_add } from '../state/world.mjs';

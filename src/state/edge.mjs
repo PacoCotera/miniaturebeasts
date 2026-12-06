@@ -2,7 +2,7 @@
 // across it lands (the same row or column continued). Pure reads of two level records, the reference's logic/tile-sides.mjs sideOf and
 // landingOf in whole numbers. The same answer from either place.
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, T_WATER, T_ROCK, T_TRUNK, T_DEEP, PRESS_STONE, PRESS_TREE } from '../data/walk.mjs';
-import { level_walks, level_kind } from '../state/level.mjs';
+import { level_walks, level_kind } from './level.mjs';
 import { MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK, MSG_CROSS_STEEP } from '../data/codes.mjs';
 
 function tiles_walk(la, from_tile, lb, to_tile) {

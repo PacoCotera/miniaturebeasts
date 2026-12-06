@@ -13,6 +13,7 @@ import { PHASE_MAP } from '../data/expedition.mjs';
 import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_entered } from '../state/game.mjs';
 import { map_open, map_key, map_cursor, map_size, map_is_open, map_ask, map_card_show, map_line_show } from './map.mjs';
 import { map_whole_top } from '../render/map.mjs';
+import { world_hold } from '../state/map-world-fixture.test.mjs';
 
 const cell_of = (col, row) => row * MAPFILE_CELLS_W + col;
 const ask_way = new Int16Array(MAPFILE_CELLS_W * MAPFILE_CELLS_H);   // the places of the way, none while no target is set
@@ -174,6 +175,7 @@ test('with a target set the draw is asked for the way to it, his place first; wi
   const game = game_at(8, 10, 2);
   game_set_phase(game, PHASE_MAP);
   for (const col of [8, 9, 10]) game_set_entered(game, cell_of(col, 10));
+  world_hold(game, [8, 9, 10].map((col) => cell_of(col, 10)));
   map_open(game);
   assert.equal(map_ask(game, 0).way_n, 0);
   game.target = cell_of(10, 10);
