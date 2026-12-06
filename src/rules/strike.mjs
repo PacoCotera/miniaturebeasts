@@ -10,7 +10,7 @@
 // A dark Probe (state/strike.mjs `dark`, set by rules/dark.mjs at the end of the action that took the last plate) is struck by no
 // stray and rolls none. Whole numbers all the way: a share is the draw under ceil(share * 2^32) (data/strike.mjs). Writes only
 // through
-// state/; marks through weather_mark, the lit cell through tracks_show.
+// state/; marks through weather_mark, the lit cell through sweep_show.
 import { MAP_W, MAP_H, PLACE_RECS } from '../data/expedition.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { TILE_KEY } from '../data/creatures.mjs';
@@ -25,7 +25,7 @@ import { sight_on_screen } from './sight.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { game_emit, game_note_add, game_here, game_place } from '../state/game.mjs';
 import { game_note_say } from '../state/note-say.mjs';
-import { tracks_show } from './tracks.mjs';
+import { sweep_show } from './sweep.mjs';
 import { dock_set_exp_shield } from '../state/dock.mjs';
 import {
   strike_clear, strike_stray_set, strike_stray_clear, strike_ms_set, strike_ms_clear, strike_ps_set, strike_ps_clear, strike_pass_set,
@@ -122,7 +122,7 @@ export function strike_tick_map(game) {
     strike_ms_clear(strike);
     weather_mark(game.weather, cell);
     game_emit(game, EV_STRIKE_LANDED, cell, 0);   // the map's flash (:1883)
-    tracks_show(game, cell);
+    sweep_show(game, cell);
     strike_pass_set(strike, 1);
   }
   if (strike.ms_on !== 0 || !weather_beat(game.weather) || !weather_rain(game.weather, game.cell % MAP_W)) return;

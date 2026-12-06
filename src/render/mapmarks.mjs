@@ -8,23 +8,24 @@ import {
   MAPMARK_ROWS, MAPMARK_FLAG, MAPMARK_LANDMARK_Q, MAPMARK_LANDMARK_FOUND, MAPMARK_GATE, MAPMARK_POD, MAPMARK_SKULL, MAPMARK_CLEAR,
   MAPMARK_LOIKA_SEEN, MAPMARK_LOIKA_EARLIER, MAPMARK_BED, MAPMARK_TRACKS, MAPMARK_TRODDEN, MAPTROD_STEP, MAPTROD_STEP_CLOSE,
   MAPMARK_BED_PIP, MAPMARK_KEEPS, MAPSTAND_SIDE, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_NONE, MAPPIECE_KIND_MINI, MAP_SIZE_CLOSE,
-  MAPMARK_KINDS, MAPSTAND_KINDS,
+  MAPMARK_KINDS, MAPSTAND_KINDS, SIGN_TRACKS,
 } from '../data/map.mjs';
 import { SP_N } from '../data/species.mjs';
 import { CREATURE_ROW_N, CREATURE_ROW_MINI, CREATURE_MINI_SIZE } from '../data/creatures.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import {
-  known_has_landmark, known_landmark_found, known_gate_learned, known_pod, known_sighting_tile, known_sighting_today, known_tracks_shown,
+  known_has_landmark, known_landmark_found, known_gate_learned, known_pod, known_sighting_tile, known_sighting_today,
   known_sighting_kind, known_place_trodden, known_trodden, known_bed, known_bed_tile, known_kinds, known_keeps, known_keeps_tile,
   KEEPS_SLOTS,
 } from '../state/map-known.mjs';
 import { strike_skull_at } from '../state/strike.mjs';
+import { known_signs } from '../state/map-signs.mjs';
 
 const SIDES = 4;                      // north, south, west, east, as the manifest keeps them
 const SIDE_HALVES = [[1, 0], [1, 2], [0, 1], [2, 1]];   // the middle of each side, in halves of the place's width and height
 // What a draw is made from. `creature` is the walk art's creature rows and minis and `fade` the set's soft-edge table: both null where
 // the page has not loaded the creature art.
-const scene = { view: null, art: null, game: null, map: null, sides: null, win: null, size: 0, creature: null, fade: null };
+const scene = { view: null, art: null, game: null, map: null, sides: null, win: null, size: 0, creature: null, fade: null, signs: null };
 // Where the mark being asked about stands: a tile of its place, or a side; and the mini a kind's mark draws.
 const spot = { x: 0, y: 0, mini: 0 };
 const row_used = new Uint8Array(MAPFILE_CELLS);   // by place: the pieces of its mark row already stood; the next stands beside them
@@ -75,7 +76,7 @@ ASKS[MAPMARK_POD] = {
 };
 
 ASKS[MAPMARK_SKULL] = { count: () => 1, there: (cell) => strike_skull_at(scene.game.strike, cell) };
-ASKS[MAPMARK_TRACKS] = { count: () => 1, there: (cell) => known_tracks_shown(scene.game, cell) };
+ASKS[MAPMARK_TRACKS] = { count: () => 1, there: (cell) => (scene.signs[cell] & SIGN_TRACKS) !== 0 ? 1 : 0 };
 // The tile Loika `id` was last seen on is where her mark stands; 0 when the tile is gone (she was seen not to be there), so no mark.
 function sighting_spot(id) {
   const tile = known_sighting_tile(scene.game, id);
@@ -233,6 +234,7 @@ function scene_take(view, loaded, game, win, size) {
   scene.view = view;
   scene.art = loaded.mapart;
   scene.game = game;
+  scene.signs = known_signs(game);
   scene.map = loaded.map;
   scene.sides = game.world === null ? null : game.world.stones.sides;
   scene.win = win;

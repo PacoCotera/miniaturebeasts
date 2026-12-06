@@ -2,12 +2,9 @@
 // answered from what the game keeps for every place (the lifted tiles, the places walked in, the pods lying there) and what the map file
 // and the manifest's sides say. One seen test of a tile stands behind all of them, so a mark and the land under it cannot disagree.
 // Tiles are named by their place in the whole land: x across, y down.
-import { SP_N } from '../data/species.mjs';
 import { NO_LOIKA, ID_MAX } from '../data/night.mjs';
 import { DAY_PART_N, PART_NIGHT } from '../data/day.mjs';
 import { HINT_BED, HINT_NONE } from '../data/diet.mjs';
-import { dock_known_has } from './dock.mjs';
-import { weather_in_bank } from './weather.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
 
 const LAND_TILES_W = MAPFILE_CELLS_W * MAPFILE_TILES_W;
@@ -124,19 +121,6 @@ export function known_sighting_today(game, id) {
 // (the place's baked Loikas, rules/spawn.mjs) or the list lacks her.
 export function known_sighting_kind(game, id) {
   for (let i = 0; i < game.roster.count; i++) if (game.roster.id[i] === id) return game.roster.sp[i];
-  return 0;
-}
-
-// Are the tracks the Probe read in the place at `cell` shown on the map: the reading is of this turn or the one before, one of its kinds
-// is not yet known to the Station, the place is not explored and the cell is not inside the fog bank (the reference's :5117 and :5126 to
-// :5128; the weather's record gives the bank, state/weather.mjs weather_in_bank).
-export function known_tracks_shown(game, cell) {
-  const place = game.place[cell];
-  if (place.tracks === 0 || game.days - place.sweep_turn > 1 || place.walked === 1) return 0;
-  if (weather_in_bank(game.weather, game.acts, cell) !== 0) return 0;
-  for (let sp = 0; sp < SP_N; sp++) {
-    if (((place.tracks >>> sp) & 1) === 1 && dock_known_has(game.dock, sp) === 0) return 1;
-  }
   return 0;
 }
 

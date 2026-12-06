@@ -102,6 +102,21 @@ export function stones_fit_range(game, world, cell, out) {
   out.to = stones_end(stones, cell, fit);
 }
 
+const CHARGED_FIT = { from: 0, to: 0 };
+const CHARGED_STAND = { ch: 0, drawn: 0 };
+
+// Does a stone of the place of `cell` hold a storm charge (the reference's cellSigns, :1434): the place's stones of the fit in force, a
+// held place's by what it kept, any other by the far-place record or what the stone was made with. A cell with no place has none.
+export function stones_charged(game, world, cell) {
+  if (cell_in_reach(world.realm, cell) === 0 || world.stones.has[cell] === 0) return 0;
+  stones_fit_range(game, world, cell, CHARGED_FIT);
+  for (let i = CHARGED_FIT.from; i < CHARGED_FIT.to; i++) {
+    stone_stand(game, world, cell, i, CHARGED_STAND);
+    if (CHARGED_STAND.ch > 0) return 1;
+  }
+  return 0;
+}
+
 // The most candidates the choice reads at once; a stone enters the top list in the order of its key, ties after the earlier.
 function top_add(warm, limit, cell, id, key) {
   let at = warm.count;

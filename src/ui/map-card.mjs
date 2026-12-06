@@ -16,16 +16,17 @@ import { DAY_PART_N } from '../data/day.mjs';
 import { COST_MAP_STEP } from '../data/day.mjs';
 import { map_way_crossings, map_beyond } from '../state/map-way.mjs';
 import { WORD_LAND_NAME, WORD_WAY } from '../data/words.mjs';
-import { MAPCARD_LINES } from '../data/map.mjs';
+import { MAPCARD_LINES, SIGN_TRACKS } from '../data/map.mjs';
 import { target_place } from '../state/map-target.mjs';
 import { finder_distance } from '../state/map-finder.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import {
   known_place_seen, known_place_today, known_place_trodden, known_has_landmark, known_landmark_found, known_landmark_name,
-  known_gate_learned, known_pod, known_fruit, known_tracks_shown, known_sighting_today,
+  known_gate_learned, known_pod, known_fruit, known_sighting_today,
   known_keeps, known_kinds,
 } from '../state/map-known.mjs';
+import { known_signs } from '../state/map-signs.mjs';
 import { text_cap, MID } from './text.mjs';
 import { type_clean, type_w, MSG_ROOM } from './type.mjs';
 
@@ -189,7 +190,7 @@ function place_lines(loaded, game, cell, put, skip) {
   put(fruit_line(game, cell));
   put(keeps_line(game, cell));
   put(kinds_line(game, cell));
-  if (known_tracks_shown(game, cell) === 1) put(WORD_CARD_TRACKS);
+  if ((known_signs(game)[cell] & SIGN_TRACKS) !== 0) put(WORD_CARD_TRACKS);
   for (let side = 0; side < SIDES; side++) put(gate_line(loaded, game, cell, side));
   if (known_place_trodden(game, cell) === 1) put(WORD_CARD_TRAIL);
 }

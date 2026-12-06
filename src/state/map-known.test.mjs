@@ -1,17 +1,15 @@
-// Unit tests of the queries the map's marks ask of what the game keeps (state/map-known.mjs): a sighting and whether it is of today, tracks
-// shown, fruit known and a tile trodden. Run: node --test src/state/map-known.test.mjs
+// Unit tests of the queries the map's marks ask of what the game keeps (state/map-known.mjs): a sighting and whether it is of today, fruit
+// known and a tile trodden. Run: node --test src/state/map-known.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { game_new, game_tracks_put, game_fruit_known_put, game_trod_put, game_cell_lift, game_set_entered } from './game.mjs';
+import { game_new, game_fruit_known_put, game_trod_put, game_cell_lift, game_set_entered } from './game.mjs';
 import { her_seen_put, her_seen_clear, her_keep_put, her_keep_place } from './her.mjs';
 import { podw_put_her } from './hold.mjs';
 import { HOW_NIGHT, NO_LOIKA } from '../data/night.mjs';
 import { PART_NIGHT } from '../data/day.mjs';
 import { HINT_BED } from '../data/diet.mjs';
-import { dock_known_add } from './dock.mjs';
-import { weather_bank_set, weather_in_bank } from './weather.mjs';
 import {
-  known_sighting_tile, known_sighting_today, known_sighting_kind, known_tracks_shown, known_fruit, known_trodden, known_place_seen,
+  known_sighting_tile, known_sighting_today, known_sighting_kind, known_fruit, known_trodden, known_place_seen,
   known_place_today, known_place_trodden, known_pod, known_bed, known_bed_tile,
 } from './map-known.mjs';
 
@@ -35,36 +33,6 @@ test('a sighting\'s kind is the realm list\'s, the first kind of the table when 
   g.roster.id[1] = 87; g.roster.sp[1] = 5;
   assert.equal(known_sighting_kind(g, 87), 5);
   assert.equal(known_sighting_kind(g, 88), 0);
-});
-
-test('tracks are shown while the reading is this turn\'s or the last, a kind is not known and the place is not explored', () => {
-  const g = game_new();
-  g.days = 10;
-  game_tracks_put(g, 4, 0b110, 10);
-  assert.equal(known_tracks_shown(g, 4), 1);
-  g.days = 11;
-  assert.equal(known_tracks_shown(g, 4), 1, 'the turn before');
-  g.days = 12;
-  assert.equal(known_tracks_shown(g, 4), 0, 'two turns old');
-  g.days = 11;
-  dock_known_add(g.dock, 1);
-  assert.equal(known_tracks_shown(g, 4), 1, 'one kind is still not known');
-  dock_known_add(g.dock, 2);
-  assert.equal(known_tracks_shown(g, 4), 0, 'every kind is known');
-  game_tracks_put(g, 5, 0b1, 11);
-  g.place[5].walked = 1;
-  assert.equal(known_tracks_shown(g, 5), 0, 'an explored place');
-  assert.equal(known_tracks_shown(g, 6), 0, 'no reading');
-});
-
-test('tracks in a cell inside the fog bank are not shown, and are again once the bank is not there', () => {
-  const g = game_new();
-  g.days = 3;
-  game_tracks_put(g, 100, 0b1, 3);
-  assert.equal(known_tracks_shown(g, 100), 1);
-  weather_bank_set(g.weather, { x: 4.5, y: 6.5, dx: 0, dy: 0, at: 0 });   // cell 100 is column 4, row 6 of the map
-  assert.equal(weather_in_bank(g.weather, g.acts, 100), 1, 'the bank is on that cell');
-  assert.equal(known_tracks_shown(g, 100), 0);
 });
 
 test('fruit known and a tile trodden answer from the place', () => {

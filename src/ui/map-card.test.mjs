@@ -8,7 +8,7 @@ import { mapfile_new, mapfile_load } from '../store/mapfile.mjs';
 import { MAPFILE_CELLS, MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
 import { MAPCARD_LINES } from '../data/map.mjs';
 import {
-  game_new, game_set_entered, game_cell_lift, game_tracks_put, game_kinds_put, game_fruit_known_put, game_trod_put, game_set_cell,
+  game_new, game_set_entered, game_cell_lift, game_sweep_put, game_kinds_put, game_fruit_known_put, game_trod_put, game_set_cell,
   game_set_target_who,
 } from '../state/game.mjs';
 import { her_seen_put, her_keep_put, her_keep_place } from '../state/her.mjs';
@@ -141,7 +141,7 @@ test('a pod, fruit (one, then more), tracks, a gate and the trail, in that order
   podw_put(game.place[FLAG].pod, 2, 3, 0, 0);
   lift(game, FLAG, 2, 3);
   game_fruit_known_put(game, FLAG, 1);
-  game_tracks_put(game, FLAG, 1, 3);
+  game_sweep_put(game, FLAG, 1, 0, 3);
   game.place[FLAG].walked = 0;
   game.world.stones.sides[FLAG * 4 + EAST] = 8;
   lift(game, FLAG, MAPFILE_TILES_W - 1, 0);

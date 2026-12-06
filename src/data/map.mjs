@@ -72,7 +72,22 @@ export const SIGN_BEAT = 1;
 export const SIGN_POD = 2;
 export const SIGN_TRACKS = 4;
 export const SIGN_BOLT = 8;
-export const SIGN_OLD = 16;        // not a sign: the sweep that read the cell's signs was a turn ago, so the marks are drawn faded
+export const SIGN_NAMED = SIGN_BEAT | SIGN_POD | SIGN_TRACKS | SIGN_BOLT;   // the bits the reach view says in words
+export const SIGN_OLD = 16;       // not a sign: the sweep that read the cell's signs was a turn ago, so the marks are drawn faded
+
+// The sign book's order and cap (the reference's mapSigns :5114 and pickSigns, src/logic/map-rules.mjs :59): a cell's entry takes the
+// priority of the highest thing it holds. Every entry of SIGN_PRI_ALWAYS or more is shown, then the rest by priority and cell down to
+// SIGN_CAP_PERCENT of the cells the map shows (at least SIGN_CAP_LEAST entries in all, those first ones included). A reading counts for
+// SIGN_AGE_MAX turns after its sweep.
+export const SIGN_PRI_SKULL = 11;
+export const SIGN_PRI_POD = 9;
+export const SIGN_PRI_BEAT = 5;
+export const SIGN_PRI_BOLT = 4;
+export const SIGN_PRI_TRACKS = 3;
+export const SIGN_PRI_ALWAYS = 9;
+export const SIGN_CAP_PERCENT = 40;
+export const SIGN_CAP_LEAST = 3;
+export const SIGN_AGE_MAX = 1;
 
 // The sizes the land is shown at (the screen that holds the choice is ui/map.mjs): the reach, the largest level of map.bin that fits
 // the square of places the Probe reaches, and the whole land at one pixel a tile; and the close size, look around (render/peek.mjs).

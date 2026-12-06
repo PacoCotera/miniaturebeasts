@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { map_ahead_fill } from './map-ahead.mjs';
 import { status_new } from './status.mjs';
-import { game_new, game_set_cell, game_set_facing, game_set_out, game_map_reveal, game_tracks_put } from '../state/game.mjs';
+import { game_new, game_set_cell, game_set_facing, game_set_out, game_map_reveal, game_sweep_put } from '../state/game.mjs';
 import { world_new, world_add } from '../state/world.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
@@ -107,7 +107,7 @@ test('the signs of his cell and the cell he faces: tracks the Probe read and a p
   const { g, w } = set_up(0);
   game_map_reveal(g, START + 1);
   game_set_facing(g, DIR_RIGHT);
-  game_tracks_put(g, START + 1, 1, g.days);
+  game_sweep_put(g, START + 1, 1, 0, g.days);
   const out = status_new();
   map_ahead_fill(out, g, w);
   assert.equal(out.here_signs, 0);

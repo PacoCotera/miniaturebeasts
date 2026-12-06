@@ -8,7 +8,7 @@ import {
   game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_emit, game_set_facing, game_set_last_dir, game_set_cell,
   game_map_been, game_set_cursor,
 } from '../state/game.mjs';
-import { tracks_show } from './tracks.mjs';
+import { sweep_show } from './sweep.mjs';
 import { target_arrive } from './target.mjs';
 import { COST_MAP_STEP } from '../data/day.mjs';
 import { day_spend } from './day.mjs';
@@ -26,7 +26,7 @@ export function map_reveal_square(game, cell, radius) {
   let fresh = 0;
   for (let y = cy - radius; y <= cy + radius; y++) {
     for (let x = cx - radius; x <= cx + radius; x++) {
-      if (x >= 0 && y >= 0 && x < MAP_W && y < MAP_H) fresh += tracks_show(game, y * MAP_W + x);
+      if (x >= 0 && y >= 0 && x < MAP_W && y < MAP_H) fresh += sweep_show(game, y * MAP_W + x);
     }
   }
   return fresh;
@@ -35,7 +35,7 @@ export function map_reveal_square(game, cell, radius) {
 // A step shows the cell it ends on, and lifts the 5 x 5 square round it unless the cell is in the fog bank (the reference's sweep). The
 // callers have spent the action's light first, so the bank has drifted.
 export function map_sweep(game, cell) {
-  if (weather_in_bank(game.weather, game.acts, cell) !== 0) { tracks_show(game, cell); return; }
+  if (weather_in_bank(game.weather, game.acts, cell) !== 0) { sweep_show(game, cell); return; }
   map_reveal_square(game, cell, 2);
 }
 
@@ -73,7 +73,7 @@ export function map_cursor_move(game, realm, dir) {
 
 // A step the map refuses with the cell he aimed at shown: the words say why and the pawn jitters.
 function map_refuse(game, to, message, why, dir) {
-  tracks_show(game, to);
+  sweep_show(game, to);
   game_set_msg(game, message, 0, 0);
   game_emit(game, EV_REFUSED, why, dir);
 }

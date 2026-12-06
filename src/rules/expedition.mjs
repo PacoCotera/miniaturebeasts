@@ -16,7 +16,7 @@ import {
   game_set_cell, game_set_out, game_set_cursor, game_set_pos, game_map_been, game_set_entered, game_set_last_dir, game_count_crossing,
   game_calls_clear, game_set_exp_in, game_exp_in_clear, game_rain_on_clear, game_turn_clear, game_acts_clear, game_trod_clear,
 } from '../state/game.mjs';
-import { tracks_read } from './tracks.mjs';
+import { sweep_read } from './sweep.mjs';
 import { target_arrive, target_clear } from './target.mjs';
 import { fruit_known_update } from './fruit-known.mjs';
 import { trip_set_seed } from '../state/bay.mjs';
@@ -118,7 +118,7 @@ function arrive(game, world, entry, dir, along) {
   turn_arrive(game, world.lv[slot], slot);
   dock_pods_place(game, world.lv[slot], x, y);   // a pod the Station returned to this place is buried now, near where he came in
   feed_name_sight(game, world.realm);      // a Loika in sight on arrival is named at once
-  tracks_read(game, game.cell);   // the reference's recordSigns on coming into a place (:2441)
+  sweep_read(game, game.cell);   // the reference's recordSigns on coming into a place (:2441)
   game_emit(game, EV_ENTERED, game.cell, first);
   if (first && game.msg_kind === MSG_NONE) game_set_msg(game, MSG_PLACE_NAMED, 0, 0);
 }
@@ -218,7 +218,7 @@ function cross_edge(game, world, dir) {
   const left = world.lv[game.slot];
   const along = dir === DIR_LEFT || dir === DIR_RIGHT ? game.y : game.x;   // the row or column he leaves on: the reference's alongOf
   game_count_crossing(game);
-  tracks_read(game, from);   // the reference's recordSigns on leaving the place across its edge (:2787)
+  sweep_read(game, from);   // the reference's recordSigns on leaving the place across its edge (:2787)
   game_set_last_dir(game, dir);
   game_set_cell(game, verdict.to, game.slot);
   game_map_been(game, verdict.to);

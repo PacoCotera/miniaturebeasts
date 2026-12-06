@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { land_make, FLAG, FLAG_TILE, LM_CELL, LM_TILE } from './map-fixture.test.mjs';
 import { mapmarks_draw } from './mapmarks.mjs';
-import { game_new, game_trod_put, game_tracks_put } from '../state/game.mjs';
+import { game_new, game_trod_put, game_sweep_put } from '../state/game.mjs';
 import { her_seen_put } from '../state/her.mjs';
 import { dock_known_add } from '../state/dock.mjs';
 import { stones_new } from '../state/stones.mjs';
@@ -222,7 +222,7 @@ test('a Loika seen today stands on her tile at the three sizes; an earlier day\'
 test('tracks stand in the mark row beside the skull, at the reach only, and only while the kinds are not known', () => {
   const game = game_make();
   const tracks = colour_of(MAPPIECE_TRACKS_20);
-  game_tracks_put(game, FLAG, 1 << 3, 0);
+  game_sweep_put(game, FLAG, 1 << 3, 0, 0);
   strike_skull_set(game.strike, FLAG);
   const top = TOP + place_height(MAP_SIZE_REACH) - MAPROW_INSET - 20;
   const view = draw(game, MAP_SIZE_REACH);
@@ -243,7 +243,7 @@ test('every row of the marks\' table has a group that is 0 or one bit of the lay
 test('a state draws no row of the groups it leaves off and every row of group 0, counted on a fixed record', () => {
   const game = game_make();
   game.days = 7;
-  game_tracks_put(game, FLAG, 1 << 3, 7);
+  game_sweep_put(game, FLAG, 1 << 3, 0, 7);
   strike_skull_set(game.strike, FLAG);
   podw_put(game.place[FLAG].pod, 20, 5, 0, 0);
   lift(game, FLAG, 20, 5);
