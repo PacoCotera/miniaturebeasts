@@ -81,7 +81,7 @@ function moved_kind(game, news) {
 
 // One of the turn's lines, said after "Night passed"; returns 1, the lines it makes.
 function say(game, kind, first, second) {
-  game_note_add(game, { kind, a: first, b: second, pri: NOTE_PRI_DAY, age: 0 });
+  game_note_add(game, { kind, first, second, pri: NOTE_PRI_DAY, age: 0 });
   return 1;
 }
 
