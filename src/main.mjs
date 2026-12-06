@@ -58,7 +58,7 @@ import {
   boot_open, boot_build_set, boot_progress, boot_game_on, boot_failed, boot_newer, boot_broken, boot_say, boot_reset_notice, boot_press,
   boot_frame, boot_active,
 } from './main-boot.mjs';
-import { faces_build, faces_show } from './main-faces.mjs';
+import { faces_build, faces_show, mini_images } from './main-faces.mjs';
 import {
   fxs, fx_build, fx_before_press, fx_press, fx_before_draw, fx_over, fx_screen, fx_frame, fx_tally, fx_veil, fx_keys_wait, fx_map_look,
 } from './main-fx.mjs';
@@ -417,7 +417,7 @@ async function game_start() {
   platform_view_palette(view.palette, loaded.art.palette);
   const hud = hud_images(lvgl, loaded);
   const cover = cover_image(lvgl, loaded);   // the box over a screen is painted on it (ui/screen.mjs)
-  screen_build(view.image, cover.dsc, hud, day_images(lvgl, loaded), corner_build(lvgl, loaded));
+  screen_build(view.image, cover.dsc, hud, day_images(lvgl, loaded), corner_build(lvgl, loaded), mini_images(lvgl, loaded.art));
   fx_build(lvgl, loaded, scene, hud);   // the chips that float, the counters, the mute
   const cond = cond_images(lvgl, loaded, scene);   // the bottom line's right end: the bolts, the fog's and wind's marks, the bolt's yellow
   cond_line_build(screen_root(), cond, cond.yellow);

@@ -59,6 +59,10 @@ export const WORD_NEXT_DOOR = ['The Call lifted the land next door · ', 'no fin
 export const WORD_GOAL_FIND = 'Find a Loika · feed her';
 export const WORD_GOAL_FEED = ' · feed her';
 export const WORD_GOAL_HOME = 'Bring it home · back to the start';
+// The goal band's last-seen line (the reference's WORDS.target.line, the editor's, bus 08:35 MX): "Sorrel · last seen west, in the meadow".
+export const WORD_LAST_SEEN = 'last seen';
+export const WORD_LAST_HERE = 'here';
+export const WORD_LAST_IN = 'in the ';
 export const WORD_LAND_NAME =['meadow', 'pond edge', 'rock field', 'wood', 'ford', 'cliff'];
 export const WORD_TURN_FRUIT = ['Fruit is back on one bush.', 'Fruit is back on ', ' bushes.'];
 // The turn's line of a herd: "The Loikas moved north." / "Unfamiliar creatures spread out." (the reference's realmTurn, :4119).

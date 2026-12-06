@@ -10,7 +10,7 @@ import { lines_map_edge, lines_map_start, lines_map_reach } from './lines-map.mj
 import { hold_left_phrase } from './hold-lines.mjs';
 import { MID } from './text.mjs';
 import {
-  GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME, GOAL_TARGET, CHECK_TURN, CHECK_WAY_BACK, CHECK_READ_MARK, CHECK_READ_PRINTS, CHECK_HER_NAME,
+  GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME, GOAL_TARGET, GOAL_LAST, CHECK_TURN, CHECK_WAY_BACK, CHECK_READ_MARK, CHECK_READ_PRINTS, CHECK_HER_NAME,
   CHECK_KEEP_TO,
 } from '../data/codes.mjs';
 import { WORD_PRINTS_READ_CTX } from '../data/prints-words.mjs';
@@ -18,11 +18,13 @@ import { WORD_GOAL_FIND, WORD_GOAL_FEED, WORD_GOAL_HOME, WORD_FACE_TURN, WORD_WA
 import { loika_name } from '../data/loika-names.mjs';
 import { WORD_DARK_LINE } from '../data/dark-words.mjs';
 import { lines_wild_forms } from './lines-wild.mjs';
+import { lines_last } from './lines-last.mjs';
 import { pieces_mark_ctx } from './pieces-lines.mjs';
 
 // The goal line under the top bar (the reference's goalLine), or empty when there is none to show.
 export function lines_goal(st) {
   if (st.goal === GOAL_TARGET) return st.goal_name + MID + WORD_WAY[st.goal_id];
+  if (st.goal === GOAL_LAST) return lines_last(st);
   if (st.goal === GOAL_FIND) return WORD_GOAL_FIND;
   if (st.goal === GOAL_FEED) return loika_name(st.names, st.goal_id) + WORD_GOAL_FEED;
   if (st.goal === GOAL_FED) return loika_name(st.names, st.goal_id);

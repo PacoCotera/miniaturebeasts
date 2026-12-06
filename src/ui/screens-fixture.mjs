@@ -17,7 +17,7 @@ export const page_art = {
 export function screens_fixture() {
   const log = lv_fake_install();
   const day = { frame: PICTURE, overlay: PICTURE, strips: part_pictures };
-  screen_build(PICTURE, PICTURE, hud_pieces, day, PICTURE);
+  screen_build(PICTURE, PICTURE, hud_pieces, day, PICTURE, hud_pieces);
   log.length = 0;
   return log;
 }

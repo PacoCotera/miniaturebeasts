@@ -11,8 +11,8 @@ import { SET_SEEDS } from './data/sets.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from './data/expedition.mjs';
 import { AHEAD_LAND } from './data/map.mjs';
 import { known_entered_name } from './state/map-known.mjs';
-import { GOAL_TARGET } from './data/codes.mjs';
-import { target_name } from './ui/map-card.mjs';
+import { GOAL_TARGET, GOAL_LAST } from './data/codes.mjs';
+import { target_name, place_where } from './ui/map-card.mjs';
 import { APRON, BAR_H, SCREEN_W, TILE } from './data/walk.mjs';
 
 // What the page loaded: the files every game shares, then what the game in play adds.
@@ -40,7 +40,9 @@ function band_fill(loaded, game) {
 // the goal band says its way to (the band names it as the map's card does, by its landmark when found).
 export function goal_fill_name(status, loaded, game) {
   band_fill(loaded, game);
-  status.goal_name = status.goal === GOAL_TARGET ? target_name(loaded, game) : '';
+  status.goal_name = '';
+  if (status.goal === GOAL_TARGET) status.goal_name = target_name(loaded, game);
+  if (status.goal === GOAL_LAST) status.goal_name = place_where(loaded, game, game.her.seen_cell[status.goal_id]);
   status.here_name = game.phase === PHASE_MAP ? known_entered_name(game, loaded.map, game.cell) : '';
   const facing_land = game.phase === PHASE_MAP && status.ahead === AHEAD_LAND;
   status.ahead_name = facing_land ? known_entered_name(game, loaded.map, status.ahead_cell) : '';

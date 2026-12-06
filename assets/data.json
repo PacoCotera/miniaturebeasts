@@ -240,7 +240,7 @@
   {
    "name": "words/words",
    "file": "src/data/words.mjs",
-   "sha256": "e802f7177366aa2c6e9d1c2e87ad1c78fc611d64c83ba42d621db29fb08daa55",
+   "sha256": "757ee702129e25108ba8c3b7e9d7c7efa7857c28c7deb95837b8f5067f57bd91",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",

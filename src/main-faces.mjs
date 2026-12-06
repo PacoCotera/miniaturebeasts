@@ -3,7 +3,7 @@
 // their records say. main.mjs asks `faces_open` first and hands the press and the redraw on.
 import { TILE_COUNT, PIECE_HER, PIECE_DAY, PIECE_BG, PIECE_SLOT, PIECE_ENERGY } from './data/probe-tiles.mjs';
 import { POD_MAX } from './data/hold.mjs';
-import { CREATURE_KINDS, CREATURE_SIZE, CREATURE_ROW_N, CREATURE_ROW_FIRST } from './data/creatures.mjs';
+import { CREATURE_KINDS, CREATURE_SIZE, CREATURE_MINI_SIZE, CREATURE_ROW_N, CREATURE_ROW_FIRST, CREATURE_ROW_MINI } from './data/creatures.mjs';
 import { ACT_BACK, ACT_CONFIRM } from './data/codes.mjs';
 import { WORD_PARTS } from './data/words.mjs';
 import { probe_new, probe_fill } from './rules/probe.mjs';
@@ -44,6 +44,17 @@ function guide_images(module, art) {
   for (let kind = 0; kind < CREATURE_KINDS; kind++) {
     const first = art.creature_rows[kind * CREATURE_ROW_N + CREATURE_ROW_FIRST];
     const picture = Object.assign(pic_of(art.creature_frames[first], CREATURE_SIZE, CREATURE_SIZE, false), { dx: 0, dy: 0 });
+    images.push(pod_image(module, picture, art.palette));
+  }
+  return images;
+}
+
+// The mini of each kind the creature pack holds as an image, by kind: her picture on the goal band's chip.
+export function mini_images(module, art) {
+  const images = [];
+  for (let kind = 0; kind < CREATURE_KINDS; kind++) {
+    const mini = art.creature_minis[art.creature_rows[kind * CREATURE_ROW_N + CREATURE_ROW_MINI]];
+    const picture = Object.assign(pic_of(mini, CREATURE_MINI_SIZE, CREATURE_MINI_SIZE, false), { dx: 0, dy: 0 });
     images.push(pod_image(module, picture, art.palette));
   }
   return images;

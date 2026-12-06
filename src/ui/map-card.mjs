@@ -41,6 +41,16 @@ export function place_name(loaded, game, cell) {
   return text_cap(WORD_LAND_NAME[loaded.realm.land[cell]]);
 }
 
+// The place as a sentence says it ("in the meadow"): its found landmark's name, else its land's word as it is. The goal band's last-seen
+// line names where she was seen by it.
+export function place_where(loaded, game, cell) {
+  if (known_landmark_found(game, loaded.map, cell) === 1) {
+    const name = known_landmark_name(loaded.map, cell);
+    if (name !== '') return name;
+  }
+  return WORD_LAND_NAME[loaded.realm.land[cell]];
+}
+
 // The place's own line. A name that would crowd the line out of its room stands alone.
 function place_line(loaded, game, cell) {
   if (known_place_seen(game, cell) === 0) {

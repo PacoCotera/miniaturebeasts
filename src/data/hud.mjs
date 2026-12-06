@@ -1,3 +1,5 @@
+import { SCREEN_W } from './walk.mjs';
+
 // The pieces of the reference's top bar and bottom line that the screen shows, and where the reference puts each (its 450 x 600 screen, in
 // the state a walk starts in). The pictures are the reference's own still cut into assets/hud/, one per name
 // below, at 1:1 (baked/pack/hud.pack is made from them); nothing here draws a picture.
@@ -27,6 +29,11 @@ const HUD_CRATE_ESSENCE = 17;
 export const HUD_DIR_FIRST = 18;
 export const HUD_DIR_HERE = 8;     // the pair of "here", after the eight ways
 export const HUD_DIR_SIZE = 9;
+// The goal band's words stand at x 28 (the mini's chip before them, or the goal mark's empty slot); when the band ends in an arrow, the arrow
+// and its margin off the right edge and 4 more take the room the words can have.
+export const HUD_BAND_X = 28;
+export const HUD_BAND_MARGIN = 8;
+export const HUD_BAND_ROOM = SCREEN_W - HUD_BAND_X - HUD_BAND_MARGIN - HUD_DIR_SIZE - 4;
 // The three sign pictures of the message box's card, 32 x 32, the pixel desk's signed files byte for byte (docs/assets.md, a sign card).
 export const HUD_SIGN_FIRST = 36;
 export const HUD_SIGN_SIZE = 32;
