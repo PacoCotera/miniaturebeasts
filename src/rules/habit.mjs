@@ -235,7 +235,8 @@ function habit_start(game, lv, i, hab) {
 function bed_seen(game, i, rt, turned) {
   const pl = game_here(game);
   const id = pl.cr_id[i];
-  if (game.her.bed_seen[id] !== 0 || visible(game, pl, i) === 0 || sleep_part(game, turned) === 0 || habit_at_bed(game, i, rt) === 0) return;
+  const skip = game.her.bed_seen[id] !== 0 || visible(game, pl, i) === 0 || sleep_part(game, turned) === 0;
+  if (skip || habit_at_bed(game, i, rt) === 0) return;
   her_bed_seen_put(game.her, id);
   game_count_page(game);
 }

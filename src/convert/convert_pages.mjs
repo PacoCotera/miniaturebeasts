@@ -133,7 +133,7 @@ function conv_keeps(sc, rec, id, pg) {
   }
 }
 
-// `pages[id].met`, the haunts she was read keeping and whether her bed was seen, of each Loika; the tile of that bed is dropped and counted.
+// `pages[id].met`, the haunts she was read keeping and whether her bed was seen, of each Loika; the tile of that bed is dropped, counted.
 function conv_her(sc, rec, pages) {
   if (pages === undefined) return;
   if (!is_object(pages)) { scan_fail(sc, SAVE_ERR_FIELD); return; }

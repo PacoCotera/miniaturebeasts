@@ -34,16 +34,22 @@ function feat_near(lv, x, y, kind) {
   return 0;
 }
 
+// A cave's whole floor is sheltered and has no overhang to name.
+function overhang_near(lv, x, y) {
+  return lv.ground === GROUND_CAVE ? 0 : tile_near(lv, x, y, 1, is_shelter);
+}
+
+// The side of an `offset` from him: 0 within WHERE_FAR_SIDE tiles, `first` beyond it on the plus side (east, south), else `second`.
+function far_of(offset, first, second) {
+  return offset > WHERE_FAR_SIDE ? first : offset < -WHERE_FAR_SIDE ? second : 0;
+}
+
 // The word of (x, y): a WHERE_ number. (from_x, from_y) is where he stands, for the side.
 export function where_of(lv, x, y, from_x, from_y) {
-  if (lv.ground !== GROUND_CAVE && tile_near(lv, x, y, 1, is_shelter) === 1) return WHERE_OVERHANG;
+  if (overhang_near(lv, x, y) === 1) return WHERE_OVERHANG;
   if (tile_near(lv, x, y, WHERE_NEAR_TREE, is_trunk) === 1) return WHERE_TREE;
   if (feat_near(lv, x, y, FEAT_BUSH) === 1) return WHERE_BUSH;
   if (feat_near(lv, x, y, FEAT_HOLE) === 1) return WHERE_HOLE;
   if (tile_near(lv, x, y, WHERE_NEAR_WATER, is_water) === 1) return WHERE_WATER;
-  const dx = x - from_x;
-  const dy = y - from_y;
-  const north_south = dy < -WHERE_FAR_SIDE ? 1 : dy > WHERE_FAR_SIDE ? 2 : 0;
-  const east_west = dx > WHERE_FAR_SIDE ? 1 : dx < -WHERE_FAR_SIDE ? 2 : 0;
-  return WHERE_SIDE + north_south * 3 + east_west;
+  return WHERE_SIDE + far_of(y - from_y, 2, 1) * 3 + far_of(x - from_x, 1, 2);
 }

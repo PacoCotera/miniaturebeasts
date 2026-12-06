@@ -1,5 +1,6 @@
-// A crate's pods carry no `bur` (the reference's seal, index.html f901589 :3933, writes each pod's id, kind, ground, how, seed and place, and no
-// `bur`): a dug pod sealed in a crate comes out of it as a pod from the ground, as the reference's does. Run: node --test src/state/bay-bur.test.mjs
+// A crate's pods carry no `bur` (the reference's seal, index.html f901589 :3933, writes each pod's id, kind, ground, how, seed and place,
+// and no `bur`): a dug pod sealed in a crate comes out of it as a pod from the ground, as the reference's does.
+// Run: node --test src/state/bay-bur.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bay_new, bay_seal, trip_new } from './bay.mjs';

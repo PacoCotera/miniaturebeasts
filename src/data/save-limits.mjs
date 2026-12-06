@@ -3,7 +3,7 @@
 // refused with a code, never cut.
 import { PLACE_MAX_H } from './walk.mjs';
 
-// the rewrite's own save version: the record of record.mjs (39: whether he saw a Loika at her bed from dusk on, bed_seen of record-pages.mjs;
+// the rewrite's own save version: the record of record.mjs (39: whether he saw a Loika at her bed from dusk on, bed_seen of record-pages;
 // 38: what the Probe's sweep read in a place besides its tracks, a slow beat
 // and a charged stone, pl_signs of record-map.mjs; 37: whether a named Loika shows the saddle once it was asked, looks of
 // record-pages.mjs; 36: the tile a Loika was last seen on, kept when she leaves it, last_tile, and

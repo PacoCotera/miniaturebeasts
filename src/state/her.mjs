@@ -37,7 +37,7 @@ export function her_new() {
     keep_k: new Uint8Array(ID_MAX * DAY_PART_N),
     // writer: her_keep_place. The realm cell her haunts lie in (all four are in one place), -1 where none was ever put on her page
     keep_cell: new Int16Array(ID_MAX).fill(-1),
-    // writer: her_bed_seen_put. 1 once he saw her at her bed from dusk on, read or not (the reference's pages[id].bed): her page keeps a row
+    // writer: her_bed_seen_put. 1 once he saw her at her bed from dusk on, read or not (the reference's pages[id].bed): a row of her page
     bed_seen: new Uint8Array(ID_MAX),
     // writer: her_looks_put. Whether she shows the saddle (data/her.mjs LOOKS_*), LOOKS_UNKNOWN until asked
     looks: new Uint8Array(ID_MAX),

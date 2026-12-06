@@ -7,8 +7,8 @@ import { MAP_CELLS } from '../data/expedition.mjs';
 import { HINT_REED, HINT_BED } from '../data/diet.mjs';
 import { game_new } from '../state/game.mjs';
 import { her_keep_put, her_bed_seen_put } from '../state/her.mjs';
-import { DAY_PART_N } from '../data/day.mjs';
 
+const PARTS = her_record_new().keep_haunt.length;   // the parts of day, and the most rows
 const realm = { land: new Uint8Array(MAP_CELLS).fill(1) };
 
 test('a Loika with no haunt noted has no rows', () => {
@@ -53,10 +53,10 @@ test('her bed seen and kept at a part is one row, with the part', () => {
 
 test('five haunts over the six parts and her bed seen: six rows, one for each kind and the most her page holds', () => {
   const g = game_new();
-  for (let part = 0; part < DAY_PART_N; part++) her_keep_put(g.her, 4, part, 9 * 256 + part, HINT_REED + (part % 5));
+  for (let part = 0; part < PARTS; part++) her_keep_put(g.her, 4, part, 9 * 256 + part, HINT_REED + (part % 5));
   her_bed_seen_put(g.her, 4);
   const out = her_record_new();
   her_fill(out, g, realm, 4);
-  assert.equal(out.keep_n, DAY_PART_N);
+  assert.equal(out.keep_n, PARTS);
   assert.equal(out.keep_haunt[out.keep_n - 1], HINT_BED);
 });

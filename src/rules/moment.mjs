@@ -1,7 +1,8 @@
 // A creature's moment: what it has done this expedition and the pod it may drop for it (the reference's awardMoment, shedReady, shedAllowed
 // and shedPod, index.html f901589 :3113-3131 and :3610-3637). A creature that has eaten or settled may drop a pod, once an expedition
 // and no more than SHED_MAX in all; the pod is a tuft on a free tile beside it. Which act of a kind is its moment is data/species.mjs
-// SP_MOMENT. Writes only through state/ (moment_mark, game_count_moment, moment_count_shed, roster_shed, piece_tuft_add).
+// SP_MOMENT. Writes only through state/ (moment_mark, game_count_moment, moment_count_shed, roster_shed, piece_tuft_add, night_fed_add,
+// once_spend, game_note_add and bed_told's her_keep_put).
 // A shake or a curl in the rain is also a moment, once a kind a place an expedition, and so is a settle (the Tuikis by its burrow, the
 // Tepor by a warm stone) once a kind a place an expedition. Not here, later: the words and the Log's line of a moment, the glint of the
 // shed, and the other kinds' moments (the grab, the dig, the air).
@@ -10,10 +11,13 @@ import {
 } from '../data/creatures.mjs';
 import { MAT_D } from '../data/hold.mjs';
 import { SP_MOMENT, SP_SETTLE, SP_FLAGS, SPF_ROUTINE, MOMENT_CALM, MOMENT_WARM } from '../data/species.mjs';
-import { MSG_MEAL_ATE, MSG_SETTLED } from '../data/codes.mjs';
-import { NOTE_PRI_PLAIN } from '../data/day.mjs';
+import { MSG_MEAL_ATE, MSG_SETTLED, MSG_FED } from '../data/codes.mjs';
+import { ONCE_TEACH_EATS } from '../data/once.mjs';
+import { NOTE_PRI_PLAIN, NOTE_PRI_DAY } from '../data/day.mjs';
 import { dock_known_has } from '../state/dock.mjs';
-import { game_here, game_count_moment } from '../state/game.mjs';
+import { game_here, game_count_moment, game_note_add } from '../state/game.mjs';
+import { night_fed_add } from '../state/night.mjs';
+import { once_spend } from '../state/once.mjs';
 import { game_note_say } from '../state/note-say.mjs';
 import { moment_mark, moment_acts_of, moment_count_shed } from '../state/moment.mjs';
 import { game_cr_state, game_cr_wet, game_cr_storm_shed, game_cr_taken, game_cr_calm, game_cr_warm } from '../state/creature-turn.mjs';
@@ -22,6 +26,7 @@ import { piece_tuft_add, tuft_at } from '../state/pieces.mjs';
 import { dice_draw_isii } from './dice.mjs';
 import { free_around } from './stand.mjs';
 import { hold_mat_add } from './hold.mjs';
+import { bed_told } from './bed.mjs';
 
 // The creature has eaten or settled this expedition.
 function bonded(game, id) {
@@ -53,6 +58,20 @@ export function moment_award(game, i, act) {
     game_note_say(game, MSG_MEAL_ATE, place.cr_sp[i], known, NOTE_PRI_PLAIN);
   }
   return 1;
+}
+
+// The creature has eaten the fruit lying on the ground (the reference's awardMoment for 'eat', :3114-3121): its moment, once an expedition.
+// A Loika is fed for the day as if from his hand, and gives no Data: the fed flag, the fruit teaching line spent, her line (which tells
+// where she sleeps, as the hand's does), and her bed on her page for tonight's pod. `level`: the level of the place.
+export function moment_ate(game, level, i) {
+  if (moment_award(game, i, MOMENT_ACT_EAT) === 0) return;
+  const place = game_here(game);
+  if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) === 0) return;
+  const id = place.cr_id[i];
+  const bed = bed_told(game, level, place, i);
+  night_fed_add(game.night, id);
+  once_spend(game.once, ONCE_TEACH_EATS);
+  game_note_add(game, { kind: MSG_FED, first: id, second: bed, pri: NOTE_PRI_DAY, age: 0 });
 }
 
 // A kind's calm and warm moments are had once a place an expedition (the Peplos' and the Wickle's settles have no such limit).

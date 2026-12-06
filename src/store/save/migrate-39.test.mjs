@@ -1,13 +1,14 @@
-// Unit tests of the step of format 38 to 39 (migrate.mjs) and of the field it adds (record-pages.mjs, bed_seen: whether he saw a Loika at her
-// bed from dusk on): a record round-trips with its beds seen, a format 38 text reads with none seen and the haunts kept, and a value past
-// one is refused. Run: node --test src/store/save/migrate-39.test.mjs
+// Unit tests of the step of format 38 to 39 (migrate.mjs) and of the field it adds (record-pages.mjs, bed_seen: whether he saw a Loika at
+// her bed from dusk on): a record round-trips with its beds seen, a format 38 text reads with none seen and the haunts kept, and a value
+// past one is refused. Run: node --test src/store/save/migrate-39.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { save_new } from './record.mjs';
 import { codec_write, codec_read } from './codec.mjs';
 import { SAVE_OK, SAVE_FORMAT, SAVE_ERR_FIELD } from '../../data/save-limits.mjs';
 import { HINT_BED } from '../../data/diet.mjs';
-import { DAY_PART_N } from '../../data/day.mjs';
+
+const PARTS = save_new().her_keep_k.length / save_new().her_day.length;   // the parts of day her page keeps haunts for
 
 function as_38(rec) {
   const doc = JSON.parse(codec_write(rec));
@@ -29,12 +30,12 @@ test('a record with beds seen round-trips', () => {
 
 test('a format 38 text reads with no bed seen, and the haunts her page keeps stay', () => {
   const rec = save_new();
-  rec.her_keep_k[3 * DAY_PART_N + 5] = HINT_BED;
+  rec.her_keep_k[3 * PARTS + 5] = HINT_BED;
   const back = codec_read(as_38(rec));
   assert.equal(back.err, SAVE_OK);
   assert.equal(back.record.format, SAVE_FORMAT);
   assert.equal(back.record.bed_seen.every((seen) => seen === 0), true);
-  assert.equal(back.record.her_keep_k[3 * DAY_PART_N + 5], HINT_BED);
+  assert.equal(back.record.her_keep_k[3 * PARTS + 5], HINT_BED);
 });
 
 test('a value past one is refused', () => {
