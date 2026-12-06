@@ -1,5 +1,5 @@
 {
- "total": 2727358,
+ "total": 2729278,
  "rows": {
   "a place's facts x 321": 584220,
   "the place drawer's pieces (ground, props and crowns)": 478800,
@@ -14,7 +14,7 @@
   "the game record, without its places": 45070,
   "a level x 3": 32499
  },
- "internal": 169582,
+ "internal": 171502,
  "raises": [
   {
    "before": 2496710,
@@ -309,6 +309,16 @@
    ],
    "why": "rwbug-pieces-parity-1: the status record holds the take marks (the bolt and glint of each stone, cup and mark in sight): 16 slots and 16 bit sets, 32 bytes; the lead's order bus ec5b99 draws them",
    "commit": "9826ae24"
+  },
+  {
+   "before": 2727358,
+   "after": 2729278,
+   "rows": [
+    "the total: 2727358 -> 2729278",
+    "the internal rows: 169582 -> 171502"
+   ],
+   "why": "map step 4 (rewrite-map-4-1): the way to the target, three arrays of 320 Int16 (state/map-way.mjs back and queue, ui/map.mjs ask.way) = 1920 bytes internal",
+   "commit": "50e6cfbf"
   }
  ]
 }
