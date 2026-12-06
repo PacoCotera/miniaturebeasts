@@ -301,7 +301,8 @@ export function creature_write(place, i, rec, creature) {
 }
 
 // ---- the wild creatures of the place he is in (g.place[g.slot]: each place keeps its own, where he left them) ----
-// The record of the place he stands in, or the "no place" record (the last) before he is in one: the same as game_here in state/game.mjs, which this file cannot import.
+// The record of the place he stands in, or the "no place" record (the last) before he is in one: the same as game_here in
+// state/game.mjs, which this file cannot import.
 function here(game) {
   return game.place[game.slot >= 0 ? game.slot : MAP_CELLS];
 }

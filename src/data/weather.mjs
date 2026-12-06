@@ -1,5 +1,6 @@
-// The weather's numbers, each named once (the reference's stormFor, stormRain, stormPeak, stormLevel, startExpeditionNow and advance; docs/weather.md). The band's and the bank's positions and speeds
-// are doubles, the reference's own values: whole numbers would not give the same game (DECISIONS.md, weather part 1).
+// The weather's numbers, each named once (the reference's stormFor, stormRain, stormPeak, stormLevel, startExpeditionNow and advance;
+// docs/weather.md). The band's and the bank's positions and speeds are doubles, the reference's own values: whole numbers would not give
+// the same game (DECISIONS.md, weather part 1).
 import { MAP_W, MAP_H } from './expedition.mjs';
 
 // The band: one storm crossing the map.
@@ -9,7 +10,8 @@ export const BAND_CRAWL = 0.024;            // columns a light while it covers t
 export const BAND_BEAT = 8;                 // the band's clock beats once in this many light: one flash and one strike roll a beat
 export const STORM_SHARE = 0.5;             // the share of expeditions that have a band (the first always does)
 export const BAND_FROM_WEST = MAP_W / 2;    // an anchor column this far east or beyond has the band start in the west, moving east
-export const BAND_LEAD = 3;                 // a start from the west: the west edge is this many columns plus the width upwind of the anchor's column
+// a start from the west: the west edge is this many columns plus the width upwind of the anchor's column
+export const BAND_LEAD = 3;
 export const BAND_LEAD_EAST = 4;            // a start from the east: the west edge is the anchor's column plus this
 export const BAND_FIRST_LATE = 2;           // the first expedition's band starts this many columns further off
 export const BAND_GONE_EAST = MAP_W + 1;    // west edge past this: gone
@@ -53,7 +55,8 @@ export const BANK_EDGE = 1;                 // the bank's centre is kept this fa
 export const BANK_X_MAX = MAP_W - BANK_EDGE;
 export const BANK_Y_MAX = MAP_H - BANK_EDGE;
 
-// Sight in the bank (the reference's SIGHT_FOG 4: a tile is in sight within 4 and a half, 4.5 squared is 20.25: in whole numbers dx * dx + dy * dy <= 20).
+// Sight in the bank (the reference's SIGHT_FOG 4: a tile is in sight within 4 and a half, 4.5 squared is 20.25: in whole numbers dx * dx
+// + dy * dy <= 20).
 export const SIGHT_FOG_SQ = 20;
 
 // The doubles of the record: where each sits in the one Float64Array.

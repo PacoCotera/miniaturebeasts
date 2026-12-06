@@ -17,7 +17,8 @@ import { fit_sides_of } from './fit.mjs';
 // What a set-out's choice leaves: the warm stones it keeps in their order (n of them: place cell[i], stone id[i], order key[i])
 // and the stone the sun warmed (sun_cell -1 for none). The caller owns it.
 export function warm_new() {
-  return { count: 0, cell: new Int16Array(WARM_MAX), id: new Uint8Array(WARM_MAX), key: new Float64Array(WARM_MAX), sun_cell: -1, sun_id: 0 };
+  return { count: 0, cell: new Int16Array(WARM_MAX), id: new Uint8Array(WARM_MAX), key: new Float64Array(WARM_MAX), sun_cell: -1,
+    sun_id: 0 };
 }
 
 const KIND = new Uint8Array(4);       // the kinds of the four sides of the cell asked about

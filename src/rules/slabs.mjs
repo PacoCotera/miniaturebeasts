@@ -1,6 +1,7 @@
-// Slabs: a heavy stone that stands in the way and can be pushed one tile along the way the explorer faces. What lay under it shows on its first push: a pod on its old tile, 2 Essence, or 1 Data;
-// what does not fit in a hold that is nearly full stays on the old tile to take later. As the reference's pushSlab, takeSlabLeft and occupant (index.html, commit f901589).
-// Writes only through state/ (state/hold.mjs, state/game.mjs); reads the level record.
+// Slabs: a heavy stone that stands in the way and can be pushed one tile along the way the explorer faces. What lay under it shows on its
+// first push: a pod on its old tile, 2 Essence, or 1 Data; what does not fit in a hold that is nearly full stays on the old tile to take
+// later. As the reference's pushSlab, takeSlabLeft and occupant (index.html, commit f901589). Writes only through state/
+// (state/hold.mjs, state/game.mjs); reads the level record.
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { UNDER_POD, UNDER_MAT, UNDER_FIND, MAT_S, MAT_D, CAP } from '../data/hold.mjs';
 import { EV_PUSHED, EV_TOOK_LEFT, MSG_SLAB_BUDGE, MSG_PUSH_POD, MSG_PUSH_MAT, MSG_PUSH_FIND, MSG_FULL } from '../data/codes.mjs';

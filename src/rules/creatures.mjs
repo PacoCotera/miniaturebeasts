@@ -96,7 +96,8 @@ function bolt_spot(game, lv, i, turned) {
 
 // ---------- the walk ----------
 // The walking distance to a target tile, cached for the next time (open ground only); the way round the others is made for the one move.
-// The cache is FIELD_CACHE_MAX fields, each made the first time its place is used and written over after that; when it is full it is dropped whole (field_n back to 0).
+// The cache is FIELD_CACHE_MAX fields, each made the first time its place is used and written over after that; when it is full it is
+// dropped whole (field_n back to 0).
 function field_for(cw, lv, tx, ty) {
   const key = ty * TILE_KEY + tx;
   for (let k = 0; k < cw.field_n; k++) if (cw.field_key[k] === key) return cw.field[k];
@@ -247,8 +248,8 @@ function creature_routine(game, level, i, rt, step) {
   }
 }
 
-// At a part-of-day turn a Loika who is alert or watching (and not bolted) is let go to her routine, whose target was made for the part before
-// (the reference's creatureTick, index.html :3719); her ease is kept and hears her again on the way.
+// At a part-of-day turn a Loika who is alert or watching (and not bolted) is let go to her routine, whose target was made for the part
+// before (the reference's creatureTick, index.html :3719); her ease is kept and hears her again on the way.
 function creature_released(game, i, rt) {
   const place = game_here(game);
   const looking = place.cr_st[i] === ST_ALERT || place.cr_st[i] === ST_WATCH;

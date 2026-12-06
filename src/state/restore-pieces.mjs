@@ -89,7 +89,8 @@ function pc_copy(rec, to, from) {
   rec.pc_read[to] = rec.pc_read[from];
 }
 
-// The entries of the places the game does not hold stay; the ones of the places it holds are made again from the game. Each returns how many it kept.
+// The entries of the places the game does not hold stay; the ones of the places it holds are made again from the game.
+// Each returns how many it kept.
 function pc_keep(rec, world) {
   let kept = 0;
   for (let i = 0; i < rec.pc_count; i++) if (world_slot(world, rec.pc_cell[i]) < 0) { pc_copy(rec, kept, i); kept += 1; }

@@ -16,7 +16,8 @@ import {
 } from '../data/log.mjs';
 import { habit_log_line, near_log_line, find_log_line } from './habit-lines.mjs';
 import {
-  WORD_LOG_TITLE, WORD_LOG_EMPTY, WORD_LOG_DAY, WORD_LOG_EARLIER, WORD_LOG_MOVES, WORD_LOG_AT_FLAG, WORD_LOG_FROM_FLAG, WORD_LOG_WAYS, WORD_LOG_THE, WORD_LOG_MET, WORD_LOG_KIND, WORD_LOG_FED, WORD_LOG_HER_PAGE, WORD_NEXT_PAGE,
+  WORD_LOG_TITLE, WORD_LOG_EMPTY, WORD_LOG_DAY, WORD_LOG_EARLIER, WORD_LOG_MOVES, WORD_LOG_AT_FLAG, WORD_LOG_FROM_FLAG, WORD_LOG_WAYS,
+  WORD_LOG_THE, WORD_LOG_MET, WORD_LOG_KIND, WORD_LOG_FED, WORD_LOG_HER_PAGE, WORD_NEXT_PAGE,
 } from '../data/log-words.mjs';
 import { WORD_LOG_PRINTS, WORD_PRINTS_WAS_HERE, WORD_PRINTS_WHEN, WORD_PRINTS_WHEN_YDAY } from '../data/prints-words.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
@@ -52,7 +53,8 @@ const DAYS_MAX = 4;
 
 const st = { open: 0, day: 0, top: 0, mark: -1, her: -1 };
 // The days the book holds, in order: each a first row, a count and where from the flag its page ends.
-const dv = { days: 0, day: new Int16Array(DAYS_MAX), first: new Int16Array(DAYS_MAX), count: new Int16Array(DAYS_MAX), from: new Uint8Array(DAYS_MAX) };
+const dv = { days: 0, day: new Int16Array(DAYS_MAX), first: new Int16Array(DAYS_MAX), count: new Int16Array(DAYS_MAX),
+  from: new Uint8Array(DAYS_MAX) };
 // The layout of one entry: whether it carries a picture, its body lines, its head lines and its height.
 const lay = { pic: 0, ls: [], hd: [], height: 0 };
 const obj = {
@@ -172,7 +174,8 @@ function lay_of(game, i) {
   const place = WORD_LOG_THE + WORD_LAND_NAME[book.land[i]];
   const first = (book.turn[i] > 0 ? 'T' + book.turn[i] + MID : '') + WORD_PARTS[book.part[i]];
   const room = lay.pic === 1 ? 288 : 360;
-  lay.hd = type_w(type_clean(first + MID + place), 0) <= room ? [first + MID + place] : [first].concat(type_wrap(type_clean(place), room, 2));
+  const joined = first + MID + place;
+  lay.hd = type_w(type_clean(joined), 0) <= room ? [joined] : [first].concat(type_wrap(type_clean(place), room, 2));
   lay.height = 48 + 24 * (lay.ls.length + lay.hd.length - 1);
 }
 

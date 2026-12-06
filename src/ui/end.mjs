@@ -105,7 +105,8 @@ function crates_build(root, label, hud) {
 }
 
 // ---------- the Case opened from End expedition ----------
-// `reduced` is 1 when the player asks for less motion: the count then stands at its end at once, as the reference's tallyElapsed gives TALLY_MS, and the first ✓ ends the expedition.
+// `reduced` is 1 when the player asks for less motion: the count then stands at its end at once, as the reference's tallyElapsed gives
+// TALLY_MS, and the first ✓ ends the expedition.
 export function end_tally_open(now, reduced) {
   tally.at = reduced === 1 ? now - TALLY_MS : now;
 }

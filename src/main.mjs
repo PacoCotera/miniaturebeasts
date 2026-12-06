@@ -49,13 +49,14 @@ import { menu_build, menu_show, menu_hide } from './ui/menu.mjs';
 import { riding_build } from './ui/riding.mjs';
 import { screen_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip } from './ui/screen.mjs';
 import {
-  platform_load, platform_view, platform_view_palette, platform_screen, platform_keys, platform_frames, platform_now, platform_reduced_motion, platform_store_get,
-  platform_store_set, platform_store_remove, platform_say, platform_file_text, platform_arrow_held, platform_wall,
-  platform_element, platform_ready, platform_local,
+  platform_load, platform_view, platform_view_palette, platform_screen, platform_keys, platform_frames, platform_now,
+  platform_reduced_motion, platform_store_get, platform_store_set, platform_store_remove, platform_say, platform_file_text,
+  platform_arrow_held, platform_wall, platform_element, platform_ready, platform_local,
 } from './platform/browser.mjs';
 import { platform_image_live } from './platform/image-live.mjs';
 import {
-  boot_open, boot_build_set, boot_progress, boot_game_on, boot_failed, boot_newer, boot_broken, boot_say, boot_reset_notice, boot_press, boot_frame, boot_active,
+  boot_open, boot_build_set, boot_progress, boot_game_on, boot_failed, boot_newer, boot_broken, boot_say, boot_reset_notice, boot_press,
+  boot_frame, boot_active,
 } from './main-boot.mjs';
 import { faces_build, faces_show } from './main-faces.mjs';
 import {
@@ -270,7 +271,7 @@ function arrow_step(key, mode) {
   return watch === 0 ? 1 : walk_after(key, start);
 }
 
-// A held walk after its step: it goes on while the step moved her. A step that did not move her is refused: the held arrow arms the edge peek.
+// A held walk after its step goes on while the step moved her; a step that did not is refused, and the held arrow arms the edge peek.
 function walk_after(key, start) {
   const game = play.game;
   if (game.phase !== PHASE_PLACE) return 0;
@@ -418,7 +419,7 @@ async function game_start() {
   const cover = cover_image(lvgl, loaded);   // the box over a screen is painted on it (ui/screen.mjs)
   screen_build(view.image, cover.dsc, hud, day_images(lvgl, loaded), corner_build(lvgl, loaded));
   fx_build(lvgl, loaded, scene, hud);   // the chips that float, the counters, the mute
-  const cond = cond_images(lvgl, loaded, scene);   // the bolts, the fog's mark, the wind's marks and the bolt's yellow, for the bottom line's right end
+  const cond = cond_images(lvgl, loaded, scene);   // the bottom line's right end: the bolts, the fog's and wind's marks, the bolt's yellow
   cond_line_build(screen_root(), cond, cond.yellow);
   const faces = face_images(lvgl, loaded);   // the part-of-day pictures, the Log's sketch
   cargo_build(hud, faces.one);

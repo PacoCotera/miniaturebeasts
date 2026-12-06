@@ -1,4 +1,5 @@
-// Her page: where each piece stands (the reference's drawHer and faceFrame, commit f901589, on its 450 x 600 screen) and the codes of what she says. Plain numbers only.
+// Her page: where each piece stands (the reference's drawHer and faceFrame, commit f901589, on its 450 x 600 screen) and the codes of
+// what she says. Plain numbers only.
 
 // The state line (the reference's herState): none, fed today, asleep in her pod, her pod in the Case.
 export const HER_STATE_NONE = 0;

@@ -89,8 +89,8 @@ export function map_signs(sc, rec, signs) {
   }
 }
 
-// The wild creatures of the region: one record each. b is the reference's own percent over 100 (a draw of pct(), two decimals), kept as whole hundredths, 0 to 100, with no rounding;
-// s and cv are carried as they are.
+// The wild creatures of the region: one record each. b is the reference's own percent over 100 (a draw of pct(), two decimals), kept as
+// whole hundredths, 0 to 100, with no rounding; s and cv are carried as they are.
 export function map_creatures(sc, rec, cr) {
   const count = scan_len(sc, cr, CR_MAX);
   for (let i = 0; i < count; i++) {

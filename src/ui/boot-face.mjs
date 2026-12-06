@@ -126,8 +126,8 @@ export function face_leave(target) {
   lv.screen_load(target);
 }
 
-// What the face shows: lines [{ text, top, colour }] in the type at 2x (centred, moved dx sideways), small [{ text, top }] in the type at 1x,
-// pips (-1: none; else how many are lit, under the first line) and ok, the words of ✓ ('' for none). Every slot not given is put away.
+// What the face shows: lines [{ text, top, colour }] in the type at 2x (centred, moved dx sideways), small [{ text, top }] in the type at
+// 1x, pips (-1: none; else how many are lit, under the first line) and ok, the words of ✓ ('' for none). Every slot not given is put away.
 export function face_set(spec) {
   const dx = spec.dx === undefined ? 0 : spec.dx;
   for (let i = 0; i < LINES; i++) {

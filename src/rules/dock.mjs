@@ -116,7 +116,8 @@ export function dock_trip_note(game, world, num) {
 }
 
 // ---------------------------------------------------------------- what the Station says back
-// The crates the Station took leave the Bay, whatever its dock count (a crate already gone is skipped). One line says how many and how many pods.
+// The crates the Station took leave the Bay, whatever its dock count (a crate already gone is skipped). One line says
+// how many and how many pods.
 function take_crates(game, inn) {
   let crates = 0;
   let pods = 0;

@@ -28,7 +28,8 @@ function state_words(rec) {
 export function her_lines(rec, text) {
   text.length = 0;
   if (rec.met === 1) {
-    text.push(WORD_HER_MET[0] + rec.day + WORD_HER_MET[1] + (rec.turn > 0 ? WORD_HER_TURN + rec.turn + WORD_HER_MET[1] : '') + WORD_PARTS[rec.part]);
+    const turn = rec.turn > 0 ? WORD_HER_TURN + rec.turn + WORD_HER_MET[1] : '';
+    text.push(WORD_HER_MET[0] + rec.day + WORD_HER_MET[1] + turn + WORD_PARTS[rec.part]);
     text.push(WORD_HER_PLACE + WORD_LAND_NAME[rec.land] + WORD_HER_MET[1] + from_words(rec.from));
   }
   // her state takes the when-line of the "last seen" pair

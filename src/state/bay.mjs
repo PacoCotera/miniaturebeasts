@@ -241,8 +241,8 @@ export function report_set_sealed(report, sealed) {
   report.sealed = sealed;
 }
 
-// The card of an expedition's end: `made` is { kind, number, days, places, tier, data, acts }, and `crate` is { sealed, pods }: the crate the
-// end sealed (sealed -1 and pods 0 when none), whose pods the card keeps after the Station takes it.
+// The card of an expedition's end: `made` is { kind, number, days, places, tier, data, acts }, and `crate` is { sealed, pods }: the crate
+// the end sealed (sealed -1 and pods 0 when none), whose pods the card keeps after the Station takes it.
 export function report_set(report, made, crate) {
   report.kind = made.kind;
   report.number = made.number;

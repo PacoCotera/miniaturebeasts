@@ -214,7 +214,8 @@ export function sites_reach(cw, lv, reached) {
 }
 
 // ---------- walking distance ----------
-// A step between neighbouring tiles crosses a drawn rim line (the reference's rimRefuses): the rim bits of the tile left, one a direction (up, down, left, right).
+// A step between neighbouring tiles crosses a drawn rim line (the reference's rimRefuses): the rim bits of the tile left, one
+// a direction (up, down, left, right).
 export function sites_rim_refuses(lv, fx, fy, tx, ty) {
   const dir = ty < fy ? 0 : ty > fy ? 1 : tx < fx ? 2 : 3;
   return (lv.grid.rim[fy * lv.grid.width + fx] >> dir) & 1;

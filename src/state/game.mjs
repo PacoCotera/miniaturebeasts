@@ -414,9 +414,9 @@ export function game_cell_lift(game, slot, x, y) {
   return 1;
 }
 
-// A note joins this press's notes (a full list drops the new one: a press makes a handful at most). A note equal in kind, first and second to one
-// already in the list is kept once, at the younger age: the reference shows equal notes as one line and they leave together, and a hold
-// of ten waits makes the same note ten times. Every call is counted in note_made, so a wait can tell that it made a note.
+// A note joins this press's notes (a full list drops the new one: a press makes a handful at most). A note equal in kind, first and second
+// to one already in the list is kept once, at the younger age: the reference shows equal notes as one line and they leave together, and a
+// hold of ten waits makes the same note ten times. Every call is counted in note_made, so a wait can tell that it made a note.
 // `note` is { kind, first, second, pri, age }, stored in the note_a and note_b arrays.
 export function game_note_add(game, note) {
   game.note_made += 1;

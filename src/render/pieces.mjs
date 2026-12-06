@@ -130,7 +130,8 @@ export function mark_draw(port, art, sc, feature_i) {
   const shift = hash_xy(tx, ty, PIECE_MARK_SHIFT_TAG) % PIECE_MARK_SHIFT_MOD;
   const pic = read ? art.mark_read : art.mark_unread[sc.motion && Math.floor((sc.now + shift) / PIECE_MARK_MS) % 2 === 1 ? 1 : 0];
   port_blit(
-    port, x + ((TILE - pic.width) >> 1), y + ((TILE - pic.height) >> 1), pic_of(pic.pixels, pic.width, pic.height, mark_mirrored(tx, ty)), lut
+    port, x + ((TILE - pic.width) >> 1), y + ((TILE - pic.height) >> 1), pic_of(pic.pixels, pic.width, pic.height, mark_mirrored(tx, ty)),
+      lut
   );
   if (sc.lv.feat_glass[feature_i] === 0 || read) return;
   const sh = art.shard;

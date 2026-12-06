@@ -26,7 +26,8 @@ import { screen_root, screen_hide_message } from './screen.mjs';
 import { topbar_make, topbar_put, topbar_case } from './topbar.mjs';
 import { FACE_LOG, FACE_N, tab_box, tab_word, face_day_make, face_day_show } from './case-tabs.mjs';
 import {
-  bar_make, rect_make, image_make, type_label_make, TYPE_NORMAL, TYPE_BIG, COL_INK, COL_NIGHT, COL_MIST, COL_PAPER, COL_SAND, COL_BARK, COL_SOIL, COL_CLAY,
+  bar_make, rect_make, image_make, type_label_make, TYPE_NORMAL, TYPE_BIG, COL_INK, COL_NIGHT, COL_MIST, COL_PAPER, COL_SAND, COL_BARK,
+  COL_SOIL, COL_CLAY,
 } from './parts.mjs';
 import { put, put_right } from './cargo.mjs';
 import { line_make, line_show } from './line.mjs';
@@ -43,7 +44,8 @@ const ROOM_MANY = { name: HER_NAME_ROOM_MANY, kind: HER_KIND_ROOM_MANY, count_y:
 const state = { open: 0, id: -1 };
 const keep_at = { first: -1 };   // the first part of the haunt row keep_words last made
 const ui = {
-  root: 0, top: null, day: null, name: 0, count: 0, kind: 0, cut: 0, rule: 0, dot: 0, pod: 0, keeps: 0, keep_rule: 0, keep_row: [], keep_pic: [], keep_paw: [],
+  root: 0, top: null, day: null, name: 0, count: 0, kind: 0, cut: 0, rule: 0, dot: 0, pod: 0, keeps: 0, keep_rule: 0, keep_row: [],
+  keep_pic: [], keep_paw: [],
   line: 0, row: null, art: null, text: [],
 };
 

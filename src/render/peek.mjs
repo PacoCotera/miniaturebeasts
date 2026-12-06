@@ -198,7 +198,8 @@ function place_peek(k) {
   const x = place_x(k);
   const y = place_y(k);
   const area = {
-    x, y, i0: Math.max(0, -x), j0: Math.max(0, -y), i1: Math.min(lv.grid.width * tp, VIEW_W - x), j1: Math.min(lv.grid.height * tp, VIEW_H - y),
+    x, y, i0: Math.max(0, -x), j0: Math.max(0, -y), i1: Math.min(lv.grid.width * tp, VIEW_W - x), j1: Math.min(lv.grid.height * tp,
+    VIEW_H - y),
     dw: lv.grid.width * tp,
   };
   if (area.i0 >= area.i1 || area.j0 >= area.j1) return;

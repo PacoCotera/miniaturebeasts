@@ -1,13 +1,14 @@
-// The dock's part of the one game record (state/game.mjs holds it as g.dock) and the two records the dock exchanges with the Station: dock_out, what the Companion says at a dock, and dock_in, what the Station says back
-// A note beside a field names the setters here that the rules call; the save's load (restore-dock.mjs load_*) and the old-save converter (convert/) assign the fields too, and nothing else does. Plain numbers in fixed arrays, so each record is a C struct.
-// Readers, outside this file: seated, said and carry_seen are read by rules/dock.mjs (seated also by main-dock.mjs, main-page.mjs,
-// rules/expedition.mjs, ui/menu.mjs and ui/end.mjs); exp_shield and exp_smax by main-fx.mjs, rules/dark.mjs, rules/strike.mjs and
-// rules/probe.mjs;
-// tier, shield, probe_seen, known and known_n by rules/dock.mjs and rules/probe.mjs (tier also rules/expedition.mjs, known also
-// rules/wild-line.mjs); mibi_n by main-keys.mjs, ui/menu.mjs and rules/first-walk.mjs; ret_seen, pend_n and pend_cell by
-// rules/first-walk.mjs, rules/idle-beat.mjs and rules/dock-return.mjs. The mibi_*, carried, lead, refused_* and trip_* lists are read
-// by dock_out_fill here, rules/dock.mjs (through the dock_* finders) and restore-dock.mjs write_*.
-// A name is a run of letter codes ending in 0 (NAME_MAX letters and the end) in a list of MIBI_MAX of them: the one text the dock carries is the player's own, typed at the Station.
+// The dock's part of the one game record (state/game.mjs holds it as g.dock) and the two records the dock exchanges with the Station:
+// dock_out, what the Companion says at a dock, and dock_in, what the Station says back A note beside a field names the setters here that
+// the rules call; the save's load (restore-dock.mjs load_*) and the old-save converter (convert/) assign the fields too, and nothing else
+// does. Plain numbers in fixed arrays, so each record is a C struct. Readers, outside this file: seated, said and carry_seen are read by
+// rules/dock.mjs (seated also by main-dock.mjs, main-page.mjs, rules/expedition.mjs, ui/menu.mjs and ui/end.mjs); exp_shield and exp_smax
+// by main-fx.mjs, rules/dark.mjs, rules/strike.mjs and rules/probe.mjs; tier, shield, probe_seen, known and known_n by rules/dock.mjs and
+// rules/probe.mjs (tier also rules/expedition.mjs, known also rules/wild-line.mjs); mibi_n by main-keys.mjs, ui/menu.mjs and
+// rules/first-walk.mjs; ret_seen, pend_n and pend_cell by rules/first-walk.mjs, rules/idle-beat.mjs and rules/dock-return.mjs. The mibi_*,
+// carried, lead, refused_* and trip_* lists are read by dock_out_fill here, rules/dock.mjs (through the dock_* finders) and
+// restore-dock.mjs write_*. A name is a run of letter codes ending in 0 (NAME_MAX letters and the end) in a list of MIBI_MAX of them: the
+// one text the dock carries is the player's own, typed at the Station.
 import { BAY } from '../data/cargo.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import { MIBI_MAX, KNOWN_MAX, CARRY_MAX } from '../data/save-limits.mjs';
@@ -19,24 +20,33 @@ const NAME_ROW = NAME_MAX + 1;
 // ---------------------------------------------------------------- the dock's part of the game record
 export function dock_new() {
   return {
-    seated: 0,                                        // writer: dock_set_seated. 1 while the Companion sits in the Station's cradle (the Station's own flag, as it was last read or pressed).
-    said: 0,                                          // writer: dock_set_said. 1 once the freeze has said why this dock; the later refusals are short. Lift starts it again.
-    dock_seen: 0,                                     // writer: dock_set_dock_seen. The Station's dock count the Companion has taken (the reference's S.dockSeen).
+    // writer: dock_set_seated. 1 while the Companion sits in the Station's cradle (the Station's own flag, as it was last read or pressed).
+    seated: 0,
+    // writer: dock_set_said. 1 once the freeze has said why this dock; the later refusals are short. Lift starts it again.
+    said: 0,
+    // writer: dock_set_dock_seen. The Station's dock count the Companion has taken (the reference's S.dockSeen).
+    dock_seen: 0,
     probe_seen: 0,                                    // writer: dock_set_probe. The Station's Probe number the Companion has taken.
-    carry_seen: 0,                                    // writer: dock_set_carry_seen. The Station's last carry request the Companion has answered.
-    ret_seen: 0,                                      // writer: dock_pend_put, dock_set_ret_seen. The number of the last pod the Station returned that the Companion has taken in (the adapter numbers them).
-    pend_n: 0,                                        // writer: dock_pend_put, dock_pend_remove. Pods returned and not yet buried: each waits for the first time he comes into its place (the reference's x -1).
+    // writer: dock_set_carry_seen. The Station's last carry request the Companion has answered.
+    carry_seen: 0,
+    // writer: dock_pend_put, dock_set_ret_seen. The number of the last pod the Station returned that the Companion has
+    // taken in (the adapter numbers them).
+    ret_seen: 0,
+    // writer: dock_pend_put, dock_pend_remove. Pods returned and not yet buried: each waits for the first time he comes into
+    // its place (the reference's x -1).
+    pend_n: 0,
     pend_ret: new Uint16Array(RET_MAX),               // writer: dock_pend_put, dock_pend_remove. Its number: the pod's id is `r` and this.
     pend_sp: new Uint8Array(RET_MAX),                 // writer: dock_pend_put, dock_pend_remove
     pend_ground: new Uint8Array(RET_MAX),             // writer: dock_pend_put, dock_pend_remove. The ground it lies on, its shell.
     pend_gs: new Uint32Array(RET_MAX),                // writer: dock_pend_put, dock_pend_remove. The genome seed it comes back with.
     pend_cell: new Int16Array(RET_MAX),               // writer: dock_pend_put, dock_pend_remove. The place it is buried in.
     pend_shed: new Uint16Array(RET_MAX),              // writer: dock_pend_put, dock_pend_remove. Its kept line (a released mibi), 0 none.
-    tier: 1,                                         // writer: dock_set_probe. The Probe's tier; a new one waits for the next set-out (dock_set_out).
+    // writer: dock_set_probe. The Probe's tier; a new one waits for the next set-out (dock_set_out).
+    tier: 1,
     shield: 0,                                        // writer: dock_set_probe, dock_set_out, dock_set_plates, dock_break.
     broken: 0,                                        // writer: dock_break, dock_set_probe. 1 from a break until the cradle mends it.
     exp_shield: 0,                                    // writer: dock_set_out, dock_set_exp_shield. The Shield of the expedition under way.
-    exp_smax: 0,                                      // writer: dock_set_out. The most the expedition's Shield has (its tier's, as set out).
+    exp_smax: 0,   // writer: dock_set_out. The most the expedition's Shield has (its tier's, as set out).
     known_n: 0,                                       // writer: dock_known_add. The kinds the Station has identified.
     known: new Uint8Array(KNOWN_MAX),                 // writer: dock_known_add
     mibi_n: 0,                                        // writer: dock_mibi_add
@@ -57,9 +67,11 @@ export function dock_new() {
     refused_seq: new Uint16Array(REFUSED_MAX),        // writer: dock_refused_put
     refused_id: new Int32Array(REFUSED_MAX),          // writer: dock_refused_put
     refused_why: new Uint8Array(REFUSED_MAX),         // writer: dock_refused_put
-    trip_n: 0,                                        // writer: dock_trip_put, dock_trips_handed. The trips made and not yet handed to the Station.
+    // writer: dock_trip_put, dock_trips_handed. The trips made and not yet handed to the Station.
+    trip_n: 0,
     trip_num: new Uint16Array(TRIP_MAX),              // writer: dock_trip_put. The expedition's number.
-    trip_partner: new Int32Array(TRIP_MAX).fill(-1),  // writer: dock_trip_put. The mibi that walked with him: none when he walked alone (a partner on the field is not recorded).
+    // writer: dock_trip_put. The mibi that walked with him: none when he walked alone (a partner on the field is not recorded).
+    trip_partner: new Int32Array(TRIP_MAX).fill(-1),
     trip_places: new Uint8Array(TRIP_MAX),            // writer: dock_trip_put. A bit for each ground entered (1 << GROUND_*).
     trip_storm: new Uint8Array(TRIP_MAX),             // writer: dock_trip_put
     trip_carried_n: new Uint8Array(TRIP_MAX),         // writer: dock_trip_put
@@ -171,8 +183,9 @@ export function dock_mibi_add(dock, id, sp, from) {
   return at;
 }
 
-// What the Station says of a mibi at each dock: its name, its birth, its growing time, since when it is the player's, and a bond (a bond is for good: it is only ever set).
-// `says` is { born, grow_at, since, since_floor, bonded, name, name_at }: `name` is a list of name rows and `name_at` the row it takes.
+// What the Station says of a mibi at each dock: its name, its birth, its growing time, since when it is the player's, and a bond (a bond is
+// for good: it is only ever set). `says` is { born, grow_at, since, since_floor, bonded, name, name_at }: `name` is a list of name rows
+// and `name_at` the row it takes.
 export function dock_mibi_set(dock, at, says) {
   dock.mibi_born[at] = says.born;
   if (says.grow_at > 0) dock.mibi_grow_at[at] = says.grow_at;
@@ -262,7 +275,8 @@ export function dock_known_has(dock, sp) {
   return 0;
 }
 
-// ---------------------------------------------------------------- dock_out: the Companion's words, filled by rules/dock.mjs dock_offer; the Station only reads
+// ---------------------------------------------------------------- dock_out: the Companion's words, filled by
+// rules/dock.mjs dock_offer; the Station only reads
 export function dock_out_new() {
   return {
     ver: DOCK_VER,                // hello: the version of the record
@@ -278,8 +292,10 @@ export function dock_out_new() {
     tier: 0,                      // probe
     shield: 0,
     smax: 0,
-    bay: bay_new(),               // the crates as they stand (each: n, trip, turn, supplies, explored, of, its pods, samples, species met and events: state/bay.mjs)
-    care_n: 0,                    // care: one row for each mibi; a fact the rewrite keeps no part of is sent as its start value, which the Station's merge leaves alone
+    // the crates as they stand (each: n, trip, turn, supplies, explored, of, its pods, samples, species met and events: state/bay.mjs)
+    bay: bay_new(),
+    // care: one row for each mibi; a fact the rewrite keeps no part of is sent as its start value, which the Station's merge leaves alone
+    care_n: 0,
     care_id: new Int32Array(MIBI_MAX),
     care_outings: new Uint16Array(MIBI_MAX),
     care_notches: new Uint8Array(MIBI_MAX),
@@ -341,8 +357,8 @@ function dock_out_trips(out, dock) {
   }
 }
 
-// dock_out says what the game's dock, bay, trip record and expedition number say now; `shield` is the Probe's plates as they stand (the expedition's own
-// while one runs). The one writer of dock_out.
+// dock_out says what the game's dock, bay, trip record and expedition number say now; `shield` is the Probe's plates as they stand (the
+// expedition's own while one runs). The one writer of dock_out.
 export function dock_out_fill(out, game, shield) {
   const dock = game.dock;
   out.ver = DOCK_VER;
@@ -366,7 +382,9 @@ export function dock_out_fill(out, game, shield) {
   dock_out_trips(out, dock);
 }
 
-// ---------------------------------------------------------------- dock_in: the Station's words, filled by the adapter (platform/station-old.mjs, the stand-in for the wire; it assigns the fields itself); the Companion only applies (rules/dock.mjs dock_take)
+// ---------------------------------------------------------------- dock_in: the Station's words, filled by the adapter
+// (platform/station-old.mjs, the stand-in for the wire; it assigns the fields itself);
+// the Companion only applies (rules/dock.mjs dock_take)
 export function dock_in_new() {
   return {
     dock_n: 0,                    // state: the Station's dock count

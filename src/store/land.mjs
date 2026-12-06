@@ -30,7 +30,8 @@ export function land_need(game, realm, has, sides) {
   return out;
 }
 
-// The cells round the one he stands in that the Probe's reach covers (every one when no start is set); with `sides` set the corners are left out.
+// The cells round the one he stands in that the Probe's reach covers (every one when no start is set); with `sides`
+// set the corners are left out.
 function want_round(game, has, sides, out) {
   const x = game.cell % MAP_W;
   const y = (game.cell / MAP_W) | 0;

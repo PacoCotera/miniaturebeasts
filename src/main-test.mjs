@@ -54,7 +54,8 @@ function look_loikas(game, here) {
     cr: Array.from({ length: here.cr_n }, (_, i) => [here.cr_id[i], here.cr_x[i], here.cr_y[i], here.cr_face[i]]),
     named: Array.from({ length: game.night.met_n }, (_, i) => game.night.met_id[i]),
     fed: Array.from({ length: game.night.fed_n }, (_, i) => game.night.fed_id[i]),
-    hers: Array.from({ length: here.pod.count }, (_, i) => [here.pod.loika[i], here.pod.x[i], here.pod.y[i], here.pod.bx[i], here.pod.by[i]])
+    hers: Array.from({ length: here.pod.count }, (_, i) => [here.pod.loika[i], here.pod.x[i], here.pod.y[i], here.pod.bx[i],
+      here.pod.by[i]])
       .filter((slot) => slot[0] >= 0),
     case_hers: Array.from({ length: game.hold.pod_n }, (_, i) => game.hold.pod_loika[i]).filter((slot) => slot >= 0),
     confirm: game.night.confirm,
@@ -94,7 +95,8 @@ function look_state(ctx) {
     check: status.check, msg: status.msg_kind, goal: lines_goal(status),
     paws: Array.from({ length: status.paw_n }, (_, k) => [status.paw_x[k], status.paw_y[k], status.paw_age[k]]),
     hold: Array.from(game.hold.mat),
-    pods: Array.from({ length: here.pod.count }, (_, i) => [here.pod.x[i], here.pod.y[i], here.pod.out[i], here.pod.hid[i], here.pod.bur[i]]),
+    pods: Array.from({ length: here.pod.count }, (_, i) => [here.pod.x[i], here.pod.y[i], here.pod.out[i], here.pod.hid[i],
+    here.pod.bur[i]]),
     slabs: look_slabs(game, held, here),
     ...look_screens(game),
     peek: ctx.play.peeking, pan: pan_active(pan) === 1 ? pan_frac(pan, platform_now()) : 0, pan_dir: pan.dir, walk: scene.walk,
@@ -199,7 +201,9 @@ function pieces_set(here, spec) {
   each(spec.tuft, (cell) => piece_tuft_add(here.piece, here.fruit, cell[0], cell[1]));
 }
 
-// The place's pieces set where a still wants them ({ lift: every tile lifted, calm: no weather, at: [x, y] the explorer's tile, ch: [[slot, charge]], full: [[slot, 0 | 1]], read: [[slot, turn]], warm: [stone numbers], tuft: [[x, y]] }), as the reference page's own state is set for the same still.
+// The place's pieces set where a still wants them ({ lift: every tile lifted, calm: no weather, at: [x, y] the explorer's tile, ch: [[slot,
+// charge]], full: [[slot, 0 | 1]], read: [[slot, turn]], warm: [stone numbers], tuft: [[x, y]] }), as the reference page's own state
+// is set for the same still.
 function pieces_tool(ctx, spec) {
   const game = ctx.play.game;
   const here = game_here(game);

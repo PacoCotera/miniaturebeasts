@@ -3,8 +3,8 @@
 // into 4 bytes a pixel (the HUD, the day strip, the faces, the Probe's pieces and the wind marks).
 import { pack_pic_of, pack_table } from './pack.mjs';
 
-// The picture at entry `id` of the pack as { width, height, bgra } (a Uint8Array of w * h * 4 bytes), or null when it is not a picture of w x h
-// (0 where any size will do) or has no colours after it.
+// The picture at entry `id` of the pack as { width, height, bgra } (a Uint8Array of w * h * 4 bytes), or null when it is not a picture of w
+// x h (0 where any size will do) or has no colours after it.
 export function piece_bgra(pack, id, width, height) {
   const pic = pack_pic_of(pack, id, width, height);
   const colours = pack_table(pack, id + 1);

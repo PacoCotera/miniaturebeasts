@@ -189,7 +189,8 @@ function next_heard(asleep) {
 
 function next_quiet() {
   NEXT.quiet = Math.min(255, NEXT.quiet + 1);
-  const to = NEXT.ease === EASE_UP && NEXT.quiet >= QUIET_UP ? EASE_GRAZE : NEXT.ease === EASE_WATCH && NEXT.quiet >= QUIET_WATCH ? EASE_UP : -1;
+  const up = NEXT.ease === EASE_UP && NEXT.quiet >= QUIET_UP;
+  const to = up ? EASE_GRAZE : NEXT.ease === EASE_WATCH && NEXT.quiet >= QUIET_WATCH ? EASE_UP : -1;
   if (to < 0) return;
   NEXT.ease = to;
   NEXT.quiet = 0;

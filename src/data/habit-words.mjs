@@ -28,7 +28,8 @@ export const WORD_WANT_SLEEP = ['her coat', 'her face', 'where she goes at first
 export const WORD_NOTE_STILL = 'keeping still';
 export const WORD_NOTE_ASLEEP = 'asleep, curled up';
 export const WORD_NOTE_RANGE = ['from far', 'from mid range', 'from near'];
-// What a note gave, by GOT_* bit (coat, face, where she goes), and the shape it says when it gave nothing: a plain sight's, and a sleeper's.
+// What a note gave, by GOT_* bit (coat, face, where she goes), and the shape it says when it gave nothing:
+// a plain sight's, and a sleeper's.
 export const WORD_NOTE_GAVE = ['her coat', 'her face', 'where she goes'];
 // (A note on the sleep habit in play says where she goes as the card does: WORD_WANT_SLEEP.)
 export const WORD_NOTE_SHAPE_STILL = 'a small shape in the grass';

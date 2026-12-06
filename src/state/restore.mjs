@@ -1,7 +1,11 @@
-// A game set down in a record and taken up again: restore_load puts a save record into a new game record, restore_write puts the game into the save record. The record is the one of
-// store/save/record.mjs, which the converter of an old save also fills; a record from an old save has no play block (play_on 0), so what only the page keeps starts as a new game's.
-// Writer rule: restore_load is the one writer of the game record at load (rules/resume.mjs calls it on a new record); it assigns the record's fields directly and goes through no rule, and its restore-*.mjs siblings (bay, crate, dock, fruit, hold, pages, pieces, place, strike, tokens, weather) assign the sub-records they take. It writes the once-flags, the counters and the screen (cursor, phase, cell, range, tile) itself. restore_write is called by main.mjs and reads the game record, assigning only the save record.
-// What the page does not model is never touched: restore_write changes only the fields it names, so a record read from an old save keeps the rest (mibis, tokens of the places it does not hold) whole.
+// A game set down in a record and taken up again: restore_load puts a save record into a new game record, restore_write puts the game into
+// the save record. The record is the one of store/save/record.mjs, which the converter of an old save also fills; a record from an old save
+// has no play block (play_on 0), so what only the page keeps starts as a new game's. Writer rule: restore_load is the one writer of the
+// game record at load (rules/resume.mjs calls it on a new record); it assigns the record's fields directly and goes through no rule, and
+// its restore-*.mjs siblings (bay, crate, dock, fruit, hold, pages, pieces, place, strike, tokens, weather) assign the sub-records they
+// take. It writes the once-flags, the counters and the screen (cursor, phase, cell, range, tile) itself. restore_write is called by
+// main.mjs and reads the game record, assigning only the save record. What the page does not model is never touched: restore_write changes
+// only the fields it names, so a record read from an old save keeps the rest (mibis, tokens of the places it does not hold) whole.
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { TIER_RANGE } from '../data/fit.mjs';
 import { AFOOT_NO, AFOOT_YES, CARRY_NONE, CARRY_FRUIT, SAVE_OK, SAVE_ERR_FIELD } from '../data/save-limits.mjs';
@@ -23,7 +27,8 @@ import { load_hold, write_hold, load_held, write_held, load_night, write_night }
 import { load_place, write_place, load_bare, write_bare, load_rows, write_rows } from './restore-place.mjs';
 import { restore_tokens } from './restore-tokens.mjs';
 
-// The screen he was on: a place on foot, the reach view, or the start map. Returns SAVE_OK, or an error code when the record names a place the game does not hold.
+// The screen he was on: a place on foot, the reach view, or the start map. Returns SAVE_OK, or an error code when the record names a
+// place the game does not hold.
 function load_screen(rec, game, world, phase) {
   game.cursor = rec.play_cursor;
   if (phase === PHASE_START) { game.phase = PHASE_START; return SAVE_OK; }
@@ -45,7 +50,8 @@ function load_screen(rec, game, world, phase) {
   return SAVE_OK;
 }
 
-// The screen a record was written on: an old save has no play block, so it is told by whether an expedition was under way and whether he was afoot.
+// The screen a record was written on: an old save has no play block, so it is told by whether an expedition was under
+// way and whether he was afoot.
 function phase_of(rec) {
   if (rec.play_on) return rec.play_phase;
   if (!rec.exp_on) return PHASE_START;
@@ -112,7 +118,8 @@ function write_sides(rec, game) {
   write_weather(rec, game);
 }
 
-// rec into game (a new game record) over the places of world. Returns SAVE_OK, or SAVE_ERR_FIELD when the screen he was on is a place the game does not hold.
+// rec into game (a new game record) over the places of world. Returns SAVE_OK, or SAVE_ERR_FIELD when the screen he was on is a
+// place the game does not hold.
 export function restore_load(rec, game, world) {
   game.rev.set(rec.rev);
   game.been.set(rec.been);
@@ -153,7 +160,8 @@ function write_screen(rec, game) {
   rec.play_last_dir = game.last_dir;
 }
 
-// game into rec, in place: only what the game models. The places of world are the ones it holds; the flags and entries of other cells in rec stay as they are.
+// game into rec, in place: only what the game models. The places of world are the ones it holds; the flags and entries of other cells
+// in rec stay as they are.
 export function restore_write(rec, game, world) {
   rec.rev.set(game.rev);
   rec.been.set(game.been);

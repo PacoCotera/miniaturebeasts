@@ -1,5 +1,5 @@
-// The reference's glyph table (render/font.mjs of the pinned game), copied by tools/bake-boot-glyphs.mjs: each glyph as its rows, # a lit glyph pixel, rows apart by |.
-// The small type of the boot and failure screens is drawn from it (ui/boot-small.mjs).
+// The reference's glyph table (render/font.mjs of the pinned game), copied by tools/bake-boot-glyphs.mjs: each glyph as its rows, # a lit
+// glyph pixel, rows apart by |. The small type of the boot and failure screens is drawn from it (ui/boot-small.mjs).
 export const BOOT_GLYPHS = new Map([
   ["0", ".##.|#..#|#..#|#..#|#..#|#..#|.##."],
   ["1", ".#.|##.|.#.|.#.|.#.|.#.|###"],

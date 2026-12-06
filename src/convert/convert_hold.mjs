@@ -1,12 +1,15 @@
 // The hold half of the converter (rewrite-d1-pods-1): what the old save carries of pods, samples, crates and trips, written into the
 // record. Each function reads one field group, writes fixed fields and accounts for what it leaves (scan.mjs). The record holds a pod as
 // the rewrite names it (data/pod-id.mjs: kind and two numbers); the old save spells it as text, parsed here.
-//  - a pod lying in a place (regions[].map.pods with a tile) is a row of the place's part, hidden (`h`) and buried (`bur`) as the old save has it; a pod with no tile yet (x -1: a returned pod waiting for its first visit) is dropped, counted;
-//  - the pods and samples in the case are exp.cargo's, or the hold the old save keeps between expeditions (`hold`) when no expedition is under way;
-//  - the Bay's crates are `bay`: each its supplies, pods, samples, species met and the world's events; a crate's end of the day (`trip`) is the suffix of its id;
-//  - the trips are the last TRIP_MAX of `trips`: the same rule as the trip a game makes (state/dock.mjs dock_trip_put drops the oldest when the list is full).
-// An id that none of the five spellings fits takes the next count of the realm as a pod laid back on the ground, as store/save/migrate.mjs
-// does (the rule is written there) for a pod of unknown origin.
+//  - a pod lying in a place (regions[].map.pods with a tile) is a row of the place's part, hidden (`h`) and buried (`bur`) as the old save
+// has it; a pod with no tile yet (x -1: a returned pod waiting for its first visit) is dropped, counted;
+//  - the pods and samples in the case are exp.cargo's, or the hold the old save keeps between expeditions (`hold`)
+// when no expedition is under way;
+//  - the Bay's crates are `bay`: each its supplies, pods, samples, species met and the world's events; a crate's end of the day (`trip`)
+// is the suffix of its id;
+//  - the trips are the last TRIP_MAX of `trips`: the same rule as the trip a game makes (state/dock.mjs dock_trip_put drops the oldest when
+// the list is full). An id that none of the five spellings fits takes the next count of the realm as a pod laid back on the ground, as
+// store/save/migrate.mjs does (the rule is written there) for a pod of unknown origin.
 import {
   POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, NO_CELL, GOT_NONE, HOW_GROUND, HOW_SLAB, IDK_SLAB, IDK_NIGHT, IDK_GROUND, IDK_LAID, IDK_RETURNED,
   GS_NONE
@@ -66,7 +69,8 @@ function pod_ident_slab(text) {
   return true;
 }
 
-// The id of a pod the realm or the game numbered, a letter and a number: the night's (n) keeps its number in the first place, the others in the second.
+// The id of a pod the realm or the game numbered, a letter and a number: the night's (n) keeps its number in the first
+// place, the others in the second.
 function pod_ident_letter(text) {
   const match = /^([npbr])([0-9]+)$/.exec(text);
   const night = match !== null && match[1] === 'n';

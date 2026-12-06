@@ -1,6 +1,7 @@
-// Haunts and routines of the wild Loika (the reference's gen7/haunts.mjs, canon: the book's page on the wild Loika's routines). Pure: a function of the realm seed, a place's site list and the ids given;
-// nothing is stored here and nothing is drawn. A site list is plain arrays: { n, k, x, y, hollow, id } (rules/sites.mjs makes it); a Loika's haunts are four places in it (NO_SITE for none).
-// The order of every list and every draw is the reference's, so the same seed and id give her the same haunts.
+// Haunts and routines of the wild Loika (the reference's gen7/haunts.mjs, canon: the book's page on the wild Loika's routines). Pure: a
+// function of the realm seed, a place's site list and the ids given; nothing is stored here and nothing is drawn. A site list is plain
+// arrays: { n, k, x, y, hollow, id } (rules/sites.mjs makes it); a Loika's haunts are four places in it (NO_SITE for none). The order of
+// every list and every draw is the reference's, so the same seed and id give her the same haunts.
 import {
   SITE_MAX, SITE_REED, SITE_SHORE, SITE_SWEEP, SITE_GROVE, SITE_OUTCROP, SITE_LAND,
   SLOT_WATER, SLOT_GRASS, SLOT_THIRD, SLOT_BED, SLOT_N, SLOT_TAG, NO_SITE, HAUNT_GAP,
@@ -370,7 +371,8 @@ export function haunts_on(doings, sites, night, hs) {
 }
 
 // ---------- the routine: where she is by part of day ----------
-// The slot she keeps at a routine part of day (RT_*): an early one is up and bedded before the dusk is done, a late one wakes slow and walks to her bed in the dusk.
+// The slot she keeps at a routine part of day (RT_*): an early one is up and bedded before the dusk is done, a late one wakes slow and
+// walks to her bed in the dusk.
 export function haunts_slot(doings, rt_part) {
   return haunts_is_late(doings) ? ROUTINE_LATE[rt_part] : ROUTINE_EARLY[rt_part];
 }

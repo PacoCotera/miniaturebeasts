@@ -92,8 +92,8 @@ export function pack_table(pack, id) {
   return wide === 2 ? new Uint16Array(pack.bytes.buffer, at, count) : new Uint32Array(pack.bytes.buffer, at, count);
 }
 
-// Fills `out` ({ width, height, dx, dy, pixels }) with the picture of entry `id`: its size, where the page lays it in its box and its numbers,
-// row by row. Returns PACK_OK, or PACK_ERR_ENTRY when there is no such entry or it is a table.
+// Fills `out` ({ width, height, dx, dy, pixels }) with the picture of entry `id`: its size, where the page lays it in its box and its
+// numbers, row by row. Returns PACK_OK, or PACK_ERR_ENTRY when there is no such entry or it is a table.
 export function pack_pic(pack, id, out) {
   if (pack.ok === 0 || id < 0 || id >= pack.entry_n) return PACK_ERR_ENTRY;
   const row = PACK_HEADER + PACK_ENTRY * id;
@@ -106,8 +106,8 @@ export function pack_pic(pack, id, out) {
   return PACK_OK;
 }
 
-// What a family's loader asks of an entry it names: the picture of entry `id` as a new record { width, height, dx, dy, pixels }, or null when it is
-// not a picture of w x h (0 where any size will do).
+// What a family's loader asks of an entry it names: the picture of entry `id` as a new record { width, height, dx, dy, pixels }, or null
+// when it is not a picture of w x h (0 where any size will do).
 export function pack_pic_of(pack, id, width, height) {
   const pic = { width: 0, height: 0, dx: 0, dy: 0, pixels: null };
   if (pack_pic(pack, id, pic) !== PACK_OK) return null;

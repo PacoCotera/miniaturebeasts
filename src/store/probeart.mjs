@@ -8,9 +8,9 @@ import { PACK_PROBE } from '../data/pack-file.mjs';
 import { pack_new, pack_open_n, pack_pic_of, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
 import { piece_bgra } from './piece.mjs';
 
-// bytes: the file. Returns { err, widths, heights, bgra, icon }: a width and a height for each piece, bgra a Uint8Array of width * height * 4 bytes (blue,
-// green, red, alpha) for each; icon[PROBE_ICON_*] the menus' icons, each { width, height, dx, dy, pixels } (the last three are the sealed
-// screen's menu rows); paw the paw of a row of "where she keeps", 18 x 18 in the same form.
+// bytes: the file. Returns { err, widths, heights, bgra, icon }: a width and a height for each piece, bgra a Uint8Array of width * height *
+// 4 bytes (blue, green, red, alpha) for each; icon[PROBE_ICON_*] the menus' icons, each { width, height, dx, dy, pixels } (the last three
+// are the sealed screen's menu rows); paw the paw of a row of "where she keeps", 18 x 18 in the same form.
 export function probeart_load(bytes) {
   const out = { err: PACK_OK, widths: new Int32Array(PIECE_COUNT), heights: new Int32Array(PIECE_COUNT), bgra: [], icon: [], paw: null };
   const pack = pack_new();

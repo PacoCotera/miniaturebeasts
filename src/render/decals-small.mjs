@@ -86,8 +86,8 @@ function small_of(set, kind, size) {
   return cache.kind[kind];
 }
 
-// The decals of the place laid into `layer`, the place's small picture (grid.width * Tp by grid.height * Tp numbers, 0 where none): lv the place's
-// level, loaded the tile set and the view's palette (the walk art's: `loaded.set`, `loaded.art.palette`), Tp the
+// The decals of the place laid into `layer`, the place's small picture (grid.width * Tp by grid.height * Tp numbers, 0 where none): lv the
+// place's level, loaded the tile set and the view's palette (the walk art's: `loaded.set`, `loaded.art.palette`), Tp the
 // tile size of the look-around (12 or 8).
 export function decals_small_fill(layer, place, lv, loaded, Tp) {
   const { set, art } = loaded;
@@ -100,7 +100,8 @@ export function decals_small_fill(layer, place, lv, loaded, Tp) {
     const y = place.decal_y[decal];
     if (decal_dropped(lv, set, place.decal_kind[decal], x, y) === 1) continue;
     const pic = small_of(set, place.decal_kind[decal], size);
-    pic_lay(layer, pic, { x: Math.floor(x / k) - pic.ax, y: Math.floor(y / k) - pic.ay }, { width: lv.grid.width * Tp, height: lv.grid.height * Tp }, Tp);
+    pic_lay(layer, pic, { x: Math.floor(x / k) - pic.ax, y: Math.floor(y / k) - pic.ay }, { width: lv.grid.width * Tp,
+      height: lv.grid.height * Tp }, Tp);
   }
 }
 
@@ -114,7 +115,8 @@ function pic_lay(layer, pic, corner, size, Tp) {
     if (((y0 + row) & 1) === 0 || j < 0 || j >= rows) continue;
     for (let col = 0; col < pic.width; col++) {
       const i = ((x0 + col - 1) >> 1) - APRON * Tp;
-      if (((x0 + col) & 1) === 1 && pic.px[row * pic.width + col] !== 0 && i >= 0 && i < cols) layer[j * cols + i] = pic.px[row * pic.width + col];
+      const pixel = pic.px[row * pic.width + col];
+      if (((x0 + col) & 1) === 1 && pixel !== 0 && i >= 0 && i < cols) layer[j * cols + i] = pixel;
     }
   }
 }

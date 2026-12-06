@@ -20,9 +20,9 @@ function pods_read(pack, art) {
   return true;
 }
 
-// bytes: the file. Returns { err, art }: art.slab is one picture { width, height, dx, dy, pixels }; art.pod_one[s] and art.pod_two[s] are the
-// pictures of shell s, s in 0 .. POD_SHELL_COUNT (the last is the default shell); art.crate_lid and art.crate_icon are the sealed crate's,
-// art.icon_send, art.icon_cargo and art.icon_log the field menu's and the Log's.
+// bytes: the file. Returns { err, art }: art.slab is one picture { width, height, dx, dy, pixels }; art.pod_one[s] and art.pod_two[s] are
+// the pictures of shell s, s in 0 .. POD_SHELL_COUNT (the last is the default shell); art.crate_lid and art.crate_icon are the sealed
+// crate's, art.icon_send, art.icon_cargo and art.icon_log the field menu's and the Log's.
 export function holdart_load(bytes) {
   const out = { err: PACK_OK, art: null };
   const pack = pack_new();

@@ -1,7 +1,9 @@
-// Fruit lying on the ground (the reference's putDown and pickUp, index.html f901589 :3005-3011, and the label of patchAction :2877-2894). "Put down the fruit" lays the fruit of the hand on the tile in front with
-// put 1 and leaves the hand empty; "Pick up the fruit" takes one from the ground into a free hand; a full hand says "Hands full". A fruit he put down is acted on even under the veil; one that was not put there only
-// once its tile is seen. Standing on a fruit with the hand free and nothing in front acts on it too (the reference's standingOn). Each act is one action; the caller pays the light. Writes only through state/;
-// the effects go out as events (data/effects.mjs), no rule calls a sound or a drawing.
+// Fruit lying on the ground (the reference's putDown and pickUp, index.html f901589 :3005-3011, and the label of patchAction :2877-2894).
+// "Put down the fruit" lays the fruit of the hand on the tile in front with put 1 and leaves the hand empty; "Pick up the fruit" takes one
+// from the ground into a free hand; a full hand says "Hands full". A fruit he put down is acted on even under the veil; one that was not
+// put there only once its tile is seen. Standing on a fruit with the hand free and nothing in front acts on it too (the reference's
+// standingOn). Each act is one action; the caller pays the light. Writes only through state/; the effects go out as events
+// (data/effects.mjs), no rule calls a sound or a drawing.
 import { CHECK_PICK, CHECK_FULL, CHECK_VEILED, EV_PUT_FRUIT, EV_TOOK_FRUIT, MSG_TOOK_FRUIT } from '../data/codes.mjs';
 import { game_events_clear, game_msg_clear, game_count_press, game_set_carry, game_set_msg, game_emit, game_here } from '../state/game.mjs';
 import { fruit_add, fruit_remove, fruit_at } from '../state/fruit.mjs';

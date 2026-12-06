@@ -1,6 +1,8 @@
-// The dew cups and the tufts: what the check button is and does for them in front, and what they have left to take (the reference's takeDew :3057, takeTuft :3021, cupFull :1355, the labels :2896 and :2914,
-// the refills :3366 and :4059, index.html f901589). Every call into it is made already (rules/pieces.mjs, rules/left.mjs, rules/turn.mjs). A cup is a place `slot` of the level's list (lv.feat_kind[slot] === FEAT_CUP;
-// what it was made as is lv.feat_full[slot]); a tuft is a place `i` of the place's tuft list (g.place[...].piece.tuft_x, tuft_y, tuft_id). What the place keeps is state/pieces.mjs; this file writes only through its writers.
+// The dew cups and the tufts: what the check button is and does for them in front, and what they have left to take (the reference's takeDew
+// :3057, takeTuft :3021, cupFull :1355, the labels :2896 and :2914, the refills :3366 and :4059, index.html f901589). Every call into it is
+// made already (rules/pieces.mjs, rules/left.mjs, rules/turn.mjs). A cup is a place `slot` of the level's list (lv.feat_kind[slot] ===
+// FEAT_CUP; what it was made as is lv.feat_full[slot]); a tuft is a place `i` of the place's tuft list (g.place[...].piece.tuft_x, tuft_y,
+// tuft_id). What the place keeps is state/pieces.mjs; this file writes only through its writers.
 import {
   CHECK_NONE, CHECK_TAKE_DEW, CHECK_TAKE_TUFT, EV_TOOK_DEW, EV_TOOK_TUFT, MSG_TOOK_ESSENCE, MSG_REFUSE_DEW, MSG_REFUSE_TUFT,
 } from '../data/codes.mjs';
@@ -11,7 +13,8 @@ import { piece_set_full, piece_set_at, piece_tuft_remove, cup_full } from '../st
 import { weather_in_bank } from '../state/weather.mjs';
 import { hold_mat_add } from './hold.mjs';
 
-// Three actions after a cup was emptied it may fill again in the fog bank (:3366). The reference reads `at || -99`: an `at` of 0 counts as never emptied, so does a cup that was not.
+// Three actions after a cup was emptied it may fill again in the fog bank (:3366). The reference reads `at || -99`: an `at` of 0 counts as
+// never emptied, so does a cup that was not.
 const REFILL_ACTIONS = 3;
 const NEVER = -99;
 

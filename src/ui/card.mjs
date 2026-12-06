@@ -1,6 +1,8 @@
-// The dusk, night and dawn cards over the whole screen (the reference's cardShow, cardPass and drawDuskCard): a press that crosses the clock into dusk or night, or ends the night, raises the card of that part;
-// while it is up the check button alone passes it and every other key is spent on it. The picture is the art desk's painting at 1:1 (store/cardart.mjs), written into one LVGL picture the page holds; the
-// screen's own state is which card is up. Only LVGL's own calls, from api.json. (The reference moves a card a little from its own pixels when motion is on; the still is what reduced motion keeps.)
+// The dusk, night and dawn cards over the whole screen (the reference's cardShow, cardPass and drawDuskCard): a press that crosses the
+// clock into dusk or night, or ends the night, raises the card of that part; while it is up the check button alone passes it and every
+// other key is spent on it. The picture is the art desk's painting at 1:1 (store/cardart.mjs), written into one LVGL picture the page
+// holds; the screen's own state is which card is up. Only LVGL's own calls, from api.json. (The reference moves a card a little from its
+// own pixels when motion is on; the still is what reduced motion keeps.)
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H } from '../data/walk.mjs';
 import { PART_DUSK, PART_NIGHT } from '../data/day.mjs';

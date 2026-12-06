@@ -1,6 +1,7 @@
-// The bottom line as the reference lays it out (drawLine): [check mark, its words, dot, arrow and the way out] divider [the words of the place]. 36 px high, the words 12 px under its top, 8 px of padding;
-// the check part and the way out are never dropped, the middle shrinks first. Every screen of the Companion has this line, so each builds its own on a bar with line_make and sets it with line_show.
-// Only LVGL's own calls, from api.json. Words are given clean (ui/type.mjs type_clean).
+// The bottom line as the reference lays it out (drawLine): [check mark, its words, dot, arrow and the way out] divider [the words of the
+// place]. 36 px high, the words 12 px under its top, 8 px of padding; the check part and the way out are never dropped, the middle shrinks
+// first. Every screen of the Companion has this line, so each builds its own on a bar with line_make and sets it with line_show. Only
+// LVGL's own calls, from api.json. Words are given clean (ui/type.mjs type_clean).
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, LINE_H } from '../data/walk.mjs';
 import {

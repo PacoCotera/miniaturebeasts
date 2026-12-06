@@ -10,8 +10,10 @@ const GLYPH = { up: 0.4, down: 0.4, left: 0.4, right: 0.4, call: 0.46, back: 0.5
 // signed cap pictures (ui/exploration/shell/cap-*-10mm.png), which the staged Station tree does not carry (differences.md).
 const ARROW = { left: 'M3 8l7-5v10z', up: 'M8 3l5 7H3z', down: 'M8 13L3 6h10z', right: 'M13 8L6 3v10z' };
 const GLYPH_CONFIRM = '<svg viewBox="-8 -8 64 64"><path stroke-width="6" d="M10 26 L20 36 L39 13"/></svg>';
-const GLYPH_BACK = '<svg viewBox="-8 -8 64 64" style="fill:none;stroke:var(--mb-bone);stroke-linecap:round;stroke-linejoin:round"><path stroke-width="4.5" d="M27 10 L13 24 L27 38 M13 24 H39"/></svg>';
-const GLYPH_CALL = '<svg viewBox="0 0 26 26"><path d="M7 8a7 7 0 0 1 0 10M11.5 5a11 11 0 0 1 0 16M16 2.5a14.5 14.5 0 0 1 0 21"/><circle cx="4" cy="13" r="1.6" fill="#fff" stroke="none"/></svg>';
+const GLYPH_BACK = '<svg viewBox="-8 -8 64 64" style="fill:none;stroke:var(--mb-bone);stroke-linecap:round;stroke-linejoin:round">' +
+  '<path stroke-width="4.5" d="M27 10 L13 24 L27 38 M13 24 H39"/></svg>';
+const GLYPH_CALL = '<svg viewBox="0 0 26 26"><path d="M7 8a7 7 0 0 1 0 10M11.5 5a11 11 0 0 1 0 16M16 2.5a14.5 14.5 0 0 1 0 21"/>' +
+  '<circle cx="4" cy="13" r="1.6" fill="#fff" stroke="none"/></svg>';
 
 // The pin's key look: the page's own link tags, from the Station's tree (root: its address, ending in a slash).
 let styled = 0;

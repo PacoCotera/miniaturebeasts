@@ -1,5 +1,6 @@
-// What main hands to the effects and the sounds, kept out of main.mjs: after a press its events go through the event-to-effect table (data/effects.mjs) to what is seen (render/fx.mjs) and what is heard
-// (sound/sound.mjs); no rule calls either. The record of the effects lives here, the page's clock comes from main.
+// What main hands to the effects and the sounds, kept out of main.mjs: after a press its events go through the event-to-effect table
+// (data/effects.mjs) to what is seen (render/fx.mjs) and what is heard (sound/sound.mjs); no rule calls either. The record of the effects
+// lives here, the page's clock comes from main.
 import { pawn_sync, pawn_sliding } from './render/pawnslide.mjs';
 import {
   fx_new, fx_events, fx_expire, fx_live, fx_bump_dx, wild_sync, wild_beat, wild_sliding, fx_snapshot, fx_sweep,
@@ -141,7 +142,8 @@ function bump_turned(game, now) {
   return turned;
 }
 
-// Each frame: what has played out goes; the tally's sounds follow its count. Returns 1 when the view has to be drawn again (something moves, or has just stopped).
+// Each frame: what has played out goes; the tally's sounds follow its count. Returns 1 when the view has to be drawn again
+// (something moves, or has just stopped).
 export function fx_frame(game, now, motion, world) {
   const fx = fxs.fx;
   const plate = fx.plate_at >= 0 ? 1 : 0;   // a blink that ends in this frame is drawn once more, off
@@ -158,7 +160,8 @@ export function fx_frame(game, now, motion, world) {
   return want;
 }
 
-// The end tally while it is open: its counts make their sounds (only with motion, as the reference); a tally that has closed starts again from nothing when it next opens.
+// The end tally while it is open: its counts make their sounds (only with motion, as the reference); a tally that has closed starts again
+// from nothing when it next opens.
 export function fx_tally(game, now, motion, open) {
   if (open === 0) { fxs.tally_on = 0; return; }
   if (fxs.tally_on === 0) { fxs.tally_on = 1; sound_tally_open(fxs.snd); }
@@ -187,7 +190,8 @@ export function fx_look(now) {
   const floats = [];
   for (let i = 0; i < fx.float_n; i++) floats.push([fx.float_x[i], fx.float_y[i], fx.float_k[i], fx.float_v[i]]);
   return {
-    played: fxs.snd.played, last: fxs.snd.last, on: fxs.snd.on, bursts: fx.burst_n, floats, glints: fx.glint_n, pulse: fx.pulse_at >= 0 ? 1 : 0, bump: fx.bump_at >= 0 ? 1 : 0, flash: fx.flash_at >= 0 ? 1 : 0, pops,
+    played: fxs.snd.played, last: fxs.snd.last, on: fxs.snd.on, bursts: fx.burst_n, floats, glints: fx.glint_n,
+    pulse: fx.pulse_at >= 0 ? 1 : 0, bump: fx.bump_at >= 0 ? 1 : 0, flash: fx.flash_at >= 0 ? 1 : 0, pops,
     wild: fx.wild_n,
   };
 }

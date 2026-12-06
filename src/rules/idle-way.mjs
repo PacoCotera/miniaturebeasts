@@ -1,5 +1,6 @@
-// The compass word of a way, whole numbers: the reference's dirWord(dx, dy, n) with n the length of (dx, dy). A leg leans its way when its square is over 9/400 of the length's square (15 hundredths of n);
-// a leg more than twice the other is said alone. WAY_CLOSE when it leans no way. (finds_way_of is the same word with n the longer leg, which the Call's report uses.)
+// The compass word of a way, whole numbers: the reference's dirWord(dx, dy, n) with n the length of (dx, dy). A leg leans its way when its
+// square is over 9/400 of the length's square (15 hundredths of n); a leg more than twice the other is said alone. WAY_CLOSE when it leans
+// no way. (finds_way_of is the same word with n the longer leg, which the Call's report uses.)
 import {
   WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT,
 } from '../data/walk.mjs';

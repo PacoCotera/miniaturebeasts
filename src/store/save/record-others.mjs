@@ -1,7 +1,7 @@
 // What a wild creature of any kind holds beyond its place, tile, state and routine (format 21; a record of format 20 reads them at their
-// start values: a Loika's bold is the realm's list's, the rest is none). pl_* are the places' creatures', by the place's cell * CR_MAX and the
-// creature's place in its list; lc_* are the same for an old save's creature list. record.mjs spreads it into save_new. What each one is:
-// bold, her boldness in whole hundredths (the reference's `b`); ready, 1 when she is ready to shed a pod; go, 1 when her alert ends in
+// start values: a Loika's bold is the realm's list's, the rest is none). pl_* are the places' creatures', by the place's cell * CR_MAX and
+// the creature's place in its list; lc_* are the same for an old save's creature list. record.mjs spreads it into save_new. What each one
+// is: bold, her boldness in whole hundredths (the reference's `b`); ready, 1 when she is ready to shed a pod; go, 1 when her alert ends in
 // hiding or flight; fl, the tiles of flight she has left (-1 none); fid, the id of the fruit she goes for (0 none); wet, 1 while she is
 // wet; visit_id and visit_until, the creature that comes to her haunt for the calm window (-1 none) and the light it may arrive by; visitor
 // (format 24), the creature she drew for the calm window, on her side;

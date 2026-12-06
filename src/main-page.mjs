@@ -95,6 +95,13 @@ export async function page_boot(play, on_key, on_changed, save_text) {
   bar_font(page.root);
   pad_dress(platform_element('pad'));
   stamp_show(platform_element('stamp'));
+  dialogs_open(play, on_changed, save_text);
+  await station_open();
+  page_sync();
+}
+
+// The page's own dialogs (tap, options, notes, sheet) and the key gate that holds the game's keys while one is open.
+function dialogs_open(play, on_changed, save_text) {
   const keys_back = () => frame_focus_set(bar_tab_get() === 1 ? 1 : 0);   // a dialog shut: the keyboard goes back to the device in view
   tap_open(play, on_changed);
   options_open(keys_back);
@@ -102,6 +109,10 @@ export async function page_boot(play, on_key, on_changed, save_text) {
   notes_open(where, keys_back);
   sheet_open(page.root, keys_back);
   platform_keys_gate(() => (bar_tab_get() === 0 && options_is_open() === 0 ? 1 : 0));
+}
+
+// The Station's tab: asked for once the build carries a Station, marked asleep while the Companion is not at home.
+async function station_open() {
   const url = page.root + 'station/?embed';
   page.present = page.root !== '' && (await frame_present(url)) ? 1 : 0;
   bar_station_present(page.present === 1);
@@ -109,7 +120,6 @@ export async function page_boot(play, on_key, on_changed, save_text) {
   page.mark = page.root + 'ui/assets/masters/pods/mark-asleep-24x16.png';
   bar_station_asleep(page.present === 1 && page.home === 0, page.mark);
   if (page.present === 1) station_attach(url);
-  page_sync();
 }
 
 // The Companion's pad with the Station's key look where a Station is served, plain where the build carries none.

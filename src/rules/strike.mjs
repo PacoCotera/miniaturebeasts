@@ -88,7 +88,8 @@ function stray_hits(game, lv, on_map) {
 
 // He is not on the tile the stray was aimed at, or that tile is sheltered.
 function stray_tile_safe(game, lv) {
-  return game.strike.stray_x !== game.x || game.strike.stray_y !== game.y || level_sheltered(lv, game.y * lv.grid.width + game.x) !== 0 ? 1 : 0;
+  const moved = game.strike.stray_x !== game.x || game.strike.stray_y !== game.y;
+  return moved || level_sheltered(lv, game.y * lv.grid.width + game.x) !== 0 ? 1 : 0;
 }
 
 // The cells round a cell that lie inside the map, in the reference's order (up, down, left, right): written to `out`, how many.

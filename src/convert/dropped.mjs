@@ -84,7 +84,8 @@ export const DROPPED = [
   ['resetFrom', ON_PURPOSE, 'which version a reset came from'],
   [
     'hold', ON_PURPOSE,
-    'a hold beside an expedition under way: the expedition\'s own cargo is the hold (the hold between expeditions is kept when none is under way)'
+    'a hold beside an expedition under way: the expedition\'s own cargo is the hold ' +
+    '(the hold between expeditions is kept when none is under way)'
   ],
   ['with', ON_PURPOSE, 'the old one-slot carry, turned into carried by the chain'],
   ['veilPre', ON_PURPOSE, 'folded into the seen rows by the chain'],
@@ -203,7 +204,8 @@ export const DROPPED = [
   ['exp.live{}.cr[].held', 5, 'a creature held: step 5'],
   [
     'exp.live{}.cr[].ind', 5,
-    'a creature\'s individual traits but the tiles of her four haunts (carried): her doings and name are made again, her routine\'s target too: step 5'
+    'a creature\'s individual traits but the tiles of her four haunts (carried): ' +
+    'her doings and name are made again, her routine\'s target too: step 5'
   ],
   ['exp.live{}.cr[].px', 5, 'a creature\'s last tile x: step 5'],
   ['exp.live{}.cr[].py', 5, 'a creature\'s last tile y: step 5'],
@@ -223,7 +225,8 @@ export const DROPPED = [
   // What is left of the pods, samples, crates and trips the converter keeps (convert/convert_hold.mjs).
   [
     'regions[].map.pods (no tile to lie on yet)', 4,
-    'a returned pod that waits for its first visit to the place (x -1): the rewrite keeps it in the dock\'s own list once the Station returns it, and the old save\'s waiting one is not carried'
+    'a returned pod that waits for its first visit to the place (x -1): ' +
+    'the rewrite keeps it in the dock\'s own list once the Station returns it, and the old save\'s waiting one is not carried'
   ],
   ['regions[].map.pods (in a cave)', 12, 'a pod lying in a cave: caves are left out of the first version'],
   ['pods[].k (a key that is not a place cell)', 12, 'the place a pod was taken in was a cave: the record keeps no place for it'],

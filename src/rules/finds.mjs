@@ -15,7 +15,8 @@ import { UNDER_MAT } from '../data/hold.mjs';
 import { level_feat_at } from '../state/level.mjs';
 import { day_spend } from './day.mjs';
 import { seen_is_seen } from './seen.mjs';
-import { front_new, front_find, FRONT_NONE, FRONT_SLAB, FRONT_POD, FRONT_SLAB_LEFT, FRONT_LOIKA, FRONT_FRUIT, FRONT_STONE, FRONT_CUP, FRONT_MARK } from './front.mjs';
+import { front_new, front_find, FRONT_NONE, FRONT_SLAB, FRONT_POD, FRONT_SLAB_LEFT, FRONT_LOIKA, FRONT_FRUIT, FRONT_STONE, FRONT_CUP,
+  FRONT_MARK } from './front.mjs';
 import { check_label, check_label_slot } from './check-her.mjs';
 import { keep_still, keep_offer } from './keep.mjs';
 import { idle_way_pick } from './idle-way.mjs';

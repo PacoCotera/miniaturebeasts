@@ -1,7 +1,8 @@
-// The Call: the pulse that lifts the veil round the explorer. It lifts a round of CALL_R tiles (the night's or the bank's shorter reach: state/night.mjs), checks whether the place is now explored, says what is
-// left to take in sight, as the reference's callReport: the fruit with its way before the place is explored, the place's name and "explored" after; nothing to say before it is explored says nothing;
-// and spends one light (the day's own note, dusk or night or a new day, outranks the report).
-// Writes only through state/; events out: EV_CALLED (tiles lifted, fruits in sight).
+// The Call: the pulse that lifts the veil round the explorer. It lifts a round of CALL_R tiles (the night's or the bank's shorter reach:
+// state/night.mjs), checks whether the place is now explored, says what is left to take in sight, as the reference's callReport: the fruit
+// with its way before the place is explored, the place's name and "explored" after; nothing to say before it is explored says nothing; and
+// spends one light (the day's own note, dusk or night or a new day, outranks the report). Writes only through state/; events out:
+// EV_CALLED (tiles lifted, fruits in sight).
 import { EV_CALLED, MSG_CALL_FRUIT, MSG_CALL_NONE, MSG_CALL_LEFT } from '../data/codes.mjs';
 import {
   game_events_clear, game_msg_clear, game_count_press, game_count_call, game_set_msg, game_emit, game_here,

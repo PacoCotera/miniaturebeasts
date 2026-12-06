@@ -1,6 +1,7 @@
-// The sound layer: one table from event to sound (data/effects.mjs) and one player's queue. The reference's sounds are square-wave blips written as [Hz, ms] notes, no files, so
-// they are made here from whole numbers: each sound is a few notes, each note starting at four fifths of the one before's length after it. This module only fills the queue;
-// the page plays it (platform/audio.mjs), so the core stays in node and the device's own player takes the same queue.
+// The sound layer: one table from event to sound (data/effects.mjs) and one player's queue. The reference's sounds are square-wave blips
+// written as [Hz, ms] notes, no files, so they are made here from whole numbers: each sound is a few notes, each note starting at four
+// fifths of the one before's length after it. This module only fills the queue; the page plays it (platform/audio.mjs), so the core stays
+// in node and the device's own player takes the same queue.
 import {
   SND_NONE, SND_TALLY_POD, SND_TALLY_SETTLE, SND_FIRST, SND_LEN, SND_HZ, SND_MS, SND_STEP_NUM, SND_STEP_DEN, SND_NOTES_MAX,
   TICK_HZ, TICK_ROW, TICK_COUNT, TICK_MS, EVENT_SOUND,

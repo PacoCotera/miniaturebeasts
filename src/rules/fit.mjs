@@ -1,6 +1,8 @@
-// The place's layout fitted to the sides shut now (parity D2, docs/layout-fit.md). The reference fits a place's layout to the sides shut at play time (index.html `layout()`, `freshLayout` on entering a place);
-// the baker made each fit, so here a set of shut sides is a four-bit number and the level's writer puts the fit that number picks in force (state/level.mjs level_fit_put). A fit changes only when he enters the
-// place (rules/expedition.mjs), at load for every place the game holds (rules/resume.mjs) and when a place is added during an expedition (main-land.mjs); lines_apply is worked out after each.
+// The place's layout fitted to the sides shut now (parity D2, docs/layout-fit.md). The reference fits a place's layout to the sides shut at
+// play time (index.html `layout()`, `freshLayout` on entering a place); the baker made each fit, so here a set of shut sides is a four-bit
+// number and the level's writer puts the fit that number picks in force (state/level.mjs level_fit_put). A fit changes only when he enters
+// the place (rules/expedition.mjs), at load for every place the game holds (rules/resume.mjs) and when a place is added during an
+// expedition (main-land.mjs); lines_apply is worked out after each.
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
 import { FIT_N, FIT_S, FIT_W, FIT_E } from '../data/fit.mjs';
 import { realm_neighbour, realm_cheb } from '../state/realm.mjs';

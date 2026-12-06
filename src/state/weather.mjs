@@ -151,8 +151,8 @@ export function weather_band_covers(on, x, col) {
   return on !== 0 && col + 1 > x && col < x + BAND_W;
 }
 
-// The band as the map reads it, in `out` ({ on, west, dir, heading }): is there one, its west edge in columns (the double the game keeps) and
-// the way it moves. heading is 1: the band is the game's, and the map shows where it is going.
+// The band as the map reads it, in `out` ({ on, west, dir, heading }): is there one, its west edge in columns (the double the game keeps)
+// and the way it moves. heading is 1: the band is the game's, and the map shows where it is going.
 export function weather_band_read(weather, out) {
   out.on = weather.band_on;
   out.west = weather.values[WD_BAND_X];

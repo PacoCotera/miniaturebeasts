@@ -50,11 +50,13 @@ export const BAKED = new URL('../baked/', import.meta.url).href;   // beside src
 
 const YELLOW_NO = 42;   // the bolt's yellow in the walk art's palette
 
-// The HUD: each piece of the top bar and bottom line as an image in the module's memory: { dsc, width, height } in the order of data/hud.mjs.
+// The HUD: each piece of the top bar and bottom line as an image in the module's memory: { dsc, width, height
+// } in the order of data/hud.mjs.
 export function hud_images(module, loaded) {
   const out = [];
   const hud = loaded.hud;
-  for (let i = 0; i < HUD_PIECES; i++) out.push({ dsc: platform_image(module, hud.widths[i], hud.heights[i], hud.bgra[i]), width: hud.widths[i], height: hud.heights[i] });
+  for (let i = 0; i < HUD_PIECES; i++) out.push({ dsc: platform_image(module, hud.widths[i], hud.heights[i], hud.bgra[i]),
+    width: hud.widths[i], height: hud.heights[i] });
   return out;
 }
 

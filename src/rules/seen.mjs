@@ -132,7 +132,8 @@ export function seen_call_lift(game, lv, cx, cy, radius = CALL_R) {
   const centre = { x: cx, y: cy };
   let lifted = call_round_lift(game, lv, centre, radius);
   call_gaps_mark(game, lv, centre, radius);
-  for (let i = 0; i < lv.grid.width * lv.grid.height; i++) if (marked[i]) lifted += game_seen_lift(game, i % lv.grid.width, (i / lv.grid.width) | 0);
+  const width = lv.grid.width;
+  for (let i = 0; i < width * lv.grid.height; i++) if (marked[i]) lifted += game_seen_lift(game, i % width, (i / width) | 0);
   return lifted;
 }
 
@@ -203,7 +204,8 @@ export function seen_check_walked(game, lv) {
   if (game_here(game).walked) return;
   const grid = lv.grid;
   let span = 0;
-  for (let i = 0; i < grid.width * grid.height; i++) if (grid.reach[i] && game_seen_at(game, i % grid.width, (i / grid.width) | 0)) span += 1;
+  const width = grid.width;
+  for (let i = 0; i < width * grid.height; i++) if (grid.reach[i] && game_seen_at(game, i % width, (i / width) | 0)) span += 1;
   if (lv.walk_n === 0 || span * 100 < lv.walk_n * EXPLORED_PERCENT) return;
   game_set_walked(game, 1);
 }

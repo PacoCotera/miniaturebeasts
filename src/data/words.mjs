@@ -46,7 +46,8 @@ export const WORD_DUSK_NEWS = ['Dusk. Night in ', '.'];
 export const WORD_NIGHT_NEWS = ['Night. Dawn in ', '.'];
 export const WORD_NIGHT_PASSED = ['Night passed. A new day: ', '.'];
 
-// ---- the map and the edge. The editor words from the reference (data/words.mjs WORDS.edgeStep, START_TEXT, LINE_OK, NOT_ON_COMPANION, RANGE_TEXT, CLIFF_NO_WAY, SHORE_TEXT); none are new. ----
+// ---- the map and the edge. The editor words from the reference (data/words.mjs WORDS.edgeStep, START_TEXT, LINE_OK, NOT_ON_COMPANION,
+// RANGE_TEXT, CLIFF_NO_WAY, SHORE_TEXT); none are new. ----
 export const WORD_EDGE_COST = ' light to the next place';
 export const WORD_CHECK_START = 'Start here';
 export const WORD_CHECK_GO_IN = 'Go in';
@@ -73,7 +74,8 @@ export const WORD_TURN_YOUNG = ['Young ', 'creatures', ' appeared ', '.'];
 export const WORD_NUM =['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 export const WORD_TURN_QUIET = 'A quiet turn. Little changed.';
 
-// ---- the check button when nothing stands in front: the reference's FIRST_TEXT.face, SEND_TXT.way and the Wait's report (index.html idleAct, waitTick); none are new. ----
+// ---- the check button when nothing stands in front: the reference's FIRST_TEXT.face, SEND_TXT.way and the Wait's report (index.html
+// idleAct, waitTick); none are new. ----
 export const WORD_FACE_STILL = 'Keep still';
 export const WORD_FACE_TURN = 'Turn ';
 export const WORD_FACE_POD = 'Face the pod';

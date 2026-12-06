@@ -31,8 +31,9 @@ function returned_next(dock, inn) {
   return next;
 }
 
-// The pods of the Station's words above the number the Companion has taken in, in the order of their numbers, each once. Between expeditions only (the caller returns before this mid-expedition, so none changes a
-// place under a docked field). A pod for no cell is taken in and forgotten, as the reference's; a full waiting list leaves the rest for the next dock.
+// The pods of the Station's words above the number the Companion has taken in, in the order of their numbers, each once. Between
+// expeditions only (the caller returns before this mid-expedition, so none changes a place under a docked field). A pod for no cell is
+// taken in and forgotten, as the reference's; a full waiting list leaves the rest for the next dock.
 export function dock_take_returned(game, inn) {
   const dock = game.dock;
   for (let next = returned_next(dock, inn); next >= 0; next = returned_next(dock, inn)) {
@@ -50,7 +51,8 @@ export function dock_take_returned(game, inn) {
 }
 
 // ---------------------------------------------------------------- burying them
-// Can a pod lie on tile (x, y): ground he can reach and stand on, no bush, no Loika in sight, no pod, no slab, nothing a slab left, and not where he stands.
+// Can a pod lie on tile (x, y): ground he can reach and stand on, no bush, no Loika in sight, no pod, no slab, nothing a slab
+// left, and not where he stands.
 function tile_free(game, lv, x, y) {
   if (!stand_ground(lv, x, y) || !lv.grid.reach[y * lv.grid.width + x]) return 0;
   return stand_on(game, lv, x, y, -1) & (STAND_PIECE | STAND_LOIKA_OUT | STAND_PAWN | STAND_POD | STAND_SLAB | STAND_LEFT | STAND_FRUIT) ?

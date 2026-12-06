@@ -40,8 +40,8 @@ export function turn_arrive(game, lv, slot) {
   else night_wake(game, lv, 0);
 }
 
-// The bushes this night bears again, in every place: those bare in a place that was up to date at dusk (stamped with today). A place left behind on an earlier day was counted by that night's line;
-// its bushes bear again when he comes back to it.
+// The bushes this night bears again, in every place: those bare in a place that was up to date at dusk (stamped with today). A place left
+// behind on an earlier day was counted by that night's line; its bushes bear again when he comes back to it.
 function turn_borne(game) {
   let borne = 0;
   for (let cell = 0; cell < PLACE_RECS; cell++) {

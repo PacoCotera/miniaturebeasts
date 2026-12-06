@@ -1,5 +1,5 @@
-// The words her prints add to the message box and the bottom line (the reference's printsLine and dewWent, index.html f901589): what a print
-// says of when she was there and where she went. Each composer takes the status record; the print's
+// The words her prints add to the message box and the bottom line (the reference's printsLine and dewWent, index.html f901589): what a
+// print says of when she was there and where she went. Each composer takes the status record; the print's
 // message number is data/prints.mjs's. Joined to their codes by ui/line-table.mjs. Pure: strings in, strings out.
 import {
   PRINT_WENT_NONE, PRINT_WENT_ANY, PRINT_SAY_YDAY, PRINT_SAY_BOLTED, PRINT_SAY_WENT, PRINT_SAY_LEFT, PRINT_SAY_PART_MASK,

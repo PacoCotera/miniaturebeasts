@@ -107,8 +107,8 @@ export function stones_left(game, lv, slot) {
 }
 
 // The nearest stone to face for "Face the stone" (the reference's nearStone(P, lay, 1), :894): the nearest seen stone with something to
-// take, anywhere in the place; 1 and out.x, out.y, out.distance (Manhattan distance from him) filled, or 0 for none. It answers 0 itself while the
-// hold has Energy (the reference's `!ex.cargo.e`); the first of the nearest in the list wins a tie.
+// take, anywhere in the place; 1 and out.x, out.y, out.distance (Manhattan distance from him) filled, or 0 for none. It answers 0 itself
+// while the hold has Energy (the reference's `!ex.cargo.e`); the first of the nearest in the list wins a tie.
 export function stones_near(game, lv, out) {
   return stones_nearest(game, lv, out, 0);
 }

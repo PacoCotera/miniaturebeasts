@@ -1,5 +1,6 @@
-// The words of the top bar, the bottom line and the message box, composed from the status record (rules/status.mjs) and the words by code (ui/line-table.mjs). Pure: strings in, strings out,
-// no LVGL call, so the parity check reads the same words the screen shows. The forms of the bottom line's middle are the reference's lineBase: the place and what is to take, shortening to the count, then the state alone.
+// The words of the top bar, the bottom line and the message box, composed from the status record (rules/status.mjs) and the words by code
+// (ui/line-table.mjs). Pure: strings in, strings out, no LVGL call, so the parity check reads the same words the screen shows. The forms of
+// the bottom line's middle are the reference's lineBase: the place and what is to take, shortening to the count, then the state alone.
 import {
   WORD_NOTHING_SEEN, WORD_EXPLORED, WORD_NOTHING_LEFT, WORD_TO_TAKE, WORD_MORE_TO_TAKE, WORD_WILD_KIND, WORD_PARTS,
 } from '../data/words.mjs';
@@ -38,7 +39,8 @@ export function lines_check(st) {
   return CHECK_TEXT[st.check];
 }
 
-// The full form names the nearest and then how many more there are: "fruit north · 1 more to take" (or "a pod north", "a pushed slab close by").
+// The full form names the nearest and then how many more there are: "fruit north · 1 more to take" (or "a pod
+// north", "a pushed slab close by").
 function fruit_nearest(st) {
   const near = hold_left_phrase(st.near, 1, st.way);
   return st.left > 1 ? near + MID + (st.left - 1) + WORD_MORE_TO_TAKE : near;
@@ -68,7 +70,8 @@ function middle_forms(st, land) {
   if (st.edge) return [lines_map_edge(st)];
   const state = st.walked ? WORD_EXPLORED : WORD_NOTHING_SEEN;
   const forms = [land + MID + place_line(st, 0), land + MID + place_line(st, 1), place_line(st, 1), state];
-  if (st.check === CHECK_READ_MARK) forms.unshift(...pieces_mark_ctx(st.check_a));   // a strike mark says what its read adds, before the place
+  // a strike mark says what its read adds, before the place
+  if (st.check === CHECK_READ_MARK) forms.unshift(...pieces_mark_ctx(st.check_a));
   if (st.check === CHECK_READ_PRINTS) forms.unshift(WORD_PRINTS_READ_CTX);           // prints say what the read does, before the place
   return lines_wild_forms(st, forms);   // a named Loika in sight leads the line, without the place
 }
