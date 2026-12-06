@@ -24,6 +24,7 @@ import { SIGN_PRI_HAZARD } from '../data/signs.mjs';
 import { sight_on_screen } from './sight.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { game_emit, game_note_add, game_here, game_place } from '../state/game.mjs';
+import { game_note_say } from '../state/note-say.mjs';
 import { tracks_show } from './tracks.mjs';
 import { dock_set_exp_shield } from '../state/dock.mjs';
 import {
@@ -43,11 +44,6 @@ import { dice_draw_isii, dice_pick_index } from './dice.mjs';
 export function strike_set_out(game) {
   strike_clear(game.strike);
   for (let cell = 0; cell < PLACE_RECS; cell++) piece_struck_clear(game_place(game, cell).piece);
-}
-
-// A strike has been aimed where he can see it: the 'warn' sign's moment (:1777, :1890, :3398).
-function warn_sign(game) {
-  game_note_add(game, { kind: MSG_SIGN_WARN, a: 0, b: 0, pri: SIGN_PRI_HAZARD, age: 0 });
 }
 
 // A plate goes (the reference's shieldHit): the warning is spent, the hit is kept, the plate's fill blinks in the top bar (EV_PLATE_LOST;
@@ -236,7 +232,8 @@ export function strike_draw_place(game, lv) {
   if (pick_tile(game, lv, game_here(game).piece) === 0) return;
   const peak = weather_peak(game.weather, game.cell % MAP_W) ? 1 : 0;
   strike_ps_set(strike, { cell: game.cell, x: aim.x, y: aim.y, at: game.acts + 1, peak });
-  if (sight_on_screen(game, aim.x, aim.y) === 1) warn_sign(game);
+  // the warned tile is on the screen: the 'warn' sign (:3398)
+  if (sight_on_screen(game, aim.x, aim.y) === 1) game_note_say(game, MSG_SIGN_WARN, 0, 0, SIGN_PRI_HAZARD);
 }
 
 // No stray is rolled: the action is not a beat of the band's clock (the rolls and draws of this file are made once in BAND_BEAT light, so a
@@ -259,6 +256,6 @@ export function strike_roll(game, in_place) {
   if (dice_draw_isii(game.trip.seed, 'stray', game.exp_n, game.acts) >= (lvl === LEVEL_PEAK ? STRAY_PEAK : STRAY_RAIN)) return;
   if (in_place !== 0) {
     strike_stray_set(strike, { at: game.acts + 1, scope: SCOPE_PLACE, cell: game.cell, x: game.x, y: game.y });
-    warn_sign(game);
+    game_note_say(game, MSG_SIGN_WARN, 0, 0, SIGN_PRI_HAZARD);
   } else strike_stray_set(strike, { at: game.acts + 1, scope: SCOPE_MAP, cell: game.cell, x: 0, y: 0 });
 }

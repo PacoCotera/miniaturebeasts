@@ -38,8 +38,8 @@ function notes_order(game, order) {
   return count;
 }
 
-// The priority of the loudest plain note the press made (0 when it made none): the box shows that one. Read after notes_end, while the notes
-// of the press are still in the list.
+// The priority of the loudest plain note the press made (0 when it made none): the box shows that one. Read after notes_end,
+// while the notes of the press are still in the list.
 export function notes_loudest(game) {
   let loudest = 0;
   for (let i = 0; i < game.note_n; i++) {
@@ -66,11 +66,11 @@ function note_hold(game, note) {
 function sign_pick(game, own_kind) {
   let best = -1;
   const walking = first_walk(game) === 1;
-  for (let r = 0; r < SIGNS.length; r++) {
-    const sign = SIGNS[r];
+  for (let row = 0; row < SIGNS.length; row++) {
+    const sign = SIGNS[row];
     if (sign_made(game, sign.kind, own_kind) === 0 || sign_spent(game, sign) === 1) continue;
     if (walking && sign.walk === 0) continue;
-    if (best < 0 || sign.pri > SIGNS[best].pri) best = r;
+    if (best < 0 || sign.pri > SIGNS[best].pri) best = row;
   }
   return best;
 }

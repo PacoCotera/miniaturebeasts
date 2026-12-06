@@ -48,9 +48,10 @@ function ear_word(game, pl, i) {
   return night_fed_of(game.night, pl.cr_id[i]) === 1 ? EASE_WORD_FED : ease;
 }
 
-// A sleeper at her bed adds her sleep card's line to the forms (the reference's habCardNext for a sleeper, :2111: only the sleep card,
-// and only while something is still to learn). `curled` is the reference's curledNow: she lies curled with her ease 0, so the forms leave her
-// stage word out and the card line says she sleeps. A Loika who is not a sleeper adds none: the shake and calm cards are not built here.
+// A sleeper at her bed adds her sleep card's line to the forms (the reference's habCardNext for a sleeper, :2111: only the sleep
+// card, and only while something is still to learn). `curled` is the reference's curledNow: she lies curled with her ease 0,
+// so the forms leave her stage word out and the card line says she sleeps. A Loika who is not a sleeper adds none: the shake
+// and calm cards are not built here.
 function card_fill(out, game, pl, i) {
   out.card = -1;
   out.curled = 0;

@@ -1,5 +1,6 @@
-// Unit tests of the signs (rules/notes.mjs with data/signs.mjs, rules/signs.mjs): a sign shows alone when no plain note is louder, is spent
-// (its once-flag and its Probe tile) only when it shows, waits for nothing when it does not, and the milder ones keep out of the first walk.
+// Unit tests of the signs (rules/notes.mjs with data/signs.mjs, rules/signs.mjs): a sign shows alone when no plain note is
+// louder, is spent (its once-flag and its Probe tile) only when it shows, waits for nothing when it does not, and the milder
+// ones keep out of the first walk.
 // Run: node --test src/rules/signs.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';

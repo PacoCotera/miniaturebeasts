@@ -1,7 +1,7 @@
-// Her page (the reference's drawHer on faceFrame): one page of the Log's frame for each wild Loika met: the top bar, tabs and paper page the
-// faces share (ui/topbar.mjs, ui/case-tabs.mjs, data/log.mjs), her name and kind, her picture, when and where she was met, her state and
-// her pod. It lies over the whole screen. The screen's own state (open, which Loika) and its objects are here; it reads the record
-// rules/her.mjs fills and writes nothing in the game. Only LVGL's own calls, from api.json.
+// Her page (the reference's drawHer on faceFrame): one page of the Log's frame for each wild Loika met: the top bar, tabs and
+// paper page the faces share (ui/topbar.mjs, ui/case-tabs.mjs, data/log.mjs), her name and kind, her picture, when and where
+// she was met, her state and her pod. It lies over the whole screen. The screen's own state (open, which Loika) and its objects
+// are here; it reads the record rules/her.mjs fills and writes nothing in the game. Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, LINE_H } from '../data/walk.mjs';
 import { ACT_LEFT, ACT_RIGHT } from '../data/codes.mjs';
@@ -54,16 +54,17 @@ function panel_make(parent, box, colour) {
   return panel;
 }
 
-// The page's bar is the faces' own (ui/topbar.mjs, with the part of day's picture of ui/case-tabs.mjs): the title, the part of day, the battery.
+// The page's bar is the faces' own (ui/topbar.mjs, with the part of day's picture of ui/case-tabs.mjs): the title, the
+// part of day and the battery.
 function bar_build(root, art, hud) {
   ui.top = topbar_make(root, hud);
   ui.day = face_day_make(ui.top.bar, art.day.map((piece) => piece.dsc));
 }
 
-// The tabs above the paper, the Log's raised, where ui/case-tabs.mjs puts them; here they are objects of the page's own, the Log's are
-// painted into the view.
-const BOX = { x: 0, y: 0, w: 0, h: 0, text_x: 0, text_y: 0 };
+const BOX = { x: 0, y: 0, w: 0, h: 0, text_x: 0, text_y: 0 };   // the tab being built (ui/case-tabs.mjs tab_box fills it)
 
+// The tabs above the paper, the Log's raised, where ui/case-tabs.mjs puts them. Here they are objects of the page's own; the
+// Log's are painted into the view.
 function tabs_build(root) {
   for (let face = 0; face < FACE_N; face++) {
     tab_box(face, FACE_LOG, BOX);
