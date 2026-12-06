@@ -17,7 +17,7 @@ export function stones_new() {
     fit_n: new Uint8Array(MAP_CELLS),                                  // how many fits the place has
     // fit f of cell c holds the stones first[c*17+f] up to first[c*17+f+1] of the lists below
     first: new Uint16Array(MAP_CELLS * (STONES_FIT_SETS + 1)),
-    n: 0,                                                              // stones in the lists below, over all cells and fits
+    count: 0,                                                              // stones in the lists below, over all cells and fits
     id: new Uint8Array(0),                                             // the stone's number (its id is k<number>)
     x: new Uint8Array(0),
     y: new Uint8Array(0),

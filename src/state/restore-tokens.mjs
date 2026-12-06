@@ -24,7 +24,7 @@ function token_fill(rec, entry) {
   TOKEN.y = rec.lc_y[entry];
   TOKEN.face = rec.lc_face[entry];
   TOKEN.st = rec.lc_st[entry];
-  TOKEN.t = rec.lc_t[entry];
+  TOKEN.timer = rec.lc_t[entry];
   TOKEN.hide = rec.lc_hide[entry];
   TOKEN.gone = rec.lc_gone[entry];
   TOKEN.hab = rec.lc_hab[entry];

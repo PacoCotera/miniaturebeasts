@@ -176,7 +176,7 @@ export function station_doc_make(out, prev, id, at) {
   // the numbers and lines of another world are not this one's
   const ret = ret_fields(prev && prev.wid === wid ? prev : null, st && Array.isArray(st.returned) ? st.returned : [], out.ret_seen);
   const bay = [];
-  for (let i = 0; i < out.bay.n; i++) bay.push(station_crate(out, i, wid, at, ret.sheds));
+  for (let i = 0; i < out.bay.count; i++) bay.push(station_crate(out, i, wid, at, ret.sheds));
   const carried = [];
   for (let i = 0; i < out.carried_n; i++) carried.push(out.carried[i]);
   const doc = {

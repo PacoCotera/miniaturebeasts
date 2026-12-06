@@ -65,7 +65,7 @@ function keep_others(rec, world) {
 }
 
 function write_struck(rec, game, world) {
-  for (let k = 0; k < world.n; k++) {
+  for (let k = 0; k < world.count; k++) {
     const cell = world.cell[k];
     const lv = world.lv[cell];
     const pieces = game.place[cell].piece;

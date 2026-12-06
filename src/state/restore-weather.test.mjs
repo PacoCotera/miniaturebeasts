@@ -25,7 +25,7 @@ test('the weather goes through the codec and back, the doubles bit for bit', () 
   const h = game_new();
   load_weather(back.record, h);
   assert.deepEqual(h.weather, g.weather);
-  assert.equal(h.weather.d[0], 4.000000000000001);
+  assert.equal(h.weather.values[0], 4.000000000000001);
 });
 
 test('a record of format 6 has no weather', () => {

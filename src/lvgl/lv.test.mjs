@@ -33,10 +33,10 @@ test('binding makes every function of the interface, and the constants without t
 test('numbers and objects go through as they are, and each call is counted', () => {
   const module = module_fake();
   lv_bind(module);
-  const before = calls.n;
+  const before = calls.count;
   lv.obj_set_pos(41, 10, 20);
   assert.deepEqual(module.seen.at(-1), ['obj_set_pos', 41, 10, 20]);
-  assert.equal(calls.n, before + 1);
+  assert.equal(calls.count, before + 1);
 });
 
 test('a string is copied to the binding\'s scratch memory and passed by its address', () => {

@@ -61,7 +61,7 @@ function snapshot(g, w) {
   out.trip = plain(g.trip);
   out.report = plain(g.report);
   out.once = plain(g.once);
-  out.places = Array.from({ length: w.n }, (_, k) => plain(g.place[w.cell[k]]));   // each place the game holds, by its cell: what the save is meant to hold of it
+  out.places = Array.from({ length: w.count }, (_, k) => plain(g.place[w.cell[k]]));   // each place the game holds, by its cell: what the save is meant to hold of it
   return out;
 }
 
@@ -229,7 +229,7 @@ test('the once-flags in order, a place\'s Calls and its entered flags read back 
   g.place[c].exp_in = 1;
   g.place[c].last_in = 1;
   const back = through_bytes(rec, g, w);
-  assert.equal(back.g.once.n, 3);
+  assert.equal(back.g.once.count, 3);
   assert.deepEqual(Array.from(back.g.once.code.slice(0, 4)), [ONCE_TEACH_EATS, ONCE_FRUIT, ONCE_MET + TILE_FLAG, 0]);
   assert.deepEqual([back.g.place[a].calls, back.g.place[b].calls, back.g.place[c].calls], [7, 255, 0]);
   assert.deepEqual([back.g.place[a].exp_in, back.g.place[b].exp_in, back.g.place[c].exp_in], [1, 0, 1]);
@@ -251,7 +251,7 @@ test('the Log\'s rows, when and where she was met and where she was last seen re
   her_seen_clear(g.her, 88);
   const back = through_bytes(rec, g, w);
   const b = back.g.book;
-  assert.equal(b.n, 2);
+  assert.equal(b.count, 2);
   assert.deepEqual([b.kind[1], b.day[1], b.turn[1], b.part[1], b.land[1], b.from[1], b.who[1]], [BOOK_FED, 2, 10, PART_AFTERNOON, 3, FROM_FLAG, 87]);
   const h = back.g.her;
   assert.deepEqual([h.day[87], h.turn[87], h.part[87], h.land[87], h.from[87], h.seen_cell[87], h.seen_turn[87]], [2, 9, PART_MIDDAY, 1, FROM_EAST, w.cell[1], 11]);
@@ -322,14 +322,14 @@ test('the expedition ended: the crate in the Bay, the report and the sealed scre
   g.bay.ev_place.set([2, 0], at * WEV_MAX);
   g.bay.ev_who.set([-1, -1], at * WEV_MAX);
   g.bay.ev_amt.set([3, 0], at * WEV_MAX);
-  report_set(g.report, { kind: 2, n: 1, days: 1, places: 2, tier: 1, data: 0, acts: 4 }, { sealed: 0, pods: 2 });
+  report_set(g.report, { kind: 2, number: 1, days: 1, places: 2, tier: 1, data: 0, acts: 4 }, { sealed: 0, pods: 2 });
   game_count_exp(g);
   game_count_moment(g);
   game_set_phase(g, PHASE_SEALED);
   const back = through_bytes(rec, g, w);
   assert.deepEqual(snapshot(back.g, w), snapshot(g, w));
   assert.equal(back.g.phase, PHASE_SEALED);
-  assert.equal(back.g.bay.n, 1);
+  assert.equal(back.g.bay.count, 1);
   assert.equal(back.g.bay.mat[MAT_D], 5);
   assert.equal(back.g.exp_n, 2);
   assert.deepEqual([back.g.bay.trip[0], back.g.bay.turn[0], back.g.bay.met_n[0], back.g.bay.met[0], back.g.bay.ev_n[0]], [1, 7, 1, LOIKA_KIND, 2]);

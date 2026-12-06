@@ -35,11 +35,11 @@ function load_bay_crate(rec, game, crate) {
 }
 
 export function load_bay(rec, game) {
-  game.bay.n = rec.bay_n;
+  game.bay.count = rec.bay_n;
   for (let crate = 0; crate < BAY; crate++) load_bay_crate(rec, game, crate);
   const report = game.report;
   report.kind = rec.rep_kind;
-  report.n = rec.rep_n;
+  report.number = rec.rep_n;
   report.days = rec.rep_days;
   report.places = rec.rep_places;
   report.tier = rec.rep_tier;
@@ -71,11 +71,11 @@ function write_bay_crate(rec, game, crate) {
 }
 
 export function write_bay(rec, game) {
-  rec.bay_n = game.bay.n;
+  rec.bay_n = game.bay.count;
   for (let crate = 0; crate < BAY; crate++) write_bay_crate(rec, game, crate);
   const report = game.report;
   rec.rep_kind = report.kind;
-  rec.rep_n = report.n;
+  rec.rep_n = report.number;
   rec.rep_days = report.days;
   rec.rep_places = report.places;
   rec.rep_tier = report.tier;

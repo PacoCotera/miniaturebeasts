@@ -6,7 +6,7 @@ import { FRUIT_PLACE_MAX } from '../data/hold.mjs';
 
 export function fruit_new() {
   return {
-    n: 0,                                       // writer: fruit_add, fruit_remove, fruit_load
+    count: 0,                                       // writer: fruit_add, fruit_remove, fruit_load
     x: new Uint8Array(FRUIT_PLACE_MAX),         // writer: fruit_add, fruit_remove, fruit_load
     y: new Uint8Array(FRUIT_PLACE_MAX),
     id: new Int32Array(FRUIT_PLACE_MAX),
@@ -17,39 +17,39 @@ export function fruit_new() {
 
 // A fruit comes to lie on tile (x, y), with the place's next id. Returns 1, or 0 when the place has no room (nothing changes).
 export function fruit_add(fruit, x, y, put) {
-  if (fruit.n >= FRUIT_PLACE_MAX) return 0;
-  fruit.x[fruit.n] = x;
-  fruit.y[fruit.n] = y;
-  fruit.id[fruit.n] = fruit.next;
-  fruit.put[fruit.n] = put;
+  if (fruit.count >= FRUIT_PLACE_MAX) return 0;
+  fruit.x[fruit.count] = x;
+  fruit.y[fruit.count] = y;
+  fruit.id[fruit.count] = fruit.next;
+  fruit.put[fruit.count] = put;
   fruit.next += 1;
-  fruit.n += 1;
+  fruit.count += 1;
   return 1;
 }
 
 // The fruit at place `at` of the list leaves the ground; the ones after it move up, so the order of lying stays.
 export function fruit_remove(fruit, at) {
-  for (let i = at; i < fruit.n - 1; i++) {
+  for (let i = at; i < fruit.count - 1; i++) {
     fruit.x[i] = fruit.x[i + 1];
     fruit.y[i] = fruit.y[i + 1];
     fruit.id[i] = fruit.id[i + 1];
     fruit.put[i] = fruit.put[i + 1];
   }
-  fruit.n -= 1;
-  fruit.x[fruit.n] = 0;   // the vacated place is cleared, so two lists that hold the same fruit are the same bytes
-  fruit.y[fruit.n] = 0;
-  fruit.id[fruit.n] = 0;
-  fruit.put[fruit.n] = 0;
+  fruit.count -= 1;
+  fruit.x[fruit.count] = 0;   // the vacated place is cleared, so two lists that hold the same fruit are the same bytes
+  fruit.y[fruit.count] = 0;
+  fruit.id[fruit.count] = 0;
+  fruit.put[fruit.count] = 0;
 }
 
 // A fruit taken up from a save keeps its own id (restore-fruit.mjs); the next id is set apart (fruit_set_next).
 export function fruit_load(fruit, x, y, id, put) {
-  if (fruit.n >= FRUIT_PLACE_MAX) return 0;
-  fruit.x[fruit.n] = x;
-  fruit.y[fruit.n] = y;
-  fruit.id[fruit.n] = id;
-  fruit.put[fruit.n] = put;
-  fruit.n += 1;
+  if (fruit.count >= FRUIT_PLACE_MAX) return 0;
+  fruit.x[fruit.count] = x;
+  fruit.y[fruit.count] = y;
+  fruit.id[fruit.count] = id;
+  fruit.put[fruit.count] = put;
+  fruit.count += 1;
   return 1;
 }
 
@@ -59,6 +59,6 @@ export function fruit_set_next(fruit, next) {
 
 // Queries: read-only. The fruit on tile (x, y) as its place in the list, or -1.
 export function fruit_at(fruit, x, y) {
-  for (let i = 0; i < fruit.n; i++) if (fruit.x[i] === x && fruit.y[i] === y) return i;
+  for (let i = 0; i < fruit.count; i++) if (fruit.x[i] === x && fruit.y[i] === y) return i;
   return -1;
 }

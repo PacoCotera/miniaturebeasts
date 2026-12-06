@@ -244,7 +244,7 @@ function clear_lists(rec) {
 // game into rec, in place.
 export function write_pieces(rec, game, world) {
   keep_others(rec, world);
-  for (let k = 0; k < world.n; k++) {
+  for (let k = 0; k < world.count; k++) {
     write_place_entries(rec, game, world, world.cell[k]);
     write_place_lists(rec, game, world.cell[k]);
   }

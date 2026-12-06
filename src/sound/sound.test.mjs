@@ -49,11 +49,11 @@ test('the takes, the push and the feeding have the reference rows', () => {
 test('notes start at four fifths of the one before', () => {
   const sound = sound_new();
   sound_event(sound, EV_TOOK_POD);
-  assert.equal(sound.n, 3);
+  assert.equal(sound.count, 3);
   assert.deepEqual(Array.from(sound.at.subarray(0, 3)), [0, 64, 128]);
   assert.deepEqual(Array.from(sound.hz.subarray(0, 3)), [262, 392, 523]);
   assert.equal(sound_take(sound), 3);
-  assert.equal(sound.n, 0);
+  assert.equal(sound.count, 0);
   assert.equal(sound.played, 1);
   assert.equal(sound.last, SND_POD);
 });
@@ -61,10 +61,10 @@ test('notes start at four fifths of the one before', () => {
 test('a silent event queues nothing and the mute queues nothing', () => {
   const sound = sound_new();
   sound_event(sound, EV_MOVED);
-  assert.equal(sound.n, 0);
+  assert.equal(sound.count, 0);
   sound_set_on(sound, 0);
   sound_event(sound, EV_TOOK);
-  assert.equal(sound.n, 0);
+  assert.equal(sound.count, 0);
   assert.equal(sound.played, 0);
 });
 
@@ -73,27 +73,27 @@ test('the tally ticks once as each count rises, knocks for the pods and settles 
   sound_tally_open(sound);
   const shown = new Int16Array([0, 0, 0]);
   sound_tally(sound, shown, 0);
-  assert.equal(sound.n, 0);
+  assert.equal(sound.count, 0);
   shown[0] = 1;
   sound_tally(sound, shown, 100);
-  assert.equal(sound.n, 2);
+  assert.equal(sound.count, 2);
   assert.deepEqual(Array.from(sound.hz.subarray(0, 2)), [110, 82]);
   sound_tally(sound, shown, 200);
-  assert.equal(sound.n, 2, 'asked once');
+  assert.equal(sound.count, 2, 'asked once');
   sound_take(sound);
   shown[1] = 2;
   sound_tally(sound, shown, 700);
-  assert.equal(sound.n, 1);
+  assert.equal(sound.count, 1);
   assert.equal(sound.hz[0], 520 + 120 + 80);
   assert.equal(sound.ms[0], 40);
   sound_take(sound);
   sound_tally(sound, shown, 2000);
-  assert.equal(sound.n, 3);
+  assert.equal(sound.count, 3);
   assert.deepEqual(Array.from(sound.hz.subarray(0, 3)), [392, 523, 659]);
   sound_take(sound);
   sound_tally(sound, shown, 2000);
-  assert.equal(sound.n, 0);
+  assert.equal(sound.count, 0);
   sound_tally_open(sound);
   sound_play(sound, SND_NONE);
-  assert.equal(sound.n, 0);
+  assert.equal(sound.count, 0);
 });

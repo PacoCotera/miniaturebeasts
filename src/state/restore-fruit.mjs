@@ -31,7 +31,7 @@ export function write_fruit(rec, game) {
   for (let cell = 0; cell < MAP_CELLS; cell++) {
     const fruit = game.place[cell].fruit;
     rec.fr_next[cell] = fruit.next;
-    for (let i = 0; i < fruit.n && kept < FRUIT_MAX; i++) {
+    for (let i = 0; i < fruit.count && kept < FRUIT_MAX; i++) {
       rec.fr_cell[kept] = cell;
       rec.fr_id[kept] = fruit.id[i];
       rec.fr_x[kept] = fruit.x[i];

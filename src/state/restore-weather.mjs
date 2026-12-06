@@ -6,7 +6,7 @@ import { MAP_CELLS } from '../data/expedition.mjs';
 
 export function load_weather(rec, game) {
   const weather = game.weather;
-  for (let i = 0; i < WD_N; i++) weather.d[i] = rec.wx_d[i];
+  for (let i = 0; i < WD_N; i++) weather.values[i] = rec.wx_d[i];
   weather.band_on = rec.wx_band_on;
   weather.band_dir = rec.wx_band_dir;
   weather.band_t = rec.wx_band_t;
@@ -24,7 +24,7 @@ export function load_weather(rec, game) {
 
 export function write_weather(rec, game) {
   const weather = game.weather;
-  for (let i = 0; i < WD_N; i++) rec.wx_d[i] = weather.d[i];
+  for (let i = 0; i < WD_N; i++) rec.wx_d[i] = weather.values[i];
   rec.wx_band_on = weather.band_on;
   rec.wx_band_dir = weather.band_dir;
   rec.wx_band_t = weather.band_t;

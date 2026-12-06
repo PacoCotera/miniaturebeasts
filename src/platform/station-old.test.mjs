@@ -140,13 +140,13 @@ test('the crates leave the Bay once, and a record read twice or applied twice ch
   assert.equal(setup.inn.probe_seq, 1);
   assert.equal(station_poll(setup.ad, setup.inn), 0, 'the same words are dropped');
   dock_take(setup.g, setup.inn);
-  assert.equal(setup.g.bay.n, 0);
+  assert.equal(setup.g.bay.count, 0);
   assert.equal(setup.g.dock.dock_seen, 1);
   assert.equal(setup.g.ev_kind[0], EV_CRATES_TAKEN);
   assert.deepEqual([setup.g.ev_a[0], setup.g.ev_b[0]], [2, 3]);
-  const before = JSON.stringify([setup.g.dock, setup.g.bay.n]);
+  const before = JSON.stringify([setup.g.dock, setup.g.bay.count]);
   dock_take(setup.g, setup.inn);
-  assert.equal(JSON.stringify([setup.g.dock, setup.g.bay.n]), before);
+  assert.equal(JSON.stringify([setup.g.dock, setup.g.bay.count]), before);
   dock_offer(setup.g, setup.out);
   station_offer(setup.ad, setup.out);
   assert.equal(JSON.parse(setup.store.getItem(setup.key)).bay.length, 0);

@@ -12,22 +12,22 @@ import { PACK_HEADER, PACK_ENTRY, PACK_E_N } from '../data/pack-file.mjs';
 
 test('the list goes out to the record and comes back, field by field', () => {
   const r = roster_new();
-  r.n = 3;
+  r.count = 3;
   for (let i = 0; i < 3; i++) {
-    r.id[i] = 10 + i; r.sp[i] = i; r.cell[i] = 100 + i; r.cv[i] = i % 2; r.b[i] = 40 + i; r.s[i] = 3 - i; r.young[i] = 1;
+    r.id[i] = 10 + i; r.sp[i] = i; r.cell[i] = 100 + i; r.cv[i] = i % 2; r.bold[i] = 40 + i; r.shed_exp[i] = 3 - i; r.young[i] = 1;
   }
   const rec = save_new();
   roster_write(rec, r);
   assert.equal(rec.cr_count, 3);
   const back = roster_new();
   roster_set(back, rec);
-  assert.equal(back.n, 3);
-  for (let i = 0; i < 3; i++) assert.deepEqual([back.id[i], back.sp[i], back.cell[i], back.cv[i], back.b[i], back.s[i], back.young[i]], [10 + i, i, 100 + i, i % 2, 40 + i, 3 - i, 1]);
+  assert.equal(back.count, 3);
+  for (let i = 0; i < 3; i++) assert.deepEqual([back.id[i], back.sp[i], back.cell[i], back.cv[i], back.bold[i], back.shed_exp[i], back.young[i]], [10 + i, i, 100 + i, i % 2, 40 + i, 3 - i, 1]);
 });
 
 test('the writers move one creature and go into or out of a cave', () => {
   const r = roster_new();
-  r.n = 2;
+  r.count = 2;
   roster_move(r, 1, 77);
   roster_cave(r, 1, 1);
   assert.deepEqual([r.cell[0], r.cell[1], r.cv[0], r.cv[1]], [0, 77, 0, 1]);
@@ -37,12 +37,12 @@ test('a creature that arrives goes last in the list, out of the cave; a full lis
   const r = roster_new();
   assert.equal(roster_add(r, 700, 4, 120, 55), 0);
   roster_young(r, 0);
-  assert.deepEqual([r.n, r.id[0], r.sp[0], r.cell[0], r.cv[0], r.b[0], r.s[0], r.young[0]], [1, 700, 4, 120, 0, 55, 0, 1]);
+  assert.deepEqual([r.count, r.id[0], r.sp[0], r.cell[0], r.cv[0], r.bold[0], r.shed_exp[0], r.young[0]], [1, 700, 4, 120, 0, 55, 0, 1]);
   assert.equal(roster_add(r, 701, 4, 120, 9), 1);
   assert.equal(r.young[1], 0);
-  r.n = CR_MAX;
+  r.count = CR_MAX;
   assert.equal(roster_add(r, 702, 4, 120, 9), -1);
-  assert.equal(r.n, CR_MAX);
+  assert.equal(r.count, CR_MAX);
 });
 
 test('a roam file puts edges, the gate and the new game\'s list in the realm; none leaves every edge shut', () => {
@@ -58,7 +58,7 @@ test('a roam file puts edges, the gate and the new game\'s list in the realm; no
   assert.equal(realm.comp.every((cell) => cell === 1), true);
   const r = roster_new();
   roster_from_realm(r, realm);
-  assert.deepEqual([r.n, r.id[1], r.sp[1], r.cell[1], r.cv[1], r.b[1], r.s[1], r.young[1]], [2, 2, 1, 18, 1, 47, 3, 1]);
+  assert.deepEqual([r.count, r.id[1], r.sp[1], r.cell[1], r.cv[1], r.bold[1], r.shed_exp[1], r.young[1]], [2, 2, 1, 18, 1, 47, 3, 1]);
   assert.equal(roam_load(realm, bytes.subarray(0, bytes.length - 4)), ROAM_ERR_FORMAT);
   assert.equal(roam_load(realm, new Uint8Array(64)), ROAM_ERR_FORMAT);
 });

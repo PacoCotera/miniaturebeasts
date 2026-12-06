@@ -188,7 +188,7 @@ export function slab_set_left(slabs, slot, count) {
 // The pods lying in the place.
 export function podw_new() {
   return {
-    n: 0,                                   // writer: podw_put, podw_remove
+    count: 0,                                   // writer: podw_put, podw_remove
     x: new Uint8Array(WORLD_POD_MAX),       // writer: podw_put, podw_remove
     y: new Uint8Array(WORLD_POD_MAX),
     ground: new Uint8Array(WORLD_POD_MAX),
@@ -229,19 +229,19 @@ export function podw_put(pods, x, y, ground, how) {
 // A pod lies on tile (x, y): `pod` is { ground, how, loika, bx, by }; `loika` is the sleeper whose pod it is (NO_LOIKA for any other),
 // bx and by the tile of her bed.
 export function podw_put_her(pods, x, y, pod) {
-  pods.x[pods.n] = x;
-  pods.y[pods.n] = y;
-  pods.ground[pods.n] = pod.ground;
-  pods.how[pods.n] = pod.how;
-  pods.out[pods.n] = 0;
-  pods.loika[pods.n] = pod.loika;
-  pods.bx[pods.n] = pod.bx;
-  pods.by[pods.n] = pod.by;
-  pods.night[pods.n] = 0;
-  pods.hid[pods.n] = 0;
-  pods.bur[pods.n] = 0;
-  podw_set_id(pods, pods.n, { sp: 0, idk: 0, ida: 0, idb: 0, name: 0, gs: 0 });
-  pods.n += 1;
+  pods.x[pods.count] = x;
+  pods.y[pods.count] = y;
+  pods.ground[pods.count] = pod.ground;
+  pods.how[pods.count] = pod.how;
+  pods.out[pods.count] = 0;
+  pods.loika[pods.count] = pod.loika;
+  pods.bx[pods.count] = pod.bx;
+  pods.by[pods.count] = pod.by;
+  pods.night[pods.count] = 0;
+  pods.hid[pods.count] = 0;
+  pods.bur[pods.count] = 0;
+  podw_set_id(pods, pods.count, { sp: 0, idk: 0, ida: 0, idb: 0, name: 0, gs: 0 });
+  pods.count += 1;
 }
 
 // The pod at `at` lies hidden or in sight (`hid`) and is buried or not (`bur`).
@@ -272,7 +272,7 @@ export function podw_set_name(pods, at, name) {
 }
 
 export function podw_remove(pods, at) {
-  for (let i = at; i < pods.n - 1; i++) {
+  for (let i = at; i < pods.count - 1; i++) {
     pods.x[i] = pods.x[i + 1];
     pods.y[i] = pods.y[i + 1];
     pods.ground[i] = pods.ground[i + 1];
@@ -291,7 +291,7 @@ export function podw_remove(pods, at) {
     pods.hid[i] = pods.hid[i + 1];
     pods.bur[i] = pods.bur[i + 1];
   }
-  pods.n -= 1;
+  pods.count -= 1;
 }
 
 export function podw_set_out(pods, at) {
@@ -341,14 +341,14 @@ export function slab_y_now(slabs, slot, home_y) {
 }
 
 export function podw_at(pods, x, y) {
-  for (let i = 0; i < pods.n; i++) if (pods.x[i] === x && pods.y[i] === y) return i;
+  for (let i = 0; i < pods.count; i++) if (pods.x[i] === x && pods.y[i] === y) return i;
   return -1;
 }
 
 // The pod in sight on tile (x, y): a hidden pod is nothing to act on or to stand on (the reference's
 // `standers` and occupant count only `!p.h`).
 export function podw_shown_at(pods, x, y) {
-  for (let i = 0; i < pods.n; i++) if (pods.hid[i] === 0 && pods.x[i] === x && pods.y[i] === y) return i;
+  for (let i = 0; i < pods.count; i++) if (pods.hid[i] === 0 && pods.x[i] === x && pods.y[i] === y) return i;
   return -1;
 }
 
@@ -381,7 +381,7 @@ export function end_branch(game) {
   if (game.strike.dark !== 0) return END_BREAK;   // a dark Probe's End is the break (:3887), whatever it explored
   if (end_places(game) === 0) return END_NOTHING;
   if (end_hold_empty(game.hold)) return END_EMPTY;
-  if (game.bay.n >= BAY) return END_FULL;
+  if (game.bay.count >= BAY) return END_FULL;
   return end_sleeper(game.hold) >= 0 ? END_NIGHT : END_SEAL;
 }
 

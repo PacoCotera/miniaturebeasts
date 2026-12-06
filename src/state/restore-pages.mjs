@@ -6,7 +6,7 @@ import { ID_MAX } from '../data/night.mjs';
 
 export function load_pages(rec, game) {
   const book = game.book;
-  book.n = rec.book_n;
+  book.count = rec.book_n;
   for (let i = 0; i < BOOK_MAX; i++) {
     book.kind[i] = rec.book_kind[i];
     book.day[i] = rec.book_day[i];
@@ -36,7 +36,7 @@ export function load_pages(rec, game) {
 
 export function write_pages(rec, game) {
   const book = game.book;
-  rec.book_n = book.n;
+  rec.book_n = book.count;
   for (let i = 0; i < BOOK_MAX; i++) {
     rec.book_kind[i] = book.kind[i];
     rec.book_day[i] = book.day[i];

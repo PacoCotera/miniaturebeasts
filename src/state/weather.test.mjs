@@ -51,7 +51,7 @@ test('the band keeps the reference doubles: five crawls from 3 are 4.00000000000
   const w = weather_new();
   weather_band_set(w, 3, 1, 0);
   for (let i = 0; i < 5; i++) weather_band_move(w, 0.2, 1);
-  assert.equal(w.d[0], 4.000000000000001);
+  assert.equal(w.values[0], 4.000000000000001);
   assert.equal(w.band_t, 5);
 });
 

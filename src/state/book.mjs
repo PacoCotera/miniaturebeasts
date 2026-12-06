@@ -9,7 +9,7 @@ import { BOOK_MAX, BOOK_DAYS, FROM_FLAG, FROM_NORTH, FROM_EAST, FROM_SOUTH, FROM
 
 export function book_new() {
   return {
-    n: 0,                                    // writer: book_add
+    count: 0,                                    // writer: book_add
     kind: new Uint8Array(BOOK_MAX),          // writer: book_add. BOOK_*
     day: new Int16Array(BOOK_MAX),           // writer: book_add. The expedition's number
     turn: new Int16Array(BOOK_MAX),          // writer: book_add. The world turn (T1 on the first day)
@@ -24,8 +24,8 @@ export function book_new() {
 }
 
 function book_drop(book, i) {
-  for (let k = i; k < book.n - 1; k++) book_copy(book, k, k + 1);
-  book.n -= 1;
+  for (let k = i; k < book.count - 1; k++) book_copy(book, k, k + 1);
+  book.count -= 1;
 }
 
 function book_copy(book, to, from) {
@@ -36,9 +36,9 @@ function book_copy(book, to, from) {
 // A row at the end: `entry` is { kind, day, turn, part, land, from, who }, the fields of the arrays above. Rows more than BOOK_DAYS - 1
 // days older than its day are dropped, and the oldest goes when the arrays are full.
 export function book_add(book, entry) {
-  for (let i = book.n - 1; i >= 0; i--) if (book.day[i] < entry.day - (BOOK_DAYS - 1)) book_drop(book, i);
-  if (book.n >= BOOK_MAX) book_drop(book, 0);
-  const row = book.n;
+  for (let i = book.count - 1; i >= 0; i--) if (book.day[i] < entry.day - (BOOK_DAYS - 1)) book_drop(book, i);
+  if (book.count >= BOOK_MAX) book_drop(book, 0);
+  const row = book.count;
   book.kind[row] = entry.kind;
   book.day[row] = entry.day;
   book.turn[row] = entry.turn;
@@ -47,12 +47,12 @@ export function book_add(book, entry) {
   book.from[row] = entry.from;
   book.who[row] = entry.who;
   book.when[row] = 0;
-  book.n += 1;
+  book.count += 1;
 }
 
 // The row just added is a prints row: it says when she was at the haunt (rules/book.mjs).
 export function book_when_put(book, when) {
-  book.when[book.n - 1] = when;
+  book.when[book.count - 1] = when;
 }
 
 

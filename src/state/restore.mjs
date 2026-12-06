@@ -89,8 +89,8 @@ function load_once(rec, game) {
 
 function write_once(rec, game) {
   rec.found.fill(0);
-  rec.found_count = game.once.n;
-  for (let i = 0; i < game.once.n; i++) rec.found[i] = once_at(game.once, i);
+  rec.found_count = game.once.count;
+  for (let i = 0; i < game.once.count; i++) rec.found[i] = once_at(game.once, i);
 }
 
 // The sub-records of the Bay, the dock, the Log, the weather and the Station's side of the walk.
@@ -117,7 +117,7 @@ export function restore_load(rec, game, world) {
   game.rev.set(rec.rev);
   game.been.set(rec.been);
   load_rows(rec, game);
-  for (let k = 0; k < world.n; k++) load_place(rec, game, world.cell[k]);
+  for (let k = 0; k < world.count; k++) load_place(rec, game, world.cell[k]);
   load_once(rec, game);
   if (rec.play_on === 0) restore_tokens(rec, game);
   load_bare(rec, game, world);
@@ -162,7 +162,7 @@ export function restore_write(rec, game, world) {
   write_hold(rec, game);
   write_held(rec, game);
   write_night(rec, game);
-  for (let k = 0; k < world.n; k++) write_place(rec, game, world.cell[k]);
+  for (let k = 0; k < world.count; k++) write_place(rec, game, world.cell[k]);
   write_once(rec, game);
   write_screen(rec, game);
   write_counters(rec, game);

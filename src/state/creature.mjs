@@ -13,7 +13,7 @@ import { MAP_CELLS } from '../data/expedition.mjs';
 // starts with none (no habit, at ease, no bolt).
 export function creature_spec_new() {
   return {
-    id: 0, sp: 0, x: 0, y: 0, face: 1, wary: 0, drive: 0, late: 0, st: 0, t: 0, hide: 0, gone: 0,
+    id: 0, sp: 0, x: 0, y: 0, face: 1, wary: 0, drive: 0, late: 0, st: 0, timer: 0, hide: 0, gone: 0,
     hab: 0, hab_n: 0, hab_tell: 0, hab_notes: 0, ease: 0, quiet: 0, crowd: 0, gone_key: -1, gone_rest: 0, gone_tile: -1,
     bold: 0, ready: 0, go: 0, fl: NO_FLIGHT, fid: 0, wet: 0, visit_id: NO_VISITOR, visit_until: 0, visitor: NO_VISITOR,
     edge_in: 0,
@@ -138,7 +138,7 @@ function creature_set(place, i, creature, clear_hs) {
   place.cr_drive[i] = creature.drive;
   place.cr_late[i] = creature.late;
   place.cr_st[i] = creature.st;
-  place.cr_t[i] = creature.t;
+  place.cr_t[i] = creature.timer;
   place.cr_hide[i] = creature.hide;
   place.cr_gone[i] = creature.gone;
   place.cr_hab[i] = creature.hab;

@@ -30,7 +30,7 @@ test('a sighting has its tile, and is of today only on the turn it was made', ()
 test('a sighting\'s kind is the realm list\'s, the first kind of the table when the list has no such creature', () => {
   const g = game_new();
   assert.equal(known_sighting_kind(g, 87), 0, 'a game with no list');
-  g.roster.n = 2;
+  g.roster.count = 2;
   g.roster.id[0] = 12; g.roster.sp[0] = 2;
   g.roster.id[1] = 87; g.roster.sp[1] = 5;
   assert.equal(known_sighting_kind(g, 87), 5);

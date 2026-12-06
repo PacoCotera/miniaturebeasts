@@ -43,8 +43,8 @@ test('a record of format 7 has no next id: the place goes on after its largest f
   assert.equal(back.record.format, SAVE_FORMAT);
   const g = game_new();
   load_fruit(back.record, g);
-  assert.deepEqual([g.place[196].fruit.n, g.place[196].fruit.next], [1, 10]);
-  assert.equal(g.place[195].fruit.n, 0);
+  assert.deepEqual([g.place[196].fruit.count, g.place[196].fruit.next], [1, 10]);
+  assert.equal(g.place[195].fruit.count, 0);
 });
 
 test('the converter carries the old save\'s fruit and its next id, and no longer lists the id as dropped', () => {

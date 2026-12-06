@@ -60,7 +60,7 @@ export function known_gate_learned(game, sides, cell, side) {
 // bed feeding told him, so it is known whether or not its tile is seen (issue 202).
 export function known_pod(game, cell, i) {
   const pods = game.place[cell].pod;
-  if (i >= pods.n || pods.hid[i] !== 0) return 0;
+  if (i >= pods.count || pods.hid[i] !== 0) return 0;
   return pods.loika[i] !== NO_LOIKA ? 1 : place_tile_seen(game, cell, pods.x[i], pods.y[i]);
 }
 
@@ -71,7 +71,7 @@ export function known_bed(game, cell, id) {
   const at = id * DAY_PART_N + PART_NIGHT;
   if (game.her.keep_k[at] !== HINT_BED) return 0;
   const pods = game.place[cell].pod;
-  for (let i = 0; i < pods.n; i++) if (pods.loika[i] === id) return 0;
+  for (let i = 0; i < pods.count; i++) if (pods.loika[i] === id) return 0;
   for (let i = 0; i < game.hold.pod_n; i++) if (game.hold.pod_loika[i] === id) return 0;
   return 1;
 }
@@ -101,7 +101,7 @@ export function known_sighting_today(game, id) {
 // The kind of Loika `id` as the realm's list holds her, for her picture on the map: the first kind of the table where the game has no list
 // (the place's baked Loikas, rules/spawn.mjs) or the list lacks her.
 export function known_sighting_kind(game, id) {
-  for (let i = 0; i < game.roster.n; i++) if (game.roster.id[i] === id) return game.roster.sp[i];
+  for (let i = 0; i < game.roster.count; i++) if (game.roster.id[i] === id) return game.roster.sp[i];
   return 0;
 }
 

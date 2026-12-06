@@ -21,7 +21,7 @@ test('a creature added to the place has the kind it was given; the others keep t
 
 test('a creature of an old save\'s list joins a place with the kind the save has', () => {
   const g = game_new();
-  const at = game_cr_token(g, 3, cr_spec({ id: 21, sp: 6, x: 4, y: 5, st: 1, t: 2 }));
+  const at = game_cr_token(g, 3, cr_spec({ id: 21, sp: 6, x: 4, y: 5, st: 1, timer: 2 }));
   assert.equal(at, 0);
   assert.deepEqual([g.place[3].cr_sp[0], g.place[3].cr_id[0], g.place[3].cr_st[0]], [6, 21, 1]);
 });

@@ -6,7 +6,7 @@ import { FOUND_MAX } from '../data/save-limits.mjs';
 
 export function once_new() {
   return {
-    n: 0,                               // writer: once_spend, once_clear. How many flags are spent.
+    count: 0,                               // writer: once_spend, once_clear. How many flags are spent.
     code: new Uint8Array(FOUND_MAX),    // writer: once_spend, once_clear. Their codes, the first spent first.
   };
 }
@@ -14,18 +14,18 @@ export function once_new() {
 // Spends a flag; does nothing when it is spent already. Returns 1 when this spent it.
 export function once_spend(once, code) {
   if (once_has(once, code) !== 0) return 0;
-  once.code[once.n] = code;
-  once.n += 1;
+  once.code[once.count] = code;
+  once.count += 1;
   return 1;
 }
 
 export function once_clear(once) {
-  once.n = 0;
+  once.count = 0;
   once.code.fill(0);
 }
 
 export function once_has(once, code) {
-  for (let i = 0; i < once.n; i++) if (once.code[i] === code) return 1;
+  for (let i = 0; i < once.count; i++) if (once.code[i] === code) return 1;
   return 0;
 }
 

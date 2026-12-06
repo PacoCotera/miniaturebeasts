@@ -23,7 +23,7 @@ function load_slabs(rec, place, cell) {
 
 function load_world_pods(rec, place, cell) {
   const base = cell * WORLD_POD_MAX;
-  place.pod.n = rec.pl_pod_n[cell];
+  place.pod.count = rec.pl_pod_n[cell];
   for (let i = 0; i < WORLD_POD_MAX; i++) {
     place.pod.x[i] = rec.pl_pod_x[base + i];
     place.pod.y[i] = rec.pl_pod_y[base + i];
@@ -68,7 +68,7 @@ function write_slabs(rec, place, cell) {
 
 function write_world_pods(rec, place, cell) {
   const base = cell * WORLD_POD_MAX;
-  rec.pl_pod_n[cell] = place.pod.n;
+  rec.pl_pod_n[cell] = place.pod.count;
   for (let i = 0; i < WORLD_POD_MAX; i++) {
     rec.pl_pod_x[base + i] = place.pod.x[i];
     rec.pl_pod_y[base + i] = place.pod.y[i];
@@ -121,7 +121,7 @@ export function write_bare(rec, game, world) {
       kept += 1;
     }
   }
-  for (let k = 0; k < world.n; k++) {
+  for (let k = 0; k < world.count; k++) {
     const slot = world.cell[k];
     const lv = world.lv[slot];
     for (let feature = 0; feature < lv.feat_n && kept < BARE_MAX; feature++) {

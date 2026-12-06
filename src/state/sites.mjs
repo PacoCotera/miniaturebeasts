@@ -4,7 +4,7 @@ import { SITE_MAX } from '../data/creatures.mjs';
 
 export function sites_new() {
   return {
-    n: 0, k: new Uint8Array(SITE_MAX), x: new Uint8Array(SITE_MAX), y: new Uint8Array(SITE_MAX), hollow: new Uint8Array(SITE_MAX),
+    count: 0, kind: new Uint8Array(SITE_MAX), x: new Uint8Array(SITE_MAX), y: new Uint8Array(SITE_MAX), hollow: new Uint8Array(SITE_MAX),
     id: new Uint8Array(SITE_MAX)
   };
 }

@@ -13,7 +13,7 @@ const QUEUE_MAX = 24;
 // since the page opened, last the latest one's code.
 export function sound_new() {
   return {
-    on: 1, n: 0, hz: new Int16Array(QUEUE_MAX), ms: new Int16Array(QUEUE_MAX), at: new Int16Array(QUEUE_MAX), played: 0, last: SND_NONE,
+    on: 1, count: 0, hz: new Int16Array(QUEUE_MAX), ms: new Int16Array(QUEUE_MAX), at: new Int16Array(QUEUE_MAX), played: 0, last: SND_NONE,
     seen: new Int16Array(TALLY_N), settled: 0,
   };
 }
@@ -24,11 +24,11 @@ export function sound_set_on(sound, on) {
 }
 
 function note_add(sound, hz, ms, at) {
-  if (sound.n >= QUEUE_MAX) return;
-  sound.hz[sound.n] = hz;
-  sound.ms[sound.n] = ms;
-  sound.at[sound.n] = at;
-  sound.n += 1;
+  if (sound.count >= QUEUE_MAX) return;
+  sound.hz[sound.count] = hz;
+  sound.ms[sound.count] = ms;
+  sound.at[sound.count] = at;
+  sound.count += 1;
 }
 
 // A sound by its code (data/effects.mjs SND_*): its notes into the queue.
@@ -76,7 +76,7 @@ export function sound_tally_open(sound) {
 
 // The queue taken by the player: it is emptied (the notes stay in the arrays for the one who read n).
 export function sound_take(sound) {
-  const count = sound.n;
-  sound.n = 0;
+  const count = sound.count;
+  sound.count = 0;
   return count;
 }

@@ -15,7 +15,7 @@ import { NO_LOIKA } from '../data/night.mjs';
 // and events at i * WEV_MAX.
 export function bay_new() {
   return {
-    n: 0,                                               // writer: bay_seal. The crates in the Bay.
+    count: 0,                                               // writer: bay_seal. The crates in the Bay.
     num: new Uint16Array(BAY),                          // writer: bay_seal. The number of the expedition that sealed it.
     // writer: bay_seal. Which end of the day it was: 0 the first, one more for each end made since the day began
     // (the reference's crate id suffix `c<trip>`).
@@ -65,7 +65,7 @@ export function bay_new() {
 // walk explored and the reach has. The crate holds no world-turn events: the rewrite's turn collects none
 // (docs/differences.md), and bay_take empties a place.
 export function bay_seal(bay, hold, trip, crate) {
-  const at = bay.n;
+  const at = bay.count;
   bay.num[at] = crate.num;
   bay.trip[at] = crate.day_end;
   bay.turn[at] = trip.turn;
@@ -82,7 +82,7 @@ export function bay_seal(bay, hold, trip, crate) {
   }
   bay.met_n[at] = trip.met_n;
   for (let i = 0; i < trip.met_n; i++) bay.met[at * KNOWN_MAX + i] = trip.met[i];
-  bay.n += 1;
+  bay.count += 1;
   return at;
 }
 
@@ -133,14 +133,14 @@ const EMPTY_BAY = bay_new();   // never written: the start values a vacated crat
 
 // The Station took crate `at` (writer of the crates leaving): the crates after it move up and the last place is empty again.
 export function bay_take(bay, at) {
-  for (let i = at; i < bay.n - 1; i++) crate_move(bay, i, bay, i + 1);
-  crate_move(bay, bay.n - 1, EMPTY_BAY, 0);
-  bay.n -= 1;
+  for (let i = at; i < bay.count - 1; i++) crate_move(bay, i, bay, i + 1);
+  crate_move(bay, bay.count - 1, EMPTY_BAY, 0);
+  bay.count -= 1;
 }
 
 // The Bay `from` copied whole into `to` (dock_out carries the crates as they stand).
 export function bay_copy(to, from) {
-  to.n = from.n;
+  to.count = from.count;
   for (let i = 0; i < BAY; i++) crate_move(to, i, from, i);
 }
 
@@ -225,7 +225,7 @@ export function trip_met_clear(trip) {
 export function report_new() {
   return {
     kind: REP_NONE,     // writer: report_set. REP_*.
-    n: 0,               // writer: report_set. The expedition's number.
+    number: 0,               // writer: report_set. The expedition's number.
     days: 0,            // writer: report_set. The days the expedition lasted (the nights that passed, and one).
     places: 0,          // writer: report_set. The places walked.
     tier: 0,            // writer: report_set. The highest tier of place entered (data/end.mjs GROUND_TIER).
@@ -241,11 +241,11 @@ export function report_set_sealed(report, sealed) {
   report.sealed = sealed;
 }
 
-// The card of an expedition's end: `made` is { kind, n, days, places, tier, data, acts }, and `crate` is { sealed, pods }: the crate the
+// The card of an expedition's end: `made` is { kind, number, days, places, tier, data, acts }, and `crate` is { sealed, pods }: the crate the
 // end sealed (sealed -1 and pods 0 when none), whose pods the card keeps after the Station takes it.
 export function report_set(report, made, crate) {
   report.kind = made.kind;
-  report.n = made.n;
+  report.number = made.number;
   report.days = made.days;
   report.places = made.places;
   report.tier = made.tier;

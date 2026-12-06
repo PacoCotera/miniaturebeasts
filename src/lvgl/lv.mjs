@@ -7,7 +7,7 @@ import * as CONSTS from './gen/consts.mjs';
 export const lv = { NULL: 0 };
 export let font_get = null;
 export let asset_get = null;
-export const calls = { n: 0 };   // how many C calls went through the binding (the spike's own measure)
+export const calls = { count: 0 };   // how many C calls went through the binding (the spike's own measure)
 
 const SLOT_BYTES = 256;
 const SLOTS = 6;
@@ -48,7 +48,7 @@ function wrap(c_fn, signature) {
       else if (kind === 'c') args[i] = put_color(i, args[i]);
       else if (kind === 'f') args[i] = put_callback(args[i]);
     }
-    calls.n += 1;
+    calls.count += 1;
     return c_fn(...args);
   };
 }

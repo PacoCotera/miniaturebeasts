@@ -14,7 +14,7 @@ import {
 export function weather_new() {
   return {
     // writer: weather_band_set, weather_band_move, weather_bank_set, weather_bank_move. The band's x, then the bank's x, y, dx, dy.
-    d: new Float64Array(WD_N),
+    values: new Float64Array(WD_N),
     band_on: 0,                     // writer: weather_band_set, weather_band_gone. 1 while the band is on the map.
     band_dir: 0,                    // writer: weather_band_set. 1 moving east, -1 moving west.
     band_t: 0,                      // writer: weather_band_set, weather_band_move. The band's own clock, in light.
@@ -43,7 +43,7 @@ export function weather_new() {
 // A new expedition: no band, no bank, no trip flag. The anchor stays, and so do the marks: they wait for the world turn, which spends them
 // (the reference keeps them in the day's pending list across expeditions).
 export function weather_clear(weather) {
-  weather.d.fill(0);
+  weather.values.fill(0);
   weather.band_on = 0;
   weather.band_dir = 0;
   weather.band_t = 0;
@@ -57,7 +57,7 @@ export function weather_clear(weather) {
 
 // The band is laid: west edge x, going `dir`, its clock at `turn`. The expedition had a storm.
 export function weather_band_set(weather, x, dir, turn) {
-  weather.d[WD_BAND_X] = x;
+  weather.values[WD_BAND_X] = x;
   weather.band_on = 1;
   weather.band_dir = dir;
   weather.band_t = turn;
@@ -67,7 +67,7 @@ export function weather_band_set(weather, x, dir, turn) {
 // One action of the band: the west edge moves by `step` (already signed) and the clock goes up by the light the action spent. The action is
 // a beat when the clock passed a multiple of BAND_BEAT.
 export function weather_band_move(weather, step, light) {
-  weather.d[WD_BAND_X] += step;
+  weather.values[WD_BAND_X] += step;
   weather.beat = Math.floor((weather.band_t + light) / BAND_BEAT) > Math.floor(weather.band_t / BAND_BEAT) ? 1 : 0;
   weather.band_t += light;
 }
@@ -79,18 +79,18 @@ export function weather_band_gone(weather) {
 
 // A bank stands: `bank` is { x, y, dx, dy, at }, its centre, its drift and the act it came at.
 export function weather_bank_set(weather, bank) {
-  weather.d[WD_BANK_X] = bank.x;
-  weather.d[WD_BANK_Y] = bank.y;
-  weather.d[WD_BANK_DX] = bank.dx;
-  weather.d[WD_BANK_DY] = bank.dy;
+  weather.values[WD_BANK_X] = bank.x;
+  weather.values[WD_BANK_Y] = bank.y;
+  weather.values[WD_BANK_DX] = bank.dx;
+  weather.values[WD_BANK_DY] = bank.dy;
   weather.bank_on = 1;
   weather.bank_at = bank.at;
 }
 
 // The bank drifts: its centre to (x, y), already kept inside the map.
 export function weather_bank_move(weather, x, y) {
-  weather.d[WD_BANK_X] = x;
-  weather.d[WD_BANK_Y] = y;
+  weather.values[WD_BANK_X] = x;
+  weather.values[WD_BANK_Y] = y;
 }
 
 export function weather_mark(weather, cell) {
@@ -143,7 +143,7 @@ export function weather_last_storm_set(weather, place) {
 
 // The band covers the column: its west edge is left of the column's east edge and its east edge right of the column's west edge.
 export function weather_covers(weather, col) {
-  return weather_band_covers(weather.band_on, weather.d[WD_BAND_X], col);
+  return weather_band_covers(weather.band_on, weather.values[WD_BAND_X], col);
 }
 
 // The same test on the band as the map reads it (weather_band_read): one notion of a covered column for the rules and the picture.
@@ -155,7 +155,7 @@ export function weather_band_covers(on, x, col) {
 // the way it moves. heading is 1: the band is the game's, and the map shows where it is going.
 export function weather_band_read(weather, out) {
   out.on = weather.band_on;
-  out.x = weather.d[WD_BAND_X];
+  out.x = weather.values[WD_BAND_X];
   out.dir = weather.band_dir;
   out.heading = 1;
 }
@@ -178,15 +178,15 @@ function off_at(x, col) {
 // How far the column's centre is from the band's centre (99 with no band).
 export function weather_off(weather, col) {
   if (weather.band_on === 0) return 99;
-  return off_at(weather.d[WD_BAND_X], col);
+  return off_at(weather.values[WD_BAND_X], col);
 }
 
 // The light until the band's core has passed the column (the reference's rainEndsIn, which counted actions): 0 when the core is not
 // over it now, or does not leave within `within` light; else 1 to `within`. The band is stepped a light at a time: a crawl while it
 // covers the column, else its speed.
 export function weather_rain_ends_in(weather, col, within) {
-  if (weather.band_on === 0 || off_at(weather.d[WD_BAND_X], col) >= RAIN_OFF) return 0;
-  let x = weather.d[WD_BAND_X];
+  if (weather.band_on === 0 || off_at(weather.values[WD_BAND_X], col) >= RAIN_OFF) return 0;
+  let x = weather.values[WD_BAND_X];
   for (let step = 1; step <= within; step++) {
     x += (weather_band_covers(1, x, col) ? BAND_CRAWL : BAND_SPEED) * weather.band_dir;
     if (off_at(x, col) >= RAIN_OFF) return step;
@@ -208,7 +208,7 @@ export function weather_level(weather, col) {
   if (weather.band_on === 0) return 0;
   if (weather_rain(weather, col)) return weather_peak(weather, col) ? LEVEL_PEAK : LEVEL_RAIN;
   if (weather_covers(weather, col)) return LEVEL_COVERED;
-  const x = weather.d[WD_BAND_X];
+  const x = weather.values[WD_BAND_X];
   const gap = weather.band_dir > 0 ? col - (x + BAND_W) : x - (col + 1);
   return gap < LEVEL_NEAR ? LEVEL_COVERED : 0;
 }
@@ -223,7 +223,7 @@ export function weather_in_bank(weather, acts, cell) {
   if (!weather_bank_active(weather, acts)) return 0;
   const cx = cell % MAP_W;
   const cy = (cell / MAP_W) | 0;
-  return Math.hypot(cx + 0.5 - weather.d[WD_BANK_X], cy + 0.5 - weather.d[WD_BANK_Y]) < BANK_RADIUS ? 1 : 0;
+  return Math.hypot(cx + 0.5 - weather.values[WD_BANK_X], cy + 0.5 - weather.values[WD_BANK_Y]) < BANK_RADIUS ? 1 : 0;
 }
 
 // Any cell of the 5 x 5 square round the cell is in the bank.

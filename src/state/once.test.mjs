@@ -14,7 +14,7 @@ test('a flag is spent once, in the order spent, and asked by its code', () => {
   assert.equal(once_spend(o, ONCE_TEACH_EATS), 1);
   assert.equal(once_spend(o, ONCE_FRUIT), 1);
   assert.equal(once_spend(o, ONCE_TEACH_EATS), 0);
-  assert.equal(o.n, 2);
+  assert.equal(o.count, 2);
   assert.equal(once_at(o, 0), ONCE_TEACH_EATS);
   assert.equal(once_at(o, 1), ONCE_FRUIT);
   assert.equal(once_has(o, ONCE_FRUIT), 1);
@@ -23,9 +23,9 @@ test('a flag is spent once, in the order spent, and asked by its code', () => {
 test('every code there is can be spent, and clearing gives them all back', () => {
   const o = once_new();
   for (let c = 1; c <= ONCE_N; c++) assert.equal(once_spend(o, c), 1);
-  assert.equal(o.n, ONCE_N);
+  assert.equal(o.count, ONCE_N);
   once_clear(o);
-  assert.equal(o.n, 0);
+  assert.equal(o.count, 0);
   assert.equal(once_has(o, ONCE_FRUIT), 0);
   assert.equal(once_spend(o, ONCE_FRUIT), 1);
 });

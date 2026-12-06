@@ -85,7 +85,7 @@ test('a pod let go at the Station is in its cell on the next expedition, found b
   assert.equal(setup.g.dock.pend_n, 1, 'one reading does not bury it twice or lose it');
   into_place(setup);
   const pods = game_here(setup.g).pod;
-  assert.equal(pods.n, 1, 'the pod lies in its cell');
+  assert.equal(pods.count, 1, 'the pod lies in its cell');
   assert.deepEqual([pods.idk[0], pods.gs[0], pods.ground[0]], [IDK_RETURNED, GS, GROUND_POND]);
   assert.equal(setup.g.dock.pend_n, 0);
   const lv = setup.world.lv[setup.g.slot];
