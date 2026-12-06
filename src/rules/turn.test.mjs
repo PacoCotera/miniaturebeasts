@@ -3,16 +3,17 @@
 // Run: node --test src/rules/turn.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { turn_pass, turn_place, turn_arrive } from './turn.mjs';
+import { turn_pass, turn_place, turn_arrive, turn_world_pass } from './turn.mjs';
+import { trip_set_seed } from '../state/bay.mjs';
 import { day_spend } from './day.mjs';
-import { game_new, game_set_cell, game_set_bare, game_place, game_light_spend, game_here } from '../state/game.mjs';
+import { game_set_world, game_new, game_set_cell, game_set_bare, game_place, game_light_spend, game_here } from '../state/game.mjs';
 import { night_fed_add } from '../state/night.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
 import { DAY_LIGHT, PART_DAWN, NOTE_PRI_DAY, NOTE_PRI_NEW_DAY } from '../data/day.mjs';
 import { EV_DAY_TURNED, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_TURN_QUIET } from '../data/codes.mjs';
-import { PLACE_RECS } from '../data/expedition.mjs';
+import { PLACE_RECS, MAP_CELLS } from '../data/expedition.mjs';
 
 import { day_play } from '../../parity/day-play.mjs';
 
@@ -183,4 +184,17 @@ test('the day-end recording: the press that spends the 600th light turns the day
     }
   });
   assert.ok(turned > 0, 'the day turned at press ' + (turned + 1));
+});
+
+test('turn_world_pass: a set-out in the night\'s light roams creatures that move, and the day turns (the page threw reading dx of no tally)', () => {
+  const g = game_new();
+  g.roster.count = 60;
+  for (let i = 0; i < 60; i++) { g.roster.id[i] = i + 1; g.roster.cell[i] = 20 + i; }
+  const realm = { land: new Uint8Array(MAP_CELLS), pass: new Uint8Array(MAP_CELLS).fill(1), island: new Uint8Array(MAP_CELLS), edge: new Uint8Array(2 * MAP_CELLS), comp: new Uint8Array(MAP_CELLS), gate: -1 };
+  game_set_world(g, { realm });
+  trip_set_seed(g.trip, 20);
+  const before = g.days;
+  turn_world_pass(g);
+  assert.ok(g.roster.cell.slice(0, 60).some((c, i) => c !== 20 + i));
+  assert.equal(g.days, before + 1);
 });

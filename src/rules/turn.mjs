@@ -60,9 +60,10 @@ function turn_marks_spent(game) {
 }
 
 // The night passes with no place under him (a set-out in the night's light; the reference's night end, worldTurnQuick): the creatures
-// roam, the storm's marks are spent and the day starts at dawn. The places are turned as he comes into each (turn_arrive).
+// roam, the storm's marks are spent and the day starts at dawn. The places are turned as he comes into each (turn_arrive). The roam
+// needs a tally to count into; no line is told of this night, so it is dropped.
 export function turn_world_pass(game) {
-  turn_stream_run(game);
+  turn_stream_run(game, news_new());
   turn_marks_spent(game);
   game_day_turn(game);
   night_fed_clear(game.night);
