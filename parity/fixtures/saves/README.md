@@ -1,0 +1,42 @@
+# Frozen saves: one written record for each format 2 to 27
+
+`<format>.bin` is the text the save code wrote at the commit that made that format, kept as bytes. `state.mjs` is the one game state every
+record holds (the fields that format had; the generic pass gives each field a format added a value, the explicit part sets the pods,
+creatures, flags and habits the migration steps work on). `frozen.mjs` reads a record with `codec_read` (which runs `migrate_up` to the format
+in force) and compares it with the record the same state makes directly in the format in force.
+
+Made by `node write-frozen.mjs <checkout of the commit> <format> <out>`, in a scratch checkout of each commit, with that commit's own `save_new`
+and `codec_write`: no record was written by a documented layout. Each commit is the first one whose `SAVE_FORMAT` has that number (the title of
+97b985ce says 23; its record is format 24). Re-running the writer at the same commit gives the same bytes.
+
+| format | commit | how made |
+|---|---|---|
+| 2 | c19a2949 | that commit's codec_write |
+| 3 | c8945689 | that commit's codec_write |
+| 4 | d4b79f3a | that commit's codec_write |
+| 5 | 80f336d4 | that commit's codec_write |
+| 6 | 1a92b5fd | that commit's codec_write |
+| 7 | 84aea048 | that commit's codec_write |
+| 8 | 25ac0775 | that commit's codec_write |
+| 9 | 6a297cd3 | that commit's codec_write |
+| 10 | 69ab8139 | that commit's codec_write |
+| 11 | 1649e425 | that commit's codec_write |
+| 12 | b9e2c6da | that commit's codec_write (six scalars of one warned strike, which the reader lifts since this job) |
+| 13 | 35edbfe8 | that commit's codec_write |
+| 14 | eb1374f2 | that commit's codec_write |
+| 15 | d0447699 | that commit's codec_write |
+| 16 | 9e6e25ae | that commit's codec_write |
+| 17 | 9a271818 | that commit's codec_write |
+| 18 | 05a04f81 | that commit's codec_write |
+| 19 | 035adbfe | that commit's codec_write |
+| 20 | 182ccfe2 | that commit's codec_write |
+| 21 | 891910bb | that commit's codec_write |
+| 22 | a618e19e | that commit's codec_write |
+| 23 | 48430b41 | that commit's codec_write |
+| 24 | 97b985ce | that commit's codec_write |
+| 25 | 9d8c7847 | that commit's codec_write |
+| 26 | 8630700f | that commit's codec_write |
+| 27 | 50e6cfbf | that commit's codec_write |
+
+A new format adds its own record here in the commit that makes it: write it with `write-frozen.mjs` at that commit, add its row, and add
+the names it added to `ADDED` in `state.mjs`.

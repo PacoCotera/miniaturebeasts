@@ -148,8 +148,17 @@ function migrate_11_to_12(rec) {
 
 // Format 12 to 13 (the dark Probe): a record of format 12 kept no dark flag, no cost and no skull (the reader has filled them
 // with their start values). A Probe it holds with no plates left on an expedition goes
-// dark as the game opens (rules/resume.mjs dark_open), as the reference does. Nothing changes but the version.
-function migrate_12_to_13(rec) {
+// dark as the game opens (rules/resume.mjs dark_open), as the reference does. A format 12 record kept one warned strike as six scalars
+// (migrate_lift took them out of the text); the list of warned strikes holds it as its first row.
+function migrate_12_to_13(rec, old) {
+  if (old.sk_ps_on === 1) {
+    rec.sk_ps_count = 1;
+    rec.sk_ps_cell[0] = old.sk_ps_cell;
+    rec.sk_ps_x[0] = old.sk_ps_x;
+    rec.sk_ps_y[0] = old.sk_ps_y;
+    rec.sk_ps_at[0] = old.sk_ps_at;
+    rec.sk_ps_peak[0] = old.sk_ps_peak;
+  }
   rec.format = 13;
 }
 
@@ -318,7 +327,25 @@ function lift_sleep_got(doc, old) {
   return list_err(old.sleep_got, ID_MAX, (value) => Number.isInteger(value) && value >= 0 && value <= GOT_ALL);
 }
 
+// The one warned strike of a text older than 13 (sk_ps_on, sk_ps_cell, ...: six scalars, where the record now keeps a list of them), lifted
+// out for the step of 12 to 13. Absent is fine (older than 12); each is a whole number the list it goes into can hold.
+const LIFTED_12 = [['sk_ps_on', 0, 1], ['sk_ps_cell', 0, MAP_CELLS - 1], ['sk_ps_x', 0, 255], ['sk_ps_y', 0, 255], ['sk_ps_at', -(2 ** 31), 2 ** 31 - 1], ['sk_ps_peak', 0, 255]];
+
+function lift_warned_strike(doc, old) {
+  let err = SAVE_OK;
+  for (const [key, least, most] of LIFTED_12) {
+    old[key] = doc[key];
+    delete doc[key];
+    if (old[key] !== undefined && !(Number.isInteger(old[key]) && old[key] >= least && old[key] <= most)) err = SAVE_ERR_FIELD;
+  }
+  return err;
+}
+
 export function migrate_lift(doc, old) {
+  if (doc.format < 13) {
+    const err = lift_warned_strike(doc, old);
+    if (err !== SAVE_OK) return err;
+  }
   if (doc.format < 20) {
     const err = lift_sleep_got(doc, old);
     if (err !== SAVE_OK) return err;
