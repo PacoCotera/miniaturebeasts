@@ -24,6 +24,7 @@ import { rest_new } from './rest.mjs';
 import { roster_new } from './roster.mjs';
 import { once_new } from './once.mjs';
 import { moment_new } from './moment.mjs';
+import { beat_new } from './beat.mjs';
 
 // The records that have their own module, each with its writers there, and the place records.
 function parts_new() {
@@ -128,6 +129,8 @@ function expedition_new() {
     turn_acts: 0,              // writer: game_turn_mark, game_turn_clear
     // The Waits made, run-time and not saved: the page watches it move to ripple the view (ui/wipe.mjs; the reference's FX.waitAt).
     waits: 0,                  // writer: game_count_wait
+    // The Loikas' idle beats in progress and the page's clock they are made by (state/beat.mjs): run-time, not saved.
+    beat: beat_new(),          // writer: rules/beat.mjs
   };
 }
 

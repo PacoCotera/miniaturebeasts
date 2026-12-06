@@ -3,7 +3,8 @@
 // dropped. A sign (data/signs.mjs: the fruit's line, a warned strike, the shelter, the fog) is said once ever, stands alone, and gives way
 // to a louder plain note without being spent; a sign that does not show is dropped and comes again at its own next trigger. Writes only
 // through state/. press_action calls notes_begin before the rule and notes_end after it.
-import { MSG_NONE } from '../data/codes.mjs';
+import { MSG_NONE, MSG_BEAT_SAY } from '../data/codes.mjs';
+import { BEAT_SAY_PLANT_SHIFT } from '../data/beat.mjs';
 import { NOTE_PRI_PLAIN, NOTE_HOLD_PRESSES } from '../data/day.mjs';
 import {
   game_notes_reset, game_note_add, game_held_set, game_held_clear, game_set_msg,
@@ -122,4 +123,16 @@ export function notes_end(game) {
   const row = sign_pick(game, own_kind);
   if (row >= 0 && (plain_n === 0 || game.note_pri[order[0]] <= SIGNS[row].pri)) notes_show_sign(game, row, plain_n, own_a, own_b);
   else notes_show_first(game, plain_n);
+  beat_say(game, own_kind, plain_n, row);
+}
+
+// The line of a beat his action started (the reference's settleOnce :836): said only when the box is free at the end of the action, and
+// lost when it is not (a line left waiting would show in the next action's place). The clock's beats leave none. The box is free when
+// the action made no message of its own (own_kind), no note waits (plain_n) and no sign shows (row).
+function beat_say(game, own_kind, plain_n, row) {
+  const beat = game.beat;
+  const how = beat.say_kind | (beat.say_plant << BEAT_SAY_PLANT_SHIFT);
+  const free = own_kind === MSG_NONE && plain_n === 0 && row < 0;
+  if (free && beat.say_id >= 0) game_set_msg(game, MSG_BEAT_SAY, beat.say_id, how);
+  beat.say_id = -1;
 }

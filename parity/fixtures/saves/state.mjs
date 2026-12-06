@@ -221,6 +221,7 @@ const ADDED = {
   38: ['pl_signs'],
   39: ['bed_seen'],
   40: ['fp_sk_count', 'fp_sk_cell', 'fp_sk_born', 'fp_sk_draw'],
+  41: ['pl_cr_bt'],
 };
 
 export function state_apply(rec, format, written) {

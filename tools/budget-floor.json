@@ -1,7 +1,7 @@
 {
- "total": 2258127,
+ "total": 2270501,
  "rows": {
-  "a place's facts x 321": 584220,
+  "a place's facts x 321": 594492,
   "the cover picture": 240424,
   "the view picture": 239400,
   "render/scratch.mjs Uint8Array(VIEW_W * VIEW_H)": 239400,
@@ -10,11 +10,11 @@
   "render/decals-small.mjs Uint8Array(FULL_MAX)": 131072,
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 51894,
+  "the game record, without its places": 52582,
   "a level x 3": 32499,
   "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600
  },
- "internal": 179151,
+ "internal": 181253,
  "raises": [
   {
    "before": 2496710,
@@ -468,6 +468,18 @@
    ],
    "why": "the take marks' list (rules/takemarks.mjs) keeps each mark's tile and room for the pods and tufts of the place (D5: their glints), 28 entries of 3 bytes where it held 16 of 2 (+52 bytes); the band's beat flashes on the map (U4): 4 cells of 6 bytes in the effects record (+24 bytes)",
    "commit": "c6ac8e6b"
+  },
+  {
+   "before": 2258127,
+   "after": 2270501,
+   "rows": [
+    "the total: 2258127 -> 2270501",
+    "the internal rows: 179151 -> 181253",
+    "a place's facts x 321: 584220 -> 594492",
+    "the game record, without its places: 51894 -> 52582"
+   ],
+   "why": "rewrite-beats-1: the saved action count of each Loika's next idle beat (cr_bt, a Uint16 for each of 16 creature slots of 321 places, +10272 bytes) and the run-time tracks of the beats (+688 bytes in the game record), as the brief names; save format 41",
+   "commit": "bfa1b64ab"
   }
  ]
 }

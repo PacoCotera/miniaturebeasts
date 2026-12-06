@@ -231,4 +231,5 @@ export const MSG_SIGN_MUFFLED = 88;   // a sign: "The fog muffles your Call"
 export const MSG_RAIN_LULL = 89;      // a lull in a place where it was raining: "The rain eases for a moment"
 export const MSG_TEACH_END = 90;     // on the reach view on the first walk, a pod in the Case at the start: "← End · ..."
 export const MSG_MEAL_AWAY = 91;     // a = where it stands (data/where.mjs): "Something ate the fruit by the water", a meal off the screen
-export const MSG_COUNT = 92;
+export const MSG_BEAT_SAY = 92;      // a = her id, b = what she does (data/beat.mjs BEAT_SAY_*): "Mallow grooms her tail"
+export const MSG_COUNT = 93;

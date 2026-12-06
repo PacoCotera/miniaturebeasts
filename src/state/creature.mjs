@@ -100,6 +100,7 @@ function others_new() {
     cr_visit_id: new Int32Array(CR_MAX).fill(NO_VISITOR),
     cr_visit_until: new Int16Array(CR_MAX),
     cr_edge_in: new Uint8Array(CR_MAX),
+    cr_bt: new Uint16Array(CR_MAX),   // writer: game_cr_bt. The action count of her next idle beat's try (live.bt[id]); 0 for none. Saved.
   };
 }
 
@@ -118,6 +119,7 @@ function others_set(place, i, creature) {
   place.cr_visit_id[i] = creature.visit_id;
   place.cr_visit_until[i] = creature.visit_until;
   place.cr_edge_in[i] = creature.edge_in;
+  place.cr_bt[i] = 0;
   place.cr_stir[i] = -1;
 }
 
@@ -169,6 +171,7 @@ function others_copy(place, to, from) {
   place.cr_visit_id[to] = place.cr_visit_id[from];
   place.cr_visit_until[to] = place.cr_visit_until[from];
   place.cr_edge_in[to] = place.cr_edge_in[from];
+  place.cr_bt[to] = place.cr_bt[from];
   place.cr_stir[to] = place.cr_stir[from];
 }
 
@@ -219,6 +222,7 @@ function others_read(place, i, rec, creature) {
   place.cr_visit_id[i] = rec.pl_cr_visit_id[creature + i];
   place.cr_visit_until[i] = rec.pl_cr_visit_until[creature + i];
   place.cr_edge_in[i] = rec.pl_cr_edge_in[creature + i];
+  place.cr_bt[i] = rec.pl_cr_bt[creature + i];
   place.cr_stir[i] = -1;
 }
 
@@ -266,6 +270,7 @@ function others_write(place, i, rec, creature) {
   rec.pl_cr_visit_id[creature + i] = place.cr_visit_id[i];
   rec.pl_cr_visit_until[creature + i] = place.cr_visit_until[i];
   rec.pl_cr_edge_in[creature + i] = place.cr_edge_in[i];
+  rec.pl_cr_bt[creature + i] = place.cr_bt[i];
 }
 
 // Slot i of the place p written into the save's record at c.
