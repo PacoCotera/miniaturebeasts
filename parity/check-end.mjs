@@ -52,9 +52,9 @@ export function check_end(e, g, w, check) {
     check('preview', e.preview, lines);
     const tot = new Int16Array(TALLY_N);
     end_tally(g, tot);
-    // her page when she is named is modelled; her bed and the parts of day she was noted at are the habits' (a later step's): the tally's pages are compared as the reference's count of those
-    const met_pages = e.pages ? e.pages.filter((k) => k.endsWith(':met')).length : e.tally[2];
-    check('tally', [e.tally[0], e.tally[1], met_pages], Array.from(tot));
+    // her page when she is named and her bed seen (the habit's pageBed, rewrite-finish-resid-1) are modelled; the parts of day she was noted at are the prints': the tally's pages are compared as the reference's count of the met and bed entries
+    const modelled_pages = e.pages ? e.pages.filter((k) => k.endsWith(':met') || k.endsWith(':bed')).length : e.tally[2];
+    check('tally', [e.tally[0], e.tally[1], modelled_pages], Array.from(tot));
     const shown = new Int16Array(TALLY_N);
     const ref_tot = Int16Array.from(e.tally);
     for (const [ms, want] of e.shown) { end_tally_shown(ref_tot, ms, shown); check('count_up', want, Array.from(shown)); }   // the count-up on the reference's own totals
