@@ -3,9 +3,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { creatureart_load } from './creatureart.mjs';
+import { walkart_load } from './walkart.mjs';
+import { png_decode } from '../../tools/png.mjs';
 import { PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
 import { undrawn_slots } from '../../parity/palette-free.mjs';
-import { CREATURE_FRAMES, CREATURE_KINDS, CREATURE_ROW_N, CREATURE_SIZE, CREATURE_MINI_SIZE } from '../data/creatures.mjs';
+import {
+  CREATURE_FRAMES, CREATURE_KINDS, CREATURE_ROW_N, CREATURE_SIZE, CREATURE_MINI_SIZE, CREATURE_BEATS, CREATURE_BEAT_LOOK_SADDLED,
+  CREATURE_BEAT_GROOM_PLAIN, CREATURE_BEAT_GROOM_SADDLED,
+} from '../data/creatures.mjs';
 
 const D = new URL('../../baked/', import.meta.url);
 const tables = JSON.parse(readFileSync(new URL('../../assets/creature/tables.json', import.meta.url), 'utf8')).tables;
@@ -50,6 +55,40 @@ test('the saddled Loika has her idle, her step and her two curled frames, each a
     assert.equal(pic.length, CREATURE_SIZE * CREATURE_SIZE);
     assert.notDeepEqual(Array.from(pic), Array.from(plain[i]), 'saddled frame ' + i + ' is not the plain one');
   });
+});
+
+// The slots of art.beats by the name of the signed file each holds (data/creatures.mjs CREATURE_BEAT_*).
+const BEAT_SLOTS = [
+  ...[1, 2, 3, 4, 5, 6, 7].map((n) => 'beat_look_plain_' + n + '_32'),
+  ...[1, 2, 3, 4, 5, 6, 7].map((n) => 'beat_look_saddled_' + n + '_32'),
+  'beat_groom_plain_1_32', 'beat_groom_plain_2_32', 'beat_groom_saddled_1_32',
+];
+
+test('every beat slot is the pixels of its own signed file: the file as it is, through the palette the game loads it on', () => {
+  const walk = walkart_load(Uint8Array.from(readFileSync(new URL('pack/walk.pack', D))));
+  const palette = walk.art.palette;
+  const art = creatureart_load(pack, palette).art;
+  assert.equal(art.beats.length, CREATURE_BEATS);
+  assert.equal(BEAT_SLOTS.length, CREATURE_BEATS);
+  assert.equal(BEAT_SLOTS[CREATURE_BEAT_LOOK_SADDLED], 'beat_look_saddled_1_32');
+  assert.equal(BEAT_SLOTS[CREATURE_BEAT_GROOM_PLAIN], 'beat_groom_plain_1_32');
+  assert.equal(BEAT_SLOTS[CREATURE_BEAT_GROOM_SADDLED], 'beat_groom_saddled_1_32');
+  BEAT_SLOTS.forEach((name, slot) => {
+    const file = png_decode(readFileSync(new URL('../../assets/creature/' + name + '.png', import.meta.url)));
+    const shown = art.beats[slot];
+    assert.equal(shown.length, CREATURE_SIZE * CREATURE_SIZE);
+    for (let i = 0; i < shown.length; i++) {
+      const pixel = Array.from(file.data.subarray(i * 4, i * 4 + 4));
+      if (pixel[3] === 0) assert.equal(shown[i], 0, name + ' pixel ' + i + ' is clear');
+      else assert.deepEqual(Array.from(palette.subarray(shown[i] * 3, shown[i] * 3 + 3)), pixel.slice(0, 3), name + ' pixel ' + i);
+    }
+  });
+});
+
+test('the 17 beats are 17 different pictures', () => {
+  const art = creatureart_load(pack, new Uint8Array(768)).art;
+  const seen = new Set(art.beats.map((pic) => Array.from(pic).join()));
+  assert.equal(seen.size, CREATURE_BEATS);
 });
 
 test('the rows: the Loika and the Tuikis step and hop, the Untuva has the idle alone, and the frames follow in order', () => {

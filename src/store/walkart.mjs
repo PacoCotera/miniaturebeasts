@@ -43,7 +43,7 @@ export function walkart_load(bytes) {
   out.art = {
     palette, pawn, bush_full: bush[0], bush_bare: bush[1], bush_full_m: bush[2], bush_bare_m: bush[3], bush_mirror: mirror,
     fruit: fruit.pixels, creature_rows: null, creature_frames: null, creature_minis: null, creature_curl: null,
-    creature_saddled: null, creature_saddled_curl: null, loika_top: 0,
+    creature_saddled: null, creature_saddled_curl: null, creature_beats: null, loika_top: 0,
     creature_dusk: null, creature_night: null,
   };
   return out;

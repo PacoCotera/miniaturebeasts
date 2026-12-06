@@ -5,8 +5,9 @@
 // a colour it lacks (theirs, and the page's dusk-lit and night colours of them) takes a free number, and nothing is redrawn. One row a
 // kind says where its 32 x 32 frames start, how many it has (1: the idle; 2: the idle and the step), whether it has a 12 x 12 mini and
 // whether its step is drawn 1 px higher.
-//   node tools/bake-creature-art.mjs --ref <reference tree>           write assets/creature/ (the files and their source rows)
-//   node tools/bake-creature-art.mjs --ref <reference tree> --check   bake again and compare with the files
+//   node tools/bake-creature-art.mjs --ref <tree> --beats <folder>           write assets/creature/ (the files and their source rows)
+//   node tools/bake-creature-art.mjs --ref <tree> --beats <folder> --check   bake again and compare with the files
+// <tree> is the reference's tree and <folder> the pixel desk's marks folder of the beats.
 // It ends with a line when the numbers the colours take are not the `kinds` range of the palette's source: move them there.
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -19,13 +20,14 @@ import { REGION_KINDS_HOME } from '../src/data/species.mjs';
 
 const SIZE = 32;
 const MINI_SIZE = 12;
-const options = { ref: '', check: false };
+const options = { ref: '', beats: '', check: false };
 for (let i = 2; i < process.argv.length; i++) {
   if (process.argv[i] === '--check') options.check = true;
   else if (process.argv[i] === '--ref') options.ref = process.argv[++i];
+  else if (process.argv[i] === '--beats') options.beats = process.argv[++i];
   else throw new Error('unknown argument ' + process.argv[i]);
 }
-if (!options.ref) throw new Error('--ref <reference tree> is needed');
+if (!options.ref || !options.beats) throw new Error('--ref <reference tree> and --beats <the pixel desk\'s beat marks folder> are needed');
 
 const harness = await import(pathToFileURL(join(options.ref, 'prototypes/exploration/tests/page-harness.mjs')).href);
 const page = harness.makePage({ console: 'silent' });
@@ -113,7 +115,33 @@ const saddled_files = saddled_specs.map((spec) => {
   if (!same) throw new Error('the page\'s token ' + spec.name + ' is not its signed file');
   return { ...spec, bytes, sign: sign.id, token: made_token, file: 'loika_' + spec.name + EXT };
 });
-const walk_tokens = [...kinds.flatMap((k) => k.frames), ...curls, ...saddled_files.map((one) => one.token)];
+// The Loika's 17 idle-beat pictures (the pixel desk's signed exports of the reference's WILD_BEAT rows, kept byte for byte): the look's
+// seven frames of each coat and the groom's two plain and one saddled. They are not in the reference's tree: the pixel desk's marks folder
+// is given with --beats. The page's token of each row must be the file's pixels. Each is drawn through the same dusk and night tables.
+const BEAT_SIGNS = [
+  { beat: 'look', coat: 'plain', signs: ['c284737199', '80d93e9503', '4712ce0fd0', 'd80f237323',
+    'e79142031c', '1ed394d6b5', 'e034556639'] },
+  { beat: 'look', coat: 'saddled', signs: ['1b1a768db6', '145d045352', 'baeeb1bca6', '7c2d87d9ab',
+    '69c7e8e0eb', '479d0d893b', 'c079b57920'] },
+  { beat: 'groom', coat: 'plain', signs: ['1392498dd4', 'be6d835d61'] },
+  { beat: 'groom', coat: 'saddled', signs: ['710a7e85df'] },
+];
+const BEAT_FOLDER = 'tools/credit-runner/runs/pixel-beats-1/marks/';
+const beat_files = BEAT_SIGNS.flatMap(({ beat, coat, signs }) => signs.map((sign, i) => {
+  const stem = 'beat_' + beat + '_' + coat + '_' + (i + 1) + '_32';   // the signed file's own name
+  const bytes = readFileSync(join(options.beats, stem + EXT));
+  const made_token = token(`tokenPB(WILD_BEAT.${beat}.${coat}[${i}], 32)`, SIZE);
+  const file = png_decode(bytes);
+  const same = made_token.rgb.every((colour, at) => {
+    const pixel = Array.from(file.data.subarray(at * 4, at * 4 + 4));
+    return colour === null ? pixel[3] === 0 : pixel[3] === 255 && colour.join() === pixel.slice(0, 3).join();
+  });
+  if (!same) throw new Error('the page\'s token ' + stem + ' is not its signed file');
+  return { name: 'loika-beat_' + beat + '-' + coat + '_' + i, sign, bytes, token: made_token,
+    path: BEAT_FOLDER + stem + EXT, file: stem + EXT };
+}));
+const walk_tokens = [...kinds.flatMap((k) => k.frames), ...curls, ...saddled_files.map((one) => one.token),
+  ...beat_files.map((one) => one.token)];
 // the page colour each of their colours is (two page colours can share one rgb: the token's own)
 walk_tokens.forEach((token) => token.rgb.forEach((colour, i) => { if (colour) page_index_of.set(packed(colour), token.page[i]); }));
 
@@ -208,6 +236,9 @@ const curl_made = [
     row: signed_row('loika_curl_' + frame, file.path, file.sign), bytes: file.bytes, file: file.file,
   })),
   ...saddled_files.map((one) => ({ row: signed_row('loika_' + one.name, one.path, one.sign), bytes: one.bytes, file: one.file })),
+  ...beat_files.map((one) => ({
+    row: { ...signed_row(one.name, one.path, one.sign), origin: 'pixel-desk' }, bytes: one.bytes, file: one.file,
+  })),
 ];
 const tables_of = {
   'creature/rows': rows.flatMap((row) => [row.first, row.frames, row.mini, row.hop]),

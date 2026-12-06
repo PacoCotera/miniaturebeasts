@@ -221,7 +221,16 @@ export const CREATURE_ENTRY_CURL = 14;
 export const CREATURE_ENTRY_SADDLED = 16;
 export const CREATURE_SADDLED_FRAMES = 2;
 export const CREATURE_ENTRY_SADDLED_CURL = 18;
-export const CREATURE_ENTRIES = 20;
+// The Loika's 17 idle-beat pictures, after those (the reference's WILD_BEAT: its look and groom, each in the plain and the saddled
+// coat), in this order: the look's seven frames plain, the look's seven saddled, the groom's two plain, the groom's one saddled. The
+// slots are the places in art.beats (store/creatureart.mjs); the dusk and night tables are the ones of the other frames.
+export const CREATURE_ENTRY_BEAT = 20;
+export const CREATURE_BEATS = 17;
+export const CREATURE_BEAT_LOOK_PLAIN = 0;
+export const CREATURE_BEAT_LOOK_SADDLED = 7;
+export const CREATURE_BEAT_GROOM_PLAIN = 14;
+export const CREATURE_BEAT_GROOM_SADDLED = 16;
+export const CREATURE_ENTRIES = 37;
 
 // What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
 export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops

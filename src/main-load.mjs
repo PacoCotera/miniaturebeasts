@@ -220,6 +220,7 @@ LOAD_TABLE[LOAD_PART_CREATURE_ART] = {
     loaded.art.creature_curl = made.art.curl;
     loaded.art.creature_saddled = made.art.saddled;
     loaded.art.creature_saddled_curl = made.art.saddled_curl;
+    loaded.art.creature_beats = made.art.beats;
     loaded.art.loika_top = made.art.loika_top;
     loaded.art.creature_dusk = made.art.dusk;
     loaded.art.creature_night = made.art.night;
