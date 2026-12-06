@@ -1,17 +1,17 @@
-// Unit tests of state/map-finder.mjs and state/map-target.mjs: the named Loikas the finder lists and the order of them
-// (today's and the one in his place first, then nearest, a tie to the lower id), none for a Loika never seen, and the place a Loika target stands in.
+// Unit tests of state/map-finder.mjs and state/map-target.mjs: the named Loikas the finder steps through and the order of them
+// (today's and the one in his place first, then nearest, a tie to the lower id), none for a Loika never seen, the ones the size shows,
+// and the place a Loika target stands in.
 // Run: node --test src/state/map-finder.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { finder_list, finder_distance } from './map-finder.mjs';
+import { finder_next, finder_distance } from './map-finder.mjs';
 import { target_place } from './map-target.mjs';
 import { game_new, game_set_cell, game_set_target, game_set_target_who } from './game.mjs';
 import { her_seen_put } from './her.mjs';
-import { ID_MAX } from '../data/night.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 
 const HOME = 5 * MAP_W + 5;
-const list = new Int16Array(ID_MAX);
+const everywhere = () => 1;
 
 function game_on(days) {
   const game = game_new();
@@ -20,27 +20,44 @@ function game_on(days) {
   return game;
 }
 
-test('no Loika is listed until one has been seen', () => {
-  assert.equal(finder_list(game_on(3), list), 0);
+// The ids the finder gives from the first, stepping `dir` for `steps` presses.
+function walk(game, dir, steps, shown = everywhere) {
+  const ids = [];
+  for (let id = -1, i = 0; i < steps; i++) { id = finder_next(game, id, dir, shown); ids.push(id); }
+  return ids;
+}
+
+test('no Loika to go to until one has been seen', () => {
+  assert.equal(finder_next(game_on(3), -1, 1, everywhere), -1);
 });
 
-test('those seen today come first, then the rest, each nearest first, a tie to the lower id', () => {
+test('those seen today come first, then the rest, each nearest first, a tie to the lower id; round at the end', () => {
   const game = game_on(3);
   her_seen_put(game.her, 9, HOME + 4, 1, 0);                // earlier, 4 places east
   her_seen_put(game.her, 7, HOME + 1, 1, 0);                // earlier, 1 place east
   her_seen_put(game.her, 30, HOME + 3, 3, 0);              // today, 3 east
   her_seen_put(game.her, 12, HOME - MAP_W * 3, 3, 0);      // today, 3 north: ties 30, the lower id first
   her_seen_put(game.her, 20, HOME + 2, 3, 0);              // today, 2 east
-  const n = finder_list(game, list);
-  assert.deepEqual(Array.from(list.subarray(0, n)), [20, 12, 30, 7, 9]);
+  assert.deepEqual(walk(game, 1, 7), [20, 12, 30, 7, 9, 20, 12]);
+  assert.equal(finder_next(game, 20, -1, everywhere), 9, 'back from the first goes round to the last');
+  assert.equal(finder_next(game, 30, -1, everywhere), 12);
 });
 
-test('a Loika last seen in his own place is listed with those of today, however old the sighting', () => {
+test('a Loika last seen in his own place is with those of today, however old the sighting', () => {
   const game = game_on(3);
   her_seen_put(game.her, 5, HOME + 1, 3, 0);
   her_seen_put(game.her, 6, HOME, 1, 0);
-  const n = finder_list(game, list);
-  assert.deepEqual(Array.from(list.subarray(0, n)), [6, 5]);
+  assert.deepEqual(walk(game, 1, 2), [6, 5]);
+});
+
+test('a Loika the size does not show is passed over; one alone is the same each way', () => {
+  const game = game_on(3);
+  her_seen_put(game.her, 5, HOME + 1, 3, 0);
+  her_seen_put(game.her, 6, HOME + 9, 3, 0);
+  const near = (cell) => (cell < HOME + 5 ? 1 : 0);
+  assert.deepEqual(walk(game, 1, 2, near), [5, 5]);
+  assert.deepEqual(walk(game, -1, 2, near), [5, 5]);
+  assert.equal(finder_next(game, -1, 1, () => 0), -1);
 });
 
 test('the distance is the larger of the places across and down', () => {

@@ -5,10 +5,9 @@
 // Call steps the layers, which main.mjs's hold does on every screen that draws the map (ui/map-layers.mjs).
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_BACK } from '../data/codes.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
-import { ID_MAX } from '../data/night.mjs';
 import { map_way_places } from '../state/map-way.mjs';
 import { target_place } from '../state/map-target.mjs';
-import { finder_list } from '../state/map-finder.mjs';
+import { finder_next } from '../state/map-finder.mjs';
 import { MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAPCARD_LINES, LAYER_MIBIS } from '../data/map.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H } from '../data/mapfile.mjs';
 import { PHASE_MAP, PHASE_START } from '../data/expedition.mjs';
@@ -24,7 +23,6 @@ import { map_layers, map_layers_forms } from './map-layers.mjs';
 const st = { open: 0, size: MAP_SIZE_REACH, cursor: -1, who: -1 };
 const ask = { size: MAP_SIZE_REACH, cursor: -1, bump: 0, layers: 0, way: new Int16Array(MAP_CELLS), way_n: 0 };
 const card = [];   // the lines of the card under the cursor
-const found = new Int16Array(ID_MAX);   // the finder's list, filled for each press of the pad
 const PAD = [];   // the places across and down one press of the pad moves the cursor, by action
 PAD[ACT_UP] = [0, -1];
 PAD[ACT_DOWN] = [0, 1];
@@ -100,19 +98,12 @@ export function map_finding() {
 // on, left and up back, round), over those the size shows. Returns 0 where there is none to go to, and then the pad
 // moves the cursor from place to place instead.
 function finder_step(game, action) {
-  const listed = finder_list(game, found);
-  let at = -1;
-  for (let i = 0; i < listed; i++) if (found[i] === st.who) at = i;
-  const dir = action === ACT_RIGHT || action === ACT_DOWN ? 1 : -1;
-  for (let k = 1; k <= listed; k++) {
-    const id = found[at < 0 ? k - 1 : (((at + dir * k) % listed) + listed) % listed];
-    const cell = game.her.seen_cell[id];
-    if (st.size === MAP_SIZE_REACH && map_reach_has(game, cell) === 0) continue;
-    st.who = id;
-    st.cursor = cell;
-    return 1;
-  }
-  return 0;
+  const shown = (cell) => (st.size === MAP_SIZE_REACH ? map_reach_has(game, cell) : 1);
+  const id = finder_next(game, st.who, action === ACT_RIGHT || action === ACT_DOWN ? 1 : -1, shown);
+  if (id < 0) return 0;
+  st.who = id;
+  st.cursor = game.her.seen_cell[id];
+  return 1;
 }
 
 // The pad: in the Mibis layer the finder's, else (or with no Loika to go to) the cursor's place to place.
@@ -131,9 +122,9 @@ export function map_key(game, action) {
 }
 
 // The card of the place under the cursor in the message box: the place's line and the next two that hold, or the finder's.
-// loaded: the page's files.
-export function map_card_show(loaded, game) {
-  if (st.who >= 0) map_card_finder(loaded, game, st.who, card, MAPCARD_LINES);
+// loaded: the page's files; way: the compass way to the Loika the finder is on (rules/target.mjs finder_way).
+export function map_card_show(loaded, game, way) {
+  if (st.who >= 0) map_card_finder(loaded, game, st.who, way, card);
   else map_card_lines(loaded, game, st.cursor, card, MAPCARD_LINES);
   message_lines_show(card.map(type_clean), -1, 0);
 }

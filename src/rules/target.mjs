@@ -4,7 +4,6 @@
 // and nothing in this file spends any light.
 import { game_set_target, game_set_target_who } from '../state/game.mjs';
 import { target_place } from '../state/map-target.mjs';
-
 // The check button on the map: the place at `cell` becomes the target, or stops being it when it is. His own place is not one.
 export function target_toggle(game, cell) {
   if (cell === game.cell) return;

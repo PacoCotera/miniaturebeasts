@@ -2,7 +2,7 @@
 // the amber mark of the tile the check button acts on, the message (hidden under a waiting confirm), the day's numbers and the goal line. Run: node --test src/rules/status.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { status_new, status_fill, goal_fill } from './status.mjs';
+import { status_new, status_fill, goal_fill, way_to_cell } from './status.mjs';
 import { finds_action, finds_front } from './finds.mjs';
 import { left_new, left_fill } from './left.mjs';
 import { idle_way } from './idle.mjs';
@@ -295,6 +295,13 @@ test('a target he chose on the map is the goal, before a pod to bring home: its 
   g.target = -1;
   goal_fill(out, g);
   assert.deepEqual([out.goal, out.goal_id], [GOAL_FIND, 0]);
+});
+
+test('the compass way from his place to a place, by the places across and down', () => {
+  const g = game_new();
+  g.cell = 5 * MAP_W + 5;
+  assert.equal(way_to_cell(g, 2 * MAP_W + 5), WAY_N);
+  assert.equal(way_to_cell(g, 7 * MAP_W + 3), WAY_SW);
 });
 
 test('a Loika he is finding is the goal too: the way to the place she was last seen in, and none once her sighting is gone', () => {

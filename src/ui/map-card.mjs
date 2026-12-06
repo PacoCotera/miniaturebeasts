@@ -13,8 +13,7 @@ import {
 import { COST_MAP_STEP } from '../data/day.mjs';
 import { map_way_crossings, map_beyond } from '../state/map-way.mjs';
 import { WORD_LAND_NAME, WORD_WAY } from '../data/words.mjs';
-import { MAP_W } from '../data/expedition.mjs';
-import { idle_way_of } from '../rules/idle-way.mjs';
+import { MAPCARD_LINES } from '../data/map.mjs';
 import { target_place } from '../state/map-target.mjs';
 import { finder_distance } from '../state/map-finder.mjs';
 import { ID_MAX } from '../data/night.mjs';
@@ -114,22 +113,21 @@ export function target_name(loaded, game) {
   return game.target_who >= 0 ? loika_name(game.night.name_no, game.target_who) : place_name(loaded, game, target_place(game));
 }
 
-// How far she is from his place, in the words after her name: " · 2 places north", " · here" in his own place.
-function finder_way(game, id) {
+// How far she is from his place, in the words after her name: " · 2 places north", " · here" in his own place. `way`: the compass way
+// to her (a WAY_* code, rules/target.mjs finder_way).
+function finder_words(game, id, way) {
   const places = finder_distance(game, id);
   if (places === 0) return WORD_FIND_HERE;
-  const cell = game.her.seen_cell[id];
-  const way = idle_way_of((cell % MAP_W) - (game.cell % MAP_W), ((cell / MAP_W) | 0) - ((game.cell / MAP_W) | 0));
   return MID + places + (places === 1 ? WORD_FIND_PLACE : WORD_FIND_PLACES) + WORD_WAY[way];
 }
 
 // The finder's line for Loika `id`: her name, when she was seen, and the way to her, "Mallow · seen today · 2 places north". What would
 // crowd out its room goes in turn: when she was seen, then the way, leaving the name.
-function finder_line(game, id) {
+function finder_line(game, id, way) {
   const name = loika_name(game.night.name_no, id);
   const seen = known_sighting_today(game, id) === 1 ? WORD_CARD_SEEN_TODAY : WORD_CARD_SEEN_BEFORE;
-  const way = finder_way(game, id);
-  for (const line of [name + seen + way, name + way]) if (type_w(type_clean(line), 0) <= MSG_ROOM) return line;
+  const words = finder_words(game, id, way);
+  for (const line of [name + seen + words, name + words]) if (type_w(type_clean(line), 0) <= MSG_ROOM) return line;
   return name;
 }
 
@@ -156,12 +154,13 @@ export function map_card_lines(loaded, game, cell, lines, most) {
   place_lines(loaded, game, cell, put, -1);
 }
 
-// The same for the finder on Loika `id`: her line first, then the place she was last seen in, which says her no more.
-export function map_card_finder(loaded, game, id, lines, most) {
+// The same for the finder on Loika `id`, to the card's own room: her line first, then the place she was last seen in, which says her no
+// more. `way`: the compass way to her.
+export function map_card_finder(loaded, game, id, way, lines) {
   lines.length = 0;
-  const put = (line) => { if (line !== '' && lines.length < most) lines.push(line); };
+  const put = (line) => { if (line !== '' && lines.length < MAPCARD_LINES) lines.push(line); };
   const cell = game.her.seen_cell[id];
-  put(finder_line(game, id));
+  put(finder_line(game, id, way));
   put(place_line(loaded, game, cell));
   place_lines(loaded, game, cell, put, id);
 }

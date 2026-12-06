@@ -51,6 +51,11 @@ export function status_is_teach(out) {
   return kind === MSG_TEACH_FRUIT || kind === MSG_TEACH_GO || kind === MSG_TEACH_STONE || kind === MSG_TEACH_STRIKE ? 1 : 0;
 }
 
+// The compass way (a WAY_* code) from the place he is in to the place at realm cell `cell`, by the places across and down.
+export function way_to_cell(game, cell) {
+  return idle_way_of((cell % MAP_W) - (game.cell % MAP_W), ((cell / MAP_W) | 0) - ((game.cell / MAP_W) | 0));
+}
+
 // The goal line (the reference's goalLine on the first walk, which lasts until a pod is home; here the line is filled on every walk, with
 // no first-walk limit): the Case holds a pod, or the Loika he
 // follows (the first he met that has not gone home) wants feeding, or none is met. Sets out.goal (a GOAL_ code) and out.goal_id (her id).
@@ -62,7 +67,7 @@ export function goal_fill(out, game) {
     // the target he chose on the map (a place, or the place a Loika was last seen in) comes before any other goal: its way from the place
     // he is in, by the places across and down
     out.goal = GOAL_TARGET;
-    out.goal_id = idle_way_of((target % MAP_W) - (game.cell % MAP_W), ((target / MAP_W) | 0) - ((game.cell / MAP_W) | 0));
+    out.goal_id = way_to_cell(game, target);
     return;
   }
   out.goal = game.hold.pod_n > 0 ? GOAL_HOME : GOAL_FIND;

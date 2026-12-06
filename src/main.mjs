@@ -22,7 +22,7 @@ import { expedition_status } from './rules/expedition.mjs';
 import { peek_new, peek_fill } from './rules/peek.mjs';
 import { resume_open } from './rules/resume.mjs';
 import { seen_far_fill } from './rules/seen.mjs';
-import { status_new, status_is_teach } from './rules/status.mjs';
+import { status_new, status_is_teach, way_to_cell } from './rules/status.mjs';
 import { codec_write, codec_read } from './store/save/codec.mjs';
 import { record_keep_player } from './store/save/new-world.mjs';
 import { side_take, side_drop } from './main-side.mjs';
@@ -43,8 +43,7 @@ import { tabs_build } from './ui/case-tabs.mjs';
 import { cond_line_build, cond_line_blink } from './ui/cond-line.mjs';
 import { end_build, end_tally_running } from './ui/end.mjs';
 import { log_build } from './ui/log.mjs';
-import { map_ask, map_line_show, map_card_show } from './ui/map.mjs';
-import { map_hold } from './ui/map-layers.mjs';
+import { map_ask, map_line_show, map_card_show, map_finding } from './ui/map.mjs';import { map_hold } from './ui/map-layers.mjs';
 import { menu_build, menu_show, menu_hide } from './ui/menu.mjs';
 import { riding_build } from './ui/riding.mjs';
 import { screen_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip } from './ui/screen.mjs';
@@ -140,7 +139,7 @@ function world_redraw() {
   screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]], pawn_foot(play), over === SCREEN_MENU || over === SCREEN_MAP ? 0 : 1);
   if (over === SCREEN_MAP) {
     map_line_show();
-    map_card_show(loaded, play.game);
+    map_card_show(loaded, play.game, map_finding() >= 0 ? way_to_cell(play.game, play.game.her.seen_cell[map_finding()]) : 0);
   }
 }
 

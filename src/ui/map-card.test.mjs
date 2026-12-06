@@ -15,6 +15,7 @@ import { podw_put } from '../state/hold.mjs';
 import { stones_new } from '../state/stones.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { type_clean, type_w, MSG_ROOM } from './type.mjs';
+import { WAY_N } from '../data/walk.mjs';
 import { map_card_lines, map_card_finder, target_name } from './map-card.mjs';
 
 const loaded = { realm: { land: new Uint8Array(MAPFILE_CELLS) }, map: land_make() };
@@ -115,13 +116,13 @@ test('the finder\'s card on a Loika: her name, when and the way to her first, th
   her_seen_put(game.her, 87, FLAG - 32, 9, 0);
   her_seen_put(game.her, 88, FLAG - 32, 4, 0);
   const lines = [];
-  map_card_finder(loaded, game, 87, lines, MANY);
+  map_card_finder(loaded, game, 87, WAY_N, lines);
   assert.deepEqual(lines, ['Mallow · seen today · 2 places north', 'Meadow · seen today', `${loika_name_of(2)} · seen before`]);
   game.days = 10;
-  map_card_finder(loaded, game, 87, lines, MANY);
+  map_card_finder(loaded, game, 87, WAY_N, lines);
   assert.equal(lines[0], 'Mallow · seen before · 2 places north');
   her_seen_put(game.her, 87, FLAG, 9, 0);
-  map_card_finder(loaded, game, 87, lines, MANY);
+  map_card_finder(loaded, game, 87, WAY_N, lines);
   assert.equal(lines[0], 'Mallow · seen before · here', 'seen in his own place');
   game.target = FLAG - 32;
   assert.equal(target_name(loaded, game), 'Meadow', 'the band names a place target by its place');
