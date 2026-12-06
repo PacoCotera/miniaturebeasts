@@ -4,6 +4,7 @@ import { day_part } from '../state/night.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { game_turn_mark } from '../state/game.mjs';
 import { cups_fog } from './cups.mjs';
+import { rain_lull_act } from './rain-lull.mjs';
 import { stones_act } from './stones.mjs';
 import { creatures_tick } from './creatures.mjs';
 import { feed_name_sight } from './feed.mjs';
@@ -29,6 +30,7 @@ export function act_mark(game, mark) {
 export function act_turn(game, lv, places, step, mark) {
   game_turn_mark(game);
   const day_turned = game.days !== mark.days ? 1 : 0;
+  if (lv.ground !== GROUND_CAVE) rain_lull_act(game);   // patchTick :3363, the first thing it does in a place under the sky
   // (the reference's fog is never in a cave) patchTick :3366: under the fog bank the cups emptied three actions ago or more fill again,
   // before the strike and the creatures (the count and the bank are set by day_spend already)
   if (lv.ground !== GROUND_CAVE) cups_fog(game, lv);

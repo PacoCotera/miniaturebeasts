@@ -223,4 +223,5 @@ export const MSG_SIGN_WARN = 85;      // a sign (data/signs.mjs): "Lightning str
 export const MSG_SIGN_SHELTER = 86;   // a sign: "Overhangs and caves, not trees"
 export const MSG_SIGN_FOG = 87;       // a sign: "Fog · creatures calm, sight short"
 export const MSG_SIGN_MUFFLED = 88;   // a sign: "The fog muffles your Call"
-export const MSG_COUNT = 89;
+export const MSG_RAIN_LULL = 89;      // a lull in a place where it was raining: "The rain eases for a moment"
+export const MSG_COUNT = 90;

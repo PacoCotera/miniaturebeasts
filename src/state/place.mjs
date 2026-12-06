@@ -19,6 +19,9 @@ export function place_new() {
     // writer: game_count_call. How many Calls were made in the place (the reference's callsAt): the check button's
     // lead after a Call reads it.
     calls: 0,
+    // writer: game_rain_on_put, game_rain_on_clear. 1 if it was raining in the place at his last action in it on this expedition (the
+    // reference's live.rainOn): the place says "The rain eases for a moment" when the storm's lull comes and this is 1.
+    rain_on: 0,
     // writer: game_place_turned. The days that had passed when the place was last turned (bushes bear again, pods open):
     // behind g.days while he was away.
     turned: 0,

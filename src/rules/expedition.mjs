@@ -14,7 +14,7 @@ import { night_fall_elsewhere } from './night.mjs';
 import {
   game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_set_why, game_set_msg, game_emit, game_set_phase,
   game_set_cell, game_set_out, game_set_cursor, game_set_pos, game_map_been, game_set_entered, game_set_last_dir, game_count_crossing,
-  game_calls_clear, game_set_exp_in, game_exp_in_clear, game_turn_clear, game_acts_clear, game_trod_clear,
+  game_calls_clear, game_set_exp_in, game_exp_in_clear, game_rain_on_clear, game_turn_clear, game_acts_clear, game_trod_clear,
 } from '../state/game.mjs';
 import { tracks_read } from './tracks.mjs';
 import { target_arrive, target_clear } from './target.mjs';
@@ -147,6 +147,7 @@ function set_out(game, world) {
   game_cr_storms_clear(game);   // and the rain's sheds
   moment_clear(game.moment);   // and what the creatures did
   game_exp_in_clear(game);   // and the places entered (the reference's ex.entered is made new)
+  game_rain_on_clear(game);   // and the rain each place last had (its live entry is made new)
   game_trod_clear(game);   // and the line he treads (not kept between expeditions: the proposal's 2.2)
   target_clear(game);   // and the target is his to choose again
   weather_set_out(game, realm.seed, realm.start_cell[0]);   // the band and the bank of this expedition

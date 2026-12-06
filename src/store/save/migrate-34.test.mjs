@@ -48,6 +48,21 @@ test('a record keeps 28 pods waiting for their first visit, and a 65th is refuse
   assert.equal(codec_read(JSON.stringify(doc)).err, SAVE_ERR_SIZE);
 });
 
+test('a place that was raining at his last action keeps it, and a format 33 text reads with every place dry', () => {
+  const rec = save_new();
+  rec.pl_rain_on[137] = 1;
+  const back = codec_read(codec_write(rec));
+  assert.equal(back.err, SAVE_OK);
+  assert.equal(back.record.pl_rain_on[137], 1);
+  assert.deepEqual(back.record, rec);
+  const doc = JSON.parse(codec_write(rec));
+  delete doc.pl_rain_on;
+  doc.format = 33;
+  const old = codec_read(JSON.stringify(doc));
+  assert.equal(old.err, SAVE_OK);
+  assert.equal(old.record.pl_rain_on[137], 0);
+});
+
 test('a format 33 text reads with the 16 it named, in order', () => {
   const rec = save_new();
   rec.named_count = 16;

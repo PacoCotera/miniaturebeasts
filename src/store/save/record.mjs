@@ -79,6 +79,7 @@ function visits_new() {
     pl_calls: new Uint8Array(MAP_CELLS),
     pl_exp_in: new Uint8Array(MAP_CELLS),
     pl_last_in: new Uint8Array(MAP_CELLS),
+    pl_rain_on: new Uint8Array(MAP_CELLS),   // 1: it was raining in the place at his last action in it (the reference's live.rainOn)
   };
 }
 

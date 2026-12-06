@@ -39,6 +39,7 @@ export const LAMP_BAND = 48;
 // The message box's notes: what a press says and what waits for the next one (the reference's FX.notes and FX.held). A note's loudness is
 // its priority; a held note comes back for two presses.
 export const NOTE_MAX = 8;
+export const NOTE_PRI_FAINT = 0;     // the rain's lull in a place (fxMsg priority 0): under every other note
 export const NOTE_PRI_QUIET = 1;     // a wait's "Nothing is moving here": fxMsg's lowest, anything louder stands over it
 export const NOTE_PRI_PLAIN = 2;    // the Call's report, a refusal: fxMsg's default
 export const NOTE_PRI_DAY = 3;       // dusk, night and the turn's lines

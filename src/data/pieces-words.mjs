@@ -61,3 +61,4 @@ export const WORD_SIGN_WARN = 'Lightning strikes here next';
 export const WORD_SIGN_SHELTER = 'Overhangs and caves, not trees';
 export const WORD_SIGN_FOG = 'Fog · creatures calm, sight short';
 export const WORD_SIGN_MUFFLED = 'The fog muffles your Call';
+export const WORD_RAIN_LULL = 'The rain eases for a moment';

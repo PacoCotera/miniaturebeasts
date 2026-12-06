@@ -393,6 +393,16 @@ export function game_exp_in_clear(game) {
   for (let i = 0; i < MAP_CELLS; i++) game.place[i].exp_in = 0;
 }
 
+// It rained in the place at his last action in it (the reference's live.rainOn); a lull is only said where it was raining.
+export function game_rain_on_put(game, slot, raining) {
+  game_place(game, slot).rain_on = raining;
+}
+
+// A set-out starts the places' rain over: the reference's live entries are made new with the expedition.
+export function game_rain_on_clear(game) {
+  for (let i = 0; i < MAP_CELLS; i++) game.place[i].rain_on = 0;
+}
+
 // A set-out starts the Calls over: the reference keeps them on the expedition (callsAt on S.exp, made new by startExpedition).
 export function game_calls_clear(game) {
   for (let i = 0; i < MAP_CELLS; i++) game.place[i].calls = 0;

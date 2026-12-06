@@ -162,7 +162,8 @@ function conv_live(sc, rec, live) {
     for (const fruit of live[keys[i]].fr || []) frs.push([cell, fruit]);
     pieces_gather(tfs, cell, live[keys[i]]);
     rec.fr_next[cell] = scan_int(sc, live[keys[i]].fid, 0, I32_MAX, 0);   // the place's next fruit id
-    scan_keys(sc, 'exp.live{}', live[keys[i]], ['cr', 'fr', 'fid', 'tf', 'strike', 'struck']);
+    rec.pl_rain_on[cell] = live[keys[i]].rainOn ? 1 : 0;   // it was raining there at his last action in it
+    scan_keys(sc, 'exp.live{}', live[keys[i]], ['cr', 'fr', 'fid', 'tf', 'strike', 'struck', 'rainOn']);
   }
   map_tokens(sc, rec, toks);
   conv_fruit(sc, rec, frs);

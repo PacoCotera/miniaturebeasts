@@ -184,7 +184,6 @@ export const DROPPED = [
   ['exp.live{}.struck (an id that is not a stone)', 12, 'a struck mark that is not a stone\'s id: none is expected'],
   ['exp.live{}.seen', 5, 'which creatures were seen in the place: step 5'],
   ['exp.live{}.pt', 5, 'a partner token: step 5'],
-  ['exp.live{}.rainOn', ON_PURPOSE, 'weather (plan step 12)'],
   ['exp.live{}.stormShed', ON_PURPOSE, 'weather (plan step 12)'],
   ['exp.live{}.calmShed', 5, 'calm shed counters: step 5'],
   ['exp.live{}.noted', 11, 'which notes were shown in the place: step 11'],

@@ -4,7 +4,7 @@
 import { PLACE_MAX_H } from './walk.mjs';
 
 // the rewrite's own save version: the record of record.mjs (34: the Loikas he named, named_id, take every id of the realm, not 16, and the
-// pods waiting for their first visit, pend_*, are 64, not 8;
+// pods waiting for their first visit, pend_*, are 64, not 8, and a place keeps whether it was raining at his last action, pl_rain_on;
 // 33: where the last turn said the storm was, wx_last_storm of record-pieces.mjs;
 // 32: the Probe broke, dock_broken;
 // 31: the day's record of a Loika's calm habit, night_calmed, and the calm

@@ -214,7 +214,7 @@ const ADDED = {
   31: ['night_calmed'],
   32: ['dock_broken'],
   33: ['wx_last_storm'],
-  34: [],
+  34: ['pl_rain_on'],
 };
 
 export function state_apply(rec, format, written) {
