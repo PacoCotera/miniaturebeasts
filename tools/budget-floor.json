@@ -1,5 +1,5 @@
 {
- "total": 2250900,
+ "total": 2251860,
  "rows": {
   "a place's facts x 321": 584220,
   "the cover picture": 240424,
@@ -10,11 +10,11 @@
   "render/decals-small.mjs Uint8Array(FULL_MAX)": 131072,
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 45390,
+  "the game record, without its places": 46030,
   "a level x 3": 32499,
   "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600
  },
- "internal": 171924,
+ "internal": 172884,
  "raises": [
   {
    "before": 2496710,
@@ -340,6 +340,17 @@
    ],
    "why": "rewrite-species9-words-1: the wait's snapshot of the creatures in sight (wait-creatures: id, x, y, kind, state, calm of up to 16 creatures, 112 bytes) replaces wait.mjs's own (id, x, y, 64 bytes); its groups (48 bytes) and parts (4 bytes) say what they did: +102 bytes",
    "commit": "0e157a4a"
+  },
+  {
+   "before": 2250900,
+   "after": 2251860,
+   "rows": [
+    "the total: 2250900 -> 2251860",
+    "the internal rows: 171924 -> 172884",
+    "the game record, without its places: 45390 -> 46030"
+   ],
+   "why": "rewrite-map-layers-3: the place her haunts lie in (keep_cell, an Int16 for each of the 320 Loikas = 640 bytes in the game record) and the kinds seen in each place (kinds, one number a place in the place's record)",
+   "commit": "cd4e5231"
   }
  ]
 }
