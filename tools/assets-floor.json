@@ -149,25 +149,6 @@
   "words/back-words",
   "words/save-words"
  ],
- "data_check_none": [
-  "words/back-words",
-  "words/boot-words",
-  "words/dark-words",
-  "words/dock-words",
-  "words/end-words",
-  "words/habit-words",
-  "words/loika-names",
-  "words/map-words",
-  "words/night-words",
-  "words/pieces-words",
-  "words/prints-words",
-  "words/riding-words",
-  "words/save-words",
-  "words/wait-words",
-  "type/ref_font",
-  "type/ref_font_tight",
-  "type/ref_font3",
-  "type/ref-type"
- ],
+ "data_check_none": [],
  "type_licence_not_found": []
 }
