@@ -11,15 +11,15 @@ function pixel_put(view, x, y) {
   if (x >= 0 && y >= 0 && x < VIEW_W && y < VIEW_H) view[y * VIEW_W + x] = COLOUR_CREAM;
 }
 
-// The outline of the rectangle with its top left at (x, y), `w` wide and `h` high.
-function outline_put(view, x, y, w, h) {
-  for (let i = 0; i < w; i++) {
+// The outline of the rectangle with its top left at (x, y), `width` wide and `height` high.
+function outline_put(view, x, y, width, height) {
+  for (let i = 0; i < width; i++) {
     pixel_put(view, x + i, y);
-    pixel_put(view, x + i, y + h - 1);
+    pixel_put(view, x + i, y + height - 1);
   }
-  for (let j = 0; j < h; j++) {
+  for (let j = 0; j < height; j++) {
     pixel_put(view, x, y + j);
-    pixel_put(view, x + w - 1, y + j);
+    pixel_put(view, x + width - 1, y + j);
   }
 }
 

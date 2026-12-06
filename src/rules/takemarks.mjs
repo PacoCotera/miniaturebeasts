@@ -71,6 +71,13 @@ function lying_glints(out, game, lv) {
   }
 }
 
+// The marks of a stone, a cup or a strike mark at `feature` when its tile is in sight.
+function piece_marks(out, game, lv, feature, explored) {
+  if (seen_is_seen(game, lv, lv.feat_x[feature], lv.feat_y[feature]) === 0) return;
+  const bits = piece_bits(game, lv, feature, explored);
+  if (bits !== 0) take_add(out, lv.feat_x[feature], lv.feat_y[feature], bits);
+}
+
 // out: the record of takemarks_new, filled again for the place in play.
 export function takemarks_fill(out, game, lv) {
   out.count = 0;
@@ -78,10 +85,9 @@ export function takemarks_fill(out, game, lv) {
   const explored = game_here(game).walked;
   for (let feature = 0; feature < lv.feat_n; feature++) {
     const kind = lv.feat_kind[feature];
-    if (kind === FEAT_SLAB && explored === 1) slab_glint(out, game, lv, feature);
-    if (kind !== FEAT_STONE && kind !== FEAT_CUP && kind !== FEAT_MARK) continue;
-    const bits = seen_is_seen(game, lv, lv.feat_x[feature], lv.feat_y[feature]) === 1 ? piece_bits(game, lv, feature, explored) : 0;
-    if (bits !== 0) take_add(out, lv.feat_x[feature], lv.feat_y[feature], bits);
+    if (kind === FEAT_SLAB) {
+      if (explored === 1) slab_glint(out, game, lv, feature);
+    } else if (kind === FEAT_STONE || kind === FEAT_CUP || kind === FEAT_MARK) piece_marks(out, game, lv, feature, explored);
   }
   if (explored === 1) lying_glints(out, game, lv);
 }

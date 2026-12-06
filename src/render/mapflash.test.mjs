@@ -21,7 +21,7 @@ function drawn(win, age, cell = CELL) {
 }
 
 const at = (view, x, y) => view[y * VIEW_W + x];
-const count = (view) => view.reduce((n, p) => n + (p === COLOUR_CREAM ? 1 : 0), 0);
+const count = (view) => view.reduce((total, pixel) => total + (pixel === COLOUR_CREAM ? 1 : 0), 0);
 
 test('the outline is one pixel wide on the place\'s edge and the inside is left alone', () => {
   const x = WHOLE.x + 6 * MAPFILE_TILES_W;

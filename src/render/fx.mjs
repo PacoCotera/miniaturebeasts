@@ -256,8 +256,8 @@ export function fx_strike(fx, cell, now) {
   fx.strike_cell = cell;
 }
 
-// The band's flash of a beat fell on the map's cell `cell` (the event EV_STORM_FLASH): outlined from now. A fifth flash within 300 ms is
-// not kept.
+// The band's flash of a beat fell on the map's cell `cell` (the event EV_STORM_FLASH): outlined from now. One more than the room
+// holds within 300 ms is not kept.
 export function fx_mapflash(fx, cell, now) {
   if (fx.mapflash_n >= FX_MAPFLASH_MAX) return;
   fx.mapflash_cell[fx.mapflash_n] = cell;
