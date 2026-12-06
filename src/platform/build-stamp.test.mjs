@@ -5,7 +5,7 @@ import { stamp_show } from './build-stamp.mjs';
 
 // Shows the line for what the page's build.json answers (a record, or a refusal) and returns the text written.
 async function line_for(answer) {
-  globalThis.document = { baseURI: 'https://example.test/rewrite/' };
+  globalThis.document = { baseURI: 'https://example.test/play/' };
   globalThis.fetch = async () => {
     if (answer === null) throw new Error('offline');
     return { ok: answer !== false, json: async () => answer };

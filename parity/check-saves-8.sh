@@ -7,7 +7,7 @@ here="$(cd "$(dirname "$0")/.." && pwd)"
 pack="${MB_SAVES:-/home/mb/mb/miniaturebeasts-internal/handover-pack-1/saves}"
 n="${1:-50}"
 rng="${2:-7}"
-export REF_TREE="${REF_TREE:-/home/mb/mb/companion-lvgl/.scratch/refx}"
+export REF_TREE="${REF_TREE:-/home/mb/mb/miniaturebeasts-rewrite/.scratch/refx}"
 mkdir -p "$here/.scratch/replays8"
 status=0
 for name in 178 180 182; do

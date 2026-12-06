@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Puts the web build on the web host, by hand, from the dev machine:  tools/deploy.sh [web dir]     (default: the page tools/stage-web.sh lays out)
+# Puts the game on the web host at https://miniaturebeasts.com/play/, by hand, from the dev machine, in ONE command:  tools/deploy.sh [web dir]     (default: the page tools/stage-web.sh lays out)
+# The host's folder is still /srv/companion-lvgl (its old name, kept: renaming it means moving the releases and the route's root together).
 #   1. copies the build to /srv/companion-lvgl/releases/<commit> on the web host (the page, its scripts, the module; not the spike's measuring page or the 32-bit build, both named at the top of the folder only: the Station's own ui/specs/measure.mjs goes)
 #   2. writes build.json beside it (the commit, the time, the first line of the commit, and the game's release name where it has one: tools/release-name.sh)
 #   3. installs tools/rewrite.caddy as /etc/caddy/rewrite.caddy on the web host (tools/install-route.sh: idempotent, `caddy validate`, then reload); the game's Caddyfile imports /etc/caddy/rewrite*.caddy, so a game release keeps the route
@@ -16,7 +17,7 @@ if [ "${1:-}" = "--no-land" ]; then no_land=1; shift; fi
 web="${1:-$("$here/tools/stage-web.sh")}"
 host="${MB_WEB_HOST:-mbweb}"
 root=/srv/companion-lvgl
-url="${REWRITE_URL:-https://miniaturebeasts.com/rewrite/}"
+url="${REWRITE_URL:-https://miniaturebeasts.com/play/}"
 
 if [ ! -f "$web/index.html" ]; then echo "deploy: no index.html in $web" >&2; exit 1; fi
 if [ ! -d "$here/baked/land" ] && [ "$no_land" != 1 ]; then
@@ -34,7 +35,7 @@ subject="$(git -C "$here" log -1 --format=%s | sed 's/"/\\"/g')"
 release="$(bash "$here/tools/release-name.sh")"
 name_field=""
 if [ -n "$release" ]; then name_field=",\"name\":\"$release\""; fi
-printf '{"build":"companion-lvgl","commit":"%s","builtAt":"%s"%s,"subject":"%s"}\n' "$commit" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$name_field" "$subject" > "$stamp/build.json"
+printf '{"build":"miniaturebeasts","commit":"%s","builtAt":"%s"%s,"subject":"%s"}\n' "$commit" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$name_field" "$subject" > "$stamp/build.json"
 
 ssh "$host" "sudo mkdir -p $root/releases && sudo chown -R \$(id -un) $root && rm -rf $root/releases/$commit.part"
 rsync -a --delete --exclude '/measure.*' --exclude '/dist32' "$web/" "$host:$root/releases/$commit.part/"

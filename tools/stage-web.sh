@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lays the page out as the web path /rewrite/ serves it: index.html at the top, src/ and baked/ beside it (the page reads ../baked/ from src/main.mjs). Prints the folder, which is what tools/deploy.sh takes:
+# Lays the page out as the web path /play/ serves it: index.html at the top, src/ and baked/ beside it (the page reads ../baked/ from src/main.mjs). Prints the folder, which is what tools/deploy.sh takes:
 #   tools/deploy.sh "$(tools/stage-web.sh)"
 # The build is named by a commit, so it refuses a src/ or baked/ with changes that are not committed. No test file is copied.
 set -euo pipefail
@@ -18,7 +18,7 @@ rsync -a --exclude '*.test.mjs' --exclude 'index.html' --exclude '/land' "$here/
 rsync -a --exclude '/land' --exclude '/tiles' \
   --exclude '/*-art.json' "$here/baked/" "$out/baked/"
 # The Station (step 9f, section 4.4 of the step-9 brief): the pin's Station as tools/stage-station.sh stages it (every stored key renamed mb- to mbrw-, the Caddy path pointed at nothing), laid at station/prototypes/
-# beside the page, so it is served at /rewrite/station/prototypes/station/ on the same origin; station/index.html only passes on to it. The tree is read from the stage tool's own folder, rebuilt each time.
+# beside the page, so it is served at /play/station/prototypes/station/ on the same origin; station/index.html only passes on to it. The tree is read from the stage tool's own folder, rebuilt each time.
 if [ "${STAGE_NO_STATION:-0}" != "1" ]; then
   stage="$here/.scratch/station-stage$suffix"
   "$here/tools/stage-station.sh" "$stage" >/dev/null

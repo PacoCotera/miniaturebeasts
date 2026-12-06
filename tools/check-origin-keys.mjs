@@ -3,7 +3,7 @@
 //   1. the live pages (/play/ and /play/station/) are opened once, as a visitor does, in a throwaway browser profile: the keys they touch
 //   are the live set (with the names the pin's code uses, see LIVE_NAMES);
 //   2. in a fresh profile a stand-in for each live key is planted (a known value), then each rewrite page is played: the Companion at
-//   /rewrite/, the Station at /rewrite/station/prototypes/station/, and the dock flow
+//   /play/, the Station at /play/station/prototypes/station/, and the dock flow
 //      (end an expedition, Dock, the Station's own keys, Lift) on the Companion's page, which frames the Station on the same origin;
 //   3. every Storage call, every IndexedDB open and every cookie write of every frame is logged, and at the end each frame's localStorage,
 //   sessionStorage, IndexedDB names and cookies are listed;
@@ -11,7 +11,7 @@
 //   touched by the rewrite that the live pages touch.
 // Nothing is written to the owner's browser: the profile is a new headless one. The live game's files are read only
 // as a page is (two page loads, nothing pressed).
-// usage: node tools/check-origin-keys.mjs [--url <origin + /rewrite/>] [--stills <folder>] [--report <json>]
+// usage: node tools/check-origin-keys.mjs [--url <origin + /play/>] [--stills <folder>] [--report <json>]
 // PW_DIR names the folder with node_modules/playwright.
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -23,7 +23,7 @@ const { chromium } = require(join(process.env.PW_DIR || '/home/mb/pw156', 'node_
 const args = process.argv.slice(2);
 const flag = (name, fallback) => { const i = args.indexOf('--' + name); return i >= 0 ? args[i + 1] : fallback; };
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const base = flag('url', 'https://miniaturebeasts.com/rewrite/');
+const base = flag('url', 'https://miniaturebeasts.com/play/');
 const origin = new URL(base).origin;
 const stills = flag('stills', null);
 if (stills) mkdirSync(stills, { recursive: true });
@@ -161,8 +161,8 @@ const dock_flow = async (page) => {
   await page.waitForTimeout(1200);
   await shot(page, 'keys-dock-2-lifted.png');
 };
-for (const [name, run] of [['Companion /rewrite/', companion], ['Station /rewrite/station/', station],
-  ['Dock flow /rewrite/', dock_flow]]) {
+for (const [name, run] of [['Companion /play/', companion], ['Station /play/station/', station],
+  ['Dock flow /play/', dock_flow]]) {
   const result = await visit(browser, name, CANARY, run);
   out[name] = await finish(result);
 }
@@ -171,7 +171,7 @@ await browser.close();
 // 3. the verdict
 console.log('origin ' + origin + '\n');
 console.log('LIVE SET (keys the live pages touch or hold, opened as a visitor): ' + JSON.stringify([...live].sort()));
-const mine = ['Companion /rewrite/', 'Station /rewrite/station/', 'Dock flow /rewrite/'];
+const mine = ['Companion /play/', 'Station /play/station/', 'Dock flow /play/'];
 const all_rewrite = new Set();
 for (const name of mine) {
   const result = out[name];
