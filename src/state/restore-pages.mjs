@@ -4,8 +4,7 @@
 import { BOOK_MAX } from '../data/log.mjs';
 import { ID_MAX } from '../data/night.mjs';
 
-export function load_pages(rec, game) {
-  const book = game.book;
+function load_book(rec, book) {
   book.count = rec.book_n;
   for (let i = 0; i < BOOK_MAX; i++) {
     book.kind[i] = rec.book_kind[i];
@@ -17,7 +16,9 @@ export function load_pages(rec, game) {
     book.who[i] = rec.book_who[i];
     book.when[i] = rec.book_when[i];
   }
-  const her = game.her;
+}
+
+function load_her(rec, her) {
   for (let id = 0; id < ID_MAX; id++) {
     her.day[id] = rec.her_day[id];
     her.turn[id] = rec.her_turn[id];
@@ -36,8 +37,12 @@ export function load_pages(rec, game) {
   her.keep_k.set(rec.her_keep_k);
 }
 
-export function write_pages(rec, game) {
-  const book = game.book;
+export function load_pages(rec, game) {
+  load_book(rec, game.book);
+  load_her(rec, game.her);
+}
+
+function write_book(rec, book) {
   rec.book_n = book.count;
   for (let i = 0; i < BOOK_MAX; i++) {
     rec.book_kind[i] = book.kind[i];
@@ -49,7 +54,9 @@ export function write_pages(rec, game) {
     rec.book_who[i] = book.who[i];
     rec.book_when[i] = book.when[i];
   }
-  const her = game.her;
+}
+
+function write_her(rec, her) {
   for (let id = 0; id < ID_MAX; id++) {
     rec.her_day[id] = her.day[id];
     rec.her_turn[id] = her.turn[id];
@@ -66,4 +73,9 @@ export function write_pages(rec, game) {
   rec.her_keep_x.set(her.keep_x);
   rec.her_keep_y.set(her.keep_y);
   rec.her_keep_k.set(her.keep_k);
+}
+
+export function write_pages(rec, game) {
+  write_book(rec, game.book);
+  write_her(rec, game.her);
 }

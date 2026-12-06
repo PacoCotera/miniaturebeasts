@@ -283,13 +283,11 @@ function independent(old) {
 }
 
 // veilPre is folded into the seen rows by the chain
-const KNOWN_TOP = new Set(
-  [
+const KNOWN_TOP = new Set([
     'v', 'seed', 'began', 'turn', 'expN', 'tier', 'deepRead', 'totalActions', 'nextId', 'realmRev', 'biomeV', 'shield', 'walkTurn',
     'probeSeen', 'carrySeen', 'lead', 'known', 'found', 'met', 'carried', 'mibis', 'day', 'exp', 'regions', 'veilPre', 'named', 'metIds',
-    'habits', 'dockSeen', 'retSeen', 'carryRefused', 'bay', 'trips', 'hold', 'book', 'pages', 'seenAt'
-  ]
-);
+    'habits', 'dockSeen', 'retSeen', 'carryRefused', 'bay', 'trips', 'hold', 'book', 'pages', 'seenAt', 'follow',
+]);
 
 test('the pack\'s saves are there (the real-save tests below read them from disk)', () => {
   assert.ok(REAL.length >= 3, 'the pack\'s saves were not found at ' + PACK + ' (set MB_SAVES)');
@@ -395,8 +393,10 @@ for (const real of REAL) {
     assert.equal(rec.seen_cell.filter((cell) => cell >= 0).length, seen.length);
     for (const id of seen) {
       assert.deepEqual([rec.seen_cell[+id], rec.seen_turn[+id]], [+old.seenAt[id].k, old.seenAt[id].t]);
-      assert.equal(rec.seen_tile[+id], old.seenAt[id].y * 256 + old.seenAt[id].x, 'sighting tile ' + id);
+      const tile = old.seenAt[id].y * 256 + old.seenAt[id].x;
+      assert.deepEqual([rec.seen_tile[+id], rec.last_tile[+id]], [tile, tile], 'sighting tile ' + id);
     }
+    assert.equal(rec.her_follow[0], old.follow === undefined ? -1 : +old.follow, 'the Loika the goal follows');
     sightings += seen.length;
     const signs = old.regions[0].map.signs || {};
     const read = Object.keys(signs).filter((key) => signs[key].tr.length > 0);

@@ -9,11 +9,11 @@ import { creature_of } from './night.mjs';
 import { teach_fruit_due, teach_take_due } from './teach.mjs';
 import { game_here } from '../state/game.mjs';
 import { target_place } from '../state/map-target.mjs';
-import { known_sighting_today } from '../state/map-known.mjs';
+import { known_sighting_today, known_sighting_kind } from '../state/map-known.mjs';
 import {
   CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_OFFER, CHECK_KEEP,
   CHECK_KEEP_TO, CHECK_OFFER_HOLD, CHECK_BRING_FRUIT, CHECK_HER_NAME, CHECK_READ_MARK, CHECK_READ_PRINTS, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW,
-  GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME, GOAL_TARGET,
+  GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME, GOAL_TARGET, GOAL_LAST, LAST_NO_WAY,
 } from '../data/codes.mjs';
 import { MSG_NONE, MSG_TEACH_FRUIT, MSG_TEACH_GO, MSG_TEACH_END, MSG_TEACH_STONE, MSG_TEACH_STRIKE } from '../data/codes.mjs';
 import { TILE_KEY } from '../data/creatures.mjs';
@@ -24,7 +24,9 @@ import { finds_action, finds_front } from './finds.mjs';
 import { check_label_slot } from './check-her.mjs';
 import { idle_way } from './idle.mjs';
 import { idle_way_of } from './idle-way.mjs';
-import { MAP_W } from '../data/expedition.mjs';
+import { follow_best } from './follow.mjs';
+import { feed_sees } from './feed.mjs';
+import { MAP_W, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { marks_check_a } from './marks.mjs';
 import { day_level } from './day.mjs';
 import { left_new, left_fill } from './left.mjs';
@@ -58,12 +60,35 @@ export function way_to_cell(game, cell) {
   return idle_way_of((cell % MAP_W) - (game.cell % MAP_W), ((cell / MAP_W) | 0) - ((game.cell / MAP_W) | 0));
 }
 
+// The way to where Loika `id` was last seen (the reference's targetLine): by the tiles when it was in the place he stands in, else by the
+// places across and down. WAY_CLOSE is where he stands; LAST_NO_WAY when she was seen here on a tile the save does not hold.
+function last_seen_way(game, id) {
+  const her = game.her;
+  if (game.phase !== PHASE_PLACE || her.seen_cell[id] !== game.cell) return way_to_cell(game, her.seen_cell[id]);
+  const tile = her.last_tile[id];
+  return tile < 0 ? LAST_NO_WAY : idle_way_of((tile & 255) - game.x, (tile >> 8) - game.y);
+}
+
+// Makes the goal the last-seen line when he has seen Loika `id` and she is not in sight now: 1, else 0 and the goal is as it was. Sets
+// out.goal_way, out.goal_seen (1 for a sighting of today, 0 for an earlier day) and out.goal_kind (her kind, for her mini on the chip).
+function last_seen_fill(out, game, id) {
+  if (game.phase !== PHASE_PLACE && game.phase !== PHASE_MAP) return 0;   // the band is on those two screens only
+  if (game.her.seen_cell[id] < 0 || game.cell < 0) return 0;
+  if (game.phase === PHASE_PLACE && feed_sees(game, id) === 1) return 0;
+  out.goal = GOAL_LAST;
+  out.goal_way = last_seen_way(game, id);
+  out.goal_seen = known_sighting_today(game, id);
+  out.goal_kind = known_sighting_kind(game, id);
+  return 1;
+}
+
 // The goal line (the reference's goalLine on the first walk, which lasts until a pod is home; here the line is filled on every walk, with
-// no first-walk limit): the Case holds a pod, or the Loika he
-// follows (the first he met that has not gone home) wants feeding, or none is met. Sets out.goal (a GOAL_ code) and out.goal_id (her id).
-// The reference's own-pod, her-pod-in-sight and last-seen forms are not made.
+// no first-walk limit): the Case holds a pod, or the Loika he follows (rules/follow.mjs) is out of sight and was seen (the last-seen line)
+// or wants feeding, or none is met. Sets out.goal (a GOAL_ code) and out.goal_id (her id).
+// The reference's own-pod and her-pod-in-sight forms are not made.
 export function goal_fill(out, game) {
   out.goal_id = 0;
+  out.goal_way = 0;
   out.goal_seen = 1;
   const target = target_place(game);
   if (target >= 0 && game.cell >= 0) {
@@ -77,13 +102,11 @@ export function goal_fill(out, game) {
   }
   out.goal = game.hold.pod_n > 0 ? GOAL_HOME : GOAL_FIND;
   if (out.goal === GOAL_HOME) return;
-  for (let i = 0; i < game.night.met_n; i++) {
-    const id = game.night.met_id[i];
-    if (game.night.home[id]) continue;
-    out.goal = game.night.fed[id] ? GOAL_FED : GOAL_FEED;
-    out.goal_id = id;
-    return;
-  }
+  const id = follow_best(game);
+  if (id < 0) return;
+  out.goal_id = id;
+  if (last_seen_fill(out, game, id) === 1) return;   // she is out of sight, and he has seen her: the band says where
+  out.goal = game.night.fed[id] ? GOAL_FED : GOAL_FEED;
 }
 const faced = front_new();
 
@@ -93,6 +116,8 @@ export function status_new() {
     names: new Uint8Array(ID_MAX),
     dark: 0,                                   // 1 while the Probe is dark: the bottom line's middle starts "Probe dark" (ui/lines.mjs)
     check: 0, check_a: 0, goal: 0, goal_id: 0, goal_seen: 1,   // goal_seen: 0 for the target a Loika last seen on an earlier day
+    goal_way: 0,                               // the way to where she was last seen (GOAL_LAST), a WAY_* code or LAST_NO_WAY
+    goal_kind: 0,                              // her kind (GOAL_LAST), whose mini stands on the band's chip
     send: 0, front: -1, left: 0, way: 0, walked: 0, carry: 0, msg_kind: 0, msg_a: 0, msg_b: 0,
     goal_name: '',                             // the place the goal band names when it is the target (main-scene.mjs goal_fill_name)
     spent: 0, days: 0, part: 0, level: 0, exp_n: 1, edge: 0, phase: 2, cell: 0,

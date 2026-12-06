@@ -122,7 +122,9 @@ export const GOAL_FEED = 2;       // a = her id: "Mallow · feed her" (named, no
 export const GOAL_FED = 3;        // a = her id: "Mallow" (fed today)
 export const GOAL_HOME = 4;       // a pod is in the Case: "Bring it home · back to the start"
 export const GOAL_TARGET = 5;      // a = the way to the target (WAY_*): "Pond · south-west"; it comes first
-export const GOAL_COUNT = 6;
+export const GOAL_LAST = 6;        // a = her id, goal_way = the way to where she was last seen: "Mallow · last seen west, in the meadow"
+export const LAST_NO_WAY = -1;     // goal_way of GOAL_LAST when the tile she was seen on is not known: the line names the place only
+export const GOAL_COUNT = 7;
 
 // ---- Messages: what the message box says (a and b carry what the line needs)
 export const MSG_NONE = 0;

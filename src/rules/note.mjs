@@ -24,6 +24,7 @@ import { creatures_rt_part } from './creatures.mjs';
 import { hold_mat_add, hold_keepsake_add } from './hold.mjs';
 import { book_note, book_note_detail, book_near, book_find } from './book.mjs';
 import { wait_light } from './wait.mjs';
+import { follow_set } from './follow.mjs';
 
 // The range of a note: far is more than 5 tiles, mid 3 to 5, near 2 or closer. distance: the larger of the two distances.
 export function note_range(distance) {
@@ -148,6 +149,7 @@ function note_pack() {
 // does, else she is simply there. One note for each range a day (a play: each range of the play). The note spends one light as a wait does.
 // Returns the parts of the note's line, or 0 when this range was noted already: nothing is written and nothing is spent.
 export function note_take(game, lv, places, i) {
+  follow_set(game, game_here(game).cr_id[i]);   // the reference's noteHabit: noting her makes her the one the goal follows, repeated or not
   note_look(game, i);
   if (note_repeated(game, i) === 1) return 0;
   note_mark(game, i);

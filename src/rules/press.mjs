@@ -11,6 +11,7 @@ import { dock_refuses } from './dock.mjs';
 import { act_mark, act_turn } from './act-turn.mjs';
 import { keep_rest_next, keep_menu_wait } from './keep.mjs';
 import { OFFER_NONE } from '../data/ease.mjs';
+import { follow_front } from './follow.mjs';
 
 // What his action was, for the creatures' hearing (rules/ease.mjs) and their notice (rules/notice.mjs): whether he stepped, at what gait,
 // from which tile; how far his Call reached (0 when he did not call); the tile a strike landed on (the place's turn writes it); the id of
@@ -48,6 +49,7 @@ export function press_action(game, lv, action, world = null) {
   // an act that waited turned the place itself
   if (game.acts !== acts_before && game.turn_acts !== game.acts) act_turn(game, lv, world, STEP, MARK);
   if (game.acts !== acts_before) signs_after_act(game, lv);
+  follow_front(game, lv);   // the reference's patchStep: whoever he faces after the step is the one the goal follows
   if (game.presses !== before) notes_end(game);
 }
 

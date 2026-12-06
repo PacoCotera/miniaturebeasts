@@ -52,6 +52,16 @@ function in_sight(game, pl, i) {
   return sight_on_screen(game, pl.cr_x[i], pl.cr_y[i]) === 1 && sight_reaches(game, pl.cr_x[i], pl.cr_y[i]) === 1;
 }
 
+// Is Loika `id` in the explorer's sight now, in the place he stands in, and not hiding? (The goal band's last-seen line is only for one
+// who is not.)
+export function feed_sees(game, id) {
+  const pl = game_here(game);
+  for (let i = 0; i < pl.cr_n; i++) {
+    if (pl.cr_id[i] === id && pl.cr_hide[i] === 0 && in_sight(game, pl, i)) return 1;
+  }
+  return 0;
+}
+
 // A creature that took a step after the turn's naming (a wait's routine step) is noted where she stands now, so her last sighting is not
 // the tile she has just left. Naming her waits for the next turn, as in the reference.
 export function feed_note_stepped(game) {
