@@ -1,0 +1,213 @@
+// Keeping still on a creature is one act (the reference's keepStill, holdStill and holdRun, index.html f901589 :2052-2067 and
+// src/logic/ease.mjs): the note (one light), then the hold, then the note's line put on the box last so it stands over the hold's.
+// The hold is one beat while any habit plays in the place; else waits until a stop, KEEP_MAX at most, the stops tested after each wait
+// in this order: her ease is not what it was when the hold began, a tell started or ended in the place, the rain over the place started
+// or stopped, the part of day changed. The plain hold is a loop inside one press: nothing of it is kept in the game.
+// At camp by day (keep_rest_left) the hold is a rest to the next part's first light, run in slices of KEEP_MAX: the first in the press, the
+// others one a frame (keep_rest_next, while game.rest.on), the keys waiting; a strike waiting to land and a lost plate end it too.
+// The offer's hold (keep_offer) and the menu's Wait row (keep_menu_wait) are the hold's other two callers. The reference's "the day ends"
+// stop is not made: no wait can end the walk.
+import { MSG_KEPT, MSG_HAB_NOTE } from '../data/codes.mjs';
+import { NOTE_PRI_PLAIN, NOTE_PRI_DAY, PART_AFTERNOON, PART_FROM, COST_TAKE } from '../data/day.mjs';
+import { MAP_W, PHASE_PLACE } from '../data/expedition.mjs';
+import { MENU_WAIT_NONE, MENU_WAIT_PLAIN } from '../data/end.mjs';
+import { CR_MAX, ST_TELLS } from '../data/creatures.mjs';
+import {
+  KEEP_MAX, KEEP_TEN, KEEP_EASE, KEEP_TELL, KEEP_WEATHER, KEEP_PART, KEEP_WARN, KEEP_PLATE, KEEP_BEAT, KEEP_RESTING, OFFER_NONE,
+} from '../data/ease.mjs';
+import { HAB_NONE } from '../data/habit.mjs';
+import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
+import { GROUND_CAVE } from '../data/hold.mjs';
+import {
+  game_here, game_note_add, game_events_clear, game_msg_clear, game_count_press,
+} from '../state/game.mjs';
+import { strike_is_waiting } from '../state/strike.mjs';
+import { rest_begin, rest_end } from '../state/rest.mjs';
+import { end_can_send } from '../state/hold.mjs';
+import { day_part } from '../state/night.mjs';
+import { night_close_fed_now } from './night.mjs';
+import { weather_rain } from '../state/weather.mjs';
+import { seen_is_seen } from './seen.mjs';
+import { sight_reaches } from './sight.mjs';
+import { note_take } from './note.mjs';
+import { wait_light } from './wait.mjs';
+import { feed_takes, feed_give } from './feed.mjs';
+import { day_spend } from './day.mjs';
+
+// The ids of the creatures in a tell or a habit before a wait, in the place's order (the reference joins them into a text and compares).
+const tell_ids = new Int16Array(CR_MAX);
+let tell_count = 0;
+
+// What was true before the wait: her ease when the hold began, the rain over the place, the part of day, the plates held.
+const before = { ease: 0, rain: 0, part: 0, plates: 0 };
+
+function tells_take(game) {
+  const place = game_here(game);
+  tell_count = 0;
+  for (let i = 0; i < place.cr_n; i++) {
+    if (ST_TELLS[place.cr_st[i]] === 0) continue;
+    tell_ids[tell_count] = place.cr_id[i];
+    tell_count += 1;
+  }
+}
+
+function tells_changed(game) {
+  const place = game_here(game);
+  let at = 0;
+  for (let i = 0; i < place.cr_n; i++) {
+    if (ST_TELLS[place.cr_st[i]] === 0) continue;
+    if (at >= tell_count || tell_ids[at] !== place.cr_id[i]) return 1;
+    at += 1;
+  }
+  return at !== tell_count ? 1 : 0;
+}
+
+// Does it rain over the place's column (never in a cave).
+function rain_now(game, lv) {
+  return lv.ground !== GROUND_CAVE && weather_rain(game.weather, game.cell % MAP_W) ? 1 : 0;
+}
+
+// Is a habit playing in the place, by a creature that is not hiding: then keeping still is one beat of it.
+function habit_playing(game) {
+  const place = game_here(game);
+  for (let i = 0; i < place.cr_n; i++) if (place.cr_hab[i] !== HAB_NONE && place.cr_hide[i] === 0) return 1;
+  return 0;
+}
+
+// The stops of a hold at camp only, after the part's: a strike waits to land (the place's, the map's or a stray), a plate was lost.
+function rest_stop(game) {
+  if (strike_is_waiting(game.strike, game.cell, 1) === 1) return KEEP_WARN;
+  return game.dock.exp_shield < before.plates ? KEEP_PLATE : -1;
+}
+
+// The stop after a wait, in the reference's order, or -1 to go on. Her ease is looked at only when the hold is on one.
+function keep_stop(game, lv, i) {
+  if (i >= 0 && game_here(game).cr_ease[i] !== before.ease) return KEEP_EASE;
+  if (tells_changed(game) === 1) return KEEP_TELL;
+  if (rain_now(game, lv) !== before.rain) return KEEP_WEATHER;
+  if (day_part(game.spent) !== before.part) return KEEP_PART;
+  return game.rest.on === 1 ? rest_stop(game) : -1;
+}
+
+// The light a rest at camp still has to run.
+function rest_left(game) {
+  return game.rest.left - (game.spent - game.rest.from);
+}
+
+// Up to KEEP_MAX waits (fewer when a rest at camp has less light left), each read before and after, until one of the stops: why it ended
+// (KEEP_TEN at the count). `i` is the creature the hold is on, or -1 for none; `offered` the id of the one being offered fruit, or -1.
+function keep_waits(game, lv, places, i, offered) {
+  const max = game.rest.on === 1 ? Math.min(KEEP_MAX, rest_left(game)) : KEEP_MAX;
+  before.ease = i >= 0 ? game_here(game).cr_ease[i] : 0;
+  for (let count = 0; count < max; count++) {
+    before.rain = rain_now(game, lv);
+    before.part = day_part(game.spent);
+    before.plates = game.dock.exp_shield;
+    tells_take(game);
+    wait_light(game, lv, places, offered);
+    const why = keep_stop(game, lv, i);
+    if (why >= 0) return why;
+  }
+  return KEEP_TEN;
+}
+
+// The light a hold at camp runs for: from dawn through the afternoon, to the next part of day's first light; 0 anywhere else and from dusk
+// on, where a hold is KEEP_MAX at most (the reference's restTarget).
+export function keep_rest_left(game) {
+  const part = day_part(game.spent);
+  return end_can_send(game) === 1 && part <= PART_AFTERNOON ? PART_FROM[part + 1] - game.spent : 0;
+}
+
+// What the menu's Wait row is (MENU_WAIT_*): in a place only, the plain row, or at camp by day the part of day the rest runs to.
+export function keep_wait_row(game) {
+  if (game.phase !== PHASE_PLACE) return MENU_WAIT_NONE;
+  return keep_rest_left(game) > 0 ? day_part(game.spent) + 1 : MENU_WAIT_PLAIN;
+}
+
+// One slice of the rest at camp: up to KEEP_MAX waits of what is left. KEEP_RESTING while light is left and no stop came, else why the
+// rest ended (and it is over).
+function keep_rest_slice(game, lv, places, offered) {
+  const why = keep_waits(game, lv, places, game.rest.slot, offered);
+  if (why === KEEP_TEN && rest_left(game) > 0) return KEEP_RESTING;
+  rest_end(game.rest);
+  return why;
+}
+
+// The hold: why it ended (KEEP_*); KEEP_BEAT for one beat while a habit plays; KEEP_RESTING when it is a rest at camp with slices to run.
+function keep_run(game, lv, places, i, offered) {
+  if (habit_playing(game) === 1) {
+    wait_light(game, lv, places, offered);
+    return KEEP_BEAT;
+  }
+  const left = keep_rest_left(game);
+  if (left === 0) return keep_waits(game, lv, places, i, offered);
+  rest_begin(game.rest, game.spent, i, left);
+  return keep_rest_slice(game, lv, places, offered);
+}
+
+// The hold's line, once it has ended: a beat says nothing, and a rest with slices to run says it when it ends.
+function keep_say(game, why) {
+  if (why === KEEP_BEAT || why === KEEP_RESTING) return;
+  game_note_add(game, { kind: MSG_KEPT, first: why, second: 0, pri: NOTE_PRI_PLAIN, age: 0 });
+}
+
+// The rest at camp goes on by one slice (the frame asks for it while game.rest.on): the hold's line when it ends.
+export function keep_rest_next(game, lv, places) {
+  keep_say(game, keep_rest_slice(game, lv, places, OFFER_NONE));
+}
+
+// The menu's Wait row (the reference's menuWait :2074): at camp by day it is a rest to the next part's first light with no creature to hold
+// on and no habit's beat (the slices go on as keep_rest_next); anywhere else it is one plain wait.
+export function keep_menu_wait(game, lv, places) {
+  game_events_clear(game);
+  game_msg_clear(game);
+  game_count_press(game);
+  const left = keep_rest_left(game);
+  if (left === 0) {
+    wait_light(game, lv, places);
+    return;
+  }
+  rest_begin(game.rest, game.spent, -1, left);
+  keep_say(game, keep_rest_slice(game, lv, places, OFFER_NONE));
+}
+
+// The offer's hold (the reference's offerHold): fruit in the hand, facing a creature who is not at ease. He keeps still, writing no
+// note, while each hold ends "ease" and she is not at ease, KEEP_MAX light in all; her stay does not count and she does not walk while
+// it runs (the record of the press's `offered`). Then, with the fruit still in his hand and her at ease, she takes it.
+export function keep_offer(game, lv, places, i) {
+  const place = game_here(game);
+  game_events_clear(game);
+  game_msg_clear(game);
+  game_count_press(game);
+  for (let used = 0; used < KEEP_MAX;) {
+    const from = game.spent;
+    const why = keep_run(game, lv, places, i, place.cr_id[i]);
+    keep_say(game, why);
+    used += Math.max(1, game.spent - from);
+    if (why !== KEEP_EASE || place.cr_ease[i] === 0) break;
+  }
+  if (game.carry === 0 || feed_takes(game, i) === 0) return;
+  feed_give(game, lv, i);
+  night_close_fed_now(game, lv, i);
+  day_spend(game, lv, COST_TAKE);
+}
+
+// A note is written first when she keeps a routine, is not hiding, his hand holds no fruit, the place is no cave, and her
+// tile is seen and in sight.
+function note_allowed(game, lv, i) {
+  const place = game_here(game);
+  if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) === 0 || place.cr_hide[i] !== 0 || game.carry !== 0 || lv.ground === GROUND_CAVE) return 0;
+  return seen_is_seen(game, lv, place.cr_x[i], place.cr_y[i]) === 1 && sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 1 ? 1 : 0;
+}
+
+// Keep still facing creature `i` (the one in front, or the one the check button is about): the note, the hold, then the lines: the hold's
+// at the Call's priority, the note's over it. The press is counted once, before the note: a repeat that writes no note is still a press.
+export function keep_still(game, lv, places, i) {
+  const id = game_here(game).cr_id[i];
+  game_events_clear(game);
+  game_msg_clear(game);
+  game_count_press(game);
+  const noted = note_allowed(game, lv, i) === 1 ? note_take(game, lv, places, i) : 0;
+  keep_say(game, keep_run(game, lv, places, i, OFFER_NONE));
+  if (noted !== 0) game_note_add(game, { kind: MSG_HAB_NOTE, first: id, second: noted, pri: NOTE_PRI_DAY, age: 0 });
+}

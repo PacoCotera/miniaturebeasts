@@ -1,0 +1,131 @@
+// A creature's moment: what it has done this expedition and the pod it may drop for it (the reference's awardMoment, shedReady, shedAllowed
+// and shedPod, index.html f901589 :3113-3131 and :3610-3637). A creature that has eaten or settled may drop a pod, once an expedition
+// and no more than SHED_MAX in all; the pod is a tuft on a free tile beside it. Which act of a kind is its moment is data/species.mjs
+// SP_MOMENT. Writes only through state/ (moment_mark, game_count_moment, moment_count_shed, roster_shed, piece_tuft_add, night_fed_add,
+// once_spend, game_note_add and bed_told's her_keep_put).
+// A shake or a curl in the rain is also a moment, once a kind a place an expedition, and so is a settle (the Tuikis by its burrow, the
+// Tepor by a warm stone) once a kind a place an expedition. Not here, later: the words and the Log's line of a moment, the glint of the
+// shed, and the other kinds' moments (the grab, the dig, the air).
+import {
+  ST_IDLE, ST_FULL, ST_SHAKE, ST_CURL, ST_GLOW, MOMENT_ACT_EAT, MOMENT_ACT_SETTLE, MOMENT_DATA, SHED_MAX, SHED_BOND_BELOW, TILE_KEY,
+} from '../data/creatures.mjs';
+import { MAT_D } from '../data/hold.mjs';
+import { SP_MOMENT, SP_SETTLE, SP_FLAGS, SPF_ROUTINE, MOMENT_CALM, MOMENT_WARM } from '../data/species.mjs';
+import { MSG_MEAL_ATE, MSG_SETTLED, MSG_FED } from '../data/codes.mjs';
+import { ONCE_TEACH_EATS } from '../data/once.mjs';
+import { NOTE_PRI_PLAIN, NOTE_PRI_DAY } from '../data/day.mjs';
+import { dock_known_has } from '../state/dock.mjs';
+import { game_here, game_count_moment, game_note_add } from '../state/game.mjs';
+import { night_fed_add } from '../state/night.mjs';
+import { once_spend } from '../state/once.mjs';
+import { game_note_say } from '../state/note-say.mjs';
+import { moment_mark, moment_acts_of, moment_count_shed } from '../state/moment.mjs';
+import { game_cr_state, game_cr_wet, game_cr_storm_shed, game_cr_taken, game_cr_calm, game_cr_warm } from '../state/creature-turn.mjs';
+import { roster_index, roster_shed } from '../state/roster.mjs';
+import { piece_tuft_add, tuft_at } from '../state/pieces.mjs';
+import { dice_draw_isii } from './dice.mjs';
+import { free_around } from './stand.mjs';
+import { hold_mat_add } from './hold.mjs';
+import { bed_told } from './bed.mjs';
+
+// The creature has eaten or settled this expedition.
+function bonded(game, id) {
+  return (moment_acts_of(game.moment, id) & (MOMENT_ACT_EAT | MOMENT_ACT_SETTLE)) !== 0;
+}
+
+// It is ready to shed: made ready, or it has eaten or settled and its own seeded roll for the expedition says so.
+function shed_ready(game, level, i) {
+  const place = game_here(game);
+  if (place.cr_ready[i] !== 0) return 1;
+  if (!bonded(game, place.cr_id[i])) return 0;
+  return dice_draw_isii(level.cw.seed, 'bond', place.cr_id[i], game.exp_n) < SHED_BOND_BELOW ? 1 : 0;
+}
+
+// A creature that did an act (MOMENT_ACT_EAT or MOMENT_ACT_SETTLE): it counts as a moment of the walk, once an expedition for each act. A
+// settle pays MOMENT_DATA of Data while the hold has room; an eaten fruit pays none. Returns 1 when it was the creature's first of the act.
+export function moment_award(game, i, act) {
+  const place = game_here(game);
+  const id = place.cr_id[i];
+  if ((moment_acts_of(game.moment, id) & act) !== 0) return 0;
+  moment_mark(game.moment, id, act);
+  game_count_moment(game);
+  const known = dock_known_has(game.dock, place.cr_sp[i]);
+  if (act === MOMENT_ACT_SETTLE) {
+    const paid = hold_mat_add(game, MAT_D, MOMENT_DATA) > 0 ? 1 : 0;
+    game_note_say(game, MSG_SETTLED, place.cr_sp[i], paid | (known << 1), NOTE_PRI_PLAIN);
+  } else if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) === 0) {
+    // a Loika that eats is fed instead (her own line, rules/feed.mjs); any other kind ate your fruit
+    game_note_say(game, MSG_MEAL_ATE, place.cr_sp[i], known, NOTE_PRI_PLAIN);
+  }
+  return 1;
+}
+
+// The creature has eaten the fruit lying on the ground (the reference's awardMoment for 'eat', :3114-3121): its moment, once an expedition.
+// A Loika is fed for the day as if from his hand, and gives no Data: the fed flag, the fruit teaching line spent, her line (which tells
+// where she sleeps, as the hand's does), and her bed on her page for tonight's pod. `level`: the level of the place.
+export function moment_ate(game, level, i) {
+  if (moment_award(game, i, MOMENT_ACT_EAT) === 0) return;
+  const place = game_here(game);
+  if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) === 0) return;
+  const id = place.cr_id[i];
+  const bed = bed_told(game, level, place, i);
+  night_fed_add(game.night, id);
+  once_spend(game.once, ONCE_TEACH_EATS);
+  game_note_add(game, { kind: MSG_FED, first: id, second: bed, pri: NOTE_PRI_DAY, age: 0 });
+}
+
+// A kind's calm and warm moments are had once a place an expedition (the Peplos' and the Wickle's settles have no such limit).
+function limited_by_place(sp) {
+  return SP_MOMENT[sp] === MOMENT_CALM || SP_MOMENT[sp] === MOMENT_WARM;
+}
+
+// Is creature i's settle moment spent in this place this expedition: one of its kind has had it.
+export function moment_taken(place, i) {
+  return limited_by_place(place.cr_sp[i]) && (place.cr_taken & (1 << place.cr_sp[i])) !== 0 ? 1 : 0;
+}
+
+// A shake or a curl in the rain is a moment each kind has once a place an expedition.
+function in_rain_moment(place, i) {
+  return place.cr_st[i] === ST_SHAKE || place.cr_st[i] === ST_CURL;
+}
+
+// May creature i shed a pod now: it is in the realm's list and has not shed this expedition, the expedition has pods left, a shake or a
+// curl is its kind's first in this place, a glow is its kind's first settle in this place, and it is ready.
+export function moment_shed_allowed(game, level, i) {
+  const place = game_here(game);
+  const at = roster_index(game.roster, place.cr_id[i]);
+  if (at < 0 || game.roster.shed_exp[at] === game.exp_n || game.moment.sheds >= SHED_MAX) return 0;
+  if (in_rain_moment(place, i) && (place.cr_storm & (1 << place.cr_sp[i])) !== 0) return 0;
+  if (place.cr_st[i] === ST_GLOW && moment_taken(place, i) === 1) return 0;
+  return shed_ready(game, level, i);
+}
+
+// The creature sheds: a tuft lies on a free tile beside it (its own when none is free), one a tile at most,
+// and the expedition has it noted.
+export function moment_shed(game, level, i) {
+  const place = game_here(game);
+  if (in_rain_moment(place, i)) game_cr_storm_shed(game, place.cr_sp[i]);
+  else if (place.cr_st[i] === ST_GLOW && limited_by_place(place.cr_sp[i])) game_cr_taken(game, place.cr_sp[i]);
+  const free = free_around(game, level, place.cr_x[i], place.cr_y[i]);
+  const tile = free < 0 ? place.cr_y[i] * TILE_KEY + place.cr_x[i] : free;
+  const x = tile % TILE_KEY;
+  const y = (tile / TILE_KEY) | 0;
+  if (tuft_at(place.piece, x, y) < 0) piece_tuft_add(place.piece, place.fruit, x, y);
+  roster_shed(game.roster, roster_index(game.roster, place.cr_id[i]), game.exp_n);
+  moment_count_shed(game.moment);
+}
+
+// A full, shaken or glowing creature has its moment: a settler that glows has settled, it sheds if it may, and it is idle, dry and no
+// longer settling again. Returns 1 when the state took the action.
+export function moment_finish(game, level, i) {
+  const place = game_here(game);
+  const state = place.cr_st[i];
+  if (state !== ST_FULL && state !== ST_SHAKE && state !== ST_GLOW) return 0;
+  if (state === ST_GLOW && SP_SETTLE[place.cr_sp[i]] !== 0) moment_award(game, i, MOMENT_ACT_SETTLE);
+  if (moment_shed_allowed(game, level, i) === 1) moment_shed(game, level, i);
+  game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
+  game_cr_wet(game, i, 0);
+  game_cr_calm(game, i, 0);
+  game_cr_warm(game, i, 0);
+  return 1;
+}

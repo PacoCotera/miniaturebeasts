@@ -1,0 +1,77 @@
+// Unit tests of the day's light on the picture. Run: node --test src/render/light.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { lamp_hit, light_new, light_set, light_hero } from './light.mjs';
+import { walkart_load } from '../store/walkart.mjs';
+import { light_load } from '../store/light.mjs';
+import { PACK_OK } from '../store/pack.mjs';
+import { LAMP_R, LAMP_BAND, LEVEL_CLEAR, LEVEL_NIGHT, LEVEL_DUSK } from '../data/day.mjs';
+import { BAYER4 } from '../data/walk.mjs';
+
+const pack = (name) => Uint8Array.from(readFileSync(new URL('../../baked/pack/' + name + '.pack', import.meta.url)));
+
+// The reference's lampHit (exploration/src/render/edge.mjs), in floating point.
+function reference_lamp_hit(px, py, e) {
+  const dx = px + 0.5 - e.cx;
+  const dy = py + 0.5 - e.cy;
+  const d2 = dx * dx + dy * dy;
+  const r0 = e.r - e.band;
+  return d2 > r0 * r0 && BAYER4[(py & 3) * 4 + (px & 3)] < Math.min(1, (Math.sqrt(d2) - r0) / e.band) * 10;
+}
+
+test('the lamp in whole numbers is the reference\'s lampHit for every pixel round the lamp', () => {
+  const e = { cx: 1000 + 24, cy: 1300 + 24, r: LAMP_R, band: LAMP_BAND };
+  let hits = 0;
+  for (let py = e.cy - 230; py <= e.cy + 230; py++) {
+    for (let px = e.cx - 230; px <= e.cx + 230; px++) {
+      const want = reference_lamp_hit(px, py, e);
+      if (want) hits += 1;
+      assert.equal(lamp_hit(px, py, e.cx, e.cy) === 1, want, `pixel ${px}, ${py}`);
+    }
+  }
+  assert.ok(hits > 10000);
+});
+
+test('the levels pick the tables: nothing by day, the night\'s and the dusk\'s otherwise, and the lamp only at night', () => {
+  const loaded = light_load(pack('light'));
+  assert.equal(loaded.err, PACK_OK);
+  const L = light_new(loaded.tables);
+  light_set(L, LEVEL_CLEAR);
+  assert.equal(L.ground, null);
+  assert.equal(L.lamp, 0);
+  assert.equal(L.dots, 1);
+  light_set(L, LEVEL_DUSK);
+  assert.equal(L.ground, loaded.tables.dusk_lit);
+  assert.equal(L.dots, 0);
+  assert.equal(L.lamp, 0);
+  light_set(L, LEVEL_NIGHT);
+  assert.equal(L.ground, loaded.tables.night);
+  assert.equal(L.crown, loaded.tables.dark2);
+  assert.equal(L.lamp, 1);
+  for (let c = 1; c < 256; c++) assert.equal(L.veil[c], loaded.tables.dark[loaded.tables.night[c]]);
+  assert.equal(loaded.tables.night[0], 0);
+  assert.equal(loaded.tables.dusk[0], 0);
+});
+
+test('the explorer at dusk goes through the dark table by the nearest colour of the page\'s palette, as the reference draws him: a darker orange for his body, the outline brown for his edge, a grey face', () => {
+  const walk = walkart_load(pack('walk'));
+  assert.equal(walk.err, PACK_OK);
+  const pal = walk.art.palette;
+  const hex = (n) => ((pal[n * 3] << 16) | (pal[n * 3 + 1] << 8) | pal[n * 3 + 2]).toString(16).padStart(6, '0');
+  const L = light_new(light_load(pack('light')).tables);
+  light_set(L, LEVEL_CLEAR);
+  assert.equal(light_hero(L, pal), null);
+  light_set(L, LEVEL_DUSK);
+  const t = light_hero(L, pal);
+  assert.equal(light_hero(L, pal), t);
+  // numbers of the pawn's files: body f2671b, its edge a6420c, the dark 4b3023, the face ffd4bf, and the face's colours the page lacked (254, 255)
+  assert.equal(hex(t[39]), 'a6420c');
+  assert.equal(hex(t[38]), '4b3023');
+  assert.equal(hex(t[13]), '242626');
+  assert.equal(hex(t[37]), 'a29686');
+  assert.equal(hex(t[255]), 'a29686');
+  assert.equal(hex(t[254]), '8e7c73');
+  light_set(L, LEVEL_NIGHT);
+  assert.equal(light_hero(L, pal), t);
+});

@@ -1,0 +1,105 @@
+{
+ "peak": 120340,
+ "wasm_bytes": 16777216,
+ "screens": {
+  "the boot, up to the first screen": {
+   "used": 116664,
+   "peak": 120340,
+   "rise": 120340,
+   "n": 1
+  },
+  "the map": {
+   "used": 116668,
+   "peak": 120340,
+   "rise": 0,
+   "n": 1
+  },
+  "the walk": {
+   "used": 117308,
+   "peak": 120340,
+   "rise": 0,
+   "n": 49
+  },
+  "look around (a Call held)": {
+   "used": 116724,
+   "peak": 120340,
+   "rise": 0,
+   "n": 1
+  },
+  "the menu": {
+   "used": 117296,
+   "peak": 120340,
+   "rise": 0,
+   "n": 21
+  },
+  "the Log": {
+   "used": 116776,
+   "peak": 120340,
+   "rise": 0,
+   "n": 1
+  },
+  "the Case": {
+   "used": 116884,
+   "peak": 120340,
+   "rise": 0,
+   "n": 1
+  },
+  "the Probe or her page": {
+   "used": 117292,
+   "peak": 120340,
+   "rise": 0,
+   "n": 1
+  },
+  "a card (dusk, night, dawn)": {
+   "used": 117296,
+   "peak": 120340,
+   "rise": 0,
+   "n": 3
+  },
+  "the end's tally": {
+   "used": 117284,
+   "peak": 120340,
+   "rise": 0,
+   "n": 4
+  },
+  "the end's Case": {
+   "used": 118004,
+   "peak": 120340,
+   "rise": 0,
+   "n": 1
+  },
+  "the sealed expedition (the end)": {
+   "used": 117532,
+   "peak": 120340,
+   "rise": 0,
+   "n": 1
+  },
+  "the start": {
+   "used": 117528,
+   "peak": 120340,
+   "rise": 0,
+   "n": 1
+  },
+  "the failure screen: a save of a newer page": {
+   "used": 9316,
+   "peak": 10000,
+   "rise": 10000,
+   "n": 1
+  },
+  "the failure screen: a save that does not read": {
+   "used": 9372,
+   "peak": 10056,
+   "rise": 10056,
+   "n": 1
+  },
+  "the failure screen: a file that does not come": {
+   "used": 9332,
+   "peak": 10016,
+   "rise": 10016,
+   "n": 1
+  }
+ },
+ "not_reached": [],
+ "reached": 15,
+ "of": 15
+}

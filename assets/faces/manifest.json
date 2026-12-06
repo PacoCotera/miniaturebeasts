@@ -1,0 +1,31 @@
+{ "format": 1, "pack": "faces", "sources": [
+{"name":"faces/sketch_loika_48px","file":"sketch_loika_48px.png","sha256":"9c1add31646df2e37f4bfed5fdf69b01fded9056338bb2b3973e5fc1420a3562","origin":"game","path":"prototypes/exploration/art/ui/log-sketch-loika-48.png","made":"painted","desk":"art","sign":"0a2463371d","licence":"ours"}
+],
+"entries": [
+{"entry":0,"name":"faces/day_dawn_14px","kind":"picture","w":14,"h":14,"dx":0,"dy":0,"from":"daystrip/day_dawn","colours":"own"},
+{"entry":1,"name":"faces/day_dawn_14px_colours","kind":"table","from":"daystrip/day_dawn","colours":"own"},
+{"entry":2,"name":"faces/day_dawn_28px","kind":"picture","w":28,"h":28,"dx":0,"dy":0,"from":"daystrip/day_dawn","colours":"own","scale":2},
+{"entry":3,"name":"faces/day_dawn_28px_colours","kind":"table","from":"daystrip/day_dawn","colours":"own","scale":2},
+{"entry":4,"name":"faces/day_morning_14px","kind":"picture","w":14,"h":14,"dx":0,"dy":0,"from":"daystrip/day_morning","colours":"own"},
+{"entry":5,"name":"faces/day_morning_14px_colours","kind":"table","from":"daystrip/day_morning","colours":"own"},
+{"entry":6,"name":"faces/day_morning_28px","kind":"picture","w":28,"h":28,"dx":0,"dy":0,"from":"daystrip/day_morning","colours":"own","scale":2},
+{"entry":7,"name":"faces/day_morning_28px_colours","kind":"table","from":"daystrip/day_morning","colours":"own","scale":2},
+{"entry":8,"name":"faces/day_midday_14px","kind":"picture","w":14,"h":14,"dx":0,"dy":0,"from":"daystrip/day_midday","colours":"own"},
+{"entry":9,"name":"faces/day_midday_14px_colours","kind":"table","from":"daystrip/day_midday","colours":"own"},
+{"entry":10,"name":"faces/day_midday_28px","kind":"picture","w":28,"h":28,"dx":0,"dy":0,"from":"daystrip/day_midday","colours":"own","scale":2},
+{"entry":11,"name":"faces/day_midday_28px_colours","kind":"table","from":"daystrip/day_midday","colours":"own","scale":2},
+{"entry":12,"name":"faces/day_afternoon_14px","kind":"picture","w":14,"h":14,"dx":0,"dy":0,"from":"daystrip/day_afternoon","colours":"own"},
+{"entry":13,"name":"faces/day_afternoon_14px_colours","kind":"table","from":"daystrip/day_afternoon","colours":"own"},
+{"entry":14,"name":"faces/day_afternoon_28px","kind":"picture","w":28,"h":28,"dx":0,"dy":0,"from":"daystrip/day_afternoon","colours":"own","scale":2},
+{"entry":15,"name":"faces/day_afternoon_28px_colours","kind":"table","from":"daystrip/day_afternoon","colours":"own","scale":2},
+{"entry":16,"name":"faces/day_dusk_14px","kind":"picture","w":14,"h":14,"dx":0,"dy":0,"from":"daystrip/day_dusk","colours":"own"},
+{"entry":17,"name":"faces/day_dusk_14px_colours","kind":"table","from":"daystrip/day_dusk","colours":"own"},
+{"entry":18,"name":"faces/day_dusk_28px","kind":"picture","w":28,"h":28,"dx":0,"dy":0,"from":"daystrip/day_dusk","colours":"own","scale":2},
+{"entry":19,"name":"faces/day_dusk_28px_colours","kind":"table","from":"daystrip/day_dusk","colours":"own","scale":2},
+{"entry":20,"name":"faces/day_night_14px","kind":"picture","w":14,"h":14,"dx":0,"dy":0,"from":"daystrip/day_night","colours":"own"},
+{"entry":21,"name":"faces/day_night_14px_colours","kind":"table","from":"daystrip/day_night","colours":"own"},
+{"entry":22,"name":"faces/day_night_28px","kind":"picture","w":28,"h":28,"dx":0,"dy":0,"from":"daystrip/day_night","colours":"own","scale":2},
+{"entry":23,"name":"faces/day_night_28px_colours","kind":"table","from":"daystrip/day_night","colours":"own","scale":2},
+{"entry":24,"name":"faces/sketch_loika_48px","kind":"picture","w":48,"h":48,"dx":0,"dy":0,"from":"faces/sketch_loika_48px","colours":"own"},
+{"entry":25,"name":"faces/sketch_loika_48px_colours","kind":"table","from":"faces/sketch_loika_48px","colours":"own"}
+] }

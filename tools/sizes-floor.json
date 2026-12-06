@@ -1,0 +1,151 @@
+{
+ "src": {
+  "long_lines": 58,
+  "params_over_5": 213,
+  "comment_stale_names": 26,
+  "comment_wrap_stumps": 0,
+  "history_not_yet": 0,
+  "history_step_tags": 0,
+  "history_job_names": 0,
+  "history_kept_for": 0,
+  "history_later_step": 0,
+  "one_letter_names": {
+   "convert": 0,
+   "data": 17,
+   "input": 0,
+   "land": 5835,
+   "lvgl": 0,
+   "main": 0,
+   "platform": 0,
+   "render": 0,
+   "rules": 0,
+   "sound": 0,
+   "state": 0,
+   "store": 0,
+   "ui": 0
+  },
+  "one_letter_fields": {
+   "data": 0,
+   "input": 0,
+   "land": 294,
+   "lvgl": 0,
+   "main": 0,
+   "render": 0,
+   "rules": 0,
+   "sound": 0,
+   "state": 0,
+   "store": 0,
+   "ui": 0
+  },
+  "one_letter_exports": {
+   "data": 0,
+   "input": 0,
+   "land": 4,
+   "lvgl": 0,
+   "main": 0,
+   "render": 0,
+   "rules": 0,
+   "sound": 0,
+   "state": 0,
+   "store": 0,
+   "ui": 0
+  },
+  "complexity": {
+   "count": 0,
+   "offenders": []
+  },
+  "long_functions": {
+   "count": 0,
+   "offenders": []
+  },
+  "long_files": {
+   "count": 0,
+   "offenders": []
+  }
+ },
+ "tools": {
+  "long_lines": 1,
+  "params_over_5": 19,
+  "comment_stale_names": 2,
+  "comment_wrap_stumps": 0,
+  "history_not_yet": 0,
+  "history_step_tags": 0,
+  "history_job_names": 0,
+  "history_kept_for": 0,
+  "history_later_step": 0,
+  "one_letter_names": {
+   "tools": 5
+  },
+  "one_letter_fields": {
+   "tools": 257
+  },
+  "one_letter_exports": {
+   "tools": 0
+  },
+  "complexity": {
+   "count": 52,
+   "offenders": [
+    "budget-scan.mjs blank",
+    "budget-scan.mjs structure",
+    "check-imports.mjs main",
+    "check-maint.mjs report",
+    "check-maint.mjs unit_measure",
+    "check-station-pair.mjs report",
+    "check-structure.mjs loosened",
+    "check-structure.mjs main",
+    "land/bounds-hook.mjs unwrapped",
+    "land/check-bake.mjs deep_diff",
+    "land/check-decor.mjs decals_diff",
+    "land/check-decor.mjs hollow_diff",
+    "land/check-decor.mjs tile_diff",
+    "land/check-hold-1-lm.mjs entry_diff",
+    "land/check-hold-1-plan.mjs plan_diff",
+    "land/check-hold-2-rec.mjs port_hold_record",
+    "land/check-hold-2-starts.mjs hosts_diff",
+    "land/check-ir-run.mjs cells_pick",
+    "land/check-layout.mjs cells_of",
+    "land/check-layout.mjs main",
+    "land/check-levels-1-field.mjs cell_diff",
+    "land/check-levels-1-field.mjs cells_of",
+    "land/check-levels-1.mjs main",
+    "land/check-levels-2-cells.mjs wayups_check",
+    "land/check-levels-2-pipe.mjs pipe_compare",
+    "land/check-levels-2-pipe.mjs stage_pipeline",
+    "land/check-levels-2-stages.mjs field_stage",
+    "land/check-levels-2-stages.mjs nobank_stage",
+    "land/check-levels-2-stages.mjs parts_stage",
+    "land/check-levels-2.mjs main",
+    "land/check-num.mjs check_heap",
+    "land/check-realm-1.mjs shape_check",
+    "land/check-realm-2.mjs diff_realm",
+    "land/check-region.mjs edge_cells",
+    "land/check-terrain-1-ctx.mjs check_banks",
+    "land/check-terrain-1-ctx.mjs check_bridges",
+    "land/check-terrain-1-ctx.mjs check_coast",
+    "land/check-terrain-1-ctx.mjs check_lists",
+    "land/check-terrain-1-ctx.mjs check_ports",
+    "land/check-terrain-1-ctx.mjs check_stairs",
+    "land/check-terrain-1-streams.mjs build_cells",
+    "land/check-terrain-1-streams.mjs check_piece",
+    "land/check-terrain-1-streams.mjs replay_draw",
+    "land/check-terrain-2-cells.mjs class_lists",
+    "land/check-terrain-3-cell.mjs check_cell",
+    "land/ref.mjs diff_record",
+    "land/rules-read.mjs rules_read",
+    "rename-locals.mjs main",
+    "rename-locals.mjs refusal",
+    "save-pack-test.mjs independent",
+    "src-parse.mjs child_nodes",
+    "station-face/face.mjs createFace"
+   ]
+  },
+  "long_functions": {
+   "count": 0,
+   "offenders": []
+  },
+  "long_files": {
+   "count": 0,
+   "offenders": []
+  }
+ }
+}

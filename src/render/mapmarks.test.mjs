@@ -1,0 +1,313 @@
+// Tests of the map's marks on the small land of render/map-fixture.test.mjs: each mark on its pixel at each size that shows it, a
+// landmark's "?" turned to its found piece when its tile is lifted, a gate only on a learned side, a hidden pod not drawn, and a row's
+// sizes obeyed.
+// Each of the pieces is a solid square of its own colour, so a pixel says which piece stands there.
+// Run: node --test src/render/mapmarks.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { land_make, FLAG, FLAG_TILE, LM_CELL, LM_TILE } from './map-fixture.test.mjs';
+import { mapmarks_draw } from './mapmarks.mjs';
+import { game_new, game_trod_put, game_sweep_put } from '../state/game.mjs';
+import { her_seen_put } from '../state/her.mjs';
+import { dock_known_add } from '../state/dock.mjs';
+import { stones_new } from '../state/stones.mjs';
+import { podw_put, podw_set_buried } from '../state/hold.mjs';
+import { VIEW_W, VIEW_H } from '../data/walk.mjs';
+import {
+  MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SIZE_CLOSE, MAPPIECES, MAPPIECE_FLAG_20, MAPPIECE_LANDMARK_Q_20, MAPPIECE_LANDMARK_Q_40,
+  MAPPIECE_LANDMARK_FOUND_20, MAPPIECE_LANDMARK_FOUND_40, MAPPIECE_GATE_20, MAPPIECE_GATE_40, MAPPIECE_POD_20, MAPPIECE_SKULL_20,
+  MAPMARK_ROWS, MAPMARK_SKULL, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_LOIKA_SEEN_20, MAPPIECE_LOIKA_SEEN_40, MAPPIECE_TRACKS_20,
+  MAPPIECE_TRODDEN_20, MAPPIECE_TRODDEN_40, MAP_SHOW, LAYER_MIBIS, LAYER_FINDS, LAYER_TRAIL, MAPPIECE_BEAT_20, MAPPIECE_BOLT_20,
+  MAPPIECE_BEAT_40, MAPPIECE_BOLT_40, SWEEP_ALL, SWEEP_BOLT,
+} from '../data/map.mjs';
+import { strike_skull_set } from '../state/strike.mjs';
+
+// each piece's side, by code: the first sixteen, then 20 for those no test here draws, then the beat and the charge at 20 and 40
+const SIDE_SIZE = [20, 20, 40, 20, 40, 20, 40, 20, 20, 20, 20, 20, 40, 20, 20, 40, ...new Array(31).fill(20), 20, 40, 20, 40];
+const colour_of = (piece) => 100 + piece;                            // a piece's pixels are all this colour
+const mapart = {
+  widths: Int32Array.from(SIDE_SIZE), heights: Int32Array.from(SIDE_SIZE),
+  pixels: Array.from({ length: MAPPIECES }, (_, piece) => new Uint16Array(SIDE_SIZE[piece] ** 2).fill(colour_of(piece))),
+};
+const loaded = { map: land_make(), mapart };
+
+const SCALE = { [MAP_SIZE_REACH]: 3, [MAP_SIZE_WHOLE]: 1, [MAP_SIZE_CLOSE]: 8 };
+const LEFT = 20, TOP = 20;                                            // the window's corner: the flag's place, the landmark's beside it
+
+// A game that has seen nothing, with the manifest's sides (all open) in its world.
+function game_make() {
+  const game = game_new();
+  game.start_cell = FLAG;
+  game.world = { stones: stones_new() };
+  return game;
+}
+
+function draw(game, size, layers = MAP_SHOW[0]) {
+  const view = new Uint8Array(VIEW_W * VIEW_H);
+  const win = { x: LEFT, y: TOP, scale: SCALE[size], col: FLAG % 16, row: (FLAG / 16) | 0, cols: 2, rows: 1 };
+  mapmarks_draw(view, loaded, game, win, { size, layers });
+  return view;
+}
+
+const place_width = (size) => 24 * SCALE[size];
+const place_height = (size) => 28 * SCALE[size];
+// The pixel at (x, y) of the view; the middle of a mark is where its piece's middle stands.
+const at = (view, x, y) => view[y * VIEW_W + x];
+// The middle of tile (tx, ty) of the first place (0) or the second (1) of the window.
+const tile_middle = (size, place, tx, ty) => [
+  LEFT + place * place_width(size) + tx * SCALE[size] + (SCALE[size] >> 1), TOP + ty * SCALE[size] + (SCALE[size] >> 1),
+];
+const lift = (game, cell, tx, ty) => { game.place[cell].seen[ty] |= 1 << tx; };
+const count = (view, colour) => view.reduce((total, pixel) => total + (pixel === colour ? 1 : 0), 0);
+
+test('the flag stands on its tile at the reach and the whole land, and is not drawn at the close size (it has no piece at 40 px)', () => {
+  const game = game_make();
+  for (const size of [MAP_SIZE_REACH, MAP_SIZE_WHOLE]) {
+    const view = draw(game, size);
+    const [x, y] = tile_middle(size, 0, FLAG_TILE[0], FLAG_TILE[1]);
+    assert.equal(at(view, x, y), colour_of(MAPPIECE_FLAG_20), 'size ' + size);
+    assert.equal(at(view, x - 10, y - 10), colour_of(MAPPIECE_FLAG_20), 'the piece reaches ten pixels up and left of its middle');
+    assert.equal(at(view, x + 10, y), 0, 'and not past its 20 px');
+  }
+  assert.equal(count(draw(game, MAP_SIZE_CLOSE), colour_of(MAPPIECE_FLAG_20)), 0);
+});
+
+test('a landmark not found is the "?" piece on its tile at all three sizes, 20 px on the map and 40 px at the close size', () => {
+  const game = game_make();
+  for (const [size, piece] of [
+    [MAP_SIZE_REACH, MAPPIECE_LANDMARK_Q_20], [MAP_SIZE_WHOLE, MAPPIECE_LANDMARK_Q_20], [MAP_SIZE_CLOSE, MAPPIECE_LANDMARK_Q_40],
+  ]) {
+    const view = draw(game, size);
+    const [x, y] = tile_middle(size, 1, LM_TILE[0], LM_TILE[1]);
+    assert.equal(at(view, x, y), colour_of(piece), 'size ' + size);
+    assert.equal(count(view, colour_of(piece)), SIDE_SIZE[piece] ** 2, 'one piece, whole');
+  }
+});
+
+test('the "?" turns to the found piece when the landmark\'s tile is lifted, and not when another tile of its place is', () => {
+  const game = game_make();
+  lift(game, LM_CELL, LM_TILE[0] + 1, LM_TILE[1]);
+  assert.equal(count(draw(game, MAP_SIZE_REACH), colour_of(MAPPIECE_LANDMARK_Q_20)), 400, 'a tile beside it is not it');
+  lift(game, LM_CELL, LM_TILE[0], LM_TILE[1]);
+  for (const [size, piece, gone] of [
+    [MAP_SIZE_REACH, MAPPIECE_LANDMARK_FOUND_20, MAPPIECE_LANDMARK_Q_20],
+    [MAP_SIZE_WHOLE, MAPPIECE_LANDMARK_FOUND_20, MAPPIECE_LANDMARK_Q_20],
+    [MAP_SIZE_CLOSE, MAPPIECE_LANDMARK_FOUND_40, MAPPIECE_LANDMARK_Q_40],
+  ]) {
+    const view = draw(game, size);
+    const [x, y] = tile_middle(size, 1, LM_TILE[0], LM_TILE[1]);
+    assert.equal(at(view, x, y), colour_of(piece), 'size ' + size);
+    assert.equal(count(view, colour_of(gone)), 0);
+  }
+});
+
+test('a place he has walked in has its landmark found, whatever is lifted', () => {
+  const game = game_make();
+  game.place[LM_CELL].entered = 1;
+  const [x, y] = tile_middle(MAP_SIZE_REACH, 1, LM_TILE[0], LM_TILE[1]);
+  assert.equal(at(draw(game, MAP_SIZE_REACH), x, y), colour_of(MAPPIECE_LANDMARK_FOUND_20));
+});
+
+test('a gate stands on the middle of its side only once a tile along that side is lifted and the side\'s code is a gate\'s', () => {
+  const game = game_make();
+  const east = 3;
+  game.world.stones.sides[FLAG * 4 + east] = 8;                       // an earth bank on the east side
+  const gate = (size) => count(draw(game, size), colour_of(size === MAP_SIZE_CLOSE ? MAPPIECE_GATE_40 : MAPPIECE_GATE_20));
+  assert.equal(gate(MAP_SIZE_REACH), 0, 'nothing lifted along the side');
+  lift(game, FLAG, 12, 14);
+  assert.equal(gate(MAP_SIZE_REACH), 0, 'a tile in the middle of the place is not along the side');
+  lift(game, FLAG, 23, 3);
+  const view = draw(game, MAP_SIZE_REACH);
+  const x = LEFT + place_width(MAP_SIZE_REACH);
+  const y = TOP + (place_height(MAP_SIZE_REACH) >> 1);
+  assert.equal(at(view, x, y), colour_of(MAPPIECE_GATE_20), 'the middle of the east side');
+  assert.equal(gate(MAP_SIZE_REACH), 400);
+  assert.equal(gate(MAP_SIZE_CLOSE), 1600, 'the 40 px piece at the close size');
+  assert.equal(gate(MAP_SIZE_WHOLE), 0, 'no gate at the whole land: its row does not name that size');
+  game.world.stones.sides[FLAG * 4 + east] = 5;                       // fast water: a closed side, not a gate
+  assert.equal(gate(MAP_SIZE_REACH), 0);
+});
+
+test('a pod stands on its tile at the reach when it is in sight and lifted; a hidden pod is not drawn; no other size draws it', () => {
+  const game = game_make();
+  const pods = game.place[FLAG].pod;
+  podw_put(pods, 4, 5, 0, 0);
+  podw_put(pods, 9, 9, 0, 0);
+  podw_set_buried(pods, 1, 1, 0);                                     // the second lies hidden
+  const pod = (size) => count(draw(game, size), colour_of(MAPPIECE_POD_20));
+  assert.equal(pod(MAP_SIZE_REACH), 0, 'nothing lifted');
+  lift(game, FLAG, 4, 5);
+  lift(game, FLAG, 9, 9);
+  const view = draw(game, MAP_SIZE_REACH);
+  const [x, y] = tile_middle(MAP_SIZE_REACH, 0, 4, 5);
+  assert.equal(at(view, x, y), colour_of(MAPPIECE_POD_20));
+  assert.equal(pod(MAP_SIZE_REACH), 400, 'one piece: the hidden pod makes none');
+  assert.equal(pod(MAP_SIZE_WHOLE), 0);
+  assert.equal(pod(MAP_SIZE_CLOSE), 0);
+});
+
+test('the skull stands in the place\'s mark row, MAPROW_INSET in from its bottom left, where the cell holds one; not at the close', () => {
+  const game = game_make();
+  const skull = colour_of(MAPPIECE_SKULL_20);
+  assert.equal(count(draw(game, MAP_SIZE_REACH), skull), 0, 'no skull kept');
+  strike_skull_set(game.strike, FLAG);
+  for (const size of [MAP_SIZE_REACH, MAP_SIZE_WHOLE]) {
+    const view = draw(game, size);
+    const left = LEFT + MAPROW_INSET;
+    const top = TOP + place_height(size) - MAPROW_INSET - 20;
+    assert.equal(at(view, left + 19, top + 19), skull);
+  }
+  // at the whole land the flag's piece stands over the skull's corner (the table draws it later), so the edges are looked at on the reach
+  const reach = draw(game, MAP_SIZE_REACH);
+  const top = TOP + place_height(MAP_SIZE_REACH) - MAPROW_INSET - 20;
+  assert.equal(count(reach, skull), 400, 'one piece');
+  assert.equal(at(reach, LEFT + MAPROW_INSET, top), skull);
+  assert.equal(at(reach, LEFT + MAPROW_INSET - 1, top), 0);
+  assert.equal(at(reach, LEFT + MAPROW_INSET, top - 1), 0);
+  assert.equal(count(draw(game, MAP_SIZE_CLOSE), skull), 0, 'its row names no 40 px piece');
+});
+
+test('the skull is the first row stood in the mark row, and each place\'s row starts at its own corner', () => {
+  assert.equal(MAPMARK_ROWS[1].mark, MAPMARK_SKULL);
+  assert.equal(MAPMARK_ROWS[1].stand, MAPSTAND_ROW);
+  const game = game_make();
+  strike_skull_set(game.strike, FLAG);
+  strike_skull_set(game.strike, LM_CELL);
+  const view = draw(game, MAP_SIZE_REACH);
+  const top = TOP + place_height(MAP_SIZE_REACH) - MAPROW_INSET - 20;
+  assert.equal(at(view, LEFT + MAPROW_INSET, top), colour_of(MAPPIECE_SKULL_20));
+  assert.equal(at(view, LEFT + place_width(MAP_SIZE_REACH) + MAPROW_INSET, top), colour_of(MAPPIECE_SKULL_20));
+  assert.equal(at(view, LEFT + place_width(MAP_SIZE_REACH) + MAPROW_INSET - 1, top), 0);
+});
+
+test('the trodden line is a dot on each trodden tile that falls on the size\'s lattice, at all three sizes, and on no other', () => {
+  const game = game_make();
+  const dot = (size) => colour_of(size === MAP_SIZE_CLOSE ? MAPPIECE_TRODDEN_40 : MAPPIECE_TRODDEN_20);
+  game_trod_put(game, FLAG, 9, 23);   // land x + land y = 472 + 32: a multiple of 4, of 12 and of 3
+  game_trod_put(game, FLAG, 10, 23);  // 505: on no lattice
+  for (const size of [MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SIZE_CLOSE]) {
+    const view = draw(game, size, MAP_SHOW[3]);
+    const [x, y] = tile_middle(size, 0, 9, 23);
+    assert.equal(at(view, x, y), dot(size), 'size ' + size);
+    const side = size === MAP_SIZE_CLOSE ? 40 : 20;
+    assert.equal(count(view, dot(size)), side * side, 'one dot at size ' + size);
+  }
+});
+
+test('the dots keep one lattice across a place\'s shared side: a tile of the next place whose land sum is a multiple is a dot', () => {
+  const game = game_make();
+  game_trod_put(game, LM_CELL, 5, 27);   // land x 9 * 24 + 5, land y 10 * 28 + 27: 221 + 307 = 528, a multiple of 12
+  game_trod_put(game, LM_CELL, 6, 27);
+  const view = draw(game, MAP_SIZE_WHOLE, MAP_SHOW[3]);
+  const [x, y] = tile_middle(MAP_SIZE_WHOLE, 1, 5, 27);
+  assert.equal(at(view, x, y), colour_of(MAPPIECE_TRODDEN_20));
+  assert.equal(count(view, colour_of(MAPPIECE_TRODDEN_20)), 400);
+});
+
+test('a Loika seen today stands on her tile at the three sizes; an earlier day\'s has none of the piece', () => {
+  const game = game_make();
+  game.days = 7;
+  her_seen_put(game.her, 40, FLAG, 7, 6 * 256 + 5);
+  for (const [size, piece] of [
+    [MAP_SIZE_REACH, MAPPIECE_LOIKA_SEEN_20], [MAP_SIZE_WHOLE, MAPPIECE_LOIKA_SEEN_20], [MAP_SIZE_CLOSE, MAPPIECE_LOIKA_SEEN_40],
+  ]) {
+    const [x, y] = tile_middle(size, 0, 5, 6);
+    assert.equal(at(draw(game, size), x, y), colour_of(piece), 'size ' + size);
+  }
+  game.days = 8;
+  assert.equal(count(draw(game, MAP_SIZE_REACH), colour_of(MAPPIECE_LOIKA_SEEN_20)), 0, 'seen on an earlier day');
+  game.days = 7;
+  her_seen_put(game.her, 40, LM_CELL, 7, 6 * 256 + 5);
+  assert.equal(at(draw(game, MAP_SIZE_REACH), ...tile_middle(MAP_SIZE_REACH, 0, 5, 6)), 0, 'she was seen in the next place');
+});
+
+test('tracks stand in the mark row beside the skull, at the reach only, and only while the kinds are not known', () => {
+  const game = game_make();
+  const tracks = colour_of(MAPPIECE_TRACKS_20);
+  game_sweep_put(game, FLAG, 1 << 3, 0, 0);
+  strike_skull_set(game.strike, FLAG);
+  const top = TOP + place_height(MAP_SIZE_REACH) - MAPROW_INSET - 20;
+  const view = draw(game, MAP_SIZE_REACH);
+  assert.equal(at(view, LEFT + MAPROW_INSET + 20, top), tracks, 'the second piece of the row, after the skull');
+  assert.equal(count(view, tracks), 400);
+  assert.equal(count(draw(game, MAP_SIZE_WHOLE), tracks), 0);
+  assert.equal(count(draw(game, MAP_SIZE_CLOSE), tracks), 0);
+  dock_known_add(game.dock, 3);
+  assert.equal(count(draw(game, MAP_SIZE_REACH), tracks), 0, 'every kind is known');
+});
+
+test('a slow beat and a charged stone stand in the mark row after the skull, at the reach and close size, not the whole land', () => {
+  const game = game_make();
+  const beat = colour_of(MAPPIECE_BEAT_20);
+  const bolt = colour_of(MAPPIECE_BOLT_20);
+  game_sweep_put(game, FLAG, 1 << 3, SWEEP_ALL, 0);
+  strike_skull_set(game.strike, FLAG);
+  const top = TOP + place_height(MAP_SIZE_REACH) - MAPROW_INSET - 20;
+  const view = draw(game, MAP_SIZE_REACH);
+  assert.equal(at(view, LEFT + MAPROW_INSET + 20, top), beat, 'the beat after the skull, before the tracks');
+  assert.equal(at(view, LEFT + MAPROW_INSET + 60, top), bolt, 'the charge after the tracks');
+  assert.deepEqual([count(view, beat), count(view, bolt)], [400, 400]);
+  assert.deepEqual([count(draw(game, MAP_SIZE_WHOLE), beat), count(draw(game, MAP_SIZE_WHOLE), bolt)], [0, 0]);
+  const close = draw(game, MAP_SIZE_CLOSE);
+  assert.deepEqual([count(close, colour_of(MAPPIECE_BEAT_40)), count(close, colour_of(MAPPIECE_BOLT_40))], [1600, 1600]);
+});
+
+test('a beat or a charge read a turn ago is drawn through the set\'s fade table, and a charge of two turns ago not at all', () => {
+  const game = game_make();
+  const fade = new Uint8Array(256).map((_, colour) => 255 - colour);
+  const faded = { ...loaded, art: { creature_rows: [], creature_minis: [] }, set: { fade } };
+  const draw_faded = () => {
+    const view = new Uint8Array(VIEW_W * VIEW_H);
+    const win = { x: LEFT, y: TOP, scale: SCALE[MAP_SIZE_REACH], col: FLAG % 16, row: (FLAG / 16) | 0, cols: 2, rows: 1 };
+    mapmarks_draw(view, faded, game, win, { size: MAP_SIZE_REACH, layers: MAP_SHOW[0] });
+    return view;
+  };
+  game_sweep_put(game, FLAG, 0, SWEEP_BOLT, 5);
+  game.days = 5;
+  assert.equal(count(draw_faded(), colour_of(MAPPIECE_BOLT_20)), 400, 'this turn: its own colours');
+  game.days = 6;
+  assert.equal(count(draw_faded(), colour_of(MAPPIECE_BOLT_20)), 0);
+  assert.equal(count(draw_faded(), 255 - colour_of(MAPPIECE_BOLT_20)), 400, 'a turn ago: through the table');
+  game.days = 7;
+  assert.equal(count(draw_faded(), 255 - colour_of(MAPPIECE_BOLT_20)), 0, 'two turns ago');
+});
+
+test('the beat and the charge are finds: only the Finds state and All marks draw them', () => {
+  const game = game_make();
+  game_sweep_put(game, FLAG, 0, SWEEP_ALL, 0);
+  const drawn = (layers) => {
+    const view = draw(game, MAP_SIZE_REACH, layers);
+    return [MAPPIECE_BEAT_20, MAPPIECE_BOLT_20].map((piece) => count(view, colour_of(piece)) / 400);
+  };
+  assert.deepEqual(MAP_SHOW.map(drawn), [[1, 1], [0, 0], [1, 1], [0, 0], [0, 0]]);
+});
+
+test('every row of the marks\' table has a group that is 0 or one bit of the layers', () => {
+  const bits = [LAYER_MIBIS, LAYER_FINDS, LAYER_TRAIL];
+  for (const row of MAPMARK_ROWS) assert.ok(row.group === 0 || bits.includes(row.group), 'mark ' + row.mark);
+  assert.deepEqual(MAPMARK_ROWS.map((row) => row.group).filter((group) => group !== 0).sort(), [1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 4]);
+});
+
+test('a state draws no row of the groups it leaves off and every row of group 0, counted on a fixed record', () => {
+  const game = game_make();
+  game.days = 7;
+  game_sweep_put(game, FLAG, 1 << 3, 0, 7);
+  strike_skull_set(game.strike, FLAG);
+  podw_put(game.place[FLAG].pod, 20, 5, 0, 0);
+  lift(game, FLAG, 20, 5);
+  her_seen_put(game.her, 40, FLAG, 7, 23 * 256 + 20);
+  const marks = [MAPPIECE_FLAG_20, MAPPIECE_SKULL_20, MAPPIECE_TRACKS_20, MAPPIECE_POD_20, MAPPIECE_LOIKA_SEEN_20];
+  const drawn = (layers) => marks.map((piece) => count(draw(game, MAP_SIZE_REACH, layers), colour_of(piece)) / 400);
+  assert.deepEqual(drawn(MAP_SHOW[0]), [1, 1, 1, 1, 1], 'All marks');
+  assert.deepEqual(drawn(MAP_SHOW[1]), [1, 1, 1, 0, 1], 'Mibis: tracks and her, not the pod');
+  assert.deepEqual(drawn(MAP_SHOW[2]), [1, 1, 0, 1, 0], 'Finds: the pod only');
+  assert.deepEqual(drawn(MAP_SHOW[3]), [1, 1, 0, 0, 0], 'Trail: the flag and the skull stay, no Mibis or finds');
+  assert.deepEqual(drawn(MAP_SHOW[4]), [1, 1, 0, 0, 0], 'Land only: the flag and the skull stay');
+});
+
+test('the trodden line is drawn in the Trail state only', () => {
+  const game = game_make();
+  game_trod_put(game, LM_CELL, 5, 27);
+  const dots = (layers) => count(draw(game, MAP_SIZE_WHOLE, layers), colour_of(MAPPIECE_TRODDEN_20));
+  assert.deepEqual(MAP_SHOW.map(dots), [0, 0, 0, 400, 0]);
+});

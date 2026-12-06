@@ -1,0 +1,29 @@
+// What a test of a screen needs first: the fake LVGL (lvgl/lv-fake.mjs), the Companion's screen built on it, and the handle sets the pages
+// are built from. Every picture is the same handle: a test reads words and positions, never pictures.
+import { lv_fake_install } from '../lvgl/lv-fake.mjs';
+import { screen_build, band_minis_build } from './screen.mjs';
+
+const PICTURE = 3;
+const PIECES = 64;   // more than data/hud.mjs has pieces
+const PARTS = 6;
+
+export const hud_pieces = Array.from({ length: PIECES }, () => ({ dsc: PICTURE, width: 8, height: 8 }));
+export const part_pictures = Array.from({ length: PARTS }, () => PICTURE);
+export const page_art = {
+  one: part_pictures, two: part_pictures, sketch: PICTURE, day: hud_pieces, margin: part_pictures, her: hud_pieces[0], paw: hud_pieces[0],
+};
+
+// Binds the fake, builds the screen and returns the log of every lv_ call made after the build.
+export function screens_fixture() {
+  const log = lv_fake_install();
+  const day = { frame: PICTURE, overlay: PICTURE, strips: part_pictures };
+  screen_build(PICTURE, PICTURE, hud_pieces, day, PICTURE);
+  band_minis_build(hud_pieces);
+  log.length = 0;
+  return log;
+}
+
+// The texts the labels were given since the log's `from`-th call.
+export function said_since(log, from) {
+  return log.slice(from).filter((call) => call.name === 'label_set_text').map((call) => call.args[1]);
+}

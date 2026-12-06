@@ -1,0 +1,122 @@
+// The numbers of a named Loika's habit that plays (the reference's logic/habits.mjs and index.html habitDue / habitTick, commit
+// f901589). Plain numbers, each with a C twin.
+// A habit is its code in a creature's `cr_hab` (HAB_NONE when none plays); the tables of the habits' words and samples have a row for each.
+
+import { ITEM_WHISKER, ITEM_CLAW } from './hold.mjs';
+
+export const HAB_NONE = 0;
+export const HAB_SLEEP = 1;
+export const HAB_CALM = 2;
+export const HAB_SHAKE = 3;
+export const HAB_N = 4;
+
+// The tell is a few actions before the beats: 2, a wary one (wary of a half or more) waits one more, a steady one (drive under 1) is
+// slower to start by one. Doings are whole percent.
+export const TELL_BASE = 2;
+export const TELL_WARY_PLUS = 1;
+export const TELL_WARY_AT = 50;
+export const TELL_DRIVE_PLUS = 1;
+export const TELL_DRIVE_UNDER = 100;
+// Then four beats; after the fourth the habit has played.
+export const BEATS = 4;
+// The beat she turns on: the sleep habit's small circle turns her round on the first, the shake turns her to the water on the third.
+export const SLEEP_TURN_BEAT = 0;
+export const SHAKE_TURN_BEAT = 2;
+// The calm habit's beats: she turns to the wary one on the first beat, and on the last beat it comes a step closer when it stands
+// more than CALM_COME_APART tiles from her; the beats are counted from 0.
+export const CALM_TURN_BEAT = 0;
+export const CALM_COME_BEAT = 3;
+export const CALM_COME_APART = 1;
+// A tell is seen, and the veil lifted along the line between them, within this many tiles (the larger of the two distances).
+export const TELL_RANGE = 10;
+
+// The day's record of a habit for one Loika (the reference's S.day.hab['id:sleep']).
+export const DAY_NONE = 0;
+export const DAY_PLAYED = 1;
+export const DAY_LOST = 2;
+// an old save's 'missed' (the moment passed): no rule of the rewrite sets it, a save's is carried because it stops the habit for
+// the day as the reference's does
+export const DAY_MISSED = 3;
+
+// What her sleep card has learnt (the reference's S.habits[id].sleep.got), one bit each, in the order the card asks for them: her coat,
+// her face, where she goes at first light.
+export const GOT_COAT = 1;
+export const GOT_FACE = 2;
+export const GOT_PLACE = 4;
+export const WANT_COAT = 0;
+export const WANT_FACE = 1;
+export const WANT_PLACE = 2;
+export const WANT_KNOWN = 3;   // nothing left to learn
+// What a sleeper's note leaves besides the GOT_* bits it gives: one more bit of the same mask (rules/note.mjs note_sleeper).
+export const NOTE_KEEPSAKE = 8;
+
+// The priority a habit's lines are said at: the tell of one seen by the veil's line outranks a find's (4), else it and the lost line
+// are the Call's report's (2), a beat is the lowest (1).
+export const PRI_TOLD = 4;
+export const PRI_TELL = 2;
+export const PRI_LOST = 2;
+export const PRI_BEAT = 1;
+
+// Noting a habit (the reference's habits.mjs rangeOf, givesAt, sleeperGives, SAMPLE and index.html noteHabit :2290). A note is made at one
+// of three ranges: far is more than 5 tiles, mid 3 to 5, near 2 or closer.
+export const RANGE_FAR = 0;
+export const RANGE_MID = 1;
+export const RANGE_NEAR = 2;
+export const RANGE_N = 3;
+export const RANGE_FAR_OVER = 5;
+export const RANGE_MID_FROM = 3;
+
+// A creature's record of one habit is a byte of `night.hab_rec[id * HAB_N + habit]` (habit 0, HAB_NONE, is the plain sight): the GOT_*
+// bits above (what her notes gave), then these two. REC_NOTED: a range was noted (the reference's `ranges` not empty: the first note's
+// Data, her page's block). REC_KEPT: the keepsake of the habit was given (its id is made again from the seed, her id and the habit).
+export const REC_NOTED = 8;
+export const REC_KEPT = 16;
+
+// The day's notes of one creature (a byte of `night.noted[id]`, the reference's day keys sn:, st: and sight:): the bit of a
+// range noted of a sleeper (NOTED_SLEEPER + range), of a plain sight (NOTED_STILL + range), and the sighting paid its Data.
+// Cleared with the day's sleep record.
+export const NOTED_SLEEPER = 0;
+export const NOTED_STILL = 3;
+export const NOTED_SIGHT = 6;
+
+// The parts of a note's line packed in one number (MSG_HAB_NOTE's b), by the bit each starts at: what she does (HAB_*, 2 bits), asleep
+// at her bed (1), the range (RANGE_*, 2), what it gave (GOT_*, 3), the first note of the habit (1), the day's first sighting (1), she
+// is stirring (1), the keepsake's item (ITEM_*, 2: 0 none) and no room for it (1).
+export const NOTE_B_HAB = 0;
+export const NOTE_B_ASLEEP = 2;
+export const NOTE_B_RANGE = 3;
+export const NOTE_B_GIVES = 5;
+export const NOTE_B_FIRST = 8;
+export const NOTE_B_SIGHTING = 9;
+export const NOTE_B_STIRRED = 10;
+export const NOTE_B_ITEM = 11;
+export const NOTE_B_NO_ROOM = 13;
+export const NOTE_B_MADE = 14;   // always set: a note was made (every other part can be 0)
+
+// What a habit leaves when she is watched from near, by habit code (the reference's SAMPLE): the keepsake's item, 0 for none. A plain sight
+// gives the first of these she has not yet given; the shake habit gives none.
+export const HAB_SAMPLE = [0, ITEM_CLAW, ITEM_WHISKER, 0];
+
+// The calm window (the reference's logic/habits.mjs calmWindow and index.html habitWorld, habitVisit, edgeVisitor): a wary creature
+// is drawn toward a named Loika's haunt for CALM_SPAN light, in a part of the day she is not at her bed. The window opens
+// CALM_OPENS light into the part and shuts CALM_SHUTS before its end; a part shorter than CALM_PART_MIN holds none. The drawn one
+// has CALM_ARRIVE light more to come.
+export const CALM_OPENS = 2;
+export const CALM_SHUTS = 12;
+export const CALM_SPAN = 12;
+export const CALM_ARRIVE = 10;
+export const CALM_PART_MIN = 14;
+// The drawn one walks to within CALM_STAY tiles of her and stays; within CALM_CAME it has come (the day's record says so).
+export const CALM_STAY = 2;
+export const CALM_CAME = 4;
+export const CALM_FAR = 99;   // farther than any two tiles of a place are apart: the search for the nearest wary one starts here
+
+// What the day's record says of one Loika's calm window (a byte of `night.calm_win[id]`, the reference's day keys cw: and cwc:): CW_* is
+// how the window went, CW_CAME is set once the drawn one came within CALM_CAME tiles of her.
+export const CW_NONE = 0;     // no draw made yet
+export const CW_DRAWN = 1;    // a creature was drawn to her
+export const CW_BUSY = 2;     // there is a wary one in the place, but it was hiding, heard or in a habit of its own
+export const CW_ALONE = 3;    // no wary one in the place and none to come in from the next cell
+export const CW_OFF = 4;      // the drawn one's walk ended before its time: she bolted
+export const CW_STATE = 7;
+export const CW_CAME = 8;

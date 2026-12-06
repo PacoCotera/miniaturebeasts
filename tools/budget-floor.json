@@ -1,0 +1,473 @@
+{
+ "total": 2258127,
+ "rows": {
+  "a place's facts x 321": 584220,
+  "the cover picture": 240424,
+  "the view picture": 239400,
+  "render/scratch.mjs Uint8Array(VIEW_W * VIEW_H)": 239400,
+  "render/scratch.mjs Uint8Array(VIEW_W * VIEW_H) #2": 239400,
+  "the veil of the place in play": 137280,
+  "render/decals-small.mjs Uint8Array(FULL_MAX)": 131072,
+  "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
+  "the creatures' walking-distance fields, 40 at most": 53760,
+  "the game record, without its places": 51894,
+  "a level x 3": 32499,
+  "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600
+ },
+ "internal": 179151,
+ "raises": [
+  {
+   "before": 2496710,
+   "after": 2501934,
+   "rows": [
+    "the total: 2496710 -> 2501934",
+    "a place's facts x 321: 315864 -> 321000"
+   ],
+   "why": "weather part 3: one byte a stone in each place's piece record (struck, 16 x 321 = 5136 bytes) and the strikes in the save record",
+   "commit": "8a2b7d0"
+  },
+  {
+   "before": 2501934,
+   "after": 2504494,
+   "rows": [
+    "the total: 2501934 -> 2504494",
+    "the game record, without its places: 30275 -> 32835"
+   ],
+   "why": "each place keeps its own warned strike until he is back (the reference's live.strike): 8 bytes a cell, 320 cells = 2560 bytes in the game record",
+   "commit": "b9e2c6d"
+  },
+  {
+   "before": 2504494,
+   "after": 2504537,
+   "rows": [
+    "the total: 2504494 -> 2504537",
+    "the game record, without its places: 32835 -> 32878"
+   ],
+   "why": "rewrite-weather-dark-2: the dark Probe's record in the game: a skull bit per realm cell (41 bytes), the dark flag, the pods that fell and the three supplies lost (2 bytes more); the byte-per-cell form (323 bytes) was cut to a bit",
+   "commit": "de80073"
+  },
+  {
+   "before": 2504537,
+   "after": 2516733,
+   "rows": [
+    "the total: 2504537 -> 2516733",
+    "the internal rows: 159506 -> 160146",
+    "a place's facts x 321: 321000 -> 332556",
+    "the game record, without its places: 32878 -> 33518"
+   ],
+   "why": "rewrite-her-sleep-tell-1: a Loika's sleep habit in each place's creature record (three bytes a creature: the habit, its count and the length of her tell, 12 x 321 x 3 = 11556 bytes) and the day's sleep record and her sleep card's learnt bits in the game record (two bytes a Loika id, 640 bytes); the save's record carries the same",
+   "commit": "1dc88dd"
+  },
+  {
+   "before": 2516733,
+   "after": 2540741,
+   "rows": [
+    "the total: 2516733 -> 2540741",
+    "the internal rows: 160146 -> 161042",
+    "a place's facts x 321: 332556 -> 355668"
+   ],
+   "why": "rewrite-ease-record-1: her ease in the creature record: five fields a creature (cr_ease, cr_quiet, cr_crowd, cr_gone_key, cr_gone_rest, 6 bytes) x 12 creatures x 321 places = 23112 bytes in the places' facts (PSRAM), and one 896-byte scratch of the place's props for her hearing (internal)",
+   "commit": "d044769"
+  },
+  {
+   "before": 2540741,
+   "after": 2556726,
+   "rows": [
+    "the total: 2540741 -> 2556726",
+    "the internal rows: 161042 -> 167092"
+   ],
+   "why": "rewrite-map-1: the map's one-place buffer (6048 internal), the place drawer's two chunks and the map file tables (PSRAM) are now counted; the old rows missed arrays built in placepic_new",
+   "commit": "6bc60b9"
+  },
+  {
+   "before": 2556726,
+   "after": 2818258,
+   "rows": [
+    "the total: 2556726 -> 2818258",
+    "the internal rows: 167092 -> 168528"
+   ],
+   "why": "rewrite-gate-1: rows of rewrite-screens-pieces-1 that landed with no raise: render/decals-small.mjs Uint8Array(FULL_MAX) 131072 and render/peek.mjs Uint8Array(DECALS_SMALL_BYTES) 129024, two picture scratch buffers now named in IN_PSRAM like the peek's veil and the place drawer's pieces (PSRAM, 260096 bytes), and 1436 internal bytes (decals-small Float32Array(256) 1024 and small scratch rows); map-1's own raise (6048 + 9935 bytes) was true",
+   "commit": "66e4d53"
+  },
+  {
+   "before": 2818086,
+   "after": 2818214,
+   "rows": [
+    "the total: 2818086 -> 2818214",
+    "the internal rows: 168356 -> 168484",
+    "the game record, without its places: 33518 -> 33646"
+   ],
+   "why": "rewrite-save-carry-1 item 2: the game record holds g.once, 128 bytes of spent-flag codes (FOUND_MAX), architect-10 section 2",
+   "commit": "bbb1788"
+  },
+  {
+   "before": 2818214,
+   "after": 3058638,
+   "rows": [
+    "the total: 2818214 -> 3058638"
+   ],
+   "why": "rewrite-overlay-2: the cover picture, PSRAM (architect, rewrite-overlay-1b)",
+   "commit": "e70c5b9"
+  },
+  {
+   "before": 3058638,
+   "after": 3059566,
+   "rows": [
+    "the total: 3058638 -> 3059566",
+    "the internal rows: 168484 -> 169412"
+   ],
+   "why": "rewrite-save-pages-1: format 17 holds her last sighting in the game record: seen_cell and seen_turn, two Int16 arrays of 320 Loika ids (1280 bytes), less 352 bytes where the Log's and her met rows keep a land byte in place of a cell (320 + 32); the save record carries the same (architect-10 section 2: her rows)",
+   "commit": "126a50d"
+  },
+  {
+   "before": 3059566,
+   "after": 3113998,
+   "rows": [
+    "the total: 3059566 -> 3113998",
+    "the internal rows: 169412 -> 169892",
+    "a place's facts x 321: 355668 -> 409596",
+    "a level x 3: 57687 -> 57711"
+   ],
+   "why": "species-2: a creature's kind byte and sixteen creatures a place, not twelve: 4 more creatures of 42 bytes in each of 321 places (+53,928 in a place's facts x 321), 168 in the place in play, the kinds table of the dock link (320)",
+   "commit": "2f92c2f"
+  },
+  {
+   "before": 3113998,
+   "after": 3123594,
+   "rows": [
+    "the total: 3113998 -> 3123594",
+    "the internal rows: 169892 -> 177472",
+    "a level x 3: 57711 -> 59727"
+   ],
+   "why": "rewrite-read-prints-1 (the reference's own state, which the rewrite did not keep): where she keeps (her_keep_x/y/k, 3 x 1920 B), the Log's prints time (book_when 32 B), the day's prints read (24 rows), and the place's decal tiles (grid.decal_on, a byte a tile, for the print's mark): +9596 B total, +7580 B internal",
+   "commit": "f9e008f"
+  },
+  {
+   "before": 3087290,
+   "after": 2555720,
+   "rows": [
+    "the internal rows: 168396 -> 169050"
+   ],
+   "why": "map step 2, look around: the 672-byte array that sorts a place's tiles into the map's three answers (render/peek.mjs); the peek's 524,160-byte veil over nine places and the fog pieces are gone from PSRAM and the total falls",
+   "commit": "2d5c419"
+  },
+  {
+   "before": 2555720,
+   "after": 2562136,
+   "rows": [
+    "the total: 2555720 -> 2562136",
+    "the internal rows: 169050 -> 170330",
+    "a place's facts x 321: 409596 -> 414732",
+    "the game record, without its places: 40462 -> 41742"
+   ],
+   "why": "rewrite-habit-note-1, save format 20: cr_hab_notes 5,120 (a byte for each of 320 places at sixteen), night.noted 320, night.hab_rec 1,280 less the 320 of sleep_got that go: 6,416 bytes",
+   "commit": "876648b"
+  },
+  {
+   "before": 2562136,
+   "after": 2564728,
+   "rows": [
+    "the total: 2562136 -> 2564728",
+    "the internal rows: 170330 -> 172922"
+   ],
+   "why": "map step 2: the top bar's corner map (render/cornermap.mjs): its record 896 bytes (one place unpacked 672, the rows it drew, the answers' tables) and its 24 x 28 picture with a 256-entry palette 1696 bytes, both internal; the corner is redrawn only on a lift or a change of place",
+   "commit": "7a98d7e"
+  },
+  {
+   "before": 2564728,
+   "after": 2566426,
+   "rows": [
+    "the total: 2564728 -> 2566426",
+    "the internal rows: 172922 -> 173018"
+   ],
+   "why": "rewrite-map-3: map.bin format 2 adds the landmarks' kind, x, y tables and the names' starts to the reader's record (1,602 bytes of PSRAM tables), and the map's pack holds 7 more pieces (96 bytes internal)",
+   "commit": "23fdfa9"
+  },
+  {
+   "before": 2566426,
+   "after": 2567770,
+   "rows": [
+    "the total: 2566426 -> 2567770",
+    "the internal rows: 173018 -> 174362"
+   ],
+   "why": "rewrite-map-3t-1: the answers' record (render/mapanswer.mjs) keeps the 1 px picture of the place last asked, 24 x 28 = 672 bytes, in two of the records that hold it (the map's land and the top bar's corner map; the look-around's is counted in its own row): the told land is drawn from the picture, not from the survey blocks; the tile set's told entry replaces its veil entry, 0 bytes",
+   "commit": "5938f44"
+  },
+  {
+   "before": 2567770,
+   "after": 2568090,
+   "rows": [
+    "the total: 2567770 -> 2568090",
+    "the internal rows: 174362 -> 174682"
+   ],
+   "why": "map step 3W (rewrite-map-3w): the map's mark row counts the pieces already stood in each place, a byte a place (320 bytes): the skull stands in it, tracks and fruit come after",
+   "commit": "5bb1a35"
+  },
+  {
+   "before": 2562970,
+   "after": 2645182,
+   "rows": [
+    "the total: 2562970 -> 2645182",
+    "the internal rows: 174682 -> 174718",
+    "a place's facts x 321: 414732 -> 496908"
+   ],
+   "why": "rewrite-species-4-2 and species-5-1 (landed together by species-5-2), the others' record and the stir anchor in each place's facts (PSRAM, x 321 places): 4-2's per-creature record of the kinds with no routine (bold, ready, go, flight tiles left, fruit id, wet, the visit, edge-in) 71,904 bytes; 5-1's cr_stir, the tile a creature's small idle step keeps near (Int16 for each of sixteen creatures, not saved) 10,272 bytes; the total 2,562,970 to 2,645,182, internal 174,682 to 174,718 (the writers' own record)",
+   "commit": "86383ef"
+  },
+  {
+   "before": 2645182,
+   "after": 2645502,
+   "rows": [
+    "the total: 2645182 -> 2645502",
+    "the internal rows: 174718 -> 175038",
+    "the game record, without its places: 41742 -> 42062"
+   ],
+   "why": "species-6: g.moment holds what the creatures did this expedition (320 bytes, a byte a creature id: the acts done); the reference keeps it on the expedition",
+   "commit": "db53116"
+  },
+  {
+   "before": 2645502,
+   "after": 2687230,
+   "rows": [
+    "the total: 2645502 -> 2687230",
+    "the internal rows: 175038 -> 175678",
+    "a place's facts x 321: 496908 -> 537996",
+    "the game record, without its places: 42062 -> 42702"
+   ],
+   "why": "save format 22 (rewrite-domain-state-store-1): the map's five fields the architect sized in runs/rewrite-architect-16: seen_tile 640 bytes (internal), pl_tracks 1280, pl_tracks_turn 640, pl_seen_day 640, pl_fruit 320 and trod_rows 40960 (PSRAM, the places' facts); the place record carries the same fields, +41728 in all",
+   "commit": "ce45ff4"
+  },
+  {
+   "before": 2687230,
+   "after": 2692366,
+   "rows": [
+    "the total: 2687230 -> 2692366",
+    "a place's facts x 321: 537996 -> 543132"
+   ],
+   "why": "species-7: a creature's curl count (a byte for each of 16 creatures in each of the 321 places; the reference's c.curl) and the place's rain-shed mask; PSRAM place rows, not internal",
+   "commit": "732cf03"
+  },
+  {
+   "before": 2692366,
+   "after": 2699078,
+   "rows": [
+    "the total: 2692366 -> 2699078",
+    "a place's facts x 321: 543132 -> 553404"
+   ],
+   "why": "species-7 settle: the settle count and the warm count (one byte each a creature slot, 16 x 2 x 321 = 10272 bytes), the plan's cr_calm and cr_warm (architect-13 section on the other kinds' state); run-time, not saved",
+   "commit": "fb69586"
+  },
+  {
+   "before": 2699078,
+   "after": 2709350,
+   "rows": [
+    "the total: 2699078 -> 2709350",
+    "a place's facts x 321: 553404 -> 563676"
+   ],
+   "why": "creature ids widen from 16 to 32 bits (cr_id, 16 slots x 2 bytes x 321 places = 10272 bytes): the reference's visitor from the next cell has the id 1000000 + a realm id, and its random steps draw by that id; truncated to 16 bits the draws differed (9 replays, 555 differing presses)",
+   "commit": "63b1a83"
+  },
+  {
+   "before": 2709322,
+   "after": 2709642,
+   "rows": [
+    "the total: 2709322 -> 2709642",
+    "the internal rows: 172090 -> 172410",
+    "the game record, without its places: 42702 -> 43022"
+   ],
+   "why": "format 23: the day's record of the shake habit, night_shake, one byte for each Loika id (320 bytes, internal): the reference's S.day.hab['id:shake'], which the shake habit reads once a day",
+   "commit": "5f58a7f"
+  },
+  {
+   "before": 2709642,
+   "after": 2732258,
+   "rows": [
+    "the total: 2709642 -> 2732258",
+    "the internal rows: 172410 -> 174482",
+    "a place's facts x 321: 563676 -> 584220",
+    "the game record, without its places: 43022 -> 45070"
+   ],
+   "why": "format 24 adds pl_cr_visitor, lc_visitor and night_calm_win (the calm window's saved fields)",
+   "commit": "ede4e2f"
+  },
+  {
+   "before": 2727134,
+   "after": 2727326,
+   "rows": [
+    "the total: 2727134 -> 2727326",
+    "the internal rows: 169358 -> 169550"
+   ],
+   "why": "the print marks",
+   "commit": "cf74c818"
+  },
+  {
+   "before": 2727326,
+   "after": 2727358,
+   "rows": [
+    "the total: 2727326 -> 2727358",
+    "the internal rows: 169550 -> 169582"
+   ],
+   "why": "rwbug-pieces-parity-1: the status record holds the take marks (the bolt and glint of each stone, cup and mark in sight): 16 slots and 16 bit sets, 32 bytes; the lead's order bus ec5b99 draws them",
+   "commit": "9826ae24"
+  },
+  {
+   "before": 2727358,
+   "after": 2729278,
+   "rows": [
+    "the total: 2727358 -> 2729278",
+    "the internal rows: 169582 -> 171502"
+   ],
+   "why": "map step 4 (rewrite-map-4-1): the way to the target, three arrays of 320 Int16 (state/map-way.mjs back and queue, ui/map.mjs ask.way) = 1920 bytes internal",
+   "commit": "50e6cfbf"
+  },
+  {
+   "before": 2250478,
+   "after": 2250798,
+   "rows": [
+    "the total: 2250478 -> 2250798",
+    "the internal rows: 171502 -> 171822",
+    "the game record, without its places: 45070 -> 45390"
+   ],
+   "why": "rewrite-turn-stream-2: one byte a map cell for the trail he walked (320 bytes, weather.trail: bit 1 this expedition's, bit 2 kept by an earlier end of the day), which the turn's arrivals keep away from; the arrivals' own scratch is made for the night and let go",
+   "commit": "ce61b684"
+  },
+  {
+   "before": 2250798,
+   "after": 2250900,
+   "rows": [
+    "the total: 2250798 -> 2250900",
+    "the internal rows: 171822 -> 171924"
+   ],
+   "why": "rewrite-species9-words-1: the wait's snapshot of the creatures in sight (wait-creatures: id, x, y, kind, state, calm of up to 16 creatures, 112 bytes) replaces wait.mjs's own (id, x, y, 64 bytes); its groups (48 bytes) and parts (4 bytes) say what they did: +102 bytes",
+   "commit": "0e157a4a"
+  },
+  {
+   "before": 2250900,
+   "after": 2251860,
+   "rows": [
+    "the total: 2250900 -> 2251860",
+    "the internal rows: 171924 -> 172884",
+    "the game record, without its places: 45390 -> 46030"
+   ],
+   "why": "rewrite-map-layers-3: the place her haunts lie in (keep_cell, an Int16 for each of the 320 Loikas = 640 bytes in the game record) and the kinds seen in each place (kinds, one number a place in the place's record)",
+   "commit": "cd4e5231"
+  },
+  {
+   "before": 2251860,
+   "after": 2252180,
+   "rows": [
+    "the total: 2251860 -> 2252180",
+    "the internal rows: 172884 -> 173204",
+    "the game record, without its places: 46030 -> 46350"
+   ],
+   "why": "format 31: night_calmed, the day's record of the calm habit, one byte for each Loika id (320 bytes, internal): the reference's S.day.hab['id:calm'], which the calm habit reads once a day",
+   "commit": "412945a1"
+  },
+  {
+   "before": 2252180,
+   "after": 2252184,
+   "rows": [
+    "the total: 2252180 -> 2252184",
+    "the internal rows: 173204 -> 173208"
+   ],
+   "why": "format 32: wx_last_storm, where the last turn said the storm was (the reference's map.lastStorm), one Int32 in the weather record: 4 bytes, internal",
+   "commit": "df6627e0"
+  },
+  {
+   "before": 2252184,
+   "after": 2253464,
+   "rows": [
+    "the total: 2252184 -> 2253464",
+    "the internal rows: 173208 -> 174488",
+    "the game record, without its places: 46350 -> 47630"
+   ],
+   "why": "format 34 (rewrite-save-fields-1): the Loikas named have room for every id, met_id 16 -> 320 Int16 (+608 bytes: a save names up to 49 and the realm has 276 Loikas, so no name is ever cut), the pods waiting for their first visit 8 -> 64 rows of 12 bytes in the dock (+672: an old save holds 28), and one byte a place for whether it rained at his last action (rain_on, 321 bytes in a place's facts): the reference keeps all three without a limit",
+   "commit": "c0a3a2ea"
+  },
+  {
+   "before": 2253464,
+   "after": 2253467,
+   "rows": [
+    "the total: 2253464 -> 2253467",
+    "the internal rows: 174488 -> 174491"
+   ],
+   "why": "map weather (rewrite-map-weather-1): the effects record keeps when and where a strike landed on the map (strike_at, strike_cell) so the map can flash it for 380 ms; 3 bytes by the scan, nothing is saved",
+   "commit": "e4c95334"
+  },
+  {
+   "before": 2253467,
+   "after": 2255427,
+   "rows": [
+    "the total: 2253467 -> 2255427",
+    "the internal rows: 174491 -> 176451",
+    "the game record, without its places: 47630 -> 49590"
+   ],
+   "why": "rewrite-far-place-1: the far-place record (state/far.mjs), fp_ch 1,920 bytes and fp_cup 40 bytes in the game record and again in the save's record; the plan said 320 bytes (2 bits a baked stone), but a stone number repeats in every cell (0 to 8) and a charge has five states (none, 0, 1, 2, 3), so the record is a nibble a cell and number: 3,840 slots",
+   "commit": "23e5b9d0"
+  },
+  {
+   "before": 2255427,
+   "after": 2256067,
+   "rows": [
+    "the total: 2255427 -> 2256067",
+    "the internal rows: 176451 -> 177091",
+    "the game record, without its places: 49590 -> 50230"
+   ],
+   "why": "rewrite-minis-2: the tile a Loika was last seen on, kept when she leaves it (last_tile, an Int16 a Loika id, 320 x 2 = 640 bytes), and the Loika the goal follows (her.follow, a number in the game record); save format 36",
+   "commit": "17fb0182"
+  },
+  {
+   "before": 2256067,
+   "after": 2256387,
+   "rows": [
+    "the total: 2256067 -> 2256387",
+    "the internal rows: 177091 -> 177411",
+    "the game record, without its places: 50230 -> 50550"
+   ],
+   "why": "rewrite-coat-read-2: looks per Loika, 320 B (ID_MAX x 1 byte) in the game record: whether each named Loika shows the saddle, kept once asked as the reference's S.looks is (plan job 2, format 37)",
+   "commit": "1bba64ee"
+  },
+  {
+   "before": 2256387,
+   "after": 2256707,
+   "rows": [
+    "the total: 2256387 -> 2256707",
+    "the internal rows: 177411 -> 177731"
+   ],
+   "why": "rewrite-sweep-signs-2: pl_signs, one byte a place (320 bytes) in the save record: the sweep's slow beat and charged stone (save format 38)",
+   "commit": "2a56acee"
+  },
+  {
+   "before": 2256707,
+   "after": 2257027,
+   "rows": [
+    "the total: 2256707 -> 2257027",
+    "the internal rows: 177731 -> 178051",
+    "the game record, without its places: 50550 -> 50870"
+   ],
+   "why": "her bed seen (format 39): bed_seen, one byte for each of the 320 Loika ids of the realm (ID_MAX), in the game record's her state: the reference's pages[id].bed, which her page keeps as its 'her bed' row (rewrite-finish-resid-1)",
+   "commit": "11440ed6"
+  },
+  {
+   "before": 2257027,
+   "after": 2258051,
+   "rows": [
+    "the total: 2257027 -> 2258051",
+    "the internal rows: 178051 -> 179075",
+    "the game record, without its places: 50870 -> 51894"
+   ],
+   "why": "128 x 8 B far strike draws (cell, born, draw per place not held), rewrite-bare-bit-1, save format 40; the bare bit itself is baked flash data, not RAM",
+   "commit": "abea888a"
+  },
+  {
+   "before": 2258051,
+   "after": 2258127,
+   "rows": [
+    "the total: 2258051 -> 2258127",
+    "the internal rows: 179075 -> 179151"
+   ],
+   "why": "the take marks' list (rules/takemarks.mjs) keeps each mark's tile and room for the pods and tufts of the place (D5: their glints), 28 entries of 3 bytes where it held 16 of 2 (+52 bytes); the band's beat flashes on the map (U4): 4 cells of 6 bytes in the effects record (+24 bytes)",
+   "commit": "c6ac8e6b"
+  }
+ ]
+}

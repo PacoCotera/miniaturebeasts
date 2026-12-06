@@ -1,0 +1,67 @@
+{
+  "about": "The thin screen API: the only LVGL calls screen code may make. A JS call lv.NAME(args) is the C call lv_NAME(args), same arguments, same order. Argument kinds: p = pointer or handle, i = integer, s = string, c = colour 0xRRGGBB (lv_color_t), f = event callback, v = nothing. spike/tools/gen.mjs reads this file and writes the export list, the constants program and spike/web/gen/api.mjs; src/lvgl/gen/api.mjs is that table, copied by hand.",
+  "functions": {
+    "obj_create": "p:p",
+    "obj_delete": "v:p",
+    "obj_set_scrollable": "v:pi",
+    "obj_set_pos": "v:pii",
+    "obj_set_size": "v:pii",
+    "obj_align": "v:piii",
+    "obj_add_event_cb": "p:pfip",
+    "obj_set_style_bg_color": "v:pci",
+    "obj_set_style_bg_opa": "v:pii",
+    "obj_set_style_radius": "v:pii",
+    "obj_set_style_border_width": "v:pii",
+    "obj_set_style_border_color": "v:pci",
+    "obj_set_style_text_color": "v:pci",
+    "obj_set_style_text_font": "v:ppi",
+    "label_create": "p:p",
+    "label_set_text": "v:ps",
+    "button_create": "p:p",
+    "image_create": "p:p",
+    "image_set_src": "v:pp",
+    "obj_invalidate": "i:p",
+    "screen_load": "v:p"
+  },
+  "helpers": {
+    "font_get": "p:i",
+    "asset_get": "p:i"
+  },
+  "constants": [
+    "LV_ALIGN_TOP_LEFT",
+    "LV_ALIGN_TOP_MID",
+    "LV_ALIGN_LEFT_MID",
+    "LV_ALIGN_CENTER",
+    "LV_OPA_COVER",
+    "LV_STATE_PRESSED",
+    "LV_EVENT_CLICKED"
+  ],
+  "ids": [
+    "FONT_BODY",
+    "FONT_PIXEL",
+    "FONT_SMALL",
+    "FONT_REF",
+    "FONT_REF_TIGHT",
+    "FONT_REF3",
+    "ASSET_LOIKA_CURL"
+  ],
+  "platform": [
+    "plat_init",
+    "plat_frame",
+    "plat_dirty",
+    "plat_fb",
+    "plat_fb_bytes",
+    "plat_depth",
+    "plat_pointer",
+    "plat_invalidate_all",
+    "plat_fb_hash",
+    "plat_mem_used",
+    "plat_mem_max",
+    "plat_view_image",
+    "plat_view_pixels",
+    "plat_view_palette",
+    "plat_image_make",
+    "plat_image_indexed",
+    "hello_screen_build"
+  ]
+}

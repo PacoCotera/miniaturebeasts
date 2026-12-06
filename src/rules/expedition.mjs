@@ -1,0 +1,316 @@
+// The expedition as rules: the start map's set-out, the way into a place from the reach view, and a step across a place's edge into the
+// next one and back. One press goes to one of them by the screen the explorer is on. The reference's startExpedition, enterPatch,
+// entryPoint and crossEdge, in whole numbers. Writes only through state/; events out: EV_SET_OUT, EV_ENTERED, EV_CROSSED.
+import { DIR_UP, DIR_LEFT, DIR_RIGHT, WHY_EDGE } from '../data/walk.mjs';
+import {
+  ACT_CALL, ACT_CONFIRM, ACT_REST, EV_REFUSED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, CHECK_SET_OUT, CHECK_LIFT,
+  CHECK_ENTER, MSG_NONE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE, MSG_DOCK_TEACH, MSG_TEACH_GO, MSG_TEACH_END, MSG_DOCKED,
+  MSG_SET_OUT_DAWN,
+} from '../data/codes.mjs';
+import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
+import { PHASE_SEALED } from '../data/end.mjs';
+import { COST_MAP_STEP, PART_NIGHT } from '../data/day.mjs';
+import { night_fall_elsewhere } from './night.mjs';
+import {
+  game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_set_why, game_set_msg, game_emit, game_set_phase,
+  game_set_cell, game_set_out, game_set_cursor, game_set_pos, game_map_been, game_set_entered, game_set_last_dir, game_count_crossing,
+  game_calls_clear, game_set_exp_in, game_exp_in_clear, game_rain_on_clear, game_turn_clear, game_acts_clear, game_trod_clear,
+} from '../state/game.mjs';
+import { sweep_read } from './sweep.mjs';
+import { target_arrive, target_clear } from './target.mjs';
+import { fruit_known_update } from './fruit-known.mjs';
+import { trip_set_seed } from '../state/bay.mjs';
+import { realm_neighbour, realm_start_index, realm_revealed_start } from '../state/realm.mjs';
+import { named_fill_start } from '../state/named.mjs';
+import { world_slot } from '../state/world.mjs';
+import { day_spend } from './day.mjs';
+import { weather_set_out, weather_start_gap } from './weather.mjs';
+import { GAP_NONE } from '../data/weather.mjs';
+import { map_ahead_fill } from './map-ahead.mjs';
+import { first_walk } from './first-walk.mjs';
+import { strike_set_out, strike_tick_map, strike_roll } from './strike.mjs';
+import { stones_set_out } from './stones.mjs';
+import { dark_check, dark_refuses, dark_refuse, dark_arrive } from './dark.mjs';
+import { sight_call_reach, day_part } from '../state/night.mjs';
+import { moment_clear } from '../state/moment.mjs';
+import { game_cr_storms_clear } from '../state/creature-turn.mjs';
+import { press_action, press_rest_slice } from './press.mjs';
+import { dock_refuses, dock_expedition_out } from './dock.mjs';
+import { DOCK_SAY_BROKEN } from '../data/dock.mjs';
+import { dock_pods_place } from './dock-return.mjs';
+import { status_fill, status_clock, goal_fill } from './status.mjs';
+import { walk_check, walk_arrive, walk_dir_of } from './walk.mjs';
+import { edge_landing, edge_refusal_message } from '../state/edge.mjs';
+import { landing_of, landing_entry } from './landing.mjs';
+import { map_reveal_square, map_sweep, map_in_range, map_cursor_move, map_step } from './map.mjs';
+import { call_next_door } from './call-next.mjs';
+import { spawn_arrive } from './spawn.mjs';
+import { turn_arrive, turn_world_pass } from './turn.mjs';
+import { feed_name_sight } from './feed.mjs';
+import { lines_apply } from './lines.mjs';
+import { fit_enter } from './fit.mjs';
+import { TIER_RANGE } from '../data/fit.mjs';
+import { ONCE_MET } from '../data/once.mjs';
+import { TILE_FLAG } from '../data/probe-tiles.mjs';
+import { once_spend } from '../state/once.mjs';
+
+
+// The game starts on the start map with its cursor on the first place a first start offers that the game holds.
+export function expedition_start(game, world) {
+  const realm = world.realm;
+  trip_set_seed(game.trip, realm.seed);
+  game_set_phase(game, PHASE_START);
+  let first = realm.start_cell[0];
+  for (let i = 0; i < realm.start_n; i++) {
+    if (world_slot(world, realm.start_cell[i]) >= 0) { first = realm.start_cell[i]; break; }
+  }
+  game_set_cursor(game, first);
+}
+
+// ✓ on the sealed screen, "Next expedition" (the reference's sealed ✓: the expedition choice): the start map again, its cursor on the cell
+// the last one ended on (the reference's `S.ui.lastPos = ex.pos`; after a night's end that follows a camp, the camp's cell: the band's
+// anchor is the same cell). Setting out from it is refused while docked (dock_refuses), as the reference's startBlock. Returns 1 when the
+// start map is up, 0 when the screen was not the sealed one or the Probe is broken.
+export function expedition_next(game, world) {
+  if (game.phase !== PHASE_SEALED) return 0;
+  game_events_clear(game);
+  game_msg_clear(game);
+  // a broken Probe sets out no more until the cradle mends it (the reference's startBlock): the screen stays and says why
+  if (game.dock.broken !== 0) {
+    game_set_msg(game, MSG_DOCKED, DOCK_SAY_BROKEN, 0);
+    return 0;
+  }
+  game_set_phase(game, PHASE_START);
+  const ended = game.weather.anchor >= 0 ? game.weather.anchor : game.start_cell;
+  if (ended >= 0 && world_slot(world, ended) >= 0) game_set_cursor(game, ended);
+  else expedition_start(game, world);
+  return 1;
+}
+
+// He is in the place of the cell he stands in, at its way in (`entry`, as y * 256 + x): its veil is as he left it, the veil lifts round
+// him, and the first time the place is named.
+function arrive(game, world, entry, dir, along) {
+  const slot = world_slot(world, game.cell);
+  game_set_cell(game, game.cell, slot);
+  fit_enter(game, world, slot);
+  lines_apply(game, world, slot);
+  game_set_phase(game, PHASE_PLACE);
+  // a crossing: the place's Loikas stand before he does (the reference's ensureLive comes before entryPoint), and a tile taken moves
+  // him to the nearest free one
+  let at = entry;
+  if (along >= 0) {
+    game_set_pos(game, -1, -1);
+    spawn_arrive(game, world.lv[slot]);
+    at = landing_of(game, world.lv[slot], dir, entry, along);
+  }
+  const x = at & 255;
+  const y = at >> 8;
+  game_set_pos(game, x, y);
+  game_set_facing(game, dir);
+  game_map_been(game, game.cell);
+  const first = game.place[slot].exp_in === 0 ? 1 : 0;   // the reference's firstIn (:2435): the first time on this expedition
+  game_set_entered(game, slot);
+  game_set_exp_in(game, slot);
+  dark_arrive(game);   // the place that holds the skull: it is cleared, "The pods you lost lie here"
+  walk_arrive(game, world.lv[slot]);
+  spawn_arrive(game, world.lv[slot]);   // the place's wild creatures, made the first time
+  // a place that lay through a night without him is turned now: its bushes bear, a pod of hers opens
+  turn_arrive(game, world.lv[slot], slot);
+  dock_pods_place(game, world.lv[slot], x, y);   // a pod the Station returned to this place is buried now, near where he came in
+  feed_name_sight(game, world.realm);      // a Loika in sight on arrival is named at once
+  sweep_read(game, game.cell);   // the reference's recordSigns on coming into a place (:2441)
+  game_emit(game, EV_ENTERED, game.cell, first);
+  if (first && game.msg_kind === MSG_NONE) game_set_msg(game, MSG_PLACE_NAMED, 0, 0);
+}
+
+// A set-out in the night's light after an end of the day (a camp): the night passes first and the expedition starts at dawn.
+function night_before_set_out(game) {
+  if (game.trip.camps === 0 || day_part(game.spent) !== PART_NIGHT) return;
+  turn_world_pass(game);
+  game_set_msg(game, MSG_SET_OUT_DAWN, 0, 0);
+}
+
+// The check button on the start map: set out from the cell the cursor is on, if the game holds its place.
+function set_out(game, world) {
+  const realm = world.realm;
+  const cell = game.cursor;
+  const offered = realm_start_index(realm, cell) >= 0 || realm_revealed_start(realm, game.rev, cell) === 1;
+  if (!offered || world_slot(world, cell) < 0) { game_set_msg(game, MSG_NOT_ABOARD, 0, 0); return; }
+  night_before_set_out(game);
+  dock_expedition_out(game);   // the Probe's plates and tier as they stand
+  game_set_out(game, cell, TIER_RANGE[game.dock.tier]);   // the range is the tier's (the reference's startExpedition)
+  named_fill_start(game, realm);   // the cells the reach names, for a Call's wave next door
+  game_set_cell(game, cell, world_slot(world, cell));
+  game_acts_clear(game);   // the expedition's action count starts at none
+  game_turn_clear(game);   // and the place has turned for none of its actions
+  game_calls_clear(game);   // so do the Calls made in each place
+  game_cr_storms_clear(game);   // and the rain's sheds
+  moment_clear(game.moment);   // and what the creatures did
+  game_exp_in_clear(game);   // and the places entered (the reference's ex.entered is made new)
+  game_rain_on_clear(game);   // and the rain each place last had (its live entry is made new)
+  game_trod_clear(game);   // and the line he treads (not kept between expeditions: the proposal's 2.2)
+  target_clear(game);   // and the target is his to choose again
+  weather_set_out(game, realm.seed, realm.start_cell[0]);   // the band and the bank of this expedition
+  strike_set_out(game);   // no strike waits, no hit, no stone struck
+  stones_set_out(game, world);   // the warm stones of the places in reach (rules/stones.mjs)
+  once_spend(game.once, ONCE_MET + TILE_FLAG);   // the flag joins the Probe (the reference's meet('flag') :1737)
+  game_set_phase(game, PHASE_MAP);
+  map_reveal_square(game, cell, 1);
+  game_map_been(game, cell);
+  game_emit(game, EV_SET_OUT, cell, 0);
+}
+
+// The check button on the reach view: go into the place of the cell he stands in.
+function go_in(game, world) {
+  const slot = world_slot(world, game.cell);
+  if (slot < 0) { game_set_msg(game, MSG_NOT_ABOARD, 0, 0); return; }
+  game_set_cell(game, game.cell, slot);
+  fit_enter(game, world, slot);   // the place is laid for the sides shut now before the entry point is chosen on it
+  lines_apply(game, world, slot);
+  const at = landing_entry(game, world.lv[slot], game.last_dir);
+  arrive(game, world, at, game.last_dir >= 0 ? game.last_dir : DIR_UP, -1);
+}
+
+// Why a step off the place's edge toward dir cannot cross, as the words' code, or 0 when it can; `land` takes the tile it would land on (y
+// * 256 + x) and `to` the cell across.
+const verdict = { why: 0, land: -1, to: -1, slot: -1 };
+
+function cross_verdict(game, world, dir) {
+  const realm = world.realm;
+  const here = world.lv[game.slot];
+  verdict.why = 0;
+  verdict.land = -1;
+  verdict.slot = -1;
+  verdict.to = realm_neighbour(realm, game.cell, dir);
+  if (verdict.to < 0 || !realm.pass[verdict.to] || realm.island[verdict.to] || realm.water[verdict.to]) { verdict.why = MSG_SHORE; return; }
+  if (!map_in_range(game, verdict.to)) { verdict.why = MSG_RANGE; return; }
+  verdict.slot = world_slot(world, verdict.to);
+  if (verdict.slot < 0) { verdict.why = MSG_NOT_ABOARD; return; }
+  verdict.land = edge_landing(here, world.lv[verdict.slot], dir, game.x, game.y);
+  if (verdict.land < 0) verdict.why = edge_refusal_message(world.lv[verdict.slot], dir, game.x, game.y);
+}
+
+// Would the next step cross into the next place? (The bottom line says what it costs.) Facing the edge of a
+// place across which the grids open.
+export function expedition_edge_crosses(game, world) {
+  if (game.phase !== PHASE_PLACE) return 0;
+  const lv = world.lv[game.slot];
+  if (walk_check(lv, game.x, game.y, game.facing) !== WHY_EDGE) return 0;
+  cross_verdict(game, world, game.facing);
+  return verdict.why === 0 ? 1 : 0;
+}
+
+// A step off the edge: the press of a direction that walk_check calls the place's edge. It crosses into the next place, or says why not.
+function cross_edge(game, world, dir) {
+  game_events_clear(game);
+  game_msg_clear(game);
+  game_count_press(game);
+  game_set_facing(game, dir);
+  game_set_why(game, WHY_EDGE);
+  cross_verdict(game, world, dir);
+  if (verdict.why !== 0) {
+    if (verdict.why !== MSG_RANGE && verdict.to >= 0) map_reveal_square(game, verdict.to, 0);
+    game_set_msg(game, verdict.why, 0, 0);
+    game_emit(game, EV_REFUSED, WHY_EDGE, dir);
+    return;
+  }
+  const from = game.cell;
+  const left = world.lv[game.slot];
+  const along = dir === DIR_LEFT || dir === DIR_RIGHT ? game.y : game.x;   // the row or column he leaves on: the reference's alongOf
+  game_count_crossing(game);
+  sweep_read(game, from);   // the reference's recordSigns on leaving the place across its edge (:2787)
+  game_set_last_dir(game, dir);
+  game_set_cell(game, verdict.to, game.slot);
+  game_map_been(game, verdict.to);
+  target_arrive(game);
+  day_spend(game, left, COST_MAP_STEP, 1);
+  strike_tick_map(game);
+  map_sweep(game, verdict.to);
+  strike_roll(game, 0);
+  // a crossing is a map action: the pods fall in the place across, before he comes down into it
+  dark_check(game, world.lv[verdict.slot], 1);
+  arrive(game, world, verdict.land, dir, along);
+  game_emit(game, EV_CROSSED, from, game.cell);
+}
+
+// What the screens say of the screen he is on: in a place the place's record plus whether the next step crosses; on the maps the
+// one check label and the message.
+export function expedition_status(out, game, world) {
+  out.phase = game.phase;
+  out.cell = game.phase === PHASE_START ? game.cursor : game.cell;
+  out.dark = game.phase === PHASE_MAP ? game.strike.dark : 0;   // the start map is before any expedition; a place's fill sets its own
+  out.storm = game.phase === PHASE_START ? weather_start_gap(game, world.realm.seed, world.realm.start_cell[0], game.cursor) : GAP_NONE;
+  if (game.phase === PHASE_PLACE) {
+    status_fill(out, game, world.lv[game.slot], world);
+    out.phase = game.phase;
+    out.edge = expedition_edge_crosses(game, world);
+    return;
+  }
+  status_clock(out, game);
+  goal_fill(out, game);   // the goal stands on the map and on the sealed screen too, not only in a place (the sealed top bar names it)
+  // docked, the start map's ✓ says to lift: the set-out is refused (dock_refuses)
+  out.check = game.phase === PHASE_START ? (game.dock.seated !== 0 ? CHECK_LIFT : CHECK_SET_OUT) : CHECK_ENTER;
+  out.edge = 0;
+  out.front = -1;
+  if (game.phase === PHASE_MAP) map_ahead_fill(out, game, world);
+  const teach = map_teach(game);
+  out.msg_kind = teach !== MSG_NONE ? teach : game.msg_kind;
+  out.msg_a = game.msg_a;
+  out.msg_b = game.msg_b;
+}
+
+// The teaching line due on the start map or the reach view when nothing else holds the message box (the reference's teachStep): a crate
+// waits, so the start map points at the Dock key; on the first walk the reach view says how to go in, or, with a pod in the Case and
+// him on the cell he set out from, to end the expedition (the reference's "End here" form).
+function map_teach(game) {
+  if (game.msg_kind !== MSG_NONE || game.dock.seated !== 0) return MSG_NONE;
+  if (game.phase === PHASE_START) return game.bay.count > 0 ? MSG_DOCK_TEACH : MSG_NONE;
+  if (game.phase !== PHASE_MAP || first_walk(game) === 0) return MSG_NONE;
+  return game.hold.pod_n > 0 && game.cell === game.start_cell ? MSG_TEACH_END : MSG_TEACH_GO;
+}
+
+// One press, to the rule of the screen he is on. A key on the start map moves its cursor or sets out; on the reach view it steps from cell
+// to cell or goes in; in a place a direction that meets the edge crosses it, and anything else is the place's own (walk, Call, check).
+export function expedition_press(game, world, action) {
+  // docked: the field is frozen (the reach view, a place's edge), and an expedition does not set out
+  if (dock_refuses(game, action)) return;
+  const part = day_part(game.spent);
+  screen_press(game, world, action);
+  // the press that fell into night closes the fed Loikas of the places he is not in, as it closed those of the place he stands in
+  if (part !== PART_NIGHT && day_part(game.spent) === PART_NIGHT) night_fall_elsewhere(game, world);
+  // the one call where a press's results are made: what he has seen of the fruit in the place he stands in
+  if (game.phase === PHASE_PLACE) fruit_known_update(game, world.lv[game.slot]);
+}
+
+// A press on the reach view that is not a step: a Call a dark Probe refuses, or the check button going into the place.
+function map_other(game, world, action) {
+  if (dark_refuses(game, action, -1) !== 0) { dark_refuse(game, 1); return; }
+  game_events_clear(game);
+  game_msg_clear(game);
+  game_count_press(game);
+  if (action === ACT_CONFIRM) go_in(game, world);
+}
+
+function screen_press(game, world, action) {
+  if (game.phase === PHASE_START) {
+    game_events_clear(game);
+    game_msg_clear(game);
+    game_count_press(game);
+    if (action === ACT_CONFIRM) set_out(game, world);
+    else if (walk_dir_of(action) >= 0) map_cursor_move(game, world.realm, walk_dir_of(action));
+    return;
+  }
+  if (game.phase === PHASE_MAP) {
+    const dir = walk_dir_of(action);
+    if (dir >= 0) map_step(game, world, dir);
+    else map_other(game, world, action);
+    return;
+  }
+  const dir = walk_dir_of(action);
+  const lv = world.lv[game.slot];
+  if (dir >= 0 && walk_check(lv, game.x, game.y, dir) === WHY_EDGE) { cross_edge(game, world, dir); return; }
+  const reach = sight_call_reach(game);
+  if (action === ACT_REST) press_rest_slice(game, lv, world);   // the next slice of a rest at camp: the press that began it goes on
+  else press_action(game, lv, action, world);
+  if (action === ACT_CALL) call_next_door(game, world, reach);
+}

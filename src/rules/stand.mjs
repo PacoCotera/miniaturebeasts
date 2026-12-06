@@ -1,0 +1,115 @@
+// What stands on a tile: the one query. A set piece (a bush), a wild Loika, the explorer, a pod, a slab and what a slab left each answer
+// for a tile here, and the rules that ask (a Loika's step, a haunt's stand tile, a pod's free tile, a slab's push, the explorer's step)
+// keep the bits they care about. Whether the ground itself is stood on is stand_ground, a free tile beside one is free_around. Reads state/
+// and the level record, writes nothing.
+import { FEAT_SLAB } from '../data/hold.mjs';
+import { game_here } from '../state/game.mjs';
+import { slab_x_now, slab_y_now, podw_shown_at } from '../state/hold.mjs';
+import { fruit_at } from '../state/fruit.mjs';
+import { tuft_at } from '../state/pieces.mjs';
+import { level_feat_at, level_walks, level_piece_at } from '../state/level.mjs';
+import { sites_no_stand, sites_rim_refuses } from './sites.mjs';
+
+export const STAND_PIECE = 1;       // a bush
+export const STAND_LOIKA = 2;       // a wild Loika, hiding or not, other than `self`
+export const STAND_LOIKA_OUT = 4;   // a wild Loika that is not hiding (the reference's occupant skips a hiding one)
+export const STAND_PAWN = 8;        // the explorer
+export const STAND_POD = 16;        // a pod lying on the ground
+export const STAND_SLAB = 32;       // a slab
+export const STAND_LEFT = 64;       // what a slab left on its old tile
+export const STAND_FRUIT = 128;     // a fruit lying on the ground (the explorer steps over it; nothing else stands on it)
+export const STAND_SET = 256;       // a stone, a dew cup, an unfaded strike mark or the cave's piece (the reference's featAt)
+const STAND_TUFT = 512;      // a tuft lying on the ground (after the fruit)
+
+// Where slab `slot` lies now: its tile in the baked place, or the one it was pushed to.
+export function slabs_x(game, lv, slot) {
+  return slab_x_now(game_here(game).slab, slot, lv.feat_x[slot]);
+}
+
+export function slabs_y(game, lv, slot) {
+  return slab_y_now(game_here(game).slab, slot, lv.feat_y[slot]);
+}
+
+// The slab lying on tile (x, y) as its place in the list, or -1.
+export function slabs_at(game, lv, x, y) {
+  for (let feature = 0; feature < lv.feat_n; feature++) {
+    if (lv.feat_kind[feature] === FEAT_SLAB && slabs_x(game, lv, feature) === x && slabs_y(game, lv, feature) === y) return feature;
+  }
+  return -1;
+}
+
+// The slab whose old tile this is and that left something on it, or -1.
+export function slabs_left_at(game, lv, x, y) {
+  for (let feature = 0; feature < lv.feat_n; feature++) {
+    const is_slab_here = lv.feat_kind[feature] === FEAT_SLAB && lv.feat_x[feature] === x && lv.feat_y[feature] === y;
+    if (is_slab_here && game_here(game).slab.left[feature] > 0) return feature;
+  }
+  return -1;
+}
+
+// Does a wild Loika stand on tile (x, y)? She stops the explorer's step as she stops another's, unless she is hiding.
+export function stand_loika_out(game, x, y) {
+  const pl = game_here(game);
+  for (let i = 0; i < pl.cr_n; i++) if (!pl.cr_hide[i] && pl.cr_x[i] === x && pl.cr_y[i] === y) return 1;
+  return 0;
+}
+
+function loika_mask(game, x, y, self) {
+  const pl = game_here(game);
+  let mask = 0;
+  for (let i = 0; i < pl.cr_n; i++) {
+    if (i === self || pl.cr_x[i] !== x || pl.cr_y[i] !== y) continue;
+    mask |= pl.cr_hide[i] ? STAND_LOIKA : STAND_LOIKA | STAND_LOIKA_OUT;
+  }
+  return mask;
+}
+
+// The bits of what stands on tile (x, y): STAND_* or'd. `self` is the Loika that asks (her own place in the list
+// does not count), -1 for none.
+export function stand_on(game, lv, x, y, self) {
+  let mask = loika_mask(game, x, y, self);
+  if (level_feat_at(lv, x, y) >= 0) mask |= STAND_PIECE;
+  if (level_piece_at(lv, x, y, 1) >= 0) mask |= STAND_SET;   // after a creature and the bushes, before a pod (the reference's occupant)
+  if (game.x === x && game.y === y) mask |= STAND_PAWN;
+  if (podw_shown_at(game_here(game).pod, x, y) >= 0) mask |= STAND_POD;
+  if (slabs_at(game, lv, x, y) >= 0) mask |= STAND_SLAB;
+  if (slabs_left_at(game, lv, x, y) >= 0) mask |= STAND_LEFT;
+  if (fruit_at(game_here(game).fruit, x, y) >= 0) mask |= STAND_FRUIT;
+  if (tuft_at(game_here(game).piece, x, y) >= 0) mask |= STAND_TUFT;
+  return mask;
+}
+
+// A haunt's stand tile (the callback haunts_stand asks, `ctx` is { game, lv, self }): ground a creature is let on (the place's reach, the
+// inside of its ring) and nothing on it that stops her, the creature `self` apart.
+export function stand_haunt_free(ctx, x, y) {
+  const grid = ctx.lv.grid;
+  if (x < 1 || y < 1 || x >= grid.width - 1 || y >= grid.height - 1) return 0;
+  if (!grid.reach[y * grid.width + x] || !stand_ground(ctx.lv, x, y)) return 0;
+  return stand_on(ctx.game, ctx.lv, x, y, ctx.self) & (STAND_PIECE | STAND_LOIKA | STAND_PAWN | STAND_FRUIT) ? 0 : 1;
+}
+
+// Ground a creature or a pod may be on: on the grid, not blocked, not a kind nobody stands on (a step, a stair, an
+// apron, a wade, scree, a bank).
+export function stand_ground(lv, x, y) {
+  const grid = lv.grid;
+  if (x < 0 || y < 0 || x >= grid.width || y >= grid.height) return 0;
+  return level_walks(lv, y * grid.width + x) && !sites_no_stand(grid.tiles[y * grid.width + x]) ? 1 : 0;
+}
+
+const NEXT_DX = [0, 1, -1, 0, 1, -1, 1, -1];   // the reference's freeAround order: south, east, west, north, then the corners
+const NEXT_DY = [1, 0, 0, -1, 1, 1, -1, -1];
+
+// A free tile beside (x, y) for a second pod, or for a creature coming out of its hole (the reference's freeAround): reachable ground that
+// can be stood on, nothing on it, no rim line between. Returns y * 64 + x, or -1.
+export function free_around(game, lv, x, y) {
+  const grid = lv.grid;
+  for (let k = 0; k < 8; k++) {
+    const nx = x + NEXT_DX[k];
+    const ny = y + NEXT_DY[k];
+    if (nx < 0 || ny < 0 || nx >= grid.width || ny >= grid.height) continue;
+    if (!stand_ground(lv, nx, ny) || !grid.reach[ny * grid.width + nx]) continue;
+    if (stand_on(game, lv, nx, ny, -1) || sites_rim_refuses(lv, x, y, nx, ny)) continue;
+    return ny * 64 + nx;
+  }
+  return -1;
+}

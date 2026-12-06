@@ -1,0 +1,74 @@
+// One press: the action input made goes to the one rule that answers it. The page and the replay checks both press through here. Around the
+// rule, the message box's notes: what waited comes back first, and what the press and the day said is made into the one line the box shows.
+import { ACT_CALL, ACT_CONFIRM, ACT_WAIT } from '../data/codes.mjs';
+import { walk_press, walk_dir_of } from './walk.mjs';
+import { call_press } from './call.mjs';
+import { finds_confirm, finds_action } from './finds.mjs';
+import { dark_refuses, dark_refuse } from './dark.mjs';
+import { notes_begin, notes_end } from './notes.mjs';
+import { signs_after_act, signs_after_call } from './signs.mjs';
+import { dock_refuses } from './dock.mjs';
+import { act_mark, act_turn } from './act-turn.mjs';
+import { keep_rest_next, keep_menu_wait } from './keep.mjs';
+import { OFFER_NONE } from '../data/ease.mjs';
+import { follow_front } from './follow.mjs';
+
+// What his action was, for the creatures' hearing (rules/ease.mjs) and their notice (rules/notice.mjs): whether he stepped, at what gait,
+// from which tile; how far his Call reached (0 when he did not call); the tile a strike landed on (the place's turn writes it); the id of
+// the creature he is offering fruit to while he keeps still (rules/keep.mjs keep_offer), or none.
+const STEP = { moved: 0, gait: 0, px: 0, py: 0, cell: 0, turned: 0, strike: -1, reach: 0, waiting: 0, offered: OFFER_NONE };
+
+// The day and the part of day before the action (the place's turn reads them).
+const MARK = { days: 0, part: 0 };
+
+function step_begin(game) {
+  STEP.px = game.x;
+  STEP.py = game.y;
+  STEP.cell = game.cell;
+  STEP.reach = 0;
+}
+
+// A step across the place's edge is the next place's arrival, not a step heard here.
+function step_end(game) {
+  STEP.moved = (game.x !== STEP.px || game.y !== STEP.py) && game.cell === STEP.cell ? 1 : 0;
+  STEP.gait = game.gait;
+}
+
+// w: the places he may walk to; the check button's lead, the way back and the naming of a Loika in sight read
+// it (null: the one place alone)
+export function press_action(game, lv, action, world = null) {
+  if (dock_refuses(game, action)) return;   // docked in the middle of an expedition: the field is frozen, nothing is spent
+  const before = game.presses;
+  const acts_before = game.acts;   // an action that spent light turns the creatures' world
+  act_mark(game, MARK);
+  if (game.night.confirm >= 0 && action !== ACT_CONFIRM) return;   // a "take her up" waits on its confirm: only the check button answers it
+  step_begin(game);
+  notes_begin(game);
+  action_run(game, lv, action, world);
+  step_end(game);
+  // an act that waited turned the place itself
+  if (game.acts !== acts_before && game.turn_acts !== game.acts) act_turn(game, lv, world, STEP, MARK);
+  if (game.acts !== acts_before) signs_after_act(game, lv);
+  follow_front(game, lv);   // the reference's patchStep: whoever he faces after the step is the one the goal follows
+  if (game.presses !== before) notes_end(game);
+}
+
+// One slice of the rest at camp: still the press that began it (no notes_begin), so what the slice made joins the press's notes
+// and the box is settled again.
+export function press_rest_slice(game, lv, world) {
+  keep_rest_next(game, lv, world);
+  notes_end(game);
+}
+
+function action_run(game, lv, action, world) {
+  // a dark Probe: what needs it is refused here, once, whatever the rule
+  if (dark_refuses(game, action, action === ACT_CONFIRM ? finds_action(game, lv, world) : -1) !== 0) { dark_refuse(game, 0); return; }
+  const dir = walk_dir_of(action);
+  if (dir >= 0) walk_press(game, lv, dir);
+  else if (action === ACT_CALL) {
+    STEP.reach = call_press(game, lv);
+    signs_after_call(game, lv);
+  }
+  else if (action === ACT_CONFIRM) finds_confirm(game, lv, world);
+  else if (action === ACT_WAIT) keep_menu_wait(game, lv, world);
+}

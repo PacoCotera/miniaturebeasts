@@ -1,0 +1,21 @@
+	# companion-lvgl: the Companion rewrite, static files from /srv/companion-lvgl/current, public like /play
+	# This file is installed by tools/deploy.sh as /etc/caddy/rewrite.caddy; the game's Caddyfile imports /etc/caddy/rewrite*.caddy ahead of its catch-all.
+	handle /rewrite {
+		redir * /rewrite/ 301
+	}
+	handle_path /rewrite/* {
+		root * /srv/companion-lvgl/current
+		header Cache-Control "no-cache"
+		# A match REPLACES Caddy's default list of compressible types, so the page's own (html, scripts, json, wasm) are named again with the
+		# places' and the map's .bin, which Caddy types as octet-stream: a place is 14,604 bytes on the wire without this, about 3,400 with it.
+		encode zstd gzip {
+			match {
+				header Content-Type text/*
+				header Content-Type application/javascript*
+				header Content-Type application/json*
+				header Content-Type application/wasm*
+				header Content-Type application/octet-stream*
+			}
+		}
+		file_server
+	}

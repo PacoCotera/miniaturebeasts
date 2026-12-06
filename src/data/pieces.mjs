@@ -1,0 +1,62 @@
+// The stone family's set pieces (the reference's lay.feats kinds k, u and q, and the cave's g, d and n): their kinds in the level's lists,
+// and the sizes of what a place and a save keep of them. Plain numbers only, so each line has a C twin (#define or enum). FEAT_BUSH is in
+// data/walk.mjs and FEAT_SLAB in data/hold.mjs; the numbers go on from there.
+
+export const FEAT_STONE = 3;     // a stone ('k'): its storm charge as made, feat_ch
+export const FEAT_CUP = 4;       // a dew cup ('u'): feat_full and feat_hollow as made
+// a strike mark ('q'): the baked one carries its age (feat_age) and glass (feat_glass); a fresh one has feat_fresh, its place in
+// the place's fresh list + 1
+export const FEAT_MARK = 5;
+// The three pieces of the cave family, each its own kind (the reference's lay.feats 'g', 'd' and 'n'); only their tile is known, so the
+// walk refuses them as it did when the pieces were a loose list.
+export const FEAT_BURROW = 6;    // 'g': the gate's burrow (one in the gate's place, top edge), dug open or shut
+export const FEAT_CRACK = 7;     // 'd': the crack of the deep place (one, on the swimmer's island), glinting once seen
+export const FEAT_HOLE = 8;      // 'n': a hole of a cave's floor, where a Tuikis dives and hides (nearestHole, index.html :3606)
+
+// Is the kind one of the cave family, whichever of the three? The readers that mean "a cave piece" ask this, never a range.
+export function feat_is_cave(kind) {
+  return kind === FEAT_BURROW || kind === FEAT_CRACK || kind === FEAT_HOLE;
+}
+
+// The most pieces a place's list holds: 11 is the most any fit of any place of the 48 seeds holds together with its strike marks
+// (tools/count-pieces.mjs), and PIECE_FRESH_MAX is the room for the fresh marks a storm adds. data/walk.mjs FEAT_MAX is their sum.
+export const PIECE_BAKED_MAX = 11;
+export const PIECE_FRESH_MAX = 5;
+export const PIECE_TUFT_MAX = 8;     // the tufts lying in a place (the reference's live.tf)
+// the stones of one place warm this turn: the reference's WARM_MAX (tuning.mjs) is 8 for the whole expedition
+export const WARM_PLACE_MAX = 8;
+
+// What a save keeps (store/save/record.mjs): the state entries of the places' pieces by cell, kind and number, the tufts, and the warm
+// stones of the expedition (cell and number).
+export const PIECE_SAVE_MAX = 512;
+export const FRESH_SAVE_MAX = 128;   // fresh strike marks the places keep, all together (a place holds PIECE_FRESH_MAX)
+export const TUFT_SAVE_MAX = 64;
+export const WARM_MAX = 16;          // pairs of cell and number in the save (the reference holds 6 to 8)
+
+// The kind letter of an entry of the save (the first letter of the reference's feature id): k a stone, u a cup, m a baked
+// mark, s a fresh one ('sf12').
+export const PK_STONE = 107;
+export const PK_CUP = 117;
+export const PK_MARK = 109;
+export const PK_FRESH = 115;
+
+// The pieces art's pack (baked/pack/pieces.pack), 23 pictures, four tables, then her three prints. A stone's body is plain, charged (a
+// pair), warm (a pair) and still: the small stone a and the tall one have a charged pair, the small stone b has not
+// (it shows a's), the tall one no still.
+export const PIECES_ENTRY_SMALL = 0;       // plain, charged 1 and 2, warm 1 and 2, still
+export const PIECES_ENTRY_SMALL_B = 6;     // plain, warm 1 and 2, still
+export const PIECES_ENTRY_TALL = 10;       // plain, charged 1 and 2, warm 1 and 2
+export const PIECES_ENTRY_SHADOW = 15;
+export const PIECES_ENTRY_CUP_FULL = 16;
+export const PIECES_ENTRY_CUP_EMPTY = 17;
+export const PIECES_ENTRY_MARK_READ = 18;
+export const PIECES_ENTRY_MARK_UNREAD = 19;   // a pair
+export const PIECES_ENTRY_SHARD = 21;
+export const PIECES_ENTRY_TUFT = 22;
+export const PIECES_ENTRY_BLEND = 23;      // the shadow's four tables: day strength 1, day 2, night 1, night 2
+export const PIECES_ENTRY_PAWS = 27;       // her prints on a tile: fresh, older, faint
+export const PIECES_ENTRIES = 30;
+
+// A turn kept in the place's record that has not happened: a stone never drawn, a ring never seen, a mark never read.
+export const TURN_NONE = -1;
+export const STRIKE_FADE = 12;    // world turns a mark stays on the land (the reference's STRIKE_FADE)

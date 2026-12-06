@@ -1,0 +1,104 @@
+// Unit tests of how a wild creature meets him (rules/notice.mjs): the range it notices his step in, the "!" before it flees, a strike and the
+// Call, the creature that eats, and the one that is curious. Kinds used: Untuva (row 2: walking range 3, creeping range 1, flees 1) and Tuikis
+// (row 1: walking range 4, creeping 2, flees 2). Run: node --test src/rules/notice.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { creatures_tick } from './creatures.mjs';
+import { scene, wild, step_of, GAIT_CREEP, GAIT_WALK } from './wild-scene.test.mjs';
+import { ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_APPROACH, ST_EAT, ALERT_T, APPROACH_T, WATCH_T, TILE_KEY } from '../data/creatures.mjs';
+
+const TUIKIS = 1;
+const UNTUVA = 2;
+const HIM_X = 2;
+const HIM_Y = 5;
+
+// One creature of `sp` standing `d` tiles to his right, with the fields named; returns the scene and the creature's place in the list.
+function meet(sp, d, fields = {}) {
+  const s = scene(20, 11);
+  const i = wild(s, { id: 40, sp, x: HIM_X + d, y: HIM_Y, ...fields });
+  return { ...s, i };
+}
+
+function walk(s, extra) {
+  creatures_tick(s.g, s.lv, 0, step_of(1, GAIT_WALK, extra));
+}
+
+test('his walking step is noticed within the kind\'s range and not beyond it', () => {
+  for (const [sp, range] of [[UNTUVA, 3], [TUIKIS, 4]]) {
+    const near = meet(sp, range);
+    walk(near);
+    assert.equal(near.pl.cr_st[near.i], ST_ALERT, 'kind ' + sp + ' at ' + range);
+    const far = meet(sp, range + 1);
+    walk(far);
+    assert.equal(far.pl.cr_st[far.i], ST_IDLE, 'kind ' + sp + ' at ' + (range + 1));
+  }
+});
+
+test('a bold creature notices a tile nearer, and a curious one is not alarmed by creeping', () => {
+  const bold = meet(UNTUVA, 3, { bold: 61 });
+  walk(bold);
+  assert.equal(bold.pl.cr_st[bold.i], ST_IDLE, 'bold: 3 tiles is out of its range of 2');
+  const near = meet(UNTUVA, 2, { bold: 61 });
+  walk(near);
+  assert.equal(near.pl.cr_st[near.i], ST_ALERT);
+  const shy = meet(UNTUVA, 1);
+  creatures_tick(shy.g, shy.lv, 0, step_of(1, GAIT_CREEP));
+  assert.equal(shy.pl.cr_st[shy.i], ST_ALERT, 'a creeping step is noticed within the creeping range, 1 tile');
+  const curious = meet(UNTUVA, 1, { bold: 56 });
+  creatures_tick(curious.g, curious.lv, 0, step_of(1, GAIT_CREEP));
+  assert.equal(curious.pl.cr_st[curious.i], ST_IDLE);
+  const apart = meet(UNTUVA, 2);
+  creatures_tick(apart.g, apart.lv, 0, step_of(1, GAIT_CREEP));
+  assert.equal(apart.pl.cr_st[apart.i], ST_IDLE, 'a creeping step 2 tiles off is not noticed');
+});
+
+test('a wait is no step, and a creature that eats does not look up', () => {
+  const waited = meet(UNTUVA, 1);
+  creatures_tick(waited.g, waited.lv, 0, step_of(0, GAIT_WALK, { waiting: 1 }));
+  assert.equal(waited.pl.cr_st[waited.i], ST_IDLE);
+  const eating = meet(UNTUVA, 1, { st: ST_EAT, timer: 3 });
+  walk(eating);
+  assert.equal(eating.pl.cr_st[eating.i], ST_EAT);
+});
+
+test('alert for ALERT_T actions, then at the next step it runs, then it watches him', () => {
+  const s = meet(UNTUVA, 3);
+  walk(s);
+  assert.deepEqual([s.pl.cr_st[s.i], s.pl.cr_t[s.i]], [ST_ALERT, ALERT_T - 1], 'the "!" shows while he can stop');
+  assert.equal(s.pl.cr_face[s.i], -1, 'it faces him');
+  walk(s);
+  assert.deepEqual([s.pl.cr_st[s.i], s.pl.cr_t[s.i]], [ST_WATCH, WATCH_T], 'a run of one tile is over in an action');
+  assert.equal(s.pl.cr_x[s.i], HIM_X + 5, 'it ran two tiles, away from him');
+  assert.equal(s.pl.cr_y[s.i], HIM_Y);
+});
+
+test('an alert creature that is left alone settles back to idle', () => {
+  const s = meet(UNTUVA, 3);
+  walk(s);
+  creatures_tick(s.g, s.lv, 0, step_of(0, GAIT_WALK, { waiting: 1 }));
+  assert.equal(s.pl.cr_st[s.i], ST_IDLE);
+});
+
+test('a strike within 3 tiles of it sends it running at once; one farther off does not', () => {
+  const s = meet(TUIKIS, 3);
+  creatures_tick(s.g, s.lv, 0, step_of(0, GAIT_WALK, { strike: HIM_Y * TILE_KEY + HIM_X + 1, waiting: 1 }));
+  assert.deepEqual([s.pl.cr_st[s.i], s.pl.cr_t[s.i], s.pl.cr_fl[s.i]], [ST_FLEE, 1, 1], 'a run of 3 tiles: two taken, one left');
+  assert.equal(s.pl.cr_x[s.i], HIM_X + 5);
+  const far = meet(TUIKIS, 6);
+  creatures_tick(far.g, far.lv, 0, step_of(0, GAIT_WALK, { strike: HIM_Y * TILE_KEY + HIM_X, waiting: 1 }));
+  assert.equal(far.pl.cr_st[far.i], ST_IDLE);
+});
+
+test('his Call startles what it reaches: a shy one shows "!" and runs, a bold one comes', () => {
+  const shy = meet(UNTUVA, 4);
+  creatures_tick(shy.g, shy.lv, 0, step_of(0, GAIT_WALK, { reach: 5, waiting: 1 }));
+  assert.deepEqual([shy.pl.cr_st[shy.i], shy.pl.cr_go[shy.i]], [ST_ALERT, 1]);
+  creatures_tick(shy.g, shy.lv, 0, step_of(0, GAIT_WALK, { waiting: 1 }));
+  assert.equal(shy.pl.cr_st[shy.i] === ST_FLEE || shy.pl.cr_st[shy.i] === ST_WATCH, true, 'the "!" over, it runs');
+  const bold = meet(UNTUVA, 4, { bold: 70 });
+  creatures_tick(bold.g, bold.lv, 0, step_of(0, GAIT_WALK, { reach: 5, waiting: 1 }));
+  assert.deepEqual([bold.pl.cr_st[bold.i], bold.pl.cr_t[bold.i], bold.pl.cr_x[bold.i]], [ST_APPROACH, APPROACH_T - 1, HIM_X + 3]);
+  const out = meet(UNTUVA, 6);
+  creatures_tick(out.g, out.lv, 0, step_of(0, GAIT_WALK, { reach: 5, waiting: 1 }));
+  assert.equal(out.pl.cr_st[out.i], ST_IDLE, 'beyond the Call\'s reach');
+});

@@ -1,0 +1,96 @@
+// The words of the start map's bottom line. Run: node --test src/ui/lines-map.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { GAP_NONE, GAP_IN, GAP_BEHIND } from '../data/weather.mjs';
+import { PHASE_START, PHASE_MAP } from '../data/expedition.mjs';
+import {
+  AHEAD_NONE, AHEAD_LAND, AHEAD_FOG, AHEAD_SHORE, AHEAD_HIGH_CLIFFS, AHEAD_MORE_LAND, SIDE_OPEN, SIDE_SCREE, SIDE_BANK,
+  SIGN_BEAT, SIGN_POD, SIGN_BOLT, SIGN_TRACKS,
+} from '../data/map.mjs';
+import { status_new } from '../rules/status.mjs';
+import { lines_map_storm } from './lines-map.mjs';
+import { lines_middle } from './lines.mjs';
+
+test('the storm words are the reference START_TEXT', () => {
+  assert.equal(lines_map_storm(GAP_NONE), '');
+  assert.equal(lines_map_storm(GAP_IN), 'in the storm');
+  assert.equal(lines_map_storm(GAP_BEHIND), 'storm moving away');
+  assert.equal(lines_map_storm(1), 'storm here in 1 light');
+  assert.equal(lines_map_storm(20), 'storm here in 20 light');
+});
+
+test('the reach view\'s middle: where he stands, then the cell he faces, a closed side never cut away', () => {
+  const st = status_new();
+  st.phase = PHASE_MAP;
+  st.ahead = AHEAD_LAND;
+  st.ahead_land = 0;
+  assert.deepEqual(lines_middle(st, 'meadow'), ['meadow · Ahead: meadow', 'Ahead: meadow', 'meadow']);
+  st.ahead_cliff = 1;
+  st.walked = 1;
+  assert.deepEqual(lines_middle(st, 'meadow'), [
+    'meadow · explored · Ahead: cliff · meadow', 'Ahead: cliff · meadow', 'meadow · explored · Ahead: cliff', 'Ahead: cliff', 'cliff',
+    'meadow · explored',
+  ]);   // the reference's list order: the closed side is the last thing cut
+  st.ahead = AHEAD_FOG;
+  assert.equal(lines_middle(st, 'meadow')[1], 'Ahead: cliff · fog');
+  st.ahead = AHEAD_NONE;
+  assert.deepEqual(lines_middle(st, 'meadow'), ['meadow · explored']);
+});
+
+test('the reach view says the side kind, the signs and the names, in the reference\'s order of forms', () => {
+  const st = status_new();
+  st.phase = PHASE_MAP;
+  st.ahead = AHEAD_LAND;
+  st.ahead_cliff = SIDE_SCREE;
+  assert.deepEqual(lines_middle(st, 'rock'), [
+    'rock · Ahead: loose scree · meadow', 'Ahead: loose scree · meadow', 'rock · Ahead: loose scree', 'Ahead: loose scree',
+    'loose scree', 'rock',
+  ]);
+  st.ahead_cliff = SIDE_BANK;
+  assert.equal(lines_middle(st, 'rock')[4], 'earth bank');
+  st.ahead_cliff = SIDE_OPEN;
+  st.ahead_signs = SIGN_POD | SIGN_TRACKS;
+  st.here_signs = SIGN_TRACKS;
+  st.ahead_name = 'Hollow Oak';
+  st.here_name = 'The Weir';
+  assert.deepEqual(lines_middle(st, 'rock'), [
+    'The Weir · tracks · Ahead: Hollow Oak · pod found, tracks', 'The Weir · tracks · Ahead: Hollow Oak', 'The Weir · tracks',
+    'The Weir · Ahead: Hollow Oak · pod found, tracks', 'Ahead: Hollow Oak · pod found, tracks', 'The Weir',
+  ]);
+});
+
+test('a slow beat is said first and a charged stone last, in the reference\'s order of signs', () => {
+  const st = status_new();
+  st.phase = PHASE_MAP;
+  st.ahead = AHEAD_LAND;
+  st.ahead_signs = SIGN_BEAT | SIGN_POD | SIGN_TRACKS | SIGN_BOLT;
+  st.here_signs = SIGN_BOLT;
+  st.here_name = 'The Weir';
+  st.ahead_name = 'Oak';
+  assert.equal(lines_middle(st, 'rock')[0], 'The Weir · bolt · Ahead: Oak · slow beat, pod found, tracks, bolt');
+  st.ahead_signs = SIGN_BEAT | SIGN_BOLT;
+  assert.equal(lines_middle(st, 'rock')[0], 'The Weir · bolt · Ahead: Oak · slow beat, bolt');
+});
+
+test('off the land and on the border ring the line says shore, high cliffs or more land', () => {
+  const st = status_new();
+  st.phase = PHASE_MAP;
+  st.ahead = AHEAD_SHORE;
+  assert.deepEqual(lines_middle(st, 'meadow'), ['meadow · Ahead: shore', 'Ahead: shore', 'meadow']);
+  st.ahead = AHEAD_HIGH_CLIFFS;
+  assert.equal(lines_middle(st, 'meadow')[1], 'Ahead: high cliffs');
+  st.ahead = AHEAD_MORE_LAND;
+  assert.equal(lines_middle(st, 'meadow')[1], 'Ahead: more land');
+});
+
+test('the start map\'s middle: the place and the storm, the storm alone, the place; the place alone on the reach view', () => {
+  const st = status_new();
+  st.phase = PHASE_START;
+  st.storm = 20;
+  assert.deepEqual(lines_middle(st, 'meadow'), ['meadow · storm here in 20 light', 'storm here in 20 light', 'meadow']);
+  st.storm = GAP_NONE;
+  assert.deepEqual(lines_middle(st, 'meadow'), ['meadow']);
+  st.phase = PHASE_MAP;
+  st.storm = 20;
+  assert.deepEqual(lines_middle(st, 'meadow'), ['meadow']);
+});

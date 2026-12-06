@@ -1,0 +1,47 @@
+// Her bed (internal issue 202): the tile of the bed a wild Loika keeps in her place, what feeding tells him of it, and where her page and
+// the night read it. The bed is one of her four haunts (SLOT_BED, rules/haunts.mjs); a fed Loika's bed goes on her page as the haunt she
+// keeps at night (state/her.mjs her_keep_put), the one record the map's bed mark and the night's pod read, so nothing else holds it.
+// Writes only through state/.
+import { SLOT_BED, SLOT_N, NO_SITE } from '../data/creatures.mjs';
+import { HINT_BED, HINT_OF_SITE } from '../data/diet.mjs';
+import { DAY_PART_N, PART_NIGHT } from '../data/day.mjs';
+import { her_keep_put, her_keep_place } from '../state/her.mjs';
+
+// The bed's side of him, as the fed line says it: the way of the longer of the two distances (south or east on a tie, as book_from).
+const BED_NORTH = 0;
+const BED_SOUTH = 1;
+const BED_WEST = 2;
+const BED_EAST = 3;
+
+// The tile (y * 256 + x) of the bed of creature `i` of the place `pl` (its level `lv`), or -1 when she has none.
+export function bed_tile(lv, pl, i) {
+  const site = pl.cr_hs[i * SLOT_N + SLOT_BED];
+  return site === NO_SITE || !lv.cw ? -1 : lv.cw.sites.y[site] * 256 + lv.cw.sites.x[site];
+}
+
+// The tile (y * 256 + x) of the bed her page keeps for Loika `id`, or -1 when it holds none.
+export function bed_kept(game, id) {
+  const at = id * DAY_PART_N + PART_NIGHT;
+  return game.her.keep_k[at] === HINT_BED ? game.her.keep_y[at] * 256 + game.her.keep_x[at] : -1;
+}
+
+// The fed line's number for a bed: 1 + the kind of the haunt's word * 4 + the side of (from_x, from_y),
+// where he stands (data/night-words.mjs reads it).
+function bed_say(site_kind, tile, from_x, from_y) {
+  const dx = (tile & 255) - from_x;
+  const dy = (tile >> 8) - from_y;
+  let side;
+  if (Math.abs(dx) > Math.abs(dy)) side = dx < 0 ? BED_WEST : BED_EAST;
+  else side = dy < 0 ? BED_NORTH : BED_SOUTH;
+  return 1 + HINT_OF_SITE[site_kind] * 4 + side;
+}
+
+// She is fed: her bed goes on her page, and the number the fed line says it with is returned (0 when she keeps no bed).
+// `i`: her place in the place's creatures; the side is told from where he stands.
+export function bed_told(game, lv, pl, i) {
+  const tile = bed_tile(lv, pl, i);
+  if (tile < 0) return 0;
+  her_keep_put(game.her, pl.cr_id[i], PART_NIGHT, tile, HINT_BED);
+  her_keep_place(game.her, pl.cr_id[i], game.cell);
+  return bed_say(lv.cw.sites.kind[pl.cr_hs[i * SLOT_N + SLOT_BED]], tile, game.x, game.y);
+}

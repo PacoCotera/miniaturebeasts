@@ -1,0 +1,29 @@
+diff --git a/prototypes/station/src/views/cargo-props.mjs b/prototypes/station/src/views/cargo-props.mjs
+index f5dbb5915..6ed12059f 100644
+--- a/prototypes/station/src/views/cargo-props.mjs
++++ b/prototypes/station/src/views/cargo-props.mjs
+@@ -32,9 +32,10 @@ export function cargoBuild(m, spec, home, frame) {
+ 
+   // ---- the crates: the first is on the table, the next two on the ledge ----
+   const crateView = (e, size) => {
+-    const walk = e.kind === "walk", tag = walk && e.c.n != null ? e.c.n : null;
++    const walk = e.kind === "walk", tag = walk && e.c.n != null ? e.c.n : null, k = walk ? (e.c.pods || []).length : 0;
++    const tagWords = k === 0 ? Sg.tag : plural(k, Sg.tagPods.one, Sg.tagPods.many);
+     return { parcel: !walk, picture: walk ? slot(size === "table" ? P.sealed : P.crate, size === "table" ? [256, 176] : [64, 64]) : slot(size === "table" ? "crate-sitting-256x176" : "crate-sitting-80x56", size === "table" ? [256, 176] : [80, 56]),
+-      tag: tag == null ? "" : fill(Sg.tag, { n: tag }), tagShort: tag == null ? "" : fill(Sg.tagShort, { n: tag }), ring: walk && (e.c.pods || []).length > 0 };
++      tag: tag == null ? "" : fill(tagWords, { n: tag, k }), tagShort: tag == null ? "" : fill(Sg.tagShort, { n: tag }), ring: walk && (e.c.pods || []).length > 0 };
+   };
+   const hand = ready[0] ?? null, table = hand && { ...crateView(hand, "table"), open: !!c.open };
+   if (table && c.open) {
+diff --git a/prototypes/ui/specs/station/cargo.json b/prototypes/ui/specs/station/cargo.json
+index 40eb04457..a12e48f86 100644
+--- a/prototypes/ui/specs/station/cargo.json
++++ b/prototypes/ui/specs/station/cargo.json
+@@ -53,6 +53,7 @@
+   "newPods": {"one": "Look at the pods", "few": "Look at the pods"},
+   "end": {"confirm": "See the portrait"},
+   "tag": "Expedition {n}",
++  "tagPods": {"one": "Expedition {n} · 1 pod inside", "many": "Expedition {n} · {k} pods inside"},
+   "tagShort": "{n}",
+   "shelf": {"title": "Nursery shelf", "count": "{n} on the shelf"},
+   "counters": {"e": "Energy", "d": "Data", "s": "Essence"},

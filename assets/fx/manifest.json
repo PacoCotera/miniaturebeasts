@@ -1,0 +1,25 @@
+{ "format": 1, "pack": "fx", "sources": [
+{"name":"fx/glint","file":"glint.png","sha256":"826c20247312458306b6025ffc9c2cd53a0202c48f8e44f366a001a8b250c6a1","origin":"game","path":"prototypes/exploration/art/props/find-glint-1.png","made":"painted","desk":"art","sign":"67c6fad30e","licence":"ours"},
+{"name":"fx/bubble_notice_11px","file":"bubble_notice_11px.png","sha256":"b7853db79173af57cc29db9145b622b85e262f592a86ce6a420d36292e7b9ec8","origin":"pixel-desk","path":"tools/credit-runner/runs/pixel-bubbles-1/marks/bubble_notice_11x13.png","made":"pixel","desk":"pixel","sign":"34e26f24fa","licence":"ours"},
+{"name":"fx/bubble_settle_11px","file":"bubble_settle_11px.png","sha256":"e21f7610ed1b978dbded2daa24295a74f6226b6b4ed1418afbf7074637ff3fd7","origin":"pixel-desk","path":"tools/credit-runner/runs/pixel-bubbles-1/marks/bubble_settle_11x13.png","made":"pixel","desk":"pixel","sign":"1256247198","licence":"ours"},
+{"name":"fx/bubble_cue_11px","file":"bubble_cue_11px.png","sha256":"55612196349cf813d6856819d1d0e69958be7268ff82d72d48efb37db2b7725b","origin":"pixel-desk","path":"tools/credit-runner/runs/pixel-bubbles-1/marks/bubble_cue_11x13.png","made":"pixel","desk":"pixel","sign":"f8bb71c71b","licence":"ours"},
+{"name":"fx/bubble_fruit_11px","file":"bubble_fruit_11px.png","sha256":"e5a702b7dfb22c6fa41e0a99c7f1555d84c1e098b9832bf72ee21bb34f307e73","origin":"pixel-desk","path":"tools/credit-runner/runs/pixel-bubbles-1/marks/bubble_fruit_11x13.png","made":"pixel","desk":"pixel","sign":"de57452f75","licence":"ours"},
+{"name":"fx/bubble_curious_11px","file":"bubble_curious_11px.png","sha256":"a13a4894e6dc8a7c095fd4580226290ebb87ef0449dcd56caba45b62cf6312b0","origin":"pixel-desk","path":"tools/credit-runner/runs/pixel-bubbles-1/marks/bubble_curious_11x13.png","made":"pixel","desk":"pixel","sign":"49caba3d8d","licence":"ours"},
+{"name":"fx/drop_wet_5px","file":"drop_wet_5px.png","sha256":"0703cfd0f034d34de3d7fa5836cda4e77eedb6fac5f05ddc8c1a9f5fd6fcf868","origin":"pixel-desk","path":"tools/credit-runner/runs/pixel-bubbles-1/marks/drop_wet_5x7.png","made":"pixel","desk":"pixel","sign":"a8965a4c78","licence":"ours"},
+{"name":"fx/pip_on_6px","file":"pip_on_6px.png","sha256":"d1e52b50ac139f29b62b312c2a881bf14e4492b3de25013dc6c138d9b82e4763","origin":"pixel-desk","path":"tools/credit-runner/runs/pixel-bubbles-1/marks/pip_settle_on_6.png","made":"pixel","desk":"pixel","sign":"1037b286c5","licence":"ours"},
+{"name":"fx/pip_off_6px","file":"pip_off_6px.png","sha256":"ae2be5fe4efd6b49a816cbc9ac7f930ac6822c24d8d0c36b2a070102131aeabd","origin":"pixel-desk","path":"tools/credit-runner/runs/pixel-bubbles-1/marks/pip_settle_off_6.png","made":"pixel","desk":"pixel","sign":"15e00de9e8","licence":"ours"}
+],
+"entries": [
+{"entry":0,"name":"fx/glint","kind":"picture","w":12,"h":13,"dx":0,"dy":0,"from":"fx/glint","colours":"exact"},
+{"entry":1,"name":"fx/icon_energy","kind":"picture","w":12,"h":12,"dx":0,"dy":0,"from":"hud/energy","colours":"exact"},
+{"entry":2,"name":"fx/icon_data","kind":"picture","w":14,"h":14,"dx":0,"dy":0,"from":"hud/data","colours":"exact"},
+{"entry":3,"name":"fx/icon_essence","kind":"picture","w":14,"h":14,"dx":0,"dy":0,"from":"hud/essence","colours":"exact"},
+{"entry":4,"name":"fx/bubble_notice_11px","kind":"picture","w":11,"h":13,"dx":0,"dy":0,"from":"fx/bubble_notice_11px","colours":"exact"},
+{"entry":5,"name":"fx/bubble_settle_11px","kind":"picture","w":11,"h":13,"dx":0,"dy":0,"from":"fx/bubble_settle_11px","colours":"exact"},
+{"entry":6,"name":"fx/bubble_cue_11px","kind":"picture","w":11,"h":13,"dx":0,"dy":0,"from":"fx/bubble_cue_11px","colours":"exact"},
+{"entry":7,"name":"fx/bubble_fruit_11px","kind":"picture","w":11,"h":13,"dx":0,"dy":0,"from":"fx/bubble_fruit_11px","colours":"exact"},
+{"entry":8,"name":"fx/bubble_curious_11px","kind":"picture","w":11,"h":13,"dx":0,"dy":0,"from":"fx/bubble_curious_11px","colours":"exact"},
+{"entry":9,"name":"fx/drop_wet_5px","kind":"picture","w":5,"h":7,"dx":0,"dy":0,"from":"fx/drop_wet_5px","colours":"exact"},
+{"entry":10,"name":"fx/pip_on_6px","kind":"picture","w":6,"h":6,"dx":0,"dy":0,"from":"fx/pip_on_6px","colours":"exact"},
+{"entry":11,"name":"fx/pip_off_6px","kind":"picture","w":6,"h":6,"dx":0,"dy":0,"from":"fx/pip_off_6px","colours":"exact"}
+] }

@@ -1,0 +1,145 @@
+
+=== as the generator is today (only records made by an X_new() factory are typed) ===
+151 modules; 837 functions, 488 translated whole {"data":{"ok":0,"refused":5},"rules":{"ok":209,"refused":257},"state":{"ok":279,"refused":79}}; 1520 constants/tables/records translated
+generated C text of the translated functions: 126742 bytes; whole-number tables: 682 bytes; string tables (ILP32, pointers and text): 8115 bytes
+functions refused, by root cause (a caller counts under what stopped the function it calls):
+     56  record_as_value
+     40  record_argument
+     35  untyped_record_param
+     31  index_of_untyped
+     24  no_such_field
+     16  call_unknown
+     15  u32_value
+     12  call_out_of_slice
+     12  float
+     12  float_element
+     10  array_as_value
+      9  name_unknown
+      8  default_param
+      8  index_of_scalar
+      7  method:set
+      6  name_out_of_slice
+      6  new_in_body
+      5  assign_to_name
+      5  member_of_untyped
+      5  u32_compare
+      3  arrow
+      3  big_int
+      3  method:fill
+      2  logical_value
+      2  member_dynamic
+      2  uninitialised_local
+      1  assign_target
+      1  division
+      1  math:floor_of_non_division
+      1  math:sign
+      1  member_of_local
+      1  method:encode
+      1  method:subarray
+      1  name_as_value
+      1  null_compare
+      1  object_literal_in_body
+      1  operator
+      1  undefined
+constants refused:
+     12  call_factory
+     10  table_not_whole_numbers
+      9  big_int
+      9  float
+      4  table_2d
+      3  method:from
+      2  name_out_of_slice
+      2  new_in_body
+      1  division
+      1  null_field_without_hint
+      1  record_field_str
+      1  string_value
+
+=== if every record type and every name of another module were known (--assume-records) ===
+151 modules; 837 functions, 619 translated whole {"data":{"ok":4,"refused":1},"rules":{"ok":301,"refused":165},"state":{"ok":314,"refused":44}}; 1520 constants/tables/records translated
+generated C text of the translated functions: 178524 bytes; whole-number tables: 682 bytes; string tables (ILP32, pointers and text): 8115 bytes
+functions refused, by root cause (a caller counts under what stopped the function it calls):
+     31  u32_value
+     22  float
+     15  float_element
+     14  untyped_record_param
+     13  member_dynamic
+     12  assign_to_name
+     11  no_such_field
+      8  default_param
+      8  index_of_untyped
+      8  record_argument
+      7  method:set
+      7  new_in_body
+      6  u32_compare
+      5  index_of_scalar
+      5  method:subarray
+      4  arrow
+      4  logical_value
+      4  null_compare
+      3  big_int
+      3  call_unknown
+      3  math:floor_of_non_division
+      3  name_out_of_slice
+      2  assign_target
+      2  call_out_of_slice
+      2  division
+      2  local_of_unsupported_type
+      2  method:charCodeAt
+      2  name_unknown
+      2  operator
+      2  uninitialised_local
+      1  math:sign
+      1  method:decode
+      1  method:encode
+      1  null_value
+      1  object_literal_in_body
+      1  undefined
+constants refused:
+     12  call_factory
+     10  table_not_whole_numbers
+      9  big_int
+      9  float
+      4  table_2d
+      3  method:from
+      2  name_out_of_slice
+      2  new_in_body
+      1  division
+      1  null_field_without_hint
+      1  record_field_str
+      1  string_value
+
+=== every occurrence in the source, by construct ===
+    577  new typed array (supported)
+     69  division / (taken only as (a / b) | 0 or Math.floor(a / b))
+     56  Math.abs (supported)
+     45  method .fill()
+     33  spread / rest
+     26  new Uint32Array
+     24  method .set()
+     24  unsigned shift >>>
+     20  Math.max (supported)
+     16  keyword while
+     14  Math.floor (supported)
+     14  Math.imul
+     14  fractional number
+     13  Math.min (supported)
+      5  global Array
+      4  Math.sign
+      4  method .from()
+      4  new Array
+      3  method .charCodeAt()
+      3  new Float64Array
+      2  method .subarray()
+      1  Math.ceil
+      1  Math.hypot
+      1  arrow function (closure)
+      1  exponent **
+      1  for...of
+      1  global String
+      1  method .decode()
+      1  method .encode()
+      1  method .fromCharCode()
+      1  method .push()
+      1  new TextDecoder
+      1  new TextEncoder

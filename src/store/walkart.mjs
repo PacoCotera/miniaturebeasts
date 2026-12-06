@@ -1,0 +1,50 @@
+// The reader of the walk art's pack (baked/pack/walk.pack): the 256-colour palette the place's pictures are drawn in, the explorer's
+// frames, the bush (full and bare, plain and mirrored) and the fruit carried. The bytes come in from the caller. A bad file comes back as
+// a code (store/pack.mjs), not a throw.
+import {
+  PAWN_FRAMES, PAWN_SIZE, BUSH_W, BUSH_H, FRUIT_W, FRUIT_H, WALK_ENTRY_PALETTE, WALK_ENTRY_PAWN, WALK_ENTRY_BUSH, WALK_ENTRY_BUSH_MIRROR,
+  WALK_ENTRY_FRUIT, WALK_ENTRIES,
+} from '../data/walk.mjs';
+import { PACK_WALK } from '../data/pack-file.mjs';
+import { pack_new, pack_open_n, pack_pic_of, pack_table, pack_table_of, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
+
+// The pictures of the pack's entries from `first`, `n` of them, each w x h, or null when one is not.
+function pictures_of(pack, first, count, width, height) {
+  const list = [];
+  for (let i = 0; i < count; i++) {
+    const pic = pack_pic_of(pack, first + i, width, height);
+    if (pic === null) return null;
+    list.push(pic.pixels);
+  }
+  return list;
+}
+
+// bytes: the file. Returns { err, art }: art.palette is 256 x (red, green, blue) bytes; art.pawn is PAWN_FRAMES pictures of PAWN_SIZE x
+// PAWN_SIZE palette numbers; art.bush_full, bush_bare, bush_full_m, bush_bare_m are BUSH_W x BUSH_H; art.bush_mirror[n] is 1 where the bush
+// of id b<n> stands mirrored; art.fruit is FRUIT_W x FRUIT_H.
+export function walkart_load(bytes) {
+  const out = { err: PACK_OK, art: null };
+  const pack = pack_new();
+  out.err = pack_open_n(bytes, PACK_WALK, WALK_ENTRIES, pack);
+  if (out.err !== PACK_OK) return out;
+  const colours = pack_table_of(pack, WALK_ENTRY_PALETTE, 256);
+  const pawn = pictures_of(pack, WALK_ENTRY_PAWN, PAWN_FRAMES, PAWN_SIZE, PAWN_SIZE);
+  const bush = pictures_of(pack, WALK_ENTRY_BUSH, 4, BUSH_W, BUSH_H);
+  const mirror = pack_table(pack, WALK_ENTRY_BUSH_MIRROR);
+  const fruit = pack_pic_of(pack, WALK_ENTRY_FRUIT, FRUIT_W, FRUIT_H);
+  if (colours === null || pawn === null || bush === null || mirror === null || fruit === null) { out.err = PACK_ERR_PICTURE; return out; }
+  const palette = new Uint8Array(768);
+  for (let i = 0; i < 256; i++) {
+    palette[i * 3] = (colours[i] >>> 16) & 255;
+    palette[i * 3 + 1] = (colours[i] >>> 8) & 255;
+    palette[i * 3 + 2] = colours[i] & 255;
+  }
+  // The wild creatures' pictures come from the creature pack (main-load.mjs puts them in the last six).
+  out.art = {
+    palette, pawn, bush_full: bush[0], bush_bare: bush[1], bush_full_m: bush[2], bush_bare_m: bush[3], bush_mirror: mirror,
+    fruit: fruit.pixels, creature_rows: null, creature_frames: null, creature_minis: null, creature_curl: null,
+    creature_saddled: null, creature_saddled_curl: null, creature_beats: null, loika_top: 0,
+    creature_dusk: null, creature_night: null,
+  };
+  return out;
+}

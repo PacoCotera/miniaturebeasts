@@ -1,0 +1,91 @@
+// Unit tests of the marks beside a wild one (render/wild-marks.mjs): the lines trailing a creature that flees, the glint over a Tuikis
+// that glows, and her bubble, pips and drop. Run: node --test src/render/wild-marks.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { wild_marks_draw } from './wild-marks.mjs';
+import { port_of } from './blit.mjs';
+import { game_new, game_set_carry } from '../state/game.mjs';
+import { dock_known_add } from '../state/dock.mjs';
+import { game_cr_clear, game_cr_add } from '../state/creature.mjs';
+import { game_cr_state, game_cr_face, game_cr_calm, game_cr_wet } from '../state/creature-turn.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
+import { ST_FLEE, ST_GLOW, ST_IDLE, ST_ALERT, ST_APPROACH, ST_SEEK, ST_EAT, ST_SHAKE } from '../data/creatures.mjs';
+import { SP_LOIKA, SP_TUIKIS } from '../data/species.mjs';
+import { VIEW_W, VIEW_H } from '../data/walk.mjs';
+import { FX_NOTHING, BUBBLE_N } from '../data/effects.mjs';
+
+const X = 100;
+const Y = 100;
+const BUBBLE_AT = [X + 11, Y - 9];
+const SP_EATER = 2;   // a kind that takes the fruit
+
+// One pixel pictures: bubble k is the number 10 + k, the drop 20, the lit pip 30, the unlit pip 31.
+const one = (colour) => ({ width: 1, height: 1, pixels: Uint16Array.from([colour]) });
+const MARKS = {
+  bubble: Array.from({ length: BUBBLE_N }, (_, k) => one(10 + k)), drop: one(20), pip_on: one(30), pip_off: one(31),
+};
+
+function draw(sp, st, face, edit, marks) {
+  const g = game_new();
+  game_cr_clear(g);
+  const i = game_cr_add(g, cr_spec({ id: 1, x: 4, y: 4, sp }));
+  game_cr_state(g, i, st, 0);
+  game_cr_face(g, i, face);
+  edit(g, i);
+  const pixels = new Uint8Array(VIEW_W * VIEW_H);
+  const glint = { width: 2, height: 1, pixels: Uint16Array.from([43, FX_NOTHING]) };
+  wild_marks_draw(port_of(pixels, { x: 0, y: 0 }), { game: g, glint, marks }, i, X, Y);
+  return Array.from(pixels.keys()).filter((at) => pixels[at] !== 0).map((at) => [at % VIEW_W, Math.floor(at / VIEW_W), pixels[at]]);
+}
+const plain = () => {};
+const marks = (sp, st, face) => draw(sp, st, face, plain, null);
+const bubbles = (sp, st, edit) => draw(sp, st, 1, edit, MARKS);
+
+test('a creature that flees trails three 6 px lines of bone on the side she runs from', () => {
+  const right = marks(SP_LOIKA, ST_FLEE, 1);
+  assert.equal(right.length, 18);
+  assert.deepEqual(right[0], [X - 4, Y + 14, 7]);
+  assert.deepEqual(right[17], [X + 1, Y + 22, 7]);
+  assert.deepEqual(marks(SP_LOIKA, ST_FLEE, -1)[0], [X + 30, Y + 14, 7]);
+});
+
+test('a Tuikis that glows has the glint 20 px right and 2 down; a glowing Loika and an idle Tuikis have none', () => {
+  assert.deepEqual(marks(SP_TUIKIS, ST_GLOW, 1), [[X + 20, Y + 2, 43]]);
+  assert.deepEqual(marks(SP_LOIKA, ST_GLOW, 1), []);
+  assert.deepEqual(marks(SP_TUIKIS, ST_IDLE, 1), []);
+});
+
+test('startled, curious and going for fruit each wear their bubble 11 px right and 9 above her picture', () => {
+  assert.deepEqual(bubbles(SP_LOIKA, ST_ALERT, plain), [[...BUBBLE_AT, 10]]);
+  assert.deepEqual(bubbles(SP_LOIKA, ST_APPROACH, plain), [[...BUBBLE_AT, 14]]);
+  assert.deepEqual(bubbles(SP_EATER, ST_SEEK, plain), [[...BUBBLE_AT, 13]]);
+  assert.deepEqual(bubbles(SP_LOIKA, ST_IDLE, plain), []);
+});
+
+test('a known kind that takes fruit wears the fruit bubble while he carries one, unless it eats', () => {
+  const carry = (g) => { game_set_carry(g, 1); dock_known_add(g.dock, SP_EATER); };
+  assert.deepEqual(bubbles(SP_EATER, ST_IDLE, carry), [[...BUBBLE_AT, 13]]);
+  assert.deepEqual(bubbles(SP_EATER, ST_EAT, carry), []);
+  assert.deepEqual(bubbles(SP_EATER, ST_IDLE, (g) => game_set_carry(g, 1)), []);
+});
+
+test('a settling Tuikis wears the settle bubble and lights a pip for each two quiet actions, four at most', () => {
+  const calm = (n) => (g, i) => game_cr_calm(g, i, n);
+  const pips = (n) => bubbles(SP_TUIKIS, ST_IDLE, calm(n)).filter(([, y]) => y === Y + 30).map(([x, , c]) => [x - X, c]);
+  assert.deepEqual(bubbles(SP_TUIKIS, ST_IDLE, calm(1)).filter(([, y]) => y === BUBBLE_AT[1]), [[...BUBBLE_AT, 11]]);
+  assert.deepEqual(pips(1), [[2, 31], [9, 31], [16, 31], [23, 31]]);
+  assert.deepEqual(pips(5), [[2, 30], [9, 30], [16, 31], [23, 31]]);
+  assert.deepEqual(pips(12), [[2, 30], [9, 30], [16, 30], [23, 30]]);
+  assert.deepEqual(bubbles(SP_TUIKIS, ST_GLOW, calm(5)).filter(([, y]) => y !== Y + 2), []);
+  assert.deepEqual(bubbles(SP_LOIKA, ST_IDLE, calm(5)), []);
+});
+
+test('a wet one carries the drop 25 px right and 6 down unless she is shaking it off', () => {
+  const wet = (g, i) => game_cr_wet(g, i, 1);
+  assert.deepEqual(bubbles(SP_LOIKA, ST_IDLE, wet), [[X + 25, Y + 6, 20]]);
+  assert.deepEqual(bubbles(SP_LOIKA, ST_SHAKE, wet), []);
+});
+
+test('with no marks loaded no bubble is drawn', () => {
+  assert.deepEqual(draw(SP_LOIKA, ST_ALERT, 1, plain, null), []);
+});

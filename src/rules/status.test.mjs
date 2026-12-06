@@ -1,0 +1,340 @@
+// Unit tests of rules/status.mjs: the record the screens read. status_new makes it once; status_fill fills it again after each press: the check button's word and way, what he faces, what is left in sight,
+// the amber mark of the tile the check button acts on, the message (hidden under a waiting confirm), the day's numbers and the goal line. Run: node --test src/rules/status.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { status_new, status_fill, goal_fill, way_to_cell } from './status.mjs';
+import { finds_action, finds_front } from './finds.mjs';
+import { left_new, left_fill } from './left.mjs';
+import { idle_way } from './idle.mjs';
+import { press_action } from './press.mjs';
+import { walk_arrive } from './walk.mjs';
+import {
+  game_new, game_set_pos, game_set_facing, game_set_carry, game_set_walked, game_set_msg, game_light_spend, game_here,
+} from '../state/game.mjs';
+import { night_met_add, night_fed_add, night_home_set, night_set_confirm, day_part } from '../state/night.mjs';
+import { hold_pod_put_her } from '../state/hold.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
+import { day_level } from './day.mjs';
+import { ID_MAX, NO_LOIKA } from '../data/night.mjs';
+import { LEFT_FRUIT, LEFT_KINDS, HOW_SLAB, FEAT_SLAB, UNDER_MAT } from '../data/hold.mjs';
+import { DIR_UP, DIR_LEFT, DIR_RIGHT, FEAT_BUSH, WAY_N, WAY_SW } from '../data/walk.mjs';
+import { MAP_W } from '../data/expedition.mjs';
+import { FEAT_CUP, FEAT_STONE, FEAT_MARK } from '../data/pieces.mjs';
+import {
+  ACT_CONFIRM, CHECK_NONE, CHECK_PICK, CHECK_PUSH, CHECK_STILL, CHECK_TAKE_DEW, CHECK_TAKE_CHARGE, CHECK_READ_MARK, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME, GOAL_TARGET, MSG_NONE, MSG_PUSH_MAT,
+} from '../data/codes.mjs';
+import { replay_play, SLAB_REPLAYS } from '../../parity/replay-kit.mjs';
+
+const blocked = Uint8Array.from([0, 1]);
+function field(w, h, feats) {
+  const p = place_hand(w, h);
+  for (const f of feats || []) {
+    const s = place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
+    if (f.under !== undefined) p.fit[0].feat_under[s] = f.under;
+  }
+  const lv = level_make(p, blocked);
+  lv.veilable.fill(0);
+  return lv;
+}
+const slab = (x, y, under) => ({ kind: FEAT_SLAB, id: 0, x, y, under: under || UNDER_MAT });
+const bush = (x, y) => ({ kind: FEAT_BUSH, id: 0, x, y });
+function at(lv, x, y, dir) {
+  const g = game_new();
+  game_set_pos(g, x, y);
+  game_set_facing(g, dir);
+  walk_arrive(g, lv);
+  return g;
+}
+
+test('status_new: a record of plain numbers, nothing marked, the names and counts sized for the realm and the kinds', () => {
+  const out = status_new();
+  assert.equal(out.names.length, ID_MAX);
+  assert.equal(out.lcount.length, LEFT_KINDS);
+  assert.equal(out.lway.length, LEFT_KINDS);
+  assert.equal(out.near, LEFT_FRUIT);
+  assert.equal(out.front, -1);
+  assert.deepEqual([out.mark_x, out.mark_y], [-1, -1]);
+  assert.equal(out.phase, 2);
+  assert.equal(out.msg_kind, 0);
+});
+
+test('status_new: each call makes its own record', () => {
+  const a = status_new();
+  const b = status_new();
+  a.names[3] = 9;
+  assert.equal(b.names[3], 0);
+});
+
+test('status_fill: a bush with fruit in front: the check button picks, the front is the bush, and nothing is marked (only slabs, pods and a sleeper are)', () => {
+  const lv = field(9, 9, [bush(4, 3)]);
+  const g = at(lv, 4, 4, DIR_UP);
+  const out = status_new();
+  status_fill(out, g, lv);
+  assert.equal(out.check, CHECK_PICK);
+  assert.equal(out.check, finds_action(g, lv));
+  assert.equal(out.front, finds_front(g, lv));
+  assert.equal(out.front, 0);
+  assert.deepEqual([out.mark_x, out.mark_y], [-1, -1]);
+});
+
+test('status_fill: a slab in front is marked; the way of "Push the slab" is no turn (check_a is the idle word of the check)', () => {
+  const lv = field(9, 9, [slab(4, 3)]);
+  const g = at(lv, 4, 4, DIR_UP);
+  const out = status_new();
+  status_fill(out, g, lv);
+  assert.equal(out.check, CHECK_PUSH);
+  assert.equal(out.check_a, idle_way(CHECK_PUSH));
+  assert.deepEqual([out.mark_x, out.mark_y], [4, 3]);
+});
+
+test('status_fill: a full dew cup, a charged stone and an unread strike mark in front are marked like a slab (internal issue 199)', () => {
+  const p = place_hand(9, 9);
+  p.fit[0].feat_full[place_hand_piece(p, 0, FEAT_CUP, 0, 4, 3)] = 1;
+  p.fit[0].feat_ch[place_hand_piece(p, 0, FEAT_STONE, 1, 3, 4)] = 2;
+  const strike = place_hand_piece(p, 0, FEAT_MARK, 2, 5, 4);
+  p.fit[0].feat_age[strike] = 4;
+  p.fit[0].feat_glass[strike] = 1;
+  const lv = level_make(p, blocked);
+  lv.veilable.fill(0);
+  const g = at(lv, 4, 4, DIR_UP);
+  g.slot = 5;
+  g.trip.turn = 3;
+  const out = status_new();
+  const faced = [[DIR_UP, CHECK_TAKE_DEW, 4, 3], [DIR_LEFT, CHECK_TAKE_CHARGE, 3, 4], [DIR_RIGHT, CHECK_READ_MARK, 5, 4]];
+  for (const [dir, check, x, y] of faced) {
+    game_set_facing(g, dir);
+    status_fill(out, g, lv);
+    assert.equal(out.check, check);
+    assert.deepEqual([out.mark_x, out.mark_y], [x, y]);
+  }
+});
+
+test('status_fill: nothing to act on: Keep still, no mark, and the mark of an earlier fill is cleared', () => {
+  const lv = field(9, 9, [slab(4, 3)]);
+  const g = at(lv, 4, 4, DIR_UP);
+  const out = status_new();
+  status_fill(out, g, lv);
+  assert.equal(out.mark_x, 4);
+  game_set_facing(g, DIR_RIGHT);
+  status_fill(out, g, lv);
+  assert.equal(out.check, CHECK_STILL);
+  assert.deepEqual([out.mark_x, out.mark_y], [-1, -1]);
+});
+
+test('status_fill: no check word at all leaves no mark', () => {
+  const lv = field(9, 9);
+  const g = at(lv, 4, 4, DIR_UP);
+  const out = status_new();
+  out.check = 99;
+  status_fill(out, g, lv);
+  assert.notEqual(out.check, 99);
+  assert.deepEqual([out.mark_x, out.mark_y], [-1, -1]);
+  assert.equal(CHECK_NONE, 0);
+});
+
+test('status_fill: what is left in sight is the left scan\'s own: the bar, the way, the nearest kind, the counts and ways', () => {
+  const lv = field(9, 9, [bush(6, 4), bush(2, 6)]);
+  const g = at(lv, 4, 4, DIR_UP);
+  const out = status_new();
+  const scan = left_new();
+  left_fill(g, lv, scan);
+  status_fill(out, g, lv);
+  assert.equal(out.left, scan.bar_n);
+  assert.equal(out.way, scan.near_way);
+  assert.equal(out.near, scan.near_kind);
+  assert.deepEqual(Array.from(out.lcount), Array.from(scan.count));
+  assert.deepEqual(Array.from(out.lway), Array.from(scan.way));
+  assert.ok(out.lcount[LEFT_FRUIT] >= 1, 'a bush in sight: ' + out.lcount);
+});
+
+test('status_fill: the explorer\'s own numbers: carry, walked, spent, days, the part and the level of the light', () => {
+  const lv = field(9, 9);
+  const g = at(lv, 4, 4, DIR_UP);
+  game_set_carry(g, 1);
+  game_set_walked(g, 1);
+  game_light_spend(g, 120);
+  g.days = 3;
+  const out = status_new();
+  status_fill(out, g, lv);
+  assert.equal(out.carry, 1);
+  assert.equal(out.walked, game_here(g).walked);
+  assert.equal(out.spent, 120);
+  assert.equal(out.days, 3);
+  assert.equal(out.part, day_part(120));
+  assert.equal(out.level, day_level(120));
+});
+
+test('status_fill: the names are copied, not shared (a later change to the game does not move the record)', () => {
+  const lv = field(9, 9);
+  const g = at(lv, 4, 4, DIR_UP);
+  night_met_add(g.night, 8, 5);
+  const out = status_new();
+  status_fill(out, g, lv);
+  assert.equal(out.names[8], 5);
+  g.night.name_no[8] = 6;
+  assert.equal(out.names[8], 6);   // the record reads the game's table; it keeps no copy
+  assert.equal(out.names, g.night.name_no);
+});
+
+test('status_fill: the message is copied; a waiting take-her-up confirm hides its kind (not its numbers)', () => {
+  const lv = field(9, 9);
+  const g = at(lv, 4, 4, DIR_UP);
+  game_set_msg(g, MSG_PUSH_MAT, 2, 7);
+  const out = status_new();
+  status_fill(out, g, lv);
+  assert.deepEqual([out.msg_kind, out.msg_a, out.msg_b], [MSG_PUSH_MAT, 2, 7]);
+  night_set_confirm(g.night, 0);
+  status_fill(out, g, lv);
+  assert.equal(out.msg_kind, MSG_NONE);
+  assert.deepEqual([out.msg_a, out.msg_b], [2, 7]);
+  night_set_confirm(g.night, -1);
+  status_fill(out, g, lv);
+  assert.equal(out.msg_kind, MSG_PUSH_MAT);
+});
+
+test('goal: no Loika met yet is Find a Loika, her id 0', () => {
+  const lv = field(9, 9);
+  const g = at(lv, 4, 4, DIR_UP);
+  const out = status_new();
+  status_fill(out, g, lv);
+  assert.deepEqual([out.goal, out.goal_id], [GOAL_FIND, 0]);
+});
+
+test('goal: the first Loika met that is not home is the one he follows: feed her, then fed', () => {
+  const lv = field(9, 9);
+  const g = at(lv, 4, 4, DIR_UP);
+  night_met_add(g.night, 8, 2);
+  night_met_add(g.night, 9, 3);
+  const out = status_new();
+  status_fill(out, g, lv);
+  assert.deepEqual([out.goal, out.goal_id], [GOAL_FEED, 8]);
+  night_fed_add(g.night, 8);
+  status_fill(out, g, lv);
+  assert.deepEqual([out.goal, out.goal_id], [GOAL_FED, 8]);
+});
+
+test('goal: a Loika whose pod went home is passed over; with all met gone home the goal is Find again', () => {
+  const lv = field(9, 9);
+  const g = at(lv, 4, 4, DIR_UP);
+  night_met_add(g.night, 8, 2);
+  night_met_add(g.night, 9, 3);
+  night_home_set(g.night, 8, 1);
+  const out = status_new();
+  status_fill(out, g, lv);
+  assert.deepEqual([out.goal, out.goal_id], [GOAL_FEED, 9]);
+  night_home_set(g.night, 9, 1);
+  status_fill(out, g, lv);
+  assert.deepEqual([out.goal, out.goal_id], [GOAL_FIND, 0]);
+});
+
+test('goal: a pod in the Case is Bring it home whoever is met', () => {
+  const lv = field(9, 9);
+  const g = at(lv, 4, 4, DIR_UP);
+  night_met_add(g.night, 8, 2);
+  hold_pod_put_her(g.hold, g.hold.pod_n, { ground: 0, how: HOW_SLAB, day: 1, loika: NO_LOIKA, bx: 0, by: 0 });
+  const out = status_new();
+  status_fill(out, g, lv);
+  assert.deepEqual([out.goal, out.goal_id], [GOAL_HOME, 0]);
+});
+
+test('status_fill: the same record filled again after a press shows the new state (the check button, the light, the box)', () => {
+  const lv = field(9, 9, [slab(4, 3)]);
+  const g = at(lv, 4, 4, DIR_UP);
+  const out = status_new();
+  status_fill(out, g, lv);
+  assert.equal(out.check, CHECK_PUSH);
+  press_action(g, lv, ACT_CONFIRM);
+  status_fill(out, g, lv);
+  assert.equal(out.msg_kind, MSG_PUSH_MAT);
+  assert.equal(out.spent, g.spent);
+  assert.equal(out.check, CHECK_STILL);
+  press_action(g, lv, ACT_CONFIRM);   // the slab moved already: Keep still is a wait
+  status_fill(out, g, lv);
+  assert.equal(out.spent, g.spent);
+  assert.equal(out.msg_kind, g.msg_kind);
+});
+
+// -- the recordings ---------------------------------------------------------------------------------------------------
+
+test('slab recordings: after each press the record agrees with the game and the reference (check word, light, carry, mark on the faced tile)', () => {
+  const out = status_new();
+  let n = 0;
+  let marked = 0;
+  for (const [place, name] of SLAB_REPLAYS) {
+    replay_play(place, name, (s, g, lv, i) => {
+      if (/ light to the next place$/.test(s.mid)) return;
+      status_fill(out, g, lv);
+      assert.equal(out.check, finds_action(g, lv), `${name} press ${i + 1}`);
+      assert.equal(out.spent, g.spent);
+      assert.equal(out.days, g.days);
+      assert.equal(out.carry, s.carry === 'fruit' ? 1 : 0, `${name} press ${i + 1}: carry`);
+      if (out.check === CHECK_PUSH) {
+        assert.equal(out.mark_x >= 0, true, `${name} press ${i + 1}: Push the slab is marked`);
+        marked += 1;
+      }
+      if (out.check === CHECK_STILL) assert.deepEqual([out.mark_x, out.mark_y], [-1, -1]);
+      assert.deepEqual([out.goal, out.goal_id], [g.hold.pod_n > 0 ? GOAL_HOME : GOAL_FIND, 0]);   // no Loika is met on a slab place
+      n += 1;
+    });
+  }
+  assert.ok(n > 100, 'presses ' + n);
+  assert.ok(marked > 5, 'marked ' + marked);
+});
+
+test('a target he chose on the map is the goal, before a pod to bring home: its way from the place he is in', () => {
+  const g = game_new();
+  g.cell = 5 * MAP_W + 5;
+  const out = status_new();
+  g.target = 2 * MAP_W + 5;
+  goal_fill(out, g);
+  assert.deepEqual([out.goal, out.goal_id], [GOAL_TARGET, WAY_N]);
+  g.target = 7 * MAP_W + 3;
+  goal_fill(out, g);
+  assert.deepEqual([out.goal, out.goal_id], [GOAL_TARGET, WAY_SW]);
+  g.target = -1;
+  goal_fill(out, g);
+  assert.deepEqual([out.goal, out.goal_id], [GOAL_FIND, 0]);
+});
+
+test('the compass way from his place to a place, by the places across and down', () => {
+  const g = game_new();
+  g.cell = 5 * MAP_W + 5;
+  assert.equal(way_to_cell(g, 2 * MAP_W + 5), WAY_N);
+  assert.equal(way_to_cell(g, 7 * MAP_W + 3), WAY_SW);
+});
+
+test('a Loika he is finding is the goal too: the way to the place she was last seen in, and none once her sighting is gone', () => {
+  const g = game_new();
+  g.cell = 5 * MAP_W + 5;
+  const out = status_new();
+  g.her.seen_cell[40] = 2 * MAP_W + 5;
+  g.target_who = 40;
+  goal_fill(out, g);
+  assert.deepEqual([out.goal, out.goal_id], [GOAL_TARGET, WAY_N]);
+  g.her.seen_cell[40] = 7 * MAP_W + 3;
+  goal_fill(out, g);
+  assert.deepEqual([out.goal, out.goal_id], [GOAL_TARGET, WAY_SW], 'seen again elsewhere: the way follows her');
+  g.her.seen_cell[40] = -1;
+  goal_fill(out, g);
+  assert.deepEqual([out.goal, out.goal_id], [GOAL_FIND, 0]);
+});
+
+test('the band\'s arrow is cream for a place and for a Loika last seen today, mist for one last seen on an earlier day', () => {
+  const g = game_new();
+  g.cell = 5 * MAP_W + 5;
+  g.days = 3;
+  const out = status_new();
+  g.target = 2 * MAP_W + 5;
+  goal_fill(out, g);
+  assert.equal(out.goal_seen, 1, 'a place he chose');
+  g.target = -1;
+  g.her.seen_cell[40] = 2 * MAP_W + 5;
+  g.her.seen_turn[40] = 3;
+  g.target_who = 40;
+  goal_fill(out, g);
+  assert.equal(out.goal_seen, 1, 'seen today');
+  g.her.seen_turn[40] = 2;
+  goal_fill(out, g);
+  assert.equal(out.goal_seen, 0, 'seen on an earlier day');
+});

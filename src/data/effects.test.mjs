@@ -1,0 +1,36 @@
+// No rule calls a sound or an effect: a rule emits events and the table (data/effects.mjs) maps them. Run: node --test src/data/effects.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import {
+  EVENT_ROWS, EVENT_FLAGS, EVENT_SOUND, EVENT_AT, SND_PRINTS, SND_FIRST, SND_LEN, SND_HZ, SND_MS, FXF_BURST, AT_TILE,
+} from './effects.mjs';
+import { EV_COUNT, EV_READ_PRINTS } from './codes.mjs';
+
+const dir = (name) => new URL('../' + name + '/', import.meta.url);
+
+test('no module of rules/, state/, data/ or store/ imports the sound or the effects', () => {
+  for (const name of ['rules', 'state', 'data', 'store']) {
+    for (const file of readdirSync(dir(name))) {
+      if (!file.endsWith('.mjs') || file.endsWith('.test.mjs') || file === 'effects.mjs' || file === 'fxart.mjs') continue;
+      const text = readFileSync(new URL(file, dir(name)), 'utf8');
+      assert.equal(/from '\.\.\/(sound|render)\//.test(text), false, name + '/' + file);
+    }
+  }
+});
+
+test('every event has a row; the rows that show or play nothing are the events no effect belongs to', () => {
+  assert.equal(EVENT_ROWS.length, EV_COUNT);
+  let silent = 0;
+  for (let i = 0; i < EV_COUNT; i++) if (EVENT_FLAGS[i] === 0 && EVENT_SOUND[i] === 0) silent += 1;
+  assert.ok(silent > 0 && silent < EV_COUNT);
+});
+
+test('her prints read: the blip of blips.mjs :12 (600 Hz 50 ms, 450 Hz 70 ms) and a burst at the print tile', () => {
+  assert.equal(EVENT_SOUND[EV_READ_PRINTS], SND_PRINTS);
+  assert.equal(EVENT_FLAGS[EV_READ_PRINTS], FXF_BURST);
+  assert.equal(EVENT_AT[EV_READ_PRINTS], AT_TILE);
+  const first = SND_FIRST[SND_PRINTS];
+  assert.deepEqual([SND_HZ[first], SND_MS[first], SND_HZ[first + 1], SND_MS[first + 1]], [600, 50, 450, 70]);
+  assert.equal(SND_LEN[SND_PRINTS], 2);
+});

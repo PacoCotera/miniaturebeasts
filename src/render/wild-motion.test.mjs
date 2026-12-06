@@ -1,0 +1,82 @@
+// Unit tests of how a wild one's state moves her (render/wild-motion.mjs and wild_pose): the bob, the jiggle and standing still, by state.
+// Run: node --test src/render/wild-motion.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { wild_motion, wild_steps, MOTION_STILL, MOTION_BOB, MOTION_SHAKE } from './wild-motion.mjs';
+import { fx_new, wild_sync, wild_pose } from './fx.mjs';
+import { game_new, game_here } from '../state/game.mjs';
+import { game_cr_clear, game_cr_add } from '../state/creature.mjs';
+import { game_cr_state, game_cr_calm } from '../state/creature-turn.mjs';
+import { game_cr_hab_start } from '../state/creature-routine.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
+import {
+  ST_IDLE, ST_ALERT, ST_FLEE, ST_EAT, ST_FULL, ST_SHAKE, ST_GLOW, ST_WATCH, ST_HUDDLE, ST_CURL, ST_SEEK,
+} from '../data/creatures.mjs';
+import { HAB_SHAKE, HAB_CALM, HAB_SLEEP } from '../data/habit.mjs';
+import { SP_LOIKA, SP_TUIKIS } from '../data/species.mjs';
+
+function one(sp, st) {
+  const g = game_new();
+  game_cr_clear(g);
+  const i = game_cr_add(g, cr_spec({ id: 3, x: 4, y: 4, sp }));
+  game_cr_state(g, i, st, 0);
+  return { g, i, pl: game_here(g) };
+}
+
+test('idle poses bob her, alert, huddle, flight and a meal stand her still, a shake, a full belly and the glow jiggle her', () => {
+  for (const st of [ST_IDLE, ST_WATCH, ST_SEEK]) assert.equal(wild_motion(one(SP_LOIKA, st).pl, 0), MOTION_BOB, 'state ' + st);
+  for (const st of [ST_ALERT, ST_HUDDLE, ST_FLEE, ST_EAT]) assert.equal(wild_motion(one(SP_LOIKA, st).pl, 0), MOTION_STILL, 'state ' + st);
+  for (const st of [ST_SHAKE, ST_FULL, ST_GLOW]) assert.equal(wild_motion(one(SP_LOIKA, st).pl, 0), MOTION_SHAKE, 'state ' + st);
+});
+
+test('a Tuikis settled for 3 quiet actions, or curled, stands still; a Loika with as many bobs on', () => {
+  const tuikis = one(SP_TUIKIS, ST_IDLE);
+  assert.equal(wild_motion(tuikis.pl, 0), MOTION_BOB);
+  game_cr_calm(tuikis.g, 0, 3);
+  assert.equal(wild_motion(tuikis.pl, 0), MOTION_STILL);
+  assert.equal(wild_motion(one(SP_TUIKIS, ST_CURL).pl, 0), MOTION_STILL);
+  const loika = one(SP_LOIKA, ST_IDLE);
+  game_cr_calm(loika.g, 0, 6);
+  assert.equal(wild_motion(loika.pl, 0), MOTION_BOB);
+});
+
+test('a habit stands her still through her tell, jiggles her for the first three beats of a shake and bobs her otherwise', () => {
+  const shake = one(SP_LOIKA, ST_IDLE);
+  game_cr_hab_start(shake.g, 0, HAB_SHAKE, 0, 2);
+  assert.equal(wild_motion(shake.pl, 0), MOTION_STILL, 'tell');
+  shake.pl.cr_hab_n[0] = 3;
+  assert.equal(wild_motion(shake.pl, 0), MOTION_SHAKE, 'beat 1');
+  shake.pl.cr_hab_n[0] = 5;
+  assert.equal(wild_motion(shake.pl, 0), MOTION_BOB, 'beat 3');
+  const calm = one(SP_LOIKA, ST_IDLE);
+  game_cr_hab_start(calm.g, 0, HAB_CALM, 3, 2);
+  assert.equal(wild_motion(calm.pl, 0), MOTION_STILL, 'calm beat 1');
+  calm.pl.cr_hab_n[0] = 4;
+  assert.equal(wild_motion(calm.pl, 0), MOTION_BOB, 'calm beat 2');
+  const sleep = one(SP_LOIKA, ST_IDLE);
+  game_cr_hab_start(sleep.g, 0, HAB_SLEEP, 2, 2);
+  assert.equal(wild_motion(sleep.pl, 0), MOTION_BOB, 'sleep beat 0');
+});
+
+test('only a wild one idle, seeking, approaching, fleeing or watching slides in her step frames', () => {
+  assert.equal(wild_steps(ST_IDLE), 1);
+  assert.equal(wild_steps(ST_FLEE), 1);
+  assert.equal(wild_steps(ST_EAT), 0);
+  assert.equal(wild_steps(ST_SHAKE), 0);
+});
+
+test('a shaking wild one jiggles a pixel aside sixteen times a second, a still one never, and with less motion none does', () => {
+  const shaking = one(SP_LOIKA, ST_SHAKE);
+  const fx = fx_new();
+  wild_sync(fx, shaking.g, 0, 1);
+  assert.equal(wild_pose(fx, shaking.g, 0, 10, 1).dx, -1);
+  assert.equal(wild_pose(fx, shaking.g, 0, 70, 1).dx, 1);
+  assert.equal(wild_pose(fx, shaking.g, 0, 70, 0).dx, 0);
+  const alert = one(SP_LOIKA, ST_ALERT);
+  const fx_alert = fx_new();
+  wild_sync(fx_alert, alert.g, 0, 1);
+  for (let now = 0; now < 5000; now += 70) {
+    const pose = wild_pose(fx_alert, alert.g, 0, now, 1);
+    assert.deepEqual([pose.dx, pose.dy], [0, 0]);
+  }
+});

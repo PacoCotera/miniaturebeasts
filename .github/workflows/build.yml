@@ -1,0 +1,31 @@
+name: Build
+
+# The gate of the game: tools/check-all.sh (imports, structure, sizes, maintainability, unit tests, replays, frozen saves, coverage floors).
+# It runs on the project's own build host (self-hosted runner) because the gate reads a local nightly coverage result and the
+# handover save pack, and the browser rows need the host's Chromium. The repo has no package.json: there is no npm install step.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('build-pr-{0}', github.event.pull_request.number) || format('build-{0}', github.sha) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository   # never a fork on the build host
+    runs-on: [self-hosted, mb-dev]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Gate (tools/check-all.sh)
+        run: sh tools/check-all.sh

@@ -1,0 +1,108 @@
+// The two sprite blitters of the world view, over a picture of palette numbers. Index 0 is "nothing" and leaves what lies under it. A
+// sprite's top-left is at (x, y) in the destination's own pixels and the sprite is clipped to the picture; a caller with a camera
+// subtracts its corner first. lut, when given, is a light table: a number is written as lut[number].
+import { VIEW_W, VIEW_H, CUT_RADIUS, CUT_THRESHOLD, BAYER4 } from '../data/walk.mjs';
+
+const CUT_R2 = CUT_RADIUS * CUT_RADIUS;
+
+// The dither disc: its centre (cx, cy) in world pixels, and the camera's corner (ox, oy) that turns the destination's pixels into world
+// pixels. The Bayer matrix is read in world pixels, so the pattern stays put while the camera moves.
+export function cut_new() {
+  return { cx: 0, cy: 0, ox: 0, oy: 0 };
+}
+
+// The dither disc: a pixel within CUT_RADIUS of the centre is dropped where the Bayer matrix reads under CUT_THRESHOLD.
+function cut_hit(cut, px, py) {
+  const wx = px + cut.ox;
+  const wy = py + cut.oy;
+  if (BAYER4[(wy & 3) * 4 + (wx & 3)] >= CUT_THRESHOLD) return false;
+  return (wx - cut.cx) * (wx - cut.cx) + (wy - cut.cy) * (wy - cut.cy) < CUT_R2;
+}
+
+// A box: its top left corner and its size, in whatever coordinates the drawing function that takes it works in.
+export function rect(x, y, width, height) {
+  return { x, y, w: width, h: height };
+}
+
+// What a frame of the world is painted into: the view's picture of palette numbers and the place's pixel at its top left corner (the
+// camera's). A thing is placed by its place pixel; the port takes the camera off.
+export function port_of(pixels, cam) {
+  return { pixels, x: cam.x, y: cam.y };
+}
+
+// A picture stored plainly: width x height numbers. flip turns it round its middle.
+export function pic_of(pixels, width, height, flip) {
+  return { pixels, width: width, height: height, flip };
+}
+
+// A picture stored plainly, laid on the world view (VIEW_W wide), through the light table lut or null.
+export function blit_raw(view, x, y, pic, lut) {
+  const { pixels, width, height, flip } = pic;
+  const j0 = Math.max(0, -y);
+  const j1 = Math.min(height, VIEW_H - y);
+  const i0 = Math.max(0, -x);
+  const i1 = Math.min(width, VIEW_W - x);
+  for (let j = j0; j < j1; j++) {
+    for (let i = i0; i < i1; i++) {
+      const colour = pixels[j * width + (flip ? width - 1 - i : i)];
+      if (colour !== 0) view[(y + j) * VIEW_W + x + i] = lut ? lut[colour] : colour;
+    }
+  }
+}
+
+// A picture stored plainly, laid on the port at the place pixel (x, y), through the light table lut or null.
+export function port_blit(port, x, y, pic, lut) {
+  blit_raw(port.pixels, x - port.x, y - port.y, pic, lut);
+}
+
+// The destination of an RLE sprite: the picture dst, dw wide, the light table lut (or null) and the dither disc cut (or null),
+// which drops the pixels it covers.
+export function canvas_new(dst, dw, lut, cut) {
+  return { dst, dw, lut, cut };
+}
+
+// Sprite `kind` of a tile set as the blitter reads it: its RLE bytes, where its record starts, its size and its anchor. Made
+// once for each set and kind.
+const sprites = new WeakMap();
+export function spr_of(set, kind) {
+  let known = sprites.get(set);
+  if (known === undefined) {
+    known = [];
+    sprites.set(set, known);
+  }
+  if (known[kind] === undefined) {
+    known[kind] = {
+      rle: set.sprite_atlas, at: set.sprite_at[kind], width: set.sprite_w[kind], height: set.sprite_h[kind],
+      ax: set.sprite_ax[kind], ay: set.sprite_ay[kind]
+    };
+  }
+  return known[kind];
+}
+
+function pixel_put(canvas, x, y, colour) {
+  if (canvas.cut && cut_hit(canvas.cut, x, y)) return;
+  canvas.dst[y * canvas.dw + x] = canvas.lut ? canvas.lut[colour] : colour;
+}
+
+// A picture stored as the tile set stores sprites: for each row, records [skip, run, run numbers] ended by [0, 0] (skip and run are 0..255;
+// trailing nothing is not stored).
+export function blit_rle(canvas, x, y, spr) {
+  const { rle } = spr;
+  const dh = canvas.dst.length / canvas.dw;
+  let cursor = spr.at;
+  for (let row = 0; row < spr.height; row++) {
+    let cx = x;
+    for (;;) {
+      const skip = rle[cursor++];
+      const run = rle[cursor++];
+      if (skip === 0 && run === 0) break;
+      cx += skip;
+      const k1 = Math.min(run, canvas.dw - cx);
+      if (y + row >= 0 && y + row < dh) {
+        for (let k = Math.max(0, -cx); k < k1; k++) pixel_put(canvas, cx + k, y + row, rle[cursor + k]);
+      }
+      cursor += run;
+      cx += run;
+    }
+  }
+}
