@@ -105,7 +105,7 @@
   {
    "name": "words/her-words",
    "file": "src/data/her-words.mjs",
-   "sha256": "6da61da74276aea9641f27d82cf18d1d944e7b506ca25b05aff6a73b74fb7db2",
+   "sha256": "ba9b56b046836f66d9f1fb52af97321b13e54dda4c3ed710a047d4ddef581310",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",
@@ -166,7 +166,7 @@
   {
    "name": "words/pieces-words",
    "file": "src/data/pieces-words.mjs",
-   "sha256": "f1016ef55d2962454252f58e6241becebad629513cff17ee19b671884d7273cf",
+   "sha256": "a46bd57b9a8984bf53ee46ac01e3e627c392104c0c81af170c799ac2f5c263bf",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",

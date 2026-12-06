@@ -150,7 +150,7 @@ test('a sleeper\'s pod that goes home in the crate takes her last sighting with 
   her_seen_put(g.her, 6, 100, 3, 0);
   her_seen_put(g.her, 7, 100, 3, 0);
   end_run(g, w);
-  assert.equal(g.night.home[6], 1);
+  assert.equal(g.night.home[6], g.exp_n);   // the expedition she went home in
   assert.deepEqual([g.her.seen_cell[6], g.her.seen_turn[6]], [-1, 0]);
   assert.deepEqual([g.her.seen_cell[7], g.her.seen_turn[7]], [100, 3]);
 });

@@ -15,7 +15,7 @@ function load_crate_pods(rec, game, crate) {
     bay.pod_how[row] = rec.bay_pod_how[row];
     bay.pod_day[row] = rec.bay_pod_day[row];
     bay.pod_loika[row] = rec.bay_pod_loika[row];
-    if (k < bay.pod_n[crate] && bay.pod_loika[row] !== NO_LOIKA) night_home_set(game.night, bay.pod_loika[row]);
+    if (k < bay.pod_n[crate] && bay.pod_loika[row] !== NO_LOIKA) night_home_set(game.night, bay.pod_loika[row], bay.num[crate]);
   }
 }
 

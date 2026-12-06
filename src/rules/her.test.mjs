@@ -1,9 +1,11 @@
 // Unit tests of her page's rules (step 11a): where a cell lies from the flag, a Loika met and written, which Loika her page names, and the facts the page says. Run: node --test src/rules/her.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { her_from, her_met, her_record_new, her_fill, her_can_find } from './her.mjs';
+import { her_met, her_record_new, her_fill, her_can_find } from './her.mjs';
 import { her_screen } from './her-screen.mjs';
-import { HER_FROM_FLAG, HER_FROM_NORTH, HER_FROM_EAST, HER_FROM_SOUTH, HER_FROM_WEST, HER_STATE_NONE, HER_STATE_FED, HER_STATE_CASE, HER_POD_NONE, HER_POD_CASE, HER_POD_HOME } from '../data/her.mjs';
+import { book_from } from '../state/book.mjs';
+import { FROM_FLAG, FROM_NORTH, FROM_EAST, FROM_SOUTH, FROM_WEST } from '../data/log.mjs';
+import { HER_STATE_NONE, HER_STATE_FED, HER_STATE_CASE, HER_STATE_HOME, HER_POD_NONE, HER_POD_CASE, HER_POD_HOME } from '../data/her.mjs';
 import { MAP_W, MAP_CELLS, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { game_new, game_set_phase } from '../state/game.mjs';
 import { her_seen_put } from '../state/her.mjs';
@@ -18,14 +20,14 @@ const realm = { land: new Uint8Array(MAP_CELLS).fill(1) };   // every place a po
 realm.land[START + 3] = WOOD;
 
 test('a cell lies at the flag or the way of the longer distance (east or west on a tie)', () => {
-  assert.equal(her_from(START, START), HER_FROM_FLAG);
-  assert.equal(her_from(START, START - MAP_W), HER_FROM_NORTH);
-  assert.equal(her_from(START, START + MAP_W), HER_FROM_SOUTH);
-  assert.equal(her_from(START, START + 2), HER_FROM_EAST);
-  assert.equal(her_from(START, START - 2), HER_FROM_WEST);
-  assert.equal(her_from(START, START + MAP_W + 1), HER_FROM_EAST);
-  assert.equal(her_from(START, START - MAP_W - 1), HER_FROM_WEST);
-  assert.equal(her_from(START, START + 2 * MAP_W + 1), HER_FROM_SOUTH);
+  assert.equal(book_from(START, START), FROM_FLAG);
+  assert.equal(book_from(START, START - MAP_W), FROM_NORTH);
+  assert.equal(book_from(START, START + MAP_W), FROM_SOUTH);
+  assert.equal(book_from(START, START + 2), FROM_EAST);
+  assert.equal(book_from(START, START - 2), FROM_WEST);
+  assert.equal(book_from(START, START + MAP_W + 1), FROM_EAST);
+  assert.equal(book_from(START, START - MAP_W - 1), FROM_WEST);
+  assert.equal(book_from(START, START + 2 * MAP_W + 1), FROM_SOUTH);
 });
 
 test('meeting a Loika writes the expedition, the world turn, the land of the place and where from the flag', () => {
@@ -38,7 +40,7 @@ test('meeting a Loika writes the expedition, the world turn, the land of the pla
   assert.equal(g.her.day[9], 2);
   assert.equal(g.her.turn[9], 5);
   assert.equal(g.her.land[9], WOOD);
-  assert.equal(g.her.from[9], HER_FROM_EAST);
+  assert.equal(g.her.from[9], FROM_EAST);
   assert.equal(g.her.day[8], 0);
 });
 
@@ -58,7 +60,7 @@ test('her page fills the facts of her meeting and her place among those met', ()
   assert.equal(out.at, 2);
   assert.equal(out.met, 1);
   assert.equal(out.day, 1);
-  assert.equal(out.from, HER_FROM_FLAG);
+  assert.equal(out.from, FROM_FLAG);
   assert.equal(out.pod, HER_POD_NONE);
   assert.equal(out.state, HER_STATE_NONE);
 });
@@ -119,10 +121,11 @@ test('fed today shows, a pod in the Case shows the Case, gone home shows her cra
   assert.equal(out.pod, HER_POD_CASE);
   assert.equal(out.state, HER_STATE_CASE);
   g.hold.pod_n = 0;
-  g.night.home[6] = 1;
+  g.night.home[6] = 3;
   her_fill(out, g, realm, 6);
   assert.equal(out.pod, HER_POD_HOME);
-  assert.equal(out.state, HER_STATE_NONE);
+  assert.equal(out.state, HER_STATE_HOME);
+  assert.equal(out.home_day, 3);
 });
 
 test("her page's habits: her record of each habit with a range noted, and whether her keepsake is still in the Case", () => {

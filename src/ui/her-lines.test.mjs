@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { her_lines } from './her-lines.mjs';
 import { WORD_HER_SEEN, WORD_HER_PLACE, WORD_HER_MET, WORD_HER_TURN } from '../data/her-words.mjs';
 import { WORD_LAND_NAME } from '../data/words.mjs';
-import { HER_STATE_NONE } from '../data/her.mjs';
+import { HER_STATE_NONE, HER_STATE_HOME } from '../data/her.mjs';
 
 const seen = (today) => ({ met: 0, state: HER_STATE_NONE, seen: 1, seen_today: today, seen_turn: 7, seen_land: 1 });
 
@@ -26,4 +26,10 @@ test('never seen: no line', () => {
   const text = ['stale'];
   her_lines({ ...seen(0), seen: 0 }, text);
   assert.equal(text.length, 0);
+});
+
+test('gone home: the line names the expedition she went home in (the reference: Gone home · day N)', () => {
+  const text = [];
+  her_lines({ ...seen(0), seen: 0, state: HER_STATE_HOME, home_day: 3 }, text);
+  assert.deepEqual(text, ['Gone home · day 3']);
 });

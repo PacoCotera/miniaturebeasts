@@ -100,7 +100,7 @@ function leave_sleeper(game, world) {
 function sleeper_home(game) {
   const at = end_sleeper(game.hold);
   if (at < 0) return;
-  night_home_set(game.night, game.hold.pod_loika[at]);
+  night_home_set(game.night, game.hold.pod_loika[at], game.exp_n);
   her_seen_clear(game.her, game.hold.pod_loika[at]);   // the reference forgets where she was last seen when her pod goes home (:1828)
 }
 

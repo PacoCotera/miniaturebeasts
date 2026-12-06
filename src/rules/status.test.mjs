@@ -219,11 +219,11 @@ test('goal: a Loika whose pod went home is passed over; with all met gone home t
   const g = at(lv, 4, 4, DIR_UP);
   night_met_add(g.night, 8, 2);
   night_met_add(g.night, 9, 3);
-  night_home_set(g.night, 8);
+  night_home_set(g.night, 8, 1);
   const out = status_new();
   status_fill(out, g, lv);
   assert.deepEqual([out.goal, out.goal_id], [GOAL_FEED, 9]);
-  night_home_set(g.night, 9);
+  night_home_set(g.night, 9, 1);
   status_fill(out, g, lv);
   assert.deepEqual([out.goal, out.goal_id], [GOAL_FIND, 0]);
 });

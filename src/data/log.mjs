@@ -29,3 +29,8 @@ export const FROM_WEST = 4;
 // The page's room for entries: the Log's page runs from LOG_Y0 to LOG_Y1 (screen y).
 export const LOG_Y0 = 114;
 export const LOG_Y1 = 520;
+// The paper page the Log and her page share (the reference's faceFrame).
+export const FACE_PAGE_X = 6;
+export const FACE_PAGE_Y = 62;
+export const FACE_PAGE_W = 438;
+export const FACE_PAGE_H = 496;

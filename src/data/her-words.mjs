@@ -29,7 +29,3 @@ export const WORD_HER_HABIT = ['', 'curling up to sleep', 'calming a wary one', 
 export const WORD_HER_ROOMS = ['where she goes', 'her coat', 'her face'];
 export const WORD_HER_SAMPLE = ['', 'tuft', 'whisker', 'shed claw'];
 export const WORD_HER_SAMPLE_JOIN = ' · ';
-// the faces' tabs and the top bar's title (WORDS.book.title, WORDS.case.title, WORDS.riding.title)
-export const WORD_FACE_LOG = 'Log';
-export const WORD_FACE_CASE = 'Case';
-export const WORD_FACE_RIDING = 'Riding';

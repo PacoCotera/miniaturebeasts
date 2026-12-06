@@ -145,6 +145,6 @@ test('the sleeper in a crate is home: the realm does not make her again', () => 
   const g = game_new();
   const rec = out.record;
   assert.equal(resume_open(rec, g, built.world), SAVE_OK);
-  assert.equal(g.night.home[96], 1);
+  assert.equal(g.night.home[96], g.bay.num[0]);   // the expedition of the crate her pod is in
   assert.equal(g.night.home[57], 0);
 });

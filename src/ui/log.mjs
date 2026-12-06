@@ -10,7 +10,7 @@ import { PHASE_PLACE } from '../data/expedition.mjs';
 import { ACT_UP, ACT_DOWN, ACT_RIGHT, ACT_CONFIRM, ACT_BACK, ACT_CASE } from '../data/codes.mjs';
 import { WORD_PARTS, WORD_LAND_NAME } from '../data/words.mjs';
 import { WORD_SPECIES } from '../data/species-words.mjs';
-import { BOOK_PRINTS, BOOK_MET, BOOK_HABIT, BOOK_NEAR, BOOK_FIND, BOOK_FED, BOOK_KIND, FROM_FLAG, LOG_Y0, LOG_Y1 } from '../data/log.mjs';
+import { BOOK_PRINTS, BOOK_MET, BOOK_HABIT, BOOK_NEAR, BOOK_FIND, BOOK_FED, BOOK_KIND, FROM_FLAG, LOG_Y0, LOG_Y1, FACE_PAGE_X, FACE_PAGE_Y, FACE_PAGE_W, FACE_PAGE_H } from '../data/log.mjs';
 import { habit_log_line, near_log_line, find_log_line } from './habit-lines.mjs';
 import {
   WORD_LOG_TITLE, WORD_LOG_EMPTY, WORD_LOG_DAY, WORD_LOG_EARLIER, WORD_LOG_MOVES, WORD_LOG_AT_FLAG, WORD_LOG_FROM_FLAG, WORD_LOG_WAYS, WORD_LOG_THE, WORD_LOG_MET, WORD_LOG_KIND, WORD_LOG_FED, WORD_LOG_HER_PAGE, WORD_NEXT_PAGE,
@@ -292,8 +292,8 @@ function line_set(game) {
 // The page itself: ink ground, the tabs, the paper with its bound edge, the heading rule, the ruled lines and the red margin.
 function page_draw(view) {
   fill(view, rect(0, BAR_H, VIEW_W, VIEW_H), INK);
-  panel(view, rect(6, 62, 438, 496), PAPER, -1);
-  fill(view, rect(6, 66, 2, 488), SAND);
+  panel(view, rect(FACE_PAGE_X, FACE_PAGE_Y, FACE_PAGE_W, FACE_PAGE_H), PAPER, -1);
+  fill(view, rect(FACE_PAGE_X, FACE_PAGE_Y + 4, 2, FACE_PAGE_H - 8), SAND);
   tabs_show(view, FACE_LOG);
   fill(view, rect(16, 104, 418, 2), CLAY);
   for (let y = 136; y <= 544; y += 24) fill(view, rect(16, y, 418, 1), SAND);

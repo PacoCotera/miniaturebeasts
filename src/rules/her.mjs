@@ -1,31 +1,21 @@
 // Her page (the reference's openHer, herKey, drawHer, herState and screenLoika), as rules: writing when and where a Loika was met, which
 // Loika the screen names, and the facts her page says, as plain numbers. Writes only through state/ (her_met_put) and the caller's own
 // record (her_new, filled again each time); the ui reads the record and never calls a rule.
-import { MAP_W, MAP_CELLS, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
+import { MAP_CELLS, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import {
-  HER_FROM_FLAG, HER_FROM_NORTH, HER_FROM_EAST, HER_FROM_SOUTH, HER_FROM_WEST, HER_STATE_NONE, HER_STATE_FED, HER_STATE_ASLEEP,
-  HER_STATE_CASE, HER_POD_NONE, HER_POD_BED, HER_POD_CASE, HER_POD_HOME, HER_HABIT_HELD
+  HER_STATE_NONE, HER_STATE_FED, HER_STATE_ASLEEP,
+  HER_STATE_CASE, HER_STATE_HOME, HER_POD_NONE, HER_POD_BED, HER_POD_CASE, HER_POD_HOME, HER_HABIT_HELD
 } from '../data/her.mjs';
 import { HAB_NONE, HAB_N, HAB_SAMPLE, REC_NOTED, REC_KEPT } from '../data/habit.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
 import { her_met_put } from '../state/her.mjs';
+import { book_from } from '../state/book.mjs';
 import { day_part, night_rec } from '../state/night.mjs';
-
-// Where the cell lies from the flag: at it, else the way of the longer of the two distances (east or west on a tie).
-export function her_from(start, cell) {
-  const dx = (cell % MAP_W) - (start % MAP_W);
-  const dy = ((cell / MAP_W) | 0) - ((start / MAP_W) | 0);
-  if (dx === 0 && dy === 0) return HER_FROM_FLAG;
-  const ax = dx < 0 ? -dx : dx;
-  const ay = dy < 0 ? -dy : dy;
-  if (ax >= ay) return dx > 0 ? HER_FROM_EAST : HER_FROM_WEST;
-  return dy > 0 ? HER_FROM_SOUTH : HER_FROM_NORTH;
-}
 
 // A Loika is met and named, here, now: her page keeps the four facts of it and the turn (realm: the realm's lands,
 // for the word of the place).
 export function her_met(game, realm, id) {
-  const from = her_from(game.start_cell, game.cell);
+  const from = book_from(game.start_cell, game.cell);
   her_met_put(game.her, id, { day: game.exp_n, turn: game.days + 1, part: day_part(game.spent), land: realm.land[game.cell], from });
 }
 
@@ -34,7 +24,7 @@ export function her_record_new() {
     id: -1, name_no: 0, n: 0, at: 0,
     met: 0, day: 0, turn: 0, part: 0, land: 0, from: 0,
     seen: 0, seen_today: 0, seen_turn: 0, seen_land: 0, find: 0,
-    state: HER_STATE_NONE, pod: HER_POD_NONE,
+    state: HER_STATE_NONE, home_day: 0, pod: HER_POD_NONE,
     // where she keeps: a row a haunt, its parts as bits
     keep_n: 0, keep_haunt: new Uint8Array(DAY_PART_N), keep_parts: new Uint8Array(DAY_PART_N),
     // what he has been shown of her habits, by habit code: her record of it (REC_NOTED, REC_KEPT, the GOT_* bits) and HER_HABIT_HELD when
@@ -71,12 +61,13 @@ function pod_of(game, id) {
   return game.night.home[id] !== 0 ? HER_POD_HOME : HER_POD_NONE;
 }
 
-// Her state line: fed today, asleep in her pod in a place, her pod in the Case. Gone home has a day in its words that the
-// rewrite does not keep: no line.
+// Her state line (the reference's herState :1819): gone home first, which says the expedition it went home in; then her pod in the Case,
+// asleep in her pod in a place, fed today.
 function state_of(game, id, pod) {
+  if (game.night.home[id] !== 0) return HER_STATE_HOME;
   if (pod === HER_POD_CASE) return HER_STATE_CASE;
   if (pod === HER_POD_BED) return HER_STATE_ASLEEP;
-  return game.night.fed[id] !== 0 && game.night.home[id] === 0 ? HER_STATE_FED : HER_STATE_NONE;
+  return game.night.fed[id] !== 0 ? HER_STATE_FED : HER_STATE_NONE;
 }
 
 // Where she keeps (the reference's herKeeps): one row for each haunt kind in the order of the day's parts,
@@ -123,6 +114,7 @@ export function her_fill(out, game, realm, id) {
   out.from = game.her.from[id];
   out.pod = pod_of(game, id);
   out.state = state_of(game, id, out.pod);
+  out.home_day = game.night.home[id];
   habits_fill(out, game, id);
   keeps_fill(out, game, id);
 }

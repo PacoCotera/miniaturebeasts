@@ -1,18 +1,17 @@
-// Her page (the reference's drawHer on faceFrame): one page of the Log's frame for each wild Loika met: the top bar with the face's title,
-// the part of day and the battery, the tabs with the Log's open, the paper
-// page, her name and kind, her picture, when and where she was met, her state and her pod. It lies over the whole screen. The screen's own
-// state (open, which Loika) and its objects are here; it reads the record
+// Her page (the reference's drawHer on faceFrame): one page of the Log's frame for each wild Loika met: the top bar, tabs and paper page the
+// faces share (ui/topbar.mjs, ui/case-tabs.mjs, data/log.mjs), her name and kind, her picture, when and where she was met, her state and
+// her pod. It lies over the whole screen. The screen's own state (open, which Loika) and its objects are here; it reads the record
 // rules/her.mjs fills and writes nothing in the game. Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
-import { SCREEN_W, SCREEN_H, BAR_H, LINE_H } from '../data/walk.mjs';
+import { SCREEN_W, SCREEN_H, LINE_H } from '../data/walk.mjs';
 import { ACT_LEFT, ACT_RIGHT } from '../data/codes.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
-import { HUD_BATTERY } from '../data/hud.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
+import { FACE_PAGE_X, FACE_PAGE_Y, FACE_PAGE_W, FACE_PAGE_H } from '../data/log.mjs';
 import { WORD_HER_HAUNT } from '../data/prints-words.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import {
-  FACE_PAGE_X, FACE_PAGE_Y, FACE_PAGE_W, FACE_PAGE_H, FACE_TAB_X, FACE_TAB_GAP, FACE_TAB_PAD, HER_NAME_X, HER_NAME_Y, HER_RULE_Y, HER_CUT_X, HER_CUT_Y, HER_TEXT_X, HER_TEXT_Y, HER_TEXT_W, HER_LINE_H,
+  HER_NAME_X, HER_NAME_Y, HER_RULE_Y, HER_CUT_X, HER_CUT_Y, HER_TEXT_X, HER_TEXT_Y, HER_TEXT_W, HER_LINE_H,
   HER_NAME_ROOM, HER_NAME_ROOM_MANY, HER_LINES_MAX, HER_COUNT_X, HER_COUNT_Y, HER_KIND_Y, HER_KIND_GAP, HER_KIND_ROOM, HER_KIND_ROOM_MANY,
   HER_POD_MIN_Y, HER_POD_GAP, HER_KEEP_X, HER_KEEP_ROW_X, HER_KEEP_ROW_ROOM, HER_KEEP_PAW_X, HER_KEEP_LINE_H, HER_KEEP_END_Y,
   HER_POD_DOT_X, HER_POD_DOT_DY, HER_POD_TEXT_X,
@@ -20,12 +19,14 @@ import {
 } from '../data/her.mjs';
 import {
   WORD_HER_KIND, WORD_HER_COUNT, WORD_HER_IN_CASE, WORD_HER_POD, WORD_HER_POD_BED,
-  WORD_HER_HOME, WORD_HER_OTHERS, WORD_HER_BACK, WORD_HER_KEEPS, WORD_FACE_LOG, WORD_FACE_CASE, WORD_FACE_RIDING,
+  WORD_HER_HOME, WORD_HER_OTHERS, WORD_HER_BACK, WORD_HER_KEEPS,
 } from '../data/her-words.mjs';
 import { WORD_FIND_HER } from '../data/map-words.mjs';
 import { screen_root, screen_hide_message } from './screen.mjs';
+import { topbar_make, topbar_put, topbar_case } from './topbar.mjs';
+import { FACE_LOG, FACE_N, tab_box, tab_word, face_day_make, face_day_show } from './case-tabs.mjs';
 import {
-  bar_make, rect_make, image_make, type_label_make, TYPE_NORMAL, TYPE_BIG, COL_INK, COL_NIGHT, COL_MIST, COL_BONE, COL_PAPER, COL_SAND, COL_BARK, COL_SOIL, COL_CLAY,
+  bar_make, rect_make, image_make, type_label_make, TYPE_NORMAL, TYPE_BIG, COL_INK, COL_NIGHT, COL_MIST, COL_PAPER, COL_SAND, COL_BARK, COL_SOIL, COL_CLAY,
 } from './parts.mjs';
 import { put, put_right } from './cargo.mjs';
 import { line_make, line_show } from './line.mjs';
@@ -33,11 +34,6 @@ import { her_lines } from './her-lines.mjs';
 import { her_block_build, her_block_show } from './her-block.mjs';
 import { type_clean, type_clip, type_w, type_wrap } from './type.mjs';
 
-const TABS = [WORD_FACE_LOG, WORD_FACE_CASE, WORD_FACE_RIDING];
-const TITLE_X = 10;
-const TITLE_Y = 9;
-const PART_RIGHT = 404;
-const PART_PIC_W = 20;   // the part of day's picture stands this far left of its word
 const POD_DOT = 14;
 // What one Loika met and several differ in: her name's room, the room her kind may take beside it, where the count "2 of 3"
 // stands (below the screen's edge, so none, when she is alone).
@@ -47,8 +43,8 @@ const ROOM_MANY = { name: HER_NAME_ROOM_MANY, kind: HER_KIND_ROOM_MANY, count_y:
 const state = { open: 0, id: -1 };
 const keep_at = { first: -1 };   // the first part of the haunt row keep_words last made
 const ui = {
-  root: 0, title: 0, part: 0, name: 0, count: 0, kind: 0, cut: 0, rule: 0, dot: 0, pod: 0, keeps: 0, keep_rule: 0, keep_row: [], keep_pic: [], keep_paw: [],
-  line: 0, row: null, art: null, part_pic: [], text: [], tab: [], tab_box: [],
+  root: 0, top: null, day: null, name: 0, count: 0, kind: 0, cut: 0, rule: 0, dot: 0, pod: 0, keeps: 0, keep_rule: 0, keep_row: [], keep_pic: [], keep_paw: [],
+  line: 0, row: null, art: null, text: [],
 };
 
 // A panel as the reference's panel() cuts it: a filled box with its corners taken off.
@@ -58,25 +54,22 @@ function panel_make(parent, box, colour) {
   return panel;
 }
 
-// The page's bar: the rule under it, the title, the part of day with its pictures, the battery.
+// The page's bar is the faces' own (ui/topbar.mjs, with the part of day's picture of ui/case-tabs.mjs): the title, the part of day, the battery.
 function bar_build(root, art, hud) {
-  rect_make(root, { x: 0, y: BAR_H - 1, w: SCREEN_W, h: 1 }, COL_NIGHT);
-  ui.title = type_label_make(root, COL_BONE, TYPE_NORMAL);
-  ui.part = type_label_make(root, COL_MIST, TYPE_NORMAL);
-  for (let i = 0; i < art.day.length; i++) ui.part_pic.push(image_make(root, art.day[i].dsc, 0, SCREEN_H));
-  image_make(root, hud[HUD_BATTERY].dsc, SCREEN_W - 6 - 27, 11);
+  ui.top = topbar_make(root, hud);
+  ui.day = face_day_make(ui.top.bar, art.day.map((piece) => piece.dsc));
 }
 
-// The tabs above the paper: the first raised, the others sunk.
+// The tabs above the paper, the Log's raised, where ui/case-tabs.mjs puts them; here they are objects of the page's own, the Log's are
+// painted into the view.
+const BOX = { x: 0, y: 0, w: 0, h: 0, text_x: 0, text_y: 0 };
+
 function tabs_build(root) {
-  let x = FACE_TAB_X;
-  for (let i = 0; i < TABS.length; i++) {
-    const width = type_w(type_clean(TABS[i]), 0) + 2 * FACE_TAB_PAD;
-    ui.tab_box.push(panel_make(root, { x, y: i === 0 ? 36 : 40, w: width, h: i === 0 ? 30 : 22 }, i === 0 ? COL_PAPER : COL_NIGHT));
-    const label = type_label_make(root, i === 0 ? COL_SOIL : COL_MIST, TYPE_NORMAL);
-    put(label, TABS[i], x + FACE_TAB_PAD, i === 0 ? 43 : 44);
-    ui.tab.push(label);
-    x += width + FACE_TAB_GAP;
+  for (let face = 0; face < FACE_N; face++) {
+    tab_box(face, FACE_LOG, BOX);
+    panel_make(root, BOX, face === FACE_LOG ? COL_PAPER : COL_NIGHT);
+    const label = type_label_make(root, face === FACE_LOG ? COL_SOIL : COL_MIST, TYPE_NORMAL);
+    put(label, tab_word(face), BOX.text_x, BOX.text_y);
   }
 }
 
@@ -178,13 +171,9 @@ function pod_words(pod) {
 
 // The top bar: the face's title, the part of day and its picture ahead of the word.
 function bar_show(part) {
-  put(ui.title, WORD_FACE_LOG, TITLE_X, TITLE_Y);
-  const word = type_clean(WORD_PARTS[part]);
-  const at = PART_RIGHT - type_w(word, 0);
-  put(ui.part, word, at, TITLE_Y);
-  for (let i = 0; i < ui.part_pic.length; i++) {
-    lv.obj_set_pos(ui.part_pic[i], i === part ? at - PART_PIC_W : 0, i === part ? TITLE_Y : SCREEN_H);
-  }
+  topbar_put(ui.top, 0);
+  topbar_case(ui.top, tab_word(FACE_LOG), WORD_PARTS[part]);
+  face_day_show(ui.day, part, type_clean(WORD_PARTS[part]));
 }
 
 // Her kind beside her name, or under it where the name is long. Returns where the text column starts.

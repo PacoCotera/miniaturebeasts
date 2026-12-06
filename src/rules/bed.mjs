@@ -7,7 +7,7 @@ import { HINT_BED, HINT_OF_SITE } from '../data/diet.mjs';
 import { DAY_PART_N, PART_NIGHT } from '../data/day.mjs';
 import { her_keep_put, her_keep_place } from '../state/her.mjs';
 
-// The bed's side of him, as the fed line says it: the way of the longer of the two distances (south or east on a tie, as her_from).
+// The bed's side of him, as the fed line says it: the way of the longer of the two distances (south or east on a tie, as book_from).
 const BED_NORTH = 0;
 const BED_SOUTH = 1;
 const BED_WEST = 2;

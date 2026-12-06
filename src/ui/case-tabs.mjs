@@ -17,7 +17,7 @@ import { type_w } from './type.mjs';
 export const FACE_LOG = 0;
 export const FACE_CASE = 1;
 export const FACE_RIDING = 2;
-const FACE_N = 3;
+export const FACE_N = 3;
 const FACE_WORDS = [WORD_LOG_TITLE, WORD_CASE_TITLE, WORD_RIDING_TITLE];
 const INK = 1;
 const NIGHT = 2;
@@ -45,20 +45,39 @@ export function tabs_hide() {
 // and sets their words. active: FACE_*.
 export function tabs_show(view, active) {
   fill(view, rect(0, BAR_H, 450, 30), INK);
-  let x = TAB_X;
   for (let i = 0; i < FACE_N; i++) {
-    const width = tab_w(i);
-    if (i === active) panel(view, rect(x, 36, width, 30), PAPER, -1);
-    else panel(view, rect(x, 40, width, 22), NIGHT, -1);
+    tab_box(i, active, BOX);
+    panel(view, rect(BOX.x, BOX.y, BOX.w, BOX.h), i === active ? PAPER : NIGHT, -1);
     lv.label_set_text(label[i], FACE_WORDS[i]);
     label_colour(label[i], i === active ? COL_SOIL : COL_MIST);
-    lv.obj_set_pos(label[i], x + 13, i === active ? 43 : 44);
-    x += width + TAB_GAP;
+    lv.obj_set_pos(label[i], BOX.text_x, BOX.text_y);
   }
 }
 
 function tab_w(face) {
   return type_w(FACE_WORDS[face], 0) + TAB_PAD;
+}
+
+const BOX = { x: 0, y: 0, w: 0, h: 0, text_x: 0, text_y: 0 };
+
+// Where the tab of `face` stands while `active` is the open face: the panel's box and where its word starts (half the padding in from
+// the left). The open tab is raised on the paper, the others sunk. One place for the Log's tabs (painted into
+// the view) and her page's (objects of its own).
+export function tab_box(face, active, out) {
+  let x = TAB_X;
+  for (let i = 0; i < face; i++) x += tab_w(i) + TAB_GAP;
+  const raised = face === active;
+  out.x = x;
+  out.y = raised ? TAB_TOP : 40;
+  out.w = tab_w(face);
+  out.h = raised ? TAB_H : 22;
+  out.text_x = x + TAB_PAD / 2;
+  out.text_y = raised ? 43 : 44;
+}
+
+// The words of the tabs, by face.
+export function tab_word(face) {
+  return FACE_WORDS[face];
 }
 
 // The face whose tab holds the screen point (x, y), or -1 when none does.
