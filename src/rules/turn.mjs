@@ -33,9 +33,10 @@ export function turn_place(game, lv, slot, say) {
 }
 
 // He comes into a place: if nights have passed since it was turned, it is turned now, without a line (it was said, or not, at the first
-// light that had gone by).
+// light that had gone by). A place turned already may hold pods that kept shut through the dawn: they open once it is morning.
 export function turn_arrive(game, lv, slot) {
   if (game_place(game, slot).turned < game.days) turn_place(game, lv, slot, 0);
+  else night_wake(game, lv, 0);
 }
 
 // The bushes this night bears again, in every place: those bare in a place that was up to date at dusk (stamped with today). A place left behind on an earlier day was counted by that night's line;

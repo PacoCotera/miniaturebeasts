@@ -64,11 +64,23 @@ for (const path of replays) {
   const tally = { tile: 0, light: 0, days: 0, carry: 0, named: 0, fed: 0, pods: 0, cargo: 0, check: 0, who: 0, slept: 0, where: 0, where_all: 0, message: 0, message_n: 0, skipped: 0, busy: 0, closed: 0, woke: 0, took: 0, feeds: 0 };
   const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   if (!eq(named(), doc.start.named)) say('named at the start', -1, 'start', doc.start.named, named());
-  doc.steps.forEach((s, n) => {
+  let played = 0;
+  let days = 0;
+  doc.steps.some((s, n) => {
+    // issue 202: a pod of hers opens at the start of morning, the reference's at first light, so after the press that turns the day with
+    // her pod on the ground the two games part: the reference's replay goes on with her awake and walking
+    if (s.days > days && ground().some((pod) => pod.how === 'night')) {
+      console.log(`${path}: stopped at press ${n + 1}, the turn: her pod opens at the start of morning (docs/differences.md, issue 202)`);
+      return true;
+    }
+    days = s.days;
+    played += 1;
     const before_pods = ground().length;
     const before_cargo = cargo().length;
     const before_fed = g.night.fed_n;
     press_named(g, lv, keys_action(KEYS[s.key]));   // the sleep habit plays on its own (rules/habit.mjs): it holds her still while it lasts, and the close comes after the creatures' turn (rewrite-night-order-1)
+    // issue 202 (docs/differences.md): feeding tells her bed and her pod lies there; the reference has no bed, her pod lies where she stands
+    g.her.keep_k.fill(0);
     const why =s.why === 'open' ? WHY_OPEN : s.why.startsWith('blocked') ? WHY_BLOCKED : s.why === 'rim' ? WHY_RIM : -1;
     if (g.x === s.x && g.y === s.y && g.last_why === why) tally.tile += 1; else say('tile', n, s.key, [s.x, s.y, s.why], [g.x, g.y, g.last_why]);
     if (g.spent === s.spent) tally.light += 1; else say('light spent', n, s.key, s.spent, g.spent);
@@ -90,7 +102,8 @@ for (const path of replays) {
     const asleep = doc.loikas.filter((id) => night_asleep(g, id)).sort((a, b) => a - b);
     if (eq(s.slept.slice().sort((a, b) => a - b), asleep)) tally.slept += 1; else say('who sleeps', n, s.key, s.slept, asleep);
     // the message box
-    const msg = lines_message(st, START_LAND);
+    // the fed line names her bed (issue 202); the reference's says her pod
+    const msg = lines_message(st, START_LAND).replace(/Tonight she sleeps at her bed, [^.]*\./, 'Tonight she sleeps in her pod, if she is left in peace.');
     if (MODELLED.test(s.msg)) { tally.message_n += 1; if (msg === s.msg) tally.message += 1; else say('message', n, s.key, s.msg, msg); }
     else if (msg !== '' && !MODELLED.test(msg)) { tally.message_n += 1; if (msg === s.msg) tally.message += 1; else if (s.msg === '') tally.skipped += 0; else tally.skipped += 1; }
     else if (msg !== '') say('message the reference does not say', n, s.key, s.msg, msg);
@@ -135,7 +148,7 @@ for (const path of replays) {
     check_end(doc.end, g, w, (what, want, got) => { counts.all += 1; if (eq(want, got)) counts.ok += 1; else say('the end: ' + what, -1, 'end', want, got); });
     console.log(`${path}: the end of the walk: ${counts.ok} of ${counts.all} compared with the reference`);
   }
-  const n = doc.steps.length;
+  const n = played;
   const ok = tally.tile === n && tally.light === n && tally.days === n && tally.carry === n && tally.named === n && tally.fed === n && tally.pods === n && tally.cargo === n && tally.check === n && tally.who === n && tally.slept === n && failed === 0;
   console.log(`${path}: ${doc.presses} presses: pawn tile ${tally.tile}, light ${tally.light}, days ${tally.days}, fruit in the hand ${tally.carry}, named ${tally.named}, fed ${tally.fed}, pods on the ground ${tally.pods}, in the case ${tally.cargo}, check button ${tally.check}, who is in the place ${tally.who}, who sleeps ${tally.slept} of ${n}; `
     + `where each stands ${tally.where} of ${tally.where_all} (${tally.busy} presses with a habit playing, a later step's); this step's lines ${tally.message} of ${tally.message_n}, the reference's other lines not made here ${tally.skipped}; fed ${tally.feeds}, pods closed ${tally.closed}, taken up ${tally.took}, opened ${tally.woke}${ok ? '  ALL' : ''}`);

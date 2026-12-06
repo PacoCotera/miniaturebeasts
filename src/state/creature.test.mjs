@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { game_new, game_here } from './game.mjs';
-import { game_cr_add, game_cr_token, game_cr_remove, creature_new, creature_read, creature_write } from './creature.mjs';
+import { game_cr_add, game_cr_token, game_cr_remove_at, creature_new, creature_read, creature_write } from './creature.mjs';
 import { cr_spec } from './creature-fixture.mjs';
 import { save_new } from '../store/save/record.mjs';
 import { CR_MAX, GO_BOLT, TILE_KEY } from '../data/creatures.mjs';
@@ -15,7 +15,7 @@ test('a creature added to the place has the kind it was given; the others keep t
   game_cr_add(g, cr_spec({ id: 9, sp: 11, x: 6, y: 3 }));
   const p = game_here(g);
   assert.deepEqual(Array.from(p.cr_sp.subarray(0, 3)), [4, 0, 11]);
-  game_cr_remove(g, 0);
+  game_cr_remove_at(g, g.slot, 0);
   assert.deepEqual([p.cr_n, p.cr_id[0], p.cr_sp[0], p.cr_id[1], p.cr_sp[1]], [2, 8, 0, 9, 11]);
 });
 

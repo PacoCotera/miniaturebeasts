@@ -3,13 +3,13 @@
 // light ends the day (the night passes, a new day starts at dawn, every picked bush bears again). Writes only through state/; events out:
 // EV_PART, EV_DAY_TURNED; its notes join the press's (rules/notes.mjs makes the line): the day's outrank the Call's and a take's.
 import {
-  DAY_LIGHT, PART_DAWN, PART_DUSK, PART_NIGHT, PART_LEN, DAWN_DUSK_UNTIL, LEVEL_CLEAR, LEVEL_NIGHT, LEVEL_DUSK,
+  DAY_LIGHT, PART_DAWN, PART_MORNING, PART_DUSK, PART_NIGHT, PART_LEN, DAWN_DUSK_UNTIL, LEVEL_CLEAR, LEVEL_NIGHT, LEVEL_DUSK,
 } from '../data/day.mjs';
 import { EV_PART } from '../data/codes.mjs';
 import { game_light_spend, game_emit, game_act } from '../state/game.mjs';
 import { weather_act } from './weather.mjs';
 import { strike_land_stray } from './strike.mjs';
-import { night_dusk, night_fall } from './night.mjs';
+import { night_dusk, night_fall, night_wake } from './night.mjs';
 import { turn_pass } from './turn.mjs';
 import { day_part } from '../state/night.mjs';
 
@@ -50,6 +50,8 @@ export function day_spend(game, lv, light, on_map = 0) {
   if (after === before) return;
   game_emit(game, EV_PART, after, game.spent);
   if (after === PART_DUSK) night_dusk(game, day_to_next(game.spent));
+  // the pods of the place he stands in open at the start of morning; a map action leaves the place, and the places open as he comes in
+  else if (after === PART_MORNING && !on_map) night_wake(game, lv, 1);
   // a map action has no creatures' turn: the sleepers close at once; in a place the press closes them after it (day_night_close)
   else if (after === PART_NIGHT && on_map) night_fall(game, lv, day_to_next(game.spent));
 }

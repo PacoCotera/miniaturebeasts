@@ -126,7 +126,7 @@ function finds_pick_bush(game, lv) {
 // or a take of what a slab left or a pod into the case. Returns 1 when something was spent, a refusal 0.
 function finds_take_there(game, lv, action) {
   if (action === CHECK_OFFER) {
-    const spent = feed_offer(game, front.slot);
+    const spent = feed_offer(game, lv, front.slot);
     night_close_fed_now(game, lv, front.slot);
     return spent;
   }

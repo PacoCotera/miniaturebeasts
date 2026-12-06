@@ -1,5 +1,5 @@
 // Internal issue 211: a Loika fed by hand after the light has gone to night never became a pod; the close ran only on the action that
-// crossed into night. Fed in the night she lies down in her pod where she stands; one not fed stays a creature; one fed by day and woken
+// crossed into night. Fed in the night she lies down in her pod at her bed; one not fed stays a creature; one fed by day and woken
 // stays as she was.
 // Run: node --test src/rules/night-fed-late.test.mjs
 import test from 'node:test';
@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawn_enter } from './spawn.mjs';
 import { night_asleep } from './night.mjs';
+import { bed_kept } from './bed.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';
 import { game_new, game_set_pos, game_set_facing, game_set_carry, game_light_spend, game_here } from '../state/game.mjs';
 import { night_met_add, night_fed_add } from '../state/night.mjs';
@@ -50,17 +51,19 @@ function world(light) {
   game_set_facing(g, DIR_RIGHT);
   game_light_spend(g, light);
   game_set_carry(g, 1);
-  return { g, lv, id: pl.cr_id[0], tile_x: pl.cr_x[0], tile_y: pl.cr_y[0] };
+  return { g, lv, id: pl.cr_id[0] };
 }
 
-test('fed in the night she is a pod where she stood, in the same press', () => {
-  const { g, lv, id, tile_x, tile_y } = world(PART_FROM[PART_NIGHT] + 40);
+test('fed in the night she is a pod at her bed, in the same press', () => {
+  const { g, lv, id } = world(PART_FROM[PART_NIGHT] + 40);
   assert.equal(finds_action(g, lv), CHECK_OFFER);
   finds_confirm(g, lv);
   const pl = game_here(g);
   assert.equal(night_asleep(g, id), 1);
   assert.equal(pl.pod.n, 1);
-  assert.deepEqual([pl.pod.x[0], pl.pod.y[0], pl.pod.how[0], pl.pod.loika[0]], [tile_x, tile_y, HOW_NIGHT, id]);
+  const bed = bed_kept(g, id);
+  assert.ok(bed >= 0, 'feeding told her bed');
+  assert.deepEqual([pl.pod.x[0], pl.pod.y[0], pl.pod.how[0], pl.pod.loika[0]], [bed & 255, bed >> 8, HOW_NIGHT, id]);
   assert.equal(g.note_kind[g.note_n - 1], MSG_NIGHT_FED);
 });
 

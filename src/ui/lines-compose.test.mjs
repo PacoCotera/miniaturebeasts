@@ -75,7 +75,11 @@ test('the night names the Loika by her number, and one sleeper reads differently
   const names = [1];
   const one = status_with({ names, msg_a: 0, msg_b: 1 });
   const several = status_with({ names, msg_a: 0, msg_b: 3 });
-  assert.ok(night_fed(one).endsWith('takes the fruit from your hand. Tonight she sleeps in her pod, if she is left in peace.'));
+  const no_bed = 'takes the fruit from your hand. Tonight she sleeps in her pod, if she is left in peace.';
+  assert.ok(night_fed({ ...one, msg_b: 0 }).endsWith(no_bed));
+  // with a bed (rules/bed.mjs): 1 + the haunt's word * 4 + the side; the reed bank (1) to the north (0) is 5
+  assert.ok(night_fed({ ...one, msg_b: 5 }).endsWith('Tonight she sleeps at her bed, the reed bank, north.'));
+  assert.ok(night_fed({ ...one, msg_b: 1 + 0 * 4 + 3 }).endsWith('at her bed, open ground, east.'));
   assert.ok(night_dusk_fed(one).includes('ate from your hand today'));
   assert.notEqual(night_dusk_fed(several), night_dusk_fed(one));
   assert.ok(night_dusk_fed(several).includes('2'), 'the others are counted without her');

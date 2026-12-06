@@ -17,6 +17,13 @@ export function target_toggle_who(game, id) {
   if (game.target_who === id) game_set_target(game, -1); else game_set_target_who(game, id);
 }
 
+// Dusk on a fed day: with no target set, Loika `id` (fed today) becomes the target, so the band points him to her bed and then her pod.
+// A Loika in his own place is not one, as with the finder.
+export function target_at_dusk(game, id) {
+  if (game.target >= 0 || game.target_who >= 0) return;
+  target_toggle_who(game, id);
+}
+
 // He has come into a place: the target clears when it is this one.
 export function target_arrive(game) {
   if (game.cell === target_place(game)) game_set_target(game, -1);

@@ -3,12 +3,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { game_new, game_tracks_put, game_fruit_known_put, game_trod_put, game_cell_lift, game_set_entered } from './game.mjs';
-import { her_seen_put, her_seen_clear } from './her.mjs';
+import { her_seen_put, her_seen_clear, her_keep_put } from './her.mjs';
+import { podw_put_her } from './hold.mjs';
+import { night_fed_add } from './night.mjs';
+import { HOW_NIGHT, NO_LOIKA } from '../data/night.mjs';
+import { PART_NIGHT } from '../data/day.mjs';
+import { HINT_BED } from '../data/diet.mjs';
 import { dock_known_add } from './dock.mjs';
 import { weather_bank_set, weather_in_bank } from './weather.mjs';
 import {
   known_sighting_tile, known_sighting_today, known_sighting_kind, known_tracks_shown, known_fruit, known_trodden, known_place_seen,
-  known_place_today, known_place_trodden,
+  known_place_today, known_place_trodden, known_pod, known_bed, known_bed_tile,
 } from './map-known.mjs';
 
 test('a sighting has its tile, and is of today only on the turn it was made', () => {
@@ -82,6 +87,27 @@ test('a place is seen once he has been in it or lifted a tile of it, and last se
   assert.equal(known_place_today(g, 7), 0, 'an earlier day');
   game_set_entered(g, 8);
   assert.equal(known_place_seen(g, 8), 1, 'in it with no tile lifted');
+});
+
+test('a Loika\'s pod is known on an unseen tile; a plain pod only once its tile is seen (issue 202)', () => {
+  const g = game_new();
+  podw_put_her(g.place[6].pod, 3, 4, { ground: 0, how: HOW_NIGHT, loika: 12, bx: 3, by: 4 });
+  podw_put_her(g.place[6].pod, 5, 4, { ground: 0, how: 0, loika: NO_LOIKA, bx: 0, by: 0 });
+  assert.deepEqual([known_pod(g, 6, 0), known_pod(g, 6, 1)], [1, 0]);
+  game_cell_lift(g, 6, 5, 4);
+  assert.equal(known_pod(g, 6, 1), 1);
+});
+
+test('a bed is marked from the day she was fed until she is a pod, in the place she was seen in, once her page holds it', () => {
+  const g = game_new();
+  assert.equal(known_bed(g, 6, 12), 0, 'not fed');
+  night_fed_add(g.night, 12);
+  her_seen_put(g.her, 12, 6, 0, 0);
+  assert.equal(known_bed(g, 6, 12), 0, 'her page holds no bed');
+  her_keep_put(g.her, 12, PART_NIGHT, 7 * 256 + 2, HINT_BED);
+  assert.deepEqual([known_bed(g, 6, 12), known_bed(g, 7, 12), known_bed_tile(g, 12)], [1, 0, 7 * 256 + 2]);
+  podw_put_her(g.place[6].pod, 2, 7, { ground: 0, how: HOW_NIGHT, loika: 12, bx: 2, by: 7 });
+  assert.equal(known_bed(g, 6, 12), 0, 'her pod stands in its place');
 });
 
 test('the trodden line crosses a place once he has stepped on a tile of it', () => {

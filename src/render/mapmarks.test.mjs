@@ -237,7 +237,7 @@ test('tracks stand in the mark row beside the skull, at the reach only, and only
 test('every row of the marks\' table has a group that is 0 or one bit of the layers', () => {
   const bits = [LAYER_MIBIS, LAYER_FINDS, LAYER_TRAIL];
   for (const row of MAPMARK_ROWS) assert.ok(row.group === 0 || bits.includes(row.group), 'mark ' + row.mark);
-  assert.deepEqual(MAPMARK_ROWS.map((row) => row.group).filter((group) => group !== 0).sort(), [1, 1, 1, 2, 4]);
+  assert.deepEqual(MAPMARK_ROWS.map((row) => row.group).filter((group) => group !== 0).sort(), [1, 1, 1, 1, 2, 4]);
 });
 
 test('a state draws no row of the groups it leaves off and every row of group 0, counted on a fixed record', () => {

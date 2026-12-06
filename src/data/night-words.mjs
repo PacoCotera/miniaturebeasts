@@ -9,6 +9,12 @@ export const WORD_CHECK_TAKE_HER = 'Take her up';
 // She takes the fruit from his hand (the name starts the line).
 export const WORD_FED = ' takes the fruit from your hand. Tonight she sleeps in her pod, if she is left in peace.';
 
+// The same when she has a bed (internal issue 202; stand-in words for the editor): the line tells him her bed, the kind of haunt it is
+// (by the haunt hint's code, data/diet.mjs, none for plain land) and which way it lies from him.
+export const WORD_FED_BED = [' takes the fruit from your hand. Tonight she sleeps at her bed, ', ', ', '.'];
+export const WORD_BED_AT = ['open ground', 'the reed bank', 'the water’s edge', 'the tall grass', 'the grove', 'the outcrop'];
+export const WORD_BED_SIDE = ['north', 'south', 'west', 'east'];
+
 // Dusk on a fed day: one Loika, or the first and how many more (a count n, the line says "n other Loika" and an "s" from two).
 export const WORD_DUSK_FED_ONE = ['Dusk. ', ' ate from your hand today. She will sleep in her pod if you do not wake her.'];
 export const WORD_DUSK_FED_MANY = [

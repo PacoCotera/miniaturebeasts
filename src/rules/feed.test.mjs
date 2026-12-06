@@ -129,7 +129,7 @@ test('feed_offer: the fruit leaves his hand, she stands eating EAT_ACTIONS and i
   game_set_carry(g, 1);
   const presses = g.presses;
   const moments = g.moments;
-  assert.equal(feed_offer(g, 1), 1);          // the second Loika of the list
+  assert.equal(feed_offer(g, field(40, 40), 1), 1);          // the second Loika of the list
   assert.equal(g.carry, 0);
   assert.equal(g.night.fed[9], 1);
   assert.equal(g.night.fed[8], 0);
@@ -186,7 +186,7 @@ test('feed_offer spends the fruit teaching line\'s flag; naming her, the check a
   assert.equal(once_has(g.once, ONCE_TEACH_EATS), 0);
   feed_name_sight(g, R);
   assert.equal(once_has(g.once, ONCE_TEACH_EATS), 0);
-  feed_offer(g, 0);
+  feed_offer(g, field(40, 40), 0);
   assert.equal(once_has(g.once, ONCE_TEACH_EATS), 1);
   assert.equal(g.once.n, 1, 'nothing else is spent with it');
 });
@@ -241,6 +241,7 @@ test('every night recording: who is named, who is fed, the fruit in the hand and
       for (const id of habit) g.night.eat[id] = 1;
       press_action(g, lv, keys_action(KEYS[s.key]));
       feed_name_sight(g, R);   // a Loika in sight after her step is named, as the walk does after each action
+      g.her.keep_k.fill(0);    // the reference knows no bed: her pod lies where she stands (the rewrite's fallback with no bed on her page)
       for (const id of habit) g.night.eat[id] = 0;
       habit = s.cr.filter((c) => c.st === 'hab').map((c) => c.id);
       const at = `${name} press ${n + 1} (${s.key})`;

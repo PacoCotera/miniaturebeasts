@@ -3,6 +3,9 @@
 // and the manifest's sides say. One seen test of a tile stands behind all of them, so a mark and the land under it cannot disagree.
 // Tiles are named by their place in the whole land: x across, y down.
 import { SP_N } from '../data/species.mjs';
+import { NO_LOIKA } from '../data/night.mjs';
+import { DAY_PART_N, PART_NIGHT } from '../data/day.mjs';
+import { HINT_BED } from '../data/diet.mjs';
 import { dock_known_has } from './dock.mjs';
 import { weather_in_bank } from './weather.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
@@ -53,10 +56,30 @@ export function known_gate_learned(game, sides, cell, side) {
   return 0;
 }
 
-// Is pod `i` of the place at `cell` known: it lies in the place, is not hidden, and the tile it lies on is seen?
+// Is pod `i` of the place at `cell` known: it lies in the place, is not hidden, and the tile it lies on is seen? A Loika's pod lies at the
+// bed feeding told him, so it is known whether or not its tile is seen (issue 202).
 export function known_pod(game, cell, i) {
   const pods = game.place[cell].pod;
-  return i < pods.n && pods.hid[i] === 0 ? place_tile_seen(game, cell, pods.x[i], pods.y[i]) : 0;
+  if (i >= pods.n || pods.hid[i] !== 0) return 0;
+  return pods.loika[i] !== NO_LOIKA ? 1 : place_tile_seen(game, cell, pods.x[i], pods.y[i]);
+}
+
+// Is Loika `id`'s bed to be marked in the place at `cell`: she was fed today, in that place, her page holds her bed, and she is not her pod
+// yet (her pod stands in the bed's place on the map)?
+export function known_bed(game, cell, id) {
+  if (game.night.fed[id] === 0 || game.her.seen_cell[id] !== cell || game.night.home[id] !== 0) return 0;
+  const at = id * DAY_PART_N + PART_NIGHT;
+  if (game.her.keep_k[at] !== HINT_BED) return 0;
+  const pods = game.place[cell].pod;
+  for (let i = 0; i < pods.n; i++) if (pods.loika[i] === id) return 0;
+  for (let i = 0; i < game.hold.pod_n; i++) if (game.hold.pod_loika[i] === id) return 0;
+  return 1;
+}
+
+// The tile (y * 256 + x) of Loika `id`'s bed on her page.
+export function known_bed_tile(game, id) {
+  const at = id * DAY_PART_N + PART_NIGHT;
+  return game.her.keep_y[at] * 256 + game.her.keep_x[at];
 }
 
 // The tile (y * 256 + x) Loika `id` was last seen on, in the cell she was last seen in: -1 when she was never seen or her pod went home.

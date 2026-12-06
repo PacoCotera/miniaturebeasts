@@ -7,12 +7,18 @@ import { creatures_tick } from './creatures.mjs';
 import { spawn_enter } from './spawn.mjs';
 import { feed_name_sight } from './feed.mjs';
 import { pods_take } from './pods.mjs';
-import { night_asleep, night_her_check, night_her_confirm, night_her_cancel, night_fall, night_wake } from './night.mjs';
+import {
+  night_asleep, night_her_check, night_her_confirm, night_her_cancel, night_fall, night_fall_elsewhere, night_wake, night_dusk,
+} from './night.mjs';
+import { her_keep_put, her_seen_put } from '../state/her.mjs';
+import { HINT_BED } from '../data/diet.mjs';
 import { turn_arrive } from './turn.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';
 import { press_action } from './press.mjs';
 import { day_spend, day_night_close } from './day.mjs';
-import { game_new, game_set_pos, game_set_facing, game_set_carry, game_light_spend, game_seen_lift, game_here } from '../state/game.mjs';
+import {
+  game_new, game_set_pos, game_set_facing, game_set_carry, game_light_spend, game_seen_lift, game_here, game_place, game_set_target,
+} from '../state/game.mjs';
 import { podw_put_her } from '../state/hold.mjs';
 import { night_fed_add, night_met_add, night_sleep_set } from '../state/night.mjs';
 import { DAY_PLAYED } from '../data/habit.mjs';
@@ -34,7 +40,7 @@ import {
   CHECK_TAKE_HER, MSG_DUSK_FED, MSG_NIGHT_FED, MSG_NIGHT, MSG_WOKE_SET,
 } from '../data/codes.mjs';
 import { HOW_NIGHT, NO_LOIKA, EAT_ACTIONS } from '../data/night.mjs';
-import { PART_FROM, PART_DUSK, PART_NIGHT, DAY_LIGHT } from '../data/day.mjs';
+import { PART_FROM, PART_DUSK, PART_NIGHT, PART_MORNING, DAY_LIGHT } from '../data/day.mjs';
 import { game_cr_ease_set } from '../state/creature-routine.mjs';
 
 const R = { loika_rank: new Int16Array(ID_MAX), name_order: new Uint8Array(LOIKA_NAME_COUNT), land: new Uint8Array(MAP_CELLS) };   // the realm the names come from
@@ -178,16 +184,67 @@ test('a sleeper and a plain pod share the cradles', () => {
   assert.deepEqual([g.hold.pod_n, g.hold.pod_loika[0], g.hold.pod_loika[1]], [2, 8, NO_LOIKA]);
 });
 
-test('a second pod at her bed: hers closes on the free tile beside it', () => {
+// Her page holds her bed (told when she took the fruit): a tile of the place that is not where she stands.
+function tell_bed(g, id, x, y) {
+  her_keep_put(g.her, id, PART_NIGHT, y * 256 + x, HINT_BED);
+}
+
+test('her pod lies at her bed, not where she stands; a pod on her bed sends her pod to where she stands', () => {
   const { g, lv } = world();
   const i = stand_beside(g, game_here(g).cr_id[0]);
   const id = game_here(g).cr_id[i];
-  podw_put_her(game_here(g).pod, game_here(g).cr_x[i], game_here(g).cr_y[i], { ground: 0, how: 0, loika: NO_LOIKA, bx: 0, by: 0 });
+  const bed = [game_here(g).cr_x[i] + 4, game_here(g).cr_y[i]];
   fed(g, id);
+  tell_bed(g, id, bed[0], bed[1]);
   night_fall(g, lv, 50);
-  assert.equal(game_here(g).pod.n, 2);
-  assert.notDeepEqual([game_here(g).pod.x[1], game_here(g).pod.y[1]], [game_here(g).pod.x[0], game_here(g).pod.y[0]]);
-  assert.deepEqual([game_here(g).pod.bx[1], game_here(g).pod.by[1]], [game_here(g).pod.x[1], game_here(g).pod.y[1]]);   // her bed is where her pod lies
+  const pod = game_here(g).pod;
+  assert.deepEqual([pod.x[0], pod.y[0], pod.bx[0], pod.by[0]], [bed[0], bed[1], bed[0], bed[1]]);
+  const j = stand_beside(g, game_here(g).cr_id[0]);
+  const other = game_here(g).cr_id[j];
+  podw_put_her(game_here(g).pod, game_here(g).cr_x[j] + 2, game_here(g).cr_y[j], { ground: 0, how: 0, loika: NO_LOIKA, bx: 0, by: 0 });
+  fed(g, other);
+  tell_bed(g, other, game_here(g).cr_x[j] + 2, game_here(g).cr_y[j]);
+  const stood = [game_here(g).cr_x[j], game_here(g).cr_y[j]];
+  night_fall(g, lv, 50);
+  assert.deepEqual([game_here(g).pod.x[2], game_here(g).pod.y[2]], stood);
+});
+
+test('nightfall closes a fed Loika of a place he is not in, at her bed there, with no line; one with her ease up is left', () => {
+  const { g, lv } = world();
+  const pl = game_here(g);
+  const id = pl.cr_id[0];
+  const ease_up = pl.cr_id[1];
+  fed(g, id);
+  fed(g, ease_up);
+  her_seen_put(g.her, id, 7, 0, 0);
+  her_seen_put(g.her, ease_up, 7, 0, 0);
+  tell_bed(g, id, 9, 9);
+  game_cr_ease_set(g, 1, 1, 0);
+  const there = game_place(g, 7);
+  there.cr_n = pl.cr_n;
+  for (let i = 0; i < pl.cr_n; i++) {
+    there.cr_id[i] = pl.cr_id[i];
+    there.cr_ease[i] = pl.cr_ease[i];
+  }
+  pl.cr_n = 0;
+  const notes = g.note_n;
+  night_fall_elsewhere(g, { lv: Object.assign(new Array(MAP_CELLS).fill(null), { 7: lv }) });
+  assert.deepEqual([there.pod.n, there.pod.x[0], there.pod.y[0], there.pod.loika[0]], [1, 9, 9, id]);
+  assert.equal(g.note_n, notes);
+  assert.equal(night_asleep(g, ease_up), 0);
+});
+
+test('with no target set, dusk on a fed day makes the first fed Loika the target; a target already set stays', () => {
+  const { g, lv } = world();
+  const id = game_here(g).cr_id[0];
+  fed(g, id);
+  her_seen_put(g.her, id, 7, 0, 0);
+  game_light_spend(g, PART_FROM[PART_DUSK] - 1);
+  day_spend(g, lv, 1);
+  assert.equal(g.target_who, id);
+  game_set_target(g, 5);
+  night_dusk(g, 50);
+  assert.deepEqual([g.target, g.target_who], [5, -1]);
 });
 
 test('a fed Loika whose ease is up at nightfall is not closed into her pod: only he wakes her', () => {
@@ -204,7 +261,7 @@ test('a fed Loika whose ease is up at nightfall is not closed into her pod: only
   assert.equal(game_here(g).pod.n, 1);
 });
 
-test('first light: her pod on the ground opens and she stands on its tile; a pod moved off her bed says so; her routine starts with the next action', () => {
+test('the start of morning: her pod opens and she stands on its tile; one moved off her bed says so; first light leaves it shut', () => {
   const { g, lv } = world();
   const i = stand_beside(g, game_here(g).cr_id[0]);
   const id = game_here(g).cr_id[i];
@@ -215,6 +272,12 @@ test('first light: her pod on the ground opens and she stands on its tile; a pod
   game_light_spend(g, DAY_LIGHT - g.spent - 1);
   day_spend(g, lv, 1);
   assert.equal(g.days, 1);
+  assert.equal(game_here(g).pod.n, 1, 'the day turned, the dawn is not morning: her pod is shut');
+  game_light_spend(g, PART_FROM[PART_MORNING] - g.spent - 2);
+  day_spend(g, lv, 1);
+  assert.equal(game_here(g).pod.n, 1, 'the last light of the dawn');
+  day_spend(g, lv, 1);
+  assert.equal(g.spent, PART_FROM[PART_MORNING]);
   assert.equal(game_here(g).pod.n, 0);
   assert.equal(g.night.fed_n, 0);                      // nobody is fed in the new day
   const j = (() => { for (let k = 0; k < game_here(g).cr_n; k++) if (game_here(g).cr_id[k] === id) return k; return -1; })();
@@ -234,6 +297,9 @@ test('a pod that lay in a place through a night he was away opens when he comes 
   assert.equal(game_here(g).pod.n, 1);                            // the night it closed in is not over: she sleeps on
   game_light_spend(g, 0);
   g.days = 1;                                          // a night has passed while he was elsewhere
+  turn_arrive(g, lv, g.slot);
+  assert.equal(game_here(g).pod.n, 1);                            // he comes in at the dawn: her pod is shut till morning
+  game_light_spend(g, PART_FROM[PART_MORNING]);
   turn_arrive(g, lv, g.slot);
   assert.equal(game_here(g).pod.n, 0);
   assert.equal(game_here(g).cr_n, 1);

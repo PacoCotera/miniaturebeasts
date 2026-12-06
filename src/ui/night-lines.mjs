@@ -1,7 +1,8 @@
 // The words the night adds to the message box: the lines of feeding, dusk and night on a fed day, first light and taking her up. Each
 // composer takes the status record. Joined to their codes by ui/line-table.mjs. Pure: strings in, strings out.
 import {
-  WORD_FED, WORD_DUSK_FED_ONE, WORD_DUSK_FED_MANY, WORD_NIGHT_FED, WORD_NIGHT_FED_MANY, WORD_NIGHT_WOKEN, WORD_WOKE_SET, WORD_TOOK_HER,
+  WORD_FED, WORD_FED_BED, WORD_BED_AT, WORD_BED_SIDE, WORD_DUSK_FED_ONE, WORD_DUSK_FED_MANY, WORD_NIGHT_FED, WORD_NIGHT_FED_MANY,
+  WORD_NIGHT_WOKEN, WORD_WOKE_SET, WORD_TOOK_HER,
 } from '../data/night-words.mjs';
 import { WORD_TEACH_FRUIT_LONG, WORD_TEACH_FRUIT_SHORT, TEACH_LONG_MAX } from '../data/diet-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
@@ -13,8 +14,12 @@ export function night_teach_fruit(st) {
   return long.length <= TEACH_LONG_MAX ? long : name + WORD_TEACH_FRUIT_SHORT;
 }
 
+// The fed line; with a bed (msg_b above 0, rules/bed.mjs) it says her bed: the kind of haunt and the side of him.
 export function night_fed(st) {
-  return loika_name(st.names, st.msg_a) + WORD_FED;
+  if (st.msg_b === 0) return loika_name(st.names, st.msg_a) + WORD_FED;
+  const bed = st.msg_b - 1;
+  const where = WORD_BED_AT[bed >> 2] + WORD_FED_BED[1] + WORD_BED_SIDE[bed & 3];
+  return loika_name(st.names, st.msg_a) + WORD_FED_BED[0] + where + WORD_FED_BED[2];
 }
 
 export function night_dusk_fed(st) {

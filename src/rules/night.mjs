@@ -1,6 +1,7 @@
-// The night on a fed day (the reference's closeSleepers, wakeSleepers and the dusk and night lines). A Loika fed from the hand today is, at
-// nightfall, a pod where she stands: her token gives way to her pod on that tile, and she is out of the place's creatures. At first light a
-// pod of hers on the ground opens: she wakes on that tile and her day goes on; a pod in the case stays asleep to the walk's end. Her pod is
+// The night on a fed day (the reference's closeSleepers, wakeSleepers and the dusk and night lines, changed by the owner's ruling on issue
+// 202, docs/differences.md). A Loika fed from the hand today is, at nightfall, a pod at her bed, in her place wherever he is: her token
+// gives way to her pod on that tile, and she is out of the place's creatures. At the start of morning a pod of hers on the ground opens:
+// she wakes on that tile and her day goes on; a pod in the case stays asleep to the walk's end. Her pod is
 // one row (state/hold.mjs): it lies on the ground, then is taken into the case, and the same fields move. Writes only through state/;
 // events and notes out. Her ease (running or a Call in her hearing wakes her) is the record's own (rules/ease.mjs): a Loika with her ease
 // up at nightfall is not closed into her pod.
@@ -9,18 +10,21 @@ import {
   EV_CLOSED, EV_WOKE, EV_TOOK_HER, CHECK_NONE, CHECK_TAKE_HER, MSG_DUSK, MSG_NIGHT, MSG_DUSK_FED, MSG_NIGHT_FED,
   MSG_NIGHT_FED_MORE, MSG_WOKE_SET, MSG_TOOK_HER,
 } from '../data/codes.mjs';
-import { NOTE_PRI_DAY, PART_NIGHT } from '../data/day.mjs';
+import { NOTE_PRI_DAY, PART_NIGHT, PART_MORNING } from '../data/day.mjs';
 import { IDK_NIGHT, GS_NONE } from '../data/hold.mjs';
 import { SLOT_N } from '../data/creatures.mjs';
 import { PLACE_RECS } from '../data/expedition.mjs';
-import { game_emit, game_note_add, game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_here } from '../state/game.mjs';
+import {
+  game_emit, game_note_add, game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_here, game_place,
+} from '../state/game.mjs';
 import { podw_put_her, podw_set_id, podw_set_night, podw_remove, podw_at } from '../state/hold.mjs';
 import { night_woke_set, night_set_confirm, day_part } from '../state/night.mjs';
 import { doings_new, haunts_doings, haunts_on } from './haunts.mjs';
-import { free_around } from './stand.mjs';
 import { pods_to_case } from './pods.mjs';
 import { hold_pod_room } from './hold.mjs';
-import { game_cr_remove, game_cr_add, game_cr_haunts, creature_spec_new } from '../state/creature.mjs';
+import { bed_kept } from './bed.mjs';
+import { target_at_dusk } from './target.mjs';
+import { game_cr_remove_at, game_cr_add, game_cr_haunts, creature_spec_new } from '../state/creature.mjs';
 
 
 // Is Loika `id` a pod now: on the ground of any place, or in the case? (Or gone home in a sealed crate: the realm never makes her again.)
@@ -73,10 +77,15 @@ export function night_her_cancel(game) {
   night_set_confirm(game.night, -1);
 }
 
-// Dusk: the message box says so, and on a fed day names her (the first, and how many more).
+// Dusk: the message box says so, and on a fed day names her (the first, and how many more). With no target set, the first of them
+// becomes the target, so the map's band points him to her (her pod, when night has fallen).
 export function night_dusk(game, until) {
-  if (game.night.fed_n === 0) game_note_add(game, { kind: MSG_DUSK, a: until, b: 0, pri: NOTE_PRI_DAY, age: 0 });
-  else game_note_add(game, { kind: MSG_DUSK_FED, a: game.night.fed_id[0], b: game.night.fed_n, pri: NOTE_PRI_DAY, age: 0 });
+  if (game.night.fed_n === 0) {
+    game_note_add(game, { kind: MSG_DUSK, a: until, b: 0, pri: NOTE_PRI_DAY, age: 0 });
+    return;
+  }
+  game_note_add(game, { kind: MSG_DUSK_FED, a: game.night.fed_id[0], b: game.night.fed_n, pri: NOTE_PRI_DAY, age: 0 });
+  target_at_dusk(game, game.night.fed_id[0]);
 }
 
 // Whether a Loika fed today counts at nightfall: she is not already asleep and has a name (the reference: a fed Loika without a name
@@ -85,25 +94,27 @@ function fed_counts(game, id) {
   return !night_asleep(game, id) && game.night.name_no[id] !== 0;
 }
 
-// Creature `i` (named `id`) becomes her pod where she stands, or on a free tile round her when another pod lies there.
-function close_into_pod(game, lv, i, id) {
-  const pl = game_here(game);
-  let at = pl.cr_y[i] * 64 + pl.cr_x[i];
-  if (podw_at(pl.pod, pl.cr_x[i], pl.cr_y[i]) >= 0) {
-    const free = free_around(game, lv, pl.cr_x[i], pl.cr_y[i]);
-    if (free >= 0) at = free;
+// Creature `i` (named `id`) of the place at `cell` (of ground `ground`) becomes her pod at her bed, wherever he is: her page holds the
+// bed (rules/bed.mjs, told when she took the fruit). Where her page holds none (a fed day kept in an older save) or another pod lies on
+// her bed, she lies down where she stands.
+function close_into_pod(game, cell, ground, i, id) {
+  const pl = game_place(game, cell);
+  const bed = bed_kept(game, id);
+  let x = pl.cr_x[i];
+  let y = pl.cr_y[i];
+  if (bed >= 0 && podw_at(pl.pod, bed & 255, bed >> 8) < 0) {
+    x = bed & 255;
+    y = bed >> 8;
   }
-  const x = at % 64;
-  const y = (at / 64) | 0;
-  podw_put_her(pl.pod, x, y, { ground: lv.ground, how: HOW_NIGHT, loika: id, bx: x, by: y });
+  podw_put_her(pl.pod, x, y, { ground, how: HOW_NIGHT, loika: id, bx: x, by: y });
   podw_set_id(pl.pod, pl.pod.n - 1, { sp: pl.cr_sp[i], idk: IDK_NIGHT, ida: id, idb: 0, name: game.night.name_no[id], gs: GS_NONE });
   podw_set_night(pl.pod, pl.pod.n - 1, game.days);
-  game_cr_remove(game, i);
+  game_cr_remove_at(game, cell, i);
   game_emit(game, EV_CLOSED, id, 0);
 }
 
-// Nightfall: every named Loika fed today that stands in this place becomes her pod where she stands. A fed Loika of another place is not
-// here to close: her place's level is not in hand (a later step keeps places apart).
+// Nightfall: every named Loika fed today that stands in this place becomes her pod at her bed. A fed Loika of another place is closed by
+// night_fall_elsewhere, which needs the places' levels.
 export function night_fall(game, lv, until) {
   const pl = game_here(game);
   let fed = 0;
@@ -116,12 +127,27 @@ export function night_fall(game, lv, until) {
     const i = creature_of(game, id);
     // only he wakes her (running, a Call in her hearing): one with her ease up is not closed into her pod (closeSleepers' "woken")
     if (i < 0 || pl.cr_ease[i] >= 1) continue;
-    close_into_pod(game, lv, i, id);
+    close_into_pod(game, game.slot, lv.ground, i, id);
     if (closed === 0) first = id;
     closed += 1;
   }
   if (fed === 0) game_note_add(game, { kind: MSG_NIGHT, a: until, b: 0, pri: NOTE_PRI_DAY, age: 0 });
   night_say_closed(game, first, closed);
+}
+
+// The press that crossed into night, for the places he is not in: a named Loika fed today and still wild in another place (the one she
+// was last seen in, where he fed her) becomes her pod at her bed there, with no line (the message box tells of the place he stands in).
+// `world`: the levels of the places the game holds, for the shell of a pod (the ground).
+export function night_fall_elsewhere(game, world) {
+  for (let k = 0; k < game.night.fed_n; k++) {
+    const id = game.night.fed_id[k];
+    const cell = game.her.seen_cell[id];
+    if (cell < 0 || cell === game.slot || world.lv[cell] === null || !fed_counts(game, id)) continue;
+    const pl = game_place(game, cell);
+    let i = 0;
+    while (i < pl.cr_n && pl.cr_id[i] !== id) i++;
+    if (i < pl.cr_n && pl.cr_ease[i] === 0) close_into_pod(game, cell, world.lv[cell].ground, i, id);
+  }
 }
 
 // The line of the pods closed: the first one's name, and how many more.
@@ -130,13 +156,13 @@ function night_say_closed(game, first, closed) {
   else if (closed > 1) game_note_add(game, { kind: MSG_NIGHT_FED_MORE, a: first, b: closed - 1, pri: NOTE_PRI_DAY, age: 0 });
 }
 
-// A Loika fed from the hand in the night itself lies down in her pod where she stands: the fall of night that closes the day's fed ones
+// A Loika fed from the hand in the night itself lies down in her pod at her bed: the fall of night that closes the day's fed ones
 // has gone by, and nothing else would close her (internal issue 211). Before night this does nothing: her fruit is then the day's.
 // `i`: her place in the creatures of this place.
 export function night_close_fed_now(game, lv, i) {
   const id = game_here(game).cr_id[i];
   if (day_part(game.spent) !== PART_NIGHT || !fed_counts(game, id)) return;
-  close_into_pod(game, lv, i, id);
+  close_into_pod(game, game.slot, lv.ground, i, id);
   night_say_closed(game, id, 1);
 }
 
@@ -160,10 +186,11 @@ function wake_here(game, lv, creature) {
   night_woke_set(game.night, creature.id);
 }
 
-// First light, or his coming into a place that lay through a night without him (rules/turn.mjs turn_place): the pods of hers on the ground
-// of the place he stands in open and she stands on its tile. `say` adds the message box's line when that is not her bed (said at first
-// light, not on the later arrival).
+// The start of morning, or his coming into a place after it (rules/turn.mjs): the pods of hers on the ground of the place he stands in
+// open and she stands on its tile. Before morning they stay shut: her pod holds through the night and the dawn (issue 202). `say` adds the
+// message box's line when that is not her bed (said at the morning, not on the later arrival).
 export function night_wake(game, lv, say) {
+  if (day_part(game.spent) < PART_MORNING) return;
   const pods = game_here(game).pod;
   for (let i = 0; i < pods.n;) {
     if (pods.loika[i] === NO_LOIKA || pods.night[i] >= game.days) { i += 1; continue; }

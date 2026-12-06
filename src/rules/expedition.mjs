@@ -8,7 +8,8 @@ import {
 } from '../data/codes.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { PHASE_SEALED } from '../data/end.mjs';
-import { COST_MAP_STEP } from '../data/day.mjs';
+import { COST_MAP_STEP, PART_NIGHT } from '../data/day.mjs';
+import { night_fall_elsewhere } from './night.mjs';
 import {
   game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_set_why, game_set_msg, game_emit, game_set_phase,
   game_set_cell, game_set_out, game_set_cursor, game_set_pos, game_map_been, game_set_entered, game_set_last_dir, game_count_crossing,
@@ -29,7 +30,7 @@ import { first_walk } from './first-walk.mjs';
 import { strike_set_out, strike_tick_map, strike_roll } from './strike.mjs';
 import { stones_set_out } from './stones.mjs';
 import { dark_check, dark_refuses, dark_refuse, dark_arrive } from './dark.mjs';
-import { sight_call_reach } from '../state/night.mjs';
+import { sight_call_reach, day_part } from '../state/night.mjs';
 import { moment_clear } from '../state/moment.mjs';
 import { game_cr_storms_clear } from '../state/creature-turn.mjs';
 import { press_action, press_rest_slice } from './press.mjs';
@@ -256,7 +257,10 @@ function map_teach(game) {
 export function expedition_press(game, world, action) {
   // docked: the field is frozen (the reach view, a place's edge), and an expedition does not set out
   if (dock_refuses(game, action)) return;
+  const part = day_part(game.spent);
   screen_press(game, world, action);
+  // the press that fell into night closes the fed Loikas of the places he is not in, as it closed those of the place he stands in
+  if (part !== PART_NIGHT && day_part(game.spent) === PART_NIGHT) night_fall_elsewhere(game, world);
   // the one call where a press's results are made: what he has seen of the fruit in the place he stands in
   if (game.phase === PHASE_PLACE) fruit_known_update(game, world.lv[game.slot]);
 }

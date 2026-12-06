@@ -22,6 +22,7 @@ import { book_met, book_kind } from './book.mjs';
 import { her_met } from './her.mjs';
 import { names_free } from './loika-names.mjs';
 import { habit_asleep } from './habit.mjs';
+import { bed_told } from './bed.mjs';
 import { creatures_rt_part } from './creatures.mjs';
 import { ease_stay_left } from './ease.mjs';
 import { HAB_NONE } from '../data/habit.mjs';
@@ -105,22 +106,25 @@ export function feed_takes(game, i) {
 
 // The offer: the fruit goes from his hand to hers; she stands eating and is fed for the day. Returns 1 (the act spends its light: the
 // caller pays it).
-export function feed_offer(game, i) {
+export function feed_offer(game, lv, i) {
   game_events_clear(game);
   game_msg_clear(game);
   game_count_press(game);
-  return feed_give(game, i);
+  return feed_give(game, lv, i);
 }
 
-// The fruit changes hands and the lines of it are made, over what the press has said so far (the offer's hold says its own first).
-export function feed_give(game, i) {
-  const id = game_here(game).cr_id[i];
+// The fruit changes hands and the lines of it are made, over what the press has said so far (the offer's hold says its own first). It
+// tells him her bed: on her page, and in the line.
+export function feed_give(game, lv, i) {
+  const pl = game_here(game);
+  const id = pl.cr_id[i];
+  const bed = bed_told(game, lv, pl, i);
   game_set_carry(game, 0);
   night_eat_set(game.night, id, EAT_ACTIONS);
   night_fed_add(game.night, id);
   game_count_moment(game);   // a hand-fed Loika is a moment of the walk, which the end's yield line counts
   once_spend(game.once, ONCE_TEACH_EATS);   // the fruit teaching line is said no more (awardMoment :3117)
   game_emit(game, EV_FED, id, 0);
-  game_note_add(game, { kind: MSG_FED, a: id, b: 0, pri: NOTE_PRI_DAY, age: 0 });
+  game_note_add(game, { kind: MSG_FED, a: id, b: bed, pri: NOTE_PRI_DAY, age: 0 });
   return 1;
 }

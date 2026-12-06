@@ -28,7 +28,7 @@ export function creature_new() {
     // writer: game_cr_taken, game_cr_storms_clear. Bit sp: a creature of kind sp has had its settle moment (calm or warm) here this
     // expedition (not saved).
     cr_taken: 0,
-    cr_n: 0,                             // writer: game_cr_add, game_cr_clear, game_cr_remove. How many creatures the place holds.
+    cr_n: 0,                             // writer: game_cr_add, game_cr_clear, game_cr_remove_at. How many creatures the place holds.
     // writer: game_cr_add. The realm's id of each, or 1000000 + a realm id for one that came in over the place's edge (the reference's
     // visitor): the Loikas' tables by id (data/night.mjs ID_MAX) do not hold it; what it did is state/moment.mjs's own place.
     cr_id: new Int32Array(CR_MAX),
@@ -365,8 +365,9 @@ export function game_cr_haunts(game, i, slot, site) {
 
 // ---- a Loika leaves the place (her pod closes) or joins it at a tile (her pod opens) ----
 // She leaves the list: the others keep their order (the reference splices her out of the place's creatures).
-export function game_cr_remove(game, i) {
-  const place = here(game);
+// `cell` may be a place he is not in (slot -1 is the "no place" record, as in game_place).
+export function game_cr_remove_at(game, cell, i) {
+  const place = game.place[cell >= 0 ? cell : MAP_CELLS];
   for (let k = i; k < place.cr_n - 1; k++) creature_copy(place, k, k + 1);
   place.cr_n -= 1;
 }

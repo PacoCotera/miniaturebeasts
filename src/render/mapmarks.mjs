@@ -6,14 +6,14 @@ import { VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { MAPFILE_CELLS, MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
 import {
   MAPMARK_ROWS, MAPMARK_FLAG, MAPMARK_LANDMARK_Q, MAPMARK_LANDMARK_FOUND, MAPMARK_GATE, MAPMARK_POD, MAPMARK_SKULL, MAPMARK_CLEAR,
-  MAPMARK_LOIKA_SEEN, MAPMARK_LOIKA_EARLIER, MAPMARK_TRACKS, MAPMARK_TRODDEN, MAPTROD_STEP, MAPTROD_STEP_CLOSE,
+  MAPMARK_LOIKA_SEEN, MAPMARK_LOIKA_EARLIER, MAPMARK_BED, MAPMARK_TRACKS, MAPMARK_TRODDEN, MAPTROD_STEP, MAPTROD_STEP_CLOSE,
   MAPSTAND_SIDE, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_NONE, MAPPIECE_KIND_MINI, MAP_SIZE_CLOSE,
 } from '../data/map.mjs';
 import { CREATURE_ROW_N, CREATURE_ROW_MINI, CREATURE_MINI_SIZE } from '../data/creatures.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import {
   known_has_landmark, known_landmark_found, known_gate_learned, known_pod, known_sighting_tile, known_sighting_today, known_tracks_shown,
-  known_sighting_kind, known_place_trodden, known_trodden,
+  known_sighting_kind, known_place_trodden, known_trodden, known_bed, known_bed_tile,
 } from '../state/map-known.mjs';
 import { strike_skull_at } from '../state/strike.mjs';
 
@@ -98,6 +98,17 @@ ASKS[MAPMARK_LOIKA_EARLIER] = {
     if (mini === 0) return 0;
     spot.mini = mini - 1;
     return sighting_spot(id);
+  },
+};
+// The bed of a Loika he fed today stands on the tile her page holds, in her place.
+ASKS[MAPMARK_BED] = {
+  count: () => ID_MAX,
+  there: (cell, id) => {
+    if (known_bed(scene.game, cell, id) === 0) return 0;
+    const tile = known_bed_tile(scene.game, id);
+    spot.x = tile & 255;
+    spot.y = tile >> 8;
+    return 1;
   },
 };
 // The trodden line: every tile of a place he stepped in is asked, and the dot stands on those that fall on the size's lattice.

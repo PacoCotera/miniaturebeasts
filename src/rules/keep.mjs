@@ -187,7 +187,7 @@ export function keep_offer(game, lv, places, i) {
     if (why !== KEEP_EASE || place.cr_ease[i] === 0) break;
   }
   if (game.carry === 0 || feed_takes(game, i) === 0) return;
-  feed_give(game, i);
+  feed_give(game, lv, i);
   night_close_fed_now(game, lv, i);
   day_spend(game, lv, COST_TAKE);
 }
