@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { expedition_start, expedition_next, expedition_press, expedition_status, expedition_edge_crosses } from './expedition.mjs';
 import { dock_seat, dock_lift } from './dock.mjs';
+import { weather_set_anchor } from '../state/weather.mjs';
 import { PHASE_SEALED } from '../data/end.mjs';
 import { edge_side_open, edge_landing, edge_refusal_message } from '../state/edge.mjs';
 import { map_in_range } from './map.mjs';
@@ -391,6 +392,15 @@ test('the check button on the sealed screen is "Next expedition": the start map 
   dock_lift(g);
   expedition_press(g, w, ACT_CONFIRM);
   assert.equal(g.phase, PHASE_MAP);
+});
+
+test('the next expedition\'s cursor stands on the cell the last one ended on, not the one it set out from', () => {
+  const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);
+  const g = started(w);
+  weather_set_anchor(g.weather, 6);
+  game_set_phase(g, PHASE_SEALED);
+  assert.equal(expedition_next(g, w), 1);
+  assert.equal(g.cursor, 6);
 });
 
 test('the map keeps what the walk shows it: the trodden line, tracks read on coming in and leaving, a set-out clears the line', () => {

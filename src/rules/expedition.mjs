@@ -66,15 +66,16 @@ export function expedition_start(game, world) {
 }
 
 // ✓ on the sealed screen, "Next expedition" (the reference's sealed ✓: the expedition choice): the start map again, its cursor on the cell
-// the last one set out from. Setting out from it is refused while docked (dock_refuses), as the reference's startBlock. Returns 1 when the
-// start map is up, 0 when the screen was not the sealed one.
+// the last one ended on (the reference's `S.ui.lastPos = ex.pos`; after a night's end that follows a camp, the camp's cell: the band's anchor
+// is the same cell). Setting out from it is refused while docked (dock_refuses), as the reference's startBlock. Returns 1 when the start map
+// is up, 0 when the screen was not the sealed one.
 export function expedition_next(game, world) {
   if (game.phase !== PHASE_SEALED) return 0;
   game_events_clear(game);
   game_msg_clear(game);
   game_set_phase(game, PHASE_START);
-  const kept = game.start_cell >= 0 && world_slot(world, game.start_cell) >= 0;
-  if (kept) game_set_cursor(game, game.start_cell);
+  const ended = game.weather.anchor >= 0 ? game.weather.anchor : game.start_cell;
+  if (ended >= 0 && world_slot(world, ended) >= 0) game_set_cursor(game, ended);
   else expedition_start(game, world);
   return 1;
 }
