@@ -18,13 +18,23 @@ export const MAPPIECE_TRODDEN_20 = 14;       // a dot of the trodden line
 export const MAPPIECE_TRODDEN_40 = 15;
 export const MAPPIECE_BED_20 = 16;          // a fed Loika's bed (her straw nest seen from above)
 export const MAPPIECE_BED_40 = 17;
+export const MAPPIECE_CORNER_20 = 18;      // the target's four corner marks: top left, top right, bottom left, bottom right
+export const MAPPIECE_DOT_WAY_20 = 22;      // a dot of the way to the target
+export const MAPPIECE_WAY_ARROW_20 = 23;    // the way's arrows, eight, clockwise from north (the WAY_* codes, less "close by")
+export const MAPPIECE_CORNER_40 = 31;       // the same set at the close size, which draws no way yet
+export const MAPPIECE_DOT_WAY_40 = 35;
+export const MAPPIECE_WAY_ARROW_40 = 36;
 export const MAPPIECE_NONE = -1;            // a mark with no piece at a size
 export const MAPPIECE_KIND_MINI = -2;        // a mark whose picture is its kind's mini in the creature pack, not a piece of this file
-export const MAPPIECES = 18;
+export const MAPPIECES = 44;
 export const MAPPIECE_NAME = [               // the piece's name in the parity scripts, by code
   'flag_20', 'landmark_q_20', 'landmark_q_40', 'landmark_found_20', 'landmark_found_40', 'gate_20', 'gate_40', 'pod_20', 'skull_20',
   'arrow_storm_E_20', 'arrow_storm_W_20', 'loika_seen_20', 'loika_seen_40', 'tracks_20', 'trodden_20', 'trodden_40',
   'bed_quiet_20', 'bed_quiet_40',
+  'corner_tl_20', 'corner_tr_20', 'corner_bl_20', 'corner_br_20', 'dot_way_20',
+  'arrow_n_20', 'arrow_ne_20', 'arrow_e_20', 'arrow_se_20', 'arrow_s_20', 'arrow_sw_20', 'arrow_w_20', 'arrow_nw_20',
+  'corner_tl_40', 'corner_tr_40', 'corner_bl_40', 'corner_br_40', 'dot_way_40',
+  'arrow_n_40', 'arrow_ne_40', 'arrow_e_40', 'arrow_se_40', 'arrow_s_40', 'arrow_sw_40', 'arrow_w_40', 'arrow_nw_40',
 ];
 export const MAPMARK_CLEAR = 256;            // a clear pixel of a mark, as the other art files mark it
 
@@ -104,10 +114,14 @@ export const MAPMARK_ROWS = [
 ];
 
 // The way to the target on the map (render/map.mjs way_draw): a line of dots from his place to the target's through the places between,
-// one dot of MAPWAY_DOT pixels square every MAPWAY_PITCH pixels, in the page's amber; the target's place carries amber corner marks.
-export const MAPWAY_DOT = 2;
-export const MAPWAY_PITCH = 6;
-export const MAPWAY_ARM = 9;
+// one dot piece every MAPWAY_PITCH pixels, and in the middle of a stretch at least two pieces long an arrow piece with MAPWAY_ARROW_CLEAR
+// pixels of the line left bare on either side of its middle; the target's place carries the four corner pieces.
+export const MAPWAY_PITCH = 12;
+export const MAPWAY_ARROW_CLEAR = 14;
+export const WAY_BEARING_N = 0;              // the arrow piece of a stretch, from MAPPIECE_WAY_ARROW_20, by the way it runs
+export const WAY_BEARING_E = 2;
+export const WAY_BEARING_S = 4;
+export const WAY_BEARING_W = 6;
 
 // The card under the menu's map (ui/map-card.mjs) stands in the message box: three lines of 20 px, 12 for its frame and 8 off the bottom
 // line. The menu's map draws its land in the view above that room, so the card never covers the cursor's place.

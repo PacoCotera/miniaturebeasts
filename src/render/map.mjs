@@ -5,14 +5,15 @@
 // render/mapmarks.mjs). Our own blitter, no LVGL call. Whole numbers only.
 import { VIEW_W, VIEW_H, PAWN_SIZE, DIR_UP, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
 import {
-  MAP_SIZE_WHOLE, MAPCARD_ROOM, MAPWAY_DOT, MAPWAY_PITCH, MAPWAY_ARM, MAPREACH_RING, MAPREACH_DASH_ON, MAPREACH_DASH_OFF,
+  MAP_SIZE_WHOLE, MAPCARD_ROOM, MAPWAY_PITCH, MAPWAY_ARROW_CLEAR, WAY_BEARING_N, WAY_BEARING_E, WAY_BEARING_S, WAY_BEARING_W,
+  MAPPIECE_CORNER_20, MAPPIECE_DOT_WAY_20, MAPPIECE_WAY_ARROW_20, MAPREACH_RING, MAPREACH_DASH_ON, MAPREACH_DASH_OFF,
   MAPWHOLE_DASH_ON, MAPWHOLE_DASH_OFF,
 } from '../data/map.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE, MAPFILE_LEVELS } from '../data/mapfile.mjs';
 import { PHASE_START } from '../data/expedition.mjs';
 import { pic_of, blit_raw } from './blit.mjs';
 import { mapland_new, mapland_bind, mapland_dark_fill, mapland_draw } from './mapland.mjs';
-import { mapmarks_draw } from './mapmarks.mjs';
+import { mapmarks_draw, mark_blit } from './mapmarks.mjs';
 import { mapweather_under, mapweather_over } from './mapweather.mjs';
 import { dash_line } from './mapdash.mjs';
 
@@ -22,7 +23,6 @@ const HIM_SIDE = 8;                                      // him on the whole lan
 const DASH_REACH = { on: MAPREACH_DASH_ON, off: MAPREACH_DASH_OFF };
 const DASH_WHOLE = { on: MAPWHOLE_DASH_ON, off: MAPWHOLE_DASH_OFF };
 const VIEW_RECT ={ x: 0, y: 0, w: VIEW_W, h: VIEW_H };
-const spot = { x: 0, y: 0, w: 0, h: 0 };                 // the rectangle the way's dots and the target's corner marks are drawn through
 const land = mapland_new();
 const win = { level: 0, scale: 0, x: 0, y: 0, col: 0, row: 0, cols: 0, rows: 0 };   // the window being drawn
 
@@ -175,31 +175,51 @@ function cursor_draw(view, realm, cell) {
   brackets_draw(view, { x: x - 4, y: y - 4, w: width + 8, h: height + 8 }, 8, realm.col_amber);
 }
 
-// The way to the target (the places of ask.way, from his place to the target's): a line of dots from the middle of one place to the middle
-// of the next, and amber corner marks round the target's place. The places lie side by side, so every stretch runs straight across or down.
-function way_draw(view, realm, ask) {
-  const half_w = (MAPFILE_TILES_W * win.scale) >> 1;
-  const half_h = (MAPFILE_TILES_H * win.scale) >> 1;
-  spot.w = MAPWAY_DOT;
-  spot.h = MAPWAY_DOT;
-  for (let i = 0; i + 1 < ask.way_n; i++) {
-    const x = place_x(ask.way[i]) + half_w;
-    const y = place_y(ask.way[i]) + half_h;
-    const across = place_x(ask.way[i + 1]) + half_w - x;
-    const down = place_y(ask.way[i + 1]) + half_h - y;
-    for (let at = 0; at < Math.abs(across) + Math.abs(down); at += MAPWAY_PITCH) {
-      spot.x = x + Math.sign(across) * at;
-      spot.y = y + Math.sign(down) * at;
-      rect_fill(view, spot, realm.col_amber);
-    }
+// A 20 px piece of the map art with its middle on (x, y).
+function piece_centred(view, art, piece, x, y) {
+  mark_blit(view, art, piece, x - (art.w[piece] >> 1), y - (art.h[piece] >> 1));
+}
+
+// The arrow piece, from MAPPIECE_WAY_ARROW_20, of a stretch that runs across and down pixels (one of them 0).
+function bearing_of(across, down) {
+  if (across !== 0) return across > 0 ? WAY_BEARING_E : WAY_BEARING_W;
+  return down > 0 ? WAY_BEARING_S : WAY_BEARING_N;
+}
+
+// One stretch of the way, from the middle of the place of realm cell `from` to the middle of the next place's: dots, and an arrow in the
+// middle when the stretch is long enough to hold one (the reach sizes; the whole land's stretch is a place's width, 24 px).
+function stretch_draw(view, art, from, to) {
+  const x = place_x(from) + ((MAPFILE_TILES_W * win.scale) >> 1);
+  const y = place_y(from) + ((MAPFILE_TILES_H * win.scale) >> 1);
+  const across = place_x(to) - place_x(from);
+  const down = place_y(to) - place_y(from);
+  const length = Math.abs(across) + Math.abs(down);
+  const arrowed = length >= 2 * art.w[MAPPIECE_WAY_ARROW_20];
+  for (let at = 0; at < length; at += MAPWAY_PITCH) {
+    if (arrowed && Math.abs(at - (length >> 1)) < MAPWAY_ARROW_CLEAR) continue;
+    piece_centred(view, art, MAPPIECE_DOT_WAY_20, x + Math.sign(across) * at, y + Math.sign(down) * at);
   }
-  if (ask.way_n === 0) return;
-  const target = ask.way[ask.way_n - 1];
-  spot.x = place_x(target);
-  spot.y = place_y(target);
-  spot.w = half_w * 2;
-  spot.h = half_h * 2;
-  brackets_draw(view, spot, MAPWAY_ARM, realm.col_amber);
+  if (arrowed) piece_centred(view, art, MAPPIECE_WAY_ARROW_20 + bearing_of(across, down), x + (across >> 1), y + (down >> 1));
+}
+
+// The four corner pieces on the corners of the place of realm cell `cell`.
+function corners_draw(view, art, cell) {
+  const left = place_x(cell);
+  const top = place_y(cell);
+  const right = left + MAPFILE_TILES_W * win.scale - art.w[MAPPIECE_CORNER_20];
+  const bottom = top + MAPFILE_TILES_H * win.scale - art.h[MAPPIECE_CORNER_20];
+  mark_blit(view, art, MAPPIECE_CORNER_20, left, top);
+  mark_blit(view, art, MAPPIECE_CORNER_20 + 1, right, top);
+  mark_blit(view, art, MAPPIECE_CORNER_20 + 2, left, bottom);
+  mark_blit(view, art, MAPPIECE_CORNER_20 + 3, right, bottom);
+}
+
+// The way to the target (the places of ask.way, from his place to the target's), in the pixel desk's signed pieces: a line of dots from
+// the middle of one place to the middle of the next and the four corner marks on the target's place. The places lie side by side, so every
+// stretch runs straight across or down.
+function way_draw(view, art, ask) {
+  for (let i = 0; i + 1 < ask.way_n; i++) stretch_draw(view, art, ask.way[i], ask.way[i + 1]);
+  if (ask.way_n > 0) corners_draw(view, art, ask.way[ask.way_n - 1]);
 }
 
 // The start map: the whole land scrolled to the cursor's place, the lights as amber corner marks round their places, the cursor's place in
@@ -232,7 +252,7 @@ export function map_draw(view, loaded, game, ask) {
   mapweather_under(view, loaded, game, win);
   mapmarks_draw(view, loaded, game, win, ask);
   mapweather_over(view, loaded, win);
-  way_draw(view, realm, ask);
+  way_draw(view, loaded.mapart, ask);
   reach_dash_draw(view, realm, game, ask.size);
   if (ask.cursor >= 0) cursor_draw(view, realm, ask.cursor);
   if (ask.size === MAP_SIZE_WHOLE) square_draw(view, realm, game); else pawn_draw(view, realm, game, loaded.art, ask.bump);

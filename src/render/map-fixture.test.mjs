@@ -5,6 +5,7 @@
 import { mappack_new, mappack_start, mappack_cell, mappack_bytes } from '../land/map-pack.mjs';
 import { mapfile_new, mapfile_load } from '../store/mapfile.mjs';
 import { MAPFILE_CELLS, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE } from '../data/mapfile.mjs';
+import { MAPPIECES } from '../data/map.mjs';
 
 export const FLAG = 168;                // the flag's place: column 8, row 10
 export const ABSENT = 134;              // a place of the reach window that the land has none of: column 6, row 8
@@ -15,8 +16,8 @@ export const told_table = Uint8Array.from({ length: 256 }, (_, c) => (c + 130) &
 export const fade = Uint8Array.from({ length: 256 }, (_, c) => (c + 7) & 255);   // and one that moves them to others
 // The map art with every pixel of every piece clear, for a test that draws the marks' places and wants none of them seen.
 export const mapart_clear = {
-  w: Int32Array.from({ length: 16 }, () => 20), h: Int32Array.from({ length: 16 }, () => 20),
-  pixels: Array.from({ length: 16 }, () => new Uint16Array(400).fill(256)),
+  w: Int32Array.from({ length: MAPPIECES }, () => 20), h: Int32Array.from({ length: MAPPIECES }, () => 20),
+  pixels: Array.from({ length: MAPPIECES }, () => new Uint16Array(400).fill(256)),
 };
 export const told = (colour) => told_table[colour];   // a pixel of a picture as the map draws it where the land is told and not seen
 export const TOLD_LOW = told(20);                     // the lowest and highest colour a pixel of a picture is drawn as

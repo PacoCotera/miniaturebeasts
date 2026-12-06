@@ -12,7 +12,9 @@ import { mapweather_new } from './mapweather.mjs';
 import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_cursor } from '../state/game.mjs';
 import { VIEW_W, VIEW_H, BAYER4, PAWN_SIZE } from '../data/walk.mjs';
 import { PHASE_MAP, PHASE_START } from '../data/expedition.mjs';
-import { MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAPCARD_ROOM, MAP_SHOW } from '../data/map.mjs';
+import {
+  MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAPCARD_ROOM, MAP_SHOW, MAPPIECE_CORNER_20, MAPPIECE_DOT_WAY_20, MAPPIECE_WAY_ARROW_20, WAY_BEARING_E,
+} from '../data/map.mjs';
 import { MAPFILE_CELLS, MAPFILE_SCALE } from '../data/mapfile.mjs';
 
 
@@ -235,21 +237,40 @@ test('the menu\'s map draws its cursor as an orange frame round the cursor\'s pl
   assert.equal(whole[(wy + 27) * VIEW_W + wx + 10], ORANGE, 'the bottom edge at the whole land');
 });
 
-test('the way to the target is amber dots every 6 pixels, middle of one place to the next, and amber corner marks round the target', () => {
+test('the way is the dot piece every 12 pixels with an arrow mid-stretch, and the four corner pieces stand on the target', () => {
+  const DOT = 60, ARROW = 61, CORNER = 70;      // a pixel of the dot, of the east arrow, of the top left corner (+1, +2, +3 the others)
+  const pixels = loaded.mapart.pixels.slice();
+  pixels[MAPPIECE_DOT_WAY_20] = new Uint16Array(400).fill(DOT);
+  pixels[MAPPIECE_WAY_ARROW_20 + WAY_BEARING_E] = new Uint16Array(400).fill(ARROW);
+  for (let i = 0; i < 4; i++) pixels[MAPPIECE_CORNER_20 + i] = new Uint16Array(400).fill(CORNER + i);
+  const art = { ...loaded, mapart: { ...loaded.mapart, pixels } };
   const g = game_at(2, FLAG - 1);
   const view = new Uint8Array(VIEW_W * VIEW_H);
   const way = Int16Array.of(FLAG, FLAG + 1);
-  map_draw(view, loaded, g, { size: MAP_SIZE_REACH, cursor: -1, bump: 0, layers: MAP_SHOW[0], way, way_n: 2 });
+  map_draw(view, art, g, { size: MAP_SIZE_REACH, cursor: -1, bump: 0, layers: MAP_SHOW[0], way, way_n: 2 });
   const x = REACH_X + 2 * 72 + 36;             // the middle of the flag's place, across
   const y = REACH_Y + 2 * 84 + 42;             // and down
-  for (const at of [0, 6, 12, 66]) assert.equal(view[y * VIEW_W + x + at], AMBER, 'a dot at ' + at);
-  for (const at of [3, 9, 69]) assert.notEqual(view[y * VIEW_W + x + at], AMBER, 'no dot at ' + at);
-  assert.notEqual(view[y * VIEW_W + x + 72 + 1], AMBER, 'the line ends in the middle of the target\'s place, past the last pitch');
-  const left = REACH_X + 3 * 72;               // the target's place: its top left corner mark
+  for (const at of [0, 12, 60]) assert.equal(view[y * VIEW_W + x + at], DOT, 'a dot at ' + at);
+  assert.equal(view[y * VIEW_W + x + 36], ARROW, 'the arrow of a stretch running east stands in its middle');
+  assert.notEqual(view[y * VIEW_W + x + 22], DOT, 'the line is bare either side of the arrow');
+  const left = REACH_X + 3 * 72;               // the target's place: a corner piece in each corner
   const top = REACH_Y + 2 * 84;
-  assert.equal(view[top * VIEW_W + left], AMBER);
-  assert.equal(view[(top + 8) * VIEW_W + left], AMBER);
-  assert.notEqual(view[(top + 20) * VIEW_W + left], AMBER, 'a corner mark, not a frame');
+  assert.equal(view[top * VIEW_W + left], CORNER);
+  assert.equal(view[top * VIEW_W + left + 71], CORNER + 1);
+  assert.equal(view[(top + 83) * VIEW_W + left], CORNER + 2);
+  assert.equal(view[(top + 83) * VIEW_W + left + 71], CORNER + 3);
+  assert.notEqual(view[top * VIEW_W + left + 30], CORNER, 'corner marks, not a frame');
+});
+
+test('a stretch too short to hold an arrow has dots only (the whole land)', () => {
+  const ARROW = 61;
+  const pixels = loaded.mapart.pixels.slice();
+  for (let i = 0; i < 8; i++) pixels[MAPPIECE_WAY_ARROW_20 + i] = new Uint16Array(400).fill(ARROW);
+  const art = { ...loaded, mapart: { ...loaded.mapart, pixels } };
+  const g = game_at(2, FLAG - 1);
+  const view = new Uint8Array(VIEW_W * VIEW_H);
+  map_draw(view, art, g, { size: MAP_SIZE_WHOLE, cursor: -1, bump: 0, layers: MAP_SHOW[0], way: Int16Array.of(FLAG, FLAG + 1), way_n: 2 });
+  assert.equal(view.includes(ARROW), false);
 });
 
 test('a seed without a map file shows the dark, him and the flag', () => {

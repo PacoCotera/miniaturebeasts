@@ -5,20 +5,23 @@ import { readFileSync } from 'node:fs';
 import { hudart_load } from './hudart.mjs';
 import { walkart_load } from './walkart.mjs';
 import { PACK_OK } from './pack.mjs';
-import { HUD_PIECES, HUD_ZERO, HUD_LEAVE, HUD_CHECK, HUD_GRID } from '../data/hud.mjs';
+import { HUD_PIECES, HUD_ZERO, HUD_LEAVE, HUD_CHECK, HUD_GRID, HUD_DIR_FIRST, HUD_DIR_SIZE } from '../data/hud.mjs';
 import { PAWN_FRAMES, PAWN_SIZE } from '../data/walk.mjs';
 
 const D = new URL('../../baked/', import.meta.url);
 const pack = (name) => Uint8Array.from(readFileSync(new URL('pack/' + name + '.pack', D)));
 
-test('the HUD pack gives every piece as blue, green, red, opaque bytes the size its width and height say', () => {
+test('the HUD pack gives every piece as blue, green, red, alpha bytes the size its width and height say, opaque but for the band arrows', () => {
   const r = hudart_load(pack('hud'));
   assert.equal(r.err, PACK_OK);
   assert.equal(r.bgra.length, HUD_PIECES);
   for (let i = 0; i < HUD_PIECES; i++) {
     assert.equal(r.bgra[i].length, r.w[i] * r.h[i] * 4);
-    for (let k = 3; k < r.bgra[i].length; k += 4) assert.equal(r.bgra[i][k], 255);
+    for (let k = 3; k < r.bgra[i].length; k += 4) {
+      if (i < HUD_DIR_FIRST) assert.equal(r.bgra[i][k], 255); else assert.ok(r.bgra[i][k] === 0 || r.bgra[i][k] === 255);   // an arrow is clear round its outline
+    }
   }
+  for (let i = HUD_DIR_FIRST; i < HUD_PIECES; i++) assert.deepEqual([r.w[i], r.h[i]], [HUD_DIR_SIZE, HUD_DIR_SIZE]);
   assert.deepEqual([r.w[HUD_GRID], r.h[HUD_GRID]], [23, 23]);
   assert.deepEqual([r.w[HUD_CHECK], r.h[HUD_CHECK]], [14, 12]);
   assert.deepEqual([r.w[HUD_LEAVE], r.h[HUD_LEAVE]], [60, 14]);

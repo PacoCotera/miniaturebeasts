@@ -9,6 +9,7 @@ import { creature_of } from './night.mjs';
 import { teach_fruit_due, teach_take_due } from './teach.mjs';
 import { game_here } from '../state/game.mjs';
 import { target_place } from '../state/map-target.mjs';
+import { known_sighting_today } from '../state/map-known.mjs';
 import {
   CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_OFFER, CHECK_KEEP,
   CHECK_KEEP_TO, CHECK_OFFER_HOLD, CHECK_BRING_FRUIT, CHECK_HER_NAME, CHECK_READ_MARK, CHECK_READ_PRINTS, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW,
@@ -62,12 +63,15 @@ export function way_to_cell(game, cell) {
 // The reference's own-pod, her-pod-in-sight and last-seen forms are not made.
 export function goal_fill(out, game) {
   out.goal_id = 0;
+  out.goal_seen = 1;
   const target = target_place(game);
   if (target >= 0 && game.cell >= 0) {
     // the target he chose on the map (a place, or the place a Loika was last seen in) comes before any other goal: its way from the place
-    // he is in, by the places across and down
+    // he is in, by the places across and down. The band's arrow is cream for a place and for a Loika last seen today, mist for one last
+    // seen on an earlier day (the reference's targetLine).
     out.goal = GOAL_TARGET;
     out.goal_id = way_to_cell(game, target);
+    if (game.target_who >= 0) out.goal_seen = known_sighting_today(game, game.target_who);
     return;
   }
   out.goal = game.hold.pod_n > 0 ? GOAL_HOME : GOAL_FIND;
@@ -87,7 +91,8 @@ export function status_new() {
     // the game's name numbers by Loika id: status_fill points it at game.night.name_no (read only), no copy
     names: new Uint8Array(ID_MAX),
     dark: 0,                                   // 1 while the Probe is dark: the bottom line's middle starts "Probe dark" (ui/lines.mjs)
-    check: 0, check_a: 0, goal: 0, goal_id: 0, send: 0, front: -1, left: 0, way: 0, walked: 0, carry: 0, msg_kind: 0, msg_a: 0, msg_b: 0,
+    check: 0, check_a: 0, goal: 0, goal_id: 0, goal_seen: 1,   // goal_seen: 0 for the target a Loika last seen on an earlier day
+    send: 0, front: -1, left: 0, way: 0, walked: 0, carry: 0, msg_kind: 0, msg_a: 0, msg_b: 0,
     goal_name: '',                             // the place the goal band names when it is the target (main-scene.mjs goal_fill_name)
     spent: 0, days: 0, part: 0, level: 0, exp_n: 1, edge: 0, phase: 2, cell: 0,
     near: LEFT_FRUIT,                          // the kind of the nearest thing in sight to take (pods, slab finds and fruit)

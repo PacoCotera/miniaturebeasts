@@ -10,7 +10,8 @@
 // main.mjs, written nowhere.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
-import { HUD_TOP, HUD_CORNER_X, HUD_CORNER_Y } from '../data/hud.mjs';
+import { HUD_TOP, HUD_CORNER_X, HUD_CORNER_Y, HUD_DIR_FIRST, HUD_DIR_HERE, HUD_DIR_SIZE } from '../data/hud.mjs';
+import { GOAL_TARGET } from '../data/codes.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { BACK_LEAVE, BACK_END, BACK_MENU, BACK_START } from '../data/back-words.mjs';
 import { WORD_DOCK_CHIP } from '../data/dock-words.mjs';
@@ -34,6 +35,9 @@ import {
 
 const GOAL_H = 24;              // the goal line's band
 const GOAL_X = 28;              // its words: 8, the goal mark's empty slot (12) and 8
+const BAND_ARROW_MARGIN = 8;    // the arrow of the target's way stands this far off the screen's right edge
+const BAND_ARROW_X = SCREEN_W - BAND_ARROW_MARGIN - HUD_DIR_SIZE;
+const BAND_ARROW_Y = 7;
 const MSG_MAX = 3;              // lines in the message box
 
 const MSG_LINE = 20;
@@ -44,7 +48,8 @@ const CHIP_Y = 6;
 const COL_MINT = 0xadf6e0;      // the reference's mint (the Station's token)
 
 const ui = {
-  screen: 0, view: 0, corner: 0, faces: 0, cover: 0, cover_words: 0, top: 0, band: 0, band_text: 0, line: 0, row: null,
+  screen: 0, view: 0, corner: 0, faces: 0, cover: 0, cover_words: 0, top: 0, band: 0, band_text: 0,
+  band_arrow: 0, hud: null, line: 0, row: null,
   msg_box: 0, msg_line: [0, 0, 0], chip: 0, title: null,
   msg_rect: { x: 0, y: 0, w: 0, h: 0 },   // where the box stands on the screen; h 0 while it is empty or off (message_rect)
   sep_a: SCREEN_W, sep_b: SCREEN_W,   // where the conditions' divider stands with and without the wind's words (ui/cond-line.mjs)
@@ -125,6 +130,8 @@ export function screen_build(image, cover, hud, day, corner) {
   ui.band = bar_make(ui.screen, SCREEN_H, GOAL_H);
   rect_make(ui.band, { x: 0, y: GOAL_H - 1, w: SCREEN_W, h: 1 }, COL_NIGHT);
   ui.band_text = type_label_make(ui.band, COL_BONE, TYPE_NORMAL);
+  ui.hud = hud;
+  ui.band_arrow = image_make(ui.band, hud[HUD_DIR_FIRST].dsc, SCREEN_W, BAND_ARROW_Y);
   ui.line = bar_make(ui.screen, BAR_H + VIEW_H, LINE_H);
   ui.row = line_make(ui.line);
   ui.faces = layer_make(ui.screen);
@@ -178,6 +185,8 @@ function title_show(st) {
 }
 
 // The goal line's band over the view's top: its words after the mark's slot, cut to the room.
+// With the target as the goal the band ends in the arrow of its way (the reference's targetLine): the words give up the arrow's width and
+// its margins.
 function band_show(st, on) {
   const goal = on && (st.phase === PHASE_PLACE || st.phase === PHASE_MAP) ? type_clean(lines_goal(st)) : '';
   if (goal.length === 0) {
@@ -185,7 +194,15 @@ function band_show(st, on) {
     return 0;
   }
   lv.obj_set_pos(ui.band, 0, BAR_H);
-  lv.label_set_text(ui.band_text, type_clip(goal, SCREEN_W - 16 - 12 - 8));
+  if (st.goal === GOAL_TARGET) {
+    const way = st.goal_id === 0 ? HUD_DIR_HERE : st.goal_id - 1;
+    lv.image_set_src(ui.band_arrow, ui.hud[HUD_DIR_FIRST + 2 * way + (st.goal_seen === 1 ? 0 : 1)].dsc);
+    lv.obj_set_pos(ui.band_arrow, BAND_ARROW_X, BAND_ARROW_Y);
+    lv.label_set_text(ui.band_text, type_clip(goal, SCREEN_W - GOAL_X - BAND_ARROW_MARGIN - HUD_DIR_SIZE - 4));
+  } else {
+    lv.obj_set_pos(ui.band_arrow, SCREEN_W, BAND_ARROW_Y);
+    lv.label_set_text(ui.band_text, type_clip(goal, SCREEN_W - 16 - 12 - 8));
+  }
   lv.obj_set_pos(ui.band_text, GOAL_X, 4);
   return 1;
 }

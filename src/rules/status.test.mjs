@@ -319,3 +319,22 @@ test('a Loika he is finding is the goal too: the way to the place she was last s
   goal_fill(out, g);
   assert.deepEqual([out.goal, out.goal_id], [GOAL_FIND, 0]);
 });
+
+test('the band\'s arrow is cream for a place and for a Loika last seen today, mist for one last seen on an earlier day', () => {
+  const g = game_new();
+  g.cell = 5 * MAP_W + 5;
+  g.days = 3;
+  const out = status_new();
+  g.target = 2 * MAP_W + 5;
+  goal_fill(out, g);
+  assert.equal(out.goal_seen, 1, 'a place he chose');
+  g.target = -1;
+  g.her.seen_cell[40] = 2 * MAP_W + 5;
+  g.her.seen_turn[40] = 3;
+  g.target_who = 40;
+  goal_fill(out, g);
+  assert.equal(out.goal_seen, 1, 'seen today');
+  g.her.seen_turn[40] = 2;
+  goal_fill(out, g);
+  assert.equal(out.goal_seen, 0, 'seen on an earlier day');
+});

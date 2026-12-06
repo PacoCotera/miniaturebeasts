@@ -21,7 +21,13 @@ const HUD_ESSENCE2 = 14;
 const HUD_CRATE_ENERGY = 15;
 const HUD_CRATE_DATA = 16;
 const HUD_CRATE_ESSENCE = 17;
-export const HUD_PIECES = 18;
+// The goal band's arrow, 9 x 9: for each of the eight compass ways (north first, clockwise) and for "here", a pair of pieces, the way's
+// cream one (the target last seen today, or a place he chose) and its mist one (a Loika last seen on an earlier day). The reference's
+// target-dir files, byte for byte.
+export const HUD_DIR_FIRST = 18;
+export const HUD_DIR_HERE = 8;     // the pair of "here", after the eight ways
+export const HUD_DIR_SIZE = 9;
+export const HUD_PIECES = 36;
 export const HUD_CRATE = [HUD_CRATE_ENERGY, HUD_CRATE_DATA, HUD_CRATE_ESSENCE];
 export const HUD_SUPPLY2 = [HUD_ENERGY2, HUD_DATA2, HUD_ESSENCE2];   // by supply: Energy, Data, Essence
 // where each stands in its tile (the reference centres the smaller icon)
@@ -31,7 +37,10 @@ export const HUD_SUPPLY2_AT = [[16, 8], [14, 6], [14, 6]];
 export const HUD_ENTRIES = 2 * HUD_PIECES;
 export const HUD_NAMES = [
   'grid', 'shield', 'pod_empty', 'energy', 'zero', 'data', 'essence', 'battery', 'radio', 'check', 'leave', 'sun', 'energy2', 'data2',
-  'essence2', 'crate_energy', 'crate_data', 'crate_essence'
+  'essence2', 'crate_energy', 'crate_data', 'crate_essence',
+  'target-n_seen', 'target-n_last', 'target-ne_seen', 'target-ne_last', 'target-e_seen', 'target-e_last',
+  'target-se_seen', 'target-se_last', 'target-s_seen', 'target-s_last', 'target-sw_seen', 'target-sw_last',
+  'target-w_seen', 'target-w_last', 'target-nw_seen', 'target-nw_last', 'target-here_seen', 'target-here_last',
 ];
 
 // The corner map of the top bar (render/cornermap.mjs, ui/screen.mjs) where the reach's dot grid stood: his place at one screen pixel a
