@@ -50,16 +50,6 @@ export function cups_left(game, lv, slot) {
   return cup_full(lv, game_here(game).piece, slot) ? 1 : 0;
 }
 
-// The world turns (rules/turn.mjs turn_pass): when the storm marked the cell he stands in, its cups are full again (:4059). The places he
-// is not in are not held, so their cups are not reached.
-export function cups_turn(game, lv) {
-  if (game.slot < 0 || game.weather.marks[game.slot] === 0) return;
-  const piece = game_here(game).piece;
-  for (let feature = 0; feature < lv.feat_n; feature++) {
-    if (lv.feat_kind[feature] === FEAT_CUP) piece_set_full(piece, feature, 1);
-  }
-}
-
 // Under the fog bank the cups of the place he stands in that were emptied three actions ago or more fill again (:3366). One call after each
 // action of the place (rules/press.mjs, never in a cave).
 export function cups_fog(game, lv) {

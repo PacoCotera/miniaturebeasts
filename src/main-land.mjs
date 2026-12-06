@@ -7,6 +7,7 @@ import { land_need, land_missing } from './store/land.mjs';
 import { land_fetch } from './main-load.mjs';
 import { LOAD_OK } from './data/load.mjs';
 import { fit_added } from './rules/fit.mjs';
+import { far_hold_cells } from './rules/far-hold.mjs';
 import { boot_land_wait, boot_land_done, boot_failed } from './main-boot.mjs';
 
 let set = null;          // the seed's set the game plays on (store/set.mjs, with `ids` and `dir` from main-load.mjs)
@@ -40,9 +41,11 @@ function pull(mine) {
 }
 
 // The places just added to the world take the fit for the sides shut now (rules/fit.mjs): a place laid in the world during an expedition is
-// fitted before he comes to it.
+// fitted before he comes to it, and takes what the storm did to its stones and cups while it was not held.
 function added(mine, cells) {
-  if (mine === set) fit_added(play.game, set.world, cells);
+  if (mine !== set) return;
+  fit_added(play.game, set.world, cells);
+  far_hold_cells(play.game, set.world, cells);
 }
 
 // A fetch ended. A fetch started ahead that failed is let go (the key that needs the place asks again); one the wait is up

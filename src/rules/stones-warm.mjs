@@ -9,6 +9,7 @@ import { MAP_CELLS, MAP_W } from '../data/expedition.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { WARM_MIN, WARM_MAX, WARM_NEAR_SHIFT } from '../data/stones.mjs';
 import { game_place } from '../state/game.mjs';
+import { far_ch } from '../state/far.mjs';
 import { piece_warm_add, piece_warm_clear, piece_set_ws, stone_charge, stone_warm, stone_warm_listed } from '../state/pieces.mjs';
 import { stones_fit_of, stones_first, stones_end } from '../state/stones.mjs';
 import { dice_start, dice_int, dice_str, dice_bytes, dice_end, dice_draw_isi } from './dice.mjs';
@@ -62,6 +63,11 @@ function stone_stand(game, world, cell, i, out) {
   const slot = held_slot(lv, world.stones.id[i]);
   out.ch = world.stones.ch[i];
   out.drawn = 0;
+  if (lv === null) {
+    const kept = far_ch(game.far, cell, world.stones.id[i]);
+    if (kept >= 0) out.ch = kept;
+    return;
+  }
   if (slot < 0) return;
   const piece = game_place(game, cell).piece;
   out.ch = stone_charge(lv, piece, slot);

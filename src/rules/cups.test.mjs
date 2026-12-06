@@ -2,7 +2,7 @@
 // Run: node --test src/rules/cups.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cups_check, cups_confirm, cups_left, cups_turn, cups_fog, tufts_check, tufts_confirm, tufts_left } from './cups.mjs';
+import { cups_check, cups_confirm, cups_left, cups_fog, tufts_check, tufts_confirm, tufts_left } from './cups.mjs';
 import { CHECK_NONE, CHECK_TAKE_DEW, CHECK_TAKE_TUFT, EV_TOOK_DEW, EV_TOOK_TUFT, MSG_TOOK_ESSENCE, MSG_REFUSE_DEW, MSG_REFUSE_TUFT } from '../data/codes.mjs';
 import { MAT_S, CAP } from '../data/hold.mjs';
 import { game_new, game_here } from '../state/game.mjs';
@@ -52,15 +52,6 @@ test('a hold at its most of Essence refuses and spends nothing', () => {
   assert.equal(g.msg_kind, MSG_REFUSE_DEW);
   assert.equal(game_here(g).piece.full[0], -1);
   assert.equal(g.hold.mat[MAT_S], CAP);
-});
-
-test('the world turn over a marked cell fills its cups; an unmarked cell keeps them', () => {
-  const { g, lv } = field();
-  cups_turn(g, lv);
-  assert.equal(game_here(g).piece.full[1], -1);
-  g.weather.marks[5] = 1;
-  cups_turn(g, lv);
-  assert.equal(cups_check(g, lv, 1), CHECK_TAKE_DEW);
 });
 
 test('under the fog bank a cup emptied three actions ago fills again, not before', () => {

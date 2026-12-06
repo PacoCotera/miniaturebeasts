@@ -15,7 +15,6 @@ import { FEAT_MAX } from '../data/walk.mjs';
 import { night_fed_clear } from '../state/night.mjs';
 import { night_wake } from './night.mjs';
 import { weather_marks_clear, weather_trail_spent } from '../state/weather.mjs';
-import { cups_turn } from './cups.mjs';
 import { turn_stream_run } from './turn-stream.mjs';
 import { news_new, news_notes } from './turn-news.mjs';
 
@@ -78,7 +77,6 @@ export function turn_pass(game, lv) {
   // marks are still on the record
   const news = news_new();
   turn_stream_run(game, news);
-  cups_turn(game, lv);     // the cups of the marked place he stands in fill (no draw)
   turn_marks_spent(game);
   game_day_turn(game);
   night_fed_clear(game.night);

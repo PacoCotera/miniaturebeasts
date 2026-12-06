@@ -4,6 +4,7 @@
 // no far stones: the warm choice then reads the places the game holds only.
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { STONES_FIT_SETS, STONES_MAX } from '../data/stones.mjs';
+import { FAR_STONE_IDS } from '../data/far.mjs';
 import { PACK_STONES } from '../data/pack-file.mjs';
 import {
   STONES_T_HAS, STONES_T_W, STONES_T_H, STONES_T_SIDES, STONES_T_BY, STONES_T_FIT_N, STONES_T_FIRST, STONES_T_ID, STONES_T_X, STONES_T_Y,
@@ -32,6 +33,8 @@ function stones_tables(pack) {
   if (stone_numbers === null || stone_numbers.length > STONES_MAX) return null;
   for (const [field, id] of STONE_TABLES) tables[field] = pack_table_of(pack, id, stone_numbers.length);
   if (Object.values(tables).some((table) => table === null)) return null;
+  // the far-place record keeps a stone's charge by its number (state/far.mjs): a number it has no room for is not a file the game reads
+  if (!tables.id.every((id) => id < FAR_STONE_IDS)) return null;
   return tables.first.every((at) => at <= stone_numbers.length) ? tables : null;
 }
 
