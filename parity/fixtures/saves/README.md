@@ -48,6 +48,7 @@ and `codec_write`: no record was written by a documented layout. Each commit is 
 | 36 | 797e5bea | that commit's codec_write (the last commit of format 36 on main when this was made; made by rewrite-coat-read-2, the job that made format 37) |
 | 37 | f995ea71 | that commit's codec_write (the last commit of format 37 on main when this was made; made by rewrite-sweep-signs-2, the job that made format 38) |
 | 38 | 9af5e8d2 | that commit's codec_write (the last commit of format 38 on main when this was made; made by rewrite-finish-resid-1, the job that made format 39) |
+| 39 | 6cc218ae | that commit's codec_write (the last commit of format 39 on main when this was made; made by rewrite-bare-bit-1, the job that made format 40) |
 
 A new format adds its own record here in the commit that makes it: write it with `write-frozen.mjs` at that commit, add its row, and add
 the names it added to `ADDED` in `state.mjs`.

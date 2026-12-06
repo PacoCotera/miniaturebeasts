@@ -3,13 +3,14 @@
 // a place: each stone of the place in its own order draws a share of 0.6 and takes a charge of at least 2; each cup fills (no draw);
 // then the cell's strike mark draws its tile (freshStrike: one pick). The draws are made whatever places the game holds: the stones of a
 // place it does not hold are the seed's baked ones (state/stones.mjs). A held place keeps the charge on its stone and the cups full; a
-// place not held keeps them in the far-place record (state/far.mjs) until it is first held. The strike mark's draw is made and its tile
-// is not placed (left, with its cause: docs/differences.md).
+// place not held keeps them, and the strike mark's draw, in the far-place record (state/far.mjs) until it is first held.
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
 import { TURN_STONE_CHARGES, TURN_STONE_MIN } from '../data/turn.mjs';
 import { game_place } from '../state/game.mjs';
 import { far_ch, far_ch_set, far_cup_set } from '../state/far.mjs';
+import { far_strike_add } from '../state/far-strike.mjs';
+import { strike_mark_land, strike_mark_pool } from './strike.mjs';
 import { piece_set_ch, piece_set_full, stone_charge } from '../state/pieces.mjs';
 import { dice_stream_chance, dice_stream_next } from './dice.mjs';
 import { held_slot, stones_fit_range } from './stones-warm.mjs';
@@ -70,6 +71,16 @@ function storm_cups(game, world, cell) {
   for (let slot = 0; slot < lv.feat_n; slot++) if (lv.feat_kind[slot] === FEAT_CUP) piece_set_full(piece, slot, 1);
 }
 
+// The strike mark of the cell (freshStrike): one draw picks its tile. A held place lands it at once and makes no draw when it has no tile
+// to pick from, as the reference makes none; a place not held keeps the draw for when it is first held (state/far.mjs), which it makes
+// whatever the place holds: the 50 places of the 48 seeds with no reachable tile are water or shut cells the storm never visits.
+function storm_mark(game, world, cell, st) {
+  const lv = world.lv[cell];
+  if (lv === null) { far_strike_add(game.far, cell, game.trip.turn, dice_stream_next(st)); return; }
+  if (strike_mark_pool(lv) === 0) return;
+  strike_mark_land(lv, game_place(game, cell).piece, game.trip.turn, dice_stream_next(st));
+}
+
 // The marked cells of the turn on its stream st; the tally `news` hears of the cells that took a charge. Returns the cells visited.
 export function turn_storm(game, st, news) {
   const world = game.world;
@@ -81,7 +92,7 @@ export function turn_storm(game, st, news) {
     if (world.realm.pass[cell] === 0 || world.realm.water[cell] !== 0) continue;
     if (storm_stones(game, world, cell, st) === 1) news_charged(news, cell);
     storm_cups(game, world, cell);
-    dice_stream_next(st);   // the strike mark's pick of its tile
+    storm_mark(game, world, cell, st);
     visited += 1;
   }
   return visited;

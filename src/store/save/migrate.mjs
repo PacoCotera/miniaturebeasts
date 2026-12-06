@@ -379,6 +379,12 @@ function migrate_38_to_39(rec) {
   rec.format = 39;
 }
 
+// Format 39 to 40 (the strike marks drawn for places not held): a record of 39 kept none, because a night's strike mark was not placed
+// then, and so the reader's start values stand.
+function migrate_39_to_40(rec) {
+  rec.format = 40;
+}
+
 // The fields of a text older than 16 that the migration reads, lifted out of the text into `old` before it is read into the record: some
 // have the name of a field that now holds something else (`found`), the others are no longer in the record. Refuses what the old codec
 // refused: a key that is not text, a cell off the map, a number that is not whole, a list longer than its room.
@@ -481,6 +487,7 @@ const STEPS = [
   [37, migrate_36_to_37],   // no Loika's saddle has been asked yet
   [38, migrate_37_to_38],   // no place has a beat or a charge read yet
   [39, migrate_38_to_39],   // no Loika is seen at her bed yet
+  [40, migrate_39_to_40],   // no strike mark waits for a place not held
 ];
 
 export function migrate_up(format, rec, old) {

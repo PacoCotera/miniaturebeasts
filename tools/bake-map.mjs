@@ -80,9 +80,9 @@ function entry_make(ctx, bytes, cell) {
   const place = place_new();
   const code = place_view(bytes, place);
   if (code !== PLACE_VIEW_OK) throw new Error('place of cell ' + cell + ' is not whole (code ' + code + ')');
-  if (place.w !== MAPFILE_TILES_W || place.h !== MAPFILE_TILES_H)
-    throw new Error('place of cell ' + cell + ' is ' + place.w + ' x ' + place.h + ' tiles, the map file holds ' + MAPFILE_TILES_W + ' x '
-    + MAPFILE_TILES_H);
+  if (place.width !== MAPFILE_TILES_W || place.height !== MAPFILE_TILES_H)
+    throw new Error('place of cell ' + cell + ' is ' + place.width + ' x ' + place.height + ' tiles, the map file holds '
+    + MAPFILE_TILES_W + ' x ' + MAPFILE_TILES_H);
   place_draw(ctx, place, level_make(place, ctx.blocked));
   for (let level = 0; level < MAPFILE_LEVELS; level++) shrink_level(ctx.shrink, level, ctx.whole, ctx.entry.pic[level]);
   ctx.entry.flag_x = place.spawn_x;

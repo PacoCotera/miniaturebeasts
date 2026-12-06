@@ -1,8 +1,8 @@
 // The numbers of a place record (docs/place-format-3.md), read by the writer (land/place-pack.mjs) and by the reader (store/place.mjs)
-// so the two cannot drift. Little-endian, format 3 (docs/place-format-3.md). Offsets are from the record's first byte; a section
+// so the two cannot drift. Little-endian, format 4 (docs/place-format-3.md, 'Format 4'). Offsets are from the first byte; a section
 // starts on a multiple of 4.
 export const PLACE_MAGIC = [0x4d, 0x42, 0x50, 0x4c];   // the letters MBPL
-export const PLACE_FORMAT = 3;
+export const PLACE_FORMAT = 4;
 
 export const PLACE_W = 24;               // tiles across the walk grid
 export const PLACE_H = 28;               // tiles down
@@ -70,6 +70,11 @@ export const PLACE_OPEN_BYTES = 3;
 // with, and the land maker gives a place at most LIFE_KINDS_PER_BIOME (4) kinds.
 export const PLACE_AREA_BYTES = 5;
 export const PLACE_AREA_MAX = 4;
+
+// The bare tiles follow the spawn areas (no start in the header either) and the fits follow them: a bit a tile of the walk grid, tile i in
+// bit (i & 7) of byte (i >> 3), set where the reference's terrain there is sand, path or earth (land/terrain-k.mjs TV_SAND, TV_PATH,
+// TV_EARTH). The strike mark's pick reads it (rules/strike.mjs). 672 tiles are 84 bytes, a multiple of 4.
+export const PLACE_BARE_BYTES = (PLACE_W * PLACE_H) / 8;
 
 // The fits: a table of PLACE_FIT_ENTRY bytes an entry (where the fit's lists start, 4; feat_n, find_n, pod_n, 1 each; 0), then each fit's
 // fifteen byte arrays in this order: the ten of feat_n, the three of find_n, the two of pod_n.

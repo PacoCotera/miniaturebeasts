@@ -33,7 +33,7 @@ function place_make() {
   };
   const ground = [0, 1].map((l) => ({ tiles: Array.from({ length: M }, (_, i) => (i % 5 === 0 ? 65535 : (i + l) % 300)) }));
   const place = {
-    w: 26, h: 30, ground,
+    w: 26, h: 30, ground, terrain: Array.from({ length: 26 * 30 }, (_, at) => at % 9),
     decals: [{ kind: 145, x: -96, y: 5, sortY: 5 }, { kind: 7, x: 1163, y: -3, sortY: -3 }],
     props: [{ kind: 37, x: 1326, y: 3, sortY: 3 }, { kind: 2, x: -96, y: 1583, sortY: 1583 }, { kind: 40, x: 5, y: 6, sortY: 9 }],
     canopy: [{ kind: 3, x: 40, y: -20 }],
@@ -98,7 +98,7 @@ test('the spawn areas follow the openings, a field at a time, the kind the speci
   const open = u32(bytes, 72);
   const area = open + 12;
   assert.deepEqual(Array.from(bytes.subarray(area, area + 10)), [3, 17, 21, 2, 4, 6, 3, 4, 0, 2], 'x, y, w, h, then the kind of loika (0) and untuva (2)');
-  assert.equal(u32(bytes, 76), area + 12, '10 bytes padded to 12 before the fits');
+  assert.equal(u32(bytes, 76), area + 12 + 84, '10 bytes padded to 12, then the 84 bytes of bare tiles, before the fits');
 });
 
 test('a place with no area has no section, and four areas take 20 bytes with no padding', () => {
@@ -107,12 +107,12 @@ test('a place with no area has no section, and four areas take 20 bytes with no 
   none.grid.spawns = [];
   assert.equal(place_pack(p, none.place, none.grid, 1, 1), PLACE_PACK_OK);
   assert.equal(p.out[35], 0);
-  assert.equal(u32(p.out, 76), u32(p.out, 72) + 12, 'the fits follow the openings');
+  assert.equal(u32(p.out, 76), u32(p.out, 72) + 12 + 84, 'the bare tiles then the fits follow the openings');
   const four = place_make();
   four.grid.spawns = ['loika', 'tuikis', 'untuva', 'hiljan'].map((s, i) => ({ x: i, y: 10 + i, w: 4, h: 3, species: [s], count: 0 }));
   assert.equal(place_pack(p, four.place, four.grid, 1, 1), PLACE_PACK_OK);
   assert.equal(p.out[35], 4);
-  assert.equal(u32(p.out, 76), u32(p.out, 72) + 12 + 20);
+  assert.equal(u32(p.out, 76), u32(p.out, 72) + 12 + 20 + 84);
   assert.deepEqual(Array.from(p.out.subarray(u32(p.out, 72) + 12 + 16, u32(p.out, 72) + 12 + 20)), [0, 1, 2, 3]);
 });
 
@@ -243,6 +243,27 @@ test('it refuses a piece with a key the format has no field for, a hollow trunk\
   refuses((pl, g) => { g.feats[3].tree = 'hollow'; }, PLACE_PACK_ERR_KEY, 'fit 0 feats[3].tree');
   refuses((pl, g) => { g.fits.list[0].feats[0].ch = 1; }, PLACE_PACK_ERR_KEY, 'fit 1 feats[0].ch');
   refuses((pl, g) => { g.strikes[0].kind = 'q'; g.strikes[0].extra = 1; }, PLACE_PACK_ERR_KEY, 'fit 0 strikes[0].extra');
+});
+
+test('a tile is bare where the picture terrain one tile in is sand, path or earth: tile i is bit i & 7 of byte i >> 3', () => {
+  const { bytes, place } = packed();
+  const at = u32(bytes, 76) - 84;
+  let bare = 0;
+  for (let tile = 0; tile < N; tile++) {
+    const terrain = place.terrain[(Math.floor(tile / 24) + 1) * 26 + (tile % 24) + 1];
+    const want = terrain === 3 || terrain === 5 || terrain === 7 ? 1 : 0;
+    assert.equal((bytes[at + (tile >> 3)] >> (tile & 7)) & 1, want, 'tile ' + tile);
+    bare += want;
+  }
+  assert.ok(bare > 0 && bare < N);
+});
+
+test('a place with no terrain of the picture\'s size is refused as a shape', () => {
+  const p = placepack_new();
+  const { place, grid } = place_make();
+  place.terrain = place.terrain.slice(1);
+  assert.equal(place_pack(p, place, grid, 1, 1), PLACE_PACK_ERR_SHAPE);
+  assert.equal(p.field, 'place.terrain');
 });
 
 test('the four side codes are the order N S W E', () => {

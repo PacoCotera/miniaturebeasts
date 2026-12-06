@@ -141,7 +141,7 @@ Whole words: `abs`, `act`, `add`, `age`, `aim`, `air`, `all`, `alt`, `an`, `and`
 | `fxf` | effect form: the shape of an effect (`FXF_BURST`, `FXF_FLOAT`, `FXF_GLINT`) | 53 |
 | `wev` | weather event (`WEV_GROWN`, `WEV_LAMP_LOW`, `WEV_MAX` in `data/cargo.mjs`) | 48 |
 | `idx` | index | 47 |
-| `fp` | far place: what the storm did to the stones and cups of the places the game does not hold (`fp_ch`, `fp_cup` in the save's record; `state/far.mjs`) | 1 |
+| `fp` | far place: what the storm did to the stones and cups of the places the game does not hold (`fp_ch`, `fp_cup`, `fp_sk_*` (the strike marks drawn for them) in the save's record; `state/far.mjs`) | 1 |
 | `pf` | piece, fresh: a fresh mark of a place in the save (`pf_count`, `pf_cell`, `pf_x`, `pf_y`, `pf_born` in the pieces' save record and its restore) | 47 |
 | `fr` | fruit in the save and restore (`fr_id`, `fr_put`, `fr_next`, `fr_cell`: a fruit lying in a place, the place's next fruit id); face rows in render/fx-draw.mjs (`fr` in a shape check) | 46 |
 | `fxs` | effects state: the one record of the main loop's effects (sound, input lock, floats; `fxs` in main-fx.mjs) | 46 |

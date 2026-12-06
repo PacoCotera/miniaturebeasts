@@ -33,7 +33,8 @@ function place_make() {
     fits: { by: [0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1], list: [{ feats: [{ id: 'b0', kind: 'b', x: 1, y: 2 }], strikes: [], findSlots: [], podSlots: [] }] },
   };
   const place = {
-    w: 26, h: 30, ground: [0, 1, 2].map((l) => ({ tiles: Array.from({ length: M }, (_, i) => (i % 5 === 0 ? 65535 : (i + l) % 300)) })),
+    w: 26, h: 30, terrain: Array.from({ length: 26 * 30 }, (_, i) => i % 9),
+    ground: [0, 1, 2].map((l) => ({ tiles: Array.from({ length: M }, (_, i) => (i % 5 === 0 ? 65535 : (i + l) % 300)) })),
     decals: [{ kind: 145, x: -96, y: 5, sortY: 5 }, { kind: 7, x: 1163, y: -3, sortY: -3 }],
     props: [{ kind: 37, x: 1326, y: 3, sortY: 3 }, { kind: 2, x: -96, y: 1583, sortY: 1583 }],
     canopy: [{ kind: 3, x: 40, y: -20 }],
@@ -124,6 +125,18 @@ test('a section that does not meet its count is refused as a size, and a count o
   refuses((b) => { b[PLACE_AT_AREA_N] = 0; return b; }, PLACE_VIEW_ERR_SIZE);
   refuses((b) => { b[PLACE_AT_AREA_N] = 5; return b; }, PLACE_VIEW_ERR_FORMAT);
   refuses((b) => { b[PLACE_AT_OPEN_N] = 5; return b; }, PLACE_VIEW_ERR_SIZE);
+});
+
+test('the bare tiles are a view of the record\'s own 84 bytes after the spawn areas', () => {
+  const { bytes } = bytes_make();
+  const out = place_new();
+  place_view(bytes, out);
+  assert.equal(out.bare.length, 84);
+  assert.equal(out.bare.buffer, bytes.buffer);
+  for (let i = 0; i < 672; i++) {
+    const terrain = (Math.floor(i / 24) + 1) * 26 + (i % 24) + 1;
+    assert.equal((out.bare[i >> 3] >> (i & 7)) & 1, [3, 5, 7].includes(terrain % 9) ? 1 : 0, 'tile ' + i);
+  }
 });
 
 test('a fit is its fifteen arrays, the pieces in the level\'s order', () => {

@@ -4,7 +4,7 @@
 // (index.html f901589 :4056-4060); here a held place keeps them in state/pieces.mjs and this record holds the others. The writers are in
 // this file; the save's load (state/restore-pieces.mjs) assigns the two lists whole.
 import { FEAT_STONE, FEAT_CUP } from '../data/pieces.mjs';
-import { FAR_STONE_IDS, FAR_CH_BYTES, FAR_CUP_BYTES } from '../data/far.mjs';
+import { FAR_STONE_IDS, FAR_CH_BYTES, FAR_CUP_BYTES, FAR_STRIKE_MAX } from '../data/far.mjs';
 import { piece_set_ch, piece_set_full } from './pieces.mjs';
 
 export function far_new() {
@@ -13,6 +13,12 @@ export function far_new() {
     ch: new Uint8Array(FAR_CH_BYTES),
     // writer: far_cup_set. A bit a cell: the storm filled the cups of the place.
     cup: new Uint8Array(FAR_CUP_BYTES),
+    // writer: far_strike_add, far_strike_take. The strike marks the storm drew for places not held, in the order they came: the cell, the
+    // world turn and the stream's draw, which picks the mark's tile when the place is first held (rules/far-hold.mjs).
+    strike_n: 0,
+    strike_cell: new Int16Array(FAR_STRIKE_MAX),
+    strike_born: new Int16Array(FAR_STRIKE_MAX),
+    strike_draw: new Uint32Array(FAR_STRIKE_MAX),
   };
 }
 

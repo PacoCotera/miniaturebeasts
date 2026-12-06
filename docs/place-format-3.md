@@ -27,6 +27,16 @@ One thing: **the cave family's three pieces are three kinds.** Format 2 folded t
 - **A format 2 file is refused** by `place_view` (`PLACE_VIEW_ERR_FORMAT`): the land is baked, not saved, so there is no migration; the Station makes the land again (`f901589-4`) and the 48 seeds' files are the new ones. This is not a save field and `SAVE_FORMAT` did not move.
 - **The byte offsets are those of format 2** (the header and sections below); only the value of the `format` field at offset 4 and the kind codes above changed.
 
+## Format 4 (`rewrite-bare-bit-1`): the bare tiles
+
+One section more, **84 bytes a place** (a bit a tile of the 672): tile `i` of the walk grid is bit `i & 7` of byte `i >> 3`, set where the reference's terrain there is sand, path or earth (3, 5 or 7: `land/terrain-k.mjs` `TV_SAND`, `TV_PATH`, `TV_EARTH`). It is what the reference's `freshStrike` (index.html f901589 :1380-1387) prefers for a strike mark: ONE `rng.pick` over the reachable, untaken, non-block tiles of those terrains, else any. The terrain is the page's `place.terrain` (the picture's size, 26 by 30, the walk grid one tile in: `((y + 1) * place.w + x + 1)`).
+
+- **Where:** after the spawn areas' padded bytes, before the fits; it has no start in the header (as the areas have none): `bare_at` in `store/place.mjs`. `at_fit` moved by 84 and so did each fit's own `at`; nothing else changed. The reader's field is `bare`, a view of the record's own bytes, asked by `mark_open` in `rules/strike.mjs`.
+- **Cost:** 84 bytes in each record, 1,290,240 bytes in the 15,360 places of the land (about 27 KB a seed), in flash and, while a place is held, in its buffer: the bit is not copied into any record of the game's RAM.
+- **Check:** `node tools/place-bare-check.mjs --old <the land before>`: all 10,321,920 tiles' bits equal the terrain read straight from the place files' own `place.terrain` (373,858 bare), and each new record is the old one with these 84 bytes put in and the offsets after them moved, byte for byte.
+- **Land `f901589-6`:** the 15,360 places packed again from the same JSON; every other file of the 48 seeds is byte for byte the one of `f901589-5`.
+- **Format 3 is refused** by `place_view`, as format 2 was.
+
 ## What the game reads of a place today
 
 Counted by `runs/rewrite-architect-12/readers.sh` over `src/` without `land/`, `convert/` and the tests.

@@ -10,8 +10,9 @@ import {
   PLACE_SIDES, PLACE_GRID_LAYERS, PLACE_DECAL_BYTES, PLACE_PROP_BYTES, PLACE_CROWN_BYTES, PLACE_OPEN_BYTES, PLACE_FIT_ENTRY,
   PLACE_FIT_KIND, PLACE_FIT_ID, PLACE_FIT_X, PLACE_FIT_Y, PLACE_FIT_UNDER, PLACE_FIT_CH, PLACE_FIT_FULL, PLACE_FIT_HOLLOW,
   PLACE_FIT_GLASS, PLACE_FIT_AGE, PLACE_FIT_FIND_X, PLACE_FIT_FIND_Y, PLACE_FIT_FIND_PEARL, PLACE_FIT_POD_X, PLACE_FIT_POD_Y,
-  PLACE_FIT_ARRAYS, PLACE_FIT_FEAT_ARRAYS, PLACE_FIT_FIND_ARRAYS, PLACE_AT_AREA_N, PLACE_AREA_BYTES, PLACE_AREA_MAX,
+  PLACE_FIT_ARRAYS, PLACE_FIT_FEAT_ARRAYS, PLACE_FIT_FIND_ARRAYS, PLACE_AT_AREA_N, PLACE_AREA_BYTES, PLACE_AREA_MAX, PLACE_BARE_BYTES,
 } from '../data/place-file.mjs';
+import { TV_SAND, TV_PATH, TV_EARTH } from './terrain-k.mjs';
 import { kind_of, ground_of, under_of, species_of, key_unknown } from './place-words.mjs';
 import { APRON, FEAT_BUSH, FEAT_MAX } from '../data/walk.mjs';
 import { FEAT_SLAB } from '../data/hold.mjs';
@@ -36,7 +37,7 @@ const GROUND_M = (PLACE_W + 2 * APRON + 1) * (PLACE_H + 2 * APRON + 1);   // gri
 const FIT_WORST = PLACE_FIT_ENTRY + (PLACE_FIT_FEAT_ARRAYS * FEAT_MAX + (PLACE_FIT_FIND_ARRAYS + POD_ARRAYS) * BYTE_MAX);
 const LISTS_WORST = U16_MAX * (PLACE_DECAL_BYTES + PLACE_PROP_BYTES + PLACE_CROWN_BYTES) + BYTE_MAX * PLACE_OPEN_BYTES;
 const WORST = PLACE_HEADER + GRID_N * PLACE_GRID_LAYERS + BYTE_MAX * GROUND_M * 2 + LISTS_WORST + PLACE_AREA_MAX * PLACE_AREA_BYTES
-  + PLACE_FIT_MAX * FIT_WORST + 32;
+  + PLACE_BARE_BYTES + PLACE_FIT_MAX * FIT_WORST + 32;
 
 // The keys of the baked grid's nine layers, in the order of the format.
 const GRID_KEY = ['tiles', 'reach', 'clear', 'shelter', 'press', 'steep', 'rimSteps', 'compId', 'raised'];
@@ -48,7 +49,7 @@ export function placepack_new() {
   return {
     out: new Uint8Array(WORST), size: 0, field: '',
     layer_n: 0, decal_n: 0, prop_n: 0, crown_n: 0, open_n: 0, area_n: 0, fit_n: 0, fits_bytes: 0,
-    at_grid: 0, at_ground: 0, at_decal: 0, at_prop: 0, at_crown: 0, at_open: 0, at_area: 0, at_fit: 0,
+    at_grid: 0, at_ground: 0, at_decal: 0, at_prop: 0, at_crown: 0, at_open: 0, at_area: 0, at_bare: 0, at_fit: 0,
     fit: 0, fit_at: 0, feat_n: 0, find_n: 0, pod_n: 0, list: '', laid: 0,
   };
 }
@@ -140,7 +141,8 @@ function sections_plan(p) {
   p.at_crown = p.at_prop + pad4(p.prop_n * PLACE_PROP_BYTES);
   p.at_open = p.at_crown + pad4(p.crown_n * PLACE_CROWN_BYTES);
   p.at_area = p.at_open + pad4(p.open_n * PLACE_OPEN_BYTES);
-  p.at_fit = p.at_area + pad4(p.area_n * PLACE_AREA_BYTES);
+  p.at_bare = p.at_area + pad4(p.area_n * PLACE_AREA_BYTES);
+  p.at_fit = p.at_bare + PLACE_BARE_BYTES;
   p.size = p.at_fit + pad4(PLACE_FIT_ENTRY * p.fit_n + p.fits_bytes);
 }
 
@@ -321,6 +323,19 @@ function areas_write(p, grid) {
   return PLACE_PACK_OK;
 }
 
+// The bare tiles: a bit for each tile of the walk grid, set where the picture's terrain (place.terrain, the picture's size, the walk grid
+// one tile in from each edge) is sand, path or earth, the ground the reference's fresh strike mark prefers.
+function bare_write(pack, place) {
+  const terrain = place.terrain;
+  const across = PLACE_W + 2 * APRON;
+  if (!terrain || terrain.length !== across * (PLACE_H + 2 * APRON)) return fail(pack, PLACE_PACK_ERR_SHAPE, 'place.terrain');
+  for (let tile = 0; tile < GRID_N; tile++) {
+    const ground = terrain[(((tile / PLACE_W) | 0) + APRON) * across + (tile % PLACE_W) + APRON];
+    if (ground === TV_SAND || ground === TV_PATH || ground === TV_EARTH) pack.out[pack.at_bare + (tile >> 3)] |= 1 << (tile & 7);
+  }
+  return PLACE_PACK_OK;
+}
+
 function lists_write(p, place, grid) {
   let code = xyk_write(p, 'place.decals', place.decals, p.at_decal);
   if (code === PLACE_PACK_OK) code = props_write(p, place);
@@ -477,6 +492,7 @@ export function place_pack(p, place, grid, cell, seed) {
   if (code === PLACE_PACK_OK) code = grid_write(p, grid);
   if (code === PLACE_PACK_OK) code = ground_write(p, place);
   if (code === PLACE_PACK_OK) code = lists_write(p, place, grid);
+  if (code === PLACE_PACK_OK) code = bare_write(p, place);
   if (code === PLACE_PACK_OK) code = fits_write(p, grid);
   if (code !== PLACE_PACK_OK) p.size = 0;
   return code;

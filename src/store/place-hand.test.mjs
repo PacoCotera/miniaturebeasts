@@ -31,8 +31,15 @@ export function place_hand(w, h) {
   p.open_side = new Uint8Array(HAND_MAX);
   p.open_from = new Uint8Array(HAND_MAX);
   p.open_to = new Uint8Array(HAND_MAX);
+  p.bare = new Uint8Array((w * h + 7) >> 3);
   fit_room(p.fit[0]);
   return p;
+}
+
+// Tile (x, y) is bare ground (sand, path or earth) for the strike mark's pick.
+export function place_hand_bare(p, x, y) {
+  const i = y * p.width + x;
+  p.bare[i >> 3] |= 1 << (i & 7);
 }
 
 // One more piece of fit `fit` (0 the place's own) at the end of its lists: `kind` is FEAT_*, `id` the number of the baked id (b3 is 3). Returns the

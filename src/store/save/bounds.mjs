@@ -32,6 +32,7 @@ const COUNTS = [
   ['named_count', 'named_id'], ['night_fed_count', 'night_fed_id'], ['bay_n', 'bay_num'],
   ['exp_met_count', 'exp_met'], ['refused_count', 'refused_seq'], ['trip_count', 'trip_num'],
   ['pend_count', 'pend_ret'], ['wx_kept_n', 'wx_kept'], ['pc_count', 'pc_cell'], ['pf_count', 'pf_cell'],
+  ['fp_sk_count', 'fp_sk_cell'],
   ['tf_count', 'tf_cell'], ['wm_count', 'wm_cell'], ['sk_ps_count', 'sk_ps_cell'], ['ss_count', 'ss_cell'],
   ['book_n', 'book_kind'], ['night_read_n', 'night_read_id'],
 ];
@@ -48,6 +49,7 @@ const CODES = [
   ['pl_cr_hab_notes', NOTES_ALL, 0], ['lc_hab_notes', NOTES_ALL, 0], ['night_hab_rec', REC_ALL, 0], ['night_noted', NOTED_ALL, 0],
   ['night_calm_win', CW_STATE | CW_CAME, 0],
   ['looks', LOOKS_SADDLE, 0], ['bed_seen', 1, 0],
+  ['fp_sk_cell', MAP_CELLS - 1, 'fp_sk_count'],
   ['seen_cell', MAP_CELLS - 1, 0], ['keep_cell', MAP_CELLS - 1, 0], ['target_cell', MAP_CELLS - 1, 0],
   ['target_who', ID_MAX - 1, 0], ['pl_tracks', TRACKS_ALL, 0], ['pl_signs', SWEEP_ALL, 0],['pl_kinds', TRACKS_ALL, 0],
   ['pl_fruit', FEAT_MAX + FRUIT_MAX, 0],

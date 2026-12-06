@@ -3,15 +3,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { turn_storm } from './turn-storm.mjs';
 import { news_new } from './turn-news.mjs';
-import { dice_stream_new, dice_stream_next, dice_stream_chance } from './dice.mjs';
+import { dice_stream_new, dice_stream_next, dice_stream_chance, dice_pick_index } from './dice.mjs';
 import { TURN_STONE_CHARGES } from '../data/turn.mjs';
 import { game_new, game_set_world, game_place } from '../state/game.mjs';
 import { far_ch, far_ch_set, far_cup, far_hold } from '../state/far.mjs';
-import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece, place_hand_bare } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
-import { FEAT_STONE, FEAT_CUP } from '../data/pieces.mjs';
+import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { weather_mark, weather_keep, weather_marks_clear } from '../state/weather.mjs';
-import { world_new } from '../state/world.mjs';
+import { world_new, world_add } from '../state/world.mjs';
+import { far_hold_cells } from './far-hold.mjs';
 import { stones_load } from '../store/stones.mjs';
 import { stones_bytes } from '../store/seed-hand.test.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
@@ -149,4 +150,80 @@ test('the tally hears of the marked cells and of those where a stone drew a char
   }
   assert.equal(news.marked_n, 3);
   assert.deepEqual(Array.from(news.charged.slice(0, news.charged_n)), hits);
+});
+
+// A 9 x 9 place with a stone at (3, 3), bare ground at the tiles given, held as the place of cell 3 (which has no stone of the realm's: the
+// strike mark's draw is the first the stream makes).
+function hold_cell_3(g, bare, open) {
+  const p = place_hand(9, 9);
+  place_hand_piece(p, 0, FEAT_STONE, 0, 3, 3);
+  for (const [x, y] of bare) place_hand_bare(p, x, y);
+  if (open !== undefined) p.reach.fill(0);
+  for (const [x, y] of open || []) p.reach[y * 9 + x] = 1;
+  g.world.lv[3] = level_make(p, Uint8Array.from([0, 1]));
+  return g.world.lv[3];
+}
+
+test('a held place lands the strike mark on the bare open tile the draw picks, in tile order, as the reference\'s one pick', () => {
+  const g = game_make();
+  const lv = hold_cell_3(g, [[6, 7], [2, 2], [3, 3]]);   // (3, 3) is bare but a stone stands on it
+  weather_mark(g.weather, 3);
+  turn_storm(g, dice_stream_new(11), news_new());
+  const draw = dice_stream_next(dice_stream_new(11));
+  const tile = [[2, 2], [6, 7]][dice_pick_index(draw, 2)];
+  const piece = game_place(g, 3).piece;
+  assert.equal(piece.fresh_n, 1);
+  assert.deepEqual([piece.fresh_x[0], piece.fresh_y[0], piece.fresh_born[0]], [tile[0], tile[1], 0]);
+  const slot = lv.feat_n - 1;
+  assert.deepEqual([lv.feat_kind[slot], lv.feat_x[slot], lv.feat_y[slot]], [FEAT_MARK, tile[0], tile[1]]);
+});
+
+test('a place with no bare tile picks among every open tile, and not a tile that is closed, unreached or taken', () => {
+  const g = game_make();
+  const lv = hold_cell_3(g, [], [[1, 1], [3, 3], [4, 4], [8, 8]]);   // (3, 3) holds the stone
+  lv.line[4 * 9 + 4] = 1;   // a line over (4, 4)
+  weather_mark(g.weather, 3);
+  turn_storm(g, dice_stream_new(11), news_new());
+  const draw = dice_stream_next(dice_stream_new(11));
+  const tile = [[1, 1], [8, 8]][dice_pick_index(draw, 2)];
+  const piece = game_place(g, 3).piece;
+  assert.deepEqual([piece.fresh_n, piece.fresh_x[0], piece.fresh_y[0]], [1, tile[0], tile[1]]);
+});
+
+test('a held place with no open tile makes no draw, as the reference makes none; a place not held draws', () => {
+  const g = game_make();
+  hold_cell_3(g, [], []);
+  weather_mark(g.weather, 3);
+  const st = dice_stream_new(11);
+  turn_storm(g, st, news_new());
+  assert.equal(st[0], 11);
+  assert.equal(game_place(g, 3).piece.fresh_n, 0);
+  const far = game_make();
+  weather_mark(far.weather, 3);
+  turn_storm(far, dice_stream_new(11), news_new());
+  assert.equal(far.far.strike_n, 1);
+});
+
+test('a place not held keeps the draw and the turn, and lands the same mark when it is first held as a held place would have', () => {
+  const held = game_make();
+  const lv = hold_cell_3(held, [[6, 7], [2, 2]]);
+  weather_mark(held.weather, 3);
+  held.trip.turn = 7;
+  turn_storm(held, dice_stream_new(11), news_new());
+  const far = game_make();
+  weather_mark(far.weather, 3);
+  far.trip.turn = 7;
+  turn_storm(far, dice_stream_new(11), news_new());
+  assert.deepEqual([far.far.strike_n, far.far.strike_cell[0], far.far.strike_born[0]], [1, 3, 7]);
+  const p = place_hand(9, 9);
+  place_hand_piece(p, 0, FEAT_STONE, 0, 3, 3);
+  for (const [x, y] of [[6, 7], [2, 2]]) place_hand_bare(p, x, y);
+  const later = level_make(p, Uint8Array.from([0, 1]));
+  world_add(far.world, 3, later);
+  far_hold_cells(far, far.world, [3]);
+  const a = game_place(held, 3).piece;
+  const b = game_place(far, 3).piece;
+  assert.deepEqual([b.fresh_n, b.fresh_x[0], b.fresh_y[0], b.fresh_born[0]], [a.fresh_n, a.fresh_x[0], a.fresh_y[0], a.fresh_born[0]]);
+  assert.equal(far.far.strike_n, 0);
+  assert.equal(lv.feat_n, later.feat_n);
 });

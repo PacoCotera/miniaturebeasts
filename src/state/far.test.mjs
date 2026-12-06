@@ -6,13 +6,14 @@ import assert from 'node:assert/strict';
 import { game_new } from './game.mjs';
 import { world_new, world_add } from './world.mjs';
 import { far_new, far_ch, far_ch_set, far_cup, far_cup_set, far_has_id, far_hold } from './far.mjs';
+import { far_strike_add, far_strike_take } from './far-strike.mjs';
 import { load_pieces, write_pieces } from './restore-pieces.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { save_new } from '../store/save/record.mjs';
 import { codec_write, codec_read } from '../store/save/codec.mjs';
 import { FEAT_STONE, FEAT_CUP, PK_STONE } from '../data/pieces.mjs';
-import { FAR_STONE_IDS } from '../data/far.mjs';
+import { FAR_STONE_IDS, FAR_STRIKE_MAX } from '../data/far.mjs';
 import { SAVE_OK } from '../data/save-limits.mjs';
 
 test('a stone keeps a charge of 0 to 3 by its cell and number, and neighbours do not touch', () => {
@@ -73,6 +74,35 @@ test('the record goes through the codec and back, and a held place takes it at l
   assert.deepEqual([h.place[196].piece.ch[0], h.place[196].piece.full[1]], [2, 1]);
   assert.equal(far_ch(h.far, 50, 1), 3, 'a place not held keeps its charge');
   assert.equal(far_ch(h.far, 196, 2), -1);
+});
+
+test('the strike draws of places not held go through the save and come out oldest first, a cell at a time', () => {
+  const g = game_new();
+  far_strike_add(g.far, 60, 3, 4000000000);
+  far_strike_add(g.far, 61, 4, 5);
+  far_strike_add(g.far, 60, 5, 2147483648);
+  const rec = save_new();
+  write_pieces(rec, g, world_new({}));
+  const back = codec_read(codec_write(rec));
+  assert.equal(back.err, SAVE_OK);
+  const p = place_hand(8, 8);
+  const h = game_new();
+  const held = world_new({});
+  world_add(held, 60, level_make(p, Uint8Array.from([0, 1])));
+  load_pieces(back.record, h, held);
+  assert.equal(h.far.strike_n, 3, 'a load keeps them all: a place is first held by far_hold_cells');
+  const taken = { born: 0, draw: 0 };
+  assert.deepEqual([far_strike_take(h.far, 60, taken), taken.born, taken.draw], [1, 3, 4000000000], 'the oldest of cell 60');
+  assert.deepEqual([far_strike_take(h.far, 60, taken), taken.born, taken.draw], [1, 5, 2147483648]);
+  assert.equal(far_strike_take(h.far, 60, taken), 0);
+  assert.deepEqual([h.far.strike_n, h.far.strike_cell[0], h.far.strike_born[0], h.far.strike_draw[0]], [1, 61, 4, 5], 'the other waits');
+});
+
+test('the record holds 128 draws and no more: the 129th is refused and the record is as it was', () => {
+  const far = far_new();
+  for (let i = 0; i < FAR_STRIKE_MAX; i++) assert.equal(far_strike_add(far, i % 320, i, i), 1);
+  assert.equal(far_strike_add(far, 1, 999, 9), 0);
+  assert.deepEqual([far.strike_n, far.strike_born[FAR_STRIKE_MAX - 1]], [FAR_STRIKE_MAX, FAR_STRIKE_MAX - 1]);
 });
 
 test('the charge a record kept in a piece entry for a place not held moves into the far-place record', () => {

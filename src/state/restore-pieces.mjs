@@ -62,6 +62,10 @@ function load_tufts(rec, game, world) {
 function load_far(rec, game, world) {
   game.far.ch.set(rec.fp_ch);
   game.far.cup.set(rec.fp_cup);
+  game.far.strike_n = rec.fp_sk_count;
+  game.far.strike_cell.set(rec.fp_sk_cell);
+  game.far.strike_born.set(rec.fp_sk_born);
+  game.far.strike_draw.set(rec.fp_sk_draw);
   for (let i = 0; i < rec.pc_count; i++) {
     if (rec.pc_kind[i] !== PK_STONE || rec.pc_ch[i] < 0 || world_slot(world, rec.pc_cell[i]) >= 0 || !far_has_id(rec.pc_n[i])) continue;
     if (far_ch(game.far, rec.pc_cell[i], rec.pc_n[i]) < 0) far_ch_set(game.far, rec.pc_cell[i], rec.pc_n[i], rec.pc_ch[i]);
@@ -272,6 +276,10 @@ function clear_lists(rec) {
 export function write_pieces(rec, game, world) {
   rec.fp_ch.set(game.far.ch);
   rec.fp_cup.set(game.far.cup);
+  rec.fp_sk_count = game.far.strike_n;
+  rec.fp_sk_cell.set(game.far.strike_cell);
+  rec.fp_sk_born.set(game.far.strike_born);
+  rec.fp_sk_draw.set(game.far.strike_draw);
   keep_others(rec, world);
   for (let k = 0; k < world.count; k++) {
     write_place_entries(rec, game, world, world.cell[k]);

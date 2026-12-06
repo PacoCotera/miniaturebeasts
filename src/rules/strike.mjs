@@ -31,14 +31,15 @@ import {
   strike_clear, strike_stray_set, strike_stray_clear, strike_ms_set, strike_ms_clear, strike_ps_set, strike_ps_clear, strike_pass_set,
   strike_hit_set,
 } from '../state/strike.mjs';
-import { piece_set_ch, piece_set_struck, piece_struck_clear } from '../state/pieces.mjs';
+import { piece_set_ch, piece_set_struck, piece_struck_clear, piece_fresh_add } from '../state/pieces.mjs';
 import { weather_mark } from '../state/weather.mjs';
 import { weather_rain, weather_peak, weather_level, weather_in_bank, weather_beat } from '../state/weather.mjs';
 import { LEVEL_PEAK } from '../data/weather.mjs';
 import { stone_charge } from '../state/pieces.mjs';
-import { level_sheltered, level_walks } from '../state/level.mjs';
+import { level_sheltered, level_walks, level_mark_add } from '../state/level.mjs';
 import { seen_is_seen, seen_square_lift } from './seen.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
+import { PLACE_W, PLACE_H } from '../data/place-file.mjs';
 
 // A new expedition: nothing waits and nothing has hit, and no stone of any place has been struck.
 export function strike_set_out(game) {
@@ -262,4 +263,57 @@ export function strike_roll(game, in_place) {
     strike_stray_set(strike, { at: game.acts + 1, scope: SCOPE_PLACE, cell: game.cell, x: game.x, y: game.y });
     game_note_say(game, MSG_SIGN_WARN, 0, 0, SIGN_PRI_HAZARD);
   } else strike_stray_set(strike, { at: game.acts + 1, scope: SCOPE_MAP, cell: game.cell, x: 0, y: 0 });
+}
+
+// The fresh strike mark of a storm (the reference's freshStrike, :1380-1387): ONE pick over the tiles of the place that are reachable,
+// standing (no tile that blocks, none under a line), not taken by a piece (a bush, a slab, a stone, a cup, a mark, fresh or baked),
+// and bare (sand, path or earth in the reference's terrain: the record's bare bit); with no bare tile among them, any of those.
+// A held place lands its mark at once; a place not held keeps the draw (state/far-strike.mjs), landed when it is first held
+// (far_hold_cells, rules/far-hold.mjs), as the page's own code does.
+function mark_taken(lv, tile) {
+  for (let feature = 0; feature < lv.feat_n; feature++) if (lv.feat_y[feature] * lv.grid.width + lv.feat_x[feature] === tile) return 1;
+  return 0;
+}
+
+// May a mark take the tile, and with `bare` 1 only if the tile is bare?
+function mark_open(lv, tile, bare) {
+  if (lv.grid.reach[tile] === 0 || level_walks(lv, tile) === 0 || mark_taken(lv, tile) === 1) return 0;
+  return bare === 0 || ((lv.grid.bare[tile >> 3] >> (tile & 7)) & 1) === 1 ? 1 : 0;
+}
+
+function mark_open_count(lv, bare) {
+  let count = 0;
+  for (let tile = 0; tile < PLACE_W * PLACE_H; tile++) count += mark_open(lv, tile, bare);
+  return count;
+}
+
+// 1 when the pick is over the bare tiles, 0 when the place has none open and the pick is over all the open ones.
+function mark_pool_bare(lv) {
+  return mark_open_count(lv, 1) > 0 ? 1 : 0;
+}
+
+// How many tiles the pick is over: 0 when the place has none, and then the reference draws nothing.
+export function strike_mark_pool(lv) {
+  return mark_open_count(lv, mark_pool_bare(lv));
+}
+
+// The mark of the world turn `born` comes to the held place of level `lv` and pieces `piece` on the tile `draw` picks (the reference's
+// rng.pick of a list of n). Returns 1 when a mark came; 0 when no tile is open, or the place holds as many fresh marks as it can.
+export function strike_mark_land(lv, piece, born, draw) {
+  const bare = mark_pool_bare(lv);
+  const count = mark_open_count(lv, bare);
+  if (count === 0) return 0;
+  let nth = dice_pick_index(draw, count);
+  let tile = 0;
+  for (; tile < PLACE_W * PLACE_H; tile++) {
+    if (mark_open(lv, tile, bare) === 0) continue;
+    if (nth === 0) break;
+    nth -= 1;
+  }
+  const x = tile % lv.grid.width;
+  const y = (tile - x) / lv.grid.width;
+  const at = piece_fresh_add(piece, x, y, born);
+  if (at < 0) return 0;
+  level_mark_add(lv, at, x, y);
+  return 1;
 }

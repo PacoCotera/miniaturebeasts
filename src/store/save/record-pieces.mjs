@@ -3,7 +3,7 @@
 import { POD_MAX, WORLD_POD_MAX } from '../../data/hold.mjs';
 import { WD_N } from '../../data/weather.mjs';
 import { PIECE_SAVE_MAX, FRESH_SAVE_MAX, TUFT_SAVE_MAX, WARM_MAX } from '../../data/pieces.mjs';
-import { FAR_CH_BYTES, FAR_CUP_BYTES } from '../../data/far.mjs';
+import { FAR_CH_BYTES, FAR_CUP_BYTES, FAR_STRIKE_MAX } from '../../data/far.mjs';
 import { MAP_CELLS } from '../../data/save-limits.mjs';
 
 // Added in format 7 (a record of format 6 reads them at their start values: no band, no bank, nothing marked, no anchor): the
@@ -76,6 +76,12 @@ export function far_rec_new() {
   return {
     fp_ch: new Uint8Array(FAR_CH_BYTES),
     fp_cup: new Uint8Array(FAR_CUP_BYTES),
+    // Added in format 40 (a record of 39 reads none): the strike marks drawn for places not held, fp_sk_count of them, each with its
+    // cell, its world turn and the stream's draw.
+    fp_sk_count: 0,
+    fp_sk_cell: new Int16Array(FAR_STRIKE_MAX),
+    fp_sk_born: new Int16Array(FAR_STRIKE_MAX),
+    fp_sk_draw: new Uint32Array(FAR_STRIKE_MAX),
   };
 }
 

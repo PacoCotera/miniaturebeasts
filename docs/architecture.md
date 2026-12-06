@@ -51,7 +51,7 @@ A turn of the world is not a clock: it runs inside the press that spends the lig
 
 ## Save versions
 
-`SAVE_FORMAT` of `data/save-limits.mjs` is the version of the rewrite's own save (38 today). A change to the record raises it and brings, in the same commit, a step in `store/save/migrate.mjs`, a `migrate-<n>.test.mjs` beside it and a frozen record, the bytes of the version before in `parity/fixtures/saves/<format>.bin`. `store/save/frozen.test.mjs` fails when a format has none, so an old save always loads.
+`SAVE_FORMAT` of `data/save-limits.mjs` is the version of the rewrite's own save (40 today). A change to the record raises it and brings, in the same commit, a step in `store/save/migrate.mjs`, a `migrate-<n>.test.mjs` beside it and a frozen record, the bytes of the version before in `parity/fixtures/saves/<format>.bin`. `store/save/frozen.test.mjs` fails when a format has none, so an old save always loads.
 
 ## The Companion and the Station
 

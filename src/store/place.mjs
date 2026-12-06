@@ -8,7 +8,7 @@ import {
   PLACE_AT_FIT_N, PLACE_AT_COMP_SIDE, PLACE_AT_DECAL_N, PLACE_AT_PROP_N, PLACE_AT_CROWN_N, PLACE_AT_OPEN_N, PLACE_AT_FIT_BY,
   PLACE_START_GRID, PLACE_START_GROUND, PLACE_START_DECAL, PLACE_START_PROP, PLACE_START_CROWN, PLACE_START_OPEN, PLACE_START_FIT,
   PLACE_SIDES, PLACE_GRID_LAYERS, PLACE_DECAL_BYTES, PLACE_PROP_BYTES, PLACE_CROWN_BYTES, PLACE_OPEN_BYTES, PLACE_FIT_ENTRY,
-  PLACE_FIT_FEAT_ARRAYS, PLACE_FIT_FIND_ARRAYS, PLACE_FIT_ARRAYS, PLACE_AT_AREA_N, PLACE_AREA_BYTES, PLACE_AREA_MAX,
+  PLACE_FIT_FEAT_ARRAYS, PLACE_FIT_FIND_ARRAYS, PLACE_FIT_ARRAYS, PLACE_AT_AREA_N, PLACE_AREA_BYTES, PLACE_AREA_MAX, PLACE_BARE_BYTES,
 } from '../data/place-file.mjs';
 import { APRON } from '../data/walk.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
@@ -47,7 +47,7 @@ export function place_new() {
     crown_x: new Int16Array(0), crown_y: new Int16Array(0), crown_kind: new Uint8Array(0),
     open_side: new Uint8Array(0), open_from: new Uint8Array(0), open_to: new Uint8Array(0),
     area_x: new Uint8Array(0), area_y: new Uint8Array(0), area_w: new Uint8Array(0), area_h: new Uint8Array(0),
-    area_kind: new Uint8Array(0),
+    area_kind: new Uint8Array(0), bare: new Uint8Array(0),
     fit: [],
   };
   for (let i = 0; i < PLACE_FIT_MAX; i++) out.fit.push(fit_new());
@@ -115,9 +115,14 @@ function area_at(bytes, out) {
   return number_at(bytes, PLACE_START_OPEN, 4) + ((out.open_n * PLACE_OPEN_BYTES + 3) & ~3);
 }
 
-// Do the spawn areas, area_n of them padded to a multiple of 4, end where the fits start?
+// Where the bare tiles start: the spawn areas' bytes padded to a multiple of 4 after the areas start. The header holds no start for them.
+function bare_at(bytes, out) {
+  return area_at(bytes, out) + ((out.area_n * PLACE_AREA_BYTES + 3) & ~3);
+}
+
+// Do the spawn areas, area_n of them padded to a multiple of 4, and the bare tiles after them end where the fits start?
 function areas_ok(bytes, out) {
-  return area_at(bytes, out) + ((out.area_n * PLACE_AREA_BYTES + 3) & ~3) === number_at(bytes, PLACE_START_FIT, 4) ? 1 : 0;
+  return bare_at(bytes, out) + PLACE_BARE_BYTES === number_at(bytes, PLACE_START_FIT, 4) ? 1 : 0;
 }
 
 // Does every section lie inside the record?
@@ -182,6 +187,8 @@ function lists_view(bytes, out) {
   out.area_w = bytes.subarray(area + 2 * count, area + 3 * count);
   out.area_h = bytes.subarray(area + 3 * count, area + 4 * count);
   out.area_kind = bytes.subarray(area + 4 * count, area + 5 * count);
+  const bare = bare_at(bytes, out);
+  out.bare = bytes.subarray(bare, bare + PLACE_BARE_BYTES);
 }
 
 // Fit n's fifteen arrays into `fit`, each a view of the record's own bytes.
