@@ -4,7 +4,7 @@
 import { DIR_UP, DIR_LEFT, DIR_RIGHT, WHY_EDGE } from '../data/walk.mjs';
 import {
   ACT_CALL, ACT_CONFIRM, ACT_REST, EV_REFUSED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, CHECK_SET_OUT, CHECK_LIFT,
-  CHECK_ENTER, MSG_NONE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE, MSG_DOCK_TEACH, MSG_TEACH_GO, MSG_DOCKED,
+  CHECK_ENTER, MSG_NONE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE, MSG_DOCK_TEACH, MSG_TEACH_GO, MSG_TEACH_END, MSG_DOCKED,
   MSG_SET_OUT_DAWN,
 } from '../data/codes.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
@@ -260,13 +260,13 @@ export function expedition_status(out, game, world) {
 }
 
 // The teaching line due on the start map or the reach view when nothing else holds the message box (the reference's teachStep): a crate
-// waits, so the start map points at the Dock key; on the first walk the reach view says how to go in. (The reference's "End here" form,
-// with a pod in the Case at the start cell, is not built: the line stays empty there.)
+// waits, so the start map points at the Dock key; on the first walk the reach view says how to go in, or, with a pod in the Case and
+// him on the cell he set out from, to end the expedition (the reference's "End here" form).
 function map_teach(game) {
   if (game.msg_kind !== MSG_NONE || game.dock.seated !== 0) return MSG_NONE;
   if (game.phase === PHASE_START) return game.bay.count > 0 ? MSG_DOCK_TEACH : MSG_NONE;
-  const at_start_with_pod = game.hold.pod_n > 0 && game.cell === game.start_cell;
-  return game.phase === PHASE_MAP && first_walk(game) === 1 && !at_start_with_pod ? MSG_TEACH_GO : MSG_NONE;
+  if (game.phase !== PHASE_MAP || first_walk(game) === 0) return MSG_NONE;
+  return game.hold.pod_n > 0 && game.cell === game.start_cell ? MSG_TEACH_END : MSG_TEACH_GO;
 }
 
 // One press, to the rule of the screen he is on. A key on the start map moves its cursor or sets out; on the reach view it steps from cell

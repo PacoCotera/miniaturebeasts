@@ -19,7 +19,7 @@ import { lines_middle, lines_message } from '../ui/lines.mjs';
 import { DIR_RIGHT, DIR_LEFT, WHY_EDGE, T_WATER, FEAT_BUSH } from '../data/walk.mjs';
 import {
   ACT_UP, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, EV_SET_OUT, EV_CROSSED, MSG_BLOCK_WATER, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP,
-  MSG_PLACE_NAMED, MSG_NEXT_DOOR, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_DOCKED, MSG_SET_OUT_DAWN, MSG_NONE,
+  MSG_PLACE_NAMED, MSG_NEXT_DOOR, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_DOCKED, MSG_SET_OUT_DAWN, MSG_NONE, MSG_TEACH_GO, MSG_TEACH_END,
 } from '../data/codes.mjs';
 import { MAP_CELLS, MAP_W, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { COST_MAP_STEP, DAY_LIGHT } from '../data/day.mjs';
@@ -83,6 +83,23 @@ test('the game starts on the start map, its cursor on a place the game holds; th
   // the map shows the square of one round the start (cells 4 to 6 of its row, and the rows below)
   assert.equal(g.rev[4] + g.rev[5] + g.rev[6] + g.rev[MAP_W + 4] + g.rev[MAP_W + 5] + g.rev[MAP_W + 6], 6);
   assert.equal(g.rev[3], 0);
+});
+
+test('on the first walk the reach view says how to go in, or with a pod in the Case at the start, to end (the "End here" form)', () => {
+  const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);
+  const g = game_new();
+  expedition_start(g, w);
+  expedition_press(g, w, ACT_CONFIRM);
+  const out = status_new();
+  expedition_status(out, g, w);
+  assert.equal(out.msg_kind, MSG_TEACH_GO);
+  g.hold.pod_n = 1;
+  expedition_status(out, g, w);
+  assert.equal(out.msg_kind, MSG_TEACH_END);
+  assert.equal(lines_message(out, 'meadow'), '← End · your finds go in a crate');
+  game_set_cell(g, 6, 0);
+  expedition_status(out, g, w);
+  assert.equal(out.msg_kind, MSG_TEACH_GO);
 });
 
 test('the Calls made in a place are the expedition\'s: a second set-out starts every place at none (the reference\'s callsAt lives on S.exp)', () => {

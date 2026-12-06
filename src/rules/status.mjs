@@ -15,7 +15,7 @@ import {
   CHECK_KEEP_TO, CHECK_OFFER_HOLD, CHECK_BRING_FRUIT, CHECK_HER_NAME, CHECK_READ_MARK, CHECK_READ_PRINTS, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW,
   GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME, GOAL_TARGET,
 } from '../data/codes.mjs';
-import { MSG_NONE, MSG_TEACH_FRUIT, MSG_TEACH_GO, MSG_TEACH_STONE, MSG_TEACH_STRIKE } from '../data/codes.mjs';
+import { MSG_NONE, MSG_TEACH_FRUIT, MSG_TEACH_GO, MSG_TEACH_END, MSG_TEACH_STONE, MSG_TEACH_STRIKE } from '../data/codes.mjs';
 import { TILE_KEY } from '../data/creatures.mjs';
 import { prints_tile, prints_marks } from './prints.mjs';
 import { PRINT_MAX } from '../data/prints.mjs';
@@ -49,7 +49,7 @@ function teach_fill(out, game, lv) {
 // Is the line in the message box one of the first walk's standing teaching lines (no menu and no map shows it)?
 export function status_is_teach(out) {
   const kind = out.msg_kind;
-  return kind === MSG_TEACH_FRUIT || kind === MSG_TEACH_GO || kind === MSG_TEACH_STONE || kind === MSG_TEACH_STRIKE ? 1 : 0;
+  return kind === MSG_TEACH_FRUIT || kind === MSG_TEACH_GO || kind === MSG_TEACH_END || kind === MSG_TEACH_STONE || kind === MSG_TEACH_STRIKE ? 1 : 0;
 }
 
 // The compass way (a WAY_* code) from the place he is in to the place at realm cell `cell`, by the places across and down.
