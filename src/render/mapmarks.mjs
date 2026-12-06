@@ -31,15 +31,27 @@ const spot = { x: 0, y: 0, mini: 0, faded: 0 };   // faded: 1 for a sign the swe
 const row_used = new Uint8Array(MAPFILE_CELLS);   // by place: the pieces of its mark row already stood; the next stands beside them
 const kinds_used = new Uint8Array(MAPFILE_CELLS); // by place: the minis of its row of kinds already stood
 
-// A piece of the map art with its top left on (x, y), clipped to the view; through the set's `fade` table when one is given.
-export function mark_blit(view, art, which, x, y, fade = null) {
+// A piece of the map art with its top left on (x, y), clipped to the view.
+export function mark_blit(view, art, which, x, y) {
   const width = art.widths[which];
   const height = art.heights[which];
   const pixels = art.pixels[which];
   for (let j = Math.max(0, -y); j < Math.min(height, VIEW_H - y); j++) {
     for (let i = Math.max(0, -x); i < Math.min(width, VIEW_W - x); i++) {
-      const colour = pixels[j * width + i];
-      if (colour !== MAPMARK_CLEAR) view[(y + j) * VIEW_W + x + i] = fade === null ? colour : fade[colour];
+      if (pixels[j * width + i] !== MAPMARK_CLEAR) view[(y + j) * VIEW_W + x + i] = pixels[j * width + i];
+    }
+  }
+}
+
+// The same piece of the scene's art through the set's fade table, which dims what the sweep read a turn ago the way the soft edge of the
+// land is dimmed; the plain piece where the page has not loaded the table.
+function mark_blit_faded(which, x, y) {
+  if (scene.fade === null) { mark_blit(scene.view, scene.art, which, x, y); return; }
+  const width = scene.art.widths[which];
+  for (let j = Math.max(0, -y); j < Math.min(scene.art.heights[which], VIEW_H - y); j++) {
+    for (let i = Math.max(0, -x); i < Math.min(width, VIEW_W - x); i++) {
+      const colour = scene.art.pixels[which][j * width + i];
+      if (colour !== MAPMARK_CLEAR) scene.view[(y + j) * VIEW_W + x + i] = scene.fade[colour];
     }
   }
 }
@@ -202,7 +214,8 @@ function row_blit(piece, cell, left, top) {
   const art = scene.art;
   const x = left + MAPROW_INSET + row_used[cell] * art.widths[piece];
   const y = top + MAPFILE_TILES_H * scene.win.scale - MAPROW_INSET - art.heights[piece];
-  mark_blit(scene.view, art, piece, x, y, spot.faded === 1 ? scene.fade : null);
+  if (spot.faded === 1) mark_blit_faded(piece, x, y);
+  else mark_blit(scene.view, art, piece, x, y);
   row_used[cell] += 1;
 }
 

@@ -1,4 +1,5 @@
-// Unit tests of what the Probe's sweep reads in a cell (rules/sweep.mjs): tracks, a slow beat, a charged stone. Run: node --test src/rules/sweep.test.mjs
+// Unit tests of what the Probe's sweep reads in a cell (rules/sweep.mjs): tracks, a slow beat, a charged stone.
+// Run: node --test src/rules/sweep.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { tracks_kinds, sweep_read, sweep_show } from './sweep.mjs';
@@ -26,7 +27,10 @@ function roster_of(list) {
 
 // A realm of passable land, two places with stones: cell 5 with two (numbers 0 and 1), cell 9 with one, a lake at cell 12.
 function stoned_game() {
-  const realm = { land: new Uint8Array(MAP_CELLS), pass: new Uint8Array(MAP_CELLS).fill(1), water: new Uint8Array(MAP_CELLS), island: new Uint8Array(MAP_CELLS), edge: new Uint8Array(MAP_CELLS * 4) };
+  const realm = {
+    land: new Uint8Array(MAP_CELLS), pass: new Uint8Array(MAP_CELLS).fill(1), water: new Uint8Array(MAP_CELLS),
+    island: new Uint8Array(MAP_CELLS), edge: new Uint8Array(MAP_CELLS * 4),
+  };
   realm.water[12] = 1;
   realm.pass[12] = 0;
   const world = world_new(realm);

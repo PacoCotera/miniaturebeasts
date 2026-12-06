@@ -41,7 +41,8 @@ test('a slow beat and a charged stone show on the turn they were read and the on
   game_sweep_put(g, 10, 0, SWEEP_BOLT, 7);
   assert.deepEqual([shown(g, 8), shown(g, 9), shown(g, 10)], [SIGN_BEAT | SIGN_BOLT, SIGN_BEAT, SIGN_BOLT]);
   g.days = 8;
-  assert.deepEqual([shown(g, 8), shown(g, 9), shown(g, 10)], [SIGN_BEAT | SIGN_BOLT | SIGN_OLD, SIGN_BEAT | SIGN_OLD, SIGN_BOLT | SIGN_OLD]);
+  assert.deepEqual([shown(g, 8), shown(g, 9), shown(g, 10)],
+    [SIGN_BEAT | SIGN_BOLT | SIGN_OLD, SIGN_BEAT | SIGN_OLD, SIGN_BOLT | SIGN_OLD]);
   g.days = 9;
   assert.deepEqual([shown(g, 8), shown(g, 9), shown(g, 10)], [0, 0, 0]);
 });
@@ -78,7 +79,8 @@ test('the book keeps three entries when few cells are shown, the beats first, th
   game_sweep_put(g, 40, 0, SWEEP_BEAT, 0);
   game_sweep_put(g, 20, 0b1, 0, 0);
   const signs = known_signs(g);
-  assert.deepEqual([signs[40], signs[30], signs[31], signs[32], signs[20]], [SIGN_BEAT, SIGN_BOLT, SIGN_BOLT, 0, 0], 'the beat, then charges of cell 30 and 31');
+  assert.deepEqual([signs[40], signs[30], signs[31], signs[32], signs[20]], [SIGN_BEAT, SIGN_BOLT, SIGN_BOLT, 0, 0],
+    'the beat, then the charges of cells 30 and 31');
 });
 
 test('the cap is 40 % of the cells the map shows, rounded down', () => {

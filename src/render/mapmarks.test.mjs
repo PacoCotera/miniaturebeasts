@@ -236,7 +236,7 @@ test('tracks stand in the mark row beside the skull, at the reach only, and only
   assert.equal(count(draw(game, MAP_SIZE_REACH), tracks), 0, 'every kind is known');
 });
 
-test('a slow beat and a charged stone stand in the mark row after the skull, at the reach and the close size, never at the whole land', () => {
+test('a slow beat and a charged stone stand in the mark row after the skull, at the reach and close size, not the whole land', () => {
   const game = game_make();
   const beat = colour_of(MAPPIECE_BEAT_20);
   const bolt = colour_of(MAPPIECE_BOLT_20);
@@ -254,11 +254,12 @@ test('a slow beat and a charged stone stand in the mark row after the skull, at 
 
 test('a beat or a charge read a turn ago is drawn through the set\'s fade table, and a charge of two turns ago not at all', () => {
   const game = game_make();
-  const faded = { ...loaded, art: { creature_rows: [], creature_minis: [] }, set: { fade: new Uint8Array(256).map((_, colour) => 255 - colour) } };
+  const fade = new Uint8Array(256).map((_, colour) => 255 - colour);
+  const faded = { ...loaded, art: { creature_rows: [], creature_minis: [] }, set: { fade } };
   const draw_faded = () => {
     const view = new Uint8Array(VIEW_W * VIEW_H);
-    mapmarks_draw(view, faded, game, { x: LEFT, y: TOP, scale: SCALE[MAP_SIZE_REACH], col: FLAG % 16, row: (FLAG / 16) | 0, cols: 2, rows: 1 },
-      { size: MAP_SIZE_REACH, layers: MAP_SHOW[0] });
+    const win = { x: LEFT, y: TOP, scale: SCALE[MAP_SIZE_REACH], col: FLAG % 16, row: (FLAG / 16) | 0, cols: 2, rows: 1 };
+    mapmarks_draw(view, faded, game, win, { size: MAP_SIZE_REACH, layers: MAP_SHOW[0] });
     return view;
   };
   game_sweep_put(game, FLAG, 0, SWEEP_BOLT, 5);
@@ -274,7 +275,10 @@ test('a beat or a charge read a turn ago is drawn through the set\'s fade table,
 test('the beat and the charge are finds: only the Finds state and All marks draw them', () => {
   const game = game_make();
   game_sweep_put(game, FLAG, 0, SWEEP_ALL, 0);
-  const drawn = (layers) => [MAPPIECE_BEAT_20, MAPPIECE_BOLT_20].map((piece) => count(draw(game, MAP_SIZE_REACH, layers), colour_of(piece)) / 400);
+  const drawn = (layers) => {
+    const view = draw(game, MAP_SIZE_REACH, layers);
+    return [MAPPIECE_BEAT_20, MAPPIECE_BOLT_20].map((piece) => count(view, colour_of(piece)) / 400);
+  };
   assert.deepEqual(MAP_SHOW.map(drawn), [[1, 1], [0, 0], [1, 1], [0, 0], [0, 0]]);
 });
 

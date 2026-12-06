@@ -27,9 +27,9 @@ export const MAPPIECE_WAY_ARROW_40 = 36;
 export const MAPPIECE_KEEPS_20 = 44;        // where a named Loika keeps by day: a ring of dots on the haunt's tile
 export const MAPPIECE_KEEPS_40 = 45;
 export const MAPPIECE_BED_PIP_6 = 46;       // her bed at the whole land, standing in the place's mark row in place of the bed piece
-export const MAPPIECE_BEAT_20 = 47;        // a pod not found yet, the slow beat (the pixel desk's sign_beat, signed 3d1d8b58ca and 5bc21aa02b)
+export const MAPPIECE_BEAT_20 = 47;        // a pod not found yet, the slow beat (the pixel desk's sign_beat, signed)
 export const MAPPIECE_BEAT_40 = 48;
-export const MAPPIECE_BOLT_20 = 49;        // a stone holding a storm charge (sign_bolt, signed a2a8eb0829 and 8d10831b04)
+export const MAPPIECE_BOLT_20 = 49;        // a stone holding a storm charge (sign_bolt, signed)
 export const MAPPIECE_BOLT_40 = 50;
 export const MAPPIECE_NONE = -1;            // a mark with no piece at a size
 export const MAPPIECE_KIND_MINI = -2;        // a mark whose picture is its kind's mini in the creature pack, not a piece of this file
@@ -81,8 +81,8 @@ export const SIGN_OLD = 16;       // not a sign: the sweep that read the cell's 
 
 // The sign book's order and cap (the reference's mapSigns :5114 and pickSigns, src/logic/map-rules.mjs :59): a cell's entry takes the
 // priority of the highest thing it holds. Every entry of SIGN_PRI_ALWAYS or more is shown, then the rest by priority and cell down to
-// SIGN_CAP_PERCENT of the cells the map shows (at least SIGN_CAP_LEAST entries in all, those first ones included). A reading counts for
-// SIGN_AGE_MAX turns after its sweep.
+// SIGN_CAP_PERCENT of the cells the map shows (at least SIGN_CAP_LEAST entries in all, those first ones included). A reading counts
+// for the turn of its sweep and the SIGN_AGE_MAX turns after it.
 export const SIGN_PRI_SKULL = 11;
 export const SIGN_PRI_POD = 9;
 export const SIGN_PRI_BEAT = 5;

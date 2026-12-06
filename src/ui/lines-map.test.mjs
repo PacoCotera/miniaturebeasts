@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { GAP_NONE, GAP_IN, GAP_BEHIND } from '../data/weather.mjs';
 import { PHASE_START, PHASE_MAP } from '../data/expedition.mjs';
 import {
-  AHEAD_NONE, AHEAD_LAND, AHEAD_FOG, AHEAD_SHORE, AHEAD_HIGH_CLIFFS, AHEAD_MORE_LAND, SIDE_OPEN, SIDE_SCREE, SIDE_BANK, SIGN_BEAT, SIGN_POD, SIGN_BOLT,
-  SIGN_TRACKS,
+  AHEAD_NONE, AHEAD_LAND, AHEAD_FOG, AHEAD_SHORE, AHEAD_HIGH_CLIFFS, AHEAD_MORE_LAND, SIDE_OPEN, SIDE_SCREE, SIDE_BANK,
+  SIGN_BEAT, SIGN_POD, SIGN_BOLT, SIGN_TRACKS,
 } from '../data/map.mjs';
 import { status_new } from '../rules/status.mjs';
 import { lines_map_storm } from './lines-map.mjs';

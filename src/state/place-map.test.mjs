@@ -54,5 +54,6 @@ test('the fields of the map go into the record and back', () => {
   const back = game_new();
   load_map(rec, back);
   assert.deepEqual(back.place[9].trod, g.place[9].trod);
-  assert.deepEqual([back.place[9].tracks, back.place[9].signs, back.place[9].sweep_turn, back.place[9].fruit_known, back.place[9].seen_day], [0b110, SWEEP_ALL, 12, 5, 3]);
+  const there = back.place[9];
+  assert.deepEqual([there.tracks, there.signs, there.sweep_turn, there.fruit_known, there.seen_day], [0b110, SWEEP_ALL, 12, 5, 3]);
 });

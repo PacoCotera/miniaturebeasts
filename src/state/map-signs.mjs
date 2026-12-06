@@ -25,6 +25,13 @@ function tracks_unknown(game, tracks) {
   return 0;
 }
 
+// What the sweep read in the place as SIGN_* bits, whatever its age: the beat, the charge, and tracks the Station has not a name for.
+function reading_kinds(game, place) {
+  const beat = (place.signs & SWEEP_BEAT) !== 0 ? SIGN_BEAT : 0;
+  const bolt = (place.signs & SWEEP_BOLT) !== 0 ? SIGN_BOLT : 0;
+  return beat | bolt | (tracks_unknown(game, place.tracks) === 1 ? SIGN_TRACKS : 0);
+}
+
 // The signs the sweep's reading of the cell shows (SIGN_* bits, SIGN_OLD with them when the sweep was a turn ago): none for a reading
 // two turns old, in a place he has explored (nothing hidden is left to sign) or inside the fog bank.
 function reading_shown(game, cell) {
@@ -32,9 +39,7 @@ function reading_shown(game, cell) {
   if (place.tracks === 0 && place.signs === 0) return 0;
   const age = game.days - place.sweep_turn;
   if (age > SIGN_AGE_MAX || place.walked === 1 || weather_in_bank(game.weather, game.acts, cell) !== 0) return 0;
-  const beat = (place.signs & SWEEP_BEAT) !== 0 ? SIGN_BEAT : 0;
-  const bolt = (place.signs & SWEEP_BOLT) !== 0 ? SIGN_BOLT : 0;
-  const kinds = beat | bolt | (tracks_unknown(game, place.tracks) === 1 ? SIGN_TRACKS : 0);
+  const kinds = reading_kinds(game, place);
   return kinds !== 0 && age !== 0 ? kinds | SIGN_OLD : kinds;
 }
 
