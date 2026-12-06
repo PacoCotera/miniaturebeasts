@@ -151,10 +151,11 @@ function band_build(hud) {
   ui.band_chip = band_chip_make(ui.band);
 }
 
-// Her mini on the band's chip: minis is one { dsc } the mini of each kind of the creature pack, laid over the chip.
+// Her mini on the band's chip, laid over it: minis is one { dsc } for each kind of the creature pack, null for a kind with no mini (at
+// least one kind has one).
 export function band_minis_build(minis) {
   ui.minis = minis;
-  ui.band_mini = image_make(ui.band, minis[0].dsc, SCREEN_W, BAND_MINI_Y);
+  ui.band_mini = image_make(ui.band, minis.find((mini) => mini !== null).dsc, SCREEN_W, BAND_MINI_Y);
 }
 
 // image: the module's view picture, cover: the cover's, corner: the corner map's (LVGL image descriptor handles). hud: one { dsc, width,
@@ -248,8 +249,9 @@ function band_arrow_show(st) {
 // Her mini on its chip, where the goal mark's slot is, on the last-seen line; off the screen with any other goal.
 function band_chip_show(st) {
   const on = st.goal === GOAL_LAST;
-  if (on) lv.image_set_src(ui.band_mini, ui.minis[st.goal_kind].dsc);
-  lv.obj_set_pos(ui.band_mini, on ? BAND_MINI_X : SCREEN_W, BAND_MINI_Y);
+  const mini = on && st.goal_kind < ui.minis.length ? ui.minis[st.goal_kind] : null;
+  if (mini !== null) lv.image_set_src(ui.band_mini, mini.dsc);
+  lv.obj_set_pos(ui.band_mini, mini !== null ? BAND_MINI_X : SCREEN_W, BAND_MINI_Y);
   lv.obj_set_pos(ui.band_chip, on ? BAND_CHIP_X : SCREEN_W, BAND_CHIP_Y);
 }
 

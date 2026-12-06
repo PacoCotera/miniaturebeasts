@@ -52,13 +52,14 @@ function guide_images(module, art) {
   return images;
 }
 
-// The mini of each kind the creature pack holds as an image, by kind: her picture on the goal band's chip.
-function mini_images(module, art) {
+// The mini of each kind the creature pack holds as an image, by kind: her picture on the goal band's chip. A kind's row gives 1 + the
+// place of its mini among the minis, or 0 for none: that kind has null.
+export function mini_images(module, art) {
   const images = [];
   for (let kind = 0; kind < CREATURE_KINDS; kind++) {
-    const mini = art.creature_minis[art.creature_rows[kind * CREATURE_ROW_N + CREATURE_ROW_MINI]];
-    const picture = Object.assign(pic_of(mini, CREATURE_MINI_SIZE, CREATURE_MINI_SIZE, false), { dx: 0, dy: 0 });
-    images.push(pod_image(module, picture, art.palette));
+    const at = art.creature_rows[kind * CREATURE_ROW_N + CREATURE_ROW_MINI];
+    const picture = at === 0 ? null : pic_of(art.creature_minis[at - 1], CREATURE_MINI_SIZE, CREATURE_MINI_SIZE, false);
+    images.push(picture === null ? null : pod_image(module, Object.assign(picture, { dx: 0, dy: 0 }), art.palette));
   }
   return images;
 }
