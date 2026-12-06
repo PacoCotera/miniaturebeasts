@@ -102,7 +102,7 @@ function mine() {
   const fr = [];
   const f = game_here(g).fruit;
   for (let i = 0; i < f.n; i++) fr.push([f.x[i], f.y[i], f.put[i]]);
-  return { place: String(g.cell), x: g.x, y: g.y, dir: g.facing, spent: g.spent, days: g.days, rows: Array.from(game_here(g).seen.subarray(0, lv.grid.h)), walked: game_here(g).walked === 1, carry: g.carry ? 'fruit' : '',
+  return { place: String(g.cell), x: g.x, y: g.y, dir: g.facing, spent: g.spent, days: g.days, rows: Array.from(game_here(g).seen.subarray(0, lv.grid.height)), walked: game_here(g).walked === 1, carry: g.carry ? 'fruit' : '',
     cargo: [g.hold.mat[MAT_E], g.hold.mat[MAT_D], g.hold.mat[MAT_S]], bare, revCells: cells(g.rev), been: cells(g.been), pods, held: g.hold.pod_n, fr };
 }
 
