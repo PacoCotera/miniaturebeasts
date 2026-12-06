@@ -30,6 +30,7 @@ function load_her(rec, her) {
     her.seen_tile[id] = rec.seen_tile[id];
     her.last_tile[id] = rec.last_tile[id];
     her.keep_cell[id] = rec.keep_cell[id];
+    her.looks[id] = rec.looks[id];
   }
   her.follow = rec.her_follow[0];
   her.keep_x.set(rec.her_keep_x);
@@ -68,6 +69,7 @@ function write_her(rec, her) {
     rec.seen_tile[id] = her.seen_tile[id];
     rec.last_tile[id] = her.last_tile[id];
     rec.keep_cell[id] = her.keep_cell[id];
+    rec.looks[id] = her.looks[id];
   }
   rec.her_follow[0] = her.follow;
   rec.her_keep_x.set(her.keep_x);

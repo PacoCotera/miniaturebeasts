@@ -3,7 +3,8 @@
 // refused with a code, never cut.
 import { PLACE_MAX_H } from './walk.mjs';
 
-// the rewrite's own save version: the record of record.mjs (36: the tile a Loika was last seen on, kept when she leaves it, last_tile, and
+// the rewrite's own save version: the record of record.mjs (37: whether a named Loika shows the saddle once it was asked, looks of
+// record-pages.mjs; 36: the tile a Loika was last seen on, kept when she leaves it, last_tile, and
 // the Loika the goal follows, her_follow, of record-pages.mjs; 35: what the storm did to the stones and cups of the places not held, fp_ch
 // and fp_cup of record-pieces.mjs; 34: the Loikas he named, named_id, take every id of the realm, not 16, and the pods waiting for their
 // first visit, pend_*, are 64, not 8, and a place keeps whether it was raining at his last action, pl_rain_on;
@@ -38,7 +39,7 @@ import { PLACE_MAX_H } from './walk.mjs';
 // band and bank, the marked cells and the anchor, wx_*; 6: a creature keeps state, timer, hiding, facing and bolt; 5: a pod keeps
 // the part of day and the ground of the place it was taken in; 4: the dock's part, the mibis whole, the trips; 3: the crate
 // whole, pods with ids and genome seeds; 2: a place's part at its realm cell, no list of cells; 1 kept them by load order)
-export const SAVE_FORMAT = 36;
+export const SAVE_FORMAT = 37;
 // the oldest the reader takes up: format 2 is read and brought to the newest (store/save/migrate.mjs); format 1 kept the places by load
 // order and is refused as broken
 export const SAVE_FORMAT_MIN = 2;

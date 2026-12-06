@@ -12,6 +12,7 @@ import { SAVE_ERR_FIELD, MAP_CELLS, ROWS_MAX } from '../data/save-limits.mjs';
 import { BOOK_MAX, BOOK_PRINTS, BOOK_MET, BOOK_FED } from '../data/log.mjs';
 import { WORD_PRINTS_WAS_HERE, WORD_PRINTS_WHEN, WORD_PRINTS_WHEN_YDAY, WORD_LOG_PRINTS } from '../data/prints-words.mjs';
 import { ID_MAX } from '../data/night.mjs';
+import { LOOKS_PLAIN, LOOKS_SADDLE } from '../data/her.mjs';
 import { WORD_PARTS, WORD_LAND_NAME } from '../data/words.mjs';
 import { WORD_LOG_AT_FLAG, WORD_LOG_WAYS, WORD_LOG_FROM_FLAG } from '../data/log-words.mjs';
 import { HINT_REED, HINT_SHORE, HINT_SWEEP, HINT_GROVE, HINT_OUTCROP, HINT_BED } from '../data/diet.mjs';
@@ -176,10 +177,23 @@ function conv_follow(sc, rec, follow) {
   rec.her_follow[0] = id;
 }
 
-// Fills the Log's rows, her met rows, her last sightings and the Loika the goal follows of the record from the old save `save`, the one
-// that chain_run reads and every other part of the converter takes.
+// `looks[id]`: 1 where the reference's page found she shows the saddle, 0 where not; an id it never asked stays unknown.
+function conv_looks(sc, rec, looks) {
+  if (looks === undefined) return;
+  if (!is_object(looks)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
+  for (const key of Object.keys(looks)) {
+    const id = id_of(key);
+    if (id < 0) { scan_add(sc, 'looks{} (an id past the rewrite\'s table)', 1); continue; }
+    const shown = scan_int(sc, looks[key], 0, 1, 0);
+    rec.looks[id] = shown === 1 ? LOOKS_SADDLE : LOOKS_PLAIN;
+  }
+}
+
+// Fills the Log's rows, her met rows, her last sightings, the Loika the goal follows and her looks of the record from the old save `save`,
+// the one that chain_run reads and every other part of the converter takes.
 export function conv_pages(sc, rec, save) {
   conv_follow(sc, rec, save.follow);
+  conv_looks(sc, rec, save.looks);
   conv_her(sc, rec, save.pages);
   conv_book(sc, rec, save.book);
   conv_seen(sc, rec, save.seenAt);

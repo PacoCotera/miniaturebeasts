@@ -96,7 +96,6 @@ export const DROPPED = [
     'what each named Loika\'s habit records hold, but what her notes gave, that a range was noted and that the keepsake was given '
     + '(carried): the best range, the plays and the sightings counted, which nothing reads, and the tuft of the shake habit (the hold\'s)'
   ],
-  ['looks', 5, 'which looks of creatures he has seen: step 5'],
   ['book[] (a row the Log has no words for)', 5,
     'a Log row of a kind with no words yet (a habit, near, a find), of no known place or part, or a prints row of no time the game knows'],
   ['book[] (older than the Log keeps)', ON_PURPOSE, 'the oldest rows of a Log longer than its room: the Log drops its oldest when full'],

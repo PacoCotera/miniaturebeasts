@@ -34,5 +34,6 @@ export function pages_new() {
     keep_cell: new Int16Array(ID_MAX).fill(-1),   // format 30: the place her haunts lie in, -1 for none
     last_tile: new Int16Array(ID_MAX).fill(-1),   // format 36: the tile she was last seen on (y * 256 + x), kept if she leaves it; -1 none
     her_follow: new Int16Array(1).fill(-1),       // format 36: the Loika the goal follows, -1 for none
+    looks: new Uint8Array(ID_MAX),                // format 37: whether she shows the saddle (LOOKS_*), unknown until asked
   };
 }

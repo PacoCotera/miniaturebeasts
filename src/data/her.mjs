@@ -8,6 +8,12 @@ export const HER_STATE_ASLEEP = 2;
 export const HER_STATE_CASE = 3;
 export const HER_STATE_HOME = 4;      // her pod went home in a crate: "Gone home · day N"
 
+// Whether a named wild Loika shows the saddle, as her page keeps the answer once asked (the reference's S.looks: 0 or 1 for an id, unknown
+// until asked). The answer comes from the baked table data/coat.mjs and, once kept, is never asked again.
+export const LOOKS_UNKNOWN = 0;
+export const LOOKS_PLAIN = 1;
+export const LOOKS_SADDLE = 2;
+
 // Her own pod (the reference's S.own): none yet, lying at her bed, in the Case, gone home in a crate.
 export const HER_POD_NONE = 0;
 export const HER_POD_BED = 1;

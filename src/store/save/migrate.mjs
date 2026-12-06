@@ -361,6 +361,12 @@ function migrate_35_to_36(rec) {
   rec.format = 36;
 }
 
+// Format 36 to 37 (whether a named Loika shows the saddle): a record of 36 kept no answer, so every Loika is unknown and the first ask
+// of her page reads the baked table, as the reference's page does for a save that holds no looks.
+function migrate_36_to_37(rec) {
+  rec.format = 37;
+}
+
 // The fields of a text older than 16 that the migration reads, lifted out of the text into `old` before it is read into the record: some
 // have the name of a field that now holds something else (`found`), the others are no longer in the record. Refuses what the old codec
 // refused: a key that is not text, a cell off the map, a number that is not whole, a list longer than its room.
@@ -460,6 +466,7 @@ const STEPS = [
   [34, migrate_33_to_34],   // the Loikas named and the pods waiting have room for all; no place was raining at his last action
   [35, migrate_34_to_35],   // no place not held keeps a charge or filled cups of the storm
   [36, migrate_35_to_36],   // a sighting keeps its tile beside the map's mark; the goal follows no Loika
+  [37, migrate_36_to_37],   // no Loika's saddle has been asked yet
 ];
 
 export function migrate_up(format, rec, old) {

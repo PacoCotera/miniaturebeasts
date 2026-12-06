@@ -8,6 +8,7 @@ import { fix_v10_afoot } from '../../tools/rigs/convert-fixtures.mjs';
 import { SAVE_OK, SAVE_ERR_FIELD } from '../data/save-limits.mjs';
 import { BOOK_PRINTS, BOOK_MET, BOOK_FED, BOOK_MAX, FROM_EAST, FROM_FLAG } from '../data/log.mjs';
 import { HINT_REED, HINT_BED } from '../data/diet.mjs';
+import { LOOKS_UNKNOWN, LOOKS_PLAIN, LOOKS_SADDLE } from '../data/her.mjs';
 
 const NOW = Date.UTC(2026, 11, 1);
 const row = (kind, id, extra) => ({ d: 2, part: 'midday', place: 'pond edge', from: 'east of the flag', t: 5, id, who: 'Dunnock', kind, text: 'a sentence', at: 40, ...extra });
@@ -102,6 +103,13 @@ test('her haunts lie where she was last seen: a Loika with a haunt and no sighti
   });
   assert.equal(out.err, SAVE_OK);
   assert.deepEqual([out.record.keep_cell[10], out.record.keep_cell[11], out.record.keep_cell[12]], [154, -1, -1]);
+});
+
+test('looks: a Loika the reference found plain or saddled keeps that answer, one it never asked stays unknown', () => {
+  const out = old_with((o) => { o.looks = { 10: 1, 11: 0 }; });
+  assert.equal(out.err, SAVE_OK);
+  assert.deepEqual([out.record.looks[10], out.record.looks[11], out.record.looks[12]], [LOOKS_SADDLE, LOOKS_PLAIN, LOOKS_UNKNOWN]);
+  assert.equal(dropped(out, 'looks'), 0);
 });
 
 test('where she keeps: the tile and kind of each haunt, her bed by its flag; a kind with no word is dropped and counted', () => {

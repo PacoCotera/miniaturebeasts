@@ -37,7 +37,14 @@ export function her_new() {
     keep_k: new Uint8Array(ID_MAX * DAY_PART_N),
     // writer: her_keep_place. The realm cell her haunts lie in (all four are in one place), -1 where none was ever put on her page
     keep_cell: new Int16Array(ID_MAX).fill(-1),
+    // writer: her_looks_put. Whether she shows the saddle (data/her.mjs LOOKS_*), LOOKS_UNKNOWN until asked
+    looks: new Uint8Array(ID_MAX),
   };
+}
+
+// The answer to whether Loika `id` shows the saddle (LOOKS_PLAIN or LOOKS_SADDLE) is kept: it stands from here on.
+export function her_looks_put(her, id, looks) {
+  her.looks[id] = looks;
 }
 
 // She was met: `met` is { day, turn, part, land, from }, the fields of the arrays above.

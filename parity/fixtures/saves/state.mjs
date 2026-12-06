@@ -217,6 +217,7 @@ const ADDED = {
   34: ['pl_rain_on'],
   35: ['fp_ch', 'fp_cup'],
   36: ['last_tile', 'her_follow'],
+  37: ['looks'],
 };
 
 export function state_apply(rec, format, written) {

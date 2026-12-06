@@ -8,6 +8,7 @@ import { BOOK_KIND, FROM_WEST, LOG_NOTE_MAX } from '../../data/log.mjs';
 import { DAY_PART_N } from '../../data/day.mjs';
 import { HINT_BED } from '../../data/diet.mjs';
 import { ID_MAX } from '../../data/night.mjs';
+import { LOOKS_SADDLE } from '../../data/her.mjs';
 import { WORD_LAND_NAME } from '../../data/words.mjs';
 import { MAP_CELLS, FRUIT_MAX } from '../../data/save-limits.mjs';
 import { FEAT_MAX, PLACE_MAX_H } from '../../data/walk.mjs';
@@ -45,6 +46,7 @@ const CODES = [
   ['night_read_id', ID_MAX - 1, 'night_read_n'],
   ['pl_cr_hab_notes', NOTES_ALL, 0], ['lc_hab_notes', NOTES_ALL, 0], ['night_hab_rec', REC_ALL, 0], ['night_noted', NOTED_ALL, 0],
   ['night_calm_win', CW_STATE | CW_CAME, 0],
+  ['looks', LOOKS_SADDLE, 0],
   ['seen_cell', MAP_CELLS - 1, 0], ['keep_cell', MAP_CELLS - 1, 0], ['target_cell', MAP_CELLS - 1, 0],
   ['target_who', ID_MAX - 1, 0], ['pl_tracks', TRACKS_ALL, 0], ['pl_kinds', TRACKS_ALL, 0],
   ['pl_fruit', FEAT_MAX + FRUIT_MAX, 0],
