@@ -65,7 +65,7 @@ test('the trail he walked is carried (format 29): the expedition\'s cells one bi
   for (const f of ['exp.trail', 'day.pend.trail']) assert.equal(out.dropped.some((d) => d.field === f), false, f);
 });
 
-test('where the last turn said the storm was is carried (format 33): the place the words name, none for null, a phrase no word names is counted', () => {
+test('where the last turn said the storm was is carried (format 33): a place the words name, none for null, else counted', () => {
   const said = conv(with_weather((s) => { s.regions[0].map.lastStorm = 'by the river'; }));
   assert.equal(said.err, SAVE_OK);
   assert.equal(said.record.wx_last_storm, 5);

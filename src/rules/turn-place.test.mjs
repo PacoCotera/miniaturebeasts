@@ -1,4 +1,4 @@
-// Unit tests of rules/turn-place.mjs: the kind of place the turn's lines name for some cells. Run: node --test src/rules/turn-place.test.mjs
+// Unit tests of rules/turn-place.mjs: the kind of place the turn lines name for some cells. Run: node --test src/rules/turn-place.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { turn_place_kind } from './turn-place.mjs';

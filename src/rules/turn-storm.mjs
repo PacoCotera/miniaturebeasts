@@ -46,8 +46,7 @@ function storm_stones(game, world, cell, st) {
   return hit;
 }
 
-// The marked cells of the turn, on the turn's stream st; the tally `news` hears of the cells that took a charge. Returns how many cells
-// were visited.
+// The marked cells of the turn on its stream st; the tally `news` hears of the cells that took a charge. Returns the cells visited.
 export function turn_storm(game, st, news) {
   const world = game.world;
   const order_count = storm_order(game.weather);
