@@ -309,8 +309,9 @@ function migrate_28_to_29(rec) {
   rec.format = 29;
 }
 
-// Format 29 to 30 (the place her haunts lie in): a record of 29 kept the haunts' tiles but not their place. A Loika with a haunt on her
-// page has it where she was last seen, as the converter puts it; one never seen keeps none, and her haunts show on no map.
+// Format 29 to 30 (the place her haunts lie in, and the kinds seen in each place): a record of 29 kept the haunts' tiles but not their
+// place. A Loika with a haunt on her page has it where she was last seen, as the converter puts it; one never seen keeps none, and her
+// haunts show on no map. No place has had a kind seen in it: the reader's start value stands.
 function migrate_29_to_30(rec) {
   rec.format = 30;
   for (let id = 0; id < ID_MAX; id++) {

@@ -65,9 +65,11 @@ export const MAPMARK_TRACKS = 7;             // tracks of kinds the Station does
 export const MAPMARK_TRODDEN = 8;            // a dot of the trodden line, on the tiles that fall on its lattice
 export const MAPMARK_LOIKA_EARLIER = 9;      // a Loika last seen on an earlier day: her kind's mini on her tile, through fade
 export const MAPMARK_BED = 10;               // the bed of a Loika he fed today, until she is her pod
+export const MAPMARK_KINDS = 11;             // a kind seen in the place: its mini, in the place's row of kinds
 export const MAPSTAND_TILE = 0;
 export const MAPSTAND_SIDE = 1;
 export const MAPSTAND_ROW = 2;               // a mark with no tile: pieces side by side along the place's bottom, from its left corner
+export const MAPSTAND_KINDS = 3;             // the minis of the kinds seen, in rows from the place's top left corner
 // The trodden line's lattice (the proposal's 2.2): a dot stands on a trodden tile whose land x + land y is a multiple of the step,
 // so the line is the same dots across two places' shared side. By the pixels a tile is at the reach and the whole land (index 1 to
 // 3), and at the close size.
@@ -111,6 +113,9 @@ export const MAPMARK_ROWS = [
     group: LAYER_MIBIS,
   },
   { mark: MAPMARK_BED, small: MAPPIECE_BED_20, big: MAPPIECE_BED_40, sizes: EVERY, stand: MAPSTAND_TILE, group: LAYER_MIBIS },
+  {
+    mark: MAPMARK_KINDS, small: MAPPIECE_KIND_MINI, big: MAPPIECE_NONE, sizes: REACH | WHOLE, stand: MAPSTAND_KINDS, group: LAYER_MIBIS,
+  },
 ];
 
 // The way to the target on the map (render/map.mjs way_draw): a line of dots from his place to the target's through the places between,

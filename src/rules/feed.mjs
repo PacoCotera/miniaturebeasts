@@ -9,7 +9,7 @@ import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { NOTE_PRI_DAY } from '../data/day.mjs';
 import {
   game_events_clear, game_msg_clear, game_count_press, game_set_carry, game_emit, game_note_add, game_count_page, game_count_moment,
-  game_here, game_set_msg,
+  game_here, game_set_msg, game_kinds_put,
 } from '../state/game.mjs';
 import { night_met_add, night_fed_add, night_eat_set } from '../state/night.mjs';
 import { trip_met_add } from '../state/bay.mjs';
@@ -71,6 +71,7 @@ export function feed_name_sight(game, realm) {
   for (let i = 0; i < pl.cr_n; i++) {
     if (!in_sight(game, pl, i)) continue;
     const first_of_kind = trip_met_add(game.trip, pl.cr_sp[i]);   // the walk has met her kind (the crate says which kinds)
+    if (pl.cr_hide[i] === 0) game_kinds_put(game, game.slot, pl.cr_sp[i]);   // and the map says the place has had her kind in it
     // one that keeps no routine is not named or noted here (the next species jobs); the Log says once why it has no name
     if ((SP_FLAGS[pl.cr_sp[i]] & SPF_ROUTINE) === 0) {
       if (first_of_kind === 1) book_kind(game, realm, pl.cr_sp[i]);

@@ -91,6 +91,7 @@ test('feed_name_sight: every Loika in sight is named once, in the list\'s order,
   assert.ok(g.night.name_no[8] > 0);
   assert.equal(g.trip.met_n, 1);
   assert.equal(g.trip.met[0], LOIKA_KIND);
+  assert.equal(game_here(g).kinds, 1 << LOIKA_KIND, 'the place keeps the kind seen in it');
   assert.equal(g.pages, 2);   // her first page of the record: one for each
   feed_name_sight(g, R);
   assert.equal(g.night.met_n, 2);
@@ -106,6 +107,7 @@ test('feed_name_sight: with no Loika in the place nothing happens, and the kind 
   feed_name_sight(g, R);
   assert.equal(g.night.met_n, 0);
   assert.equal(g.trip.met_n, 0);
+  assert.equal(game_here(g).kinds, 0);
 });
 
 test('feed_name_sight: the first of a kind with no names on a walk is a row of the Log naming its kind, once, and names nobody', () => {

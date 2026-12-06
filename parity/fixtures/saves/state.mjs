@@ -210,7 +210,7 @@ const ADDED = {
   27: ['target_cell'],
   28: ['target_who'],
   29: ['wx_trail'],
-  30: ['keep_cell'],
+  30: ['keep_cell', 'pl_kinds'],
 };
 
 export function state_apply(rec, format, written) {

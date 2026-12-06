@@ -8,6 +8,7 @@ export function load_map(rec, game) {
     const place = game.place[cell];
     place.tracks = rec.pl_tracks[cell];
     place.tracks_turn = rec.pl_tracks_turn[cell];
+    place.kinds = rec.pl_kinds[cell];
     place.seen_day = rec.pl_seen_day[cell];
     place.fruit_known = rec.pl_fruit[cell];
     place.trod.set(rec.trod_rows.subarray(cell * ROWS_MAX, (cell + 1) * ROWS_MAX));
@@ -21,6 +22,7 @@ export function write_map(rec, game) {
     const place = game.place[cell];
     rec.pl_tracks[cell] = place.tracks;
     rec.pl_tracks_turn[cell] = place.tracks_turn;
+    rec.pl_kinds[cell] = place.kinds;
     rec.pl_seen_day[cell] = place.seen_day;
     rec.pl_fruit[cell] = place.fruit_known;
     rec.trod_rows.set(place.trod, cell * ROWS_MAX);

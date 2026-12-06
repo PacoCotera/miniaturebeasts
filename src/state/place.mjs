@@ -28,6 +28,7 @@ export function place_new() {
     // writer: game_tracks_put. The kinds the Probe read tracks of in the place, one bit a kind number, and the world turn of that reading.
     tracks: 0,
     tracks_turn: 0,                      // writer: game_tracks_put
+    kinds: 0,                            // writer: game_kinds_put. The kinds seen in the place, one bit a kind number; never cleared
     // writer: game_seen_day_put (game_cell_lift and game_set_entered call it). The world turn a tile of the place was last lifted or he
     // was last in it; -1 for never.
     seen_day: -1,

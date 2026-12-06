@@ -7,13 +7,14 @@ import { MAPFILE_CELLS, MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFI
 import {
   MAPMARK_ROWS, MAPMARK_FLAG, MAPMARK_LANDMARK_Q, MAPMARK_LANDMARK_FOUND, MAPMARK_GATE, MAPMARK_POD, MAPMARK_SKULL, MAPMARK_CLEAR,
   MAPMARK_LOIKA_SEEN, MAPMARK_LOIKA_EARLIER, MAPMARK_BED, MAPMARK_TRACKS, MAPMARK_TRODDEN, MAPTROD_STEP, MAPTROD_STEP_CLOSE,
-  MAPSTAND_SIDE, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_NONE, MAPPIECE_KIND_MINI, MAP_SIZE_CLOSE,
+  MAPSTAND_SIDE, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_NONE, MAPPIECE_KIND_MINI, MAP_SIZE_CLOSE, MAPMARK_KINDS, MAPSTAND_KINDS,
 } from '../data/map.mjs';
+import { SP_N } from '../data/species.mjs';
 import { CREATURE_ROW_N, CREATURE_ROW_MINI, CREATURE_MINI_SIZE } from '../data/creatures.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import {
   known_has_landmark, known_landmark_found, known_gate_learned, known_pod, known_sighting_tile, known_sighting_today, known_tracks_shown,
-  known_sighting_kind, known_place_trodden, known_trodden, known_bed, known_bed_tile,
+  known_sighting_kind, known_place_trodden, known_trodden, known_bed, known_bed_tile, known_kinds,
 } from '../state/map-known.mjs';
 import { strike_skull_at } from '../state/strike.mjs';
 
@@ -25,6 +26,7 @@ const scene = { view: null, art: null, game: null, map: null, sides: null, win: 
 // Where the mark being asked about stands: a tile of its place, or a side; and the mini a kind's mark draws.
 const spot = { x: 0, y: 0, mini: 0 };
 const row_used = new Uint8Array(MAPFILE_CELLS);   // by place: the pieces of its mark row already stood; the next stands beside them
+const kinds_used = new Uint8Array(MAPFILE_CELLS); // by place: the minis of its row of kinds already stood
 
 // A piece of the map art with its top left on (x, y), clipped to the view.
 export function mark_blit(view, art, which, x, y) {
@@ -111,6 +113,17 @@ ASKS[MAPMARK_BED] = {
     return 1;
   },
 };
+// A kind seen in the place: its mini, if the page has the creature art and the kind has one. The mini stands in the place's row of kinds.
+ASKS[MAPMARK_KINDS] = {
+  count: () => SP_N,
+  there: (cell, sp) => {
+    if (scene.creature === null || ((known_kinds(scene.game, cell) >>> sp) & 1) === 0) return 0;
+    const mini = scene.creature.rows[sp * CREATURE_ROW_N + CREATURE_ROW_MINI];
+    if (mini === 0) return 0;
+    spot.mini = mini - 1;
+    return 1;
+  },
+};
 // The trodden line: every tile of a place he stepped in is asked, and the dot stands on those that fall on the size's lattice.
 ASKS[MAPMARK_TRODDEN] = {
   count: (cell) => (known_place_trodden(scene.game, cell) === 1 ? MAPFILE_TILES_W * MAPFILE_TILES_H : 0),
@@ -167,6 +180,16 @@ function row_blit(piece, cell, left, top) {
   row_used[cell] += 1;
 }
 
+// The mini asked about stands next in the place's row of kinds: rows from the place's top left corner, as many to a row as the place's width
+// holds, none past its bottom.
+function kinds_blit(cell, left, top) {
+  const across = Math.max(1, ((MAPFILE_TILES_W * scene.win.scale) / CREATURE_MINI_SIZE) | 0);
+  const at = kinds_used[cell];
+  const y = top + ((at / across) | 0) * CREATURE_MINI_SIZE;
+  if (y + CREATURE_MINI_SIZE <= top + MAPFILE_TILES_H * scene.win.scale) mini_blit(left + (at % across) * CREATURE_MINI_SIZE, y);
+  kinds_used[cell] += 1;
+}
+
 // The marks of one row in the place at `cell`, whose corner is (left, top) in the view.
 function row_draw(row, cell, left, top) {
   const piece = scene.size === MAP_SIZE_CLOSE ? row.big : row.small;
@@ -176,6 +199,7 @@ function row_draw(row, cell, left, top) {
   for (let k = 0; k < instances; k++) {
     if (ask.there(cell, k) === 0) continue;
     if (row.stand === MAPSTAND_ROW) { row_blit(piece, cell, left, top); continue; }
+    if (row.stand === MAPSTAND_KINDS) { kinds_blit(cell, left, top); continue; }
     mark_middle(row, left, top, middle);
     if (piece === MAPPIECE_KIND_MINI) mini_blit(middle.x - (CREATURE_MINI_SIZE >> 1), middle.y - (CREATURE_MINI_SIZE >> 1));
     else mark_blit(scene.view, scene.art, piece, middle.x - (scene.art.w[piece] >> 1), middle.y - (scene.art.h[piece] >> 1));
@@ -212,6 +236,7 @@ function scene_take(view, loaded, game, win, size) {
 export function mapmarks_draw(view, loaded, game, win, show) {
   scene_take(view, loaded, game, win, show.size);
   row_used.fill(0);
+  kinds_used.fill(0);
   for (const row of MAPMARK_ROWS) {
     if (row_shown(row, show) === 0) continue;
     for (let j = 0; j < win.rows; j++) {

@@ -82,6 +82,11 @@ export function known_bed_tile(game, id) {
   return game.her.keep_y[at] * 256 + game.her.keep_x[at];
 }
 
+// The kinds he has seen in the place at `cell`, one bit a kind number: any creature in sight there, named or not.
+export function known_kinds(game, cell) {
+  return game.place[cell].kinds;
+}
+
 // The tile (y * 256 + x) Loika `id` was last seen on, in the cell she was last seen in: -1 when she was never seen or her pod went home.
 export function known_sighting_tile(game, id) {
   return game.her.seen_cell[id] < 0 ? -1 : game.her.seen_tile[id];

@@ -27,7 +27,9 @@ const rows = new Uint8Array(3 * CREATURE_ROW_N);
 rows[1 * CREATURE_ROW_N + CREATURE_ROW_MINI] = 1;
 const mini = new Uint8Array(CREATURE_MINI_SIZE ** 2).fill(MINI_COLOUR);
 mini[0] = 0;
-const art = { creature_rows: rows, creature_minis: [mini] };
+rows[2 * CREATURE_ROW_N + CREATURE_ROW_MINI] = 2;
+const second = new Uint8Array(CREATURE_MINI_SIZE ** 2).fill(MINI_COLOUR + 1);
+const art = { creature_rows: rows, creature_minis: [mini, second] };
 
 function game_with(kind, turn, days) {
   const game = game_new();
@@ -67,6 +69,24 @@ test('a Loika seen on an earlier day is her kind\'s mini through the fade table 
 test('none for a sighting of today (the signed piece is that row\'s)', () => {
   const [rx, ry] = centre(MAP_SIZE_REACH);
   assert.equal(at(draw(loaded_with_art, game_with(1, 8, 8), MAP_SIZE_REACH), rx, ry), 200, 'today: the piece, not the mini');
+});
+
+test('the kinds seen in a place stand as their minis in a row from its top left, two to a row on the whole land, in the Mibis layers only', () => {
+  const game = game_with(1, 3, 8);
+  game.place[FLAG].kinds = 1 | (1 << 1) | (1 << 2);   // kind 0 has no mini: it takes no room
+  const gap = CREATURE_MINI_SIZE;
+  const reach = draw(loaded_with_art, game, MAP_SIZE_REACH);
+  assert.equal(at(reach, LEFT + 6, TOP + 6), fade[MINI_COLOUR], 'the first kind at the corner');
+  assert.equal(at(reach, LEFT + gap + 6, TOP + 6), fade[MINI_COLOUR + 1], 'the next beside it');
+  const whole = draw(loaded_with_art, game, MAP_SIZE_WHOLE);
+  assert.equal(at(whole, LEFT + 6, TOP + 6), fade[MINI_COLOUR]);
+  assert.equal(at(whole, LEFT + gap + 6, TOP + 6), fade[MINI_COLOUR + 1], 'a 24 px place holds two');
+  const close = draw(loaded_with_art, game, MAP_SIZE_CLOSE);
+  assert.equal(at(close, LEFT + 6, TOP + 6), 0, 'the close size has no row of kinds');
+  const finds = new Uint8Array(VIEW_W * VIEW_H);
+  const win = { x: LEFT, y: TOP, scale: 3, col: FLAG % 16, row: (FLAG / 16) | 0, cols: 1, rows: 1 };
+  mapmarks_draw(finds, loaded_with_art, game, win, { size: MAP_SIZE_REACH, layers: MAP_SHOW[2] });
+  assert.equal(at(finds, LEFT + 6, TOP + 6), 0, 'Finds draws none');
 });
 
 test('a kind with no mini, a Loika never seen, and a page without the creature art draw no mini', () => {

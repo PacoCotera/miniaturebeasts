@@ -9,6 +9,7 @@ export function map_rec_new() {
   return {
     pl_tracks: new Uint32Array(MAP_CELLS),
     pl_tracks_turn: new Int16Array(MAP_CELLS),
+    pl_kinds: new Uint32Array(MAP_CELLS),      // format 30: the kinds seen in the place, one bit a kind number
     pl_seen_day: new Int16Array(MAP_CELLS).fill(-1),
     pl_fruit: new Uint8Array(MAP_CELLS),
     trod_rows: new Uint32Array(MAP_CELLS * ROWS_MAX),
