@@ -1,18 +1,18 @@
 {
- "total": 2729278,
+ "total": 2250478,
  "rows": {
   "a place's facts x 321": 584220,
-  "the place drawer's pieces (ground, props and crowns)": 478800,
   "the cover picture": 240424,
   "the view picture": 239400,
-  "render/panview.mjs Uint8Array(VIEW_W * VIEW_H)": 239400,
-  "render/panview.mjs Uint8Array(VIEW_W * VIEW_H) #2": 239400,
+  "render/scratch.mjs Uint8Array(VIEW_W * VIEW_H)": 239400,
+  "render/scratch.mjs Uint8Array(VIEW_W * VIEW_H) #2": 239400,
   "the veil of the place in play": 137280,
   "render/decals-small.mjs Uint8Array(FULL_MAX)": 131072,
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
   "the creatures' walking-distance fields, 40 at most": 53760,
   "the game record, without its places": 45070,
-  "a level x 3": 32499
+  "a level x 3": 32499,
+  "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600
  },
  "internal": 171502,
  "raises": [
