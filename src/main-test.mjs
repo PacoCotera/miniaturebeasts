@@ -26,7 +26,7 @@ import { faces_is_open } from './main-faces.mjs';
 import { fx_press, fx_look, fx_age } from './main-fx.mjs';
 import { pan_frac, pan_active } from './input/pan.mjs';
 import { platform_expose, platform_now, platform_reduced_motion, platform_store_get } from './platform/browser.mjs';
-import { game_cr_clear, game_cr_add } from './state/creature.mjs';
+import { game_cr_clear, game_cr_add, game_cr_remove_at } from './state/creature.mjs';
 import { game_cr_face } from './state/creature-turn.mjs';
 import { game_cr_ease_set, game_cr_crowd_set } from './state/creature-routine.mjs';
 import { cr_spec } from './state/creature-fixture.mjs';
@@ -138,6 +138,16 @@ function stand_tool(ctx, list) {
   ctx.redraw();
 }
 
+// The place with only its Loikas, each as she was made (her haunts, her hearing and her routine kept): the recorder's fixture for the
+// Loika replays (parity/record-ref-5.mjs keeps the cell's wild Loikas and takes every other kind out), so a creature of another kind
+// does not stand on the way a Loika walks or on the tile he steps to.
+function alone_tool(ctx) {
+  const { game } = ctx.play;
+  const here = game_here(game);
+  for (let i = here.cr_n - 1; i >= 0; i--) if (here.cr_sp[i] !== LOIKA_KIND) game_cr_remove_at(game, game.cell, i);
+  ctx.redraw();
+}
+
 // The map's own strike and the skulls of a weather still: the warned strike (none unless `aimed` names a cell) and the cells that hold one.
 function map_strike_tool(strike, still) {
   strike_ms_clear(strike);
@@ -233,6 +243,7 @@ function test_tools(ctx) {
     age: (ms) => { fx_age(ms); ctx.redraw(); },   // what is showing is made ms older
     emit: (kind, first, second, k, count) => emit_tool(ctx, { kind, first, second }, k, count),
     stand: (list) => stand_tool(ctx, list),
+    alone: () => alone_tool(ctx),
     weather: (weather) => weather_tool(ctx, weather),
     bury: (x, y) => bury_tool(ctx, x, y),
     dark: () => dark_tool(ctx),

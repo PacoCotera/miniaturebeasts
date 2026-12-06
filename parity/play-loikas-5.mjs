@@ -1,7 +1,8 @@
 // The played test of step 5, in headless Chromium: loads the page (a local folder, or a URL with --url), sets out into the place the replay is in, and checks what the page holds against a replay recorded on the reference
 // (record-ref-5.mjs): at arrival every wild Loika stands where the reference has her at this part of day; then the replay's keys are pressed on the real page (the keyboard, as a player would), and after each the
-// pawn's tile and reason are the reference's, a step into a Loika is refused ("A Loika is there", nothing spent), and each Loika the reference has not moved off her tile is where it has her.
-// The reference's hearing (a Loika that has heard him) is a later step's: the replay is short, a few presses at the start, before any Loika walks.
+// pawn's tile and reason are the reference's, a step into a Loika is refused ("A Loika is there", nothing spent), and every Loika is where the reference has her, hearing, bolts and idle stirs included.
+// The recording was made on a place with only its Loikas and no weather (record-ref-5.mjs fixture), so the page's place is made the same before the first key: the creatures of other kinds taken out
+// and the weather cleared; the dusk card the page raises when the day's light is spent is passed with the check button (the reference has none).
 // usage: node parity/play-loikas-5.mjs <replay.json> [--url <page url>]      PW_DIR names the folder with node_modules/playwright
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
@@ -33,6 +34,7 @@ try {
   await page.waitForSelector('body[data-ready="1"]', { timeout: 30000 });
   const look = () => page.evaluate(() => window.__mbw.look());
   for (let tries = 0; tries < 4 && (await look()).phase !== 2; tries++) await page.keyboard.press(KEY.confirm);
+  await page.evaluate(() => { window.__mbw.weather({}); window.__mbw.alone(); });
   const first = await look();
   let bad = 0;
   const say = (what, want, got) => { bad += 1; console.error(`${what}: reference ${JSON.stringify(want)}; page ${JSON.stringify(got)}`); };
@@ -45,26 +47,21 @@ try {
   }
   let tile = 0;
   let refused = 0;
-  let wild = 0;
-  let walked = 0;   // the press at which a page Loika first leaves the tile the reference holds her on: her hearing and habits are the creature gap (docs/differences.md, Step 1), so the replay is read to there
-  let prev = doc.start.cr;
+  let placed = 0;
   for (let i = 0; i < doc.steps.length; i++) {
     const s = doc.steps[i];
     await page.keyboard.press(KEY[s.key]);
-    const r = await look();
+    let r = await look();
+    while (r.card_up) { await page.keyboard.press(KEY.confirm); r = await look(); }
     const why = s.why === 'open' ? WHY.open : s.why.startsWith('blocked') ? WHY.blocked : WHY[s.why];
     if (r.x === s.x && r.y === s.y && r.why === why && r.spent === s.spent) tile += 1; else say(`press ${i + 1} (${s.key}) tile, reason, light`, [s.x, s.y, s.why, s.spent], [r.x, r.y, r.why, r.spent]);
     if (s.why === 'blocked:cr') { if (r.msg === MSG_BLOCK_LOIKA) refused += 1; else say(`press ${i + 1} the box`, MSG_BLOCK_LOIKA, r.msg); }
-    for (const c of s.cr) {   // a Loika the reference did not move this press is where it has her
-      const b = prev.find((q) => q.id === c.id);
-      if (b.x !== c.x || b.y !== c.y) continue;
+    for (const c of s.cr) {
       const mine = at(r.cr, c.id);
-      if (mine && mine[1] === c.x && mine[2] === c.y) wild += 1; else if (!walked) walked = i + 1;
+      if (mine && mine[1] === c.x && mine[2] === c.y) placed += 1; else say(`press ${i + 1} where ${c.id} stands`, [c.x, c.y], mine || null);
     }
-    prev = s.cr;
-    if (walked) break;
   }
-  console.log(`${replay_path}: read to press ${walked || doc.steps.length} of ${doc.steps.length} (a Loika walks off her tile there); arrival ${arrival} of ${doc.start.cr.length} Loikas where the reference has her; ${tile} presses with the reference's tile, reason and light; `
-    + `${refused} refusals by a Loika with "A Loika is there"; ${wild} Loika positions held as the reference has them; page errors ${JSON.stringify(errors)}`);
+  console.log(`${replay_path}: read to press ${doc.steps.length} of ${doc.steps.length}; arrival ${arrival} of ${doc.start.cr.length} Loikas where the reference has her; ${tile} presses with the reference's tile, reason and light; `
+    + `${refused} refusals by a Loika with "A Loika is there"; ${placed} Loika positions after a press as the reference has them; page errors ${JSON.stringify(errors)}`);
   process.exitCode = bad === 0 && errors.length === 0 ? 0 : 1;
 } finally { await browser.close(); if (server) server.close(); }
