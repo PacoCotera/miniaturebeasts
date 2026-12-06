@@ -34,15 +34,20 @@ function in_sight(game, x, y) {
   return limit === 0 || squared(x, y, game.x, game.y) <= limit ? 1 : 0;
 }
 
+// Has the Loika i heard him: her ears are up or more, or his stay within 2 tiles has begun to count against her. Any other kind never has.
+function heard_him(place, i) {
+  return place.cr_ease[i] >= EASE_UP || place.cr_crowd[i] > 0 ? 1 : 0;
+}
+
 // May creature i take the small step at all: it is idle, no visitor is drawn to it, it is not settling, he did not wait, it is in his view
-// and in his sight, and a Loika has not heard him (ears up or more) and his stay does not count against her.
+// and in his sight, and a Loika has not heard him.
 function may_stir(game, i, world) {
   const place = game_here(game);
   if (world.waiting === 1 || place.cr_hide[i] !== 0 || place.cr_st[i] !== ST_IDLE || place.cr_visit_id[i] !== NO_VISITOR) return 0;
   if (settle_begun(game, i) === 1) return 0;
   if (Math.abs(place.cr_x[i] - game.x) > WINDOW_X || Math.abs(place.cr_y[i] - game.y) > WINDOW_Y) return 0;
   if (in_sight(game, place.cr_x[i], place.cr_y[i]) === 0) return 0;
-  return place.cr_ease[i] >= EASE_UP || place.cr_crowd[i] > 0 ? 0 : 1;
+  return 1 - heard_him(place, i);
 }
 
 // The tile it keeps within one tile of: the one it kept, while it is still within one tile of it, else the tile it stands on now.

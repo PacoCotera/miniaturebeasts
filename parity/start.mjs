@@ -9,7 +9,7 @@ import { creatures_load, creatures_ranks, manifest_load, CREATURES_OK } from '..
 import { realm_json_bytes, manifest_json_bytes } from '../tools/seed-pack.mjs';
 import { realm_load, REALM_OK } from '../src/store/realm.mjs';
 import { world_new, world_add } from '../src/state/world.mjs';
-import { game_new, game_set_pos, game_set_facing, game_light_spend } from '../src/state/game.mjs';
+import { game_new, game_set_cell, game_set_pos, game_set_facing, game_light_spend } from '../src/state/game.mjs';
 import { trip_set_seed } from '../src/state/bay.mjs';
 import { weather_clear } from '../src/state/weather.mjs';
 import { walk_arrive } from '../src/rules/walk.mjs';
@@ -104,8 +104,9 @@ export function start_no_weather(g) {
   weather_clear(g.weather);
 }
 
-// Where the replay's walk begins in the place: the tile, the way he faces and the light already spent (a replay of a step before the day has none), then the arrival.
+// Where the replay's walk begins in the place: the cell it is of (the wind a Loika hears him by is the cell's), the tile, the way he faces and the light already spent (a replay of a step before the day has none), then the arrival.
 export function start_walk(g, doc, lv) {
+  if (doc.cell !== undefined) game_set_cell(g, doc.cell, g.slot);
   game_set_pos(g, doc.start.x, doc.start.y);
   if (doc.start.dir !== undefined && DIRS[doc.start.dir] !== undefined) game_set_facing(g, DIRS[doc.start.dir]);
   if (doc.start.spent !== undefined) game_light_spend(g, doc.start.spent);

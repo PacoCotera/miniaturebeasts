@@ -261,7 +261,7 @@ test('in one action she hears him before her habit starts, and her bolt ends aft
 
 test('the habit holds her action in creatures_tick: she does not walk her routine while it plays', () => {
   const s = scene(500, RT_DUSK);
-  s.lv.cw = { seed: 1, sites: null, field_n: 0, field_key: new Int16Array(40), field: [], shut: new Uint8Array(256), scratch: new Int16Array(256), loika_n: 0, loika_id: new Int16Array(12) };
+  s.lv.cw = { seed: 1, sites: sites_new(), field_n: 0, field_key: new Int16Array(40), field: [], shut: new Uint8Array(256), scratch: new Int16Array(256), loika_n: 0, loika_id: new Int16Array(12) };
   game_cr_hab_start(s.g, s.i, HAB_SLEEP, 0, 4);
   game_here(s.g).cr_x[s.i] = 6;
   game_notes_reset(s.g);
