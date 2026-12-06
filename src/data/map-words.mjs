@@ -50,6 +50,11 @@ export const WORD_CARD_LANDMARK_TOLD = '? · told by the Station';
 export const WORD_CARD_GATE_TO = 'Gate · to ';                  // before the place beyond
 export const WORD_CARD_GATE_UNKNOWN = 'Gate · where to, not known';
 export const WORD_CARD_TRAIL = 'Trail · the way you walked';
+// The two lines of names (the editor, bus edf8ca 2026-12-06): the Loikas that keep in the place, the kinds seen in it. The names run on after
+// the words, joined with ', '; names that run past the line's room are cut at the last that fits and end with the count left out.
+export const WORD_CARD_KEEPS = 'Keeps here · ';
+export const WORD_CARD_KINDS = 'Kinds seen · ';
+export const WORD_CARD_MORE = ' +';                              // before the count of the names left out
 
 // The finder's line for a named Loika (docs/map.md): "Mallow · seen today · 2 places north", with
 // the way in the words the goal band uses (data/words.mjs WORD_WAY).

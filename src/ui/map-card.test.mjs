@@ -8,9 +8,12 @@ import { mapfile_new, mapfile_load } from '../store/mapfile.mjs';
 import { MAPFILE_CELLS, MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
 import { MAPCARD_LINES } from '../data/map.mjs';
 import {
-  game_new, game_set_entered, game_cell_lift, game_tracks_put, game_fruit_known_put, game_trod_put, game_set_cell, game_set_target_who,
+  game_new, game_set_entered, game_cell_lift, game_tracks_put, game_kinds_put, game_fruit_known_put, game_trod_put, game_set_cell, game_set_target_who,
 } from '../state/game.mjs';
-import { her_seen_put } from '../state/her.mjs';
+import { her_seen_put, her_keep_put, her_keep_place } from '../state/her.mjs';
+import { HINT_GROVE, HINT_REED, HINT_SHORE } from '../data/diet.mjs';
+import { SP_N } from '../data/species.mjs';
+import { WORD_SPECIES } from '../data/species-words.mjs';
 import { podw_put } from '../state/hold.mjs';
 import { stones_new } from '../state/stones.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
@@ -148,6 +151,60 @@ test('a pod, fruit (one, then more), tracks, a gate and the trail, in that order
   ]);
   game_fruit_known_put(game, FLAG, 12);
   assert.equal(card(game, FLAG)[2], '12 fruit · seen, not taken');
+});
+
+test('no kinds seen and no Loika that keeps here: no line for either', () => {
+  const game = game_new_on(3);
+  game_set_entered(game, FLAG);
+  assert.deepEqual(card(game, FLAG), ['Meadow · seen today']);
+});
+
+test('the kinds seen and the Loikas that keep here: their names joined, a haunt of another place or a bed not counted', () => {
+  const game = game_new_on(3);
+  game_set_entered(game, FLAG);
+  game_kinds_put(game, FLAG, 3);
+  game_kinds_put(game, FLAG, 1);
+  game.night.name_no[87] = 34;
+  game.night.name_no[88] = 7;
+  game.night.name_no[89] = 2;
+  her_keep_put(game.her, 87, 1, 0, HINT_GROVE);
+  her_keep_place(game.her, 87, FLAG);
+  her_keep_put(game.her, 88, 2, 0, HINT_REED);
+  her_keep_put(game.her, 88, 4, 0, HINT_SHORE);
+  her_keep_place(game.her, 88, FLAG);
+  her_keep_put(game.her, 89, 2, 0, HINT_REED);
+  her_keep_place(game.her, 89, FLAG + 1);
+  assert.deepEqual(card(game, FLAG), ['Meadow · seen today', 'Keeps here · Mallow, Heron', 'Kinds seen · Tuikis, Hiljan']);
+});
+
+test('names that run past the line\'s room are cut at the last that fits and end with the count left out', () => {
+  const game = game_new_on(3);
+  game_set_entered(game, FLAG);
+  for (let sp = 1; sp < SP_N; sp++) game_kinds_put(game, FLAG, sp);
+  const line = card(game, FLAG)[1];
+  assert.match(line, /^Kinds seen · Tuikis, Untuva, .* \+\d+$/);
+  assert.equal(type_w(type_clean(line), 0) <= MSG_ROOM, true);
+  const left = Number(line.slice(line.lastIndexOf('+') + 1));
+  const shown = line.slice('Kinds seen · '.length, line.lastIndexOf(' +')).split(', ').length;
+  assert.equal(shown + left, SP_N - 1, 'every name is either shown or counted');
+  const next = line.slice(0, line.lastIndexOf(' +')) + ', ' + WORD_SPECIES[shown + 1] + ' +' + (left - 1);
+  assert.equal(type_w(type_clean(next), 0) > MSG_ROOM, true, 'one name more would not fit');
+});
+
+test('a place with more than three lines: the card shows the first three, the place\'s own, who is here and the pod before who keeps here', () => {
+  const game = game_new_on(3);
+  game_set_entered(game, FLAG);
+  game_kinds_put(game, FLAG, 1);
+  game_fruit_known_put(game, FLAG, 1);
+  podw_put(game.place[FLAG].pod, 2, 3, 0, 0);
+  lift(game, FLAG, 2, 3);
+  game.night.name_no[87] = 34;
+  her_keep_put(game.her, 87, 1, 0, HINT_GROVE);
+  her_keep_place(game.her, 87, FLAG);
+  assert.deepEqual(card(game, FLAG), [
+    'Meadow · seen today', 'Pod · found, not taken', 'Fruit · seen, not taken', 'Keeps here · Mallow', 'Kinds seen · Tuikis',
+  ]);
+  assert.deepEqual(card(game, FLAG, loaded, MAPCARD_LINES), ['Meadow · seen today', 'Pod · found, not taken', 'Fruit · seen, not taken']);
 });
 
 test('a gate leads to the place beyond when that place is seen', () => {

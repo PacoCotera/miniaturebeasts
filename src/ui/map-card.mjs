@@ -1,6 +1,6 @@
 // The card under the menu's map (docs/map.md): what he knows of the place under the cursor, in the editor's words (data/map-words.mjs), one
-// line each, in this order: the place, the way to it when it is the target, a landmark, who was seen, a pod, fruit, tracks, the gates, the
-// trail. It asks only what the marks ask (state/map-known.mjs), so a card and a mark cannot disagree. Pure: the game and the page's files
+// line each, in this order: the place, the way to it when it is the target, a landmark, who was seen, a pod, fruit, the Loikas that keep there,
+// the kinds seen, tracks, the gates, the trail. It asks only what the marks ask (state/map-known.mjs), so a card and a mark cannot disagree. Pure: the game and the page's files
 // in, an array of lines out; the box that says them is ui/screen.mjs's.
 // Not said, for want of what the game keeps: a creature seen by kind (a sighting is kept for a Loika by her id only), so no "{Kind} · seen"
 // and no "Creature · seen" line.
@@ -8,8 +8,11 @@ import {
   WORD_CARD_SEEN_TODAY, WORD_CARD_SEEN_BEFORE, WORD_CARD_SURVEYED, WORD_CARD_NOT_KNOWN, WORD_CARD_WHO_TODAY, WORD_CARD_TRACKS,
   WORD_CARD_POD, WORD_CARD_FRUIT_ONE, WORD_CARD_FRUIT_MORE, WORD_CARD_LANDMARK, WORD_CARD_LANDMARK_NO_NAME, WORD_CARD_LANDMARK_TOLD,
   WORD_CARD_GATE_TO, WORD_CARD_GATE_UNKNOWN, WORD_CARD_TRAIL, WORD_WAY_CROSSING, WORD_WAY_CROSSINGS, WORD_WAY_LIGHT, WORD_WAY_THEN_FLAG,
-  WORD_WAY_TO_FLAG, WORD_WAY_NONE,WORD_FIND_PLACE, WORD_FIND_PLACES, WORD_FIND_HERE,
+  WORD_WAY_TO_FLAG, WORD_WAY_NONE,WORD_FIND_PLACE, WORD_FIND_PLACES, WORD_FIND_HERE, WORD_CARD_KEEPS, WORD_CARD_KINDS, WORD_CARD_MORE,
 } from '../data/map-words.mjs';
+import { WORD_SPECIES } from '../data/species-words.mjs';
+import { SP_N } from '../data/species.mjs';
+import { DAY_PART_N } from '../data/day.mjs';
 import { COST_MAP_STEP } from '../data/day.mjs';
 import { map_way_crossings, map_beyond } from '../state/map-way.mjs';
 import { WORD_LAND_NAME, WORD_WAY } from '../data/words.mjs';
@@ -21,6 +24,7 @@ import { loika_name } from '../data/loika-names.mjs';
 import {
   known_place_seen, known_place_today, known_place_trodden, known_has_landmark, known_landmark_found, known_landmark_name,
   known_gate_learned, known_pod, known_fruit, known_tracks_shown, known_sighting_today,
+  known_keeps, known_kinds,
 } from '../state/map-known.mjs';
 import { text_cap, MID } from './text.mjs';
 import { type_clean, type_w, MSG_ROOM } from './type.mjs';
@@ -88,6 +92,39 @@ function pod_line(game, cell) {
   return '';
 }
 
+// A line of names after `words`, joined with ', ': the whole of them when it fits its room, else cut at the last name that does and ended with
+// the count left out, "Kinds seen · Tuikis, Hiljan +3". '' for no names. One name that alone overruns its room still stands.
+function names_line(words, names) {
+  if (names.length === 0) return '';
+  for (let shown = names.length; shown > 1; shown--) {
+    const left = names.length - shown;
+    const line = words + names.slice(0, shown).join(', ') + (left > 0 ? WORD_CARD_MORE + left : '');
+    if (type_w(type_clean(line), 0) <= MSG_ROOM) return line;
+  }
+  return words + names[0] + (names.length > 1 ? WORD_CARD_MORE + (names.length - 1) : '');
+}
+
+// The Loikas whose haunts lie in the place at `cell`, by id, named as her page names her.
+function keeps_line(game, cell) {
+  const names = [];
+  for (let id = 0; id < ID_MAX; id++) {
+    for (let part = 0; part < DAY_PART_N; part++) {
+      if (known_keeps(game, cell, id * DAY_PART_N + part) === 0) continue;
+      names.push(loika_name(game.night.name_no, id));
+      break;
+    }
+  }
+  return names_line(WORD_CARD_KEEPS, names);
+}
+
+// The kinds seen in the place at `cell`, in the kinds' order, as the game names them.
+function kinds_line(game, cell) {
+  const names = [];
+  const kinds = known_kinds(game, cell);
+  for (let sp = 0; sp < SP_N; sp++) if (((kinds >>> sp) & 1) === 1) names.push(WORD_SPECIES[sp]);
+  return names_line(WORD_CARD_KINDS, names);
+}
+
 // The line of the gate on side `side` of the place at `cell`, '' where no gate is learned.
 function gate_line(loaded, game, cell, side) {
   const sides = game.world === null ? null : game.world.stones.sides;
@@ -140,6 +177,8 @@ function place_lines(loaded, game, cell, put, skip) {
   for (const id of who) if (id !== skip) put(who_line(game, id));
   put(pod_line(game, cell));
   put(fruit_line(game, cell));
+  put(keeps_line(game, cell));
+  put(kinds_line(game, cell));
   if (known_tracks_shown(game, cell) === 1) put(WORD_CARD_TRACKS);
   for (let side = 0; side < SIDES; side++) put(gate_line(loaded, game, cell, side));
   if (known_place_trodden(game, cell) === 1) put(WORD_CARD_TRAIL);
