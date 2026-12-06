@@ -154,3 +154,18 @@ test('none in sight: the place\'s own forms', () => {
   st.phase = PHASE_PLACE;
   assert.equal(lines_middle(st, 'meadow')[0], 'meadow · nothing in sight to take');
 });
+
+test('a sleeper at her bed adds her sleep card: with the stage word unless she lies curled, then alone', () => {
+  const st = sight(1);
+  st.wl.ear = EASE_UP;
+  st.wl.hear = 1;
+  st.wl.card = 0;   // her coat is still to learn
+  const asleep = 'asleep, curled up · still to learn: her coat';
+  const hud = lines_middle({ ...st, wl: { ...st.wl, hud: 1, curled: 1 } }, 'meadow');
+  assert.deepEqual(hud.slice(0, 2), ['Bracken · ' + asleep, 'Bracken · ' + asleep]);
+  const stirred = lines_middle({ ...st, wl: { ...st.wl, hud: 1, curled: 0 } }, 'meadow');
+  assert.equal(stirred[0], 'Bracken · ears up · ' + asleep);
+  assert.equal(stirred[1], 'Bracken · ' + asleep);
+  const plain = lines_middle({ ...st, wl: { ...st.wl, hud: 1, card: -1 } }, 'meadow');
+  assert.ok(!plain.some((form) => form.includes('still to learn')));
+});

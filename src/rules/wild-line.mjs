@@ -3,7 +3,7 @@
 // in front would be heard creeping and walking, how long she lets him stay, and, when she stands in front of him, the codes of the diet
 // and haunt words. ui/lines-wild.mjs makes the words from them. Reads the game and the place; writes only the record it is handed.
 import { EASE_UP, EASE_GONE, EASE_WORD_ASLEEP, EASE_WORD_FED, GAIT_CREEP, GAIT_WALK } from '../data/ease.mjs';
-import { HAB_SLEEP } from '../data/habit.mjs';
+import { HAB_SLEEP, WANT_KNOWN } from '../data/habit.mjs';
 import { DIET_UNKNOWN, HINT_NONE, TAG_NONE, TAG_DATA, TAG_FULL } from '../data/diet.mjs';
 import { ST_HIDDEN, MOMENT_ACT_SETTLE } from '../data/creatures.mjs';
 import { SP_FLAGS, SP_SETTLE, SPF_EATS, SETTLE_NONE } from '../data/species.mjs';
@@ -15,7 +15,7 @@ import { dock_known_has } from '../state/dock.mjs';
 import { night_fed_of } from '../state/night.mjs';
 import { level_walks } from '../state/level.mjs';
 import { ease_env_fill, ease_heard, ease_part, ease_stay_left, ease_ear_new, ease_ear_of } from './ease.mjs';
-import { habit_asleep } from './habit.mjs';
+import { habit_asleep, habit_want } from './habit.mjs';
 import { creatures_rt_part } from './creatures.mjs';
 import { creature_of } from './night.mjs';
 import { front_new, front_at, FRONT_NONE } from './front.mjs';
@@ -32,6 +32,7 @@ const EAR = ease_ear_new();   // the one who hears: hear_fill
 export function wild_line_new() {
   return {
     hud: 1, faced: 0, kind: 0, ear: 0, hear: 0, hear_c: 0, hear_w: 0, stay: -1,
+    card: -1, curled: 0,   // card: what a sleeper's card still asks (a data/habit.mjs WANT_ code), -1 when she is not one or knows all
     cf: 0, cf_tag: TAG_NONE,   // cf: 1 while a creature that is not the named one stands in front (diet_* are its kind's words)
     diet_short: DIET_UNKNOWN, diet_long: DIET_UNKNOWN, hint: HINT_NONE,
   };
@@ -45,6 +46,18 @@ function ear_word(game, pl, i) {
   if (ease > 0) return ease;
   if (habit_asleep(game, i, creatures_rt_part(game.spent, 1), 0) === 1 || pl.cr_hab[i] === HAB_SLEEP) return EASE_WORD_ASLEEP;
   return night_fed_of(game.night, pl.cr_id[i]) === 1 ? EASE_WORD_FED : ease;
+}
+
+// A sleeper at her bed adds her sleep card's line to the forms (the reference's habCardNext for a sleeper, :2111: only the sleep card,
+// and only while something is still to learn). `curled` is the reference's curledNow: she lies curled with her ease 0, so the forms leave her
+// stage word out and the card line says she sleeps. A Loika who is not a sleeper adds none: the shake and calm cards are not built here.
+function card_fill(out, game, pl, i) {
+  out.card = -1;
+  out.curled = 0;
+  if (habit_asleep(game, i, creatures_rt_part(game.spent, 1), 0) === 0) return;
+  const want = habit_want(game, pl.cr_id[i], HAB_SLEEP);
+  out.card = want < WANT_KNOWN ? want : -1;
+  out.curled = pl.cr_ease[i] < 1 ? 1 : 0;
 }
 
 // The tile whose step the hearing words speak of: the tile in front when he could step onto it (in the place, walkable, nothing on
@@ -115,12 +128,15 @@ export function wild_line_fill(out, game, lv, id) {
   out.hear = 0;
   out.stay = -1;
   out.hint = HINT_NONE;
+  out.card = -1;
+  out.curled = 0;
   out.cf = 0;
   if (i >= 0) {
     const pl = game_here(game);
     out.ear = ear_word(game, pl, i);
     out.faced = pl.cr_x[i] === game.x + DIR_DX[game.facing] && pl.cr_y[i] === game.y + DIR_DY[game.facing] ? 1 : 0;
     hear_fill(out, game, lv, i);
+    card_fill(out, game, pl, i);
     if (out.faced === 1) faced_fill(out, game, lv, i);
   }
   if (out.faced === 0) creature_front_fill(out, game);

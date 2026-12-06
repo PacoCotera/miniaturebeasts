@@ -7,6 +7,7 @@ import { WORD_DIET, WORD_HINT, WORD_ACT_TAG } from '../data/diet-words.mjs';
 import { DIET_UNKNOWN } from '../data/diet.mjs';
 import { WORD_SPECIES } from '../data/species-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
+import { habit_card_asleep } from './habit-lines.mjs';
 import { MID } from './text.mjs';
 
 // The parts that are not empty, joined by the middle dot.
@@ -22,9 +23,18 @@ export function lines_wild(st) {
 
 // With the top bar's art drawn (the reference's HUD.ok, the game as played) the carry ring says whether a step would be heard, so the
 // line leaves the hearing words out: her stage word and the stay.
-function stay_forms(who, es, stay) {
+function stay_forms(who, es, stay, card) {
   const forms = stay === '' ? [] : [joined([who, es, stay]), joined([who, stay])];
-  return forms.concat([joined([who, es]), es, who]);
+  return forms.concat(card, [joined([who, es]), es, who]);
+}
+
+// A sleeper's card line, with her stage word unless she lies curled (the card says she sleeps), then alone (the reference's
+// `cd ? [j(who, cde, cd), j(who, cd)] : []`).
+function card_forms(st, who, es) {
+  const wild = st.wl;
+  if (wild.card < 0) return [];
+  const card = habit_card_asleep(wild.card);
+  return [joined([who, wild.curled === 1 ? '' : es, card]), joined([who, card])];
 }
 
 // Her stage word and what she would hear of the step in front, under `who`. Without the art (the replays' reference was recorded so,
@@ -35,10 +45,11 @@ function ease_forms(st, who) {
   const es = WORD_EASE_STAGE[wild.ear];
   if (wild.hear === 0) return [joined([who, es]), es, who];
   const stay = wild.stay < 0 ? '' : WORD_STAY + wild.stay;
-  if (wild.hud === 1) return stay_forms(who, es, stay);
+  const card = card_forms(st, who, es);
+  if (wild.hud === 1) return stay_forms(who, es, stay, card);
   const creep = WORD_HEAR_CREEP[wild.hear_c];
   const full = creep + MID + WORD_HEAR_WALK[wild.hear_w];
-  const forms = [joined([who, es, full, stay]), joined([who, full, stay]), joined([who, full]), joined([who, creep, stay])];
+  const forms = [joined([who, es, full, stay]), joined([who, full, stay]), joined([who, full])].concat(card, [joined([who, creep, stay])]);
   forms.push(joined([who, creep]), creep, joined([who, es]));
   if (stay !== '') forms.push(joined([who, stay]));
   forms.push(es, who);

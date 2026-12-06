@@ -23,6 +23,11 @@ export function habit_card(want, hab) {
   return WORD_NAME[hab] + WORD_CARD_JOIN + WORD_CARD_STILL + WORD_WANT[hab][want];
 }
 
+// A sleeper's card (the reference's habCard with its asleep name): "asleep, curled up · still to learn: her coat".
+export function habit_card_asleep(want) {
+  return WORD_NOTE_ASLEEP + WORD_CARD_JOIN + WORD_CARD_STILL + WORD_WANT_SLEEP[want];
+}
+
 // The tell and a beat of the habit in the status record's msg_b (data/habit.mjs HAB_*).
 export function habit_tell_line(st) {
   return WORD_TELL[st.msg_b] + WORD_CARD_JOIN + habit_card(st.msg_a, st.msg_b);
