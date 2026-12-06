@@ -184,10 +184,10 @@ test('the target\'s card says the way: its crossings and light, then what the fl
   for (const cell of [FLAG, FLAG + 1, FLAG + 2]) game_set_entered(game, cell);
   world_hold(game, [FLAG, FLAG + 1, FLAG + 2, FLAG + 3]);
   game.target = FLAG + 3;
-  assert.deepEqual(card(game, FLAG + 3), ['Surveyed · not seen yet', '3 crossings · 30 light · then the flag 30']);
+  assert.deepEqual(card(game, FLAG + 3), ['Surveyed · not seen yet', '3 crossings · 30 light · then 30 light to the flag']);
   assert.deepEqual(card(game, FLAG + 2), ['Meadow · seen today'], 'only the target\'s card has the way');
   game.target = FLAG + 1;
-  assert.equal(card(game, FLAG + 1)[1], '1 crossing · 10 light · then the flag 10');
+  assert.equal(card(game, FLAG + 1)[1], '1 crossing · 10 light · then 10 light to the flag');
   game.start_cell = FLAG + 1;
   assert.equal(card(game, FLAG + 1)[1], '1 crossing · 10 light', 'the flag is the target: nothing after it');
 });

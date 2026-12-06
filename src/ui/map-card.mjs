@@ -7,7 +7,7 @@
 import {
   WORD_CARD_SEEN_TODAY, WORD_CARD_SEEN_BEFORE, WORD_CARD_SURVEYED, WORD_CARD_NOT_KNOWN, WORD_CARD_WHO_TODAY, WORD_CARD_TRACKS,
   WORD_CARD_POD, WORD_CARD_FRUIT_ONE, WORD_CARD_FRUIT_MORE, WORD_CARD_LANDMARK, WORD_CARD_LANDMARK_NO_NAME, WORD_CARD_LANDMARK_TOLD,
-  WORD_CARD_GATE_TO, WORD_CARD_GATE_UNKNOWN, WORD_CARD_TRAIL, WORD_WAY_CROSSING, WORD_WAY_CROSSINGS, WORD_WAY_LIGHT, WORD_WAY_THEN_FLAG,
+  WORD_CARD_GATE_TO, WORD_CARD_GATE_UNKNOWN, WORD_CARD_TRAIL, WORD_WAY_CROSSING, WORD_WAY_CROSSINGS, WORD_WAY_LIGHT, WORD_WAY_THEN_FLAG, WORD_WAY_TO_FLAG,
   WORD_WAY_NONE, WORD_FIND_PLACE, WORD_FIND_PLACES, WORD_FIND_HERE,
 } from '../data/map-words.mjs';
 import { COST_MAP_STEP } from '../data/day.mjs';
@@ -104,7 +104,7 @@ function way_line(game, cell) {
   if (crossings < 0) return WORD_WAY_NONE;
   const price = crossings + (crossings === 1 ? WORD_WAY_CROSSING : WORD_WAY_CROSSINGS) + MID + crossings * COST_MAP_STEP + WORD_WAY_LIGHT;
   const home = map_way_crossings(game, cell, game.start_cell);
-  const full = home > 0 ? price + WORD_WAY_THEN_FLAG + home * COST_MAP_STEP : price;
+  const full = home > 0 ? price + WORD_WAY_THEN_FLAG + home * COST_MAP_STEP + WORD_WAY_TO_FLAG : price;
   return type_w(type_clean(full), 0) > MSG_ROOM ? price : full;
 }
 
