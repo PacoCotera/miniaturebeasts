@@ -3,12 +3,12 @@
   "long_lines": 205,
   "params_over_5": 213,
   "comment_stale_names": 26,
-  "comment_wrap_stumps": 548,
-  "history_not_yet": 5,
-  "history_step_tags": 35,
-  "history_job_names": 4,
-  "history_kept_for": 4,
-  "history_later_step": 5,
+  "comment_wrap_stumps": 0,
+  "history_not_yet": 0,
+  "history_step_tags": 0,
+  "history_job_names": 0,
+  "history_kept_for": 0,
+  "history_later_step": 0,
   "one_letter_names": {
    "convert": 0,
    "data": 17,
@@ -69,17 +69,17 @@
   "long_lines": 1,
   "params_over_5": 19,
   "comment_stale_names": 2,
-  "comment_wrap_stumps": 23,
-  "history_not_yet": 1,
-  "history_step_tags": 6,
-  "history_job_names": 50,
-  "history_kept_for": 1,
+  "comment_wrap_stumps": 0,
+  "history_not_yet": 0,
+  "history_step_tags": 0,
+  "history_job_names": 0,
+  "history_kept_for": 0,
   "history_later_step": 0,
   "one_letter_names": {
    "tools": 5
   },
   "one_letter_fields": {
-   "tools": 258
+   "tools": 257
   },
   "one_letter_exports": {
    "tools": 0
