@@ -9,7 +9,7 @@ import { join } from 'node:path';
 const require = createRequire(import.meta.url);
 const { chromium } = require(join(process.env.PW_DIR || '/home/mb/pw156', 'node_modules/playwright'));
 const out = process.argv[2];
-const url = process.argv[3] || 'https://miniaturebeasts.com/rewrite/';
+const url = process.argv[3] || 'https://miniaturebeasts.com/play/';
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
 const page = await (await browser.newContext({ viewport: { width: 412, height: 915 } })).newPage();

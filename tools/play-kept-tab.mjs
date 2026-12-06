@@ -1,4 +1,4 @@
-// Plays the kept tab and the build line on a served page (the live /rewrite/ or a local one), at the two phone sizes the owner looks at:
+// Plays the kept tab and the build line on a served page (the live /play/ or a local one), at the two phone sizes the owner looks at:
 // opens on the Companion, goes to the Station, reloads and must reopen on the Station; goes back, reloads and must reopen on the Companion.
 //   node tools/play-kept-tab.mjs <folder that holds node_modules/playwright> <page URL> <output folder>
 // Prints the build line and each reopened tab; exits 1 where a tab was not kept. Whole-screen stills go in the output folder.

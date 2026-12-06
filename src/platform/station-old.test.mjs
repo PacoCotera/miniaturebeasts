@@ -20,7 +20,7 @@ import { NO_LOIKA } from '../data/night.mjs';
 const LOIKA_KIND = 0;   // the Loika's number in data/species.mjs: this test names it itself
 
 const HERE = new URL('../../.scratch/refx/prototypes/station/src/state.mjs', import.meta.url).pathname;
-const FALLBACK = '/home/mb/mb/companion-lvgl/.scratch/refx/prototypes/station/src/state.mjs';
+const FALLBACK = '/home/mb/mb/miniaturebeasts-rewrite/.scratch/refx/prototypes/station/src/state.mjs';
 const PIN = process.env.MB_PIN ? process.env.MB_PIN + '/station/src/state.mjs' : existsSync(HERE) ? HERE : FALLBACK;
 const pin = existsSync(PIN) ? await import(PIN) : null;
 if (pin) {   // the species frames, as the Station's own tests load them (the page fetches them)

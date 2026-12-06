@@ -3,7 +3,7 @@
 # usage: bash tools/worktree-ready.sh <worktree>          --undo as the first argument removes the two links (never anything else)
 # Without baked/land the save replays read an older land and "differ" with no rule wrong (rewrite-replay-land-1).
 set -u
-main=/home/mb/mb/companion-lvgl
+main=/home/mb/mb/miniaturebeasts-rewrite
 undo=0
 if [ "${1:-}" = "--undo" ]; then undo=1; shift; fi
 wt="${1:-}"
