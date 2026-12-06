@@ -44,6 +44,7 @@ function conv_realm(sc, rec, save) {
   rec.realm_rev = scan_int(sc, save.realmRev, 0, I32_MAX, 0);
   rec.biome_v = scan_int(sc, save.biomeV, 1, 255, 1);
   rec.shield = scan_int(sc, save.shield, 0, 255, 0);
+  rec.dock_broken = save.shield === 0 ? 1 : 0;   // the reference writes 0 for a break and nothing before the Station's first word
   rec.walk_turn = scan_int(sc, save.walkTurn, -1, I32_MAX, -1);
   rec.probe_seen = scan_int(sc, save.probeSeen, 0, I32_MAX, 0);
   rec.carry_seen = scan_int(sc, save.carrySeen, 0, I32_MAX, 0);

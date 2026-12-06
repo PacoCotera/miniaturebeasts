@@ -7,7 +7,9 @@ import { known_new, case_new, night_new, bay_new } from './record.mjs';
 import { whole_case_new, whole_bay_new } from './record-whole.mjs';
 import { dock_new, pending_new } from './record-dock.mjs';
 
-const REALM_KEPT = ['began', 'turn', 'exp_n', 'tier', 'deep_read', 'total_actions', 'next_id', 'shield', 'probe_seen', 'carry_seen'];
+const REALM_KEPT = [
+  'began', 'turn', 'exp_n', 'tier', 'deep_read', 'total_actions', 'next_id', 'shield', 'dock_broken', 'probe_seen', 'carry_seen',
+];
 const COUNTS_KEPT = ['play_moments', 'play_pages'];
 const SLEEP_KEPT = ['night_sleep', 'night_shake', 'night_calmed','night_hab_rec', 'night_noted'];
 const DARK_KEPT = ['sk_dark', 'sk_dark_pods', 'sk_dark_e', 'sk_dark_d', 'sk_dark_s'];

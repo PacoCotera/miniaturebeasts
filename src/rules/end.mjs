@@ -18,7 +18,7 @@ import {
 } from '../state/hold.mjs';
 import { night_home_set } from '../state/night.mjs';
 import { her_seen_clear } from '../state/her.mjs';
-import { dock_set_shield } from '../state/dock.mjs';
+import { dock_break } from '../state/dock.mjs';
 import { free_around } from './stand.mjs';
 import { idle_way_of } from './idle-way.mjs';
 
@@ -110,7 +110,7 @@ function sleeper_home(game) {
 function break_end(game, branch) {
   if (branch !== END_BREAK) return;
   hold_clear(game.hold);
-  dock_set_shield(game.dock, 0);
+  dock_break(game.dock);
 }
 
 // What the card says: for a dark Probe's End the break's (its waited form when nothing was explored), else the kind the hold gave

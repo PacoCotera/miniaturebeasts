@@ -38,6 +38,7 @@ function realm_new() {
     realm_rev: 0,
     biome_v: 1,
     shield: 0,
+    dock_broken: 0,               // added in format 30: 1 from a break until the cradle mends the Probe
     walk_turn: -1,
     probe_seen: 0,
     carry_seen: 0,                // the Station's carry requests seen

@@ -97,6 +97,7 @@ export function load_dock(rec, game) {
   dock.carry_seen = rec.carry_seen;
   dock.tier = rec.tier >= 1 && rec.tier <= TIER_MAX ? rec.tier : 1;   // the reference plays two tiers
   dock.shield = rec.shield;
+  dock.broken = rec.dock_broken;
   dock.exp_shield = rec.exp_shield;
   dock.exp_smax = rec.exp_smax;
   dock.lead = rec.lead_id;
@@ -151,6 +152,7 @@ export function write_dock(rec, game) {
   rec.carry_seen = dock.carry_seen;
   rec.tier = dock.tier;
   rec.shield = dock.shield;
+  rec.dock_broken = dock.broken;
   rec.exp_shield = dock.exp_shield;
   rec.exp_smax = dock.exp_smax;
   rec.lead_id = dock.lead;

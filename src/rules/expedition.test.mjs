@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { expedition_start, expedition_next, expedition_press, expedition_status, expedition_edge_crosses } from './expedition.mjs';
 import { dock_seat, dock_lift } from './dock.mjs';
 import { weather_set_anchor } from '../state/weather.mjs';
+import { dock_break, dock_set_probe } from '../state/dock.mjs';
+import { DOCK_SAY_BROKEN } from '../data/dock.mjs';
 import { PHASE_SEALED } from '../data/end.mjs';
 import { edge_side_open, edge_landing, edge_refusal_message } from '../state/edge.mjs';
 import { map_in_range } from './map.mjs';
@@ -401,6 +403,20 @@ test('the next expedition\'s cursor stands on the cell the last one ended on, no
   game_set_phase(g, PHASE_SEALED);
   assert.equal(expedition_next(g, w), 1);
   assert.equal(g.cursor, 6);
+});
+
+test('a broken Probe sets out no more: the sealed screen stays and says so, until the cradle mends it', () => {
+  const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);
+  const g = started(w);
+  game_set_phase(g, PHASE_SEALED);
+  dock_break(g.dock);
+  assert.equal(expedition_next(g, w), 0);
+  assert.equal(g.phase, PHASE_SEALED);
+  assert.equal(g.msg_kind, MSG_DOCKED);
+  assert.equal(g.msg_a, DOCK_SAY_BROKEN);
+  dock_set_probe(g.dock, 1, 1, 3);
+  assert.equal(g.dock.broken, 0);
+  assert.equal(expedition_next(g, w), 1);
 });
 
 test('a set-out in the night\'s light after an end of the day lets the night pass first and starts at dawn', () => {

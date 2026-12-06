@@ -28,7 +28,7 @@ import {
 } from './end-lines.mjs';
 import { lines_goal, lines_message } from './lines.mjs';
 import { MSG_NONE } from '../data/codes.mjs';
-import { WORD_LIFT_TO_EXPLORE, WORD_DOCKED_LIFT } from '../data/dock-words.mjs';
+import { WORD_LIFT_TO_EXPLORE, WORD_DOCKED_LIFT, WORD_PROBE_BROKEN } from '../data/dock-words.mjs';
 import { tally_mark, sealed_back, crate_draw, crate_free_draw } from '../render/end.mjs';
 import { screen_root, screen_hide_message, message_show } from './screen.mjs';
 import {
@@ -260,6 +260,8 @@ function sealed_words(game, st) {
     line_show(obj.row, {
       ok: type_clean(WORD_LIFT_TO_EXPLORE), back: type_clean(WORD_MENU), dim: true, forms: [type_clean(WORD_DOCKED_LIFT)],
     });
+  else if (game.dock.broken !== 0)
+    line_show(obj.row, { ok: type_clean(WORD_NEXT), back: type_clean(WORD_MENU), dim: true, forms: [type_clean(WORD_PROBE_BROKEN)] });
   else line_show(obj.row, { ok: type_clean(WORD_NEXT), back: type_clean(WORD_MENU), forms: bay_words === '' ? [] : [bay_words] });
   if (st.msg_kind !== MSG_NONE) message_show(type_clean(lines_message(st, '')), -1, 0);
   else if (game.bay.n > 0) message_show(type_clean(WORD_TEACH_DOCK), -1, 0);

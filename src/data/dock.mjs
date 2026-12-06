@@ -33,3 +33,4 @@ export const TIER_SHIELD = [0, 3, 4];
 export const DOCK_SAY_FIRST = 0;
 export const DOCK_SAY_AGAIN = 1;
 export const DOCK_SAY_START = 2;
+export const DOCK_SAY_BROKEN = 3;   // the next expedition is refused while the Probe is broken

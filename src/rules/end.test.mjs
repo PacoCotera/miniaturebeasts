@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { end_far, end_run } from './end.mjs';
-import { dock_set_shield } from '../state/dock.mjs';
+import { dock_set_probe } from '../state/dock.mjs';
 import { strike_dark_set } from '../state/strike.mjs';
 import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_entered, game_set_exp_in } from '../state/game.mjs';
 import { hold_set_mat, hold_pod_put_her, hold_sample_put } from '../state/hold.mjs';
@@ -168,7 +168,7 @@ test('a dark Probe\'s End is the break: nothing sealed, the hold emptied (sample
   const a = started();
   game_set_exp_in(a.g, 100);
   hold_sample_put(a.g.hold, ITEM_TUFT, 0, 0);
-  dock_set_shield(a.g.dock, 3);
+  dock_set_probe(a.g.dock, 0, 1, 3);
   strike_dark_set(a.g.strike, 1);
   assert.equal(end_branch(a.g), END_BREAK);
   assert.equal(end_seals(a.g), 0);
@@ -177,6 +177,7 @@ test('a dark Probe\'s End is the break: nothing sealed, the hold emptied (sample
   assert.equal(a.g.bay.n, 0);
   assert.equal(a.g.hold.sample_n, 0);
   assert.equal(a.g.dock.shield, 0);
+  assert.equal(a.g.dock.broken, 1);
   assert.equal(a.g.phase, PHASE_SEALED);
   const b = started();   // nothing explored: the same card, the world does not turn
   strike_dark_set(b.g.strike, 1);

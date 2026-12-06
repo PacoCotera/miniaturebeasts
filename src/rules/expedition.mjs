@@ -4,7 +4,7 @@
 import { DIR_UP, DIR_LEFT, DIR_RIGHT, WHY_EDGE } from '../data/walk.mjs';
 import {
   ACT_CALL, ACT_CONFIRM, ACT_REST, EV_REFUSED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, CHECK_SET_OUT, CHECK_LIFT,
-  CHECK_ENTER, MSG_NONE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE, MSG_DOCK_TEACH, MSG_TEACH_GO,
+  CHECK_ENTER, MSG_NONE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE, MSG_DOCK_TEACH, MSG_TEACH_GO, MSG_DOCKED,
   MSG_SET_OUT_DAWN,
 } from '../data/codes.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
@@ -36,6 +36,7 @@ import { moment_clear } from '../state/moment.mjs';
 import { game_cr_storms_clear } from '../state/creature-turn.mjs';
 import { press_action, press_rest_slice } from './press.mjs';
 import { dock_refuses, dock_expedition_out } from './dock.mjs';
+import { DOCK_SAY_BROKEN } from '../data/dock.mjs';
 import { dock_pods_place } from './dock-return.mjs';
 import { status_fill, status_clock, goal_fill } from './status.mjs';
 import { walk_check, walk_arrive, walk_dir_of } from './walk.mjs';
@@ -67,13 +68,18 @@ export function expedition_start(game, world) {
 }
 
 // ✓ on the sealed screen, "Next expedition" (the reference's sealed ✓: the expedition choice): the start map again, its cursor on the cell
-// the last one ended on (the reference's `S.ui.lastPos = ex.pos`; after a night's end that follows a camp, the camp's cell: the band's anchor
-// is the same cell). Setting out from it is refused while docked (dock_refuses), as the reference's startBlock. Returns 1 when the start map
-// is up, 0 when the screen was not the sealed one.
+// the last one ended on (the reference's `S.ui.lastPos = ex.pos`; after a night's end that follows a camp, the camp's cell: the band's
+// anchor is the same cell). Setting out from it is refused while docked (dock_refuses), as the reference's startBlock. Returns 1 when the
+// start map is up, 0 when the screen was not the sealed one or the Probe is broken.
 export function expedition_next(game, world) {
   if (game.phase !== PHASE_SEALED) return 0;
   game_events_clear(game);
   game_msg_clear(game);
+  // a broken Probe sets out no more until the cradle mends it (the reference's startBlock): the screen stays and says why
+  if (game.dock.broken !== 0) {
+    game_set_msg(game, MSG_DOCKED, DOCK_SAY_BROKEN, 0);
+    return 0;
+  }
   game_set_phase(game, PHASE_START);
   const ended = game.weather.anchor >= 0 ? game.weather.anchor : game.start_cell;
   if (ended >= 0 && world_slot(world, ended) >= 0) game_set_cursor(game, ended);
@@ -117,15 +123,20 @@ function arrive(game, world, entry, dir, along) {
   if (first && game.msg_kind === MSG_NONE) game_set_msg(game, MSG_PLACE_NAMED, 0, 0);
 }
 
+// A set-out in the night's light after an end of the day (a camp): the night passes first and the expedition starts at dawn.
+function night_before_set_out(game) {
+  if (game.trip.camps === 0 || day_part(game.spent) !== PART_NIGHT) return;
+  turn_world_pass(game);
+  game_set_msg(game, MSG_SET_OUT_DAWN, 0, 0);
+}
+
 // The check button on the start map: set out from the cell the cursor is on, if the game holds its place.
 function set_out(game, world) {
   const realm = world.realm;
   const cell = game.cursor;
   const offered = realm_start_index(realm, cell) >= 0 || realm_revealed_start(realm, game.rev, cell) === 1;
   if (!offered || world_slot(world, cell) < 0) { game_set_msg(game, MSG_NOT_ABOARD, 0, 0); return; }
-  // a set-out in the night's light after an end of the day (a camp): the night passes first and the expedition starts at dawn
-  const dawn = game.trip.camps > 0 && day_part(game.spent) === PART_NIGHT;
-  if (dawn) turn_world_pass(game);
+  night_before_set_out(game);
   dock_expedition_out(game);   // the Probe's plates and tier as they stand
   game_set_out(game, cell, TIER_RANGE[game.dock.tier]);   // the range is the tier's (the reference's startExpedition)
   named_fill_start(game, realm);   // the cells the reach names, for a Call's wave next door
@@ -146,7 +157,6 @@ function set_out(game, world) {
   map_reveal_square(game, cell, 1);
   game_map_been(game, cell);
   game_emit(game, EV_SET_OUT, cell, 0);
-  if (dawn) game_set_msg(game, MSG_SET_OUT_DAWN, 0, 0);
 }
 
 // The check button on the reach view: go into the place of the cell he stands in.

@@ -4,6 +4,7 @@ export const WORD_DOCK_SAY = [
   'Field paused while docked · lift to go on · End expedition still works at the start or a lit outpost',
   'Docked · lift to go on',
   'Docked · lift the Companion to explore',
+  'The Probe is broken · docking mends it free',
 ];
 
 // What the Station says when it has taken the crates (the reference's syncStation line): "The Station has them · 2 pods", "· 1 pod", or "·
@@ -17,3 +18,4 @@ export const WORD_STATION_HAS_SUPPLIES = 'the supplies';
 export const WORD_DOCK_CHIP = 'Docked';
 export const WORD_LIFT_TO_EXPLORE = 'Lift to explore';
 export const WORD_DOCKED_LIFT = 'docked · lift to explore';
+export const WORD_PROBE_BROKEN = 'the Probe is broken';   // the sealed screen's middle while the Probe is broken (LINE_MID.probeBroken)
