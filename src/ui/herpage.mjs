@@ -80,18 +80,39 @@ function tabs_build(root) {
   }
 }
 
-// art: { day: [{ dsc }] by part, margin: [dsc] by part (the Log's margin pictures), her: { dsc } } as images; hud: the top bar's pieces ({
-// dsc, w, h }).
-export function herpage_build(art, hud) {
+// The page's ground: one screen-sized ink-coloured box that everything else stands on.
+function root_make() {
   const root = lv.obj_create(screen_root());
-  ui.root = root;
-  ui.art = art;
   lv.obj_set_scrollable(root, 0);
   lv.obj_set_size(root, SCREEN_W, SCREEN_H);
   lv.obj_set_style_bg_color(root, lv.color_hex(COL_INK), 0);
   lv.obj_set_style_bg_opa(root, lv.OPA_COVER, 0);
   lv.obj_set_style_radius(root, 0, 0);
   lv.obj_set_style_border_width(root, 0, 0);
+  return root;
+}
+
+// The pod's dot and word, then the keeps' rule and their rows (each a word, a picture of the part of day and a paw), all parked below
+// the screen until a page is shown.
+function keeps_build(root, art) {
+  ui.dot = panel_make(root, { x: 0, y: SCREEN_H, w: POD_DOT, h: POD_DOT }, COL_CLAY);
+  lv.obj_set_style_radius(ui.dot, POD_DOT >> 1, 0);
+  ui.pod = type_label_make(root, COL_SOIL, TYPE_NORMAL);
+  ui.keeps = type_label_make(root, COL_BARK, TYPE_NORMAL);
+  ui.keep_rule = rect_make(root, { x: 16, y: SCREEN_H, w: 418, h: 1 }, COL_SAND);
+  for (let i = 0; i < DAY_PART_N; i++) {
+    ui.keep_row.push(type_label_make(root, COL_SOIL, TYPE_NORMAL));
+    ui.keep_pic.push(image_make(root, art.margin[0], HER_KEEP_X, SCREEN_H));
+    ui.keep_paw.push(image_make(root, art.paw.dsc, HER_KEEP_PAW_X, SCREEN_H));
+  }
+}
+
+// art: { day: [{ dsc }] by part, margin: [dsc] by part (the Log's margin pictures), her: { dsc } } as images; hud: the top bar's pieces ({
+// dsc, w, h }).
+export function herpage_build(art, hud) {
+  const root = root_make();
+  ui.root = root;
+  ui.art = art;
   bar_build(root, art, hud);
   tabs_build(root);
   panel_make(root, { x: FACE_PAGE_X, y: FACE_PAGE_Y, w: FACE_PAGE_W, h: FACE_PAGE_H }, COL_PAPER);
@@ -103,16 +124,7 @@ export function herpage_build(art, hud) {
   ui.cut = image_make(root, art.her.dsc, HER_CUT_X, HER_CUT_Y);
   for (let i = 0; i < HER_LINES_MAX; i++) ui.text.push(type_label_make(root, COL_BARK, TYPE_NORMAL));
   her_block_build(root);
-  ui.dot = panel_make(root, { x: 0, y: SCREEN_H, w: POD_DOT, h: POD_DOT }, COL_CLAY);
-  lv.obj_set_style_radius(ui.dot, POD_DOT >> 1, 0);
-  ui.pod = type_label_make(root, COL_SOIL, TYPE_NORMAL);
-  ui.keeps = type_label_make(root, COL_BARK, TYPE_NORMAL);
-  ui.keep_rule = rect_make(root, { x: 16, y: SCREEN_H, w: 418, h: 1 }, COL_SAND);
-  for (let i = 0; i < DAY_PART_N; i++) {
-    ui.keep_row.push(type_label_make(root, COL_SOIL, TYPE_NORMAL));
-    ui.keep_pic.push(image_make(root, art.margin[0], HER_KEEP_X, SCREEN_H));
-    ui.keep_paw.push(image_make(root, art.paw.dsc, HER_KEEP_PAW_X, SCREEN_H));
-  }
+  keeps_build(root, art);
   ui.line = bar_make(root, SCREEN_H - LINE_H, LINE_H);
   ui.row = line_make(ui.line);
   herpage_hide();
