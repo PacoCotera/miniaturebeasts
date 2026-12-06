@@ -23,12 +23,14 @@
 // The one place it creates a floor is a folder the file has no entry for yet: that entry is written from today's counts
 // (tools/ on 12-03); every later write only tightens.
 // The limits of check-sizes (60 lines, McCabe 10 by its text count) are not moved here.
+// Row 8, the glossary: every short part of a name (tools/short-words.mjs) is a line of docs/names.md; one not listed fails (below).
 // usage: node tools/check-maint.mjs [--all] [--write-floor]     exit code 1 when the ratchet fails
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { require_rebased } from './rebased-tree.mjs';
 import { FOLDER_ROOTS, source_files, parse_file, units_of, is_function, child_nodes } from './src-parse.mjs';
 import { FOLDERS, total, counts_text, moved_key, fresh_offenders } from './folder-floor.mjs';
+import { names_page, short_parts_of_src, unlisted, unknown_meaning } from './short-words.mjs';
 
 const LENGTH_MAX = 30;
 const COGNITIVE_MAX = 15;
@@ -310,6 +312,15 @@ function report(held, over_mccabe, floor, all) {
   return bad.length === 0 ? 0 : 1;
 }
 
+// Row 8: a short part of a name in src/ outside land/ that docs/names.md does not list fails the gate (floor 0, hard). The parts
+// listed as `meaning unknown` are printed, not gated: they are the names the rename jobs still owe.
+export function glossary_row(found, page_text) {
+  const missing = unlisted(found, page_text);
+  const text = 'glossary: ' + found.size + ' short parts, ' + missing.length + ' not in docs/names.md, ' + unknown_meaning(page_text).length
+    + ' listed with meaning unknown -> ' + (missing.length === 0 ? 'ok' : 'FAILED: ' + missing.join(' '));
+  return { failed: missing.length > 0, text };
+}
+
 function main() {
   const args = process.argv.slice(2);
   const { held, over_mccabe } = read_held();
@@ -317,7 +328,10 @@ function main() {
   if (args.includes('--write-floor')) write_floor(held, floor);
   if (floor === null || FOLDERS.some((folder) => !floor[folder])) { console.log('tools/maint-floor.json has no entry for every folder ('
     + FOLDERS.join(', ') + ') yet (node tools/check-maint.mjs --write-floor)'); process.exit(1); }
-  process.exit(report(held, over_mccabe, floor, args.includes('--all')));
+  const maint_failed = report(held, over_mccabe, floor, args.includes('--all'));
+  const glossary = glossary_row(short_parts_of_src(), readFileSync(names_page, 'utf8'));
+  console.log(glossary.text);
+  process.exit(maint_failed === 0 && !glossary.failed ? 0 : 1);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

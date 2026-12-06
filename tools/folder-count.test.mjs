@@ -12,7 +12,7 @@ import { moved_key, fresh_offenders, total, counts_text } from './folder-floor.m
 const here = new URL('.', import.meta.url).pathname;
 const CHECKS = ['check-sizes.mjs', 'check-sizes-read.mjs', 'check-sizes-params.mjs', 'check-sizes-names.mjs',
   'check-sizes-fields.mjs', 'check-sizes-comments.mjs', 'check-maint.mjs', 'folder-floor.mjs',
-  'src-parse.mjs', 'rebased-tree.mjs'];
+  'src-parse.mjs', 'rebased-tree.mjs', 'short-words.mjs'];
 
 // The made file: one line over 140 characters and a function of 70 lines with two branches (over 60 lines, over 30 code lines,
 // complexity 3). LETTER adds a one-letter name.
@@ -38,6 +38,7 @@ function made_tree(files) {
   mkdirSync(join(root, 'bin'));
   cpSync(join(here, '..', 'vendor', 'acorn'), join(root, 'vendor', 'acorn'), { recursive: true });
   for (const name of CHECKS) cpSync(join(here, name), join(root, 'bin', name));
+  cpSync(join(here, '..', 'docs', 'names.md'), join(root, 'docs', 'names.md'));
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
