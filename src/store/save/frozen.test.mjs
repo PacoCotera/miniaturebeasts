@@ -1,5 +1,5 @@
-// The frozen saves (parity/fixtures/saves/<format>.bin, one for each format the game reads before the one in force: the bytes the code wrote
-// at the commit that made the format, see README.md there) read through codec_read and migrate_up, and compared with the record the same
+// The frozen saves (parity/fixtures/saves/<format>.bin, one for each format the game reads before the one in force: the bytes the code
+// wrote at the commit that made the format, see README.md there) read through codec_read and migrate_up, and compared with the record the same
 // state makes directly in the format in force. A change to the reader, to a writer's layout or to a migration step that breaks an old
 // record's bytes fails here: every other migration test builds its old record in memory with today's code.
 // Run: node --test src/store/save/frozen.test.mjs

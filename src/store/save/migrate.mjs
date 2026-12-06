@@ -329,7 +329,10 @@ function lift_sleep_got(doc, old) {
 
 // The one warned strike of a text older than 13 (sk_ps_on, sk_ps_cell, ...: six scalars, where the record now keeps a list of them), lifted
 // out for the step of 12 to 13. Absent is fine (older than 12); each is a whole number the list it goes into can hold.
-const LIFTED_12 = [['sk_ps_on', 0, 1], ['sk_ps_cell', 0, MAP_CELLS - 1], ['sk_ps_x', 0, 255], ['sk_ps_y', 0, 255], ['sk_ps_at', -(2 ** 31), 2 ** 31 - 1], ['sk_ps_peak', 0, 255]];
+const LIFTED_12 = [
+  ['sk_ps_on', 0, 1], ['sk_ps_cell', 0, MAP_CELLS - 1], ['sk_ps_x', 0, 255], ['sk_ps_y', 0, 255],
+  ['sk_ps_at', -(2 ** 31), 2 ** 31 - 1], ['sk_ps_peak', 0, 255],
+];
 
 function lift_warned_strike(doc, old) {
   let err = SAVE_OK;
@@ -341,22 +344,24 @@ function lift_warned_strike(doc, old) {
   return err;
 }
 
-export function migrate_lift(doc, old) {
-  if (doc.format < 13) {
-    const err = lift_warned_strike(doc, old);
-    if (err !== SAVE_OK) return err;
-  }
-  if (doc.format < 20) {
-    const err = lift_sleep_got(doc, old);
-    if (err !== SAVE_OK) return err;
-  }
-  if (doc.format >= 16) return SAVE_OK;
+function lift_once_flags(doc, old) {
   for (const k of LIFTED_15) { old[k] = doc[k]; delete doc[k]; }
   const errs = [list_err(old.found, FOUND_MAX, is_key), list_err(old.entered, MAP_CELLS, is_cell)];
   for (const value of [old.play_told_fruit, old.exp_no]) {
     errs.push(value === undefined || Number.isInteger(value) ? SAVE_OK : SAVE_ERR_FIELD);
   }
   return errs.find((failure) => failure !== SAVE_OK) || SAVE_OK;
+}
+
+// [the format a text must be older than, what is lifted from such a text]
+const LIFTS = [[13, lift_warned_strike], [16, lift_once_flags], [20, lift_sleep_got]];
+
+export function migrate_lift(doc, old) {
+  for (const [newer, lift] of LIFTS) {
+    const err = doc.format < newer ? lift(doc, old) : SAVE_OK;
+    if (err !== SAVE_OK) return err;
+  }
+  return SAVE_OK;
 }
 
 // Brings a record read from a save of `format` up to the format in force, one step at a time, oldest first (the codec's one call). Each

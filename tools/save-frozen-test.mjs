@@ -10,5 +10,6 @@ for (const format of FROZEN_FORMATS) {
   bad += 1;
   console.log(`format ${format}: ${diff.slice(0, 8).join(' ')}${diff.length > 8 ? ' ...' : ''}`);
 }
-console.log(`frozen saves: ${FROZEN_FORMATS.length - bad} of ${FROZEN_FORMATS.length} read up to the format in force and equal the direct build`);
+const total = FROZEN_FORMATS.length;
+console.log(`frozen saves: ${total - bad} of ${total} read up to the format in force and equal the direct build`);
 process.exit(bad === 0 ? 0 : 1);
