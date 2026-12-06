@@ -185,8 +185,8 @@ function title_show(st) {
 }
 
 // The goal line's band over the view's top: its words after the mark's slot, cut to the room.
-// With the target as the goal the band ends in the arrow of its way (the reference's targetLine): the words give up the arrow's width and
-// its margins.
+// With the target as the goal the band ends in the arrow of its way (the reference's targetLine): the words give up the arrow's
+// width and its margins to it.
 function band_show(st, on) {
   const goal = on && (st.phase === PHASE_PLACE || st.phase === PHASE_MAP) ? type_clean(lines_goal(st)) : '';
   if (goal.length === 0) {

@@ -22,8 +22,8 @@ const HUD_CRATE_ENERGY = 15;
 const HUD_CRATE_DATA = 16;
 const HUD_CRATE_ESSENCE = 17;
 // The goal band's arrow, 9 x 9: for each of the eight compass ways (north first, clockwise) and for "here", a pair of pieces, the way's
-// cream one (the target last seen today, or a place he chose) and its mist one (a Loika last seen on an earlier day). The reference's
-// target-dir files, byte for byte.
+// cream one (the target last seen today, or a place he chose) and its mist one (a Loika last seen on an earlier day). These are the
+// reference's target-dir files, byte for byte.
 export const HUD_DIR_FIRST = 18;
 export const HUD_DIR_HERE = 8;     // the pair of "here", after the eight ways
 export const HUD_DIR_SIZE = 9;
