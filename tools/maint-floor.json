@@ -1,15 +1,14 @@
 {
  "src": {
   "long_units": {
-   "count": 7,
+   "count": 6,
    "offenders": [
     "land/ctx-fields.mjs land_tile_field",
     "land/decor.mjs land_decor_make",
     "land/realm-shape.mjs shape_wind_rain",
     "land/realm-shape.mjs spine_axis",
     "land/region-comp.mjs comps_flood",
-    "land/simplex.mjs single",
-    "ui/herpage.mjs herpage_build"
+    "land/simplex.mjs single"
    ]
   },
   "cognitive": {
@@ -63,7 +62,7 @@
    },
    "platform": {
     "size": 4,
-    "mccabe": 2
+    "mccabe": 3
    },
    "render": {
     "size": 5,
@@ -72,7 +71,7 @@
    "rules": {
     "size": 5,
     "mccabe": 1,
-    "worst_mccabe": 2.1
+    "worst_mccabe": 2
    },
    "state": {
     "size": 4,
