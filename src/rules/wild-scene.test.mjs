@@ -17,8 +17,8 @@ export function scene(w, h) {
 
 // The same for a place made by hand and given its pieces first (place_hand_piece).
 export function scene_of(place) {
-  const w = place.w;
-  const h = place.h;
+  const w = place.width;
+  const h = place.height;
   const lv = level_make(place, Uint8Array.from([0, 1]));
   lv.veilable.fill(1);
   lv.cw = {

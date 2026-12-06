@@ -94,7 +94,7 @@ export function tab_at(x, y) {
 // The part of day a face's top bar names: the clock while a walk runs, else the last entry of the Log's; -1 when there is none.
 export function face_part(game) {
   if (game.phase === PHASE_PLACE || game.phase === PHASE_MAP) return day_part(game.spent);
-  return game.book.n > 0 ? game.book.part[game.book.n - 1] : -1;
+  return game.book.count > 0 ? game.book.part[game.book.count - 1] : -1;
 }
 
 // The part of day's small picture in a top bar: one image object on the bar, its picture changed to the part's. dscs: the six pictures'

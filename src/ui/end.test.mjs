@@ -17,7 +17,7 @@ const log = screens_fixture();
 end_build(hud_pieces);
 cargo_build(hud_pieces, part_pictures);
 const view = new Uint8Array(450 * 600);
-const pods = { pod_one: Array.from({ length: 8 }, () => ({ w: 1, h: 1, pixels: new Uint8Array(1), flip: 0 })) };
+const pods = { pod_one: Array.from({ length: 8 }, () => ({ width: 1, height: 1, pixels: new Uint8Array(1), flip: 0 })) };
 
 test('the tally counts for TALLY_MS and is then done', () => {
   end_tally_open(1000, 0);
@@ -40,7 +40,7 @@ test('with less motion asked for the count stands at its end at once', () => {
 
 test('the tally reads what the game brought home, as far into the count as the clock says', () => {
   const game = game_new();
-  game.bay.n = 1;
+  game.bay.count = 1;
   game.bay.mat[0] = 4;
   const out = [0, 0, 0];
   end_tally_open(0, 0);
@@ -61,11 +61,11 @@ test('the Case opened from End says what End will do when no crate is sealed, an
 
 test('after the dock the sealed card still says the pod; a crate that held none says supplies only', () => {
   const game = game_new();
-  report_set(game.report, { kind: REP_SEALED, n: 1, days: 1, places: 1, tier: 1, data: 0, acts: 0 }, { sealed: -1, pods: 1 });
+  report_set(game.report, { kind: REP_SEALED, number: 1, days: 1, places: 1, tier: 1, data: 0, acts: 0 }, { sealed: -1, pods: 1 });
   let from = log.length;
   sealed_show(view, pods, game, status_new());
   assert.ok(said_since(log, from).includes('Expedition 1 · one pod and supplies'));
-  report_set(game.report, { kind: REP_SEALED, n: 1, days: 1, places: 1, tier: 1, data: 0, acts: 0 }, { sealed: -1, pods: 0 });
+  report_set(game.report, { kind: REP_SEALED, number: 1, days: 1, places: 1, tier: 1, data: 0, acts: 0 }, { sealed: -1, pods: 0 });
   from = log.length;
   sealed_show(view, pods, game, status_new());
   assert.ok(said_since(log, from).includes('Expedition 1 · supplies'));

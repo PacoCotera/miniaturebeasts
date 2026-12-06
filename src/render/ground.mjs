@@ -56,14 +56,14 @@ export function decal_dropped(lv, set, kind, x, y) {
 function decal_in_view(spr, x, y, cam_x, cam_y) {
   const left = x - spr.ax;
   const top = y - spr.ay;
-  return left < cam_x + VIEW_W && top < cam_y + VIEW_H && left + spr.w > cam_x && top + spr.h > cam_y;
+  return left < cam_x + VIEW_W && top < cam_y + VIEW_H && left + spr.width > cam_x && top + spr.height > cam_y;
 }
 
 // Each ground layer's tiles that touch the view, laid half a tile up and left of their grid point. place: a
 // place record (store/place.mjs); set: from tiles_load.
 function tiles_lay(port, place, set) {
-  const pic_w = place.w + 2 * place.apron;
-  const pic_h = place.h + 2 * place.apron;
+  const pic_w = place.width + 2 * place.apron;
+  const pic_h = place.height + 2 * place.apron;
   const cols = pic_w + 1;
   const layer_points = cols * (pic_h + 1);   // a ground layer's grid points: layer `layer` starts at layer * layer_points of place.layer
   const i0 = Math.max(0, Math.floor((port.x - HALF) / TILE));
@@ -100,7 +100,7 @@ export function ground_draw(port, place, lv, set, bare = 0) {
   port.pixels.fill(0);
   tiles_lay(port, place, set);
   if (bare === 0) decals_lay(port, place, lv, set);
-  ground_trim(port, (place.w + 2 * place.apron) * TILE, (place.h + 2 * place.apron) * TILE);
+  ground_trim(port, (place.width + 2 * place.apron) * TILE, (place.height + 2 * place.apron) * TILE);
 }
 
 // A tile at the place's right or lower edge reaches half a tile past it: what lies outside the picture is cleared.

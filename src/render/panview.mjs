@@ -26,9 +26,9 @@ export function pan_offset(out, slide, cam, grid, hero) {
   const { dir, frac } = slide;
   let distance = 0;
   if (dir === DIR_UP) distance = -room(cam.y + (VIEW_H >> 1), VIEW_H - PAN_MARGIN - hero.y);
-  else if (dir === DIR_DOWN) distance = room(grid.h * TILE - (VIEW_H >> 1) - cam.y, hero.y - PAN_MARGIN);
+  else if (dir === DIR_DOWN) distance = room(grid.height * TILE - (VIEW_H >> 1) - cam.y, hero.y - PAN_MARGIN);
   else if (dir === DIR_LEFT) distance = -room(cam.x + (VIEW_W >> 1), VIEW_W - PAN_MARGIN - hero.x);
-  else distance = room(grid.w * TILE - (VIEW_W >> 1) - cam.x, hero.x - PAN_MARGIN);
+  else distance = room(grid.width * TILE - (VIEW_W >> 1) - cam.x, hero.x - PAN_MARGIN);
   const moved = Math.floor((distance * frac + (PAN_ONE >> 1)) / PAN_ONE);
   out.x = dir === DIR_UP || dir === DIR_DOWN ? 0 : moved;
   out.y = dir === DIR_UP || dir === DIR_DOWN ? moved : 0;
@@ -61,12 +61,12 @@ function put(out, src, corner, world, inside) {
 // in out outside the place's picture.
 function next_draw(out, frame, neighbour, step) {
   const { world, set, sc, at, places, tiles, held } = frame;
-  const tx = step[0] * tiles.w;
-  const ty = step[1] * tiles.h;
+  const tx = step[0] * tiles.width;
+  const ty = step[1] * tiles.height;
   const cx = at.x - tx * TILE;
   const cy = at.y - ty * TILE;
-  const pic_w = (places[neighbour].w + 2 * places[neighbour].apron) * TILE;
-  const pic_h = (places[neighbour].h + 2 * places[neighbour].apron) * TILE;
+  const pic_w = (places[neighbour].width + 2 * places[neighbour].apron) * TILE;
+  const pic_h = (places[neighbour].height + 2 * places[neighbour].apron) * TILE;
   if (cx >= pic_w || cx + VIEW_W <= 0 || cy >= pic_h || cy + VIEW_H <= 0) return;
   world_fill(scratch, places[neighbour], set);
   // the neighbour's own lists in force drop its decor
@@ -79,8 +79,8 @@ function next_draw(out, frame, neighbour, step) {
 // scene (render/world.mjs); loaded holds the tile set, the art, the baked places by slot and the realm; held the held world.
 export function panview_draw(out, slid, loaded, sc, held) {
   const { world, cam } = slid;
-  const game = sc.g;
-  const tiles = { w: held.lv[game.slot].grid.w, h: held.lv[game.slot].grid.h };
+  const game = sc.game;
+  const tiles = { width: held.lv[game.slot].grid.width, height: held.lv[game.slot].grid.height };
   pan_offset(
     off, slid, { x: cam.x - APRON * TILE, y: cam.y - APRON * TILE }, tiles,
     { x: (game.x + APRON) * TILE + (TILE >> 1) - cam.x, y: (game.y + APRON) * TILE + (TILE >> 1) - cam.y }

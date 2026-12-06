@@ -58,9 +58,9 @@ function box_draw(port, box, colour) {
 
 // A picture of palette numbers at the world pixel (x, y); FX_NOTHING leaves what lies under it.
 function pic_draw(port, x, y, pic) {
-  for (let j = 0; j < pic.h; j++) {
-    for (let i = 0; i < pic.w; i++) {
-      const colour = pic.pixels[j * pic.w + i];
+  for (let j = 0; j < pic.height; j++) {
+    for (let i = 0; i < pic.width; i++) {
+      const colour = pic.pixels[j * pic.width + i];
       if (colour !== FX_NOTHING) dot(port, x + i, y + j, colour);
     }
   }
@@ -93,7 +93,7 @@ export function fx_draw(port, fx, art, now) {
   for (let i = 0; i < fx.glint_n; i++) {
     const age = now - fx.glint_at[i];
     if (age < 0 || age > GLINT_MS) continue;
-    pic_draw(port, tile_cx(fx.glint_x[i]) - (art.glint.w >> 1), tile_cx(fx.glint_y[i]) - 4 - (art.glint.h >> 1), art.glint);
+    pic_draw(port, tile_cx(fx.glint_x[i]) - (art.glint.width >> 1), tile_cx(fx.glint_y[i]) - 4 - (art.glint.height >> 1), art.glint);
   }
   if (fx.pulse_at >= 0 && now - fx.pulse_at < PULSE_MS) {
     const max_r = ((2 * fx.pulse_r + 1) * TILE) >> 1;

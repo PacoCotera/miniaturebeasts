@@ -83,10 +83,10 @@ const screen_y = (py, cam) => BAR_H + py - cam.y;
 // (creature `self` is the tag's own).
 function actors_block(inp) {
   const { sc, cam } = inp;
-  const pl = game_here(sc.g);
+  const pl = game_here(sc.game);
   for (let i = 0; i < pl.cr_n; i++) {
     if (i === inp.self || pl.cr_hide[i] !== 0 || creature_seen(sc, pl.cr_x[i], pl.cr_y[i]) !== 1) continue;
-    const pose = wild_pose(sc.fx, sc.g, i, inp.now, inp.motion);
+    const pose = wild_pose(sc.fx, sc.game, i, inp.now, inp.motion);
     const box = { left: PAWN_DX - 4, top: PAWN_DY - 9, right: PAWN_DX + 36, bottom: PAWN_DY + 36 };
     block_add({ x: screen_x(pose.x, cam), y: screen_y(pose.y, cam) }, box);
   }
@@ -110,12 +110,12 @@ function tile_block(sc, cam, tx, ty) {
 // and the lime pods ('i'): the level has no kind for 'i' and nothing says whether the crack (FEAT_CRACK) was seen, so they are left
 // out until the state holds them.
 function finds_block(sc, cam) {
-  const pl = game_here(sc.g);
-  for (let i = 0; i < pl.pod.n; i++) if (pl.pod.hid[i] === 0) tile_block(sc, cam, pl.pod.x[i] + APRON, pl.pod.y[i] + APRON);
+  const pl = game_here(sc.game);
+  for (let i = 0; i < pl.pod.count; i++) if (pl.pod.hid[i] === 0) tile_block(sc, cam, pl.pod.x[i] + APRON, pl.pod.y[i] + APRON);
   for (let feature_i = 0; feature_i < sc.lv.feat_n; feature_i++) {
     if (sc.lv.feat_kind[feature_i] === FEAT_STONE) tile_block(sc, cam, sc.lv.feat_x[feature_i] + APRON, sc.lv.feat_y[feature_i] + APRON);
   }
-  for (let i = 0; i < pl.fruit.n; i++) {
+  for (let i = 0; i < pl.fruit.count; i++) {
     const tx = pl.fruit.x[i] + APRON;
     const ty = pl.fruit.y[i] + APRON;
     if ((pl.fruit.put[i] === 1 ? put_seen(sc, tx, ty) : find_seen(sc, tx, ty)) === 1) tile_zone(cam, tx, ty);
@@ -127,11 +127,11 @@ const aimed = { x: 0, y: 0 };
 // The tile a warned strike is aimed at and the tile a stray is aimed at, one turn before the bolt: a tile each, no margin. The tile is
 // the place's own, apron not counted.
 function strikes_block(sc, cam) {
-  const strike = sc.g.strike;
-  if (strike_warned_tile(strike, sc.g.cell, aimed) === 1) {
+  const strike = sc.game.strike;
+  if (strike_warned_tile(strike, sc.game.cell, aimed) === 1) {
     block_put(screen_x((aimed.x + APRON) * TILE, cam), screen_y((aimed.y + APRON) * TILE, cam), TILE, TILE);
   }
-  if (strike_stray_tile(strike, sc.g.cell, aimed) === 1) {
+  if (strike_stray_tile(strike, sc.game.cell, aimed) === 1) {
     block_put(screen_x((aimed.x + APRON) * TILE, cam), screen_y((aimed.y + APRON) * TILE, cam), TILE, TILE);
   }
 }
@@ -159,7 +159,7 @@ function spot_clear(spot) {
 // Sets out to the tag of creature inp.self and returns 1, or returns 0 when no place is clear. The pointer is out.p*, the panel
 // out.x, y, w, h; screen pixels.
 export function tag_spot(out, inp) {
-  const pose = wild_pose(inp.sc.fx, inp.sc.g, inp.self, inp.now, inp.motion);
+  const pose = wild_pose(inp.sc.fx, inp.sc.game, inp.self, inp.now, inp.motion);
   const x0 = screen_x(pose.x, inp.cam);
   const y0 = screen_y(pose.y, inp.cam);
   const width = inp.name_w + 10;

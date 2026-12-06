@@ -38,9 +38,9 @@ function nearest_stand(game, lv) {
   const grid = lv.grid;
   let best = -1;
   let best_d = 1 << 30;
-  for (let y = 0; y < grid.h; y++) {
-    for (let x = 0; x < grid.w; x++) {
-      const i = y * grid.w + x;
+  for (let y = 0; y < grid.height; y++) {
+    for (let x = 0; x < grid.width; x++) {
+      const i = y * grid.width + x;
       if (!grid.reach[i] || !level_walks(lv, i) || stand_on(game, lv, x, y, -1)) continue;
       const distance = (x - game.x) * (x - game.x) + (y - game.y) * (y - game.y);
       if (distance < best_d) { best_d = distance; best = y * 256 + x; }
@@ -55,7 +55,7 @@ export function resume_land(game, world) {
   if (game.phase !== PHASE_PLACE || game.slot < 0 || world.lv[game.slot] === null) return;
   const lv = world.lv[game.slot];
   lines_apply(game, world, game.slot);
-  const i = game.y * lv.grid.w + game.x;
+  const i = game.y * lv.grid.width + game.x;
   if (lv.grid.reach[i] && level_walks(lv, i)) return;
   const to = nearest_stand(game, lv);
   if (to >= 0) game_set_pos(game, to & 255, to >> 8);

@@ -42,8 +42,8 @@ export function level_new(grid, blocked, ground) {
 
 // The bush on tile (x, y) as its place in the list, or -1. Off the grid is none.
 export function level_feat_at(lv, x, y) {
-  if (x < 0 || y < 0 || x >= lv.grid.w || y >= lv.grid.h) return -1;
-  return lv.feat_at[y * lv.grid.w + x] - 1;
+  if (x < 0 || y < 0 || x >= lv.grid.width || y >= lv.grid.height) return -1;
+  return lv.feat_at[y * lv.grid.width + x] - 1;
 }
 
 // The stone, dew cup, cave piece or (with `marks` 1) strike mark standing on tile (x, y) as its place in the list, or -1. A piece held out
@@ -64,7 +64,7 @@ export function level_walks(lv, i) {
 
 // Does tile (x, y) stop a step on its own: ground that blocks, or a bush.
 export function level_solid(lv, x, y) {
-  return !level_walks(lv, y * lv.grid.w + x) || level_feat_at(lv, x, y) >= 0 ? 1 : 0;
+  return !level_walks(lv, y * lv.grid.width + x) || level_feat_at(lv, x, y) >= 0 ? 1 : 0;
 }
 
 // Is tile i sheltered from strikes (the reference's sheltered(): a cave, or the baked shelter mask: an overhang)? Trees are not. The
@@ -87,7 +87,7 @@ export function level_line_clear(lv) {
     lv.feat_kind[feature] = lv.feat_held[feature];
     lv.feat_held[feature] = 0;
     // FEAT_BUSH: back in the tile map
-    if (lv.feat_kind[feature] === FEAT_BUSH) lv.feat_at[lv.feat_y[feature] * lv.grid.w + lv.feat_x[feature]] = feature + 1;
+    if (lv.feat_kind[feature] === FEAT_BUSH) lv.feat_at[lv.feat_y[feature] * lv.grid.width + lv.feat_x[feature]] = feature + 1;
   }
 }
 
@@ -98,7 +98,7 @@ export function level_line_add(lv, i) {
 // A set piece under a line is held out of the lists; a bush leaves the tile map too.
 export function level_feat_hold(lv, feature) {
   lv.feat_held[feature] = lv.feat_kind[feature];
-  if (lv.feat_kind[feature] === FEAT_BUSH) lv.feat_at[lv.feat_y[feature] * lv.grid.w + lv.feat_x[feature]] = 0;
+  if (lv.feat_kind[feature] === FEAT_BUSH) lv.feat_at[lv.feat_y[feature] * lv.grid.width + lv.feat_x[feature]] = 0;
   lv.feat_kind[feature] = 0;
 }
 
@@ -190,7 +190,7 @@ function lists_fill(lv, fit) {
   list_copy(lv.feat_age, fit.feat_age, fit.feat_n);
   lv.feat_fresh.fill(0);
   for (let feature = 0; feature < fit.feat_n; feature++) {
-    if (fit.feat_kind[feature] === FEAT_BUSH) lv.feat_at[fit.feat_y[feature] * lv.grid.w + fit.feat_x[feature]] = feature + 1;
+    if (fit.feat_kind[feature] === FEAT_BUSH) lv.feat_at[fit.feat_y[feature] * lv.grid.width + fit.feat_x[feature]] = feature + 1;
   }
 }
 

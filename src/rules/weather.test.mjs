@@ -105,7 +105,7 @@ test('a storm comes on one expedition in two, the first always', () => {
   weather_set_out(quiet, 2, 5 * 16 + 5);       // seed 2, expedition 2: the draw is for no storm
   assert.equal(quiet.weather.band_on, 0);
   assert.equal(weather_start_gap(quiet, 2, 12 * 16 + 4, 12 * 16 + 4), GAP_NONE);
-  const band = { on: 1, x: 0, dir: 0, heading: 9 };
+  const band = { on: 1, west: 0, dir: 0, heading: 9 };
   weather_band_preview(quiet, 2, 12 * 16 + 4, band);
   assert.equal(band.on, 0);
 });
@@ -163,7 +163,7 @@ test('the start map says how far the storm is from the cell: the reference storm
 test('the start map\'s picture lies where its words say: the preview band covers the GAP_IN columns, on any expedition', () => {
   const g = game_new();
   const first = 12 * 16 + 4;
-  const band = { on: 0, x: 0, dir: 0, heading: 9 };
+  const band = { on: 0, west: 0, dir: 0, heading: 9 };
   for (const exp_n of [1, 2, 3]) {
     g.exp_n = exp_n;
     weather_band_preview(g, 1, first, band);
@@ -171,13 +171,13 @@ test('the start map\'s picture lies where its words say: the preview band covers
     assert.equal(band.heading, 0);
     for (let col = 0; col < 16; col++) {
       const under = weather_start_gap(g, 1, first, 12 * 16 + col) === GAP_IN;
-      assert.equal(weather_band_covers(band.on, band.x, col), under, 'expedition ' + exp_n + ' column ' + col);
+      assert.equal(weather_band_covers(band.on, band.west, col), under, 'expedition ' + exp_n + ' column ' + col);
     }
   }
   g.exp_n = 2;
   g.weather.anchor = 5 * 16 + 10;
   weather_band_preview(g, 1, first, band);
   weather_band_lay(g, g.weather.anchor);   // what set-out lays from the same anchor
-  assert.equal(band.x, g.weather.values[0]);
+  assert.equal(band.west, g.weather.values[0]);
   assert.equal(band.dir, g.weather.band_dir);
 });

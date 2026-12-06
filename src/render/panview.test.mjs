@@ -4,7 +4,7 @@ import { pan_offset } from './panview.mjs';
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, PAN_ONE } from '../data/walk.mjs';
 
 const out = { x: 0, y: 0 };
-const GRID = { w: 24, h: 28 };
+const GRID = { width: 24, height: 28 };
 
 // The slide of a place 24 x 28 tiles: toward dir, frac of the way, the camera at (cam_x, cam_y), the pawn's centre at (hero_x, hero_y).
 function slide(dir, frac, cam_x, cam_y, hero_x, hero_y) {

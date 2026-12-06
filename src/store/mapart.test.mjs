@@ -10,8 +10,8 @@ const manifest = JSON.parse(readFileSync(new URL('../../assets/mapmarks/manifest
 test('the flag is a 20 x 20 piece of palette numbers', () => {
   const art = mapart_load(Uint8Array.from(readFileSync(new URL('../../baked/pack/mapmarks.pack', import.meta.url))));
   assert.equal(art.err, PACK_OK);
-  assert.equal(art.w[MAPPIECE_FLAG_20], 20);
-  assert.equal(art.h[MAPPIECE_FLAG_20], 20);
+  assert.equal(art.widths[MAPPIECE_FLAG_20], 20);
+  assert.equal(art.heights[MAPPIECE_FLAG_20], 20);
   assert.equal(art.pixels[MAPPIECE_FLAG_20].length, 400);
   assert.ok(art.pixels[MAPPIECE_FLAG_20].every((v) => v < 256 || v === MAPMARK_CLEAR));
 });

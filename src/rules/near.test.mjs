@@ -12,7 +12,7 @@ const REPLAY = new URL('../../parity/replays/expedition-s1-c196-map.json', impor
 function level(w, h, open) {
   const reach = new Uint8Array(w * h);
   for (const [x, y] of open) reach[y * w + x] = 1;
-  return { grid: { w, h, reach } };
+  return { grid: { width: w, height: h, reach } };
 }
 
 test('a reachable tile is reachable', () => {
@@ -75,9 +75,9 @@ test('replay: the tile the walk begins on at cell 195 (23, 14) is reachable, and
   assert.equal(near_reachable(lv, s.x, s.y), 1);
   const g = lv.grid;
   let marked = 0;
-  for (let y = 0; y < g.h; y++) {
-    for (let x = 0; x < g.w; x++) {
-      if (!g.reach[y * g.w + x]) continue;
+  for (let y = 0; y < g.height; y++) {
+    for (let x = 0; x < g.width; x++) {
+      if (!g.reach[y * g.width + x]) continue;
       marked += 1;
       assert.equal(near_reachable(lv, x, y), 1);
     }
@@ -90,15 +90,15 @@ test('replay: a tile with no reachable tile on it or beside it, where the real p
   const w = start_world(doc.chain);
   for (const cell of doc.chain) {
     const g = w.lv[cell].grid;
-    const open = (x, y) => x >= 0 && y >= 0 && x < g.w && y < g.h && g.reach[y * g.w + x] === 1;
+    const open = (x, y) => x >= 0 && y >= 0 && x < g.width && y < g.height && g.reach[y * g.width + x] === 1;
     let cut = -1;
-    for (let y = 0; y < g.h && cut < 0; y++) {
-      for (let x = 0; x < g.w && cut < 0; x++) {
-        if (!open(x, y) && !open(x + 1, y) && !open(x - 1, y) && !open(x, y + 1) && !open(x, y - 1)) cut = y * g.w + x;
+    for (let y = 0; y < g.height && cut < 0; y++) {
+      for (let x = 0; x < g.width && cut < 0; x++) {
+        if (!open(x, y) && !open(x + 1, y) && !open(x - 1, y) && !open(x, y + 1) && !open(x, y - 1)) cut = y * g.width + x;
       }
     }
     if (cut < 0) continue;
-    assert.equal(near_reachable(w.lv[cell], cut % g.w, (cut / g.w) | 0), 0, 'cell ' + cell);
+    assert.equal(near_reachable(w.lv[cell], cut % g.width, (cut / g.width) | 0), 0, 'cell ' + cell);
     return;
   }
   assert.fail('no cut-off tile in the replay\'s places to test');

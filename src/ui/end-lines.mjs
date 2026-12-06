@@ -122,7 +122,7 @@ export function end_lines_outcome(rep, pods, out, strike) {
     out.lines.push(WORD_WORLD_WAITS[0], WORD_WORLD_WAITS[1]);
   } else if (rep.kind === REP_SEALED) {
     out.head = WORD_SEALED;
-    out.lines.push(WORD_EXPEDITION + rep.n + ' · ' + end_lines_hold(pods, WORD_AND, WORD_SUPPLIES));
+    out.lines.push(WORD_EXPEDITION + rep.number + ' · ' + end_lines_hold(pods, WORD_AND, WORD_SUPPLIES));
     if (rep.places > 0) out.lines.push(end_lines_yield(rep));
   } else if (rep.kind === REP_KEPT) {
     out.head = WORD_BAY_FULL[0];

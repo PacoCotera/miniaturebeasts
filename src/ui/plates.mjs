@@ -23,7 +23,7 @@ const COL_RED = 0xc93440;     // the core red: a lost plate's fill
 
 const ui = { full: [], rim: [], edge: [], ink: [], loss: [], pod: [] };
 
-// hud: the top bar's pieces ({ dsc, w, h }) in the order of data/hud.mjs; parent: the top bar.
+// hud: the top bar's pieces ({ dsc, width, height }) in the order of data/hud.mjs; parent: the top bar.
 export function plates_build(parent, hud) {
   for (let i = 0; i < BARS_MAX; i++) {
     ui.full.push(image_make(parent, hud[HUD_SHIELD].dsc, 0, SCREEN_H));

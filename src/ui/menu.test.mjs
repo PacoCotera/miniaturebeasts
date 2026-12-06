@@ -19,7 +19,7 @@ import { screens_fixture, said_since } from './screens-fixture.mjs';
 const log = screens_fixture();
 const pixels = new Uint8Array(450 * 600);
 menu_build({ pixels: () => pixels });
-const icon = { w: 1, h: 1, pixels: new Uint8Array(1), flip: 0 };
+const icon = { width: 1, height: 1, pixels: new Uint8Array(1), flip: 0 };
 const icons = new Proxy({}, { get: () => icon });
 
 // The rows from the first one down, read by moving the choice and asking what ✓ would answer.

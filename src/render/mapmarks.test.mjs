@@ -24,7 +24,7 @@ import { strike_skull_set } from '../state/strike.mjs';
 const SIDE_SIZE = [20, 20, 40, 20, 40, 20, 40, 20, 20, 20, 20, 20, 40, 20, 20, 40];      // each piece's side, by code
 const colour_of = (piece) => 100 + piece;                            // a piece's pixels are all this colour
 const mapart = {
-  w: Int32Array.from(SIDE_SIZE), h: Int32Array.from(SIDE_SIZE),
+  widths: Int32Array.from(SIDE_SIZE), heights: Int32Array.from(SIDE_SIZE),
   pixels: Array.from({ length: MAPPIECES }, (_, piece) => new Uint16Array(SIDE_SIZE[piece] ** 2).fill(colour_of(piece))),
 };
 const loaded = { map: land_make(), mapart };

@@ -38,7 +38,7 @@ import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
 function pixel_inside(place, x, y) {
   const cx = Math.floor(x / TILE);
   const cy = Math.floor(y / TILE);
-  return cx >= 0 && cy >= 0 && cx < place.w + 2 * place.apron && cy < place.h + 2 * place.apron;
+  return cx >= 0 && cy >= 0 && cx < place.width + 2 * place.apron && cy < place.height + 2 * place.apron;
 }
 
 // The record one place is drawn from, empty: the game holds one, whichever place he is in (world_fill).
@@ -93,8 +93,8 @@ function crowns_fill(world, place, set) {
 // light table, and its props and crowns as lists (a kind of the tile set's sprite table, a place on the picture).
 export function world_fill(world, place, set) {
   world.place = place;
-  world.pic_w = (place.w + 2 * place.apron) * TILE;
-  world.pic_h = (place.h + 2 * place.apron) * TILE;
+  world.pic_w = (place.width + 2 * place.apron) * TILE;
+  world.pic_h = (place.height + 2 * place.apron) * TILE;
   world.dark = set.dark;
   props_fill(world, place);
   crowns_fill(world, place, set);
@@ -131,7 +131,7 @@ function bush_draw(port, art, sc, slot, lut) {
   // of (TILE - w) / 2
   const x = (sc.lv.feat_x[slot] + APRON) * TILE + (TILE >> 1) - (BUSH_W >> 1);
   const y = (sc.lv.feat_y[slot] + APRON) * TILE + (TILE - BUSH_H);
-  port_blit(port, x, y, pic_of(bush_picture(art, sc.lv, sc.g, slot), BUSH_W, BUSH_H, false), lut);
+  port_blit(port, x, y, pic_of(bush_picture(art, sc.lv, sc.game, slot), BUSH_W, BUSH_H, false), lut);
 }
 
 // What the explorer sees of a tile (picture tile coordinates): not under the veil and, at night, within the lamp's three tiles and
@@ -144,8 +144,8 @@ function tile_seen(sc, tx, ty) {
 // The lamp alone, without the veil: by day every tile, at night the sight's tiles round the pawn (state/night.mjs sight_d2).
 function lamp_sees(sc, tx, ty) {
   if (sc.light.lamp === 0) return 1;
-  const dx = tx - (sc.g.x + APRON);
-  const dy = ty - (sc.g.y + APRON);
+  const dx = tx - (sc.game.x + APRON);
+  const dy = ty - (sc.game.y + APRON);
   return dx * dx + dy * dy <= sc.wl.d2 ? 1 : 0;
 }
 
@@ -196,7 +196,7 @@ function brackets_draw(port, tile_x, tile_y) {
 
 // The pawn, and the fruit over its head while one is carried. The pawn has his own table (light_hero); the fruit keeps the light's.
 function pawn_draw(port, art, sc) {
-  const game = sc.g;
+  const game = sc.game;
   const bx = sc.fx.pl.x + PAWN_DX + fx_bump_dx(sc.fx, sc.now);
   const by = sc.fx.pl.y + PAWN_DY;
   const pawn = art.pawn[pawn_frame(game.facing, sc.walk, pawn_step_frame(sc.fx.pl, sc.now, sc.motion))];
@@ -210,8 +210,8 @@ const CREATURE_SLOT = -2;   // the extra list's code for creature i is CREATURE_
 
 export function creature_seen(sc, x, y) {
   if (sc.wl.d2 === 0) return 1;
-  const dx = x - sc.g.x;
-  const dy = y - sc.g.y;
+  const dx = x - sc.game.x;
+  const dy = y - sc.game.y;
   return dx * dx + dy * dy <= sc.wl.d2 ? 1 : 0;
 }
 
@@ -226,7 +226,7 @@ function creature_lut(art, light) {
 // reference's frame 0 is the idle) and the second in its walking frame when its kind has one, a hopper's drawn 1 px higher, and standing it
 // bobs a pixel to its own beat; with less motion asked for it stands still. The pictures are the kind's (its row in the creature art).
 function creature_draw(port, art, sc, i) {
-  const game = sc.g;
+  const game = sc.game;
   const pl = game_here(game);
   const pose = wild_pose(sc.fx, game, i, sc.now, sc.motion);
   const row = pl.cr_sp[i] * CREATURE_ROW_N;
@@ -245,25 +245,25 @@ function creature_draw(port, art, sc, i) {
 const FRUIT_SLOT = -2 - CR_MAX;   // the extra list's code for fruit i on the ground is FRUIT_SLOT - i, below every creature's
 const TUFT_SLOT = FRUIT_SLOT - FRUIT_PLACE_MAX;   // tuft i is TUFT_SLOT - i, below every fruit's
 const EXTRA_MAX = 1 + CR_MAX + FEAT_MAX + FRUIT_PLACE_MAX + PIECE_TUFT_MAX;
-const extra = { n: 0, next: 0, sort: new Int16Array(EXTRA_MAX), slot: new Int16Array(EXTRA_MAX), order: new Int16Array(EXTRA_MAX) };
+const extra = { count: 0, next: 0, sort: new Int16Array(EXTRA_MAX), slot: new Int16Array(EXTRA_MAX), order: new Int16Array(EXTRA_MAX) };
 
 function extra_add(sort, slot) {
-  extra.sort[extra.n] = sort;
-  extra.slot[extra.n] = slot;
-  extra.n += 1;
+  extra.sort[extra.count] = sort;
+  extra.slot[extra.count] = slot;
+  extra.count += 1;
 }
 
 // The bare bushes in sight, then the slabs where they lie now, after the bushes as the page pushes them.
 function extra_feats(sc) {
   const lv = sc.lv;
   for (let feature_i = 0; feature_i < lv.feat_n; feature_i++) {
-    if (lv.feat_kind[feature_i] === FEAT_BUSH && game_here(sc.g).bare[feature_i] && bush_seen(sc, feature_i))
+    if (lv.feat_kind[feature_i] === FEAT_BUSH && game_here(sc.game).bare[feature_i] && bush_seen(sc, feature_i))
       extra_add(lv.feat_y[feature_i] * TILE + BUSH_SORT, feature_i);
   }
   for (let feature_i = 0; feature_i < lv.feat_n; feature_i++) {
     if (lv.feat_kind[feature_i] !== FEAT_SLAB) continue;
-    const x = slab_x_now(game_here(sc.g).slab, feature_i, lv.feat_x[feature_i]);
-    const y = slab_y_now(game_here(sc.g).slab, feature_i, lv.feat_y[feature_i]);
+    const x = slab_x_now(game_here(sc.game).slab, feature_i, lv.feat_x[feature_i]);
+    const y = slab_y_now(game_here(sc.game).slab, feature_i, lv.feat_y[feature_i]);
     if (find_seen(sc, x + APRON, y + APRON)) extra_add(y * TILE + SLAB_SORT, feature_i);
   }
 }
@@ -284,7 +284,7 @@ function extra_pieces(sc) {
     if (piece_in_sight(sc, feature_i, 0) === 1 && piece_takeable(sc, feature_i) === 0)
       extra_add(sc.lv.feat_y[feature_i] * TILE + PIECE_STONE_SORT, feature_i);
   }
-  const pieces = game_here(sc.g).piece;
+  const pieces = game_here(sc.game).piece;
   for (let i = 0; i < pieces.tuft_n; i++) {
     if (find_seen(sc, pieces.tuft_x[i] + APRON, pieces.tuft_y[i] + APRON))
       extra_add(pieces.tuft_y[i] * TILE + PIECE_TUFT_SORT, TUFT_SLOT - i);
@@ -313,8 +313,8 @@ function over_pieces(port, sc) {
 // The fruit lying on the ground, after the slabs: a fruit he put down is drawn under the veil too (lamp permitting), one that fell only on
 // a tile that is lifted. Its code is FRUIT_SLOT - its place in the list.
 function extra_fruit(sc) {
-  const fruit = game_here(sc.g).fruit;
-  for (let i = 0; i < fruit.n; i++) {
+  const fruit = game_here(sc.game).fruit;
+  for (let i = 0; i < fruit.count; i++) {
     const sees = fruit.put[i] === 1 ? put_seen(sc, fruit.x[i] + APRON, fruit.y[i] + APRON)
       : find_seen(sc, fruit.x[i] + APRON, fruit.y[i] + APRON);
     if (sees) extra_add(fruit.y[i] * TILE + FRUIT_GROUND_SORT, FRUIT_SLOT - i);
@@ -323,21 +323,21 @@ function extra_fruit(sc) {
 
 // The list of extras of this frame, in the order of their feet.
 function extra_fill(sc) {
-  extra.n = 0;
+  extra.count = 0;
   extra.next = 0;
   extra_add(sc.fx.pl.y - APRON * TILE + PAWN_SORT, -1);   // by his drawn feet while he slides
   // The wild Loikas, between the pawn and the bushes: on equal feet the page draws the bush, then her, then the pawn. Shown under
   // the veil too; at night only within the lamp. One in a hole (its hide counting down) is left out, as the page does.
-  for (let i = 0; i < game_here(sc.g).cr_n; i++) {
-    const here = game_here(sc.g);
+  for (let i = 0; i < game_here(sc.game).cr_n; i++) {
+    const here = game_here(sc.game);
     if (here.cr_hide[i] !== 0 || !creature_seen(sc, here.cr_x[i], here.cr_y[i])) continue;
     extra_add(here.cr_y[i] * TILE + CREATURE_SORT, CREATURE_SLOT - i);
   }
   extra_feats(sc);
   extra_pieces(sc);
   extra_fruit(sc);
-  for (let i = 0; i < extra.n; i++) extra.order[i] = i;
-  order_sort(extra.order, extra.n, extra.sort, 1);   // equal feet: the bush before the pawn, as the page pushes them
+  for (let i = 0; i < extra.count; i++) extra.order[i] = i;
+  order_sort(extra.order, extra.count, extra.sort, 1);   // equal feet: the bush before the pawn, as the page pushes them
 }
 
 function extra_draw(port, art, sc, slot) {
@@ -354,7 +354,7 @@ function extra_draw(port, art, sc, slot) {
 // Fruit i of the ground, with the fruit picture the game already has, through the find's light (the pods'): 10 px right and
 // 14 px below its tile's corner.
 function fruit_draw(port, art, sc, i) {
-  const fruit = game_here(sc.g).fruit;
+  const fruit = game_here(sc.game).fruit;
   const x = (fruit.x[i] + APRON) * TILE + FRUIT_GROUND_DX;
   const y = (fruit.y[i] + APRON) * TILE + FRUIT_GROUND_DY;
   port_blit(port, x, y, pic_of(art.fruit, FRUIT_W, FRUIT_H, false), lit(sc, port, fruit.x[i] + APRON, fruit.y[i] + APRON, sc.light.art));
@@ -362,14 +362,14 @@ function fruit_draw(port, art, sc, i) {
 
 // Slab `slot` of the place's list, where it lies now.
 function slab_here_draw(port, sc, slot) {
-  const x = slab_x_now(game_here(sc.g).slab, slot, sc.lv.feat_x[slot]);
-  const y = slab_y_now(game_here(sc.g).slab, slot, sc.lv.feat_y[slot]);
+  const x = slab_x_now(game_here(sc.game).slab, slot, sc.lv.feat_x[slot]);
+  const y = slab_y_now(game_here(sc.game).slab, slot, sc.lv.feat_y[slot]);
   slab_draw(port, sc.hold_art, x, y, lit(sc, port, x + APRON, y + APRON, sc.light.prop));
 }
 
 // Draws the extras whose feet are at or above limit that are not yet drawn.
 function extra_flush(port, art, sc, limit) {
-  while (extra.next < extra.n && extra.sort[extra.order[extra.next]] <= limit) {
+  while (extra.next < extra.count && extra.sort[extra.order[extra.next]] <= limit) {
     extra_draw(port, art, sc, extra.slot[extra.order[extra.next]]);
     extra.next += 1;
   }
@@ -414,7 +414,7 @@ function crowns_draw(port, world, set, sc) {
 // The bolts and glints on the pieces whose tile is in sight (the record is rules/takemarks.mjs's).
 function takes_draw(port, art, sc) {
   const take = sc.st.take;
-  for (let i = 0; i < take.n; i++) {
+  for (let i = 0; i < take.count; i++) {
     if (find_seen(sc, sc.lv.feat_x[take.slot[i]] + APRON, sc.lv.feat_y[take.slot[i]] + APRON) === 1) take_draw(port, art, sc, i);
   }
 }
@@ -422,14 +422,14 @@ function takes_draw(port, art, sc) {
 // What lies over the crowns: the bushes with fruit, the pods, then the marks round the faced bush and the tile the check button acts on.
 function over_draw(port, art, sc) {
   const lv = sc.lv;
-  const game = sc.g;
+  const game = sc.game;
   for (let feature_i = 0; feature_i < lv.feat_n; feature_i++) {
     if (lv.feat_kind[feature_i] === FEAT_BUSH && !game_here(game).bare[feature_i] && bush_seen(sc, feature_i))
       bush_draw(port, art, sc, feature_i, sc.light.art);
   }
   over_pieces(port, sc);
   // the pods lie over the crowns, after the bushes with fruit, as the page draws them
-  for (let i = 0; i < game_here(game).pod.n; i++) {
+  for (let i = 0; i < game_here(game).pod.count; i++) {
     if (game_here(game).pod.hid[i] === 0 && find_seen(sc, game_here(game).pod.x[i] + APRON, game_here(game).pod.y[i] + APRON))
       pod_draw(port, sc.hold_art, game, i,
         lit(sc, port, game_here(game).pod.x[i] + APRON, game_here(game).pod.y[i] + APRON, sc.light.art));
@@ -449,7 +449,7 @@ export function neighbour_draw(port, world, set, sc, next) {
   const { tx, ty } = next;
   ground_draw(port, world.place, next.lv, set);
   veil_apply(port, world, sc.veil, { lut: light.ground, dark: light.veil, dots: light.dots }, { at_x: tx, at_y: ty, wl: null });
-  light_lamp(port, light, (sc.g.x + APRON) * TILE + (TILE >> 1) - tx * TILE, (sc.g.y + APRON) * TILE + (TILE >> 1) - ty * TILE);
+  light_lamp(port, light, (sc.game.x + APRON) * TILE + (TILE >> 1) - tx * TILE, (sc.game.y + APRON) * TILE + (TILE >> 1) - ty * TILE);
   for (let rank = 0; rank < world.prop_n; rank++) {
     const k = world.prop_order[rank];
     if (!tile_seen(sc, Math.floor(world.prop_x[k] / TILE) + tx, Math.floor(world.prop_y[k] / TILE) + ty)) continue;
@@ -480,14 +480,14 @@ export function world_draw(port, world, set, art, sc) {
   sprites_draw(port, world, set, art, sc);
   crowns_draw(port, world, set, sc);
   over_draw(port, art, sc);
-  strike_outlines_draw(port.pixels, sc.g.strike, sc.g.cell, port, strike_outline_colour(sc.now, sc.motion));
+  strike_outlines_draw(port.pixels, sc.game.strike, sc.game.cell, port, strike_outline_colour(sc.now, sc.motion));
   weather_over(port, sc);
 }
 
 // The weather's record for this frame: made when the scene first needs it, set from the game and the clock's level.
 function weather_light(sc) {
   if (sc.wl === undefined) sc.wl = wl_new(sc.light.tables);
-  wl_set(sc.wl, sc.g, sc.light.level);
+  wl_set(sc.wl, sc.game, sc.light.level);
   return sc.wl;
 }
 

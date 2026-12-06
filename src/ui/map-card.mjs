@@ -84,7 +84,7 @@ function fruit_line(game, cell) {
 }
 
 function pod_line(game, cell) {
-  for (let i = 0; i < game.place[cell].pod.n; i++) if (known_pod(game, cell, i) === 1) return WORD_CARD_POD;
+  for (let i = 0; i < game.place[cell].pod.count; i++) if (known_pod(game, cell, i) === 1) return WORD_CARD_POD;
   return '';
 }
 

@@ -80,8 +80,8 @@ export function marks_left(game, lv, slot) {
 // keeps him in sight; the rewrite's camera rests live in main.mjs (render), which the rules cannot read, so this is the view centred on his
 // tile and kept inside the picture: it can differ from the camera's rest.
 export function marks_on_screen(game, lv, x, y) {
-  const pic_w = (lv.grid.w + 2 * APRON) * TILE;
-  const pic_h = (lv.grid.h + 2 * APRON) * TILE;
+  const pic_w = (lv.grid.width + 2 * APRON) * TILE;
+  const pic_h = (lv.grid.height + 2 * APRON) * TILE;
   let cx = (game.x + APRON) * TILE + (TILE >> 1) - (VIEW_W >> 1);
   let cy = (game.y + APRON) * TILE + (TILE >> 1) - (VIEW_H >> 1);
   cx = cx > pic_w - VIEW_W ? pic_w - VIEW_W : cx;

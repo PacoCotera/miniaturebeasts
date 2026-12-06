@@ -6,7 +6,7 @@ import { FX_ENTRY_GLINT, FX_ENTRY_ICON, FX_ENTRIES } from '../data/effects.mjs';
 import { PACK_FX } from '../data/pack-file.mjs';
 import { pack_new, pack_open_n, pack_pic_of, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
 
-// bytes: the file. Returns { err, glint, icon } with glint and icon[k] a { w, h, dx, dy, pixels }.
+// bytes: the file. Returns { err, glint, icon } with glint and icon[k] a { width, height, dx, dy, pixels }.
 export function fxart_load(bytes) {
   const out = { err: PACK_OK, glint: null, icon: [] };
   const pack = pack_new();

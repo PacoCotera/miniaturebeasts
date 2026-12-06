@@ -17,11 +17,11 @@ const PEEK_DY = [-1, 1, 0, 0, -1, -1, 1, 1];
 // is lifted. Returns how many tiles are within the round.
 function lift_neighbour(game, grid, cell, peek, radius) {
   const limit = radius * radius + radius;
-  const ox = PEEK_DX[peek] * grid.w;
-  const oy = PEEK_DY[peek] * grid.h;
+  const ox = PEEK_DX[peek] * grid.width;
+  const oy = PEEK_DY[peek] * grid.height;
   let within = 0;
-  for (let y = 0; y < grid.h; y++) {
-    for (let x = 0; x < grid.w; x++) {
+  for (let y = 0; y < grid.height; y++) {
+    for (let x = 0; x < grid.width; x++) {
       const ddx = x + ox - game.x;
       const ddy = y + oy - game.y;
       if (ddx * ddx + ddy * ddy > limit) continue;
@@ -41,8 +41,8 @@ function neighbour_cell(game, peek) {
 
 // Whether he stands on the edge of the place that faces direction `peek` (a corner for a diagonal).
 function at_edge_toward(game, grid, peek) {
-  const at_x = PEEK_DX[peek] < 0 ? game.x === 0 : PEEK_DX[peek] > 0 ? game.x === grid.w - 1 : true;
-  const at_y = PEEK_DY[peek] < 0 ? game.y === 0 : PEEK_DY[peek] > 0 ? game.y === grid.h - 1 : true;
+  const at_x = PEEK_DX[peek] < 0 ? game.x === 0 : PEEK_DX[peek] > 0 ? game.x === grid.width - 1 : true;
+  const at_y = PEEK_DY[peek] < 0 ? game.y === 0 : PEEK_DY[peek] > 0 ? game.y === grid.height - 1 : true;
   return at_x && at_y;
 }
 
@@ -51,7 +51,7 @@ function at_edge_toward(game, grid, peek) {
 function call_into(game, world, cell, peek, radius) {
   const grid = world.lv[game.slot].grid;
   if (lift_neighbour(game, grid, cell, peek, radius) === 0) return 0;
-  pods_call_find(game_place(game, cell), game.x - PEEK_DX[peek] * grid.w, game.y - PEEK_DY[peek] * grid.h, radius);
+  pods_call_find(game_place(game, cell), game.x - PEEK_DX[peek] * grid.width, game.y - PEEK_DY[peek] * grid.height, radius);
   tracks_show(game, cell);
   return !world.realm.water[cell] || world.realm.pass[cell] ? 1 : 0;
 }

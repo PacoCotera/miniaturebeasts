@@ -104,7 +104,7 @@ function float_add(fx, where, k, value, now) {
 // The Call's glints: each pod in reach and out, a moment after the ring.
 function glint_pods(fx, game, now, reach) {
   const pl = game_here(game);
-  for (let i = 0; i < pl.pod.n; i++) {
+  for (let i = 0; i < pl.pod.count; i++) {
     const dx = pl.pod.x[i] - game.x;
     const dy = pl.pod.y[i] - game.y;
     if (pl.pod.hid[i] === 0 && pl.pod.out[i] === 1 && dx * dx + dy * dy <= reach * reach)
@@ -166,7 +166,7 @@ export function fx_snapshot(fx, game, far) {
 export function fx_sweep(fx, game, far, now) {
   const age = now - fx.pulse_at;
   if (fx.pulse_at < 0 || age >= PULSE_MS || fx.snap_slot !== game.slot) return;
-  const { pixels, w: width, h: height } = far;
+  const { pixels, width, height } = far;
   const stride = width + 2 * EDGE_M;
   const reach = 2 * fx.pulse_r * age + PULSE_MS;
   const room = reach * reach;   // 4 * 90000 * (ring + 1/2)^2

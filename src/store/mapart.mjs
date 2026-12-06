@@ -8,14 +8,14 @@ import { pack_new, pack_open_n, pack_pic_of, PACK_OK, PACK_ERR_PICTURE } from '.
 // bytes: the file. Returns { err, w, h, pixels }: for each mark, in the order of data/map.mjs, its width and height and w * h
 // numbers (a palette number, or MAPMARK_CLEAR).
 export function mapart_load(bytes) {
-  const out = { err: PACK_OK, w: new Int32Array(MAPPIECES), h: new Int32Array(MAPPIECES), pixels: [] };
+  const out = { err: PACK_OK, widths: new Int32Array(MAPPIECES), heights: new Int32Array(MAPPIECES), pixels: [] };
   const pack = pack_new();
   out.err = pack_open_n(bytes, PACK_MAPMARKS, MAPPIECES, pack);
   for (let i = 0; i < MAPPIECES && out.err === PACK_OK; i++) {
     const mark = pack_pic_of(pack, i, 0, 0);
     if (mark === null || mark.pixels.some((value) => value > MAPMARK_CLEAR)) { out.err = PACK_ERR_PICTURE; break; }
-    out.w[i] = mark.w;
-    out.h[i] = mark.h;
+    out.widths[i] = mark.width;
+    out.heights[i] = mark.height;
     out.pixels.push(mark.pixels);
   }
   return out;

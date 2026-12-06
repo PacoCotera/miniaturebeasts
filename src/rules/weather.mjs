@@ -58,13 +58,13 @@ export function weather_start_gap(game, seed, first, cell) {
   return Math.max(1, Math.ceil(gap / BAND_SPEED - 1e-9));
 }
 
-// The band the next set-out would lay, in `out` ({ on, x, dir, heading }) as the map reads the game's own band (state/weather.mjs
+// The band the next set-out would lay, in `out` ({ on, west, dir, heading }) as the map reads the game's own band (state/weather.mjs
 // weather_band_read): from the same anchor, west edge and way as weather_band_lay and weather_start_gap, so the start map's words and its
 // picture cannot disagree. heading is 0: nothing moves yet. With no band for this expedition `on` is 0.
 export function weather_band_preview(game, seed, first, out) {
   const anchor = band_anchor(game, first);
   out.on = storm_comes(game, seed) ? 1 : 0;
-  out.x = band_west_edge(anchor, game.exp_n);
+  out.west = band_west_edge(anchor, game.exp_n);
   out.dir = band_dir(anchor);
   out.heading = 0;
 }

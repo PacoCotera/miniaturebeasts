@@ -16,15 +16,15 @@ test('the HUD pack gives every piece as blue, green, red, alpha bytes the size i
   assert.equal(r.err, PACK_OK);
   assert.equal(r.bgra.length, HUD_PIECES);
   for (let i = 0; i < HUD_PIECES; i++) {
-    assert.equal(r.bgra[i].length, r.w[i] * r.h[i] * 4);
+    assert.equal(r.bgra[i].length, r.widths[i] * r.heights[i] * 4);
     for (let k = 3; k < r.bgra[i].length; k += 4) {
       if (i < HUD_DIR_FIRST) assert.equal(r.bgra[i][k], 255); else assert.ok(r.bgra[i][k] === 0 || r.bgra[i][k] === 255);   // an arrow is clear round its outline
     }
   }
-  for (let i = HUD_DIR_FIRST; i < HUD_PIECES; i++) assert.deepEqual([r.w[i], r.h[i]], [HUD_DIR_SIZE, HUD_DIR_SIZE]);
-  assert.deepEqual([r.w[HUD_GRID], r.h[HUD_GRID]], [23, 23]);
-  assert.deepEqual([r.w[HUD_CHECK], r.h[HUD_CHECK]], [14, 12]);
-  assert.deepEqual([r.w[HUD_LEAVE], r.h[HUD_LEAVE]], [60, 14]);
+  for (let i = HUD_DIR_FIRST; i < HUD_PIECES; i++) assert.deepEqual([r.widths[i], r.heights[i]], [HUD_DIR_SIZE, HUD_DIR_SIZE]);
+  assert.deepEqual([r.widths[HUD_GRID], r.heights[HUD_GRID]], [23, 23]);
+  assert.deepEqual([r.widths[HUD_CHECK], r.heights[HUD_CHECK]], [14, 12]);
+  assert.deepEqual([r.widths[HUD_LEAVE], r.heights[HUD_LEAVE]], [60, 14]);
 });
 
 test('a piece is on the bar ink where nothing is drawn: the zero starts with the ink 1a1725 as blue, green, red', () => {

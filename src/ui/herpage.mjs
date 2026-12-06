@@ -102,7 +102,7 @@ function keeps_build(root, art) {
 }
 
 // art: { day: [{ dsc }] by part, margin: [dsc] by part (the Log's margin pictures), her: { dsc } } as images; hud: the top bar's
-// pieces ({ dsc, w, h }).
+// pieces ({ dsc, width, height }).
 export function herpage_build(art, hud) {
   const root = root_make();
   ui.root = root;
@@ -256,11 +256,11 @@ export function herpage_show(rec, part) {
   lv.obj_set_pos(ui.root, 0, 0);
   screen_hide_message();   // her page shows no message box (nor does the reference's)
   bar_show(part);
-  const many = rec.n > 1;
+  const many = rec.met_count > 1;
   const room = many ? ROOM_MANY : ROOM_ONE;
   const name = type_clean(loika_name_of(rec.name_no));
   put(ui.name, type_clip(name, room.name, 3), HER_NAME_X, HER_NAME_Y);
-  put_right(ui.count, many ? rec.at + WORD_HER_COUNT + rec.n : '', HER_COUNT_X, room.count_y);
+  put_right(ui.count, many ? rec.at + WORD_HER_COUNT + rec.met_count : '', HER_COUNT_X, room.count_y);
   const y = text_show(rec, kind_show(name, room.kind));
   const below = Math.max(HER_POD_MIN_Y, y + HER_POD_GAP);   // never above y 214, under her picture
   keeps_show(rec, pod_show(rec, her_block_show(rec, below)));

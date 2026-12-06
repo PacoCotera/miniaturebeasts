@@ -50,7 +50,7 @@ export function front_at(game, lv, x, y, out) {
   out.slot = -1;
   out.x = x;
   out.y = y;
-  if (x < 0 || y < 0 || x >= lv.grid.w || y >= lv.grid.h) return;
+  if (x < 0 || y < 0 || x >= lv.grid.width || y >= lv.grid.height) return;
   let slot = creature_on(game_here(game), x, y);   // the reference's occupant() looks at the creatures before the place's finds
   if (slot >= 0) { out.kind = FRONT_LOIKA; out.slot = slot; return; }
   slot = level_feat_at(lv, x, y);

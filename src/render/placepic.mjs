@@ -40,8 +40,8 @@ function chunk_sprite(pp, kind, x, y) {
 
 // Is the tile a picture point (x, y) stands on lifted? A point in the apron reads the grid's nearest tile.
 function point_lifted(lv, lifted, x, y) {
-  const tx = Math.min(lv.grid.w - 1, Math.max(0, Math.floor(x / TILE) - APRON));
-  const ty = Math.min(lv.grid.h - 1, Math.max(0, Math.floor(y / TILE) - APRON));
+  const tx = Math.min(lv.grid.width - 1, Math.max(0, Math.floor(x / TILE) - APRON));
+  const ty = Math.min(lv.grid.height - 1, Math.max(0, Math.floor(y / TILE) - APRON));
   return lifted(tx, ty);
 }
 

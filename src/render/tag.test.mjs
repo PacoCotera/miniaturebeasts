@@ -43,7 +43,7 @@ function scene(feats) {
   const veil = veil_new();
   const side = PLACE_W + 2 * EDGE_M;
   veil_make(veil, new Uint8Array(side * side), side, side);
-  const sc = { g, lv: level_make(p, Uint8Array.from([0, 1])), fx, veil, wl: { d2: 0, fog_on: 0, px: 0, py: 0 }, light: { lamp: 0 }, now: 0, motion: 0 };
+  const sc = { game: g, lv: level_make(p, Uint8Array.from([0, 1])), fx, veil, wl: { d2: 0, fog_on: 0, px: 0, py: 0 }, light: { lamp: 0 }, now: 0, motion: 0 };
   const inp = tag_in_new();
   inp.sc = sc;
   inp.art = { loika_top: PIC_TOP };
@@ -109,27 +109,27 @@ function veil_over(inp, tx, ty) {
 
 test('a warned strike keeps its tile clear, with no margin', () => {
   const inp = scene();
-  const s = inp.sc.g.strike;
-  strike_ps_set(s, { cell: inp.sc.g.cell, x: BELOW.x, y: BELOW.y, at: 5, peak: 0 });
+  const s = inp.sc.game.strike;
+  strike_ps_set(s, { cell: inp.sc.game.cell, x: BELOW.x, y: BELOW.y, at: 5, peak: 0 });
   assert.equal(ask(inp).out.y, ABOVE_Y, 'every place below meets the tile: the tag goes above');
-  strike_ps_clear(s, inp.sc.g.cell);
-  strike_ps_set(s, { cell: inp.sc.g.cell, x: BELOW.x - 2, y: BELOW.y, at: 5, peak: 0 });
+  strike_ps_clear(s, inp.sc.game.cell);
+  strike_ps_set(s, { cell: inp.sc.game.cell, x: BELOW.x - 2, y: BELOW.y, at: 5, peak: 0 });
   assert.equal(ask(inp).out.y, FIRST_Y, 'two tiles left of the first place the tile is clear of it, and no margin is added');
 });
 
 test('a stray strike aimed at a tile of the place keeps it clear; one aimed at the map does not', () => {
   const inp = scene();
-  const s = inp.sc.g.strike;
-  strike_stray_set(s, { at: 5, scope: SCOPE_PLACE, cell: inp.sc.g.cell, x: BELOW.x, y: BELOW.y });
+  const s = inp.sc.game.strike;
+  strike_stray_set(s, { at: 5, scope: SCOPE_PLACE, cell: inp.sc.game.cell, x: BELOW.x, y: BELOW.y });
   assert.equal(ask(inp).out.y, ABOVE_Y);
   strike_stray_clear(s);
-  strike_stray_set(s, { at: 5, scope: SCOPE_MAP, cell: inp.sc.g.cell, x: BELOW.x, y: BELOW.y });
+  strike_stray_set(s, { at: 5, scope: SCOPE_MAP, cell: inp.sc.game.cell, x: BELOW.x, y: BELOW.y });
   assert.equal(ask(inp).out.y, FIRST_Y);
 });
 
 test('fruit he put down keeps its tile clear under the veil; fruit that fell does not', () => {
   const inp = scene();
-  const f = game_here(inp.sc.g).fruit;
+  const f = game_here(inp.sc.game).fruit;
   fruit_add(f, BELOW.x, BELOW.y, 1);
   veil_over(inp, BELOW.x + APRON, BELOW.y + APRON);
   assert.equal(ask(inp).out.y, ABOVE_Y, 'put down: drawn under the veil, so kept clear');
@@ -143,7 +143,7 @@ test('fruit he put down keeps its tile clear under the veil; fruit that fell doe
 // Who is in the way (the reference blocks a creature that is not hiding and is within sight, a pod or a stone the explorer sees: the veil hides those).
 test('another wild one within sight is kept clear of, the veil over her tile or not', () => {
   const inp = scene();
-  game_cr_add(inp.sc.g, cr_spec({ id: 8, x: BELOW.x, y: BELOW.y }));
+  game_cr_add(inp.sc.game, cr_spec({ id: 8, x: BELOW.x, y: BELOW.y }));
   assert.equal(ask(inp).out.y, ABOVE_Y);
   veil_over(inp, BELOW.x + APRON, BELOW.y + APRON);
   assert.equal(ask(inp).out.y, ABOVE_Y, 'a wild one shows under the veil too, so she is in the way');
@@ -151,12 +151,12 @@ test('another wild one within sight is kept clear of, the veil over her tile or 
 
 test('another wild one beyond the sight (the lamp at night), or one that is hiding, is not in the way', () => {
   const far = scene();
-  game_cr_add(far.sc.g, cr_spec({ id: 8, x: BELOW.x, y: BELOW.y }));
+  game_cr_add(far.sc.game, cr_spec({ id: 8, x: BELOW.x, y: BELOW.y }));
   far.sc.light.lamp = 1;
   far.sc.wl.d2 = 12;
   assert.equal(ask(far).out.y, FIRST_Y);
   const hid = scene();
-  game_cr_token(hid.sc.g, 0, cr_spec({ id: 8, x: BELOW.x, y: BELOW.y, hide: 1 }));
+  game_cr_token(hid.sc.game, 0, cr_spec({ id: 8, x: BELOW.x, y: BELOW.y, hide: 1 }));
   assert.equal(ask(hid).out.y, FIRST_Y);
 });
 
@@ -166,7 +166,7 @@ test('a pod or a stone under the veil is not in the way; in the clear it is', ()
   veil_over(stone, BELOW.x + APRON, BELOW.y + APRON);
   assert.equal(ask(stone).out.y, FIRST_Y);
   const pod = scene();
-  podw_put(game_here(pod.sc.g).pod, BELOW.x, BELOW.y, 0, 0);
+  podw_put(game_here(pod.sc.game).pod, BELOW.x, BELOW.y, 0, 0);
   assert.equal(ask(pod).out.y, ABOVE_Y);
   veil_over(pod, BELOW.x + APRON, BELOW.y + APRON);
   assert.equal(ask(pod).out.y, FIRST_Y);

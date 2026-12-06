@@ -43,9 +43,9 @@ function dim_of(dim, glint, under) {
 
 // The glint's picture with its corner at the place pixel (x, y): its own colours, or mixed over what is under it when `dim` is not null.
 function glint_blit(port, pic, at, dim) {
-  for (let j = 0; j < pic.h; j++) {
-    for (let i = 0; i < pic.w; i++) {
-      const colour = pic.pixels[j * pic.w + i];
+  for (let j = 0; j < pic.height; j++) {
+    for (let i = 0; i < pic.width; i++) {
+      const colour = pic.pixels[j * pic.width + i];
       const vx = at.x + i - port.x;
       const vy = at.y + j - port.y;
       if (colour === FX_NOTHING || vx < 0 || vy < 0 || vx >= VIEW_W || vy >= VIEW_H) continue;
@@ -69,8 +69,8 @@ function glint_draw(port, art, sc, tile) {
   const shift = hash_xy(tile.x, tile.y, tag) % TAKE_GLINT_PERIOD_MS;
   const bright = sc.motion === 0 || (sc.now + shift) % TAKE_GLINT_PERIOD_MS < TAKE_GLINT_BRIGHT_MS;
   const at = {
-    x: (tile.x + APRON) * TILE + (TILE >> 1) - (pic.w >> 1) + pic.dx,
-    y: (tile.y + APRON) * TILE + (TILE >> 1) - TAKE_GLINT_DY - (pic.h >> 1) + pic.dy,
+    x: (tile.x + APRON) * TILE + (TILE >> 1) - (pic.width >> 1) + pic.dx,
+    y: (tile.y + APRON) * TILE + (TILE >> 1) - TAKE_GLINT_DY - (pic.height >> 1) + pic.dy,
   };
   if (!bright && (sc.glint_dim === null || sc.glint_dim === undefined)) sc.glint_dim = dim_new(art.palette);
   glint_blit(port, pic, at, bright ? null : sc.glint_dim);

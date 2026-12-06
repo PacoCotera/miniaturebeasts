@@ -64,12 +64,12 @@ export function play_new(game) {
   return { game, held: null, rec: null, cams: [], ready: 0, peeking: 0 };
 }
 
-// What one picture is drawn from. g: the game; st: the status record; fx: the effects' record, whose clock (now) and motion are set
+// What one picture is drawn from. game: the game; st: the status record; fx: the effects' record, whose clock (now) and motion are set
 // before each draw; lv: the level of the place in play; walk: 1 while the last step was one of a held arrow (the pawn is drawn
 // standing). The art and the light come from main-load.mjs.
 export function scene_new(game, status, fx) {
   return {
-    g: game, lv: null, st: status, fx, now: 0, motion: 1, walk: 0, veil: veil_new(), pz: pieces_new(),
+    game, lv: null, st: status, fx, now: 0, motion: 1, walk: 0, veil: veil_new(), pz: pieces_new(),
     hold_art: null, pieces_art: null, wart: null, glint: null, glint_dim: null, light: null,
   };
 }

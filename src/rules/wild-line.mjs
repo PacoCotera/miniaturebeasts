@@ -68,7 +68,7 @@ function step_tile(game, lv, out) {
   const y = game.y + DIR_DY[game.facing];
   out.x = game.x;
   out.y = game.y;
-  if (x < 0 || y < 0 || x >= lv.grid.w || y >= lv.grid.h || level_walks(lv, y * lv.grid.w + x) === 0) return;
+  if (x < 0 || y < 0 || x >= lv.grid.width || y >= lv.grid.height || level_walks(lv, y * lv.grid.width + x) === 0) return;
   front_at(game, lv, x, y, front);
   if (front.kind === FRONT_NONE) { out.x = x; out.y = y; }
 }

@@ -32,12 +32,12 @@ export function port_of(pixels, cam) {
 
 // A picture stored plainly: width x height numbers. flip turns it round its middle.
 export function pic_of(pixels, width, height, flip) {
-  return { pixels, w: width, h: height, flip };
+  return { pixels, width: width, height: height, flip };
 }
 
 // A picture stored plainly, laid on the world view (VIEW_W wide), through the light table lut or null.
 export function blit_raw(view, x, y, pic, lut) {
-  const { pixels, w: width, h: height, flip } = pic;
+  const { pixels, width, height, flip } = pic;
   const j0 = Math.max(0, -y);
   const j1 = Math.min(height, VIEW_H - y);
   const i0 = Math.max(0, -x);
@@ -72,7 +72,7 @@ export function spr_of(set, kind) {
   }
   if (known[kind] === undefined) {
     known[kind] = {
-      rle: set.sprite_atlas, at: set.sprite_at[kind], w: set.sprite_w[kind], h: set.sprite_h[kind],
+      rle: set.sprite_atlas, at: set.sprite_at[kind], width: set.sprite_w[kind], height: set.sprite_h[kind],
       ax: set.sprite_ax[kind], ay: set.sprite_ay[kind]
     };
   }
@@ -90,7 +90,7 @@ export function blit_rle(canvas, x, y, spr) {
   const { rle } = spr;
   const dh = canvas.dst.length / canvas.dw;
   let cursor = spr.at;
-  for (let row = 0; row < spr.h; row++) {
+  for (let row = 0; row < spr.height; row++) {
     let cx = x;
     for (;;) {
       const skip = rle[cursor++];

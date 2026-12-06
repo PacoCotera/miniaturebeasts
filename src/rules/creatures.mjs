@@ -102,7 +102,7 @@ function field_for(cw, lv, tx, ty) {
   for (let k = 0; k < cw.field_n; k++) if (cw.field_key[k] === key) return cw.field[k];
   if (cw.field_n >= FIELD_CACHE_MAX) cw.field_n = 0;
   const k = cw.field_n;
-  if (cw.field[k] === undefined) cw.field[k] = new Int16Array(lv.grid.w * lv.grid.h);
+  if (cw.field[k] === undefined) cw.field[k] = new Int16Array(lv.grid.width * lv.grid.height);
   sites_field(lv, tx, ty, null, cw.field[k]);
   cw.field_key[k] = key;
   cw.field_n += 1;
@@ -112,7 +112,7 @@ function field_for(cw, lv, tx, ty) {
 // The neighbour nearer the target by the field f that she can stand on, or -1 (as the tile y * TILE_KEY + x).
 function path_next(game, lv, i, field) {
   const pl = game_here(game);
-  const width = lv.grid.w;
+  const width = lv.grid.width;
   const here = field[pl.cr_y[i] * width + pl.cr_x[i]];
   let best = -1;
   let bd = here;
@@ -120,7 +120,7 @@ function path_next(game, lv, i, field) {
     for (let k = 0; k < 4; k++) {
       const x = pl.cr_x[i] + DX[k];
       const y = pl.cr_y[i] + DY[k];
-      if (x < 0 || y < 0 || x >= width || y >= lv.grid.h) continue;
+      if (x < 0 || y < 0 || x >= width || y >= lv.grid.height) continue;
       const distance = field[y * width + x];
       if (distance >= 0 && distance < bd && cr_can_stand(game, lv, i, x, y)) { bd = distance; best = y * TILE_KEY + x; }
     }
@@ -132,7 +132,7 @@ function path_next(game, lv, i, field) {
 // into the place's shut map. Returns how many tiles are shut.
 function shut_fill(game, lv, i, target) {
   const pl = game_here(game);
-  const width = lv.grid.w;
+  const width = lv.grid.width;
   const shut = lv.cw.shut;
   shut.fill(0);
   for (let j = 0; j < pl.cr_n; j++) shut[pl.cr_y[j] * width + pl.cr_x[j]] = 1;
@@ -140,7 +140,7 @@ function shut_fill(game, lv, i, target) {
   shut[pl.cr_y[i] * width + pl.cr_x[i]] = 0;
   shut[((target / TILE_KEY) | 0) * width + (target % TILE_KEY)] = 0;
   let count = 0;
-  for (let j = 0; j < width * lv.grid.h; j++) count += shut[j];
+  for (let j = 0; j < width * lv.grid.height; j++) count += shut[j];
   return count;
 }
 
@@ -150,7 +150,7 @@ function field_round_others(game, lv, i, target, open_field) {
   if (shut_fill(game, lv, i, target) === 0) return open_field;
   const pl = game_here(game);
   sites_field(lv, target % TILE_KEY, (target / TILE_KEY) | 0, lv.cw.shut, lv.cw.scratch);
-  const at = pl.cr_y[i] * lv.grid.w + pl.cr_x[i];
+  const at = pl.cr_y[i] * lv.grid.width + pl.cr_x[i];
   const there = lv.cw.scratch[at];
   return there >= 0 && there <= open_field[at] + DETOUR_MAX ? lv.cw.scratch : open_field;
 }
@@ -163,7 +163,7 @@ function path_step_once(game, lv, i, target) {
   const ty = (target / TILE_KEY) | 0;
   if (pl.cr_x[i] === tx && pl.cr_y[i] === ty) return 0;
   const open_field = field_for(lv.cw, lv, tx, ty);
-  const here = open_field[pl.cr_y[i] * lv.grid.w + pl.cr_x[i]];
+  const here = open_field[pl.cr_y[i] * lv.grid.width + pl.cr_x[i]];
   if (here < 0) {
     cr_step_toward(game, lv, i, target, 0);
     return 1;

@@ -114,7 +114,7 @@ function placed_apart(game, x, y, distance) {
 // Can a creature stand on tile (x, y): ground it can reach and stand on, with nothing on it (a hidden pod counts).
 function spot_free(game, level, x, y) {
   const grid = level.grid;
-  if (grid.reach[y * grid.w + x] === 0 || !stand_ground(level, x, y)) return 0;
+  if (grid.reach[y * grid.width + x] === 0 || !stand_ground(level, x, y)) return 0;
   return stand_on(game, level, x, y, -1) === 0 && podw_at(game_here(game).pod, x, y) < 0 ? 1 : 0;
 }
 
@@ -131,9 +131,9 @@ function spot_wanted(game, grid, x, y, avoid) {
 function spot_find(game, level, stream, avoid) {
   const grid = level.grid;
   for (let tries = 0; tries < TRIES; tries++) {
-    const x = SEARCH.box_w > 0 ? SEARCH.box_x + dice_stream_below(stream, SEARCH.box_w) : 1 + dice_stream_below(stream, grid.w - 2);
-    const y = SEARCH.box_w > 0 ? SEARCH.box_y + dice_stream_below(stream, SEARCH.box_h) : 1 + dice_stream_below(stream, grid.h - 2);
-    if (x < 0 || y < 0 || x >= grid.w || y >= grid.h) continue;
+    const x = SEARCH.box_w > 0 ? SEARCH.box_x + dice_stream_below(stream, SEARCH.box_w) : 1 + dice_stream_below(stream, grid.width - 2);
+    const y = SEARCH.box_w > 0 ? SEARCH.box_y + dice_stream_below(stream, SEARCH.box_h) : 1 + dice_stream_below(stream, grid.height - 2);
+    if (x < 0 || y < 0 || x >= grid.width || y >= grid.height) continue;
     if (spot_free(game, level, x, y) && spot_wanted(game, grid, x, y, avoid)) return y * TILE_KEY + x;
   }
   return -1;

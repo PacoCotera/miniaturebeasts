@@ -30,14 +30,14 @@ test('the band covers a column by its edges, as the reference does', () => {
   assert.equal(weather_covers(w, 5), false);
 });
 
-test('the map reads the band as { on, x, dir, heading }: its west edge as the game keeps it, gone when it is gone', () => {
+test('the map reads the band as { on, west, dir, heading }: its west edge as the game keeps it, gone when it is gone', () => {
   const w = weather_new();
-  const band = { on: 9, x: 9, dir: 9, heading: 9 };
+  const band = { on: 9, west: 9, dir: 9, heading: 9 };
   weather_band_read(w, band);
-  assert.deepEqual(band, { on: 0, x: 0, dir: 0, heading: 1 });
+  assert.deepEqual(band, { on: 0, west: 0, dir: 0, heading: 1 });
   weather_band_set(w, 2.25, -1, 3);
   weather_band_read(w, band);
-  assert.deepEqual(band, { on: 1, x: 2.25, dir: -1, heading: 1 });
+  assert.deepEqual(band, { on: 1, west: 2.25, dir: -1, heading: 1 });
   weather_band_gone(w);
   weather_band_read(w, band);
   assert.equal(band.on, 0);

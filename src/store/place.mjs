@@ -36,7 +36,7 @@ function fit_new() {
 // The record, made once and filled again by each place_view: with ok 0 it holds no place. Every field a place has is named here.
 export function place_new() {
   const out = {
-    ok: 0, cell: 0, seed: 0, bytes: 0, w: 0, h: 0, apron: 0, layer_n: 0, ground: 0, spawn_x: 0, spawn_y: 0, fit_n: 0,
+    ok: 0, cell: 0, seed: 0, bytes: 0, width: 0, height: 0, apron: 0, layer_n: 0, ground: 0, spawn_x: 0, spawn_y: 0, fit_n: 0,
     decal_n: 0, prop_n: 0, crown_n: 0, open_n: 0, area_n: 0,
     comp_side: new Uint8Array(PLACE_SIDES), fit_by: new Uint8Array(PLACE_BY_N),
     tiles: new Uint8Array(0), reach: new Uint8Array(0), clear: new Uint8Array(0), shelter: new Uint8Array(0), press: new Uint8Array(0),
@@ -81,8 +81,8 @@ function head_read(bytes, out) {
   out.bytes = bytes.length;
   out.cell = number_at(bytes, PLACE_AT_CELL, 2);
   out.seed = number_at(bytes, PLACE_AT_SEED, 4);
-  out.w = bytes[PLACE_AT_W];
-  out.h = bytes[PLACE_AT_H];
+  out.width = bytes[PLACE_AT_W];
+  out.height = bytes[PLACE_AT_H];
   out.apron = bytes[PLACE_AT_APRON];
   out.layer_n = bytes[PLACE_AT_LAYER_N];
   out.ground = bytes[PLACE_AT_GROUND];

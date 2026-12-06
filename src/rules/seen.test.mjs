@@ -29,12 +29,12 @@ function place(rows, raised) {
   return { g: g, lv: lv };
 }
 const open = (w, h) => place(Array.from({ length: h }, () => '.'.repeat(w)));
-const count = (g, lv) => { let n = 0; for (let y = 0; y < lv.grid.h; y++) for (let x = 0; x < lv.grid.w; x++) n += (game_here(g).seen[y] >>> x) & 1; return n; };
+const count = (g, lv) => { let n = 0; for (let y = 0; y < lv.grid.height; y++) for (let x = 0; x < lv.grid.width; x++) n += (game_here(g).seen[y] >>> x) & 1; return n; };
 const lit = (g, x, y) => (game_here(g).seen[y] >>> x) & 1;
 
 // -- the recordings ----------------------------------------------------------------------------------------
 
-const rows_of = (g, lv) => Array.from(game_here(g).seen).slice(0, lv.grid.h);   // the place's rows as a recording has them (the record holds the longest place's)
+const rows_of = (g, lv) => Array.from(game_here(g).seen).slice(0, lv.grid.height);   // the place's rows as a recording has them (the record holds the longest place's)
 function replay_rows(name) {
   const doc = json(REPLAYS + name);
   const { lv } = start_place(BAKED + 'places/g7-45-41.json');

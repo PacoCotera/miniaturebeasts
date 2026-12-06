@@ -85,15 +85,15 @@ function feat_on(lv, x, y) {
 // and no set piece of the baked place on it.
 function print_free(lv, x, y) {
   const grid = lv.grid;
-  if (x < 1 || y < 1 || x >= grid.w - 1 || y >= grid.h - 1) return 0;
-  if (!grid.reach[y * grid.w + x] || !stand_ground(lv, x, y)) return 0;
+  if (x < 1 || y < 1 || x >= grid.width - 1 || y >= grid.height - 1) return 0;
+  if (!grid.reach[y * grid.width + x] || !stand_ground(lv, x, y)) return 0;
   return feat_on(lv, x, y) === 0 ? 1 : 0;
 }
 
 // Whether the paw sign may be drawn on tile (x, y): a free tile with no crown over it and no decal on it.
 function mark_fits(lv, x, y) {
   if (!print_free(lv, x, y)) return 0;
-  const at = y * lv.grid.w + x;
+  const at = y * lv.grid.width + x;
   return lv.grid.clear[at] !== 0 && lv.decal_on[at] === 0 ? 1 : 0;
 }
 

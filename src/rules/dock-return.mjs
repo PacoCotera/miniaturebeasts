@@ -52,7 +52,7 @@ export function dock_take_returned(game, inn) {
 // ---------------------------------------------------------------- burying them
 // Can a pod lie on tile (x, y): ground he can reach and stand on, no bush, no Loika in sight, no pod, no slab, nothing a slab left, and not where he stands.
 function tile_free(game, lv, x, y) {
-  if (!stand_ground(lv, x, y) || !lv.grid.reach[y * lv.grid.w + x]) return 0;
+  if (!stand_ground(lv, x, y) || !lv.grid.reach[y * lv.grid.width + x]) return 0;
   return stand_on(game, lv, x, y, -1) & (STAND_PIECE | STAND_LOIKA_OUT | STAND_PAWN | STAND_POD | STAND_SLAB | STAND_LEFT | STAND_FRUIT) ?
     0 :
     1;
@@ -80,8 +80,8 @@ function slot_spot(game, lv, ex, ey) {
 function ring_spot(game, lv, ex, ey, ret) {
   const grid = lv.grid;
   const found = { count: 0, near: -1, near_d: 0 };
-  for (let y = 0; y < grid.h; y++) {
-    for (let x = 0; x < grid.w; x++) if (tile_free(game, lv, x, y)) ring_note(found, x, y, ex, ey);
+  for (let y = 0; y < grid.height; y++) {
+    for (let x = 0; x < grid.width; x++) if (tile_free(game, lv, x, y)) ring_note(found, x, y, ex, ey);
   }
   if (found.count === 0) return found.near;
   const pick = dice_end(dice_int(dice_int(dice_int(dice_str(dice_start(), 'ret'), game.trip.seed), ret), game.cell)) % found.count;

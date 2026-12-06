@@ -43,6 +43,6 @@ export function stones_load(stones, bytes) {
   if (pack_open_n(bytes, PACK_STONES, STONES_TABLES, pack) !== PACK_OK) return STONES_ERR_FORMAT;
   const tables = stones_tables(pack);
   if (tables === null) return STONES_ERR_SIZE;
-  Object.assign(stones, tables, { n: tables.id.length });
+  Object.assign(stones, tables, { count: tables.id.length });
   return STONES_OK;
 }

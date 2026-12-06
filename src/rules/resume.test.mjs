@@ -121,12 +121,12 @@ test('open: the pawn of a record on a tile that no longer walks is put on the ne
   for (const k of [ACT_CONFIRM, ACT_CONFIRM]) expedition_press(g, w, k);
   const lv = w.lv[g.slot];
   let bad = -1;
-  for (let i = 0; i < lv.grid.w * lv.grid.h && bad < 0; i++) if (!level_walks(lv, i) && lv.grid.reach[i] === 0) bad = i;
+  for (let i = 0; i < lv.grid.width * lv.grid.height && bad < 0; i++) if (!level_walks(lv, i) && lv.grid.reach[i] === 0) bad = i;
   assert.ok(bad >= 0, 'the place has a tile that does not walk');
-  game_set_pos(g, bad % lv.grid.w, (bad / lv.grid.w) | 0);
+  game_set_pos(g, bad % lv.grid.width, (bad / lv.grid.width) | 0);
   const back = through(rec, g, w);
   assert.equal(back.code, SAVE_OK);
-  const i = back.g.y * lv.grid.w + back.g.x;
+  const i = back.g.y * lv.grid.width + back.g.x;
   assert.equal(level_walks(lv, i), 1);
   assert.equal(lv.grid.reach[i], 1);
 });

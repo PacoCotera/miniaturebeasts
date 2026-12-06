@@ -177,7 +177,7 @@ function cursor_draw(view, realm, cell) {
 
 // A 20 px piece of the map art with its middle on (x, y).
 function piece_centred(view, art, piece, x, y) {
-  mark_blit(view, art, piece, x - (art.w[piece] >> 1), y - (art.h[piece] >> 1));
+  mark_blit(view, art, piece, x - (art.widths[piece] >> 1), y - (art.heights[piece] >> 1));
 }
 
 // The arrow piece, from MAPPIECE_WAY_ARROW_20, of a stretch that runs across and down pixels (one of them 0).
@@ -194,7 +194,7 @@ function stretch_draw(view, art, from, to) {
   const across = place_x(to) - place_x(from);
   const down = place_y(to) - place_y(from);
   const length = Math.abs(across) + Math.abs(down);
-  const arrowed = length >= 2 * art.w[MAPPIECE_WAY_ARROW_20];
+  const arrowed = length >= 2 * art.widths[MAPPIECE_WAY_ARROW_20];
   for (let at = 0; at < length; at += MAPWAY_PITCH) {
     if (arrowed && Math.abs(at - (length >> 1)) < MAPWAY_ARROW_CLEAR) continue;
     piece_centred(view, art, MAPPIECE_DOT_WAY_20, x + Math.sign(across) * at, y + Math.sign(down) * at);
@@ -206,8 +206,8 @@ function stretch_draw(view, art, from, to) {
 function corners_draw(view, art, cell) {
   const left = place_x(cell);
   const top = place_y(cell);
-  const right = left + MAPFILE_TILES_W * win.scale - art.w[MAPPIECE_CORNER_20];
-  const bottom = top + MAPFILE_TILES_H * win.scale - art.h[MAPPIECE_CORNER_20];
+  const right = left + MAPFILE_TILES_W * win.scale - art.widths[MAPPIECE_CORNER_20];
+  const bottom = top + MAPFILE_TILES_H * win.scale - art.heights[MAPPIECE_CORNER_20];
   mark_blit(view, art, MAPPIECE_CORNER_20, left, top);
   mark_blit(view, art, MAPPIECE_CORNER_20 + 1, right, top);
   mark_blit(view, art, MAPPIECE_CORNER_20 + 2, left, bottom);

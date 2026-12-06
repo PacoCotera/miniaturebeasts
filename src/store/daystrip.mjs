@@ -10,7 +10,7 @@ import { piece_bgra } from './piece.mjs';
 
 const STRIP_N = DAY_PART_N * STRIP_LIGHT_PER_PX;
 
-// bytes: the file. Returns { err, frame, overlay, strips }: each { w, h, bgra }; strips has one for each part of day and light of its pixel
+// bytes: the file. Returns { err, frame, overlay, strips }: each { width, height, bgra }; strips has one for each part of day and light of its pixel
 // (part * 3 + light spent mod 3).
 export function daystrip_load(bytes) {
   const out = { err: PACK_OK, frame: null, overlay: null, strips: [] };

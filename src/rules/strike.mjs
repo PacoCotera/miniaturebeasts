@@ -88,7 +88,7 @@ function stray_hits(game, lv, on_map) {
 
 // He is not on the tile the stray was aimed at, or that tile is sheltered.
 function stray_tile_safe(game, lv) {
-  return game.strike.stray_x !== game.x || game.strike.stray_y !== game.y || level_sheltered(lv, game.y * lv.grid.w + game.x) !== 0 ? 1 : 0;
+  return game.strike.stray_x !== game.x || game.strike.stray_y !== game.y || level_sheltered(lv, game.y * lv.grid.width + game.x) !== 0 ? 1 : 0;
 }
 
 // The cells round a cell that lie inside the map, in the reference's order (up, down, left, right): written to `out`, how many.
@@ -171,8 +171,8 @@ export function strike_land_place(game, lv) {
 
 // Can a strike be aimed at tile (x, y): inside the place, not sheltered, not a tile that blocks.
 function aim_open(lv, x, y) {
-  if (x < 0 || y < 0 || x >= lv.grid.w || y >= lv.grid.h) return 0;
-  const i = y * lv.grid.w + x;
+  if (x < 0 || y < 0 || x >= lv.grid.width || y >= lv.grid.height) return 0;
+  const i = y * lv.grid.width + x;
   return level_sheltered(lv, i) === 0 && level_walks(lv, i) !== 0 ? 1 : 0;
 }
 

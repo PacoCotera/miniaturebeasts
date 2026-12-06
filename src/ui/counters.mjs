@@ -29,7 +29,7 @@ function width(value) {
   return 14 + 3 + type_w('' + value, 0) + 2;
 }
 
-// hud: the top bar's pieces ({ dsc, w, h }) in the order of data/hud.mjs; parent: the top bar.
+// hud: the top bar's pieces ({ dsc, width, height }) in the order of data/hud.mjs; parent: the top bar.
 export function counters_build(parent, hud) {
   for (let k = 0; k < MAT_COUNT; k++) {
     ui.flash[k] = rect_make(parent, { x: 0, y: SCREEN_H, w: 8, h: 18 }, COL_AMBER);

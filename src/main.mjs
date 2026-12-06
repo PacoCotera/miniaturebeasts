@@ -110,8 +110,8 @@ function place_redraw() {
   scene.lv = lv;
   light_set(scene.light, status.level);   // the clock's light for this picture
   seen_far_fill(play.game, lv, far);
-  fx_veil(play.game, far, lv.grid.w, lv.grid.h, platform_now());   // the Call's ring lifts the veil behind itself
-  veil_make(scene.veil, far, lv.grid.w + 2 * EDGE_M, lv.grid.h + 2 * EDGE_M);
+  fx_veil(play.game, far, lv.grid.width, lv.grid.height, platform_now());   // the Call's ring lifts the veil behind itself
+  veil_make(scene.veil, far, lv.grid.width + 2 * EDGE_M, lv.grid.height + 2 * EDGE_M);
   camera_follow(cam, world.pic_w, world.pic_h, play.game.x + APRON, play.game.y + APRON);
   const out = pan_active(pan) === 1 ? pan_frac(pan, platform_now()) : 0;
   fx_before_draw(play.game, scene, platform_now(), 1 - platform_reduced_motion());
@@ -312,7 +312,7 @@ async function game_begin(seed, record) {
   const next = game_new();
   if (resume_open(record, next, set.world) !== SAVE_OK) return load_failure(LOAD_ERR_NOT_HELD, LOAD_PART_PLACES, 0, '');
   play.game = next;
-  scene.g = play.game;
+  scene.game = play.game;
   play.held = set.world;
   play.rec = record;
   loaded.realm = play.held.realm;

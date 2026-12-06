@@ -60,7 +60,7 @@ function hide(label) {
 }
 
 // Builds the objects: the tally's labels over the Case, and the sealed screen's own bars, lines and crate words. hud: the top bar's pieces
-// ({ dsc, w, h } in the order of data/hud.mjs).
+// ({ dsc, width, height } in the order of data/hud.mjs).
 export function end_build(hud) {
   const root = screen_root();
   const label = (colour, mode) => type_label_make(root, colour, mode);
@@ -158,7 +158,7 @@ export function end_case_show(view, game, now, sendable) {
   cargo_line_set(sendable ? WORD_END : '');
   const sleeper = end_sleeper(game.hold);
   const sleeper_name = sleeper >= 0 ? loika_name(game.night.name_no, game.hold.pod_loika[sleeper]) : '';
-  end_lines_preview(end_branch(game), game.hold.pod_n, game.bay.n, sleeper_name, lines);
+  end_lines_preview(end_branch(game), game.hold.pod_n, game.bay.count, sleeper_name, lines);
   if (game.dock.exp_shield < game.dock.exp_smax) end_lines_mend(end_branch(game), lines);
   if (end_seals(game) === 0) {
     tally_hide();
@@ -224,7 +224,7 @@ function sealed_words_hide() {
 // spot { x, y, none }. hart: the pods' pictures.
 function crate_show(view, hart, game, i, spot) {
   const { x, y, none } = spot;
-  const holds = i < game.bay.n;
+  const holds = i < game.bay.count;
   if (!holds && !none) {
     crate_free_draw(view, x, y);
     return;
@@ -233,7 +233,7 @@ function crate_show(view, hart, game, i, spot) {
   const pods = holds ? game.bay.pod_n[i] : 0;
   for (let pod = 0; pod < pods && pod < POD_MAX; pod++) grounds[pod] = game.bay.pod_ground[i * POD_MAX + pod];
   crate_draw(view, x, y, hart.pod_one, { holds: holds ? 1 : 0, pods, grounds });
-  put(obj.crate_name[i], 'E' + (holds ? game.bay.num[i] : game.report.n), x + CRATE_TEXT_DX, y + CRATE_NAME_DY);
+  put(obj.crate_name[i], 'E' + (holds ? game.bay.num[i] : game.report.number), x + CRATE_TEXT_DX, y + CRATE_NAME_DY);
   if (!holds) { put(obj.crate_none[i], 'empty', x + CRATE_TEXT_DX, y + CRATE_NONE_DY); return; }
   let mx = x + CRATE_TEXT_DX;
   for (let k = 0; k < MAT_COUNT; k++) {
@@ -247,8 +247,8 @@ function crate_show(view, hart, game, i, spot) {
 // The goal in the top bar's room: the dock's once a crate lies in the Bay, else the first walk's own (st: the status record).
 function goal_forms(game, st) {
   let pods = game.hold.pod_n > 0 ? 1 : 0;
-  for (let i = 0; i < game.bay.n; i++) if (game.bay.pod_n[i] > 0) pods = 1;
-  const full = game.bay.n > 0 ? (pods === 1 ? WORD_GOAL_DOCK : WORD_GOAL_DOCK_FINDS) : lines_goal(st);
+  for (let i = 0; i < game.bay.count; i++) if (game.bay.pod_n[i] > 0) pods = 1;
+  const full = game.bay.count > 0 ? (pods === 1 ? WORD_GOAL_DOCK : WORD_GOAL_DOCK_FINDS) : lines_goal(st);
   if (full === '') return [];
   return [type_clean(full), type_clean(full.split(MID)[0])];
 }
@@ -257,7 +257,7 @@ function goal_forms(game, st) {
 // it says to lift, as the reference's startBlock); under the crates the line says how many wait; the box says what the dock last said ("The
 // Station has them · 2 pods"), else points at the Dock key while a crate waits.
 function sealed_words(game, st) {
-  const bay_words = game.bay.n > 0 ? type_clean(end_lines_bay(game.bay.n)) : '';
+  const bay_words = game.bay.count > 0 ? type_clean(end_lines_bay(game.bay.count)) : '';
   if (game.dock.seated !== 0)
     line_show(obj.row, {
       ok: type_clean(WORD_LIFT_TO_EXPLORE), back: type_clean(WORD_MENU), dim: true, forms: [type_clean(WORD_DOCKED_LIFT)],
@@ -266,7 +266,7 @@ function sealed_words(game, st) {
     line_show(obj.row, { ok: type_clean(WORD_NEXT), back: type_clean(WORD_MENU), dim: true, forms: [type_clean(WORD_PROBE_BROKEN)] });
   else line_show(obj.row, { ok: type_clean(WORD_NEXT), back: type_clean(WORD_MENU), forms: bay_words === '' ? [] : [bay_words] });
   if (st.msg_kind !== MSG_NONE) message_show(type_clean(lines_message(st, '')), -1, 0);
-  else if (game.bay.n > 0) message_show(type_clean(WORD_TEACH_DOCK), -1, 0);
+  else if (game.bay.count > 0) message_show(type_clean(WORD_TEACH_DOCK), -1, 0);
   else screen_hide_message();
 }
 
@@ -319,13 +319,13 @@ function outcome_rows(card, rows) {
 
 // The Bay: three crates (an empty bay with nothing to show draws none) and under them its line and the Station's.
 function bay_rows(game, card, rows) {
-  const none = card.none === 1 && game.bay.n < BAY;
-  if (game.bay.n > 0 || none) rows.push({ crates: none ? 1 : 0, step: SEALED_CRATES_H });
-  if (game.bay.n === 0) {
+  const none = card.none === 1 && game.bay.count < BAY;
+  if (game.bay.count > 0 || none) rows.push({ crates: none ? 1 : 0, step: SEALED_CRATES_H });
+  if (game.bay.count === 0) {
     rows[rows.length - 1].step += SEALED_GAP;
     return;
   }
-  rows.push(line_row(obj.bay, end_lines_bay(game.bay.n), SEALED_ROW));
+  rows.push(line_row(obj.bay, end_lines_bay(game.bay.count), SEALED_ROW));
   rows.push(line_row(obj.station, end_lines_station(), SEALED_STATION_STEP));
 }
 
@@ -336,7 +336,7 @@ export function sealed_show(view, hart, game, st) {
   sealed_back(view);
   const rep = game.report;
   topbar_put(obj.top, 0);
-  topbar_title(obj.top, type_clean(end_lines_title(rep.n)), goal_forms(game, st), game.days + 1);
+  topbar_title(obj.top, type_clean(end_lines_title(rep.number)), goal_forms(game, st), game.days + 1);
   lv.obj_set_pos(obj.line, 0, BAR_H + VIEW_H);
   sealed_words(game, st);
   end_lines_outcome(rep, rep.pods, outcome, game.strike);
@@ -347,7 +347,7 @@ export function sealed_show(view, hart, game, st) {
       put(row.label, type_clip(type_clean(row.text), SEALED_ROOM, row.scale), SEALED_X, y);
     } else {
       for (let i = 0; i < BAY; i++) {
-        crate_show(view, hart, game, i, { x: SEALED_CRATE_X + i * SEALED_CRATE_STEP, y, none: row.crates === 1 && i === game.bay.n });
+        crate_show(view, hart, game, i, { x: SEALED_CRATE_X + i * SEALED_CRATE_STEP, y, none: row.crates === 1 && i === game.bay.count });
       }
     }
     y += row.step;

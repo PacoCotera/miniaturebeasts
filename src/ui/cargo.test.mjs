@@ -40,7 +40,7 @@ test('up and down move the brackets and never turn a page, however often they ar
   for (let k = 0; k < 20; k++) assert.equal(cargo_key(game, k < 10 ? ACT_DOWN : ACT_UP), 0);
 });
 
-const picture = { w: 1, h: 1, pixels: new Uint8Array(1), flip: 0 };
+const picture = { width: 1, height: 1, pixels: new Uint8Array(1), flip: 0 };
 const hart = { crate_lid: picture, pod_one: Array.from({ length: 8 }, () => picture), pod_two: Array.from({ length: 8 }, () => picture) };
 const art = { fruit: picture };
 

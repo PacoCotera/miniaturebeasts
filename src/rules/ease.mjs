@@ -47,8 +47,8 @@ function env_marks(cw) {
 export function ease_env_fill(game, lv, rt_part) {
   if (game_here(game).cr_n === 0) return;   // nobody to hear
   const out = lv.ground === GROUND_CAVE ? 0 : 1;
-  ENV.width = lv.grid.w;
-  ENV.height = lv.grid.h;
+  ENV.width = lv.grid.width;
+  ENV.height = lv.grid.height;
   ENV.tiles = lv.grid.tiles;
   ENV.mark.fill(0);
   ENV.wind = -1;

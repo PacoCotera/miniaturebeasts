@@ -29,7 +29,7 @@ export function veil_cover_load(bytes) {
 export function veil_new(room_w = MASK_W, room_h = MASK_H) {
   const eighths = 16 * room_w * room_h;
   return {
-    w: 0, h: 0, far: new Uint8Array(room_w * room_h), grid: new Uint8Array(eighths),
+    width: 0, height: 0, far: new Uint8Array(room_w * room_h), grid: new Uint8Array(eighths),
     hf: new Uint8Array(eighths), hc: new Uint8Array(eighths), core: new Uint8Array(eighths),
   };
 }
@@ -77,7 +77,7 @@ function disc_hit(distances, ew, eh, x, y) {
 
 // The far bit of the tile that eighth (ex, ey) lies in.
 function tile_far(mask, ex, ey) {
-  return mask.far[(ey >> 2) * mask.w + (ex >> 2)];
+  return mask.far[(ey >> 2) * mask.width + (ex >> 2)];
 }
 
 // The grid of the mask before the lone near tiles are looked at: an eighth is far when its tile is, or when no near core of
@@ -111,7 +111,7 @@ function tile_m8(mask, tx, ty) {
   for (let side = 0; side < 8; side++) {
     const x = tx + NB_X[side];
     const y = ty + NB_Y[side];
-    if (x >= 0 && y >= 0 && x < mask.w && y < mask.h && mask.far[y * mask.w + x]) m8 |= 1 << side;
+    if (x >= 0 && y >= 0 && x < mask.width && y < mask.height && mask.far[y * mask.width + x]) m8 |= 1 << side;
   }
   return m8;
 }
@@ -119,12 +119,12 @@ function tile_m8(mask, tx, ty) {
 // The eighths of the mask: 1 far. A near tile whose sixteen eighths all came out far takes its quarter look, so a lone near tile
 // or a narrow lift never vanishes.
 function eighth_grid(mask) {
-  const ew = 4 * mask.w;
-  const eh = 4 * mask.h;
+  const ew = 4 * mask.width;
+  const eh = 4 * mask.height;
   grid_open(mask, ew, eh);
-  for (let ty = 0; ty < mask.h; ty++) {
-    for (let tx = 0; tx < mask.w; tx++) {
-      if (mask.far[ty * mask.w + tx] || tile_all_far(mask, ew, tx, ty) === 0) continue;
+  for (let ty = 0; ty < mask.height; ty++) {
+    for (let tx = 0; tx < mask.width; tx++) {
+      if (mask.far[ty * mask.width + tx] || tile_all_far(mask, ew, tx, ty) === 0) continue;
       const quarters = quarter_far(tile_m8(mask, tx, ty));
       for (let j = 0; j < 4; j++)
         for (let i = 0; i < 4; i++) mask.grid[(4 * ty + j) * ew + 4 * tx + i] = (quarters >> ((j >> 1) * 2 + (i >> 1))) & 1;
@@ -134,13 +134,13 @@ function eighth_grid(mask) {
 
 // Sets the mask from far (width x height tiles, 1 under the veil); nothing is redone while the bits stand. Returns 1 when the mask changed.
 export function veil_make(mask, far, width, height) {
-  if (mask.w === width && mask.h === height) {
+  if (mask.width === width && mask.height === height) {
     let same = 1;
     for (let i = 0; i < width * height; i++) if (mask.far[i] !== far[i]) { same = 0; break; }
     if (same) return 0;
   }
-  mask.w = width;
-  mask.h = height;
+  mask.width = width;
+  mask.height = height;
   mask.far.set(far.subarray(0, width * height));
   eighth_grid(mask);
   return 1;
@@ -148,8 +148,8 @@ export function veil_make(mask, far, width, height) {
 
 // The far bit of eighth (x, y) of the grid; past the mask's side it reads as the nearest one.
 function grid_at(mask, x, y) {
-  const ew = 4 * mask.w;
-  const eh = 4 * mask.h;
+  const ew = 4 * mask.width;
+  const eh = 4 * mask.height;
   return mask.grid[Math.min(eh - 1, Math.max(0, y)) * ew + Math.min(ew - 1, Math.max(0, x))];
 }
 
@@ -273,6 +273,6 @@ export function veil_far_small(mask, tile_size, pixel_x, pixel_y) {
 export function veil_hidden(mask, cx, cy) {
   const x = cx + TILE_OFF;
   const y = cy + TILE_OFF;   // (for a place next door, cx and cy are in the place's own picture tiles, the neighbour's offset added)
-  if (x < 0 || y < 0 || x >= mask.w || y >= mask.h) return 1;
-  return mask.far[y * mask.w + x];
+  if (x < 0 || y < 0 || x >= mask.width || y >= mask.height) return 1;
+  return mask.far[y * mask.width + x];
 }

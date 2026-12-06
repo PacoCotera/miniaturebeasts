@@ -50,17 +50,17 @@ export const BAKED = new URL('../baked/', import.meta.url).href;   // beside src
 
 const YELLOW_NO = 42;   // the bolt's yellow in the walk art's palette
 
-// The HUD: each piece of the top bar and bottom line as an image in the module's memory: { dsc, w, h } in the order of data/hud.mjs.
+// The HUD: each piece of the top bar and bottom line as an image in the module's memory: { dsc, width, height } in the order of data/hud.mjs.
 export function hud_images(module, loaded) {
   const out = [];
   const hud = loaded.hud;
-  for (let i = 0; i < HUD_PIECES; i++) out.push({ dsc: platform_image(module, hud.w[i], hud.h[i], hud.bgra[i]), width: hud.w[i], height: hud.h[i] });
+  for (let i = 0; i < HUD_PIECES; i++) out.push({ dsc: platform_image(module, hud.widths[i], hud.heights[i], hud.bgra[i]), width: hud.widths[i], height: hud.heights[i] });
   return out;
 }
 
 // the day strip's pictures as images in the module's memory (image descriptor handles).
 export function day_images(module, loaded) {
-  const make = (pic) => platform_image(module, pic.w, pic.h, pic.bgra);
+  const make = (pic) => platform_image(module, pic.width, pic.height, pic.bgra);
   return { frame: make(loaded.strip.frame), overlay: make(loaded.strip.overlay), strips: loaded.strip.strips.map(make) };
 }
 
@@ -94,13 +94,13 @@ export function face_images(module, loaded) {
 // }. Palette number 0 is nothing.
 export function pod_image(module, loaded, scene) {
   const pic = scene.hold_art.pod_one[POD_SHELL_COUNT];
-  return { dsc: palette_image(module, loaded.art.palette, pic), width: pic.w, height: pic.h };
+  return { dsc: palette_image(module, loaded.art.palette, pic), width: pic.width, height: pic.height };
 }
 
 // A picture of palette numbers as an image in the module's memory (0 is nothing): its image descriptor handle.
 function palette_image(module, pal, pic) {
-  const bgra = new Uint8Array(pic.w * pic.h * 4);
-  for (let k = 0; k < pic.w * pic.h; k++) {
+  const bgra = new Uint8Array(pic.width * pic.height * 4);
+  for (let k = 0; k < pic.width * pic.height; k++) {
     const colour = pic.pixels[k];
     if (colour === 0) continue;
     bgra[k * 4] = pal[colour * 3 + 2];
@@ -108,7 +108,7 @@ function palette_image(module, pal, pic) {
     bgra[k * 4 + 2] = pal[colour * 3];
     bgra[k * 4 + 3] = 255;
   }
-  return platform_image(module, pic.w, pic.h, bgra);
+  return platform_image(module, pic.width, pic.height, bgra);
 }
 
 // The bottom line's conditions pictures: the bolt in yellow and cream, the fog's mark, the four wind marks (image descriptor handles)

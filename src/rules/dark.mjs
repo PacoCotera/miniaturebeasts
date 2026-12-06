@@ -53,9 +53,9 @@ function piece_holds(lv, pl, feature, x, y) {
 // The free tiles: reached ground that nothing holds. With `pick` below 0 how many there are; else the pick-th in reading order, the one the
 // reference splices out of its list when it is drawn.
 function free_tiles(game, lv, on_map, pick) {
-  const width = lv.grid.w;
+  const width = lv.grid.width;
   let free_count = 0;
-  for (let i = 0; i < width * lv.grid.h; i++) {
+  for (let i = 0; i < width * lv.grid.height; i++) {
     if (lv.grid.reach[i] === 0 || tile_taken(game, lv, i % width, (i / width) | 0, on_map) !== 0) continue;
     if (free_count === pick) return i;
     free_count += 1;
@@ -69,7 +69,7 @@ function free_tiles(game, lv, on_map, pick) {
 function pods_fall(game, lv, on_map) {
   const hold = game.hold;
   const pods = game_here(game).pod;
-  const width = lv.grid.w;
+  const width = lv.grid.width;
   const st = dice_stream_new(dice_draw_isii(game.trip.seed, 'drop', game.exp_n, game.acts));
   let fell = 0;
   for (let k = 0; k < hold.pod_n && pods.count < WORLD_POD_MAX; k++) {

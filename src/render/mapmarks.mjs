@@ -30,8 +30,8 @@ const kinds_used = new Uint8Array(MAPFILE_CELLS); // by place: the minis of its 
 
 // A piece of the map art with its top left on (x, y), clipped to the view.
 export function mark_blit(view, art, which, x, y) {
-  const width = art.w[which];
-  const height = art.h[which];
+  const width = art.widths[which];
+  const height = art.heights[which];
   const pixels = art.pixels[which];
   for (let j = Math.max(0, -y); j < Math.min(height, VIEW_H - y); j++) {
     for (let i = Math.max(0, -x); i < Math.min(width, VIEW_W - x); i++) {
@@ -63,7 +63,7 @@ ASKS[MAPMARK_GATE] = {
   },
 };
 ASKS[MAPMARK_POD] = {
-  count: (cell) => scene.game.place[cell].pod.n,
+  count: (cell) => scene.game.place[cell].pod.count,
   there: (cell, k) => {
     if (known_pod(scene.game, cell, k) === 0) return 0;
     spot.x = scene.game.place[cell].pod.x[k];
@@ -175,8 +175,8 @@ function mini_blit(x, y) {
 // after those of the rows drawn before it. Draws the piece and uses its place in the row.
 function row_blit(piece, cell, left, top) {
   const art = scene.art;
-  const x = left + MAPROW_INSET + row_used[cell] * art.w[piece];
-  mark_blit(scene.view, art, piece, x, top + MAPFILE_TILES_H * scene.win.scale - MAPROW_INSET - art.h[piece]);
+  const x = left + MAPROW_INSET + row_used[cell] * art.widths[piece];
+  mark_blit(scene.view, art, piece, x, top + MAPFILE_TILES_H * scene.win.scale - MAPROW_INSET - art.heights[piece]);
   row_used[cell] += 1;
 }
 
@@ -202,7 +202,7 @@ function row_draw(row, cell, left, top) {
     if (row.stand === MAPSTAND_KINDS) { kinds_blit(cell, left, top); continue; }
     mark_middle(row, left, top, middle);
     if (piece === MAPPIECE_KIND_MINI) mini_blit(middle.x - (CREATURE_MINI_SIZE >> 1), middle.y - (CREATURE_MINI_SIZE >> 1));
-    else mark_blit(scene.view, scene.art, piece, middle.x - (scene.art.w[piece] >> 1), middle.y - (scene.art.h[piece] >> 1));
+    else mark_blit(scene.view, scene.art, piece, middle.x - (scene.art.widths[piece] >> 1), middle.y - (scene.art.heights[piece] >> 1));
   }
 }
 

@@ -25,7 +25,7 @@ function field(w, h, feats) {
   for (const f of feats || []) place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
   return level_make(p, blocked);
 }
-const ART = { glint: { w: 3, h: 3, pixels: Uint16Array.from([FX_NOTHING, 43, FX_NOTHING, 43, 43, 43, FX_NOTHING, 43, FX_NOTHING]) } };
+const ART = { glint: { width: 3, height: 3, pixels: Uint16Array.from([FX_NOTHING, 43, FX_NOTHING, 43, 43, 43, FX_NOTHING, 43, FX_NOTHING]) } };
 
 function press(g, lv, fx, now, motion, make) {
   game_events_clear(g);
@@ -224,7 +224,7 @@ test('the Call lifts the veil behind its ring: a tile it lifted shows once the r
   fx.pulse_r = 7;
   const swept = (now) => {
     const f = far.slice();
-    fx_sweep(fx, g, { pixels: f, w, h }, now);
+    fx_sweep(fx, g, { pixels: f, width: w, height: h }, now);
     return [[10, 10], [13, 10], [17, 10], [10, 4]].map(([x, y]) => f[at(x, y)]);
   };
   assert.deepEqual(swept(1000), [0, 1, 1, 1], 'at the start only the explorer\'s own tile');
@@ -235,6 +235,6 @@ test('the Call lifts the veil behind its ring: a tile it lifted shows once the r
   fx_snapshot(other, g, far.fill(1));
   other.pulse_at = 1000;
   const copy = far.slice();
-  fx_sweep(other, g, { pixels: copy, w, h }, 1000);
+  fx_sweep(other, g, { pixels: copy, width: w, height: h }, 1000);
   assert.deepEqual(copy, far, 'a tile that was lifted before the Call is never put back');
 });

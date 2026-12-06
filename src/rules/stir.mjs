@@ -57,10 +57,10 @@ function anchor_of(game, i) {
 // the same shelter as its own.
 function fits_place(game, level, i, x, y) {
   const place = game_here(game);
-  if (x < 0 || y < 0 || x >= level.grid.w || y >= level.grid.h) return 0;
+  if (x < 0 || y < 0 || x >= level.grid.width || y >= level.grid.height) return 0;
   if (cr_manhattan(x, y, JUDGE.anchor % TILE_KEY, (JUDGE.anchor / TILE_KEY) | 0) > 1 || !cr_can_stand(game, level, i, x, y)) return 0;
   if (x === game.x && y === game.y) return 0;
-  return level_sheltered(level, y * level.grid.w + x) === level_sheltered(level, place.cr_y[i] * level.grid.w + place.cr_x[i]) ? 1 : 0;
+  return level_sheltered(level, y * level.grid.width + x) === level_sheltered(level, place.cr_y[i] * level.grid.width + place.cr_x[i]) ? 1 : 0;
 }
 
 // Is (x, y) a tile that is right with him: in his sight and outside the hearing range; and while he walks no nearer to him by the larger

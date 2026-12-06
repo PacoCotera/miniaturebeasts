@@ -12,18 +12,18 @@ function tiles_walk(la, from_tile, lb, to_tile) {
 // The column and the row in `lb` that a step toward dir from column x, row y of the place beside it lands on:
 // the edge it crosses, the same row or column continued.
 function across_x(lb, dir, x) {
-  return dir === DIR_RIGHT ? 0 : dir === DIR_LEFT ? lb.grid.w - 1 : x;
+  return dir === DIR_RIGHT ? 0 : dir === DIR_LEFT ? lb.grid.width - 1 : x;
 }
 
 function across_y(lb, dir, y) {
-  return dir === DIR_DOWN ? 0 : dir === DIR_UP ? lb.grid.h - 1 : y;
+  return dir === DIR_DOWN ? 0 : dir === DIR_UP ? lb.grid.height - 1 : y;
 }
 
 // Whether pair `k` of the tiles along the side walks on both sides: the west cell's last column (or the north cell's last row) against the
 // east cell's first (or the south's).
 function side_pair_walks(west, east, sideways, k) {
-  const from_tile = sideways ? k * west.grid.w + west.grid.w - 1 : (west.grid.h - 1) * west.grid.w + k;
-  const to_tile = sideways ? k * east.grid.w : k;
+  const from_tile = sideways ? k * west.grid.width + west.grid.width - 1 : (west.grid.height - 1) * west.grid.width + k;
+  const to_tile = sideways ? k * east.grid.width : k;
   return tiles_walk(west, from_tile, east, to_tile);
 }
 
@@ -34,7 +34,7 @@ export function edge_side_open(la, lb, dir) {
   const west = west_first ? la : lb;
   const east = west_first ? lb : la;
   const sideways = dir === DIR_RIGHT || dir === DIR_LEFT;
-  const len = sideways ? west.grid.h : west.grid.w;
+  const len = sideways ? west.grid.height : west.grid.width;
   let run = 0;
   for (let k = 0; k <= len; k++) {
     if (k < len && side_pair_walks(west, east, sideways, k)) {
@@ -52,8 +52,8 @@ export function edge_side_open(la, lb, dir) {
 export function edge_landing(la, lb, dir, x, y) {
   const bx = across_x(lb, dir, x);
   const by = across_y(lb, dir, y);
-  const from_tile = y * la.grid.w + x;
-  const to_tile = by * lb.grid.w + bx;
+  const from_tile = y * la.grid.width + x;
+  const to_tile = by * lb.grid.width + bx;
   if (!tiles_walk(la, from_tile, lb, to_tile)) return -1;
   if ((la.grid.rim[from_tile] >> dir) & 1) return -1;
   if ((lb.grid.rim[to_tile] >> (dir ^ 1)) & 1) return -1;
@@ -63,7 +63,7 @@ export function edge_landing(la, lb, dir, x, y) {
 // The words for a step across the side that the grids refuse (the reference's crossBlockWords): the tile across, when it is one
 // a word names, else the cliff's.
 export function edge_refusal_message(lb, dir, x, y) {
-  const i = across_y(lb, dir, y) * lb.grid.w + across_x(lb, dir, x);
+  const i = across_y(lb, dir, y) * lb.grid.width + across_x(lb, dir, x);
   if (level_walks(lb, i) || lb.grid.steep[i]) return MSG_CROSS_STEEP;
   const kind = level_kind(lb, i);
   const press = lb.grid.press[i];

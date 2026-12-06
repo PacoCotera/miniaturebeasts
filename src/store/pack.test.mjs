@@ -26,7 +26,7 @@ test('a pack made in the test is read back entry by entry', () => {
   assert.equal(pack_table(p, 3).length, 0);
   const pic = {};
   assert.equal(pack_pic(p, 1, pic), PACK_OK);
-  assert.deepEqual([pic.w, pic.h, pic.dx, pic.dy], [3, 2, -8, 16]);
+  assert.deepEqual([pic.width, pic.height, pic.dx, pic.dy], [3, 2, -8, 16]);
   assert.deepEqual([...pic.pixels], [0, 256, 1, 65535, 2, 3]);
 });
 

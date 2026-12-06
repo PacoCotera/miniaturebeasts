@@ -70,8 +70,8 @@ function side_way(side) {
 // How far he is from the side of the place (N, S, W or E).
 function side_across(game, grid, side) {
   if (side === PLACE_SIDE_N) return game.y;
-  if (side === PLACE_SIDE_S) return grid.h - game.y;
-  return side === PLACE_SIDE_W ? game.x : grid.w - game.x;
+  if (side === PLACE_SIDE_S) return grid.height - game.y;
+  return side === PLACE_SIDE_W ? game.x : grid.width - game.x;
 }
 
 // Whether the opening on `side` leads on to a cell of the reach that he has not walked yet.

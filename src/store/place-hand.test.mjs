@@ -21,8 +21,8 @@ function fit_room(f) {
 export function place_hand(w, h) {
   const p = place_new();
   p.ok = 1;
-  p.w = w;
-  p.h = h;
+  p.width = w;
+  p.height = h;
   p.apron = APRON;
   p.ground = GROUND_MEADOW;
   p.fit_n = 1;

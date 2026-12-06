@@ -54,7 +54,7 @@ function look_loikas(game, here) {
     cr: Array.from({ length: here.cr_n }, (_, i) => [here.cr_id[i], here.cr_x[i], here.cr_y[i], here.cr_face[i]]),
     named: Array.from({ length: game.night.met_n }, (_, i) => game.night.met_id[i]),
     fed: Array.from({ length: game.night.fed_n }, (_, i) => game.night.fed_id[i]),
-    hers: Array.from({ length: here.pod.n }, (_, i) => [here.pod.loika[i], here.pod.x[i], here.pod.y[i], here.pod.bx[i], here.pod.by[i]])
+    hers: Array.from({ length: here.pod.count }, (_, i) => [here.pod.loika[i], here.pod.x[i], here.pod.y[i], here.pod.bx[i], here.pod.by[i]])
       .filter((slot) => slot[0] >= 0),
     case_hers: Array.from({ length: game.hold.pod_n }, (_, i) => game.hold.pod_loika[i]).filter((slot) => slot >= 0),
     confirm: game.night.confirm,
@@ -66,18 +66,18 @@ function look_dock(game) {
   return {
     seated: game.dock.seated, dock_seen: game.dock.dock_seen, probe_seen: game.dock.probe_seen, shield: game.dock.shield,
     exp_shield: game.dock.exp_shield, exp_smax: game.dock.exp_smax,
-    crates: Array.from({ length: game.bay.n }, (_, i) => [game.bay.num[i], game.bay.pod_n[i]]),
+    crates: Array.from({ length: game.bay.count }, (_, i) => [game.bay.num[i], game.bay.pod_n[i]]),
   };
 }
 
 // The screens that are open and what they hold.
 function look_screens(game) {
   return {
-    case_open: cargo_is_open(), pods_in_case: game.hold.pod_n, bay: game.bay.n, exp_n: game.exp_n, report: game.report.kind,
+    case_open: cargo_is_open(), pods_in_case: game.hold.pod_n, bay: game.bay.count, exp_n: game.exp_n, report: game.report.kind,
     pages: game.pages,
     menu: menu_is_open(), map_open: map_is_open(), map_size: map_size(), map_cursor: map_cursor(), face: faces_is_open(),
     end_case: cargo_is_end(),
-    log_open: log_is_open(), log_rows: game.book.n, card_up: card_is_up(),
+    log_open: log_is_open(), log_rows: game.book.count, card_up: card_is_up(),
     hold_pods: game.hold.pod_n,
   };
 }
@@ -94,7 +94,7 @@ function look_state(ctx) {
     check: status.check, msg: status.msg_kind, goal: lines_goal(status),
     paws: Array.from({ length: status.paw_n }, (_, k) => [status.paw_x[k], status.paw_y[k], status.paw_age[k]]),
     hold: Array.from(game.hold.mat),
-    pods: Array.from({ length: here.pod.n }, (_, i) => [here.pod.x[i], here.pod.y[i], here.pod.out[i], here.pod.hid[i], here.pod.bur[i]]),
+    pods: Array.from({ length: here.pod.count }, (_, i) => [here.pod.x[i], here.pod.y[i], here.pod.out[i], here.pod.hid[i], here.pod.bur[i]]),
     slabs: look_slabs(game, held, here),
     ...look_screens(game),
     peek: ctx.play.peeking, pan: pan_active(pan) === 1 ? pan_frac(pan, platform_now()) : 0, pan_dir: pan.dir, walk: scene.walk,
@@ -171,8 +171,8 @@ function bury_tool(ctx, x, y) {
   const { game } = ctx.play;
   const pod = game_here(game).pod;
   podw_put(pod, x, y, 0, HOW_GROUND);
-  podw_set_id(pod, pod.n - 1, { sp: LOIKA_KIND, idk: IDK_RETURNED, ida: 0, idb: 1, name: 0, gs: GS_NONE });
-  podw_set_buried(pod, pod.n - 1, 1, 1);
+  podw_set_id(pod, pod.count - 1, { sp: LOIKA_KIND, idk: IDK_RETURNED, ida: 0, idb: 1, name: 0, gs: GS_NONE });
+  podw_set_buried(pod, pod.count - 1, 1, 1);
   ctx.redraw();
 }
 

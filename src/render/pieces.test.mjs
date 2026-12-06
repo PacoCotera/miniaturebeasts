@@ -29,7 +29,7 @@ test('the hash is the reference\'s for a stone\'s body and a mark\'s place', () 
 
 // a place of one stone (k0 at 2, 2), a cup (3, 2), a strike mark (4, 2) and a tuft (5, 2), as the level and the place's record hold them
 function scene() {
-  const lv = level_new({ w: 8, h: 6 }, null, 0);
+  const lv = level_new({ width: 8, height: 6 }, null, 0);
   const kinds = [FEAT_STONE, FEAT_CUP, FEAT_MARK];
   lv.feat_n = 3;
   for (let i = 0; i < 3; i++) { lv.feat_kind[i] = kinds[i]; lv.feat_id[i] = i; lv.feat_x[i] = 2 + i; lv.feat_y[i] = 2; }
@@ -39,7 +39,7 @@ function scene() {
   const p = g.place[0].piece;
   p.tuft_n = 1; p.tuft_x[0] = 5; p.tuft_y[0] = 2;
   const tables = { storm: new Uint8Array(256), fog: new Uint8Array(256), dark: new Uint8Array(256) };
-  return { lv, g, p, pz: pieces_new(), now: 0, motion: 0, wl: wl_new(tables), light: { art: null } };
+  return { lv, game: g, p, pz: pieces_new(), now: 0, motion: 0, wl: wl_new(tables), light: { art: null } };
 }
 
 const cam = { x: 0, y: 0 };
@@ -107,7 +107,7 @@ test('a strike mark on sand lies with its glass shard until it is read, and is n
   mark_draw(port_of(read, cam), art, sc, 2);
   assert.ok(count(read) < count(unread));
   assert.equal(piece_shown(sc, 2), 1);
-  sc.g.trip.turn = 40;   // far past the fade
+  sc.game.trip.turn = 40;   // far past the fade
   assert.equal(piece_shown(sc, 2), 0);
 });
 

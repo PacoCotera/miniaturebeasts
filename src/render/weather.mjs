@@ -111,7 +111,7 @@ export function wl_set(wl, game, level) {
 
 // The band's dark edge on a place beside the band's own columns, when it is within reach of its side.
 function band_set(wl, game, weather, col) {
-  const x = weather.d[WD_BAND_X];
+  const x = weather.values[WD_BAND_X];
   const gap = weather.band_dir > 0 ? col - (x + BAND_W) : x - (col + 1);
   if (gap < 0 || gap >= BAND_REACH) return;
   wl.band = 1;
@@ -165,12 +165,12 @@ export function hash2(first, second) {
 
 // One streak of the weather's rain at (x, y) of the view (a picture of palette numbers, 0 nothing).
 function pic_put(view, pic, x, y) {
-  for (let j = 0; j < pic.h; j++) {
+  for (let j = 0; j < pic.height; j++) {
     const vy = y + j;
     if (vy < 0 || vy >= VIEW_H) continue;
-    for (let i = 0; i < pic.w; i++) {
+    for (let i = 0; i < pic.width; i++) {
       const vx = x + i;
-      const colour = pic.pixels[j * pic.w + i];
+      const colour = pic.pixels[j * pic.width + i];
       if (colour !== 0 && vx >= 0 && vx < VIEW_W) view[vy * VIEW_W + vx] = colour;
     }
   }
@@ -234,13 +234,13 @@ function puff_dots(view, art, i, px, py) {
   const puff = art.puffs[i];
   const ax = px & 3;
   const ay = (py + VIEW_Y) & 3;
-  for (let y = 0; y < puff.h; y++) {
+  for (let y = 0; y < puff.height; y++) {
     const vy = py + y;
     if (vy < 0 || vy >= VIEW_H) continue;
-    for (let x = 0; x < puff.w; x++) {
+    for (let x = 0; x < puff.width; x++) {
       const vx = px + x;
       if (vx < 0 || vx >= VIEW_W) continue;
-      if (BAYER4[((y + ay) & 3) * 4 + ((x + ax) & 3)] < puff.share[y * puff.w + x]) view[vy * VIEW_W + vx] = art.puff_tone;
+      if (BAYER4[((y + ay) & 3) * 4 + ((x + ax) & 3)] < puff.share[y * puff.width + x]) view[vy * VIEW_W + vx] = art.puff_tone;
     }
   }
 }
@@ -256,8 +256,8 @@ export function puffs_draw(view, art, wl, him, clock) {
     const px = ((hash % 600) + drift * (1 + (i % 2))) % 600 - 96;
     const py = 20 + (hash >>> 12) % 460;
     const puff = art.puffs[i];
-    const ex = Math.max(Math.abs(px + puff.w / 2 - him.x) - puff.w / 2, 0);
-    const ey = Math.max(Math.abs(py + puff.h / 2 - him.y) - puff.h / 2, 0);
+    const ex = Math.max(Math.abs(px + puff.width / 2 - him.x) - puff.width / 2, 0);
+    const ey = Math.max(Math.abs(py + puff.height / 2 - him.y) - puff.height / 2, 0);
     if (ex * ex + ey * ey < keep * keep) continue;
     puff_dots(view, art, i, px, py);
   }

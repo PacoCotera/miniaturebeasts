@@ -8,18 +8,18 @@ import { PACK_PROBE } from '../data/pack-file.mjs';
 import { pack_new, pack_open_n, pack_pic_of, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
 import { piece_bgra } from './piece.mjs';
 
-// bytes: the file. Returns { err, w, h, bgra, icon }: a width and a height for each piece, bgra a Uint8Array of w * h * 4 bytes (blue,
-// green, red, alpha) for each; icon[PROBE_ICON_*] the menus' icons, each { w, h, dx, dy, pixels } (the last three are the sealed
+// bytes: the file. Returns { err, widths, heights, bgra, icon }: a width and a height for each piece, bgra a Uint8Array of width * height * 4 bytes (blue,
+// green, red, alpha) for each; icon[PROBE_ICON_*] the menus' icons, each { width, height, dx, dy, pixels } (the last three are the sealed
 // screen's menu rows); paw the paw of a row of "where she keeps", 18 x 18 in the same form.
 export function probeart_load(bytes) {
-  const out = { err: PACK_OK, w: new Int32Array(PIECE_COUNT), h: new Int32Array(PIECE_COUNT), bgra: [], icon: [], paw: null };
+  const out = { err: PACK_OK, widths: new Int32Array(PIECE_COUNT), heights: new Int32Array(PIECE_COUNT), bgra: [], icon: [], paw: null };
   const pack = pack_new();
   out.err = pack_open_n(bytes, PACK_PROBE, PROBE_ENTRIES, pack);
   for (let i = 0; i < PIECE_COUNT && out.err === PACK_OK; i++) {
     const piece = piece_bgra(pack, 2 * i, 0, 0);
     if (piece === null) { out.err = PACK_ERR_PICTURE; break; }
-    out.w[i] = piece.w;
-    out.h[i] = piece.h;
+    out.widths[i] = piece.width;
+    out.heights[i] = piece.height;
     out.bgra.push(piece.bgra);
   }
   for (let k = 0; k < PROBE_ICONS && out.err === PACK_OK; k++) {

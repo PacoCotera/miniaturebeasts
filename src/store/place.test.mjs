@@ -70,7 +70,7 @@ test('a place packed and viewed is equal in every field', () => {
   const out = place_new();
   assert.equal(place_view(bytes, out), PLACE_VIEW_OK);
   assert.equal(out.ok, 1);
-  assert.deepEqual([out.cell, out.seed, out.bytes, out.w, out.h, out.apron], [217, 4000000001, bytes.length, 24, 28, 1]);
+  assert.deepEqual([out.cell, out.seed, out.bytes, out.width, out.height, out.apron], [217, 4000000001, bytes.length, 24, 28, 1]);
   assert.deepEqual([out.layer_n, out.ground, out.spawn_x, out.spawn_y, out.fit_n], [3, GROUND_WOOD, 5, 9, 2]);
   assert.deepEqual(list(out.comp_side), [1, 3, 2, 2]);
   assert.deepEqual(list(out.fit_by), grid.fits.by);
@@ -271,5 +271,5 @@ test('the pawn of a place kept in git starts on a tile that can be reached', () 
   const rec = JSON.parse(readFileSync(new URL('../../baked/places/g7-36-52.json', import.meta.url), 'utf8'));
   const p = place_new();
   assert.equal(place_view(place_json_bytes(rec), p), PLACE_VIEW_OK);
-  assert.equal(p.reach[p.spawn_y * p.w + p.spawn_x], 1);
+  assert.equal(p.reach[p.spawn_y * p.width + p.spawn_x], 1);
 });

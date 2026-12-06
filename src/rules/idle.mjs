@@ -125,9 +125,9 @@ function target_next(game, world, lv) {
 // (not built here: the check button says nothing there, as before).
 function front_plain(game, lv, x, y) {
   const grid = lv.grid;
-  if (x < 0 || y < 0 || x >= grid.w || y >= grid.h) return seen_next_door(game, lv, x, y);
+  if (x < 0 || y < 0 || x >= grid.width || y >= grid.height) return seen_next_door(game, lv, x, y);
   if (level_piece_at(lv, x, y, 0) >= 0) return 0;   // a stone, a cup or the cave's piece (marks: 0 leaves a strike mark out, see above)
-  const kind = grid.tiles[y * grid.w + x];
+  const kind = grid.tiles[y * grid.width + x];
   return kind === T_DEEP || kind === T_WADE || kind === T_SCREE || kind === T_BANK ? 0 : 1;
 }
 
@@ -135,8 +135,8 @@ function front_plain(game, lv, x, y) {
 // in the rewrite (left out, docs/differences.md), so each says what it lacks.
 function soft_check(lv, fx, fy) {
   const grid = lv.grid;
-  if (fx < 0 || fy < 0 || fx >= grid.w || fy >= grid.h) return CHECK_NONE;
-  const kind = level_kind(lv, fy * grid.w + fx);
+  if (fx < 0 || fy < 0 || fx >= grid.width || fy >= grid.height) return CHECK_NONE;
+  const kind = level_kind(lv, fy * grid.width + fx);
   if (kind === T_WADE || kind === T_SCREE) return CHECK_NEEDS_RAMBLER;
   return kind === T_BANK ? CHECK_NEEDS_DIGGER : CHECK_NONE;
 }
@@ -146,8 +146,8 @@ function soft_check(lv, fx, fy) {
 // tree trunk (the reference's "Press fruit on the stone / tree") and deep water stay CHECK_NONE: those words are other steps'.
 function fruit_check(game, lv, fx, fy) {
   const grid = lv.grid;
-  if (fx < 0 || fy < 0 || fx >= grid.w || fy >= grid.h) return CHECK_NONE;
-  const i = fy * grid.w + fx;
+  if (fx < 0 || fy < 0 || fx >= grid.width || fy >= grid.height) return CHECK_NONE;
+  const i = fy * grid.width + fx;
   // fruit on a stone or a tree: the stones' words (rules/stones.mjs), nothing until they are filled
   const press = stones_press_check(lv, fx, fy);
   if (press !== CHECK_NONE) return press;
@@ -159,7 +159,7 @@ function fruit_check(game, lv, fx, fy) {
 
 // The word for a tile that holds the fruit back: dim where it is no stone or tree, nothing where the word is another step's.
 function fruit_blocked(lv, i) {
-  if (level_piece_at(lv, i % lv.grid.w, (i / lv.grid.w) | 0, 0) >= 0) return CHECK_NONE;
+  if (level_piece_at(lv, i % lv.grid.width, (i / lv.grid.width) | 0, 0) >= 0) return CHECK_NONE;
   const kind = level_kind(lv, i);
   if (kind === T_DEEP || kind === T_TRUNK || lv.grid.press[i] !== 0) return CHECK_NONE;
   return CHECK_PRESS_DIM;
@@ -168,7 +168,7 @@ function fruit_blocked(lv, i) {
 // A bush with no fruit in front, fruit in the hand: it is no tree (the press mask says a tree), so the press is dimmed; a tree is the
 // reference's "Press fruit on the tree" (not built).
 export function idle_bare_check(lv, fx, fy) {
-  const i = fy * lv.grid.w + fx;
+  const i = fy * lv.grid.width + fx;
   return lv.grid.press[i] === 0 && level_kind(lv, i) !== T_TRUNK ? CHECK_PRESS_DIM : CHECK_NONE;
 }
 
@@ -243,7 +243,7 @@ function idle_press_bump(game) {
 
 // The check button on mud, scree or a bank says why the step is refused (the reference's softBump); no light is spent.
 function idle_soft_say(game, lv) {
-  const kind = level_kind(lv, (game.y + DIR_DY[game.facing]) * lv.grid.w + game.x + DIR_DX[game.facing]);
+  const kind = level_kind(lv, (game.y + DIR_DY[game.facing]) * lv.grid.width + game.x + DIR_DX[game.facing]);
   game_events_clear(game);
   game_msg_clear(game);
   game_count_press(game);

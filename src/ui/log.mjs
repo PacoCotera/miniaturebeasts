@@ -116,7 +116,7 @@ function day_add(day, first) {
 function days_fill(game) {
   const book = game.book;
   dv.days = 0;
-  for (let i = 0; i < book.n; i++) {
+  for (let i = 0; i < book.count; i++) {
     if ((dv.days === 0 || dv.day[dv.days - 1] !== book.day[i]) && day_add(book.day[i], i) < 0) continue;
     dv.count[dv.days - 1] += 1;
     dv.from[dv.days - 1] = book.from[i];
@@ -124,7 +124,7 @@ function days_fill(game) {
   if (game.phase !== PHASE_PLACE) return;
   let today = -1;
   for (let k = 0; k < dv.days; k++) if (dv.day[k] === game.exp_n) today = k;
-  if (today < 0) today = day_add(game.exp_n, book.n);
+  if (today < 0) today = day_add(game.exp_n, book.count);
   if (today >= 0) dv.from[today] = book_from(game.start_cell, game.cell);
 }
 

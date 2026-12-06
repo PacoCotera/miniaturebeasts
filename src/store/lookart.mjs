@@ -13,8 +13,8 @@ function marks_read(pack, out) {
   for (let i = 0; i < LOOK_MARKS; i++) {
     const mark = pack_pic_of(pack, i, LOOK_MARK_W[i], LOOK_MARK_H[i]);
     if (mark === null) return false;
-    out.mark_w[i] = mark.w;
-    out.mark_h[i] = mark.h;
+    out.mark_w[i] = mark.width;
+    out.mark_h[i] = mark.height;
     out.mark.push(mark.pixels);
   }
   return true;

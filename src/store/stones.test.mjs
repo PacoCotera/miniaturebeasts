@@ -35,7 +35,7 @@ test('a file is read into the record: the cells, each fit\'s stones, the sides a
   const at = stones_first(s, 5, 1) + 1;
   assert.deepEqual([s.id[at], s.x[at], s.y[at], s.ch[at]], [1, 9, 8, 2]);
   assert.equal(s.id[stones_first(s, 40, 0)], 3);
-  assert.equal(s.n, 4);
+  assert.equal(s.count, 4);
 });
 
 test('a set of shut sides picks its fit; a pick the place has no fit for is the first', () => {
@@ -51,11 +51,11 @@ test('a set of shut sides picks its fit; a pick the place has no fit for is the 
 test('no file is no stones; a file that is not whole is an error code and changes nothing', () => {
   const s = stones_new();
   assert.equal(stones_load(s, null), STONES_OK);
-  assert.equal(s.n, 0);
+  assert.equal(s.count, 0);
   const bytes = stones_bytes(REC);
   assert.equal(stones_load(s, bytes.subarray(0, bytes.length - 4)), STONES_ERR_FORMAT);
   assert.equal(stones_load(s, new Uint8Array(64)), STONES_ERR_FORMAT);
-  assert.equal(s.n, 0);
+  assert.equal(s.count, 0);
   assert.equal(s.has[5], 0);
 });
 

@@ -25,7 +25,7 @@ function field(w, h, walls, feats) {
 const left = left_new();
 const fruit_count = (g, lv) => { left_fill(g, lv, left); return left.count[LEFT_FRUIT]; };
 const fruit_way = (g, lv) => { left_fill(g, lv, left); return left.way[LEFT_FRUIT]; };
-const count_seen = (g, lv) => { let n = 0; for (let y = 0; y < lv.grid.h; y++) for (let x = 0; x < lv.grid.w; x++) n += game_seen_at(g, x, y); return n; };
+const count_seen = (g, lv) => { let n = 0; for (let y = 0; y < lv.grid.height; y++) for (let x = 0; x < lv.grid.width; x++) n += game_seen_at(g, x, y); return n; };
 
 test('the whole-number rounding is the reference\'s Math.round(a / d) for every leg and step the Call uses', () => {
   for (let dx = -11; dx <= 11; dx++) for (let dy = -11; dy <= 11; dy++) {

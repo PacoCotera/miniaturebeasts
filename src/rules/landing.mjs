@@ -25,7 +25,7 @@ function landing_taken(game, lv, x, y) {
 // (the reference asks that when the place is live, not as a guess).
 function landing_fits(game, lv, x, y, want) {
   const grid = lv.grid;
-  const i = y * grid.w + x;
+  const i = y * grid.width + x;
   return grid.reach[i] && (want === 0 || grid.comp[i] === want) && !landing_taken(game, lv, x, y);
 }
 
@@ -48,7 +48,7 @@ function aim_set(x2, y2, want, keep) {
 function landing_key(game, lv, x, y) {
   if (!landing_fits(game, lv, x, y, AIM.want)) return -1;
   if ((AIM.keep === KEEP_ROW && 2 * y !== AIM.y2) || (AIM.keep === KEEP_COLUMN && 2 * x !== AIM.x2)) return -1;
-  const unclear = lv.grid.clear[y * lv.grid.w + x] ? 0 : UNCLEAR;
+  const unclear = lv.grid.clear[y * lv.grid.width + x] ? 0 : UNCLEAR;
   return (2 * x - AIM.x2) * (2 * x - AIM.x2) + (2 * y - AIM.y2) * (2 * y - AIM.y2) + unclear;
 }
 
@@ -57,8 +57,8 @@ function landing_key(game, lv, x, y) {
 function search(game, lv) {
   let best = -1;
   let best_key = 1 << 30;
-  for (let y = 0; y < lv.grid.h; y++) {
-    for (let x = 0; x < lv.grid.w; x++) {
+  for (let y = 0; y < lv.grid.height; y++) {
+    for (let x = 0; x < lv.grid.width; x++) {
       const key = landing_key(game, lv, x, y);
       if (key >= 0 && key < best_key) { best_key = key; best = y * 256 + x; }
     }
@@ -71,8 +71,8 @@ function search(game, lv) {
 export function landing_of(game, lv, dir, land, along) {
   if (!landing_taken(game, lv, land & 255, land >> 8)) return land;
   const grid = lv.grid;
-  const tx = dir === DIR_RIGHT ? 0 : dir === DIR_LEFT ? grid.w - 1 : clamp(along, grid.w);
-  const ty = dir === DIR_DOWN ? 0 : dir === DIR_UP ? grid.h - 1 : clamp(along, grid.h);
+  const tx = dir === DIR_RIGHT ? 0 : dir === DIR_LEFT ? grid.width - 1 : clamp(along, grid.width);
+  const ty = dir === DIR_DOWN ? 0 : dir === DIR_UP ? grid.height - 1 : clamp(along, grid.height);
   const want = grid.comp_side[COMP_SIDE_OF_DIR[dir]];
   const crossing_up_or_down = dir === DIR_UP || dir === DIR_DOWN;
   aim_set(2 * tx, 2 * ty, want, crossing_up_or_down ? KEEP_ROW : KEEP_COLUMN);
@@ -90,8 +90,8 @@ export function landing_of(game, lv, dir, land, along) {
 // Returns y * 256 + x.
 export function landing_entry(game, lv, dir) {
   const grid = lv.grid;
-  const x2 = dir === DIR_RIGHT ? 0 : dir === DIR_LEFT ? 2 * (grid.w - 1) : grid.w;
-  const y2 = dir === DIR_DOWN ? 0 : dir === DIR_UP ? 2 * (grid.h - 1) : dir >= 0 ? grid.h : 2 * (grid.h - 3);
+  const x2 = dir === DIR_RIGHT ? 0 : dir === DIR_LEFT ? 2 * (grid.width - 1) : grid.width;
+  const y2 = dir === DIR_DOWN ? 0 : dir === DIR_UP ? 2 * (grid.height - 1) : dir >= 0 ? grid.height : 2 * (grid.height - 3);
   aim_set(x2, y2, dir >= 0 ? grid.comp_side[COMP_SIDE_OF_DIR[dir]] : 0, KEEP_ANY);
   const at = search(game, lv);
   return at >= 0 ? at : grid.spawn_y * 256 + grid.spawn_x;

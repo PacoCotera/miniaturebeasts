@@ -92,26 +92,26 @@ export function pack_table(pack, id) {
   return wide === 2 ? new Uint16Array(pack.bytes.buffer, at, count) : new Uint32Array(pack.bytes.buffer, at, count);
 }
 
-// Fills `out` ({ w, h, dx, dy, pixels }) with the picture of entry `id`: its size, where the page lays it in its box and its numbers,
+// Fills `out` ({ width, height, dx, dy, pixels }) with the picture of entry `id`: its size, where the page lays it in its box and its numbers,
 // row by row. Returns PACK_OK, or PACK_ERR_ENTRY when there is no such entry or it is a table.
 export function pack_pic(pack, id, out) {
   if (pack.ok === 0 || id < 0 || id >= pack.entry_n) return PACK_ERR_ENTRY;
   const row = PACK_HEADER + PACK_ENTRY * id;
   if (pack.bytes[row + PACK_E_KIND] !== PACK_KIND_PICTURE) return PACK_ERR_ENTRY;
-  out.w = number_at(pack.bytes, row + PACK_E_W, 2);
-  out.h = number_at(pack.bytes, row + PACK_E_H, 2);
+  out.width = number_at(pack.bytes, row + PACK_E_W, 2);
+  out.height = number_at(pack.bytes, row + PACK_E_H, 2);
   out.dx = signed16(pack.bytes, row + PACK_E_DX);
   out.dy = signed16(pack.bytes, row + PACK_E_DY);
   out.pixels = pack_table(pack, id);
   return PACK_OK;
 }
 
-// What a family's loader asks of an entry it names: the picture of entry `id` as a new record { w, h, dx, dy, pixels }, or null when it is
+// What a family's loader asks of an entry it names: the picture of entry `id` as a new record { width, height, dx, dy, pixels }, or null when it is
 // not a picture of w x h (0 where any size will do).
 export function pack_pic_of(pack, id, width, height) {
-  const pic = { w: 0, h: 0, dx: 0, dy: 0, pixels: null };
+  const pic = { width: 0, height: 0, dx: 0, dy: 0, pixels: null };
   if (pack_pic(pack, id, pic) !== PACK_OK) return null;
-  return (width === 0 || pic.w === width) && (height === 0 || pic.h === height) ? pic : null;
+  return (width === 0 || pic.width === width) && (height === 0 || pic.height === height) ? pic : null;
 }
 
 // The table of entry `id` when it holds n numbers, else null.

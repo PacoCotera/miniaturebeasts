@@ -25,7 +25,7 @@ let pods = [];   // the pod shells' pictures as images, { dsc, dx, dy } each
 
 // A picture of palette numbers (0 where nothing is drawn) as an image in the module: { dsc, dx, dy }.
 function pod_image(module, pic, palette) {
-  const bytes = new Uint8Array(pic.w * pic.h * 4);
+  const bytes = new Uint8Array(pic.width * pic.height * 4);
   for (let i = 0; i < pic.pixels.length; i++) {
     const colour = pic.pixels[i];
     bytes[i * 4] = palette[colour * 3 + 2];
@@ -33,13 +33,13 @@ function pod_image(module, pic, palette) {
     bytes[i * 4 + 2] = palette[colour * 3];
     bytes[i * 4 + 3] = colour === 0 ? 0 : 255;
   }
-  return { dsc: platform_image(module, pic.w, pic.h, bytes), dx: pic.dx, dy: pic.dy };
+  return { dsc: platform_image(module, pic.width, pic.height, bytes), dx: pic.dx, dy: pic.dy };
 }
 
 // Builds the two screens on the screen's objects; module: the LVGL module; hud: the top bar's pieces.
 export function faces_build(module, loaded, scene, hud, margin) {
   const art = loaded.probe;
-  const image = (i) => ({ dsc: platform_image(module, art.w[i], art.h[i], art.bgra[i]) });
+  const image = (i) => ({ dsc: platform_image(module, art.widths[i], art.heights[i], art.bgra[i]) });
   const tile = [];
   for (let i = 0; i < TILE_COUNT; i++) tile.push(image(i));
   const day = [];

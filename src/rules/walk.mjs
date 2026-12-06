@@ -34,10 +34,10 @@ export function walk_check(lv, x, y, dir) {
   const grid = lv.grid;
   const tx = x + DIR_DX[dir];
   const ty = y + DIR_DY[dir];
-  const rim = (grid.rim[y * grid.w + x] >> dir) & 1;
-  if (tx < 0 || ty < 0 || tx >= grid.w || ty >= grid.h) return rim ? WHY_RIM : WHY_EDGE;
+  const rim = (grid.rim[y * grid.width + x] >> dir) & 1;
+  if (tx < 0 || ty < 0 || tx >= grid.width || ty >= grid.height) return rim ? WHY_RIM : WHY_EDGE;
   if (rim) return WHY_RIM;
-  if (!level_walks(lv, ty * grid.w + tx)) return WHY_BLOCKED;
+  if (!level_walks(lv, ty * grid.width + tx)) return WHY_BLOCKED;
   if (level_feat_at(lv, tx, ty) >= 0) return WHY_BLOCKED;
   return WHY_OPEN;
 }
@@ -79,7 +79,7 @@ function block_message(game, lv, tx, ty) {
     return pod_shut_id(game) === NO_LOIKA ? MSG_BLOCK_POD : MSG_POD_SHUT;
   }
   if (front.kind === FRONT_STONE) return seen ? MSG_BLOCK_STONE : MSG_BLOCK_VEILED;   // the reference's blockWords for a stone feat
-  return ground_message(lv, ty * lv.grid.w + tx);
+  return ground_message(lv, ty * lv.grid.width + tx);
 }
 
 // The explorer arrives in the place, or has taken a step in it: the tile he stands on is trodden and the veil lifts round him.

@@ -64,7 +64,7 @@ function cells_fill(game) {
   const radius = HOLD_PODS > 2 ? CRADLE_R_SMALL : CRADLE_R_BIG;
   for (let i = 0; i < BAY; i++) {
     cell_add(CELL_CRATE, i, { x: CRATE_X + i * CRATE_STEP, y: CRATE_Y, w: CRATE_W, h: CRATE_H }, 0);
-    cv.what[cv.cells - 1] = i < game.bay.n ? 1 : -1;   // a crate sealed for home
+    cv.what[cv.cells - 1] = i < game.bay.count ? 1 : -1;   // a crate sealed for home
   }
   for (let i = 0; i < HOLD_PODS; i++) {
     cell_add(CELL_POD, i, { x: CRADLE_X + i * (2 * radius + CRADLE_GAP), y: CRADLE_BASE - radius, w: 2 * radius, h: 2 * radius }, radius);
@@ -169,7 +169,7 @@ function label_type(parent, colour, big) {
 }
 
 // Builds the objects the Case adds to the screen: its own top bar and bottom line over the world's, and the labels. All sit below the
-// screen's edge until the Case is opened. hud: the pieces of the top bar ({ dsc, w, h } in the order of data/hud.mjs).
+// screen's edge until the Case is opened. hud: the pieces of the top bar ({ dsc, width, height } in the order of data/hud.mjs).
 export function cargo_build(hud, day_dscs) {
   const root = screen_root();
   obj.top = topbar_make(root, hud);
@@ -236,7 +236,7 @@ function thing_fill(game) {
 
 // A crate sealed for home: its number, the day, what it holds; else a free place.
 function thing_crate(game, idx) {
-  if (idx >= game.bay.n) { thing.name = WORD_CASE_CRATE_FREE; thing.how = WORD_CASE_CRATE_FREE_HOW; return; }
+  if (idx >= game.bay.count) { thing.name = WORD_CASE_CRATE_FREE; thing.how = WORD_CASE_CRATE_FREE_HOW; return; }
   thing.name = end_lines_crate_name(game.bay, idx);
   thing.how = end_lines_crate_when(game.bay, idx);
   thing.took = end_lines_crate_has(game.bay, idx);

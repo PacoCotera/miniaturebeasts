@@ -29,13 +29,13 @@ export function shelter_raining(game, level) {
 }
 
 function is_sheltered(level, place, i) {
-  return level_sheltered(level, place.cr_y[i] * level.grid.w + place.cr_x[i]) === 1;
+  return level_sheltered(level, place.cr_y[i] * level.grid.width + place.cr_x[i]) === 1;
 }
 
 // The walking distance to shelter from (x, y) in the field, FAR when the tile is outside the place or none can be walked to from it.
 function shelter_distance(level, distance, x, y) {
-  if (x < 0 || y < 0 || x >= level.grid.w || y >= level.grid.h) return FAR;
-  const value = distance[y * level.grid.w + x];
+  if (x < 0 || y < 0 || x >= level.grid.width || y >= level.grid.height) return FAR;
+  const value = distance[y * level.grid.width + x];
   return value < 0 ? FAR : value;
 }
 

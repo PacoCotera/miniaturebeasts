@@ -48,22 +48,22 @@ export function piece_shown(sc, feature_i) {
   const k = sc.lv.feat_kind[feature_i];
   if (cave(sc.lv)) return 0;
   if (k === FEAT_STONE || k === FEAT_CUP) return 1;
-  return k === FEAT_MARK && mark_faded(sc.lv, game_here(sc.g).piece, feature_i, sc.g.trip.turn) === 0 ? 1 : 0;
+  return k === FEAT_MARK && mark_faded(sc.lv, game_here(sc.game).piece, feature_i, sc.game.trip.turn) === 0 ? 1 : 0;
 }
 
 // Does the piece have something to take (a full cup, a stone holding a storm charge): drawn over the crowns, as the pods are.
 export function piece_takeable(sc, feature_i) {
   const k = sc.lv.feat_kind[feature_i];
-  if (k === FEAT_CUP) return cup_full(sc.lv, game_here(sc.g).piece, feature_i) ? 1 : 0;
-  return k === FEAT_STONE && stone_charge(sc.lv, game_here(sc.g).piece, feature_i) > 0 ? 1 : 0;
+  if (k === FEAT_CUP) return cup_full(sc.lv, game_here(sc.game).piece, feature_i) ? 1 : 0;
+  return k === FEAT_STONE && stone_charge(sc.lv, game_here(sc.game).piece, feature_i) > 0 ? 1 : 0;
 }
 
 // The stone's picture this frame.
 function stone_pic(art, sc, feature_i) {
-  const pieces = game_here(sc.g).piece;
-  const turn = sc.g.trip.turn;
+  const pieces = game_here(sc.game).piece;
+  const turn = sc.game.trip.turn;
   const charged = stone_charge(sc.lv, pieces, feature_i) > 0;
-  const small = !charged && stone_body(sc.pz, sc.lv, sc.g.cell, feature_i) === 1 ? art.small_b : art.small;
+  const small = !charged && stone_body(sc.pz, sc.lv, sc.game.cell, feature_i) === 1 ? art.small_b : art.small;
   if (charged) return small.charged[sc.motion ? Math.floor(sc.now / PIECE_CHARGED_MS) % 2 : 0];
   if (stone_warm(sc.lv, pieces, { slot: feature_i, id: sc.lv.feat_id[feature_i], cave: 0 }, turn) === 0) return small.plain;
   if (!sc.motion) return small.still;
@@ -88,9 +88,9 @@ function shadow_draw(port, art, at, lut) {
   const set = lut === null ? 0 : 2;
   const left = at.x + shadow.dx - port.x;
   const top = at.y + shadow.dy + PIECE_SHADOW_DY - port.y;
-  for (let j = 0; j < shadow.h; j++) {
-    for (let i = 0; i < shadow.w; i++) {
-      const colour = shadow.pixels[j * shadow.w + i];
+  for (let j = 0; j < shadow.height; j++) {
+    for (let i = 0; i < shadow.width; i++) {
+      const colour = shadow.pixels[j * shadow.width + i];
       if (colour === 0 || left + i < 0 || left + i >= VIEW_W || top + j < 0 || top + j >= VIEW_H) continue;
       const k = (top + j) * VIEW_W + left + i;
       port.pixels[k] = shadow.blend[set + colour - 1][port.pixels[k]];
@@ -103,7 +103,7 @@ export function piece_draw(port, art, sc, feature_i) {
   const at = { x: (sc.lv.feat_x[feature_i] + APRON) * TILE + PIECE_BOX_DX, y: (sc.lv.feat_y[feature_i] + APRON) * TILE + PIECE_BOX_DY };
   const lut = piece_lit(sc, port, feature_i);
   if (sc.lv.feat_kind[feature_i] === FEAT_CUP) {
-    pic_draw(port, at, cup_full(sc.lv, game_here(sc.g).piece, feature_i) ? art.cup_full : art.cup_empty, lut);
+    pic_draw(port, at, cup_full(sc.lv, game_here(sc.game).piece, feature_i) ? art.cup_full : art.cup_empty, lut);
     return;
   }
   shadow_draw(port, art, at, lut);
@@ -121,7 +121,7 @@ export function mark_mirrored(tx, ty) {
 // shows its two frames, shifted by its place; glass lies in an unread mark.
 export function mark_draw(port, art, sc, feature_i) {
   const lut = piece_lit(sc, port, feature_i);
-  const pieces = game_here(sc.g).piece;
+  const pieces = game_here(sc.game).piece;
   const tx = sc.lv.feat_x[feature_i];
   const ty = sc.lv.feat_y[feature_i];
   const x = (tx + APRON) * TILE + PIECE_BOX_DX;
@@ -130,11 +130,11 @@ export function mark_draw(port, art, sc, feature_i) {
   const shift = hash_xy(tx, ty, PIECE_MARK_SHIFT_TAG) % PIECE_MARK_SHIFT_MOD;
   const pic = read ? art.mark_read : art.mark_unread[sc.motion && Math.floor((sc.now + shift) / PIECE_MARK_MS) % 2 === 1 ? 1 : 0];
   port_blit(
-    port, x + ((TILE - pic.w) >> 1), y + ((TILE - pic.h) >> 1), pic_of(pic.pixels, pic.w, pic.h, mark_mirrored(tx, ty)), lut
+    port, x + ((TILE - pic.width) >> 1), y + ((TILE - pic.height) >> 1), pic_of(pic.pixels, pic.width, pic.height, mark_mirrored(tx, ty)), lut
   );
   if (sc.lv.feat_glass[feature_i] === 0 || read) return;
   const sh = art.shard;
-  port_blit(port, x + ((TILE - sh.w) >> 1), y + ((TILE - sh.h) >> 1) + PIECE_MARK_SHARD_DY, sh, lut);
+  port_blit(port, x + ((TILE - sh.width) >> 1), y + ((TILE - sh.height) >> 1) + PIECE_MARK_SHARD_DY, sh, lut);
 }
 
 // Print `k` of the status record (rules/prints.mjs prints_marks) in the middle of its tile, as faded as its age, through its tile's light.
@@ -143,14 +143,14 @@ export function paw_draw(port, art, sc, k) {
   const ty = sc.st.paw_y[k];
   const pic = art.paws[sc.st.paw_age[k]];
   const lut = wl_sprite_table(sc.wl, tx + APRON, ty + APRON, port.x, sc.light.art);
-  const x = (tx + APRON) * TILE + PIECE_BOX_DX + ((PIECE_BOX_SIDE - pic.w) >> 1);
-  const y = (ty + APRON) * TILE + PIECE_BOX_DY + ((PIECE_BOX_SIDE - pic.h) >> 1);
+  const x = (tx + APRON) * TILE + PIECE_BOX_DX + ((PIECE_BOX_SIDE - pic.width) >> 1);
+  const y = (ty + APRON) * TILE + PIECE_BOX_DY + ((PIECE_BOX_SIDE - pic.height) >> 1);
   port_blit(port, x, y, pic, lut);
 }
 
 // Tuft `i` of the place's list, with no light table over it (the page's: under one it read as a lilac gem).
 export function tuft_draw(port, art, sc, i) {
-  const pieces = game_here(sc.g).piece;
+  const pieces = game_here(sc.game).piece;
   const x = (pieces.tuft_x[i] + APRON) * TILE + PIECE_BOX_DX + PIECE_TUFT_DX + art.tuft.dx;
   const y = (pieces.tuft_y[i] + APRON) * TILE + PIECE_BOX_DY + PIECE_TUFT_DY + art.tuft.dy;
   port_blit(port, x, y, art.tuft, null);

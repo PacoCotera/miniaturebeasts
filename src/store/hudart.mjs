@@ -9,14 +9,14 @@ import { piece_bgra } from './piece.mjs';
 // bytes: the file. Returns { err, w, h, bgra }: w and h are a number a piece, bgra a Uint8Array of w * h * 4 bytes a piece,
 // both in the order of HUD_NAMES.
 export function hudart_load(bytes) {
-  const out = { err: PACK_OK, w: new Int32Array(HUD_PIECES), h: new Int32Array(HUD_PIECES), bgra: [] };
+  const out = { err: PACK_OK, widths: new Int32Array(HUD_PIECES), heights: new Int32Array(HUD_PIECES), bgra: [] };
   const pack = pack_new();
   out.err = pack_open_n(bytes, PACK_HUD, HUD_ENTRIES, pack);
   for (let i = 0; i < HUD_PIECES && out.err === PACK_OK; i++) {
     const piece = piece_bgra(pack, 2 * i, 0, 0);
     if (piece === null) { out.err = PACK_ERR_PICTURE; break; }
-    out.w[i] = piece.w;
-    out.h[i] = piece.h;
+    out.widths[i] = piece.width;
+    out.heights[i] = piece.height;
     out.bgra.push(piece.bgra);
   }
   return out;

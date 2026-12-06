@@ -90,8 +90,8 @@ function creatures_new(place, manifest) {
     loika_n: 0, loika_id: new Int16Array(CR_MAX),
     sites: sites_new(),
     // the walking-distance fields cached for the next move, and the two lists a way round the others is made in (rules/creatures.mjs)
-    field_n: 0, field_key: new Int16Array(FIELD_CACHE_MAX), field: [], shut: new Uint8Array(place.w * place.h),
-    scratch: new Int16Array(place.w * place.h),
+    field_n: 0, field_key: new Int16Array(FIELD_CACHE_MAX), field: [], shut: new Uint8Array(place.width * place.height),
+    scratch: new Int16Array(place.width * place.height),
   };
 }
 
@@ -113,9 +113,9 @@ function starts_fill(cw, place) {
     if (!cw.ways[i]) continue;
     for (let k = place.open_from[i] - 1; k <= place.open_to[i] - 1; k++) {
       if (place.open_side[i] === PLACE_SIDE_N) start_add(cw, k, 0);
-      else if (place.open_side[i] === PLACE_SIDE_S) start_add(cw, k, place.h - 1);
+      else if (place.open_side[i] === PLACE_SIDE_S) start_add(cw, k, place.height - 1);
       else if (place.open_side[i] === PLACE_SIDE_W) start_add(cw, 0, k);
-      else start_add(cw, place.w - 1, k);
+      else start_add(cw, place.width - 1, k);
     }
   }
 }

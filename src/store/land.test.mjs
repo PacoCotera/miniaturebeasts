@@ -21,14 +21,14 @@ const has = empty_set().has;
 test('a set made with no places holds none; a place added is held at its cell, once', () => {
   const set = empty_set();
   assert.equal(set.err, SET_OK);
-  assert.equal(set.world.n, 0);
+  assert.equal(set.world.count, 0);
   assert.equal(set_add(set, files.places[0]), SET_OK);
-  assert.equal(set.world.n, 1);
+  assert.equal(set.world.count, 1);
   const cell = cells[0];
   assert.notEqual(set.world.lv[cell], null);
   assert.equal(set.places[cell].cell, cell);
   assert.equal(set_add(set, files.places[0]), SET_OK);   // the same place again changes nothing
-  assert.equal(set.world.n, 1);
+  assert.equal(set.world.count, 1);
 });
 
 test('bytes that are not a place are refused with no cell to name, and the set is as it was', () => {
@@ -37,7 +37,7 @@ test('bytes that are not a place are refused with no cell to name, and the set i
   bad[PLACE_AT_FORMAT] = 99;
   assert.notEqual(set_add(set, bad), SET_OK);
   assert.equal(set.what, '');
-  assert.equal(set.world.n, 0);
+  assert.equal(set.world.count, 0);
 });
 
 test('on the start map a game wants the places a first start offers, and nothing else', () => {

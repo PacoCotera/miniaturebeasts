@@ -6,18 +6,18 @@ import { level_new, level_fit_put } from '../state/level.mjs';
 // The reference's veilable(): a tile is under the veil only when a Call from some walkable tile reaches it, and never on steep ground.
 function veilable_make(grid, lv) {
   const reach = CALL_R;
-  for (let i = 0; i < grid.w * grid.h; i++) {
+  for (let i = 0; i < grid.width * grid.height; i++) {
     if (!grid.reach[i]) continue;
     lv.walk_n += 1;
-    const x0 = i % grid.w;
-    const y0 = (i / grid.w) | 0;
-    for (let y = Math.max(0, y0 - reach); y <= Math.min(grid.h - 1, y0 + reach); y++) {
-      for (let x = Math.max(0, x0 - reach); x <= Math.min(grid.w - 1, x0 + reach); x++) {
-        if ((x - x0) * (x - x0) + (y - y0) * (y - y0) <= CALL_D2) lv.veilable[y * grid.w + x] = 1;
+    const x0 = i % grid.width;
+    const y0 = (i / grid.width) | 0;
+    for (let y = Math.max(0, y0 - reach); y <= Math.min(grid.height - 1, y0 + reach); y++) {
+      for (let x = Math.max(0, x0 - reach); x <= Math.min(grid.width - 1, x0 + reach); x++) {
+        if ((x - x0) * (x - x0) + (y - y0) * (y - y0) <= CALL_D2) lv.veilable[y * grid.width + x] = 1;
       }
     }
   }
-  for (let i = 0; i < grid.w * grid.h; i++) if (grid.steep[i]) lv.veilable[i] = 0;
+  for (let i = 0; i < grid.width * grid.height; i++) if (grid.steep[i]) lv.veilable[i] = 0;
 }
 
 // The tiles a decal stands on (a flower clump, a tuft, a stone), 1 for each, as the reference's printMark reads them: the decal's foot is a
@@ -26,7 +26,7 @@ function decal_tiles_make(place, lv) {
   for (let i = 0; i < place.decal_n; i++) {
     const x = Math.floor(place.decal_x[i] / TILE) - APRON;
     const y = Math.floor(place.decal_y[i] / TILE) - APRON;
-    if (x >= 0 && y >= 0 && x < place.w && y < place.h) lv.decal_on[y * place.w + x] = 1;
+    if (x >= 0 && y >= 0 && x < place.width && y < place.height) lv.decal_on[y * place.width + x] = 1;
   }
 }
 

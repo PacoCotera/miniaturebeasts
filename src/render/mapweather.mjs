@@ -20,10 +20,10 @@ const EDGE_DASH = { on: MAPSTORM_DASH_ON, off: MAPSTORM_DASH_OFF };
 const land = { x: 0, y: 0, w: 0, h: 0 };   // the land in view, found once a draw (land_rect)
 
 // The record the layer is drawn from, made once: storm (the light's 256 table that shades a pixel under the band) and bolt (the weather
-// art's yellow bolt, 0 where clear), both bound once after the files are loaded (main-load.mjs); band: { on, x, dir, heading } as the
+// art's yellow bolt, 0 where clear), both bound once after the files are loaded (main-load.mjs); band: { on, west, dir, heading } as the
 // reads say, filled before each draw.
 export function mapweather_new() {
-  return { storm: null, bolt: null, band: { on: 0, x: 0, dir: 0, heading: 0 } };
+  return { storm: null, bolt: null, band: { on: 0, west: 0, dir: 0, heading: 0 } };
 }
 
 // The part of the window that is land and in the view, in `out`: the rectangle the edges and the bolt are drawn in (a window past the
@@ -61,7 +61,7 @@ function dark_draw(view, layer, map, win) {
   const band = layer.band;
   for (let i = 0; i < win.cols; i++) {
     const col = win.col + i;
-    if (col < 0 || col >= MAPFILE_CELLS_W || !weather_band_covers(band.on, band.x, col)) continue;
+    if (col < 0 || col >= MAPFILE_CELLS_W || !weather_band_covers(band.on, band.west, col)) continue;
     for (let j = 0; j < win.rows; j++) {
       const row = win.row + j;
       const told = row >= 0 && row < MAPFILE_CELLS_H && map.ok === 1 && map.told[row * MAPFILE_CELLS_W + col] === 1;
@@ -86,7 +86,7 @@ function aim_draw(view, layer, game, win, cell) {
       if (BAYER4[(py & 3) * 4 + (px & 3)] < MAPSTORM_AIM_LEVEL) view[py * VIEW_W + px] = MAPSTORM_YELLOW;
     }
   }
-  blit_raw(view, x + ((width - layer.bolt.w) >> 1), y + ((height - layer.bolt.h) >> 1), layer.bolt, null);
+  blit_raw(view, x + ((width - layer.bolt.width) >> 1), y + ((height - layer.bolt.height) >> 1), layer.bolt, null);
 }
 
 // Under the marks: the dark, then the cell the map's warned strike waits for and the one a stray aimed at his cell does.
@@ -104,13 +104,13 @@ function heading_draw(view, loaded, dir, lead) {
   if (lead <= land.x || lead >= land.x + land.w) return;
   const piece = dir > 0 ? MAPPIECE_ARROW_E_20 : MAPPIECE_ARROW_W_20;
   const art = loaded.mapart;
-  mark_blit(view, art, piece, dir > 0 ? lead : lead - art.w[piece], land.y + ((land.h - art.h[piece]) >> 1));
+  mark_blit(view, art, piece, dir > 0 ? lead : lead - art.widths[piece], land.y + ((land.h - art.heights[piece]) >> 1));
 }
 
 // The bolt centred on the band's middle, a little under the top of the land in view, when that middle lies in the land.
 function bolt_draw(view, bolt, west, east) {
-  const left = (west + east + 1 - bolt.w) >> 1;
-  const middle = left + (bolt.w >> 1);
+  const left = (west + east + 1 - bolt.width) >> 1;
+  const middle = left + (bolt.width >> 1);
   if (middle >= land.x && middle < land.x + land.w) blit_raw(view, left, land.y + MAPSTORM_BOLT_TOP, bolt, null);
 }
 
@@ -123,8 +123,8 @@ export function mapweather_over(view, loaded, win) {
   if (band.on === 0) return;
   land_rect(win, land);
   const width = MAPFILE_TILES_W * win.scale;
-  const west = Math.round(win.x + (band.x - win.col) * width);
-  const east = Math.round(win.x + (band.x + BAND_W - win.col) * width) - 1;
+  const west = Math.round(win.x + (band.west - win.col) * width);
+  const east = Math.round(win.x + (band.west + BAND_W - win.col) * width) - 1;
   for (const x of [west, east]) {
     if (x >= land.x && x < land.x + land.w) dash_line(view, { x, y: land.y, len: land.h, vertical: 1 }, EDGE_DASH, loaded.realm.col_cream);
   }

@@ -331,3 +331,8 @@ A one-letter key of an object literal is renamed like a binding, with every read
 | `b`, `s` (roster) | `bold`, `shed_exp` | her bold in hundredths, the expedition she last dropped a pod on | state |
 | `t` (a creature) | `timer` | how many actions its state lasts | state |
 | `i`, `k` (prints) | `creature`, `print` | the creature a print search is for, the print picked | rules |
+| `w`, `h` (a picture, a place, a mask) | `width`, `height` | a picture's size (pack, piece, puff, sprite, blit source), the place record the level's `grid` is, the veil's mask, the pan view's tiles | store, render |
+| `w`, `h` (art tables) | `widths`, `heights` | the width and height of each piece in a HUD, probe or map art table | store, render, main |
+| `x` (the band) | `west` | the band's west edge in map columns (`{ on, west, dir, heading }`) | rules, state, render |
+
+Left as they are, because the name is the wire's: the stones file's tables `w`, `h` (`store/stones.mjs`, read by name from the baked file), and the pack builders' entries in `store/pack.test.mjs` and `store/artpack.test.mjs`.

@@ -21,7 +21,7 @@ function supply_of(lv, slot) {
 // another slab, a pod, what a slab left, a wild Loika in sight, the explorer).
 function slabs_can_go(game, lv, tx, ty) {
   const grid = lv.grid;
-  if (tx < 1 || ty < 1 || tx >= grid.w - 1 || ty >= grid.h - 1) return 0;
+  if (tx < 1 || ty < 1 || tx >= grid.width - 1 || ty >= grid.height - 1) return 0;
   if (!stand_ground(lv, tx, ty)) return 0;
   return stand_on(game, lv, tx, ty, -1) & (STAND_PIECE | STAND_SLAB | STAND_LEFT | STAND_POD | STAND_LOIKA_OUT | STAND_PAWN | STAND_FRUIT) ?
     0 :

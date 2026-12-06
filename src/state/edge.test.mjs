@@ -176,14 +176,14 @@ test('real places: the chain the replays walk (35-52, 36-52, 37-52) agrees from 
     const a = chain[k];
     const b = chain[k + 1];
     assert.equal(edge_side_open(a, b, DIR_RIGHT), edge_side_open(b, a, DIR_LEFT), 'side ' + k);
-    for (let y = 0; y < a.grid.h && y < b.grid.h; y++) {
-      const to = edge_landing(a, b, DIR_RIGHT, a.grid.w - 1, y);
+    for (let y = 0; y < a.grid.height && y < b.grid.height; y++) {
+      const to = edge_landing(a, b, DIR_RIGHT, a.grid.width - 1, y);
       if (to < 0) continue;
       assert.equal(to >> 8, y);
       assert.equal(to & 255, 0);
-      assert.equal(level_walks(b, y * b.grid.w), 1);
+      assert.equal(level_walks(b, y * b.grid.width), 1);
       const back = edge_landing(b, a, DIR_LEFT, 0, y);
-      assert.equal(back, y * 256 + a.grid.w - 1, 'a step back lands where he left');
+      assert.equal(back, y * 256 + a.grid.width - 1, 'a step back lands where he left');
     }
   }
 });
@@ -192,9 +192,9 @@ test('real places: a refusal always has words, and a landing and a refusal never
   const a = baked('g7-36-52.json');
   const b = baked('g7-37-52.json');
   let refused = 0;
-  for (let y = 0; y < a.grid.h && y < b.grid.h; y++) {
-    const to = edge_landing(a, b, DIR_RIGHT, a.grid.w - 1, y);
-    const msg = edge_refusal_message(b, DIR_RIGHT, a.grid.w - 1, y);
+  for (let y = 0; y < a.grid.height && y < b.grid.height; y++) {
+    const to = edge_landing(a, b, DIR_RIGHT, a.grid.width - 1, y);
+    const msg = edge_refusal_message(b, DIR_RIGHT, a.grid.width - 1, y);
     assert.ok(msg > 0);
     if (to < 0) refused += 1;
   }

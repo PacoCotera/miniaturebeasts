@@ -19,7 +19,7 @@ const ID = 87;
 const TILE_X = 9, TILE_Y = 10;
 
 const mapart = {
-  w: new Int32Array(MAPPIECES).fill(20), h: new Int32Array(MAPPIECES).fill(20),
+  widths: new Int32Array(MAPPIECES).fill(20), heights: new Int32Array(MAPPIECES).fill(20),
   pixels: Array.from({ length: MAPPIECES }, () => new Uint16Array(400).fill(200)),
 };
 // Kind 0 has no mini; kind 1's is the first of the minis; its top left pixel is clear.
@@ -36,7 +36,7 @@ function game_with(kind, turn, days) {
   game.start_cell = FLAG + 2;   // the flag stands out of the window, so its piece never covers the mini
   game.world = { stones: stones_new() };
   game.days = days;
-  game.roster.n = 1;
+  game.roster.count = 1;
   game.roster.id[0] = ID;
   game.roster.sp[0] = kind;
   her_seen_put(game.her, ID, FLAG, turn, TILE_Y * 256 + TILE_X);

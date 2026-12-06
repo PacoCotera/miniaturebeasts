@@ -88,7 +88,7 @@ export function cr_step_random(game, level, i) {
     const dir = (first + k) % 4;
     const x = place.cr_x[i] + DX[dir];
     const y = place.cr_y[i] + DY[dir];
-    if (x >= 1 && y >= 1 && x < level.grid.w - 1 && y < level.grid.h - 1 && cr_can_stand(game, level, i, x, y)) {
+    if (x >= 1 && y >= 1 && x < level.grid.width - 1 && y < level.grid.height - 1 && cr_can_stand(game, level, i, x, y)) {
       game_cr_move(game, i, x, y, DX[dir]);
       return;
     }

@@ -112,7 +112,7 @@ function top_bar_build(hud, day, corner) {
   counters_build(top, hud);
 }
 
-// image: the module's view picture, cover: the cover's, corner: the corner map's (LVGL image descriptor handles). hud: one { dsc, w, h } a
+// image: the module's view picture, cover: the cover's, corner: the corner map's (LVGL image descriptor handles). hud: one { dsc, width, height } a
 // piece of data/hud.mjs, same kind of handle.
 export function screen_build(image, cover, hud, day, corner) {
   ui.screen = lv.obj_create(lv.NULL);

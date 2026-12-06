@@ -42,11 +42,11 @@ const marks_win = { x: 0, y: 0, scale: 0, col: 0, row: 0, cols: WIN, rows: WIN }
 const PEEK_MARKS = { size: MAP_SIZE_CLOSE, layers: MAP_SHOW[0] };
 // What a draw is made from, set by peek_draw: the view, the game, the world record, the page's files, the tile size shown, the corner
 // of the place in play, the window's first place as a column and a row of the land; and the realm cell of the place being cut.
-const scene = { view: null, g: null, held: null, loaded: null, tp: 0, x0: 0, y0: 0, col: 0, row: 0, cell: 0 };
+const scene = { view: null, game: null, held: null, loaded: null, tp: 0, x0: 0, y0: 0, col: 0, row: 0, cell: 0 };
 
 // The tile size of the peek: 8 px for a place whose picture is wider than 18 or taller than 22 tiles, else 12.
 function peek_tile(place) {
-  return place.w + 2 * place.apron > PEEK_BIG_W || place.h + 2 * place.apron > PEEK_BIG_H ? PEEK_TILE_BIG : PEEK_TILE_SMALL;
+  return place.width + 2 * place.apron > PEEK_BIG_W || place.height + 2 * place.apron > PEEK_BIG_H ? PEEK_TILE_BIG : PEEK_TILE_SMALL;
 }
 
 // The map's fog over the whole view: the ink with the night's dots on the 4 x 4 ordered-dither grid.
@@ -65,7 +65,7 @@ function tile_lifted(game, cell, x, y) {
 // Is tile (x, y) seen: lifted, or a tile no Call could ever reach, which the walk shows plainly (the reference's isSeen): what
 // the bushes and marks stand on.
 function tile_seen(game, lv, cell, x, y) {
-  return tile_lifted(game, cell, x, y) | (lv.veilable[y * lv.grid.w + x] ^ 1);
+  return tile_lifted(game, cell, x, y) | (lv.veilable[y * lv.grid.width + x] ^ 1);
 }
 
 // Has anything of the place in realm cell `cell` been lifted?
@@ -78,7 +78,7 @@ function cell_any_lifted(game, cell) {
 // Is the held place in slot `neighbour` one the edge peek draws beside the place in slot0: as big as it, shown on the map, with something
 // lifted in it (the reference lays no other)?
 export function cell_fits(game, places, slot0, neighbour) {
-  return neighbour >= 0 && places[neighbour].w === places[slot0].w && places[neighbour].h === places[slot0].h
+  return neighbour >= 0 && places[neighbour].width === places[slot0].width && places[neighbour].height === places[slot0].height
     && game.rev[neighbour] === 1 && cell_any_lifted(game, neighbour) === 1;
 }
 
@@ -157,7 +157,7 @@ function place_tiles(game, k) {
 
 // Is tile (x, y) of the place being cut lifted? The props and crowns of the picture stand only on lifted tiles.
 function cur_lifted(x, y) {
-  return tile_lifted(scene.g, scene.cell, x, y);
+  return tile_lifted(scene.game, scene.cell, x, y);
 }
 
 // The picture pixel (from the grid's corner, apron skipped) under the small pixel i of a place drawn Tp px a tile. The reference draws
@@ -198,8 +198,8 @@ function place_peek(k) {
   const x = place_x(k);
   const y = place_y(k);
   const area = {
-    x, y, i0: Math.max(0, -x), j0: Math.max(0, -y), i1: Math.min(lv.grid.w * tp, VIEW_W - x), j1: Math.min(lv.grid.h * tp, VIEW_H - y),
-    dw: lv.grid.w * tp,
+    x, y, i0: Math.max(0, -x), j0: Math.max(0, -y), i1: Math.min(lv.grid.width * tp, VIEW_W - x), j1: Math.min(lv.grid.height * tp, VIEW_H - y),
+    dw: lv.grid.width * tp,
   };
   if (area.i0 >= area.i1 || area.j0 >= area.j1) return;
   const loaded = scene.loaded;
@@ -241,8 +241,8 @@ function strike_stand(pieces, tx, ty) {
   const tp = scene.tp;
   const cx = scene.x0 + tx * tp + (tp >> 1);
   const cy = scene.y0 + ty * tp + (tp >> 1);
-  const left = Math.round(cx - pic.w / 2);
-  blit_raw(scene.view, left, Math.round(cy - pic.h / 2), pic_of(pic.pixels, pic.w, pic.h, mark_mirrored(tx, ty)), null);
+  const left = Math.round(cx - pic.width / 2);
+  blit_raw(scene.view, left, Math.round(cy - pic.height / 2), pic_of(pic.pixels, pic.width, pic.height, mark_mirrored(tx, ty)), null);
 }
 
 // A bush with fruit drawn small, by nearest pixel (the reference's blitScaled: a canvas drawImage at Tp / 48 with smoothing off): its
@@ -265,10 +265,10 @@ function bushes_small(k) {
   const tp = scene.tp;
   const art = scene.loaded.art;
   const lv = scene.held.lv[slots[k]];
-  const pl = game_place(scene.g, slots[k]);
+  const pl = game_place(scene.game, slots[k]);
   for (let feature_i = 0; feature_i < lv.feat_n; feature_i++) {
     if (lv.feat_kind[feature_i] !== FEAT_BUSH || pl.bare[feature_i] === 1
-      || tile_seen(scene.g, lv, slots[k], lv.feat_x[feature_i], lv.feat_y[feature_i]) === 0) continue;
+      || tile_seen(scene.game, lv, slots[k], lv.feat_x[feature_i], lv.feat_y[feature_i]) === 0) continue;
     const pic = art.bush_mirror[lv.feat_id[feature_i]] ? art.bush_full_m : art.bush_full;
     bush_small(
       pic, place_x(k) + Math.round(lv.feat_x[feature_i] * tp + ((TILE - BUSH_W) >> 1) * tp / TILE),
@@ -285,7 +285,7 @@ function marks_draw() {
   marks_win.scale = scene.tp;
   marks_win.col = scene.col;
   marks_win.row = scene.row;
-  mapmarks_draw(scene.view, scene.loaded, scene.g, marks_win, PEEK_MARKS);
+  mapmarks_draw(scene.view, scene.loaded, scene.game, marks_win, PEEK_MARKS);
 }
 
 // Draws the peek into view (VIEW_W x VIEW_H palette numbers): the place the game stands in, centred, and the places of the eight cells
@@ -297,12 +297,12 @@ export function peek_draw(view, play, loaded, items, pieces) {
   const slot = world_slot(play.held, game.cell);
   const lv = play.held.lv[slot];
   scene.view = view;
-  scene.g = game;
+  scene.game = game;
   scene.held = play.held;
   scene.loaded = loaded;
   scene.tp = peek_tile(loaded.places[slot]);
-  scene.x0 = Math.round(VIEW_W / 2 - lv.grid.w / 2 * scene.tp);
-  scene.y0 = Math.round(VIEW_H / 2 - lv.grid.h / 2 * scene.tp);
+  scene.x0 = Math.round(VIEW_W / 2 - lv.grid.width / 2 * scene.tp);
+  scene.y0 = Math.round(VIEW_H / 2 - lv.grid.height / 2 * scene.tp);
   answer_bind(answers, loaded);
   window_slots(game, play.held);
   for (let k = 0; k < WIN * WIN; k++) {
@@ -312,7 +312,7 @@ export function peek_draw(view, play, loaded, items, pieces) {
   for (let k = 0; k < WIN * WIN; k++) {
     if (slots[k] >= 0) bushes_small(k);
   }
-  for (let i = 0; i < items.n; i++) {
+  for (let i = 0; i < items.count; i++) {
     if (items.mark[i] === LOOK_MARK_STRIKE) strike_stand(pieces, items.x[i], items.y[i]);
     else mark_stand(items.mark[i], items.x[i], items.y[i]);
   }

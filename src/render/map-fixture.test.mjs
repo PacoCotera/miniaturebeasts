@@ -16,7 +16,7 @@ export const told_table = Uint8Array.from({ length: 256 }, (_, c) => (c + 130) &
 export const fade = Uint8Array.from({ length: 256 }, (_, c) => (c + 7) & 255);   // and one that moves them to others
 // The map art with every pixel of every piece clear, for a test that draws the marks' places and wants none of them seen.
 export const mapart_clear = {
-  w: Int32Array.from({ length: MAPPIECES }, () => 20), h: Int32Array.from({ length: MAPPIECES }, () => 20),
+  widths: Int32Array.from({ length: MAPPIECES }, () => 20), heights: Int32Array.from({ length: MAPPIECES }, () => 20),
   pixels: Array.from({ length: MAPPIECES }, () => new Uint16Array(400).fill(256)),
 };
 export const told = (colour) => told_table[colour];   // a pixel of a picture as the map draws it where the land is told and not seen

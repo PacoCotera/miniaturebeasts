@@ -83,8 +83,8 @@ export function stand_on(game, lv, x, y, self) {
 // inside of its ring) and nothing on it that stops her, the creature `self` apart.
 export function stand_haunt_free(ctx, x, y) {
   const grid = ctx.lv.grid;
-  if (x < 1 || y < 1 || x >= grid.w - 1 || y >= grid.h - 1) return 0;
-  if (!grid.reach[y * grid.w + x] || !stand_ground(ctx.lv, x, y)) return 0;
+  if (x < 1 || y < 1 || x >= grid.width - 1 || y >= grid.height - 1) return 0;
+  if (!grid.reach[y * grid.width + x] || !stand_ground(ctx.lv, x, y)) return 0;
   return stand_on(ctx.game, ctx.lv, x, y, ctx.self) & (STAND_PIECE | STAND_LOIKA | STAND_PAWN | STAND_FRUIT) ? 0 : 1;
 }
 
@@ -92,8 +92,8 @@ export function stand_haunt_free(ctx, x, y) {
 // apron, a wade, scree, a bank).
 export function stand_ground(lv, x, y) {
   const grid = lv.grid;
-  if (x < 0 || y < 0 || x >= grid.w || y >= grid.h) return 0;
-  return level_walks(lv, y * grid.w + x) && !sites_no_stand(grid.tiles[y * grid.w + x]) ? 1 : 0;
+  if (x < 0 || y < 0 || x >= grid.width || y >= grid.height) return 0;
+  return level_walks(lv, y * grid.width + x) && !sites_no_stand(grid.tiles[y * grid.width + x]) ? 1 : 0;
 }
 
 const NEXT_DX = [0, 1, -1, 0, 1, -1, 1, -1];   // the reference's freeAround order: south, east, west, north, then the corners
@@ -106,8 +106,8 @@ export function free_around(game, lv, x, y) {
   for (let k = 0; k < 8; k++) {
     const nx = x + NEXT_DX[k];
     const ny = y + NEXT_DY[k];
-    if (nx < 0 || ny < 0 || nx >= grid.w || ny >= grid.h) continue;
-    if (!stand_ground(lv, nx, ny) || !grid.reach[ny * grid.w + nx]) continue;
+    if (nx < 0 || ny < 0 || nx >= grid.width || ny >= grid.height) continue;
+    if (!stand_ground(lv, nx, ny) || !grid.reach[ny * grid.width + nx]) continue;
     if (stand_on(game, lv, nx, ny, -1) || sites_rim_refuses(lv, x, y, nx, ny)) continue;
     return ny * 64 + nx;
   }

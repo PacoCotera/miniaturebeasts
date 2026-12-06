@@ -56,7 +56,7 @@ test('the page says her name, which of those met she is, and where she keeps', (
   const rec = her_record_new();
   rec.id = 4;
   rec.name_no = 2;
-  rec.n = 3;
+  rec.met_count = 3;
   rec.at = 2;
   rec.keep_n = 1;
   rec.keep_haunt[0] = 1;

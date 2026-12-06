@@ -35,7 +35,7 @@ function scene_make(level) {
   const light = light_new(lights.tables);
   light_set(light, level);
   const sc = {
-    g: game_new(), lv: level_make(place, tiles.set.blocked), st: status_new(), fx: fx_new(), now: 0, motion: 1, walk: 0,
+    game: game_new(), lv: level_make(place, tiles.set.blocked), st: status_new(), fx: fx_new(), now: 0, motion: 1, walk: 0,
     veil: veil_new(), pz: pieces_new(), hold_art: null, pieces_art: null, wart: null, light,
   };
   return { world, set: tiles.set, sc, place };
@@ -50,8 +50,8 @@ function draw(level, cam) {
 
 test('world_fill sizes the picture from the place and its apron', () => {
   const { world, place } = scene_make(LEVEL_CLEAR);
-  assert.equal(world.pic_w, (place.w + 2 * place.apron) * TILE);
-  assert.equal(world.pic_h, (place.h + 2 * place.apron) * TILE);
+  assert.equal(world.pic_w, (place.width + 2 * place.apron) * TILE);
+  assert.equal(world.pic_h, (place.height + 2 * place.apron) * TILE);
   assert.equal(world.place, place);
 });
 

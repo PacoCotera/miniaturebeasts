@@ -336,7 +336,7 @@ test('walkable: the reference\'s own place (seed 1, cell 29, baked g7-45-41) kee
     const near = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
       const x = lv.cw.sites.x[s] + dx;
       const y = lv.cw.sites.y[s] + dy;
-      return x >= 0 && y >= 0 && x < lv.grid.w && y < lv.grid.h && reached[y * lv.grid.w + x];
+      return x >= 0 && y >= 0 && x < lv.grid.width && y < lv.grid.height && reached[y * lv.grid.width + x];
     });
     assert.ok(near, 'site ' + s);
   }
@@ -346,7 +346,7 @@ test('walkable: the reference\'s own place (seed 1, cell 29, baked g7-45-41) kee
       const near = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
         const x = lv.cw.sites.x[b] + dx;
         const y = lv.cw.sites.y[b] + dy;
-        return x >= 0 && y >= 0 && x < lv.grid.w && y < lv.grid.h && d[y * lv.grid.w + x] >= 0;
+        return x >= 0 && y >= 0 && x < lv.grid.width && y < lv.grid.height && d[y * lv.grid.width + x] >= 0;
       });
       assert.ok(near, 'site ' + a + ' to ' + b);
     }

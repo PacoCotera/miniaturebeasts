@@ -49,7 +49,7 @@ function press_of_tile(lv, i) {
 export function stones_press_check(lv, x, y) {
   const slot = level_piece_at(lv, x, y, 0);
   if (slot >= 0) return lv.feat_kind[slot] === FEAT_STONE ? CHECK_PRESS_STONE : CHECK_NONE;
-  const i = y * lv.grid.w + x;
+  const i = y * lv.grid.width + x;
   if (level_feat_at(lv, x, y) >= 0) return lv.grid.press[i] === 2 ? CHECK_PRESS_TREE : CHECK_NONE;
   return level_walks(lv, i) ? CHECK_NONE : press_of_tile(lv, i);
 }

@@ -13,14 +13,14 @@ function pods_read(pack, art) {
   for (let shell = 0; shell <= POD_SHELL_COUNT; shell++) {
     const one = pack_pic_of(pack, HOLD_ENTRY_POD + 2 * shell, 0, 0);
     const two = pack_pic_of(pack, HOLD_ENTRY_POD + 2 * shell + 1, 0, 0);
-    if (one === null || two === null || two.w !== one.w * 2 || two.h !== one.h * 2) return false;
+    if (one === null || two === null || two.width !== one.width * 2 || two.height !== one.height * 2) return false;
     art.pod_one.push(one);
     art.pod_two.push(two);
   }
   return true;
 }
 
-// bytes: the file. Returns { err, art }: art.slab is one picture { w, h, dx, dy, pixels }; art.pod_one[s] and art.pod_two[s] are the
+// bytes: the file. Returns { err, art }: art.slab is one picture { width, height, dx, dy, pixels }; art.pod_one[s] and art.pod_two[s] are the
 // pictures of shell s, s in 0 .. POD_SHELL_COUNT (the last is the default shell); art.crate_lid and art.crate_icon are the sealed crate's,
 // art.icon_send, art.icon_cargo and art.icon_log the field menu's and the Log's.
 export function holdart_load(bytes) {

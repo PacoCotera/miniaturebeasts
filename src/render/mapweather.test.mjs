@@ -35,7 +35,7 @@ const loaded = {
   mapweather: mapweather_new(),
 };
 loaded.mapweather.storm = STORM;
-loaded.mapweather.bolt = { w: BOLT_W, h: BOLT_H, pixels: new Uint8Array(BOLT_W * BOLT_H).fill(BOLT) };
+loaded.mapweather.bolt = { width: BOLT_W, height: BOLT_H, pixels: new Uint8Array(BOLT_W * BOLT_H).fill(BOLT) };
 
 // A game on the reach view set out from `start` with range 2, standing in `start`.
 function game_at(start) {
@@ -46,8 +46,8 @@ function game_at(start) {
   return g;
 }
 
-// The map drawn with the band `band` ({ on, x, dir, heading }; no band by default).
-function draw(g, size, band = { on: 0, x: 0, dir: 1, heading: 1 }) {
+// The map drawn with the band `band` ({ on, west, dir, heading }; no band by default).
+function draw(g, size, band = { on: 0, west: 0, dir: 1, heading: 1 }) {
   Object.assign(loaded.mapweather.band, band);
   const view = new Uint8Array(VIEW_W * VIEW_H);
   map_draw(view, loaded, g, { size, cursor: -1, bump: 0, way_n: 0 });
@@ -69,7 +69,7 @@ const place_at = (i, j) => ({ x: 45 + i * 72, y: 56 + j * 84, w: 72, h: 84 });
 test('a told place in a column the band covers goes through the storm table, pixel by pixel; the others stay as the land drew them', () => {
   const g = game_at(FLAG);
   const plain = draw(g, MAP_SIZE_REACH);
-  const stormy = draw(g, MAP_SIZE_REACH, { on: 1, x: 7, dir: 1, heading: 0 });   // columns 7 to 9
+  const stormy = draw(g, MAP_SIZE_REACH, { on: 1, west: 7, dir: 1, heading: 0 });   // columns 7 to 9
   const west = 117;                                                              // the west edge's pixel column: a dashed line
   const first = place_at(1, 0);                                                  // column 7, row 8: below the bolt, which stands at its top
   const covered = pixels_of({ ...first, y: BELOW, h: first.y + first.h - BELOW }, (x) => x === west);
@@ -81,7 +81,7 @@ test('a told place in a column the band covers goes through the storm table, pix
 test('a place the map does not tell (no picture) stays the map\'s dark under the band', () => {
   const g = game_at(FLAG);
   const plain = draw(g, MAP_SIZE_REACH);
-  const stormy = draw(g, MAP_SIZE_REACH, { on: 1, x: 5, dir: 1, heading: 0 });   // columns 5 to 7: column 6, row 8 is the land's gap
+  const stormy = draw(g, MAP_SIZE_REACH, { on: 1, west: 5, dir: 1, heading: 0 });   // columns 5 to 7: column 6, row 8 is the land's gap
   const absent = place_at(0, 0);
   const low = { ...absent, y: BELOW, h: absent.h - (BELOW - absent.y) };
   for (const [x, y] of pixels_of(low, none)) assert.equal(at(stormy, x, y), at(plain, x, y));
@@ -92,7 +92,7 @@ test('a place the map does not tell (no picture) stays the map\'s dark under the
 test('a place off the land is not shaded and nothing is read off the land; the first column of the land is', () => {
   const g = game_at(17);                                                         // column 1, row 1: the window starts at column -1, row -1
   const plain = draw(g, MAP_SIZE_REACH);
-  const stormy = draw(g, MAP_SIZE_REACH, { on: 1, x: -1, dir: 1, heading: 0 }); // columns -1 to 1
+  const stormy = draw(g, MAP_SIZE_REACH, { on: 1, west: -1, dir: 1, heading: 0 }); // columns -1 to 1
   for (const [x, y] of pixels_of(place_at(0, 2), none)) assert.equal(at(stormy, x, y), at(plain, x, y), 'column -1 is off the land');
   const square = (x) => x === 117;                                               // the reach's square, cut at the land's edge, is over the dark
   for (const [x, y] of pixels_of({ ...place_at(1, 3), h: 30 }, square)) assert.equal(at(stormy, x, y), STORM[at(plain, x, y)], 'column 0');
@@ -101,7 +101,7 @@ test('a place off the land is not shaded and nothing is read off the land; the f
 test('the two edges at a band x of 2.25 on the whole land: 1 px, dashed 3 on 3 off from the top of the land, cream on the dashes', () => {
   const g = game_at(FLAG);
   const plain = draw(g, MAP_SIZE_WHOLE);
-  const stormy = draw(g, MAP_SIZE_WHOLE, { on: 1, x: 2.25, dir: 1, heading: 0 });
+  const stormy = draw(g, MAP_SIZE_WHOLE, { on: 1, west: 2.25, dir: 1, heading: 0 });
   const west = Math.round(33 + 2.25 * 24);
   const east = Math.round(33 + 5.25 * 24) - 1;                                    // the pixel before the next column
   for (const x of [west, east]) {
@@ -114,7 +114,7 @@ test('the two edges at a band x of 2.25 on the whole land: 1 px, dashed 3 on 3 o
 
 test('the bolt stands centred on the band under the top of the land; the arrow\'s tail is on the leading edge, east or west', () => {
   const g = game_at(FLAG);
-  const east_view = draw(g, MAP_SIZE_WHOLE, { on: 1, x: 4, dir: 1, heading: 1 });
+  const east_view = draw(g, MAP_SIZE_WHOLE, { on: 1, west: 4, dir: 1, heading: 1 });
   const west = 33 + 4 * 24;                                                       // 129
   const east = 33 + 7 * 24 - 1;                                                   // 200
   const left = (west + east + 1 - BOLT_W) >> 1;
@@ -126,7 +126,7 @@ test('the bolt stands centred on the band under the top of the land; the arrow\'
   assert.equal(at(east_view, east + 1, arrow_top), ARROW_E, 'tail on the leading (east) edge, the point beyond it');
   assert.equal(at(east_view, east + 20, arrow_top + 19), ARROW_E);
   assert.notEqual(at(east_view, east + 21, arrow_top), ARROW_E);
-  const west_view = draw(g, MAP_SIZE_WHOLE, { on: 1, x: 4, dir: -1, heading: 1 });
+  const west_view = draw(g, MAP_SIZE_WHOLE, { on: 1, west: 4, dir: -1, heading: 1 });
   assert.equal(at(west_view, west - 20, arrow_top), ARROW_W, 'tail on the leading (west) edge, the point beyond it');
   assert.equal(at(west_view, west - 1, arrow_top + 19), ARROW_W);
   assert.notEqual(at(west_view, west - 21, arrow_top), ARROW_W);
@@ -135,8 +135,8 @@ test('the bolt stands centred on the band under the top of the land; the arrow\'
 test('an edge off the window is not drawn, nor the bolt nor the arrow of a band wholly off it', () => {
   const g = game_at(FLAG);
   const plain = draw(g, MAP_SIZE_WHOLE);
-  for (const x of [-10, 20]) assert.deepEqual(draw(g, MAP_SIZE_WHOLE, { on: 1, x, dir: 1, heading: 1 }), plain, 'band at ' + x);
-  const half = draw(g, MAP_SIZE_WHOLE, { on: 1, x: -2, dir: -1, heading: 1 });   // its east edge only is on the land: column 1's last pixel
+  for (const x of [-10, 20]) assert.deepEqual(draw(g, MAP_SIZE_WHOLE, { on: 1, west: x, dir: 1, heading: 1 }), plain, 'band at ' + x);
+  const half = draw(g, MAP_SIZE_WHOLE, { on: 1, west: -2, dir: -1, heading: 1 });   // its east edge only is on the land: column 1's last pixel
   assert.equal(at(half, 33 + 1 * 24 - 1, 0), CREAM);
   assert.notEqual(at(half, 33, 0), CREAM, 'the west edge lies off the land');
   assert.ok(!half.includes(ARROW_W), 'the leading edge is the west one, off the land');
@@ -188,7 +188,7 @@ test('the start map draws the would-be band: its two edges and its bolt, no dark
   game_set_phase(g, PHASE_START);
   game_set_cursor(g, FLAG);
   const plain = draw(g, MAP_SIZE_WHOLE);
-  const view = draw(g, MAP_SIZE_WHOLE, { on: 1, x: 4, dir: 1, heading: 0 });
+  const view = draw(g, MAP_SIZE_WHOLE, { on: 1, west: 4, dir: 1, heading: 0 });
   const west = 33 + 4 * 24;
   const east = 33 + 7 * 24 - 1;
   assert.equal(at(view, west, 0), CREAM);

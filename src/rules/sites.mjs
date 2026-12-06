@@ -39,12 +39,12 @@ export function sites_no_stand(tile) {
 }
 
 function tile_at(lv, x, y) {
-  if (x < 0 || y < 0 || x >= lv.grid.w || y >= lv.grid.h) return -1;
-  return lv.grid.tiles[y * lv.grid.w + x];
+  if (x < 0 || y < 0 || x >= lv.grid.width || y >= lv.grid.height) return -1;
+  return lv.grid.tiles[y * lv.grid.width + x];
 }
 function is_land(lv, x, y) {
   const tile = tile_at(lv, x, y);
-  return tile >= 0 && level_walks(lv, y * lv.grid.w + x) && !sites_no_stand(tile) ? 1 : 0;
+  return tile >= 0 && level_walks(lv, y * lv.grid.width + x) && !sites_no_stand(tile) ? 1 : 0;
 }
 function is_water(lv, x, y) {
   const tile = tile_at(lv, x, y);
@@ -63,7 +63,7 @@ function site_add(out, kind, x, y, hollow) {
 
 // Whether a prop's tile is inside the place, off its outer ring of tiles.
 function prop_inside(lv, x, y) {
-  return x >= 1 && y >= 1 && x < lv.grid.w - 1 && y < lv.grid.h - 1 ? 1 : 0;
+  return x >= 1 && y >= 1 && x < lv.grid.width - 1 && y < lv.grid.height - 1 ? 1 : 0;
 }
 
 // The bin of a 4 x 4 tile square among the bins made so far, or `bin_count` when the square has none yet.
@@ -148,8 +148,8 @@ function beside_water(lv, x, y) {
 // Shores: every SHORE_EVERY-th land tile that touches water, in reading order.
 function shore_sites(lv, out) {
   let shore_count = 0;
-  for (let y = 1; y < lv.grid.h - 1; y++) {
-    for (let x = 1; x < lv.grid.w - 1; x++) {
+  for (let y = 1; y < lv.grid.height - 1; y++) {
+    for (let x = 1; x < lv.grid.width - 1; x++) {
       if (!is_land(lv, x, y) || is_water(lv, x, y) || beside_water(lv, x, y) === 0) continue;
       if (shore_count++ % SHORE_EVERY === 0) site_add(out, SITE_SHORE, x, y, 0);
     }
@@ -165,8 +165,8 @@ function site_within_one(out, real, x, y) {
 // Plain land: a spare site every LAND_STEP tiles where no real site is within a tile.
 function land_sites(lv, out) {
   const real = out.count;
-  for (let y = 2; y < lv.grid.h - 2; y += LAND_STEP) {
-    for (let x = 2; x < lv.grid.w - 2; x += LAND_STEP) {
+  for (let y = 2; y < lv.grid.height - 2; y += LAND_STEP) {
+    for (let x = 2; x < lv.grid.width - 2; x += LAND_STEP) {
       if (!is_land(lv, x, y) || is_water(lv, x, y) || site_within_one(out, real, x, y) === 1) continue;
       site_add(out, SITE_LAND, x, y, 0);
     }
@@ -187,20 +187,20 @@ export function sites_of(cw, lv, out) {
 
 // ---------- the ground walked from the place's ways in ----------
 function in_grid(lv, x, y) {
-  return x >= 0 && y >= 0 && x < lv.grid.w && y < lv.grid.h ? 1 : 0;
+  return x >= 0 && y >= 0 && x < lv.grid.width && y < lv.grid.height ? 1 : 0;
 }
 
 // Marks the tile reached and queues it at `queued` when it is in the place, not reached yet and not solid; returns the queue's new length.
 function reach_push(lv, reached, queued, x, y) {
-  if (in_grid(lv, x, y) === 0 || reached[y * lv.grid.w + x] || level_solid(lv, x, y)) return queued;
-  reached[y * lv.grid.w + x] = 1;
-  QUEUE[queued] = y * lv.grid.w + x;
+  if (in_grid(lv, x, y) === 0 || reached[y * lv.grid.width + x] || level_solid(lv, x, y)) return queued;
+  reached[y * lv.grid.width + x] = 1;
+  QUEUE[queued] = y * lv.grid.width + x;
   return queued + 1;
 }
 
 // reached[y * w + x] = 1 for every tile walked from the place's own start and the open ways in, four-way over what is not solid.
 export function sites_reach(cw, lv, reached) {
-  const width = lv.grid.w;
+  const width = lv.grid.width;
   let queued = 0;
   reached.fill(0);
   for (let i = 0; i < cw.start_n; i++) queued = reach_push(lv, reached, queued, cw.start_x[i], cw.start_y[i]);
@@ -217,7 +217,7 @@ export function sites_reach(cw, lv, reached) {
 // A step between neighbouring tiles crosses a drawn rim line (the reference's rimRefuses): the rim bits of the tile left, one a direction (up, down, left, right).
 export function sites_rim_refuses(lv, fx, fy, tx, ty) {
   const dir = ty < fy ? 0 : ty > fy ? 1 : tx < fx ? 2 : 3;
-  return (lv.grid.rim[fy * lv.grid.w + fx] >> dir) & 1;
+  return (lv.grid.rim[fy * lv.grid.width + fx] >> dir) & 1;
 }
 
 const FIELD_DX = [0, 0, -1, 1];   // up, down, left, right, the reference's DIRS order
@@ -226,7 +226,7 @@ const FIELD_DY = [-1, 1, 0, 0];
 // Whether the walk may go from the queued tile (`from`, an index into the grid) in direction `dir`: onto a tile of the place that the
 // walk has not reached, one that can be stood on, with no rim line between, not solid and not shut.
 function field_steps(lv, distance, shut, from, dir) {
-  const width = lv.grid.w;
+  const width = lv.grid.width;
   const cx = from % width;
   const cy = (from / width) | 0;
   const ax = cx + FIELD_DX[dir];
@@ -239,7 +239,7 @@ function field_steps(lv, distance, shut, from, dir) {
 // The walking distance to tile (tx, ty) from every tile that can be walked to it, into `distance` (Int16Array, -1 for none): one step costs
 // one, a rim line is not crossed, a creature's tile in `shut` (or none) is closed.
 export function sites_field(lv, tx, ty, shut, distance) {
-  const width = lv.grid.w;
+  const width = lv.grid.width;
   distance.fill(-1);
   if (in_grid(lv, tx, ty) === 0) return;
   let queued = 0;
@@ -258,11 +258,11 @@ export function sites_field(lv, tx, ty, shut, distance) {
 // The walking distance from the nearest sheltered tile (the reference's lay.sdist), into distance (Int16Array, -1 for none): one step costs
 // one over every tile the ground does not block, whatever stands on it and whatever line lies between.
 export function sites_shelter_field(lv, distance) {
-  const width = lv.grid.w;
+  const width = lv.grid.width;
   const queue = QUEUE;
   let qn = 0;
   distance.fill(-1);
-  for (let i = 0; i < width * lv.grid.h; i++) {
+  for (let i = 0; i < width * lv.grid.height; i++) {
     if (level_sheltered(lv, i) === 1 && lv.blocked[lv.grid.tiles[i]] === 0) {
       distance[i] = 0;
       queue[qn++] = i;
@@ -281,14 +281,14 @@ export function sites_shelter_field(lv, distance) {
 
 // Is (x, y) in the place, ground that does not block and not yet reached by the field being made.
 function unreached_open(lv, distance, x, y) {
-  if (x < 0 || y < 0 || x >= lv.grid.w || y >= lv.grid.h) return 0;
-  return distance[y * lv.grid.w + x] < 0 && lv.blocked[lv.grid.tiles[y * lv.grid.w + x]] === 0 ? 1 : 0;
+  if (x < 0 || y < 0 || x >= lv.grid.width || y >= lv.grid.height) return 0;
+  return distance[y * lv.grid.width + x] < 0 && lv.blocked[lv.grid.tiles[y * lv.grid.width + x]] === 0 ? 1 : 0;
 }
 
 // ---------- the sites a Loika may choose from ----------
 function can_stand_site(lv, reached, x, y) {
-  if (x < 0 || y < 0 || x >= lv.grid.w || y >= lv.grid.h) return 0;
-  return reached[y * lv.grid.w + x] && !level_solid(lv, x, y) ? 1 : 0;
+  if (x < 0 || y < 0 || x >= lv.grid.width || y >= lv.grid.height) return 0;
+  return reached[y * lv.grid.width + x] && !level_solid(lv, x, y) ? 1 : 0;
 }
 
 const SPOT_OFFSETS = [0, -1, 1];   // a tile either side of the line through the site
@@ -318,11 +318,11 @@ function has_spots(lv, reached, sx, sy) {
 }
 
 function near_reached(lv, distance, x, y) {
-  const width = lv.grid.w;
+  const width = lv.grid.width;
   for (let k = 0; k < 5; k++) {
     const nx = x + NEAR_DX[k];
     const ny = y + NEAR_DY[k];
-    if (nx >= 0 && ny >= 0 && nx < width && ny < lv.grid.h && distance[ny * width + nx] >= 0) return 1;
+    if (nx >= 0 && ny >= 0 && nx < width && ny < lv.grid.height && distance[ny * width + nx] >= 0) return 1;
   }
   return 0;
 }
@@ -336,7 +336,7 @@ function can_stand_near(lv, reached, x, y) {
 // Whether the walk from a land site comes to three fifths of the ground the pawn can reach in the place: the site is roomy.
 function site_roomy(lv, x, y) {
   const reach = lv.grid.reach;
-  const n_tiles = lv.grid.w * lv.grid.h;
+  const n_tiles = lv.grid.width * lv.grid.height;
   sites_field(lv, x, y, null, SITE_FIELD);
   let reach_n = 0;
   let walked = 0;

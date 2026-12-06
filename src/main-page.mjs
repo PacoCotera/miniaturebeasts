@@ -35,8 +35,8 @@ export function page_sync() {
   const mark = page.present === 1 ?
     page.root + 'ui/assets/masters/pods/frame-companion-' + (docked ? 'solid' : 'outline') + '-16x24.png' :
     '';
-  bar_dock_set(docked, game.bay.n, BAY, page.present === 1 && page.play.ready === 1, mark);
-  sheet_set(docked, !docked && game.bay.n > 0, page.present === 1);
+  bar_dock_set(docked, game.bay.count, BAY, page.present === 1 && page.play.ready === 1, mark);
+  sheet_set(docked, !docked && game.bay.count > 0, page.present === 1);
   const note = link_note() !== '' ? link_note() : page.notice;
   bar_notice(note);
 }
@@ -55,7 +55,7 @@ export function page_dock(action) {
   const away = bar_tab_get() === 0 ? 1 : 0;
   const done = action === ACT_DOCK ? link_dock(game, away) : link_lift(game, away);
   if (done === 0) return;
-  if (action === ACT_DOCK && game.bay.n > 0) tab_set('station');
+  if (action === ACT_DOCK && game.bay.count > 0) tab_set('station');
   else if (action !== ACT_DOCK) tab_set('companion');
   page.changed();
 }

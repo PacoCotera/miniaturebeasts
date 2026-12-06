@@ -41,9 +41,9 @@ function line_stands(game, realm, dir) {
 
 // The grid tile `depth` deep from `side` and the gap's k-th (one based) along it, or -1 where it lies outside the grid (the apron).
 function line_tile(grid, side, depth, k) {
-  const x = side === PLACE_SIDE_W ? depth - 1 : side === PLACE_SIDE_E ? grid.w - depth : k - 1;
-  const y = side === PLACE_SIDE_N ? depth - 1 : side === PLACE_SIDE_S ? grid.h - depth : k - 1;
-  return x < 0 || y < 0 || x >= grid.w || y >= grid.h ? -1 : y * grid.w + x;
+  const x = side === PLACE_SIDE_W ? depth - 1 : side === PLACE_SIDE_E ? grid.width - depth : k - 1;
+  const y = side === PLACE_SIDE_N ? depth - 1 : side === PLACE_SIDE_S ? grid.height - depth : k - 1;
+  return x < 0 || y < 0 || x >= grid.width || y >= grid.height ? -1 : y * grid.width + x;
 }
 
 // The tiles of opening `origin`: LINE_DEPTH deep along its side, across its gap (from..to, one based), in grid tiles. Written into the
@@ -67,7 +67,7 @@ function feats_hold(game, lv) {
     if (kind !== FEAT_BUSH && kind !== FEAT_SLAB && kind !== FEAT_STONE && kind !== FEAT_CUP && kind !== FEAT_MARK) continue;
     const x = kind === FEAT_SLAB ? slabs_x(game, lv, feature) : lv.feat_x[feature];
     const y = kind === FEAT_SLAB ? slabs_y(game, lv, feature) : lv.feat_y[feature];
-    if (lv.line[y * lv.grid.w + x] === 1) level_feat_hold(lv, feature);
+    if (lv.line[y * lv.grid.width + x] === 1) level_feat_hold(lv, feature);
   }
 }
 

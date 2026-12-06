@@ -107,7 +107,7 @@ function nearest_free_wary(game, her) {
 
 // Is (x, y) on the outer two rows and columns of the place that a creature may come in on.
 function on_rim(grid, x, y) {
-  return x <= 1 || x >= grid.w - 2 || y <= 1 || y >= grid.h - 2 ? 1 : 0;
+  return x <= 1 || x >= grid.width - 2 || y <= 1 || y >= grid.height - 2 ? 1 : 0;
 }
 
 // The tile her routine has her walking to, else the one she stands on.
@@ -125,8 +125,8 @@ function rim_tile(game, level, her) {
   let at = -1;
   FREE_CTX.game = game;
   FREE_CTX.lv = level;
-  for (let y = 1; y < grid.h - 1; y++) {
-    for (let x = 1; x < grid.w - 1; x++) {
+  for (let y = 1; y < grid.height - 1; y++) {
+    for (let x = 1; x < grid.width - 1; x++) {
       if (on_rim(grid, x, y) === 0 || stand_haunt_free(FREE_CTX, x, y) === 0) continue;
       const dist = cheb(x, y, spot % TILE_KEY, (spot / TILE_KEY) | 0);
       if (dist < nearest) {

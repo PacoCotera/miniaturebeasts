@@ -21,7 +21,7 @@ export function weatherart_load(bytes) {
   const tone = pack_table_of(pack, WEATHER_ENTRY_PUFF_TONE, 1);
   for (let i = 0; i < PUFF_N; i++) {
     const puff = pack_pic_of(pack, WEATHER_ENTRY_PUFF + i, 0, 0);
-    out.puffs.push(puff === null ? null : { w: puff.w, h: puff.h, share: puff.pixels });
+    out.puffs.push(puff === null ? null : { width: puff.width, height: puff.height, share: puff.pixels });
   }
   const pictures = [out.rain, out.bolt_yellow, out.bolt_cream, out.fog_mark];
   if (tone === null || out.puffs.includes(null) || pictures.includes(null)) out.err = PACK_ERR_PICTURE;
