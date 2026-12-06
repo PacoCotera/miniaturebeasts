@@ -5,7 +5,7 @@ import { pawn_sync, pawn_sliding } from './render/pawnslide.mjs';
 import {
   fx_new, fx_events, fx_expire, fx_live, fx_bump_dx, wild_sync, wild_beat, wild_sliding, fx_snapshot, fx_sweep, fx_strike,
 } from './render/fx.mjs';
-import { PHASE_MAP } from './data/expedition.mjs';
+import { PHASE_MAP, PHASE_PLACE } from './data/expedition.mjs';
 import { fx_draw } from './render/fx-draw.mjs';
 import { pic_of, port_of } from './render/blit.mjs';
 import { strike_outline_beat } from './render/weather.mjs';
@@ -26,6 +26,7 @@ import { nametag_show } from './ui/nametag.mjs';
 import { tag_in_new } from './render/tag.mjs';
 import { game_here } from './state/game.mjs';
 import { screen_root, message_rect } from './ui/screen.mjs';
+import { screen_up, SCREEN_MAP } from './main-screen.mjs';
 import { end_tally_probe } from './ui/end.mjs';
 import { pod_image } from './main-load.mjs';
 import { platform_tones } from './platform/audio.mjs';
@@ -35,13 +36,16 @@ import { platform_element } from './platform/browser.mjs';
 const MUTE_KEY = 'mbrw-mute-1';   // the rewrite's own key: the live game's options are never touched
 
 export const fxs = {
-  lock_until: 0, fx: fx_new(), snd: sound_new(), motion: 1, was_live: 0, beat: 0, bump: 0, struck: 0, tally_on: 0, shown: new Int16Array(TALLY_N),
+  lock_until: 0, fx: fx_new(), snd: sound_new(), motion: 1, was_live: 0, beat: 0, bump: 0, tally_on: 0, shown: new Int16Array(TALLY_N),
+  struck: 0,        // 1 while a strike's flash was live at the last frame (the map draws once more when it ends)
+  layer: null,      // the weather's layer of the map (loaded.mapweather), bound by fx_build
 };
 
 const tag_in = tag_in_new();   // what the wild one's name tag is asked from, filled in fx_screen
 
 // The floats' chips over the screen, the mute from the Options panel.
 export function fx_build(lvgl, loaded, scene, hud) {
+  fxs.layer = loaded.mapweather;
   floats_build(screen_root(), hud, pod_image(lvgl, loaded, scene));
   counters_reset();
   platform_mute_bind(platform_element('op-mute'), MUTE_KEY, (on) => sound_set_on(fxs.snd, on === 1 ? 0 : 1));
@@ -133,20 +137,18 @@ function beat_key(game, now, motion) {
   return wild_beat(game, now, motion) * 4 + strike_outline_beat(game.strike, game.cell, now, motion);
 }
 
-// The page's clock for what falls and flashes on the map (render/mapweather.mjs): handed to the layer's record before each draw of the map,
-// with the strike that has landed on it, its cell and age (-1 for none).
-export function fx_map_weather(layer, now, motion) {
+// What the effects give each draw of the map. Returns the pixels the pawn's jitter has moved him across on the reach view (render/fx.mjs
+// fx_bump_dx), and hands the weather's layer (render/mapweather.mjs) the page's clock for what falls and flashes, with the strike that has
+// landed on the map: its cell and age (-1 for none).
+export function fx_map_look(now, motion) {
   const fx = fxs.fx;
+  const layer = fxs.layer;
   layer.now = now;
   layer.motion = motion;
   const live = fx.strike_at >= 0 && now - fx.strike_at < MAPSTRIKE_MS;
   layer.strike_cell = live ? fx.strike_cell : -1;
   layer.strike_age = live ? now - fx.strike_at : -1;
-}
-
-// The pixels the pawn's jitter has moved him across on the reach view (render/fx.mjs fx_bump_dx), asked for each draw of the map.
-export function fx_map_bump(now) {
-  return fx_bump_dx(fxs.fx, now);
+  return fx_bump_dx(fx, now);
 }
 
 // 1 when the reach view's jitter has turned a step or ended since the last frame, else 0: the key is the pawn's x as the bump has it, so
@@ -160,23 +162,24 @@ function bump_turned(game, now) {
 
 // 1 while the weather moves on a map in view, so every frame draws it again: the rain falls (the band is on the map and the player has not
 // asked for less motion), or a strike's flash is playing or has just ended (its last frame is drawn once more, without it).
-function map_weather_moves(game, motion, map_up) {
+function map_weather_moves(game, motion) {
   const struck = fxs.fx.strike_at >= 0 ? 1 : 0;
   const flashed = Math.max(struck, fxs.struck);
   fxs.struck = struck;
   const rains = motion !== 0 && game.weather.band_on !== 0 ? 1 : 0;
+  const map_up = game.phase !== PHASE_PLACE || screen_up() === SCREEN_MAP ? 1 : 0;   // as main.mjs world_redraw draws the map
   return map_up === 1 ? Math.max(rains, flashed) : 0;
 }
 
-// Each frame: what has played out goes; the tally's sounds follow its count. map_up: 1 when the map is what the view shows. Returns 1 when
-// the view has to be drawn again (something moves, or has just stopped).
-export function fx_frame(game, now, motion, world, map_up) {
+// Each frame: what has played out goes; the tally's sounds follow its count. Returns 1 when the view has to be drawn again
+// (something moves, or has just stopped).
+export function fx_frame(game, now, motion, world) {
   const fx = fxs.fx;
   const plate = fx.plate_at >= 0 ? 1 : 0;   // a blink that ends in this frame is drawn once more, off
   fx_expire(fx, now);
   const gone = world === 1 && fxs.was_live === 1 && fx_live(fx, now) === 0;
   let want = counters_busy(game.hold.mat, fx.pop_at, now);
-  want = Math.max(want, plate, bump_turned(game, now), map_weather_moves(game, motion, map_up));
+  want = Math.max(want, plate, bump_turned(game, now), map_weather_moves(game, motion));
   if (world === 1) {
     const beat = beat_key(game, now, motion);
     if (fx_live(fx, now) === 1 || wild_sliding(fx, now) === 1 || pawn_sliding(fx.pl, now) === 1 || beat !== fxs.beat || gone) want = 1;

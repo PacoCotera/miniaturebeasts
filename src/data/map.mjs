@@ -178,8 +178,8 @@ export const MAPSTORM_BOLT_TOP = 4;          // the bolt's top is this many pixe
 export const MAPSTORM_AIM_LEVEL = 6;         // the steps of the 4 x 4 ordered grid under this are dots: the reference's 6 of 16
 export const MAPSTORM_YELLOW = 42;           // the palette's yellow: the bolt's, and the aimed cell's dots
 
-// The weather's pieces on the map come in two sizes: the place's own at the reach sizes (the window's scale from this up) and the map's at the
-// whole land, whose places are too low for the place's rain piece and bolt.
+// The weather's pieces on the map come in two sizes: the place's own at the reach sizes (the window's scale from this up) and the map's
+// at the whole land, whose places are too low for the place's rain piece and bolt.
 export const MAPWEATHER_REACH_SCALE = 2;
 
 // The rain in the band on the map (render/maprain.mjs, the reference's :5445-5446 and the place's :5842): at the whole land the map's own

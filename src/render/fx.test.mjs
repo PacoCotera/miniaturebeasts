@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  fx_new, fx_events, fx_expire, fx_live, fx_bump_dx, wild_sync, wild_pose, wild_beat, wild_sliding, FLOAT_POD, fx_snapshot, fx_sweep, fx_strike,
+  fx_new, fx_events, fx_expire, fx_live, fx_bump_dx, wild_sync, wild_pose, wild_beat, wild_sliding, FLOAT_POD, fx_snapshot, fx_sweep,
+  fx_strike,
 } from './fx.mjs';
 import { fx_draw } from './fx-draw.mjs';
 import { port_of } from './blit.mjs';

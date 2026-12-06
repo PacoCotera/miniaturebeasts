@@ -26,7 +26,9 @@ const rain_box = { x: 0, y: 0, w: 0, h: 0 };   // the band's part of it, where t
 // reads say, filled before each draw; rain: the weather art's rain piece; now and motion: the page's clock for what falls and what flashes,
 // and strike_cell and strike_age: the strike landing on the map, its cell and its age in ms (-1 for none), all filled by main-fx.mjs.
 export function mapweather_new() {
-  return { storm: null, bolt: null, rain: null, now: 0, motion: 0, strike_cell: -1, strike_age: -1, band: { on: 0, west: 0, dir: 0, heading: 0 } };
+  return {
+    storm: null, bolt: null, rain: null, now: 0, motion: 0, strike_cell: -1, strike_age: -1, band: { on: 0, west: 0, dir: 0, heading: 0 },
+  };
 }
 
 // The part of the window that is land and in the view, in `out`: the rectangle the edges and the bolt are drawn in (a window past the
@@ -127,8 +129,8 @@ function rain_over(view, layer, win, west, east) {
   maprain_draw(view, layer, win, rain_box);
 }
 
-// Over the marks: the rain, then the band's two edges at its own x and x + BAND_W (rounded to a pixel once; the east one on the pixel before the
-// next column), 1 px dashed from the top to the bottom of the land in view, each where it lies inside the land; the bolt; the
+// Over the marks: the rain, then the band's two edges at its own x and x + BAND_W (rounded to a pixel once; the east one on the pixel
+// before the next column), 1 px dashed from the top to the bottom of the land in view, each where it lies inside the land; the bolt; the
 // heading when the record says so.
 export function mapweather_over(view, loaded, win) {
   const layer = loaded.mapweather;

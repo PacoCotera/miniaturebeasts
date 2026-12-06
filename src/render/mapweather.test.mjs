@@ -199,7 +199,7 @@ test('the start map draws the would-be band: its two edges and its bolt, no dark
   for (const [x, y] of under) assert.equal(at(view, x, y), at(plain, x, y), `no dark at ${x}, ${y}`);
 });
 
-test('the game\'s own band rains ice streaks inside its columns at the whole land and the place\'s piece at the reach; a would-be band does not', () => {
+test('the game\'s own band rains ice streaks in its columns (whole land) and the place\'s piece (reach); a would-be band does not', () => {
   const RAIN = 91;
   loaded.mapweather.rain = { width: 4, height: 11, pixels: new Uint8Array(44).fill(RAIN) };
   const g = game_at(FLAG);

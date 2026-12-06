@@ -1,8 +1,9 @@
 // The maps, drawn into the one VIEW_W x VIEW_H view picture of palette numbers (docs/map.md): the start map (the whole land, the cursor on
 // the places a first start offers), the reach view (the square of places the Probe reaches, set-out and menu) and the whole land (the
 // menu's Map after Call). The land itself is render/mapland.mjs's (seen over told over dark); this file chooses the window and lays the
-// rest in order: the storm's dark, the marks, the storm's edges, the strike that has landed, the fog bank, the reach's
-// square, the cursor, and him (render/mapweather.mjs, render/mapmarks.mjs, render/mapstrike.mjs, render/mapfog.mjs). Our own blitter, no LVGL call. Whole numbers only.
+// rest in order: the storm's dark, the marks, the storm's edges, the strike that has landed, the fog bank, the reach's square, the
+// cursor, and him (render/mapweather.mjs, render/mapmarks.mjs, render/mapstrike.mjs, render/mapfog.mjs). Our own blitter, no LVGL call.
+// Whole numbers only.
 import { VIEW_W, VIEW_H, PAWN_SIZE, DIR_UP, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
 import {
   MAP_SIZE_WHOLE, MAPCARD_ROOM, MAPWAY_PITCH, MAPWAY_ARROW_CLEAR, WAY_BEARING_N, WAY_BEARING_E, WAY_BEARING_S, WAY_BEARING_W,

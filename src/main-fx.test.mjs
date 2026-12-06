@@ -3,7 +3,14 @@
 // Run: node --test src/main-fx.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fxs, fx_press, fx_frame, fx_map_bump } from './main-fx.mjs';
+import { fxs, fx_press, fx_frame, fx_map_look } from './main-fx.mjs';
+import { mapweather_new } from './render/mapweather.mjs';
+import { weather_band_set } from './state/weather.mjs';
+import { EV_STRIKE_LANDED } from './data/codes.mjs';
+import { MAPSTRIKE_MS } from './data/map.mjs';
+
+fxs.layer = mapweather_new();
+const fx_map_bump = (now) => fx_map_look(now, 1);   // the bump alone: the weather's clock is the layer's, read in the test below
 import { fx_new } from './render/fx.mjs';
 import { game_new, game_set_phase, game_set_cell, game_events_clear, game_emit } from './state/game.mjs';
 import { EV_REFUSED } from './data/codes.mjs';
@@ -70,4 +77,37 @@ test('in a place the reach view\'s key is quiet: the bump there is the world vie
   const asked = [];
   for (let now = T0; now <= T0 + BUMP_MS + 80; now += 10) asked.push(fx_frame(game, now, 1, 0));
   assert.equal(asked.reduce((sum, ask) => sum + ask, 0), 0);
+});
+
+test('a strike landed on the map reaches the layer with its cell and age for 380 ms; the map draws every frame of it, and once more', () => {
+  fxs.fx = fx_new();
+  fxs.bump = 0;
+  fxs.struck = 0;
+  const game = game_new();
+  game_set_phase(game, PHASE_MAP);
+  game_events_clear(game);
+  game_emit(game, EV_STRIKE_LANDED, 77, 0);
+  fx_press(game, null, T0, 1);
+  fx_map_look(T0 + 100, 1);
+  assert.equal(fxs.layer.strike_cell, 77);
+  assert.equal(fxs.layer.strike_age, 100);
+  fx_map_look(T0 + MAPSTRIKE_MS, 1);
+  assert.equal(fxs.layer.strike_cell, -1, 'over at 380 ms');
+  const asked = [];
+  for (let now = T0; now <= T0 + MAPSTRIKE_MS + 40; now += 20) asked.push(fx_frame(game, now, 0, 0));
+  assert.ok(asked.slice(0, 19).every((ask) => ask === 1), 'every frame while it plays');
+  assert.equal(asked[19], 1, 'the frame it ends in is drawn once more');
+  assert.equal(asked[20], 0, 'then quiet');
+});
+
+test('the rain asks for a frame each time with a band on the map and motion; not with less motion or no band', () => {
+  fxs.fx = fx_new();
+  fxs.bump = 0;
+  fxs.struck = 0;
+  const game = game_new();
+  game_set_phase(game, PHASE_MAP);
+  assert.equal(fx_frame(game, T0, 1, 0), 0, 'no band');
+  weather_band_set(game.weather, 4, 1, 0);
+  assert.equal(fx_frame(game, T0 + 20, 1, 0), 1);
+  assert.equal(fx_frame(game, T0 + 40, 0, 0), 0, 'less motion');
 });

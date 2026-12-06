@@ -301,7 +301,7 @@ function landed_cells(g) {
   return cells;
 }
 
-test('a strike that lands on the map says so: the warned one at its cell, a map stray at his cell (hit) or the aimed one (a miss); a place\'s stray does not', () => {
+test('a strike that lands on the map says so: the warned one, a map stray (his cell, or the aimed one on a miss); a place\'s does not', () => {
   const warned = stormy();
   acts(warned, 30);
   strike_ms_set(warned.strike, CELL + 1, warned.acts);
