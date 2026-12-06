@@ -1,8 +1,8 @@
 // The maps, drawn into the one VIEW_W x VIEW_H view picture of palette numbers (docs/map.md): the start map (the whole land, the cursor on
 // the places a first start offers), the reach view (the square of places the Probe reaches, set-out and menu) and the whole land (the
 // menu's Map after Call). The land itself is render/mapland.mjs's (seen over told over dark); this file chooses the window and lays the
-// rest in order: the storm's dark, the marks, the storm's edges, the reach's square, the cursor, and him (render/mapweather.mjs,
-// render/mapmarks.mjs). Our own blitter, no LVGL call. Whole numbers only.
+// rest in order: the storm's dark, the marks, the storm's edges, the fog bank, the reach's square, the cursor, and him
+// (render/mapweather.mjs, render/mapmarks.mjs, render/mapfog.mjs). Our own blitter, no LVGL call. Whole numbers only.
 import { VIEW_W, VIEW_H, PAWN_SIZE, DIR_UP, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
 import {
   MAP_SIZE_WHOLE, MAPCARD_ROOM, MAPWAY_PITCH, MAPWAY_ARROW_CLEAR, WAY_BEARING_N, WAY_BEARING_E, WAY_BEARING_S, WAY_BEARING_W,
@@ -15,6 +15,7 @@ import { pic_of, blit_raw } from './blit.mjs';
 import { mapland_new, mapland_bind, mapland_dark_fill, mapland_draw } from './mapland.mjs';
 import { mapmarks_draw, mark_blit } from './mapmarks.mjs';
 import { mapweather_under, mapweather_over } from './mapweather.mjs';
+import { mapfog_draw } from './mapfog.mjs';
 import { dash_line } from './mapdash.mjs';
 
 const WHOLE_LEVEL = MAPFILE_LEVELS - 1;                 // the level that holds the whole land: one pixel a tile
@@ -257,6 +258,7 @@ export function map_draw(view, loaded, game, ask) {
   mapweather_under(view, loaded, game, win);
   mapmarks_draw(view, loaded, game, win, ask);
   mapweather_over(view, loaded, win);
+  mapfog_draw(view, game, win);
   reach_dash_draw(view, realm, game, ask.size);
   if (ask.cursor >= 0 && !on_target(ask, ask.cursor)) cursor_draw(view, realm, ask.cursor);
   way_draw(view, loaded.mapart, ask);

@@ -177,3 +177,12 @@ export const MAPSTORM_DASH_OFF = 3;          // pixels of the gap between two
 export const MAPSTORM_BOLT_TOP = 4;          // the bolt's top is this many pixels under the top of the land in view
 export const MAPSTORM_AIM_LEVEL = 6;         // the steps of the 4 x 4 ordered grid under this are dots: the reference's 6 of 16
 export const MAPSTORM_YELLOW = 42;           // the palette's yellow: the bolt's, and the aimed cell's dots
+
+// The fog bank on the map (render/mapfog.mjs, the reference's :5462-5464): each place whose middle lies within MAPFOG_OUT of the bank's
+// centre (1.25 of its radius, in places) takes the fog colour on the 4 x 4 ordered grid, at the core's level inside MAPFOG_CORE and at the
+// rim's outside it (the reference's d < 0.6 of 1.25 radii).
+export const MAPFOG_COLOUR = 6;              // the palette's fog
+export const MAPFOG_OUT = 3;                 // places: 1.25 x the bank's radius of 2.4
+export const MAPFOG_CORE = 1.8;              // places: 0.6 of that
+export const MAPFOG_CORE_LEVEL = 8;          // the steps of the grid under this take the colour, of 16
+export const MAPFOG_RIM_LEVEL = 4;
