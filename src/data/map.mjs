@@ -178,6 +178,10 @@ export const MAPSTORM_BOLT_TOP = 4;          // the bolt's top is this many pixe
 export const MAPSTORM_AIM_LEVEL = 6;         // the steps of the 4 x 4 ordered grid under this are dots: the reference's 6 of 16
 export const MAPSTORM_YELLOW = 42;           // the palette's yellow: the bolt's, and the aimed cell's dots
 
+// The weather's pieces on the map come in two sizes: the place's own at the reach sizes (the window's scale from this up) and the map's at the
+// whole land, whose places are too low for the place's rain piece and bolt.
+export const MAPWEATHER_REACH_SCALE = 2;
+
 // The rain in the band on the map (render/maprain.mjs, the reference's :5445-5446 and the place's :5842): at the whole land the map's own
 // 1 x 3 streak of ice, one for each MAPRAIN_STREAK_AREA pixels of the band on the land in view and falling MAPRAIN_STREAK_SPEED pixels a
 // second; at the reach the place's 4 x 11 piece, one for each MAPRAIN_PIECE_AREA, each falling at its own speed (base + a share of the
@@ -191,7 +195,25 @@ export const MAPRAIN_PIECE_AREA = 2127;
 export const MAPRAIN_PIECE_SPEED = 300;
 export const MAPRAIN_PIECE_SPREAD = 160;
 export const MAPRAIN_PIECE_SEED = 7;
-export const MAPRAIN_PIECE_SCALE = 2;        // the piece is drawn at the window's scales from this up: a place of the whole land is too low for it
+
+// The strike landing on the map (render/mapstrike.mjs, the reference's :5458-5460): a cream square MAPSTRIKE_PAST px past the place with a
+// white core MAPSTRIKE_CORE px in, for MAPSTRIKE_MS; for the first MAPSTRIKE_BOLT_MS the bolt's zig-zag from the top of the land to the
+// place, in the place's line at the reach sizes (3 px of cream and a white core, swings of 9, :5821) and in the map's at the whole land
+// (2 px of cream, swings of 7), at most MAPSTRIKE_LEGS legs of at least MAPSTRIKE_LEG_MIN px, 1 / LEGS_DIV of the way down.
+export const MAPSTRIKE_MS = 380;
+export const MAPSTRIKE_BOLT_MS = 200;
+export const MAPSTRIKE_PAST = 2;
+export const MAPSTRIKE_CORE = 4;
+export const MAPSTRIKE_WHITE = 8;            // the palette's white (the cream is data/hold.mjs COLOUR_CREAM)
+export const MAPSTRIKE_LEG_MIN = 10;
+export const MAPSTRIKE_REACH_LEGS = 9;
+export const MAPSTRIKE_REACH_DIV = 6;
+export const MAPSTRIKE_REACH_SWING = 9;
+export const MAPSTRIKE_REACH_WIDTH = 3;
+export const MAPSTRIKE_WHOLE_LEGS = 6;
+export const MAPSTRIKE_WHOLE_DIV = 5;
+export const MAPSTRIKE_WHOLE_SWING = 7;
+export const MAPSTRIKE_WHOLE_WIDTH = 2;
 
 // The fog bank on the map (render/mapfog.mjs, the reference's :5462-5464): each place whose middle lies within MAPFOG_OUT of the bank's
 // centre (1.25 of its radius, in places) takes the fog colour on the 4 x 4 ordered grid, at the core's level inside MAPFOG_CORE and at the

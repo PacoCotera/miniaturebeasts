@@ -5,7 +5,7 @@
 import { VIEW_W } from '../data/walk.mjs';
 import {
   MAPRAIN_ICE, MAPRAIN_STREAK_H, MAPRAIN_STREAK_AREA, MAPRAIN_STREAK_SPEED, MAPRAIN_STREAK_SEED, MAPRAIN_PIECE_AREA, MAPRAIN_PIECE_SPEED,
-  MAPRAIN_PIECE_SPREAD, MAPRAIN_PIECE_SEED, MAPRAIN_PIECE_SCALE,
+  MAPRAIN_PIECE_SPREAD, MAPRAIN_PIECE_SEED, MAPWEATHER_REACH_SCALE,
 } from '../data/map.mjs';
 import { hash2 } from './weather.mjs';
 
@@ -26,7 +26,7 @@ function pic_in_box(view, box, pic, x, y) {
 // size, else the map's streaks. layer.now and layer.motion are the page's clock.
 export function maprain_draw(view, layer, win, box) {
   if (box.w <= 0 || box.h <= 0) return;
-  const piece = win.scale >= MAPRAIN_PIECE_SCALE;
+  const piece = win.scale >= MAPWEATHER_REACH_SCALE;
   const pic = piece ? layer.rain : STREAK;
   const seed = piece ? MAPRAIN_PIECE_SEED : MAPRAIN_STREAK_SEED;
   const count = Math.round((box.w * box.h) / (piece ? MAPRAIN_PIECE_AREA : MAPRAIN_STREAK_AREA));

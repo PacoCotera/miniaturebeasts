@@ -11,7 +11,7 @@ import {
   EV_MIBI_HOME, EV_CARRY_TOOK,
   EV_CARRY_LEFT, EV_CARRY_REFUSED, EV_POD_RETURNED, EV_PUT_FRUIT, EV_TOOK_FRUIT, EV_TOOK_CHARGE, EV_TOOK_DEW, EV_READ_MARK, EV_TOOK_TUFT,
   EV_PRESSED,
-  EV_PLATE_LOST, EV_DARK, EV_DARK_REFUSED,
+  EV_PLATE_LOST, EV_DARK, EV_DARK_REFUSED, EV_STRIKE_LANDED,
 } from './codes.mjs';
 
 // ---- Sounds: short square-wave blips, [Hz, ms] notes; each next note starts at four fifths of the one before (the reference's playNotes)
@@ -160,6 +160,9 @@ export const EVENT_ROWS = [
   [EV_DARK, SND_NONE, 0, AT_NONE],         
   // a dark Probe refuses a take, the Call or an offer (darkRefuse): the pawn bumps (FX.bumpAt), nothing else
   [EV_DARK_REFUSED, SND_NONE, FXF_BUMP, AT_PAWN],
+  // a strike landed on the map: the map's flash on its cell (render/mapstrike.mjs, 380 ms), made by main-fx.mjs from the event's cell; the
+  // reference plays no sound for it
+  [EV_STRIKE_LANDED, SND_NONE, 0, AT_NONE],
 ];
 
 // The row of each event as three arrays by event code (the form a C port keeps in flash).

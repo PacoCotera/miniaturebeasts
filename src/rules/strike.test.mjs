@@ -10,7 +10,7 @@ import { strike_land_stray, strike_tick_map, strike_land_place, strike_draw_plac
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
-import { EV_PLATE_LOST, MSG_PLATE_LOST_FIRST, MSG_STRUCK_AGAIN } from '../data/codes.mjs';
+import { EV_PLATE_LOST, EV_STRIKE_LANDED, MSG_PLATE_LOST_FIRST, MSG_STRUCK_AGAIN } from '../data/codes.mjs';
 import { SCOPE_MAP, SCOPE_PLACE, HIT_NEVER } from '../data/strike.mjs';
 import { piece_set_struck, stone_charge } from '../state/pieces.mjs';
 
@@ -292,4 +292,29 @@ test('each place keeps its own warned strike: one drawn in another place leaves 
   strike_draw_place(g, lv);
   assert.equal(g.strike.ps_on[CELL + 1], 1);
   assert.equal(g.strike.ps_x[CELL], 3);
+});
+
+// The cells the press's EV_STRIKE_LANDED events name.
+function landed_cells(g) {
+  const cells = [];
+  for (let i = 0; i < g.ev_count; i++) if (g.ev_kind[i] === EV_STRIKE_LANDED) cells.push(g.ev_a[i]);
+  return cells;
+}
+
+test('a strike that lands on the map says so: the warned one at its cell, a map stray at his cell (hit) or the aimed one (a miss); a place\'s stray does not', () => {
+  const warned = stormy();
+  acts(warned, 30);
+  strike_ms_set(warned.strike, CELL + 1, warned.acts);
+  strike_tick_map(warned);
+  assert.deepEqual(landed_cells(warned), [CELL + 1]);
+  const miss = stormy();
+  acts(miss, 30);
+  strike_stray_set(miss.strike, { at: miss.acts, scope: SCOPE_MAP, cell: CELL + 1, x: 0, y: 0 });
+  strike_land_stray(miss, field(), 1);
+  assert.deepEqual(landed_cells(miss), [CELL + 1]);
+  const place = stormy();
+  acts(place, 30);
+  strike_stray_set(place.strike, { at: place.acts, scope: SCOPE_PLACE, cell: CELL, x: 10, y: 10 });
+  strike_land_stray(place, field(), 0);
+  assert.deepEqual(landed_cells(place), []);
 });

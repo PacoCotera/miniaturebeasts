@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  fx_new, fx_events, fx_expire, fx_live, fx_bump_dx, wild_sync, wild_pose, wild_beat, wild_sliding, FLOAT_POD, fx_snapshot, fx_sweep,
+  fx_new, fx_events, fx_expire, fx_live, fx_bump_dx, wild_sync, wild_pose, wild_beat, wild_sliding, FLOAT_POD, fx_snapshot, fx_sweep, fx_strike,
 } from './fx.mjs';
 import { fx_draw } from './fx-draw.mjs';
 import { port_of } from './blit.mjs';
@@ -15,6 +15,7 @@ import { PLATE_BLINK_MS } from '../data/strike.mjs';
 import { DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
 import { VIEW_W, VIEW_H, TILE, APRON, PAWN_DX, EDGE_M } from '../data/walk.mjs';
 import { BURST_MS, BURST_FRAME_MS, FLASH_MS, FLOAT_MS, GLINT_MS, BUMP_MS, PULSE_MS, FX_NOTHING, WILD_TWEEN_MS } from '../data/effects.mjs';
+import { MAPSTRIKE_MS } from '../data/map.mjs';
 import { game_cr_clear, game_cr_add } from '../state/creature.mjs';
 import { game_cr_move } from '../state/creature-turn.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
@@ -237,4 +238,14 @@ test('the Call lifts the veil behind its ring: a tile it lifted shows once the r
   const copy = far.slice();
   fx_sweep(other, g, { pixels: copy, width: w, height: h }, 1000);
   assert.deepEqual(copy, far, 'a tile that was lifted before the Call is never put back');
+});
+
+test('a strike that landed on the map is kept with its cell for 380 ms, then dropped', () => {
+  const fx = fx_new();
+  fx_strike(fx, 77, 1000);
+  assert.equal(fx.strike_cell, 77);
+  fx_expire(fx, 1000 + MAPSTRIKE_MS - 1);
+  assert.equal(fx.strike_at, 1000);
+  fx_expire(fx, 1000 + MAPSTRIKE_MS);
+  assert.equal(fx.strike_at, -1);
 });

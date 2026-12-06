@@ -62,7 +62,8 @@ export const EV_PLATE_LOST = 36;
 // a = the pods that fell, b = the supplies lost (how many kinds): the last plate is gone, the Probe goes dark here
 export const EV_DARK = 37;         
 export const EV_DARK_REFUSED = 38;    // a dark Probe was asked for what needs it: the pawn bumps, nothing is spent
-export const EV_COUNT = 39;
+export const EV_STRIKE_LANDED = 39;   // a = the realm cell: a strike landed on the map there (a warned one, or a stray aimed at his cell)
+export const EV_COUNT = 40;
 
 // ---- Check button labels: what the check button says in front of what he faces
 export const CHECK_NONE = 0;          // nothing: the label stays empty

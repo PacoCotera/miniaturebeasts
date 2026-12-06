@@ -18,7 +18,7 @@ import {
   STRAY_PEAK, STRAY_RAIN, SAFE_AFTER_HIT, STRAY_LEVEL_MIN, FIRST_EXP_HITS, MAP_SHARE, PLACE_SHARE, PLACE_STONE_SHARE, PLACE_STONE_RANGE,
   PLACE_TRIES, PLACE_TRY_SPAN, PLACE_TRY_FROM, PLACE_TRY_MIN, STONE_CHARGE_PEAK, STONE_CHARGE_RAIN, STONE_LIFT_R, SCOPE_MAP, SCOPE_PLACE,
 } from '../data/strike.mjs';
-import { EV_PLATE_LOST, MSG_PLATE_LOST_FIRST, MSG_STRUCK_AGAIN, MSG_SIGN_WARN } from '../data/codes.mjs';
+import { EV_PLATE_LOST, EV_STRIKE_LANDED, MSG_PLATE_LOST_FIRST, MSG_STRUCK_AGAIN, MSG_SIGN_WARN } from '../data/codes.mjs';
 import { NOTE_PRI_DAY, NOTE_PRI_NEW_DAY } from '../data/day.mjs';
 import { SIGN_PRI_HAZARD } from '../data/signs.mjs';
 import { sight_on_screen } from './sight.mjs';
@@ -69,8 +69,10 @@ export function strike_land_stray(game, lv, on_map) {
   if (strike.stray_on !== 0 && strike.stray_at <= game.acts) {
     const hit = stray_hits(game, lv, on_map);
     const aimed = strike.stray_cell;
+    const on_the_map = strike.stray_scope === SCOPE_MAP;
     strike_stray_clear(strike);
     weather_mark(game.weather, hit !== 0 ? game.cell : aimed);
+    if (on_the_map) game_emit(game, EV_STRIKE_LANDED, hit !== 0 ? game.cell : aimed, 0);   // the map's flash (:1868-1869, :1875-1876)
     if (hit !== 0) shield_hit(game);
   }
   if (!weather_rain(game.weather, game.cell % MAP_W)) strike_pass_set(strike, 0);
@@ -119,6 +121,7 @@ export function strike_tick_map(game) {
     const cell = strike.ms_cell;
     strike_ms_clear(strike);
     weather_mark(game.weather, cell);
+    game_emit(game, EV_STRIKE_LANDED, cell, 0);   // the map's flash (:1883)
     tracks_show(game, cell);
     strike_pass_set(strike, 1);
   }

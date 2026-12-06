@@ -13,6 +13,7 @@ import { wild_motion, wild_steps, MOTION_BOB, MOTION_SHAKE } from './wild-motion
 import { EV_TOOK_POD, EV_TOOK_HER, EV_PLATE_LOST } from '../data/codes.mjs';
 import { MAT_COUNT } from '../data/hold.mjs';
 import { PLATE_BLINK_MS } from '../data/strike.mjs';
+import { MAPSTRIKE_MS } from '../data/map.mjs';
 import { CR_MAX } from '../data/creatures.mjs';
 import { DIR_DX, DIR_DY, TILE, APRON, EDGE_M, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
@@ -30,6 +31,7 @@ export function fx_new() {
     pulse_at: -1, pulse_x: 0, pulse_y: 0, pulse_r: 0,
     bump_at: -1,
     flash_at: -1,   // the Call's flash of the tiles it lifted in the top bar's corner map (ui/screen.mjs shows it): when (ms)
+    strike_at: -1, strike_cell: -1,   // a strike landed on the map: when (ms) and where (render/mapstrike.mjs draws it)
     plate_at: -1, plate_i: -1,   // a plate lost: when (ms) and its place in the bar (ui/plates.mjs blinks its fill)
     pop_at: new Int32Array(MAT_COUNT).fill(-1),
     wild_n: 0, wild_id: new Int16Array(CR_MAX), wild_from_x: new Int16Array(CR_MAX), wild_from_y: new Int16Array(CR_MAX),
@@ -229,6 +231,13 @@ export function fx_expire(fx, now) {
   if (over(fx.bump_at, now, BUMP_MS)) fx.bump_at = -1;
   if (over(fx.flash_at, now, FLASH_MS)) fx.flash_at = -1;
   if (over(fx.plate_at, now, PLATE_BLINK_MS)) fx.plate_at = -1;
+  if (over(fx.strike_at, now, MAPSTRIKE_MS)) fx.strike_at = -1;
+}
+
+// A strike landed on the map's place at realm cell `cell` (the event EV_STRIKE_LANDED): the map flashes it from now.
+export function fx_strike(fx, cell, now) {
+  fx.strike_at = now;
+  fx.strike_cell = cell;
 }
 
 // Whether anything shown is still moving (the page redraws each frame while it is).
