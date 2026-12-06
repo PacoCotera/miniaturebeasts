@@ -16,7 +16,7 @@ import { conv_world_pods, conv_case, conv_bay, conv_trips } from './convert_hold
 import { conv_weather } from './convert_weather.mjs';
 import { conv_strike, conv_skulls } from './convert_strike.mjs';
 import { pieces_warm, pieces_tufts, pieces_gather } from './convert_pieces.mjs';
-import { ID_MAX, MET_MAX } from '../data/night.mjs';
+import { ID_MAX } from '../data/night.mjs';
 import { conv_day_hab, conv_habits } from './convert_day.mjs';
 import { conv_dock } from './convert_dock.mjs';
 import { conv_pages } from './convert_pages.mjs';
@@ -106,7 +106,6 @@ function conv_named(sc, rec, save) {
   const keys = order.filter((k) => named[k]).concat(Object.keys(named).filter((k) => named[k] && !order.includes(k)));
   for (let i = 0; i < keys.length; i++) {
     if (!/^[0-9]+$/.test(keys[i]) || +keys[i] >= ID_MAX) { scan_add(sc, 'named{} (an id past the rewrite\'s table)', 1); continue; }
-    if (rec.named_count >= MET_MAX) { scan_add(sc, 'named{} (more than the rewrite names)', 1); continue; }
     rec.named_id[rec.named_count] = +keys[i];
     rec.named_count += 1;
   }

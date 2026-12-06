@@ -15,7 +15,9 @@ export const VISITOR_ID_BASE = 1000000;
 export const MOMENT_ID_N = 2 * REALM_ID_N;
 export const READ_MAX = 24;     // prints read in one day (the haunt's tile and the Loika), as many as the day's record keeps
 export const FED_MAX = 12;      // Loikas fed in one day, in the order they were fed
-export const MET_MAX = 16;      // Loikas named so far, in the order they were met
+// Loikas named so far, in the order they were met. A Loika is named once, so the table of the realm's ids is the most there can be: a
+// save never names more than it has room for (the reference keeps no limit; the pack's saves name up to 49).
+export const MET_MAX = ID_MAX;
 
 // A named Loika is one in the walk view's window round the explorer (the reference's awayFrom: 6 tiles across, 7 up and down) and in sight:
 // by day all of the window, at night the lamp's 3 tiles and a half.

@@ -119,10 +119,6 @@ export const DROPPED = [
   ],
   ['seenAt{}.sp', ON_PURPOSE, 'her kind: the wild Loika of the realm\'s roster'],
   [
-    'named{} (more than the rewrite names)', 6,
-    'the names he gave past the rewrite\'s room for MET_MAX (data/night.mjs): the first ones met are kept, in the order met'
-  ],
-  [
     'named{} (an id past the rewrite\'s table)', 6,
     'a name given to a creature whose id is past the rewrite\'s table of ID_MAX (data/night.mjs)'
   ],

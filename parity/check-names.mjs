@@ -12,14 +12,15 @@ import { night_new, night_met_add } from '../src/state/night.mjs';
 import { creatures_ranks, manifest_load } from '../src/store/creatures.mjs';
 import { manifest_json_bytes } from '../tools/seed-pack.mjs';
 import { loika_name } from '../src/data/loika-names.mjs';
-import { ID_MAX, MET_MAX } from '../src/data/night.mjs';
+import { ID_MAX } from '../src/data/night.mjs';
 import { LOIKA_NAME_COUNT } from '../src/data/loika-names.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const LAND = join(HERE, '..', 'baked', 'land', 'f901589-1', 'seeds');
+const RUN = 44;   // Loikas met in one run: every name of the table (the 45th takes the reference's nameFull, which the harness cannot call)
 const seeds = process.argv.length > 2 ? process.argv.slice(2).map(Number) : [1, 6, 20, 24, 2, 3, 10, 33, 59, 75];
 
-// The rewrite's names for Loikas met in `ids`'s order (at most MET_MAX): name by id.
+// The rewrite's names for Loikas met in `ids`'s order (at most RUN): name by id.
 function rewrite_names(seed, manifest, ids) {
   const n = night_new();
   const realm = { loika_rank: new Int16Array(ID_MAX), name_order: new Uint8Array(LOIKA_NAME_COUNT) };
@@ -64,9 +65,9 @@ for (const seed of seeds) {
     compared += 1;
     bad.push(...diff(theirs, mine));
   }
-  const first = ids.slice(0, MET_MAX);                               // the first sixteen by id
+  const first = ids.slice(0, RUN);                                  // the first 44 by id: the whole table of names
   const collide = [];                                                // a Loika, and the one 44 ranks on, and 88: the seeded name is taken
-  for (let r = 0; collide.length < MET_MAX && r < ids.length; r++) for (const k of [0, 44, 88]) if (r + k < ids.length && collide.length < MET_MAX) collide.push(ids[r + k]);
+  for (let r = 0; collide.length < RUN && r < ids.length; r++) for (const k of [0, 44, 88]) if (r + k < ids.length && collide.length < RUN) collide.push(ids[r + k]);
   for (const run of [first, collide]) {
     const mine = rewrite_names(seed, manifest, run);
     const theirs = reference_names(p, seed, run);
