@@ -1,5 +1,5 @@
 {
- "total": 2256707,
+ "total": 2257027,
  "rows": {
   "a place's facts x 321": 584220,
   "the cover picture": 240424,
@@ -10,11 +10,11 @@
   "render/decals-small.mjs Uint8Array(FULL_MAX)": 131072,
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 50550,
+  "the game record, without its places": 50870,
   "a level x 3": 32499,
   "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600
  },
- "internal": 177731,
+ "internal": 178051,
  "raises": [
   {
    "before": 2496710,
@@ -436,6 +436,17 @@
    ],
    "why": "rewrite-sweep-signs-2: pl_signs, one byte a place (320 bytes) in the save record: the sweep's slow beat and charged stone (save format 38)",
    "commit": "2a56acee"
+  },
+  {
+   "before": 2256707,
+   "after": 2257027,
+   "rows": [
+    "the total: 2256707 -> 2257027",
+    "the internal rows: 177731 -> 178051",
+    "the game record, without its places: 50550 -> 50870"
+   ],
+   "why": "her bed seen (format 39): bed_seen, one byte for each of the 320 Loika ids of the realm (ID_MAX), in the game record's her state: the reference's pages[id].bed, which her page keeps as its 'her bed' row (rewrite-finish-resid-1)",
+   "commit": "11440ed6"
   }
  ]
 }
