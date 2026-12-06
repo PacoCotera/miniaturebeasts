@@ -10,7 +10,7 @@
 // (rules/shelter.mjs); a bolted Loika walks to her next haunt (rules/bolt.mjs). Not here, later steps': the dive, the other moments, her
 // calm and shake habits, and the night's turn (her bed, the pod).
 import {
-  SLOT_N, TILE_KEY, FIELD_CACHE_MAX, HELD_GREEDY, BED_LIGHT, GO_BOLT, STIR_KEPT, ST_IDLE, ST_ALERT, ST_WATCH,
+  SLOT_N, TILE_KEY, FIELD_CACHE_MAX, HELD_GREEDY, BED_LIGHT, GO_BOLT, STIR_KEPT, ST_IDLE, ST_ALERT, ST_WATCH, NO_VISITOR,
   RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT,
 } from '../data/creatures.mjs';
 import { DAY_LIGHT, PART_LEN, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, DAY_PART_N } from '../data/day.mjs';
@@ -19,7 +19,7 @@ import {
   EASE_SAY_HEARD, EASE_SAY_STAYED, EASE_SAY_GONE, EASE_SAY_STIRRED, EASE_SAY_SETTLED, EASE_PRI, EASE_PRI_GONE,
 } from '../data/ease.mjs';
 import { MSG_EASE_SAY } from '../data/codes.mjs';
-import { SP_FLAGS, SPF_ROUTINE, SP_PACE, SP_WANDER_BELOW } from '../data/species.mjs';
+import { SP_FLAGS, SPF_ROUTINE, SP_PACE, SP_WANDER_BELOW, SP_LOIKA } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { game_note_say } from '../state/note-say.mjs';
 import { sight_reaches } from './sight.mjs';
@@ -27,12 +27,13 @@ import { dice_draw_isiii, dice_draw_iiis } from './dice.mjs';
 import { doings_new, haunts_slot, haunts_stand } from './haunts.mjs';
 import { sites_field } from './sites.mjs';
 import { stand_haunt_free } from './stand.mjs';
-import { DX, DY, cr_can_stand, cr_step_toward, cr_step_random } from './cr-step.mjs';
+import { DX, DY, cr_can_stand, cr_step_toward, cr_step_random, cr_manhattan } from './cr-step.mjs';
 import { habit_tick, habit_asleep } from './habit.mjs';
 import { ease_env_fill, ease_step, ease_gone_step, ease_part } from './ease.mjs';
 import { notice_world_new, notice_world, notice_tick, notice_heard } from './notice.mjs';
 import { hide_tick } from './dive.mjs';
 import { stir_step } from './stir.mjs';
+import { beat_try, beat_ask_new } from './beat.mjs';
 import { calm_world } from './calm.mjs';
 import { seek_start } from './seek.mjs';
 import { moment_finish } from './moment.mjs';
@@ -290,19 +291,51 @@ function stir_anchor(game, level, i, rt) {
   return place.cr_gone[i] !== 0 ? place.cr_go_tile[i] : routine_spot(game, level, level.cw, i, rt);
 }
 
-// The creature's turn, and then the small step it may take if it did not move: a kind that keeps no routine
-// keeps the tile it stood on, and a Loika keeps the tile her routine or her bolt gives her.
-function creature_turn(game, level, i, rt, step) {
-  const place = game_here(game);
-  const from = place.cr_y[i] * TILE_KEY + place.cr_x[i];
-  creature_act(game, level, i, rt, step);
-  if (place.cr_y[i] * TILE_KEY + place.cr_x[i] !== from) return;
-  if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) === 0) {
+// The small step a creature that did not move may take: a kind that keeps no routine keeps the tile it stood on, and a Loika keeps the
+// tile her routine or her bolt gives her.
+function creature_stir(game, level, i, rt) {
+  if ((SP_FLAGS[game_here(game).cr_sp[i]] & SPF_ROUTINE) === 0) {
     stir_step(game, level, i, WORLD, STIR_KEPT);
     return;
   }
   const anchor = stir_anchor(game, level, i, rt);
   if (anchor >= 0) stir_step(game, level, i, WORLD, anchor);
+}
+
+// The creature's turn, then its small step if it did not move, then a Loika's idle beat (the reference's creatureTick, stirStep, idleBeat).
+function creature_turn(game, level, i, rt, step) {
+  const place = game_here(game);
+  const from = place.cr_y[i] * TILE_KEY + place.cr_x[i];
+  creature_act(game, level, i, rt, step);
+  if (place.cr_y[i] * TILE_KEY + place.cr_x[i] === from) creature_stir(game, level, i, rt);
+  if (place.cr_sp[i] === SP_LOIKA) beat_try(game, level, i, beat_ask(game, level, i, rt, from));
+}
+
+// What a Loika's idle beat is told of her (rules/beat.mjs beat_ask_new): whether the clock asks (from is -1), whether she moved from the
+// tile `from` this turn, whether she stands within a tile of the haunt her routine keeps in the part rt, her state and her sleep.
+const ASK = beat_ask_new();
+
+function beat_ask(game, level, i, rt, from) {
+  const place = game_here(game);
+  const x = place.cr_x[i];
+  const y = place.cr_y[i];
+  const haunt = routine_spot(game, level, level.cw, i, rt);
+  ASK.timed = from < 0 ? 1 : 0;
+  ASK.moved = from >= 0 && from !== y * TILE_KEY + x ? 1 : 0;
+  ASK.at_haunt = haunt >= 0 && cr_manhattan(haunt % TILE_KEY, (haunt / TILE_KEY) | 0, x, y) <= 1 ? 1 : 0;
+  ASK.idle = place.cr_st[i] === ST_IDLE && place.cr_visit_id[i] === NO_VISITOR ? 1 : 0;
+  ASK.curled = habit_asleep(game, i, creatures_rt_part(game.spent, 1), 0) === 1 && game_here(game).cr_ease[i] === 0 ? 1 : 0;
+  return ASK;
+}
+
+// The page's clock turns the Loikas' idle beats, twice a second (the reference's wildLifeTick): a calm named Loika he only watches tries
+// one every few seconds, picture only. The caller keeps the cadence and has put the clock in game.beat.now.
+export function creatures_beats(game, level) {
+  const pl = game_here(game);
+  const rt = creatures_rt_part(game.spent, 1);
+  for (let i = 0; i < pl.cr_n; i++) {
+    if (pl.cr_sp[i] === SP_LOIKA) beat_try(game, level, i, beat_ask(game, level, i, rt, -1));
+  }
 }
 
 // Every action that spends light moves the world a turn: each creature takes its step. Called after the clock has moved. `turned` is 1 when

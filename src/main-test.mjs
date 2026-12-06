@@ -59,6 +59,10 @@ function look_loikas(game, here) {
       .filter((slot) => slot[0] >= 0),
     case_hers: Array.from({ length: game.hold.pod_n }, (_, i) => game.hold.pod_loika[i]).filter((slot) => slot >= 0),
     confirm: game.night.confirm,
+    // the idle beats in hand: [id, kind, plant x, plant y, go (ms), began (ms), his action it began at]
+    beats: Array.from({ length: game.beat.used }, (_, slot) => slot).filter((slot) => game.beat.on[slot] === 1).map((slot) => [
+      game.beat.id[slot], game.beat.kind[slot], game.beat.plant_x[slot], game.beat.plant_y[slot], game.beat.go[slot],
+      game.beat.at[slot], game.beat.act[slot]]),
   };
 }
 

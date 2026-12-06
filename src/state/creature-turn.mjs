@@ -94,6 +94,11 @@ export function game_cr_warm(game, i, warm) {
   game_here(game).cr_warm[i] = warm;
 }
 
+// The action count her next idle beat is tried at (the reference's `live.bt[id]`); saved with the place.
+export function game_cr_bt(game, i, act) {
+  game_here(game).cr_bt[i] = act;
+}
+
 // A creature of kind `sp` has had its settle moment (calm or warm) here: no other of its kind has until the next set-out.
 export function game_cr_taken(game, sp) {
   game_here(game).cr_taken |= 1 << sp;

@@ -84,6 +84,8 @@ Whole words: `abs`, `act`, `add`, `age`, `aim`, `air`, `all`, `alt`, `an`, `and`
 | `hab` | habit: what a creature does at a part of the day (`HAB_*` in `convert_day.mjs`) | 434 |
 | `dy` | distance in y: an offset down in pixels | 392 |
 | `dx` | distance in x: an offset across in pixels | 388 |
+| `bt` | beat try: the action count of a Loika's next idle beat (`cr_bt`, `pl_cr_bt`, `game_cr_bt`) | 6 |
+| `dip` | the pixels a sniffing or grazing Loika's idle sinks toward the plant (`BEAT_DIP`, `beat_dip`) | 5 |
 | `ms` | milliseconds | 313 |
 | `pic` | picture: a decoded image, its pixels | 292 |
 | `mat` | material: what a crate or strike is made of (`bay_mat`, `MAT_*`) | 281 |

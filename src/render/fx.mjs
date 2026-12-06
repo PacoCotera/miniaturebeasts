@@ -41,6 +41,11 @@ export function fx_new() {
     wild_cell: -1,
     curled: 0,   // bit i is set for each creature i of the place that is a Loika asleep at her bed (main-fx.mjs sets it before a draw)
     saddled: 0,   // bit i is set for each creature i of the place that is a Loika drawn in the saddled coat (main-fx.mjs sets it too)
+    // What each creature i of the place is drawn with for her idle beat (main-fx.mjs sets them before a draw; render/beat-pic.mjs): the
+    // picture (a place in art.creature_beats, -1 for her idle's), the pixels she is drawn from her tile on her way to her plant and back,
+    // her step picture (0 or 1, -1 for none), the way she faces (-1, 1, 0 for her own) and the pixels her idle sinks.
+    beat_pic: new Int8Array(CR_MAX).fill(-1), beat_dx: new Int16Array(CR_MAX), beat_dy: new Int16Array(CR_MAX),
+    beat_step: new Int8Array(CR_MAX).fill(-1), beat_face: new Int8Array(CR_MAX), beat_dip: new Uint8Array(CR_MAX),
     pl: pawn_slide_new(),   // the pawn's slide (render/pawnslide.mjs)
     // the veil before the press (fx_snapshot)
     snap: new Uint8Array((PLACE_MAX_W + 2 * EDGE_M) * (PLACE_MAX_H + 2 * EDGE_M)), snap_slot: -1,
@@ -323,7 +328,7 @@ function wild_at(fx, slot, now, motion) {
 // or -1 when she is not stepping, beat her own beat (0 or 1: her bob's pixel, and the frame of her curled picture), dy the pixel her
 // state bobs her (the beat, or 0) and dx the pixel her shake jiggles her. Whether the bob stops for a step frame is the draw's: a kind
 // with none bobs while she slides.
-export const wild = { x: 0, y: 0, step: -1, beat: 0, dy: 0, dx: 0 };
+export const wild = { x: 0, y: 0, step: -1, beat: 0, dy: 0, dx: 0, pic: -1, face: 0 };
 
 // The beat of the idle bob, 0 or 1: each wild one has her own, moved on by her id.
 function wild_bob(id, now) {
@@ -335,7 +340,21 @@ function wild_jiggle(now) {
   return Math.floor((now * WILD_JIGGLE_RATE) / 1000) % 2 === 1 ? 1 : -1;
 }
 
+// Where and how creature i is drawn now: her slide, her step, her bob or jiggle, then her idle beat's own (the shift, the step picture, the
+// picture, the sink: the reference's bdx, bdy, beatTok and beatDip) and the way she faces.
 export function wild_pose(fx, game, i, now, motion) {
+  const pose = wild_moved(fx, game, i, now, motion);
+  pose.x += fx.beat_dx[i];
+  pose.y += fx.beat_dy[i];
+  if (fx.beat_step[i] >= 0) pose.step = fx.beat_step[i];
+  pose.pic = fx.beat_pic[i];
+  if (pose.pic >= 0) pose.dy = 0;
+  else if (fx.beat_dip[i] > 0) pose.dy = fx.beat_dip[i];
+  pose.face = fx.beat_face[i] !== 0 ? fx.beat_face[i] : game_here(game).cr_face[i];
+  return pose;
+}
+
+function wild_moved(fx, game, i, now, motion) {
   const pl = game_here(game);
   const slot = wild_find(fx, pl.cr_id[i]);
   wild.x = (pl.cr_x[i] + APRON) * TILE;

@@ -16,6 +16,7 @@ export const PARITY_CHECKS = [
   { script: 'parity/check-probe-words.mjs', by_argument: true },
   { script: 'parity/check-words-11b.mjs', by_argument: false },
   { script: 'parity/check-words-acts.mjs', by_argument: false },
+  { script: 'parity/check-words-beat.mjs', by_argument: false },
   { script: 'parity/check-words-diet.mjs', by_argument: false },
   { script: 'parity/check-words-ease.mjs', by_argument: false },
   { script: 'parity/check-words-lines.mjs', by_argument: false },

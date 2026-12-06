@@ -219,8 +219,7 @@ export function creature_seen(sc, x, y) {
 // The table a wild one is drawn through: the page's own dusk and night tables over its colours (baked with the pictures), none by day.
 function creature_lut(art, light) {
   if (light.level === LEVEL_DUSK) return art.creature_dusk;
-  if (light.level === LEVEL_NIGHT) return art.creature_night;
-  return null;
+  return light.level === LEVEL_NIGHT ? art.creature_night : null;
 }
 
 // A wild one as the reference draws it (render/fx.mjs wild_pose): step frame, bob, jiggle, the curled sleeper; marks: wild-marks.mjs.
@@ -229,12 +228,13 @@ function creature_draw(port, art, sc, i) {
   const pose = wild_pose(sc.fx, sc.game, i, sc.now, sc.motion);
   const rows = art.creature_rows, row = pl.cr_sp[i] * CREATURE_ROW_N;
   const has_step = rows[row + CREATURE_ROW_FRAMES] === 2;
-  const stepping = pose.step === 1 && has_step;
-  const by = pose.y + PAWN_DY + (pose.step >= 0 && has_step ? 0 : pose.dy) - (stepping ? rows[row + CREATURE_ROW_HOP] : 0);
+  const stepping = pose.step === 1 && has_step ? 1 : 0;
+  const by = pose.y + PAWN_DY + (pose.step >= 0 && has_step ? 0 : pose.dy) - stepping * rows[row + CREATURE_ROW_HOP];
   const saddled = ((sc.fx.saddled >> i) & 1) === 1;
-  const frame = saddled ? art.creature_saddled[stepping ? 1 : 0] : art.creature_frames[rows[row + CREATURE_ROW_FIRST] + (stepping ? 1 : 0)];
+  const idle = saddled ? art.creature_saddled[stepping] : art.creature_frames[rows[row + CREATURE_ROW_FIRST] + stepping];
+  const frame = pose.pic >= 0 ? art.creature_beats[pose.pic] : idle;
   const shown = ((sc.fx.curled >> i) & 1) === 1 ? (saddled ? art.creature_saddled_curl : art.creature_curl)[pose.beat] : frame;
-  const picture = pic_of(shown, CREATURE_SIZE, CREATURE_SIZE, pl.cr_face[i] < 0);
+  const picture = pic_of(shown, CREATURE_SIZE, CREATURE_SIZE, pose.face < 0);
   port_blit(port, pose.x + PAWN_DX + pose.dx, by, picture, creature_lut(art, sc.light));
   wild_marks_draw(port, sc, i, pose.x + PAWN_DX, pose.y + PAWN_DY);
 }

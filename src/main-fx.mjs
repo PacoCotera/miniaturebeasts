@@ -18,6 +18,11 @@ import { sight_call_reach } from './state/night.mjs';
 import { wild_curled } from './rules/wild-curled.mjs';
 import { wild_saddled } from './rules/wild-coat.mjs';
 import { SP_LOIKA } from './data/species.mjs';
+import { BEAT_TICK_MS } from './data/beat.mjs';
+import { creatures_beats } from './rules/creatures.mjs';
+import { beat_pose, beat_pose_new } from './rules/beat.mjs';
+import { beat_any } from './state/beat.mjs';
+import { beat_pic, beat_dip } from './render/beat-pic.mjs';
 import { ID_MAX } from './data/night.mjs';
 import { game_events_clear } from './state/game.mjs';
 import { TALLY_N } from './data/end.mjs';
@@ -41,10 +46,13 @@ const MUTE_KEY = 'mbrw-mute-1';   // the rewrite's own key: the live game's opti
 export const fxs = {
   lock_until: 0, fx: fx_new(), snd: sound_new(), motion: 1, was_live: 0, beat: 0, bump: 0, tally_on: 0, shown: new Int16Array(TALLY_N),
   struck: 0,        // 1 while a strike's or a beat's flash was live at the last frame (the map draws once more when it ends)
+  beat_at: -1e9,    // when the Loikas' idle beats were last tried by the clock (ms)
+  beat_was: 0,      // 1 if a Loika was making a beat at the last frame (the view draws once more when it ends)
   layer: null,      // the weather's layer of the map (loaded.mapweather), bound by fx_build
 };
 
 const tag_in = tag_in_new();   // what the wild one's name tag is asked from, filled in fx_screen
+const POSE = beat_pose_new();  // the idle beat of the creature being looked at (beat_look)
 
 // The floats' chips over the screen, the mute from the Options panel.
 export function fx_build(lvgl, loaded, scene, hud) {
@@ -60,11 +68,20 @@ function sound_flush() {
   platform_tones(fxs.snd.hz, fxs.snd.ms, fxs.snd.at, taken, SND_GAIN);
 }
 
-// Before a key is read: what the last press left is not read again.
+// Before a key is read: what the last press left is not read again; the clock the press's idle beats begin by.
 // far: the veil as it was drawn, kept so the Call's ring can lift it behind itself.
-export function fx_before_press(game, far) {
+export function fx_before_press(game, far, now) {
   if (game.slot >= 0) fx_snapshot(fxs.fx, game, far);
   game_events_clear(game);
+  game.beat.now = now;
+}
+
+// Twice a second the Loikas he watches try an idle beat by the clock (the reference's wildLifeTick); picture only.
+function fx_beats(game, lv, now) {
+  if (lv === null || !lv.cw || game.slot < 0 || now - fxs.beat_at < BEAT_TICK_MS) return;
+  fxs.beat_at = now;
+  game.beat.now = now;
+  creatures_beats(game, lv);
 }
 
 // The veil as the picture reads it, with the tiles the Call's ring has not yet reached put back under it.
@@ -96,11 +113,33 @@ export function fx_before_draw(game, scene, now, motion) {
   fxs.fx.curled = 0;
   fxs.fx.saddled = 0;
   if (game.slot < 0) return;
+  game.beat.now = now;
   const here = game_here(game);
   for (let i = 0; i < here.cr_n; i++) {
     fxs.fx.curled |= wild_curled(game, i) << i;
     if (here.cr_sp[i] === SP_LOIKA && here.cr_id[i] < ID_MAX) fxs.fx.saddled |= wild_saddled(game, here.cr_id[i]) << i;
+    beat_look(game, i);
   }
+}
+
+// What creature i is drawn with for her idle beat (rules/beat.mjs beat_pose, render/beat-pic.mjs): nothing but her own when she makes none.
+function beat_look(game, i) {
+  const fx = fxs.fx;
+  fx.beat_pic[i] = -1;
+  fx.beat_dx[i] = 0;
+  fx.beat_dy[i] = 0;
+  fx.beat_step[i] = -1;
+  fx.beat_face[i] = 0;
+  fx.beat_dip[i] = 0;
+  beat_pose(game, i, POSE);
+  if (POSE.on === 0) return;
+  fx.beat_dx[i] = POSE.dx;
+  fx.beat_dy[i] = POSE.dy;
+  fx.beat_step[i] = POSE.step;
+  fx.beat_face[i] = POSE.face;
+  if (POSE.hold < 0) return;
+  fx.beat_pic[i] = beat_pic(POSE.kind, POSE.hold, (fx.saddled >> i) & 1);
+  fx.beat_dip[i] = beat_dip(POSE.kind);
 }
 
 // After the world: the effects painted into its picture.
@@ -184,20 +223,29 @@ function map_weather_moves(game, motion) {
   return map_up === 1 ? Math.max(rains, flashed) : 0;
 }
 
+// 1 when something in the world's picture moves this frame, or has just stopped: a slide, a creature's beat or jiggle, or an effect gone.
+function world_moves(game, now, motion, gone) {
+  const fx = fxs.fx;
+  const beat = beat_key(game, now, motion);
+  const beating = beat_any(game.beat) === 1 || fxs.beat_was === 1 ? 1 : 0;   // a beat moves her every frame; last frame drawn once more
+  const sliding = fx_live(fx, now) === 1 || wild_sliding(fx, now) === 1 || pawn_sliding(fx.pl, now) === 1;
+  const moves = sliding || beat !== fxs.beat || gone || beating === 1 ? 1 : 0;
+  fxs.beat = beat;
+  fxs.beat_was = beat_any(game.beat);
+  return moves;
+}
+
 // Each frame: what has played out goes; the tally's sounds follow its count. Returns 1 when the view has to be drawn again
 // (something moves, or has just stopped).
-export function fx_frame(game, now, motion, world) {
+export function fx_frame(game, now, motion, world, lv = null) {
   const fx = fxs.fx;
+  if (world !== 0) fx_beats(game, lv, now);
   const plate = fx.plate_at >= 0 ? 1 : 0;   // a blink that ends in this frame is drawn once more, off
   fx_expire(fx, now);
   const gone = world === 1 && fxs.was_live === 1 && fx_live(fx, now) === 0;
   let want = counters_busy(game.hold.mat, fx.pop_at, now);
   want = Math.max(want, plate, bump_turned(game, now), map_weather_moves(game, motion));
-  if (world === 1) {
-    const beat = beat_key(game, now, motion);
-    if (fx_live(fx, now) === 1 || wild_sliding(fx, now) === 1 || pawn_sliding(fx.pl, now) === 1 || beat !== fxs.beat || gone) want = 1;
-    fxs.beat = beat;
-  }
+  if (world === 1) want = Math.max(want, world_moves(game, now, motion, gone));
   fxs.was_live = fx_live(fx, now);
   return want;
 }

@@ -22,6 +22,15 @@
    "note": "the header names the reference for one word ('back') and no author for the others; commit 756f1d2f moved them"
   },
   {
+   "name": "words/beat-words",
+   "file": "src/data/beat-words.mjs",
+   "sha256": "f51358f0037bf0a55a9b46373c50f9b051deeb48a791d91fff15019e8d8c75f1",
+   "origin": "game",
+   "path": "prototypes/exploration/src/data/words.mjs",
+   "made": "typed",
+   "check": "parity/check-words-beat.mjs"
+  },
+  {
    "name": "words/boot-words",
    "file": "src/data/boot-words.mjs",
    "sha256": "6e975e281b9b0721c132645f7ed73ea20bd21a506211e7eda5de420867bc5cf4",
