@@ -286,7 +286,7 @@ function independent(old) {
 const KNOWN_TOP = new Set([
     'v', 'seed', 'began', 'turn', 'expN', 'tier', 'deepRead', 'totalActions', 'nextId', 'realmRev', 'biomeV', 'shield', 'walkTurn',
     'probeSeen', 'carrySeen', 'lead', 'known', 'found', 'met', 'carried', 'mibis', 'day', 'exp', 'regions', 'veilPre', 'named', 'metIds',
-    'habits', 'dockSeen', 'retSeen', 'carryRefused', 'bay', 'trips', 'hold', 'book', 'pages', 'seenAt', 'follow',
+    'habits', 'dockSeen', 'retSeen', 'carryRefused', 'bay', 'trips', 'hold', 'book', 'pages', 'seenAt', 'follow', 'looks',
 ]);
 
 test('the pack\'s saves are there (the real-save tests below read them from disk)', () => {

@@ -1,7 +1,8 @@
-// The saddle of every wild Loika of every start seed: src/data/coat.mjs, written from the reference page's own answers (parity/fixtures/coat-page.json,
-// made by parity/probe-coat-page.mjs: the old game asked WILD.shows for each id 0..1023 on a fresh game of each seed, once its places were aboard).
-// The page's answer is taken whole, not derived: the Loika a realm forces to show the saddle is picked from the named Loikas in reach of the first
-// offered start, and that start and its reach depend on places the baked realm does not hold (markedCandidates, index.html f901589 :2269-2281).
+// The saddle of every wild Loika of every start seed: src/data/coat.mjs, written from the reference page's own answers
+// (parity/fixtures/coat-page.json, made by parity/probe-coat-page.mjs: the old game asked WILD.shows for each id 0..1023 on a fresh game
+// of each seed, once its places were aboard). The page's answer is taken whole, not derived: the Loika a realm forces to show the
+// saddle is picked from the named Loikas in reach of the first offered start, and that start and its reach depend on places the baked
+// realm does not hold (markedCandidates, index.html f901589 :2269-2281).
 // usage: node tools/bake-coat.mjs           writes src/data/coat.mjs
 //        node tools/bake-coat.mjs --check   writes nothing; exit 1 if the file on disk is not what it would write
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -22,11 +23,13 @@ export function coat_row(bits) {
 
 function module_text(rows) {
   const lines = [];
-  for (const row of rows) for (let from = 0; from < row.length; from += PER_LINE) lines.push('  ' + row.slice(from, from + PER_LINE).join(', ') + ',');
+  for (const row of rows) {
+    for (let from = 0; from < row.length; from += PER_LINE) lines.push('  ' + row.slice(from, from + PER_LINE).join(', ') + ',');
+  }
   return [
-    '// Which wild Loikas show the saddle, one row of ' + COAT_ROW + ' bytes for each start seed of data/sets.mjs SET_SEEDS: bit (id & 7) of byte',
-    '// (id >> 3) of the row. Written by tools/bake-coat.mjs from the reference page\'s answers (parity/fixtures/coat-page.json); never edited by hand.',
-    '// The one Loika a realm forces to show it is in the row already.',
+    '// Which wild Loikas show the saddle, one row of ' + COAT_ROW + ' bytes for each start seed of data/sets.mjs SET_SEEDS:',
+    '// bit (id & 7) of byte (id >> 3) of the row. Written by tools/bake-coat.mjs from the reference page\'s answers',
+    '// (parity/fixtures/coat-page.json); never edited by hand. The one Loika a realm forces to show it is in the row already.',
     'export const COAT_ROW = ' + COAT_ROW + ';',
     'export const COAT_SADDLE = Uint8Array.from([',
     ...lines,

@@ -1,6 +1,6 @@
-// Which wild Loikas show the saddle, one row of 128 bytes for each start seed of data/sets.mjs SET_SEEDS: bit (id & 7) of byte
-// (id >> 3) of the row. Written by tools/bake-coat.mjs from the reference page's answers (parity/fixtures/coat-page.json); never edited by hand.
-// The one Loika a realm forces to show it is in the row already.
+// Which wild Loikas show the saddle, one row of 128 bytes for each start seed of data/sets.mjs SET_SEEDS:
+// bit (id & 7) of byte (id >> 3) of the row. Written by tools/bake-coat.mjs from the reference page's answers
+// (parity/fixtures/coat-page.json); never edited by hand. The one Loika a realm forces to show it is in the row already.
 export const COAT_ROW = 128;
 export const COAT_SADDLE = Uint8Array.from([
   8, 0, 16, 0, 0, 0, 0, 128, 2, 0, 0, 0, 0, 2, 0, 0,

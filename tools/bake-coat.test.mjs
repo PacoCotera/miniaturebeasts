@@ -1,5 +1,6 @@
-// The baked saddle table (src/data/coat.mjs) held to what the reference's own page answers on a fresh game (parity/fixtures/coat-page.json, made by
-// parity/probe-coat-page.mjs): for every start seed, the saddle of every id 0..1023. Red if any seed or any id differs.
+// The baked saddle table (src/data/coat.mjs) held to what the reference's own page answers on a fresh game
+// (parity/fixtures/coat-page.json, made by parity/probe-coat-page.mjs): for every start seed, the saddle of every id 0..1023.
+// Red if any seed or any id differs.
 // Run: node --test tools/bake-coat.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
