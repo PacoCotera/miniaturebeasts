@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { turn_arrive } from './turn-arrive.mjs';
+import { news_new } from './turn-news.mjs';
 import { dice_stream_new, dice_stream_next, dice_stream_below, dice_draw_isi } from './dice.mjs';
 import { game_new, game_set_world } from '../state/game.mjs';
 import { weather_trail_add } from '../state/weather.mjs';
@@ -34,7 +35,7 @@ function roster_put(game, first, sp, cell, n) {
 // How many draws the arrivals took from a stream that starts at 7.
 function draws_of(game) {
   const st = dice_stream_new(7);
-  turn_arrive(game, st);
+  turn_arrive(game, st, news_new());
   const mine = st[0];
   const probe = dice_stream_new(7);
   for (let count = 0; count < 12; count++) {
@@ -81,7 +82,9 @@ test('two of a kind out of the cave on an occupied cell are a family: a young on
   const game = game_make(new Uint8Array(MAP_CELLS).fill(1), [3, 5]);
   roster_put(game, 7, 3, 100, 1);
   roster_put(game, 9, 5, 100, 3);
-  turn_arrive(game, dice_stream_new(7));
+  const news = news_new();
+  turn_arrive(game, dice_stream_new(7), news);
+  assert.deepEqual([news.young_kind, news.young_cell], [5, 100]);   // the first young one is the one told
   const r = game.roster;
   assert.ok(r.n === 5 || r.n === 6, 'one or two young: ' + r.n);
   assert.deepEqual([r.id[4], r.sp[4], r.cell[4], r.cv[4], r.s[4], r.young[4]], [12, 5, 100, 0, 0, 1]);   // the kind with most there; the next id after 11
@@ -92,7 +95,7 @@ test('two of a kind out of the cave on an occupied cell are a family: a young on
 test('a young one\'s bold is the reference\'s hash(seed, "bold", id), in hundredths rounded half up', () => {
   const game = game_make(new Uint8Array(MAP_CELLS).fill(1), [5]);
   roster_put(game, 9, 5, 100, 2);
-  turn_arrive(game, dice_stream_new(7));
+  turn_arrive(game, dice_stream_new(7), news_new());
   assert.equal(game.roster.b[2], Math.round((dice_draw_isi(20, 'bold', 11) / 4294967296) * 100));
 });
 
@@ -107,7 +110,7 @@ test('no kind with two on a cell, no young one: the count is drawn all the same'
 test('a full roster takes no young one, and does not fail', () => {
   const game = game_make(new Uint8Array(MAP_CELLS).fill(1), [5]);
   roster_put(game, 1, 5, 100, CR_MAX);
-  turn_arrive(game, dice_stream_new(7));
+  turn_arrive(game, dice_stream_new(7), news_new());
   assert.equal(game.roster.n, CR_MAX);
 });
 
@@ -116,7 +119,7 @@ test('a kind of the land with none out of the cave surfaces as one herd of three
   roster_put(game, 4, 3, 100, 1);
   roster_put(game, 30, 5, 101, 1);
   game.roster.cv[1] = 1;   // the only one of kind 5 is in the cave
-  turn_arrive(game, dice_stream_new(7));
+  turn_arrive(game, dice_stream_new(7), news_new());
   const r = game.roster;
   const herd = [];
   for (let i = 2; i < r.n; i++) if (r.sp[i] === 5 && r.young[i] === 0) herd.push(i);
@@ -131,7 +134,7 @@ test('a land with a creature of every kind out of the cave surfaces no herd', ()
   const game = game_make(new Uint8Array(MAP_CELLS).fill(1), [5, 3]);
   roster_put(game, 4, 3, 100, 1);
   roster_put(game, 5, 5, 101, 1);
-  turn_arrive(game, dice_stream_new(7));
+  turn_arrive(game, dice_stream_new(7), news_new());
   assert.equal(game.roster.n, 2);
 });
 
@@ -139,7 +142,7 @@ test('a herd waits for a turn when no cell of its habitat is away from the trail
   const game = game_make(new Uint8Array(MAP_CELLS).fill(1), [5, 3]);
   roster_put(game, 4, 3, 100, 1);
   for (let cell = 0; cell < MAP_CELLS; cell++) weather_trail_add(game.weather, cell);
-  turn_arrive(game, dice_stream_new(7));
+  turn_arrive(game, dice_stream_new(7), news_new());
   assert.equal(game.roster.n, 1);
 });
 

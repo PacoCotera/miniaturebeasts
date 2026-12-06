@@ -5,7 +5,7 @@ import { MAP_CELLS, MAP_W } from '../data/expedition.mjs';
 import { TURN_ARRIVE_GAP, TURN_HERD_SIZE, TURN_HERD_EXTRA, LAND_WATER } from '../data/turn.mjs';
 import { SP_N, SP_HAB } from '../data/species.mjs';
 import { roster_add, roster_young } from '../state/roster.mjs';
-import { kinds_of } from './turn-news.mjs';
+import { kinds_of, news_young } from './turn-news.mjs';
 import { dice_stream_new, dice_stream_pick, dice_stream_below, dice_draw_isi, dice_draw_isii } from './dice.mjs';
 
 const BOLD_TAG = 'bold';
@@ -118,15 +118,18 @@ function bold_of(seed, id) {
 
 // The young: one or two draws, each a cell among the families' and, there, the kind most of them: a young one of it arrives on that cell,
 // at the end of the list. The reference's list has no limit; a full roster (the save's CR_MAX) takes none, the draws still made.
-function young_draw(scratch, game, st) {
+function young_draw(scratch, game, st, news) {
   const roster = game.roster;
   families_fill(scratch, roster);
   const young = 1 + dice_stream_below(st, 2);
   let id = id_next(roster);
   for (let i = 0; i < young && scratch.used > 0; i++, id++) {
     const cell = scratch.cells[dice_stream_pick(st, scratch.used)];
-    const at = roster_add(roster, id, kind_most_at(scratch, roster, cell), cell, bold_of(game.trip.seed, id));
-    if (at >= 0) roster_young(roster, at);
+    const kind = kind_most_at(scratch, roster, cell);
+    const at = roster_add(roster, id, kind, cell, bold_of(game.trip.seed, id));
+    if (at < 0) continue;
+    roster_young(roster, at);
+    news_young(news, kind, cell);
   }
 }
 
@@ -157,8 +160,8 @@ function herd_draw(scratch, game) {
   }
 }
 
-// The arrivals of the turn on the turn's stream st.
-export function turn_arrive(game, st) {
+// The arrivals of the turn on the turn's stream st; the first young one is told to the night's tally `news`.
+export function turn_arrive(game, st, news) {
   const scratch = scratch_new();
   const realm = game.world.realm;
   away_fill(scratch, game.weather.trail);
@@ -166,6 +169,6 @@ export function turn_arrive(game, st) {
   occupied_fill(scratch, game.roster, realm);
   pods_draw(scratch, game.roster, st);
   scratch.kinds_n = kinds_of(realm, scratch.kinds);
-  young_draw(scratch, game, st);
+  young_draw(scratch, game, st, news);
   herd_draw(scratch, game);
 }

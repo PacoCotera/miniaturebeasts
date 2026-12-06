@@ -18,7 +18,7 @@ import { turn_stream_run } from '../src/rules/turn-stream.mjs';
 import { news_new, news_notes } from '../src/rules/turn-news.mjs';
 import { MSG_COMPOSE } from '../src/ui/line-table.mjs';
 import { status_new } from '../src/rules/status.mjs';
-import { MSG_TURN_MOVED, MSG_TURN_STORM } from '../src/data/codes.mjs';
+import { MSG_TURN_MOVED, MSG_TURN_STORM, MSG_TURN_YOUNG } from '../src/data/codes.mjs';
 import { SAVE_OK } from '../src/data/save-limits.mjs';
 import { FEAT_STONE } from '../src/data/pieces.mjs';
 import { MAP_CELLS } from '../src/data/expedition.mjs';
@@ -29,8 +29,8 @@ const lines = (name) => readFileSync(ROOT + '.scratch/' + name, 'utf8').split('\
 const LISTS = { bug: lines('bugsaves.txt'), loop: lines('loopsaves.txt'), owner: lines('owner-saves.txt') };
 const NIGHTS = 3;
 const KEPT = 2;
-const TOLD_KINDS = [MSG_TURN_MOVED, MSG_TURN_STORM];
-const TOLD_WORDS = /moved|spread out|A storm charged|The storm reached/;
+const TOLD_KINDS = [MSG_TURN_MOVED, MSG_TURN_STORM, MSG_TURN_YOUNG];
+const TOLD_WORDS = /moved|spread out|A storm charged|The storm reached|^Young .* appeared/;
 
 function labels_all() {
   return readdirSync(ROOT + '.scratch/parity12').filter((f) => /^(bug|loop|owner)-[0-9]+\.json$/.test(f)).map((f) => f.replace(/\.json$/, '')).sort();

@@ -2,14 +2,14 @@
 // Run: node --test src/rules/turn-news.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { news_new, news_moved, news_charged, news_notes, kinds_of } from './turn-news.mjs';
+import { news_new, news_moved, news_charged, news_young, news_notes, kinds_of } from './turn-news.mjs';
 import { game_new, game_set_world } from '../state/game.mjs';
 import { dock_known_add } from '../state/dock.mjs';
 import { status_new } from './status.mjs';
-import { walk_turn_moved } from '../ui/walk-lines.mjs';
+import { walk_turn_moved, walk_turn_young } from '../ui/walk-lines.mjs';
 import { MAP_W, MAP_CELLS } from '../data/expedition.mjs';
 import { ROAM_FIELDS, ROAM_F_KIND } from '../data/seed-file.mjs';
-import { MSG_TURN_MOVED, MSG_TURN_STORM, MSG_TURN_FRUIT, MSG_TURN_QUIET } from '../data/codes.mjs';
+import { MSG_TURN_MOVED, MSG_TURN_STORM, MSG_TURN_YOUNG, MSG_TURN_FRUIT, MSG_TURN_QUIET } from '../data/codes.mjs';
 import { WAY_E, WAY_CLOSE } from '../data/walk.mjs';
 
 const ROW = 5 * MAP_W;
@@ -128,6 +128,25 @@ test('the lines stand herd, storm, fruit', () => {
   news.marked_n = 1;
   news_notes(g, news, 3);
   assert.deepEqual(notes_of(g).map((note) => note[0]), [MSG_TURN_MOVED, MSG_TURN_STORM, MSG_TURN_FRUIT]);
+});
+
+test('a young one is told where it came, by its kind when known, and only while the turn has room', () => {
+  const known = storm_game([], 0);
+  news_young(known.news, 0, 40);
+  news_young(known.news, 2, 60);   // only the first is told
+  news_notes(known.g, known.news, 0);
+  assert.deepEqual(notes_of(known.g), [[MSG_TURN_YOUNG, 0, TURN_PLACE_WOOD]]);
+  assert.equal(walk_turn_young({ ...status_new(), msg_a: 0, msg_b: TURN_PLACE_WOOD }), 'Young Loikas appeared in the woods.');
+  assert.equal(walk_turn_young({ ...status_new(), msg_a: -1, msg_b: 5 }), 'Young creatures appeared near the cliff.');
+  const unknown = storm_game([], 0);
+  news_young(unknown.news, 2, 60);
+  news_notes(unknown.g, unknown.news, 0);
+  assert.deepEqual(notes_of(unknown.g), [[MSG_TURN_YOUNG, -1, 0]]);
+  const full = storm_game([40], 1);
+  steps_east(full.news, 0, 2);
+  news_young(full.news, 0, 40);
+  news_notes(full.g, full.news, 4);
+  assert.deepEqual(notes_of(full.g).map((note) => note[0]), [MSG_TURN_MOVED, MSG_TURN_STORM, MSG_TURN_FRUIT]);
 });
 
 test('with nothing to tell the turn is quiet', () => {

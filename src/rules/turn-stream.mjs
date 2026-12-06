@@ -16,6 +16,6 @@ export function turn_stream_run(game, news) {
   const st = dice_stream_new(dice_draw_isi(game.trip.seed, TURN_TAG, game.trip.turn));
   const moved = roam_turn(game.roster, game.world.realm, st, news);
   turn_storm(game, st, news);
-  turn_arrive(game, st);
+  turn_arrive(game, st, news);
   return moved;
 }

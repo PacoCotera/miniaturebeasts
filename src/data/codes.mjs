@@ -201,4 +201,5 @@ export const MSG_SETTLED = 80;        // a = the kind, b = 1 if it paid Data, +2
 export const MSG_SET_OUT_DAWN = 81;   // a set-out in the night's light: the night passed first, "A new day · you set out at dawn"
 export const MSG_TURN_MOVED = 82;     // a = the kind (-1: unknown), b = its way (WAY_CLOSE: spread out): "The Loikas moved north."
 export const MSG_TURN_STORM = 83;     // a = the kind of place (TURN_PLACE_*), b = 1 if it moved: "A storm charged stones in the meadows."
-export const MSG_COUNT = 84;
+export const MSG_TURN_YOUNG = 84;     // a = the kind (-1: unknown), b = the place (TURN_PLACE_*): "Young Loikas appeared in the woods."
+export const MSG_COUNT = 85;

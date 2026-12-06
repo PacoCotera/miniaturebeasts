@@ -68,6 +68,8 @@ export const WORD_TURN_SPREAD = ' spread out.';
 // the river, the cliff): "A storm charged stones in the meadows." / "The storm reached stones near the cliff."
 export const WORD_TURN_PLACE = ['in the meadows', 'by the ponds', 'in the rock fields', 'in the woods', 'by the river', 'near the cliff'];
 export const WORD_TURN_STORM = ['A storm charged stones ', 'The storm reached stones ', '.'];
+// "Young Loikas appeared in the woods." / "Young creatures appeared near the cliff." (a kind not known is not named)
+export const WORD_TURN_YOUNG = ['Young ', 'creatures', ' appeared ', '.'];
 export const WORD_NUM =['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 export const WORD_TURN_QUIET = 'A quiet turn. Little changed.';
 

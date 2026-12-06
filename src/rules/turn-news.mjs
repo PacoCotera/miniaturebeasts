@@ -3,7 +3,7 @@
 // it (nothing of it is held between turns).
 import { MAP_W, MAP_CELLS } from '../data/expedition.mjs';
 import { NOTE_PRI_DAY } from '../data/day.mjs';
-import { MSG_TURN_FRUIT, MSG_TURN_MOVED, MSG_TURN_STORM, MSG_TURN_QUIET } from '../data/codes.mjs';
+import { MSG_TURN_FRUIT, MSG_TURN_MOVED, MSG_TURN_STORM, MSG_TURN_YOUNG, MSG_TURN_QUIET } from '../data/codes.mjs';
 import { ROAM_FIELDS, ROAM_F_KIND } from '../data/seed-file.mjs';
 import { SP_N } from '../data/species.mjs';
 import { WAY_CLOSE } from '../data/walk.mjs';
@@ -13,16 +13,25 @@ import { dock_known_has } from '../state/dock.mjs';
 import { idle_way_over } from './idle-way.mjs';
 import { turn_place_kind } from './turn-place.mjs';
 
+const NEWS_LINES = 3;     // the reference's `lines.slice(0, 3)`: the young one's line comes only while there is room
 const NEWS_MOVED_MIN = 2; // a kind that moved fewer times than this is not told of
 const NEWS_STEPS_SPAN = 4096; // above any count of creatures: a drift's rank is known, way, count
 
 // dx, dy, steps: a kind's drift in x and in y, and how many steps it made; kinds: the kinds of the land (kinds_of), kinds_n how many;
-// charged: the cells where the storm charged a stone, charged_n how many; marked_n: the cells the storm had marked.
+// charged: the cells where the storm charged a stone, charged_n how many; marked_n: the cells the storm had marked; young_kind and
+// young_cell: the first young one that came (-1 when none came).
 export function news_new() {
   return {
     dx: new Int16Array(SP_N), dy: new Int16Array(SP_N), steps: new Int16Array(SP_N), kinds: new Uint8Array(SP_N), kinds_n: 0,
-    charged: new Int16Array(MAP_CELLS), charged_n: 0, marked_n: 0,
+    charged: new Int16Array(MAP_CELLS), charged_n: 0, marked_n: 0, young_kind: -1, young_cell: -1,
   };
+}
+
+// A young one of kind `sp` came to `cell`; only the first is told.
+export function news_young(news, sp, cell) {
+  if (news.young_cell >= 0) return;
+  news.young_kind = sp;
+  news.young_cell = cell;
 }
 
 // The storm charged a stone in `cell`.
@@ -96,10 +105,18 @@ function storm_say(game, news) {
   return lines;
 }
 
+// The young one's line, where it came: told only when the turn has room for it. Returns how many lines it made.
+function young_say(game, news) {
+  if (news.young_cell < 0) return 0;
+  const place = turn_place_kind(game.world.realm, [news.young_cell], 1);
+  return say(game, MSG_TURN_YOUNG, dock_known_has(game.dock, news.young_kind) === 1 ? news.young_kind : -1, place);
+}
+
 // The notes of the night's turn: `borne` is how many bushes bear again. A turn with nothing to tell says so.
 export function news_notes(game, news, borne) {
   news.kinds_n = game.world === null ? 0 : kinds_of(game.world.realm, news.kinds);
   let lines = moved_say(game, news) + storm_say(game, news);
   if (borne > 0) lines += say(game, MSG_TURN_FRUIT, borne, 0);
+  if (lines < NEWS_LINES) lines += young_say(game, news);
   if (lines === 0) say(game, MSG_TURN_QUIET, 0, 0);
 }

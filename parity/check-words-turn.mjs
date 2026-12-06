@@ -13,5 +13,6 @@ check.literals('turn: herd', [WORDS.WORD_TURN_WHO, WORDS.WORD_TURN_MOVED, WORDS.
 check.same('turn: compass words', Object.keys(DIR_CODE), WORDS.WORD_WAY.slice(1));
 check.same('turn: where, in the order of the kinds', PLACE_KIND.map((kind) => PLACE_PHRASE[kind]), WORDS.WORD_TURN_PLACE);
 check.literals('turn: storm', [WORDS.WORD_TURN_STORM], html);
+check.literals('turn: young', [WORDS.WORD_TURN_YOUNG], html);
 
 check.finish('the turn\'s words are the reference\'s');

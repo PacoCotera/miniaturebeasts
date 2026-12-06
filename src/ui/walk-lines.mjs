@@ -4,7 +4,7 @@
 import { WAY_CLOSE } from '../data/walk.mjs';
 import {
   WORD_EXPLORED, WORD_NOTHING_LEFT, WORD_FRUIT, WORD_CLOSE_BY, WORD_WAY, WORD_PARTS, WORD_DUSK_NEWS, WORD_NIGHT_NEWS, WORD_NIGHT_PASSED,
-  WORD_TURN_FRUIT, WORD_NUM, WORD_TURN_WHO, WORD_TURN_MOVED, WORD_TURN_SPREAD, WORD_TURN_STORM, WORD_TURN_PLACE,
+  WORD_TURN_FRUIT, WORD_NUM, WORD_TURN_WHO, WORD_TURN_MOVED, WORD_TURN_SPREAD, WORD_TURN_STORM, WORD_TURN_PLACE, WORD_TURN_YOUNG,
 } from '../data/words.mjs';
 import { WORD_SPECIES_PLURAL } from '../data/species-words.mjs';
 import { MID, text_cap } from './text.mjs';
@@ -46,6 +46,12 @@ export function walk_turn_moved(st) {
 // "A storm charged stones in the meadows." / "The storm reached stones by the river.": a is the kind of place, b is 1 when it moved there.
 export function walk_turn_storm(st) {
   return WORD_TURN_STORM[st.msg_b] + WORD_TURN_PLACE[st.msg_a] + WORD_TURN_STORM[2];
+}
+
+// "Young Loikas appeared in the woods.": a is the kind (-1 when it is not known), b the kind of place.
+export function walk_turn_young(st) {
+  const who = st.msg_a < 0 ? WORD_TURN_YOUNG[1] : WORD_SPECIES_PLURAL[st.msg_a];
+  return WORD_TURN_YOUNG[0] + who + WORD_TURN_YOUNG[2] + WORD_TURN_PLACE[st.msg_b] + WORD_TURN_YOUNG[3];
 }
 
 export function walk_turn_fruit(st) {
