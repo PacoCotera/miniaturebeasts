@@ -12,7 +12,7 @@ import {
   EV_MIBI_HOME, EV_CARRY_TOOK,
   EV_CARRY_LEFT, EV_CARRY_REFUSED, EV_POD_RETURNED, EV_PUT_FRUIT, EV_TOOK_FRUIT, EV_TOOK_CHARGE, EV_TOOK_DEW, EV_READ_MARK, EV_TOOK_TUFT,
   EV_PRESSED,
-  EV_PLATE_LOST, EV_DARK, EV_DARK_REFUSED, EV_STRIKE_LANDED, EV_STORM_FLASH,
+  EV_PLATE_LOST, EV_DARK, EV_DARK_REFUSED, EV_STRIKE_LANDED, EV_STORM_FLASH, EV_STRIKE_PLACE,
 } from './codes.mjs';
 
 // ---- Sounds: short square-wave blips, [Hz, ms] notes; each next note starts at four fifths of the one before (the reference's playNotes)
@@ -101,6 +101,7 @@ export const FX_NOTHING = 256;      // a clear pixel of the baked glint and icon
 export const FX_BURST_MAX = 8;
 export const FX_FLOAT_MAX = 8;
 export const FX_GLINT_MAX = 16;
+export const FX_PSTRIKE_MAX = 2;   // strikes alive in the place at once (380 ms): a stray and a warned one land in the same action at most
 export const FX_MAPFLASH_MAX = 4;   // flashes of the band alive on the map at once (a beat each, 300 ms)
 export const WILD_TWEEN_MS = 170;   // a wild one slides to her new tile in this time, her step frames in its two halves
 export const PAWN_TWEEN_MS = 110;       // the pawn slides to his new tile in this time after a tapped step (the reference's tween of RT.pl)
@@ -173,6 +174,9 @@ export const EVENT_ROWS = [
   // the band's flash of a beat: a cream outline on its cell of the map for MAPFLASH_MS (render/mapflash.mjs), made by main-fx.mjs
   // from the event's cell; no sound
   [EV_STORM_FLASH, SND_NONE, 0, AT_NONE],
+  // a strike landed on a tile of the place: the bolt and the ring at it (render/weather.mjs, 380 ms), kept by main-fx.mjs from the
+  // event's tile; the reference plays no sound for it
+  [EV_STRIKE_PLACE, SND_NONE, 0, AT_NONE],
 ];
 
 // The row of each event as three arrays by event code (the form a C port keeps in flash).
