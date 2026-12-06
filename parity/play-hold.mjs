@@ -20,6 +20,7 @@ const stills = flag('--stills');
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HOLD_MS = 700;
 const TAP_MS = 150;
+const CALL_LIMIT_MS = 30000;
 const NEW_KEYS = ['Enter', 'Enter', 'ArrowUp', 'ArrowUp', 'ArrowUp'];   // set out, start here, three steps in the first place
 let bad = 0;
 const errors = [];
@@ -61,13 +62,16 @@ const mineOf = async (page) => page.evaluate(() => { const r = window.__mbw.look
 const refOf = async (page) => page.evaluate(() => { const m = window.__mb; const e = m.S.exp; return { calls: e.stats.calls || 0, spent: m.S.day.spent, x: e.patch.x, y: e.patch.y, peek: m.RT.view && m.RT.view.kind === 'peek' ? 1 : 0, seen: 0 }; });
 
 // One hold of ms milliseconds on the keyboard, the state read in the middle of it and after it.
-async function held(page, read, ms, repeats) {
+// A Call is made on the release; the reference, slow under load, can take longer than a fixed wait to make it, so a tap (calls_after set) reads on only once the Calls count has reached that number.
+async function held(page, read, ms, repeats, calls_after) {
   await page.keyboard.down('c');
   for (let i = 0; i < repeats; i++) await page.keyboard.down('c');   // the keyboard's repeat
   await wait(page, ms);
   const during = await read(page);
   await page.keyboard.up('c');
   await wait(page, 150);
+  const end = Date.now() + CALL_LIMIT_MS;
+  while (calls_after !== undefined && (await read(page)).calls < calls_after && Date.now() < end) await wait(page, 100);
   return { during, after: await read(page) };
 }
 
@@ -92,8 +96,8 @@ try {
   same('reference: after the hold the walk is back and no Call was made', [0, r0.calls, r0.spent], [hr.after.peek, hr.after.calls, hr.after.spent]);
 
   // 2. a quick tap is a Call, fired on release; a tap held under the hold time is one Call
-  const tm = await held(mine, mineOf, TAP_MS, 0);
-  const tr = await held(ref, refOf, TAP_MS, 0);
+  const tm = await held(mine, mineOf, TAP_MS, 0, m0.calls + 1);
+  const tr = await held(ref, refOf, TAP_MS, 0, r0.calls + 1);
   same('rewrite: a quick tap is one Call', [m0.calls + 1, 0], [tm.after.calls, tm.after.peek]);
   same('reference: a quick tap is one Call', [r0.calls + 1, 0], [tr.after.calls, tr.after.peek]);
   same('both games spend the same light on the Call', tr.after.spent - r0.spent, tm.after.spent - m0.spent);

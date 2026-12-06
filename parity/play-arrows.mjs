@@ -36,7 +36,8 @@ const BLOCKED = [];   // { key, prep, from }: the tile next to the one he stands
 const OPPOSITE = { ArrowUp: 'ArrowDown', ArrowDown: 'ArrowUp', ArrowLeft: 'ArrowRight', ArrowRight: 'ArrowLeft' };
 let into_block = null;   // the up case's number of open tiles before its block, for the walk that ends in a peek
 const HOLD_OPEN_MS = 600;     // steps at 0, 230, 380 and 530 ms: four, the next at 680
-const HOLD_OPEN_REF_MS = 1200;   // the reference draws slowly in a headless browser, so each of its steps comes late: held longer, only the tiles it steps on are read (the same line, never past the open way)
+const REF_STEPS = 3;   // the reference draws slowly in a headless browser, and slower under load, so its arrow is held until it has made this many steps, however long that takes; only the tiles it steps on are read (the open way is four tiles)
+const REF_STEP_LIMIT_MS = 60000;
 const HOLD_BLOCKED_MS = 1100; // refused at 0, waits 300, slides 250: out at 550
 let bad = 0;
 const errors = [];
@@ -111,6 +112,11 @@ async function begin(prep) {
 async function stepsOf(page) {
   return page.evaluate(() => { const t0 = window.__t0; return window.__trace.filter((r) => t0 !== null && r[0] >= t0).map((r) => [Math.round(r[0] - t0), r[1], r[2], r[3]]); });
 }
+// Holds the arrow on until the page's recorder has seen n steps since the key went down; a page that never gets there fails the test's own check of the steps.
+async function held_until_steps(page, n) {
+  const end = Date.now() + REF_STEP_LIMIT_MS;
+  while (Date.now() < end && (await stepsOf(page)).filter((r) => r[3] === CELL).length < n) await page.waitForTimeout(100);
+}
 const rearm = (page) => page.evaluate(() => { window.__t0 = null; });
 async function shoot(page, file) {
   const data = await page.evaluate(() => document.getElementById('screen').toDataURL('image/png'));
@@ -123,13 +129,14 @@ async function openCase(c) {
   const { mine, ref } = await begin(c.prep);
   same(`${c.key} open: both start on ${c.from}`, [c.from, c.from], [await tile(mine, false), await tile(ref, true)]);
   await rearm(mine); await rearm(ref);
-  await Promise.all([[mine, HOLD_OPEN_MS], [ref, HOLD_OPEN_REF_MS]].map(async ([page, ms]) => {
+  await Promise.all([[mine, HOLD_OPEN_MS], [ref, null]].map(async ([page, ms]) => {
     await page.keyboard.down(c.key);
     await wait(page, 100);
     await page.keyboard.down(c.key);   // the keyboard's own repeat: no step of its own
-    await wait(page, ms - 100);
+    if (ms === null) await held_until_steps(page, REF_STEPS);
+    else await wait(page, ms - 100);
     await page.keyboard.up(c.key);
-    await wait(page, 900);
+    await wait(page, ms === null ? 4000 : 900);
   }));
   const mineSteps = (await stepsOf(mine)).filter((r) => r[3] === CELL);
   const refSteps = (await stepsOf(ref)).filter((r) => r[3] === CELL);

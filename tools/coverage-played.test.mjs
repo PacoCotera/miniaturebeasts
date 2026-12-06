@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { code_lines } from './coverage-played.mjs';
+import { code_lines, failed_tests } from './coverage-played.mjs';
+
+test('failed_tests: names the tests that failed, and none when all passed', () => {
+  const tests = ['PASS play-4 (exit 0): ok', 'FAIL play-arrows (exit 1): open ArrowRight differs', 'FAIL play-bake-all: no such file'];
+  assert.deepEqual(failed_tests(tests), ['play-arrows', 'play-bake-all']);
+  assert.deepEqual(failed_tests(tests.slice(0, 1)), []);
+});
 
 const text = 'const a = 1;\n// a comment\n\nfunction f() {\n  return a;\n}\n';
 

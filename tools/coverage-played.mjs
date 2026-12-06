@@ -56,6 +56,11 @@ export function code_lines(text, ran) {
 
 // { layers: { layer: { covered, total, percent } }, missed: { path: [line numbers no played test reached] } }
 // over every source file of src/.
+// The names of the tests whose line (as parity/run-played.mjs prints it: "PASS name (exit 0): ..." or "FAIL name ...") says FAIL.
+export function failed_tests(tests) {
+  return tests.filter((line) => line.startsWith('FAIL ')).map((line) => line.split(' ')[1].replace(/:$/, ''));
+}
+
 export function played_lines(dir) {
   const ran = ran_by_file(dir);
   const layers = {};

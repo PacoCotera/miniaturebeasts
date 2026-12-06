@@ -2,8 +2,9 @@
 // browser's JS coverage on, and writes THE PLAYED RESULT that the gate row tools/check-coverage.mjs reads for main and
 // platform, the browser glue that node's unit run cannot reach (the standard's row 13).
 // It takes about 8 minutes, so it is a lane of its own beside the nightly unit coverage, not a row of the gate.
-// A test that fails still counts what it ran: the result lists each test's PASS or FAIL, and the run only stops when no
-// coverage was written at all.
+// A test that fails still counts what it ran: the result lists each test's PASS or FAIL and is written whole, and the
+// exit code is 1 when any test failed (named on stderr) or when no coverage was written at all; the nightly line's
+// watchdog reads that code.
 // usage: node tools/check-coverage-played.mjs                  run the tests, write the result
 //        node tools/check-coverage-played.mjs --from <folder>  read the V8 dumps already in the folder, run nothing
 // Needs PW_DIR (the folder with node_modules/playwright), the reference tree and the Station stage the played tests need
@@ -13,7 +14,7 @@ import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { RESULT_DIR, played_missed_path, played_result_path } from './coverage-result.mjs';
-import { played_lines } from './coverage-played.mjs';
+import { failed_tests, played_lines } from './coverage-played.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
 const from = process.argv[2] === '--from' ? process.argv[3] : undefined;
@@ -48,3 +49,8 @@ for (const [layer, got] of Object.entries(result.layers)) {
 }
 console.log('check-coverage-played: result written to ' + played_result_path(root));
 console.log('check-coverage-played: lines no played path reaches: ' + played_missed_path(root));
+const failed = failed_tests(tests);
+if (failed.length > 0) {
+  console.error('check-coverage-played: played tests failed: ' + failed.join(', '));
+  process.exitCode = 1;
+}
