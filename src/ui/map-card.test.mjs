@@ -8,7 +8,8 @@ import { mapfile_new, mapfile_load } from '../store/mapfile.mjs';
 import { MAPFILE_CELLS, MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
 import { MAPCARD_LINES } from '../data/map.mjs';
 import {
-  game_new, game_set_entered, game_cell_lift, game_tracks_put, game_kinds_put, game_fruit_known_put, game_trod_put, game_set_cell, game_set_target_who,
+  game_new, game_set_entered, game_cell_lift, game_tracks_put, game_kinds_put, game_fruit_known_put, game_trod_put, game_set_cell,
+  game_set_target_who,
 } from '../state/game.mjs';
 import { her_seen_put, her_keep_put, her_keep_place } from '../state/her.mjs';
 import { HINT_GROVE, HINT_REED, HINT_SHORE } from '../data/diet.mjs';
@@ -191,7 +192,7 @@ test('names that run past the line\'s room are cut at the last that fits and end
   assert.equal(type_w(type_clean(next), 0) > MSG_ROOM, true, 'one name more would not fit');
 });
 
-test('a place with more than three lines: the card shows the first three, the place\'s own, who is here and the pod before who keeps here', () => {
+test('a place with more than three lines: the card shows the first three, the pod and fruit before who keeps here', () => {
   const game = game_new_on(3);
   game_set_entered(game, FLAG);
   game_kinds_put(game, FLAG, 1);

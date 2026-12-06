@@ -1,7 +1,7 @@
 // The card under the menu's map (docs/map.md): what he knows of the place under the cursor, in the editor's words (data/map-words.mjs), one
-// line each, in this order: the place, the way to it when it is the target, a landmark, who was seen, a pod, fruit, the Loikas that keep there,
-// the kinds seen, tracks, the gates, the trail. It asks only what the marks ask (state/map-known.mjs), so a card and a mark cannot disagree. Pure: the game and the page's files
-// in, an array of lines out; the box that says them is ui/screen.mjs's.
+// line each, in this order: the place, the way to it when it is the target, a landmark, who was seen, a pod, fruit, the Loikas that keep
+// there, the kinds seen, tracks, the gates, the trail. It asks only what the marks ask (state/map-known.mjs), so a card and a mark cannot
+// disagree. Pure: the game and the page's files in, an array of lines out; the box that says them is ui/screen.mjs's.
 // Not said, for want of what the game keeps: a creature seen by kind (a sighting is kept for a Loika by her id only), so no "{Kind} · seen"
 // and no "Creature · seen" line.
 import {
@@ -92,8 +92,8 @@ function pod_line(game, cell) {
   return '';
 }
 
-// A line of names after `words`, joined with ', ': the whole of them when it fits its room, else cut at the last name that does and ended with
-// the count left out, "Kinds seen · Tuikis, Hiljan +3". '' for no names. One name that alone overruns its room still stands.
+// A line of names after `words`, joined with ', ': the whole of them when it fits its room, else cut at the last name that does and
+// ended with the count left out, "Kinds seen · Tuikis, Hiljan +3". '' for no names. One name that alone overruns its room still stands.
 function names_line(words, names) {
   if (names.length === 0) return '';
   for (let shown = names.length; shown > 1; shown--) {
