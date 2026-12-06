@@ -1,5 +1,5 @@
 {
- "total": 2250798,
+ "total": 2250900,
  "rows": {
   "a place's facts x 321": 584220,
   "the cover picture": 240424,
@@ -14,7 +14,7 @@
   "a level x 3": 32499,
   "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600
  },
- "internal": 171822,
+ "internal": 171924,
  "raises": [
   {
    "before": 2496710,
@@ -330,6 +330,16 @@
    ],
    "why": "rewrite-turn-stream-2: one byte a map cell for the trail he walked (320 bytes, weather.trail: bit 1 this expedition's, bit 2 kept by an earlier end of the day), which the turn's arrivals keep away from; the arrivals' own scratch is made for the night and let go",
    "commit": "ce61b684"
+  },
+  {
+   "before": 2250798,
+   "after": 2250900,
+   "rows": [
+    "the total: 2250798 -> 2250900",
+    "the internal rows: 171822 -> 171924"
+   ],
+   "why": "rewrite-species9-words-1: the wait's snapshot of the creatures in sight (wait-creatures: id, x, y, kind, state, calm of up to 16 creatures, 112 bytes) replaces wait.mjs's own (id, x, y, 64 bytes); its groups (48 bytes) and parts (4 bytes) say what they did: +102 bytes",
+   "commit": "0e157a4a"
   }
  ]
 }
