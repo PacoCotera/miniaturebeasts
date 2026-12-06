@@ -16,7 +16,7 @@ import {
   game_step_to, game_trod_put, game_set_facing, game_set_why, game_count_press, game_events_clear, game_emit, game_msg_clear, game_set_msg,
   game_here,
 } from '../state/game.mjs';
-import { COST_STEP, PART_MORNING } from '../data/day.mjs';
+import { COST_STEP, PART_MORNING, PART_NIGHT } from '../data/day.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { day_part } from '../state/night.mjs';
 import { level_feat_at, level_walks, level_kind } from '../state/level.mjs';
@@ -59,9 +59,11 @@ function ground_message(lv, tile) {
   return kind === T_ROCK && lv.grid.press[tile] === PRESS_STONE && !lv.grid.steep[tile] ? MSG_BLOCK_STONE : MSG_BLOCK_ROCK;
 }
 
-// The Loika asleep in the pod in `front`, while her pod stays shut (before morning, rules/night.mjs night_wake); else NO_LOIKA.
+// The Loika asleep in the pod in `front`, while her pod stays shut (the night and the dawn after it, till the start of morning:
+// rules/night.mjs night_wake); else NO_LOIKA.
 function pod_shut_id(game) {
-  return day_part(game.spent) < PART_MORNING ? game_here(game).pod.loika[front.slot] : NO_LOIKA;
+  const part = day_part(game.spent);
+  return part === PART_NIGHT || part < PART_MORNING ? game_here(game).pod.loika[front.slot] : NO_LOIKA;
 }
 
 // The words for a refused step onto (tx, ty), the reference's patchStepRun and blockWords: a thing under the veil is not named; a bush is

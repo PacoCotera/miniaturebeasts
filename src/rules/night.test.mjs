@@ -391,14 +391,25 @@ test('a Loika at her bed when the night comes closes where she stands, as before
   assert.deepEqual([pl.pod.x[0], pl.pod.y[0]], bed);
 });
 
-test('a step into her pod says her pod stays shut before morning, and the pod\'s plain line after', () => {
+test('a step into her pod says her pod stays shut, in the dawn and the night', () => {
   const { g, lv } = world();
   game_set_pos(g, 5, 5);
   game_set_facing(g, DIR_RIGHT);
   podw_put_her(game_here(g).pod, 6, 5, { ground: 0, how: HOW_NIGHT, loika: 8, bx: 6, by: 5 });
   game_seen_lift(g, 6, 5);
   press_action(g, lv, ACT_RIGHT);
-  assert.deepEqual([g.msg_kind, g.msg_a], [MSG_POD_SHUT, 8]);
+  assert.deepEqual([g.msg_kind, g.msg_a], [MSG_POD_SHUT, 8]);   // the dawn
+  game_light_spend(g, PART_FROM[PART_NIGHT]);
+  press_action(g, lv, ACT_RIGHT);
+  assert.deepEqual([g.msg_kind, g.msg_a], [MSG_POD_SHUT, 8]);   // the night
+});
+
+test('a step into a pod of hers in the day says the pod\'s plain line', () => {
+  const { g, lv } = world();
+  game_set_pos(g, 5, 5);
+  game_set_facing(g, DIR_RIGHT);
+  podw_put_her(game_here(g).pod, 6, 5, { ground: 0, how: HOW_NIGHT, loika: 8, bx: 6, by: 5 });
+  game_seen_lift(g, 6, 5);
   game_light_spend(g, PART_FROM[PART_MORNING]);
   press_action(g, lv, ACT_RIGHT);
   assert.equal(g.msg_kind, MSG_BLOCK_POD);
