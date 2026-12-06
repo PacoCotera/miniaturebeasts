@@ -1,5 +1,5 @@
 {
- "total": 2257027,
+ "total": 2258051,
  "rows": {
   "a place's facts x 321": 584220,
   "the cover picture": 240424,
@@ -10,11 +10,11 @@
   "render/decals-small.mjs Uint8Array(FULL_MAX)": 131072,
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 50870,
+  "the game record, without its places": 51894,
   "a level x 3": 32499,
   "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600
  },
- "internal": 178051,
+ "internal": 179075,
  "raises": [
   {
    "before": 2496710,
@@ -447,6 +447,17 @@
    ],
    "why": "her bed seen (format 39): bed_seen, one byte for each of the 320 Loika ids of the realm (ID_MAX), in the game record's her state: the reference's pages[id].bed, which her page keeps as its 'her bed' row (rewrite-finish-resid-1)",
    "commit": "11440ed6"
+  },
+  {
+   "before": 2257027,
+   "after": 2258051,
+   "rows": [
+    "the total: 2257027 -> 2258051",
+    "the internal rows: 178051 -> 179075",
+    "the game record, without its places: 50870 -> 51894"
+   ],
+   "why": "128 x 8 B far strike draws (cell, born, draw per place not held), rewrite-bare-bit-1, save format 40; the bare bit itself is baked flash data, not RAM",
+   "commit": "abea888a"
   }
  ]
 }
