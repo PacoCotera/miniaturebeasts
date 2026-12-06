@@ -16,6 +16,7 @@ import { options_open, options_is_open } from './platform/options-panel.mjs';
 import { notes_open } from './platform/notes-panel.mjs';
 import { sheet_open, sheet_set } from './platform/dock-sheet.mjs';
 import { stamp_show } from './platform/build-stamp.mjs';
+import { tab_kept, tab_keep } from './platform/tab-kept.mjs';
 import { frame_present, frame_open, frame_key, frame_focus_set, frame_on_storage } from './platform/station-frame.mjs';
 import { station_keys_style, companion_keys_dress, station_keys_dress } from './platform/station-keys.mjs';
 import { fit_open, frame_fit } from './platform/frame-fit.mjs';
@@ -44,6 +45,7 @@ export function page_sync() {
 // The device in view: the keyboard goes to it.
 function tab_set(name) {
   bar_tab_set(name);
+  tab_keep(name);
   if (name === 'station') page.woke = 0;
   frame_focus_set(name === 'station' ? 1 : 0);
 }
@@ -97,6 +99,7 @@ export async function page_boot(play, on_key, on_changed, save_text) {
   stamp_show(platform_element('stamp'));
   dialogs_open(play, on_changed, save_text);
   await station_open();
+  if (tab_kept(page.present === 1) === 'station') tab_set('station');   // a reload opens on the tab last in view
   page_sync();
 }
 
