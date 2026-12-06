@@ -1,7 +1,8 @@
 {
- "total": 2270501,
+ "total": 2669013,
  "rows": {
   "a place's facts x 321": 594492,
+  "the peek's veil over nine places": 393120,
   "the cover picture": 240424,
   "the view picture": 239400,
   "render/scratch.mjs Uint8Array(VIEW_W * VIEW_H)": 239400,
@@ -11,10 +12,9 @@
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
   "the creatures' walking-distance fields, 40 at most": 53760,
   "the game record, without its places": 52582,
-  "a level x 3": 32499,
-  "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600
+  "a level x 3": 32499
  },
- "internal": 181253,
+ "internal": 180597,
  "raises": [
   {
    "before": 2496710,
@@ -480,6 +480,15 @@
    ],
    "why": "rewrite-beats-1: the saved action count of each Loika's next idle beat (cr_bt, a Uint16 for each of 16 creature slots of 321 places, +10272 bytes) and the run-time tracks of the beats (+688 bytes in the game record), as the brief names; save format 41",
    "commit": "bfa1b64ab"
+  },
+  {
+   "before": 2270501,
+   "after": 2669013,
+   "rows": [
+    "the total: 2270501 -> 2669013"
+   ],
+   "why": "rewrite-peek-edge-1 (the AD's PR 851 edge: the island's rim is the reference's own soft ragged mask): the peek's one veil mask over the nine places (24 x 3 by 28 x 3 tiles: far bits, eighths grid and three scratch grids, 393,120 B, in PSRAM like the walk's veil) and its far-bits array (6,048 B), back after the map's step 2 had removed them; the 672-byte tile-answer array is gone (internal -656)",
+   "commit": "567af7dc0"
   }
  ]
 }
