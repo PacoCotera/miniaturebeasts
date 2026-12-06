@@ -1,9 +1,10 @@
 // A place in his sight is alive while he walks: an idle wild creature that did not move may take one small step, at most one tile from the
 // tile it keeps, about one action in three, never toward him while he walks and never into the range he would hear it in (the reference's
-// stirStep, index.html f901589 :3401-3418). Not a habit, a tell or a beat; a wait leaves the creature as it was. Only a kind without a
-// routine stirs here (a Loika's own anchor is her routine's tile). Writes only through state/ (game_cr_stir, game_cr_slide).
-import { ST_IDLE, STIR_BELOW, STIR_OUTSIDE, TILE_KEY, NO_VISITOR } from '../data/creatures.mjs';
-import { GAIT_CREEP, GAIT_WALK } from '../data/ease.mjs';
+// stirStep, index.html f901589 :3404-3418). Not a habit, a tell or a beat; a wait leaves the creature as it was. A kind without a routine
+// keeps the tile it stood on (STIR_KEPT); a Loika keeps her routine's tile (or her bolt's), counts her wariness in the range, and holds
+// her tile once she has heard him or his stay counts. Writes only through state/ (game_cr_stir, game_cr_slide).
+import { ST_IDLE, STIR_BELOW, STIR_OUTSIDE, STIR_KEPT, TILE_KEY, NO_VISITOR } from '../data/creatures.mjs';
+import { GAIT_CREEP, GAIT_WALK, EASE_UP } from '../data/ease.mjs';
 import { WINDOW_X, WINDOW_Y } from '../data/night.mjs';
 import { game_here } from '../state/game.mjs';
 import { sight_d2 } from '../state/night.mjs';
@@ -11,13 +12,13 @@ import { level_sheltered } from '../state/level.mjs';
 import { game_cr_stir, game_cr_slide } from '../state/creature-turn.mjs';
 import { dice_draw_iiis, dice_pick_index } from './dice.mjs';
 import { cheb } from './cheb.mjs';
-import { ease_carry, ease_ear_new } from './ease.mjs';
+import { ease_carry, ease_ear_new, ease_ear_of } from './ease.mjs';
 import { DX, DY, cr_can_stand, cr_manhattan } from './cr-step.mjs';
 import { settle_begun } from './settle.mjs';
 
 // What the neighbours are judged by, made for each creature's step: the tile it keeps within one tile of, the range it would be heard in
 // (a tile it may not step into) and 1 while he walks.
-// The creature that hears his step; the reference counts no wary row for the stir (wary stays 0).
+// The creature that hears his step: a kind without a routine counts no wary row for the stir (wary stays 0), a Loika counts hers.
 const EAR = ease_ear_new();
 const JUDGE = { anchor: 0, hear: 0, walking: 0 };
 const OPT_X = new Int16Array(4);
@@ -33,15 +34,15 @@ function in_sight(game, x, y) {
   return limit === 0 || squared(x, y, game.x, game.y) <= limit ? 1 : 0;
 }
 
-// May creature i take the small step at all: it is idle and did not move in this action, no visitor is drawn to it, it is not settling,
-// he did not wait, it is in his view and in his sight.
-function may_stir(game, i, from, world) {
+// May creature i take the small step at all: it is idle, no visitor is drawn to it, it is not settling, he did not wait, it is in his view
+// and in his sight, and a Loika has not heard him (ears up or more) and his stay does not count against her.
+function may_stir(game, i, world) {
   const place = game_here(game);
   if (world.waiting === 1 || place.cr_hide[i] !== 0 || place.cr_st[i] !== ST_IDLE || place.cr_visit_id[i] !== NO_VISITOR) return 0;
   if (settle_begun(game, i) === 1) return 0;
-  if (place.cr_y[i] * TILE_KEY + place.cr_x[i] !== from) return 0;
   if (Math.abs(place.cr_x[i] - game.x) > WINDOW_X || Math.abs(place.cr_y[i] - game.y) > WINDOW_Y) return 0;
-  return in_sight(game, place.cr_x[i], place.cr_y[i]);
+  if (in_sight(game, place.cr_x[i], place.cr_y[i]) === 0) return 0;
+  return place.cr_ease[i] >= EASE_UP || place.cr_crowd[i] > 0 ? 0 : 1;
 }
 
 // The tile it keeps within one tile of: the one it kept, while it is still within one tile of it, else the tile it stands on now.
@@ -90,16 +91,18 @@ function options(game, level, i) {
   return count;
 }
 
-// Creature i's small step after its action, which began on tile `from` (y * TILE_KEY + x). `world`: what the action was (rules/notice.mjs).
-export function stir_step(game, level, i, from, world) {
-  if (may_stir(game, i, from, world) === 0) return;
+// Creature i's small step after an action that did not move it. `world`: what the action was (rules/notice.mjs). `anchor`: the tile (as
+// y * TILE_KEY + x) a Loika keeps within one tile of, her routine's or her bolt's; STIR_KEPT for a kind with no routine.
+export function stir_step(game, level, i, world, anchor) {
+  if (may_stir(game, i, world) === 0) return;
   const place = game_here(game);
   const gait = world.walking === 1 ? GAIT_WALK : GAIT_CREEP;
-  EAR.x = place.cr_x[i];
-  EAR.y = place.cr_y[i];
+  ease_ear_of(EAR, place, i);
+  if (anchor === STIR_KEPT) EAR.wary = 0;
   JUDGE.hear = ease_carry(EAR, game.x, game.y, gait) + STIR_OUTSIDE;
   if (squared(place.cr_x[i], place.cr_y[i], game.x, game.y) <= JUDGE.hear * JUDGE.hear) return;
-  JUDGE.anchor = anchor_of(game, i);
+  JUDGE.anchor = anchor === STIR_KEPT ? anchor_of(game, i) : anchor;
+  if (cr_manhattan(JUDGE.anchor % TILE_KEY, (JUDGE.anchor / TILE_KEY) | 0, place.cr_x[i], place.cr_y[i]) > 1) return;
   JUDGE.walking = world.moved;
   if (dice_draw_iiis(level.cw.seed, place.cr_id[i], game.acts, 'stir') >= STIR_BELOW) return;
   const count = options(game, level, i);

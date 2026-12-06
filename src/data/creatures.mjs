@@ -197,6 +197,7 @@ export const SHED_BOND_BELOW = 2147483648;
 // that fails it, ceil(1/3 * 2^32); it holds still within this many tiles beyond the carry of his step.
 export const STIR_BELOW = 1431655766;
 export const STIR_OUTSIDE = 3;
+export const STIR_KEPT = -1;   // the stir's anchor of a kind with no routine: the tile it stood on, not a routine's
 
 // The entries of the creature pack (baked/pack/creature.pack), for the kinds of the home region (data/species.mjs REGION_KINDS_HOME): the
 // rows table (CREATURE_ROW_N numbers a kind), the frames (Loika idle and step, Tuikis idle and step, Untuva idle), the minis (one a kind),

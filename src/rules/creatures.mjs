@@ -10,7 +10,7 @@
 // (rules/shelter.mjs); a bolted Loika walks to her next haunt (rules/bolt.mjs). Not here, later steps': the dive, the other moments, her
 // calm and shake habits, and the night's turn (her bed, the pod).
 import {
-  SLOT_N, TILE_KEY, FIELD_CACHE_MAX, HELD_GREEDY, BED_LIGHT, GO_BOLT, ST_IDLE, ST_ALERT, ST_WATCH,
+  SLOT_N, TILE_KEY, FIELD_CACHE_MAX, HELD_GREEDY, BED_LIGHT, GO_BOLT, STIR_KEPT, ST_IDLE, ST_ALERT, ST_WATCH,
   RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT,
 } from '../data/creatures.mjs';
 import { DAY_LIGHT, PART_LEN, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, DAY_PART_N } from '../data/day.mjs';
@@ -283,12 +283,26 @@ function creature_act(game, level, i, rt, step) {
   creature_idle(game, level, i, rt, step);
 }
 
-// The creature's turn, and then, for a kind that keeps no routine, the small step it may take if it did not move.
+// The tile a Loika's small step keeps within one tile of (the reference's stirStep :3408): the stand of her bolt's haunt while she is
+// bolted, else the haunt her routine keeps at this part of day, made afresh (-1 for none).
+function stir_anchor(game, level, i, rt) {
+  const place = game_here(game);
+  return place.cr_gone[i] !== 0 ? place.cr_go_tile[i] : routine_spot(game, level, level.cw, i, rt);
+}
+
+// The creature's turn, and then the small step it may take if it did not move: a kind that keeps no routine keeps the tile it stood on,
+// a Loika her routine's.
 function creature_turn(game, level, i, rt, step) {
   const place = game_here(game);
   const from = place.cr_y[i] * TILE_KEY + place.cr_x[i];
   creature_act(game, level, i, rt, step);
-  if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) === 0) stir_step(game, level, i, from, WORLD);
+  if (place.cr_y[i] * TILE_KEY + place.cr_x[i] !== from) return;
+  if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) === 0) {
+    stir_step(game, level, i, WORLD, STIR_KEPT);
+    return;
+  }
+  const anchor = stir_anchor(game, level, i, rt);
+  if (anchor >= 0) stir_step(game, level, i, WORLD, anchor);
 }
 
 // Every action that spends light moves the world a turn: each creature takes its step. Called after the clock has moved. `turned` is 1 when
