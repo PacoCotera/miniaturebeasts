@@ -415,7 +415,7 @@ function crowns_draw(port, world, set, sc) {
 function takes_draw(port, art, sc) {
   const take = sc.st.take;
   for (let i = 0; i < take.count; i++) {
-    if (find_seen(sc, sc.lv.feat_x[take.slot[i]] + APRON, sc.lv.feat_y[take.slot[i]] + APRON) === 1) take_draw(port, art, sc, i);
+    if (find_seen(sc, take.x[i] + APRON, take.y[i] + APRON) === 1) take_draw(port, art, sc, i);
   }
 }
 

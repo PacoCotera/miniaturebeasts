@@ -36,7 +36,7 @@ function way_to(game, x, y) {
 }
 
 // Whether the item at (x, y) counts: its tile is lifted and ground to reach it lies beside it (the reference's `see`).
-function left_sees(game, lv, x, y) {
+export function left_sees(game, lv, x, y) {
   return seen_is_seen(game, lv, x, y) && finds_reachable_near(lv, x, y);
 }
 

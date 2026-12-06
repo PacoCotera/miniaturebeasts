@@ -76,10 +76,10 @@ function glint_draw(port, art, sc, tile) {
   glint_blit(port, pic, at.x, at.y, bright ? null : sc.glint_dim);
 }
 
-// The marks of the piece `i` of sc.st.take, whose tile the caller has found in sight (the lamp, the fog and the veil have their say there).
+// The marks of the thing `i` of sc.st.take, whose tile the caller has found in sight (the lamp, the fog and the veil have their say there).
 export function take_draw(port, art, sc, i) {
   const take = sc.st.take;
-  const tile = { x: sc.lv.feat_x[take.slot[i]], y: sc.lv.feat_y[take.slot[i]], mark: (take.bits[i] & TAKE_GLINT_MARK) !== 0 ? 1 : 0 };
+  const tile = { x: take.x[i], y: take.y[i], mark: (take.bits[i] & TAKE_GLINT_MARK) !== 0 ? 1 : 0 };
   if ((take.bits[i] & TAKE_BOLT) !== 0 && sc.wart !== null && sc.wart !== undefined) bolt_draw(port, sc, tile);
   if ((take.bits[i] & ~TAKE_BOLT) !== 0 && sc.glint !== null && sc.glint !== undefined) glint_draw(port, art, sc, tile);
 }

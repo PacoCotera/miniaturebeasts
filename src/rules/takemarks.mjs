@@ -3,18 +3,29 @@
 // and each full cup that is in sight and can be reached. A cave's pieces carry none. Reads the game; the record is the caller's, filled
 // again for each picture's status (render/takemarks.mjs draws from it).
 import { FEAT_MAX } from '../data/walk.mjs';
-import { GROUND_CAVE } from '../data/hold.mjs';
-import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
+import { GROUND_CAVE, FEAT_SLAB, WORLD_POD_MAX } from '../data/hold.mjs';
+import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { TAKE_BOLT, TAKE_GLINT, TAKE_GLINT_MARK } from '../data/look.mjs';
 import { game_here } from '../state/game.mjs';
 import { stone_charge, stone_warm, cup_full } from '../state/pieces.mjs';
 import { seen_is_seen } from './seen.mjs';
 import { finds_reachable_near } from './finds.mjs';
 import { marks_check_a } from './marks.mjs';
+import { left_sees } from './left.mjs';
 
-// One entry for each piece of the level's list that carries a mark: its place in the list, and the marks it carries (TAKE_ bits).
+// One entry for each thing that carries a mark: the tile it stands on, and the marks it carries (TAKE_ bits). The pieces of the level's
+// list come first, then the pods and the tufts lying in the place.
 export function takemarks_new() {
-  return { count: 0, slot: new Uint8Array(FEAT_MAX), bits: new Uint8Array(FEAT_MAX) };
+  const room = FEAT_MAX + WORLD_POD_MAX + PIECE_TUFT_MAX;
+  return { count: 0, x: new Uint8Array(room), y: new Uint8Array(room), bits: new Uint8Array(room) };
+}
+
+// Adds the thing at tile (x, y) with its marks.
+function take_add(out, x, y, bits) {
+  out.x[out.count] = x;
+  out.y[out.count] = y;
+  out.bits[out.count] = bits;
+  out.count += 1;
 }
 
 // Something on the stone at `feature` to take: a storm charge, or warmth this turn.
@@ -40,6 +51,24 @@ function piece_bits(game, lv, feature, explored) {
   return explored === 1 && reach && cup_full(lv, game_here(game).piece, feature) ? TAKE_GLINT : 0;
 }
 
+// The glint on what a slab left on its tile, once the place is explored (the reference's `slab` find).
+function slab_glint(out, game, lv, feature) {
+  if (game_here(game).slab.left[feature] > 0 && left_sees(game, lv, lv.feat_x[feature], lv.feat_y[feature])) {
+    take_add(out, lv.feat_x[feature], lv.feat_y[feature], TAKE_GLINT);
+  }
+}
+
+// The glints on the pods and the tufts lying in sight, once the place is explored (the reference's `pod` and `tuft` finds).
+function lying_glints(out, game, lv) {
+  const here = game_here(game);
+  for (let i = 0; i < here.pod.count; i++) {
+    if (here.pod.hid[i] === 0 && left_sees(game, lv, here.pod.x[i], here.pod.y[i])) take_add(out, here.pod.x[i], here.pod.y[i], TAKE_GLINT);
+  }
+  for (let i = 0; i < here.piece.tuft_n; i++) {
+    if (left_sees(game, lv, here.piece.tuft_x[i], here.piece.tuft_y[i])) take_add(out, here.piece.tuft_x[i], here.piece.tuft_y[i], TAKE_GLINT);
+  }
+}
+
 // out: the record of takemarks_new, filled again for the place in play.
 export function takemarks_fill(out, game, lv) {
   out.count = 0;
@@ -47,11 +76,10 @@ export function takemarks_fill(out, game, lv) {
   const explored = game_here(game).walked;
   for (let feature = 0; feature < lv.feat_n; feature++) {
     const kind = lv.feat_kind[feature];
+    if (kind === FEAT_SLAB && explored === 1) slab_glint(out, game, lv, feature);
     if (kind !== FEAT_STONE && kind !== FEAT_CUP && kind !== FEAT_MARK) continue;
     const bits = seen_is_seen(game, lv, lv.feat_x[feature], lv.feat_y[feature]) === 1 ? piece_bits(game, lv, feature, explored) : 0;
-    if (bits === 0) continue;
-    out.slot[out.count] = feature;
-    out.bits[out.count] = bits;
-    out.count += 1;
+    if (bits !== 0) take_add(out, lv.feat_x[feature], lv.feat_y[feature], bits);
   }
+  if (explored === 1) lying_glints(out, game, lv);
 }
