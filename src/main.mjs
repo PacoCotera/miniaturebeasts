@@ -60,7 +60,7 @@ import {
 } from './main-boot.mjs';
 import { faces_build, faces_show } from './main-faces.mjs';
 import {
-  fxs, fx_build, fx_before_press, fx_press, fx_before_draw, fx_over, fx_screen, fx_frame, fx_tally, fx_veil, fx_keys_wait, fx_map_bump,
+  fxs, fx_build, fx_before_press, fx_press, fx_before_draw, fx_over, fx_screen, fx_frame, fx_tally, fx_veil, fx_keys_wait, fx_map_bump, fx_map_weather,
 } from './main-fx.mjs';
 import { corner_build, corner_paint } from './main-corner.mjs';
 import { screen_press, PRESS_NEW_WORLD } from './main-keys.mjs';
@@ -130,12 +130,18 @@ function peek_redraw() {
   screen_peek(status);
 }
 
+// Is the map what the view shows: the start map or the reach view before a place, or the menu's Map over a place.
+function map_shown() {
+  return play.game.phase !== PHASE_PLACE || screen_up() === SCREEN_MAP ? 1 : 0;
+}
+
 // The walk or the map in the view, with the screen's words. The map is the start map and the reach view before a place, and
 // the menu's Map over a place.
 function world_redraw() {
   const over = screen_up();
   goal_fill_name(status, loaded, play.game);
-  if (play.game.phase !== PHASE_PLACE || over === SCREEN_MAP) {
+  if (map_shown() === 1) {
+    fx_map_weather(loaded.mapweather, platform_now(), 1 - platform_reduced_motion());
     map_draw(view.pixels, loaded, play.game, map_ask(play.game, fx_map_bump(platform_now())));
   } else place_redraw();
   screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]], pawn_foot(play), over === SCREEN_MENU || over === SCREEN_MAP ? 0 : 1);
@@ -466,7 +472,7 @@ function game_frame(now) {
   fx_tally(play.game, now, motion, cargo_is_end());
   const tally = cargo_is_end() === 1 && end_tally_running(now) === 1;
   const swept = wipe_frame(now);
-  const moved = tally ? 0 : fx_frame(play.game, now, motion, fx_world());
+  const moved = tally ? 0 : fx_frame(play.game, now, motion, fx_world(), map_shown());
   if (tally || moved === 1 || swept === 1) view_redraw();
   pan_frame(now);
   cond_line_blink(now, motion);

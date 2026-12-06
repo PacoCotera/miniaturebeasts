@@ -15,7 +15,7 @@ import { VIEW_W, VIEW_H, BAYER4, PAWN_SIZE } from '../data/walk.mjs';
 import { PHASE_MAP, PHASE_START } from '../data/expedition.mjs';
 import { SCOPE_MAP, SCOPE_PLACE } from '../data/strike.mjs';
 import {
-  MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAPPIECE_ARROW_E_20, MAPPIECE_ARROW_W_20, MAPSTORM_AIM_LEVEL, MAPSTORM_YELLOW,
+  MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAPPIECE_ARROW_E_20, MAPPIECE_ARROW_W_20, MAPSTORM_AIM_LEVEL, MAPSTORM_YELLOW, MAPRAIN_ICE,
 } from '../data/map.mjs';
 
 const INK = 1, NIGHT = 2, ORANGE = 3, CREAM = 4, AMBER = 5;
@@ -197,4 +197,24 @@ test('the start map draws the would-be band: its two edges and its bolt, no dark
   assert.ok(!view.includes(ARROW_E) && !view.includes(ARROW_W), 'no heading');
   const under = pixels_of({ x: west + 2, y: 20, w: 30, h: 40 }, none);
   for (const [x, y] of under) assert.equal(at(view, x, y), at(plain, x, y), `no dark at ${x}, ${y}`);
+});
+
+test('the game\'s own band rains ice streaks inside its columns at the whole land and the place\'s piece at the reach; a would-be band does not', () => {
+  const RAIN = 91;
+  loaded.mapweather.rain = { width: 4, height: 11, pixels: new Uint8Array(44).fill(RAIN) };
+  const g = game_at(FLAG);
+  const whole = draw(g, MAP_SIZE_WHOLE, { on: 1, west: 4, dir: 1, heading: 1 });
+  const west = 33 + 4 * 24;
+  const east = 33 + 7 * 24 - 1;
+  let ice = 0;
+  for (let y = 0; y < VIEW_H; y++) {
+    for (let x = 0; x < VIEW_W; x++) {
+      if (at(whole, x, y) !== MAPRAIN_ICE) continue;
+      ice += 1;
+      assert.ok(x > west && x < east, `streak at ${x} lies in the band`);
+    }
+  }
+  assert.ok(ice > 0, 'rain falls');
+  assert.ok(draw(g, MAP_SIZE_REACH, { on: 1, west: 7, dir: 1, heading: 1 }).includes(RAIN), 'the reach rains the place\'s piece');
+  assert.ok(!draw(g, MAP_SIZE_WHOLE, { on: 1, west: 4, dir: 1, heading: 0 }).includes(MAPRAIN_ICE), 'a would-be band has no rain');
 });

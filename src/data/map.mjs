@@ -178,6 +178,21 @@ export const MAPSTORM_BOLT_TOP = 4;          // the bolt's top is this many pixe
 export const MAPSTORM_AIM_LEVEL = 6;         // the steps of the 4 x 4 ordered grid under this are dots: the reference's 6 of 16
 export const MAPSTORM_YELLOW = 42;           // the palette's yellow: the bolt's, and the aimed cell's dots
 
+// The rain in the band on the map (render/maprain.mjs, the reference's :5445-5446 and the place's :5842): at the whole land the map's own
+// 1 x 3 streak of ice, one for each MAPRAIN_STREAK_AREA pixels of the band on the land in view and falling MAPRAIN_STREAK_SPEED pixels a
+// second; at the reach the place's 4 x 11 piece, one for each MAPRAIN_PIECE_AREA, each falling at its own speed (base + a share of the
+// spread, the place's 300 + hash % 160). The hash seeds are the reference's (5 for the map's, 7 for the place's).
+export const MAPRAIN_ICE = 24;               // the palette's ice
+export const MAPRAIN_STREAK_H = 3;
+export const MAPRAIN_STREAK_AREA = 882;
+export const MAPRAIN_STREAK_SPEED = 140;
+export const MAPRAIN_STREAK_SEED = 5;
+export const MAPRAIN_PIECE_AREA = 2127;
+export const MAPRAIN_PIECE_SPEED = 300;
+export const MAPRAIN_PIECE_SPREAD = 160;
+export const MAPRAIN_PIECE_SEED = 7;
+export const MAPRAIN_PIECE_SCALE = 2;        // the piece is drawn at the window's scales from this up: a place of the whole land is too low for it
+
 // The fog bank on the map (render/mapfog.mjs, the reference's :5462-5464): each place whose middle lies within MAPFOG_OUT of the bank's
 // centre (1.25 of its radius, in places) takes the fog colour on the 4 x 4 ordered grid, at the core's level inside MAPFOG_CORE and at the
 // rim's outside it (the reference's d < 0.6 of 1.25 radii).

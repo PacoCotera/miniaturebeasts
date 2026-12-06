@@ -192,7 +192,7 @@ LOAD_TABLE[LOAD_PART_FX_ART] = {   // the find glint and the supplies' icons
 LOAD_TABLE[LOAD_PART_WEATHER_ART] = {   // the rain, the bolt, the fog's mark and the puffs
   files: [pack_file(PACK_WEATHER)],
   parse: (chunks) => weatherart_load(chunks[0]),
-  take: (made, loaded, scene) => { scene.wart = made; loaded.mapweather.bolt = made.bolt_yellow; },
+  take: (made, loaded, scene) => { scene.wart = made; loaded.mapweather.bolt = made.bolt_yellow; loaded.mapweather.rain = made.rain; },
 };
 LOAD_TABLE[LOAD_PART_MAP_ART] = {   // the flag on the map
   files: [pack_file(PACK_MAPMARKS)],

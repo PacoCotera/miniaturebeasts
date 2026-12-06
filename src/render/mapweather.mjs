@@ -15,15 +15,18 @@ import { strike_ms_cell, strike_stray_map_cell } from '../state/strike.mjs';
 import { blit_raw } from './blit.mjs';
 import { dash_line } from './mapdash.mjs';
 import { mark_blit } from './mapmarks.mjs';
+import { maprain_draw } from './maprain.mjs';
 
 const EDGE_DASH = { on: MAPSTORM_DASH_ON, off: MAPSTORM_DASH_OFF };
 const land = { x: 0, y: 0, w: 0, h: 0 };   // the land in view, found once a draw (land_rect)
+const rain_box = { x: 0, y: 0, w: 0, h: 0 };   // the band's part of it, where the rain falls
 
 // The record the layer is drawn from, made once: storm (the light's 256 table that shades a pixel under the band) and bolt (the weather
 // art's yellow bolt, 0 where clear), both bound once after the files are loaded (main-load.mjs); band: { on, west, dir, heading } as the
-// reads say, filled before each draw.
+// reads say, filled before each draw; rain: the weather art's rain piece; now and motion: the page's clock for what falls and what flashes,
+// and strike_cell and strike_age: the strike landing on the map, its cell and its age in ms (-1 for none), all filled by main-fx.mjs.
 export function mapweather_new() {
-  return { storm: null, bolt: null, band: { on: 0, west: 0, dir: 0, heading: 0 } };
+  return { storm: null, bolt: null, rain: null, now: 0, motion: 0, strike_cell: -1, strike_age: -1, band: { on: 0, west: 0, dir: 0, heading: 0 } };
 }
 
 // The part of the window that is land and in the view, in `out`: the rectangle the edges and the bolt are drawn in (a window past the
@@ -114,7 +117,17 @@ function bolt_draw(view, bolt, west, east) {
   if (middle >= land.x && middle < land.x + land.w) blit_raw(view, left, land.y + MAPSTORM_BOLT_TOP, bolt, null);
 }
 
-// Over the marks: the band's two edges at its own x and x + BAND_W (rounded to a pixel once; the east one on the pixel before the
+// The rain in the part of the band that lies on the land in view, for the game's own band only (the start map's would-be band has none).
+function rain_over(view, layer, win, west, east) {
+  if (layer.band.heading !== 1) return;
+  rain_box.x = Math.max(west, land.x);
+  rain_box.y = land.y;
+  rain_box.w = Math.min(east + 1, land.x + land.w) - rain_box.x;
+  rain_box.h = land.h;
+  maprain_draw(view, layer, win, rain_box);
+}
+
+// Over the marks: the rain, then the band's two edges at its own x and x + BAND_W (rounded to a pixel once; the east one on the pixel before the
 // next column), 1 px dashed from the top to the bottom of the land in view, each where it lies inside the land; the bolt; the
 // heading when the record says so.
 export function mapweather_over(view, loaded, win) {
@@ -125,6 +138,7 @@ export function mapweather_over(view, loaded, win) {
   const width = MAPFILE_TILES_W * win.scale;
   const west = Math.round(win.x + (band.west - win.col) * width);
   const east = Math.round(win.x + (band.west + BAND_W - win.col) * width) - 1;
+  rain_over(view, layer, win, west, east);
   for (const x of [west, east]) {
     if (x >= land.x && x < land.x + land.w) dash_line(view, { x, y: land.y, len: land.h, vertical: 1 }, EDGE_DASH, loaded.realm.col_cream);
   }

@@ -131,6 +131,12 @@ function beat_key(game, now, motion) {
   return wild_beat(game, now, motion) * 4 + strike_outline_beat(game.strike, game.cell, now, motion);
 }
 
+// The page's clock for what falls on the map (render/mapweather.mjs): handed to the layer's record before each draw of the map.
+export function fx_map_weather(layer, now, motion) {
+  layer.now = now;
+  layer.motion = motion;
+}
+
 // The pixels the pawn's jitter has moved him across on the reach view (render/fx.mjs fx_bump_dx), asked for each draw of the map.
 export function fx_map_bump(now) {
   return fx_bump_dx(fxs.fx, now);
@@ -145,15 +151,20 @@ function bump_turned(game, now) {
   return turned;
 }
 
-// Each frame: what has played out goes; the tally's sounds follow its count. Returns 1 when the view has to be drawn again
-// (something moves, or has just stopped).
-export function fx_frame(game, now, motion, world) {
+// 1 while the rain falls on a map in view: the band is on the map and the player has not asked for less motion. Every frame draws it again.
+function map_rain_falls(game, motion, map_up) {
+  return map_up === 1 && motion !== 0 && game.weather.band_on !== 0 ? 1 : 0;
+}
+
+// Each frame: what has played out goes; the tally's sounds follow its count. map_up: 1 when the map is what the view shows. Returns 1 when
+// the view has to be drawn again (something moves, or has just stopped).
+export function fx_frame(game, now, motion, world, map_up) {
   const fx = fxs.fx;
   const plate = fx.plate_at >= 0 ? 1 : 0;   // a blink that ends in this frame is drawn once more, off
   fx_expire(fx, now);
   const gone = world === 1 && fxs.was_live === 1 && fx_live(fx, now) === 0;
   let want = counters_busy(game.hold.mat, fx.pop_at, now);
-  want = Math.max(want, plate, bump_turned(game, now));
+  want = Math.max(want, plate, bump_turned(game, now), map_rain_falls(game, motion, map_up));
   if (world === 1) {
     const beat = beat_key(game, now, motion);
     if (fx_live(fx, now) === 1 || wild_sliding(fx, now) === 1 || pawn_sliding(fx.pl, now) === 1 || beat !== fxs.beat || gone) want = 1;
