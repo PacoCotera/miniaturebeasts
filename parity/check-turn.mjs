@@ -31,6 +31,7 @@ const NIGHTS = 3;
 const KEPT = 2;
 const TOLD_KINDS = [MSG_TURN_MOVED, MSG_TURN_STORM, MSG_TURN_YOUNG];
 const TOLD_WORDS = /moved|spread out|A storm charged|The storm reached|^Young .* appeared/;
+const TOLD_FRUIT = /^Fruit is back/;
 
 function labels_all() {
   return readdirSync(ROOT + '.scratch/parity12').filter((f) => /^(bug|loop|owner)-[0-9]+\.json$/.test(f)).map((f) => f.replace(/\.json$/, '')).sort();
@@ -105,7 +106,7 @@ function stones_wrong(g, w, ref, res) {
 // The lines of the herd, the storm and the young that night k told, against the reference's (its lines of other kinds are not compared).
 function told_wrong(g, news, want, k, res) {
   game_notes_reset(g);
-  news_notes(g, news, 0);
+  news_notes(g, news, want.some((line) => TOLD_FRUIT.test(line)) ? 1 : 0);   // the bushes the reference counted decide whether its fruit line took a place
   const got = [];
   for (let at = 0; at < g.note_n; at++) {
     if (TOLD_KINDS.includes(g.note_kind[at])) got.push(MSG_COMPOSE[g.note_kind[at]]({ ...status_new(), msg_a: g.note_a[at], msg_b: g.note_b[at] }));
