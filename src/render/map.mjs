@@ -222,6 +222,11 @@ function way_draw(view, art, ask) {
   if (ask.way_n > 0) corners_draw(view, art, ask.way[ask.way_n - 1]);
 }
 
+// Whether realm cell `cell` is the target's place: the signed corner marks frame it then, and the cursor's own frame would be a second one.
+function on_target(ask, cell) {
+  return ask.way_n > 0 && ask.way[ask.way_n - 1] === cell;
+}
+
 // The start map: the whole land scrolled to the cursor's place, the lights as amber corner marks round their places, the cursor's place in
 // an orange frame.
 function start_draw(view, loaded, game) {
@@ -252,8 +257,8 @@ export function map_draw(view, loaded, game, ask) {
   mapweather_under(view, loaded, game, win);
   mapmarks_draw(view, loaded, game, win, ask);
   mapweather_over(view, loaded, win);
-  way_draw(view, loaded.mapart, ask);
   reach_dash_draw(view, realm, game, ask.size);
-  if (ask.cursor >= 0) cursor_draw(view, realm, ask.cursor);
+  if (ask.cursor >= 0 && !on_target(ask, ask.cursor)) cursor_draw(view, realm, ask.cursor);
+  way_draw(view, loaded.mapart, ask);
   if (ask.size === MAP_SIZE_WHOLE) square_draw(view, realm, game); else pawn_draw(view, realm, game, loaded.art, ask.bump);
 }

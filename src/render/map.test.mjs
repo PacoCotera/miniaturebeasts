@@ -262,6 +262,31 @@ test('the way is the dot piece every 12 pixels with an arrow mid-stretch, and th
   assert.notEqual(view[top * VIEW_W + left + 30], CORNER, 'corner marks, not a frame');
 });
 
+test('the cursor on the target has no frame of its own, and the way is drawn above the cursor\'s frame elsewhere', () => {
+  const ARROW = 61, CORNER = 70;
+  const pixels = loaded.mapart.pixels.slice();
+  pixels[MAPPIECE_WAY_ARROW_20 + WAY_BEARING_E] = new Uint16Array(400).fill(ARROW);
+  for (let i = 0; i < 4; i++) pixels[MAPPIECE_CORNER_20 + i] = new Uint16Array(400).fill(CORNER + i);
+  const art = { ...loaded, mapart: { ...loaded.mapart, pixels } };
+  const g = game_at(2, FLAG - 1);
+  const way = Int16Array.of(FLAG, FLAG + 1);
+  const drawn = (cursor) => {
+    const view = new Uint8Array(VIEW_W * VIEW_H);
+    map_draw(view, art, g, { size: MAP_SIZE_REACH, cursor, bump: 0, layers: MAP_SHOW[0], way, way_n: 2 });
+    return view;
+  };
+  const top = REACH_Y - (MAPCARD_ROOM >> 1) + 2 * 84;   // the window stands above the card's room
+  const target = REACH_X + 3 * 72;
+  const onTarget = drawn(FLAG + 1);
+  assert.equal(onTarget[top * VIEW_W + target + 30], onTarget[top * VIEW_W + target + 31], 'no frame line between the corner marks');
+  assert.notEqual(onTarget[top * VIEW_W + target + 30], ORANGE, 'no orange rectangle on the target');
+  assert.equal(onTarget[top * VIEW_W + target], CORNER, 'the signed corner stays');
+  const onWay = drawn(FLAG);
+  const left = REACH_X + 2 * 72;
+  assert.equal(onWay[(top + 42) * VIEW_W + left + 72], ARROW, 'the arrow whole over the frame\'s right edge');
+  assert.equal(onWay[(top + 40) * VIEW_W + left], ORANGE, 'the cursor on a place that is not the target keeps its frame');
+});
+
 test('a stretch too short to hold an arrow has dots only (the whole land)', () => {
   const ARROW = 61;
   const pixels = loaded.mapart.pixels.slice();
