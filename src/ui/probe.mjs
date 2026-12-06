@@ -8,11 +8,13 @@ import { SCREEN_W, SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT } from '../data/codes.mjs';
 import { REACH_MAX } from '../data/expedition.mjs';
 import { POD_MAX } from '../data/hold.mjs';
+import { CREATURE_KINDS } from '../data/creatures.mjs';
 import { WORD_CLOSE } from '../data/end-words.mjs';
 import {
   GRID_X, GRID_Y, GRID_DOT, GRID_PITCH, DOT_HERE, DOT_EXPLORED, DOT_SHOWN, PLATE_X, PLATE_STEP, PLATE_Y, PLATE_W, PLATE_H, SLOT_X,
   SLOT_STEP, SLOT_Y, ENERGY_X, ENERGY_Y, ENERGY_N_X, ENERGY_N_Y,
   TILE_X0, TILE_Y0, TILE_PITCH, TILE_COLS, TILE_SHOWN, TILE_SIZE, PRICE_TIER2_ENERGY, PRICE_TIER2_DATA, GUIDE_SHOWN, GUIDE_STEP,
+  GUIDE_PIC_DX, GUIDE_PIC_DY,
   PROBE_BAR_RIGHT, GROUND_TILE, PRICE_X, PRICE_Y, PRICE_W, PRICE_H,
 } from '../data/probe.mjs';
 import { TILE_NAME, TILE_SHORT } from '../data/probe-tiles.mjs';
@@ -43,7 +45,7 @@ const ui = {
   dot_frame: [], dot_face: [], dot_notch: [],
   slot: [], slot_pod: [],
   tile: [], brackets: [],
-  guide_name: [],
+  guide_name: [], guide_pic: [],
 };
 
 function bg_set(obj, colour) {
@@ -146,7 +148,10 @@ function signs_make(root, art) {
   ui.sign_name = type_label_make(root, COL_BONE, TYPE_NORMAL);
   ui.guide = type_label_make(root, COL_MIST, TYPE_NORMAL);
   ui.guide_none = type_label_make(root, COL_STONE, TYPE_NORMAL);
-  for (let i = 0; i < GUIDE_SHOWN; i++) ui.guide_name.push(type_label_make(root, COL_BONE, TYPE_NORMAL));
+  for (let i = 0; i < GUIDE_SHOWN; i++) {
+    ui.guide_name.push(type_label_make(root, COL_BONE, TYPE_NORMAL));
+    ui.guide_pic.push(image_make(root, art.guide[0].dsc, 0, SCREEN_H));
+  }
 }
 
 export function probe_is_open() {
@@ -279,6 +284,11 @@ function guide_show(pr) {
   for (let i = 0; i < GUIDE_SHOWN; i++) {
     if (i < pr.known_n) put(ui.guide_name[i], WORD_SPECIES[pr.known[i]], 24 + i * GUIDE_STEP + 42, GUIDE_Y + 32);
     else put(ui.guide_name[i], '', 0, SCREEN_H);
+    // a kind the creature pack does not hold yet has no picture: the pack's kinds are the first numbers
+    if (i < pr.known_n && pr.known[i] < CREATURE_KINDS) {
+      lv.image_set_src(ui.guide_pic[i], ui.art.guide[pr.known[i]].dsc);
+      lv.obj_set_pos(ui.guide_pic[i], 24 + i * GUIDE_STEP + GUIDE_PIC_DX, GUIDE_Y + GUIDE_PIC_DY);
+    } else lv.obj_set_pos(ui.guide_pic[i], 0, SCREEN_H);
   }
 }
 

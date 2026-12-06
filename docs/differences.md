@@ -207,7 +207,9 @@ Built in rewrite-weather-strikes-2 (weather part 3, first half): the stray strik
 
 ## Step 4: the minis (12 x 12) are in the pack and nothing draws them
 
-`creature.pack` holds one mini a kind (`CREATURE_MINI_SIZE`, `CREATURE_ROW_MINI`); the reference draws them on the creature's card, in the bottom line and on the goal band's target chip. **The rewrite** draws none. **Waits on it:** the card, the bottom line's chip and the target line (the target line's entry above). **Built by:** the later jobs that build those; none is queued for this alone. **Measure:** their own stills; the pack's bytes are checked by the pack's row of `tools/check-all.sh`.
+`creature.pack` holds one mini a kind (`CREATURE_MINI_SIZE`, `CREATURE_ROW_MINI`); the reference draws them on the creature's card, in the bottom line and on the goal band's target chip. **The rewrite** draws none. **Waits on it:** the card, the bottom line's chip and the target line (the target line's entry above). **Built by:** the later jobs that build those; none is queued for this alone (rewrite-species8-draw-1 looked: the rewrite has none of the three surfaces, so there is nothing to draw a mini on). **Measure:** their own stills; the pack's bytes are checked by the pack's row of `tools/check-all.sh`.
+
+**The Probe's field guide picture** (reference :7019-7021, the idle of each kind known, 6 right and 24 below its heading) is built (rewrite-species8-draw-1, `ui/probe.mjs` `guide_show`) for the three kinds the pack holds. **Not built, and why:** the reference's bubbles `!`, `…` (with its four pips), `~` and the fruit's, and the drop on a wet creature, are drawn in the reference's code (`bubbleArt`, `DROP`: no file, so no art director's sign); the `?` bubble is a file (`art/walk/bubble-curious-11x13`) but is in no row of the signed list. They are the pixel desk's and the art director's to give as signed files; until then the rewrite draws no bubble.
 
 ## Step 5: a place with a Tuikis or an Untuva on screen is not possible yet
 

@@ -17,6 +17,7 @@ import {
 } from '../data/creatures.mjs';
 import { SPRITE_NO_CROWN } from '../data/tileset.mjs';
 import { wild_pose, fx_bump_dx } from './fx.mjs';
+import { wild_marks_draw } from './wild-marks.mjs';
 import { ground_draw } from './ground.mjs';
 import { pic_of, port_blit, canvas_new, spr_of, blit_rle, cut_new } from './blit.mjs';
 import { order_sort } from './order.mjs';
@@ -222,24 +223,20 @@ function creature_lut(art, light) {
   return null;
 }
 
-// It is alive as the reference draws it (render/fx.mjs wild_pose): it slides to its new tile, the first half in its idle picture (the
-// reference's frame 0 is the idle) and the second in its walking frame when its kind has one, a hopper's drawn 1 px higher; standing in
-// an idle pose it bobs a pixel to its own beat, as a kind with no walking frame does while it slides too, and shaking it jiggles a
-// pixel aside; with less motion asked for it stands still. A Loika asleep at her bed is drawn curled, in her curled picture of her beat.
-// The pictures are the kind's (its row in the creature art).
+// A wild one as the reference draws it (render/fx.mjs wild_pose): step frame, bob, jiggle, the curled sleeper; marks: wild-marks.mjs.
 function creature_draw(port, art, sc, i) {
-  const game = sc.game;
-  const pl = game_here(game);
-  const pose = wild_pose(sc.fx, game, i, sc.now, sc.motion);
-  const row = pl.cr_sp[i] * CREATURE_ROW_N;
+  const pl = game_here(sc.game);
+  const pose = wild_pose(sc.fx, sc.game, i, sc.now, sc.motion);
   const rows = art.creature_rows;
+  const row = pl.cr_sp[i] * CREATURE_ROW_N;
   const has_step = rows[row + CREATURE_ROW_FRAMES] === 2;
   const stepping = pose.step === 1 && has_step;
   const bx = pose.x + PAWN_DX + pose.dx;
   const by = pose.y + PAWN_DY + (pose.step >= 0 && has_step ? 0 : pose.dy) - (stepping ? rows[row + CREATURE_ROW_HOP] : 0);
-  const flip = pl.cr_face[i] < 0;
-  const frame = sc.curled[i] === 1 ? art.creature_curl[pose.beat] : art.creature_frames[rows[row + CREATURE_ROW_FIRST] + (stepping ? 1 : 0)];
-  port_blit(port, bx, by, pic_of(frame, CREATURE_SIZE, CREATURE_SIZE, flip), creature_lut(art, sc.light));
+  const frame = art.creature_frames[rows[row + CREATURE_ROW_FIRST] + (stepping ? 1 : 0)];
+  const shown = sc.curled[i] === 1 ? art.creature_curl[pose.beat] : frame;
+  port_blit(port, bx, by, pic_of(shown, CREATURE_SIZE, CREATURE_SIZE, pl.cr_face[i] < 0), creature_lut(art, sc.light));
+  wild_marks_draw(port, sc, i, pose.x + PAWN_DX, pose.y + PAWN_DY);
 }
 
 // The extra items drawn among the props: the pawn, the wild Loikas in sight, the bare bushes in sight, the slabs. A slot is a bush's or a

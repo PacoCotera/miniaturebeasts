@@ -67,8 +67,8 @@ export function play_new(game) {
 
 // What one picture is drawn from. game: the game; st: the status record; fx: the effects' record, whose clock (now) and motion are set
 // before each draw; lv: the level of the place in play; walk: 1 while the last step was one of a held arrow (the pawn is drawn
-// standing); curled: 1 for each creature of the place that is a Loika asleep at her bed (set before each draw, main-fx.mjs). The art and
-// the light come from main-load.mjs.
+// standing); curled: 1 for each creature of the place that is a Loika asleep at her bed (set before each draw, main-fx.mjs). The art
+// and the light come from main-load.mjs, which fills them as each file arrives.
 export function scene_new(game, status, fx) {
   return {
     game, lv: null, st: status, fx, now: 0, motion: 1, walk: 0, veil: veil_new(), pz: pieces_new(),

@@ -66,6 +66,9 @@ export const PRICE_TIER2_DATA = 4;
 // The field guide's tokens stand 138 apart; three fit the screen.
 export const GUIDE_SHOWN = 3;
 export const GUIDE_STEP = 138;
+// The kind's picture stands this far right of its token's left edge and below the heading (the reference's blit at x + 6, 444).
+export const GUIDE_PIC_DX = 6;
+export const GUIDE_PIC_DY = 24;
 
 // The Probe's top bar: the free room ends where the day strip's frame begins less 8 (the reference's drawTop).
 export const PROBE_BAR_RIGHT = 312;

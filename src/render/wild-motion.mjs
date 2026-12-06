@@ -2,10 +2,7 @@
 // src/render/creature-poses.mjs and the Tuikis' calm poses at :5750-5752): standing in her idle or nest pose she bobs a pixel to her own
 // beat, shaking (the shake, a full belly, the glow, a habit's shake) she jiggles a pixel left and right, and in the others (alert, huddle,
 // flee, eat, a Tuikis settled) she stands still. Her picture is her idle in all of these: the art desk painted no other pose of the kinds.
-import {
-  ST_IDLE, ST_ALERT, ST_FLEE, ST_APPROACH, ST_HAB, ST_SHELTER, ST_EAT, ST_DIVE, ST_SEEK, ST_FULL, ST_HUDDLE, ST_SHAKE, ST_CURL, ST_GLOW,
-  ST_WATCH,
-} from '../data/creatures.mjs';
+import { ST_IDLE, ST_FLEE, ST_APPROACH, ST_HAB, ST_SHELTER, ST_SEEK, ST_CURL, ST_WATCH } from '../data/creatures.mjs';
 import { HAB_CALM, HAB_SHAKE } from '../data/habit.mjs';
 import { SP_TUIKIS } from '../data/species.mjs';
 
@@ -26,14 +23,24 @@ function habit_motion(pl, i) {
   return MOTION_BOB;
 }
 
-export function wild_motion(pl, i) {
+// The motion of each state (the reference's POSE of the state): the idle, nest and watch poses bob, the shake, the full belly and the
+// glow jiggle, the rest stand still. A habit's (ST_HAB) is by its beat, so its row is not read.
+const STATE_MOTION = Uint8Array.from([
+  MOTION_BOB, MOTION_STILL, MOTION_BOB, MOTION_STILL, MOTION_STILL, MOTION_BOB, MOTION_BOB, MOTION_STILL,
+  MOTION_STILL, MOTION_BOB, MOTION_BOB, MOTION_SHAKE, MOTION_STILL, MOTION_SHAKE, MOTION_BOB, MOTION_SHAKE,
+]);
+
+// A Tuikis that settles (calm for 3 actions on an idle state) or curls stands still in the reference's settle and curl poses.
+function tuikis_settled(pl, i) {
   const st = pl.cr_st[i];
-  if (st === ST_SHAKE || st === ST_FULL || st === ST_GLOW) return MOTION_SHAKE;
-  if (st === ST_ALERT || st === ST_APPROACH || st === ST_HUDDLE || st === ST_FLEE || st === ST_DIVE || st === ST_EAT) return MOTION_STILL;
-  if (st === ST_HAB) return habit_motion(pl, i);
   const idle_state = st === ST_IDLE || st === ST_SEEK || st === ST_SHELTER;
-  if (pl.cr_sp[i] === SP_TUIKIS && (st === ST_CURL || (idle_state && pl.cr_calm[i] >= SETTLE_CALM))) return MOTION_STILL;
-  return MOTION_BOB;
+  return st === ST_CURL || (idle_state && pl.cr_calm[i] >= SETTLE_CALM) ? 1 : 0;
+}
+
+export function wild_motion(pl, i) {
+  if (pl.cr_st[i] === ST_HAB) return habit_motion(pl, i);
+  if (pl.cr_sp[i] === SP_TUIKIS && tuikis_settled(pl, i) === 1) return MOTION_STILL;
+  return STATE_MOTION[pl.cr_st[i]];
 }
 
 // The states she slides in with her step frame (the reference's CR_MOVING): a tween in another state moves her in her picture only.

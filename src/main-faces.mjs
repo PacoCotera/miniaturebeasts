@@ -3,6 +3,7 @@
 // their records say. main.mjs asks `faces_open` first and hands the press and the redraw on.
 import { TILE_COUNT, PIECE_HER, PIECE_DAY, PIECE_BG, PIECE_SLOT, PIECE_ENERGY } from './data/probe-tiles.mjs';
 import { POD_MAX } from './data/hold.mjs';
+import { CREATURE_KINDS, CREATURE_SIZE, CREATURE_ROW_N, CREATURE_ROW_FIRST } from './data/creatures.mjs';
 import { ACT_BACK, ACT_CONFIRM } from './data/codes.mjs';
 import { WORD_PARTS } from './data/words.mjs';
 import { probe_new, probe_fill } from './rules/probe.mjs';
@@ -13,6 +14,7 @@ import {
 } from './ui/herpage.mjs';
 import { menu_hide } from './ui/menu.mjs';
 import { platform_image } from './platform/browser.mjs';
+import { pic_of } from './render/blit.mjs';
 
 const FACE_STAYS = 0;       // the press was the face's own: it stays open
 export const FACE_TO_MENU = 1;     // the Probe was closed: the menu it was opened from is up again
@@ -36,6 +38,17 @@ function pod_image(module, pic, palette) {
   return { dsc: platform_image(module, pic.width, pic.height, bytes), dx: pic.dx, dy: pic.dy };
 }
 
+// The field guide's picture of each kind the creature pack holds: its idle, as the reference's guide draws it.
+function guide_images(module, art) {
+  const images = [];
+  for (let kind = 0; kind < CREATURE_KINDS; kind++) {
+    const first = art.creature_rows[kind * CREATURE_ROW_N + CREATURE_ROW_FIRST];
+    const picture = Object.assign(pic_of(art.creature_frames[first], CREATURE_SIZE, CREATURE_SIZE, false), { dx: 0, dy: 0 });
+    images.push(pod_image(module, picture, art.palette));
+  }
+  return images;
+}
+
 // Builds the two screens on the screen's objects; module: the LVGL module; hud: the top bar's pieces.
 export function faces_build(module, loaded, scene, hud, margin) {
   const art = loaded.probe;
@@ -47,7 +60,8 @@ export function faces_build(module, loaded, scene, hud, margin) {
   const slot = [];
   for (let i = 0; i < POD_MAX; i++) slot.push(image(PIECE_SLOT + i));
   pods = scene.hold_art.pod_one.map((art) => pod_image(module, art, loaded.art.palette));
-  probe_build({ tile, bg: image(PIECE_BG), slot, energy: image(PIECE_ENERGY), pods });
+  const guide = guide_images(module, loaded.art);
+  probe_build({ tile, bg: image(PIECE_BG), slot, energy: image(PIECE_ENERGY), pods, guide });
   herpage_build({ day, margin, her: image(PIECE_HER), paw: pod_image(module, art.paw, loaded.art.palette) }, hud);
 }
 

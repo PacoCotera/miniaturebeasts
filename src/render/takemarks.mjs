@@ -42,7 +42,7 @@ function dim_of(dim, glint, under) {
 }
 
 // The glint's picture with its corner at the place pixel (x, y): its own colours, or mixed over what is under it when `dim` is not null.
-function glint_blit(port, pic, at, dim) {
+export function glint_blit(port, pic, at, dim) {
   for (let j = 0; j < pic.height; j++) {
     for (let i = 0; i < pic.width; i++) {
       const colour = pic.pixels[j * pic.width + i];

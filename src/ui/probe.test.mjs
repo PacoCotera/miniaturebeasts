@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ACT_LEFT, ACT_RIGHT, ACT_UP, ACT_DOWN, ACT_CONFIRM } from '../data/codes.mjs';
-import { TILE_COLS, DOT_SHOWN, DOT_HERE, DOT_EXPLORED } from '../data/probe.mjs';
+import { TILE_COLS, DOT_SHOWN, DOT_HERE, DOT_EXPLORED, GUIDE_STEP, GUIDE_PIC_DX, GUIDE_PIC_DY } from '../data/probe.mjs';
 import { TILE_NAME } from '../data/probe-tiles.mjs';
 import { WORD_PROBE, WORD_TIER, WORD_SIGNS_NONE, WORD_GUIDE_NONE, WORD_EXPLORED, WORD_TIER_TWO } from '../data/probe-words.mjs';
 import { probe_new } from '../rules/probe.mjs';
@@ -15,7 +15,7 @@ const log = screens_fixture();
 const picture = { dsc: 5, dx: 0, dy: 0 };
 probe_build({
   tile: Array.from({ length: 40 }, () => picture), bg: picture, slot: [picture, picture, picture], energy: picture,
-  pods: Array.from({ length: 8 }, () => picture),
+  pods: Array.from({ length: 8 }, () => picture), guide: [picture, picture, picture],
 });
 
 // A record with `signs` met (tile numbers 0, 1, 2, ...) and a reach square of 3 x 3 with its middle explored.
@@ -84,6 +84,18 @@ test('with nothing met the signs and the field guide say so', () => {
   const said = said_since(log, from);
   assert.ok(said.includes(WORD_SIGNS_NONE));
   assert.ok(said.includes(WORD_GUIDE_NONE));
+});
+
+test('the field guide shows a kind\'s picture at its token, 6 right and 24 below, and none for a kind the pack lacks', () => {
+  const pr = record_with(0);
+  pr.known_n = 2;
+  pr.known[0] = 0;
+  pr.known[1] = 5;
+  const from = log.length;
+  probe_show(pr);
+  const places = log.slice(from).filter((call) => call.name === 'obj_set_pos').map((call) => [call.args[1], call.args[2]]);
+  assert.ok(places.some(([x, y]) => x === 24 + GUIDE_PIC_DX && y === 420 + GUIDE_PIC_DY), 'the first kind\'s picture');
+  assert.ok(!places.some(([x, y]) => x === 24 + GUIDE_STEP + GUIDE_PIC_DX && y === 420 + GUIDE_PIC_DY), 'a kind with no picture has none');
 });
 
 test('the price of the next tier is told only while there is one', () => {
