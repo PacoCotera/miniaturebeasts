@@ -1,20 +1,21 @@
 // The realm's creatures (the reference's S.cr): every wild creature of the region as fixed arrays, slot i of each array is one creature, in
 // the list's order (the world turn's draws follow it). The place's Loikas (state/creature.mjs) are another thing: they are made from this
-// list when a place is first entered. Writers: roster_move, roster_cave, roster_set (the save's load), roster_from_realm (a new game). The
+// list when a place is first entered. Writers: roster_move, roster_cave, roster_add, roster_young, roster_set (the save's load),
+// roster_from_realm (a new game). The
 // fields are the save's own (store/save/record.mjs cr_*), so the record's format does not change; the save reads and writes them here.
 import { CR_MAX as ROSTER_MAX } from '../data/save-limits.mjs';
 import { ID_MAX } from '../data/night.mjs';
 
 export function roster_new() {
   return {
-    n: 0,                                  // writer: roster_set. How many creatures the realm lists.
-    id: new Int32Array(ROSTER_MAX),        // writer: roster_set. The realm's id.
-    sp: new Uint8Array(ROSTER_MAX),        // writer: roster_set. The kind.
-    cell: new Int16Array(ROSTER_MAX),      // writer: roster_set, roster_move. The map cell she is in.
-    cv: new Uint8Array(ROSTER_MAX),        // writer: roster_set, roster_cave. 1 while she is in the cell's cave.
-    b: new Int32Array(ROSTER_MAX),         // writer: roster_set. Her bold, in hundredths (the record's, kept whole).
-    s: new Int32Array(ROSTER_MAX),         // writer: roster_set. The record's unnamed field, carried as it is.
-    young: new Uint8Array(ROSTER_MAX),     // writer: roster_set, roster_from_realm. 1 for a young one that came in a turn.
+    n: 0,                                  // writer: roster_set, roster_add. How many creatures the realm lists.
+    id: new Int32Array(ROSTER_MAX),        // writer: roster_set, roster_add. The realm's id.
+    sp: new Uint8Array(ROSTER_MAX),        // writer: roster_set, roster_add. The kind.
+    cell: new Int16Array(ROSTER_MAX),      // writer: roster_set, roster_move, roster_add. The map cell she is in.
+    cv: new Uint8Array(ROSTER_MAX),        // writer: roster_set, roster_cave, roster_add. 1 while she is in the cell's cave.
+    b: new Int32Array(ROSTER_MAX),         // writer: roster_set, roster_add. Her bold, in hundredths (the record's, kept whole).
+    s: new Int32Array(ROSTER_MAX),         // writer: roster_set, roster_add. The record's unnamed field, carried as it is.
+    young: new Uint8Array(ROSTER_MAX),     // writer: roster_set, roster_from_realm, roster_add, roster_young. 1 for a young one that came in a turn.
   };
 }
 
@@ -77,6 +78,26 @@ export function roster_index(roster, id) {
 // Creature i dropped a pod on expedition `exp` (the reference's `w.s`).
 export function roster_shed(roster, i, exp) {
   roster.s[i] = exp;
+}
+
+// A creature arrives at the end of the list, out of the cave, with `bold` in hundredths (the reference's `S.cr.push`). Returns its place
+// in the list, or -1 when the list is full (the reference's has no limit; the save's has CR_MAX).
+export function roster_add(roster, id, sp, cell, bold) {
+  if (roster.n >= ROSTER_MAX) return -1;
+  const i = roster.n++;
+  roster.id[i] = id;
+  roster.sp[i] = sp;
+  roster.cell[i] = cell;
+  roster.cv[i] = 0;
+  roster.b[i] = bold;
+  roster.s[i] = 0;
+  roster.young[i] = 0;
+  return i;
+}
+
+// Creature i is a young one that came in a turn.
+export function roster_young(roster, i) {
+  roster.young[i] = 1;
 }
 
 // Creature i roams to `cell` (the reference's `w.c = pick`).

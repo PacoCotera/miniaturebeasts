@@ -41,6 +41,7 @@ export const ROAM_T_EDGE = 1;             // 1: the kind of each cell edge, 2 a 
 export const ROAM_T_CREATURES = 2;        // 2: ROAM_FIELDS numbers a creature, creature by creature
 export const ROAM_TABLES = 3;
 export const ROAM_FIELDS = 7;             // id, kind, cell, in a cave, bold in hundredths, s, young
+export const ROAM_F_KIND = 1;             // a creature's kind: the field of ROAM_FIELDS
 
 // stones.bin: the stones of every place of a seed, as state/stones.mjs holds them.
 export const STONES_T_HEAD = 0;           // 4 bytes: the seed

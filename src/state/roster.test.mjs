@@ -1,11 +1,12 @@
 // Unit tests of state/roster.mjs and store/roam.mjs: the realm's creature list in and out of the save's record, and a seed's baked roam file read. Run: node --test src/state/roster.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { roster_new, roster_set, roster_write, roster_move, roster_cave, roster_from_realm } from './roster.mjs';
+import { roster_new, roster_set, roster_write, roster_move, roster_cave, roster_from_realm, roster_add, roster_young } from './roster.mjs';
 import { roam_new, roam_load, ROAM_OK, ROAM_ERR_FORMAT, ROAM_ERR_SIZE } from '../store/roam.mjs';
 import { roam_bytes } from '../store/seed-hand.test.mjs';
 import { save_new } from '../store/save/record.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
+import { CR_MAX } from '../data/save-limits.mjs';
 import { ROAM_T_CREATURES, ROAM_FIELDS } from '../data/seed-file.mjs';
 import { PACK_HEADER, PACK_ENTRY, PACK_E_N } from '../data/pack-file.mjs';
 
@@ -30,6 +31,18 @@ test('the writers move one creature and go into or out of a cave', () => {
   roster_move(r, 1, 77);
   roster_cave(r, 1, 1);
   assert.deepEqual([r.cell[0], r.cell[1], r.cv[0], r.cv[1]], [0, 77, 0, 1]);
+});
+
+test('a creature that arrives goes last in the list, out of the cave; a full list takes none', () => {
+  const r = roster_new();
+  assert.equal(roster_add(r, 700, 4, 120, 55), 0);
+  roster_young(r, 0);
+  assert.deepEqual([r.n, r.id[0], r.sp[0], r.cell[0], r.cv[0], r.b[0], r.s[0], r.young[0]], [1, 700, 4, 120, 0, 55, 0, 1]);
+  assert.equal(roster_add(r, 701, 4, 120, 9), 1);
+  assert.equal(r.young[1], 0);
+  r.n = CR_MAX;
+  assert.equal(roster_add(r, 702, 4, 120, 9), -1);
+  assert.equal(r.n, CR_MAX);
 });
 
 test('a roam file puts edges, the gate and the new game\'s list in the realm; none leaves every edge shut', () => {

@@ -52,22 +52,25 @@ function marked_cells(realm, held, known) {
 const ref_run = (storm) => `JSON.stringify((() => {
   const R = regionById(S, S.here), n0 = S.cr.length, t0 = S.turn, out = [], storm = ${JSON.stringify(storm)};
   if (S.exp) S.exp.pt = null;
-  const last = { trail: [], entered: S.lastEntered || [] }, far = c => awayFromLast(c, last);
+  const walked = S.exp && S.exp.trail ? S.exp.trail : [];   // the expedition's trail stays after a night; the day's pending one is spent by the first
   let stones = [];
   for (let k = 0; k < ${NIGHTS}; k++) {
-    regionTurn(R, t0 + k, { trail: [], storm: k === 0 ? storm : [] }, far);
-    out.push(S.cr.slice(0, n0).map(w => [w.id, w.c, w.cv ? 1 : 0]));
+    const trail = k === 0 ? [...new Set([...S.day.pend.trail, ...walked])] : walked, last = { trail, entered: S.lastEntered || [] };
+    regionTurn(R, t0 + k, { trail, storm: k === 0 ? storm : [] }, c => awayFromLast(c, last));
+    out.push(S.cr.map(w => [w.id, w.c, w.cv ? 1 : 0, w.sp, Math.round(w.b * 100), w.young ? 1 : 0]));
     if (k === 0) stones = storm.map(c => { const key = String(c); return [c, placeHave(key) ? layout(key).feats.filter(f => f.kind === 'k').map(f => [Number(f.id.slice(1)), stormCharge(key, f)]) : null]; });
   }
   return { t0, n0, seed: S.seed, rseed: R.seed, out, stones };
 })())`;
 
 function creatures_wrong(r, ref, k, res) {
-  for (let i = 0; i < ref.n0 && i < r.n; i++) {
-    const want = ref.out[k][i];
-    if (r.id[i] === want[0] && r.cell[i] === want[1] && r.cv[i] === want[2]) continue;
+  const kept = ref.out[k];
+  for (let i = 0; i < kept.length || i < r.n; i++) {
+    const want = kept[i];
+    const got = i < r.n ? [r.id[i], r.cell[i], r.cv[i], r.sp[i], r.b[i], r.young[i]] : null;
+    if (want !== undefined && got !== null && got.every((v, j) => v === want[j])) continue;
     res.wrong++;
-    if (res.first_wrong === null) res.first_wrong = { night: k, i, rewrite: [r.id[i], r.cell[i], r.cv[i]], ref: want };
+    if (res.first_wrong === null) res.first_wrong = { night: k, i, rewrite: got, ref: want, ref_n: kept.length, rewrite_n: r.n };
   }
 }
 
@@ -122,7 +125,9 @@ function one(label) {
     if (k === 0) { stones_wrong(g, w, ref, res); weather_marks_clear(g.weather); }
     creatures_wrong(r, ref, k, res);
   }
-  for (let i = 0; i < r.n; i++) if (r.cell[i] !== start[i]) res.moved++;
+  for (let i = 0; i < start.length; i++) if (r.cell[i] !== start[i]) res.moved++;
+  res.young = r.n - res.creatures;   // the young of the three nights, the reference's number beside it
+  res.ref_young = ref.out[NIGHTS - 1].length - ref.n0;
   return res;
 }
 

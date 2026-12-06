@@ -2,15 +2,32 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { turn_arrive } from './turn-arrive.mjs';
-import { dice_stream_new, dice_stream_next, dice_stream_below } from './dice.mjs';
+import { dice_stream_new, dice_stream_next, dice_stream_below, dice_draw_isi } from './dice.mjs';
 import { game_new, game_set_world } from '../state/game.mjs';
 import { weather_trail_add } from '../state/weather.mjs';
 import { MAP_CELLS, MAP_W } from '../data/expedition.mjs';
+import { CR_MAX } from '../data/save-limits.mjs';
 
-function game_make(comp) {
+const FIELDS = 7;   // the new game's list: id, kind, cell, in a cave, bold, s, young
+
+// A game whose land holds the kinds `kinds` (each one creature in the new game's list).
+function game_make(comp, kinds = []) {
   const game = game_new();
-  game_set_world(game, { realm: { comp } });
+  const roam_cr = new Uint16Array(kinds.length * FIELDS);
+  kinds.forEach((sp, i) => { roam_cr[i * FIELDS] = i + 1; roam_cr[i * FIELDS + 1] = sp; });
+  game_set_world(game, { realm: { comp, roam_n: kinds.length, roam_cr } });
+  game.trip.seed = 20;
   return game;
+}
+
+// n creatures of kind sp on cell, out of the cave, ids from `first`.
+function roster_put(game, first, sp, cell, n) {
+  for (let i = 0; i < n; i++) {
+    const at = game.roster.n++;
+    game.roster.id[at] = first + i;
+    game.roster.sp[at] = sp;
+    game.roster.cell[at] = cell;
+  }
 }
 
 // How many draws the arrivals took from a stream that starts at 7.
@@ -34,11 +51,11 @@ function pods_of(first_draws) {
 }
 
 test('a bloom is one pick among the cells of the walkable part away from the trail, then the pods\' count is drawn', () => {
-  assert.equal(draws_of(game_make(new Uint8Array(MAP_CELLS).fill(1))), 2);
+  assert.equal(draws_of(game_make(new Uint8Array(MAP_CELLS).fill(1))), 3);
 });
 
 test('a land with no walkable part draws no bloom', () => {
-  assert.equal(draws_of(game_make(new Uint8Array(MAP_CELLS))), 1);
+  assert.equal(draws_of(game_make(new Uint8Array(MAP_CELLS))), 2);
 });
 
 test('each ground pod is two picks, a cell among the occupied ones and a creature of it', () => {
@@ -46,7 +63,7 @@ test('each ground pod is two picks, a cell among the occupied ones and a creatur
   game.roster.n = 2;
   game.roster.cell[0] = 100;
   game.roster.cell[1] = 100;
-  assert.equal(draws_of(game), 2 + 2 * pods_of(1));
+  assert.equal(draws_of(game), 3 + 2 * pods_of(1));
 });
 
 test('a creature in a cave, or on a cell near the trail, makes its cell no place for a pod', () => {
@@ -56,7 +73,41 @@ test('a creature in a cave, or on a cell near the trail, makes its cell no place
   game.roster.cv[0] = 1;
   game.roster.cell[1] = 3;
   weather_trail_add(game.weather, 0);
-  assert.equal(draws_of(game), 2);   // the bloom and the pods' count, no pod
+  assert.equal(draws_of(game), 3);   // the bloom, the pods' count and the young's count: no pod, no young
+});
+
+test('two of a kind out of the cave on an occupied cell are a family: a young one of that kind arrives there, last in the list', () => {
+  const game = game_make(new Uint8Array(MAP_CELLS).fill(1), [3, 5]);
+  roster_put(game, 7, 3, 100, 1);
+  roster_put(game, 9, 5, 100, 3);
+  turn_arrive(game, dice_stream_new(7));
+  const r = game.roster;
+  assert.ok(r.n === 5 || r.n === 6, 'one or two young: ' + r.n);
+  assert.deepEqual([r.id[4], r.sp[4], r.cell[4], r.cv[4], r.s[4], r.young[4]], [12, 5, 100, 0, 0, 1]);   // the kind with most there; the next id after 11
+  assert.ok(r.b[4] >= 0 && r.b[4] <= 100);
+  if (r.n === 6) assert.deepEqual([r.id[5], r.sp[5], r.young[5]], [13, 5, 1]);
+});
+
+test('a young one\'s bold is the reference\'s hash(seed, "bold", id), in hundredths rounded half up', () => {
+  const game = game_make(new Uint8Array(MAP_CELLS).fill(1), [5]);
+  roster_put(game, 9, 5, 100, 2);
+  turn_arrive(game, dice_stream_new(7));
+  assert.equal(game.roster.b[2], Math.round((dice_draw_isi(20, 'bold', 11) / 4294967296) * 100));
+});
+
+test('no kind with two on a cell, no young one: the count is drawn all the same', () => {
+  const game = game_make(new Uint8Array(MAP_CELLS).fill(1), [5, 3]);
+  roster_put(game, 1, 5, 100, 1);
+  roster_put(game, 2, 3, 100, 1);
+  assert.equal(draws_of(game), 3 + 2 * pods_of(1));
+  assert.equal(game.roster.n, 2);
+});
+
+test('a full roster takes no young one, and does not fail', () => {
+  const game = game_make(new Uint8Array(MAP_CELLS).fill(1), [5]);
+  roster_put(game, 1, 5, 100, CR_MAX);
+  turn_arrive(game, dice_stream_new(7));
+  assert.equal(game.roster.n, CR_MAX);
 });
 
 test('every cell within four steps of the trail is no place for a bloom: a trail that covers the walkable part leaves none', () => {
@@ -65,7 +116,7 @@ test('every cell within four steps of the trail is no place for a bloom: a trail
   comp[4] = 1;   // four steps along the top row
   const game = game_make(comp);
   weather_trail_add(game.weather, 0);
-  assert.equal(draws_of(game), 1);   // the pods' count only
+  assert.equal(draws_of(game), 2);   // the pods' and the young's counts only
 });
 
 test('the cell five steps from the trail is away from it', () => {
@@ -73,6 +124,6 @@ test('the cell five steps from the trail is away from it', () => {
   comp[5] = 1;
   const game = game_make(comp);
   weather_trail_add(game.weather, 0);
-  assert.equal(draws_of(game), 2);   // the bloom and the pods' count
+  assert.equal(draws_of(game), 3);   // the bloom, the pods' and the young's counts
   assert.ok(MAP_W > 5);
 });
