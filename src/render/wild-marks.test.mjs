@@ -23,8 +23,8 @@ function marks(sp, st, face) {
   game_cr_state(g, i, st, 0);
   game_cr_face(g, i, face);
   const pixels = new Uint8Array(VIEW_W * VIEW_H);
-  const glint = { w: 2, h: 1, pixels: Uint16Array.from([43, FX_NOTHING]) };
-  wild_marks_draw(port_of(pixels, { x: 0, y: 0 }), { g, glint }, i, X, Y);
+  const glint = { width: 2, height: 1, pixels: Uint16Array.from([43, FX_NOTHING]) };
+  wild_marks_draw(port_of(pixels, { x: 0, y: 0 }), { game: g, glint }, i, X, Y);
   return pixels;
 }
 const lit = (pixels) => Array.from(pixels.keys())

@@ -28,7 +28,7 @@ function flee_line(port, x, y) {
 }
 
 export function wild_marks_draw(port, sc, i, x, y) {
-  const pl = game_here(sc.g);
+  const pl = game_here(sc.game);
   if (pl.cr_st[i] === ST_GLOW && pl.cr_sp[i] === SP_TUIKIS && sc.glint !== null) {
     glint_blit(port, sc.glint, x + GLOW_DX, y + GLOW_DY, null);
   }
