@@ -30,11 +30,14 @@ const path = writing || process.argv[2] === undefined ? result_path(root) : proc
 let result;
 try { result = read_json(path); } catch { fail('check-coverage: no coverage result at ' + path + ': run tools/coverage-run.sh'); }
 let played;
-try { played = read_json(played_result_path(root)); } catch { fail('check-coverage: no played coverage result at ' + played_result_path(root) + ': run tools/check-coverage-played.mjs'); }
+try { played = read_json(played_result_path(root)); } catch {
+  fail('check-coverage: no played coverage result at ' + played_result_path(root) + ': run tools/check-coverage-played.mjs');
+}
 for (const layer of PLAYED_LAYERS) result.layers[layer] = played.layers[layer];
 const hours = (Date.now() - Math.min(Date.parse(result.time), Date.parse(played.time))) / 3600000;
 const age = Math.floor(hours);
-const where = 'unit result of commit ' + result.commit.slice(0, 9) + ', played result of commit ' + played.commit.slice(0, 9) + ', the older ' + age + ' hours old';
+const where = 'unit result of commit ' + result.commit.slice(0, 9) + ', played result of commit '
+  + played.commit.slice(0, 9) + ', the older ' + age + ' hours old';
 
 if (writing) {
   require_rebased(floor_file);
@@ -47,7 +50,9 @@ if (writing) {
 }
 
 const floor = read_json(floor_file);
-if (hours > MAX_AGE_HOURS) fail('check-coverage: a coverage result is ' + age + ' hours old: run tools/coverage-run.sh and tools/check-coverage-played.mjs');
+if (hours > MAX_AGE_HOURS) {
+  fail('check-coverage: a coverage result is ' + age + ' hours old: run tools/coverage-run.sh and tools/check-coverage-played.mjs');
+}
 const red = [];
 for (const [layer, got] of Object.entries(result.layers)) {
   const need = floor[layer];

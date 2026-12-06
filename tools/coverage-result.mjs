@@ -1,6 +1,7 @@
 // Where THE RESULT of tools/coverage-run.sh lives, for the script that writes it and the gate row that reads it:
 // one JSON file outside the repo, named after the repository (not the worktree, so every worktree reads the nightly's file).
-// The played result (tools/check-coverage-played.mjs: main and platform from the played tests) sits beside it, with the lines no played path reaches.
+// The played result (tools/check-coverage-played.mjs: main and platform from the played tests) sits beside it,
+// with the lines no played path reaches.
 import { execFileSync } from 'node:child_process';
 import { basename, join } from 'node:path';
 

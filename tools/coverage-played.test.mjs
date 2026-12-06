@@ -16,5 +16,5 @@ test('code_lines: blank and comment lines are not counted; a line is hit when on
 });
 
 test('code_lines: a file no page loaded has every code line missed', () => {
-  assert.equal(code_lines(text, undefined).every((l) => !l.hit), true);
+  assert.equal(code_lines(text, undefined).every((entry) => !entry.hit), true);
 });

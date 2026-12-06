@@ -1,10 +1,13 @@
-// Runs the played tests (parity/run-played.mjs: headless Chromium, keys, saves, the Call, the map, a night) with the browser's JS coverage on,
-// and writes THE PLAYED RESULT that the gate row tools/check-coverage.mjs reads for main and platform, the browser glue that node's unit run
-// cannot reach (the standard's row 13). It takes about 8 minutes, so it is a lane of its own beside the nightly unit coverage, not a row of the gate.
-// A test that fails still counts what it ran: the result lists each test's PASS or FAIL, and the run only stops when no coverage was written at all.
-// usage: node tools/check-coverage-played.mjs                 run the tests, write the result
-//        node tools/check-coverage-played.mjs --from <folder>  read the V8 dumps already in the folder instead of running the tests
-// Needs PW_DIR (the folder with node_modules/playwright), the reference tree and the Station stage the played tests need (tools/worktree-ready.sh).
+// Runs the played tests (parity/run-played.mjs: headless Chromium, keys, saves, the Call, the map, a night) with the
+// browser's JS coverage on, and writes THE PLAYED RESULT that the gate row tools/check-coverage.mjs reads for main and
+// platform, the browser glue that node's unit run cannot reach (the standard's row 13).
+// It takes about 8 minutes, so it is a lane of its own beside the nightly unit coverage, not a row of the gate.
+// A test that fails still counts what it ran: the result lists each test's PASS or FAIL, and the run only stops when no
+// coverage was written at all.
+// usage: node tools/check-coverage-played.mjs                  run the tests, write the result
+//        node tools/check-coverage-played.mjs --from <folder>  read the V8 dumps already in the folder, run nothing
+// Needs PW_DIR (the folder with node_modules/playwright), the reference tree and the Station stage the played tests need
+// (made by tools/worktree-ready.sh and the stage scripts the played tests name).
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -18,8 +21,9 @@ const dir = from ?? mkdtempSync(join(tmpdir(), 'v8-played-'));
 const start = Date.now();
 let tests = [];
 if (from === undefined) {
-  const run = spawnSync('node', [join(root, 'parity/run-played.mjs')], { encoding: 'utf8', env: { ...process.env, MB_V8_DIR: dir }, maxBuffer: 1 << 24 });
-  tests = (run.stdout ?? '').split('\n').filter((l) => /^(PASS|FAIL) /.test(l));
+  const env = { ...process.env, MB_V8_DIR: dir };
+  const run = spawnSync('node', [join(root, 'parity/run-played.mjs')], { encoding: 'utf8', env, maxBuffer: 1 << 24 });
+  tests = (run.stdout ?? '').split('\n').filter((line) => /^(PASS|FAIL) /.test(line));
   console.log(tests.join('\n'));
 }
 if (readdirSync(dir).length === 0) {
@@ -39,5 +43,8 @@ const result = {
 mkdirSync(RESULT_DIR, { recursive: true });
 writeFileSync(played_result_path(root), JSON.stringify(result, null, 1) + '\n');
 writeFileSync(played_missed_path(root), JSON.stringify(missed, null, 1) + '\n');
-for (const [layer, got] of Object.entries(result.layers)) console.log(layer + ' ' + got.percent + '% (' + got.covered + ' of ' + got.total + ' code lines)');
-console.log('check-coverage-played: result written to ' + played_result_path(root) + ', lines no played path reaches in ' + played_missed_path(root));
+for (const [layer, got] of Object.entries(result.layers)) {
+  console.log(layer + ' ' + got.percent + '% (' + got.covered + ' of ' + got.total + ' code lines)');
+}
+console.log('check-coverage-played: result written to ' + played_result_path(root));
+console.log('check-coverage-played: lines no played path reaches: ' + played_missed_path(root));

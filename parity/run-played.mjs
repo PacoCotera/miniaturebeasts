@@ -1,6 +1,7 @@
 // Runs every played test (parity/play-*.mjs) in headless Chromium, one process each, and prints a line a test: PASS or FAIL with the exit code and the last line it printed.
 // usage: node parity/run-played.mjs [name-part ...]     only the tests whose name holds one of the parts (none: all). Exit code 1 when any test fails.
-// MB_V8_DIR=<folder>: also collects each test's browser coverage (tools/played-coverage-hook.mjs, read by tools/check-coverage-played.mjs).
+// MB_V8_DIR=<folder>: also collects each test's browser coverage (tools/played-coverage-hook.mjs, read by
+// tools/check-coverage-played.mjs).
 // Needs the reference tree (REF_TREE, default .scratch/refx) for the tests that play the reference beside the rewrite, and PW_DIR (the folder with node_modules/playwright).
 // A test that needs a recording or a save of his names it below; a test whose input is missing is reported as FAIL (no input), never skipped.
 import { spawnSync } from 'node:child_process';
