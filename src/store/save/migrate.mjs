@@ -338,8 +338,9 @@ function migrate_32_to_33(rec) {
   rec.format = 33;
 }
 
-// Format 33 to 34 (the Loikas he named have room for every id): the list of the ones named was 16 long and is now as long as the table of
-// ids. A record of 33 wrote at most 16, which the longer list takes as they are.
+// Format 33 to 34 (room for every Loika named and for the pods waiting): the list of the ones named was 16 long and is now as long as the
+// table of ids, and the list of pods waiting for their first visit was 8 and is 64. A record of 33 wrote at most as many as it had room for,
+// and the longer lists take them as they are.
 function migrate_33_to_34(rec) {
   rec.format = 34;
 }

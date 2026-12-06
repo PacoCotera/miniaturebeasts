@@ -7,6 +7,7 @@ export const DOCK_VER = 1;            // the version of the two records
 export const TRIP_MAX = 8;            // trips not yet handed to the Station (the Station keeps the last 40 itself)
 export const REQ_MAX = 8;             // the Station's carry requests in one reading
 export const RET_MAX = 8;             // pods the Station returns in one reading
+export const PEND_MAX = 64;           // pods returned and waiting for their first visit to the place (an old save holds up to 28)
 export const REFUSED_MAX = 3;         // the last refusals kept, so the Station can say "stayed home"
 export const NAME_MAX = 24;           // letters of a mibi's name (a name is stored with one more, the end)
 

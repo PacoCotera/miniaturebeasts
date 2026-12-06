@@ -12,7 +12,7 @@
 import { BAY } from '../data/cargo.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import { MIBI_MAX, KNOWN_MAX, CARRY_MAX } from '../data/save-limits.mjs';
-import { DOCK_VER, TRIP_MAX, REQ_MAX, RET_MAX, REFUSED_MAX, NAME_MAX, TIER_SHIELD, CARE_NO_GROWN, CARE_NO_MEM } from '../data/dock.mjs';
+import { DOCK_VER, TRIP_MAX, REQ_MAX, RET_MAX, PEND_MAX, REFUSED_MAX, NAME_MAX, TIER_SHIELD, CARE_NO_GROWN, CARE_NO_MEM } from '../data/dock.mjs';
 import { bay_new, bay_copy } from './bay.mjs';
 
 const NAME_ROW = NAME_MAX + 1;
@@ -35,12 +35,12 @@ export function dock_new() {
     // writer: dock_pend_put, dock_pend_remove. Pods returned and not yet buried: each waits for the first time he comes into
     // its place (the reference's x -1).
     pend_n: 0,
-    pend_ret: new Uint16Array(RET_MAX),               // writer: dock_pend_put, dock_pend_remove. Its number: the pod's id is `r` and this.
-    pend_sp: new Uint8Array(RET_MAX),                 // writer: dock_pend_put, dock_pend_remove
-    pend_ground: new Uint8Array(RET_MAX),             // writer: dock_pend_put, dock_pend_remove. The ground it lies on, its shell.
-    pend_gs: new Uint32Array(RET_MAX),                // writer: dock_pend_put, dock_pend_remove. The genome seed it comes back with.
-    pend_cell: new Int16Array(RET_MAX),               // writer: dock_pend_put, dock_pend_remove. The place it is buried in.
-    pend_shed: new Uint16Array(RET_MAX),              // writer: dock_pend_put, dock_pend_remove. Its kept line (a released mibi), 0 none.
+    pend_ret: new Uint16Array(PEND_MAX),               // writer: dock_pend_put, dock_pend_remove. Its number: the pod's id is `r` and this.
+    pend_sp: new Uint8Array(PEND_MAX),                 // writer: dock_pend_put, dock_pend_remove
+    pend_ground: new Uint8Array(PEND_MAX),             // writer: dock_pend_put, dock_pend_remove. The ground it lies on, its shell.
+    pend_gs: new Uint32Array(PEND_MAX),                // writer: dock_pend_put, dock_pend_remove. The genome seed it comes back with.
+    pend_cell: new Int16Array(PEND_MAX),               // writer: dock_pend_put, dock_pend_remove. The place it is buried in.
+    pend_shed: new Uint16Array(PEND_MAX),              // writer: dock_pend_put, dock_pend_remove. Its kept line (a released mibi), 0 none.
     // writer: dock_set_probe. The Probe's tier; a new one waits for the next set-out (dock_set_out).
     tier: 1,
     shield: 0,                                        // writer: dock_set_probe, dock_set_out, dock_set_plates, dock_break.

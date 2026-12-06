@@ -2,7 +2,7 @@
 // record. Each function reads one field group, writes fixed fields and accounts for what it leaves (scan.mjs). The record holds a pod as
 // the rewrite names it (data/pod-id.mjs: kind and two numbers); the old save spells it as text, parsed here.
 //  - a pod lying in a place (regions[].map.pods with a tile) is a row of the place's part, hidden (`h`) and buried (`bur`) as the old save
-// has it; a pod with no tile yet (x -1: a returned pod waiting for its first visit) is dropped, counted;
+// has it; a pod with no tile yet (x -1: a returned pod waiting for its first visit) is a row of the dock's waiting list (pend_*), as one the Station returns;
 //  - the pods and samples in the case are exp.cargo's, or the hold the old save keeps between expeditions (`hold`)
 // when no expedition is under way;
 //  - the Bay's crates are `bay`: each its supplies, pods, samples, species met and the world's events; a crate's end of the day (`trip`)
@@ -16,7 +16,7 @@ import {
 } from '../data/hold.mjs';
 import { HOW_NIGHT, NO_LOIKA, ID_MAX } from '../data/night.mjs';
 import { BAY, WEV_MAX, WEV_NAME } from '../data/cargo.mjs';
-import { TRIP_MAX } from '../data/dock.mjs';
+import { TRIP_MAX, PEND_MAX } from '../data/dock.mjs';
 import { WORD_GROUND, WORD_LAND_OF_GROUND } from '../data/hold-words.mjs';
 import { WORD_PARTS, WORD_LAND_NAME } from '../data/words.mjs';
 import { MAP_CELLS, KNOWN_MAX, CARRY_MAX, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../data/save-limits.mjs';
@@ -167,17 +167,37 @@ export function conv_world_pods(sc, rec, pods) {
   for (let i = 0; i < count; i++) {
     const pod = pods[i];
     if (!world_pod_lies(sc, rec, pod) || !pod_read(sc, rec, pod, 0)) continue;
-    world_put(sc, rec, +pod.k, pod);
-    scan_keys(sc, 'regions[].map.pods[]', pod, POD_TAKEN.concat(['x', 'y', 'h', 'out', 'bur']));
+    if (pod.x >= 0 && pod.y >= 0) world_put(sc, rec, +pod.k, pod);
+    else waiting_put(sc, rec, pod);
+    scan_keys(sc, 'regions[].map.pods[]', pod, POD_TAKEN.concat(['x', 'y', 'h', 'out', 'bur', 'shed']));
   }
 }
 
-// Does the old pod lie in a place the record holds: an object with a tile (a returned pod waiting for its first visit has none), in a place
-// cell (not a cave) that has room for it? What it does not is counted or failed.
+// A pod with no tile yet (x -1) waits for the first visit to its place, as a pod the Station returned does: a row of the dock's list, which
+// buries it hidden 3 to 6 tiles from where he comes in (rules/dock-return.mjs). Its number is the id's, or the next of the realm.
+function waiting_put(sc, rec, pod) {
+  const at = rec.pend_count;
+  const lettered = row.idk === IDK_RETURNED || row.idk === IDK_GROUND || row.idk === IDK_LAID;
+  rec.pend_ret[at] = lettered ? row.idb : Math.min(rec.next_id, NUMBER_MAX);
+  if (!lettered) rec.next_id += 1;
+  rec.pend_sp[at] = row.sp;
+  rec.pend_ground[at] = row.ground;
+  rec.pend_gs[at] = row.gs === GS_NONE ? 0 : row.gs;
+  rec.pend_cell[at] = row.cell;
+  rec.pend_shed[at] = scan_int(sc, pod.shed, 0, NUMBER_MAX, 0);
+  rec.pend_count += 1;
+}
+
+// Does the old pod lie in a place the record holds, or wait for one (a returned pod with no tile yet): in a place cell (not a cave) with
+// room for it? What it does not is counted or failed.
 function world_pod_lies(sc, rec, pod) {
   if (!pod || typeof pod !== 'object') { scan_fail(sc, SAVE_ERR_FIELD); return false; }
-  if (!(pod.x >= 0 && pod.y >= 0)) { scan_add(sc, 'regions[].map.pods (no tile to lie on yet)', 1); return false; }
   if (!/^[0-9]+$/.test(String(pod.k)) || +pod.k >= MAP_CELLS) { scan_add(sc, 'regions[].map.pods (in a cave)', 1); return false; }
+  if (!(pod.x >= 0 && pod.y >= 0)) {
+    if (rec.pend_count < PEND_MAX) return true;
+    scan_fail(sc, SAVE_ERR_SIZE);
+    return false;
+  }
   if (rec.pl_pod_n[+pod.k] >= WORLD_POD_MAX) { scan_fail(sc, SAVE_ERR_SIZE); return false; }
   return true;
 }

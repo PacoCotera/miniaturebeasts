@@ -14,7 +14,7 @@ import { place_hand, place_hand_pod } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { PHASE_START, PHASE_PLACE, MAP_CELLS } from '../data/expedition.mjs';
 import { EV_POD_RETURNED } from '../data/codes.mjs';
-import { RET_MAX } from '../data/dock.mjs';
+import { RET_MAX, PEND_MAX } from '../data/dock.mjs';
 import { HOW_GROUND, IDK_RETURNED, WORLD_POD_MAX, GROUND_POND } from '../data/hold.mjs';
 import { pod_id_text } from '../data/pod-id.mjs';
 import { cheb } from './cheb.mjs';
@@ -95,16 +95,17 @@ test('a pod for no place is taken in and forgotten; a full waiting list leaves t
   dock_take(g, words([[1, -1, 0], [2, MAP_CELLS, 0]]));
   assert.equal(g.dock.pend_n, 0);
   assert.equal(g.dock.ret_seen, 2);
-  const rows = [];
-  for (let k = 0; k < RET_MAX + 2; k++) rows.push([3 + k, 5, 0]);
-  const inn = words(rows.slice(0, RET_MAX));
-  dock_take(g, inn);
-  assert.equal(g.dock.pend_n, RET_MAX);
-  assert.equal(g.dock.ret_seen, 2 + RET_MAX);
-  const more = words([[3 + RET_MAX, 5, 0]]);
-  dock_take(g, more);
-  assert.equal(g.dock.pend_n, RET_MAX, 'no room: it waits, unmarked');
-  assert.equal(g.dock.ret_seen, 2 + RET_MAX);
+  let next = 3;
+  for (let reading = 0; reading < PEND_MAX / RET_MAX; reading++) {
+    const rows = [];
+    for (let k = 0; k < RET_MAX; k++) rows.push([next++, 5, 0]);
+    dock_take(g, words(rows));
+  }
+  assert.equal(g.dock.pend_n, PEND_MAX);
+  assert.equal(g.dock.ret_seen, 2 + PEND_MAX);
+  dock_take(g, words([[next, 5, 0]]));
+  assert.equal(g.dock.pend_n, PEND_MAX, 'no room: it waits, unmarked');
+  assert.equal(g.dock.ret_seen, 2 + PEND_MAX);
 });
 
 test('the pod is buried when he first comes into its place: three to six tiles from where he came in, on ground he can reach, as the pod of that number', () => {

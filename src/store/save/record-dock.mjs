@@ -1,5 +1,5 @@
 // The dock part of the save's record (format 4, and the returned pods waiting, added to it later). record.mjs spreads it into save_new.
-import { TRIP_MAX, REFUSED_MAX, RET_MAX } from '../../data/dock.mjs';
+import { TRIP_MAX, REFUSED_MAX, PEND_MAX } from '../../data/dock.mjs';
 import { MIBI_MAX, CARRY_MAX } from '../../data/save-limits.mjs';
 
 // Format 4, the dock. The Probe's tier and Shield, the Station's numbers taken (probe_seen, carry_seen above), the mibis, the
@@ -34,11 +34,11 @@ export function pending_new() {
   return {
     ret_seen: 0,
     pend_count: 0,
-    pend_ret: new Uint16Array(RET_MAX),
-    pend_sp: new Uint8Array(RET_MAX),
-    pend_ground: new Uint8Array(RET_MAX),
-    pend_gs: new Uint32Array(RET_MAX),
-    pend_cell: new Int16Array(RET_MAX),
-    pend_shed: new Uint16Array(RET_MAX),
+    pend_ret: new Uint16Array(PEND_MAX),
+    pend_sp: new Uint8Array(PEND_MAX),
+    pend_ground: new Uint8Array(PEND_MAX),
+    pend_gs: new Uint32Array(PEND_MAX),
+    pend_cell: new Int16Array(PEND_MAX),
+    pend_shed: new Uint16Array(PEND_MAX),
   };
 }

@@ -219,11 +219,6 @@ export const DROPPED = [
   ['resetSeen', ON_PURPOSE, 'the release-reset notice was shown: screen state'],
 
   // What is left of the pods, samples, crates and trips the converter keeps (convert/convert_hold.mjs).
-  [
-    'regions[].map.pods (no tile to lie on yet)', 4,
-    'a returned pod that waits for its first visit to the place (x -1): ' +
-    'the rewrite keeps it in the dock\'s own list once the Station returns it, and the old save\'s waiting one is not carried'
-  ],
   ['regions[].map.pods (in a cave)', 12, 'a pod lying in a cave: caves are left out of the first version'],
   ['pods[].k (a key that is not a place cell)', 12, 'the place a pod was taken in was a cave: the record keeps no place for it'],
   [

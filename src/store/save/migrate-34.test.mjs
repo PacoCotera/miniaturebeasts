@@ -36,6 +36,18 @@ test('a record can name every id of the table and no more', () => {
   assert.equal(codec_read(JSON.stringify(doc)).err, SAVE_ERR_SIZE);
 });
 
+test('a record keeps 28 pods waiting for their first visit, and a 65th is refused', () => {
+  const rec = save_new();
+  rec.pend_count = 28;
+  for (let i = 0; i < 28; i++) { rec.pend_ret[i] = 300 + i; rec.pend_cell[i] = 100 + i; }
+  const back = codec_read(codec_write(rec));
+  assert.equal(back.err, SAVE_OK);
+  assert.deepEqual(back.record, rec);
+  const doc = JSON.parse(codec_write(rec));
+  doc.pend_ret = new Array(65).fill(1);
+  assert.equal(codec_read(JSON.stringify(doc)).err, SAVE_ERR_SIZE);
+});
+
 test('a format 33 text reads with the 16 it named, in order', () => {
   const rec = save_new();
   rec.named_count = 16;

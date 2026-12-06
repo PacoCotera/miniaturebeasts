@@ -5,7 +5,7 @@
 // EV_POD_RETURNED (a = the cell).
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { EV_POD_RETURNED } from '../data/codes.mjs';
-import { RET_MAX } from '../data/dock.mjs';
+import { PEND_MAX } from '../data/dock.mjs';
 import { PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { HOW_GROUND, IDK_RETURNED, WORLD_POD_MAX } from '../data/hold.mjs';
 import { game_emit, game_here } from '../state/game.mjs';
@@ -42,7 +42,7 @@ export function dock_take_returned(game, inn) {
       dock_set_ret_seen(dock, inn.ret_seq[next]);
       continue;
     }
-    if (dock.pend_n >= RET_MAX) return;
+    if (dock.pend_n >= PEND_MAX) return;
     dock_pend_put(dock, {
       ret: inn.ret_seq[next], sp: inn.ret_sp[next], ground: inn.ret_ground[next], gs: inn.ret_gs[next], cell, shed: inn.ret_shed[next],
     });
