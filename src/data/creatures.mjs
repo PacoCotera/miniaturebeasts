@@ -201,8 +201,10 @@ export const STIR_OUTSIDE = 3;
 // The entries of the creature pack (baked/pack/creature.pack), for the kinds of the home region (data/species.mjs REGION_KINDS_HOME): the
 // rows table (CREATURE_ROW_N numbers a kind), the frames (Loika idle and step, Tuikis idle and step, Untuva idle), the minis (one a kind),
 // the tables the page draws them through at dusk and at night, the colours the walk palette lacked (the palette numbers they go at, and the
-// colours as 0xRRGGBB), and the first row of the Loika that is drawn (a table of one number).
+// colours as 0xRRGGBB), the first row of the Loika that is drawn (a table of one number), and the two frames of the Loika curled asleep on
+// her bed (the reference's signed pictures, drawn in place of her idle).
 export const CREATURE_KINDS = 3;
+export const CREATURE_CURL_FRAMES = 2;
 export const CREATURE_FRAMES = 5;
 export const CREATURE_ENTRY_ROWS = 0;
 export const CREATURE_ENTRY_FRAME = 1;
@@ -212,7 +214,8 @@ export const CREATURE_ENTRY_NIGHT = 10;
 export const CREATURE_ENTRY_EXTRA_AT = 11;
 export const CREATURE_ENTRY_EXTRA_COLOUR = 12;
 export const CREATURE_ENTRY_TOP = 13;
-export const CREATURE_ENTRIES = 14;
+export const CREATURE_ENTRY_CURL = 14;
+export const CREATURE_ENTRIES = 16;
 
 // What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
 export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops

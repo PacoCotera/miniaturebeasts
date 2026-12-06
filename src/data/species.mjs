@@ -2,6 +2,10 @@
 // from the reference's species.mjs and world.mjs (commit f901589); never edited by hand. A column lands with the rule that reads it.
 // How many kinds there are.
 export const SP_N = 20;
+// The kinds the draw tells apart by number: the Loika (the only one with a curled picture and idle beats) and the Tuikis (its calm
+// poses stop its idle bob).
+export const SP_LOIKA = 0;
+export const SP_TUIKIS = 1;
 // The land kinds the kind lives on: one bit for each land code of the reference's L (0 meadow .. 3 wood), from SPECIES[sp].hab.
 export const SP_HAB = Uint8Array.from([3, 12, 11, 8, 9, 9, 4, 1, 8, 2, 8, 1, 6, 2, 1, 4, 1, 5, 2, 8]);
 // The bits of SP_FLAGS: the kind takes the fruit (SPECIES[sp].eats).

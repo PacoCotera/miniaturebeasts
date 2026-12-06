@@ -94,6 +94,7 @@ export const PAWN_FRAME_MS = 75;        // the held arrow's frame changes every 
 export const WILD_BOB_MS = 5000;
 export const WILD_BOB_RATE = 12;
 export const WILD_BOB_ID = 1850;    // each Loika's beat is moved on by her id: 0.37 of a beat
+export const WILD_JIGGLE_RATE = 16;   // the shake, a full belly and the glow move her a pixel left, then right, 16 times a second
 
 // A row: the event, its sound, its effect flags, where the effect stands. The reason a row is empty stands beside it.
 export const EVENT_ROWS = [

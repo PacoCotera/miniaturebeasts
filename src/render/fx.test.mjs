@@ -178,7 +178,7 @@ test('a wild one slides to her new tile in 170 ms with her step frames, stands w
   game_cr_move(g, i, 6, 4, 1);
   wild_sync(fx, g, 2000, 1);
   p = wild_pose(fx, g, i, 2000, 1);
-  assert.deepEqual([p.x, p.step, p.dy], [(4 + APRON) * TILE, 0, 0]);
+  assert.deepEqual([p.x, p.step], [(4 + APRON) * TILE, 0]);
   assert.equal(wild_sliding(fx, 2050), 1);
   p = wild_pose(fx, g, i, 2000 + WILD_TWEEN_MS / 2, 1);
   assert.deepEqual([p.x, p.step], [(5 + APRON) * TILE, 1]);

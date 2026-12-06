@@ -9,10 +9,12 @@
 //   node tools/bake-creature-art.mjs --ref <reference tree> --check   bake again and compare with the files
 // It ends with a line when the numbers the colours take are not the `kinds` range of the palette's source: move them there.
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-import { join } from 'node:path';
+import { join, extname } from 'node:path';
 import { free_slots, range_numbers } from '../parity/palette-free.mjs';
 import { table_read, picture_read, sources_write } from './art-source.mjs';
+import { png_decode } from './png.mjs';
 import { REGION_KINDS_HOME } from '../src/data/species.mjs';
 
 const SIZE = 32;
@@ -60,7 +62,28 @@ const kinds = Array.from(REGION_KINDS_HOME).map((sp) => {
   const mini = token(`miniArt(${sp}, false)`, MINI_SIZE);
   return { sp, name: page.run(`SPECIES[${sp}].name`).toLowerCase(), frames, mini, hop: hoppers.includes(sp) ? 1 : 0 };
 });
-const walk_tokens = kinds.flatMap((k) => k.frames);
+// The Loika's curled sleeper: her signed pictures of her asleep on her bed (the reference's own files, kept byte for byte), drawn in place
+// of her idle. The page's token of each frame gives the colours' page numbers for the dusk and night tables; it must be the file's pixels.
+const signed_rows = JSON.parse(readFileSync(join(options.ref, 'art/signed.json'), 'utf8'));
+const curl_files = [0, 1].map((frame) => {
+  const stem = 'prototypes/exploration/art/walk/loika-curl-loika-s01-idle-right-plain-curl-' + frame;
+  const sign = signed_rows.signed.find((one) => one.path.startsWith(stem + '.'));
+  if (sign === undefined) throw new Error(stem + ' is not in the signed list');
+  const bytes = readFileSync(join(options.ref, sign.path));
+  if (sign.sha256 !== createHash('sha256').update(bytes).digest('hex')) throw new Error(sign.path + ' is not its signed file');
+  return { bytes, sign: sign.id, path: sign.path, file: 'loika_curl_' + frame + extname(sign.path) };
+});
+const curls = [0, 1].map((frame) => {
+  const made_token = token(`tokenPB(CURLED_LOIKA.plain[${frame}], 32)`, SIZE);
+  const file = png_decode(curl_files[frame].bytes);
+  const same = made_token.rgb.every((colour, i) => {
+    const pixel = Array.from(file.data.subarray(i * 4, i * 4 + 4));
+    return colour === null ? pixel[3] === 0 : pixel[3] === 255 && colour.join() === pixel.slice(0, 3).join();
+  });
+  if (!same) throw new Error('the page\'s curled token ' + frame + ' is not its signed file');
+  return made_token;
+});
+const walk_tokens = [...kinds.flatMap((k) => k.frames), ...curls];
 // the page colour each of their colours is (two page colours can share one rgb: the token's own)
 walk_tokens.forEach((token) => token.rgb.forEach((colour, i) => { if (colour) page_index_of.set(packed(colour), token.page[i]); }));
 
@@ -146,6 +169,13 @@ const pictures = [...kinds.flatMap((k) => k.frames.map((token, i) => ({ name: k.
 const made = pictures.map(({ name, token }) => ({
   row: { name: 'creature/' + name, ...PICTURE_SOURCE }, picture: { width: token.w, height: token.h, data: rgba_of(token) },
 }));
+// The curled frames are the reference's signed files as they are: its own path, its pixel desk and its signed list's id.
+const curl_made = curl_files.map((file, frame) => ({
+  row: {
+    name: 'creature/loika_curl_' + frame, origin: 'game', path: file.path, made: 'pixel', desk: 'pixel', sign: file.sign, licence: 'ours',
+  },
+  bytes: file.bytes, file: file.file,
+}));
 const tables_of = {
   'creature/rows': rows.flatMap((row) => [row.first, row.frames, row.mini, row.hop]),
   'creature/table_dusk': tables.dusk,
@@ -167,13 +197,14 @@ if (!ranges_say) {
 
 if (options.check) {
   const saved = ({ row }) => Buffer.from(picture_read(ROOT, row.name).data);
-  const same_pictures = made.every((one) => Buffer.compare(saved(one), Buffer.from(one.picture.data)) === 0);
+  const same_curls = curl_made.every((one) => Buffer.compare(readFileSync(join(ROOT, 'assets/creature', one.file)), one.bytes) === 0);
+  const same_pictures = same_curls && made.every((one) => Buffer.compare(saved(one), Buffer.from(one.picture.data)) === 0);
   const same_tables = readFileSync(join(ROOT, 'assets/creature/tables.json'), 'utf8') === tables_text;
   const same = same_pictures && same_tables && ranges_say;
   const words = 'pictures ' + same_pictures + ', tables ' + same_tables + ', palette ranges ' + ranges_say;
   console.log(same ? 'assets/creature/ is what the reference gives' : 'assets/creature/ DIFFERS from the reference (' + words + ')');
   process.exit(same ? 0 : 1);
 }
-sources_write(ROOT, 'creature', [...made, { row: { name: 'creature/tables', ...TABLE_SOURCE }, text: tables_text }]);
+sources_write(ROOT, 'creature', [...made, ...curl_made, { row: { name: 'creature/tables', ...TABLE_SOURCE }, text: tables_text }]);
 console.log(JSON.stringify({ kinds: kinds.length, frames: frames.length, minis: minis.length, colours_wanted: wanted.size,
   colours_given_a_free_number: extra.length, free_numbers: open_slots.length, palette_ranges_say_so: ranges_say }));

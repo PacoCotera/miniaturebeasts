@@ -14,6 +14,7 @@ import { SND_GAIN } from './data/effects.mjs';
 import { EV_PLATE_LOST } from './data/codes.mjs';
 import { HIT_LOCK_MS } from './data/strike.mjs';
 import { sight_call_reach } from './state/night.mjs';
+import { wild_curled } from './rules/wild-curled.mjs';
 import { game_events_clear } from './state/game.mjs';
 import { TALLY_N } from './data/end.mjs';
 import { MAT_COUNT } from './data/hold.mjs';
@@ -82,6 +83,7 @@ export function fx_before_draw(game, scene, now, motion) {
   scene.motion = motion;
   wild_sync(fxs.fx, game, now, motion);
   pawn_sync(fxs.fx.pl, game, now, motion, scene.walk);
+  if (game.slot >= 0) for (let i = 0; i < game_here(game).cr_n; i++) scene.curled[i] = wild_curled(game, i);
 }
 
 // After the world: the effects painted into its picture.

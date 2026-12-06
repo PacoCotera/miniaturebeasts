@@ -223,19 +223,22 @@ function creature_lut(art, light) {
 }
 
 // It is alive as the reference draws it (render/fx.mjs wild_pose): it slides to its new tile, the first half in its idle picture (the
-// reference's frame 0 is the idle) and the second in its walking frame when its kind has one, a hopper's drawn 1 px higher, and standing it
-// bobs a pixel to its own beat; with less motion asked for it stands still. The pictures are the kind's (its row in the creature art).
+// reference's frame 0 is the idle) and the second in its walking frame when its kind has one, a hopper's drawn 1 px higher; standing in
+// an idle pose it bobs a pixel to its own beat, as a kind with no walking frame does while it slides too, and shaking it jiggles a
+// pixel aside; with less motion asked for it stands still. A Loika asleep at her bed is drawn curled, in her curled picture of her beat.
+// The pictures are the kind's (its row in the creature art).
 function creature_draw(port, art, sc, i) {
   const game = sc.game;
   const pl = game_here(game);
   const pose = wild_pose(sc.fx, game, i, sc.now, sc.motion);
   const row = pl.cr_sp[i] * CREATURE_ROW_N;
   const rows = art.creature_rows;
-  const stepping = pose.step === 1 && rows[row + CREATURE_ROW_FRAMES] === 2;
-  const bx = pose.x + PAWN_DX;
-  const by = pose.y + PAWN_DY + pose.dy - (stepping ? rows[row + CREATURE_ROW_HOP] : 0);
+  const has_step = rows[row + CREATURE_ROW_FRAMES] === 2;
+  const stepping = pose.step === 1 && has_step;
+  const bx = pose.x + PAWN_DX + pose.dx;
+  const by = pose.y + PAWN_DY + (pose.step >= 0 && has_step ? 0 : pose.dy) - (stepping ? rows[row + CREATURE_ROW_HOP] : 0);
   const flip = pl.cr_face[i] < 0;
-  const frame = art.creature_frames[rows[row + CREATURE_ROW_FIRST] + (stepping ? 1 : 0)];
+  const frame = sc.curled[i] === 1 ? art.creature_curl[pose.beat] : art.creature_frames[rows[row + CREATURE_ROW_FIRST] + (stepping ? 1 : 0)];
   port_blit(port, bx, by, pic_of(frame, CREATURE_SIZE, CREATURE_SIZE, flip), creature_lut(art, sc.light));
 }
 

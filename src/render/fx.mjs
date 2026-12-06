@@ -7,8 +7,9 @@ import {
   EVENT_FLAGS, EVENT_AT, EVENT_TAKES, FXF_BURST, FXF_FLOAT, FXF_GLINT, FXF_PULSE, FXF_BUMP, FXF_GLINT_PODS, FXF_FLASH, AT_PAWN, AT_FRONT,
   AT_BUSH, AT_SLAB, AT_LOIKA, AT_TILE,
   BURST_MS, FLOAT_MS, GLINT_MS, GLINT_CALL_DELAY_MS, PULSE_MS, FLASH_MS, BUMP_MS, BUMP_STEP_MS, POP_MS, FX_BURST_MAX, FX_FLOAT_MAX,
-  FX_GLINT_MAX, WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID,
+  FX_GLINT_MAX, WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID, WILD_JIGGLE_RATE,
 } from '../data/effects.mjs';
+import { wild_motion, wild_steps, MOTION_BOB, MOTION_SHAKE } from './wild-motion.mjs';
 import { EV_TOOK_POD, EV_TOOK_HER, EV_PLATE_LOST } from '../data/codes.mjs';
 import { MAT_COUNT } from '../data/hold.mjs';
 import { PLATE_BLINK_MS } from '../data/strike.mjs';
@@ -283,9 +284,21 @@ function wild_at(fx, slot, now, motion) {
   return at_pos;
 }
 
-// A wild one's picture and place now: { x, y } the tile's corner in place pixels (sliding), frame 0 idle or 1 / 2 the step frames (first
-// and second half of the slide), dy her idle bob.
-export const wild = { x: 0, y: 0, step: -1, dy: 0 };
+// A wild one's picture and place now: { x, y } the tile's corner in place pixels (sliding), step the half of the slide she is in (0 or 1)
+// or -1 when she is not stepping, beat her own beat (0 or 1: her bob's pixel, and the frame of her curled picture), dy the pixel her
+// state bobs her (the beat, or 0) and dx the pixel her shake jiggles her. Whether the bob stops for a step frame is the draw's: a kind
+// with none bobs while she slides.
+export const wild = { x: 0, y: 0, step: -1, beat: 0, dy: 0, dx: 0 };
+
+// The beat of the idle bob, 0 or 1: each wild one has her own, moved on by her id.
+function wild_bob(id, now) {
+  return Math.floor(((now % WILD_BOB_MS) * WILD_BOB_RATE + id * WILD_BOB_ID) / WILD_BOB_MS) & 1;
+}
+
+// The jiggle's side, -1 or 1.
+function wild_jiggle(now) {
+  return Math.floor((now * WILD_JIGGLE_RATE) / 1000) % 2 === 1 ? 1 : -1;
+}
 
 export function wild_pose(fx, game, i, now, motion) {
   const pl = game_here(game);
@@ -293,26 +306,32 @@ export function wild_pose(fx, game, i, now, motion) {
   wild.x = (pl.cr_x[i] + APRON) * TILE;
   wild.y = (pl.cr_y[i] + APRON) * TILE;
   wild.step = -1;
+  wild.beat = 0;
   wild.dy = 0;
+  wild.dx = 0;
   if (slot < 0 || motion === 0) return wild;
   const slid = wild_at(fx, slot, now, motion);
   wild.x = slid.x;
   wild.y = slid.y;
   const elapsed = now - fx.wild_at[slot];
   const sliding = elapsed < WILD_TWEEN_MS && (fx.wild_from_x[slot] !== fx.wild_to_x[slot] || fx.wild_from_y[slot] !== fx.wild_to_y[slot]);
-  if (sliding) wild.step = elapsed * 2 >= WILD_TWEEN_MS ? 1 : 0;
-  else wild.dy = Math.floor(((now % WILD_BOB_MS) * WILD_BOB_RATE + pl.cr_id[i] * WILD_BOB_ID) / WILD_BOB_MS) & 1;
+  if (sliding && wild_steps(pl.cr_st[i]) === 1) wild.step = elapsed * 2 >= WILD_TWEEN_MS ? 1 : 0;
+  wild.beat = wild_bob(pl.cr_id[i], now);
+  const moves = wild_motion(pl, i);
+  if (moves === MOTION_BOB) wild.dy = wild.beat;
+  if (moves === MOTION_SHAKE) wild.dx = wild_jiggle(now);
   return wild;
 }
 
-// A key for the idle bob of every wild one in the place: it changes when one of them takes her next beat, so the page
+// A key for what moves every wild one in the place: it changes when one of them takes her next beat or her next jiggle, so the page
 // redraws then and not every frame.
 export function wild_beat(game, now, motion) {
   if (motion === 0) return 0;
   const pl = game_here(game);
   let key = 0;
   for (let i = 0; i < pl.cr_n; i++) {
-    key |= (Math.floor(((now % WILD_BOB_MS) * WILD_BOB_RATE + pl.cr_id[i] * WILD_BOB_ID) / WILD_BOB_MS) & 1) << i;
+    const phase = wild_motion(pl, i) === MOTION_SHAKE ? (wild_jiggle(now) === 1 ? 1 : 0) : wild_bob(pl.cr_id[i], now);
+    key |= phase << i;
   }
   return key;
 }
