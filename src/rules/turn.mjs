@@ -14,7 +14,7 @@ import { PLACE_RECS } from '../data/expedition.mjs';
 import { FEAT_MAX } from '../data/walk.mjs';
 import { night_fed_clear } from '../state/night.mjs';
 import { night_wake } from './night.mjs';
-import { weather_marks_clear } from '../state/weather.mjs';
+import { weather_marks_clear, weather_trail_spent } from '../state/weather.mjs';
 import { cups_turn } from './cups.mjs';
 import { turn_stream_run } from './turn-stream.mjs';
 
@@ -56,6 +56,7 @@ function turn_borne(game) {
 // of this call.
 function turn_marks_spent(game) {
   weather_marks_clear(game.weather);
+  weather_trail_spent(game.weather);
 }
 
 // The night passes. The order of the notes is the reference's: her waking where her pod lay, "Night passed. A new day", then

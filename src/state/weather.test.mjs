@@ -5,6 +5,8 @@ import { game_new } from './game.mjs';
 import {
   weather_new, weather_clear, weather_band_set, weather_band_move, weather_band_gone, weather_bank_set, weather_mark, weather_marks_clear, weather_trip_set, weather_set_anchor,
 } from './weather.mjs';
+import { weather_keep, weather_trail_add, weather_trail_spent } from './weather.mjs';
+import { TRAIL_THIS, TRAIL_KEPT } from '../data/weather.mjs';
 import { weather_band_read, weather_band_covers, weather_off, weather_rain_ends_in } from './weather.mjs';
 import { weather_covers, weather_lull, weather_rain, weather_peak, weather_level, weather_in_bank, weather_bank_near, weather_bank_active } from './weather.mjs';
 
@@ -131,4 +133,17 @@ test('clear forgets the expedition but keeps the anchor and the marks (the turn 
   assert.equal(w.marks[17], 1);
   weather_marks_clear(w);
   assert.equal(w.marks[17], 0);
+});
+
+test('the trail: an expedition\'s cells join the day\'s when it ends, a new one starts empty, the turn spends the day\'s', () => {
+  const w = weather_new();
+  weather_trail_add(w, 40);
+  assert.equal(w.trail[40], TRAIL_THIS);
+  weather_keep(w);
+  assert.equal(w.trail[40], TRAIL_THIS | TRAIL_KEPT);
+  weather_clear(w);   // the next expedition sets out
+  assert.equal(w.trail[40], TRAIL_KEPT);
+  weather_trail_add(w, 41);
+  weather_trail_spent(w);   // a night passes in it: the day's is spent, its own stays
+  assert.deepEqual([w.trail[40], w.trail[41]], [0, TRAIL_THIS]);
 });

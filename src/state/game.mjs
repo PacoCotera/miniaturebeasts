@@ -17,7 +17,7 @@ import { dock_new } from './dock.mjs';
 import { book_new } from './book.mjs';
 import { her_new } from './her.mjs';
 import { lead_new } from './lead.mjs';
-import { weather_new } from './weather.mjs';
+import { weather_new, weather_trail_add } from './weather.mjs';
 import { strike_new } from './strike.mjs';
 import { rest_new } from './rest.mjs';
 import { roster_new } from './roster.mjs';
@@ -333,8 +333,10 @@ export function game_map_reveal(game, cell) {
   return 1;
 }
 
+// He is on `cell` of the map: it is seen to be been, and it is on the trail (the reference's markBeen and ex.trail.push, :1908).
 export function game_map_been(game, cell) {
   game.been[cell] = 1;
+  weather_trail_add(game.weather, cell);
 }
 
 export function game_set_entered(game, slot) {

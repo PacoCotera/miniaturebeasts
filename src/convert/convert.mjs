@@ -239,7 +239,7 @@ function conv_exp_more(sc, rec, ex, patch) {
     [
       'callsAt', 'pos', 'start', 'actions', 'range', 'hold', 'shield', 'smax', 'carry', 'patch', 'cargo', 'reach', 'entered', 'live', 'n',
       'nights', 'storm', 'fog', 'hadStorm', 'tripStorm', 'stormCells', 'warm', 'stray', 'mstrike', 'passWarned', 'hitAt', 'stats', 'dark',
-      'darkRep', 'met'
+      'darkRep', 'met', 'trail'
     ]
   );
   scan_keys(sc, 'exp.cargo', cg, ['d', 'e', 's', 'pods', 'samples']);

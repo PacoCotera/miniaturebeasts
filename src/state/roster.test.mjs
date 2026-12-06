@@ -33,14 +33,16 @@ test('the writers move one creature and go into or out of a cave', () => {
 });
 
 test('a roam file puts edges, the gate and the new game\'s list in the realm; none leaves every edge shut', () => {
-  const realm = {};
+  const realm = { pass: new Uint8Array(MAP_CELLS).fill(1) };
   roam_new(realm);
   assert.equal(roam_load(realm, null), ROAM_OK);
   assert.equal(realm.edge[5], 255);
+  assert.equal(realm.comp.every((cell) => cell === 0), true);
   const bytes = roam_bytes({ seed: 9, gate: 184, edge: new Array(2 * MAP_CELLS).fill(0), cr: [[1, 0, 16, 0, 80, 0, 0], [2, 1, 18, 1, 47, 3, 1]] });
   assert.equal(roam_load(realm, bytes), ROAM_OK);
   assert.equal(realm.gate, 184);
   assert.equal(realm.edge[5], 0);
+  assert.equal(realm.comp.every((cell) => cell === 1), true);
   const r = roster_new();
   roster_from_realm(r, realm);
   assert.deepEqual([r.n, r.id[1], r.sp[1], r.cell[1], r.cv[1], r.b[1], r.s[1], r.young[1]], [2, 2, 1, 18, 1, 47, 3, 1]);

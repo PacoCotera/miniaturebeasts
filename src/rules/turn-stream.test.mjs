@@ -9,7 +9,7 @@ import { trip_set_seed } from '../state/bay.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 
 function world_make() {
-  const realm = { land: new Uint8Array(MAP_CELLS), pass: new Uint8Array(MAP_CELLS).fill(1), island: new Uint8Array(MAP_CELLS), edge: new Uint8Array(2 * MAP_CELLS), gate: -1 };
+  const realm = { land: new Uint8Array(MAP_CELLS), pass: new Uint8Array(MAP_CELLS).fill(1), island: new Uint8Array(MAP_CELLS), edge: new Uint8Array(2 * MAP_CELLS), comp: new Uint8Array(MAP_CELLS), gate: -1 };
   return { realm };
 }
 

@@ -3,7 +3,9 @@
 // both), and the cell the last expedition ended on (the map's lastPos, the reference's ui.lastPos). The reference's constants are the
 // rewrite's (data/weather.mjs): a band of another speed or width, or a bank of another radius, goes to the left-out list. Pure; no throw.
 import { MAP_CELLS, SAVE_ERR_FIELD } from '../data/save-limits.mjs';
-import { BAND_W, BAND_SPEED, BANK_RADIUS, WD_BAND_X, WD_BANK_X, WD_BANK_Y, WD_BANK_DX, WD_BANK_DY } from '../data/weather.mjs';
+import {
+  BAND_W, BAND_SPEED, BANK_RADIUS, WD_BAND_X, WD_BANK_X, WD_BANK_Y, WD_BANK_DX, WD_BANK_DY, TRAIL_THIS, TRAIL_KEPT,
+} from '../data/weather.mjs';
 import { scan_int, scan_add, scan_fail, scan_keys } from './scan.mjs';
 
 const BIG = Number.MAX_SAFE_INTEGER;
@@ -75,13 +77,24 @@ function conv_flashes(sc, rec, ex) {
   else if (cells !== undefined && cells !== null) scan_fail(sc, SAVE_ERR_FIELD);
 }
 
+// The cells he walked: a list of cells (exp.trail, day.pend.trail), each a bit of the trail. An entry that is not a cell is counted.
+function conv_trail(sc, rec, list, bit, field) {
+  if (list === undefined || list === null) return;
+  if (!Array.isArray(list)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
+  for (const cell of list) {
+    if (Number.isInteger(cell) && cell >= 0 && cell < MAP_CELLS) rec.wx_trail[cell] |= bit;
+    else scan_add(sc, field, 1);
+  }
+}
+
 // The day's pending list of marks: day.pend.storm.
 function conv_pending(sc, rec, day) {
   const pend = day && is_obj(day.pend) ? day.pend : null;
   if (!pend) return;
   if (Array.isArray(pend.storm)) for (const cell of pend.storm) kept_cell(sc, rec, cell);
   else if (pend.storm !== undefined && pend.storm !== null) scan_fail(sc, SAVE_ERR_FIELD);
-  scan_keys(sc, 'day.pend', pend, ['storm']);
+  conv_trail(sc, rec, pend.trail, TRAIL_KEPT, 'day.pend.trail (an entry that is not a cell)');
+  scan_keys(sc, 'day.pend', pend, ['storm', 'trail']);
 }
 
 // The marks of the expedition's flashes and the day's pending list of them.
@@ -98,6 +111,7 @@ export function conv_weather(sc, rec, save) {
     conv_bank(sc, rec, ex.fog);
     rec.wx_had = ex.hadStorm ? 1 : 0;
     rec.wx_trip = ex.tripStorm ? 1 : 0;
+    conv_trail(sc, rec, ex.trail, TRAIL_THIS, 'exp.trail (an entry that is not a cell)');
   }
   conv_marks(sc, rec, ex, is_obj(save.day) ? save.day : null);
   const map = save.regions[0].map;

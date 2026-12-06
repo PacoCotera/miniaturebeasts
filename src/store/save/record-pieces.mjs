@@ -21,6 +21,9 @@ export function weather_new() {
     // (the reference's day.pend.storm)
     wx_kept: new Int16Array(MAP_CELLS),
     wx_kept_n: 0,
+    // added in format 29: the cells he walked on the map, a bit each: 1 this expedition's, 2 kept by an earlier end of the day (the
+    // reference's ex.trail and day.pend.trail, which the turn's arrivals keep away from)
+    wx_trail: new Uint8Array(MAP_CELLS),
     wx_trip: 0,
     wx_had: 0,
     wx_anchor: -1,

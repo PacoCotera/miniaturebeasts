@@ -15,6 +15,7 @@ export function load_weather(rec, game) {
   for (let cell = 0; cell < MAP_CELLS; cell++) weather.marks[cell] = rec.wx_marks[cell];
   weather.kept_n = rec.wx_kept_n;
   for (let i = 0; i < weather.kept_n; i++) weather.kept[i] = rec.wx_kept[i];
+  for (let cell = 0; cell < MAP_CELLS; cell++) weather.trail[cell] = rec.wx_trail[cell];
   weather.trip = rec.wx_trip;
   weather.had = rec.wx_had;
   weather.anchor = rec.wx_anchor;
@@ -31,6 +32,7 @@ export function write_weather(rec, game) {
   for (let cell = 0; cell < MAP_CELLS; cell++) rec.wx_marks[cell] = weather.marks[cell];
   rec.wx_kept_n = weather.kept_n;
   for (let i = 0; i < weather.kept_n; i++) rec.wx_kept[i] = weather.kept[i];
+  for (let cell = 0; cell < MAP_CELLS; cell++) rec.wx_trail[cell] = weather.trail[cell];
   rec.wx_trip = weather.trip;
   rec.wx_had = weather.had;
   rec.wx_anchor = weather.anchor;

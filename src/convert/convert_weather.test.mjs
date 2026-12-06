@@ -55,3 +55,12 @@ test('the strikes are carried now (convert_strike.mjs): none of their fields is 
   for (const f of ['exp.stray', 'exp.mstrike']) assert.equal(out.dropped.some((d) => d.field.startsWith(f)), false, f);
   assert.deepEqual(unlisted(out), []);
 });
+
+test('the trail he walked is carried (format 29): the expedition\'s cells one bit, the day\'s pending ones the other, an entry that is no cell is counted', () => {
+  const out = conv(with_weather((s) => { s.exp.trail = [236, 220, 220]; s.day.pend.trail = [220, 15, 9999]; }));
+  assert.equal(out.err, SAVE_OK);
+  const r = out.record;
+  assert.deepEqual([r.wx_trail[236], r.wx_trail[220], r.wx_trail[15], r.wx_trail[0]], [1, 3, 2, 0]);
+  assert.equal(out.dropped.some((d) => d.field === 'day.pend.trail (an entry that is not a cell)' && d.count === 1), true);
+  for (const f of ['exp.trail', 'day.pend.trail']) assert.equal(out.dropped.some((d) => d.field === f), false, f);
+});

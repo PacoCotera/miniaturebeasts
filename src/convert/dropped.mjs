@@ -51,9 +51,6 @@ export const DROPPED = [
   ['found[] (a key with no code)', ON_PURPOSE, 'a once-flag no build of the reference writes: it has no code in data/once.mjs'],
   ['exp.moments', ON_PURPOSE, 'moments shown to him: display history'],
   ['exp.momented', ON_PURPOSE, 'which moments were shown: display history'],
-  ['exp.trail', 6, 'the places he went through, a list of places and not of tiles: only the far draws read it (:3882, :4003; a bloom\'s '
-    + 'centre and where the young arrive), which the rewrite does not build yet (the world turn, step 6); the map\'s trodden line '
-    + 'starts empty'],
   // The weather's band, bank, marks, flags and anchor are carried (weather part 1, convert_weather.mjs). What of them the rewrite's
   // constants cannot hold is listed:
   ['exp.storm.w', 12, 'a band of another width than the rewrite\'s: none is expected'],
@@ -148,8 +145,6 @@ export const DROPPED = [
     + 'prints read (carried: the night closes the fed Loikas, the sleep and shake records stop her habit, a note made today is not made '
     + 'twice, a print read today is not read twice), and the calm window\'s cw: and cwc: keys: the calm habit\'s own keys are dropped, '
     + 'step 6'],
-  ['day.pend.trail', 6, 'the trail waiting for the next turn, a list of places: only the far draws read it, which the rewrite '
-    + 'does not build yet (the world turn, step 6); its storm cells are carried'],
 
   // The region's map (step 3) and the places' own state (steps 3 to 5).
   // A sign's tracks and their turn are carried (format 22). Counted: the rest of a sign.

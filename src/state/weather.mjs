@@ -8,7 +8,7 @@ import { MAP_CELLS, MAP_W, MAP_H } from '../data/expedition.mjs';
 import {
   WD_N, WD_BAND_X, WD_BANK_X, WD_BANK_Y, WD_BANK_DX, WD_BANK_DY,
   BAND_W, BAND_SPEED, BAND_CRAWL, BAND_BEAT, RAIN_OFF, PEAK_OFF, LULL_CLOCK, LULL_FROM, LEVEL_NEAR, LEVEL_PEAK, LEVEL_RAIN, LEVEL_COVERED,
-  BANK_RADIUS, BANK_NEAR,
+  BANK_RADIUS, BANK_NEAR, TRAIL_THIS, TRAIL_KEPT,
 } from '../data/weather.mjs';
 
 export function weather_new() {
@@ -28,6 +28,9 @@ export function weather_new() {
     // them first (the reference's day.pend.storm).
     kept: new Int16Array(MAP_CELLS),
     kept_n: 0,                      // writer: weather_keep, weather_marks_clear, restore-weather. How many of kept are in use.
+    // writer: weather_trail_add, weather_clear, weather_keep, weather_trail_spent, restore-weather. The cells he has walked on the map:
+    // TRAIL_THIS for this expedition's (the reference's ex.trail), TRAIL_KEPT for those an earlier end of the day kept (day.pend.trail).
+    trail: new Uint8Array(MAP_CELLS),
     trip: 0,                        // writer: weather_trip_set, weather_clear. 1 once the band was over the Probe on an action.
     had: 0,                         // writer: weather_band_set, weather_clear. 1 when the expedition set out with a band.
     anchor: -1,                     // writer: weather_set_anchor. The cell the last expedition ended on, -1 before any.
@@ -46,6 +49,7 @@ export function weather_clear(weather) {
   weather.bank_at = 0;
   weather.trip = 0;
   weather.had = 0;
+  for (let cell = 0; cell < MAP_CELLS; cell++) weather.trail[cell] &= TRAIL_KEPT;   // the new expedition's trail starts empty
 }
 
 // The band is laid: west edge x, going `dir`, its clock at `turn`. The expedition had a storm.
@@ -96,9 +100,10 @@ export function weather_marks_clear(weather) {
 }
 
 // An expedition ends and the day goes on (the reference's endExpedition: day.pend.storm = the kept cells, then the expedition's own in
-// rising cell order, each once): the marked cells not kept yet are added.
+// rising cell order, each once): the marked cells not kept yet are added, and the expedition's trail joins the day's (turnPending).
 export function weather_keep(weather) {
   for (let cell = 0; cell < MAP_CELLS; cell++) {
+    if ((weather.trail[cell] & TRAIL_THIS) !== 0) weather.trail[cell] |= TRAIL_KEPT;
     if (weather.marks[cell] === 0) continue;
     let at = 0;
     while (at < weather.kept_n && weather.kept[at] !== cell) at++;
@@ -107,6 +112,17 @@ export function weather_keep(weather) {
       weather.kept_n += 1;
     }
   }
+}
+
+// He is on `cell` of the map (the reference's ex.trail.push).
+export function weather_trail_add(weather, cell) {
+  weather.trail[cell] |= TRAIL_THIS;
+}
+
+// The turn has read the day's pending trail: the day's is empty, the expedition's own stays (the reference's `S.day = freshDay()` leaves
+// ex.trail, which a night passed mid-expedition reads again at the next turn).
+export function weather_trail_spent(weather) {
+  for (let cell = 0; cell < MAP_CELLS; cell++) weather.trail[cell] &= TRAIL_THIS;
 }
 
 export function weather_trip_set(weather) {
