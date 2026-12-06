@@ -1,6 +1,6 @@
 {
  "src": {
-  "long_lines": 205,
+  "long_lines": 58,
   "params_over_5": 213,
   "comment_stale_names": 26,
   "comment_wrap_stumps": 0,
@@ -28,14 +28,14 @@
    "data": 0,
    "input": 0,
    "land": 294,
-   "lvgl": 1,
-   "main": 5,
-   "render": 17,
-   "rules": 65,
-   "sound": 1,
-   "state": 15,
-   "store": 15,
-   "ui": 74
+   "lvgl": 0,
+   "main": 0,
+   "render": 0,
+   "rules": 0,
+   "sound": 0,
+   "state": 0,
+   "store": 0,
+   "ui": 0
   },
   "one_letter_exports": {
    "data": 0,
@@ -51,10 +51,8 @@
    "ui": 0
   },
   "complexity": {
-   "count": 1,
-   "offenders": [
-    "main-page.mjs page_boot"
-   ]
+   "count": 0,
+   "offenders": []
   },
   "long_functions": {
    "count": 0,
