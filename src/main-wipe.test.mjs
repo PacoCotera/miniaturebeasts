@@ -20,7 +20,7 @@ const cover = { pixels: () => pixels };
 riding_build(hud_pieces, page_art);
 menu_build(cover);
 wipe_build(cover);
-const icon = { w: 1, h: 1, pixels: new Uint8Array(1), flip: 0 };
+const icon = { width: 1, height: 1, pixels: new Uint8Array(1), flip: 0 };
 const icons = new Proxy({}, { get: () => icon });
 const painted = () => pixels.filter((n) => n !== COVER_CLEAR).length;
 const covered = () => log.filter((call) => call.name === 'obj_set_pos').at(-1).args[2];   // the cover's last place: y

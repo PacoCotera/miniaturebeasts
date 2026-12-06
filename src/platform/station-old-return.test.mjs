@@ -89,7 +89,7 @@ test('a pod let go at the Station is in its cell on the next expedition, found b
   assert.deepEqual([pods.idk[0], pods.gs[0], pods.ground[0]], [IDK_RETURNED, GS, GROUND_POND]);
   assert.equal(setup.g.dock.pend_n, 0);
   const lv = setup.world.lv[setup.g.slot];
-  const at = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([dx, dy]) => lv.grid.reach[(pods.y[0] + dy) * lv.grid.w + pods.x[0] + dx]);
+  const at = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([dx, dy]) => lv.grid.reach[(pods.y[0] + dy) * lv.grid.width + pods.x[0] + dx]);
   game_set_pos(setup.g, pods.x[0] + at[0], pods.y[0] + at[1]);
   expedition_press(setup.g, setup.world, ACT_CALL);
   assert.equal(pods.out[0], 1, 'a Call beside it lifts it');
