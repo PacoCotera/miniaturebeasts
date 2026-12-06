@@ -350,7 +350,7 @@ export function game_tracks_put(game, slot, kinds, turn) {
   game_place(game, slot).tracks_turn = kinds === 0 ? 0 : turn;
 }
 
-// A creature of kind `sp` was in sight in the place: the place keeps the kind, one bit a kind number, for the map's row of kinds seen there.
+// A creature of kind `sp` was in sight in the place: the place keeps the kind, one bit a kind number, for the map's kinds seen there.
 export function game_kinds_put(game, slot, sp) {
   game_place(game, slot).kinds |= 1 << sp;
 }

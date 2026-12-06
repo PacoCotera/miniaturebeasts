@@ -71,7 +71,7 @@ test('none for a sighting of today (the signed piece is that row\'s)', () => {
   assert.equal(at(draw(loaded_with_art, game_with(1, 8, 8), MAP_SIZE_REACH), rx, ry), 200, 'today: the piece, not the mini');
 });
 
-test('the kinds seen in a place stand as their minis in a row from its top left, two to a row on the whole land, in the Mibis layers only', () => {
+test('the kinds seen in a place are their minis in rows from its top left, two to a row on the whole land, in Mibis only', () => {
   const game = game_with(1, 3, 8);
   game.place[FLAG].kinds = 1 | (1 << 1) | (1 << 2);   // kind 0 has no mini: it takes no room
   const gap = CREATURE_MINI_SIZE;

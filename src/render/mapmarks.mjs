@@ -180,8 +180,8 @@ function row_blit(piece, cell, left, top) {
   row_used[cell] += 1;
 }
 
-// The mini asked about stands next in the place's row of kinds: rows from the place's top left corner, as many to a row as the place's width
-// holds, none past its bottom.
+// The mini asked about stands next in the place's rows of kinds, from its top left corner: as many to a row as the place is wide, and
+// none that would stand past the place's bottom edge.
 function kinds_blit(cell, left, top) {
   const across = Math.max(1, ((MAPFILE_TILES_W * scene.win.scale) / CREATURE_MINI_SIZE) | 0);
   const at = kinds_used[cell];
