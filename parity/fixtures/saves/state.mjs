@@ -208,6 +208,7 @@ const ADDED = {
   25: [],
   26: [],
   27: ['target_cell'],
+  28: ['target_who'],
 };
 
 export function state_apply(rec, format, written) {
