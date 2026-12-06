@@ -42,7 +42,8 @@ function rows_whole(rows) {
 
 // bytes: the file; palette: the walk art's 768 bytes (red, green, blue for each of 256), to which the extra colours are written. Returns {
 // err, art }: art.rows the kinds' rows (CREATURE_ROW_N numbers a kind, by `cr_sp`); art.frames the CREATURE_FRAMES walk pictures and
-// art.minis the minis, each a CREATURE_SIZE or CREATURE_MINI_SIZE square of palette numbers; art.curl the Loika's two curled frames; art.saddled her saddled idle and step, art.saddled_curl her saddled curled frames;
+// art.minis the minis, each a CREATURE_SIZE or CREATURE_MINI_SIZE square of palette numbers; art.curl the Loika's two curled frames;
+// art.saddled her saddled idle and step, art.saddled_curl her saddled curled frames;
 // art.loika_top the first row of the Loika that is drawn, the higher of her two idle frames' (the name tag's place above her); art.dusk
 // and art.night the tables the page draws a wild one through at those hours (256 numbers each, made for the kinds' colours).
 export function creatureart_load(bytes, palette) {

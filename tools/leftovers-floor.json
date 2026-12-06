@@ -7,12 +7,10 @@
   "land": 20,
   "main": 1,
   "render": 1,
-  "rules": 1,
   "ui": 2
  },
  "test_only_files": {
   "land": 1,
-  "rules": 1,
   "ui": 1
  },
  "dev_paths": {

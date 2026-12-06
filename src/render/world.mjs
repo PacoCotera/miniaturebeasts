@@ -227,17 +227,15 @@ function creature_lut(art, light) {
 function creature_draw(port, art, sc, i) {
   const pl = game_here(sc.game);
   const pose = wild_pose(sc.fx, sc.game, i, sc.now, sc.motion);
-  const rows = art.creature_rows;
-  const row = pl.cr_sp[i] * CREATURE_ROW_N;
+  const rows = art.creature_rows, row = pl.cr_sp[i] * CREATURE_ROW_N;
   const has_step = rows[row + CREATURE_ROW_FRAMES] === 2;
   const stepping = pose.step === 1 && has_step;
-  const bx = pose.x + PAWN_DX + pose.dx;
   const by = pose.y + PAWN_DY + (pose.step >= 0 && has_step ? 0 : pose.dy) - (stepping ? rows[row + CREATURE_ROW_HOP] : 0);
   const saddled = ((sc.fx.saddled >> i) & 1) === 1;
   const frame = saddled ? art.creature_saddled[stepping ? 1 : 0] : art.creature_frames[rows[row + CREATURE_ROW_FIRST] + (stepping ? 1 : 0)];
-  const curl = saddled ? art.creature_saddled_curl : art.creature_curl;
-  const shown = ((sc.fx.curled >> i) & 1) === 1 ? curl[pose.beat] : frame;
-  port_blit(port, bx, by, pic_of(shown, CREATURE_SIZE, CREATURE_SIZE, pl.cr_face[i] < 0), creature_lut(art, sc.light));
+  const shown = ((sc.fx.curled >> i) & 1) === 1 ? (saddled ? art.creature_saddled_curl : art.creature_curl)[pose.beat] : frame;
+  const picture = pic_of(shown, CREATURE_SIZE, CREATURE_SIZE, pl.cr_face[i] < 0);
+  port_blit(port, pose.x + PAWN_DX + pose.dx, by, picture, creature_lut(art, sc.light));
   wild_marks_draw(port, sc, i, pose.x + PAWN_DX, pose.y + PAWN_DY);
 }
 

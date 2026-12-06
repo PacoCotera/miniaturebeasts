@@ -83,10 +83,10 @@ const curls = [0, 1].map((frame) => {
   if (!same) throw new Error('the page\'s curled token ' + frame + ' is not its signed file');
   return made_token;
 });
-// The saddled Loika's four frames (the pixel desk's signed pictures, kept byte for byte): her idle (also her step's first frame), her step's
-// second frame and her two curled frames. Each is found in the signed list by the path the list gives it, its file is read from where the
-// reference keeps it, and the page's token of the same frame must be the file's pixels. Her left-facing files are not kept: the draw turns
-// the right-facing one, as the page does for every kind.
+// The saddled Loika's four frames (the pixel desk's signed pictures, kept byte for byte): her idle (also her step's
+// first frame), her step's second frame and her two curled frames. Each is found in the signed list by the path the list gives it,
+// its file is read from where the reference keeps it, and the page's token of the same frame must be the file's pixels. Her
+// left-facing files are not kept: the draw turns the right-facing one, as the page does for every kind.
 const SADDLED_WALK = 'prototypes/exploration/index.html#STEP_ART/loika-s01-';
 const SADDLED_DIR = 'art/walk-token-saddle-2/frames/loika-s01-';
 const CURL_SADDLED = 'prototypes/exploration/art/walk/loika-curl-loika-s01-idle-right-saddled-curl-';
@@ -199,12 +199,14 @@ const pictures = [...kinds.flatMap((k) => k.frames.map((token, i) => ({ name: k.
 const made = pictures.map(({ name, token }) => ({
   row: { name: 'creature/' + name, ...PICTURE_SOURCE }, picture: { width: token.w, height: token.h, data: rgba_of(token) },
 }));
-// The curled frames and the saddled ones are the reference's signed files as they are: its own path, its pixel desk and its signed list's id.
+// The curled and saddled frames are the reference's signed files as they are: its own path, pixel desk and signed list's id.
 const signed_row = (name, path, sign) => ({
   name: 'creature/' + name, origin: 'game', path, made: 'pixel', desk: 'pixel', sign, licence: 'ours',
 });
 const curl_made = [
-  ...curl_files.map((file, frame) => ({ row: signed_row('loika_curl_' + frame, file.path, file.sign), bytes: file.bytes, file: file.file })),
+  ...curl_files.map((file, frame) => ({
+    row: signed_row('loika_curl_' + frame, file.path, file.sign), bytes: file.bytes, file: file.file,
+  })),
   ...saddled_files.map((one) => ({ row: signed_row('loika_' + one.name, one.path, one.sign), bytes: one.bytes, file: one.file })),
 ];
 const tables_of = {
