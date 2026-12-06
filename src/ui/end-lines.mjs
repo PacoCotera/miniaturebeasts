@@ -9,7 +9,7 @@ import { BAY } from '../data/cargo.mjs';
 import { MAT_E, MAT_D, MAT_S } from '../data/hold.mjs';
 import {
   WORD_FAR, WORD_START, WORD_ABOUT, WORD_CELL_ONE, WORD_CELL_MANY, WORD_WAYS, WORD_WAITS, WORD_FULL_BAY, WORD_SEALS, WORD_SEALS_TAIL,
-  WORD_SLEEP_SEALS, WORD_SLEEP_TAIL, WORD_SLEEP_BAY_FULL, WORD_THE_SUPPLIES, WORD_PLUS, WORD_AND, WORD_SUPPLIES,
+  WORD_MENDS_SHIELD, WORD_SLEEP_SEALS, WORD_SLEEP_TAIL, WORD_SLEEP_BAY_FULL, WORD_THE_SUPPLIES, WORD_PLUS, WORD_AND, WORD_SUPPLIES,
   WORD_POD_ONE, WORD_POD_MANY, WORD_NUM_SMALL, WORD_TALLY_ONE, WORD_TALLY_MANY, WORD_ENDED, WORD_DAYS, WORD_PLACES, WORD_SEALED,
   WORD_EXPEDITION,
   WORD_NOTHING_EXPLORED, WORD_WORLD_WAITS, WORD_BAY_FULL, WORD_EMPTY_CRATE, WORD_BROKE, WORD_BROKE_PODS, WORD_BROKE_EMPTY, WORD_BROKE_LOST,
@@ -45,11 +45,16 @@ export function end_lines_preview(branch, pods, bay_n, sleeper, out) {
     else out.push(WORD_FULL_BAY[0], WORD_FULL_BAY[1]);
     return;
   }
-  // the reference's preview of a dark Probe says only "Docking mends the Shield", which is not built (docs/differences.md)
   if (branch === END_EMPTY || branch === END_BREAK) return;
   const crate = WORD_SEALS[1] + (bay_n + 1) + WORD_SEALS[2] + BAY;
   if (sleeper !== '') out.push(WORD_SLEEP_SEALS[0] + sleeper + WORD_SLEEP_SEALS[1] + end_lines_rest(pods - 1) + crate, WORD_SLEEP_TAIL);
   else out.push(WORD_SEALS[0] + end_lines_hold(pods, WORD_PLUS, WORD_THE_SUPPLIES) + crate, WORD_SEALS_TAIL);
+}
+
+// The preview's line when the expedition has lost a plate, after the lines of what End does (the reference's
+// sealPreview, last line; an End that waits says nothing of it).
+export function end_lines_mend(branch, out) {
+  if (branch !== END_NOTHING) out.push(WORD_MENDS_SHIELD);
 }
 
 // What else goes in the crate beside the sleeper: "+ one pod + supplies", or "+ supplies" when no other pod is in it

@@ -19,6 +19,7 @@ export const WORD_TALLY_MANY = ['pods', 'finds', 'pages'];
 // What End will do, said in the Case's panel (the reference's sealPreview), the cases in the order of END_*.
 export const WORD_WAITS = ['Nothing explored · the world waits', 'your finds stay in the hold'];
 export const WORD_FULL_BAY = ['Bay full · your finds stay in the hold', 'dock to free it'];
+export const WORD_MENDS_SHIELD = 'Docking mends the Shield';   // the last line of the preview when the expedition has lost a plate
 export const WORD_SEALS = ['Seals ', ' · crate ', ' of '];
 export const WORD_SEALS_TAIL = 'The Station takes it when you dock';
 // "Seals Gale, asleep + supplies · crate 1 of 3": her name, then what else the crate holds

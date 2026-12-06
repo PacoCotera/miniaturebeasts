@@ -1,7 +1,7 @@
 // Unit tests of the words of the end of an expedition. Run: node --test src/ui/end-lines.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { end_lines_hint, end_lines_preview, end_lines_gave, end_lines_outcome, end_lines_tally_word, end_lines_hold, end_lines_turn } from './end-lines.mjs';
+import { end_lines_hint, end_lines_preview, end_lines_mend, end_lines_gave, end_lines_outcome, end_lines_tally_word, end_lines_hold, end_lines_turn } from './end-lines.mjs';
 import { END_NOTHING, END_FULL, END_EMPTY, END_SEAL, END_NIGHT, REP_SEALED, REP_WAITED, REP_BREAK, REP_BREAK_WAITED } from '../data/end.mjs';
 
 
@@ -25,6 +25,16 @@ test('what End will do is said as the reference says it', () => {
   assert.deepEqual(out, ['Bay full · Gale wakes here at first light · dock to empty the bay']);
   end_lines_preview(END_EMPTY, 0, 0, '', out);
   assert.deepEqual(out, []);
+});
+
+test('a lost plate adds "Docking mends the Shield" after what End does, except where End waits', () => {
+  const out = [];
+  end_lines_preview(END_EMPTY, 0, 0, '', out);
+  end_lines_mend(END_EMPTY, out);
+  assert.deepEqual(out, ['Docking mends the Shield']);
+  end_lines_preview(END_NOTHING, 0, 0, '', out);
+  end_lines_mend(END_NOTHING, out);
+  assert.equal(out.includes('Docking mends the Shield'), false);
 });
 
 test('the sealed screen says what the days gave and what the crate holds', () => {

@@ -23,7 +23,8 @@ import { MID } from './text.mjs';
 import { end_branch, end_seals, end_tally, end_tally_shown, end_sleeper } from '../state/hold.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import {
-  end_lines_preview, end_lines_tally_word, end_lines_title, end_lines_outcome, end_lines_bay, end_lines_station, end_lines_turn_head,
+  end_lines_preview, end_lines_mend, end_lines_tally_word, end_lines_title, end_lines_outcome, end_lines_bay, end_lines_station,
+  end_lines_turn_head,
   end_lines_turn,
 } from './end-lines.mjs';
 import { lines_goal, lines_message } from './lines.mjs';
@@ -158,6 +159,7 @@ export function end_case_show(view, game, now, sendable) {
   const sleeper = end_sleeper(game.hold);
   const sleeper_name = sleeper >= 0 ? loika_name(game.night.name_no, game.hold.pod_loika[sleeper]) : '';
   end_lines_preview(end_branch(game), game.hold.pod_n, game.bay.n, sleeper_name, lines);
+  if (game.dock.exp_shield < game.dock.exp_smax) end_lines_mend(end_branch(game), lines);
   if (end_seals(game) === 0) {
     tally_hide();
     preview_show();
