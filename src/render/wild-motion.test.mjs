@@ -23,7 +23,7 @@ function one(sp, st) {
   return { g, i, pl: game_here(g) };
 }
 
-test('an idle pose bobs her, an alert, a huddle, a flight and a meal stand her still, a shake, a full belly and the glow jiggle her', () => {
+test('idle poses bob her, alert, huddle, flight and a meal stand her still, a shake, a full belly and the glow jiggle her', () => {
   for (const st of [ST_IDLE, ST_WATCH, ST_SEEK]) assert.equal(wild_motion(one(SP_LOIKA, st).pl, 0), MOTION_BOB, 'state ' + st);
   for (const st of [ST_ALERT, ST_HUDDLE, ST_FLEE, ST_EAT]) assert.equal(wild_motion(one(SP_LOIKA, st).pl, 0), MOTION_STILL, 'state ' + st);
   for (const st of [ST_SHAKE, ST_FULL, ST_GLOW]) assert.equal(wild_motion(one(SP_LOIKA, st).pl, 0), MOTION_SHAKE, 'state ' + st);
