@@ -60,7 +60,11 @@ export const WORD_GOAL_FEED = ' · feed her';
 export const WORD_GOAL_HOME = 'Bring it home · back to the start';
 export const WORD_LAND_NAME =['meadow', 'pond edge', 'rock field', 'wood', 'ford', 'cliff'];
 export const WORD_TURN_FRUIT = ['Fruit is back on one bush.', 'Fruit is back on ', ' bushes.'];
-export const WORD_NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+// The turn's line of a herd: "The Loikas moved north." / "Unfamiliar creatures spread out." (the reference's realmTurn, :4119).
+export const WORD_TURN_WHO = ['The ', 'Unfamiliar creatures'];
+export const WORD_TURN_MOVED = [' moved ', '.'];
+export const WORD_TURN_SPREAD = ' spread out.';
+export const WORD_NUM =['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 export const WORD_TURN_QUIET = 'A quiet turn. Little changed.';
 
 // ---- the check button when nothing stands in front: the reference's FIRST_TEXT.face, SEND_TXT.way and the Wait's report (index.html idleAct, waitTick); none are new. ----

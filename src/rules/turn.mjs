@@ -5,8 +5,8 @@
 // when he comes back to it, if its stamp (g.place[slot].turned) is behind the days that have passed. Writes only through state/. The turn's
 // own stream (rules/turn-stream.mjs) roams the realm's creatures and takes the storm's marks. Not here: a bloom, young arriving, a missing
 // kind's herd and the lines they make (docs/differences.md); the draws they make come after the marks' and move nothing the rewrite holds.
-import { PART_DAWN, NOTE_PRI_DAY, NOTE_PRI_NEW_DAY } from '../data/day.mjs';
-import { EV_DAY_TURNED, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_TURN_QUIET } from '../data/codes.mjs';
+import { PART_DAWN, NOTE_PRI_NEW_DAY } from '../data/day.mjs';
+import { EV_DAY_TURNED, MSG_NEW_DAY } from '../data/codes.mjs';
 import {
   game_day_turn, game_set_bare, game_place_turned, game_place, game_note_add, game_emit, game_last_in_take,
 } from '../state/game.mjs';
@@ -17,6 +17,7 @@ import { night_wake } from './night.mjs';
 import { weather_marks_clear, weather_trail_spent } from '../state/weather.mjs';
 import { cups_turn } from './cups.mjs';
 import { turn_stream_run } from './turn-stream.mjs';
+import { news_new, news_notes } from './turn-news.mjs';
 
 // The place `slot`, the one he stands in, is turned to the day: its bushes bear again and the pods of hers on its ground open (`say`: with
 // the line where she woke off her bed). Returns how many of its bushes were bare.
@@ -75,15 +76,14 @@ export function turn_pass(game, lv) {
   const borne = turn_borne(game);
   // the creatures roam between cells, then the storm's marked cells charge their stones (the turn's own stream); the
   // marks are still on the record
-  turn_stream_run(game);
+  const news = news_new();
+  turn_stream_run(game, news);
   cups_turn(game, lv);     // the cups of the marked place he stands in fill (no draw)
   turn_marks_spent(game);
   game_day_turn(game);
   night_fed_clear(game.night);
   turn_place(game, lv, game.slot, 1);
   game_note_add(game, { kind: MSG_NEW_DAY, a: PART_DAWN, b: 0, pri: NOTE_PRI_NEW_DAY, age: 0 });
-  // the turn's line: the world turn says what changed, or that nothing did
-  if (borne > 0) game_note_add(game, { kind: MSG_TURN_FRUIT, a: borne, b: 0, pri: NOTE_PRI_DAY, age: 0 });
-  else game_note_add(game, { kind: MSG_TURN_QUIET, a: 0, b: 0, pri: NOTE_PRI_DAY, age: 0 });
+  news_notes(game, news, borne);   // the turn's lines: what changed, or that nothing did
   game_emit(game, EV_DAY_TURNED, game.days, 0);
 }

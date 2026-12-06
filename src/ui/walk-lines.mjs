@@ -4,8 +4,9 @@
 import { WAY_CLOSE } from '../data/walk.mjs';
 import {
   WORD_EXPLORED, WORD_NOTHING_LEFT, WORD_FRUIT, WORD_CLOSE_BY, WORD_WAY, WORD_PARTS, WORD_DUSK_NEWS, WORD_NIGHT_NEWS, WORD_NIGHT_PASSED,
-  WORD_TURN_FRUIT, WORD_NUM,
+  WORD_TURN_FRUIT, WORD_NUM, WORD_TURN_WHO, WORD_TURN_MOVED, WORD_TURN_SPREAD,
 } from '../data/words.mjs';
+import { WORD_SPECIES_PLURAL } from '../data/species-words.mjs';
 import { MID, text_cap } from './text.mjs';
 
 // "fruit north", "2 fruit close by": what is in sight to take and which way the nearest lies.
@@ -34,6 +35,12 @@ export function walk_night(st) {
 // A new day says the part it starts in.
 export function walk_new_day(st) {
   return WORD_NIGHT_PASSED[0] + WORD_PARTS[st.msg_a] + WORD_NIGHT_PASSED[1];
+}
+
+// "The Loikas moved north." / "Unfamiliar creatures spread out.": a is the kind (-1 when it is not known), b the way (WAY_CLOSE: none).
+export function walk_turn_moved(st) {
+  const who = st.msg_a < 0 ? WORD_TURN_WHO[1] : WORD_TURN_WHO[0] + WORD_SPECIES_PLURAL[st.msg_a];
+  return who + (st.msg_b === WAY_CLOSE ? WORD_TURN_SPREAD : WORD_TURN_MOVED[0] + WORD_WAY[st.msg_b] + WORD_TURN_MOVED[1]);
 }
 
 export function walk_turn_fruit(st) {

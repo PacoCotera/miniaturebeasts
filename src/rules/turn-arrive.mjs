@@ -3,9 +3,9 @@
 // where he last walked (the reference's arrival guard, awayFromLast :1403): more than ARRIVE_GAP steps (Manhattan) from the trail's cells.
 import { MAP_CELLS, MAP_W } from '../data/expedition.mjs';
 import { TURN_ARRIVE_GAP, TURN_HERD_SIZE, TURN_HERD_EXTRA, LAND_WATER } from '../data/turn.mjs';
-import { ROAM_FIELDS, ROAM_F_KIND } from '../data/seed-file.mjs';
 import { SP_N, SP_HAB } from '../data/species.mjs';
 import { roster_add, roster_young } from '../state/roster.mjs';
+import { kinds_of } from './turn-news.mjs';
 import { dice_stream_new, dice_stream_pick, dice_stream_below, dice_draw_isi, dice_draw_isii } from './dice.mjs';
 
 const BOLD_TAG = 'bold';
@@ -75,18 +75,6 @@ function pods_draw(scratch, roster, st) {
   for (let i = 0; i < pods && scratch.used > 0; i++) {
     const cell = scratch.cells[dice_stream_pick(st, scratch.used)];
     dice_stream_pick(st, out_at(roster, cell, -1));
-  }
-}
-
-// kinds: the kinds the land holds, in the order the new game's list first has them (the reference's hereKinds: the land's kinds, each of
-// which the new game's list holds; the baked lists of all 58 seeds give the kinds in that order).
-function kinds_fill(scratch, realm) {
-  scratch.kinds_n = 0;
-  for (let i = 0; i < realm.roam_n; i++) {
-    const sp = realm.roam_cr[i * ROAM_FIELDS + ROAM_F_KIND];
-    let at = 0;
-    while (at < scratch.kinds_n && scratch.kinds[at] !== sp) at++;
-    if (at === scratch.kinds_n) scratch.kinds[scratch.kinds_n++] = sp;
   }
 }
 
@@ -177,7 +165,7 @@ export function turn_arrive(game, st) {
   bloom_pick(scratch, realm, st);
   occupied_fill(scratch, game.roster, realm);
   pods_draw(scratch, game.roster, st);
-  kinds_fill(scratch, realm);
+  scratch.kinds_n = kinds_of(realm, scratch.kinds);
   young_draw(scratch, game, st);
   herd_draw(scratch, game);
 }

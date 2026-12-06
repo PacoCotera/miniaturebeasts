@@ -28,6 +28,14 @@ export function idle_way_of(dx, dy) {
   return idle_way_pick(dx, dy, up, side);
 }
 
+// The word of a drift of `steps` steps that came to (dx, dy) in all (the reference's dirWord over the count of steps, not the length): a
+// leg leans its way when its share of the steps is over 15 hundredths, that is 20 times the leg over 3 times the steps.
+export function idle_way_over(dx, dy, steps) {
+  const up = 20 * Math.abs(dy) > 3 * steps ? Math.sign(dy) : 0;
+  const side = 20 * Math.abs(dx) > 3 * steps ? Math.sign(dx) : 0;
+  return idle_way_pick(dx, dy, up, side);
+}
+
 // One step of a way in x and in y (the reference's DIR_VEC), by WAY_ code; WAY_CLOSE is none.
 const WAY_VX = [0, 0, 1, 1, 1, 0, -1, -1, -1];
 const WAY_VY = [0, -1, -1, 0, 1, 1, 1, 0, -1];

@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { turn_stream_run } from './turn-stream.mjs';
 import { roam_turn } from './roam.mjs';
+import { news_new } from './turn-news.mjs';
 import { dice_draw_isi, dice_stream_new } from './dice.mjs';
 import { game_new, game_set_world } from '../state/game.mjs';
 import { trip_set_seed } from '../state/bay.mjs';
@@ -24,7 +25,7 @@ function roster_fill(g) {
 test('a game with no world turns nothing here', () => {
   const g = game_new();
   roster_fill(g);
-  assert.equal(turn_stream_run(g), 0);
+  assert.equal(turn_stream_run(g, news_new()), 0);
   assert.equal(g.roster.cell[0], 20);
 });
 
@@ -36,11 +37,11 @@ test('the stream is makeRng(hash(seed, "turn", t)): the night\'s roam is the roa
   game_set_world(g, world_make());
   trip_set_seed(g.trip, 20);
   g.trip.turn = 5; g.trip.camps = 0;
-  const moved = turn_stream_run(g);
-  roam_turn(h.roster, world_make().realm, dice_stream_new(dice_draw_isi(20, 'turn', 5)));
+  const moved = turn_stream_run(g, news_new());
+  roam_turn(h.roster, world_make().realm, dice_stream_new(dice_draw_isi(20, 'turn', 5)), news_new());
   assert.deepEqual(Array.from(g.roster.cell.slice(0, 60)), Array.from(h.roster.cell.slice(0, 60)));
   assert.ok(moved > 0);
   g.trip.turn = 6; g.trip.camps = 0;
-  turn_stream_run(g);
+  turn_stream_run(g, news_new());
   assert.notDeepEqual(Array.from(g.roster.cell.slice(0, 60)), Array.from(h.roster.cell.slice(0, 60)));
 });

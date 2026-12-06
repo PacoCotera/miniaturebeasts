@@ -23,6 +23,7 @@ export const PARITY_CHECKS = [
   { script: 'parity/check-words-night.mjs', by_argument: false },
   { script: 'parity/check-words-end.mjs', by_argument: false },
   { script: 'parity/check-words-own.mjs', by_argument: false },
+  { script: 'parity/check-words-turn.mjs', by_argument: false },
   { script: 'parity/check-type.mjs', by_argument: false },
 ];
 

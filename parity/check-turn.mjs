@@ -15,6 +15,7 @@ import { game_new, game_place } from '../src/state/game.mjs';
 import { weather_mark, weather_marks_clear } from '../src/state/weather.mjs';
 import { stone_charge } from '../src/state/pieces.mjs';
 import { turn_stream_run } from '../src/rules/turn-stream.mjs';
+import { news_new } from '../src/rules/turn-news.mjs';
 import { SAVE_OK } from '../src/data/save-limits.mjs';
 import { FEAT_STONE } from '../src/data/pieces.mjs';
 import { MAP_CELLS } from '../src/data/expedition.mjs';
@@ -121,7 +122,7 @@ function one(label) {
   const start = Array.from(r.cell.slice(0, r.n));
   for (let k = 0; k < NIGHTS; k++) {
     g.trip.turn = ref.t0 + k;
-    turn_stream_run(g);
+    turn_stream_run(g, news_new());
     if (k === 0) { stones_wrong(g, w, ref, res); weather_marks_clear(g.weather); }
     creatures_wrong(r, ref, k, res);
   }

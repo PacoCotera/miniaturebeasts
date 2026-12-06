@@ -8,6 +8,7 @@
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import { dice_stream_chance, dice_stream_pick } from './dice.mjs';
 import { roster_move, roster_cave } from '../state/roster.mjs';
+import { news_moved } from './turn-news.mjs';
 import {
   TURN_COME_OUT, TURN_TO_CAVE, TURN_MOVES, TURN_HABITAT, ROAM_DX, ROAM_DY, LAND_WATER, EDGE_OPEN, EDGE_RAMP,
 } from '../data/turn.mjs';
@@ -51,7 +52,7 @@ function roam_pick(roam, realm, st, i, cell) {
 
 // One creature's turn: one in a cave may come out; a nest kind at the gate may go in; any other may move to a neighbouring cell. Returns 1
 // when it moved to another cell.
-function roam_one(roam, realm, st, i) {
+function roam_one(roam, realm, st, news, i) {
   if (roam.cv[i] !== 0) {
     if (dice_stream_chance(st, TURN_COME_OUT) === 1) roster_cave(roam, i, 0);
     return 0;
@@ -63,13 +64,15 @@ function roam_one(roam, realm, st, i) {
   if (dice_stream_chance(st, TURN_MOVES) === 0) return 0;
   const to = roam_pick(roam, realm, st, i, roam.cell[i]);
   if (to < 0) return 0;
+  news_moved(news, roam.sp[i], roam.cell[i], to);
   roster_move(roam, i, to);
   return 1;
 }
 
-// Every creature of the realm's list takes its turn; the stream st is the world turn's. Returns how many moved to another cell.
-export function roam_turn(roam, realm, st) {
+// Every creature of the realm's list takes its turn; the stream st is the world turn's, and each step is told to the night's tally
+// `news`. Returns how many moved to another cell.
+export function roam_turn(roam, realm, st, news) {
   let moved = 0;
-  for (let i = 0; i < roam.n; i++) moved += roam_one(roam, realm, st, i);
+  for (let i = 0; i < roam.n; i++) moved += roam_one(roam, realm, st, news, i);
   return moved;
 }

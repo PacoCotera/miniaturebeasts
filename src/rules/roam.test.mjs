@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { roam_turn } from './roam.mjs';
+import { news_new } from './turn-news.mjs';
 import { dice_stream_new, dice_stream_next } from './dice.mjs';
 import { roster_new } from '../state/roster.mjs';
 import { MAP_W, MAP_H, MAP_CELLS } from '../data/expedition.mjs';
@@ -65,7 +66,7 @@ test('the roam is the reference\'s turn, creature by creature, for many streams'
     const cv = Array.from(r.cv.slice(0, r.n));
     const sp = Array.from(r.sp.slice(0, r.n));
     reference(cells, cv, sp, realm, seed * 7919);
-    roam_turn(r, realm, dice_stream_new(seed * 7919));
+    roam_turn(r, realm, dice_stream_new(seed * 7919), news_new());
     assert.deepEqual(Array.from(r.cell.slice(0, r.n)), cells, 'cells, stream ' + seed);
     assert.deepEqual(Array.from(r.cv.slice(0, r.n)), cv, 'caves, stream ' + seed);
   }
@@ -76,7 +77,7 @@ test('a creature steps only to ground beside it: never water, never across a shu
   for (let seed = 1; seed <= 200; seed++) {
     const r = roster_make(80);
     const before = Array.from(r.cell.slice(0, r.n));
-    roam_turn(r, realm, dice_stream_new(seed));
+    roam_turn(r, realm, dice_stream_new(seed), news_new());
     for (let i = 0; i < r.n; i++) {
       if (r.cell[i] === before[i]) continue;
       const dx = Math.abs((r.cell[i] % MAP_W) - (before[i] % MAP_W));
@@ -97,7 +98,7 @@ test('a creature with no way to step makes no draw after its 0.45: the next crea
   r.cell[0] = 100;
   r.cell[1] = 101;
   const a = dice_stream_new(5);
-  roam_turn(r, realm, a);
+  roam_turn(r, realm, a, news_new());
   const b = dice_stream_new(5);
   dice_stream_next(b);
   dice_stream_next(b);

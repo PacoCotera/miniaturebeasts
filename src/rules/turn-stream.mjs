@@ -9,12 +9,12 @@ import { turn_arrive } from './turn-arrive.mjs';
 
 const TURN_TAG = 'turn';
 
-// The turn of night t: the stream, the roam. Returns how many creatures moved to another cell. A game with no world (a test's)
-// turns nothing here.
-export function turn_stream_run(game) {
+// The turn of night t: the stream, the roam (told to the night's tally `news`, rules/turn-news.mjs). Returns how many creatures moved to
+// another cell. A game with no world (a test's) turns nothing here.
+export function turn_stream_run(game, news) {
   if (game.world === null) return 0;
   const st = dice_stream_new(dice_draw_isi(game.trip.seed, TURN_TAG, game.trip.turn));
-  const moved = roam_turn(game.roster, game.world.realm, st);
+  const moved = roam_turn(game.roster, game.world.realm, st, news);
   turn_storm(game, st);
   turn_arrive(game, st);
   return moved;
