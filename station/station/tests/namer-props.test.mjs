@@ -1,4 +1,4 @@
-// The namer as an overlay (namer.json; lvgl-switch.md §2.2), in Node: the view's props (views/namer-props.mjs) validate against namer.props.json in every field state, on both pages and in both cases, name no rectangle, and list the targets as the spec's graph
+// The namer as an overlay (namer.json), in Node: the view's props (views/namer-props.mjs) validate against namer.props.json in every field state, on both pages and in both cases, name no rectangle, and list the targets as the spec's graph
 // expects (the keys the page draws, then shift, space, page, done, suggest); the intents (intents/namer.mjs) type, delete, clear, suggest, refuse in words and save by the rules: Keep writes nothing, a rename follows its references.
 //   node --test prototypes/station/tests/
 import { lineCased } from "./fixtures/line-case.mjs";

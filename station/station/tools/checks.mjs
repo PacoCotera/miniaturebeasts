@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The Station's layer checks (technical-architecture.md §5.6), run after the journey on what it recorded at every screenshot point (STATION_CHECKS, default the system temp dir): the face's own log
+// The Station's layer checks, run after the journey on what it recorded at every screenshot point (STATION_CHECKS, default the system temp dir): the face's own log
 // (every string it set, each drawn region), its palette readings in test mode, and for the points that name it the frame's pixels. Numbers are printed in the job log; any failure exits 1.
 //   1. palette: the chrome and art layers (passes 1 and 2) read exactly 0 off-palette pixels at every point; painted masters show only on pass 3.
 //   2. type: every string the face set is Inter at 16, Medium 16 (its code 1016), 20 or 28 px; none refused, no error sent; no digits in the text of a region marked noDigits; no subject clipped with an ellipsis.

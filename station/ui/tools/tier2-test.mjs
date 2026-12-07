@@ -404,7 +404,7 @@ export function runSet(set0, opts = {}) {
       else throw new Error(`${p.id}: no band`);
       const bBuf = readSource(p.b); expectSha(bBuf, p.sha256?.[1], `${p.id} b`); if (!p.sha256?.[1] && !isRef(p.b)) unpinned.push(`${p.id} b`); const b = decodeImage(bBuf); row(size, "M8", `${p.id} a / b sha256`, `${sha256(aBuf).slice(0, 12)} / ${sha256(bBuf).slice(0, 12)}`, "", "info");
       const plain = changedOutside(a, b, bandMask);
-      // a cycled pair is signed only on the locked cut (motion-spec §0 points 5-6): `locked: true` on the pair (or on its bellyFrom block) in the landmarks; otherwise the counts are kept and there is no verdict
+      // a cycled pair is signed only on the locked cut (points 5-6): `locked: true` on the pair (or on its bellyFrom block) in the landmarks; otherwise the counts are kept and there is no verdict
       const from = p.bellyFrom ? p.bellyFrom.split(".").reduce((o, k) => o?.[k], lm) : null, locked = (p.locked ?? from?.locked) === true, cycled = p.band === "belly-down" || (typeof p.band === "string" && p.band.endsWith(".countingRule.movingBand")) || p.cycle === true, verdict = (ok) => (!cycled || locked ? (ok ? "pass" : "FAIL") : "unlocked: no verdict");   // the lock gate is for cycled pairs only; a held-key pair needs none
       if (cycled && !locked) status.push("unlocked pair: no verdict");
       row(size, "M8", `${p.id} absolute §0 test (unwarped): changed outside the band (only legs and tail change)`, plain, 0, verdict(plain === 0));

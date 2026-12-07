@@ -23,7 +23,7 @@
 //   wings  big or small (span and chord)                       antennae long or short
 //   fur    how far the fur reaches: body, tail (a brush), ears   crest  crest height over head height
 //   back   the back line: dipping, level, arched                 horns  straight or curled
-//   (frame version 6, genome-fluffy.md) curl the tail's extra turn in radians   skirtDrop how far the fur hangs from the waist to the floor (1 is floor length)
+//   (frame version 6) curl the tail's extra turn in radians   skirtDrop how far the fur hangs from the waist to the floor (1 is floor length)
 //   skirtFlare the skirt's overhang   brow brow-tuft length over head height   coat fur length: short or long
 //   armProx, armDist, armR the front pair's links and thickness (short or long; fine or thick)   hand hand size over the arm's thickness
 //   On an upright body (plan extra upright) depth is the front-to-back thickness and width the side-to-side, both over the body's height.

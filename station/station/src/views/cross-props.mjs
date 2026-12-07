@@ -1,4 +1,4 @@
-// The Cross screen as props (lvgl-switch.md §2.1; cross.json): pure selectors from the state, the Cross screen's UI (UI.cross) and the forecast to the props of the face's Cross words (screens/cross.c).
+// The Cross screen as props (cross.json): pure selectors from the state, the Cross screen's UI (UI.cross) and the forecast to the props of the face's Cross words (screens/cross.c).
 // Props name *what*, never where: the two parents and the child to be, and for the overview each chapter (open, unread or sealed) with the rows of its loci, for a chapter view the traits with their copies,
 // gates and outcomes, the chapter rail and the focus target; no rectangle, no measure, no layout rule (the words place every module, wire, gate and plate from cross.json). A fraction along a catalogue is
 // in ten-thousandths. The forecast is the one source: it shows only what the player has read, and a copy, look, seed or range of a chapter either parent has not read is never named here.

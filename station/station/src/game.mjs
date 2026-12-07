@@ -82,7 +82,7 @@ function adopt(sv) {
   tendSitting();   // in memory only: the door's opening is written with the next save (a load that changes nothing else writes nothing)
   if (migrated || home.length) save();
 }
-// The sitting's door (the-portrait.md §8, X21) is the screen: once nav.mjs BUILT lists "sitting" the door is open in play. The first read opens it (every moment earned before is owed, given one at a time);
+// The sitting's door (X21) is the screen: once nav.mjs BUILT lists "sitting" the door is open in play. The first read opens it (every moment earned before is owed, given one at a time);
 // after that each read pays the moments newly earned. True when something changed.
 function tendSitting() {
   if (!doorOpen("sitting") || !G.st || G.settings.sittingDoor === "shut") return false;   // settings.sittingDoor "shut" is the layer tools' own (a scene's ledger is what it sets; nothing is paid behind its back)
@@ -139,7 +139,7 @@ export function saveSettings(patch) { Object.assign(G.settings, patch || {}); if
 const SCREENS = {};
 const screenListeners = new Set();
 export const onScreenChange = (fn) => screenListeners.add(fn);
-// A screen is a binding table on the face, never a drawing: registering one with a draw, nodes or faceNodes throws (the import guard checks the same, lvgl-switch.md §5.1).
+// A screen is a binding table on the face, never a drawing: registering one with a draw, nodes or faceNodes throws (the import guard checks the same).
 export const registerScreen = (name, screen) => { for (const k of ["draw", "nodes", "faceNodes"]) if (screen && k in screen) throw new Error(`registerScreen(${name}): ${k} is the removed JavaScript drawing layer; the face draws the screen`); SCREENS[name] = screen; };
 export const screenOf = (name) => SCREENS[name];
 // The Library is the screen `library` and its levels `library.*`: entering it from outside takes the visit note, leaving it records the note as seen (library.json seen).
@@ -184,7 +184,7 @@ export const homeMibis = () => S.homeMibis(G.st, G.sv);
 export const mibiById = (id) => S.mibiById(G.st, id);
 export const podById = (id) => S.podById(G.st, id);
 
-// --- the Station time (Station M1 §2.6): the developer's "Station time" (hh:mm, or a scene's running clock) or the clock, in seconds of the day; it drives both the light and the rest ---
+// --- the Station time: the developer's "Station time" (hh:mm, or a scene's running clock) or the clock, in seconds of the day; it drives both the light and the rest ---
 export const stationClock = { scene: null };   // a scene's clock: { from: seconds of the day, at: page ms, rate: Station seconds per page second }
 export function stationSeconds() {
   const sc = stationClock.scene; if (sc) return Math.floor(sc.from + (performance.now() - sc.at) / 1000 * sc.rate) % 86400;

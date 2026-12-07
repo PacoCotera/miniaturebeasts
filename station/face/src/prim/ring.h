@@ -1,4 +1,4 @@
-/* The focus ring's pixels (lvgl-switch.md §2.2): the ring and tabRing helpers of the composed pictures, integers only, every product in int64, so WebAssembly, x86-64 and aarch64
+/* The focus ring's pixels: the ring and tabRing helpers of the composed pictures, integers only, every product in int64, so WebAssembly, x86-64 and aarch64
    cannot differ. A pixel (i, j) of the box has the doubled centre (2i + 1, 2j + 1); it is on when it is inside the outer shape and not inside the inner one. ui/rings.mjs is the
    same definition in JavaScript, and tests/vectors/rings.json the hashes of both. */
 #ifndef RING_H

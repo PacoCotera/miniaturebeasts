@@ -14,7 +14,7 @@ import { stampCode as stampCodeOf, decodeStampCode } from "../../genome-stamp/sr
 export { vigourOf, vigourOfF, podMinutes, partnerStrength, rest, restLeft } from "../../species/framework/vigour.mjs";
 export { genomeDigest, checkGenome, buildIndividual, shapeTrait, cross, forecast, kinship, directKin, relatedness, identity, SPREAD, decodeStampCode };
 
-// The species indexes the Companion page and the saves use: 0 is S01 Loika, 1 is S03 Tuikis, 2 is S02 Untuva (station-build.md §2.2); the other seventeen are appended, so those three keep their numbers.
+// The species indexes the Companion page and the saves use: 0 is S01 Loika, 1 is S03 Tuikis, 2 is S02 Untuva; the other seventeen are appended, so those three keep their numbers.
 export const SP_INDEX = ["S01", "S03", "S02", "S04", "S05", "S06", "S07", "S08", "S09", "S10", "S11", "S12", "S13", "S14", "S15", "S16", "S17", "S18", "S19", "S20"];
 export const speciesIndex = (id) => SP_INDEX.indexOf(id);           // -1 for a species the game does not carry
 export const speciesId = (index) => SP_INDEX[index] ?? null;
@@ -60,7 +60,7 @@ export const traitCount = (chapter) => chapter.traits.length;
 // What a chapter needs to be read: nothing, or the find that opens it (a sealed chapter).
 export const chapterSeal = (frame, chapter) => (chapter.sealed ? chapter.opensWith ?? frame.sealed?.[chapter.id] ?? "a find" : null);
 
-// A trait as the player reads it (research-loop.md §4): X, X · hides Y, only X, asleep, A to B for a blend,
+// A trait as the player reads it: X, X · hides Y, only X, asleep, A to B for a blend,
 // cross to change (a doing), and for a blended trait the two halves it carries.
 // Read states are memoised per genome object (a pod's genome is never edited in place; a changed genome is a new object): the screen asks every frame.
 const MEMO = new WeakMap();
@@ -68,7 +68,7 @@ const memo = (genome, key, fn) => { let m = MEMO.get(genome); if (!m) MEMO.set(g
 export const traitState = (frame, trait, genome) => memo(genome, "t:" + frame.species.id + ":" + trait.id, () => traitStateOf(frame, trait, genome));
 // The traits compare reads: heritable ones only (no locus locked, none the mibi changes itself: never Glow, Basking or Phase), each with its chapter, in frame order.
 export const heritableTraits = (frame) => frame.chapters.flatMap((ch) => ch.traits.filter((t) => t.loci.every((id) => { const l = frame.loci.find((q) => q.id === id); return !!l && l.kind !== "locked" && l.changedBy !== "self"; })).map((t) => ({ chapter: ch.id, trait: t })));
-// The Pods line stays within six words (trait-names.md §2): a pair of colours is written with a comma, no leading "shows" on a hides line, a blend is "A to B", no apology on an asleep line.
+// The Pods line stays within six words: a pair of colours is written with a comma, no leading "shows" on a hides line, a blend is "A to B", no apology on an asleep line.
 const LINE_LOOKS = { pairSep: ", " };
 // What a sleeping locus carries, in the player's words, where its copies are not themselves words (the Loika's bare head still carries a crest of some size).
 const SLEEP_WORDS = { "growth.crown-height-ratio": { low: "low crest", high: "tall crest", mixed: "crest" } };   // short, for the six-word lines: a mixed pair is "crest"
@@ -105,7 +105,7 @@ function chapterLooksOf(frame, chapter, genome) {
 }
 
 // --- the stamp (genome-stamp/src): the registry's frame for this species, the genome as copies, the read chapters by name ---
-// The stamp's modules a side (N): the cell of its label is floor(104 / (N + 2)), at least 2 (station-layouts.md, the stamp label).
+// The stamp's modules a side (N): the cell of its label is floor(104 / (N + 2)), at least 2 (the stamp label).
 export const stampModules = (frame, genome = null) => { const sf = stampFrameOf(frame, genome); return sf ? stampSizeFor(sf).N : 0; };
 export const stampSizing = (frame, genome = null) => { const N = stampModules(frame, genome), cell = Math.max(2, Math.floor(104 / (N + 2))); return { N, cell, size: (N + 2) * cell }; };
 // The stamp's chapter blocks in the stamp picture's own pixels (its quiet margin of one cell included, as stampPicture rasterises it): { <chapter id>: [x, y, w, h] }, from the stamp's layout (codec.mjs layout), never
@@ -160,7 +160,7 @@ export function quantizeGenome(frame, genome) {
 // The key a genome's painting is stored under: the SHA-256 it was painted as (before any move onto the step).
 export const paintKey = (genome) => genome.origin?.was?.sha ?? genomeSha(genome);
 // The mibi's name-code: eight base-32 characters of the genome's SHA-256, shown in threes (the short
-// code stays as a lookup, never the genome: research-loop.md §7). It is a name, not the genome: the
+// code stays as a lookup, never the genome). It is a name, not the genome: the
 // shareable code that carries the genome is the stamp code (stampCode).
 const B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 export function nameCode(sha) {

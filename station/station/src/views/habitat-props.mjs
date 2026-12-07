@@ -1,4 +1,4 @@
-// One mibi up close as props (lvgl-switch.md §2.1, §4 V; habitat.json): pure selectors from the state, the focus and the presentation to the props of the face's Habitat words. Props name *what*, never *where*: ids, strings, states,
+// One mibi up close as props (habitat.json): pure selectors from the state, the focus and the presentation to the props of the face's Habitat words. Props name *what*, never *where*: ids, strings, states,
 // counts, flags and the focus targets by id; no rectangle, no measure, no layout rule, no colour (the words place everything from habitat.json). The output is plain JSON:
 // { props (state, regions, focus), line (the bottom line, for the frame), requests (the pictures the host makes ready before the props) }.
 // Runs in Node, tested there (tests/habitat-props.test.mjs); the shape is habitat.props.json.
@@ -79,7 +79,7 @@ export function habitatBuild(m, spec, frame, home, sittingSpec = null, pods = nu
   regions.resident = out
     ? { id: sid, name: shown.name, stage, picture: "", waiting: false, out: slot("mark-out-with-companion-64x96", R.resident.out.rect.slice(2), "the out mark master (pods/; R4b-1b: the glass shows the Companion, not the mibi)") }   // out with the Companion: no mibi in the scene; the out mark stands at resident.out.rect, so the empty glass does not read as an invisible mibi
     : { id: sid, name: shown.name, stage, picture: mibiReq(req, st, shown, R.resident.rect.slice(2), settings, m.light, "habitat"), waiting, out: "" };
-  if (!out) {   // Station M1 §2.6: its seed (the up-close tick's phase), its moving set up close (close and its shadow) and its rest by the household's stagger
+  if (!out) {   // its seed (the up-close tick's phase), its moving set up close (close and its shadow) and its rest by the household's stagger
     regions.resident.seed = hash(shown.id);
     const mv = movingProp(shown, stage, req, m, ["close", "closeShadow"]); if (mv) regions.resident.moving = { set: mv.set, close: mv.close, shadow: mv.closeShadow };
     if (m.time != null && m.restRules) { const here = S.homeMibis(st, sv); regions.resident.rest = restOf(here.map((mb) => ({ id: String(mb.id), seed: hash(mb.id), species: S.speciesOf(mb), stage: S.mibiStage(st, mb, settings) })), m.time, m.restRules)[sid] ?? "awake"; }

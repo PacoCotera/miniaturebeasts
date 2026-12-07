@@ -1,4 +1,4 @@
-/* The spec's derived rules (lvgl-switch.md §2.3 item 4): pure integer functions of the spec's numbers and the counts from props, the closed list of station-layouts.md. Two independent
+/* The spec's derived rules: pure integer functions of the spec's numbers and the counts from props, the closed list. Two independent
    implementations of each (this, and prototypes/ui/specs/derive.mjs) are checked against each other on shared vectors (tests/vectors/layout.json, run by face_test and layout.test.mjs)
    and on every capture. A rule reads the spec it is given by path, exactly as the JavaScript reads the same object. */
 #ifndef LAYOUT_H

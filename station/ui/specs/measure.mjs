@@ -1,4 +1,4 @@
-// The width of a string in the face's Inter (lvgl-switch.md §2.5), summed from the metrics table of the compiled fonts (face/dist/metrics.json, made by face_metrics): the same integers
+// The width of a string in the face's Inter, summed from the metrics table of the compiled fonts (face/dist/metrics.json, made by face_metrics): the same integers
 // lv_text_get_width sums, so a view that chooses its words by width (the ← word that fits, a number in words against figures) agrees with the face without a call across the bridge.
 // A letter's width is its advance plus the kerning with the next letter; a codepoint the font lacks is 0, as in LVGL; the width of a text is the sum.
 // The font is named by its key in the table: "15", "16", "16m", "18", "20" or "28" (a px alone is that px's own weight: 15 and 16 Regular, 18 and 20 Medium, 28 SemiBold; "16m" is Medium 16). A bare number is its px's key.

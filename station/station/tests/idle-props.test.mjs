@@ -1,4 +1,4 @@
-// Idle's props (lvgl-switch.md §2.1, §4 L2.2; frame.json idle): the view the face takes, views/idle-props.mjs, in Node. Plain JSON that names what and never where: it validates against idle.props.json, holds no rectangle, shares the
+// Idle's props (frame.json idle): the view the face takes, views/idle-props.mjs, in Node. Plain JSON that names what and never where: it validates against idle.props.json, holds no rectangle, shares the
 // living window's people with Home (the same seeds, the bed, the carried set asleep), and says the one line the spec's order gives: the crates in the bay while docked, the bud ready, the bud growing, the mibis out with the Companion
 // (only while away); none, empty; six words or fewer, no digits.
 //   node --test prototypes/station/tests/
@@ -23,7 +23,7 @@ const settings = { ...S.DEFAULT_SETTINGS, economy: "decided", rooms: 2 }, T0 = 1
 
 function validate(v, sc, at = "$", out = []) {
   if (sc.$ref) return validate(v, schema.$defs[sc.$ref], at, out);
-  if (sc.oneOf) { const ok = sc.oneOf.filter((o) => validate(v, o, at, []).length === 0).length; if (ok !== 1) out.push(`${at}: matches ${ok} of oneOf`); return out; }   // the moving prop: "" or one object form (Station M1 §2.2)
+  if (sc.oneOf) { const ok = sc.oneOf.filter((o) => validate(v, o, at, []).length === 0).length; if (ok !== 1) out.push(`${at}: matches ${ok} of oneOf`); return out; }   // the moving prop: "" or one object form
   if (sc.enum && !sc.enum.includes(v)) { out.push(`${at}: ${JSON.stringify(v)} is not one of ${JSON.stringify(sc.enum)}`); return out; }
   if (sc.type) { const ts = [].concat(sc.type), ty = v === null ? "null" : Array.isArray(v) ? "array" : Number.isInteger(v) ? "integer" : typeof v; if (!ts.includes(ty) && !(ty === "integer" && ts.includes("number"))) { out.push(`${at}: a ${ty}, wanted ${ts.join(" or ")}`); return out; } }
   if (Array.isArray(v) && sc.items) v.forEach((x, i) => validate(x, sc.items, `${at}[${i}]`, out));
@@ -91,7 +91,7 @@ test("the line's one fact comes from the rule (state.mjs idleKey) and its order 
   assert.deepEqual(S.idleKey(st, sv, settings), { key: "out", n: 1, name: st.mibis[0].name });
 });
 
-// ---- Station M1 §2.6: Idle's residents with moving sets fit idle.props.json ----
+// ---- Idle's residents with moving sets fit idle.props.json ----
 import { setMoving } from "../src/moving.mjs";
 setMoving(movingFixture());   // the moving sets of S01 and S05 as a fixture: the game ships none (release 21a)
 test("Idle's residents with moving sets fit idle.props.json: moving and rest; the bed's sleepers their nap set", () => {

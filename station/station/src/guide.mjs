@@ -1,4 +1,4 @@
-// The field guide's model and its pad (prototypes/ui/specs/station/library.json; station-layouts.md "Book: the guide spread"): the species whole, every chapter a column, every trait a cell with its
+// The field guide's model and its pad (prototypes/ui/specs/station/library.json; "Book: the guide spread"): the species whole, every chapter a column, every trait a cell with its
 // found looks, the open trait and the ring's place. Rules only, no drawing and no geometry: the model comes from fieldGuide, wishOf and lookCarriers (library.mjs) and nothing is new state; the
 // face draws it (L2.1), from props the view derives from this.
 //   guideModel(st, id, settings) → { id, fr, cols: [{ id, name, sealed, traits: [{ id, name, looks, found, more, pinned }] }], complete }

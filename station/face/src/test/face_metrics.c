@@ -1,4 +1,4 @@
-/* face_metrics: writes the metrics table of the compiled Inter fonts (lvgl-switch.md §2.5): for each font (14, 15, 16, 20 and 28 px at their own weights, and "16m", Medium 16), every codepoint the font holds with its advance, and the kerning of every pair whose advance
+/* face_metrics: writes the metrics table of the compiled Inter fonts: for each font (14, 15, 16, 20 and 28 px at their own weights, and "16m", Medium 16), every codepoint the font holds with its advance, and the kerning of every pair whose advance
    differs from the unkerned one, exactly what lv_text_get_width sums (lv_font_get_glyph_width(font, letter, letter_next)). ui/specs/measure.mjs sums the same table in JavaScript, so the views can choose words
    by width with no call across the bridge; metrics.test.mjs asserts it equals the WebAssembly face on every Station string.   face_metrics [out.json] */
 #include "lvgl.h"

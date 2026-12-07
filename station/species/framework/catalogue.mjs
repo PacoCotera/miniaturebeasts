@@ -2,13 +2,13 @@
 // and six drafts, snapshotted with provenance in catalogue6-data.mjs) plus the records the
 // taxonomy proposal lists as missing for the V1 roster (design/proposals/taxonomy.md §3, "What the
 // catalogue needs": 11 switches · 25 loci + 6 alleles) and the three gaps the species frames list
-// first (species-frames.md §7: emission, a dorsal cap sheet, a belly field).
+// first (emission, a dorsal cap sheet, a belly field).
 //
 // Scope follows the trunk-and-branch pan-genome (taxonomy §2, decided): a trunk locus can be
 // carried by any body that has its owner; a branch locus exists only in one clan. Absent parts have
 // no locus at all in a species' genome; "switched off" is kept only for part switches a species
 // leaves open (sleeping copies). Plan switches are frame facts: they pick the rig and are never
-// carried per individual (species-frames.md §1, "plan switches are always locked").
+// carried per individual ("plan switches are always locked").
 import { CATALOGUE6 } from "./catalogue6-data.mjs";
 import { sha256hex } from "./sha256.mjs";
 
@@ -32,7 +32,7 @@ export const PART_SWITCHES = new Set([
   "anatomy.shell-presence", "anatomy.antenna-presence", "anatomy.wing-case-presence", "anatomy.foot-skirt-presence", "anatomy.dew-tongue",
   "anatomy.leaf-presence", "physiology.charged-body",
   "anatomy.tail-tip-bulb", "anatomy.top-cap-sheet", "appearance.belly-field",
-  "anatomy.tail-curl-presence", "anatomy.fur-skirt-presence", "anatomy.brow-tuft-presence", // frame version 6: the fluffy species (genome-fluffy.md)
+  "anatomy.tail-curl-presence", "anatomy.fur-skirt-presence", "anatomy.brow-tuft-presence", // frame version 6: the fluffy species
   "anatomy.whisker-presence", // frame version 7 (pin 11): the whisker switch, whose count, length, droop, curl and glow sleep without it
 ]);
 // A branch locus belongs to its clan, a trunk locus to every clan. A species may also borrow a branch record of another clan by naming it in its
@@ -68,7 +68,7 @@ const F7 = { sinceFrame: 7, provenance: { catalogue: "mb-genome-framework@11 (fr
 // A POSITION: a continuous record whose copies are a position t on [0, 1] (not a size). Three named bins sit at 0, 0.5 and 1 (the player's words, lowest to highest: the
 // direction is that order, higher t is more of the last word); between them a copy lies on the 59-step grid (BLEND_STEPS). The record fixes the name, the direction, the
 // words and how two copies show (copy-mean); the size t stands for comes from the engine that draws it (the house band in the form engine, a species band in the body
-// engine, written in the frame as `band`, frames-schema.md). The words are working words for the copywriter.
+// engine, written in the frame as `band`). The words are working words for the copywriter.
 const position = (lo, mid, hi) => ({ operator: "copy-mean", measure: "position", alleles: [[lo, 0], [mid, 0.5], [hi, 1]].map(([id, value]) => ({ id, label: id, value })) });
 const renable = () => ({ operator: "recessive-enable", alleles: [{ id: "off", label: "off", value: false }, { id: "on", label: "on", value: true }] });
 // Tuliko's marking layout alleles, appended after bands and patches so every older copy keeps its index (and a frame of version 6 or older its bit width).
@@ -415,7 +415,7 @@ export const alleleIds = (id, frameVersion = Infinity, sid) => locusById(id).all
 // copy-mean, dominant-enable, recessive-enable, pair-map keyed by the sorted copy pair;
 // partition-map returns the ordered pigment array of the sorted pair).
 // A continuous locus (copy-mean) takes a copy as a named allele or as a number in its range (the
-// cross blends, the-cross.md §1): the named alleles are then the bins the player sees as looks.
+// cross blends): the named alleles are then the bins the player sees as looks.
 export const isContinuous = (locus) => locus.operator === "copy-mean" && locus.alleles.every((a) => typeof a.value === "number");
 export function copyValue(locus, copy) {
   if (typeof copy === "number") { if (!isContinuous(locus)) throw new Error(`${locus.id}: a numeric copy on a locus that is not continuous`); return copy; }

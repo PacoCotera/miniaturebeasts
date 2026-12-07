@@ -31,7 +31,7 @@ const V1_APPLICABILITY = {
 // by any bilateral plan with chains, flaps, ears or a tail.
 function v1Guard(id, v) {
   const radial = v["organization.symmetry"] === "radial", head = v["modules.typedHead"], role = v["appendage.role"], groups = v["appendage.groups"];
-  const arms = !!v["appendage.arms"]; // a mixed plan: a free front pair over contact hind legs (genome-fluffy.md); false in every older plan
+  const arms = !!v["appendage.arms"]; // a mixed plan: a free front pair over contact hind legs; false in every older plan
   const contact = role === "contact-chain", free = role === "free-chain", depth = v["organization.depth"], fan = v["organization.layout"] === "fan";
   const activeChains = (contact && !radial) || ((contact || free) && groups > 0);
   const guards = {

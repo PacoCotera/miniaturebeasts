@@ -1,4 +1,4 @@
-// The splice's data (station-layouts.md "Cross: the splice"; prototypes/ui/specs/station/cross.json): for each locus of a trait that is open to both parents, the two copies each
+// The splice's data ("Cross: the splice"; prototypes/ui/specs/station/cross.json): for each locus of a trait that is open to both parents, the two copies each
 // parent carries (which one it hides), the four pairings or the range the child can land in, and the words the player reads on a copy. Pure: derived from two genomes by the
 // framework's own forecast, one pseudo-trait per locus. It is called by forecastOf only for a trait whose chapter both parents have read, so nothing here can name an unread copy.
 import { forecast as crossForecast, hiddenCopy } from "../../species/framework/cross.mjs";

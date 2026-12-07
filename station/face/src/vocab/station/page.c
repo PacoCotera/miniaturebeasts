@@ -1,4 +1,4 @@
-/* The chapter page word (station-layouts.md, Pods §5), ported from components/chapterPage.mjs: the chapter's page is open (no pane): its heading (an emblem and the chapter's word), one hairline rule under it as wide
+/* The chapter page word (Pods), ported from components/chapterPage.mjs: the chapter's page is open (no pane): its heading (an emblem and the chapter's word), one hairline rule under it as wide
    as the grid, then the trait cells on the grid by the trait count (layout_page_grid): each a flat rectangle of the cell's tone with the studio's crop placed 1:1 on it, then the name line (the name, its glyphs
    and the field-guide dot, centred together). An unread cell draws its outline master and nothing inside. Compare keeps its pane (the nine-slice master) and its left-aligned names, with the amber lamp before a
    differing name. Spec: pods regions.chapter.page (key "page"), or regions.compareA with the page's own rectangle (keys "pageA", "pageB"). Props: regions.<key> { heading { emblem, word } | { pod, who },

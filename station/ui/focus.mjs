@@ -1,13 +1,13 @@
 // Focus: the pad moves one ring between targets by the spec's focus graph, falling back to the nearest target in that direction; a press is armed, then confirmed
-// (technical-architecture.md §5.1). No rule calls here: the screen turns the focused target and the key into an intent.
+//. No rule calls here: the screen turns the focused target and the key into an intent.
 //
 // One semantics, run by this module and by the face's C port (prototypes/face/src/focus/focus.c) so the JSON vectors in prototypes/face/tests/vectors/focus.json give the same id on both
-// (lvgl-switch.md §2.6.1). All arithmetic is on integers: a target's centre is taken doubled, (2x + w, 2y + h), so JavaScript, WebAssembly, x86-64 and aarch64 cannot round differently.
+//. All arithmetic is on integers: a target's centre is taken doubled, (2x + w, 2y + h), so JavaScript, WebAssembly, x86-64 and aarch64 cannot round differently.
 //
 // Targets: [{ id, rect: [x, y, w, h], group?, index?, enabled? }] in the order the view lists them; a target is *present* when it is in the list (enabled or not: an enabled flag changes what ✓ does,
 // never where the ring may go). A target's group is its `group`, else its id up to the first ".". The graph of one state, from the spec:
 //   { <group>: { axis?: "vertical" | "horizontal", order?: [ids], up?, down?, left?, right? }, fallback: "spatial" | "none", roomKey?: <id> }
-// A group may carry `stepper: [keys]`: the keys that step a value on the focused target instead of moving the ring (lvgl-switch.md §2.6.1); the move answers { to: cur, verb: "step:<key>" } and the ring stays.
+// A group may carry `stepper: [keys]`: the keys that step a value on the focused target instead of moving the ring; the move answers { to: cur, verb: "step:<key>" } and the ring stays.
 // An edge is a name ("pod"), a selector (a name with a ".": "kin.first", "rail.last"), "none", { nearestIn: <group>, ahead?: true }, or an ordered list of the first three and nearestIn objects with
 // "none" only last. The first entry that yields a present target wins.
 export const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };

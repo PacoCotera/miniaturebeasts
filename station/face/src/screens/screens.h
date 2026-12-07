@@ -1,4 +1,4 @@
-/* The screens' binding tables (lvgl-switch.md §2.2): for the screen the props name, which words draw which regions, in draw order. */
+/* The screens' binding tables: for the screen the props name, which words draw which regions, in draw order. */
 #ifndef SCREENS_H
 #define SCREENS_H
 #include <stdint.h>
@@ -55,7 +55,7 @@ void home_viv_nudge(int dx, int dy);   /* the room view's ring nudged by (dx, dy
 void habitat_words(void);
 int habitat_focus(focus_target_t *out, int cap);
 void habitat_key(int code);
-void habitat_hidden(void); int habitat_tick(uint32_t now); int habitat_test_cell(void); int habitat_test_lift(void);   /* up close with a moving set: its own 80 ms tick (Station M1 §2.4) */
+void habitat_hidden(void); int habitat_tick(uint32_t now); int habitat_test_cell(void); int habitat_test_lift(void);   /* up close with a moving set: its own 80 ms tick */
 /* The namer (screens/namer.c), an overlay: its words, its targets as they drew them (the props' list), its keys. `screens_overlay_known`: whether the face has a binding table for the overlay id */
 void namer_words(void);
 int namer_focus(focus_target_t *out, int cap);
@@ -106,7 +106,7 @@ void idle_words(void);   /* Idle: the living window's code on frame.json idle, a
 int home_focus(focus_target_t *out, int cap);
 void home_key(int code);
 int home_tick(uint32_t now);
-int home_test_cell(int i); int home_test_state(int i); int home_test_mv(int i, int field); int home_test_nap(int i);   /* test hooks on the moving residents (M1 §2.3 item 11) */
+int home_test_cell(int i); int home_test_state(int i); int home_test_mv(int i, int field); int home_test_nap(int i);   /* test hooks on the moving residents */
 int home_test_rest(int i, int field);   /* R4b: the rest state of a resident by its props index */
 /* Home's compositions (screens/home_builds.c): a module, the name tag, the rounded panel and a resident's waiting lamp */
 void build_module(const char *spec, const char *key, int dy, const char *lamp);   /* the module of `spec`'s region `key` (a spec with "lamp": null has no lamp node) */
@@ -127,7 +127,7 @@ int create_focus(focus_target_t *out, int cap);
 /* The Incubator (screens/incubator.c): its words by the state the props name, and its keys (one subject: the room, no ring, no pad) */
 void incubator_words(void);
 void incubator_key(int code);
-int incubator_tick(uint32_t now); int incubator_test_cell(void);   /* the hatch with a moving set (Station M1 §2.5) */
+int incubator_tick(uint32_t now); int incubator_test_cell(void);   /* the hatch with a moving set */
 /* Home's walk starts again from the seeds the next time it shows (called when the screen drawn is another) */
 void home_hidden(void);
 void home_frame_left(void);   /* Home is left: its window rests on the cards again when it is entered */

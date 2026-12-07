@@ -1,7 +1,7 @@
-// The layer a picture shows on, by family (lvgl-switch.md §2.1; the art director's layer table, 2026-10-09). Every picture the host sends the face carries it as `policy`, with `status`:
+// The layer a picture shows on, by family (the art director's layer table, 2026-10-09). Every picture the host sends the face carries it as `policy`, with `status`:
 //   "art"      palette-exact pictures: the face's own stand-ins and small marks; the check reads 0 pixels outside the palette on them
 //   "painted"  the studio's masters and the pictures made from them, and the pictures an art-director-signed treatment makes from one (the calm unknown on a founder: ghost and veil; a portrait the Station derives from its sitting averages to off-palette colours): they leave the palette and show only on the painted pass
-// A moving set's atlas (Station M1 §1.3, the look in its id: layer-bake §7) moves with its master as a mibi picture does: art while any cell is a stand-in, painted once every cell is a placed master.
+// A moving set's atlas (the look in its id) moves with its master as a mibi picture does: art while any cell is a stand-in, painted once every cell is a placed master.
 // The kin ring and the hatch are art while they are placeholders and painted once their signed master is placed (status "master"). One table, for the host (station/src) and the tests (face/tests/layers.test.mjs).
 // An id outside every family is an error, never a guess: a new family is the art director's to place.
 // Sizes and the Probe are rules, not families: see design/art-direction.md, Size and pose. The lying 480x288 Probe and tray ids are withdrawn and belong to no family.

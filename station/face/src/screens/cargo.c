@@ -1,4 +1,4 @@
-/* Cargo's binding table (lvgl-switch.md §2.2, §4 L2.2; cargo.json; the Bay design, section 2, the Bay UI spec): the Bay, one sorting table in three parts, in two forms of one screen (the narrow form 530 x 600 lp for the phone's window, the wide form 1024 x 600).
+/* Cargo's binding table (cargo.json; the Bay design, section 2, the Bay UI spec): the Bay, one sorting table in three parts, in two forms of one screen (the narrow form 530 x 600 lp for the phone's window, the wide form 1024 x 600).
    ledge    the dock ledge: the Companion's cradle (a dashed slot with today's signed Companion mark: art piece 2 is not placed), its state in two lines, and the crates that wait sealed (two at most), each with its tag.
    table    the crate in hand: sealed and big with its tag and, when it holds a pod, the beat ring (two soft concentric ellipses, never a frame); or open: a dashed slot (art piece 1 is not placed) holding what it brings, the pods and each supply with its amount.
             With nothing on the table and a visit's sum, the sum.

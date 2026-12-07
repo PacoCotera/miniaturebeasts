@@ -2,7 +2,7 @@
 // (v1/design/anatomical-source-prototype/compositional-contract.md): every part roots on an
 // actual owner surface and has an attachment witness inside both owner and part; regions are
 // connected; coordinates are finite and bounded; node, edge and vertex counts stay within
-// bounds. Failures are reported, never repaired (genomic-contract.md: a gene is never repaired).
+// bounds. Failures are reported, never repaired (a gene is never repaired).
 import { envelope, containsPoint, sub, add, mul, norm, unit } from "./geometry.mjs";
 
 export const BOUNDS = { nodes: 160, edges: 200, vertices: 16000, coordinate: 1000 };
@@ -40,9 +40,9 @@ export function validateBody(scene) {
     }
     if (node.role === "contact-terminal" && node.attachment && !env(node).contains(node.attachment.position, 1e-6)) problems.push(`${node.id}: contact endpoint outside the terminal`);
   }
-  // genome-fluffy.md (c): a skirt of floor-length fur hides the legs; one whose footprint leaves a leg end out is a body that does not build.
+  // Fluffy (c): a skirt of floor-length fur hides the legs; one whose footprint leaves a leg end out is a body that does not build.
   if (scene.furSkirt?.floorLength && !scene.furSkirt.hidesLegs) problems.push("fur skirt at floor length does not cover the legs");
-  // genome-fluffy.md (d): a brow tuft's tip stops above the eye's upper rim, so the eyes and the blinks stay readable.
+  // Fluffy (d): a brow tuft's tip stops above the eye's upper rim, so the eyes and the blinks stay readable.
   const eyeTop = Math.max(-Infinity, ...scene.nodes.filter((n) => n.role === "ocular-rim").flatMap((n) => n.mesh.vertices.map((p) => p[2])));
   for (const n of scene.nodes) if (n.role === "brow-tuft" && n.id.endsWith("-2") && n.end && n.end[2] < eyeTop - 1e-9) problems.push(`${n.id}: the tuft's tip falls below the eye's upper rim`);
   const regions = scene.nodes.filter((n) => n.role === "primary-region");

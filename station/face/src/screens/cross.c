@@ -1,4 +1,4 @@
-/* Cross' binding table (lvgl-switch.md §2.2; cross.json): the splice. In draw order: the bench, the heads (the two parents' portraits, names and lines, the child to be with its ghost and kinship pill), then the state the props name:
+/* Cross' binding table (cross.json): the splice. In draw order: the bench, the heads (the two parents' portraits, names and lines, the child to be with its ghost and kinship pill), then the state the props name:
    the overview (every chapter at once, one module a side and one row a locus) or the chapter view (the shared rail, then each trait's copies as buses, a gate, the child's outcomes); the ring on the partner's head. Every number is the spec's
    (regions, colours, strings); the props name the chapters, the loci and the pictures, never a place. The wires, edges, seeds, tracks and bands of a state are a few composed pictures (a line is an op, a dash one op), the panels kit panels,
    the gates, ticks, glints and finds masters placed 1:1, the words by role. Nothing of a copy, look, seed or range the props do not name is drawn: an unread chapter is frost and the words that say what to read. */

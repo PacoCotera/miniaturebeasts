@@ -1,4 +1,4 @@
-// The decision panel as an overlay's props (panel.json, frame.json regions.panel; specs/station-decision-panel-spec.md Part 1; lvgl-switch.md §2.2): the title, the cards and the focus, with the bottom line built from the focused card
+// The decision panel as an overlay's props (panel.json, frame.json regions.panel; specs/station-decision-panel-spec.md Part 1): the title, the cards and the focus, with the bottom line built from the focused card
 // (the line and the panel never disagree, because both read it). Props name *what*, never *where*: strings, asset ids and picture sizes, flags, the cost as the bottom line's price string, and the focus targets by id; the rectangles
 // are frame.json's. Costs come from the rules (state.mjs), never from the strings. Runs in Node, tested there (tests/panel-props.test.mjs); the shape is panel.props.json.
 //   m: { st, settings, ui: { create, panel: { screen, id, focus } }, jump: "arrival" | "fork" }, spec panel.json, frame frame.json, pods pods.json, create create.json

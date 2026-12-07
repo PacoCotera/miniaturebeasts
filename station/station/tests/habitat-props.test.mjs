@@ -1,4 +1,4 @@
-// One mibi up close as props (lvgl-switch.md §2.1, §4 V; habitat.json): the view the face takes, views/habitat-props.mjs, in Node. Plain JSON that names what and never where: it validates against habitat.props.json (and the namer's overlay
+// One mibi up close as props (habitat.json): the view the face takes, views/habitat-props.mjs, in Node. Plain JSON that names what and never where: it validates against habitat.props.json (and the namer's overlay
 // against namer.props.json) in every scene, holds no rectangle, fits the props budget, names the state (rest, meet, out), the card, the plates, the four modules and the strip, and the ring's targets and bottom line by the spec's rules.
 //   node --test prototypes/station/tests/
 import { lineCased } from "./fixtures/line-case.mjs";
@@ -26,7 +26,7 @@ const T0 = 1_000_000, cfg = (rooms) => ({ ...S.DEFAULT_SETTINGS, economy: "decid
 
 export function validate(v, sc, root = schema, at = "$", out = []) {
   if (sc.$ref) return sc.$ref.endsWith(".json") ? validate(v, namerSchema, namerSchema, at, out) : validate(v, root.$defs[sc.$ref], root, at, out);
-  if (sc.oneOf) { const ok = sc.oneOf.filter((o) => validate(v, o, at, []).length === 0).length; if (ok !== 1) out.push(`${at}: matches ${ok} of oneOf`); return out; }   // the moving prop: "" or one object form (Station M1 §2.2)
+  if (sc.oneOf) { const ok = sc.oneOf.filter((o) => validate(v, o, at, []).length === 0).length; if (ok !== 1) out.push(`${at}: matches ${ok} of oneOf`); return out; }   // the moving prop: "" or one object form
   if (sc.enum && !sc.enum.includes(v)) { out.push(`${at}: ${JSON.stringify(v)} is not one of ${JSON.stringify(sc.enum)}`); return out; }
   if (sc.type) {
     const ts = [].concat(sc.type), ty = v === null ? "null" : Array.isArray(v) ? "array" : Number.isInteger(v) ? "integer" : typeof v;
@@ -217,7 +217,7 @@ test("a mibi that grows up changes every picture id from :juvenile: to :adult: w
   assert.deepEqual(ids(build(w, sv)), young.map((id) => id.replace(":juvenile:", ":adult:")));
 });
 
-// ---- Station M1 §2.6: one mibi up close with its moving set (close and its shadow), its seed and its rest ----
+// ---- one mibi up close with its moving set (close and its shadow), its seed and its rest ----
 import { setMoving } from "../src/moving.mjs";
 setMoving(movingFixture());   // the moving sets of S01 and S05 as a fixture: the game ships none (release 21a)
 test("up close, the resident's seed, moving (the close atlas and its shadow) and rest fit habitat.props.json", () => {

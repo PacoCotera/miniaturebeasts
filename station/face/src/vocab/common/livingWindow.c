@@ -1,4 +1,4 @@
-/* The living window word (station-layouts.md "Home: the panel and the column"; vocabulary (closed), lvgl-switch.md §2.2): the bezel (the housing round the glass) and the glass, flat plates in the colours of the `home` spec until the glass master is placed.
+/* The living window word ("Home: the panel and the column"; vocabulary (closed)): the bezel (the housing round the glass) and the glass, flat plates in the colours of the `home` spec until the glass master is placed.
    A picture the host has not sent is a slot not yet filled: nothing is drawn and the layout does not move. */
 #include "../vocab.h"
 #include "../words.h"

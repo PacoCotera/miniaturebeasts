@@ -1,4 +1,4 @@
-/* The primitives: the closed set of things the face puts on the screen, the only code that creates LVGL objects (lvgl-switch.md §2.2).
+/* The primitives: the closed set of things the face puts on the screen, the only code that creates LVGL objects.
    A rectangle, a run of Inter text, a picture placed 1:1 (or a window of a larger one), a nine-slice (corners 1:1, edges and middle tiled, never
    scaled), a clip (children shown only inside it) and a composed picture (fine line work drawn once into a picture of the face's own). Words build
    their trees from these; nothing else makes an object. Every node carries a layer (chrome, art, painted, type) and the region that drew it, for

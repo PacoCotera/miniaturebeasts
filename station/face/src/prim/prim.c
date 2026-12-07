@@ -12,7 +12,7 @@
 #include "../anim/hold.h"
 
 extern const lv_font_t face_inter_14, face_inter_15, face_inter_16, face_inter_16m, face_inter_18, face_inter_20, face_inter_28;
-#define MAX_OBJ 1024            /* the table is larger than the 400-object budget so a breach is measured, not refused (lvgl-switch.md §2.2) */
+#define MAX_OBJ 1024            /* the table is larger than the 400-object budget so a breach is measured, not refused */
 #define MAX_ASSET 256
 #define MAX_SRC 16         /* face-owned sources for nine-slices (the focus rings, the bezels: the Library's three cell bezels with the rest), after the host's pictures in the same table; kept for the session, so every screen's together */
 #define MAX_REGION 96
@@ -222,7 +222,7 @@ static int compose_tokens(uint8_t *px, int w, int h, const char *ops, size_t len
       if (bw < 1 || bh < 1 || bw * bh > 1024 * 64 || x < 0 || y < 0 || x + bw > w || y + bh > h || ring_tab_mask(mask, &t) < 0) { free(mask); return -1; }
       for (int yy = 0; yy < bh; yy++) for (int xx = 0; xx < bw; xx++) if (mask[yy * bw + xx]) put(px, w, h, x + xx, y + yy, rgb);
       free(mask);
-    } else if (nl == 9 && strncmp(name, "bayerPick", 9) == 0 && tok[i].size == 10) {   /* ["bayerPick", from, to, level, ox, oy, fsx, fsy, tsx, tsy]: the same pick between two windows of the picture's w x h, `from`'s at (fsx, fsy) and `to`'s at (tsx, tsy) (two cells of an atlas, M1 §2.1); each window lies inside its asset; `from` -1 is clear (a dither-in), `to` -1 is clear (a dither-out: `from` keeps the pixels a dither-in at the same level leaves) */
+    } else if (nl == 9 && strncmp(name, "bayerPick", 9) == 0 && tok[i].size == 10) {   /* ["bayerPick", from, to, level, ox, oy, fsx, fsy, tsx, tsy]: the same pick between two windows of the picture's w x h, `from`'s at (fsx, fsy) and `to`'s at (tsx, tsy) (two cells of an atlas); each window lies inside its asset; `from` -1 is clear (a dither-in), `to` -1 is clear (a dither-out: `from` keeps the pixels a dither-in at the same level leaves) */
       static const int BAYER[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
       int fh = A(0), th = A(1), level = A(2), ox = A(3), oy = A(4), fsx = A(5), fsy = A(6), tsx = A(7), tsy = A(8);
       if (g_bad || fh < -1 || th < -1 || (fh < 0 && th < 0) || fh >= MAX_ASSET || th >= MAX_ASSET || level < 0 || level > 16 || fsx < 0 || fsy < 0 || tsx < 0 || tsy < 0) return -1;
@@ -232,7 +232,7 @@ static int compose_tokens(uint8_t *px, int w, int h, const char *ops, size_t len
       int tw = th >= 0 ? g_a[th].w : 0, fw = fh >= 0 ? g_a[fh].w : 0;
       for (int yy = 0; yy < h; yy++) for (int xx = 0; xx < w; xx++) { const int pick = BAYER[((oy + yy) & 3) * 4 + ((ox + xx) & 3)] < level;
         memcpy(px + (yy * w + xx) * 4, pick ? (to ? to + ((tsy + yy) * tw + tsx + xx) * 4 : CLEAR) : from ? from + ((fsy + yy) * fw + fsx + xx) * 4 : CLEAR, 4); }
-    } else if (nl == 9 && strncmp(name, "bayerPick", 9) == 0 && tok[i].size == 6) {   /* ["bayerPick", from, to, level, ox, oy]: the picture of asset `to` where BAYER[((oy + y) & 3) * 4 + ((ox + x) & 3)] < level (0..16), else that of asset `from`: whole pixels, no blend (lvgl-switch.md §2.7). Both are the picture's own size. */
+    } else if (nl == 9 && strncmp(name, "bayerPick", 9) == 0 && tok[i].size == 6) {   /* ["bayerPick", from, to, level, ox, oy]: the picture of asset `to` where BAYER[((oy + y) & 3) * 4 + ((ox + x) & 3)] < level (0..16), else that of asset `from`: whole pixels, no blend. Both are the picture's own size. */
       static const int BAYER[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
       int fh = A(0), th = A(1), level = A(2), ox = A(3), oy = A(4);
       if (g_bad || fh < 0 || th < 0 || fh >= MAX_ASSET || th >= MAX_ASSET || level < 0 || level > 16) return -1;
@@ -454,7 +454,7 @@ void prim_node(uint32_t id, int kind, int x, int y, int w, int h, uint32_t rgb, 
     i = g_n++; memset(&g_o[i], 0, sizeof g_o[i]); g_o[i].id = id; g_o[i].opa = 255; g_o[i].kind = kind; g_o[i].parent = parent; g_o[i].fresh = 1; g_o[i].born = 1; g_o[i].ringed = want_ring; g_o[i].obj = make(&g_o[i], a, nursery());   /* a clip's child too: made on the nursery and moved into its clip at the end of the frame, so its birth invalidates nothing at the clip's origin */
   }
   node_t *n = &g_o[i]; lv_obj_t *o = n->obj; { int dup = n->seen; n->seen = 1; if (!dup) g_seq[g_nseq++] = id; } n->layer = g_layer; n->region = g_region; n->run = g_run; n->hold = g_hold;
-  if ((kind == FN_SPRITE || kind == FN_NINE) && a >= 0 && a < MAX_ASSET && g_a[a].layer) n->layer = g_a[a].layer;   /* a picture takes its layer from its asset (lvgl-switch.md §2.1); words choose a layer only for rects, text and composed pictures */
+  if ((kind == FN_SPRITE || kind == FN_NINE) && a >= 0 && a < MAX_ASSET && g_a[a].layer) n->layer = g_a[a].layer;   /* a picture takes its layer from its asset; words choose a layer only for rects, text and composed pictures */
   if (kind == FN_SPRITE || kind == FN_COMPOSED) { int opa = g_sopa; g_sopa = 255; if (n->fresh || n->opa != opa) { lv_obj_set_style_image_opa(o, (lv_opa_t)opa, 0); n->opa = opa; } }   /* the opacity is the next sprite node's only */
   int px = x - ox, py = y - oy;
   if (kind == FN_TEXT) {

@@ -52,7 +52,7 @@ export const longMuzzled = (species) => (KINDS[species]?.muzzle ?? 0) >= 0.45;
 export function clampMuzzle(proj, species) { return Math.min(proj, longMuzzled(species) ? MUZZLE_CAP_LONG : MUZZLE_CAP); }
 // E5
 export const LEG_RADIUS = [0.12, 0.45], LEG_DROP = [0.2, 1.2];
-// An upright body (genome-fluffy.md) stands on stub feet: its drop may be as short as UPRIGHT_DROP_FLOOR of the body's depth (the tiny feet of a candle of fur).
+// An upright body stands on stub feet: its drop may be as short as UPRIGHT_DROP_FLOOR of the body's depth (the tiny feet of a candle of fur).
 export const UPRIGHT_DROP_FLOOR = 0.06;
 export function clampLeg(radius, drop, rootRadii, floor = LEG_DROP[0]) {
   const m = Math.min(rootRadii[1], rootRadii[2]);

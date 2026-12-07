@@ -1,4 +1,4 @@
-// The Create props (lvgl-switch.md §2.1, §4 R; create.json): pure selectors from the state, the screen's UI state and the presentation to the props of the face's Create words. Props name *what*, never *where*: states, counts,
+// The Create props (create.json): pure selectors from the state, the screen's UI state and the presentation to the props of the face's Create words. Props name *what*, never *where*: states, counts,
 // asset ids, strings, flags and which trait and look is chosen; no rectangle, no measure, no layout rule, no colour (the words place everything from create.json). The output is plain JSON:
 // { props (state, regions, focus), line (the bottom line, for the frame), requests (the pictures the host makes ready before the props) }.
 // Runs in Node, tested there (tests/create-props.test.mjs); the shape is create.props.json.

@@ -57,7 +57,7 @@ static void stage_dither(void) {
   snprintf(ops + n, sizeof ops - (size_t)n, "],\"void\"]]");
   v_region("stage", LAYER_ART); v_composed("stage.dither", r[0], r[1], r[2], r[3], ops);
 }
-/* a target's ring shape (lvgl-switch.md §2.6; fix 14): "oval", "footprint", "tab", { "rect": r >= 0 [, "chip": n >= 0] }, { "circle": "box" } or { "circle": { "centre": [x, y], "r": r > 0 } }, and nothing else;
+/* a target's ring shape (fix 14): "oval", "footprint", "tab", { "rect": r >= 0 [, "chip": n >= 0] }, { "circle": "box" } or { "circle": { "centre": [x, y], "r": r > 0 } }, and nothing else;
    its `ground`, when present, is "default" (the paper ground is retired); the old `ring` key is refused */
 static int vet_ring(const char *screen, const char *name, char *err, int cap) {
   char R[96], C[112], Q[128], why[80] = "";
@@ -87,7 +87,7 @@ static int vet_ring(const char *screen, const char *name, char *err, int cap) {
 int screens_overlay_known(const char *id) { return strcmp(id, "namer") == 0 || strcmp(id, "panel") == 0; }
 int screens_vet_spec(const char *screen, char *err, int cap) {
   if (strcmp(screen, "rooms") == 0) return room_load(err, cap);   /* the rooms (the rooms design, R3): guards 1 to 3 and 6 again, refused with the reason */
-  if (strcmp(screen, "moving") == 0) return moving_load(err, cap);   /* the moving sets (M1 §2.2): checked whole, refused with the reason */
+  if (strcmp(screen, "moving") == 0) return moving_load(err, cap);   /* the moving sets: checked whole, refused with the reason */
   { char kind[16]; if (spec_str(screen, "kind", kind, sizeof kind) > 0 && strcmp(kind, "overlay") == 0 && spec_len(screen, "over") <= 0) { snprintf(err, (size_t)cap, "spec %s: an overlay lists the screens it opens over (over)", screen); return -1; } }
   for (int i = 0, n = spec_len(screen, "targets"); i < n; i++) { char key[48], dummy[2]; if (spec_member(screen, "targets", i, key, sizeof key, dummy, sizeof dummy) && vet_ring(screen, key, err, cap) < 0) return -1; }
   /* a focus graph that cannot be walked is refused at load, with the parser's reason (§2.6.1): focus.graph when the spec has one, else (a spec with states) every focus.<state> */

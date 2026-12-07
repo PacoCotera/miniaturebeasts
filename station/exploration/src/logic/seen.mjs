@@ -1,4 +1,4 @@
-// The seen record (STRUCTURE.md, logic layer): what he has seen of the world, one record, read the same on both sides of a place border.
+// The seen record (logic layer): what he has seen of the world, one record, read the same on both sides of a place border.
 // Pure: no DOM, no canvas, no timers, no clock, no storage. Every function takes the record (the page keeps it on S.seen) and what it needs as arguments.
 //
 //   record = { f: 1, rev: [cell -> 0|1], been: [cell -> 0|1], into: [cell -> 0|1], walked: { cell: 1 }, tile: { placeKey: rows } }

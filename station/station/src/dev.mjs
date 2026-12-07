@@ -1,4 +1,4 @@
-// The developer panel (station-build.md §2.5): under the device, opened by ?dev or the page button, never
+// The developer panel: under the device, opened by ?dev or the page button, never
 // a device key. Timers, economy, limits, seeds, skip-to and inspect. Its settings live under their own
 // key (never in the shared save); its seeds go through the same rules as play.
 import { G, UI, save, saveSettings, loadSettings, resetSave, podById, goScreen } from "./game.mjs";

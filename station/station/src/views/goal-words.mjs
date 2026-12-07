@@ -1,4 +1,4 @@
-// The goal's words (station-x10-economy.md ruling 4; frame.json strings.goal): goalKey's facts as a line of words for Home's notice zone and the Cargo report's last row. Props name what, never where: `text` is the filled
+// The goal's words (ruling 4; frame.json strings.goal): goalKey's facts as a line of words for Home's notice zone and the Cargo report's last row. Props name what, never where: `text` is the filled
 // words with no icons, `icons` the materials a short step lacks (space-separated), `plain` the nameless sibling of a key with {name} ("" where it has none): the face measures text and icons against its room and draws `plain` when they pass it.
 import * as S from "../state.mjs";
 import { frameOf } from "../genome.mjs";

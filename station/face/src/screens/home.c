@@ -1,4 +1,4 @@
-/* The living window's code (lvgl-switch.md §2.2): the residents walking (a pure function of their seed and the face's clock, stepped so that no more than half of them change in one step), the with-you bed and its sleepers
+/* The living window's code: the residents walking (a pure function of their seed and the face's clock, stepped so that no more than half of them change in one step), the with-you bed and its sleepers
    and the name tag of the focused one, on the rectangles of the spec it is drawing for: Idle's painting (frame.json idle) and the Vivarium's whole (vivarium.json). Home's own words are screens/home_frame.c. */
 #include "screens.h"
 #include "../vocab/vocab.h"
@@ -251,7 +251,7 @@ static void wk_step(wk_t *k) {   /* one step of this resident's own time */
     if (d >= M) { k->x = k->wx; k->feet = k->wy; wk_next(k); } }
 }
 
-/* ---- residents with a moving set (Station M1 §2.3): every change on the resident's own 80 ms group tick, in the household tick of its group (40 ms, group j mod 2), the floor and caps of G10, the night of G7, the per-tick
+/* ---- residents with a moving set: every change on the resident's own 80 ms group tick, in the household tick of its group (40 ms, group j mod 2), the floor and caps of G10, the night of G7, the per-tick
    budget (architecture.md rule 2), the asleep form (UI/UX "Asleep in place") and the focus hold (game designer R4). Integers only, a pure function of the seeds, the props and the clock. A resident whose `moving` is "" is a still
    and walks exactly as above (wk_step). ---- */
 extern int g_home_steps;
@@ -695,7 +695,7 @@ static int ent_load(const char *cur) {
     snprintf(e->mark, sizeof e->mark, "%s", v_pstr(v_fmt("%s.mark", P))); e->carried = v_pbool(v_fmt("%s.carried", P), 0);   /* the collection's mark (its master id) and the one in hand (it pauses where it stands) */
     const char *sz = e->juvenile ? "regions.resident.juvenile" : "regions.resident.adult"; int w = v_sk(sp(), hp(sz), 0), h = v_sk(sp(), hp(sz), 1);
     { int ps0[2], sl0 = wire_asset_slot(e->pic); if (sl0 >= 0 && prim_asset_size(sl0, ps0) == 0 && ps0[0] > 0 && ps0[1] > 0) { w = ps0[0]; h = ps0[1]; } }   /* release 21h2 (R21-SCALE): a picture is its own size, the kind's one scale can need more than the spec's box (a large kind in a many-mibi scene); the spec's box is the size when none is sent */
-    /* a moving set (M1 §2.2): { set, walk, shadow } with the set loaded, its stage present at this size and its walk atlas sent; else a still */
+    /* a moving set: { set, walk, shadow } with the set loaded, its stage present at this size and its walk atlas sent; else a still */
     char mset[8], mwalk[96], mshadow[96]; snprintf(mset, sizeof mset, "%s", v_pstr(v_fmt("%s.moving.set", P))); snprintf(mwalk, sizeof mwalk, "%s", v_pstr(v_fmt("%s.moving.walk", P))); snprintf(mshadow, sizeof mshadow, "%s", v_pstr(v_fmt("%s.moving.shadow", P)));
     const char *stg = v_pstr(v_fmt("%s.stage", P)); int stage = !strcmp(stg, "juvenile") ? MV_JUV : !strcmp(stg, "elder") ? MV_ELDER : MV_ADULT;
     const mv_stage_t *MS = mset[0] ? moving_stage(mset, stage) : NULL;
@@ -1076,7 +1076,7 @@ int home_test_rest(int i, int field) {   /* R4b: a resident by its index among t
 }
 int home_test_nap(int i) { return i >= 0 && i < g_nnap ? g_nap[i].cell : -1; }
 
-/* ---- Idle (frame.json idle, station-layouts.md Idle): the whole 1024 x 600 with no frame: the Vivarium's painting (until its master the flat plates of idle.colours), the residents walking, the bed and the carried set asleep,
+/* ---- Idle (frame.json idle, Idle): the whole 1024 x 600 with no frame: the Vivarium's painting (until its master the flat plates of idle.colours), the residents walking, the bed and the carried set asleep,
    and the one line on its strip. The same living-window code as the Vivarium's whole, on the frame spec's rectangles. ---- */
 void idle_words(void) {
   g_idle = 1; library_reset(); ent_load("");   /* Idle has no Library module: Home's clock starts again when Home shows */
@@ -1138,7 +1138,7 @@ static void viv_labels(const char *cur) {
   nametag_idprefix("");
 }
 
-/* ---- The Vivarium's whole (vivarium.json, station-layouts.md "The Vivarium: the whole"): the living window edge to edge (its flat plates only while the whole's painting is not placed), every mibi at home walking in it, the with-you bed and its
+/* ---- The Vivarium's whole (vivarium.json, "The Vivarium: the whole"): the living window edge to edge (its flat plates only while the whole's painting is not placed), every mibi at home walking in it, the with-you bed and its
    sleepers, the focused one's name tag, and the two slate panes along the foot (build_rooms, build_places: the room chips and the eight places of the room shown); no card, no module, no word in the window but the name tag. The same code as Home's
    glass and Idle's painting on the spec's own rectangles. The empty state (no mibi housed in the room shown) is the window, the rooms pane, the places pane's free places and the frame. While the room shown changes (events.swap, the dither of target
    `window`) the window and each place's thumbnail cross-dither from the old room's. ---- */

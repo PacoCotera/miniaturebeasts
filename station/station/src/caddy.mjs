@@ -1,4 +1,4 @@
-// The client of the Caddy service (station-build.md §2.4): at Grow the genome joins the outbox and goes to
+// The client of the Caddy service: at Grow the genome joins the outbox and goes to
 // the service when it answers; the page polls its world's jobs every thirty seconds while any mibi waits
 // and on waking; a finished set is fetched and swapped in at the next fresh draw of that mibi (a screen
 // change or waking), never while it is on screen. Unreachable, Grow still works: the genome waits in the

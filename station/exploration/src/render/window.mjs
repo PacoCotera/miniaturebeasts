@@ -1,4 +1,4 @@
-// The one drawer for a window of world tiles (STRUCTURE.md step 5; owner 2026-11-27 23:3x / 23:4x, 2026-11-28 11:5x; his #178, #141).
+// The one drawer for a window of world tiles (step 5; owner 2026-11-27 23:3x / 23:4x, 2026-11-28 11:5x; his #178, #141).
 // A window is a place and the cells round it at one tile size: 48 px in the walking view, 8 or 12 px in the look-around. Every cell is drawn the same way, land or sea, the place or a neighbour:
 // its baked ground with its mud and scree, through the one light pass at the size it is shown (BakedView -> places/src/ground.mjs; where seen ground ends is the window's one soft mask,
 // render/edge.mjs, each cell's `edge`), then its props and crowns. What is seen is only what the caller's `veiled` reads say (logic/seen.mjs): this module never touches the seen record and

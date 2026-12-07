@@ -1,4 +1,4 @@
-/* Pods' binding table (lvgl-switch.md §2.2): the words that draw each of its states, in draw order, from the `pods` spec and the props' regions; then the focus ring on the focused target. The frame's words
+/* Pods' binding table: the words that draw each of its states, in draw order, from the `pods` spec and the props' regions; then the focus ring on the focused target. The frame's words
    follow (screens.c). The states (pods.json states): inventory (the cabinet, the tool row, the pod panel: word_inventory), filter and find (the same, with the tray or the Find panel over the cabinet),
    read (the reading screen v2: the specimen's chamber and its gene-tag rail, the chapter in hand as plates: word_reading) and compare (the bench and two cream papers: word_compare). The ring is the thin cream ring drawn outside the whole target
    (a card, never its niche), and a card's ring is drawn only while the card stands whole on screen. */

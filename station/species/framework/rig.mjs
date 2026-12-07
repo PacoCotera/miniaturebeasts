@@ -1,7 +1,7 @@
 // The body rig: a parametric 3D body built from a resolved individual's plan facts and values.
 // Capsule, ellipsoid and ring-solid volumes, tube chains and thin sheets, as the compositional
 // contract's meshes (v1/design/anatomical-source-prototype/compositional-contract.md), with the
-// changes art-pipeline.md §2 asks for:
+// changes the species art pipeline asks for:
 //   - limbs root on the region their station names (plans.mjs limbStations), not on region-root;
 //   - a mass hierarchy (development.regional-growth) and the posterior taper scale the regions;
 //   - link count, posture and ground contact come from the limb set; the body stands on a ground
@@ -64,7 +64,7 @@ export function buildBody(resolved) {
   // Radial: the plant's bulb, its fan arms leaves rising from the top, its rays root legs below.
   // Bilateral: the wisp's vertical ribbon, its fan arms two streamers zigzagging down.
   const standing = !!plan.extras?.stand && plan.fan;
-  // An upright body (plan extra `upright`, genome-fluffy.md): one region standing on its length axis, its height the size class, its
+  // An upright body (plan extra `upright`): one region standing on its length axis, its height the size class, its
   // front-to-back the depth ratio, its width the width ratio. A teardrop (form tapered) is thick at the foot and thin at the top.
   const upright = !!plan.extras?.upright && !radial && !plan.fan && depth === 1;
   const baseRadii = upright
@@ -248,7 +248,7 @@ export function buildBody(resolved) {
     push(ear, head, rt.inner);
   }
   if (v["browTufts.enabled"]) for (const side of [-1, 1]) {
-    // A tuft of fur over each eye (genome-fluffy.md (d)): a tapered tassel from the brow that arches forward and falls over the eye, its tip stopping above the eye's rim.
+    // A tuft of fur over each eye (d): a tapered tassel from the brow that arches forward and falls over the eye, its tip stopping above the eye's rim.
     const len = (v["growth.brow-tuft-length"] ?? 0.7) * headR[2], r = 0.2 * Math.min(headR[1], headR[2]);
     const dir = unit([-0.62, side * 0.4, 0.68]);
     const rt = rootOn(head, headCenter, dir, 0.1 * r, envOf(head));
@@ -318,7 +318,7 @@ export function buildBody(resolved) {
       for (const side of [-1, 1]) {
         const u = Math.max(-0.75, Math.min(0.75, station.u + stationShift)) * (v["furSkirt.enabled"] ? 0.5 : 1); // under a fur skirt the legs stand nearer the middle
         // Legs leave the body low on its flank (-0.3 of the depth), under it rather than beside it.
-        // A body in a fur skirt keeps its legs tucked under the belly, inside the skirt's footprint (genome-fluffy.md (c)): rooted lower and nearer the midline.
+        // A body in a fur skirt keeps its legs tucked under the belly, inside the skirt's footprint (c): rooted lower and nearer the midline.
         const rt = rootOn(owner, worldPoint(owner, [u * owner.radii[0], 0, (upright ? -0.62 : -0.3) * owner.radii[2]]), localVector(owner.frame, v["furSkirt.enabled"] ? [0, 0.55 * side, -1] : [0, side, -0.35]), 0.5 * radius, envOf(owner));
         let joint, end;
         if (plan.posture === "upright") {
@@ -391,7 +391,7 @@ export function buildBody(resolved) {
   }
 
   if (plan.armSet === "arms") {
-    // A free front pair with hands (genome-fluffy.md (a)). The links and the thickness are measured against the body's cross radius (on an upright body the
+    // A free front pair with hands (a). The links and the thickness are measured against the body's cross radius (on an upright body the
     // smaller of its front-to-back and side-to-side radii, not its height) and drawn with fixed volume conventions, as PAW is for feet: the short, short, thick
     // arms of the Curlop read as the stand's short plump arms whatever the body's height. The rest pose is a rig rule: the shoulder just below the chin,
     // the elbow straight down at the side, the forearm folded in, the three-fingered hands meeting at the chest midline below the face.
@@ -583,7 +583,7 @@ export function buildBody(resolved) {
 
   let furSkirt = null;
   if (v["furSkirt.enabled"]) {
-    // A skirt of fur (genome-fluffy.md (c)): a flared bell from the waist toward the floor. Drop 1 is floor length: the hem rests on the ground
+    // A skirt of fur (c): a flared bell from the waist toward the floor. Drop 1 is floor length: the hem rests on the ground
     // and its footprint covers every leg end, or the build says so (validate.mjs). Drop under 0.95 is a skirt that leaves the legs showing.
     const drop = v["growth.fur-skirt-drop"] ?? 1, flare = v["growth.fur-skirt-flare"] ?? 0.3;
     const xs = serialRegions.flatMap((r) => [r.center[0] - r.radii[0], r.center[0] + r.radii[0]]);
@@ -617,7 +617,7 @@ export function buildBody(resolved) {
     const bushy = v["covering.furEnabled"] && (v["appearance.fur-reach"] ?? "body") !== "body";
     // Tail length over the body's L (v1's owner region was L long; a shared-length region is not).
     const length = v["tail.lengthOverOwnerRx"] * L, baseR = (bushy ? 2.2 : 2.1) * v["tail.baseRadiusOverOwnerCross"] * Math.min(owner.radii[1], owner.radii[2]);
-    // A curled tail (genome-fluffy.md (b)): rooted at the rear, or at the crown as a plume (growth.tail-rise 0 … 1), turning through
+    // A curled tail (b): rooted at the rear, or at the crown as a plume (growth.tail-rise 0 … 1), turning through
     // growth.tail-curl-turn radians with the curvature growing toward the tip; in the body's own plane, toward the front for a plume.
     const curled = !!v["tailCurl.enabled"], rise = curled ? v["growth.tail-rise"] ?? 0 : 0;
     const rearDir = upright ? [1, 0, -0.1] : [1, 0, 0.15];

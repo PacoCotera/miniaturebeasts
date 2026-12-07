@@ -1,4 +1,4 @@
-// The Incubator props, the painted capsule (T-20261016-222; the UI/UX build spec; lvgl-switch.md §2.1, §4 R; incubator.json): pure selectors from the state, the screen's UI state and the presentation to the props of the face's Incubator words. Props name *what*, never *where*: the state, counts, asset
+// The Incubator props, the painted capsule (T-20261016-222; the UI/UX build spec; incubator.json): pure selectors from the state, the screen's UI state and the presentation to the props of the face's Incubator words. Props name *what*, never *where*: the state, counts, asset
 // ids, strings and flags; no rectangle, no measure, no layout rule, no colour (the words place everything from incubator.json). The output is plain JSON:
 // { props (state, regions, focus), line (the bottom line, for the frame), requests (the pictures the host makes ready before the props) }.
 // Runs in Node, tested there (tests/incubator-props.test.mjs); the shape is incubator.props.json.

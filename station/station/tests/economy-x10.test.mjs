@@ -1,4 +1,4 @@
-// X10 (station-x10-economy.md, the game designer): Identify in Data always, the dock spends nothing, the loose refill, loop 2 never stalls, the next goal (goalKey), where a short comes from (shortFrom) and the
+// X10 (the game designer): Identify in Data always, the dock spends nothing, the loose refill, loop 2 never stalls, the next goal (goalKey), where a short comes from (shortFrom) and the
 // pre-spend warning (goalSpendWarn).
 //   node --test prototypes/station/tests/
 import { test } from "node:test";

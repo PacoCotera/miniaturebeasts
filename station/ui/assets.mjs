@@ -1,5 +1,5 @@
 // The asset manifest: every picture the scene names, registered at its pixel size with its status
-// (technical-architecture.md §5.2: { id, file, w, h, status, until, hash }; the layer a picture shows on is ui/asset-policy.mjs's, by family, not the manifest's; §5.5: placed 1:1, a placeholder
+// ({ id, file, w, h, status, until, hash }; the layer a picture shows on is ui/asset-policy.mjs's, by family, not the manifest's; placed 1:1, a placeholder
 // flagged until its master takes its id and size). A sprite's slot must equal its asset's size; the renderer refuses
 // anything else and counts it. Pictures are built lazily by the registered builder and kept in the cache by id
 // (today: drawn placeholders and the rig's renders; a master is a PNG file named in `file`, nothing else).
@@ -19,7 +19,7 @@ export function registerAsset({ id, w, h, status = "placeholder", until = null, 
   const e = { id, w, h, status, until, file, hash, slice, tile, build };
   ENTRIES.set(id, e); return e;
 }
-// Place a signed master over its stand-in by id (technical-architecture.md §5.5): the master must be the stand-in's size, 1:1, or it is refused
+// Place a signed master over its stand-in by id: the master must be the stand-in's size, 1:1, or it is refused
 // loudly; the entry becomes status `master`, names its file and hash, and builds from the decoded picture. A master placed before its stand-in
 // is registered takes the id first, and a stand-in of another size then throws at registration. `picture` is anything with w, h and rgba() (RGBA bytes, straight alpha).
 export function placeMaster({ id, w, h, file, hash, signed = null, slice = null, tile = null, status = "master" }, picture) {

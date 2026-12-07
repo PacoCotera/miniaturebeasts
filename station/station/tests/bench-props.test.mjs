@@ -1,4 +1,4 @@
-// The Probe bench as props (lvgl-switch.md §2.1, §4 P; bench.json): the view the face takes, views/bench-props.mjs, in Node. Plain JSON that names what and never where: it validates against bench.props.json in every scene (a fresh world's
+// The Probe bench as props (bench.json): the view the face takes, views/bench-props.mjs, in Node. Plain JSON that names what and never where: it validates against bench.props.json in every scene (a fresh world's
 // away included: no Probe yet), holds no rectangle and no colour, fits the props budget, picks its first focus by the Probe's state, flags what is enabled, lights the lamps, counts the switch's meaning from the tier, and says the bottom line
 // of each focus from the spec's strings.
 //   node --test prototypes/station/tests/

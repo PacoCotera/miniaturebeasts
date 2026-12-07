@@ -1,4 +1,4 @@
-// The motion proof's scene (Station M1 §3, "The scene for the owner"): the Station beats of motion-spec §5 played on the face at 1× in a throwaway world, from the developer tools ("Motion proof") in the sandbox and, on a virtual clock,
+// The motion proof's scene ("The scene for the owner"): the Station beats played on the face at 1× in a throwaway world, from the developer tools ("Motion proof") in the sandbox and, on a virtual clock,
 // by prototypes/station/tools/motion-proof.mjs, which writes the frames and the redraw numbers. One script for both: the page's frame loop calls sceneTick with its clock, and each beat's steps fire at their scene time.
 //   1. the hatch (the Incubator, 0–6.6 s); 2. a day in the Vivarium: Pip, young Pip, the S05 juvenile and nine more S01, 60 s, with focus and the acknowledge, then Greet up close; 3. dusk to night: the Station time stepped
 //   19:58 → 21:00 at a minute per 2 s, everyone curling at their minute, then a dawn wake 05:58 → 07:00; 4. the night on Idle with Pip alone, 6 min 10 s. (Beat 5 is the Companion lead's.)

@@ -220,7 +220,7 @@ test("a painted portrait is never 'waiting for a signal', and a released mibi ca
   const g = world(1), r = walked(g, g.mibis[0]); r.released = true; T.devGrantSitting(g, T0); assert.equal(T.portraitBlock(g, r), "back in the wild"); assert.ok(!T.beginSitting(g, r, "calm", "wood", settings, T0).ok);
 });
 
-// X21 behind a shut door (the-portrait.md §8): until the sitting's door opens no moment is paid and none is lost; when it opens, every moment earned is owed and given one at a time.
+// X21 behind a shut door: until the sitting's door opens no moment is paid and none is lost; when it opens, every moment earned is owed and given one at a time.
 const sealedSpecies = () => { const id = ["S02", "S09", "S11", "S15", "S16"].find((s) => frameOf(s).chapters.some((c) => c.sealed)); return { id, fr: frameOf(id), sealed: frameOf(id).chapters.find((c) => c.sealed) }; };
 const earnBoth = (st) => { const { id, fr, sealed } = sealedSpecies(); st.knownIds.push(id); st.readOnce[id] = [sealed.id]; for (const ch of fr.chapters) for (const t of ch.traits) S.guideAdd(st, id, t.id, L.possibleLooks(fr, t)); return ["sealed:" + id + ":" + sealed.id, "guide:" + id]; };
 test("X21 behind a shut door: nothing paid, nothing lost; the door opens: owed in earned order, given one at a time after the welcome", () => {

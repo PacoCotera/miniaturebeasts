@@ -143,11 +143,11 @@ static int on_asset(const msg_t *m) {
   int slot = slot_of(id);
   if (slot < 0) { for (int i = 0; i < g_nids; i++) if (!g_ids[i][0]) { slot = i; break; } }
   if (slot < 0) { if (g_nids >= prim_asset_limit()) { char b[160]; snprintf(b, sizeof b, "asset %s: the picture table holds %d", id, prim_asset_limit()); return fail(b); } slot = g_nids++; }
-  if (strncmp(id, "moving:", 7) == 0) { char b[200]; if (moving_vet_atlas(id, w, h, b, sizeof b) < 0) return fail(b); }   /* an atlas of a moving set: 1 + n·w wide (M1 §2.2) */
+  if (strncmp(id, "moving:", 7) == 0) { char b[200]; if (moving_vet_atlas(id, w, h, b, sizeof b) < 0) return fail(b); }   /* an atlas of a moving set: 1 + n·w wide */
   strcpy(g_ids[slot], id);
   if (!prim_asset(slot, w, h)) { g_ids[slot][0] = 0; char b[160]; snprintf(b, sizeof b, "asset %s: %dx%d is refused", id, w, h); return fail(b); }
   g_has_slice[slot] = 0; g_tile[slot] = 0; memset(g_has_foot[slot], 0, sizeof g_has_foot[slot]);
-  { /* every picture names the layer it shows on, and what it is: policy "art" (palette-exact) or "painted"; status "placeholder" or "master" (lvgl-switch.md §2.1). A picture without them is refused, never guessed. */
+  { /* every picture names the layer it shows on, and what it is: policy "art" (palette-exact) or "painted"; status "placeholder" or "master". A picture without them is refused, never guessed. */
     char pol[12], stat[16];
     if (!str(m, key(m, "policy"), pol, sizeof pol) || (strcmp(pol, "art") && strcmp(pol, "painted"))) { prim_asset_free(slot); g_ids[slot][0] = 0; char b[160]; snprintf(b, sizeof b, "asset %s: policy is \"art\" or \"painted\"", id); return fail(b); }
     if (!str(m, key(m, "status"), stat, sizeof stat) || (strcmp(stat, "placeholder") && strcmp(stat, "master"))) { prim_asset_free(slot); g_ids[slot][0] = 0; char b[160]; snprintf(b, sizeof b, "asset %s: status is \"placeholder\" or \"master\"", id); return fail(b); }

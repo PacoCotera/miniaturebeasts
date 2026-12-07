@@ -1,6 +1,6 @@
 // prepare-set: a licensed source kit + a recipe -> a tile set in the contract (place design A3.3).
 //   node prepare-set.mjs <recipe.json> --tilesets <dir holding the kits, e.g. research/tilesets> [--out <dir>] [--check]
-// Writes set.json (the terrain layers and tone), palette.json, the desk's layer sheets (tools/desk-art.mjs), sprites.png, LICENCE.md and SOURCE.md. The output is deterministic. --check compares the pixels with what is already in the out folder.
+// Writes set.json (the terrain layers and tone), palette.json, the desk's layer sheets (tools/desk-art.mjs), sprites.png, and SOURCE.md. The output is deterministic. --check compares the pixels with what is already in the out folder.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';

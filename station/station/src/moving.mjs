@@ -1,4 +1,4 @@
-// The moving sets (Station M1 §1.2, §1.5, §2.6; the look in the atlas id: layer-bake §7): the animator's numbers and the art director's cell ids, one file a species (ui/specs/station/moving/<SXX>.json),
+// The moving sets (the look in the atlas id): the animator's numbers and the art director's cell ids, one file a species (ui/specs/station/moving/<SXX>.json),
 // merged into the one spec `moving` the face takes. The host composes each atlas, one picture a species, stage and part (walk, close, nap, shadow): a 1 px clear column, then the cells in the set's order in one
 // row, the mirrors made here (each row reversed, exact pixels; LVGL's software renderer cannot flip), shadow-75 derived here (alpha × 3 / 4, rounded down). A cell is its placed master (mibi-<stage>-SXX-<key>[-<step>]-WxH)
 // or, until it is placed, the stand-in of §1.5 (whole pixels, registered as a placeholder). An atlas is a master only when every one of its cells is; a set plays only when all its atlases are (the play gate), else only under

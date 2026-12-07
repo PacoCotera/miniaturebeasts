@@ -133,7 +133,7 @@ export function sheet(node, corners, normal, thickness) {
 }
 
 // A closed tapered sweep along a planar arc (v1 continuous-axial-tail-sweep/1), stations × 8.
-// `curl` (genome-fluffy.md): extra turn in radians whose curvature grows toward the tip, so the path spirals (a fiddlehead, a plume);
+// `curl`: extra turn in radians whose curvature grows toward the tip, so the path spirals (a fiddlehead, a plume);
 // with curl 0 the arc is the constant-curvature one every older body uses, unchanged.
 export function sweep(node, root, frame, length, baseRadius, bend, stations = 6, tipOverBase = 0.16, curl = 0) {
   node.frame = frame; node.root = root; node.shape = { kind: "sweep" }; node.stations = [];
@@ -168,7 +168,7 @@ export function sweep(node, root, frame, length, baseRadius, bend, stations = 6,
   return node;
 }
 
-// A bell of fur (genome-fluffy.md): rings from the waist down to the floor, each 12 sectors with its own half-widths, a closed flat floor ring
+// A bell of fur: rings from the waist down to the floor, each 12 sectors with its own half-widths, a closed flat floor ring
 // with a scalloped hem (every other sector `tooth` shorter) and a top ring that sits inside the body. `rings`: [{ z, rx, ry }] top to bottom.
 export function bell(node, cx, cy, rings, tooth = 0) {
   if (rings.length < 2 || rings.some((r) => !(r.rx > 0 && r.ry > 0))) throw new Error(`invalid bell on ${node.id}`);
@@ -222,7 +222,7 @@ export function depthIn(env, node, p) {
   for (const pl of env.planes) d = Math.min(d, pl.offset - dot(pl.n, sub(p, node.center)));
   return d;
 }
-// The attachment witness between two solids (compositional-contract.md, "shared inside witness"):
+// The attachment witness between two solids ("shared inside witness"):
 // the point on the line between their centres that lies deepest inside both actual meshes.
 // Throws when no point is inside both, which is a disconnected part.
 export function sharedWitness(owner, child, envOwner = envelope(owner), envChild = envelope(child)) {

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The silhouette census (art-pipeline.md §2): every plan's default body, rendered as a 48 px
+// The silhouette census: every plan's default body, rendered as a 48 px
 // silhouette, must differ from every other plan's by a measured margin, or the plan is merged or
 // redesigned. For each of the 16 roster plans it builds 200 random individuals of the species on
 // it, reports that they build (resolver, rig and contract validation), and measures the shape

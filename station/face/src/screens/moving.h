@@ -1,4 +1,4 @@
-/* The moving sets (Station M1 §2.2): one spec `moving` = { "<SXX>": set, ... } from ui/specs/station/moving/<SXX>.json, merged by the host. A set names, per stage, the cells of each atlas part (walk, close, nap,
+/* The moving sets: one spec `moving` = { "<SXX>": set, ... } from ui/specs/station/moving/<SXX>.json, merged by the host. A set names, per stage, the cells of each atlas part (walk, close, nap,
    shadow) in their order and the animator's holds of each clip, in ms. The loader (moving.c) checks it whole when it arrives and refuses it with a `wire_error`; the screens read it from the tables here. The face never
    makes an atlas id: the props name them. */
 #ifndef MOVING_H

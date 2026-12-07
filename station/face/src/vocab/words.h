@@ -1,4 +1,4 @@
-/* The closed vocabulary, one C module each (lvgl-switch.md §2.2). A word reads the spec of its screen and the props by path and emits primitives; the screen's binding table
+/* The closed vocabulary, one C module each. A word reads the spec of its screen and the props by path and emits primitives; the screen's binding table
    (screens/) says which region uses which word. */
 #ifndef WORDS_H
 #define WORDS_H

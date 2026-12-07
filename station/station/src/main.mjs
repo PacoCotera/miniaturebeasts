@@ -1,4 +1,4 @@
-// The Station page: the host of the LVGL face (technical-architecture.md §8). It boots the face, sends it the palette, the spec files (frame and pods), the pictures and the screen's props,
+// The Station page: the host of the LVGL face. It boots the face, sends it the palette, the spec files (frame and pods), the pictures and the screen's props,
 // runs its frames from the animation frame, copies what it redrew onto the page's canvas, and turns the keys and the face's intents into the rules. Everything on the screen is the face's:
 // there is no drawing here. Also: the Caddy's one key, the shared save's storage event, the developer panel and the test hooks. Rules are in state.mjs, the key's rule call in intents/*, the
 // props in host.mjs.

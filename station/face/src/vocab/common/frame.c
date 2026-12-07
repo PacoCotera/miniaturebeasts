@@ -1,4 +1,4 @@
-/* The frame's three words: the top bar, the bottom line and the message plate (station-layouts.md "The frame"), ported from components/topBar.mjs, bottomLine.mjs and
+/* The frame's three words: the top bar, the bottom line and the message plate ("The frame"), ported from components/topBar.mjs, bottomLine.mjs and
    messagePlate.mjs. Spec: the `frame` spec; props: `props.frame.top`, `.line`, `.plate`. Marks are pictures the host has sent: one that is not on the face draws nothing and
    the layout does not move.
    word_topBar's readout: props frame.top.readout { text, mark } (mark: a picture id, or null for none); spec regions.top.readout { gap, markGap, role, end, mark: [w, h] }. Drawn after the title, from the

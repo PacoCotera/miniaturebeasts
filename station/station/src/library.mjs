@@ -1,7 +1,7 @@
-// The Library's data (M5; station-build.md §3 Library and Book, research-loop.md §4 and §5): what the field guide of a species
+// The Library's data (M5; Library and Book): what the field guide of a species
 // holds, what it still lacks ("more?"), whether a species is unmet, met or found, the face a portrayed mibi gives it, and the wish a player
 // pins. Everything is derived from the save (st.guide, st.knownIds, st.metIds, st.mibis, st.wish, st.face); no drawing, no screen.
-// A wish is knowledge, never material: nothing here writes a genome (research-loop.md §5: "knowing a variant never injects it").
+// A wish is knowledge, never material: nothing here writes a genome ("knowing a variant never injects it").
 import { currentLooks } from "../../species/framework/describe.mjs";
 import { frameOf, chapterLooks, traitState } from "./genome.mjs";
 import { frameFor, speciesOf, guideLooks, mibiById, forecastOf, DEFAULT_SETTINGS, logEv } from "./state.mjs";
@@ -26,7 +26,7 @@ export function fieldGuide(st, id, settings = DEFAULT_SETTINGS) {
   const chapters = fr.chapters.map((ch) => {
     const shut = !!ch.sealed && !settings.sealedOpen && !(st.readOnce[id] || []).includes(ch.id);
     const traits = ch.traits.map((t) => {
-      const possible = possibleLooks(fr, t), seen = guideLooks(st, id, t.id), unseen = possible.filter((l) => !seen.includes(l));   // a shut chapter's looks count as unseen (research-loop.md §4, the-portrait.md §8)
+      const possible = possibleLooks(fr, t), seen = guideLooks(st, id, t.id), unseen = possible.filter((l) => !seen.includes(l));   // a shut chapter's looks count as unseen
       const legacy = shut ? [] : seen.filter((l) => !possible.includes(l));   // seen looks outside the current looks: found, marked legacy, never counted
       return { id: t.id, name: t.name, possible, found: shut ? [] : seen.slice(), legacy, unseen: unseen.length, more: unseen.length > 0, nature: t.nature };
     });
@@ -89,7 +89,7 @@ export function lookCarriers(st, id, traitId, look) {
   return st.mibis.filter((m) => speciesOf(m) === id && !m.released && m.genome && (m.read || []).includes(ch.id) && chapterLooks(fr, ch, m.genome).some(([t, ls]) => t === traitId && ls.includes(look))).map((m) => ({ id: m.id, name: m.name }));
 }
 
-// --- the wish (research-loop.md §5, §8): a dream mibi made from looks the field guide holds -----------------------------------
+// --- the wish: a dream mibi made from looks the field guide holds -----------------------------------
 export const wishOf = (st, id) => ((st.wish && st.wish[id]) || {});
 export function wishPinBlock(st, id, traitId, look, settings = DEFAULT_SETTINGS) {
   const fr = frameOf(id); if (!fr) return "no such species";
@@ -130,7 +130,7 @@ export function wishMarks(st, x, settings = DEFAULT_SETTINGS) {
 export const wishChapters = (st, x, settings = DEFAULT_SETTINGS) => wishMarks(st, x, settings).map((m) => m.chapter);
 export const wishGlint = (st, x, chapterId, settings = DEFAULT_SETTINGS) => wishChapters(st, x, settings).includes(chapterId);
 
-// The wish in the cross forecast (research-loop.md §5, §8; the-portrait.md §8): for each pinned trait, a switch lights the seeds among the four that show the pinned look; a blend marks
+// The wish in the cross forecast: for each pinned trait, a switch lights the seeds among the four that show the pinned look; a blend marks
 // the pinned bin on the range picture when the range reaches it. How close a pairing gets is the pinned traits lit (`lit`), never a number or a percentage. Data only: no art.
 // Seeds are read against the first parent's other loci (the forecast gives the trait's own locus); the seeds are the four drawn slots (fourSlots), never the raw list, which under kinship holds up to six.
 export function wishForecast(st, a, b, settings = DEFAULT_SETTINGS) {

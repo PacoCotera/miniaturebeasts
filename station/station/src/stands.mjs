@@ -1,4 +1,4 @@
-// Which picture an owned mibi takes (Fix 1b part 3; station-layouts.md, Composed states, rule 5): a mibi the player owns is never absent. An adult or elder takes, in order, (1) its species' signed adult stand mibi-adult-SNN-WxH,
+// Which picture an owned mibi takes (Fix 1b part 3; Composed states, rule 5): a mibi the player owns is never absent. An adult or elder takes, in order, (1) its species' signed adult stand mibi-adult-SNN-WxH,
 // (2) its species' signed juvenile stand mibi-juvenile-SNN at the size below, drawn 1:1, never scaled, (3) the host's stand-in from its own genome at the adult's own size (the rig, shown as a stand-in).
 // A view asks `standLook` and names the picture by what it returns; the hook (pictures.mjs, kind mibi) asks the same, so both agree. A juvenile has only its own stand (step 3 when none).
 import { assetEntry } from "../../ui/assets.mjs";

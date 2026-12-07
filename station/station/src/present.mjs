@@ -5,7 +5,7 @@ export function createFramePresenter() {
   const cnt = { e: null, d: null, s: null }; let turnShown = null, turnFlashAt = -1e9;
   const seen = { e: null, d: null, s: null }; let turnSeen = null;   // what the events were last sent for
   return {
-    // The face's counterpart of step(): the events a change of the values sends (lvgl-switch.md §2.7), and nothing else; the props carry the end values. values: { e, d, s, turn } (turn as the rules hold it).
+    // The face's counterpart of step: the events a change of the values sends, and nothing else; the props carry the end values. values: { e, d, s, turn } (turn as the rules hold it).
     //   a counter that rose counts up one unit every 70 ms with a 240 ms tick behind the figure: { kind: "tick", target: "e" | "d" | "s", from, to, ms: (to - from - 1) * 70 + 240 }
     //   a counter that fell, or the first values seen, send none; a turn that changed flashes for a second: { kind: "flash", target: "turn", ms: 1000 }
     events(values) {

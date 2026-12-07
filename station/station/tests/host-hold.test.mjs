@@ -1,4 +1,4 @@
-// The host's hold (lvgl-switch.md §2.1, §2.7): `hold` is whole ms from an event's start, independent of its ms; the host holds until the latest start + hold on its own clock; what follows an event is scheduled with at() and
+// The host's hold: `hold` is whole ms from an event's start, independent of its ms; the host holds until the latest start + hold on its own clock; what follows an event is scheduled with at and
 // run by frame(), never waited for on `done`; during a hold every intent is dropped but a room key, of which the last is kept and dispatched when the hold ends, except in Home's rest, which ends on Idle and drops it.
 //   node --test prototypes/station/tests/
 import { test } from "node:test";
@@ -170,7 +170,7 @@ test("the hatch lands in the meet with the moment played once and no hold; a lat
   UI.meet = null; UI.screen = "vivarium"; h.goto("habitat"); assert.equal(sent.filter((x) => x.t === "event" && x.kind === "moment").length, 1, "none when the meet is over");
 });
 
-// ---- Station M1 §2.5 (the game designer's R2 and R5, UI/UX "Hatch cutting key"): the hatch with a moving set holds to the stand (to the first hop's stand on a save's first hatch), then the first key only lands the meet ----
+// ---- (the game designer's R2 and R5, UI/UX "Hatch cutting key"): the hatch with a moving set holds to the stand (to the first hop's stand on a save's first hatch), then the first key only lands the meet ----
 import { setMoving } from "../src/moving.mjs";
 SPECS.incubator = JSON.parse(readFileSync(path.join(specs, "incubator.json"), "utf8"));
 setMoving(movingFixture());   // the moving sets of S01 and S05 as a fixture: the game ships none (release 21a)
@@ -196,7 +196,7 @@ test("fix 7: the swap's from names the id of the light shown: the resident's gra
   }
 });
 
-// ---- A skippable hold (lvgl-switch.md §2.1; ceremony cut 4): ✓ Skip ends the hatch's hold at its end state; in Cargo the face says ✓, ← and a room key on "room" (build spec 8.4) and the host applies the crate's end state ----
+// ---- A skippable hold (ceremony cut 4): ✓ Skip ends the hatch's hold at its end state; in Cargo the face says ✓, ← and a room key on "room" (build spec 8.4) and the host applies the crate's end state ----
 const skipOf = (screen, target) => ({ t: "intent", seq: 9, screen, target, verb: "skip" });
 const heldKey = (verb) => ({ t: "intent", seq: 9, screen: "cargo", target: "room", verb });
 const cargoRig = () => {

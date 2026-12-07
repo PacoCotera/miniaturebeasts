@@ -4,7 +4,7 @@ A key on a focused target arrives from the face as `{ t: "intent", seq, screen, 
 
 Every function takes the host `h` first: `{ st, sv, settings, ui, specs, now() }` (the Station's part, the Companion's part, the developer settings, the per-screen state, the spec files the rules read (`specs.pods`, `specs.frame`), the time in ms) and the effects `h.say(text)`, `h.goto(screen)`, `h.play(event)` (an event for the face: `{ kind, target, ms, hold?, from?, to? }`), `h.save()`, `h.lock(ms)`. They change `h.ui` and call the rules in `state.mjs`; they decide nothing else.
 
-The host drops an intent while an event holds input (`TL.holding()`, lvgl-switch.md §2.1): nothing here checks it. The Dock key is not a face verb; the host calls `frame.dock(h)` itself.
+The host drops an intent while an event holds input (`TL.holding()`): nothing here checks it. The Dock key is not a face verb; the host calls `frame.dock(h)` itself.
 
 ## Library (`library.mjs`)
 

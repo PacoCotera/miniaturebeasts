@@ -114,7 +114,7 @@ int v_dither(const char *id, const char *fromAsset, const char *toAsset, int lev
   prim_node(v_id(id), FN_COMPOSED, x, y, w, h, 0, 0, 0); return 1;
 }
 
-/* The same pick between two windows of the picture's size (two cells of an atlas; M1 §2.1): `fromAsset` NULL or "" is clear (a dither-in from nothing). */
+/* The same pick between two windows of the picture's size (two cells of an atlas): `fromAsset` NULL or "" is clear (a dither-in from nothing). */
 int v_dither_window(const char *id, const char *fromAsset, int fsx, int fsy, const char *toAsset, int tsx, int tsy, int level, int x, int y, int w, int h) {
   int fh = fromAsset && *fromAsset ? wire_asset_slot(fromAsset) : -1, th = toAsset && *toAsset ? wire_asset_slot(toAsset) : -1;   /* NULL from: a dither-in from clear; NULL to: a dither-out to clear */
   if ((fromAsset && *fromAsset && fh < 0) || (toAsset && *toAsset && th < 0) || (fh < 0 && th < 0)) return 0;

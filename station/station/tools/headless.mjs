@@ -12,10 +12,10 @@ import * as T from "../src/sitting.mjs";
 // The economy journeys run on the pre-language frames (a fixture: the rules are frame-independent; the form frames stay on disk beside the language frames, release 21a).
 const here = path.dirname(fileURLToPath(import.meta.url)), framesDir = path.resolve(here, "../../species/frames");
 export const loadFrames = () => setFrames(readdirSync(framesDir).filter((f) => f.startsWith("species-")).map((f) => JSON.parse(readFileSync(path.join(framesDir, f), "utf8"))).filter((f) => !f.species.draft));
-export const MIN = 60000, WALK_MS = 15 * MIN;   // a walk of 10 to 20 minutes (research-economy.md §1): fifteen
-// A walk's yield at a starter place (research-economy.md §2, §9): Energy 3 calm (tuned 2026-10-09 from 4), Data 2, Essence 3.
+export const MIN = 60000, WALK_MS = 15 * MIN;   // a walk of 10 to 20 minutes: fifteen
+// A walk's yield at a starter place: Energy 3 calm (tuned 2026-10-09 from 4), Data 2, Essence 3.
 export const WALK = { e: 3, d: 2, s: 3 };
-// What a walk spends in the field (world-and-exploration.md, the prices): a Call pins a cell, 1 Energy; a beacon is lit, 1 Energy; a Shield bar patched, 3 Energy. How many a walk
+// What a walk spends in the field (the prices): a Call pins a cell, 1 Energy; a beacon is lit, 1 Energy; a Shield bar patched, 3 Energy. How many a walk
 // makes is not in the docs: the report's own assumption, set per run.
 export const FIELD = { call: 1, beacon: 1, patch: 3 };
 
@@ -36,7 +36,7 @@ export class Player {
     this.steps.push({ name, e: this.st.e - a[0], d: this.st.d - a[1], s: this.st.s - a[2], ms: this.now - t0, ok: r === undefined ? true : !!(r && (r.ok ?? true)), stock: [this.st.e, this.st.d, this.st.s], t: this.now - this.start });
     return r;
   }
-  // A walk: one pod is brought home (with the mibi that walked with you, if any, and what it did), the crate docks and opens (research-economy.md §1); Probe tier 2 is bought at the
+  // A walk: one pod is brought home (with the mibi that walked with you, if any, and what it did), the crate docks and opens; Probe tier 2 is bought at the
   // dock when it is affordable; then the Companion sets out again. Returns the pod, and whether the welcome sitting came.
   walk(species = this.species) {
     this.walks++; this.now += WALK_MS; this.sv.turn++;

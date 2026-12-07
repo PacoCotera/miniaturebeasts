@@ -1,6 +1,6 @@
-// The spec's derived rules (lvgl-switch.md §2.3 item 5): pure functions of a spec file's numbers and the counts the props give. They draw nothing. They are the reference the regions check
+// The spec's derived rules: pure functions of a spec file's numbers and the counts the props give. They draw nothing. They are the reference the regions check
 // compares the face against, and the second implementation of each rule beside the C one in prototypes/face/src/layout/layout.c; tests/vectors/layout.json, made from this file, is run by both.
-// The rules are the closed list of station-layouts.md: the slanted rail's run, the page's size and grid by trait count, the rack's pitch, the kin ring's pitch, the name plate's width, the
+// The rules are the closed list of the slanted rail's run, the page's size and grid by trait count, the rack's pitch, the kin ring's pitch, the name plate's width, the
 // message plate's place, the stamp's cell. They were ui/layout.mjs, components/list.mjs, views/pods.mjs and components/stampLabel.mjs, which were removed with the JavaScript drawing layer.
 
 // The slanted chapter rail (frame.json regions.rail): tabs hang from the top bar, each a parallelogram of top-edge width w leaning `slant` px over its height, each starting where the one
@@ -48,7 +48,7 @@ export function pageGrid(page, n) {
 export const kinRect = (K, i) => [K.first[0] + K.pitch[0] * i, K.first[1] + K.pitch[1] * i, K.first[2], K.first[3]];
 // The name plate's width: the name and its padding, rounded up to the series' step, between its least and its most. `textWidth` is the name's width at the plate's size.
 export const plateWidth = (N, textWidth) => Math.min(N.plate.max, Math.max(N.plate.min, Math.ceil((textWidth + 2 * N.plate.pad) / N.plate.round) * N.plate.round));
-// The name plate series (lvgl-switch.md §2.4): one signed picture per width, `<series>-<w>x<h>` for w = min … max by round; the host sends them all at boot and the face picks the one its own plate width names.
+// The name plate series: one signed picture per width, `<series>-<w>x<h>` for w = min … max by round; the host sends them all at boot and the face picks the one its own plate width names.
 // Refused (throws) for a plate without a series or with min or max not a multiple of round, as the face's loader refuses.
 export function plateSeries(N) {
   const P = N.plate; if (!P?.series) throw new Error("a name plate needs its series");
@@ -135,7 +135,7 @@ export function listPitch(L, n, i) {
   return pitchRect(f, i);
 }
 
-// ---- the splice (prototypes/ui/specs/station/cross.json, station-layouts.md "Cross: the splice"): the oracle of the C layout rule splicePlan (L2.1) ----
+// ---- the splice (prototypes/ui/specs/station/cross.json, "Cross: the splice"): the oracle of the C layout rule splicePlan (L2.1) ----
 // The geometry of where every chapter and locus row of the overview sits, at what pitch, and where every trait row of a chapter view sits. Pure arithmetic on counts, so every frame can be checked at its worst (every locus at play).
 // The overview. `chapters`: [{ id, state: "open" | "unread" | "sealed", loci: [{ id, play }] }] in ring order (play matters only in an open chapter). A locus at play gets the play pitch;
 // a settled locus, a locus of an unread chapter and a sealed locus fold to the quiet 4 px. A chapter is at least 24 tall. The play pitch is the largest of 16 down to 10 at which the

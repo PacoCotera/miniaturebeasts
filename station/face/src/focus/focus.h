@@ -1,4 +1,4 @@
-/* The focus graph (lvgl-switch.md §2.6, §2.6.1): the pad moves one ring between targets by the spec's graph. This is the C port of prototypes/ui/focus.mjs; both give the same id for every
+/* The focus graph: the pad moves one ring between targets by the spec's graph. This is the C port of prototypes/ui/focus.mjs; both give the same id for every
    vector in tests/vectors/focus.json. The graph of one state is parsed once (refusals at load); a move takes the targets as the view listed them (present, in order), the view's answers to
    the selectors, and the boxes the words drew. Integers only: centres are taken doubled, (2x + w, 2y + h). */
 #ifndef FOCUS_H

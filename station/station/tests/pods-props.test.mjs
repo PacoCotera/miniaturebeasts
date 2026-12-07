@@ -1,4 +1,4 @@
-// Pods' props (lvgl-switch.md §2.1): the view the face takes, views/pods-props.mjs, in Node: the pod inventory (the pod inventory's design), its filter tray and Find, the reading room (// the read's design) and Compare. Plain JSON that names what and never where: it validates against pods.props.json in every state, holds no rectangle, no measure and no layout rule, and fits the
+// Pods' props: the view the face takes, views/pods-props.mjs, in Node: the pod inventory (the pod inventory's design), its filter tray and Find, the reading room (// the read's design) and Compare. Plain JSON that names what and never where: it validates against pods.props.json in every state, holds no rectangle, no measure and no layout rule, and fits the
 // 32 KiB props budget with the frame beside it. Then what each state says: the count, the worth line, the sorts, the filter and Find, the freshness words, the panel's held buttons, the selectors the
 // host answers for the ring, the reading room's index, page forms and band.
 //   node --test prototypes/station/tests/pods-props.test.mjs

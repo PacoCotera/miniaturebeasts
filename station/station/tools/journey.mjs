@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The Station's journey (station-build.md §5), headless: serves prototypes/ as the sandbox does, loads a v8 fixture save, and plays the Station on the LVGL face (the page in test mode, ?test):
+// The Station's journey, headless: serves prototypes/ as the sandbox does, loads a v8 fixture save, and plays the Station on the LVGL face (the page in test mode, ?test):
 // the fixture migrated, a Loika crate seeded, Dock, the crates opened through the developer hook, Pods by keys and intents (the inventory, the reading room: identify, read, compare, let go), Create, Grow, the bud, the mibi and the
 // Cross through the intents of the screens the face does not draw yet (M2 to M4: the rules, not the screens; Grow and Cross paint nothing, so no call reaches the Caddy service), every not-built screen's room keys and ←, Idle's wake, the save round trip.
 // Fails on any page error, any error the face sent, any canvas text call or any request outside the page's origin. Screenshots go to img/; each point records what tools/checks.mjs reads.
@@ -29,7 +29,7 @@ const root = path.resolve(here, "../..");
 // JOURNEY_SMALL=1 (the release check): one play-through of the Station: the fixture, a crate carried home and opened (Dock), Pods' reading room (identify, read, Compare), Create, Grow and the Incubator's hatch; then the face, text and request checks at the end. The full journey (the other sections) is run by a builder for what they changed.
 const SMALL = !!process.env.JOURNEY_SMALL;
 const types = { ".html": "text/html", ".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".css": "text/css", ".md": "text/markdown", ".wasm": "application/wasm" };
-// The Caddy service in mock mode beside the static server (station-build.md §5), its calls proxied under /caddy-api/ as the sandbox server's web server does.
+// The Caddy service in mock mode beside the static server, its calls proxied under /caddy-api/ as the sandbox server's web server does.
 loadCaddyFrames();
 const caddyData = mkdtempSync(path.join(tmpdir(), "mb-caddy-journey-"));
 let caddy = createApp({ dataDir: caddyData, painter: "mock", mockDelay: 1, tickMs: 200 });
@@ -185,7 +185,7 @@ await page.waitForTimeout(900); await frameShot("home-docked", true);
   await page.evaluate(() => window.__st.openBay()); s = await st(); expect(s.tray.length === 4, "home-bay: an accepted crate never reopens");
   expect(!(await page.evaluate(() => window.__st.holding())), "home-bay: nothing is held after the end"); }
 // Home's steps on the face (station step 4: Home is the Vivarium room; its old doors, pad and console are gone; home-dock-arrival and home-bay are above): the room, its wake, a pick and Look closer, the Home key,
-// recorded per step and held to prototypes/face/golden/journey-home.json (lvgl-switch.md §4, gate check 5).
+// recorded per step and held to prototypes/face/golden/journey-home.json (gate check 5).
 await page.emulateMedia({ reducedMotion: "reduce" }); await page.evaluate(() => { window.__st.goto("incubator"); }); await page.waitForTimeout(250); await page.evaluate(() => { window.__st.goto("home"); }); await page.waitForTimeout(500);
 { stepOf("home-room"); let u = await ui(), p = await props();
   expect(u.screen === "vivarium" && u.vview === "room" && !u.idle, "home-room: Home is the Vivarium room: " + JSON.stringify(u));
@@ -272,7 +272,7 @@ s = await st();
 await frameShot("nursery-growing");
 { const u0 = await page.evaluate(() => window.__st.msg); expect(/^In a capsule\. It will be ready in about /.test(u0), "the page says it is in a capsule and when it will be ready: " + u0); }
 const csG = await capsules(); await press("confirm", 300); expect((await page.evaluate(() => window.__st.msg)) === sN.plateGrowing.replace("{n}", String(Math.max(1, csG[0].left))), "✓ on a growing capsule says it is still growing: " + (await page.evaluate(() => window.__st.msg)));
-// Grow paints nothing (decisions 10-11 14:17): the mibi is drawn from its layers, nothing joins the outbox and no job reaches the Caddy service
+// Grow paints nothing: the mibi is drawn from its layers, nothing joins the outbox and no job reaches the Caddy service
 s = await st(); expect(s.outbox.length === 0, "Grow leaves the outbox empty: " + JSON.stringify(s.outbox));
 expect(caddy.state.jobs.length === 0 && caddyGrowCalls === 0, "no job and no /grow call reached the Caddy service");
 // the first capsule's time is up (the developer's ready, as the old journey's): ready to hatch, the pill counts it, ✓ is Hatch
@@ -287,7 +287,7 @@ stepOf("incubator-states");
   await said(); await hold(); await page.evaluate(() => window.__st.act("confirm")); await stepClock(300);
   { const m = await said(), u = await ui(), l = await line(), p = await props(); cur.push({ key: "confirm", said: m, screen: u.screen, state: p.state ?? null, ok: l.ok ?? null, price: l.price ?? null, subject: l.subject ?? null });
     expect(u.screen === "incubator" && p.state === "hatch" && (await page.evaluate(() => window.__st.holding())) && s1.mibis.length === 1 && (await st()).mibis.length === 2, "✓ Hatch on the ready capsule plays the hatch: input held, the mibi made: " + JSON.stringify([u.screen, p.state])); await frameShot("page-hatch", true); } }
-await said(); for (const k of ["up", "left", "back"]) await press(k, 0);   // ✓ is left out: in the hatch's hold it skips (a skippable hold, lvgl-switch.md §2.1; tests/host-hold.test.mjs)
+await said(); for (const k of ["up", "left", "back"]) await press(k, 0);   // ✓ is left out: in the hatch's hold it skips (a skippable hold, tests/host-hold.test.mjs)
 { const u = await ui(), m = await said(); cur.push({ held: ["up", "left", "back"], said: m, screen: u.screen }); expect(u.screen === "incubator" && m.length === 0, "the pad and ← do nothing during the hatch: " + JSON.stringify([u.screen, m])); }
 await stepClock(2800); await release();   // the hatch's 2780 ms in stepped frames, then real time again
 s = await st(); const fig = s.mibis.at(-1);
@@ -467,7 +467,7 @@ await toHome( 200);
 await page.emulateMedia({ reducedMotion: "reduce" });   // the pad and the focus are deterministic: the residents stand at their start
 // The Wall on the face (the mibi collection's inventory page: vivarium-pad, vivarium-whole): Home's panel opens the Wall with the ring on the first mibi; the keys are the host's steps (views/wall-walk.mjs): ▲ to the active sort, ▶ along the toolbar,
 // ◀ from Room to the lit rail row, ▼ down the rail (each row refilters), ▶ into the wall, ✓ on a portrait to the card's first live plate (Look), ◀ back to the mibi, ▼ to the plate of Tuck away and ✓ (it is tucked away for its Energy); ← is Home with the ring on the panel.
-// Up close is the card's Look plate, ← from up close is the Wall with the ring on that mibi. The focus the face says and the intents are held to prototypes/face/golden/journey-vivarium.json (lvgl-switch.md §4, gate check 5). The world is put back as it was after the pad.
+// Up close is the card's Look plate, ← from up close is the Wall with the ring on that mibi. The focus the face says and the intents are held to prototypes/face/golden/journey-vivarium.json (gate check 5). The world is put back as it was after the pad.
 const vpress = async (k, ms = 200) => { await said(); await press(k, ms); const m = await said(), u = await ui(), p = await props(), l = p.frame?.line ?? {}; cur.push({ key: k, said: m, screen: u.screen, view: u.screen === "vivarium" ? p.view : null, focus: u.screen === "vivarium" ? p.focus.cur : u.home, ok: l.ok ?? null, subject: l.subject ?? null, back: l.back ?? null }); return { u, p, ring: p.focus?.cur }; };
 const vuntil = async (k, done, n = 12, ms = 200) => { let r = null; for (let i = 0; i < n; i++) { r = await vpress(k, ms); if (done(r)) break; } return r; };
 { stepOf("vivarium-pad");
@@ -517,7 +517,7 @@ await page.emulateMedia({ reducedMotion: "no-preference" }); await page.evaluate
 // The Probe bench on the face (slot P: probe-bench): Home's Companion station opens it with the ring on the plates (two of three whole, ⚡ 14 ◆ 6, the switch off); ✓ mends a plate (⚡ −1, "every plate whole", the ring stays, held 300 ms: a key
 // in the hold is dropped); ▶ the slot, ▲ the switch, ✓ toggles the dock's mend (no hold); ▼ the slot, ✓ arms ("Again: fit the upgrade"), ◀ clears the arm and lands on the plates; ▶ the slot, ✓ ✓ fits (⚡ −12 ◆ −4, tier 2, held 900 ms,
 // four plates); ← is Home with the ring on the Probe module showing four plates; lifted, the bench is away with the ring on the switch, ✓ still toggles, and the Research key opens Pods. The focus the face says and the intents are held
-// to prototypes/face/golden/journey-bench.json (lvgl-switch.md §4, gate check 5). The world is put back as it was after the step.
+// to prototypes/face/golden/journey-bench.json (gate check 5). The world is put back as it was after the step.
 const bpress = async (k, ms = 200) => { await said(); await press(k, ms); await page.evaluate(() => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)))); const m = await said(), u = await ui(), p = await props(), l = p.frame?.line ?? {}, s = await st(); cur.push({ key: k, said: m, screen: u.screen, state: p.state ?? null, focus: u.screen === "bench" ? p.focus.cur : u.home, armed: u.screen === "bench" ? p.focus.armed : null, ok: l.ok ?? null, price: l.price ?? null, subject: l.subject ?? null, back: l.back ?? null, e: s.e, d: s.d, tier: u.screen === "bench" ? (p.regions.plates?.tier ?? null) : null, whole: u.screen === "bench" ? (p.regions.plates?.whole ?? null) : null, mend: u.screen === "bench" ? p.regions.switch.state : null }); return { u, p, ring: p.focus?.cur, l, s }; };
 // A key that starts a hold and the key pressed inside it, in ONE page call: each key is followed by a frame run on the spot (__st.frame) and its snapshot is read there, so the
 // hold (300 ms to 900 ms of the page's clock) cannot end between the two keys however loaded the machine is. The trace entries are the same fields in the same order as bpress's.
@@ -677,7 +677,7 @@ await page.evaluate(() => { window.__st.goto("vivarium"); }); await page.waitFor
 // The Library's Level 1 on the face (library.json l1): a fresh world first (Home's Library bezel opens Level 1: twenty unmet cells, no target and no ring, ✓ does nothing, the subject says no species is seen yet), then a world with found,
 // met and unmet cells: the pad walks l1.focus.graph over the met and found cells only, ✓ on a cell opens its species (Level 2, not built yet: ← Library), ← there is Level 1 with the ring on that species, ← on Level 1 is Home with the ring
 // on the Library bezel and records the visit as seen, the Library key lands where the ring was left, and the card's species word up close opens Level 1 on its species.
-// The focus the face says and the intents are held to prototypes/face/golden/journey-library.json (lvgl-switch.md §4, gate check 5).
+// The focus the face says and the intents are held to prototypes/face/golden/journey-library.json (gate check 5).
 const lpress = async (k, ms = 300) => { await said(); await press(k, ms); await page.waitForFunction(() => !window.__st.holding(), null, { timeout: 15000 }); const m = await said(), u = await ui(), p = await props(), l = p.frame?.line ?? {}; cur.push({ key: k, said: m, screen: u.screen, state: p.state ?? null, focus: (u.screen === "library" && p.state === "all") || u.screen === "library.species" ? p.focus.cur : u.screen === "home" ? u.home : null, ok: l.ok ?? null, subject: l.subject ?? null, back: l.back ?? null }); return { u, p, ring: p.focus?.cur }; };
 // Level 2's pictures are made off the open path, one a tick (P1): wait until the props name the one wanted, and say how long it took from the key (the swap-in time)
 const landed = async (what, test, from) => { await page.waitForFunction(test, null, { timeout: 20000 }).catch(() => fail("library-l2: " + what + " never landed")); const ms = Date.now() - from; console.log(`# library-l2: ${what} landed ${ms} ms after the key (the swap-in, on the page's own warm ticks)`); return ms; };
@@ -688,7 +688,7 @@ const landed = async (what, test, from) => { await page.waitForFunction(test, nu
   await frameShot("page-library-empty", true);
   r = await lpress("confirm", 300); expect(r.u.screen === "library" && r.ring === "", "library-l1: ✓ with nothing met does nothing: " + JSON.stringify([r.u.screen, r.ring]));
   r = await lpress("back", 400); expect(r.u.screen === "home" && r.u.home === "library", "library-l1: ← on Level 1 is Home with the ring on the Library bezel: " + JSON.stringify([r.u.screen, r.u.home])); }
-// Q1, the fresh-world loop on the face (lvgl-switch.md §4 V): from no save, the sandbox has no Companion walking, so the one crate is the developer panel's seed (seedCrate); everything after is keys. Home, Dock, Cargo opens the crate,
+// Q1, the fresh-world loop on the face: from no save, the sandbox has no Companion walking, so the one crate is the developer panel's seed (seedCrate); everything after is keys. Home, Dock, Cargo opens the crate,
 // Pods identifies the pod, Create grows the founder (nothing read: all of it stays a surprise), the Incubator's bud is grown now and opened, the hatch lands in the meet, the first ✓ opens the namer, Done keeps the name, ← is the whole, ← is Home.
 { const loop = async (k, what, until) => { await page.evaluate((k) => window.__st.act(k), k); await page.waitForTimeout(120); await page.waitForFunction(() => !window.__st.holding(), null, { timeout: 15000 }); if (until) await page.waitForFunction(until, null, { timeout: 12000 }).catch(() => fail("fresh-loop: " + what + " (never happened): ")); await page.waitForTimeout(150); };
   await toHome( 300);
@@ -779,7 +779,7 @@ console.log("recorded " + checks.shots.length + " screenshot points for the laye
 expect(caddy.state.jobs.length === 0 && caddyGrowCalls === 0, "the whole journey: Grow and Cross painted nothing, no /grow call and no job reached the Caddy service: " + JSON.stringify([caddy.state.jobs.length, caddyGrowCalls]));
 await browser.close(); server.close(); caddy.stop(); caddyServer.close();
 if (errors.length) { console.error("journey failed:\n" + errors.join("\n")); process.exit(1); }
-// The milestones whose screens are not on the face yet: their steps are listed from journey-pending/ on every run and run when the screen is built (lvgl-switch.md §4).
+// The milestones whose screens are not on the face yet: their steps are listed from journey-pending/ on every run and run when the screen is built.
 { const dir = path.join(here, "journey-pending"), files = readdirSync(dir).filter((f) => f.endsWith(".mjs")).sort();
   for (const f of files) { const { milestone, steps } = await import(pathToFileURL(path.join(dir, f)).href); console.log(`pending until ${milestone} is on the LVGL face (${steps.length} steps in tools/journey-pending/${f}):\n` + steps.map((p) => "  · " + p.id + ": " + p.what).join("\n")); } }
 console.log("journey ok · screenshots in img/");

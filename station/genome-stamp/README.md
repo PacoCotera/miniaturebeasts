@@ -1,6 +1,6 @@
 # Genome stamp: the genome code, our own reader
 
-This prototype builds option (b) of [genome-code.md](../../design/proposals/genome-code.md): the **stamp alone**. The owner decided on no QR, nothing QR-like, and nothing a generic scanner can read; the novelty is part of the game. The genome ring ([prototypes/genome-ring](../genome-ring/)) is retired.
+This prototype builds option (b) of the genome-code proposal: the **stamp alone**. The owner decided on no QR, nothing QR-like, and nothing a generic scanner can read; the novelty is part of the game. The genome ring ([prototypes/genome-ring](../genome-ring/)) is retired.
 
 It is plain Node with no dependencies:
 - an encoder (genome → SVG and PNG; the same genome always gives the same bytes);

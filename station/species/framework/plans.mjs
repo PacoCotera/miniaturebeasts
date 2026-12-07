@@ -2,7 +2,7 @@
 // (segments|layout|symmetry|limbs|feeler groups|feeler links|leg pairs|flaps|covering) read into
 // plan facts, the body rig it selects and the limb sets with their stations per region.
 //
-// This is the framework change art-pipeline.md §2 asks for: a plan says which region carries
+// This is the framework change the species art pipeline asks for: a plan says which region carries
 // which pair (fore legs on the front region, wings on the thorax, rays round a hub), how many
 // links a limb has, its posture and ground contact, and whether the head is fused or necked.
 // v1 rooted every chain, flap and the head on `region-root` (compositional-source-construction.mjs,
@@ -21,7 +21,7 @@ export function parsePlanKey(key) {
   for (const [f, allowed] of [["segments", DEPTH], ["groups", GROUPS], ["links", LINKS], ["pairs", PAIRS]]) if (!(p[f] in allowed)) throw new Error(`${f}: ${p[f]}`);
   if (!["serial", "fan"].includes(p.layout) || !["bilateral", "radial"].includes(p.symmetry) || !["none", "free", "contact", "mixed"].includes(p.limbs) ||
       !["off", "on"].includes(p.flaps) || !["skin", "scales", "fur"].includes(p.covering)) throw new Error(`bad plan key ${key}`);
-  // genome-fluffy.md (a): mixed is one free front pair (arms) over one contact hind pair.
+  // The fluffy species (a): mixed is one free front pair (arms) over one contact hind pair.
   if (p.limbs === "mixed" && (p.groups !== "one" || p.pairs !== "one" || p.symmetry !== "bilateral" || p.layout !== "serial")) throw new Error(`a mixed plan is bilateral, serial, one arm group and one leg pair: ${key}`);
   return p;
 }

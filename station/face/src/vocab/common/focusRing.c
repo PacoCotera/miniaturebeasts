@@ -1,4 +1,4 @@
-/* The focus ring (station-layouts.md, "States shared by every screen"; lvgl-switch.md §2.2; fix 14): one ring per screen, one solid cased line outside the object and parallel to its outline, composed by the
+/* The focus ring ("States shared by every screen"; fix 14): one ring per screen, one solid cased line outside the object and parallel to its outline, composed by the
    face from the ring and tabRing ops, never a picture from the host. The target's `shape` in its screen spec picks the form: { "rect": r } (a nine-slice of a composed source, the object's radius r),
    { "rect": 0, "chip": n } (a text target, n px each side), "oval", { "circle": { "centre": [cx, cy], "r": r } } or { "circle": "box" }, "footprint" (a creature's feet on the ground) and "tab" (the rail tab);
    its ground is always the default (fix 14: one form; the paper ground is retired). The bands, gap, reach, colours and shapes are frame.json's focus.ring; a screen passes only the rect it drew and which target it is. */

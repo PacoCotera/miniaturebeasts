@@ -1,4 +1,4 @@
-// The Probe bench as props (lvgl-switch.md §2.1, §4 P; bench.json): pure selectors from the state and the bench's UI to the props of the face's bench, beside the frame's. Props name *what*, never *where*: the state, the plates' tier and
+// The Probe bench as props (bench.json): pure selectors from the state and the bench's UI to the props of the face's bench, beside the frame's. Props name *what*, never *where*: the state, the plates' tier and
 // whole count, the switch's and the slot's states and lamps, picture ids and the focus targets by id; no rectangle, no colour, no layout rule (the words place everything from bench.json: the plates by the tier's places, the part by the slot's
 // state). The output is plain JSON: { props (state, regions, focus), line (the bottom line, for the frame), requests (the pictures the host makes ready before the props) }. Runs in Node, tested there (tests/bench-props.test.mjs);
 // the shape is bench.props.json.

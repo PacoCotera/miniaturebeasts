@@ -1,4 +1,4 @@
-/* The Station's face: the one C program that draws the screens (technical-architecture.md §8). Platform-neutral: it
+/* The Station's face: the one C program that draws the screens. Platform-neutral: it
    draws into a retained 1024x600 framebuffer and reports what it redrew; a platform file or the page copies those
    rectangles to a display. Keys come in as codes; intents go out (L1). Nothing here knows JavaScript, SDL or a device. */
 #ifndef MB_FACE_H
@@ -34,7 +34,7 @@ unsigned face_inv_overflows(void);
 int face_inv_cap(void);
 
 #ifdef FACE_NODE_API
-/* The node path, the test build only (-DFACE_NODE_API; lvgl-switch.md §2.1): a test places rectangles, text, pictures, nine-slices, clips and composed pictures by hand, in draw order;
+/* The node path, the test build only (-DFACE_NODE_API): a test places rectangles, text, pictures, nine-slices, clips and composed pictures by hand, in draw order;
    text, measure and pictures go through the shared buffers. The page's face has none of it: it speaks words. */
 void face_scene_begin(void);
 void face_node(uint32_t id, int kind, int x, int y, int w, int h, uint32_t rgb, int a, int b);
@@ -71,7 +71,7 @@ int face_spec_int(const char *screen, const char *path, int dflt);
 void face_test_pass(int pass);
 void face_test_hide(const char *region);
 int face_test_steps(void);
-int face_test_offgroup(void); int face_test_tick_area(void); int face_test_worst_tick(void); int face_test_deferred(void); int face_test_cell(int i); int face_test_state(int i); int face_test_mv(int i, int field); int face_test_nap(int i); int face_test_close_cell(void); int face_test_close_lift(void); int face_test_hatch_cell(void);   /* the moving residents (M1 §2.3 item 11) */
+int face_test_offgroup(void); int face_test_tick_area(void); int face_test_worst_tick(void); int face_test_deferred(void); int face_test_cell(int i); int face_test_state(int i); int face_test_mv(int i, int field); int face_test_nap(int i); int face_test_close_cell(void); int face_test_close_lift(void); int face_test_hatch_cell(void);   /* the moving residents */
 int face_test_rest(int i, int field);   /* a resident the room does not show: rest phase, where it rests, shown, hidden, x, feet, walking, level (R4b) */
 int face_test_offpalette(void);
 int face_test_ring(const char *form_json, int x, int y, int w, int h, const char *picture, const char *cell);   /* one focus ring word on a rect, the target given as JSON (the checks of the word alone); a footprint reads the picture's foot; the nodes refused */

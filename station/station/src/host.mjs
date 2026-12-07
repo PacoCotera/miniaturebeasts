@@ -1,4 +1,4 @@
-// The host's side of the face (lvgl-switch.md §2.1, §2.7): what the page sends the face and what it does with what the face says, with no DOM, no canvas and no clock of its own.
+// The host's side of the face: what the page sends the face and what it does with what the face says, with no DOM, no canvas and no clock of its own.
 //   props    the screen's props for the face: frame props for every screen (the top bar, the bottom line, the message plate), Home props for Home, Pods props for Pods, and for every other screen
 //            state "notBuilt" (the face draws frame.json notBuilt); Idle is `idle: true` and nothing else
 //   events   the presenter's ticks and flashes, the plate, the screen change's dither
@@ -114,7 +114,7 @@ export function podsBody() {
   return body;
 }
 
-// The living window's inputs the views take from the host (Station M1 §2.6): the Station time (seconds of the day; the developer's "Station time" or the clock), the rest rules (vivarium.json rules.rest) and whether
+// The living window's inputs the views take from the host: the Station time (seconds of the day; the developer's "Station time" or the clock), the rest rules (vivarium.json rules.rest) and whether
 // the moving sets play on stand-ins (the developer switch "Motion sets (stand-ins)", off by default; a set whose cells are all placed masters plays without it). A view never reads a clock.
 const living = () => ({ time: timeNow(), now: Date.now(), restRules: SPECS.vivarium?.rules?.rest, rules: SPECS.vivarium?.rules, arrived: UI.arrived, motionSets: !!G.settings.motionSets });   // rules: vivarium.json rules (rules.show: who is shown and who rests); arrived: the travellers home since the walk began (they walk in from the room's rest edge)
 
@@ -270,7 +270,7 @@ export function createBody() {
 }
 
 // ---- Incubator ----
-// The bud's wait and the hatch: the bud is the rules', the hatch (the juvenile stepping out) the UI's (UI.inc.hatch). No lamp: Grow paints nothing (decisions 10-11 14:17).
+// The bud's wait and the hatch: the bud is the rules', the hatch (the juvenile stepping out) the UI's (UI.inc.hatch). No lamp: Grow paints nothing.
 export function incubatorBody() {
   const body = incubatorBuild({ st: G.st, sv: G.sv, settings: G.settings, frame: SPECS.frame, ui: UI, ...living(), lamp: "" }, SPECS.incubator, SPECS.pods), pn = UI.panel;
   if (pn && pn.screen === "incubator" && ((body.props.state === "growing" && !UI.inc.grow) || (pn.id === "full" && body.props.state !== "hatch"))) {   // the Hatch now? panel, or the full panel (B2: any state but the hatch) panel is open: its props ride on the Incubator's (an overlay) and its bottom line is built from the focused card
@@ -395,7 +395,7 @@ export const pinned = () => pinnedPictures(SPECS.pods, SPECS.frame);
 
 // ---- the host the intents call ----
 // h = { st, sv, settings, ui, specs, now, motion, say, goto, play, at, holding, save }. A Dock key pressed during a hold is kept (pendingDock; two presses cancel) and `onDock` runs when the hold ends, before a kept room key; the room key waits out the wake's own dither. Effects reach the face as events: the Dock's crates sliding into the Cargo module (arrival/cargo) and the rest (held, then Idle) are Home's;
-// the Dock's crates sliding into the bay (arrival/crates) and the crates opening (arrival/crate) are Cargo's. An event's `hold` is whole ms of held input from its start, independent of its `ms` (lvgl-switch.md §2.1): the host and the face each hold until the
+// the Dock's crates sliding into the bay (arrival/crates) and the crates opening (arrival/crate) are Cargo's. An event's `hold` is whole ms of held input from its start, independent of its `ms`: the host and the face each hold until the
 // latest start + hold on their own clocks. What follows an event's end is scheduled with `at(ms, fn)` and run by `frame()`; it never waits for the face's `done`.
 const PLAYS = new Set(["seal", "wipe", "ribbon", "plate", "dither", "hatch", "rest", "grow", "growNow", "incubate", "moment", "read", "mend", "switch", "install", "pan", "flight", "hop"]), ARRIVALS = new Set(["cargo", "crates", "crate", "show"]);
 // The light of the moment, read once for both screens that show it (the Vivarium by the clock: Home's glass and bed, Idle's painting): the host's, so a view never reads a clock.
@@ -403,7 +403,7 @@ let lightNow = () => { throw new Error("the host has no light: createHost({ ligh
 let timeNow = () => { const d = new Date(); return d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds(); };   // the Station time in seconds of the day: createHost({ time }) names it (main.mjs: the developer's Station time, else the clock)
 export function createHost({ send, nowMs, light, time = null, afterSave = () => {}, motion = () => true, onDock = (h) => INTENTS.frame.dock(h), key = () => {} }) {
   lightNow = light; if (time) timeNow = time;
-  let holdUntil = 0, skipUntil = 0, arrivalUntil = 0; const timers = [];   // skipUntil: a skippable event's hold, kept apart from the rest so ✓ can end it alone (lvgl-switch.md §2.1)
+  let holdUntil = 0, skipUntil = 0, arrivalUntil = 0; const timers = [];   // skipUntil: a skippable event's hold, kept apart from the rest so ✓ can end it alone
   const holding = () => nowMs() < holdUntil || nowMs() < skipUntil;
   const arriving = () => nowMs() < arrivalUntil;   // an arrival plays (Home's crates sliding in holds nothing, and the idle timer waits for its end)
   const play = (e) => {
@@ -463,7 +463,7 @@ export function onFaceMessage(h, m) {
   if (UI.flight && (m.t === "intent" || m.t === "focus")) INTENTS.frame.landFlight(h);   // a press during the carry's flight lands it at once, and then acts on the room it opened
   if (m.t === "intent" && m.verb === "confirm:early") { if (holdOn()) { const k = { }; UI.keep = k; h.at(SPECS.frame.hold.keepMs ?? 2500, () => { if (UI.keep === k) UI.keep = null; }); } return; }   // F5b: ✓ let go before the ring was full: the middle slot says to keep holding, for hold.keepMs
   if (m.t === "intent" && m.verb === "confirm:held") { UI.keep = null; if (h.held) h.held(); else heldKey(h); return; }   // the hold ring is full (anim/hold.c): the plate that holds acts on it (a pod to let go, the Return card; intents/index.mjs held)
-  if (m.t === "intent" && m.verb === "skip") { h.skip(); return; }   // ✓ in a skippable hold (lvgl-switch.md §2.1): before every other rule, so it is never a cutting key; a late one, after the hold, does nothing
+  if (m.t === "intent" && m.verb === "skip") { h.skip(); return; }   // ✓ in a skippable hold: before every other rule, so it is never a cutting key; a late one, after the hold, does nothing
   if (m.screen === "incubator" && UI.screen !== "incubator") return;   // a key the cut already spent (the meet has landed): the Incubator's intent after the screen left is dropped
   if (m.screen === "incubator" && cuttingHatch(h) && !h.holding() && m.t === "intent") { landHatch(h); return; }   // the cutting key lands the meet and does nothing else
   if (m.t === "focus") {

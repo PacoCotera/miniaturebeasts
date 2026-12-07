@@ -1,5 +1,5 @@
 import { footprintHeight } from "./specs/derive.mjs";
-// The focus ring's pixels (lvgl-switch.md §2.2), the oracle of the face's `ring` op (prototypes/face/src/prim/ring.c) and the generator of tests/vectors/rings.json. Integers only: a pixel (i, j)
+// The focus ring's pixels, the oracle of the face's `ring` op (prototypes/face/src/prim/ring.c) and the generator of tests/vectors/rings.json. Integers only: a pixel (i, j)
 // has the doubled centre X = 2i + 1, Y = 2j + 1, and every comparison is on integers (products stay far inside 2^53), so JavaScript, WebAssembly, x86-64 and aarch64 cannot round differently.
 // A rounded rectangle or an ellipse `width` thick, returned as an alpha mask (0 or 255), w*h. Pure. Refuses (throws) what the op refuses.
 const inR = (X, Y, x0, y0, x1, y1, r) => {
@@ -69,7 +69,7 @@ export function footprintRing(foot, drawn, mirrored = false, cellW = drawn[2], t
   return [drawn[0] + x - 5, drawn[1] + feetY - (fh + 10) / 2, w + 10, fh + 10];
 }
 
-// ---- fix 14: the focus ring as the face composes it (lvgl-switch.md §2.2): three bands (key, core, key) outside the object, each band's outer shape the previous band's inner shape ----
+// ---- fix 14: the focus ring as the face composes it: three bands (key, core, key) outside the object, each band's outer shape the previous band's inner shape ----
 // `T` is frame.json focus.ring. `drawn` is the object's rect as the screen drew it (lifted where it lifts); `o`: { foot: [x, feetY, w] and mirrored for a footprint, light: the footprint's light weight, tabTop }.
 // Returns { x, y, w, h, kind, ops, nine? }: the ring's box and its bands as ops { band: "key" | "core", shape: "round" | "ellipse" | "tab", x, y, w, h, width, radius, ... } in the ring's own pixels. Pure, integers only.
 export function focusRingOps(shape, drawn, T, o = {}) {

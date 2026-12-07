@@ -1,4 +1,4 @@
-// Create's props (lvgl-switch.md §2.1, §4 R; create.json): the view the face takes, views/create-props.mjs, in Node. Plain JSON that names what and never where: it validates against create.props.json in every state, holds no rectangle, no
+// Create's props (create.json): the view the face takes, views/create-props.mjs, in Node. Plain JSON that names what and never where: it validates against create.props.json in every state, holds no rectangle, no
 // measure and no layout rule, fits the 32 KiB props budget with the frame beside it, spells the trait line, the context, the notice and the price from create.json's strings and the rules, puts the roll's pictures in the order of the spec
 // (as the pod is, only the first copy, only the second), counts the leaves the bud will take, and follows the founder's picture through the rolls.
 //   node --test prototypes/station/tests/

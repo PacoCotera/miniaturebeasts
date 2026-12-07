@@ -1,5 +1,5 @@
 // What a mibi shows when it is drawn: one function, `drawnLooks(frame, mibi)`, used everywhere a mibi is drawn (Home, the Vivarium, the Habitat up close, Cross, the Library).
-// It lives in the logic (the headless Node process), never on the face: the face is given a picture by id (technical-architecture.md §3, lvgl-switch.md §2.9), as it is given the stamp.
+// It lives in the logic (the headless Node process), never on the face: the face is given a picture by id, as it is given the stamp.
 //   - a look trait whose chapter is READ on this mibi (mibi.read) draws the look it SHOWS: traitState(...).shows. A hidden copy never shows; a switch that is off draws as off; a blend draws its bin.
 //   - a look trait whose chapter is UNREAD draws nothing: never a guess at this mibi's own (the stand-looks table of the earlier kinds is retired with the layered stands).
 //   - doings (Movement, Stamina, Character, Glow, Charge) draw nothing on a stand; a sealed chapter draws nothing.

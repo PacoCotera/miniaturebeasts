@@ -1,4 +1,4 @@
-// The structural sketch (art-pipeline.md stage 1): one body, rendered deterministically to the
+// The structural sketch (stage 1): one body, rendered deterministically to the
 // views and passes the generation stage consumes. Same genome, same bytes.
 //
 // One camera rig per species: the camera is fitted once to the species' type specimen (per view
@@ -83,7 +83,7 @@ export function sketchIndividual(frame, genome, { cameras = speciesCameras(frame
   return { status: "sketched", built, images, legend: slotLegend(scene), fields: markingFields(scene), caption: brief(scene, frame), genomeDigest: genomeDigest(genome) };
 }
 
-// The cache manifest, in the shape art-pipeline.md §3 describes (one manifest per artefact:
+// The cache manifest, in the shape the art pipeline describes (one manifest per artefact:
 // level, id, version, genome and frameVersion, sketch hash and sketcher version, outputs with
 // hashes and sizes, licence). Hashes are supplied by the caller (Node has sha256; a browser may
 // leave them null and the Node export fills them).

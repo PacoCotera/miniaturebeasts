@@ -1,4 +1,4 @@
-/* Animation on the face (lvgl-switch.md §2.7): the timeline in JavaScript decides that something plays and whether input is held; the face plays it. An `event` message names a kind, a target, its
+/* Animation on the face: the timeline in JavaScript decides that something plays and whether input is held; the face plays it. An `event` message names a kind, a target, its
    length and whether it holds input; the face keeps it from the frame it arrived in, on the host's clock (face_frame(ms)), and the words read how far it has got. Positions move in whole pixels; nothing
    fades on the chrome or art layers. `props.motion = false` makes every event jump to its end (it is done at once). When an event ends the face says `done`, informative only. */
 #ifndef ANIM_H
@@ -19,7 +19,7 @@ int anim_get(int kind, const char *target, anim_state_t *out);
 int anim_active(void);                           /* events playing: the screen is drawn again every frame */
 int anim_cut(void);                              /* ends every playing event that carries `cut`: it jumps to its end and says `done`; the key that cut it then acts. Returns how many ended. */
 int anim_holding(void);                          /* an event that holds input is playing: no key is acted on */
-/* A skippable hold (lvgl-switch.md §2.1): an event carrying `skip` holds input. Its hold is kept apart from every other event's, so ending it leaves theirs. */
+/* A skippable hold: an event carrying `skip` holds input. Its hold is kept apart from every other event's, so ending it leaves theirs. */
 int anim_skippable(char *target, int cap);       /* 1 when a skippable hold runs (its event's target into target), else 0 */
 int anim_skip(void);                             /* ✓ in a skippable hold: every playing event that carries `skip` jumps to its end and says `done`, and the skippable hold ends; the other holds stand. Returns how many ended */
 /* A pan (Library Level 3's camera, library.json l3.close.pan): a camera that moves from `from` to `to` in whole-pixel steps, each a cut. Step i is the camera from + (to - from) * frac[i] / 100 on each

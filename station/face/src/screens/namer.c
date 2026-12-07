@@ -1,4 +1,4 @@
-/* The namer, an overlay over one mibi up close (namer.json; lvgl-switch.md §2.2): drawn after the screen beneath, before the frame's words, so the ring and the message plate stand over it. Its words are `panel` and `text` in two
+/* The namer, an overlay over one mibi up close (namer.json): drawn after the screen beneath, before the frame's words, so the ring and the message plate stand over it. Its words are `panel` and `text` in two
    compositions, `keyGrid` (the keys: each a panel with one label, a focus target at its rectangle) and `nameField` (the well, the name, the selection behind it and the caret after it). The characters of the keys, the field's name and state,
    the say line and the dimmed keys are props (`overlay.regions`), never the spec. While it is open its graph (namer.json focus.graph over the targets the props list) is the only one: the screen beneath draws no ring and takes no key.
    A key a page does not draw has no node and no target (the props label is null). Rectangles: the key i of the grid is [x + pitch (i mod columns), y + pitch (i div columns), 40, 40]; the others are the spec's. */

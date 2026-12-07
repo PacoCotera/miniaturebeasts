@@ -1,4 +1,4 @@
-/* The spec loader (lvgl-switch.md §2.3): the Station's spec files (the files of prototypes/ui/specs/station) parsed at run time, so a nudge needs no compile. The loader holds a spec
+/* The spec loader: the Station's spec files (the files of prototypes/ui/specs/station) parsed at run time, so a nudge needs no compile. The loader holds a spec
    whole, strict JSON, as the host sent it, read by dotted path ("regions.stage.rect.2": object keys and array indexes); numbers are integers exactly. The rule it will enforce with the
    words (B3) is §2.3's: a region names its word, build or rule, and one that is not in the face is refused at load, never improvised; states hide regions, they do not destroy them. */
 #ifndef SPEC_H

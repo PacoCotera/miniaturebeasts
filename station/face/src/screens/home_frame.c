@@ -1,4 +1,4 @@
-/* Home's binding table (lvgl-switch.md §2.2): the words that draw Home from the `home` spec and the props' regions, in draw order, then the focus ring; the frame's plate follows (screens.c). Home has no bottom line and the top bar's counters
+/* Home's binding table: the words that draw Home from the `home` spec and the props' regions, in draw order, then the focus ring; the frame's plate follows (screens.c). Home has no bottom line and the top bar's counters
    and Companion mark are not on it: the bar is the shared picture with Home's own words (the title, the place name, the date and the clock) and the line, centred in the bar, takes over the bottom line's job. Under the bar stand two windows (the
    Vivarium and the Library, each in a bezel with its header and the expand mark) and the console of four stations (Pods, Incubator, Companion and Bay). The panels, edges, bevels and ticks are the face's own rect primitives, palette-exact;
    the windows and the stations' pictures are placeholders until their pictures land. Home's focus is `focus.graph` of home.json on the six boxes this file drew. */

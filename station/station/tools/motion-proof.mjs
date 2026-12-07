@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The motion proof's scene for the owner (Station M1 §3): the Station page's face run headless on a virtual clock (face/tools/station-page.mjs), the scene of station/src/motion-scene.mjs played through (the hatch, a day in the
+// The motion proof's scene for the owner: the Station page's face run headless on a virtual clock (face/tools/station-page.mjs), the scene of station/src/motion-scene.mjs played through (the hatch, a day in the
 // Vivarium with focus, the acknowledge and Greet up close, dusk to night and a dawn wake, the night on Idle with Pip alone), and for each beat: 1× PNG frames, an APNG of them, and a CSV of every refresh (ms, dirty px, areas,
 // tick area, travelling, airborne, deferred), summarised in a README. It is a tool, not a suite. M1a runs it on the stand-in cells (the developer switch "Motion sets (stand-ins)"); M1b writes the owner's capture on the signed cells
 // to art/station-masters/pods/motion/proof/ on masters-pods, beside the animator's flipbooks.

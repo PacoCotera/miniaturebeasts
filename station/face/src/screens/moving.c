@@ -1,4 +1,4 @@
-/* The moving sets' loader (Station M1 §2.2): the `moving` spec checked whole and turned into the tables of moving.h. It refuses, through the spec's error: a hold on the walk, nap or shadow part that is not a multiple of 80;
+/* The moving sets' loader: the `moving` spec checked whole and turned into the tables of moving.h. It refuses, through the spec's error: a hold on the walk, nap or shadow part that is not a multiple of 80;
    a key not in the part's cells; an unknown clip; more cells than the caps (16 at the walk size, S09 20 and S10 18; 8 close; 2 nap); a walk speed stride · 80 / (2 · mean beat) over 5 px a tick; a lift table that changes by
    more than 12 px between ticks or whose apex passes UI/UX's j cap (24 juvenile, 32 adult and elder); an elder tempo that is not a fraction. An atlas picture whose width is not 1 + n·w is refused when it arrives. */
 #include "moving.h"

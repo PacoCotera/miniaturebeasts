@@ -4,7 +4,7 @@
 // The Companion page owns every top-level field of the save and reads these fields of `st`:
 // accepted, dockN, known, probe, carryReqs, returned (with species, gs, and rg, the region it goes back to; none means region 1), and each mibi's id, name, sp, species, spName, born, since, sinceFloor, from, bonded.
 // The care fields of a mibi (plays, grownTurn, notches, outings, bonded) are the Companion's; the Station mirrors them at the dock (mergeCare) and never writes one, except normalize's additive defaults and the one-time back-fill of plays from tends.
-// Those keep their shape (station-build.md §2.3).
+// Those keep their shape.
 import { currentLooks } from "../../species/framework/describe.mjs";
 import { shedPod, SELF_KINSHIP, versionRefusal } from "../../species/framework/cross.mjs";
 import { fromStream } from "../../species/framework/draws.mjs";
@@ -22,7 +22,7 @@ export const ST_SCHEMA = 4;
 export const SAVE_KEY = "mbrw-save-v8", SAVE_V = 10, SAVE_VS = [10], V7_KEY = "mbrw-exploration-v7";
 export const OLD_SAVE_KEYS = ["mbrw-exploration-v1", "mbrw-exploration-v2", "mbrw-exploration-v3", "mbrw-exploration-v4", "mbrw-exploration-v5", "mbrw-exploration-v6", V7_KEY];
 export const DEV_KEY = "mbrw-station-dev";
-// The decided prices (research-economy.md §2).
+// The decided prices.
 export const PRICE = { identify: 1 /* Data: ◆1, always, no free first one (owner 2026-10-11 15:20) */, readTrait: 1, change: 1, growE: 2, growS: 4, crossE: 2, crossS: 2 /* the cross costs half of a grow's Essence (editorial 2026-11-09): both parents are paid for */, mend: 1, tier2E: 12, tier2D: 4, freshen: 1 /* Essence for FRESHEN_TURNS more turns of a pod's life, up to full */ };
 // Letting a pod go and releasing a mibi pay nothing (owner 2026-10-28 20:42 and 23:16): there is no price for them here.
 // Pods at home: no rack and no cap (owner 2026-10-28 20:26, 20:36). Every pod brought home is in st.tray, in the order it came; st.waiting stays in the save's shape, always empty.
@@ -240,7 +240,7 @@ function followName(st, m, old, fresh) {
   for (const r of st.releases) if (r && r.id === m.id) r.name = fresh;
   for (const list of Object.values(st.guideNotes)) for (const n of Array.isArray(list) ? list : []) if (n && n.code === m.code && n.name === old) n.name = fresh;
 }
-// --- naming one's mibi (namer.json; station-layouts.md, The namer) -------------------------------------------------------------------------------------------------------------------------
+// --- naming one's mibi (namer.json; The namer) -------------------------------------------------------------------------------------------------------------------------
 // What stops a name from being saved, in the order the say line gives it: fewer than two letters; a character past NAME_MAX; a mark first, last or beside another mark (space, hyphen, ’); a species' name; a clan's name; a name another living
 // mibi holds (the holder's name says it). `atDone` adds the mark last, which is only refused at Done. Returns null when the name can be saved, else { key: short | full | first | last | twice | species | clan | taken, holder? }.
 export function nameProblem(st, m, text, atDone = true) {
@@ -485,7 +485,7 @@ export function openCrates(st, sv, settings = DEFAULT_SETTINGS, now = Date.now()
   return { ok: true, plays };
 }
 
-// --- what a mibi has done: habits watched, places been (the-portrait.md §8) ----------------------------------------------------------
+// --- what a mibi has done: habits watched, places been ----------------------------------------------------------
 // A habit is one of the species' routine acts (the frame's `habits`). It is recorded when a resident is kept in focus for a minute of its routine (`watchResident`, the bench),
 // and at the dock for what the mibi with the player did on the walk; a place is recorded once for every place the mibi entered while with the player (`recordWalk`, at the dock).
 export const WATCH_MS = 60000;   // the default of settings.watchMs
@@ -894,7 +894,7 @@ export function guideComplete(st, id, settings = DEFAULT_SETTINGS) {
   }
   return unseen === 0 && open;
 }
-// --- the next goal (station-x10-economy.md ruling 4) ---------------------------------------------------
+// --- the next goal (ruling 4) ---------------------------------------------------
 // Where a short price has to come from: "field" (a walk brings ⚡ and ❀), "bench" (the Probe bench's trickle and the mibis' watching bring ◆), "fieldOrPod" (❀ alone, with a pod in a well to return) or
 // "fieldAndBench" (◆ and ⚡ or ❀); null when nothing is short. The one rule growBlockKey, needMore (Pods, Create) and goalKey's short step share.
 export function shortFrom(st, e, d, s) {
@@ -1049,7 +1049,7 @@ export function inspectGenome(frame, genome) {
 }
 export const stampCodeOf = (p) => { const fr = frameFor(p); return fr && p.genome ? stampCode(fr, p.genome, p.read || []) : null; };
 
-// --- Create: the founder from one pod (research-loop.md §5; station-build.md M2) -------------------------
+// --- Create: the founder from one pod ( M2) -------------------------
 // choices: { traitId: 0 | 1 | 2 } — as the pod is, only the first copy, only the second. Only read, shapeable
 // look-traits roll; untouched and unread traits stay as the pod has them.
 export const shapeableTraits = (p) => { const fr = frameFor(p); return fr ? fr.chapters.filter((c) => p.read.includes(c.id)).flatMap((c) => c.traits.filter((t) => t.shapeable && t.nature !== "doing")) : []; };
@@ -1173,7 +1173,7 @@ export function growBlock(st, p, choices = {}, settings = DEFAULT_SETTINGS, clas
   const cost = growCost(st, choices, settings); return shortText(st, cost.e, cost.d, cost.s);
 }
 // Grow: one pod becomes one fixed individual; the stamp is pressed; the pod goes into the incubator; the
-// Grow paints nothing: the mibi is drawn from its layers (decisions 10-11 14:17); the own painting is made only at the sitting. Validated whole before anything is spent.
+// Grow paints nothing: the mibi is drawn from its layers; the own painting is made only at the sitting. Validated whole before anything is spent.
 export function grow(st, p, choices = {}, settings = DEFAULT_SETTINGS, now = Date.now()) {
   const b = growBlock(st, p, choices, settings); if (b) return { ok: false, msg: "Incubate · " + b };
   const fr = frameFor(p), cost = growCost(st, choices, settings), changed = changedTraits(choices), genome = founderGenome(p, choices), sha = genomeSha(genome);
@@ -1212,7 +1212,7 @@ export function budChapterKnown(st, chapterId, settings = DEFAULT_SETTINGS, now 
   const fr = frameOf(B.species), unread = fr.chapters.filter((c) => !B.read.includes(c.id) && !shutSealed(c, settings)).map((c) => c.id), k = unread.indexOf(chapterId);
   return k >= 0 && budProgress(st, settings, now) >= (k + 1) / (unread.length + 1);
 }
-// Grow now (research-economy.md §5, §9, decided 2026-10-09): 1 Essence for every 2 minutes left on the bud, rounded up; no Energy, no Data. The price falls as the bud grows; the
+// Grow now (decided 2026-10-09): 1 Essence for every 2 minutes left on the bud, rounded up; no Energy, no Data. The price falls as the bud grows; the
 // developer's "free" preset waives it. With no bud, or a ready one, there is nothing to pay.
 export function instantGrowCost(st, settings = DEFAULT_SETTINGS, now = Date.now()) {
   const B = st && st.bud; if (!B || settings.instantGrowPreset === "free") return { e: 0, d: 0, s: 0 };
@@ -1248,7 +1248,7 @@ function hatchBud(st, settings, now, line) {
   logEv(st, line(m, fr.species.name, roomName(st, place.room)));
   return { ok: true, mibi: m };
 }
-// Return a mibi to the wild (research-economy.md §6): no Essence (owner 2026-10-28 23:16), a field-guide note, the release handed to the
+// Return a mibi to the wild: no Essence (owner 2026-10-28 23:16), a field-guide note, the release handed to the
 // Companion at the next dock. Never a bonded mibi, one carried by the Companion or waiting to be. A young mibi may go.
 export function returnMibiBlock(st, sv, m) {
   if (!m || m.released) return "already released";
@@ -1288,7 +1288,7 @@ export function seedAdults(st, species, seed, n = 2, settings = DEFAULT_SETTINGS
   return { ok: !!made.length, mibis: made, msg: made.length ? made.map((m) => m.name).join(" and ") + " live in the vivarium" : "the Vivarium is full" };
 }
 
-// --- The cross (the-cross.md, decided; station-build.md M4): two adults of one species make one child --------
+// --- The cross (decided; M4): two adults of one species make one child --------
 import { lociOf, copyWords, copyHides, rangeWords } from "./splice.mjs";
 import { cross as crossGenomes, forecast as crossForecast, kinship as pedigreeKinship, directKin, identity as genomeIdentity, vigourOfF, podMinutes, rest as restOfPairings, restLeft } from "./genome.mjs";
 export const crossCost = (settings = DEFAULT_SETTINGS) => ({ e: price(PRICE.crossE, settings), s: price(PRICE.crossS, settings), d: 0 });

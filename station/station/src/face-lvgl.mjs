@@ -1,4 +1,4 @@
-// The page's side of the LVGL face (lvgl-switch.md §2.1): a transport. It loads face.mjs and face.wasm (built by prototypes/face/build.sh and published beside the page), runs LVGL's frames
+// The page's side of the LVGL face: a transport. It loads face.mjs and face.wasm (built by prototypes/face/build.sh and published beside the page), runs LVGL's frames
 // from the page's animation frame, copies the rectangles LVGL redrew onto the screen canvas, and speaks the bridge's wire format with the face: JSON messages in through a shared buffer
 // (send), JSON messages out by polling (poll). The same messages cross a Unix socket on the Pi. The rules, the views and the specs stay in JavaScript; the face holds no game state.
 //   messages in:  hello, palette, spec, asset, props, event, key        messages out: ready, focus, intent, done, log, error
@@ -101,11 +101,11 @@ export function faceTransport(wire, { test = false } = {}) {
     const h = wire.pixels(pic.data, pic.w, pic.h);
     handles.set(id, { h, used: sceneNo }); return h;
   }
-  // The pictures the host sends at boot, after the specs and before the first props, and never drops: the name plates and the rail tab grounds (lvgl-switch.md §2.4). `pictures`: [{ id, w, h }]; `picture(id)` gives its pixels.
+  // The pictures the host sends at boot, after the specs and before the first props, and never drops: the name plates and the rail tab grounds. `pictures`: [{ id, w, h }]; `picture(id)` gives its pixels.
   // A picture the host has done with (the light's three others: the old light's paintings once the new light's props are in): released by name; an id the face does not hold is ignored.
   function drop(id) { if (handles.has(id)) { send({ t: "asset", id, drop: true }); handles.delete(id); } }
   function pin(pictures, picture) { for (const p of pictures) { handleOf(p.id, picture); handles.get(p.id).pinned = true; } }
-  // The props of a screen (lvgl-switch.md §2.1): hashed without their seq, so an unchanged screen is not sent again; seq is the transport's, one more than the last sent, never the caller's.
+  // The props of a screen: hashed without their seq, so an unchanged screen is not sent again; seq is the transport's, one more than the last sent, never the caller's.
   let seq = 0, lastProps = null;
   function props(p) {
     const { seq: _ignored, ...body } = p, key = JSON.stringify(body); if (key === lastProps) return 0;

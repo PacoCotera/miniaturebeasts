@@ -1,6 +1,6 @@
 // Care and the carried set: the words, the register of the care screens' assets, and the placeholder plates.
 import { listWords } from "./text.mjs";
-// The words: one table, the final strings of companion-screens.md "Care and the carried set" (the copywriter's). A function
+// The words: one table, the final strings of "Care and the carried set" (the copywriter's). A function
 // takes the mibi's name (or the mibi, or the names).
 export const CARE_TEXT = {
   playLabel: names => names.length === 1 ? 'Play with ' + names[0] : 'Play together', playOnce: 'once a turn', playBond: 'a bond is for good', playDocked: 'docked · lift to play', playAfter: 'after the expedition',
@@ -18,7 +18,7 @@ export const CARE_TEXT = {
   stLeads: 'with you · leads the Probe', stCanLead: 'with you · can lead the Probe', stTooYoung: 'with you · too young for the Probe',
   stHome: 'at home',
   noOneWith: 'no one with you', noOneGrown: 'no one grown yet',
-  // the care screens (companion-screens.md: Mibis, the Lead card, the active mibi screen, the partner card)
+  // the care screens (Mibis, the Lead card, the active mibi screen, the partner card)
   leadLabel: n => 'Let ' + n + ' lead', leads: n => n + ' leads the Probe', leadCtx: 'joins the Probe', onlyGrown: 'the only grown one', leadsThisExp: 'leads this expedition',
   partnerCap: 'Partner', noPartner: 'No partner', noOneWithT: 'No one with you', takeOne: 'dock to take one along',
   youngTime: 'young · grows up in time', leadsChip: 'leads',

@@ -1,5 +1,5 @@
 // Species frames: which loci a species locks, and how its heritable loci are
-// grouped into chapters and traits (research-loop.md §3–4). A frame is the
+// grouped into chapters and traits. A frame is the
 // species' pinned definition: encoder and decoder both need it, exactly as the
 // codec contract's shared-catalogue (S) mode needs the exact catalogue.
 import { CATALOGUE } from "./catalogue-data.mjs";

@@ -1,5 +1,5 @@
 // Species first: the frame method (design/proposals/species-frames.md §1, frames.py) and the
-// generative taxonomy (taxonomy.md §3, taxonomy.py) on the pan-genome catalogue.
+// generative taxonomy (taxonomy.py) on the pan-genome catalogue.
 //
 // A body is built from a frame, never from independent draws: the plan's switches pick the rig
 // and the limb sets, the clan's signature fixes its feature parts, the species fixes everything
@@ -59,7 +59,7 @@ export const VOCAB = [
   ["coat", "cap-spots", "Flecks", ["appearance.cap-spots"], ["bare", "spots"]],
   ["coat", "leaf-covering", "Leaf covering", ["appearance.leaf-covering"], ["bare", "leafy"]],
   ["coat", "fur-reach", "Tufts", ["appearance.fur-reach"], ["body only", "tail", "tail and ears"]],
-  ["coat", "fur-hang", "Hang", ["growth.fur-skirt-flare"], ["close", "between", "wide"]],   // frame version 6 (genome-fluffy.md): working words, for the copywriter; the drop is fixed per species, no trait opens it
+  ["coat", "fur-hang", "Hang", ["growth.fur-skirt-flare"], ["close", "between", "wide"]],   // frame version 6: working words, for the copywriter; the drop is fixed per species, no trait opens it
   ["coat", "mask", "Mask", ["appearance.face-mask-shape"], ["a band", "stripes"]],
   ["coat", "rings", "Tail rings", ["growth.tail-ring-count"], ["a pale tip", "two rings", "four rings"]],
   ["coat", "feathers", "Feathers", ["appearance.feather-length"], ["short", "between", "long"]],
@@ -170,8 +170,8 @@ export function buildFrame(spec, options = {}) {
   for (const [id, state] of Object.entries(switchesOn)) if (state === "on") vAll[SWITCH_TARGETS[id]] = true;
   for (const id of [...authoredOpenLoci, ...(spec.openSwitches ?? [])]) if (isPartSwitch(id)) vAll[SWITCH_TARGETS[id]] = true;
   // Loci the all-on probe carries, from trunk and the clan's branch.
-  const version = spec.frameVersion ?? FRAME_VERSION; // a frame lists no absent line for a record newer than itself (genome-fluffy.md)
-  // A species may borrow branch records of another clan (spec `borrows`, genome-fluffy.md): the record keeps its own clan, the species lists it.
+  const version = spec.frameVersion ?? FRAME_VERSION; // a frame lists no absent line for a record newer than itself
+  // A species may borrow branch records of another clan (spec `borrows`): the record keeps its own clan, the species lists it.
   const borrowed = new Set(spec.borrows ?? []);
   for (const id of borrowed) { const l = LOCI.get(id); if (!l || l.scope !== "branch" || l.clan === spec.clan) throw new Error(`${spec.id}: borrows ${id}, which is not a branch record of another clan`); }
   const inScope = VALIDATED.filter((l) => (l.sinceFrame ?? 0) <= version && (inClan(l, spec.clan) || borrowed.has(l.id)));
@@ -385,7 +385,7 @@ function finishFrame(frame, spec) {
   };
   const fams = new Set(rows.map((x) => x.family));
   frame.notYet = { domains: CATALOGUE.families.map((f) => f.id).filter((f) => !fams.has(f)), drafts: DRAFTS.filter((d) => !["appearance.transparency", "energy.uptake-profile"].includes(d)), closedDrafts: { "appearance.transparency": "flap translucency (appearance.flap-translucency)", "energy.uptake-profile": "light feeding (energy.light-feeding)" }, pending: spec.pending ?? [] };
-  // Pod parameters (species-frames §1).
+  // Pod parameters.
   const size = { small: "small", medium: "medium", large: "large" }[(locked["growth.core-half-length"] ?? [pools["growth.core-half-length"]?.[0] ?? "medium"])[0]];
   const shell = plan.radial ? "segments" : plan.plan.covering === "fur" ? "soft ribs" : plan.plan.covering === "scales" ? "plates" : "smooth dots";
   const second = spec.pod?.second ?? (pools["appearance.body-palette"] ?? [spec.anchor])[1] ?? spec.second ?? spec.anchor;
@@ -427,7 +427,7 @@ export function sampleIndividual(frame, r, origin = { kind: "random" }) {
   for (const l of frame.loci) loci[l.id] = l.kind === "locked" ? [...l.copies] : isBlendLook(l) ? [blendCopy(LOCI.get(l.id), l, r), blendCopy(LOCI.get(l.id), l, r)] : l.weights ? (l.draw === "alike" ? (() => { const a = pickWeighted(r, l.alleles, l.weights); return [a, a]; })() : [pickWeighted(r, l.alleles, l.weights), pickWeighted(r, l.alleles, l.weights)]) : [pick(r, l.alleles), pick(r, l.alleles)];
   return { schema: "mb-genome/2", species: frame.species.id, frameVersion: frameVersionOf(frame), loci, origin };
 }
-// The cross (the-cross.md, decided 2026-10-08) lives in cross.mjs: blends for continuous loci,
+// The cross (decided 2026-10-08) lives in cross.mjs: blends for continuous loci,
 // Mendelian switches with sleeping parts riding along, independent per locus, pedigree kinship and
 // the penalty. This is the old entry, kept for the page and the tests: a cross with the decided
 // rules, no kinship known.

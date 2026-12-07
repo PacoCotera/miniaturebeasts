@@ -1,4 +1,4 @@
-// The namer as an overlay's props (namer.json; lvgl-switch.md §2.2): the field, the say line, the keys in the grid's case, the three modifier keys and the two actions, with the ring's targets and the bottom line (the frame's, built here from
+// The namer as an overlay's props (namer.json): the field, the say line, the keys in the grid's case, the three modifier keys and the two actions, with the ring's targets and the bottom line (the frame's, built here from
 // namer.json bottomLine). Props name *what*, never *where*: strings, states, one-character labels in the right case (the host maps the case: the face has no Unicode case mapping), flags and the targets by id.
 // Runs in Node, tested there (tests/namer-props.test.mjs); the shape is namer.props.json.
 //   m: { st, mibi (the mibi being named), ui: UI.hab.namer { mode: "meet" | "rename", text, fs: "selected" | "typed" | "empty", page: "letters" | "accents", shift, f, say: { text, tone } | null, sugg } }

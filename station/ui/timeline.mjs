@@ -1,5 +1,5 @@
 // The timeline: presentation events (a wipe, a seal clearing, a ribbon) played against the timeline's own clock,
-// each with its length and whether input is held while it plays (technical-architecture.md §5.2: an event is
+// each with its length and whether input is held while it plays (an event is
 // { kind, target, ms, hold }). No global timestamps: a screen asks the timeline how far an event has run.
 export function createTimeline() {
   const T = { now: 0, events: [] };

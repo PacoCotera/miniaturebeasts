@@ -115,7 +115,7 @@ const char *face_version(void) {
   return v;
 }
 
-#ifdef FACE_NODE_API   /* the node path: the test build only (lvgl-switch.md §2.1: the page speaks words, never nodes) */
+#ifdef FACE_NODE_API   /* the node path: the test build only (the page speaks words, never nodes) */
 void face_scene_begin(void) { prim_begin(); }
 void face_node(uint32_t id, int kind, int x, int y, int w, int h, uint32_t rgb, int a, int b) { prim_node(id, kind, x, y, w, h, rgb, a, b); }
 void face_scene_end(void) { prim_end(); wire_changed(); }

@@ -91,7 +91,7 @@ for (const name of ["energy", "data", "essence", "cross"]) for (const px of [14,
 // --- the face ---
 // CORE.open: the events the face has begun and not yet said `done` for, by kind and target; the goldens wait for it to be empty (settled, main.mjs).
 const sendEvent = (m) => { if (CORE.face.send(m) < 0) CORE.faceErrors.push(...CORE.face.errors()); else if (m.t === "event") CORE.open.set(m.kind + ":" + m.target, true); };
-// The handshake's follow-up (lvgl-switch.md §2.1): the palette, then the spec files the page loaded, then the pictures the face never drops (the name plates and the rail tab grounds); then the host.
+// The handshake's follow-up: the palette, then the spec files the page loaded, then the pictures the face never drops (the name plates and the rail tab grounds); then the host.
 // `face`: a face already booted (the harness's), else the page's WebAssembly face from face/dist.
 export async function startFace({ test = false, face = null } = {}) {
   const f = face ?? await bootFace(undefined, { test });

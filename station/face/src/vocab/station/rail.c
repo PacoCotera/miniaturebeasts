@@ -1,4 +1,4 @@
-/* The chapter rail word (station-layouts.md, "The chapter rail"), ported from components/slantRail.mjs: tabs hang from the top bar's rule, each a parallelogram leaning `slant` px over its height,
+/* The chapter rail word ("The chapter rail"), ported from components/slantRail.mjs: tabs hang from the top bar's rule, each a parallelogram leaning `slant` px over its height,
    touching along their slants. Built from the closed set: the body a rectangle, the two slanted ends pictures from the host (tab:<side>:<part>:<colour>, 16 x 40, fill and rim), the hairlines rectangles.
    Spec: the `frame` spec's regions.rail (the numbers and the colour role of each state). Props: regions.rail { tabs: [ { id, word, emblem, mark (Create only: "clash", "changed" or ""), state ("unread" | "read" | "sealed"), glint } ], open,
    star }; the focus ring on the focused tab is the word's: focus.cur "rail.<i>". A picture the host has not sent draws nothing and the layout does not move. */

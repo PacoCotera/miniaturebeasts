@@ -1,4 +1,4 @@
-// The Cross screen's props (lvgl-switch.md §2.1; cross.json): the view the face takes, views/cross-props.mjs, in Node. Plain JSON that names what and never where, fits the budget, validates against cross.props.json for
+// The Cross screen's props (cross.json): the view the face takes, views/cross-props.mjs, in Node. Plain JSON that names what and never where, fits the budget, validates against cross.props.json for
 // every species in every state, spells the words from cross.json's strings and the rules, shows only what both parents have read (a copy, look, seed or range of an unread chapter is never named), and its intents:
 // ◀ ▶ pick the partner, ▲ ▼ walk the states, ✓ Cross them as the bottom line says, ← the mibi up close.
 //   node --test prototypes/station/tests/cross-props.test.mjs

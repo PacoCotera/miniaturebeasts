@@ -1,4 +1,4 @@
-/* The words' toolbox (lvgl-switch.md §2.2): what every word of the vocabulary uses to put its primitives on the page, and nothing else. A word reads its region from the spec
+/* The words' toolbox: what every word of the vocabulary uses to put its primitives on the page, and nothing else. A word reads its region from the spec
    and its props from the props message by path, measures with the face's own Inter, and emits prim nodes in draw order, each tagged with the region it belongs to.
    It never reads the save, never measures from outside and never decides content. A colour is a palette name; a name the palette lacks is an error the host sees (a word that
    draws with an unknown colour has no right to draw). */
@@ -67,9 +67,9 @@ void v_clip_box(const char *id, int x, int y, int w, int h, int count);
 int v_snapshot(const char *id, int x, int y, int w, int h);
 /* A picture nine-sliced over a w x h box: the asset's own insets and tile when the host sent them (a `slice`), else the insets l, t, r, b given; 0 when the host has not sent it. */
 int v_nine(const char *id, const char *asset, int x, int y, int w, int h, const int insets[4]);
-/* A cross-dither between two pictures of one size (a `dither` event's frame, lvgl-switch.md §2.7): the pixels of `toAsset` where the Bayer cell at the screen position is below `level` (0..16), else those of `fromAsset`, one composed picture at (x, y), on the layer of `toAsset`. 1 when drawn, 0 when the host has not sent one of them. */
+/* A cross-dither between two pictures of one size (a `dither` event's frame): the pixels of `toAsset` where the Bayer cell at the screen position is below `level` (0..16), else those of `fromAsset`, one composed picture at (x, y), on the layer of `toAsset`. 1 when drawn, 0 when the host has not sent one of them. */
 int v_dither(const char *id, const char *fromAsset, const char *toAsset, int level, int x, int y, int w, int h);
-/* The same between two w x h windows (atlas cells, M1 §2.1): `fromAsset`'s at (fsx, fsy) and `toAsset`'s at (tsx, tsy); `fromAsset` NULL or "" is clear (a dither-in), `toAsset` NULL or "" is clear (a dither-out, keeping the pixels a dither-in at the same level leaves); never both. */
+/* The same between two w x h windows (atlas cells): `fromAsset`'s at (fsx, fsy) and `toAsset`'s at (tsx, tsy); `fromAsset` NULL or "" is clear (a dither-in), `toAsset` NULL or "" is clear (a dither-out, keeping the pixels a dither-in at the same level leaves); never both. */
 int v_dither_window(const char *id, const char *fromAsset, int fsx, int fsy, const char *toAsset, int tsx, int tsy, int level, int x, int y, int w, int h);
 /* Where a line of text is anchored: the y given to v_cap_top, v_line_at and v_line_in names one of the line's rows, and the word turns it into the cap top the node is drawn at. */
 #define V_ANCHOR_LINE 0   /* y is the line box's top: cap top = y + v_fdiv(pitch - cap, 2), pitch = frame type.pitch.<px> */

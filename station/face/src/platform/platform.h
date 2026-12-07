@@ -1,4 +1,4 @@
-/* The platform layer (lvgl-switch.md §2.2): the only per-target code the face core asks for. Today one call, the monotonic clock in milliseconds; the display, keys and the socket arrive with face_sdl and face_drm. */
+/* The platform layer: the only per-target code the face core asks for. Today one call, the monotonic clock in milliseconds; the display, keys and the socket arrive with face_sdl and face_drm. */
 #ifndef PLATFORM_H
 #define PLATFORM_H
 #include <stdint.h>

@@ -1,5 +1,5 @@
 // The Pods pictures, registered in the asset manifest at the size the layout spec lists, and built through the asset
-// cache by id (technical-architecture.md §5.5). A view asks for a picture with a plain-JSON request; this module turns
+// cache by id. A view asks for a picture with a plain-JSON request; this module turns
 // the request into a registered entry (a placeholder, flagged, with what it waits for) whose builder draws it once at
 // its size: the pod from its signed layers, the stamp on whole-pixel cells; the marks, the places, the frames and the figures are the studio's masters,
 // taken by id when placed. Nothing is ever cropped and enlarged.
@@ -87,7 +87,7 @@ const masterAt = (masterId, w, h) => { const m = assetEntry(masterId); return m 
 const STAND_IN = { status: "stand-in" };
 const putOrMaster = (id, masterId, w, h, until, build, extra = {}, pixelsOf = masterId) => { const m = masterId && masterAt(masterId, w, h); if (m) { if (!hasAsset(id)) placeMaster({ id, w, h, file: m.file, hash: m.hash, signed: m.signed, slice: m.slice, tile: m.tile, status: m.status }, assetOf(pixelsOf)); return id; } return put(id, w, h, until, build, extra); };   // pixelsOf: the picture the id shows (the master itself, or its per-light grade, fix 7)
 
-// The sources of a moving set's stand-in cells (Station M1 §1.5): the placed juvenile stand-in at the size, or for an adult Pip's placed stand (the adult plan), else the rig of the species' type specimen at that size; the 96 × 88 juvenile stand-in for the curl.
+// The sources of a moving set's stand-in cells: the placed juvenile stand-in at the size, or for an adult Pip's placed stand (the adult plan), else the rig of the species' type specimen at that size; the 96 × 88 juvenile stand-in for the curl.
 const placedPic = (id, w, h, light = "day") => { const m = masterAt(id, w, h); return m ? assetOf(gradedOf(id, light)) : null; };   // a placed master takes the scene's light (fix 7); the rig is never graded
 const walkPic = (id, w, h, light) => { const p = placedPic(id, w, h, light); return p && juvenileMirrored(id) ? mirrorPic(p) : p; };   // the Home walk turns by its set's native side: a mirrored young's stand is taken back to the master's own way
 // The plain-renderer placeholder is never drawn (art director, 2026-11-09). A mibi with no signed stand at the size takes the kind's signed painted stand at the nearest larger size (its own stage first), reduced
@@ -224,7 +224,7 @@ export function registerPictures(reqs, env) {
         if (r.id !== r.day && !hasAsset(r.id)) registerAsset({ id: r.id, w: pic.w, h: pic.h, status: "derived", until: null, build: () => grade(assetOf(r.day), r.light ?? "day") });
         break;
       }
-      case "moving": registerMoving(r.id, movingSource(env)); break;   // a moving set's atlas (Station M1 §1.2): composed from its placed masters or §1.5's stand-ins
+      case "moving": registerMoving(r.id, movingSource(env)); break;   // a moving set's atlas: composed from its placed masters or its stand-ins
       case "icon": put(r.id, r.px, r.px, "the icon set", () => ICON[r.name](r.px)); break;
       case "librarycell": {   // a Level 1 cell's picture (library.json l1.cell.picture): the specimen generator's cell harness (specimen.mjs renderCell), the found specimen or the met pencil study on its cell's flat ground; made once in the logic process, its time printed
         const [w, h] = r.size; if (hasAsset(r.id)) break;

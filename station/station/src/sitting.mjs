@@ -1,12 +1,12 @@
-// The sitting (M6; the-portrait.md §1, §2, §6, §8): a held right to one portrait, earned by research, spent in a ceremony on Habitat, waited out in a crate at the
+// The sitting (M6): a held right to one portrait, earned by research, spent in a ceremony on Habitat, waited out in a crate at the
 // bay, opened to the mibi in a gilt frame. Every rule is a state transition on the save; no drawing, no screen. A timer stores its start and its rule, never a
-// countdown (station-build.md §7). Nothing here costs Energy, Data or Essence: a sitting is never on sale (the-portrait.md §1).
+// countdown. Nothing here costs Energy, Data or Essence: a sitting is never on sale.
 //
 // The save (all optional in an older save; normalize fills them):
 //   st.sitting        null, or the held sitting { source: "moment" | "welcome" | "dev", key, at }  (one slot, one frame)
 //   st.moments        the ledger of research moments already paid, so none pays twice: { "<key>": at }
 //   st.welcomeGiven   the welcome sitting is earned once per player (it is held at once, or joins st.owed when one is held)
-//   st.doorAt         null until the sitting's door first opens on this save; until then no moment is paid and none is lost (the-portrait.md §8, X21)
+//   st.doorAt         null until the sitting's door first opens on this save; until then no moment is paid and none is lost (X21)
 //   st.owed           the one queue of earned sittings waiting behind the held one, oldest first by when each was earned: [{ key, at, source }] (source "moment" or "welcome"; the welcome's key is null);
 //                     kept in the save, never trimmed, never expires; the head comes into the slot whenever it is empty
 //   st.sittingCrates  the crates of sittings begun: { id, mibiId, pose, place, start, source, painted, opened }
@@ -23,7 +23,7 @@ export { recordHabit, recordWalk, habitsOf, placesOf, watchResident, WATCH_MS } 
 
 // A sitting takes a few hours (three for testing under the developer toggle with every timer): longer than a bud, short enough to arrive the same day.
 export const SITTING_WAIT_MS = { hours: 3 * 3600000, minute: 60000, now: 0 };
-export const DEEP_LINE = 4;   // generations of crosses in a mibi's recorded tree; a testing number, "tuned with the cross and the real economy" (the-portrait.md §8)
+export const DEEP_LINE = 4;   // generations of crosses in a mibi's recorded tree; a testing number, "tuned with the cross and the real economy"
 export const LAMP_SHORT = 31 / 32;   // the lamp with the wait over and the crate not yet able to open: just short of full
 export const sittingWaitMs = (settings = DEFAULT_SETTINGS) => SITTING_WAIT_MS[settings.sittingWait ?? "hours"] ?? SITTING_WAIT_MS.hours;
 
@@ -46,7 +46,7 @@ export function queueSitting(st, source, key, at) {
 // The developer's held sitting (the ledger untouched).
 export function devGrantSitting(st, now = Date.now()) { if (st.sitting) return { ok: false, msg: "A sitting is held" }; st.sitting = { source: "dev", key: null, at: now }; logEv(st, "Developer: a held sitting"); return { ok: true }; }
 
-// --- the research moments (the-portrait.md §1, §8) ----------------------------------------------------------------------------
+// --- the research moments ----------------------------------------------------------------------------
 // A sealed chapter opened (in the first build its first read; when finds come, the find opening it, under the same key), a field guide filled (the sealed chapter's looks
 // included, so a species with one fills only after it; the sealed chapter's own moment comes first), a deep line. (The first pod of a new drop waits on what a drop is.)
 // Derived from the save, so each is found whenever it is true and paid once.
@@ -90,7 +90,7 @@ export function collectMoments(st, settings = DEFAULT_SETTINGS, now = Date.now()
 }
 const unpaid = (st, settings) => momentsEarned(st, settings).map((m) => m.key).filter((k) => !st.moments[k]);
 
-// --- behind a shut door (the-portrait.md §8, X21) ------------------------------------------------------------------------------
+// --- behind a shut door (X21) ------------------------------------------------------------------------------
 // The door first opens: every moment earned before then is owed. It goes into the ledger (so it never pays twice) and waits in earned order; one comes into the slot whenever
 // the slot is empty. An owed sitting is never lost and never expires. Idempotent: the save's doorAt is the rule's only view of the door.
 export function openSittingDoor(st, settings = DEFAULT_SETTINGS, now = Date.now()) {
@@ -120,7 +120,7 @@ export function portraitBlock(st, m, sv) {
   if (!placesOf(m).length) return "no expedition yet";
   return "";
 }
-// The welcome sitting (the-portrait.md §2, §8): at the first dock at which a mibi comes home from a walk with the player; one per player; it joins the queue (by when it came due)
+// The welcome sitting: at the first dock at which a mibi comes home from a walk with the player; one per player; it joins the queue (by when it came due)
 // if one is held, and is never lost. `home` is the ids of the mibis that came home at this dock (dockKey's result). Returns grantSitting's shapes: held { ok: true, sitting }, queued { ok: true, queued: true, position }.
 export function checkWelcome(st, now = Date.now(), home = []) {
   if (st.welcomeGiven) return { ok: false, again: true };

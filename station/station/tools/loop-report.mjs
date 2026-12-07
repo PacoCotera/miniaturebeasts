@@ -3,7 +3,7 @@
 // judged in numbers. The player plays the loop the way the design would: the welcome sitting at the first walk home with a mibi, its wait overlapping the cross and the child's reads, the
 // field's Energy spent (Calls, beacons, patches), Probe tier 2 bought at the first dock that can afford it.
 //   node prototypes/station/tools/loop-report.mjs [--seed N] [--species S01] [--loose] [--calls N] [--beacons N] [--patches N] [--no-probe] [--busy] [--calm-energy N] [--grow-now]
-// Prices are the decided ones (research-economy.md §2, world-and-exploration.md); a walk pays the starter place's yield and takes fifteen minutes; waits are the rules' own.
+// Prices are the decided ones; a walk pays the starter place's yield and takes fifteen minutes; waits are the rules' own.
 import { playJourney, MIN, WALK, WALK_MS, FIELD } from "./headless.mjs";
 import { sittingWaitMs } from "../src/sitting.mjs";
 
