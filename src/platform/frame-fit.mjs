@@ -67,13 +67,21 @@ export function frame_fit() {
   // A test harness's page (tools/serve-pair.mjs marks it) keeps the Companion's screen 450 x 600 on the page, one pixel to a pixel, in a
   // panel wide enough for it: the stills of `#screen` are compared with the reference's.
   const harness = document.documentElement.dataset.harness === '1';
-  const bw = harness ? SCREEN_W + 2 * EDGE : Math.min(PANEL_MAX, window.innerWidth - 48);
-  const step = pick_a(bw);
+  // a short landscape window: the Companion's keys stand a column each side of its screen, as the Station's do, and the screen is as tall
+  // as the window leaves room for under the bar
+  const short = !harness && window.matchMedia(SHORT).matches;
+  const step = short ? STEPS_WIDE : pick_a(Math.min(PANEL_MAX, window.innerWidth - 48));
+  const cols = side_cols(step);
+  const room = window.innerHeight - BAR - 2 * SHORT_GAP;
+  const wide = (window.innerWidth - 2 * SIDE_PHONE - cols.left - cols.right) / SCREEN_W;
+  const short_scale = snap64(Math.max(1 / 16, Math.min(wide, (room - 2 * EDGE) / SCREEN_H)));
+  const upright_w = Math.min(PANEL_MAX, window.innerWidth - 48);
+  const bw = harness ? SCREEN_W + 2 * EDGE : short ? cols.left + cols.right + fit_up(SCREEN_W * short_scale) : upright_w;
   const tray_c = tray_h(step);
   const zone = window.innerHeight - BAR - FOOT;
-  const scale = harness ? 1 : scale_get(bw, (zone - 3 * GAP - DOCK_H - EDGE - tray_c - 1e-6) / SCREEN_H);
+  const scale = harness ? 1 : short ? short_scale : scale_get(bw, (zone - 3 * GAP - DOCK_H - EDGE - tray_c - 1e-6) / SCREEN_H);
   // raw: the live page centres the group by the panel before its whole-pixel rounding
-  const plan = { bw, step, scale, tray_c, zone, raw: EDGE + SCREEN_H * scale + tray_c };
+  const plan = { bw, step, scale, tray_c, zone, short, raw: EDGE + SCREEN_H * scale + tray_c };
   document.documentElement.style.setProperty('--col-w', bw + 'px');
   const snap = { pos: fit_pos, up: fit_up };
   station_place(bw, companion_place(plan, snap), snap);
@@ -91,13 +99,21 @@ function companion_place(plan, snap) {
   co.style.height = fit_up(SCREEN_H * scale) + 'px';
   co.style.width = sw + 'px';
   co.style.marginLeft = fit_pos((bw - sw) / 2) + 'px';
-  const panel = EDGE + fit_up(SCREEN_H * scale) + tray_c;
-  // a short landscape window: the dock row is in the bar, so the panels stand a little under it, the Station's as tall as the window allows
-  const top = window.matchMedia(SHORT).matches ? SHORT_GAP : Math.max(0, Math.floor((plan.zone - (plan.raw + GAP + DOCK_H)) / 2));
-  document.getElementById('devices').style.height = panel + 'px';
-  document.getElementById('frame').style.paddingTop = top + 'px';
   const pad = document.getElementById('pad');
   pad.style.width = bw + 'px';
+  if (plan.short) {
+    // the panel stands a little under the bar; its keys are laid over it, a column each side of the screen
+    const panel = EDGE + fit_up(SCREEN_H * scale) + EDGE;
+    document.getElementById('devices').style.height = panel + 'px';
+    document.getElementById('frame').style.paddingTop = SHORT_GAP + 'px';
+    pad.style.height = panel + 'px';
+    keys_place(pad, plan.step, side_keys(plan.step, bw, panel), snap);
+    return panel;
+  }
+  const panel = EDGE + fit_up(SCREEN_H * scale) + tray_c;
+  const top = Math.max(0, Math.floor((plan.zone - (plan.raw + GAP + DOCK_H)) / 2));
+  document.getElementById('devices').style.height = panel + 'px';
+  document.getElementById('frame').style.paddingTop = top + 'px';
   pad.style.height = tray_c + 'px';
   keys_place(pad, plan.step, tray_keys(plan.step, bw), snap);
   return panel;
