@@ -7,22 +7,24 @@ import { lv } from '../lvgl/lv.mjs';
 import { ACT_CONFIRM, ACT_BACK } from '../data/codes.mjs';
 import { SCREEN_H } from '../data/walk.mjs';
 import {
-  HAUNT_BOX, HAUNT_PAD, HAUNT_TITLE_H, HAUNT_LINE_H, HAUNT_LINES_MAX, HAUNT_TEXT_X, HAUNT_PIC,
+  HAUNT_BOX, HAUNT_PAD, HAUNT_TITLE_H, HAUNT_LINE_H, HAUNT_LINES_MAX, HAUNT_TEXT_X, HAUNT_PIC, HAUNT_PAW_GAP,
 } from '../data/haunt-card.mjs';
+import { PROBE_PAW_SIZE } from '../data/probe.mjs';
 import { WORD_PRINTS_FOLLOW } from '../data/prints-words.mjs';
 import { WORD_CLOSE } from '../data/end-words.mjs';
 import { haunt_clear, haunt_follow_put } from '../state/haunt.mjs';
 import { haunt_card_draw, cover_clear } from '../render/end.mjs';
 import { prints_text, prints_haunt, prints_trail } from './prints-lines.mjs';
 import { screen_cover, screen_cover_words, screen_line_set } from './screen.mjs';
-import { type_label_make, TYPE_NORMAL, TYPE_BIG, COL_BONE, COL_FOG, COL_AMBER } from './parts.mjs';
+import { type_label_make, image_make, TYPE_NORMAL, TYPE_BIG, COL_BONE, COL_FOG, COL_AMBER } from './parts.mjs';
 import { type_wrap, type_clean } from './type.mjs';
 import { put } from './cargo.mjs';
 
 // open: the card is up. title, lines: its words; trail: the orange line, empty when her prints do not point. points: her prints point, so ✓
 // is Follow. labels: the title's, the lines' and the trail line's.
+// paw: the sign before the trail line, the picture her page's "where she keeps" rows end in (an image on the words' layer).
 // cover: the picture the box is painted on, the menu's own ({ pixels() }, main-load.mjs's cover_image).
-const card = { open: 0, title: '', lines: [], trail: '', points: 0, labels: [], cover: null };
+const card = { open: 0, title: '', lines: [], trail: '', points: 0, labels: [], cover: null, paw: null };
 
 // A label off the screen, below its bottom edge.
 function park(label) {
@@ -37,6 +39,11 @@ export function haunt_card_build(picture) {
   for (let i = 0; i < HAUNT_LINES_MAX; i++) card.labels.push(type_label_make(root, COL_FOG, TYPE_NORMAL));
   card.labels.push(type_label_make(root, COL_AMBER, TYPE_NORMAL));
   card.labels.forEach(park);
+}
+
+// dsc: the paw's image (main-faces.mjs makes it once for her page too).
+export function haunt_card_paw_build(dsc) {
+  card.paw = image_make(screen_cover_words(), dsc, 0, SCREEN_H);
 }
 
 export function haunt_card_is_open() {
@@ -69,10 +76,22 @@ function box_h() {
   return Math.max(words, HAUNT_PIC.y + HAUNT_PIC.h + HAUNT_PAD);
 }
 
+// The trail line at `y`, the paw before its words; both stand off the screen when her prints do not point.
+function trail_put(box, y) {
+  const trail = card.labels[card.labels.length - 1];
+  if (card.trail === '') {
+    park(trail);
+    park(card.paw);
+    return;
+  }
+  lv.obj_set_pos(card.paw, box.x + HAUNT_TEXT_X, y - 1);
+  put(trail, card.trail, box.x + HAUNT_TEXT_X + PROBE_PAW_SIZE + HAUNT_PAW_GAP, y);
+}
+
 // Paints the box on the cover, puts the cover over the screen and the words on it; the bottom line says what ✓ does. While the card is not
 // up the words stand off the screen (the cover is the menu's to take away).
 export function haunt_card_show() {
-  if (card.open === 0) { card.labels.forEach(park); return; }
+  if (card.open === 0) { card.labels.forEach(park); park(card.paw); return; }
   const height = box_h();
   const box = { x: HAUNT_BOX.left, y: HAUNT_BOX.bottom - height, w: HAUNT_BOX.width, h: height };
   cover_clear(card.cover.pixels());
@@ -80,12 +99,10 @@ export function haunt_card_show() {
   screen_cover(1);
   put(card.labels[0], card.title, box.x + HAUNT_TEXT_X, box.y + HAUNT_PAD);
   const text_y = box.y + HAUNT_PAD + HAUNT_TITLE_H;
-  const trail = card.labels[card.labels.length - 1];
   for (let i = 1; i <= HAUNT_LINES_MAX; i++) {
     if (i <= card.lines.length) put(card.labels[i], card.lines[i - 1], box.x + HAUNT_TEXT_X, text_y + (i - 1) * HAUNT_LINE_H);
     else park(card.labels[i]);
   }
-  if (card.trail === '') park(trail);
-  else put(trail, card.trail, box.x + HAUNT_TEXT_X, text_y + card.lines.length * HAUNT_LINE_H);
+  trail_put(box, text_y + card.lines.length * HAUNT_LINE_H);
   screen_line_set(card.points === 1 ? WORD_PRINTS_FOLLOW : '', WORD_CLOSE, false, []);
 }

@@ -16,6 +16,7 @@ import {
 } from './ui/herpage.mjs';
 import { menu_hide } from './ui/menu.mjs';
 import { band_minis_build } from './ui/screen.mjs';
+import { haunt_card_paw_build } from './ui/haunt-card.mjs';
 import { platform_image } from './platform/browser.mjs';
 import { pic_of } from './render/blit.mjs';
 
@@ -77,7 +78,9 @@ export function faces_build(module, loaded, scene, hud, margin) {
   pods = scene.hold_art.pod_one.map((art) => pod_image(module, art, loaded.art.palette));
   const guide = guide_images(module, loaded.art);
   probe_build({ tile, bg: image(PIECE_BG), slot, energy: image(PIECE_ENERGY), pods, guide });
-  herpage_build({ day, margin, her: image(PIECE_HER), paw: pod_image(module, art.paw, loaded.art.palette) }, hud);
+  const paw = pod_image(module, art.paw, loaded.art.palette);
+  herpage_build({ day, margin, her: image(PIECE_HER), paw }, hud);
+  haunt_card_paw_build(paw.dsc);
   band_minis_build(mini_images(module, loaded.art));   // her picture on the goal band's last-seen line
 }
 
