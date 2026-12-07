@@ -23,8 +23,9 @@ import { put } from './cargo.mjs';
 // open: the card is up. title, lines: its words; trail: the orange line, empty when her prints do not point. points: her prints point, so ✓
 // is Follow. labels: the title's, the lines' and the trail line's.
 // paw: the sign before the trail line, the picture her page's "where she keeps" rows end in (an image on the words' layer).
+// places: the signed picture of each kind of place, by the haunt's kind less 1 (images on the same layer); place: the kind's, 0 for none.
 // cover: the picture the box is painted on, the menu's own ({ pixels() }, main-load.mjs's cover_image).
-const card = { open: 0, title: '', lines: [], trail: '', points: 0, labels: [], cover: null, paw: null };
+const card = { open: 0, title: '', lines: [], trail: '', points: 0, labels: [], cover: null, paw: null, places: [], place: 0 };
 
 // A label off the screen, below its bottom edge.
 function park(label) {
@@ -41,9 +42,11 @@ export function haunt_card_build(picture) {
   card.labels.forEach(park);
 }
 
-// dsc: the paw's image (main-faces.mjs makes it once for her page too).
-export function haunt_card_paw_build(dsc) {
-  card.paw = image_make(screen_cover_words(), dsc, 0, SCREEN_H);
+// paw: the paw's image (main-faces.mjs makes it once for her page too); places: the images of the place pictures, by kind less 1.
+export function haunt_card_images_build(paw, places) {
+  const root = screen_cover_words();
+  card.paw = image_make(root, paw, 0, SCREEN_H);
+  card.places = places.map((dsc) => image_make(root, dsc, 0, SCREEN_H));
 }
 
 export function haunt_card_is_open() {
@@ -55,6 +58,7 @@ export function haunt_card_open(game) {
   const read = game.haunt;
   card.open = 1;
   card.title = prints_haunt(read.kind);
+  card.place = read.kind;
   const room = HAUNT_BOX.width - HAUNT_TEXT_X - HAUNT_PAD;
   card.lines = type_wrap(type_clean(prints_text(game.night.name_no, read.who, read.say)), room, HAUNT_LINES_MAX);
   card.points = read.to_x >= 0 ? 1 : 0;
@@ -69,11 +73,17 @@ export function haunt_card_key(game, action) {
   card.open = 0;
 }
 
-// The box is as high as the words and the trail line, or the haunt's picture slot when that is taller.
+// The box is as high as the words and the trail line, or the haunt's picture when that is taller.
 function box_h() {
   const lines = card.lines.length + (card.trail === '' ? 0 : 1);
   const words = HAUNT_PAD + HAUNT_TITLE_H + lines * HAUNT_LINE_H + HAUNT_PAD;
-  return Math.max(words, HAUNT_PIC.y + HAUNT_PIC.h + HAUNT_PAD);
+  return card.place === 0 ? words : Math.max(words, HAUNT_PIC.y + HAUNT_PIC.h + HAUNT_PAD);
+}
+
+// The picture of the haunt's kind in its slot; every picture stands off the screen but that one, and all do for a haunt of no kind.
+function place_put(box) {
+  card.places.forEach(park);
+  if (card.place > 0) lv.obj_set_pos(card.places[card.place - 1], box.x + HAUNT_PIC.x, box.y + HAUNT_PIC.y);
 }
 
 // The trail line at `y`, the paw before its words; both stand off the screen when her prints do not point.
@@ -91,12 +101,13 @@ function trail_put(box, y) {
 // Paints the box on the cover, puts the cover over the screen and the words on it; the bottom line says what ✓ does. While the card is not
 // up the words stand off the screen (the cover is the menu's to take away).
 export function haunt_card_show() {
-  if (card.open === 0) { card.labels.forEach(park); park(card.paw); return; }
+  if (card.open === 0) { card.labels.forEach(park); park(card.paw); card.places.forEach(park); return; }
   const height = box_h();
   const box = { x: HAUNT_BOX.left, y: HAUNT_BOX.bottom - height, w: HAUNT_BOX.width, h: height };
   cover_clear(card.cover.pixels());
-  haunt_card_draw(card.cover.pixels(), box, HAUNT_PIC);
+  haunt_card_draw(card.cover.pixels(), box);
   screen_cover(1);
+  place_put(box);
   put(card.labels[0], card.title, box.x + HAUNT_TEXT_X, box.y + HAUNT_PAD);
   const text_y = box.y + HAUNT_PAD + HAUNT_TITLE_H;
   for (let i = 1; i <= HAUNT_LINES_MAX; i++) {

@@ -54,7 +54,13 @@
 {"name":"probe/icon_riding","file":"icon_riding.png","sha256":"00c65f864fd59c941da6d19c91baea02ecae369ef97307d35e3397aed78125ce","origin":"rewrite","path":"baked/probe-icons.json","made":"taken from the reference's drawing","by":"parity/bake-probe-icons.mjs at 96e3513d (baked/probe-icons.json): the numbers of the reference's menuIcon (28 x 28), each the colour of its place on the walk palette with the creature art's colours; 0 is clear; the dark body is the colour of the page's colour 0","desk":"art","sign":"pending","licence":"ours"},
 {"name":"probe/icon_world","file":"icon_world.png","sha256":"475b7e8072f79953eb28aee851163d6c87525b5b266edf6fa7e1e120f3685cca","origin":"rewrite","path":"baked/probe-icons.json","made":"taken from the reference's drawing","by":"parity/bake-probe-icons.mjs at 96e3513d (baked/probe-icons.json): the numbers of the reference's menuIcon (28 x 28), each the colour of its place on the walk palette with the creature art's colours; 0 is clear; the dark body is the colour of the page's colour 0","desk":"art","sign":"pending","licence":"ours"},
 {"name":"probe/icon_wait","file":"icon_wait.png","sha256":"914ab332f2780efdd4c386917e37ce7675d73616e37926d9164ab52a13b675da","origin":"rewrite","path":"baked/probe-icons.json","made":"taken from the reference's drawing","by":"parity/bake-probe-icons.mjs at 96e3513d (baked/probe-icons.json): the numbers of the reference's menuIcon (28 x 28), each the colour of its place on the walk palette with the creature art's colours; 0 is clear; the dark body is the colour of the page's colour 0","desk":"art","sign":"pending","licence":"ours"},
-{"name":"probe/icon_paw","file":"icon_paw.png","sha256":"6eee3459754dfea21136129617716ce2a22285e8d8ea40c618f32f7fdb6980ae","origin":"rewrite","path":"baked/probe-icons.json","made":"taken from the reference's drawing","by":"parity/bake-probe-icons.mjs at 96e3513d (baked/probe-icons.json): the reference page's own ICON.paw('bark') (9 x 9) at 2x (18 x 18): the numbers of the walk palette, each the colour of its place; 0 is clear","desk":"art","sign":"pending","licence":"ours"}
+{"name":"probe/icon_paw","file":"icon_paw.png","sha256":"6eee3459754dfea21136129617716ce2a22285e8d8ea40c618f32f7fdb6980ae","origin":"rewrite","path":"baked/probe-icons.json","made":"taken from the reference's drawing","by":"parity/bake-probe-icons.mjs at 96e3513d (baked/probe-icons.json): the reference page's own ICON.paw('bark') (9 x 9) at 2x (18 x 18): the numbers of the walk palette, each the colour of its place; 0 is clear","desk":"art","sign":"pending","licence":"ours"},
+{"name":"probe/haunt_reed","file":"haunt_reed.png","sha256":"f3bc78041c94636f890ad78c4707de2c6611be4e98e798b25c87ea587b310de4","origin":"art-desk","path":"tools/credit-runner/runs/haunt-pictures-1/haunt-reed-52x52.png","made":"painted","desk":"art","sign":"pending","licence":"ours"},
+{"name":"probe/haunt_shore","file":"haunt_shore.png","sha256":"ebbec4e27e6a00ae9caa1d8cf8277cf893eaa5bfb12fce4d7b56370be145c8c2","origin":"art-desk","path":"tools/credit-runner/runs/haunt-pictures-2/haunt-shore-52x52.png","made":"painted","desk":"art","sign":"pending","licence":"ours"},
+{"name":"probe/haunt_grass","file":"haunt_grass.png","sha256":"409796151d962ad2b94cabebb9584f0eec70bd42973e0bf6af3d192db1b68339","origin":"art-desk","path":"tools/credit-runner/runs/haunt-pictures-1/haunt-grass-52x52.png","made":"painted","desk":"art","sign":"pending","licence":"ours"},
+{"name":"probe/haunt_grove","file":"haunt_grove.png","sha256":"d99a1a22a53f309db475725251bb8ee6ec4058f501f4c56691c28820e7225792","origin":"art-desk","path":"tools/credit-runner/runs/haunt-pictures-1/haunt-grove-52x52.png","made":"painted","desk":"art","sign":"pending","licence":"ours"},
+{"name":"probe/haunt_rocks","file":"haunt_rocks.png","sha256":"4ec86b73be1c231226b89df6912a8201d3c04c4750bd03399c6e558cb0624778","origin":"art-desk","path":"tools/credit-runner/runs/haunt-pictures-2/haunt-rocks-52x52.png","made":"painted","desk":"art","sign":"pending","licence":"ours"},
+{"name":"probe/haunt_bed","file":"haunt_bed.png","sha256":"3aee1c1cd914427bd562b36600537459f69c15e2e6ef714e393e3a26f7d5fc4f","origin":"art-desk","path":"tools/credit-runner/runs/haunt-pictures-1/haunt-bed-52x52.png","made":"painted","desk":"art","sign":"pending","licence":"ours"}
 ],
 "entries": [
 {"entry":0,"name":"probe/tile_tracks","kind":"picture","w":40,"h":40,"dx":0,"dy":0,"from":"probe/tile_tracks","colours":"own"},
@@ -160,5 +166,17 @@
 {"entry":100,"name":"probe/icon_riding","kind":"picture","w":28,"h":28,"dx":0,"dy":0,"from":"probe/icon_riding","colours":"exact"},
 {"entry":101,"name":"probe/icon_world","kind":"picture","w":28,"h":28,"dx":0,"dy":0,"from":"probe/icon_world","colours":"exact"},
 {"entry":102,"name":"probe/icon_wait","kind":"picture","w":28,"h":28,"dx":0,"dy":0,"from":"probe/icon_wait","colours":"exact"},
-{"entry":103,"name":"probe/icon_paw","kind":"picture","w":18,"h":18,"dx":0,"dy":0,"from":"probe/icon_paw","colours":"exact"}
+{"entry":103,"name":"probe/icon_paw","kind":"picture","w":18,"h":18,"dx":0,"dy":0,"from":"probe/icon_paw","colours":"exact"},
+{"entry":104,"name":"probe/haunt_reed","kind":"picture","w":52,"h":52,"dx":0,"dy":0,"from":"probe/haunt_reed","colours":"own"},
+{"entry":105,"name":"probe/haunt_reed_colours","kind":"table","from":"probe/haunt_reed","colours":"own"},
+{"entry":106,"name":"probe/haunt_shore","kind":"picture","w":52,"h":52,"dx":0,"dy":0,"from":"probe/haunt_shore","colours":"own"},
+{"entry":107,"name":"probe/haunt_shore_colours","kind":"table","from":"probe/haunt_shore","colours":"own"},
+{"entry":108,"name":"probe/haunt_grass","kind":"picture","w":52,"h":52,"dx":0,"dy":0,"from":"probe/haunt_grass","colours":"own"},
+{"entry":109,"name":"probe/haunt_grass_colours","kind":"table","from":"probe/haunt_grass","colours":"own"},
+{"entry":110,"name":"probe/haunt_grove","kind":"picture","w":52,"h":52,"dx":0,"dy":0,"from":"probe/haunt_grove","colours":"own"},
+{"entry":111,"name":"probe/haunt_grove_colours","kind":"table","from":"probe/haunt_grove","colours":"own"},
+{"entry":112,"name":"probe/haunt_rocks","kind":"picture","w":52,"h":52,"dx":0,"dy":0,"from":"probe/haunt_rocks","colours":"own"},
+{"entry":113,"name":"probe/haunt_rocks_colours","kind":"table","from":"probe/haunt_rocks","colours":"own"},
+{"entry":114,"name":"probe/haunt_bed","kind":"picture","w":52,"h":52,"dx":0,"dy":0,"from":"probe/haunt_bed","colours":"own"},
+{"entry":115,"name":"probe/haunt_bed_colours","kind":"table","from":"probe/haunt_bed","colours":"own"}
 ] }
