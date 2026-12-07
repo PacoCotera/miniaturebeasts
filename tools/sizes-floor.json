@@ -149,8 +149,8 @@
   }
  },
  "station": {
-  "long_lines": 10787,
-  "params_over_5": 198,
+  "long_lines": 10656,
+  "params_over_5": 197,
   "comment_stale_names": 6,
   "comment_wrap_stumps": 24,
   "history_not_yet": 4,
@@ -159,16 +159,16 @@
   "history_kept_for": 2,
   "history_later_step": 1,
   "one_letter_names": {
-   "station": 14178
+   "station": 14011
   },
   "one_letter_fields": {
-   "station": 1963
+   "station": 1929
   },
   "one_letter_exports": {
    "station": 9
   },
   "complexity": {
-   "count": 644,
+   "count": 636,
    "offenders": [
     "core/lint.mjs blank",
     "core/lint.mjs check",
@@ -555,7 +555,6 @@
     "station/src/dev.mjs buildDevPanel",
     "station/src/dev.mjs genomesText",
     "station/src/dev.mjs sittingText",
-    "station/src/dial-picture.mjs dialPixels",
     "station/src/face-lvgl.mjs bootFace",
     "station/src/face-lvgl.mjs faceTransport",
     "station/src/face-pictures.mjs facePicture",
@@ -658,21 +657,15 @@
     "station/src/pictures.mjs registerPictures",
     "station/src/podmasters.mjs rackPodFromLayers",
     "station/src/present.mjs createFramePresenter",
-    "station/src/reading-pictures.mjs chamberPicture",
     "station/src/reading-pictures.mjs discPicture",
-    "station/src/reading-pictures.mjs drawTag",
     "station/src/reading-pictures.mjs glyphMark",
-    "station/src/reading-pictures.mjs lineOf",
     "station/src/reading-pictures.mjs lookPixels",
     "station/src/reading-pictures.mjs pageBoardPicture",
     "station/src/reading-pictures.mjs pageScalePicture",
     "station/src/reading-pictures.mjs pageStagePicture",
-    "station/src/reading-pictures.mjs railPicture",
     "station/src/reading-pictures.mjs registerReading",
     "station/src/reading-pictures.mjs roomRGB",
-    "station/src/reading-pictures.mjs rrect",
     "station/src/reading-pictures.mjs sprite",
-    "station/src/reading-rail.mjs railLanes",
     "station/src/relight.mjs relit",
     "station/src/room-steps.mjs registerStepSlot",
     "station/src/scale.mjs sittingKindScale",
@@ -691,7 +684,6 @@
     "station/src/state.mjs benchWatch",
     "station/src/state.mjs carryOp",
     "station/src/state.mjs claimExisting",
-    "station/src/state.mjs compareDiff",
     "station/src/state.mjs crossBlock",
     "station/src/state.mjs dockKey",
     "station/src/state.mjs followName",
@@ -817,7 +809,7 @@
    ]
   },
   "long_functions": {
-   "count": 62,
+   "count": 60,
    "offenders": [
     "exploration/src/gen7/adapt7.mjs adaptCell",
     "exploration/src/gen7/decor.mjs createDecor",
@@ -862,8 +854,6 @@
     "station/src/library-sheet.mjs renderSheet",
     "station/src/masters.mjs createMasterLoader",
     "station/src/pictures.mjs registerPictures",
-    "station/src/reading-pictures.mjs chamberPicture",
-    "station/src/reading-pictures.mjs pageScalePicture",
     "station/src/sleep.mjs makeSleep",
     "station/src/specimen.mjs drawForm",
     "station/src/state.mjs goalKey",
@@ -884,7 +874,7 @@
    ]
   },
   "long_files": {
-   "count": 16,
+   "count": 15,
    "offenders": [
     "exploration/src/gen7/decor.mjs",
     "exploration/src/gen7/levels.mjs",
@@ -899,7 +889,6 @@
     "species/framework/catalogue6-data.mjs",
     "species/framework/rig.mjs",
     "species/framework/species.mjs",
-    "station/src/reading-pictures.mjs",
     "station/src/state.mjs",
     "station/tools/journey.mjs"
    ]
