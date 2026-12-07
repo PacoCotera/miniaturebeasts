@@ -149,7 +149,7 @@
   }
  },
  "station": {
-  "long_lines": 11211,
+  "long_lines": 11107,
   "params_over_5": 211,
   "comment_stale_names": 6,
   "comment_wrap_stumps": 24,
@@ -159,16 +159,16 @@
   "history_kept_for": 2,
   "history_later_step": 1,
   "one_letter_names": {
-   "station": 14700
+   "station": 14625
   },
   "one_letter_fields": {
-   "station": 2028
+   "station": 2020
   },
   "one_letter_exports": {
    "station": 9
   },
   "complexity": {
-   "count": 679,
+   "count": 674,
    "offenders": [
     "core/lint.mjs blank",
     "core/lint.mjs check",
@@ -546,7 +546,6 @@
     "station/src/caddy.mjs poll",
     "station/src/carry.mjs answerOf",
     "station/src/carry.mjs carryPlan",
-    "station/src/carry.mjs originWord",
     "station/src/carry.mjs subjectOf",
     "station/src/coat-colours.mjs coatColours",
     "station/src/core.mjs act",
@@ -574,10 +573,8 @@
     "station/src/host.mjs screenProps",
     "station/src/intents/bench.mjs intent",
     "station/src/intents/cargo.mjs intent",
-    "station/src/intents/create.mjs intent",
     "station/src/intents/cross.mjs intent",
     "station/src/intents/frame.mjs call",
-    "station/src/intents/frame.mjs carry",
     "station/src/intents/frame.mjs dock",
     "station/src/intents/frame.mjs idleTick",
     "station/src/intents/frame.mjs startFlight",
@@ -740,7 +737,6 @@
     "station/src/unknown.mjs treat",
     "station/src/views/bench-props.mjs benchBuild",
     "station/src/views/cargo-props.mjs cargoBuild",
-    "station/src/views/create-props.mjs createBuild",
     "station/src/views/cross-props.mjs crossBuild",
     "station/src/views/goal-words.mjs companionWords",
     "station/src/views/goal-words.mjs goalWords",
@@ -767,7 +763,6 @@
     "station/src/views/page-props.mjs pageView",
     "station/src/views/page-props.mjs scaleScreen",
     "station/src/views/pairing-props.mjs pairView",
-    "station/src/views/panel-props.mjs panelBuild",
     "station/src/views/pods-props.mjs compareView",
     "station/src/views/pods-props.mjs findResolve",
     "station/src/views/pods-props.mjs findWords",
@@ -852,7 +847,7 @@
    ]
   },
   "long_functions": {
-   "count": 63,
+   "count": 62,
    "offenders": [
     "exploration/src/gen7/adapt7.mjs adaptCell",
     "exploration/src/gen7/decor.mjs createDecor",
@@ -902,7 +897,6 @@
     "station/src/sleep.mjs makeSleep",
     "station/src/specimen.mjs drawForm",
     "station/src/state.mjs goalKey",
-    "station/src/views/create-props.mjs createBuild",
     "station/src/views/cross-props.mjs crossBuild",
     "station/src/views/habitat-props.mjs habitatBuild",
     "station/src/views/incubator-props.mjs incubatorBuild",
