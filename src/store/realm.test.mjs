@@ -33,13 +33,13 @@ test('a file that is not whole, or has a table of another length, is refused wit
 
 test('the neighbours and the distance between cells are the reference\'s stepCell and cheb', () => {
   const r = realm_load(bytes).realm;
-  assert.equal(realm_neighbour(r, 196, DIR_RIGHT), 197);
-  assert.equal(realm_neighbour(r, 196, DIR_LEFT), 195);
-  assert.equal(realm_neighbour(r, 196, DIR_UP), 180);
-  assert.equal(realm_neighbour(r, 196, DIR_DOWN), 212);
-  assert.equal(realm_neighbour(r, 0, DIR_LEFT), -1);
-  assert.equal(realm_neighbour(r, 15, DIR_RIGHT), -1);
-  assert.equal(realm_neighbour(r, 3, DIR_UP), -1);
+  assert.equal(realm_neighbour(196, DIR_RIGHT), 197);
+  assert.equal(realm_neighbour(196, DIR_LEFT), 195);
+  assert.equal(realm_neighbour(196, DIR_UP), 180);
+  assert.equal(realm_neighbour(196, DIR_DOWN), 212);
+  assert.equal(realm_neighbour(0, DIR_LEFT), -1);
+  assert.equal(realm_neighbour(15, DIR_RIGHT), -1);
+  assert.equal(realm_neighbour(3, DIR_UP), -1);
   assert.equal(realm_cheb(196, 198), 2);
   assert.equal(realm_cheb(196, 148), 3);
 });

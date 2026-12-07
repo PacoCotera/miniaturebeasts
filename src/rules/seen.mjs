@@ -2,11 +2,13 @@
 // first blocking tile); a Call lifts a round of CALL_R tiles and the thin gaps just outside it. Whatever is lifted stays lifted. As the
 // reference's logic/seen.mjs, in whole numbers: a squared distance against a limit, no square roots. Writes only through state/
 // (game_seen_lift, game_set_walked); reads the level record of state/level.mjs.
+import { cheb } from './cheb.mjs';
+import { grid_holds } from '../state/grid.mjs';
 import { level_walks } from '../state/level.mjs';
 import {
   PLACE_MAX_W, PLACE_MAX_H, CALL_R, CALL_GAP_DEEP, WALK_D2, WALK_D2_HIGH, EXPLORED_PERCENT, EDGE_M, DIR_DX, DIR_DY, DIR_COUNT,
 } from '../data/walk.mjs';
-import { MAP_W, MAP_H } from '../data/expedition.mjs';
+import { realm_cell_by } from '../state/realm.mjs';
 import { game_seen_lift, game_seen_at, game_set_walked, game_here, game_place } from '../state/game.mjs';
 
 // Scratch the lifts use, fixed in size as a C static would be.
@@ -22,7 +24,7 @@ export function seen_is_seen(game, lv, x, y) {
 
 // The same for the place `slot` (its level lv), which may be one he has left: the lead of the check button looks at the places behind him.
 export function seen_is_seen_in(game, slot, lv, x, y) {
-  if (x < 0 || y < 0 || x >= lv.grid.width || y >= lv.grid.height) return 0;
+  if (!grid_holds(lv.grid, x, y)) return 0;
   return ((game_place(game, slot).seen[y] >>> x) & 1) | (lv.veilable[y * lv.grid.width + x] ^ 1);
 }
 
@@ -35,7 +37,7 @@ function walk_expand(lv, x, y) {
   for (let direction = 0; direction < DIR_COUNT; direction++) {
     const nx = x + DIR_DX[direction];
     const ny = y + DIR_DY[direction];
-    if (nx < 0 || ny < 0 || nx >= grid.width || ny >= grid.height || marked[ny * grid.width + nx]) continue;
+    if (!grid_holds(grid, nx, ny) || marked[ny * grid.width + nx]) continue;
     if ((nx - FLOOD.px) * (nx - FLOOD.px) + (ny - FLOOD.py) * (ny - FLOOD.py) > FLOOD.limit) continue;
     marked[ny * grid.width + nx] = 1;
     queue_x[FLOOD.tail] = nx;
@@ -91,7 +93,7 @@ function gap_has_land_behind(game, grid, x, y, centre) {
   for (let k = 1; k <= CALL_GAP_DEEP; k++) {
     const bx = x + seen_round_div_sqrt((x - centre.x) * k, d2);
     const by = y + seen_round_div_sqrt((y - centre.y) * k, d2);
-    if (bx >= 0 && by >= 0 && bx < grid.width && by < grid.height && game_seen_at(game, bx, by)) return 1;
+    if (grid_holds(grid, bx, by) && game_seen_at(game, bx, by)) return 1;
   }
   return 0;
 }
@@ -153,7 +155,7 @@ export function seen_square_lift(game, lv, cx, cy, radius) {
 // nearest, a half upward: floor((2 * (a * n + (b - a) * i) + n) / (2 * n)) on each axis, the same tiles as the reference's Math.round for
 // every pair. Both ends are tiles of the place. Returns the tiles newly lifted.
 export function seen_line_lift(game, ax, ay, bx, by) {
-  const span = Math.max(Math.abs(bx - ax), Math.abs(by - ay));
+  const span = cheb(ax, ay, bx, by);
   if (span === 0) return game_seen_lift(game, ax, ay);
   let lifted = 0;
   for (let i = 0; i <= span; i++) {
@@ -175,13 +177,12 @@ function side_off(coordinate, size) {
 export function seen_next_door(game, lv, x, y) {
   const dx = side_off(x, lv.grid.width);
   const dy = side_off(y, lv.grid.height);
-  const cx = (game.cell % MAP_W) + dx;
-  const cy = ((game.cell / MAP_W) | 0) + dy;
-  if (cx < 0 || cy < 0 || cx >= MAP_W || cy >= MAP_H) return 0;
+  const beside = realm_cell_by(game.cell, dx, dy);
+  if (beside < 0) return 0;
   const nx = x - dx * lv.grid.width;
   const ny = y - dy * lv.grid.height;
   if (nx < 0 || ny < 0 || nx >= PLACE_MAX_W || ny >= PLACE_MAX_H) return 0;
-  return (game.place[cy * MAP_W + cx].seen[ny] >>> nx) & 1;
+  return (game.place[beside].seen[ny] >>> nx) & 1;
 }
 
 // The veil as the picture reads it: 1 where a tile is under the veil, over the place and EDGE_M tiles round it (off the place it is lifted
@@ -193,7 +194,7 @@ export function seen_far_fill(game, lv, far) {
     for (let x = 0; x < mw; x++) {
       const tx = x - EDGE_M;
       const ty = y - EDGE_M;
-      const off = tx < 0 || ty < 0 || tx >= lv.grid.width || ty >= lv.grid.height;
+      const off = !grid_holds(lv.grid, tx, ty);
       far[y * mw + x] = (off ? seen_next_door(game, lv, tx, ty) : seen_is_seen(game, lv, tx, ty)) ^ 1;
     }
   }

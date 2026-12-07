@@ -12,9 +12,7 @@ export const TURN_HERD_SIZE = 3;             // a herd that surfaces has this ma
 export const TURN_HERD_EXTRA = 3;
 export const TURN_ARRIVE_GAP = 4;           // an arrival keeps more than this many steps (Manhattan) from every cell of the trail (:1401)
 
-// The roam (index.html :4040-4050). The four ways a creature may step to, in the order of the reference's DIRS: up, down, left, right.
-export const ROAM_DX = [0, 0, -1, 1];
-export const ROAM_DY = [-1, 1, 0, 0];
+// The roam (index.html :4040-4050). The four ways a creature may step to are the walk's directions (data/walk.mjs), the reference's DIRS.
 export const LAND_WATER = 4;                 // the reference's L.WATER: never stepped to
 // the edges a step may cross with no partner along (the reference's EDGE.OPEN and EDGE.RAMP; a cliff edge needs the Probe's partner,
 // none is along in the rewrite)

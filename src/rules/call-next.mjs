@@ -2,7 +2,7 @@
 // neighbour he stands at the edge of), and the message box says so. The reference's callNextDoor, in whole numbers: a neighbour's tile
 // lifts when its squared distance from the explorer, in the place's own tile coordinates, is within r * r + r. Writes only through state/
 // (the neighbours' rows, the cells the map shows); returns whether the round reached into any neighbour.
-import { MAP_W, MAP_H } from '../data/expedition.mjs';
+import { realm_cell_by } from '../state/realm.mjs';
 import { MSG_NEXT_DOOR } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN } from '../data/day.mjs';
 import { game_cell_lift, game_set_msg, game_is_named, game_place } from '../state/game.mjs';
@@ -32,13 +32,6 @@ function lift_neighbour(game, grid, cell, peek, radius) {
   return within;
 }
 
-// The cell next door in direction `peek`, or -1 past the map's edge.
-function neighbour_cell(game, peek) {
-  const nx = (game.cell % MAP_W) + PEEK_DX[peek];
-  const ny = ((game.cell / MAP_W) | 0) + PEEK_DY[peek];
-  return nx < 0 || ny < 0 || nx >= MAP_W || ny >= MAP_H ? -1 : ny * MAP_W + nx;
-}
-
 // Whether he stands on the edge of the place that faces direction `peek` (a corner for a diagonal).
 function at_edge_toward(game, grid, peek) {
   const at_x = PEEK_DX[peek] < 0 ? game.x === 0 : PEEK_DX[peek] > 0 ? game.x === grid.width - 1 : true;
@@ -62,7 +55,7 @@ export function call_next_door(game, world, radius) {
   const grid = world.lv[game.slot].grid;
   let reached = 0;
   for (let peek = 0; peek < 8; peek++) {
-    const cell = neighbour_cell(game, peek);
+    const cell = realm_cell_by(game.cell, PEEK_DX[peek], PEEK_DY[peek]);   // -1 past the map's edge
     if (cell < 0 || (!at_edge_toward(game, grid, peek) && !game_is_named(game, cell))) continue;
     if (call_into(game, world, cell, peek, radius) === 1) reached = 1;
   }

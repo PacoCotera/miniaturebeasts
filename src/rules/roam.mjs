@@ -5,13 +5,13 @@
 // never water and on the same island (the reference's canStepIn with no partner along: a cliff edge is for a partner who crosses it, and
 // none is along in the rewrite); those of its kind's habitat are preferred with 0.8 (a draw only when there is one), then a pick. A
 // creature with nowhere to step after its 0.45 makes no more draws. Writes only through state/roster.mjs.
-import { MAP_W, MAP_H } from '../data/expedition.mjs';
+import { realm_neighbour } from '../state/realm.mjs';
 import { dice_stream_chance, dice_stream_pick } from './dice.mjs';
 import { roster_move, roster_cave } from '../state/roster.mjs';
 import { news_moved } from './turn-news.mjs';
 import { realm_edge } from './realm-edge.mjs';
 import {
-  TURN_COME_OUT, TURN_TO_CAVE, TURN_MOVES, TURN_HABITAT, ROAM_DX, ROAM_DY, LAND_WATER, EDGE_OPEN, EDGE_RAMP,
+  TURN_COME_OUT, TURN_TO_CAVE, TURN_MOVES, TURN_HABITAT, LAND_WATER, EDGE_OPEN, EDGE_RAMP,
 } from '../data/turn.mjs';
 import { SP_HAB, SP_FLAGS, SPF_NEST } from '../data/species.mjs';
 
@@ -20,10 +20,8 @@ const GOOD = new Int16Array(4);   // those of its habitat
 
 // The reference's canStepIn (no partner) with the roam's own tests: the cell beside, or -1 when creature of cell `a` may not step that way.
 function roam_step(realm, cell, way) {
-  const x = (cell % MAP_W) + ROAM_DX[way];
-  const y = ((cell / MAP_W) | 0) + ROAM_DY[way];
-  if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return -1;
-  const next_cell = y * MAP_W + x;
+  const next_cell = realm_neighbour(cell, way);
+  if (next_cell < 0) return -1;
   const k = realm_edge(realm, cell, way);
   if (realm.pass[next_cell] === 0 || (k !== EDGE_OPEN && k !== EDGE_RAMP)) return -1;
   return realm.land[next_cell] !== LAND_WATER && realm.island[next_cell] === realm.island[cell] ? next_cell : -1;

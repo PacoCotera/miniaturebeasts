@@ -2,13 +2,15 @@
 // once when the place is loaded. An overlay read from the place, never part of the land. The inputs are the level (grid, blocking table,
 // set pieces) and the creature world (cw: the props that make sites, the tiles the ground is walked from). Writes only the site list and
 // the walking-distance fields it is asked for; plain arrays, fixed sizes.
+import { cheb } from './cheb.mjs';
 import {
   SITE_MAX, BIN_MAX, FAM_SWEEPS, FAM_TREES, FAM_ROCKS, FAM_REEDS,
   SITE_REED, SITE_SHORE, SITE_SWEEP, SITE_GROVE, SITE_OUTCROP, SITE_LAND,
   SHORE_EVERY, LAND_STEP, SPOT_MIN, SPOT_MAX, ROOMY_NUM, ROOMY_DEN,
   T_STEP, T_STAIR, T_APRON, T_WADE, T_SCREE, T_BANK, T_WATER_K, T_DEEP_K,
 } from '../data/creatures.mjs';
-import { PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
+import { PLACE_MAX_W, PLACE_MAX_H, DIR_DX, DIR_DY } from '../data/walk.mjs';
+import { grid_holds } from '../state/grid.mjs';
 import { level_walks, level_solid, level_piece_at, level_sheltered } from '../state/level.mjs';
 import { sites_new } from '../state/sites.mjs';
 
@@ -39,7 +41,7 @@ export function sites_no_stand(tile) {
 }
 
 function tile_at(lv, x, y) {
-  if (x < 0 || y < 0 || x >= lv.grid.width || y >= lv.grid.height) return -1;
+  if (!grid_holds(lv.grid, x, y)) return -1;
   return lv.grid.tiles[y * lv.grid.width + x];
 }
 function is_land(lv, x, y) {
@@ -101,7 +103,7 @@ function has_site(out, kind, x, y, close) {
   for (let site = 0; site < out.count; site++) {
     if (out.kind[site] !== kind) continue;
     const same = out.x[site] === x && out.y[site] === y;
-    const near = Math.abs(out.x[site] - x) <= close && Math.abs(out.y[site] - y) <= close;
+    const near = cheb(out.x[site], out.y[site], x, y) <= close;
     if (close < 0 ? same : near) return 1;
   }
   return 0;
@@ -158,7 +160,7 @@ function shore_sites(lv, out) {
 
 // Whether one of the first `real` sites is within a tile of (x, y).
 function site_within_one(out, real, x, y) {
-  for (let site = 0; site < real; site++) if (Math.abs(out.x[site] - x) <= 1 && Math.abs(out.y[site] - y) <= 1) return 1;
+  for (let site = 0; site < real; site++) if (cheb(out.x[site], out.y[site], x, y) <= 1) return 1;
   return 0;
 }
 
@@ -186,13 +188,10 @@ export function sites_of(cw, lv, out) {
 }
 
 // ---------- the ground walked from the place's ways in ----------
-function in_grid(lv, x, y) {
-  return x >= 0 && y >= 0 && x < lv.grid.width && y < lv.grid.height ? 1 : 0;
-}
 
 // Marks the tile reached and queues it at `queued` when it is in the place, not reached yet and not solid; returns the queue's new length.
 function reach_push(lv, reached, queued, x, y) {
-  if (in_grid(lv, x, y) === 0 || reached[y * lv.grid.width + x] || level_solid(lv, x, y)) return queued;
+  if (!grid_holds(lv.grid, x, y) || reached[y * lv.grid.width + x] || level_solid(lv, x, y)) return queued;
   reached[y * lv.grid.width + x] = 1;
   QUEUE[queued] = y * lv.grid.width + x;
   return queued + 1;
@@ -221,9 +220,6 @@ export function sites_rim_refuses(lv, fx, fy, tx, ty) {
   return (lv.grid.rim[fy * lv.grid.width + fx] >> dir) & 1;
 }
 
-const FIELD_DX = [0, 0, -1, 1];   // up, down, left, right, the reference's DIRS order
-const FIELD_DY = [-1, 1, 0, 0];
-
 // Whether the walk may go from the queued tile (`from`, an index into the grid) in direction `dir`: onto a tile of the place that the
 // walk has not reached, one that can be stood on, with no rim line between, not solid, with no stone, cup or mark on it and not shut. The
 // tiles a step refuses are closed too, so the field and the step agree (the reference's staticShut).
@@ -231,9 +227,9 @@ function field_steps(lv, distance, shut, from, dir) {
   const width = lv.grid.width;
   const cx = from % width;
   const cy = (from / width) | 0;
-  const ax = cx + FIELD_DX[dir];
-  const ay = cy + FIELD_DY[dir];
-  if (in_grid(lv, ax, ay) === 0 || distance[ay * width + ax] >= 0) return 0;
+  const ax = cx + DIR_DX[dir];
+  const ay = cy + DIR_DY[dir];
+  if (!grid_holds(lv.grid, ax, ay) || distance[ay * width + ax] >= 0) return 0;
   if (sites_no_stand(lv.grid.tiles[ay * width + ax]) || sites_rim_refuses(lv, ax, ay, cx, cy)) return 0;
   return level_solid(lv, ax, ay) || level_piece_at(lv, ax, ay, 1) >= 0 || (shut !== null && shut[ay * width + ax]) ? 0 : 1;
 }
@@ -243,14 +239,14 @@ function field_steps(lv, distance, shut, from, dir) {
 export function sites_field(lv, tx, ty, shut, distance) {
   const width = lv.grid.width;
   distance.fill(-1);
-  if (in_grid(lv, tx, ty) === 0) return;
+  if (!grid_holds(lv.grid, tx, ty)) return;
   let queued = 0;
   QUEUE[queued++] = ty * width + tx;
   distance[ty * width + tx] = 0;
   for (let at = 0; at < queued; at++) {
     for (let dir = 0; dir < 4; dir++) {
       if (field_steps(lv, distance, shut, QUEUE[at], dir) === 0) continue;
-      const to = QUEUE[at] + FIELD_DX[dir] + FIELD_DY[dir] * width;
+      const to = QUEUE[at] + DIR_DX[dir] + DIR_DY[dir] * width;
       distance[to] = distance[QUEUE[at]] + 1;
       QUEUE[queued++] = to;
     }
@@ -272,8 +268,8 @@ export function sites_shelter_field(lv, distance) {
   }
   for (let i = 0; i < qn; i++) {
     for (let k = 0; k < 4; k++) {
-      const x = (queue[i] % width) + FIELD_DX[k];
-      const y = ((queue[i] / width) | 0) + FIELD_DY[k];
+      const x = (queue[i] % width) + DIR_DX[k];
+      const y = ((queue[i] / width) | 0) + DIR_DY[k];
       if (!unreached_open(lv, distance, x, y)) continue;
       distance[y * width + x] = distance[queue[i]] + 1;
       queue[qn++] = y * width + x;
@@ -283,13 +279,13 @@ export function sites_shelter_field(lv, distance) {
 
 // Is (x, y) in the place, ground that does not block and not yet reached by the field being made.
 function unreached_open(lv, distance, x, y) {
-  if (x < 0 || y < 0 || x >= lv.grid.width || y >= lv.grid.height) return 0;
+  if (!grid_holds(lv.grid, x, y)) return 0;
   return distance[y * lv.grid.width + x] < 0 && lv.blocked[lv.grid.tiles[y * lv.grid.width + x]] === 0 ? 1 : 0;
 }
 
 // ---------- the sites a Loika may choose from ----------
 function can_stand_site(lv, reached, x, y) {
-  if (x < 0 || y < 0 || x >= lv.grid.width || y >= lv.grid.height) return 0;
+  if (!grid_holds(lv.grid, x, y)) return 0;
   return reached[y * lv.grid.width + x] && !level_solid(lv, x, y) ? 1 : 0;
 }
 
@@ -324,7 +320,7 @@ function near_reached(lv, distance, x, y) {
   for (let k = 0; k < 5; k++) {
     const nx = x + NEAR_DX[k];
     const ny = y + NEAR_DY[k];
-    if (nx >= 0 && ny >= 0 && nx < width && ny < lv.grid.height && distance[ny * width + nx] >= 0) return 1;
+    if (grid_holds(lv.grid, nx, ny) && distance[ny * width + nx] >= 0) return 1;
   }
   return 0;
 }

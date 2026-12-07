@@ -5,7 +5,9 @@
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { UNDER_POD, UNDER_MAT, UNDER_FIND, MAT_S, MAT_D, CAP } from '../data/hold.mjs';
 import { EV_PUSHED, EV_TOOK_LEFT, MSG_SLAB_BUDGE, MSG_PUSH_POD, MSG_PUSH_MAT, MSG_PUSH_FIND, MSG_FULL } from '../data/codes.mjs';
-import { game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_emit, game_here } from '../state/game.mjs';
+import {
+  game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_emit, game_here, game_press_start,
+} from '../state/game.mjs';
 import { slab_move, slab_set_left } from '../state/hold.mjs';
 import { hold_mat_add } from './hold.mjs';
 import { pods_put_slab } from './pods.mjs';
@@ -55,9 +57,7 @@ function slabs_reveal(game, lv, slot) {
 // "The slab won't budge that way"). Returns 1 when it moved, which is when the act costs light.
 export function slabs_push(game, lv, slot) {
   const pl = game_here(game);
-  game_events_clear(game);
-  game_msg_clear(game);
-  game_count_press(game);
+  game_press_start(game);
   const tx = slabs_x(game, lv, slot) + DIR_DX[game.facing];
   const ty = slabs_y(game, lv, slot) + DIR_DY[game.facing];
   if (slabs_can_go(game, lv, tx, ty) === 0) {

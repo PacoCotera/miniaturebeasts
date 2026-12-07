@@ -97,7 +97,7 @@ function cell_in_reach(realm, cell) {
 export function stones_fit_range(game, world, cell, out) {
   const stones = world.stones;
   for (let k = 0; k < 4; k++) KIND[k] = stones.sides[cell * 4 + k];
-  const fit = stones_fit_of(stones, cell, fit_sides_of(world.realm, cell, KIND, game.start_cell, game.range));
+  const fit = stones_fit_of(stones, cell, fit_sides_of(cell, KIND, game.start_cell, game.range));
   out.from = stones_first(stones, cell, fit);
   out.to = stones_end(stones, cell, fit);
 }

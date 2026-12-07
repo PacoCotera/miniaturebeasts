@@ -31,7 +31,7 @@ function side_kind(game, world, to) {
 // stands in has been walked), out.ahead_cell (the cell he faces, or -1) and the signs of his own cell and the one he faces, as the map's
 // sign book gives them (state/map-signs.mjs), so a word and a mark cannot disagree.
 export function map_ahead_fill(out, game, world) {
-  const to = realm_neighbour(world.realm, game.cell, game.facing);
+  const to = realm_neighbour(game.cell, game.facing);
   const book = known_signs(game);
   out.walked = game.slot >= 0 ? game_place(game, game.slot).walked : 0;
   out.here_signs = book[game.cell] & SIGN_NAMED;

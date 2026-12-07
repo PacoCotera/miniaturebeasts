@@ -146,6 +146,9 @@ export const ST_WORDS = [
 // 1 for the states that show a tell or play a habit: a hold ends when the set of creatures in them changes (the reference's TELLING:
 // shake, glow, full, curl and hab).
 export const ST_TELLS = Uint8Array.from([0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 1, 1]);
+// 1 for the states of a creature with nothing on its mind (idle, watch and seek): a threat makes one alert, and only one of them is
+// drawn to a calm Loika's haunt or walks to her.
+export const ST_QUIET = Uint8Array.from([1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]);
 
 // How a creature meets him (the reference's creatureTick), in whole hundredths of a creature's bold and in tiles and actions.
 export const BOLD_CURIOUS = 55;       // above it a creature is curious: creeping does not alarm it, and it comes for fruit and a Call

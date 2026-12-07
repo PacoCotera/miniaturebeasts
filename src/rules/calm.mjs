@@ -7,10 +7,11 @@
 // Writes only through state/ (game_cr_visit, game_cr_visit_end, game_cr_visitor_clear, game_cr_add, game_cr_face, night_calm_*); the
 // visitor's step is rules/cr-step.mjs's, which writes through state/ too.
 import {
-  SLOT_BED, SLOT_N, NO_SITE, NO_VISITOR, BOLD_CURIOUS, TILE_KEY, ST_IDLE, ST_WATCH, ST_SEEK, ST_ALERT, ST_FLEE, ST_DIVE, ST_HIDDEN,
+  SLOT_BED, SLOT_N, NO_SITE, NO_VISITOR, BOLD_CURIOUS, TILE_KEY, ST_QUIET, ST_ALERT, ST_FLEE, ST_DIVE, ST_HIDDEN,
 } from '../data/creatures.mjs';
 import { DAY_PART_N, PART_FROM, PART_LEN, PART_NIGHT } from '../data/day.mjs';
-import { MAP_W, MAP_H } from '../data/expedition.mjs';
+import { DIR_COUNT } from '../data/walk.mjs';
+import { realm_neighbour } from '../state/realm.mjs';
 import {
   HAB_NONE, HAB_CALM, CALM_OPENS, CALM_SHUTS, CALM_SPAN, CALM_ARRIVE, CALM_PART_MIN, CALM_STAY, CALM_CAME, CALM_FAR,
   CALM_TURN_BEAT, CALM_COME_BEAT, CALM_COME_APART,
@@ -29,7 +30,7 @@ import { dice_draw_isii, dice_pick_index } from './dice.mjs';
 import { doings_new, haunts_slot, haunts_is_wary } from './haunts.mjs';
 import { creature_of } from './night.mjs';
 import { stand_haunt_free } from './stand.mjs';
-import { DX, DY, cr_step_toward } from './cr-step.mjs';
+import { cr_step_toward } from './cr-step.mjs';
 
 const DOINGS = doings_new();
 const WINDOW = { from: 0, to: 0 };
@@ -83,7 +84,7 @@ function is_free(place, i) {
   const state = place.cr_st[i];
   if (place.cr_hide[i] !== 0 || place.cr_visit_id[i] !== NO_VISITOR || place.cr_visitor[i] !== NO_VISITOR) return 0;
   if (place.cr_hab[i] !== HAB_NONE || place.cr_ease[i] >= 2) return 0;
-  return state === ST_IDLE || state === ST_SEEK || state === ST_WATCH ? 1 : 0;
+  return ST_QUIET[state];
 }
 
 // The wary creature of the place nearest her that is free: FOUND.best is its place in the list (-1 for none) and FOUND.any is 1 when there
@@ -150,11 +151,10 @@ function roster_wary_in(roster, cell) {
 // The first wary creature of the realm's list that stands in a cell next to this one, the cells tried up, down, left, right: its
 // place in the list, or -1.
 function neighbour_wary(roster, cell) {
-  for (let dir = 0; dir < 4; dir++) {
-    const x = (cell % MAP_W) + DX[dir];
-    const y = ((cell / MAP_W) | 0) + DY[dir];
-    if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) continue;
-    const at = roster_wary_in(roster, y * MAP_W + x);
+  for (let dir = 0; dir < DIR_COUNT; dir++) {
+    const beside = realm_neighbour(cell, dir);
+    if (beside < 0) continue;
+    const at = roster_wary_in(roster, beside);
     if (at >= 0) return at;
   }
   return -1;
@@ -236,7 +236,7 @@ export function calm_due(game, her) {
   const visitor = visitor_of(game, her);
   if (game.night.calmed[place.cr_id[her]] !== 0 || visitor < 0 || place.cr_hide[visitor] !== 0) return 0;
   const state = place.cr_st[visitor];
-  if (state !== ST_IDLE && state !== ST_SEEK && state !== ST_WATCH) return 0;
+  if (ST_QUIET[state] === 0) return 0;
   return cheb(place.cr_x[visitor], place.cr_y[visitor], place.cr_x[her], place.cr_y[her]) <= CALM_CAME ? 1 : 0;
 }
 

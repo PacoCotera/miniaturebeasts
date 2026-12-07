@@ -3,15 +3,13 @@
 // number and the level's writer puts the fit that number picks in force (state/level.mjs level_fit_put). A fit changes only when he enters
 // the place (rules/expedition.mjs), at load for every place the game holds (rules/resume.mjs) and when a place is added during an
 // expedition (main-land.mjs); lines_apply is worked out after each.
-import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
 import { FIT_N, FIT_S, FIT_W, FIT_E } from '../data/fit.mjs';
 import { realm_neighbour, realm_cheb } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
 import { level_fit_of, level_fit_put } from '../state/level.mjs';
 import { dock_on_exp } from './dock.mjs';
 
-const SIDE_DIR = [DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT];   // the manifest's side order N, S, W, E
-const SIDE_BIT = [FIT_N, FIT_S, FIT_W, FIT_E];
+const SIDE_BIT = [FIT_N, FIT_S, FIT_W, FIT_E];   // the manifest's side order N, S, W, E: the walk's directions up, down, left, right
 
 // The set of shut sides of the cell `cell` as a four-bit number (N 1, S 2, W 4, E 8). A side is shut when the manifest's `sides` calls
 // it anything but open, or when the cell across lies past the Probe's range of this expedition (the reference's crossReason with `base`
@@ -20,15 +18,15 @@ const SIDE_BIT = [FIT_N, FIT_S, FIT_W, FIT_E];
 export function fit_shut_sides(game, world, cell) {
   if (dock_on_exp(game) === 0 || world_slot(world, cell) < 0) return 0;
   const lv = world.lv[cell];
-  return fit_sides_of(world.realm, cell, lv.cw ? lv.cw.sides : null, game.start_cell, game.range);
+  return fit_sides_of(cell, lv.cw ? lv.cw.sides : null, game.start_cell, game.range);
 }
 
 // The same from the manifest's kinds of the four sides (`kinds` null: all open) for a cell of an expedition that starts at `start` with
 // `range`; the stones' warm choice asks it of places the game does not hold.
-export function fit_sides_of(realm, cell, kinds, start, range) {
+export function fit_sides_of(cell, kinds, start, range) {
   let sides = 0;
   for (let k = 0; k < 4; k++) {
-    const across = realm_neighbour(realm, cell, SIDE_DIR[k]);
+    const across = realm_neighbour(cell, k);
     const kind = kinds ? kinds[k] : 0;
     if (kind !== 0 || across < 0 || realm_cheb(across, start) > range) sides |= SIDE_BIT[k];
   }

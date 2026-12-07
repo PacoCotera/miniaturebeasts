@@ -4,6 +4,7 @@
 // place `slot` of the level's list (lv.feat_kind[slot] === FEAT_STONE); what the place keeps of it is g.place[...].piece (state/pieces.mjs:
 // ch, wt, ws, wseen, and the warm list), what it was made as is lv.feat_ch[slot]. Writers: state/pieces.mjs only. The warm
 // choice of a set-out is rules/stones-warm.mjs.
+import { cheb } from './cheb.mjs';
 import {
   CHECK_NONE, CHECK_TAKE_CHARGE, CHECK_PRESS_STONE, CHECK_PRESS_TREE, EV_TOOK_CHARGE, EV_PRESSED,
   MSG_TOOK_CHARGE, MSG_REFUSE_CHARGE, MSG_STONE_KEEPS, MSG_PRESS_NO_ROOM, MSG_PRESS_LOST, MSG_TOOK_ESSENCE,
@@ -156,7 +157,7 @@ export function stones_act(game, lv) {
     if (lv.feat_kind[feature] !== FEAT_STONE || piece.wseen[feature] === game.trip.turn) continue;
     const x = lv.feat_x[feature];
     const y = lv.feat_y[feature];
-    if (Math.max(Math.abs(x - game.x), Math.abs(y - game.y)) > 3 || !seen_is_seen(game, lv, x, y)) continue;
+    if (cheb(x, y, game.x, game.y) > 3 || !seen_is_seen(game, lv, x, y)) continue;
     const turn = game.trip.turn;
     if (stone_charge(lv, piece, feature) <= 0 && stone_warm(lv, piece, { slot: feature, id: lv.feat_id[feature], cave: 0 }, turn)) {
       piece_set_wseen(piece, feature, turn);

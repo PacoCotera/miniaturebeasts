@@ -12,9 +12,9 @@ import { PHASE_SEALED } from '../data/end.mjs';
 import { COST_MAP_STEP, PART_NIGHT } from '../data/day.mjs';
 import { night_fall_elsewhere } from './night.mjs';
 import {
-  game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_set_why, game_set_msg, game_emit, game_set_phase,
-  game_set_cell, game_set_out, game_set_cursor, game_set_pos, game_map_been, game_set_entered, game_set_last_dir, game_count_crossing,
-  game_calls_clear, game_set_exp_in, game_exp_in_clear, game_rain_on_clear, game_turn_clear, game_acts_clear, game_trod_clear,
+  game_events_clear, game_msg_clear, game_set_facing, game_set_why, game_set_msg, game_emit, game_set_phase, game_set_cell, game_set_out,
+  game_set_cursor, game_set_pos, game_map_been, game_set_entered, game_set_last_dir, game_count_crossing, game_calls_clear, game_set_exp_in,
+  game_exp_in_clear, game_rain_on_clear, game_turn_clear, game_acts_clear, game_trod_clear, game_press_start,
 } from '../state/game.mjs';
 import { sweep_read } from './sweep.mjs';
 import { target_arrive, target_clear } from './target.mjs';
@@ -181,7 +181,7 @@ function cross_verdict(game, world, dir) {
   verdict.why = 0;
   verdict.land = -1;
   verdict.slot = -1;
-  verdict.to = realm_neighbour(realm, game.cell, dir);
+  verdict.to = realm_neighbour(game.cell, dir);
   if (verdict.to < 0 || !realm.pass[verdict.to] || realm.island[verdict.to] || realm.water[verdict.to]) { verdict.why = MSG_SHORE; return; }
   if (!map_in_range(game, verdict.to)) { verdict.why = MSG_RANGE; return; }
   verdict.slot = world_slot(world, verdict.to);
@@ -202,9 +202,7 @@ export function expedition_edge_crosses(game, world) {
 
 // A step off the edge: the press of a direction that walk_check calls the place's edge. It crosses into the next place, or says why not.
 function cross_edge(game, world, dir) {
-  game_events_clear(game);
-  game_msg_clear(game);
-  game_count_press(game);
+  game_press_start(game);
   game_set_facing(game, dir);
   game_set_why(game, WHY_EDGE);
   cross_verdict(game, world, dir);
@@ -285,17 +283,13 @@ export function expedition_press(game, world, action) {
 // A press on the reach view that is not a step: a Call a dark Probe refuses, or the check button going into the place.
 function map_other(game, world, action) {
   if (dark_refuses(game, action, -1) !== 0) { dark_refuse(game, 1); return; }
-  game_events_clear(game);
-  game_msg_clear(game);
-  game_count_press(game);
+  game_press_start(game);
   if (action === ACT_CONFIRM) go_in(game, world);
 }
 
 function screen_press(game, world, action) {
   if (game.phase === PHASE_START) {
-    game_events_clear(game);
-    game_msg_clear(game);
-    game_count_press(game);
+    game_press_start(game);
     if (action === ACT_CONFIRM) set_out(game, world);
     else if (walk_dir_of(action) >= 0) map_cursor_move(game, world.realm, walk_dir_of(action));
     return;

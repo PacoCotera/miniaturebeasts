@@ -13,6 +13,7 @@ import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { night_fed_of } from '../state/night.mjs';
+import { grid_holds } from '../state/grid.mjs';
 import { level_walks } from '../state/level.mjs';
 import { ease_env_fill, ease_heard, ease_part, ease_stay_left, ease_ear_new, ease_ear_of } from './ease.mjs';
 import { habit_asleep, habit_want } from './habit.mjs';
@@ -68,7 +69,7 @@ function step_tile(game, lv, out) {
   const y = game.y + DIR_DY[game.facing];
   out.x = game.x;
   out.y = game.y;
-  if (x < 0 || y < 0 || x >= lv.grid.width || y >= lv.grid.height || level_walks(lv, y * lv.grid.width + x) === 0) return;
+  if (!grid_holds(lv.grid, x, y) || level_walks(lv, y * lv.grid.width + x) === 0) return;
   front_at(game, lv, x, y, front);
   if (front.kind === FRONT_NONE) { out.x = x; out.y = y; }
 }

@@ -2,6 +2,7 @@
 // function of the realm seed, a place's site list and the ids given; nothing is stored here and nothing is drawn. A site list is plain
 // arrays: { n, k, x, y, hollow, id } (rules/sites.mjs makes it); a Loika's haunts are four places in it (NO_SITE for none). The order of
 // every list and every draw is the reference's, so the same seed and id give her the same haunts.
+import { cheb } from './cheb.mjs';
 import {
   SITE_MAX, SITE_REED, SITE_SHORE, SITE_SWEEP, SITE_GROVE, SITE_OUTCROP, SITE_LAND,
   SLOT_WATER, SLOT_GRASS, SLOT_THIRD, SLOT_BED, SLOT_N, SLOT_TAG, NO_SITE, HAUNT_GAP,
@@ -102,7 +103,7 @@ function set_new(max) {
 const NO_SITES = set_new(0);
 
 function gap_of(sites, first, second) {
-  return Math.max(Math.abs(sites.x[first] - sites.x[second]), Math.abs(sites.y[first] - sites.y[second]));
+  return cheb(sites.x[first], sites.y[first], sites.x[second], sites.y[second]);
 }
 
 // Is the site at least HAUNT_GAP from each of the set (NO_SITE entries are none)?

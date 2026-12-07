@@ -7,9 +7,7 @@ import {
   CHECK_DIG_POD, CHECK_OFFER, CHECK_OFFER_HOLD, CHECK_KEEP, CHECK_KEEP_TO, CHECK_BRING_FRUIT,
   CHECK_TAKE_HER,CHECK_READ_PRINTS, MSG_TOOK_FRUIT,
 } from '../data/codes.mjs';
-import {
-  game_events_clear, game_msg_clear, game_count_press, game_set_bare, game_set_carry, game_set_msg, game_emit, game_here,
-} from '../state/game.mjs';
+import { game_set_bare, game_set_carry, game_set_msg, game_emit, game_here, game_press_start } from '../state/game.mjs';
 import { COST_TAKE, COST_WAIT } from '../data/day.mjs';
 import { UNDER_MAT } from '../data/hold.mjs';
 import { level_feat_at } from '../state/level.mjs';
@@ -113,9 +111,7 @@ function finds_confirm_hold(game, lv, action) {
 // A fruit taken from the bush in front: the one act that opens a press of its own and pays its light itself.
 function finds_pick_bush(game, lv) {
   const slot = finds_front(game, lv);
-  game_events_clear(game);
-  game_msg_clear(game);
-  game_count_press(game);
+  game_press_start(game);
   game_set_bare(game, game.slot, slot, 1);
   game_set_carry(game, 1);
   game_set_msg(game, MSG_TOOK_FRUIT, 0, 0);

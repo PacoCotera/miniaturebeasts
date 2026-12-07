@@ -2,22 +2,14 @@
 // which it asks what a place is. The places are those of the realm's grid, crossed one side at a time, and only where the reach view's
 // own step would cross: a place within the Probe's reach, held by the game, over a side that opens (state/edge.mjs); where no such way
 // is known the answer is none. Nothing is spent and nothing is written but the caller's own list. Whole numbers only.
-import { MAP_W, MAP_H, MAP_CELLS } from '../data/expedition.mjs';
+import { MAP_CELLS } from '../data/expedition.mjs';
+import { DIR_COUNT } from '../data/walk.mjs';
 import { known_place_seen } from './map-known.mjs';
 import { edge_side_open } from './edge.mjs';
-import { realm_cheb } from './realm.mjs';
+import { realm_cheb, realm_neighbour } from './realm.mjs';
 
-const STEP_DX = [0, 0, -1, 1];   // the four places next door: north, south, west, east
-const STEP_DY = [-1, 1, 0, 0];
 const back = new Int16Array(MAP_CELLS);    // the place each place was first reached from; -1 where it was not reached
 const queue = new Int16Array(MAP_CELLS);
-
-// The place beyond side `side` (0 to 3: north, south, west, east) of the place at `cell`, -1 where the land ends.
-export function map_beyond(cell, side) {
-  const x = (cell % MAP_W) + STEP_DX[side];
-  const y = ((cell / MAP_W) | 0) + STEP_DY[side];
-  return x < 0 || y < 0 || x >= MAP_W || y >= MAP_H ? -1 : y * MAP_W + x;
-}
 
 // Can he cross from the place at `cell` to the one beyond its side `side` (`next`, on the land) as the reach view's step does: the place
 // within the Probe's reach, held by the game, and the side between the two places open (a cliff or water along it is not a way)? The
@@ -40,8 +32,8 @@ function search(game, from, to) {
   queue[tail++] = from;
   while (head < tail && back[to] < 0) {
     const cell = queue[head++];
-    for (let side = 0; side < STEP_DX.length; side++) {
-      const next = map_beyond(cell, side);
+    for (let side = 0; side < DIR_COUNT; side++) {
+      const next = realm_neighbour(cell, side);
       if (next < 0 || back[next] >= 0) continue;
       if (next !== to && known_place_seen(game, next) === 0) continue;
       if (!crossing_open(game, cell, side, next)) continue;

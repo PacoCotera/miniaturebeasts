@@ -253,6 +253,13 @@ export function game_events_clear(game) {
   game.ev_kind.fill(EV_NONE);
 }
 
+// A counted press starts: what the last one said goes (its events, then its message) and the press is counted.
+export function game_press_start(game) {
+  game_events_clear(game);
+  game_msg_clear(game);
+  game_count_press(game);
+}
+
 // A full queue drops the new event: one press makes at most four.
 export function game_emit(game, kind, first, second) {
   if (game.ev_count >= EVENT_MAX) return;

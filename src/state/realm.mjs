@@ -3,12 +3,17 @@
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 
-// The cell one step from `cell` toward dir, or -1 past the realm's edge. The reference's stepCell.
-export function realm_neighbour(realm, cell, dir) {
-  const x = (cell % MAP_W) + DIR_DX[dir];
-  const y = ((cell / MAP_W) | 0) + DIR_DY[dir];
-  if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return -1;
-  return y * MAP_W + x;
+// The cell `dx` columns and `dy` rows from `cell`, or -1 off the map. The one place that says where the map ends.
+export function realm_cell_by(cell, dx, dy) {
+  const x = (cell % MAP_W) + dx;
+  const y = ((cell / MAP_W) | 0) + dy;
+  return x < 0 || y < 0 || x >= MAP_W || y >= MAP_H ? -1 : y * MAP_W + x;
+}
+
+// The cell one step from `cell` toward `dir` (DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT: a place's sides north, south, west and east are
+// numbered the same), or -1 past the realm's edge. The reference's stepCell.
+export function realm_neighbour(cell, dir) {
+  return realm_cell_by(cell, DIR_DX[dir], DIR_DY[dir]);
 }
 
 // Is `cell` on the realm's border ring (the reference's G.coast, a ring of wide water)? A cell off the map counts as the coast.

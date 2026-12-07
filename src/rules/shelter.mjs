@@ -13,10 +13,12 @@ import { MAP_W } from '../data/expedition.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { SP_FLAGS, SPF_ROUTINE, SP_WET, WET_CURLS, WET_AIRS } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
+import { grid_holds } from '../state/grid.mjs';
 import { level_sheltered } from '../state/level.mjs';
 import { weather_rain } from '../state/weather.mjs';
 import { game_cr_state, game_cr_slide, game_cr_wet, game_cr_curl } from '../state/creature-turn.mjs';
-import { DX, DY, cr_can_stand, cr_step_random } from './cr-step.mjs';
+import { DIR_DX, DIR_DY } from '../data/walk.mjs';
+import { cr_can_stand, cr_step_random } from './cr-step.mjs';
 import { sites_shelter_field } from './sites.mjs';
 import { moment_shed_allowed, moment_shed } from './moment.mjs';
 
@@ -34,7 +36,7 @@ function is_sheltered(level, place, i) {
 
 // The walking distance to shelter from (x, y) in the field, FAR when the tile is outside the place or none can be walked to from it.
 function shelter_distance(level, distance, x, y) {
-  if (x < 0 || y < 0 || x >= level.grid.width || y >= level.grid.height) return FAR;
+  if (!grid_holds(level.grid, x, y)) return FAR;
   const value = distance[y * level.grid.width + x];
   return value < 0 ? FAR : value;
 }
@@ -46,8 +48,8 @@ function nearer_shelter(game, level, i, distance) {
   let best_dist = shelter_distance(level, distance, place.cr_x[i], place.cr_y[i]);
   let best = -1;
   for (let k = 0; k < 4; k++) {
-    const x = place.cr_x[i] + DX[k];
-    const y = place.cr_y[i] + DY[k];
+    const x = place.cr_x[i] + DIR_DX[k];
+    const y = place.cr_y[i] + DIR_DY[k];
     if (shelter_distance(level, distance, x, y) < best_dist && cr_can_stand(game, level, i, x, y)) {
       best_dist = shelter_distance(level, distance, x, y);
       best = k;
@@ -62,7 +64,7 @@ function step_to_shelter(game, level, i) {
   sites_shelter_field(level, level.cw.scratch);
   const dir = nearer_shelter(game, level, i, level.cw.scratch);
   if (dir < 0) cr_step_random(game, level, i);
-  else game_cr_slide(game, i, place.cr_x[i] + DX[dir], place.cr_y[i] + DY[dir], DX[dir]);
+  else game_cr_slide(game, i, place.cr_x[i] + DIR_DX[dir], place.cr_y[i] + DIR_DY[dir], DIR_DX[dir]);
 }
 
 // A creature that runs for shelter: a step, and under cover it huddles.

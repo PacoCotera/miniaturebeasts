@@ -13,9 +13,8 @@ import {
 import { MAP_W } from '../data/expedition.mjs';
 import { FRUIT_PLACE_MAX } from '../data/hold.mjs';
 import { DIR_DX, DIR_DY, T_DEEP, T_WADE, T_SCREE, T_BANK, T_TRUNK } from '../data/walk.mjs';
-import {
-  game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_here, game_set_msg,
-} from '../state/game.mjs';
+import { game_set_facing, game_here, game_set_msg, game_press_start } from '../state/game.mjs';
+import { grid_holds } from '../state/grid.mjs';
 import { level_kind, level_walks, level_piece_at } from '../state/level.mjs';
 import { seen_is_seen, seen_next_door } from './seen.mjs';
 import { wait_light } from './wait.mjs';
@@ -125,7 +124,7 @@ function target_next(game, world, lv) {
 // (not built here: the check button says nothing there, as before).
 function front_plain(game, lv, x, y) {
   const grid = lv.grid;
-  if (x < 0 || y < 0 || x >= grid.width || y >= grid.height) return seen_next_door(game, lv, x, y);
+  if (!grid_holds(grid, x, y)) return seen_next_door(game, lv, x, y);
   if (level_piece_at(lv, x, y, 0) >= 0) return 0;   // a stone, a cup or the cave's piece (marks: 0 leaves a strike mark out, see above)
   const kind = grid.tiles[y * grid.width + x];
   return kind === T_DEEP || kind === T_WADE || kind === T_SCREE || kind === T_BANK ? 0 : 1;
@@ -135,7 +134,7 @@ function front_plain(game, lv, x, y) {
 // in the rewrite (left out, docs/differences.md), so each says what it lacks.
 function soft_check(lv, fx, fy) {
   const grid = lv.grid;
-  if (fx < 0 || fy < 0 || fx >= grid.width || fy >= grid.height) return CHECK_NONE;
+  if (!grid_holds(grid, fx, fy)) return CHECK_NONE;
   const kind = level_kind(lv, fy * grid.width + fx);
   if (kind === T_WADE || kind === T_SCREE) return CHECK_NEEDS_RAMBLER;
   return kind === T_BANK ? CHECK_NEEDS_DIGGER : CHECK_NONE;
@@ -146,7 +145,7 @@ function soft_check(lv, fx, fy) {
 // tree trunk (the reference's "Press fruit on the stone / tree") and deep water stay CHECK_NONE: those words are other steps'.
 function fruit_check(game, lv, fx, fy) {
   const grid = lv.grid;
-  if (fx < 0 || fy < 0 || fx >= grid.width || fy >= grid.height) return CHECK_NONE;
+  if (!grid_holds(grid, fx, fy)) return CHECK_NONE;
   const i = fy * grid.width + fx;
   // fruit on a stone or a tree: the stones' words (rules/stones.mjs), nothing until they are filled
   const press = stones_press_check(lv, fx, fy);
@@ -203,17 +202,13 @@ export function idle_way(check) {
 
 // Keep still: one wait (rules/wait.mjs).
 function idle_still(game, lv, places) {
-  game_events_clear(game);
-  game_msg_clear(game);
-  game_count_press(game);
+  game_press_start(game);
   wait_light(game, lv, places);
 }
 
 // Turning to face a thing: only his facing changes; no light is spent, and the box is cleared as after any act.
 function idle_face(game) {
-  game_events_clear(game);
-  game_msg_clear(game);
-  game_count_press(game);
+  game_press_start(game);
   game_set_facing(game, idle_face_of(game.x, game.y, target.x, target.y));
 }
 
@@ -235,17 +230,13 @@ export function idle_confirm(game, lv, action, places = null) {
 
 // The dimmed press: the line says what the fruit wants, nothing is spent and the fruit stays in the hand.
 function idle_press_bump(game) {
-  game_events_clear(game);
-  game_msg_clear(game);
-  game_count_press(game);
+  game_press_start(game);
   game_set_msg(game, MSG_PRESS_BUMP, 0, 0);
 }
 
 // The check button on mud, scree or a bank says why the step is refused (the reference's softBump); no light is spent.
 function idle_soft_say(game, lv) {
   const kind = level_kind(lv, (game.y + DIR_DY[game.facing]) * lv.grid.width + game.x + DIR_DX[game.facing]);
-  game_events_clear(game);
-  game_msg_clear(game);
-  game_count_press(game);
+  game_press_start(game);
   game_set_msg(game, kind === T_WADE ? MSG_BLOCK_WADE : kind === T_SCREE ? MSG_BLOCK_SCREE : MSG_BLOCK_BANK, 0, 0);
 }
