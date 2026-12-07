@@ -46,7 +46,6 @@ static int g_sopa = 255;   /* the opacity of the next sprite node (prim_sprite_o
 static char g_trole[24], g_tground[16];   /* the role and ground of the next text node (prim_text_role), cleared when it is sent */
 static char g_ops[OPS_CAP];   /* the ops of a composed picture, JSON: their own buffer, 128 KiB (the splice's wires and ticks are thousands of ops, a text run at most 1 KiB) */
 typedef struct { int w, h, layer, ring; uint32_t src_key; uint8_t *px; lv_image_dsc_t dsc; lv_image_dsc_t view[NINE_PARTS]; uint32_t view_key; int ink[4], ink_ok, solid[4], solid_ok; uint32_t gen; } asset_t;   /* ink: the box of the pixels with alpha above 0, solid: the solid-ink box (prim_asset_solid_box), for the log; ink_ok and solid_ok 0 once the pixels may have been written, and gen a new number then (a window's box is kept by its node against it) */
-#define SNAP_SLOT (MAX_ASSET + MAX_SRC)   /* the one face-owned picture a snapshot fills (prim_snapshot), after the sources */
 static asset_t g_a[MAX_ASSET + MAX_SRC + 1];
 static uint32_t g_gen;   /* the last gen given a picture whose pixels may have changed */
 static void touched(asset_t *s) { s->ink_ok = 0; s->solid_ok = 0; s->gen = ++g_gen; }   /* the pixels may have been written: the log's boxes are taken again */
@@ -335,27 +334,8 @@ int prim_source(const char *ops, int w, int h) {
   if (prim_compose(s->px, w, h, ops) < 0) { free(s->px); s->px = NULL; return -1; }
   s->w = w; s->h = h; s->src_key = key; s->ring = g_ringdrawn; s->view_key = 0; dsc_of(&s->dsc, s->px, w, h, w * 4); return free_slot;
 }
-/* The framebuffer rect (x, y, w, h) as the screen's objects draw it now, copied into the face's one snapshot picture (lv_snapshot): the Incubate panel's right window shows Create as it stood when it was left. Returns the picture's handle, or -1 (a rect outside the screen, no memory). A later call replaces the picture; prim_snapshot_free releases it. */
-static char g_snap_js[65536]; static int g_snap_len = -1, g_snap_from[4];   /* the snapshot's source nodes (the log's entries, cut to its rect) as they were when it was taken, and that rect; -1: none */
 static node_t *find_node(uint32_t id);
 static int node_json(char *buf, int cap, int *pn, node_t *nd, const int *cut, int first);
-static void snap_record(int x, int y, int w, int h) {   /* the screen's nodes now, cut to the snapshot's rect, for the log (log.snapshot): log only, no pixel */
-  int n = 0, first = 1, cut[4] = { x, y, w, h }; g_snap_len = -1; lv_obj_update_layout(lv_screen_active());
-  for (int k = 0; k < g_nseq; k++) { node_t *nd = find_node(g_seq[k]); if (!nd || !nd->seen) continue; int r = node_json(g_snap_js, (int)sizeof g_snap_js, &n, nd, cut, first); if (r < 0) return; if (r) first = 0; }
-  g_snap_len = n; memcpy(g_snap_from, cut, sizeof cut);
-}
-int prim_snapshot(int x, int y, int w, int h) {
-  if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > 1024 || y + h > 600) return -1;
-  lv_draw_buf_t *b = lv_snapshot_take(lv_screen_active(), LV_COLOR_FORMAT_ARGB8888); if (!b) return -1;
-  asset_t *s = &g_a[SNAP_SLOT]; free(s->px); s->px = (uint8_t *)calloc((size_t)w * h, 4); touched(s);
-  if (!s->px) { lv_draw_buf_destroy(b); return -1; }
-  const uint8_t *src = (const uint8_t *)b->data; const uint32_t stride = b->header.stride;
-  for (int yy = 0; yy < h; yy++) memcpy(s->px + (size_t)yy * w * 4, src + (size_t)(y + yy) * stride + (size_t)x * 4, (size_t)w * 4);
-  lv_draw_buf_destroy(b);
-  s->w = w; s->h = h; s->layer = LAYER_PAINTED; s->view_key = 0; dsc_of(&s->dsc, s->px, w, h, w * 4); snap_record(x, y, w, h); return SNAP_SLOT;
-}
-void prim_snapshot_free(void) { asset_t *s = &g_a[SNAP_SLOT]; free(s->px); memset(s, 0, sizeof *s); g_snap_len = -1; }
-int prim_snapshot_handle(void) { return g_a[SNAP_SLOT].px ? SNAP_SLOT : -1; }
 uint8_t *prim_asset_ptr(int handle) { if (handle < 0 || handle >= MAX_ASSET) return NULL; touched(&g_a[handle]); return g_a[handle].px; }   /* the caller may write the pixels: the log's ink and solid boxes are taken again */
 /* the nine parts of a picture as views into its own pixels (no copy): the corners at the insets l, t, r, b, and the edges and the middle as one tile each (the first `tile` px
    of the strip, or all of it when tile is 0), repeated by the objects over the target */
@@ -590,8 +570,8 @@ static void cut_box(int b[4], int x0, int y0, int x1, int y1) {
   if (b[2] > 0 && b[3] > 0 && kx > jx && ky > jy) { b[0] = jx; b[1] = jy; b[2] = kx - jx; b[3] = ky - jy; } else { b[2] = 0; b[3] = 0; }
 }
 /* One node's entry of the log's node list: [id, kind, layer, region, x, y, w, h, flags, ink x, y, w, h, run, solid x, y, w, h]. The box on the screen (a clip's child cut to its clip; `cut`, when not NULL,
-   cuts it further to that rect x, y, w, h: the snapshot's source rect). Flags: 1 a ring (a composed ring op, or a nine-slice or sprite of a ring source), 2 inside a clip, 4 a hold mark (prim_hold: not a ring),
-   8 a window of a larger picture (a sprite with a source origin), 16 that window cuts solid ink (a pixel of alpha >= 128 on the source row or column just outside it), 32 composed content (the face's snapshot).
+   cuts it further to that rect x, y, w, h). Flags: 1 a ring (a composed ring op, or a nine-slice or sprite of a ring source), 2 inside a clip, 4 a hold mark (prim_hold: not a ring),
+   8 a window of a larger picture (a sprite with a source origin), 16 that window cuts solid ink (a pixel of alpha >= 128 on the source row or column just outside it).
    Then the run (prim_run). The ink is a picture's (a sprite shown whole) box of pixels with alpha above 0 on the screen, else the box. The solid box (C9): a sprite's solid ink (prim_asset_solid_box, or a
    window's own rows and columns), a text's advance x cap top to baseline, any other node's box. 1 when written, 0 when the node shows nothing (there), -1 when buf is full. */
 static int node_json(char *buf, int cap, int *pn, node_t *nd, const int *cut, int first) {
@@ -625,7 +605,6 @@ static int node_json(char *buf, int cap, int *pn, node_t *nd, const int *cut, in
   } else if (nd->kind == FN_TEXT) {   /* the advance (the label's width) by the cap top to the baseline */
     const lv_font_t *f = font_of(nd->a); solid[0] = nd->x + ox; solid[1] = nd->y + oy - nd->b + (f ? f->line_height - f->base_line : 0); solid[2] = aw; solid[3] = nd->b; cut_box(solid, ax, ay, ex, ey);
   }
-  if (pic && nd->a == SNAP_SLOT) flags |= 32;
   if (cut) cut_box(ink, ax, ay, ex, ey);
 #define NPUT(...) do { int w_ = snprintf(buf + n, (size_t)(cap - n), __VA_ARGS__); if (w_ < 0 || n + w_ >= cap) return -1; n += w_; } while (0)
   NPUT("%s[%u,%d,%d,", first ? "" : ",", (unsigned)nd->id, nd->kind, nd->layer); if (!jstr(buf, cap, &n, g_reg[nd->region])) return -1;
@@ -664,20 +643,14 @@ int prim_log_json(char *buf, int cap) {
       PUT(",\"role\":"); STR(nd->role); PUT(",\"ground\":"); STR(nd->ground); PUT(",\"run\":%u", (unsigned)nd->run); PUT(",\"x\":%d,\"w\":%d,\"cap\":%d,\"base\":%d", nd->x + ox, (int)lv_obj_get_width(nd->obj), top, top + nd->b); }
     PUT("}"); first = 0;
   }
-  /* every node shown with a size, in draw order, for the clearance and layout checks (node_json): the face's own nodes, then the snapshot's source nodes when a node shows the snapshot */
+  /* every node shown with a size, in draw order, for the clearance and layout checks (node_json): the face's own nodes */
   PUT("],\"nodes\":[");
-  first = 1; node_t *snap = NULL;
+  first = 1;
   for (int k = 0; k < g_nseq; k++) {
     node_t *nd = find_node(g_seq[k]); if (!nd || !nd->seen) continue;
     int r = node_json(buf, cap, &n, nd, NULL, first); if (r < 0) return -1; if (r) first = 0;
-    if (r && nd->kind == FN_SPRITE && nd->a == SNAP_SLOT && !snap) snap = nd;
   }
   PUT("]");
-  if (snap && g_snap_len >= 0) {   /* the snapshot: the region and place of the node that shows it, the source rect, and the source screen's nodes cut to that rect, as they were when it was taken */
-    node_t *c = snap->parent ? find_node(snap->parent) : NULL;
-    PUT(",\"snapshot\":{\"region\":"); STR(g_reg[snap->region]); PUT(",\"from\":[%d,%d,%d,%d],\"at\":[%d,%d],\"nodes\":[", g_snap_from[0], g_snap_from[1], g_snap_from[2], g_snap_from[3], snap->x + (c ? c->x : 0), snap->y + (c ? c->y : 0));
-    if (n + g_snap_len + 3 >= cap) return -1; memcpy(buf + n, g_snap_js, (size_t)g_snap_len); n += g_snap_len; PUT("]}");
-  }
   PUT(",\"refused\":%d,\"objects\":%d,\"table\":%d,\"pictures\":%d}", g_unknown, prim_lvgl_objects(), g_n, prim_pictures());   /* objects: the LVGL objects alive (a nine-slice is nine); table: the face's own, one a node */
 #undef PUT
 #undef STR

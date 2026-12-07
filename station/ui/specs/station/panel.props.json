@@ -200,9 +200,9 @@
   },
   "form": {
    "enum": [
-    "incubate", "hatchnow"
+    "hatchnow"
    ],
-   "description": "the two-card forms drawn on their own frame: Incubate | Keep shaping, Hatch now | Wait"
+   "description": "the two-card form drawn on its own frame: Hatch now | Wait"
   }
  }
 }

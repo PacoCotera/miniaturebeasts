@@ -446,17 +446,11 @@ static void kit_words(void) {
     prim_begin(); kit_stamp("kst", "r.rect", "ks-plate", "ks-missing", 64, 20, &full); prim_end();
     check(table_nodes() == 3 && kat("st.plate", FN_SPRITE, 100, 50, 0, 0) && kabsent("stamp.clip") && kabsent("stamp.stamp") && kat("stamp.front", FN_SPRITE, 96, 46, 128, 128),
       "kit_stamp: a stamp named but not sent is no stamp (one meaning of \"has\"): the plate keeps its node with no size, no clip and no stamp", "");
-    /* v_clip_box and v_snapshot: a screen's clip and the face's own snapshot, drawn through the toolbox */
-    { int s0, s1;
+    /* v_clip_box: a screen's clip, drawn through the toolbox */
+    {
       prim_begin(); v_region("vk", LAYER_CHROME); v_clip_box("vk.clip", 10, 20, 30, 40, 1); v_rect("vk.in", 15, 25, 5, 5, "kitA"); prim_end();
       check(table_nodes() == 2 && kat("vk.clip", FN_CLIP, 10, 20, 30, 40) && kat("vk.in", FN_RECT, 5, 5, 5, 5), "v_clip_box: a clip over the box that holds the next count nodes (the child placed from the clip's corner)", "");
-      prim_snapshot_free(); prim_begin(); s0 = v_snapshot("vk.snap", 0, 0, 40, 30); prim_end();
-      check(s0 == 0 && kabsent("vk.snap"), "v_snapshot: no snapshot, no node, returns 0", "");
-      prim_begin(); v_region("vk", LAYER_CHROME); v_rect("vk.ground", 0, 0, 40, 30, "kitA"); prim_end();
-      check(prim_snapshot(0, 0, 40, 30) >= 0, "v_snapshot: the face's snapshot is taken", "");
-      prim_begin(); v_region("vk", LAYER_PAINTED); s1 = v_snapshot("vk.snap", 50, 60, 40, 30); prim_end();
-      check(s1 == 1 && table_nodes() == 1 && kat("vk.snap", FN_SPRITE, 50, 60, 40, 30), "v_snapshot: the snapshot 1:1 as one sprite at its box, returns 1", "");
-      prim_snapshot_free(); }
+    }
     /* kit_pod: the class's box on the axis and feet, the shadow a slot under it, a refused class */
     { int b[4], bo[4], bn[4], bx[4], r1, r2, r3, r4, r5; kit_podShadow_t on = { "pd.shadow", "pd", "ks-shadow", 1 }, off = { "pd.off", "pd", "ks-shadow", 0 };
       prim_begin(); n0 = table_nodes();
@@ -531,7 +525,7 @@ static void kit_words(void) {
   }
 }
 /* The layout check's log additions (log only, no pixel): a sprite's solid-ink box (alpha >= 128, rows and columns with at least 3 such pixels), a window of a larger picture flagged 8 and, when it cuts solid
-   ink, 16, and the snapshot flagged 32 with its source nodes beside it (log.snapshot) */
+   ink, 16. */
 static int log_has(const char *lg, const char *want) { return strstr(lg, want) != NULL; }
 static void layout_log(void) {
   face_init(); prim_palette_add("kitA", KA); prim_palette_add("kitB", KB);
@@ -559,24 +553,10 @@ static void layout_log(void) {
   check(n > 0 && log_has(lg, want), "layout log: a window's solid box is its own rows and columns of solid ink", want);
   snprintf(want, sizeof want, "[%u,3,1,\"ll.pic\",500,300,5,5,8,500,300,5,5,0,", (unsigned)v_id("ll.clear"));
   check(n > 0 && log_has(lg, want), "layout log: a window that cuts no solid ink is flagged 8 alone", want);
-  check(n > 0 && !log_has(lg, "\"snapshot\""), "layout log: no snapshot shown, no snapshot in the log", "");
   /* a text's solid box: its advance by its cap top to its baseline */
   prim_begin(); v_region("ll.text", LAYER_TYPE); int tw = v_line_at("ll.t", "Hello", 40, 60, V_ANCHOR_CAP, 16, "kitA", V_ALIGN_LEFT); prim_end(); n = prim_log_json(lg, (int)sizeof lg);
   { char tail[80]; snprintf(want, sizeof want, "[%u,2,3,\"ll.text\",40,", (unsigned)v_id("ll.t")); snprintf(tail, sizeof tail, ",40,60,%d,%d]", tw, v_cap(16)); const char *p = strstr(lg, want), *e = p ? strchr(p, ']') : NULL;
     check(n > 0 && p && e && (size_t)(e - p) + 1 >= strlen(tail) && strncmp(e - strlen(tail) + 1, tail, strlen(tail)) == 0, "layout log: a text's solid box is its advance by its cap top to its baseline", tail); }
-  /* the snapshot: its node flagged 32, its source nodes cut to its rect beside it (a node outside the rect left out) */
-  prim_snapshot_free();
-  prim_begin(); v_region("ll.src", LAYER_CHROME); v_rect("ll.ground", 0, 0, 60, 40, "kitA"); v_rect("ll.mark", 10, 8, 12, 6, "kitB"); v_rect("ll.out", 200, 200, 10, 10, "kitB"); prim_end();
-  check(prim_snapshot(0, 0, 40, 30) >= 0, "layout log: the snapshot is taken", "");
-  prim_begin(); v_region("ll.panel", LAYER_PAINTED); v_snapshot("ll.snap", 500, 100, 40, 30); prim_end(); n = prim_log_json(lg, (int)sizeof lg);
-  snprintf(want, sizeof want, "[%u,3,2,\"ll.panel\",500,100,40,30,32,", (unsigned)v_id("ll.snap"));
-  check(n > 0 && log_has(lg, want), "layout log: the snapshot's node is flagged 32 (composed content)", want);
-  snprintf(want, sizeof want, "\"snapshot\":{\"region\":\"ll.panel\",\"from\":[0,0,40,30],\"at\":[500,100],\"nodes\":[[%u,1,0,\"ll.src\",0,0,40,30,0,0,0,40,30,0,0,0,40,30],", (unsigned)v_id("ll.ground"));
-  check(n > 0 && log_has(lg, want), "layout log: log.snapshot carries the region and place of its node, the source rect and the source nodes cut to it", want);
-  snprintf(want, sizeof want, "[%u,1,0,\"ll.src\",10,8,12,6,0,10,8,12,6,0,10,8,12,6]", (unsigned)v_id("ll.mark"));
-  { char out[24]; snprintf(out, sizeof out, "[%u,", (unsigned)v_id("ll.out")); check(n > 0 && log_has(lg, want) && !log_has(lg, out), "layout log: a source node inside the rect is kept whole, one outside it is left out", want); }
-  prim_snapshot_free(); prim_begin(); prim_end(); n = prim_log_json(lg, (int)sizeof lg);
-  check(n > 0 && !log_has(lg, "\"snapshot\""), "layout log: a freed snapshot leaves the log", "");
   /* v_sprite_window_stretch: a 6 x 4 picture whose pixel (x, y) is (10 + 20x, 30 + 10y, 200), a column of it across 9 px, two columns across 6, and a window outside the asset */
   { const char *m = "{\"t\":\"asset\",\"id\":\"ll-col\",\"w\":6,\"h\":4,\"policy\":\"art\",\"status\":\"placeholder\"}"; check(wire_send(m, (int)strlen(m)) == 0 && wire_asset_slot("ll-col") >= 0, "stretch: a picture is loaded", "");
     uint8_t *p = prim_asset_ptr(wire_asset_slot("ll-col")); for (int y = 0; y < 4; y++) for (int x = 0; x < 6; x++) { uint8_t *q = p + (y * 6 + x) * 4; q[0] = (uint8_t)(10 + 20 * x); q[1] = (uint8_t)(30 + 10 * y); q[2] = 200; q[3] = 255; }

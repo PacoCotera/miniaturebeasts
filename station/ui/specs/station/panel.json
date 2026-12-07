@@ -75,12 +75,6 @@
    "opens": "incubator",
    "by": "✓ Hatch now when the price is above `growNowAbove` (at or below it ✓ acts as before)",
    "form": "hatchnow"
-  },
-  "incubate": {
-   "opens": "create",
-   "by": "the check Incubate on Create (shape and nothingRead), once the refusals (busy, no bay, short) have passed",
-   "form": "incubate",
-   "spec": "results/T-20261017-incubator-object/build-spec.md section 6a"
   }
  },
  "growNowAbove": 4,
@@ -263,27 +257,6 @@
    ],
    "radius": 6,
    "edge": "void"
-  },
-  "left": {
-   "layers": [
-    116,
-    80
-   ],
-   "foot": [
-    264,
-    416
-   ],
-   "podHeight": 147,
-   "note": "capsule-room-dusk-474x468 at (24, 76); capsule-interior-dusk-296x459 at (116, 80); this founder's pod, 147 tall, its foot on the moss line y 416 at the capsule's axis x 264, relit with its shadow and moss blades; the glass; capsule-shell-dusk-296x459 and capsule-seal-ring-296x459 at (116, 80). The art director's views.json puts the axis at 261; the spec's 264 is used"
-  },
-  "right": {
-   "snapshot": [
-    275,
-    90,
-    474,
-    468
-   ],
-   "note": "Create's stage rect, copied when Create is left (prim_snapshot), shown 1:1 in the right window, with no ring (the host sends Create's focus as none while the panel is open)"
   },
   "focus": {
    "initial": "incubate",
