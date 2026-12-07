@@ -7,7 +7,6 @@ import { listOf, trayOf, findOf, compareKin, podsBuild, verbsOf, takeOf } from "
 import { recommendedLane, sealedShut } from "../views/reading-props.mjs";
 import { fill } from "../views/words.mjs";
 import { openCreate } from "./create.mjs";
-import { openStore } from "./store.mjs";
 import { subjectOf } from "../page.mjs";
 import * as N from "../nursery.mjs";
 import { openNursery, openPodPage, nurseryIntent, podIntent } from "./nursery.mjs";
@@ -290,7 +289,7 @@ function readIntent(h, target, verb) {
     if (!isRead && !S.isDoingChapter(ch)) { if (!S.pageLook(h.st, S.mibiById(h.st, p.page), ch.id).ok) return; h.save(); }
     p.at = "scale"; p.trait = 0; p.focus.set("rail"); return;
   }
-  if (!isRead) return openStore(h, "room");   // an unread chapter is read from the pod's Data store (the bench: put Data in, it reads while the Companion is out)
+  if (!isRead) return;   // a pod's unread chapter has no reader left: nothing happens
   moveTo(h, () => { p.at = "right"; p.plate = 0; p.focus.set("plate.0"); });   // the chapter opens: the ring crosses to the right frame (Face dithers to the close place)
 }
 

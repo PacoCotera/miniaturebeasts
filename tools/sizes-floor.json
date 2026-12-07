@@ -149,7 +149,7 @@
   }
  },
  "station": {
-  "long_lines": 11280,
+  "long_lines": 11211,
   "params_over_5": 211,
   "comment_stale_names": 6,
   "comment_wrap_stumps": 24,
@@ -159,16 +159,16 @@
   "history_kept_for": 2,
   "history_later_step": 1,
   "one_letter_names": {
-   "station": 14773
+   "station": 14700
   },
   "one_letter_fields": {
-   "station": 2048
+   "station": 2028
   },
   "one_letter_exports": {
    "station": 9
   },
   "complexity": {
-   "count": 682,
+   "count": 679,
    "offenders": [
     "core/lint.mjs blank",
     "core/lint.mjs check",
@@ -610,7 +610,6 @@
     "station/src/intents/pods.mjs trayIntent",
     "station/src/intents/sitting.mjs intent",
     "station/src/intents/sitting.mjs windowChange",
-    "station/src/intents/store.mjs intent",
     "station/src/intents/vivarium.mjs heldSay",
     "station/src/intents/vivarium.mjs intent",
     "station/src/intents/vivarium.mjs moveConfirm",
@@ -735,7 +734,6 @@
     "station/src/state.mjs shortFrom",
     "station/src/state.mjs stepSpendWarn",
     "station/src/state.mjs swapBlock",
-    "station/src/state.mjs tickReading",
     "station/src/state.mjs toResearch",
     "station/src/trait-shape-pictures.mjs canvas",
     "station/src/trait-shape-pictures.mjs shapePicture",
@@ -794,7 +792,6 @@
     "station/src/views/settings-props.mjs settingsBuild",
     "station/src/views/sitting-props.mjs sittingBuild",
     "station/src/views/specimen-props.mjs glintSpot",
-    "station/src/views/store-props.mjs storeBuild",
     "station/src/views/vivarium-props.mjs lineOf",
     "station/src/views/vivarium-props.mjs partnersOf",
     "station/src/views/vivarium-props.mjs platesOf",
