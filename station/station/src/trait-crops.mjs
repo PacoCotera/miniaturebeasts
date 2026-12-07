@@ -25,7 +25,9 @@ export const CROPS = {
       // station-build-3 (AD bus 233353): each look is windowed on its marking, on the back (x 20-190, y 100-215); spotted's master faces the other way, so its window is the right flank (x 150-300, y 150-265)
       markings: { window: [30, 125, 118, 80], windows: { spotted: [150, 160, 140, 80] }, masters: { plain: COAT("between", "between"), spotted: LAY("spots"), saddle: LAY("saddle"), shaded: LAY("gradient"), bands: LAY("bands"), patches: LAY("patches") },
         // her chapter's square cards (station-match-6; the accepted walk-4-set): the same signed masters, a square window of the flank (spotted's faces the other way)
-        square: [25, 90, 135, 135], squares: { spotted: [173, 125, 135, 135] } },
+        square: [25, 90, 135, 135], squares: { spotted: [173, 125, 135, 135] },
+        // the Library's page for a kind: the six cards are cut at one box of the flank, so they compare like for like; spotted's master faces the other way, so it is mirrored into that box
+        kind: { window: [25, 90, 135, 135], flip: ["spotted"] } },
     },
   },
 };
@@ -40,6 +42,10 @@ export const roundOf = (species, traitId) => CROPS[species]?.round?.[traitId] ??
 // A set card's master and square window on her chapter: { master, window }, or null for a kind, trait or look with none
 export function squareOf(species, traitId, look) {
   const c = CROPS[species]?.cards?.[traitId], master = c?.masters?.[look]; return c?.square && master ? { master, window: c.squares?.[look] ?? c.square } : null;
+}
+// A set card of the Library's page for a kind: { master, window, flip } with one window for every look of the trait (flip: the master faces the other way and is mirrored), or null for a kind, trait or look with none
+export function kindCardOf(species, traitId, look) {
+  const c = CROPS[species]?.cards?.[traitId], master = c?.masters?.[look]; return c?.kind && master ? { master, window: c.kind.window, flip: c.kind.flip.includes(look) } : null;
 }
 // A window of a master's pixels ({ w, h, rgba }), reduced once to dw x dh with `resample` (layered-stand.mjs); a window past the art is clipped (transparent beyond).
 export function cropPixels(src, window, dw, dh, resample) {

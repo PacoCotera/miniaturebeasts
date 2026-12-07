@@ -56,14 +56,6 @@ export function book(st, id, settings = DEFAULT_SETTINGS) {
   const status = speciesStatus(st, id), portrayed = st.mibis.filter((m) => speciesOf(m) === id && m.portrait && m.portrait.state === "delivered");
   return { species: id, name: fr.species.name, status, guide: status === "found" ? fieldGuide(st, id, settings) : null, face: faceOf(st, id), faceChoices: portrayed.map((m) => m.id), wish: wishOf(st, id), notes: (st.guideNotes && st.guideNotes[id]) || [] };
 }
-// ✓ Visit on the Book's face spread: the face, only when it is a living mibi; with the type face (or a mibi in the wild) there is no ✓.
-export function visitFace(st, id) { const f = faceOf(st, id), m = f != null ? mibiById(st, f) : null; return m && !m.released ? m : null; }
-// The Book's Visit (a jump to Habitat): the species' face if one is chosen, else the first mibi of it that is housed; none when there is none.
-export function visitTarget(st, id) {
-  const f = faceOf(st, id), m = f != null ? mibiById(st, f) : null;
-  return m && !m.released ? m : st.mibis.find((q) => speciesOf(q) === id && !q.released) || null;
-}
-
 // The face of a species in the book: the mibi the player chose among its portrayed ones. A released mibi keeps its portrait in the book.
 export const faceOf = (st, id) => { const f = st.face && st.face[id]; const m = f != null ? mibiById(st, f) : null; return m && m.portrait && m.portrait.state === "delivered" ? m.id : null; };
 export function makeFace(st, m) {
@@ -75,12 +67,6 @@ export function makeFace(st, m) {
   return { ok: true, msg: m.name + " is the face of the " + (frameFor(m)?.species.name || id) };
 }
 
-// The face spread's clarity line (library.json strings): the species' type, not one of yours; or the portrayed mibi that sat for it; or, once it is released, that it did.
-export function faceLine(st, id) {
-  const fr = frameOf(id), f = faceOf(st, id), m = f != null ? mibiById(st, f) : null, name = fr?.species.name ?? "";
-  if (!m) return `A typical ${name}, not one of yours.`;
-  return m.released ? `${m.name} sat for this, now in the wild.` : `${m.name}, your ${name}, sat for this.`;
-}
 // The mibis that carry a look (the guide's "Carried by"): the ones of the species that are not released, whose read chapters hold the trait's chapter and whose looks there give this one, in either
 // copy, shown or hidden. The test wishCarriers applies to pinned looks, for any look; reads the save only. Pods are not listed: they are pods, not yours to visit.
 export function lookCarriers(st, id, traitId, look) {

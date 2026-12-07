@@ -16,7 +16,7 @@ export function openAt(h, id) { if (id && frameIds().includes(id)) h.ui.lib.l1 =
 // Level 1's ring is put on it too, so ← lands there. An unmet species has no Level 2: nothing happens.
 export function openSpecies(h, id) {
   if (!id || !frameIds().includes(id) || Lib.speciesStatus(h.st, id) === "unmet") return false;
-  const L = h.ui.lib; L.l1 = id; L.species = id; L.state = "sheet"; L.lit = null; L.cur = null; L.l2 ??= {};
+  const L = h.ui.lib; L.l1 = id; L.species = id; L.state = "board"; L.open = null; L.cur = null; L.l2 ??= {};
   h.goto("library.species"); return true;
 }
 // `target`: `cell.<SNN>` on Level 1. ✓ opens that species' Level 2.
@@ -28,27 +28,38 @@ export function intent(h, target, verb) {
 }
 
 // ---- Level 2 (library.species) ----
-const chapterOf = (target) => (typeof target === "string" && target.startsWith("chapter.") ? target.slice(8) : null);
-// The ring moved on Level 2: the host keeps it; in sheet its memory is written on each move, in lit the memory holds the lit chapter's plate whatever the ring is on.
+// The ring moved on Level 2: the host keeps it, and its row in the memory of the kind (ui.lib.l2[species]) for the way back from an opened chapter.
 function speciesFocus(h, target) {
-  const L = h.ui.lib; if (!L.species) return;
-  L.cur = target; L.l2 ??= {}; L.l2[L.species] = L.state === "lit" && L.lit ? "chapter." + L.lit : target;
+  const L = h.ui.lib; if (!L.species || typeof target !== "string") return;
+  L.cur = target; L.l2 ??= {}; if (target !== "open") L.l2[L.species] = target;
 }
-// Clear the lit chapter: back to sheet with the ring on its plate.
-function clear(h) { const L = h.ui.lib, ch = L.lit; L.state = "sheet"; L.lit = null; if (ch) { L.cur = "chapter." + ch; L.l2[L.species] = L.cur; } }
+const rowOf = (target) => (typeof target === "string" && target.startsWith("row.") ? target.slice(4) : null);
+const chaptersOf = (sid) => frameOf(sid).chapters.filter((chapter) => chapter.traits.length);
+// ✓ on a row: that trait's chapter opened for the kind (the same screen, state open).
+function openRow(h, sid, trait) {
+  const chapter = chaptersOf(sid).find((c) => c.traits.some((t) => t.id === trait)); if (!chapter) return;
+  const L = h.ui.lib; L.state = "open"; L.open = { chapter: chapter.id, trait }; L.cur = "open";
+}
+// ◀▶ along the chapter's traits, ▲▼ to the next chapter (its first trait); never past the ends.
+function stepOpen(h, sid, verb) {
+  const L = h.ui.lib, chapters = chaptersOf(sid), ci = chapters.findIndex((c) => c.id === L.open.chapter); if (ci < 0) return;
+  const along = verb === "step:left" ? -1 : verb === "step:right" ? 1 : 0, across = verb === "step:up" ? -1 : verb === "step:down" ? 1 : 0;
+  const ti = Math.max(0, chapters[ci].traits.findIndex((t) => t.id === L.open.trait)), next = Math.min(chapters.length - 1, Math.max(0, ci + across));
+  if (across && next !== ci) L.open = { chapter: chapters[next].id, trait: chapters[next].traits[0].id };
+  else if (along) L.open = { chapter: chapters[ci].id, trait: chapters[ci].traits[Math.min(chapters[ci].traits.length - 1, Math.max(0, ti + along))].id };
+}
 function speciesIntent(h, target, verb) {
   const L = h.ui.lib, sid = L.species; if (!sid || !frameOf(sid)) return;
-  if (verb === "back") { if (L.state === "lit") { clear(h); return; } L.l1 = sid; h.goto("library"); return; }
-  if (verb !== "confirm" || Lib.speciesStatus(h.st, sid) !== "found") return;   // met-only: no ✓
-  const ch = chapterOf(target);
-  if (ch) {
-    if (!frameOf(sid).chapters.some((c) => c.id === ch)) return;
-    if (L.state === "lit" && L.lit === ch) { clear(h); return; }   // ✓ Clear {Chapter}
-    L.state = "lit"; L.lit = ch; L.cur = target; L.l2 ??= {}; L.l2[sid] = target; return;   // ✓ Show {Chapter}: the ring stays on the plate; the lit variant and the page are asked for (the props)
+  if (L.state === "open") {
+    if (verb === "back") { L.state = "board"; L.open = null; L.cur = L.l2?.[sid] ?? null; return; }
+    if (verb.startsWith("step:")) stepOpen(h, sid, verb);
+    return;
   }
-  if (target === "face") { const m = Lib.visitFace(h.st, sid); if (m) { h.ui.hab.id = m.id; h.ui.hab.f = "resident"; h.goto("habitat"); } return; }   // ✓ Look at {name}: that mibi up close (none when released)
-  if (typeof target === "string" && target.startsWith("family.")) { openFamily(h, +target.slice(7)); return; }   // ✓ See the family: Level 3, close on that mibi
-  // the wish: no ✓ until pinning has a screen (its line names none); a look disc: no ✓
+  if (verb === "back") { L.l1 = sid; h.goto("library"); return; }
+  if (verb !== "confirm") return;
+  const trait = rowOf(target);
+  if (trait) openRow(h, sid, trait);
+  else if (typeof target === "string" && target.startsWith("family.")) openFamily(h, +target.slice(7));   // ✓ See the family: Level 3, close on that mibi
 }
 export const species = { intent: speciesIntent, focus: speciesFocus };
 
@@ -61,7 +72,7 @@ const zoomDither = (h) => { if (h.motion ? h.motion() : true) h.play({ kind: "di
 // that species whichever way it was entered (stack navigation). A mibi not in the save opens nothing.
 export function openFamily(h, mibiId) {
   const m = h.st.mibis.find((x) => x.id === mibiId), sid = m && speciesOf(m); if (!m || !frameIds().includes(sid) || Lib.speciesStatus(h.st, sid) !== "found") return false;
-  const L = h.ui.lib, node = "node." + m.id; L.species = sid; L.l1 = sid; L.state = "sheet"; L.lit = null; L.cur = null; L.l3 ??= {}; L.l3last = null;
+  const L = h.ui.lib, node = "node." + m.id; L.species = sid; L.l1 = sid; L.state = "board"; L.open = null; L.cur = null; L.l3 ??= {}; L.l3last = null;
   const lin = lineage(h, sid), C = h.specs.library.l3.close; L.l3[sid] = { node, zoom: "close", cam: camOffset(lin, node, C, camAt(lin, node, C, null, below(h))), pan: null };   // the camera kept as an offset from its node
   h.goto("library.family"); return true;
 }
@@ -88,7 +99,7 @@ function familyIntent(h, target, verb) {
   if (verb === "back") {
     if (mem.zoom === "compare") { mem.zoom = "close"; mem.held = null; mem.pan = null; return; }
     if (mem.zoom === "close" && !fitsClose(lin, S3.close, below(h))) { mem.zoom = "far"; mem.pan = null; L.l3last = null; zoomDither(h); return; }
-    L.state = "sheet"; L.lit = null; L.cur = null; h.goto("library.species"); return;
+    L.state = "board"; L.open = null; L.cur = null; h.goto("library.species"); return;
   }
   if (verb !== "confirm" || !targetsOf(lin).includes(target)) return;
   if (mem.zoom === "close" || mem.zoom === "compare") {

@@ -123,7 +123,6 @@ static void draw(void) {
   { char screen[32]; spec_str("props", "screen", screen, sizeof screen); /* a screen draws its words when the props carry its regions */
     if (strcmp(screen, "habitat") != 0 || spec_bool("props", "idle", 0)) habitat_hidden();   /* one mibi up close's own tick starts again from its first frame when it shows again */
     if (strcmp(screen, "library") != 0 || spec_bool("props", "idle", 0)) library_hidden();   /* the Library's glints: their clock starts again when Level 1 shows again */
-    if (strcmp(screen, "library.species") != 0 || spec_bool("props", "idle", 0)) species_hidden();   /* and when Level 2 shows again */
     if (spec_bool("props", "idle", 0) && spec_len("props", "regions") >= 0) idle_words();
     else if (strcmp(screen, "pods") == 0 && spec_has("pods") && spec_len("props", "regions") >= 0) pods_words();
     else if (strcmp(screen, "home") == 0 && spec_has("home") && spec_len("props", "regions") >= 0) home_words();   /* Home has a living window: its walk lives while Home shows (home_hidden runs when another screen does) */
@@ -230,4 +229,4 @@ void screens_key_graph(int code, const char *spec, const char *graph_path, scree
   if (strcmp(to, cur) == 0) return;
   v_focus_set(to); screens_redraw(); screens_say("focus", to, NULL);   /* the ring moves on the frame of the key: the words are drawn again at once */
 }
-int screens_tick(uint32_t now) { return spec_has("props") && spec_has("frame") && (home_tick(now) || habitat_tick(now) || incubator_tick(now) || library_l1_tick(now) || library_l2_tick(now)); }
+int screens_tick(uint32_t now) { return spec_has("props") && spec_has("frame") && (home_tick(now) || habitat_tick(now) || incubator_tick(now) || library_l1_tick(now)); }

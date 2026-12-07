@@ -29,7 +29,8 @@ import { panelBuild } from "./views/panel-props.mjs";
 import { benchBuild } from "./views/bench-props.mjs";
 import { settingsBuild, SLEEP_INDEX_KEY } from "./views/settings-props.mjs";
 import { crossBuild } from "./views/cross-props.mjs";
-import { libraryBuild, speciesBuild, sheetAhead, familyBuild } from "./views/library-props.mjs";
+import { libraryBuild, familyBuild } from "./views/library-props.mjs";
+import { speciesBuild } from "./views/library-kind.mjs";
 import { idleBuild } from "./views/idle-props.mjs";
 import { cargoBuild } from "./views/cargo-props.mjs";
 import { isPageId, pagePod, PAGE_PREFIX } from "./page.mjs";
@@ -40,7 +41,7 @@ import { incubatorTick } from "./intents/incubator.mjs";
 import { enter as enterHabitat, endMeet } from "./intents/habitat.mjs";
 import { cuttingHatch, landHatch } from "./intents/incubator.mjs";
 import { arrivePending } from "./intents/arrival.mjs";
-import { registerPictures, iconRequests, movingSource, libraryMade, lastSheet, wantLibrary, droppedPictures } from "./pictures.mjs";
+import { registerPictures, iconRequests, movingSource, libraryMade, wantLibrary, droppedPictures } from "./pictures.mjs";
 import { setMovingSource } from "./moving.mjs";
 import { dispatch, INTENTS, heldKey } from "./intents/index.mjs";
 import { SCREEN_PLACE, backWord, parentOf, isBuilt } from "./nav.mjs";
@@ -212,22 +213,13 @@ export function libraryBody() {
   wantLibrary(body.later); return body;
 }
 // ---- The Library's Level 2 ----
-// One species: its sheet, the shelf and one chapter lit with its page (library.json l2); the ring is the face's (l2.focus.<state>) and the host keeps it in UI.lib.cur (intents/library.mjs species.focus). The props name only
-// pictures that are made; the rest are made off the open path. The face's metrics measure the bottom line's ladders (setMetrics, the face's dist/metrics.json).
+// One kind (library.json l2): its board, or one chapter opened; the ring is the face's (l2.focus.<board|open>) and the host keeps it in UI.lib.cur (intents/library.mjs species.focus). The pictures are made when the face asks.
+// The face's metrics measure the bottom line's ladders (setMetrics, the face's dist/metrics.json).
 let METRICS = null;
 export const setMetrics = (m) => { METRICS = m; setCarryMetrics(m); };
-// The sheets to make ahead of the open (the Library 3 gate's P2), when nothing else waits: on Level 1 the sheet of the found species its ring rests on; outside the Library the last species whose sheet changed
-// (a discovery, a read, sealedOpen) since the last look (the first look only notes them); on Level 2 and below none, so the sheet shown stays kept. The kept sheet is one, so one is asked for at a time.
-let aheadSeen = null;
-export function libraryAhead() {
-  const ids = Object.fromEntries(Object.keys(G.st.guide || {}).map((sid) => [sid, sheetAhead(G.st, G.settings, SPECS.library, sid)]).filter(([, r]) => r)), first = aheadSeen == null;
-  const changed = first ? [] : Object.keys(ids).filter((sid) => aheadSeen[sid] !== ids[sid].id); aheadSeen = Object.fromEntries(Object.entries(ids).map(([k, r]) => [k, r.id]));
-  if (UI.screen === "library") return UI.lib.l1 && ids[UI.lib.l1] ? [ids[UI.lib.l1]] : [];
-  return UI.screen.startsWith("library.") || !changed.length ? [] : [ids[changed[changed.length - 1]]];
-}
 export function speciesBody() {
-  const body = speciesBuild({ st: G.st, sv: G.sv, settings: G.settings, ui: UI.lib, metrics: METRICS, ready: libraryMade, lastSheet }, SPECS.library, SPECS.frame);
-  UI.lib.cur = body.props.focus.cur || null; wantLibrary(body.later); return body;
+  const body = speciesBuild({ st: G.st, sv: G.sv, settings: G.settings, ui: UI.lib, metrics: METRICS }, SPECS.library, SPECS.frame, SPECS.pods);
+  UI.lib.cur = body.props.focus.cur || null; return body;
 }
 
 // ---- The Library's Level 3 ----
