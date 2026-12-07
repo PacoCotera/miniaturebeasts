@@ -87,10 +87,11 @@ function mapmarks_entries() {
   });
 }
 
-// The entries of a pack made from its manifest, one a row in the row's order (a `sparse` row is a table of the lit pixels of its picture): a picture row's source through the row's `colours` word at
-// the row's dx, dy, the source doubled first where the row's `scale` is 2; a table row of the `own` colours is the colour list of its
-// picture (`own_table` makes the entry of it: 4 bytes a colour unless the pack says otherwise), any other its own table in its table
-// source, found by the row's name; a table row with `by` is made by our own code, the function it names (no source file holds it).
+// The entries of a pack made from its manifest, one a row in the row's order: a picture row's source through the row's `colours` word at
+// the row's dx, dy, the source doubled first where the row's `scale` is 2; a `sparse` row is a table of the lit pixels of its picture; a table
+// row of the `own` colours is the colour list of its picture (`own_table` makes the entry of it: 4 bytes a colour unless the pack says
+// otherwise), any other its own table in its table source, found by the row's name; a table row with `by` is made by our own code, the
+// function it names (no source file holds it).
 const MADE_BY = { 'cover_table of src/render/veil-cover.mjs': cover_table };
 
 function manifest_entries(pack, palette, own_table = (colours) => table(colours, 4)) {

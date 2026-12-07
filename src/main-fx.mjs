@@ -290,6 +290,7 @@ export function fx_look(now) {
   return {
     played: fxs.snd.played, last: fxs.snd.last, on: fxs.snd.on, bursts: fx.burst_n, floats, glints: fx.glint_n,
     pulse: fx.pulse_at >= 0 ? 1 : 0, bump: fx.bump_at >= 0 ? 1 : 0, flash: fx.flash_at >= 0 ? 1 : 0, pops,
+    ring_heard: fx.ring_heard_at >= 0 ? 1 : 0,
     wild: fx.wild_n,
   };
 }

@@ -10,7 +10,8 @@ import { port_of } from './blit.mjs';
 import { game_new, game_set_pos, game_set_facing, game_emit, game_events_clear } from '../state/game.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
-import { EV_MOVED, EV_REFUSED, EV_CALLED, EV_TOOK, EV_TOOK_POD, EV_TOOK_LEFT, EV_FED, EV_TOOK_HER, EV_PLATE_LOST, EV_HEARD } from '../data/codes.mjs';
+import { EV_MOVED, EV_REFUSED, EV_CALLED, EV_TOOK, EV_TOOK_POD, EV_TOOK_LEFT, EV_FED, EV_TOOK_HER, EV_PLATE_LOST,
+  EV_HEARD } from '../data/codes.mjs';
 import { RING_HEARD_MS } from '../data/ring.mjs';
 import { MAT_S, MAT_D } from '../data/hold.mjs';
 import { PLATE_BLINK_MS } from '../data/strike.mjs';
@@ -267,7 +268,7 @@ test('the band\'s flashes are kept in order for 300 ms each, the oldest dropped 
   assert.equal(fx.mapflash_n, FX_MAPFLASH_MAX);
 });
 
-test('a wild one that hears him turns the carry ring to its heard picture for RING_HEARD_MS, with or without motion; one not in the place does not', () => {
+test('a wild one that hears him turns the carry ring to its heard picture for a beat, with or without motion; not one elsewhere', () => {
   const lv = field(20, 20);
   const g = game_new();
   game_cr_clear(g);

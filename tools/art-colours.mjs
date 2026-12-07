@@ -122,7 +122,8 @@ function numbers_sparse(picture, palette) {
 }
 
 const WAYS = {
-  exact: numbers_exact, nearest: numbers_nearest, own: numbers_own, strength: numbers_strength, share: numbers_share, sparse: numbers_sparse,
+  exact: numbers_exact, nearest: numbers_nearest, own: numbers_own, strength: numbers_strength, share: numbers_share,
+  sparse: numbers_sparse,
 };
 
 // A decoded picture ({ width, height, data } of tools/png.mjs) as numbers, the way an entry's `colours` word says.

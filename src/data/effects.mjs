@@ -180,7 +180,8 @@ export const EVENT_ROWS = [
   // a strike landed on a tile of the place: the bolt and the ring at it (render/weather.mjs, 380 ms), kept by main-fx.mjs from the
   // event's tile; the reference plays no sound for it
   [EV_STRIKE_PLACE, SND_NONE, 0, AT_NONE],
-  // a wild one heard his step or his staying: the carry ring turns to its heard picture for a beat (no sound; the bubble over her is her own)
+  // a wild one heard his step or his staying: the carry ring turns to its heard picture for a beat
+  // (no sound: the bubble over her is her own)
   [EV_HEARD, SND_NONE, FXF_RING_HEARD, AT_LOIKA],
 ];
 

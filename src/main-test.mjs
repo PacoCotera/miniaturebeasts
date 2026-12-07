@@ -96,7 +96,7 @@ function look_state(ctx) {
   return {
     x: game.x, y: game.y, facing: game.facing, why: game.last_why, presses: game.presses, moves: game.moves,
     seen: Array.from(here.seen), walked: here.walked, carry: game.carry, bare: Array.from(here.bare.subarray(0, bare_n)), calls: game.calls,
-    check: status.check, msg: status.msg_kind, goal: lines_goal(status),
+    check: status.check, msg: status.msg_kind, goal: lines_goal(status), ring: status.wl.ring,
     paws: Array.from({ length: status.paw_n }, (_, k) => [status.paw_x[k], status.paw_y[k], status.paw_age[k]]),
     hold: Array.from(game.hold.mat),
     pods: Array.from({ length: here.pod.count }, (_, i) => [here.pod.x[i], here.pod.y[i], here.pod.out[i], here.pod.hid[i],
