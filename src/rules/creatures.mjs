@@ -18,9 +18,9 @@ import {
   EASE_EV_NONE, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED, OFFER_NONE,
   EASE_SAY_HEARD, EASE_SAY_STAYED, EASE_SAY_GONE, EASE_SAY_STIRRED, EASE_SAY_SETTLED, EASE_PRI, EASE_PRI_GONE,
 } from '../data/ease.mjs';
-import { MSG_EASE_SAY } from '../data/codes.mjs';
+import { MSG_EASE_SAY, EV_HEARD } from '../data/codes.mjs';
 import { SP_FLAGS, SPF_ROUTINE, SP_PACE, SP_WANDER_BELOW, SP_LOIKA } from '../data/species.mjs';
-import { game_here } from '../state/game.mjs';
+import { game_here, game_emit } from '../state/game.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { game_note_say } from '../state/note-say.mjs';
 import { sight_reaches } from './sight.mjs';
@@ -207,6 +207,7 @@ function creature_hears(game, level, i, rt, step) {
   if (place.cr_hide[i] !== 0) return;
   const heard = ease_step(game, i, step, habit_asleep(game, i, rt, step.turned), night_fed_of(game.night, place.cr_id[i]));
   notice_heard(game, level, i, heard);
+  if (heard === EASE_EV_HEARD || heard === EASE_EV_GONE || heard === EASE_EV_STIRRED) game_emit(game, EV_HEARD, place.cr_id[i], 0);
   if (heard === EASE_EV_GONE) game_cr_go(game, i, GO_BOLT, bolt_spot(game, level, i, step.turned));
   ease_say(game, place, i, heard, step.moved);
 }

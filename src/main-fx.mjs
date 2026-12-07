@@ -24,6 +24,7 @@ import { creatures_beats } from './rules/creatures.mjs';
 import { beat_pose, beat_pose_new } from './rules/beat.mjs';
 import { beat_any } from './state/beat.mjs';
 import { beat_pic, beat_dip } from './render/beat-pic.mjs';
+import { ring_beat } from './render/ring.mjs';
 import { ID_MAX } from './data/night.mjs';
 import { game_events_clear } from './state/game.mjs';
 import { TALLY_N } from './data/end.mjs';
@@ -49,6 +50,8 @@ export const fxs = {
   struck: 0,        // 1 while a strike's or a beat's flash was live at the last frame (the map draws once more when it ends)
   beat_at: -1e9,    // when the Loikas' idle beats were last tried by the clock (ms)
   beat_was: 0,      // 1 if a Loika was making a beat at the last frame (the view draws once more when it ends)
+  ring_on: 0,       // 1 while the last picture drew the carry ring (fx_screen sets it): its dash crawls on the clock
+  ring_frame: 0,    // the frame of its crawl at the last frame
   layer: null,      // the weather's layer of the map (loaded.mapweather), bound by fx_build
 };
 
@@ -152,6 +155,7 @@ export function fx_over(view, cam, art, now) {
 // The counters and chips for the screen. world: 1 the place alone, 2 the place with a menu over it (no chips; the tag stays), 0 any other.
 // look: { cam, now, motion, scene, art }, what this frame is drawn with.
 export function fx_screen(game, look, world, status) {
+  fxs.ring_on = world !== 0 && status.wl.ring > 0 ? 1 : 0;
   counters_show(game.hold.mat, fxs.fx.pop_at, look.now, look.motion);
   plates_show({ have: game.dock.exp_shield, max: game.dock.exp_smax, lost: fxs.fx.plate_i, at: fxs.fx.plate_at }, look.now, look.motion);
   floats_show(fxs.fx, look.cam, look.now, look.motion, world === 1 ? 1 : 0);
@@ -231,8 +235,10 @@ function world_moves(game, now, motion, gone) {
   const beat = beat_key(game, now, motion);
   const beating = beat_any(game.beat) === 1 || fxs.beat_was === 1 ? 1 : 0;   // a beat moves her every frame; last frame drawn once more
   const sliding = fx_live(fx, now) === 1 || wild_sliding(fx, now) === 1 || pawn_sliding(fx.pl, now) === 1;
-  const moves = sliding || beat !== fxs.beat || gone || beating === 1 ? 1 : 0;
+  const crawl = fxs.ring_on === 1 ? ring_beat(now, motion) : 0;
+  const moves = sliding || beat !== fxs.beat || crawl !== fxs.ring_frame || gone || beating === 1 ? 1 : 0;
   fxs.beat = beat;
+  fxs.ring_frame = crawl;
   fxs.beat_was = beat_any(game.beat);
   return moves;
 }

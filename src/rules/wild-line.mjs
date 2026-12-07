@@ -15,7 +15,7 @@ import { dock_known_has } from '../state/dock.mjs';
 import { night_fed_of } from '../state/night.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { level_walks } from '../state/level.mjs';
-import { ease_env_fill, ease_heard, ease_part, ease_stay_left, ease_ear_new, ease_ear_of } from './ease.mjs';
+import { ease_env_fill, ease_heard, ease_carry, ease_part, ease_stay_left, ease_ear_new, ease_ear_of } from './ease.mjs';
 import { habit_asleep, habit_want } from './habit.mjs';
 import { creatures_rt_part } from './creatures.mjs';
 import { creature_of } from './night.mjs';
@@ -33,6 +33,7 @@ const EAR = ease_ear_new();   // the one who hears: hear_fill
 export function wild_line_new() {
   return {
     hud: 1, faced: 0, kind: 0, ear: 0, hear: 0, hear_c: 0, hear_w: 0, stay: -1,
+    ring: 0,   // how far a step of his gait carries to her where he stands, in tiles: the carry ring's radius, 0 when no ring is drawn
     card: -1, curled: 0,   // card: what a sleeper's card still asks (a data/habit.mjs WANT_ code), -1 when she is not one or knows all
     cf: 0, cf_tag: TAG_NONE,   // cf: 1 while a creature that is not the named one stands in front (diet_* are its kind's words)
     diet_short: DIET_UNKNOWN, diet_long: DIET_UNKNOWN, hint: HINT_NONE,
@@ -80,10 +81,12 @@ function hear_fill(out, game, lv, i) {
   const pl = game_here(game);
   out.hear = pl.cr_ease[i] < EASE_GONE ? 1 : 0;
   out.stay = -1;
+  out.ring = 0;
   if (out.hear === 0) return;
   step_tile(game, lv, tile);
   ease_env_fill(game, lv, ease_part(game, 0));
   ease_ear_of(EAR, pl, i);
+  out.ring = ease_carry(EAR, game.x, game.y, game.gait);
   out.hear_c = ease_heard(EAR, tile.x, tile.y, GAIT_CREEP);
   out.hear_w = ease_heard(EAR, tile.x, tile.y, GAIT_WALK);
   if (night_fed_of(game.night, pl.cr_id[i]) === 0) out.stay = ease_stay_left(game, i, game.x, game.y);
@@ -129,6 +132,7 @@ export function wild_line_fill(out, game, lv, id) {
   out.faced = 0;
   out.hear = 0;
   out.stay = -1;
+  out.ring = 0;
   out.hint = HINT_NONE;
   out.card = -1;
   out.curled = 0;

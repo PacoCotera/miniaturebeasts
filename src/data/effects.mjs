@@ -12,8 +12,9 @@ import {
   EV_MIBI_HOME, EV_CARRY_TOOK,
   EV_CARRY_LEFT, EV_CARRY_REFUSED, EV_POD_RETURNED, EV_PUT_FRUIT, EV_TOOK_FRUIT, EV_TOOK_CHARGE, EV_TOOK_DEW, EV_READ_MARK, EV_TOOK_TUFT,
   EV_PRESSED,
-  EV_PLATE_LOST, EV_DARK, EV_DARK_REFUSED, EV_STRIKE_LANDED, EV_STORM_FLASH, EV_STRIKE_PLACE,
+  EV_PLATE_LOST, EV_DARK, EV_DARK_REFUSED, EV_STRIKE_LANDED, EV_STORM_FLASH, EV_STRIKE_PLACE, EV_HEARD,
 } from './codes.mjs';
+import { RING_ENTRIES } from './ring.mjs';
 
 // ---- Sounds: short square-wave blips, [Hz, ms] notes; each next note starts at four fifths of the one before (the reference's playNotes)
 export const SND_NONE = 0;
@@ -53,7 +54,8 @@ export const FXF_GLINT = 4;         // the find's glint where the thing lies, 90
 export const FXF_PULSE = 8;         // the Call's ring sweeping out from him, 300 ms
 export const FXF_BUMP = 16;         // the pawn jitters, 160 ms
 export const FXF_GLINT_PODS = 32;   // a glint at every pod the Call reached, 350 ms after it
-export const FXF_FLASH = 64;        // the tiles the Call lifted show bright in the top bar's corner map, three burst frames
+export const FXF_RING_HEARD = 128;  // the carry ring shows its heard picture for a beat (data/ring.mjs RING_HEARD_MS)
+export const FXF_FLASH = 64;       // the tiles the Call lifted show bright in the top bar's corner map, three burst frames
 
 const AT_NONE = 0;
 export const AT_PAWN = 1;           // his tile
@@ -96,7 +98,8 @@ export const FX_ENTRY_BUBBLE = 4;
 export const FX_ENTRY_DROP = 9;
 export const FX_ENTRY_PIP_ON = 10;
 export const FX_ENTRY_PIP_OFF = 11;
-export const FX_ENTRIES = 12;
+export const FX_ENTRY_RING = 12;   // then the carry ring's frames (data/ring.mjs): for each radius, its calm pictures and its heard one
+export const FX_ENTRIES = FX_ENTRY_RING + RING_ENTRIES;
 export const FX_NOTHING = 256;      // a clear pixel of the baked glint and icons
 export const FX_BURST_MAX = 8;
 export const FX_FLOAT_MAX = 8;
@@ -177,6 +180,8 @@ export const EVENT_ROWS = [
   // a strike landed on a tile of the place: the bolt and the ring at it (render/weather.mjs, 380 ms), kept by main-fx.mjs from the
   // event's tile; the reference plays no sound for it
   [EV_STRIKE_PLACE, SND_NONE, 0, AT_NONE],
+  // a wild one heard his step or his staying: the carry ring turns to its heard picture for a beat (no sound; the bubble over her is her own)
+  [EV_HEARD, SND_NONE, FXF_RING_HEARD, AT_LOIKA],
 ];
 
 // The row of each event as three arrays by event code (the form a C port keeps in flash).
