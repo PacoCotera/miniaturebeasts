@@ -191,7 +191,7 @@ function field_press(game, held, action) {
   else if (action === ACT_BACK) menu_up(game, sealed ? 1 : 0);
   else if (!sealed) expedition_press(game, held, action);
   else if (action === ACT_CONFIRM) expedition_next(game, held);
-  if (game.haunt_who >= 0) haunt_card_open(game);   // her prints were read: the card says them
+  if (game.haunt.who >= 0) haunt_card_open(game);   // her prints were read: the card says them
 }
 
 // A press on the Probe or her page: the Probe's back is the menu again; "Find her" shuts her page and the Log under it,
