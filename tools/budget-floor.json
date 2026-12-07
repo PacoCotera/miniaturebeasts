@@ -1,5 +1,5 @@
 {
- "total": 2270501,
+ "total": 2270517,
  "rows": {
   "a place's facts x 321": 594492,
   "the cover picture": 240424,
@@ -14,7 +14,7 @@
   "a level x 3": 32499,
   "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600
  },
- "internal": 181253,
+ "internal": 181269,
  "raises": [
   {
    "before": 2496710,
@@ -480,6 +480,16 @@
    ],
    "why": "rewrite-beats-1: the saved action count of each Loika's next idle beat (cr_bt, a Uint16 for each of 16 creature slots of 321 places, +10272 bytes) and the run-time tracks of the beats (+688 bytes in the game record), as the brief names; save format 41",
    "commit": "bfa1b64ab"
+  },
+  {
+   "before": 2270501,
+   "after": 2270517,
+   "rows": [
+    "the total: 2270501 -> 2270517",
+    "the internal rows: 181253 -> 181269"
+   ],
+   "why": "the strike's bolt and ring (PR 849) on top of the beats: 16 bytes of internal RAM (the game record), 2270501 -> 2270517",
+   "commit": "60d16b694"
   }
  ]
 }

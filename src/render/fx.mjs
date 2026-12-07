@@ -7,13 +7,14 @@ import {
   EVENT_FLAGS, EVENT_AT, EVENT_TAKES, FXF_BURST, FXF_FLOAT, FXF_GLINT, FXF_PULSE, FXF_BUMP, FXF_GLINT_PODS, FXF_FLASH, AT_PAWN, AT_FRONT,
   AT_BUSH, AT_SLAB, AT_LOIKA, AT_TILE,
   BURST_MS, FLOAT_MS, GLINT_MS, GLINT_CALL_DELAY_MS, PULSE_MS, FLASH_MS, BUMP_MS, BUMP_STEP_MS, POP_MS, FX_BURST_MAX, FX_FLOAT_MAX,
-  FX_GLINT_MAX, FX_MAPFLASH_MAX, WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID, WILD_JIGGLE_RATE,
+  FX_GLINT_MAX, FX_MAPFLASH_MAX, FX_PSTRIKE_MAX, WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID, WILD_JIGGLE_RATE,
 } from '../data/effects.mjs';
 import { wild_motion, wild_steps, MOTION_BOB, MOTION_SHAKE } from './wild-motion.mjs';
 import { EV_TOOK_POD, EV_TOOK_HER, EV_PLATE_LOST } from '../data/codes.mjs';
 import { MAT_COUNT } from '../data/hold.mjs';
 import { PLATE_BLINK_MS } from '../data/strike.mjs';
 import { MAPSTRIKE_MS, MAPFLASH_MS } from '../data/map.mjs';
+import { PSTRIKE_MS } from '../data/weather.mjs';
 import { CR_MAX } from '../data/creatures.mjs';
 import { DIR_DX, DIR_DY, TILE, APRON, EDGE_M, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
@@ -32,6 +33,9 @@ export function fx_new() {
     bump_at: -1,
     flash_at: -1,   // the Call's flash of the tiles it lifted in the top bar's corner map (ui/screen.mjs shows it): when (ms)
     strike_at: -1, strike_cell: -1,   // a strike landed on the map: when (ms) and where (render/mapstrike.mjs draws it)
+    // strikes that landed on a tile of the place: how many, their tiles and when (ms) (render/weather.mjs strike_bolts_draw draws them)
+    pstrike_n: 0, pstrike_x: new Int16Array(FX_PSTRIKE_MAX), pstrike_y: new Int16Array(FX_PSTRIKE_MAX),
+    pstrike_at: new Int32Array(FX_PSTRIKE_MAX),
     // the band's flashes of the last beats on the map: how many, their realm cells and when (ms) (render/mapflash.mjs draws them)
     mapflash_n: 0, mapflash_cell: new Int16Array(FX_MAPFLASH_MAX), mapflash_at: new Int32Array(FX_MAPFLASH_MAX),
     plate_at: -1, plate_i: -1,   // a plate lost: when (ms) and its place in the bar (ui/plates.mjs blinks its fill)
@@ -227,6 +231,29 @@ function glint_expire(fx, now) {
   fx.glint_n = kept;
 }
 
+// The place's strikes that have run their length are put away; the others keep their order.
+function pstrike_expire(fx, now) {
+  let kept = 0;
+  for (let i = 0; i < fx.pstrike_n; i++) {
+    if (now - fx.pstrike_at[i] >= PSTRIKE_MS) continue;
+    fx.pstrike_x[kept] = fx.pstrike_x[i];
+    fx.pstrike_y[kept] = fx.pstrike_y[i];
+    fx.pstrike_at[kept] = fx.pstrike_at[i];
+    kept += 1;
+  }
+  fx.pstrike_n = kept;
+}
+
+// A strike landed on tile (x, y) of the place (the event EV_STRIKE_PLACE): its bolt and ring play from now. One more than the room
+// holds within 380 ms is not kept.
+export function fx_pstrike(fx, tile_x, tile_y, now) {
+  if (fx.pstrike_n >= FX_PSTRIKE_MAX) return;
+  fx.pstrike_x[fx.pstrike_n] = tile_x;
+  fx.pstrike_y[fx.pstrike_n] = tile_y;
+  fx.pstrike_at[fx.pstrike_n] = now;
+  fx.pstrike_n += 1;
+}
+
 // The band's flashes that have run their length are put away; the others keep their order.
 function mapflash_expire(fx, now) {
   let kept = 0;
@@ -248,6 +275,7 @@ export function fx_expire(fx, now) {
   float_expire(fx, now);
   glint_expire(fx, now);
   mapflash_expire(fx, now);
+  pstrike_expire(fx, now);
   if (over(fx.pulse_at, now, PULSE_MS)) fx.pulse_at = -1;
   if (over(fx.bump_at, now, BUMP_MS)) fx.bump_at = -1;
   if (over(fx.flash_at, now, FLASH_MS)) fx.flash_at = -1;
@@ -272,7 +300,7 @@ export function fx_mapflash(fx, cell, now) {
 
 // Whether anything shown is still moving (the page redraws each frame while it is).
 export function fx_live(fx, now) {
-  if (fx.burst_n + fx.float_n + fx.glint_n > 0) return 1;
+  if (fx.burst_n + fx.float_n + fx.glint_n + fx.pstrike_n > 0) return 1;
   if (Math.max(fx.pulse_at, fx.bump_at, fx.plate_at, fx.flash_at) >= 0) return 1;
   for (let k = 0; k < MAT_COUNT; k++) if (fx.pop_at[k] >= 0 && now - fx.pop_at[k] < POP_MS) return 1;
   return 0;

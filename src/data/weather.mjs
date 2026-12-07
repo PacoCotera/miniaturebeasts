@@ -76,6 +76,22 @@ export const STRIKE_OUTLINE_W = 2;
 export const STRIKE_BLINK_MS = 500;
 export const COLOUR_YELLOW = 42;
 
+// A strike that landed on a tile of the place (the reference's :5819-5822): the bolt zig-zags from the view's top to the tile's middle for
+// PSTRIKE_BOLT_MS (the whole PSTRIKE_MS with less motion), at most PSTRIKE_LEGS legs of PSTRIKE_LEG px down and PSTRIKE_SWING across,
+// starting PSTRIKE_START px right of the middle: PSTRIKE_THICK px of cream with a 1 px white core one px right. The ring is the yellow
+// 2 px circle at the middle, PSTRIKE_RING px wide and growing a pixel every PSTRIKE_GROW_MS; with less motion it stands at PSTRIKE_STILL.
+export const PSTRIKE_MS = 380;
+export const PSTRIKE_BOLT_MS = 220;
+export const PSTRIKE_LEGS = 9;
+export const PSTRIKE_LEG = 34;
+export const PSTRIKE_SWING = 9;
+export const PSTRIKE_START = 10;
+export const PSTRIKE_THICK = 3;
+export const PSTRIKE_RING = 10;
+export const PSTRIKE_GROW_MS = 30;
+export const PSTRIKE_STILL = 18;
+export const COLOUR_WHITE = 8;
+
 // The weather art's pack (baked/pack/weather.pack): the rain streak, the bolt in yellow and in cream, the fog's mark (pictures of palette
 // numbers, 0 where nothing is drawn), the puffs' tone (a table of one number) and the PUFF_N puffs' share maps (sixteenths a pixel).
 export const WEATHER_ENTRY_RAIN = 0;
