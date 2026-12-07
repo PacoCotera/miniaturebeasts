@@ -27,11 +27,10 @@ import { LEVEL_DUSK, LEVEL_NIGHT } from '../data/day.mjs';
 import { FEAT_SLAB, SLAB_SORT, FRUIT_PLACE_MAX } from '../data/hold.mjs';
 import { slab_draw, pod_draw } from './slabs.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
-import {
-  wl_new, wl_set, wl_sees, wl_sprite_table, rain_draw, puffs_draw, strike_over,
-} from './weather.mjs';
+import { wl_new, wl_set, wl_sees, wl_sprite_table, rain_draw, puffs_draw, strike_over } from './weather.mjs';
 import { piece_shown, piece_takeable, piece_draw, mark_draw, paw_draw, tuft_draw } from './pieces.mjs';
 import { take_draw } from './takemarks.mjs';
+import { ring_draw } from './ring.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
 
@@ -476,6 +475,7 @@ export function world_draw(port, world, set, art, sc) {
   if (wl.overcast !== 0) veil_apply(port, world, sc.veil, { lut: wl.storm, dark: wl.veil_storm, dots: 1 }, { at_x: 0, at_y: 0, wl: soft });
   else veil_apply(port, world, sc.veil, { lut: light.ground, dark: light.veil, dots: light.dots }, { at_x: 0, at_y: 0, wl: soft });
   light_lamp(port, light, cut.cx, cut.cy);
+  ring_draw(port, sc, cut.cx, cut.cy);
   marks_draw(port, sc);
   sprites_draw(port, world, set, art, sc);
   crowns_draw(port, world, set, sc);

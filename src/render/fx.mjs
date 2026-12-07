@@ -4,7 +4,8 @@
 // (render/fx-draw.mjs). Time is handed in (ms on the page's clock); with less motion asked for (`motion` 0) the effects the reference shows
 // only in motion are not made.
 import {
-  EVENT_FLAGS, EVENT_AT, EVENT_TAKES, FXF_BURST, FXF_FLOAT, FXF_GLINT, FXF_PULSE, FXF_BUMP, FXF_GLINT_PODS, FXF_FLASH, AT_PAWN, AT_FRONT,
+  EVENT_FLAGS, EVENT_AT, EVENT_TAKES, FXF_BURST, FXF_FLOAT, FXF_GLINT, FXF_PULSE, FXF_BUMP, FXF_GLINT_PODS, FXF_FLASH, FXF_RING_HEARD,
+  AT_PAWN, AT_FRONT,
   AT_BUSH, AT_SLAB, AT_LOIKA, AT_TILE,
   BURST_MS, FLOAT_MS, GLINT_MS, GLINT_CALL_DELAY_MS, PULSE_MS, FLASH_MS, BUMP_MS, BUMP_STEP_MS, POP_MS, FX_BURST_MAX, FX_FLOAT_MAX,
   FX_GLINT_MAX, FX_MAPFLASH_MAX, FX_PSTRIKE_MAX, WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID, WILD_JIGGLE_RATE,
@@ -15,6 +16,7 @@ import { MAT_COUNT } from '../data/hold.mjs';
 import { PLATE_BLINK_MS } from '../data/strike.mjs';
 import { MAPSTRIKE_MS, MAPFLASH_MS } from '../data/map.mjs';
 import { PSTRIKE_MS } from '../data/weather.mjs';
+import { RING_HEARD_MS } from '../data/ring.mjs';
 import { CR_MAX } from '../data/creatures.mjs';
 import { DIR_DX, DIR_DY, TILE, APRON, EDGE_M, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
@@ -31,6 +33,7 @@ export function fx_new() {
     glint_n: 0, glint_x: new Int16Array(FX_GLINT_MAX), glint_y: new Int16Array(FX_GLINT_MAX), glint_at: new Int32Array(FX_GLINT_MAX),
     pulse_at: -1, pulse_x: 0, pulse_y: 0, pulse_r: 0,
     bump_at: -1,
+    ring_heard_at: -1,   // a wild one heard him: when (ms); the carry ring is its heard picture for RING_HEARD_MS (render/ring.mjs)
     flash_at: -1,   // the Call's flash of the tiles it lifted in the top bar's corner map (ui/screen.mjs shows it): when (ms)
     strike_at: -1, strike_cell: -1,   // a strike landed on the map: when (ms) and where (render/mapstrike.mjs draws it)
     // strikes that landed on a tile of the place: how many, their tiles and when (ms) (render/weather.mjs strike_bolts_draw draws them)
@@ -154,6 +157,7 @@ function event_fx(fx, game, lv, event, clock) {
   pos_of(EVENT_AT[kind], game, lv, first, second);
   if (pos.ok === 0) return;
   if (clock.motion === 1) motion_fx(fx, game, flags, clock);
+  if (flags & FXF_RING_HEARD) fx.ring_heard_at = clock.now;
   if (flags & FXF_GLINT) glint_add(fx, pos.x, pos.y, clock.now);
   if (flags & FXF_FLOAT) float_event(fx, kind, first, second, clock.now);
   if (flags & FXF_GLINT_PODS) glint_pods(fx, game, clock.now, clock.reach);
@@ -278,6 +282,7 @@ export function fx_expire(fx, now) {
   pstrike_expire(fx, now);
   if (over(fx.pulse_at, now, PULSE_MS)) fx.pulse_at = -1;
   if (over(fx.bump_at, now, BUMP_MS)) fx.bump_at = -1;
+  if (over(fx.ring_heard_at, now, RING_HEARD_MS)) fx.ring_heard_at = -1;
   if (over(fx.flash_at, now, FLASH_MS)) fx.flash_at = -1;
   if (over(fx.plate_at, now, PLATE_BLINK_MS)) fx.plate_at = -1;
   if (over(fx.strike_at, now, MAPSTRIKE_MS)) fx.strike_at = -1;
@@ -301,7 +306,7 @@ export function fx_mapflash(fx, cell, now) {
 // Whether anything shown is still moving (the page redraws each frame while it is).
 export function fx_live(fx, now) {
   if (fx.burst_n + fx.float_n + fx.glint_n + fx.pstrike_n > 0) return 1;
-  if (Math.max(fx.pulse_at, fx.bump_at, fx.plate_at, fx.flash_at) >= 0) return 1;
+  if (Math.max(fx.pulse_at, fx.bump_at, fx.plate_at, fx.flash_at, fx.ring_heard_at) >= 0) return 1;
   for (let k = 0; k < MAT_COUNT; k++) if (fx.pop_at[k] >= 0 && now - fx.pop_at[k] < POP_MS) return 1;
   return 0;
 }

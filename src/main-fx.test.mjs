@@ -17,6 +17,7 @@ import { EV_REFUSED } from './data/codes.mjs';
 import { PHASE_MAP, PHASE_PLACE } from './data/expedition.mjs';
 import { WHY_LINE, DIR_RIGHT } from './data/walk.mjs';
 import { BUMP_STEP_MS, BUMP_MS } from './data/effects.mjs';
+import { RING_BEAT_MS } from './data/ring.mjs';
 
 const T0 = 10000;
 
@@ -133,4 +134,23 @@ test('the rain asks for a frame each time with a band on the map and motion; not
   weather_band_set(game.weather, 4, 1, 0);
   assert.equal(fx_frame(game, T0 + 20, 1, 0), 1);
   assert.equal(fx_frame(game, T0 + 40, 0, 0), 0, 'less motion');
+});
+
+test('the place is drawn again each beat of the ring\'s dash while a ring is up, never otherwise or with less motion asked for', () => {
+  fxs.fx = fx_new();
+  fxs.beat = 0;
+  fxs.ring_on = 0;
+  const game = game_new();
+  game_set_phase(game, PHASE_PLACE);
+  const asked = (now, motion) => fx_frame(game, now, motion, 1);
+  fx_frame(game, T0, 1, 1);
+  assert.equal(asked(T0 + RING_BEAT_MS, 1), 0, 'no ring: still');
+  fxs.ring_on = 1;
+  const beats = [];
+  for (let beat = 0; beat < 7; beat++) beats.push(asked(T0 + beat * RING_BEAT_MS, 1));
+  assert.deepEqual(beats.slice(1), [1, 1, 1, 1, 1, 1], 'a draw for each beat after the first');
+  assert.equal(asked(T0 + 6 * RING_BEAT_MS + 10, 1), 0, 'and none between beats');
+  assert.equal(asked(T0 + 7 * RING_BEAT_MS, 0), 1, 'with less motion the dash stands on its first frame: one last draw');
+  assert.equal(asked(T0 + 8 * RING_BEAT_MS, 0), 0);
+  fxs.ring_on = 0;
 });

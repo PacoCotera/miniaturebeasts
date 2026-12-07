@@ -88,14 +88,16 @@ function mapmarks_entries() {
 }
 
 // The entries of a pack made from its manifest, one a row in the row's order: a picture row's source through the row's `colours` word at
-// the row's dx, dy, the source doubled first where the row's `scale` is 2; a table row of the `own` colours is the colour list of its
-// picture (`own_table` makes the entry of it: 4 bytes a colour unless the pack says otherwise), any other its own table in its table
-// source, found by the row's name; a table row with `by` is made by our own code, the function it names (no source file holds it).
+// the row's dx, dy, the source doubled first where the row's `scale` is 2; a `sparse` row is a table of the lit pixels of its picture; a
+// table row of the `own` colours is the colour list of its picture (`own_table` makes the entry of it: 4 bytes a colour unless the pack
+// says otherwise), any other its own table in its table source, found by the row's name; a table row with `by` is made by our own code,
+// the function it names (no source file holds it).
 const MADE_BY = { 'cover_table of src/render/veil-cover.mjs': cover_table };
 
 function manifest_entries(pack, palette, own_table = (colours) => table(colours, 4)) {
   return manifest_read(ROOT, pack).entries.map((row) => {
     if (row.by !== undefined) return table(MADE_BY[row.by]());
+    if (row.colours === 'sparse') return table(picture_numbers('sparse', picture_read(ROOT, row.from), palette));
     if (row.kind === 'table' && row.colours !== 'own') return table(table_read(ROOT, row.from).tables[row.name]);
     const source = picture_scaled(picture_read(ROOT, row.from), row.scale);
     if (row.kind === 'table') return own_table(picture_colours(source));

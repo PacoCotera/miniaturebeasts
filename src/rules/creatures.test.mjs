@@ -26,7 +26,7 @@ import { sites_new } from '../state/sites.mjs';
 import { level_make } from '../store/level.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { DIR_UP, WHY_BLOCKED } from '../data/walk.mjs';
-import { MSG_NONE, MSG_BLOCK_LOIKA, ACT_LEFT, ACT_RIGHT } from '../data/codes.mjs';
+import { MSG_NONE, MSG_BLOCK_LOIKA, ACT_LEFT, ACT_RIGHT, EV_HEARD } from '../data/codes.mjs';
 import { GAIT_WALK, EASE_GRAZE, EASE_WATCH, EASE_GONE } from '../data/ease.mjs';
 import { HAB_NONE, HAB_SLEEP, DAY_LOST } from '../data/habit.mjs';
 import {
@@ -324,4 +324,15 @@ test('played: a step she hears while her sleep habit plays ends it, and the day\
   assert.equal(pl.cr_ease[s.i], EASE_WATCH);
   assert.equal(pl.cr_hab[s.i], HAB_NONE);
   assert.equal(s.g.night.sleep[8], DAY_LOST);
+});
+
+test('played: a step she hears says so in the press\'s events, with her id; one she does not hear says nothing', () => {
+  const far = press_scene(12, 60, false);
+  press_action(far.g, far.lv, ACT_RIGHT);   // a walking step to 13: 8 tiles from her
+  assert.ok(!Array.from(far.g.ev_kind).includes(EV_HEARD), 'out of her ear');
+  const near = press_scene(7, 60, false);
+  press_action(near.g, near.lv, ACT_RIGHT);   // a walking step to 8: 3 tiles
+  const at = Array.from(near.g.ev_kind).indexOf(EV_HEARD);
+  assert.ok(at >= 0, 'in her ear');
+  assert.equal(near.g.ev_a[at], 8, 'it names her');
 });
