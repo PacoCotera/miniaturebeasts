@@ -19,7 +19,10 @@ const SIDE_LAPTOP = 48;
 const SIDE_PHONE = 24;
 const DOCK_H = 44;
 const BAR = 52;
+const SHORT_GAP = 8;      // a short landscape window: the Station's panel stands this far under the bar and above the window's foot
 const FOOT = 40;          // the build line's block: 12 above, 12 of text, 16 below
+// a short landscape window (a phone held sideways): index.html's bar row and this plan read the same query
+const SHORT = '(orientation: landscape) and (max-height: 500px)';
 const listeners = [];
 let last = null;
 
@@ -89,7 +92,8 @@ function companion_place(plan, snap) {
   co.style.width = sw + 'px';
   co.style.marginLeft = fit_pos((bw - sw) / 2) + 'px';
   const panel = EDGE + fit_up(SCREEN_H * scale) + tray_c;
-  const top = Math.max(0, Math.floor((plan.zone - (plan.raw + GAP + DOCK_H)) / 2));
+  // a short landscape window: the dock row is in the bar, so the panels stand a little under it, the Station's as tall as the window allows
+  const top = window.matchMedia(SHORT).matches ? SHORT_GAP : Math.max(0, Math.floor((plan.zone - (plan.raw + GAP + DOCK_H)) / 2));
   document.getElementById('devices').style.height = panel + 'px';
   document.getElementById('frame').style.paddingTop = top + 'px';
   const pad = document.getElementById('pad');
@@ -119,7 +123,8 @@ function station_plan(bw, cap) {
   const cols = side_cols(step);
   const side = window.innerWidth >= FACE_W ? SIDE_LAPTOP : SIDE_PHONE;
   const by_width = (window.innerWidth - 2 * side - cols.left - cols.right) / FACE_W;
-  const zoom = snap64(Math.max(1 / 16, Math.min(1, by_width, (cap - 2 * EDGE) / FACE_H)));
+  const room = window.matchMedia(SHORT).matches ? window.innerHeight - BAR - 2 * SHORT_GAP : cap;
+  const zoom = snap64(Math.max(1 / 16, Math.min(1, by_width, (room - 2 * EDGE) / FACE_H)));
   const face_h = fit_up(FACE_H * zoom);
   const panel = [cols.left + FACE_W * zoom + cols.right, Math.max(face_h, side_h(step)) + 2 * EDGE];
   return {

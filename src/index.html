@@ -111,6 +111,18 @@ try { if (sessionStorage.getItem('mbrw-fresh')) { sessionStorage.removeItem('mbr
   .ds-lamps { display: flex; gap: 24px; font-size: 12px; line-height: 16px; color: var(--mist); }
   .ds-lamp { display: flex; align-items: center; gap: 8px; }
   .ds-lamp img { width: 16px; height: 16px; image-rendering: pixelated; }
+  /* the Station on a touch phone held upright: its face is small, so one line asks for the phone to be turned (the note's look; shown with the Station's panel) */
+  #turn-line { display: none; box-sizing: border-box; width: var(--col-w); margin-bottom: 16px; padding: 12px; background: var(--bar); border: 1px solid var(--hairline); border-radius: 8px; color: var(--mist); font-size: 12px; line-height: 16px; }
+  @media (pointer: coarse) and (orientation: portrait) { #devices:has(#station-view:not([hidden])) #turn-line { display: block; } }
+  /* a short landscape window (a phone held sideways; frame-fit.mjs reads the same query): the tabs, Options, the note, Dock and Out share the bar, the panel takes the height below it */
+  @media (orientation: landscape) and (max-height: 500px) {
+    #bar { justify-content: flex-start; padding-left: 12px; }
+    #bar-in { width: 330px; }
+    #devices { justify-content: flex-start; }
+    #asleep, #dockrow { position: fixed; top: 4px; margin: 0; height: 44px; z-index: 1; }
+    #asleep { left: 350px; right: 284px; width: auto !important; padding: 0 8px; gap: 8px; overflow: hidden; }
+    #dockrow { right: 12px; width: 264px; }
+  }
   [hidden] { display: none !important; }
   @media (pointer: coarse) { .op-btn { height: 44px; } .op-row { min-height: 56px; } }
 </style>
@@ -140,6 +152,7 @@ try { if (sessionStorage.getItem('mbrw-fresh')) { sessionStorage.removeItem('mbr
   <button data-key="case" aria-label="Case" hidden>Case</button>
 </div>
 </div>
+<div id="turn-line" role="note">Turn your phone sideways to read the Station.</div>
 <div id="asleep" role="status" hidden><img id="asleep-mark" alt="" hidden><span>It wakes when your first pod comes home.</span></div>
 <div id="station-view" hidden>
   <div id="st-window"><iframe id="st-frame" title="Station screen" allow="" loading="eager"></iframe></div>
