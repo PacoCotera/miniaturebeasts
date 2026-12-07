@@ -73,5 +73,8 @@ export const WORD_WAY_CROSSINGS = ' crossings';
 export const WORD_WAY_LIGHT = ' light';
 export const WORD_WAY_THEN_FLAG = ' · +';
 export const WORD_WAY_TO_FLAG = ' to the flag';
+// The card's row where Go there is offered (rules/go-there.mjs), before the way's price: "✓ Go there · 3 crossings · 30 light".
+// Stand-ins for the editor's words, as the file's other lines are.
+export const WORD_GO_THERE = '✓ Go there · ';
 export const WORD_WAY_NONE = 'No way known yet';
 export const WORD_WAY_BACK = 'Case · way back';           // the card's last line, the Case key's hint, away from the flag

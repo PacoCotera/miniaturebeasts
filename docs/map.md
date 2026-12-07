@@ -200,6 +200,12 @@ One function draws the land at a size into the 450 x 532 view picture. For each 
 - **The cue:** with a target set and its way known, on foot in a place, `render/edgecue.mjs` draws a small framed box (24 px, night ground, orange frame) at the middle of the side of the view he leaves by, holding the signed `arrow_<way>_20` of that side (`MAPPIECE_WAY_ARROW_20`). The side is `state/target-cue.mjs` `target_cue_side`, the first crossing of the way (`state/map-way.mjs` `map_way_next`) from the place he stands in; it is searched from that place, so it stays until he crosses, and it goes with the target (arriving, clearing) or when no way is known. On the top side the box stands under the goal band. The arrow reads at 20 px inside the box; no slot is left for art.
 - **Way back:** the Case key on the open map (free there: the pad moves the cursor, Call changes the size, back closes, the check button sets the target). `rules/target.mjs` `target_way_back` is the check button's toggle with the flag's place (`game.start_cell`): the flag becomes the target, and the Case key again (or the check button on the flag's own card) clears it. The band, the way and the cue are the target's own. The map card ends with the line "Case · way back" (`data/map-words.mjs` `WORD_WAY_BACK`, a stand-in for the editor) on any place but the flag's own, where the card has room.
 
+## Step 6: Go there (rewrite-map-6-1; no save change)
+
+- **Offered** (`state/map-way.mjs` `map_go_there_crossings`): on the reach view, with a target in a place he has been in and a way to it only over places he has been in (`game.been`; `map_walked_crossings`, the way's own search with the seen places swapped for the walked ones). The target's card then begins its way line with "✓ Go there · " (`data/map-words.mjs` `WORD_GO_THERE`, a stand-in for the editor): "✓ Go there · 3 crossings · 30 light". Elsewhere the line is today's. In a place, where the reach view's step is not his, it is not offered.
+- **The key:** the check button on the target's own place, where it is offered, goes there; on his own place it clears the target (before, it did nothing there), so a target Go there is offered for is cleared from the map by that, or replaced by another. No new key.
+- **The crossing:** `rules/go-there.mjs` presses the reach view's own step (`expedition_press`) once a crossing along the walked way: its 10 light, clock, night and storm. It stops after a crossing that was refused, one that brought a new part of the day (dusk, night, the day turning), cost a plate or put the Probe dark, and leaves him in the place he reached with the target kept; a second press goes on. Arriving clears the target as for any step. Light only: the storm moves by the light spent.
+
 ## RAM and flash
 
 Against `docs/ram-plan.md` (256 KB of internal memory for the game, 161,042 bytes in use at `78af046`; 32 MB of PSRAM).
@@ -294,7 +300,7 @@ What the checks do about it:
 - **The stills.** The start map, the reach view and the menu's Map are judged beside the proposal's mocks (internal repo `tools/credit-runner/runs/map-design-1/pictures/`), not beside the reference's stills. Of `runs/rewrite-screens-3/final.md`: T1, T6, T7 and T10 are answered by this section (those screens are drawn to the proposal); T23's "Look around" and "Full map" rows are answered by the Map row. T2, T3, T4, T8, T9 and T11 (the top bar's title, the bottom line's words, the goal line, the boxed hint) are words, not the map's drawing, and stay tasks.
 - **The picture test** that compared the rewrite's block map with the page's (`render/map.test.mjs`, `map_picture`) goes with the function it tested.
 
-Not built yet (the proposal's later steps): marks other than him and the flag, the cursor and the card, the target and its way, his own marks, Go there, the trodden line, the reach's dashed square, the storm's column and the weather on the map.
+Not built yet (the proposal's later steps): marks other than him and the flag, the cursor and the card, the target and its way, his own marks, the trodden line, the reach's dashed square, the storm's column and the weather on the map.
 ```
 
 Step 2 adds to "Different on purpose":

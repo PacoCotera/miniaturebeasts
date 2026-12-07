@@ -4,9 +4,10 @@
 // and nothing in this file spends any light.
 import { game_set_target, game_set_target_who } from '../state/game.mjs';
 import { target_place } from '../state/map-target.mjs';
-// The check button on the map: the place at `cell` becomes the target, or stops being it when it is. His own place is not one.
+// The check button on the map: the place at `cell` becomes the target, or stops being it when it is. His own place is not one, and the
+// button there clears the target: on the target's own card it is Go there (rules/go-there.mjs) where that is offered.
 export function target_toggle(game, cell) {
-  if (cell === game.cell) return;
+  if (cell === game.cell) { game_set_target(game, -1); return; }
   game_set_target(game, cell === game.target ? -1 : cell);
 }
 

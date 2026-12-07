@@ -2,11 +2,12 @@
 // which it asks what a place is. The places are those of the realm's grid, crossed one side at a time, and only where the reach view's
 // own step would cross: a place within the Probe's reach, held by the game, over a side that opens (state/edge.mjs); where no such way
 // is known the answer is none. Nothing is spent and nothing is written but the caller's own list. Whole numbers only.
-import { MAP_CELLS } from '../data/expedition.mjs';
+import { MAP_CELLS, PHASE_MAP } from '../data/expedition.mjs';
 import { DIR_COUNT } from '../data/walk.mjs';
 import { known_place_seen } from './map-known.mjs';
 import { edge_side_open } from './edge.mjs';
 import { realm_cheb, realm_neighbour } from './realm.mjs';
+import { target_place } from './map-target.mjs';
 
 const back = new Int16Array(MAP_CELLS);    // the place each place was first reached from; -1 where it was not reached
 const queue = new Int16Array(MAP_CELLS);
@@ -22,9 +23,16 @@ function crossing_open(game, cell, side, next) {
   return here !== null && there !== null && edge_side_open(here, there, side) === 1;
 }
 
-// Breadth first from the place `from` until `to` is reached, over the places he has seen and `to` itself (a target may not be seen yet),
-// by the crossings he can make. Fills `back`; returns whether `to` was reached.
-function search(game, from, to) {
+// May the search enter the place `next` on its way to `to`?
+function may_cross_into(game, next, to, walked) {
+  if (walked === 1) return game.been[next] === 1;
+  return next === to || known_place_seen(game, next) === 1;
+}
+
+// Breadth first from the place `from` until `to` is reached, by the crossings he can make: over the places he has seen and `to` itself (a
+// target may not be seen yet), or with `walked` 1 over the places he has been in, `to` among them. Fills `back`.
+// Returns whether `to` was reached from `from` by those crossings.
+function search(game, from, to, walked) {
   back.fill(-1);
   back[from] = from;
   let head = 0;
@@ -35,7 +43,7 @@ function search(game, from, to) {
     for (let side = 0; side < DIR_COUNT; side++) {
       const next = realm_neighbour(cell, side);
       if (next < 0 || back[next] >= 0) continue;
-      if (next !== to && known_place_seen(game, next) === 0) continue;
+      if (!may_cross_into(game, next, to, walked)) continue;
       if (!crossing_open(game, cell, side, next)) continue;
       back[next] = cell;
       queue[tail++] = next;
@@ -46,7 +54,17 @@ function search(game, from, to) {
 
 // The fewest crossings from the place `from` to the place `to`, or -1 where no way over the land he has seen is known.
 export function map_way_crossings(game, from, to) {
-  if (search(game, from, to) === false) return -1;
+  return reached_crossings(game, from, to, 0);
+}
+
+// The same over the places he has been in only (Go there's way: the map never takes him somewhere he has not been), or -1 where `to` is
+// not joined to `from` by them.
+export function map_walked_crossings(game, from, to) {
+  return reached_crossings(game, from, to, 1);
+}
+
+function reached_crossings(game, from, to, walked) {
+  if (search(game, from, to, walked) === false) return -1;
   let crossings = 0;
   for (let cell = to; cell !== from; cell = back[cell]) crossings++;
   return crossings;
@@ -64,8 +82,25 @@ export function map_way_places(game, from, to, way) {
 
 // The place after `from` on the way to `to`, or -1 where `to` is `from` or no way is known: where the first crossing of the way leads.
 export function map_way_next(game, from, to) {
-  if (map_way_crossings(game, from, to) < 1) return -1;
+  return first_of(game, from, to, 0);
+}
+
+// The same over the places he has been in only.
+export function map_walked_next(game, from, to) {
+  return first_of(game, from, to, 1);
+}
+
+function first_of(game, from, to, walked) {
+  if (reached_crossings(game, from, to, walked) < 1) return -1;
   let cell = to;
   while (back[cell] !== from) cell = back[cell];
   return cell;
+}
+
+// How many crossings Go there (rules/go-there.mjs) would make from the place he stands in, 0 where it is not offered: not on the reach
+// view, no target, or no way to it over places he has been in.
+export function map_go_there_crossings(game) {
+  const target = target_place(game);
+  if (game.phase !== PHASE_MAP || target < 0) return 0;
+  return Math.max(0, map_walked_crossings(game, game.cell, target));
 }
