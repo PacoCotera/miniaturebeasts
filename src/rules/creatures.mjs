@@ -249,17 +249,6 @@ function creature_routine(game, level, i, rt, step) {
   }
 }
 
-// At a part-of-day turn a Loika who is alert or watching (and not bolted) is let go to her routine, whose target was made for the part
-// before (the reference's creatureTick, index.html :3719); her ease is kept and hears her again on the way.
-function creature_released(game, i, rt) {
-  const place = game_here(game);
-  const looking = place.cr_st[i] === ST_ALERT || place.cr_st[i] === ST_WATCH;
-  if (looking && place.cr_gone[i] === 0 && place.cr_go_part[i] >= 0 && place.cr_go_part[i] !== rt) {
-    game_cr_state(game, i, ST_IDLE, 0);
-    game_cr_goes(game, i, 0);
-  }
-}
-
 // The action of a creature nothing else has taken (the last branch of the reference's creatureTick): an idle one settles or goes for fruit
 // and, when it does neither and is not settling, goes about its own: a routine kind by its haunts, any other by the idle step.
 function creature_idle(game, level, i, rt, step) {
@@ -277,9 +266,8 @@ function creature_act(game, level, i, rt, step) {
   if ((SP_FLAGS[game_here(game).cr_sp[i]] & SPF_ROUTINE) !== 0) {
     creature_hears(game, level, i, rt, step);
     if (creature_action_taken(game, level, i, rt, step.turned)) return;
-    creature_released(game, i, rt);
   }
-  if (moment_finish(game, level, i) === 1 || notice_tick(game, level, i, WORLD) === 1) return;
+  if (moment_finish(game, level, i) === 1 || notice_tick(game, level, i, WORLD, rt) === 1) return;
   if (shelter_huddle(game, level, i, WORLD) === 1) return;
   creature_idle(game, level, i, rt, step);
 }

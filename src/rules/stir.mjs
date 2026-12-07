@@ -20,7 +20,7 @@ import { settle_begun } from './settle.mjs';
 // (a tile it may not step into) and 1 while he walks.
 // The creature that hears his step: a kind without a routine counts no wary row for the stir (wary stays 0), a Loika counts hers.
 const EAR = ease_ear_new();
-const JUDGE = { anchor: 0, hear: 0, walking: 0 };
+const JUDGE = { anchor: 0, hear: 0, walking: 0, turned: 0 };
 const OPT_X = new Int16Array(4);
 const OPT_Y = new Int16Array(4);
 
@@ -30,7 +30,7 @@ function squared(ax, ay, bx, by) {
 
 // Is the tile in his sight: the sight's own radius (the night's and the fog's), not the window (the creature is in the window already).
 function in_sight(game, x, y) {
-  const limit = sight_d2(game);
+  const limit = sight_d2(game, JUDGE.turned);
   return limit === 0 || squared(x, y, game.x, game.y) <= limit ? 1 : 0;
 }
 
@@ -99,6 +99,7 @@ function options(game, level, i) {
 // Creature i's small step after an action that did not move it. `world`: what the action was (rules/notice.mjs). `anchor`: the tile (as
 // y * TILE_KEY + x) a Loika keeps within one tile of, her routine's or her bolt's; STIR_KEPT for a kind with no routine.
 export function stir_step(game, level, i, world, anchor) {
+  JUDGE.turned = world.turned;
   if (may_stir(game, i, world) === 0) return;
   const place = game_here(game);
   const gait = world.walking === 1 ? GAIT_WALK : GAIT_CREEP;
