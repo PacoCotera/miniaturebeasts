@@ -28,7 +28,7 @@
 // fails; a folder under src reads that folder of src/ only
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { require_rebased } from './rebased-tree.mjs';
-import { FOLDERS, total, counts_text, fresh_offenders } from './folder-floor.mjs';
+import { FOLDERS, total, counts_text, fresh_offenders, shown_prefix } from './folder-floor.mjs';
 import { LINE_MAX, FILE_MAX, FUNC_MAX, COMPLEXITY_MAX, PARAMS_MAX, PARAM_LAYER_LIST, LAYERED, ROT, is_gated, read_folder }
   from './check-sizes-read.mjs';
 
@@ -96,7 +96,7 @@ function raised_list(floor, key, label) {
     + '; floors ' + counts_text(kept) + ')');
   const fresh = fresh_offenders(by_folder((folder) => held[folder][key]), by_folder((folder) => floor[folder][key].offenders));
   for (const folder of FOLDERS) for (const offender of fresh[folder])
-    out.push('NEW ' + label + ': ' + (folder === 'tools' ? 'tools/' : '') + offender + ' (' + held[folder][key].get(offender) + ')');
+    out.push('NEW ' + label + ': ' + shown_prefix(folder) + offender + ' (' + held[folder][key].get(offender) + ')');
   return out;
 }
 
@@ -176,7 +176,7 @@ if (args.includes('--all')) {
     console.log('  ' + folder + ' one-letter names: parameters ' + held[folder].kinds.parameter + ', locals ' + held[folder].kinds.local);
     console.log('  ' + folder + ' most used: ' + used);
     for (const [key, label] of LISTS) for (const [offender, why] of held[folder][key])
-      console.log('  ' + label + ': ' + (folder === 'tools' ? 'tools/' : '') + offender + ' (' + why + ')');
+      console.log('  ' + label + ': ' + shown_prefix(folder) + offender + ' (' + why + ')');
     for (const [key, label] of ROT) for (const line of held[folder].rot[key]) console.log('  ' + label + ': ' + line);
   }
 }

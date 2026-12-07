@@ -8,4 +8,5 @@ tools/    the checks themselves and the floors they read
 assets/   the art packs and the asset manifests
 baked/    the baked data the replays and the land read
 vendor/   the libraries the game loads
+station/  the Station's code: its unit tests, the size floors and the built face's stamp
 .github/workflows/   the checks themselves

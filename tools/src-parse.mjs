@@ -12,9 +12,11 @@ import * as acorn from '../vendor/acorn/acorn.mjs';
 
 export const SRC_ROOT = new URL('../src/', import.meta.url).pathname;
 export const TOOLS_ROOT = new URL('../tools/', import.meta.url).pathname;
+export const STATION_ROOT = new URL('../station/', import.meta.url).pathname;
 // The folders the size and maintainability checks count, each with its own floor: tools/ is code a maintainer reads too
-// (lead, 12-03). vendor/ is not ours and stays out.
-export const FOLDER_ROOTS = { src: SRC_ROOT, tools: TOOLS_ROOT };
+// (lead, 12-03); station/ is the Station's code, which starts at the counts it came with and may only go down.
+// vendor/ is not ours and stays out.
+export const FOLDER_ROOTS = { src: SRC_ROOT, tools: TOOLS_ROOT, station: STATION_ROOT };
 
 // The paths of the game's own .mjs files under `dir` (ending in /), sorted; a test file is `*.test.mjs` or store/save/test.mjs.
 export function source_files(dir = SRC_ROOT) {
