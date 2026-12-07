@@ -1,4 +1,4 @@
-// check-sizes and check-maint count src/ and tools/ as two folders and gate the sum. Each test makes a small tree (src/, tools/, bin/ with
+// check-sizes and check-maint count src/, tools/ and station/ as three folders and gate the sum. Each test makes a small tree (src/, tools/, station/, bin/ with
 // copies of the checks and their floors, vendor/acorn/) in a temp folder and runs the checks there,
 // because a check reads the folders next to itself.
 import { test } from 'node:test';
@@ -35,6 +35,7 @@ function made_tree(files) {
   const root = mkdtempSync(join(tmpdir(), 'folder-count-'));
   mkdirSync(join(root, 'src'));
   mkdirSync(join(root, 'tools'));
+  mkdirSync(join(root, 'station'));
   mkdirSync(join(root, 'bin'));
   cpSync(join(here, '..', 'vendor', 'acorn'), join(root, 'vendor', 'acorn'), { recursive: true });
   for (const name of CHECKS) cpSync(join(here, name), join(root, 'bin', name));
@@ -52,7 +53,7 @@ function run(root, check) {
 }
 
 const LETTER = MADE + 'const q = 1;\n';
-const sizes_floor = (src, tools) => JSON.stringify({ src, tools });
+const sizes_floor = (src, tools, station = sizes_none) => JSON.stringify({ src, tools, station });
 const list = (offenders) => ({ count: offenders.length, offenders });
 const ROWS = { params_over_5: 0, comment_stale_names: 0, comment_wrap_stumps: 0, history_not_yet: 0, history_step_tags: 0,
   history_job_names: 0, history_kept_for: 0, history_later_step: 0 };
@@ -63,14 +64,14 @@ const sizes_held = (offenders, names = {}) => ({ ...ROWS, long_lines: 1, ...lett
 const sizes_none = { ...ROWS, long_lines: 0, ...letters({}), complexity: list([]), long_functions: list([]), long_files: list([]) };
 const maint_held = (offenders) => ({ long_units: list(offenders), cognitive: list([]), scores: {} });
 const maint_none = { long_units: list([]), cognitive: { count: 0, offenders: {} }, scores: {} };
-const maint_floor = (src, tools) => JSON.stringify({ src, tools });
+const maint_floor = (src, tools, station = maint_none) => JSON.stringify({ src, tools, station });
 
 test('a file of tools/ with a long line, a name and a 70-line function is counted in the tools folder', () => {
   const root = made_tree({ 'tools/made.mjs': LETTER, 'bin/sizes-floor.json': sizes_floor(sizes_none, sizes_none) });
   try {
     const { code, out } = run(root, 'check-sizes.mjs');
     assert.equal(code, 1);
-    assert.match(out, /lines over 140 rose from 0 to 1 \(src 0, tools 1, sum 1;/);
+    assert.match(out, /lines over 140 rose from 0 to 1 \(src 0, tools 1, station 0, sum 1;/);
     assert.match(out, /one-letter parameters and locals in layer tools rose from 0 to 1/);
     assert.match(out, /NEW functions over 60 lines: tools\/made\.mjs long_fn/);
   } finally { rmSync(root, { recursive: true }); }
@@ -83,8 +84,8 @@ test('moving a file from src/ to tools/ leaves the sum, so the sizes check holds
     renameSync(join(root, 'src', 'made.mjs'), join(root, 'tools', 'made.mjs'));
     const { code, out } = run(root, 'check-sizes.mjs');
     assert.equal(code, 0, out);
-    assert.match(out, /lines over 140: src 0, tools 1, sum 1 /);
-    assert.match(out, /functions over 60 lines: src 0, tools 1, sum 1 /);
+    assert.match(out, /lines over 140: src 0, tools 1, station 0, sum 1 /);
+    assert.match(out, /functions over 60 lines: src 0, tools 1, station 0, sum 1 /);
     assert.match(out, /lower the floor/);
   } finally { rmSync(root, { recursive: true }); }
 });
@@ -113,7 +114,7 @@ test('a made tools/ function over 30 code lines is a new maintainability offende
     const { code, out } = run(root, 'check-maint.mjs');
     assert.equal(code, 1);
     assert.match(out, /NEW unit over 30 code lines: tools\/made\.mjs long_fn/);
-    assert.match(out, /units over 30 code lines: 0 -> 1 \(src 0, tools 1, sum 1;/);
+    assert.match(out, /units over 30 code lines: 0 -> 1 \(src 0, tools 1, station 0, sum 1;/);
   } finally { rmSync(root, { recursive: true }); }
 });
 
@@ -124,7 +125,7 @@ test('moving a unit from src/ to tools/ leaves the maintainability sum', () => {
     renameSync(join(root, 'src', 'made.mjs'), join(root, 'tools', 'made.mjs'));
     const { code, out } = run(root, 'check-maint.mjs');
     assert.equal(code, 0, out);
-    assert.match(out, /units over 30 code lines: src 0, tools 1, sum 1 listed \(floors src 1, tools 0, sum 1\)/);
+    assert.match(out, /units over 30 code lines: src 0, tools 1, station 0, sum 1 listed \(floors src 1, tools 0, station 0, sum 1\)/);
   } finally { rmSync(root, { recursive: true }); }
 });
 
@@ -184,13 +185,13 @@ test('moved_key drops the folders of a path and keeps the function', () => {
 });
 
 test('fresh_offenders excuses a name that left the other folder and not one that is still there', () => {
-  const held = { src: new Map(), tools: new Map([['x/made.mjs f', 1]]) };
-  assert.deepEqual(fresh_offenders(held, { src: ['made.mjs f'], tools: [] }), { src: [], tools: [] });
-  const both = { src: new Map([['made.mjs f', 1]]), tools: new Map([['x/made.mjs f', 1]]) };
-  assert.deepEqual(fresh_offenders(both, { src: ['made.mjs f'], tools: [] }), { src: [], tools: ['x/made.mjs f'] });
+  const held = { src: new Map(), tools: new Map([['x/made.mjs f', 1]]), station: new Map() };
+  assert.deepEqual(fresh_offenders(held, { src: ['made.mjs f'], tools: [], station: [] }), { src: [], tools: [], station: [] });
+  const both = { src: new Map([['made.mjs f', 1]]), tools: new Map([['x/made.mjs f', 1]]), station: new Map() };
+  assert.deepEqual(fresh_offenders(both, { src: ['made.mjs f'], tools: [], station: [] }), { src: [], tools: ['x/made.mjs f'], station: [] });
 });
 
 test('total and counts_text add the folders', () => {
-  assert.equal(total({ src: 3, tools: 5 }), 8);
-  assert.equal(counts_text({ src: 3, tools: 5 }), 'src 3, tools 5, sum 8');
+  assert.equal(total({ src: 3, tools: 5, station: 2 }), 10);
+  assert.equal(counts_text({ src: 3, tools: 5, station: 2 }), 'src 3, tools 5, station 2, sum 10');
 });

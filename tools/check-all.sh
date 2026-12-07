@@ -48,7 +48,7 @@ lane check-assets "--row 27"
 lane check-words-parity
 lane check-screens
 echo "== check-station-face"
-sh "$t/check-station-face.sh" > "$out" 2>&1 9>&- || failed="$failed check-station-face"
+bash "$t/check-station-face.sh" > "$out" 2>&1 9>&- || failed="$failed check-station-face"
 tail -3 "$out"
 unit
 for c in check-creatures check-teach ../parity/run-all; do lane "$c"; done
