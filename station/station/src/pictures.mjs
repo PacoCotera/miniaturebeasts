@@ -9,12 +9,12 @@ import { registerMoving } from "./moving.mjs";
 import { gradedOf, grade } from "./light-grade.mjs";
 import { registerStepSlot } from "./room-steps.mjs";
 import { juvenileMirrored, mirrorPic, adultFacing, youngFacing } from "./facing.mjs";
-import { layeredStand, composeStand, standPictureId, standVariant, fitDown, curlPicture, curlOfStand, traitTile, chipId, CHIP_TILE, factorPicture, variantPixels } from "./layered-stand.mjs";
+import { layeredStand, composeStand, standPictureId, standVariant, fitDown, curlPicture, curlOfStand, factorPicture, variantPixels } from "./layered-stand.mjs";
 import { drawnLooks } from "./looks.mjs";
 import { portraitSource, portraitOpening } from "./portrait-source.mjs";
-import { podFromLayers, layersPlaced, figureFromLayers, podStatus, figureStatus, rackPodFromLayers, rackLayersPlaced, rackBase, rackCrownIds, rackPatternId, leastFinal } from "./podmasters.mjs";
+import { podFromLayers, layersPlaced, podStatus, rackPodFromLayers, rackLayersPlaced, rackBase, rackCrownIds, rackPatternId, leastFinal } from "./podmasters.mjs";
 import { SPECS } from "./game.mjs";
-import { emblemArt, dewArt, ICON, beamArt, founderArt, traitPic } from "./art.mjs";
+import { emblemArt, dewArt, ICON, founderArt, traitPic } from "./art.mjs";
 import { stampGenome, stampSizing, traitState } from "./genome.mjs";
 import { dimPicture, labelPlate } from "./stamplook.mjs";
 import { stampGeometry, rasterize } from "../../genome-stamp/src/stamp.mjs";
@@ -26,7 +26,6 @@ import { facePicture, windowOf } from "./face-pictures.mjs";
 import { placedAt, coatMaster, coatOf, PAINTED_COAT } from "./stands.mjs";
 import { farPicture, miniPicture } from "./lineage-pictures.mjs";
 import { registerReading, discPicture } from "./reading-pictures.mjs";
-import { dialSize, dialPixels } from "./dial-picture.mjs";
 
 const SHEET_IDS = {};   // the Level 2 sheet's current entry of each kind (library-sheet.mjs keeps its pictures)
 const LINEAGE_IDS = {};   // Level 3's current entry of each kind (lineagefar, lineagemini); a newer one supersedes it
@@ -67,9 +66,6 @@ const hatchPB = (w = 112) => { const pb = new PB(w, 56); pb.rect(0, 2, w, 52, C.
 // The find's place picture at the size it is asked for (drawn at that size, never scaled): a frame, a dark inner square and the place's colour in the middle.
 const placePB = (place, size = 16) => { const pb = new PB(size, size), c = C[PLACE_COL[place] || "mist"], k = size / 16; pb.rect(k, k, size - 2 * k, size - 2 * k, c); pb.rect(3 * k, 3 * k, size - 6 * k, size - 6 * k, C.ink); pb.rect(5 * k, 5 * k, size - 10 * k, size - 10 * k, c); return pb; };
 // A kin's ring: the small pod's circle, a 2 px band in `hairline`.
-const kinRingPB = (size, band) => { const pb = new PB(size, size), R = size / 2; for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const d = Math.hypot(x + 0.5 - R, y + 0.5 - R); if (d <= R && d > R - band) pb.set(x, y, C.hairline); } return pb; };
-const growPB = () => { const pb = new PB(16, 16); pb.rect(7, 6, 2, 9, C.leaf); pb.poly([[7, 8], [1, 3], [7, 5]], C.sprout); pb.poly([[9, 6], [15, 1], [9, 3]], C.sprout); pb.outline(() => C.ink); return pb; };
-const waitingPB = () => { const pb = new PB(24, 24); for (const x of [6, 12, 18]) { pb.ell(x, 12, 3, 4, C.mist); } pb.outline(() => C.slate); return pb; };
 const starPB = () => dewArt(12);
 // The stamp on its label: cells of whole pixels, cell = floor(104 / (N + 2)) and at least 2, drawn with its quiet margin, centred on the 120 label.
 export function stampPicture(frame, genome, readIds) {
@@ -134,10 +130,6 @@ export function registerPictures(reqs, env) {
         const unknown = !r.species && r.state === "sealed" && masterAt("pod-collection-unknown", 88, 112);   // the unknown pod is the signed master itself, as the full-size pod is
         put(r.id, w, h, "the collection pod's layers", () => { if (!unknown && !layersPlaced("collection")) return new PB(w, h); const big = unknown ? assetOf("pod-collection-unknown") : podFromLayers("collection", pair, frame?.pod.shellPattern, SPECS.pods.podLayers.patterns, r.state === "sealed", frame?.taxonomy?.clan ?? null), px = fitDown(big.rgba(), big.w, big.h, w, h); return { w, h, rgba: () => px }; }); break;
       }
-      case "podicon": {   // the founder's pod in the Incubate panel's price (build spec 6a.2): the renderer's collection pod (88 x 112) reduced once to 16 x 20 in the logic process
-        const frame = r.species ? env.frameOf(r.species) : null, pair = frame ? frame.pod.colourPair.map((c) => c.hex) : UNKNOWN_PAIR(), [w, h] = r.size;
-        put(r.id, w, h, "the collection pod's layers", () => { if (!layersPlaced("collection")) return new PB(w, h); const big = podFromLayers("collection", pair, frame?.pod.shellPattern, SPECS.pods.podLayers.patterns, false, frame?.taxonomy?.clan ?? null), px = fitDown(big.rgba(), big.w, big.h, w, h); return { w, h, rgba: () => px }; }); break;
-      }
       case "relit": {   // a figure lit to the capsule's roof lamp, with its shadow and the moss blades in front of its feet, one picture (relight.mjs), made in the logic process; parts: [{ id, over?: [id] }], bg: { id, at: [x, y] } or null
         const ok = r.parts.every((p) => isFilled(p.id) || hasAsset(p.id));
         registerAsset({ id: r.id, w: r.area[0], h: r.area[1], status: "derived", until: null, build: () => { let data = null; return { w: r.area[0], h: r.area[1], rgba: () => { if (data) return data;
@@ -147,10 +139,6 @@ export function registerPictures(reqs, env) {
         break;
       }
       case "place": putOrMaster(r.id, `place-${r.place}-${r.size || 16}x${r.size || 16}`, r.size || 16, r.size || 16, "the place picture set", () => placePB(r.place, r.size || 16), STAND_IN); break;
-      case "kinring": putOrMaster(r.id, `ring-kin-${r.size}x${r.size}`, r.size, r.size, "the pod list master", () => kinRingPB(r.size, r.band), STAND_IN); break;
-      case "grow": putOrMaster(r.id, "mark-can-grow-16", 16, 16, "the can-grow mark's master", growPB, STAND_IN); break;
-      case "waiting": putOrMaster(r.id, "mark-waiting-24", 24, 24, "the waiting mark's master", waitingPB, STAND_IN); break;
-      case "figure": put(r.id, r.size[0], r.size[1], "the figure masters (mist and clear)", () => figureFromLayers(r.mist, r.clear, r.alpha, r.size), { status: figureStatus(r.mist, r.clear) }); break;
       case "slot": {   // a master at exactly this size takes the id; otherwise the id is an empty slot, waiting
         if (registerStepSlot(r, SPECS.rooms)) break;   // a room picture at a step of the day curve (room-steps.mjs): derived from the two paintings the step mixes
         const m =assetEntry(r.master), e = assetEntry(r.id);
@@ -158,22 +146,9 @@ export function registerPictures(reqs, env) {
         else registerSlot({ id: r.id, w: r.size[0], h: r.size[1], until: r.until });
         break;
       }
-      case "traittile": {   // a Markings or Signature size tile: the trait chip of the look shown, cropped and reduced once here (layered-stand.mjs traitTile); an empty slot where the chip is not placed
-        const [w, h] = r.size; if (hasAsset(r.id)) break;
-        const cid = chipId(r.species, r.trait, r.look);   // release 21c: the chip master of the look shown
-        if (!cid || !masterAt(cid, CHIP_TILE.chip[0], CHIP_TILE.chip[1])) { registerSlot({ id: r.id, w, h, until: r.until }); break; }
-        registerAsset({ id: r.id, w, h, status: "derived", until: null, build: () => { let data = null; return { w, h, rgba: () => data ?? (data = traitTile(assetOf(cid), r.size).rgba()) }; } });
-        break;
-      }
       case "hatch": putOrMaster(r.id, `ring-hatch-${r.size[0]}x${r.size[1]}`, r.size[0], r.size[1], "the pod list master", () => hatchPB(r.size[0]), STAND_IN); break;
-      case "beam": put(r.id, r.size[0], r.size[1], until, () => beamArt(r.size[0], r.size[1]), STAND_IN); break;   // a code-drawn light: never in a golden
       case "emblem": putOrMaster(r.id, `rail-emblem-${r.chapter}-${r.state || "unread"}-24x24`, 24, 24, "the chapter rail master", () => emblemArt(r.chapter, 24), STAND_IN); break;
       case "star": putOrMaster(r.id, "glint-star-12x12", 12, 12, "the glint master", starPB, STAND_IN); break;
-      case "dial": {   // the reading dial (the pod picker): built-drawn from its geometry (dial-picture.mjs), 14 x 14, 25 x 14 with the lock
-        const [w, h] = dialSize(r.sealed); if (hasAsset(r.id)) break;
-        registerAsset({ id: r.id, w, h, status: "derived", until: null, build: () => { let data = null; return { w, h, rgba: () => data ?? (data = dialPixels(r.n, r.m, r.sealed)) }; } });
-        break;
-      }
       case "stampplate": put(r.id, r.size, r.size, "the stamp label's plate (the stampCase look)", () => labelPlate(r.size, RGB[C.bone], RGB[C.hairline], r.k)); break;   // the plate of the 120 label, dimmed by K × WARM with its hairline edge (stamplook.mjs)
       case "stamp": put(r.id, r.size, r.size, "the stamp's label art", () => { const fr = env.frameOf(r.species), g = r.bud ? env.budGenome() : r.mibi != null ? env.mibiGenome(r.mibi) : (() => { const p = env.podById(r.pod); return r.choices ? env.founderGenome(p, r.choices) : p.genome; })(); const built = stampPicture(fr, g, r.read), pic0 = built.build(), pic = r.quiet ? clearMargin(pic0, built.cell) : pic0; return r.k ? dimPicture(pic, r.k) : pic; }); break;   // with a k the stamp is dimmed in linear light when it is rasterised (stamplook.mjs)
       case "founder": { const painted = placedPic(coatMaster(`mibi-adult-${r.species}-${r.size[0]}x${r.size[1]}`, r.species, r.coat), r.size[0], r.size[1]) ?? paintedFallback(r.species, "adult", r.size[0], r.size[1]);   // Create's founder: the species' painted adult, one flat picture, never the rig render (a nearer size reduced when none at this size)
@@ -265,7 +240,7 @@ export function registerPictures(reqs, env) {
           const p = r.kind === "lineagefar" ? farPicture(r.input, SPECS.library, { rgb, ground: sheetGround() }) : miniPicture(r.input, SPECS.library, { rgb }); console.log(`# lineage ${r.id}: rendered in ${p.ms.toFixed(1)} ms`); return (data = p.rgba); } }; } });
         break;
       }
-      case "pagestage": case "pagescale": case "pageboard": case "nursery": case "podpage": case "pairing": case "traitshape": case "readchamber": case "readrail": case "readdisc": case "readgather": case "readstamp": case "readplate": registerReading(r, env); break;   // the reading screen v2's composed pictures (reading-pictures.mjs)
+      case "pagestage": case "pagescale": case "pageboard": case "nursery": case "podpage": case "pairing": case "traitshape": case "readdisc": registerReading(r, env); break;   // the composed pictures of reading-pictures.mjs
       default: throw new Error("unknown picture kind " + r.kind);
     }
   }

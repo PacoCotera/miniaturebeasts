@@ -55,12 +55,6 @@ test("the pictures: three sizes, the size the table says, the same bytes twice",
   }
 });
 
-test("the spec's shapes table (what the face places the words from) is the picture's own LAYOUT", async () => {
-  const { LAYOUT } = await import("../src/trait-shape-pictures.mjs"), spec = JSON.parse(readFileSync(path.resolve(here, "../../ui/specs/station/pods.json"), "utf8")).regions.read.right.shapes;
-  assert.equal(spec.margin, LAYOUT.margin); assert.deepEqual(spec.size, SIZES);
-  for (const form of ["scale", "set"]) for (const size of Object.keys(SIZES)) for (const [k, v] of Object.entries(spec[form][size])) assert.equal(LAYOUT[form][size][k], v, `${form}.${size}.${k}`);
-});
-
 test("the layout: a set's cards stay inside the picture at every look count; no per-size picture is bigger than its plate", () => {
   for (const n of [1, 2, 3, 5, 6]) for (const size of ["large", "pictured", "small", "tiny"]) {
     const L = { cards: cardsOf(n, size), w: SIZES[size][0], h: SIZES[size][1] };

@@ -349,7 +349,3 @@ export const crackArt = () => art("crack", () => { const pb = new PB(70, 70); pb
 export const waitLamp = () => art("waitlamp", () => { const pb = new PB(10, 10); pb.ell(5, 5, 4, 4, C.sky); pb.ell(3.5, 3.5, 1.3, 1.3, C.ice); pb.outline(() => C.deep); return pb; });
 
 
-// A cool beam from above on the specimen stage: a flat cone of one colour, no grain (chrome is crisp). 
-export function beamArt(w, h) { return art("beam" + w + "x" + h, () => { const pb = new PB(w, h);
-  for (let y = 0; y < h; y++) { const hw = w * 0.12 + (w * 0.38 * y) / h, x0 = Math.ceil(w / 2 - hw), x1 = Math.floor(w / 2 + hw); pb.rect(x0, y, x1 - x0, 1, C.tealD); }
-  return pb; }); }

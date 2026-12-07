@@ -27,13 +27,13 @@ test("with the developer setting off or no plate that holds, holdOn is false and
 
 test("F5b: a ✓ let go before the ring is full (the face says confirm:early) puts Keep holding [✓ cap] in the middle slot for hold.keepMs; a full ring clears it; with no hold plate it does nothing", () => {
   const { h } = rig(); h.specs.frame = SPECS.frame; let t = 0; const h2 = createHost({ send: () => {}, nowMs: () => t, light: () => "day", key: () => {} }); h2.save = () => {};
-  UI.screen = "pods"; UI.hold = true; G.settings.realmSleep = true;
+  UI.screen = "vivarium"; UI.hold = true; G.settings.realmSleep = true;
   try {
     const keep = () => screenProps(null).msg.frame.line.subject;
-    onFaceMessage(h2, { t: "intent", seq: 1, screen: "pods", target: "hold", verb: "confirm:early" }); assert.equal(UI.keep != null, true); assert.match(keep(), /^Keep holding \{key:confirm\}$/, "the line names the ✓ cap by its token");
+    onFaceMessage(h2, { t: "intent", seq: 1, screen: "vivarium", target: "hold", verb: "confirm:early" }); assert.equal(UI.keep != null, true); assert.match(keep(), /^Keep holding \{key:confirm\}$/, "the line names the ✓ cap by its token");
     t = SPECS.frame.hold.keepMs - 1; h2.frame(); assert.equal(UI.keep != null, true, "still there just before keepMs"); t = SPECS.frame.hold.keepMs + 1; h2.frame(); assert.equal(UI.keep, null, "gone after keepMs");
-    onFaceMessage(h2, { t: "intent", seq: 2, screen: "pods", target: "hold", verb: "confirm:early" }); assert.equal(UI.keep != null, true); onFaceMessage(h2, { t: "intent", seq: 3, screen: "pods", target: "hold", verb: "confirm:held" }); assert.equal(UI.keep, null, "a full ring clears it");
-    UI.hold = false; onFaceMessage(h2, { t: "intent", seq: 4, screen: "pods", target: "hold", verb: "confirm:early" }); assert.equal(UI.keep, null, "no plate that holds: nothing said");
+    onFaceMessage(h2, { t: "intent", seq: 2, screen: "vivarium", target: "hold", verb: "confirm:early" }); assert.equal(UI.keep != null, true); onFaceMessage(h2, { t: "intent", seq: 3, screen: "vivarium", target: "hold", verb: "confirm:held" }); assert.equal(UI.keep, null, "a full ring clears it");
+    UI.hold = false; onFaceMessage(h2, { t: "intent", seq: 4, screen: "vivarium", target: "hold", verb: "confirm:early" }); assert.equal(UI.keep, null, "no plate that holds: nothing said");
   } finally { UI.hold = false; UI.keep = null; G.settings.realmSleep = false; }
 });
 

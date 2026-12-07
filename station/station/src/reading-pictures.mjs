@@ -1,29 +1,19 @@
-// The reading screen's pictures (the reading screen spec §2.1, §2.3, §2.4, §3), composed in the logic process once by id and sent to the face as one picture each: the face never blurs,
-// blends, tints or scales. Every soft edge was baked by the cut tool (ui/tools/readinstrument5cuts.py: the chamber's two lights, the scan cut to the body, the rim, the part
-// masks and their lines, the legs cut hard at stand row 220); here the pieces are put together for one pod:
-//   readchamber  the chamber at 30,70 (548 x 356, opaque): its light (overview or close), and on it the specimen at its place (overview 0.94, close 1.16, detail 1.30; the Tuikis 0.98),
-//                read parts painted with the grade, the 22 % rim light, the contact shadow and the 10 % floor reflection, unread parts the dark glass volume with the mint scan, the chapter
-//                in hand tinted (16 %, the legs 20 %) and outlined in its colour at the overview, tinted only (20 % screen and 20 % colour) at close and detail; the pane fades 22 px to the shelf.
-//                One picture of one size for every place, so the 200 ms dither between places and the read's sweep clip run between pictures of one size (§2.1).
-//   readrail     the gene-tag rail of the pod, 526 x 71 at 40,443 (clear where there is no tag): the lane caps (95 % read, 60 % unread, 30 % sealed), the tags (two copies of 31 px,
-//                shown over carried with a 1 px dark divider, 63 tall at y 450, 3 px apart), an empty tag the template, a read look its colour over a 32 %-darker carried half with its
-//                flat pattern, a read doing a lit bar of 1 to 3 segments or footfall dots, a sealed lane a graphite cap with a lock. `size: "small"` is the panel's and Compare's rail (§4), 272 x 40.
+// The pictures of her page, her chapter, her board, the nursery and the discs of a trait's looks, composed in the logic process once by id and sent to the face as one picture each: the face never blurs,
+// blends, tints or scales.
 //   readdisc     a look's disc (round, its inner shade and a drop shadow; picture = d + 8), veiled at 28 % for a carried size; the template chips at 92 %; the unread disc of a trait
 //                (the ghost of its first look and the "?" in the chapter colour).
-//   readgather   the stamp moment's gathered picture: the rail's lanes at their blocks' places on the stamp box, at the stamp's size (§2.7).
 // Pure: the same request gives the same bytes.
 import { assetEntry, asset as assetOf, registerAsset, hasAsset, registerSlot } from "../../ui/assets.mjs";
 import { layeredStand, composeStand, resample } from "./layered-stand.mjs";
 import { drawnLooks } from "./looks.mjs";
 import { coatMaster } from "./stands.mjs";
-import { stampGenome, stampSizing } from "./genome.mjs";
-import { CH, railLayout } from "./reading-rail.mjs";
-export { CH, CH_TOKEN, railLayout, railLanes } from "./reading-rail.mjs";
-import { stampGeometry, rasterize } from "../../genome-stamp/src/stamp.mjs";
 import { lookColours } from "./specimen.mjs";
 import { SIZES, shapePicture, picSizeOf } from "./trait-shape-pictures.mjs";
 import { cropSpecOf, cropPixels, coverWindow, ART, CHIP_WINDOW } from "./trait-crops.mjs";
 import { nurseryPicture, podPagePicture, pairingPicture, keys as paintKeys } from "./nursery-pictures.mjs";
+
+// The colour of each chapter, as the discs and her page draw it.
+export const CH = { coat: "#f08a6a", face: "#7ec8f0", movement: "#9ad27a", stamina: "#c9a4f2", shape: "#f2a0c0", "legs-tail": "#6fe0d0", legs: "#6fe0d0", character: "#b8a0b0", glow: "#f2e68a", charge: "#f2e68a" };
 
 // The crops a trait-shape request places (station-build-2): each signed master's window, reduced once to the picture size (the window is narrowed to the picture's shape, never stretched). A master that is not
 // placed gives no picture there (the card or end stays as the code draws it).
@@ -43,34 +33,10 @@ const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 // the places of §2.3: the picture's top left on the screen and its scale; the Tuikis' overview at 0.98
 export const PLACES = { overview: { at: [163, 112], s: 0.94 }, close: { at: [142, 112], s: 1.16 }, detail: { at: [114, 84], s: 1.3 } };
-export const CHAMBER = { at: [30, 70], size: [548, 356], fade: 22 };
 
 // ---- the layers ----
 export const placed = (id) => { const e = assetEntry(id); return !!e && !!e.file && e.status !== "empty"; };
 export const pixels = (id) => (placed(id) ? assetOf(id).rgba() : null);
-const CACHE = new Map();
-function alphaOf(id) { const k = "a:" + id; if (CACHE.has(k)) return CACHE.get(k); const e = assetEntry(id), px = pixels(id); if (!px) return null; const a = new Float32Array(e.w * e.h); for (let i = 0; i < a.length; i++) a[i] = px[i * 4 + 3] / 255; CACHE.set(k, a); return a; }
-// The species' cut layers (the cut tool's): the plain body, the scan, the rim, the face frame and the part masks with their lines; null for a species the tool did not cut.
-// None is cut now (release 21a retired the S01 and S03 cuts with the earlier paintings): every kind takes the runtime scan of its 304 painting.
-const CUT = {};
-export const hasCut = (species) => !!CUT[species] && placed(`reading-scan-${species}-${CUT[species].w}x${CUT[species].h}`);
-function cutLayers(species) {
-  const c = CUT[species]; if (!c || !hasCut(species)) return null; const sz = `${c.w}x${c.h}`, m = {}, l = {};
-  for (const p of c.parts) { m[p] = alphaOf(`reading-mask-${species}-${p}-${sz}`); l[p] = alphaOf(`reading-line-${species}-${p}-${sz}`); }
-  return { w: c.w, h: c.h, body: alphaOf(`reading-body-${species}-${sz}`), scan: alphaOf(`reading-scan-${species}-${sz}`), rim: alphaOf(`reading-rim-${species}-${sz}`), win: alphaOf(`reading-face-window-${species}-${sz}`), masks: m, lines: l };
-}
-// The pod's paint: the layered stand composed with its looks (the read chapters show its own, the others the stand's modal look), else the species' painted adult master; null when neither is placed
-function paintOf(fr, pod) {
-  const sid = fr.species.id, stand = layeredStand(sid, "adult", [304, 312], "default");
-  if (stand) { const c = composeStand(stand, drawnLooks(fr, { genome: pod.genome, read: pod.read ?? [] })); return { w: c.w, h: c.h, rgba: c.rgba() }; }
-  const id = `mibi-adult-${sid}-304x312`; return placed(id) ? { w: 304, h: 312, rgba: pixels(id) } : null;
-}
-// A line traced on a mask: the gradient of the mask blurred 0.8 px, x 3.2 (the cut tool's rule), for a mask made here (the face with its own crest)
-function lineOf(m, w, h) {
-  const b = blur(m, w, h, 0.8), out = new Float32Array(w * h);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, gx = (b[i + (x < w - 1 ? 1 : 0)] - b[i - (x > 0 ? 1 : 0)]) / (x > 0 && x < w - 1 ? 2 : 1), gy = (b[i + (y < h - 1 ? w : 0)] - b[i - (y > 0 ? w : 0)]) / (y > 0 && y < h - 1 ? 2 : 1); out[i] = clamp01(Math.hypot(gx, gy) * 3.2); }
-  return out;
-}
 function blur(a, w, h, r) {   // a gaussian blur of an alpha plane (separable, radius r)
   const k = Math.max(1, Math.ceil(r * 3)), wt = []; let s = 0; for (let i = -k; i <= k; i++) { const v = Math.exp(-(i * i) / (2 * r * r)); wt.push(v); s += v; } for (let i = 0; i < wt.length; i++) wt[i] /= s;
   const t = new Float32Array(w * h), o = new Float32Array(w * h);
@@ -78,14 +44,6 @@ function blur(a, w, h, r) {   // a gaussian blur of an alpha plane (separable, r
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = 0; for (let i = -k; i <= k; i++) { const yy = Math.min(h - 1, Math.max(0, y + i)); v += t[yy * w + x] * wt[i + k]; } o[y * w + x] = v; }
   return o;
 }
-// A plane of the source size resampled to the place's size (the logic process's one resampler, alpha in a grey picture)
-function scalePlane(a, sw, sh, tw, th) {
-  if (!a) return null; if (sw === tw && sh === th) return a; const src = new Uint8ClampedArray(sw * sh * 4); for (let i = 0; i < a.length; i++) { src[i * 4] = src[i * 4 + 1] = src[i * 4 + 2] = 255; src[i * 4 + 3] = Math.round(a[i] * 255); }
-  const r = resample(src, sw, sh, tw, th), out = new Float32Array(tw * th); for (let i = 0; i < out.length; i++) out[i] = r[i * 4 + 3] / 255; return out;
-}
-// The runtime scan of a species the cut tool has not cut (its painted adult's alpha): the edge light inside the silhouette, a low fill and the display's scanlines
-function scanOfBody(body, w, h) { const b = blur(body, w, h, 2.2), out = new Float32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; out[i] = clamp01((body[i] * 0.1 + clamp01(body[i] - b[i]) * 2.6) * (y % 3 ? 0.6 : 1)); } return out; }
-function rimOfBody(body, w, h) { const b = blur(body, w, h, 3.5), out = new Float32Array(w * h); for (let i = 0; i < out.length; i++) out[i] = clamp01((body[i] - b[i]) * 2 * body[i]); return out; }
 
 // ---- compositing in straight-alpha float RGBA (W3C compositing and blending) ----
 const lum = (c) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
@@ -106,138 +64,11 @@ export class Pane {
   over(p, x, y, k = null) { for (let yy = 0; yy < p.h; yy++) for (let xx = 0; xx < p.w; xx++) { const X = x + xx, Y = y + yy; if (X < 0 || Y < 0 || X >= this.w || Y >= this.h) continue; const j = yy * p.w + xx, al = p.a[j] * (k ? k(xx, yy, X, Y) : 1); if (al > 0) this.put(Y * this.w + X, [p.c[j * 3], p.c[j * 3 + 1], p.c[j * 3 + 2]], al); } }
   rgba() { const out = new Uint8ClampedArray(this.w * this.h * 4); for (let i = 0; i < this.w * this.h; i++) { for (let k = 0; k < 3; k++) out[i * 4 + k] = Math.round(this.c[i * 3 + k] * 255); out[i * 4 + 3] = Math.round(this.a[i] * 255); } return out; }
 }
-const paneOf = (rgba, w, h) => { const p = new Pane(w, h); for (let i = 0; i < w * h; i++) { for (let k = 0; k < 3; k++) p.c[i * 3 + k] = rgba[i * 4 + k] / 255; p.a[i] = rgba[i * 4 + 3] / 255; } return p; };
 const grad = (stops, t) => { if (t <= stops[0][0]) return stops[0][1]; for (let i = 1; i < stops.length; i++) if (t <= stops[i][0]) { const [t0, c0] = stops[i - 1], [t1, c1] = stops[i], f = (t - t0) / (t1 - t0); return c0.map((v, k) => v + (c1[k] - v) * f); } return stops.at(-1)[1]; };
 
-// ---- the chamber with the specimen ----
-// r: { species, pod, place, read: [chapter ids], hand: chapter id | "", outline: bool, part: the hand's part ("coat", "face", "head", "legs", "shape" or ""), tints: [[part, chapter]] } ; env: { frameOf, podById }
-export function chamberPicture(r, env) {
-  const [W, H] = CHAMBER.size, light = r.place === "overview" ? "overview" : "close", bgId = `reading-chamber-${light}-548x356`, bg = pixels(bgId);
-  const out = bg ? paneOf(bg, W, H) : new Pane(W, H); if (!bg) for (let i = 0; i < W * H; i++) { out.c.set([6 / 255, 24 / 255, 30 / 255], i * 3); out.a[i] = 1; }
-  const fr = env.frameOf(r.species), pod = env.podById(r.pod); if (!fr || !pod) return out.rgba();
-  const cut = cutLayers(r.species), paint = paintOf(fr, pod);
-  const sw = cut ? cut.w : 304, sh = cut ? cut.h : 312, P = PLACES[r.place] ?? PLACES.overview, s = P.s, tw = Math.round(sw * s), th = Math.round(sh * s);
-  const ox = P.at[0] - CHAMBER.at[0], oy = P.at[1] - CHAMBER.at[1];
-  // the planes at the source size: the body, the paint's alpha, the scan, the rim and the part masks; then what is painted (the read look chapters' parts) and what is still unread
-  const N = sw * sh, read = new Set(r.read ?? []);
-  const paintA = paint ? (() => { const a = new Float32Array(N); for (let i = 0; i < N; i++) a[i] = paint.rgba[i * 4 + 3] / 255; return a; })() : null;
-  const body = cut ? cut.body : paintA ? paintA.map((v) => (v > 0.6 ? v : 0)) : null;   // a painted adult's own soft contact shadow is not its body
-  if (!body) return out.rgba();
-  const scan = cut ? cut.scan : scanOfBody(body, sw, sh), rim = cut ? cut.rim : rimOfBody(body, sw, sh);
-  const masks = cut ? { ...cut.masks } : {}, lines = cut ? { ...cut.lines } : {};
-  if (cut && masks.coat) { const c = new Float32Array(N); for (let i = 0; i < N; i++) c[i] = body[i] > 0 ? masks.coat[i] : 0; masks.coat = c; lines.coat = lineOf(c, sw, sh); }   // the coat inside the plain body: no light outside it (the crest's tips are the head's)
-  const faceOf = (i) => (cut.win[i] > 0 || body[i] <= 0 ? Math.max(cut.win[i], body[i] <= 0 ? 1 : 0) : 0);   // the face frame, and every painted pixel outside the plain body (the crest's tips): the head's
-  if (cut && cut.win && paintA) { const f = new Float32Array(N); for (let i = 0; i < N; i++) f[i] = paintA[i] * faceOf(i); masks.face = f; lines.face = lineOf(f, sw, sh); }   // the face with this pod's own crest
-  // Coat paints the body outside the face frame and Face the head inside it; a species with no part masks is painted whole once its Coat is read
-  let painted = null;
-  if (paint && cut && cut.win) { painted = new Float32Array(N); const c = read.has("coat"), f = read.has("face"); for (let i = 0; i < N; i++) { const fw = faceOf(i); painted[i] = (c ? paintA[i] * (1 - fw) * (body[i] > 0 ? 1 : 0) : 0) + (f ? paintA[i] * fw : 0); } }
-  else if (paint && !cut && read.has("coat")) painted = paintA;
-  const any = !!painted && painted.some((v) => v > 0.01);
-  const unreadWin = new Float32Array(N); for (let i = 0; i < N; i++) unreadWin[i] = painted ? clamp01(1 - painted[i] / Math.max(body[i], 1e-3)) : 1;
-  // scale every plane to the place
-  const S = (a) => scalePlane(a, sw, sh, tw, th);
-  const bodyS = S(body), scanS = S(scan), rimS = S(rim), paintedS = painted ? S(painted) : null, unreadS = S(unreadWin), handM = r.part && masks[r.part] ? S(masks[r.part]) : null, handL = r.part && lines[r.part] ? S(lines[r.part]) : null;
-  const paintS = paint ? resample(paint.rgba, paint.w, paint.h, tw, th) : null;
-  const pane = new Pane(W, H), at = (x, y) => (y + oy) * W + (x + ox), inPane = (x, y) => x + ox >= 0 && y + oy >= 0 && x + ox < W && y + oy < H;
-  // 1. the contact shadow: an ellipse under the feet
-  { const [ex, ey, ew, eh, a0] = [20, sh - 34, sw - 30, 40, 0.75];
-    for (let y = Math.floor(ey * s); y < Math.ceil((ey + eh) * s); y++) for (let x = Math.floor(ex * s); x < Math.ceil((ex + ew) * s); x++) { if (!inPane(x, y)) continue;
-      const u = ((x + 0.5) / s - (ex + ew / 2)) / (ew / 2), v = ((y + 0.5) / s - (ey + eh / 2)) / (eh / 2), d = Math.hypot(u, v); if (d > 1) continue; pane.put(at(x, y), [2 / 255, 8 / 255, 10 / 255], a0 * clamp01(1 - d / Math.SQRT2 / 0.7)); } }
-  // 2. the floor reflection: the painted parts flipped under the feet at 10 %, fading over 30 % of the height
-  if (any && paintS) for (let ry = 0; ry < th; ry++) { const y = Math.round((2 * sh - 26) * s) - ry - 1, m = clamp01((ry / th - 0.7) / 0.3); if (m <= 0) continue;
-    for (let x = 0; x < tw; x++) { if (!inPane(x, y)) continue; const j = ry * tw + x, al = (paintS[j * 4 + 3] / 255) * 0.1 * m * clamp01(paintedS[j] * 3); if (al > 0) pane.put(at(x, y), [paintS[j * 4] / 255, paintS[j * 4 + 1] / 255, paintS[j * 4 + 2] / 255], al); } }
-  // 3. the painted parts: the paint, the grade (soft light, top teal to bottom amber) and the rim light (22 %, mint to amber), as one group masked by what is painted
-  if (any && paintS) { const g = new Pane(tw, th);
-    for (let y = 0; y < th; y++) { const t = y / th, gc = grad([[0, [60, 140, 150, 0.32]], [0.55, [40, 90, 100, 0.12]], [1, [240, 160, 80, 0.2]]], t), rc = grad([[0, [...MINT]], [0.5, [191, 238, 224]], [1, [...AMBER]]], t);
-      for (let x = 0; x < tw; x++) { const j = y * tw + x, pa = paintS[j * 4 + 3] / 255; if (pa <= 0) continue;
-        g.put(j, [paintS[j * 4] / 255, paintS[j * 4 + 1] / 255, paintS[j * 4 + 2] / 255], pa);
-        g.put(j, [gc[0] / 255, gc[1] / 255, gc[2] / 255], gc[3] * pa, "softLight");
-        g.put(j, [rc[0] / 255, rc[1] / 255, rc[2] / 255], 0.22 * rimS[j], "screen"); } }
-    pane.over(g, ox, oy, (xx, yy) => clamp01(paintedS[yy * tw + xx] / Math.max(1e-6, g.a[yy * tw + xx]))); }
-  // 4. the unread parts: the dark glass volume, then the mint scan through them
-  for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) { if (!inPane(x, y)) continue; const j = y * tw + x, u = unreadS[j] * bodyS[j]; if (u <= 0) continue;
-    const d = Math.hypot((x / tw - 0.45) / (0.55 * Math.SQRT2), (y / th - 0.35) / (0.65 * Math.SQRT2)), c = grad([[0, [20, 62, 66, 0.92]], [0.7, [6, 24, 28, 0.94]]], d); pane.put(at(x, y), [c[0] / 255, c[1] / 255, c[2] / 255], c[3] * u); }
-  for (let y = 0; y < th; y++) { const c = grad([[0, [184, 240, 224]], [0.5, [...MINT]], [1, [92, 201, 176]]], y / th);
-    for (let x = 0; x < tw; x++) { if (!inPane(x, y)) continue; const j = y * tw + x, a = scanS[j] * unreadS[j] * 0.78; if (a > 0) pane.put(at(x, y), [c[0] / 255, c[1] / 255, c[2] / 255], a); } }
-  // 5. a species with no paint shows its read parts as their chapter's tint on the scan (the Tuikis: 22 % screen)
-  for (const [part, ch] of r.tints ?? []) { const m = masks[part] ? S(masks[part]) : null; if (!m) continue; const c = hex(CH[ch] ?? "#cccccc").map((v) => v / 255);
-    for (let j = 0; j < tw * th; j++) { const x = j % tw, y = (j / tw) | 0; if (inPane(x, y) && m[j] > 0) pane.put(at(x, y), c, 0.22 * m[j], "screen"); } }
-  // 6. the chapter in hand: its part tinted, and at the overview outlined (a 1.5 px line at 95 %)
-  if (handM) { const c = hex(CH[r.hand] ?? "#cccccc").map((v) => v / 255), k = r.outline ? (r.part === "legs" ? 0.2 : 0.16) : 0.2;
-    for (let j = 0; j < tw * th; j++) { const x = j % tw, y = (j / tw) | 0; if (!inPane(x, y) || handM[j] <= 0) continue; pane.put(at(x, y), c, k * handM[j], "screen"); if (!r.outline) pane.put(at(x, y), c, 0.2 * handM[j], "color"); }
-    if (r.outline && handL) for (let j = 0; j < tw * th; j++) { const x = j % tw, y = (j / tw) | 0; if (inPane(x, y) && handL[j] > 0) pane.put(at(x, y), c, 0.95 * handL[j]); } }
-  // the pane over the chamber's light, fading 22 px to the shelf
-  out.over(pane, 0, 0, (xx, yy) => clamp01((H - 0.5 - yy) / CHAMBER.fade));
-  // 7. her page: the places on her body, interface marks drawn by code (a ring and a dot; the one in hand larger, in its chapter's colour), at a fraction of the body's box
-  for (const [fx, fy, chapter, inHand] of r.marks ?? []) { const cx = Math.round(ox + fx * tw), cy = Math.round(oy + fy * th), col = hex(CH[chapter] ?? "#cccccc").map((v) => v / 255), R = inHand ? 13 : 8;
-    for (let y = -R - 2; y <= R + 2; y++) for (let x = -R - 2; x <= R + 2; x++) { const d = Math.hypot(x, y), X = cx + x, Y = cy + y; if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
-      const a = clamp01(1.2 - Math.abs(d - R)) * (inHand ? 0.95 : 0.6) + (d <= (inHand ? 3.5 : 2.5) ? 0.9 : 0); if (a > 0) out.put(Y * W + X, col, clamp01(a)); } }
-  return out.rgba();
-}
 
-// ---- the rail (§2.4) ----
-// The rail picture: 526 x 71 at 40,443 (clear where there is no tag)
-export function railPicture(r) {
-  const small = !!r.small, W = small ? 272 : 526, H = small ? 40 : 71, lay = railLayout(r.lanes.map((l) => l.traits.length), small), pane = new Pane(W, H);
-  const colour = (ln, t, band) => (t.colour ? t.colour[band] : lookColours({ id: t.trait, chapterId: ln.id, sid: r.species }, t.look[band], t.idx[band])[0] ?? "#cccccc");
-  const ox = small ? 0 : -40, capY = small ? 15 : 0, tagY = small ? 20 : 7, bh = small ? 9 : 31, th = 2 * bh + 1, rad = small ? 2 : 4;
-  r.lanes.forEach((ln, li) => {
-    const g = lay.lanes[li]; if (!g) return; const col = hex(CH[ln.id] ?? "#cccccc").map((v) => v / 255), x = g.x + ox;
-    for (let yy = 0; yy < (small ? 2 : 3); yy++) for (let xx = 0; xx < g.w; xx++) pane.put((capY + yy) * W + x + xx, col, (ln.state === "read" ? 0.95 : ln.state === "sealed" ? 0.3 : 0.6) * capRound(xx, yy, g.w, small ? 2 : 3));   // the lane cap
-    if (ln.state === "sealed") {   // a graphite cap with its lock
-      const hh = small ? th + 1 : th + 2;   // the small box stops at row 38 (row 39 stays clear)
-      for (let yy = -1; yy < hh - 1; yy++) for (let xx = 0; xx < g.w; xx++) { const m = rrect(xx, yy + 1, g.w, hh, rad); if (m <= 0) continue; const t = (yy + 1) / hh, c = [59 + (43 - 59) * t, 58 + (42 - 58) * t, 61 + (45 - 61) * t].map((v) => v / 255);
-        const edge = rrect(xx, yy + 1, g.w, hh, rad) - rrect(xx - 1, yy, g.w - 2, th, Math.max(0, rad - 1)); pane.put((tagY + yy) * W + x + xx, c, m); if (edge > 0) pane.put((tagY + yy) * W + x + xx, col, 0.45 * clamp01(edge)); }
-      lockAt(pane, W, x + g.w / 2, tagY + bh + 2, small); return;
-    }
-    if (ln.place && !small) for (let yy = -2; yy <= 2; yy++) for (let xx = -2; xx <= 2; xx++) { const d = Math.hypot(xx, yy); if (d <= 2.3) pane.put((4 + yy) * W + Math.round(x + g.w / 2) + xx, col, clamp01(2.8 - d) * 0.95); }   // her page: this chapter has a place on her body: a dot under its cap (interface, drawn by code)
-    ln.traits.forEach((t, k) => { const tx = x + k * (lay.B + lay.gap), tw = lay.B; drawTag(pane, W, tx, tagY, tw, bh, rad, col, ln.state === "read", t.nature === "look" && ln.state === "read" ? { ...t, colour: [colour(ln, t, 0), colour(ln, t, 1)] } : t, small); });
-  });
-  return pane.rgba();
-}
-const capRound = (x, y, w, h) => (x === 0 || x === w - 1 ? (y === 0 || y === h - 1 ? 0.4 : 0.85) : 1);
-function rrect(x, y, w, h, r) {   // the coverage of pixel (x, y) by a w x h rounded box at (0, 0)
-  if (x < 0 || y < 0 || x >= w || y >= h) return 0; const cx = x < r ? r : x > w - 1 - r ? w - 1 - r : x, cy = y < r ? r : y > h - 1 - r ? h - 1 - r : y; if (cx === x || cy === y) return 1;
-  const d = Math.hypot(x - cx, y - cy); return clamp01(r + 0.5 - d);
-}
-function drawTag(pane, W, tx, ty, tw, bh, rad, col, read, t, small) {
-  const th = 2 * bh + 1, put = (x, y, c, a, mode) => { if (x >= 0 && y >= 0 && x < W && y < pane.h) pane.put(y * W + x, c, a, mode); }, inT = (x, y) => rrect(x, y, tw, th, rad);
-  if (read && t.nature === "look") {
-    if (!small) for (let yy = -1; yy <= th; yy++) for (let xx = -1; xx <= tw; xx++) { const m = inT(xx, yy); if (m < 1) { const o = Math.max(rrect(xx + 1, yy + 1, tw + 2, th + 2, rad + 1) - m, 0); if (o > 0) put(tx + xx, ty + yy, col, 0.55 * o); } }   // its 1 px edge in the chapter colour
-    for (let band = 0; band < 2; band++) { const c = hex(t.colour[band]).map((v) => v / 255), y0 = band ? bh + 1 : 0, pat = t.pattern[band];
-      for (let yy = 0; yy < bh; yy++) for (let xx = 0; xx < tw; xx++) { const m = inT(xx, y0 + yy); if (m <= 0) continue; put(tx + xx, ty + y0 + yy, c, m);
-        if (pat && patternAt(pat, xx, yy)) put(tx + xx, ty + y0 + yy, pat === "spots" ? [20 / 255, 26 / 255, 34 / 255] : band ? [40 / 255, 34 / 255, 36 / 255] : [236 / 255, 222 / 255, 196 / 255], (pat === "spots" ? 0.85 : 0.9) * m);
-        if (band) put(tx + xx, ty + y0 + yy, [6 / 255, 16 / 255, 18 / 255], 0.32 * m); } }   // the carried half 32 % darker
-    for (let xx = 0; xx < tw; xx++) { put(tx + xx, ty + bh, [6 / 255, 16 / 255, 18 / 255], 0.85 * inT(xx, bh)); if (!small) for (let yy = 0; yy < 3; yy++) put(tx + xx, ty + yy, [1, 1, 1], 0.16 * (1 - yy / 3) * inT(xx, yy)); }
-    return;
-  }
-  if (read) {   // a doing: a lit bar of 1 to 3 segments, or footfall dots, on the dark tag
-    for (let yy = 0; yy < th; yy++) for (let xx = 0; xx < tw; xx++) { const m = inT(xx, yy); if (m > 0) put(tx + xx, ty + yy, [(12 + (8 - 12) * yy / th) / 255, (34 + (24 - 34) * yy / th) / 255, (38 + (27 - 38) * yy / th) / 255], m); }
-    for (let band = 0; band < 2; band++) { const y0 = ty + (band ? bh + 1 : 0), a = band ? 0.6 : 1;
-      if (t.nature === "gait") { const pos = { steady: [0.12, 0.32, 0.52, 0.72, 0.92], between: [0.12, 0.24, 0.5, 0.62, 0.88], bursts: [0.1, 0.19, 0.28, 0.66, 0.75, 0.84] }[t.gait[band]] ?? [0.2, 0.5, 0.8];
-        pos.forEach((f, i) => dot(pane, W, tx + tw / 2 + (i % 2 ? 1 : -1) * tw * 0.12, y0 + f * bh, small ? 0.9 : 1.9, col, a)); }
-      else for (let i = 0; i < 3; i++) { const on = i < t.lv[band], sh = (bh - 8 - 4) / 3, y = Math.round(bh - 4 - (i + 1) * sh - i * 2), x0 = Math.round(tw * 0.25), x1 = Math.round(tw * 0.75);
-        for (let yy = 0; yy < Math.max(1, Math.round(sh)); yy++) for (let xx = x0; xx < x1; xx++) { const edge = xx === x0 || xx === x1 - 1 || yy === 0 || yy === Math.round(sh) - 1; if (on) put(tx + xx, y0 + y + yy, col, a); else if (edge) put(tx + xx, y0 + y + yy, col, a * 0.55); } } }
-    for (let xx = 0; xx < tw; xx++) put(tx + xx, ty + bh, col, 0.25);
-    return;
-  }
-  // the template: an empty tag says what kind of thing is here
-  for (let yy = 0; yy < th; yy++) for (let xx = 0; xx < tw; xx++) { const m = inT(xx, yy); if (m <= 0) continue; const edge = m - rrect(xx - 1, yy - 1, tw - 2, th - 2, Math.max(0, rad - 1)); put(tx + xx, ty + yy, col, 0.045 * m); if (edge > 0.05) put(tx + xx, ty + yy, col, 0.5 * clamp01(edge)); }
-  for (let xx = 3; xx < tw - 5; xx++) put(tx + xx, ty + bh, col, 0.26);
-  if (small) return;
-  if (t.nature === "look") { const nl = t.looks || 3; for (let i = 0; i < nl; i++) ring(pane, W, tx + tw / 2, ty + bh / 2 - ((nl - 1) * 6) / 2 + i * 6, 2.5, col, 0.45); }
-  else if (t.nature === "bar") for (let i = 0; i < 3; i++) { const sh = (bh - 8 - 4) / 3, y = Math.round(bh - 4 - (i + 1) * sh - i * 2), x0 = Math.round(tw * 0.25), x1 = Math.round(tw * 0.75);
-    for (let yy = 0; yy < Math.round(sh); yy++) for (let xx = x0; xx < x1; xx++) if (xx === x0 || xx === x1 - 1 || yy === 0 || yy === Math.round(sh) - 1) put(tx + xx, ty + y + yy, col, 0.7 * 0.55); }
-  else for (let yy = 4; yy < bh - 4; yy++) if ((yy - 4) % 5 < 2) put(tx + Math.round(tw / 2 - 1), ty + yy, col, 0.4);
-}
-function patternAt(p, x, y) { if (p === "stripes") return ((x * Math.cos(-0.44) + y * Math.sin(1.13)) % 8 + 8) % 8 < 3; if (p === "spots") return Math.hypot((x % 6) - 3, (y % 6) - 3) < 1.8; if (p === "patches") { const u = x % 24, v = y % 16; return Math.hypot((u - 7.2) / 6, (v - 5.6) / 4.5) < 1 || Math.hypot((u - 16.8) / 4.5, (v - 12) / 3.5) < 1; } return false; }
 function dot(pane, W, cx, cy, r, col, a) { for (let y = Math.floor(cy - r - 1); y <= Math.ceil(cy + r + 1); y++) for (let x = Math.floor(cx - r - 1); x <= Math.ceil(cx + r + 1); x++) { const m = clamp01(r + 0.5 - Math.hypot(x + 0.5 - cx, y + 0.5 - cy)); if (m > 0 && x >= 0 && y >= 0 && x < W && y < pane.h) pane.put(y * W + x, col, a * m); } }
 function ring(pane, W, cx, cy, r, col, a) { for (let y = Math.floor(cy - r - 2); y <= Math.ceil(cy + r + 2); y++) for (let x = Math.floor(cx - r - 2); x <= Math.ceil(cx + r + 2); x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy), m = clamp01(1 - Math.abs(d - r)); if (m > 0 && x >= 0 && y >= 0 && x < W && y < pane.h) pane.put(y * W + x, col, a * m); } }
-function lockAt(pane, W, cx, cy, small) {   // the lock on a sealed cap (14 x 16, cream at 60 %), the panel's at half
-  const k = small ? 0.5 : 1, put = (x, y, a) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < W && y < pane.h) pane.put(y * W + x, CREAM.map((v) => v / 255), 0.6 * a); };
-  for (let y = 0; y < 8 * k; y++) for (let x = 0; x < 10 * k; x++) put(cx - 5 * k + x, cy - 2 * k + y, 1);
-  for (let a = 0; a <= 20; a++) { const t = Math.PI + (a / 20) * Math.PI; put(cx + 3 * k * Math.cos(t), cy - 2 * k + 4 * k * Math.sin(t), 1); }
-}
 
 // ---- the discs (§2.5, §3 per species) ----
 // A look's picture for a disc: the stand's own pixels where the species has a layered stand (a crop of the composed stand with that look), else its colour
@@ -386,6 +217,15 @@ function discRim(out, cx, cy, rad, wid, col, alpha, glow) {   // a ring (wid wid
     if (d <= rad - wid) return null; if (d <= rad) return [col, alpha * clamp01(rad + 0.5 - d) * clamp01(d - (rad - wid) + 0.5)];
     if (d <= rad + 2) return [[8 / 255, 12 / 255, 16 / 255], 0.5]; const g = clamp01(1 - (d - rad - 2) / glow); return g > 0 ? [col, 0.45 * g * g] : null; });
 }
+const FACE_BG = hex("#141922").map((v) => v / 255);
+// A round face: the mibi's 64 px picture clipped to a disc on a dark ground, in a ring of width `wr` (disc { cx, cy, R, wr }; ring { rim, alpha }).
+function faceDisc(out, face, disc, ring) {
+  const { cx, cy, R, wr } = disc, f = face ? pixels(face) : null, at = (x, y) => Math.hypot(x - cx, y - cy);
+  const draw = (paint) => paintPage(out, cx - R - 2, cy - R - 2, cx + R + 2, cy + R + 2, (x, y) => paint(at(x, y)));
+  draw((d) => (d <= R - wr + 0.5 ? [FACE_BG, clamp01(R - wr + 0.5 - d)] : null));
+  if (f) sprite(out, f, 64, 64, cx - R, cy - R, 2 * R, { clip: discClip(cx, cy, R - wr) });
+  draw((d) => (d > R - wr && d <= R + 0.5 ? [ring.rim, ring.alpha * clamp01(R + 0.5 - d) * clamp01(d - (R - wr) + 0.5)] : null));
+}
 export function pageScalePicture(r) {
   const [W, H] = r.size, out = new Pane(W, H), roomId = `vivarium-near-${r.dusk ? "dusk" : "day"}-544x408`, room = roomRGB(W, H, roomId, r.dusk ? 1 : 1.5, r.dusk ? 0 : 5), hex6 = (h) => hex(h).map((v) => v / 255);
   for (let i = 0; i < W * H; i++) { if (room) out.c.set(room.subarray(i * 3, i * 3 + 3), i * 3); else out.c.set([27 / 255, 32 / 255, 42 / 255], i * 3); out.a[i] = 1; }
@@ -421,10 +261,7 @@ export function pageScalePicture(r) {
       const wid = c.rim === "gold" ? 4 : c.rim === "dash" ? 2 : c.rim === "blue" ? 2 : 2, col = c.rim === "gold" ? GOLD : PAGE_CREAM, al = c.rim === "gold" ? 1 : c.rim === "dash" ? 0.5 : 0.8;
       paintPage(out, x - 1, y - 1, x + s + 1, y + s + 1, (px, py) => { const sd = rrectSd(px, py, x, y, s, s, 13), e = clamp01(0.5 - sd) * clamp01(sd + wid + 0.5); if (e <= 0) return null; if (c.rim === "dash" && !dash(px, py, cx, cy, per)) return null; return [col, al * e]; });
       if (c.pill) { const P = Q.pill, pw = P.w, ph = P.h, pxx = cx - pw / 2, pyy = y + P.dy; paintPage(out, pxx - 1, pyy - 1, pxx + pw + 1, pyy + ph + 1, (px, py) => [c.pill === "blue" ? hex6("#8fd0e6") : GOLD, clamp01(0.5 - rrectSd(px, py, pxx, pyy, pw, ph, 10))]); } }
-    for (const k of Q.kin) { const R = k.d / 2, cx = k.x + R, cy = k.y + R, wr = k.her ? 2 : 1.5, rim = k.her ? GOLD : PAGE_CREAM;   // the small faces: 28 lp discs in a ring (gold for her)
-      paintPage(out, k.x - 1, k.y - 1, k.x + k.d + 1, k.y + k.d + 1, (px, py) => { const d = Math.hypot(px - cx, py - cy); return d <= R - wr + 0.5 ? [hex6("#141922"), clamp01(R - wr + 0.5 - d)] : null; });
-      const f = k.face ? pixels(k.face) : null; if (f) sprite(out, f, 64, 64, k.x, k.y, k.d, { clip: discClip(cx, cy, R - wr) });
-      paintPage(out, k.x - 1, k.y - 1, k.x + k.d + 1, k.y + k.d + 1, (px, py) => { const d = Math.hypot(px - cx, py - cy); return d > R - wr && d <= R + 0.5 ? [rim, (k.her ? 1 : 0.7) * clamp01(R + 0.5 - d) * clamp01(d - (R - wr) + 0.5)] : null; }); } }
+    for (const k of Q.kin) faceDisc(out, k.face, { cx: k.x + k.d / 2, cy: k.y + k.d / 2, R: k.d / 2, wr: k.her ? 2 : 1.5 }, { rim: k.her ? GOLD : PAGE_CREAM, alpha: k.her ? 1 : 0.7 }); }   // the small faces: 28 lp discs in a ring (gold for her)
   const S = r.sc;
   for (const e of S.ends) {   // a round portrait: the kind's coat at that end in a 2 px cream ring on #141922; none placed, the plain disc
     paintPage(out, e.cx - e.d / 2 - 1, e.cy - e.d / 2 - 1, e.cx + e.d / 2 + 1, e.cy + e.d / 2 + 1, (x, y) => { const d = Math.hypot(x - e.cx, y - e.cy); return d <= e.d / 2 - 2 + 0.5 ? [hex6("#141922"), clamp01(e.d / 2 - 2 + 0.5 - d)] : d <= e.d / 2 + 0.5 ? [PAGE_CREAM, 0.7 * clamp01(e.d / 2 + 0.5 - d) * clamp01(d - (e.d / 2 - 2) + 0.5)] : null; });
@@ -439,10 +276,8 @@ export function pageScalePicture(r) {
   if (S.link) { const { x0, x1, y, h } = S.link; paintPage(out, x0 - 2, y - 1, x1 + 2, y + h + 1, (px, py) => { const sd = rrectSd(px, py, x0, y - 12, x1 - x0, h + 12, 8), e = clamp01(0.5 - sd), i = clamp01(0.5 - (sd + 2)); return py < y || e <= 0 ? null : [PAGE_BLUE, e - i]; }); }
   if (S.cop) for (const x of S.cop.xs) paintPage(out, x - 8, S.cop.y - S.cop.h / 2 - 3, x + 8, S.cop.y + S.cop.h / 2 + 3, (px, py) => { const sd = rrectSd(px, py, x - 4, S.cop.y - S.cop.h / 2, 8, S.cop.h, 4), e = clamp01(0.5 - sd); if (sd > 8) return null; if (e <= 0) return [PAGE_BLUE, 0.3 * clamp01(1 - sd / 8)]; return [sd > -2 ? hex6("#10202a") : PAGE_BLUE, e]; });
   for (const p of S.pins) {   // a pin: a 9 px stem, the mibi's 64 px face as a 34 px disc in a ring (gold and 2.5 px for her)
-    paintPage(out, p.x - 1, p.top, p.x + 1, p.top + 9, () => [PAGE_CREAM, 0.6]); const cy = p.top + 9 + 17, wr = p.her ? 2.5 : 1.5, rim = p.her ? PAGE_GOLD : PAGE_CREAM;
-    paintPage(out, p.x - 19, cy - 19, p.x + 19, cy + 19, (x, y) => { const d = Math.hypot(x - p.x, y - cy); return d <= 17 - wr + 0.5 ? [hex6("#141922"), clamp01(17 - wr + 0.5 - d)] : null; });
-    const f = p.face ? pixels(p.face) : null; if (f) sprite(out, f, 64, 64, p.x - 17, cy - 17, 34, { clip: discClip(p.x, cy, 17 - wr) });
-    paintPage(out, p.x - 19, cy - 19, p.x + 19, cy + 19, (x, y) => { const d = Math.hypot(x - p.x, y - cy); return d > 17 - wr && d <= 17.5 ? [rim, (p.her ? 1 : 0.75) * clamp01(17.5 - d) * clamp01(d - (17 - wr) + 0.5)] : null; }); }
+    paintPage(out, p.x - 1, p.top, p.x + 1, p.top + 9, () => [PAGE_CREAM, 0.6]);
+    faceDisc(out, p.face, { cx: p.x, cy: p.top + 9 + 17, R: 17, wr: p.her ? 2.5 : 1.5 }, { rim: p.her ? PAGE_GOLD : PAGE_CREAM, alpha: p.her ? 1 : 0.75 }); }
   if (S.she) { const { x, y, d } = S.she, R = d / 2;   // her gold mark: a disc with a dark 3 px ring, a gold outline and a glow
     paintPage(out, x - R - 22, y - R - 22, x + R + 22, y + R + 22, (px, py) => { const q = Math.hypot(px - x, py - y); if (q <= R - 3) return [PAGE_GOLD, clamp01(R - 3 + 0.5 - q)]; if (q <= R) return [hex6("#1b202a"), 1]; if (q <= R + 2) return [PAGE_GOLD, clamp01(R + 2.5 - q)]; const g = clamp01(1 - (q - R - 2) / 20); return g > 0 ? [PAGE_GOLD, 0.5 * g * g] : null; }); }
   const lg = S.legend;
@@ -516,25 +351,13 @@ export function registerReading(r, env) {
   const made = (w, h, f) => registerAsset({ id: r.id, w, h, status: "derived", until: null, build: () => { let data = null; return { w, h, rgba: () => data ?? (data = f()) }; } });
   switch (r.kind) {
     case "traitshape": return made(SIZES[r.size][0], SIZES[r.size][1], () => shapePicture(r.model, r.size, { colours: r.colours, pics: cropPics(r) }).rgba);   // a trait's scale or set (trait-shape-pictures.mjs), with its crops of the signed art (trait-crops.mjs)
-    case "readchamber": return made(CHAMBER.size[0], CHAMBER.size[1], () => chamberPicture(r, env));
     case "pagestage": return made(r.size[0], r.size[1], () => pageStagePicture(r));
     case "pagescale": return made(r.size[0], r.size[1], () => pageScalePicture(r));
     case "pageboard": return made(r.size[0], r.size[1], () => pageBoardPicture(r));
     case "nursery": return made(r.size[0], r.size[1], () => nurseryPicture(r));   // the nursery and a pod's page (nursery-pictures.mjs)
     case "podpage": return made(r.size[0], r.size[1], () => podPagePicture(r));
     case "pairing": return made(r.size[0], r.size[1], () => pairingPicture(r));   // the pairing screen (station step 8-3)
-    case "readrail": return made(r.small ? 272 : 526, r.small ? 40 : 71, () => railPicture(r));
     case "readdisc": return made(r.d + 8, r.d + 8, () => discPicture(r, env));
-    case "readgather": return made(r.size, r.size, () => gatherPicture(r, env));
-    case "readplate": return made(r.size, r.size, () => { const n = r.size, out = new Uint8ClampedArray(n * n * 4), bone = [241, 235, 223], hair = [61, 67, 75]; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const c = x === 0 || y === 0 || x === n - 1 || y === n - 1 ? hair : bone; out.set([...c, 255], (y * n + x) * 4); } return out; });   // the stamp's label plate: bone with a 1 px hairline edge
-    case "readstamp": return made(r.size, r.size, () => { const fr = env.frameOf(r.species), p = env.podById(r.pod), sg = fr && p ? stampGenome(fr, p.genome, r.read) : null; if (!sg || sg.refused) return new Uint8ClampedArray(r.size * r.size * 4); const { N } = stampSizing(fr, p.genome); return new Uint8ClampedArray(rasterize(stampGeometry(sg), N * r.cell, { ss: 3, size: r.size }).data); });   // the stamp in progress at the reading screen's cell (§2.7)
     default: return registerSlot({ id: r.id, w: r.size?.[0] ?? 1, h: r.size?.[1] ?? 1, until: "the reading screen" });
   }
-}
-// The stamp moment's gathered picture: each lane of the rail picture as a frame at its block's place on the stamp's box, at the stamp's own size
-export function gatherPicture(r, env) {
-  const size = r.size, pane = new Pane(size, size), rail = assetOf(r.rail); if (!rail) return pane.rgba(); const px = rail.rgba(), RW = rail.w;
-  for (const g of r.pieces) { const [sx, sy, w, h] = g.from, [bx, by, bw, bh] = g.to, kx = w / bw, ky = h / bh;
-    for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { const X = Math.min(RW - 1, Math.floor(sx + x * kx)), Y = Math.min(rail.h - 1, Math.floor(sy + y * ky)), i = (Y * RW + X) * 4, a = px[i + 3] / 255; if (a > 0 && bx + x < size && by + y < size) pane.put((by + y) * size + bx + x, [px[i] / 255, px[i + 1] / 255, px[i + 2] / 255], a); } }
-  return pane.rgba();
 }

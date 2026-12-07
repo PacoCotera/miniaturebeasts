@@ -1,7 +1,7 @@
 // The Incubator's intents (incubator.json keys, events, handoff): ✓ on an empty one chooses a pod (a jump to Pods' collection), on a growing bud hatches it now (events.growNow, then events.hatch: pay, end the wait and open in one press), on a ready one opens it (the hatch, then a jump to one mibi up close, in
 // the meet); ← goes Home. The screen's own state is `h.ui.inc.hatch` while the hatch holds: { mibi, species, code, read } of the bud that was opened (the rule has already made the mibi and emptied the chamber).
 import * as S from "../state.mjs";
-import { openInventory } from "./pods.mjs";
+import { openNursery } from "./nursery.mjs";
 import { knownChapters } from "../views/incubator-props.mjs";
 import { openPanel, openFullPanel } from "./panel.mjs";
 import { readyCrates } from "../sitting.mjs";
@@ -34,7 +34,7 @@ export function noPlace(h) {
 export const cuttingHatch = (h) => { const hh = h.ui.inc?.hatch; return !!(hh && hh.cuttable && !hh.over); };
 export function landHatch(h) { const hh = h.ui.inc?.hatch; if (hh && hh.land) hh.land(); }
 export function intent(h, target, verb) {
-  if (verb === "back") { if (h.ui.inc.hatch) return; const ar = h.ui.arrival; if (ar) { h.ui.arrival = null; openInventory(h, { from: "home" }); return; } h.ui.home.f = "incubator"; h.goto("home"); return; }   // ← reads Home; after a Grow it jump (the arrival mode) it returns to Pods, this pod's place, until another key   // ← Home with the ring on Home's Incubator module
+  if (verb === "back") { if (h.ui.inc.hatch) return; const ar = h.ui.arrival; if (ar) { h.ui.arrival = null; openNursery(h, { from: "home" }); return; } h.ui.home.f = "incubator"; h.goto("home"); return; }   // ← reads Home; after a Grow it jump (the arrival mode) it returns to Pods, this pod's place, until another key   // ← Home with the ring on Home's Incubator module
   if (verb !== "confirm") return;
   if (!h.st.bud) {   // empty: Choose a pod
     const why = emptyBlock(h.st, h.settings);   // never a silent ✓ (dead ends B1): the full panel, the settling plate, or the no-pods plate
@@ -42,7 +42,7 @@ export function intent(h, target, verb) {
     if (why === "settling") { h.say(settlingLines(h).join("\n")); return; }
     if (why === "noPods") { h.say(h.specs.incubator.strings.noPodsPlate.join("\n")); return; }
     const i = choosePod(h); if (i === null) return;
-    openInventory(h, { from: "incubator", sort: "use", first: true }); return;   // Choose a pod: the inventory sorted by use, the ring on the first card
+    openNursery(h, { from: "incubator" }); return;   // Choose a pod: the nursery
   }
   if (S.budReady(h.st, h.settings, h.now())) {
     if (noPlace(h)) return;   // Open with no place: the full panel (or the settling plate), the way out one ✓ away
