@@ -149,17 +149,17 @@
   }
  },
  "station": {
-  "long_lines": 10656,
-  "params_over_5": 197,
+  "long_lines": 10542,
+  "params_over_5": 193,
   "comment_stale_names": 6,
   "comment_wrap_stumps": 24,
-  "history_not_yet": 4,
+  "history_not_yet": 2,
   "history_step_tags": 86,
   "history_job_names": 0,
   "history_kept_for": 2,
   "history_later_step": 1,
   "one_letter_names": {
-   "station": 14011
+   "station": 13838
   },
   "one_letter_fields": {
    "station": 1929
@@ -168,7 +168,7 @@
    "station": 9
   },
   "complexity": {
-   "count": 636,
+   "count": 629,
    "offenders": [
     "core/lint.mjs blank",
     "core/lint.mjs check",
@@ -610,12 +610,6 @@
     "station/src/layered-stand.mjs inkBox",
     "station/src/layered-stand.mjs layeredStand",
     "station/src/layered-stand.mjs variantPixels",
-    "station/src/library-sheet.mjs bezel",
-    "station/src/library-sheet.mjs cropFinish",
-    "station/src/library-sheet.mjs formOnGround",
-    "station/src/library-sheet.mjs mosaicOf",
-    "station/src/library-sheet.mjs renderSheet",
-    "station/src/library-sheet.mjs sheetFacts",
     "station/src/library.mjs seenNote",
     "station/src/library.mjs wishCarriers",
     "station/src/library.mjs wishForecast",
@@ -738,7 +732,6 @@
     "station/src/views/library-props.mjs familyBuild",
     "station/src/views/library-props.mjs libraryBuild",
     "station/src/views/library-props.mjs rowsOf",
-    "station/src/views/library-props.mjs speciesBuild",
     "station/src/views/namer-props.mjs namerBuild",
     "station/src/views/nursery-props.mjs nurseryView",
     "station/src/views/nursery-props.mjs podView",
@@ -809,7 +802,7 @@
    ]
   },
   "long_functions": {
-   "count": 60,
+   "count": 59,
    "offenders": [
     "exploration/src/gen7/adapt7.mjs adaptCell",
     "exploration/src/gen7/decor.mjs createDecor",
@@ -851,7 +844,6 @@
     "species/framework/species.mjs finishFrame",
     "station/src/art.mjs emblemArt",
     "station/src/dev.mjs buildDevPanel",
-    "station/src/library-sheet.mjs renderSheet",
     "station/src/masters.mjs createMasterLoader",
     "station/src/pictures.mjs registerPictures",
     "station/src/sleep.mjs makeSleep",
