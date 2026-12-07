@@ -5,7 +5,7 @@
 # origin of its own.
 # usage: bash parity/ref-play-tree.sh [target]      (default: .scratch/refplay beside this repo's root; prints the folder to serve; the page is /prototypes/play/index.html there)
 set -e
-GAME=/home/mb/mb/miniaturebeasts
+GAME="$(cd "$(dirname "$0")/.." && pwd)"   # the old game is this repo's own history (tag js-final)
 PIN=f901589fb
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="${1:-$HERE/.scratch/refplay}"
