@@ -6,6 +6,7 @@ import { ringOf, firstFor } from "../views/nursery-props.mjs";
 import { fill } from "../views/words.mjs";
 import { intent as incubatorIntent } from "./incubator.mjs";
 import { backToHolds } from "./holds.mjs";
+import { openPlacer } from "./placer.mjs";
 
 const pods = (h) => h.ui.pods;
 const strings = (h) => h.specs.pods.strings;
@@ -47,7 +48,8 @@ export function nurseryIntent(h, target, verb) {
   if (ring.z === "shelf") { const row = rows[ring.i]; if (row) openPod(h, row); return; }
   const c = caps[ring.i];
   if (c.state === "ready") { S.setWorking(h.st, ring.i); h.goto("incubator"); return incubatorIntent(h, "room", "confirm"); }   // the hatch plays as it does today, on this capsule (until step 7)
-  h.say(c.state === "growing" ? fill(Sg.plateGrowing, { n: Math.max(1, c.left) }) : c.state === "young" ? Sg.plateYoung : Sg.plateFree);
+  if (c.state === "young") { const young = S.mibiById(h.st, h.st.caps[ring.i].young); h.ui.hab.id = young.id; h.goto("habitat"); openPlacer(h, young); return; }   // ✓ on her capsule: where will she live (placer.json)
+  h.say(c.state === "growing" ? fill(Sg.plateGrowing, { n: Math.max(1, c.left) }) : Sg.plateFree);
 }
 
 export function podIntent(h, target, verb) {

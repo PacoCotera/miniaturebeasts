@@ -1,0 +1,45 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "The placer's props (views/placer-props.mjs; placer.json)",
+ "note": "The overlay's props on habitat's message while the placer is open: the words, the room in the ring (its painting, its residents, her) and the rail's cards, with the ring's targets. Props name what, never where: no rectangle, no measure, no layout rule and no colour (the face places everything from placer.json).",
+ "type": "object",
+ "required": ["id", "state", "regions", "focus"],
+ "additionalProperties": false,
+ "properties": {
+  "id": {"const": "placer"},
+  "state": {"enum": ["rooms", "pick"]},
+  "regions": {
+   "type": "object",
+   "required": ["title", "sub", "room", "rail", "pick"],
+   "additionalProperties": false,
+   "properties": {
+    "title": {"type": "string"},
+    "sub": {"type": "string"},
+    "pick": {"type": "boolean"},
+    "room": {
+     "type": "object",
+     "required": ["picture", "places", "her", "land"],
+     "additionalProperties": false,
+     "properties": {
+      "picture": {"type": "string"},
+      "land": {"type": "boolean"},
+      "places": {"type": "array", "items": {"type": "object", "required": ["id", "slot", "picture"], "additionalProperties": false, "properties": {"id": {"type": "string"}, "slot": {"type": "integer", "minimum": 0, "maximum": 7}, "picture": {"type": "string"}}}},
+      "her": {"type": ["object", "null"], "required": ["slot", "picture", "name"], "additionalProperties": false, "properties": {"slot": {"type": "integer", "minimum": -1, "maximum": 7}, "picture": {"type": "string"}, "name": {"type": "string"}}}
+     }
+    },
+    "rail": {
+     "type": "object",
+     "required": ["cards"],
+     "additionalProperties": false,
+     "properties": {"cards": {"type": "array", "minItems": 2, "maxItems": 5, "items": {"type": "object", "required": ["id", "kind", "picture", "name", "count", "dots", "line"], "additionalProperties": false, "properties": {"id": {"type": "string"}, "kind": {"enum": ["room", "land"]}, "picture": {"type": "string"}, "name": {"type": "string"}, "count": {"type": "string"}, "dots": {"type": "integer", "minimum": 0, "maximum": 8}, "line": {"type": "string"}}}}}
+    }
+   }
+  },
+  "focus": {
+   "type": "object",
+   "required": ["cur", "targets"],
+   "additionalProperties": false,
+   "properties": {"cur": {"type": "string"}, "targets": {"type": "array", "items": {"type": "object", "required": ["id", "enabled"], "additionalProperties": false, "properties": {"id": {"type": "string"}, "enabled": {"type": "boolean"}}}}}
+  }
+ }
+}
