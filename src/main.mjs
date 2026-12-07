@@ -220,7 +220,7 @@ function on_key(key) {
 // The action goes to its rule and what it made to the view. A rest at camp's next slice is such an action too, one a frame (ACT_REST).
 function press_run(action) {
   const { spent, days } = play.game;
-  fx_before_press(play.game, far);
+  fx_before_press(play.game, far, platform_now());
   wipe_before(play.game);
   if (screen_press(play.game, play.held, loaded.realm, action) === PRESS_NEW_WORLD) { menu_new_world(); return; }
   wipe_after(play.game, platform_now(), 1 - platform_reduced_motion());
@@ -457,16 +457,15 @@ async function boot_after_files() {
   else await game_start();
 }
 
-// One frame of the game on screen: the rest at camp's next slice, what moves on the clock (the tally, the effects, the sweeps
-// of the wipe and of Wait's ripple, the edge peek, the bottom line's blink, the place's name in the message line), and the
-// picture drawn again when one did.
+// One frame of the game on screen: the rest at camp's next slice, what moves on the clock (the tally, the effects, the Loikas' beats, the
+// sweeps, the edge peek, the bottom line's blink, the place's name), and the picture drawn again when one did.
 function game_frame(now) {
   const motion = 1 - platform_reduced_motion();
   if (play.game.rest.on === 1) press_run(ACT_REST);
   fx_tally(play.game, now, motion, cargo_is_end());
   const tally = cargo_is_end() === 1 && end_tally_running(now) === 1;
   const swept = wipe_frame(now);
-  const moved = tally ? 0 : fx_frame(play.game, now, motion, fx_world());
+  const moved = tally ? 0 : fx_frame(play.game, now, motion, fx_world(), play.game.slot >= 0 ? play.held.lv[play.game.slot] : null);
   if (tally || moved === 1 || swept === 1) view_redraw();
   pan_frame(now);
   cond_line_blink(now, motion);

@@ -15,6 +15,8 @@ export function ease_rec_new() {
     pl_cr_crowd: new Uint8Array(slots),
     pl_cr_gone_key: new Int16Array(slots).fill(GONE_NONE),
     pl_cr_gone_rest: new Uint8Array(slots),
+    // Added in format 41 (a record of 40 reads none kept: 0): the action count of a Loika's next idle beat (the reference's live.bt).
+    pl_cr_bt: new Uint16Array(slots),
     lc_ease: new Uint8Array(LIVE_CR_MAX),
     lc_quiet: new Uint8Array(LIVE_CR_MAX),
     lc_crowd: new Uint8Array(LIVE_CR_MAX),

@@ -57,6 +57,23 @@ test('a creature written to the save\'s record and read back keeps its kind, at 
   assert.deepEqual([back.cr_id[0], back.cr_sp[0], back.cr_id[1], back.cr_sp[1]], [7, 4, 8, 13]);
 });
 
+test('the action count of a Loika\'s next idle beat starts at none, is written, read back and goes with her', () => {
+  const g = game_new();
+  game_cr_add(g, cr_spec({ id: 7, sp: 0, x: 3, y: 3 }));
+  game_cr_add(g, cr_spec({ id: 8, sp: 0, x: 5, y: 3 }));
+  const p = game_here(g);
+  assert.deepEqual([p.cr_bt[0], p.cr_bt[1]], [0, 0]);
+  p.cr_bt[1] = 1234;
+  const rec = save_new();
+  creature_write(p, 1, rec, 0);
+  assert.equal(rec.pl_cr_bt[1], 1234);
+  const back = creature_new();
+  creature_read(back, 1, rec, 0);
+  assert.equal(back.cr_bt[1], 1234);
+  game_cr_remove_at(g, g.slot, 0);
+  assert.equal(p.cr_bt[0], 1234);
+});
+
 test('a creature that came in over the edge keeps its id of 1000000 and a realm id, whole', () => {
   const g = game_new();
   game_cr_add(g, cr_spec({ id: 1000565, sp: 2, x: 4, y: 5, edge_in: 1 }));
