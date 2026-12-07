@@ -15,7 +15,7 @@
  "states": ["rooms", "pick"],
  "stateRule": "rooms: the rail of the rooms and the land; the ring is on one card and the room above shows that room. ✓ on a room with a free place: she lives there. ✓ on a full room: Make room (the pick). ✓ on the land: she goes there at once. ← closes it, she stays in her capsule. pick: the residents of the full room, the ring on one; ✓ sends that one to the land and she takes its place; ← is the rail.",
  "regions": {
-  "panel": {"rect": [92, 52, 840, 498], "fill": "panel", "edge": "hairline", "bevel": "bevel"},
+  "panel": {"rect": [92, 52, 840, 460], "fill": "panel", "edge": "hairline", "bevel": "bevel"},
   "title": {"rect": [124, 66, 776, 32], "role": "heading"},
   "sub": {"rect": [124, 100, 776, 20], "role": "quiet"},
   "room": {
@@ -71,7 +71,7 @@
  "strings": {
   "title": "Where will {name} live?",
   "titlePick": "Who goes to the land for {name}?",
-  "sub": "The vivarium is yours to choose",
+  "sub": "The vivarium is yours to choose. ← leaves her in her capsule",
   "subPick": "The room is full: the one you pick goes to the land",
   "count": "{n} of {max}",
   "free": "A place is free",
@@ -85,11 +85,11 @@
   "makeRoom": "Make room",
   "toLand": "She goes to the land",
   "sends": "{name} goes to the land",
-  "stays": "Not yet: she stays in her capsule",
+  "stays": "Not yet",
   "backPick": "Back to the rooms",
   "roomCtx": "{room} room",
   "landCtx": "The land, no limit",
-  "pickCtx": "For {name} in the {room} room",
+  "pickCtx": "Room for {name}",
   "short": "Not enough Energy: it costs {p}, you have {e}",
   "last": "The last mibi at home stays",
   "settlingNo": "The {room} room is settling in: it takes no one yet",

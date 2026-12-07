@@ -22,11 +22,13 @@ function refuse(h, why, name) {
 }
 // Done: the player is told, the placer closes.
 function done(h, text) { h.save(); closePlacer(h); h.say(text); }
+// She went to the land: nothing of hers stands in a room, so the Vivarium's whole is where the player is.
+function doneOnLand(h, text) { done(h, text); h.goto("vivarium"); }
 
 // ✓ on a card of the rail.
 function onCard(h, p, young, target) {
   const Sg = h.specs.placer.strings, name = S.cap(young.name);
-  if (target === LAND) { const r = S.youngToLand(h.st, h.sv, young.id, h.settings, h.now()); if (r.ok) done(h, fill(Sg.sent, { name })); else refuse(h, r, name); return; }
+  if (target === LAND) { const r = S.youngToLand(h.st, h.sv, young.id, h.settings, h.now()); if (r.ok) doneOnLand(h, fill(Sg.sent, { name })); else refuse(h, r, name); return; }
   const room = roomOf(target), door = doorOf(h.st, target);
   if (door === "free") { const r = S.placeYoung(h.st, young.id, room, h.settings, h.now()); if (r.ok) done(h, fill(Sg.placed, { name, room: S.cap(S.roomName(h.st, r.room)) })); else refuse(h, r, name); }
   else if (door === "settling") h.say(fill(Sg.settlingNo, { room: S.cap(S.roomName(h.st, room)) }));

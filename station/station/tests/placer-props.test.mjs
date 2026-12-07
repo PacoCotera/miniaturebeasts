@@ -29,7 +29,7 @@ function world(n) {
 }
 function host(st, young) {
   const h = { st, sv: { v: 8, carried: [], carryReqs: [] }, settings, ui: { hab: { id: young.id, f: "resident", namer: null, placer: null, prev: null }, screen: "habitat" }, specs: { placer: spec }, said: [], saved: 0, now: () => T0 + 61 * 60000 };
-  Object.assign(h, { say: (t) => h.said.push(t), goto: () => {}, save: () => { h.saved++; } });
+  Object.assign(h, { say: (t) => h.said.push(t), goto: (screen) => { h.went = screen; }, save: () => { h.saved++; } });
   openPlacer(h, young); return h;
 }
 const press = (h, target, verb = "confirm") => INTENTS.placer.intent(h, target, verb);
@@ -49,7 +49,7 @@ test("the props validate against placer.props.json in every state and name no re
 test("the ring opens on the shown room with a free place; the room shows her at her place, a full room shows no place for her", () => {
   const { st, young } = world(3), h = host(st, young); assert.equal(h.ui.hab.placer.f, "room.0");
   const v = view(h), room = v.overlay.regions.room; assert.deepEqual([room.places.length, room.her.slot, room.land], [3, 3, false]);
-  assert.equal(v.line.ok, "She lives here"); assert.match(v.line.back, /stays in her capsule/);
+  assert.equal(v.line.ok, "She lives here"); assert.equal(v.line.back, "Not yet");
   const cards = v.overlay.regions.rail.cards; assert.deepEqual([cards[0].count, cards[0].dots, cards[0].line, cards[2].name], ["3 of 8", 3, "A place is free", "Your land"]);
 });
 
@@ -74,7 +74,7 @@ test("✓ on a full room opens the pick; ← is the rail; ✓ on a resident send
 
 test("✓ on the land sends her there at once, her capsule free; a refusal says why and spends nothing", () => {
   const { st, young } = world(8), h = host(st, young); press(h, "room.land");
-  assert.equal(h.ui.hab.placer, null); assert.ok(S.inStore(young)); assert.equal(S.inCapsule(st, young), false); assert.match(h.said.at(-1), /went to the land/);
+  assert.equal(h.ui.hab.placer, null); assert.ok(S.inStore(young)); assert.equal(S.inCapsule(st, young), false); assert.match(h.said.at(-1), /went to the land/); assert.equal(h.went, "vivarium");
   const w = world(8), g = host(w.st, w.young); w.st.e = 0; press(g, "room.land");
   if (S.tuckPrice(w.st, settings, w.young) > 0) { assert.ok(g.ui.hab.placer, "it stays open"); assert.match(g.said.at(-1), /Not enough Energy/); assert.equal(S.inCapsule(w.st, w.young), true); }
 });

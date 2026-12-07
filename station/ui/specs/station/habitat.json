@@ -67,7 +67,7 @@
   },
   "placer": {
    "spec": "placer.json",
-   "panel": [92, 52, 840, 498],
+   "panel": [92, 52, 840, 460],
    "over": "the whole stage between the top bar and the bottom line; the screen beneath is the young up close",
    "from": ["the namer's Done on a young still in her capsule", "✓ on her capsule in the Nursery"],
    "closes": "← leaves her in her capsule (the ring on her); ✓ on a room with a free place, Make room or the land does the rule and closes it"
