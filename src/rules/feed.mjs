@@ -8,8 +8,7 @@ import { EAT_ACTIONS } from '../data/night.mjs';
 import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { NOTE_PRI_DAY } from '../data/day.mjs';
 import {
-  game_events_clear, game_msg_clear, game_count_press, game_set_carry, game_emit, game_note_add, game_count_page, game_count_moment,
-  game_here, game_set_msg, game_kinds_put,
+  game_set_carry, game_emit, game_note_add, game_count_page, game_count_moment, game_here, game_set_msg, game_kinds_put, game_press_start,
 } from '../state/game.mjs';
 import { night_met_add, night_fed_add, night_eat_set } from '../state/night.mjs';
 import { trip_met_add } from '../state/bay.mjs';
@@ -100,9 +99,7 @@ export function feed_name_sight(game, realm) {
 
 // The check button facing a creature of a known kind with nothing in the hand: a line that says to bring fruit, no light spent.
 export function feed_bring(game, i) {
-  game_events_clear(game);
-  game_msg_clear(game);
-  game_count_press(game);
+  game_press_start(game);
   game_set_msg(game, MSG_BRING_FRUIT, game_here(game).cr_sp[i], 0);
 }
 
@@ -118,9 +115,7 @@ export function feed_takes(game, i) {
 // The offer: the fruit goes from his hand to hers; she stands eating and is fed for the day. Returns 1 (the act spends
 // its light: the caller pays it).
 export function feed_offer(game, lv, i) {
-  game_events_clear(game);
-  game_msg_clear(game);
-  game_count_press(game);
+  game_press_start(game);
   return feed_give(game, lv, i);
 }
 

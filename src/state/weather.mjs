@@ -4,7 +4,8 @@
 // stormPeak, stormLevel, fogActive, inFog, fogNear) write nothing. A note names the setter rules call; the file's own copy, clear and load
 // functions and the save's load (restore.mjs) assign too. Nothing outside state/ assigns to them. The band's x and the bank's x, y, dx and
 // dy are doubles (one Float64Array): see DECISIONS. Everything else is whole.
-import { MAP_CELLS, MAP_W, MAP_H } from '../data/expedition.mjs';
+import { MAP_CELLS, MAP_W } from '../data/expedition.mjs';
+import { realm_cell_by } from './realm.mjs';
 import {
   WD_N, WD_BAND_X, WD_BANK_X, WD_BANK_Y, WD_BANK_DX, WD_BANK_DY,
   BAND_W, BAND_SPEED, BAND_CRAWL, BAND_BEAT, RAIN_OFF, PEAK_OFF, LULL_CLOCK, LULL_FROM, LEVEL_NEAR, LEVEL_PEAK, LEVEL_RAIN, LEVEL_COVERED,
@@ -229,13 +230,10 @@ export function weather_in_bank(weather, acts, cell) {
 // Any cell of the 5 x 5 square round the cell is in the bank.
 export function weather_bank_near(weather, acts, cell) {
   if (!weather_bank_active(weather, acts)) return 0;
-  const px = cell % MAP_W;
-  const py = (cell / MAP_W) | 0;
   for (let dy = -BANK_NEAR; dy <= BANK_NEAR; dy++) {
     for (let dx = -BANK_NEAR; dx <= BANK_NEAR; dx++) {
-      const x = px + dx;
-      const y = py + dy;
-      if (x >= 0 && y >= 0 && x < MAP_W && y < MAP_H && weather_in_bank(weather, acts, y * MAP_W + x)) return 1;
+      const near = realm_cell_by(cell, dx, dy);
+      if (near >= 0 && weather_in_bank(weather, acts, near)) return 1;
     }
   }
   return 0;

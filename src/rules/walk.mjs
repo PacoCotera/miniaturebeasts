@@ -13,12 +13,12 @@ import {
   MSG_POD_SHUT,
 } from '../data/codes.mjs';
 import {
-  game_step_to, game_trod_put, game_set_facing, game_set_why, game_count_press, game_events_clear, game_emit, game_msg_clear, game_set_msg,
-  game_here,
+  game_step_to, game_trod_put, game_set_facing, game_set_why, game_emit, game_set_msg, game_here, game_press_start,
 } from '../state/game.mjs';
 import { COST_STEP, PART_MORNING, PART_NIGHT } from '../data/day.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { day_part } from '../state/night.mjs';
+import { grid_holds } from '../state/grid.mjs';
 import { level_feat_at, level_walks, level_kind } from '../state/level.mjs';
 import { day_spend } from './day.mjs';
 import { stand_loika_out } from './stand.mjs';
@@ -35,7 +35,7 @@ export function walk_check(lv, x, y, dir) {
   const tx = x + DIR_DX[dir];
   const ty = y + DIR_DY[dir];
   const rim = (grid.rim[y * grid.width + x] >> dir) & 1;
-  if (tx < 0 || ty < 0 || tx >= grid.width || ty >= grid.height) return rim ? WHY_RIM : WHY_EDGE;
+  if (!grid_holds(grid, tx, ty)) return rim ? WHY_RIM : WHY_EDGE;
   if (rim) return WHY_RIM;
   if (!level_walks(lv, ty * grid.width + tx)) return WHY_BLOCKED;
   if (level_feat_at(lv, tx, ty) >= 0) return WHY_BLOCKED;
@@ -120,9 +120,7 @@ function walk_refused(game, lv, why, dir) {
 // One press. The pawn turns to the direction either way.
 export function walk_press(game, lv, dir) {
   if (dir < 0 || dir >= DIR_COUNT) return;
-  game_events_clear(game);
-  game_msg_clear(game);
-  game_count_press(game);
+  game_press_start(game);
   game_set_facing(game, dir);
   let why = walk_check(lv, game.x, game.y, dir);
   if (why === WHY_OPEN && thing_stops(game, lv, game.x + DIR_DX[dir], game.y + DIR_DY[dir]) === 1) why = WHY_BLOCKED;

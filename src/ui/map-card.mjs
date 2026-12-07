@@ -14,7 +14,8 @@ import { WORD_SPECIES } from '../data/species-words.mjs';
 import { SP_N } from '../data/species.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
 import { COST_MAP_STEP } from '../data/day.mjs';
-import { map_way_crossings, map_beyond } from '../state/map-way.mjs';
+import { map_way_crossings } from '../state/map-way.mjs';
+import { realm_neighbour } from '../state/realm.mjs';
 import { WORD_LAND_NAME, WORD_WAY } from '../data/words.mjs';
 import { MAPCARD_LINES, SIGN_TRACKS } from '../data/map.mjs';
 import { target_place } from '../state/map-target.mjs';
@@ -140,7 +141,7 @@ function kinds_line(game, cell) {
 function gate_line(loaded, game, cell, side) {
   const sides = game.world === null ? null : game.world.stones.sides;
   if (sides === null || known_gate_learned(game, sides, cell, side) === 0) return '';
-  const next = map_beyond(cell, side);
+  const next = realm_neighbour(cell, side);
   return next >= 0 && known_place_seen(game, next) === 1 ? WORD_CARD_GATE_TO + place_name(loaded, game, next) : WORD_CARD_GATE_UNKNOWN;
 }
 

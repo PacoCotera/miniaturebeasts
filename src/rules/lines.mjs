@@ -4,28 +4,22 @@
 // which is closed whatever the range (crossReason's order). A bush or slab under a line tile waits out of the place's lists while the line
 // stands. Done for the place he enters (rules/expedition.mjs arrive) and the place he stands in at load (rules/resume.mjs); the other
 // places keep the line of their last visit, as the page's cached layouts do.
-import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
+import { FEAT_BUSH } from '../data/walk.mjs';
 import { FEAT_SLAB } from '../data/hold.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { PLACE_SIDE_N, PLACE_SIDE_S, PLACE_SIDE_W, PLACE_SIDE_E } from '../data/place-file.mjs';
 import { realm_neighbour, realm_on_coast } from '../state/realm.mjs';
+import { grid_holds } from '../state/grid.mjs';
 import { level_line_clear, level_line_add, level_feat_hold } from '../state/level.mjs';
 import { map_in_range } from './map.mjs';
 import { slabs_x, slabs_y } from './stand.mjs';
 
 const LINE_DEPTH = 3;   // counted from the page's cell with its one tile apron: the apron is one of the three, so two tiles of the grid
 
-// The direction a side of the place faces (N up, S down, W left, E right), from the opening's side (PLACE_SIDE_*).
-function side_dir(side) {
-  if (side === PLACE_SIDE_N) return DIR_UP;
-  if (side === PLACE_SIDE_S) return DIR_DOWN;
-  return side === PLACE_SIDE_W ? DIR_LEFT : DIR_RIGHT;
-}
-
 // Does the line of this way in stand? It does unless the side is a range side: the cell across lies past the Probe's
 // range and is not the coast.
-function line_stands(game, realm, dir) {
-  const across = realm_neighbour(realm, game.cell, dir);
+function line_stands(game, side) {
+  const across = realm_neighbour(game.cell, side);   // a side is the direction it faces (data/place-file.mjs)
   if (realm_on_coast(across)) return 1;
   return map_in_range(game, across);
 }
@@ -34,7 +28,7 @@ function line_stands(game, realm, dir) {
 function line_tile(grid, side, depth, k) {
   const x = side === PLACE_SIDE_W ? depth - 1 : side === PLACE_SIDE_E ? grid.width - depth : k - 1;
   const y = side === PLACE_SIDE_N ? depth - 1 : side === PLACE_SIDE_S ? grid.height - depth : k - 1;
-  return x < 0 || y < 0 || x >= grid.width || y >= grid.height ? -1 : y * grid.width + x;
+  return grid_holds(grid, x, y) ? y * grid.width + x : -1;
 }
 
 // The tiles of opening `origin`: LINE_DEPTH deep along its side, across its gap (from..to, one based), in grid tiles. Written into the
@@ -69,7 +63,7 @@ export function lines_apply(game, world, slot) {
   level_line_clear(lv);
   if (!lv.cw) return;
   for (let i = 0; i < lv.grid.open_n; i++) {
-    if (lv.cw.ways[i] === 1 || !line_stands(game, world.realm, side_dir(lv.grid.open_side[i]))) continue;
+    if (lv.cw.ways[i] === 1 || !line_stands(game, lv.grid.open_side[i])) continue;
     line_cells(lv, i);
   }
   feats_hold(game, lv);

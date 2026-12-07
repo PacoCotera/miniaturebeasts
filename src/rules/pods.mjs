@@ -8,7 +8,7 @@ import { pod_id_spell, pod_id_digits } from '../data/pod-id.mjs';
 import { REGION_KINDS_HOME, REGION_KINDS_HOME_N } from '../data/species.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
-import { game_events_clear, game_msg_clear, game_count_press, game_emit, game_set_msg, game_here } from '../state/game.mjs';
+import { game_emit, game_set_msg, game_here, game_press_start } from '../state/game.mjs';
 import {
   podw_shown_at, podw_put, podw_set_id, podw_set_name, podw_remove, podw_set_out, hold_pod_put_her, hold_pod_set_id, hold_pod_set_gs,
   hold_pod_set_got, hold_pod_set_name, hold_pod_set_bur, hold_sample_set_id, podw_show
@@ -165,9 +165,7 @@ export function pods_to_case(game, at) {
 export function pods_take(game, at) {
   const pl = game_here(game);
   if (hold_pod_room(game) === 0) return 0;
-  game_events_clear(game);
-  game_msg_clear(game);
-  game_count_press(game);
+  game_press_start(game);
   const ground = pl.pod.ground[at];
   const how = pl.pod.how[at];
   pods_to_case(game, at);

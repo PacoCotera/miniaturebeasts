@@ -25,7 +25,7 @@ import { EASE_GONE } from '../data/ease.mjs';
 import { HINT_BED, HINT_OF_SITE } from '../data/diet.mjs';
 import { BOOK_PRINTS } from '../data/log.mjs';
 import { MSG_PRINTS, MSG_PRINTS_AGAIN, EV_READ_PRINTS } from '../data/codes.mjs';
-import { game_here, game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_emit } from '../state/game.mjs';
+import { game_here, game_set_msg, game_emit, game_press_start } from '../state/game.mjs';
 import { night_read_has, night_read_add, night_rec_set, night_is_named } from '../state/night.mjs';
 import { her_keep_put, her_keep_place } from '../state/her.mjs';
 import { book_add, book_when_put } from '../state/book.mjs';
@@ -334,9 +334,7 @@ export function prints_confirm(game, land) {
   const k = PICK.print;
   const sites = WORK.sites;
   const id = game_here(game).cr_id[PRINT_LIST.cr[k]];
-  game_events_clear(game);
-  game_msg_clear(game);
-  game_count_press(game);
+  game_press_start(game);
   if (PICK.kind === PRINTS_AGAIN) {
     game_set_msg(game, MSG_PRINTS_AGAIN, id, say_of(k, sites));
     return 0;

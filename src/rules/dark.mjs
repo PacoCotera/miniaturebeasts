@@ -16,9 +16,7 @@ import { NO_LOIKA } from '../data/night.mjs';
 import { NOTE_PRI_DAY, NOTE_PRI_NEW_DAY } from '../data/day.mjs';
 import { DARK_REFUSES_ACT, DARK_REFUSES_CHECK } from '../data/dark.mjs';
 import { EV_DARK, EV_DARK_REFUSED, MSG_NONE, MSG_DARK_GOES, MSG_DARK_REFUSE, MSG_SKULL_LIES } from '../data/codes.mjs';
-import {
-  game_emit, game_note_add, game_here, game_set_carry, game_set_msg, game_events_clear, game_msg_clear, game_count_press,
-} from '../state/game.mjs';
+import { game_emit, game_note_add, game_here, game_set_carry, game_set_msg, game_press_start } from '../state/game.mjs';
 import {
   hold_lose, podw_put_her, podw_set_id, podw_set_buried, podw_set_night, podw_set_out, slab_x_now, slab_y_now,
 } from '../state/hold.mjs';
@@ -141,9 +139,7 @@ export function dark_refuses(game, action, check) {
 // The refusal (darkRefuse): the pawn bumps, the box says the Probe is dark, nothing is spent. The press counts,
 // as any press that says something.
 export function dark_refuse(game, on_map) {
-  game_events_clear(game);
-  game_msg_clear(game);
-  game_count_press(game);
+  game_press_start(game);
   game_emit(game, EV_DARK_REFUSED, 0, 0);
   say(game, MSG_DARK_REFUSE, NOTE_PRI_DAY, on_map);
 }

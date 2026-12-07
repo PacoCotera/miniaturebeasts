@@ -21,13 +21,15 @@ import {
 import { MSG_EASE_SAY } from '../data/codes.mjs';
 import { SP_FLAGS, SPF_ROUTINE, SP_PACE, SP_WANDER_BELOW, SP_LOIKA } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
+import { grid_holds } from '../state/grid.mjs';
 import { game_note_say } from '../state/note-say.mjs';
 import { sight_reaches } from './sight.mjs';
 import { dice_draw_isiii, dice_draw_iiis } from './dice.mjs';
 import { doings_new, haunts_slot, haunts_stand } from './haunts.mjs';
 import { sites_field } from './sites.mjs';
 import { stand_haunt_free } from './stand.mjs';
-import { DX, DY, cr_can_stand, cr_step_toward, cr_step_random, cr_manhattan } from './cr-step.mjs';
+import { DIR_DX, DIR_DY } from '../data/walk.mjs';
+import { cr_can_stand, cr_step_toward, cr_step_random, cr_manhattan } from './cr-step.mjs';
 import { habit_tick, habit_asleep } from './habit.mjs';
 import { ease_env_fill, ease_step, ease_gone_step, ease_part } from './ease.mjs';
 import { notice_world_new, notice_world, notice_tick, notice_heard } from './notice.mjs';
@@ -120,9 +122,9 @@ function path_next(game, lv, i, field) {
   let bd = here;
   if (here > 0) {
     for (let k = 0; k < 4; k++) {
-      const x = pl.cr_x[i] + DX[k];
-      const y = pl.cr_y[i] + DY[k];
-      if (x < 0 || y < 0 || x >= width || y >= lv.grid.height) continue;
+      const x = pl.cr_x[i] + DIR_DX[k];
+      const y = pl.cr_y[i] + DIR_DY[k];
+      if (!grid_holds(lv.grid, x, y)) continue;
       const distance = field[y * width + x];
       if (distance >= 0 && distance < bd && cr_can_stand(game, lv, i, x, y)) { bd = distance; best = y * TILE_KEY + x; }
     }

@@ -7,11 +7,13 @@
 // (spawn_take_list).
 // Not built: the reference's step "near a nest, else anywhere": the baked places carry no nest, so that step is the anywhere it falls to;
 // and `ready` for a Tuikis in a glow cell on the first two expeditions (the realm's file has no glow cells).
+import { cheb } from './cheb.mjs';
 import { CR_MAX, SLOT_N, NO_SITE, TILE_KEY } from '../data/creatures.mjs';
 import { PLACE_AREA_MAX } from '../data/place-file.mjs';
 import { SP_FLAGS, SPF_ROUTINE, SP_SHED_BELOW } from '../data/species.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { game_here } from '../state/game.mjs';
+import { grid_holds } from '../state/grid.mjs';
 import { podw_at } from '../state/hold.mjs';
 import { game_cr_clear, game_cr_add, game_cr_haunts, game_cr_made, game_cr_doings, creature_spec_new } from '../state/creature.mjs';
 import { dice_draw_issi, dice_draw_isii, dice_stream_new, dice_stream_below } from './dice.mjs';
@@ -106,7 +108,7 @@ function own_holds(grid, x, y) {
 function placed_apart(game, x, y, distance) {
   const place = game_here(game);
   for (let i = 0; i < place.cr_n; i++) {
-    if (Math.max(Math.abs(x - place.cr_x[i]), Math.abs(y - place.cr_y[i])) < distance) return 0;
+    if (cheb(x, y, place.cr_x[i], place.cr_y[i]) < distance) return 0;
   }
   return 1;
 }
@@ -133,7 +135,7 @@ function spot_find(game, level, stream, avoid) {
   for (let tries = 0; tries < TRIES; tries++) {
     const x = SEARCH.box_w > 0 ? SEARCH.box_x + dice_stream_below(stream, SEARCH.box_w) : 1 + dice_stream_below(stream, grid.width - 2);
     const y = SEARCH.box_w > 0 ? SEARCH.box_y + dice_stream_below(stream, SEARCH.box_h) : 1 + dice_stream_below(stream, grid.height - 2);
-    if (x < 0 || y < 0 || x >= grid.width || y >= grid.height) continue;
+    if (!grid_holds(grid, x, y)) continue;
     if (spot_free(game, level, x, y) && spot_wanted(game, grid, x, y, avoid)) return y * TILE_KEY + x;
   }
   return -1;

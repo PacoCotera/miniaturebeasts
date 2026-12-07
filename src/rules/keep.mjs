@@ -18,9 +18,7 @@ import {
 import { HAB_NONE } from '../data/habit.mjs';
 import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
-import {
-  game_here, game_note_add, game_events_clear, game_msg_clear, game_count_press,
-} from '../state/game.mjs';
+import { game_here, game_note_add, game_press_start } from '../state/game.mjs';
 import { strike_is_waiting } from '../state/strike.mjs';
 import { rest_begin, rest_end } from '../state/rest.mjs';
 import { end_can_send } from '../state/hold.mjs';
@@ -159,9 +157,7 @@ export function keep_rest_next(game, lv, places) {
 // The menu's Wait row (the reference's menuWait :2074): at camp by day it is a rest to the next part's first light with no creature to hold
 // on and no habit's beat (the slices go on as keep_rest_next); anywhere else it is one plain wait.
 export function keep_menu_wait(game, lv, places) {
-  game_events_clear(game);
-  game_msg_clear(game);
-  game_count_press(game);
+  game_press_start(game);
   const left = keep_rest_left(game);
   if (left === 0) {
     wait_light(game, lv, places);
@@ -176,9 +172,7 @@ export function keep_menu_wait(game, lv, places) {
 // it runs (the record of the press's `offered`). Then, with the fruit still in his hand and her at ease, she takes it.
 export function keep_offer(game, lv, places, i) {
   const place = game_here(game);
-  game_events_clear(game);
-  game_msg_clear(game);
-  game_count_press(game);
+  game_press_start(game);
   for (let used = 0; used < KEEP_MAX;) {
     const from = game.spent;
     const why = keep_run(game, lv, places, i, place.cr_id[i]);
@@ -204,9 +198,7 @@ function note_allowed(game, lv, i) {
 // at the Call's priority, the note's over it. The press is counted once, before the note: a repeat that writes no note is still a press.
 export function keep_still(game, lv, places, i) {
   const id = game_here(game).cr_id[i];
-  game_events_clear(game);
-  game_msg_clear(game);
-  game_count_press(game);
+  game_press_start(game);
   const noted = note_allowed(game, lv, i) === 1 ? note_take(game, lv, places, i) : 0;
   keep_say(game, keep_run(game, lv, places, i, OFFER_NONE));
   if (noted !== 0) game_note_add(game, { kind: MSG_HAB_NOTE, first: id, second: noted, pri: NOTE_PRI_DAY, age: 0 });

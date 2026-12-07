@@ -2,11 +2,12 @@
 // of her that she can stand beside, and the tile she is drawn on. The plants are the scatter's flowers, tufts, clumps, shrubs and bushes
 // (decals of the tile set, read by the tile their foot is on, as the level reads them) and the bushes of the place. Reads the level and the
 // game; writes only the record it is handed.
-import { TILE, APRON, FEAT_BUSH } from '../data/walk.mjs';
+import { TILE, APRON, FEAT_BUSH, DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { PLANT_RUNS, PLANT_BUSH, BEAT_NEAR } from '../data/beat.mjs';
 import { game_here } from '../state/game.mjs';
+import { grid_reached } from '../state/grid.mjs';
 import { cheb } from './cheb.mjs';
-import { cr_can_stand, cr_manhattan, DX, DY } from './cr-step.mjs';
+import { cr_can_stand, cr_manhattan } from './cr-step.mjs';
 import { sight_reaches } from './sight.mjs';
 import { beat_hash_target_start, beat_hash_target } from './beat-hash.mjs';
 
@@ -57,12 +58,6 @@ function plant_at(x, y) {
   return 0;
 }
 
-// Whether the tile (x, y) is in the place's grid and reachable.
-function reach_ok(grid, x, y) {
-  if (x < 0 || y < 0 || x >= grid.width || y >= grid.height) return 0;
-  return grid.reach[y * grid.width + x] === 0 ? 0 : 1;
-}
-
 // The tile under test, set by beat_target for stand_ok (fixed, as a C static would be): x, then y.
 const STAND = new Int16Array(2);
 
@@ -72,7 +67,7 @@ function stand_ok(game, lv, i) {
   const place = game_here(game);
   const x = STAND[0];
   const y = STAND[1];
-  if (reach_ok(lv.grid, x, y) === 0) return 0;
+  if (grid_reached(lv.grid, x, y) === 0) return 0;
   if (sight_reaches(game, x, y) === 0 || (x === game.x && y === game.y)) return 0;
   if (x === place.cr_x[i] && y === place.cr_y[i]) return 1;
   return cr_can_stand(game, lv, i, x, y) === 1 && plant_at(x, y) === 0 ? 1 : 0;
@@ -117,8 +112,8 @@ export function beat_target(game, lv, i, out) {
   for (let index = 0; index < PLANT_N[0]; index++) {
     if (cheb(PLANT_X[index], PLANT_Y[index], x, y) > BEAT_NEAR) continue;
     for (let k = 0; k < 4; k++) {
-      const stand_x = PLANT_X[index] + DX[k];
-      const stand_y = PLANT_Y[index] + DY[k];
+      const stand_x = PLANT_X[index] + DIR_DX[k];
+      const stand_y = PLANT_Y[index] + DIR_DY[k];
       STAND[0] = stand_x;
       STAND[1] = stand_y;
       if (stand_ok(game, lv, i) === 0) continue;

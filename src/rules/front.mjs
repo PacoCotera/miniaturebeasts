@@ -4,6 +4,7 @@
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
+import { grid_holds } from '../state/grid.mjs';
 import { level_feat_at, level_piece_at } from '../state/level.mjs';
 import { FEAT_STONE, FEAT_CUP, feat_is_cave } from '../data/pieces.mjs';
 import { tuft_at } from '../state/pieces.mjs';
@@ -50,7 +51,7 @@ export function front_at(game, lv, x, y, out) {
   out.slot = -1;
   out.x = x;
   out.y = y;
-  if (x < 0 || y < 0 || x >= lv.grid.width || y >= lv.grid.height) return;
+  if (!grid_holds(lv.grid, x, y)) return;
   let slot = creature_on(game_here(game), x, y);   // the reference's occupant() looks at the creatures before the place's finds
   if (slot >= 0) { out.kind = FRONT_LOIKA; out.slot = slot; return; }
   slot = level_feat_at(lv, x, y);

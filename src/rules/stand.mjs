@@ -7,6 +7,7 @@ import { game_here } from '../state/game.mjs';
 import { slab_x_now, slab_y_now, podw_shown_at } from '../state/hold.mjs';
 import { fruit_at } from '../state/fruit.mjs';
 import { tuft_at } from '../state/pieces.mjs';
+import { grid_holds } from '../state/grid.mjs';
 import { level_feat_at, level_walks, level_piece_at } from '../state/level.mjs';
 import { sites_no_stand, sites_rim_refuses } from './sites.mjs';
 
@@ -92,7 +93,7 @@ export function stand_haunt_free(ctx, x, y) {
 // apron, a wade, scree, a bank).
 export function stand_ground(lv, x, y) {
   const grid = lv.grid;
-  if (x < 0 || y < 0 || x >= grid.width || y >= grid.height) return 0;
+  if (!grid_holds(grid, x, y)) return 0;
   return level_walks(lv, y * grid.width + x) && !sites_no_stand(grid.tiles[y * grid.width + x]) ? 1 : 0;
 }
 
@@ -106,7 +107,6 @@ export function free_around(game, lv, x, y) {
   for (let k = 0; k < 8; k++) {
     const nx = x + NEXT_DX[k];
     const ny = y + NEXT_DY[k];
-    if (nx < 0 || ny < 0 || nx >= grid.width || ny >= grid.height) continue;
     if (!stand_ground(lv, nx, ny) || !grid.reach[ny * grid.width + nx]) continue;
     if (stand_on(game, lv, nx, ny, -1) || sites_rim_refuses(lv, x, y, nx, ny)) continue;
     return ny * 64 + nx;

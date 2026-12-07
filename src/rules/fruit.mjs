@@ -5,7 +5,7 @@
 // standingOn). Each act is one action; the caller pays the light. Writes only through state/; the effects go out as events
 // (data/effects.mjs), no rule calls a sound or a drawing.
 import { CHECK_PICK, CHECK_FULL, CHECK_VEILED, EV_PUT_FRUIT, EV_TOOK_FRUIT, MSG_TOOK_FRUIT } from '../data/codes.mjs';
-import { game_events_clear, game_msg_clear, game_count_press, game_set_carry, game_set_msg, game_emit, game_here } from '../state/game.mjs';
+import { game_set_carry, game_set_msg, game_emit, game_here, game_press_start } from '../state/game.mjs';
 import { fruit_add, fruit_remove, fruit_at } from '../state/fruit.mjs';
 import { seen_is_seen } from './seen.mjs';
 import { FRONT_FRUIT, front_stops } from './front.mjs';
@@ -33,9 +33,7 @@ export function fruit_check(game, lv, front) {
 // light), 0 when the place has no room for one more.
 export function fruit_put_down(game, x, y) {
   if (!fruit_add(game_here(game).fruit, x, y, 1)) return 0;
-  game_events_clear(game);
-  game_msg_clear(game);
-  game_count_press(game);
+  game_press_start(game);
   game_set_carry(game, 0);
   game_emit(game, EV_PUT_FRUIT, x, y);
   return 1;
@@ -47,9 +45,7 @@ export function fruit_pick_up(game, slot) {
   const x = pl.fruit.x[slot];
   const y = pl.fruit.y[slot];
   fruit_remove(pl.fruit, slot);
-  game_events_clear(game);
-  game_msg_clear(game);
-  game_count_press(game);
+  game_press_start(game);
   game_set_carry(game, 1);
   game_set_msg(game, MSG_TOOK_FRUIT, 0, 0);
   game_emit(game, EV_TOOK_FRUIT, x, y);

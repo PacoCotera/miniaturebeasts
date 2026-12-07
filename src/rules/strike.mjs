@@ -11,7 +11,10 @@
 // stray and rolls none. Whole numbers all the way: a share is the draw under ceil(share * 2^32) (data/strike.mjs). Writes only
 // through
 // state/; marks through weather_mark, the lit cell through sweep_show.
-import { MAP_W, MAP_H, PLACE_RECS } from '../data/expedition.mjs';
+import { cheb } from './cheb.mjs';
+import { MAP_W, PLACE_RECS } from '../data/expedition.mjs';
+import { DIR_COUNT } from '../data/walk.mjs';
+import { realm_neighbour } from '../state/realm.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { TILE_KEY } from '../data/creatures.mjs';
 import {
@@ -36,6 +39,7 @@ import { weather_mark } from '../state/weather.mjs';
 import { weather_rain, weather_peak, weather_level, weather_in_bank, weather_beat } from '../state/weather.mjs';
 import { LEVEL_PEAK } from '../data/weather.mjs';
 import { stone_charge } from '../state/pieces.mjs';
+import { grid_holds } from '../state/grid.mjs';
 import { level_sheltered, level_walks, level_mark_add } from '../state/level.mjs';
 import { seen_is_seen, seen_square_lift } from './seen.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
@@ -100,17 +104,12 @@ function stray_tile_safe(game, lv) {
 
 // The cells round a cell that lie inside the map, in the reference's order (up, down, left, right): written to `out`, how many.
 const opts = new Int16Array(4);
-const OPT_DX = [0, 0, -1, 1];
-const OPT_DY = [-1, 1, 0, 0];
 
 function map_neighbours(cell) {
-  const px = cell % MAP_W;
-  const py = (cell / MAP_W) | 0;
   let next_door = 0;
-  for (let direction = 0; direction < 4; direction++) {
-    const x = px + OPT_DX[direction];
-    const y = py + OPT_DY[direction];
-    if (x >= 0 && y >= 0 && x < MAP_W && y < MAP_H) { opts[next_door] = y * MAP_W + x; next_door += 1; }
+  for (let direction = 0; direction < DIR_COUNT; direction++) {
+    const beside = realm_neighbour(cell, direction);
+    if (beside >= 0) { opts[next_door] = beside; next_door += 1; }
   }
   return next_door;
 }
@@ -180,7 +179,7 @@ export function strike_land_place(game, lv) {
 
 // Can a strike be aimed at tile (x, y): inside the place, not sheltered, not a tile that blocks.
 function aim_open(lv, x, y) {
-  if (x < 0 || y < 0 || x >= lv.grid.width || y >= lv.grid.height) return 0;
+  if (!grid_holds(lv.grid, x, y)) return 0;
   const i = y * lv.grid.width + x;
   return level_sheltered(lv, i) === 0 && level_walks(lv, i) !== 0 ? 1 : 0;
 }
@@ -193,7 +192,7 @@ function stones_near(game, lv, piece) {
   let count = 0;
   for (let i = 0; i < lv.feat_n; i++) {
     if (lv.feat_kind[i] !== FEAT_STONE || piece.struck[i] !== 0) continue;
-    if (Math.max(Math.abs(lv.feat_x[i] - game.x), Math.abs(lv.feat_y[i] - game.y)) <= PLACE_STONE_RANGE) {
+    if (cheb(lv.feat_x[i], lv.feat_y[i], game.x, game.y) <= PLACE_STONE_RANGE) {
       aim_stones[count] = i;
       count += 1;
     }
@@ -218,7 +217,7 @@ function pick_tile(game, lv, piece) {
   for (let k = 0; k < PLACE_TRIES; k++) {
     const x = game.x + dice_pick_index(dice_draw_isii(seed, 'zx', game.acts, k), PLACE_TRY_SPAN) - PLACE_TRY_FROM;
     const y = game.y + dice_pick_index(dice_draw_isii(seed, 'zy', game.acts, k), PLACE_TRY_SPAN) - PLACE_TRY_FROM;
-    if (aim_open(lv, x, y) !== 0 && Math.max(Math.abs(x - game.x), Math.abs(y - game.y)) >= PLACE_TRY_MIN) {
+    if (aim_open(lv, x, y) !== 0 && cheb(x, y, game.x, game.y) >= PLACE_TRY_MIN) {
       aim.x = x;
       aim.y = y;
       return 1;

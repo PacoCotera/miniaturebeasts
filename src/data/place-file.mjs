@@ -39,7 +39,8 @@ export const PLACE_START_CROWN = 68;
 export const PLACE_START_OPEN = 72;
 export const PLACE_START_FIT = 76;
 
-// The sides, as an opening and comp_side hold them.
+// The sides, as an opening and comp_side hold them. They are numbered as the walk's directions are (data/walk.mjs DIR_UP, DIR_DOWN,
+// DIR_LEFT, DIR_RIGHT), so a side is also the direction it faces: the rules step across a side with it.
 export const PLACE_SIDE_N = 0;
 export const PLACE_SIDE_S = 1;
 export const PLACE_SIDE_W = 2;

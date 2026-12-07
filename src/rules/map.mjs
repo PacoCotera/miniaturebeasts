@@ -1,12 +1,11 @@
 // The realm's map as rules: which cells the map shows, how far the Probe reaches, and the step from cell to cell on the reach view. The
 // reference's revealAround and sweep (what a set-out and a step lift), inRange, and mapStep. Writes only through state/; reads the
 // realm and the world of state/.
-import { MAP_W, MAP_H, MAP_CELLS } from '../data/expedition.mjs';
+import { MAP_W, MAP_CELLS } from '../data/expedition.mjs';
 import { EV_MAP_STEP, EV_REFUSED, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP } from '../data/codes.mjs';
 import { WHY_LINE, WHY_BLOCKED, DIR_DX, DIR_DY } from '../data/walk.mjs';
 import {
-  game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_emit, game_set_facing, game_set_last_dir, game_set_cell,
-  game_map_been, game_set_cursor,
+  game_set_msg, game_emit, game_set_facing, game_set_last_dir, game_set_cell, game_map_been, game_set_cursor, game_press_start,
 } from '../state/game.mjs';
 import { sweep_show } from './sweep.mjs';
 import { target_arrive } from './target.mjs';
@@ -15,18 +14,17 @@ import { day_spend } from './day.mjs';
 import { strike_tick_map, strike_roll } from './strike.mjs';
 import { dark_check } from './dark.mjs';
 import { edge_side_open } from '../state/edge.mjs';
-import { realm_neighbour, realm_cheb, realm_start_index, realm_revealed_start } from '../state/realm.mjs';
+import { realm_neighbour, realm_cell_by, realm_cheb, realm_start_index, realm_revealed_start } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
 import { weather_in_bank } from '../state/weather.mjs';
 
 // The map shows the cells within r of `cell`, as a square. Returns how many were new.
 export function map_reveal_square(game, cell, radius) {
-  const cx = cell % MAP_W;
-  const cy = (cell / MAP_W) | 0;
   let fresh = 0;
-  for (let y = cy - radius; y <= cy + radius; y++) {
-    for (let x = cx - radius; x <= cx + radius; x++) {
-      if (x >= 0 && y >= 0 && x < MAP_W && y < MAP_H) fresh += sweep_show(game, y * MAP_W + x);
+  for (let dy = -radius; dy <= radius; dy++) {
+    for (let dx = -radius; dx <= radius; dx++) {
+      const shown = realm_cell_by(cell, dx, dy);
+      if (shown >= 0) fresh += sweep_show(game, shown);
     }
   }
   return fresh;
@@ -82,12 +80,9 @@ function map_refuse(game, to, message, why, dir) {
 // a side that does not open is refused (the pawn jitters: EV_REFUSED as in a place, the reason from data/walk.mjs, the last three with
 // their words); a step that goes costs the map step's light, lifts the square round the new cell and marks it been.
 export function map_step(game, world, dir) {
-  const realm = world.realm;
-  game_events_clear(game);
-  game_msg_clear(game);
-  game_count_press(game);
+  game_press_start(game);
   game_set_facing(game, dir);
-  const to = realm_neighbour(realm, game.cell, dir);
+  const to = realm_neighbour(game.cell, dir);
   if (to < 0) { game_emit(game, EV_REFUSED, WHY_BLOCKED, dir); return; }
   if (!map_in_range(game, to)) { game_set_msg(game, MSG_RANGE, 0, 0); game_emit(game, EV_REFUSED, WHY_LINE, dir); return; }
   const slot = world_slot(world, to);

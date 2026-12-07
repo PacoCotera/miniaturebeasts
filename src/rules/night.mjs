@@ -14,9 +14,7 @@ import { NOTE_PRI_DAY, PART_NIGHT, PART_MORNING } from '../data/day.mjs';
 import { IDK_NIGHT, GS_NONE } from '../data/hold.mjs';
 import { SLOT_N } from '../data/creatures.mjs';
 import { PLACE_RECS } from '../data/expedition.mjs';
-import {
-  game_emit, game_note_add, game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_here, game_place,
-} from '../state/game.mjs';
+import { game_emit, game_note_add, game_set_msg, game_here, game_place, game_press_start } from '../state/game.mjs';
 import { podw_put_her, podw_set_id, podw_set_night, podw_remove, podw_at } from '../state/hold.mjs';
 import { night_woke_set, night_set_confirm, day_part } from '../state/night.mjs';
 import { doings_new, haunts_doings, haunts_on } from './haunts.mjs';
@@ -62,9 +60,7 @@ export function night_her_confirm(game, at) {
     return 0;
   }
   const id = pl.pod.loika[at];
-  game_events_clear(game);
-  game_msg_clear(game);
-  game_count_press(game);
+  game_press_start(game);
   pods_to_case(game, at);
   night_set_confirm(game.night, -1);
   game_emit(game, EV_TOOK_HER, id, 0);

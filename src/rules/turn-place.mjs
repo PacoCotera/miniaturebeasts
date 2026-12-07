@@ -2,10 +2,11 @@
 // else the land most of them lie on. The answer is a code of data/turn.mjs (TURN_PLACE_*), whose words are WORD_TURN_PLACE.
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import {
-  ROAM_DX, ROAM_DY, LAND_WATER, LAND_CLIFF, EDGE_CLIFF, EDGE_RAMP,
+  LAND_WATER, LAND_CLIFF, EDGE_CLIFF, EDGE_RAMP,
   TURN_PLACE_LANDS, TURN_PLACE_SHALLOWS, TURN_PLACE_CLIFF, TURN_CLIFF_NEAR, TURN_RIVER_NEAR,
 } from '../data/turn.mjs';
 import { realm_edge } from './realm-edge.mjs';
+import { realm_neighbour } from '../state/realm.mjs';
 
 const COUNTS = new Uint8Array(TURN_PLACE_LANDS);
 
@@ -13,9 +14,7 @@ const COUNTS = new Uint8Array(TURN_PLACE_LANDS);
 function steep(realm, x, y) {
   const cell = y * MAP_W + x;
   for (let way = 0; way < 4; way++) {
-    const beside_x = x + ROAM_DX[way];
-    const beside_y = y + ROAM_DY[way];
-    if (beside_x < 0 || beside_y < 0 || beside_x >= MAP_W || beside_y >= MAP_H) continue;
+    if (realm_neighbour(cell, way) < 0) continue;
     const kind = realm_edge(realm, cell, way);
     if (kind === EDGE_CLIFF || kind === EDGE_RAMP) return true;
   }

@@ -8,12 +8,14 @@ import { GAIT_CREEP, GAIT_WALK, EASE_UP } from '../data/ease.mjs';
 import { WINDOW_X, WINDOW_Y } from '../data/night.mjs';
 import { game_here } from '../state/game.mjs';
 import { sight_d2 } from '../state/night.mjs';
+import { grid_holds } from '../state/grid.mjs';
 import { level_sheltered } from '../state/level.mjs';
 import { game_cr_stir, game_cr_slide } from '../state/creature-turn.mjs';
 import { dice_draw_iiis, dice_pick_index } from './dice.mjs';
 import { cheb } from './cheb.mjs';
 import { ease_carry, ease_ear_new, ease_ear_of } from './ease.mjs';
-import { DX, DY, cr_can_stand, cr_manhattan } from './cr-step.mjs';
+import { DIR_DX, DIR_DY } from '../data/walk.mjs';
+import { cr_can_stand, cr_manhattan } from './cr-step.mjs';
 import { settle_begun } from './settle.mjs';
 
 // What the neighbours are judged by, made for each creature's step: the tile it keeps within one tile of, the range it would be heard in
@@ -63,7 +65,7 @@ function anchor_of(game, i) {
 // the same shelter as its own.
 function fits_place(game, level, i, x, y) {
   const place = game_here(game);
-  if (x < 0 || y < 0 || x >= level.grid.width || y >= level.grid.height) return 0;
+  if (!grid_holds(level.grid, x, y)) return 0;
   if (cr_manhattan(x, y, JUDGE.anchor % TILE_KEY, (JUDGE.anchor / TILE_KEY) | 0) > 1 || !cr_can_stand(game, level, i, x, y)) return 0;
   if (x === game.x && y === game.y) return 0;
   const width = level.grid.width;
@@ -85,8 +87,8 @@ function options(game, level, i) {
   const place = game_here(game);
   let count = 0;
   for (let k = 0; k < 4; k++) {
-    const x = place.cr_x[i] + DX[k];
-    const y = place.cr_y[i] + DY[k];
+    const x = place.cr_x[i] + DIR_DX[k];
+    const y = place.cr_y[i] + DIR_DY[k];
     if (fits_place(game, level, i, x, y) === 1 && fits_him(game, i, x, y) === 1) {
       OPT_X[count] = x;
       OPT_Y[count] = y;

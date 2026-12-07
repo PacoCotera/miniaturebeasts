@@ -8,7 +8,7 @@
 // rules/shelter.mjs, called after the strike and the Call.
 import {
   NO_FLIGHT, NO_VISITOR, ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_DIVE, ST_APPROACH, ST_EAT, ST_SEEK, ST_SHELTER, ST_HUDDLE, BOLD_CURIOUS,
-  BOLD_NOTICE,
+  BOLD_NOTICE, ST_QUIET,
   NOTICE_FOG, ALERT_T, APPROACH_T, APPROACH_FRUIT_T, APPROACH_STOP, STRIKE_STARTLE, SETTLE_STAYS_AT, TILE_KEY,
 } from '../data/creatures.mjs';
 import { EASE_UP, EASE_WATCH, GAIT_WALK, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED } from '../data/ease.mjs';
@@ -116,7 +116,7 @@ function react(game, level, i, world) {
   const place = game_here(game);
   const state = place.cr_st[i];
   if (state === ST_ALERT) startled_again(game, level, i, world);
-  else if (state === ST_IDLE || state === ST_WATCH || state === ST_SEEK) game_cr_state(game, i, ST_ALERT, ALERT_T);
+  else if (ST_QUIET[state] === 1) game_cr_state(game, i, ST_ALERT, ALERT_T);
   else if (state === ST_APPROACH && place.cr_bold[i] <= BOLD_CURIOUS) game_cr_state(game, i, ST_ALERT, ALERT_T);
 }
 
@@ -208,7 +208,7 @@ export function notice_heard(game, level, i, event) {
 function drawn_walk(game, level, i) {
   const place = game_here(game);
   const state = place.cr_st[i];
-  if (place.cr_visit_id[i] === NO_VISITOR || (state !== ST_IDLE && state !== ST_SEEK && state !== ST_WATCH)) return 0;
+  if (place.cr_visit_id[i] === NO_VISITOR || ST_QUIET[state] === 0) return 0;
   return calm_visit(game, level, i);
 }
 

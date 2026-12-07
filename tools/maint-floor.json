@@ -69,8 +69,7 @@
    },
    "rules": {
     "size": 5,
-    "mccabe": 1,
-    "worst_mccabe": 2
+    "mccabe": 2
    },
    "state": {
     "size": 4,

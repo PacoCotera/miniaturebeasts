@@ -2,12 +2,12 @@
 // button points on, toward the nearest thing to take seen in a place already walked in this reach, else toward the nearest side of this
 // place that leads on to a cell of the reach not walked yet. A pure read: it answers a way (a WAY_ code, 0 for none) and writes nothing. A
 // buried pod's beat (rules/idle-beat.mjs) leads first, wherever the pod lies.
-import { MAP_W, MAP_H, REACH_MAX } from '../data/expedition.mjs';
+import { MAP_W, REACH_MAX } from '../data/expedition.mjs';
 import { WAY_N, WAY_E, WAY_S, WAY_W } from '../data/walk.mjs';
-import { PLACE_SIDE_N, PLACE_SIDE_S, PLACE_SIDE_W, PLACE_SIDE_E } from '../data/place-file.mjs';
+import { PLACE_SIDE_N, PLACE_SIDE_S, PLACE_SIDE_W } from '../data/place-file.mjs';
 import { FEAT_SLAB } from '../data/hold.mjs';
 import { game_place, game_here } from '../state/game.mjs';
-import { realm_start_index, realm_cheb } from '../state/realm.mjs';
+import { realm_start_index, realm_cheb, realm_neighbour } from '../state/realm.mjs';
 import { seen_is_seen_in } from './seen.mjs';
 import { near_reachable } from './near.mjs';
 import { idle_way_of } from './idle-way.mjs';
@@ -54,13 +54,7 @@ function lead_take(game, world, start) {
   return idle_way_of((best % MAP_W) - (game.cell % MAP_W), ((best / MAP_W) | 0) - ((game.cell / MAP_W) | 0));
 }
 
-// The way a side of the place lies (N, S, W or E as the baked openings name it): the cell across, or -1 off the map; and the way word.
-function side_cell(cell, side) {
-  const x = (cell % MAP_W) + (side === PLACE_SIDE_W ? -1 : side === PLACE_SIDE_E ? 1 : 0);
-  const y = ((cell / MAP_W) | 0) + (side === PLACE_SIDE_N ? -1 : side === PLACE_SIDE_S ? 1 : 0);
-  return x < 0 || y < 0 || x >= MAP_W || y >= MAP_H ? -1 : y * MAP_W + x;
-}
-
+// The way word of a side of the place (N, S, W or E as the baked openings name it).
 function side_way(side) {
   if (side === PLACE_SIDE_N) return WAY_N;
   if (side === PLACE_SIDE_S) return WAY_S;
@@ -76,7 +70,7 @@ function side_across(game, grid, side) {
 
 // Whether the opening on `side` leads on to a cell of the reach that he has not walked yet.
 function opening_leads(game, world, start, side) {
-  const next_cell = side_cell(game.cell, side);
+  const next_cell = realm_neighbour(game.cell, side);   // a side is the direction it faces (data/place-file.mjs)
   return next_cell >= 0 && reach_has(world, start, next_cell) && !game.been[next_cell];
 }
 

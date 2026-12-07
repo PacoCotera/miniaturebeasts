@@ -9,7 +9,8 @@ import { SP_FLEE, SP_FLAGS, SPF_DIVES } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { game_cr_state, game_cr_flight, game_cr_slide } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
-import { DX, DY, cr_can_stand, cr_manhattan } from './cr-step.mjs';
+import { DIR_DX, DIR_DY } from '../data/walk.mjs';
+import { cr_can_stand, cr_manhattan } from './cr-step.mjs';
 import { dive_start } from './dive.mjs';
 
 // The creature dives if its kind does and a hole is free; else it runs: the row's distance and the actions it takes to cover
@@ -33,14 +34,14 @@ function step_away(game, level, i) {
   let best = away_key(place.cr_x[i], place.cr_y[i], game.x, game.y);
   let dir = -1;
   for (let k = 0; k < 4; k++) {
-    const x = place.cr_x[i] + DX[k];
-    const y = place.cr_y[i] + DY[k];
+    const x = place.cr_x[i] + DIR_DX[k];
+    const y = place.cr_y[i] + DIR_DY[k];
     if (Math.abs(x - game.x) > WINDOW_X || Math.abs(y - game.y) > WINDOW_Y) continue;
     const key = away_key(x, y, game.x, game.y);
     if (key > best && cr_can_stand(game, level, i, x, y)) { best = key; dir = k; }
   }
   if (dir < 0) return 0;
-  game_cr_slide(game, i, place.cr_x[i] + DX[dir], place.cr_y[i] + DY[dir], DX[dir]);
+  game_cr_slide(game, i, place.cr_x[i] + DIR_DX[dir], place.cr_y[i] + DIR_DY[dir], DIR_DX[dir]);
   return 1;
 }
 

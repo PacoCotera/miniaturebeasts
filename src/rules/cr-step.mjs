@@ -2,14 +2,13 @@
 // approach (rules/flight.mjs, rules/notice.mjs). The tile it may stand on is the reference's canStand; the greedy step toward a tile is
 // stepToward. Writes only through state/ (game_cr_move, game_cr_held).
 import { HELD_GREEDY, TILE_KEY } from '../data/creatures.mjs';
+import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
 import { dice_draw_isii, dice_draw_isiii } from './dice.mjs';
 import { sites_rim_refuses } from './sites.mjs';
 import { stand_on, stand_ground, STAND_PIECE, STAND_SET, STAND_LOIKA, STAND_PAWN, STAND_FRUIT } from './stand.mjs';
 import { game_cr_move, game_cr_held } from '../state/creature-turn.mjs';
 
-export const DX = [0, 0, -1, 1];     // up, down, left, right
-export const DY = [-1, 1, 0, 0];
 
 // The reference's canStand for a creature at place `self` (-1 for none yet): the tile is in the place, not blocked, no bush, stone, dew
 // cup, strike mark or cave piece (a hole too), no creature, not the pawn's tile, not a tile only the partner stands on, and no rim line
@@ -35,8 +34,8 @@ function nearer_tile(game, level, i, target, first) {
   let best_dist = cr_manhattan(place.cr_x[i], place.cr_y[i], tx, ty);
   for (let k = 0; k < 4; k++) {
     const dir = (k + first) % 4;
-    const x = place.cr_x[i] + DX[dir];
-    const y = place.cr_y[i] + DY[dir];
+    const x = place.cr_x[i] + DIR_DX[dir];
+    const y = place.cr_y[i] + DIR_DY[dir];
     if (cr_manhattan(x, y, tx, ty) < best_dist && cr_can_stand(game, level, i, x, y)) {
       best_dist = cr_manhattan(x, y, tx, ty);
       best = dir;
@@ -54,8 +53,8 @@ function side_tile(game, level, i, target, first) {
   const here = cr_manhattan(place.cr_x[i], place.cr_y[i], tx, ty);
   for (let k = 0; k < 4; k++) {
     const dir = (k + first) % 4;
-    const x = place.cr_x[i] + DX[dir];
-    const y = place.cr_y[i] + DY[dir];
+    const x = place.cr_x[i] + DIR_DX[dir];
+    const y = place.cr_y[i] + DIR_DY[dir];
     const back = place.cr_px[i] === x && place.cr_py[i] === y;   // the tile it left last
     const free = !back || place.cr_held[i] >= HELD_GREEDY;
     if (cr_manhattan(x, y, tx, ty) <= here + 1 && cr_can_stand(game, level, i, x, y) && free) return dir;
@@ -75,7 +74,7 @@ export function cr_step_toward(game, level, i, target, k) {
     game_cr_held(game, i, place.cr_held[i] + 1);
     return 0;
   }
-  game_cr_move(game, i, place.cr_x[i] + DX[dir], place.cr_y[i] + DY[dir], DX[dir]);
+  game_cr_move(game, i, place.cr_x[i] + DIR_DX[dir], place.cr_y[i] + DIR_DY[dir], DIR_DX[dir]);
   return 1;
 }
 
@@ -86,10 +85,10 @@ export function cr_step_random(game, level, i) {
   const first = dice_draw_isii(level.cw.seed, 'wr', place.cr_id[i], game.acts) % 4;
   for (let k = 0; k < 4; k++) {
     const dir = (first + k) % 4;
-    const x = place.cr_x[i] + DX[dir];
-    const y = place.cr_y[i] + DY[dir];
+    const x = place.cr_x[i] + DIR_DX[dir];
+    const y = place.cr_y[i] + DIR_DY[dir];
     if (x >= 1 && y >= 1 && x < level.grid.width - 1 && y < level.grid.height - 1 && cr_can_stand(game, level, i, x, y)) {
-      game_cr_move(game, i, x, y, DX[dir]);
+      game_cr_move(game, i, x, y, DIR_DX[dir]);
       return;
     }
   }

@@ -6,6 +6,7 @@ import { FIT_SETS } from '../data/fit.mjs';
 import { FEAT_STONE, FEAT_MARK } from '../data/pieces.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { piece_old_keep, piece_old_put } from './pieces.mjs';
+import { grid_holds } from './grid.mjs';
 
 const NO_SLOTS = new Uint8Array(0);
 
@@ -42,7 +43,7 @@ export function level_new(grid, blocked, ground) {
 
 // The bush on tile (x, y) as its place in the list, or -1. Off the grid is none.
 export function level_feat_at(lv, x, y) {
-  if (x < 0 || y < 0 || x >= lv.grid.width || y >= lv.grid.height) return -1;
+  if (!grid_holds(lv.grid, x, y)) return -1;
   return lv.feat_at[y * lv.grid.width + x] - 1;
 }
 
