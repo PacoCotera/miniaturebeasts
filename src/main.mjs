@@ -35,6 +35,7 @@ import { map_draw } from './render/map.mjs';
 import { panview_draw } from './render/panview.mjs';
 import { port_of } from './render/blit.mjs';
 import { peek_draw } from './render/peek.mjs';
+import { edgecue_over } from './render/edgecue.mjs';
 import { veil_make } from './render/veil.mjs';
 import { world_new, world_fill, world_draw } from './render/world.mjs';
 import { card_build, card_show, card_is_up, card_note, card_pass } from './ui/card.mjs';
@@ -80,7 +81,6 @@ import { sheets_show } from './main-sheets.mjs';
 
 const STORE_KEY = 'mbrw-companion-save-1';   // the rewrite's own keys: the game on the same site keeps its saves under others
 const NOTE_KEY = 'mbrw-companion-leftout-1';
-
 const play = play_new(game_new());
 const status = status_new();
 const world = world_new();   // what the place in play is drawn from (render/world.mjs)
@@ -119,6 +119,7 @@ function place_redraw() {
   if (out === 0) {
     world_draw(port_of(view.pixels, cam), world, loaded.set, loaded.art, scene);
     fx_over(view.pixels, cam, loaded.fxart, platform_now());
+    edgecue_over(view.pixels, loaded, play.game);
   } else panview_draw(view.pixels, { world, cam, dir: pan.dir, frac: out }, loaded, scene, play.held);
 }
 

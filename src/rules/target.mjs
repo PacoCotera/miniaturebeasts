@@ -10,6 +10,13 @@ export function target_toggle(game, cell) {
   game_set_target(game, cell === game.target ? -1 : cell);
 }
 
+// "Way back", the map's Case key: the flag's place, where the expedition set out, is the target, and again clears it. It is the check
+// button's toggle with the flag as the place, so the band, the way and the cue are the target's as for any place. From the flag itself
+// it does nothing, as the toggle does for his own place.
+export function target_way_back(game) {
+  target_toggle(game, game.start_cell);
+}
+
 // The check button on the map with the finder on Loika `id`: she becomes the target, or stops being it when she is. A Loika last seen in
 // his own place is not one.
 export function target_toggle_who(game, id) {

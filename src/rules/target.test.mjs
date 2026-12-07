@@ -3,7 +3,7 @@
 // Run: node --test src/rules/target.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { target_toggle, target_toggle_who, target_arrive, target_clear } from './target.mjs';
+import { target_toggle, target_toggle_who, target_arrive, target_clear, target_way_back } from './target.mjs';
 import { her_seen_put } from '../state/her.mjs';
 import { map_step, map_reveal_square } from './map.mjs';
 import { game_new, game_set_cell, game_set_phase, game_set_out, game_map_been } from '../state/game.mjs';
@@ -100,4 +100,17 @@ test('a set-out clears the target', () => {
   target_toggle(game, 130);
   target_clear(game);
   assert.equal(game.target, -1);
+});
+
+test('way back makes the flag the target, again clears it, and does nothing at the flag', () => {
+  const game = game_new();
+  game_set_cell(game, 100, -1);
+  game.start_cell = 60;
+  target_way_back(game);
+  assert.equal(game.target, 60);
+  target_way_back(game);
+  assert.equal(game.target, -1);
+  game_set_cell(game, 60, -1);
+  target_way_back(game);
+  assert.equal(game.target, -1, 'at the flag it is no target');
 });

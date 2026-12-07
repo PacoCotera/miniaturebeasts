@@ -26,7 +26,7 @@ check.same('map: the words the reference says', [LINE_BACK.leave, MAP_TEXT.ahead
   MAP_TEXT.scree, MAP_TEXT.bank, MAP_TEXT.moreLand, MAP_TEXT.highCliffs, MAP_TEXT.shore, SIGN_NAME.pod, SIGN_NAME.t,
   SIGN_NAME.b, SIGN_NAME.k, FIRST_TEXT.teach.endHere], REFERENCE_MAP_WORDS.map((name) => MAP[name]));
 const own_map = Object.fromEntries(Object.entries(MAP).filter(([name]) => !REFERENCE_MAP_WORDS.includes(name)));
-check.wanted('map: the rewrite\'s own words', own_map, 'b234f77de7821f24','the editor\'s map words, docs/differences.md "The map"');
+check.wanted('map: the rewrite\'s own words', own_map, '837f4c50868281cb','the editor\'s map words, docs/differences.md "The map"');
 
 check.wanted('boot: the screens outside the game', BOOT, 'b55af052ab47149b','the rewrite\'s own notice, kept-save and load-failed screens');
 check.wanted('save: what a save the page cannot play says', SAVE, 'f1d0fb4cc69823bb','the converter\'s messages, only in the rewrite');

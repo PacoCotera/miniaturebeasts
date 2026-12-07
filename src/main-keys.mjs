@@ -18,7 +18,7 @@ import { riding_open,riding_close, riding_key, RIDING_BACK, RIDING_CASE } from '
 import { menu_open, menu_close, menu_key, menu_far, menu_back, menu_her, menu_armed, menu_arm, menu_wait_set } from './ui/menu.mjs';
 import { NW_ARMED, new_world_after, new_world_go } from './rules/new-world.mjs';
 import { map_open, map_open_on, map_key, map_cursor, map_finding } from './ui/map.mjs';
-import { target_toggle, target_toggle_who } from './rules/target.mjs';
+import { target_toggle, target_toggle_who, target_way_back } from './rules/target.mjs';
 import { end_tally_open, end_tally_skip } from './ui/end.mjs';
 import { faces_probe_open, faces_her_open, faces_her_id, faces_press, FACE_TO_MENU, FACE_TO_MAP } from './main-faces.mjs';
 import {
@@ -155,10 +155,11 @@ function case_press(game, action) {
   if (action === ACT_CASE || action === ACT_BACK) cargo_close(); else case_pad(game, action);
 }
 
-// The map, open: the check button makes the Loika the finder is on, else the place under its cursor, the target, and again clears it;
-// every other key is the map screen's.
+// The map, open: the check button makes the Loika the finder is on, else the place under its cursor, the target, and again clears it; the
+// Case key, free on the map, does the same for the flag ("Way back"); every other key is the map screen's.
 function map_press(game, action) {
-  if (action !== ACT_CONFIRM) map_key(game, action);
+  if (action === ACT_CASE) target_way_back(game);
+  else if (action !== ACT_CONFIRM) map_key(game, action);
   else if (map_finding() >= 0) target_toggle_who(game, map_finding());
   else target_toggle(game, map_cursor());
 }

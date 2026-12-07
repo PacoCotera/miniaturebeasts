@@ -77,6 +77,7 @@ Whole words: `abs`, `act`, `add`, `age`, `aim`, `air`, `all`, `alt`, `an`, `and`
 | `int` | integer (`scan_int`, `dice_int`, typed arrays) | 539 |
 | `col` | column | 486 |
 | `obj` | object: an LVGL object (`obj_create`), or any plain object (`is_obj`) | 474 |
+| `cue` | cue: the framed arrow at the view's edge that shows the side to leave by (`render/edgecue.mjs`, `state/target-cue.mjs`) | 14 |
 | `fx` | effect: a short drawn effect (`FX_*` in `data/effects.mjs`) | 471 |
 | `ev` | event: a bay or game event record (`bay_ev_*`) | 463 |
 | `err` | error (`SAVE_ERR_*`) | 440 |
