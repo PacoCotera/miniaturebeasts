@@ -53,6 +53,7 @@ import { cut_new } from '../src/render/blit.mjs';
 import { light_new } from '../src/render/light.mjs';
 import { save_new } from '../src/store/save/record.mjs';
 import { VIEW_W, VIEW_H } from '../src/data/walk.mjs';
+import { MAPFILE_TILES_W, MAPFILE_TILES_H } from '../src/data/mapfile.mjs';
 import { MAP_CELLS } from '../src/data/expedition.mjs';
 import { FIELD_CACHE_MAX } from '../src/data/creatures.mjs';
 import { scan } from './budget-scan.mjs';
@@ -66,7 +67,8 @@ const PSRAM = 32 * 1024 * 1024;
 // or out of here is the architect's call, with the doc.
 const IN_PSRAM = ['the view picture', 'the cover picture', 'render/scratch.mjs Uint8Array(VIEW_W * VIEW_H)',
   'the map file\'s tables',
-  'the veil of the place in play', 'the creatures\' walking-distance fields', 'rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)',
+  'the veil of the place in play', 'the peek\'s veil over nine places', 'render/peek.mjs Uint8Array(WIN * MAPFILE_TILES_W',
+  'the creatures\' walking-distance fields', 'rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)',
   'a place\'s facts x', 'a level x', 'a camera x', 'a place\'s creature fields',
   'render/decals-small.mjs Uint8Array(FULL_MAX)', 'render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)'];
 const in_psram = (name) => IN_PSRAM.some((prefix) => name.startsWith(prefix));
@@ -105,6 +107,7 @@ const records = [
   ['the drawing lists of the place in play', 'main.mjs:77', bytes_of(world_new())],
   ['the things the peek marks', 'main.mjs:81', bytes_of(peek_new())],
   ['the veil of the place in play', 'main.mjs:85', bytes_of(veil_new())],
+  ['the peek\'s veil over nine places', 'render/peek.mjs veil_new', bytes_of(veil_new(3 * MAPFILE_TILES_W, 3 * MAPFILE_TILES_H))],
   ['the edge peek', 'main.mjs:89', bytes_of(pan_new())],
   ['the effects', 'main-fx.mjs:23', bytes_of(fx_new())],
   ['the sound queue', 'main-fx.mjs:23', bytes_of(sound_new())],

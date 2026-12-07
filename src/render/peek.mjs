@@ -1,15 +1,15 @@
 // The peek: the whole place on one screen while Call is held (the reference's drawLookAround for 'peek'), and half of each place next door.
-// It is the map's close size (docs/map.md, 'How the map is drawn'): 8 px a tile, with the map's three answers for every tile of the nine
-// places of the window, the land of the map's file, the ground of the places the game holds:
-//   a seen tile (lifted, in a place the game holds)  its own colours with its props and crowns, cut by render/placepic.mjs as the walk
-//                                                    draws them; within PEEK_EDGE tiles of one not seen, through the `fade` table;
-//   a tile not seen, in a place the map file tells    the land's 1 px picture through the `told` table (render/mapanswer.mjs);
-//   anything else (a place not told, past the land)   the map's dark.
+// It is the map's close size (docs/map.md, 'How the map is drawn'): 8 px a tile, and the reference's picture: the ragged island of what
+// is lifted, in the place and in the places next door that the game holds, on dark ground. What is lifted is the one soft mask of the whole
+// window of nine places (the walk's veil: opened in eighths of a tile by a disc of two tiles, then dithered per pixel at the size shown),
+// so the island's rim is the round blob with the grass running out to a broken edge and no colour of its own: a pixel the mask says is
+// far keeps the map's dark, laid under everything first. A place's props and crowns come as the walk draws them (render/placepic.mjs)
+// and stand only on lifted tiles.
 // Free: nothing in the game changes, no creature is drawn, the light is the day's clear one. Then the bushes with fruit at the small size,
 // the marks of what is left to take, and the explorer, each mark the reference's own picture 1:1 on its tile's bottom centre. Our own
 // blitter, no LVGL call. Whole numbers only.
 import {
-  VIEW_W, VIEW_H, TILE, APRON, BAYER4, PLACE_MAX_H, FEAT_BUSH, PEEK_TILE_BIG, PEEK_TILE_SMALL, PEEK_BIG_W, PEEK_BIG_H, PEEK_EDGE,
+  VIEW_W, VIEW_H, TILE, APRON, BAYER4, PLACE_MAX_H, FEAT_BUSH, PEEK_TILE_BIG, PEEK_TILE_SMALL, PEEK_BIG_W, PEEK_BIG_H,
   BUSH_W, BUSH_H,
 } from '../data/walk.mjs';
 import { MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
@@ -22,20 +22,18 @@ import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import { MAP_SIZE_CLOSE, MAP_SHOW } from '../data/map.mjs';
 import { placepic_new, placepic_begin, placepic_cut } from './placepic.mjs';
 import { world_slot } from '../state/world.mjs';
-import { answer_new, answer_bind, answer_dark, answer_cell, answer_told, answer_survey, answer_near_unseen } from './mapanswer.mjs';
+import { answer_new, answer_bind, answer_dark, answer_cell } from './mapanswer.mjs';
+import { veil_new, veil_make, veil_far_small } from './veil.mjs';
 import { mapmarks_draw } from './mapmarks.mjs';
 
 const NOTHING = 256;                              // a clear pixel of a mark (store/lookart.mjs)
 const WIN = 3;                                    // the window is three places across and down
-const ANS_DARK = 0;                               // what a tile of a place of the window shows: the dark,
-const ANS_TOLD = 1;                             // the land's 1 px picture through the told table,
-const ANS_SEEN = 2;                               // its own colours,
-const ANS_EDGE = 3;                               // its own colours through the fade table
 // the place being cut: a view-sized piece of its ground, and of its props and crowns, at full size (render/placepic.mjs)
 const pp = placepic_new();
 const decal = new Uint8Array(DECALS_SMALL_BYTES);   // the decals of the place being cut, laid at the size shown (render/decals-small.mjs)
 const slots = new Int16Array(WIN * WIN);          // the world's slot of each place of the window (row by row), -1 where the game holds none
-const tiles = new Uint8Array(MAPFILE_TILES_W * MAPFILE_TILES_H);   // what each tile of the place being drawn shows (ANS_*)
+const mask = veil_new(WIN * MAPFILE_TILES_W, WIN * MAPFILE_TILES_H);   // the window's veil: one soft mask over the nine places
+const far = new Uint8Array(WIN * MAPFILE_TILES_W * WIN * MAPFILE_TILES_H);   // 1 where a tile of the window is not lifted
 const answers = answer_new();
 // the window as the marks' drawer asks for it (render/mapmarks.mjs)
 const marks_win = { x: 0, y: 0, scale: 0, col: 0, row: 0, cols: WIN, rows: WIN };
@@ -113,46 +111,23 @@ function place_y(k) {
   return scene.y0 + (((k / WIN) | 0) - 1) * MAPFILE_TILES_H * scene.tp;
 }
 
-// A tile of place k laid with one colour, or with the dark's dots where `colour` is -1; clipped to the view.
-function tile_lay(k, tx, ty, colour) {
-  const x = place_x(k) + tx * scene.tp;
-  const y = place_y(k) + ty * scene.tp;
-  for (let j = Math.max(0, y); j < Math.min(VIEW_H, y + scene.tp); j++) {
-    for (let i = Math.max(0, x); i < Math.min(VIEW_W, x + scene.tp); i++) {
-      scene.view[j * VIEW_W + i] = colour >= 0 ? colour : answer_dark(answers, i, j);
-    }
+// The map's dark over the whole view: the ground the island lies on (the reference's peek draws nothing of the land not seen).
+function dark_fill() {
+  for (let y = 0; y < VIEW_H; y++) {
+    for (let x = 0; x < VIEW_W; x++) scene.view[y * VIEW_W + x] = answer_dark(answers, x, y);
   }
 }
 
-const sorted = { x: 0, y: 0, tx: 0, ty: 0 };   // the tile being sorted: its place on the whole land and in place k of the window
-
-// The map's answer for the tile `sorted` of place k of the window (`told` 1 when the map tells that place): a seen tile is left to the
-// picture; the told land and the dark are laid on the view here.
-function tile_sort(game, k, told) {
-  const { x, y } = sorted;
-  if (tile_shown(game, x, y) === 1) return answer_near_unseen(tile_shown, game, x, y, PEEK_EDGE) === 1 ? ANS_EDGE : ANS_SEEN;
-  tile_lay(k, sorted.tx, sorted.ty, told === 1 ? answer_survey(answers, x, y) : -1);
-  return told === 1 ? ANS_TOLD : ANS_DARK;
-}
-
-// Sorts the tiles of place k of the window into the map's answers (tiles[]). Returns how many tiles are seen.
-function place_tiles(game, k) {
-  const x0 = (scene.col + (k % WIN)) * MAPFILE_TILES_W;
-  const y0 = (scene.row + ((k / WIN) | 0)) * MAPFILE_TILES_H;
-  const told = answer_told(answers, answer_cell(x0, y0));
-  let seen_n = 0;
-  for (let ty = 0; ty < MAPFILE_TILES_H; ty++) {
-    for (let tx = 0; tx < MAPFILE_TILES_W; tx++) {
-      sorted.x = x0 + tx;
-      sorted.y = y0 + ty;
-      sorted.tx = tx;
-      sorted.ty = ty;
-      const answer = tile_sort(game, k, told);
-      tiles[ty * MAPFILE_TILES_W + tx] = answer;
-      if (answer >= ANS_SEEN) seen_n += 1;
-    }
+// The veil of the window: a tile is far where it is not lifted in a place the game holds. The mask's tile (0, 0) is the window's first
+// place's, so a pixel of place k reads it at its offset from that place's corner.
+function window_veil(game) {
+  const row = WIN * MAPFILE_TILES_W;
+  const x0 = scene.col * MAPFILE_TILES_W;
+  const y0 = scene.row * MAPFILE_TILES_H;
+  for (let y = 0; y < WIN * MAPFILE_TILES_H; y++) {
+    for (let x = 0; x < row; x++) far[y * row + x] = tile_shown(game, x0 + x, y0 + y) ^ 1;
   }
-  return seen_n;
+  veil_make(mask, far, row, WIN * MAPFILE_TILES_H);
 }
 
 // Is tile (x, y) of the place being cut lifted? The props and crowns of the picture stand only on lifted tiles.
@@ -168,13 +143,12 @@ function source_at(i, Tp) {
 }
 
 // The colour of small pixel (i, j) of the place, whose source in the chunk is (chunk_x, chunk_y), or 0 for none: a prop or crown where it
-// is; else the ground, with its decals over it, on a seen tile; through the fade table on a tile of the soft edge.
+// is; else the ground, with its decals over it, where the window's mask leaves it clear.
 function small_colour(area, i, j, chunk_x, chunk_y) {
-  const answer = tiles[((j / scene.tp) | 0) * MAPFILE_TILES_W + ((i / scene.tp) | 0)];
-  let colour = pp.sprites[chunk_y * VIEW_W + chunk_x];
-  if (colour === 0 && answer >= ANS_SEEN)
-    colour = decal[j * area.dw + i] !== 0 ? decal[j * area.dw + i] : pp.ground[chunk_y * VIEW_W + chunk_x];
-  return colour !== 0 && answer === ANS_EDGE ? scene.loaded.set.fade[colour] : colour;
+  const sprite = pp.sprites[chunk_y * VIEW_W + chunk_x];
+  if (sprite !== 0) return sprite;
+  if (veil_far_small(mask, scene.tp, area.from_left + i, area.from_top + j) === 1) return 0;
+  return decal[j * area.dw + i] !== 0 ? decal[j * area.dw + i] : pp.ground[chunk_y * VIEW_W + chunk_x];
 }
 
 // One chunk of one place copied into the peek: every small pixel of the rectangle `area` whose source lies in the chunk at (cx, cy).
@@ -200,7 +174,7 @@ function place_peek(k) {
   const area = {
     x, y, i0: Math.max(0, -x), j0: Math.max(0, -y), i1: Math.min(lv.grid.width * tp, VIEW_W - x), j1: Math.min(lv.grid.height * tp,
     VIEW_H - y),
-    dw: lv.grid.width * tp,
+    dw: lv.grid.width * tp, from_left: (k % WIN) * MAPFILE_TILES_W * tp, from_top: ((k / WIN) | 0) * MAPFILE_TILES_H * tp,
   };
   if (area.i0 >= area.i1 || area.j0 >= area.j1) return;
   const loaded = scene.loaded;
@@ -306,8 +280,10 @@ export function peek_draw(view, play, loaded, items, pieces) {
   scene.y0 = Math.round(VIEW_H / 2 - lv.grid.height / 2 * scene.tp);
   answer_bind(answers, loaded);
   window_slots(game, play.held);
+  window_veil(game);
+  dark_fill();
   for (let k = 0; k < WIN * WIN; k++) {
-    if (place_tiles(game, k) > 0) place_peek(k);
+    if (slots[k] >= 0 && cell_any_lifted(game, slots[k]) === 1) place_peek(k);
   }
   marks_draw();
   for (let k = 0; k < WIN * WIN; k++) {
