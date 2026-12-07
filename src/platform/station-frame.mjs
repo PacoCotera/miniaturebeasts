@@ -1,5 +1,5 @@
 // The page's side of the Station: its frame, the words the two pages speak (the Station's own, kept as they are: `mb-dock` and `mb-view` to
-// it; `mb-caddy`, `mb-notice` and `mb-sleep` from it; its `mb-focus` has nothing to pan now and is not heard). The Station is a device
+// it; `mb-caddy`, `mb-notice`, `mb-sleep` and `mb-focus` from it; of `mb-focus` only the page flag is heard). The Station is a device
 // of its own: its pointer events are the frame's own, and its own key tray (station-keys.mjs) speaks to it through frame_key. From the play
 // page's shell (play/src/shell.mjs, commit f901589) without the Caddy service: the page senses the cradle itself, and every `mb-sleep` is
 // answered "not seated" so no request waits.
@@ -9,8 +9,12 @@ import { fit_on } from './frame-fit.mjs';
 // the Station's face is its own landscape size, shown whole: scaled by the page to its width (frame-fit.mjs), never cropped or panned
 const FACE_W = 1024;
 const FACE_H = 600;
+// a page screen (the Nursery, her page, a pod's page) is drawn by the Station in the left 530 of its face and is not resized: the frame
+// slides it to the middle of the face so the margins are even
+const PAGE_W = 530;
+const PAGE_SHIFT = (FACE_W - PAGE_W) / 2;
 
-const st = { frame: null, origin: '', on: null, loaded: 0 };
+const st = { frame: null, origin: '', on: null, loaded: 0, zoom: 1, page: false };
 
 function post(msg) {
   if (!st.frame || !st.frame.contentWindow) return;
@@ -22,6 +26,7 @@ function heard(event) {
   if (event.origin !== st.origin || !st.frame || event.source !== st.frame.contentWindow) return;
   const message = event.data || {};
   if (message.t === 'mb-caddy') st.on.caddy(message);
+  else if (message.t === 'mb-focus') page_set(message.page === true);
   else if (message.t === 'mb-notice') st.on.notice(String(message.text || '').slice(0, 120));
   // nothing here puts a realm to sleep: the Station shows its own dimmed state
   else if (message.t === 'mb-sleep') post({ t: 'mb-sleep-ack', nonce: message.nonce, op: message.op, ok: false, why: 'lifted' });
@@ -32,9 +37,21 @@ function view_tell() {
   post({ t: 'mb-view', narrow: false, window: false, w: 0, h: 0, smooth: false });
 }
 
-// The zoom the page has now (frame-fit.mjs): the whole face scaled by it.
+// The face scaled by the zoom the page has now (frame-fit.mjs); a page screen slides to the middle of the face.
+function transform_apply() {
+  const shift = st.page ? PAGE_SHIFT * st.zoom : 0;
+  st.frame.style.transform = 'translateX(' + shift + 'px) scale(' + st.zoom + ')';
+}
+
 function zoom_set(frame) {
-  st.frame.style.transform = 'scale(' + frame.zoom + ')';
+  st.zoom = frame.zoom;
+  transform_apply();
+}
+
+function page_set(page) {
+  if (page === st.page) return;
+  st.page = page;
+  transform_apply();
 }
 
 // Is the Station's page on this server? A HEAD for its address: the page offers the Station only where it answers.
