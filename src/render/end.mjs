@@ -48,10 +48,12 @@ export function menu_draw(view, box, sel, icons) {
   }
 }
 
-// The empty haunt card's box: its shadow, the paper with an ink rim. box: the corner (x, y) in page coordinates, w wide, h high.
-export function haunt_card_draw(view, box) {
+// The empty haunt card's box (picture 07): its shadow, the night colour with an orange rim, and the empty slot of the haunt's picture.
+// box: the corner (x, y) in page coordinates, w wide, h high; pic: the slot's corner and size, from the box's corner.
+export function haunt_card_draw(view, box, pic) {
   panel(view, rect(box.x, box.y + 4, box.w, box.h), VOID, -1);
-  panel(view, rect(box.x, box.y, box.w, box.h), PAPER, INK);
+  panel(view, rect(box.x, box.y, box.w, box.h), NIGHT, ORANGE);
+  panel(view, rect(box.x + pic.x, box.y + pic.y, pic.w, pic.h), INK, -1);
 }
 
 // The sealed screen's menu (the reference's drawMenu off the field): the screen behind it dimmed by the void's dither, the box large and

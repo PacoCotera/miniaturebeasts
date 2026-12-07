@@ -188,7 +188,7 @@
   {
    "name": "words/prints-words",
    "file": "src/data/prints-words.mjs",
-   "sha256": "926e8b3ff1367c73464a3b5c5abfa2ea2a27950c0fd90facfed0e5bdbd14c0c6",
+   "sha256": "9524d98aa7b02bfc54ea3a47301538b9350e195e88599b00ede94fe8e8c810ec",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",

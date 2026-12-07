@@ -13,15 +13,16 @@ import { WORD_PRINTS_FOLLOW } from '../data/prints-words.mjs';
 import { WORD_CLOSE } from '../data/end-words.mjs';
 import { haunt_clear, haunt_follow_put } from '../state/haunt.mjs';
 import { haunt_card_draw, cover_clear } from '../render/end.mjs';
-import { prints_text, prints_haunt } from './prints-lines.mjs';
+import { prints_text, prints_haunt, prints_trail } from './prints-lines.mjs';
 import { screen_cover, screen_cover_words, screen_line_set } from './screen.mjs';
-import { type_label_make, TYPE_NORMAL, TYPE_BIG, COL_INK, COL_BARK } from './parts.mjs';
+import { type_label_make, TYPE_NORMAL, TYPE_BIG, COL_BONE, COL_FOG, COL_AMBER } from './parts.mjs';
 import { type_wrap, type_clean } from './type.mjs';
 import { put } from './cargo.mjs';
 
-// open: the card is up. title, lines: its words. points: her prints point, so ✓ is Follow. labels: the title's, then the lines'.
+// open: the card is up. title, lines: its words; trail: the orange line, empty when her prints do not point. points: her prints point, so ✓
+// is Follow. labels: the title's, the lines' and the trail line's.
 // cover: the picture the box is painted on, the menu's own ({ pixels() }, main-load.mjs's cover_image).
-const card = { open: 0, title: '', lines: [], points: 0, labels: [], cover: null };
+const card = { open: 0, title: '', lines: [], trail: '', points: 0, labels: [], cover: null };
 
 // A label off the screen, below its bottom edge.
 function park(label) {
@@ -32,8 +33,9 @@ function park(label) {
 export function haunt_card_build(picture) {
   const root = screen_cover_words();
   card.cover = picture;
-  card.labels.push(type_label_make(root, COL_INK, TYPE_BIG));
-  for (let i = 0; i < HAUNT_LINES_MAX; i++) card.labels.push(type_label_make(root, COL_BARK, TYPE_NORMAL));
+  card.labels.push(type_label_make(root, COL_BONE, TYPE_BIG));
+  for (let i = 0; i < HAUNT_LINES_MAX; i++) card.labels.push(type_label_make(root, COL_FOG, TYPE_NORMAL));
+  card.labels.push(type_label_make(root, COL_AMBER, TYPE_NORMAL));
   card.labels.forEach(park);
 }
 
@@ -46,9 +48,10 @@ export function haunt_card_open(game) {
   const read = game.haunt;
   card.open = 1;
   card.title = prints_haunt(read.kind);
-  const room = HAUNT_BOX.w - HAUNT_TEXT_X - HAUNT_PAD;
+  const room = HAUNT_BOX.width - HAUNT_TEXT_X - HAUNT_PAD;
   card.lines = type_wrap(type_clean(prints_text(game.night.name_no, read.who, read.say)), room, HAUNT_LINES_MAX);
   card.points = read.to_x >= 0 ? 1 : 0;
+  card.trail = card.points === 1 ? type_clean(prints_trail(game.night.name_no, read.who, read.say)) : '';
 }
 
 // The card's keys: ✓ follows where she went when her prints point, back leaves. Either shuts the card.
@@ -59,9 +62,10 @@ export function haunt_card_key(game, action) {
   card.open = 0;
 }
 
-// The box is as high as the words, or the haunt's picture slot when that is taller.
+// The box is as high as the words and the trail line, or the haunt's picture slot when that is taller.
 function box_h() {
-  const words = HAUNT_PAD + HAUNT_TITLE_H + card.lines.length * HAUNT_LINE_H + HAUNT_PAD;
+  const lines = card.lines.length + (card.trail === '' ? 0 : 1);
+  const words = HAUNT_PAD + HAUNT_TITLE_H + lines * HAUNT_LINE_H + HAUNT_PAD;
   return Math.max(words, HAUNT_PIC.y + HAUNT_PIC.h + HAUNT_PAD);
 }
 
@@ -69,15 +73,19 @@ function box_h() {
 // up the words stand off the screen (the cover is the menu's to take away).
 export function haunt_card_show() {
   if (card.open === 0) { card.labels.forEach(park); return; }
-  const box = { x: HAUNT_BOX.x, y: HAUNT_BOX.y, w: HAUNT_BOX.w, h: box_h() };
+  const height = box_h();
+  const box = { x: HAUNT_BOX.left, y: HAUNT_BOX.bottom - height, w: HAUNT_BOX.width, h: height };
   cover_clear(card.cover.pixels());
-  haunt_card_draw(card.cover.pixels(), box);
+  haunt_card_draw(card.cover.pixels(), box, HAUNT_PIC);
   screen_cover(1);
-  put(card.labels[0], card.title, box.x + HAUNT_PAD, box.y + HAUNT_PAD);
+  put(card.labels[0], card.title, box.x + HAUNT_TEXT_X, box.y + HAUNT_PAD);
   const text_y = box.y + HAUNT_PAD + HAUNT_TITLE_H;
-  for (let i = 1; i < card.labels.length; i++) {
+  const trail = card.labels[card.labels.length - 1];
+  for (let i = 1; i <= HAUNT_LINES_MAX; i++) {
     if (i <= card.lines.length) put(card.labels[i], card.lines[i - 1], box.x + HAUNT_TEXT_X, text_y + (i - 1) * HAUNT_LINE_H);
     else park(card.labels[i]);
   }
+  if (card.trail === '') park(trail);
+  else put(trail, card.trail, box.x + HAUNT_TEXT_X, text_y + card.lines.length * HAUNT_LINE_H);
   screen_line_set(card.points === 1 ? WORD_PRINTS_FOLLOW : '', WORD_CLOSE, false, []);
 }

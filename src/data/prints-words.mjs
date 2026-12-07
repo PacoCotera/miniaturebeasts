@@ -9,6 +9,7 @@ export const WORD_PRINTS_BED = 'her bed';
 export const WORD_PRINTS_ANY = 'another haunt';
 export const WORD_HAUNT_EMPTY = ' · empty';                         // after the haunt's name on its card (a stand-in)
 export const WORD_PRINTS_FOLLOW = 'Follow';                         // the card's check button, her prints pointing (a stand-in)
+export const WORD_PRINTS_TRAIL = ' has her trail: toward ';  // "<name> has her trail: toward <place>", the card's orange line (a stand-in)
 export const WORD_PRINTS_WENT = [' and left for ', ' '];            // "... and left for <place> <when she left>": the dew's prints point
 
 // When she was there, by part of day (dawn to night), today's prints and yesterday's.
