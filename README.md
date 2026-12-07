@@ -1,6 +1,6 @@
 # Miniature Beasts
 
-The Miniature Beasts Companion, written in JS on LVGL so it can be ported to C. It is the game: it runs at https://miniaturebeasts.com/play. The old JS game is the reference (commit `f901589`, tag `js-final`, history below `main`; its repository `companion-lvgl` holds the rewrite's earlier name and is archived).
+The Miniature Beasts Companion, written in JS on LVGL so it can be ported to C. It is the game: it runs at https://miniaturebeasts.com/play. The old JS game is the reference (commit `f901589`, tag `js-final`, history below `main`; its repository `companion-lvgl` holds the rewrite's earlier name and is archived). The Station's code is in `station/`, taken from that tag and changed from there on.
 
 ## Where things are
 

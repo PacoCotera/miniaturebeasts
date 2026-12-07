@@ -28,7 +28,7 @@ const origin = new URL(base).origin;
 const stills = flag('stills', null);
 if (stills) mkdirSync(stills, { recursive: true });
 
-// the live keys by name, as the pin's code spells them (stage-station.sh renames exactly these); a name with a trailing @ or - is a prefix
+// the live keys by name, as the old game spelled them (the Station's own keys are the mbrw- spellings of these, in station/); a name with a trailing @ or - is a prefix
 const LIVE_NAMES = ['mb-save-v8', 'mb-save-v8@', 'mb-companion-', 'mb-station-companions', 'mb-station-dev', 'mb-exploration-v', 'mb-sleep',
   'mb-options', 'mb-motion-proof-backup'];
 const is_live = (key) => key.startsWith('mb-') || LIVE_NAMES.some((name) => key === name || key.startsWith(name));

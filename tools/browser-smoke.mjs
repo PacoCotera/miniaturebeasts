@@ -3,10 +3,14 @@
 // Per size: boot the page (body[data-ready=1]), set out with the keys a new game takes (Enter), walk with the arrows, make a Call (c),
 // open the menu (m), her page (first row) and the map (second row), closing each with Escape, reading the game's own state after each
 // (window.__mbw.look()). It fails on any page error or console error, on a page that does not boot, and on a step that changes nothing.
+// The Station's page is staged from station/ (tools/stage-station.sh) and opened once: it must boot (its load bar goes) with no page or console error.
 // usage: node tools/browser-smoke.mjs      PW_DIR names the folder with node_modules/playwright (default: the plain `playwright` lookup)
 //        BROKEN=1 node tools/browser-smoke.mjs   asserts something false on purpose: the check must fail (used to prove it can)
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { serve } from '../parity/serve.mjs';
 
 const require = createRequire(import.meta.url);
@@ -14,8 +18,8 @@ const { chromium } = require(process.env.PW_DIR ? join(process.env.PW_DIR, 'node
 const root = new URL('..', import.meta.url).pathname;
 const SIZES = [[390, 844], [522, 800]];
 const WALK = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowRight'];
-// not errors of a checkout: build.json is made by the deploy, and the Station device's tree (station-ref/) is staged from the reference
-const NOT_IN_CHECKOUT = ['/build.json', '/station-ref/'];
+// not errors of a checkout: build.json is made by the deploy, the Station device's tree (station-ref/) is staged, and nothing answers the Station's painting service (/no-caddy/) by design
+const NOT_IN_CHECKOUT = ['/build.json', '/station-ref/', '/no-caddy/'];
 let failures = 0;
 
 function say(size, what, ok, detail) {
@@ -101,10 +105,33 @@ async function play(browser, server, dims) {
   await context.close();
 }
 
+// The Station, staged and served on its own origin like the dock check does; the page's load bar goes when it has booted.
+async function station(browser) {
+  const stage = mkdtempSync(join(tmpdir(), 'station-smoke-'));
+  try {
+    const tree = execFileSync('bash', [join(root, 'tools/stage-station.sh'), stage], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+    const server = await serve(tree, 0);
+    const context = await browser.newContext({ viewport: { width: 1280, height: 1000 } });
+    const page = await context.newPage();
+    page.setDefaultTimeout(90000);
+    const errors = collect_errors(page);
+    await page.goto(`http://127.0.0.1:${server.address().port}/prototypes/station/`);
+    await page.evaluate(() => window.__st.ready);
+    await page.waitForFunction(() => document.getElementById('bootBar').hidden);
+    say('station', 'the Station boots (its load bar is gone)', true);
+    say('station', 'no page error, no console error', errors.length === 0, errors.join(' | '));
+    await context.close();
+    server.close();
+  } finally {
+    rmSync(stage, { recursive: true, force: true });
+  }
+}
+
 const server = await serve(root, 0);
 const browser = await chromium.launch();
 try {
   for (const dims of SIZES) await play(browser, server, dims);
+  await station(browser);
 } finally {
   await browser.close();
   server.close();
