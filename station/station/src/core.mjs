@@ -18,8 +18,8 @@ import { loadMasters, ensureRoom, ensureMasters, screenGroup, setRoomLight, mast
 import { setStandSizes } from "./layered-stand.mjs";
 import { bootFace } from "./face-lvgl.mjs";
 import * as frameIntents from "./intents/frame.mjs";
-import { createHost, onFaceMessage, screenProps, topValues, frameIds as frameMarkIds, idleMarkIds, lightIds, shownRoomNow, roomsPending, pinned, picture, setEnv, setMetrics, libraryAhead } from "./host.mjs";
-import { warmLibraryNext, wantLibrary, warmLibraryPaper } from "./pictures.mjs";
+import { createHost, onFaceMessage, screenProps, topValues, frameIds as frameMarkIds, idleMarkIds, lightIds, shownRoomNow, roomsPending, pinned, picture, setEnv, setMetrics } from "./host.mjs";
+import { warmLibraryNext } from "./pictures.mjs";
 import { registerAsset, probe, MasterPending } from "../../ui/assets.mjs";
 // The spec files are imported, not fetched: the Vite build bundles them into the page's chunks (no round trip each), the harness and the tests read them from disk. Each boot takes its own copy.
 import frameSpec from "../../ui/specs/station/frame.json" with { type: "json" };
@@ -113,16 +113,12 @@ export function pump() {
 // The screen's props, when they changed: the pictures first (the face takes a picture once, by id), then the props.
 // The Library's specimen is rendered here, never on a sync (build spec 4.2: about a second, and the logic thread answers nothing during it). Home's props show the last specimen (or the starter's empty form) until it is made. It is asked for after the sync
 // that found the state wanting it, once the frame is out, and not while an event holds input (an opening's steps are sent first); the first frame at boot asks too.
-// The Library's own pictures are made the same way, one a tick (pictures.mjs warmLibraryNext): what the props asked for first (the lit chapter's variant and page, a sheet, the Level 1 cells), then the sheet finish's one-time paper
-// (the Library 3 gate's P5: at the boot idle), then a sheet ahead of the open (P2: the species Level 1's ring rests on, else the last species whose sheet changed). Each one's time and its wait since it was asked are printed.
-let warmAt = null, paperDone = false;
-const AHEAD_REST_MS = 500;   // the ring "rests" on a Level 1 cell once no key has been pressed for this long (a builder's number: the Library 3 gate's P2 names no time)
+// The Library's own pictures are made the same way, one a tick (pictures.mjs warmLibraryNext): the Level 1 cells the props asked for. Each one's time and its wait since it was asked are printed.
+let warmAt = null;
 export const LIB_ENV = { frameOf };
 function warmLibraryOne() {
   const made = (w) => { if (w) hooks.log(`# library swap-in ${w.kind} ${w.id}: made in ${w.ms.toFixed(0)} ms, ${w.waited.toFixed(0)} ms after it was asked`); return !!w; };
   if (made(warmLibraryNext(LIB_ENV))) return true;
-  if (!paperDone) { paperDone = true; const ms = warmLibraryPaper(); if (ms) hooks.log(`# library paper: made in ${ms.toFixed(0)} ms at the boot idle`); return true; }
-  if (performance.now() - (UI.lastInput ?? 0) >= AHEAD_REST_MS) { wantLibrary(libraryAhead()); return made(warmLibraryNext(LIB_ENV)); }
   return false;
 }
 function queueWarm() {

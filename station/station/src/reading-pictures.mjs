@@ -206,9 +206,9 @@ export function roomRGB(W, H, id, zoom, blur) {   // the room covered to the win
     c.set(t); }
   return c;
 }
-export function sprite(out, rgba, sw, sh, left, top, w, o = {}) {   // a master placed at (left, top), w wide, through an optional brightness / contrast and a coverage clip (x, y) -> 0..1, in picture pixels
+export function sprite(out, rgba, sw, sh, left, top, w, o = {}) {   // a master placed at (left, top), w wide, through an optional brightness / contrast, a mirror (flip: a master that faces the other way) and a coverage clip (x, y) -> 0..1, in picture pixels
   const h = Math.round((w * sh) / sw), sc = resample(rgba, sw, sh, w, h), br = o.bright ?? 1, ct = o.contrast ?? 1;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const X = Math.round(left) + x, Y = Math.round(top) + y; if (X < 0 || Y < 0 || X >= out.w || Y >= out.h) continue; const [r, g, b, a] = sample(sc, w, y * w + x); if (!a) continue; const cv = o.clip ? o.clip(X + 0.5, Y + 0.5) : 1; if (cv <= 0) continue;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const X = Math.round(left) + x, Y = Math.round(top) + y; if (X < 0 || Y < 0 || X >= out.w || Y >= out.h) continue; const [r, g, b, a] = sample(sc, w, y * w + (o.flip ? w - 1 - x : x)); if (!a) continue; const cv = o.clip ? o.clip(X + 0.5, Y + 0.5) : 1; if (cv <= 0) continue;
     out.put(Y * out.w + X, [r, g, b].map((v) => clamp01(((v * br - 0.5) * ct) + 0.5)), a * cv); }
 }
 export const discClip = (cx, cy, rad) => (x, y) => clamp01(rad + 0.5 - Math.hypot(x - cx, y - cy));
@@ -225,6 +225,14 @@ function faceDisc(out, face, disc, ring) {
   draw((d) => (d <= R - wr + 0.5 ? [FACE_BG, clamp01(R - wr + 0.5 - d)] : null));
   if (f) sprite(out, f, 64, 64, cx - R, cy - R, 2 * R, { clip: discClip(cx, cy, R - wr) });
   draw((d) => (d > R - wr && d <= R + 0.5 ? [ring.rim, ring.alpha * clamp01(R + 0.5 - d) * clamp01(d - (R - wr) + 0.5)] : null));
+}
+// A small face of a kind page's right column and of her chapter's set screen: gold ring for her, cream for the others
+function kinDisc(out, k) {
+  faceDisc(out, k.face, { cx: k.x + k.d / 2, cy: k.y + k.d / 2, R: k.d / 2, wr: k.her ? 2 : 1.5 }, { rim: k.her ? PAGE_GOLD : PAGE_CREAM, alpha: k.her ? 1 : 0.7 });
+}
+// A stretch of a bar that was seen from afar (the board's dashed white), drawn at the bar's own size: a pill's rim, cream, four pixels on and four off along x
+function seenStretch(out, x0, x1, y, h) {
+  paintPage(out, x0 - 2, y - 2, x1 + 2, y + h + 2, (px, py) => { const sd = rrectSd(px, py, x0, y, x1 - x0, h, h / 2), e = clamp01(0.5 - sd); return e > 0 && sd > -2 && Math.floor(px / 4) % 2 === 0 ? [PAGE_CREAM, 0.95 * e] : null; });
 }
 export function pageScalePicture(r) {
   const [W, H] = r.size, out = new Pane(W, H), roomId = `vivarium-near-${r.dusk ? "dusk" : "day"}-544x408`, room = roomRGB(W, H, roomId, r.dusk ? 1 : 1.5, r.dusk ? 0 : 5), hex6 = (h) => hex(h).map((v) => v / 255);
@@ -257,11 +265,11 @@ export function pageScalePicture(r) {
         if (c.rim === "blue" && sd > 0) return sd > 3.5 && sd <= 7.5 ? (dash(px, py, cx, cy, per + 40) ? [BLUE, clamp01(0.5 - Math.abs(sd - 5.5) + 1.75)] : [BLUE, 0.28 * clamp01(1 - (sd - 7.5) / 12)]) : sd > 7.5 && sd < 22 ? [BLUE, 0.5 * (1 - (sd - 7.5) / 14.5) ** 2] : null;
         return null; });
       paintPage(out, x - 1, y - 1, x + s + 1, y + s + 1, (px, py) => [hex6("#141922"), inside(px, py)]);
-      const px0 = c.master ? pixels(c.master) : null; if (px0) { const k = s / c.window[2]; sprite(out, px0, 304, 312, x - c.window[0] * k, y - c.window[1] * k, Math.round(304 * k), { bright: c.bright, clip: inside }); }
+      const px0 = c.master ? pixels(c.master) : null; if (px0) { const k = s / c.window[2]; sprite(out, px0, 304, 312, x - c.window[0] * k, y - c.window[1] * k, Math.round(304 * k), { bright: c.bright, flip: c.flip, clip: inside }); }
       const wid = c.rim === "gold" ? 4 : c.rim === "dash" ? 2 : c.rim === "blue" ? 2 : 2, col = c.rim === "gold" ? GOLD : PAGE_CREAM, al = c.rim === "gold" ? 1 : c.rim === "dash" ? 0.5 : 0.8;
       paintPage(out, x - 1, y - 1, x + s + 1, y + s + 1, (px, py) => { const sd = rrectSd(px, py, x, y, s, s, 13), e = clamp01(0.5 - sd) * clamp01(sd + wid + 0.5); if (e <= 0) return null; if (c.rim === "dash" && !dash(px, py, cx, cy, per)) return null; return [col, al * e]; });
       if (c.pill) { const P = Q.pill, pw = P.w, ph = P.h, pxx = cx - pw / 2, pyy = y + P.dy; paintPage(out, pxx - 1, pyy - 1, pxx + pw + 1, pyy + ph + 1, (px, py) => [c.pill === "blue" ? hex6("#8fd0e6") : GOLD, clamp01(0.5 - rrectSd(px, py, pxx, pyy, pw, ph, 10))]); } }
-    for (const k of Q.kin) faceDisc(out, k.face, { cx: k.x + k.d / 2, cy: k.y + k.d / 2, R: k.d / 2, wr: k.her ? 2 : 1.5 }, { rim: k.her ? GOLD : PAGE_CREAM, alpha: k.her ? 1 : 0.7 }); }   // the small faces: 28 lp discs in a ring (gold for her)
+    for (const k of Q.kin) kinDisc(out, k); }   // the small faces: 28 lp discs in a ring (gold for her)
   const S = r.sc;
   for (const e of S.ends) {   // a round portrait: the kind's coat at that end in a 2 px cream ring on #141922; none placed, the plain disc
     paintPage(out, e.cx - e.d / 2 - 1, e.cy - e.d / 2 - 1, e.cx + e.d / 2 + 1, e.cy + e.d / 2 + 1, (x, y) => { const d = Math.hypot(x - e.cx, y - e.cy); return d <= e.d / 2 - 2 + 0.5 ? [hex6("#141922"), clamp01(e.d / 2 - 2 + 0.5 - d)] : d <= e.d / 2 + 0.5 ? [PAGE_CREAM, 0.7 * clamp01(e.d / 2 + 0.5 - d) * clamp01(d - (e.d / 2 - 2) + 0.5)] : null; });
@@ -273,6 +281,7 @@ export function pageScalePicture(r) {
   if (S.bar) paintPage(out, bx0 - 5, B.y - 5, bx1 + 5, B.y + B.h + 5, (x, y) => { const sd = rrectSd(x, y, bx0, B.y, bx1 - bx0, B.h, B.h / 2), outer = clamp01(0.5 - (sd - 3)), edge = clamp01(0.5 - sd), inner = clamp01(0.5 - (sd + 1.5)); if (outer <= 0) return null;
     if (edge <= 0) return [PAGE_INK, 0.6 * outer]; return inner > 0.99 ? [gradAt((x - bx0) / (bx1 - bx0)).map((v) => v / 1), 1] : [PAGE_CREAM, 0.75 * edge]; });
   if (S.rough) { const [x0, x1, y, h] = S.rough; paintPage(out, x0 - 2, y - 2, x1 + 2, y + h + 2, (px, py) => { const sd = rrectSd(px, py, x0, y, x1 - x0, h, h / 2), e = clamp01(0.5 - sd); return e <= 0 ? null : sd > -2 ? [PAGE_GOLD, e] : [PAGE_GOLD, 0.34 * e]; }); }
+  for (const [a, b] of S.seen ?? []) seenStretch(out, bx0 + a * (bx1 - bx0), bx0 + b * (bx1 - bx0), B.y - 5, B.h + 10);
   if (S.link) { const { x0, x1, y, h } = S.link; paintPage(out, x0 - 2, y - 1, x1 + 2, y + h + 1, (px, py) => { const sd = rrectSd(px, py, x0, y - 12, x1 - x0, h + 12, 8), e = clamp01(0.5 - sd), i = clamp01(0.5 - (sd + 2)); return py < y || e <= 0 ? null : [PAGE_BLUE, e - i]; }); }
   if (S.cop) for (const x of S.cop.xs) paintPage(out, x - 8, S.cop.y - S.cop.h / 2 - 3, x + 8, S.cop.y + S.cop.h / 2 + 3, (px, py) => { const sd = rrectSd(px, py, x - 4, S.cop.y - S.cop.h / 2, 8, S.cop.h, 4), e = clamp01(0.5 - sd); if (sd > 8) return null; if (e <= 0) return [PAGE_BLUE, 0.3 * clamp01(1 - sd / 8)]; return [sd > -2 ? hex6("#10202a") : PAGE_BLUE, e]; });
   for (const p of S.pins) {   // a pin: a 9 px stem, the mibi's 64 px face as a 34 px disc in a ring (gold and 2.5 px for her)
@@ -304,7 +313,7 @@ export function pageBoardPicture(r) {
     paintPage(out, a.x - 4, a.y - 4, a.x + a.d + 4, a.y + a.d + 4, (px, py) => { const sd = rrectSd(px, py, a.x, a.y, a.d, a.d, rad), e = clamp01(0.5 - sd); if (e <= 0) return null; if (a.rim === "seen") return sd > -3 && dashOn(px, py, cx, cy, 84) ? [CREAM, 0.9 * e] : [hex6("#141922"), e]; return sd > -3 ? [a.rim === "green" ? GREEN : a.kind === "carries" ? CREAM : PAGE_GOLD, (a.kind === "carries" ? 0.85 : 1) * e] : [hex6("#141922"), e]; });
     const mpx = a.master ? pixels(a.master) : null;   // the signed crop where a look maps (a coat end: the whole round master as the portrait discs; a look: the card's square window), inside the tile's 3 px rim
     if (mpx && a.kind === "scale") { const k = a.d / 76; sprite(out, mpx, 304, 312, Math.round(cx - a.d / 2 + (2 - 3) * k), Math.round(cy - a.d / 2 + (2 - 3) * k), Math.round(78 * k), { clip: discClip(cx, cy, R - 3) }); }
-    else if (mpx && a.window) { const k = (a.d - 6) / a.window[2], inX = a.x + 3, inY = a.y + 3, inD = a.d - 6; sprite(out, mpx, 304, 312, inX - a.window[0] * k, inY - a.window[1] * k, Math.round(304 * k), { bright: a.kind === "carries" ? 1.25 : 1, clip: (X, Y) => clamp01(0.5 - rrectSd(X, Y, inX, inY, inD, inD, 8)) }); }
+    else if (mpx && a.window) { const k = (a.d - 6) / a.window[2], inX = a.x + 3, inY = a.y + 3, inD = a.d - 6; sprite(out, mpx, 304, 312, inX - a.window[0] * k, inY - a.window[1] * k, Math.round(304 * k), { bright: a.kind === "carries" ? 1.25 : 1, flip: a.flip, clip: (X, Y) => clamp01(0.5 - rrectSd(X, Y, inX, inY, inD, inD, 8)) }); }
     else if (a.kind === "scale") paintPage(out, cx - 9, cy - 9, cx + 9, cy + 9, (px, py) => [PAGE_GOLD, clamp01(9.5 - Math.hypot(px - cx, py - cy))]);
     else if (a.kind === "shows") paintPage(out, cx - 10, cy - 10, cx + 10, cy + 10, (px, py) => [PAGE_GOLD, clamp01(0.5 - rrectSd(px, py, cx - 9, cy - 9, 18, 18, 3))]);
     if (a.kind === "carries") paintPage(out, a.x - 8, a.y - 8, a.x + a.d + 8, a.y + a.d + 8, (px, py) => { const sd = rrectSd(px, py, a.x - 3.5, a.y - 3.5, a.d + 7, a.d + 7, 14), e = clamp01(1.75 - Math.abs(sd + 1.25)); return e > 0 && dashOn(px, py, cx, cy, 84) ? [PAGE_BLUE, e] : null; });
@@ -330,6 +339,8 @@ export function pageBoardPicture(r) {
         for (const i of q.green ?? []) rim(i, GREEN, false); for (const i of q.seen ?? []) if (!(q.green ?? []).includes(i)) rim(i, CREAM, true);
         if (q.shows != null) sq(q.shows, 7, PAGE_GOLD, 1);
         if (q.carries != null) { const cx = sx(q.carries); paintPage(out, cx - 13, cy - 13, cx + 13, cy + 13, (px, py) => { const sd = rrectSd(px, py, cx - 10.5, cy - 10.5, 21, 21, 5), e = clamp01(1.75 - Math.abs(sd + 1.25)); return e > 0 && dashOn(px, py, cx, cy, 84) ? [PAGE_BLUE, e] : null; }); } } } }
+  for (const k of r.kin ?? []) kinDisc(out, k);
+  if (r.pins) { const [x, y, w, h] = r.pins; paintPage(out, x - 2, y - 2, x + w + 2, y + h + 2, (px, py) => { const sd = rrectSd(px, py, x, y, w, h, 10); return sd <= 0.5 && sd > -1 ? [[152 / 255, 157 / 255, 152 / 255], 0.35 * clamp01(0.5 - sd)] : null; }); }   // the place kept for the pins: an outline, empty
   if (r.ring) { const [x, y, w, h] = r.ring; paintPage(out, x - 3, y - 3, x + w + 3, y + h + 3, (px, py) => { const sd = rrectSd(px, py, x, y, w, h, 9); return sd <= 0.5 && sd > -2.2 ? [PAGE_ORANGE, clamp01(0.5 - sd)] : sd <= -2.2 ? [PAGE_ORANGE, 0.06] : null; }); }
   if (r.ok) paintKeys(out, { pad: null, ok: r.ok });
   const L = r.legend;
@@ -341,6 +352,7 @@ export function pageBoardPicture(r) {
     else if (it.kind === "green") paintPage(out, it.x, cy - 6, it.x + 24, cy + 6, (px, py) => { const sd = rrectSd(px, py, it.x, cy - 5, 24, 10, 5), e = clamp01(0.5 - sd); return e <= 0 ? null : sd > -1.5 ? [GREEN, e] : [GREEN, 0.45 * e]; });
     else if (it.kind === "seen") paintPage(out, it.x, cy - 6, it.x + 24, cy + 6, (px, py) => { const sd = rrectSd(px, py, it.x, cy - 5, 24, 10, 5), e = clamp01(0.5 - sd); return e > 0 && sd > -1.5 && Math.floor(px / 4) % 2 === 0 ? [CREAM, e] : null; });
     else if (it.kind === "gold") paintPage(out, it.x - 2, cy - 7, it.x + 12, cy + 7, (px, py) => [PAGE_GOLD, clamp01(5.5 - Math.hypot(px - it.x - 5, py - cy))]);
+    else if (it.kind === "found") { paintPage(out, it.x, cy - 5, it.x + 10, cy + 5, (px, py) => [CREAM, 0.62 * clamp01(0.5 - rrectSd(px, py, it.x, cy - 5, 10, 10, 2.5))]); paintPage(out, it.x + 14, cy - 6, it.x + 26, cy + 6, (px, py) => { const sd = rrectSd(px, py, it.x + 15, cy - 5, 10, 10, 2.5); return sd > -1.5 ? [CREAM, 0.42 * clamp01(0.5 - sd)] : null; }); }   // a found square and a not yet square, as the rows draw them
     else if (it.kind === "others") paintPage(out, it.x, cy - 4, it.x + 7, cy + 4, (px, py) => [CREAM, 0.8 * clamp01(3.5 - Math.hypot(px - it.x - 3.5, py - cy))]); }
   return out.rgba();
 }

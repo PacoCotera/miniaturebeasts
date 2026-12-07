@@ -37,16 +37,6 @@ test("the room keys open the top of their room, Cross and the sitting are the pl
   assert.deepEqual(N.DROPS_ON_ROOM_KEY, ["cross", "sitting"]);
 });
 
-test("the Book's Visit goes to a housed mibi of the species: its face if one is chosen, else the first, none when there is none", () => {
-  const st = S.freshSt("w1", 0, 1); S.normalize(st);
-  assert.equal(L.visitTarget(st, "S01"), null, "nobody to visit");
-  S.seedAdults(st, "S01", 5, 3, S.DEFAULT_SETTINGS); const [a, b] = st.mibis;
-  assert.equal(L.visitTarget(st, "S01").id, a.id, "the first housed one");
-  b.portrait = { state: "delivered" }; st.face.S01 = b.id; assert.equal(L.visitTarget(st, "S01").id, b.id, "the face");
-  b.released = true; assert.equal(L.visitTarget(st, "S01").id, a.id, "a released face is not visited"); a.released = true; assert.equal(L.visitTarget(st, "S01").id, st.mibis[2].id);
-  assert.equal(L.visitTarget(st, "S02"), null, "another species");
-});
-
 test("Dock on Idle wakes and still acts (a source check on the host: the Dock key is the Caddy's, not a face verb)", () => {
   const src = (f) => readFileSync(path.resolve(here, "../src", f), "utf8");
   assert.match(src("core.mjs"), /const wasIdle = UI\.idle; if \(wasIdle\) \{ UI\.idle = false;.*frameIntents\.dock\(H, wasIdle, dockElsewhere\)/, "Dock on Idle wakes and still acts");

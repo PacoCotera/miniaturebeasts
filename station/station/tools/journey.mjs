@@ -729,20 +729,18 @@ const landed = async (what, test, from) => { await page.waitForFunction(test, nu
   r = await lpress("right", 250); r = await lpress("right", 250); expect(r.ring === "cell.S04" && r.p.frame.line.ok === "Open Hiljan", "library-l1: ▶ ▶ is the met S04, ✓ Open Hiljan: " + JSON.stringify([r.ring, r.p.frame.line]));
   await page.evaluate(() => window.__st.libraryWarm()); await page.waitForTimeout(200);   // the cell pictures made (in play, off the open path)
   await frameShot("page-library-spread", true);
-  r = await lpress("confirm", 400); expect(r.u.screen === "library.species" && r.p.state === "sheet" && r.p.regions.sheet.met && r.ring === "" && r.p.frame.line.back === "Library" && !r.p.frame.line.ok && r.p.frame.line.subject === "Seen, no pod identified yet" && r.p.frame.top.readout?.text === "Hiljan", "library-l2: ✓ on a met cell opens its Level 2, met-only: no ring, no ✓, seen, no pod identified yet, ← Library: " + JSON.stringify([r.u.screen, r.p.state, r.ring, r.p.frame.line, r.p.frame.top.readout]));
-  r = await lpress("confirm", 300); expect(r.u.screen === "library.species" && r.p.state === "sheet", "library-l2: ✓ on met-only does nothing: " + JSON.stringify([r.u.screen, r.p.state]));
+  r = await lpress("confirm", 400); expect(r.u.screen === "library.species" && r.p.state === "board" && r.ring.startsWith("row.") && r.p.frame.line.ok?.startsWith("Open ") && r.p.frame.line.back === "Library", "library-l2: ✓ on the met S04 is its board, the ring on a row: " + JSON.stringify([r.u.screen, r.p.state, r.ring, r.p.frame.line]));
+  r = await lpress("confirm", 300); expect(r.u.screen === "library.species" && r.p.state === "open" && r.p.frame.line.back === "Hiljan", "library-l2: ✓ on a row opens its chapter, ← names the kind: " + JSON.stringify([r.u.screen, r.p.state, r.p.frame.line]));
+  r = await lpress("back", 300); expect(r.p.state === "board" && r.ring.startsWith("row."), "library-l2: ← is the board, the ring on the row: " + JSON.stringify([r.p.state, r.ring]));
   r = await lpress("back", 400); expect(r.u.screen === "library" && r.ring === "cell.S04", "library-l1: ← from Level 2 is Level 1 with the ring on that species: " + JSON.stringify([r.u.screen, r.ring]));
   r = await lpress("down", 250); expect(r.ring === "cell.S09", "library-l1: ▼ to the Belatz: " + r.ring);
-  { const t0 = Date.now(); r = await lpress("confirm", 400);
-    expect(r.u.screen === "library.species" && r.p.state === "sheet" && r.ring === "chapter.coat" && r.p.frame.line.ok === "Show Coat" && r.p.frame.line.back === "Library" && r.p.frame.top.readout?.text === "Belatz" && r.p.frame.top.readout?.mark === "species-mark-S09-10" && r.p.regions.sheet.glints.length > 0, "library-l2: ✓ on a found cell opens its Level 2 in sheet, the ring on the first open chapter, ✓ Show Coat, the readout the mark and the name, its new looks glint: " + JSON.stringify([r.u.screen, r.p.state, r.ring, r.p.frame.line, r.p.frame.top.readout]));
-    await landed("the Belatz sheet", () => /^library-sheet-S09-[0-9a-f]{8}$/.test(window.__st.props?.regions?.sheet?.picture ?? ""), t0); }
-  r = await lpress("right", 250); expect(r.ring !== "chapter.coat" && r.p.frame.line.ok?.startsWith("Show "), "library-l2: ▶ walks to another plate: " + JSON.stringify([r.ring, r.p.frame.line.ok]));
-  r = await lpress("left", 250); expect(r.ring === "chapter.coat", "library-l2: ◀ back to the Coat: " + r.ring);
-  { const t0 = Date.now(); r = await lpress("confirm", 300);
-    expect(r.p.state === "lit" && r.ring === "chapter.coat" && r.p.frame.line.ok === "Clear Coat" && r.p.frame.line.back === "Clear" && !r.p.regions.shelf.shown, "library-l2: ✓ Show Coat lights it at once: ✓ Clear Coat, ← Clear, the shelf gives way: " + JSON.stringify([r.p.state, r.ring, r.p.frame.line]));
-    await landed("the Coat's lit variant", () => /-lit-coat$/.test(window.__st.props?.regions?.sheet?.picture ?? ""), t0); await landed("the Coat's page", () => /^library-page-S09-coat-/.test(window.__st.props?.regions?.page?.picture ?? ""), t0); }
-  r = await lpress("right", 250); expect(r.ring?.startsWith("chapter.") || r.ring?.startsWith("look."), "library-l2: ▶ in lit: " + r.ring);
-  r = await lpress("back", 400); expect(r.u.screen === "library.species" && r.p.state === "sheet" && r.ring === "chapter.coat" && r.p.regions.shelf.shown, "library-l2: ← in lit is Clear, the ring on the lit chapter's plate, the shelf back: " + JSON.stringify([r.p.state, r.ring]));
+  r = await lpress("confirm", 400); const first = r.ring;
+  expect(r.u.screen === "library.species" && r.p.state === "board" && first.startsWith("row.") && r.p.frame.top.readout?.text === "Belatz", "library-l2: the Belatz's board, the ring on its first row: " + JSON.stringify([r.u.screen, r.p.state, first, r.p.frame.top.readout]));
+  r = await lpress("down", 250); expect(r.ring !== first && r.ring.startsWith("row."), "library-l2: ▼ walks to the next row: " + r.ring);
+  r = await lpress("up", 250); expect(r.ring === first, "library-l2: ▲ back to the first row: " + r.ring);
+  r = await lpress("confirm", 300); expect(r.p.state === "open" && r.ring === "open", "library-l2: ✓ Open opens the chapter for the kind: " + JSON.stringify([r.p.state, r.ring]));
+  r = await lpress("right", 250); expect(r.p.state === "open", "library-l2: ▶ steps the chapter's next trait and stays open: " + r.p.state);
+  r = await lpress("back", 400); expect(r.u.screen === "library.species" && r.p.state === "board" && r.ring.startsWith("row."), "library-l2: ← is the board with the ring on the row: " + JSON.stringify([r.u.screen, r.p.state, r.ring]));
   r = await lpress("back", 400); expect(r.u.screen === "library" && r.ring === "cell.S09", "library-l2: ← in sheet is Level 1 with the ring on this species: " + JSON.stringify([r.u.screen, r.ring]));
   r = await lpress("up", 250); expect(r.ring === "cell.S01", "library-l1: ▲ from the Belatz (it sits under the unmet S02 now, in seven columns) is the nearest cell ahead, the Loika: " + r.ring);
   r = await lpress("right", 250); expect(r.ring === "cell.S03", "library-l1: ▶ is the Tuikis: " + r.ring);
