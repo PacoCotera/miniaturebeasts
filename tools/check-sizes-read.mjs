@@ -9,6 +9,7 @@ import { one_letter_names } from './check-sizes-names.mjs';
 import { one_letter_fields, one_letter_exports } from './check-sizes-fields.mjs';
 import { stale_letters, wrap_stumps, history_words, HISTORY_KEYS } from './check-sizes-comments.mjs';
 import { parse_text, FOLDER_ROOTS, source_files } from './src-parse.mjs';
+import { is_one_layer, shown_prefix } from './folder-floor.mjs';
 
 export const PARAMS_MAX = 5;
 export const LINE_MAX = 140;
@@ -60,14 +61,14 @@ export function functions(lines) {
 const PARAM_LAYERS = ['land', 'render', 'state', 'rules', 'ui'];
 export const PARAM_LAYER_LIST = [...PARAM_LAYERS, 'main', 'others'];
 function params_layer_of(folder, rel) {
-  if (folder === 'tools') return 'tools';
+  if (is_one_layer(folder)) return folder;
   const top = rel.split('/')[0];
   if (PARAM_LAYERS.includes(top)) return top;
   return /^main[^/]*\.mjs$/.test(rel) ? 'main' : 'others';
 }
 
 export function layer_of(folder, rel) {
-  if (folder === 'tools') return 'tools';
+  if (is_one_layer(folder)) return folder;
   return rel.includes('/') ? rel.split('/')[0] : 'main';
 }
 
@@ -114,7 +115,7 @@ function count_comments(held, place, parsed) {
 export function read_folder(folder, only) {
   const held = new_held();
   const root = FOLDER_ROOTS[folder];
-  if (folder === 'tools' && only !== '') return held;
+  if (is_one_layer(folder) && only !== '') return held;
   for (const path of source_files(root + (folder === 'src' ? only : ''))) {
     const text = readFileSync(path, 'utf8');
     const rel = path.slice(root.length);
@@ -124,7 +125,7 @@ export function read_folder(folder, only) {
     const params_layer = params_layer_of(folder, rel);
     add(held.params, params_layer, params_over(text, PARAMS_MAX).length);
     count_letters(held, layer, text);
-    count_comments(held, (folder === 'tools' ? 'tools/' : 'src/') + rel, parsed);
+    count_comments(held, (is_one_layer(folder) ? shown_prefix(folder) : 'src/') + rel, parsed);
   }
   return held;
 }

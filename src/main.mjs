@@ -35,7 +35,7 @@ import { map_draw } from './render/map.mjs';
 import { panview_draw } from './render/panview.mjs';
 import { port_of } from './render/blit.mjs';
 import { peek_draw } from './render/peek.mjs';
-import { edgecue_over } from './render/edgecue.mjs';
+import { cues_over } from './render/cues.mjs';
 import { veil_make } from './render/veil.mjs';
 import { world_new, world_fill, world_draw } from './render/world.mjs';
 import { card_build, card_show, card_is_up, card_note, card_pass } from './ui/card.mjs';
@@ -46,7 +46,6 @@ import { end_build, end_tally_running } from './ui/end.mjs';
 import { log_build } from './ui/log.mjs';
 import { map_ask, map_line_show, map_card_show, map_finding } from './ui/map.mjs';
 import { map_hold } from './ui/map-layers.mjs';
-import { menu_build, menu_show, menu_hide } from './ui/menu.mjs';
 import { riding_build } from './ui/riding.mjs';
 import { screen_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip } from './ui/screen.mjs';
 import {
@@ -59,6 +58,7 @@ import {
   boot_open, boot_build_set, boot_progress, boot_game_on, boot_failed, boot_newer, boot_broken, boot_say, boot_reset_notice, boot_press,
   boot_frame, boot_active,
 } from './main-boot.mjs';
+import { boxes_build, boxes_show, boxes_up } from './main-boxes.mjs';
 import { faces_build, faces_show } from './main-faces.mjs';
 import {
   fxs, fx_build, fx_before_press, fx_press, fx_before_draw, fx_over, fx_screen, fx_frame, fx_tally, fx_veil, fx_keys_wait, fx_map_look,
@@ -119,7 +119,7 @@ function place_redraw() {
   if (out === 0) {
     world_draw(port_of(view.pixels, cam), world, loaded.set, loaded.art, scene);
     fx_over(view.pixels, cam, loaded.fxart, platform_now());
-    edgecue_over(view.pixels, loaded, play.game);
+    cues_over(view.pixels, loaded, cam, play.game);
   } else panview_draw(view.pixels, { world, cam, dir: pan.dir, frac: out }, loaded, scene, play.held);
 }
 
@@ -139,19 +139,19 @@ function world_redraw() {
   if (play.game.phase !== PHASE_PLACE || over === SCREEN_MAP) {
     map_draw(view.pixels, loaded, play.game, map_ask(play.game, fx_map_look(platform_now(), 1 - platform_reduced_motion())));
   } else place_redraw();
-  screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]], pawn_foot(play), over === SCREEN_MENU || over === SCREEN_MAP ? 0 : 1);
+  screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]], pawn_foot(play), boxes_up(over) === 1 || over === SCREEN_MAP ? 0 : 1);
   if (over === SCREEN_MAP) {
     map_line_show();
     map_card_show(loaded, play.game, map_finding() >= 0 ? way_to_cell(play.game, play.game.her.seen_cell[map_finding()]) : 0);
   }
 }
 
-// The field's view: 1 the place alone, 2 the place with the menu over part of it (the name tag stays, under it), 0 any other screen, the
-// peek or a pan. The Probe and her page do not count: the effects are drawn under them as before.
+// The field's view: 1 the place alone, 2 the place with a box (the menu, the haunt card) over part of it (the name tag stays, under it), 0
+// any other screen, the peek or a pan. The Probe and her page do not count: the effects are drawn under them as before.
 function fx_world() {
   const up = screen_up();
   if (play.game.phase !== PHASE_PLACE || play.game.slot < 0 || play.peeking !== 0 || pan_active(pan) !== 0) return 0;
-  if (up === SCREEN_MENU) return 2;
+  if (boxes_up(up) === 1) return 2;
   return up === SCREEN_FIELD || up === SCREEN_FACES ? 1 : 0;
 }
 
@@ -181,7 +181,7 @@ function view_paint() {
   if (sheets_show(view.pixels, play.game, scene, loaded, status) === 1) { screen_view_changed(); return; }
   if (play.game.phase === PHASE_PLACE && play.peeking) peek_redraw();
   else world_redraw();
-  if (menu) menu_show(pawn_right(play), scene.hold_art); else menu_hide();
+  boxes_show(up, pawn_right(play), scene.hold_art);
   screen_view_changed();
 }
 
@@ -424,7 +424,7 @@ async function game_start() {
   cond_line_build(screen_root(), cond, cond.yellow);
   const faces = face_images(lvgl, loaded);   // the part-of-day pictures, the Log's sketch
   cargo_build(hud, faces.one);
-  menu_build(cover);
+  boxes_build(cover);
   wipe_build(cover);
   end_build(hud);
   tabs_build();

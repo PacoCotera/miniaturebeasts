@@ -48,6 +48,12 @@ export function menu_draw(view, box, sel, icons) {
   }
 }
 
+// The empty haunt card's box: its shadow, the paper with an ink rim. box: the corner (x, y) in page coordinates, w wide, h high.
+export function haunt_card_draw(view, box) {
+  panel(view, rect(box.x, box.y + 4, box.w, box.h), VOID, -1);
+  panel(view, rect(box.x, box.y, box.w, box.h), PAPER, INK);
+}
+
 // The sealed screen's menu (the reference's drawMenu off the field): the screen behind it dimmed by the void's dither, the box large and
 // centred, and a dotted rule above its last row (New world).
 export function menu_big_draw(view, box, sel, icons) {

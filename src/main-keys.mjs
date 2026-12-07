@@ -17,6 +17,7 @@ import { tab_at, FACE_LOG, FACE_CASE, FACE_RIDING } from './ui/case-tabs.mjs';
 import { riding_open,riding_close, riding_key, RIDING_BACK, RIDING_CASE } from './ui/riding.mjs';
 import { menu_open, menu_close, menu_key, menu_far, menu_back, menu_her, menu_armed, menu_arm, menu_wait_set } from './ui/menu.mjs';
 import { NW_ARMED, new_world_after, new_world_go } from './rules/new-world.mjs';
+import { haunt_card_open, haunt_card_key } from './ui/haunt-card.mjs';
 import { map_open, map_open_on, map_key, map_cursor, map_finding } from './ui/map.mjs';
 import { go_there } from './rules/go-there.mjs';
 import { map_go_there_crossings } from './state/map-way.mjs';
@@ -25,7 +26,7 @@ import { target_toggle, target_toggle_who, target_way_back } from './rules/targe
 import { end_tally_open, end_tally_skip } from './ui/end.mjs';
 import { faces_probe_open, faces_her_open, faces_her_id, faces_press, FACE_TO_MENU, FACE_TO_MAP } from './main-faces.mjs';
 import {
-  screen_up, SCREEN_FACES, SCREEN_MAP, SCREEN_MENU, SCREEN_RIDING, SCREEN_LOG, SCREEN_END_CASE, SCREEN_CASE,
+  screen_up, SCREEN_FACES, SCREEN_MAP, SCREEN_MENU, SCREEN_RIDING, SCREEN_LOG, SCREEN_END_CASE, SCREEN_CASE, SCREEN_HAUNT,
 } from './main-screen.mjs';
 import { platform_now, platform_reduced_motion } from './platform/browser.mjs';
 import { end_seals } from './state/hold.mjs';
@@ -190,6 +191,7 @@ function field_press(game, held, action) {
   else if (action === ACT_BACK) menu_up(game, sealed ? 1 : 0);
   else if (!sealed) expedition_press(game, held, action);
   else if (action === ACT_CONFIRM) expedition_next(game, held);
+  if (game.haunt_who >= 0) haunt_card_open(game);   // her prints were read: the card says them
 }
 
 // A press on the Probe or her page: the Probe's back is the menu again; "Find her" shuts her page and the Log under it,
@@ -209,6 +211,7 @@ export function screen_press(game, held, realm, action) {
     case SCREEN_MENU: return menu_press(game, held, action);
     case SCREEN_RIDING: riding_press(action); break;
     case SCREEN_LOG: log_press(game, action); break;
+    case SCREEN_HAUNT: haunt_card_key(game, action); break;
     case SCREEN_END_CASE: end_case_press(game, held, action); break;
     case SCREEN_CASE: case_press(game, action); break;
     default: field_press(game, held, action);

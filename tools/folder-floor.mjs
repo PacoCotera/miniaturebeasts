@@ -8,6 +8,11 @@ import { FOLDER_ROOTS } from './src-parse.mjs';
 
 export const FOLDERS = Object.keys(FOLDER_ROOTS);
 
+// src/ is split into layers by its top folders; tools/ and station/ are each one layer named after the folder.
+export const is_one_layer = (folder) => folder !== 'src';
+// What a path of the folder is shown with: src/ paths are bare, the others carry their folder.
+export const shown_prefix = (folder) => (is_one_layer(folder) ? folder + '/' : '');
+
 export const total = (by_folder) => FOLDERS.reduce((sum, folder) => sum + by_folder[folder], 0);
 
 // "src: 3, tools: 5, sum 8".

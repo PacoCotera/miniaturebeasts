@@ -22,7 +22,7 @@ Read for it: `rewrite-ways` (it wins where this differs), handover-pack-1 (ARCHI
 | The art | The same signed files, drawn 1:1, as 8-bit indexed pictures |
 | The screen contract | 450 x 600, top bar 32, view 532, bottom line 36, 48 px tiles, one fixed palette of up to 256 colours |
 | His saves | Read once through a converter (step 8); never written back in the old shape |
-| The Station | Untouched: the existing Station is used as it is (step 9) |
+| The Station | Its code is in this repository as `station/` (moved from the reference's tag `js-final` on 2026-12-07, unchanged); Station steps land as changes to it. Its own gate row is in the architecture's "The Companion and the Station" |
 
 | Drops | Why (ARCHITECTURE.md section) |
 | --- | --- |

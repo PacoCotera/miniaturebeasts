@@ -29,7 +29,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { require_rebased } from './rebased-tree.mjs';
 import { FOLDER_ROOTS, source_files, parse_file, units_of, is_function, child_nodes } from './src-parse.mjs';
-import { FOLDERS, total, counts_text, moved_key, fresh_offenders } from './folder-floor.mjs';
+import { FOLDERS, total, counts_text, moved_key, fresh_offenders, is_one_layer, shown_prefix } from './folder-floor.mjs';
 import { names_page, short_parts_of_src, unlisted, unknown_meaning } from './short-words.mjs';
 
 const LENGTH_MAX = 30;
@@ -106,7 +106,7 @@ export function unit_measure(fn) {
 }
 
 export const one = (value) => Math.round(value * 10) / 10;
-const layer_of = (folder, rel) => (folder === 'tools' ? 'tools' : rel.includes('/') ? rel.split('/')[0] : 'main');
+const layer_of = (folder, rel) => (is_one_layer(folder) ? folder : rel.includes('/') ? rel.split('/')[0] : 'main');
 
 // The 1 to 5 of a profile: the worst of the three bands over its line; 5 at half the line or less, 4 inside it, 3 up
 // to one and a half times, 2 up to twice, else 1.
@@ -197,7 +197,7 @@ function floor_of(held, old, folder) {
 const by_folder = (read) => Object.fromEntries(FOLDERS.map((folder) => [folder, read(folder)]));
 // the length list is an array, the cognitive list a map to reasons
 const listed = (offenders) => (Array.isArray(offenders) ? offenders : Object.keys(offenders));
-const shown = (folder, key) => (folder === 'tools' ? 'tools/' : '') + key;
+const shown = (folder, key) => shown_prefix(folder) + key;
 
 // What a floor would have to loosen to take what is held (held: { folder: held_now }): [] when it only tightens.
 // The counts are gated on the sum of the folders; a name is new when it is on no floor list and did
@@ -214,7 +214,7 @@ function loosened(held, floor) {
     for (const folder of FOLDERS) for (const key of fresh[folder]) out.push(unit + ': ' + shown(folder, key));
   }
   for (const folder of FOLDERS) for (const [layer, layer_score] of Object.entries(held[folder].layers))
-    out.push(...score_falls(folder === 'tools' ? 'tools' : layer, layer_score, floor[folder].scores[layer]));
+    out.push(...score_falls(is_one_layer(folder) ? folder : layer, layer_score, floor[folder].scores[layer]));
   return out;
 }
 
@@ -281,7 +281,7 @@ function print_layers(held, folder, floor) {
   }
   for (const [layer, layer_score] of Object.entries(held[folder].layers)) {
     const kept = floor[folder].scores[layer];
-    console.log((folder === 'tools' ? 'tools' : layer) + ': size ' + layer_score.size + ' (floor ' + (kept ? kept.size : '-') + ', worst '
+    console.log((is_one_layer(folder) ? folder : layer) + ': size ' + layer_score.size + ' (floor ' + (kept ? kept.size : '-') + ', worst '
       + layer_score.worst_size + ' times the line), McCabe ' + layer_score.mccabe + ' (floor ' + (kept ? kept.mccabe : '-') + ', worst '
       + layer_score.worst_mccabe + '), cognitive over ' + COGNITIVE_MAX + ': ' + (cog_by_layer[layer] || 0) + ', ' + layer_score.units
       + ' units');

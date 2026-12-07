@@ -206,6 +206,13 @@ One function draws the land at a size into the 450 x 532 view picture. For each 
 - **The key:** the check button on the target's own place, where it is offered, goes there; on his own place it clears the target (before, it did nothing there), so a target Go there is offered for is cleared from the map by that, or replaced by another. No new key.
 - **The crossing:** `rules/go-there.mjs` presses the reach view's own step (`expedition_press`) once a crossing along the walked way: its 10 light, clock, night and storm. It stops after a crossing that was refused, one that brought a new part of the day (dusk, night, the day turning), cost a plate or put the Probe dark, and leaves him in the place he reached with the target kept; a second press goes on. Arriving clears the target as for any step. Light only: the storm moves by the light spent.
 
+## Step 4d: the empty haunt card and Follow (rewrite-w6c-1; no save change)
+
+- **The card:** reading her prints (the check button's "Read her prints", `rules/prints.mjs` `prints_confirm`) opens `ui/haunt-card.mjs` over the place in place of the message-box line: the haunt's name and "empty" (`prints_haunt`), then her print's words (`prints_text`: when she was there, where she went, "her page has it" on a new read). The rule leaves the read in the game's `haunt_*` fields; opening takes it and empties them. A print read already opens the card again and spends nothing. The haunt's picture has an empty slot (`data/haunt-card.mjs` `HAUNT_PIC`) until the art desk signs a piece.
+- **Follow:** the card's check button, only when her prints point. It sets `game.follow`, the tile of the haunt she went to (`y * TILE_KEY + x`, not saved). `render/trail.mjs` draws the signed `dot_way_20` every `TRAIL_PITCH` pixels along the straight line from him to that tile. It clears when he comes within a print's reach of the haunt, when he leaves the place and on a set-out (`rules/target.mjs`). Following spends nothing.
+- **Every haunt lies in the place his prints are in**, so Follow never crosses to another place: the map's target (a place or a Loika) is not used, and the band and the edge cue stay the target's own.
+- **Words, the editor's to rule:** "Follow", " · empty" (`data/prints-words.mjs`).
+
 ## RAM and flash
 
 Against `docs/ram-plan.md` (256 KB of internal memory for the game, 161,042 bytes in use at `78af046`; 32 MB of PSRAM).

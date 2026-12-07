@@ -55,7 +55,7 @@ A turn of the world is not a clock: it runs inside the press that spends the lig
 
 ## The Companion and the Station
 
-The Companion is everything in `src/` outside `land/` and `platform/`'s adapter of the Station's files: the game on the device. The Station is the other half of the page (the dock, the Caddy, the tabs; the reference's own files, staged by `tools/stage-station.sh`) and is not ported. `land/` is the one piece of the Station's reference code the rewrite carries: the land maker, run by the bakers in `tools/` and checked against the reference by bits (`tools/land/`); the game reads only what it baked.
+The Companion is everything in `src/` outside `land/` and `platform/`'s adapter of the Station's files: the game on the device. The Station is the other half of the page (the dock, the Caddy, the tabs) and is not ported. Its code lives in `station/` (the app in `station/station`, its tests in `station/station/tests`, the face's C source in `station/face`, p-queue in `station/node_modules`; it began as the reference's files at the tag `js-final` and has been this repository's own since); `tools/stage-station.sh` lays it beside the page and `tools/build-station-face.sh` builds its face from `station/face` and `vendor/lvgl`, kept with a source stamp in `tools/station-face/`. The gate counts `station/` as its own folder in the size and maintainability floors, runs its tests in the unit row, and checks the face's stamp; it asks nothing of the Companion's layers there. `land/` is the one piece of the Station's reference code the rewrite carries: the land maker, run by the bakers in `tools/` and checked against the reference by bits (`tools/land/`); the game reads only what it baked.
 
 ## The checks
 

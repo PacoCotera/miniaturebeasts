@@ -24,9 +24,10 @@ export const PRINT_WENT_NONE = 0;
 export const PRINT_WENT_ANY = 7;
 
 // A print's message carries, in its second number, the part she was there (3 bits), whether the print is yesterday's (1), whether she
-// bolted (1), where she went (3 bits, PRINT_WENT_*) and the part she left at (3 bits).
+// bolted (1), where she went (3 bits, PRINT_WENT_*), the part she left at (3 bits) and whether the read was new (1).
 export const PRINT_SAY_YDAY = 3;
 export const PRINT_SAY_BOLTED = 4;
 export const PRINT_SAY_WENT = 5;
 export const PRINT_SAY_LEFT = 8;
+export const PRINT_SAY_FRESH = 11;   // the read was new (her page has it now), not a print read before
 export const PRINT_SAY_PART_MASK = 7;
