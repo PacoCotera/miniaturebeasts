@@ -1,13 +1,12 @@
-// The words her prints add to the message box and the bottom line (the reference's printsLine and dewWent, index.html f901589): what a
-// print says of when she was there and where she went. Each composer takes the status record; the print's
-// message number is data/prints.mjs's. Joined to their codes by ui/line-table.mjs. Pure: strings in, strings out.
+// The words of her prints on the empty haunt card (the reference's printsLine and dewWent, index.html f901589): what a print says of when
+// she was there and where she went, and the haunt's name. Pure: strings in, strings out.
 import {
-  PRINT_WENT_NONE, PRINT_WENT_ANY, PRINT_SAY_YDAY, PRINT_SAY_BOLTED, PRINT_SAY_WENT, PRINT_SAY_LEFT, PRINT_SAY_PART_MASK,
+  PRINT_WENT_NONE, PRINT_WENT_ANY, PRINT_SAY_YDAY, PRINT_SAY_BOLTED, PRINT_SAY_WENT, PRINT_SAY_LEFT, PRINT_SAY_PART_MASK, PRINT_SAY_FRESH,
 } from '../data/prints.mjs';
 import { HINT_BED } from '../data/diet.mjs';
 import {
   WORD_PRINTS_WAS_HERE, WORD_PRINTS_BOLTED, WORD_PRINTS_PAGE, WORD_PRINTS_BED, WORD_PRINTS_ANY, WORD_PRINTS_WENT, WORD_PRINTS_WHEN,
-  WORD_PRINTS_WHEN_YDAY, WORD_PRINTS_LEFT_AT, WORD_PRINTS_PLACE,
+  WORD_PRINTS_WHEN_YDAY, WORD_PRINTS_LEFT_AT, WORD_PRINTS_PLACE, WORD_HAUNT_EMPTY,
 } from '../data/prints-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 
@@ -21,20 +20,20 @@ function went_words(bits) {
   return WORD_PRINTS_WENT[0] + place + WORD_PRINTS_WENT[1] + WORD_PRINTS_LEFT_AT[(bits >> PRINT_SAY_LEFT) & PRINT_SAY_PART_MASK];
 }
 
-// The line of a print: when she was there and where she went, or that she bolted.
-function print_line(st) {
-  const name = loika_name(st.names, st.msg_a);
-  if ((st.msg_b >> PRINT_SAY_BOLTED) & 1) return name + WORD_PRINTS_BOLTED;
-  const when = ((st.msg_b >> PRINT_SAY_YDAY) & 1) ? WORD_PRINTS_WHEN_YDAY : WORD_PRINTS_WHEN;
-  return name + WORD_PRINTS_WAS_HERE + when[st.msg_b & PRINT_SAY_PART_MASK] + went_words(st.msg_b);
+// The words of her print (say, data/prints.mjs PRINT_SAY_*): when she was there and where she went, or that she bolted, and on a new read
+// that her page has it. names: the page's Loika names, id: hers.
+export function prints_text(names, id, say) {
+  const name = loika_name(names, id);
+  const page = (say >> PRINT_SAY_FRESH) & 1 ? WORD_PRINTS_PAGE : '';
+  if ((say >> PRINT_SAY_BOLTED) & 1) return name + WORD_PRINTS_BOLTED + page;
+  const when = ((say >> PRINT_SAY_YDAY) & 1) ? WORD_PRINTS_WHEN_YDAY : WORD_PRINTS_WHEN;
+  return name + WORD_PRINTS_WAS_HERE + when[say & PRINT_SAY_PART_MASK] + went_words(say) + page;
 }
 
-// A print read just now: the line, and that her page has it.
-export function prints_read(st) {
-  return print_line(st) + WORD_PRINTS_PAGE;
-}
-
-// A print read already: the line alone.
-export function prints_again(st) {
-  return print_line(st);
+// The empty haunt card's name for the haunt she left: "The shore · empty"; her bed, or a haunt of no kind, by their own words.
+export function prints_haunt(kind) {
+  let place = WORD_PRINTS_ANY;
+  if (kind === HINT_BED) place = WORD_PRINTS_BED;
+  else if (kind !== 0) place = WORD_PRINTS_PLACE[kind];
+  return place.charAt(0).toUpperCase() + place.slice(1) + WORD_HAUNT_EMPTY;
 }

@@ -25,6 +25,7 @@ import { roster_new } from './roster.mjs';
 import { once_new } from './once.mjs';
 import { moment_new } from './moment.mjs';
 import { beat_new } from './beat.mjs';
+import { haunt_new } from './haunt.mjs';
 
 // The records that have their own module, each with its writers there, and the place records.
 function parts_new() {
@@ -117,6 +118,7 @@ function expedition_new() {
     cursor: -1,                   // writer: game_set_cursor. The start map's cursor.
     target: -1,                   // writer: game_set_target, restore. The realm cell of his target place (format 27); -1 for none.
     target_who: -1,               // writer: game_set_target(_who), restore. The Loika he is finding (format 28); -1 for none.
+    haunt: haunt_new(),           // writer: state/haunt.mjs. The empty haunt card's read and the trail to a haunt; not saved.
     crossings: 0,                 // writer: game_count_crossing
     last_dir: -1,                 // writer: game_set_last_dir. The way he last stepped between cells (ex.lastDir); -1 before any.
     rev: new Uint8Array(MAP_CELLS),    // writer: game_map_reveal. 1 where the map shows the cell (the reference's seen.rev).

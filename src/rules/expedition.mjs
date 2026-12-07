@@ -17,7 +17,7 @@ import {
   game_exp_in_clear, game_rain_on_clear, game_turn_clear, game_acts_clear, game_trod_clear, game_press_start,
 } from '../state/game.mjs';
 import { sweep_read } from './sweep.mjs';
-import { target_arrive, target_clear } from './target.mjs';
+import { target_arrive, target_clear, target_follow_arrive } from './target.mjs';
 import { fruit_known_update } from './fruit-known.mjs';
 import { trip_set_seed } from '../state/bay.mjs';
 import { realm_neighbour, realm_start_index, realm_revealed_start } from '../state/realm.mjs';
@@ -277,7 +277,10 @@ export function expedition_press(game, world, action) {
   // the press that fell into night closes the fed Loikas of the places he is not in, as it closed those of the place he stands in
   if (part !== PART_NIGHT && day_part(game.spent) === PART_NIGHT) night_fall_elsewhere(game, world);
   // the one call where a press's results are made: what he has seen of the fruit in the place he stands in
-  if (game.phase === PHASE_PLACE) fruit_known_update(game, world.lv[game.slot]);
+  if (game.phase === PHASE_PLACE) {
+    fruit_known_update(game, world.lv[game.slot]);
+    target_follow_arrive(game);
+  }
 }
 
 // A press on the reach view that is not a step: a Call a dark Probe refuses, or the check button going into the place.

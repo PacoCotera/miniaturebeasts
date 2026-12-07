@@ -7,6 +7,8 @@ export const WORD_PRINTS_BOLTED = ' was here · she bolted';         // after he
 export const WORD_PRINTS_PAGE = ' · her page has it';               // the read is on her page
 export const WORD_PRINTS_BED = 'her bed';
 export const WORD_PRINTS_ANY = 'another haunt';
+export const WORD_HAUNT_EMPTY = ' · empty';                         // after the haunt's name on its card (a stand-in)
+export const WORD_PRINTS_FOLLOW = 'Follow';                         // the card's check button, her prints pointing (a stand-in)
 export const WORD_PRINTS_WENT = [' and left for ', ' '];            // "... and left for <place> <when she left>": the dew's prints point
 
 // When she was there, by part of day (dawn to night), today's prints and yesterday's.

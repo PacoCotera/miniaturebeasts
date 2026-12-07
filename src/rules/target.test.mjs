@@ -3,7 +3,8 @@
 // Run: node --test src/rules/target.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { target_toggle, target_toggle_who, target_arrive, target_clear, target_way_back } from './target.mjs';
+import { target_toggle, target_toggle_who, target_arrive, target_clear, target_way_back, target_follow_arrive } from './target.mjs';
+import { haunt_follow_put } from '../state/haunt.mjs';
 import { her_seen_put } from '../state/her.mjs';
 import { map_step, map_reveal_square } from './map.mjs';
 import { game_new, game_set_cell, game_set_phase, game_set_out, game_map_been } from '../state/game.mjs';
@@ -113,4 +114,24 @@ test('way back makes the flag the target, again clears it, and does nothing at t
   game_set_cell(game, 60, -1);
   target_way_back(game);
   assert.equal(game.target, -1, 'at the flag it is no target');
+});
+
+test('the trail to a haunt clears when he comes to it, when he leaves the place and on a set-out', () => {
+  const game = game_new();
+  game_set_cell(game, 100, -1);
+  haunt_follow_put(game.haunt, 9, 5);
+  game.x = 2;
+  game.y = 2;
+  target_follow_arrive(game);
+  assert.equal(game.haunt.follow_x, 9, 'far from it, the trail stays');
+  game.x = 8;
+  game.y = 4;
+  target_follow_arrive(game);
+  assert.equal(game.haunt.follow_x, -1, 'a tile from it, the trail is gone');
+  haunt_follow_put(game.haunt, 9, 5);
+  target_arrive(game);
+  assert.equal(game.haunt.follow_x, -1, 'leaving the place ends it');
+  haunt_follow_put(game.haunt, 9, 5);
+  target_clear(game);
+  assert.equal(game.haunt.follow_x, -1, 'a set-out starts without it');
 });
