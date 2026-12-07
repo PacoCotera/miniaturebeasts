@@ -27,10 +27,11 @@ import { shelter_raining, shelter_weather, shelter_act } from './shelter.mjs';
 // What the action was, as the creatures meet it (made once a tick by notice_world): whether he stepped and walked (not crept) or waited,
 // the fog, the fruit in his hand, the tile a strike landed on (-1 none) and how far his Call reached (0 when he did not call).
 export function notice_world_new() {
-  return { walking: 0, moved: 0, waiting: 0, fog: 0, raining: 0, carry: 0, strike: -1, reach: 0 };
+  return { turned: 0, walking: 0, moved: 0, waiting: 0, fog: 0, raining: 0, carry: 0, strike: -1, reach: 0 };
 }
 
 export function notice_world(game, level, step, world) {
+  world.turned = step.turned;
   world.moved = step.moved;
   world.waiting = step.waiting;
   world.walking = step.moved === 1 && step.gait === GAIT_WALK ? 1 : 0;
@@ -211,14 +212,27 @@ function drawn_walk(game, level, i) {
   return calm_visit(game, level, i);
 }
 
+// At a part-of-day turn a Loika who is alert or watching (and not bolted) is let go to her routine, whose target was made for the part
+// before (the reference's creatureTick, index.html :3719, after his Call and his step have met her); her ease is kept and hears her again
+// on the way. `rt`: the part of day it is.
+function release(game, i, rt) {
+  const place = game_here(game);
+  const looking = place.cr_st[i] === ST_ALERT || place.cr_st[i] === ST_WATCH;
+  if (keeps_routine(place, i) && looking && place.cr_gone[i] === 0 && place.cr_go_part[i] >= 0 && place.cr_go_part[i] !== rt) {
+    game_cr_state(game, i, ST_IDLE, 0);
+    game_cr_goes(game, i, 0);
+  }
+}
+
 // A creature's turn with him: the sudden things first (a strike, his Call), then the weather, the walk to a haunt it is drawn to, the
-// threat his step is, then what it does in the state it is in. Returns 1 when its state took the action, 0 when it is idle and goes about
-// its own: its routine or a wander.
-export function notice_tick(game, level, i, world) {
+// threat his step is, the release of a Loika at a part-of-day turn, then what it does in the state it is in. `rt`: the part of day. Returns
+// 1 when its state took the action, 0 when it is idle and goes about its own: its routine or a wander.
+export function notice_tick(game, level, i, world, rt) {
   startle(game, level, i, world);
   if (shelter_weather(game, level, i, world) === 1) return 1;
   const threat = is_threat(game, i, world);
   if (threat === 0 && drawn_walk(game, level, i) === 1) return 1;
   if (threat === 1) react(game, level, i, world);
+  release(game, i, rt);
   return act(game, level, i, threat, world);
 }

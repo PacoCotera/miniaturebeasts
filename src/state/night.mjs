@@ -240,9 +240,10 @@ function in_bank(game) {
 }
 
 // The squared sight in whole numbers: 0 for no limit (by day outside the bank), the night's 12, the bank's 20 by day; at night in the bank
-// the smaller, which is the night's.
-export function sight_d2(game) {
-  if (at_night(game)) return SIGHT_NIGHT_SQ;
+// the smaller, which is the night's. `turned`: 1 for the creatures' turn of an action that ended the day, which the reference takes before
+// the clock moves on, so in the night that ends.
+export function sight_d2(game, turned = 0) {
+  if (turned === 1 || at_night(game)) return SIGHT_NIGHT_SQ;
   return in_bank(game) !== 0 ? SIGHT_FOG_SQ : 0;
 }
 

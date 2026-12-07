@@ -9,7 +9,7 @@ import {
   T_STEP, T_STAIR, T_APRON, T_WADE, T_SCREE, T_BANK, T_WATER_K, T_DEEP_K,
 } from '../data/creatures.mjs';
 import { PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
-import { level_walks, level_solid, level_sheltered } from '../state/level.mjs';
+import { level_walks, level_solid, level_piece_at, level_sheltered } from '../state/level.mjs';
 import { sites_new } from '../state/sites.mjs';
 
 const REED_CLOSE = 3;   // a prop's reed site is dropped when another reed site is within 3 tiles
@@ -225,7 +225,8 @@ const FIELD_DX = [0, 0, -1, 1];   // up, down, left, right, the reference's DIRS
 const FIELD_DY = [-1, 1, 0, 0];
 
 // Whether the walk may go from the queued tile (`from`, an index into the grid) in direction `dir`: onto a tile of the place that the
-// walk has not reached, one that can be stood on, with no rim line between, not solid and not shut.
+// walk has not reached, one that can be stood on, with no rim line between, not solid, with no stone, cup or mark on it and not shut. The
+// tiles a step refuses are closed too, so the field and the step agree (the reference's staticShut).
 function field_steps(lv, distance, shut, from, dir) {
   const width = lv.grid.width;
   const cx = from % width;
@@ -234,7 +235,7 @@ function field_steps(lv, distance, shut, from, dir) {
   const ay = cy + FIELD_DY[dir];
   if (in_grid(lv, ax, ay) === 0 || distance[ay * width + ax] >= 0) return 0;
   if (sites_no_stand(lv.grid.tiles[ay * width + ax]) || sites_rim_refuses(lv, ax, ay, cx, cy)) return 0;
-  return level_solid(lv, ax, ay) || (shut !== null && shut[ay * width + ax]) ? 0 : 1;
+  return level_solid(lv, ax, ay) || level_piece_at(lv, ax, ay, 1) >= 0 || (shut !== null && shut[ay * width + ax]) ? 0 : 1;
 }
 
 // The walking distance to tile (tx, ty) from every tile that can be walked to it, into `distance` (Int16Array, -1 for none): one step costs
