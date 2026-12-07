@@ -1527,9 +1527,6 @@
    "moveTight": "{Room} has {f} free · swap {k}",
    "swapChosen": "{name} is chosen"
   },
-  "need": {
-   "bud": "Full · a new mibi waits"
-  },
   "newRoom": {
    "action": "Add a room",
    "context": "eight more places"

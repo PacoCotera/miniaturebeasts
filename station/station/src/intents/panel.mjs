@@ -17,7 +17,7 @@ export function openPanel(h, screen, id) {
   h.ui.panel.focus = id === "growNow" ? "card.wait" : initialFocus(cardsOf(model(h), h.specs.panel, h.specs.frame, []));   // Hatch now | Wait: the ring on Wait, so one press never spends ❀
 }
 export function closePanel(h) { h.ui.panel = null; }
-// The full panel (panel.json full; dead ends B2): the one way out of every full-Vivarium refusal, opened on the screen the player is on (Incubator, Cross) by the 180 ms stage dither (a cut with reduced motion).
+// The full panel (panel.json full; dead ends B2): the one way out of every full-Vivarium refusal, opened on Cross by the 180 ms stage dither (a cut with reduced motion).
 export function openFullPanel(h) {
   openPanel(h, h.ui.screen, "full");
   if (h.motion ? h.motion() : true) h.play({ kind: "dither", target: "stage", ms: 180, hold: 180 });

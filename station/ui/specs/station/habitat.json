@@ -801,6 +801,8 @@
   "newRoom": {"action": "Add a room", "context": "eight more places"},
   "movePlate": "{name} moves to the {Room} room",
   "roomFullPlate": ["The {Room} room is full", "Move one of its mibis out"],
+  "youngPlaced": "{name} takes a place in the {room} room",
+  "youngStays": "Every room is full · {name} stays in the capsule",
   "releasePlate": {"grown": ["{name} goes back to the {place}", "Look for its pod in two turns"], "young": ["{name} goes back to the {place}", "{name} grows up in its place", "before it leaves a pod"]},
   "watchPlate": "{name} is seen {habit}",
   "watchPlateExamples": ["Fig is seen digging", "Moss is seen curled up asleep"],

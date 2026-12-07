@@ -201,7 +201,6 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   const p0 = plates.find((x) => x.id === cur);
   card.why = (p0 ? p0.why : null) ?? card.why ?? "";
   const line = lineOf({ st, sv, settings, Sg, spec, cur, plates, card, pods });
-  if (S.waitsForPlace(st, settings)) line.need = Sg.need.bud;
   const props = { state, view, regions, focus: { cur, targets: targets.map(({ id, group, index }) => ({ id, group, ...(index != null ? { index } : {}) })), resolve } };
   return { props, line, requests, top: {}, nav: { ...nav, cur, card: card.id != null ? +card.id : null } };
 }

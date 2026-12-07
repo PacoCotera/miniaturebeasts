@@ -273,9 +273,7 @@ export const clockWords = (secs) => { const h = Math.floor(secs / 3600) % 24, mm
 export function homeNeeds(st, sv, settings, ui = {}, now = Date.now()) {
   const out = [], cs = S.bayCrates(st, sv), art = (w) => S.aAn(w).split(" ")[0];
   if (S.docked(st) && cs.length) out.push({ key: "crates", n: cs.length, max: 3, act: "cargo" });
-  const full = S.waitsForPlace(st, settings);
-  if (full) out.push({ key: "full", act: "vivarium", ring: S.addRoomBlock(st, settings) ? "resident" : "room.new" });   // no place is free and something waits for one: ahead of the bud and of a pod that could be incubated
-  if (!full && S.budReady(st, settings)) out.push({ key: "budReady", act: "incubator" });
+  if (S.budReady(st, settings)) out.push({ key: "budReady", act: "incubator" });
   const drying = S.dryingNext(st); if (drying.length) out.push({ key: "drying", n: drying.length, max: 6, act: "pods" });
   if (readyCrates(st, settings, now).length) out.push({ key: "portrait", act: "cargo" });
   const meet = ui.meet != null ? S.mibiById(st, ui.meet) : null; if (meet) out.push({ key: "meet", name: meet.name, act: "meet" });
@@ -283,12 +281,12 @@ export function homeNeeds(st, sv, settings, ui = {}, now = Date.now()) {
   const unseen = st.tray.filter((p) => !p.idd && !p.seen); if (unseen.length) out.push({ key: "newPods", n: unseen.length, max: 6, act: "pods" });
   const glint = st.tray.filter((p) => S.podGlints(st, p)); if (glint.length) out.push({ key: "glints", n: glint.length, max: 6, act: "pods" });
   if (st.waiting.length) out.push({ key: "waitingPods", n: st.waiting.length, max: 6, act: "pods" });
-  const grow = !full && couldIncubate(st, settings); if (grow) out.push({ key: "couldGrow", species: S.spName(grow), a: art(S.spName(grow)), act: "pods" });
+  const grow = couldIncubate(st, settings); if (grow) out.push({ key: "couldGrow", species: S.spName(grow), a: art(S.spName(grow)), act: "pods" });
   return out;
 }
-// The pod that could be incubated now (read, a place free, the price in hand), or null: needKey's couldGrow with no short.
+// The pod that could be incubated now (read, the price in hand), or null: needKey's couldGrow with no short.
 function couldIncubate(st, settings) {
-  const grown = st.tray.filter((p) => p.idd && p.read.length && !st.bud); if (!grown.length || S.vivFull(st, settings)) return null;
+  const grown = st.tray.filter((p) => p.idd && p.read.length && !st.bud); if (!grown.length) return null;
   const c = S.growCost(st, {}, settings); return S.canPay(st, c.e, 0, c.s) ? grown[0] : null;
 }
 
@@ -324,7 +322,7 @@ export function homeBuild(m, spec, frame) {
   const incubator = (() => {
     const bud = st.bud, ready = S.budReady(st, settings), state = !bud ? "empty" : ready ? "ready" : "growing", name = bud ? S.spName(bud) : "", I = T.incubator, grow = !bud && couldIncubate(st, settings);
     const left = state === "growing" ? S.budMinutesLeft(st, settings, now) : 0;   // the same minutes as the goal line, in the place it points to (note 9)
-    return { state, line1: state === "empty" ? I.empty : state === "growing" ? fill(I.growing, { Species: name }) : S.vivFull(st, settings) ? I.waitsForRoom : I.ready, line2: state === "empty" ? (grow ? I.canIncubate : "") : state === "growing" ? (left < 1 ? I.readyUnderMinute : fill(I.readyIn, { n: left })) : fill(I.species, { a: S.aAn(name).split(" ")[0], Species: name }), lamp: ready ? "needsYou" : "off", capsule: capsuleOf(req, spec.regions.incubator.capsule, state, bud, ready ? 1 : S.budProgress(st, settings, now)) };
+    return { state, line1: state === "empty" ? I.empty : state === "growing" ? fill(I.growing, { Species: name }) : I.ready, line2: state === "empty" ? (grow ? I.canIncubate : "") : state === "growing" ? (left < 1 ? I.readyUnderMinute : fill(I.readyIn, { n: left })) : fill(I.species, { a: S.aAn(name).split(" ")[0], Species: name }), lamp: ready ? "needsYou" : "off", capsule: capsuleOf(req, spec.regions.incubator.capsule, state, bud, ready ? 1 : S.budProgress(st, settings, now)) };
   })();
   const companion = (() => {
     const c = S.carriedIds(st, sv), id = c.includes(sv?.lead) ? sv.lead : c[0] ?? null, mb = id == null ? null : S.mibiById(st, id), C = T.companion, P = spec.regions.companion.plates, pr = docked ? S.probeNow(st, sv) : null;

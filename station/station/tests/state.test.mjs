@@ -257,19 +257,20 @@ test("Grow: validated and paid once; the first bud ever five minutes, then twent
   assert.equal(S.budProgress(st, { ...settings, budScale: 10 }, 1000 + 30000), 1, "the developer's bud scale");
   assert.equal(S.openBud(st, null, settings, 1000).ok, false, "not before it is ready");
   const o = S.openBud(st, null, settings, 1000 + 5 * 60000); assert.equal(o.ok, true);
-  const m = o.mibi; assert.equal(m.name, "Dot"); assert.equal(m.bay, 0); assert.deepEqual(m.read, frameOf("S01").chapters.map((c) => c.id)); assert.equal(m.parents, null); assert.equal(m.paint, null); assert.equal(st.bud, null);
+  const m = o.mibi; assert.equal(S.inCapsule(st, m), true, "she hatches into her capsule, in no room"); assert.equal(st.mibis.length, 0); assert.equal(m.room, null);
+  assert.equal(S.placeYoung(st, m.id, 0, settings, 1000 + 5 * 60000).ok, true); assert.equal(m.name, "Dot"); assert.equal(m.bay, 0); assert.deepEqual(m.read, frameOf("S01").chapters.map((c) => c.id)); assert.equal(m.parents, null); assert.equal(m.paint, null); assert.equal(st.bud, null);
   assert.equal(S.mibiStage(st, m), "juvenile");
   // the second founder: 2 Energy 4 Essence, twenty-one minutes with one shaped trait, and instant grow for a price
   const r2 = S.grow(st, b, { markings: 2 }, settings, 2000); assert.equal(r2.ok, true); assert.equal(st.e, 16); assert.equal(st.s, 16); assert.equal(st.bud.minutes, 21);
   assert.equal(S.budReady(st, settings, 2000 + 60000), false);
-  const ig = S.instantGrow(st, settings, 2000 + 60000); assert.equal(ig.ok, true); assert.equal(st.s, 16 - 10, "20 minutes left: 10 Essence, no Energy, no Data"); assert.equal(st.e, 16); assert.equal(st.bud, null, "Hatch now hatches it"); assert.equal(ig.mibi.bay, 1);
+  const ig = S.instantGrow(st, settings, 2000 + 60000); assert.equal(ig.ok, true); assert.equal(st.s, 16 - 10, "20 minutes left: 10 Essence, no Energy, no Data"); assert.equal(st.e, 16); assert.equal(st.bud, null, "Hatch now hatches it"); assert.equal(S.placeYoung(st, ig.mibi.id, 0, settings, 2000 + 60000).ok, true); assert.equal(ig.mibi.bay, 1);
 });
 
-test("eight places: a full vivarium refuses Grow before payment and Open until one is returned; a returned mibi is released, paying nothing, never bonded or with you; a young one may go", () => {
+test("eight places: a full vivarium refuses her a place, not Grow or Open, until one is returned; a returned mibi is released, paying nothing, never bonded or with you; a young one may go", () => {
   const { st } = readPod([crate(1, Array.from({ length: 6 }, (_, i) => loikaPod(i, 50 + i)))]);
   assert.equal(S.seedAdults(st, "S01", 9, 8, settings).mibis.length, 8);
   assert.equal(S.vivFull(st, settings), true);
-  const e0 = st.e; assert.equal(S.growBlock(st, st.tray[0], {}, settings), "the Vivarium is full"); assert.equal(S.grow(st, st.tray[0], {}, settings).ok, false); assert.equal(st.e, e0, "nothing paid");
+  assert.equal(S.growBlock(st, st.tray[0], {}, settings), "", "a full Vivarium stops no Grow: the young waits in her capsule");
   assert.equal(S.vivFull(st, { ...settings, rooms: 2 }), false, "the developer's rooms");
   const m = st.mibis[0], s0 = st.s;
   m.bonded = true; assert.match(S.returnMibi(st, null, m, settings).why, /bonded/); m.bonded = false;
@@ -279,7 +280,8 @@ test("eight places: a full vivarium refuses Grow before payment and Open until o
   const r = S.returnMibi(st, { with: null }, m, settings); assert.equal(r.ok, true); assert.equal(st.s, s0, "a release pays nothing"); assert.equal(m.released, true);
   assert.equal(S.housed(st).length, 7); assert.deepEqual(S.freePlace(st, settings), { room, slot }); assert.deepEqual([m.room, m.slot], [null, null]); assert.deepEqual(st.releases.at(-1).id, m.id); assert.equal(st.guideNotes.S01.length, 1);
   assert.equal(S.grow(st, st.tray[0], {}, settings, 5000).ok, true);
-  assert.equal(S.openBud(st, { with: null }, settings, 5000 + 21 * 60000).mibi.bay, bay, "the freed place is taken");
+  const young = S.openBud(st, { with: null }, settings, 5000 + 21 * 60000).mibi;
+  assert.equal(S.placeYoung(st, young.id, 0, settings, 5000 + 21 * 60000).ok, true); assert.equal(young.bay, bay, "the freed place is taken");
 });
 
 // --- M4 Cross ---
@@ -533,14 +535,14 @@ test("the migration of an older write defaults plays, back-filled once from its 
   const snap = JSON.stringify(st); S.normalize(st); assert.equal(snap, JSON.stringify(st), "idempotent");
 });
 
-test("growBlockKey names what stops Grow in the rules' order (unidentified, busy, full, short) with the icons a short price lacks; growBlock's words are unchanged; shortIcons lists ⚡ ◆ ❀ as shortText does", () => {
+test("growBlockKey names what stops Grow in the rules' order (unidentified, busy, short) with the icons a short price lacks; growBlock's words are unchanged; shortIcons lists ⚡ ◆ ❀ as shortText does", () => {
   const st = S.freshSt("w1", 1, 1000); S.normalize(st); st.firstMibi = false; S.seedPodFromGenome(st, podGenome(frameOf("S01"), 3), settings, 1000); const p = st.tray[0];
   assert.deepEqual(S.growBlockKey(st, p, {}, settings), { key: "unidentified", short: null }); assert.equal(S.growBlock(st, p, {}, settings), "identify it first");
   S.skipIdentify(st, p); st.e = 99; st.d = 99; st.s = 99; assert.equal(S.growBlockKey(st, p, {}, settings), null); assert.equal(S.growBlock(st, p, {}, settings), "");
   st.e = 0; st.s = 0; assert.deepEqual(S.growBlockKey(st, p, {}, settings), { key: "short", short: "⚡ ❀", from: "field" }); assert.equal(S.growBlock(st, p, {}, settings), S.shortText(st, 2, 0, 4));
   const free = { ...settings, economy: "free" }; assert.equal(S.growBlockKey(st, p, {}, free), null, "a free economy is short of nothing");
   st.bud = { kind: "founder" }; st.caps.fill({ kind: "founder" }, 1); assert.deepEqual(S.growBlockKey(st, p, {}, settings), { key: "busy", short: null }, "busy before short"); assert.equal(S.growBlock(st, p, {}, settings), "the incubator is busy"); st.caps.fill(null); st.bud = null;
-  for (let i = 0; i < 8; i++) st.mibis.push({ id: 100 + i, room: 0, slot: i, bay: i, released: false }); assert.deepEqual(S.growBlockKey(st, p, {}, settings), { key: "full", short: null }); assert.equal(S.growBlock(st, p, {}, settings), "the Vivarium is full"); st.mibis = [];
+  for (let i = 0; i < 8; i++) st.mibis.push({ id: 100 + i, room: 0, slot: i, bay: i, released: false }); st.e = 99; st.s = 99; assert.equal(S.growBlockKey(st, p, {}, settings), null, "a full Vivarium stops no Grow"); st.mibis = []; st.e = 1; st.s = 9;
   st.e = 1; st.d = 0; st.s = 9; assert.equal(S.shortIcons(st, 2, 1, 4), "⚡ ◆"); assert.equal(S.shortIcons(st, 1, 0, 9), ""); assert.equal(S.shortIcons(st, 0, 0, 10), "❀");
 });
 
@@ -674,17 +676,32 @@ test("rooms: moveBlock gives own, full, noRoom, released; moveMibi is free and i
   const b = st.mibis[1]; b.bonded = true; b.outings = 3; const sv = svOf({ carried: [b.id] }); assert.equal(S.moveMibi(st, b, 1, two).ok, true); assert.deepEqual(S.carriedIds(st, sv), [b.id], "still with the Companion"); assert.equal(S.moveBlock(st, b, 0, two) === null, true, "and may come back");
   last.released = true; assert.deepEqual(S.moveBlock(st, last, 0, two), { key: "released" });
 });
-test("rooms: a hatch fills the shown room first, then the first room with a place; the log ends with the room", () => {
+test("rooms: a hatch waits in her capsule; placing her fills the shown room first, then the first room with a place; with every place taken she keeps her capsule", () => {
   const st = roomsWorld(3, { rooms: 2 }); const two = { ...settings, rooms: 2 };
   st.face.room = 1; S.seedAdults(st, "S01", 21, 1, two); assert.deepEqual([st.mibis[3].room, st.mibis[3].slot, st.mibis[3].bay], [1, 0, 8], "the shown room first");
-  const bud = (n) => { const p = { ...st.tray[0] }; void p; st.e = 50; st.s = 50; st.d = 50; st.bud = { kind: "founder", species: "S01", sp: 0, gs: 60 + n, genome: podGenome(frameOf("S01"), 60 + n), sha: genomeSha(podGenome(frameOf("S01"), 60 + n)), code: "X", start: 0, minutes: 5, parents: null, from: { n: 0, g: "meadow", how: "ground", podId: null }, read: [], shaped: [], early: true }; };
-  bud(1); const o = S.openBud(st, { with: null }, two, 10 * 60000); assert.equal(o.ok, true); assert.deepEqual([o.mibi.room, o.mibi.slot], [1, 1]); assert.match(st.log.at(-1), /^T5 · Opened · \S+ · Loika · juvenile · the Reeds room$/);
-  for (let i = 0; i < 6; i++) { bud(2 + i); S.openBud(st, { with: null }, two, 10 * 60000); } assert.equal(S.inRoom(st, 1).length, 8);
-  st.face.room = 1; bud(9); const full = S.openBud(st, { with: null }, two, 10 * 60000); assert.deepEqual([full.mibi.room, full.mibi.slot], [0, 3], "the shown room is full: the first with a place");
-  assert.equal(S.vivFull(st, two), false); st.face.room = 0; bud(10); for (let i = 0; i < 4; i++) { S.openBud(st, { with: null }, two, 10 * 60000); bud(11 + i); } assert.equal(S.vivFull(st, two), true);
-  const refused = S.openBud(st, { with: null }, two, 10 * 60000); assert.deepEqual([refused.ok, refused.msg], [false, "The Vivarium is full"]); assert.deepEqual(refused.plate, ["The Vivarium is full", "Return a mibi to make room", "or add a room"]);
-  st.rooms = 4; assert.equal(S.openBud(st, { with: null }, { ...two, rooms: 2 }, 10 * 60000).plate.length, 2, "no third line at four rooms");
-  st.rooms = 2; st.bud = { kind: "founder", species: "S01", sp: 0, minutes: 20, early: false, start: Date.now() }; assert.deepEqual(S.instantGrow(st, { ...two, economy: "free" }).plate, ["The Vivarium is full", "Return a mibi to make room", "or add a room"]);
+  const bud = (n) => { st.e = 50; st.s = 50; st.d = 50; st.bud = { kind: "founder", species: "S01", sp: 0, gs: 60 + n, genome: podGenome(frameOf("S01"), 60 + n), sha: genomeSha(podGenome(frameOf("S01"), 60 + n)), code: "X", start: 0, minutes: 5, parents: null, from: { n: 0, g: "meadow", how: "ground", podId: null }, read: [], shaped: [], early: true }; };
+  const hatch = (n) => { bud(n); const o = S.openBud(st, { with: null }, two, 10 * 60000); assert.equal(o.ok, true); assert.equal(S.inCapsule(st, o.mibi), true); return o.mibi; };
+  const place = (m) => { const p = S.freePlace(st, two, st.face.room); return S.placeYoung(st, m.id, p.room, two, 10 * 60000); };
+  const first = hatch(1); assert.match(st.log.at(-1), /^T5 · Opened · \S+ · Loika · juvenile · in its capsule$/); assert.equal(S.mibiById(st, first.id), first, "known by id while she waits");
+  assert.deepEqual([first.room, first.born], [null, 4]); const r = place(first); assert.deepEqual([r.room, r.slot], [1, 1]); assert.match(st.log.at(-1), /takes a place in the Reeds room$/); assert.equal(S.inCapsule(st, first), false);
+  for (let i = 0; i < 6; i++) place(hatch(2 + i)); assert.equal(S.inRoom(st, 1).length, 8);
+  st.face.room = 1; const spill = place(hatch(9)); assert.deepEqual([spill.room, spill.slot], [0, 3], "the shown room is full: the first with a place");
+  assert.equal(S.vivFull(st, two), false); st.face.room = 0; for (let i = 0; i < 4; i++) place(hatch(10 + i)); assert.equal(S.vivFull(st, two), true);
+  const waiting = hatch(20); assert.deepEqual(S.placeYoung(st, waiting.id, 0, two, 10 * 60000), { ok: false, key: "noPlace" }); assert.deepEqual(S.placeYoung(st, waiting.id, 2, two), { ok: false, key: "noPlace" }, "a room that is not built");
+  assert.equal(S.inCapsule(st, waiting), true, "with every place taken she keeps her capsule"); assert.deepEqual(S.placeYoung(st, 9999, 0, two), { ok: false, key: "gone" });
+});
+test("rooms: a young placed starts her clocks then; Make room tucks one away for her place; sent to the land she is tucked away at once", () => {
+  const st = roomsWorld(2), sv = svOf({}), now = 1e13;
+  const young = (id) => { const m = { id, name: "Pip" + id, species: "S01", sp: 0, born: 9, since: 5, room: null, slot: null, bay: null, released: false }; st.caps[0] = { young: id, mibi: m }; return m; };
+  const y = young(41); st.turn = 7; st.e = 9;
+  const p = S.placeYoung(st, 41, 0, settings, now); assert.equal(p.ok, true); assert.deepEqual([y.born, y.growAt, y.roomSince], [7, now + S.GROW_UP_MS, now], "born at the placing, grown up GROW_UP_MS later"); assert.equal(st.caps[0], null);
+  S.seedAdults(st, "S01", 9, 8 - S.housed(st).length, settings); assert.equal(S.vivFull(st, settings), true);
+  const w = young(99), e0 = st.e, victim = S.inRoom(st, 0)[0], room = victim.room, r = S.makeRoomFor(st, sv, 99, victim, settings);
+  assert.equal(r.ok, true, r.key); assert.equal(S.inStore(victim), true); assert.equal(w.room, room); assert.equal(st.e, e0 - S.tuckPrice(st, settings, victim), "Tuck away's own price"); assert.equal(S.inCapsule(st, w), false);
+  const land = young(77); st.e = 9; const l = S.youngToLand(st, sv, 77, settings, now); assert.equal(l.ok, true, l.key); assert.equal(S.inStore(land), true); assert.equal(st.caps[0], null); assert.equal(land.tucked.from, null);
+  assert.match(st.log.at(-1), /Tucked \S+ away/); assert.doesNotMatch(st.log.at(-1), /its place in/);
+  const stuck = young(78); st.e = 0; assert.equal(S.youngToLand(st, sv, 78, settings).ok, false); assert.equal(S.inCapsule(st, stuck), true, "short of Energy she stays in her capsule"); assert.deepEqual(S.youngToLand(st, sv, 5555, settings), { ok: false, key: "gone" });
+  const nobody = young(79); assert.deepEqual(S.makeRoomFor(st, sv, 79, S.inRoom(st, 1)[0] ?? victim, settings).ok, false, "a tucked victim or no Energy refuses and she stays"); assert.equal(S.inCapsule(st, nobody), true);
 });
 test("rooms: a young mibi returns (paying nothing) and its place is free at once; the shed pod is due at max(born + adultTurns, releasedAt) + 2", () => {
   for (const [aT, turn, want] of [[2, 1, 4], [5, 1, 7], [2, 10, 12], [5, 6, 8]]) {
@@ -724,15 +741,12 @@ test("rooms: the v3 migration: 0, 6 and 12 housed give 1, 1 and 2 rooms, the slo
   assert.equal(S.normalize({ ...S.freshSt("w", 1, 1), face: { room: 12 } }).face.room, 0, "an unknown room shown falls back to the first");
 });
 const housedOld = (st) => st.mibis.filter((m) => !m.released);
-test("rooms: need() and needKey() say full after the docked crates and ahead of the bud; the label and the ring follow addRoomBlock; a shed pod opened is marked found", () => {
+test("rooms: need() and needKey() put the docked crates first and the ready bud next, a full Vivarium or not; a shed pod opened is marked found", () => {
   const st = roomsWorld(8, { rooms: 1 }); st.rooms = 1; st.e = 20; const sv = svOf();
-  assert.equal(S.needKey(st, sv, settings), null, "nothing waits for a place yet");
-  st.bud = { kind: "founder", species: "S01", sp: 0, minutes: 5, early: true, start: 0 }; assert.equal(S.budReady(st, settings), true);
-  assert.deepEqual(S.needKey(st, sv, settings), { key: "full", act: "vivarium", ring: "room.new" });
-  let n = S.need(st, sv, settings); assert.deepEqual([n.text, n.act, n.label, n.ring], ["The Vivarium is full", "vivarium", "Add a room", "room.new"]);
-  st.e = 0; assert.deepEqual(S.needKey(st, sv, settings), { key: "full", act: "vivarium", ring: "resident" }); n = S.need(st, sv, settings); assert.deepEqual([n.label, n.ring], ["Make room", "resident"]);
-  st.rooms = 4; st.e = 99; assert.equal(S.needKey(st, sv, { ...settings, rooms: 4 }).key, "budReady", "four rooms are not full with eight");
-  const full = { ...settings, rooms: 1 }; st.rooms = 4; assert.equal(S.needKey(st, sv, full).ring, "resident", "no room can be added at four rooms");
+  assert.equal(S.needKey(st, sv, settings), null, "nothing waits");
+  st.bud = { kind: "founder", species: "S01", sp: 0, minutes: 5, early: true, start: 0 }; assert.equal(S.budReady(st, settings), true); assert.equal(S.vivFull(st, settings), true);
+  assert.equal(S.needKey(st, sv, settings).key, "budReady", "a full Vivarium holds no bud back: she waits in her capsule"); assert.equal(S.need(st, sv, settings).act, "inc");
+  const full = { ...settings, rooms: 1 };
   const cs = [crate(1, [])]; sv.bay = cs; st.dock = { docked: true, at: 0 }; S.crossCrates(st, sv); assert.equal(S.needKey(st, sv, full).key, "crates"); assert.equal(S.need(st, sv, full).act, "bay", "the docked crates come first");
   const q = { id: "q1", sp: 0, species: "S01", g: "meadow", how: "calm", gs: 3, k: null, shed: 5 }; const st2 = S.freshSt("w", 4, 1); S.normalize(st2); st2.dock = { docked: true, at: 0 };
   st2.sheds.push({ id: 5, name: "Dot", sp: 0, species: "S01", g: "meadow", due: 3, kinship: 0.125, genome: null, state: "due" });

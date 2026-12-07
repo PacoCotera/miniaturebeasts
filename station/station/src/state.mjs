@@ -317,7 +317,7 @@ export function crossCrates(st, sv) {
   st.devBay = st.devBay.filter((c) => !crossed.includes(c.id));
   return { crossed: crossed.length, aboard: aboardCrates(st, sv).length, held: st.bayHeld.length };
 }
-export const mibiById = (st, id) => st.mibis.find((m) => m.id === id) || null;
+export const mibiById = (st, id) => st.mibis.find((m) => m.id === id) || st.caps?.find((c) => c?.young === id)?.mibi || null;   // a young waiting in her capsule is known by id too: she joins st.mibis when placed (placeYoung)
 export const podById = (st, id) => st.tray.find((p) => p.id === id) || null;
 // The carried set lives on the Companion (`sv.carried`); the Station reads it and asks for changes through the request queue `st.carryReqs`.
 // carriedIds is the one accessor: the Companion's carried list (or the old single `with` of a save the Companion has not migrated), as ids of the Station's mibis that are not released.
@@ -692,18 +692,10 @@ const NEEDS = FRAME.strings.needs;
 const needLine = (t, values = {}) => capLine(fill(t, values).replace(/ {2,}/g, " ").trim());
 // the notice of a count: its one-form at one, else its many-form with the spelled count ({N}, dropped above max)
 const counted = (T, n, max) => (n === 1 ? needLine(T.noticeOne) : needLine(T.notice, { N: countWord(n, max) }));
-// The Vivarium is full and something waits for a place: a ready bud, or a pod that could be incubated now (read, the price in hand).
-export function waitsForPlace(st, settings) {
-  if (!vivFull(st, settings)) return false;
-  if (anyBudReady(st, settings)) return true;
-  const grown = st.tray.filter((p) => p.idd && p.read.length && !st.bud); if (!grown.length) return false;
-  const c = growCost(st, {}, settings); return canPay(st, c.e, 0, c.s);
-}
 // portraits: the ready portraits (sitting.mjs readyCrates), docked or away; counted apart from the walk crates, and with walk crates too the notice names both (strings.needs.crates.withPortrait).
 export function need(st, sv, settings = DEFAULT_SETTINGS, ui = {}, portraits = 0) {
   const cs = bayCrates(st, sv), N = NEEDS;
   if (cs.length) return { text: portraits ? (cs.length === 1 ? needLine(N.crates.withPortrait.noticeOne) : needLine(N.crates.withPortrait.notice, { count: countWord(cs.length, 3) })) : counted(N.crates, cs.length, 3), act: "bay", label: needLine(N.crates.label) };
-  if (waitsForPlace(st, settings)) { const add = !addRoomBlock(st, settings); return { text: needLine(N.full.notice), act: "vivarium", ring: add ? "room.new" : "resident", label: needLine(add ? N.full.labelAdd : N.full.labelMake) }; }
   if (anyBudReady(st, settings)) return { text: needLine(N.budReady.notice), act: "inc", label: needLine(N.budReady.label) };
   if (portraits) return { text: needLine(N.portrait.notice), act: "bay", label: needLine(N.portrait.label) };
   if (ui.meet != null && mibiById(st, ui.meet)) { const m = mibiById(st, ui.meet); return { text: needLine(N.meet.notice, { name: m.name }), act: "meet", label: needLine(N.meet.label, { name: m.name }) }; }
@@ -716,7 +708,7 @@ export function need(st, sv, settings = DEFAULT_SETTINGS, ui = {}, portraits = 0
   if (st.waiting.length) return { text: needLine(N.waiting.notice), act: "pods", label: needLine(N.waiting.label) };   // no count: the rack is full, whatever waits on the mat
   const grown = st.tray.filter((p) => p.idd && p.read.length && !st.bud), named = (p) => { const sp = cap(spName(p)); return { A: cap(aAn(sp).split(" ")[0]), Species: sp }; };
   let short = null;
-  if (grown.length && !vivFull(st, settings)) { const p = grown[0], c = growCost(st, {}, settings); if (canPay(st, c.e, 0, c.s)) return { text: needLine(N.couldGrow.notice, named(p)), act: "pods", label: needLine(N.couldGrow.label) };
+  if (grown.length) { const p = grown[0], c = growCost(st, {}, settings); if (canPay(st, c.e, 0, c.s)) return { text: needLine(N.couldGrow.notice, named(p)), act: "pods", label: needLine(N.couldGrow.label) };
     short = { text: needLine(N.couldGrow.short, { ...named(p), icons: shortIcons(st, c.e, 0, c.s) }), act: "pods", label: needLine(N.couldGrow.label) }; }
   if (fresh.length) return pods(N.fresh, fresh.length);
   if (short) return short;
@@ -732,7 +724,6 @@ export function need(st, sv, settings = DEFAULT_SETTINGS, ui = {}, portraits = 0
 export function needKey(st, sv, settings = DEFAULT_SETTINGS, ui = {}, afterCrates = false) {
   const cs = bayCrates(st, sv), art = (w) => aAn(w).split(" ")[0];
   if (!afterCrates && cs.length) return { key: "crates", n: cs.length, max: 3, act: "cargo" };
-  if (waitsForPlace(st, settings)) return { key: "full", act: "vivarium", ring: addRoomBlock(st, settings) ? "resident" : "room.new" };   // no place is free and something waits for one: add a room (the ring on the new room) or make room (the ring on a resident)
   if (anyBudReady(st, settings)) return { key: "budReady", act: "incubator" };
   const drying = dryingNext(st); if (drying.length) return { key: "drying", n: drying.length, max: 6, act: "pods" };   // the only warning away from Pods before a pod is lost
   const meet = ui.meet != null ? mibiById(st, ui.meet) : null;
@@ -743,7 +734,7 @@ export function needKey(st, sv, settings = DEFAULT_SETTINGS, ui = {}, afterCrate
   if (st.waiting.length) return { key: "waitingPods", n: st.waiting.length, max: 6, act: "pods" };
   const grown = st.tray.filter((p) => p.idd && p.read.length && !st.bud);
   let couldGrow = null;
-  if (grown.length && !vivFull(st, settings)) {
+  if (grown.length) {
     const p = grown[0], c = growCost(st, {}, settings), short = [st.e < c.e ? "⚡" : "", st.s < c.s ? "❀" : ""].filter(Boolean).join(" ");
     couldGrow = { key: "couldGrow", species: spName(p), a: art(spName(p)), short: short || null, act: "pods" };
   }
@@ -802,7 +793,7 @@ export function goalKey(st, sv, settings = DEFAULT_SETTINGS, doors) {
     if (cs.length) return { key: "openBay" };
     const mine = st.tray.filter((p) => !species || speciesOf(p) === species);
     const idd = mine.find((p) => p.idd);
-    if (idd) { if (bud) return budStep(); if (vivFull(st, settings)) return { key: "full" };
+    if (idd) { if (bud) return budStep();
       const c = growCost(st, {}, settings); return canPay(st, c.e, c.d, c.s) ? { key: "grow", species: kn(speciesOf(idd)) } : short(c.e, c.d, c.s); }
     const fresh = mine.find((p) => !p.idd);
     if (fresh) { const c = identifyCost(st, settings); return canPay(st, 0, c, 0) ? { key: "identify", species: kn(speciesOf(fresh)) } : short(0, c, 0); }
@@ -949,12 +940,18 @@ export function growCost(st, choices = {}, settings = DEFAULT_SETTINGS) {
 export const housed = (st) => st.mibis.filter((m) => !m.released && !inStore(m));   // a tucked-away mibi holds no place (one on its way back holds its reserved one)
 export const roomCount = (st, settings = DEFAULT_SETTINGS) => clamp(settings.rooms || st.rooms || 1, 1, ROOMS_MAX);
 export const inRoom = (st, i) => housed(st).filter((m) => m.room === i).sort((a, b) => a.slot - b.slot);
+// The lowest free slot of room r, -1 when it is full; a settling room takes no mibi.
+export function freeSlot(st, room) {
+  if (isSettling(st, room)) return -1;
+  const taken = new Set(inRoom(st, room).map((resident) => resident.slot));
+  for (let slot = 0; slot < ROOM; slot++) if (!taken.has(slot)) return slot;
+  return -1;
+}
 // The first free place: `prefer` first if it has a free slot, else the first room with one; the lowest free slot; null when every place is taken.
 export function freePlace(st, settings = DEFAULT_SETTINGS, prefer = null) {
-  const taken = new Set(housed(st).map((m) => m.room * ROOM + m.slot)), n = roomCount(st, settings);
-  const slotIn = (r) => { if (isSettling(st, r)) return -1; for (let s = 0; s < ROOM; s++) if (!taken.has(r * ROOM + s)) return s; return -1; };   // a settling room takes no mibi
-  const order = (prefer != null && prefer >= 0 && prefer < n ? [prefer] : []).concat(Array.from({ length: n }, (_, r) => r));
-  for (const r of order) { const s = slotIn(r); if (s >= 0) return { room: r, slot: s }; }
+  const rooms = roomCount(st, settings);
+  const order = (prefer != null && prefer >= 0 && prefer < rooms ? [prefer] : []).concat(Array.from({ length: rooms }, (_, room) => room));
+  for (const room of order) { const slot = freeSlot(st, room); if (slot >= 0) return { room, slot }; }
   return null;
 }
 export const vivFull = (st, settings = DEFAULT_SETTINGS) => freePlace(st, settings) === null;
@@ -1021,15 +1018,12 @@ export function moveMibi(st, m, i, settings = DEFAULT_SETTINGS, now = Date.now()
 export const seededRng = (seed) => fromStream(seeded24(seed));
 // The record fields of a place: room, slot and the rollback index.
 const placeOf = (p) => ({ room: p.room, slot: p.slot, bay: p.room * ROOM + p.slot });
-// The words state.mjs returns when no place is free (cw C10): the message, and the plate's lines (the third only while a room can still be added).
-export const fullWords = (st) => ({ msg: "The Vivarium is full", plate: ["The Vivarium is full", "Return a mibi to make room"].concat(canAddRoom(st) ? ["or add a room"] : []) });
 // Minutes a bud takes: the first ever five (the dev rule), else twenty plus one per shaped trait.
 export const budMinutes = (st, nChanged, settings = DEFAULT_SETTINGS) => (st.firstMibi && settings.firstBud ? 5 : 20 + nChanged);
 // What stops Grow, as a key, in the rules' order (unidentified, busy, full, short): null when nothing does, else { key, short } where short is the icons of the materials the price is short of (key "short" only).
 export function growBlockKey(st, p, choices = {}, settings = DEFAULT_SETTINGS) {
   if (!p || !p.idd) return { key: "unidentified", short: null };
   if (capsuleFree(st) < 0) return { key: "busy", short: null };
-  if (vivFull(st, settings)) return { key: "full", short: null };
   const cost = growCost(st, choices, settings); if (!canPay(st, cost.e, cost.d, cost.s)) return { key: "short", short: shortIcons(st, cost.e, cost.d, cost.s), from: shortFrom(st, cost.e, cost.d, cost.s) };
   return null;
 }
@@ -1037,7 +1031,6 @@ export function growBlock(st, p, choices = {}, settings = DEFAULT_SETTINGS) {
   const k = growBlockKey(st, p, choices, settings); if (!k) return "";
   if (k.key === "unidentified") return "identify it first";
   if (k.key === "busy") return "the incubator is busy";
-  if (k.key === "full") return "the Vivarium is full";
   const cost = growCost(st, choices, settings); return shortText(st, cost.e, cost.d, cost.s);
 }
 // Grow: one pod becomes one fixed individual; the stamp is pressed; the pod goes into the incubator; the
@@ -1091,30 +1084,60 @@ export function instantGrowCost(st, settings = DEFAULT_SETTINGS, now = Date.now(
 // path reaches it) refuses with Open's words and spends nothing, then short of Essence refuses with "Hatch now · {short}". One log line, "Opened now · {name} · ...". Returns { ok, mibi, bud, cost }.
 export function instantGrow(st, settings = DEFAULT_SETTINGS, now = Date.now()) {
   if (!st.bud || budReady(st, settings, now)) return { ok: false };
-  if (vivFull(st, settings)) return { ok: false, ...fullWords(st) };
   const c = instantGrowCost(st, settings, now); if (!canPay(st, c.e, c.d, c.s)) return { ok: false, msg: "Open now · " + shortText(st, c.e, c.d, c.s) };
   st.e -= c.e; st.d -= c.d; st.s -= c.s; const bud = st.bud; bud.early = true;
-  const r = hatchBud(st, settings, now, (m, sp, room) => "Opened now · " + m.name + " · " + sp + " · juvenile · the " + room + " room · " + spendText(c.e, c.d, c.s));
+  const r = hatchBud(st, settings, now, (m, sp) => "Opened now · " + m.name + " · " + sp + " · juvenile · in its capsule · " + spendText(c.e, c.d, c.s));
   return { ok: true, mibi: r.mibi, bud, cost: c };
 }
 // Open: a press; the juvenile steps out fully known, into a free place, wearing the placeholder until its painting lands (M3).
 export function openBud(st, sv, settings = DEFAULT_SETTINGS, now = Date.now()) {
   if (!budReady(st, settings, now)) return { ok: false, msg: "The bud is still growing" };
-  if (vivFull(st, settings)) return { ok: false, ...fullWords(st) };
-  return hatchBud(st, settings, now, (m, sp, room) => "Opened · " + m.name + " · " + sp + " · juvenile · the " + room + " room");
+  return hatchBud(st, settings, now, (m, sp) => "Opened · " + m.name + " · " + sp + " · juvenile · in its capsule");
 }
-// The hatch both presses share (a place is already known free; `now` is the Station's clock, the mibi's `since` in ms UTC, left out while the clock is unset): the bud's mibi, known as the rules say, the field guide, the chamber emptied, the one log line `line(mibi, species name, room name)`.
+// The hatch both presses share (`now` is the Station's clock, the mibi's `since` in ms UTC, left out while the clock is unset): the bud's mibi, known as the rules say, the field guide, the one log line `line(mibi, species name)`.
+// She hatches into her capsule, `{ young, mibi }`, and joins st.mibis only when she is placed (placeYoung) or sent to the land (youngToLand): nothing that reads st.mibis meets a mibi with no place, and her clocks start at the placing.
 function hatchBud(st, settings, now, line) {
-  const place = freePlace(st, settings, st.face?.room ?? 0), B = st.bud, fr = frameOf(B.species), id = st.nextMibi++;
+  const B = st.bud, at = st.caps.indexOf(B), fr = frameOf(B.species), id = st.nextMibi++;
   const name = drawName(st);
   // a founder opens known in every chapter but a shut sealed one; a bred child only where the Station could be sure (switch parents matched), the rest read later
   const read = B.kind === "cross" ? [...(B.read || [])] : fr.chapters.filter((c) => (B.read || []).includes(c.id) || !shutSealed(c, settings)).map((c) => c.id);
-  const m = { id, name, sp: B.sp, species: B.species, gs: B.gs, born: st.turn, ...(now >= GOOD_CLOCK ? { since: now, roomSince: now, growAt: now + GROW_UP_MS } : {}), from: B.from, mem: null, outings: 0, notches: 0, bonded: false, genome: B.genome, sha: B.sha, code: B.code, read, parents: B.parents, room: place.room, slot: place.slot, bay: place.room * ROOM + place.slot, paint: B.paint ?? null, released: false, shaped: B.shaped || [] };
+  const m = { id, name, sp: B.sp, species: B.species, gs: B.gs, born: st.turn, ...(now >= GOOD_CLOCK ? { since: now } : {}), from: B.from, mem: null, outings: 0, notches: 0, bonded: false, genome: B.genome, sha: B.sha, code: B.code, read, parents: B.parents, room: null, slot: null, bay: null, paint: B.paint ?? null, released: false, shaped: B.shaped || [] };
   for (const ch of fr.chapters) if (read.includes(ch.id)) for (const [t, ls] of chapterLooks(fr, ch, m.genome)) guideAdd(st, fr.species.id, t, ls);
   m.page = { looked: [], sights: {}, carried: {} };   // her page starts empty: a chapter about her body fills at its first look, one about what she does by watching her (pageLook, pageSight)
-  st.mibis.push(m); st.bud = null;
-  logEv(st, line(m, fr.species.name, roomName(st, place.room)));
+  st.caps[at] = { young: id, mibi: m };
+  logEv(st, line(m, fr.species.name));
   return { ok: true, mibi: m };
+}
+const youngCapsule = (st, id) => st.caps.findIndex((cap) => cap?.young === id);
+// Is this mibi a young still waiting in her capsule?
+export const inCapsule = (st, mibi) => !!mibi && st.caps.some((cap) => cap?.mibi === mibi);
+// Her place in room `room`, as the first free slot there, or null: the room is not one of the rooms, is settling or is full.
+const placeIn = (st, room, settings) => { if (!(room >= 0 && room < roomCount(st, settings))) return null; const slot = freeSlot(st, room); return slot < 0 ? null : { room, slot }; };
+// She leaves her capsule and joins st.mibis: born at this turn and grown up GROW_UP_MS from now, the clocks of a mibi at home (she does not age in her capsule).
+function leaveCapsule(st, id, now) {
+  const at = youngCapsule(st, id), young = st.caps[at].mibi; st.caps[at] = null;
+  young.born = st.turn; if (now >= GOOD_CLOCK) { young.roomSince = now; young.growAt = now + GROW_UP_MS; }
+  st.mibis.push(young); return young;
+}
+// Place the young of capsule `id` in room `room`. { ok, room, slot, mibi } or { ok: false, key: "gone" | "noPlace" }.
+export function placeYoung(st, id, room, settings = DEFAULT_SETTINGS, now = Date.now()) {
+  if (youngCapsule(st, id) < 0) return { ok: false, key: "gone" };
+  const place = placeIn(st, room, settings); if (!place) return { ok: false, key: "noPlace" };
+  const young = leaveCapsule(st, id, now); Object.assign(young, placeOf(place)); seeRoom(st, young);
+  logEv(st, young.name + " takes a place in the " + roomName(st, place.room) + " room");
+  return { ok: true, ...place, mibi: young };
+}
+// Make room for her by tucking `victim` away at Tuck away's own price, then place her in its room. { ok: false, key } is tuckAway's or placeYoung's refusal; nothing is spent on one.
+export function makeRoomFor(st, sv, id, victim, settings = DEFAULT_SETTINGS) {
+  if (youngCapsule(st, id) < 0) return { ok: false, key: "gone" };
+  const room = victim.room, tucked = tuckAway(st, sv, victim, settings); if (!tucked.ok) return tucked;
+  return placeYoung(st, id, room, settings);
+}
+// She goes to the land at once: kept outside time as a tucked-away mibi, at Tuck away's price, her capsule free. { ok } or tuckAway's refusal (nothing moves).
+export function youngToLand(st, sv, id, settings = DEFAULT_SETTINGS, now = Date.now()) {
+  if (youngCapsule(st, id) < 0) return { ok: false, key: "gone" };
+  const block = tuckBlock(st, sv, mibiById(st, id), settings); if (block) return { ok: false, ...block };
+  return tuckAway(st, sv, leaveCapsule(st, id, now), settings, now);
 }
 // Return a mibi to the wild: no Essence (owner 2026-10-28 23:16), a field-guide note, the release handed to the
 // Companion at the next dock. Never a bonded mibi, one carried by the Companion or waiting to be. A young mibi may go.
@@ -1424,7 +1447,7 @@ export function tuckAway(st, sv, m, settings = DEFAULT_SETTINGS, now = Date.now(
   st.tuckSeq = (st.tuckSeq | 0) + 1;
   m.tucked = { turn: st.turn | 0, seq: st.tuckSeq, ...(now >= GOOD_CLOCK ? { at: now } : {}), from: room };
   m.room = m.slot = null; m.bay = null;
-  logEv(st, "Tucked " + m.name + " away" + (p > 0 ? " · " + spendText(p, 0, 0) : "") + " · its place in the " + roomName(st, room) + " room is free");
+  logEv(st, "Tucked " + m.name + " away" + (p > 0 ? " · " + spendText(p, 0, 0) : "") + (room == null ? "" : " · its place in the " + roomName(st, room) + " room is free"));   // a young sent to the land from her capsule held no place
   return { ok: true, room, cost: p };
 }
 // What stops Bring out into room i (i null: any room), as a key: null when nothing does. { key: "notTucked" | "noPlace" | "short" (price, have) }

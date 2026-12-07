@@ -14,10 +14,11 @@ setFrames(readdirSync(fdir).filter((f) => f.startsWith("species-")).map((f) => J
 const settings = { ...S.DEFAULT_SETTINGS, economy: "decided" };
 const MIN = 60000, T0 = Date.UTC(2026, 9, 1, 15);
 const fresh = (now = T0) => { const st = S.freshSt("w1", 3, now); S.normalize(st, now); st.e = 99; st.d = 99; st.s = 99; return st; };
-const hatch = (st, now, how = "open") => {
+const hatch = (st, now, how = "open", placed = true) => {
   S.seedPodFromGenome(st, podGenome(frameOf("S01"), 5), settings, now); const p = st.tray[st.tray.length - 1]; S.skipIdentify(st, p); st.firstMibi = false;
   assert.equal(S.grow(st, p, {}, settings, now).ok, true);
-  return how === "open" ? S.openBud(st, null, settings, now + 60 * MIN) : S.instantGrow(st, settings, now + MIN);
+  const at = how === "open" ? now + 60 * MIN : now + MIN, o = how === "open" ? S.openBud(st, null, settings, at) : S.instantGrow(st, settings, at);
+  return placed ? { ...o, placed: S.placeYoung(st, o.mibi.id, 0, settings, at + MIN) } : o;   // she hatches into her capsule and takes her place a minute later
 };
 
 test("the constants: young for 2 turns, an adult for 16 more (an elder at 18); the elder threshold is a setting beside adultTurns", () => {
@@ -50,10 +51,10 @@ test("age words: turns old, what the stage means, and the span of real time", ()
   assert.equal(yoursLine({}, T0), null); assert.equal(yoursLine({ since: 0 }, T0), null);
 });
 test("since: written at the hatch (Open and Hatch now), in ms UTC, never rewritten; no floor on a mibi hatched here", () => {
-  const a = fresh(); const o = hatch(a, T0); assert.equal(o.ok, true); assert.deepEqual([o.mibi.since, o.mibi.sinceFloor], [T0 + 60 * MIN, undefined]); assert.equal(o.mibi.roomSince, T0 + 60 * MIN, "R4b: the hatch writes roomSince, equal to since");
+  const a = fresh(); const o = hatch(a, T0); assert.equal(o.ok, true); assert.deepEqual([o.mibi.since, o.mibi.sinceFloor], [T0 + 60 * MIN, undefined]); assert.equal(o.mibi.roomSince, T0 + 61 * MIN, "R4b: the placing writes roomSince, a minute after since");
   const b = fresh(); const g = hatch(b, T0, "now"); assert.equal(g.ok, true); assert.equal(g.mibi.since, T0 + MIN); assert.ok(Number.isInteger(g.mibi.since));
   S.normalize(a, T0 + 99 * MIN); assert.equal(a.mibis[0].since, T0 + 60 * MIN, "normalize never rewrites it"); assert.equal(a.mibis[0].sinceFloor, undefined);
-  const c = fresh(); const e = hatch(c, 5000); assert.equal(e.ok, true); assert.equal("since" in e.mibi, false, "an unset clock (before 2026) writes nothing");
+  const c = fresh(); const e = hatch(c, 5000, "open", false); assert.equal(e.ok, true); assert.equal("since" in e.mibi, false, "an unset clock (before 2026) writes nothing");
 });
 test("sinceFloor: an older save is back-filled once, with the floor; an unset clock waits for the first good one", () => {
   const st = fresh(); hatch(st, T0); const m = st.mibis[0]; delete m.since;   // a save from before the clock

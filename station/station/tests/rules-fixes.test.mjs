@@ -112,7 +112,7 @@ test("N5 a save with digit names: renamed in id order, the references follow, an
 });
 test("N6 the three callers draw as drawName does", () => {
   const st = fresh(); const names = []; for (let i = 0; i < 3; i++) { const p = podOf(st, "S01", chapters("S01")); st.firstMibi = false; S.grow(st, p, {}, settings, T0); names.push(S.openBud(st, null, settings, T0 + 60 * MIN).mibi.name); }
-  S.seedAdults(st, "S01", 5, 2, settings); names.push(...st.mibis.slice(3).map((m) => m.name)); S.seedSiblings(st, "S01", 9, settings); names.push(...st.mibis.slice(5).map((m) => m.name));
+  S.seedAdults(st, "S01", 5, 2, settings); names.push(...st.mibis.map((m) => m.name)); S.seedSiblings(st, "S01", 9, settings); names.push(...st.mibis.slice(2).map((m) => m.name));   // the three hatched ones wait in their capsules
   const ref = S.freshSt("w1", 1, T0); assert.deepEqual(names, names.map(() => S.drawName(ref)), "the same sequence"); assert.equal(new Set(names.map(S.nameKey)).size, names.length);
 });
 
@@ -282,14 +282,14 @@ test("W1 every habit of every frame has its words in habitat.json strings.watchH
 });
 
 // ---- 7. Incubate and Hatch now (T-20261016-219; results/incubate-and-hatch-now-game-text.md §1, §4) ----
-const hatchLog = (st, m, spend) => `T${st.turn + 1} · Opened now · ${m.name} · ${frameOf(m.species).species.name} · juvenile · the ${S.ROOM_NAMES[m.room]} room · ${spend}`;
+const hatchLog = (st, m, spend) => `T${st.turn + 1} · Opened now · ${m.name} · ${frameOf(m.species).species.name} · juvenile · in its capsule · ${spend}`;
 const twin = (cross = false) => { const st = cross ? crossed() : fresh(); if (!cross) { st.firstMibi = false; S.seedAdults(st, "S01", 5, 1, settings); S.grow(st, podOf(st, "S01", ["coat"]), {}, settings, T0); } return st; };
 for (const cross of [false, true]) {
-  test(`T-219 case ${cross ? 2 : 1}: Hatch now on ${cross ? "a bred" : "a founder's"} bud pays once, ends the wait and opens it in the first free place, as Open does, with one log line`, () => {
+  test(`T-219 case ${cross ? 2 : 1}: Hatch now on ${cross ? "a bred" : "a founder's"} bud pays once, ends the wait and opens it into her capsule, as Open does, with one log line`, () => {
     const a = twin(cross), b = twin(cross), now = T0 + MIN, cost = S.instantGrowCost(a, settings, now), e0 = [a.e, a.d, a.s], log0 = a.log.length, n0 = a.mibis.length;
-    assert.ok(cost.s > 0); const freePlace = S.freePlace(a, settings), r = S.instantGrow(a, settings, now);
+    assert.ok(cost.s > 0); const r = S.instantGrow(a, settings, now);
     assert.equal(r.ok, true); assert.deepEqual([a.e - e0[0], a.d - e0[1], a.s - e0[2]], [0, 0, -cost.s], "the price is paid once"); assert.equal(a.bud, null, "the chamber is empty");
-    const m = r.mibi; assert.equal(a.mibis.length, n0 + 1); assert.equal(a.mibis.at(-1), m); assert.deepEqual([m.room, m.slot, m.born, S.mibiStage(a, m)], [freePlace.room, freePlace.slot, a.turn, "juvenile"], "the first free place, born this turn, a juvenile");
+    const m = r.mibi; assert.equal(a.mibis.length, n0, "she joins st.mibis only when placed"); assert.equal(S.inCapsule(a, m), true); assert.deepEqual([m.room, m.born, S.mibiStage(a, m)], [null, a.turn, "juvenile"], "no place yet, born this turn, a juvenile");
     // Open on the twin, once it has finished on its own: the same chapters known, the same field guide
     const o = S.openBud(b, null, settings, T0 + 60 * MIN); assert.equal(o.ok, true);
     assert.deepEqual(m.read, o.mibi.read, "known as Open makes it known"); if (cross) assert.deepEqual(m.read, ["coat"], "the cross child's unread chapters stay unread"); else assert.deepEqual(m.read, chapters("S01"));
@@ -303,25 +303,22 @@ test("T-219 case 3: Open after a natural finish is as before: no price, its own 
   assert.equal(S.budReady(st, settings, now), true); assert.deepEqual(S.instantGrowCost(st, settings, now), { e: 0, d: 0, s: 0 });
   const log0 = st.log.length, bud = st.bud, no = S.instantGrow(st, settings, now); assert.deepEqual(no, { ok: false }); assert.equal(st.bud, bud); assert.equal(st.log.length, log0, "Hatch now does nothing on a ready bud");
   const o = S.openBud(st, null, settings, now); assert.equal(o.ok, true); assert.deepEqual([st.e, st.d, st.s], s0, "no price"); assert.equal(st.log.length, log0 + 1);
-  assert.equal(st.log.at(-1), `T${st.turn + 1} · Opened · ${o.mibi.name} · Loika · juvenile · the ${S.ROOM_NAMES[o.mibi.room]} room`);
+  assert.equal(st.log.at(-1), `T${st.turn + 1} · Opened · ${o.mibi.name} · Loika · juvenile · in its capsule`);
 });
 test("T-219 case 4: refusals keep the rules, with the new words: nothing is spent and nothing hatches", () => {
   const st = twin(), s0 = [st.e, st.d, st.s]; st.s = 0; const log0 = st.log.length, n0 = st.mibis.length, bud = st.bud;
   const no = S.instantGrow(st, settings, T0 + MIN); assert.equal(no.ok, false); assert.match(no.msg, /^Open now · /); assert.deepEqual([st.s, st.mibis.length, st.bud, st.log.length], [0, n0, bud, log0]); void s0;
   // Incubate with a bud in the chamber
   const p2 = podOf(st, "S01", ["coat"]); st.s = 99; st.caps.fill({ kind: "founder", species: "S01", start: T0, minutes: 5, read: [] }, 1); const busy = S.grow(st, p2, {}, settings, T0); assert.deepEqual([busy.ok, busy.msg], [false, "Incubate · the incubator is busy"]);
-  // Incubate with no free place
+  // a full Vivarium stops neither Incubate nor Open: she waits in her capsule
   const f = fresh(); f.firstMibi = false; S.seedAdults(f, "S01", 5, S.roomCount(f, settings) * S.ROOM, settings); assert.equal(S.vivFull(f, settings), true);
-  const p3 = podOf(f, "S01", ["coat"]), nb = S.grow(f, p3, {}, settings, T0); assert.deepEqual([nb.ok, nb.msg], [false, "Incubate · the Vivarium is full"]); assert.equal(f.bud, null);
-  // Open with no free place
-  const g = twin(); S.seedAdults(g, "S01", 9, S.roomCount(g, settings) * S.ROOM, settings); assert.equal(S.vivFull(g, settings), true);
-  const op = S.openBud(g, null, settings, T0 + 20 * MIN); assert.deepEqual([op.ok, op.msg], [false, "The Vivarium is full"]); assert.notEqual(g.bud, null);
+  const p3 = podOf(f, "S01", ["coat"]), nb = S.grow(f, p3, {}, settings, T0); assert.equal(nb.ok, true);
+  const op = S.openBud(f, null, settings, T0 + 20 * MIN); assert.equal(op.ok, true); assert.equal(S.inCapsule(f, op.mibi), true); assert.equal(f.bud, null);
 });
-test("T-219 case 5: a refused hatch never spends: every place full while a bud grows, Hatch now refuses with Open's words and Essence is unchanged", () => {
+test("T-219 case 5: with every place full Hatch now still hatches, pays once and the young waits in her capsule", () => {
   const st = twin(); S.seedAdults(st, "S01", 9, S.roomCount(st, settings) * S.ROOM, settings); assert.equal(S.vivFull(st, settings), true); assert.notEqual(st.bud, null);
-  const s0 = [st.e, st.d, st.s], log0 = st.log.length, n0 = st.mibis.length, g0 = JSON.stringify(st.guide), bud = { ...st.bud };
-  const r = S.instantGrow(st, settings, T0 + MIN); assert.deepEqual([r.ok, r.msg], [false, "The Vivarium is full"]);
-  assert.deepEqual([st.e, st.d, st.s], s0); assert.deepEqual([st.mibis.length, st.log.length, JSON.stringify(st.guide)], [n0, log0, g0]); assert.deepEqual(st.bud, bud, "the bud is untouched, not even ended");
+  const n0 = st.mibis.length, cost = S.instantGrowCost(st, settings, T0 + MIN), s0 = st.s, r = S.instantGrow(st, settings, T0 + MIN);
+  assert.equal(r.ok, true); assert.equal(st.s, s0 - cost.s); assert.equal(st.mibis.length, n0); assert.equal(S.inCapsule(st, r.mibi), true); assert.equal(st.bud, null);
 });
 test("T-219 case 6: with the free preset Hatch now hatches with no price, and the log line ends with no spend", () => {
   const free = { ...settings, instantGrowPreset: "free" }, st = twin(), s0 = [st.e, st.d, st.s], r = S.instantGrow(st, free, T0 + MIN);
