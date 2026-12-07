@@ -29,7 +29,7 @@ if [ "$(sh "$t/gate-paths.sh" "$1")" = lean ]; then
   exit 1
 fi
 
-for c in check-imports check-structure check-browser check-sizes check-maint check-cuts budget check-rules-tests check-leftovers; do lane "$c"; done
+for c in check-imports check-structure check-balance check-browser check-sizes check-maint check-cuts budget check-rules-tests check-leftovers; do lane "$c"; done
 lane art-pack --check
 lane check-assets
 lane check-assets "--row 26"
