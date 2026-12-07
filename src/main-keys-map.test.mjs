@@ -108,7 +108,7 @@ test('on the open map the check button sets the target on the cursor\'s place, a
 test('a press on the field with her prints read opens the empty haunt card', () => {
   screens_fixture();
   const game = game_new();
-  game_set_phase(game, PHASE_SEALED);                                // a sealed expedition takes no pad press, so only the card's check runs
+  game_set_phase(game, PHASE_SEALED);   // a sealed expedition takes no pad press: only the card check runs
   haunt_put(game.haunt, 3, 1, HINT_SHORE);
   screen_press(game, null, null, ACT_RIGHT);
   assert.equal(haunt_card_is_open(), 1);
