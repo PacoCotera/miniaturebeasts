@@ -7,6 +7,7 @@ import { riding_is_open } from './ui/riding.mjs';
 import { menu_is_open } from './ui/menu.mjs';
 import { map_is_open } from './ui/map.mjs';
 import { haunt_card_is_open } from './ui/haunt-card.mjs';
+import { watch_is_open } from './ui/watch.mjs';
 import { card_is_up } from './ui/card.mjs';
 import { PHASE_PLACE } from './data/expedition.mjs';
 import { boot_active } from './main-boot.mjs';
@@ -21,6 +22,7 @@ export const SCREEN_LOG = 5;
 export const SCREEN_END_CASE = 6;  // the Case opened from End expedition
 export const SCREEN_CASE = 7;
 export const SCREEN_HAUNT = 8;     // the empty haunt card over the place
+export const SCREEN_WATCH = 9;     // the watch view of a named wild one at her habit, and the field note card over it
 
 export const HOLD_NONE = 0;        // Call cannot be held here: a tap fires on the key's press
 export const HOLD_PEEK = 1;        // the place is the screen: the hold looks around
@@ -42,6 +44,7 @@ export function screen_up() {
   if (map_is_open() === 1) return SCREEN_MAP;
   if (menu_is_open() === 1) return SCREEN_MENU;
   if (haunt_card_is_open() === 1) return SCREEN_HAUNT;
+  if (watch_is_open() === 1) return SCREEN_WATCH;
   if (riding_is_open() === 1) return SCREEN_RIDING;
   if (log_is_open() === 1) return SCREEN_LOG;
   if (cargo_is_end() === 1) return SCREEN_END_CASE;

@@ -1,0 +1,30 @@
+// The watch view and the field note card (pictures 04 and 05 of walk-pictures-2): where each part stands on the 450 x 600 screen, in page
+// pixels (the view starts at BAR_H).
+import { BAR_H, VIEW_H } from './walk.mjs';
+
+// Her picture: the pose of the beat she is on, at 228 px (the owner's size for a closer look). The art desk has signed no such cut yet,
+// so the slot is only drawn as a dashed frame; the card's picture of her face stands in the same place.
+export const WATCH_PIC = { x: 111, y: 118, w: 228, h: 228 };
+export const WATCH_CHIP_Y = BAR_H + 12;
+export const WATCH_CHIP_H = 26;
+export const WATCH_CHIP_PAD = 8;
+export const WATCH_CHIP_GAP = 8;
+export const WATCH_STAY_Y = BAR_H + 50;
+// The strip along the bottom: the habit and its beat, then one cell for each of the four beats.
+export const WATCH_STRIP = { x: 8, y: BAR_H + VIEW_H - 124, w: 434, h: 116 };
+export const WATCH_STRIP_TEXT_Y = WATCH_STRIP.y + 10;
+export const WATCH_CELL = { x: 20, y: WATCH_STRIP.y + 44, w: 96, h: 56, step: 104 };
+
+// The field note card: a paper card over the whole view, her picture's slot in the middle and the entry as the Log has it below.
+export const NOTE_CARD = { x: 10, y: BAR_H + 10, w: 430, h: VIEW_H - 20 };
+export const NOTE_HEAD_Y = NOTE_CARD.y + 12;
+export const NOTE_CHIP_Y = NOTE_CARD.y + 42;
+export const NOTE_PIC = { x: 111, y: NOTE_CARD.y + 84, w: 228, h: 228 };
+export const NOTE_RULE_Y = NOTE_CARD.y + 328;
+export const NOTE_TEXT_Y = NOTE_CARD.y + 340;
+export const NOTE_CHIP_H = 24;
+export const NOTE_LINES_PER_ROW = 3;   // an entry of the Log is cut to this many lines, as the Log cuts it
+export const NOTE_LINE_H = 22;
+export const NOTE_LINES_MAX = 6;
+export const NOTE_TEXT_X = 26;
+export const NOTE_TEXT_W = 398;

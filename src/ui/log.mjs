@@ -147,7 +147,7 @@ function kinds_name(sp) {
 }
 
 // An entry's words: the line the walk wrote. A kind with no line yet reads as ''.
-function row_text(game, i) {
+export function row_text(game, i) {
   const kind = game.book.kind[i];
   const name = loika_name(game.night.name_no, game.book.who[i]);
   if (kind === BOOK_MET) return WORD_LOG_MET[0] + name + WORD_LOG_MET[1];
