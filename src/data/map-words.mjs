@@ -74,3 +74,4 @@ export const WORD_WAY_LIGHT = ' light';
 export const WORD_WAY_THEN_FLAG = ' · +';
 export const WORD_WAY_TO_FLAG = ' to the flag';
 export const WORD_WAY_NONE = 'No way known yet';
+export const WORD_WAY_BACK = 'Case · way back';           // the card's last line, the Case key's hint, away from the flag

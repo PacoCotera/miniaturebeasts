@@ -189,6 +189,12 @@ export const WAY_BEARING_E = 2;
 export const WAY_BEARING_S = 4;
 export const WAY_BEARING_W = 6;
 
+// The edge cue on foot (render/edgecue.mjs): the way's 20 px arrow in a box this wide, a 2 px frame round it, this far in from the view's
+// edge; on the top side the goal band's height more, since the band lies over the view's top.
+export const CUE_BOX = 24;
+export const CUE_MARGIN = 4;
+export const CUE_BAND = 24;
+
 // The card under the menu's map (ui/map-card.mjs) stands in the message box: three lines of 20 px, 12 for its frame and 8 off the bottom
 // line. The menu's map draws its land in the view above that room, so the card never covers the cursor's place.
 export const MAPCARD_LINES = 3;

@@ -8,7 +8,8 @@ import {
   WORD_CARD_SEEN_TODAY, WORD_CARD_SEEN_BEFORE, WORD_CARD_SURVEYED, WORD_CARD_NOT_KNOWN, WORD_CARD_WHO_TODAY, WORD_CARD_TRACKS,
   WORD_CARD_POD, WORD_CARD_FRUIT_ONE, WORD_CARD_FRUIT_MORE, WORD_CARD_LANDMARK, WORD_CARD_LANDMARK_NO_NAME, WORD_CARD_LANDMARK_TOLD,
   WORD_CARD_GATE_TO, WORD_CARD_GATE_UNKNOWN, WORD_CARD_TRAIL, WORD_WAY_CROSSING, WORD_WAY_CROSSINGS, WORD_WAY_LIGHT, WORD_WAY_THEN_FLAG,
-  WORD_WAY_TO_FLAG, WORD_WAY_NONE,WORD_FIND_PLACE, WORD_FIND_PLACES, WORD_FIND_HERE, WORD_CARD_KEEPS, WORD_CARD_KINDS, WORD_CARD_MORE,
+  WORD_WAY_TO_FLAG, WORD_WAY_NONE, WORD_WAY_BACK, WORD_FIND_PLACE, WORD_FIND_PLACES, WORD_FIND_HERE, WORD_CARD_KEEPS, WORD_CARD_KINDS,
+  WORD_CARD_MORE,
 } from '../data/map-words.mjs';
 import { WORD_SPECIES } from '../data/species-words.mjs';
 import { SP_N } from '../data/species.mjs';
@@ -194,6 +195,7 @@ function place_lines(loaded, game, cell, put, skip) {
   if ((known_signs(game)[cell] & SIGN_TRACKS) !== 0) put(WORD_CARD_TRACKS);
   for (let side = 0; side < SIDES; side++) put(gate_line(loaded, game, cell, side));
   if (known_place_trodden(game, cell) === 1) put(WORD_CARD_TRAIL);
+  if (game.cell !== game.start_cell) put(WORD_WAY_BACK);
 }
 
 // Fills `lines` (an array, emptied first) with up to `most` lines of the card of the place at `cell`: the place's first. loaded: the page's

@@ -61,3 +61,11 @@ export function map_way_places(game, from, to, way) {
   for (let cell = to; at > 0; cell = back[cell]) way[--at] = cell;
   return crossings + 1;
 }
+
+// The place after `from` on the way to `to`, or -1 where `to` is `from` or no way is known: where the first crossing of the way leads.
+export function map_way_next(game, from, to) {
+  if (map_way_crossings(game, from, to) < 1) return -1;
+  let cell = to;
+  while (back[cell] !== from) cell = back[cell];
+  return cell;
+}

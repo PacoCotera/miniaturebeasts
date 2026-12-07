@@ -195,6 +195,11 @@ One function draws the land at a size into the 450 x 532 view picture. For each 
 - **"Find her"** is the check button's label on her page in the Log once she has been seen and he is on an expedition (`rules/her.mjs` `her_can_find`); it shuts the page and the Log and opens the map on her (`ui/map.mjs` `map_open_on`): at the reach when her place is within it, else at the whole land.
 - **Words, the editor's to rule:** " place ", " places ", " · here" (`data/map-words.mjs`), "Find her" (`data/map-words.mjs`). The band says the way in words and the signed arrow beside them.
 
+## Step 4c: the edge cue on foot and "Way back" (rewrite-map-4c-1; no save change)
+
+- **The cue:** with a target set and its way known, on foot in a place, `render/edgecue.mjs` draws a small framed box (24 px, night ground, orange frame) at the middle of the side of the view he leaves by, holding the signed `arrow_<way>_20` of that side (`MAPPIECE_WAY_ARROW_20`). The side is `state/target-cue.mjs` `target_cue_side`, the first crossing of the way (`state/map-way.mjs` `map_way_next`) from the place he stands in; it is searched from that place, so it stays until he crosses, and it goes with the target (arriving, clearing) or when no way is known. On the top side the box stands under the goal band. The arrow reads at 20 px inside the box; no slot is left for art.
+- **Way back:** the Case key on the open map (free there: the pad moves the cursor, Call changes the size, back closes, the check button sets the target). `rules/target.mjs` `target_way_back` is the check button's toggle with the flag's place (`game.start_cell`): the flag becomes the target, and the Case key again (or the check button on the flag's own card) clears it. The band, the way and the cue are the target's own. The map card ends with the line "Case · way back" (`data/map-words.mjs` `WORD_WAY_BACK`, a stand-in for the editor) on any place but the flag's own, where the card has room.
+
 ## RAM and flash
 
 Against `docs/ram-plan.md` (256 KB of internal memory for the game, 161,042 bytes in use at `78af046`; 32 MB of PSRAM).

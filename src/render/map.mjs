@@ -31,14 +31,14 @@ const land = mapland_new();
 const win = { level: 0, scale: 0, x: 0, y: 0, col: 0, row: 0, cols: 0, rows: 0 };   // the window being drawn
 
 // The rectangle `rect` ({ x, y, w, h }) of the view, clipped to it, in one colour.
-function rect_fill(view, rect, colour) {
+export function rect_fill(view, rect, colour) {
   for (let j = Math.max(0, rect.y); j < Math.min(VIEW_H, rect.y + rect.h); j++) {
     for (let i = Math.max(0, rect.x); i < Math.min(VIEW_W, rect.x + rect.w); i++) view[j * VIEW_W + i] = colour;
   }
 }
 
 // A 2 px frame round the rectangle.
-function frame_draw(view, rect, colour) {
+export function frame_draw(view, rect, colour) {
   rect_fill(view, { x: rect.x, y: rect.y, w: rect.w, h: 2 }, colour);
   rect_fill(view, { x: rect.x, y: rect.y + rect.h - 2, w: rect.w, h: 2 }, colour);
   rect_fill(view, { x: rect.x, y: rect.y, w: 2, h: rect.h }, colour);
