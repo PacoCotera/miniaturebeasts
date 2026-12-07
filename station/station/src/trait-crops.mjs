@@ -31,6 +31,22 @@ export const CROPS = {
     },
   },
 };
+// The Library's page for a kind also shows the art desk's signed 128 x 160 trait chips (painted variants of the kind's stand, one a look),
+// each in a square window of the chip. A look with no chip has no entry: its card shows no frame.
+// A look is a chip's file word unless it is named: the middle leg length is the stand's.
+export const CHIP_CARD_WINDOW = [0, 16, 128, 128];
+function chipsOf(kind, trait, looks) {
+  const word = (look) => (Array.isArray(look) ? look[1] : look);
+  return Object.fromEntries(looks.map((look) => [Array.isArray(look) ? look[0] : look, `trait-${kind}-${trait}-${word(look)}-128x160`]));
+}
+const CHIPS = {
+  S01: {
+    "signature-count": chipsOf("S01", "signature-count", ["1", "2", "3", "4", "5"]),
+    "leg-length": chipsOf("S01", "leg-length", [["between", "stand"], "long"]),
+  },
+  S02: { "signature-count": chipsOf("S02", "signature-count", ["4", "5", "6", "7"]) },
+  S16: { "signature-count": chipsOf("S16", "signature-count", ["3", "4", "5"]) },
+};
 // The art a model has: { ends: [master ids] , window } for a scale, { cards: { look: master id }, window } for a set; null when the kind or trait has none.
 export function cropSpecOf(species, model) {
   const k = CROPS[species]; if (!k) return null;
@@ -43,9 +59,12 @@ export const roundOf = (species, traitId) => CROPS[species]?.round?.[traitId] ??
 export function squareOf(species, traitId, look) {
   const c = CROPS[species]?.cards?.[traitId], master = c?.masters?.[look]; return c?.square && master ? { master, window: c.squares?.[look] ?? c.square } : null;
 }
-// A set card of the Library's page for a kind: { master, window, flip } with one window for every look of the trait (flip: the master faces the other way and is mirrored), or null for a kind, trait or look with none
+// A set card of the Library's page for a kind: { master, window, flip } (flip: the master faces the other way and is mirrored),
+// or null for a kind, trait or look with none
 export function kindCardOf(species, traitId, look) {
-  const c = CROPS[species]?.cards?.[traitId], master = c?.masters?.[look]; return c?.kind && master ? { master, window: c.kind.window, flip: c.kind.flip.includes(look) } : null;
+  const c = CROPS[species]?.cards?.[traitId], master = c?.masters?.[look];
+  if (c?.kind && master) return { master, window: c.kind.window, flip: c.kind.flip.includes(look) };
+  const chip = CHIPS[species]?.[traitId]?.[look]; return chip ? { master: chip, window: CHIP_CARD_WINDOW, flip: false } : null;
 }
 // A window of a master's pixels ({ w, h, rgba }), reduced once to dw x dh with `resample` (layered-stand.mjs); a window past the art is clipped (transparent beyond).
 export function cropPixels(src, window, dw, dh, resample) {
