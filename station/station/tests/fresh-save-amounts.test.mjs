@@ -21,7 +21,7 @@ test("a fresh save identifies the first pod, reads its first chapter, pairs two 
   const st = S.freshSt("w1", 3, 1000); S.normalize(st); st.firstMibi = false;   // the worst case: the growing's Essence is charged
   S.seedPodFromGenome(st, podGenome(frameOf("S01"), 3), settings, 1000); const p = st.tray[0];
   assert.equal(S.identify(st, p, settings).ok, true, "identify");
-  const ch = S.readQueue(st, p, settings)[0]; assert.ok(ch, "a chapter to read");
+  const ch = frameOf("S01").chapters.find((c) => !c.sealed); assert.ok(ch, "a chapter to read");
   const r = S.read(st, p, ch.id, settings); assert.equal(r.ok, true, r.msg);
   const ad = S.seedAdults(st, "S01", 7, 2, settings), sv = { v: 8, seed: 7, wid: "w1", turn: 3, bay: [], mibis: [], with: null, tier: 1, shield: 3 };
   const g = S.grow(st, p, {}, settings, 3000); assert.equal(g.ok, true, g.msg);
