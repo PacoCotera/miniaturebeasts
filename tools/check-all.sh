@@ -8,8 +8,16 @@
 # Prints each one's last 3 lines. Each check's exit code is its own ratchet's (sizes: tools/sizes-floor.json, budget: tools/budget-floor.json, browser: RATCHET in the file): 1 only when that ratchet failed.
 # Last line: "check-all: ok" or the names of the checks that failed; exit code 1 if any failed.
 # At most 2 runs go at once on the host (tools/check-lock.sh: a flock on /tmp/mb-check-all.slot.1 or .2, held for the whole run and dropped by the kernel when the run ends or dies); a third waits, says so, and gives up after 90 minutes. CHECK_ALL_NO_LOCK=1 skips the lock, for a human at a terminal debugging one row.
+# A change from origin/main that touches no path of tools/gate-paths.txt runs only check-imports (the lean check).
 # usage: tools/check-all.sh
 t=$(dirname "$0")
+if [ "$(sh "$t/gate-paths.sh" origin/main)" = lean ]; then
+  echo "check-all: lean, the change from origin/main touches no path of tools/gate-paths.txt"
+  if node "$t/check-imports.mjs" > /tmp/mb-check-all-lean.$$ 2>&1; then rm -f /tmp/mb-check-all-lean.$$; echo "check-all: ok (lean)"; exit 0; fi
+  tail -3 /tmp/mb-check-all-lean.$$; rm -f /tmp/mb-check-all-lean.$$
+  echo "check-all: failed: check-imports"
+  exit 1
+fi
 . "$t/check-lock.sh"
 take_slot
 out=$(mktemp)

@@ -8,7 +8,8 @@
 #   check-words-parity (reads the pinned reference tree), check-coverage (reads the nightly coverage result outside the repo), check-creatures and check-teach (read the reference
 #   replays under .scratch), save-pack-test (reads the handover save pack), and the unit tests bake-roam, bake-realm and
 #   place-bare-check (read baked/land, a generated folder the repo does not track).
-# usage: tools/ci-build.sh
+# A change that touches no path of tools/gate-paths.txt runs only check-imports (the lean check); the `browser` check starts the page either way.
+# usage: tools/ci-build.sh <base commit the change is measured from; none or unreadable = the full run>
 t=$(dirname "$0")
 out=$(mktemp)
 failed=""
@@ -18,6 +19,15 @@ lane() {
   node "$t/$1.mjs" $2 > "$out" 2>&1 || failed="$failed ${1#../}"
   tail -3 "$out"
 }
+
+if [ "$(sh "$t/gate-paths.sh" "$1")" = lean ]; then
+  echo "lean: the change touches no path of tools/gate-paths.txt"
+  lane check-imports
+  rm -f "$out"
+  [ -z "$failed" ] && { echo "ci-build: ok (lean)"; exit 0; }
+  echo "ci-build: failed:$failed"
+  exit 1
+fi
 
 for c in check-imports check-structure check-browser check-sizes check-maint check-cuts budget check-rules-tests check-leftovers; do lane "$c"; done
 lane art-pack --check

@@ -24,9 +24,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Gate, the part a runner can run (tools/ci-build.sh)
-        run: sh tools/ci-build.sh
+      - name: Gate, the part a runner can run (tools/ci-build.sh; lean when no path of tools/gate-paths.txt changed)
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: sh tools/ci-build.sh "${PR_BASE:-$BEFORE}"
