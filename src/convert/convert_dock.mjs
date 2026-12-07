@@ -1,9 +1,8 @@
 // The old save's part of the dock: the dock count taken, the returned pods taken in, the refusals kept. What the Station keeps of each
 // mibi (`since`, `released`) is read with the mibis (convert.mjs).
-import { scan_int, scan_len } from './scan.mjs';
+import { I32_MAX, scan_int, scan_len } from './scan.mjs';
 import { REFUSED_MAX, REFUSE_FULL, REFUSE_CARRIED, REFUSE_RELEASED, REFUSE_UNKNOWN } from '../data/dock.mjs';
 
-const I32_MAX = 2147483647;
 const WHY = { full: REFUSE_FULL, carried: REFUSE_CARRIED, released: REFUSE_RELEASED, unknown: REFUSE_UNKNOWN };
 
 // The number the platform's Station adapter gives each returned pod of the old Station: 1, 2, 3... in the order of its list, a pod

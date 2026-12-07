@@ -49,8 +49,7 @@
   "scores": {
    "convert": {
     "size": 4,
-    "mccabe": 1,
-    "worst_mccabe": 2.7
+    "mccabe": 2
    },
    "land": {
     "size": 4,
@@ -82,7 +81,7 @@
     "mccabe": 3
    },
    "ui": {
-    "size": 4,
+    "size": 5,
     "mccabe": 3
    }
   }

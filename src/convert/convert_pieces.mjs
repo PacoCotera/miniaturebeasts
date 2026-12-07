@@ -5,10 +5,11 @@
 // or a dropped name through the scan.
 import { MAP_CELLS, SAVE_ERR_SIZE, SAVE_ERR_FIELD } from '../data/save-limits.mjs';
 import { PK_STONE, PK_CUP, PK_MARK, PK_FRESH, PIECE_SAVE_MAX, FRESH_SAVE_MAX, TUFT_SAVE_MAX, WARM_MAX } from '../data/pieces.mjs';
-import { scan_int, scan_add, scan_fail, scan_len, scan_keys, scan_elems } from './scan.mjs';
+import { I32_MAX, scan_int, scan_add, scan_fail, scan_len, scan_keys, scan_elems, scan_list, is_record, is_absent } from './scan.mjs';
 
-const I32_MAX = 2147483647;
-const PIECE_KEYS = ['ch', 'wt', 'ws', 'wseen', 'full', 'at', 'took', 'read', 'x', 'y', 'born', 'fresh'];
+// The fields of a feature's state: one that holds any of STATE_KEYS, or a read turn, has a state to carry.
+const STATE_KEYS = ['ch', 'wt', 'ws', 'wseen', 'full', 'at', 'took'];
+const PIECE_KEYS = STATE_KEYS.concat(['read', 'x', 'y', 'born', 'fresh']);
 
 // The kind code of a feature's id, or 0 when the id is not a stone's, a cup's or a mark's. A fresh mark is `sf` and a number; a slab `s`
 // and a number is not one of these.
@@ -18,13 +19,13 @@ export function piece_id_kind(id) {
   return match[1] === 'k' ? PK_STONE : match[1] === 'u' ? PK_CUP : match[1] === 'm' ? PK_MARK : PK_FRESH;
 }
 
+// A world turn the old save kept for a feature, -1 when it kept none.
 function turn_of(sc, value) {
-  return value === undefined || value === null ? -1 : scan_int(sc, value, 0, I32_MAX, -1);
+  return scan_int(sc, value, 0, I32_MAX, -1);
 }
 
 function has_state(st) {
-  return st.ch !== undefined || st.wt !== undefined || st.ws !== undefined || st.wseen !== undefined || st.full !== undefined ||
-    st.at !== undefined || st.took !== undefined || (st.read !== undefined && st.read !== null);
+  return STATE_KEYS.some((key) => st[key] !== undefined) || (st.read !== undefined && st.read !== null);
 }
 
 function fresh_one(sc, rec, cell, st) {
@@ -40,7 +41,7 @@ function fresh_one(sc, rec, cell, st) {
 // One feature's state: `cell`, its id (`id`, a stone's, cup's or mark's) and the old save's object.
 export function pieces_entry(sc, rec, cell, id, st) {
   const kind = piece_id_kind(id);
-  if (st === null || typeof st !== 'object' || Array.isArray(st)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
+  if (!is_record(st)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
   if (kind === PK_FRESH && st.fresh) fresh_one(sc, rec, cell, st);
   if (has_state(st)) state_one(sc, rec, { cell, kind, id }, st);
   scan_keys(sc, 'cells{}{}', st, PIECE_KEYS.concat(['bare']));
@@ -57,17 +58,17 @@ function state_one(sc, rec, piece, st) {
   rec.pc_wt[i] = turn_of(sc, st.wt);
   rec.pc_ws[i] = turn_of(sc, st.ws);
   rec.pc_wseen[i] = turn_of(sc, st.wseen);
-  rec.pc_full[i] = st.full === undefined || st.full === null ? -1 : st.full ? 1 : 0;
+  rec.pc_full[i] = is_absent(st.full) ? -1 : st.full ? 1 : 0;
   rec.pc_at[i] = turn_of(sc, st.at);
-  rec.pc_took[i] = st.took === undefined ? 0 : scan_int(sc, st.took, 0, I32_MAX, 0);
+  rec.pc_took[i] = scan_int(sc, st.took, 0, I32_MAX, 0);
   rec.pc_read[i] = turn_of(sc, st.read);
   rec.pc_count += 1;
 }
 
 // exp.warm: a list of "<place>:<id>"; one that is not a place of the map or not a stone is dropped.
-export function pieces_warm(sc, rec, warm) {
-  if (warm === undefined || warm === null) return;
-  if (!Array.isArray(warm)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
+export function pieces_warm(sc, rec, exp_warm) {
+  const warm = scan_list(sc, exp_warm);
+  if (warm === null) return;
   const count = scan_len(sc, warm, WARM_MAX);
   for (let i = 0; i < count; i++) {
     const match = /^([0-9]+):k([0-9]+)$/.exec(String(warm[i]));
