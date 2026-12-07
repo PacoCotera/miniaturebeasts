@@ -151,9 +151,11 @@ function gate_line(loaded, game, cell, side) {
 // Where Go there is offered the line begins with its words.
 function way_line(game, cell) {
   if (cell !== target_place(game)) return '';
-  const crossings = map_way_crossings(game, game.cell, cell);
-  if (crossings < 0) return WORD_WAY_NONE;
-  const lead = map_go_there_crossings(game) > 0 ? WORD_GO_THERE : '';
+  const seen = map_way_crossings(game, game.cell, cell);
+  if (seen < 0) return WORD_WAY_NONE;
+  const go = map_go_there_crossings(game);   // Go there walks the way over places he has been in, which can be longer than the seen way
+  const crossings = go > 0 ? go : seen;
+  const lead = go > 0 ? WORD_GO_THERE : '';
   const count = crossings + (crossings === 1 ? WORD_WAY_CROSSING : WORD_WAY_CROSSINGS);
   const price = lead + count + MID + crossings * COST_MAP_STEP + WORD_WAY_LIGHT;
   const home = map_way_crossings(game, cell, game.start_cell);

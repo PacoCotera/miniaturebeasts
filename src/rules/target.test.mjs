@@ -26,9 +26,12 @@ test('the check button makes a place the target, and the same place again clears
   assert.equal(game.target, -1);
 });
 
-test('the place he is in is not a target', () => {
+test('the place he is in is not a target, and the check button on it clears the target he has', () => {
   const game = game_new();
   game_set_cell(game, 100, -1);
+  target_toggle(game, 100);
+  assert.equal(game.target, -1);
+  target_toggle(game, 130);
   target_toggle(game, 100);
   assert.equal(game.target, -1);
 });

@@ -21,6 +21,7 @@ import { loika_name_of } from '../data/loika-names.mjs';
 import { type_clean, type_w, MSG_ROOM } from './type.mjs';
 import { WAY_N } from '../data/walk.mjs';
 import { world_hold } from '../state/map-world-fixture.test.mjs';
+import { PHASE_MAP } from '../data/expedition.mjs';
 import { map_card_lines, map_card_finder, target_name } from './map-card.mjs';
 
 const loaded = { realm: { land: new Uint8Array(MAPFILE_CELLS) }, map: land_make() };
@@ -272,4 +273,17 @@ test('with no world (no game in play) a seen place has no gate line', () => {
   const game = game_new();
   game_set_entered(game, FLAG);
   assert.deepEqual(card(game, FLAG), ['Meadow · seen today']);
+});
+
+test('Go there\'s line shows the walked way\'s crossings and light, not the shorter way over places only seen', () => {
+  const game = game_new_on(3);
+  game.cell = FLAG;
+  game.start_cell = FLAG;
+  game.phase = PHASE_MAP;
+  const walked = [FLAG, FLAG + 16, FLAG + 17, FLAG + 18, FLAG + 2];
+  for (const cell of walked) { game_set_entered(game, cell); game.been[cell] = 1; }
+  game_set_entered(game, FLAG + 1);   // seen, not walked: the short way FLAG, FLAG + 1, FLAG + 2
+  world_hold(game, [FLAG, FLAG + 1, ...walked.slice(1)]);
+  game.target = FLAG + 2;
+  assert.equal(card(game, FLAG + 2)[1].startsWith('✓ Go there · 4 crossings · 40 light'), true, card(game, FLAG + 2)[1]);
 });
