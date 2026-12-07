@@ -21,7 +21,6 @@ export function doNeed(h, nd) {
   else if (nd.act === "meet") { toVivarium(h, h.ui.meet); }
   else if (nd.act === "cross") { h.ui.hab.id = nd.id; h.ui.hab.f = "cross"; h.goto("habitat"); }   // the pair need: ✓ opens the first up close with the ring on Cross (its ✓ opens the Cross screen)
   else if (nd.act === "pods") { if (nd.key === "drying") toPodsDrying(h); else if (nd.key === "waitingPods") toPodsWaiting(h); else toPods(h); }   // the drying need opens on the first drying pod; the pods that wait on the mat on the last row
-  else if (nd.act === "vivarium") { h.goto("vivarium"); const first = S.inRoom(h.st, h.st.face?.room ?? 0)[0]; h.ui.viv.f = nd.ring === "room.new" ? "room.new" : first ? "resident." + first.id : null; }   // the full need: ✓ Add a room puts the ring on the new-room chip, ✓ Make room on the first resident of the room shown (home.json strings.needs.full)
 }
 // ✓ on a target of Home: room | vivarium | library | pods | incubator | companion | bay | settings. A bezel opens full screen, a station opens its room; the Companion opens the Probe bench while docked and does nothing away (the line says it is on a trip).
 // `back` does nothing on Home (the top).

@@ -48,14 +48,6 @@ test("an empty Incubator is the open, empty capsule: no pod, no stamp, no code; 
   assert.equal(e.line.dim, undefined, "live with a pod and a place");
   st.tray.length = 0; const n = build(st).line; assert.deepEqual([n.ok, n.dim, n.need], [spec.strings.choose, true, spec.strings.noPods], "B1: no pods at home, Choose a pod stays on screen dimmed and the notice says why");
 });
-test("B1 a room that is settling: Choose a pod dimmed and the notice names the room and the turn; a longer settling counts the turns", () => {
-  const { st } = world(); st.mibis = Array.from({ length: S.ROOM }, (_, i) => ({ id: 900 + i, room: 0, slot: i, bay: i, released: false }));
-  const two = { ...settings, rooms: 2 }; st.rooms = 2; st.roomMeta = [{ theme: S.ROOM_THEMES[0], settleUntil: 0 }, { theme: S.ROOM_THEMES[1], settleUntil: (st.turn | 0) + 1 }];
-  assert.equal(S.placeBlock(st, two), "settling"); const l = incubatorBuild({ st, settings: two, now: T0, ui: { inc: {} }, lamp: "" }, spec, pods).line;
-  assert.deepEqual([l.ok, l.dim, l.need], [spec.strings.choose, true, S.roomName(st, 1) + " settles · ready next turn"]);
-  st.roomMeta[1].settleUntil = (st.turn | 0) + 3; assert.equal(incubatorBuild({ st, settings: two, now: T0, ui: { inc: {} }, lamp: "" }, spec, pods).line.need, S.roomName(st, 1) + " settles · ready in 3 turns");
-});
-
 test("every wait is wall-clock time under the settings (loop audit 2, findings 6 and 7): scale 1 is unchanged, scale 10 divides the minutes, under a minute says so", () => {
   const { st, p } = world(); assert.ok(S.grow(st, p, {}, settings, T0).ok);
   const M = st.bud.minutes, fast = { ...settings, budScale: 10 };
@@ -137,12 +129,10 @@ test("the hatch's juvenile is the meet's mibi: its source request is the incubat
   }
 });
 
-test("R6 the Vivarium full: the notice The Vivarium is full at the ready bud (its Open held), at Hatch now (held) and on the empty Incubator; the plate lines are the rules' (the rooms words C9, C10, C17)", () => {
+test("R6 the Vivarium full holds nothing back: Choose a pod, Hatch now and Open play as with a free place, and the Incubator has no full notice", () => {
   const full = (st) => { st.mibis = Array.from({ length: S.roomCount(st, settings) * S.ROOM }, (_, i) => ({ id: 900 + i, room: i >> 3, slot: i & 7, bay: i, released: false })); };
-  assert.deepEqual([spec.strings.full, spec.strings.noBay, spec.strings.noBayPlate], ["The Vivarium is full", undefined, undefined], "the keys are renamed and the words are the owner's");
-  { const { st } = world(); full(st); const e = build(st); assert.deepEqual([e.line.ok, e.line.dim, e.line.need], [spec.strings.choose, true, "The Vivarium is full"], "empty: Choose a pod stays, dimmed, while no place is free, the notice says why (B1)"); }
-  { const { st, p } = world(); S.grow(st, p, {}, settings, T0); const free = build(st), g0 = free.line; assert.equal(g0.dim, undefined); full(st); const g = build(st).line;
-    assert.deepEqual([g.ok, g.dim, g.need], [spec.strings.grow, true, "The Vivarium is full"], "Hatch now is held while the Vivarium is full: the verb dimmed, the notice, ✓ plays the plate");
-    S.skipBud(st, settings, "ready"); const r = build(st).line; assert.deepEqual([r.ok, r.dim, r.need], [spec.strings.open, true, "The Vivarium is full"], "the ready bud's Open is held"); }
-  { const { st } = world(); assert.deepEqual(S.fullWords(st), { msg: "The Vivarium is full", plate: spec.strings.fullPlate }, "three lines while a room can be bought"); st.rooms = S.ROOMS_MAX; assert.deepEqual(S.fullWords(st).plate, spec.strings.fullPlate.slice(0, 2), "the third line shows only while fewer than four rooms"); }
+  assert.deepEqual([spec.strings.full, spec.strings.fullPlate, spec.strings.noBay], [undefined, undefined, undefined], "the full words left the Incubator's spec");
+  { const { st } = world(); full(st); const e = build(st); assert.deepEqual([e.line.ok, e.line.dim, e.line.need], [spec.strings.choose, undefined, null], "empty: Choose a pod acts, with pods on the shelf"); }
+  { const { st, p } = world(); S.grow(st, p, {}, settings, T0); const free = build(st).line; full(st); const g = build(st).line; assert.deepEqual([g.dim, g.need], [free.dim, free.need], "Hatch now is the same line");
+    S.skipBud(st, settings, "ready"); const r = build(st).line; assert.deepEqual([r.ok, r.dim, r.need], [spec.strings.open, undefined, null], "the ready bud's Open is not held"); }
 });

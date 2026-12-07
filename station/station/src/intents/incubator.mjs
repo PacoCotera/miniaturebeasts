@@ -6,15 +6,8 @@ import { knownChapters } from "../views/incubator-props.mjs";
 import { openPanel, openFullPanel } from "./panel.mjs";
 import { readyCrates } from "../sitting.mjs";
 
-// A refusal of the rules on the message plate: the Vivarium full plays its lines (the rooms words C10: separate lines), any other the rule's message.
-const refused = (h, r) => { if (r.plate) h.say(r.plate.join("\n")); else if (r.msg) h.say(r.msg); };
-// The pod Choose a pod lands on: the first identified pod in rack order, else the first pod (frame.json navigation.jumps); only when the rack holds a pod and a bay is free.
-export function choosePod(h) {
-  if (!h.st.tray.length || S.vivFull(h.st, h.settings)) return null;
-  const i = h.st.tray.findIndex((q) => q.idd); return i >= 0 ? i : 0;
-}
-// Why the empty Incubator's ✓ cannot act, as a key: "full" | "settling" (a new room takes mibis after the next expedition) | "noPods" | null (dead ends B1: never a silent ✓).
-export const emptyBlock = (st, settings) => S.placeBlock(st, settings) ?? (st.tray.length ? null : "noPods");
+// A refusal of the rules on the message plate.
+const refused = (h, r) => { if (r.msg) h.say(r.msg); };
 // The settling words (incubator.json strings.settling / settlingPlate), the room named; one turn left says "ready next turn", more say how many (the Reeds and the later rooms settle longer).
 export function settlingNotice(st, settings, Sg) { const i = S.settlingRoom(st, settings), n = i === null ? 1 : S.settlingLeft(st, i), Room = i === null ? "" : S.roomName(st, i); return n > 1 ? Sg.settlingMany.replace("{Room}", Room).replace("{n}", n) : Sg.settling.replace("{Room}", Room); }
 export function settlingLines(h) { const Sg = h.specs.incubator.strings, i = S.settlingRoom(h.st, h.settings), n = i === null ? 1 : S.settlingLeft(h.st, i); return [settlingNotice(h.st, h.settings, Sg), n > 1 ? Sg.settlingPlateManyLine.replace("{n}", n) : Sg.settlingPlateLine]; }
@@ -37,23 +30,17 @@ export function intent(h, target, verb) {
   if (verb === "back") { if (h.ui.inc.hatch) return; const ar = h.ui.arrival; if (ar) { h.ui.arrival = null; openNursery(h, { from: "home" }); return; } h.ui.home.f = "incubator"; h.goto("home"); return; }   // ← reads Home; after a Grow it jump (the arrival mode) it returns to Pods, this pod's place, until another key   // ← Home with the ring on Home's Incubator module
   if (verb !== "confirm") return;
   if (!h.st.bud) {   // empty: Choose a pod
-    const why = emptyBlock(h.st, h.settings);   // never a silent ✓ (dead ends B1): the full panel, the settling plate, or the no-pods plate
-    if (why === "full") { openFullPanel(h); return; }
-    if (why === "settling") { h.say(settlingLines(h).join("\n")); return; }
-    if (why === "noPods") { h.say(h.specs.incubator.strings.noPodsPlate.join("\n")); return; }
-    const i = choosePod(h); if (i === null) return;
+    if (!h.st.tray.length) { h.say(h.specs.incubator.strings.noPodsPlate.join("\n")); return; }   // never a silent ✓ (dead ends B1): the no-pods plate
     openNursery(h, { from: "incubator" }); return;   // Choose a pod: the nursery
   }
   if (S.budReady(h.st, h.settings, h.now())) {
-    if (noPlace(h)) return;   // Open with no place: the full panel (or the settling plate), the way out one ✓ away
     const B = h.st.bud, r = S.openBud(h.st, h.sv, h.settings, h.now()); if (!r.ok) { refused(h, r); return r; }
     startHatch(h, B, r.mibi); return r;
   }
   if (!h.settings.instantGrowDev) { h.say(h.specs.pods.strings.nursery.plateGrowing.replace("{n}", Math.max(1, S.budMinutesLeft(h.st, h.settings, h.now())))); return; }   // no "Open now" (station step 5, walk-4 picture 10: a capsule takes time and nothing else is spent): a growing pod waits its time; the developer panel's own skip (S.skipBud) still ends it
-  if (noPlace(h)) return;   // Open now with no place: the same panel
   const cost = S.instantGrowCost(h.st, h.settings, h.now());
   // first-session scheme item 6: ✓ Open now never spends ❀ in one press: any price asks first, the ring on Wait (a free one, the "free" preset, acts at once)
-  if (cost.s > 0 && S.canPay(h.st, cost.e, cost.d, cost.s) && !S.vivFull(h.st, h.settings)) { openPanel(h, "incubator", "growNow"); if (h.motion ? h.motion() : true) h.play({ kind: "dither", target: "stage", ms: 180, hold: 180 }); return; }   // a large Hatch now asks first: the Hatch now | Wait panel, by the 180 ms stage dither (a cut with reduced motion); short of Essence or with the Vivarium full the refusal plate shows (as Open's words) and the panel does not open
+  if (cost.s > 0 && S.canPay(h.st, cost.e, cost.d, cost.s)) { openPanel(h, "incubator", "growNow"); if (h.motion ? h.motion() : true) h.play({ kind: "dither", target: "stage", ms: 180, hold: 180 }); return; }   // a large Hatch now asks first: the Hatch now | Wait panel, by the 180 ms stage dither (a cut with reduced motion); short of Essence the refusal plate shows (as Open's words) and the panel does not open
   return growNow(h);
 }
 // The hatch both presses play: Open (a ready bud) at once, Hatch now after the leaves have turned. The rule has already made the mibi and emptied the chamber.

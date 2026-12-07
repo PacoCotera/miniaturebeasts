@@ -53,12 +53,12 @@ test("progress is the same with the Companion here or away: it reads the clock a
   assert.deepEqual(N.capsuleOf(st, 0, settings, T0 + 3 * MIN), here);
 });
 
-test("the hatch plays on the capsule that is ready, as today: the working capsule frees and the others keep growing", () => {
+test("the hatch plays on the capsule that is ready, as today: the working capsule holds her and the others keep growing", () => {
   const { st, sv } = homeWith([podOf(0, "pond", 61), podOf(1, "pond", 62)]);
   S.growPod(st, st.tray[0], settings, T0 - 60 * MIN); S.growPod(st, st.tray[0], settings, T0);
   assert.equal(N.capsuleOf(st, 0, settings, T0).state, "ready"); assert.equal(N.capsuleOf(st, 1, settings, T0).state, "growing");
   S.setWorking(st, 0); const r = S.openBud(st, sv, settings, T0); S.setWorking(st, null);
-  assert.equal(r.ok, true); assert.equal(st.caps[0], null); assert.ok(st.caps[1], "the other capsule still grows");
+  assert.equal(r.ok, true); assert.equal(st.caps[0].young, r.mibi.id, "she waits in the capsule that hatched"); assert.ok(st.caps[1], "the other capsule still grows"); assert.equal(N.capsuleOf(st, 0, settings, T0).state, "young");
 });
 
 test("a young waiting in her capsule holds it: nothing else can grow there; three young say so in one line", () => {

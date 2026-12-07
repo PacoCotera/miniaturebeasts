@@ -244,7 +244,7 @@ export function cargoBody() {
 // The bud's wait and the hatch: the bud is the rules', the hatch (the juvenile stepping out) the UI's (UI.inc.hatch). No lamp: Grow paints nothing.
 export function incubatorBody() {
   const body = incubatorBuild({ st: G.st, sv: G.sv, settings: G.settings, frame: SPECS.frame, ui: UI, ...living(), lamp: "" }, SPECS.incubator, SPECS.pods), pn = UI.panel;
-  if (pn && pn.screen === "incubator" && ((body.props.state === "growing" && !UI.inc.grow) || (pn.id === "full" && body.props.state !== "hatch"))) {   // the Hatch now? panel, or the full panel (B2: any state but the hatch) panel is open: its props ride on the Incubator's (an overlay) and its bottom line is built from the focused card
+  if (pn && pn.screen === "incubator" && (body.props.state === "growing" && !UI.inc.grow)) {   // the Hatch now? panel is open: its props ride on the Incubator's (an overlay) and its bottom line is built from the focused card
     const pb = panelBuild({ st: G.st, sv: G.sv, settings: G.settings, ui: UI, jump: G.settings.jump, now: Date.now() }, SPECS.panel, SPECS.frame, SPECS.pods);
     pn.focus = pb.overlay.focus.cur; body.props.overlay = pb.overlay; body.line = pb.line; body.requests = [...body.requests, ...pb.requests];
   } else if (pn && pn.screen === "incubator") UI.panel = null;

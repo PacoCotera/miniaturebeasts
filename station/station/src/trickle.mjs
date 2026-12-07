@@ -4,7 +4,7 @@ import * as S from "./state.mjs";
 // The resident Habitat shows (the Habitat's rule, as the face's screen will keep it): UI.hab.id, else the first resident the Companion does not carry, else the first.
 export function habitatShown(st, sv, habId) {
   const l = st.mibis.filter((m) => !m.released), c = S.carriedIds(st, sv);
-  return l.find((m) => m.id === habId) || l.find((m) => !c.includes(m.id)) || l[0] || null;
+  return S.mibiById(st, habId) || l.find((m) => !c.includes(m.id)) || l[0] || null;
 }
 // Once per frame, before the Idle check: on Habitat and awake, the shown resident is watched for dt (clamped to 250 ms inside). Nothing accumulates on Idle or any other screen. Returns the result, or null.
 // Only one mibi up close in rest or meet (habitat.json rules.watch): the mibi chosen there (never habitatShown's fallback when none is), at home and not carried.
