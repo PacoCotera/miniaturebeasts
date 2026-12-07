@@ -80,11 +80,10 @@ test("crops of signed art (build 2): Tint, Shade and Markings of the Loika have 
 });
 
 test("kind page cards: each signed chip is a placed master; a look with no chip has no card art", async () => {
-  const { kindCardOf } = await import("../src/trait-crops.mjs"), root = path.resolve(here, "../../ui/assets/masters");
+  const { kindCardOf, roundOf } = await import("../src/trait-crops.mjs"), root = path.resolve(here, "../../ui/assets/masters");
   const masters = JSON.parse(readFileSync(path.join(root, "index.json"), "utf8")).masters;
   const prov = JSON.parse(readFileSync(path.join(root, "provenance.json"), "utf8")).masters;
-  const placed = [["S01", "signature-count", ["1", "2", "3", "4", "5"]], ["S01", "leg-length", ["between", "long"]],
-    ["S02", "signature-count", ["4", "5", "6", "7"]], ["S16", "signature-count", ["3", "4", "5"]]];
+  const placed = [["S01", "signature-count", ["1", "2", "3", "4", "5"]], ["S02", "signature-count", ["4", "5", "6", "7"]], ["S16", "signature-count", ["3", "4", "5"]]];
   for (const [kind, trait, looks] of placed) {
     for (const look of looks) {
       const card = kindCardOf(kind, trait, look);
@@ -92,7 +91,9 @@ test("kind page cards: each signed chip is a placed master; a look with no chip 
       assert.match(prov[card.master].signed, /art director/);
     }
   }
-  assert.equal(kindCardOf("S01", "leg-length", "short"), null);
+  const [short, stand, long] = roundOf("S01", "leg-length");
+  assert.equal(short, null);
+  for (const id of [stand, long]) assert.match(prov[id].signed, /art director/);
   assert.equal(kindCardOf("S01", "head", "big"), null);
   assert.equal(kindCardOf("S09", "signature-count", "9"), null);
 });
