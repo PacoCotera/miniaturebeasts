@@ -23,7 +23,7 @@
    "window": {"from": [124, 300], "note": "the room's own painting (1024 x 568, the light of the day), 776 x 236 of it from this source origin, placed 1:1"},
    "places": {"first": [128, 255, 96, 99], "pitch": [96, 0], "n": 8, "note": "the eight places of a room, one picture each (the Vivarium's 96 x 99 stand); a place with nobody is bare"},
    "her": {"ring": {"grow": 8, "colour": "amber", "width": 3}, "tag": {"dy": 4, "role": "small"}, "note": "her picture stands at the place she would take, in a gold ring, her name under it"},
-   "land": {"rect": [336, 168, 352, 160], "role": "label", "note": "the land has no picture: a named empty slot (brackets in `slot`, never a closed dashed box), her picture in it"}
+   "land": {"rect": [336, 168, 352, 160], "role": "label", "labelTop": 4, "note": "the land has no picture: a named empty slot (brackets in `slot`, never a closed dashed box), her picture in it"}
   },
   "rail": {
    "rect": [124, 372, 776, 112],
@@ -73,7 +73,7 @@
   "titlePick": "Who goes to the land for {name}?",
   "sub": "The vivarium is yours to choose. ← leaves her in her capsule",
   "subPick": "The room is full: the one you pick goes to the land",
-  "count": "{n} of {max}",
+  "count": "{count} of {max}",
   "free": "A place is free",
   "full": "Make room",
   "settling": "Settling in",
@@ -90,7 +90,7 @@
   "roomCtx": "{room} room",
   "landCtx": "The land, no limit",
   "pickCtx": "Room for {name}",
-  "short": "Not enough Energy: it costs {p}, you have {e}",
+  "short": "Not enough Energy: it costs {price}, you have {energy}",
   "last": "The last mibi at home stays",
   "settlingNo": "The {room} room is settling in: it takes no one yet",
   "gone": "{name} is not waiting any more",

@@ -69,7 +69,7 @@ static void build_room(void) {
   if (v_plen("overlay.regions.room.her") < 0) return;
   int box[4]; const char *hp = v_pstr("overlay.regions.room.her.picture"); char hb[96]; snprintf(hb, sizeof hb, "%s", hp);
   if (v_pbool("overlay.regions.room.land", 0)) { int l[4]; v_srect(P, "regions.room.land.rect", l); slot_box("land.slot", l);
-    char s[64]; spec_str(P, "strings.landSlot", s, sizeof s); v_region("land.label", LAYER_TYPE); v_say("land.label", s, l[0] + l[2] / 2, l[1] + 12, V_ANCHOR_LINE, v_sstr(P, "regions.room.land.role"), "pane", V_ALIGN_CENTRE);
+    char s[64]; spec_str(P, "strings.landSlot", s, sizeof s); v_region("land.label", LAYER_TYPE); v_say("land.label", s, l[0] + l[2] / 2, l[1] + v_si(P, "regions.room.land.labelTop", 4), V_ANCHOR_LINE, v_sstr(P, "regions.room.land.role"), "pane", V_ALIGN_CENTRE);
     box[0] = l[0] + (l[2] - v_sk(P, "regions.room.places.first", 2)) / 2; box[1] = l[1] + l[3] - v_sk(P, "regions.room.places.first", 3) - 8; box[2] = v_sk(P, "regions.room.places.first", 2); box[3] = v_sk(P, "regions.room.places.first", 3); }
   else place_rect(v_pint("overlay.regions.room.her.slot", 0), box);
   if (has(hb)) stand("her", hb, box);

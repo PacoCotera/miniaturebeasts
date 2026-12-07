@@ -38,16 +38,16 @@ const view = (h) => placerBuild({ st: h.st, settings, mibi: S.mibiById(h.st, h.u
 test("the props validate against placer.props.json in every state and name no rectangle", () => {
   const { st, young } = world(8), h = host(st, young);
   for (const [f, pick] of [["room.0", false], ["room.1", false], ["room.land", false]]) {
-    Object.assign(h.ui.hab.placer, { f, pick }); const v = view(h), bad = validate(v.overlay, schema, schema);
+    Object.assign(h.ui.hab.placer, { ring: f, pick }); const v = view(h), bad = validate(v.overlay, schema, schema);
     assert.deepEqual(bad, [], `${f}: ${bad.slice(0, 3).join("; ")}`); assert.ok(!/"(x|y|w|h|rect|at|size|box|pitch)"\s*:/.test(JSON.stringify(v.overlay)), "props name what, never where");
     assert.deepEqual(v.overlay.focus.targets.map((t) => t.id), ["room.0", "room.1", "room.land"]);
   }
-  Object.assign(h.ui.hab.placer, { f: "res." + S.inRoom(st, 0)[0].id, pick: true, room: 0 }); const v = view(h);
+  Object.assign(h.ui.hab.placer, { ring: "res." + S.inRoom(st, 0)[0].id, pick: true, room: 0 }); const v = view(h);
   assert.deepEqual(validate(v.overlay, schema, schema), []); assert.equal(v.overlay.state, "pick"); assert.equal(v.overlay.focus.targets.length, 8);
 });
 
 test("the ring opens on the shown room with a free place; the room shows her at her place, a full room shows no place for her", () => {
-  const { st, young } = world(3), h = host(st, young); assert.equal(h.ui.hab.placer.f, "room.0");
+  const { st, young } = world(3), h = host(st, young); assert.equal(h.ui.hab.placer.ring, "room.0");
   const v = view(h), room = v.overlay.regions.room; assert.deepEqual([room.places.length, room.her.slot, room.land], [3, 3, false]);
   assert.equal(v.line.ok, "She lives here"); assert.equal(v.line.back, "Not yet");
   const cards = v.overlay.regions.rail.cards; assert.deepEqual([cards[0].count, cards[0].dots, cards[0].line, cards[2].name], ["3 of 8", 3, "A place is free", "Your land"]);
@@ -65,8 +65,8 @@ test("← leaves her in her capsule and writes nothing", () => {
 
 test("✓ on a full room opens the pick; ← is the rail; ✓ on a resident sends it to the land at Tuck away's price and she takes its place", () => {
   const { st, young } = world(8), h = host(st, young), e0 = st.e; press(h, "room.0");
-  assert.equal(h.ui.hab.placer.pick, true); assert.match(h.ui.hab.placer.f, /^res\./); assert.equal(S.inCapsule(st, young), true);
-  press(h, h.ui.hab.placer.f, "back"); assert.deepEqual([h.ui.hab.placer.pick, h.ui.hab.placer.f], [false, "room.0"]);
+  assert.equal(h.ui.hab.placer.pick, true); assert.match(h.ui.hab.placer.ring, /^res\./); assert.equal(S.inCapsule(st, young), true);
+  press(h, h.ui.hab.placer.ring, "back"); assert.deepEqual([h.ui.hab.placer.pick, h.ui.hab.placer.ring], [false, "room.0"]);
   press(h, "room.0"); const victim = S.inRoom(st, 0)[2], victimSlot = victim.slot, price = S.tuckPrice(st, settings, victim); press(h, "res." + victim.id);
   assert.equal(h.ui.hab.placer, null); assert.equal(S.inCapsule(st, young), false); assert.deepEqual([young.room, young.slot], [0, victimSlot], "she takes the place that was freed"); assert.ok(S.inStore(victim), "the resident is on the land");
   assert.equal(st.e, e0 - price); assert.match(h.said.at(-1), /went to the land/);
