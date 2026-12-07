@@ -1,4 +1,4 @@
-// The component balance row of the gate (docs/maintainability.md section 2: "Balance of the layers"), the one of SIG's six measures
+// The component balance row of the gate (docs/maintainability.md the balance of the layers), the one of SIG's six measures
 // the other rows did not hold. Components are the layers of src/ (the folder of a file; files directly in src/ are `main`).
 // SIG's two readings: the number of components (6 to 12 is the model's own range) and how evenly the code is spread (the Gini figure
 // of the layers' code lines; at most 0.71 is the page's 4-star line).
@@ -27,7 +27,7 @@ export function gini_of(sizes) {
   const total = sizes.reduce((sum, size) => sum + size, 0);
   if (total === 0) return 0;
   let differences = 0;
-  for (const a of sizes) for (const b of sizes) differences += Math.abs(a - b);
+  for (const size of sizes) for (const other of sizes) differences += Math.abs(size - other);
   return differences / (2 * sizes.length * total);
 }
 
@@ -58,9 +58,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   }
   if (floor === null) { console.log('no tools/balance-floor.json yet (node tools/check-balance.mjs --write-floor)'); process.exit(1); }
   const problems = rose(held, floor);
-  console.log('balance: ' + held.layers + ' layers (floor ' + floor.layers + '; SIG range 6 to 12), Gini figure ' + held.gini + ' (floor ' + floor.gini
-    + '; 4-star line ' + GINI_LINE + ') -> ' + (problems.length === 0 ? 'ok' : 'FAILED'));
+  const verdict = problems.length === 0 ? 'ok' : 'FAILED';
+  console.log('balance: ' + held.layers + ' layers (floor ' + floor.layers + '; SIG range 6 to 12), Gini figure ' + held.gini
+    + ' (floor ' + floor.gini + '; 4-star line ' + GINI_LINE + ') -> ' + verdict);
   for (const problem of problems) console.log(problem);
-  if (problems.length === 0 && (held.layers < floor.layers || held.gini < floor.gini)) console.log('tighten the floor with --write-floor in the same commit');
+  const lower = held.layers < floor.layers || held.gini < floor.gini;
+  if (problems.length === 0 && lower) console.log('tighten the floor with --write-floor in the same commit');
   process.exit(problems.length === 0 ? 0 : 1);
 }
