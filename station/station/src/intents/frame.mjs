@@ -6,7 +6,7 @@ import { roomTop, ROOM_KEYS } from "../nav.mjs";
 import { leaveCargo } from "./cargo.mjs";
 import { arrive, later, endArrival } from "./arrival.mjs";
 import * as home from "./home.mjs";
-import { researchKey, openInventory, openRoom, growFrom, toRoom } from "./pods.mjs";
+import { researchKey, openInventory, openRoom, toRoom } from "./pods.mjs";
 import { openSpecies, openFamily } from "./library.mjs";
 import { frameOf } from "../genome.mjs";
 import { carryPlan, snapshot, restore, subjectOf, cuesOf, ROOM_MARK } from "../carry.mjs";
@@ -22,7 +22,7 @@ export function roomKey(h, key) {
   const ui = h.ui, was = ui.carry; ui.carry = null; ui.teach = null;
   const plan = key === "home" || was?.key === key ? null : carryPlan(h, key);   // Home never carries; a second tap of the key just carried is the room's top, as today
   if (plan) { const f = startFlight(h, key, plan); return f ? true : carry(h, key, plan); }
-  ui.create = null; ui.cross = null; ui.sit = null; ui.hab.namer = null; ui.panel = null;   // a room key closes the namer and a panel, writing nothing
+  ui.cross = null; ui.sit = null; ui.hab.namer = null; ui.panel = null;   // a room key closes the namer and a panel, writing nothing
   leaveCargo(h);    // a room key on Cargo finishes an opening as a cut, or closes the end, and opens its section
   endArrival(h);    // a room key on the arrival is Later, and then it acts
   if (key === "home") return home.homeKey(h);   // the room (station step 4): from anywhere the room with the ring on one of its own; in the room what the Idle line says waits, the Probe bench when docked, else rest
@@ -31,20 +31,17 @@ export function roomKey(h, key) {
   h.goto(SCREEN_OF[key]);
   return true;
 }
-// A colour key that carries (carry.mjs; keymap option 1): the key's room, opened on what the ring was on. A carry is a peek: Create's unpaid choices stay and the screen it started on is kept for ← (uncarry); nothing is spent.
+// A colour key that carries (carry.mjs; keymap option 1): the key's room, opened on what the ring was on. A carry is a peek: the screen it started on is kept for ← (uncarry); nothing is spent.
 // The room's other drops stay as a room key's (Cross, the sitting, the namer, a panel, Cargo's opening, the arrival).
 function carry(h, key, plan) {
   const ui = h.ui, from = snapshot(h);
   ui.cross = null; ui.sit = null; ui.hab.namer = null; ui.panel = null; leaveCargo(h); endArrival(h);
   const q = plan.pod != null ? S.podById(h.st, plan.pod) : null, sid = plan.species;
-  if (plan.act === "grow") { ui.createFrom = from.pods.view === "room" ? "room" : "inventory"; growFrom(h, q, ui.createFrom); }
-  else if (plan.act === "read") toRoom(h, q);
+  if (plan.act === "read") toRoom(h, q);
   else if (plan.act === "page") openSpecies(h, sid);
   else if (plan.act === "close") { ui.hab.id = plan.mibi; ui.hab.f = "resident"; h.goto("habitat"); }
   else if (plan.act === "pods") { openInventory(h, { from: "home", chips: [sid], first: true }); ui.pods.carryFilter = true; }
   else if (plan.act === "family") openFamily(h, plan.mibi);
-  else if (plan.act === "readChapter") { S.putOnBench(h.st, q); q.seen = 1; openRoom(h, "home"); const i = frameOf(S.speciesOf(q)).chapters.findIndex((c) => c.id === plan.chapter); if (i >= 0) ui.pods.lane = i; }
-  else if (plan.act === "pageChapter") { if (openSpecies(h, sid)) { const L = ui.lib; L.state = "lit"; L.lit = plan.chapter; L.cur = "chapter." + plan.chapter; L.l2[sid] = L.cur; } }
   ui.carry = { key, to: ui.screen, from };
   return true;
 }

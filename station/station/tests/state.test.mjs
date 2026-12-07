@@ -250,25 +250,6 @@ test("developer seeds go through the same rules: a seeded crate arrives at the d
 // --- M2 Grow ---
 const readPod = (crates = [crate(1, [loikaPod(1, 11)])]) => { const w = stocked(crates); w.st.e = 20; w.st.d = 20; w.st.s = 20; for (const p of w.st.tray) S.skipRead(w.st, p, settings); return w; };
 
-test("Create: a read look-trait rolls among three pictures from the pod's own copies; a doing never; a change costs 1 Data", () => {
-  const { st } = readPod(), p = st.tray[0], fr = frameOf("S01");
-  const sh = S.shapeableTraits(p).map((t) => t.id);
-  assert.ok(sh.includes("markings") && sh.includes("crown") && sh.includes("eye-rings") && !sh.includes("drive") && !sh.includes("efficiency"), sh.join());
-  for (const id of sh) { const o = S.rollOptions(p, id), same = fr.chapters.flatMap((c) => c.traits).find((t) => t.id === id).loci.every((l) => p.genome.loci[l][0] === p.genome.loci[l][1]);
-    assert.equal(o.length, same ? 1 : 3, id); assert.equal(o[0].choice, 0); assert.deepEqual(o[0].genome, p.genome); }
-  assert.deepEqual(S.rollOptions(p, "drive"), []);
-  const choices = { "eye-rings": 1 }, g = S.founderGenome(p, choices);
-  assert.deepEqual(g.loci["growth.exterior-eye-size-ratio"], [p.genome.loci["growth.exterior-eye-size-ratio"][0], p.genome.loci["growth.exterior-eye-size-ratio"][0]]);
-  assert.deepEqual(S.growCost(st, choices, settings), { e: 2, s: 0, d: 1 }, "the first founder: 2 Energy and the change");
-  st.firstMibi = false; assert.deepEqual(S.growCost(st, { "eye-rings": 2, crown: 1 }, settings), { e: 2, s: 4, d: 2 });
-  assert.deepEqual(S.clashTraits(p, choices), [], "a shape the frame's pools allow builds");
-  // the clash mechanism: a validator that rejects whenever the crown is shaped marks the crown alone
-  const rejectsCrown = (frame, genome) => (genome.loci["anatomy.crown-presence"].join() === "off,off" ? ["a crown clash"] : []);
-  const g0 = p.genome.loci["anatomy.crown-presence"], offChoice = g0[0] === "off" ? 1 : g0[1] === "off" ? 2 : 0;
-  if (offChoice) { assert.deepEqual(S.clashTraits(p, { crown: offChoice, "eye-rings": 1 }, rejectsCrown), ["crown"]); assert.match(S.growBlock(st, p, { crown: offChoice }, settings, ["crown"]), /won't grow · Crown/); }
-  assert.deepEqual(S.clashTraits(p, { "eye-rings": 1, crown: 0 }, () => ["always"]), ["eye-rings"], "when no single revert fixes it, every changed trait is marked");
-});
-
 test("Grow: validated and paid once; the first bud ever five minutes, then twenty plus one per shaped trait; the pod leaves the rack; Grow paints nothing, so the outbox stays empty", () => {
   const { st } = readPod([crate(1, [loikaPod(1, 11), loikaPod(2, 12)])]);
   const [a, b] = st.tray;
@@ -572,7 +553,7 @@ test("the migration of an older write defaults plays, back-filled once from its 
   const snap = JSON.stringify(st); S.normalize(st); assert.equal(snap, JSON.stringify(st), "idempotent");
 });
 
-test("growBlockKey names what stops Grow in the rules' order (unidentified, busy, full, clash, short) with the icons a short price lacks; growBlock's words are unchanged; shortIcons lists ⚡ ◆ ❀ as shortText does", () => {
+test("growBlockKey names what stops Grow in the rules' order (unidentified, busy, full, short) with the icons a short price lacks; growBlock's words are unchanged; shortIcons lists ⚡ ◆ ❀ as shortText does", () => {
   const st = S.freshSt("w1", 1, 1000); S.normalize(st); st.firstMibi = false; S.seedPodFromGenome(st, podGenome(frameOf("S01"), 3), settings, 1000); const p = st.tray[0];
   assert.deepEqual(S.growBlockKey(st, p, {}, settings), { key: "unidentified", short: null }); assert.equal(S.growBlock(st, p, {}, settings), "identify it first");
   S.skipIdentify(st, p); st.e = 99; st.d = 99; st.s = 99; assert.equal(S.growBlockKey(st, p, {}, settings), null); assert.equal(S.growBlock(st, p, {}, settings), "");
@@ -580,7 +561,6 @@ test("growBlockKey names what stops Grow in the rules' order (unidentified, busy
   const free = { ...settings, economy: "free" }; assert.equal(S.growBlockKey(st, p, {}, free), null, "a free economy is short of nothing");
   st.bud = { kind: "founder" }; st.caps.fill({ kind: "founder" }, 1); assert.deepEqual(S.growBlockKey(st, p, {}, settings), { key: "busy", short: null }, "busy before short"); assert.equal(S.growBlock(st, p, {}, settings), "the incubator is busy"); st.caps.fill(null); st.bud = null;
   for (let i = 0; i < 8; i++) st.mibis.push({ id: 100 + i, room: 0, slot: i, bay: i, released: false }); assert.deepEqual(S.growBlockKey(st, p, {}, settings), { key: "full", short: null }); assert.equal(S.growBlock(st, p, {}, settings), "the Vivarium is full"); st.mibis = [];
-  assert.deepEqual(S.growBlockKey(st, p, {}, settings, ["crown"]), { key: "clash", short: null }); assert.match(S.growBlock(st, p, {}, settings, ["crown"]), /^this shape won't grow · /);
   st.e = 1; st.d = 0; st.s = 9; assert.equal(S.shortIcons(st, 2, 1, 4), "⚡ ◆"); assert.equal(S.shortIcons(st, 1, 0, 9), ""); assert.equal(S.shortIcons(st, 0, 0, 10), "❀");
 });
 

@@ -1,4 +1,4 @@
-// The whole journey, headless: from a fresh world a walk's crate docks, a pod is identified and read, a founder is shaped and grown, a second pod comes, the founder opens and goes out
+// The whole journey, headless: from a fresh world a walk's crate docks, a pod is identified and read, a founder is grown, a second pod comes, the founder opens and goes out
 // with you, and the first dock at which it comes home gives the welcome sitting, begun at once so its wait runs while the second founder grows, two adults are crossed and the child is read;
 // the crate opens when its wait is over. It calls only the rules, never the drawing, and asserts every price against the decided economy (
 //). It runs in CI with the other Station tests.   node --test prototypes/station/tests/
@@ -10,7 +10,7 @@ import * as S from "../src/state.mjs";
 import * as T from "../src/sitting.mjs";
 import * as L from "../src/library.mjs";
 
-const J = playJourney({ seed: 4242 }), { P, a, b, child, podA, choices } = J, st = P.st, steps = P.steps;
+const J = playJourney({ seed: 4242 }), { P, a, b, child, podA } = J, st = P.st, steps = P.steps;
 const by = (re) => steps.filter((x) => re.test(x.name));
 const one = (re) => { const r = by(re); assert.equal(r.length, 1, String(re) + " " + r.length); return r[0]; };
 
@@ -38,10 +38,9 @@ test("read: the first read ever is free, then 1 Data a trait; a read chapter is 
   assert.ok(S.read(st, podA, J.chapters[0], P.settings).again, "a read chapter is free to look at again");
 });
 
-test("shape: a read trait changes to a look the pod carries, +1 Data; the founder is paid 2 Energy and, the first, no Essence; the first bud takes five minutes", () => {
-  assert.equal(Object.keys(choices).length, 1, "one trait was shaped");
-  const g = one(/^grow the first founder/); assert.deepEqual([g.e, g.d, g.s], [-2, -1, 0]);
-  assert.equal(a.shaped.length, 1); assert.equal(a.parents, null); assert.equal(a.read.length, J.chapters.length, "a founder opens fully known");
+test("the first founder is paid 2 Energy and no Essence; the first bud takes five minutes", () => {
+  const g = one(/^grow the first founder/); assert.deepEqual([g.e, g.d, g.s], [-2, 0, 0]);
+  assert.equal(a.shaped.length, 0); assert.equal(a.parents, null); assert.equal(a.read.length, J.chapters.length, "a founder opens fully known");
 });
 
 test("the second founder: 2 Energy and 4 Essence; a bud of twenty minutes; both open into places fully known", () => {

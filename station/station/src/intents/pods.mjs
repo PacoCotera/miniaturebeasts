@@ -6,7 +6,6 @@ import { frameOf } from "../genome.mjs";
 import { listOf, trayOf, findOf, compareKin, podsBuild, verbsOf, takeOf } from "../views/pods-props.mjs";
 import { recommendedLane, sealedShut } from "../views/reading-props.mjs";
 import { fill } from "../views/words.mjs";
-import { openCreate } from "./create.mjs";
 import { subjectOf } from "../page.mjs";
 import * as N from "../nursery.mjs";
 import { openNursery, openPodPage, nurseryIntent, podIntent } from "./nursery.mjs";
@@ -88,11 +87,6 @@ export function intent(h, target, verb) {
   if (p.view === "find") return findIntent(h, target, verb);
   return inventoryIntent(h, target, verb);
 }
-// Grow it from the inventory: refused with its reason, else Create on the pod (Create's ← returns to the inventory it came from).
-export function growFrom(h, q, from) {
-  const p = pods(h), b = S.growBlock(h.st, q, {}, h.settings, []); if (b) return h.say(b);
-  p.lastCard = q.id; h.ui.createFrom = from; return openCreate(h, q);
-}
 // The verb the picker is on: the one the caller set or the player chose, else Read when it is not on offer now.
 const mm = (h) => ({ st: h.st, settings: h.settings, ui: pods(h), now: h.now ? h.now() : 0 });
 export const verbNow = (h) => { const p = pods(h), vs = verbsOf(mm(h), spec(h)); return vs.includes(p.verb) ? p.verb : vs[0] ?? "read"; };
@@ -111,7 +105,6 @@ function inventoryIntent(h, target, verb) {
     if (p.hold) { p.hold = null; return; }   // ← puts the pod held for Compare back: the ring stays on it
     leaveInventory(h); p.ask = null;
     if (p.choosing) { p.choosing = false; p.view = "room"; enterRead(h, S.benchPod(st)); return; }   // ← back to the reading screen with the same pod, nothing changed
-    if (p.from === "create" && h.ui.create) return h.goto("create");
     if (p.from === "incubator") return h.goto("incubator");   // Choose a pod's ← returns to the Incubator
     return h.goto("home");
   }
@@ -128,7 +121,6 @@ function doVerb(h, target) {
   const vb = verbNow(h), t = takeOf(mm(h), spec(h), vb, q), PK = spec(h).strings.inv.picker; p.panelPod = q.id;
   if (!t.can) { if (t.why) h.say(t.why); return; }   // a pod that cannot take the verb: the reason on the plate, nothing done
   if (vb === "read" || vb === "bring") return toRoom(h, q, p.choosing ? "choosing" : "inventory");
-  if (vb === "grow") return growFrom(h, q, p.from === "incubator" ? "incubator" : "inventory");
   if (vb === "freshen") { const r = S.freshen(st, q, h.settings); if (!r.ok) return h.say(r.why); h.play({ kind: "tick", target: "s", ms: 300 }); flash(h, fill(spec(h).strings.inv.freshened, { n: r.cost, turns: S.POD_LIFE })); h.save(); return; }
   if (vb === "compare") {
     if (!p.hold) { p.hold = q.id; return; }   // this pod is held: only its kin stay bright

@@ -1004,29 +1004,14 @@ export function inspectGenome(frame, genome) {
 }
 export const stampCodeOf = (p) => { const fr = frameFor(p); return fr && p.genome ? stampCode(fr, p.genome, p.read || []) : null; };
 
-// --- Create: the founder from one pod ( M2) -------------------------
-// choices: { traitId: 0 | 1 | 2 } — as the pod is, only the first copy, only the second. Only read, shapeable
-// look-traits roll; untouched and unread traits stay as the pod has them.
-export const shapeableTraits = (p) => { const fr = frameFor(p); return fr ? fr.chapters.filter((c) => p.read.includes(c.id)).flatMap((c) => c.traits.filter((t) => t.shapeable && t.nature !== "doing")) : []; };
-export function rollOptions(p, traitId) {
-  const fr = frameFor(p), t = traitOf(fr, traitId); if (!t || t.nature === "doing" || !t.shapeable || !p.read.includes(fr.chapters.find((c) => c.traits.includes(t)).id)) return [];
-  const same = t.loci.every((id) => { const c = p.genome.loci[id]; return c && c[0] === c[1]; });
-  if (same) return [{ choice: 0, genome: p.genome, look: traitState(fr, t, p.genome).shows }];
-  return [0, 1, 2].map((choice) => { const genome = choice ? shapeTrait(fr, p.genome, t.id, choice) : p.genome; return { choice, genome, look: traitState(fr, t, genome).shows }; });
-}
+// --- the founder from one pod ---
+// choices: { traitId: 0 | 1 | 2 } — as the pod is, only the first copy, only the second; untouched traits stay as the pod has them.
 export function founderGenome(p, choices = {}) {
   const fr = frameFor(p); let g = p.genome;
   for (const [id, c] of Object.entries(choices)) if (c && traitOf(fr, id)) g = shapeTrait(fr, g, id, c);
   return g;
 }
 export const changedTraits = (choices = {}) => Object.keys(choices).filter((id) => choices[id]);
-// Traits whose shape won't build: reverting one of them alone makes the body build; when none does, every changed trait.
-export function clashTraits(p, choices = {}, problemsOf = genomeProblems) {
-  const fr = frameFor(p), changed = changedTraits(choices); if (!changed.length) return [];
-  if (!problemsOf(fr, founderGenome(p, choices)).length) return [];
-  const fixers = changed.filter((id) => !problemsOf(fr, founderGenome(p, { ...choices, [id]: 0 })).length);
-  return fixers.length ? fixers : changed;
-}
 export function growCost(st, choices = {}, settings = DEFAULT_SETTINGS) {
   return { e: price(PRICE.growE, settings), s: st.firstMibi ? 0 : price(PRICE.growS, settings), d: price(PRICE.change, settings) * changedTraits(choices).length };
 }
@@ -1110,21 +1095,19 @@ const placeOf = (p) => ({ room: p.room, slot: p.slot, bay: p.room * ROOM + p.slo
 export const fullWords = (st) => ({ msg: "The Vivarium is full", plate: ["The Vivarium is full", "Return a mibi to make room"].concat(canAddRoom(st) ? ["or add a room"] : []) });
 // Minutes a bud takes: the first ever five (the dev rule), else twenty plus one per shaped trait.
 export const budMinutes = (st, nChanged, settings = DEFAULT_SETTINGS) => (st.firstMibi && settings.firstBud ? 5 : 20 + nChanged);
-// What stops Grow, as a key, in the rules' order (unidentified, busy, full, clash, short): null when nothing does, else { key, short } where short is the icons of the materials the price is short of (key "short" only).
-export function growBlockKey(st, p, choices = {}, settings = DEFAULT_SETTINGS, clash = null) {
+// What stops Grow, as a key, in the rules' order (unidentified, busy, full, short): null when nothing does, else { key, short } where short is the icons of the materials the price is short of (key "short" only).
+export function growBlockKey(st, p, choices = {}, settings = DEFAULT_SETTINGS) {
   if (!p || !p.idd) return { key: "unidentified", short: null };
   if (capsuleFree(st) < 0) return { key: "busy", short: null };
   if (vivFull(st, settings)) return { key: "full", short: null };
-  if ((clash ?? clashTraits(p, choices)).length) return { key: "clash", short: null };
   const cost = growCost(st, choices, settings); if (!canPay(st, cost.e, cost.d, cost.s)) return { key: "short", short: shortIcons(st, cost.e, cost.d, cost.s), from: shortFrom(st, cost.e, cost.d, cost.s) };
   return null;
 }
-export function growBlock(st, p, choices = {}, settings = DEFAULT_SETTINGS, clash = null) {
-  const k = growBlockKey(st, p, choices, settings, clash); if (!k) return "";
+export function growBlock(st, p, choices = {}, settings = DEFAULT_SETTINGS) {
+  const k = growBlockKey(st, p, choices, settings); if (!k) return "";
   if (k.key === "unidentified") return "identify it first";
   if (k.key === "busy") return "the incubator is busy";
   if (k.key === "full") return "the Vivarium is full";
-  if (k.key === "clash") { const c = clash ?? clashTraits(p, choices); return "this shape won't grow · " + c.map((id) => traitOf(frameFor(p), id)?.name ?? id).join(", "); }
   const cost = growCost(st, choices, settings); return shortText(st, cost.e, cost.d, cost.s);
 }
 // Grow: one pod becomes one fixed individual; the stamp is pressed; the pod goes into the incubator; the

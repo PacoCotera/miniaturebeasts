@@ -4,8 +4,7 @@
 import * as S from "../state.mjs";
 import { crossBuild } from "../views/cross-props.mjs";
 import { capLine, fill } from "../views/words.mjs";
-import { toIncubator } from "./create.mjs";
-import { noPlace } from "./incubator.mjs";
+import { noPlace, toIncubator } from "./incubator.mjs";
 
 const view = (h) => crossBuild({ st: h.st, sv: h.sv, settings: h.settings, ui: h.ui.cross }, h.specs.cross, h.specs.pods);
 // The screen with no one to cross (the mibi was let go, or the visit is gone): the mibi up close, or the whole.

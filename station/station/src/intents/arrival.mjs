@@ -8,7 +8,7 @@ import { arrivalOf } from "../arrival.mjs";
 export function interrupted(h) {
   const ui = h.ui, d = h.specs.frame.navigation.dock;
   if (ui.panel || (d.namerStays && ui.screen === "habitat" && ui.hab?.namer)) return true;
-  const open = { create: !!ui.create, cross: !!ui.cross, sitting: true };
+  const open = { cross: !!ui.cross, sitting: true };
   return d.stays.some((s) => s !== "home" && s !== "cargo" && s === ui.screen && open[s]);
 }
 

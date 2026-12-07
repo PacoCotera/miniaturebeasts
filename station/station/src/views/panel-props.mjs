@@ -1,10 +1,9 @@
 // The decision panel as an overlay's props (panel.json, frame.json regions.panel; specs/station-decision-panel-spec.md Part 1): the title, the cards and the focus, with the bottom line built from the focused card
 // (the line and the panel never disagree, because both read it). Props name *what*, never *where*: strings, asset ids and picture sizes, flags, the cost as the bottom line's price string, and the focus targets by id; the rectangles
 // are frame.json's. Costs come from the rules (state.mjs), never from the strings. Runs in Node, tested there (tests/panel-props.test.mjs); the shape is panel.props.json.
-//   m: { st, settings, ui: { create, panel: { screen, id, focus } }, jump: "arrival" | "fork" }, spec panel.json, frame frame.json, pods pods.json, create create.json
+//   m: { st, settings, ui: { panel: { screen, id, focus } }, jump: "arrival" | "fork" }, spec panel.json, frame frame.json, pods pods.json
 import * as S from "../state.mjs";
 import { listForm } from "../../../ui/specs/derive.mjs";
-import { createPod, founderPicture } from "./create-props.mjs";
 import { frameOf } from "../genome.mjs";
 import { habitatShown } from "../trickle.mjs";
 import { mibiReq } from "./home-props.mjs";
@@ -18,25 +17,6 @@ import { roomData, roomName, withLight } from "./room-props.mjs";
 // (the Grow this founder? panel and its JUVENILE and FOUNDER pictures are retired with T-20261016-222)   // the juvenile and the founder as the card shows them (T-20261016-70: each stands at least 80 px tall in the 160 slot; the spec's 104 × 112 stood at 43 %)
 
 
-// The Incubate | Keep shaping panel (T-20261016-222; build spec 6a): Create's `confirm` state, drawn by the face's panel overlay in its `incubate` form. The two cards are the two bezels; the left window is the sealed capsule with this founder's pod,
-// the right is Create as it stands (the face's snapshot; nothing to send). The price is the founder's: ⚡ ❀ ◆ from the rules, then the pod itself (16 x 20), which becomes the mibi. Props name what: ids, strings and the price; the places are panel.json's `incubate`.
-export function incubateCards() {
-  return [{ id: "incubate", act: "incubate", room: null, dim: false, loss: false, name: "incubate", cost: "", short: "" }, { id: "keep", act: "keep", room: null, dim: false, loss: false, name: "keep", cost: "", short: "" }];
-}
-export function incubateBuild(m, spec, frame, pods, createSpec) {
-  const { st, settings } = m, cr = m.ui.create, requests = [], req = reqOf(requests), P = spec.incubate, Sg = createSpec.strings.panel, p = createPod(st, cr), species = S.speciesOf(p), signed = "signed (art director, the capsule masters list)";
-  const cost = S.growCost(st, cr.choices, settings), text = S.priceText(cost.e, cost.d, cost.s, 0), [lw, lh] = P.windows.left.slice(2);
-  const room = slot(req, "capsule-room-dusk-474x468", [0, 0, lw, lh], signed);
-  const sz = [296, 459], L = layers(req, sz, ["interior-dusk", "shell-dusk", "seal-ring", "glass-closed"]);
-  const cv = podArea(P.left.podHeight), at = P.left.layers, foot = P.left.foot;
-  const pod = relitPod(req, { species, variant: "pod", light: "dusk", h: P.left.podHeight, area: cv, bg: bgOf({ id: L["interior-dusk"], at }, foot, cv.anchor) });
-  const icon = req({ kind: "podicon", id: `podicon:${species}:16x20`, species, size: P.price.pod.size });
-  const regions = { cards: [{ id: "incubate" }, { id: "keep" }], verbs: { incubate: Sg.incubate, keep: Sg.keep }, price: text === "free" ? "" : text, pod: icon,
-    left: { room, interior: L["interior-dusk"], shell: L["shell-dusk"], seal: L["seal-ring"], glass: L["glass-closed"], layerSize: sz, pod, podSize: cv.size, podAnchor: cv.anchor } };
-  const ui = m.ui.panel, cur = ui.focus === "card.keep" ? "card.keep" : "card.incubate";
-  const line = { ok: cur === "card.keep" ? Sg.keep : Sg.incubate, subject: "", need: "", back: Sg.back };   // the verb of the focused bezel; the price stands in the panel's header, not here
-  return { overlay: { id: "panel", state: "open", form: "incubate", regions, focus: { cur, targets: [{ id: "card.incubate", enabled: true }, { id: "card.keep", enabled: true }] } }, line, requests, cards: incubateCards() };
-}
 // The cards of the Return panels (§1.6): Return it (the gain from the rules, its fact in the text colour, the subject on its place's scene) and Keep (the subject as it is, and what that means). Letting go pays nothing (owner 2026-10-28 20:42, 23:16): the card names what happens (the pod of its line), no gain.
 // Neither card carries a destination mark: the subject stays in the room either way.
 export const WILD = [144, 152], WILD_POD = [88, 112];
@@ -138,7 +118,7 @@ export function artOf(frame, n, requests, wild = false) {
   const pick = (t) => { const id = at(typeof t === "string" ? t : t.id); return id ? req(id, sz(id)) : ""; };
   return { housing: pick(A.housing), veil: pick(A.veil), shadow: pick(A.shadow), chip: pick(A.chip), card: { well: pick(A.card), focused: pick(A.focused), stage: pick(A.stage), glow: pick(A.glow), light: pick(A.light) }, scene: wild ? pick(A.scene) : "" };
 }
-export const cardsOf = (m, spec, frame, requests) => (m.ui.panel.id === "incubate" ? incubateCards() : m.ui.panel.id === "fitUpgrade" ? fitCards(m, spec, frame, requests) : m.ui.panel.id === "addRoom" ? addRoomCards(m, spec, frame, requests) : m.ui.panel.id === "full" ? fullCards(m, spec, frame, requests) : m.ui.panel.id === "growNow" ? growNowCards(m, spec) : m.ui.panel.id === "reset" ? resetCards(spec) : wildCards(m, spec, frame, requests));
+export const cardsOf = (m, spec, frame, requests) => (m.ui.panel.id === "fitUpgrade" ? fitCards(m, spec, frame, requests) : m.ui.panel.id === "addRoom" ? addRoomCards(m, spec, frame, requests) : m.ui.panel.id === "full" ? fullCards(m, spec, frame, requests) : m.ui.panel.id === "growNow" ? growNowCards(m, spec) : m.ui.panel.id === "reset" ? resetCards(spec) : wildCards(m, spec, frame, requests));
 export const titleOf = (m, spec) => {
   const id = m.ui.panel.id, t = spec.strings[id].title;
   if (id === "wildMibi") return fill(t, { name: habitatShown(m.st, m.sv, m.ui.hab.id)?.name ?? "" });
@@ -150,7 +130,6 @@ export const titleOf = (m, spec) => {
 export const initialFocus = (cards) => "card." + (cards.find((c) => !c.dim && !c.loss) ?? cards.at(-1)).id;
 
 export function panelBuild(m, spec, frame, pods) {
-  if (m.ui.panel.id === "incubate") return incubateBuild(m, spec, frame, pods, m.create);
   if (m.ui.panel.id === "growNow") return hatchNowBuild(m, spec, frame, pods);
   const requests = [], cards = cardsOf(m, spec, frame, requests), Sg = spec.strings, ui = m.ui.panel;
   const cur = cards.some((c) => "card." + c.id === ui.focus) ? ui.focus : initialFocus(cards), card = cards.find((c) => "card." + c.id === cur);

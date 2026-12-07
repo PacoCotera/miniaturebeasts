@@ -29,7 +29,7 @@ export const openPodPage = (h, podId, from) => openNursery(h, { from, pod: podId
 export function nurseryIntent(h, target, verb) {
   const p = pods(h), rows = rowsOf(h), caps = N.capsulesOf(h.st, h.settings, h.now()), ring = ringOf(h.st, p, rows), set = (r) => { p.ring = r; p.first = firstFor(r, p.first, visible(h), rows.length); };
   if (verb === "back" && p.only) return backToHolds(h);   // "Show the pods": ← returns to the board, on the same row
-  if (verb === "back") { const to = p.from && p.from !== "pods" ? p.from : "home"; p.view = "nursery"; h.goto(to === "habitat" || to === "create" || to === "incubator" || to === "store" ? "home" : to); return; }   // ← the way the player came
+  if (verb === "back") { const to = p.from && p.from !== "pods" ? p.from : "home"; p.view = "nursery"; h.goto(to === "habitat" || to === "incubator" || to === "store" ? "home" : to); return; }   // ← the way the player came
   if (verb && verb.startsWith("step:")) {
     const d = verb.slice(5);
     if (ring.z === "caps") {

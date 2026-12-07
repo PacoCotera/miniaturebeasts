@@ -32,7 +32,6 @@ import { crossBuild } from "./views/cross-props.mjs";
 import { libraryBuild, speciesBuild, sheetAhead, familyBuild } from "./views/library-props.mjs";
 import { idleBuild } from "./views/idle-props.mjs";
 import { cargoBuild } from "./views/cargo-props.mjs";
-import { createBuild, createPod } from "./views/create-props.mjs";
 import { isPageId, pagePod, PAGE_PREFIX } from "./page.mjs";
 import { incubatorBuild } from "./views/incubator-props.mjs";
 import { sittingBuild } from "./views/sitting-props.mjs";
@@ -84,7 +83,7 @@ export function topFor(screen) {
 export const topValues = () => UI.cargo.shown ?? { e: G.st.e, d: G.st.d, s: G.st.s, turn: G.st.turn };
 // A screen the face has no words for: no action, no subject, the way back from navigation and the default notice.
 export function notBuiltLine(screen) {
-  const nav = SPECS.frame.navigation, place = SCREEN_PLACE[screen] || screen, pod = podById(UI.create?.podId ?? UI.pods.cur), mibi = mibiById(UI.hab.id), bw = nav.screens[place]?.back, back = backWord(nav, place, bw === "{name}" ? mibi?.name ?? "" : bw === "{Species}" ? frameOf(UI.lib.species)?.species.name ?? "" : pod ? S.cap(S.spName(pod)) : "");   // a way back that names the pod ("{pod}") names the pod Create was opened on, one that names the mibi ("{name}") the mibi shown up close, one that names the species ("{Species}") the Library's species; the face reads "Back" when the name does not fit
+  const nav = SPECS.frame.navigation, place = SCREEN_PLACE[screen] || screen, pod = podById(UI.pods.cur), mibi = mibiById(UI.hab.id), bw = nav.screens[place]?.back, back = backWord(nav, place, bw === "{name}" ? mibi?.name ?? "" : bw === "{Species}" ? frameOf(UI.lib.species)?.species.name ?? "" : pod ? S.cap(S.spName(pod)) : "");   // a way back that names the pod ("{pod}") names the pod Create was opened on, one that names the mibi ("{name}") the mibi shown up close, one that names the species ("{Species}") the Library's species; the face reads "Back" when the name does not fit
   return { ok: null, back, subject: "", need: need().text };
 }
 // The place a screen's way back lands on: the parent in the navigation tree, as a screen id (and the state of Pods it opens on).
@@ -171,7 +170,7 @@ export function habitatBody(light = lightNow()) {
   if (pn && pn.screen === "habitat") {   // the Return panel is open: its props ride on habitat's (an overlay) and its bottom line is built from the focused card
     const pb = panelBuild({ st: G.st, sv: G.sv, settings: G.settings, ui: UI, jump: G.settings.jump }, SPECS.panel, SPECS.frame, SPECS.pods);
     pn.focus = pb.overlay.focus.cur; body.props.overlay = pb.overlay; body.line = pb.line; body.requests = [...body.requests, ...pb.requests]; panelHold(pb);
-  } else if (pn && pn.screen !== "create" && pn.screen !== "pods") UI.panel = null;
+  } else if (pn && pn.screen !== "pods") UI.panel = null;
   else if (n && who) { const nb = namerBuild({ st: G.st, mibi: who, ui: n }, SPECS.namer); body.props.overlay = nb.overlay; body.line = nb.line; body.requests = [...body.requests, ...nb.requests]; } else if (n) UI.hab.namer = null;
   return body;
 }
@@ -252,18 +251,6 @@ export function cargoBody() {
   return body;
 }
 
-// ---- Create ----
-// The founder's shaping: Create's state is the UI's (UI.create), the pod and the rules are the rules'. The ring is on the roll when a trait is read, else on nothing.
-export function createBody() {
-  const body = createBuild({ st: G.st, sv: G.sv, settings: G.settings, ui: UI, frame: SPECS.frame }, SPECS.create, SPECS.pods), pn = UI.panel;
-  if (pn && pn.screen === "create" && !UI.create?.grown) {   // the decision panel is open: its props ride on Create's (an overlay) and its bottom line is built from the focused card
-    const pb = panelBuild({ st: G.st, settings: G.settings, ui: UI, jump: G.settings.jump, create: SPECS.create }, SPECS.panel, SPECS.frame, SPECS.pods);
-    pn.focus = pb.overlay.focus.cur; body.props.overlay = pb.overlay; body.line = pb.line; body.requests = [...body.requests, ...pb.requests];
-    if (pn.id === "incubate") body.props.focus = { cur: "", targets: [] };   // Create under the Incubate panel is a snapshot with no ring (build spec 6a.2): the panel's own focus is the overlay's
-  } else if (pn) UI.panel = null;
-  return body;
-}
-
 // ---- Incubator ----
 // The bud's wait and the hatch: the bud is the rules', the hatch (the juvenile stepping out) the UI's (UI.inc.hatch). No lamp: Grow paints nothing.
 export function incubatorBody() {
@@ -297,7 +284,7 @@ export function enterSitting(h, m, { state = "pose", from = "habitat" } = {}) {
 // The carry's flight picture (frame.json cues.flight): what the ring is on, small enough to go 1:1 to the key's cue (the face never scales a picture): a pod's list picture, a mibi's house picture. { id, requests } or null.
 function flightRequest(sub) {
   const C = SPECS.frame.regions.cues.flight ?? {}, requests = [], req = reqOf(requests); let id = "";
-  if (sub?.kind === "pod" || sub?.kind === "chapter") id = podPic(req, G.st, sub.pod, SPECS.pods.classes.pod[C.pod ?? "list"]);
+  if (sub?.kind === "pod") id = podPic(req, G.st, sub.pod, SPECS.pods.classes.pod[C.pod ?? "list"]);
   else if (sub?.kind === "mibi") id = mibiReq(req, G.st, sub.mibi, C.mibi ?? [48, 50], G.settings, lightNow(), "vivariumHouse");
   return id ? { id, requests } : null;
 }
@@ -311,7 +298,6 @@ const answerPart = (line) => (UI.answer ? { answer: answerOf({ st: G.st, sv: G.s
 export function screenProps(plate) {
   holdNow = null;
   if (UI.screen === "home" && !UI.idle) goScreen("home");   // Home as doors is gone (station step 4): a screen that is still Home (a fresh start, a saved one) when the Station wakes is the room
-  if (UI.screen === "create" && !(UI.create && createPod(G.st, UI.create))) goScreen("pods");   // Create with no pod to shape: Pods
   if (UI.screen === "habitat" && !S.housed(G.st).length) goScreen("vivarium");   // one mibi up close always shows one mibi: with none housed the whole shows its empty state
   const screen = UI.screen, light = lightNow();   // the light is read once per sync: the props and the pictures dropped after them agree on it
   if (shownLight !== light) { if (shownLight) { dropLight(shownLight); for (const id of roomPictureIds(shownRoomNow(), shownLight)) if (STEP_ID.test(id)) dropAsset(id); } shownLight = light; }   // a step's room pictures are derived: the last step's are dropped (the paintings stay)   // one light's graded residents in the manifest (fix 7): re-derived from the cached master if a light returns
@@ -331,15 +317,14 @@ export function screenProps(plate) {
   if (screen === "sitting" && !UI.sit) { goScreen("habitat"); return screenProps(plate); }   // no visit to show: one mibi up close
   const crs = screen === "cross" ? crossBody() : null; if (screen === "cross" && !crs) { goScreen(S.mibiById(G.st, UI.hab.id) ? "habitat" : "vivarium"); return screenProps(plate); }   // no visit to show (or the mibi is gone): one mibi up close
   const sat = screen === "sitting" ? sittingBody(light) : null; if (screen === "sitting" && !sat) { UI.sit = null; goScreen("habitat"); return screenProps(plate); }
-  const body = screen === "sitting" ? sat : screen === "home" ? homeBody(light) : screen === "cargo" ? cargoBody() : screen === "create" ? createBody() : screen === "incubator" ? incubatorBody() : screen === "vivarium" ? vivariumBody(light) : screen === "habitat" ? habitatBody(light) : screen === "library" ? libraryBody() : screen === "library.species" ? speciesBody() : screen === "library.family" ? fam : screen === "bench" ? benchBody() : screen === "settings" ? settingsBody() : screen === "cross" ? crs : podsBody(), reqs = [...body.requests, ...iconRequests()];
+  const body = screen === "sitting" ? sat : screen === "home" ? homeBody(light) : screen === "cargo" ? cargoBody() : screen === "incubator" ? incubatorBody() : screen === "vivarium" ? vivariumBody(light) : screen === "habitat" ? habitatBody(light) : screen === "library" ? libraryBody() : screen === "library.species" ? speciesBody() : screen === "library.family" ? fam : screen === "bench" ? benchBody() : screen === "settings" ? settingsBody() : screen === "cross" ? crs : podsBody(), reqs = [...body.requests, ...iconRequests()];
   const fl = UI.flight ? flightRequest(UI.flight.sub) : null; if (fl) reqs.push(...fl.requests);   // the carry's flight picture goes to the face with this screen's
-  registerPictures(reqs, { podById: (id) => (isPageId(id) ? pagePod(G.st, +id.slice(PAGE_PREFIX.length)) : screen === "create" && id === UI.create.podId ? createPod(G.st, UI.create) : podById(id)), frameOf, mibiGenome: (id) => mibiById(id)?.genome, budGenome: () => G.st.bud?.genome, founderGenome: S.founderGenome });
+  registerPictures(reqs, { podById: (id) => (isPageId(id) ? pagePod(G.st, +id.slice(PAGE_PREFIX.length)) : podById(id)), frameOf, mibiGenome: (id) => mibiById(id)?.genome, budGenome: () => G.st.bud?.genome, founderGenome: S.founderGenome });
   const ids = new Set(reqs.map((r) => r.id)); walk(body.props, ids); const dropped = [...droppedPictures()];   // the pictures a newer one superseded (P4): the host drops them on the face before it sends the props' pictures
   const homeCaps = Object.values(SPECS.home.regions.cap?.marks ?? {}); if (screen !== "home" && homeCapsUp) { dropped.push(...homeCaps); homeCapsUp = false; }   // Home's 22 px caps leave the face with Home: they stayed in the picture table on every later screen (the Library's l3 states count them in layer-check's 200)
   if (screen === "vivarium" && UI.viv.prev) for (const id of [UI.viv.prev.base, ...UI.viv.prev.tiles]) if (id) ids.add(id);   // the room the swap's dither starts from stays on the face until the event ends
   if (screen === "habitat" && UI.hab.prevRoom) ids.add(UI.hab.prevRoom);   // the near painting a move's dither starts from stays on the face until the event ends
   if (screen === "habitat" && UI.hab.prev) ids.add(UI.hab.prev);   // the mibi the swap's dither starts from stays on the face until the event ends
-  if (screen === "create" && UI.create.prev) ids.add(UI.create.prev);   // the founder the roll's dither starts from stays on the face until the event ends
   if (screen === "sitting") for (const id of [UI.sit.prev.glass, UI.sit.prev.resident]) if (id) ids.add(id);   // the pictures the window's dithers start from stay on the face until their events end
   if (screen === "home") { homeCapsUp = true; for (const id of Object.values(SPECS.home.regions.cap?.marks ?? {})) if (assetEntry(id)) ids.add(id); if (!UI.noTeach && !G.st.taught?.call && (G.st.turn | 0) < (SPECS.frame.regions.cues.callUntilTurn ?? 8)) { const cc = SPECS.frame.regions.marks.roomCue?.call; if (cc && assetEntry(cc)) ids.add(cc); } }   // Home's panels wear their 22 px key caps (home.json regions.cap): loaded with Home only
   if (screen === "pods" && body.props.state === "page") return { msg: { screen, ...body.props, frame: withHold({ plate: pl, ...answerPart({}) }) }, ids: [...ids], light, lit: litOf(reqs), owed: owedOf(reqs), dropped };   // her page is the whole window (pods.json regions.page): no top bar and no bottom line, as Home's are its own

@@ -17,7 +17,7 @@ import { enterIdle, idleTick } from "../src/intents/frame.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), fdir = path.resolve(here, "../../species/frames/language"), specs = path.resolve(here, "../../ui/specs/station");
 setFrames(readdirSync(fdir).filter((f) => f.startsWith("species-")).map((f) => JSON.parse(readFileSync(path.join(fdir, f), "utf8"))));
-for (const k of ["frame", "pods", "home", "cargo", "create", "vivarium", "habitat", "namer", "panel"]) SPECS[k] = JSON.parse(readFileSync(path.join(specs, k + ".json"), "utf8"));
+for (const k of ["frame", "pods", "home", "cargo", "vivarium", "habitat", "namer", "panel"]) SPECS[k] = JSON.parse(readFileSync(path.join(specs, k + ".json"), "utf8"));
 const rig = ({ motion = true, onDock } = {}) => {
   G.st = S.freshSt("w1", 1, 1000); S.normalize(G.st); G.sv = { v: 8, seed: 7, wid: "w1", turn: 0, bay: [], mibis: [], carried: [], tier: 1, shield: 3, st: G.st }; UI.screen = "vivarium"; UI.viv.view = "room"; UI.viv.f = null; UI.idle = false; UI.resting = false; UI.home.f = "room";
   const sent = []; let t = 0; const h = createHost({ send: (m) => sent.push(m), nowMs: () => t, light: () => "day", motion: () => motion, ...(onDock ? { onDock } : {}) }); h.save = () => {};
@@ -98,29 +98,6 @@ test("the Dock key from Idle with crates aboard crosses them and shows the Bay o
   INTENTS.frame.dock(h, true); assert.equal(UI.screen, "cargo"); assert.equal(UI.cargo.arrival.from, "vivarium"); assert.equal(S.bayCrates(G.st).length, 1, "the crate crossed");
   assert.deepEqual(sent.filter((m) => m.kind === "arrival"), [], "no show"); assert.equal(h.holding(), false, "nothing holds a key");
   onFaceMessage(h, { t: "intent", seq: 1, screen: "cargo", target: "room", verb: "back" }); assert.deepEqual([UI.screen, UI.cargo.state], ["vivarium", "bay"], "← from the Bay is Home");
-});
-
-test("Create's Incubate on the host: ✓ opens the Incubate | Keep shaping panel with the 180 ms stage dither held (a cut with reduced motion); ✓ Incubate after it plays the grow event (holds 1080 ms), the jump to the Incubator is the timer's at 900 ms and plays the incubate moment, a room key pressed in the hold is kept and acts at 1080; with reduced motion the jump is on ✓'s frame and nothing is held", () => {
-  const settings = { ...S.DEFAULT_SETTINGS, economy: "decided", rooms: 2 }, mk = (motion) => {
-    const r = rig({ motion }); G.st.e = 99; G.st.d = 99; G.st.s = 99; G.st.firstMibi = false; S.seedPodFromGenome(G.st, podGenome(frameOf("S01"), 3), settings, 1000); const p = G.st.tray[0]; S.skipIdentify(G.st, p);
-    UI.screen = "create"; UI.create = { podId: p.id, choices: {}, f: 0, clash: [], grown: null }; return r;
-  };
-  { const { h, sent, at } = mk(true); at(0); INTENTS.create.intent(h, "roll", "confirm"); assert.deepEqual([UI.panel.screen, UI.panel.id, UI.panel.focus], ["create", "incubate", "card.incubate"], "✓ opens the panel");
-    assert.deepEqual(sent.filter((m) => m.t === "event").map((m) => [m.kind, m.target, m.ms, m.hold]), [["dither", "stage", 180, 180]], "the dither in, input held"); assert.equal(h.holding(), true);
-    at(100); onFaceMessage(h, { t: "intent", seq: 1, screen: "panel", target: "card.incubate", verb: "confirm" }); assert.equal(G.st.bud, null, "✓ Incubate is not taken until the dither in has ended (a double press never passes through the panel)"); assert.ok(UI.panel);
-    at(180); assert.equal(h.holding(), false); onFaceMessage(h, { t: "intent", seq: 2, screen: "panel", target: "card.incubate", verb: "confirm" }); assert.equal(UI.panel, null, "the panel goes as a cut");
-    assert.ok(G.st.bud, "the rule paid and the bud started");
-    assert.deepEqual(sent.filter((m) => m.t === "event" && m.kind !== "dither").map((m) => [m.kind, m.target, m.ms, m.hold]), [["grow", "pod", 900, 1080]]); assert.equal(h.holding(), true);
-    onFaceMessage(h, { t: "intent", seq: 3, screen: "create", target: "roll", verb: "room:research" }); assert.equal(h.pendingRoom, "research", "the room key waits");
-    at(180 + 500); assert.deepEqual([UI.screen, h.holding()], ["create", true]); at(180 + 899); assert.equal(UI.screen, "create");
-    at(180 + 900); assert.deepEqual([UI.screen, UI.create, h.holding()], ["incubator", null, true], "the jump at 900 ms, input still held"); assert.deepEqual(sent.findLast((m) => m.kind === "incubate").hold, 1380, "the incubate moment is played on arrival");
-    at(180 + 1080); assert.deepEqual([UI.screen, h.holding()], ["incubator", true], "the grow event's hold is over but the incubate moment holds on (1380 ms from the arrival)"); at(180 + 900 + 1379); assert.equal(UI.screen, "incubator"); at(180 + 900 + 1380); assert.deepEqual([UI.screen, h.pendingRoom], ["pods", null], "the kept room key acts when the last hold ends"); }
-  { const { h, sent, at } = mk(true); at(0); INTENTS.create.intent(h, "roll", "confirm"); at(180); onFaceMessage(h, { t: "intent", seq: 1, screen: "panel", target: "card.keep", verb: "confirm" });
-    assert.equal(UI.panel, null); assert.equal(G.st.bud, null, "Keep shaping spends nothing"); assert.deepEqual(sent.findLast((m) => m.t === "event"), { t: "event", kind: "dither", target: "stage", ms: 180, hold: 180, from: 16, to: 0 }.hold ? sent.findLast((m) => m.t === "event") : null, "the dither back"); assert.equal(h.holding(), true);
-    at(360); INTENTS.create.intent(h, "roll", "confirm"); assert.ok(UI.panel, "and it opens again"); onFaceMessage(h, { t: "intent", seq: 2, screen: "panel", target: "card.incubate", verb: "back" }); }
-  { const { h, sent, at } = mk(false); at(0); INTENTS.create.intent(h, "roll", "confirm"); assert.ok(UI.panel); assert.equal(h.holding(), false, "a cut: nothing is held"); assert.equal(sent.filter((m) => m.t === "event").length, 0);
-    onFaceMessage(h, { t: "intent", seq: 1, screen: "panel", target: "card.incubate", verb: "confirm" }); assert.deepEqual([UI.screen, h.holding(), sent.filter((m) => m.kind === "grow").length], ["incubator", false, 0], "a cut: the jump is on the frame of ✓, nothing is sent or held"); }
-  { const { h, at } = mk(true); G.st.e = 0; G.st.d = 0; G.st.s = 0; at(0); INTENTS.create.intent(h, "roll", "confirm"); assert.equal(UI.panel, null, "short of a material: refused as before, the panel does not open"); }
 });
 
 // ---- the meet and the namer on the host (habitat.json events.meet, namer.json): the meet persists until the first press, the first ✓ in it opens the namer with the ring on Done, the namer is the only graph while it is open,
@@ -205,7 +182,7 @@ const cargoRig = () => {
   onFaceMessage(r.h, { t: "intent", seq: 1, screen: "cargo", target: "room", verb: "confirm" }); return r;
 };
 const cargoEnd = () => ({ state: UI.cargo.state, shown: UI.cargo.shown, e: G.st.e, d: G.st.d, s: G.st.s, turn: G.st.turn, accepted: [...G.st.accepted], screen: UI.screen });
-test("no other hold takes ✓ Skip: a seal's hold, growNow's or Create's grow ignores it and keeps holding", () => {
+test("no other hold takes ✓ Skip: a seal's hold or growNow's ignores it and keeps holding", () => {
   const { h, at } = rig(); at(0); h.play({ kind: "seal", target: "p", ms: 2000, hold: 2000 }); assert.equal(UI.skip, null);
   onFaceMessage(h, skipOf("pods", "p")); assert.equal(h.holding(), true, "the seal's hold stands"); at(2000); assert.equal(h.holding(), false);
   h.play({ kind: "growNow", target: "room", ms: 400, hold: 400 }); h.play({ kind: "arrival", target: "crate", ms: 300, hold: 320, skip: true }); onFaceMessage(h, skipOf("cargo", "crate"));

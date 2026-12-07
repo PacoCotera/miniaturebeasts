@@ -19,7 +19,6 @@ import { pageSize, pageOrigin } from "../../ui/specs/derive.mjs";
 import { decodePNG } from "../../ui/png.mjs";
 import { departures } from "../../face/tools/home-regions.mjs";
 import { departures as idleDepartures } from "../../face/tools/idle-regions.mjs";
-import { departures as createDepartures } from "../../face/tools/create-regions.mjs";
 import { departures as incubatorDepartures } from "../../face/tools/incubator-regions.mjs";
 import { departures as vivariumDepartures } from "../../face/tools/vivarium-regions.mjs";
 import { departures as habitatDepartures } from "../../face/tools/habitat-regions.mjs";
@@ -33,7 +32,7 @@ const file = process.argv[2] || process.env.STATION_CHECKS || path.join(tmpdir()
 if (!existsSync(file)) { console.error("no journey record at " + file); process.exit(2); }
 const cargoSpec = JSON.parse(readFileSync(path.join(ui, "specs/station/cargo.json"), "utf8")), incubatorSpec = JSON.parse(readFileSync(path.join(ui, "specs/station/incubator.json"), "utf8")), vivariumSpec = JSON.parse(readFileSync(path.join(ui, "specs/station/vivarium.json"), "utf8"));
 const benchSpec = JSON.parse(readFileSync(path.join(ui, "specs/station/bench.json"), "utf8")), librarySpec = JSON.parse(readFileSync(path.join(ui, "specs/station/library.json"), "utf8")), habitatSpec = JSON.parse(readFileSync(path.join(ui, "specs/station/habitat.json"), "utf8")), namerSpec = JSON.parse(readFileSync(path.join(ui, "specs/station/namer.json"), "utf8"));
-const rec = JSON.parse(readFileSync(file, "utf8")), home = JSON.parse(readFileSync(path.join(ui, "specs/station/home.json"), "utf8")), pods = JSON.parse(readFileSync(path.join(ui, "specs/station/pods.json"), "utf8")), createSpec = JSON.parse(readFileSync(path.join(ui, "specs/station/create.json"), "utf8")), frame = JSON.parse(readFileSync(path.join(ui, "specs/station/frame.json"), "utf8"));
+const rec = JSON.parse(readFileSync(file, "utf8")), home = JSON.parse(readFileSync(path.join(ui, "specs/station/home.json"), "utf8")), pods = JSON.parse(readFileSync(path.join(ui, "specs/station/pods.json"), "utf8")), frame = JSON.parse(readFileSync(path.join(ui, "specs/station/frame.json"), "utf8"));
 const palette = Object.fromEntries(JSON.parse(readFileSync(path.join(ui, "palettes/station.json"), "utf8")).colours);
 const rgbOf = (name) => { const h = palette[name]; return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); };
 const fails = [], fail = (m) => { fails.push(m); console.error("FAIL " + m); };
@@ -83,13 +82,6 @@ for (const s of rec.shots) {
     must(got("painted", "bar").length === 1 && eq(got("painted", "bar")[0].rect, home.regions.bar.rect) && got("chrome", "bar").every((r) => !eq(r.rect, home.regions.bar.rect)), "Home draws the shared bar's picture once, 1:1, and no full-width code panel beside it: " + JSON.stringify([got("painted", "bar").map((r) => r.rect), got("chrome", "bar").map((r) => r.rect)]));
     must(!got("painted", "line").length && !got("chrome", "line").length && !got("painted", "top").length, "Home has no bottom line and no frame top bar");
     must(["vivarium", "library", "console", "pods", "incubator", "companion", "bay"].every((id) => got("chrome", id).length === 1), "Home draws its two bezels, its console and its four stations once each");
-  } else if (c.screen === "create" && c.props?.state !== "notBuilt") {   // Create: every region of the face's log against create.json (face/tools/create-regions.mjs): zero departures; the roll, the founder and the stamp label are drawn
-    const d = keep(createDepartures(lg, createSpec, frame, c.props.state)); for (const m of d) must(false, m); regionsChecked += lg.regions.length;
-    if (got("chrome", "panelGround").length) {   // the Incubate | Keep shaping panel: Create is a snapshot picture under it, so its words are not drawn; the panel's verbs, price and rows (two bezels, two windows, the snapshot) are
-      const verbs = (lg.type ?? []).filter((t) => t.region === "panelHeader").map((t) => t.text).sort().join("|"), price = (lg.type ?? []).some((t) => t.region === "panelPrice");
-      must(verbs === "Incubate|Keep shaping" && price && ["panelBezel.0", "panelBezel.1", "panelWindow.0", "panelWindow.1"].every((id) => got("chrome", id).length >= 1) && got("painted", "panelSnapshot").length >= 1 && got("painted", "stamp.plate").length === 0, "the Incubate panel draws its verbs, its price, its two bezels and windows and the snapshot: " + JSON.stringify([verbs, price]));
-    } else
-    must(got("painted", "stamp.plate").length === 1 && got("art", "founder").length + got("painted", "founder").length >= 1 && got("chrome", "roll").length >= 1, "Create draws the roll, the founder and the stamp label");
   } else if (c.screen === "incubator" && c.props?.state !== "notBuilt") {   // the Incubator: every region of the face's log against incubator.json (face/tools/incubator-regions.mjs): zero departures
     const d = keep(incubatorDepartures(lg, incubatorSpec, frame, c.props.state)); for (const m of d) must(false, m); regionsChecked += lg.regions.length;
   } else if (c.screen === "cargo" && c.props && ["arrival", "bay", "opening", "end"].includes(c.props.state)) {   // the Bay and the dock arrival: every region of the face's log against cargo.json (face/tools/cargo-regions.mjs): zero departures
@@ -183,7 +175,7 @@ console.log("== ink against the frame spec");
   if (!rec.shots.some((x) => x.png)) fail("no screenshot point records the frame's pixels"); }
 // ---- 6. clearance: the spacing rules for text, from the face's node log (report mode until a screen is enforced)
 console.log("== clearance of text (ui/specs/clearance.mjs), report mode unless frame.json type.clearance.enforced lists the screen");
-{ const SPEC_OF = { home, pods, create: createSpec, incubator: incubatorSpec, cargo: cargoSpec, vivarium: vivariumSpec, bench: benchSpec, library: librarySpec, habitat: habitatSpec, sitting: JSON.parse(readFileSync(path.join(ui, "specs/station/sitting.json"), "utf8")) };
+{ const SPEC_OF = { home, pods, incubator: incubatorSpec, cargo: cargoSpec, vivarium: vivariumSpec, bench: benchSpec, library: librarySpec, habitat: habitatSpec, sitting: JSON.parse(readFileSync(path.join(ui, "specs/station/sitting.json"), "utf8")) };
   const per = {}, results = [], frameN = { points: 0, departures: 0 };   // the frame's own text over every point
   for (const s of rec.shots) {
     const c = s.check, lg = c.log; if (!lg?.nodes) { fail(`${s.name}: the face's log has no nodes (the clearance checks read them)`); continue; }

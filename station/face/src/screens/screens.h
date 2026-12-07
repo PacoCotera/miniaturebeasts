@@ -115,10 +115,6 @@ void build_places(const char *spec, const char *cur, int box[4]);   /* the whole
 /* Cargo (screens/cargo.c): its words by the state the props name, and its keys */
 void cargo_words(void);
 void cargo_key(int code);
-/* Create (screens/create.c): its words by the state the props name, its keys and its targets as the words drew them */
-void create_words(void);
-void create_key(int code);
-int create_focus(focus_target_t *out, int cap);
 
 /* The Incubator (screens/incubator.c): its words by the state the props name, and its keys (one subject: the room, no ring, no pad) */
 void incubator_words(void);
