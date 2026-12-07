@@ -8,6 +8,7 @@ import { wipe_start, ripple_start, wipe_level, ripple_top } from './ui/wipe.mjs'
 import { wipe_draw, ripple_draw } from './render/wipe.mjs';
 import { cover_clear } from './render/end.mjs';
 import { screen_up, SCREEN_FIELD, SCREEN_MENU } from './main-screen.mjs';
+import { boxes_up } from './main-boxes.mjs';
 
 let cover = null;            // the picture over the screens' words, which the menu's box is painted on too
 let shown = 0;               // 1 while a sweep is on the cover
@@ -43,11 +44,11 @@ export function wipe_paint(now) {
   const level = wipe_level(now);
   const top = ripple_top(now);
   if (level === 0 && top < 0) {
-    if (shown === 1 && screen_up() !== SCREEN_MENU) screen_cover(0);
+    if (shown === 1 && boxes_up(screen_up()) === 0) screen_cover(0);
     shown = 0;
     return;
   }
-  if (screen_up() !== SCREEN_MENU) cover_clear(cover.pixels());   // the menu's box is on the cover already
+  if (boxes_up(screen_up()) === 0) cover_clear(cover.pixels());   // a box is on the cover already
   if (level > 0) wipe_draw(cover.pixels(), level);
   if (top >= 0) ripple_draw(cover.pixels(), top);
   screen_cover(1);
