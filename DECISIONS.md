@@ -621,7 +621,7 @@ OWNER 2026-12-04 12:4x (internal issue 202): "cannot reach a sleeping mibi to pi
 
 ## The Station's code moves into this repository as `station/` (2026-12-07, rewrite-station-move-1)
 
-OWNER 2026-12-06 12:1x: "also move the code to the proper repository in miniature-beasts, and archive the old codebase. any errors or improvements must be done over this new rebased rewrite." OWNER 2026-11-21 15:1x on the Station's eleven steps: "ok". The decision is boards/reports/rewrite-station-home-1.md.
+OWNER 2026-12-06 12:1x: "also move the code to the proper repository in miniature-beasts, and archive the old codebase. any errors or improvements must be done over this new rebased rewrite." OWNER 2026-11-21 15:1x on the Station's eleven steps: "ok".
 
 1. **The tree is the one /play served, as it served it.** `station/` holds the Station's folders from the tag `js-final`, with the crate-label patch applied, the stored keys spelled `mbrw-` and the Caddy path as it was staged. The staged trees before and after the move are equal file by file, so a save made before opens after. The patch file, the rename step and the scan are gone; `tools/stage-station.sh` copies the folder.
 2. **The face's source came with it** (`station/face`, the C screens on LVGL); it builds against `vendor/lvgl`, which equals the tag's copy. The rebuilt `face.wasm`, `face.mjs` and `metrics.json` equal the committed ones byte for byte. A stamp of the source sits beside them and the gate compares it.
