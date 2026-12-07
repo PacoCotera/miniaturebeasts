@@ -10,7 +10,9 @@ import { port_of } from './blit.mjs';
 import { game_new, game_set_pos, game_set_facing, game_emit, game_events_clear } from '../state/game.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
-import { EV_MOVED, EV_REFUSED, EV_CALLED, EV_TOOK, EV_TOOK_POD, EV_TOOK_LEFT, EV_FED, EV_TOOK_HER, EV_PLATE_LOST } from '../data/codes.mjs';
+import { EV_MOVED, EV_REFUSED, EV_CALLED, EV_TOOK, EV_TOOK_POD, EV_TOOK_LEFT, EV_FED, EV_TOOK_HER, EV_PLATE_LOST,
+  EV_HEARD } from '../data/codes.mjs';
+import { RING_HEARD_MS } from '../data/ring.mjs';
 import { MAT_S, MAT_D } from '../data/hold.mjs';
 import { PLATE_BLINK_MS } from '../data/strike.mjs';
 import { DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
@@ -264,4 +266,22 @@ test('the band\'s flashes are kept in order for 300 ms each, the oldest dropped 
   assert.equal(fx.mapflash_n, 0);
   for (let i = 0; i < FX_MAPFLASH_MAX + 2; i++) fx_mapflash(fx, i, 5000);
   assert.equal(fx.mapflash_n, FX_MAPFLASH_MAX);
+});
+
+test('a wild one that hears him turns the carry ring to its heard picture for a beat, with or without motion; not one elsewhere', () => {
+  const lv = field(20, 20);
+  const g = game_new();
+  game_cr_clear(g);
+  game_cr_add(g, cr_spec({ id: 7, x: 4, y: 4 }));
+  const fx = fx_new();
+  press(g, lv, fx, 100, 1, (gg) => game_emit(gg, EV_HEARD, 99, 0));
+  assert.equal(fx.ring_heard_at, -1, 'no Loika 99 here');
+  press(g, lv, fx, 200, 0, (gg) => game_emit(gg, EV_HEARD, 7, 0));
+  assert.equal(fx.ring_heard_at, 200, 'it is news, not motion');
+  assert.equal(fx_live(fx, 200), 1);
+  fx_expire(fx, 200 + RING_HEARD_MS - 1);
+  assert.equal(fx.ring_heard_at, 200);
+  fx_expire(fx, 200 + RING_HEARD_MS);
+  assert.equal(fx.ring_heard_at, -1);
+  assert.equal(fx_live(fx, 200 + RING_HEARD_MS), 0);
 });

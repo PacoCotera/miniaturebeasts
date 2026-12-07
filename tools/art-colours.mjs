@@ -4,10 +4,13 @@
 //   nearest  a colour in the palette is its number, any other the palette's nearest colour (the stones, the props, the painted marks)
 //   own      the picture's own colours, each a number in the order it first shows; the entry that follows the picture is that colour
 //            list, 4 bytes a colour as 0xAARRGGBB, a clear pixel the colour 0 (the top bar's pieces, the wind marks, the faces, the cards)
+//   sparse   not a picture: the lit pixels alone, each its place and its colour's number, as `exact` (the carry ring's frames)
 //   strength not colours: a shadow's pixels are the rank of their alpha, 1 the strongest, 2 the next, 0 clear
 //   share    not colours: a puff's pixels are their alpha in sixteenths (the weather's six puffs)
 // A palette is the list of 256 colours of baked/walk-art.json as 0xRRGGBB; its `clear` is the number a clear pixel takes: 0 for the
 // stones' palette, whose number 0 is no colour, 256 for the look and the effects, whose number 0 is the void colour of their outlines.
+import { RING_PLACE_STEP } from '../src/data/ring.mjs';
+
 const CLEAR_BELOW = 128;   // an alpha under this is no pixel: it is the palette's `clear`
 const STRENGTHS = 2;
 const SHARES = 16;
@@ -110,7 +113,18 @@ function numbers_share({ width, height, data }) {
   return Array.from({ length: width * height }, (_, i) => Math.round((data[i * 4 + 3] * SHARES) / 255));
 }
 
-const WAYS = { exact: numbers_exact, nearest: numbers_nearest, own: numbers_own, strength: numbers_strength, share: numbers_share };
+// `sparse`: the lit pixels of a picture of mostly clear ones, as exact numbers: each is its place along the rows times RING_PLACE_STEP plus
+// its colour's number (the carry ring's frames, whose 771 px squares hold a few thousand lit pixels).
+function numbers_sparse(picture, palette) {
+  const lit = [];
+  numbers_exact(picture, palette).forEach((number, place) => { if (number !== palette.clear) lit.push(place * RING_PLACE_STEP + number); });
+  return lit;
+}
+
+const WAYS = {
+  exact: numbers_exact, nearest: numbers_nearest, own: numbers_own, strength: numbers_strength, share: numbers_share,
+  sparse: numbers_sparse,
+};
 
 // A decoded picture ({ width, height, data } of tools/png.mjs) as numbers, the way an entry's `colours` word says.
 export function picture_numbers(word, picture, palette) {
