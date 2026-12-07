@@ -10,3 +10,4 @@ export const HAUNT_LINES_MAX = 3;     // her print is cut to this many lines
 // The haunt's picture has its slot at the box's left, empty until the art desk signs a piece that fits (no picture is drawn by code).
 export const HAUNT_PIC = { x: 12, y: 14, w: 52, h: 52 };
 export const HAUNT_TEXT_X = 76;       // her print's column, after the picture's slot
+export const HAUNT_PAW_GAP = 4;       // between the paw sign and the trail line's words
