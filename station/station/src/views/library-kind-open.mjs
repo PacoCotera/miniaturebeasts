@@ -110,7 +110,7 @@ export function openView(kind) {
   const isSet = shapeOf(fr, trait) === "set", tray = isSet ? O.tray.set : O.tray.scale, [width, height] = spec.l2.page.rect.slice(2);
   writer.text(chapter.name, H.nameX, tray + H.nameBase, H.nameRole);
   const head = chips(kind, opened, tray, writer), screen = isSet ? setScreen(kind, opened, tray, writer) : scaleScreen(kind, opened, tray, writer);
-  const [fx, fy] = closeOf(sid, chapter.id), bodyH = Math.round((O.body.w * 312) / 304), left = Math.round(O.body.cx - fx * O.body.w), bodyTop = Math.max(tray - bodyH, Math.round(O.body.cy - fy * bodyH));
+  const [fx, fy] = closeOf(sid, chapter.id, trait.id), bodyH = Math.round((O.body.w * 312) / 304), left = Math.round(O.body.cx - fx * O.body.w), bodyTop = Math.max(tray - bodyH, Math.round(O.body.cy - fy * bodyH));
   const lens = { cx: left + Math.round(fx * O.body.w), cy: bodyTop + Math.round(fy * bodyH), d: O.lens.d, zoomW: O.lens.zoomW, fx, fy };
   const petals = chapter.traits.map((t) => (t.id === trait.id ? "c" : "1")).join(",");
   const picture = { species: sid, size: [width, height], dusk: false, copies: false, body: { left, top: bodyTop, w: O.body.w }, lens, halves: null, tray: { top: tray, h: height - tray, fade: Z.tray.fade },
