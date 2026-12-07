@@ -17,7 +17,12 @@ export const PROBE_ICON_SIZE = 28;
 // The paw on a row of "where she keeps" follows the icons: the page's 9 x 9 paw sign at 2x (bark colour).
 export const PROBE_ENTRY_PAW = PROBE_ENTRY_ICON + PROBE_ICONS;
 export const PROBE_PAW_SIZE = 18;
-export const PROBE_ENTRIES = PROBE_ENTRY_PAW + 1;
+// The haunt card's place pictures follow the paw, two entries each (the picture, its colours), in the order of the haunt kinds from 1
+// (data/diet.mjs HINT_REED to HINT_BED): the reed bank, the shore, tall grass, the grove, the rocks, her bed.
+export const PROBE_ENTRY_HAUNT = PROBE_ENTRY_PAW + 1;
+export const PROBE_HAUNTS = 6;
+export const PROBE_HAUNT_SIZE = 52;
+export const PROBE_ENTRIES = PROBE_ENTRY_HAUNT + 2 * PROBE_HAUNTS;
 
 // The Probe's reach grid at 2x: a dot is 6 px, the pitch 8; the grid stands at (160, 66); at most 9 cells a side (tier 2's reach, which the
 // rewrite does not play yet: its reach is the realm's).
