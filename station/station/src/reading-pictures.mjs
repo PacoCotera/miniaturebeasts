@@ -235,7 +235,7 @@ function seenStretch(out, x0, x1, y, h) {
   paintPage(out, x0 - 2, y - 2, x1 + 2, y + h + 2, (px, py) => { const sd = rrectSd(px, py, x0, y, x1 - x0, h, h / 2), e = clamp01(0.5 - sd); return e > 0 && sd > -2 && Math.floor(px / 4) % 2 === 0 ? [PAGE_CREAM, 0.95 * e] : null; });
 }
 export function pageScalePicture(r) {
-  const [W, H] = r.size, out = new Pane(W, H), roomId = `vivarium-near-${r.dusk ? "dusk" : "day"}-544x408`, room = roomRGB(W, H, roomId, r.dusk ? 1 : 1.5, r.dusk ? 0 : 5), hex6 = (h) => hex(h).map((v) => v / 255), L = r.lens;
+  const [W, H] = r.size, out = new Pane(W, H), roomId = `vivarium-near-${r.dusk ? "dusk" : "day"}-544x408`, room = roomRGB(W, H, roomId, r.dusk ? 1 : 1.5, r.dusk ? 0 : 5), hex6 = (h) => hex(h).map((v) => v / 255), L = r.lens, S = r.sc, lg = S.legend;
   for (let i = 0; i < W * H; i++) { if (room) out.c.set(room.subarray(i * 3, i * 3 + 3), i * 3); else out.c.set([27 / 255, 32 / 255, 42 / 255], i * 3); out.a[i] = 1; }
   const body = pixels(coatMaster(`mibi-adult-${r.species}-304x312`, r.species, r.coat));
   if (body) sprite(out, body, 304, 312, r.body.left, r.body.top, r.body.w);
@@ -269,7 +269,6 @@ export function pageScalePicture(r) {
       paintPage(out, x - 1, y - 1, x + s + 1, y + s + 1, (px, py) => { const sd = rrectSd(px, py, x, y, s, s, 13), e = clamp01(0.5 - sd) * clamp01(sd + wid + 0.5); if (e <= 0) return null; if (c.rim === "dash" && !dash(px, py, cx, cy, per)) return null; return [col, al * e]; });
       if (c.pill) { const P = Q.pill, pw = P.w, ph = P.h, pxx = cx - pw / 2, pyy = y + P.dy; paintPage(out, pxx - 1, pyy - 1, pxx + pw + 1, pyy + ph + 1, (px, py) => [c.pill === "blue" ? hex6("#8fd0e6") : GOLD, clamp01(0.5 - rrectSd(px, py, pxx, pyy, pw, ph, 10))]); } }
     for (const k of Q.kin) kinDisc(out, k); }   // the small faces: 28 lp discs in a ring (gold for her)
-  const S = r.sc;
   for (const e of S.ends) {   // a round portrait: the kind's coat at that end in a 2 px cream ring on #141922; none placed, the plain disc
     paintPage(out, e.cx - e.d / 2 - 1, e.cy - e.d / 2 - 1, e.cx + e.d / 2 + 1, e.cy + e.d / 2 + 1, (x, y) => { const d = Math.hypot(x - e.cx, y - e.cy); return d <= e.d / 2 - 2 + 0.5 ? [hex6("#141922"), clamp01(e.d / 2 - 2 + 0.5 - d)] : d <= e.d / 2 + 0.5 ? [PAGE_CREAM, 0.7 * clamp01(e.d / 2 + 0.5 - d) * clamp01(d - (e.d / 2 - 2) + 0.5)] : null; });
     const px = e.master ? pixels(e.master) : null, en = e.master ? assetEntry(e.master) : null;
@@ -288,7 +287,6 @@ export function pageScalePicture(r) {
     faceDisc(out, p.face, { cx: p.x, cy: p.top + 9 + 17, R: 17, wr: p.her ? 2.5 : 1.5 }, { rim: p.her ? PAGE_GOLD : PAGE_CREAM, alpha: p.her ? 1 : 0.75 }); }
   if (S.she) { const { x, y, d } = S.she, R = d / 2;   // her gold mark: a disc with a dark 3 px ring, a gold outline and a glow
     paintPage(out, x - R - 22, y - R - 22, x + R + 22, y + R + 22, (px, py) => { const q = Math.hypot(px - x, py - y); if (q <= R - 3) return [PAGE_GOLD, clamp01(R - 3 + 0.5 - q)]; if (q <= R) return [hex6("#1b202a"), 1]; if (q <= R + 2) return [PAGE_GOLD, clamp01(R + 2.5 - q)]; const g = clamp01(1 - (q - R - 2) / 20); return g > 0 ? [PAGE_GOLD, 0.5 * g * g] : null; }); }
-  const lg = S.legend;
   if (lg.dot) paintPage(out, lg.dot[0] - 12, lg.dot[1] - 12, lg.dot[0] + 12, lg.dot[1] + 12, (x, y) => { const q = Math.hypot(x - lg.dot[0], y - lg.dot[1]); return q <= 6 ? [PAGE_GOLD, clamp01(6.5 - q)] : q < 12 ? [PAGE_GOLD, 0.35 * (1 - (q - 6) / 6)] : null; });
   if (lg.bar) { const [x, y, w, h] = lg.bar; paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => [hex6("#8fd0e6"), clamp01(0.5 - rrectSd(px, py, x, y, w, h, 3))]); }
   return out.rgba();
@@ -300,7 +298,7 @@ export function pageScalePicture(r) {
 // has), then the legend. The words (names, notes, legend) are the face's. r: { species, size, body: { left, top, w }, groups: [{ chapter, x, y, dim, rows: [{ cy, bx, shut, scale: { w, at, rough: [a, b] | null, copies: [a, b] | null, others: [t..] } | null, set: { n, step, found: [i..], shows, carries } | null }] }],
 //   legend: { y, items: [{ x, kind }] } }
 export function pageBoardPicture(r) {
-  const [W, H] = r.size, out = new Pane(W, H), room = roomRGB(W, H, "vivarium-near-day-544x408", 1.2, 6), CREAM = PAGE_CREAM, hex6 = (h) => hex(h).map((v) => v / 255);
+  const [W, H] = r.size, out = new Pane(W, H), room = roomRGB(W, H, "vivarium-near-day-544x408", 1.2, 6), CREAM = PAGE_CREAM, hex6 = (h) => hex(h).map((v) => v / 255), L = r.legend;
   for (let i = 0; i < W * H; i++) { if (room) out.c.set(room.subarray(i * 3, i * 3 + 3), i * 3); else out.c.set([27 / 255, 32 / 255, 42 / 255], i * 3); out.a[i] = 1; }
   paintPage(out, 0, 0, W, H, (x, y) => [[12 / 255, 15 / 255, 22 / 255], y < 190 ? 0.5 + (0.38 * y) / 190 : 0.88 + (0.06 * (y - 190)) / (H - 190)]);
   const body = r.body ? pixels(coatMaster(`mibi-adult-${r.species}-304x312`, r.species, r.coat)) : null; if (body) sprite(out, body, 304, 312, r.body.left, r.body.top, r.body.w);
@@ -342,7 +340,6 @@ export function pageBoardPicture(r) {
   if (r.pins) { const [x, y, w, h] = r.pins; paintPage(out, x - 2, y - 2, x + w + 2, y + h + 2, (px, py) => { const sd = rrectSd(px, py, x, y, w, h, 10); return sd <= 0.5 && sd > -1 ? [[152 / 255, 157 / 255, 152 / 255], 0.35 * clamp01(0.5 - sd)] : null; }); }   // the place kept for the pins: an outline, empty
   if (r.ring) { const [x, y, w, h] = r.ring; paintPage(out, x - 3, y - 3, x + w + 3, y + h + 3, (px, py) => { const sd = rrectSd(px, py, x, y, w, h, 9); return sd <= 0.5 && sd > -2.2 ? [PAGE_ORANGE, clamp01(0.5 - sd)] : sd <= -2.2 ? [PAGE_ORANGE, 0.06] : null; }); }
   if (r.ok) paintKeys(out, { pad: null, ok: r.ok });
-  const L = r.legend;
   for (const it of L.items) { const cy = it.y ?? L.y;
     if (it.kind === "scale") { paintPage(out, it.x, cy - 3, it.x + 22, cy + 3, (px, py) => [CREAM, 0.6 * clamp01(2.5 - Math.abs(py - cy))]); paintPage(out, it.x + 6, cy - 6, it.x + 16, cy + 6, (px, py) => [PAGE_GOLD, clamp01(5.5 - Math.hypot(px - it.x - 11, py - cy))]); }
     else if (it.kind === "set") for (const [k, col] of [[0, CREAM], [1, PAGE_GOLD], [2, CREAM]]) paintPage(out, it.x + k * 8, cy - 4, it.x + k * 8 + 6, cy + 4, () => [col, k === 1 ? 1 : 0.7]);
