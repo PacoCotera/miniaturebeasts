@@ -49,9 +49,7 @@ const ST_RANGE = 5;
 const ST_DATA = 6;
 const ST_FROM = 7;
 const ST_TO = 8;
-const st = new Int16Array(9);
-st[ST_ID] = -1;
-st[ST_CELL] = -1;
+const st = [0, 0, -1, -1, 0, 0, 0, 0, 0];
 
 // The screen's objects by the index each has: the first ones stand off the screen until it is up (watch_hide), then the cell of each
 // beat and the line of the card's entry; the top bar's record and the keys' line row are last.
@@ -185,7 +183,9 @@ function view_show(view, game, read) {
 // The entry's lines: each row the note wrote, wrapped as the Log wraps it, cut to what the card holds.
 function entry_lines(game) {
   let lines = [];
-  for (let i = st[ST_FROM]; i < st[ST_TO]; i++) lines = lines.concat(type_wrap(type_clean(row_text(game, i)), NOTE_TEXT_W, NOTE_LINES_PER_ROW));
+  for (let i = st[ST_FROM]; i < st[ST_TO]; i++) {
+    lines = lines.concat(type_wrap(type_clean(row_text(game, i)), NOTE_TEXT_W, NOTE_LINES_PER_ROW));
+  }
   return lines.slice(0, NOTE_LINES_MAX);
 }
 
