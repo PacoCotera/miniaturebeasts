@@ -1,7 +1,6 @@
 // The Incubator's intents (incubator.json keys, events, handoff): ✓ on an empty one chooses a pod (a jump to Pods' collection), on a growing bud hatches it now (events.growNow, then events.hatch: pay, end the wait and open in one press), on a ready one opens it (the hatch, then a jump to one mibi up close, in
 // the meet); ← goes Home. The screen's own state is `h.ui.inc.hatch` while the hatch holds: { mibi, species, code, read } of the bud that was opened (the rule has already made the mibi and emptied the chamber).
 import * as S from "../state.mjs";
-import { toPods } from "./create.mjs";
 import { openInventory } from "./pods.mjs";
 import { knownChapters } from "../views/incubator-props.mjs";
 import { openPanel, openFullPanel } from "./panel.mjs";
@@ -19,6 +18,11 @@ export const emptyBlock = (st, settings) => S.placeBlock(st, settings) ?? (st.tr
 // The settling words (incubator.json strings.settling / settlingPlate), the room named; one turn left says "ready next turn", more say how many (the Reeds and the later rooms settle longer).
 export function settlingNotice(st, settings, Sg) { const i = S.settlingRoom(st, settings), n = i === null ? 1 : S.settlingLeft(st, i), Room = i === null ? "" : S.roomName(st, i); return n > 1 ? Sg.settlingMany.replace("{Room}", Room).replace("{n}", n) : Sg.settling.replace("{Room}", Room); }
 export function settlingLines(h) { const Sg = h.specs.incubator.strings, i = S.settlingRoom(h.st, h.settings), n = i === null ? 1 : S.settlingLeft(h.st, i); return [settlingNotice(h.st, h.settings, Sg), n > 1 ? Sg.settlingPlateManyLine.replace("{n}", n) : Sg.settlingPlateLine]; }
+// The Incubator, the incubate moment (incubator.json events.incubate: dusk, sealed, then the dither to growing); ← there reads Home. Cross's Cross them goes here.
+export function toIncubator(h) {
+  h.goto("incubator");
+  if (h.motion ? h.motion() : true) { const ev = h.specs.incubator.events.incubate; h.play({ kind: "incubate", target: "room", ms: ev.ms, hold: ev.hold }); }
+}
 // A refusal for want of a place (the Vivarium full, or a room settling), from any screen: full opens the full panel (panel.json full), settling plays its plate. Returns true when it answered.
 export function noPlace(h) {
   const b = S.placeBlock(h.st, h.settings); if (!b) return false;
@@ -30,7 +34,7 @@ export function noPlace(h) {
 export const cuttingHatch = (h) => { const hh = h.ui.inc?.hatch; return !!(hh && hh.cuttable && !hh.over); };
 export function landHatch(h) { const hh = h.ui.inc?.hatch; if (hh && hh.land) hh.land(); }
 export function intent(h, target, verb) {
-  if (verb === "back") { if (h.ui.inc.hatch) return; const ar = h.ui.arrival; if (ar) { h.ui.arrival = null; toPods(h, ar.place); return; } h.ui.home.f = "incubator"; h.goto("home"); return; }   // ← reads Home; after a Grow it jump (the arrival mode) it returns to Pods, this pod's place, until another key   // ← Home with the ring on Home's Incubator module
+  if (verb === "back") { if (h.ui.inc.hatch) return; const ar = h.ui.arrival; if (ar) { h.ui.arrival = null; openInventory(h, { from: "home" }); return; } h.ui.home.f = "incubator"; h.goto("home"); return; }   // ← reads Home; after a Grow it jump (the arrival mode) it returns to Pods, this pod's place, until another key   // ← Home with the ring on Home's Incubator module
   if (verb !== "confirm") return;
   if (!h.st.bud) {   // empty: Choose a pod
     const why = emptyBlock(h.st, h.settings);   // never a silent ✓ (dead ends B1): the full panel, the settling plate, or the no-pods plate

@@ -23,7 +23,7 @@ const J = (n) => JSON.parse(readFileSync(path.join(specs, n + ".json"), "utf8"))
 const settings = { ...S.DEFAULT_SETTINGS, economy: "decided", rooms: 2 }, T0 = 1_000_000;
 const newUI = () => ({ screen: "home", home: { f: "room" }, viv: { f: null }, cargo: { state: "bay", crate: 0, at: 0, run: null, shown: null }, pods: { view: "inventory", cur: null, ci: 0, cmp: null, sort: "use", chips: [], word: null, first: 0, recent: [], focus: createFocus({}, null) }, create: null, carry: null, answer: false, answerAt: 0, inc: {}, cross: null, lib: { l1: null, pending: null, l2: {}, l3: {} }, hab: { id: null, f: "resident", namer: null, prev: null }, bench: { f: null }, meet: null, idle: false });
 function host(st, ui = newUI()) {
-  const h = { st, sv: { v: 8, seed: 7, wid: "w1", turn: 0, bay: [], mibis: [], with: null, tier: 1, shield: 3 }, settings, ui, specs: { pods: J("pods"), frame: J("frame"), home: J("home"), cargo: J("cargo"), create: J("create"), panel: J("panel"), library: J("library") }, said: [], went: [], played: [], saved: 0, t: T0, now: () => h.t, arriving: () => false, holding: () => false };
+  const h = { st, sv: { v: 8, seed: 7, wid: "w1", turn: 0, bay: [], mibis: [], with: null, tier: 1, shield: 3 }, settings, ui, specs: { pods: J("pods"), frame: J("frame"), home: J("home"), cargo: J("cargo"), panel: J("panel"), library: J("library") }, said: [], went: [], played: [], saved: 0, t: T0, now: () => h.t, arriving: () => false, holding: () => false };
   Object.assign(h, { say: (t) => h.said.push(t), goto: (s) => { h.went.push(s); ui.screen = s; }, play: (e) => h.played.push(e), at: () => {}, save: () => { h.saved++; }, motion: () => false });
   return h;
 }

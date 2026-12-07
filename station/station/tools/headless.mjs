@@ -70,8 +70,6 @@ export class Player {
   afford(e = 0, d = 0, s = 0) { let n = 0; while (!S.canPay(this.st, e, d, s) && n < 40) { this.takeWalk(); n++; } return n; }
   identify(p) { this.afford(0, S.identifyCost(this.st, this.settings)); return this.step("identify " + p.id, () => S.identify(this.st, p, this.settings)); }
   read(p, ch) { this.afford(0, S.readCost(this.st, p, ch, this.settings) || 0); return this.step("read " + ch + " on " + p.id, () => S.read(this.st, p, ch, this.settings)); }
-  // Shape one read trait of the pod to a look it can carry that it does not show, if there is one.
-  shape(p) { for (const t of S.shapeableTraits(p)) { const o = S.rollOptions(p, t.id); const alt = o.find((x) => x.choice && x.look !== o[0].look); if (alt) return { [t.id]: alt.choice }; } return {}; }
   grow(p, choices = {}, label = "grow") { const c = S.growCost(this.st, choices, this.settings); this.afford(c.e, c.d, c.s); return this.step(label, () => S.grow(this.st, p, choices, this.settings, this.now)); }
   // The bud: wait out what is left of its minutes (the rule's own, from its start), then open it (a press). With `growNow` the player pays Hatch now (1 Essence per 2 minutes left, and the bud hatches in the same press) instead
   // of waiting whenever it can pay.
@@ -98,23 +96,23 @@ export class Player {
 }
 function mulberry(a) { return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
-// The whole journey from a fresh world, by the rules only, in the order a player's day runs: a walk's crate docks, a pod is identified and read, a founder is shaped and grown, a second
+// The whole journey from a fresh world, by the rules only, in the order a player's day runs: a walk's crate docks, a pod is identified and read, a founder is grown, a second
 // walk brings the next pod, the founder opens and goes out with you, and the first dock at which it comes home gives the welcome sitting, which is begun at once so its wait runs while
 // the second founder is grown, two adults are crossed and the child is read; the crate is opened when its wait is over. Returns the player (its steps and its save).
 export function playJourney(opts = {}) {
   const P = new Player(opts), id = P.species, fr = frameOf(id), chapters = fr.chapters.filter((c) => !c.sealed).map((c) => c.id);
   const podA = P.takeWalk().pod; P.identify(podA);
   P.read(podA, chapters[0]); P.read(podA, chapters[1]);
-  const choices = P.shape(podA); P.grow(podA, choices, "grow the first founder (shaped)");
+  P.grow(podA, {}, "grow the first founder");
   const podB = P.takeWalk().pod; P.waitBud(); const a = P.open().mibi;   // the second pod came while the first founder grew
   P.with = a.id;   // the first founder goes out with you
   const w = P.takeWalk();   // the first dock at which a mibi comes home from a walk: the welcome sitting
   const held = P.st.sitting; const pose = a.habits[0], place = S.placesOf(a).slice(-1)[0];
   const sr = P.sit(a, pose, place), crate = sr.crate;
-  P.identify(podB); P.grow(podB, {}, "grow the second founder (unshaped)"); P.growUp(a); P.waitBud(); const b = P.open().mibi; P.growUp(b);
+  P.identify(podB); P.grow(podB, {}, "grow the second founder"); P.growUp(a); P.waitBud(); const b = P.open().mibi; P.growUp(b);
   P.cross(a, b); P.waitBud(); const child = P.open().mibi;
   for (const ch of chapters) if (!child.read.includes(ch)) P.readMibi(child, ch);
   if (P.bench) P.benchDay(b);   // a minute of watching b
   P.waitCrate(crate); P.openCrate(crate);
-  return { P, a, b, child, podA, podB, choices, chapters, held, welcome: w.welcome, crate };
+  return { P, a, b, child, podA, podB, chapters, held, welcome: w.welcome, crate };
 }

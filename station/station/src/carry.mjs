@@ -2,9 +2,8 @@
 // (m = { st, sv, settings, ui, specs }: the host's `h`, or the page's own parts), `cuesOf(m)` is the bottom line's cues (the key's room icon and a word, one a live carry), and `snapshot` / `restore`
 // keep and bring back where a carry started (← after a carry, the lead's ruling). Nothing here draws or spends. The yellow key (Home) never carries.
 //   ring on                  green (Vivarium)                    blue (Pods)                           purple (Library)
-//   a pod                    Grow it: Create on this pod         Read it: its reading room (Pods only) its species page
+//   a pod                    -                                   Read it: its reading room (Pods only) its species page
 //   a mibi                   up close (not from Habitat)         Pods filtered to its kind             its family (Level 3)
-//   a chapter (Create)       -                                   the reading room on that chapter      the species page lit on that chapter
 //   a species (Library)      Visit: its mibi up close            its pods                              -
 import * as S from "./state.mjs";
 import * as Lib from "./library.mjs";
@@ -12,7 +11,6 @@ import { frameOf, frameIds } from "./genome.mjs";
 import { listOf } from "./views/pods-props.mjs";
 import { idOf } from "./views/vivarium-props.mjs";
 import { measureRole } from "../../ui/specs/measure.mjs";
-import { reviewTraits, createPod } from "./views/create-props.mjs";
 
 export const KEYS = ["research", "habitat", "library"];   // blue, green, purple: the order the keys stand in on the device (yellow, blue, green, purple: Home, Pods, Vivarium, Library) and the cues after them
 export const ROOM_MARK = { habitat: "vivarium", research: "research", library: "library" };   // the frame's room mark of each key (frame.json regions.marks.room)
@@ -29,7 +27,7 @@ function fitWord(m, filled, fallback) {
 }
 const livingMibi =(st, id) => { const x = id != null ? S.mibiById(st, id) : null; return x && !x.released ? x : null; };
 
-// What the ring is on: { kind: "pod", pod, reading? } | { kind: "mibi", mibi } | { kind: "chapter", pod, chapter } | { kind: "species", species } | null.
+// What the ring is on: { kind: "pod", pod, reading? } | { kind: "mibi", mibi } | { kind: "species", species } | null.
 export function subjectOf(m) {
   const { st, ui, settings } = m, sc = ui.screen;
   if (sc === "pods") {
@@ -42,10 +40,6 @@ export function subjectOf(m) {
   }
   if (sc === "habitat") { const x = livingMibi(st, ui.hab.id); return x ? { kind: "mibi", mibi: x } : null; }
   if (sc === "vivarium") { const f = ui.viv.f ?? "", id = idOf(f) ?? (/^(?:cell|plate)\./.test(f) ? ui.viv.last : null), x = livingMibi(st, id); return x && !/^room\./.test(f) ? { kind: "mibi", mibi: x } : null; }
-  if (sc === "create") {
-    const cr = ui.create, pod = cr && createPod(st, cr); if (!pod || cr.grown) return null;
-    const list = reviewTraits(pod, frameOf(S.speciesOf(pod))), cur = list[clamp(cr.f ?? 0, 0, Math.max(0, list.length - 1))]; return cur ? { kind: "chapter", pod, chapter: cur.c } : null;
-  }
   if (sc === "incubator") { const b = st.bud; return b?.species && frameIds().includes(b.species) ? { kind: "bud", species: b.species } : null; }   // the pod that is growing: the purple key shows its species' page once the species is met
   if (sc === "library") { const id = ui.lib.l1; return id && frameIds().includes(id) && Lib.speciesStatus(st, id) !== "unmet" ? { kind: "species", species: id } : null; }
   if (sc === "library.species") { const id = ui.lib.species; return id && frameIds().includes(id) ? { kind: "species", species: id } : null; }
@@ -62,7 +56,7 @@ export function carryPlan(m, key) {
   const sub = subjectOf(m), W = words(m); if (!sub || !KEYS.includes(key)) return null;
   if (sub.kind === "pod") {
     const p = sub.pod, idd = !!p.idd, sid = idd ? S.speciesOf(p) : null;
-    if (key === "habitat") return idd && !S.growBlock(st, p, {}, settings, []) ? { act: "grow", word: W.grow ?? "Grow it", pod: p.id } : null;   // a pod that cannot grow now (sealed, the incubator busy, short) carries nothing: the key is the room's top
+    if (key === "habitat") return null;   // a pod has nothing to carry to the Vivarium: the key is the room's top
     if (key === "research") return sub.reading ? null : { act: "read", word: W.read ?? "Read it", pod: p.id };
     return idd && Lib.speciesStatus(st, sid) !== "unmet" ? { act: "page", word: fitWord(m, fill(W.page ?? "{Name} page", { Name: spWord(p) }), W.itsPage ?? "Its page"), species: sid } : null;
   }
@@ -72,12 +66,6 @@ export function carryPlan(m, key) {
     if (key === "habitat") return ui.screen === "habitat" ? null : { act: "close", word: W.look ?? W.visit ?? "Visit", mibi: x.id };
     if (key === "research") return speciesPods(st, sid) ? { act: "pods", word: fitWord(m, fill(W.pods ?? "{Species} pods", { Species: spWord(x) }), W.itsPods ?? "Its pods"), species: sid } : null;
     return ui.screen === "library.family" ? null : Lib.speciesStatus(st, sid) === "found" ? { act: "family", word: W.family ?? "Family", mibi: x.id } : null;
-  }
-  if (sub.kind === "chapter") {
-    const p = sub.pod, c = sub.chapter, sid = S.speciesOf(p);
-    if (key === "research") return { act: "readChapter", word: fill(W.readChapter ?? "Read it", { Chapter: c.id === "legs-tail" ? "Legs" : c.name }), pod: p.id, chapter: c.id };
-    if (key === "library") return Lib.speciesStatus(st, sid) === "found" ? { act: "pageChapter", word: fill(W.chapterPage ?? "Its page",{ Chapter: c.id === "legs-tail" ? "Legs" : c.name }), species: sid, chapter: c.id } : null;
-    return null;
   }
   if (sub.kind === "species") {
     const sid = sub.species;
@@ -103,12 +91,11 @@ export function cuesOf(m) {
   return out;
 }
 
-// The way back's word while a carry is live (← goes back to where the carry started, not up): the place's own name, its title, or the mibi's or pod's label where the place is one thing (up close, Create).
+// The way back's word while a carry is live (← goes back to where the carry started, not up): the place's own name, its title, or the mibi's label where the place is one thing (up close).
 export function originWord(m) {
   const c = m.ui.carry; if (!c || m.ui.screen !== c.to) return null;
   const from = c.from.screen, T = m.specs?.frame?.strings?.titles ?? {};
   if (from === "habitat") return S.mibiById(m.st, c.from.hab?.id)?.name ?? T.habitat ?? null;
-  if (from === "create") { const p = m.ui.create && createPod(m.st, m.ui.create); return p ? S.cap(S.spName(p)) : T.create ?? null; }
   return T[from] ?? null;
 }
 // Call's answer, as the frame carries it (props frame.answer): a tag over each key in the order they stand on the device (Home, Pods, Vivarium, Library): the key's room mark and what it would do now (the carry's word, else its room's name),
@@ -122,10 +109,10 @@ export function answerOf(m, line = {}) {
 const plain = (o) => { const r = {}; for (const k of Object.keys(o ?? {})) if (k !== "focus" && k !== "f" && typeof o[k] !== "function") r[k] = structuredClone(o[k]); return r; };
 export function snapshot(h) {
   const ui = h.ui, p = ui.pods;
-  return { screen: ui.screen, pods: plain(p), podsFocus: p.focus.cur ?? null, hab: plain(ui.hab), viv: plain(ui.viv), lib: plain(ui.lib), createFrom: ui.createFrom ?? null, homeF: ui.home?.f ?? null };
+  return { screen: ui.screen, pods: plain(p), podsFocus: p.focus.cur ?? null, hab: plain(ui.hab), viv: plain(ui.viv), lib: plain(ui.lib), homeF: ui.home?.f ?? null };
 }
 export function restore(h, from) {
   const ui = h.ui; Object.assign(ui.pods, structuredClone(from.pods)); ui.pods.focus.set(from.podsFocus);
-  Object.assign(ui.hab, structuredClone(from.hab)); Object.assign(ui.viv, structuredClone(from.viv)); Object.assign(ui.lib, structuredClone(from.lib)); ui.createFrom = from.createFrom;
-  h.goto(from.screen);   // the screen's own state (Create's unpaid choices among it) was kept: a carry is a peek
+  Object.assign(ui.hab, structuredClone(from.hab)); Object.assign(ui.viv, structuredClone(from.viv)); Object.assign(ui.lib, structuredClone(from.lib));
+  h.goto(from.screen);   // the screen's own state was kept: a carry is a peek
 }

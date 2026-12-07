@@ -7,7 +7,6 @@
 import * as S from "../state.mjs";
 import { keyToken } from "../looks.mjs";
 import { frameOf, traitState, traitKind, chapterLooks } from "../genome.mjs";
-import { founderPicture } from "./create-props.mjs";
 import { fill, spell } from "./words.mjs";
 import { req as reqOf, slotAt as slot } from "./requests.mjs";
 import { readView, miniRailProps, discReq } from "./reading-props.mjs";
@@ -265,7 +264,7 @@ export function panelActs(m, spec, p) {
   const { st, settings, ui } = m, B = spec.strings.inv.buttons, choosing = !!ui.choosing, guard = ui.ask === p?.id ? S.letGoGuard(st, p) : null;
   if (!p) return [];
   const bench = S.onBench(st, p), take = choosing ? B.bring : bench ? B.open : B.take;
-  const gb = S.growBlock(st, p, {}, settings, []), grow = !gb ? { word: B.grow, dim: false } : /full/.test(gb) ? { word: B.growFull, dim: true } : /busy|incubator/.test(gb) ? { word: B.growBusy, dim: true } : /^needs/.test(gb) ? { word: fill(B.growShort, { icons: shortPrice(st, S.growCost(st, {}, settings)) }), dim: true } : { word: B.grow + " · " + gb, dim: true };
+  const gb = S.growBlock(st, p, {}, settings), grow = !gb ? { word: B.grow, dim: false } : /full/.test(gb) ? { word: B.growFull, dim: true } : /busy|incubator/.test(gb) ? { word: B.growBusy, dim: true } : /^needs/.test(gb) ? { word: fill(B.growShort, { icons: shortPrice(st, S.growCost(st, {}, settings)) }), dim: true } : { word: B.grow + " · " + gb, dim: true };
   const fc = S.freshenCost(st, p, settings), fb = S.freshenBlock(st, p, settings);
   const fresh = bench ? { word: B.freshenBench, dim: true } : !fc ? { word: B.freshenFull, dim: true } : fb ? { word: fill(B.freshenShortFace, { n: fc, have: st.s }), foot: fill(B.freshenShort, { n: fc, have: st.s }), dim: true } : { word: fill(B.freshen, { n: fc }), dim: false };   // a held Freshen ends "· you have ❀ n" on its face too (review round 2); the foot says it whole
   const kin = p.idd ? st.tray.find((q) => q !== p && S.canCompare(st, p, q)) : null;
@@ -310,7 +309,7 @@ export function recommendedRow(st, p, settings = S.DEFAULT_SETTINGS) {
 }
 
 // ---- the bottom line (frame.json bottomLine): left the verb of what has the ring (or its reason when held), middle the one need line, right where ← goes ---------------------------------------------
-const back = (m, spec) => { const u = m.ui; if (u.choosing) return spec.strings.inv.foot.backRoom; return u.from === "create" ? spec.strings.inv.foot.backCreate : u.from === "incubator" ? spec.strings.inv.foot.backIncubator : spec.strings.inv.foot.back; };
+const back = (m, spec) => { const u = m.ui; if (u.choosing) return spec.strings.inv.foot.backRoom; return u.from === "incubator" ? spec.strings.inv.foot.backIncubator : spec.strings.inv.foot.back; };
 // The inventory's line: what ✓ does on the ring (the verb on the pod: its button's own words; a pod that cannot take the verb says why in the middle, no ✓), on the verb line it goes down to the pods, on Sort, Filter and Find as before.
 function lineOf(m, spec, view, focus, curCard, verb, can, peek = null) {
   const B = back(m, spec), Sg = spec.strings.inv, PK = Sg.picker, T = view.picker.tools, sub = m.ui.waits && verb === "letgo" ? PK.waits : "";

@@ -168,7 +168,7 @@
  "navigation": {
   "dock": {
    "rule": "the Caddy's Dock, a world event. Pressed while the Station has the keys: no navigation (each screen's own cut; Home and Cargo no plate, elsewhere the rule's plate). While another device has the keys, the Station takes the keys and behaves as if it had them; the arrival plays over its screen, and Later returns there; Create or Cross with an unpaid choice, the namer and the Sitting stay, with the plate. Lift never navigates.",
-   "stays": ["home", "cargo", "create", "cross", "sitting"],
+   "stays": ["home", "cargo", "cross", "sitting"],
    "namerStays": true, "arrival": "the Companion's dock plays the arrival (cargo.json regions.arrival) over the screen the player is on, over Home from Idle; mid-decision (frame.json stays other than Home and Cargo with an open choice, the namer, a decision panel) it waits: the plate says \"The Companion is home\" for 2000 ms and the show plays after the next screen change; Home and Cargo are in stays only for navigation", "plates": { "ms": 2000, "crates": "the crates went out with the Companion", "goes": "{Name} goes at the next dock" }
   },
   "spec": "design/style-guide/station-screens.md#keys-and-navigation",
@@ -210,10 +210,6 @@
     "back": "Pods",
     "note": "← goes back to what opened it: the inventory's card or the reading room's kin"
    },
-   "create": {
-    "parent": "pods.room",
-    "back": "{pod}"
-   },
    "incubator": {"parent": "home", "back": "Home"},
    "probe": {"parent": "home", "back": "Home", "states": ["docked", "away"], "spec": "bench.json"},
    "settings": {"parent": "home", "back": "Home", "spec": "settings.json", "note": "opened from Home's Settings knob, behind the developer setting realmSleep; ← goes Home with the ring on the knob"},
@@ -247,7 +243,6 @@
     "focus": "the newest pod",
     "when": "a new pod landed in a well"
    },
-   {"from": "create", "action": "Incubate", "to": "incubator"},
    {"from": "cross", "action": "Cross them", "to": "incubator"},
    {"from": "incubator", "action": "Open", "to": "habitat", "state": "meet", "focus": "the resident: the new mibi"},
    {
@@ -288,7 +283,6 @@
    "homeKeyOnHome": "the ring back on the room, where ✓ does what needs the player"
   },
   "leaving": {
-   "create": "a room key drops the unpaid choices; coming back starts fresh",
    "cross": "a room key drops the unpaid choices; coming back starts fresh"
   }
  },
