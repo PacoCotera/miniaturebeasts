@@ -1,7 +1,7 @@
 // Rows 22 and 25 of docs/maintainability.md (section 7.5): the half of tools/check-assets.mjs about the source pictures.
 // Row 22, every source is the file its row says. On every machine: each row has all its fields (`licence` never empty), its file is in
 // assets/<pack>/ and hashes to the row's sha256, and no file lies in assets/ without a row. Where the origin is found (the path in
-// MB_ORIGIN_GAME, else the old game's repository where the dev host keeps it; the objects are read through git at the pinned commit,
+// MB_ORIGIN_GAME, else this repo itself; the objects are read through git at the pinned commit,
 // never a checkout): the object at the row's `path` hashes to the row's sha256, and the signed list at that commit holds that hash
 // under the row's `sign`. Elsewhere the half prints ORIGIN_SKIPPED, never a silent pass and never red.
 // A row of a file made from one object of the origin (the tile set's atlases, from its binary) has `path_sha256`, the object's hash: the

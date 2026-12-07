@@ -12,7 +12,7 @@
 // opens a picture but those on the floor's list. Their lists are in the floor file beside the count of entries without a source.
 // usage: node tools/check-assets.mjs [--write-floor]
 //        node tools/check-assets.mjs --rows <pack>     (the rows a pack's directory gives for entries that have none)
-// MB_ORIGIN_GAME: where the old game's repository is, for the origin half of row 22 (default: where the dev host keeps it).
+// MB_ORIGIN_GAME: where the old game's repository is, for the origin half of row 22 (default: this repo itself).
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,7 +23,7 @@ import { require_rebased } from './rebased-tree.mjs';
 import { sources_check, readers_check, ORIGIN_SKIPPED } from './check-assets-sources.mjs';
 
 const GAME_ROOT = join(fileURLToPath(import.meta.url), '..', '..');
-const GAME_REPOSITORY = '/home/mb/mb/miniaturebeasts';
+const GAME_REPOSITORY = GAME_ROOT;   // the old game's history is this repo's own (tag js-final)
 const FLOOR_FILE = join(GAME_ROOT, 'tools', 'assets-floor.json');
 const MANIFEST_FORMAT = 1;
 const LIST_OUTSIDE = 'art_pack_reads_outside_assets';
@@ -320,7 +320,8 @@ export function palette_check(root) {
     ...listed('numbers outside 0 to 255', [...names_of.keys()].filter((number) => !all.includes(number)))];
 }
 
-// The old game's repository: MB_ORIGIN_GAME, else where the dev host keeps it. A path not there makes the origin half print SKIPPED.
+// The old game's repository: MB_ORIGIN_GAME, else this repo itself (its history holds the old game).
+// A path not there makes the origin half print SKIPPED.
 const origin_dirs = () => ({ game: process.env.MB_ORIGIN_GAME ?? GAME_REPOSITORY });
 
 // The packs of `root` that are packs, each with its manifest's rows: what row 26 (tools/check-assets-reads.mjs) reads.
