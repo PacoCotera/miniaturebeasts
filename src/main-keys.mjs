@@ -19,6 +19,9 @@ import { menu_open, menu_close, menu_key, menu_far, menu_back, menu_her, menu_ar
 import { NW_ARMED, new_world_after, new_world_go } from './rules/new-world.mjs';
 import { haunt_card_open, haunt_card_key } from './ui/haunt-card.mjs';
 import { map_open, map_open_on, map_key, map_cursor, map_finding } from './ui/map.mjs';
+import { go_there } from './rules/go-there.mjs';
+import { map_go_there_crossings } from './state/map-way.mjs';
+import { target_place } from './state/map-target.mjs';
 import { target_toggle, target_toggle_who, target_way_back } from './rules/target.mjs';
 import { end_tally_open, end_tally_skip } from './ui/end.mjs';
 import { faces_probe_open, faces_her_open, faces_her_id, faces_press, FACE_TO_MENU, FACE_TO_MAP } from './main-faces.mjs';
@@ -156,12 +159,14 @@ function case_press(game, action) {
   if (action === ACT_CASE || action === ACT_BACK) cargo_close(); else case_pad(game, action);
 }
 
-// The map, open: the check button makes the Loika the finder is on, else the place under its cursor, the target, and again clears it; the
-// Case key, free on the map, does the same for the flag ("Way back"); every other key is the map screen's.
-function map_press(game, action) {
+// The map, open: the check button makes the Loika the finder is on, else the place under its cursor, the target, and again clears it (on
+// the target itself, where Go there is offered, it goes there; on his own place it clears); the Case key, free on the map, does the same
+// for the flag ("Way back"); every other key is the map screen's.
+function map_press(game, held, action) {
   if (action === ACT_CASE) target_way_back(game);
   else if (action !== ACT_CONFIRM) map_key(game, action);
   else if (map_finding() >= 0) target_toggle_who(game, map_finding());
+  else if (map_cursor() === target_place(game) && map_go_there_crossings(game) > 0) go_there(game, held);
   else target_toggle(game, map_cursor());
 }
 
@@ -202,7 +207,7 @@ function faces_pressed(game, realm, action) {
 export function screen_press(game, held, realm, action) {
   switch (screen_up()) {
     case SCREEN_FACES: faces_pressed(game, realm, action); break;
-    case SCREEN_MAP: map_press(game, action); break;
+    case SCREEN_MAP: map_press(game, held, action); break;
     case SCREEN_MENU: return menu_press(game, held, action);
     case SCREEN_RIDING: riding_press(action); break;
     case SCREEN_LOG: log_press(game, action); break;
