@@ -54,14 +54,6 @@ export function rackPodFromLayers(frame, spec, chips, patterns, [w, h]) {
   return { w, h, rgba: () => px || (px = make()) };
 }
 
-// The figure beside the pod: the species' two slices laid one over the other (ui/podlayers.mjs figureComposite). Until both are placed it is an empty picture; a held figure shows its mist in both states.
-// Its status is the least final of its slices'.
-export function figureFromLayers(mistId, clearId, alpha, [w, h]) {
-  let px = null;
-  const a = isFilled(mistId) ? assetOf(mistId) : null;
-  const rgba = () => px || (px = !a || !isFilled(clearId) ? new Uint8ClampedArray(w * h * 4) : figureComposite(pixels(mistId).data, pixels(clearId).data, figureAlpha([assetEntry(mistId)?.status, assetEntry(clearId)?.status], alpha)));
-  return { w, h, rgba };
-}
 // The least final status among placed layers: placeholder, then held, then new, else master.
 export const leastFinal = (ids) => { const order = ["placeholder", "held", "new"], got = ids.map((i) => assetEntry(i)?.status).filter((x) => order.includes(x)); return order.find((x) => got.includes(x)) ?? "master"; };
 // The status a composed pod carries: the least final of its three required layers (a pod class's shade and its two masks).

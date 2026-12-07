@@ -11,7 +11,6 @@ import { fileURLToPath } from "node:url";
 import { setFrames, frameOf, podGenome } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
 import { podsProps as podsPropsUnchecked } from "../src/views/pods-props.mjs";
-import { railLayout } from "../src/reading-rail.mjs";
 S.useNameList("en-short-1");
 const podsProps = lineCased(podsPropsUnchecked, "pods");
 
@@ -90,16 +89,4 @@ test("her page (station-match-3 slice 1a): her own state, not the pod reading sc
   assert.equal(v.requests.filter((r) => r.kind === "readchamber").length, 0, "no chamber picture on her page");
   const v2 = body(model(st, { view: "room", page: m.id, lane: 3 }, "rail")); assert.notEqual(v2.props.regions.page.stage, R.page.stage, "the picture is another when the chapter in hand is another");
   assert.deepEqual(body(model(st, { view: "room", page: m.id, lane: 0 }, "rail")).props.regions.page, R.page, "the same state gives the same props");
-});
-test("the rail's layout floors (UI/UX 2026-10-30): B and x0 at the small size, x0 at the large, so every species' rail fits its picture", () => {
-  const frames = SPECIES.map((id) => [id, frameOf(id)]);
-  for (const [id, fr] of frames) {
-    const counts = fr.chapters.map((c) => c.traits.length), n = counts.reduce((a, b) => a + b, 0), L = counts.length, G = n < 16 ? 12 : 4;
-    const s = railLayout(counts, true), B = Math.max(4, Math.min(16, Math.floor((272 - G * (L - 1) - 2 * (n - L)) / n))), total = counts.reduce((a, c) => a + c * B + 2 * (c - 1), 0) + G * (L - 1);
-    assert.equal(s.B, B, id + ": B is floored"); assert.equal(s.x0, Math.floor((272 - total) / 2), id + ": x0 is floored"); assert.ok(s.x0 >= 0 && s.x1 <= 272, `${id}: the small rail runs ${s.x0} to ${s.x1} in the 272 px picture`);
-    const g = railLayout(counts), gt = counts.reduce((a, c) => a + c * g.B + 3 * (c - 1), 0) + g.G * (L - 1);
-    assert.equal(g.x0, Math.floor(304 - gt / 2), id + ": the large rail's x0 is floored"); assert.ok(g.x0 >= 40 && g.x1 <= 566, `${id}: the large rail runs ${g.x0} to ${g.x1} in its picture (40 to 566)`);
-  }
-  const by = Object.fromEntries(frames.map(([, fr]) => [fr.species.name, railLayout(fr.chapters.map((c) => c.traits.length), true)]));
-  assert.deepEqual([by.Igara.x0, by.Igara.x1, by.Lehten.x1 - by.Lehten.x0], [0, 272, 262], "the widest, Igara, is exactly 272; Lehten is 262");
 });

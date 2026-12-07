@@ -603,20 +603,6 @@ export function progress(p, settings = DEFAULT_SETTINGS) {
   return all ? open.filter((c) => p.read.includes(c.id)).reduce((a, c) => a + c.traits.length, 0) / all : 1;
 }
 export const fullyRead = (p, settings) => p.idd && progress(p, settings) >= 1;
-// The reading dial (the pod picker's mark): chapters read ÷ open chapters (shut sealed ones left out), and how many are shut. null for an unidentified pod.
-export function readDial(p, settings = DEFAULT_SETTINGS) {
-  const fr = frameFor(p); if (!fr || !p.idd) return null;
-  const open = fr.chapters.filter((c) => !c.sealed || settings.sealedOpen || p.read.includes(c.id));
-  return { n: open.filter((c) => p.read.includes(c.id)).length, m: open.length, sealed: fr.chapters.length - open.length };
-}
-// Compare: two identified pods of one species; the traits read on both that differ.
-export function compareDiff(st, a, b) {
-  if (!a || !b || a === b || !a.idd || !b.idd || speciesOf(a) !== speciesOf(b)) return null;
-  const fr = frameFor(a), diff = [];
-  for (const ch of fr.chapters) if (a.read.includes(ch.id) && b.read.includes(ch.id)) for (const t of ch.traits) if (traitState(fr, t, a.genome).line !== traitState(fr, t, b.genome).line) diff.push(t.id);   // what each pod reads as: the mark never sits on two identical lines
-  return diff;
-}
-export const canCompare = (st, a, b) => compareDiff(st, a, b) !== null;
 // Letting a pod go (the pod inventory's design): it only tidies and pays nothing; a shed pod keeps its line (shed, of, genome) to be found again as itself; every read on it stays on the species (the field guide keeps what was read), and the Companion learns of it at the next dock.
 export function returnPod(st, p) {
   if (!st.tray.includes(p)) return { ok: false };
