@@ -40,9 +40,6 @@ void prim_run(uint32_t run);   /* the run the nodes sent from now on belong to: 
 int prim_text_size(void);
 int prim_measure(int code);     /* the width in px of prim_text() set in the font of that code (PRIM_FONT_*), or -1 for a code the face has no font for */
 uint8_t *prim_asset(int handle, int w, int h);   /* a picture's pixels (B, G, R, A in memory), for the page to fill; NULL when refused */
-int prim_snapshot(int x, int y, int w, int h);   /* the screen's objects as drawn now, the rect (x, y, w, h) copied into the face's one snapshot picture (lv_snapshot): its handle, or -1 */
-void prim_snapshot_free(void);                   /* release the snapshot */
-int prim_snapshot_handle(void);                  /* the snapshot's handle, or -1 when there is none */
 uint8_t *prim_asset_ptr(int handle);   /* the pixels of a picture already allocated, or NULL */
 void prim_asset_free(int handle);       /* release a picture (its pixels); a node still showing it is refused until it is sent again */
 int prim_asset_limit(void);
@@ -87,10 +84,9 @@ int prim_asset_diff_box(int fh, int th, int out[4]);    /* the change box: pixel
 int prim_asset_feet(int handle, int alpha, int rows, int out[3]);
 int prim_asset_layer_of(int handle);   /* the layer the host gave a picture (art or painted; art when it gave none) */
 /* {"regions":[{"id","layer","rect":[x,y,w,h]}...],"type":[{"text","px","region","role","ground","x","w","cap","base"}...],"nodes":[[id,kind,layer,region,x,y,w,h,flags,inkx,inky,inkw,inkh,run,solidx,solidy,solidw,solidh]...],
-   "snapshot":{"region","from":[x,y,w,h],"at":[x,y],"nodes":[...]},"refused":n,"objects":n,"table":n,"pictures":n}
+   "refused":n,"objects":n,"table":n,"pictures":n}
    into buf (a clip's children count only where the clip shows them; objects are LVGL's, table is the face's node table; a text's px is its font code, cap and base its cap top and baseline rows, role and
    ground what the words set it by, "" when set by size; nodes: every node shown with a size in draw order, flags 1 ring, 2 in a clip, 4 hold, 8 a window of a larger picture, 16 the window cuts solid ink,
-   32 composed content (the snapshot), see node_json in prim.c; snapshot, only while a node shows the face's snapshot: the region and place of that node, the source rect and the source screen's nodes cut
-   to it as they were when prim_snapshot ran); returns its length, or -1 if it does not fit. */
+   see node_json in prim.c); returns its length, or -1 if it does not fit. */
 int prim_log_json(char *buf, int cap);
 #endif

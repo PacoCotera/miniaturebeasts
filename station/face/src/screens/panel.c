@@ -20,13 +20,11 @@
 #define F "frame"
 #define RP "regions.panel"
 #define MAXCARDS 3
-/* the Incubate | Keep shaping form (T-20261016-222; build spec section 6a; panel.json `incubate`): two bezels over the device ground, each with a header (the verb; Incubate's price and the founder's pod) and a window: the sealed capsule with this founder's pod, and Create as it stood when it was left (the face's snapshot) */
-static int incubate_form(void) { return strcmp(v_pstr("overlay.form"), "incubate") == 0; }
 static int hatchnow_form(void) { return strcmp(v_pstr("overlay.form"), "hatchnow") == 0; }   /* the Hatch now | Wait form: the same frame (bezels, windows, header, focus) as the Incubate form, with the Incubator's day looks in the windows */
 #define PN "panel"
 static int ncards(void) { int n = v_plen("overlay.regions.cards"); return n < 0 ? 0 : n > MAXCARDS ? MAXCARDS : n; }
 static void card_rect(int i, int n, int r[4]) {
-  if (incubate_form() || hatchnow_form()) { v_srect(PN, v_fmt("incubate.%s", i == 0 ? "bezels.incubate" : "bezels.keep"), r); (void)n; return; }
+  if (hatchnow_form()) { v_srect(PN, v_fmt("incubate.%s", i == 0 ? "bezels.incubate" : "bezels.keep"), r); (void)n; return; }
   layout_list_pitch(F, RP ".cards", n, i, r);
 }
 static const char *card_id(int i) { return v_pstr(v_fmt("overlay.regions.cards.%d.id", i)); }
@@ -114,7 +112,7 @@ static void build_card(int i, int n, int focused) {
 static void build_ring(int n) {
   const char *c = v_focus_cur_at("overlay.focus.cur"); if (!*c) return;
   for (int i = 0; i < n; i++) if (strcmp(c, v_fmt("card.%s", card_id(i))) == 0) {
-    int r[4], box[4]; card_rect(i, n, r); int in = incubate_form() || hatchnow_form() ? 0 : spec_int(F, "focus.ring.reach", 5) - v_si(F, RP ".ring.out", 4); if (in < 0) in = 0;
+    int r[4], box[4]; card_rect(i, n, r); int in = hatchnow_form() ? 0 : spec_int(F, "focus.ring.reach", 5) - v_si(F, RP ".ring.out", 4); if (in < 0) in = 0;
     box[0] = r[0] + in; box[1] = r[1] + in; box[2] = r[2] - 2 * in; box[3] = r[3] - 2 * in;
     v_region("focus", LAYER_CHROME); word_focusRing("focus", "panel", "focus.targets.card", box); return;
   }
@@ -141,21 +139,6 @@ static void build_price(const int r[4]) {
 static void build_window_frame(int i, const int w[4]) {
   int rad = v_si(PN, "incubate.windows.radius", 6);
   v_region(v_fmt("panelWindow.%d", i), LAYER_CHROME); kit_windowFrame(v_fmt("panel.window.%d", i), w[0], w[1], w[2], w[3], rad, v_token(F, v_scol_or(PN, "incubate.bezels.fill", "bone")), v_token(F, v_scol_or(PN, "incubate.windows.edge", "bone")));
-}
-static void build_incubate_left(const int w[4]) {
-  const char *room = v_pstr("overlay.regions.left.room"), *interior = v_pstr("overlay.regions.left.interior"), *pod = v_pstr("overlay.regions.left.pod"), *glass = v_pstr("overlay.regions.left.glass"), *shell = v_pstr("overlay.regions.left.shell"), *seal = v_pstr("overlay.regions.left.seal");
-  int iw = v_pint("overlay.regions.left.layerSize.0", 0), ih = v_pint("overlay.regions.left.layerSize.1", 0), ax = v_sk(PN, "incubate.left.layers", 0), ay = v_sk(PN, "incubate.left.layers", 1);
-  v_region("panelRoom", LAYER_PAINTED); if (*room) v_sprite("panel.left.room", room, w[0], w[1], w[2], w[3]);
-  if (*interior && iw > 0) v_sprite("panel.left.interior", interior, ax, ay, iw, ih);
-  { int pw = v_pint("overlay.regions.left.podSize.0", 0), ph = v_pint("overlay.regions.left.podSize.1", 0), anx = v_pint("overlay.regions.left.podAnchor.0", 0), any = v_pint("overlay.regions.left.podAnchor.1", 0);
-    if (*pod && pw > 0) v_sprite("panel.left.pod", pod, v_sk(PN, "incubate.left.foot", 0) - anx, v_sk(PN, "incubate.left.foot", 1) - any, pw, ph); }
-  if (*glass && iw > 0) v_sprite("panel.left.glass", glass, ax, ay, iw, ih);
-  if (*shell && iw > 0) v_sprite("panel.left.shell", shell, ax, ay, iw, ih);
-  if (*seal && iw > 0) v_sprite("panel.left.seal", seal, ax, ay, iw, ih);
-}
-/* the right window: Create as it stood when it was left, the face's own snapshot of it (prim_snapshot), 1:1 */
-static void build_incubate_right(const int w[4]) {
-  v_region("panelSnapshot", LAYER_PAINTED); v_snapshot("panel.right.snapshot", w[0], w[1], w[2], w[3]);
 }
 /* ---- the Hatch now | Wait form (panel.json `hatchnow`) ---- */
 /* the bar's window of its layer: lit from the left, `px` wide from litFrom; the whole bar with its glow at the full width */
@@ -205,19 +188,8 @@ static void build_hatchnow(void) {
   build_growing(wr); build_window_frame(1, wr);
   { anim_state_t t; if (!anim_get(ANIM_DITHER, "stage", &t)) build_ring(2); }
 }
-static void build_incubate(void) {
-  int stage[4]; if (!v_spec_rect("frame", "regions.stage.rect", stage)) return;
-  v_region("panelGround", LAYER_CHROME); v_rect("panel.ground", stage[0], stage[1], stage[2], stage[3], v_token(F, v_scol_or(PN, "incubate.ground", "bone")));
-  int l[4], r[4], wl[4], wr[4]; card_rect(0, 2, l); card_rect(1, 2, r); v_srect(PN, "incubate.windows.left", wl); v_srect(PN, "incubate.windows.right", wr);
-  build_bezel(0, l, v_pstr("overlay.regions.verbs.incubate")); build_bezel(1, r, v_pstr("overlay.regions.verbs.keep"));
-  build_price(l);
-  build_incubate_left(wl); build_window_frame(0, wl);
-  build_incubate_right(wr); build_window_frame(1, wr);
-  { anim_state_t t; if (!anim_get(ANIM_DITHER, "stage", &t)) build_ring(2); }   /* the ring stands once the dither in has settled: no ring while a hold drops it (rule 1) */
-}
 void panel_words(void) {
   int n = ncards(); if (n <= 0) { v_error("word decisionPanel: a panel has at least one card"); return; }
-  if (incubate_form()) { build_incubate(); return; }
   if (hatchnow_form()) { build_hatchnow(); return; }
   build_veil(); build_plate(); build_title();
   const char *cur = v_focus_cur_at("overlay.focus.cur");
