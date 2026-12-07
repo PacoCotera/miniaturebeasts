@@ -6,7 +6,7 @@ import { roomTop, ROOM_KEYS } from "../nav.mjs";
 import { leaveCargo } from "./cargo.mjs";
 import { arrive, later, endArrival } from "./arrival.mjs";
 import * as home from "./home.mjs";
-import { researchKey, openInventory, openRoom, toRoom } from "./pods.mjs";
+import { researchKey } from "./pods.mjs";
 import { openSpecies, openFamily } from "./library.mjs";
 import { frameOf } from "../genome.mjs";
 import { carryPlan, snapshot, restore, subjectOf, cuesOf, ROOM_MARK } from "../carry.mjs";
@@ -26,7 +26,7 @@ export function roomKey(h, key) {
   leaveCargo(h);    // a room key on Cargo finishes an opening as a cut, or closes the end, and opens its section
   endArrival(h);    // a room key on the arrival is Later, and then it acts
   if (key === "home") return home.homeKey(h);   // the room (station step 4): from anywhere the room with the ring on one of its own; in the room what the Idle line says waits, the Probe bench when docked, else rest
-  else if (key === "research") { researchKey(h); return true; }   // two faces (the pods design): the reading room on its pod, a second press the inventory
+  else if (key === "research") { researchKey(h); return true; }   // the nursery
   else if (key === "habitat") { ui.viv.f = null; ui.viv.view = "wall"; ui.viv.page = 0; ui.viv.pick = null; }   // the Vivarium key: the ring on the mibi last seen up close, its resident else its tile (vivarium.json focus.entry.vivariumKey)
   h.goto(SCREEN_OF[key]);
   return true;
@@ -36,11 +36,8 @@ export function roomKey(h, key) {
 function carry(h, key, plan) {
   const ui = h.ui, from = snapshot(h);
   ui.cross = null; ui.sit = null; ui.hab.namer = null; ui.panel = null; leaveCargo(h); endArrival(h);
-  const q = plan.pod != null ? S.podById(h.st, plan.pod) : null, sid = plan.species;
-  if (plan.act === "read") toRoom(h, q);
-  else if (plan.act === "page") openSpecies(h, sid);
+  if (plan.act === "page") openSpecies(h, plan.species);
   else if (plan.act === "close") { ui.hab.id = plan.mibi; ui.hab.f = "resident"; h.goto("habitat"); }
-  else if (plan.act === "pods") { openInventory(h, { from: "home", chips: [sid], first: true }); ui.pods.carryFilter = true; }
   else if (plan.act === "family") openFamily(h, plan.mibi);
   ui.carry = { key, to: ui.screen, from };
   return true;

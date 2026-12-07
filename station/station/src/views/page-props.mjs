@@ -9,7 +9,6 @@ import { coatOf, PAINTED_COAT } from "../stands.mjs";
 import { ownLooks } from "../looks.mjs";
 import { shapeOf, scalePlace, shapeModel } from "../trait-shapes.mjs";
 import { roundOf, squareOf } from "../trait-crops.mjs";
-import { pageModel } from "./reading-props.mjs";
 import { fill } from "./words.mjs";
 import { youngLines } from "../pairing-model.mjs";
 import { boardColumns } from "../nursery-board.mjs";
@@ -17,6 +16,19 @@ import { boardColumns } from "../nursery-board.mjs";
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
 const isDoings = (ch) => ch.traits.every((t) => t.nature === "doing");
+
+// Her page (station step 2b): a trait about what she does is a stretch of its scale (the wide "roughly known") that narrows with each sighting, a mark once PAGE_SIGHTS pin it down; a set of a doing shows no look until then.
+// The stretch holds where she is, placed by a hash of her and the trait so it is not centred on her; her mark and her two copies are left out while it shows.
+export function pageModel(st, fr, t, p, others, blank) {
+  if (blank) return shapeModel(fr, t, null, others);   // her page, a chapter not yet looked at: every possibility, nothing of hers
+  const m = p.page ? S.mibiById(st, p.mibi) : null, f = m ? S.pageKnown(m, t) : 1;
+  if (f >= 1) { const full = shapeModel(fr, t, p.genome, others); return !m || S.pageLensed(m, t) ? full : unlensed(full); }
+  if (shapeOf(fr, t) !== "scale") return shapeModel(fr, t, null, others);
+  const at = scalePlace(fr, t, p.genome)?.shows ?? 0.5, w = 0.7 * (1 - f), off = (parseInt(hash(m.id + ":" + t.id).slice(0, 4), 16) % 61) / 100 + 0.2, lo = clamp(at - off * w, 0, 1 - w);
+  return { ...shapeModel(fr, t, p.genome, others, [lo, lo + w]), shows: null, copies: null };
+}
+// Until the lens has been pointed at a trait, what she carries there is not shown: a scale's two copies, a set's hidden look (its `none` stays as it was, so the card gives no hint).
+const unlensed = (model) => (model.shape === "scale" ? { ...model, copies: null } : { ...model, looks: model.looks.map((l) => ({ ...l, hidden: false })) });
 
 // The origin line under her name: her kind, and where she came from when her record has it (`from.g`: the place she was found or her pod's, as the Vivarium and Let go say it).
 export function originOf(m) { const where = S.PLACE_WORD[m.from?.g]; return S.cap(S.spName(m)) + (where ? ` · from the ${where}` : ""); }

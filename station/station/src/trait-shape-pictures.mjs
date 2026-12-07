@@ -1,6 +1,5 @@
 // The picture of a trait's shape (trait-shapes.mjs's model), composed in the logic process once by id and sent to the face as one picture (the face never blends or scales): UI chrome drawn by code, as the
-// rules allow (bars, marks, stretches, cards and their rims); no text and no art in it. The words (the trait, the end looks, the card looks) are the face's: it places them from the same LAYOUT, which is
-// also `pods.json` regions.read.right.shapes (tests/trait-shapes.test.mjs holds the two equal); the props carry only what the words say. Three sizes: large (the trait's own page), small (a chapter's
+// rules allow (bars, marks, stretches, cards and their rims); no text and no art in it. The words (the trait, the end looks, the card looks) are the face's: it places them from `pods.json` regions.page.scale; the props carry only what the words say. Three sizes: large (the trait's own page), small (a chapter's
 // rows), tiny (the board's row).
 //   scale  one track (the kind's own range; coloured end to end when `opts.colours` says so), a gold mark where she is, two blue marks above it for the copies she carries, a small pale dot below for each
 //          of the player's other mibis, a wide dashed stretch for "roughly known". The pictured ends and middle are art slots: none is drawn here (`slotsOf`), and the report lists them.

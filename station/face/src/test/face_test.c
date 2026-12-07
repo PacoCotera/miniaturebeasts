@@ -74,9 +74,9 @@ static void focus_vectors(const char *dir) {
   printf("focus: %d cases, %d refusals, %d sound graphs\n", ncases, nref, nok);
   free(js);
 }
-/* the graphs the spec files carry must pass the face's own refusals: one per Pods state, and Home's */
+/* the graphs the spec files carry must pass the face's own refusals: Pods' and Home's */
 static void spec_graphs(const char *dir) {
-  static const struct { const char *file, *screen, *path; } G[] = { { "pods.json", "pods", "focus.inventory" }, { "pods.json", "pods", "focus.filter" }, { "pods.json", "pods", "focus.find" }, { "pods.json", "pods", "focus.read" }, { "pods.json", "pods", "focus.compare" }, { "home.json", "home", "focus.graph" } };
+  static const struct { const char *file, *screen, *path; } G[] = { { "pods.json", "pods", "focus.page" }, { "home.json", "home", "focus.graph" } };
   for (size_t i = 0; i < sizeof G / sizeof *G; i++) {
     char path[512], err[200], what[160]; snprintf(path, sizeof path, "%s/%s", dir, G[i].file); long len; char *js = slurp(path, &len);
     snprintf(what, sizeof what, "%s %s", G[i].file, G[i].path);

@@ -2,13 +2,11 @@
 // (m = { st, sv, settings, ui, specs }: the host's `h`, or the page's own parts), `cuesOf(m)` is the bottom line's cues (the key's room icon and a word, one a live carry), and `snapshot` / `restore`
 // keep and bring back where a carry started (← after a carry, the lead's ruling). Nothing here draws or spends. The yellow key (Home) never carries.
 //   ring on                  green (Vivarium)                    blue (Pods)                           purple (Library)
-//   a pod                    -                                   Read it: its reading room (Pods only) its species page
-//   a mibi                   up close (not from Habitat)         Pods filtered to its kind             its family (Level 3)
-//   a species (Library)      Visit: its mibi up close            its pods                              -
+//   a mibi                   up close (not from Habitat)         -                                     its family (Level 3)
+//   a species (Library)      Visit: its mibi up close            -                                     -
 import * as S from "./state.mjs";
 import * as Lib from "./library.mjs";
 import { frameOf, frameIds } from "./genome.mjs";
-import { listOf } from "./views/pods-props.mjs";
 import { idOf } from "./views/vivarium-props.mjs";
 import { measureRole } from "../../ui/specs/measure.mjs";
 
@@ -27,17 +25,9 @@ function fitWord(m, filled, fallback) {
 }
 const livingMibi =(st, id) => { const x = id != null ? S.mibiById(st, id) : null; return x && !x.released ? x : null; };
 
-// What the ring is on: { kind: "pod", pod, reading? } | { kind: "mibi", mibi } | { kind: "species", species } | null.
+// What the ring is on: { kind: "mibi", mibi } | { kind: "bud", species } | { kind: "species", species } | null.
 export function subjectOf(m) {
-  const { st, ui, settings } = m, sc = ui.screen;
-  if (sc === "pods") {
-    const p = ui.pods; if (p.cmp || p.choosing) return null;
-    if (p.view === "inventory" || !p.view) {
-      const k = /^card\.(\d+)$/.exec(p.focus?.cur ?? ""), e = k ? listOf(st, m.specs.pods, p, settings)[+k[1]] : null; return e ? { kind: "pod", pod: e.p } : null;
-    }
-    if (p.view === "room" || p.view === "trait") { const q = S.benchPod(st); return q ? { kind: "pod", pod: q, reading: true } : null; }
-    return null;
-  }
+  const { st, ui } = m, sc = ui.screen;
   if (sc === "habitat") { const x = livingMibi(st, ui.hab.id); return x ? { kind: "mibi", mibi: x } : null; }
   if (sc === "vivarium") { const f = ui.viv.f ?? "", id = idOf(f) ?? (/^(?:cell|plate)\./.test(f) ? ui.viv.last : null), x = livingMibi(st, id); return x && !/^room\./.test(f) ? { kind: "mibi", mibi: x } : null; }
   if (sc === "incubator") { const b = st.bud; return b?.species && frameIds().includes(b.species) ? { kind: "bud", species: b.species } : null; }   // the pod that is growing: the purple key shows its species' page once the species is met
@@ -46,42 +36,28 @@ export function subjectOf(m) {
   if (sc === "library.family") { const id = ui.lib.species, n = ui.lib.l3?.[id]?.node, x = /^node\.(\d+)$/.test(n ?? "") ? livingMibi(st, +n.slice(5)) : null; return x ? { kind: "mibi", mibi: x } : null; }
   return null;
 }
-const spWord = (x) => S.cap(S.spName(x));
-const speciesPods = (st, sid) => st.tray.some((p) => p.idd && S.speciesOf(p) === sid);
 const homeMibiOf = (st, sid) => st.mibis.find((x) => !x.released && S.speciesOf(x) === sid) ?? null;
 
 // The plan of one key: { act, word, ...what } or null where the key has nothing to carry (it does what it does today).
 export function carryPlan(m, key) {
   const { st, settings, ui } = m; if (ui.idle || ui.panel || ui.hab?.namer) return null;   // an open panel or namer: a room key closes it and acts as everywhere
   const sub = subjectOf(m), W = words(m); if (!sub || !KEYS.includes(key)) return null;
-  if (sub.kind === "pod") {
-    const p = sub.pod, idd = !!p.idd, sid = idd ? S.speciesOf(p) : null;
-    if (key === "habitat") return null;   // a pod has nothing to carry to the Vivarium: the key is the room's top
-    if (key === "research") return sub.reading ? null : { act: "read", word: W.read ?? "Read it", pod: p.id };
-    return idd && Lib.speciesStatus(st, sid) !== "unmet" ? { act: "page", word: fitWord(m, fill(W.page ?? "{Name} page", { Name: spWord(p) }), W.itsPage ?? "Its page"), species: sid } : null;
-  }
   if (sub.kind === "bud") return key === "library" && Lib.speciesStatus(st, sub.species) !== "unmet" ? { act: "page", word: fitWord(m, fill(W.page ?? "{Name} page", { Name: S.cap(frameOf(sub.species).species.name) }), W.itsPage ?? "Its page"), species: sub.species } : null;
   if (sub.kind === "mibi") {
     const x = sub.mibi, sid = S.speciesOf(x);
     if (key === "habitat") return ui.screen === "habitat" ? null : { act: "close", word: W.look ?? W.visit ?? "Visit", mibi: x.id };
-    if (key === "research") return speciesPods(st, sid) ? { act: "pods", word: fitWord(m, fill(W.pods ?? "{Species} pods", { Species: spWord(x) }), W.itsPods ?? "Its pods"), species: sid } : null;
+    if (key === "research") return null;
     return ui.screen === "library.family" ? null : Lib.speciesStatus(st, sid) === "found" ? { act: "family", word: W.family ?? "Family", mibi: x.id } : null;
   }
   if (sub.kind === "species") {
     const sid = sub.species;
     if (key === "habitat") { const x = homeMibiOf(st, sid); return x ? { act: "close", word: W.visit ?? "Visit", mibi: x.id } : null; }
-    if (key === "research") return speciesPods(st, sid) ? { act: "pods", word: fitWord(m, fill(W.pods ?? "{Species} pods", { Species: S.cap(frameOf(sid).species.name) }), W.itsPods ?? "Its pods"), species: sid } : null;
     return null;
   }
   return null;
 }
-// A carry that does what ✓ already says needs no cue (the controls scheme): blue on a pod in the collection under Read (✓ is "Take to the reading room"), green on a mibi in the Vivarium (✓ goes up close). The key still carries.
-export function sameAsConfirm(m, plan) {
-  if (plan.act === "read") return m.ui.screen === "pods" && (m.ui.pods.verb ?? "read") === "read" && !m.ui.pods.fixed;
-  if (plan.act === "close") return m.ui.screen === "vivarium";
-  if (plan.act === "grow") return m.ui.screen === "pods" && m.ui.pods.verb === "grow";   // the Incubator's picker: ✓ is Grow it
-  return false;
-}
+// A carry that does what ✓ already says needs no cue (the controls scheme): green on a mibi in the Vivarium (✓ goes up close). The key still carries.
+export const sameAsConfirm = (m, plan) => plan.act === "close" && m.ui.screen === "vivarium";
 // The bottom line's cues: [{ key, room, word }] in key order, one for each live carry that is not what ✓ says. A carry that was just made shows its own key as a second-tap cue ({ ..., second: true }: the room's name; a second tap is the room's top).
 export function cuesOf(m) {
   if (m.ui.idle || m.ui.panel || m.ui.hab?.namer) return [];

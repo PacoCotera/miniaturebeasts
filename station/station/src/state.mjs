@@ -23,11 +23,11 @@ export const SAVE_KEY = "mbrw-save-v8", SAVE_V = 10, SAVE_VS = [10], V7_KEY = "m
 export const OLD_SAVE_KEYS = ["mbrw-exploration-v1", "mbrw-exploration-v2", "mbrw-exploration-v3", "mbrw-exploration-v4", "mbrw-exploration-v5", "mbrw-exploration-v6", V7_KEY];
 export const DEV_KEY = "mbrw-station-dev";
 // The decided prices.
-export const PRICE = { identify: 1 /* Data: ◆1, always, no free first one (owner 2026-10-11 15:20) */, readTrait: 1, change: 1, growE: 2, growS: 4, crossE: 2, crossS: 2 /* the cross costs half of a grow's Essence (editorial 2026-11-09): both parents are paid for */, mend: 1, tier2E: 12, tier2D: 4, freshen: 1 /* Essence for FRESHEN_TURNS more turns of a pod's life, up to full */ };
+export const PRICE = { identify: 1 /* Data: ◆1, always, no free first one (owner 2026-10-11 15:20) */, readTrait: 1, change: 1, growE: 2, growS: 4, crossE: 2, crossS: 2 /* the cross costs half of a grow's Essence (editorial 2026-11-09): both parents are paid for */, mend: 1, tier2E: 12, tier2D: 4 };
 // Letting a pod go and releasing a mibi pay nothing (owner 2026-10-28 20:42 and 23:16): there is no price for them here.
 // Pods at home: no rack and no cap (owner 2026-10-28 20:26, 20:36). Every pod brought home is in st.tray, in the order it came; st.waiting stays in the save's shape, always empty.
-// A pod keeps POD_LIFE world turns after it comes home; world turns move only with expeditions; the pod on the reading-room bench does not dry; amber from DRYING_SOON turns left (the pod inventory's design; all tune).
-export const POD_LIFE = 12, FRESHEN_TURNS = 4, DRYING_SOON = 4, DRIED_KEEP = 30;
+// A pod keeps POD_LIFE world turns after it comes home; world turns move only with expeditions (the pod inventory's design; all tune).
+export const POD_LIFE = 12, DRIED_KEEP = 30;
 export const ROOM = 8, ROOMS_MAX = ROOM_RULES.max;   // places in a room, rooms in the Vivarium at most (rooms-rules.json)
 export const ROOM_NAMES = ROOM_RULES.themes.map((t) => t.name), ROOM_THEMES = ROOM_RULES.themes.map((t) => t.id);
 export const TIER = { 1: { shield: 3 }, 2: { shield: 4 } };
@@ -114,7 +114,7 @@ export function freshSt(wid, turn, now = Date.now()) {
   return installBud({ schema: ST_SCHEMA, wid: wid == null ? null : wid, at: now, turn: turn || 0, e: START.e, d: START.d, s: START.s,
     tray: [], waiting: [], samples: [], accepted: [], devBay: [], known: [], met: [], knownIds: [], metIds: [], readOnce: {}, guide: {}, libSeen: {}, readEver: false, freeId: false, firstMibi: true,
     mibis: [], nextMibi: 1, nameN: 0, namesUsed: [], bud: null, rooms: 1, sheds: [], sitting: null, moments: {}, welcomeGiven: false, owed: [], doorAt: null, wish: {}, face: {}, sittingCrates: [], outbox: [],
-    dock: { docked: false, at: now }, dockN: 0, carryReqs: [], carrySeq: 0, carryRefusedSeen: 0, probe: null, mendFull: false, returned: [], log: [], readingPod: null, dried: [] });
+    dock: { docked: false, at: now }, dockN: 0, carryReqs: [], carrySeq: 0, carryRefusedSeen: 0, probe: null, mendFull: false, returned: [], log: [], dried: [] });
 }
 export function logEv(st, t) { st.log.push("T" + (st.turn + 1) + " · " + t); if (st.log.length > 60) st.log.splice(0, st.log.length - 60); }
 
@@ -188,7 +188,7 @@ function dropBench(st) {
   const bench = st.tray.find((p) => p.id === st.readingPod);
   if (bench && bench.keep != null) { bench.dryAt = (st.turn | 0) + bench.keep; delete bench.keep; }
   for (const p of st.tray) if (p.store) { if (Number.isFinite(p.store.d) && p.store.d > 0) st.d += p.store.d | 0; delete p.store; }
-  st.readingPod = null; delete st.readHome;
+  delete st.readingPod; delete st.readHome;
 }
 // What a record may lack after an older write.
 export function normalize(st, now = Date.now()) {
@@ -618,7 +618,6 @@ export function compareDiff(st, a, b) {
 }
 export const canCompare = (st, a, b) => compareDiff(st, a, b) !== null;
 // Letting a pod go (the pod inventory's design): it only tidies and pays nothing; a shed pod keeps its line (shed, of, genome) to be found again as itself; every read on it stays on the species (the field guide keeps what was read), and the Companion learns of it at the next dock.
-// The one guard: a pod that carries the goal, or the only pod of its species, asks once (letGoGuard); the screen asks, the rule does not.
 export function returnPod(st, p) {
   if (!st.tray.includes(p)) return { ok: false };
   leavePod(st, p);
@@ -626,71 +625,21 @@ export function returnPod(st, p) {
   logEv(st, "Let " + aAn(podName(p)) + " pod go · its reads stay in the field guide");
   return { ok: true, msg: "Back to the " + (PLACE_WORD[p.g] || "wild") + " · its reads stay in the field guide" };
 }
-// What letting this pod go asks first: "goal" (it carries the goal), "only" (the only pod of its species at home, an identified one), or null.
-export function letGoGuard(st, p) {
-  if (!p) return null;
-  if (podGoal(st, p)) return "goal";
-  if (p.idd && !st.tray.some((q) => q !== p && q.idd && speciesOf(q) === speciesOf(p))) return "only";
-  return null;
-}
-// A pod leaves home (grown, let go): off the bench if it was there.
-function leavePod(st, p) { st.tray = st.tray.filter((q) => q !== p); if (st.readingPod === p.id) st.readingPod = null; delete p.keep; }
+// A pod leaves home (grown, let go).
+function leavePod(st, p) { st.tray = st.tray.filter((q) => q !== p); }
 
 // --- freshness: a pod dries POD_LIFE world turns after it comes home, gently -----------------------------------------
-// Turns left: the bench pod's are kept (p.keep) while it sits there; any other pod's run down with the world turn. 0 or less is dried.
-export const onBench = (st, p) => !!p && st.readingPod === p.id;
-export const turnsLeft = (st, p) => (onBench(st, p) ? p.keep ?? POD_LIFE : (p.dryAt ?? (st.turn | 0) + POD_LIFE) - (st.turn | 0));
-// What the card and the panel show: { left, full, amber, bench, words }: amber from DRYING_SOON turns left, never on the bench; words in the copy's placeholders.
-export function podFreshness(st, p) {
-  const left = Math.max(0, turnsLeft(st, p)), bench = onBench(st, p), amber = !bench && left <= DRYING_SOON;
-  const words = bench ? "kept fresh on the bench" : left <= 1 ? "dries out next turn" : amber ? "dries out in " + left + " turns" : "fresh for " + left + " turns";
-  return { left, life: POD_LIFE, full: left >= POD_LIFE, amber, bench, words };
-}
-export const dryingSoon = (st, p) => podFreshness(st, p).amber;
-// The pods that dry out at the next world turn (one turn left, not on the bench): Home's "dries out next turn" notice.
-export const dryingNext = (st) => st.tray.filter((p) => !onBench(st, p) && turnsLeft(st, p) <= 1);
-// Freshening: 1 Essence for each FRESHEN_TURNS turns the pod is down, rounded up, and the press brings it to full (a pod is never fresher than new): a pod 6 turns down costs 2.
-export function freshenCost(st, p, settings = DEFAULT_SETTINGS) { const down = POD_LIFE - Math.max(0, turnsLeft(st, p)); return down <= 0 ? 0 : price(Math.ceil(down / FRESHEN_TURNS) * PRICE.freshen, settings); }
-export function freshenBlock(st, p, settings = DEFAULT_SETTINGS) {
-  if (!p || !st.tray.includes(p)) return "no such pod";
-  const c = freshenCost(st, p, settings); if (!c) return "already fresh";
-  if (st.s < c) return "needs ❀ " + c + " · you have ❀ " + st.s;
-  return "";
-}
-export function freshen(st, p, settings = DEFAULT_SETTINGS) {
-  const b = freshenBlock(st, p, settings); if (b) return { ok: false, why: b };
-  const cost = freshenCost(st, p, settings); st.s -= cost;
-  if (onBench(st, p)) p.keep = POD_LIFE; else p.dryAt = (st.turn | 0) + POD_LIFE;
-  logEv(st, "Watered " + aAn(podName(p)) + " pod · " + spendText(0, 0, cost));
-  return { ok: true, cost };
-}
-// Freshen these (the filter tray): every pod named, to full, in the order given ("by use"), while the Essence lasts; { cost, n, of } before the press, and freshenAll spends it.
-export function freshenPlan(st, pods, settings = DEFAULT_SETTINGS) {
-  let left = st.s, cost = 0, n = 0, total = 0, of = 0;
-  for (const p of pods) { const c = freshenCost(st, p, settings); if (!c) continue; of++; total += c; if (c <= left) { left -= c; cost += c; n++; } }
-  return { cost, n, of, total };
-}
-export function freshenAll(st, pods, settings = DEFAULT_SETTINGS) {
-  const done = []; for (const p of pods) { if (freshenCost(st, p, settings) && freshenCost(st, p, settings) <= st.s) { const r = freshen(st, p, settings); if (r.ok) done.push(p.id); } }
-  return { ok: done.length > 0, ids: done };
-}
-// The reading room's bench holds one pod: taking one in sends the old one back to its niche with its clock running again from where it stopped. Nothing is spent.
-export function putOnBench(st, p) {
-  if (!p || !st.tray.includes(p)) return { ok: false };
-  if (st.readingPod === p.id) return { ok: true, again: true };
-  const old = st.tray.find((q) => q.id === st.readingPod);
-  if (old) { old.dryAt = (st.turn | 0) + (old.keep ?? POD_LIFE); delete old.keep; }
-  p.keep = Math.max(1, turnsLeft(st, p)); st.readingPod = p.id;
-  return { ok: true, old: old ? old.id : null };
-}
-export const benchPod = (st) => st.tray.find((q) => q.id === st.readingPod) || null;
-// The world turn moved: every pod whose life ran out (not the bench pod) becomes a husk. It leaves home and pays nothing; its reads stay on the species and its origin is kept in
-// st.dried (the species' record for the Library, and the husk the inventory shows once: `shown` false until the screen has shown it). Returns the records made.
+// Turns left: a pod's run down with the world turn. 0 or less is dried.
+export const turnsLeft = (st, p) => (p.dryAt ?? (st.turn | 0) + POD_LIFE) - (st.turn | 0);
+// The pods that dry out at the next world turn (one turn left): Home's "dries out next turn" notice.
+export const dryingNext = (st) => st.tray.filter((p) => turnsLeft(st, p) <= 1);
+// The world turn moved: every pod whose life ran out becomes a husk. It leaves home and pays nothing; its reads stay on the species and its origin is kept in
+// st.dried (the species' record for the Library). Returns the records made.
 export function dryPods(st) {
   const out = [];
   return out;   // pods never dry (owner 2026-11-19 13:1x; station step 5: the shelf has no limit and its pods keep for good); the husks below stay for a save that holds some
   for (const p of [...st.tray]) {
-    if (onBench(st, p) || turnsLeft(st, p) > 0) continue;
+    if (turnsLeft(st, p) > 0) continue;
     leavePod(st, p);
     const rec = { id: p.id, sp: p.sp, species: speciesOf(p), idd: p.idd ? 1 : 0, g: p.g ?? null, how: p.how ?? null, of: p.of ?? null, read: [...(p.read || [])], turn: st.turn | 0, shown: false };
     st.dried.push(rec); out.push(rec);
@@ -699,10 +648,6 @@ export function dryPods(st) {
   if (st.dried.length > DRIED_KEEP) st.dried.splice(0, st.dried.length - DRIED_KEEP);
   return out;
 }
-// The husks the inventory shows on its next open (once), and marking them shown when the screen is left.
-export const unshownHusks = (st) => st.dried.filter((r) => !r.shown);
-export function husksShown(st) { for (const r of st.dried) r.shown = true; }
-
 // --- the goal on a pod: the looks pinned for a species (st.wish, the goal's one record in the save) -------------------------------------
 // A pod carries the goal when it glints on a chapter that holds a goal trait, or when a chapter read shows a goal look. Returns the goal's trait ids it touches ([] when none).
 export function podGoalTraits(st, p) {
@@ -886,10 +831,9 @@ export function goalKey(st, sv, settings = DEFAULT_SETTINGS, doors) {
     for (const p of st.tray) { if (!p.idd || speciesOf(p) !== sp) continue; const fr = frameOf(sp); if (!fr) continue;
       for (const ch of fr.chapters) { if (p.read.includes(ch.id) || (ch.sealed && !settings.sealedOpen)) continue; const cost = readCost(st, p, ch.id, settings); if (cost == null) continue; cand.push({ pod: p, chapter: ch.id, glint: glint(st, p, ch.id), cost }); } }
     cand.sort((a, b) => (b.glint ? 1 : 0) - (a.glint ? 1 : 0) || a.cost - b.cost);
-    if (cand[0]) {   // a chapter is read from the pod's store: put Data in (the pocket), or go out while the store holds its price
-      const c = cand[0], held = c.pod.store ? c.pod.store.d | 0 : 0;
-      if (held >= c.cost && onBench(st, c.pod)) return { key: "goOut" };
-      return st.d > 0 || held ? { key: "put", species: sp, pod: c.pod.id, chapter: c.chapter, glint: c.glint, cost: c.cost } : short(0, c.cost, 0); }
+    if (cand[0]) {   // a chapter is read: put Data in (the pocket)
+      const c = cand[0];
+      return st.d > 0 ? { key: "put", species: sp, pod: c.pod.id, chapter: c.chapter, glint: c.glint, cost: c.cost } : short(0, c.cost, 0); }
     if (cs.length) return { key: "openBay" };
     const fresh = st.tray.find((p) => !p.idd && speciesOf(p) === sp);
     if (fresh) { const c = identifyCost(st, settings); return canPay(st, 0, c, 0) ? { key: "identify", species: sp } : short(0, c, 0); }

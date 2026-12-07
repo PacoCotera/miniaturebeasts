@@ -8,7 +8,7 @@ import { G, FX, UI, SPECS, LAYER, msg, goScreen, save, need, docked, hasWorld, p
 import * as S from "./state.mjs";
 import { speciesStatus } from "./library.mjs";
 import { frameOf, genomeDigest } from "./genome.mjs";
-import { podsProps, podPic } from "./views/pods-props.mjs";
+import { podsProps } from "./views/pods-props.mjs";
 import { req as reqOf } from "./views/requests.mjs";
 import { cuesOf, originWord, answerOf, setMetrics as setCarryMetrics } from "./carry.mjs";
 import { capLine } from "./views/words.mjs";
@@ -94,21 +94,18 @@ export function parentScreen(screen) {
 }
 
 // ---- Pods ----
-// Keep Pods' state valid (the view, the ring on a target of the state; the face moves it, the host keeps it) and return the Pods props body. The panel follows the ring's card and the first row on screen
-// follows the ring (the view says them, the host keeps them); no panel opens over Pods (letting go asks on the button's own face); the reading room's face of the Research key reads in the top bar.
-const POD_VIEWS = ["inventory", "filter", "find", "room", "trait", "nursery", "pod", "pair", "holds"];
+// Keep Pods' state valid (the view, the ring on a target of the state; the face moves it, the host keeps it) and return the Pods props body. The first row on screen
+// follows the ring (the view says it, the host keeps it); no panel opens over Pods.
+const POD_VIEWS = ["room", "nursery", "pod", "pair", "holds"];
 export function podsBody() {
   const p = UI.pods, F = p.focus;
   if (!POD_VIEWS.includes(p.view)) p.view = SPECS.pods.initial;
   const model = () => ({ st: G.st, sv: G.sv, settings: G.settings, docked: docked(), crates: S.bayCrates(G.st, G.sv).length, ui: p, focus: F.cur, now: Date.now(), answer: UI.answer });
   let body = podsProps(model(), SPECS.pods, SPECS.frame);
   if (body.mode === "page" && body.cur && F.cur !== body.cur) { F.cur = body.cur; body = podsProps(model(), SPECS.pods, SPECS.frame); }   // her page: the ring is the frame on the chapter in hand, so it follows ui.pods.lane
-  if (!p.cmp && !body.props.focus.targets.some((t) => t.id === F.cur)) { F.cur = null; F.ensure(body.props.focus.targets, body.props.focus.targets[0]?.id ?? null); body = podsProps(model(), SPECS.pods, SPECS.frame); }
-  if (body.mode !== "compare" && (body.first !== (p.first ?? 0) || body.panelPod !== (p.panelPod ?? null))) { p.first = body.first; p.panelPod = body.panelPod; body = podsProps(model(), SPECS.pods, SPECS.frame); }
-  { const q = body.mode === "inventory" && String(F.cur ?? "").startsWith("card.") ? S.podById(G.st, body.panelPod) : null; if (q && !q.seen && !UI.answer) { q.seen = 1; save(); body = podsProps(model(), SPECS.pods, SPECS.frame); } }   // a card's new mark goes when the ring first lands on it
+  if (!body.props.focus.targets.some((t) => t.id === F.cur)) { F.cur = null; F.ensure(body.props.focus.targets, body.props.focus.targets[0]?.id ?? null); body = podsProps(model(), SPECS.pods, SPECS.frame); }
+  if (body.first !== (p.first ?? 0)) { p.first = body.first; body = podsProps(model(), SPECS.pods, SPECS.frame); }
   if (UI.panel && UI.panel.screen === "pods") UI.panel = null;
-  holdNow = body.hold ? { ms: body.hold.ms } : null;   // Let go (and the tray's Let these go) hold the ✓ on a ring with the pod under it: the frame carries the hold and the face keeps ✓ down for the ring
-  if (body.mode === "room" || body.mode === "trait") body.top = { readout: { text: SPECS.pods.strings.room.crumb, mark: null } };
   return body;
 }
 
@@ -281,11 +278,10 @@ export function enterSitting(h, m, { state = "pose", from = "habitat" } = {}) {
   UI.hab.id = m.id; UI.sit = sit; h.goto("sitting"); return true;
 }
 
-// The carry's flight picture (frame.json cues.flight): what the ring is on, small enough to go 1:1 to the key's cue (the face never scales a picture): a pod's list picture, a mibi's house picture. { id, requests } or null.
+// The carry's flight picture (frame.json cues.flight): what the ring is on, small enough to go 1:1 to the key's cue (the face never scales a picture): a mibi's house picture. { id, requests } or null.
 function flightRequest(sub) {
   const C = SPECS.frame.regions.cues.flight ?? {}, requests = [], req = reqOf(requests); let id = "";
-  if (sub?.kind === "pod") id = podPic(req, G.st, sub.pod, SPECS.pods.classes.pod[C.pod ?? "list"]);
-  else if (sub?.kind === "mibi") id = mibiReq(req, G.st, sub.mibi, C.mibi ?? [48, 50], G.settings, lightNow(), "vivariumHouse");
+  if (sub?.kind === "mibi") id = mibiReq(req, G.st, sub.mibi, C.mibi ?? [48, 50], G.settings, lightNow(), "vivariumHouse");
   return id ? { id, requests } : null;
 }
 // ---- the props of the screen on the page ----
