@@ -43,6 +43,7 @@ import { platform_tones } from './platform/audio.mjs';
 import { platform_mute_bind } from './platform/mute.mjs';
 import { platform_element } from './platform/browser.mjs';
 
+const RING_KEY_STEP = 1 << 24;   // the ring's part of the beat key, above the wild ones' bits (one a creature of the place)
 const MUTE_KEY = 'mbrw-mute-1';   // the rewrite's own key: the live game's options are never touched
 
 export const fxs = {
@@ -51,7 +52,6 @@ export const fxs = {
   beat_at: -1e9,    // when the Loikas' idle beats were last tried by the clock (ms)
   beat_was: 0,      // 1 if a Loika was making a beat at the last frame (the view draws once more when it ends)
   ring_on: 0,       // 1 while the last picture drew the carry ring (fx_screen sets it): its dash crawls on the clock
-  ring_frame: 0,    // the frame of its crawl at the last frame
   layer: null,      // the weather's layer of the map (loaded.mapweather), bound by fx_build
 };
 
@@ -155,7 +155,7 @@ export function fx_over(view, cam, art, now) {
 // The counters and chips for the screen. world: 1 the place alone, 2 the place with a menu over it (no chips; the tag stays), 0 any other.
 // look: { cam, now, motion, scene, art }, what this frame is drawn with.
 export function fx_screen(game, look, world, status) {
-  fxs.ring_on = world !== 0 && status.wl.ring > 0 ? 1 : 0;
+  fxs.ring_on = status.wl.ring > 0 ? 1 : 0;
   counters_show(game.hold.mat, fxs.fx.pop_at, look.now, look.motion);
   plates_show({ have: game.dock.exp_shield, max: game.dock.exp_smax, lost: fxs.fx.plate_i, at: fxs.fx.plate_at }, look.now, look.motion);
   floats_show(fxs.fx, look.cam, look.now, look.motion, world === 1 ? 1 : 0);
@@ -187,9 +187,10 @@ export function fx_keys_wait(game, now) {
 }
 
 // A key for what turns on a beat in the place, never every frame: the wild ones' idle bobs and the aimed tile's blink
-// (0 to 2, the low digit).
+// (0 to 2, the low digit), and above them the carry ring's dash while a ring is up (its frame, from 1).
 function beat_key(game, now, motion) {
-  return wild_beat(game, now, motion) * 4 + strike_outline_beat(game.strike, game.cell, now, motion);
+  const ring = fxs.ring_on * (1 + ring_beat(now, motion));
+  return ring * RING_KEY_STEP + wild_beat(game, now, motion) * 4 + strike_outline_beat(game.strike, game.cell, now, motion);
 }
 
 // What the effects give each draw of the map. Returns the pixels the pawn's jitter has moved him across on the reach view (render/fx.mjs
@@ -235,10 +236,8 @@ function world_moves(game, now, motion, gone) {
   const beat = beat_key(game, now, motion);
   const beating = beat_any(game.beat) === 1 || fxs.beat_was === 1 ? 1 : 0;   // a beat moves her every frame; last frame drawn once more
   const sliding = fx_live(fx, now) === 1 || wild_sliding(fx, now) === 1 || pawn_sliding(fx.pl, now) === 1;
-  const crawl = fxs.ring_on === 1 ? ring_beat(now, motion) : 0;
-  const moves = sliding || beat !== fxs.beat || crawl !== fxs.ring_frame || gone || beating === 1 ? 1 : 0;
+  const moves = sliding || beat !== fxs.beat || gone || beating === 1 ? 1 : 0;
   fxs.beat = beat;
-  fxs.ring_frame = crawl;
   fxs.beat_was = beat_any(game.beat);
   return moves;
 }

@@ -140,7 +140,6 @@ test('the place is drawn again each beat of the ring\'s dash while a ring is up,
   fxs.fx = fx_new();
   fxs.beat = 0;
   fxs.ring_on = 0;
-  fxs.ring_frame = 0;
   const game = game_new();
   game_set_phase(game, PHASE_PLACE);
   const asked = (now, motion) => fx_frame(game, now, motion, 1);

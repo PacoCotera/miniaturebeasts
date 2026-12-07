@@ -15,13 +15,14 @@ import {
 } from '../data/ease.mjs';
 import { FAM_SWEEPS, FAM_TREES, FAM_ROCKS, FAM_REEDS, ST_EAT } from '../data/creatures.mjs';
 import { PART_NIGHT } from '../data/day.mjs';
+import { EV_HEARD } from '../data/codes.mjs';
 import {
   PLACE_MAX_W, PLACE_MAX_H, T_TALL, T_SAND, T_REEDS, T_ROCK, T_TRUNK, T_CLIFF, T_CWALL, T_FACE, T_LIP, T_WADE, T_SCREE,
 } from '../data/walk.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { weather_rain, weather_in_bank } from '../state/weather.mjs';
-import { game_here } from '../state/game.mjs';
+import { game_here, game_emit } from '../state/game.mjs';
 import { gone_key, day_part } from '../state/night.mjs';
 import { wind_at } from './wind.mjs';
 import { cheb } from './cheb.mjs';
@@ -264,6 +265,7 @@ export function ease_step(game, i, x, asleep, fed) {
   const heard = hears(game, pl, i, step_heard(game, pl, i, x, fed), fed);
   const ev = ease_tick(game, i, heard, asleep);
   if (ev === EASE_EV_GONE) game_cr_bolt(game, i, bolt_key(game, x.turned));
+  if (heard === 1) game_emit(game, EV_HEARD, pl.cr_id[i], 0);
   return ev;
 }
 

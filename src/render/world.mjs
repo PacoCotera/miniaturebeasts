@@ -27,9 +27,7 @@ import { LEVEL_DUSK, LEVEL_NIGHT } from '../data/day.mjs';
 import { FEAT_SLAB, SLAB_SORT, FRUIT_PLACE_MAX } from '../data/hold.mjs';
 import { slab_draw, pod_draw } from './slabs.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
-import {
-  wl_new, wl_set, wl_sees, wl_sprite_table, rain_draw, puffs_draw, strike_over,
-} from './weather.mjs';
+import { wl_new, wl_set, wl_sees, wl_sprite_table, rain_draw, puffs_draw, strike_over } from './weather.mjs';
 import { piece_shown, piece_takeable, piece_draw, mark_draw, paw_draw, tuft_draw } from './pieces.mjs';
 import { take_draw } from './takemarks.mjs';
 import { ring_draw } from './ring.mjs';
