@@ -87,7 +87,7 @@ Examples: `walk/pawn_step_down_1`, `walk/pawn_creep_left`, `pieces/stone-small-b
 3. Run `node tools/check-assets.mjs`. A row with `none` or `not recorded` fails until its name is on `sources_without_record` in `tools/assets-floor.json`, and only the lead adds a name there: ask the desk for its line instead. A picture the signed list at the pin does not hold fails the origin half the same way, with `sources_signed_after_pin`.
 4. `node tools/check-assets.mjs --write-floor` (after the rebase, in the commit that fills a gap) takes the names off the lists that no longer need them.
 
-The origin half of row 22 runs where the old game's repository is (`MB_ORIGIN_GAME`, else where the dev host keeps it); elsewhere it prints `SKIPPED: the origin is not here (set MB_ORIGIN_GAME)`, and a commit that changes a row's hash or origin is pushed only from a machine where it ran.
+The origin half of row 22 runs where the old game's repository is (`MB_ORIGIN_GAME`, else this repo itself (its history holds the old game)); elsewhere it prints `SKIPPED: the origin is not here (set MB_ORIGIN_GAME)`, and a commit that changes a row's hash or origin is pushed only from a machine where it ran.
 
 ## How a pack is made from its manifest
 

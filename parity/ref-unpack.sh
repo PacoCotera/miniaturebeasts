@@ -2,7 +2,7 @@
 # Unpacks the pinned reference game (the JS game, commit f901589fb) into a scratch folder, read-only use: the game repo is never changed.
 # usage: bash parity/ref-unpack.sh [target]      (default: .scratch/refx beside this repo's root)
 set -e
-GAME=/home/mb/mb/miniaturebeasts
+GAME="$(cd "$(dirname "$0")/.." && pwd)"   # the old game is this repo's own history (tag js-final)
 PIN=f901589fb
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="${1:-$HERE/.scratch/refx}"
