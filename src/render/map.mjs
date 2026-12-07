@@ -8,7 +8,7 @@ import { VIEW_W, VIEW_H, PAWN_SIZE, DIR_UP, DIR_LEFT, DIR_RIGHT } from '../data/
 import {
   MAP_SIZE_WHOLE, MAPCARD_ROOM, MAPWAY_PITCH, MAPWAY_ARROW_CLEAR, WAY_BEARING_N, WAY_BEARING_E, WAY_BEARING_S, WAY_BEARING_W,
   MAPPIECE_CORNER_20, MAPPIECE_DOT_WAY_20, MAPPIECE_WAY_ARROW_20, MAPREACH_RING, MAPREACH_DASH_ON, MAPREACH_DASH_OFF,
-  MAPWHOLE_DASH_ON, MAPWHOLE_DASH_OFF,
+  MAPWHOLE_DASH_ON, MAPWHOLE_DASH_OFF, MAPPIECE_MARK_20, MARK_SHAPES, MARKPICK_SLOT, MARKPICK_GAP, MARKPICK_RISE,
 } from '../data/map.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE, MAPFILE_LEVELS } from '../data/mapfile.mjs';
 import { PHASE_START } from '../data/expedition.mjs';
@@ -27,6 +27,8 @@ const HIM_SIDE = 8;                                      // him on the whole lan
 const DASH_REACH = { on: MAPREACH_DASH_ON, off: MAPREACH_DASH_OFF };
 const DASH_WHOLE = { on: MAPWHOLE_DASH_ON, off: MAPWHOLE_DASH_OFF };
 const VIEW_RECT ={ x: 0, y: 0, w: VIEW_W, h: VIEW_H };
+// The start map shows his own marks and nothing else of what the marks' table draws: where he means to go next expedition.
+const START_MARKS = { size: MAP_SIZE_WHOLE, layers: 0, own_only: 1 };
 const land = mapland_new();
 const win = { level: 0, scale: 0, x: 0, y: 0, col: 0, row: 0, cols: 0, rows: 0 };   // the window being drawn
 
@@ -231,12 +233,29 @@ function on_target(ask, cell) {
   return ask.way_n > 0 && ask.way[ask.way_n - 1] === cell;
 }
 
+// The row of his own marks' shapes while he picks one, over the foot of the land: each shape's 20 px piece in a slot, the chosen one in the
+// cursor's orange frame, on the page's ink so the land does not run through it.
+function pick_draw(view, loaded, pick) {
+  const art = loaded.mapart;
+  const width = MARK_SHAPES * MARKPICK_SLOT + (MARK_SHAPES - 1) * MARKPICK_GAP;
+  const left = (VIEW_W - width) >> 1;
+  const top = VIEW_H - MAPCARD_ROOM - MARKPICK_RISE - MARKPICK_SLOT;
+  const backing = { x: left - MARKPICK_GAP, y: top - MARKPICK_GAP, w: width + 2 * MARKPICK_GAP, h: MARKPICK_SLOT + 2 * MARKPICK_GAP };
+  rect_fill(view, backing, loaded.realm.col_ink);
+  for (let shape = 0; shape < MARK_SHAPES; shape++) {
+    const x = left + shape * (MARKPICK_SLOT + MARKPICK_GAP);
+    if (shape === pick) frame_draw(view, { x, y: top, w: MARKPICK_SLOT, h: MARKPICK_SLOT }, loaded.realm.col_orange);
+    piece_centred(view, art, MAPPIECE_MARK_20 + 2 * shape, x + (MARKPICK_SLOT >> 1), top + (MARKPICK_SLOT >> 1));
+  }
+}
+
 // The start map: the whole land scrolled to the cursor's place, the lights as amber corner marks round their places, the
 // cursor's place in an orange frame.
 function start_draw(view, loaded, game) {
   const realm = loaded.realm;
   window_whole(game.cursor, 0);
   mapland_draw(view, game, land, win);
+  mapmarks_draw(view, loaded, game, win, START_MARKS);
   for (let i = 0; i < realm.start_n; i++) {
     const cell = realm.start_cell[i];
     brackets_draw(view, { x: place_x(cell), y: place_y(cell), w: MAPFILE_TILES_W, h: MAPFILE_TILES_H }, 6, realm.col_amber);
@@ -249,7 +268,8 @@ function start_draw(view, loaded, game) {
 // page's files (realm, walk art, tile set, map file, map art). ask, what the screen asks of the draw: size (MAP_SIZE_REACH or
 // MAP_SIZE_WHOLE, data/map.mjs); cursor: the realm cell of the menu's map's cursor, -1 for none (the reach view at a set-out has none), and
 // the whole land scrolls to keep it in view; layers: the bits of the marks' groups on (data/map.mjs MAP_SHOW); bump: the pixels the reach
-// view's jitter has moved the pawn across, 0 when it is still; way and way_n: the places of the way to the target, 0 for none.
+// view's jitter has moved the pawn across, 0 when it is still; way and way_n: the places of the way to the target, 0 for none;
+// pick: the shape the row of his own marks' shapes is on, -1 when that row is not up.
 export function map_draw(view, loaded, game, ask) {
   const realm = loaded.realm;
   mapland_bind(land, loaded);
@@ -267,5 +287,6 @@ export function map_draw(view, loaded, game, ask) {
   reach_dash_draw(view, realm, game, ask.size);
   if (ask.cursor >= 0 && !on_target(ask, ask.cursor)) cursor_draw(view, realm, ask.cursor);
   way_draw(view, loaded.mapart, ask);
+  if (ask.pick >= 0) pick_draw(view, loaded, ask.pick);
   if (ask.size === MAP_SIZE_WHOLE) square_draw(view, realm, game); else pawn_draw(view, realm, game, loaded.art, ask.bump);
 }

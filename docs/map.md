@@ -200,6 +200,17 @@ One function draws the land at a size into the 450 x 532 view picture. For each 
 - **The cue:** with a target set and its way known, on foot in a place, `render/edgecue.mjs` draws a small framed box (24 px, night ground, orange frame) at the middle of the side of the view he leaves by, holding the signed `arrow_<way>_20` of that side (`MAPPIECE_WAY_ARROW_20`). The side is `state/target-cue.mjs` `target_cue_side`, the first crossing of the way (`state/map-way.mjs` `map_way_next`) from the place he stands in; it is searched from that place, so it stays until he crosses, and it goes with the target (arriving, clearing) or when no way is known. On the top side the box stands under the goal band. The arrow reads at 20 px inside the box; no slot is left for art.
 - **Way back:** the Case key on the open map (free there: the pad moves the cursor, Call changes the size, back closes, the check button sets the target). `rules/target.mjs` `target_way_back` is the check button's toggle with the flag's place (`game.start_cell`): the flag becomes the target, and the Case key again (or the check button on the flag's own card) clears it. The band, the way and the cue are the target's own. The map card ends with the line "Case · way back" (`data/map-words.mjs` `WORD_WAY_BACK`, a stand-in for the editor) on any place but the flag's own, where the card has room.
 
+## Step 5: his own marks (rewrite-map-5-marks-2, save format 42)
+
+OWNER 2026-12-02 19:3x: "I like it. proceed." (the map design: "up to eight, four shapes, no text").
+
+- **State:** `game.own_marks` (`state/own-marks.mjs`): up to `MARKS_MAX` (8), oldest first, each a place (realm cell), a tile and a shape (`MARK_DISC`, `MARK_SQUARE`, `MARK_TRIANGLE`, `MARK_CROSS`). `own_marks_put` is its one writer: a ninth takes the place of the oldest, and a mark dropped on a tile that already holds one replaces it (and is the newest). There is no remove key. They stay with the land between expeditions: a set-out does not touch them.
+- **Save:** `mark_count`, `mark_cell`, `mark_x`, `mark_y`, `mark_shape` (`store/save/record-map.mjs`, `state/restore-map.mjs`, bounded in `bounds.mjs`); the order is the slot's. Migration 41 to 42 keeps none. The converter makes none: the reference's pins (`regions[].map.pins`, `{ c, k }` with `k` a bank, soft ground, water, a burrow or the deep) are written by the game on a refused step, never by him, and carry no tile or shape.
+- **Dropping one:** the map at the reach size, opened where he stands in a place, with the cursor on his own place and no target set: the check button opens a row of the four shapes over the foot of the land (`render/map.mjs` `pick_draw`; the chosen one in the cursor's orange frame). ◀ ▶ pick, round; the check button drops it on the tile he stands on (`rules/own-marks.mjs`); back puts the row away and leaves the map up. With a target set, the check button on his own place clears the target as before and a second press opens the row; on any other place, and at the whole land, it keeps its meaning. The bottom line says the keys while the row is up; the card says "Eight marks · the oldest went" when a ninth took one.
+- **Drawn:** four rows of the marks' table (`MAPMARK_OWN` + shape), group 0, so no layer switches them off: the 20 px piece at the reach and the whole land, the 40 px piece at the close size (the peek), on the tile, after the finds and before the flag, so the flag and him stand over them. The pieces are the pixel desk's signed `mark_<shape>_20px` and `_40px`, byte for byte (`assets/mapmarks/`).
+- **A mark as the target:** no new path. The target is a place, and the check button on a place that holds a mark of his sets it as for any place; the band, the way and the card are the target's.
+- **Words:** `WORD_MARK_*` in `data/map-words.mjs` are stand-ins for the editor.
+
 ## Step 6: Go there (rewrite-map-6-1; no save change)
 
 - **Offered** (`state/map-way.mjs` `map_go_there_crossings`): on the reach view, with a target in a place he has been in and a way to it only over places he has been in (`game.been`; `map_walked_crossings`, the way's own search with the seen places swapped for the walked ones). The target's card then begins its way line with "✓ Go there · " (`data/map-words.mjs` `WORD_GO_THERE`, a stand-in for the editor): "✓ Go there · 3 crossings · 30 light". Elsewhere the line is today's. In a place, where the reach view's step is not his, it is not offered.
@@ -253,7 +264,7 @@ Asked for and not queued, each needing a number when it is: the Call's lead kept
 | 3 | Map step 3: sightings, gates learned, landmarks found, things known and not taken, the trodden line | the next (17, or 16 without row 2) |
 | 3L | Map step 3L, its second job only (`rewrite-map-layers-3`): her bed found, where she keeps, the kinds seen in a place. Its first job (the switch) adds no field and is not in this chain | the next when it starts; it may follow step 4 or 5 in this chain, the number is whichever is free then |
 | 4 | Map step 4: the target | the next |
-| 5 | Map step 5: his marks | the next |
+| 5 | Map step 5: his marks (rewrite-map-5-marks-2) | 42 |
 
 Each map step adds only the fields it writes, so no field waits for its writer.
 
@@ -267,7 +278,7 @@ The job that takes 16 first fixes the last row of `STEPS` in `store/save/migrate
 | Gates learned, landmarks found, things known (step 3) | none | none: the reference keeps no such list |
 | The trodden line (step 3) | none | none: `exp.trail` is not carried, it is a list of places and not of tiles, and only the far draws read it (:3882, :4003), which the world turn (step 6) builds; the trodden line starts empty (`convert/dropped.mjs`; field `trod_rows`, format 22) |
 | The target (step 4) | none | none |
-| His marks (step 5) | none | `regions[].map.pins` |
+| His marks (step 5) | none | none: the reference's `regions[].map.pins` are its own warnings from a refused step (a place and a kind, no tile, no shape), not marks he dropped, so they are left out |
 
 ## The order against the other chains
 

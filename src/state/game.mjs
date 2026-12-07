@@ -25,6 +25,7 @@ import { roster_new } from './roster.mjs';
 import { once_new } from './once.mjs';
 import { moment_new } from './moment.mjs';
 import { beat_new } from './beat.mjs';
+import { own_marks_new } from './own-marks.mjs';
 import { haunt_new } from './haunt.mjs';
 
 // The records that have their own module, each with its writers there, and the place records.
@@ -133,6 +134,7 @@ function expedition_new() {
     waits: 0,                  // writer: game_count_wait
     // The Loikas' idle beats in progress and the page's clock they are made by (state/beat.mjs): run-time, not saved.
     beat: beat_new(),          // writer: rules/beat.mjs
+    own_marks: own_marks_new(),   // writer: state/own-marks.mjs (rules/own-marks.mjs), restore. His own marks on the map (format 42).
   };
 }
 

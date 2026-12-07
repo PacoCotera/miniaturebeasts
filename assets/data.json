@@ -154,7 +154,7 @@
   {
    "name": "words/map-words",
    "file": "src/data/map-words.mjs",
-   "sha256": "64d7f1fb7f359142669f3443f668fc3d5dbbaeda055d5eed3e837d0c3ce8fd46",
+   "sha256": "79ebebf77837f0e06e0be3c4c378bcef277b9f715ba3a743e70ebd2f4c41058c",
    "origin": "ours",
    "given_by": "the editor's, internal repo bus 0958ef6e0e, 2026-12-02 (the header); the reach view's words are the reference's MAP_TEXT",
    "made": "typed",

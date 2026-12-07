@@ -78,3 +78,10 @@ export const WORD_WAY_TO_FLAG = ' to the flag';
 export const WORD_GO_THERE = '✓ Go there · ';
 export const WORD_WAY_NONE = 'No way known yet';
 export const WORD_WAY_BACK = 'Case · way back';           // the card's last line, the Case key's hint, away from the flag
+
+// His own marks (docs/map.md). Stand-ins for the editor, who rules on them: the builder wrote them, short enough for the bottom
+// line (18 characters, the long form first) and the card.
+export const WORD_MARK_HERE = 'Mark this spot';                 // the card's line while he picks a shape
+export const WORD_MARK_BACK = 'Cancel';                         // what back does while he picks (the bottom line)
+export const WORD_MARK_KEYS = ['◀ ▶ shape · ✓ drop', '◀ ▶ · ✓ drop'];   // the bottom line while he picks
+export const WORD_MARK_OLDEST = 'Eight marks · the oldest went';   // the card's line after a ninth mark took the oldest one's place

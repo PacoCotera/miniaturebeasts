@@ -1,6 +1,6 @@
 // What the map keeps of each place, in the record and out of it (format 22): tracks read, the day a tile was last lifted, fruit known and
-// the trodden line; and the place he made his target (format 27). Like restore.mjs it assigns to the game record's fields and goes through
-// no rule; the record's fields are store/save/record-map.mjs's, the game's are the place record's (state/place.mjs).
+// the trodden line; the place he made his target (format 27) and his own marks (format 42). Like restore.mjs it assigns to the
+// game record's fields and goes through no rule: its record is store/save/record-map.mjs's, the game's fields are state/place.mjs's.
 import { MAP_CELLS, ROWS_MAX } from '../data/save-limits.mjs';
 
 export function load_map(rec, game) {
@@ -16,6 +16,11 @@ export function load_map(rec, game) {
   }
   game.target = rec.target_cell[0];
   game.target_who = rec.target_who[0];
+  game.own_marks.count = rec.mark_count;
+  game.own_marks.cell.set(rec.mark_cell);
+  game.own_marks.tile_x.set(rec.mark_x);
+  game.own_marks.tile_y.set(rec.mark_y);
+  game.own_marks.shape.set(rec.mark_shape);
 }
 
 export function write_map(rec, game) {
@@ -31,4 +36,9 @@ export function write_map(rec, game) {
   }
   rec.target_cell[0] = game.target;
   rec.target_who[0] = game.target_who;
+  rec.mark_count = game.own_marks.count;
+  rec.mark_cell.set(game.own_marks.cell);
+  rec.mark_x.set(game.own_marks.tile_x);
+  rec.mark_y.set(game.own_marks.tile_y);
+  rec.mark_shape.set(game.own_marks.shape);
 }
