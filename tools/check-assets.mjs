@@ -320,7 +320,8 @@ export function palette_check(root) {
     ...listed('numbers outside 0 to 255', [...names_of.keys()].filter((number) => !all.includes(number)))];
 }
 
-// The old game's repository: MB_ORIGIN_GAME, else this repo itself (its history holds the old game). A path not there makes the origin half print SKIPPED.
+// The old game's repository: MB_ORIGIN_GAME, else this repo itself (its history holds the old game).
+// A path not there makes the origin half print SKIPPED.
 const origin_dirs = () => ({ game: process.env.MB_ORIGIN_GAME ?? GAME_REPOSITORY });
 
 // The packs of `root` that are packs, each with its manifest's rows: what row 26 (tools/check-assets-reads.mjs) reads.
