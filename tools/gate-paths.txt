@@ -1,0 +1,11 @@
+# The one table of what a change must run. Read by tools/gate-paths.sh, which tools/ci-build.sh and tools/check-all.sh call.
+# A change that touches a path below runs the full gate (every row of tools/check-all.sh); a change that touches none runs the lean check
+# (tools/check-imports.mjs: the game's modules load), and the `browser` check starts the page either way.
+# One row: <path prefix> <what it covers>
+src/      the unit tests, the layer imports, the structure and size floors, the replays, the frozen saves
+parity/   the replays, the creatures ratchet, the tracked parity runs
+tools/    the checks themselves and the floors they read
+assets/   the art packs and the asset manifests
+baked/    the baked data the replays and the land read
+vendor/   the libraries the game loads
+.github/workflows/   the checks themselves
