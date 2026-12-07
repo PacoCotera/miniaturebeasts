@@ -53,7 +53,8 @@ function farWords(kind, trait, look, at, writer) {
 // One card of a set: its picture (found: solid, not found: dashed and dimmed), its word, the faces under it and the words for a look seen from afar.
 function cardOf(kind, set, { trait, look, index, found, top }, writer) {
   const { sid, spec, pods } = kind, O = spec.l2.open.set, x = O.x0 + Math.round((index * (O.x1 - O.x0 - O.card)) / Math.max(1, set.n - 1)), art = kindCardOf(sid, trait.id, look), centre = x + O.card / 2;
-  set.cards.push({ x, y: top, s: O.card, rim: found ? "solid" : "dash", master: art?.master ?? null, window: art?.window ?? null, flip: !!art?.flip, bright: found ? 1 : 0.62, pill: "" });
+  // No picture, no frame.
+  if (art?.master) set.cards.push({ x, y: top, s: O.card, rim: found ? "solid" : "dash", master: art.master, window: art.window, flip: !!art.flip, bright: found ? 1 : 0.62, pill: "" });
   writer.centred(look, centre, top + O.card + O.labelDy, found ? pods.regions.page.scale.set.label.role : pods.regions.page.scale.set.label.none, O.card + 14);
   const kin = kinUnder(kind, trait, index, centre, top + O.card); set.kin.push(...kin);
   if (!found && set.seen.includes(index)) farWords(kind, trait, look, { O, centre, y: top + O.card + (kin.length ? O.far.dyKin : O.far.dy), words: spec.l2.strings.open_.far }, writer);
@@ -80,9 +81,11 @@ function pinsOf(kind, trait, geometry, writer) {
   return { stands, pins };
 }
 // The pictured ends (their words under the two outer ones) and the bar.
+// An end with no picture draws no disc.
 function barOf(kind, trait, geometry, writer) {
   const { sid, spec, pods } = kind, { at, top } = geometry, Z = pods.regions.page.scale, O = spec.l2.open.scale, ends = scaleEnds(trait).ends, round = roundOf(sid, trait.id) ?? [null, null, null];
-  const picked = [0, 0.5, 1].map((place, i) => ({ cx: at(place), cy: top + Z.sc.anchor.d / 2, d: Z.sc.anchor.d, master: round[i] }));
+  const ends3 = [0, 0.5, 1].map((place, i) => ({ cx: at(place), cy: top + Z.sc.anchor.d / 2, d: Z.sc.anchor.d, master: round[i] }));
+  const picked = ends3.filter((end) => end.master);
   [0, 1].forEach((side) => writer.centred(ends[side], at(side), top + Z.sc.anchor.wordBase, Z.sc.anchor.role, 90));
   const B = Z.sc.bar, bar = { x0: O.x0, x1: O.x1, y: top + B.y, h: B.h, over: B.over, grad: (Z.grads[trait.id] ?? Z.grads.default).map(hexRGB), ticks: [0, 0.5, 1].map(at), tick: [top + B.tick[0], top + B.tick[1]] };
   return { ends: picked, bar };
