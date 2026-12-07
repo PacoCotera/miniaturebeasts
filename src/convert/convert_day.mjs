@@ -8,7 +8,7 @@
 // `day.hab` (`calm-logged:<id>`, a bot's count) are not carried, a counted line of the dropped list. `habits{}` (what each named Loika
 // has learnt)
 // carries what her notes gave, that a range was noted and that the keepsake was given.
-import { scan_add } from './scan.mjs';
+import { scan_add, scan_index, is_record } from './scan.mjs';
 import { FED_MAX, ID_MAX, READ_MAX } from '../data/night.mjs';
 import {
   DAY_PLAYED, DAY_LOST, DAY_MISSED, GOT_COAT, GOT_FACE, GOT_PLACE, REC_NOTED, REC_KEPT, HAB_N, HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE,
@@ -18,9 +18,7 @@ import {
 // A key `fed:<id>` of the day's habit record with a plain id inside the rewrite's table. Returns the id, or -1.
 function fed_id_of(key, value) {
   if (!value || key.slice(0, 4) !== 'fed:') return -1;
-  const digits = key.slice(4);
-  if (!/^[0-9]+$/.test(digits) || +digits >= ID_MAX) return -1;
-  return +digits;
+  return scan_index(key.slice(4), ID_MAX);
 }
 
 // A key `<id>:sleep`, `<id>:shake` or `<id>:calm` with a plain id inside the table and a state the rewrite names. Returns the id, or -1.
@@ -103,7 +101,7 @@ function hab_key(rec, key, value) {
 }
 
 export function conv_day_hab(sc, rec, hab) {
-  if (!hab || typeof hab !== 'object' || Array.isArray(hab)) return;
+  if (!is_record(hab)) return;
   const keys = Object.keys(hab);
   let left = 0;
   for (let i = 0; i < keys.length; i++) left += 1 - hab_key(rec, keys[i], hab[keys[i]]);
@@ -114,7 +112,7 @@ export function conv_day_hab(sc, rec, hab) {
 // ranges noted, the best, plays, the sample, sights; the calm and shake
 // habits) stays dropped, counted as one for each such record.
 export function conv_habits(sc, rec, habits) {
-  if (!habits || typeof habits !== 'object' || Array.isArray(habits)) return;
+  if (!is_record(habits)) return;
   const ids = Object.keys(habits);
   let left = 0;
   for (let i = 0; i < ids.length; i++) left += habits_of(rec, ids[i], habits[ids[i]]);
@@ -125,12 +123,12 @@ export function conv_habits(sc, rec, habits) {
 // carried; returns how many records stay dropped.
 function habits_of(rec, id, kinds) {
   if (!kinds || typeof kinds !== 'object') return 1;
-  const ok = /^[0-9]+$/.test(id) && +id < ID_MAX;
+  const her = scan_index(id, ID_MAX);
   const names = Object.keys(kinds);
   let left = 0;
   for (let k = 0; k < names.length; k++) {
     const hab = HAB_OF[names[k]];
-    left += ok && hab !== undefined ? habit_record(rec, +id, hab, kinds[names[k]]) : 1;
+    left += her >= 0 && hab !== undefined ? habit_record(rec, her, hab, kinds[names[k]]) : 1;
   }
   return left;
 }

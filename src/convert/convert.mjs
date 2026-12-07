@@ -10,7 +10,10 @@ import {
 import { chain_run } from './chain.mjs';
 import { ONCE_KEY } from '../data/once.mjs';
 import { save_new } from '../store/save/record.mjs';
-import { scan_new, scan_int, scan_len, scan_fail, scan_add, scan_keys, scan_elems } from './scan.mjs';
+import {
+  U32, I32_MIN, I32_MAX, BIG, scan_new, scan_int, scan_len, scan_fail, scan_add, scan_keys, scan_elems, scan_record, scan_index, is_record,
+  is_absent,
+} from './scan.mjs';
 import { map_seen, map_creatures, map_cells, map_tokens, map_signs } from './convert_map.mjs';
 import { conv_world_pods, conv_case, conv_bay, conv_trips } from './convert_hold.mjs';
 import { conv_weather } from './convert_weather.mjs';
@@ -21,10 +24,6 @@ import { conv_day_hab, conv_habits } from './convert_day.mjs';
 import { conv_dock } from './convert_dock.mjs';
 import { conv_pages } from './convert_pages.mjs';
 
-const U32 = 4294967295;
-const I32_MIN = -2147483648;
-const I32_MAX = 2147483647;
-const BIG = Number.MAX_SAFE_INTEGER;
 const TAKEN_TOP = [
   'v', 'seed', 'began', 'turn', 'expN', 'tier', 'deepRead', 'totalActions', 'nextId', 'realmRev', 'biomeV', 'shield', 'walkTurn',
   'probeSeen', 'carrySeen', 'lead',
@@ -66,11 +65,11 @@ function conv_last_in(sc, rec, cells) {
 
 // The Calls he made in each place on this expedition (exp.callsAt, by cell). A count stops at a byte, as the game's own does. A key that is
 // not a place cell is dropped and counted.
-function conv_calls(sc, rec, calls) {
-  if (calls === undefined || calls === null) return;
-  if (typeof calls !== 'object' || Array.isArray(calls)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
+function conv_calls(sc, rec, calls_at) {
+  const calls = scan_record(sc, calls_at);
+  if (calls === null) return;
   for (const key of Object.keys(calls)) {
-    const cell = /^[0-9]+$/.test(key) && +key < MAP_CELLS ? +key : -1;
+    const cell = scan_index(key, MAP_CELLS);
     if (cell < 0) { scan_add(sc, 'exp.callsAt{} (a key that is not a place cell)', 1); continue; }
     rec.pl_calls[cell] = Math.min(scan_int(sc, calls[key], 0, BIG, 0), CALLS_MAX);
   }
@@ -101,23 +100,29 @@ function conv_region(sc, rec, save) {
 // Keeps who has been met and named: the ids in the order met (`metIds`), then any other named id. An id past the rewrite's table, or
 // a name past its room, is counted as dropped.
 function conv_named(sc, rec, save) {
-  const named = save.named && typeof save.named === 'object' && !Array.isArray(save.named) ? save.named : {};
+  const named = is_record(save.named) ? save.named : {};
   const order = Array.isArray(save.metIds) ? save.metIds.map(String) : [];
   const keys = order.filter((k) => named[k]).concat(Object.keys(named).filter((k) => named[k] && !order.includes(k)));
   for (let i = 0; i < keys.length; i++) {
-    if (!/^[0-9]+$/.test(keys[i]) || +keys[i] >= ID_MAX) { scan_add(sc, 'named{} (an id past the rewrite\'s table)', 1); continue; }
-    rec.named_id[rec.named_count] = +keys[i];
+    const id = scan_index(keys[i], ID_MAX);
+    if (id < 0) { scan_add(sc, 'named{} (an id past the rewrite\'s table)', 1); continue; }
+    rec.named_id[rec.named_count] = id;
     rec.named_count += 1;
   }
+}
+
+// A list of species numbers (the kinds known, met, met on this walk) into `out`: how many it holds.
+function kinds_list(sc, list, out) {
+  const count = scan_len(sc, list, KNOWN_MAX);
+  for (let i = 0; i < count; i++) out[i] = scan_int(sc, list[i], 0, 255, 0);
+  return count;
 }
 
 // known and met: species numbers; found: each key to its code of data/once.mjs, in the order spent; carried: mibi ids. A list over its
 // maximum is refused, never cut; a found key with no code is counted as dropped.
 function conv_lists(sc, rec, save) {
-  rec.known_count = scan_len(sc, save.known, KNOWN_MAX);
-  for (let i = 0; i < rec.known_count; i++) rec.known[i] = scan_int(sc, save.known[i], 0, 255, 0);
-  rec.met_count = scan_len(sc, save.met, KNOWN_MAX);
-  for (let i = 0; i < rec.met_count; i++) rec.met[i] = scan_int(sc, save.met[i], 0, 255, 0);
+  rec.known_count = kinds_list(sc, save.known, rec.known);
+  rec.met_count = kinds_list(sc, save.met, rec.met);
   const found = scan_len(sc, save.found, FOUND_MAX);
   for (let i = 0; i < found; i++) {
     if (typeof save.found[i] !== 'string') { scan_fail(sc, SAVE_ERR_FIELD); continue; }
@@ -155,7 +160,7 @@ function conv_live(sc, rec, live) {
   const frs = [];
   const tfs = [];
   for (let i = 0; i < keys.length; i++) {
-    const cell = /^[0-9]+$/.test(keys[i]) && +keys[i] < MAP_CELLS ? +keys[i] : -1;
+    const cell = scan_index(keys[i], MAP_CELLS);
     if (cell < 0) { scan_add(sc, 'exp.live{} (a key that is not a place cell)', 1); continue; }
     rec.lc_live[cell] = 1;   // a place with a live entry holds exactly its list, whatever it names (maybe none)
     for (const token of live[keys[i]].cr || []) toks.push([cell, token]);
@@ -192,26 +197,30 @@ function conv_cells(sc, rec, ex) {
   for (let i = 0; i < entered; i++) rec.pl_exp_in[scan_int(sc, ex.entered[i], 0, MAP_CELLS - 1, 0)] = 1;
 }
 
-// The expedition under way: where he stands and faces, what he holds, the light's Shield. exp_cell is the place he is in: patch.key when he
-// is afoot, else the map's pos.
+const EXP_TAKEN = [
+  'callsAt', 'pos', 'start', 'actions', 'range', 'hold', 'shield', 'smax', 'carry', 'patch', 'cargo', 'reach', 'entered', 'live', 'n',
+  'nights', 'storm', 'fog', 'hadStorm', 'tripStorm', 'stormCells', 'warm', 'stray', 'mstrike', 'passWarned', 'hitAt', 'stats', 'dark',
+  'darkRep', 'met', 'trail'
+];
+const CARGO_TAKEN = ['d', 'e', 's', 'pods', 'samples'];
+
+// The expedition under way: where he stands, its own numbers, the supplies, what the walk has left in the places and the case; what none
+// of these takes is counted. exp_cell is the place he is in: patch.key when he is afoot, else the map's pos.
 function conv_exp(sc, rec, save) {
   const ex = save.exp;
-  if (ex === null || ex === undefined) { rec.afoot = AFOOT_NO; return; }
+  if (is_absent(ex)) { rec.afoot = AFOOT_NO; return; }
   const patch = ex.patch && typeof ex.patch === 'object' ? ex.patch : null;
+  const cargo = ex.cargo && typeof ex.cargo === 'object' ? ex.cargo : {};
   rec.exp_on = 1;
   rec.afoot = patch && save.phase === 'patch' ? AFOOT_YES : AFOOT_NO;
   conv_exp_stand(sc, rec, ex, patch);
-  rec.exp_start = scan_int(sc, ex.start, 0, MAP_CELLS - 1, 0);
-  rec.exp_range = scan_int(sc, ex.range, 0, 255, 0);
-  rec.exp_hold = scan_int(sc, ex.hold, 0, 255, 0);
-  rec.exp_actions = scan_int(sc, ex.actions, 0, BIG, 0);
-  rec.exp_shield = scan_int(sc, ex.shield, 0, 255, 0);
-  rec.exp_smax = scan_int(sc, ex.smax, 0, 255, 0);
-  if (ex.carry === 'fruit') rec.exp_carry = CARRY_FRUIT;
-  else if (ex.carry === null || ex.carry === undefined) rec.exp_carry = CARRY_NONE;
-  else scan_fail(sc, SAVE_ERR_FIELD);
-  rec.exp_own_n = scan_int(sc, ex.n, 0, I32_MAX, 1);
-  conv_exp_more(sc, rec, ex, patch);
+  conv_exp_numbers(sc, rec, ex);
+  cargo_supplies(sc, rec, cargo);
+  conv_exp_walk(sc, rec, ex);
+  conv_case(sc, rec, cargo, 'exp.cargo');
+  scan_keys(sc, 'exp', ex, EXP_TAKEN);
+  scan_keys(sc, 'exp.cargo', cargo, CARGO_TAKEN);
+  if (patch) scan_keys(sc, 'exp.patch', patch, ['x', 'y', 'dir']);
 }
 
 // Where he stands: the place's cell (the patch's key when he is afoot, else the map's pos), the tile and the way he faces.
@@ -222,41 +231,47 @@ function conv_exp_stand(sc, rec, ex, patch) {
   rec.exp_facing = patch && Object.hasOwn(FACES, patch.dir) ? FACES[patch.dir] : FACE_UP;
 }
 
-function conv_exp_more(sc, rec, ex, patch) {
-  const cg = ex.cargo && typeof ex.cargo === 'object' ? ex.cargo : {};
-  rec.cargo_d = scan_int(sc, cg.d, 0, I32_MAX, 0);
-  rec.cargo_e = scan_int(sc, cg.e, 0, I32_MAX, 0);
-  rec.cargo_s = scan_int(sc, cg.s, 0, I32_MAX, 0);
-  rec.exp_nights = scan_int(sc, ex.nights, 0, I32_MAX, 0);   // the nights that passed (state `days`)
-  rec.exp_met_count = scan_len(sc, ex.met || [], KNOWN_MAX);   // the kinds met on this walk: the crate sealed at its end lists them
-  for (let i = 0; i < rec.exp_met_count; i++) rec.exp_met[i] = scan_int(sc, ex.met[i], 0, 255, 0);
+// The expedition's own numbers: where it set out from, its range and hold, the actions spent, the light's Shield, the fruit in his
+// hand when he holds one, and the expedition's number.
+function conv_exp_numbers(sc, rec, ex) {
+  rec.exp_start = scan_int(sc, ex.start, 0, MAP_CELLS - 1, 0);
+  rec.exp_range = scan_int(sc, ex.range, 0, 255, 0);
+  rec.exp_hold = scan_int(sc, ex.hold, 0, 255, 0);
+  rec.exp_actions = scan_int(sc, ex.actions, 0, BIG, 0);
+  rec.exp_shield = scan_int(sc, ex.shield, 0, 255, 0);
+  rec.exp_smax = scan_int(sc, ex.smax, 0, 255, 0);
+  if (ex.carry === 'fruit') rec.exp_carry = CARRY_FRUIT;
+  else if (is_absent(ex.carry)) rec.exp_carry = CARRY_NONE;
+  else scan_fail(sc, SAVE_ERR_FIELD);
+  rec.exp_own_n = scan_int(sc, ex.n, 0, I32_MAX, 1);
+}
+
+// The supplies of a cargo (an expedition's, or the hold an old save keeps between two).
+function cargo_supplies(sc, rec, cargo) {
+  rec.cargo_d = scan_int(sc, cargo.d, 0, I32_MAX, 0);
+  rec.cargo_e = scan_int(sc, cargo.e, 0, I32_MAX, 0);
+  rec.cargo_s = scan_int(sc, cargo.s, 0, I32_MAX, 0);
+}
+
+// What the walk has left behind it: the nights that passed (state `days`), the kinds met (the crate sealed at the walk's end lists
+// them), the places in reach and entered, the Calls made, who and what stands in the places and the stones still warm.
+function conv_exp_walk(sc, rec, ex) {
+  rec.exp_nights = scan_int(sc, ex.nights, 0, I32_MAX, 0);
+  rec.exp_met_count = kinds_list(sc, ex.met || [], rec.exp_met);
   conv_cells(sc, rec, ex);
   conv_calls(sc, rec, ex.callsAt);
   conv_live(sc, rec, ex.live || {});
   pieces_warm(sc, rec, ex.warm);
-  conv_case(sc, rec, cg, 'exp.cargo');
-  scan_keys(
-    sc, 'exp', ex,
-    [
-      'callsAt', 'pos', 'start', 'actions', 'range', 'hold', 'shield', 'smax', 'carry', 'patch', 'cargo', 'reach', 'entered', 'live', 'n',
-      'nights', 'storm', 'fog', 'hadStorm', 'tripStorm', 'stormCells', 'warm', 'stray', 'mstrike', 'passWarned', 'hitAt', 'stats', 'dark',
-      'darkRep', 'met', 'trail'
-    ]
-  );
-  scan_keys(sc, 'exp.cargo', cg, ['d', 'e', 's', 'pods', 'samples']);
-  if (patch) scan_keys(sc, 'exp.patch', patch, ['x', 'y', 'dir']);
 }
 
 // The hold an old save keeps between expeditions (a full Bay leaves the finds in it): supplies, pods and samples as an expedition's cargo
 // is. Only when none is under way: an expedition's cargo is the hold.
-function conv_hold(sc, rec, hold) {
-  if (hold === null || hold === undefined) return;
-  if (typeof hold !== 'object' || Array.isArray(hold)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
-  rec.cargo_d = scan_int(sc, hold.d, 0, I32_MAX, 0);
-  rec.cargo_e = scan_int(sc, hold.e, 0, I32_MAX, 0);
-  rec.cargo_s = scan_int(sc, hold.s, 0, I32_MAX, 0);
+function conv_hold(sc, rec, held) {
+  const hold = scan_record(sc, held);
+  if (hold === null) return;
+  cargo_supplies(sc, rec, hold);
   conv_case(sc, rec, hold, 'hold');
-  scan_keys(sc, 'hold', hold, ['d', 'e', 's', 'pods', 'samples']);
+  scan_keys(sc, 'hold', hold, CARGO_TAKEN);
 }
 
 // The pods lying, the Bay's crates and the trips: what the old save holds beside the expedition.

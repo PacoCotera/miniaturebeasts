@@ -6,18 +6,62 @@
 import { SAVE_OK, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../data/save-limits.mjs';
 import { dropped_row } from './dropped.mjs';
 
+// The ranges a field is read in, by the number type of the record that holds it. BIG is a count the old save kept as a double.
+export const U32 = 4294967295;
+export const I16_MIN = -32768;
+export const I16_MAX = 32767;
+export const I32_MIN = -2147483648;
+export const I32_MAX = 2147483647;
+export const BIG = Number.MAX_SAFE_INTEGER;
+
 export function scan_new() {
   return { list: [], err: SAVE_OK };
 }
 
 // The first failure is the one reported.
-export function scan_fail(sc, code) {  if (sc.err === SAVE_OK) sc.err = code;
+export function scan_fail(sc, code) {
+  if (sc.err === SAVE_OK) sc.err = code;
+}
+
+// The old save has nothing in the field: the key is missing, or it wrote null.
+export function is_absent(value) {
+  return value === undefined || value === null;
+}
+
+// An object of the old save that is not a list: JSON's { }.
+export function is_record(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+// A field that holds a record or nothing (the old save writes null for none): the record, or null when there is none to carry. A value
+// of any other kind is a field error, and null comes back for it too.
+export function scan_record(sc, value) {
+  if (is_absent(value)) return null;
+  if (is_record(value)) return value;
+  scan_fail(sc, SAVE_ERR_FIELD);
+  return null;
+}
+
+// A field that holds a list or nothing: the list, or null when there is none to carry. A value of any other kind is a field error,
+// and null comes back for it too.
+export function scan_list(sc, value) {
+  if (is_absent(value)) return null;
+  if (Array.isArray(value)) return value;
+  scan_fail(sc, SAVE_ERR_FIELD);
+  return null;
+}
+
+// A place in a table of `count` rows as the old save names it, a whole number or the digits of one (an object's key is a string): the
+// number, or -1 when the value names no row. The cells of the map and the ids of the named creatures are both read by it.
+export function scan_index(value, count) {
+  const number = typeof value === 'string' && /^[0-9]+$/.test(value) ? +value : value;
+  return Number.isInteger(number) && number >= 0 && number < count ? number : -1;
 }
 
 // A number the old save wrote as a percent over 100 (two decimals at most, like a creature's b): whole hundredths, lo to hi. Anything
 // finer is an error, never rounded.
 export function scan_hundredths(sc, value, lo, hi, dflt) {
-  if (value === undefined || value === null) return dflt;
+  if (is_absent(value)) return dflt;
   const hundredths = typeof value === 'number' ? Math.round(value * 100) : NaN;
   if (Number.isFinite(hundredths) && Math.abs(value * 100 - hundredths) < 1e-6 && hundredths >= lo && hundredths <= hi) return hundredths;
   scan_fail(sc, SAVE_ERR_FIELD);
@@ -27,7 +71,7 @@ export function scan_hundredths(sc, value, lo, hi, dflt) {
 // A whole number of the field, in [lo, hi]. An absent field takes dflt; any other value that is not a whole number in range is
 // an error, and dflt comes back.
 export function scan_int(sc, value, lo, hi, dflt) {
-  if (value === undefined || value === null) return dflt;
+  if (is_absent(value)) return dflt;
   if (typeof value === 'number' && Number.isInteger(value) && value >= lo && value <= hi) return value;
   scan_fail(sc, SAVE_ERR_FIELD);
   return dflt;
@@ -43,8 +87,8 @@ export function scan_len(sc, list, max) {
 
 function count_of(value) {
   if (Array.isArray(value)) return value.length;
-  if (value !== null && typeof value === 'object') return Object.keys(value).length;
-  return value === null || value === undefined ? 0 : 1;
+  if (is_record(value)) return Object.keys(value).length;
+  return is_absent(value) ? 0 : 1;
 }
 
 // Adds count to the field's entry (one entry a field path).

@@ -16,27 +16,19 @@ import { LOOKS_PLAIN, LOOKS_SADDLE } from '../data/her.mjs';
 import { WORD_PARTS, WORD_LAND_NAME } from '../data/words.mjs';
 import { WORD_LOG_AT_FLAG, WORD_LOG_WAYS, WORD_LOG_FROM_FLAG } from '../data/log-words.mjs';
 import { HINT_REED, HINT_SHORE, HINT_SWEEP, HINT_GROVE, HINT_OUTCROP, HINT_BED } from '../data/diet.mjs';
-import { scan_int, scan_fail, scan_add, scan_keys, scan_elems } from './scan.mjs';
+import { I16_MAX, scan_int, scan_fail, scan_add, scan_keys, scan_elems, scan_index, is_record } from './scan.mjs';
 
-const I16_MAX = 32767;
 const TILE_MAX = 255;   // a tile of a place fits a byte
 const KIND = { met: BOOK_MET, fed: BOOK_FED, prints: BOOK_PRINTS };
 const FROM_WORDS = [WORD_LOG_AT_FLAG].concat(WORD_LOG_WAYS.map((way) => way + WORD_LOG_FROM_FLAG));   // by FROM_FLAG, FROM_NORTH ..
 
-function is_object(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-// The id of a creature as a key or a number, when the rewrite's table has room for it; else -1.
-function id_of(value) {
-  const number = typeof value === 'string' && /^[0-9]+$/.test(value) ? +value : value;
-  return Number.isInteger(number) && number >= 0 && number < ID_MAX ? number : -1;
-}
-
-// The cell of a place as the reference keys it (a string of digits), when it is a cell of the map; else -1.
-function cell_of(value) {
-  const number = typeof value === 'string' && /^[0-9]+$/.test(value) ? +value : value;
-  return Number.isInteger(number) && number >= 0 && number < MAP_CELLS ? number : -1;
+// A table of the old save keyed by her id (`pages`, `seenAt`, `looks`): the table, or null when the save has none. Here null is not
+// "none": like any other value that is no record it is a field error.
+function id_table(sc, value) {
+  if (value === undefined) return null;
+  if (is_record(value)) return value;
+  scan_fail(sc, SAVE_ERR_FIELD);
+  return null;
 }
 
 // { day, turn, part, land, from } of a reference row (the Log's, or `pages[id].met`), or null when its part, place or flag
@@ -72,7 +64,7 @@ function prints_when(text) {
 // for her prints a time it knows), else null.
 function book_row(sc, row) {
   const where = KIND[row.kind] === undefined ? null : when_where(sc, row);
-  const who = id_of(row.id);
+  const who = scan_index(row.id, ID_MAX);
   const when = row.kind === 'prints' ? prints_when(row.text) : 0;
   return where === null || who < 0 || (row.kind === 'prints' && when === 0) ? null : { kind: KIND[row.kind], who, w: where, when };
 }
@@ -81,7 +73,7 @@ function book_row(sc, row) {
 function book_rows(sc, rec, book) {
   const rows = [];
   for (const entry of book) {
-    if (!is_object(entry)) { scan_fail(sc, SAVE_ERR_FIELD); continue; }
+    if (!is_record(entry)) { scan_fail(sc, SAVE_ERR_FIELD); continue; }
     const row = book_row(sc, entry);
     if (row === null) { scan_add(sc, 'book[] (a row the Log has no words for)', 1); continue; }
     if (row.kind === BOOK_MET && rec.her_day[row.who] === 0) her_put(rec, row.who, row.w);
@@ -122,7 +114,7 @@ function conv_keeps(sc, rec, id, pg) {
   for (let part = 0; part < WORD_PARTS.length; part++) {
     const words = pg[WORD_PARTS[part]];
     if (words === undefined) continue;
-    if (!is_object(words)) { scan_fail(sc, SAVE_ERR_FIELD); continue; }
+    if (!is_record(words)) { scan_fail(sc, SAVE_ERR_FIELD); continue; }
     const kind = words.bed === 1 ? HINT_BED : KEEP_KIND[words.k];
     if (kind === undefined) { scan_add(sc, 'pages{}.' + WORD_PARTS[part] + ' (a haunt kind with no word)', 1); continue; }
     const at = id * WORD_PARTS.length + part;
@@ -134,33 +126,33 @@ function conv_keeps(sc, rec, id, pg) {
 }
 
 // `pages[id].met`, the haunts she was read keeping and whether her bed was seen, of each Loika; the tile of that bed is dropped, counted.
-function conv_her(sc, rec, pages) {
-  if (pages === undefined) return;
-  if (!is_object(pages)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
+function conv_her(sc, rec, old_pages) {
+  const pages = id_table(sc, old_pages);
+  if (pages === null) return;
   for (const key of Object.keys(pages)) {
-    const id = id_of(key);
+    const id = scan_index(key, ID_MAX);
     if (id < 0) { scan_add(sc, 'pages{} (an id past the rewrite\'s table)', 1); continue; }
     const pg = pages[key];
-    if (!is_object(pg)) { scan_fail(sc, SAVE_ERR_FIELD); continue; }
-    if (is_object(pg.met)) {
+    if (!is_record(pg)) { scan_fail(sc, SAVE_ERR_FIELD); continue; }
+    if (is_record(pg.met)) {
       const where = when_where(sc, pg.met);
       if (where === null) scan_add(sc, 'pages{}.met (a part or place the game has no word for)', 1); else her_put(rec, id, where);
     }
     conv_keeps(sc, rec, id, pg);
-    if (is_object(pg.bed)) rec.bed_seen[id] = 1;   // her bed seen: its tile is read by nothing, and counted as dropped below
+    if (is_record(pg.bed)) rec.bed_seen[id] = 1;   // her bed seen: its tile is read by nothing, and counted as dropped below
     scan_elems(sc, 'pages{}', [pg], ['met'].concat(WORD_PARTS));
   }
 }
 
 // `seenAt[id]`: the cell (a key string in the reference), the tile she stood on (x, y) and the world turn. Her kind is dropped and counted.
-function conv_seen(sc, rec, seen) {
-  if (seen === undefined) return;
-  if (!is_object(seen)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
+function conv_seen(sc, rec, seen_at) {
+  const seen = id_table(sc, seen_at);
+  if (seen === null) return;
   for (const key of Object.keys(seen)) {
-    const id = id_of(key);
+    const id = scan_index(key, ID_MAX);
     const seen_row = seen[key];
-    if (!is_object(seen_row)) { scan_fail(sc, SAVE_ERR_FIELD); continue; }
-    const cell = cell_of(seen_row.k);
+    if (!is_record(seen_row)) { scan_fail(sc, SAVE_ERR_FIELD); continue; }
+    const cell = scan_index(seen_row.k, MAP_CELLS);
     if (id < 0 || cell < 0) { scan_add(sc, 'seenAt{} (an id or a place the rewrite has no room for)', 1); continue; }
     rec.seen_cell[id] = cell;
     rec.seen_turn[id] = scan_int(sc, seen_row.t, 0, I16_MAX, 0);
@@ -173,17 +165,17 @@ function conv_seen(sc, rec, seen) {
 // `follow`: the id (a string in the reference) of the Loika the goal follows. One past the rewrite's table is dropped and counted.
 function conv_follow(sc, rec, follow) {
   if (follow === undefined) return;
-  const id = id_of(follow);
+  const id = scan_index(follow, ID_MAX);
   if (id < 0) { scan_add(sc, 'follow (an id past the rewrite\'s table)', 1); return; }
   rec.her_follow[0] = id;
 }
 
 // `looks[id]`: 1 where the reference's page found she shows the saddle, 0 where not; an id it never asked stays unknown.
-function conv_looks(sc, rec, looks) {
-  if (looks === undefined) return;
-  if (!is_object(looks)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
+function conv_looks(sc, rec, old_looks) {
+  const looks = id_table(sc, old_looks);
+  if (looks === null) return;
   for (const key of Object.keys(looks)) {
-    const id = id_of(key);
+    const id = scan_index(key, ID_MAX);
     if (id < 0) { scan_add(sc, 'looks{} (an id past the rewrite\'s table)', 1); continue; }
     const shown = scan_int(sc, looks[key], 0, 1, 0);
     rec.looks[id] = shown === 1 ? LOOKS_SADDLE : LOOKS_PLAIN;

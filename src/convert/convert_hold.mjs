@@ -21,13 +21,10 @@ import { TRIP_MAX, PEND_MAX } from '../data/dock.mjs';
 import { WORD_GROUND, WORD_LAND_OF_GROUND } from '../data/hold-words.mjs';
 import { WORD_PARTS, WORD_LAND_NAME } from '../data/words.mjs';
 import { MAP_CELLS, KNOWN_MAX, CARRY_MAX, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../data/save-limits.mjs';
-import { scan_int, scan_len, scan_fail, scan_add, scan_keys } from './scan.mjs';
+import {
+  U32, I16_MIN, I16_MAX, I32_MIN, I32_MAX, scan_int, scan_len, scan_fail, scan_add, scan_keys, scan_index, is_absent,
+} from './scan.mjs';
 
-const U32 = 4294967295;
-const I16_MIN = -32768;
-const I16_MAX = 32767;
-const I32_MIN = -2147483648;
-const I32_MAX = 2147483647;
 const NUMBER_MAX = 65535;       // an id's second number is 16 bits
 // the id kinds whose second number is the pod's own, which a waiting pod keeps as its number
 const POD_NUMBERED = [IDK_RETURNED, IDK_GROUND, IDK_LAID];
@@ -48,7 +45,8 @@ const smp = { item: 0, from: 0, id: 0 };
 
 // The cell a pod's `k` names, or NO_CELL for a cave's key (counted).
 function pod_cell(sc, k) {
-  if (/^[0-9]+$/.test(String(k)) && +k < MAP_CELLS) return +k;
+  const cell = scan_index(String(k), MAP_CELLS);
+  if (cell >= 0) return cell;
   scan_add(sc, 'pods[].k (a key that is not a place cell)', 1);
   return NO_CELL;
 }
@@ -86,8 +84,9 @@ function pod_ident_letter(text) {
 
 // Whose pod it is: a Loika's id in the rewrite's table, else none (an id past the table is counted and the pod is an ordinary one).
 function pod_loika(sc, value) {
-  if (value === undefined || value === null) return NO_LOIKA;
-  if (typeof value === 'string' && /^[0-9]+$/.test(value) && +value < ID_MAX) return +value;
+  if (is_absent(value)) return NO_LOIKA;
+  const id = typeof value === 'string' ? scan_index(value, ID_MAX) : -1;   // the old save writes her id as text
+  if (id >= 0) return id;
   scan_add(sc, 'pods[].loika (not an id of the rewrite\'s table)', 1);
   return NO_LOIKA;
 }
@@ -112,7 +111,7 @@ function pod_read(sc, rec, pod, day) {
 
 // What the pod is: its genome seed, the key of its place, its Loika, whether it was buried.
 function pod_whose(sc, pod) {
-  row.gs = pod.gs === undefined || pod.gs === null ? GS_NONE : scan_int(sc, pod.gs, 0, U32, GS_NONE);
+  row.gs = scan_int(sc, pod.gs, 0, U32, GS_NONE);
   row.cell = pod_cell(sc, pod.k);
   row.loika = pod_loika(sc, pod.loika);
   row.name = 0;   // her name's number is the game's to say, from the seed's names, when the record is taken up (rules/pods.mjs pods_settle)
@@ -195,7 +194,7 @@ function waiting_put(sc, rec, pod) {
 // room for it? What it does not is counted or failed.
 function world_pod_lies(sc, rec, pod) {
   if (!pod || typeof pod !== 'object') { scan_fail(sc, SAVE_ERR_FIELD); return false; }
-  if (!/^[0-9]+$/.test(String(pod.k)) || +pod.k >= MAP_CELLS) { scan_add(sc, 'regions[].map.pods (in a cave)', 1); return false; }
+  if (scan_index(String(pod.k), MAP_CELLS) < 0) { scan_add(sc, 'regions[].map.pods (in a cave)', 1); return false; }
   const waits = !(pod.x >= 0 && pod.y >= 0);
   if (waits ? rec.pend_count >= PEND_MAX : rec.pl_pod_n[+pod.k] >= WORLD_POD_MAX) { scan_fail(sc, SAVE_ERR_SIZE); return false; }
   return true;
@@ -296,7 +295,7 @@ function crate_events(sc, rec, world, i) {
     const at = i * WEV_MAX + k;
     rec.bay_ev_kind[at] = kind;
     rec.bay_ev_place[at] = land + 1;
-    rec.bay_ev_who[at] = ev[k][2] === null || ev[k][2] === undefined ? -1 : scan_int(sc, ev[k][2], I16_MIN, I16_MAX, -1);
+    rec.bay_ev_who[at] = scan_int(sc, ev[k][2], I16_MIN, I16_MAX, -1);
     rec.bay_ev_amt[at] = scan_int(sc, ev[k][3], I16_MIN, I16_MAX, 0);
   }
   rec.bay_ev_n[i] = count;
@@ -311,26 +310,36 @@ function event_kind(event) {
 // the rewrite has no word for.
 function event_land(event) {
   if (!Array.isArray(event)) return EVENT_LAND_BAD;
-  if (event[1] === null || event[1] === undefined) return -1;
+  if (is_absent(event[1])) return -1;
   const land = WORD_LAND_NAME.indexOf(event[1]);
   return land < 0 ? EVENT_LAND_BAD : land;
 }
 
+// A crate's end of the day: the number its id ends in (`c<number>`), 0 when the id has none or the number is past a byte.
+function crate_trip(id) {
+  const suffix = /c([0-9]+)$/.exec(typeof id === 'string' ? id : '');
+  return suffix && +suffix[1] <= 255 ? +suffix[1] : 0;
+}
+
+// The kinds met that the crate lists.
+function crate_met(sc, rec, crate, i) {
+  const met = crate.met || [];
+  const count = scan_len(sc, met, KNOWN_MAX);
+  for (let k = 0; k < count; k++) rec.bay_met[i * KNOWN_MAX + k] = scan_int(sc, met[k], 0, 255, 0);
+  rec.bay_met_n[i] = count;
+}
+
 function crate_one(sc, rec, crate, i) {
   if (!crate || typeof crate !== 'object') { scan_fail(sc, SAVE_ERR_FIELD); return; }
-  const suffix = /c([0-9]+)$/.exec(typeof crate.id === 'string' ? crate.id : '');
   rec.bay_num[i] = scan_int(sc, crate.n, 0, NUMBER_MAX, 0);
-  rec.bay_trip[i] = suffix && +suffix[1] <= 255 ? +suffix[1] : 0;
+  rec.bay_trip[i] = crate_trip(crate.id);
   rec.bay_turn[i] = scan_int(sc, crate.turn, 0, U32, 0);
   rec.bay_mat[i * 3] = scan_int(sc, crate.e, 0, 255, 0);
   rec.bay_mat[i * 3 + 1] = scan_int(sc, crate.d, 0, 255, 0);
   rec.bay_mat[i * 3 + 2] = scan_int(sc, crate.s, 0, 255, 0);
   rec.bay_explored[i] = scan_int(sc, crate.explored, 0, 255, 0);
   rec.bay_of[i] = scan_int(sc, crate.of, 0, 255, 0);
-  const met = crate.met || [];
-  const nm = scan_len(sc, met, KNOWN_MAX);
-  for (let k = 0; k < nm; k++) rec.bay_met[i * KNOWN_MAX + k] = scan_int(sc, met[k], 0, 255, 0);
-  rec.bay_met_n[i] = nm;
+  crate_met(sc, rec, crate, i);
   crate_stock(sc, rec, crate, i);
   crate_events(sc, rec, crate.world, i);
   scan_keys(sc, 'bay[]', crate, ['id', 'n', 'turn', 'e', 'd', 's', 'pods', 'samples', 'met', 'explored', 'of', 'world']);
@@ -357,24 +366,27 @@ function trip_places(sc, places) {
   return bits;
 }
 
+// One trip into place `at` of the record's list: its number, who walked along, the grounds it crossed, whether it met a storm, and
+// the mibis that were carried on it.
+function trip_one(sc, rec, trip, at) {
+  if (!trip || typeof trip !== 'object') { scan_fail(sc, SAVE_ERR_FIELD); return; }
+  const carried = trip.carried || [];
+  const count = scan_len(sc, carried, CARRY_MAX);
+  rec.trip_num[at] = scan_int(sc, trip.n, 0, NUMBER_MAX, 0);
+  rec.trip_partner[at] = scan_int(sc, trip.partner, I32_MIN, I32_MAX, -1);
+  rec.trip_places[at] = trip_places(sc, trip.places);
+  rec.trip_storm[at] = trip.storm ? 1 : 0;
+  rec.trip_carried_n[at] = count;
+  for (let k = 0; k < count; k++) rec.trip_carried[at * CARRY_MAX + k] = scan_int(sc, carried[k], I32_MIN, I32_MAX, 0);
+  scan_keys(sc, 'trips[]', trip, ['v', 'n', 'partner', 'places', 'storm', 'carried']);
+}
+
 // The trips the Station has not been handed: the last TRIP_MAX of the old list, the oldest ones counted as dropped.
 export function conv_trips(sc, rec, trips) {
   if (trips === undefined) return;
   const total = scan_len(sc, trips, Infinity);
   const first = total > TRIP_MAX ? total - TRIP_MAX : 0;
   if (first > 0) scan_add(sc, 'trips (the oldest, past the ones the record waits with)', first);
-  for (let i = first; i < total; i++) {
-    const trip = trips[i], at = i - first;
-    if (!trip || typeof trip !== 'object') { scan_fail(sc, SAVE_ERR_FIELD); continue; }
-    const carried = trip.carried || [];
-    const nc = scan_len(sc, carried, CARRY_MAX);
-    rec.trip_num[at] = scan_int(sc, trip.n, 0, NUMBER_MAX, 0);
-    rec.trip_partner[at] = scan_int(sc, trip.partner, I32_MIN, I32_MAX, -1);
-    rec.trip_places[at] = trip_places(sc, trip.places);
-    rec.trip_storm[at] = trip.storm ? 1 : 0;
-    rec.trip_carried_n[at] = nc;
-    for (let k = 0; k < nc; k++) rec.trip_carried[at * CARRY_MAX + k] = scan_int(sc, carried[k], I32_MIN, I32_MAX, 0);
-    scan_keys(sc, 'trips[]', trip, ['v', 'n', 'partner', 'places', 'storm', 'carried']);
-  }
+  for (let i = first; i < total; i++) trip_one(sc, rec, trips[i], i - first);
   rec.trip_count = total - first;
 }

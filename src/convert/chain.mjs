@@ -8,6 +8,7 @@ import {
   MAP_CELLS, SAVE_V_PLAY, SAVE_V_FLAT, SAVE_V_RESET_MIN, SAVE_V_RESET_MAX, GEN_PLAYED, SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER,
   SAVE_ERR_RESET, SAVE_ERR_NOWORLD
 } from '../data/save-limits.mjs';
+import { is_record } from './scan.mjs';
 
 const BIOME_V_NEWEST = 3;              // regions.mjs REALM_BIOME_V
 const GOOD_CLOCK = Date.UTC(2026, 0, 1);   // a time before this is a clock that was never set (regions.mjs)
@@ -15,12 +16,11 @@ const MAP_KEYS = [
   'seen', 'signs', 'pins', 'cells', 'pods', 'cr', 'svy', 'svyF', 'opened', 'skulls', 'lastStorm', 'lastEntered', 'lastTrail', 'lastPos'
 ];
 const OLD_SEEN_KEYS = ['revealed', 'visited', 'called', 'veil'];
-const is_obj = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 // What the loader would do with these bytes, as a code: SAVE_OK (the chain can run), or why not. The order is the reference's
 // (index.html load, reset.mjs resetPlan, regions.mjs realmStatus).
 export function chain_check(old) {
-  if (!is_obj(old) || typeof old.v !== 'number') return SAVE_ERR_BROKEN;
+  if (!is_record(old) || typeof old.v !== 'number') return SAVE_ERR_BROKEN;
   const refused = chain_check_version(old.v);
   if (refused !== SAVE_OK) return refused;
   return old.v === SAVE_V_FLAT ? chain_check_flat(old) : chain_check_play(old);
@@ -35,7 +35,7 @@ function chain_check_version(version) {
 
 // A save of the realm's version: no world at all, a biome newer than ours, then its regions and its first region's world.
 function chain_check_play(old) {
-  if (!Array.isArray(old.regions) && old.seed == null && is_obj(old.st)) return SAVE_ERR_NOWORLD;
+  if (!Array.isArray(old.regions) && old.seed == null && is_record(old.st)) return SAVE_ERR_NOWORLD;
   if (typeof old.biomeV === 'number' && old.biomeV > BIOME_V_NEWEST) return SAVE_ERR_NEWER;
   const regions = chain_check_regions(old.regions);
   return regions === SAVE_OK ? chain_check_world(old, old.regions[0].map) : regions;
@@ -44,7 +44,7 @@ function chain_check_play(old) {
 // The realm's list of regions: each an object with a map (the shape first, for every region, then the generation).
 function chain_check_regions(regions) {
   if (!Array.isArray(regions) || regions.length === 0) return SAVE_ERR_BROKEN;
-  if (!regions.every((region) => is_obj(region) && is_obj(region.map))) return SAVE_ERR_BROKEN;
+  if (!regions.every((region) => is_record(region) && is_record(region.map))) return SAVE_ERR_BROKEN;
   return regions.every((region) => region.gen === GEN_PLAYED) ? SAVE_OK : SAVE_ERR_NEWER;
 }
 
@@ -95,7 +95,7 @@ function seen_fold_rows(sn, src, is_veil) {
 // The old seen fields of a holder (a region's map, or a flat save) folded into its seen record, and dropped from it (regions.mjs
 // foldOldSeen). pre: the object that may hold veilPre.
 function seen_fold(holder, pre) {
-  if (is_obj(holder.seen) && holder.seen.f === 1) { for (const k of OLD_SEEN_KEYS) delete holder[k]; return; }
+  if (is_record(holder.seen) && holder.seen.f === 1) { for (const k of OLD_SEEN_KEYS) delete holder[k]; return; }
   let any = 0;
   for (const k of OLD_SEEN_KEYS) if (Object.hasOwn(holder, k)) any = 1;
   if (!any) return;
@@ -107,7 +107,7 @@ function seen_fold(holder, pre) {
 // The earliest real time the save holds (the Station's start, a mibi's `since`, a crate), else now (regions.mjs beganOf).
 function began_of(save, now) {
   const mibi_times = (mibis) => (mibis || []).map((mibi) => mibi && mibi.since);
-  const station = is_obj(save.st) ? [save.st.at, ...mibi_times(save.st.mibis)] : [];
+  const station = is_record(save.st) ? [save.st.at, ...mibi_times(save.st.mibis)] : [];
   const crate_times = (save.bay || []).map((crate) => crate && crate.at);
   const times = [...station, ...mibi_times(save.mibis), ...crate_times].filter((value) => Number.isFinite(value) && value >= GOOD_CLOCK);
   return times.length ? Math.min(...times) : now;
@@ -119,7 +119,7 @@ export function step_8_to_10(v8, now) {
   seen_fold(save, save);
   const map = {};
   for (const k of MAP_KEYS) if (k !== 'lastPos' && Object.hasOwn(save, k)) { map[k] = save[k]; delete save[k]; }
-  if (is_obj(save.ui) && Object.hasOwn(save.ui, 'lastPos')) { map.lastPos = save.ui.lastPos; delete save.ui.lastPos; }
+  if (is_record(save.ui) && Object.hasOwn(save.ui, 'lastPos')) { map.lastPos = save.ui.lastPos; delete save.ui.lastPos; }
   const gen = save.gen == null ? 1 : save.gen;
   delete save.gen;
   const began = began_of(save, now);
@@ -181,7 +181,7 @@ function step_fill(old) {
 function ids_max(node, re) {
   let best = 0;
   if (Array.isArray(node)) for (const child of node) best = Math.max(best, ids_max(child, re));
-  else if (is_obj(node)) {
+  else if (is_record(node)) {
     if (typeof node.id === 'string') { const match = re.exec(node.id); if (match) best = Math.max(best, +match[1]); }
     for (const k of Object.keys(node)) best = Math.max(best, ids_max(node[k], re));
   }
