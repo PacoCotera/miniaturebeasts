@@ -80,9 +80,9 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
   // the scale: the kind's pictured ends and middle, the bar, her mark, the others' faces
   const sc = { ends: [], bar: null, rough: null, she: null, cop: null, link: null, pins: [], legend: { dot: null, bar: null } };
   if (isScale) {
-    const mast = roundOf(sid, t.id) ?? [null, null, null], A = Z.sc.anchor, g = (Z.grads[t.id] ?? Z.grads.default).map(hexRGB), B = Z.sc.bar;
+    const mast = roundOf(sid, t.id) ?? [null, null, null], A = Z.sc.anchor, B = Z.sc.bar;
     [0, 0.5, 1].forEach((s, i) => { sc.ends.push({ cx: X(s), cy: top + A.d / 2, d: A.d, master: mast[i] }); if (i !== 1) text(model.ends[i / 2], X(s) - 45, top + A.wordBase, A.role, "c", 90); });
-    sc.bar = { x0: Z.x0, x1: Z.x1, y: top + B.y, h: B.h, over: B.over, grad: g, ticks: [0, 0.5, 1].map(X), tick: [top + B.tick[0], top + B.tick[1]] };
+    sc.bar = { x0: Z.x0, x1: Z.x1, y: top + B.y, h: B.h, over: B.over, grad: (Z.grads[t.id] ?? Z.grads.default).map(hexRGB), ticks: [0, 0.5, 1].map(X), tick: [top + B.tick[0], top + B.tick[1]] };
     if (model.rough) sc.rough = [X(model.rough[0]), X(model.rough[1]), top + Z.sc.rough.y, Z.sc.rough.h];
     const P = Z.sc.pin, pinTop = top + (copies ? P.topCopies : P.top), pts = [];
     if (model.shows != null) { sc.she = { x: X(model.shows), y: top + Z.sc.she.cy, d: Z.sc.she.d }; sc.pins.push({ x: X(model.shows), top: pinTop, face: faceOf(sid, mibi, fr), her: true }); pts.push(model.shows); text(S.cap(mibi.name), X(model.shows) - P.w / 2, pinTop + P.name, P.herRole, "c", P.w); }
