@@ -7,15 +7,13 @@ import * as S from "../state.mjs";
 import * as Lib from "../library.mjs";
 import { frameIds, frameOf, stampSizing, stampBlocks } from "../genome.mjs";
 import { ownLooks, keyToken } from "../looks.mjs";
-import { specimenInput, newLooksOf, sheetInput } from "./specimen-props.mjs";
+import { specimenInput, newLooksOf } from "./specimen-props.mjs";
 import { fill, spell, capLine } from "./words.mjs";
 import { ageTurns, stageNote, growIn, turnsFor, turnsUntil, yoursLine } from "../age-words.mjs";
-import { req as collector, slot as slotOf, sheet as sheetReqs, disc as discReq, quiet as quietReq, canLight, lineageFar as lineageFarReq, lineageMini as lineageMiniReq, rackPod as rackPodReq, stamp as stampReq } from "./requests.mjs";
+import { req as collector, slot as slotOf, lineageFar as lineageFarReq, lineageMini as lineageMiniReq, rackPod as rackPodReq, stamp as stampReq } from "./requests.mjs";
 import { faceId } from "../face-pictures.mjs";
 import { formCell } from "../../../ui/specs/derive.mjs";
-import { speciesFacts, sheetFacts, printed } from "../library-sheet.mjs";
 import { createMeasure, measureRole, clipTo, wrapCount } from "../../../ui/specs/measure.mjs";
-import { sittingsOf } from "../sitting.mjs";
 import { lineageOf, targetsOf, resolveOf, fitsClose, farGeometry, camAt, camFromOffset, panSteps, slotsOf, overviewBox, nameBelow, compareLooks, pathBetween } from "../lineage.mjs";
 import { bodyColour } from "../lineage-pictures.mjs";
 
@@ -59,83 +57,17 @@ function faceReq(st, settings, fm, species, size) {
   return { kind: "face", id: faceId(fm.id, size, !!fm.released), mibi: fm.id, species, stage: fm.portrait?.stage ?? S.mibiStage(st, fm, settings), looks: ownLooks(frameOf(species), fm), size: [size, size], faded: !!fm.released };
 }
 
-// ---- Level 2 (library.json l2: the screen library.species) ----
+// ---- Level 2's helpers (library-kind.mjs builds the page; Level 3's lines use the same measure) ----
 // The first step of a ladder (library.json l2.strings) that fits the bottom line's subject (frame.json regions.subject: its width and words, in its role), measured with the face's Inter (ui/specs/measure.mjs over
 // face/dist/metrics.json) as the line is drawn, with its capital (the host cases the line, capLine); the last step when none does.
 const measures = new WeakMap();
-function measureOf(metrics) { if (!metrics) throw new Error("Level 2's lines are measured: the model carries face/dist/metrics.json (m.metrics)"); let f = measures.get(metrics); if (!f) { f = createMeasure(metrics); measures.set(metrics, f); } return f; }
-const ladder = (fit, steps, values) => { const all = steps.map((s) => fill(s, values)); return all.find(fit) ?? all[all.length - 1]; };
-const fitter = (metrics, frame) => { const R = frame.regions.subject, measure = measureRole(metrics, frame, R.role); return (s) => measure(capLine(s)) <= R.rect[2] && s.split(" ").length <= R.words; };
-// The carried-by line of a found look (lookCarriers: the read chapters of living mibis).
-export function carriedLine(fit, strings, carriers) {
-  const C = strings.carried, [a, b] = carriers.map((c) => c.name);
-  if (!carriers.length) return C.none;
-  return ladder(fit, carriers.length === 1 ? C.one : carriers.length === 2 ? C.two : C.many, { A: a, B: b ?? "" });
-}
+export function measureOf(metrics) { if (!metrics) throw new Error("Level 2's lines are measured: the model carries face/dist/metrics.json (m.metrics)"); let f = measures.get(metrics); if (!f) { f = createMeasure(metrics); measures.set(metrics, f); } return f; }
+export const ladder = (fit, steps, values) => { const all = steps.map((s) => fill(s, values)); return all.find(fit) ?? all[all.length - 1]; };
+export const fitter = (metrics, frame) => { const R = frame.regions.subject, measure = measureRole(metrics, frame, R.role); return (s) => measure(capLine(s)) <= R.rect[2] && s.split(" ").length <= R.words; };
 // The family faces: the mibis of this species the player has had, the most recent (by id) first kept, then home first, then out with the Companion, then released; at most max.
-function familyOf(st, sv, sid, max) {
+export function familyOf(st, sv, sid, max) {
   const where = (mb) => (mb.released ? 2 : S.isAway(st, sv, mb) ? 1 : 0);
   return st.mibis.filter((mb) => S.speciesOf(mb) === sid).sort((a, b) => +b.id - +a.id).slice(0, max).sort((a, b) => where(a) - where(b) || +a.id - +b.id).map((mb) => ({ mb, where: ["home", "trip", "wild"][where(mb)] }));
-}
-
-// Level 2 of one species as props: m: { st, sv, settings, ui (UI.lib: { species, state, lit, cur, l2 }), metrics (face/dist/metrics.json), ready (id -> the picture is made; absent: every picture is), lastSheet (species -> the id of its last made sheet, or null) }.
-// Returns { props (state, regions, focus), line, top, requests (the pictures the props name), later (the pictures not yet made, for the host to make off the open path) }. Props name what, never where: the positions are the generator's facts in sheet or page coordinates.
-export function speciesBuild(m, spec, frame) {
-  const { st, sv, settings, ui } = m, L2 = spec.l2, Sg = L2.strings, SH = L2.shelf, FA = L2.families, sid = ui.species, fr = frameOf(sid), status = fr ? Lib.speciesStatus(st, sid) : "unmet";
-  if (!fr || status === "unmet") throw new Error(`Level 2 shows a met or found species, not ${sid} (${status})`);
-  const requests = [], later = [], req = collector(requests, true), slot = slotOf(req, "its master (library.json)"), made = m.ready ?? (() => true), fit = measureOf(m.metrics) && fitter(m.metrics, frame), met = status === "met";
-  const ground = slot(spec.l1.stage.master, spec.l1.stage.rect.slice(2));
-  const input = sheetInput(st, sid, settings), sp = speciesFacts(fr), lit = !met && ui.state === "lit" && ui.lit && canLight(input, ui.lit) ? ui.lit : null, state = lit ? "lit" : "sheet";
-  const facts = sheetFacts(fr, input, lit), guide = met ? null : Lib.fieldGuide(st, sid, settings);
-  // the pictures: the sheet (or its lit variant) when made; else the species' last made sheet, else the quiet stand-in; the page when made
-  const ask = (r) => { if (made(r.id)) return req(r); if (!later.some((x) => x.id === r.id)) later.push(r); return r.id; };
-  const ids = sheetReqs(ask)(spec, input, sp, lit), last = m.lastSheet?.(sid);
-  const unlit = made(ids.sheet) ? ids.sheet : last && made(last) ? last : quietReq(req)(spec, input, sp);
-  const picture = lit && made(ids.lit) ? ids.lit : unlit, page = lit && made(ids.page) ? ids.page : "";
-  if (!made(ids.sheet) && last && made(last)) req({ kind: "librarysheet", id: last, species: sid, input: null, size: L2.sheet.rect.slice(2) });   // the last sheet stands in: it is kept, so its entry is the kept picture
-  // the chapter plates (the open ones are the targets) and the glints, in sheet coordinates
-  const open = met ? [] : fr.chapters.filter((ch) => canLight(input, ch.id)).map((ch) => ({ id: "chapter." + ch.id, chapter: ch.id, rect: facts.plates[ch.id] }));
-  const glints = met ? [] : facts.glints.slice(0, L2.glint.max);
-  slot(L2.glint.slice, L2.glint.size);
-  // the shelf (found, sheet): the wish, the face, the sittings, the families
-  const shelf = { shown: !met && state === "sheet", wish: [], face: null, sittings: 0, families: [] };
-  if (!met) {
-    const w = Lib.wishOf(st, sid), carriers = Lib.wishCarriers(st, sid), carried = new Set([...carriers.pods, ...carriers.mibis].flatMap((x) => x.traits));
-    const pieces = fr.chapters.flatMap((ch) => ch.traits).filter((t) => t.id in w).slice(0, SH.wish.max);
-    if (pieces.length) slot(SH.wish.star.slice, SH.wish.star.size);
-    shelf.wish = pieces.map((t) => { const look = w[t.id], on = carried.has(t.id); return { trait: t.id, disc: on ? discReq(req)(sid, t.id, look) : slot(SH.wish.disc.open, SH.wish.disc.size), word: printed(t, look), carried: on }; });
-    const fo = Lib.faceOf(st, sid), fm = fo != null ? S.mibiById(st, fo) : null;
-    if (fm) shelf.face = { id: fm.id, picture: req(faceReq(st, settings, fm, sid, SH.face.picture.size)), name: fm.name ?? "", released: !!fm.released };
-    shelf.sittings = Math.min(SH.sittings.max, sittingsOf(st, sid)); if (shelf.sittings) slot(SH.sittings.slice, SH.sittings.size);
-    shelf.families = familyOf(st, sv, sid, FA.max).map(({ mb, where }) => ({ id: mb.id, picture: req(faceReq(st, settings, mb, sid, FA.picture.size)), name: mb.name ?? "", where }));
-  }
-  // the page's look discs (lit, once the page is drawn: no target on a disc the face has not drawn), in page coordinates
-  const discs = lit && page ? Object.entries(facts.page.discs).map(([id, rect]) => ({ id, rect })) : [];
-  // the focus: the open plates, then the shelf (sheet) or the lit chapter's found looks (lit); none on met-only
-  const targets = open.map((p) => ({ id: p.id, group: "chapter", enabled: true }));
-  if (shelf.shown) { if (shelf.wish.length) targets.push({ id: "wish", group: "shelf", enabled: true }); if (shelf.face) targets.push({ id: "face", group: "shelf", enabled: true }); for (const f of shelf.families) targets.push({ id: "family." + f.id, group: "shelf", enabled: true }); }
-  for (const d of discs) targets.push({ id: d.id, group: "look", enabled: true });
-  const has = (id) => targets.some((t) => t.id === id), want = ui.cur ?? ui.l2?.[sid] ?? null;
-  const cur = want && has(want) ? want : lit && has("chapter." + lit) ? "chapter." + lit : targets.find((t) => t.group === "chapter")?.id ?? "";
-  // the line: the verb and the subject of the focused target
-  const line = { ok: null, subject: "", back: lit ? Sg.clear : Sg.back, need: null };
-  if (met) line.subject = Sg.metOnly;
-  else if (cur.startsWith("chapter.")) { const ch = fr.chapters.find((c) => "chapter." + c.id === cur), g = guide.chapters.find((c) => c.id === ch.id);
-    line.ok = fill(lit === ch.id ? Sg.clearChapter : Sg.show, { Chapter: ch.name }); line.subject = fill(g.more ? Sg.chapter.more : Sg.chapter.all, { Chapter: ch.name }); }
-  else if (cur.startsWith("look.")) { const d = cur.slice(5), t = fr.chapters.flatMap((ch) => ch.traits).find((x) => d.startsWith(x.id + ".")); line.subject = carriedLine(fit, Sg, Lib.lookCarriers(st, sid, t.id, d.slice(t.id.length + 1))); }
-  else if (cur === "wish") line.ok = null;   // no ✓ until pinning has a screen: shut in place, as a shut door is (nav.mjs); strings.wish is kept for then
-  else if (cur === "face") { const f = shelf.face; if (f.released) line.subject = ladder(fit, [Sg.faceReleased.named, Sg.faceReleased.nameless], { Name: S.cap(f.name) }); else line.ok = fill(Sg.face, { name: f.name }); }
-  else if (cur.startsWith("family.")) { const f = shelf.families.find((x) => "family." + x.id === cur); line.ok = Sg.family; line.subject = ladder(fit, [Sg.familyAt[f.where], Sg.familyNameless[f.where]], { Name: S.cap(f.name) }); }
-  const mark = slot(spec.l1.cell.mark.slice.replace("{SNN}", sid), spec.l1.cell.mark.rect.slice(2));
-  return {
-    props: { state, regions: { stage: { picture: [ground] }, sheet: { picture, met, glints, plates: open.map(({ id, rect }) => ({ id, rect })) }, shelf, page: { picture: page, chapter: lit ?? "", discs } }, focus: { cur, targets } },
-    line, top: { readout: { text: fr.species.name, mark } }, requests, later,
-  };
-}
-// The sheet request of a found species (Level 2's unlit sheet), for the host to make ahead of the open (the Library 3 gate's P2: when its digest changes, and when Level 1's ring rests on its cell); null for a species not found.
-export function sheetAhead(st, settings, spec, sid) {
-  const fr = frameOf(sid); if (!fr || Lib.speciesStatus(st, sid) !== "found") return null;
-  const out = []; sheetReqs(collector(out))(spec, sheetInput(st, sid, settings), speciesFacts(fr)); return out[0];
 }
 
 // ---- Level 3 (library.json l3: the screen library.family) ----

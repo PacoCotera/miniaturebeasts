@@ -152,7 +152,7 @@
  },
  "station": {
   "long_units": {
-   "count": 171,
+   "count": 169,
    "offenders": [
     "exploration/src/gen7/adapt7.mjs adaptCell",
     "exploration/src/gen7/decor.mjs createDecor",
@@ -278,7 +278,6 @@
     "station/src/host.mjs onFaceMessage",
     "station/src/host.mjs screenProps",
     "station/src/intents/habitat.mjs intent",
-    "station/src/library-sheet.mjs renderSheet",
     "station/src/lineage.mjs lineageOf",
     "station/src/masters.mjs createMasterLoader",
     "station/src/nursery-board.mjs boardOf",
@@ -303,7 +302,6 @@
     "station/src/views/home-props.mjs livingOf",
     "station/src/views/incubator-props.mjs incubatorBuild",
     "station/src/views/library-props.mjs closeBuild",
-    "station/src/views/library-props.mjs speciesBuild",
     "station/src/views/namer-props.mjs namerBuild",
     "station/src/views/nursery-props.mjs nurseryView",
     "station/src/views/page-props.mjs boardScreen",
@@ -328,7 +326,7 @@
    ]
   },
   "cognitive": {
-   "count": 553,
+   "count": 546,
    "offenders": {
     "core/lint.mjs blank": "",
     "core/lint.mjs check": "",
@@ -684,7 +682,6 @@
     "station/src/intents/index.mjs dispatch": "",
     "station/src/intents/library.mjs familyFocus": "",
     "station/src/intents/library.mjs familyIntent": "",
-    "station/src/intents/library.mjs speciesIntent": "",
     "station/src/intents/namer.mjs intent": "",
     "station/src/intents/nursery.mjs nurseryIntent": "",
     "station/src/intents/panel.mjs intent": "",
@@ -703,11 +700,6 @@
     "station/src/layered-stand.mjs inkBox": "",
     "station/src/layered-stand.mjs resample": "",
     "station/src/layered-stand.mjs variantPixels": "",
-    "station/src/library-sheet.mjs bezel": "",
-    "station/src/library-sheet.mjs cropFinish": "",
-    "station/src/library-sheet.mjs mosaicOf": "",
-    "station/src/library-sheet.mjs print": "",
-    "station/src/library-sheet.mjs renderSheet": "",
     "station/src/library.mjs seenNote": "",
     "station/src/library.mjs wishCarriers": "",
     "station/src/library.mjs wishForecast": "",
@@ -812,7 +804,6 @@
     "station/src/views/library-props.mjs familyBuild": "",
     "station/src/views/library-props.mjs libraryBuild": "",
     "station/src/views/library-props.mjs rowsOf": "",
-    "station/src/views/library-props.mjs speciesBuild": "",
     "station/src/views/namer-props.mjs namerBuild": "",
     "station/src/views/nursery-props.mjs nurseryView": "",
     "station/src/views/nursery-props.mjs podView": "",
@@ -890,7 +881,7 @@
     "size": 1,
     "mccabe": 1,
     "worst_size": 2.1,
-    "worst_mccabe": 31.4
+    "worst_mccabe": 31.1
    }
   }
  }

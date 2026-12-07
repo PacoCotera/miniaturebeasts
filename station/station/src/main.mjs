@@ -47,10 +47,8 @@ function frame(t) {
 }
 // ?embed: where the focus ring is, for the play page's phone window (it pans to keep the ring's target in view); box null when the screen shows no ring. Posted when it changes.
 let focusPosted = "";
-const LIB_PAGE = [700, 50, 308, 500];
 // frame.json regions.plate: the message plate is centred on x 512 (maxWidth 640) and stands over y 440 to 550; a box 500 wide on the centre keeps the usual plate whole in the 530 lp window
 const PLATE_BOX = [262, 440, 500, 110];
-// library.json l2.page.rect: the lit chapter's page, at the screen's right edge
 // The standalone page's phone window (fit() below): view {w, h} in lp while the screen is drawn at ZOOM in a window narrower than it; pan: the window's top left (lp); focus: the ring's last screen and box
 const win = { view: null, pan: { x: 0, y: 0 }, focus: { screen: null, box: null }, st: { screen: null, settling: false } };
 function placeWindow(top = false) {
@@ -61,8 +59,6 @@ function placeWindow(top = false) {
 function postFocus() {
   if (!CORE.face.focusBox || (EMBED ? parent === window : !win.view)) return;
   let box = CORE.face.focusBox(); const screen = UI.idle ? "idle" : UI.screen;
-  const pageLit = screen === "library.species" && UI.lib?.state === "lit" && UI.lib.lit && box && box[0] < LIB_PAGE[0];   // phone window, a chapter lit: the window shows its page (the ring is on a plate left of it; the page is what ✓ asked for), not the cut-off edge of it
-  if (pageLit) box = LIB_PAGE;
   const plate = !!(FX.msg && clock.now - FX.msgAt < (FX.msgMs || 4000));
   if (plate && !(screen === "pods" && (UI.pods?.page != null || UI.pods?.view === "nursery" || UI.pods?.view === "pod" || UI.pods?.view === "holds" || UI.pods?.view === "pair"))) box = PLATE_BOX;   // on a page screen the plate is drawn inside the page (frame.plate.page): no pan for it   // a message plate is up: the window shows it whole (it is centred on the screen), then goes back to the ring (the play page puts the window back where it was: `plate` below)
   const page = screen === "pods" && (UI.pods?.page != null || UI.pods?.view === "nursery" || UI.pods?.view === "pod" || UI.pods?.view === "holds" || UI.pods?.view === "pair");   // her page, the nursery and a pod's page (all the 530 x 600 window): the play page's side form shows them whole (layout.mjs `page`)

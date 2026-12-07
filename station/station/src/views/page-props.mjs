@@ -47,7 +47,7 @@ const hexRGB =(h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
 // her own coat and marking ("<tint>-<shade>+<lay picture>"), from the chapters she has read, as the room picks it; {} for a kind with no coat traits or an unread coat (the base picture)
 export const coatProp = (sp, mb, fr) => { const c = fr ? coatOf(sp, ownLooks(fr, mb)) : null; return c ? { coat: c } : {}; };
 export const faceOf =(sp, mb, fr) => `mibi-face-${sp}-${(coatOf(sp, ownLooks(fr, mb)) ?? "").split("+")[0] || PAINTED_COAT[sp] || "between-dark"}-64x64`;
-const gapSay = (pts, min) => {   // where "none of yours here yet" goes: the middle of the widest empty stretch of the bar (pins are 0.14 wide), if it is wide enough for the words
+export const gapSay = (pts, min) => {   // where "none of yours here yet" goes: the middle of the widest empty stretch of the bar (pins are 0.14 wide), if it is wide enough for the words
   const a = [...pts].sort((p, q) => p - q), gaps = [{ mid: ((a[0] ?? 0.5) - 0.07 + 0) / 2, w: (a[0] ?? 1.07) - 0.07 }]; if (!a.length) return 0.5;
   for (let i = 1; i < a.length; i++) gaps.push({ mid: (a[i - 1] + a[i]) / 2, w: a[i] - a[i - 1] - 0.14 }); gaps.push({ mid: (a.at(-1) + 0.07 + 1) / 2, w: 1 - a.at(-1) - 0.07 });
   const g = gaps.reduce((b, x) => (x.w > b.w ? x : b)); return g.w >= min ? g.mid : null;
@@ -57,7 +57,7 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
   const others = st.mibis.filter((x) => !x.released && x.id !== mibi.id && S.speciesOf(x) === sid && x.genome && S.pageRead(x).includes(ch.id));
   const model = pageModel(st, fr, t, pagePod(st, mibi.id), others.map((x) => x.genome), false), isScale = model.shape === "scale", copies = isScale && !!model.copies;
   const hid = !isScale ? model.looks.find((l) => l.hidden) : null, shown = !isScale ? model.looks.find((l) => l.shows) : null, dusk = copies || !!hid;   // a set after the lens: the look she carries in one blue lens
-  const trayH = copies ? Z.tray.hCopies : !isScale ? Z.tray.hSet : Z.tray.h, T = H - trayH, top = T + Z.sc.top, X = (s) => Math.round(Z.x0 + s * (Z.x1 - Z.x0)), Hd = Z.head, texts = [];
+  const trayH = copies ? Z.tray.hCopies : !isScale ? Z.tray.hSet : Z.tray.h, T = H - trayH, top = T + Z.sc.top, X = (s) => Math.round(Z.x0 + s * (Z.x1 - Z.x0)), Hd = Z.head, Lg = Z.legend, texts = [];
   const text = (tx, x, base, role, align, w) => { if (tx) texts.push({ text: tx, x: Math.round(x), ...(w ? { w } : {}), base: Math.round(base), role, align }); };
   // the head: the chapter's ring (one petal a trait: the one in hand orange, the one the lens has been pointed at blue), its name, and the chips
   const read = S.pageRead(mibi).includes(ch.id), petals = ch.traits.map((tr, i) => (S.pageLensed(mibi, tr) ? "g" : i === ti ? "c" : (tr.nature === "doing" ? S.pageKnown(mibi, tr) >= 1 : read) ? "1" : "0")).join(",");
@@ -80,10 +80,9 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
   // the scale: the kind's pictured ends and middle, the bar, her mark, the others' faces
   const sc = { ends: [], bar: null, rough: null, she: null, cop: null, link: null, pins: [], legend: { dot: null, bar: null } };
   if (isScale) {
-    const mast = roundOf(sid, t.id) ?? [null, null, null], A = Z.sc.anchor;
+    const mast = roundOf(sid, t.id) ?? [null, null, null], A = Z.sc.anchor, B = Z.sc.bar;
     [0, 0.5, 1].forEach((s, i) => { sc.ends.push({ cx: X(s), cy: top + A.d / 2, d: A.d, master: mast[i] }); if (i !== 1) text(model.ends[i / 2], X(s) - 45, top + A.wordBase, A.role, "c", 90); });
-    const g = (Z.grads[t.id] ?? Z.grads.default).map(hexRGB), B = Z.sc.bar;
-    sc.bar = { x0: Z.x0, x1: Z.x1, y: top + B.y, h: B.h, over: B.over, grad: g, ticks: [0, 0.5, 1].map(X), tick: [top + B.tick[0], top + B.tick[1]] };
+    sc.bar = { x0: Z.x0, x1: Z.x1, y: top + B.y, h: B.h, over: B.over, grad: (Z.grads[t.id] ?? Z.grads.default).map(hexRGB), ticks: [0, 0.5, 1].map(X), tick: [top + B.tick[0], top + B.tick[1]] };
     if (model.rough) sc.rough = [X(model.rough[0]), X(model.rough[1]), top + Z.sc.rough.y, Z.sc.rough.h];
     const P = Z.sc.pin, pinTop = top + (copies ? P.topCopies : P.top), pts = [];
     if (model.shows != null) { sc.she = { x: X(model.shows), y: top + Z.sc.she.cy, d: Z.sc.she.d }; sc.pins.push({ x: X(model.shows), top: pinTop, face: faceOf(sid, mibi, fr), her: true }); pts.push(model.shows); text(S.cap(mibi.name), X(model.shows) - P.w / 2, pinTop + P.name, P.herRole, "c", P.w); }
@@ -91,7 +90,6 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
     if (copies) { sc.cop = { xs: model.copies.map(X), y: top + Z.sc.cop.cy, h: Z.sc.cop.h }; const [a, b] = model.copies.map(X).sort((p, q) => p - q); sc.link = { x0: a, x1: b, y: top + Z.sc.link.y, h: Z.sc.link.h }; }
     else { const mid = gapSay(pts, Z.sc.say.min); if (mid != null) text(Sg.scaleNone, X(mid) - Z.sc.say.w / 2, top + Z.sc.say.base, Z.sc.say.role, "c", Z.sc.say.w); }
     // the legend: what the gold mark and the blue marks are (the lens has said the blue ones); after the lens, what the two copies mean for a young
-    const Lg = Z.legend;
     if (copies) text(Sg.scaleYoung, Lg.x, Lg.base, Lg.blueRole, "l");
     else { if (model.shows != null) { sc.legend.dot = [Lg.dotX, Lg.base + Lg.dotDy]; text(Sg.scaleHere, Lg.x + 20, Lg.base, Lg.role, "l"); }
       const u = Sg.scaleUnknown, w = Math.round(u.length * Lg.perChar); sc.legend.bar = [Lg.right - w - Lg.barGap - Lg.barW, Lg.base - 15, Lg.barW, Lg.barH]; text(u, Lg.right, Lg.base, Lg.blueRole, "r"); }

@@ -12,12 +12,16 @@ import { currentLooks } from "../../species/framework/describe.mjs";
 import * as S from "../src/state.mjs";
 import * as Lib from "../src/library.mjs";
 import { libraryBuild as libraryBuildUnchecked, subjectOf } from "../src/views/library-props.mjs";
+import { speciesBuild } from "../src/views/library-kind.mjs";
+import { species as speciesIntents } from "../src/intents/library.mjs";
+import { kindCardOf } from "../src/trait-crops.mjs";
 const libraryBuild = lineCased(libraryBuildUnchecked, "library");   // every body it builds goes through assertLineCase (report mode)
 
 const here = path.dirname(fileURLToPath(import.meta.url)), framesDir = path.resolve(here, "../../species/frames/language"), specs = path.resolve(here, "../../ui/specs/station");
 const FRAMES = readdirSync(framesDir).filter((f) => f.startsWith("species-")).map((f) => JSON.parse(readFileSync(path.join(framesDir, f), "utf8")));
 setFrames(FRAMES);
-const J = (f) => JSON.parse(readFileSync(path.join(specs, f), "utf8")), spec = J("library.json"), frameSpec = J("frame.json"), schema = J("library.props.json"), L = spec.l1;
+const J = (f) => JSON.parse(readFileSync(path.join(specs, f), "utf8")), spec = J("library.json"), frameSpec = J("frame.json"), schema = J("library.props.json"), L = spec.l1, podsSpec = J("pods.json"), schema2 = J("library-species.props.json");
+const metrics = JSON.parse(readFileSync(path.resolve(here, "../../../tools/station-face/metrics.json"), "utf8"));
 const T0 = 1_000_000, settings = { ...S.DEFAULT_SETTINGS, economy: "decided", rooms: 2, sealedOpen: true };
 
 function validate(v, sc, at = "$", out = []) {
@@ -103,4 +107,54 @@ test("the wish's species carries the wish mark; a face chip names the species' f
 test("another catalogue size is refused: it comes back to UI/UX", () => {
   setFrames(FRAMES.slice(0, 15));
   try { assert.throws(() => build(world()), /another size comes back to UI\/UX/); } finally { setFrames(FRAMES); }
+});
+
+// ---- Level 2: the page of one kind (library.json l2; views/library-kind.mjs) ----
+const validate2 = (props) => { const own = schema.$defs; schema.$defs = schema2.$defs; try { return validate(props, schema2); } finally { schema.$defs = own; } };
+const kindPage = (st, ui) => speciesBuild({ st, sv: {}, settings, ui: { species: "S01", state: "board", open: null, cur: null, l2: {}, ...ui }, metrics }, spec, frameSpec, podsSpec);
+const kindWorld = () => { const st = world(); S.seedAdults(st, "S01", 4, 3, settings); return st; };
+const pictureOf = (b) => b.requests.find((r) => r.kind === "pageboard" || r.kind === "pagescale");
+
+test("Level 2's board: every trait of the kind a row in its shape, by chapter; the kind and its people on the right; the pins' place empty; validates; the ring on the first row, ✓ Open {Trait}", () => {
+  const st = kindWorld(), b = kindPage(st, {}), fr = frameOf("S01"), page = b.props.regions.page, pic = pictureOf(b);
+  assert.deepEqual(validate2(b.props), [], "validates"); assert.equal(b.props.state, "board");
+  const traits = fr.chapters.filter((c) => !c.sealed).flatMap((c) => c.traits);
+  assert.deepEqual(page.targets.filter((t) => t.group === "row").map((t) => t.id).sort(), traits.map((t) => `row.${t.id}`).sort(), "a row for every trait");
+  assert.equal(pic.kind, "pageboard"); assert.equal(pic.page, true, "Level 2's page supersedes the older"); assert.deepEqual(pic.size, spec.l2.page.rect.slice(2));
+  assert.equal(pic.groups.length, fr.chapters.filter((c) => !c.sealed).length, "a head for every chapter"); assert.equal(pic.pins.length, 4, "the pins' empty place, named by the face's words");
+  assert.ok(page.texts.some((t) => t.text === spec.l2.strings.pins), "the place is named Pins"); assert.equal(pic.kin.length, 3, "your mibis are small faces");
+  assert.equal(b.props.focus.cur, `row.${traits[0].id}`); assert.equal(b.line.ok, `Open ${traits[0].name}`); assert.equal(b.line.back, "Library"); assert.deepEqual(pic.ring, page.targets.find((t) => t.id === b.props.focus.cur).rect, "the ring is on the focused row");
+  assert.ok(!/sheet|glint|wish|sitting/i.test(JSON.stringify(b.props)), "the sheet, its glints and the wish shelf are gone");
+});
+
+test("Level 2's rows: a set's found looks are filled and the others outlines; a scale carries a dot for each of yours; a met-only kind gets the same page", () => {
+  const st = kindWorld(), pic = pictureOf(kindPage(st, {})), rows = pic.groups.flatMap((g) => g.rows), sets = rows.filter((r) => r.set), scales = rows.filter((r) => r.scale);
+  assert.ok(sets.length && scales.length); assert.ok(sets.every((r) => r.set.found.length > 0 && r.set.found.length <= r.set.n)); assert.ok(scales.some((r) => r.scale.others.length === 3), "a dot for each of yours");
+  const met = world(); met.metIds = ["S02"]; const b = kindPage(met, { species: "S02" }); assert.deepEqual(validate2(b.props), []); assert.ok(b.props.regions.page.targets.some((t) => t.group === "row"), "a met-only kind's rows are targets");
+  assert.ok(b.line.ok, "✓ on a met-only kind"); assert.equal(pictureOf(b).kin.length, 0);
+});
+
+test("Level 2's family faces are targets; ✓ on one is See the family; the pad's graph is in the spec", () => {
+  const st = kindWorld(), b = kindPage(st, {}), faces = b.props.regions.page.targets.filter((t) => t.group === "face");
+  assert.equal(faces.length, 3); const on = kindPage(st, { cur: faces[0].id }); assert.equal(on.line.ok, spec.l2.strings.family); assert.equal(on.props.focus.cur, faces[0].id);
+  for (const g of ["board", "open"]) assert.ok(spec.l2.focus[g], g);
+});
+
+test("an opened chapter: Markings is six cards cut at one box of the flank (spotted mirrored into it), found ones solid and the others dashed; ◀▶ the traits, ▲▼ the chapters, ← back to the board", () => {
+  const st = kindWorld(), open = { chapter: "coat", trait: "markings" }, b = kindPage(st, { state: "open", open }), pic = pictureOf(b);
+  assert.deepEqual(validate2(b.props), []); assert.equal(pic.kind, "pagescale"); assert.equal(b.props.focus.cur, "open"); assert.equal(b.line.back, frameOf("S01").species.name);
+  assert.equal(pic.set.cards.length, 6); assert.ok(pic.set.cards.every((c) => c.master && c.window.join() === "25,90,135,135"), "one window for all six"); assert.deepEqual(pic.set.cards.filter((c) => c.flip).length, 1);
+  assert.ok(pic.set.cards.every((c) => c.rim === "solid" || c.rim === "dash")); assert.ok(pic.chips.some((c) => c.on) && pic.chips.length >= 3);
+  assert.equal(kindCardOf("S01", "markings", "spotted").flip, true); assert.equal(kindCardOf("S01", "markings", "plain").flip, false);
+  const h = { ui: { lib: { species: "S01", state: "open", open, cur: "open", l2: { S01: "row.markings" } } }, st, goto() {} }, L2 = h.ui.lib;
+  speciesIntents.intent(h, "open", "step:left"); assert.deepEqual(L2.open, { chapter: "coat", trait: "body-value" });
+  speciesIntents.intent(h, "open", "step:down"); assert.equal(L2.open.chapter, frameOf("S01").chapters[1].id, "the next chapter");
+  speciesIntents.intent(h, "open", "back"); assert.equal(L2.state, "board"); assert.equal(L2.cur, "row.markings", "the ring is back on the row");
+});
+
+test("an opened scale: the three ends, the bar with your mibis where each stands; ✓ on a row opens it", () => {
+  const st = kindWorld(), b = kindPage(st, { state: "open", open: { chapter: "shape", trait: "signature-size" } }), pic = pictureOf(b);
+  assert.deepEqual(validate2(b.props), []); assert.equal(pic.sc.ends.length, 3); assert.ok(pic.sc.bar); assert.ok(pic.sc.pins.length >= 1 && pic.sc.pins.every((p) => p.face && !p.her), "no her");
+  const h = { ui: { lib: { species: "S01", state: "board", open: null, cur: "row.markings", l2: {} } }, st, goto() {} };
+  speciesIntents.intent(h, "row.markings", "confirm"); assert.deepEqual([h.ui.lib.state, h.ui.lib.open.chapter, h.ui.lib.open.trait, h.ui.lib.cur], ["open", "coat", "markings", "open"]);
 });
