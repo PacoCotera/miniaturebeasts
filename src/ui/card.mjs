@@ -10,14 +10,13 @@ import { CARD_NONE, CARD_DUSK, CARD_NIGHT, CARD_DAWN, CARD_W, CARD_H } from '../
 import { day_part } from '../state/night.mjs';
 import { screen_top } from './screen.mjs';
 
-const st = { up: CARD_NONE, shown: CARD_NONE };
-const obj = { image: 0 };
+const st = { up: CARD_NONE, shown: CARD_NONE, image: 0 };   // image: the LVGL picture the card is written into
 
 // dsc: the picture's descriptor handle (platform/image-live.mjs). It is made on the screen's top layer, over every other object.
 export function card_build(dsc) {
-  obj.image = lv.image_create(screen_top());
-  lv.image_set_src(obj.image, dsc);
-  lv.obj_set_pos(obj.image, 0, SCREEN_H);
+  st.image = lv.image_create(screen_top());
+  lv.image_set_src(st.image, dsc);
+  lv.obj_set_pos(st.image, 0, SCREEN_H);
 }
 
 export function card_is_up() {
@@ -51,7 +50,7 @@ export function card_pass() {
 export function card_show(pixels, art) {
   if (st.up === CARD_NONE) {
     st.shown = CARD_NONE;
-    lv.obj_set_pos(obj.image, 0, SCREEN_H);
+    lv.obj_set_pos(st.image, 0, SCREEN_H);
     return;
   }
   if (st.shown !== st.up) {
@@ -67,6 +66,6 @@ export function card_show(pixels, art) {
     }
     st.shown = st.up;
   }
-  lv.obj_set_pos(obj.image, 0, 0);
-  lv.obj_invalidate(obj.image);
+  lv.obj_set_pos(st.image, 0, 0);
+  lv.obj_invalidate(st.image);
 }

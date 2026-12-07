@@ -1,20 +1,17 @@
 // Her prints at a haunt she has left (the reference's printsHere, printsToRead, printsReadNear and readPrints, index.html f901589;
-// leftHaunts in
-// src/logic/habits.mjs, printFree and printMark in src/logic/wild-rules.mjs). Her routine keeps her at a haunt for each part of the day;
-// the haunts she
-// has moved on from leave prints at their stand tile until the end of the next morning, and the one she bolted from leaves its prints at
-// once. The
-// explorer reads them from a tile away: it says when she was there, puts the haunt on her page, and writes the Log's row; it gives no Data
-// and spends
-// one light. A print read already says its line again, and spends nothing.
-// Writes only through state/ (night_read_set, night_rec_set, her_keep_put, book_add and the message). The place's creatures and haunts are
-// read as they are.
+// leftHaunts in src/logic/habits.mjs, printFree and printMark in src/logic/wild-rules.mjs). Her routine keeps her at a haunt for each part
+// of the day; the haunts she has moved on from leave prints at their stand tile until the end of the next morning, and the one she bolted
+// from leaves its prints at once. The explorer reads them from a tile away: it opens the empty haunt card (when she was there, where she
+// went), puts the haunt on her page and writes the Log's row; it gives no Data and spends one light. A print read already opens the card
+// again, and spends nothing.
+// Writes only through state/ (night_read_set, night_rec_set, her_keep_put, book_add and the haunt card). The place's creatures and haunts
+// are read as they are.
 // The paw drawn on the print's tile is the pieces pack's (prints_marks gives the tiles and ages; dew turns the page gives its paws are not
 // built). Not here: the paw's juice (art for the art desk), a tuft lying on the print (picked up with the tufts' own check), and ✓
 // being hers while a named Loika is near (the reference's keep still, which the rewrite does not make).
 import {
   PRINT_RT, PRINT_MAX, PRINT_AGE_FRESH, PRINT_AGE_OLDER, PRINT_AGE_FAINT, PRINT_MARK_RING, PRINT_NEAR, PRINT_STAY, PRINT_WENT_ANY,
-  PRINT_SAY_YDAY, PRINT_SAY_BOLTED, PRINT_SAY_WENT, PRINT_SAY_LEFT,
+  PRINT_SAY_YDAY, PRINT_SAY_BOLTED, PRINT_SAY_WENT, PRINT_SAY_LEFT, PRINT_SAY_FRESH,
 } from '../data/prints.mjs';
 import { SLOT_BED, SLOT_N, NO_SITE, TILE_KEY } from '../data/creatures.mjs';
 import { DAY_PART_N, PART_MORNING, PART_AFTERNOON, PART_DUSK, PART_NIGHT } from '../data/day.mjs';
@@ -24,8 +21,9 @@ import { HAB_NONE, HAB_SLEEP, GOT_PLACE } from '../data/habit.mjs';
 import { EASE_GONE } from '../data/ease.mjs';
 import { HINT_BED, HINT_OF_SITE } from '../data/diet.mjs';
 import { BOOK_PRINTS } from '../data/log.mjs';
-import { MSG_PRINTS, MSG_PRINTS_AGAIN, EV_READ_PRINTS } from '../data/codes.mjs';
-import { game_here, game_set_msg, game_emit, game_press_start } from '../state/game.mjs';
+import { EV_READ_PRINTS } from '../data/codes.mjs';
+import { haunt_put, haunt_to_put } from '../state/haunt.mjs';
+import { game_here, game_emit, game_press_start } from '../state/game.mjs';
 import { night_read_has, night_read_add, night_rec_set, night_is_named } from '../state/night.mjs';
 import { her_keep_put, her_keep_place } from '../state/her.mjs';
 import { book_add, book_when_put } from '../state/book.mjs';
@@ -38,7 +36,7 @@ import { sight_reaches, sight_on_screen } from './sight.mjs';
 
 export const PRINTS_NONE = 0;
 export const PRINTS_NEW = 1;       // a print waits to be read
-export const PRINTS_AGAIN = 2;     // a print read already lies within reach: it says its line again
+export const PRINTS_AGAIN = 2;     // a print read already lies within reach: it opens the card again
 
 // The prints of the place, as fixed lists: the creature (its place in the place's list), the haunt (its place in the site list), the part
 // of day she was there, yesterday's, bolted, the haunt she went to in the dew and the part she left at, the stand tile, the tile the print
@@ -296,7 +294,7 @@ export function prints_tile() {
   return print_y(PICK.print) * TILE_KEY + print_x(PICK.print);
 }
 
-// Where she went, as the message says it: her bed when she left at dusk or night for it, else the kind of the haunt,
+// Where she went, as the card says it: her bed when she left at dusk or night for it, else the kind of the haunt,
 // else a haunt with no name.
 function went_of(k, sites) {
   if (PRINT_LIST.to_part[k] === PART_DUSK || PRINT_LIST.to_part[k] === PART_NIGHT) return HINT_BED;
@@ -304,11 +302,26 @@ function went_of(k, sites) {
   return kind === 0 ? PRINT_WENT_ANY : kind;
 }
 
-// The print's message number: the part she was there, yesterday's, bolted, where she went and the part she left at (data/prints.mjs).
+// The print's number: the part she was there, yesterday's, bolted, where she went and the part she left at (data/prints.mjs).
 function say_of(k, sites) {
   let bits = PRINT_LIST.part[k] | (PRINT_LIST.yday[k] << PRINT_SAY_YDAY) | (PRINT_LIST.gone[k] << PRINT_SAY_BOLTED);
   if (PRINT_LIST.to[k] !== NO_SITE) bits |= (went_of(k, sites) << PRINT_SAY_WENT) | (PRINT_LIST.to_part[k] << PRINT_SAY_LEFT);
   return bits;
+}
+
+// What the haunt she left is, for the empty haunt card's name: her bed when it is her bed, else the haunt's kind (0 for none).
+function left_kind(game, k, sites) {
+  const site = PRINT_LIST.site[k];
+  const bed = game_here(game).cr_hs[PRINT_LIST.cr[k] * SLOT_N + SLOT_BED];
+  return same_site(bed, site) ? HINT_BED : HINT_OF_SITE[sites.kind[site]];
+}
+
+// The card of the print: the Loika, her print (`fresh` for a new read), the haunt she left, and the haunt she went to when they point.
+function card_put(game, k, sites, fresh) {
+  const to = PRINT_LIST.to[k];
+  const say = say_of(k, sites) | (fresh << PRINT_SAY_FRESH);
+  haunt_put(game.haunt, game_here(game).cr_id[PRINT_LIST.cr[k]], say, left_kind(game, k, sites));
+  if (to !== NO_SITE) haunt_to_put(game.haunt, sites.x[to], sites.y[to]);
 }
 
 // What reading writes of her page: that haunt (its tile and kind, her bed when it is her bed) at that part of day, only once she is named:
@@ -319,24 +332,22 @@ function page_put(game, k, sites) {
   const id = pl.cr_id[PRINT_LIST.cr[k]];
   if (night_is_named(game.night, id) === 0) return;
   const site = PRINT_LIST.site[k];
-  const bed = pl.cr_hs[PRINT_LIST.cr[k] * SLOT_N + SLOT_BED];
-  const hint = same_site(bed, site) ? HINT_BED : HINT_OF_SITE[sites.kind[site]];
-  her_keep_put(game.her, id, PRINT_LIST.part[k], sites.y[site] * 256 + sites.x[site], hint);
+  her_keep_put(game.her, id, PRINT_LIST.part[k], sites.y[site] * 256 + sites.x[site], left_kind(game, k, sites));
   her_keep_place(game.her, id, game.cell);
 }
 
 // The check button pressed on the prints the last check chose. A new read marks the haunt read today, writes her page, the Log's row (land:
 // the place's
-// land, for the row's words), what her sleep card learns in the dew, and says the line with "her page has it"; it returns 1, for the one
+// land, for the row's words), what her sleep card learns in the dew, and opens the card with "her page has it"; it returns 1, for the one
 // light it costs.
-// A print read already only says its line again; it returns 0.
+// A print read already only opens the card again; it returns 0.
 export function prints_confirm(game, land) {
   const k = PICK.print;
   const sites = WORK.sites;
   const id = game_here(game).cr_id[PRINT_LIST.cr[k]];
   game_press_start(game);
   if (PICK.kind === PRINTS_AGAIN) {
-    game_set_msg(game, MSG_PRINTS_AGAIN, id, say_of(k, sites));
+    card_put(game, k, sites, 0);
     return 0;
   }
   night_read_add(game.night, id, sites.x[PRINT_LIST.site[k]], sites.y[PRINT_LIST.site[k]]);
@@ -353,7 +364,7 @@ export function prints_confirm(game, land) {
   book_when_put(game.book, PRINT_LIST.part[k] + 1 + (PRINT_LIST.yday[k] ? DAY_PART_N : 0));
   if (PRINT_LIST.to[k] !== NO_SITE && (PRINT_LIST.part[k] === PART_DUSK || PRINT_LIST.part[k] === PART_NIGHT) && PRINT_LIST.gone[k] === 0)
     night_rec_set(game.night, id, HAB_SLEEP, GOT_PLACE);
-  game_set_msg(game, MSG_PRINTS, id, say_of(k, sites));
+  card_put(game, k, sites, 1);
   game_emit(game, EV_READ_PRINTS, print_x(k), print_y(k));
   return 1;
 }

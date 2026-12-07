@@ -184,6 +184,7 @@ export const MAPMARK_ROWS = [
 // pixels of the line left bare on either side of its middle; the target's place carries the four corner pieces.
 export const MAPWAY_PITCH = 12;
 export const MAPWAY_ARROW_CLEAR = 14;
+export const TRAIL_PITCH = 24;                // the dotted trail in a place (render/trail.mjs): one dot piece this many pixels apart
 export const WAY_BEARING_N = 0;              // the arrow piece of a stretch, from MAPPIECE_WAY_ARROW_20, by the way it runs
 export const WAY_BEARING_E = 2;
 export const WAY_BEARING_S = 4;
