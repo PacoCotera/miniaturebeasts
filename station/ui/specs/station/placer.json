@@ -1,0 +1,101 @@
+{
+ "screen": "placer",
+ "device": "station",
+ "kind": "overlay",
+ "over": ["habitat"],
+ "spec": "station-walk-4 picture 12 (Moving her to a vivarium place)",
+ "frame": "frame.json",
+ "note": "The one home of the placer's numbers: where a hatched young will live (picture 12). A whole screen: its panel is the whole stage between the top bar and the bottom line, so nothing of the Vivarium beneath shows at its edges. Rectangles are [x, y, w, h] in screen pixels (the wide form, 1024 x 600; the Station has no narrow form of any overlay). The room in the ring is shown with its residents and her at the place she would take; the rooms and the land are a rail of cards under it. Every number is a starting value; every word is a stand-in for the copywriter.",
+ "overlay": {
+  "layer": "drawn after the screen's words and before the frame's: the panel, the title, the room, the rail, then the ring; the message plate stands over it",
+  "beneath": "the screen beneath keeps drawing under the panel and takes no key",
+  "open": "a cut, after the name (the namer's Done) or by ✓ on her capsule in the Nursery",
+  "close": "a cut; ← leaves her in her capsule, ✓ places her; a room key closes it writing nothing"
+ },
+ "states": ["rooms", "pick"],
+ "stateRule": "rooms: the rail of the rooms and the land; the ring is on one card and the room above shows that room. ✓ on a room with a free place: she lives there. ✓ on a full room: Make room (the pick). ✓ on the land: she goes there at once. ← closes it, she stays in her capsule. pick: the residents of the full room, the ring on one; ✓ sends that one to the land and she takes its place; ← is the rail.",
+ "regions": {
+  "panel": {"rect": [0, 40, 1024, 522], "fill": "panel", "edge": "hairline", "bevel": "bevel"},
+  "title": {"rect": [32, 54, 960, 32], "role": "heading"},
+  "sub": {"rect": [32, 88, 960, 20], "role": "quiet"},
+  "room": {
+   "rect": [32, 116, 960, 296], "well": "ground", "edge": "hairline",
+   "window": {"from": [32, 238], "note": "the room's own painting (1024 x 568, the light of the day), 960 x 296 of it from this source origin, placed 1:1"},
+   "places": {"first": [128, 303, 96, 99], "pitch": [96, 0], "n": 8, "note": "the eight places of a room, one picture each (the Vivarium's 96 x 99 stand); a place with nobody is bare"},
+   "her": {"ring": {"grow": 8, "colour": "amber", "width": 3}, "tag": {"dy": 4, "role": "small"}, "note": "her picture stands at the place she would take, in a gold ring, her name under it"},
+   "land": {"rect": [336, 148, 352, 200], "role": "label", "labelTop": 4, "note": "the land has no picture: a named empty slot (brackets in `slot`, never a closed dashed box), her picture in it"}
+  },
+  "rail": {
+   "rect": [32, 424, 960, 128],
+   "cards": {"max": 5, "first": [32, 432, 148, 112], "pitch": [157, 0]},
+   "card": {
+    "picture": {"at": [10, 10], "size": [128, 32], "note": "the room's chip master (128 x 32); the land's is a named empty slot"},
+    "name": {"at": [10, 48], "role": "label", "dimRole": "label.state"},
+    "count": {"right": 138, "role": "small.quiet"},
+    "dots": {"at": [10, 74], "pitch": 14, "size": 9, "n": 8},
+    "line": {"at": [10, 88], "role": "small.quiet"}
+   }
+  },
+  "pick": {
+   "note": "the residents of the full room, each a target at its place; the ring is the picture's own (a figure ring)",
+   "box": {"w": 96, "h": 99}
+  }
+ },
+ "focus": {
+  "initial": "the room card she would take (the room shown, else the first with a free place, else the first); in the pick the first resident",
+  "rule": "◀ ▶ the previous and next card (resident in the pick), stopping at the ends; ▲ ▼ do nothing",
+  "graph": {
+   "fallback": "none",
+   "room": {"axis": "horizontal", "up": "none", "down": "none"},
+   "res": {"axis": "horizontal", "up": "none", "down": "none"}
+  },
+  "targets": {
+   "room": {"group": "room", "id": "room.<index> | room.land", "shape": {"rect": 10}, "box": "regions.rail.cards", "lift": 0},
+   "res": {"group": "res", "id": "res.<mibi id>", "shape": {"rect": 10}, "box": "the resident's place in regions.room.places", "lift": 0}
+  }
+ },
+ "bottomLine": {
+  "free": {"action": "✓ strings.lives", "subject": "strings.roomCtx", "back": "strings.stays"},
+  "full": {"action": "✓ strings.makeRoom", "subject": "strings.roomCtx", "back": "strings.stays"},
+  "land": {"action": "✓ strings.toLand", "subject": "strings.landCtx", "back": "strings.stays"},
+  "pick": {"action": "✓ strings.sends", "subject": "strings.pickCtx", "back": "strings.backPick"}
+ },
+ "events": {},
+ "colours": {
+  "card": {"fill": "ground", "edge": "hairline", "lit": "bark"},
+  "dot": {"on": "bone", "off": "fog"},
+  "slot": "mist",
+  "name": "bone",
+  "dim": "mist"
+ },
+ "strings": {
+  "title": "Where will {name} live?",
+  "titlePick": "Who goes to the land for {name}?",
+  "sub": "The vivarium is yours to choose. ← leaves her in her capsule",
+  "subPick": "The room is full: the one you pick goes to the land",
+  "count": "{count} of {max}",
+  "free": "A place is free",
+  "full": "Make room",
+  "settling": "Settling in",
+  "land": "Your land",
+  "landCount": "No limit",
+  "landLine": "Nobody ages there",
+  "landSlot": "the land · art to come",
+  "lives": "She lives here",
+  "makeRoom": "Make room",
+  "toLand": "She goes to the land",
+  "sends": "{name} goes to the land",
+  "stays": "Not yet",
+  "backPick": "Back to the rooms",
+  "roomCtx": "{room} room",
+  "landCtx": "The land, no limit",
+  "pickCtx": "Room for {name}",
+  "short": "Not enough Energy: it costs {price}, you have {energy}",
+  "last": "The last mibi at home stays",
+  "settlingNo": "The {room} room is settling in: it takes no one yet",
+  "gone": "{name} is not waiting any more",
+  "placed": "{name} lives in the {room} room",
+  "sent": "{name} went to the land",
+  "madeRoom": "{victim} went to the land, {name} lives in the {room} room"
+ }
+}

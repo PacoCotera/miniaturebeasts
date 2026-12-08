@@ -4,6 +4,7 @@ import * as S from "../state.mjs";
 import { frameOf } from "../genome.mjs";
 import { habitatShown, watchFrame } from "../trickle.mjs";
 import { openNamer } from "./namer.mjs";
+import { openPlacer } from "./placer.mjs";
 import { openSpecies, openFamily } from "./library.mjs";
 import { openPanel } from "./panel.mjs";
 import { openPage } from "./pods.mjs";
@@ -46,13 +47,6 @@ export function enter(h, o = {}) {
 // The meet is over at the first press (a cut); the focus message and the intent both end it.
 export function endMeet(h) { if (h.ui.meet != null) { h.ui.meet = null; return true; } return false; }
 
-// ✓ on a young who has been named and still waits in her capsule: she takes the first free place, the room shown first; with every room full she stays and the line says so.
-function placeWaiting(h, young) {
-  const place = S.freePlace(h.st, h.settings, h.st.face?.room ?? 0), Sg = h.specs.habitat.strings;
-  if (!place) { h.say(fill(Sg.youngStays, { name: young.name })); return; }
-  const placed = S.placeYoung(h.st, young.id, place.room, h.settings, h.now());
-  if (placed.ok) { h.save(); h.say(fill(Sg.youngPlaced, { name: young.name, room: S.roomName(h.st, placed.room) })); }
-}
 // `target`: resident | name | species | plate.<i> | door | portrait | cross | wild | tile.<mibi id>.
 export function intent(h, target, verb) {
   const a = h.ui.hab, m = shown(h);
@@ -65,7 +59,7 @@ export function intent(h, target, verb) {
   a.f = target;
   if (target === "resident" || target.startsWith("tile.")) {
     if (meet) { openNamer(h, m, "meet"); return; }
-    if (S.inCapsule(h.st, m)) { placeWaiting(h, m); return; }
+    if (S.inCapsule(h.st, m)) { openPlacer(h, m); return; }
     if (S.pageSight(h.st, m).ok) h.save();   // she was seen doing something: a sighting of each trait about what she does (her page's stretch narrows; state.mjs pageSight)
     const g = { asleep: !!h.ui.hab.asleep }, ms = h.specs.habitat.events.moment.heart?.greetShowMs ?? 2500; h.ui.hab.greet = g; h.at(ms, () => { if (h.ui.hab.greet === g) h.ui.hab.greet = null; });   // F5a: the heart and "{Name} greets you back" for greetShowMs; the line is the props'
     if (h.ui.hab.asleep) { const e = h.specs.habitat.events.moment, a = e.asleep; h.play({ kind: e.kind, target: e.target, ms: a.ms, hold: h.motion() ? a.hold : 0, ...(a.cut ? { cut: true } : {}) }); }   // a sleeper's Greet: wake, the hops, curl again

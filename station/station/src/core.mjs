@@ -30,6 +30,7 @@ import incubatorSpec from "../../ui/specs/station/incubator.json" with { type: "
 import vivariumSpec from "../../ui/specs/station/vivarium.json" with { type: "json" };
 import habitatSpec from "../../ui/specs/station/habitat.json" with { type: "json" };
 import namerSpec from "../../ui/specs/station/namer.json" with { type: "json" };
+import placerSpec from "../../ui/specs/station/placer.json" with { type: "json" };
 import panelSpec from "../../ui/specs/station/panel.json" with { type: "json" };
 import librarySpec from "../../ui/specs/station/library.json" with { type: "json" };
 import benchSpec from "../../ui/specs/station/bench.json" with { type: "json" };
@@ -57,10 +58,10 @@ export async function loadFrames() {
   return { catalogue: index.catalogue, n: frames.length };
 }
 const rgbOfName = (name) => { const hex = PALETTE.find(([n]) => n === name)?.[1]; if (!hex) throw new Error("no palette colour " + name); return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); };
-// The spec files the face takes (frame, pods, home, cargo, incubator, vivarium, habitat, namer, library, bench, cross (the rack pod reads its pigment chips), sitting and settings), the signed masters and the generated stand-ins; the pictures are made from them when a screen asks.
+// The spec files the face takes (frame, pods, home, cargo, incubator, vivarium, habitat, namer, placer, library, bench, cross (the rack pod reads its pigment chips), sitting and settings), the signed masters and the generated stand-ins; the pictures are made from them when a screen asks.
 // Every fetch starts at once and follows the server's headers (no-cache plus ETag: a revalidation, a 304 when nothing changed): the specs, the moving sets, the rooms, metrics, stand sizes, the pod sprites and (once the rooms spec says
 // which room is shown) the masters. What must keep an order keeps it in the code after the fetches: the specs are set in their list order (the face is sent them in that order), and the pod sprites register after the masters placed theirs.
-const SPEC_KEYS = ["frame", "pods", "home", "cargo", "incubator", "vivarium", "habitat", "namer", "panel", "library", "bench", "cross", "sitting", "settings"], SPEC_JSON = { frame: frameSpec, pods: podsSpec, home: homeSpec, cargo: cargoSpec, incubator: incubatorSpec, vivarium: vivariumSpec, habitat: habitatSpec, namer: namerSpec, panel: panelSpec, library: librarySpec, bench: benchSpec, cross: crossSpec, sitting: sittingSpec, settings: settingsSpec };
+const SPEC_KEYS = ["frame", "pods", "home", "cargo", "incubator", "vivarium", "habitat", "namer", "placer", "panel", "library", "bench", "cross", "sitting", "settings"], SPEC_JSON = { frame: frameSpec, pods: podsSpec, home: homeSpec, cargo: cargoSpec, incubator: incubatorSpec, vivarium: vivariumSpec, habitat: habitatSpec, namer: namerSpec, placer: placerSpec, panel: panelSpec, library: librarySpec, bench: benchSpec, cross: crossSpec, sitting: sittingSpec, settings: settingsSpec };
 const lightNow = (frame) => G.settings.light ?? lightOf(stationSeconds(), frame.light.curve).key;   // the light on: a painting name or a step key of the curve, as the host takes it (createHost's `light`)
 export async function bootAssets({ test = false, onProgress = null } = {}) {   // onProgress(done, total): the boot pictures' bytes placed, for the page's load bar
   const getJSON = async (u) => (await fetch(u)).json();
@@ -139,7 +140,7 @@ function holdOn(e) {
   if (!(e instanceof MasterPending)) return false;
   const screen = UI.idle ? "idle" : UI.screen;
   if (!missed.has(e.id)) { missed.add(e.id); hooks.log(`# master ${e.id} was asked for before it arrived (screen ${screen}${screenGroup(screen).includes(e.id) ? "" : ", not in its group"})`); }
-  ensureMasters([e.id, ...screenGroup(screen)], { family: true }).catch((err) => { CORE.renderErrors.push(String(err && err.message || err)); console.error(err); });
+  ensureMasters([e.id, ...screenGroup(screen)], { family: true }).then(runHeldKey).catch((err) => { CORE.renderErrors.push(String(err && err.message || err)); console.error(err); });
   return true;
 }
 export function syncProps() { try { syncPropsNow(); } catch (e) { if (!holdOn(e)) throw e; } }
@@ -188,7 +189,10 @@ export function tick(t, dt) {
 export function dockKey() { const H = CORE.host, dockElsewhere = hooks.dockElsewhere(); const wasIdle = UI.idle; if (wasIdle) { UI.idle = false; FX.wake = clock.now; hooks.wake(); const w = SPECS.frame.idle.wake; H.play({ kind: "dither", target: "stage", ms: w.transition.ms, hold: motion() ? w.hold : 0 }); } frameIntents.dock(H, wasIdle, dockElsewhere); }
 // Call (the controls scheme): things answer; free, never a screen change. On Idle it only wakes the screen, as any first key does.
 export function callKey() { const H = CORE.host; if (UI.idle) { UI.idle = false; FX.wake = clock.now; hooks.wake(); const w = SPECS.frame.idle.wake; H.play({ kind: "dither", target: "stage", ms: w.transition.ms, hold: motion() ? w.hold : 0 }); return; } frameIntents.call(H, clock.now); }
-export function act(k) { try { actNow(k); } catch (e) { if (!holdOn(e)) throw e; } }   // a key whose rule needs a picture that has not arrived is lost; the screen it was on stays, the file is on its way
+// A key whose rule needs a picture that has not arrived is held (the latest one only) and pressed again when the file is in; the screen it was on stays meanwhile. A newer key replaces it.
+let heldKey = null;
+function runHeldKey() { const held = heldKey; heldKey = null; if (held) act(held); }
+export function act(k) { heldKey = null; try { actNow(k); } catch (e) { if (!holdOn(e)) throw e; heldKey = k; } }
 function actNow(k) {
   const H = CORE.host, FACE = CORE.face;
   if (!G.ready || !FACE) return;

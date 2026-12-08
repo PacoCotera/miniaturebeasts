@@ -2,6 +2,7 @@
 // ✓ and ← on them are the intents here, with `screen: "namer"`. Nothing is written until Done; a room key or Idle closes it, writing nothing (intents/frame.mjs). The only event is `named`, the flash.
 import * as S from "../state.mjs";
 import { MARKS, gridOf, full } from "../views/namer-props.mjs";
+import { openPlacer } from "./placer.mjs";
 
 const fill = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => (k in o ? o[k] : "{" + k + "}"));
 // Opens over the mibi up close: the field holds its name selected, capitals, the letters page, the ring on Done (focus.initial). `mode`: "meet" (the first ✓ of the meet) or "rename" (✓ on the name tag).
@@ -52,6 +53,7 @@ export function intent(h, target, verb) {
     if (why) { const R = spec.strings.refuse; refuse(h, n, fill(R[why.key], { holder: why.holder ?? "" })); return; }
     const r = S.renameMibi(h.st, m, n.text); if (!r.ok) return;
     closeNamer(h);
+    if (S.inCapsule(h.st, m)) openPlacer(h, m);   // a young still in her capsule: where will she live (placer.json)
     if (!r.kept) { h.save(); const e = h.specs.namer.events.named; h.play({ kind: e.kind, target: h.specs.habitat.events.named.target, ms: e.ms, hold: h.motion() ? e.hold : 0 }); }   // the name stands with the frame's 240 ms flash behind it; reduced motion: no flash
   }
 }

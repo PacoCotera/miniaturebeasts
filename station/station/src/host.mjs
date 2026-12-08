@@ -25,6 +25,7 @@ import { shownRoom, roomPictureIds, roomIds } from "./views/room-props.mjs";
 import { ensureRoom, roomLoaded } from "./masters.mjs";
 import { habitatBuild } from "./views/habitat-props.mjs";
 import { namerBuild } from "./views/namer-props.mjs";
+import { placerBuild } from "./views/placer-props.mjs";
 import { panelBuild } from "./views/panel-props.mjs";
 import { benchBuild } from "./views/bench-props.mjs";
 import { settingsBuild, SLEEP_INDEX_KEY } from "./views/settings-props.mjs";
@@ -164,12 +165,16 @@ export function habitatBody(light = lightNow()) {
   const body = habitatBuild({ st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, focus: UI.hab.f, habId: UI.hab.id, meetId: UI.meet, greet: UI.hab.greet, ...living() }, SPECS.habitat, SPECS.frame, SPECS.home, SPECS.sitting, SPECS.pods);
   if (!body) return null;
   UI.hab.f = body.props.focus.cur; UI.hab.id = body.shown.id; const rs = body.props.regions.resident; UI.hab.asleep = !!(rs && rs.moving && rs.rest === "asleep");   // a sleeper with a moving set: its Greet is the asleep moment (habitat.json events.moment.asleep)
-  const n = UI.hab.namer, who = n && mibiById(n.id), pn = UI.panel;
+  const n = UI.hab.namer, who = n && mibiById(n.id), pn = UI.panel, pl = UI.hab.placer, young = pl && mibiById(pl.id);
   if (pn && pn.screen === "habitat") {   // the Return panel is open: its props ride on habitat's (an overlay) and its bottom line is built from the focused card
     const pb = panelBuild({ st: G.st, sv: G.sv, settings: G.settings, ui: UI, jump: G.settings.jump }, SPECS.panel, SPECS.frame, SPECS.pods);
     pn.focus = pb.overlay.focus.cur; body.props.overlay = pb.overlay; body.line = pb.line; body.requests = [...body.requests, ...pb.requests]; panelHold(pb);
   } else if (pn && pn.screen !== "pods") UI.panel = null;
   else if (n && who) { const nb = namerBuild({ st: G.st, mibi: who, ui: n }, SPECS.namer); body.props.overlay = nb.overlay; body.line = nb.line; body.requests = [...body.requests, ...nb.requests]; } else if (n) UI.hab.namer = null;
+  else if (pl && young && S.inCapsule(G.st, young)) {
+    const placer = placerBuild({ st: G.st, settings: G.settings, mibi: young, light, ui: pl }, SPECS.placer);
+    pl.ring = placer.overlay.focus.cur; body.props.overlay = placer.overlay; body.line = placer.line; body.requests = [...body.requests, ...placer.requests];
+  } else if (pl) UI.hab.placer = null;
   return body;
 }
 
@@ -343,7 +348,12 @@ const owedOf = (reqs) => reqs.filter((r) => r.owed).map((r) => r.id);   // the s
 // The pictures a light puts on the face, by their ids (their sizes from the specs that place them): the host drops them once props with the next light are taken.
 export const shownRoomNow = () => shownRoom(G.st, UI.screen === "habitat" || UI.screen === "sitting" ? UI.hab.id : UI.meet ?? null);   // the room on the face: st.face.room, or the room of the mibi met (Home) or up close (Habitat, the sitting)
 // The rooms the next draw needs pictures of: the room shown, and the room Add a room? previews while its panel is open. The page draws nothing new until they are placed (masters.mjs ensureRoom).
-export const roomsWanted = () => { const r = [shownRoomNow()]; if (UI.screen === "vivarium" && UI.panel?.screen === "vivarium") { const n = S.roomCount(G.st, G.settings); if (n < S.ROOMS_MAX) r.push(n); } return r; };
+export const roomsWanted = () => {
+  const rooms = [shownRoomNow()], placer = UI.hab.placer;
+  if (UI.screen === "habitat" && placer && /^room\.\d$/.test(placer.ring)) rooms.push(+placer.ring.slice(5));   // the room the placer's ring is on
+  if (UI.screen === "vivarium" && UI.panel?.screen === "vivarium") { const n = S.roomCount(G.st, G.settings); if (n < S.ROOMS_MAX) rooms.push(n); }
+  return rooms;
+};
 export const roomsPending = () => roomsWanted().filter((r) => !roomLoaded(r));
 export const lightIds = (light, room = shownRoomNow()) => roomPictureIds(room, light);   // the shown room's painting, near view, pieces and (Roots) bed in a light: the host drops them once props with the next light (or room) are taken
 // The pictures of the frame and the Companion's face, the same on every screen.
@@ -435,9 +445,10 @@ export function onFaceMessage(h, m) {
   if (m.screen === "incubator" && cuttingHatch(h) && !h.holding() && m.t === "intent") { landHatch(h); return; }   // the cutting key lands the meet and does nothing else
   if (m.t === "focus") {
     if (m.screen === "panel") { if (UI.panel) UI.panel.focus = m.target; return; }   // a panel message after it closed is dropped
-    if (m.screen === "namer") { if (UI.screen === "habitat" && UI.hab.namer) UI.hab.namer.f = m.target; return; }   // a namer message after it closed is dropped
+    if (m.screen === "namer") { if (UI.screen === "habitat" && UI.hab.namer) UI.hab.namer.f = m.target; return; }
+    if (m.screen === "placer") { if (UI.screen === "habitat") INTENTS.placer.focus(h, m.target); return; }   // dropped once it closed
     if (m.screen === "vivarium") { if (UI.screen === "vivarium") INTENTS.vivarium.focus(h, m.target); return; }   // the ring on a chip shows its view; a flip turns the page while carrying
-    if (m.screen === "habitat") { if (UI.screen === "habitat" && !UI.hab.namer) habitatFocus(h, m.target); return; }   // and habitat's while the namer is open
+    if (m.screen === "habitat") { if (UI.screen === "habitat" && !UI.hab.namer && !UI.hab.placer) habitatFocus(h, m.target); return; }   // and habitat's under an overlay
     if (m.screen === "bench") { if (UI.screen === "bench") INTENTS.bench.focus(h, m.target); return; }
     if (m.screen === "settings") { if (UI.screen === "settings") INTENTS.settings.focus(h, m.target); return; }
     if (m.screen === "cross") return;   // the pad is a stepper: the ring never moves
@@ -451,9 +462,10 @@ export function onFaceMessage(h, m) {
   if (m.screen === "panel" && !UI.panel) return;   // a panel intent after it closed is dropped
   if (UI.panel && m.screen !== "panel" && !m.verb?.startsWith("room:")) return;   // the screen beneath takes no key while a panel is open
   if (m.screen === "namer" && !(UI.screen === "habitat" && UI.hab.namer)) return;   // a namer intent after it closed is dropped
-  if (m.screen === "habitat" && UI.hab.namer && !m.verb?.startsWith("room:")) return;   // the screen beneath takes no key while the namer is open
+  if (m.screen === "placer" && !(UI.screen === "habitat" && UI.hab.placer)) return;   // a placer intent after it closed is dropped
+  if (m.screen === "habitat" && (UI.hab.namer || UI.hab.placer) && !m.verb?.startsWith("room:")) return;   // the screen beneath takes no key
   if (m.screen === "habitat" && m.verb?.startsWith("room:") && !h.holding()) endMeet(h);   // the first press ends the meet, a room key too
-  if (m.verb === "back" && m.screen !== "namer" && m.screen !== "panel" && !isBuilt(m.screen) && !UI.idle && !h.holding()) { const up = parentScreen(m.screen); if (up) { if (up.screen === "pods" && up.state) UI.pods.view = up.state === "room" ? "room" : "inventory"; h.goto(up.screen); } return; }
+  if (m.verb === "back" && m.screen !== "namer" && m.screen !== "placer" && m.screen !== "panel" && !isBuilt(m.screen) && !UI.idle && !h.holding()) { const up = parentScreen(m.screen); if (up) { if (up.screen === "pods" && up.state) UI.pods.view = up.state === "room" ? "room" : "inventory"; h.goto(up.screen); } return; }
   if (h.holding()) { if (m.verb?.startsWith("room:") && !UI.resting) h.pendingRoom = m.verb.slice(5); return; }
   if (m.verb === "wake") { dispatch(h, m); const w = SPECS.frame.idle.wake, cut = !(h.motion ? h.motion() : true); h.play({ kind: "dither", target: "stage", ms: w.transition.ms, hold: cut ? 0 : w.hold }); return; }
   dispatch(h, m);

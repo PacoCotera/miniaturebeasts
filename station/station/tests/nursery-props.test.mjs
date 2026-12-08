@@ -42,6 +42,13 @@ test("three capsules, three states: ready to hatch, growing with its time left, 
   assert.ok(t.includes(Sg.readyToHatch), "ready to hatch: " + t.join(" | ")); assert.ok(t.some((x) => /^\d+ min$/.test(x)), "the time left: " + t.join(" | ")); assert.ok(t.includes(Sg.free));
 });
 
+test("the pill never runs into the title: with pods, a growing pod and a ready one it counts the pods in the short words", () => {
+  const { st } = home([podOf(0, "pond", 1), podOf(1, "pond", 2), podOf(2, "pond", 3)]);
+  S.growPod(st, st.tray[0], settings, T0 - 60 * MIN); S.growPod(st, st.tray[0], settings, T0 - 2 * MIN);
+  const pill = texts(props(st, base(), T0)).find((x) => / ready$/.test(x));
+  assert.equal(pill, "1 pod · 1 growing · 1 ready"); assert.ok(Math.round(pill.length * spec.regions.page.nursery.chars.M18) + 2 * spec.regions.page.nursery.chars.padX <= spec.regions.page.nursery.pill.rect[2]);
+});
+
 test("the same capsule says the same time whether the Companion is here or away: it reads the clock", () => {
   const { st, sv } = home([podOf(0, "pond", 1)]); S.growPod(st, st.tray[0], settings, T0);
   const a = texts(props(st, base(), T0 + 3 * MIN)); S.dockKey(st, sv, settings, T0 + 3 * MIN); S.dockKey(st, sv, settings, T0 + 3 * MIN);

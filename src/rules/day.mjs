@@ -3,7 +3,7 @@
 // light ends the day (the night passes, a new day starts at dawn, every picked bush bears again). Writes only through state/; events out:
 // EV_PART, EV_DAY_TURNED; its notes join the press's (rules/notes.mjs makes the line): the day's outrank the Call's and a take's.
 import {
-  DAY_LIGHT, PART_DAWN, PART_MORNING, PART_DUSK, PART_NIGHT, PART_LEN, DAWN_DUSK_UNTIL, LEVEL_CLEAR, LEVEL_NIGHT, LEVEL_DUSK,
+  DAY_LIGHT, PART_MORNING, PART_DUSK, PART_NIGHT, PART_LEN, LEVEL_CLEAR, LEVEL_NIGHT, LEVEL_DUSK,
 } from '../data/day.mjs';
 import { EV_PART } from '../data/codes.mjs';
 import { game_light_spend, game_emit, game_act } from '../state/game.mjs';
@@ -20,13 +20,11 @@ export function day_to_next(spent) {
   return Math.max(0, DAY_LIGHT - spent);
 }
 
-// The light level the clock gives a place under the sky: night 5, dusk 6, the first half of the dawn dusk's too (so the night does not jump
-// to full day), the rest of the day clear.
+// The light level the clock gives a place under the sky: night 5, dusk 6, the rest of the day clear.
 export function day_level(spent) {
   const part = day_part(spent);
   if (part === PART_NIGHT) return LEVEL_NIGHT;
   if (part === PART_DUSK) return LEVEL_DUSK;
-  if (part === PART_DAWN) return spent < DAWN_DUSK_UNTIL ? LEVEL_DUSK : LEVEL_CLEAR;
   return LEVEL_CLEAR;
 }
 

@@ -19,8 +19,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const doc = JSON.parse(readFileSync(replay_path, 'utf8'));
 const KEY = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', call: 'c', confirm: 'Enter' };
 const PARTS = ['dawn', 'morning', 'midday', 'afternoon', 'dusk', 'night'];
-// the level the clock gives, from the light spent (the reference's clockLight)
-const level_of = (spent) => { const p = spent >= 550 ? 5 : spent >= 500 ? 4 : spent >= 50 ? 1 : 0; return p === 5 ? 5 : p === 4 ? 6 : p === 0 && spent < 25 ? 6 : 0; };
+// the level the clock gives, from the light spent (the reference's clockLight, but for its dusk in the first half
+// of the dawn: the rewrite's dawn is clear)
+const level_of = (spent) => (spent >= 550 ? 5 : spent >= 500 ? 6 : 0);
+const level_of_step = (s) => (s.part === 'dawn' && s.level === 6 ? 0 : s.level);
 
 mkdirSync(out_dir, { recursive: true });
 const server = url ? null : await serve(root, 0);
@@ -47,7 +49,9 @@ try {
     let r = await look();
     while (r.card_up) { await page.keyboard.press(KEY.confirm); r = await look(); }   // dusk and night raise a card the player passes with the check button; the reference has none
     const rows_ok = s.rows.every((v, y) => (v >>> 0) === r.seen[y]);
-    const ok = r.x === s.x && r.y === s.y && r.spent === s.spent && r.days === s.days && r.level === s.level && level_of(r.spent) === s.level && rows_ok
+    const level = level_of_step(s);
+    const ok = r.x === s.x && r.y === s.y && r.spent === s.spent && r.days === s.days && r.level === level
+      && level_of(r.spent) === level && rows_ok
       && r.carry === (s.carry === 'fruit' ? 1 : 0) && PARTS[Math.max(0, [0, 50, 200, 350, 500, 550].filter((v) => v <= r.spent).length - 1)] === s.part;
     if (ok) match += 1;
     else console.error(`press ${i + 1} (${s.key}): reference (${s.x}, ${s.y}) spent ${s.spent} ${s.part} level ${s.level} days ${s.days}; page (${r.x}, ${r.y}) spent ${r.spent} level ${r.level} days ${r.days} seen rows ${rows_ok ? 'equal' : 'differ'}`);
