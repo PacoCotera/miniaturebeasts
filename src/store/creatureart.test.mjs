@@ -17,7 +17,7 @@ const tables = JSON.parse(readFileSync(new URL('../../assets/creature/tables.jso
 // the numbers the kinds' colours take and the colours, as the source holds them
 const extras = tables['creature/palette-extra_at'].map((index, i) => ({ index, colour: tables['creature/palette-extra_colour'][i] }));
 const pack = Uint8Array.from(readFileSync(new URL('pack/creature.pack', D)));
-const TABLES = ['night', 'dusk', 'dusk_lit', 'lit_near', 'dark', 'dark2'];
+const TABLES = ['night', 'dusk', 'crown', 'lit_near', 'dark'];
 
 test('the pack loads, with their colours put on the palette at the numbers it names', () => {
   const palette = new Uint8Array(768);
@@ -34,7 +34,8 @@ test('the pack loads, with their colours put on the palette at the numbers it na
 });
 
 test('no number that holds one of her colours is a number a light table sends another colour to: the night land past the lamp stays dark', () => {
-  const tables_of_light = JSON.parse(readFileSync(new URL('../../assets/light/tables.json', import.meta.url), 'utf8')).tables;
+  const read_light = (file) => JSON.parse(readFileSync(new URL('../../assets/light/' + file, import.meta.url), 'utf8')).tables;
+  const tables_of_light = { ...read_light('tables.json'), ...read_light('day.json') };
   const light = Object.fromEntries(TABLES.map((name) => [name, tables_of_light['light/table_' + name.replace('_', '-')]]));
   const extra = new Set(extras.map((e) => e.index));
   const undrawn = new Set(undrawn_slots());   // a number nothing can put on the view: what a table sends it to is never seen

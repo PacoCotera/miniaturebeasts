@@ -50,10 +50,10 @@ export const NOTE_HOLD_PRESSES = 2;
 // it. The light's pack (baked/pack/light.pack): the tables the day's parts draw the world through (256 numbers each, in the order of the
 // table below), then the veil's cover table.
 export const LIGHT_TABLE_NAMES = [   // an entry's place here
-  'night', 'dusk', 'dusk_lit', 'lit_near', 'dark', 'dark2', 'storm', 'fog', 'dawn', 'morning', 'afternoon',
+  'lit_near', 'dark', 'storm', 'fog', 'dawn', 'morning', 'afternoon', 'dusk', 'night', 'crown',
 ];
-export const LIGHT_ENTRY_VEIL_COVER = 11;
-export const LIGHT_ENTRIES = 12;
+export const LIGHT_ENTRY_VEIL_COVER = 10;
+export const LIGHT_ENTRIES = 11;
 
 // The day strip's pack (baked/pack/daystrip.pack): the frame and the overlay, then each strip, each a picture and its colours.
 export const DAYSTRIP_ENTRY_FRAME = 0;

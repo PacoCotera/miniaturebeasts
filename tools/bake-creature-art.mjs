@@ -164,8 +164,8 @@ const in_use = new Set([...wanted].filter((k) => exact.has(k)).map((k) => exact.
 const candidates = free_slots().filter((i) => !in_use.has(i));
 // The baked light tables send every other number to a number of the palette (at night most colours go to 247 or 248): a candidate that is
 // such a target is on the view in the dark, so their colour must never take it.
-const light_tables = table_read(ROOT, 'light/tables').tables;
-const LIGHT_NAMES = ['night', 'dusk', 'dusk_lit', 'lit_near', 'dark', 'dark2'];
+const light_tables = { ...table_read(ROOT, 'light/tables').tables, ...table_read(ROOT, 'light/day').tables };
+const LIGHT_NAMES = ['night', 'dusk', 'crown', 'lit_near', 'dark'];
 const light = Object.fromEntries(LIGHT_NAMES.map((name) => [name, light_tables['light/table_' + name.replace('_', '-')]]));
 const is_candidate = new Set(candidates);
 const sent_to = new Set();

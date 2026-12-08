@@ -43,12 +43,12 @@ test('the levels pick the tables: nothing by day, the night\'s and the dusk\'s o
   assert.equal(L.lamp, 0);
   assert.equal(L.dots, 1);
   light_set(L, LEVEL_DUSK, PART_DUSK);
-  assert.equal(L.ground, loaded.tables.dusk_lit);
+  assert.equal(L.ground, loaded.tables.dusk);
   assert.equal(L.dots, 0);
   assert.equal(L.lamp, 0);
   light_set(L, LEVEL_NIGHT, PART_NIGHT);
   assert.equal(L.ground, loaded.tables.night);
-  assert.equal(L.crown, loaded.tables.dark2);
+  assert.equal(L.crown, loaded.tables.crown);
   assert.equal(L.lamp, 1);
   for (let c = 1; c < 256; c++) assert.equal(L.veil[c], loaded.tables.dark[loaded.tables.night[c]]);
   assert.equal(loaded.tables.night[0], 0);
