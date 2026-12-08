@@ -152,7 +152,7 @@
  },
  "station": {
   "long_units": {
-   "count": 169,
+   "count": 167,
    "offenders": [
     "exploration/src/gen7/adapt7.mjs adaptCell",
     "exploration/src/gen7/decor.mjs createDecor",
@@ -295,7 +295,6 @@
     "station/src/unknown.mjs treat",
     "station/src/views/bench-props.mjs benchBuild",
     "station/src/views/cargo-props.mjs cargoBuild",
-    "station/src/views/cross-props.mjs crossBuild",
     "station/src/views/habitat-props.mjs habitatBuild",
     "station/src/views/holds-props.mjs holdsView",
     "station/src/views/home-props.mjs homeBuild",
@@ -308,7 +307,6 @@
     "station/src/views/page-props.mjs scaleScreen",
     "station/src/views/pairing-props.mjs pairView",
     "station/src/views/sitting-props.mjs sittingBuild",
-    "station/src/views/vivarium-props.mjs platesOf",
     "station/src/views/vivarium-props.mjs vivariumBuild",
     "station/src/views/wall-props.mjs wallBuild",
     "station/src/views/wall-walk.mjs walk",
@@ -326,7 +324,7 @@
    ]
   },
   "cognitive": {
-   "count": 546,
+   "count": 539,
    "offenders": {
     "core/lint.mjs blank": "",
     "core/lint.mjs check": "",
@@ -675,9 +673,7 @@
     "station/src/host.mjs onFaceMessage": "",
     "station/src/host.mjs screenProps": "",
     "station/src/intents/bench.mjs intent": "",
-    "station/src/intents/cross.mjs intent": "",
     "station/src/intents/habitat.mjs intent": "",
-    "station/src/intents/home.mjs doNeed": "",
     "station/src/intents/incubator.mjs intent": "",
     "station/src/intents/index.mjs dispatch": "",
     "station/src/intents/library.mjs familyFocus": "",
@@ -702,7 +698,6 @@
     "station/src/layered-stand.mjs variantPixels": "",
     "station/src/library.mjs seenNote": "",
     "station/src/library.mjs wishCarriers": "",
-    "station/src/library.mjs wishForecast": "",
     "station/src/light-curve.mjs lightOf": "",
     "station/src/lineage-pictures.mjs bodyColour": "",
     "station/src/lineage-pictures.mjs farPicture": "",
@@ -760,10 +755,8 @@
     "station/src/specimen.mjs renderSpecimen": "",
     "station/src/state.mjs applyRead": "",
     "station/src/state.mjs claimExisting": "",
-    "station/src/state.mjs crossBlock": "",
     "station/src/state.mjs dockKey": "",
     "station/src/state.mjs followName": "",
-    "station/src/state.mjs forecastOf": "",
     "station/src/state.mjs goalKey": "",
     "station/src/state.mjs installBud": "",
     "station/src/state.mjs landAllOf": "",
@@ -786,7 +779,6 @@
     "station/src/unknown.mjs treat": "",
     "station/src/views/bench-props.mjs benchBuild": "",
     "station/src/views/cargo-props.mjs cargoBuild": "",
-    "station/src/views/cross-props.mjs crossBuild": "",
     "station/src/views/goal-words.mjs companionWords": "",
     "station/src/views/goal-words.mjs goalWords": "",
     "station/src/views/habitat-props.mjs habitatBuild": "",
@@ -794,7 +786,6 @@
     "station/src/views/holds-props.mjs holdsView": "",
     "station/src/views/home-props.mjs curlOfMibi": "",
     "station/src/views/home-props.mjs homeBuild": "",
-    "station/src/views/home-props.mjs homeNeeds": "",
     "station/src/views/home-props.mjs livingOf": "",
     "station/src/views/home-props.mjs mibiPictureOf": "",
     "station/src/views/home-props.mjs restOf": "",
@@ -881,7 +872,7 @@
     "size": 1,
     "mccabe": 1,
     "worst_size": 2.1,
-    "worst_mccabe": 31.1
+    "worst_mccabe": 30.9
    }
   }
  }
