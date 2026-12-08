@@ -162,7 +162,7 @@ export function map_key(game, action) {
   else if (PAD[action] !== undefined) pad_press(game, action);
 }
 
-// The card of the place under the cursor in the message box: the place's line and the next two that hold, or the finder's.
+// The card of the place under the cursor in the message box: the place's line and the next three that hold, or the finder's.
 // loaded: the page's files; way: the compass way to the Loika the finder is on (rules/target.mjs finder_way).
 export function map_card_show(loaded, game, way) {
   if (st.pick >= 0) { card.length = 0; card.push(WORD_MARK_HERE); }
