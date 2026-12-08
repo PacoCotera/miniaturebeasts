@@ -1,0 +1,208 @@
+{
+ "round": "b0",
+ "seeds": 200,
+ "engine": "origin/main 905b46b52",
+ "frames": {
+  "L": {
+   "cells": {
+    "strangers|screen marking": {
+     "pairs": 200,
+     "checks": 400,
+     "within95": 0.985,
+     "unlisted": 0,
+     "maxPooledGap": 0.0005750000000001032
+    },
+    "strangers|screen eye step": {
+     "pairs": 548,
+     "checks": 1096,
+     "within95": 0.9908759124087592,
+     "unlisted": 0,
+     "maxPooledGap": 0.00024178832116784899
+    },
+    "strangers|appearance.marking-switch": {
+     "pairs": 200,
+     "checks": 271,
+     "within95": 0.977859778597786,
+     "unlisted": 0,
+     "maxPooledGap": 0.0005750000000001032
+    },
+    "strangers|anatomy.crown-presence": {
+     "pairs": 200,
+     "checks": 309,
+     "within95": 0.9676375404530745,
+     "unlisted": 0,
+     "maxPooledGap": 0.0008750000000001257
+    },
+    "strangers|growth.exterior-eye-size-ratio": {
+     "pairs": 200,
+     "checks": 575,
+     "within95": 0.9547826086956521,
+     "unlisted": 0,
+     "maxPooledGap": 0.00269999999999998
+    },
+    "strangers|growth.auricular-length-ratio": {
+     "pairs": 200,
+     "checks": 567,
+     "within95": 0.9541446208112875,
+     "unlisted": 0,
+     "maxPooledGap": 0.0010625000000000495
+    },
+    "half kin|screen marking": {
+     "pairs": 200,
+     "checks": 400,
+     "within95": 0.98,
+     "unlisted": 0,
+     "maxPooledGap": 0.00041250000000014886
+    },
+    "half kin|screen eye step": {
+     "pairs": 503,
+     "checks": 1006,
+     "within95": 0.9781312127236581,
+     "unlisted": 0,
+     "maxPooledGap": 0.00019383697813116219
+    },
+    "half kin|appearance.marking-switch": {
+     "pairs": 200,
+     "checks": 270,
+     "within95": 0.9703703703703703,
+     "unlisted": 0,
+     "maxPooledGap": 0.00041250000000014886
+    },
+    "half kin|anatomy.crown-presence": {
+     "pairs": 200,
+     "checks": 306,
+     "within95": 0.954248366013072,
+     "unlisted": 0,
+     "maxPooledGap": 0.00046250000000003233
+    },
+    "half kin|growth.exterior-eye-size-ratio": {
+     "pairs": 200,
+     "checks": 570,
+     "within95": 0.9543859649122807,
+     "unlisted": 0,
+     "maxPooledGap": 0.0015875000000000195
+    },
+    "half kin|growth.auricular-length-ratio": {
+     "pairs": 200,
+     "checks": 563,
+     "within95": 0.9253996447602132,
+     "unlisted": 0,
+     "maxPooledGap": 0.0010124999999999162
+    },
+    "first cousins|screen marking": {
+     "pairs": 200,
+     "checks": 400,
+     "within95": 0.97,
+     "unlisted": 0,
+     "maxPooledGap": 0.0001250000000002638
+    },
+    "first cousins|screen eye step": {
+     "pairs": 509,
+     "checks": 1018,
+     "within95": 0.9901768172888016,
+     "unlisted": 0,
+     "maxPooledGap": 0.00037819253438114986
+    },
+    "first cousins|appearance.marking-switch": {
+     "pairs": 200,
+     "checks": 264,
+     "within95": 0.9545454545454546,
+     "unlisted": 0,
+     "maxPooledGap": 0.0001250000000002638
+    },
+    "first cousins|anatomy.crown-presence": {
+     "pairs": 200,
+     "checks": 298,
+     "within95": 0.9530201342281879,
+     "unlisted": 0,
+     "maxPooledGap": 0.00024999999999997247
+    },
+    "first cousins|growth.exterior-eye-size-ratio": {
+     "pairs": 200,
+     "checks": 537,
+     "within95": 0.9608938547486033,
+     "unlisted": 0,
+     "maxPooledGap": 0.0015500000000001624
+    },
+    "first cousins|growth.auricular-length-ratio": {
+     "pairs": 200,
+     "checks": 544,
+     "within95": 0.9650735294117647,
+     "unlisted": 0,
+     "maxPooledGap": 0.0007999999999999952
+    }
+   },
+   "landing": {
+    "looks": {
+     "copies": 960000,
+     "copiesOnStep": 960000,
+     "shown": 480000,
+     "shownOnStep": 222175,
+     "halfStep": 257825
+    },
+    "doings": {
+     "values": 480000,
+     "onSevenSteps": 65135
+    }
+   },
+   "pairKinship": {
+    "strangers": {
+     "kinship": 0,
+     "min": 0,
+     "max": 0,
+     "engineRefuses": 0
+    },
+    "half kin": {
+     "kinship": 0.125,
+     "min": 0.125,
+     "max": 0.125,
+     "engineRefuses": 0
+    },
+    "first cousins": {
+     "kinship": 0.0625,
+     "min": 0.0625,
+     "max": 0.0625,
+     "engineRefuses": 0
+    }
+   },
+   "summary": {
+    "youngPerPair": 400,
+    "checks": 9394,
+    "within95": 0.9689163295720673,
+    "unlisted": 0,
+    "worstPooledGap": 0.00269999999999998,
+    "byPairKind": {
+     "strangers": 0.9738968303293971,
+     "half kin": 0.9614767255216693,
+     "first cousins": 0.97125122508984
+    }
+   },
+   "lines": {
+    "agree": {
+     "pass": true,
+     "within95": 0.9689163295720673,
+     "unlisted": 0
+    },
+    "screen": {
+     "pass": true,
+     "within95": 0.9842592592592593,
+     "checks": 4320,
+     "unlisted": 0
+    },
+    "stepsCopies": {
+     "pass": true,
+     "share": 1
+    },
+    "stepsShown": {
+     "pass": false,
+     "share": 0.46286458333333336,
+     "halfStep": 257825
+    },
+    "stepsDoings": {
+     "pass": false,
+     "share": 0.13569791666666667
+    }
+   }
+  }
+ }
+}

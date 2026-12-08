@@ -1,0 +1,246 @@
+{
+ "round": "b1",
+ "seeds": 200,
+ "engine": "origin/main 905b46b52",
+ "frames": {
+  "L": {
+   "main": {
+    "BYLOOK": {
+     "gens": {
+      "n": 200,
+      "reached": 197,
+      "median": 6,
+      "p80": 8
+     },
+     "hatches": {
+      "n": 200,
+      "reached": 197,
+      "median": 42,
+      "p80": 59
+     },
+     "days": {
+      "n": 200,
+      "reached": 197,
+      "median": 1,
+      "p80": 1
+     },
+     "hours": {
+      "median": 13.4,
+      "p80": 15.55
+     },
+     "reached": 197,
+     "runs": 200,
+     "vigourAtAim": {
+      "mean": 0.8496429416243654,
+      "median": 0.849999
+     },
+     "kinShareOfPairings": 0.533138555496178,
+     "aimStepIndexMean": 5.065
+    },
+    "TELLS": {
+     "gens": {
+      "n": 200,
+      "reached": 199,
+      "median": 5,
+      "p80": 7
+     },
+     "hatches": {
+      "n": 200,
+      "reached": 199,
+      "median": 32,
+      "p80": 41
+     },
+     "days": {
+      "n": 200,
+      "reached": 199,
+      "median": 1,
+      "p80": 1
+     },
+     "hours": {
+      "median": 11.933333333333334,
+      "p80": 13.15
+     },
+     "reached": 199,
+     "runs": 200,
+     "vigourAtAim": {
+      "mean": 0.8418929271356783,
+      "median": 0.829688
+     },
+     "kinShareOfPairings": 0.4018653905581841,
+     "aimStepIndexMean": 5.065
+    },
+    "ONEROW": {
+     "gens": {
+      "n": 200,
+      "reached": 200,
+      "median": 5,
+      "p80": 7
+     },
+     "hatches": {
+      "n": 200,
+      "reached": 200,
+      "median": 30,
+      "p80": 41
+     },
+     "days": {
+      "n": 200,
+      "reached": 200,
+      "median": 1,
+      "p80": 1
+     },
+     "hours": {
+      "median": 11.866666666666667,
+      "p80": 13.3
+     },
+     "reached": 200,
+     "runs": 200,
+     "vigourAtAim": {
+      "mean": 0.8437967350000005,
+      "median": 0.8359375
+     },
+     "kinShareOfPairings": 0.3903107654527183,
+     "aimStepIndexMean": 5.065
+    }
+   },
+   "doing": {
+    "BYLOOK": {
+     "gens": {
+      "n": 200,
+      "reached": 0,
+      "median": "inf",
+      "p80": "inf"
+     },
+     "hatches": {
+      "n": 200,
+      "reached": 0,
+      "median": "inf",
+      "p80": "inf"
+     },
+     "days": {
+      "n": 200,
+      "reached": 0,
+      "median": "inf",
+      "p80": "inf"
+     },
+     "hours": {
+      "median": "inf",
+      "p80": "inf"
+     },
+     "reached": 0,
+     "runs": 200,
+     "vigourAtAim": {
+      "mean": null,
+      "median": null
+     },
+     "kinShareOfPairings": 0.9220559293003753,
+     "aimStepIndexMean": 5.115
+    },
+    "TELLS": {
+     "gens": {
+      "n": 200,
+      "reached": 1,
+      "median": "inf",
+      "p80": "inf"
+     },
+     "hatches": {
+      "n": 200,
+      "reached": 1,
+      "median": "inf",
+      "p80": "inf"
+     },
+     "days": {
+      "n": 200,
+      "reached": 1,
+      "median": "inf",
+      "p80": "inf"
+     },
+     "hours": {
+      "median": "inf",
+      "p80": "inf"
+     },
+     "reached": 1,
+     "runs": 200,
+     "vigourAtAim": {
+      "mean": 0.920313,
+      "median": 0.920313
+     },
+     "kinShareOfPairings": 0.909524286518169,
+     "aimStepIndexMean": 5.115
+    },
+    "ONEROW": {
+     "gens": {
+      "n": 200,
+      "reached": 3,
+      "median": "inf",
+      "p80": "inf"
+     },
+     "hatches": {
+      "n": 200,
+      "reached": 3,
+      "median": "inf",
+      "p80": "inf"
+     },
+     "days": {
+      "n": 200,
+      "reached": 3,
+      "median": "inf",
+      "p80": "inf"
+     },
+     "hours": {
+      "median": "inf",
+      "p80": "inf"
+     },
+     "reached": 3,
+     "runs": 200,
+     "vigourAtAim": {
+      "mean": 0.914062,
+      "median": 0.9187495
+     },
+     "kinShareOfPairings": 0.9112216482780999,
+     "aimStepIndexMean": 5.115
+    }
+   },
+   "l2": {
+    "seededDays": 6786,
+    "daysWithTiedBest": 2641,
+    "bestMoveShareByRule": {
+     "nearest looks": 0.4130562923666372,
+     "most aim copies": 0.6567933981727085,
+     "best with its opposite": 0.24992631889183614,
+     "least kin": 0.17329796640141468,
+     "most kin": 0.13321544356027115,
+     "oldest pair": 0.11479516651930445,
+     "newest pair": 0.2730621868552903
+    },
+    "maxShare": 0.6567933981727085,
+    "pass": true,
+    "rulesTested": [
+     "nearest looks",
+     "most aim copies",
+     "best with its opposite",
+     "least kin",
+     "most kin",
+     "oldest pair",
+     "newest pair"
+    ]
+   },
+   "l1": {
+    "reachTells": 199,
+    "reachBylook": 197,
+    "tellsHatchesMedian": 32,
+    "byLookHatchesMedian": 42,
+    "hatchesSaved": 0.23809523809523814,
+    "tellsGensMedian": 5,
+    "byLookGensMedian": 6,
+    "pass": true
+   },
+   "l1doing": {
+    "reachTells": 1,
+    "reachBylook": 0,
+    "tellsHatchesMedian": "inf",
+    "byLookHatchesMedian": "inf",
+    "pass": false
+   }
+  }
+ }
+}
