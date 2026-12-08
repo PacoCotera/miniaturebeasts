@@ -29,6 +29,7 @@ const DASH_WHOLE = { on: MAPWHOLE_DASH_ON, off: MAPWHOLE_DASH_OFF };
 const VIEW_RECT ={ x: 0, y: 0, w: VIEW_W, h: VIEW_H };
 // The start map shows his own marks and nothing else of what the marks' table draws: where he means to go next expedition.
 const START_MARKS = { size: MAP_SIZE_WHOLE, layers: 0, own_only: 1 };
+const slot = { x: 0, y: 0, w: MARKPICK_SLOT, h: MARKPICK_SLOT };   // the frame of the chosen shape in the row of shapes
 const land = mapland_new();
 const win = { level: 0, scale: 0, x: 0, y: 0, col: 0, row: 0, cols: 0, rows: 0 };   // the window being drawn
 
@@ -240,11 +241,13 @@ function pick_draw(view, loaded, pick) {
   const width = MARK_SHAPES * MARKPICK_SLOT + (MARK_SHAPES - 1) * MARKPICK_GAP;
   const left = (VIEW_W - width) >> 1;
   const top = VIEW_H - MAPCARD_ROOM - MARKPICK_RISE - MARKPICK_SLOT;
+  slot.y = top;
   const backing = { x: left - MARKPICK_GAP, y: top - MARKPICK_GAP, w: width + 2 * MARKPICK_GAP, h: MARKPICK_SLOT + 2 * MARKPICK_GAP };
   rect_fill(view, backing, loaded.realm.col_ink);
   for (let shape = 0; shape < MARK_SHAPES; shape++) {
     const x = left + shape * (MARKPICK_SLOT + MARKPICK_GAP);
-    if (shape === pick) frame_draw(view, { x, y: top, w: MARKPICK_SLOT, h: MARKPICK_SLOT }, loaded.realm.col_orange);
+    slot.x = x;
+    if (shape === pick) frame_draw(view, slot, loaded.realm.col_orange);
     piece_centred(view, art, MAPPIECE_MARK_20 + 2 * shape, x + (MARKPICK_SLOT >> 1), top + (MARKPICK_SLOT >> 1));
   }
 }
