@@ -71,7 +71,7 @@ test("✓ on a full room opens the pick; ← is the rail; ✓ on a resident send
   press(h, h.ui.hab.placer.ring, "back"); assert.deepEqual([h.ui.hab.placer.pick, h.ui.hab.placer.ring], [false, "room.0"]);
   press(h, "room.0"); const victim = S.inRoom(st, 0)[2], victimSlot = victim.slot, price = S.tuckPrice(st, settings, victim); press(h, "res." + victim.id);
   assert.equal(h.ui.hab.placer, null); assert.equal(S.inCapsule(st, young), false); assert.deepEqual([young.room, young.slot], [0, victimSlot], "she takes the place that was freed"); assert.ok(S.inStore(victim), "the resident is on the land");
-  assert.equal(st.e, e0 - price); assert.match(h.said.at(-1), /went to the land/);
+  assert.equal(st.e, e0 - price); assert.match(h.said.at(-1), /is tucked away/);
 });
 
 test("✓ on the land sends her there at once, her capsule free; a refusal says why and spends nothing", () => {
@@ -86,11 +86,11 @@ test("a young who is no longer waiting closes the placer", () => {
   assert.equal(h.ui.hab.placer, null);
 });
 
-test("the Roots room draws each mibi at its spot's size, far to near; the newcomer takes the next free spot's size", () => {
+test("the Roots room draws each mibi at its spot's size, middle and front first; the newcomer takes the next spot", () => {
   const { st, young } = world(3), h = host(st, young), v = view(h), room = v.overlay.regions.room;
   const size = (id) => v.requests.find((q) => q.id === id).size;
   assert.equal(room.id, "roots");
   const sizes = [...room.places, room.her].map((p) => size(p.picture).join("x"));
-  assert.deepEqual(sizes, ["58x60", "58x60", "60x62", "69x71"], "slots 0 to 3: the spots' views, smaller when farther");
+  assert.deepEqual(sizes, ["101x104", "106x109", "115x119", "91x94"], "slots 0 to 3: the spots' views, middle and front first");
   assert.deepEqual(room.places.map((p) => p.slot), [0, 1, 2], "residents come in slot order: a nearer one draws over a farther one");
 });
