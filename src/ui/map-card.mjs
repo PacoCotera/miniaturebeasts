@@ -103,13 +103,14 @@ function fruit_line(game, cell) {
 }
 
 // What the skull, the slow beat and the bolt the map marks the place with mean, one line, joined "x, y". The pod and the tracks have lines
-// of their own, said later in the card.
+// of their own, said later in the card. Whole meanings only: the last ones that would crowd the line out of its room are left out.
 function sign_line(game, cell) {
   const signs = known_signs(game)[cell];
   const meanings = [];
   if (strike_skull_at(game.strike, cell) === 1) meanings.push(WORD_CARD_SKULL);
   if ((signs & SIGN_BEAT) !== 0) meanings.push(WORD_CARD_BEAT);
   if ((signs & SIGN_BOLT) !== 0) meanings.push(WORD_CARD_BOLT);
+  while (meanings.length > 1 && type_w(type_clean(meanings.join(', ')), 0) > MSG_ROOM) meanings.pop();
   return meanings.join(', ');
 }
 
