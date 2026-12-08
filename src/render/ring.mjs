@@ -1,4 +1,4 @@
-// The carry ring round his feet: how far a step of his gait carries to the named Loika in sight, drawn from the pixel desk's frames (2 px, 6 px dashes with 4 px gaps, one flat cream)
+// The carry ring round his feet: how far a step of his gait carries to the named Loika in sight, drawn from the pixel desk's frames
 // (data/ring.mjs) as they are, never redrawn. The radius is the one rules/ease.mjs asks "heard" by (the status record's wl.ring), so the
 // ring and the hearing cannot part. The dash crawls a frame each RING_BEAT_MS; for a beat after a wild one hears him the heard picture
 // stands instead. A radius beyond the frames' is drawn at the nearest one. Through no light table: the ring stays bright at night.
