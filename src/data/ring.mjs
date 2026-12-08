@@ -1,4 +1,4 @@
-// The carry ring round his feet (render/ring.mjs): the pixel desk's signed frames at the walk's 48 px a tile, in the effects' pack. A frame
+// The carry ring round his feet (render/ring.mjs): the pixel desk's frames (2 px, 6 px dashes with 4 px gaps, one flat cream) at the walk's 48 px a tile, in the effects' pack. A frame
 // is the ring of one radius in tiles, as three dash-crawl pictures and the "heard" picture. Each is stored as its lit pixels alone, one
 // number a pixel: place * RING_PLACE_STEP + the walk palette's number of its colour, the place counted along the rows of the square
 // picture ring_side(radius) wide, whose middle pixel is the one the ring is centred on.
