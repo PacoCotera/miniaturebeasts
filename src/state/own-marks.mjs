@@ -13,6 +13,15 @@ export function own_marks_new() {
   };
 }
 
+// No marks: the list a plan set at home replaces is built again from here with own_marks_put.
+export function own_marks_clear(marks) {
+  marks.count = 0;
+  marks.cell.fill(-1);
+  marks.tile_x.fill(0);
+  marks.tile_y.fill(0);
+  marks.shape.fill(0);
+}
+
 // Takes slot `at` out and moves the newer marks one slot towards the oldest.
 function own_marks_remove(marks, at) {
   for (let i = at; i + 1 < marks.count; i++) {

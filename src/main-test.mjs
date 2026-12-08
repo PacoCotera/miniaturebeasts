@@ -12,6 +12,8 @@ import { hold_mat_add } from './rules/hold.mjs';
 import { MAP_W } from './data/expedition.mjs';
 import { SCOPE_PLACE } from './data/strike.mjs';
 import { dock_set_out } from './state/dock.mjs';
+import { link_doc_key } from './main-dock.mjs';
+import { station_plan_mark, station_plan_target } from './platform/station-old-plan.mjs';
 import {
   strike_pass_set, strike_stray_set, strike_stray_clear, strike_ps_set, strike_ps_clear, strike_ms_set, strike_ms_clear, strike_skull_set,
 } from './state/strike.mjs';
@@ -25,7 +27,7 @@ import { end_tally_open } from './ui/end.mjs';
 import { faces_is_open } from './main-faces.mjs';
 import { fx_press, fx_look, fx_age } from './main-fx.mjs';
 import { pan_frac, pan_active } from './input/pan.mjs';
-import { platform_expose, platform_now, platform_reduced_motion, platform_store_get } from './platform/browser.mjs';
+import { platform_expose, platform_now, platform_reduced_motion, platform_store_get, platform_store_set } from './platform/browser.mjs';
 import { game_cr_clear, game_cr_add, game_cr_remove_at } from './state/creature.mjs';
 import { game_cr_face } from './state/creature-turn.mjs';
 import { game_cr_ease_set, game_cr_crowd_set } from './state/creature-routine.mjs';
@@ -238,6 +240,17 @@ function pieces_tool(ctx, spec) {
   ]);
 }
 
+// The Station's turn at home, for the stills: the marks and the target the room would set (the two acts of station-old-plan.mjs) written
+// into the Station's part of the shared save the page keeps, as `{ marks: [[cell, x, y, shape]], target }`. Docked, as the page left it.
+function plan_tool(spec) {
+  const key = link_doc_key();
+  const doc = JSON.parse(platform_store_get(key));
+  if (!doc.st || doc.st.wid !== doc.wid) doc.st = { wid: doc.wid, dockN: 1, dock: { docked: true } };
+  for (const mark of spec.marks || []) station_plan_mark(doc, mark[0], mark[1], mark[2], mark[3]);
+  if (spec.target !== undefined) station_plan_target(doc, spec.target);
+  platform_store_set(key, JSON.stringify(doc));
+}
+
 // What the stills scripts call on the page.
 function test_tools(ctx) {
   return {
@@ -254,6 +267,7 @@ function test_tools(ctx) {
     bury: (x, y) => bury_tool(ctx, x, y),
     dark: () => dark_tool(ctx),
     pieces: (spec) => pieces_tool(ctx, spec),
+    plan: (spec) => plan_tool(spec),
   };
 }
 

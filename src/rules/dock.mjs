@@ -17,7 +17,7 @@ import {
   REFUSE_FULL, REFUSE_CARRIED, REFUSE_RELEASED, REFUSE_UNKNOWN, REQ_ADD, REQ_HOME, TIER_MAX, TIER_SHIELD, DOCK_SAY_FIRST, DOCK_SAY_AGAIN,
   DOCK_SAY_START
 } from '../data/dock.mjs';
-import { game_emit, game_events_clear, game_set_msg } from '../state/game.mjs';
+import { game_emit, game_events_clear, game_set_msg, game_set_target } from '../state/game.mjs';
 import { roster_kinds } from '../state/roster.mjs';
 import { bay_take, report_set_sealed } from '../state/bay.mjs';
 import {
@@ -26,6 +26,7 @@ import {
   dock_mibi_release, dock_carry_add, dock_carry_remove, dock_refused_put, dock_trip_put, dock_mibi_find, dock_carried_find, dock_known_has,
   dock_out_fill,
 } from '../state/dock.mjs';
+import { own_marks_clear, own_marks_put } from '../state/own-marks.mjs';
 import { dock_take_returned } from './dock-return.mjs';
 import { dark_relight } from './dark.mjs';
 
@@ -253,6 +254,19 @@ function take_released(game, inn) {
   }
 }
 
+// What he set at home, taken when the Companion is lifted from the dock: his marks replace the game's list (through its own writer, so the
+// cap of eight holds) and the target is set or cleared. Nothing else the Station says chooses for the walk. Called by dock_take when the
+// Station lifted it and by the page after its own lift.
+export function dock_plan_take(game, inn) {
+  if (inn.plan_marks) {
+    own_marks_clear(game.own_marks);
+    for (let i = 0; i < inn.plan_marks_n; i++) {
+      own_marks_put(game.own_marks, inn.plan_marks_cell[i], inn.plan_marks_x[i], inn.plan_marks_y[i], inn.plan_marks_shape[i]);
+    }
+  }
+  if (inn.plan_target_set) game_set_target(game, inn.plan_target);
+}
+
 // What the Station says back is applied, in the order of the design's table 2.2: the dock's state, the crates it took, the Probe, the
 // mibis, the kinds known, the requests, the released. The events of it are the game's events until the next press. A record applied twice
 // changes nothing the second time; one older than the dock the Companion has taken changes only the crates. The pods returned to the wild
@@ -260,7 +274,9 @@ function take_released(game, inn) {
 export function dock_take(game, inn) {
   const dock = game.dock;
   game_events_clear(game);
+  const lifted = dock.seated && !inn.docked;
   dock_set_seated(dock, inn.docked ? 1 : 0);
+  if (lifted) dock_plan_take(game, inn);
   take_crates(game, inn);
   if (!inn.docked && inn.dock_n <= dock.dock_seen) return;
   if (inn.dock_n > dock.dock_seen) dock_set_dock_seen(dock, inn.dock_n);

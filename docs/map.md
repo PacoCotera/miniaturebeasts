@@ -218,6 +218,14 @@ OWNER 2026-12-08: "build the map room (map step 7) as the pictures show".
 - **The target and the set-out:** a set-out no longer clears the target; the end of an expedition does (`rules/end.mjs`, `target_clear`), so a target set at home is the one he walks. The haunt trail clears with it.
 - **The last start:** `game.last_start`, the cell of the last set-out, -1 before any; saved as `last_start` (one `Int16`, `store/save/record-map.mjs`, `state/restore-map.mjs`). `start_cell` stays -1 at home, as the readers of the walk expect; the Station prices the way from `last_start`. Migration 42 to 43 sets none.
 
+## Step 7, part 2: marks and a target set at home, taken at lift (rewrite-map-7b-dock-1; no save change)
+
+OWNER 2026-12-08: "build the map room (map step 7) as the pictures show".
+
+- **The Station's two acts** (`platform/station-old-plan.mjs`, on the parsed shared file): `station_plan_mark` (the game's own `own_marks_put`: eight, the ninth takes the place of the oldest, one to a tile, wherever each was set) and `station_plan_target` (a realm cell, or -1 to clear). They write `st.plan`, the Station's part of the file, with the dock count (`dockN`) of the dock they were made in; a plan of an earlier dock is never read. No face screen calls them yet: part 4's room does.
+- **Home starts from the Companion's own:** `dock_out` carries his marks and his target place (`marks_n`, `marks_*`, `target`); the file holds them as `marks` (`{ c, x, y, s }`) and `target`. The Station keeps no other copy.
+- **Taken at lift:** `dock_in` carries the plan (`plan_marks*`, `plan_target*`, `station-old-in.mjs`: a place, tile or shape out of range is left out). `dock_plan_take` replaces the marks through `own_marks_put` and sets or clears the target (`game_set_target`, a Loika target goes too). It runs when the page lifts (`main-dock.mjs` `link_lift`, which reads the file first) and when the Station lifted it (`dock_take`). Nothing else the Station writes chooses for the walk: not the start, not who boards.
+
 ## Step 6: Go there (rewrite-map-6-1; no save change)
 
 - **Offered** (`state/map-way.mjs` `map_go_there_crossings`): on the reach view, with a target in a place he has been in and a way to it only over places he has been in (`game.been`; `map_walked_crossings`, the way's own search with the seen places swapped for the walked ones). The target's card then begins its way line with "✓ Go there · " (`data/map-words.mjs` `WORD_GO_THERE`, a stand-in for the editor): "✓ Go there · 3 crossings · 30 light". Elsewhere the line is today's. In a place, where the reach view's step is not his, it is not offered.
