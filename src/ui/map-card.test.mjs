@@ -17,6 +17,7 @@ import { SP_N } from '../data/species.mjs';
 import { WORD_SPECIES } from '../data/species-words.mjs';
 import { podw_put } from '../state/hold.mjs';
 import { stones_new } from '../state/stones.mjs';
+import { strike_skull_set } from '../state/strike.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { type_clean, type_w, MSG_ROOM } from './type.mjs';
 import { WAY_N } from '../data/walk.mjs';
@@ -221,6 +222,16 @@ test('a bolt and a slow beat the map marks stand on one line right after the pla
   assert.deepEqual(card(game, FLAG), ['Meadow · seen today', 'a charged stone']);
   game_sweep_put(game, FLAG, 0, SWEEP_BOLT | SWEEP_BEAT, 3);
   assert.deepEqual(card(game, FLAG), ['Meadow · seen today', 'a pod not found yet, a charged stone']);
+});
+
+test('a skull the map marks says where the lost pods lie, first when a beat or a bolt share the tile', () => {
+  const game = game_new_on(3);
+  game_set_entered(game, FLAG);
+  game.place[FLAG].walked = 0;
+  strike_skull_set(game.strike, FLAG);
+  assert.deepEqual(card(game, FLAG), ['Meadow · seen today', 'your lost pods lie here']);
+  game_sweep_put(game, FLAG, 0, SWEEP_BOLT, 3);
+  assert.deepEqual(card(game, FLAG), ['Meadow · seen today', 'your lost pods lie here, a charged stone']);
 });
 
 test('a gate leads to the place beyond when that place is seen', () => {
