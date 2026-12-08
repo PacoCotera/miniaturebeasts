@@ -1,5 +1,5 @@
 {
- "total": 2669565,
+ "total": 2669645,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -14,7 +14,7 @@
   "the game record, without its places": 52622,
   "a level x 3": 32499
  },
- "internal": 181149,
+ "internal": 181229,
  "raises": [
   {
    "before": 2496710,
@@ -508,6 +508,16 @@
    ],
    "why": "his own marks (map step 5)",
    "commit": "b29ae651e"
+  },
+  {
+   "before": 2669565,
+   "after": 2669645,
+   "rows": [
+    "the total: 2669565 -> 2669645",
+    "the internal rows: 181149 -> 181229"
+   ],
+   "why": "map step 7b: his marks travel through the dock link both ways (dock_out 40 bytes, dock_in plan 40 bytes: 8 marks of cell, tile x, tile y, shape); main passes without them",
+   "commit": "6ba771948"
   }
  ]
 }
