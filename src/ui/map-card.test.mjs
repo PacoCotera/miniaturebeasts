@@ -213,14 +213,14 @@ test('a place with more than four lines: the card shows the first four, the pod 
   ]);
 });
 
-test('a bolt and a slow beat the map marks stand on one line right after the place, the way the reach view joins them', () => {
+test('a bolt and a slow beat the map marks stand on one line right after the place, each said by what it means', () => {
   const game = game_new_on(3);
   game_set_entered(game, FLAG);
   game.place[FLAG].walked = 0;
   game_sweep_put(game, FLAG, 0, SWEEP_BOLT, 3);
-  assert.deepEqual(card(game, FLAG), ['Meadow · seen today', 'bolt']);
+  assert.deepEqual(card(game, FLAG), ['Meadow · seen today', 'a charged stone']);
   game_sweep_put(game, FLAG, 0, SWEEP_BOLT | SWEEP_BEAT, 3);
-  assert.deepEqual(card(game, FLAG), ['Meadow · seen today', 'slow beat, bolt']);
+  assert.deepEqual(card(game, FLAG), ['Meadow · seen today', 'a pod not found yet, a charged stone']);
 });
 
 test('a gate leads to the place beyond when that place is seen', () => {
