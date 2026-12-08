@@ -5,7 +5,7 @@
 import { EV_CRATES_TAKEN, MSG_STATION_HAS } from './data/codes.mjs';
 import { dock_out_new, dock_in_new, dock_trips_handed } from './state/dock.mjs';
 import { game_set_msg } from './state/game.mjs';
-import { dock_seat, dock_lift, dock_offer, dock_take } from './rules/dock.mjs';
+import { dock_seat, dock_lift, dock_offer, dock_take, dock_plan_take } from './rules/dock.mjs';
 import {
   station_open, station_offer, station_poll, OLD_WROTE, OLD_HELD_NEWER, OLD_HELD_BROKEN, OLD_FAILED
 } from './platform/station-old.mjs';
@@ -64,7 +64,9 @@ export function link_dock(game, keys_elsewhere) {
 
 // The Dock control pressed while docked: lifted, the Station is told.
 export function link_lift(game, keys_elsewhere) {
+  if (link.ad !== null) station_poll(link.ad, link.inn);
   if (dock_lift(game) === 0) return 0;
+  dock_plan_take(game, link.inn);
   frame_dock(0, keys_elsewhere, link.ad.id, COMPANION_NAME);
   link.posted = 0;
   return 1;

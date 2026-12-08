@@ -4,6 +4,9 @@
 import { BAY } from '../data/cargo.mjs';
 import { MIBI_MAX, KNOWN_MAX } from '../data/save-limits.mjs';
 import { REQ_MAX, REQ_ADD, REQ_HOME, NAME_MAX, RET_MAX } from '../data/dock.mjs';
+import { MAP_CELLS } from '../data/save-limits.mjs';
+import { PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
+import { MARKS_MAX, MARK_SHAPES } from '../data/map.mjs';
 import { WORD_GROUND } from '../data/hold-words.mjs';
 import { ret_assign } from './station-old-ret.mjs';
 
@@ -127,6 +130,36 @@ function ret_row(inn, at, row, num) {
   inn.ret_shed[at] = Number.isInteger(row.shed) && row.shed > 0 && row.shed <= 65535 ? row.shed : 0;
 }
 
+const in_range = (value, top) => Number.isInteger(value) && value >= 0 && value < top;
+
+// A mark of the land: a place, a tile of it and a shape, each in range.
+function mark_fits(mark) {
+  return mark !== null && typeof mark === 'object' && in_range(mark.c, MAP_CELLS) && in_range(mark.x, PLACE_MAX_W)
+    && in_range(mark.y, PLACE_MAX_H) && in_range(mark.s, MARK_SHAPES);
+}
+
+// What he set at home in this dock (st.plan, written by station-old-plan.mjs): his marks and the target. A plan of an earlier dock is not
+// read, and a mark that is no mark of the land is left out.
+function read_plan(st, inn) {
+  const plan = st.plan;
+  if (!plan || typeof plan !== 'object' || plan.dockN !== (st.dockN | 0)) return;
+  if (Array.isArray(plan.marks)) {
+    inn.plan_marks = 1;
+    for (const mark of plan.marks.slice(0, MARKS_MAX).filter(mark_fits)) {
+      const at = inn.plan_marks_n;
+      inn.plan_marks_cell[at] = mark.c;
+      inn.plan_marks_x[at] = mark.x;
+      inn.plan_marks_y[at] = mark.y;
+      inn.plan_marks_shape[at] = mark.s;
+      inn.plan_marks_n += 1;
+    }
+  }
+  if (plan.target === -1 || in_range(plan.target, MAP_CELLS)) {
+    inn.plan_target_set = 1;
+    inn.plan_target = plan.target;
+  }
+}
+
 // dock_in from the stored document, or 0 when the document is not this Companion's or holds no Station's part of its world.
 export function station_in_read(doc, id, inn) {
   station_in_clear(inn);
@@ -141,5 +174,6 @@ export function station_in_read(doc, id, inn) {
   read_known(st, inn);
   read_requests(doc, st, inn);
   read_returned(doc, st, inn);
+  read_plan(st, inn);
   return 1;
 }
