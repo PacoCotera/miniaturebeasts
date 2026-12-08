@@ -22,21 +22,27 @@
    "foot": [188, 415],
    "juvenileHeight": 146
   },
-  "head": {"rect": [520, 62, 480, 32], "role": "heading"},
-  "sub": {"rect": [520, 96, 480, 20], "role": "quiet"},
-  "landHead": {"rect": [540, 144, 460, 20], "role": "eyebrow", "dot": {"at": [520, 150], "d": 10}, "note": "a gold dot before WHERE SHE LANDED"},
+  "head": {"rect": [536, 62, 464, 32], "role": "heading"},
+  "sub": {"rect": [536, 96, 464, 20], "role": "quiet"},
+  "landHead": {"rect": [556, 144, 444, 20], "role": "eyebrow", "dot": {"at": [536, 150], "d": 10}, "note": "a gold dot before WHERE SHE LANDED"},
   "rows": {
    "first": 176, "pitch": 92, "max": 2,
-   "name": {"x": 520, "dy": 6, "role": "label"},
-   "bar": {"x": 600, "w": 240, "h": 14, "dy": 10, "radius": 7, "steps": {"h": 5, "colour": "fog"}},
-   "band": {"pad": 5, "radius": 10},
-   "face": {"d": 24, "dy": 0},
-   "her": {"d": 16},
-   "ends": {"dy": 40, "role": "small.quiet"},
-   "side": {"x": 858, "dy": 7, "role": "new"}
+   "name": {"x": 536, "dy": 6, "role": "label"},
+   "bar": {"x": 616, "w": 240, "h": 14, "dy": 10, "radius": 7, "steps": {"h": 5, "colour": "fog"},
+    "track": {
+     "dim": 0.6, "ground": "panel",
+     "note": "the track runs the trait's own two colours (coat-colours.mjs) from one end to the other, dimmed toward `ground`; a kind with no such colours has the flat colours.track"
+    }},
+   "band": {"pad": 5, "radius": 10, "alpha": 96},
+   "face": {"d": 32, "dy": 0, "note": "a round face with its cream ring, a bead on the bar"},
+   "parentName": {"dy": 50, "role": "small.quiet", "near": 64, "gap": 4,
+    "note": "the parent's name under the face; two names closer than `near` lean apart by `gap` each side of their middle"},
+   "her": {"d": 28, "ring": 3},
+   "ends": {"dy": 68, "role": "small.quiet"},
+   "side": {"x": 874, "dy": 7, "role": "new"}
   },
-  "markings": {"rect": [520, 388, 480, 20], "role": "body"},
-  "foot": {"rect": [520, 416, 480, 20], "role": "quiet"}
+  "markings": {"rect": [536, 388, 464, 20], "role": "body"},
+  "foot": {"rect": [536, 416, 464, 20], "role": "quiet"}
  },
  "focus": {
   "initial": "name",
@@ -53,9 +59,8 @@
   "dot": "gold",
   "track": "bark",
   "trackEdge": "hairline",
-  "band": {"fill": "forest", "edge": "grass"},
-  "her": {"ring": "gold", "core": "night"},
-  "faceRing": "bone"
+  "band": {"fill": "grass", "edge": "grass"},
+  "her": {"ring": "night", "dot": "gold"}
  },
  "strings": {
   "head": "She is here",

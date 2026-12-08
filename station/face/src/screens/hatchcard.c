@@ -1,6 +1,6 @@
 /* The hatch card, an overlay over one mibi up close (hatchcard.json; picture 11 of the Station walk): she is in her glass capsule, whose she is, and where she landed on each scale of her kind. Drawn after the
-   screen beneath, before the frame's words: the panel, the capsule's layers with her seated in the moss (the incubator's hatch draw order: interior, her, shell, open door), the head, and for each scale a bar with its
-   steps, the green band this pair's young could land in, a face for each parent and her gold marker, the side word, then the markings line and the foot. The words, the places on each bar (ten-thousandths), the
+   screen beneath, before the frame's words: the panel, the capsule's layers with her seated in the moss (the incubator's hatch draw order: interior, her, shell, open door), the head, and for each scale a bar (its track picture running the trait's two colours, the steps, the
+   green band this pair's young could land in, a round face for each parent with the parent's name under it and her gold marker), the side word, then the markings line and the foot. The words, the places on each bar (ten-thousandths), the
    picture ids and the ring's one target are props (`overlay.regions`, `overlay.focus`), never the spec. A picture the host has not sent is a slot not yet filled: nothing is drawn. No ring: ✓ Name her acts on the card.
    While it is open its target is the only one and the screen beneath takes no key. */
 #include "screens.h"
@@ -10,6 +10,7 @@
 #include "../spec/spec.h"
 #include "../bridge/wire.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define H "hatchcard"
@@ -50,18 +51,27 @@ static void build_head(void) {
 }
 /* a place on a bar given in ten-thousandths, as a pixel along it */
 static int along(int bx, int bw, int tenk) { return bx + (int)((long)bw * tenk / 10000); }
-/* the bar of row i: its track, its steps, the green band, then the parents' faces and her marker on top */
+/* the bar of row i: its track (the trait's two colours along it), its steps, the green band, then the parents' faces and her marker on top */
 static void build_bar(int i, int y) {
   char base[48]; snprintf(base, sizeof base, "overlay.regions.rows.%d", i);
   int bx = v_si(H, "regions.rows.bar.x", 0), bw = v_si(H, "regions.rows.bar.w", 0), bh = v_si(H, "regions.rows.bar.h", 0), by = y + v_si(H, "regions.rows.bar.dy", 0), rad = v_si(H, "regions.rows.bar.radius", 0);
-  char ops[640], *o = ops; int cap = (int)sizeof ops, ns = v_plen(v_fmt("%s.steps", base)); if (ns > STEPS) ns = STEPS;
-  o += snprintf(o, (size_t)cap, "[[\"rrect\",0,0,%d,%d,%d,\"%s\",\"%s\"]", bw, bh, rad, col("colours.track"), col("colours.trackEdge"));
+  char ops[2048], *o = ops; int cap = (int)sizeof ops, ns = v_plen(v_fmt("%s.steps", base)); if (ns > STEPS) ns = STEPS;
+  char track[96]; snprintf(track, sizeof track, "%s", v_pstr(v_fmt("%s.track", base)));
+  if (has(track)) { v_name(v_fmt("row.%d.track", i)); v_sprite(v_fmt("row.%d.track", i), track, bx, by, bw, bh); }
+  /* a kind with no coat colours for the scale has a flat track */
+  o += snprintf(o, (size_t)cap, "[[\"rrect\",0,0,%d,%d,%d,\"%s\",\"%s\"]", bw, bh, rad, has(track) ? "" : col("colours.track"), col("colours.trackEdge"));
   for (int k = 0; k < ns; k++) o += snprintf(o, (size_t)(cap - (int)(o - ops)), ",[\"v\",%d,%d,%d,\"%s\"]", (int)((long)(bw - 1) * v_pint(v_fmt("%s.steps.%d", base, k), 0) / 10000), bh, v_si(H, "regions.rows.bar.steps.h", 0), col("regions.rows.bar.steps.colour"));
   snprintf(o, (size_t)(cap - (int)(o - ops)), "]");
   v_region(v_fmt("row.%d.bar", i), LAYER_CHROME); v_composed(v_fmt("row.%d.bar", i), bx, by, bw, bh + v_si(H, "regions.rows.bar.steps.h", 0), ops);
-  if (v_plen(v_fmt("%s.band", base)) == 2) {   /* where this pair's young could land: the engine's forecast */
-    int pad = v_si(H, "regions.rows.band.pad", 0), x0 = along(bx, bw, v_pint(v_fmt("%s.band.0", base), 0)) - pad, x1 = along(bx, bw, v_pint(v_fmt("%s.band.1", base), 0)) + pad, h = bh + 2 * pad;
-    snprintf(ops, sizeof ops, "[[\"rrect\",0,0,%d,%d,%d,\"\",\"%s\"],[\"rrect\",1,1,%d,%d,%d,\"\",\"%s\"]]", x1 - x0, h, v_si(H, "regions.rows.band.radius", 0), col("colours.band.edge"), x1 - x0 - 2, h - 2, v_si(H, "regions.rows.band.radius", 0) - 1, col("colours.band.fill"));
+  if (v_plen(v_fmt("%s.band", base)) == 2) {   /* where this pair's young could land: the engine's forecast, a soft green over the track inside a green edge */
+    int pad = v_si(H, "regions.rows.band.pad", 0), x0 = along(bx, bw, v_pint(v_fmt("%s.band.0", base), 0)) - pad, x1 = along(bx, bw, v_pint(v_fmt("%s.band.1", base), 0)) + pad, h = bh + 2 * pad, r = v_si(H, "regions.rows.band.radius", 0);
+    int alpha = v_si(H, "regions.rows.band.alpha", 0), n = snprintf(ops, sizeof ops, "[[\"rrect\",0,0,%d,%d,%d,\"\",\"%s\"]", x1 - x0, h, r, col("colours.band.edge"));
+    for (int yy = 1; yy < h - 1; yy++) {   /* the fill row by row inside the rounded edge: a row's inset is where the corner circle of radius r has reached */
+      int dy = yy < r ? r - yy : yy >= h - r ? yy - (h - r - 1) : 0, inset = 1; while (dy && (r - inset) * (r - inset) + dy * dy > r * r) inset++;
+      if (dy == 0) inset = 1;
+      n += snprintf(ops + n, sizeof ops - (size_t)n, ",[\"veil\",%d,%d,%d,1,%d,\"%s\"]", inset, yy, x1 - x0 - 2 * inset, alpha, col("colours.band.fill"));
+    }
+    snprintf(ops + n, sizeof ops - (size_t)n, "]");
     v_region(v_fmt("row.%d.band", i), LAYER_CHROME); v_composed(v_fmt("row.%d.band", i), x0, by - pad, x1 - x0, h, ops);
   }
   int fd = v_si(H, "regions.rows.face.d", 40);
@@ -69,9 +79,23 @@ static void build_bar(int i, int y) {
     char face[96]; snprintf(face, sizeof face, "%s", v_pstr(v_fmt("%s.parents.%d.face", base, p)));
     if (has(face)) { int cx = along(bx, bw, v_pint(v_fmt("%s.parents.%d.at", base, p), 0)); v_name(v_fmt("row.%d.parent.%d", i, p)); v_sprite(v_fmt("row.%d.parent.%d", i, p), face, cx - fd / 2, by + bh / 2 - fd / 2 + v_si(H, "regions.rows.face.dy", 0), fd, fd); }
   }
-  int d = v_si(H, "regions.rows.her.d", 18), cx = along(bx, bw, v_pint(v_fmt("%s.her", base), 0));   /* her marker: a gold ring round a dark core */
-  snprintf(ops, sizeof ops, "[[\"rrect\",0,0,%d,%d,%d,\"%s\",\"%s\"],[\"rrect\",3,3,%d,%d,%d,\"%s\",\"\"]]", d, d, d / 2, col("colours.her.ring"), col("colours.her.ring"), d - 6, d - 6, (d - 6) / 2, col("colours.her.core"));
+  int d = v_si(H, "regions.rows.her.d", 18), ring = v_si(H, "regions.rows.her.ring", 0), cx = along(bx, bw, v_pint(v_fmt("%s.her", base), 0));   /* her marker: a solid gold dot in a dark ring */
+  snprintf(ops, sizeof ops, "[[\"rrect\",0,0,%d,%d,%d,\"%s\",\"\"],[\"rrect\",%d,%d,%d,%d,%d,\"%s\",\"\"]]", d, d, d / 2, col("colours.her.ring"), ring, ring, d - 2 * ring, d - 2 * ring, (d - 2 * ring) / 2, col("colours.her.dot"));
   v_region(v_fmt("row.%d.her", i), LAYER_CHROME); v_composed(v_fmt("row.%d.her", i), cx - d / 2, by + bh / 2 - d / 2, d, d, ops);
+}
+/* each parent's name under that parent's face; two parents close together lean apart (the left one's name ends at their middle, the right one's starts there) so they never overlap */
+static void build_names(int i, int y) {
+  char base[48]; snprintf(base, sizeof base, "overlay.regions.rows.%d", i);
+  int bx = v_si(H, "regions.rows.bar.x", 0), bw = v_si(H, "regions.rows.bar.w", 0), n = v_plen(v_fmt("%s.parents", base)), at[2] = { 0, 0 }, ny = y + v_si(H, "regions.rows.parentName.dy", 0), gap = v_si(H, "regions.rows.parentName.gap", 0);
+  if (n > 2) n = 2;
+  for (int p = 0; p < n; p++) at[p] = along(bx, bw, v_pint(v_fmt("%s.parents.%d.at", base, p), 0));
+  const char *role = v_sstr(H, "regions.rows.parentName.role");
+  v_region(v_fmt("row.%d.names", i), LAYER_TYPE);
+  for (int p = 0; p < n; p++) {
+    int q = 1 - p, close = n == 2 && abs(at[0] - at[1]) < v_si(H, "regions.rows.parentName.near", 0), left = at[p] < at[q] || (at[p] == at[q] && p == 0);
+    int x = close ? (at[0] + at[1]) / 2 + (left ? -gap : gap) : at[p], align = close ? (left ? V_ALIGN_RIGHT : V_ALIGN_LEFT) : V_ALIGN_CENTRE;
+    v_say(v_fmt("row.%d.parentName.%d", i, p), v_pstr(v_fmt("%s.parents.%d.name", base, p)), x, ny, V_ANCHOR_LINE, role, "pane", align);
+  }
 }
 static void build_row(int i) {
   char base[48]; snprintf(base, sizeof base, "overlay.regions.rows.%d", i);
@@ -79,6 +103,7 @@ static void build_row(int i) {
   v_region(v_fmt("row.%d.text", i), LAYER_TYPE);
   v_say(v_fmt("row.%d.name", i), v_pstr(v_fmt("%s.name", base)), v_si(H, "regions.rows.name.x", 0), y + v_si(H, "regions.rows.name.dy", 0), V_ANCHOR_LINE, v_sstr(H, "regions.rows.name.role"), "pane", V_ALIGN_LEFT);
   build_bar(i, y);
+  build_names(i, y);
   int ey = y + v_si(H, "regions.rows.ends.dy", 0); const char *role = v_sstr(H, "regions.rows.ends.role");
   v_region(v_fmt("row.%d.ends", i), LAYER_TYPE);
   v_say(v_fmt("row.%d.low", i), v_pstr(v_fmt("%s.ends.0", base)), bx, ey, V_ANCHOR_LINE, role, "pane", V_ALIGN_LEFT);

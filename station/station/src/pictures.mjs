@@ -24,6 +24,7 @@ import { renderCell } from "./specimen.mjs";
 import { facePicture, windowOf } from "./face-pictures.mjs";
 import { placedAt, coatMaster, coatOf, PAINTED_COAT } from "./stands.mjs";
 import { farPicture, miniPicture } from "./lineage-pictures.mjs";
+import { scaleBarPicture } from "./scale-bar.mjs";
 import { registerReading, discPicture } from "./reading-pictures.mjs";
 
 const LINEAGE_IDS = {};   // Level 3's current entry of each kind (lineagefar, lineagemini), a newer one supersedes it; and Level 2's page: [shown, the one before]
@@ -213,10 +214,16 @@ export function registerPictures(reqs, env) {
         const bakedId = [w <= 40 ? 40 : 64].map((s) => `mibi-face-${r.species}-${fcoat || PAINTED_COAT[r.species] || "between-dark"}-${s}x${s}`)[0], baked = placedAt(bakedId, bakedId.endsWith("40x40") ? 40 : 64, bakedId.endsWith("40x40") ? 40 : 64);   // the desk's baked face in the coat (release 21h2): 40 x 40 at 40 and below, 64 x 64 above (a size between is reduced from the 64)
         const stand = layered || painted || baked;
         registerAsset({ id: r.id, w, h, status: stand ? "derived" : "stand-in", until: stand ? null : "the kind's painted stand and the art desk's face window", build: () => { let data = null; return { w, h, rgba: () => { if (data) return data;
-          const rq = { species: r.species, stage: r.stage, looks: r.looks, size: w, faded: !!r.faded };
+          const rq = { species: r.species, stage: r.stage, looks: r.looks, size: w, faded: !!r.faded, round: !!r.round };
           if (baked) { const fa = assetOf(bakedId); rq.faceArt = { w: fa.w, h: fa.h, rgba: fa.rgba() }; }
           else if (painted) { const pm = assetOf(mid), pa = assetOf(aid), px = (p) => ({ w: p.w, h: p.h, rgba: p.rgba() }); rq.art = (fcoat ? assetOf(coatMaster(mid, r.species, fcoat)) : pm).rgba(); /* the mibi's coat: the window below is the painted stand's, the recolour leaves the alpha alone */ rq.window = windowOf(r.species, fstage, spec, px(pa), px(pm), adultFacing(r.species) === youngFacing(r.species)); }
           const p = facePicture(rq, spec, rgb); console.log(`# face ${r.id}: rendered in ${p.ms.toFixed(0)} ms${p.standIn ? " (the stand-in)" : ""}`); return (data = p.rgba); } }; } });
+        break;
+      }
+      case "scalebar": {   // a hatch-card scale bar's track (scale-bar.mjs): the trait's two colours along it, dimmed; made once by id
+        const [width, height] = r.size, ground = RGB[C[r.ground]];
+        const build = () => scaleBarPicture({ size: r.size, radius: r.radius, from: r.from, to: r.to, dim: r.dim, ground });
+        put(r.id, width, height, null, build, { status: "derived" });
         break;
       }
       case "lineagefar": case "lineagemini": {   // Level 3's pictures (lineage-pictures.mjs: the whole lineage at FAR, and the same drawing reduced for CLOSE's inset): made once by id (the digest of what they draw) when the face first

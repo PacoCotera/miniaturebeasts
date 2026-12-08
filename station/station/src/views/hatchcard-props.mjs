@@ -8,8 +8,9 @@ import { fill } from "./words.mjs";
 import { req as requestsOf } from "./requests.mjs";
 import { layers } from "./capsule-props.mjs";
 import { relitJuvenile } from "./hatch-props.mjs";
-import { faceReq } from "./library-props.mjs";
+import { roundFaceReq } from "./library-props.mjs";
 import { landing } from "../hatch-landing.mjs";
+import { coatColours } from "../coat-colours.mjs";
 
 const F4 = (value) => Math.round(value * 10000);
 const join = (names) => names.join(" and ");
@@ -33,16 +34,35 @@ export function markingsWords(words, markings, hasParents) {
   return fill(hasParents ? words.markingsNew : words.markings, { look: markings.look });
 }
 
+// The two colours a scale's track runs between, the trait's own (the coat colour of each end's look, coat-colours.mjs): the Tint's
+// end looks at the cell's middle shade, the Shade's dark and light at the middle tint; null for a kind or a trait the table does
+// not know (the bar then has a flat track).
+export function trackColours(species, row) {
+  const [low, high] = row.ends, tint = row.id === "body-hue", shade = row.id === "body-value";
+  if (!tint && !shade) return null;
+  const pair = tint ? [coatColours(species, low), coatColours(species, high)]
+    : [coatColours(species, "between", low), coatColours(species, "between", high)];
+  return pair.every(Boolean) ? pair.map((colours) => colours[0]) : null;
+}
+
 export function hatchcardBuild(model, spec) {
   const { st, settings, mibi } = model, words = spec.strings, LAY = spec.regions, requests = [], request = requestsOf(requests);
   const card = landing(st, mibi), size = LAY.capsule.rect.slice(2);
   const layer = layers(request, size, ["interior-day", "shell", "door-open"]);
   const interior = { id: layer["interior-day"], size, at: LAY.capsule.rect.slice(0, 2) };
   // the face the Library draws for a mibi, at the card's size
-  const faceOfParent = (parent) => request(faceReq(st, settings, parent, S.speciesOf(parent), LAY.rows.face.d));
+  const faceOfParent = (parent) => request(roundFaceReq(st, settings, parent, S.speciesOf(parent), LAY.rows.face.d));
+  const bar = LAY.rows.bar, species = S.speciesOf(mibi);
+  const trackOf = (row) => {
+    const colours = trackColours(species, row); if (!colours) return "";
+    const [from, to] = colours, dim = bar.track.dim;
+    const id = `scalebar:${from.slice(1)}-${to.slice(1)}:${Math.round(dim * 100)}:r${bar.radius}:${bar.w}x${bar.h}`;
+    return request({ kind: "scalebar", id, size: [bar.w, bar.h], radius: bar.radius, from, to, dim, ground: bar.track.ground });
+  };
   const rows = card.rows.map((row) => ({
-    name: row.name, ends: row.ends, steps: row.steps.map(F4), her: F4(row.her), band: row.band ? row.band.map(F4) : null,
-    parents: row.parents.map((parent, i) => ({ face: faceOfParent(card.known[i]), at: F4(parent.at) })),
+    name: row.name, ends: row.ends, steps: row.steps.map(F4), her: F4(row.her), track: trackOf(row),
+    band: row.band ? row.band.map(F4) : null,
+    parents: row.parents.map((parent, i) => ({ face: faceOfParent(card.known[i]), name: S.cap(parent.name), at: F4(parent.at) })),
     side: sideWords(words, row.side, row.ends),
   }));
   const regions = {
