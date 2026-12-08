@@ -38,11 +38,11 @@ function plank(out, x, y, w, rows = 12) { const px = pixels("cabinet-strip-672x2
 const RIVER = [0x30 / 255, 0x84 / 255, 0xd8 / 255], SEA = [0x1e / 255, 0x51 / 255, 0x96 / 255], DEEP = [0x14 / 255, 0x26 / 255, 0x50 / 255];
 export function keys(out, K) {
   if (K.blue) {   // the shipped key mark, as the key tray draws it
-    const [x, y, w, h] = K.blue, rad = h * 0.26, m = h >= 30 ? 24 : 16, mark = pixels(`shell-key-pods-${m}`);
-    paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => {
-      const sd = rrectSd(px, py, x, y, w, h, rad), a = clamp01(0.5 - sd), t = clamp01((px - x + py - y) / (w + h));
-      return a <= 0 ? null : sd > -1.5 ? [DEEP, a] : [RIVER.map((v, k) => v + (SEA[k] - v) * t), a]; });
-    if (mark) sprite(out, mark, m, m, Math.round(x + (w - m) / 2), Math.round(y + (h - m) / 2), m); }
+    const [left, top, width, height] = K.blue, rad = height * 0.26, size = height >= 30 ? 24 : 16, mark = pixels(`shell-key-pods-${size}`);
+    paintPage(out, left - 1, top - 1, left + width + 1, top + height + 1, (col, row) => {
+      const edge = rrectSd(col, row, left, top, width, height, rad), cover = clamp01(0.5 - edge), along = clamp01((col - left + row - top) / (width + height));
+      return cover <= 0 ? null : edge > -1.5 ? [DEEP, cover] : [RIVER.map((v, k) => v + (SEA[k] - v) * along), cover]; });
+    if (mark) sprite(out, mark, size, size, Math.round(left + (width - size) / 2), Math.round(top + (height - size) / 2), size); }
   if (K.pad) { const [x, y, w, h] = K.pad, rad = h * 0.27;
     paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => { const sd = rrectSd(px, py, x, y, w, h, rad), a = clamp01(0.5 - sd); return a <= 0 ? null : sd > -1.5 ? [[1, 1, 1], 0.3 * a] : [[43 / 255, 49 / 255, 64 / 255], a]; });
     const cx = x + w / 2, cy = y + h / 2; paintPage(out, cx - 9, cy - 6, cx + 9, cy + 6, (px, py) => { const u = px - cx, v = Math.abs(py - cy); const l = u < -1 && u > -8 && v < ((u + 8) / 7) * 4.5, r = u > 1 && u < 8 && v < ((8 - u) / 7) * 4.5; return l || r ? [[244 / 255, 239 / 255, 226 / 255], 1] : null; }); }
