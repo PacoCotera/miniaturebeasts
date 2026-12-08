@@ -5,12 +5,22 @@
 import { rng } from "../../../station/species/framework/draws.mjs";
 import { directKin, kinship, forecast, lookLabel, blendRange } from "../../../station/species/framework/cross.mjs";
 import { LOCI, copyValue, scaleSteps, onScaleStep, valueRange, isContinuous } from "../../../station/species/framework/catalogue.mjs";
-import { vigourOfF, podMinutes, rest as restOf } from "../../../station/species/framework/vigour.mjs";
+import { VIGOUR_SLOPE, VIGOUR_FLOOR, podMinutes, partnerStrength, parentsKinship, rest as restOf } from "../../../station/species/framework/vigour.mjs";
 import { LOIKA, TEST, TEST_FR } from "../frames.mjs";
 import { Pop } from "../bench.mjs";
 import { makeAim, copyCount, chances } from "../../../station/station/src/pairing.mjs";
 
-export { rng, directKin, kinship, forecast, lookLabel, blendRange, LOCI, copyValue, scaleSteps, vigourOfF, podMinutes };
+// pairing-bot-rounds-2: kin's price, two levers, read from the environment (the game is not changed).
+//   SLOPE: vigour's slope as a multiple of today's (vigour.mjs VIGOUR_SLOPE 1.6); the floor stays VIGOUR_FLOOR. A kin pod's time rises with it (podMinutes).
+//   PARTNER: 0 = no partner skill (round 1). k >= 1 = the Loika's Calm goes on the walk with the household's strongest partner: its strength is the
+//   engine's partnerStrength(1, vigour) on a vigour k times as steep below 1 (k = 1 is today's), never below 0. Calm at full strength settles a wild
+//   one twice as fast, so a turn counts as 1 + strength turns of meeting: meet = 1 - (1 - MEET)^(1 + strength).
+export const LEVERS = { slope: Number(process.env.SLOPE ?? 1), partner: Number(process.env.PARTNER ?? 0) };
+const round6 = (v) => Math.round(v * 1e6) / 1e6;
+export const vigourOfF = (f) => round6(Math.max(VIGOUR_FLOOR, 1 - VIGOUR_SLOPE * LEVERS.slope * Math.max(0, f || 0)));
+const partnerOf = (m) => partnerStrength(1, Math.max(0, 1 - LEVERS.partner * (1 - vigourOfF(parentsKinship(m)))));
+
+export { rng, directKin, kinship, forecast, lookLabel, blendRange, LOCI, copyValue, scaleSteps, podMinutes };
 export const q = (xs, p) => { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
 export const stat = (xs) => ({ n: xs.length, reached: xs.filter((x) => x !== Infinity).length, median: q(xs, 0.5), p80: q(xs, 0.8) });
 export const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
@@ -252,7 +262,8 @@ export function playLine(F, seed, tag, opts) {
     const fills = mode === "row" ? free.length === capsules : free.length > 0;
     if (fills && wild && !mate) {            // an expedition turn: a wild one is met with the walk's chance (the player is away TURN_MIN)
       st.expeditions++; t += TURN_MIN;
-      if (rr() < MEET) { const w = pop.make(F.draw(rr, { kind: "wild" }), [], 0); w.kind = "wild"; mate = w; st.wildMet++; }
+      const s = LEVERS.partner ? Math.max(0, ...pop.active.map(partnerOf)) : 0;
+      if (rr() < 1 - (1 - MEET) ** (1 + s)) { const w = pop.make(F.draw(rr, { kind: "wild" }), [], 0); w.kind = "wild"; mate = w; st.wildMet++; }
     }
     if (fills) {
       const used = new Set();

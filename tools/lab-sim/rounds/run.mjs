@@ -1,7 +1,7 @@
 // b-rounds-harness-1, ported by pairing-bot-rounds-1 to today's engine (station/, origin/main): node tools/lab-sim/rounds/run.mjs <b0|b1|b2|b3> [seeds=200] [out] [frame]
 // Each round: frames L and T, seeds 1..N, medians and 80th percentiles; PASS/MISS lines are computed here and never retuned.
 import { writeFileSync } from "node:fs";
-import { FRAMES, playLine, stat, q, mean, jsonInf, rng, forecast, lookLabel, LOCI, copyValue, scaleSteps, kinship, directKin, RULES, oracleValue, SET_ID, EYES, EARS, DRIVE, poolOf, stepsOf } from "./lib.mjs";
+import { FRAMES, playLine, stat, q, mean, jsonInf, rng, forecast, lookLabel, LOCI, copyValue, scaleSteps, kinship, directKin, RULES, oracleValue, SET_ID, EYES, EARS, DRIVE, poolOf, stepsOf, LEVERS } from "./lib.mjs";
 import { useFrame } from "../engine.mjs";
 import { Pop } from "../bench.mjs";
 import { chances, copyCount } from "../../../station/station/src/pairing.mjs";
@@ -177,7 +177,7 @@ function b3(name, F) {
 
 const FN = { b0, b1, b2, b3 }[ROUND];
 if (!FN) throw new Error("round b0|b1|b2|b3");
-const res = { round: ROUND, seeds: N, engine: process.env.ENGINE_REV ?? "origin/main", frames: {} };
+const res = { round: ROUND, seeds: N, engine: process.env.ENGINE_REV ?? "origin/main", levers: LEVERS, frames: {} };
 const t0 = Date.now();
 for (const [name, F] of Object.entries(FRAMES)) {
   if (process.argv[5] && process.argv[5] !== name) continue;   // optional: one frame only (run the two in parallel)

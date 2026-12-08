@@ -1,0 +1,94 @@
+{
+ "round": "b2",
+ "seeds": 200,
+ "engine": "origin/main",
+ "levers": {
+  "slope": 100,
+  "partner": 1
+ },
+ "frames": {
+  "L": {
+   "KIN-ONLY": {
+    "gens": {
+     "n": 200,
+     "reached": 200,
+     "median": 5,
+     "p80": 6
+    },
+    "hatches": {
+     "n": 200,
+     "reached": 200,
+     "median": 31,
+     "p80": 42
+    },
+    "days": {
+     "n": 200,
+     "reached": 200,
+     "median": 1,
+     "p80": 1
+    },
+    "hours": {
+     "median": 12.333333333333334,
+     "p80": 13.833333333333334
+    },
+    "reached": 200,
+    "runs": 200,
+    "vigourAtAim": {
+     "mean": 0.5742188,
+     "median": 0.5
+    },
+    "kinShareOfPairings": 0.37981499788447953,
+    "aimStepIndexMean": 5.045,
+    "wildMetMean": 0,
+    "wildUsedMean": 0,
+    "expeditionsMean": 0
+   },
+   "WILD": {
+    "gens": {
+     "n": 200,
+     "reached": 200,
+     "median": 4,
+     "p80": 6
+    },
+    "hatches": {
+     "n": 200,
+     "reached": 200,
+     "median": 29,
+     "p80": 41
+    },
+    "days": {
+     "n": 200,
+     "reached": 200,
+     "median": 1,
+     "p80": 1
+    },
+    "hours": {
+     "median": 12.833333333333334,
+     "p80": 15.166666666666666
+    },
+    "reached": 200,
+    "runs": 200,
+    "vigourAtAim": {
+     "mean": 0.62625,
+     "median": 0.5
+    },
+    "kinShareOfPairings": 0.3097368029307271,
+    "aimStepIndexMean": 5.045,
+    "wildMetMean": 5.31,
+    "wildUsedMean": 4.485,
+    "expeditionsMean": 7.035
+   },
+   "line": {
+    "pass": false,
+    "passOnDays": true,
+    "kinOnlySoonerInMedianDays": false,
+    "kinOnlySoonerInMedianMinutes": true,
+    "kinOnlyFirstOnSeedsShare": 0.595,
+    "kinOnlyDaysMedian": 1,
+    "wildDaysMedian": 1,
+    "kinOnlyHoursMedian": 12.333333333333334,
+    "wildHoursMedian": 12.833333333333334
+   }
+  }
+ }
+}
