@@ -529,6 +529,17 @@ The table is data: `LAYER_MIBIS = 1`, `LAYER_FINDS = 2`, `LAYER_TRAIL = 4`, and 
 
 **Order:** `rewrite-map-layers-2` after step 3 has reported, before step 4. `rewrite-map-layers-3` after `rewrite-save-pages-1` (it reads `seen_*`) and after `-2`, one save job at a time; it may run after step 4 or 5 if the save chain is busy, because it takes no key.
 
+## The Station's map room: the pane
+
+The map room's picture is the Companion's own map drawer looking through a window at the docked save (`render/mappane.mjs`): 14 x 9 places at 2 px a tile, 672 x 504 palette numbers, drawn a view at a time because the drawer's view is smaller. There is no second drawer and no second idea of "known". Four changes to how the one drawer draws are options of its request (`render/map.mjs` `layers_draw`, `render/mapmarks.mjs`), named for what they draw; the Companion's own screens leave them off and come out as before:
+
+- `no_weather`: the storm and the fog bank are left out (the save at home holds the last expedition's storm).
+- `own_on_top`: his own marks are drawn after every other mark, as the signed 20 px pieces at 1x, then the reach square, the cursor and the way over them (the way draws over his marks; they are not recoloured).
+- `hide_loikas`: a table by place; where it holds 1 (the places the way to the target runs through) the Loikas' marks (seen today, seen earlier, the kinds seen) are left out.
+- `trod_colour`: the trodden dot's one colour (`MAPTROD_WHITE`) is drawn in the room's own (`MAPTROD_ROOM`, palette 45, the pink). The dot is the signed piece; a 2 px dot would be a new piece from the pixel desk.
+
+The outline of the land new since he left is the pane's own: the Station keeps `mappane_seen_take`'s record (every place's seen rows, a place he has been in whole: 40,960 bytes) at each dock, and the pane draws a 1 px cream line with a dark pixel outside it round the tiles seen now and not in that record.
+
 ## Not verified
 
 - The reach view, element by element: the list is from reading the reference's draw code and one pair, not from running the reference. Not read: `dewDir` (row 20), `softMarkPB` and `wadeMarkPB` (row 16), `sendWay` (row 37), the sector's maker (`sectorOf`: what a line's points and a destination's kinds are). Not measured: any picture of told land drawn the first way (the tone's numbers are the tables', not a still's); how many 1 px pixels of a seed are the road's sand; 3W's, 3T's and 3E's sizes (my estimate, no brief yet); beacons on the 47 other seeds (seed 61 has none).
