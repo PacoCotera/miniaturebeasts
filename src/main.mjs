@@ -79,7 +79,7 @@ import {
 } from './main-screen.mjs';
 import { sheets_show, sheets_build } from './main-sheets.mjs';
 import { watch_face } from './ui/watch.mjs';
-import { world_ground_draw } from './render/world-ground.mjs';
+import { world_watch_ground_draw } from './render/world-ground.mjs';
 
 const STORE_KEY = 'mbrw-companion-save-1';   // the rewrite's own keys: the game on the same site keeps its saves under others
 const NOTE_KEY = 'mbrw-companion-leftout-1';
@@ -118,7 +118,7 @@ function place_redraw() {
   camera_follow(cam, world.pic_w, world.pic_h, play.game.x + APRON, play.game.y + APRON);
   const out = pan_active(pan) === 1 ? pan_frac(pan, platform_now()) : 0;
   fx_before_draw(play.game, scene, platform_now(), 1 - platform_reduced_motion());
-  if (out === 0 && screen_up() === SCREEN_WATCH) world_ground_draw(port_of(view.pixels, cam), world, loaded.set, scene);
+  if (out === 0 && screen_up() === SCREEN_WATCH) world_watch_ground_draw(view.pixels, port_of(view.pixels, cam), world, loaded.set, scene);
   else if (out === 0) {
     world_draw(port_of(view.pixels, cam), world, loaded.set, loaded.art, scene);
     fx_over(view.pixels, cam, loaded.fxart, platform_now());
