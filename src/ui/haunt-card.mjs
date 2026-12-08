@@ -53,13 +53,18 @@ export function haunt_card_is_open() {
   return card.open;
 }
 
+// Where the words start: after the picture's slot, or at the card's left pad when the haunt has no picture (no blank band).
+function text_x() {
+  return card.place === 0 ? HAUNT_PAD : HAUNT_TEXT_X;
+}
+
 // Opens the card on the read the rule left in the game.
 export function haunt_card_open(game) {
   const read = game.haunt;
   card.open = 1;
   card.title = prints_haunt(read.kind);
   card.place = read.kind;
-  const room = HAUNT_BOX.width - HAUNT_TEXT_X - HAUNT_PAD;
+  const room = HAUNT_BOX.width - text_x() - HAUNT_PAD;
   card.lines = type_wrap(type_clean(prints_text(game.night.name_no, read.who, read.say)), room, HAUNT_LINES_MAX);
   card.points = read.to_x >= 0 ? 1 : 0;
   card.trail = card.points === 1 ? type_clean(prints_trail(game.night.name_no, read.who, read.say)) : '';
@@ -94,8 +99,8 @@ function trail_put(box, y) {
     park(card.paw);
     return;
   }
-  lv.obj_set_pos(card.paw, box.x + HAUNT_TEXT_X, y - 1);
-  put(trail, card.trail, box.x + HAUNT_TEXT_X + PROBE_PAW_SIZE + HAUNT_PAW_GAP, y);
+  lv.obj_set_pos(card.paw, box.x + text_x(), y - 1);
+  put(trail, card.trail, box.x + text_x() + PROBE_PAW_SIZE + HAUNT_PAW_GAP, y);
 }
 
 // Paints the box on the cover, puts the cover over the screen and the words on it; the bottom line says what ✓ does. While the card is not
@@ -108,10 +113,10 @@ export function haunt_card_show() {
   haunt_card_draw(card.cover.pixels(), box);
   screen_cover(1);
   place_put(box);
-  put(card.labels[0], card.title, box.x + HAUNT_TEXT_X, box.y + HAUNT_PAD);
+  put(card.labels[0], card.title, box.x + text_x(), box.y + HAUNT_PAD);
   const text_y = box.y + HAUNT_PAD + HAUNT_TITLE_H;
   for (let i = 1; i <= HAUNT_LINES_MAX; i++) {
-    if (i <= card.lines.length) put(card.labels[i], card.lines[i - 1], box.x + HAUNT_TEXT_X, text_y + (i - 1) * HAUNT_LINE_H);
+    if (i <= card.lines.length) put(card.labels[i], card.lines[i - 1], box.x + text_x(), text_y + (i - 1) * HAUNT_LINE_H);
     else park(card.labels[i]);
   }
   trail_put(box, text_y + card.lines.length * HAUNT_LINE_H);
