@@ -21,7 +21,20 @@
   "room": {
    "rect": [32, 116, 960, 296], "well": "ground", "edge": "hairline",
    "window": {"from": [32, 238], "note": "the room's own painting (1024 x 568, the light of the day), 960 x 296 of it from this source origin, placed 1:1"},
-   "places": {"first": [128, 303, 96, 99], "pitch": [96, 0], "n": 8, "note": "the eight places of a room, one picture each (the Vivarium's 96 x 99 stand); a place with nobody is bare"},
+   "places": {"first": [128, 303, 96, 99], "pitch": [96, 0], "n": 8, "note": "the eight places of a room, one picture each (the Vivarium's 96 x 99 stand); a place with nobody is bare. A room with `spots` below does not use this row"},
+   "spots": {
+    "note": "a room's places by the feet of the mibis, in the room's painting (1024 x 568) coordinates, far to near: place k is spot k, so a nearer mibi is drawn over a farther one, and a newcomer takes the next free spot. `view` is the stand-sizes.json view that sizes the figure (the near size 96 x 99, smaller when farther: the art director's scale in each name). A room with no spots keeps the row of `places` until the art director gives them.",
+    "roots": [
+     {"foot": [640, 395], "view": "vivariumSpot58"},
+     {"foot": [860, 400], "view": "vivariumSpot58"},
+     {"foot": [430, 405], "view": "vivariumSpot60"},
+     {"foot": [140, 440], "view": "vivariumSpot69"},
+     {"foot": [560, 470], "view": "vivariumSpot77"},
+     {"foot": [310, 500], "view": "vivariumSpot86"},
+     {"foot": [800, 520], "view": "vivarium"},
+     {"foot": [470, 530], "view": "vivarium"}
+    ]
+   },
    "her": {"ring": {"grow": 8, "colour": "amber", "width": 3}, "tag": {"dy": 4, "role": "small"}, "note": "her picture stands at the place she would take, in a gold ring, her name under it"},
    "land": {"rect": [336, 148, 352, 200], "role": "label", "labelTop": 4, "note": "the land has no picture: a named empty slot (brackets in `slot`, never a closed dashed box), her picture in it"}
   },

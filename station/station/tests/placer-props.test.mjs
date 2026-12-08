@@ -15,6 +15,8 @@ const placerBuild = lineCased(placerBuildUnchecked, "placer");
 import { INTENTS } from "../src/intents/index.mjs";
 import { openPlacer } from "../src/intents/placer.mjs";
 import { validate } from "./habitat-props.test.mjs";
+import { loadStandSizesFs } from "../tools/stand-layers-fs.mjs";
+loadStandSizesFs();   // the factor views (stand-sizes.json) are loaded, as on the page
 
 const here = path.dirname(fileURLToPath(import.meta.url)), framesDir = path.resolve(here, "../../species/frames/language"), specs = path.resolve(here, "../../ui/specs/station");
 setFrames(readdirSync(framesDir).filter((f) => f.startsWith("species-")).map((f) => JSON.parse(readFileSync(path.join(framesDir, f), "utf8"))));
@@ -82,4 +84,11 @@ test("✓ on the land sends her there at once, her capsule free; a refusal says 
 test("a young who is no longer waiting closes the placer", () => {
   const { st, young } = world(3), h = host(st, young); S.placeYoung(st, young.id, 0, settings, T0); press(h, "room.0");
   assert.equal(h.ui.hab.placer, null);
+});
+
+test("the Roots room draws each mibi at its spot's size, far to near; the newcomer takes the next free spot's size", () => {
+  const { st, young } = world(3), h = host(st, young), v = view(h), room = v.overlay.regions.room, size = (id) => v.requests.find((q) => q.id === id).size;
+  assert.equal(room.id, "roots");
+  assert.deepEqual([...room.places, room.her].map((p) => size(p.picture).join("x")), ["58x60", "58x60", "60x62", "69x71"], "slots 0 to 3: the spots' views, smaller when farther");
+  assert.deepEqual(room.places.map((p) => p.slot), [0, 1, 2], "residents come in slot order: a nearer one draws over a farther one");
 });
