@@ -71,11 +71,26 @@ test("3. green on a row is what that pair row's pod page says: the same landOf, 
   assert.deepEqual(b1.flat.find((r) => r.id === "body-hue").green, [L.range.map((v) => scaleAt(fr, tr("body-hue"), v)).sort((p, q) => p - q)]);
 });
 
-test("a pair whose parent is gone keeps what its row already says", () => {
-  const st = world({ wild: 0, pairs: [[0, 1, 2]] }), row = N.shelfRows(st)[0]; st.mibis[0].released = true;
-  const b = B.boardOf(st, kindOf(st)), r2 = N.shelfRows(st)[0]; assert.ok(r2.words.length);
-  for (const w of r2.words) { const r = b.flat.find((q) => q.id === w.trait); assert.ok(r.shape === "set" ? r.green.includes(r.looks.indexOf(w.word)) : r.green.length > 0, "its words are green: " + w.word); }
-  void row;
+// the green is the row's and the board's, and what is new to you follows who lives (a returned parent no longer shows her looks)
+const greenSays = (st) => { const r = N.shelfRows(st).find((x) => x.kind === "pair"); return JSON.stringify({ land: r.land, board: B.boardOf(st, kindOf(st)).flat.map((q) => [q.id, q.green]) }); };
+const pairSays = (st) => { const r = N.shelfRows(st).find((x) => x.kind === "pair"); return JSON.stringify({ words: r.words, news: r.news, isNew: r.isNew, land: r.land, board: B.boardOf(st, kindOf(st)).flat.map((q) => [q.id, q.green, q.gold]) }); };
+test("a pair row says its parents' green once: the shelf row, the pod's page and the board do not move when a parent goes back to the wild", () => {
+  const st = world({ wild: 0, pairs: [[0, 1, 2]] }), before = greenSays(st); assert.ok(N.shelfRows(st)[0].land, "the row has its green");
+  st.mibis[0].released = true;
+  assert.equal(greenSays(st), before);
+  const row = N.shelfRows(st)[0], b = B.boardOf(st, kindOf(st));
+  for (const w of row.words) assert.ok(b.flat.find((q) => q.id === w.trait).gold, w.trait + " is gold on the board too");
+});
+test("a pair row never reads its own pod's genome: the pod's genome moves and the row, the page and the board stay", () => {
+  const st = world({ wild: 0, pairs: [[0, 1, 2]] }), before = pairSays(st), other = world({ wild: 0, pairs: [[1, 2, 2]] }).tray[0].genome;
+  for (const p of st.tray) p.genome = structuredClone(other);
+  assert.equal(pairSays(st), before);
+});
+test("the row's words, its new-to-you, the board's gold and the strip name the same looks", () => {
+  const st = world({ wild: 0, pairs: [[0, 1, 2]] }), row = N.shelfRows(st)[0], b = B.boardOf(st, kindOf(st));
+  assert.equal(row.isNew, row.words.length > 0); assert.ok(row.words.every((w) => w.isNew));
+  for (const w of row.words) { const r = b.flat.find((q) => q.id === w.trait); assert.ok(r.gold, w.trait + " has the gold dot"); assert.ok(b.strip.some((x) => x.trait === w.trait && x.word === w.word || x.trait === w.trait && x.shape === "scale"), "the strip names " + w.word); }
+  assert.equal(b.flat.filter((r) => r.gold).length > 0, row.news.length > 0);
 });
 
 test("4. dashed white on a row is the found row's 'seen from afar' words on the shelf", () => {

@@ -4,10 +4,11 @@
 //   Found pods: one wild one = a kind at a place, brought by one crate (kind, place, crate). A pod of your own pair (p.parents, the two mibis' ids; made at step 8) is the pair. A shed pod is the returned one's line.
 import * as S from "./state.mjs";
 import { frameOf, traitState } from "./genome.mjs";
-import { shapeOf, scalePlace, scaleEnds } from "./trait-shapes.mjs";
+import { shapeOf, scalePlace, scaleAt, scaleEnds } from "./trait-shapes.mjs";
 
 export const ORDERS = ["newest", "parents"];   // the pad changes the order; the rows that bring something new always come first
 
+export const END = 0.3;   // the ends of a scale: the first and last 30 % of the catalogue
 const living = (st) => st.mibis.filter((m) => !m.released);
 // The origin of a pod, the one key its row is made by.
 export function originKey(p) {
@@ -25,19 +26,44 @@ export function knownWords(p, max = 2) {
     if (shapeOf(fr, t) === "scale") { const pl = scalePlace(fr, t, g), e = scaleEnds(t).ends; if (pl && (pl.shows <= 0.3 || pl.shows >= 0.7) && e[0]) out.push({ word: pl.shows <= 0.3 ? e[0] : e[1], trait: t.id, kind: "scale", at: pl.shows <= 0.3 ? 0 : 1 }); }
     else { const s = traitState(fr, t, g); if (s && s.shows) out.push({ word: s.shows, trait: t.id, kind: "set" }); }
   }
-  // two words: one of each kind first (a scale and a set read better than two scales), then the rest in order
-  const sc = out.filter((w) => w.kind === "scale"), se = out.filter((w) => w.kind === "set");
-  return [sc[0], se[0], sc[1], se[1]].filter(Boolean).slice(0, max);
+  return pickWords(out, max);
 }
+// Two words: one of each kind first (a scale and a set read better than two scales), then the rest in order.
+const pickWords = (list, max) => { const sc = list.filter((w) => w.kind === "scale"), se = list.filter((w) => w.kind === "set"); return [sc[0], se[0], sc[1], se[1]].filter(Boolean).slice(0, max); };
 // Whether none of your living mibis of the kind shows a word (a gold "new to you").
 export function newToYou(st, p, w) {
   const fr = frameOf(S.speciesOf(p)), t = fr?.chapters.flatMap((c) => c.traits).find((x) => x.id === w.trait); if (!t) return false;
   return !living(st).filter((m) => S.speciesOf(m) === S.speciesOf(p) && m.genome).some((m) => {
     if (w.kind === "set") return traitState(fr, t, m.genome)?.shows === w.word;
-    const pl = scalePlace(fr, t, m.genome); return !!pl && Math.abs(pl.shows - w.at) <= 0.3;
+    const pl = scalePlace(fr, t, m.genome); return !!pl && Math.abs(pl.shows - w.at) <= END;
   });
 }
-// The shelf: rows, the new ones first, then the order the pad chose. A row: { key, kind: wild | pair | line, species, place, count, ids, words: [{ word, trait, kind, isNew }], parents: [{ id, name }], isNew, newest, title }
+// A pod of your own pair says what its parents say: the pairing screen's green, the forecast over the two parents the pod kept (a returned parent changes nothing; a pod from before the snapshots uses
+// the parents living by id). Never the pod's own genome. -> state.landAllOf's { blends, sets }, or null with no two parents to read.
+export function greenOf(st, pod) {
+  const ps = (pod.parents ?? []).map((q) => (q?.genome ? { ...q, species: S.speciesOf(pod) } : S.mibiById(st, q?.id ?? q)));
+  if (ps.length !== 2 || !ps.every((m) => m?.genome)) return null;
+  try { return S.landAllOf(st, ps[0], ps[1], Number.isFinite(pod.kinship) ? pod.kinship : S.kinshipOf(st, ps[0], ps[1])); } catch { return null; }
+}
+// What a green could bring that none of your living mibis of the kind shows: a scale's end (the first or last END of the catalogue) or a set's look, in the kind's order, as the same word kinds knownWords gives.
+// The one list behind the shelf row's words, its "new to you", the board's gold and its strip.
+export function newInGreen(st, species, land) {
+  const fr = frameOf(species); if (!fr || !land) return [];
+  const mine = living(st).filter((m) => S.speciesOf(m) === species && m.genome), out = [];
+  for (const ch of fr.chapters) { if (ch.sealed) continue; for (const t of ch.traits) {
+    if (t.nature === "doing") continue;
+    if (shapeOf(fr, t) === "scale") {
+      const b = land.blends[t.id]; if (!b) continue;
+      const span = b.range.map((v) => scaleAt(fr, t, v)), lo = Math.min(...span), hi = Math.max(...span), e = scaleEnds(t).ends;
+      for (const at of [0, 1]) if ((at === 0 ? lo <= END : hi >= 1 - END) && !mine.some((m) => { const v = scalePlace(fr, t, m.genome)?.shows; return v != null && Math.abs(v - at) <= END; })) out.push({ word: e[at] ?? "", trait: t.id, kind: "scale", at, isNew: true });
+    } else {
+      const shown = new Set(mine.map((m) => String(traitState(fr, t, m.genome)?.shows)));
+      for (const l of land.sets[t.id] ?? []) if (!shown.has(String(l))) out.push({ word: l, trait: t.id, kind: "set", isNew: true });
+    }
+  } }
+  return out;
+}
+// The shelf: rows, the new ones first, then the order the pad chose. A row: { key, kind: wild | pair | line, species, place, count, ids, words: [{ word, trait, kind, isNew }], land (a pair's green, or null), news (every look the row could bring that is new to you), parents: [{ id, name }], isNew, newest, title }
 export function shelfRows(st, order = "newest", only = null) {   // only: the row keys "Show the pods" on the board keeps (station step 9-1); null shows every row
   const by = new Map();
   st.tray.forEach((p, i) => {
@@ -46,11 +72,13 @@ export function shelfRows(st, order = "newest", only = null) {   // only: the ro
     r.count++; r.ids.push(p.id); r.newest = i;
   });
   const rows = [...by.values()].map((r) => {
-    const words = knownWords(r.pod).map((w) => ({ ...w, isNew: newToYou(st, r.pod, w) }));
+    const pair = r.kind === "pair", land = pair ? greenOf(st, r.pod) : null;
+    const all = pair ? newInGreen(st, r.species, land) : knownWords(r.pod).map((w) => ({ ...w, isNew: newToYou(st, r.pod, w) }));   // a pair's words are its green's; a found row's, what the Companion saw
+    const words = pair ? pickWords(all, 2) : all;
     const parents = r.kind === "pair" ? r.pod.parents.map((q) => { const m = S.mibiById(st, q?.id ?? q); return { id: q?.id ?? q, name: m?.name ?? q?.name ?? "" }; }) : [];
     const kind = S.cap(S.spName(r.pod));
     const title = r.kind === "pair" ? parents.map((q) => S.cap(q.name)).join(" + ") : r.kind === "line" ? "Of " + S.cap(r.of ?? "a returned mibi") + "'s line" : r.nm ? S.cap(r.nm) + "'s pod" : kind + " · " + (S.PLACE_WORD[r.place] ?? "the wild");
-    return { key: r.key, kind: r.kind, nm: r.nm, species: r.species, place: r.place, count: r.count, ids: r.ids, newest: r.newest, words, parents, isNew: words.some((w) => w.isNew), title, sample: r.pod.id };
+    return { key: r.key, kind: r.kind, nm: r.nm, species: r.species, place: r.place, count: r.count, ids: r.ids, newest: r.newest, words, land, news: all.filter((w) => w.isNew), parents, isNew: words.some((w) => w.isNew), title, sample: r.pod.id };
   });
   const by2 = order === "parents" ? (a, b) => a.title.localeCompare(b.title) || b.newest - a.newest : (a, b) => b.newest - a.newest;
   return rows.filter((r) => !only || only.includes(r.key)).sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) || by2(a, b));

@@ -69,8 +69,10 @@ export function nurseryView(view, m, spec, req) {
     const k = first + j, g = rowGeometry(req, spec, Z, row, k, first, ring, { st }), y = g.y, kind = frameOf(row.species)?.species.name ?? "", fx = g.faces.length ? Sh.faces.x + g.faces.length * (Sh.faces.d + Sh.faces.gap) + 2 : Sh.title.x;
     const title = row.kind === "pair" ? row.parents.map((q) => S.cap(q.name)).join(" + ") : row.kind === "line" ? fill(Sg.lineOf, { name: S.cap(row.of ?? "a returned mibi") }) : row.nm ? fill(Sg.namedPod, { name: S.cap(row.nm) }) : fill(Sg.fromWild, { Kind: S.cap(kind), place: placeOf(row.place) });
     text(title, fx, y + Sh.title.baseline, Sh.title.role, "l");
-    const lead = row.kind === "pair" ? Sg.canLand : Sg.seen, fit = (list) => { let l = list; while (l.length > 1 && fill(lead, { words: words(l) }).length * 7.6 > Sh.pods.x - fx - 6) l = l.slice(0, -1); return l; }, ws = words(fit(row.words));   // the words end before the pod picture (station step 8-5; the "seen from afar" rows too)
-    text(row.kind === "pair" ? fill(Sg.canLand, { words: ws }) : ws ? fill(Sg.seen, { words: ws }) : Sg.seenNone, g.faces.length ? fx : Sh.known.x, y + Sh.known.baseline, row.kind === "pair" ? Sh.known.greenRole : Sh.known.role, "l");
+    const pair = row.kind === "pair", lead = pair ? Sg.canLand : Sg.seen, room = Sh.pods.x - fx - 6, fits = (line) => line.length * 7.6 <= room;   // the words end before the pod picture (station step 8-5; the "seen from afar" rows too)
+    const fit = (list) => { let l = list; while (l.length > 1 && !fits(fill(lead, { words: words(l) }))) l = l.slice(0, -1); return l; }, ws = words(fit(row.words));
+    const line = pair ? (row.words.length ? fill(Sg.canLand, { words: ws }) : !row.land ? "" : fits(Sg.canLandNear) ? Sg.canLandNear : Sg.canLandNearShort) : ws ? fill(Sg.seen, { words: ws }) : Sg.seenNone;
+    text(line, g.faces.length ? fx : Sh.known.x, y + Sh.known.baseline, pair ? Sh.known.greenRole : Sh.known.role, "l");
     text(row.count === 1 ? Sg.pod1 : fill(Sg.podN, { n: row.count }), Sh.count.right, y + Sh.count.baseline, Sh.count.role, "r");
     if (g.tag) text(Sg.newToYou, g.tag[0], y + Sh.tag.baseline + Sh.tag.dy, Sh.tag.role, "c", g.tag[2]);
     return g;
@@ -104,9 +106,9 @@ export function podView(view, m, spec, req) {
     row.parents.forEach((q, j) => { const mb = S.mibiById(st, q.id); if (mb) faces.push({ id: faceOf(S.speciesOf(mb), mb, frameOf(S.speciesOf(mb))), x: j ? pill[0] + pw - fd - 10 : pill[0] + 8, y: pill[1] + 2, d: fd }); });
     text(label, pill[0] + 8 + fd, Z.pill.baseline, Z.pill.role, "c", pw - 2 * fd - 16); }
   const alike = row.count > 1 ? Z.alike.rect : null; if (alike) text(fill(Sg.alike, { n: row.count }), alike[0], alike[1] + Z.alike.baseline, Z.alike.role, "c", alike[2]);
-  // what is known: a pod says what its parents say (the pairing's green for a pod of your own pair, the Companion's sight for a found one)
+  // what is known: a pod says what its parents say (the pairing's green, one source with the shelf row and the board, for a pod of your own pair; the Companion's sight for a found one)
   const ws = row.words, tName = (id) => fr?.chapters.flatMap((c) => c.traits).find((t) => t.id === id)?.name ?? "";
-  if (row.kind === "pair") { text(Sg.landHead, Z.head.x, Z.head.baseline, Z.head.greenRole, "l"); ws.slice(0, Z.lines.max).forEach((w, i) => text(`${tName(w.trait)}: ${w.word}`, Z.lines.x, Z.lines.top + i * Z.lines.pitch, Z.lines.greenRole, "l")); }
+  if (row.kind === "pair") { text(Sg.landHead, Z.head.x, Z.head.baseline, Z.head.greenRole, "l"); if (row.land && !ws.length) text(Sg.landNear, Z.lines.x, Z.lines.top, Z.lines.greenRole, "l"); ws.slice(0, Z.lines.max).forEach((w, i) => text(`${tName(w.trait)}: ${w.word}`, Z.lines.x, Z.lines.top + i * Z.lines.pitch, Z.lines.greenRole, "l")); }
   else { text(Sg.knownHead, Z.head.x, Z.head.baseline, Z.head.quietRole, "l"); text(ws.length ? fill(Sg.seen, { words: words(ws) }) : Sg.seenNone, Z.lines.x, Z.lines.top, Z.lines.role, "l"); text(Sg.hidden, Z.lines.x, Z.lines.top + Z.lines.pitch, Z.head.quietRole, "l"); }
   // the one act, and what it costs: a capsule and time, nothing else
   text(free ? Sg.capsule : Sg.noCapsule, Z.say.x, Z.say.baseline, Z.say.role, "l"); if (free) text(fill(Sg.ready, { when }), Z.say.x, Z.say.baseline + Z.say.pitch, Z.say.role, "l");
