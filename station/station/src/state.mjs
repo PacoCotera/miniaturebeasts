@@ -1233,10 +1233,10 @@ export function restingLine(st, first, second, now = Date.now()) {
 }
 // The partners of an adult or an elder, in place order. A carried partner, docked or away (R4b), is kept in the list marked `away: true` (its face is drawn dimmed and it cannot be picked), not dropped.
 export const crossPartners = (st, sv, a, settings = DEFAULT_SETTINGS) => st.mibis.filter((m) => m !== a && !m.released && speciesOf(m) === speciesOf(a) && isAdult(st, m, settings)).map((m) => { const kin = directKinOf(st, a, m), away = isCarried(st, sv, m) || inStore(m) || comingOut(st, m); return kin || away ? { ...m, ...(away ? { away: true } : {}), ...(kin ? { family: kin.rel } : {}) } : m; });   // tucked away or on its way back: listed dimmed, never picked (the put-away rules); family: listed, marked with the relation, never picked
-// The first pair at home that could cross now (same species, adults, not family, both at home, a free place, the incubator idle: crossBlock holds nothing back), in mibi id order: { a, b } or null.
+// The first pair at home that could be paired now (same species, adults, not family, both at home: pairBlock holds nothing back; a rest or a busy capsule never does), in mibi id order: { a, b } or null.
 export function crossPair(st, sv, settings = DEFAULT_SETTINGS) {
   const living = st.mibis.filter((m) => !m.released).sort((x, y) => x.id - y.id);
-  for (const a of living) for (const b of living) if (b.id > a.id && !crossBlock(st, sv, a, b, settings)) return { a, b };
+  for (const a of living) for (const b of living) if (b.id > a.id && !pairBlock(st, sv, a, b, settings)) return { a, b };
   return null;
 }
 // The pair need's facts for Home (home.json strings.needs.pair): { a, b, short } where short is the materials the cross is short of as "⚡2 ❀2" (figures: what the cross costs) or null; null when no pair could cross.
@@ -1454,7 +1454,7 @@ export function tuckBlock(st, sv, m, settings = DEFAULT_SETTINGS) {
   const p = tuckPrice(st, settings, m); if (p > 0 && st.e < p) return { key: "short", price: p, have: st.e };
   return null;
 }
-// Tuck away: paid at the press, instant; the place frees at once, the clocks stop. A bond, the stage, a breather owed and everything the mibi is stay.
+// Tuck away: paid at the press, instant; the place frees at once, the clocks stop. A bond, the stage, everything the mibi is stays.
 export function tuckAway(st, sv, m, settings = DEFAULT_SETTINGS, now = Date.now()) {
   const b = tuckBlock(st, sv, m, settings); if (b) return { ok: false, ...b };
   const p = tuckPrice(st, settings, m), room = m.room; st.e -= p;

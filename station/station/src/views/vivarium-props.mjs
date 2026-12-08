@@ -55,11 +55,8 @@ export function partnersOf(st, sv, a, settings) {
   }
   return { all: out, ranked: out.filter((p) => !p.why).sort((x, y) => x.k - y.k || x.m.id - y.m.id) };
 }
-// Turns left on a mibi's breather (the record's `restUntil`, a world turn; absent = ready), 0 when it is ready: read from the record, the cross that sets it is the breeding screens'
-export const breatherLeft = (st, m) => Math.max(0, (m?.restUntil | 0) - (st.turn | 0));
-export const breatherWords = (W, n) => (n === 1 ? W.breatherNext : fill(W.breather, { n }));
-// The breather a cross would give a mibi (the rest curve): its count of recent crosses goes up by one, 1 turn while the count is 1 to 4, then the count less 3, plus its own kin extra, 5 at most
-export const breatherAfter = (m) => { const load = Math.min(8, (m?.crossLoad | 0) + 1); return Math.min(5, (load <= 4 ? 1 : load - 3) + (m?.restExtra | 0)); };
+// The rest between pairings in the pairing screen's own words, "resting · n min" ("" when rested); `other` is the partner when a pair is read (kin rest longer)
+export const restWords = (st, W, m, other = null) => { const n = S.restMinutesLeft(st, m, other); return n > 0 ? fill(W.resting, { n }) : ""; };
 // turns until a young one grows up (null when it does not)
 export const youngTurns = (st, m, settings) => { const aT = settings.adultTurns ?? S.JUVENILE_TURNS; return m.bonded && m.grownTurn == null ? null : Math.max(1, (m.born | 0) + aT - S.stageTurn(st, m)); };
 // the words for it: the real time left on the clock ("in 2 hours", "soon"), or turns for a mibi with no clock; null when it does not grow up
@@ -93,16 +90,12 @@ export function platesOf(st, sv, m, settings, Sg, docked) {
     const h = !b ? null : b.key === "carried" ? onboard : b.key === "coming" ? coming : b.key === "last" ? held(W.last, "last") : b.key === "short" ? held(fill(W.short, { p: b.price, e: b.have }), "short") : tucked;
     out.push({ act: "tuckAway", verb: P.tuck, price: free ? P.tuckFree : S.priceText(p, 0, 0), ...(free ? { free: true } : {}), ...(h ?? { held: false, why: free ? W.tuckBonded : fill(W.tuck, { p: S.bringOutPrice(st, settings), n: S.TUCK.turns }) }) });
   }
-  { let h = null; const nY = youngWhen(st, m, settings), four = S.roomPrice(st, settings) == null;
+  { let h = null; const nY = youngWhen(st, m, settings);
     if (w === "carried") h = held(Sg.why.partnerOut, "onboard"); else if (w === "store") h = tucked; else if (w === "coming") h = coming;
     else if (stage === "juvenile") h = held(nY == null ? W.breedYoung.split(" · ")[0] : fill(W.breedYoung, { when: nY }), "young");
-    else if (breatherLeft(st, m) > 0) h = held(breatherWords(W, breatherLeft(st, m)), "breather");
-    else if (st.bud) h = held(W.breedBusy, "busy");
-    else if (S.vivFull(st, settings)) h = held(four ? W.breedNoPlace4 : W.breedNoPlace, four ? "noPlace4" : "noPlace");
     else if (!partnersOf(st, sv, m, settings).all.some((p) => p.why !== "kind")) h = held(W.breedOne, "one");
     else if (!partnersOf(st, sv, m, settings).ranked.length) h = partnersOf(st, sv, m, settings).all.every((p) => p.why === "kind" || p.why === "family") ? held(W.breedFamily, "family") : held(W.breedNone, "none");
-    else { const free = partnersOf(st, sv, m, settings).ranked.filter((p) => breatherLeft(st, p.m) === 0); if (!free.length) { const soon = partnersOf(st, sv, m, settings).ranked.slice().sort((x, y) => breatherLeft(st, x.m) - breatherLeft(st, y.m) || x.k - y.k || x.m.id - y.m.id)[0]; h = held(fill(W.breedNoneFree, { name: soon.m.name, n: breatherLeft(st, soon.m) }), "noneFree"); } }
-    out.push({ act: "breed", verb: P.breed, price: h && h.plate === "breather" ? (breatherLeft(st, m) === 1 ? W.turnsOne : fill(W.turns, { n: breatherLeft(st, m) })) : "", ...(h ?? { held: false, why: "" }) }); }   // a breather: its turns right-aligned on the held plate
+    out.push({ act: "breed", verb: P.breed, price: restWords(st, W, m), ...(h ?? { held: false, why: "" }) }); }   // a rest is shown on the plate, never held: pairing says it again at Pair them
   { const b = S.returnMibiBlock(st, sv, m); let h = null;
     if (w === "store") h = tucked; else if (w === "coming") h = coming; else if (b === "a bonded mibi stays") h = held(W.returnBond, "bond"); else if (b === "your last mibi at home stays") h = held(W.last, "last"); else if (b) h = onboard;
     out.push({ act: "return", verb: P.return, price: "", ...(h ?? { held: false, why: "" }) }); }

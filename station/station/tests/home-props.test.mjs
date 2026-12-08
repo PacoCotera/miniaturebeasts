@@ -95,7 +95,7 @@ test("the needs hold in the spec's order: crates, the bud, a pod that dries out 
   assert.deepEqual(needs(sc.empty.st, sc.empty.sv), []); assert.deepEqual(needs(sc.crates.st, sc.crates.sv), ["crates", "pair"]); assert.deepEqual(needs(sc.crates.st, { ...sc.crates.sv, bay: [] }), ["pair"]); assert.deepEqual(needs(sc.away.st, sc.away.sv), ["pair"], "away: the crates are not in the bay (two others at home could cross)");
   assert.deepEqual(needs(sc.waiting.st, sc.waiting.sv), ["waitingPods"]); assert.deepEqual(needs(sc.portrait.st, sc.portrait.sv), ["crates", "portrait", "pair"]);
   { const st = world(); dock(st); S.seedAdults(st, "S01", 5, 2, settings); st.bud = { kind: "founder", species: "S01", start: Date.now() - 1e8, minutes: 5 }; st.caps.fill(st.bud, 1); portrait(st); st.waiting.push({ id: "w" }); pod(st, "S01", 5, false);
-    assert.deepEqual(needs(st, sv0({ bay: [crate(1)] }), { meet: st.mibis[0].id }), ["crates", "budReady", "portrait", "meet", "newPods", "waitingPods"], "every need, in order"); }
+    assert.deepEqual(needs(st, sv0({ bay: [crate(1)] }), { meet: st.mibis[0].id }), ["crates", "budReady", "portrait", "meet", "pair", "newPods", "waitingPods"], "every need, in order"); }
   { const st = world(); dock(st); const p = pod(st, "S01", 5, false); p.seen = 1; p.dryAt = (st.turn | 0) + 1; assert.deepEqual(needs(st, sv0()), ["drying"], "a pod that dries out next turn: the only warning away from Pods"); }
   { const st = world(); dock(st); const p = pod(st, "S01", 5, false); assert.deepEqual(needs(st, sv0()), ["newPods"]); p.seen = 1; assert.deepEqual(needs(st, sv0()), [], "seen: soft, the goal takes the line"); }
   { const st = world(); dock(st); S.seedAdults(st, "S01", 5, 1, settings); const p = pod(st, "S01"); p.read = [frameOf("S01").chapters[0].id]; p.seen = 1; assert.deepEqual(needs(st, sv0()), ["couldGrow"], "a pod that can be incubated, the price in hand"); st.e = 0; assert.deepEqual(needs(st, sv0()), [], "short of the price: no need"); }
@@ -104,8 +104,8 @@ test("the needs hold in the spec's order: crates, the bud, a pod that dries out 
 test("F7: a full Vivarium holds no need back: the ready bud and a pod that could be incubated stay needs, the young waits in her capsule", () => {
   const st = world(); dock(st); st.rooms = 1; S.seedAdults(st, "S01", 5, S.ROOM, { ...settings, rooms: 1 }); st.bud = { kind: "founder", species: "S01", start: Date.now() - 1e8, minutes: 5 }; st.caps.fill(st.bud, 1);
   const keys = (x) => homeNeeds(x, sv0(), { ...settings, rooms: 1 }, {}, Date.now() + 1000).map((n) => n.key);
-  assert.equal(S.vivFull(st, { ...settings, rooms: 1 }), true); assert.deepEqual(keys(st), ["budReady"]);
-  const p = pod(st, "S01"); p.read = [frameOf("S01").chapters[0].id]; p.seen = 1; st.caps.fill(null); st.bud = null; st.e = 9; st.s = 9; assert.deepEqual(keys(st), ["couldGrow"]);
+  assert.equal(S.vivFull(st, { ...settings, rooms: 1 }), true); assert.deepEqual(keys(st), ["budReady", "pair"], "a full Vivarium does not hold a pairing: the pod goes to the shelf");
+  const p = pod(st, "S01"); p.read = [frameOf("S01").chapters[0].id]; p.seen = 1; st.caps.fill(null); st.bud = null; st.e = 9; st.s = 9; assert.deepEqual(keys(st), ["pair", "couldGrow"]);
 });
 test("the line at rest: at most two needs, the first by its action and the second by its notice; with none, the goal; the verb of a target on a focus; the Companion away says it is on a trip", () => {
   const sc = scenes(), line = (x, over) => build(x.st, x.sv, over).props.regions.line;
@@ -113,7 +113,7 @@ test("the line at rest: at most two needs, the first by its action and the secon
   { const st = world(); dock(st); S.seedAdults(st, "S01", 5, 2, settings); st.bud = { kind: "founder", species: "S01", start: Date.now() - 1e8, minutes: 5 }; st.caps.fill(st.bud, 1); portrait(st); assert.deepEqual(line({ st, sv: sv0({ bay: [crate(1), crate(2)] }) }), { needs: ["Open the Bay", "A mibi waits to come out"] }, "two at most, the example of the spec; each zone a line with its capital"); }
   { const st = world(); dock(st); S.seedAdults(st, "S01", 5, 1, settings); portrait(st); assert.deepEqual(line({ st, sv: sv0() }), { needs: ["Open the Bay"] }, "a portrait alone: the Bay's action"); st.waiting.push({ id: "w1" }); assert.deepEqual(line({ st, sv: sv0() }), { needs: ["Open the Bay", "The Pods rack is full"] }, "then the next need's notice"); dock(st, false); assert.deepEqual(line({ st, sv: sv0() }), { needs: ["Open the Bay", "The Pods rack is full"] }, "away, a portrait still waits"); }
   { const st = world(); dock(st); S.seedAdults(st, "S01", 5, 2, settings); st.bud = { kind: "founder", species: "S01", start: Date.now() - 1e8, minutes: 5 }; st.caps.fill(st.bud, 1); portrait(st); assert.deepEqual(line({ st, sv: sv0() }), { needs: ["Open the pod", "A portrait waits in the Bay"] }, "a ready bud takes the first slot, the portrait the second"); }
-  { const { st, sv } = sc.docked; assert.deepEqual(line({ st, sv }).needs.length, 1, "four at home, two could cross: the pair is the need"); st.bud = { kind: "founder", species: "S01", start: Date.now(), minutes: 5 }; st.caps.fill(st.bud, 1); assert.ok(line({ st, sv }).goal, "nothing needs the player (a bud is growing): the goal"); }
+  { const { st, sv } = sc.docked; assert.deepEqual(line({ st, sv }).needs.length, 1, "four at home, two could cross: the pair is the need"); st.bud = { kind: "founder", species: "S01", start: Date.now(), minutes: 5 }; st.caps.fill(st.bud, 1); assert.equal(line({ st, sv }).needs.length, 1, "a busy capsule does not hold the pair back"); }
   for (const [id, verb] of Object.entries({ vivarium: "Go to the Vivarium", library: "Go to the Library", pods: "Go to Pods", incubator: "Go to the Incubator", companion: "Go to the Companion", bay: "Open the Bay" })) assert.deepEqual(line(sc.docked, { focus: id }), { verb }, id);
   assert.deepEqual(line(sc.away, { focus: "companion" }), { note: "The Companion is on a trip" }); assert.deepEqual(line(sc.away, { focus: "bay" }), { verb: "Open the Bay" });
 });
@@ -238,7 +238,7 @@ test("B4: two adults at home that could cross are a need above new pods and a po
   assert.equal(line()[0], `Cross ${a.name} and ${b.name}`, "the ✓ word names the pair");
   st.s = 1; assert.equal(line()[0], `${a.name} and ${b.name} could cross · need ❀2`, "short of Essence: what is missing");
   assert.notEqual(S.needKey(st, sv0(), settings, {})?.key, "pair", "the Cargo notice never says the pair"); assert.notEqual(S.need(st, sv0(), settings, {}).act, "cross", "the frame notice never says the pair");
-  st.bud = { kind: "founder", species: "S01", start: Date.now(), minutes: 5 }; st.caps.fill(st.bud, 1); assert.deepEqual(needs().map((n) => n.key), ["newPods"], "a bud in the incubator: no pair");
+  st.bud = { kind: "founder", species: "S01", start: Date.now(), minutes: 5 }; st.caps.fill(st.bud, 1); assert.deepEqual(needs().map((n) => n.key), ["pair", "newPods"], "a bud in the incubator holds no pair");
   st.bud = null; st.mibis[1] = { ...b, born: st.turn }; assert.deepEqual(needs().map((n) => n.key), ["newPods"], "a young one is no pair");
 });
 test("B4: Grow warns before it spends the cross: Leaves ❀n · A and B need ❀2", () => {
@@ -273,7 +273,7 @@ test("the goal: with no firm need the goal is the line; a first-group need keeps
   assert.deepEqual(build(st2, sv0()).props.regions.line, { needs: ["Look at the pods"] });
   // no goal: nothing at all (two adults, the guide complete, a bud growing)
   const st3 = world(); dock(st3); S.seedAdults(st3, "S01", 5, 2, settings); { const fr = frameOf("S01"); st3.readOnce.S01 = fr.chapters.map((c) => c.id); for (const ch of fr.chapters) for (const t of ch.traits) S.guideAdd(st3, "S01", t.id, traitLooks(fr, t)); } st3.bud = { kind: "founder", species: "S03", start: Date.now(), minutes: 5 }; st3.caps.fill(st3.bud, 1);
-  st3.probe = { tier: 2, shield: 3, smax: 3 }; assert.equal(S.goalKey(st3, sv0()), null); assert.deepEqual(build(st3, sv0()).props.regions.line, {});
+  st3.probe = { tier: 2, shield: 3, smax: 3 }; assert.equal(S.goalKey(st3, sv0()), null); assert.deepEqual(Object.keys(build(st3, sv0()).props.regions.line), ["needs"], "no goal: the two adults are the one need, the pair; a growing bud does not hold it back");
 });
 test("the goal away reads the aim, and growUp counts the walks in words", () => {
   const st = world(); dock(st, false); const [dot] = S.seedAdults(st, "S01", 5, 1, settings).mibis; dot.name = "Dot";
