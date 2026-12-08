@@ -17,6 +17,7 @@ import { free_slots, range_numbers } from '../parity/palette-free.mjs';
 import { table_read, picture_read, sources_write } from './art-source.mjs';
 import { png_decode } from './png.mjs';
 import { REGION_KINDS_HOME } from '../src/data/species.mjs';
+import { grade, GRADES } from '../parity/bake-day-light.mjs';
 
 const SIZE = 32;
 const MINI_SIZE = 12;
@@ -146,14 +147,16 @@ const walk_tokens = [...kinds.flatMap((k) => k.frames), ...curls, ...saddled_fil
 walk_tokens.forEach((token) => token.rgb.forEach((colour, i) => { if (colour) page_index_of.set(packed(colour), token.page[i]); }));
 
 // What the page draws a wild one in: by day its own colours; at dusk the exact dusk-lit colour of each (DUSKLIT_RGB, the colour the seen
-// land is drawn with, never snapped); at night the night table's (NIGHT, a page
-// colour). The rewrite's own tables are made for the tile set's colours, so theirs are baked here, over their colours only. A mini is
+// land is drawn with, never snapped); at night the night grade of its colour (below).
+// The rewrite's own tables are made for the tile set's colours, so theirs are baked here, over their colours only. A mini is
 // drawn by day only: its colours are the day colours.
-const page_colours = JSON.parse(page.run('JSON.stringify({ rgb: RGB.map((c) => c ? (c[0] << 16) | (c[1] << 8) | c[2] : -1), night: NIGHT, '
-  + 'dusk_lit: DUSKLIT_RGB.map((c) => c ? (c[0] << 16) | (c[1] << 8) | c[2] : -1) })'));
+const page_colours = JSON.parse(page.run(
+  'JSON.stringify({ dusk_lit: DUSKLIT_RGB.map((c) => c ? (c[0] << 16) | (c[1] << 8) | c[2] : -1) })'));
 const own = new Set(walk_tokens.flatMap((token) => rgb_of(token)).filter((k) => k >= 0));
 const dusk_of = (k) => page_colours.dusk_lit[page_index_of.get(k)];
-const night_of = (k) => page_colours.rgb[page_colours.night[page_index_of.get(k)]];
+// At night the colours are the night grade of the day colours, the grade the ground is drawn with (parity/bake-day-light.mjs), kept exact:
+// the reference's own night table sent them to the page's darkest colours (luma 25 to 58), darker than the ground in the lamp (AD 12-07).
+const night_of = (k) => packed(grade([k >> 16, (k >> 8) & 255, k & 255], GRADES.night).map(Math.round));
 const wanted = new Set([...own, ...[...own].map(dusk_of), ...[...own].map(night_of),
   ...kinds.flatMap((k) => rgb_of(k.mini)).filter((packed) => packed >= 0)]);
 // The colours of theirs the palette lacks go to palette numbers nothing can draw and the explorer has not taken (the palette source's
