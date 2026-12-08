@@ -29,6 +29,8 @@ const DASH_WHOLE = { on: MAPWHOLE_DASH_ON, off: MAPWHOLE_DASH_OFF };
 const VIEW_RECT ={ x: 0, y: 0, w: VIEW_W, h: VIEW_H };
 // The start map shows his own marks and nothing else of what the marks' table draws: where he means to go next expedition.
 const START_MARKS = { size: MAP_SIZE_WHOLE, layers: 0, own_only: 1 };
+// The pass that draws his own marks and no other row, after the rest (the map room's own_on_top).
+const own_pass = { size: 0, layers: 0, own_only: 1 };
 const slot = { x: 0, y: 0, w: MARKPICK_SLOT, h: MARKPICK_SLOT };   // the frame of the chosen shape in the row of shapes
 const land = mapland_new();
 const win = { level: 0, scale: 0, x: 0, y: 0, col: 0, row: 0, cols: 0, rows: 0 };   // the window being drawn
@@ -280,16 +282,41 @@ export function map_draw(view, loaded, game, ask) {
   if (game.phase === PHASE_START) { start_draw(view, loaded, game); return; }
   const room = ask.cursor >= 0 ? MAPCARD_ROOM : 0;   // the menu's map has the card at its foot
   if (ask.size === MAP_SIZE_WHOLE) window_whole(ask.cursor >= 0 ? ask.cursor : game.cell, room); else window_reach(game, room);
-  mapland_draw(view, game, land, win);
-  mapweather_under(view, loaded, game, win);
-  mapmarks_draw(view, loaded, game, win, ask);
-  mapweather_over(view, loaded, win);
-  mapflash_draw(view, loaded.mapweather, win);
-  mapstrike_draw(view, loaded.mapweather, win);
-  mapfog_draw(view, game, win);
-  reach_dash_draw(view, realm, game, ask.size);
-  if (ask.cursor >= 0 && !on_target(ask, ask.cursor)) cursor_draw(view, realm, ask.cursor);
-  way_draw(view, loaded.mapart, ask);
+  layers_draw(view, loaded, game, ask);
   if (ask.pick >= 0) pick_draw(view, loaded, ask.pick);
   if (ask.size === MAP_SIZE_WHOLE) square_draw(view, realm, game); else pawn_draw(view, realm, game, loaded.art, ask.bump);
+}
+
+// The land, the marks and the cursor and the way over them, in the window `win` is set to. The map room's options (the Station's pane,
+// render/mappane.mjs), each off unless `ask` says: no_weather: 1 leaves out the storm and the fog bank, which the save at home holds
+// from the last expedition; own_on_top: 1 draws his own marks after every other mark; hide_loikas and trod_colour go to the marks'
+// drawer, render/mapmarks.mjs, with the rest of `ask`.
+function layers_draw(view, loaded, game, ask) {
+  const weather = ask.no_weather !== 1;
+  mapland_draw(view, game, land, win);
+  if (weather) mapweather_under(view, loaded, game, win);
+  mapmarks_draw(view, loaded, game, win, ask);
+  if (ask.own_on_top === 1) {
+    own_pass.size = ask.size;
+    mapmarks_draw(view, loaded, game, win, own_pass);
+  }
+  if (weather) {
+    mapweather_over(view, loaded, win);
+    mapflash_draw(view, loaded.mapweather, win);
+    mapstrike_draw(view, loaded.mapweather, win);
+    mapfog_draw(view, game, win);
+  }
+  reach_dash_draw(view, loaded.realm, game, ask.size);
+  if (ask.cursor >= 0 && !on_target(ask, ask.cursor)) cursor_draw(view, loaded.realm, ask.cursor);
+  way_draw(view, loaded.mapart, ask);
+}
+
+// The menu's map through a window of the caller's choice, a piece of a larger picture: the Station's pane draws one view of it at a time.
+// span: { level, col, row, cols, rows, x, y }, as render/mapland.mjs's, the first place's corner at (x, y) of the view (negative to
+// scroll). ask: as map_draw's, with the map room's options (layers_draw); no pick, bump or him.
+export function map_window_draw(view, loaded, game, ask, span) {
+  mapland_bind(land, loaded);
+  mapland_dark_fill(view, land, VIEW_RECT);
+  Object.assign(win, span, { scale: MAPFILE_SCALE[span.level] });
+  layers_draw(view, loaded, game, ask);
 }

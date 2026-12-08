@@ -1,0 +1,134 @@
+// The Station's map pane: the Companion's own map, drawn bigger for the map room (docs/map.md, 'The Station's map room'). It is the one
+// map drawer (render/map.mjs) looking through a window at the land of the docked save, 14 x 9 places at 2 px a tile in a picture of
+// MAPPANE_W x MAPPANE_H palette numbers; the drawer's view is smaller than that, so the pane is drawn a view at a time. The room draws no
+// weather (at home the save holds the last expedition's storm, not the next one's), puts his own marks on top of the game's, hides the
+// Loikas in the places the way to the target runs through, and draws the trodden line in its own colour. What it adds to the Companion's
+// map is the outline round the land seen since the Station last docked. Our own blitter, no LVGL call. Whole numbers only.
+import { VIEW_W, VIEW_H, PLACE_MAX_H } from '../data/walk.mjs';
+import { MAP_CELLS } from '../data/expedition.mjs';
+import { MAPFILE_CELLS_W, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE } from '../data/mapfile.mjs';
+import { MAP_SIZE_REACH, MAP_SHOW, LAYER_TRAIL, MAPTROD_ROOM } from '../data/map.mjs';
+import { COLOUR_CREAM } from '../data/hold.mjs';
+import { target_place } from '../state/map-target.mjs';
+import { map_way_places } from '../state/map-way.mjs';
+import { known_tile_seen } from '../state/map-known.mjs';
+import { map_window_draw } from './map.mjs';
+
+export const MAPPANE_LEVEL = 1;      // 2 px a tile: the second level map.bin carries
+export const MAPPANE_COLS = 14;
+export const MAPPANE_ROWS = 9;
+export const MAPPANE_W = MAPPANE_COLS * MAPFILE_TILES_W * MAPFILE_SCALE[MAPPANE_LEVEL];   // 672
+export const MAPPANE_H = MAPPANE_ROWS * MAPFILE_TILES_H * MAPFILE_SCALE[MAPPANE_LEVEL];   // 504
+// How far apart the views are laid: whole multiples of the dark's 4 x 4 dots, so the pieces of the pane meet with no seam.
+const STEP_X = 448;
+const STEP_Y = 532;
+const SCALE = MAPFILE_SCALE[MAPPANE_LEVEL];
+const SEEN_ALL = (2 ** MAPFILE_TILES_W) - 1;   // a place he has been in: every tile of its rows
+
+// The picture, the view it is drawn through and what the draw is made from, made once.
+export function mappane_new() {
+  return {
+    pixels: new Uint8Array(MAPPANE_W * MAPPANE_H), view: new Uint8Array(VIEW_W * VIEW_H),
+    way: new Int16Array(MAP_CELLS), hide: new Uint8Array(MAP_CELLS), ink: 0,
+    ask: {
+      size: MAP_SIZE_REACH, cursor: -1, layers: MAP_SHOW[0] | LAYER_TRAIL, way: null, way_n: 0,
+      no_weather: 1, own_on_top: 1, trod_colour: MAPTROD_ROOM, hide_loikas: null,
+    },
+  };
+}
+
+// The record of what the land shows now, the rows of every place's seen bits (a place he has been in whole): what the Station keeps at the
+// dock to outline what the next expedition adds. 40,960 bytes.
+export function mappane_seen_new() {
+  return new Uint32Array(MAP_CELLS * PLACE_MAX_H);
+}
+
+// Takes what `game` shows into `seen` (mappane_seen_new's).
+export function mappane_seen_take(game, seen) {
+  for (let cell = 0; cell < MAP_CELLS; cell++) {
+    const place = game.place[cell];
+    for (let row = 0; row < PLACE_MAX_H; row++) seen[cell * PLACE_MAX_H + row] = place.entered === 1 ? SEEN_ALL : place.seen[row];
+  }
+}
+
+// Was tile (x, y) of the whole land seen in the record `seen`?
+function seen_before(seen, x, y) {
+  const cell = ((y / MAPFILE_TILES_H) | 0) * MAPFILE_CELLS_W + ((x / MAPFILE_TILES_W) | 0);
+  return (seen[cell * PLACE_MAX_H + (y % MAPFILE_TILES_H)] >>> (x % MAPFILE_TILES_W)) & 1;
+}
+
+// The way from the place `from` to the target and the places it runs through (the Loikas stand hidden in them), as the Companion's.
+function way_take(pane, game, from) {
+  const target = target_place(game);
+  pane.hide.fill(0);
+  pane.ask.way = pane.way;
+  pane.ask.way_n = target >= 0 ? map_way_places(game, from, target, pane.way) : 0;
+  for (let i = 0; i < pane.ask.way_n; i++) pane.hide[pane.way[i]] = 1;
+  pane.ask.hide_loikas = pane.hide;
+}
+
+// The window's pieces: the view at (ox, oy) of the pane copied into it.
+function view_copy(pane, ox, oy) {
+  for (let y = 0; y < Math.min(VIEW_H, MAPPANE_H - oy); y++) {
+    for (let x = 0; x < Math.min(VIEW_W, MAPPANE_W - ox); x++) pane.pixels[(oy + y) * MAPPANE_W + ox + x] = pane.view[y * VIEW_W + x];
+  }
+}
+
+// Draws the land of the window into pane.pixels, a view at a time.
+function land_draw(pane, loaded, game, room) {
+  for (let oy = 0; oy < MAPPANE_H; oy += STEP_Y) {
+    for (let ox = 0; ox < MAPPANE_W; ox += STEP_X) {
+      const span = { level: MAPPANE_LEVEL, col: room.col, row: room.row, cols: MAPPANE_COLS, rows: MAPPANE_ROWS, x: -ox, y: -oy };
+      map_window_draw(pane.view, loaded, game, pane.ask, span);
+      view_copy(pane, ox, oy);
+    }
+  }
+}
+
+// A pixel of the pane, clipped to it.
+function pixel_put(pane, x, y, colour) {
+  if (x >= 0 && y >= 0 && x < MAPPANE_W && y < MAPPANE_H) pane.pixels[y * MAPPANE_W + x] = colour;
+}
+
+// The line along the sides of a tile (at.x, at.y of the land, at.px, at.py in the pane) that face land not new, `out` pixels outside it:
+// 0 is the cream line on the tile itself, 1 the dark row of pixels beyond it. is_new says whether a tile of the land is new.
+function tile_edges(pane, at, is_new, out) {
+  const { x, y, px, py } = at;
+  const colour = out === 0 ? COLOUR_CREAM : pane.ink;
+  if (!is_new(x, y - 1)) for (let i = -out; i < SCALE + out; i++) pixel_put(pane, px + i, py - out, colour);
+  if (!is_new(x, y + 1)) for (let i = -out; i < SCALE + out; i++) pixel_put(pane, px + i, py + SCALE - 1 + out, colour);
+  if (!is_new(x - 1, y)) for (let j = -out; j < SCALE + out; j++) pixel_put(pane, px - out, py + j, colour);
+  if (!is_new(x + 1, y)) for (let j = -out; j < SCALE + out; j++) pixel_put(pane, px + SCALE - 1 + out, py + j, colour);
+}
+
+// The outline of the land seen since `before`: along the edge of each tile new now whose neighbour is not new, a 1 px cream line, and a
+// dark pixel outside it so it holds on bright grass. The dark pixels go first, so a corner where two lines meet keeps its cream.
+function outline_draw(pane, game, room) {
+  const is_new = (x, y) => (known_tile_seen(game, x, y) === 1 && seen_before(room.before, x, y) === 0 ? 1 : 0);
+  const left = room.col * MAPFILE_TILES_W;
+  const top = room.row * MAPFILE_TILES_H;
+  const at = { x: 0, y: 0, px: 0, py: 0 };
+  for (const out of [1, 0]) {
+    for (let ty = 0; ty < MAPPANE_ROWS * MAPFILE_TILES_H; ty++) {
+      for (let tx = 0; tx < MAPPANE_COLS * MAPFILE_TILES_W; tx++) {
+        at.x = left + tx;
+        at.y = top + ty;
+        if (is_new(at.x, at.y) === 0) continue;
+        at.px = tx * SCALE;
+        at.py = ty * SCALE;
+        tile_edges(pane, at, is_new, out);
+      }
+    }
+  }
+}
+
+// Draws the pane into pane.pixels. loaded: the page's files; game: the docked save's game. room: { col, row, cursor, from, before }: the
+// window's first place, the realm cell of the cursor (-1 for none), the place the way to the target starts at (the last start), and the
+// record of what was seen at the last dock (mappane_seen_take's), or null to draw no outline.
+export function mappane_draw(pane, loaded, game, room) {
+  pane.ask.cursor = room.cursor;
+  pane.ink = loaded.realm.col_ink;
+  way_take(pane, game, room.from);
+  land_draw(pane, loaded, game, room);
+  if (room.before !== null) outline_draw(pane, game, room);
+}
