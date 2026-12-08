@@ -1,5 +1,5 @@
 {
- "total": 2669781,
+ "total": 2669565,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -11,10 +11,10 @@
   "render/decals-small.mjs Uint8Array(FULL_MAX)": 131072,
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 52582,
+  "the game record, without its places": 52622,
   "a level x 3": 32499
  },
- "internal": 181365,
+ "internal": 181149,
  "raises": [
   {
    "before": 2496710,
@@ -499,6 +499,15 @@
    ],
    "why": "light pack holds three more 256-byte tables (dawn, morning, afternoon), the signed day-light grades: +768 bytes",
    "commit": "da6fb4a39"
+  },
+  {
+   "before": 2669781,
+   "after": 2669565,
+   "rows": [
+    "the game record, without its places: 52582 -> 52622"
+   ],
+   "why": "his own marks (map step 5)",
+   "commit": "b29ae651e"
   }
  ]
 }
