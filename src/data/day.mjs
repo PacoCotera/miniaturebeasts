@@ -61,13 +61,17 @@ export const DAYSTRIP_ENTRY_OVERLAY = 2;
 export const DAYSTRIP_ENTRY_STRIP = 4;     // strip i: picture at DAYSTRIP_ENTRY_STRIP + 2 * i, its colours after it
 
 // The faces' pack (baked/pack/faces.pack): for each part of day its 14 px picture, then its 28 px one (each followed by its colours), then
-// the Log's 48 px sketch of a met Loika.
+// the Log's 48 px sketch of a met Loika, then the watch view's cuts of her (FACE_CUTS of them, in the order of the poses of
+// data/watch.mjs, each a picture and its colours).
 export const FACE_ENTRY_DAY = 0;           // part p: 14 px at FACE_ENTRY_DAY + 4 * p, 28 px at + 4 * p + 2
 export const FACE_ENTRY_SKETCH = 24;
-export const FACE_ENTRIES = 26;
+export const FACE_ENTRY_CUT = 26;
+export const FACE_CUTS = 6;
+export const FACE_ENTRIES = FACE_ENTRY_CUT + 2 * FACE_CUTS;
 export const FACE_DAY_ONE = 14;
 export const FACE_DAY_TWO = 28;
 export const FACE_SKETCH = 48;
+export const FACE_CUT = 228;
 
 export const STRIP_GLASS_W = 64;
 export const STRIP_GLASS_H = 15;

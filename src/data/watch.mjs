@@ -2,9 +2,23 @@
 // pixels (the view starts at BAR_H).
 import { BAR_H, VIEW_H } from './walk.mjs';
 
-// Her picture: the pose of the beat she is on, at 228 px (the owner's size for a closer look). The art desk has signed no such cut yet,
-// so the slot is only drawn as a dashed frame; the card's picture of her face stands in the same place.
+// Her picture: the pose of the beat she is on, at 228 px (the owner's size for a closer look).
 export const WATCH_PIC = { x: 111, y: 118, w: 228, h: 228 };
+
+// The poses, in the order of the faces' pack from FACE_ENTRY_CUT (data/day.mjs).
+export const POSE_STAND = 0;
+export const POSE_FOLD = 1;
+export const POSE_CURL = 2;
+export const POSE_SIT = 3;
+export const POSE_ALERT = 4;
+export const POSE_SHAKE = 5;
+// The pose of each habit's tell and four beats (the design's table): row hab, column 0 the tell, then beats 1 to 4. HAB_NONE has none.
+export const WATCH_POSES = [
+  [POSE_STAND, POSE_STAND, POSE_STAND, POSE_STAND, POSE_STAND],
+  [POSE_STAND, POSE_STAND, POSE_FOLD, POSE_CURL, POSE_CURL],
+  [POSE_ALERT, POSE_ALERT, POSE_SIT, POSE_SIT, POSE_SIT],
+  [POSE_ALERT, POSE_SHAKE, POSE_SHAKE, POSE_STAND, POSE_STAND],
+];
 export const WATCH_CHIP_Y = BAR_H + 12;
 export const WATCH_CHIP_H = 26;
 export const WATCH_CHIP_PAD = 8;
