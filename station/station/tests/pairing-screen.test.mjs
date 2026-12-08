@@ -11,6 +11,7 @@ import { partnersOf } from "../src/views/pairing-props.mjs";
 import { pairIntent, openPair } from "../src/intents/pairing.mjs";
 import { rng } from "../../species/framework/draws.mjs";
 import { aimOf } from "../src/pairing-model.mjs";
+import { measureRole } from "../../ui/specs/measure.mjs";
 
 const here = import.meta.dirname, fdir = path.resolve(here, "../../species/frames/language"), specs = path.resolve(here, "../../ui/specs/station");
 setFrames(readdirSync(fdir).filter((f) => f.startsWith("species-")).map((f) => JSON.parse(readFileSync(path.join(fdir, f), "utf8"))));
@@ -28,7 +29,9 @@ function world(seed) {
   }
   throw new Error("no household");
 }
-const model = (st, ui) => ({ st, sv, settings, ui, now: 5_000_000 });
+const metrics = JSON.parse(readFileSync(path.resolve(here, "../../../tools/station-face/metrics.json"), "utf8"));
+const frameSpec = JSON.parse(readFileSync(path.join(specs, "frame.json"), "utf8"));
+const model = (st, ui) => ({ st, sv, settings, ui, now: 5_000_000, metrics, frameSpec });
 const fake = (st, ui) => { const said = []; const h = { st, sv, settings, ui, specs: { pods }, now: () => 5_000_000, say: (t) => said.push(t), goto: (s) => { ui.screen = s; }, save() {} }; return { h, said }; };
 
 test("the pair view: one stage picture and the words over it; the second pick shows chances, the kin line and Pair them", () => {
@@ -98,4 +101,14 @@ test("◀ ▶ pick the second mibi; ✓ Pair them makes a pod on the shelf and o
   const e0 = st.e; pairIntent(h, "rail.0", "confirm");
   assert.equal(st.tray.length, 1); assert.ok(st.e < e0); assert.equal(ui.pods.view, "nursery"); assert.equal(said.length, 0, "no plate over a page screen");
   openPair(h, a); pairIntent(h, "rail.0", "back"); assert.equal(ui.screen, "habitat"); assert.equal(ui.hab.id, a.id);
+});
+
+test("the bottom row: the kin and pod lines wrap 12 lp clear of the refusal, growing upward from the pod line", () => {
+  const { st, a, ps } = world(31), refused = "Pair them · Tita is resting · 20 min", Z = pods.regions.page.pair, line = Z.kinLine;
+  const ui = { view: "pair", pair: { aId: a.id, bId: ps[0], refused } };
+  const measure = (role) => measureRole(metrics, frameSpec, role), texts = podsBuild(model(st, ui), pods).page.scale.texts;
+  const slot = texts.find((t) => t.align === "r" && t.base === Z.ok.baseline), left = Z.ok.right - measure(Z.ok.role)(slot.text);
+  const rows = texts.filter((t) => t.x === line.x && t.role === line.role && t.base >= line.baseline - 3 * line.pitch);
+  assert.ok(rows.length >= 2 && rows.at(-1).base === line.baseline + line.pitch, "the pod line keeps its baseline, the rest grows above it");
+  for (const row of rows) assert.ok(line.x + measure(line.role)(row.text) <= left - line.gap, "clear of the refusal: " + row.text);
 });

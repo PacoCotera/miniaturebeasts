@@ -10,6 +10,7 @@ import { drawnLooks } from "../looks.mjs";
 import { CROPS } from "../trait-crops.mjs";
 import { readout } from "../pairing-model.mjs";
 import { fill } from "./words.mjs";
+import { measureRole, wrapLines } from "../../../ui/specs/measure.mjs";
 
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
 
@@ -24,6 +25,15 @@ const looksOf = (fr, mb) => drawnLooks(fr, { genome: mb.genome, read: fr.chapter
 export function standOf(sp, mb, fr) {
   const looks = looksOf(fr, mb), id = coatMaster(`mibi-adult-${sp}-96x88`, sp, coatOf(sp, looks));
   return placedAt(id, 96, 88) ? { id, disc: false, looks } : { id: faceOf(sp, mb, fr), disc: true, looks };
+}
+
+// The kin and pod lines of the bottom row, wrapped to end `gap` left of the action slot (its word, right-aligned,
+// and the ✓ after it); the block grows upward from the pod line's baseline.
+function kinLines(readout, zone, slot, model) {
+  const line = zone.kinLine, inRole = (role) => measureRole(model.metrics, model.frameSpec, role);
+  const slotLeft = slot ? zone.ok.right - inRole(zone.ok.role)(slot) : zone.ok.key[0];
+  const lines = [readout.kin, readout.pod].flatMap((tx) => wrapLines(inRole(line.role), tx, slotLeft - line.gap - line.x));
+  return lines.map((tx, at) => ({ tx, base: line.baseline + line.pitch - (lines.length - 1 - at) * line.pitch }));
 }
 
 export function pairView(view, m, spec, req) {
@@ -81,10 +91,14 @@ export function pairView(view, m, spec, req) {
   if (R.aim.length) { text(Sg.aimHead, A.head.x, A.head.baseline, A.head.role); R.aim.forEach((w, i) => text(w, A.lines.x, A.lines.top + i * A.lines.pitch, A.lines.role)); }
   else text(R.noAim, A.head.x, A.head.baseline, A.head.role);
   if (b && R.chances.length) { text(Sg.chanceHead, A.chanceX, A.head.baseline, A.head.role); [R.both, ...R.chances].forEach((w, i) => text(w, A.chanceX, A.lines.top + i * A.lines.pitch, A.lines.role)); }
-  if (b) { text(R.kin, Z.kinLine.x, Z.kinLine.baseline, Z.kinLine.role); text(R.pod, Z.kinLine.x, Z.kinLine.baseline + Z.kinLine.pitch, Z.kinLine.role); }
   const block = b ? S.pairBlock(st, sv, a, b, settings) : "", can = !!b && !block;
+  // item 6: a refused ✓ says why where its word was (the page screens have no foot line)
+  const plain = x.refused?.replace(/^Pair them · /, "").replace(/⚡ (\d+)/, (_, n) => fill(Sg.shortEnergy, { n }));
+  const refusal = plain && S.cap(plain.replace(/❀ (\d+)/, (_, n) => fill(Sg.shortEssence, { n })));
+  const slot = R.done || !can ? "" : refusal || Sg.pairThem;
+  if (b) kinLines(R, Z, slot, m).forEach(({ tx, base }) => text(tx, Z.kinLine.x, base, Z.kinLine.role));
   if (R.done) text(R.done, Z.done.x, Z.done.baseline, Z.done.role);
-  else if (can) text(x.refused ? S.cap(x.refused.replace(/^Pair them · /, "").replace(/⚡ (\d+)/, (_, n) => fill(Sg.shortEnergy, { n })).replace(/❀ (\d+)/, (_, n) => fill(Sg.shortEssence, { n }))) : Sg.pairThem, Z.ok.right, Z.ok.baseline, Z.ok.role, "r");   // item 6: a refused ✓ says why where its word was (the page screens have no foot line)
+  else if (slot) text(slot, Z.ok.right, Z.ok.baseline, Z.ok.role, "r");
   const pic = { size: [spec.regions.page.rect[2], spec.regions.page.rect[3]], stands, names, plates, bars, cards, ok: can ? Z.ok.key : null };
   const stage = req({ kind: "pairing", id: `pairing:${hash(JSON.stringify(pic))}`, ...pic });
   view.page = { name: "", origin: "", tag: "", stage, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
