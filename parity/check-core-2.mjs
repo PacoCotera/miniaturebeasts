@@ -21,7 +21,10 @@ for (const path of replays) {
     core_press(c, s, i, START_LAND, () => {
       if (g.spent === s.spent) tally.light += 1; else said('light spent', i, s.key, s.spent, g.spent);
       if (st.part === PARTS[s.part]) tally.part += 1; else said('part of day', i, s.key, s.part, st.part);
-      if (st.level === s.level) tally.level += 1; else said('light level', i, s.key, s.level, st.level);
+      // the one deliberate difference: the reference lights the first half of the dawn as dusk (level 6);
+      // the rewrite's dawn is a clear level with its own table
+      const level = s.part === 'dawn' && s.level === 6 ? 0 : s.level;
+      if (st.level === level) tally.level += 1; else said('light level', i, s.key, level, st.level);
       if (g.days === s.days) tally.days += 1; else said('days passed', i, s.key, s.days, g.days);
     });
     // the message box is compared where the rewrite says something the reference says too (a Call, a pick, a refused step); the reference's own other lines are its teaching and first-sight lines

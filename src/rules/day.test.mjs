@@ -50,10 +50,9 @@ test('how far the next change is: the night before it starts, the dawn after', (
   assert.equal(day_to_next(599), 1);
 });
 
-test('the clock gives night and dusk their levels, and the first half of the dawn dusk\'s', () => {
-  assert.equal(day_level(0), LEVEL_DUSK);
-  assert.equal(day_level(24), LEVEL_DUSK);
-  assert.equal(day_level(25), LEVEL_CLEAR);
+test('the clock gives night and dusk their levels, and the dawn is clear', () => {
+  assert.equal(day_level(0), LEVEL_CLEAR);
+  assert.equal(day_level(49), LEVEL_CLEAR);
   assert.equal(day_level(300), LEVEL_CLEAR);
   assert.equal(day_level(499), LEVEL_CLEAR);
   assert.equal(day_level(500), LEVEL_DUSK);
