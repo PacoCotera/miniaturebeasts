@@ -19,6 +19,9 @@ export const WATCH_POSES = [
   [POSE_ALERT, POSE_ALERT, POSE_SIT, POSE_SIT, POSE_SIT],
   [POSE_ALERT, POSE_SHAKE, POSE_SHAKE, POSE_STAND, POSE_STAND],
 ];
+// A pose's mask in the strip's cells: the 300 px cut taken WATCH_MASK_STEP px to a pixel, so its feet stand on row 48 for every pose.
+export const WATCH_MASK_STEP = 6;
+export const WATCH_MASK = 50;
 export const WATCH_CHIP_Y = BAR_H + 12;
 export const WATCH_CHIP_H = 26;
 export const WATCH_CHIP_PAD = 8;

@@ -88,7 +88,7 @@ export function face_images(module, loaded) {
   const make = (bgra, size) => platform_image(module, size, size, bgra);
   return {
     one: loaded.faces.one.map((face) => make(face, FACE_DAY_ONE)), two: loaded.faces.two.map((face) => make(face, FACE_DAY_TWO)),
-    sketch: make(loaded.faces.sketch, FACE_SKETCH), cut: loaded.faces.cut.map((cut) => make(cut, FACE_CUT)),
+    sketch: make(loaded.faces.sketch, FACE_SKETCH), cut: loaded.faces.cut.map((cut) => make(cut, FACE_CUT)), mask: loaded.faces.mask,
   };
 }
 

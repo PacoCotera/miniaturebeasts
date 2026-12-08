@@ -10,7 +10,7 @@ import { BEATS, GOT_COAT, GOT_FACE, NOTE_B_FIRST, NOTE_B_SIGHTING } from '../dat
 import { WORD_NAME, WORD_NOTE_RANGE, WORD_NOTE_GAVE, WORD_CARD_JOIN } from '../data/habit-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import {
-  WATCH_PIC, WATCH_POSES,
+  WATCH_PIC, WATCH_POSES, WATCH_MASK,
   WATCH_CHIP_Y, WATCH_CHIP_H, WATCH_CHIP_PAD, WATCH_CHIP_GAP, WATCH_STAY_Y, WATCH_STRIP, WATCH_STRIP_TEXT_Y, WATCH_CELL,
   NOTE_CARD, NOTE_HEAD_Y, NOTE_CHIP_Y, NOTE_CHIP_H, NOTE_PIC, NOTE_RULE_Y, NOTE_TEXT_Y, NOTE_LINE_H, NOTE_LINES_MAX, NOTE_TEXT_X,
   NOTE_TEXT_W, NOTE_LINES_PER_ROW, NOTE_FRAME, NOTE_SAMPLE, SAMPLE_NONE,
@@ -32,6 +32,7 @@ import { row_text } from './log.mjs';
 const INK = 1;
 const NIGHT = 2;
 const SLATE = 3;
+const BONE = 7;
 const STONE = 4;
 const PAPER = 9;
 const SAND = 10;
@@ -54,8 +55,8 @@ const ST_TO = 8;
 const ST_SAMPLE = 9;
 const st = [0, 0, -1, -1, 0, 0, 0, 0, 0, 0];
 
-// The screen's objects by the index each has: the first ones stand off the screen until it is up (watch_hide), then the cell of each
-// beat and the line of the card's entry; the top bar's record and the keys' line row are last.
+// The screen's objects by the index each has: the first ones stand off the screen until it is up (watch_hide), then the lines of the
+// card's entry; the top bar's record and the keys' line row are last.
 const L_LINE = 0;
 const L_CHIP_RANGE = 1;
 const L_CHIP_GIVES = 2;
@@ -66,16 +67,17 @@ const L_HEAD = 6;
 const L_NOTE_RANGE = 7;
 const L_NOTE_DATA = 8;
 const L_SAMPLE = 9;
-const L_CELL = 10;
-const L_NOTE_LINE = L_CELL + BEATS;
+const L_NOTE_LINE = 10;
 const L_PARKED = L_NOTE_LINE + NOTE_LINES_MAX;
 const L_TOP = L_PARKED;
 const L_ROW = L_PARKED + 1;
 const labels = [];
 const pics = [];   // the signed cut of each pose, in the pack's order
+let pose_masks = [];   // the mask of each pose, the strip's silhouettes
 
-// cuts: the signed poses as image handles (the faces' pack, main-load.mjs face_images).
-export function watch_build(hud, cuts) {
+// cuts: the signed poses as image handles and masks their masks (the faces' pack, main-load.mjs face_images).
+export function watch_build(hud, cuts, masks) {
+  pose_masks = masks;
   const root = screen_root();
   labels[L_TOP] = topbar_make(root, hud);
   labels[L_LINE] = bar_make(root, SCREEN_H, LINE_H);
@@ -85,7 +87,6 @@ export function watch_build(hud, cuts) {
   labels[L_STAY] = type_label_make(root, COL_AMBER, TYPE_NORMAL);
   labels[L_HABIT] = type_label_make(root, COL_BONE, TYPE_NORMAL);
   labels[L_BEAT] = type_label_make(root, COL_MIST, TYPE_NORMAL);
-  for (let i = 0; i < BEATS; i++) labels[L_CELL + i] = type_label_make(root, COL_MIST, TYPE_NORMAL);
   labels[L_HEAD] = type_label_make(root, COL_SOIL, TYPE_NORMAL);
   labels[L_NOTE_RANGE] = type_label_make(root, COL_BARK, TYPE_NORMAL);
   labels[L_NOTE_DATA] = type_label_make(root, COL_BARK, TYPE_NORMAL);
@@ -163,6 +164,15 @@ function chip(view, label, text, left) {
   return left + width + WATCH_CHIP_GAP;
 }
 
+// A pose's mask drawn as one flat colour in the middle of a cell, its feet on the same row in every cell.
+function mask_show(view, mask, box) {
+  const left = box.x + ((box.w - WATCH_MASK) >> 1);
+  const top = box.y + ((box.h - WATCH_MASK) >> 1);
+  for (let y = 0; y < WATCH_MASK; y++) {
+    for (let x = 0; x < WATCH_MASK; x++) if (mask[y * WATCH_MASK + x] === 1) fill(view, rect(left + x, top + y, 1, 1), BONE);
+  }
+}
+
 // The strip: a cell for each beat with the current one marked, the habit's name and "beat n of 4" (her tell before the first beat).
 function strip_show(view, read) {
   panel(view, rect(WATCH_STRIP.x, WATCH_STRIP.y, WATCH_STRIP.w, WATCH_STRIP.h), SLATE, STONE);
@@ -170,8 +180,7 @@ function strip_show(view, read) {
     const box = rect(WATCH_CELL.x + i * WATCH_CELL.step, WATCH_CELL.y, WATCH_CELL.w, WATCH_CELL.h);
     panel(view, box, NIGHT, -1);
     if (i === read.beat) brackets(view, rect(box.x - 4, box.y - 4, box.w + 8, box.h + 8), ORANGE);
-    lv.label_set_text(labels[L_CELL + i], String(i + 1));
-    lv.obj_set_pos(labels[L_CELL + i], box.x + ((box.w - 8) >> 1), box.y + ((box.h - 18) >> 1));
+    mask_show(view, pose_masks[WATCH_POSES[read.hab][i + 1]], box);
   }
   const said = read.beat < 0 ? WORD_WATCH_TELL : WORD_WATCH_BEAT[0] + (read.beat + 1) + WORD_WATCH_BEAT[1] + BEATS;
   put(labels[L_HABIT], WORD_NAME[read.hab], WATCH_STRIP.x + 12, WATCH_STRIP_TEXT_Y);
