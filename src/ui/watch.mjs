@@ -10,7 +10,8 @@ import { BEATS, GOT_COAT, GOT_FACE, NOTE_B_FIRST, NOTE_B_SIGHTING } from '../dat
 import { WORD_NAME, WORD_NOTE_RANGE, WORD_NOTE_GAVE, WORD_CARD_JOIN } from '../data/habit-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import {
-  WATCH_PIC, WATCH_CHIP_Y, WATCH_CHIP_H, WATCH_CHIP_PAD, WATCH_CHIP_GAP, WATCH_STAY_Y, WATCH_STRIP, WATCH_STRIP_TEXT_Y, WATCH_CELL,
+  WATCH_PIC, WATCH_POSES,
+  WATCH_CHIP_Y, WATCH_CHIP_H, WATCH_CHIP_PAD, WATCH_CHIP_GAP, WATCH_STAY_Y, WATCH_STRIP, WATCH_STRIP_TEXT_Y, WATCH_CELL,
   NOTE_CARD, NOTE_HEAD_Y, NOTE_CHIP_Y, NOTE_CHIP_H, NOTE_PIC, NOTE_RULE_Y, NOTE_TEXT_Y, NOTE_LINE_H, NOTE_LINES_MAX, NOTE_TEXT_X,
   NOTE_TEXT_W, NOTE_LINES_PER_ROW, NOTE_FRAME, NOTE_SAMPLE, SAMPLE_NONE,
 } from '../data/watch.mjs';
@@ -21,7 +22,7 @@ import {
 import { fill, panel, dashed, brackets } from '../render/cargo.mjs';
 import { rect } from '../render/blit.mjs';
 import { screen_hide_band, screen_hide_message, screen_root } from './screen.mjs';
-import { bar_make, type_label_make, TYPE_NORMAL, COL_BONE, COL_MIST, COL_AMBER, COL_SOIL, COL_BARK } from './parts.mjs';
+import { bar_make, image_make, type_label_make, TYPE_NORMAL, COL_BONE, COL_MIST, COL_AMBER, COL_SOIL, COL_BARK } from './parts.mjs';
 import { topbar_make, topbar_put, topbar_title } from './topbar.mjs';
 import { line_make, line_show } from './line.mjs';
 import { type_clean, type_w, type_wrap } from './type.mjs';
@@ -71,8 +72,10 @@ const L_PARKED = L_NOTE_LINE + NOTE_LINES_MAX;
 const L_TOP = L_PARKED;
 const L_ROW = L_PARKED + 1;
 const labels = [];
+const pics = [];   // the signed cut of each pose, in the pack's order
 
-export function watch_build(hud) {
+// cuts: the signed poses as image handles (the faces' pack, main-load.mjs face_images).
+export function watch_build(hud, cuts) {
   const root = screen_root();
   labels[L_TOP] = topbar_make(root, hud);
   labels[L_LINE] = bar_make(root, SCREEN_H, LINE_H);
@@ -88,6 +91,7 @@ export function watch_build(hud) {
   labels[L_NOTE_DATA] = type_label_make(root, COL_BARK, TYPE_NORMAL);
   labels[L_SAMPLE] = type_label_make(root, COL_BARK, TYPE_NORMAL);
   for (let i = 0; i < NOTE_LINES_MAX; i++) labels[L_NOTE_LINE + i] = type_label_make(root, COL_SOIL, TYPE_NORMAL);
+  for (let pose = 0; pose < cuts.length; pose++) pics[pose] = image_make(root, cuts[pose], 0, SCREEN_H);
   watch_hide();
 }
 
@@ -140,6 +144,7 @@ export function watch_card_close() {
 // Every object of the screen below the screen's edge.
 export function watch_hide() {
   for (let i = 0; i < L_PARKED; i++) lv.obj_set_pos(labels[i], 0, SCREEN_H);
+  for (let pose = 0; pose < pics.length; pose++) lv.obj_set_pos(pics[pose], 0, SCREEN_H);
   topbar_put(labels[L_TOP], SCREEN_H);
 }
 
@@ -173,10 +178,16 @@ function strip_show(view, read) {
   put_right(labels[L_BEAT], said, WATCH_STRIP.x + WATCH_STRIP.w - 12, WATCH_STRIP_TEXT_Y);
 }
 
-// The view: her picture's slot, the chips, the strip, the keys' line, on the place's ground (main.mjs draws it first).
+// Her picture: the signed cut of the pose she is in (read.beat is below 0 for the whole tell).
+function pic_show(read) {
+  const pose = WATCH_POSES[read.hab][Math.max(read.beat + 1, 0)];
+  lv.obj_set_pos(pics[pose], WATCH_PIC.x, WATCH_PIC.y);
+}
+
+// The view: her picture, the chips, the strip, the keys' line, on the place's ground (main.mjs draws it first).
 // read: the reading of her (rules/watch.mjs).
 function view_show(view, game, read) {
-  dashed(view, rect(WATCH_PIC.x, WATCH_PIC.y, WATCH_PIC.w, WATCH_PIC.h), STONE);
+  pic_show(read);
   topbar_title(labels[L_TOP], WORD_WATCH_TITLE + loika_name(game.night.name_no, read.id), [], game.days + 1);
   const tiles = read.tiles + WORD_WATCH_TILES[read.tiles === 1 ? 0 : 1];
   const next = chip(view, labels[L_CHIP_RANGE], WORD_NOTE_RANGE[read.range] + WORD_CARD_JOIN + tiles, 12);
