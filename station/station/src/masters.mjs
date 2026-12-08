@@ -120,7 +120,7 @@ export function createMasterLoader({ fetch: fx = (...a) => fetch(...a), decode =
     },
     // the other rooms, in the background, the room after the shown one first (the page calls it once the first screen is up, so the boot set is the only thing fetched before it)
     background() {
-      if (groups) { warm = [...new Set([...Object.values(groups).flat(), ...roomItems(shownName).map((it) => it.id)])].map((id) => byId.get(id)).filter(Boolean); warmNext(); return; }   // on demand: only the cache is warmed: the screens' groups, then the shown room's other lights (the other rooms are fetched when shown: one light, about a megabyte)
+      if (groups) { warm = [...new Set([...Object.values(groups).flat(), ...roomItems(shownName).map((it) => it.id)])].map((id) => byId.get(id)).filter(Boolean); warmNext(); enqueue(["library", "library.species", "library.family"].flatMap((name) => groups[name] ?? []).map((id) => byId.get(id)).filter((it) => it && !it.room)); return; }   // the Library's pictures are placed too, behind anything a screen asks for: Enter on a kind card finds its board in   // on demand: only the cache is warmed: the screens' groups, then the shown room's other lights (the other rooms are fetched when shown: one light, about a megabyte)
       enqueue(later.flatMap(roomItems));
       for (const n of later) roomPromise(n).catch((e) => { if (isNet(e)) { console.warn(`room ${n}: a picture did not arrive (${e.message}); it is fetched again when the room is shown`); return; } console.error(e); if (typeof reportError === "function") reportError(e); });   // a refused picture is loud (the console and the page's error event); a fetch that never answered is not
     },
