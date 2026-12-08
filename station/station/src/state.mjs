@@ -1205,17 +1205,14 @@ export const isCarried = (st, sv, m) => !!m && carriedIds(st, sv).includes(m.id)
 export const directKinOf = (st, a, b) => directKin(a, b, genomeLookup(st));
 export const FAMILY = "family \u00b7 find another out exploring";   // the one refusal line, wherever a family pair is refused (vivarium.json strings.why.partnerFamily says the same; a test holds them equal)
 // Refused before cost, on the pick itself, reasons that never change first: the same individual, another species, gone to the wild, family, then not adult, tucked away, carried (R4b, the owner: no breeding while a mibi is carried, docked or away). The pod goes to the nursery's shelf, so room in the Vivarium and a busy incubator never hold a pairing back.
+const pairWho = (a, b) => (!a || !b ? "pick two" : a === b || a.id === b.id ? "one mibi is not a pair" : "");
+const pairKind = (a, b) => (speciesOf(a) !== speciesOf(b) ? "another species" : a.genome && b.genome && versionRefusal(frameFor(a), a.genome, b.genome) ? "too different" : "");   // a version-4 and a version-5 Loika carry different loci: never crossed, never a crash
+const pairHistory = (st, a, b) => (a.released || b.released ? "gone to the wild" : directKinOf(st, a, b) ? FAMILY : "");
+const pairStage = (st, a, b, settings) => (!isAdult(st, a, settings) || !isAdult(st, b, settings) ? "not adult" : "");
+const pairTucked = (st, a, b) => (inStore(a) || inStore(b) || comingOut(st, a) || comingOut(st, b) ? "tucked away" : "");   // it cannot cross until it is back (the put-away rules)
+const pairCarried = (st, sv, a, b) => (isCarried(st, sv, a) || isCarried(st, sv, b) ? "away" : "");
 export function pairBlock(st, sv, a, b, settings = DEFAULT_SETTINGS) {
-  if (!a || !b) return "pick two";
-  if (a === b || a.id === b.id) return "one mibi is not a pair";
-  if (speciesOf(a) !== speciesOf(b)) return "another species";
-  if (a.genome && b.genome && versionRefusal(frameFor(a), a.genome, b.genome)) return "too different";   // a version-4 and a version-5 Loika carry different loci: never crossed, never a crash
-  if (a.released || b.released) return "gone to the wild";
-  if (directKinOf(st, a, b)) return FAMILY;
-  if (!isAdult(st, a, settings) || !isAdult(st, b, settings)) return "not adult";
-  if (inStore(a) || inStore(b) || comingOut(st, a) || comingOut(st, b)) return "tucked away";   // it cannot cross until it is back (the put-away rules)
-  if (isCarried(st, sv, a) || isCarried(st, sv, b)) return "away";
-  return "";
+  return pairWho(a, b) || pairKind(a, b) || pairHistory(st, a, b) || pairStage(st, a, b, settings) || pairTucked(st, a, b) || pairCarried(st, sv, a, b);
 }
 // The rest between pairings on the real clock (gdd 7.5): { recent, lengths, minutes, until } for one mibi, and the minutes left. Pair them refuses a pair where either one rests (restingLine).
 export const restOf = (st, m, other = null, now = Date.now()) => restOfPairings({ pairedAt: m?.pairedAt || [], podMinutes: budMinutes(st, 0), kin: !!(other && pedigreeKinship(m, other, genomeLookup(st)) > 0), now });
