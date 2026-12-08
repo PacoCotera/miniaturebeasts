@@ -8,7 +8,7 @@ import { GAIT_CREEP } from './data/ease.mjs';
 import { game_here, game_set_gait, game_msg_clear } from './state/game.mjs';
 import { expedition_press } from './rules/expedition.mjs';
 import { dock_refuses } from './rules/dock.mjs';
-import { watch_who, watch_slot, watch_step, watch_read, WATCH_NONE } from './rules/watch.mjs';
+import { watch_who, watch_slot, watch_step, watch_read, watch_sample, WATCH_NONE } from './rules/watch.mjs';
 import {
   watch_open, watch_close, watch_id, watch_cell, watch_face, watch_card_open, watch_card_close,
 } from './ui/watch.mjs';
@@ -35,7 +35,7 @@ function watch_note(game, held, slot) {
   if (game.book.count === rows) return;
   const parts = game.msg_kind === MSG_HAB_NOTE ? game.msg_b : 0;
   if (game.msg_kind === MSG_HAB_NOTE) game_msg_clear(game);
-  watch_card_open(game, who, rows, parts);
+  watch_card_open(game, who, rows, parts, watch_sample(who.hab, who.range, parts));
 }
 
 // The note card: ✓ Keep goes back to the field, ← back to the watch view while she still plays.

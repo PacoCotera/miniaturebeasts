@@ -11,5 +11,6 @@ export const WORD_WATCH_LEAVE = 'leave';
 export const WORD_WATCH_MOVES = ['▲▼ nearer · farther', '▲▼'];
 export const WORD_FIELD_TITLE = 'Field note';
 export const WORD_FIELD_DATA = '+1 Data';
+export const WORD_FIELD_SAMPLE = ['', 'sample taken', 'come within 2 tiles to take one'];
 export const WORD_FIELD_KEEP = 'Keep';
 export const WORD_FIELD_WATCH = 'watch';

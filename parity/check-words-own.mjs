@@ -31,6 +31,6 @@ check.wanted('map: the rewrite\'s own words', own_map, '8e8be16b852b19a9','the e
 
 check.wanted('boot: the screens outside the game', BOOT, 'b55af052ab47149b','the rewrite\'s own notice, kept-save and load-failed screens');
 check.wanted('save: what a save the page cannot play says', SAVE, 'f1d0fb4cc69823bb','the converter\'s messages, only in the rewrite');
-check.wanted('watch: the watch view and the field note card', WATCH, '23fd5508ccb5ba37', 'the words of the watch screen, new in the rewrite; stand-ins for the editor');
+check.wanted('watch: the watch view and the field note card', WATCH, 'd48d5b9b3ad4fc9e', 'the words of the watch screen, new in the rewrite; stand-ins for the editor');
 
 check.finish('the words the rewrite writes itself stand as pinned, the shared ones are the reference\'s');

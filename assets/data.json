@@ -231,7 +231,7 @@
   {
    "name": "words/watch-words",
    "file": "src/data/watch-words.mjs",
-   "sha256": "67195d69e0bf2ca18715ac64a1519dbf558cc47561f3765a9af338dfe8cf5f4c",
+   "sha256": "0393bedb5c8d88720e6f5bce091ea1e73f2f2a444df784edb920b475cc845387",
    "origin": "ours",
    "given_by": "stand-in words of the watch view and the field note card (pictures 04 and 05), written with the screen; the editor's to replace",
    "made": "typed",

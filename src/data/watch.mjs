@@ -15,6 +15,11 @@ export const WATCH_STRIP = { x: 8, y: BAR_H + VIEW_H - 124, w: 434, h: 116 };
 export const WATCH_STRIP_TEXT_Y = WATCH_STRIP.y + 10;
 export const WATCH_CELL = { x: 20, y: WATCH_STRIP.y + 44, w: 96, h: 56, step: 104 };
 
+// What the field note card says of the habit's sample: nothing, that the note took it, or that it is still to take from near.
+export const SAMPLE_NONE = 0;
+export const SAMPLE_TAKEN = 1;
+export const SAMPLE_COME = 2;
+
 // The field note card: a paper card over the whole view, her picture's slot in the middle and the entry as the Log has it below.
 export const NOTE_CARD = { x: 10, y: BAR_H + 10, w: 430, h: VIEW_H - 20 };
 export const NOTE_HEAD_Y = NOTE_CARD.y + 12;

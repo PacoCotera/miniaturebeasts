@@ -16,7 +16,7 @@ import {
 } from '../data/watch.mjs';
 import {
   WORD_WATCH_TITLE, WORD_WATCH_TILES, WORD_WATCH_SHAPE, WORD_WATCH_STAY, WORD_WATCH_TELL, WORD_WATCH_BEAT, WORD_WATCH_NOTE,
-  WORD_WATCH_LEAVE, WORD_WATCH_MOVES, WORD_FIELD_TITLE, WORD_FIELD_DATA, WORD_FIELD_KEEP, WORD_FIELD_WATCH,
+  WORD_WATCH_LEAVE, WORD_WATCH_MOVES, WORD_FIELD_TITLE, WORD_FIELD_DATA, WORD_FIELD_KEEP, WORD_FIELD_WATCH, WORD_FIELD_SAMPLE,
 } from '../data/watch-words.mjs';
 import { fill, panel, dashed, brackets } from '../render/cargo.mjs';
 import { rect } from '../render/blit.mjs';
@@ -39,7 +39,8 @@ const ORANGE = 39;
 
 // The screen's state, by the index each part has: ST_OPEN the screen is up; ST_CARD the note card is up over the view; ST_ID, ST_CELL whom
 // it is about and the place she plays in. The card's own: ST_HAB the habit she did, ST_RANGE the range of the note, ST_DATA it paid a Data,
-// and the Log rows it wrote, ST_FROM to ST_TO (exclusive). Kept as a static array, as the C port will.
+// ST_SAMPLE what it says of the sample (data/watch.mjs SAMPLE_*), and the Log rows it wrote, ST_FROM to ST_TO (exclusive). Kept as a
+// static array, as the C port will.
 const ST_OPEN = 0;
 const ST_CARD = 1;
 const ST_ID = 2;
@@ -49,7 +50,8 @@ const ST_RANGE = 5;
 const ST_DATA = 6;
 const ST_FROM = 7;
 const ST_TO = 8;
-const st = [0, 0, -1, -1, 0, 0, 0, 0, 0];
+const ST_SAMPLE = 9;
+const st = [0, 0, -1, -1, 0, 0, 0, 0, 0, 0];
 
 // The screen's objects by the index each has: the first ones stand off the screen until it is up (watch_hide), then the cell of each
 // beat and the line of the card's entry; the top bar's record and the keys' line row are last.
@@ -62,7 +64,8 @@ const L_BEAT = 5;
 const L_HEAD = 6;
 const L_NOTE_RANGE = 7;
 const L_NOTE_DATA = 8;
-const L_CELL = 9;
+const L_SAMPLE = 9;
+const L_CELL = 10;
 const L_NOTE_LINE = L_CELL + BEATS;
 const L_PARKED = L_NOTE_LINE + NOTE_LINES_MAX;
 const L_TOP = L_PARKED;
@@ -83,6 +86,7 @@ export function watch_build(hud) {
   labels[L_HEAD] = type_label_make(root, COL_SOIL, TYPE_BIG);
   labels[L_NOTE_RANGE] = type_label_make(root, COL_BARK, TYPE_NORMAL);
   labels[L_NOTE_DATA] = type_label_make(root, COL_BARK, TYPE_NORMAL);
+  labels[L_SAMPLE] = type_label_make(root, COL_BARK, TYPE_NORMAL);
   for (let i = 0; i < NOTE_LINES_MAX; i++) labels[L_NOTE_LINE + i] = type_label_make(root, COL_SOIL, TYPE_NORMAL);
   watch_hide();
 }
@@ -118,11 +122,13 @@ export function watch_close() {
 
 // The note card opens over the view on the Log rows from `from` to the end, the note's. who: the reading of her when she was noted;
 // parts: the note's line as the message kept it (0 when it is gone).
-export function watch_card_open(game, who, from, parts) {
+// sample: what the card says of the sample (data/watch.mjs SAMPLE_*), read from the note's own record.
+export function watch_card_open(game, who, from, parts, sample) {
   st[ST_CARD] = 1;
   st[ST_HAB] = who.hab;
   st[ST_RANGE] = who.range;
   st[ST_DATA] = ((parts >> NOTE_B_FIRST) & 1) | ((parts >> NOTE_B_SIGHTING) & 1);
+  st[ST_SAMPLE] = sample;
   st[ST_FROM] = from;
   st[ST_TO] = game.book.count;
 }
@@ -211,6 +217,7 @@ function card_show(view, game) {
   }
   const lines = entry_lines(game);
   for (let i = 0; i < lines.length; i++) put(labels[L_NOTE_LINE + i], lines[i], NOTE_TEXT_X, NOTE_TEXT_Y + i * NOTE_LINE_H);
+  put(labels[L_SAMPLE], WORD_FIELD_SAMPLE[st[ST_SAMPLE]], NOTE_TEXT_X, NOTE_TEXT_Y + lines.length * NOTE_LINE_H);
   line_show(labels[L_ROW], { ok: WORD_FIELD_KEEP, back: WORD_FIELD_WATCH, forms: [] });
 }
 
