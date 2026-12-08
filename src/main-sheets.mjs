@@ -53,7 +53,7 @@ function sheet_show(view, game, scene) {
 // Builds the objects of the Riding page and the watch screen, which stand off the screen until they are up.
 export function sheets_build(hud, faces) {
   riding_build(hud, faces);
-  watch_build(hud, faces.cut);
+  watch_build(hud, faces.cut, faces.mask);
 }
 
 // The ended expedition's report, with the menu over it where the menu is open.

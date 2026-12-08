@@ -4,14 +4,36 @@
 // from the caller. A bad file comes back as a code (store/pack.mjs), not a throw.
 import { DAY_PART_N, FACE_ENTRY_DAY, FACE_ENTRY_SKETCH, FACE_ENTRY_CUT, FACE_CUTS, FACE_ENTRIES, FACE_DAY_ONE, FACE_DAY_TWO,
   FACE_SKETCH, FACE_CUT } from '../data/day.mjs';
+import { WATCH_MASK, WATCH_MASK_STEP } from '../data/watch.mjs';
 import { PACK_FACES } from '../data/pack-file.mjs';
 import { pack_new, pack_open_n, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
 import { piece_bgra } from './piece.mjs';
 
-// bytes: the file. Returns { err, one, two, sketch }: one[part] and two[part] are the part-of-day pictures (DAY_PART_N of
-// them) as bytes, sketch the Loika's and cut[pose] the watch view's picture of each pose.
+// How many pixels of the WATCH_MASK_STEP square at mask pixel (mx, my) the cut draws (alpha over half).
+function drawn_in(bgra, mx, my) {
+  let drawn = 0;
+  for (let y = 0; y < WATCH_MASK_STEP; y++) {
+    for (let x = 0; x < WATCH_MASK_STEP; x++) {
+      if (bgra[((my * WATCH_MASK_STEP + y) * FACE_CUT + mx * WATCH_MASK_STEP + x) * 4 + 3] > 127) drawn++;
+    }
+  }
+  return drawn;
+}
+
+// A pose's mask for the watch strip: WATCH_MASK x WATCH_MASK, a 1 where at least half of the WATCH_MASK_STEP square of the cut's alpha is
+// drawn. The cut's feet stand on one row, so the masks' feet do too.
+function mask_of(bgra) {
+  const mask = new Uint8Array(WATCH_MASK * WATCH_MASK);
+  for (let k = 0; k < mask.length; k++) {
+    if (drawn_in(bgra, k % WATCH_MASK, (k / WATCH_MASK) | 0) >= (WATCH_MASK_STEP * WATCH_MASK_STEP) >> 1) mask[k] = 1;
+  }
+  return mask;
+}
+
+// bytes: the file. Returns { err, one, two, sketch, cut, mask }: one[part] and two[part] are the part-of-day pictures (DAY_PART_N of
+// them) as bytes, sketch the Loika's, cut[pose] the watch view's picture of each pose and mask[pose] its mask for the strip.
 export function faceart_load(bytes) {
-  const out = { err: PACK_OK, one: [], two: [], sketch: null, cut: [] };
+  const out = { err: PACK_OK, one: [], two: [], sketch: null, cut: [], mask: [] };
   const pack = pack_new();
   out.err = pack_open_n(bytes, PACK_FACES, FACE_ENTRIES, pack);
   if (out.err !== PACK_OK) return out;
@@ -32,5 +54,6 @@ export function faceart_load(bytes) {
   }
   out.sketch = sketch.bgra;
   out.cut = cuts.map((cut) => cut.bgra);
+  out.mask = out.cut.map(mask_of);
   return out;
 }
