@@ -37,8 +37,11 @@ function plank(out, x, y, w, rows = 12) { const px = pixels("cabinet-strip-672x2
 // the blue key's colours: the room key's own (keys.css .room.research: river to sea, a deep rim)
 const RIVER = [0x30 / 255, 0x84 / 255, 0xd8 / 255], SEA = [0x1e / 255, 0x51 / 255, 0x96 / 255], DEEP = [0x14 / 255, 0x26 / 255, 0x50 / 255];
 export function keys(out, K) {
-  if (K.blue) { const [x, y, w, h] = K.blue, rad = h * 0.26, mark = pixels(h >= 30 ? "shell-key-pods-24" : "shell-key-pods-16"), m = h >= 30 ? 24 : 16;   // the shipped key mark, as the key tray draws it
-    paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => { const sd = rrectSd(px, py, x, y, w, h, rad), a = clamp01(0.5 - sd); if (a <= 0) return null; const t = clamp01(((px - x) + (py - y)) / (w + h)); return sd > -1.5 ? [DEEP, a] : [RIVER.map((v, i) => v + (SEA[i] - v) * t), a]; });
+  if (K.blue) {   // the shipped key mark, as the key tray draws it
+    const [x, y, w, h] = K.blue, rad = h * 0.26, m = h >= 30 ? 24 : 16, mark = pixels(`shell-key-pods-${m}`);
+    paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => {
+      const sd = rrectSd(px, py, x, y, w, h, rad), a = clamp01(0.5 - sd), t = clamp01((px - x + py - y) / (w + h));
+      return a <= 0 ? null : sd > -1.5 ? [DEEP, a] : [RIVER.map((v, k) => v + (SEA[k] - v) * t), a]; });
     if (mark) sprite(out, mark, m, m, Math.round(x + (w - m) / 2), Math.round(y + (h - m) / 2), m); }
   if (K.pad) { const [x, y, w, h] = K.pad, rad = h * 0.27;
     paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => { const sd = rrectSd(px, py, x, y, w, h, rad), a = clamp01(0.5 - sd); return a <= 0 ? null : sd > -1.5 ? [[1, 1, 1], 0.3 * a] : [[43 / 255, 49 / 255, 64 / 255], a]; });

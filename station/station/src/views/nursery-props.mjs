@@ -77,12 +77,11 @@ export function nurseryView(view, m, spec, req) {
     if (g.tag) text(Sg.newToYou, g.tag[0], y + Sh.tag.baseline + Sh.tag.dy, Sh.tag.role, "c", g.tag[2]);
     return g;
   });
-  // the order, on the shelf head's right: the pad's chip and the word (with more than one row, the ring on the shelf)
-  const O = Sh.head.order, ordered = ring.z === "shelf" && rows.length > 1;
-  const word = order === "parents" ? Sg.orderParents : Sg.orderNewest, pad = ordered ? [Sh.head.right - Math.round(word.length * Z.chars.R15) - O.gap - O.chip, Sh.head.baseline + O.dy, O.chip, O.chip] : null;
+  const O = Sh.head.order, ordered = ring.z === "shelf" && rows.length > 1;   // the order: the pad's chip and its word, on the head's right
+  const word = order === "parents" ? Sg.orderParents : Sg.orderNewest, wx = Sh.head.right - Math.round(word.length * Z.chars.R15);
+  const pad = ordered ? [wx - O.gap - O.chip, Sh.head.baseline + O.dy, O.chip, O.chip] : null;
   if (ordered) text(word, Sh.head.right, Sh.head.baseline, Sh.head.orderRole, "r");
-  // the foot: the blue key and what it opens (whenever the shelf has a row), and ✓'s word
-  const ok = okOf(st, ring, caps), F = Z.foot;
+  const ok = okOf(st, ring, caps), F = Z.foot;   // the foot: the blue key and what it opens (whenever the shelf has a row), and ✓'s word
   if (rows.length) text(Sg.holds.title, F.blue.x, F.blue.baseline, F.blue.role, "l");
   if (ok) text(ok === "hatch" ? Sg.hatch : Sg.lookCloser, F.ok.right, F.ok.baseline, F.ok.role, "r");
   const pic = { size: [spec.regions.page.rect[2], spec.regions.page.rect[3]], shelfTop: Sh.top - 14, head: { pill }, caps: capPics, rows: rowPics, keys: { blue: rows.length ? F.keys.blue : null, pad, ok: ok ? F.keys.ok : null }, ringBorder: C.ring.border };
