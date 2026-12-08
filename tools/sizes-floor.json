@@ -149,26 +149,26 @@
   }
  },
  "station": {
-  "long_lines": 10534,
-  "params_over_5": 193,
+  "long_lines": 10404,
+  "params_over_5": 192,
   "comment_stale_names": 6,
   "comment_wrap_stumps": 24,
   "history_not_yet": 2,
-  "history_step_tags": 86,
+  "history_step_tags": 85,
   "history_job_names": 0,
   "history_kept_for": 2,
   "history_later_step": 1,
   "one_letter_names": {
-   "station": 13827
+   "station": 13675
   },
   "one_letter_fields": {
-   "station": 1929
+   "station": 1884
   },
   "one_letter_exports": {
    "station": 9
   },
   "complexity": {
-   "count": 628,
+   "count": 622,
    "offenders": [
     "core/lint.mjs blank",
     "core/lint.mjs check",
@@ -571,7 +571,6 @@
     "station/src/host.mjs screenProps",
     "station/src/intents/bench.mjs intent",
     "station/src/intents/cargo.mjs intent",
-    "station/src/intents/cross.mjs intent",
     "station/src/intents/frame.mjs call",
     "station/src/intents/frame.mjs dock",
     "station/src/intents/frame.mjs idleTick",
@@ -611,7 +610,6 @@
     "station/src/layered-stand.mjs variantPixels",
     "station/src/library.mjs seenNote",
     "station/src/library.mjs wishCarriers",
-    "station/src/library.mjs wishForecast",
     "station/src/library.mjs wishMarks",
     "station/src/light-curve.mjs lightOf",
     "station/src/lineage-pictures.mjs bodyColour",
@@ -677,17 +675,14 @@
     "station/src/state.mjs benchWatch",
     "station/src/state.mjs carryOp",
     "station/src/state.mjs claimExisting",
-    "station/src/state.mjs crossBlock",
     "station/src/state.mjs dockKey",
     "station/src/state.mjs followName",
-    "station/src/state.mjs forecastOf",
     "station/src/state.mjs goalKey",
     "station/src/state.mjs growPod",
     "station/src/state.mjs hatchBud",
     "station/src/state.mjs identify",
     "station/src/state.mjs identifyCost",
     "station/src/state.mjs installBud",
-    "station/src/state.mjs kinshipOf",
     "station/src/state.mjs landAllOf",
     "station/src/state.mjs mergeCare",
     "station/src/state.mjs nameProblem",
@@ -713,7 +708,6 @@
     "station/src/unknown.mjs treat",
     "station/src/views/bench-props.mjs benchBuild",
     "station/src/views/cargo-props.mjs cargoBuild",
-    "station/src/views/cross-props.mjs crossBuild",
     "station/src/views/goal-words.mjs companionWords",
     "station/src/views/goal-words.mjs goalWords",
     "station/src/views/habitat-props.mjs habitatBuild",
@@ -801,7 +795,7 @@
    ]
   },
   "long_functions": {
-   "count": 59,
+   "count": 58,
    "offenders": [
     "exploration/src/gen7/adapt7.mjs adaptCell",
     "exploration/src/gen7/decor.mjs createDecor",
@@ -848,7 +842,6 @@
     "station/src/sleep.mjs makeSleep",
     "station/src/specimen.mjs drawForm",
     "station/src/state.mjs goalKey",
-    "station/src/views/cross-props.mjs crossBuild",
     "station/src/views/habitat-props.mjs habitatBuild",
     "station/src/views/incubator-props.mjs incubatorBuild",
     "station/src/views/page-props.mjs scaleScreen",
