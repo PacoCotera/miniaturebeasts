@@ -173,8 +173,7 @@ function mask_show(view, mask, box, colour) {
   }
 }
 
-// The strip: a cell for each beat, only the current one bone and cornered, the others dim (all dim in her tell), the habit's name
-// and "beat n of 4".
+// The strip: a cell for each beat, only the current one bone and cornered, the others dim (all dim in her tell), and the habit's words.
 function strip_show(view, read) {
   panel(view, rect(WATCH_STRIP.x, WATCH_STRIP.y, WATCH_STRIP.w, WATCH_STRIP.h), SLATE, STONE);
   for (let i = 0; i < BEATS; i++) {
