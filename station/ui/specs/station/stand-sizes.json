@@ -41,33 +41,33 @@
     304
    ]
   },
-  "vivariumSpot58": {
-   "factor": [
-    58,
-    304
-   ]
-  },
-  "vivariumSpot60": {
-   "factor": [
-    60,
-    304
-   ]
-  },
-  "vivariumSpot69": {
-   "factor": [
-    69,
-    304
-   ]
-  },
-  "vivariumSpot77": {
-   "factor": [
-    77,
-    304
-   ]
-  },
   "vivariumSpot86": {
    "factor": [
     86,
+    304
+   ]
+  },
+  "vivariumSpot91": {
+   "factor": [
+    91,
+    304
+   ]
+  },
+  "vivariumSpot101": {
+   "factor": [
+    101,
+    304
+   ]
+  },
+  "vivariumSpot106": {
+   "factor": [
+    106,
+    304
+   ]
+  },
+  "vivariumSpot115": {
+   "factor": [
+    115,
     304
    ]
   },
@@ -102,6 +102,11 @@
   "100x103",
   "64x66",
   "120x124",
-  "36x37"
+  "36x37",
+  "86x89",
+  "91x94",
+  "101x104",
+  "106x109",
+  "115x119"
  ]
 }

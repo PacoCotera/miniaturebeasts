@@ -38,6 +38,21 @@ static void place_box(int slot, const char *picture, int r[4]) {
   int fx = v_sk(P, v_fmt("%s.%d.foot", base, slot), 0), fy = v_sk(P, v_fmt("%s.%d.foot", base, slot), 1);
   r[0] = room[0] + 1 + fx - from[0] - sz[0] / 2; r[1] = room[1] + 1 + fy - from[1] - sz[1]; r[2] = sz[0]; r[3] = sz[1];
 }
+/* the foot's y of place `slot` in the room's painting (the order the places are drawn in); a room without spots keeps the row, all one y */
+static int foot_y(int slot) {
+  char base[96]; snprintf(base, sizeof base, "regions.room.spots.%s", v_pstr("overlay.regions.room.id"));
+  return slot >= 0 && slot < spec_len(P, base) ? v_sk(P, v_fmt("%s.%d.foot", base, slot), 1) : 0;
+}
+/* the soft contact shadow under a mibi of a room with spots: an ellipse in the room's dark at a low opacity,
+   the feet's width, centred on the foot, drawn before the mibi */
+static void contact_shadow(const char *id, int slot, const int box[4], const char *picture) {
+  char base[96]; snprintf(base, sizeof base, "regions.room.spots.%s", v_pstr("overlay.regions.room.id"));
+  if (slot < 0 || slot >= spec_len(P, base) || !has(picture)) return;
+  int sz[2] = { box[2], box[3] }; v_asset_size(picture, sz);
+  int w = sz[0] * v_si(P, "regions.room.shadow.widthPct", 60) / 100, h = w * v_si(P, "regions.room.shadow.heightPct", 24) / 100, cx = box[0] + box[2] / 2, fy = box[1] + box[3];
+  char ops[96], sid[40]; snprintf(ops, sizeof ops, "[[\"disc\",0,0,%d,%d,\"%s\"]]", w, h, col("regions.room.shadow.colour")); snprintf(sid, sizeof sid, "%s.shadow", id);
+  v_region(sid, LAYER_CHROME); prim_sprite_opa(v_si(P, "regions.room.shadow.opa", 89)); v_composed(sid, cx - w / 2, fy - h / 2, w, h, ops);
+}
 static int place_of(const char *id, int r[4]) {   /* the box of the resident `id`: 0 when it stands in none */
   for (int q = 0, n = v_plen("overlay.regions.room.places"); q < n; q++)
     if (!strcmp(v_pstr(v_fmt("overlay.regions.room.places.%d.id", q)), id)) {
@@ -76,17 +91,27 @@ static void build_room(void) {
   int r[4]; v_srect(P, "regions.room.rect", r); v_region("room", LAYER_CHROME); kit_panel("room", r[0], r[1], r[2], r[3], col("regions.room.well"), col("regions.room.edge"), NULL, 0);
   const char *pic = v_pstr("overlay.regions.room.picture"); char pc[96]; snprintf(pc, sizeof pc, "%s", pic);
   if (has(pc)) { v_name("room.picture"); v_sprite_window("room.picture", pc, v_sk(P, "regions.room.window.from", 0), v_sk(P, "regions.room.window.from", 1), r[0] + 1, r[1] + 1, r[2] - 2, r[3] - 2); }
-  for (int q = 0, n = v_plen("overlay.regions.room.places"); q < n; q++) {
-    int b[4]; const char *p = v_pstr(v_fmt("overlay.regions.room.places.%d.picture", q)); char pb[96]; snprintf(pb, sizeof pb, "%s", p);
-    place_box(v_pint(v_fmt("overlay.regions.room.places.%d.slot", q), 0), pb, b);
-    if (has(pb)) stand(v_fmt("place.%d", q), pb, b);
+  /* residents and her stand by their feet's y, a nearer one over a farther one (a tie: the lower place first); the land holds her alone */
+  int order[9], ys[9], n = 0, hbox[4] = { 0, 0, 0, 0 }, nres = v_plen("overlay.regions.room.places"); if (nres < 0) nres = 0; if (nres > 8) nres = 8;
+  for (int q = 0; q < nres; q++) { order[n] = q; ys[n++] = foot_y(v_pint(v_fmt("overlay.regions.room.places.%d.slot", q), 0)); }
+  if (v_plen("overlay.regions.room.her") >= 0 && !v_pbool("overlay.regions.room.land", 0)) { order[n] = -1; ys[n++] = foot_y(v_pint("overlay.regions.room.her.slot", 0)); }
+  for (int a = 1; a < n; a++) for (int c = a; c > 0 && ys[c] < ys[c - 1]; c--) {
+    int t = ys[c]; ys[c] = ys[c - 1]; ys[c - 1] = t; t = order[c]; order[c] = order[c - 1]; order[c - 1] = t; }
+  for (int k = 0; k < n; k++) {
+    int q = order[k], b[4]; char pb[96], id[32];
+    if (q < 0) {
+      snprintf(pb, sizeof pb, "%s", v_pstr("overlay.regions.room.her.picture")); int slot = v_pint("overlay.regions.room.her.slot", 0); place_box(slot, pb, hbox);
+      contact_shadow("her", slot, hbox, pb); if (has(pb)) stand("her", pb, hbox); continue; }
+    snprintf(pb, sizeof pb, "%s", v_pstr(v_fmt("overlay.regions.room.places.%d.picture", q)));
+    int slot = v_pint(v_fmt("overlay.regions.room.places.%d.slot", q), 0); place_box(slot, pb, b);
+    snprintf(id, sizeof id, "place.%d", q); contact_shadow(id, slot, b, pb); if (has(pb)) stand(id, pb, b);
   }
   if (v_plen("overlay.regions.room.her") < 0) return;
   int box[4]; const char *hp = v_pstr("overlay.regions.room.her.picture"); char hb[96]; snprintf(hb, sizeof hb, "%s", hp);
   if (v_pbool("overlay.regions.room.land", 0)) { int l[4]; v_srect(P, "regions.room.land.rect", l); slot_box("land.slot", l);
     char s[64]; spec_str(P, "strings.landSlot", s, sizeof s); v_region("land.label", LAYER_TYPE); v_say("land.label", s, l[0] + l[2] / 2, l[1] + v_si(P, "regions.room.land.labelTop", 4), V_ANCHOR_LINE, v_sstr(P, "regions.room.land.role"), "pane", V_ALIGN_CENTRE);
     box[0] = l[0] + (l[2] - v_sk(P, "regions.room.places.first", 2)) / 2; box[1] = l[1] + l[3] - v_sk(P, "regions.room.places.first", 3) - 8; box[2] = v_sk(P, "regions.room.places.first", 2); box[3] = v_sk(P, "regions.room.places.first", 3); }
-  else place_box(v_pint("overlay.regions.room.her.slot", 0), hb, box);
+  else { her_words(hbox); return; }
   if (has(hb)) stand("her", hb, box);
   her_words(box);
 }

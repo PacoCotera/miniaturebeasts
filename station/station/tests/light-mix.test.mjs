@@ -35,3 +35,12 @@ test("a step key grades residents by the mix of the lights' gains times the step
   assert.equal(gainOfKey("@9999"), null);
   const p = pic(() => 200); assert.ok(grade(p, "@L50").rgba()[1] < 200); assert.equal(grade(p, "day"), p);
 });
+
+test("at dusk and night a pale coat is tinted further than a dark one; day and dawn are untouched", () => {
+  const pale = pic(() => 230), dark = pic(() => 60);
+  for (const light of ["dusk", "night"]) {
+    assert.equal(grade(dark, light).rgba()[0], LUT[light][60], `${light}: a dark coat keeps the table`);
+    assert.ok(grade(pale, light).rgba()[1] < LUT[light][256 + 230], `${light}: a pale coat goes darker than the table`);
+  }
+  assert.equal(grade(pale, "dawn").rgba()[0], LUT.dawn[230]);
+});

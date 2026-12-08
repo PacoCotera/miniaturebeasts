@@ -13,6 +13,11 @@ export const GAIN = {
   night: [0.58, 0.50, 0.43],
 };
 export const LIGHTS = Object.keys(GAIN);
+// A pale coat shows the tint least, so at dusk and night its gain goes a third further from 1 (the art director, 12-07).
+// Pale: the mean linear luminance of the picture's opaque pixels reaches PALE.
+export const PUSH = { dusk: 4 / 3, night: 4 / 3 };
+export const PALE = 0.35;
+const pushed = (gain, k) => gain.map((channel) => Math.max(0, 1 - (1 - channel) * k));
 
 const lin = (a) => { a = a / 255; return a <= 0.04045 ? a / 12.92 : ((a + 0.055) / 1.055) ** 2.4; };
 const srgb = (l) => { l = Math.min(1, Math.max(0, l)); return (l <= 0.0031308 ? l * 12.92 : 1.055 * l ** (1 / 2.4) - 0.055) * 255; };
@@ -24,6 +29,7 @@ const tableOf = (gain) => {   // Uint8Array(768), R0..R255, G0..G255, B0..B255
   return t;
 };
 export const LUT = Object.fromEntries(LIGHTS.map((light) => [light, tableOf(GAIN[light])]));
+const PALE_LUT = Object.fromEntries(Object.entries(PUSH).map(([light, k]) => [light, tableOf(pushed(GAIN[light], k))]));
 
 // The day cycle (scheme revision 2): a light is a name (the four above) or a step key of the curve ("@Lmm" in the loop, "@HHMM" on the real clock; light-curve.mjs). A resident's gain at a step is the
 // steps's painting mix of the residents' GAIN (linear light) times the step's own gain (deep, cool, warm, cloud); never above 1. The host gives the curve once (frame.json light.curve).
@@ -34,11 +40,13 @@ const stepOf = (key) => {
   if (STEPS.has(key)) return STEPS.get(key);
   const s = CURVE && stepOfKey(key, CURVE); if (!s) return null;
   const gain = [0, 1, 2].map((c) => Object.entries(s.mix).reduce((a, [k, v]) => a + v * GAIN[k][c], 0) * s.gain[c]);
-  const e = { gain, lut: tableOf(gain) }; STEPS.set(key, e); return e;
+  const k = 1 + Object.entries(PUSH).reduce((sum, [name, factor]) => sum + (s.mix[name] ?? 0) * (factor - 1), 0);
+  const e = { gain, lut: tableOf(gain), pale: tableOf(pushed(gain, k)) }; STEPS.set(key, e); return e;
 };
 export const stepOfLight = (key) => (CURVE ? stepOfKey(key, CURVE) : null);   // the curve step ({ mix, gain, mood, … }) of a step key, null for a painting name or an unknown key
 export const gainOfKey = (key) => GAIN[key] ?? stepOf(key)?.gain ?? null;
 const lutOf = (key) => LUT[key] ?? stepOf(key).lut;
+const paleLutOf = (key) => PALE_LUT[key] ?? (LUT[key] ? LUT[key] : stepOf(key).pale);
 
 const needLight = (light) => { if (!GAIN[light] && !stepOf(light)) throw new Error(`light-grade: "${light}" is not a light (${LIGHTS.join(", ")}) or a step of the curve`); };
 
@@ -59,13 +67,23 @@ export function mixGrade(a, b, w, gain) {
   } };
 }
 
+const isPale = (rgba) => {
+  let sum = 0, count = 0;
+  for (let i = 0; i < rgba.length; i += 4) {
+    if (rgba[i + 3] === 0) continue;
+    sum += 0.2126 * LIN[rgba[i]] + 0.7152 * LIN[rgba[i + 1]] + 0.0722 * LIN[rgba[i + 2]]; count++;
+  }
+  return count > 0 && sum / count >= PALE;
+};
+
 // A graded copy of a picture { w, h, rgba() }: RGB through the table, alpha copied, straight alpha throughout (the RGB of transparent pixels is mapped too, as the oracle does). Day is the picture itself.
 export function grade(picture, light) {
   needLight(light); if (light === "day") return picture;
-  let data = null; const t = lutOf(light);
+  let data = null;
   return { w: picture.w, h: picture.h, rgba: () => {
     if (data) return data;
     const s = picture.rgba(); data = new Uint8ClampedArray(s.length);
+    const t = isPale(s) ? paleLutOf(light) : lutOf(light);
     for (let i = 0; i < s.length; i += 4) { data[i] = t[s[i]]; data[i + 1] = t[256 + s[i + 1]]; data[i + 2] = t[512 + s[i + 2]]; data[i + 3] = s[i + 3]; }
     return data;
   } };
