@@ -2,8 +2,8 @@
 // pixels (the view starts at BAR_H).
 import { BAR_H, VIEW_H } from './walk.mjs';
 
-// Her picture: the pose of the beat she is on, at 228 px (the owner's size for a closer look).
-export const WATCH_PIC = { x: 111, y: 118, w: 228, h: 228 };
+// Her picture: the pose of the beat she is on, the signed 150 px cut at 2x (the type's grid); the feet of every pose stand on row y + 292.
+export const WATCH_PIC = { x: 75, y: 93, w: 300, h: 300 };
 
 // The poses, in the order of the faces' pack from FACE_ENTRY_CUT (data/day.mjs).
 export const POSE_STAND = 0;
