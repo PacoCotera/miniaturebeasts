@@ -12,7 +12,7 @@ import { loika_name } from '../data/loika-names.mjs';
 import {
   WATCH_PIC, WATCH_CHIP_Y, WATCH_CHIP_H, WATCH_CHIP_PAD, WATCH_CHIP_GAP, WATCH_STAY_Y, WATCH_STRIP, WATCH_STRIP_TEXT_Y, WATCH_CELL,
   NOTE_CARD, NOTE_HEAD_Y, NOTE_CHIP_Y, NOTE_CHIP_H, NOTE_PIC, NOTE_RULE_Y, NOTE_TEXT_Y, NOTE_LINE_H, NOTE_LINES_MAX, NOTE_TEXT_X,
-  NOTE_TEXT_W, NOTE_LINES_PER_ROW,
+  NOTE_TEXT_W, NOTE_LINES_PER_ROW, NOTE_FRAME, NOTE_SAMPLE, SAMPLE_NONE,
 } from '../data/watch.mjs';
 import {
   WORD_WATCH_TITLE, WORD_WATCH_TILES, WORD_WATCH_SHAPE, WORD_WATCH_STAY, WORD_WATCH_TELL, WORD_WATCH_BEAT, WORD_WATCH_NOTE,
@@ -21,7 +21,7 @@ import {
 import { fill, panel, dashed, brackets } from '../render/cargo.mjs';
 import { rect } from '../render/blit.mjs';
 import { screen_hide_band, screen_hide_message, screen_root } from './screen.mjs';
-import { bar_make, type_label_make, TYPE_NORMAL, TYPE_BIG, COL_BONE, COL_MIST, COL_AMBER, COL_SOIL, COL_BARK } from './parts.mjs';
+import { bar_make, type_label_make, TYPE_NORMAL, COL_BONE, COL_MIST, COL_AMBER, COL_SOIL, COL_BARK } from './parts.mjs';
 import { topbar_make, topbar_put, topbar_title } from './topbar.mjs';
 import { line_make, line_show } from './line.mjs';
 import { type_clean, type_w, type_wrap } from './type.mjs';
@@ -83,7 +83,7 @@ export function watch_build(hud) {
   labels[L_HABIT] = type_label_make(root, COL_BONE, TYPE_NORMAL);
   labels[L_BEAT] = type_label_make(root, COL_MIST, TYPE_NORMAL);
   for (let i = 0; i < BEATS; i++) labels[L_CELL + i] = type_label_make(root, COL_MIST, TYPE_NORMAL);
-  labels[L_HEAD] = type_label_make(root, COL_SOIL, TYPE_BIG);
+  labels[L_HEAD] = type_label_make(root, COL_SOIL, TYPE_NORMAL);
   labels[L_NOTE_RANGE] = type_label_make(root, COL_BARK, TYPE_NORMAL);
   labels[L_NOTE_DATA] = type_label_make(root, COL_BARK, TYPE_NORMAL);
   labels[L_SAMPLE] = type_label_make(root, COL_BARK, TYPE_NORMAL);
@@ -173,9 +173,9 @@ function strip_show(view, read) {
   put_right(labels[L_BEAT], said, WATCH_STRIP.x + WATCH_STRIP.w - 12, WATCH_STRIP_TEXT_Y);
 }
 
-// The view: the night's ground, her picture's slot, the chips, the strip, the keys' line. read: the reading of her (rules/watch.mjs).
+// The view: her picture's slot, the chips, the strip, the keys' line, on the place's ground (main.mjs draws it first).
+// read: the reading of her (rules/watch.mjs).
 function view_show(view, game, read) {
-  fill(view, rect(0, BAR_H, VIEW_W, VIEW_H), NIGHT);
   dashed(view, rect(WATCH_PIC.x, WATCH_PIC.y, WATCH_PIC.w, WATCH_PIC.h), STONE);
   topbar_title(labels[L_TOP], WORD_WATCH_TITLE + loika_name(game.night.name_no, read.id), [], game.days + 1);
   const tiles = read.tiles + WORD_WATCH_TILES[read.tiles === 1 ? 0 : 1];
@@ -205,7 +205,8 @@ function note_chip(view, label, text, left) {
 // The note card: the paper over the whole view, her name and what she did, the range, the Data, her picture's slot and the entry.
 function card_show(view, game) {
   fill(view, rect(0, BAR_H, VIEW_W, VIEW_H), INK);
-  panel(view, rect(NOTE_CARD.x, NOTE_CARD.y, NOTE_CARD.w, NOTE_CARD.h), PAPER, CLAY);
+  panel(view, rect(NOTE_FRAME.x, NOTE_FRAME.y, NOTE_FRAME.w, NOTE_FRAME.h), NIGHT, SLATE);
+  panel(view, rect(NOTE_CARD.x, NOTE_CARD.y, NOTE_CARD.w, NOTE_CARD.h), PAPER, INK);
   dashed(view, rect(NOTE_PIC.x, NOTE_PIC.y, NOTE_PIC.w, NOTE_PIC.h), CLAY);
   fill(view, rect(NOTE_TEXT_X, NOTE_RULE_Y, NOTE_TEXT_W, 1), SAND);
   topbar_title(labels[L_TOP], WORD_FIELD_TITLE, [], game.days + 1);
@@ -217,7 +218,10 @@ function card_show(view, game) {
   }
   const lines = entry_lines(game);
   for (let i = 0; i < lines.length; i++) put(labels[L_NOTE_LINE + i], lines[i], NOTE_TEXT_X, NOTE_TEXT_Y + i * NOTE_LINE_H);
-  put(labels[L_SAMPLE], WORD_FIELD_SAMPLE[st[ST_SAMPLE]], NOTE_TEXT_X, NOTE_TEXT_Y + lines.length * NOTE_LINE_H);
+  if (st[ST_SAMPLE] !== SAMPLE_NONE) {
+    dashed(view, rect(NOTE_SAMPLE.x, NOTE_SAMPLE.y, NOTE_SAMPLE.w, NOTE_SAMPLE.h), CLAY);
+    put(labels[L_SAMPLE], WORD_FIELD_SAMPLE[st[ST_SAMPLE]], NOTE_SAMPLE.x + 12, NOTE_SAMPLE.y + 12);
+  }
   line_show(labels[L_ROW], { ok: WORD_FIELD_KEEP, back: WORD_FIELD_WATCH, forms: [] });
 }
 

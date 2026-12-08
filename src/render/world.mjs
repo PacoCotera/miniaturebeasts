@@ -19,6 +19,7 @@ import { SPRITE_NO_CROWN } from '../data/tileset.mjs';
 import { wild_pose, fx_bump_dx } from './fx.mjs';
 import { wild_marks_draw } from './wild-marks.mjs';
 import { ground_draw } from './ground.mjs';
+import { world_ground_draw } from './world-ground.mjs';
 import { pic_of, port_blit, canvas_new, spr_of, blit_rle, cut_new } from './blit.mjs';
 import { order_sort } from './order.mjs';
 import { veil_apply, veil_hidden } from './veil.mjs';
@@ -27,7 +28,7 @@ import { LEVEL_DUSK, LEVEL_NIGHT } from '../data/day.mjs';
 import { FEAT_SLAB, SLAB_SORT, FRUIT_PLACE_MAX } from '../data/hold.mjs';
 import { slab_draw, pod_draw } from './slabs.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
-import { wl_new, wl_set, wl_sees, wl_sprite_table, rain_draw, puffs_draw, strike_over } from './weather.mjs';
+import { wl_sees, wl_sprite_table, rain_draw, puffs_draw, strike_over } from './weather.mjs';
 import { piece_shown, piece_takeable, piece_draw, mark_draw, paw_draw, tuft_draw } from './pieces.mjs';
 import { take_draw } from './takemarks.mjs';
 import { ring_draw } from './ring.mjs';
@@ -469,11 +470,7 @@ export function world_draw(port, world, set, art, sc) {
   cut.cy = sc.fx.pl.y + (TILE >> 1);
   cut.ox = port.x;
   cut.oy = port.y;
-  const wl = weather_light(sc);
-  const soft = wl.band !== 0 || wl.fog_on !== 0 ? wl : null;
-  ground_draw(port, world.place, sc.lv, set);
-  if (wl.overcast !== 0) veil_apply(port, world, sc.veil, { lut: wl.storm, dark: wl.veil_storm, dots: 1 }, { at_x: 0, at_y: 0, wl: soft });
-  else veil_apply(port, world, sc.veil, { lut: light.ground, dark: light.veil, dots: light.dots }, { at_x: 0, at_y: 0, wl: soft });
+  world_ground_draw(port, world, set, sc);
   light_lamp(port, light, cut.cx, cut.cy);
   ring_draw(port, sc, cut.cx, cut.cy);
   marks_draw(port, sc);
@@ -482,13 +479,6 @@ export function world_draw(port, world, set, art, sc) {
   over_draw(port, art, sc);
   strike_over(port, sc);
   weather_over(port, sc);
-}
-
-// The weather's record for this frame: made when the scene first needs it, set from the game and the clock's level.
-function weather_light(sc) {
-  if (sc.wl === undefined) sc.wl = wl_new(sc.light.tables);
-  wl_set(sc.wl, sc.game, sc.light.level);
-  return sc.wl;
 }
 
 // Over everything, in screen space: the rain, then the fog's puffs, as the page draws them last.

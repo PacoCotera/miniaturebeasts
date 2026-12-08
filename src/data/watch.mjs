@@ -22,6 +22,9 @@ export const SAMPLE_COME = 2;
 
 // The field note card: a paper card over the whole view, her picture's slot in the middle and the entry as the Log has it below.
 export const NOTE_CARD = { x: 10, y: BAR_H + 10, w: 430, h: VIEW_H - 20 };
+// The dark frame round the card, and the dashed box at the card's foot that holds the sample line.
+export const NOTE_FRAME = { x: 3, y: BAR_H + 3, w: 444, h: VIEW_H - 6 };
+export const NOTE_SAMPLE = { x: 18, y: NOTE_CARD.y + NOTE_CARD.h - 66, w: 414, h: 50 };
 export const NOTE_HEAD_Y = NOTE_CARD.y + 12;
 export const NOTE_CHIP_Y = NOTE_CARD.y + 42;
 export const NOTE_PIC = { x: 111, y: NOTE_CARD.y + 84, w: 228, h: 228 };
