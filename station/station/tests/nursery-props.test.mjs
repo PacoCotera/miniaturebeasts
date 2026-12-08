@@ -104,6 +104,20 @@ test("the pad: ▲ from the first row to the capsules, ◀ ▶ among them, ▼ b
   intent(h, "rail.0", "step:right"); assert.equal(u.order, "parents"); intent(h, "rail.0", "step:left"); assert.equal(u.order, "newest");
 });
 
+test("the blue key's hint shows with any row, also on the shelf 'Show the pods' left; the order is at the head's right", () => {
+  const two = home([podOf(0, "pond", 1), podOf(1, "meadow", 2)]), one = home([podOf(0, "pond", 1)]), none = home([]);
+  const pic = (bag) => bag.props.regions.page.scale.texts;
+  assert.ok(texts(props(two.st, base())).includes(Sg.holds.title), "the hint with rows");
+  assert.ok(texts(props(one.st, base())).includes(Sg.holds.title), "the hint with one row");
+  const only = { keys: [N.shelfRows(two.st, "newest")[0].key], name: "Coat" };
+  assert.ok(texts(props(two.st, base({ only }))).includes(Sg.holds.title), "the hint on the shelf Show the pods left");
+  assert.ok(!texts(props(none.st, base())).includes(Sg.holds.title), "no hint on an empty shelf");
+  const word = pic(props(two.st, base())).find((tx) => tx.text === Sg.orderNewest);
+  assert.equal(word.align, "r"); assert.equal(word.x, Z.shelf.head.right); assert.equal(word.base, Z.shelf.head.baseline);
+  assert.ok(pic(props(two.st, base({ order: "parents" }))).some((tx) => tx.text === Sg.orderParents), "the word follows the order");
+  assert.ok(!texts(props(one.st, base())).includes(Sg.orderNewest), "no order with one row");
+});
+
 test("← from the nursery goes back the way the player came", () => {
   const { st, sv } = home([podOf(0, "pond", 1)]), u = base({ from: "library" }), h = host(st, sv, u); intent(h, "rail.0", "back"); assert.deepEqual(h.going, ["library"]);
 });
