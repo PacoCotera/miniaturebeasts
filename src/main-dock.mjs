@@ -36,11 +36,6 @@ export function link_open() {
   return link.ad.keys.save(link.ad.id);
 }
 
-// The key of the Station's shared save, for the played tests' own turn on it (main-test.mjs).
-export function link_doc_key() {
-  return link.ad.keys.save(link.ad.id);
-}
-
 // The line the page says about the dock beside the screen ('' when all is well).
 export function link_note() {
   return link.note;

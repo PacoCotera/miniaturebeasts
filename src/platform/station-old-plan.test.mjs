@@ -151,7 +151,8 @@ test('a plan of an earlier dock is not taken', () => {
 test('a plan that is no plan of the land is not taken', () => {
   const h = at_home([], -1);
   station_turn(h, 1, true, (doc) => {
-    doc.st.plan = { dockN: 1, marks: [{ c: 9999, x: 1, y: 1, s: 0 }, { c: 4, x: 1, y: 1, s: 9 }, { c: 5, x: 2, y: 2, s: 1 }], target: 9999 };
+    const marks = [{ c: 9999, x: 1, y: 1, s: 0 }, { c: 4, x: 1, y: 1, s: 9 }, { c: 5, x: 2, y: 2, s: 1 }];
+    doc.st.plan = { dockN: 1, marks, target: 9999 };
     assert.equal(station_plan_target(doc, 9999), 0);
     assert.equal(station_plan_mark(doc, 1, 99, 1, 0), 0);
   });
