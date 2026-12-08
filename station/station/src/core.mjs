@@ -140,7 +140,7 @@ function holdOn(e) {
   if (!(e instanceof MasterPending)) return false;
   const screen = UI.idle ? "idle" : UI.screen;
   if (!missed.has(e.id)) { missed.add(e.id); hooks.log(`# master ${e.id} was asked for before it arrived (screen ${screen}${screenGroup(screen).includes(e.id) ? "" : ", not in its group"})`); }
-  ensureMasters([e.id, ...screenGroup(screen)], { family: true }).catch((err) => { CORE.renderErrors.push(String(err && err.message || err)); console.error(err); });
+  ensureMasters([e.id, ...screenGroup(screen)], { family: true }).then(runHeldKey).catch((err) => { CORE.renderErrors.push(String(err && err.message || err)); console.error(err); });
   return true;
 }
 export function syncProps() { try { syncPropsNow(); } catch (e) { if (!holdOn(e)) throw e; } }
@@ -189,7 +189,10 @@ export function tick(t, dt) {
 export function dockKey() { const H = CORE.host, dockElsewhere = hooks.dockElsewhere(); const wasIdle = UI.idle; if (wasIdle) { UI.idle = false; FX.wake = clock.now; hooks.wake(); const w = SPECS.frame.idle.wake; H.play({ kind: "dither", target: "stage", ms: w.transition.ms, hold: motion() ? w.hold : 0 }); } frameIntents.dock(H, wasIdle, dockElsewhere); }
 // Call (the controls scheme): things answer; free, never a screen change. On Idle it only wakes the screen, as any first key does.
 export function callKey() { const H = CORE.host; if (UI.idle) { UI.idle = false; FX.wake = clock.now; hooks.wake(); const w = SPECS.frame.idle.wake; H.play({ kind: "dither", target: "stage", ms: w.transition.ms, hold: motion() ? w.hold : 0 }); return; } frameIntents.call(H, clock.now); }
-export function act(k) { try { actNow(k); } catch (e) { if (!holdOn(e)) throw e; } }   // a key whose rule needs a picture that has not arrived is lost; the screen it was on stays, the file is on its way
+// A key whose rule needs a picture that has not arrived is held (the latest one only) and pressed again when the file is in; the screen it was on stays meanwhile. A newer key replaces it.
+let heldKey = null;
+function runHeldKey() { const held = heldKey; heldKey = null; if (held) act(held); }
+export function act(k) { heldKey = null; try { actNow(k); } catch (e) { if (!holdOn(e)) throw e; heldKey = k; } }
 function actNow(k) {
   const H = CORE.host, FACE = CORE.face;
   if (!G.ready || !FACE) return;
