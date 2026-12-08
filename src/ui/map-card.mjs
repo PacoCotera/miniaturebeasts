@@ -102,8 +102,8 @@ function fruit_line(game, cell) {
   return count === 1 ? WORD_CARD_FRUIT_ONE : count + WORD_CARD_FRUIT_MORE;
 }
 
-// The slow beat and the bolt the map marks the place with, one line joined as the reach view joins signs. The pod and the tracks have
-// lines of their own.
+// The slow beat and the bolt the map marks the place with, one line joined as the reach view joins signs. The pod and the tracks
+// have lines of their own, said later.
 function sign_line(game, cell) {
   return sign_words(known_signs(game)[cell] & (SIGN_BEAT | SIGN_BOLT));
 }
