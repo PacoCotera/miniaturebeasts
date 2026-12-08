@@ -1,16 +1,26 @@
 // The signs that follow the state after an action in a place (the reference's noteHud :7461, noteState :7469 and the Call's
 // own :3232): open ground under a strong storm, a fog bank within two cells, and a Call made inside the bank. The warned
 // strike's sign is made where the strike is aimed (rules/strike.mjs). A sign is a note; rules/notes.mjs decides whether it
-// shows and spends it.
+// shows and spends it. The ring's sign is the rewrite's own: it says what the carry ring is when one is drawn.
 // Writes only through state/ (game_note_say).
-import { MSG_SIGN_SHELTER, MSG_SIGN_FOG, MSG_SIGN_MUFFLED } from '../data/codes.mjs';
+import { MSG_SIGN_SHELTER, MSG_SIGN_FOG, MSG_SIGN_MUFFLED, MSG_SIGN_RING } from '../data/codes.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { LEVEL_RAIN } from '../data/weather.mjs';
 import { SIGN_PRI_HAZARD, SIGN_PRI_NOTICE } from '../data/signs.mjs';
 import { game_note_say } from '../state/note-say.mjs';
 import { level_sheltered } from '../state/level.mjs';
+import { her_screen } from './her-screen.mjs';
+import { wild_line_new, wild_line_fill } from './wild-line.mjs';
 import { weather_level, weather_bank_near, weather_in_bank } from '../state/weather.mjs';
+
+const ring_line = wild_line_new();   // what the status record will hold of the named Loika in sight: ring_drawn reads its ring
+
+// Is the carry ring drawn now: the status record asks for one by the radius wild_line_fill gives it.
+function ring_drawn(game, lv) {
+  wild_line_fill(ring_line, game, lv, her_screen(game, lv));
+  return ring_line.ring > 0;
+}
 
 // Open ground: an overhang or a cave shelters, trees do not.
 function is_sheltered(lv, game) {
@@ -23,6 +33,7 @@ export function signs_after_act(game, lv) {
   if (weather_level(game.weather, game.cell % MAP_W) >= LEVEL_RAIN && !is_sheltered(lv, game)) {
     game_note_say(game, MSG_SIGN_SHELTER, 0, 0, SIGN_PRI_HAZARD);
   }
+  if (ring_drawn(game, lv)) game_note_say(game, MSG_SIGN_RING, 0, 0, SIGN_PRI_NOTICE);
 }
 
 // After a Call in a place: inside the bank the fog muffles it (a cave has no veil to muffle).

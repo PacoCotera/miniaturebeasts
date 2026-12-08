@@ -112,14 +112,20 @@ function keep_waits(game, lv, places, i, offered) {
 // The light a hold at camp runs for: from dawn through the afternoon, to the next part of day's first light; 0 anywhere else and from dusk
 // on, where a hold is KEEP_MAX at most (the reference's restTarget).
 export function keep_rest_left(game) {
-  const part = day_part(game.spent);
-  return end_can_send(game) === 1 && part <= PART_AFTERNOON ? PART_FROM[part + 1] - game.spent : 0;
+  return end_can_send(game) === 1 ? keep_part_left(game) : 0;
 }
 
-// What the menu's Wait row is (MENU_WAIT_*): in a place only, the plain row, or at camp by day the part of day the rest runs to.
+// The light to the next part's first light, from dawn through the afternoon; 0 from dusk on, where no part follows.
+function keep_part_left(game) {
+  const part = day_part(game.spent);
+  return part <= PART_AFTERNOON ? PART_FROM[part + 1] - game.spent : 0;
+}
+
+// What the menu's Wait row is (MENU_WAIT_*): in a place only; by day the part of day the wait runs to, anywhere in the place;
+// from dusk on, the plain row.
 export function keep_wait_row(game) {
   if (game.phase !== PHASE_PLACE) return MENU_WAIT_NONE;
-  return keep_rest_left(game) > 0 ? day_part(game.spent) + 1 : MENU_WAIT_PLAIN;
+  return keep_part_left(game) > 0 ? day_part(game.spent) + 1 : MENU_WAIT_PLAIN;
 }
 
 // One slice of the rest at camp: up to KEEP_MAX waits of what is left. KEEP_RESTING while light is left and no stop came, else why the
@@ -154,11 +160,12 @@ export function keep_rest_next(game, lv, places) {
   keep_say(game, keep_rest_slice(game, lv, places, OFFER_NONE));
 }
 
-// The menu's Wait row (the reference's menuWait :2074): at camp by day it is a rest to the next part's first light with no creature to hold
-// on and no habit's beat (the slices go on as keep_rest_next); anywhere else it is one plain wait.
+// The menu's Wait row (the reference's menuWait :2074, away from camp the rewrite's own): by day, anywhere in a place, it is a rest to the
+// next part's first light with no creature to hold on and no habit's beat (the slices go on as keep_rest_next), stopped at the first of the
+// hold's stops; from dusk on it is one plain wait.
 export function keep_menu_wait(game, lv, places) {
   game_press_start(game);
-  const left = keep_rest_left(game);
+  const left = keep_part_left(game);
   if (left === 0) {
     wait_light(game, lv, places);
     return;

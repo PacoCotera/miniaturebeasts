@@ -89,7 +89,7 @@ test('at camp by day the hold rests to the next part: a first slice in the press
   assert.equal(s.game.presses, 1);   // one press, whatever its slices
 });
 
-test("the menu's Wait at camp by day rests to the next part with no creature held; away from the flag, or from dusk on, it is one wait", () => {
+test("the menu's Wait by day rests to the next part with no creature held, at camp or away from it; from dusk on it is one wait", () => {
   const s = scene(100);
   keep_menu_wait(s.game, s.lv, null);
   assert.equal(s.game.rest.on, 1);
@@ -98,18 +98,23 @@ test("the menu's Wait at camp by day rests to the next part with no creature hel
   assert.equal(s.game.spent, 200);
   assert.equal(why_of(s.game), KEEP_PART);
   assert.equal(s.game.presses, 1);
-  for (const [plain, from] of [[scene(100, 0), 100], [scene(520), 520]]) {
-    keep_menu_wait(plain.game, plain.lv, null);
-    assert.equal(plain.game.rest.on, 0);
-    assert.equal(plain.game.spent, from + COST_WAIT, 'one light');
-    assert.equal(kinds(plain.game).includes(MSG_KEPT), false, 'a plain wait says no hold line');
-  }
+  const away = scene(100, 0);
+  keep_menu_wait(away.game, away.lv, null);
+  assert.equal(away.game.rest.on, 1, 'away from camp it is a rest too');
+  assert.equal(run_out(away), 9);
+  assert.equal(away.game.spent, 200);
+  assert.equal(why_of(away.game), KEEP_PART, 'and it says why it stopped');
+  const dusk = scene(520);
+  keep_menu_wait(dusk.game, dusk.lv, null);
+  assert.equal(dusk.game.rest.on, 0);
+  assert.equal(dusk.game.spent, 520 + COST_WAIT, 'one light');
+  assert.equal(kinds(dusk.game).includes(MSG_KEPT), false, 'a plain wait says no hold line');
 });
 
-test("the menu's Wait row: none outside a place, plain away from camp and from dusk, else the part of day the rest runs to", () => {
+test("the menu's Wait row: none outside a place, plain from dusk, else the part of day the rest runs to, at camp or away", () => {
   const camp = scene(300);
   assert.equal(keep_wait_row(camp.game), day_part(300) + 1);
-  assert.equal(keep_wait_row(scene(100, 0).game), MENU_WAIT_PLAIN);
+  assert.equal(keep_wait_row(scene(100, 0).game), day_part(100) + 1);
   assert.equal(keep_wait_row(scene(520).game), MENU_WAIT_PLAIN);
   const reach = scene(100);
   game_set_phase(reach.game, PHASE_MAP);

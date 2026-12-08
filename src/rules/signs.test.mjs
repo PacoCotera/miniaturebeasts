@@ -8,13 +8,13 @@ import { notes_begin, notes_end } from './notes.mjs';
 import { game_new, game_note_add, game_msg_clear } from '../state/game.mjs';
 import { once_has } from '../state/once.mjs';
 import {
-  MSG_NONE, MSG_SIGN_WARN, MSG_SIGN_FOG, MSG_SIGN_SHELTER, MSG_SIGN_MUFFLED, MSG_DUSK, MSG_CALL_FRUIT, MSG_TOOK_FRUIT,
+  MSG_NONE, MSG_SIGN_WARN, MSG_SIGN_FOG, MSG_SIGN_SHELTER, MSG_SIGN_MUFFLED, MSG_SIGN_RING, MSG_DUSK, MSG_CALL_FRUIT, MSG_TOOK_FRUIT,
 } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY } from '../data/day.mjs';
 import { SIGN_PRI_HAZARD, SIGN_PRI_NOTICE, sign_piece } from '../data/signs.mjs';
 import { HUD_SIGN_FIRST } from '../data/hud.mjs';
 import { ONCE_MET } from '../data/once.mjs';
-import { TILE_WARNED, TILE_FOGBANK, TILE_SHELTER } from '../data/probe-tiles.mjs';
+import { TILE_WARNED, TILE_FOGBANK, TILE_SHELTER, TILE_RING } from '../data/probe-tiles.mjs';
 import { MSG_TEXT } from '../ui/line-table.mjs';
 
 const ONCE_WARN = 4;
@@ -35,6 +35,16 @@ test('the signs say the editor\'s words', () => {
   assert.equal(MSG_TEXT[MSG_SIGN_SHELTER], 'Overhangs and caves, not trees');
   assert.equal(MSG_TEXT[MSG_SIGN_FOG], 'Fog · creatures calm, sight short');
   assert.equal(MSG_TEXT[MSG_SIGN_MUFFLED], 'The fog muffles your Call');
+});
+
+test('the ring says what it is the first time it is drawn, and never again', () => {
+  const g = game_new();
+  assert.equal(MSG_TEXT[MSG_SIGN_RING], 'The ring · how far your steps carry. Inside it, she hears you.');
+  press_with(g, [sign(MSG_SIGN_RING, SIGN_PRI_NOTICE)]);
+  assert.equal(g.msg_kind, MSG_SIGN_RING);
+  assert.equal(once_has(g.once, ONCE_MET + TILE_RING), 1);
+  press_with(g, [sign(MSG_SIGN_RING, SIGN_PRI_NOTICE)]);
+  assert.equal(g.msg_kind, MSG_NONE);
 });
 
 test('a warned strike shows on the first walk and spends its flag and its Probe tile', () => {
