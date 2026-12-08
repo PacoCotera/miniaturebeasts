@@ -251,21 +251,22 @@ test("several picked into a room with too little space: the row reads '1 free ·
 });
 
 // ---- Cross opens the partner pick (the breeding design §3.1, §3.2) ----
-const pairWorld = () => {   // Roots: Fen (A, a child of Oak and Elm), Wren (a child of Oak and Pip: half kin of Fen), Oak, Elm; Reeds: Moss, Pip (founders), Bud (young), Sky (on a breather)
+const pairWorld = () => {   // Roots: Fen (A, a child of Oak and Elm), Wren (a child of Oak and Pip: half kin of Fen), Oak, Elm; Reeds: Moss, Pip (founders), Bud (young), Sky (rested; a test sets its rest)
   const st = world(2); const ms = fillRooms(st, [4, 4]); const [oak, elm, fen, wren, moss, pip, bud, sky] = ms;
   oak.name = "Oak"; elm.name = "Elm"; fen.name = "Fen"; wren.name = "Wren"; moss.name = "Moss"; pip.name = "Pip"; bud.name = "Bud"; sky.name = "Sky";
-  fen.parents = [{ id: oak.id, name: "Oak" }, { id: elm.id, name: "Elm" }]; wren.parents = [{ id: oak.id, name: "Oak" }, { id: pip.id, name: "Pip" }]; oak.born = 1; elm.born = 2; moss.born = 3; pip.born = 3; bud.born = st.turn; sky.restUntil = st.turn + 2; st.turn += 1; sky.restUntil = st.turn + 2;
+  fen.parents = [{ id: oak.id, name: "Oak" }, { id: elm.id, name: "Elm" }]; wren.parents = [{ id: oak.id, name: "Oak" }, { id: pip.id, name: "Pip" }]; oak.born = 1; elm.born = 2; moss.born = 3; pip.born = 3; sky.born = 4; bud.born = st.turn; st.turn += 1;
   return { st, ms, fen, wren, oak, elm, moss, pip, bud, sky };
 };
-test("the partner pick: A's species only with A left out; those who can cross now first, furthest kin first and the oldest on a tie, then those who cannot, dimmed; rail and toolbar held; Back is Cancel", () => {
+const rests = (...ms) => { for (const m of ms) m.pairedAt = [Date.now()]; };   // paired just now: the rest in minutes (state.restMinutesLeft)
+test("the partner pick: A's species only with A left out; those who can be paired now first, furthest kin first and the oldest on a tie (a rest in minutes holds nobody), then those who cannot, dimmed; rail and toolbar held; Back is Cancel", () => {
   const { st, fen, wren, oak, elm, moss, pip, bud, sky } = pairWorld();
   const b = build(st, { pair: { a: fen.id }, focus: null }); const W = b.props.regions.wall;
   assert.deepEqual(validate(b.props, schema), []);
-  assert.deepEqual(W.cells.map((c) => +c.id), [moss, pip, wren, sky, bud, oak, elm].map((x) => x.id), "unrelated first (the older first on a tie, then by id), half kin next, then those who cannot yet: the one resting, the young, then family, the oldest first: Fen's parents");
+  assert.deepEqual(W.cells.map((c) => +c.id), [moss, pip, sky, wren, bud, oak, elm].map((x) => x.id), "unrelated first (the older first on a tie, then by id), half kin next, then those who cannot yet: the young, then family, the oldest first: Fen's parents");
   assert.deepEqual(b.props.focus.targets.map((t) => t.group).filter((g, i, a) => a.indexOf(g) === i).sort(), ["cell", "plate"], "the rail and the toolbar are held: no ring lands on them");
   assert.equal(b.props.focus.cur, "cell." + moss.id, "the ring starts on the first partner in rank order"); assert.equal(b.line.back, "Cancel");
   const C = b.props.regions.card; assert.equal(C.state, "pair"); assert.equal(C.head, "Cross Fen with…"); assert.equal(C.name, "Moss"); assert.match(C.headFace, /:36x37(:|$)/);
-  assert.deepEqual(C.lines, [spec.strings.pair.kin.wild]); assert.deepEqual(C.stateLines, []); assert.deepEqual(C.long, ["nothing shared, so nothing shifts"]); assert.match(C.pairLine, /^Fen rests 1 turn · Moss 1$/); assert.equal(C.plates.length, 1); assert.deepEqual([C.plates[0].verb, C.plates[0].held], ["See this pair", true]);
+  assert.deepEqual(C.lines, [spec.strings.pair.kin.wild]); assert.deepEqual(C.stateLines, []); assert.deepEqual(C.long, ["nothing shared, so nothing shifts"]); assert.equal(C.pairLine, "", "neither rests: no rest line"); assert.equal(C.plates.length, 1); assert.deepEqual([C.plates[0].verb, C.plates[0].held], ["See this pair", true]);
   const kin = build(st, { pair: { a: fen.id }, focus: "cell." + wren.id }).props.regions.card; assert.deepEqual(kin.lines, ["half kin"]);
   assert.deepEqual(kin.long, ["hidden looks show more, blends drift toward the middle"]); assert.ok(!kin.long.join(" ").includes("half kin"), "the kin word is printed once");
   // family: dimmed with the relation in place of the kin word, the refusal on the held plate, no forecast line, never a state line or a rest line
@@ -278,23 +279,24 @@ test("the partner pick: A's species only with A left out; those who can cross no
   assert.deepEqual([rel(fen), rel(wren), rel(elm)], [1, 2].map(() => spec.strings.pair.rel.child.replace("{name}", "Oak")).concat(spec.strings.pair.kin.wild), "the co-parent is not family");
   assert.deepEqual(Object.keys(spec.strings.pair.rel), ["parent", "grandparent", "greatGrandparent", "child", "grandchild", "greatGrandchild", "sameParents"]);
   const young = build(st, { pair: { a: fen.id }, focus: "cell." + bud.id }).props.regions.card; assert.equal(young.stateLines[0], "young"); assert.match(young.stateLines[1], /^grows up (in \d+ (turns?|minutes|hours)|in an hour|soon)$/);
-  const rest = build(st, { pair: { a: fen.id }, focus: "cell." + sky.id }); assert.deepEqual(rest.props.regions.card.stateLines, ["on a breather", "can cross in 2 turns"]); assert.match(rest.props.regions.card.mark, /mark-breather-16/, "the breather's mark leads the state"); assert.equal(rest.props.regions.card.why, "", "the why line shows with the ring on the plate");
-  const onPlate = build(st, { pair: { a: fen.id }, focus: "plate.0", last: sky.id }); assert.equal(onPlate.props.regions.card.why, "on a breather · can cross in 2 turns", "an unpickable partner: the plate is held with its reason");
+  rests(sky, fen); const rest = build(st, { pair: { a: fen.id }, focus: "cell." + sky.id }), rc = rest.props.regions.card; assert.match(rc.stateLines[0], /^resting · \d+ min$/); assert.equal(rc.stateLines.length, 1); assert.match(rc.mark, /mark-breather-16/, "the rest's mark leads the state");
+  assert.match(rc.pairLine, /^Fen resting · \d+ min$/, "A's rest is the pair line"); assert.equal(rc.why, "", "a rest holds nothing: Pair them says it"); assert.equal(rc.plates[0].held, true, "held only until the forecast opens");
+  assert.equal(build(st, { pair: { a: fen.id }, focus: "plate.0", last: sky.id }).props.regions.card.why, "", "a resting partner is pickable: its plate has no reason"); sky.pairedAt = fen.pairedAt = [];
   assert.equal(build(st, { pair: { a: fen.id }, focus: "plate.0", last: moss.id }).props.regions.card.why, "", "a pickable one: the cross is the breeding screens' (held here), with no reason of its own (pairSoon is gone)");
-  assert.equal(build(st, { pair: { a: fen.id }, focus: "cell." + moss.id }).line.ok, null, "held: no ✓ act on any partner"); assert.equal(build(st, { pair: { a: fen.id }, focus: "cell." + sky.id }).line.ok, null);
-  assert.equal(build(st, { pair: { a: fen.id }, focus: "cell." + moss.id, forecastOpen: true }).line.ok, "See Fen and Moss", "when the forecast lands: See {A} and {B} on a pickable partner"); assert.equal(build(st, { pair: { a: fen.id }, focus: "cell." + sky.id, forecastOpen: true }).line.ok, null, "and none on one who cannot be picked");
+  assert.equal(build(st, { pair: { a: fen.id }, focus: "cell." + moss.id }).line.ok, null, "held: no ✓ act on any partner");
+  assert.equal(build(st, { pair: { a: fen.id }, focus: "cell." + moss.id, forecastOpen: true }).line.ok, "See Fen and Moss", "when the forecast lands: See {A} and {B} on a pickable partner"); assert.equal(build(st, { pair: { a: fen.id }, focus: "cell." + bud.id, forecastOpen: true }).line.ok, null, "and none on one who cannot be picked");
 });
 
-test("Cross on the card: held on a breather with the spec's words, live otherwise; no partner free now names who can cross soonest; ✓ opens the pick and Cancel returns with the card on Cross", () => {
+test("Breed on the card: held only for what pairing refuses, never for a rest, a busy capsule or a full Vivarium; ✓ opens the pick and ✓ on a partner opens the pairing screen on the pair", () => {
   const { st, fen, moss, pip, oak, elm, wren, bud, sky } = pairWorld(); const h = hostFor(st), v = hv(h);
   const plates = (x) => build(st, { focus: "cell." + x.id, last: x.id }).props.regions.card.plates; assert.equal(plates(fen)[4].held, false);
-  fen.restUntil = st.turn + 1; const nb = build(st, { focus: "plate.4", last: fen.id }); assert.equal(nb.props.regions.card.why, "on a breather · can cross next turn"); assert.equal(plates(fen)[4].held, true);
-  fen.restUntil = 0; for (const x of [oak, elm, wren, moss, pip]) x.restUntil = st.turn + 3; sky.restUntil = st.turn + 2;
-  assert.equal(build(st, { focus: "plate.4", last: fen.id }).props.regions.card.why, "none of its kind free now · Sky can cross in 2 turns");
-  for (const x of [oak, elm, wren, moss, pip, sky]) x.restUntil = 0; v.last = fen.id; v.f = "plate.4"; INTENTS.vivarium.intent(h, "plate.4", "confirm");
+  rests(fen); assert.equal(plates(fen)[4].held, false, "a rest holds nothing"); assert.match(plates(fen)[4].price, /^resting · \d+ min$/, "it is said on the plate"); fen.pairedAt = [];
+  st.bud = { kind: "founder", species: "S01", start: Date.now(), minutes: 5 }; st.caps.fill(st.bud, 1); assert.equal(plates(fen)[4].held, false, "a busy capsule holds nothing"); st.caps.fill(null); st.bud = null;
+  assert.equal(plates(bud)[4].held, true, "a young one is held");
+  v.last = fen.id; v.f = "plate.4"; INTENTS.vivarium.intent(h, "plate.4", "confirm");
   assert.deepEqual([v.pair, v.f, v.last], [{ a: fen.id }, "cell." + moss.id, moss.id], "the pick opens on the first partner");
   press(h, "left"); assert.equal(v.nudge, "left", "the rail is held: ◀ at the wall's edge nudges"); press(h, "up"); assert.equal(v.nudge, "up", "and so is the toolbar");
-  const at = v.f; INTENTS.vivarium.intent(h, v.f, "confirm"); assert.equal(v.f, at, "✓ on a partner is ✓ on See this pair: the ring stays"); assert.deepEqual([h.went.at(-1), h.ui.cross.aId, h.ui.cross.bId, h.ui.cross.state], ["cross", fen.id, moss.id, 0], "the door is open: See this pair opens the Cross on the pair, on the overview"); h.ui.cross = null; h.ui.screen = "vivarium";
+  const at = v.f; INTENTS.vivarium.intent(h, v.f, "confirm"); assert.equal(v.f, at, "✓ on a partner is ✓ on See this pair: the ring stays"); assert.deepEqual([h.went.at(-1), h.ui.pods.view, h.ui.pods.pair], ["pods", "pair", { aId: fen.id, bId: moss.id }], "✓ on a partner opens the pairing screen with that partner picked"); h.ui.pods.view = "nursery"; h.ui.pods.pair = null; h.ui.screen = "vivarium";
   INTENTS.vivarium.intent(h, v.f, "back"); assert.deepEqual([v.pair, v.f, v.last], [null, "plate.4", fen.id], "Cancel: the Wall, the ring on Breed, the card on Fen");
 });
 
@@ -302,20 +304,20 @@ test("the crumb: the top bar reads Vivarium | Mibis on the Wall", () => {
   const st = world(1); fillRooms(st, [3]); assert.deepEqual(build(st).top, { readout: { text: "| Mibis", mark: null } });
 });
 
-test("the breather (spec §3, §5): the disc after coming out and before asleep, the card's state on two lines with the mark, Cross held with its turns right-aligned", () => {
-  const { st, fen, sky } = pairWorld(); sky.restUntil = st.turn + 2;
+test("a rest in minutes (spec §3, §5): the disc after coming out and before asleep, the card's state in the pairing screen's words with the mark, Breed live with the minutes on its plate", () => {
+  const { st, fen, sky } = pairWorld(); rests(sky);
   const b = build(st, { focus: "cell." + sky.id, last: sky.id }), cell = b.props.regions.wall.cells.find((c) => c.id === String(sky.id)); assert.match(cell.mark, /mark-breather-16/, "the disc on the wall portrait");
-  assert.deepEqual(b.props.regions.card.stateLines, ["on a breather", "can cross in 2 turns"]); assert.match(b.props.regions.card.mark, /mark-breather-16/);
-  assert.deepEqual([b.props.regions.card.plates[4].held, b.props.regions.card.plates[4].price], [true, "2 turns"], "Cross held, its turns on the plate"); sky.restUntil = st.turn + 1; assert.equal(build(st, { focus: "cell." + sky.id, last: sky.id }).props.regions.card.stateLines[1], "can cross next turn");
-  sky.restUntil = st.turn + 2; assert.equal(S.mibiStage(st, sky, settings) === "juvenile" ? "x" : markOf(st, sv0(), sky, settings, true), "breather", "before asleep");
+  assert.match(b.props.regions.card.stateLines[0], /^resting · \d+ min$/); assert.equal(b.props.regions.card.stateLines.length, 1); assert.match(b.props.regions.card.mark, /mark-breather-16/);
+  const plate = b.props.regions.card.plates[4]; assert.equal(plate.held, false, "Breed is live"); assert.match(plate.price, /^resting · \d+ min$/, "the minutes ride on the plate");
+  assert.equal(S.mibiStage(st, sky, settings) === "juvenile" ? "x" : markOf(st, sv0(), sky, settings, true), "breather", "before asleep");
   sky.bonded = true; assert.equal(markOf(st, sv0(), sky, settings, false), "breather", "and before the heart");
   sky.tucked = { turn: st.turn, seq: 1, from: 0, out: st.turn + 2, shift: 2, spot: 0 }; assert.equal(markOf(st, sv0(), sky, settings, false), "comingOut", "after coming out"); void fen;
 });
-test("the partner's state on the pair card: each part between · its own line, no line ends in a hanging word; the breather leads with its mark", () => {
+test("the partner's state on the pair card: each part between · its own line, no line ends in a hanging word; the rest leads with its mark", () => {
   const { st, fen, bud, sky } = pairWorld();
   const lines = (x) => build(st, { pair: { a: fen.id }, focus: "cell." + x.id }).props.regions.card.stateLines;
-  assert.deepEqual(lines(sky), ["on a breather", "can cross in 2 turns"]); assert.equal(lines(bud)[0], "young"); assert.match(lines(bud)[1], /^grows up (in \d+ (turns?|minutes|hours)|in an hour|soon)$/);
-  for (const l of [...lines(sky), ...lines(bud)]) assert.ok(!/(·|can|in)$/.test(l), l);
+  rests(sky); assert.equal(lines(sky).length, 1); assert.match(lines(sky)[0], /^resting · \d+ min$/); assert.equal(lines(bud)[0], "young"); assert.match(lines(bud)[1], /^grows up (in \d+ (turns?|minutes|hours)|in an hour|soon)$/);
+  for (const l of [...lines(sky), ...lines(bud)]) assert.ok(!/(·|\bcan|\bin)$/.test(l), l);
   const away = pairWorld(); away.moss.tucked = { turn: away.st.turn, seq: 1, from: 1 }; assert.deepEqual(build(away.st, { pair: { a: away.fen.id }, focus: "cell." + away.moss.id }).props.regions.card.stateLines, ["tucked away"]);
 });
 test("the swap grid's words: Keep {name} in {Room} on a chosen resident, the picks that stay read one wording, no string talks about the build", () => {
@@ -329,7 +331,7 @@ test("the swap grid's words: Keep {name} in {Room} on a chosen resident, the pic
 });
 test("the dim at both steps: those who cannot be picked and the tucked request the ×0.55 variant at 100/304 and at 64/304", () => {
   for (const per of [[5, 3], [8, 9, 4]]) {
-    const st = world(per.length); const ms = fillRooms(st, per); const all = ms.length, a = ms[0]; ms.at(-1).restUntil = st.turn + 2; S.tuckAway(st, sv0(), ms[1], { ...settings, rooms: st.rooms }); st.e = 99;
+    const st = world(per.length); const ms = fillRooms(st, per); const all = ms.length, a = ms[0]; S.tuckAway(st, sv0(), ms[1], { ...settings, rooms: st.rooms }); st.e = 99;
     const b = build(st, { pair: { a: a.id } }), W = b.props.regions.wall, dim = W.cells.filter((c) => c.dim);
     assert.equal(W.size[0], all - 1 > 15 ? 64 : 100, "the step"); assert.ok(dim.length >= 1); for (const c of dim) assert.ok(b.requests.some((r) => r.kind === "mibiv" && r.variant === "dark" && r.id === c.picture && r.base.size[0] === W.size[0]), "a dark variant of the cell's own size");
     for (const c of W.cells.filter((c) => !c.dim)) assert.ok(!b.requests.some((r) => r.kind === "mibiv" && r.id === c.picture));

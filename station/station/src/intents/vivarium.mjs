@@ -3,8 +3,9 @@
 import * as S from "../state.mjs";
 import { openPanel } from "./panel.mjs";
 import { openPage } from "./pods.mjs";
+import { openPair } from "./pairing.mjs";
 import { fill } from "../views/words.mjs";
-import { vivariumBuild, idOf, partnersOf, platesOf, pickHeld, youngWhen } from "../views/vivarium-props.mjs";
+import { vivariumBuild, idOf, platesOf, pickHeld, youngWhen } from "../views/vivarium-props.mjs";
 import { walk, wallEntry, firstLive, gridWalk } from "../views/wall-walk.mjs";
 import { wallBuild } from "../views/wall-props.mjs";
 import { doorOpen } from "../nav.mjs";
@@ -53,7 +54,7 @@ function plateDo(h, target, act = null) {
     case "tuckAway": { const r = S.tuckAway(st, h.sv, m, h.settings, h.now()); if (!r.ok) return; say(h, Mg.tucked, { name: m.name }); h.save(); ringAfterLeaving(h); return; }
     case "bringOut": { const fp = S.freePlace(st, h.settings, st.face?.room ?? 0); const r = fp ? S.bringOut(st, h.sv, m, fp.room, h.settings) : { ok: false }; if (!r.ok) return; const n = S.bringOutTurns(m); say(h, n === 0 ? Mg.back : n === 1 ? Mg.reservedOne : Mg.reserved, { name: m.name, n }); h.save(); ringAfterLeaving(h); return; }   // a bonded mibi is back at the press (0 turns); the rest keep a place for the wait
     case "breed": {   // the partner pick: the Wall in a mode, A's species only, the ring on the first partner in rank order
-      if (v.view !== "wall") { const best = partnersOf(st, h.sv, m, h.settings).ranked[0]; if (!best) return; h.ui.cross = { aId: m.id, bId: best.m.id, state: 0, fc: null, clash: [] }; h.goto("cross"); return; }
+      if (v.view !== "wall") { openPair(h, m); return; }
       v.pair = { a: m.id }; v.pick = null; const nb = build(h), first = nb.nav.order[0]; v.f = first != null ? "cell." + first : null; if (first != null) v.last = +first; return; }
     case "return": h.ui.hab.id = m.id; openPanel(h, "vivarium", "wildMibi"); return;
   }
@@ -84,8 +85,8 @@ function wallConfirm(h, target) {
   if (n.swap) { const r = /^swap\.(\d+)$/.exec(cur ?? ""); if (r) swapConfirm(h, +r[1], b); return; }
   if (n.moving) { const row = /^move\.(.+)$/.exec(cur ?? ""); if (!row) return; moveConfirm(h, row[1], b); return; }
   if (n.pair != null) {   // the partner pick: ✓ on a partner is ✓ on See this pair (the footer's act): live, it opens the forecast; held, it plays the plate's message; the ring stays
-    const c = /^cell\.(\d+)$/.exec(cur ?? ""); if (c) { v.last = +c[1]; const q = build(h).nav.plates[0]; if (q?.held) h.say(q.why); else if (q) { h.ui.cross = { aId: n.pair, bId: +c[1], state: 0, fc: null, clash: [] }; h.goto("cross"); } return; }
-    const p = n.plates.find((x) => x.id === cur); if (p?.held) h.say(p.why); else if (p) { h.ui.cross = { aId: n.pair, bId: v.last, state: 0, fc: null, clash: [] }; h.goto("cross"); } return; }
+    const c = /^cell\.(\d+)$/.exec(cur ?? ""); if (c) { v.last = +c[1]; const q = build(h).nav.plates[0]; if (q?.held) h.say(q.why); else if (q) openPair(h, S.mibiById(h.st, n.pair), +c[1]); return; }
+    const p = n.plates.find((x) => x.id === cur); if (p?.held) h.say(p.why); else if (p) openPair(h, S.mibiById(h.st, n.pair), v.last); return; }
   const cell = /^cell\.(\d+)$/.exec(cur ?? "");
   if (cell) { const m = S.mibiById(h.st, +cell[1]); if (!m) return; if (v.pick) { const ids = v.pick.ids ?? []; const w = S.inStore(m) ? "tucked" : S.comingOut(h.st, m) ? "coming" : S.isCarried(h.st, h.sv, m) ? "onboard" : null; if (w) { heldSay(h, { plate: w }, m); return; } v.pick = { on: true, ids: ids.includes(m.id) ? ids.filter((x) => x !== m.id) : [...ids, m.id] }; return; } v.last = m.id; v.f = firstLive(ctx); return; }
   const rail = /^rail\.(.+)$/.exec(cur ?? "");

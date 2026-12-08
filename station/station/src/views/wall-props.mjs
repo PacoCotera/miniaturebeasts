@@ -11,7 +11,7 @@ import { req as reqOf, slot as slotOf } from "./requests.mjs";
 import { frameOf } from "../genome.mjs";
 import { ownLooks } from "../looks.mjs";
 import { fill } from "./words.mjs";
-import { platesOf, stateWords, breatherLeft, breatherWords, breatherAfter, youngWhen } from "./vivarium-props.mjs";
+import { platesOf, stateWords, restWords, youngWhen } from "./vivarium-props.mjs";
 
 const living = (st) => st.mibis.filter((m) => !m.released);
 export const SORTS = ["room", "kind", "age"];
@@ -27,13 +27,13 @@ export function orderOf(st, settings, list, sort) {
 }
 // The size step by the count shown (spec §3): up to 15, 100/304 on a 98 x 129 pitch, five across; above 15, 64/304 on a 70 x 83 pitch, seven across
 export const stepOf = (spec, n) => spec.wall.wall.steps.find((s) => s.upTo == null || n <= s.upTo);
-// One mark a portrait, the first that applies (spec §3): companion away / docked, coming out, on a breather, asleep, bonded heart, elder stick; a tucked mibi wears the cold mark
+// One mark a portrait, the first that applies (spec §3): companion away / docked, coming out, resting after a pairing, asleep, bonded heart, elder stick; a tucked mibi wears the cold mark
 export function markOf(st, sv, m, settings, asleep = false) {
   const w = whereOf(st, sv, m);
   if (w === "store") return "tucked";
   if (w === "carried") return S.docked(st) ? "companionDocked" : "companionAway";
   if (w === "coming") return "comingOut";
-  if (breatherLeft(st, m) > 0) return "breather";
+  if (S.restMinutesLeft(st, m) > 0) return "breather";
   if (asleep) return "resting";
   if (m.bonded) return "bonded";
   if (S.mibiStage(st, m, settings) === "elder") return "elder";
@@ -47,7 +47,7 @@ export function looksOf(st, m, Sg) {
   for (const t of Object.keys(mine)) if (all.some((l) => l[t] !== mine[t])) out.push(String(mine[t]));
   return out;
 }
-// The partner pick (the Wall in a mode): why a mibi of A's species cannot be picked as B now, { key, text }, or null when it can. Family first (a reason that never changes: waiting will not help), then a traveller, one tucked away or coming out, one still young, one on a breather
+// The partner pick (the Wall in a mode): why a mibi of A's species cannot be picked as B now, { key, text }, or null when it can. Family first (a reason that never changes: waiting will not help), then a traveller, one tucked away or coming out, one still young; a rest in minutes holds nothing back (pairing says it)
 export function pairWhy(st, sv, x, settings, Sg, a = null) {
   const W = Sg.why, P = Sg.pair, w = whereOf(st, sv, x), kin = a ? S.directKinOf(st, a, x) : null;
   if (kin) return { key: "family", text: W.partnerFamily, rel: kin.rel };
@@ -55,7 +55,6 @@ export function pairWhy(st, sv, x, settings, Sg, a = null) {
   if (w === "store") return { key: "tucked", text: P.tucked };
   if (w === "coming") { const n = S.backIn(st, x); return { key: "coming", text: n === 1 ? W.comingOne : fill(W.coming, { n }) }; }
   if (S.mibiStage(st, x, settings) === "juvenile") { const n = youngWhen(st, x, settings); return { key: "young", text: n == null ? W.breedYoung.split(" \u00b7 ")[0] : fill(W.breedYoung, { when: n }) }; }
-  const b = breatherLeft(st, x); if (b > 0) return { key: "breather", text: breatherWords(W, b) };
   return null;
 }
 // The order of the pick: A's species only, A left out; first those who can cross now, then those who cannot yet, each furthest kin first and, on a tie, the oldest; family last, the oldest first
@@ -64,18 +63,17 @@ export function pairOrder(st, sv, a, settings, Sg) {
   const by = (x, y) => k.get(x.id) - k.get(y.id) || (x.born | 0) - (y.born | 0) || x.id - y.id, why = (x) => pairWhy(st, sv, x, settings, Sg, a), can = (x) => !why(x), fam = (x) => why(x)?.key === "family", old = (x, y) => (x.born | 0) - (y.born | 0) || x.id - y.id;
   return [...kin.filter(can).sort(by), ...kin.filter((x) => !can(x) && !fam(x)).sort(by), ...kin.filter(fam).sort(old)];
 }
-// The state of a mibi as the card's lines (spec §5): each part its own line, the mark leading the first; the breather takes two ("on a breather" / "can cross in {n} turns")
+// The state of a mibi as the card's lines (spec §5): each part its own line, the mark leading the first; a rest is one line ("resting · n min")
 export function stateLinesOf(st, sv, m, settings, Sg) {
   const S2 = Sg.state;
-  if (!S.inStore(m) && !S.comingOut(st, m) && !S.isCarried(st, sv, m) && breatherLeft(st, m) > 0) { const n = breatherLeft(st, m); return n === 1 ? S2.breatherNext : S2.breather.map((l) => fill(l, { n })); }
+  if (!S.inStore(m) && !S.comingOut(st, m) && !S.isCarried(st, sv, m)) { const rest = restWords(st, Sg.why, m); if (rest) return [rest]; }
   const one = stateWords(st, sv, m, settings, Sg);
   if (one && one === S2.away && S2.awayLines) return S2.awayLines.slice();   // "away with the Companion" is wider than the card's 108 px line: its own two-line form, never clipped
   return one ? [one] : [];
 }
-// A partner's state on the pair card, the card's state form: each part its own line (the breather leads with its mark in the card)
+// A partner's state on the pair card, the card's state form: each part its own line
 export function pairStateLines(why, st, x, settings, Sg) {
   const T = Sg.pair.state, F = (l, n) => fill(l, { n });
-  if (why.key === "breather") { const n = breatherLeft(st, x); return n === 1 ? T.breatherNext : T.breather.map((l) => F(l, n)); }
   if (why.key === "young") { const n = youngWhen(st, x, settings); return n == null ? [T.young[0]] : T.young.map((l) => fill(l, { when: n })); }
   if (why.key === "coming") { const n = S.backIn(st, x); return n === 1 ? T.comingOne : T.coming.map((l) => F(l, n)); }
   return [why.text];
@@ -203,11 +201,11 @@ export function wallBuild(m, spec, frame, home, pods) {
     plates = [{ act: "moveTo", verb: Sg.plate.moveTo, price: "", held: false, why: "" }, { act: "tuckAway", verb: Sg.plate.tuck, price: S.priceText(total, 0, 0), ...tuckHeld }, { act: "clearPicks", verb: Sg.plate.clearPicks, price: "", held: false, why: "" }].map((p, k) => ({ ...p, id: "plate." + k }));
     card = { state: "picks", name: out ? fill(Sg.card.pickedOut, { n: picked.size, m: out }) : fill(Sg.card.picked, { n: picked.size }), looks: [], faces: mine.slice(0, 4).map((x) => req(mibiRequest(st, x, [36, 37], settings, light, "vivariumFace36"))), more: Math.max(0, mine.length - 4), plates: plates.map((p) => ({ id: p.id, verb: p.verb, price: p.price, held: p.held })), why: "" };
   }
-  if (pairing && cmb) {   // the pair card (the partner pick): "Cross {A} with…" and A's face, the ringed partner with its kinship, its state and the pair's breathers; the plate "See this pair"
-    const P = Sg.pair, Wh = Sg.why, why = pairWhy(st, sv, cmb, settings, Sg, pairA), fam = why?.key === "family", k = S.kinshipOf(st, pairA, cmb), band = kinBand(k), n = breatherAfter(pairA), q = breatherAfter(cmb);
+  if (pairing && cmb) {   // the pair card (the partner pick): "Cross {A} with…" and A's face, the ringed partner with its kinship, its state and the rests of both; the plate "See this pair"
+    const P = Sg.pair, Wh = Sg.why, why = pairWhy(st, sv, cmb, settings, Sg, pairA), fam = why?.key === "family", k = S.kinshipOf(st, pairA, cmb), band = kinBand(k), restA = restWords(st, Wh, pairA, cmb), restB = restWords(st, Wh, cmb, pairA);
     const lines = fam ? [fill(P.rel[why.rel.replace(/-(\w)/g, (_, c) => c.toUpperCase())], { name: pairA.name })] : [P.kin[band], ...(S.bredClose(st, cmb) ? [Sg.card.bredClose] : [])], open = !!m.forecastOpen && !why;   // the forecast is the breeding screens': until it opens See this pair is held
     plates = [{ act: "seePair", verb: Sg.plate.seePair, price: "", held: !open, why: why ? why.text : "", plate: "pairHeld", id: "plate.0" }];
-    card = { state: "pair", id: String(cmb.id), name: cmb.name, head: fill(P.head, { A: pairA.name }), headFace: req(mibiRequest(st, pairA, [36, 37], settings, light, "vivariumFace36")), looks: [], lines, stateLines: why && !fam ? pairStateLines(why, st, cmb, settings, Sg) : [], mark: why?.key === "breather" ? markPic("breather") : "", pairLine: fam ? "" : fill(n === 1 ? P.restOne : P.restLine, { A: pairA.name, n, B: cmb.name, m: q }), long: fam ? [] : P.long[band] ?? [],
+    card = { state: "pair", id: String(cmb.id), name: cmb.name, head: fill(P.head, { A: pairA.name }), headFace: req(mibiRequest(st, pairA, [36, 37], settings, light, "vivariumFace36")), looks: [], lines, stateLines: why && !fam ? pairStateLines(why, st, cmb, settings, Sg) : restB ? [restB] : [], mark: !why && restB ? markPic("breather") : "", pairLine: fam || !restA ? "" : pairA.name + " " + restA, long: fam ? [] : P.long[band] ?? [],
       picture: req(mibiRequest(st, cmb, CS, settings, light, CV)), figure: figureOf(st, cmb, CS, settings, CV) ?? [0, 0, CS[0], CS[1]], plates: [{ id: "plate.0", verb: Sg.plate.seePair, price: "", held: !open }], why: "" };
   }
   regions.card = card;

@@ -7,10 +7,10 @@ import { openNursery } from "./nursery.mjs";
 
 const pods = (h) => h.ui.pods;
 
-// The way in: the mibi's pairing door (Habitat's cross key). The first pick is that mibi; the second starts on its first pairable partner.
-export function openPair(h, a) {
+// The way in: every door to a pairing (her up close's key, the Vivarium's card and wall). The first pick is that mibi; the second is the partner the door chose, else the first pairable one.
+export function openPair(h, a, bId = null) {
   const p = pods(h), ps = partnersOf(h.st, h.sv, a, h.settings);
-  p.page = null; p.cmp = null; p.view = "pair"; p.from = "habitat"; p.pair = { aId: a.id, bId: ps[0] ?? null };
+  p.page = null; p.cmp = null; p.view = "pair"; p.from = "habitat"; p.pair = { aId: a.id, bId: ps.includes(bId) ? bId : ps[0] ?? null };
   h.goto("pods");
 }
 const leave = (h) => { const p = pods(h), a = p.pair && S.mibiById(h.st, p.pair.aId); p.view = "nursery"; p.pair = null; if (a) h.ui.hab.id = a.id; h.goto(a ? "habitat" : "vivarium"); };
