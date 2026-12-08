@@ -232,4 +232,5 @@ export const MSG_RAIN_LULL = 87;      // a lull in a place where it was raining:
 export const MSG_TEACH_END = 88;     // on the reach view on the first walk, a pod in the Case at the start: "← End · ..."
 export const MSG_MEAL_AWAY = 89;     // a = where it stands (data/where.mjs): "Something ate the fruit by the water", a meal off the screen
 export const MSG_BEAT_SAY = 90;      // a = her id, b = what she does (data/beat.mjs BEAT_SAY_*): "Mallow grooms her tail"
-export const MSG_COUNT = 91;
+export const MSG_SIGN_RING = 91;     // a sign: "The ring · how far your steps carry. Inside it, she hears you."
+export const MSG_COUNT = 92;

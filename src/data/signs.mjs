@@ -4,12 +4,12 @@
 // reference's SIGN_RANK: a tie in priority goes to the earlier.
 // Before a pod is home only the hazard signs show (FIRST_HAZARD :1000); the fruit sign is the rewrite's own exception.
 import {
-  MSG_SIGN_WARN, MSG_SIGN_SHELTER, MSG_SIGN_FOG, MSG_SIGN_MUFFLED, MSG_TOOK_FRUIT,
+  MSG_SIGN_WARN, MSG_SIGN_SHELTER, MSG_SIGN_FOG, MSG_SIGN_MUFFLED, MSG_SIGN_RING, MSG_TOOK_FRUIT,
 } from './codes.mjs';
-import { ONCE_FRUIT } from './once.mjs';
+import { ONCE_FRUIT, ONCE_MET } from './once.mjs';
 import { HUD_SIGN_FIRST } from './hud.mjs';
 import {
-  TILE_WARNED, TILE_SHELTER, TILE_FOGBANK, TILE_FRUIT,
+  TILE_WARNED, TILE_SHELTER, TILE_FOGBANK, TILE_FRUIT, TILE_RING,
 } from './probe-tiles.mjs';
 
 // The once-flags of the signs the rewrite meets, by the code of data/once.mjs (the reference's key, then what also counts as seen).
@@ -37,6 +37,7 @@ export const SIGNS = [
   { kind: MSG_SIGN_WARN, once: ONCE_WARN, also: ONCE_WARN_MAP, tile: TILE_WARNED, pri: SIGN_PRI_HAZARD, walk: 1, pic: PIC_WARN },
   { kind: MSG_SIGN_FOG, once: ONCE_FOG, also: ONCE_HUD_FOG, tile: TILE_FOGBANK, pri: SIGN_PRI_NOTICE, walk: 0, pic: PIC_FOG },
   { kind: MSG_SIGN_MUFFLED, once: ONCE_MUFFLED, also: NONE, tile: TILE_FOGBANK, pri: SIGN_PRI_HAZARD, walk: 0, pic: PIC_FOG },
+  { kind: MSG_SIGN_RING, once: ONCE_MET + TILE_RING, also: NONE, tile: TILE_RING, pri: SIGN_PRI_NOTICE, walk: 1, pic: NO_PIC },
   // on the first walk as before, so the replays stay
   { kind: MSG_TOOK_FRUIT, once: ONCE_FRUIT, also: NONE, tile: TILE_FRUIT, pri: SIGN_PRI_NOTICE, walk: 1, pic: NO_PIC },
 ];
