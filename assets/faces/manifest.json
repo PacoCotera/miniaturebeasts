@@ -1,11 +1,11 @@
 { "format": 1, "pack": "faces", "sources": [
 {"name":"faces/sketch_loika_48px","file":"sketch_loika_48px.png","sha256":"9c1add31646df2e37f4bfed5fdf69b01fded9056338bb2b3973e5fc1420a3562","origin":"game","path":"prototypes/exploration/art/ui/log-sketch-loika-48.png","made":"painted","desk":"art","sign":"0a2463371d","licence":"ours"},
-{"name":"faces/loika-stand_plain_228px","file":"loika-stand-plain-228.png","sha256":"6065979993bb92e82d6c99f65d6b60e0499b825ad3d47984f8f314babb8c9bb9","origin":"pixel-desk","path":"tools/credit-runner/runs/rewrite-watch-poses-cut-1/assets/watch/loika-stand-plain-228.png","made":"painted","desk":"art","sign":"d8410ff3a3","licence":"ours"},
-{"name":"faces/loika-fold_plain_228px","file":"loika-fold-plain-228.png","sha256":"9ef2891bbc9e66b76484d0dcf77c02de8cf0d74048933736d42564f410c3a730","origin":"pixel-desk","path":"tools/credit-runner/runs/rewrite-watch-poses-cut-1/assets/watch/loika-fold-plain-228.png","made":"painted","desk":"art","sign":"19883ebd74","licence":"ours"},
-{"name":"faces/loika-curl_plain_228px","file":"loika-curl-plain-228.png","sha256":"67e28f6fa0898a56a0c0705def232ad546de101c547b02ca9d5e6cc03f8463c4","origin":"pixel-desk","path":"tools/credit-runner/runs/rewrite-watch-poses-cut-1/assets/watch/loika-curl-plain-228.png","made":"painted","desk":"art","sign":"bfe8d4974e","licence":"ours"},
-{"name":"faces/loika-sit_plain_228px","file":"loika-sit-plain-228.png","sha256":"78b7aab90e883dacd934988a20506ff71d1997e784b8fa6667b19c1ee2acac7e","origin":"pixel-desk","path":"tools/credit-runner/runs/rewrite-watch-poses-cut-1/assets/watch/loika-sit-plain-228.png","made":"painted","desk":"art","sign":"3f5c79516a","licence":"ours"},
-{"name":"faces/loika-alert_plain_228px","file":"loika-alert-plain-228.png","sha256":"3b9d7401b13d38f2bd2341bec977f9922da3a3f2fef1514bf051a243dd5782ff","origin":"pixel-desk","path":"tools/credit-runner/runs/rewrite-watch-poses-cut-1/assets/watch/loika-alert-plain-228.png","made":"painted","desk":"art","sign":"9d72ca4a63","licence":"ours"},
-{"name":"faces/loika-shake_plain_228px","file":"loika-shake-plain-228.png","sha256":"1792ad28dbca1c96f6a85a1f477650d1b5ae96651b115196c0b04fd12eac7beb","origin":"pixel-desk","path":"tools/credit-runner/runs/rewrite-watch-poses-cut-1/assets/watch/loika-shake-plain-228.png","made":"painted","desk":"art","sign":"f1a2dc8fb8","licence":"ours"}
+{"name":"faces/loika-stand_pixel_150px","file":"loika-stand-pixel-150.png","sha256":"9756d6328b9a1c7e50a18ea51c9ee5658945dd465e006d2974425e3d21969759","origin":"pixel-desk","path":"tools/credit-runner/runs/watch-poses-pixel-1/loika-stand-pixel-150.png","made":"pixel","desk":"art","sign":"4e1e62852d","licence":"ours"},
+{"name":"faces/loika-fold_pixel_150px","file":"loika-fold-pixel-150.png","sha256":"aa8bf5a75f3949aa1c79dab7327ec144ea394ac55ef2da7536528fffebfefbbf","origin":"pixel-desk","path":"tools/credit-runner/runs/watch-poses-pixel-1/loika-fold-pixel-150.png","made":"pixel","desk":"art","sign":"8d1f120882","licence":"ours"},
+{"name":"faces/loika-curl_pixel_150px","file":"loika-curl-pixel-150.png","sha256":"f979161afb75ce8c7ea5159824d274b6c74121a06c715b97d5bca4a4659c29c8","origin":"pixel-desk","path":"tools/credit-runner/runs/watch-poses-pixel-1/loika-curl-pixel-150.png","made":"pixel","desk":"art","sign":"6d97d46ca1","licence":"ours"},
+{"name":"faces/loika-sit_pixel_150px","file":"loika-sit-pixel-150.png","sha256":"3742401859515b9626cf8ad43fb9c7a3fc4e71ed4851bd10ddf498be2b7d6947","origin":"pixel-desk","path":"tools/credit-runner/runs/watch-poses-pixel-1/loika-sit-pixel-150.png","made":"pixel","desk":"art","sign":"d7d87b6c37","licence":"ours"},
+{"name":"faces/loika-alert_pixel_150px","file":"loika-alert-pixel-150.png","sha256":"fca4f8d10cf7071f29b0a6ed5c21d77f6b77c5891838ac1f7b9de06c8d8d5187","origin":"pixel-desk","path":"tools/credit-runner/runs/watch-poses-pixel-1/loika-alert-pixel-150.png","made":"pixel","desk":"art","sign":"683c831bd8","licence":"ours"},
+{"name":"faces/loika-shake_pixel_150px","file":"loika-shake-pixel-150.png","sha256":"fe0d9e0a73d07b5666e1bb916125386a3374597024e386ebd68498851eb45ad4","origin":"pixel-desk","path":"tools/credit-runner/runs/watch-poses-pixel-1/loika-shake-pixel-150.png","made":"pixel","desk":"art","sign":"e4077fb132","licence":"ours"}
 ],
 "entries": [
 {"entry":0,"name":"faces/day_dawn_14px","kind":"picture","w":14,"h":14,"dx":0,"dy":0,"from":"daystrip/day_dawn","colours":"own"},
@@ -34,16 +34,16 @@
 {"entry":23,"name":"faces/day_night_28px_colours","kind":"table","from":"daystrip/day_night","colours":"own","scale":2},
 {"entry":24,"name":"faces/sketch_loika_48px","kind":"picture","w":48,"h":48,"dx":0,"dy":0,"from":"faces/sketch_loika_48px","colours":"own"},
 {"entry":25,"name":"faces/sketch_loika_48px_colours","kind":"table","from":"faces/sketch_loika_48px","colours":"own"},
-{"entry":26,"name":"faces/loika-stand_plain_228px","kind":"picture","w":228,"h":228,"dx":0,"dy":0,"from":"faces/loika-stand_plain_228px","colours":"own"},
-{"entry":27,"name":"faces/loika-stand_plain_228px_colours","kind":"table","from":"faces/loika-stand_plain_228px","colours":"own"},
-{"entry":28,"name":"faces/loika-fold_plain_228px","kind":"picture","w":228,"h":228,"dx":0,"dy":0,"from":"faces/loika-fold_plain_228px","colours":"own"},
-{"entry":29,"name":"faces/loika-fold_plain_228px_colours","kind":"table","from":"faces/loika-fold_plain_228px","colours":"own"},
-{"entry":30,"name":"faces/loika-curl_plain_228px","kind":"picture","w":228,"h":228,"dx":0,"dy":0,"from":"faces/loika-curl_plain_228px","colours":"own"},
-{"entry":31,"name":"faces/loika-curl_plain_228px_colours","kind":"table","from":"faces/loika-curl_plain_228px","colours":"own"},
-{"entry":32,"name":"faces/loika-sit_plain_228px","kind":"picture","w":228,"h":228,"dx":0,"dy":0,"from":"faces/loika-sit_plain_228px","colours":"own"},
-{"entry":33,"name":"faces/loika-sit_plain_228px_colours","kind":"table","from":"faces/loika-sit_plain_228px","colours":"own"},
-{"entry":34,"name":"faces/loika-alert_plain_228px","kind":"picture","w":228,"h":228,"dx":0,"dy":0,"from":"faces/loika-alert_plain_228px","colours":"own"},
-{"entry":35,"name":"faces/loika-alert_plain_228px_colours","kind":"table","from":"faces/loika-alert_plain_228px","colours":"own"},
-{"entry":36,"name":"faces/loika-shake_plain_228px","kind":"picture","w":228,"h":228,"dx":0,"dy":0,"from":"faces/loika-shake_plain_228px","colours":"own"},
-{"entry":37,"name":"faces/loika-shake_plain_228px_colours","kind":"table","from":"faces/loika-shake_plain_228px","colours":"own"}
+{"entry":26,"name":"faces/loika-stand_pixel_150px","kind":"picture","w":300,"h":300,"dx":0,"dy":0,"from":"faces/loika-stand_pixel_150px","colours":"own","scale":2},
+{"entry":27,"name":"faces/loika-stand_pixel_150px_colours","kind":"table","from":"faces/loika-stand_pixel_150px","colours":"own","scale":2},
+{"entry":28,"name":"faces/loika-fold_pixel_150px","kind":"picture","w":300,"h":300,"dx":0,"dy":0,"from":"faces/loika-fold_pixel_150px","colours":"own","scale":2},
+{"entry":29,"name":"faces/loika-fold_pixel_150px_colours","kind":"table","from":"faces/loika-fold_pixel_150px","colours":"own","scale":2},
+{"entry":30,"name":"faces/loika-curl_pixel_150px","kind":"picture","w":300,"h":300,"dx":0,"dy":0,"from":"faces/loika-curl_pixel_150px","colours":"own","scale":2},
+{"entry":31,"name":"faces/loika-curl_pixel_150px_colours","kind":"table","from":"faces/loika-curl_pixel_150px","colours":"own","scale":2},
+{"entry":32,"name":"faces/loika-sit_pixel_150px","kind":"picture","w":300,"h":300,"dx":0,"dy":0,"from":"faces/loika-sit_pixel_150px","colours":"own","scale":2},
+{"entry":33,"name":"faces/loika-sit_pixel_150px_colours","kind":"table","from":"faces/loika-sit_pixel_150px","colours":"own","scale":2},
+{"entry":34,"name":"faces/loika-alert_pixel_150px","kind":"picture","w":300,"h":300,"dx":0,"dy":0,"from":"faces/loika-alert_pixel_150px","colours":"own","scale":2},
+{"entry":35,"name":"faces/loika-alert_pixel_150px_colours","kind":"table","from":"faces/loika-alert_pixel_150px","colours":"own","scale":2},
+{"entry":36,"name":"faces/loika-shake_pixel_150px","kind":"picture","w":300,"h":300,"dx":0,"dy":0,"from":"faces/loika-shake_pixel_150px","colours":"own","scale":2},
+{"entry":37,"name":"faces/loika-shake_pixel_150px_colours","kind":"table","from":"faces/loika-shake_pixel_150px","colours":"own","scale":2}
 ] }

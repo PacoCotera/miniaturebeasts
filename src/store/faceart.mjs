@@ -1,5 +1,5 @@
 // The reader of the faces' pack (baked/pack/faces.pack): the six part-of-day pictures (14 x 14 for the top bar of the Case and the
-// Log, 28 x 28 for the Log's margin), the Log's 48 x 48 sketch of a met Loika and the watch view's 228 x 228 cuts of her, as 32-bit
+// Log, 28 x 28 for the Log's margin), the Log's 48 x 48 sketch of a met Loika and the watch view's 300 x 300 cuts of her, as 32-bit
 // pictures (blue, green, red, alpha a byte each, the order LVGL's ARGB8888 reads them in) with the clear pixels clear. The bytes come in
 // from the caller. A bad file comes back as a code (store/pack.mjs), not a throw.
 import { DAY_PART_N, FACE_ENTRY_DAY, FACE_ENTRY_SKETCH, FACE_ENTRY_CUT, FACE_CUTS, FACE_ENTRIES, FACE_DAY_ONE, FACE_DAY_TWO,

@@ -71,7 +71,7 @@ export const FACE_ENTRIES = FACE_ENTRY_CUT + 2 * FACE_CUTS;
 export const FACE_DAY_ONE = 14;
 export const FACE_DAY_TWO = 28;
 export const FACE_SKETCH = 48;
-export const FACE_CUT = 228;
+export const FACE_CUT = 300;
 
 export const STRIP_GLASS_W = 64;
 export const STRIP_GLASS_H = 15;
