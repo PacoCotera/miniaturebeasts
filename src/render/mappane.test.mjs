@@ -26,7 +26,7 @@ import { COLOUR_CREAM } from '../data/hold.mjs';
 
 const INK = 1, NIGHT = 2, ORANGE = 3, AMBER = 5;
 const TROD = 250;                          // the colour a test asks the trodden dot to be drawn in
-const COL = 2, ROW = 2;                    // the window's first place: the land's last 14 columns, rows 2 to 10, which holds the flag's place
+const COL = 2, ROW = 2;                    // the window's first place: the land's last 14 columns and rows 2 to 10, the flag's place in it
 const SCALE = 2;
 const FLAG_X = (FLAG % 16 - COL) * 24 * SCALE, FLAG_Y = (((FLAG / 16) | 0) - ROW) * 28 * SCALE;   // the flag's place in the pane
 
@@ -71,9 +71,11 @@ function drawer_pane(game, ask) {
   const out = new Uint8Array(MAPPANE_W * MAPPANE_H);
   const view = new Uint8Array(VIEW_W * VIEW_H);
   for (const ox of [0, 448]) {
-    const window = { level: MAPPANE_LEVEL, col: COL, row: ROW, cols: MAPPANE_COLS, rows: MAPPANE_ROWS, x: -ox, y: 0 };
-    map_window_draw(view, loaded, game, ask, window);
-    for (let y = 0; y < MAPPANE_H; y++) for (let x = 0; x < Math.min(VIEW_W, MAPPANE_W - ox); x++) out[y * MAPPANE_W + ox + x] = view[y * VIEW_W + x];
+    const span = { level: MAPPANE_LEVEL, col: COL, row: ROW, cols: MAPPANE_COLS, rows: MAPPANE_ROWS, x: -ox, y: 0 };
+    map_window_draw(view, loaded, game, ask, span);
+    for (let y = 0; y < MAPPANE_H; y++) {
+      for (let x = 0; x < Math.min(VIEW_W, MAPPANE_W - ox); x++) out[y * MAPPANE_W + ox + x] = view[y * VIEW_W + x];
+    }
   }
   return out;
 }
@@ -118,7 +120,7 @@ test('with a target the Loikas stand hidden in the places the way runs through, 
   game.days = 7;
   her_seen_put(game.her, 40, FLAG, 7, 18 * 256 + 8);
   her_seen_put(game.her, 41, LM_CELL, 7, 20 * 256 + 15);   // away from the landmark that stands at (5, 6)
-  own_marks_put(game.own_marks, FLAG, 14, 6, MARK_DISC);   // clear of the flag, the Loika and, but for its right side, the target's corner marks
+  own_marks_put(game.own_marks, FLAG, 14, 6, MARK_DISC);   // clear of the flag, the Loika and the target's corners
   const loika = colour_of(MAPPIECE_LOIKA_SEEN_20), mine = colour_of(MAPPIECE_MARK_20 + 2 * MARK_DISC);
   const count = (pixels, colour) => pixels.reduce((n, c) => n + (c === colour ? 1 : 0), 0);
   const before = pane_of(game);
@@ -162,7 +164,9 @@ test('the outline is a cream line round the tiles seen now and not at the last d
   const outlined = pane_of(game, { before: seen });
   const px = (tx, ty) => [FLAG_X + tx * SCALE, FLAG_Y + ty * SCALE];
   const expected = new Map();
-  const mark = (x, y, colour) => { if (!expected.has(y * MAPPANE_W + x) || colour === COLOUR_CREAM) expected.set(y * MAPPANE_W + x, colour); };
+  const mark = (x, y, colour) => {
+    if (!expected.has(y * MAPPANE_W + x) || colour === COLOUR_CREAM) expected.set(y * MAPPANE_W + x, colour);
+  };
   for (const [tx, ty, w, h] of [[10, 10, 1, 1], [14, 10, 2, 2]]) {
     const [x0, y0] = px(tx, ty);
     const x1 = x0 + w * SCALE - 1, y1 = y0 + h * SCALE - 1;

@@ -259,13 +259,28 @@ function kinds_blit(cell, left, top) {
   kinds_used[cell] += 1;
 }
 
-const LOIKA_ROWS = [MAPMARK_LOIKA_SEEN, MAPMARK_LOIKA_EARLIER, MAPMARK_KINDS];   // what stands for a Loika: seen today, earlier, a kind seen
+// What stands for a Loika: one seen today, one seen earlier, a kind seen.
+const LOIKA_ROWS = [MAPMARK_LOIKA_SEEN, MAPMARK_LOIKA_EARLIER, MAPMARK_KINDS];
+
+// Does the scene leave this row out of the place at `cell`: a Loika's mark where the caller hides the Loikas?
+function loikas_hidden(row, cell) {
+  return scene.hide !== null && scene.hide[cell] === 1 && LOIKA_ROWS.includes(row.mark);
+}
+
+// The mark of a row standing on a tile or a side, its piece's middle on `middle`: a kind's mini, the trodden dot in the scene's colour
+// when it has one, else the piece as it is.
+function middle_blit(row, piece) {
+  if (piece === MAPPIECE_KIND_MINI) { mini_blit(middle.x - (CREATURE_MINI_SIZE >> 1), middle.y - (CREATURE_MINI_SIZE >> 1)); return; }
+  const x = middle.x - (scene.art.widths[piece] >> 1);
+  const y = middle.y - (scene.art.heights[piece] >> 1);
+  if (row.mark === MAPMARK_TRODDEN && scene.trod_colour >= 0) mark_blit_trod(piece, x, y);
+  else mark_blit(scene.view, scene.art, piece, x, y);
+}
 
 // The marks of one row in the place at `cell`, whose corner is (left, top) in the view.
 function row_draw(row, cell, left, top) {
   const piece = scene.size === MAP_SIZE_CLOSE ? row.big : row.small;
-  if (piece === MAPPIECE_NONE) return;
-  if (scene.hide !== null && scene.hide[cell] === 1 && LOIKA_ROWS.includes(row.mark)) return;
+  if (piece === MAPPIECE_NONE || loikas_hidden(row, cell)) return;
   const ask = ASKS[row.mark];
   const instances = ask.count(cell);
   for (let k = 0; k < instances; k++) {
@@ -274,10 +289,7 @@ function row_draw(row, cell, left, top) {
     if (row.stand === MAPSTAND_ROW) { row_blit(piece, cell, left, top); continue; }
     if (row.stand === MAPSTAND_KINDS) { kinds_blit(cell, left, top); continue; }
     mark_middle(row, left, top, middle);
-    if (row.mark === MAPMARK_TRODDEN && scene.trod_colour >= 0) {
-      mark_blit_trod(piece, middle.x - (scene.art.widths[piece] >> 1), middle.y - (scene.art.heights[piece] >> 1));
-    } else if (piece === MAPPIECE_KIND_MINI) mini_blit(middle.x - (CREATURE_MINI_SIZE >> 1), middle.y - (CREATURE_MINI_SIZE >> 1));
-    else mark_blit(scene.view, scene.art, piece, middle.x - (scene.art.widths[piece] >> 1), middle.y - (scene.art.heights[piece] >> 1));
+    middle_blit(row, piece);
   }
 }
 
@@ -311,12 +323,14 @@ function scene_take(view, loaded, game, win, show) {
 // Draws the marks of every place of the window into view. win: { x, y, scale, col, row, cols, rows }, the places `cols` across and `rows`
 // down from place (col, row) of the land, the first one's corner at (x, y) of the view and `scale` pixels a tile; a place off the land
 // has none.
-// show: { size, layers, own_only, own_on_top, hide_loikas, trod_colour }. size: MAP_SIZE_REACH, MAP_SIZE_WHOLE or MAP_SIZE_CLOSE (data/map.mjs); a row is drawn only at the
-// sizes it names, in the table's order. layers: the bits of the layer groups on (data/map.mjs MAP_SHOW); a row of group 0 is always
-// drawn, any other only when its group's bit is on. own_only: 1 draws his own marks and no other row (the start map shows nothing else he
-// has learned). The map room's three options (docs/map.md, 'The Station's map room'): own_on_top: 1 leaves his own marks out of the pass, for
-// the caller's own_only pass after the rest; hide_loikas: a table by realm cell, 1 where the Loikas' marks are left out (the way runs
-// through); trod_colour: the palette number the trodden dot's one colour is drawn in, absent for the game's own. loaded: the page's files (the map file, the map art); game: the game in play.
+// show: { size, layers, own_only, own_on_top, hide_loikas, trod_colour }. size: MAP_SIZE_REACH, MAP_SIZE_WHOLE or MAP_SIZE_CLOSE
+// (data/map.mjs); a row is drawn only at the sizes it names, in the table's order. layers: the bits of the layer groups on (data/map.mjs
+// MAP_SHOW); a row of group 0 is always drawn, any other only when its group's bit is on. own_only: 1 draws his own marks and no other row
+// (the start map shows nothing else he has learned). The map room's three options (docs/map.md, 'The Station's map room'): own_on_top: 1
+// leaves his own marks out of the pass, for the caller's own_only pass after the rest; hide_loikas: a table by realm cell, 1 where the
+// Loikas' marks are left out (the way runs through); trod_colour: the palette number the trodden dot's one colour is drawn in, absent for
+// the game's own.
+// loaded: the page's files (the map file, the map art); game: the game in play.
 export function mapmarks_draw(view, loaded, game, win, show) {
   scene_take(view, loaded, game, win, show);
   row_used.fill(0);

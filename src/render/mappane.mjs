@@ -29,8 +29,11 @@ const SEEN_ALL = (2 ** MAPFILE_TILES_W) - 1;   // a place he has been in: every 
 export function mappane_new() {
   return {
     pixels: new Uint8Array(MAPPANE_W * MAPPANE_H), view: new Uint8Array(VIEW_W * VIEW_H),
-    way: new Int16Array(MAP_CELLS), hide: new Uint8Array(MAP_CELLS),
-    ask: { size: MAP_SIZE_REACH, cursor: -1, layers: MAP_SHOW[0] | LAYER_TRAIL, way: null, way_n: 0, no_weather: 1, own_on_top: 1, trod_colour: MAPTROD_ROOM, hide_loikas: null },
+    way: new Int16Array(MAP_CELLS), hide: new Uint8Array(MAP_CELLS), ink: 0,
+    ask: {
+      size: MAP_SIZE_REACH, cursor: -1, layers: MAP_SHOW[0] | LAYER_TRAIL, way: null, way_n: 0,
+      no_weather: 1, own_on_top: 1, trod_colour: MAPTROD_ROOM, hide_loikas: null,
+    },
   };
 }
 
@@ -75,8 +78,8 @@ function view_copy(pane, ox, oy) {
 function land_draw(pane, loaded, game, room) {
   for (let oy = 0; oy < MAPPANE_H; oy += STEP_Y) {
     for (let ox = 0; ox < MAPPANE_W; ox += STEP_X) {
-      const window = { level: MAPPANE_LEVEL, col: room.col, row: room.row, cols: MAPPANE_COLS, rows: MAPPANE_ROWS, x: -ox, y: -oy };
-      map_window_draw(pane.view, loaded, game, pane.ask, window);
+      const span = { level: MAPPANE_LEVEL, col: room.col, row: room.row, cols: MAPPANE_COLS, rows: MAPPANE_ROWS, x: -ox, y: -oy };
+      map_window_draw(pane.view, loaded, game, pane.ask, span);
       view_copy(pane, ox, oy);
     }
   }
@@ -88,23 +91,24 @@ function pixel_put(pane, x, y, colour) {
 }
 
 // The line along the sides of a tile (at.x, at.y of the land, at.px, at.py in the pane) that face land not new, `out` pixels outside it:
-// 0 is the line on the tile itself, 1 the row of pixels beyond it. is_new says whether a tile of the land is new.
-function tile_edges(pane, at, is_new, colour, out) {
+// 0 is the cream line on the tile itself, 1 the dark row of pixels beyond it. is_new says whether a tile of the land is new.
+function tile_edges(pane, at, is_new, out) {
   const { x, y, px, py } = at;
+  const colour = out === 0 ? COLOUR_CREAM : pane.ink;
   if (!is_new(x, y - 1)) for (let i = -out; i < SCALE + out; i++) pixel_put(pane, px + i, py - out, colour);
   if (!is_new(x, y + 1)) for (let i = -out; i < SCALE + out; i++) pixel_put(pane, px + i, py + SCALE - 1 + out, colour);
   if (!is_new(x - 1, y)) for (let j = -out; j < SCALE + out; j++) pixel_put(pane, px - out, py + j, colour);
   if (!is_new(x + 1, y)) for (let j = -out; j < SCALE + out; j++) pixel_put(pane, px + SCALE - 1 + out, py + j, colour);
 }
 
-// The outline of the land seen since `before`: along the edge of each tile new now whose neighbour is not new, a 1 px cream line, and a dark
-// pixel outside it so it holds on bright grass. The dark pixels go first, so a corner where two lines meet keeps its cream.
-function outline_draw(pane, loaded, game, room) {
+// The outline of the land seen since `before`: along the edge of each tile new now whose neighbour is not new, a 1 px cream line, and a
+// dark pixel outside it so it holds on bright grass. The dark pixels go first, so a corner where two lines meet keeps its cream.
+function outline_draw(pane, game, room) {
   const is_new = (x, y) => (known_tile_seen(game, x, y) === 1 && seen_before(room.before, x, y) === 0 ? 1 : 0);
   const left = room.col * MAPFILE_TILES_W;
   const top = room.row * MAPFILE_TILES_H;
   const at = { x: 0, y: 0, px: 0, py: 0 };
-  for (const [colour, out] of [[loaded.realm.col_ink, 1], [COLOUR_CREAM, 0]]) {
+  for (const out of [1, 0]) {
     for (let ty = 0; ty < MAPPANE_ROWS * MAPFILE_TILES_H; ty++) {
       for (let tx = 0; tx < MAPPANE_COLS * MAPFILE_TILES_W; tx++) {
         at.x = left + tx;
@@ -112,7 +116,7 @@ function outline_draw(pane, loaded, game, room) {
         if (is_new(at.x, at.y) === 0) continue;
         at.px = tx * SCALE;
         at.py = ty * SCALE;
-        tile_edges(pane, at, is_new, colour, out);
+        tile_edges(pane, at, is_new, out);
       }
     }
   }
@@ -123,7 +127,8 @@ function outline_draw(pane, loaded, game, room) {
 // record of what was seen at the last dock (mappane_seen_take's), or null to draw no outline.
 export function mappane_draw(pane, loaded, game, room) {
   pane.ask.cursor = room.cursor;
+  pane.ink = loaded.realm.col_ink;
   way_take(pane, game, room.from);
   land_draw(pane, loaded, game, room);
-  if (room.before !== null) outline_draw(pane, loaded, game, room);
+  if (room.before !== null) outline_draw(pane, game, room);
 }
