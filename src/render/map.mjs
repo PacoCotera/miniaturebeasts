@@ -29,6 +29,8 @@ const DASH_WHOLE = { on: MAPWHOLE_DASH_ON, off: MAPWHOLE_DASH_OFF };
 const VIEW_RECT ={ x: 0, y: 0, w: VIEW_W, h: VIEW_H };
 // The start map shows his own marks and nothing else of what the marks' table draws: where he means to go next expedition.
 const START_MARKS = { size: MAP_SIZE_WHOLE, layers: 0, own_only: 1 };
+// The pass that draws his own marks and no other row, after the rest (the map room's own_on_top).
+const own_pass = { size: 0, layers: 0, own_only: 1 };
 const slot = { x: 0, y: 0, w: MARKPICK_SLOT, h: MARKPICK_SLOT };   // the frame of the chosen shape in the row of shapes
 const land = mapland_new();
 const win = { level: 0, scale: 0, x: 0, y: 0, col: 0, row: 0, cols: 0, rows: 0 };   // the window being drawn
@@ -294,7 +296,10 @@ function layers_draw(view, loaded, game, ask) {
   mapland_draw(view, game, land, win);
   if (weather) mapweather_under(view, loaded, game, win);
   mapmarks_draw(view, loaded, game, win, ask);
-  if (ask.own_on_top === 1) mapmarks_draw(view, loaded, game, win, { size: ask.size, layers: 0, own_only: 1 });
+  if (ask.own_on_top === 1) {
+    own_pass.size = ask.size;
+    mapmarks_draw(view, loaded, game, win, own_pass);
+  }
   if (weather) {
     mapweather_over(view, loaded, win);
     mapflash_draw(view, loaded.mapweather, win);
@@ -307,11 +312,11 @@ function layers_draw(view, loaded, game, ask) {
 }
 
 // The menu's map through a window of the caller's choice, a piece of a larger picture: the Station's pane draws one view of it at a time.
-// window: { level, col, row, cols, rows, x, y }, as render/mapland.mjs's, the first place's corner at (x, y) of the view (negative to
+// span: { level, col, row, cols, rows, x, y }, as render/mapland.mjs's, the first place's corner at (x, y) of the view (negative to
 // scroll). ask: as map_draw's, with the map room's options (layers_draw); no pick, bump or him.
-export function map_window_draw(view, loaded, game, ask, window) {
+export function map_window_draw(view, loaded, game, ask, span) {
   mapland_bind(land, loaded);
   mapland_dark_fill(view, land, VIEW_RECT);
-  Object.assign(win, window, { scale: MAPFILE_SCALE[window.level] });
+  Object.assign(win, span, { scale: MAPFILE_SCALE[span.level] });
   layers_draw(view, loaded, game, ask);
 }
