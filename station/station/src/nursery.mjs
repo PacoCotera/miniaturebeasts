@@ -45,23 +45,34 @@ export function greenOf(st, pod) {
   if (ps.length !== 2 || !ps.every((m) => m?.genome)) return null;
   try { return S.landAllOf(st, ps[0], ps[1], Number.isFinite(pod.kinship) ? pod.kinship : S.kinshipOf(st, ps[0], ps[1])); } catch { return null; }
 }
+// A scale's ends the green could reach that none of the mine stands near.
+function scaleNews(fr, trait, land, mine) {
+  const blend = land.blends[trait.id]; if (!blend) return [];
+  const span = blend.range.map((val) => scaleAt(fr, trait, val)), lo = Math.min(...span), hi = Math.max(...span);
+  const ends = scaleEnds(trait).ends, out = [];
+  const reach = (at) => (at === 0 ? lo <= END : hi >= 1 - END);
+  const nearAt = (own, at) => { const val = scalePlace(fr, trait, own.genome)?.shows; return val != null && Math.abs(val - at) <= END; };
+  for (const at of [0, 1]) {
+    if (reach(at) && !mine.some((own) => nearAt(own, at))) out.push({ word: ends[at] ?? "", trait: trait.id, kind: "scale", at, isNew: true });
+  }
+  return out;
+}
+// A set's looks the green could bring that none of the mine shows.
+function setNews(fr, trait, land, mine) {
+  const shown = new Set(mine.map((own) => String(traitState(fr, trait, own.genome)?.shows)));
+  const fresh = (land.sets[trait.id] ?? []).filter((look) => !shown.has(String(look)));
+  return fresh.map((look) => ({ word: look, trait: trait.id, kind: "set", isNew: true }));
+}
+const traitNews = (fr, trait, land, mine) => {
+  if (trait.nature === "doing") return [];
+  return shapeOf(fr, trait) === "scale" ? scaleNews(fr, trait, land, mine) : setNews(fr, trait, land, mine);
+};
 // What a green could bring that none of your living mibis of the kind shows: a scale's end (the first or last END of the catalogue) or a set's look, in the kind's order, as the same word kinds knownWords gives.
 // The one list behind the shelf row's words, its "new to you", the board's gold and its strip.
 export function newInGreen(st, species, land) {
   const fr = frameOf(species); if (!fr || !land) return [];
-  const mine = living(st).filter((m) => S.speciesOf(m) === species && m.genome), out = [];
-  for (const ch of fr.chapters) { if (ch.sealed) continue; for (const t of ch.traits) {
-    if (t.nature === "doing") continue;
-    if (shapeOf(fr, t) === "scale") {
-      const b = land.blends[t.id]; if (!b) continue;
-      const span = b.range.map((v) => scaleAt(fr, t, v)), lo = Math.min(...span), hi = Math.max(...span), e = scaleEnds(t).ends;
-      for (const at of [0, 1]) if ((at === 0 ? lo <= END : hi >= 1 - END) && !mine.some((m) => { const v = scalePlace(fr, t, m.genome)?.shows; return v != null && Math.abs(v - at) <= END; })) out.push({ word: e[at] ?? "", trait: t.id, kind: "scale", at, isNew: true });
-    } else {
-      const shown = new Set(mine.map((m) => String(traitState(fr, t, m.genome)?.shows)));
-      for (const l of land.sets[t.id] ?? []) if (!shown.has(String(l))) out.push({ word: l, trait: t.id, kind: "set", isNew: true });
-    }
-  } }
-  return out;
+  const mine = living(st).filter((m) => S.speciesOf(m) === species && m.genome);
+  return fr.chapters.filter((ch) => !ch.sealed).flatMap((ch) => ch.traits.flatMap((trait) => traitNews(fr, trait, land, mine)));
 }
 // The shelf: rows, the new ones first, then the order the pad chose. A row: { key, kind: wild | pair | line, species, place, count, ids, words: [{ word, trait, kind, isNew }], land (a pair's green, or null), news (every look the row could bring that is new to you), parents: [{ id, name }], isNew, newest, title }
 export function shelfRows(st, order = "newest", only = null) {   // only: the row keys "Show the pods" on the board keeps (station step 9-1); null shows every row
