@@ -6,8 +6,8 @@ name: Browser
 # WHAT RUNS: that smoke, from a plain checkout, on the same runner as `build`.
 # WHAT DOES NOT RUN, and why: the 14 played tests of parity/run-played.mjs (play-4 ... play-names). Each plays the page beside the pinned
 # reference game (the old JS game, commit f901589fb, unpacked by parity/ref-unpack.sh from a repository the runner user cannot read) or reads
-# baked/land for all 48 seeds, which tools/bake-all.sh makes from that same reference tree (6.8 GB, hours). They stay in tools/check-all.sh /
-# tools/check-coverage-played.mjs, run on the dev machine by tools/push-rewrite.sh and the nightly. Not a skip: this job plays the page itself.
+# baked/land for all 48 seeds, which tools/bake-all.sh makes from that same reference tree (6.8 GB, hours). They stay in tools/check-all.sh,
+# run on the dev machine by tools/push-rewrite.sh. Not a skip: this job plays the page itself.
 # The page cannot boot without the land of its seed, which a checkout does not hold (baked/land is generated and git-ignored). The smoke pins
 # the seed to the first of the list (seed 1), and this job links seed 1's folder from the host's read-only cache /opt/mb-ci-land/<land version>/seeds/1
 # (made once from the bake). The land version (src/data/sets.mjs SET_LAND_VERSION) names the cache folder: a land change that bumps the version

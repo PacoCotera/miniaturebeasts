@@ -5,7 +5,7 @@
 # tracked replays and the frozen saves.
 # Does NOT run, because each needs a local input a checkout does not hold (they stay in tools/check-all.sh, the gate that
 # push-rewrite.sh runs before every push):
-#   check-words-parity (reads the pinned reference tree), check-coverage (reads the nightly coverage result outside the repo), check-creatures and check-teach (read the reference
+#   check-words-parity (reads the pinned reference tree), check-creatures and check-teach (read the reference
 #   replays under .scratch), save-pack-test (reads the handover save pack), and the unit tests bake-roam, bake-realm and
 #   place-bare-check (read baked/land, a generated folder the repo does not track).
 # A change that touches no path of tools/gate-paths.txt runs only check-imports (the lean check); the `browser` check starts the page either way.

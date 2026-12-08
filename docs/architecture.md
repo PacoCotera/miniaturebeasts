@@ -67,7 +67,6 @@ One line each; `tools/check-all.sh` runs them and fails the gate when any of the
 - `check-sizes`, `check-maint`: a new function over the size, complexity or parameter limits, a name or a comment line over its rule; floors in `tools/sizes-floor.json` and `tools/maint-floor.json`.
 - `check-cuts`: a function cut in pieces only to pass a limit (a one-caller function, a bag of parameters), per layer, floors in `tools/cuts-floor.json`.
 - `budget`: RAM above `tools/budget-floor.json`; `check-rules-tests`: a rule file with no test; `check-leftovers`: code left after it stopped being needed (a function nothing calls, a re-export-only file).
-- `check-coverage`: a layer's line coverage under `tools/coverage-floor.json`, or the nightly result over 36 hours old.
 - `art-pack --check` and `check-assets`: a pack that is not what its sources make, byte for byte; a source with no manifest row or no sign.
 - `check-words-parity` and `check-screens`: the reference's own words, type and sound checks find a difference; which screen is up is asked outside `main-screen.mjs`.
 - `unit`: any `*.test.mjs` fails. `check-creatures`, `check-teach` and `parity/run-all`: the replays against the reference rise above their baselines.

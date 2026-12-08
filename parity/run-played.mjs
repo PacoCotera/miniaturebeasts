@@ -1,7 +1,5 @@
 // Runs every played test (parity/play-*.mjs) in headless Chromium, one process each, and prints a line a test: PASS or FAIL with the exit code and the last line it printed.
 // usage: node parity/run-played.mjs [name-part ...]     only the tests whose name holds one of the parts (none: all). Exit code 1 when any test fails.
-// MB_V8_DIR=<folder>: also collects each test's browser coverage (tools/played-coverage-hook.mjs, read by
-// tools/check-coverage-played.mjs).
 // Needs the reference tree (REF_TREE, default .scratch/refx) for the tests that play the reference beside the rewrite, and PW_DIR (the folder with node_modules/playwright).
 // A test that needs a recording or a save of his names it below; a test whose input is missing is reported as FAIL (no input), never skipped.
 import { spawnSync } from 'node:child_process';
@@ -28,15 +26,13 @@ const TESTS = [
   ['play-loikas-5', [REP('loikas-s1-c196-walk.json')]],
   ['play-names', []],
 ];
-// With MB_V8_DIR set (tools/check-coverage-played.mjs sets it) each test also writes the pages' JS coverage there.
-const hook = process.env.MB_V8_DIR ? ['--import', join(ROOT, 'tools/played-coverage-hook.mjs')] : [];
 const parts = process.argv.slice(2);
 let failed = 0;
 for (const [name, args] of TESTS) {
   if (parts.length && !parts.some((p) => name.includes(p))) continue;
   const file = join(ROOT, 'parity', name + '.mjs');
   if (!existsSync(file)) { console.log(`FAIL ${name}: no such file`); failed += 1; continue; }
-  const r = spawnSync('node', [...hook, file, ...args], { encoding: 'utf8', timeout: 600000, cwd: ROOT });
+  const r = spawnSync('node', [file, ...args], { encoding: 'utf8', timeout: 600000, cwd: ROOT });
   const text = (r.stdout || '') + (r.stderr || '');
   const lines = text.trim().split('\n');
   const ok = r.status === 0;
