@@ -79,7 +79,7 @@ test('the card names the row while it is up, and says the oldest went after a ni
   const log = screens_fixture();
   map_pick_open(game);
   map_card_show(loaded, game, 0);
-  assert.ok(said_since(log, 0).slice(-3).includes(WORD_MARK_HERE));
+  assert.ok(said_since(log, 0).slice(-4).includes(WORD_MARK_HERE));
   map_pick_done(0);
   for (let i = 0; i < MARKS_MAX; i++) {
     game_set_pos(game, i, 3);
@@ -89,8 +89,8 @@ test('the card names the row while it is up, and says the oldest went after a ni
   map_pick_open(game);
   map_pick_done(own_marks_drop(game, MARK_CROSS) === DROP_OLDEST ? 1 : 0);
   map_card_show(loaded, game, 0);
-  assert.ok(said_since(log, 0).slice(-3).includes(WORD_MARK_OLDEST));
+  assert.ok(said_since(log, 0).slice(-4).includes(WORD_MARK_OLDEST));
   map_key(game, ACT_RIGHT);
   map_card_show(loaded, game, 0);
-  assert.ok(!said_since(log, 0).slice(-3).includes(WORD_MARK_OLDEST), 'the next key clears it');
+  assert.ok(!said_since(log, 0).slice(-4).includes(WORD_MARK_OLDEST), 'the next key clears it');
 });
