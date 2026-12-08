@@ -46,7 +46,6 @@ import { end_build, end_tally_running } from './ui/end.mjs';
 import { log_build } from './ui/log.mjs';
 import { map_ask, map_line_show, map_card_show, map_finding } from './ui/map.mjs';
 import { map_hold } from './ui/map-layers.mjs';
-import { riding_build } from './ui/riding.mjs';
 import { screen_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip } from './ui/screen.mjs';
 import {
   platform_load, platform_view, platform_view_palette, platform_screen, platform_keys, platform_frames, platform_now,
@@ -58,7 +57,7 @@ import {
   boot_open, boot_build_set, boot_progress, boot_game_on, boot_failed, boot_newer, boot_broken, boot_say, boot_reset_notice, boot_press,
   boot_frame, boot_active,
 } from './main-boot.mjs';
-import { boxes_build, boxes_show, boxes_up } from './main-boxes.mjs';
+import { boxes_build, boxes_show, boxes_up, fx_world } from './main-boxes.mjs';
 import { faces_build, faces_show } from './main-faces.mjs';
 import {
   fxs, fx_build, fx_before_press, fx_press, fx_before_draw, fx_over, fx_screen, fx_frame, fx_tally, fx_veil, fx_keys_wait, fx_map_look,
@@ -76,8 +75,11 @@ import { wipe_build, wipe_before, wipe_after, wipe_paint } from './main-wipe.mjs
 import { wipe_frame } from './ui/wipe.mjs';
 import {
   screen_up, screen_hold, HOLD_NONE, HOLD_PEEK, HOLD_MAP, SCREEN_FIELD, SCREEN_FACES, SCREEN_MAP, SCREEN_MENU, SCREEN_LOG, SCREEN_RIDING,
+  SCREEN_WATCH,
 } from './main-screen.mjs';
-import { sheets_show } from './main-sheets.mjs';
+import { sheets_show, sheets_build } from './main-sheets.mjs';
+import { watch_face } from './ui/watch.mjs';
+import { world_watch_ground_draw } from './render/world-ground.mjs';
 
 const STORE_KEY = 'mbrw-companion-save-1';   // the rewrite's own keys: the game on the same site keeps its saves under others
 const NOTE_KEY = 'mbrw-companion-leftout-1';
@@ -109,14 +111,15 @@ function place_redraw() {
   const world = world_get(play.game.slot);
   const cam = play.cams[play.game.slot];
   scene.lv = lv;
-  light_set(scene.light, status.level);   // the clock's light for this picture
+  light_set(scene.light, status.level, status.part);   // the clock's light for this picture
   seen_far_fill(play.game, lv, far);
   fx_veil(play.game, far, lv.grid.width, lv.grid.height, platform_now());   // the Call's ring lifts the veil behind itself
   veil_make(scene.veil, far, lv.grid.width + 2 * EDGE_M, lv.grid.height + 2 * EDGE_M);
   camera_follow(cam, world.pic_w, world.pic_h, play.game.x + APRON, play.game.y + APRON);
   const out = pan_active(pan) === 1 ? pan_frac(pan, platform_now()) : 0;
   fx_before_draw(play.game, scene, platform_now(), 1 - platform_reduced_motion());
-  if (out === 0) {
+  if (out === 0 && screen_up() === SCREEN_WATCH) world_watch_ground_draw(view.pixels, port_of(view.pixels, cam), world, loaded.set, scene);
+  else if (out === 0) {
     world_draw(port_of(view.pixels, cam), world, loaded.set, loaded.art, scene);
     fx_over(view.pixels, cam, loaded.fxart, platform_now());
     cues_over(view.pixels, loaded, cam, play.game);
@@ -146,18 +149,9 @@ function world_redraw() {
   }
 }
 
-// The field's view: 1 the place alone, 2 the place with a box (the menu, the haunt card) over part of it (the name tag stays, under it), 0
-// any other screen, the peek or a pan. The Probe and her page do not count: the effects are drawn under them as before.
-function fx_world() {
-  const up = screen_up();
-  if (play.game.phase !== PHASE_PLACE || play.game.slot < 0 || play.peeking !== 0 || pan_active(pan) !== 0) return 0;
-  if (boxes_up(up) === 1) return 2;
-  return up === SCREEN_FIELD || up === SCREEN_FACES ? 1 : 0;
-}
-
 function view_redraw() {
   view_paint();
-  const world = fx_world();
+  const world = fx_world(play, pan_active(pan));
   const look = {
     cam: world !== 0 ? play.cams[play.game.slot] : null, now: platform_now(), motion: 1 - platform_reduced_motion(), scene, art: loaded.art,
   };
@@ -165,6 +159,9 @@ function view_redraw() {
   wipe_paint(look.now);
   if (card_live !== null) card_show(card_live.pixels(), loaded.cards);   // a card up lies over the whole screen
 }
+
+// The watch view lies on the place's own ground, drawn as the walk draws it and nothing more (place_redraw).
+function watch_ground() { if (screen_up() === SCREEN_WATCH && watch_face() === 0) place_redraw(); }
 
 function view_paint() {
   expedition_status(status, play.game, play.held);
@@ -177,6 +174,7 @@ function view_paint() {
   if ((menu || up === SCREEN_MAP) && status_is_teach(status) === 1) status.msg_kind = MSG_NONE;
   // the Probe or her page lies over the whole screen (main-faces.mjs)
   if (faces_show(play.game, loaded.realm, status.part) === 1) { screen_view_changed(); return; }
+  watch_ground();
   // the Log, Riding, the sealed report or the Case lies over the whole screen (main-sheets.mjs)
   if (sheets_show(view.pixels, play.game, scene, loaded, status) === 1) { screen_view_changed(); return; }
   if (play.game.phase === PHASE_PLACE && play.peeking) peek_redraw();
@@ -228,7 +226,7 @@ function press_run(action) {
   fx_press(play.game, play.game.slot >= 0 ? play.held.lv[play.game.slot] : null, platform_now(), 1 - platform_reduced_motion());
   const up = screen_up();
   // the clock crossed into dusk or night, or the night passed: its card
-  if (up === SCREEN_FIELD || up === SCREEN_MAP || up === SCREEN_FACES) card_note(play.game, spent, days);
+  if (up === SCREEN_FIELD || up === SCREEN_MAP || up === SCREEN_FACES || up === SCREEN_WATCH) card_note(play.game, spent, days);
   game_changed();
 }
 
@@ -429,7 +427,7 @@ async function game_start() {
   end_build(hud);
   tabs_build();
   log_build(hud, faces);
-  riding_build(hud, faces);
+  sheets_build(hud, faces);
   faces_build(lvgl, loaded, scene, hud, faces.two);   // the Probe and her page (the part-of-day pictures of the margin for where she keeps)
   card_live = platform_image_live(lvgl, CARD_W, CARD_H);
   card_build(card_live.dsc);
@@ -466,7 +464,8 @@ function game_frame(now) {
   fx_tally(play.game, now, motion, cargo_is_end());
   const tally = cargo_is_end() === 1 && end_tally_running(now) === 1;
   const swept = wipe_frame(now);
-  const moved = tally ? 0 : fx_frame(play.game, now, motion, fx_world(), play.game.slot >= 0 ? play.held.lv[play.game.slot] : null);
+  const moved = tally ? 0
+    : fx_frame(play.game, now, motion, fx_world(play, pan_active(pan)), play.game.slot >= 0 ? play.held.lv[play.game.slot] : null);
   if (tally || moved === 1 || swept === 1) view_redraw();
   pan_frame(now);
   cond_line_blink(now, motion);

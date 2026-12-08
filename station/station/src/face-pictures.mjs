@@ -40,8 +40,15 @@ export function facePicture(r, spec, rgb) {
   for (let i = 0; i < n; i++) for (const [x, y] of [[i, 0], [i, n - 1], [0, i], [n - 1, i]]) out.set(line, (y * n + x) * 4);   // the 1 px frame
   if (spec.ticks.sizes.includes(n)) { const tick = rgb(spec.ticks.colour), arm = spec.ticks.arm;   // a tick at each corner, on the frame: arm px along each side from the corner
     for (let k = 0; k < arm; k++) for (const [x, y] of [[k, 0], [0, k], [n - 1 - k, 0], [n - 1, k], [k, n - 1], [0, n - 1 - k], [n - 1 - k, n - 1], [n - 1, n - 1 - k]]) out.set(tick, (y * n + x) * 4); }
+  if (r.round) {   // a bead: the corners outside the circle clear, a ring of the spec's round colour round it
+    const ring = rgb(spec.round.ring), centre = (n - 1) / 2;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const dist = Math.hypot(x - centre, y - centre), at = (y * n + x) * 4;
+      if (dist > n / 2) out[at + 3] = 0; else if (dist > n / 2 - spec.round.width) out.set([...ring, 255], at);
+    }
+  }
   if (r.faded) { const keep = spec.faded.keep, fg = rgb(spec.faded.ground); for (let i = 0; i < n * n; i++) for (let c = 0; c < 3; c++) out[i * 4 + c] = Math.round(keep * out[i * 4 + c] + (1 - keep) * fg[c]); }
   return { w: n, h: n, rgba: out, ms: performance.now() - t0, standIn: !(r.faceArt || stand || (win && r.art)) };
 }
-// The id a face request names: face:{mibi}:{size}, with :faded for a released mibi.
-export const faceId = (mibi, size, faded) => `face:${mibi}:${size}${faded ? ":faded" : ""}`;
+// The id a face request names: face:{mibi}:{size}, with :round for a bead and :faded for a released mibi.
+export const faceId = (mibi, size, faded, round = false) => `face:${mibi}:${size}${round ? ":round" : ""}${faded ? ":faded" : ""}`;

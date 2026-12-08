@@ -34,7 +34,7 @@ import {
 import { POD_SHELL_COUNT } from './data/hold.mjs';
 import { VIEW_W, VIEW_H, COVER_CLEAR } from './data/walk.mjs';
 import { MAPFILE_TILES_W, MAPFILE_TILES_H } from './data/mapfile.mjs';
-import { FACE_DAY_ONE, FACE_DAY_TWO, FACE_SKETCH } from './data/day.mjs';
+import { FACE_DAY_ONE, FACE_DAY_TWO, FACE_SKETCH, FACE_CUT } from './data/day.mjs';
 import { SET_LAND_DIR } from './data/sets.mjs';
 import { WORD_NOT_BAKED, WORD_NOT_HELD } from './data/save-words.mjs';
 import {
@@ -83,12 +83,12 @@ export function corner_image(module, loaded) {
   return corner;
 }
 
-// The part-of-day pictures at 1x and 2x and the Log's sketch as images in the module's memory (image descriptor handles).
+// The part-of-day pictures at 1x and 2x, the Log's sketch and the watch view's cuts as images in the module's memory.
 export function face_images(module, loaded) {
   const make = (bgra, size) => platform_image(module, size, size, bgra);
   return {
     one: loaded.faces.one.map((face) => make(face, FACE_DAY_ONE)), two: loaded.faces.two.map((face) => make(face, FACE_DAY_TWO)),
-    sketch: make(loaded.faces.sketch, FACE_SKETCH),
+    sketch: make(loaded.faces.sketch, FACE_SKETCH), cut: loaded.faces.cut.map((cut) => make(cut, FACE_CUT)),
   };
 }
 

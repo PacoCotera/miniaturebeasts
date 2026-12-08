@@ -8,6 +8,7 @@ import * as BACK from '../src/data/back-words.mjs';
 import * as BOOT from '../src/data/boot-words.mjs';
 import * as MAP from '../src/data/map-words.mjs';
 import * as SAVE from '../src/data/save-words.mjs';
+import * as WATCH from '../src/data/watch-words.mjs';
 import { compare } from './words-ref.mjs';
 
 const check = compare();
@@ -30,5 +31,6 @@ check.wanted('map: the rewrite\'s own words', own_map, 'aca8451ca4870688','the e
 
 check.wanted('boot: the screens outside the game', BOOT, 'b55af052ab47149b','the rewrite\'s own notice, kept-save and load-failed screens');
 check.wanted('save: what a save the page cannot play says', SAVE, 'f1d0fb4cc69823bb','the converter\'s messages, only in the rewrite');
+check.wanted('watch: the watch view and the field note card', WATCH, 'd48d5b9b3ad4fc9e', 'the words of the watch screen, new in the rewrite; stand-ins for the editor');
 
 check.finish('the words the rewrite writes itself stand as pinned, the shared ones are the reference\'s');

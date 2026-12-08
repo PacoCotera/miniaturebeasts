@@ -203,6 +203,14 @@ static int compose_tokens(uint8_t *px, int w, int h, const char *ops, size_t len
       if (ring_mask(mask, bw, bh, 1, 0, 1) < 0) { free(mask); return -1; }
       for (int yy = 0; yy < bh; yy++) for (int xx = 0; xx < bw; xx++) if (mask[yy * bw + xx]) put(px, w, h, x + xx, y + yy, rgb);
       free(mask);
+    } else if (nl == 4 && strncmp(name, "disc", 4) == 0 && tok[i].size == 6) {   /* ["disc", x, y, w, h, colour]: a filled ellipse in the box (a contact shadow, drawn at an opacity by prim_sprite_opa); not a focus ring, so it sets no ring flag */
+      if (!COL(4)) return -1;
+      int x = A(0), y = A(1), bw = A(2), bh = A(3);
+      if (g_bad || bw < 1 || bh < 1 || x < 0 || y < 0 || x + bw > w || y + bh > h || (long)bw * bh > 1024L * 600) return -1;
+      uint8_t *mask = (uint8_t *)malloc((size_t)bw * bh); if (!mask) return -1;
+      if (ring_mask(mask, bw, bh, 4000, 0, 1) < 0) { free(mask); return -1; }
+      for (int yy = 0; yy < bh; yy++) for (int xx = 0; xx < bw; xx++) if (mask[yy * bw + xx]) put(px, w, h, x + xx, y + yy, rgb);
+      free(mask);
     } else if (nl == 8 && strncmp(name, "rcorners", 8) == 0 && tok[i].size == 7) {   /* ["rcorners", x, y, w, h, radius, colour]: the corners of a w x h box that lie outside its rounded shape, in colour (a square picture seated in a rounded window) */
       if (!COL(5)) return -1;
       int x = A(0), y = A(1), bw = A(2), bh = A(3), radius = A(4);

@@ -1,0 +1,100 @@
+// Tests of the watch view's presses (main-watch.mjs): ✓ Note is the field's note and opens the card, a step nearer or farther spends one
+// light and turns her one beat, ← leaves, and the view shuts by itself when her play ends.
+// Run: node --test src/main-watch.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { watch_or_press, watch_press } from './main-watch.mjs';
+import { watch_open, watch_close, watch_is_open, watch_face, watch_card_close } from './ui/watch.mjs';
+import { game_new, game_set_pos, game_here, game_set_phase, game_set_cell } from './state/game.mjs';
+import { night_met_add } from './state/night.mjs';
+import { game_cr_add } from './state/creature.mjs';
+import { game_cr_hab_start } from './state/creature-routine.mjs';
+import { sites_new } from './state/sites.mjs';
+import { cr_spec } from './state/creature-fixture.mjs';
+import { place_hand } from './store/place-hand.test.mjs';
+import { level_make } from './store/level.mjs';
+import { watch_read } from './rules/watch.mjs';
+import { ACT_UP, ACT_DOWN, ACT_CONFIRM, ACT_BACK } from './data/codes.mjs';
+import { MAP_W, MAP_CELLS, PHASE_PLACE } from './data/expedition.mjs';
+import { HAB_SLEEP, HAB_NONE } from './data/habit.mjs';
+import { BOOK_HABIT } from './data/log.mjs';
+
+const ID = 8;
+
+// A named Loika at (10, 5) playing the sleep habit (a tell of 2 first), him at (px, 5).
+function scene(px) {
+  const g = game_new();
+  game_set_cell(g, 3 * MAP_W + 8, 0);
+  game_set_pos(g, px, 5);
+  const i = game_cr_add(g, cr_spec({ id: ID, x: 10, y: 5, wary: 50, drive: 60 }));
+  night_met_add(g.night, ID, 1);
+  game_cr_hab_start(g, i, HAB_SLEEP, 0, 2);
+  game_set_phase(g, PHASE_PLACE);
+  const lv = level_make(place_hand(20, 16), Uint8Array.from([0, 1]));
+  lv.veilable.fill(0);   // nothing is veiled: every tile is seen
+  lv.cw = {
+    seed: 1, sites: sites_new(), field_n: 0, field_key: new Int16Array(40), field: [], shut: new Uint8Array(20 * 16),
+    scratch: new Int16Array(20 * 16), loika_n: 0, loika_id: new Int16Array(12),
+  };
+  watch_open(ID, g.cell);
+  return { g, i, held: { lv: [lv], realm: { land: new Uint8Array(MAP_CELLS) } } };
+}
+
+test('✓ Note makes the field\'s note, spends its one light and opens the card; the same range again writes nothing', () => {
+  const s = scene(5);   // 5 tiles: mid
+  const spent = s.g.spent;
+  watch_press(s.g, s.held, ACT_CONFIRM);
+  assert.equal(s.g.book.kind[0], BOOK_HABIT);
+  assert.equal(s.g.book.count >= 1, true);
+  assert.equal(watch_face(), 1);
+  assert.equal(s.g.spent > spent, true);
+  watch_press(s.g, s.held, ACT_CONFIRM);
+  assert.equal(watch_face(), 0);
+  assert.equal(watch_is_open(), 0, 'Keep goes back to the field');
+  watch_open(ID, s.g.cell);
+  const rows = s.g.book.count;
+  watch_press(s.g, s.held, ACT_CONFIRM);
+  assert.equal(s.g.book.count, rows);
+  assert.equal(watch_face(), 0, 'no card for a note that was not made');
+  watch_close();
+});
+
+test('▲ is one step nearer and ▼ one step farther, one light each', () => {
+  const s = scene(3);
+  const spent = s.g.spent;
+  const before = watch_read(s.g, s.held.lv[0], s.i).beat;
+  watch_press(s.g, s.held, ACT_UP);
+  assert.equal(s.g.x, 4);
+  assert.equal(s.g.spent, spent + 1);
+  assert.equal(game_here(s.g).cr_hab_n[s.i], before + 2 + 1, 'her play went on one beat');
+  watch_press(s.g, s.held, ACT_DOWN);
+  assert.equal(s.g.x, 3);
+  assert.equal(s.g.spent, spent + 2);
+  watch_close();
+});
+
+test('← leaves, and the view shuts by itself when her play ends', () => {
+  const s = scene(5);
+  watch_press(s.g, s.held, ACT_BACK);
+  assert.equal(watch_is_open(), 0);
+  watch_open(ID, s.g.cell);
+  game_here(s.g).cr_hab[s.i] = HAB_NONE;
+  watch_press(s.g, s.held, ACT_UP);
+  assert.equal(watch_is_open(), 0);
+  watch_card_close();
+});
+
+test('✓ on the field opens the view only on a named wild one at her habit; any other press is the expedition\'s', () => {
+  const s = scene(5);
+  watch_close();
+  watch_or_press(s.g, s.held, ACT_CONFIRM);
+  assert.equal(watch_is_open(), 1);
+  watch_close();
+  const y = s.g.y;
+  watch_or_press(s.g, s.held, ACT_UP);
+  assert.equal(watch_is_open(), 0, 'only ✓ opens it');
+  assert.equal(s.g.y, y - 1, 'the arrow walked');
+  game_here(s.g).cr_hab[s.i] = HAB_NONE;
+  watch_or_press(s.g, s.held, ACT_CONFIRM);
+  assert.equal(watch_is_open(), 0);
+});

@@ -384,6 +384,11 @@ export function screen_top() {
   return ui.top;
 }
 
+// The goal band goes below the screen: a sheet opened straight from the field (the watch screen) is drawn over a band the field left up.
+export function screen_hide_band() {
+  lv.obj_set_pos(ui.band, 0, SCREEN_H);
+}
+
 // The message box goes below the screen (the Case shows none, as the reference's).
 export function screen_hide_message() {
   lv.obj_set_pos(ui.msg_box, 0, SCREEN_H);

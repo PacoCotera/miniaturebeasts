@@ -7,7 +7,7 @@ import { arrivalOf } from "../arrival.mjs";
 // The screens whose open work the arrival never interrupts (frame.json navigation.dock): Home and Cargo are in `stays` for navigation only.
 export function interrupted(h) {
   const ui = h.ui, d = h.specs.frame.navigation.dock;
-  if (ui.panel || (d.namerStays && ui.screen === "habitat" && (ui.hab?.namer || ui.hab?.placer))) return true;
+  if (ui.panel || (d.namerStays && ui.screen === "habitat" && (ui.hab?.namer || ui.hab?.placer || ui.hab?.hatchcard))) return true;
   const open = { cross: !!ui.cross, sitting: true };
   return d.stays.some((s) => s !== "home" && s !== "cargo" && s === ui.screen && open[s]);
 }

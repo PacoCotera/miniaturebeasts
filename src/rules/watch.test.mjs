@@ -1,0 +1,73 @@
+// Unit tests of rules/watch.mjs: who the watch view is about, the step nearer or farther, and what the view reads of her.
+// Run: node --test src/rules/watch.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { watch_slot, watch_step, watch_read, watch_sample, WATCH_NONE } from './watch.mjs';
+import { game_new, game_set_pos, game_here } from '../state/game.mjs';
+import { night_met_add } from '../state/night.mjs';
+import { game_cr_add } from '../state/creature.mjs';
+import { game_cr_hab_start, game_cr_hab_step } from '../state/creature-routine.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
+import { place_hand } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
+import { ACT_UP, ACT_RIGHT, ACT_DOWN, ACT_LEFT } from '../data/codes.mjs';
+import { HAB_SHAKE, NOTE_B_ITEM, HAB_SLEEP, HAB_NONE, RANGE_FAR, RANGE_MID, RANGE_NEAR, GOT_COAT, GOT_FACE, GOT_PLACE } from '../data/habit.mjs';
+import { STAY_NEAR } from '../data/ease.mjs';
+import { SAMPLE_NONE, SAMPLE_TAKEN, SAMPLE_COME } from '../data/watch.mjs';
+
+const ID = 8;
+
+// A named Loika at (10, 5) playing the sleep habit with a tell of 2, him at (px, py) by day in clear air.
+function scene(px, py = 5) {
+  const g = game_new();
+  game_set_pos(g, px, py);
+  const i = game_cr_add(g, cr_spec({ id: ID, x: 10, y: 5, wary: 50, drive: 60 }));
+  night_met_add(g.night, ID, 1);
+  game_cr_hab_start(g, i, HAB_SLEEP, 0, 2);
+  return { g, i, lv: level_make(place_hand(20, 16), Uint8Array.from([0, 1])) };
+}
+
+test('she is found while her habit plays in sight, and not once it has ended', () => {
+  const s = scene(6);
+  assert.equal(watch_slot(s.g, ID), s.i);
+  assert.equal(watch_slot(s.g, ID + 1), WATCH_NONE);
+  game_here(s.g).cr_hab[s.i] = HAB_NONE;
+  assert.equal(watch_slot(s.g, ID), WATCH_NONE);
+});
+
+test('nearer is a step toward her along the longer distance, farther the way back', () => {
+  const s = scene(6, 5);
+  assert.equal(watch_step(s.g, s.i, true), ACT_RIGHT);
+  assert.equal(watch_step(s.g, s.i, false), ACT_LEFT);
+  game_set_pos(s.g, 10, 1);
+  assert.equal(watch_step(s.g, s.i, true), ACT_DOWN);
+  assert.equal(watch_step(s.g, s.i, false), ACT_UP);
+});
+
+test('the view reads her range, the tiles, what a note gives, the beat and the stay', () => {
+  const s = scene(2);   // 8 tiles
+  let out = watch_read(s.g, s.lv, s.i);
+  assert.deepEqual([out.hab, out.id, out.tiles, out.range, out.gives, out.stay], [HAB_SLEEP, ID, 8, RANGE_FAR, GOT_PLACE, -1]);
+  assert.equal(out.beat, -2, 'in her tell, before the first beat');
+  game_set_pos(s.g, 6, 5);   // 4 tiles
+  out = watch_read(s.g, s.lv, s.i);
+  assert.deepEqual([out.range, out.gives], [RANGE_MID, GOT_COAT]);
+  game_set_pos(s.g, 9, 5);   // 1 tile
+  out = watch_read(s.g, s.lv, s.i);
+  assert.deepEqual([out.range, out.gives], [RANGE_NEAR, GOT_FACE]);
+  assert.ok(out.stay >= 0 && STAY_NEAR >= 1, 'the stay counts within 2 tiles');
+  game_cr_hab_step(s.g, s.i);
+  game_cr_hab_step(s.g, s.i);
+  game_cr_hab_step(s.g, s.i);
+  out = watch_read(s.g, s.lv, s.i);
+  assert.equal(out.beat, 1, 'three actions in, one past the tell of 2: the second beat, counted from 0');
+});
+
+test('the card says the sample taken, to come for, or nothing', () => {
+  const took = 2 << NOTE_B_ITEM;
+  assert.equal(watch_sample(HAB_SLEEP, RANGE_NEAR, took), SAMPLE_TAKEN);
+  assert.equal(watch_sample(HAB_SLEEP, RANGE_MID, 0), SAMPLE_COME);
+  assert.equal(watch_sample(HAB_SLEEP, RANGE_NEAR, 0), SAMPLE_NONE);
+  assert.equal(watch_sample(HAB_NONE, RANGE_MID, 0), SAMPLE_NONE);
+  assert.equal(watch_sample(HAB_SHAKE, RANGE_MID, 0), SAMPLE_NONE);
+});

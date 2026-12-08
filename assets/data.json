@@ -229,6 +229,15 @@
    "note": "the header says nothing of who wrote the lines; commit 06e1253c (Step 8b) added the file"
   },
   {
+   "name": "words/watch-words",
+   "file": "src/data/watch-words.mjs",
+   "sha256": "0393bedb5c8d88720e6f5bce091ea1e73f2f2a444df784edb920b475cc845387",
+   "origin": "ours",
+   "given_by": "stand-in words of the watch view and the field note card (pictures 04 and 05), written with the screen; the editor's to replace",
+   "made": "typed",
+   "check": "parity/check-words-own.mjs"
+  },
+  {
    "name": "words/species-words",
    "file": "src/data/species-words.mjs",
    "sha256": "ee79f708c37dbd267554e4d7b7f90c992fb29647c69d9ebb6b6b73926c6a7bac",

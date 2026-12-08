@@ -21,12 +21,11 @@ export const COST_TAKE = 1;
 export const COST_WAIT = 1;           // "Keep still": every action moves the clock one, the Wait too
 export const COST_MAP_STEP = 10;
 
-// The light levels a place takes from the clock (the reference's light-levels.mjs): 0 clear, 5 night, 6 dusk. The first half of the dawn is
-// dusk's light, so the night does not jump to full day.
+// The light levels a place takes from the clock (the reference's light-levels.mjs): 0 clear, 5 night, 6 dusk. Dawn, morning and
+// afternoon are clear too; render/light.mjs gives each its own table by the part of day.
 export const LEVEL_CLEAR = 0;
 export const LEVEL_NIGHT = 5;
 export const LEVEL_DUSK = 6;
-export const DAWN_DUSK_UNTIL = 25;
 
 // At night a Call reaches as in a fog bank: 4 tiles, where the day's is 7 (the reference's CALL_R_FOG_PLACE).
 export const CALL_R_NIGHT = 4;
@@ -50,9 +49,11 @@ export const NOTE_HOLD_PRESSES = 2;
 // lays them out in its top bar at the start of a walk: the frame's corner, the glass inside it, and the world turn's "T" and number beside
 // it. The light's pack (baked/pack/light.pack): the tables the day's parts draw the world through (256 numbers each, in the order of the
 // table below), then the veil's cover table.
-export const LIGHT_TABLE_NAMES = ['night', 'dusk', 'dusk_lit', 'lit_near', 'dark', 'dark2', 'storm', 'fog'];   // an entry's place here
-export const LIGHT_ENTRY_VEIL_COVER = 8;
-export const LIGHT_ENTRIES = 9;
+export const LIGHT_TABLE_NAMES = [   // an entry's place here
+  'lit_near', 'dark', 'storm', 'fog', 'dawn', 'morning', 'afternoon', 'dusk', 'night', 'crown',
+];
+export const LIGHT_ENTRY_VEIL_COVER = 10;
+export const LIGHT_ENTRIES = 11;
 
 // The day strip's pack (baked/pack/daystrip.pack): the frame and the overlay, then each strip, each a picture and its colours.
 export const DAYSTRIP_ENTRY_FRAME = 0;
@@ -60,13 +61,17 @@ export const DAYSTRIP_ENTRY_OVERLAY = 2;
 export const DAYSTRIP_ENTRY_STRIP = 4;     // strip i: picture at DAYSTRIP_ENTRY_STRIP + 2 * i, its colours after it
 
 // The faces' pack (baked/pack/faces.pack): for each part of day its 14 px picture, then its 28 px one (each followed by its colours), then
-// the Log's 48 px sketch of a met Loika.
+// the Log's 48 px sketch of a met Loika, then the watch view's cuts of her (FACE_CUTS of them, in the order of the poses of
+// data/watch.mjs, each a picture and its colours).
 export const FACE_ENTRY_DAY = 0;           // part p: 14 px at FACE_ENTRY_DAY + 4 * p, 28 px at + 4 * p + 2
 export const FACE_ENTRY_SKETCH = 24;
-export const FACE_ENTRIES = 26;
+export const FACE_ENTRY_CUT = 26;
+export const FACE_CUTS = 6;
+export const FACE_ENTRIES = FACE_ENTRY_CUT + 2 * FACE_CUTS;
 export const FACE_DAY_ONE = 14;
 export const FACE_DAY_TWO = 28;
 export const FACE_SKETCH = 48;
+export const FACE_CUT = 228;
 
 export const STRIP_GLASS_W = 64;
 export const STRIP_GLASS_H = 15;

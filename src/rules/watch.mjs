@@ -1,0 +1,72 @@
+// The watch view's reading of a play: who ✓ opens it on, whether she is still playing, and what the view says of her (range, tiles, what a
+// note gives now, the stay that is left, the beat). Reads only: the note, the stay and the heard step are the field's own rules, and the
+// view's keys go through them (main-watch.mjs).
+import { ACT_UP, ACT_RIGHT, ACT_DOWN, ACT_LEFT, CHECK_KEEP, CHECK_KEEP_TO } from '../data/codes.mjs';
+import { HAB_NONE, HAB_SAMPLE, RANGE_NEAR, NOTE_B_ITEM } from '../data/habit.mjs';
+import { SAMPLE_NONE, SAMPLE_TAKEN, SAMPLE_COME } from '../data/watch.mjs';
+import { game_here } from '../state/game.mjs';
+import { night_is_named } from '../state/night.mjs';
+import { cheb } from './cheb.mjs';
+import { finds_action } from './finds.mjs';
+import { check_label_slot } from './check-her.mjs';
+import { ease_stay_left } from './ease.mjs';
+import { note_range, note_gives_now } from './note.mjs';
+import { sight_reaches } from './sight.mjs';
+
+export const WATCH_NONE = -1;
+
+// What the view says of her, one fixed record as the other rules keep theirs: filled by watch_read.
+const READING = { hab: 0, id: 0, tiles: 0, range: 0, gives: 0, stay: 0, beat: 0 };
+
+// The named wild one ✓ is about while she plays a habit, as her place in the list, or WATCH_NONE: the same answer the check button gives
+// for keeping still, so the view opens on whoever ✓ would have noted.
+export function watch_who(game, lv, world) {
+  const action = finds_action(game, lv, world);
+  if (game.carry !== 0 || (action !== CHECK_KEEP && action !== CHECK_KEEP_TO)) return WATCH_NONE;
+  const place = game_here(game);
+  const i = check_label_slot();
+  return place.cr_hab[i] !== HAB_NONE && night_is_named(game.night, place.cr_id[i]) === 1 ? i : WATCH_NONE;
+}
+
+// Where creature `id` stands in the list while her habit still plays and she is in sight, else WATCH_NONE.
+export function watch_slot(game, id) {
+  const place = game_here(game);
+  for (let i = 0; i < place.cr_n; i++) {
+    if (place.cr_id[i] !== id) continue;
+    const plays = place.cr_hab[i] !== HAB_NONE && place.cr_gone[i] === 0 && place.cr_hide[i] === 0;
+    return plays && sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 1 ? i : WATCH_NONE;
+  }
+  return WATCH_NONE;
+}
+
+// The press that takes one step toward her (nearer) or away from her along the longer of the two distances.
+export function watch_step(game, i, nearer) {
+  const place = game_here(game);
+  const dx = place.cr_x[i] - game.x;
+  const dy = place.cr_y[i] - game.y;
+  const toward = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? ACT_RIGHT : ACT_LEFT) : (dy > 0 ? ACT_DOWN : ACT_UP);
+  if (nearer) return toward;
+  return toward === ACT_RIGHT ? ACT_LEFT : toward === ACT_LEFT ? ACT_RIGHT : toward === ACT_DOWN ? ACT_UP : ACT_DOWN;
+}
+
+// What the view says of her now: her habit, the range and the tiles, what a note would give, the light left of the stay (-1 beyond 2
+// tiles) and the beat she is on (below 0 while she still holds her tell). Returns the one record, valid until the next read.
+export function watch_read(game, lv, i) {
+  const place = game_here(game);
+  const out = READING;
+  out.hab = place.cr_hab[i];
+  out.id = place.cr_id[i];
+  out.tiles = cheb(place.cr_x[i], place.cr_y[i], game.x, game.y);
+  out.range = note_range(out.tiles);
+  out.gives = note_gives_now(game, lv, out.range);
+  out.stay = ease_stay_left(game, i, game.x, game.y);
+  out.beat = place.cr_hab_n[i] - place.cr_hab_tell[i];
+  return out;
+}
+
+// What the note's card says of the sample, from the note's own record: taken when the note left one (its item part), to come for when the
+// habit gives one and the note was not from near, else nothing. A near note that left none (already kept, or no room) adds no line.
+export function watch_sample(hab, range, parts) {
+  if (((parts >> NOTE_B_ITEM) & 3) !== 0) return SAMPLE_TAKEN;
+  return hab !== HAB_NONE && HAB_SAMPLE[hab] !== 0 && range !== RANGE_NEAR ? SAMPLE_COME : SAMPLE_NONE;
+}

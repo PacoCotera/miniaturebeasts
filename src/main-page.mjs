@@ -116,7 +116,8 @@ function dialogs_open(play, on_changed, save_text) {
 
 // The Station's tab: asked for once the build carries a Station, marked asleep while the Companion is not at home.
 async function station_open() {
-  const url = page.root + 'station/?embed';
+  // raw: the page scales the frame (station-frame.mjs), so the Station draws its face at its own size, not also at its dpr step
+  const url = page.root + 'station/?embed&raw';
   page.present = page.root !== '' && (await frame_present(url)) ? 1 : 0;
   bar_station_present(page.present === 1);
   page.home = platform_store_get(HOME_KEY) === '1' ? 1 : 0;

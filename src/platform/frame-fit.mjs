@@ -95,6 +95,9 @@ function companion_place(plan, snap) {
   const screen = document.getElementById('screen');
   screen.style.width = sw + 'px';
   screen.style.height = SCREEN_H * scale + 'px';
+  // Nearest-pixel sampling at a part-pixel scale drops and doubles columns, and the dither wash of the watch view breaks into noise; smooth
+  // sampling averages it to the tone it is meant to give (the Station's rule, tellNarrow in play/src/shell.mjs): nearest only where whole.
+  screen.style.imageRendering = Math.abs(scale * dpr_get() - Math.round(scale * dpr_get())) < 1e-6 ? 'pixelated' : 'auto';
   const co = document.getElementById('co-window');
   co.style.height = fit_up(SCREEN_H * scale) + 'px';
   co.style.width = sw + 'px';

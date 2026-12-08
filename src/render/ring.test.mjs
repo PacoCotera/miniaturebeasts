@@ -1,4 +1,4 @@
-// Unit tests of the carry ring (render/ring.mjs): the frames drawn are the signed pictures of assets/fx/ pixel for pixel, the radius is the
+// Unit tests of the carry ring (render/ring.mjs): the frames drawn are the pictures of assets/fx/ pixel for pixel, the radius is the
 // status record's, and the heard picture and the dash's crawl are chosen as data/ring.mjs says. Run: node --test src/render/ring.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';

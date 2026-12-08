@@ -5,8 +5,8 @@ import { LIGHT_TABLE_NAMES, LIGHT_ENTRY_VEIL_COVER, LIGHT_ENTRIES } from '../dat
 import { PACK_LIGHT } from '../data/pack-file.mjs';
 import { pack_new, pack_open_n, pack_table, pack_table_of, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
 
-// bytes: the file. Returns { err, tables, veil_cover }: tables.night, .dusk, .dusk_lit, .lit_near, .dark, .dark2, .storm and .fog are
-// 256 numbers each; veil_cover the bytes render/veil.mjs veil_cover_load takes (it checks their size).
+// bytes: the file. Returns { err, tables, veil_cover }: tables.lit_near, .dark, .storm, .fog, .dawn, .morning, .afternoon, .dusk, .night
+// and .crown (the night's trees) are 256 numbers each; veil_cover the bytes render/veil.mjs veil_cover_load takes (it checks their size).
 export function light_load(bytes) {
   const out = { err: PACK_OK, tables: null, veil_cover: null };
   const pack = pack_new();

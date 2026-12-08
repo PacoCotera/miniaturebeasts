@@ -242,9 +242,13 @@
  "seen": "newLooksOf (specimen-props.mjs) is the one definition of a new look for Home, Level 1 and the Level 2 glints. Entering Level 2 of species X (from Level 1, from Level 3 by ←, or by \"Open the guide\") sets the unsaved note ui.lib.pending[X] to X's guide looks in chapters not shut, as of that entry (a later entry to X replaces it; a met-only entry sets an empty note); leaving the Library (the first screen that is neither library nor library.*) adds only the species in the note to st.libSeen and saves. Entering the Library notes nothing; nothing is recorded on entry or inside the Library",
  "faces": {
   "id": "face:{mibi}:{size}, with :faded when that mibi is released",
-  "sizes": [18, 24, 40, 56, 64],
+  "sizes": [18, 24, 32, 40, 56, 64],
   "ground": "libGround",
   "frame": "libLine",
+  "round": {
+   "ring": "bone", "width": 2,
+   "note": "a face asked round (the hatch card's beads) has the corners outside its circle clear and a ring of this colour inside the edge"
+  },
   "ticks": { "sizes": [40, 56, 64], "arm": 3, "colour": "fog" },
   "faded": { "keep": 0.38, "ground": "libGround" },
   "rule": "each size is rendered straight from the mibi's own picture (the layered stand's variant for its drawn looks) through the species' face window onto libGround; a 1 px libLine frame, the fog corner ticks at 40, 56 and 64 only; :faded is round(0.38 p + 0.62 libGround) per sRGB channel, frame included; opaque. Never one size faded and scaled to another. A species with no layered stand gets a labelled stand-in",

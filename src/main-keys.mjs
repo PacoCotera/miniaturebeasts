@@ -18,6 +18,7 @@ import { riding_open,riding_close, riding_key, RIDING_BACK, RIDING_CASE } from '
 import { menu_open, menu_close, menu_key, menu_far, menu_back, menu_her, menu_armed, menu_arm, menu_wait_set } from './ui/menu.mjs';
 import { NW_ARMED, new_world_after, new_world_go } from './rules/new-world.mjs';
 import { haunt_card_open, haunt_card_key } from './ui/haunt-card.mjs';
+import { watch_or_press, watch_press } from './main-watch.mjs';
 import {
   map_open, map_open_on, map_key, map_cursor, map_finding, map_picking, map_pick_shape, map_pick_open, map_pick_done,
 } from './ui/map.mjs';
@@ -30,6 +31,7 @@ import { end_tally_open, end_tally_skip } from './ui/end.mjs';
 import { faces_probe_open, faces_her_open, faces_her_id, faces_press, FACE_TO_MENU, FACE_TO_MAP } from './main-faces.mjs';
 import {
   screen_up, SCREEN_FACES, SCREEN_MAP, SCREEN_MENU, SCREEN_RIDING, SCREEN_LOG, SCREEN_END_CASE, SCREEN_CASE, SCREEN_HAUNT,
+  SCREEN_WATCH,
 } from './main-screen.mjs';
 import { platform_now, platform_reduced_motion } from './platform/browser.mjs';
 import { end_seals } from './state/hold.mjs';
@@ -205,7 +207,7 @@ function field_press(game, held, action) {
   }
   else if (action === ACT_CASE) cargo_open();
   else if (action === ACT_BACK) menu_up(game, sealed ? 1 : 0);
-  else if (!sealed) expedition_press(game, held, action);
+  else if (!sealed) watch_or_press(game, held, action);
   else if (action === ACT_CONFIRM) expedition_next(game, held);
   if (game.haunt.who >= 0) haunt_card_open(game);   // her prints were read: the card says them
 }
@@ -228,6 +230,7 @@ export function screen_press(game, held, realm, action) {
     case SCREEN_RIDING: riding_press(action); break;
     case SCREEN_LOG: log_press(game, action); break;
     case SCREEN_HAUNT: haunt_card_key(game, action); break;
+    case SCREEN_WATCH: watch_press(game, held, action); break;
     case SCREEN_END_CASE: end_case_press(game, held, action); break;
     case SCREEN_CASE: case_press(game, action); break;
     default: field_press(game, held, action);

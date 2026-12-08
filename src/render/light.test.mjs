@@ -7,6 +7,7 @@ import { walkart_load } from '../store/walkart.mjs';
 import { light_load } from '../store/light.mjs';
 import { PACK_OK } from '../store/pack.mjs';
 import { LAMP_R, LAMP_BAND, LEVEL_CLEAR, LEVEL_NIGHT, LEVEL_DUSK } from '../data/day.mjs';
+import { PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, PART_NIGHT } from '../data/day.mjs';
 import { BAYER4 } from '../data/walk.mjs';
 
 const pack = (name) => Uint8Array.from(readFileSync(new URL('../../baked/pack/' + name + '.pack', import.meta.url)));
@@ -37,21 +38,37 @@ test('the levels pick the tables: nothing by day, the night\'s and the dusk\'s o
   const loaded = light_load(pack('light'));
   assert.equal(loaded.err, PACK_OK);
   const L = light_new(loaded.tables);
-  light_set(L, LEVEL_CLEAR);
+  light_set(L, LEVEL_CLEAR, PART_MIDDAY);
   assert.equal(L.ground, null);
   assert.equal(L.lamp, 0);
   assert.equal(L.dots, 1);
-  light_set(L, LEVEL_DUSK);
-  assert.equal(L.ground, loaded.tables.dusk_lit);
+  light_set(L, LEVEL_DUSK, PART_DUSK);
+  assert.equal(L.ground, loaded.tables.dusk);
   assert.equal(L.dots, 0);
   assert.equal(L.lamp, 0);
-  light_set(L, LEVEL_NIGHT);
+  light_set(L, LEVEL_NIGHT, PART_NIGHT);
   assert.equal(L.ground, loaded.tables.night);
-  assert.equal(L.crown, loaded.tables.dark2);
+  assert.equal(L.crown, loaded.tables.crown);
   assert.equal(L.lamp, 1);
   for (let c = 1; c < 256; c++) assert.equal(L.veil[c], loaded.tables.dark[loaded.tables.night[c]]);
   assert.equal(loaded.tables.night[0], 0);
   assert.equal(loaded.tables.dusk[0], 0);
+});
+
+test('dawn, morning and afternoon draw land, props, trunks and crowns through their own table; midday and the explorer stay plain', () => {
+  const loaded = light_load(pack('light'));
+  const L = light_new(loaded.tables);
+  const own = [[PART_DAWN, loaded.tables.dawn], [PART_MORNING, loaded.tables.morning], [PART_AFTERNOON, loaded.tables.afternoon]];
+  for (const [part, table] of own) {
+    light_set(L, LEVEL_CLEAR, part);
+    assert.deepEqual([L.ground, L.prop, L.trunk, L.crown], [table, table, table, table]);
+    assert.equal(L.pawn, null);
+    assert.equal(light_hero(L, null), null);
+  }
+  light_set(L, LEVEL_CLEAR, PART_MIDDAY);
+  assert.equal(L.ground, null);
+  light_set(L, LEVEL_NIGHT, PART_NIGHT);
+  assert.equal(L.ground, loaded.tables.night);
 });
 
 test('the explorer at dusk goes through the dark table by the nearest colour of the page\'s palette, as the reference draws him: a darker orange for his body, the outline brown for his edge, a grey face', () => {
@@ -60,9 +77,9 @@ test('the explorer at dusk goes through the dark table by the nearest colour of 
   const pal = walk.art.palette;
   const hex = (n) => ((pal[n * 3] << 16) | (pal[n * 3 + 1] << 8) | pal[n * 3 + 2]).toString(16).padStart(6, '0');
   const L = light_new(light_load(pack('light')).tables);
-  light_set(L, LEVEL_CLEAR);
+  light_set(L, LEVEL_CLEAR, PART_MIDDAY);
   assert.equal(light_hero(L, pal), null);
-  light_set(L, LEVEL_DUSK);
+  light_set(L, LEVEL_DUSK, PART_DUSK);
   const t = light_hero(L, pal);
   assert.equal(light_hero(L, pal), t);
   // numbers of the pawn's files: body f2671b, its edge a6420c, the dark 4b3023, the face ffd4bf, and the face's colours the page lacked (254, 255)
@@ -72,6 +89,6 @@ test('the explorer at dusk goes through the dark table by the nearest colour of 
   assert.equal(hex(t[37]), 'a29686');
   assert.equal(hex(t[255]), 'a29686');
   assert.equal(hex(t[254]), '8e7c73');
-  light_set(L, LEVEL_NIGHT);
+  light_set(L, LEVEL_NIGHT, PART_NIGHT);
   assert.equal(light_hero(L, pal), t);
 });

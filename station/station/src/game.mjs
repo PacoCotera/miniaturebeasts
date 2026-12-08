@@ -16,7 +16,7 @@ import { playtestOn, withPlaytest } from "../../play/src/playtest.mjs";
 export const G = { sv: null, st: null, settings: { ...S.DEFAULT_SETTINGS }, ready: false, resetting: false, saveFailed: false };
 export const FX = { msg: "", msgAt: -1e9, arr: null, id: null, read: null, mend: null, moment: null, crateIn: -1e9, wake: 0, transAt: -1e9, restAt: 0, stamp: null, hatch: null, meetId: null };
 export const UI = { screen: "home", prev: [], home: { f: "room" }, pods: { view: null, cur: null, ci: 0, cmp: null, sort: "use", chips: [], word: null, first: 0, recent: [], focus: createFocus({}, null), get f() { return this.focus.cur; }, set f(id) { this.focus.set(id); } },
-  carry: null, flight: null, teach: null, answer: false, answerAt: 0, panel: null, arrival: null, cross: null, inc: {}, lib: { l1: null, pending: null, l2: {}, species: null, state: "board", open: null, cur: null, l3: {}, l3last: null }, sit: null, hab: { id: null, f: "resident", namer: null, placer: null, prev: null, prevRoom: null }, viv: { f: null, prev: null, view: "wall", page: 0, last: null, pin: null, sort: "room", filter: "all", pick: null, row0: 0, first: 0, nudge: null, move: null, moveFirst: 0 }, bench: { f: null, install: false }, settings: { f: null },
+  carry: null, flight: null, teach: null, answer: false, answerAt: 0, panel: null, arrival: null, cross: null, inc: {}, lib: { l1: null, pending: null, l2: {}, species: null, state: "board", open: null, cur: null, l3: {}, l3last: null }, sit: null, hab: { id: null, f: "resident", namer: null, placer: null, hatchcard: null, prev: null, prevRoom: null }, viv: { f: null, prev: null, view: "wall", page: 0, last: null, pin: null, sort: "room", filter: "all", pick: null, row0: 0, first: 0, nudge: null, move: null, moveFirst: 0 }, bench: { f: null, install: false }, settings: { f: null },
   cargo: { state: "bay", open: false, sum: null, portrait: null, arrival: null, pressed: false }, pendingArrival: null, arrived: [], meet: null, lastInput: 0, idle: false };
 // The timeline: presentation events on its own clock and the input holds of the screens on the layer.
 export const TL = createTimeline();
@@ -168,7 +168,7 @@ export function goScreen(name) {
   if (toRoom) roomPick();
   if (fresh) UI.viv.prev = null;   // a swap's old room leaves with the screen
   if (fresh) { UI.panel = null; UI.arrival = null; UI.answer = false; }   // Call's answer lasts only on the screen it was asked on   // a panel closes with its screen, nothing spent; the arrival's ← lasts only on the screen it landed on
-  if (fresh && name !== "habitat") { UI.hab.namer = null; UI.hab.placer = null; UI.hab.prev = null; UI.hab.prevRoom = null; }   // the namer and the placer close with the level (writing nothing)
+  if (fresh && name !== "habitat") { UI.hab.namer = null; UI.hab.placer = null; UI.hab.hatchcard = null; UI.hab.prev = null; UI.hab.prevRoom = null; }   // the namer, the placer and the hatch card close with the level (writing nothing)
   if (fresh && name !== "sitting") UI.sit = null;   // leaving the sitting drops every choice, nothing spent (sitting.json notes.visit)
 }
 export const need = () => S.need(G.st, G.sv, G.settings, UI, T.readyCrates(G.st, G.settings, Date.now()).length);

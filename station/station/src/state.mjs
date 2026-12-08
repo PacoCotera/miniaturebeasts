@@ -270,11 +270,14 @@ export function peekNames(st, m, n = 12, pool = {}) {
   }
   return out;
 }
+// A young in her capsule who is given a name, or keeps hers, is named: the hatch card is done.
+function nameYoung(st, mibi) { const waiting = st.caps.find((cap) => cap?.mibi === mibi); if (waiting) delete waiting.unnamed; }
 // Saves a name: exactly the mibi's own is Keep (nothing written, nothing logged); a refused name changes nothing; otherwise the name is the mibi's (a change of case only is a rename too), what refers to the old one follows and its key is used.
 export function renameMibi(st, m, text) {
   const t = String(text ?? "").replace(/'/g, "’");
-  if (t === m.name) return { ok: true, kept: true, name: m.name };
+  if (t === m.name) { nameYoung(st, m); return { ok: true, kept: true, name: m.name }; }
   const why = nameProblem(st, m, t); if (why) return { ok: false, why };
+  nameYoung(st, m);
   const old = m.name; followName(st, m, old, t); const used = usedKeys(st), k = nameKey(t); if (!used.includes(k)) used.push(k);
   logEv(st, "Renamed " + old + " to " + t);
   return { ok: true, kept: false, name: t, old };
@@ -1057,7 +1060,7 @@ export function growPod(st, p, settings = DEFAULT_SETTINGS, now = Date.now()) {
   const genome = founderGenome(p, {}), sha = genomeSha(genome), pair = p.kinship != null && Array.isArray(p.parents), minutes = pair ? p.minutes : budMinutes(st, 0, settings), first = !!st.firstMibi;
   if (pair) { st.caps[i] = { kind: "cross", species: fr.species.id, sp: p.sp, gs: null, genome, sha, code: nameCode(sha), start: now, minutes, firstEver: first, parents: p.parents, kinship: p.kinship, from: { n: 0, g: p.g, how: "cross", podId: null, of: p.parents.map((q) => q.name) }, read: [...(p.read || [])], shaped: [], early: false };   // a pod of your own pair grows as a cross did: its vigour sets its time
     st.firstMibi = false; leavePod(st, p); logEv(st, "Grew a pod of " + p.parents.map((q) => q.name).join(" + ") + " · capsule " + (i + 1) + " · " + plural(minutes, "minute")); return { ok: true, bud: st.caps[i], capsule: i }; }
-  st.caps[i] = { kind: "founder", species: fr.species.id, sp: p.sp, gs: p.gs, genome, sha, code: nameCode(sha), start: now, minutes, firstEver: first, parents: p.parents ?? null, from: { n: p.n || 0, g: p.g, how: p.how, podId: p.id }, read: [...(p.read || [])], shaped: [], early: false };
+  st.caps[i] = { kind: "founder", species: fr.species.id, sp: p.sp, gs: p.gs, genome, sha, code: nameCode(sha), start: now, minutes, firstEver: first, parents: p.parents ?? null, from: { n: p.n || 0, g: p.g, how: p.how, podId: p.id, ...(p.of ? { of: p.of } : {}) }, read: [...(p.read || [])], shaped: [], early: false };
   st.firstMibi = false; leavePod(st, p);
   logEv(st, "Grew " + aAn(fr.species.name) + " pod · capsule " + (i + 1) + " · " + plural(minutes, "minute"));
   return { ok: true, bud: st.caps[i], capsule: i };
@@ -1104,13 +1107,15 @@ function hatchBud(st, settings, now, line) {
   const m = { id, name, sp: B.sp, species: B.species, gs: B.gs, born: st.turn, ...(now >= GOOD_CLOCK ? { since: now } : {}), from: B.from, mem: null, outings: 0, notches: 0, bonded: false, genome: B.genome, sha: B.sha, code: B.code, read, parents: B.parents, room: null, slot: null, bay: null, paint: B.paint ?? null, released: false, shaped: B.shaped || [] };
   for (const ch of fr.chapters) if (read.includes(ch.id)) for (const [t, ls] of chapterLooks(fr, ch, m.genome)) guideAdd(st, fr.species.id, t, ls);
   m.page = { looked: [], sights: {}, carried: {} };   // her page starts empty: a chapter about her body fills at its first look, one about what she does by watching her (pageLook, pageSight)
-  st.caps[at] = { young: id, mibi: m };
+  st.caps[at] = { young: id, mibi: m, unnamed: true };   // the hatch card shows until she is named (her ✓ on the capsule opens it again)
   logEv(st, line(m, fr.species.name));
   return { ok: true, mibi: m };
 }
 const youngCapsule = (st, id) => st.caps.findIndex((cap) => cap?.young === id);
 // Is this mibi a young still waiting in her capsule?
 export const inCapsule = (st, mibi) => !!mibi && st.caps.some((cap) => cap?.mibi === mibi);
+// Is this young in her capsule and not yet named?
+export const unnamedYoung = (st, mibi) => !!mibi && st.caps.some((cap) => cap?.mibi === mibi && cap.unnamed);
 // Her place in room `room`, as the first free slot there, or null: the room is not one of the rooms, is settling or is full.
 const placeIn = (st, room, settings) => { if (!(room >= 0 && room < roomCount(st, settings))) return null; const slot = freeSlot(st, room); return slot < 0 ? null : { room, slot }; };
 // She leaves her capsule and joins st.mibis: born at this turn and grown up GROW_UP_MS from now, the clocks of a mibi at home (she does not age in her capsule).
@@ -1215,9 +1220,17 @@ export function crossBlock(st, sv, a, b, settings = DEFAULT_SETTINGS) {
   if (vivFull(st, settings)) return "the Vivarium is full";
   return "";
 }
-// The rest between pairings on the real clock (gdd 7.5): { recent, lengths, minutes, until } for one mibi, and the minutes left. Nothing is refused by it; a screen may say it later.
+// The rest between pairings on the real clock (gdd 7.5): { recent, lengths, minutes, until } for one mibi, and the minutes left. Pair them refuses a pair where either one rests (restingLine).
 export const restOf = (st, m, other = null, now = Date.now()) => restOfPairings({ pairedAt: m?.pairedAt || [], podMinutes: budMinutes(st, 0), kin: !!(other && pedigreeKinship(m, other, genomeLookup(st)) > 0), now });
 export const restMinutesLeft = (st, m, other = null, now = Date.now()) => restLeft(restOf(st, m, other, now), now);
+// The refusal for a pair where one rests: names the first who rests and the minutes left; "" when both are rested.
+export function restingLine(st, first, second, now = Date.now()) {
+  for (const [mibi, partner] of [[first, second], [second, first]]) {
+    const left = restMinutesLeft(st, mibi, partner, now);
+    if (left > 0) return mibi.name + " is resting \u00b7 " + left + " min";
+  }
+  return "";
+}
 // The partners of an adult or an elder, in place order. A carried partner, docked or away (R4b), is kept in the list marked `away: true` (its face is drawn dimmed and it cannot be picked), not dropped.
 export const crossPartners = (st, sv, a, settings = DEFAULT_SETTINGS) => st.mibis.filter((m) => m !== a && !m.released && speciesOf(m) === speciesOf(a) && isAdult(st, m, settings)).map((m) => { const kin = directKinOf(st, a, m), away = isCarried(st, sv, m) || inStore(m) || comingOut(st, m); return kin || away ? { ...m, ...(away ? { away: true } : {}), ...(kin ? { family: kin.rel } : {}) } : m; });   // tucked away or on its way back: listed dimmed, never picked (the put-away rules); family: listed, marked with the relation, never picked
 // The first pair at home that could cross now (same species, adults, not family, both at home, a free place, the incubator idle: crossBlock holds nothing back), in mibi id order: { a, b } or null.
@@ -1321,6 +1334,7 @@ export function exampleYoung(st, a, b, n = 4) {
 }
 export function pairPod(st, sv, a, b, settings = DEFAULT_SETTINGS, now = Date.now(), rng = Math.random) {
   const block = pairBlock(st, sv, a, b, settings); if (block) return { ok: false, msg: "Pair them · " + block };
+  const resting = restingLine(st, a, b, now); if (resting) return { ok: false, msg: resting };
   const cost = crossCost(settings); if (!canPay(st, cost.e, cost.d, cost.s)) return { ok: false, msg: "Pair them · " + shortText(st, cost.e, cost.d, cost.s) };
   const fr = frameFor(a), k = kinshipOf(st, a, b);
   const genome = crossGenomes(fr, a, b, { rng, kinship: k, lookup: genomeLookup(st) });

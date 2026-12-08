@@ -1,14 +1,17 @@
 { "format": 1, "pack": "light", "sources": [
-{"name":"light/tables","file":"tables.json","sha256":"0f55e03912986c660d44779cd96005fd4c54b66bc43b669df5d769ac85f650f0","origin":"rewrite","path":"baked/light.json","made":"taken from the reference's code","by":"parity/bake-light.mjs at c82f3ff1 (baked/light.json): the reference's own table code (places/src/lighttables.mjs nightTable, places/src/ground.mjs duskOf and duskLitOf) over the walk palette; night, dusk, dusk-lit and lit-near are over the palette's numbers (taken again, where the reference is, by the job that next moves one; a run of the baker today gives other numbers at the explorer's 251 to 255 and at the numbers that send to them); dark, dark2, storm and fog are the tile set's own tables, copied","desk":"art","sign":"table","licence":"ours"}
+{"name":"light/tables","file":"tables.json","sha256":"1dde391cde2f4ac71f0a6ffe2811c95e1e7566e40f6566c352de94f78ef3da93","origin":"rewrite","path":"parity/bake-light.mjs","made":"taken from the reference's code","by":"parity/bake-light.mjs: lit-near from the reference's own code (exploration/src/render/dusk.mjs) over the walk palette, over the palette's numbers (taken again, where the reference is, by the job that next moves one); dark, storm and fog are the tile set's own tables, copied. The old night, dusk, dusk-lit and dark2 tables are gone: parity/bake-day-light.mjs grades them","desk":"art","sign":"table","licence":"ours"},
+{"name":"light/day","file":"day.json","sha256":"a627193bfc5aee674e3fa06aecf513bd4090d621a71cdd6c5b21337cc9143cf1","origin":"rewrite","path":"parity/bake-day-light.mjs","made":"made by a grade of the palette","by":"parity/bake-day-light.mjs: a colour grade of each walk-palette colour for dawn, morning and afternoon, snapped to the nearest palette colour","desk":"art","sign":"table","licence":"ours"}
 ],
 "entries": [
-{"entry":0,"name":"light/table_night","kind":"table","from":"light/tables"},
-{"entry":1,"name":"light/table_dusk","kind":"table","from":"light/tables"},
-{"entry":2,"name":"light/table_dusk-lit","kind":"table","from":"light/tables"},
-{"entry":3,"name":"light/table_lit-near","kind":"table","from":"light/tables"},
-{"entry":4,"name":"light/table_dark","kind":"table","from":"light/tables"},
-{"entry":5,"name":"light/table_dark2","kind":"table","from":"light/tables"},
-{"entry":6,"name":"light/table_storm","kind":"table","from":"light/tables"},
-{"entry":7,"name":"light/table_fog","kind":"table","from":"light/tables"},
-{"entry":8,"name":"light/table_veil-cover","kind":"table","by":"cover_table of src/render/veil-cover.mjs"}
+{"entry":0,"name":"light/table_lit-near","kind":"table","from":"light/tables"},
+{"entry":1,"name":"light/table_dark","kind":"table","from":"light/tables"},
+{"entry":2,"name":"light/table_storm","kind":"table","from":"light/tables"},
+{"entry":3,"name":"light/table_fog","kind":"table","from":"light/tables"},
+{"entry":4,"name":"light/table_dawn","kind":"table","from":"light/day"},
+{"entry":5,"name":"light/table_morning","kind":"table","from":"light/day"},
+{"entry":6,"name":"light/table_afternoon","kind":"table","from":"light/day"},
+{"entry":7,"name":"light/table_dusk","kind":"table","from":"light/day"},
+{"entry":8,"name":"light/table_night","kind":"table","from":"light/day"},
+{"entry":9,"name":"light/table_crown","kind":"table","from":"light/day"},
+{"entry":10,"name":"light/table_veil-cover","kind":"table","by":"cover_table of src/render/veil-cover.mjs"}
 ] }
