@@ -42,7 +42,10 @@ export const WORD_CARD_SEEN_BEFORE = ' · seen before';
 export const WORD_CARD_SURVEYED = 'Surveyed · not seen yet';
 export const WORD_CARD_NOT_KNOWN = 'Not known';
 export const WORD_CARD_WHO_TODAY = ' · seen T';                 // after a Loika's name, the turn after it (her page writes the T so)
-export const WORD_CARD_TRACKS = 'Tracks · creatures here';
+// What a slow beat and a bolt mean, said on the card in place of the reach view's names; two on one tile are joined "x, y".
+export const WORD_CARD_BEAT = 'a pod not found yet';
+export const WORD_CARD_BOLT = 'a charged stone';
+export const WORD_CARD_TRACKS ='Tracks · creatures here';
 export const WORD_CARD_POD = 'Pod · found, not taken';
 export const WORD_CARD_FRUIT_ONE = 'Fruit · seen, not taken';
 export const WORD_CARD_FRUIT_MORE = ' fruit · seen, not taken';  // after the count
