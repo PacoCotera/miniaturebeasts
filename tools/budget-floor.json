@@ -1,5 +1,5 @@
 {
- "total": 2669013,
+ "total": 2669781,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -14,7 +14,7 @@
   "the game record, without its places": 52582,
   "a level x 3": 32499
  },
- "internal": 180597,
+ "internal": 181365,
  "raises": [
   {
    "before": 2496710,
@@ -489,6 +489,16 @@
    ],
    "why": "rewrite-peek-edge-1 (the AD's PR 851 edge: the island's rim is the reference's own soft ragged mask): the peek's one veil mask over the nine places (24 x 3 by 28 x 3 tiles: far bits, eighths grid and three scratch grids, 393,120 B, in PSRAM like the walk's veil) and its far-bits array (6,048 B), back after the map's step 2 had removed them; the 672-byte tile-answer array is gone (internal -656)",
    "commit": "567af7dc0"
+  },
+  {
+   "before": 2669013,
+   "after": 2669781,
+   "rows": [
+    "the total: 2669013 -> 2669781",
+    "the internal rows: 180597 -> 181365"
+   ],
+   "why": "light pack holds three more 256-byte tables (dawn, morning, afternoon), the signed day-light grades: +768 bytes",
+   "commit": "da6fb4a39"
   }
  ]
 }
