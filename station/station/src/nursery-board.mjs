@@ -28,16 +28,20 @@ export function boardKind(st, rows, ring) {
   return r?.species ?? rows[0]?.species ?? (m ? S.speciesOf(m) : null);
 }
 
+// What a pair row's green reaches on one trait.
+function greenReach(fr, trait, shape, land) {
+  if (!land) return null;
+  if (shape === "scale") { const b = land.blends[trait.id]; return b ? { green: true, stretches: [b.range.map((v) => scaleAt(fr, trait, v))], looks: [] } : null; }
+  const l = land.sets[trait.id]; return l && l.length ? { green: true, stretches: [], looks: l } : null;
+}
+// What the words a row already says reach on one trait (a found row's seen words).
+function seenReach(trait, shape, row) {
+  const ws = row.words.filter((w) => w.trait === trait.id); if (!ws.length) return null;
+  return shape === "scale" ? { green: false, stretches: ws.map((w) => (w.at === 0 ? [0, END] : [1 - END, 1])), looks: [] } : { green: false, stretches: [], looks: ws.map((w) => w.word) };
+}
 // What one row's pods reach on one trait: { green, stretches: [[a, b]] (a scale), looks: [word] (a set) }.
 function reachOf(st, fr, t, shape, row) {
-  const green = row.kind === "pair";
-  if (green) {
-    const land = row.land; if (!land) return null;
-    if (shape === "scale") { const b = land.blends[t.id]; return b ? { green, stretches: [b.range.map((v) => scaleAt(fr, t, v))], looks: [] } : null; }
-    const l = land.sets[t.id]; return l && l.length ? { green, stretches: [], looks: l } : null;
-  }
-  const ws = row.words.filter((w) => w.trait === t.id); if (!ws.length) return null;   // a found row's seen words
-  return shape === "scale" ? { green, stretches: ws.map((w) => (w.at === 0 ? [0, END] : [1 - END, 1])), looks: [] } : { green, stretches: [], looks: ws.map((w) => w.word) };
+  return row.kind === "pair" ? greenReach(fr, t, shape, row.land) : seenReach(t, shape, row);
 }
 const originWords = (row) => (row.kind === "pair" ? row.parents.map((q) => S.cap(q.name)).join(" + ") : row.kind === "line" ? S.cap(row.of ?? "a returned mibi") : S.PLACE_WORD[row.place] ?? "wild");
 

@@ -1253,7 +1253,8 @@ export function landOf(st, a, b) {
 }
 // Where a pair's young can land on EVERY trait of the kind (station step 9-1, the shelf's board; the same forecast as landOf, which is this function's two blends): blends[traitId] = { range, parents } as landOf gives it
 // (raw catalogue values), sets[traitId] = the looks a young can wear, in the order of the trait's looks (the four pairings of the lead locus, with every pairing of the trait's other loci the parents carry).
-export function landAllOf(st, a, b, kinship = kinshipOf(st, a, b)) {   // a pod passes the kinship it kept: its parents are snapshots without a pedigree
+// a pod passes the kinship it kept: its parents are snapshots without a pedigree
+export function landAllOf(st, a, b, kinship = kinshipOf(st, a, b)) {
   const fr = frameFor(a); if (!fr) return null;
   const full = crossForecast(fr, a, b, { kinship, lookup: genomeLookup(st) }), blends = {}, sets = {};
   for (const q of full.traits) {

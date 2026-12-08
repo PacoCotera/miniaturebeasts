@@ -29,7 +29,10 @@ export function knownWords(p, max = 2) {
   return pickWords(out, max);
 }
 // Two words: one of each kind first (a scale and a set read better than two scales), then the rest in order.
-const pickWords = (list, max) => { const sc = list.filter((w) => w.kind === "scale"), se = list.filter((w) => w.kind === "set"); return [sc[0], se[0], sc[1], se[1]].filter(Boolean).slice(0, max); };
+const pickWords = (list, max) => {
+  const sc = list.filter((w) => w.kind === "scale"), se = list.filter((w) => w.kind === "set");
+  return [sc[0], se[0], sc[1], se[1]].filter(Boolean).slice(0, max);
+};
 // Whether none of your living mibis of the kind shows a word (a gold "new to you").
 export function newToYou(st, p, w) {
   const fr = frameOf(S.speciesOf(p)), t = fr?.chapters.flatMap((c) => c.traits).find((x) => x.id === w.trait); if (!t) return false;
@@ -43,7 +46,9 @@ export function newToYou(st, p, w) {
 export function greenOf(st, pod) {
   const ps = (pod.parents ?? []).map((q) => (q?.genome ? { ...q, species: S.speciesOf(pod) } : S.mibiById(st, q?.id ?? q)));
   if (ps.length !== 2 || !ps.every((m) => m?.genome)) return null;
-  try { return S.landAllOf(st, ps[0], ps[1], Number.isFinite(pod.kinship) ? pod.kinship : S.kinshipOf(st, ps[0], ps[1])); } catch { return null; }
+  try {
+    return S.landAllOf(st, ps[0], ps[1], Number.isFinite(pod.kinship) ? pod.kinship : S.kinshipOf(st, ps[0], ps[1]));
+  } catch { return null; }
 }
 // A scale's ends the green could reach that none of the mine stands near.
 function scaleNews(fr, trait, land, mine) {
@@ -53,7 +58,9 @@ function scaleNews(fr, trait, land, mine) {
   const reach = (at) => (at === 0 ? lo <= END : hi >= 1 - END);
   const nearAt = (own, at) => { const val = scalePlace(fr, trait, own.genome)?.shows; return val != null && Math.abs(val - at) <= END; };
   for (const at of [0, 1]) {
-    if (reach(at) && !mine.some((own) => nearAt(own, at))) out.push({ word: ends[at] ?? "", trait: trait.id, kind: "scale", at, isNew: true });
+    if (reach(at) && !mine.some((own) => nearAt(own, at))) {
+      out.push({ word: ends[at] ?? "", trait: trait.id, kind: "scale", at, isNew: true });
+    }
   }
   return out;
 }
@@ -84,12 +91,16 @@ export function shelfRows(st, order = "newest", only = null) {   // only: the ro
   });
   const rows = [...by.values()].map((r) => {
     const pair = r.kind === "pair", land = pair ? greenOf(st, r.pod) : null;
-    const all = pair ? newInGreen(st, r.species, land) : knownWords(r.pod).map((w) => ({ ...w, isNew: newToYou(st, r.pod, w) }));   // a pair's words are its green's; a found row's, what the Companion saw
+    // a pair's words are its green's; a found row's, what the Companion saw
+    const all = pair ? newInGreen(st, r.species, land) : knownWords(r.pod).map((w) => ({ ...w, isNew: newToYou(st, r.pod, w) }));
     const words = pair ? pickWords(all, 2) : all;
     const parents = r.kind === "pair" ? r.pod.parents.map((q) => { const m = S.mibiById(st, q?.id ?? q); return { id: q?.id ?? q, name: m?.name ?? q?.name ?? "" }; }) : [];
     const kind = S.cap(S.spName(r.pod));
     const title = r.kind === "pair" ? parents.map((q) => S.cap(q.name)).join(" + ") : r.kind === "line" ? "Of " + S.cap(r.of ?? "a returned mibi") + "'s line" : r.nm ? S.cap(r.nm) + "'s pod" : kind + " · " + (S.PLACE_WORD[r.place] ?? "the wild");
-    return { key: r.key, kind: r.kind, nm: r.nm, species: r.species, place: r.place, count: r.count, ids: r.ids, newest: r.newest, words, land, news: all.filter((w) => w.isNew), parents, isNew: words.some((w) => w.isNew), title, sample: r.pod.id };
+    return {
+      key: r.key, kind: r.kind, nm: r.nm, species: r.species, place: r.place, count: r.count, ids: r.ids, newest: r.newest,
+      words, land, news: all.filter((w) => w.isNew), parents, isNew: words.some((w) => w.isNew), title, sample: r.pod.id,
+    };
   });
   const by2 = order === "parents" ? (a, b) => a.title.localeCompare(b.title) || b.newest - a.newest : (a, b) => b.newest - a.newest;
   return rows.filter((r) => !only || only.includes(r.key)).sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) || by2(a, b));
