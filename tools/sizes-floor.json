@@ -149,8 +149,8 @@
   }
  },
  "station": {
-  "long_lines": 10404,
-  "params_over_5": 192,
+  "long_lines": 10397,
+  "params_over_5": 191,
   "comment_stale_names": 6,
   "comment_wrap_stumps": 24,
   "history_not_yet": 2,
@@ -159,16 +159,16 @@
   "history_kept_for": 2,
   "history_later_step": 1,
   "one_letter_names": {
-   "station": 13675
+   "station": 13664
   },
   "one_letter_fields": {
-   "station": 1884
+   "station": 1879
   },
   "one_letter_exports": {
    "station": 9
   },
   "complexity": {
-   "count": 622,
+   "count": 619,
    "offenders": [
     "core/lint.mjs blank",
     "core/lint.mjs check",
@@ -622,18 +622,15 @@
     "station/src/main.mjs checkSnapshot",
     "station/src/main.mjs postFocus",
     "station/src/main.mjs updateCaddy",
-    "station/src/map-read.mjs mapOf",
     "station/src/masters.mjs createMasterLoader",
     "station/src/moving.mjs atlasFigure",
     "station/src/moving.mjs compose",
     "station/src/moving.mjs footOf",
     "station/src/moving.mjs standIn",
     "station/src/nursery-board.mjs boardOf",
-    "station/src/nursery-pictures.mjs face",
     "station/src/nursery-pictures.mjs keys",
     "station/src/nursery-pictures.mjs nurseryPicture",
     "station/src/nursery-pictures.mjs pairingPicture",
-    "station/src/nursery-pictures.mjs plank",
     "station/src/nursery.mjs knownWords",
     "station/src/nursery.mjs shelfRows",
     "station/src/package-baker.mjs startPackage",
