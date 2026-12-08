@@ -28,6 +28,6 @@ if [ "${STAGE_NO_STATION:-0}" != "1" ]; then
 fi
 # index.html moves up a folder: its script is ./src/main.mjs. The Station's tree is station/ beside it; a build that does not carry it names none, so the page asks for none
 root=""
-if [ -d "$out/station/station" ]; then root="station/station/"; fi
+if [ -d "$out/station/station" ]; then root="station/"; fi
 sed -e 's#\./main.mjs#./src/main.mjs#' -e "s#content=\"\\.\\./station-ref/prototypes/\"#content=\"$root\"#" "$here/src/index.html" > "$out/index.html"
 echo "$out"
