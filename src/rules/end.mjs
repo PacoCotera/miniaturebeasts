@@ -19,6 +19,7 @@ import {
 import { night_home_set } from '../state/night.mjs';
 import { her_seen_clear } from '../state/her.mjs';
 import { dock_break, dock_set_plates } from '../state/dock.mjs';
+import { target_clear } from './target.mjs';
 import { free_around } from './stand.mjs';
 import { idle_way_of } from './idle-way.mjs';
 
@@ -149,13 +150,19 @@ function end_weather(game, branch, trip) {
   if (branch !== END_NIGHT || trip === 0) weather_set_anchor(game.weather, game.cell);
 }
 
+// What the walk held and chose does not outlast it: the fruit in the hand is eaten or dropped, and the target is chosen again at home.
+function end_clear(game) {
+  game_set_carry(game, 0);
+  target_clear(game);
+}
+
 // "End expedition", ✓ in the Case: the expedition ends and the report is on view. Nothing explored seals nothing and the finds stay; an
 // empty hold seals none; a full Bay keeps the finds in the hold; else the hold goes into the next place of the Bay as one crate. A Loika's
 // pod that slept through the night goes home in the crate (END_NIGHT), or, with the Bay full, is set on the ground beside him.
 export function end_run(game, world) {
   game_events_clear(game);
   game_msg_clear(game);
-  game_set_carry(game, 0);   // the fruit in the hand is eaten or dropped at the end
+  end_clear(game);
   const expedition_count = game.exp_n;
   const trip = game.trip.camps;   // which end of the day this is, said before this end counts (the reference's tripOfDay)
   trip_camp(game.trip);

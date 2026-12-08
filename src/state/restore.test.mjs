@@ -10,7 +10,8 @@ import { leftout_line } from '../convert/leftout.mjs';
 import { SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER, SAVE_ERR_SIZE, SAVE_ERR_FIELD, SAVE_FORMAT } from '../data/save-limits.mjs';
 import { set_build, SET_OK } from '../store/set.mjs';
 import { set_files } from '../../parity/set-files.mjs';
-import { game_new, game_here } from './game.mjs';
+import { game_new, game_here, game_set_out } from './game.mjs';
+import { load_map, write_map } from './restore-map.mjs';
 import { night_sleep_set, night_calm_set, night_calm_came } from './night.mjs';
 import { HAB_SLEEP, HAB_N, DAY_LOST, GOT_COAT, GOT_PLACE, CW_DRAWN, CW_CAME } from '../data/habit.mjs';
 import { ST_HAB } from '../data/creatures.mjs';
@@ -383,3 +384,14 @@ for (const [name, file] of THREE) {
     assert.ok(!/[0-9]{3,}/.test(line), 'no value of the save in the line');
   });
 }
+
+test('the last start is saved and read back at home, where start_cell is none (format 43)', () => {
+  const game = game_new();
+  game_set_out(game, 217, 2);
+  const rec = save_new();
+  write_map(rec, game);
+  const back = game_new();
+  load_map(codec_read(codec_write(rec)).record, back);
+  assert.equal(back.last_start, 217);
+  assert.equal(back.start_cell, -1);
+});

@@ -1,8 +1,8 @@
 // The map's target (docs/map.md): one place he has chosen to go to, or one named Loika he is finding (the place she was last seen in). The
 // check button on the map sets it on the place under the cursor or on the Loika the finder is on, and again clears it; arriving in the
-// place clears it; a set-out starts without one. The trail to a haunt in his own place (Follow on the empty haunt card) is the same
-// target in the place: it clears on coming to the haunt, on leaving the place and on a set-out. The way to it and its price are the map's
-// own query (state/map-way.mjs), and nothing in this file spends any light.
+// place clears it; the end of an expedition clears it, and a set-out keeps the one set at home. The trail to a haunt in his own place
+// (Follow on the empty haunt card) is the same target in the place: it clears on coming to the haunt, on leaving the place and at the
+// end. The way to it and its price are the map's own query (state/map-way.mjs), and nothing in this file spends any light.
 import { game_set_target, game_set_target_who } from '../state/game.mjs';
 import { haunt_follow_put } from '../state/haunt.mjs';
 import { PRINT_NEAR } from '../data/prints.mjs';
@@ -48,7 +48,7 @@ export function target_follow_arrive(game) {
   if (trail.follow_x >= 0 && cheb(game.x, game.y, trail.follow_x, trail.follow_y) <= PRINT_NEAR) haunt_follow_put(trail, -1, -1);
 }
 
-// A set-out starts without a target.
+// The expedition ended: he is home, and the next target is chosen there or out on the next walk.
 export function target_clear(game) {
   game_set_target(game, -1);
   haunt_follow_put(game.haunt, -1, -1);
