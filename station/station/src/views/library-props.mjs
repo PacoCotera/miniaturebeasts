@@ -53,7 +53,7 @@ export function libraryBuild(m, spec, frame) {
   return { props: { state: L.initial, regions: { stage: { picture: [ground] }, cells }, focus: { cur, targets } }, line, top: { readout: { text: Sg.readout, mark: null } }, requests, later };
 }
 // A Library face request (library.json faces): the mibi's face at a size, faded when released; the stage is the one its portrait was made at, else its stage now (the art director, F4: the id names the mibi and the size).
-function faceReq(st, settings, fm, species, size) {
+export function faceReq(st, settings, fm, species, size) {
   return { kind: "face", id: faceId(fm.id, size, !!fm.released), mibi: fm.id, species, stage: fm.portrait?.stage ?? S.mibiStage(st, fm, settings), looks: ownLooks(frameOf(species), fm), size: [size, size], faded: !!fm.released };
 }
 

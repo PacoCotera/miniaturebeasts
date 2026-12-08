@@ -38,9 +38,12 @@ export function subjectOf(m) {
 }
 const homeMibiOf = (st, sid) => st.mibis.find((x) => !x.released && S.speciesOf(x) === sid) ?? null;
 
+// An open panel, namer, placer or hatch card: a room key closes it and acts as everywhere, so nothing carries.
+const held = ({ ui }) => ui.idle || ui.panel || ui.hab?.namer || ui.hab?.placer || ui.hab?.hatchcard;
+
 // The plan of one key: { act, word, ...what } or null where the key has nothing to carry (it does what it does today).
 export function carryPlan(m, key) {
-  const { st, settings, ui } = m; if (ui.idle || ui.panel || ui.hab?.namer || ui.hab?.placer) return null;   // an open panel, namer or placer: a room key closes it and acts as everywhere
+  const { st, settings, ui } = m; if (held(m)) return null;
   const sub = subjectOf(m), W = words(m); if (!sub || !KEYS.includes(key)) return null;
   if (sub.kind === "bud") return key === "library" && Lib.speciesStatus(st, sub.species) !== "unmet" ? { act: "page", word: fitWord(m, fill(W.page ?? "{Name} page", { Name: S.cap(frameOf(sub.species).species.name) }), W.itsPage ?? "Its page"), species: sub.species } : null;
   if (sub.kind === "mibi") {
@@ -60,7 +63,7 @@ export function carryPlan(m, key) {
 export const sameAsConfirm = (m, plan) => plan.act === "close" && m.ui.screen === "vivarium";
 // The bottom line's cues: [{ key, room, word }] in key order, one for each live carry that is not what ✓ says. A carry that was just made shows its own key as a second-tap cue ({ ..., second: true }: the room's name; a second tap is the room's top).
 export function cuesOf(m) {
-  if (m.ui.idle || m.ui.panel || m.ui.hab?.namer || m.ui.hab?.placer) return [];
+  if (held(m)) return [];
   const out = []; for (const key of KEYS) {
     if (m.ui.carry?.key === key) { const word = m.specs?.frame?.strings?.answer?.rooms?.[key]; if (word) out.push({ key, room: ROOM_MARK[key], word, second: true }); continue; }   // the key just carried: a second tap is its room's top; its cue is the room's name in mist, the first thing dropped when the line is full
     const c = carryPlan(m, key); if (c && !sameAsConfirm(m, c)) out.push({ key, room: ROOM_MARK[key], word: c.word }); }

@@ -26,6 +26,7 @@ import { ensureRoom, roomLoaded } from "./masters.mjs";
 import { habitatBuild } from "./views/habitat-props.mjs";
 import { namerBuild } from "./views/namer-props.mjs";
 import { placerBuild } from "./views/placer-props.mjs";
+import { hatchcardBuild } from "./views/hatchcard-props.mjs";
 import { panelBuild } from "./views/panel-props.mjs";
 import { benchBuild } from "./views/bench-props.mjs";
 import { settingsBuild, SLEEP_INDEX_KEY } from "./views/settings-props.mjs";
@@ -161,6 +162,13 @@ export function showRoom(h, i) {
 // ---- One mibi up close ----
 // The mibi chosen on the whole (or the hatch's, or the first at home), its card, the modules and the strip; the ring is the face's (habitat.json focus.graph) and the host keeps what the face says in UI.hab.f. While the namer is open its props ride on
 // habitat's (an overlay) and its bottom line is the frame's. Returns null with no mibi housed: the whole shows its empty state.
+// The hatch card over the young up close; it closes if she has left her capsule.
+function hatchcardOver(body) {
+  const hatched = mibiById(UI.hab.hatchcard.id);
+  if (!hatched || !S.inCapsule(G.st, hatched)) { UI.hab.hatchcard = null; return; }
+  const card = hatchcardBuild({ st: G.st, settings: G.settings, mibi: hatched }, SPECS.hatchcard);
+  body.props.overlay = card.overlay; body.line = card.line; body.requests = [...body.requests, ...card.requests];
+}
 export function habitatBody(light = lightNow()) {
   const body = habitatBuild({ st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, focus: UI.hab.f, habId: UI.hab.id, meetId: UI.meet, greet: UI.hab.greet, ...living() }, SPECS.habitat, SPECS.frame, SPECS.home, SPECS.sitting, SPECS.pods);
   if (!body) return null;
@@ -171,6 +179,7 @@ export function habitatBody(light = lightNow()) {
     pn.focus = pb.overlay.focus.cur; body.props.overlay = pb.overlay; body.line = pb.line; body.requests = [...body.requests, ...pb.requests]; panelHold(pb);
   } else if (pn && pn.screen !== "pods") UI.panel = null;
   else if (n && who) { const nb = namerBuild({ st: G.st, mibi: who, ui: n }, SPECS.namer); body.props.overlay = nb.overlay; body.line = nb.line; body.requests = [...body.requests, ...nb.requests]; } else if (n) UI.hab.namer = null;
+  else if (UI.hab.hatchcard) hatchcardOver(body);   // the hatch card: her capsule, whose she is, where she landed
   else if (pl && young && S.inCapsule(G.st, young)) {
     const placer = placerBuild({ st: G.st, settings: G.settings, mibi: young, light, ui: pl }, SPECS.placer);
     pl.ring = placer.overlay.focus.cur; body.props.overlay = placer.overlay; body.line = placer.line; body.requests = [...body.requests, ...placer.requests];
@@ -447,8 +456,9 @@ export function onFaceMessage(h, m) {
     if (m.screen === "panel") { if (UI.panel) UI.panel.focus = m.target; return; }   // a panel message after it closed is dropped
     if (m.screen === "namer") { if (UI.screen === "habitat" && UI.hab.namer) UI.hab.namer.f = m.target; return; }
     if (m.screen === "placer") { if (UI.screen === "habitat") INTENTS.placer.focus(h, m.target); return; }   // dropped once it closed
+    if (m.screen === "hatchcard") return;   // one target: nothing to keep
     if (m.screen === "vivarium") { if (UI.screen === "vivarium") INTENTS.vivarium.focus(h, m.target); return; }   // the ring on a chip shows its view; a flip turns the page while carrying
-    if (m.screen === "habitat") { if (UI.screen === "habitat" && !UI.hab.namer && !UI.hab.placer) habitatFocus(h, m.target); return; }   // and habitat's under an overlay
+    if (m.screen === "habitat") { if (UI.screen === "habitat" && !UI.hab.namer && !UI.hab.placer && !UI.hab.hatchcard) habitatFocus(h, m.target); return; }   // and habitat's under an overlay
     if (m.screen === "bench") { if (UI.screen === "bench") INTENTS.bench.focus(h, m.target); return; }
     if (m.screen === "settings") { if (UI.screen === "settings") INTENTS.settings.focus(h, m.target); return; }
     if (m.screen === "cross") return;   // the pad is a stepper: the ring never moves
@@ -463,9 +473,10 @@ export function onFaceMessage(h, m) {
   if (UI.panel && m.screen !== "panel" && !m.verb?.startsWith("room:")) return;   // the screen beneath takes no key while a panel is open
   if (m.screen === "namer" && !(UI.screen === "habitat" && UI.hab.namer)) return;   // a namer intent after it closed is dropped
   if (m.screen === "placer" && !(UI.screen === "habitat" && UI.hab.placer)) return;   // a placer intent after it closed is dropped
-  if (m.screen === "habitat" && (UI.hab.namer || UI.hab.placer) && !m.verb?.startsWith("room:")) return;   // the screen beneath takes no key
+  if (m.screen === "hatchcard" && !(UI.screen === "habitat" && UI.hab.hatchcard)) return;   // a hatch card intent after it closed is dropped
+  if (m.screen === "habitat" && (UI.hab.namer || UI.hab.placer || UI.hab.hatchcard) && !m.verb?.startsWith("room:")) return;   // the screen beneath takes no key
   if (m.screen === "habitat" && m.verb?.startsWith("room:") && !h.holding()) endMeet(h);   // the first press ends the meet, a room key too
-  if (m.verb === "back" && m.screen !== "namer" && m.screen !== "placer" && m.screen !== "panel" && !isBuilt(m.screen) && !UI.idle && !h.holding()) { const up = parentScreen(m.screen); if (up) { if (up.screen === "pods" && up.state) UI.pods.view = up.state === "room" ? "room" : "inventory"; h.goto(up.screen); } return; }
+  if (m.verb === "back" && m.screen !== "namer" && m.screen !== "placer" && m.screen !== "hatchcard" && m.screen !== "panel" && !isBuilt(m.screen) && !UI.idle && !h.holding()) { const up = parentScreen(m.screen); if (up) { if (up.screen === "pods" && up.state) UI.pods.view = up.state === "room" ? "room" : "inventory"; h.goto(up.screen); } return; }
   if (h.holding()) { if (m.verb?.startsWith("room:") && !UI.resting) h.pendingRoom = m.verb.slice(5); return; }
   if (m.verb === "wake") { dispatch(h, m); const w = SPECS.frame.idle.wake, cut = !(h.motion ? h.motion() : true); h.play({ kind: "dither", target: "stage", ms: w.transition.ms, hold: cut ? 0 : w.hold }); return; }
   dispatch(h, m);
