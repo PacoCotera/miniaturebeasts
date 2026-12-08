@@ -103,7 +103,7 @@ const POD_VIEWS = ["room", "nursery", "pod", "pair", "holds"];
 export function podsBody() {
   const p = UI.pods, F = p.focus;
   if (!POD_VIEWS.includes(p.view)) p.view = SPECS.pods.initial;
-  const model = () => ({ st: G.st, sv: G.sv, settings: G.settings, docked: docked(), crates: S.bayCrates(G.st, G.sv).length, ui: p, focus: F.cur, now: Date.now(), answer: UI.answer });
+  const model = () => ({ st: G.st, sv: G.sv, settings: G.settings, docked: docked(), crates: S.bayCrates(G.st, G.sv).length, ui: p, focus: F.cur, now: Date.now(), answer: UI.answer, metrics: METRICS });
   let body = podsProps(model(), SPECS.pods, SPECS.frame);
   if (body.mode === "page" && body.cur && F.cur !== body.cur) { F.cur = body.cur; body = podsProps(model(), SPECS.pods, SPECS.frame); }   // her page: the ring is the frame on the chapter in hand, so it follows ui.pods.lane
   if (!body.props.focus.targets.some((t) => t.id === F.cur)) { F.cur = null; F.ensure(body.props.focus.targets, body.props.focus.targets[0]?.id ?? null); body = podsProps(model(), SPECS.pods, SPECS.frame); }

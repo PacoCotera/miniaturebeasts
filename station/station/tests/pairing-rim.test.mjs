@@ -20,7 +20,9 @@ const pods = JSON.parse(readFileSync(path.join(specs, "pods.json"), "utf8"));
 const settings = { ...S.DEFAULT_SETTINGS, economy: "decided", rooms: 3 };
 const sv = { v: 8, seed: 7, wid: "w1", turn: 4, bay: [], mibis: [], trips: [], carried: [], carrySeen: 0, carryRefused: [], tier: 1, shield: 3 };
 for (const id of Object.values(CROPS.S01.cards.markings.masters)) registerPending({ id, w: 304, h: 312, file: `x/${id}.png` });   // the cards' masters placed, as the game's loader does
-const model = (st, ui) => ({ st, sv, settings, ui, now: 5_000_000 });
+const metrics = JSON.parse(readFileSync(path.resolve(here, "../../../tools/station-face/metrics.json"), "utf8"));
+const frameSpec = JSON.parse(readFileSync(path.join(specs, "frame.json"), "utf8"));
+const model = (st, ui) => ({ st, sv, settings, ui, now: 5_000_000, metrics, frameSpec });
 
 test("the dashed rim is on a marking card if and only if the pair cannot give it; the printed chance says never only when no marking can be given", () => {
   let pairs = 0, never = 0, some = 0, odd = 0;
