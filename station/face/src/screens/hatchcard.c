@@ -1,6 +1,6 @@
 /* The hatch card, an overlay over one mibi up close (hatchcard.json; picture 11 of the Station walk): she is in her glass capsule, whose she is, and where she landed on each scale of her kind. Drawn after the
    screen beneath, before the frame's words: the panel, the capsule's layers with her seated in the moss (the incubator's hatch draw order: interior, her, shell, open door), the head, and for each scale a bar (its track picture running the trait's two colours, the steps, the
-   green band this pair's young could land in, a round face for each parent with the parent's name under it and her gold marker), the side word, then the markings line and the foot. The words, the places on each bar (ten-thousandths), the
+   green band this pair's young could land in, a round face for each parent above the bar on a stem to its place with the name beside it, and her gold marker), the side word, then the markings line and the foot. The words, the places on each bar (ten-thousandths), the
    picture ids and the ring's one target are props (`overlay.regions`, `overlay.focus`), never the spec. A picture the host has not sent is a slot not yet filled: nothing is drawn. No ring: ✓ Name her acts on the card.
    While it is open its target is the only one and the screen beneath takes no key. */
 #include "screens.h"
@@ -51,6 +51,17 @@ static void build_head(void) {
 }
 /* a place on a bar given in ten-thousandths, as a pixel along it */
 static int along(int bx, int bw, int tenk) { return bx + (int)((long)bw * tenk / 10000); }
+/* where the parents' faces sit above the bar: each face's true place on the bar (tx) and its centre (fx); two faces that would touch slide apart sideways, the pair kept centred on their middle. Returns the parent count (at most two). */
+static int parent_places(const char *base, int fx[2], int tx[2]) {
+  int bx = v_si(H, "regions.rows.bar.x", 0), bw = v_si(H, "regions.rows.bar.w", 0), n = v_plen(v_fmt("%s.parents", base)), need = v_si(H, "regions.rows.face.d", 0) + v_si(H, "regions.rows.face.gap", 0);
+  if (n > 2) n = 2;
+  for (int p = 0; p < n; p++) fx[p] = tx[p] = along(bx, bw, v_pint(v_fmt("%s.parents.%d.at", base, p), 0));
+  if (n == 2 && abs(tx[0] - tx[1]) < need) {
+    int mid = (tx[0] + tx[1]) / 2, lo = tx[0] <= tx[1] ? 0 : 1;   /* the left parent is the one whose place is further left (the first, when equal) */
+    fx[lo] = mid - need / 2; fx[1 - lo] = mid + need / 2;
+  }
+  return n;
+}
 /* the bar of row i: its track (the trait's two colours along it), its steps, the green band, then the parents' faces and her marker on top */
 static void build_bar(int i, int y) {
   char base[48]; snprintf(base, sizeof base, "overlay.regions.rows.%d", i);
@@ -74,27 +85,31 @@ static void build_bar(int i, int y) {
     snprintf(ops + n, sizeof ops - (size_t)n, "]");
     v_region(v_fmt("row.%d.band", i), LAYER_CHROME); v_composed(v_fmt("row.%d.band", i), x0, by - pad, x1 - x0, h, ops);
   }
-  int fd = v_si(H, "regions.rows.face.d", 40);
-  for (int p = 0, n = v_plen(v_fmt("%s.parents", base)); p < n; p++) {
+  int fd = v_si(H, "regions.rows.face.d", 40), fy = y + v_si(H, "regions.rows.face.dy", 0), fx[2], true_x[2], n = parent_places(base, fx, true_x);
+  for (int p = 0; p < n; p++) {   /* the face above the bar on a short stem that leans to the parent's true place */
+    int sy = fy + fd, len = by - sy, x0 = fx[p] < true_x[p] ? fx[p] : true_x[p], w = abs(fx[p] - true_x[p]) + 1, n = snprintf(ops, sizeof ops, "[");
+    for (int k = 0; k < len; k++) {   /* one pixel column a row, from the face's foot to the place on the bar */
+      int x = fx[p] + (int)((long)(true_x[p] - fx[p]) * (k + 1) / len) - x0;
+      n += snprintf(ops + n, sizeof ops - (size_t)n, "%s[\"v\",%d,%d,1,\"%s\"]", k ? "," : "", x, k, col("colours.stem"));
+    }
+    snprintf(ops + n, sizeof ops - (size_t)n, "]");
+    v_region(v_fmt("row.%d.stem.%d", i, p), LAYER_CHROME); v_composed(v_fmt("row.%d.stem.%d", i, p), x0, sy, w, len, ops);
     char face[96]; snprintf(face, sizeof face, "%s", v_pstr(v_fmt("%s.parents.%d.face", base, p)));
-    if (has(face)) { int cx = along(bx, bw, v_pint(v_fmt("%s.parents.%d.at", base, p), 0)); v_name(v_fmt("row.%d.parent.%d", i, p)); v_sprite(v_fmt("row.%d.parent.%d", i, p), face, cx - fd / 2, by + bh / 2 - fd / 2 + v_si(H, "regions.rows.face.dy", 0), fd, fd); }
+    if (has(face)) { v_name(v_fmt("row.%d.parent.%d", i, p)); v_sprite(v_fmt("row.%d.parent.%d", i, p), face, fx[p] - fd / 2, fy, fd, fd); }
   }
   int d = v_si(H, "regions.rows.her.d", 18), ring = v_si(H, "regions.rows.her.ring", 0), cx = along(bx, bw, v_pint(v_fmt("%s.her", base), 0));   /* her marker: a solid gold dot in a dark ring */
   snprintf(ops, sizeof ops, "[[\"rrect\",0,0,%d,%d,%d,\"%s\",\"\"],[\"rrect\",%d,%d,%d,%d,%d,\"%s\",\"\"]]", d, d, d / 2, col("colours.her.ring"), ring, ring, d - 2 * ring, d - 2 * ring, (d - 2 * ring) / 2, col("colours.her.dot"));
   v_region(v_fmt("row.%d.her", i), LAYER_CHROME); v_composed(v_fmt("row.%d.her", i), cx - d / 2, by + bh / 2 - d / 2, d, d, ops);
 }
-/* each parent's name under that parent's face; two parents close together lean apart (the left one's name ends at their middle, the right one's starts there) so they never overlap */
+/* each parent's name beside that parent's face, up above the bar: the left face's name to its left, the right face's to its right, so two names never meet */
 static void build_names(int i, int y) {
   char base[48]; snprintf(base, sizeof base, "overlay.regions.rows.%d", i);
-  int bx = v_si(H, "regions.rows.bar.x", 0), bw = v_si(H, "regions.rows.bar.w", 0), n = v_plen(v_fmt("%s.parents", base)), at[2] = { 0, 0 }, ny = y + v_si(H, "regions.rows.parentName.dy", 0), gap = v_si(H, "regions.rows.parentName.gap", 0);
-  if (n > 2) n = 2;
-  for (int p = 0; p < n; p++) at[p] = along(bx, bw, v_pint(v_fmt("%s.parents.%d.at", base, p), 0));
+  int fx[2], tx[2], n = parent_places(base, fx, tx), half = v_si(H, "regions.rows.face.d", 0) / 2 + v_si(H, "regions.rows.parentName.gap", 0), ny = y + v_si(H, "regions.rows.parentName.dy", 0);
   const char *role = v_sstr(H, "regions.rows.parentName.role");
   v_region(v_fmt("row.%d.names", i), LAYER_TYPE);
   for (int p = 0; p < n; p++) {
-    int q = 1 - p, close = n == 2 && abs(at[0] - at[1]) < v_si(H, "regions.rows.parentName.near", 0), left = at[p] < at[q] || (at[p] == at[q] && p == 0);
-    int x = close ? (at[0] + at[1]) / 2 + (left ? -gap : gap) : at[p], align = close ? (left ? V_ALIGN_RIGHT : V_ALIGN_LEFT) : V_ALIGN_CENTRE;
-    v_say(v_fmt("row.%d.parentName.%d", i, p), v_pstr(v_fmt("%s.parents.%d.name", base, p)), x, ny, V_ANCHOR_LINE, role, "pane", align);
+    int left = n == 2 ? fx[p] < fx[1 - p] : 0;
+    v_say(v_fmt("row.%d.parentName.%d", i, p), v_pstr(v_fmt("%s.parents.%d.name", base, p)), fx[p] + (left ? -half : half), ny, V_ANCHOR_LINE, role, "pane", left ? V_ALIGN_RIGHT : V_ALIGN_LEFT);
   }
 }
 static void build_row(int i) {
