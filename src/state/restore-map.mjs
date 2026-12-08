@@ -16,6 +16,7 @@ export function load_map(rec, game) {
   }
   game.target = rec.target_cell[0];
   game.target_who = rec.target_who[0];
+  game.last_start = rec.last_start[0];
   game.own_marks.count = rec.mark_count;
   game.own_marks.cell.set(rec.mark_cell);
   game.own_marks.tile_x.set(rec.mark_x);
@@ -36,6 +37,7 @@ export function write_map(rec, game) {
   }
   rec.target_cell[0] = game.target;
   rec.target_who[0] = game.target_who;
+  rec.last_start[0] = game.last_start;
   rec.mark_count = game.own_marks.count;
   rec.mark_cell.set(game.own_marks.cell);
   rec.mark_x.set(game.own_marks.tile_x);

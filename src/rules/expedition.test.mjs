@@ -4,6 +4,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { expedition_start, expedition_next, expedition_press, expedition_status, expedition_edge_crosses } from './expedition.mjs';
 import { dock_seat, dock_lift } from './dock.mjs';
+import { end_run } from './end.mjs';
+import { goal_fill } from './status.mjs';
+import { target_toggle } from './target.mjs';
 import { weather_set_anchor } from '../state/weather.mjs';
 import { dock_break, dock_set_probe } from '../state/dock.mjs';
 import { DOCK_SAY_BROKEN } from '../data/dock.mjs';
@@ -19,7 +22,7 @@ import { lines_middle, lines_message } from '../ui/lines.mjs';
 import { DIR_RIGHT, DIR_LEFT, WHY_EDGE, T_WATER, FEAT_BUSH } from '../data/walk.mjs';
 import {
   ACT_UP, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, EV_SET_OUT, EV_CROSSED, MSG_BLOCK_WATER, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP,
-  MSG_PLACE_NAMED, MSG_NEXT_DOOR, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_DOCKED, MSG_SET_OUT_DAWN, MSG_NONE, MSG_TEACH_GO, MSG_TEACH_END,
+  MSG_PLACE_NAMED, MSG_NEXT_DOOR, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_DOCKED, MSG_SET_OUT_DAWN, MSG_NONE, MSG_TEACH_GO, MSG_TEACH_END, GOAL_TARGET,
 } from '../data/codes.mjs';
 import { MAP_CELLS, MAP_W, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { COST_MAP_STEP, DAY_LIGHT } from '../data/day.mjs';
@@ -483,4 +486,20 @@ test('the map keeps what the walk shows it: the trodden line, tracks read on com
   g.phase = PHASE_START;
   expedition_press(g, w, ACT_CONFIRM);   // set out again
   assert.equal(g.place[5].trod.every((row) => row === 0) && g.place[6].trod.every((row) => row === 0), true);
+});
+
+test('a target that is set when he sets out stays set on the reach view, and the end of the expedition clears it', () => {
+  const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);
+  const g = game_new();
+  expedition_start(g, w);
+  target_toggle(g, 6);   // set at home on the Station: the Companion comes with it
+  expedition_press(g, w, ACT_CONFIRM);
+  assert.equal(g.phase, PHASE_MAP);
+  assert.equal(g.target, 6);
+  const band = status_new();
+  goal_fill(band, g);
+  assert.equal(band.goal, GOAL_TARGET);
+  end_run(g, w);
+  assert.equal(g.target, -1);
+  assert.equal(g.last_start, 5, 'the last start is what the end leaves at home');
 });

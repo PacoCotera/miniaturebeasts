@@ -1,5 +1,5 @@
 // Unit tests of rules/target.mjs: the check button sets the target on a place and clears it on the same place, his own place is no target,
-// a step on the reach view into the target's place clears it and a step elsewhere leaves it, and a set-out starts without one.
+// a step on the reach view into the target's place clears it and a step elsewhere leaves it, and the end of an expedition clears it.
 // Run: node --test src/rules/target.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -98,7 +98,7 @@ test('arriving in the place she was last seen in clears the Loika target', () =>
   assert.equal(game.target_who, -1);
 });
 
-test('a set-out clears the target', () => {
+test('the end of an expedition clears the target', () => {
   const game = game_new();
   game_set_cell(game, 100, -1);
   target_toggle(game, 130);
@@ -119,7 +119,7 @@ test('way back makes the flag the target, again clears it, and does nothing at t
   assert.equal(game.target, -1, 'at the flag it is no target');
 });
 
-test('the trail to a haunt clears when he comes to it, when he leaves the place and on a set-out', () => {
+test('the trail to a haunt clears when he comes to it, when he leaves the place and at the end of the expedition', () => {
   const game = game_new();
   game_set_cell(game, 100, -1);
   haunt_follow_put(game.haunt, 9, 5);
@@ -136,5 +136,5 @@ test('the trail to a haunt clears when he comes to it, when he leaves the place 
   assert.equal(game.haunt.follow_x, -1, 'leaving the place ends it');
   haunt_follow_put(game.haunt, 9, 5);
   target_clear(game);
-  assert.equal(game.haunt.follow_x, -1, 'a set-out starts without it');
+  assert.equal(game.haunt.follow_x, -1, 'the end starts the next walk without it');
 });

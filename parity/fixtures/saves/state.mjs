@@ -223,6 +223,7 @@ const ADDED = {
   40: ['fp_sk_count', 'fp_sk_cell', 'fp_sk_born', 'fp_sk_draw'],
   41: ['pl_cr_bt'],
   42: ['mark_count', 'mark_cell', 'mark_x', 'mark_y', 'mark_shape'],
+  43: ['last_start'],
 };
 
 export function state_apply(rec, format, written) {

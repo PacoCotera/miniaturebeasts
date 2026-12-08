@@ -17,7 +17,7 @@ import {
   game_exp_in_clear, game_rain_on_clear, game_turn_clear, game_acts_clear, game_trod_clear, game_press_start,
 } from '../state/game.mjs';
 import { sweep_read } from './sweep.mjs';
-import { target_arrive, target_clear, target_follow_arrive } from './target.mjs';
+import { target_arrive, target_follow_arrive } from './target.mjs';
 import { fruit_known_update } from './fruit-known.mjs';
 import { trip_set_seed } from '../state/bay.mjs';
 import { realm_neighbour, realm_start_index, realm_revealed_start } from '../state/realm.mjs';
@@ -149,7 +149,6 @@ function set_out(game, world) {
   game_exp_in_clear(game);   // and the places entered (the reference's ex.entered is made new)
   game_rain_on_clear(game);   // and the rain each place last had (its live entry is made new)
   game_trod_clear(game);   // and the line he treads (not kept between expeditions: the proposal's 2.2)
-  target_clear(game);   // and the target is his to choose again
   weather_set_out(game, realm.seed, realm.start_cell[0]);   // the band and the bank of this expedition
   strike_set_out(game);   // no strike waits, no hit, no stone struck
   stones_set_out(game, world);   // the warm stones of the places in reach (rules/stones.mjs)

@@ -19,6 +19,7 @@ export function map_rec_new() {
     trod_rows: new Uint32Array(MAP_CELLS * ROWS_MAX),
     target_cell: new Int16Array(1).fill(-1),   // format 27: the realm cell of the place he has made his target, -1 for none
     target_who: new Int16Array(1).fill(-1),    // format 28: the id of the Loika he is finding, -1 for none; never set with a target place
+    last_start: new Int16Array(1).fill(-1),    // format 43: the realm cell of the last set-out, -1 for none; start_cell is -1 at home
     // format 42: his own marks, oldest first (state/own-marks.mjs): how many, each one's place, tile and shape
     mark_count: 0,
     mark_cell: new Int16Array(MARKS_MAX).fill(-1),

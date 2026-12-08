@@ -52,7 +52,7 @@ const CODES = [
   ['fp_sk_cell', MAP_CELLS - 1, 'fp_sk_count'],
   ['mark_cell', MAP_CELLS - 1, 'mark_count'], ['mark_x', PLACE_MAX_W - 1, 'mark_count'],
   ['mark_y', PLACE_MAX_H - 1, 'mark_count'], ['mark_shape', MARK_SHAPES - 1, 'mark_count'],
-  ['seen_cell', MAP_CELLS - 1, 0], ['keep_cell', MAP_CELLS - 1, 0], ['target_cell', MAP_CELLS - 1, 0],
+  ['seen_cell', MAP_CELLS - 1, 0], ['keep_cell', MAP_CELLS - 1, 0], ['target_cell', MAP_CELLS - 1, 0], ['last_start', MAP_CELLS - 1, 0],
   ['target_who', ID_MAX - 1, 0], ['pl_tracks', TRACKS_ALL, 0], ['pl_signs', SWEEP_ALL, 0],['pl_kinds', TRACKS_ALL, 0],
   ['pl_fruit', FEAT_MAX + FRUIT_MAX, 0],
   ['seen_tile', PLACE_MAX_H * 256 - 1, 0], ['last_tile', PLACE_MAX_H * 256 - 1, 0], ['her_follow', ID_MAX - 1, 0],
@@ -82,8 +82,8 @@ export function bounds_fit(to, from) {
 // The lists that hold a number below zero only as -1 for "none" (a last sighting's cell and tile, a bolt's target tile, the day a place was
 // last seen), or none at all (the turn of a reading of tracks): [list, the least a value of it may be].
 const LEAST = [
-  ['seen_cell', -1], ['keep_cell', -1], ['target_cell', -1], ['target_who', -1], ['seen_tile', -1], ['last_tile', -1], ['her_follow', -1],
-  ['lc_gone_tile', -1],
+  ['seen_cell', -1], ['keep_cell', -1], ['target_cell', -1], ['last_start', -1], ['target_who', -1], ['seen_tile', -1], ['last_tile', -1],
+  ['her_follow', -1], ['lc_gone_tile', -1],
   ['pl_seen_day', -1], ['pl_tracks_turn', 0],
 ];
 

@@ -1,8 +1,7 @@
 // The one version step of the rewrite's own save: a record of format 2 (before the crate whole) brought to format 3 (the crate whole).
-// Format 2 kept no id, genome seed, species or place for a pod, no id for a sample, and
-// nothing of a crate's day, world turn, species met or events. Each field a format 3 record has and format 2 lacks starts at the record's
-// start value (the reader has filled them), so what this step does is give the
-// pods and samples that exist their identity:
+// Format 2 kept no id, genome seed, species or place for a pod, no id for a sample, and nothing of a crate's day, world turn, species met
+// or events. Each field a format 3 record has and format 2 lacks starts at the record's start value (the reader has filled them), so what
+// this step does is give the pods and samples that exist their identity:
 //  - her night pod (a Loika's id on it) is `n<her id>`, the id the reference gave it; her name's number is made when the record is taken up
 // (it needs the seed's names);
 //  - any other pod's origin was not kept (which slab, which place): it takes the next count of the realm as a pod laid back on the ground
@@ -490,6 +489,7 @@ const STEPS = [
   [40, migrate_39_to_40],   // no strike mark waits for a place not held
   [41, (rec) => { rec.format = 41; }],   // no Loika has a next idle beat kept: each sets her first try again (cr_bt starts 0)
   [42, (rec) => { rec.format = 42; }],   // no mark of his own is kept
+  [43, (rec) => { rec.format = 43; }],   // no last start is kept: none until the next set-out
 ];
 
 export function migrate_up(format, rec, old) {
