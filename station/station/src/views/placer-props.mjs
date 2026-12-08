@@ -26,22 +26,24 @@ export function doorOf(st, ring) {
   return S.freeSlot(st, room) >= 0 ? "free" : S.inRoom(st, room).length < S.ROOM ? "settling" : "full";
 }
 
-// The room in the ring: its painting, its residents at their places, her at the one she would take
-// (none on a full room; on the land she stands in the land's slot).
-function roomView(model, request, room, spec) {
-  const { st, settings, mibi } = model, light = model.light ?? "day", spots = room == null ? null : spec.regions.room.spots[roomName(room)];
-  // a room with spots draws each mibi at its spot's size (placer.json regions.room.spots), else every place is the Vivarium's stand
-  const picture = (who, slot) => {
-    const view = spots ? spots[slot].view : "vivarium";
-    return mibiReq(request, st, who, spots ? factorPlace(view) : STAND_SIZE, settings, light, view);
-  };
-  const residents = room == null ? [] : S.inRoom(st, room);
-  const places = residents.map((resident) => ({ id: String(resident.id), slot: resident.slot, picture: picture(resident, resident.slot) }));
-  const freeAt = room == null ? -1 : S.freeSlot(st, room);
-  const her = room == null || freeAt >= 0 ? { slot: freeAt, picture: picture(mibi, Math.max(freeAt, 0)), name: S.cap(mibi.name) } : null;
-  const painting = room == null ? "" : roomRegion(request, room, light).base;
-  return { id: room == null ? "" : roomName(room), picture: painting, places, her, land: room == null };
+// A mibi's picture for a place: at the spot's size in a room with spots (placer.json regions.room.spots), else the Vivarium's stand.
+function placePicture(model, request, spots, who, slot) {
+  const view = spots ? spots[slot].view : "vivarium";
+  return mibiReq(request, model.st, who, spots ? factorPlace(view) : STAND_SIZE, model.settings, model.light ?? "day", view);
 }
+// The room in the ring: its painting, its residents at their places, her at the one she would take (none on a full room).
+function roomView(model, request, room, spec) {
+  const { st, mibi } = model, spots = spec.regions.room.spots[roomName(room)], freeAt = S.freeSlot(st, room);
+  const places = S.inRoom(st, room).map((resident) => (
+    { id: String(resident.id), slot: resident.slot, picture: placePicture(model, request, spots, resident, resident.slot) }));
+  const her = freeAt >= 0 ? { slot: freeAt, picture: placePicture(model, request, spots, mibi, freeAt), name: S.cap(mibi.name) } : null;
+  return { id: roomName(room), picture: roomRegion(request, room, model.light ?? "day").base, places, her, land: false };
+}
+// The land has no picture: she stands in its slot.
+const landView = (model, request) => {
+  const her = { slot: -1, picture: placePicture(model, request, null, model.mibi, 0), name: S.cap(model.mibi.name) };
+  return { id: "", picture: "", places: [], her, land: true };
+};
 // The rail: a card for every room, then the land.
 function railCards(model, slot, words) {
   const { st, settings } = model, light = model.light ?? "day";
@@ -72,7 +74,7 @@ export function placerBuild(model, spec) {
   const { st, settings, mibi, ui } = model, words = spec.strings, ids = railIds(st, settings);
   const ring = ids.includes(ui.ring) ? ui.ring : ids[0];
   const requests = [], request = requestsOf(requests), slot = slotOf(request, "the signed room master (rooms.json)");
-  const room = roomView(model, request, roomOf(ring), spec);
+  const room = ring === LAND ? landView(model, request) : roomView(model, request, roomOf(ring), spec);
   const regions = {
     title: fill(ui.pick ? words.titlePick : words.title, { name: S.cap(mibi.name) }), sub: ui.pick ? words.subPick : words.sub,
     room, rail: { cards: railCards(model, slot, words) }, pick: !!ui.pick,
