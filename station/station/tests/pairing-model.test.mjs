@@ -63,3 +63,12 @@ test("kin costs vigour in the engine's number and says so in words; a young's co
   const kl = P.kinLine(0.25); assert.equal(kl.costs, true);
   assert.equal(M.youngLine(st, spec, a).startsWith("Its copies: marking "), true);
 });
+
+test("Pair them refuses a pair where one rests, naming who and the minutes left, and accepts it once the rest is out", () => {
+  const T0 = 1000, { st, ms } = world(11), [a, b, c] = ms; st.e = 999; st.s = 999; a.name = "Tita";
+  assert.ok(S.pairPod(st, sv, a, b, settings, T0).ok);
+  const r = S.pairPod(st, sv, a, c, settings, T0 + 60000);
+  assert.equal(r.ok, false); assert.match(r.msg, /^Tita is resting · \d+ min$/); assert.equal(st.tray.length, 1, "nothing was made");
+  const out = T0 + (S.restMinutesLeft(st, a, c, T0) + 1) * 60000;
+  assert.ok(S.pairPod(st, sv, a, c, settings, out).ok);
+});

@@ -1220,9 +1220,14 @@ export function crossBlock(st, sv, a, b, settings = DEFAULT_SETTINGS) {
   if (vivFull(st, settings)) return "the Vivarium is full";
   return "";
 }
-// The rest between pairings on the real clock (gdd 7.5): { recent, lengths, minutes, until } for one mibi, and the minutes left. Nothing is refused by it; a screen may say it later.
+// The rest between pairings on the real clock (gdd 7.5): { recent, lengths, minutes, until } for one mibi, and the minutes left. Pair them refuses a pair where either one rests (restingLine).
 export const restOf = (st, m, other = null, now = Date.now()) => restOfPairings({ pairedAt: m?.pairedAt || [], podMinutes: budMinutes(st, 0), kin: !!(other && pedigreeKinship(m, other, genomeLookup(st)) > 0), now });
 export const restMinutesLeft = (st, m, other = null, now = Date.now()) => restLeft(restOf(st, m, other, now), now);
+// The refusal for a pair where one rests: names the first who rests (a, then b) and the minutes left; "" when both are rested.
+export function restingLine(st, a, b, now = Date.now()) {
+  for (const [m, other] of [[a, b], [b, a]]) { const left = restMinutesLeft(st, m, other, now); if (left > 0) return m.name + " is resting \u00b7 " + left + " min"; }
+  return "";
+}
 // The partners of an adult or an elder, in place order. A carried partner, docked or away (R4b), is kept in the list marked `away: true` (its face is drawn dimmed and it cannot be picked), not dropped.
 export const crossPartners = (st, sv, a, settings = DEFAULT_SETTINGS) => st.mibis.filter((m) => m !== a && !m.released && speciesOf(m) === speciesOf(a) && isAdult(st, m, settings)).map((m) => { const kin = directKinOf(st, a, m), away = isCarried(st, sv, m) || inStore(m) || comingOut(st, m); return kin || away ? { ...m, ...(away ? { away: true } : {}), ...(kin ? { family: kin.rel } : {}) } : m; });   // tucked away or on its way back: listed dimmed, never picked (the put-away rules); family: listed, marked with the relation, never picked
 // The first pair at home that could cross now (same species, adults, not family, both at home, a free place, the incubator idle: crossBlock holds nothing back), in mibi id order: { a, b } or null.
@@ -1326,6 +1331,7 @@ export function exampleYoung(st, a, b, n = 4) {
 }
 export function pairPod(st, sv, a, b, settings = DEFAULT_SETTINGS, now = Date.now(), rng = Math.random) {
   const block = pairBlock(st, sv, a, b, settings); if (block) return { ok: false, msg: "Pair them · " + block };
+  const resting = restingLine(st, a, b, now); if (resting) return { ok: false, msg: resting };
   const cost = crossCost(settings); if (!canPay(st, cost.e, cost.d, cost.s)) return { ok: false, msg: "Pair them · " + shortText(st, cost.e, cost.d, cost.s) };
   const fr = frameFor(a), k = kinshipOf(st, a, b);
   const genome = crossGenomes(fr, a, b, { rng, kinship: k, lookup: genomeLookup(st) });
