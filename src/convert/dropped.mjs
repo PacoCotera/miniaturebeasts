@@ -149,7 +149,9 @@ export const DROPPED = [
     'the rest of a place\'s first-sight sign (the deep read, the pod and the gate): step 11'],
   ['regions[].map.signs{}.tr (a kind the rewrite has no number for)', 5, 'tracks of a kind past the rewrite\'s twenty'],
   ['regions[].map.signs{} (a key that is not a place cell)', 5, 'a sign of a place the map does not hold'],
-  ['regions[].map.pins', 3, 'the map\'s pins: step 3'],
+  ['regions[].map.pins', ON_PURPOSE,
+    'the pins are the game\'s own warnings from a refused step (a bank, soft ground, water, a burrow, the deep): a place and a kind, '
+    + 'no tile and no shape, and never dropped by him. His own marks (save format 42) have nothing to come from: an old save has none'],
   ['regions[].map.opened', 3, 'places opened by an action (gates): step 3'],
   ['regions[].map.lastTrail', ON_PURPOSE, 'the reference writes it at :3919 and reads it nowhere (:1402 is asked for it by no caller)'],
   ['regions[].map.svy', 3, 'the survey record of the map: step 3'],

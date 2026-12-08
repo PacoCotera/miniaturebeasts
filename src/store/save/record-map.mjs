@@ -4,6 +4,7 @@
 // the veil's rows are, ROWS_MAX rows a place). The same plain numbers as the place record of state/place.mjs, which state/restore-map.mjs
 // moves them from and to. A Loika's last sighting tile is seen_tile, beside her other sighting fields (record-pages.mjs).
 import { MAP_CELLS, ROWS_MAX } from '../../data/save-limits.mjs';
+import { MARKS_MAX } from '../../data/map.mjs';
 
 export function map_rec_new() {
   return {
@@ -18,5 +19,11 @@ export function map_rec_new() {
     trod_rows: new Uint32Array(MAP_CELLS * ROWS_MAX),
     target_cell: new Int16Array(1).fill(-1),   // format 27: the realm cell of the place he has made his target, -1 for none
     target_who: new Int16Array(1).fill(-1),    // format 28: the id of the Loika he is finding, -1 for none; never set with a target place
+    // format 42: his own marks, oldest first (state/own-marks.mjs): how many, each one's place, tile and shape
+    mark_count: 0,
+    mark_cell: new Int16Array(MARKS_MAX).fill(-1),
+    mark_x: new Uint8Array(MARKS_MAX),
+    mark_y: new Uint8Array(MARKS_MAX),
+    mark_shape: new Uint8Array(MARKS_MAX),
   };
 }

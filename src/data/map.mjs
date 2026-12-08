@@ -31,9 +31,11 @@ export const MAPPIECE_BEAT_20 = 47;        // a pod not found yet, the slow beat
 export const MAPPIECE_BEAT_40 = 48;
 export const MAPPIECE_BOLT_20 = 49;        // a stone holding a storm charge (sign_bolt, signed)
 export const MAPPIECE_BOLT_40 = 50;
+export const MAPPIECE_MARK_20 = 51;        // his own marks, a 20 and a 40 px piece of each shape in the order of the MARK_* codes
+export const MAPPIECE_MARK_40 = 52;         // the first of them; the next shape's pair is two on
 export const MAPPIECE_NONE = -1;            // a mark with no piece at a size
 export const MAPPIECE_KIND_MINI = -2;        // a mark whose picture is its kind's mini in the creature pack, not a piece of this file
-export const MAPPIECES = 51;
+export const MAPPIECES = 59;
 export const MAPPIECE_NAME = [               // the piece's name in the parity scripts, by code
   'flag_20', 'landmark_q_20', 'landmark_q_40', 'landmark_found_20', 'landmark_found_40', 'gate_20', 'gate_40', 'pod_20', 'skull_20',
   'arrow_storm_E_20', 'arrow_storm_W_20', 'loika_seen_20', 'loika_seen_40', 'tracks_20', 'trodden_20', 'trodden_40',
@@ -43,6 +45,8 @@ export const MAPPIECE_NAME = [               // the piece's name in the parity s
   'corner_tl_40', 'corner_tr_40', 'corner_bl_40', 'corner_br_40', 'dot_way_40',
   'arrow_n_40', 'arrow_ne_40', 'arrow_e_40', 'arrow_se_40', 'arrow_s_40', 'arrow_sw_40', 'arrow_w_40', 'arrow_nw_40',
   'keeps_20', 'keeps_40', 'bed_pip_6', 'beat_20', 'beat_40', 'bolt_20', 'bolt_40',
+  'mark_disc_20', 'mark_disc_40', 'mark_square_20', 'mark_square_40', 'mark_triangle_20', 'mark_triangle_40', 'mark_cross_20',
+  'mark_cross_40',
 ];
 export const MAPMARK_CLEAR = 256;            // a clear pixel of a mark, as the other art files mark it
 
@@ -119,10 +123,25 @@ export const MAPMARK_KEEPS = 12;             // a haunt a named Loika was read k
 export const MAPMARK_BED_PIP = 13;           // the bed at the whole land, a pip in the place's mark row (the bed piece is too large there)
 export const MAPMARK_BEAT = 14;              // a pod not found yet: the slow beat the sweep read in the place
 export const MAPMARK_BOLT = 15;              // a stone holding a storm charge, read by the sweep
+export const MAPMARK_OWN = 16;               // his own marks: one row a shape, from here, in the order of the MARK_* codes
 export const MAPSTAND_TILE = 0;
 export const MAPSTAND_SIDE = 1;
 export const MAPSTAND_ROW = 2;               // a mark with no tile: pieces side by side along the place's bottom, from its left corner
 export const MAPSTAND_KINDS = 3;             // the minis of the kinds seen, in rows from the place's top left corner
+// His own marks (docs/map.md): up to MARKS_MAX, each one of four shapes, dropped on the tile he stands on from the map at the
+// reach.
+// A ninth takes the place of the oldest.
+export const MARKS_MAX = 8;
+export const MARK_DISC = 0;
+export const MARK_SQUARE = 1;
+export const MARK_TRIANGLE = 2;
+export const MARK_CROSS = 3;
+export const MARK_SHAPES = 4;
+// The row of shapes the map shows while he picks one (render/map.mjs): a slot this wide for each shape, this far apart, standing
+// this far above the card's room.
+export const MARKPICK_SLOT = 28;
+export const MARKPICK_GAP = 6;
+export const MARKPICK_RISE = 12;
 // The trodden line's lattice (the proposal's 2.2): a dot stands on a trodden tile whose land x + land y is a multiple of the step,
 // so the line is the same dots across two places' shared side. By the pixels a tile is at the reach and the whole land (index 1 to
 // 3), and at the close size.
@@ -151,6 +170,23 @@ export const MAPMARK_ROWS = [
   { mark: MAPMARK_BEAT, small: MAPPIECE_BEAT_20, big: MAPPIECE_BEAT_40, sizes: REACH | CLOSE, stand: MAPSTAND_ROW, group: LAYER_FINDS },
   { mark: MAPMARK_TRACKS, small: MAPPIECE_TRACKS_20, big: MAPPIECE_NONE, sizes: REACH, stand: MAPSTAND_ROW, group: LAYER_MIBIS },
   { mark: MAPMARK_BOLT, small: MAPPIECE_BOLT_20, big: MAPPIECE_BOLT_40, sizes: REACH | CLOSE, stand: MAPSTAND_ROW, group: LAYER_FINDS },
+  // His own marks stand under the flag and him: one row a shape, at every size, never switched off with a layer.
+  {
+    mark: MAPMARK_OWN + MARK_DISC, small: MAPPIECE_MARK_20 + 2 * MARK_DISC, big: MAPPIECE_MARK_40 + 2 * MARK_DISC, sizes: EVERY,
+    stand: MAPSTAND_TILE, group: 0,
+  },
+  {
+    mark: MAPMARK_OWN + MARK_SQUARE, small: MAPPIECE_MARK_20 + 2 * MARK_SQUARE, big: MAPPIECE_MARK_40 + 2 * MARK_SQUARE, sizes: EVERY,
+    stand: MAPSTAND_TILE, group: 0,
+  },
+  {
+    mark: MAPMARK_OWN + MARK_TRIANGLE, small: MAPPIECE_MARK_20 + 2 * MARK_TRIANGLE, big: MAPPIECE_MARK_40 + 2 * MARK_TRIANGLE, sizes: EVERY,
+    stand: MAPSTAND_TILE, group: 0,
+  },
+  {
+    mark: MAPMARK_OWN + MARK_CROSS, small: MAPPIECE_MARK_20 + 2 * MARK_CROSS, big: MAPPIECE_MARK_40 + 2 * MARK_CROSS, sizes: EVERY,
+    stand: MAPSTAND_TILE, group: 0,
+  },
   { mark: MAPMARK_FLAG, small: MAPPIECE_FLAG_20, big: MAPPIECE_NONE, sizes: REACH | WHOLE, stand: MAPSTAND_TILE, group: 0 },
   {
     mark: MAPMARK_LANDMARK_Q, small: MAPPIECE_LANDMARK_Q_20, big: MAPPIECE_LANDMARK_Q_40, sizes: EVERY, stand: MAPSTAND_TILE, group: 0,

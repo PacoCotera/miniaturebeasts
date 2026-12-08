@@ -8,7 +8,8 @@ import {
   MAPMARK_ROWS, MAPMARK_FLAG, MAPMARK_LANDMARK_Q, MAPMARK_LANDMARK_FOUND, MAPMARK_GATE, MAPMARK_POD, MAPMARK_SKULL, MAPMARK_CLEAR,
   MAPMARK_LOIKA_SEEN, MAPMARK_LOIKA_EARLIER, MAPMARK_BED, MAPMARK_TRACKS, MAPMARK_TRODDEN, MAPTROD_STEP, MAPTROD_STEP_CLOSE,
   MAPMARK_BED_PIP, MAPMARK_KEEPS, MAPSTAND_SIDE, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_NONE, MAPPIECE_KIND_MINI, MAP_SIZE_CLOSE,
-  MAPMARK_KINDS, MAPSTAND_KINDS, MAPMARK_BEAT, MAPMARK_BOLT, SIGN_BEAT, SIGN_BOLT, SIGN_TRACKS, SIGN_OLD,
+  MAPMARK_KINDS, MAPSTAND_KINDS, MAPMARK_BEAT, MAPMARK_BOLT, SIGN_BEAT, SIGN_BOLT, SIGN_TRACKS, SIGN_OLD, MAPMARK_OWN, MARK_SHAPES,
+  MARKS_MAX,
 } from '../data/map.mjs';
 import { SP_N } from '../data/species.mjs';
 import { CREATURE_ROW_N, CREATURE_ROW_MINI, CREATURE_MINI_SIZE } from '../data/creatures.mjs';
@@ -98,6 +99,20 @@ function sign_there(cell, sign) {
 }
 ASKS[MAPMARK_BEAT] = { count: () => 1, there: (cell) => sign_there(cell, SIGN_BEAT) };
 ASKS[MAPMARK_BOLT] = { count: () => 1, there: (cell) => sign_there(cell, SIGN_BOLT) };
+// His own marks: one question a shape, asked of each of the MARKS_MAX slots, which stands on the tile it was dropped on.
+function own_asks(shape) {
+  return {
+    count: () => MARKS_MAX,
+    there: (cell, k) => {
+      const marks = scene.game.own_marks;
+      if (k >= marks.count || marks.cell[k] !== cell || marks.shape[k] !== shape) return 0;
+      spot.x = marks.tile_x[k];
+      spot.y = marks.tile_y[k];
+      return 1;
+    },
+  };
+}
+for (let shape = 0; shape < MARK_SHAPES; shape++) ASKS[MAPMARK_OWN + shape] = own_asks(shape);
 // The tile Loika `id` was last seen on is where her mark stands; 0 when the tile is gone (she was seen not to be there), so no mark.
 function sighting_spot(id) {
   const tile = known_sighting_tile(scene.game, id);
@@ -248,6 +263,7 @@ function row_draw(row, cell, left, top) {
 
 // Is the row drawn for `show` ({ size, layers }): it names the size, and its group is on (a row of group 0 is never switched)?
 function row_shown(row, show) {
+  if (show.own_only === 1 && (row.mark < MAPMARK_OWN || row.mark >= MAPMARK_OWN + MARK_SHAPES)) return 0;
   const at_size = ((row.sizes >> show.size) & 1) === 1;
   return at_size && (row.group === 0 || (row.group & show.layers) !== 0) ? 1 : 0;
 }
@@ -271,9 +287,10 @@ function scene_take(view, loaded, game, win, size) {
 // Draws the marks of every place of the window into view. win: { x, y, scale, col, row, cols, rows }, the places `cols` across and `rows`
 // down from place (col, row) of the land, the first one's corner at (x, y) of the view and `scale` pixels a tile; a place off the land
 // has none.
-// show: { size, layers }. size: MAP_SIZE_REACH, MAP_SIZE_WHOLE or MAP_SIZE_CLOSE (data/map.mjs); a row is drawn only at the sizes it
-// names, in the table's order. layers: the bits of the layer groups on (data/map.mjs MAP_SHOW); a row of group 0 is always drawn, any
-// other only when its group's bit is on. loaded: the page's files (the map file, the map art); game: the game in play.
+// show: { size, layers, own_only }. size: MAP_SIZE_REACH, MAP_SIZE_WHOLE or MAP_SIZE_CLOSE (data/map.mjs); a row is drawn only at the
+// sizes it names, in the table's order. layers: the bits of the layer groups on (data/map.mjs MAP_SHOW); a row of group 0 is always
+// drawn, any other only when its group's bit is on. own_only: 1 draws his own marks and no other row (the start map shows nothing else he
+// has learned). loaded: the page's files (the map file, the map art); game: the game in play.
 export function mapmarks_draw(view, loaded, game, win, show) {
   scene_take(view, loaded, game, win, show.size);
   row_used.fill(0);

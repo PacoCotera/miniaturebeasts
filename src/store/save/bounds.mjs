@@ -11,9 +11,9 @@ import { ID_MAX } from '../../data/night.mjs';
 import { LOOKS_SADDLE } from '../../data/her.mjs';
 import { WORD_LAND_NAME } from '../../data/words.mjs';
 import { MAP_CELLS, FRUIT_MAX } from '../../data/save-limits.mjs';
-import { FEAT_MAX, PLACE_MAX_H } from '../../data/walk.mjs';
+import { FEAT_MAX, PLACE_MAX_W, PLACE_MAX_H } from '../../data/walk.mjs';
 import { SP_N } from '../../data/species.mjs';
-import { SWEEP_ALL } from '../../data/map.mjs';
+import { SWEEP_ALL, MARK_SHAPES } from '../../data/map.mjs';
 import { TILE_KEY } from '../../data/creatures.mjs';
 
 const TRACKS_ALL = 2 ** SP_N - 1;   // one bit a kind number: the tracks read in a place, and the kinds seen in it
@@ -32,7 +32,7 @@ const COUNTS = [
   ['named_count', 'named_id'], ['night_fed_count', 'night_fed_id'], ['bay_n', 'bay_num'],
   ['exp_met_count', 'exp_met'], ['refused_count', 'refused_seq'], ['trip_count', 'trip_num'],
   ['pend_count', 'pend_ret'], ['wx_kept_n', 'wx_kept'], ['pc_count', 'pc_cell'], ['pf_count', 'pf_cell'],
-  ['fp_sk_count', 'fp_sk_cell'],
+  ['fp_sk_count', 'fp_sk_cell'], ['mark_count', 'mark_cell'],
   ['tf_count', 'tf_cell'], ['wm_count', 'wm_cell'], ['sk_ps_count', 'sk_ps_cell'], ['ss_count', 'ss_cell'],
   ['book_n', 'book_kind'], ['night_read_n', 'night_read_id'],
 ];
@@ -50,6 +50,8 @@ const CODES = [
   ['night_calm_win', CW_STATE | CW_CAME, 0],
   ['looks', LOOKS_SADDLE, 0], ['bed_seen', 1, 0],
   ['fp_sk_cell', MAP_CELLS - 1, 'fp_sk_count'],
+  ['mark_cell', MAP_CELLS - 1, 'mark_count'], ['mark_x', PLACE_MAX_W - 1, 'mark_count'],
+  ['mark_y', PLACE_MAX_H - 1, 'mark_count'], ['mark_shape', MARK_SHAPES - 1, 'mark_count'],
   ['seen_cell', MAP_CELLS - 1, 0], ['keep_cell', MAP_CELLS - 1, 0], ['target_cell', MAP_CELLS - 1, 0],
   ['target_who', ID_MAX - 1, 0], ['pl_tracks', TRACKS_ALL, 0], ['pl_signs', SWEEP_ALL, 0],['pl_kinds', TRACKS_ALL, 0],
   ['pl_fruit', FEAT_MAX + FRUIT_MAX, 0],

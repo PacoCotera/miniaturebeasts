@@ -59,13 +59,14 @@ test('opened from the reach view the map is the whole land, cursor on his place;
   assert.equal(map_size(), MAP_SIZE_REACH, 'closed, the reach view is the reach');
 });
 
-test('what the draw is asked: the size, the cursor, the layers and the bump, as the screen has them', () => {
+test('what the draw is asked: the size, the cursor, the layers, the pick and the bump, as the screen has them', () => {
   const game = game_at(8, 10, 2, 9, 11);
   const layers = MAP_SHOW[0];
-  assert.deepEqual({ ...map_ask(game, 1) }, { size: MAP_SIZE_REACH, cursor: -1, bump: 1, layers, way: ask_way, way_n: 0 }, 'no map open');
+  const shut = { size: MAP_SIZE_REACH, cursor: -1, bump: 1, layers, way: ask_way, way_n: 0, pick: -1 };
+  assert.deepEqual({ ...map_ask(game, 1) }, shut, 'no map open');
   map_open(game);
   map_key(game, ACT_CALL);
-  const whole = { size: MAP_SIZE_WHOLE, cursor: cell_of(9, 11), bump: -1, layers, way: ask_way, way_n: 0 };
+  const whole = { size: MAP_SIZE_WHOLE, cursor: cell_of(9, 11), bump: -1, layers, way: ask_way, way_n: 0, pick: -1 };
   assert.deepEqual({ ...map_ask(game, -1) }, whole);
   map_key(game, ACT_BACK);
 });

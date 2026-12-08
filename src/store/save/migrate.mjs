@@ -489,6 +489,7 @@ const STEPS = [
   [39, migrate_38_to_39],   // no Loika is seen at her bed yet
   [40, migrate_39_to_40],   // no strike mark waits for a place not held
   [41, (rec) => { rec.format = 41; }],   // no Loika has a next idle beat kept: each sets her first try again (cr_bt starts 0)
+  [42, (rec) => { rec.format = 42; }],   // no mark of his own is kept
 ];
 
 export function migrate_up(format, rec, old) {
