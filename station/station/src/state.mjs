@@ -836,7 +836,7 @@ export function goalKey(st, sv, settings = DEFAULT_SETTINGS, doors) {
     }
     if (!g && crossOpen && !living.some((m) => m.from && m.from.how === "cross") && !(bud && bud.kind === "cross")) {
       for (const sp of spOrder) { const ad = members(sp).filter((m) => isAdult(st, m, settings)); if (ad.length < 2) continue;
-        const [a, b] = ad, why = crossBlock(st, sv, a, b, settings), c = crossCost(settings);
+        const [a, b] = ad, why = pairBlock(st, sv, a, b, settings), c = crossCost(settings);
         g = { key: "cross", names: [a.name, b.name], step: why ? { key: "blocked", why } : canPay(st, c.e, c.d, c.s) ? { key: "cross" } : short(c.e, c.d, c.s) }; break; }
     }
     if (!g && crossOpen) { const child = living.find((m) => m.from && m.from.how === "cross" && unreadOf(m)); if (child) g = { key: "readChild", name: child.name, step: readStep(child) }; }
@@ -1185,8 +1185,7 @@ export function seedAdults(st, species, seed, n = 2, settings = DEFAULT_SETTINGS
 }
 
 // --- The cross (decided; M4): two adults of one species make one child --------
-import { lociOf, copyWords, copyHides, rangeWords } from "./splice.mjs";
-import { cross as crossGenomes, forecast as crossForecast, kinship as pedigreeKinship, directKin, identity as genomeIdentity, vigourOfF, podMinutes, rest as restOfPairings, restLeft } from "./genome.mjs";
+import { cross as crossGenomes, forecast as crossForecast, kinship as pedigreeKinship, directKin, vigourOfF, podMinutes, rest as restOfPairings, restLeft } from "./genome.mjs";
 export const crossCost = (settings = DEFAULT_SETTINGS) => ({ e: price(PRICE.crossE, settings), s: price(PRICE.crossS, settings), d: 0 });
 // The pedigree by id, never by digest (two mibis with equal genomes are two mibis): an id names a mibi's record in the vivarium, else the
 // parent snapshot a child holds (a parent no longer in the vivarium counts as a founder beyond it).
@@ -1205,8 +1204,8 @@ export const isCarried = (st, sv, m) => !!m && carriedIds(st, sv).includes(m.id)
 // Direct kin (a parent, grandparent or great-grandparent, or two children of one pair) never cross; null, or { rel, by }. The pedigree is walked through the records of mibis let go too.
 export const directKinOf = (st, a, b) => directKin(a, b, genomeLookup(st));
 export const FAMILY = "family \u00b7 find another out exploring";   // the one refusal line, wherever a family pair is refused (vivarium.json strings.why.partnerFamily says the same; a test holds them equal)
-// Refused before cost, on the pick itself, reasons that never change first: the same individual, another species, gone to the wild, family, then not adult, tucked away, carried (R4b, the owner: no breeding while a mibi is carried, docked or away), busy, full.
-export function crossBlock(st, sv, a, b, settings = DEFAULT_SETTINGS) {
+// Refused before cost, on the pick itself, reasons that never change first: the same individual, another species, gone to the wild, family, then not adult, tucked away, carried (R4b, the owner: no breeding while a mibi is carried, docked or away). The pod goes to the nursery's shelf, so room in the Vivarium and a busy incubator never hold a pairing back.
+export function pairBlock(st, sv, a, b, settings = DEFAULT_SETTINGS) {
   if (!a || !b) return "pick two";
   if (a === b || a.id === b.id) return "one mibi is not a pair";
   if (speciesOf(a) !== speciesOf(b)) return "another species";
@@ -1216,8 +1215,6 @@ export function crossBlock(st, sv, a, b, settings = DEFAULT_SETTINGS) {
   if (!isAdult(st, a, settings) || !isAdult(st, b, settings)) return "not adult";
   if (inStore(a) || inStore(b) || comingOut(st, a) || comingOut(st, b)) return "tucked away";   // it cannot cross until it is back (the put-away rules)
   if (isCarried(st, sv, a) || isCarried(st, sv, b)) return "away";
-  if (capsuleFree(st) < 0) return "the incubator is busy";
-  if (vivFull(st, settings)) return "the Vivarium is full";
   return "";
 }
 // The rest between pairings on the real clock (gdd 7.5): { recent, lengths, minutes, until } for one mibi, and the minutes left. Pair them refuses a pair where either one rests (restingLine).
@@ -1249,59 +1246,8 @@ export function crossNeed(st, sv, settings = DEFAULT_SETTINGS) {
 export const bredClose = (st, m) => Array.isArray(m?.parents) && m.parents.length === 2 && pedigreeKinship(m.parents[0], m.parents[1], genomeLookup(st)) >= 0.25;
 export function kinshipOf(st, a, b) { const k = pedigreeKinship(a, b, genomeLookup(st)); return k; }   // the mibi records: compared by id, parents by their ids
 export const kinshipWord = (k) => (k <= 0 ? "no kin in common" : k >= 0.5 ? "the same line" : k >= 0.25 ? "close kin · a quarter" : k >= 0.125 ? "half kin · an eighth" : k >= 0.0625 ? "cousins · a sixteenth" : "distant kin");
-// The forecast per trait: four seeds (quarters) for a switch, a range for a blend, firm where both parents match. It shows only what the player has read (the owner, 2026-10-09: "only what you
-// have read, and an indication of everything missing"): a trait whose chapter either parent has not read is marked `missing`, with no seeds, range or firmness, and names which parent
-// and which chapter to read; a sealed chapter's traits stay `sealed`. `missing` counts the readable traits still unknown, `sealedTraits` the sealed ones, `unknown` both; the genome-wide
-// likeness is shown only when nothing is unknown. The cross itself (`doCross`) still draws on the whole genomes: the mask is only what the screen may say.
-export function forecastOf(st, a, b, settings = DEFAULT_SETTINGS) {
-  const fr = frameFor(a); if (!fr || ["another species", "too different"].includes(crossBlock(st, null, a, b, settings)) || (a !== b && directKinOf(st, a, b))) return null;
-  const k = kinshipOf(st, a, b), opts = { kinship: k, lookup: genomeLookup(st) }, full = crossForecast(fr, a, b, opts);   // the mibi records: by id
-  const traitOf = (id) => fr.chapters.flatMap((c) => c.traits).find((t) => t.id === id), chapterName = (id) => fr.chapters.find((c) => c.id === id)?.name || id;
-  let loci = null;   // every locus's own outcome, computed once and only read for a trait whose chapter both parents have read
-  let missing = 0, sealedTraits = 0;
-  const traits = full.traits.map((t) => {
-    if (t.sealed) { sealedTraits++; return t; }
-    const need = [[a, "a"], [b, "b"]].filter(([m]) => !(m.read || []).includes(t.chapter)).map(([m, side]) => ({ parent: side, id: m.id, name: m.name, chapter: t.chapter, chapterName: chapterName(t.chapter) }));
-    if (need.length) {   // what the read parent shows of its own copies is known to the player; nothing of the pairing is
-      missing++; const tr = traitOf(t.trait), known = {};
-      for (const [m, side] of [[a, "a"], [b, "b"]]) if (!need.some((q) => q.parent === side)) known[side] = { words: copyWords(fr, tr, m.genome), hides: copyHides(tr, m.genome), loci: tr.loci.length };
-      return { chapter: t.chapter, trait: t.trait, name: t.name, sealed: false, locus: t.locus, kind: "missing", missing: need, known };
-    }
-    loci ??= lociOf(fr, a.genome, b.genome, opts);
-    const tr = traitOf(t.trait);
-    return { ...t, splice: { loci: tr.loci.map((id) => loci.get(id)).filter(Boolean), words: { a: copyWords(fr, tr, a.genome), b: copyWords(fr, tr, b.genome) }, hides: { a: copyHides(tr, a.genome), b: copyHides(tr, b.genome) }, ends: t.kind === "blend" ? rangeWords(fr, tr, a.genome, t.range) : null } };
-  });
-  // The chapters in ring order, as the splice draws them: open (both parents have read it), unread (either has not: which), or sealed (with what opens it).
-  const chapters = fr.chapters.map((c) => {
-    const sealed = !!c.sealed, lacking = sealed ? [] : [[a, "a"], [b, "b"]].filter(([m]) => !(m.read || []).includes(c.id)).map(([m, side]) => ({ parent: side, id: m.id, name: m.name }));
-    return { id: c.id, name: c.name, state: sealed ? "sealed" : lacking.length ? "unread" : "open", lacking, findKind: c.findKind ?? null, opensWith: sealed ? chapterSeal(fr, c) : null, traits: c.traits.map((t) => t.id) };
-  });
-  const first = chapters.find((c) => c.state === "unread"), unknown = missing + sealedTraits;
-  return { ...full, traits, chapters, firstMissing: first ? { chapter: first.id, chapterName: first.name, parents: first.lacking.map((l) => l.parent), names: first.lacking.map((l) => l.name) } : null, missing, sealedTraits, unknown, identity: unknown ? null : genomeIdentity(fr, a.genome, b.genome) };
-}
 // Chapters a child is known in before any read: every trait firm (switch parents match); a blend is never firm.
 export function childKnownChapters(fr, fc) { return fr.chapters.filter((c) => !c.sealed && c.traits.every((t) => fc.traits.find((x) => x.trait === t.id)?.firm)).map((c) => c.id); }
-// The cross: one draw, validated whole before anything is spent (not re-rolled: a child that cannot be built never exists and the clashing traits are named); then paid, the child in the bud with its real parents.
-export function doCross(st, sv, a, b, settings = DEFAULT_SETTINGS, now = Date.now(), rng = Math.random) {
-  const block = crossBlock(st, sv, a, b, settings); if (block) return { ok: false, msg: "Cross them · " + block };
-  const cost = crossCost(settings); if (!canPay(st, cost.e, cost.d, cost.s)) return { ok: false, msg: "Cross them · " + shortText(st, cost.e, cost.d, cost.s) };
-  const fr = frameFor(a), k = kinshipOf(st, a, b);
-  const genome = crossGenomes(fr, a, b, { rng, kinship: k, lookup: genomeLookup(st) });   // the mibi records: refused by id, the child records its parents' ids
-  const problems = genomeProblems(fr, genome);
-  if (problems.length) { const clash = fr.chapters.flatMap((c) => c.traits).filter((t) => problems.some((p) => t.loci.some((id) => p.includes(id)))).map((t) => t.id); return { ok: false, clash, msg: "This child would not build · " + (clash.length ? clash.join(", ") : problems[0]) + " · nothing spent" }; }
-  st.e -= cost.e; st.s -= cost.s;
-  const sha = genomeSha(genome), fc = crossForecast(fr, a, b, { kinship: k }), read = childKnownChapters(fr, fc);
-  const snap = (m) => ({ id: m.id, name: m.name, code: m.code, sha: m.sha, genome: structuredClone(m.genome) });
-  const baseMinutes = budMinutes(st, 0, settings), minutes = podMinutes(baseMinutes, vigourOfF(k));   // close kin costs vigour: a slower pod (gdd 7.6)
-  for (const m of [a, b]) m.pairedAt = [...(m.pairedAt || []), now].slice(-8);   // the rest between pairings runs on these (restOf); additive, no schema bump
-  const slot = Math.max(0, capsuleFree(st)); st.caps[slot] = { kind: "cross", species: fr.species.id, sp: a.sp, gs: null, genome, sha, code: nameCode(sha), start: now, minutes, firstEver: !!st.firstMibi, parents: [snap(a), snap(b)], kinship: k, from: { n: 0, g: a.from?.g ?? null, how: "cross", podId: null, of: [a.name, b.name] }, read, shaped: [], early: false };
-  st.firstMibi = false;
-  logEv(st, "Crossed " + a.name + " × " + b.name + " · " + st.caps[slot].code + " · kinship " + Math.round(k * 1000) / 1000 + " · " + plural(minutes, "minute") + " · " + spendText(cost.e, cost.d, cost.s));
-  return { ok: true, bud: st.caps[slot], cost };
-}
-// Pair them (station step 8-2; walk-4 picture 6: "the pod goes to the nursery's shelf"): the same draw and the same price as doCross, but the young is a POD on the shelf (never a capsule, never held back by room in
-// the vivarium or a busy incubator: the pod is in neither). Grow it (growPod) takes it from there. The pod keeps its parents' snapshots, their kinship and the draw's `rest` for the page.
-export function pairBlock(st, sv, a, b, settings = DEFAULT_SETTINGS) { const r = crossBlock(st, sv, a, b, settings); return r === "the incubator is busy" || r === "the Vivarium is full" ? "" : r; }
 // Four examples of the young a pair could have (picture 6): the same draw as Pair them, from a stream seeded by the two ids, so the four stay while the picks stay. Genomes only; nothing is kept or spent.
 // Where a pair's young can land on the coat's two blends (station step 8-5): the engine's own range and the parents' values, 0 to 1 along the catalogue; null where the kind has no such trait. Not read-gated (the pairing screen shows it).
 export function landOf(st, a, b) {
@@ -1411,7 +1357,7 @@ export function seedSiblings(st, species, seed, settings = DEFAULT_SETTINGS) {
   for (let i = 0; i < 2 && !vivFull(st, settings); i++) {
     let genome = null; for (let t = 0; t < 8 && !genome; t++) { const g = crossGenomes(fr, a.genome, b.genome, { rng, kinship: 0 }); if (!genomeProblems(fr, g).length) genome = g; }
     if (!genome) break;
-    const sha = genomeSha(genome), id = st.nextMibi++, name = drawName(st), read = childKnownChapters(fr, crossForecast(fr, a.genome, b.genome, { kinship: 0 }));   // the rule doCross uses for B.read
+    const sha = genomeSha(genome), id = st.nextMibi++, name = drawName(st), read = childKnownChapters(fr, crossForecast(fr, a.genome, b.genome, { kinship: 0 }));   // the rule Pair them uses for B.read
     const snap = (m) => ({ id: m.id, name: m.name, code: m.code, sha: m.sha, genome: structuredClone(m.genome) });
     const m = { id, name, sp: a.sp, species, gs: null, born: st.turn - JUVENILE_TURNS, ...(Date.now() >= GOOD_CLOCK ? { since: Date.now() } : {}), from: { n: 0, g: a.from.g, how: "cross", podId: null, of: [a.name, b.name] }, mem: null, outings: 0, notches: 0, bonded: false, genome, sha, code: nameCode(sha), read, parents: [snap(a), snap(b)], ...placeOf(freePlace(st, settings, st.face?.room ?? 0)), paint: null, released: false, shaped: [] };
     st.mibis.push(m); made.push(m); for (const ch of fr.chapters) for (const [t, ls] of chapterLooks(fr, ch, genome)) guideAdd(st, fr.species.id, t, ls);

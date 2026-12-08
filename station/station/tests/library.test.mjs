@@ -9,7 +9,6 @@ import { fileURLToPath } from "node:url";
 import { setFrames, frameOf, frameIds, podGenome, traitState, chapterLooks } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
 import * as L from "../src/library.mjs";
-import { fourSlots } from "../src/splice.mjs";
 import { traitLooks, currentLooks } from "../../species/framework/describe.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), framesDir = path.resolve(here, "../../species/frames");
@@ -121,34 +120,6 @@ test("the wish glint marks the chapter arc that holds a piece of the wish: eithe
   assert.deepEqual(L.wishChapters(st, m), [], "no wish, no glint"); S.guideAdd(st, "S01", t.id, [hidden]); assert.ok(L.wishPin(st, "S01", t.id, hidden).ok);
   assert.deepEqual(L.wishChapters(st, m), [ch.id], "the hidden copy counts"); assert.ok(L.wishGlint(st, m, ch.id)); assert.ok(!L.wishGlint(st, m, "nope"));
   m.read = m.read.filter((c) => c !== ch.id); assert.deepEqual(L.wishMarks(st, m), [{ chapter: ch.id, read: false }], "a chapter not yet read is marked, as unread: where, never what");
-});
-
-test("the wish in the cross forecast: a switch lights the seeds that show the pinned look, a blend marks the pinned bin when the range reaches it; closeness is the pinned traits lit, never a number", () => {
-  const st = fresh(); st.knownIds.push("S01"); const fr = frameOf("S01"); S.seedAdults(st, "S01", 21, 2, settings); const [a, b] = st.mibis, fc = S.forecastOf(st, a, b, settings);
-  assert.equal(L.wishForecast(st, a, b, settings), null, "no wish pinned, nothing to light");
-  const sw = fc.traits.find((x) => x.kind === "switch"), bl = fc.traits.find((x) => x.kind === "blend"), tr = (id) => fr.chapters.flatMap((c) => c.traits).find((t) => t.id === id);
-  const withLoci = (loci) => ({ ...a.genome, loci: { ...a.genome.loci, ...loci } });
-  const seedLook = traitState(fr, tr(sw.trait), withLoci({ [sw.locus]: sw.seeds[0].copies })).shows; S.guideAdd(st, "S01", sw.trait, [seedLook]); assert.ok(L.wishPin(st, "S01", sw.trait, seedLook).ok);
-  const first = L.wishForecast(st, a, b, settings), p = first.pinned[0]; assert.equal(p.kind, "switch"); assert.ok(p.seeds.includes(0) && p.lit); assert.deepEqual(first.lit, [sw.trait]); assert.equal(first.of, 1);
-  const binLook = traitState(fr, tr(bl.trait), withLoci({ [bl.locus]: [bl.bins[0], bl.bins[0]] })).shows; S.guideAdd(st, "S01", bl.trait, [binLook]); assert.ok(L.wishPin(st, "S01", bl.trait, binLook).ok);
-  const two = L.wishForecast(st, a, b, settings), q = two.pinned.find((x) => x.trait === bl.trait); assert.equal(q.kind, "blend"); assert.ok(q.bins.includes(bl.bins[0]) && q.lit); assert.deepEqual(two.lit.sort(), [sw.trait, bl.trait].sort()); assert.equal(two.of, 2);
-  assert.ok(Object.values(two).every((v) => typeof v !== "number" || v === two.of), "closeness is the lit traits, with no percentage in the data");
-  // a pinned look the pair cannot reach lights nothing
-  const unreach = L.possibleLooks(fr, tr(sw.trait)).find((l) => !sw.seeds.some((sd, i) => traitState(fr, tr(sw.trait), withLoci({ [sw.locus]: sd.copies })).shows === l));
-  if (unreach) { S.guideAdd(st, "S01", sw.trait, [unreach]); L.wishPin(st, "S01", sw.trait, unreach); const r = L.wishForecast(st, a, b, settings), z = r.pinned.find((x) => x.trait === sw.trait); assert.deepEqual(z.seeds, []); assert.ok(!z.lit); assert.ok(!r.lit.includes(sw.trait)); }
-});
-
-test("the wish on a kin pair lights the four drawn slots, the same four as for strangers", () => {
-  const st = fresh(); st.knownIds.push("S01"); const fr = frameOf("S01"); const [a, b, c, d] = S.seedAdults(st, "S01", 21, 4, { ...settings, rooms: 2 }).mibis;
-  c.parents = [{ id: a.id }, { id: a.id }]; d.parents = [{ id: a.id }, { id: b.id }];   // a shed-like child of a and a child of a and b: allowed, kinship exactly a quarter
-  assert.equal(S.directKinOf(st, c, d), null); assert.equal(S.kinshipOf(st, c, d), 0.25);
-  const fc = S.forecastOf(st, c, d, settings), sw = fc.traits.filter((x) => x.kind === "switch").sort((p, q) => q.seeds.length - p.seeds.length)[0], tr = fr.chapters.flatMap((t) => t.traits).find((t) => t.id === sw.trait);
-  assert.equal(sw.seeds.length, 4, "kin adds no seeds: four, as for strangers (the kin rule is gone)");
-  const withLoci = (loci) => ({ ...c.genome, loci: { ...c.genome.loci, ...loci } }), slots = fourSlots(sw.seeds);
-  const look = traitState(fr, tr, withLoci({ [sw.locus]: sw.seeds.at(-1).copies })).shows; S.guideAdd(st, "S01", sw.trait, [look]); assert.ok(L.wishPin(st, "S01", sw.trait, look).ok);
-  const z = L.wishForecast(st, c, d, settings).pinned[0];
-  assert.deepEqual(z.seeds, slots.map((sd, i) => (traitState(fr, tr, withLoci({ [sw.locus]: sd.copies })).shows === look ? i : -1)).filter((i) => i >= 0));
-  assert.ok(z.seeds.every((i) => i < 4));
 });
 
 // ---- the wish may mark an unread chapter, but never say what (the game designer's brief) ----

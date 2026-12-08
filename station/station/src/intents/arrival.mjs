@@ -1,6 +1,6 @@
 // The Companion's dock at the Station (cargo.json; the Bay design, section 2.2: the crates cross (the rule, state.mjs dockKey) and the Bay shows them, the first on the table and up to two on the ledge, over the screen the player is on.
 //   h.ui.cargo.arrival: { crates, shown, newCrates, plates, broke, back, leaving, habits } (arrival.mjs arrivalOf); h.ui.cargo.state stays "bay".
-// An empty trip says "Nothing came back" and stays where it is. Docked mid-decision (a decision panel, the namer, Create or Cross open) the Bay waits for the player's next screen change: the plate says so for 2000 ms.
+// An empty trip says "Nothing came back" and stays where it is. Docked mid-decision (a decision panel, the namer, Create open) the Bay waits for the player's next screen change: the plate says so for 2000 ms.
 import * as S from "../state.mjs";
 import { arrivalOf } from "../arrival.mjs";
 
@@ -8,7 +8,7 @@ import { arrivalOf } from "../arrival.mjs";
 export function interrupted(h) {
   const ui = h.ui, d = h.specs.frame.navigation.dock;
   if (ui.panel || (d.namerStays && ui.screen === "habitat" && (ui.hab?.namer || ui.hab?.placer || ui.hab?.hatchcard))) return true;
-  const open = { cross: !!ui.cross, sitting: true };
+  const open = { sitting: true };
   return d.stays.some((s) => s !== "home" && s !== "cargo" && s === ui.screen && open[s]);
 }
 

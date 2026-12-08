@@ -35,7 +35,6 @@ import hatchcardSpec from "../../ui/specs/station/hatchcard.json" with { type: "
 import panelSpec from "../../ui/specs/station/panel.json" with { type: "json" };
 import librarySpec from "../../ui/specs/station/library.json" with { type: "json" };
 import benchSpec from "../../ui/specs/station/bench.json" with { type: "json" };
-import crossSpec from "../../ui/specs/station/cross.json" with { type: "json" };
 import sittingSpec from "../../ui/specs/station/sitting.json" with { type: "json" };
 import settingsSpec from "../../ui/specs/station/settings.json" with { type: "json" };
 import roomsSpecJson from "../../ui/specs/station/rooms.json" with { type: "json" };
@@ -59,10 +58,10 @@ export async function loadFrames() {
   return { catalogue: index.catalogue, n: frames.length };
 }
 const rgbOfName = (name) => { const hex = PALETTE.find(([n]) => n === name)?.[1]; if (!hex) throw new Error("no palette colour " + name); return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); };
-// The spec files the face takes (frame, pods, home, cargo, incubator, vivarium, habitat, namer, placer, hatchcard, library, bench, cross (the rack pod reads its pigment chips), sitting and settings), the signed masters and the generated stand-ins; the pictures are made from them when a screen asks.
+// The spec files the face takes (frame, pods, home, cargo, incubator, vivarium, habitat, namer, placer, hatchcard, library, bench, sitting and settings), the signed masters and the generated stand-ins; the pictures are made from them when a screen asks.
 // Every fetch starts at once and follows the server's headers (no-cache plus ETag: a revalidation, a 304 when nothing changed): the specs, the moving sets, the rooms, metrics, stand sizes, the pod sprites and (once the rooms spec says
 // which room is shown) the masters. What must keep an order keeps it in the code after the fetches: the specs are set in their list order (the face is sent them in that order), and the pod sprites register after the masters placed theirs.
-const SPEC_KEYS = ["frame", "pods", "home", "cargo", "incubator", "vivarium", "habitat", "namer", "placer", "hatchcard", "panel", "library", "bench", "cross", "sitting", "settings"], SPEC_JSON = { frame: frameSpec, pods: podsSpec, home: homeSpec, cargo: cargoSpec, incubator: incubatorSpec, vivarium: vivariumSpec, habitat: habitatSpec, namer: namerSpec, placer: placerSpec, hatchcard: hatchcardSpec, panel: panelSpec, library: librarySpec, bench: benchSpec, cross: crossSpec, sitting: sittingSpec, settings: settingsSpec };
+const SPEC_KEYS = ["frame", "pods", "home", "cargo", "incubator", "vivarium", "habitat", "namer", "placer", "hatchcard", "panel", "library", "bench", "sitting", "settings"], SPEC_JSON = { frame: frameSpec, pods: podsSpec, home: homeSpec, cargo: cargoSpec, incubator: incubatorSpec, vivarium: vivariumSpec, habitat: habitatSpec, namer: namerSpec, placer: placerSpec, hatchcard: hatchcardSpec, panel: panelSpec, library: librarySpec, bench: benchSpec, sitting: sittingSpec, settings: settingsSpec };
 const lightNow = (frame) => G.settings.light ?? lightOf(stationSeconds(), frame.light.curve).key;   // the light on: a painting name or a step key of the curve, as the host takes it (createHost's `light`)
 export async function bootAssets({ test = false, onProgress = null } = {}) {   // onProgress(done, total): the boot pictures' bytes placed, for the page's load bar
   const getJSON = async (u) => (await fetch(u)).json();

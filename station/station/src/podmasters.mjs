@@ -30,8 +30,8 @@ export function podFromLayers(cls, pair, shellPattern, patterns, sealed, clan = 
   return { w: a.w, h: a.h, rgba };
 }
 
-// The rack pod (home.json regions.rackPod.layers): the signed 1-bit layers of the 24×32 pod, each filled from the species' colour pair through cross.json pigmentChips and A's ramp, in the spec's order, never scaled.
-// spec: the `layers` block; chips: cross.json colours.pigmentChips; patterns: pods.json podLayers.patterns; size: [w, h]. A pigment not listed draws `mist`; a pod of no known species (frame null) is A `stone`, B `fog`, no pattern.
+// The rack pod (home.json regions.rackPod.layers): the signed 1-bit layers of the 24×32 pod, each filled from the species' colour pair through pods.json pigmentChips and A's ramp, in the spec's order, never scaled.
+// spec: the `layers` block; chips: pods.json podLayers.pigmentChips; patterns: pods.json podLayers.patterns; size: [w, h]. A pigment not listed draws `mist`; a pod of no known species (frame null) is A `stone`, B `fog`, no pattern.
 // The clan's crown layers are named by the clan: `crown` -> `crown-C03`, `crown-glow` -> `crown-C03-glow` (home.json regions.rackPod.layers.crown); a pod of no known clan has no crown.
 const rgb = (n) => RGB[C[n]];
 const isCrown = (l) => l === "crown" || l.startsWith("crown-");

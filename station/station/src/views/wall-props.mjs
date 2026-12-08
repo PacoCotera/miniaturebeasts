@@ -2,7 +2,7 @@
 // Props name *what* (ids, strings, flags, pictures by id), never where: the face places every rectangle from vivarium.json `wall`. The rules the page reads (prices, finds, settling turns) come from state.mjs, which reads rooms-rules.json.
 // m: { st, sv, settings, docked, light, focus (the ring: a target id or null), last (the mibi the card shows), sort ("room" | "kind" | "age"), filter ("all" | "<room i>" | "tucked"), pick ({ on, ids } or null), row0 (the wall's first row shown), first (the rail pane's first room),
 //      time, rules (vivarium.json rules) for the sleepers, nudge (the key a press with nothing beyond leaves lit: "left" ... or null),
-//      move ({ id | ids, swap: { room, chosen: [mibi ids] } | absent }: Move to, and its swap grid), pair ({ a: the mibi to breed }: the partner pick), forecastOpen (the pair card's See this pair is live) }
+//      move ({ id | ids, swap: { room, chosen: [mibi ids] } | absent }: Move to, and its swap grid), pair ({ a: the mibi to breed }: the partner pick) }
 // Returns { props, line, requests, nav, top }: `nav` is the host's (not sent): the order shown, the geometry the key walk needs and the card's mibi; `top` is the top bar's crumb.
 import * as S from "../state.mjs";
 import { mibiReq, mibiRequest, mibiVariantReq, figureOf, restOf, hash } from "./home-props.mjs";
@@ -203,7 +203,7 @@ export function wallBuild(m, spec, frame, home, pods) {
   }
   if (pairing && cmb) {   // the pair card (the partner pick): "Cross {A} with…" and A's face, the ringed partner with its kinship, its state and the rests of both; the plate "See this pair"
     const P = Sg.pair, Wh = Sg.why, why = pairWhy(st, sv, cmb, settings, Sg, pairA), fam = why?.key === "family", k = S.kinshipOf(st, pairA, cmb), band = kinBand(k), restA = restWords(st, Wh, pairA, cmb), restB = restWords(st, Wh, cmb, pairA);
-    const lines = fam ? [fill(P.rel[why.rel.replace(/-(\w)/g, (_, c) => c.toUpperCase())], { name: pairA.name })] : [P.kin[band], ...(S.bredClose(st, cmb) ? [Sg.card.bredClose] : [])], open = !!m.forecastOpen && !why;   // the forecast is the breeding screens': until it opens See this pair is held
+    const lines = fam ? [fill(P.rel[why.rel.replace(/-(\w)/g, (_, c) => c.toUpperCase())], { name: pairA.name })] : [P.kin[band], ...(S.bredClose(st, cmb) ? [Sg.card.bredClose] : [])], open = !why;
     plates = [{ act: "seePair", verb: Sg.plate.seePair, price: "", held: !open, why: why ? why.text : "", plate: "pairHeld", id: "plate.0" }];
     card = { state: "pair", id: String(cmb.id), name: cmb.name, head: fill(P.head, { A: pairA.name }), headFace: req(mibiRequest(st, pairA, [36, 37], settings, light, "vivariumFace36")), looks: [], lines, stateLines: why && !fam ? pairStateLines(why, st, cmb, settings, Sg) : restB ? [restB] : [], mark: !why && restB ? markPic("breather") : "", pairLine: fam || !restA ? "" : pairA.name + " " + restA, long: fam ? [] : P.long[band] ?? [],
       picture: req(mibiRequest(st, cmb, CS, settings, light, CV)), figure: figureOf(st, cmb, CS, settings, CV) ?? [0, 0, CS[0], CS[1]], plates: [{ id: "plate.0", verb: Sg.plate.seePair, price: "", held: !open }], why: "" };

@@ -66,15 +66,14 @@ let podHome = NEWBIE ? loadHome() : true;
 const TAB_KEY = "mb-play-tab";   // the tab in view (Companion or Station), kept so a reload opens on it (owner bug 2026-11-23); no value = a first visit
 const loadTab = () => { try { const v = localStorage.getItem(TAB_KEY); return v === "station" || v === "companion" ? v : null; } catch { return null; } };
 const saveTab = (v) => { try { localStorage.setItem(TAB_KEY, v); } catch { /* no storage: the tab lasts the visit */ } };
-const START_OWNER = loadTab() || (OPT.lab ? "station" : !podHome || formOf(innerWidth, innerHeight, window.matchMedia("(pointer: coarse)").matches) === "up" ? "companion" : "station");   // a new player starts on the Companion; later a phone held upright still opens on it, the handheld; a kept tab wins
+const START_OWNER = loadTab() || (!podHome || formOf(innerWidth, innerHeight, window.matchMedia("(pointer: coarse)").matches) === "up" ? "companion" : "station");   // a new player starts on the Companion; later a phone held upright still opens on it, the handheld; a kept tab wins
 let owner = START_OWNER, devOpen = false, keysOpen = false;   // owner: the device in view, which has the keys
 let wokeNews = false;   // the Station woke while it was out of view: the switch's dot, until it comes into view
 let caddy = { canDock: false, docked: false, crates: 0, bay: 0, pending: false };   // the Dock control's view of the cradle and the frames' words (derive())
 let pressed = false;
 const frames = { station: $("fStation"), companion: $("fCompanion") };
 const SITE = import.meta.env?.PROD ? "/play/" : "../";   // the built game lives under /play/ (its folders: ui/, station/, exploration/); the source tree has them beside play/
-// the Options row "Lab bench (Loikas only)" puts the grey lab bench (prototypes/lab) in the Station's frame
-const stationUrl = SITE + (OPT.lab ? "lab/" : "station/") + "?embed" + (TEST ? "&test" : ""), companionUrl =SITE + "exploration/?embed" + (cslot === "A" && SEED != null ? "&seed=" + encodeURIComponent(SEED) : "");
+const stationUrl = SITE + "station/?embed" + (TEST ? "&test" : ""), companionUrl =SITE + "exploration/?embed" + (cslot === "A" && SEED != null ? "&seed=" + encodeURIComponent(SEED) : "");
 
 // ---- the keys (drawn keys press exactly as the keyboard does) ----
 // The trays are React + Radix (options/src/keytray.jsx); the geometry is keyplan.mjs (one measure a: laptops 44, phones the largest step that fits). A key press is a keydown on the device's frame, its release a keyup.

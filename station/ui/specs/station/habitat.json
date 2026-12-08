@@ -668,8 +668,7 @@
    "away": {"action": "strings.cross, dimmed (houseRule)", "context": "strings.crossAway", "when": "an adult at home whose partners are all carried (the owner: a carried mibi is never picked as a partner, docked or away)"},
    "alone": {"action": "strings.cross, dimmed (houseRule)", "context": "strings.noPartner"},
    "kin": {"action": "strings.cross, dimmed (houseRule)", "context": "strings.allFamily", "when": "an adult at home whose partners at home are all direct family (dead ends B3); the faces are drawn dimmed; ✓ plays strings.allFamilyPlate, its second line strings.allFamilyPod when a pod of the species is at home"},
-   "young": {"action": "strings.cross, dimmed (houseRule)", "context": "strings.crossLater"},
-   "shut": {"action": "strings.cross, dimmed (houseRule)", "context": "strings.shut.cross", "when": "state adult and doorOpen(cross) false (until slot 7); the partner faces drawn as for adult"}
+   "young": {"action": "strings.cross, dimmed (houseRule)", "context": "strings.crossLater"}
   },
   "wild": {
    "may": {"action": "strings.wild", "price": "none: a release pays nothing (owner 2026-10-28 23:16)", "context": "strings.wildContext"},
@@ -769,7 +768,6 @@
   "painting": "its painting is on its way",
   "offline": "waiting for a signal",
   "shut": {
-   "cross": "crossing is not open yet",
    "portrait": "portraits are not open yet",
    "note": "context slot 208 px at 16, six words or fewer, no digits: 177, 182, 188 px; until slots 7, 8, 9 (doorOpen)"
   },
@@ -856,7 +854,7 @@
   "the card gains the skill notches (regions.card.notches) and the code's box narrows to 152",
   "the Companion module draws the carried set while the Companion is away too, and its free places as the well alone (fix 2 F4)",
   "the title reads Vivarium and the way back Vivarium",
-  "Cross: a carried mibi, docked or away, may not cross, as the shown mibi or as a partner (R4b, the owner: no breeding while carried: state.crossBlock and crossPartners check isCarried). Carried partners' faces are drawn dimmed on a `stone` ring and are not picked on Cross",
+  "Cross: a carried mibi, docked or away, may not cross, as the shown mibi or as a partner (R4b, the owner: no breeding while carried: state.pairBlock and crossPartners check isCarried). Carried partners' faces are drawn dimmed on a `stone` ring and are not picked on Cross",
   "the watch runs only on one mibi up close, never on a carried mibi (state.benchWatch is called from this level alone)",
   "frame.json navigation, held for the build PR (the sandbox keeps main's tree until then), its exact target values: screens.vivarium {\"parent\": \"home\", \"back\": \"Home\"}; screens.habitat {\"parent\": \"vivarium\", \"back\": \"Vivarium\"}; screens.cross.back \"{name}\" and screens.sitting.back \"{name}\"; roomKeys.habitat.screen \"vivarium\" (the key id stays habitat); a nameBack rule beside podBack: {name} is the shown mibi's name, and a name wider than the way back's 68 px for its word reads \"Back\"; the jump {from incubator, action Open, to habitat} gains \"state\": \"meet\", \"focus\": \"the resident: the new mibi\"",
   "the navigation (frame.json navigation): nav.mjs (backWord reads {name} as it reads {pod}: the shown mibi's name, \"Back\" when it is wider than 68 px; ROOM_KEYS.habitat opens vivarium), intents/frame.mjs (the Vivarium key opens vivarium), intents/habitat.mjs (← to vivarium, not home), host.mjs notBuiltLine (the name for {name}), nav.test.mjs (its tree and back words follow frame.json), specs.test.mjs (the sitting's back word) and journey.mjs (the room key and ← steps for vivarium and habitat)",

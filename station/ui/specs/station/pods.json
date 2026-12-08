@@ -373,6 +373,11 @@
  "states": ["page"],
  "initial": "nursery",
  "podLayers": {
+  "pigmentChips": {
+   "_note": "the nearest palette colour to each pigment the frames name; a pigment not listed draws `mist`",
+   "charcoal": "slate", "russet": "rust", "jade": "leaf", "lagoon": "teal", "cobalt": "sea", "periwinkle": "lilac", "plum": "plum", "raspberry": "magenta", "coral": "coral", "marigold": "amber",
+   "cream": "paper", "slate": "stone", "milk-mint": "mint", "ice": "ice", "butter": "cream", "peach": "peach"
+  },
   "order": [
    "shade",
    "relief",

@@ -79,10 +79,10 @@ test("bonded, young, elder: each may be tucked away and keeps what it is; a bond
 });
 test("a tucked-away mibi cannot act: no cross, no Companion, no return; nor one coming back (the put-away rules, §5)", () => {
   const st = world(4), [a, b] = st.mibis; S.tuckAway(st, docked, a, settings);
-  assert.equal(S.crossBlock(st, docked, a, b, settings), "tucked away"); assert.equal(S.carryAdd(st, docked, a).why, "tucked"); assert.match(S.returnMibiBlock(st, docked, a), /tucked away/);
+  assert.equal(S.pairBlock(st, docked, a, b, settings), "tucked away"); assert.equal(S.carryAdd(st, docked, a).why, "tucked"); assert.match(S.returnMibiBlock(st, docked, a), /tucked away/);
   assert.equal(S.crossPartners(st, docked, b, settings).find((p) => p.id === a.id)?.away, true, "listed dimmed, never picked");
   S.bringOut(st, docked, a, 1, settings);
-  assert.equal(S.crossBlock(st, docked, a, b, settings), "tucked away"); assert.equal(S.carryAdd(st, docked, a).why, "tucked"); assert.match(S.returnMibiBlock(st, docked, a), /back in 2 turns/);
+  assert.equal(S.pairBlock(st, docked, a, b, settings), "tucked away"); assert.equal(S.carryAdd(st, docked, a).why, "tucked"); assert.match(S.returnMibiBlock(st, docked, a), /back in 2 turns/);
 });
 test("the last mibi at home is refused by both Put away and Return, with the same reason (§7.3b)", () => {
   const st = world(1), m = st.mibis[0];

@@ -59,7 +59,7 @@ test("the readout: copies per face, the pair's chances, the kin line, the rest, 
 
 test("kin costs vigour in the engine's number and says so in words; a young's copies read from its genome", () => {
   const { st, ms } = world(31);
-  const a = ms[0], b = ms[1]; b.parents = [{ id: a.id, name: a.name, genome: a.genome }, { id: 99, name: "x", genome: a.genome }];   // b a child of a: direct kin is refused by crossBlock, so read the line from the model alone
+  const a = ms[0], b = ms[1]; b.parents = [{ id: a.id, name: a.name, genome: a.genome }, { id: 99, name: "x", genome: a.genome }];   // b a child of a: direct kin is refused by pairBlock, so read the line from the model alone
   const kl = P.kinLine(0.25); assert.equal(kl.costs, true);
   assert.equal(M.youngLine(st, spec, a).startsWith("Its copies: marking "), true);
 });

@@ -26,7 +26,7 @@ test("a fresh save identifies the first pod, reads its first chapter, pairs two 
   const ad = S.seedAdults(st, "S01", 7, 2, settings), sv = { v: 8, seed: 7, wid: "w1", turn: 3, bay: [], mibis: [], with: null, tier: 1, shield: 3 };
   const g = S.grow(st, p, {}, settings, 3000); assert.equal(g.ok, true, g.msg);
   const o = S.openBud(st, sv, settings, 3000 + 1e9); assert.equal(o.ok, true, o.msg);   // the bud hatches; the incubator is free for the pairing
-  const c = S.doCross(st, sv, ad.mibis[0], ad.mibis[1], settings, 3000 + 1e9); assert.equal(c.ok, true, c.msg);
+  const c = S.pairPod(st, sv, ad.mibis[0], ad.mibis[1], settings, 3000 + 1e9); assert.equal(c.ok, true, c.msg); const gp = S.growPod(st, c.pod, settings, 3000 + 1e9); assert.equal(gp.ok, true, gp.why);
   assert.ok(st.e >= 0 && st.d >= 0 && st.s >= 0, "nothing went below zero");
 });
 

@@ -79,12 +79,12 @@ test("goalKey: pair with the first living mibi, then growUp counting the bud and
   const y = fresh(); const [p, q] = adults(y, 2); named([p, q], ["Dot", "Moss"], [1, 2]); q.bonded = true; q.grownTurn = null; y.turn = 2; y.dock = { docked: false, at: 1 };
   assert.equal(S.goalKey(y, sv0()).bondedWaits, undefined);
 });
-test("goalKey: both adult, no cross → cross (when Cross is open), a short step when ⚡ is short, a block when crossBlock refuses", () => {
+test("goalKey: both adult, no cross → cross (when Cross is open), a short step when ⚡ is short, a block when pairBlock refuses", () => {
   const st = fresh(); const [a, b] = adults(st, 2); named([a, b], ["Dot", "Moss"]); st.dock = { docked: true, at: 1 }; st.e = 9; st.s = 9; st.d = 9;
   assert.equal(S.goalKey(st, sv0(), settings, { cross: true }).key, "cross"); assert.deepEqual(S.goalKey(st, sv0(), settings, { cross: true }).step, { key: "cross" });
   st.e = 1; assert.deepEqual(S.goalKey(st, sv0(), settings, { cross: true }).step, { key: "short", icons: "⚡", from: "field" });
-  st.e = 9; st.bud = { kind: "founder", species: "S03", start: 1000, minutes: 5 }; st.caps.fill({ kind: "founder", species: "S03", start: 1000, minutes: 5 }, 1);
-  const g = S.goalKey(st, sv0(), settings, { cross: true }); assert.equal(g.key, "cross"); assert.equal(g.step.key, "blocked"); assert.match(g.step.why, /busy/);
+  const away = { ...sv0(), carried: [b.id] };
+  const g = S.goalKey(st, away, settings, { cross: true }); assert.equal(g.key, "cross"); assert.equal(g.step.key, "blocked"); assert.equal(g.step.why, "away");   // a busy incubator or a full Vivarium never blocks a pairing: its pod goes to the shelf
 });
 test("goalKey while Cross is shut: no doors (or cross false) skips cross and readChild and names the guide; growUp stays; the probe is as without the door", () => {
   const st = fresh(); const [a, b] = adults(st, 2); named([a, b], ["Dot", "Moss"]); a.read = []; st.dock = { docked: true, at: 1 }; st.e = 9; st.s = 9; st.d = 9; st.probe = { tier: 1, shield: 3, smax: 3 };

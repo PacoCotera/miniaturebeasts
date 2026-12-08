@@ -44,7 +44,7 @@ export function modulesOf(m, shown, Sg, sittingSpec = null) {
   // Cross: one face a partner, an adult or an elder of its species; a partner out with the Companion while it is away is dimmed
   const partners = S.isAdult(st, shown, settings) ? S.crossPartners(st, sv, shown, settings) : [], pickable = partners.filter((p) => !p.away);   // a carried partner is kept in the list marked away (dimmed, never picked)
   const crossState = stage === "juvenile" ? "young" : out ? "out" : !partners.length ? "alone" : !pickable.length ? "away" : !pickable.some((p) => !p.family) ? "kin" : "adult";   // kin (dead ends B3): every partner at home is direct family, so Cross has no one to open on (held like alone)
-  const crossWhy = out ? travel : crossState === "young" ? Sg.crossLater : crossState === "alone" ? fill(Sg.noPartner, { Species: S.spName(shown) }) : crossState === "away" ? Sg.crossAway : crossState === "kin" ? fill(Sg.allFamily, { Species: S.spName(shown) }) : !doorOpen("cross") ? Sg.shut.cross : null;
+  const crossWhy = out ? travel : crossState === "young" ? Sg.crossLater : crossState === "alone" ? fill(Sg.noPartner, { Species: S.spName(shown) }) : crossState === "away" ? Sg.crossAway : crossState === "kin" ? fill(Sg.allFamily, { Species: S.spName(shown) }) : null;
   const kinPlate = crossState === "kin" ? [fill(Sg.allFamilyPlate[0], { ...named, Species: S.spName(shown) }), fill(st.tray.some((q) => q.idd && S.speciesOf(q) === S.speciesOf(shown)) ? Sg.allFamilyPod : Sg.allFamilyPlate[1], { ...named, Species: S.spName(shown) })] : null;   // the second line names the pod at home when there is one (Pods already says "a partner for {name}")
   if (crossWhy) rows.cross = held(fill(Sg.cross, named), crossWhy, out ? plateT : kinPlate ?? [capLine(crossWhy)]);
   // Wild: in the order of the rule (state.returnMibiBlock): bonded, with you, going at the next dock; a young mibi is not held (the rooms words C12a)
@@ -147,7 +147,7 @@ export function habitatBuild(m, spec, frame, home, sittingSpec = null, pods = nu
   plates.forEach((p, i) => targets.push({ id: "plate." + i, group: "plate", enabled: true }));   // every chapter opens her page (station step 2a)
   targets.push({ id: "door", group: "top", enabled: dKind === "take" || (dKind === "bring" && (docked || !out)) });   // Bring is live only while docked (the owner, R4b)
   targets.push({ id: "portrait", group: "top", enabled: (!!sitting && doorOpen("sitting")) || look });
-  targets.push({ id: "cross", group: "low", enabled: crossState === "adult" && doorOpen("cross") });
+  targets.push({ id: "cross", group: "low", enabled: crossState === "adult" });
   targets.push({ id: "wild", group: "low", enabled: !wildBlock });   // "already with you" while carried
   for (const t of tiles) if (t.state !== "free") targets.push({ id: "tile." + t.id, group: "tile", enabled: true });
   for (const c of chips) targets.push({ id: "room." + c.id, group: "room", enabled: c.id === "new" ? S.roomPrice(st, settings) !== null : false });   // a room's chip is no move target (the move mode retired)   // the chips last: the rooms, then the new-room chip; a chip is enabled when ✓ does something live

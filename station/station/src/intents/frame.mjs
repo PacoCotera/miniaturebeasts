@@ -16,13 +16,13 @@ export const taughtOf = (st) => { const t = st.taught ?? (st.taught = {}); if (!
 const CUES = (h) => h.specs?.frame?.regions?.cues ?? {};
 
 const SCREEN_OF = { home: "home", research: "pods", library: "library", habitat: "vivarium" };
-// A room key: the unpaid choices of Create, Cross and the sitting are dropped, and the room's own top opens (Pods: the collection with the ring on the pod that most needs the player; Library: Level 1 with the ring on the species it was last on (ui.lib.l1); Vivarium: the whole, the ring per vivarium.json focus.entry.vivariumKey).
+// A room key: the unpaid choices of Create and the sitting are dropped, and the room's own top opens (Pods: the collection with the ring on the pod that most needs the player; Library: Level 1 with the ring on the species it was last on (ui.lib.l1); Vivarium: the whole, the ring per vivarium.json focus.entry.vivariumKey).
 export function roomKey(h, key) {
   if (!roomTop(key)) return false;
   const ui = h.ui, was = ui.carry; ui.carry = null; ui.teach = null;
   const plan = key === "home" || was?.key === key ? null : carryPlan(h, key);   // Home never carries; a second tap of the key just carried is the room's top, as today
   if (plan) { const f = startFlight(h, key, plan); return f ? true : carry(h, key, plan); }
-  ui.cross = null; ui.sit = null; ui.hab.namer = null; ui.hab.placer = null; ui.hab.hatchcard = null;   // a room key closes the overlays
+  ui.sit = null; ui.hab.namer = null; ui.hab.placer = null; ui.hab.hatchcard = null;   // a room key closes the overlays
   ui.panel = null;
   leaveCargo(h);    // a room key on Cargo finishes an opening as a cut, or closes the end, and opens its section
   endArrival(h);    // a room key on the arrival is Later, and then it acts
@@ -33,10 +33,10 @@ export function roomKey(h, key) {
   return true;
 }
 // A colour key that carries (carry.mjs; keymap option 1): the key's room, opened on what the ring was on. A carry is a peek: the screen it started on is kept for ← (uncarry); nothing is spent.
-// The room's other drops stay as a room key's (Cross, the sitting, the namer, a panel, Cargo's opening, the arrival).
+// The room's other drops stay as a room key's (the sitting, the namer, a panel, Cargo's opening, the arrival).
 function carry(h, key, plan) {
   const ui = h.ui, from = snapshot(h);
-  ui.cross = null; ui.sit = null; ui.hab.namer = null; ui.hab.placer = null; ui.hab.hatchcard = null;
+  ui.sit = null; ui.hab.namer = null; ui.hab.placer = null; ui.hab.hatchcard = null;
   ui.panel = null; leaveCargo(h); endArrival(h);
   if (plan.act === "page") openSpecies(h, plan.species);
   else if (plan.act === "close") { ui.hab.id = plan.mibi; ui.hab.f = "resident"; h.goto("habitat"); }

@@ -167,7 +167,7 @@
  "navigation": {
   "dock": {
    "rule": "the Caddy's Dock, a world event. Pressed while the Station has the keys: no navigation (each screen's own cut; Home and Cargo no plate, elsewhere the rule's plate). While another device has the keys, the Station takes the keys and behaves as if it had them; the arrival plays over its screen, and Later returns there; Create or Cross with an unpaid choice, the namer and the Sitting stay, with the plate. Lift never navigates.",
-   "stays": ["home", "cargo", "cross", "sitting"],
+   "stays": ["home", "cargo", "sitting"],
    "namerStays": true, "arrival": "the Companion's dock plays the arrival (cargo.json regions.arrival) over the screen the player is on, over Home from Idle; mid-decision (frame.json stays other than Home and Cargo with an open choice, the namer, a decision panel) it waits: the plate says \"The Companion is home\" for 2000 ms and the show plays after the next screen change; Home and Cargo are in stays only for navigation", "plates": { "ms": 2000, "crates": "the crates went out with the Companion", "goes": "{Name} goes at the next dock" }
   },
   "spec": "design/style-guide/station-screens.md#keys-and-navigation",
@@ -218,7 +218,6 @@
    "library.family": {"parent": "library.species", "back": "{Species}", "states": ["close", "compare", "far"], "spec": "library.json l3: Level 3, one species' lineage; far is built, close and compare are drawn as notBuilt until built; ← from far returns to Level 2 of that species (from close to far while the tree exceeds the view: library.json l3.keys.back); {Species} is the species' name, a name wider than the way back's 68 px for its word reads \"Back\""},
    "vivarium": {"parent": "home", "back": "Home", "spec": "vivarium.json"},
    "habitat": {"parent": "vivarium", "back": "Vivarium"},
-   "cross": {"parent": "habitat", "back": "{name}"},
    "sitting": {"parent": "habitat", "back": "{name}", "steps": "inside the sitting ← goes back a step (place to pose, look and confirm to place); from the pose step, and from the portrait, it goes to Habitat with the ring on Portrait (sitting.json keys.back)"}
   },
   "podBack": "{pod} is the pod's label (\"Loika\"); a name wider than the way back's 68 px for its word reads \"Back\"",
@@ -242,7 +241,6 @@
     "focus": "the newest pod",
     "when": "a new pod landed in a well"
    },
-   {"from": "cross", "action": "Cross them", "to": "incubator"},
    {"from": "incubator", "action": "Open", "to": "habitat", "state": "meet", "focus": "the resident: the new mibi"},
    {
     "from": "incubator",
@@ -280,9 +278,6 @@
    "leftRight": "cross between the vivarium's residents and the instrument column, landing on the row nearest the ring",
    "fromRoom": {"right": "cargo", "left": "the nearest resident", "up": "the vivarium panel"},
    "homeKeyOnHome": "the ring back on the room, where ✓ does what needs the player"
-  },
-  "leaving": {
-   "cross": "a room key drops the unpaid choices; coming back starts fresh"
   }
  },
  "layout": {

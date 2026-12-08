@@ -33,8 +33,6 @@ function ringToTake(h, m) {
   const mods = modulesOf({ st: h.st, sv: h.sv, settings: h.settings, docked: S.docked(h.st) }, m, h.specs.habitat.strings, h.specs.sitting);
   if (mods.noSit && !h.st.welcomeGiven && mods.dKind === "take" && !mods.rows.door) h.ui.hab.f = "door";
 }
-// A pick of the Cross screen: the first partner not out with the Companion while it is away.
-export function openCross(h, a) { h.ui.cross = { aId: a.id, bId: null, state: 0, fc: null, clash: [] }; const p = S.crossPartners(h.st, h.sv, a, h.settings).find((x) => !x.away && !x.family); if (p) h.ui.cross.bId = p.id; h.goto("cross"); }
 // The mibi's chapter ids in ring order: the plate a target names.
 const chapterAt = (m, target) => frameOf(S.speciesOf(m))?.chapters[+target.slice(6)];
 // A way into one mibi up close (the whole's resident or tile, the hatch, Home's ✓ Meet): the first draw after a refusal at the dock says it once (events.refused).
@@ -85,8 +83,8 @@ export function intent(h, target, verb) {
   else if (target === "portrait") { if (heldModule(h, m, "portrait")) { ringToTake(h, m); return; } if (doorOpen("sitting") && !S.isCarried(h.st, h.sv, m) && (m.portrait || h.st.sitting) && h.enterSitting) h.enterSitting(m, { state: m.portrait ? "portrait" : "pose", from: "habitat" }); }   // the sitting (its door shut until the screen is listed in nav.mjs BUILT): Portray opens the pose step; portrayed, the portrait, only while its picture is held (host.mjs enterSitting)
   else if (target === "cross") {
     if (heldModule(h, m, "cross")) return;   // no breeding while carried (the owner); young, alone, partners away: the house rule
-    if (!doorOpen("cross") || !S.isAdult(h.st, m, h.settings)) return;
-    if (S.crossPartners(h.st, h.sv, m, h.settings).some((p) => !p.away && !p.family)) openPair(h, m);   // the pairing screen (picture 6; the Cross room stays until its removal job); only partners at home, and not family, can be picked
+    if (!S.isAdult(h.st, m, h.settings)) return;
+    if (S.crossPartners(h.st, h.sv, m, h.settings).some((p) => !p.away && !p.family)) openPair(h, m);   // the pairing screen (picture 6); only partners at home, and not family, can be picked
   }
   else if (target === "wild") {
     if (heldModule(h, m, "wild")) return;   // no freeing while carried (the owner); bonded, going at the next dock: the house rule, never silent
