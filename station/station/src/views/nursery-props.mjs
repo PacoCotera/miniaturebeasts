@@ -40,8 +40,16 @@ export function nurseryView(view, m, spec, req) {
   text(Sg.title, Z.title.x, Z.title.baseline, Z.title.role, "l");
   text(fill(Sg.sub, { from }), Z.crumb.x, Z.crumb.baseline, Z.crumb.role, "l");   // where she is and how she came: ← goes back the way she came
   // the pill: what is on the shelf and what grows
-  const parts = [st.tray.length === 1 ? Sg.podsOne : st.tray.length ? fill(Sg.pods, { n: st.tray.length }) : Sg.podsNone]; if (sum.growing) parts.push(fill(Sg.growing, { n: sum.growing })); if (sum.ready) parts.push(fill(Sg.ready, { n: sum.ready }));
-  const pillText = parts.join(" · "), pw = Math.round(pillText.length * Z.chars.M18) + 2 * Z.chars.padX, pill = [Z.pill.rect[0] + Z.pill.rect[2] - pw, Z.pill.rect[1], pw, Z.pill.rect[3], Z.pill.radius];
+  // the pill is as wide as its words and ends at the page's right edge: with all three counts the long words would run into the title, so the pods are then counted in the short words
+  const pillOf = (short) => {
+    const shelf = st.tray.length, none = short ? Sg.podsNoneShort : Sg.podsNone, one = short ? Sg.podsOneShort : Sg.podsOne;
+    const parts = [shelf === 0 ? none : shelf === 1 ? one : short ? fill(Sg.podsShort, { count: shelf }) : fill(Sg.pods, { count: shelf })];
+    if (sum.growing) parts.push(fill(Sg.growing, { n: sum.growing }));
+    if (sum.ready) parts.push(fill(Sg.ready, { n: sum.ready }));
+    const text = parts.join(" · "); return { text, w: Math.round(text.length * Z.chars.M18) + 2 * Z.chars.padX };
+  };
+  const long = pillOf(false), { text: pillText, w: pw } = long.w <= Z.pill.rect[2] ? long : pillOf(true);
+  const pill = [Z.pill.rect[0] + Z.pill.rect[2] - pw, Z.pill.rect[1], pw, Z.pill.rect[3], Z.pill.radius];
   text(pillText, pill[0], Z.pill.baseline, Z.pill.role, "c", pw);
   // the capsules and their three states: ready to hatch, growing with its time left, a young waiting
   const C = Z.capsules, capPics = caps.map((c, i) => {

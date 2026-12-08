@@ -64,6 +64,13 @@
    "over": "the card and the modules; the living window and the strip stay in view",
    "from": ["the meet's first ✓ (✓ Name {name})", "✓ on the name tag (✓ Rename {name})"],
    "closes": "to rest (or out), the ring on the mibi (from the meet) or on the name (from Rename)"
+  },
+  "placer": {
+   "spec": "placer.json",
+   "panel": [92, 52, 840, 460],
+   "over": "the whole stage between the top bar and the bottom line; the screen beneath is the young up close",
+   "from": ["the namer's Done on a young still in her capsule", "✓ on her capsule in the Nursery"],
+   "closes": "← leaves her in her capsule (the ring on her); ✓ on a room with a free place, Make room or the land does the rule and closes it"
   }
  },
  "regions": {
@@ -801,8 +808,6 @@
   "newRoom": {"action": "Add a room", "context": "eight more places"},
   "movePlate": "{name} moves to the {Room} room",
   "roomFullPlate": ["The {Room} room is full", "Move one of its mibis out"],
-  "youngPlaced": "{name} takes a place in the {room} room",
-  "youngStays": "Every room is full · {name} stays in the capsule",
   "releasePlate": {"grown": ["{name} goes back to the {place}", "Look for its pod in two turns"], "young": ["{name} goes back to the {place}", "{name} grows up in its place", "before it leaves a pod"]},
   "watchPlate": "{name} is seen {habit}",
   "watchPlateExamples": ["Fig is seen digging", "Moss is seen curled up asleep"],
