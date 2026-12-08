@@ -211,6 +211,13 @@ OWNER 2026-12-02 19:3x: "I like it. proceed." (the map design: "up to eight, fou
 - **A mark as the target:** no new path. The target is a place, and the check button on a place that holds a mark of his sets it as for any place; the band, the way and the card are the target's.
 - **Words:** `WORD_MARK_*` in `data/map-words.mjs` are stand-ins for the editor.
 
+## Step 7, part 1: a target from home, the last start (rewrite-map-7a-target-1, save format 43)
+
+OWNER 2026-12-08: "build the map room (map step 7) as the pictures show".
+
+- **The target and the set-out:** a set-out no longer clears the target; the end of an expedition does (`rules/end.mjs`, `target_clear`), so a target set at home is the one he walks. The haunt trail clears with it.
+- **The last start:** `game.last_start`, the cell of the last set-out, -1 before any; saved as `last_start` (one `Int16`, `store/save/record-map.mjs`, `state/restore-map.mjs`). `start_cell` stays -1 at home, as the readers of the walk expect; the Station prices the way from `last_start`. Migration 42 to 43 sets none.
+
 ## Step 6: Go there (rewrite-map-6-1; no save change)
 
 - **Offered** (`state/map-way.mjs` `map_go_there_crossings`): on the reach view, with a target in a place he has been in and a way to it only over places he has been in (`game.been`; `map_walked_crossings`, the way's own search with the seen places swapped for the walked ones). The target's card then begins its way line with "✓ Go there · " (`data/map-words.mjs` `WORD_GO_THERE`, a stand-in for the editor): "✓ Go there · 3 crossings · 30 light". Elsewhere the line is today's. In a place, where the reach view's step is not his, it is not offered.
