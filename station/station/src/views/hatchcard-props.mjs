@@ -1,0 +1,57 @@
+// The hatch card as an overlay's props (hatchcard.json; picture 11 of the Station walk): she is in her capsule, whose she is, and where
+// she landed on each scale against her parents. Props name *what*, never where: the signed capsule layers and her picture, the words,
+// the places on each bar in ten- thousandths, the parents' faces; the face places everything from hatchcard.json. What is said comes
+// from hatch-landing.mjs (the engine's own forecast and steps); the words are the spec's. Pure; runs in Node, tested there
+// (tests/hatchcard-props.test.mjs); the shape is hatchcard.props.json.   model: { st, settings, mibi (the young, in her capsule) }
+import * as S from "../state.mjs";
+import { fill } from "./words.mjs";
+import { req as requestsOf } from "./requests.mjs";
+import { layers } from "./capsule-props.mjs";
+import { relitJuvenile } from "./hatch-props.mjs";
+import { faceReq } from "./library-props.mjs";
+import { landing } from "../hatch-landing.mjs";
+
+const F4 = (value) => Math.round(value * 10000);
+const join = (names) => names.join(" and ");
+
+// Whose she is, in the words of the head's second line: both parents, one, or none.
+export function ofWords(words, kind, parents) {
+  if (parents.length >= 2) return fill(words.ofTwo, { kind, first: S.cap(parents[0]), second: S.cap(parents[1]) });
+  return parents.length ? fill(words.ofOne, { kind, first: S.cap(parents[0]) }) : fill(words.ofNone, { kind });
+}
+// How she stands against her parents on one scale, in words (sideOf's answer): "like Tita", "redder than Tita", "between the two".
+export function sideWords(words, side, ends) {
+  if (!side) return "";
+  if (side.kind === "like") return side.names.length > 1 ? words.likeBoth : fill(words.like, { names: S.cap(side.names[0]) });
+  if (side.kind === "beyond") return fill(words.beyond, { end: words.compare[ends[side.end]] ?? ends[side.end], name: S.cap(side.name) });
+  return words.between;
+}
+// Her markings against her parents': the look, and who shows the same or that no one does; nothing for a kind without markings.
+export function markingsWords(words, markings, hasParents) {
+  if (!markings.look) return "";
+  if (markings.like.length) return fill(words.markingsLike, { look: markings.look, names: join(markings.like.map(S.cap)) });
+  return fill(hasParents ? words.markingsNew : words.markings, { look: markings.look });
+}
+
+export function hatchcardBuild(model, spec) {
+  const { st, settings, mibi } = model, words = spec.strings, LAY = spec.regions, requests = [], request = requestsOf(requests);
+  const card = landing(st, mibi), size = LAY.capsule.rect.slice(2);
+  const layer = layers(request, size, ["interior-day", "shell", "door-open"]);
+  const interior = { id: layer["interior-day"], size, at: LAY.capsule.rect.slice(0, 2) };
+  // the face the Library draws for a mibi, at the card's size
+  const faceOfParent = (parent) => request(faceReq(st, settings, parent, S.speciesOf(parent), LAY.rows.face.d));
+  const rows = card.rows.map((row) => ({
+    name: row.name, ends: row.ends, steps: row.steps.map(F4), her: F4(row.her), band: row.band ? row.band.map(F4) : null,
+    parents: row.parents.map((parent, i) => ({ face: faceOfParent(card.known[i]), at: F4(parent.at) })),
+    side: sideWords(words, row.side, row.ends),
+  }));
+  const regions = {
+    capsule: { interior: layer["interior-day"], shell: layer.shell, door: layer["door-open"],
+      juvenile: relitJuvenile(request, st, mibi, settings,
+      { height: LAY.capsule.juvenileHeight, foot: LAY.capsule.foot, light: "day", interior }) },
+    head: words.head, sub: ofWords(words, card.kind, card.parents), landHead: words.landHead, rows,
+    markings: markingsWords(words, card.markings, card.parents.length > 0), foot: words.foot,
+  };
+  const overlay = { id: "hatchcard", state: "card", regions, focus: { cur: "card.name", targets: [{ id: "card.name", enabled: true }] } };
+  return { overlay, line: { ok: words.name, subject: fill(words.subject, { kind: card.kind }), back: words.stays, need: null }, requests };
+}

@@ -191,16 +191,16 @@ test("no other hold takes ✓ Skip: a seal's hold or growNow's ignores it and ke
   for (const [file, key] of [["incubator", "hatch"]]) assert.equal(SPECS[file].events[key].skip, true, `${file}.json events.${key} carries skip`);
   assert.equal(SPECS.incubator.events.hatch.moving, undefined, "no moving hatch on the capsule"); assert.equal(SPECS.incubator.events.growNow.skip, undefined, "growNow is not skippable");
 });
-const hatchEnd = () => ({ screen: UI.screen, meet: UI.meet, f: UI.hab.f, id: UI.hab.id, namer: UI.hab.namer, hatch: UI.inc.hatch ?? null, mibis: G.st.mibis.length });
-for (const moving of [false]) test(`✓ Skip in the hatch (${moving ? "with a moving set: hold 2720 of 6400" : "no moving set: hold 2780, 2600 long"}), at 1 ms, mid-way and on the hold's last frame, lands where waiting it out lands: the meet`, () => {
+const hatchEnd = () => ({ screen: UI.screen, meet: UI.meet, f: UI.hab.f, id: UI.hab.id, namer: UI.hab.namer, card: UI.hab.hatchcard?.id ?? null, hatch: UI.inc.hatch ?? null, mibis: G.st.mibis.length });
+for (const moving of [false]) test(`✓ Skip in the hatch (${moving ? "with a moving set: hold 2720 of 6400" : "no moving set: hold 2780, 2600 long"}), at 1 ms, mid-way and on the hold's last frame, lands where waiting it out lands: the hatch card`, () => {
   const end = moving ? 6400 : 2780, last = moving ? 2719 : 2779;
   const mkH = () => { if (moving) return hatchRig(); const k = rig(); G.settings = { ...S.DEFAULT_SETTINGS, economy: "decided", rooms: 1, motionSets: false }; G.st.firstMibi = false; G.st.e = 99; G.st.d = 99; G.st.s = 99;
     S.seedPodFromGenome(G.st, podGenome(frameOf("S01"), 3), G.settings, Date.now()); const p = G.st.tray[0]; S.skipIdentify(G.st, p); assert.ok(S.grow(G.st, p, {}, G.settings, Date.now()).ok); S.skipBud(G.st, G.settings, "ready");
     UI.screen = "incubator"; UI.inc = {}; UI.hab.namer = null; UI.meet = null; k.at(0); INTENTS.incubator.intent(k.h, "room", "confirm"); return k; };
-  const w = mkH(); assert.deepEqual(UI.skip, { kind: "hatch", target: "room" }); assert.match(screenProps().msg.frame.line.ok, new RegExp("^" + SPECS.incubator.strings.meet.replace("{Name}", ".+") + "$"), "the line shows ✓ Meet {Name} in the hatch's hold (PR 358)"); assert.equal(w.sent.find((m) => m.kind === "hatch").skip, true); w.at(end); const waited = hatchEnd(); assert.equal(waited.screen, "habitat"); assert.ok(waited.meet != null);
+  const w = mkH(); assert.deepEqual(UI.skip, { kind: "hatch", target: "room" }); assert.match(screenProps().msg.frame.line.ok, new RegExp("^" + SPECS.incubator.strings.meet.replace("{Name}", ".+") + "$"), "the line shows ✓ Meet {Name} in the hatch's hold (PR 358)"); assert.equal(w.sent.find((m) => m.kind === "hatch").skip, true); w.at(end); const waited = hatchEnd(); assert.equal(waited.screen, "habitat"); assert.ok(waited.card != null && waited.meet == null);
   for (const t of [1, 1300, last]) {
     const { h, at } = mkH(); at(t); onFaceMessage(h, { t: "done", kind: "hatch", target: "room" }); onFaceMessage(h, skipOf("incubator", "room"));
-    assert.equal(h.holding(), false, `the hold ends at ${t}`); const got = hatchEnd(); assert.deepEqual({ ...got, id: got.id != null, meet: got.meet != null }, { ...waited, id: waited.id != null, meet: waited.meet != null }, `a skip at ${t} lands the meet as waiting does`);
+    assert.equal(h.holding(), false, `the hold ends at ${t}`); const got = hatchEnd(); assert.deepEqual({ ...got, id: got.id != null }, { ...waited, id: waited.id != null }, `a skip at ${t} lands the meet as waiting does`);
     at(end + 16); assert.equal(UI.screen, "habitat"); assert.equal(UI.hab.namer, null, "nothing runs twice and no namer opens");
   }
 });

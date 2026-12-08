@@ -22,7 +22,8 @@ export function roomKey(h, key) {
   const ui = h.ui, was = ui.carry; ui.carry = null; ui.teach = null;
   const plan = key === "home" || was?.key === key ? null : carryPlan(h, key);   // Home never carries; a second tap of the key just carried is the room's top, as today
   if (plan) { const f = startFlight(h, key, plan); return f ? true : carry(h, key, plan); }
-  ui.cross = null; ui.sit = null; ui.hab.namer = null; ui.hab.placer = null; ui.panel = null;   // a room key closes the overlays
+  ui.cross = null; ui.sit = null; ui.hab.namer = null; ui.hab.placer = null; ui.hab.hatchcard = null;   // a room key closes the overlays
+  ui.panel = null;
   leaveCargo(h);    // a room key on Cargo finishes an opening as a cut, or closes the end, and opens its section
   endArrival(h);    // a room key on the arrival is Later, and then it acts
   if (key === "home") return home.homeKey(h);   // the room (station step 4): from anywhere the room with the ring on one of its own; in the room what the Idle line says waits, the Probe bench when docked, else rest
@@ -35,7 +36,8 @@ export function roomKey(h, key) {
 // The room's other drops stay as a room key's (Cross, the sitting, the namer, a panel, Cargo's opening, the arrival).
 function carry(h, key, plan) {
   const ui = h.ui, from = snapshot(h);
-  ui.cross = null; ui.sit = null; ui.hab.namer = null; ui.hab.placer = null; ui.panel = null; leaveCargo(h); endArrival(h);
+  ui.cross = null; ui.sit = null; ui.hab.namer = null; ui.hab.placer = null; ui.hab.hatchcard = null;
+  ui.panel = null; leaveCargo(h); endArrival(h);
   if (plan.act === "page") openSpecies(h, plan.species);
   else if (plan.act === "close") { ui.hab.id = plan.mibi; ui.hab.f = "resident"; h.goto("habitat"); }
   else if (plan.act === "family") openFamily(h, plan.mibi);
@@ -105,7 +107,8 @@ export function idleTick(h, t, idleMs) {
 }
 // The idle timer's enter (frame.json idle.enter): the dither closes over the stage for 180 ms with input held, and Idle shows at its end; with reduced motion it is a cut, Idle on this frame, hold 0.
 export function enterIdle(h) {
-  h.ui.hab.namer = null; h.ui.hab.placer = null; h.ui.panel = null; h.ui.answer = false;   // the overlays close before Idle starts
+  // the overlays close before Idle starts
+  h.ui.hab.namer = null; h.ui.hab.placer = null; h.ui.hab.hatchcard = null; h.ui.panel = null; h.ui.answer = false;
   const ev = h.specs.frame.idle.enter.transition;
   const motion = h.motion ? h.motion() : true, hold = motion ? h.specs.frame.idle.enter.hold : 0;
   h.play({ kind: "dither", target: "stage", ms: ev.ms, from: 0, to: ev.levels, hold });

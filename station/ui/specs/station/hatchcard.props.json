@@ -1,0 +1,56 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "The hatch card's props (views/hatchcard-props.mjs; hatchcard.json)",
+ "note": "The overlay's props on habitat's message while the hatch card is open: her in her capsule (the signed layers and her relit picture), the head and its second line, and for each scale of her kind its ends, steps, the parents' faces, the green band the engine forecast and her place, with the side word; then the markings line and the foot. A place on a bar is in ten-thousandths along it. Props name what, never where: no rectangle, no measure, no layout rule and no colour (the face places everything from hatchcard.json).",
+ "type": "object",
+ "required": ["id", "state", "regions", "focus"],
+ "additionalProperties": false,
+ "properties": {
+  "id": {"const": "hatchcard"},
+  "state": {"const": "card"},
+  "regions": {
+   "type": "object",
+   "required": ["capsule", "head", "sub", "landHead", "rows", "markings", "foot"],
+   "additionalProperties": false,
+   "properties": {
+    "capsule": {
+     "type": "object",
+     "required": ["interior", "shell", "door", "juvenile"],
+     "additionalProperties": false,
+     "properties": {
+      "interior": {"type": "string"}, "shell": {"type": "string"}, "door": {"type": "string"},
+      "juvenile": {"type": "object", "required": ["picture", "size", "anchor"], "additionalProperties": false, "properties": {"picture": {"type": "string"}, "size": {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2}, "anchor": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}}}
+     }
+    },
+    "head": {"type": "string"},
+    "sub": {"type": "string"},
+    "landHead": {"type": "string"},
+    "rows": {
+     "type": "array", "maxItems": 2,
+     "items": {
+      "type": "object",
+      "required": ["name", "ends", "steps", "her", "band", "parents", "side"],
+      "additionalProperties": false,
+      "properties": {
+       "name": {"type": "string"},
+       "ends": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2},
+       "steps": {"type": "array", "items": {"type": "integer", "minimum": 0, "maximum": 10000}, "minItems": 2},
+       "her": {"type": "integer", "minimum": 0, "maximum": 10000},
+       "band": {"type": ["array", "null"], "items": {"type": "integer", "minimum": 0, "maximum": 10000}, "minItems": 2, "maxItems": 2},
+       "parents": {"type": "array", "maxItems": 2, "items": {"type": "object", "required": ["face", "at"], "additionalProperties": false, "properties": {"face": {"type": "string"}, "at": {"type": "integer", "minimum": 0, "maximum": 10000}}}},
+       "side": {"type": "string"}
+      }
+     }
+    },
+    "markings": {"type": "string"},
+    "foot": {"type": "string"}
+   }
+  },
+  "focus": {
+   "type": "object",
+   "required": ["cur", "targets"],
+   "additionalProperties": false,
+   "properties": {"cur": {"type": "string"}, "targets": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"type": "object", "required": ["id", "enabled"], "additionalProperties": false, "properties": {"id": {"const": "card.name"}, "enabled": {"type": "boolean"}}}}}
+  }
+ }
+}

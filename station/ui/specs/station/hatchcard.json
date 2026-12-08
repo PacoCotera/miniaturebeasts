@@ -1,0 +1,79 @@
+{
+ "screen": "hatchcard",
+ "device": "station",
+ "kind": "overlay",
+ "over": ["habitat"],
+ "spec": "station-walk-4 picture 11 (She is here: the hatch card)",
+ "frame": "frame.json",
+ "note": "The one home of the hatch card's numbers (picture 11): the moment a pod opens. A whole screen: its panel is the whole stage between the top bar and the bottom line. Rectangles are [x, y, w, h] in screen pixels (the wide form, 1024 x 600; the Station has no narrow form of any overlay). Left, her in her glass capsule (the signed capsule layers, her young picture seated in the moss as the incubator's hatch stands her); right, who she is and where she landed on each scale of her kind against her parents. Every number is a starting value; every word is a working word for the copywriter, marked [copy].",
+ "overlay": {
+  "layer": "drawn after the screen's words and before the frame's: the panel, the capsule, the head, the rows, the lines; the message plate stands over it",
+  "beneath": "the screen beneath keeps drawing under the panel and takes no key",
+  "open": "a cut, at the end of every hatch, and by ✓ on the capsule of a young who is not yet named",
+  "close": "a cut; ✓ opens the namer, ← leaves her in her capsule; a room key closes it writing nothing"
+ },
+ "states": ["card"],
+ "stateRule": "card: the one state. ✓ Name her opens the namer (and, once she is named, where she will live). ← leaves her in her capsule, unnamed; ✓ on that capsule opens this card again.",
+ "regions": {
+  "panel": {"rect": [0, 40, 1024, 522], "fill": "panel", "edge": "hairline", "bevel": "bevel"},
+  "capsule": {
+   "rect": [0, 26, 530, 532],
+   "note": "every capsule layer is 530 x 532, placed 1:1; the crown runs under the top bar, so the layers are drawn from the stage's first row. The interior, her, the shell, the open door, in the incubator's draw order",
+   "foot": [188, 415],
+   "juvenileHeight": 146
+  },
+  "head": {"rect": [520, 62, 480, 32], "role": "heading"},
+  "sub": {"rect": [520, 96, 480, 20], "role": "quiet"},
+  "landHead": {"rect": [540, 144, 460, 20], "role": "eyebrow", "dot": {"at": [520, 150], "d": 10}, "note": "a gold dot before WHERE SHE LANDED"},
+  "rows": {
+   "first": 176, "pitch": 92, "max": 2,
+   "name": {"x": 520, "dy": 6, "role": "label"},
+   "bar": {"x": 600, "w": 240, "h": 14, "dy": 10, "radius": 7, "steps": {"h": 5, "colour": "fog"}},
+   "band": {"pad": 5, "radius": 10},
+   "face": {"d": 24, "dy": 0},
+   "her": {"d": 16},
+   "ends": {"dy": 40, "role": "small.quiet"},
+   "side": {"x": 858, "dy": 7, "role": "new"}
+  },
+  "markings": {"rect": [520, 388, 480, 20], "role": "body"},
+  "foot": {"rect": [520, 416, 480, 20], "role": "quiet"}
+ },
+ "focus": {
+  "initial": "name",
+  "rule": "one target, ✓ Name her; no ring is drawn (the card is the subject); ◀ ▶ ▲ ▼ do nothing",
+  "targets": {
+   "card": {"group": "card", "id": "card.name", "shape": {"rect": 10}, "box": "regions.panel.rect", "lift": 0}
+  }
+ },
+ "bottomLine": {
+  "card": {"action": "✓ strings.name", "subject": "strings.subject", "back": "strings.stays"}
+ },
+ "events": {},
+ "colours": {
+  "dot": "gold",
+  "track": "bark",
+  "trackEdge": "hairline",
+  "band": {"fill": "forest", "edge": "grass"},
+  "her": {"ring": "gold", "core": "night"},
+  "faceRing": "bone"
+ },
+ "strings": {
+  "head": "She is here",
+  "ofTwo": "a young {kind} · of {first} and {second}",
+  "ofOne": "a young {kind} · of {first}",
+  "ofNone": "a young {kind}",
+  "landHead": "WHERE SHE LANDED",
+  "like": "like {names}",
+  "likeBoth": "like both",
+  "beyond": "{end} than {name}",
+  "between": "between the two",
+  "compare": {"dark": "darker", "light": "lighter"},
+  "markings": "Markings: {look}",
+  "markingsLike": "Markings: {look}, like {names}",
+  "markingsNew": "Markings: {look}, new",
+  "foot": "The rest of her page fills at the first look.",
+  "name": "Name her",
+  "subject": "{kind}",
+  "stays": "Not yet"
+ }
+}

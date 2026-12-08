@@ -270,11 +270,14 @@ export function peekNames(st, m, n = 12, pool = {}) {
   }
   return out;
 }
+// A young in her capsule who is given a name, or keeps hers, is named: the hatch card is done.
+function nameYoung(st, mibi) { const waiting = st.caps.find((cap) => cap?.mibi === mibi); if (waiting) delete waiting.unnamed; }
 // Saves a name: exactly the mibi's own is Keep (nothing written, nothing logged); a refused name changes nothing; otherwise the name is the mibi's (a change of case only is a rename too), what refers to the old one follows and its key is used.
 export function renameMibi(st, m, text) {
   const t = String(text ?? "").replace(/'/g, "’");
-  if (t === m.name) return { ok: true, kept: true, name: m.name };
+  if (t === m.name) { nameYoung(st, m); return { ok: true, kept: true, name: m.name }; }
   const why = nameProblem(st, m, t); if (why) return { ok: false, why };
+  nameYoung(st, m);
   const old = m.name; followName(st, m, old, t); const used = usedKeys(st), k = nameKey(t); if (!used.includes(k)) used.push(k);
   logEv(st, "Renamed " + old + " to " + t);
   return { ok: true, kept: false, name: t, old };
@@ -1057,7 +1060,7 @@ export function growPod(st, p, settings = DEFAULT_SETTINGS, now = Date.now()) {
   const genome = founderGenome(p, {}), sha = genomeSha(genome), pair = p.kinship != null && Array.isArray(p.parents), minutes = pair ? p.minutes : budMinutes(st, 0, settings), first = !!st.firstMibi;
   if (pair) { st.caps[i] = { kind: "cross", species: fr.species.id, sp: p.sp, gs: null, genome, sha, code: nameCode(sha), start: now, minutes, firstEver: first, parents: p.parents, kinship: p.kinship, from: { n: 0, g: p.g, how: "cross", podId: null, of: p.parents.map((q) => q.name) }, read: [...(p.read || [])], shaped: [], early: false };   // a pod of your own pair grows as a cross did: its vigour sets its time
     st.firstMibi = false; leavePod(st, p); logEv(st, "Grew a pod of " + p.parents.map((q) => q.name).join(" + ") + " · capsule " + (i + 1) + " · " + plural(minutes, "minute")); return { ok: true, bud: st.caps[i], capsule: i }; }
-  st.caps[i] = { kind: "founder", species: fr.species.id, sp: p.sp, gs: p.gs, genome, sha, code: nameCode(sha), start: now, minutes, firstEver: first, parents: p.parents ?? null, from: { n: p.n || 0, g: p.g, how: p.how, podId: p.id }, read: [...(p.read || [])], shaped: [], early: false };
+  st.caps[i] = { kind: "founder", species: fr.species.id, sp: p.sp, gs: p.gs, genome, sha, code: nameCode(sha), start: now, minutes, firstEver: first, parents: p.parents ?? null, from: { n: p.n || 0, g: p.g, how: p.how, podId: p.id, ...(p.of ? { of: p.of } : {}) }, read: [...(p.read || [])], shaped: [], early: false };
   st.firstMibi = false; leavePod(st, p);
   logEv(st, "Grew " + aAn(fr.species.name) + " pod · capsule " + (i + 1) + " · " + plural(minutes, "minute"));
   return { ok: true, bud: st.caps[i], capsule: i };
@@ -1104,13 +1107,15 @@ function hatchBud(st, settings, now, line) {
   const m = { id, name, sp: B.sp, species: B.species, gs: B.gs, born: st.turn, ...(now >= GOOD_CLOCK ? { since: now } : {}), from: B.from, mem: null, outings: 0, notches: 0, bonded: false, genome: B.genome, sha: B.sha, code: B.code, read, parents: B.parents, room: null, slot: null, bay: null, paint: B.paint ?? null, released: false, shaped: B.shaped || [] };
   for (const ch of fr.chapters) if (read.includes(ch.id)) for (const [t, ls] of chapterLooks(fr, ch, m.genome)) guideAdd(st, fr.species.id, t, ls);
   m.page = { looked: [], sights: {}, carried: {} };   // her page starts empty: a chapter about her body fills at its first look, one about what she does by watching her (pageLook, pageSight)
-  st.caps[at] = { young: id, mibi: m };
+  st.caps[at] = { young: id, mibi: m, unnamed: true };   // the hatch card shows until she is named (her ✓ on the capsule opens it again)
   logEv(st, line(m, fr.species.name));
   return { ok: true, mibi: m };
 }
 const youngCapsule = (st, id) => st.caps.findIndex((cap) => cap?.young === id);
 // Is this mibi a young still waiting in her capsule?
 export const inCapsule = (st, mibi) => !!mibi && st.caps.some((cap) => cap?.mibi === mibi);
+// Is this young in her capsule and not yet named?
+export const unnamedYoung = (st, mibi) => !!mibi && st.caps.some((cap) => cap?.mibi === mibi && cap.unnamed);
 // Her place in room `room`, as the first free slot there, or null: the room is not one of the rooms, is settling or is full.
 const placeIn = (st, room, settings) => { if (!(room >= 0 && room < roomCount(st, settings))) return null; const slot = freeSlot(st, room); return slot < 0 ? null : { room, slot }; };
 // She leaves her capsule and joins st.mibis: born at this turn and grown up GROW_UP_MS from now, the clocks of a mibi at home (she does not age in her capsule).
