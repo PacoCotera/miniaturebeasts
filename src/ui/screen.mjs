@@ -16,6 +16,7 @@ import {
 } from '../data/hud.mjs';
 import { GOAL_TARGET, GOAL_LAST, LAST_NO_WAY } from '../data/codes.mjs';
 import { sign_piece } from '../data/signs.mjs';
+import { MAPCARD_LINES } from '../data/map.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { BACK_LEAVE, BACK_END, BACK_MENU, BACK_START } from '../data/back-words.mjs';
 import { WORD_DOCK_CHIP } from '../data/dock-words.mjs';
@@ -47,7 +48,8 @@ const BAND_CHIP_Y = 4;
 const BAND_CHIP_SIZE = 16;
 const BAND_MINI_X = 8;
 const BAND_MINI_Y = 6;
-const MSG_MAX = 3;              // lines in the message box
+const MSG_MAX = 3;              // lines a message is wrapped to
+const MSG_LABELS = MAPCARD_LINES;   // the box's labels: the map's card is the longest thing it says
 
 const MSG_LINE = 20;
 const MSG_EDGE = 8;             // the box stands 8 px off the bottom line or the view's top
@@ -64,7 +66,7 @@ const COL_MINT = 0xadf6e0;      // the reference's mint (the Station's token)
 const ui = {
   screen: 0, view: 0, corner: 0, faces: 0, cover: 0, cover_words: 0, top: 0, band: 0, band_text: 0,
   band_arrow: 0, band_chip: 0, band_mini: 0, minis: null, hud: null, line: 0, row: null,
-  msg_box: 0, msg_pic: 0, msg_line: [0, 0, 0], chip: 0, title: null,
+  msg_box: 0, msg_pic: 0, msg_line: [0, 0, 0, 0], chip: 0, title: null,
   msg_rect: { x: 0, y: 0, w: 0, h: 0 },   // where the box stands on the screen; h 0 while it is empty or off (message_rect)
   sep_a: SCREEN_W, sep_b: SCREEN_W,   // where the conditions' divider stands with and without the wind's words (ui/cond-line.mjs)
 };
@@ -184,7 +186,7 @@ export function screen_build(image, cover, hud, day, corner) {
   ui.msg_box = message_box_make(ui.screen);
   ui.top = layer_make(ui.screen);
   ui.msg_pic = image_make(ui.msg_box, hud[HUD_SIGN_FIRST].dsc, SCREEN_W, 0);
-  for (let i = 0; i < MSG_MAX; i++) ui.msg_line[i] = type_label_make(ui.msg_box, COL_BONE, TYPE_NORMAL);
+  for (let i = 0; i < MSG_LABELS; i++) ui.msg_line[i] = type_label_make(ui.msg_box, COL_BONE, TYPE_NORMAL);
   lv.screen_load(ui.screen);
 }
 
@@ -281,7 +283,7 @@ export function message_show(text, foot, band) {
   message_lines_show(type_wrap(text, MSG_ROOM, MSG_MAX), foot, band);
 }
 
-// The same box for lines already broken (the map's card: one fact a line, whatever its spaces). lines: clean words, three at
+// The same box for lines already broken (the map's card: one fact a line, whatever its spaces). lines: clean words, MSG_LABELS at
 // most, each within the box's room.
 export function message_lines_show(lines, foot, band) {
   if (lines.length === 0) {
@@ -294,7 +296,7 @@ export function message_lines_show(lines, foot, band) {
   const height = lines.length * MSG_LINE + 12;
   const x = message_box_put(width, height, foot, band);
   lv.obj_set_pos(ui.msg_pic, SCREEN_W, 0);
-  for (let i = 0; i < MSG_MAX; i++) {
+  for (let i = 0; i < MSG_LABELS; i++) {
     lv.label_set_text(ui.msg_line[i], i < lines.length ? lines[i] : '');
     if (i < lines.length) lv.obj_set_pos(ui.msg_line[i], (SCREEN_W >> 1) - Math.round(type_w(lines[i], 0) / 2) - x - 1, 7 + i * MSG_LINE);
   }
@@ -311,7 +313,7 @@ export function message_sign_show(text, piece, foot, band) {
   message_box_put(room + SIGN_CARD_EXTRA, SIGN_CARD_H, foot, band);
   lv.image_set_src(ui.msg_pic, ui.hud[piece].dsc);
   lv.obj_set_pos(ui.msg_pic, SIGN_PIC_AT, SIGN_PIC_AT);
-  for (let i = 0; i < MSG_MAX; i++) {
+  for (let i = 0; i < MSG_LABELS; i++) {
     lv.label_set_text(ui.msg_line[i], i < lines.length ? lines[i] : '');
     if (i < lines.length) lv.obj_set_pos(ui.msg_line[i], SIGN_TEXT_X, (lines.length > 1 ? 6 : 14) + i * MSG_LINE);
   }
