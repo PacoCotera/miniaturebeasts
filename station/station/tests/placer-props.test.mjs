@@ -87,8 +87,10 @@ test("a young who is no longer waiting closes the placer", () => {
 });
 
 test("the Roots room draws each mibi at its spot's size, far to near; the newcomer takes the next free spot's size", () => {
-  const { st, young } = world(3), h = host(st, young), v = view(h), room = v.overlay.regions.room, size = (id) => v.requests.find((q) => q.id === id).size;
+  const { st, young } = world(3), h = host(st, young), v = view(h), room = v.overlay.regions.room;
+  const size = (id) => v.requests.find((q) => q.id === id).size;
   assert.equal(room.id, "roots");
-  assert.deepEqual([...room.places, room.her].map((p) => size(p.picture).join("x")), ["58x60", "58x60", "60x62", "69x71"], "slots 0 to 3: the spots' views, smaller when farther");
+  const sizes = [...room.places, room.her].map((p) => size(p.picture).join("x"));
+  assert.deepEqual(sizes, ["58x60", "58x60", "60x62", "69x71"], "slots 0 to 3: the spots' views, smaller when farther");
   assert.deepEqual(room.places.map((p) => p.slot), [0, 1, 2], "residents come in slot order: a nearer one draws over a farther one");
 });
