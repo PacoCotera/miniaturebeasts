@@ -1,5 +1,5 @@
 // The card under the menu's map (docs/map.md): what he knows of the place under the cursor, in the editor's words (data/map-words.mjs), one
-// line each, in this order: the place, the way to it when it is the target, a landmark, who was seen, a pod, fruit, the Loikas that keep
+// line each, in this order: the place, its slow beat and bolt, the way to it when it is the target, a landmark, who was seen, a pod, fruit, the Loikas that keep
 // there, the kinds seen, tracks, the gates, the trail. It asks only what the marks ask (state/map-known.mjs), so a card and a mark cannot
 // disagree. Pure: the game and the page's files in, an array of lines out; the box that says them is ui/screen.mjs's.
 // Not said, for want of what the game keeps: a creature seen by kind (a sighting is kept for a Loika by her id only), so no "{Kind} · seen"
@@ -18,7 +18,7 @@ import { COST_MAP_STEP } from '../data/day.mjs';
 import { map_way_crossings, map_go_there_crossings } from '../state/map-way.mjs';
 import { realm_neighbour } from '../state/realm.mjs';
 import { WORD_LAND_NAME, WORD_WAY } from '../data/words.mjs';
-import { MAPCARD_LINES, SIGN_TRACKS } from '../data/map.mjs';
+import { MAPCARD_LINES, SIGN_BEAT, SIGN_BOLT, SIGN_TRACKS } from '../data/map.mjs';
 import { target_place } from '../state/map-target.mjs';
 import { finder_distance } from '../state/map-finder.mjs';
 import { ID_MAX } from '../data/night.mjs';
@@ -29,6 +29,7 @@ import {
   known_keeps, known_kinds,
 } from '../state/map-known.mjs';
 import { known_signs } from '../state/map-signs.mjs';
+import { sign_words } from './lines-map.mjs';
 import { text_cap, MID } from './text.mjs';
 import { type_clean, type_w, MSG_ROOM } from './type.mjs';
 
@@ -98,6 +99,12 @@ function fruit_line(game, cell) {
   const count = known_fruit(game, cell);
   if (count === 0) return '';
   return count === 1 ? WORD_CARD_FRUIT_ONE : count + WORD_CARD_FRUIT_MORE;
+}
+
+// The slow beat and the bolt the map marks the place with, one line joined as the reach view joins signs. The pod and the tracks have
+// lines of their own.
+function sign_line(game, cell) {
+  return sign_words(known_signs(game)[cell] & (SIGN_BEAT | SIGN_BOLT));
 }
 
 function pod_line(game, cell) {
@@ -189,6 +196,7 @@ function finder_line(game, id, way) {
 // The lines of the place at `cell` after the first: what is known there, in the card's order. `skip`: the id of a Loika whose line is not
 // said (the finder's line says her).
 function place_lines(loaded, game, cell, put, skip) {
+  put(sign_line(game, cell));
   put(way_line(game, cell));
   put(landmark_line(loaded, game, cell));
   who_gather(game, cell);

@@ -61,8 +61,9 @@ function beyond_words(st) {
   return BEYOND_WORDS[st.ahead];
 }
 
-// The signs a cell carries, as the reference's signWords says them: in its order, joined by a comma.
-function sign_words(signs) {
+// The signs a cell carries, as the reference's signWords says them: in its order, joined by a comma. The card says the slow beat and
+// the bolt with it (ui/map-card.mjs).
+export function sign_words(signs) {
   const names = [];
   if ((signs & SIGN_BEAT) !== 0) names.push(WORD_SIGN_BEAT);
   if ((signs & SIGN_POD) !== 0) names.push(WORD_SIGN_POD);

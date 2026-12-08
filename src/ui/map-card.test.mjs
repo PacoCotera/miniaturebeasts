@@ -6,7 +6,7 @@ import { FLAG, ABSENT, LM_CELL, LM_TILE, land_make } from '../render/map-fixture
 import { mappack_new, mappack_start, mappack_cell, mappack_bytes } from '../land/map-pack.mjs';
 import { mapfile_new, mapfile_load } from '../store/mapfile.mjs';
 import { MAPFILE_CELLS, MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
-import { MAPCARD_LINES } from '../data/map.mjs';
+import { MAPCARD_LINES, SWEEP_BEAT, SWEEP_BOLT } from '../data/map.mjs';
 import {
   game_new, game_set_entered, game_cell_lift, game_sweep_put, game_kinds_put, game_fruit_known_put, game_trod_put, game_set_cell,
   game_set_target_who,
@@ -123,7 +123,9 @@ test('the finder\'s card on a Loika: her name, when and the way to her first, th
   her_seen_put(game.her, 88, FLAG - 32, 4, 0);
   const lines = [];
   map_card_finder(loaded, game, 87, WAY_N, lines);
-  assert.deepEqual(lines, ['Mallow · seen today · 2 places north', 'Meadow · seen today', `${loika_name_of(2)} · seen before`]);
+  assert.deepEqual(lines, [
+    'Mallow · seen today · 2 places north', 'Meadow · seen today', `${loika_name_of(2)} · seen before`, 'Case · way back',
+  ]);
   game.days = 10;
   map_card_finder(loaded, game, 87, WAY_N, lines);
   assert.equal(lines[0], 'Mallow · seen before · 2 places north');
@@ -193,7 +195,7 @@ test('names that run past the line\'s room are cut at the last that fits and end
   assert.equal(type_w(type_clean(next), 0) > MSG_ROOM, true, 'one name more would not fit');
 });
 
-test('a place with more than three lines: the card shows the first three, the pod and fruit before who keeps here', () => {
+test('a place with more than four lines: the card shows the first four, the pod and fruit before who keeps here', () => {
   const game = game_new_on(3);
   game_set_entered(game, FLAG);
   game_kinds_put(game, FLAG, 1);
@@ -206,7 +208,19 @@ test('a place with more than three lines: the card shows the first three, the po
   assert.deepEqual(card(game, FLAG), [
     'Meadow · seen today', 'Pod · found, not taken', 'Fruit · seen, not taken', 'Keeps here · Mallow', 'Kinds seen · Tuikis',
   ]);
-  assert.deepEqual(card(game, FLAG, loaded, MAPCARD_LINES), ['Meadow · seen today', 'Pod · found, not taken', 'Fruit · seen, not taken']);
+  assert.deepEqual(card(game, FLAG, loaded, MAPCARD_LINES), [
+    'Meadow · seen today', 'Pod · found, not taken', 'Fruit · seen, not taken', 'Keeps here · Mallow',
+  ]);
+});
+
+test('a bolt and a slow beat the map marks stand on one line right after the place, the way the reach view joins them', () => {
+  const game = game_new_on(3);
+  game_set_entered(game, FLAG);
+  game.place[FLAG].walked = 0;
+  game_sweep_put(game, FLAG, 0, SWEEP_BOLT, 3);
+  assert.deepEqual(card(game, FLAG), ['Meadow · seen today', 'bolt']);
+  game_sweep_put(game, FLAG, 0, SWEEP_BOLT | SWEEP_BEAT, 3);
+  assert.deepEqual(card(game, FLAG), ['Meadow · seen today', 'slow beat, bolt']);
 });
 
 test('a gate leads to the place beyond when that place is seen', () => {
