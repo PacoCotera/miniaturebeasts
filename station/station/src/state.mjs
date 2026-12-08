@@ -1223,9 +1223,12 @@ export function crossBlock(st, sv, a, b, settings = DEFAULT_SETTINGS) {
 // The rest between pairings on the real clock (gdd 7.5): { recent, lengths, minutes, until } for one mibi, and the minutes left. Pair them refuses a pair where either one rests (restingLine).
 export const restOf = (st, m, other = null, now = Date.now()) => restOfPairings({ pairedAt: m?.pairedAt || [], podMinutes: budMinutes(st, 0), kin: !!(other && pedigreeKinship(m, other, genomeLookup(st)) > 0), now });
 export const restMinutesLeft = (st, m, other = null, now = Date.now()) => restLeft(restOf(st, m, other, now), now);
-// The refusal for a pair where one rests: names the first who rests (a, then b) and the minutes left; "" when both are rested.
-export function restingLine(st, a, b, now = Date.now()) {
-  for (const [m, other] of [[a, b], [b, a]]) { const left = restMinutesLeft(st, m, other, now); if (left > 0) return m.name + " is resting \u00b7 " + left + " min"; }
+// The refusal for a pair where one rests: names the first who rests and the minutes left; "" when both are rested.
+export function restingLine(st, first, second, now = Date.now()) {
+  for (const [mibi, partner] of [[first, second], [second, first]]) {
+    const left = restMinutesLeft(st, mibi, partner, now);
+    if (left > 0) return mibi.name + " is resting \u00b7 " + left + " min";
+  }
   return "";
 }
 // The partners of an adult or an elder, in place order. A carried partner, docked or away (R4b), is kept in the list marked `away: true` (its face is drawn dimmed and it cannot be picked), not dropped.

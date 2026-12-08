@@ -28,7 +28,7 @@ function world({ wild = 12, pairs = [[0, 1, 4], [0, 2, 3], [1, 2, 3]], loikas = 
   S.seedAdults(st, "S01", 11, loikas, settings); ["Tita", "Kenya", "Moss"].forEach((n, i) => { if (st.mibis[i]) st.mibis[i].name = n; });
   const places = ["pond", "rock", "wood"], pods = Array.from({ length: wild }, (_, i) => ({ id: "p" + i, sp: 0, g: places[i % 3], how: "calm", gs: 100 + i * 3, k: null }));
   const sv2 = { ...sv, bay: [crate(1, pods)], mibis: [] }; S.dockKey(st, sv2, settings, T0); S.openBay(st, sv2, settings, T0);
-  const g = rng("board"), DAY = 864e5; let t = 0;   // a day between pairings: a mibi who paired rests (Pair them refuses her), the board needs only the pods
+  const g = rng("board"), DAY = 864e5; let t = 0;   // a day apart: a mibi who paired rests, and Pair them refuses her
   for (const [x, y, n] of pairs) for (let i = 0; i < n; i++) assert.ok(S.pairPod(st, sv, st.mibis[x], st.mibis[y], settings, T0 + DAY * t++, g).ok);
   return st;
 }
