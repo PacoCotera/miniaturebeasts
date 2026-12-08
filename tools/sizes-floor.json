@@ -149,7 +149,7 @@
   }
  },
  "station": {
-  "long_lines": 10537,
+  "long_lines": 10534,
   "params_over_5": 193,
   "comment_stale_names": 6,
   "comment_wrap_stumps": 24,
@@ -168,7 +168,7 @@
    "station": 9
   },
   "complexity": {
-   "count": 629,
+   "count": 628,
    "offenders": [
     "core/lint.mjs blank",
     "core/lint.mjs check",
@@ -548,7 +548,6 @@
     "station/src/carry.mjs carryPlan",
     "station/src/carry.mjs subjectOf",
     "station/src/coat-colours.mjs coatColours",
-    "station/src/core.mjs act",
     "station/src/core.mjs actNow",
     "station/src/core.mjs syncPropsNow",
     "station/src/derive.mjs derivePortrait",
