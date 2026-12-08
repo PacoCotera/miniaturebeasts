@@ -622,7 +622,6 @@
     "station/src/main.mjs checkSnapshot",
     "station/src/main.mjs postFocus",
     "station/src/main.mjs updateCaddy",
-    "station/src/map-read.mjs mapOf",
     "station/src/masters.mjs createMasterLoader",
     "station/src/moving.mjs atlasFigure",
     "station/src/moving.mjs compose",

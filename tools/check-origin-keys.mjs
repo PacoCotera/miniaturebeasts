@@ -3,7 +3,7 @@
 //   1. the live pages (/play/ and /play/station/) are opened once, as a visitor does, in a throwaway browser profile: the keys they touch
 //   are the live set (with the names the pin's code uses, see LIVE_NAMES);
 //   2. in a fresh profile a stand-in for each live key is planted (a known value), then each rewrite page is played: the Companion at
-//   /play/, the Station at /play/station/prototypes/station/, and the dock flow
+//   /play/, the Station at /play/station/station/, and the dock flow
 //      (end an expedition, Dock, the Station's own keys, Lift) on the Companion's page, which frames the Station on the same origin;
 //   3. every Storage call, every IndexedDB open and every cookie write of every frame is logged, and at the end each frame's localStorage,
 //   sessionStorage, IndexedDB names and cookies are listed;
@@ -133,7 +133,7 @@ const companion = async (page) => {
   await shot(page, 'keys-companion.png');
 };
 const station = async (page) => {
-  await page.goto(base + 'station/prototypes/station/', { waitUntil: 'load' });
+  await page.goto(base + 'station/station/', { waitUntil: 'load' });
   await page.waitForTimeout(9000);
   await shot(page, 'keys-station.png');
 };

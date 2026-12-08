@@ -40,8 +40,6 @@ printf '{"build":"miniaturebeasts","commit":"%s","builtAt":"%s"%s,"subject":"%s"
 ssh "$host" "sudo mkdir -p $root/releases && sudo chown -R \$(id -un) $root && rm -rf $root/releases/$commit.part"
 rsync -a --delete --exclude '/measure.*' --exclude '/dist32' "$web/" "$host:$root/releases/$commit.part/"
 rsync -a "$stamp/build.json" "$host:$root/releases/$commit.part/build.json"
-# the staged Station (tools/stage-web.sh, 9f) reads ../../build.json from its page: that is station/build.json beside station/prototypes/
-if [ -d "$web/station" ]; then rsync -a "$stamp/build.json" "$host:$root/releases/$commit.part/station/build.json"; fi
 # The baked land (baked/land/<version>/seeds/<seed>/: every cell of every seed, about a gigabyte) is put on the host once, in $root/land/<version>/, outside the releases that are kept five at a time; each release's
 # baked/land is a link to it. The page fetches a place from it as a walk comes to one. A version folder is replaced whole, so a rebake never leaves a mix; the folders of other versions stay for the releases that read them.
 if [ -d "$here/baked/land" ]; then

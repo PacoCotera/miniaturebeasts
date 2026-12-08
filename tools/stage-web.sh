@@ -17,17 +17,17 @@ rsync -a --exclude '*.test.mjs' --exclude 'index.html' --exclude '/land' "$here/
 # The art is staged as baked/pack/ (docs/art-format.md); the bakers' JSON and the atlases stay in git as the source (tools/art-pack.mjs makes the packs from them) and are not staged.
 rsync -a --exclude '/land' --exclude '/tiles' \
   --exclude '/*-art.json' "$here/baked/" "$out/baked/"
-# The Station (step 9f, section 4.4 of the step-9 brief): the pin's Station as tools/stage-station.sh stages it (every stored key renamed mb- to mbrw-, the Caddy path pointed at nothing), laid at station/prototypes/
-# beside the page, so it is served at /play/station/prototypes/station/ on the same origin; station/index.html only passes on to it. The tree is read from the stage tool's own folder, rebuilt each time.
+# The Station: the tree as tools/stage-station.sh stages it (every stored key renamed mb- to mbrw-, the Caddy path pointed at nothing), laid at station/ beside src/. It mirrors the repository (station/station/src is two folders below the root, as in the tree), so the Station's imports of src/ resolve on the served page as they do in the tree (docs/architecture.md, "The Companion and the Station").
+# The Station's page is served at /play/station/station/; station/index.html only passes on to it. The tree is read from the stage tool's own folder, rebuilt each time.
 if [ "${STAGE_NO_STATION:-0}" != "1" ]; then
   stage="$here/.scratch/station-stage$suffix"
   "$here/tools/stage-station.sh" "$stage" >/dev/null
   mkdir -p "$out/station"
-  rsync -a "$stage/station-ref/prototypes/" "$out/station/prototypes/"
-  printf '%s\n' '<!doctype html><meta charset="utf-8"><title>The Station</title><meta http-equiv="refresh" content="0; url=prototypes/station/"><a href="prototypes/station/">The Station</a>' > "$out/station/index.html"
+  rsync -a "$stage/station-ref/prototypes/" "$out/station/"
+  printf '%s\n' '<!doctype html><meta charset="utf-8"><title>The Station</title><meta http-equiv="refresh" content="0; url=station/"><a href="station/">The Station</a>' > "$out/station/index.html"
 fi
-# index.html moves up a folder: its script is ./src/main.mjs. The Station's tree is station/prototypes/ beside it; a build that does not carry it names none, so the page asks for none
+# index.html moves up a folder: its script is ./src/main.mjs. The Station's tree is station/ beside it; a build that does not carry it names none, so the page asks for none
 root=""
-if [ -d "$out/station/prototypes" ]; then root="station/prototypes/"; fi
+if [ -d "$out/station/station" ]; then root="station/station/"; fi
 sed -e 's#\./main.mjs#./src/main.mjs#' -e "s#content=\"\\.\\./station-ref/prototypes/\"#content=\"$root\"#" "$here/src/index.html" > "$out/index.html"
 echo "$out"
