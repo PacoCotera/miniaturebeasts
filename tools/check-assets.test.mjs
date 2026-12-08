@@ -93,7 +93,7 @@ test('the rows a pack lacks are printed with the name left empty', () => {
 
 test('the grammar: pack/name[_state][_dir][_size][_frame][_colours]', () => {
   const fits = ['walk/pawn_step_down_1', 'walk/pawn_creep_left', 'pieces/stone-small-b_warm_1', 'look/wind_n', 'mapmarks/flag_20px',
-    'faces/day_dusk_28px', 'cards/card_night', 'light/table_dusk-lit', 'hud/grid_colours', 'probe/slot_0', 'faces/day_dusk_28px_colours',
+    'faces/day_dusk_28px', 'cards/card_night', 'light/table_lit-near', 'hud/grid_colours', 'probe/slot_0', 'faces/day_dusk_28px_colours',
     'tiles/sprite-w'];
   for (const name of fits) assert.equal(name_error(name, name.slice(0, name.indexOf('/'))), null, name);
 });

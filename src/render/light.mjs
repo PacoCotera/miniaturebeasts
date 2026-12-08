@@ -1,11 +1,9 @@
 // The day's light on the world picture: which table each layer is drawn through at the clock's level (clear, dusk, night), and the night's
-// lamp. As the reference's baked view draws it (places/src/ground.mjs applyLight, page.mjs spriteCanvas): by day nothing, but for the
-// rewrite's own grades of dawn, morning and afternoon (light_part_table); at dusk the seen
-// land, the props and the crowns take the dusk table (the palette is full, so the seen land has no colours of its own) and the veil is a
-// flat step darker; at night the ground takes the night table, a tree's trunk and every crown the dark2 table, the veil keeps its dither
-// over the dark step of the night table, and the land past the lamp goes dark. The explorer (and what he carries) is drawn through the
-// dusk's own colour at dusk and at night, so he does not vanish; the bushes through the night table at night. Whole numbers only; writes
-// palette numbers into the view picture; no LVGL call.
+// lamp. By day nothing, but for the rewrite's own grades of dawn, morning and afternoon (light_part_table); at dusk the land, the props and
+// the crowns take the dusk grade and the veil is a flat step darker; at night the ground and the props take the night grade, a tree's trunk
+// and every crown the crown grade, the veil keeps its dither over the dark step of the night table, and the land past the lamp goes dark.
+// The explorer (and what he carries) is drawn through the dusk's own colour at dusk and at night, so he does not vanish. Every grade is
+// parity/bake-day-light.mjs's. Whole numbers only; writes palette numbers into the view picture; no LVGL call.
 import { VIEW_W, VIEW_H, BAYER4 } from '../data/walk.mjs';
 import { LEVEL_NIGHT, LEVEL_DUSK, LAMP_R, LAMP_BAND, PART_DAWN, PART_MORNING, PART_AFTERNOON } from '../data/day.mjs';
 
@@ -84,14 +82,14 @@ export function light_set(light, level, part) {
   light.ground = null; light.veil = tables.dark; light.dots = 1; light.prop = null; light.trunk = null; light.crown = null;
   light.pawn = null; light.art = null; light.lamp = 0;
   if (level === LEVEL_DUSK) {
-    light.ground = tables.dusk_lit; light.veil = light.veil_dusk; light.dots = 0;
+    light.ground = tables.dusk; light.veil = light.veil_dusk; light.dots = 0;
     // the painted props (the bush, the pods) are the page's prop pieces: at dusk the tile set's dark table
     // over each colour's nearest palette number
     light.prop = tables.dusk; light.trunk = tables.dusk; light.crown = tables.dusk;
     light.pawn = tables.lit_near; light.art = tables.dark;
   } else if (level === LEVEL_NIGHT) {
     light.ground = tables.night; light.veil = light.veil_night;
-    light.prop = tables.night; light.trunk = tables.dark2; light.crown = tables.dark2;
+    light.prop = tables.night; light.trunk = tables.crown; light.crown = tables.crown;
     light.pawn = tables.lit_near; light.art = tables.night; light.lamp = 1;
   } else {
     const graded = light_part_table(tables, part);
