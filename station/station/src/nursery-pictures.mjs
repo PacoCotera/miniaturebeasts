@@ -2,7 +2,7 @@
 // words come over them from the props (page.scale.texts). The art is the game's own, only placed: the capsule's 145 x 224 layers (interior, glass, shell, the lit bar clipped to the progress, the door), the sealed pod, the
 // cabinet strip's wooden board, the capsule room's backdrop, the faces of the parents. The marks (rings, pills, the plank of a row, the keys) are interface drawn by code. Pure: the same request gives the same bytes.
 //   nursery: { size, caps: [{ x, y, w, h, layers, state, progress, bar: [x0, x1], pod: { id, w, cx, foot } | null, ring, badge: [x, y, w, h, tone] }], head: { pill: [x, y, w, h, radius] }, rows: [{ x, y, w, h, radius, ring, isNew, tag: [x, y, w, h],
-//             wood: [x, y, w], pods: [{ id, x, w, foot }], faces: [{ id, x, y, d }] }], keys: { pad: [x, y, w, h] | null, ok: [x, y, w, h] }, back: ids }
+//             wood: [x, y, w], pods: [{ id, x, w, foot }], faces: [{ id, x, y, d }] }], keys: { blue: [x, y, w, h] | null, pad: [x, y, w, h] | null, ok: [x, y, w, h] | null }, back: ids }
 //   podpage: { size, back, shelfTop, pod: { id, w, cx, foot }, alike: [x, y, w, h, radius] | null, pill: [x, y, w, h, radius], faces: [{ id, x, y, d }], ring: [x, y, w, h, radius] | null, ok: [x, y, w, h], letgo: [x, y, w, h, radius, ring] | null }
 import { cropOf, Pane, pixels as masterPixels, paintPage, rrectSd, sprite, discClip, PAGE_ORANGE, PAGE_INK, PAGE_GOLD } from "./reading-pictures.mjs";
 import { assetEntry, asset as assetOf } from "../../ui/assets.mjs";
@@ -34,9 +34,14 @@ function face(out, f) { const px = pixels(f.id), cx = f.x + f.d / 2, cy = f.y + 
 function plank(out, x, y, w, rows = 12) { const px = pixels("cabinet-strip-672x228"), k = w / 672;
   if (px) sprite(out, px, 672, 228, x, y - Math.round(30 * k), w, { clip: (X, Y) => (Y >= y && Y < y + rows ? clamp01(Math.min(Y - y + 1, y + rows - Y)) : 0) });
   else paintPage(out, x, y, x + w, y + rows, () => [[0.52, 0.32, 0.2], 1]); }
+// the blue key's colours: the room key's own (keys.css .room.research: river to sea, a deep rim)
+const RIVER = [0x30 / 255, 0x84 / 255, 0xd8 / 255], SEA = [0x1e / 255, 0x51 / 255, 0x96 / 255], DEEP = [0x14 / 255, 0x26 / 255, 0x50 / 255];
 export function keys(out, K) {
-  if (K.pad) { const [x, y, w, h] = K.pad;
-    paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => { const sd = rrectSd(px, py, x, y, w, h, 9), a = clamp01(0.5 - sd); return a <= 0 ? null : sd > -1.5 ? [[1, 1, 1], 0.3 * a] : [[43 / 255, 49 / 255, 64 / 255], a]; });
+  if (K.blue) { const [x, y, w, h] = K.blue, rad = h * 0.26, mark = pixels(h >= 30 ? "shell-key-pods-24" : "shell-key-pods-16"), m = h >= 30 ? 24 : 16;   // the shipped key mark, as the key tray draws it
+    paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => { const sd = rrectSd(px, py, x, y, w, h, rad), a = clamp01(0.5 - sd); if (a <= 0) return null; const t = clamp01(((px - x) + (py - y)) / (w + h)); return sd > -1.5 ? [DEEP, a] : [RIVER.map((v, i) => v + (SEA[i] - v) * t), a]; });
+    if (mark) sprite(out, mark, m, m, Math.round(x + (w - m) / 2), Math.round(y + (h - m) / 2), m); }
+  if (K.pad) { const [x, y, w, h] = K.pad, rad = h * 0.27;
+    paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => { const sd = rrectSd(px, py, x, y, w, h, rad), a = clamp01(0.5 - sd); return a <= 0 ? null : sd > -1.5 ? [[1, 1, 1], 0.3 * a] : [[43 / 255, 49 / 255, 64 / 255], a]; });
     const cx = x + w / 2, cy = y + h / 2; paintPage(out, cx - 9, cy - 6, cx + 9, cy + 6, (px, py) => { const u = px - cx, v = Math.abs(py - cy); const l = u < -1 && u > -8 && v < ((u + 8) / 7) * 4.5, r = u > 1 && u < 8 && v < ((8 - u) / 7) * 4.5; return l || r ? [[244 / 255, 239 / 255, 226 / 255], 1] : null; }); }
   if (K.ok) { const [x, y, w, h] = K.ok, cx = x + w / 2, cy = y + h / 2, a = [cx - 6.5, cy + 0.5], b = [cx - 2, cy + 5], c = [cx + 7, cy - 5];
     paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => [PAGE_ORANGE, clamp01(w / 2 + 0.5 - Math.hypot(px - cx, py - cy))]);
