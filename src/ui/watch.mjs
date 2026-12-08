@@ -1,0 +1,233 @@
+// The watch screen: the watch view (picture 04) and, over it after a note, the field note card (picture 05). Both lie over the whole screen
+// while a named wild one plays a habit. The view says "Watching <name>", the range and what a note gives from here, the stay that is left
+// within 2 tiles, her picture's slot and the strip of the habit's four beats with the one she is on marked. The card says the note as the
+// Log does: its lines are the Log's own entry rows (ui/log.mjs row_text), with the range, "+1 Data" when the note paid it and her picture's
+// slot. The state is which of the two is up and whom it is about; the game is only read, its keys go through the field's own rules
+// (main-watch.mjs). The panels are painted into the view's picture, the words are LVGL labels. Only LVGL's own calls, from api.json.
+import { lv } from '../lvgl/lv.mjs';
+import { SCREEN_H, BAR_H, VIEW_W, VIEW_H, LINE_H } from '../data/walk.mjs';
+import { BEATS, GOT_COAT, GOT_FACE, NOTE_B_FIRST, NOTE_B_SIGHTING } from '../data/habit.mjs';
+import { WORD_NAME, WORD_NOTE_RANGE, WORD_NOTE_GAVE, WORD_CARD_JOIN } from '../data/habit-words.mjs';
+import { loika_name } from '../data/loika-names.mjs';
+import {
+  WATCH_PIC, WATCH_CHIP_Y, WATCH_CHIP_H, WATCH_CHIP_PAD, WATCH_CHIP_GAP, WATCH_STAY_Y, WATCH_STRIP, WATCH_STRIP_TEXT_Y, WATCH_CELL,
+  NOTE_CARD, NOTE_HEAD_Y, NOTE_CHIP_Y, NOTE_CHIP_H, NOTE_PIC, NOTE_RULE_Y, NOTE_TEXT_Y, NOTE_LINE_H, NOTE_LINES_MAX, NOTE_TEXT_X,
+  NOTE_TEXT_W, NOTE_LINES_PER_ROW,
+} from '../data/watch.mjs';
+import {
+  WORD_WATCH_TITLE, WORD_WATCH_TILES, WORD_WATCH_SHAPE, WORD_WATCH_STAY, WORD_WATCH_TELL, WORD_WATCH_BEAT, WORD_WATCH_NOTE,
+  WORD_WATCH_LEAVE, WORD_WATCH_MOVES, WORD_FIELD_TITLE, WORD_FIELD_DATA, WORD_FIELD_KEEP, WORD_FIELD_WATCH, WORD_FIELD_SAMPLE,
+} from '../data/watch-words.mjs';
+import { fill, panel, dashed, brackets } from '../render/cargo.mjs';
+import { rect } from '../render/blit.mjs';
+import { screen_hide_band, screen_hide_message, screen_root } from './screen.mjs';
+import { bar_make, type_label_make, TYPE_NORMAL, TYPE_BIG, COL_BONE, COL_MIST, COL_AMBER, COL_SOIL, COL_BARK } from './parts.mjs';
+import { topbar_make, topbar_put, topbar_title } from './topbar.mjs';
+import { line_make, line_show } from './line.mjs';
+import { type_clean, type_w, type_wrap } from './type.mjs';
+import { put, put_right } from './cargo.mjs';
+import { row_text } from './log.mjs';
+
+const INK = 1;
+const NIGHT = 2;
+const SLATE = 3;
+const STONE = 4;
+const PAPER = 9;
+const SAND = 10;
+const CLAY = 11;
+const ORANGE = 39;
+
+// The screen's state, by the index each part has: ST_OPEN the screen is up; ST_CARD the note card is up over the view; ST_ID, ST_CELL whom
+// it is about and the place she plays in. The card's own: ST_HAB the habit she did, ST_RANGE the range of the note, ST_DATA it paid a Data,
+// ST_SAMPLE what it says of the sample (data/watch.mjs SAMPLE_*), and the Log rows it wrote, ST_FROM to ST_TO (exclusive). Kept as a
+// static array, as the C port will.
+const ST_OPEN = 0;
+const ST_CARD = 1;
+const ST_ID = 2;
+const ST_CELL = 3;
+const ST_HAB = 4;
+const ST_RANGE = 5;
+const ST_DATA = 6;
+const ST_FROM = 7;
+const ST_TO = 8;
+const ST_SAMPLE = 9;
+const st = [0, 0, -1, -1, 0, 0, 0, 0, 0, 0];
+
+// The screen's objects by the index each has: the first ones stand off the screen until it is up (watch_hide), then the cell of each
+// beat and the line of the card's entry; the top bar's record and the keys' line row are last.
+const L_LINE = 0;
+const L_CHIP_RANGE = 1;
+const L_CHIP_GIVES = 2;
+const L_STAY = 3;
+const L_HABIT = 4;
+const L_BEAT = 5;
+const L_HEAD = 6;
+const L_NOTE_RANGE = 7;
+const L_NOTE_DATA = 8;
+const L_SAMPLE = 9;
+const L_CELL = 10;
+const L_NOTE_LINE = L_CELL + BEATS;
+const L_PARKED = L_NOTE_LINE + NOTE_LINES_MAX;
+const L_TOP = L_PARKED;
+const L_ROW = L_PARKED + 1;
+const labels = [];
+
+export function watch_build(hud) {
+  const root = screen_root();
+  labels[L_TOP] = topbar_make(root, hud);
+  labels[L_LINE] = bar_make(root, SCREEN_H, LINE_H);
+  labels[L_ROW] = line_make(labels[L_LINE]);
+  labels[L_CHIP_RANGE] = type_label_make(root, COL_BONE, TYPE_NORMAL);
+  labels[L_CHIP_GIVES] = type_label_make(root, COL_BONE, TYPE_NORMAL);
+  labels[L_STAY] = type_label_make(root, COL_AMBER, TYPE_NORMAL);
+  labels[L_HABIT] = type_label_make(root, COL_BONE, TYPE_NORMAL);
+  labels[L_BEAT] = type_label_make(root, COL_MIST, TYPE_NORMAL);
+  for (let i = 0; i < BEATS; i++) labels[L_CELL + i] = type_label_make(root, COL_MIST, TYPE_NORMAL);
+  labels[L_HEAD] = type_label_make(root, COL_SOIL, TYPE_BIG);
+  labels[L_NOTE_RANGE] = type_label_make(root, COL_BARK, TYPE_NORMAL);
+  labels[L_NOTE_DATA] = type_label_make(root, COL_BARK, TYPE_NORMAL);
+  labels[L_SAMPLE] = type_label_make(root, COL_BARK, TYPE_NORMAL);
+  for (let i = 0; i < NOTE_LINES_MAX; i++) labels[L_NOTE_LINE + i] = type_label_make(root, COL_SOIL, TYPE_NORMAL);
+  watch_hide();
+}
+
+export function watch_is_open() {
+  return st[ST_OPEN];
+}
+
+// Which of the two is up over the place: 0 the view, 1 the note card.
+export function watch_face() {
+  return st[ST_CARD];
+}
+
+export function watch_id() {
+  return st[ST_ID];
+}
+
+export function watch_cell() {
+  return st[ST_CELL];
+}
+
+export function watch_open(id, cell) {
+  st[ST_OPEN] = 1;
+  st[ST_CARD] = 0;
+  st[ST_ID] = id;
+  st[ST_CELL] = cell;
+}
+
+export function watch_close() {
+  st[ST_OPEN] = 0;
+  st[ST_CARD] = 0;
+}
+
+// The note card opens over the view on the Log rows from `from` to the end, the note's. who: the reading of her when she was noted;
+// parts: the note's line as the message kept it (0 when it is gone).
+// sample: what the card says of the sample (data/watch.mjs SAMPLE_*), read from the note's own record.
+export function watch_card_open(game, who, from, parts, sample) {
+  st[ST_CARD] = 1;
+  st[ST_HAB] = who.hab;
+  st[ST_RANGE] = who.range;
+  st[ST_DATA] = ((parts >> NOTE_B_FIRST) & 1) | ((parts >> NOTE_B_SIGHTING) & 1);
+  st[ST_SAMPLE] = sample;
+  st[ST_FROM] = from;
+  st[ST_TO] = game.book.count;
+}
+
+export function watch_card_close() {
+  st[ST_CARD] = 0;
+}
+
+// Every object of the screen below the screen's edge.
+export function watch_hide() {
+  for (let i = 0; i < L_PARKED; i++) lv.obj_set_pos(labels[i], 0, SCREEN_H);
+  topbar_put(labels[L_TOP], SCREEN_H);
+}
+
+// What a note from this range gives, in words: the one thing its range gives now, else the shape only.
+function gives_word(gives) {
+  if (gives === 0) return WORD_WATCH_SHAPE;
+  return WORD_NOTE_GAVE[gives === GOT_COAT ? 0 : gives === GOT_FACE ? 1 : 2];
+}
+
+// A chip: a slate box as wide as its word, the word on it. Returns where the next chip may start.
+function chip(view, label, text, left) {
+  const clean = type_clean(text);
+  const width = type_w(clean, 0) + 2 * WATCH_CHIP_PAD;
+  panel(view, rect(left, WATCH_CHIP_Y, width, WATCH_CHIP_H), SLATE, -1);
+  put(label, clean, left + WATCH_CHIP_PAD, WATCH_CHIP_Y + 5);
+  return left + width + WATCH_CHIP_GAP;
+}
+
+// The strip: a cell for each beat with the current one marked, the habit's name and "beat n of 4" (her tell before the first beat).
+function strip_show(view, read) {
+  panel(view, rect(WATCH_STRIP.x, WATCH_STRIP.y, WATCH_STRIP.w, WATCH_STRIP.h), SLATE, STONE);
+  for (let i = 0; i < BEATS; i++) {
+    const box = rect(WATCH_CELL.x + i * WATCH_CELL.step, WATCH_CELL.y, WATCH_CELL.w, WATCH_CELL.h);
+    panel(view, box, NIGHT, -1);
+    if (i === read.beat) brackets(view, rect(box.x - 4, box.y - 4, box.w + 8, box.h + 8), ORANGE);
+    lv.label_set_text(labels[L_CELL + i], String(i + 1));
+    lv.obj_set_pos(labels[L_CELL + i], box.x + ((box.w - 8) >> 1), box.y + ((box.h - 18) >> 1));
+  }
+  const said = read.beat < 0 ? WORD_WATCH_TELL : WORD_WATCH_BEAT[0] + (read.beat + 1) + WORD_WATCH_BEAT[1] + BEATS;
+  put(labels[L_HABIT], WORD_NAME[read.hab], WATCH_STRIP.x + 12, WATCH_STRIP_TEXT_Y);
+  put_right(labels[L_BEAT], said, WATCH_STRIP.x + WATCH_STRIP.w - 12, WATCH_STRIP_TEXT_Y);
+}
+
+// The view: the night's ground, her picture's slot, the chips, the strip, the keys' line. read: the reading of her (rules/watch.mjs).
+function view_show(view, game, read) {
+  fill(view, rect(0, BAR_H, VIEW_W, VIEW_H), NIGHT);
+  dashed(view, rect(WATCH_PIC.x, WATCH_PIC.y, WATCH_PIC.w, WATCH_PIC.h), STONE);
+  topbar_title(labels[L_TOP], WORD_WATCH_TITLE + loika_name(game.night.name_no, read.id), [], game.days + 1);
+  const tiles = read.tiles + WORD_WATCH_TILES[read.tiles === 1 ? 0 : 1];
+  const next = chip(view, labels[L_CHIP_RANGE], WORD_NOTE_RANGE[read.range] + WORD_CARD_JOIN + tiles, 12);
+  chip(view, labels[L_CHIP_GIVES], gives_word(read.gives), next);
+  if (read.stay >= 0) put(labels[L_STAY], WORD_WATCH_STAY + read.stay, 14, WATCH_STAY_Y);
+  strip_show(view, read);
+  line_show(labels[L_ROW], { ok: WORD_WATCH_NOTE, back: WORD_WATCH_LEAVE, forms: WORD_WATCH_MOVES.map(type_clean) });
+}
+
+// The entry's lines: each row the note wrote, wrapped as the Log wraps it, cut to what the card holds.
+function entry_lines(game) {
+  let lines = [];
+  for (let i = st[ST_FROM]; i < st[ST_TO]; i++) {
+    lines = lines.concat(type_wrap(type_clean(row_text(game, i)), NOTE_TEXT_W, NOTE_LINES_PER_ROW));
+  }
+  return lines.slice(0, NOTE_LINES_MAX);
+}
+
+// A chip of paper sand with its word on it.
+function note_chip(view, label, text, left) {
+  const clean = type_clean(text);
+  panel(view, rect(left, NOTE_CHIP_Y, type_w(clean, 0) + 2 * WATCH_CHIP_PAD, NOTE_CHIP_H), SAND, -1);
+  put(label, clean, left + WATCH_CHIP_PAD, NOTE_CHIP_Y + 4);
+}
+
+// The note card: the paper over the whole view, her name and what she did, the range, the Data, her picture's slot and the entry.
+function card_show(view, game) {
+  fill(view, rect(0, BAR_H, VIEW_W, VIEW_H), INK);
+  panel(view, rect(NOTE_CARD.x, NOTE_CARD.y, NOTE_CARD.w, NOTE_CARD.h), PAPER, CLAY);
+  dashed(view, rect(NOTE_PIC.x, NOTE_PIC.y, NOTE_PIC.w, NOTE_PIC.h), CLAY);
+  fill(view, rect(NOTE_TEXT_X, NOTE_RULE_Y, NOTE_TEXT_W, 1), SAND);
+  topbar_title(labels[L_TOP], WORD_FIELD_TITLE, [], game.days + 1);
+  put(labels[L_HEAD], loika_name(game.night.name_no, st[ST_ID]) + WORD_CARD_JOIN + WORD_NAME[st[ST_HAB]], NOTE_TEXT_X, NOTE_HEAD_Y);
+  note_chip(view, labels[L_NOTE_RANGE], WORD_NOTE_RANGE[st[ST_RANGE]], NOTE_TEXT_X);
+  if (st[ST_DATA] === 1) {
+    const data_width = type_w(type_clean(WORD_FIELD_DATA), 0) + 2 * WATCH_CHIP_PAD;
+    note_chip(view, labels[L_NOTE_DATA], WORD_FIELD_DATA, NOTE_CARD.x + NOTE_CARD.w - 16 - data_width);
+  }
+  const lines = entry_lines(game);
+  for (let i = 0; i < lines.length; i++) put(labels[L_NOTE_LINE + i], lines[i], NOTE_TEXT_X, NOTE_TEXT_Y + i * NOTE_LINE_H);
+  put(labels[L_SAMPLE], WORD_FIELD_SAMPLE[st[ST_SAMPLE]], NOTE_TEXT_X, NOTE_TEXT_Y + lines.length * NOTE_LINE_H);
+  line_show(labels[L_ROW], { ok: WORD_FIELD_KEEP, back: WORD_FIELD_WATCH, forms: [] });
+}
+
+// Shows the face that is up: every object stands off the screen first, then the face's own are put where they go. read: the reading of
+// her (not used by the card).
+export function watch_show(view, game, read) {
+  watch_hide();
+  screen_hide_band();
+  screen_hide_message();
+  topbar_put(labels[L_TOP], 0);
+  lv.obj_set_pos(labels[L_LINE], 0, BAR_H + VIEW_H);
+  if (st[ST_CARD] === 1) card_show(view, game); else view_show(view, game, read);
+}

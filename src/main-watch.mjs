@@ -1,0 +1,63 @@
+// The watch screen's presses, kept out of main-keys.mjs. ✓ on a named wild one at her habit opens the view; inside it ✓ is the field's own
+// note (one press of the check button, so the one note per range per play, the Data, the light and the heard step are the field's), ▲ ▼ are
+// one step nearer or farther at a creep (the field's own step, so her ease and the stay apply), ← leaves. A note opens the field note card.
+// The screen shuts by itself when her play ends, she is gone or he is in another place.
+import { ACT_UP, ACT_DOWN, ACT_CONFIRM, ACT_BACK, MSG_HAB_NOTE } from './data/codes.mjs';
+import { PHASE_PLACE } from './data/expedition.mjs';
+import { GAIT_CREEP } from './data/ease.mjs';
+import { game_here, game_set_gait, game_msg_clear } from './state/game.mjs';
+import { expedition_press } from './rules/expedition.mjs';
+import { dock_refuses } from './rules/dock.mjs';
+import { watch_who, watch_slot, watch_step, watch_read, watch_sample, WATCH_NONE } from './rules/watch.mjs';
+import {
+  watch_open, watch_close, watch_id, watch_cell, watch_face, watch_card_open, watch_card_close,
+} from './ui/watch.mjs';
+
+// ✓ on the field opens the watch view when the check button is about a named wild one at her habit (nothing is spent); every other press
+// goes to the expedition as before.
+export function watch_or_press(game, held, action) {
+  const i = action === ACT_CONFIRM && game.phase === PHASE_PLACE && !dock_refuses(game, action)
+    ? watch_who(game, held.lv[game.slot], held) : WATCH_NONE;
+  if (i === WATCH_NONE) expedition_press(game, held, action);
+  else watch_open(game_here(game).cr_id[i], game.cell);
+}
+
+// The screen shuts when she no longer plays in sight, or he is in another place.
+function watch_settle(game) {
+  if (game.cell !== watch_cell() || watch_slot(game, watch_id()) === WATCH_NONE) watch_close();
+}
+
+// ✓ Note: the field's own press. A note that wrote Log rows opens the card, and the message box does not say it again.
+function watch_note(game, held, slot) {
+  const who = watch_read(game, held.lv[game.slot], slot);
+  const rows = game.book.count;
+  expedition_press(game, held, ACT_CONFIRM);
+  if (game.book.count === rows) return;
+  const parts = game.msg_kind === MSG_HAB_NOTE ? game.msg_b : 0;
+  if (game.msg_kind === MSG_HAB_NOTE) game_msg_clear(game);
+  watch_card_open(game, who, rows, parts, watch_sample(who.hab, who.range, parts));
+}
+
+// The note card: ✓ Keep goes back to the field, ← back to the watch view while she still plays.
+function card_press(game, action) {
+  if (action === ACT_CONFIRM) watch_close();
+  else if (action === ACT_BACK) watch_card_close();
+  watch_settle(game);
+}
+
+// The watch view: ✓ notes, ▲ ▼ step, ← leaves.
+function view_press(game, held, action) {
+  const slot = watch_slot(game, watch_id());
+  if (action === ACT_BACK || slot === WATCH_NONE) watch_close();
+  else if (action === ACT_CONFIRM) watch_note(game, held, slot);
+  else if (action === ACT_UP || action === ACT_DOWN) {
+    game_set_gait(game, GAIT_CREEP);
+    expedition_press(game, held, watch_step(game, slot, action === ACT_UP));
+  }
+  watch_settle(game);
+}
+
+// A press with the watch screen up (SCREEN_WATCH): the card's or the view's.
+export function watch_press(game, held, action) {
+  if (watch_face() === 1) card_press(game, action); else view_press(game, held, action);
+}

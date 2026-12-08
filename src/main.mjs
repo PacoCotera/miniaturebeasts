@@ -46,7 +46,6 @@ import { end_build, end_tally_running } from './ui/end.mjs';
 import { log_build } from './ui/log.mjs';
 import { map_ask, map_line_show, map_card_show, map_finding } from './ui/map.mjs';
 import { map_hold } from './ui/map-layers.mjs';
-import { riding_build } from './ui/riding.mjs';
 import { screen_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip } from './ui/screen.mjs';
 import {
   platform_load, platform_view, platform_view_palette, platform_screen, platform_keys, platform_frames, platform_now,
@@ -76,8 +75,9 @@ import { wipe_build, wipe_before, wipe_after, wipe_paint } from './main-wipe.mjs
 import { wipe_frame } from './ui/wipe.mjs';
 import {
   screen_up, screen_hold, HOLD_NONE, HOLD_PEEK, HOLD_MAP, SCREEN_FIELD, SCREEN_FACES, SCREEN_MAP, SCREEN_MENU, SCREEN_LOG, SCREEN_RIDING,
+  SCREEN_WATCH,
 } from './main-screen.mjs';
-import { sheets_show } from './main-sheets.mjs';
+import { sheets_show, sheets_build } from './main-sheets.mjs';
 
 const STORE_KEY = 'mbrw-companion-save-1';   // the rewrite's own keys: the game on the same site keeps its saves under others
 const NOTE_KEY = 'mbrw-companion-leftout-1';
@@ -228,7 +228,7 @@ function press_run(action) {
   fx_press(play.game, play.game.slot >= 0 ? play.held.lv[play.game.slot] : null, platform_now(), 1 - platform_reduced_motion());
   const up = screen_up();
   // the clock crossed into dusk or night, or the night passed: its card
-  if (up === SCREEN_FIELD || up === SCREEN_MAP || up === SCREEN_FACES) card_note(play.game, spent, days);
+  if (up === SCREEN_FIELD || up === SCREEN_MAP || up === SCREEN_FACES || up === SCREEN_WATCH) card_note(play.game, spent, days);
   game_changed();
 }
 
@@ -429,7 +429,7 @@ async function game_start() {
   end_build(hud);
   tabs_build();
   log_build(hud, faces);
-  riding_build(hud, faces);
+  sheets_build(hud, faces);
   faces_build(lvgl, loaded, scene, hud, faces.two);   // the Probe and her page (the part-of-day pictures of the margin for where she keeps)
   card_live = platform_image_live(lvgl, CARD_W, CARD_H);
   card_build(card_live.dsc);

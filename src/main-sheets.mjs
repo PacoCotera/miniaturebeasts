@@ -7,18 +7,23 @@ import { end_can_send } from './state/hold.mjs';
 import { platform_now } from './platform/browser.mjs';
 import { cargo_hide, cargo_show, cargo_is_open, cargo_is_end } from './ui/cargo.mjs';
 import { log_show, log_is_open } from './ui/log.mjs';
-import { riding_show, riding_is_open } from './ui/riding.mjs';
+import { riding_show, riding_is_open, riding_build } from './ui/riding.mjs';
+import { watch_show, watch_hide, watch_build, watch_id } from './ui/watch.mjs';
+import { watch_slot, watch_read, WATCH_NONE } from './rules/watch.mjs';
+import { screen_up, SCREEN_WATCH } from './main-screen.mjs';
 import { menu_is_open, menu_show, menu_hide, menu_ok } from './ui/menu.mjs';
 import { end_case_show, end_case_hide, sealed_show, sealed_menu_show, sealed_hide } from './ui/end.mjs';
 
 // view: the view's palette numbers; scene: the pictures; loaded: the realm and the art files; status: the status record.
 export function sheets_show(view, game, scene, loaded, status) {
-  if (log_is_open() === 1 || riding_is_open() === 1) {
+  const watching = screen_up() === SCREEN_WATCH;
+  if (!watching) watch_hide();
+  if (log_is_open() === 1 || riding_is_open() === 1 || watching) {
     sealed_hide();
     cargo_hide();
     end_case_hide();
     menu_hide();
-    if (log_is_open() === 1) log_show(view, game); else riding_show(view, game);
+    sheet_show(view, game, scene);
     return 1;
   }
   if (game.phase === PHASE_SEALED && cargo_is_open() === 0) {   // the expedition has ended: its report, the crates of the Bay
@@ -33,6 +38,22 @@ export function sheets_show(view, game, scene, loaded, status) {
   }
   case_show(view, game, scene, loaded, status);
   return 1;
+}
+
+// The Log, Riding or the watch screen, whichever is up. The watch view's level is the place's in the scene, which the field drew last
+// (the screen shuts when she or the place is gone, main-watch.mjs).
+function sheet_show(view, game, scene) {
+  if (screen_up() === SCREEN_WATCH) {
+    const slot = watch_slot(game, watch_id());
+    watch_show(view, game, slot === WATCH_NONE ? null : watch_read(game, scene.lv, slot));
+  } else if (log_is_open() === 1) log_show(view, game);
+  else riding_show(view, game);
+}
+
+// Builds the objects of the Riding page and the watch screen, which stand off the screen until they are up.
+export function sheets_build(hud, faces) {
+  riding_build(hud, faces);
+  watch_build(hud);
 }
 
 // The ended expedition's report, with the menu over it where the menu is open.

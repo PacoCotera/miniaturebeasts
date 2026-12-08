@@ -46,6 +46,11 @@ export function note_sleeper(range, part, stirred) {
   return range === RANGE_NEAR && stirred === 0 ? gives | NOTE_KEEPSAKE : gives;
 }
 
+// What a note of this range would give her now, by the day's air and hour (the watch view's chip says it before the note is made).
+export function note_gives_now(game, lv, range) {
+  return note_gives(range, air_clear(game, lv), day_part(game.spent) < PART_DUSK ? 1 : 0);
+}
+
 // The note being made: what she does (HAB_NONE is the plain sight), whether she is a sleeper at her bed, the range, and what the steps
 // below found out. A fixed record, as the other rules keep theirs.
 const making = { id: 0, hab: 0, asleep: 0, range: 0, stirred: 0, gives: 0, keep: 0, first: 0, sighting: 0, item: 0, no_room: 0 };
