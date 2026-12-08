@@ -18,9 +18,10 @@
     "pick": {"type": "boolean"},
     "room": {
      "type": "object",
-     "required": ["picture", "places", "her", "land"],
+     "required": ["id", "picture", "places", "her", "land"],
      "additionalProperties": false,
      "properties": {
+      "id": {"type": "string"},
       "picture": {"type": "string"},
       "land": {"type": "boolean"},
       "places": {"type": "array", "items": {"type": "object", "required": ["id", "slot", "picture"], "additionalProperties": false, "properties": {"id": {"type": "string"}, "slot": {"type": "integer", "minimum": 0, "maximum": 7}, "picture": {"type": "string"}}}},

@@ -41,6 +41,36 @@
     304
    ]
   },
+  "vivariumSpot58": {
+   "factor": [
+    58,
+    304
+   ]
+  },
+  "vivariumSpot60": {
+   "factor": [
+    60,
+    304
+   ]
+  },
+  "vivariumSpot69": {
+   "factor": [
+    69,
+    304
+   ]
+  },
+  "vivariumSpot77": {
+   "factor": [
+    77,
+    304
+   ]
+  },
+  "vivariumSpot86": {
+   "factor": [
+    86,
+    304
+   ]
+  },
   "vivariumWall64": {
    "factor": [
     64,

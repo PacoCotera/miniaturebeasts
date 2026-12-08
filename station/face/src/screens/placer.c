@@ -26,9 +26,23 @@ static void card_rect(int i, int n, int r[4]) {
 }
 /* the place k of the room's row of eight */
 static void place_rect(int slot, int r[4]) { v_srect(P, "regions.room.places.first", r); r[0] += slot * v_sk(P, "regions.room.places.pitch", 0); }
+/* the box of place `slot` holding `picture`: in a room with spots (placer.json regions.room.spots) the picture's own size, its feet at the
+   spot of the room's painting and placed in the window as the painting is; else the place of the row */
+static void place_box(int slot, const char *picture, int r[4]) {
+  char base[96]; snprintf(base, sizeof base, "regions.room.spots.%s", v_pstr("overlay.regions.room.id"));
+  if (slot < 0 || slot >= spec_len(P, base)) { place_rect(slot, r); return; }
+  int sz[2] = { 0, 0 }, room[4], from[2] = { v_sk(P, "regions.room.window.from", 0), v_sk(P, "regions.room.window.from", 1) };
+  v_asset_size(picture, sz);
+  if (sz[0] <= 0 || sz[1] <= 0) { sz[0] = v_sk(P, "regions.room.places.first", 2); sz[1] = v_sk(P, "regions.room.places.first", 3); }
+  v_srect(P, "regions.room.rect", room);
+  int fx = v_sk(P, v_fmt("%s.%d.foot", base, slot), 0), fy = v_sk(P, v_fmt("%s.%d.foot", base, slot), 1);
+  r[0] = room[0] + 1 + fx - from[0] - sz[0] / 2; r[1] = room[1] + 1 + fy - from[1] - sz[1]; r[2] = sz[0]; r[3] = sz[1];
+}
 static int place_of(const char *id, int r[4]) {   /* the box of the resident `id`: 0 when it stands in none */
   for (int q = 0, n = v_plen("overlay.regions.room.places"); q < n; q++)
-    if (!strcmp(v_pstr(v_fmt("overlay.regions.room.places.%d.id", q)), id)) { place_rect(v_pint(v_fmt("overlay.regions.room.places.%d.slot", q), 0), r); return 1; }
+    if (!strcmp(v_pstr(v_fmt("overlay.regions.room.places.%d.id", q)), id)) {
+      char pic[96]; snprintf(pic, sizeof pic, "%s", v_pstr(v_fmt("overlay.regions.room.places.%d.picture", q)));
+      place_box(v_pint(v_fmt("overlay.regions.room.places.%d.slot", q), 0), pic, r); return 1; }
   return 0;
 }
 /* a named slot for art not yet placed: the four corners of its box as brackets */
@@ -63,7 +77,8 @@ static void build_room(void) {
   const char *pic = v_pstr("overlay.regions.room.picture"); char pc[96]; snprintf(pc, sizeof pc, "%s", pic);
   if (has(pc)) { v_name("room.picture"); v_sprite_window("room.picture", pc, v_sk(P, "regions.room.window.from", 0), v_sk(P, "regions.room.window.from", 1), r[0] + 1, r[1] + 1, r[2] - 2, r[3] - 2); }
   for (int q = 0, n = v_plen("overlay.regions.room.places"); q < n; q++) {
-    int b[4]; place_rect(v_pint(v_fmt("overlay.regions.room.places.%d.slot", q), 0), b); const char *p = v_pstr(v_fmt("overlay.regions.room.places.%d.picture", q)); char pb[96]; snprintf(pb, sizeof pb, "%s", p);
+    int b[4]; const char *p = v_pstr(v_fmt("overlay.regions.room.places.%d.picture", q)); char pb[96]; snprintf(pb, sizeof pb, "%s", p);
+    place_box(v_pint(v_fmt("overlay.regions.room.places.%d.slot", q), 0), pb, b);
     if (has(pb)) stand(v_fmt("place.%d", q), pb, b);
   }
   if (v_plen("overlay.regions.room.her") < 0) return;
@@ -71,7 +86,7 @@ static void build_room(void) {
   if (v_pbool("overlay.regions.room.land", 0)) { int l[4]; v_srect(P, "regions.room.land.rect", l); slot_box("land.slot", l);
     char s[64]; spec_str(P, "strings.landSlot", s, sizeof s); v_region("land.label", LAYER_TYPE); v_say("land.label", s, l[0] + l[2] / 2, l[1] + v_si(P, "regions.room.land.labelTop", 4), V_ANCHOR_LINE, v_sstr(P, "regions.room.land.role"), "pane", V_ALIGN_CENTRE);
     box[0] = l[0] + (l[2] - v_sk(P, "regions.room.places.first", 2)) / 2; box[1] = l[1] + l[3] - v_sk(P, "regions.room.places.first", 3) - 8; box[2] = v_sk(P, "regions.room.places.first", 2); box[3] = v_sk(P, "regions.room.places.first", 3); }
-  else place_rect(v_pint("overlay.regions.room.her.slot", 0), box);
+  else place_box(v_pint("overlay.regions.room.her.slot", 0), hb, box);
   if (has(hb)) stand("her", hb, box);
   her_words(box);
 }
