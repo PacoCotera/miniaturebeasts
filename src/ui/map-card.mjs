@@ -1,6 +1,6 @@
 // The card under the menu's map (docs/map.md): what he knows of the place under the cursor, in the editor's words (data/map-words.mjs), one
-// line each, in this order: the place, its slow beat and bolt, the way to it when it is the target, a landmark, who was seen, a pod, fruit, the Loikas that keep
-// there, the kinds seen, tracks, the gates, the trail. It asks only what the marks ask (state/map-known.mjs), so a card and a mark cannot
+// line each, in this order: the place, its slow beat and bolt, the way to it when it is the target, a landmark, who was seen, a pod, fruit,
+// the Loikas that keep there, the kinds seen, tracks, the gates, the trail. It asks only what the marks ask (state/map-known.mjs), so a card and a mark cannot
 // disagree. Pure: the game and the page's files in, an array of lines out; the box that says them is ui/screen.mjs's.
 // Not said, for want of what the game keeps: a creature seen by kind (a sighting is kept for a Loika by her id only), so no "{Kind} · seen"
 // and no "Creature · seen" line.
