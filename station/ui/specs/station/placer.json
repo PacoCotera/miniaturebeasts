@@ -95,7 +95,7 @@
   "settlingNo": "The {room} room is settling in: it takes no one yet",
   "gone": "{name} is not waiting any more",
   "placed": "{name} lives in the {room} room",
-  "sent": "{name} went to the land",
+  "sent": "{name} is tucked away. Look in Mibis, under Tucked away.",
   "madeRoom": "{victim} went to the land, {name} lives in the {room} room"
  }
 }
