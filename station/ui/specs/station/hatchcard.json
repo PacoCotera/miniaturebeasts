@@ -28,7 +28,7 @@
   "rows": {
    "first": 176, "pitch": 92, "max": 2,
    "name": {"x": 536, "dy": 38, "role": "label"},
-   "bar": {"x": 616, "w": 320, "h": 14, "dy": 42, "radius": 7, "steps": {"h": 5, "colour": "fog"},
+   "bar": {"x": 592, "w": 284, "h": 14, "dy": 42, "radius": 7, "steps": {"h": 5, "colour": "fog"},
     "track": {
      "dim": 0.6, "ground": "panel",
      "note": "the track runs the trait's own two colours (coat-colours.mjs) from one end to the other, dimmed toward `ground`; a kind with no such colours has the flat colours.track"
@@ -39,7 +39,7 @@
     "note": "the parent's name beside the face, up above the bar: the left face's to its left, the right face's to its right"},
    "her": {"d": 28, "ring": 3},
    "ends": {"dy": 68, "role": "small.quiet"},
-   "side": {"x": 946, "dy": 39, "role": "new"}
+   "side": {"x": 886, "dy": 39, "role": "new"}
   },
   "markings": {"rect": [536, 388, 464, 20], "role": "body"},
   "foot": {"rect": [536, 416, 464, 20], "role": "quiet"}
