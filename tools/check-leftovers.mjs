@@ -3,8 +3,8 @@
 //   1 re-export-only file: a file whose every statement is a re-export. Hard 0.
 //   2 re-export line: `export ... from`, `export * from`, or `export { name }` of a name the file imported (one per name). Per layer,
 //     down only.
-//   3 function nothing calls: a top-level function with no reference from non-test src, tools/, parity/ or station/station/src. A reference from a test does not
-//     count, nor one inside the function's own body. Per layer, down only.
+//   3 function nothing calls: a top-level function with no reference from non-test src, tools/, parity/ or station/station/src.
+//     A reference from a test does not count, nor one inside the function's own body. Per layer, down only.
 //   4 file only tests import: a non-test src file that has importers and every one is a test. Per layer, down only. `import()` of a
 //     literal path is an import.
 //   5 dev path or node import: a `node:` import (hard 0) or the text `/home/`, `/tmp/` or `.scratch/` in a non-test src file, comments
@@ -35,7 +35,8 @@ export function layer_of(path) {
   return rel.includes('/') ? rel.split('/')[0] : 'main';
 }
 
-// The text of every .mjs of src/, tools/, parity/ and the Station's own source (station/station/src, which calls into src/) as a Map of repo-relative path to text (the generated and vendored folders left out).
+// The text of every .mjs of src/, tools/, parity/ and the Station's source (station/station/src, which calls into src/)
+// as a Map of repo-relative path to text (the generated and vendored folders left out).
 export function read_tree(root) {
   const left_out = (path) => path.includes('/lvgl/dist/') || path.includes('/lvgl/gen/') || path.startsWith('tools/station-face/');
   const texts = new Map();
