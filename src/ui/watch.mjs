@@ -165,22 +165,23 @@ function chip(view, label, text, left) {
 }
 
 // A pose's mask drawn as one flat colour in the middle of a cell, its feet on the same row in every cell.
-function mask_show(view, mask, box) {
+function mask_show(view, mask, box, colour) {
   const left = box.x + ((box.w - WATCH_MASK) >> 1);
   const top = box.y + ((box.h - WATCH_MASK) >> 1);
   for (let y = 0; y < WATCH_MASK; y++) {
-    for (let x = 0; x < WATCH_MASK; x++) if (mask[y * WATCH_MASK + x] === 1) fill(view, rect(left + x, top + y, 1, 1), BONE);
+    for (let x = 0; x < WATCH_MASK; x++) if (mask[y * WATCH_MASK + x] === 1) fill(view, rect(left + x, top + y, 1, 1), colour);
   }
 }
 
-// The strip: a cell for each beat with the current one marked, the habit's name and "beat n of 4" (her tell before the first beat).
+// The strip: a cell for each beat, only the current one bone and cornered, the others dim (all dim in her tell), the habit's name
+// and "beat n of 4".
 function strip_show(view, read) {
   panel(view, rect(WATCH_STRIP.x, WATCH_STRIP.y, WATCH_STRIP.w, WATCH_STRIP.h), SLATE, STONE);
   for (let i = 0; i < BEATS; i++) {
     const box = rect(WATCH_CELL.x + i * WATCH_CELL.step, WATCH_CELL.y, WATCH_CELL.w, WATCH_CELL.h);
     panel(view, box, NIGHT, -1);
     if (i === read.beat) brackets(view, rect(box.x - 4, box.y - 4, box.w + 8, box.h + 8), ORANGE);
-    mask_show(view, pose_masks[WATCH_POSES[read.hab][i + 1]], box);
+    mask_show(view, pose_masks[WATCH_POSES[read.hab][i + 1]], box, i === read.beat ? BONE : SLATE);
   }
   const said = read.beat < 0 ? WORD_WATCH_TELL : WORD_WATCH_BEAT[0] + (read.beat + 1) + WORD_WATCH_BEAT[1] + BEATS;
   put(labels[L_HABIT], WORD_NAME[read.hab], WATCH_STRIP.x + 12, WATCH_STRIP_TEXT_Y);
