@@ -71,7 +71,7 @@ test("✓ on a full room opens the pick; ← is the rail; ✓ on a resident send
   press(h, h.ui.hab.placer.ring, "back"); assert.deepEqual([h.ui.hab.placer.pick, h.ui.hab.placer.ring], [false, "room.0"]);
   press(h, "room.0"); const victim = S.inRoom(st, 0)[2], victimSlot = victim.slot, price = S.tuckPrice(st, settings, victim); press(h, "res." + victim.id);
   assert.equal(h.ui.hab.placer, null); assert.equal(S.inCapsule(st, young), false); assert.deepEqual([young.room, young.slot], [0, victimSlot], "she takes the place that was freed"); assert.ok(S.inStore(victim), "the resident is on the land");
-  assert.equal(st.e, e0 - price); assert.match(h.said.at(-1), /went to the land/);
+  assert.equal(st.e, e0 - price); assert.match(h.said.at(-1), /is tucked away/);
 });
 
 test("✓ on the land sends her there at once, her capsule free; a refusal says why and spends nothing", () => {

@@ -109,6 +109,6 @@
   "gone": "{name} is not waiting any more",
   "placed": "{name} lives in the {room} room",
   "sent": "{name} is tucked away. Look in Mibis, under Tucked away.",
-  "madeRoom": "{victim} went to the land, {name} lives in the {room} room"
+  "madeRoom": "{name} lives in the {room} room. {victim} is tucked away. Look in Mibis, under Tucked away."
  }
 }
