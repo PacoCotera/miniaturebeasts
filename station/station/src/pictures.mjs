@@ -14,7 +14,7 @@ import { drawnLooks } from "./looks.mjs";
 import { portraitSource, portraitOpening } from "./portrait-source.mjs";
 import { podFromLayers, layersPlaced, podStatus, rackPodFromLayers, rackLayersPlaced, rackBase, rackCrownIds, rackPatternId, leastFinal } from "./podmasters.mjs";
 import { SPECS } from "./game.mjs";
-import { emblemArt, dewArt, ICON, founderArt, traitPic } from "./art.mjs";
+import { emblemArt, dewArt, ICON, founderArt } from "./art.mjs";
 import { stampGenome, stampSizing, traitState } from "./genome.mjs";
 import { dimPicture, labelPlate } from "./stamplook.mjs";
 import { stampGeometry, rasterize } from "../../genome-stamp/src/stamp.mjs";
@@ -118,7 +118,7 @@ export function registerPictures(reqs, env) {
       case "pod": if (!r.species && r.state === "sealed" && podClass(r.size) && masterAt(`pod-${layerClass(podClass(r.size))}-unknown`, r.size[0], r.size[1])) { putOrMaster(r.id, `pod-${layerClass(podClass(r.size))}-unknown`, r.size[0], r.size[1]); break; } { const composed = podComposed(r.size); put(r.id, r.size[0], r.size[1], "the pod renderer's masters", () => podPicture(r.species, r.state, r.size, env), composed ? { status: podStatus(layerClass(podClass(r.size))) } : {}); break; }
       case "rackpod": {   // the Home rack pod: the signed 24×32 layers recoloured by the species' pair (home.json regions.rackPod.layers); an empty picture until the base layers are placed
         const P = SPECS.home.regions.rackPod; if (!r.size || r.size[0] !== P.size[0] || r.size[1] !== P.size[1]) throw new Error(`rackpod ${r.id}: size ${r.size} is not the spec's ${P.size}`); const L = P.layers, patterns = SPECS.pods.podLayers.patterns, frame = r.species ? env.frameOf(r.species) : null, placed = rackLayersPlaced(L), pid = rackPatternId(frame, L, patterns);
-        put(r.id, P.size[0], P.size[1], "the rack pod's layers (the home hand masters)", () => (placed ? rackPodFromLayers(frame, L, SPECS.cross.colours.pigmentChips, patterns, P.size) : new PB(P.size[0], P.size[1])), placed ? { status: leastFinal([...rackBase(L), ...rackCrownIds(frame, L), ...(pid ? [pid] : [])]) } : {}); break;
+        put(r.id, P.size[0], P.size[1], "the rack pod's layers (the home hand masters)", () => (placed ? rackPodFromLayers(frame, L, SPECS.pods.podLayers.pigmentChips, patterns, P.size) : new PB(P.size[0], P.size[1])), placed ? { status: leastFinal([...rackBase(L), ...rackCrownIds(frame, L), ...(pid ? [pid] : [])]) } : {}); break;
       }
       case "podpart": {   // a piece of a pod from its signed layers at their own size (the opened pod's bowl and cap, pod-opened-*), recoloured by the species' pair, never scaled (T-20261016-222)
         const frame = r.species ? env.frameOf(r.species) : null, pair = frame ? frame.pod.colourPair.map((c) => c.hex) : UNKNOWN_PAIR();
@@ -180,10 +180,6 @@ export function registerPictures(reqs, env) {
           const day = r.id.replace(/:(dawn|dusk|night|@L\d\d|@\d{4})$/, ""); if (!hasAsset(day)) { const [w, h] = r.size; registerAsset({ id: day, w, h, status: "derived", until: null, build: () => factorPicture(assetOf(r.master), r.factor, r.size, day) }); }
           if (r.id !== day && !hasAsset(r.id)) registerAsset({ id: r.id, w: r.size[0], h: r.size[1], status: "derived", until: null, build: () => grade(assetOf(day), r.light ?? "day") });
           break; } const [w, h] = r.size, young = r.stage === "juvenile", mm = coatMaster(`mibi-${young ? "juvenile" : "adult"}-${r.species}-${w}x${h}`, r.species, r.coat); putOrMaster(r.id, mm, w, h, young ? "the juvenile stand-in at this size (art director), then the painted mibi" : "the adult's signed stand at this size (the adult plan); an adult without one is asked as its species' juvenile stand (stands.mjs, station-layouts.md Composed states rule 5)", () => { const f = paintedFallback(r.species, r.stage, w, h, r.light ?? "day"); return { w, h, rgba: f.rgba }; }, { status: "derived" }, gradedOf(mm, r.light ?? "day")); break; }   // the adult hook: an adult or elder takes mibi-adult-SXX-WxH when placed; else the view has asked for mibi-juvenile-SXX at the place's size (stands.mjs); else the kind's nearest larger signed stand, reduced (never the rig)
-      case "crosspic": {   // the Cross screen's trait picture of a pairing (cross.json masters "rendered"): the first parent's genome with the pairing's copies at the locus (the sleeping loci as the pair carries them), the trait's close-up rendered at its size, never scaled
-        const [w, h] = r.size; put(r.id, w, h, r.until, () => { const ga = env.mibiGenome(r.a), gb = env.mibiGenome(r.b), g = structuredClone(ga); g.loci[r.locus] = [...r.copies]; for (const id of r.sleeping || []) g.loci[id] = [ga.loci[id][0], gb.loci[id][1]]; return swatchPic(r, g, w, h, env) ?? traitPic(env.frameOf(r.species), g, r.trait, w, h); });
-        break;
-      }
       case "mibiv": {   // a mibi in a state the collection marks on the figure (dark, cold, outline: layered-stand.mjs variantPixels), made from its picture's pixels once
         registerPictures([r.base], env); if (hasAsset(r.id)) break; const b = assetOf(r.base.id); if (!b) break; const st = assetEntry(r.base.id)?.status === "placeholder" ? "placeholder" : "derived";
         registerAsset({ id: r.id, w: b.w, h: b.h, status: st, until: st === "placeholder" ? LAYER_UNTIL : null, build: () => { let px = null; return { w: b.w, h: b.h, rgba: () => px ?? (px = variantPixels(assetOf(r.base.id).rgba(), b.w, b.h, r.variant, (n) => RGB[C[n]])) }; } });

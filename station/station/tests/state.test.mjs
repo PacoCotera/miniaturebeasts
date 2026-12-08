@@ -11,6 +11,7 @@ import { LOCI } from "../../species/framework/catalogue.mjs";
 import { isDoing } from "../../species/framework/guards.mjs";
 import { setFrames, frameOf, frameIds, podGenome, traitState, stampGenome, stampFrameOf, genomeSha, nameCode, sha256, speciesIndex } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
+import { forecast as crossForecast } from "../../species/framework/cross.mjs";
 S.useNameList("en-short-1");   // these tests show the archived English names (T-20261027-322): they pin that list; names.test.mjs proves the current one
 import { stampGeometry, rasterize } from "../../genome-stamp/src/stamp.mjs";
 import { decode } from "../../genome-stamp/src/decode.mjs";
@@ -21,6 +22,8 @@ const framesDir = path.resolve(here, "../../species/frames");
 setFrames(readdirSync(framesDir).filter((f) => f.startsWith("species-")).map((f) => JSON.parse(readFileSync(path.join(framesDir, f), "utf8"))).filter((f) => !f.species.draft));
 const fixture = () => JSON.parse(readFileSync(path.join(here, "fixtures/save-v8-schema1.json"), "utf8"));
 const settings = { ...S.DEFAULT_SETTINGS, economy: "decided" };
+// The pair as the game makes it: Pair them puts the pod on the shelf, Grow it takes it into the capsule (the bud).
+const crossBud = (st, a, b, s, now, rng) => { const p = S.pairPod(st, null, a, b, s, now, rng); assert.equal(p.ok, true, p.msg); const g = S.growPod(st, p.pod, s, now); assert.equal(g.ok, true, g.why); return g.bud; };
 const crate = (n, pods, extra = {}) => ({ id: "x" + n, n, turn: n, at: 0, e: 3, d: 3, s: 4, pods, met: [], explored: 5, of: 20, lines: [], ...extra });
 const loikaPod = (i, gs) => ({ id: "p" + i, sp: 0, g: "meadow", how: "calm", gs, k: null });
 function world(crates) {
@@ -289,15 +292,15 @@ test("Cross while away: a mibi out with the Companion cannot be crossed, as the 
   const { st } = readPod([crate(1, [loikaPod(1, 21)])]);
   const [a, b, c] = S.seedAdults(st, "S01", 31, 3, settings).mibis, sv = { carried: [b.id] };
   st.dock = { docked: false, at: 1 };
-  assert.equal(S.crossBlock(st, sv, a, b, settings), "away", "the partner is out with the Companion");
-  assert.equal(S.crossBlock(st, sv, b, a, settings), "away", "the shown mibi is out");
-  assert.equal(S.crossBlock(st, sv, a, c, settings), "", "two at home cross while the Companion is away");
+  assert.equal(S.pairBlock(st, sv, a, b, settings), "away", "the partner is out with the Companion");
+  assert.equal(S.pairBlock(st, sv, b, a, settings), "away", "the shown mibi is out");
+  assert.equal(S.pairBlock(st, sv, a, c, settings), "", "two at home cross while the Companion is away");
   assert.deepEqual(S.crossPartners(st, sv, a, settings).map((m) => [m.id, !!m.away]), [[b.id, true], [c.id, false]], "the away partner is marked and kept, in bay order");
   assert.equal(S.crossPartners(st, sv, a, settings)[1], c, "a partner at home is the mibi itself");
   st.dock = { docked: true, at: 2 };
-  assert.equal(S.crossBlock(st, sv, a, b, settings), "away", "R4b, the owner: no breeding while carried, docked too");
+  assert.equal(S.pairBlock(st, sv, a, b, settings), "away", "R4b, the owner: no breeding while carried, docked too");
   assert.deepEqual(S.crossPartners(st, sv, a, settings).map((m) => [m.id, !!m.away]), [[b.id, true], [c.id, false]], "docked, the carried partner is still marked");
-  assert.equal(S.crossBlock(st, { carried: [] }, a, b, settings), "", "brought home, it crosses as any adult");
+  assert.equal(S.pairBlock(st, { carried: [] }, a, b, settings), "", "brought home, it crosses as any adult");
 });
 test("R4b roomSince: written at the hatch and at a move (a good clock only); noteCarried stamps a traveller that left the carried set, and writes carriedSeen", () => {
   const { st } = readPod([crate(1, [loikaPod(1, 21)])]);
@@ -312,22 +315,21 @@ test("R4b roomSince: written at the hatch and at a move (a good clock only); not
 test("the cross: refusals before cost; a child of two founders with real parents, known only where switch parents match; the forecast's quarters and range", () => {
   const { st } = readPod([crate(1, [loikaPod(1, 21)])]);
   const r = S.seedAdults(st, "S01", 31, 2, settings), [a, b] = r.mibis, fr = frameOf("S01");
-  assert.equal(S.crossBlock(st, null, a, a, settings), "one mibi is not a pair");
-  const young = { ...b, born: st.turn }; assert.equal(S.crossBlock(st, null, a, young, settings), "not adult");
-  const tuikis = S.seedAdults(st, "S03", 5, 1, settings).mibis[0]; assert.equal(S.crossBlock(st, null, a, tuikis, settings), "another species");
+  assert.equal(S.pairBlock(st, null, a, a, settings), "one mibi is not a pair");
+  const young = { ...b, born: st.turn }; assert.equal(S.pairBlock(st, null, a, young, settings), "not adult");
+  const tuikis = S.seedAdults(st, "S03", 5, 1, settings).mibis[0]; assert.equal(S.pairBlock(st, null, a, tuikis, settings), "another species");
   assert.deepEqual(S.crossPartners(st, null, a, settings).map((m) => m.id), [b.id]);
   assert.equal(S.kinshipOf(st, a, b), 0, "two founders are unrelated");
-  const fc = S.forecastOf(st, a, b, settings);
+  const fc = crossForecast(fr, a, b, { kinship: S.kinshipOf(st, a, b), lookup: S.genomeLookup(st) });
   assert.equal(fc.kinship, 0); assert.equal(fc.traits.length, 7);   // the Loika at frame version 6: seven traits (the ears)
   for (const t of fc.traits) { if (t.kind === "switch") { assert.equal(t.seeds.length, 4); assert.ok(Math.abs(t.seeds.reduce((s2, x) => s2 + x.weight, 0) - 1) < 1e-6); } else { assert.equal(t.kind, "blend"); assert.ok(t.range[0] <= t.range[1]); assert.equal(t.firm, false); } }
   const e0 = st.e, s0 = st.s;
   let seed = 7; const rng = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x80000000; };
-  const c = S.doCross(st, null, a, b, settings, 1000, rng); assert.equal(c.ok, true, c.msg);
+  crossBud(st, a, b, settings, 1000, rng);
   assert.equal(st.e, e0 - 2); assert.equal(st.s, s0 - 2);
   const B = st.bud; assert.equal(B.kind, "cross"); assert.equal(B.parents.length, 2); assert.equal(B.parents[0].id, a.id); assert.ok(B.parents[1].genome); assert.equal(B.minutes, 20); assert.equal(B.kinship, 0);
   assert.deepEqual(B.read, S.childKnownChapters(fr, fc), "known only where every trait of the chapter is firm");
   for (const l of fr.loci) if (l.kind !== "locked") { const [x, y] = B.genome.loci[l.id]; const cont = typeof x === "number"; if (!cont) { assert.ok(a.genome.loci[l.id].includes(x) && b.genome.loci[l.id].includes(y), "one copy from each parent at " + l.id); } else if (isDoing(l.id)) assert.equal(x, y, "a doing holds one value on both copies"); else { assert.ok(a.genome.loci[l.id].includes(x) && b.genome.loci[l.id].includes(y), "a look: one copy from each parent, exactly, at " + l.id); } }
-  { const keep = st.caps.slice(); st.caps.fill({ kind: "founder" }, 1); assert.match(S.crossBlock(st, null, a, b, settings), /busy/); st.caps = keep; }
   const o = S.openBud(st, null, settings, 1000 + 20 * 60000); assert.equal(o.ok, true); const child = o.mibi;
   assert.equal(child.parents.length, 2); assert.deepEqual(child.read, B.read); assert.equal(S.mibiStage(st, child), "juvenile");
   // reading the child: a blended chapter costs as a pod's would, half once read on the species before
@@ -337,12 +339,10 @@ test("the cross: refusals before cost; a child of two founders with real parents
   // kinship: the child to a parent is a quarter, two children of one pair a quarter (both are direct kin: refused, never forecast); the penalty surfaces more
   assert.equal(S.kinshipOf(st, child, a), 0.25);
   child.born = st.turn - 2;
-  assert.equal(S.forecastOf(st, child, a, settings), null, "a child and its parent: no forecast");
-  assert.equal(S.crossBlock(st, null, child, a, settings), S.FAMILY, "a parent and its child are refused");
+  assert.equal(S.pairBlock(st, null, child, a, settings), S.FAMILY, "a parent and its child are refused");
   const sib = S.seedSiblings(st, "S01", 99, { ...settings, rooms: 2 }); assert.equal(sib.ok, true, sib.msg);
   assert.equal(S.kinshipOf(st, sib.mibis[0], sib.mibis[1]), 0.25, "two children of one pair");
-  assert.equal(S.crossBlock(st, null, sib.mibis[0], sib.mibis[1], settings), S.FAMILY, "two children of one pair are refused");
-  assert.equal(S.forecastOf(st, sib.mibis[0], sib.mibis[1], settings), null);
+  assert.equal(S.pairBlock(st, null, sib.mibis[0], sib.mibis[1], settings), S.FAMILY, "two children of one pair are refused");
   assert.equal(S.kinshipOf(st, sib.mibis[0], sib.parents[0]), 0.25);
   assert.equal(S.kinshipOf(st, sib.mibis[0], a), 0, "unrelated lines");
   assert.match(S.kinshipWord(0.25), /close kin/); assert.equal(S.kinshipWord(0), "no kin in common");
@@ -354,7 +354,7 @@ test("kinship by id: two mibis with identical genomes are two mibis, unrelated a
   const [a, b] = S.seedAdults(st, "S01", 41, 2, big).mibis;
   const twin = S.seedAdults(st, "S01", 42, 1, big).mibis[0];
   twin.genome = structuredClone(a.genome); twin.sha = a.sha; twin.code = a.code;   // the same genome, another mibi
-  assert.equal(S.crossBlock(st, null, a, twin, settings), "", "the same genome is not the same mibi");
+  assert.equal(S.pairBlock(st, null, a, twin, settings), "", "the same genome is not the same mibi");
   assert.equal(S.kinshipOf(st, a, twin), 0, "two founders, unrelated whatever their genomes");
   assert.equal(S.kinshipOf(st, a, a), 0.5, "a mibi with itself");
   const sib = S.seedSiblings(st, "S01", 43, big); assert.equal(sib.ok, true, sib.msg);
@@ -364,11 +364,10 @@ test("kinship by id: two mibis with identical genomes are two mibis, unrelated a
   assert.equal(S.kinshipOf(st, s1, sib.parents[0]), 0.25, "parent and child");
   assert.equal(S.kinshipOf(st, s1, a), 0, "unrelated lines");
   const look = S.genomeLookup(st); assert.equal(look(s1.id), s1); assert.equal(look(a.genome), null, "the lookup is by id, never by genome");
-  // the forecast and the cross take the records: two founders with identical genomes are unrelated, and the child records their ids
-  assert.equal(S.forecastOf(st, a, twin, settings).kinship, 0);
+  // the pairing takes the records: two founders with identical genomes are unrelated, and the child records their ids
   st.e = 50; st.s = 50; st.bud = null;
   let seed = 3; const rng = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x80000000; };
-  const c = S.doCross(st, null, a, twin, big, 1000, rng); assert.equal(c.ok, true, c.msg);
+  crossBud(st, a, twin, big, 1000, rng);
   assert.equal(st.bud.kinship, 0, "no inbreeding penalty between two mibis that only share a genome");
   assert.deepEqual(st.bud.genome.origin.parentIds, [a.id, twin.id]); assert.equal(st.bud.genome.origin.kinship, 0);
 });
@@ -640,7 +639,7 @@ test("Grow and Cross leave the outbox empty (the Caddy is called only for the si
   assert.equal(S.grow(st, st.tray[0], {}, settings, 1000).ok, true); assert.deepEqual(st.outbox, [], "Grow");
   const x = readPod([crate(1, [loikaPod(1, 21)])]).st, [a, b] = S.seedAdults(x, "S01", 31, 2, settings).mibis;
   let seed = 7; const rng = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x80000000; };
-  assert.equal(S.doCross(x, null, a, b, settings, 1000, rng).ok, true); assert.deepEqual(x.outbox, [], "Cross");
+  assert.equal(S.pairPod(x, null, a, b, settings, 1000, rng).ok, true); assert.deepEqual(x.outbox, [], "Pair them");
   x.outbox = [{ sha: "old", species: "S01", genome: {}, at: 1 }, { sitting: true, sha: "portrait" }]; S.normalize(x);
   assert.deepEqual(x.outbox, [{ sitting: true, sha: "portrait" }], "an old Grow entry never goes; a sitting's stays");
 });

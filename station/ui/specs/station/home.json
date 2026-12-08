@@ -217,7 +217,7 @@
     "crown": "the clan's crown, drawn after the pod and not clipped to its body: a crown layer's id is the template with `crown-<clan>` for `crown` (home-rack-pod-crown-C03-glow-24x32); the clan is the frame's (taxonomy.clan), a pod of no known species has none; a layer not placed draws none; `glow` is the lit chip of the clans that have one",
     "glow": {"C03":"mint","C20":"lime"},
     "pattern": "home-rack-pod-pattern-{name}-24x32, name from shellPattern through pods.json podLayers.patterns; a word with no layer draws none",
-    "colours": "A, B: colourPair[0], [1] .pigment through cross.json colours.pigmentChips; not listed: mist; a pod of no known species: A stone, B fog, no pattern",
+    "colours": "A, B: colourPair[0], [1] .pigment through pods.json podLayers.pigmentChips; not listed: mist; a pod of no known species: A stone, B fog, no pattern",
     "ramp": "light lighter[A]; shade darker[A]; outline the last colour of A's darker chain before ink or void, ink where that would be night",
     "rule": "each layer a 1-bit mask; its on pixels take its fill, in order, later over earlier; transparent outside body; palette-exact, 24×32, never scaled",
     "by": "art director 2026-10-10 09:45; architect 2026-10-10 09:43"

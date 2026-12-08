@@ -9,6 +9,7 @@ import { playJourney, MIN, WALK, WALK_MS } from "../tools/headless.mjs";
 import * as S from "../src/state.mjs";
 import * as T from "../src/sitting.mjs";
 import * as L from "../src/library.mjs";
+import { forecast as crossForecast } from "../../species/framework/cross.mjs";
 
 const J = playJourney({ seed: 4242 }), { P, a, b, child, podA } = J, st = P.st, steps = P.steps;
 const by = (re) => steps.filter((x) => re.test(x.name));
@@ -66,7 +67,7 @@ test("two adults of one species are crossed: 2 Energy and 2 Essence, kinship 0 f
 });
 
 test("the child is known only where its switch parents matched; reading the rest costs the decided prices", () => {
-  const fc = S.forecastOf({ ...st, bud: null, mibis: st.mibis }, a, b, P.settings), known = S.childKnownChapters(S.frameFor(a), fc);
+  const fc = crossForecast(S.frameFor(a), a, b, { kinship: S.kinshipOf(st, a, b), lookup: S.genomeLookup(st) }), known = S.childKnownChapters(S.frameFor(a), fc);
   const reads = by(/^read /).filter((s) => s.name.endsWith(" on " + child.name));
   assert.equal(reads.length, J.chapters.length - known.length, "a read for every chapter the child was not sure of");
   assert.ok(S.mibiFullyRead(child, P.settings), "after the reads the child is fully read");

@@ -266,11 +266,11 @@ test("the partner pick: A's species only with A left out; those who can be paire
   assert.deepEqual(b.props.focus.targets.map((t) => t.group).filter((g, i, a) => a.indexOf(g) === i).sort(), ["cell", "plate"], "the rail and the toolbar are held: no ring lands on them");
   assert.equal(b.props.focus.cur, "cell." + moss.id, "the ring starts on the first partner in rank order"); assert.equal(b.line.back, "Cancel");
   const C = b.props.regions.card; assert.equal(C.state, "pair"); assert.equal(C.head, "Cross Fen with…"); assert.equal(C.name, "Moss"); assert.match(C.headFace, /:36x37(:|$)/);
-  assert.deepEqual(C.lines, [spec.strings.pair.kin.wild]); assert.deepEqual(C.stateLines, []); assert.deepEqual(C.long, ["nothing shared, so nothing shifts"]); assert.equal(C.pairLine, "", "neither rests: no rest line"); assert.equal(C.plates.length, 1); assert.deepEqual([C.plates[0].verb, C.plates[0].held], ["See this pair", true]);
+  assert.deepEqual(C.lines, [spec.strings.pair.kin.wild]); assert.deepEqual(C.stateLines, []); assert.deepEqual(C.long, ["nothing shared, so nothing shifts"]); assert.equal(C.pairLine, "", "neither rests: no rest line"); assert.equal(C.plates.length, 1); assert.deepEqual([C.plates[0].verb, C.plates[0].held], ["See this pair", false]);
   const kin = build(st, { pair: { a: fen.id }, focus: "cell." + wren.id }).props.regions.card; assert.deepEqual(kin.lines, ["half kin"]);
   assert.deepEqual(kin.long, ["hidden looks show more, blends drift toward the middle"]); assert.ok(!kin.long.join(" ").includes("half kin"), "the kin word is printed once");
   // family: dimmed with the relation in place of the kin word, the refusal on the held plate, no forecast line, never a state line or a rest line
-  const fam = build(st, { pair: { a: fen.id }, focus: "cell." + oak.id, forecastOpen: true }), fc = fam.props.regions.card;
+  const fam = build(st, { pair: { a: fen.id }, focus: "cell." + oak.id }), fc = fam.props.regions.card;
   assert.deepEqual([fc.lines, fc.stateLines, fc.long, fc.pairLine], [[spec.strings.pair.rel.parent.replace("{name}", "Fen")], [], [], ""]); assert.equal(fc.plates[0].held, true); assert.equal(fam.line.ok, null);
   assert.equal(build(st, { pair: { a: fen.id }, focus: "plate.0", last: oak.id }).props.regions.card.why, spec.strings.why.partnerFamily);
   assert.equal(fc.why, spec.strings.why.partnerFamily, "the ring on the family cell: the card still says why");
@@ -280,11 +280,10 @@ test("the partner pick: A's species only with A left out; those who can be paire
   assert.deepEqual(Object.keys(spec.strings.pair.rel), ["parent", "grandparent", "greatGrandparent", "child", "grandchild", "greatGrandchild", "sameParents"]);
   const young = build(st, { pair: { a: fen.id }, focus: "cell." + bud.id }).props.regions.card; assert.equal(young.stateLines[0], "young"); assert.match(young.stateLines[1], /^grows up (in \d+ (turns?|minutes|hours)|in an hour|soon)$/);
   rests(sky, fen); const rest = build(st, { pair: { a: fen.id }, focus: "cell." + sky.id }), rc = rest.props.regions.card; assert.match(rc.stateLines[0], /^resting · \d+ min$/); assert.equal(rc.stateLines.length, 1); assert.match(rc.mark, /mark-breather-16/, "the rest's mark leads the state");
-  assert.match(rc.pairLine, /^Fen resting · \d+ min$/, "A's rest is the pair line"); assert.equal(rc.why, "", "a rest holds nothing: Pair them says it"); assert.equal(rc.plates[0].held, true, "held only until the forecast opens");
+  assert.match(rc.pairLine, /^Fen resting · \d+ min$/, "A's rest is the pair line"); assert.equal(rc.why, "", "a rest holds nothing: Pair them says it"); assert.equal(rc.plates[0].held, false, "a rest holds nothing: See this pair stays live");
   assert.equal(build(st, { pair: { a: fen.id }, focus: "plate.0", last: sky.id }).props.regions.card.why, "", "a resting partner is pickable: its plate has no reason"); sky.pairedAt = fen.pairedAt = [];
-  assert.equal(build(st, { pair: { a: fen.id }, focus: "plate.0", last: moss.id }).props.regions.card.why, "", "a pickable one: the cross is the breeding screens' (held here), with no reason of its own (pairSoon is gone)");
-  assert.equal(build(st, { pair: { a: fen.id }, focus: "cell." + moss.id }).line.ok, null, "held: no ✓ act on any partner");
-  assert.equal(build(st, { pair: { a: fen.id }, focus: "cell." + moss.id, forecastOpen: true }).line.ok, "See Fen and Moss", "when the forecast lands: See {A} and {B} on a pickable partner"); assert.equal(build(st, { pair: { a: fen.id }, focus: "cell." + bud.id, forecastOpen: true }).line.ok, null, "and none on one who cannot be picked");
+  assert.equal(build(st, { pair: { a: fen.id }, focus: "plate.0", last: moss.id }).props.regions.card.why, "", "a pickable one: no reason of its own (pairSoon is gone)");
+  assert.equal(build(st, { pair: { a: fen.id }, focus: "cell." + moss.id }).line.ok, "See Fen and Moss", "See {A} and {B} on a pickable partner"); assert.equal(build(st, { pair: { a: fen.id }, focus: "cell." + bud.id }).line.ok, null, "and none on one who cannot be picked");
 });
 
 test("Breed on the card: held only for what pairing refuses, never for a rest, a busy capsule or a full Vivarium; ✓ opens the pick and ✓ on a partner opens the pairing screen on the pair", () => {

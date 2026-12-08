@@ -28,7 +28,7 @@ import { rackPodFromLayers, rackBase, rackPatternId, podFromLayers } from "../sr
 import { rampOf, RGB, C } from "../src/pixels.mjs";
 import { patternLayer } from "../../ui/podlayers.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url)), specsDir = path.resolve(here, "../../ui/specs/station"), J = (f) => JSON.parse(readFileSync(path.join(specsDir, f), "utf8"));
-const P = J("home.json").regions.rackPod, chips = J("cross.json").colours.pigmentChips, patterns = J("pods.json").podLayers.patterns, L = P.layers, [W, H] = P.size;
+const P = J("home.json").regions.rackPod, chips = J("pods.json").podLayers.pigmentChips, patterns = J("pods.json").podLayers.patterns, L = P.layers, [W, H] = P.size;
 const masterDir = path.resolve(here, "../../ui/assets/masters/pods"), loaded = [];
 const place = (id, status = "master") => { const p = decodePNG(readFileSync(path.join(masterDir, id + ".png"))); placeMaster({ id, w: p.width, h: p.height, file: "pods/" + id + ".png", hash: "ab", status }, { w: p.width, h: p.height, rgba: () => new Uint8ClampedArray(p.data) }); loaded.push(id); return p; };
 const frames = readdirSync(path.resolve(here, "../../species/frames/language")).filter((f) => f.startsWith("species-")).map((f) => JSON.parse(readFileSync(path.resolve(here, "../../species/frames/language", f), "utf8")));

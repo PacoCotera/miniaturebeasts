@@ -372,32 +372,14 @@ const dot = s.mibis.find((m) => m.name === "Dot"), adult3 = s.mibis.find((m) => 
 const carriedBefore = await page.evaluate((id) => { const S = window.__st, was = JSON.stringify([S.SV.carried ?? null, S.SV.with ?? null]); S.SV.carried = (S.SV.carried ?? []).filter((x) => x !== id); if (S.SV.with === id) S.SV.with = null; localStorage.setItem(window.__st.saveKey, JSON.stringify({ ...S.SV, st: S.ST })); return was; }, dot.id);   // R4b: no breeding while a mibi is carried, so Dot is brought home first (the Companion's part is put back before the save is read back)
 await page.evaluate((id) => { const u = window.__st.UI; u.hab.id = id; u.hab.f = "cross"; window.__st.goto("habitat"); }, dot.id); await page.waitForTimeout(300);
 await intent({ screen: "habitat", target: "cross", verb: "confirm" }, 300);
-expect((await page.evaluate(() => window.__st.UI.screen)) === "cross", "✓ on the Cross module opens the Cross screen (the door is open: Cross is built)");
-await page.evaluate((id) => { window.__st.UI.cross.bId = id; }, adult3.id); await page.waitForTimeout(300);
-const fc = await page.evaluate(([a, b]) => window.__st.forecastOf(a, b), [dot.id, adult3.id]);
-expect(fc.traits.filter((t) => t.kind === "switch").length === 4 && fc.traits.filter((t) => t.kind === "blend").length === 14, "four seeds for each of four switch traits, a range for the fourteen blended ones: " + JSON.stringify(fc.traits.map((t) => t.kind)));
-expect(fc.traits.filter((t) => t.kind === "switch").every((t) => t.seeds.length === 4), "four seeds each");
-{ const p0 = await props(); expect(p0.screen === "cross" && p0.state === "overview" && p0.regions.overview.chapters.length >= 4 && p0.frame.line.ok === "Cross them" && p0.focus.cur === "partner", "Cross: the overview, ✓ Cross them, the ring on the partner: " + JSON.stringify([p0.state, p0.frame.line.ok]));
-  expect(p0.regions.heads.a.name === "Dot" && p0.regions.heads.b.name === (await st()).mibis.find((m) => m.id === adult3.id).name, "Cross: the pair is Dot and the partner the pick named");
-  await frameShot("cross-screen-overview");
-  await press("down", 300); const p1 = await props(); expect(p1.state === "chapter" && p1.regions.rail.open === 0 && p1.regions.chapter.traits.length >= 1, "Cross: ▼ opens the first chapter under the rail: " + JSON.stringify([p1.state, p1.regions.rail?.open]));
-  await frameShot("cross-screen-chapter");
-  await press("up", 300); expect((await props()).state === "overview", "Cross: ▲ on the first chapter returns to the overview");
-  await press("up", 200); expect((await props()).state === "overview", "Cross: ▲ on the overview stays"); }
-{ await press("research", 300); const at = await page.evaluate(() => ({ screen: window.__st.UI.screen, cross: window.__st.UI.cross }));
-  expect(at.screen === "pods" && at.cross === null, "a room key on Cross drops the unpaid choices: " + JSON.stringify(at));
-  await page.evaluate((id) => { window.__st.UI.hab.id = id; }, dot.id); await press("habitat", 300);
-  expect((await ui()).screen === "vivarium" && (await page.evaluate(() => window.__st.props?.focus?.cur)) === "cell." + dot.id, "the Vivarium key opens the Wall with the ring on the mibi last seen up close, its portrait");
-  await press("confirm", 300); await page.evaluate(() => { window.__st.UI.viv.f = "plate.4"; }); await page.waitForTimeout(300);   // ✓ on Dot's portrait opens its card; the ring on the Cross plate
-  await press("confirm", 300); expect((await page.evaluate(() => window.__st.UI.viv.pair))?.a === dot.id, "the Cross plate opens the partner pick on Dot: " + JSON.stringify(await page.evaluate(() => window.__st.UI.viv.pair)));
-  await page.evaluate((id) => { const v = window.__st.UI.viv; v.f = "cell." + id; v.last = id; }, adult3.id); await page.waitForTimeout(300);   // the ring on the partner picked
-  expect((await props()).frame.line.ok?.startsWith("See Dot and ") === true, "the pick's ✓ names the pair: " + (await props()).frame.line.ok);
-  await press("confirm", 500); const pc = await page.evaluate(() => ({ screen: window.__st.UI.screen, cross: window.__st.UI.cross }));
-  expect(pc.screen === "cross" && pc.cross?.aId === dot.id && pc.cross?.bId === adult3.id && pc.cross?.state === 0, "See this pair on the partner pick opens the Cross on the pair, on the overview: " + JSON.stringify(pc)); }
-{ const e3 = (await st()).e, s3 = (await st()).s; await press("confirm", 1800);   // ✓ Cross them on the screen itself: the child is drawn and paid, the bud takes it and the Incubator shows
-  await page.waitForTimeout(400); s = await st();
-  expect(s.bud && s.bud.kind === "cross" && s.bud.parents.length === 2 && s.bud.parents[0].id === dot.id, "the child grows in the bud with its real parents");
-  expect(s.e === e3 - 2 && s.s === s3 - 2, "paid 2 ⚡ 2 ❀"); }
+expect((await page.evaluate(() => [window.__st.UI.screen, window.__st.UI.pods.view])).join() === "pods,pair", "✓ on the Cross key opens the pairing screen");
+await page.evaluate((id) => { window.__st.UI.pods.pair.bId = id; }, adult3.id); await page.waitForTimeout(300);
+{ const e3 = (await st()).e, s3 = (await st()).s; await intent({ screen: "pods", target: "", verb: "confirm" }, 600);   // ✓ Pair them: the pod goes to the shelf, paid
+  s = await st(); const pod = s.tray.at(-1);
+  expect(pod && pod.parents?.length === 2 && pod.parents[0].id === dot.id && !s.bud, "Pair them puts a pod with its real parents on the shelf, no capsule yet");
+  expect(s.e === e3 - 2 && s.s === s3 - 2, "paid 2 ⚡ 2 ❀");
+  await intent({ screen: "pods", target: "", verb: "confirm" }, 300); await intent({ screen: "pods", target: "", verb: "confirm" }, 1800);   // the shelf row opens the pod's page, ✓ Grow it
+  s = await st(); expect(s.bud && s.bud.kind === "cross" && s.bud.parents.length === 2 && s.bud.parents[0].id === dot.id, "Grow it: the child grows in the bud with its real parents"); }
 await page.evaluate((was) => { const S = window.__st, [c, w] = JSON.parse(was); if (c === null) delete S.SV.carried; else S.SV.carried = c; if (w === null) delete S.SV.with; else S.SV.with = w; localStorage.setItem(window.__st.saveKey, JSON.stringify({ ...S.SV, st: S.ST })); }, carriedBefore);   // the Companion's part as it was (see M4): Dot goes with the Companion again
 await page.evaluate(() => window.__st.skipBud("ready"));
 { const k = await page.evaluate(() => { const b = window.__st.ST.bud, fr = window.__st.frameOf(b.species || b.sp); return { known: fr.chapters.map((c) => c.id).filter((c) => window.__st.budKnown(c)), read: b.read || [] }; });

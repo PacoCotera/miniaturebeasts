@@ -3,9 +3,8 @@
 // pins. Everything is derived from the save (st.guide, st.knownIds, st.metIds, st.mibis, st.wish, st.face); no drawing, no screen.
 // A wish is knowledge, never material: nothing here writes a genome ("knowing a variant never injects it").
 import { currentLooks } from "../../species/framework/describe.mjs";
-import { frameOf, chapterLooks, traitState } from "./genome.mjs";
-import { frameFor, speciesOf, guideLooks, mibiById, forecastOf, DEFAULT_SETTINGS, logEv } from "./state.mjs";
-import { fourSlots } from "./splice.mjs";
+import { frameOf, chapterLooks } from "./genome.mjs";
+import { frameFor, speciesOf, guideLooks, mibiById, DEFAULT_SETTINGS, logEv } from "./state.mjs";
 
 // Every look a new pod of the frame's current version can show, in the words a read gives (describe.currentLooks: the frame's own looks, never the catalogue's pair labels where the frame names its bins).
 // A legacy look (the Loika's plain, the Tuikis's old feet: kept in the pool only for inheritance) is never in this list, so it never counts toward completion and never shows as unseen (T-20261016-204).
@@ -115,27 +114,3 @@ export function wishMarks(st, x, settings = DEFAULT_SETTINGS) {
 }
 export const wishChapters = (st, x, settings = DEFAULT_SETTINGS) => wishMarks(st, x, settings).map((m) => m.chapter);
 export const wishGlint = (st, x, chapterId, settings = DEFAULT_SETTINGS) => wishChapters(st, x, settings).includes(chapterId);
-
-// The wish in the cross forecast: for each pinned trait, a switch lights the seeds among the four that show the pinned look; a blend marks
-// the pinned bin on the range picture when the range reaches it. How close a pairing gets is the pinned traits lit (`lit`), never a number or a percentage. Data only: no art.
-// Seeds are read against the first parent's other loci (the forecast gives the trait's own locus); the seeds are the four drawn slots (fourSlots), never the raw list, which under kinship holds up to six.
-export function wishForecast(st, a, b, settings = DEFAULT_SETTINGS) {
-  if (!a || !b) return null;
-  const id = speciesOf(a), w = wishOf(st, id), keys = Object.keys(w); if (!keys.length) return null;
-  const fc = forecastOf(st, a, b, settings), fr = frameFor(a); if (!fc || !fr) return null;
-  const traitsById = Object.fromEntries(fr.chapters.flatMap((c) => c.traits).map((t) => [t.id, t]));
-  const withLoci = (loci) => ({ ...a.genome, loci: { ...a.genome.loci, ...loci } });
-  const pinned = keys.map((traitId) => {
-    const ft = fc.traits.find((x) => x.trait === traitId), t = traitsById[traitId], look = w[traitId];
-    if (!ft || !t) return { trait: traitId, look, kind: null, lit: false };
-    if (ft.kind === "missing") return { trait: traitId, name: ft.name, look, kind: "missing", missing: ft.missing, lit: false };   // an unread chapter says nothing of the wish
-    if (ft.kind === "sealed") return { trait: traitId, name: ft.name, look, kind: "sealed", lit: false };
-    if (ft.kind === "switch") {
-      const seeds = fourSlots(ft.seeds).map((sd, i) => (traitState(fr, t, withLoci({ [ft.locus]: sd.copies })).shows === look ? i : -1)).filter((i) => i >= 0);
-      return { trait: traitId, name: ft.name, look, kind: "switch", seeds, lit: seeds.length > 0 };
-    }
-    const bins = (ft.bins || []).filter((bin) => traitState(fr, t, withLoci({ [ft.locus]: [bin, bin] })).shows === look);
-    return { trait: traitId, name: ft.name, look, kind: "blend", bins, lit: bins.length > 0 };
-  });
-  return { species: id, pinned, lit: pinned.filter((p) => p.lit).map((p) => p.trait), of: pinned.length };
-}

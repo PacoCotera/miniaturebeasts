@@ -22,16 +22,16 @@ export const upFrom = (nav, place) => parentOf(nav, place);
 
 // --- the doors -------------------------------------------------------------------------------------------------------------------
 // The screens the face draws with words. Every other screen is drawn by the face's notBuilt composition (a developer jump and the journey's not-built steps reach it; no target in play does).
-export const BUILT = ["home", "cargo", "pods", "incubator", "vivarium", "habitat", "library", "library.species", "library.family", "bench", "sitting", "settings", "cross"];
+export const BUILT = ["home", "cargo", "pods", "incubator", "vivarium", "habitat", "library", "library.species", "library.family", "bench", "sitting", "settings"];
 export const isBuilt = (screen) => BUILT.includes(screen);
-// A door is open when the screen it leads to is built: cross and sitting open when listed in BUILT. A shut door is shut in place (no ✓ cap, its screen's shut line).
-const DOOR_SCREEN = { cross: "cross", sitting: "sitting" };
+// A door is open when the screen it leads to is built: sitting opens when listed in BUILT. A shut door is shut in place (no ✓ cap, its screen's shut line).
+const DOOR_SCREEN = { sitting: "sitting" };
 export const doorOpen = (id) => !!DOOR_SCREEN[id] && isBuilt(DOOR_SCREEN[id]);
 
 // --- the room keys -----------------------------------------------------------------------------------------------------------------
 // Each opens the top of its room from anywhere, even from inside it. `leaving` lists the places whose unpaid choices a room key drops.
 export const ROOM_KEYS = { home: "home", research: "pods.room", library: "library.all", habitat: "vivarium" };   // each is the room key's screen and state in frame.json navigation.roomKeys
-export const DROPS_ON_ROOM_KEY = ["cross", "sitting"];
+export const DROPS_ON_ROOM_KEY = ["sitting"];
 export const roomTop = (key) => ROOM_KEYS[key] || null;
 
 // Home's pad is the face's: focus.graph in home.json (order, nearestIn, ahead), walked by the face's focus port; the vectors are in face/tests (focus.json).

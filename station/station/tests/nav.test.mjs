@@ -18,7 +18,7 @@ test("the tree: every screen's parent is in the tree, Home alone has none, and â
   const places = Object.keys(nav.screens);
   for (const p of places) { const up = N.upFrom(nav, p); if (p === "home") assert.equal(up, null); else assert.ok(places.includes(up), p + " has a parent"); }
   assert.equal(N.upFrom(nav, "incubator"), "home", "after Grow the Incubator reads â† Home"); assert.equal(N.upFrom(nav, "habitat"), "vivarium", "one mibi up close is under the whole"); assert.equal(N.upFrom(nav, "vivarium"), "home", "the whole is under Home");
-  assert.equal(N.upFrom(nav, "cross"), "habitat"); assert.equal(N.upFrom(nav, "sitting"), "habitat"); assert.equal(N.upFrom(nav, "library.species"), "library", "Level 2 is under Level 1"); assert.equal(N.upFrom(nav, "pods.room"), "pods.inventory"); assert.equal(N.upFrom(nav, "pods.compare"), "pods.inventory");
+  assert.equal(N.upFrom(nav, "sitting"), "habitat"); assert.equal(N.upFrom(nav, "library.species"), "library", "Level 2 is under Level 1"); assert.equal(N.upFrom(nav, "pods.room"), "pods.inventory"); assert.equal(N.upFrom(nav, "pods.compare"), "pods.inventory");
   assert.equal(N.upFrom(nav, "pods.inventory"), "home");
   assert.equal(N.placeOf({ screen: "bench" }), "probe", "the live Probe bench screen is the tree's probe"); assert.equal(N.placeOf({ screen: "pods", podsView: "trait" }), "pods.room"); assert.equal(N.placeOf({ screen: "pods", podsView: "filter" }), "pods.inventory"); assert.equal(N.placeOf({ screen: "pods", podsView: "room", compare: true }), "pods.compare");
 });
@@ -26,15 +26,15 @@ test("the tree: every screen's parent is in the tree, Home alone has none, and â
 test("the back words: Home none, the titles, the mibi's label, and Back when the name will not fit", () => {
   assert.equal(N.backWord(nav, "home"), null, "no â† cap on Home");
   for (const [p, w] of [["pods.inventory", "Home"], ["pods.room", "Pods"], ["pods.compare", "Pods"], ["incubator", "Home"], ["probe", "Home"], ["library", "Home"], ["library.species", "Library"], ["vivarium", "Home"], ["habitat", "Vivarium"]]) assert.equal(N.backWord(nav, p), w, p);
-  assert.equal(N.backWord(nav, "cross", "Bean"), "Bean", "â† from Cross names the mibi"); assert.equal(N.backWord(nav, "sitting", "Bean"), "Bean"); assert.equal(N.backWord(nav, "cross", "", () => true), "Back"); assert.equal(N.backWord(nav, "cross", "Bean Bean Bean", () => false), "Back", "a name that does not fit reads Back");
-  assert.equal(N.backWord(nav, "cross", "Wideishname", () => false), "Back", "wider than the room reads Back");
+  assert.equal(N.backWord(nav, "sitting", "Bean"), "Bean"); assert.equal(N.backWord(nav, "sitting", "", () => true), "Back"); assert.equal(N.backWord(nav, "sitting", "Bean Bean Bean", () => false), "Back", "a name that does not fit reads Back");
+  assert.equal(N.backWord(nav, "sitting", "Wideishname", () => false), "Back", "wider than the room reads Back");
 });
 
-test("the room keys open the top of their room, Cross and the sitting are the places whose unpaid choices a room key drops", () => {
+test("the room keys open the top of their room, the sitting is the place whose unpaid choices a room key drops", () => {
   assert.deepEqual(Object.keys(nav.roomKeys).sort(), Object.keys(N.ROOM_KEYS).sort());
   for (const k of Object.keys(nav.roomKeys)) assert.equal(N.roomTop(k), [nav.roomKeys[k].screen, nav.roomKeys[k].state].filter(Boolean).join("."), "the room key " + k + " opens what frame.json says");
   assert.equal(N.roomTop("research"), "pods.room"); assert.equal(N.roomTop("library"), "library.all"); assert.equal(N.roomTop("habitat"), "vivarium"); assert.equal(N.roomTop("home"), "home"); assert.equal(N.roomTop("confirm"), null);
-  assert.deepEqual(N.DROPS_ON_ROOM_KEY, ["cross", "sitting"]);
+  assert.deepEqual(N.DROPS_ON_ROOM_KEY, ["sitting"]);
 });
 
 test("Dock on Idle wakes and still acts (a source check on the host: the Dock key is the Caddy's, not a face verb)", () => {

@@ -34,8 +34,8 @@ test("B1 a founder clears its unread chapters at (k + 1) / (n + 1) of the wait; 
   for (const [ch, ms] of [[face, 75000], [movement, 150000], [stamina, 225000]]) { assert.equal(S.budChapterKnown(f, ch, settings, T0 + ms - 1), false); assert.equal(S.budChapterKnown(f, ch, settings, T0 + ms), true); }
 });
 function crossed(seedAdultsSeed = 226, rngSeed = 7) {   // the Loika at frame version 4 (T-20261016-200): seed 226 is a pair whose Coat is certain (both hold the same pure colour and pattern)
-  const st = fresh(), r = S.seedAdults(st, "S01", seedAdultsSeed, 2, settings), [a, b] = r.mibis, c = S.doCross(st, { with: null }, a, b, settings, T0, lcg(rngSeed));
-  assert.equal(c.ok, true, c.msg); return st;
+  const st = fresh(), r = S.seedAdults(st, "S01", seedAdultsSeed, 2, settings), [a, b] = r.mibis, p = S.pairPod(st, { with: null }, a, b, settings, T0, lcg(rngSeed)); assert.equal(p.ok, true, p.msg); const c = S.growPod(st, p.pod, settings, T0);
+  assert.equal(c.ok, true, c.why); return st;
 }
 test("B2 a cross: the chapters the Station could be sure of are known from the start and the rest never, while it grows, at ready and after", () => {
   const st = crossed(), B = st.bud; assert.equal(B.kind, "cross"); assert.deepEqual(B.read, ["coat"], "the pair's firm chapters");
@@ -156,10 +156,10 @@ test("the frame hook watches only the shown resident, on Habitat, awake; Idle an
 test("each stage at the cross: a juvenile is barred, an adult and an elder may cross, and partners list the adults and elders", () => {
   const st = fresh(); S.seedAdults(st, "S01", 5, 2, settings); const [a, b] = st.mibis;
   assert.equal(S.mibiStage(st, a, settings), "adult");
-  assert.equal(S.crossBlock(st, null, a, b, settings), "", "two adults cross");
-  b.born = st.turn; assert.equal(S.mibiStage(st, b, settings), "juvenile"); assert.equal(S.crossBlock(st, null, a, b, settings), "not adult", "a juvenile does not");
+  assert.equal(S.pairBlock(st, null, a, b, settings), "", "two adults cross");
+  b.born = st.turn; assert.equal(S.mibiStage(st, b, settings), "juvenile"); assert.equal(S.pairBlock(st, null, a, b, settings), "not adult", "a juvenile does not");
   assert.deepEqual(S.crossPartners(st, null, a, settings), [], "and is not a partner");
-  b.born = st.turn - S.JUVENILE_TURNS - S.ELDER_TURNS; assert.equal(S.mibiStage(st, b, settings), "elder"); assert.equal(S.crossBlock(st, null, a, b, settings), "", "an elder crosses");
+  b.born = st.turn - S.JUVENILE_TURNS - S.ELDER_TURNS; assert.equal(S.mibiStage(st, b, settings), "elder"); assert.equal(S.pairBlock(st, null, a, b, settings), "", "an elder crosses");
   assert.deepEqual(S.crossPartners(st, null, a, settings), [b]);
 });
 
@@ -256,7 +256,7 @@ test("a carried mibi sits for nobody, docked or away (R4b: every action on it is
 });
 
 // ---- review fixes ----
-test("seedSiblings: each sibling's read is the list doCross gives a child at kinship 0", () => {
+test("seedSiblings: each sibling's read is the list Pair them gives a child at kinship 0", () => {
   const st = fresh(); st.settings = undefined; const r = S.seedSiblings(st, "S01", 4242, { ...settings, rooms: 2 }); assert.ok(r.ok, r.msg);
   const [a, b] = r.parents, fr = frameOf("S01");
   for (const m of r.mibis) { assert.deepEqual(m.read, S.childKnownChapters(fr, crossForecast(fr, a.genome, b.genome, { kinship: 0 }))); assert.ok(m.read.length < fr.chapters.length, "not every chapter is firm"); }
