@@ -57,6 +57,10 @@ export function faceReq(st, settings, fm, species, size) {
   return { kind: "face", id: faceId(fm.id, size, !!fm.released), mibi: fm.id, species, stage: fm.portrait?.stage ?? S.mibiStage(st, fm, settings), looks: ownLooks(frameOf(species), fm), size: [size, size], faded: !!fm.released };
 }
 
+// The same face as a bead: round, with the cream ring (the hatch card's parents on its scale bars).
+export const roundFaceReq = (st, settings, fm, species, size) =>
+  ({ ...faceReq(st, settings, fm, species, size), id: faceId(fm.id, size, !!fm.released, true), round: true });
+
 // ---- Level 2's helpers (library-kind.mjs builds the page; Level 3's lines use the same measure) ----
 // The first step of a ladder (library.json l2.strings) that fits the bottom line's subject (frame.json regions.subject: its width and words, in its role), measured with the face's Inter (ui/specs/measure.mjs over
 // face/dist/metrics.json) as the line is drawn, with its capital (the host cases the line, capLine); the last step when none does.

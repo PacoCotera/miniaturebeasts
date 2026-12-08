@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "The hatch card's props (views/hatchcard-props.mjs; hatchcard.json)",
- "note": "The overlay's props on habitat's message while the hatch card is open: her in her capsule (the signed layers and her relit picture), the head and its second line, and for each scale of her kind its ends, steps, the parents' faces, the green band the engine forecast and her place, with the side word; then the markings line and the foot. A place on a bar is in ten-thousandths along it. Props name what, never where: no rectangle, no measure, no layout rule and no colour (the face places everything from hatchcard.json).",
+ "note": "The overlay's props on habitat's message while the hatch card is open: her in her capsule (the signed layers and her relit picture), the head and its second line, and for each scale of her kind its ends, steps, the track picture (the trait's own two colours along the bar, \"\" for a kind the coat table does not know), the parents' faces and names, the green band the engine forecast and her place, with the side word; then the markings line and the foot. A place on a bar is in ten-thousandths along it. Props name what, never where: no rectangle, no measure, no layout rule and no colour (the face places everything from hatchcard.json).",
  "type": "object",
  "required": ["id", "state", "regions", "focus"],
  "additionalProperties": false,
@@ -29,7 +29,7 @@
      "type": "array", "maxItems": 2,
      "items": {
       "type": "object",
-      "required": ["name", "ends", "steps", "her", "band", "parents", "side"],
+      "required": ["name", "ends", "steps", "her", "band", "track", "parents", "side"],
       "additionalProperties": false,
       "properties": {
        "name": {"type": "string"},
@@ -37,7 +37,8 @@
        "steps": {"type": "array", "items": {"type": "integer", "minimum": 0, "maximum": 10000}, "minItems": 2},
        "her": {"type": "integer", "minimum": 0, "maximum": 10000},
        "band": {"type": ["array", "null"], "items": {"type": "integer", "minimum": 0, "maximum": 10000}, "minItems": 2, "maxItems": 2},
-       "parents": {"type": "array", "maxItems": 2, "items": {"type": "object", "required": ["face", "at"], "additionalProperties": false, "properties": {"face": {"type": "string"}, "at": {"type": "integer", "minimum": 0, "maximum": 10000}}}},
+       "track": {"type": "string"},
+       "parents": {"type": "array", "maxItems": 2, "items": {"type": "object", "required": ["face", "name", "at"], "additionalProperties": false, "properties": {"face": {"type": "string"}, "name": {"type": "string"}, "at": {"type": "integer", "minimum": 0, "maximum": 10000}}}},
        "side": {"type": "string"}
       }
      }
