@@ -67,7 +67,7 @@ static void target_glyph(const char *id, const int cell[4]) {
   int pic = v_sk(S, "regions.row.pictureCell", 48);
   v_region(id, LAYER_CHROME); v_composed(id, cell[0] + (cell[2] - size) / 2, cell[1] + v_si(S, "regions.row.picture.top", 2) + (pic - size) / 2, size, size, ops);
 }
-/* the row: a panel over the foot of the pane, a cell for each item (the target's glyph, or its shape cut from the row's picture), the word under it, the ring's cell edged */
+/* the row (its picture starts one pixel in: a window at source (0, 0) is the whole picture): a panel over the foot of the pane, a cell for each item (the target's glyph, or its shape cut from the row's picture), the word under it, the ring's cell edged */
 static void build_row(void) {
   int n = row_n(); if (n == 0) return;
   int r[4]; v_srect(S, "regions.row.rect", r);
@@ -78,7 +78,8 @@ static void build_row(void) {
     snprintf(id, sizeof id, "%s", v_pstr(v_fmt("%s.id", at))); int lit = !strcmp(id, cur), shape = v_pint(v_fmt("%s.shape", at), -1);
     v_region(v_fmt("maprow.%d", i), LAYER_CHROME);
     kit_panel(v_fmt("maprow.%d", i), c[0], c[1], c[2], c[3], v_token("frame", v_sstr(S, "regions.row.cellFill")), lit ? v_token("frame", v_sstr(S, "regions.row.litEdge")) : NULL, NULL, 0);
-    if (shape >= 0) { v_name(v_fmt("maprow.%d.shape", i)); v_sprite_window(v_fmt("maprow.%d.shape", i), pic, shape * cellw, 0, c[0] + (c[2] - cellw) / 2, c[1] + v_si(S, "regions.row.picture.top", 2), cellw, cellw); }
+    if (lit) kit_panel(v_fmt("maprow.%d.in", i), c[0] + 1, c[1] + 1, c[2] - 2, c[3] - 2, NULL, v_token("frame", v_sstr(S, "regions.row.litEdge")), NULL, 0);
+    if (shape >= 0) { v_name(v_fmt("maprow.%d.shape", i)); v_sprite_window(v_fmt("maprow.%d.shape", i), pic, 1 + shape * cellw, 0, c[0] + (c[2] - cellw) / 2, c[1] + v_si(S, "regions.row.picture.top", 2), cellw, cellw); }
     else target_glyph(v_fmt("maprow.%d.glyph", i), c);
     v_region(v_fmt("maprow.%d.text", i), LAYER_TYPE);
     v_say(v_fmt("maprow.%d.label", i), v_pstr(v_fmt("%s.label", at)), c[0] + c[2] / 2, c[1] + v_si(S, "regions.row.label.y", 60), V_ANCHOR_LINE, v_sstr(S, "regions.row.label.role"), "pane", V_ALIGN_CENTRE);

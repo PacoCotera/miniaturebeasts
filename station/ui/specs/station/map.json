@@ -41,16 +41,16 @@
    "note": "the card of the place under the cursor: a small line of what it is, the place's name as its title (none for a place not known), then the Companion's own card lines (up to ten) flowing down, wrapped to the card's width. Before the cursor moves it counts the trip; while the row is open it lists his marks"
   },
   "row": {
-   "rect": [148, 460, 376, 84],
+   "rect": [148, 462, 376, 82],
    "component": "panel",
    "fill": "stageGround",
    "edge": "hairline",
    "cellFill": "panel",
    "pad": 8,
-   "cell": [72, 68],
+   "cell": [72, 66],
    "pictureCell": 48,
    "picture": { "top": 2 },
-   "label": { "y": 60, "role": "label" },
+   "label": { "y": 58, "role": "label" },
    "glyph": { "colour": "orange", "size": 36, "arm": 10 },
    "litEdge": "orange",
    "note": "the row ✓ opens, over the foot of the pane: five cells in a line, the target's (the four corner brackets the Companion marks its target with) and then the four signed shapes cut from one picture (props regions.row.picture, 48 px a shape, placed 1:1), the ring's cell with an orange edge, the cell's word under its picture. Only while the row is open"

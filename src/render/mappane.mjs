@@ -188,10 +188,12 @@ export function mappane_draw(pane, loaded, game, room) {
 }
 
 export const MARKROW_CELL = 48;   // the room around one 40 px piece in the row of shapes
-export const MARKROW_W = MARK_SHAPES * MARKROW_CELL;
+// The face cuts a cell out as a window of the picture, and a window at source (0, 0) is the whole picture, so the cells start one pixel in.
+export const MARKROW_EDGE = 1;
+export const MARKROW_W = MARKROW_EDGE + MARK_SHAPES * MARKROW_CELL;
 export const MARKROW_H = MARKROW_CELL;
 
-// The four shapes of his marks side by side, each the signed 40 px piece 1:1 in a cell of MARKROW_CELL, as palette numbers
+// The four shapes of his marks side by side, each the signed 40 px piece 1:1 in a cell of MARKROW_CELL after MARKROW_EDGE, as palette numbers
 // (MAPMARK_CLEAR where clear): the picture the row ✓ opens is made from. `art`: the map pieces (store/mapart.mjs).
 export function markrow_draw(art) {
   const pixels = new Int16Array(MARKROW_W * MARKROW_H).fill(MAPMARK_CLEAR);
@@ -199,7 +201,7 @@ export function markrow_draw(art) {
     const piece = MAPPIECE_MARK_40 + 2 * shape;
     const width = art.widths[piece];
     const height = art.heights[piece];
-    const left = shape * MARKROW_CELL + ((MARKROW_CELL - width) >> 1);
+    const left = MARKROW_EDGE + shape * MARKROW_CELL + ((MARKROW_CELL - width) >> 1);
     const top = (MARKROW_CELL - height) >> 1;
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) pixels[(top + y) * MARKROW_W + left + x] = art.pixels[piece][y * width + x];
