@@ -222,9 +222,19 @@ OWNER 2026-12-08: "build the map room (map step 7) as the pictures show".
 
 OWNER 2026-12-08: "build the map room (map step 7) as the pictures show".
 
-- **The Station's two acts** (`platform/station-old-plan.mjs`, on the parsed shared file): `station_plan_mark` (the game's own `own_marks_put`: eight, the ninth takes the place of the oldest, one to a tile, wherever each was set) and `station_plan_target` (a realm cell, or -1 to clear). They write `st.plan`, the Station's part of the file, with the dock count (`dockN`) of the dock they were made in; a plan of an earlier dock is never read. `station_plan_mark` takes the marks the map room's working copy of the docked save holds. No face screen calls them yet: the room's screen does.
+- **The Station's two acts** (`platform/station-old-plan.mjs`, on the parsed shared file): `station_plan_mark` (the game's own `own_marks_put`: eight, the ninth takes the place of the oldest, one to a tile, wherever each was set) and `station_plan_target` (a realm cell, or -1 to clear). They write `st.plan`, the Station's part of the file, with the dock count (`dockN`) of the dock they were made in; a plan of an earlier dock is never read. `station_plan_mark` takes the marks the map room's working copy of the docked save holds. The Map room's row calls them (part 3).
 - **Home starts from the Companion's own:** the dock carries the whole save (below), and the Station's plan starts from the marks in it. There is no second copy of his marks or target in `dock_out` or beside the save in the file.
 - **Taken at lift:** `dock_in` carries the plan (`plan_marks*`, `plan_target*`, `station-old-in.mjs`: a place, tile or shape out of range is left out). `dock_plan_take` replaces the marks through `own_marks_put` and sets or clears the target (`game_set_target`, a Loika target goes too). It runs when the page lifts (`main-dock.mjs` `link_lift`, which reads the file first) and when the Station lifted it (`dock_take`). Nothing else the Station writes chooses for the walk: not the start, not who boards.
+
+## Step 7, part 3: the Map room's row, marks and a target set at home (map-room-row-1; no save change)
+
+OWNER 2026-12-08: "build the map room (map step 7) as the pictures show". The Station only makes and manages maps and sets marks and one target at home (OWNER 2026-11-25, 12-02).
+
+- **One key:** ✓ on the place under the cursor opens a row of what he can put there: the target first ("clear the target" on the place that is the target), then the four shapes (disc, square, triangle, cross). ◀ ▶ pick, ✓ sets it, ← puts the row away. Nothing opens before the cursor is shown. The row is the map screen's own state (`ui.map.pick`), not an overlay: its items are the focus targets while it is open and the pad's steps stop.
+- **Writes** go through `station_plan_target` and `station_plan_mark` only (`station/station/src/intents/map.mjs`), then the Station saves; leaving the room keeps them, there is no save button. A mark takes the tile of the mark the place already holds (the new shape takes its place), else the middle of the place; the list is the Companion's eight (the ninth takes the oldest's place). The marks are read from the plan in the file, not from the picture's copy, which may be a press behind.
+- **The card** is headed by the place's name (`ui/map-card.mjs` `place_title`: seen or surveyed places; a place not known has no title) with its state and the Companion's lines under it; while the row is open it lists his marks ("Your marks · 3 of 8"). With a target set the target's card gives the price of its way from the last start (`game.cell` is the last start in the room's copy).
+- **The row's picture** is one picture of the four signed 40 px pieces side by side (`render/mappane.mjs` `markrow_draw`, id `mappane-markrow`); the target's glyph is four corner brackets drawn by the face from ops (a diagram).
+- **Words:** the screen's words are the editor's (bus 9e4444); the row's items, the check line, the marks list and the price's setting are stand-ins [copy].
 
 ## Step 6: Go there (rewrite-map-6-1; no save change)
 
