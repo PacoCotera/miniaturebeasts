@@ -111,3 +111,25 @@ test("the picture is registered by id, outlines the land new since the lift, and
   assert.equal(outlined.rgba().length, MAPPANE_W * MAPPANE_H * 4);
   assert.notDeepEqual(outlined.rgba(), plain.rgba(), "the new land has its outline");
 });
+
+// The room's way to a target on a place he has only surveyed (never been in): the record does not name that place, but the Companion
+// holds every place it peeked at, so the pane reads it too and finds the way and its price the Companion shows after lift.
+test("a target on a surveyed place the dock has not been in has a way from the last start", async () => {
+  const { realm_neighbour } = await import("../../../src/state/realm.mjs");
+  const { map_way_crossings } = await import("../../../src/state/map-way.mjs");
+  const first = await map_pane_game(files, dock_doc((await save_made(() => [])).text));
+  const start = first.game.last_start;
+  const sides = [0, 1, 2, 3].map((side) => realm_neighbour(start, side)).filter((cell) => cell >= 0 && first.land.has[cell] === 1);
+  let reached = 0;
+  for (const near of sides) {
+    const { text } = await save_made((c) => [[near, 4, 4, 9, 9]]);
+    const doc = dock_doc(text);
+    const held = await map_pane_game(files, doc);
+    assert.equal(held.game.been[near], 0, "he has not been in the surveyed place");
+    station_plan_target(doc, near);
+    const made = await map_pane_game(files, doc);
+    assert.notEqual(made.land.world.lv[near], null, "its level is read for the way");
+    if (map_way_crossings(made.game, made.game.last_start, near) === 1) reached++;
+  }
+  assert.ok(reached > 0, "a surveyed place beside the start, over an open side, has a way of one crossing");
+});

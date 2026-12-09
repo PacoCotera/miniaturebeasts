@@ -20,6 +20,9 @@ import { mapfile_place } from '../../../src/store/mapfile.mjs';
 import { set_build, set_add, SET_OK } from '../../../src/store/set.mjs';
 import { land_missing, land_of_record } from '../../../src/store/land.mjs';
 import { mapweather_new } from '../../../src/render/mapweather.mjs';
+import { known_place_seen } from '../../../src/state/map-known.mjs';
+import { target_place } from '../../../src/state/map-target.mjs';
+import { MAP_CELLS } from '../../../src/data/expedition.mjs';
 import { map_card_lines, place_name, place_title } from '../../../src/ui/map-card.mjs';
 import { own_marks_new, own_marks_put, own_marks_clear } from '../../../src/state/own-marks.mjs';
 import { MAPMARK_CLEAR } from '../../../src/data/map.mjs';
@@ -96,6 +99,22 @@ async function land_get(files, rec) {
   return land;
 }
 
+// The places the way to the target crosses: every place he has seen (lifted a tile of, or been in) and the target's own. The record names
+// only the places he has been in, but the Companion holds every place it has peeked at (src/store/land.mjs land_need), and the way
+// (state/map-way.mjs) crosses only places whose levels are held, so the pane reads these too or it finds no way where the Companion does.
+async function land_way_add(files, land, game) {
+  const target = target_place(game);
+  const cells = [];
+  for (let cell = 0; cell < MAP_CELLS; cell++) {
+    if (land.has[cell] === 1 && (cell === target || known_place_seen(game, cell) === 1)) cells.push(cell);
+  }
+  const want = land_missing(land.world, cells);
+  const places = await Promise.all(want.map((cell) => files.read(land.dir + 'places/' + cell + '.bin')));
+  for (let i = 0; i < places.length; i++) {
+    if (set_add(land, places[i]) !== SET_OK) throw new Error('the place ' + want[i] + ' of the land is not whole');
+  }
+}
+
 // The game of the docked save, as the Companion opens it, with this dock's plan on it: `doc` is the shared file's parsed document (the
 // save in `doc.save`, the Station's part with its plan). Returns { game, land } or throws when the save does not read.
 export async function map_pane_game(files, doc) {
@@ -112,6 +131,7 @@ export async function map_pane_game(files, doc) {
     game_set_out(game, game.last_start, TIER_RANGE[game.dock.tier]);
     game.cell = game.last_start;
   }
+  await land_way_add(files, land, game);
   return { game, land };
 }
 
