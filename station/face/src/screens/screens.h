@@ -100,6 +100,10 @@ void library_family_key(int code);
 void bench_words(void);
 int bench_focus(focus_target_t *out, int cap);
 void bench_key(int code);
+/* The Map room (screens/map.c): its words, the target as they drew it, its keys */
+void map_words(void);
+int map_focus(focus_target_t *out, int cap);
+void map_key(int code);
 void idle_words(void);   /* Idle: the living window's code on frame.json idle, and its line (screens/home.c) */
 int home_focus(focus_target_t *out, int cap);
 void home_key(int code);

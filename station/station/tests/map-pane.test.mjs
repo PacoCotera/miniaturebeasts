@@ -4,59 +4,17 @@
 //   node --test station/station/tests/map-pane.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 globalThis.localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 const pane = await import("../src/map-pane.mjs");
-const { map_pane_files, map_pane_game, map_pane_keep, map_pane_seen_read } = pane;
+const { map_pane_game, map_pane_keep, map_pane_seen_read } = pane;
 const { map_pane_request, map_pane_picture } = pane;
 const P = await import("../src/pictures.mjs");
 const { asset } = await import("../../ui/assets.mjs");
-const { station_open, station_offer } = await import("../../../src/platform/station-old.mjs");
+const { files, save_made, dock_doc } = await import("./fixtures/map-doc.mjs");
 const { station_plan_mark, station_plan_target } = await import("../../../src/platform/station-old-plan.mjs");
-const { dock_out_new } = await import("../../../src/state/dock.mjs");
-const { record_new } = await import("../../../src/main-seed.mjs");
-const { restore_write } = await import("../../../src/state/restore.mjs");
-const { codec_write } = await import("../../../src/store/save/codec.mjs");
 const { MAPPANE_LEVEL, MAPPANE_LEVEL_WHOLE, MAPPANE_W, MAPPANE_H } = await import("../../../src/render/mappane.mjs");
 const { MARK_DISC } = await import("../../../src/data/map.mjs");
 const { MAPFILE_CELLS_W } = await import("../../../src/data/mapfile.mjs");
-
-const SEED = 10;
-const baked = new URL("../../../baked/", import.meta.url);
-const read = async (name) => new Uint8Array(readFileSync(new URL(name, baked)));
-const files = await map_pane_files(read);
-
-// A save with one expedition made: the places the realm's first start offers are in, and a block of the first of them is seen. `more`
-// widens what is seen, as a later expedition does.
-async function save_made(blocks) {
-  const rec = record_new(SEED);
-  const first = await map_pane_game(files, { save: codec_write(rec) });
-  const cells = [];
-  for (let i = 0; i < first.land.world.realm.start_n; i++) cells.push(first.land.world.realm.start_cell[i]);
-  for (const cell of cells) { rec.been[cell] = 1; }
-  const made = await map_pane_game(files, { save: codec_write(rec) });
-  const game = made.game;
-  for (const [cell, x0, y0, x1, y1] of blocks(cells)) {
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) game.place[cell].seen[y] |= 1 << x;
-  }
-  game.last_start = cells[0];
-  restore_write(rec, game, made.land.world);
-  return { text: codec_write(rec), cells };
-}
-
-// The shared file as the dock writes it, parsed as the Station reads it: the save in it, the Station's part of this dock.
-function dock_doc(text, plan) {
-  const map = new Map();
-  const store = { getItem: (key) => (map.has(key) ? map.get(key) : null), setItem: (key, value) => { map.set(key, String(value)); } };
-  const ad = station_open(store, "mbrw-", () => 1790000000000, () => 0.5);
-  const out = dock_out_new();
-  out.seed = SEED;
-  assert.equal(station_offer(ad, out, text), 0);
-  const doc = JSON.parse(store.getItem(ad.keys.save(ad.id)));
-  doc.st = { wid: doc.wid, dockN: 1, dock: { docked: true }, mapSeen: null };
-  if (plan) doc.st.plan = plan;
-  return doc;
-}
 
 test("the dock carries the save: the Station decodes the same game from the shared file", async () => {
   const { text, cells } = await save_made((c) => [[c[0], 4, 4, 9, 9]]);
@@ -118,7 +76,12 @@ test("the picture is registered by id, outlines the land new since the lift, and
   const other = await map_pane_request(files, doc, { ...room, level: MAPPANE_LEVEL_WHOLE });
   assert.notEqual(other.id, ask.id, "the whole land is another picture");
   P.registerPictures([other], {});
-  assert.deepEqual(P.droppedPictures(), [ask.id], "the old one goes");
+  assert.deepEqual(P.droppedPictures(), [], "the one shown before stays a scene longer: the face repaints only when the slot under a picture changes");
+  const third = await map_pane_request(files, doc, { ...room, cursor: start });
+  P.registerPictures([third], {});
+  assert.deepEqual(P.droppedPictures(), [ask.id], "and the one before that goes");
+  P.registerPictures([other], {});
+  assert.deepEqual(P.droppedPictures(), [], "a picture asked for again is the latest, and the one shown stays");
   const plain = map_pane_picture(files, ask.input.made, { ...ask.input.room, before: null });
   const outlined = map_pane_picture(files, ask.input.made, ask.input.room);
   console.log(`# map pane ${ask.id}: rendered in ${outlined.ms.toFixed(1)} ms`);

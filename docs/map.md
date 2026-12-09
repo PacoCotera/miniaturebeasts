@@ -552,6 +552,17 @@ OWNER 2026-12-08: "build the map room (map step 7) as the pictures show".
 - **The record of the land seen** is kept at lift (`intents/frame.mjs`, `st.mapSeen`, base64); a save that did not carry the land, or files that did not come, leave no record and no outline.
 - **The Station's tree imports named files of `src/`;** `src/` never imports the Station (`docs/architecture.md`).
 
+## The Station's map room: the screen (map-room-screen-1)
+
+OWNER 2026-12-08: "build the map room (map step 7) as the pictures show". Pictures 1 and 2 of the walkthrough; marks and the target are the next job's.
+
+- **The way in** is a door on the Probe bench (`bench.json` `regions.door`, one plate with one word between the two modules, drawn and offered only while the Companion is docked). ✓ on it opens the room (`intents/map.mjs` `open`); the Home key's ladder is unchanged. ← returns to the bench with the ring on the door; a lift while he is in the room puts him on the bench.
+- **The screen** is `map.json`: the pane (the picture of `map-pane.mjs`, 672 x 504) and the card (the Companion's own `map_card_lines`, up to ten, the place's first line as the card's title). Before the cursor has moved the card counts the trip: the places with a trodden line, and how many of them he had not been in at the last dock (`mappane_trip`, against the record kept at lift; with none kept, the walked count alone). The face draws it in `screens/map.c`; the view is `views/map-props.mjs`.
+- **The cursor and the window** are the room's state (`UI.map`, `map-room.mjs`): the pad's steps (`step:up | down | left | right`, the face's stepper) move the cursor one place over the whole land and the window follows the fewest places that keep it in view; the first press shows the cursor in the middle of the window. The window opens round the last set-out. The picture is asked of `map_pane_now` and shows when it is made; the card is read from the same request, so the picture and the card always agree.
+- **Call** on this one screen is the map's own key: the whole land, and Call again returns to the pane. It shows no key tags here; every other screen keeps Call as it is (`intents/frame.mjs` `call` says why).
+- **The reach square** (the dashed square round the last set-out) is drawn in the pane only while a target is set, and never for a save that has not set out (`last_start` -1): the Companion's own screens keep drawing it as they did (`ask.no_reach_square`).
+- **✓ does nothing yet** and the bottom line has no ✓ word.
+
 ## Not verified
 
 - The reach view, element by element: the list is from reading the reference's draw code and one pair, not from running the reference. Not read: `dewDir` (row 20), `softMarkPB` and `wadeMarkPB` (row 16), `sendWay` (row 37), the sector's maker (`sectorOf`: what a line's points and a destination's kinds are). Not measured: any picture of told land drawn the first way (the tone's numbers are the tables', not a still's); how many 1 px pixels of a seed are the road's sand; 3W's, 3T's and 3E's sizes (my estimate, no brief yet); beacons on the 47 other seeds (seed 61 has none).

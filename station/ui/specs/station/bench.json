@@ -53,6 +53,11 @@
    "meaning": { "dock": { "slice": "mark-dock-24x24", "at": [112, 64], "size": [24, 24] }, "plates": { "icon": [16, 16], "forms": {"row": {"upTo": 4, "first": [776, 164, 16, 16], "pitch": [24, 0], "grid": [4, 1]}}, "count": "the tier's (3 or 4)", "whole": "icon-shield-16", "gone": "icon-shield-gone-16", "off": "the first two whole, the rest gone", "offWhole": 2, "on": "all whole" }, "rule": "the switch's meaning as a picture: the dock, then the plates it leaves whole" },
    "states": { "off": "the knob left, the lamp off", "on": "the knob right, the lamp well" }
   },
+  "door": {
+   "rect": [624, 232, 312, 32], "component": "panel", "build": "bezel", "radius": 8, "fill": "panel", "edge": "hairline", "bevel": "bevel", "inStates": ["docked"],
+   "word": { "at": [16, 6], "role": "heading" }, "ground": "panel",
+   "note": "the door to the Map room (map.json), in the gap between the two modules: one plate with one word, only while the Companion is docked; the Map room opens only then"
+  },
   "slot": {
    "rect": [624, 272, 312, 248], "component": "panel", "build": "module", "word": [16, 12], "lamp": [284, 12, 12, 12],
    "socket": { "at": [16, 48], "size": [160, 160], "slice": "bench-socket-160" },
@@ -91,12 +96,13 @@
   "graph": {
    "fallback": "none",
    "plates": { "right": { "nearestIn": "module" }, "left": "none", "up": "none", "down": "none" },
-   "module": { "order": ["switch", "slot"], "left": ["plates", "none"], "right": "none" }
+   "module": { "order": ["switch", "door", "slot"], "left": ["plates", "none"], "right": "none" }
   },
   "primitives": "lvgl-switch.md §2.6.1 governs: `order` steps ▲ ▼ through the list as written, skipping ids that are not present, stopping at the ends; nearestIn takes the row nearest the ring",
   "targets": {
    "plates": { "group": "plates", "shape": { "rect": 0 }, "box": "the union of the drawn plates (regions.plates.places[count], 32×32)", "lift": 2, "present": "docked only", "enabled": "a plate is gone" },
    "switch": { "group": "module", "shape": { "rect": 6 }, "box": "regions.switch.rect", "lift": 2, "enabled": "always" },
+   "door": { "group": "module", "shape": { "rect": 6 }, "box": "regions.door.rect", "lift": 2, "present": "docked only", "enabled": "always" },
    "slot": { "group": "module", "shape": { "rect": 6 }, "box": "regions.slot.rect", "lift": 2, "enabled": "docked and tier 1 (short included)" }
   },
   "held": "while events.mend or events.install holds, the face moves no focus and sends no intent but room:<x> (kept by the host and dispatched when the hold ends); the ring stays drawn where it is, with its lift, through the hold (unlike habitat.json); it is not redrawn",
@@ -104,10 +110,15 @@
   "vectors": [
    { "from": "plates", "key": "right", "to": "slot", "note": "the row nearest the plates (centre y 496): the slot (396), not the switch (160)" },
    { "from": "plates", "key": "up", "to": "plates" },
-   { "from": "switch", "key": "down", "to": "slot" },
+   { "from": "switch", "key": "down", "to": "door" },
    { "from": "switch", "key": "up", "to": "switch" },
    { "from": "slot", "key": "down", "to": "slot" },
-   { "from": "slot", "key": "up", "to": "switch" },
+   { "from": "slot", "key": "up", "to": "door" },
+   { "from": "door", "key": "up", "to": "switch" },
+   { "from": "door", "key": "down", "to": "slot" },
+   { "from": "door", "key": "left", "to": "plates" },
+   { "from": "door", "key": "right", "to": "door" },
+   { "from": "door", "key": "confirm", "intent": "confirm", "to": "door" },
    { "from": "slot", "key": "left", "to": "plates" },
    { "state": "away", "from": "switch", "key": "left", "to": "switch" },
    { "from": "plates", "key": "down", "to": "plates" },
@@ -150,6 +161,7 @@
   "title": "Companion",
   "back": "Home",
   "modules": { "switch": "Mend", "slot": "Upgrade" },
+  "door": "Map room",
   "mend": "Mend a plate",
   "toMend": "{n in words} {plate|plates} to mend",
   "mendOutcome": "Shield takes {n in words} {strike|strikes}",
@@ -164,6 +176,7 @@
   "short": "needs more {icons}",
   "dockFirst": "dock the Companion first",
   "fitted": "the upgrade is fitted",
+  "doorNote": "[copy] the door's word is a stand-in for the editor",
   "note": "today's words in the frame's zones (station-layouts.md, The frame); the string table's words replace them"
  },
  "buildChanges": [

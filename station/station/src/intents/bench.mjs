@@ -1,7 +1,8 @@
-// The Probe bench's intents (bench.json): ✓ on the plates mends one, ✓ on the switch sets whether the dock mends every plate, ✓ on the slot fits the upgrade (the first ✓ arms, the second fits; short, it says so and spends nothing),
+// The Probe bench's intents (bench.json): ✓ on the plates mends one, ✓ on the switch sets whether the dock mends every plate, ✓ on the slot fits the upgrade (the first ✓ arms, the second fits; short, it says so and spends nothing), ✓ on the door opens the Map room (docked only),
 // ← goes Home with the ring on the Probe module. The events are the spec's (events.mend, switch, install): no constant of time lives here; reduced motion sends hold 0.
 import * as S from "../state.mjs";
 import { openPanel } from "./panel.mjs";
+import { open as openMap } from "./map.mjs";
 
 const fill = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => (k in o ? o[k] : "{" + k + "}"));
 const play = (h, name, over = {}) => { const e = h.specs.bench.events[name]; h.play({ kind: e.kind, target: e.target, ms: e.ms, hold: h.motion() ? e.hold : 0, ...over }); };
@@ -9,7 +10,7 @@ const play = (h, name, over = {}) => { const e = h.specs.bench.events[name]; h.p
 // The ring moved to a target of the bench (the face says `plates`, `switch` or `slot`): the bench keeps it.
 export function focus(h, target) { h.ui.bench.f = target; }
 
-// `target`: plates | switch | slot.
+// `target`: plates | switch | door | slot.
 export function intent(h, target, verb) {
   const b = h.ui.bench, Sg = h.specs.bench.strings;
   if (verb === "back") { h.ui.home.f = "companion"; h.goto("home"); return; }
@@ -25,6 +26,8 @@ export function intent(h, target, verb) {
   } else if (target === "switch") {
     const was = !!h.st.mendFull; S.setMendFull(h.st, !was);
     play(h, "switch", { from: was ? 1 : 0, to: was ? 0 : 1 }); h.save();
+  } else if (target === "door") {
+    if (docked) openMap(h);   // the Map room opens only while the Companion is docked
   } else if (target === "slot") {
     if (!docked || S.tierNow(h.st, h.sv) >= 2) return;   // away: the Probe is out; fitted: nothing more to fit
     openPanel(h, "bench", "fitUpgrade");   // the Fit it card runs fitNow

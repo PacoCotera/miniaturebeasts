@@ -1,0 +1,80 @@
+{
+ "screen": "map",
+ "layout": {
+  "stage": "field",
+  "opening": [0, 40, 1024, 522],
+  "note": "the layout check (ui/specs/layout.mjs): the stage kind and the opening; painted, columns, groups, slots and bleed are UI/UX's with the AD"
+ },
+ "device": "station",
+ "spec": "design/style-guide/station-layouts.md",
+ "frame": "frame.json",
+ "status": "The Map room: the Companion's own map, bigger, on the Station's face, opened from a door on the Probe bench while the Companion is docked. The pane (672 x 504) with the card beside it (map-room-pictures-2 pictures 1 and 2). Marks, the target and the weather are not here: the room's check key does nothing yet.",
+ "note": "The one home of the Map room's numbers. Rectangles are [x, y, w, h] at 1x on 1024 x 600 and every picture is drawn 1:1. The pane is one picture the Station draws with the Companion's own map drawer (map-pane.mjs), cursor and all; the card is the face's own panel with the Companion's own card lines, in the frame's type roles. Every word is a stand-in for the editor.",
+ "states": ["map"],
+ "initial": "map",
+ "stateRule": "One state. Call changes the level the pane is drawn at (the reach at 2 px a tile, or the whole land at 1 px), never the layout",
+ "regions": {
+  "stage": {
+   "rect": [0, 40, 1024, 522],
+   "component": "frame",
+   "part": "stage",
+   "fill": "frame.json colours.stageGround",
+   "note": "the ground under the pane and the card, between the top bar and the bottom line"
+  },
+  "pane": {
+   "rect": [16, 48, 672, 504],
+   "note": "the map: one picture of 672 x 504 at the room's level, the cursor drawn in it; the picture is the host's (props regions.pane.picture), none until the Station has drawn it"
+  },
+  "card": {
+   "rect": [704, 48, 304, 504],
+   "component": "panel",
+   "build": "bezel",
+   "radius": 8,
+   "fill": "panel",
+   "edge": "hairline",
+   "bevel": "bevel",
+   "pad": 16,
+   "kicker": { "y": 18, "role": "quiet" },
+   "title": { "y": 46, "role": "name" },
+   "flow": { "gap": 8, "role": "body", "width": 272 },
+   "ground": "panel",
+   "note": "the card of the place under the cursor: a small line of what it is, the place's first line as its title, then the rest of the Companion's own card lines (up to ten) flowing down, wrapped to the card's width. Before the cursor moves it counts the trip"
+  }
+ },
+ "focus": {
+  "initial": "pane",
+  "graph": {
+   "fallback": "none",
+   "pane": { "stepper": ["left", "right", "up", "down"] }
+  },
+  "targets": {
+   "pane": { "group": "pane", "shape": { "rect": 0 }, "box": "regions.pane.rect", "lift": 0, "note": "the one target: the cursor is drawn inside the picture, so the pad sends steps and no ring is drawn" }
+  },
+  "vectors": []
+ },
+ "keys": {
+  "pad": "sends step:up | step:down | step:left | step:right on the pane; the host moves the cursor and the next picture shows it",
+  "confirm": "nothing yet: marks and the target are the next job's",
+  "call": "the whole land, and Call again returns to the pane, as on the Companion. On this screen Call does not show the key tags (frame.json navigation.call): the one exception to Call's one meaning, because the pad here moves a cursor over a map and the whole land is what Call means on every map",
+  "back": "the Probe bench, where the door is",
+  "room": "as everywhere (frame.json navigation.roomKeys)"
+ },
+ "bottomLine": {
+  "ok": null,
+  "subject": "strings.move",
+  "back": "strings.back",
+  "note": "no ✓ word: the check key does nothing here yet"
+ },
+ "strings": {
+  "title": "Map room",
+  "back": "Companion",
+  "move": "Move · Call whole land",
+  "moveWhole": "Move · Call closer",
+  "tripKicker": "This trip",
+  "tripTitle": "What this trip showed",
+  "tripWalked": "{walked} places walked",
+  "tripNew": "{walked} places walked · {fresh} of them new",
+  "placeKicker": "The place under the cursor",
+  "note": "stand-ins [copy]: the editor's words replace them"
+ }
+}

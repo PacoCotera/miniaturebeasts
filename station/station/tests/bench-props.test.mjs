@@ -73,6 +73,14 @@ test("the state, the plates and the cradle follow the dock and the tier; away dr
 });
 
 const noPlate = ({ plate, ...r }) => { assert.match(plate, /^plate-device-\d+x128$/); return r; };   // fix 2: the module's plate follows its rect
+test("the door to the Map room is a target between the two modules while docked, and not there away; ✓ on it says the door's word", () => {
+  const docked = build(world({ shield: 3 }), { f: "door", install: false }), away = build(world({ docked: false }), { f: "door", install: false });
+  assert.deepEqual(docked.props.focus.targets.map((t) => t.id), ["plates", "switch", "door", "slot"]);
+  assert.equal(docked.props.focus.cur, "door");
+  assert.equal(docked.line.ok, Sg.door, "the stand-in word [copy]");
+  assert.deepEqual(away.props.focus.targets.map((t) => t.id), ["switch", "slot"], "no door away");
+  assert.equal(away.props.focus.cur, "switch", "the ring that was on the door moves to the switch at a lift");
+});
 test("the switch: its count is the tier's plates, its whole the dock's floor or all; the lamp is well when on", () => {
   let b = build(world({ mendFull: false })); assert.deepEqual(noPlate(b.props.regions.switch), { state: "off", lamp: "off", count: 3, whole: S.DOCK_MEND_FLOOR });
   b = build(world({ mendFull: true })); assert.deepEqual(noPlate(b.props.regions.switch), { state: "on", lamp: "well", count: 3, whole: 3 });
@@ -93,10 +101,10 @@ test("the slot, in order: fitted at tier 2; dim away; ready when affordable (the
 test("the focus: the plates when docked and a plate is gone, else the switch; the ring the player left is kept; the plates are not offered away; the targets and what is enabled", () => {
   assert.equal(build(world({ shield: 2 })).props.focus.cur, "plates"); assert.equal(build(world({ shield: 3 })).props.focus.cur, "switch"); assert.equal(build(world({ docked: false, shield: 1 })).props.focus.cur, "switch");
   assert.equal(build(world({ shield: 2 }), { f: "slot", install: false }).props.focus.cur, "slot", "kept"); assert.equal(build(world({ docked: false }), { f: "plates", install: false }).props.focus.cur, "switch", "no plates away");
-  let t = build(world({ shield: 2 })).props.focus.targets; assert.deepEqual(t, [{ id: "plates", group: "plates", enabled: true }, { id: "switch", group: "module", enabled: true }, { id: "slot", group: "module", enabled: true }]);
-  t = build(world({ shield: 3, e: 0, d: 0 })).props.focus.targets; assert.deepEqual(t.map((x) => [x.id, x.enabled]), [["plates", false], ["switch", true], ["slot", true]], "every plate whole: the plates disabled; the slot short is still enabled");
+  let t = build(world({ shield: 2 })).props.focus.targets; assert.deepEqual(t, [{ id: "plates", group: "plates", enabled: true }, { id: "switch", group: "module", enabled: true }, { id: "door", group: "module", enabled: true }, { id: "slot", group: "module", enabled: true }]);
+  t = build(world({ shield: 3, e: 0, d: 0 })).props.focus.targets; assert.deepEqual(t.map((x) => [x.id, x.enabled]), [["plates", false], ["switch", true], ["door", true], ["slot", true]], "every plate whole: the plates disabled; the slot short is still enabled");
   t = build(world({ docked: false })).props.focus.targets; assert.deepEqual(t.map((x) => [x.id, x.enabled]), [["switch", true], ["slot", false]], "away: no plates target, the slot nothing to send");
-  t = build(world({ tier: 2, shield: 4 })).props.focus.targets; assert.deepEqual(t.map((x) => [x.id, x.enabled]), [["plates", false], ["switch", true], ["slot", false]], "fitted: the slot sends nothing");
+  t = build(world({ tier: 2, shield: 4 })).props.focus.targets; assert.deepEqual(t.map((x) => [x.id, x.enabled]), [["plates", false], ["switch", true], ["door", true], ["slot", false]], "fitted: the slot sends nothing");
 });
 
 test("the bottom line, by the focused target, from the spec's strings", () => {
