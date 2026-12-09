@@ -28,8 +28,9 @@ import { map_pane_picture } from "./map-pane.mjs";
 import { scaleBarPicture } from "./scale-bar.mjs";
 import { registerReading, discPicture } from "./reading-pictures.mjs";
 
-const LINEAGE_IDS = {};   // Level 3's current entry of each kind (lineagefar, lineagemini), a newer one supersedes it; the map room's pane (mappane) likewise;
+const LINEAGE_IDS = {};   // Level 3's current entry of each kind (lineagefar, lineagemini), a newer one supersedes it;
 // and Level 2's page: [shown, the one before]
+const MAPPANE_SHOWN = [];   // the map room's pane pictures the face holds, the oldest first: the one shown and the one before it (see the mappane case)
 const FACE_STAGE = new Map();   // the stage each face entry was drawn at
 const DROPPED = [];   // the ids whose entry a newer picture superseded: the host drops them on the face (the Library 3 gate's P4: the face's table recycles only by least recent use)
 // The superseded ids since the last call, taken (the host drops each on the face).
@@ -233,12 +234,15 @@ export function registerPictures(reqs, env) {
       }
       case "mappane": {
         // the map room's pane (map-pane.mjs): the Companion's own map drawer on the docked save, made once for an id (the digest of what it
-        // draws); the old one is dropped, as the lineage's is; its time printed. r.input: { files, made, room } as map-pane.mjs makes them
+        // draws); its time printed. r.input: { files, made, room } as map-pane.mjs makes them. The face repaints a picture only when the slot under
+        // it changes, and a dropped picture's slot is the next one's: so the picture shown before this one stays a scene longer, and only the one
+        // before that goes (a new pane never lands in the slot of the one it replaces).
         const [width, height] = r.size;
+        const at = MAPPANE_SHOWN.indexOf(r.id);
+        if (at >= 0) MAPPANE_SHOWN.splice(at, 1);
+        MAPPANE_SHOWN.push(r.id);
+        while (MAPPANE_SHOWN.length > 2) { const old = MAPPANE_SHOWN.shift(); dropAsset(old); DROPPED.push(old); }
         if (hasAsset(r.id)) break;
-        const old = LINEAGE_IDS.mappane;
-        if (old && old !== r.id) { dropAsset(old); DROPPED.push(old); }
-        LINEAGE_IDS.mappane = r.id;
         const build = () => {
           const pane = map_pane_picture(r.input.files, r.input.made, r.input.room);
           console.log(`# map pane ${r.id}: rendered in ${pane.ms.toFixed(1)} ms`);

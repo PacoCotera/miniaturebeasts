@@ -76,7 +76,12 @@ test("the picture is registered by id, outlines the land new since the lift, and
   const other = await map_pane_request(files, doc, { ...room, level: MAPPANE_LEVEL_WHOLE });
   assert.notEqual(other.id, ask.id, "the whole land is another picture");
   P.registerPictures([other], {});
-  assert.deepEqual(P.droppedPictures(), [ask.id], "the old one goes");
+  assert.deepEqual(P.droppedPictures(), [], "the one shown before stays a scene longer: the face repaints only when the slot under a picture changes");
+  const third = await map_pane_request(files, doc, { ...room, cursor: start });
+  P.registerPictures([third], {});
+  assert.deepEqual(P.droppedPictures(), [ask.id], "and the one before that goes");
+  P.registerPictures([other], {});
+  assert.deepEqual(P.droppedPictures(), [], "a picture asked for again is the latest, and the one shown stays");
   const plain = map_pane_picture(files, ask.input.made, { ...ask.input.room, before: null });
   const outlined = map_pane_picture(files, ask.input.made, ask.input.room);
   console.log(`# map pane ${ask.id}: rendered in ${outlined.ms.toFixed(1)} ms`);

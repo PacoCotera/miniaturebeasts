@@ -68,8 +68,8 @@
  "strings": {
   "title": "Map room",
   "back": "Companion",
-  "move": "Pad moves · Call shows the whole land",
-  "moveWhole": "Pad moves · Call comes closer",
+  "move": "Move · Call whole land",
+  "moveWhole": "Move · Call closer",
   "tripKicker": "This trip",
   "tripTitle": "What this trip showed",
   "tripWalked": "{n} places walked",
