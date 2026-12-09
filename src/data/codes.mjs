@@ -176,7 +176,7 @@ export const MSG_NIGHT_FED_MORE = 35; // a = id of the first, b = how many other
 export const MSG_NIGHT_WOKEN = 36;    // a = id: "Night. Gale was woken · no pod tonight"
 export const MSG_WOKE_SET = 37;       // a = id: "Gale woke where her pod lay"
 export const MSG_TOOK_HER = 38;       // a = id: "Gale's pod · it goes home in the crate"
-export const MSG_NOTHING_MOVING = 39; // a wait in which nothing changed in sight: "Nothing is moving here · ← Leave"
+export const MSG_NOTHING_MOVING = 39; // a wait in which nothing changed in sight: "Nothing is moving here · ← menu"
 export const MSG_DOCKED = 40;         // a field press while docked, refused: a = DOCK_SAY_* (the first of a dock says why and what to do)
 // the Station took crates at the dock: a = the pods in them (0: the supplies alone) — "The Station has them · 2 pods"
 export const MSG_STATION_HAS = 41;
