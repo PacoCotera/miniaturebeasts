@@ -56,11 +56,19 @@ export function place_where(loaded, game, cell) {
   return WORD_LAND_NAME[loaded.realm.land[cell]];
 }
 
+// Is the place on the map, told of though he has not seen it?
+function place_surveyed(loaded, cell) {
+  return loaded.map.ok === 1 && loaded.map.told[cell] === 1;
+}
+
+// The name a card may head itself with: the place's, where he has seen it or the map tells of it; '' for a place not known at all.
+export function place_title(loaded, game, cell) {
+  return known_place_seen(game, cell) === 1 || place_surveyed(loaded, cell) ? place_name(loaded, game, cell) : '';
+}
+
 // The place's own line. A name that would crowd the line out of its room stands alone.
 function place_line(loaded, game, cell) {
-  if (known_place_seen(game, cell) === 0) {
-    return loaded.map.ok === 1 && loaded.map.told[cell] === 1 ? WORD_CARD_SURVEYED : WORD_CARD_NOT_KNOWN;
-  }
+  if (known_place_seen(game, cell) === 0) return place_surveyed(loaded, cell) ? WORD_CARD_SURVEYED : WORD_CARD_NOT_KNOWN;
   const name = place_name(loaded, game, cell);
   const line = name + (known_place_today(game, cell) === 1 ? WORD_CARD_SEEN_TODAY : WORD_CARD_SEEN_BEFORE);
   return type_w(type_clean(line), 0) > MSG_ROOM ? name : line;

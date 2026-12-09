@@ -452,6 +452,7 @@ export function onFaceMessage(h, m) {
     if (m.screen === "vivarium") { if (UI.screen === "vivarium") INTENTS.vivarium.focus(h, m.target); return; }   // the ring on a chip shows its view; a flip turns the page while carrying
     if (m.screen === "habitat") { if (UI.screen === "habitat" && !UI.hab.namer && !UI.hab.placer && !UI.hab.hatchcard) habitatFocus(h, m.target); return; }   // and habitat's under an overlay
     if (m.screen === "bench") { if (UI.screen === "bench") INTENTS.bench.focus(h, m.target); return; }
+    if (m.screen === "map") { if (UI.screen === "map") INTENTS.map.focus(h, m.target); return; }   // the ring on an item of the row he opened
     if (m.screen === "settings") { if (UI.screen === "settings") INTENTS.settings.focus(h, m.target); return; }
     if (m.screen === "library") { if (UI.screen === "library") INTENTS.library.focus(h, m.target); return; }
     if (m.screen === "sitting") { if (UI.screen === "sitting") INTENTS.sitting.focus(h, m.target); return; }
