@@ -170,9 +170,9 @@ function gate_line(loaded, game, cell, side) {
 
 // The way to the target and its price in light, on the card of the place that is the target: "3 crossings · 30 light · +10 to the flag",
 // the part after the dot left out where the flag is that place or no way to it is known, and the whole line where it would crowd its room.
-// Where Go there is offered the line begins with its words.
+// Where Go there is offered the line begins with its words. The place the walk stands in has no way: it is here.
 function way_line(game, cell) {
-  if (cell !== target_place(game)) return '';
+  if (cell !== target_place(game) || cell === game.cell) return '';
   const seen = map_way_crossings(game, game.cell, cell);
   if (seen < 0) return WORD_WAY_NONE;
   const go = map_go_there_crossings(game);   // Go there walks the way over places he has been in, which can be longer than the seen way
