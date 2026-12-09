@@ -90,13 +90,14 @@ export function dock(h, fromIdle = false, keysElsewhere = false) {
   if (h.ui.screen === "bench") { const b = h.ui.bench; if (!r.docked && b.f === "plates") b.f = "switch"; }   // a cut to the new state: lifted, the plates are gone from the bench and the ring moves to the switch; docked, the ring stays
   h.save(); return r;
 }
-// At a lift the Station keeps what the docked save showed of the land (map-pane.mjs), so the map room can outline what the next trip adds. The
-// land's files are read off the key's path; the record is written when ready, to the dock it was made at. A save the dock did not carry, or
-// a land that did not come, leaves no record and the room draws no outline.
-function keepMapSeen(h) {
-  const doc = h.sv, dockN = h.st.dockN;
+// At a lift the Station keeps what the docked save showed of the land (map-pane.mjs), so the map room can outline what the next trip
+// adds. The land's files are read off the key's path; the record is written when ready, to the dock it was made at. A save the dock did
+// not carry, or a land that did not come, leaves no record and the room draws no outline.
+function keepMapSeen(host) {
+  const doc = host.sv, dockN = host.st.dockN;
   if (typeof doc.save !== "string") return;
-  map_pane_open().then((files) => map_pane_keep(files, doc)).then((text) => { if (h.st.dockN === dockN) { h.st.mapSeen = text; h.save(); } })
+  const keep = (text) => { if (host.st.dockN === dockN) { host.st.mapSeen = text; host.save(); } };
+  map_pane_open().then((files) => map_pane_keep(files, doc)).then(keep)
     .catch((error) => console.warn("the map room's record of the land was not kept: " + error.message));
 }
 // The lift's send-off (frame.json navigation.dock.plates; specs/station-dock-arrival-spec.md §4, amended by R4b): the frame only, the screen never changes and nothing in the living window moves (the carried set is never drawn in a room: its tiles' glyph

@@ -48,17 +48,21 @@ export function map_pane_open(read = baked_fetch) {
 // What every land shares, read once: the tile set, the walk art (its palette is the pane's), the creature art and the map's pieces, as
 // the page's `loaded` holds them. `lands` keeps each seed's places as they are read; `read` is how a file is got.
 export async function map_pane_files(read) {
-  const [tiles, walk, creature, mapmarks] = await Promise.all([PACK_TILES, PACK_WALK, PACK_CREATURE, PACK_MAPMARKS].map((family) => read(pack(family))));
+  const families = [PACK_TILES, PACK_WALK, PACK_CREATURE, PACK_MAPMARKS];
+  const [tiles, walk, creature, mapmarks] = await Promise.all(families.map((family) => read(pack(family))));
   const set = tiles_load(tiles);
   const art = walkart_load(walk);
   const wild = creatureart_load(creature, art.art.palette);
   const mapart = mapart_load(mapmarks);
-  for (const made of [set, art, wild, mapart]) if (made.err !== 0) throw new Error('a file of the map is not whole (code ' + made.err + ')');
+  for (const made of [set, art, wild, mapart]) {
+    if (made.err !== 0) throw new Error('a file of the map is not whole (code ' + made.err + ')');
+  }
   art.art.creature_rows = wild.art.rows;
   art.art.creature_minis = wild.art.minis;
   return {
     loaded: {
-      set: set.set, blocked: set.set.blocked, art: art.art, mapart, mapweather: mapweather_new(), realm: null, map: null, map_place: mapfile_place,
+      set: set.set, blocked: set.set.blocked, art: art.art, mapart, mapweather: mapweather_new(),
+      realm: null, map: null, map_place: mapfile_place,
     },
     lands: new Map(), read,
   };
@@ -96,12 +100,13 @@ export async function map_pane_game(files, doc) {
   if (restore_load(decoded.record, game, land.world) !== SAVE_OK) throw new Error('the docked save does not stand on its land');
   const inn = dock_in_new();
   if (station_in_read(doc, doc.companionId, inn) === 1) dock_plan_take(game, inn);
-  game.start_cell = game.last_start;   // at home the game has no start; the pane draws the reach round the last set-out, as the reach view does
+  // at home the game has no start; the pane draws the reach round the last set-out, as the reach view does
+  game.start_cell = game.last_start;
   return { game, land };
 }
 
 // The record of what the docked save shows, to keep at lift (mappane_seen_take's), as text: the Station's part of the file holds JSON.
-// `doc` is the shared file's document as it stands at the lift (the save the Companion docked with, and no plan: the plan is not land seen).
+// `doc` is the shared file's document as it stands at the lift: the save the Companion docked with (the plan is not land seen).
 export async function map_pane_keep(files, doc) {
   const { game } = await map_pane_game(files, doc);
   const seen = mappane_seen_new();
@@ -124,8 +129,19 @@ export function map_pane_seen_read(text) {
   return seen;
 }
 
+// What the face's table takes of a picture: its size and rgba() (RGBA bytes, straight alpha), as pixels.mjs's PB offers.
+class PanePicture {
+  constructor(rgba, ms) {
+    this.w = MAPPANE_W;
+    this.h = MAPPANE_H;
+    this.bytes = rgba;
+    this.ms = ms;
+  }
+  rgba() { return this.bytes; }
+}
+
 // The pane's picture as RGBA, from what map_pane_game made: `room` is mappane_draw's ({ level, col, row, cursor, from, before }). Returns
-// { w, h, rgba, ms }: the draw's own time, and the palette numbers made into colours.
+// a PanePicture: the palette numbers made into colours, and the draw's own time.
 export function map_pane_picture(files, made, room) {
   const start = performance.now();
   const loaded = { ...files.loaded, realm: made.land.world.realm, map: made.land.map };
@@ -140,7 +156,7 @@ export function map_pane_picture(files, made, room) {
     rgba[i * 4 + 2] = palette[colour + 2];
     rgba[i * 4 + 3] = 255;
   }
-  return { w: MAPPANE_W, h: MAPPANE_H, rgba, ms: performance.now() - start };
+  return new PanePicture(rgba, performance.now() - start);
 }
 
 // The id of a picture of the pane: the digest of what it draws, as the lineage picture's is, so a new cursor, window, plan or dock is a new
