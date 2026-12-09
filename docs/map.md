@@ -222,8 +222,8 @@ OWNER 2026-12-08: "build the map room (map step 7) as the pictures show".
 
 OWNER 2026-12-08: "build the map room (map step 7) as the pictures show".
 
-- **The Station's two acts** (`platform/station-old-plan.mjs`, on the parsed shared file): `station_plan_mark` (the game's own `own_marks_put`: eight, the ninth takes the place of the oldest, one to a tile, wherever each was set) and `station_plan_target` (a realm cell, or -1 to clear). They write `st.plan`, the Station's part of the file, with the dock count (`dockN`) of the dock they were made in; a plan of an earlier dock is never read. No face screen calls them yet: part 4's room does.
-- **Home starts from the Companion's own:** `dock_out` carries his marks and his target place (`marks_n`, `marks_*`, `target`); the file holds them as `marks` (`{ c, x, y, s }`) and `target`. The Station keeps no other copy.
+- **The Station's two acts** (`platform/station-old-plan.mjs`, on the parsed shared file): `station_plan_mark` (the game's own `own_marks_put`: eight, the ninth takes the place of the oldest, one to a tile, wherever each was set) and `station_plan_target` (a realm cell, or -1 to clear). They write `st.plan`, the Station's part of the file, with the dock count (`dockN`) of the dock they were made in; a plan of an earlier dock is never read. `station_plan_mark` takes the marks the map room's working copy of the docked save holds. No face screen calls them yet: the room's screen does.
+- **Home starts from the Companion's own:** the dock carries the whole save (below), and the Station's plan starts from the marks in it. There is no second copy of his marks or target in `dock_out` or beside the save in the file.
 - **Taken at lift:** `dock_in` carries the plan (`plan_marks*`, `plan_target*`, `station-old-in.mjs`: a place, tile or shape out of range is left out). `dock_plan_take` replaces the marks through `own_marks_put` and sets or clears the target (`game_set_target`, a Loika target goes too). It runs when the page lifts (`main-dock.mjs` `link_lift`, which reads the file first) and when the Station lifted it (`dock_take`). Nothing else the Station writes chooses for the walk: not the start, not who boards.
 
 ## Step 6: Go there (rewrite-map-6-1; no save change)
@@ -538,7 +538,19 @@ The map room's picture is the Companion's own map drawer looking through a windo
 - `hide_loikas`: a table by place; where it holds 1 (the places the way to the target runs through) the Loikas' marks (seen today, seen earlier, the kinds seen) are left out.
 - `trod_colour`: the trodden dot's one colour (`MAPTROD_WHITE`) is drawn in the room's own (`MAPTROD_ROOM`, palette 45, the pink). The dot is the signed piece; a 2 px dot would be a new piece from the pixel desk.
 
-The outline of the land new since he left is the pane's own: the Station keeps `mappane_seen_take`'s record (every place's seen rows, a place he has been in whole: 40,960 bytes) at each dock, and the pane draws a 1 px cream line with a dark pixel outside it round the tiles seen now and not in that record.
+The outline of the land new since he left is the pane's own: the Station keeps `mappane_seen_take`'s record (every place's seen rows, a place he has been in whole: 40,960 bytes) at each lift, and the pane draws a 1 px cream line with a dark pixel outside it round the tiles seen now and not in that record.
+
+**Call's whole land** is the pane's second level: `room.level` is `MAPPANE_LEVEL` (14 x 9 places at 2 px a tile, from `room.col` and `room.row`) or `MAPPANE_LEVEL_WHOLE` (all 16 x 20 places at 1 px a tile, 384 x 560, centred across and scrolled down by the Companion's own `map_whole_top` so the cursor's place, or with none the place the way starts at, stays in the 504 px). The outline and the options are the same at both levels.
+
+## The Station's map room: the docked save reaches the Station (map-room-pane-station-1)
+
+OWNER 2026-12-08: "build the map room (map step 7) as the pictures show".
+
+- **The dock carries the save:** `station_offer` writes the Companion's save as its own codec text into the shared file (`doc.save`, `main.mjs` `save_text`: the record written from the game, then `codec_write`). The Station never reads the Companion's own storage key.
+- **The Station's pane module** (`station/station/src/map-pane.mjs`) decodes `doc.save` with the Companion's `codec_read` and `restore_load`, takes this dock's plan with `station_in_read` and `dock_plan_take` on the working copy (never written back: the Companion takes the plan at lift), loads the land's files through the `store/` readers (`tiles_load`, `walkart_load`, `creatureart_load`, `mapart_load`, `set_build`; `read(name)` is how a file is got: a page fetches `baked/`) and calls `mappane_draw`. The copy stands at `last_start`, as the reach view does.
+- **The picture** is registered by `pictures.mjs` as kind `mappane`, its id the digest of the window, cursor, plan and dock; the old id is dropped, as the lineage picture's is; the draw time is printed. No caching: the plan holds it back until measured.
+- **The record of the land seen** is kept at lift (`intents/frame.mjs`, `st.mapSeen`, base64); a save that did not carry the land, or files that did not come, leave no record and no outline.
+- **The Station's tree imports named files of `src/`;** `src/` never imports the Station (`docs/architecture.md`).
 
 ## Not verified
 
