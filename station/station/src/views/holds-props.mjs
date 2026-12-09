@@ -46,7 +46,7 @@ export function holdsView(view, m, spec, req) {
       if (board.strip.length > T.max) text(fill(Sg.stripMore, { n: board.strip.length - T.max }), T.moreRight, T.headBase, T.headRole, "r");
       board.strip.slice(0, T.max).forEach((s, k) => { const x = T.cols[k], mast = s.card?.master ?? s.round ?? null;
         pic.alone.push({ kind: s.shape === "scale" ? "scale" : "shows", x, y: T.top, d: T.d, master: mast, window: s.card?.window ?? null, rim: s.green ? "green" : "seen" });
-        text(s.shape === "scale" ? `${s.word} ${s.traitName.toLowerCase()}` : s.word, x + T.d + T.gap, T.top + T.nameBase, T.nameRole, "l"); text(whichPods(Sg, s), x + T.d + T.gap, T.top + T.podsBase, T.podsRole, "l"); });
+        text(N.lookName(s.shape === "scale", s.word, s.traitName), x + T.d + T.gap, T.top + T.nameBase, T.nameRole, "l"); text(whichPods(Sg, s), x + T.d + T.gap, T.top + T.podsBase, T.podsRole, "l"); });
     }
     // the rows: her board's, for the whole shelf
     const colOf = new Map(board.chapters.map((g) => [g.id, g.col])), colY = [Z.top, Z.top];

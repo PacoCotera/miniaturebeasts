@@ -89,7 +89,8 @@ export function pairView(view, m, spec, req) {
   // the readout on the aim: the aim (two traits), each pick's copies sit by its face; the pair's chances per trait and both; then the kin and vigour line and the pod's time
   const A = Z.aim;
   if (R.aim.length) { text(Sg.aimHead, A.head.x, A.head.baseline, A.head.role); R.aim.forEach((w, i) => text(w, A.lines.x, A.lines.top + i * A.lines.pitch, A.lines.role)); }
-  else text(R.noAim, A.head.x, A.head.baseline, A.head.role);
+  // the no-aim line sits 6 lp below the head: the refused state's four wrapped lines start at baseline 553, clear of it
+  else text(R.noAim, A.head.x, A.head.baseline + A.noAim.dy, A.head.role);
   if (b && R.chances.length) { text(Sg.chanceHead, A.chanceX, A.head.baseline, A.head.role); [R.both, ...R.chances].forEach((w, i) => text(w, A.chanceX, A.lines.top + i * A.lines.pitch, A.lines.role)); }
   const block = b ? S.pairBlock(st, sv, a, b, settings) : "", can = !!b && !block;
   // item 6: a refused ✓ says why where its word was (the page screens have no foot line)
