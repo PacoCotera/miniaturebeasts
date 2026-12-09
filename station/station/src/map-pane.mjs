@@ -7,7 +7,8 @@
 // the disk. The Station's tree imports named files of src/ and src/ never imports the Station (docs/architecture.md).
 import { codec_read } from '../../../src/store/save/codec.mjs';
 import { restore_load } from '../../../src/state/restore.mjs';
-import { game_new } from '../../../src/state/game.mjs';
+import { game_new, game_set_out } from '../../../src/state/game.mjs';
+import { TIER_RANGE } from '../../../src/data/fit.mjs';
 import { station_in_read } from '../../../src/platform/station-old-in.mjs';
 import { dock_in_new } from '../../../src/state/dock.mjs';
 import { dock_plan_take } from '../../../src/rules/dock.mjs';
@@ -105,10 +106,12 @@ export async function map_pane_game(files, doc) {
   if (restore_load(decoded.record, game, land.world) !== SAVE_OK) throw new Error('the docked save does not stand on its land');
   const inn = dock_in_new();
   if (station_in_read(doc, doc.companionId, inn) === 1) dock_plan_take(game, inn);
-  // at home the game has no start; the pane draws the reach round the last set-out, as the reach view does, and the card prices the
-  // way to the target from there
-  game.start_cell = game.last_start;
-  if (game.last_start >= 0) game.cell = game.last_start;
+  // at home the game has no start and no reach; the pane stands as the reach view does at the last set-out (its flag, the Probe's reach,
+  // the place he stands in), so the card prices the way to the target from there
+  if (game.last_start >= 0) {
+    game_set_out(game, game.last_start, TIER_RANGE[game.dock.tier]);
+    game.cell = game.last_start;
+  }
   return { game, land };
 }
 
