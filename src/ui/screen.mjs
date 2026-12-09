@@ -18,7 +18,7 @@ import { GOAL_TARGET, GOAL_LAST, LAST_NO_WAY } from '../data/codes.mjs';
 import { sign_piece } from '../data/signs.mjs';
 import { MAPCARD_LINES } from '../data/map.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
-import { BACK_LEAVE, BACK_END, BACK_MENU, BACK_START } from '../data/back-words.mjs';
+import { BACK_END, BACK_MENU, BACK_START } from '../data/back-words.mjs';
 import { WORD_DOCK_CHIP } from '../data/dock-words.mjs';
 import { WORD_EXPEDITION } from '../data/end-words.mjs';
 import { WORD_START_NOTE } from '../data/map-words.mjs';
@@ -190,9 +190,9 @@ export function screen_build(image, cover, hud, day, corner) {
   lv.screen_load(ui.screen);
 }
 
-// The back part of the line: the way out of the place; "back" on the start map; on the map End expedition where it can go, else the menu.
+// The back part of the line: the menu in a place (back opens it); "back" on the start map; on the map End expedition where it can go, else the menu.
 function back_words(st) {
-  if (st.phase === PHASE_PLACE) return BACK_LEAVE;
+  if (st.phase === PHASE_PLACE) return BACK_MENU;
   if (st.phase === PHASE_START) return BACK_START;
   return st.send ? BACK_END : BACK_MENU;
 }
