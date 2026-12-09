@@ -115,16 +115,20 @@ export async function map_pane_game(files, doc) {
   return { game, land };
 }
 
-// The record of what the docked save shows, to keep at lift (mappane_seen_take's), as text: the Station's part of the file holds JSON.
-// `doc` is the shared file's document as it stands at the lift: the save the Companion docked with (the plan is not land seen).
+// The record of what the docked save shows, to keep at lift (mappane_seen_take's), as { text, exp }: the land as it stands before the trip
+// that follows, tagged with that trip's number (the game's exp_n). `doc` is the shared file's document as it stands at the lift: the save
+// the Companion docked with (the plan is not land seen). Returns null when the record already kept is this trip's (a dock in the middle of
+// a trip leaves the land as it was before the trip, so the trip's new land stays outlined at every dock of it) and in the first trip,
+// whose land before it is none (map_pane_before).
 export async function map_pane_keep(files, doc) {
   const { game } = await map_pane_game(files, doc);
+  if (game.exp_n === 1 || (map_pane_seen_read(doc.st.mapSeen) !== null && doc.st.mapSeenExp === game.exp_n)) return null;
   const seen = mappane_seen_new();
   mappane_seen_take(game, seen);
   const bytes = new Uint8Array(seen.buffer);
   let text = '';
   for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192));
-  return btoa(text);
+  return { text: btoa(text), exp: game.exp_n };
 }
 
 // The record kept at an earlier lift, from its text, or null when there is none or it is not a record.
@@ -137,6 +141,13 @@ export function map_pane_seen_read(text) {
   const bytes = new Uint8Array(seen.buffer);
   for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
   return seen;
+}
+
+// The land seen before this trip, to tell the trip's new land by: the record kept at the lift, else (no lift of the Companion has
+// been made: its first trip, docked in the middle or at the end) none of it. A later trip with no record has nothing to tell by: null.
+export function map_pane_before(doc, game) {
+  const kept = map_pane_seen_read(doc.st.mapSeen);
+  return kept !== null || game.exp_n > 2 ? kept : mappane_seen_new();
 }
 
 // What the face's table takes of a picture: its size and rgba() (RGBA bytes, straight alpha), as pixels.mjs's PB offers.
@@ -191,7 +202,7 @@ export function map_pane_marks(made, doc) {
 
 // What the trip counts: { walked, fresh } as mappane_trip's, against the record kept at the lift (-1 fresh: none kept).
 export function map_pane_trip(made, doc) {
-  return mappane_trip(made.game, map_pane_seen_read(doc.st.mapSeen));
+  return mappane_trip(made.game, map_pane_before(doc, made.game));
 }
 
 // The pane's picture as RGBA, from what map_pane_game made: `room` is mappane_draw's ({ level, col, row, cursor, from, before }). Returns
@@ -241,14 +252,14 @@ function map_pane_id(doc, room) {
 }
 
 // The request for the pane's picture (pictures.mjs registers it by its id, and drops the one before): the docked save decoded with this
-// dock's plan on it, and the window `room` ({ level, col, row, cursor }) looks through; a window not yet placed (col -1) opens round the
+// dock's plan on it, and the window `room` ({ level, col, row, cursor }) looks through; a window with no place (col -1) opens round the
 // last set-out. The way starts at the last set-out, and the land new since the Companion left is outlined against the record kept at the
-// lift (st.mapSeen, none: no outline). The save is read off the open path: this is asked when the room opens, and the picture is drawn
-// when the face first asks for its pixels.
+// lift (st.mapSeen; none: the first trip's land is all new, a later trip's has no outline).
+// The save is read off the open path: this is asked when the room opens, and the picture is drawn when the face first asks for its pixels.
 export async function map_pane_request(files, doc, room) {
   const made = await map_pane_game(files, doc);
   const window = room.col < 0 ? window_around(made.game.last_start) : room;
-  const full = { ...room, col: window.col, row: window.row, from: made.game.last_start, before: map_pane_seen_read(doc.st.mapSeen) };
+  const full = { ...room, col: window.col, row: window.row, from: made.game.last_start, before: map_pane_before(doc, made.game) };
   return { kind: 'mappane', id: map_pane_id(doc, full), size: [MAPPANE_W, MAPPANE_H], input: { files, made, room: full, doc } };
 }
 

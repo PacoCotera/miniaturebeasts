@@ -37,8 +37,9 @@
    "kicker": { "y": 18, "role": "quiet" },
    "title": { "y": 46, "role": "name" },
    "flow": { "gap": 8, "role": "body", "width": 272 },
+   "glyph": { "cell": 24, "indent": 28, "rise": 2 },
    "ground": "panel",
-   "note": "the card of the place under the cursor: a small line of what it is, the place's name as its title (none for a place not known), then the Companion's own card lines (up to ten) flowing down, wrapped to the card's width. Before the cursor moves it counts the trip; while the row is open it lists his marks"
+   "note": "the card of the place under the cursor: a small line of what it is, the place's name as its title (none for a place not known), then the Companion's own card lines (up to ten) flowing down, wrapped to the card's width. Before the cursor moves it counts the trip; while the row is open it lists his marks, each line with its mark's own signed 20 px piece in front (props regions.card.glyphs, cut from regions.card.picture, 1:1). A line wider than the card breaks at its last ' · ' that fits, then wraps at spaces"
   },
   "row": {
    "rect": [148, 462, 376, 82],

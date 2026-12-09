@@ -113,14 +113,14 @@ test('the pane draws no weather: the fog bank over the window is left out', () =
   assert.ok(drawer_pane(game, plain).includes(MAPFOG_COLOUR), 'the Companion\'s draw of the same save has the fog');
 });
 
-test('his own marks stand on top of the game\'s marks, as the 20 px piece 1:1', () => {
+test('his own marks stand on top of the game\'s marks, as the 20 px piece at 2x', () => {
   const game = game_make();
-  own_marks_put(game.own_marks, FLAG, 4, 2, MARK_DISC);       // the flag stands on tile (2, 2): the two pieces overlap
+  own_marks_put(game.own_marks, FLAG, 10, 2, MARK_DISC);      // the flag stands on tile (2, 2): the two pieces overlap
   const pixels = pane_of(game);
-  const x = FLAG_X + 4 * SCALE + 1, y = FLAG_Y + 2 * SCALE + 1;
+  const x = FLAG_X + 10 * SCALE + 1, y = FLAG_Y + 2 * SCALE + 1;
   assert.equal(at(pixels, x, y), colour_of(MAPPIECE_MARK_20 + 2 * MARK_DISC), 'his mark over the flag');
-  assert.equal(at(pixels, x - 10, y - 10), colour_of(MAPPIECE_MARK_20 + 2 * MARK_DISC), 'a piece 20 px wide');
-  assert.notEqual(at(pixels, x - 11, y), colour_of(MAPPIECE_MARK_20 + 2 * MARK_DISC), 'and no wider');
+  assert.equal(at(pixels, x - 20, y - 20), colour_of(MAPPIECE_MARK_20 + 2 * MARK_DISC), 'a piece 20 px wide drawn 40 px');
+  assert.notEqual(at(pixels, x - 21, y), colour_of(MAPPIECE_MARK_20 + 2 * MARK_DISC), 'and no wider');
   assert.equal(at(pixels, FLAG_X + 2 * SCALE - 8, y), colour_of(MAPPIECE_FLAG_20), 'the flag beside it');
 });
 
@@ -129,7 +129,7 @@ test('with a target the Loikas stand hidden in the places the way runs through, 
   game.days = 7;
   her_seen_put(game.her, 40, FLAG, 7, 18 * 256 + 8);
   her_seen_put(game.her, 41, LM_CELL, 7, 20 * 256 + 15);   // away from the landmark that stands at (5, 6)
-  own_marks_put(game.own_marks, FLAG, 14, 6, MARK_DISC);   // clear of the flag, the Loika and the target's corners
+  own_marks_put(game.own_marks, FLAG, 14, 3, MARK_DISC);   // clear of the flag, the Loika and the target's corners
   const loika = colour_of(MAPPIECE_LOIKA_SEEN_20), mine = colour_of(MAPPIECE_MARK_20 + 2 * MARK_DISC);
   const count = (pixels, colour) => pixels.reduce((n, c) => n + (c === colour ? 1 : 0), 0);
   const before = pane_of(game);
@@ -137,7 +137,7 @@ test('with a target the Loikas stand hidden in the places the way runs through, 
   game_set_target(game, FLAG);
   const after = pane_of(game);
   assert.equal(count(after, loika), 400, 'the one in the way\'s place is gone, the one beside it stays');
-  assert.equal(at(after, FLAG_X + 22, FLAG_Y + 13), mine, 'his mark there keeps its colour');
+  assert.equal(at(after, FLAG_X + 22, FLAG_Y + 7), mine, 'his mark there keeps its colour');
 });
 
 test('the trodden line is drawn in the room\'s colour in place of the dot\'s white, and the Companion\'s drawer keeps the white', () => {

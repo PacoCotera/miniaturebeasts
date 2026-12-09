@@ -110,7 +110,12 @@ export function dock(h, fromIdle = false, keysElsewhere = false) {
 function keepMapSeen(host) {
   const doc = host.sv, dockN = host.st.dockN;
   if (typeof doc.save !== "string") return;
-  const keep = (text) => { if (host.st.dockN === dockN) { host.st.mapSeen = text; host.save(); } };
+  const keep = (kept) => {
+    if (kept === null || host.st.dockN !== dockN) return;
+    host.st.mapSeen = kept.text;
+    host.st.mapSeenExp = kept.exp;
+    host.save();
+  };
   map_pane_open().then((files) => map_pane_keep(files, doc)).then(keep)
     .catch((error) => console.warn("the map room's record of the land was not kept: " + error.message));
 }

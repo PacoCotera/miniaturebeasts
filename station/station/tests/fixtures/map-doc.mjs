@@ -15,9 +15,10 @@ const read = async (name) => new Uint8Array(readFileSync(new URL(name, baked)));
 export const files = await map_pane_open(read);   // the page's files, read from the disk; the room's own asks find them already open
 
 // A save with one expedition made: the places the realm's first start offers are in, and a block of the first of them is seen. `more`
-// widens what is seen, as a later expedition does.
-export async function save_made(blocks) {
+// widens what is seen, as a later expedition does. `exp_n` is the expedition's number the save has (a later trip's unless told).
+export async function save_made(blocks, exp_n = 3) {
   const rec = record_new(SEED);
+  rec.exp_n = exp_n;
   const first = await map_pane_game(files, { save: codec_write(rec) });
   const cells = [];
   for (let i = 0; i < first.land.world.realm.start_n; i++) cells.push(first.land.world.realm.start_cell[i]);

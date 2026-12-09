@@ -26,6 +26,27 @@ static int say_wrapped(const char *id, const char *text, int x, int y, int width
   return y;
 }
 
+/* one card line: wider than the card, it breaks at the last " · " that leaves the part before it fitting ("2 crossings · 20 light", then
+   "+20 to the flag"), the rest again the same; a part still too wide wraps at its spaces. Returns the y under the last line */
+static int say_phrased(const char *id, const char *text, int x, int y, int width, const char *role, const char *ground) {
+  static const char sep[] = " \xc2\xb7 ";
+  if (v_role_width(text, role) > width) {
+    const char *cut = NULL;
+    for (const char *p = strstr(text, sep); p; p = strstr(p + 1, sep)) {
+      char head[V_STR * 2]; size_t n = (size_t)(p - text); if (n >= sizeof head) break;
+      memcpy(head, text, n); head[n] = 0;
+      if (v_role_width(head, role) <= width) cut = p;
+    }
+    if (cut) {
+      char head[V_STR * 2]; size_t n = (size_t)(cut - text); memcpy(head, text, n); head[n] = 0;
+      char ida[64], idb[64]; snprintf(ida, sizeof ida, "%s.a", id); snprintf(idb, sizeof idb, "%s.b", id);
+      y = say_wrapped(ida, head, x, y, width, role, ground);
+      return say_phrased(idb, cut + sizeof sep - 1, x, y, width, role, ground);
+    }
+  }
+  return say_wrapped(id, text, x, y, width, role, ground);
+}
+
 static void build_card(void) {
   int r[4]; v_srect(S, "regions.card.rect", r);
   v_region("mapcard", LAYER_CHROME);
@@ -39,9 +60,18 @@ static void build_card(void) {
   v_say("card.kicker", kicker, x, r[1] + v_si(S, "regions.card.kicker.y", 18), V_ANCHOR_LINE, v_sstr(S, "regions.card.kicker.role"), ground, V_ALIGN_LEFT);
   int y = r[1] + v_si(S, "regions.card.title.y", 46);
   if (*title) y = say_wrapped("card.title", title, x, y, width, name, ground) + gap;
+  char pic[96]; snprintf(pic, sizeof pic, "%s", v_pstr("regions.card.picture"));
+  int glyph = v_si(S, "regions.card.glyph.cell", 24), indent = v_si(S, "regions.card.glyph.indent", 28);
   for (int i = 0, n = v_plen("regions.card.lines"); i < n; i++) {
     char line[V_STR * 2]; snprintf(line, sizeof line, "%s", v_pstr(v_fmt("regions.card.lines.%d", i)));
-    y = say_wrapped(v_fmt("card.l%d", i), line, x, y, width, body, ground);
+    int shape = *pic ? v_pint(v_fmt("regions.card.glyphs.%d", i), -1) : -1;
+    if (shape < 0) { char lid[24]; snprintf(lid, sizeof lid, "card.l%d", i); y = say_phrased(lid, line, x, y, width, body, ground); continue; }
+    /* his own mark's shape in front of its line: the signed 20 px piece, cut 1:1 from the row's picture, level with the line's first row */
+    v_region("mapcard", LAYER_CHROME); v_name(v_fmt("card.l%d.shape", i));
+    v_sprite_window(v_fmt("card.l%d.shape", i), pic, 1 + shape * glyph, v_si(S, "regions.row.pictureCell", 48), x, y - v_si(S, "regions.card.glyph.rise", 17), glyph, glyph);
+    v_region("mapcard", LAYER_TYPE);
+    char lid[24]; snprintf(lid, sizeof lid, "card.l%d", i);
+    y = say_phrased(lid, line, x + indent, y, width - indent, body, ground);
   }
 }
 

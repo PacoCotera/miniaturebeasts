@@ -88,6 +88,7 @@ test("✓ ✓ sets the target, which the card then prices; ✓ on its place firs
   assert.equal(r.h.saves, 1);
   const card = r.view().props.regions.card;
   assert.match(card.lines.join("\n"), /crossing/, "the way's price");
+  assert.equal(card.kicker, spec.strings.rowTarget, "the target's card is headed by the target's word");
   await r.press("pane", "confirm");
   assert.equal(r.ui.map.pick.item, "clear");
   await r.press("clear", "confirm");
@@ -112,7 +113,10 @@ test("✓ ▶ ✓ drops a shape; the ninth takes the oldest's place; a place tha
   await r.press("mark.3", "confirm");
   assert.deepEqual(planned(), [[r.cells[0], MARK_CROSS]], "the cross took the disc's place");
   r.ui.map.pick = { cell: r.cells[0], item: "target" };
-  assert.equal(r.view().props.regions.card.kicker, "Your marks · 1 of 8", "the row's card lists them");
+  const listed = r.view().props.regions.card;
+  assert.equal(listed.kicker, "Your marks · 1 of 8", "the row's card lists them");
+  assert.deepEqual(listed.glyphs, [MARK_CROSS], "each with its own shape in front of it");
+  assert.equal(listed.picture, "mappane-markrow", "cut from the row's picture");
   r.ui.map.pick = null;
   for (let i = 1; i <= MARKS_MAX; i++) {
     r.ui.map.cursor = r.cells[0] + i;

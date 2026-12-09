@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 globalThis.localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 const pane = await import("../src/map-pane.mjs");
-const { map_pane_game, map_pane_keep, map_pane_seen_read } = pane;
+const { map_pane_game, map_pane_keep, map_pane_seen_read, map_pane_before } = pane;
 const { map_pane_request, map_pane_picture } = pane;
 const P = await import("../src/pictures.mjs");
 const { asset } = await import("../../ui/assets.mjs");
@@ -47,7 +47,8 @@ test("the plan is applied to the Station's copy, and the copy is never written b
 test("the seen record kept at lift is what the docked save showed, and a bad record is none", async () => {
   const { text, cells } = await save_made((c) => [[c[0], 0, 0, 3, 3]]);
   const kept = await map_pane_keep(files, dock_doc(text));
-  const seen = map_pane_seen_read(kept);
+  assert.equal(kept.exp, 3, "kept for the trip the save is in");
+  const seen = map_pane_seen_read(kept.text);
   assert.equal(seen.byteLength, 40960);
   assert.equal(seen[cells[0] * 32 + 2] & 0b1111, 0b1111, "row 2 of the first place: four tiles seen");
   assert.equal(seen[cells[0] * 32 + 4], 0, "row 4: none");
@@ -56,9 +57,31 @@ test("the seen record kept at lift is what the docked save showed, and a bad rec
   assert.equal(map_pane_seen_read(btoa("short")), null);
 });
 
+test("a dock in the middle of a trip keeps the land as it was before the trip; the first trip's land before it is none", async () => {
+  const later = await save_made((c) => [[c[0], 0, 0, 3, 3]], 3);
+  const doc = dock_doc(later.text);
+  const kept = await map_pane_keep(files, doc);
+  doc.st.mapSeen = kept.text;
+  doc.st.mapSeenExp = kept.exp;
+  assert.equal(await map_pane_keep(files, doc), null, "a second lift in the same trip keeps the record it has");
+  doc.st.mapSeenExp = 2;
+  assert.equal((await map_pane_keep(files, doc)).exp, 3, "a record of an earlier trip is replaced");
+  const first = await save_made((c) => [[c[0], 0, 0, 3, 3]], 1);
+  const firstDoc = dock_doc(first.text);
+  assert.equal(await map_pane_keep(files, firstDoc), null, "the first trip keeps none: its land before it is none");
+  const { game } = await map_pane_game(files, firstDoc);
+  const before = map_pane_before(firstDoc, game);
+  assert.notEqual(before, null, "with no record the first trip is told against no land");
+  assert.equal(before.every((row) => row === 0), true);
+  game.exp_n = 2;
+  assert.notEqual(map_pane_before(firstDoc, game), null, "the first trip docked at its end as well");
+  game.exp_n = 3;
+  assert.equal(map_pane_before(firstDoc, game), null, "a later trip with no record has nothing to tell by");
+});
+
 test("the picture is registered by id, outlines the land new since the lift, and the old id is dropped", async () => {
   const lifted = await save_made((c) => [[c[0], 0, 0, 3, 3]]);
-  const kept = await map_pane_keep(files, dock_doc(lifted.text));
+  const kept = (await map_pane_keep(files, dock_doc(lifted.text))).text;
   const trip = await save_made((c) => [[c[0], 0, 0, 3, 3], [c[0], 10, 10, 13, 13]]);
   const doc = dock_doc(trip.text);
   doc.st.mapSeen = kept;

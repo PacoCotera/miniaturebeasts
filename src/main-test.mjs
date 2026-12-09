@@ -14,6 +14,7 @@ import { SCOPE_PLACE } from './data/strike.mjs';
 import { dock_set_out, dock_in_new } from './state/dock.mjs';
 import { station_in_read } from './platform/station-old-in.mjs';
 import { dock_plan_take } from './rules/dock.mjs';
+import { own_marks_new } from './state/own-marks.mjs';
 import { station_plan_mark, station_plan_target } from './platform/station-old-plan.mjs';
 import {
   strike_pass_set, strike_stray_set, strike_stray_clear, strike_ps_set, strike_ps_clear, strike_ms_set, strike_ms_clear, strike_skull_set,
@@ -247,7 +248,8 @@ function pieces_tool(ctx, spec) {
 // The served test page has no Station to dock at, so this is the same path without the shared file.
 function plan_tool(ctx, spec) {
   const doc = { wid: 'w1', st: { wid: 'w1', dockN: 1 }, companionId: 'c0', marks: [], target: -1 };
-  for (const mark of spec.marks || []) station_plan_mark(doc, mark[0], mark[1], mark[2], mark[3]);
+  const marks = own_marks_new();
+  for (const mark of spec.marks || []) station_plan_mark(doc, marks, { cell: mark[0], x: mark[1], y: mark[2], shape: mark[3] });
   if (spec.target !== undefined) station_plan_target(doc, spec.target);
   const inn = dock_in_new();
   station_in_read(doc, 'c0', inn);
