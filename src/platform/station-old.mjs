@@ -56,13 +56,13 @@ function stored_read(ad) {
   return { held: -1, doc };
 }
 
-// After dock_offer, and after any dock_take that changed what dock_out says: the document, with the Station's part
-// as it was stored. Returns OLD_*.
-export function station_offer(ad, out) {
+// After dock_offer, and after any dock_take that changed what dock_out says: the document, with the Companion's save (`save`, its codec
+// text) and the Station's part as it was stored. Returns OLD_*.
+export function station_offer(ad, out, save) {
   if (out.ver !== DOCK_VER) return OLD_BAD_OUT;
   const had = stored_read(ad);
   if (had.held >= 0) return had.held;
-  const doc = station_doc_make(out, had.doc, ad.id, ad.now());
+  const doc = station_doc_make(out, had.doc, ad.id, ad.now(), save);
   try { ad.store.setItem(ad.keys.save(ad.id), JSON.stringify(doc)); } catch { return OLD_FAILED; }
   return OLD_WROTE;
 }

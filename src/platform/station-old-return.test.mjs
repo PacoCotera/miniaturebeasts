@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pin, PIN_SKIP as T, NOW, store_new, station_acts } from '../../tools/rigs/station-pin.mjs';
+const SAVE = '{"format":0}';   // the save the dock carries: codec text, which the adapter does not read
 import { station_open, station_offer, station_poll } from './station-old.mjs';
 import { dock_offer, dock_take, dock_seat, dock_lift } from '../rules/dock.mjs';
 import { expedition_start, expedition_press } from '../rules/expedition.mjs';
@@ -39,7 +40,7 @@ function at_the_station() {
   const inn = dock_in_new();
   dock_seat(game);
   dock_offer(game, out);
-  assert.equal(station_offer(ad, out), 0);
+  assert.equal(station_offer(ad, out, SAVE), 0);
   station_acts(store, key, (st, doc) => pin.dockKey(st, doc, undefined, NOW));
   station_acts(store, key, (st, doc) => pin.openBay(st, doc, undefined, NOW));
   assert.equal(station_poll(ad, inn), 1);
@@ -52,7 +53,7 @@ function read_station(setup) {
   const fresh = station_poll(setup.ad, setup.inn);
   if (fresh === 1) dock_take(setup.g, setup.inn);
   dock_offer(setup.g, setup.out);
-  station_offer(setup.ad, setup.out);
+  station_offer(setup.ad, setup.out, SAVE);
   return fresh;
 }
 
@@ -78,7 +79,7 @@ test('a pod let go at the Station is in its cell on the next expedition, found b
   assert.equal(setup.g.dock.pend_n, 1);
   assert.equal(setup.g.ev_kind[setup.g.ev_count - 1], EV_POD_RETURNED);
   dock_offer(setup.g, setup.out);
-  station_offer(setup.ad, setup.out);
+  station_offer(setup.ad, setup.out, SAVE);
   assert.equal(station_poll(setup.ad, setup.inn), 1, 'the document says it was taken in; the same Station part reads without the pod now');
   assert.equal(setup.inn.ret_n, 0);
   assert.equal(JSON.parse(setup.store.getItem(setup.key)).retSeen.length, 1);

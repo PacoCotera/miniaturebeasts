@@ -6,15 +6,16 @@
 // map is the outline round the land seen since the Station last docked. Our own blitter, no LVGL call. Whole numbers only.
 import { VIEW_W, VIEW_H, PLACE_MAX_H } from '../data/walk.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
-import { MAPFILE_CELLS_W, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE } from '../data/mapfile.mjs';
-import { MAP_SIZE_REACH, MAP_SHOW, LAYER_TRAIL, MAPTROD_ROOM } from '../data/map.mjs';
+import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE } from '../data/mapfile.mjs';
+import { MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SHOW, LAYER_TRAIL, MAPTROD_ROOM } from '../data/map.mjs';
 import { COLOUR_CREAM } from '../data/hold.mjs';
 import { target_place } from '../state/map-target.mjs';
 import { map_way_places } from '../state/map-way.mjs';
 import { known_tile_seen } from '../state/map-known.mjs';
-import { map_window_draw } from './map.mjs';
+import { map_window_draw, map_whole_top } from './map.mjs';
 
 export const MAPPANE_LEVEL = 1;      // 2 px a tile: the second level map.bin carries
+export const MAPPANE_LEVEL_WHOLE = 2;   // 1 px a tile: Call's whole land, as the Companion's whole-land view
 export const MAPPANE_COLS = 14;
 export const MAPPANE_ROWS = 9;
 export const MAPPANE_W = MAPPANE_COLS * MAPFILE_TILES_W * MAPFILE_SCALE[MAPPANE_LEVEL];   // 672
@@ -22,7 +23,9 @@ export const MAPPANE_H = MAPPANE_ROWS * MAPFILE_TILES_H * MAPFILE_SCALE[MAPPANE_
 // How far apart the views are laid: whole multiples of the dark's 4 x 4 dots, so the pieces of the pane meet with no seam.
 const STEP_X = 448;
 const STEP_Y = 532;
-const SCALE = MAPFILE_SCALE[MAPPANE_LEVEL];
+// The whole land is taller than the pane, so it scrolls as the Companion's does: map_whole_top, told that the pane is what the view's
+// foot leaves free.
+const WHOLE_FOOT = VIEW_H - MAPPANE_H;
 const SEEN_ALL = (2 ** MAPFILE_TILES_W) - 1;   // a place he has been in: every tile of its rows
 
 // The picture, the view it is drawn through and what the draw is made from, made once.
@@ -30,6 +33,7 @@ export function mappane_new() {
   return {
     pixels: new Uint8Array(MAPPANE_W * MAPPANE_H), view: new Uint8Array(VIEW_W * VIEW_H),
     way: new Int16Array(MAP_CELLS), hide: new Uint8Array(MAP_CELLS), ink: 0,
+    win: { level: 0, scale: 0, col: 0, row: 0, cols: 0, rows: 0, x: 0, y: 0 },
     ask: {
       size: MAP_SIZE_REACH, cursor: -1, layers: MAP_SHOW[0] | LAYER_TRAIL, way: null, way_n: 0,
       no_weather: 1, own_on_top: 1, trod_colour: MAPTROD_ROOM, hide_loikas: null,
@@ -74,11 +78,36 @@ function view_copy(pane, ox, oy) {
   }
 }
 
+// The window the pane looks through: at the home level 14 x 9 places from (room.col, room.row) fill it; at the whole land's level all the
+// places are in it, centred across and scrolled down so the cursor's place (the place the way starts at, with no cursor) stays in view.
+// win.x, win.y: where the first place's corner is in the pane.
+function window_set(pane, room) {
+  const win = pane.win;
+  win.level = room.level;
+  win.scale = MAPFILE_SCALE[room.level];
+  if (room.level === MAPPANE_LEVEL_WHOLE) {
+    win.col = 0;
+    win.row = 0;
+    win.cols = MAPFILE_CELLS_W;
+    win.rows = MAPFILE_CELLS_H;
+    win.x = (MAPPANE_W - MAPFILE_CELLS_W * MAPFILE_TILES_W * win.scale) >> 1;
+    win.y = -map_whole_top(room.cursor >= 0 ? room.cursor : room.from, WHOLE_FOOT);
+  } else {
+    win.col = room.col;
+    win.row = room.row;
+    win.cols = MAPPANE_COLS;
+    win.rows = MAPPANE_ROWS;
+    win.x = 0;
+    win.y = 0;
+  }
+}
+
 // Draws the land of the window into pane.pixels, a view at a time.
-function land_draw(pane, loaded, game, room) {
+function land_draw(pane, loaded, game) {
+  const win = pane.win;
   for (let oy = 0; oy < MAPPANE_H; oy += STEP_Y) {
     for (let ox = 0; ox < MAPPANE_W; ox += STEP_X) {
-      const span = { level: MAPPANE_LEVEL, col: room.col, row: room.row, cols: MAPPANE_COLS, rows: MAPPANE_ROWS, x: -ox, y: -oy };
+      const span = { level: win.level, col: win.col, row: win.row, cols: win.cols, rows: win.rows, x: win.x - ox, y: win.y - oy };
       map_window_draw(pane.view, loaded, game, pane.ask, span);
       view_copy(pane, ox, oy);
     }
@@ -94,41 +123,47 @@ function pixel_put(pane, x, y, colour) {
 // 0 is the cream line on the tile itself, 1 the dark row of pixels beyond it. is_new says whether a tile of the land is new.
 function tile_edges(pane, at, is_new, out) {
   const { x, y, px, py } = at;
+  const scale = pane.win.scale;
   const colour = out === 0 ? COLOUR_CREAM : pane.ink;
-  if (!is_new(x, y - 1)) for (let i = -out; i < SCALE + out; i++) pixel_put(pane, px + i, py - out, colour);
-  if (!is_new(x, y + 1)) for (let i = -out; i < SCALE + out; i++) pixel_put(pane, px + i, py + SCALE - 1 + out, colour);
-  if (!is_new(x - 1, y)) for (let j = -out; j < SCALE + out; j++) pixel_put(pane, px - out, py + j, colour);
-  if (!is_new(x + 1, y)) for (let j = -out; j < SCALE + out; j++) pixel_put(pane, px + SCALE - 1 + out, py + j, colour);
+  if (!is_new(x, y - 1)) for (let i = -out; i < scale + out; i++) pixel_put(pane, px + i, py - out, colour);
+  if (!is_new(x, y + 1)) for (let i = -out; i < scale + out; i++) pixel_put(pane, px + i, py + scale - 1 + out, colour);
+  if (!is_new(x - 1, y)) for (let j = -out; j < scale + out; j++) pixel_put(pane, px - out, py + j, colour);
+  if (!is_new(x + 1, y)) for (let j = -out; j < scale + out; j++) pixel_put(pane, px + scale - 1 + out, py + j, colour);
 }
 
 // The outline of the land seen since `before`: along the edge of each tile new now whose neighbour is not new, a 1 px cream line, and a
 // dark pixel outside it so it holds on bright grass. The dark pixels go first, so a corner where two lines meet keeps its cream.
 function outline_draw(pane, game, room) {
   const is_new = (x, y) => (known_tile_seen(game, x, y) === 1 && seen_before(room.before, x, y) === 0 ? 1 : 0);
-  const left = room.col * MAPFILE_TILES_W;
-  const top = room.row * MAPFILE_TILES_H;
+  const win = pane.win;
+  const left = win.col * MAPFILE_TILES_W;
+  const top = win.row * MAPFILE_TILES_H;
   const at = { x: 0, y: 0, px: 0, py: 0 };
   for (const out of [1, 0]) {
-    for (let ty = 0; ty < MAPPANE_ROWS * MAPFILE_TILES_H; ty++) {
-      for (let tx = 0; tx < MAPPANE_COLS * MAPFILE_TILES_W; tx++) {
+    for (let ty = 0; ty < win.rows * MAPFILE_TILES_H; ty++) {
+      for (let tx = 0; tx < win.cols * MAPFILE_TILES_W; tx++) {
+        at.px = win.x + tx * win.scale;
+        at.py = win.y + ty * win.scale;
+        if (at.px < 0 || at.py < 0 || at.px >= MAPPANE_W || at.py >= MAPPANE_H) continue;
         at.x = left + tx;
         at.y = top + ty;
         if (is_new(at.x, at.y) === 0) continue;
-        at.px = tx * SCALE;
-        at.py = ty * SCALE;
         tile_edges(pane, at, is_new, out);
       }
     }
   }
 }
 
-// Draws the pane into pane.pixels. loaded: the page's files; game: the docked save's game. room: { col, row, cursor, from, before }: the
-// window's first place, the realm cell of the cursor (-1 for none), the place the way to the target starts at (the last start), and the
-// record of what was seen at the last dock (mappane_seen_take's), or null to draw no outline.
+// Draws the pane into pane.pixels. loaded: the page's files; game: the docked save's game. room: { level, col, row, cursor, from, before }:
+// the level (MAPPANE_LEVEL, or MAPPANE_LEVEL_WHOLE for Call's whole land), at the home level the window's first place, the realm cell of
+// the cursor (-1 for none), the place the way to the target starts at (the last start), and the record of what was seen at the last dock
+// (mappane_seen_take's), or null to draw no outline.
 export function mappane_draw(pane, loaded, game, room) {
   pane.ask.cursor = room.cursor;
+  pane.ask.size = room.level === MAPPANE_LEVEL_WHOLE ? MAP_SIZE_WHOLE : MAP_SIZE_REACH;
   pane.ink = loaded.realm.col_ink;
+  window_set(pane, room);
   way_take(pane, game, room.from);
-  land_draw(pane, loaded, game, room);
+  land_draw(pane, loaded, game);
   if (room.before !== null) outline_draw(pane, game, room);
 }

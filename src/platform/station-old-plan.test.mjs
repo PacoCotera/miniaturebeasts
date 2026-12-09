@@ -8,7 +8,10 @@ import { station_plan_mark, station_plan_target } from './station-old-plan.mjs';
 import { dock_seat, dock_lift, dock_offer, dock_take, dock_plan_take } from '../rules/dock.mjs';
 import { game_new, game_set_target, game_set_target_who } from '../state/game.mjs';
 import { dock_out_new, dock_in_new } from '../state/dock.mjs';
-import { own_marks_put } from '../state/own-marks.mjs';
+import { own_marks_new, own_marks_put } from '../state/own-marks.mjs';
+import { save_new } from '../store/save/record.mjs';
+import { codec_read, codec_write } from '../store/save/codec.mjs';
+import { restore_write } from '../state/restore.mjs';
 import { MARKS_MAX, MARK_DISC, MARK_SQUARE, MARK_TRIANGLE, MARK_CROSS } from '../data/map.mjs';
 
 const NOW = 1790000000000;
@@ -16,6 +19,13 @@ const NOW = 1790000000000;
 function store_new() {
   const map = new Map();
   return { map, getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => { map.set(k, String(v)); } };
+}
+
+// The game as the codec's text, as the page hands it to the dock.
+function save_of(game) {
+  const rec = save_new();
+  restore_write(rec, game, { count: 0 });
+  return codec_write(rec);
 }
 
 // A Companion with `marks` (cell, x, y, shape) and a target place, docked once, and the document the Station reads.
@@ -30,9 +40,18 @@ function at_home(marks, target) {
   const inn = dock_in_new();
   dock_seat(game);
   dock_offer(game, out);
-  assert.equal(station_offer(ad, out), 0);
+  assert.equal(station_offer(ad, out, save_of(game)), 0);
   return { game, store, ad, key, out, inn };
 }
+
+// His marks as the Station's room has them: a working copy made from the save the dock carried, as the game's own record.
+function marks_copy(doc) {
+  const rec = codec_read(doc.save).record;
+  const marks = own_marks_new();
+  for (let i = 0; i < rec.mark_count; i++) own_marks_put(marks, rec.mark_cell[i], rec.mark_x[i], rec.mark_y[i], rec.mark_shape[i]);
+  return marks;
+}
+const mark_of = (cell, x, y, shape) => ({ cell, x, y, shape });
 
 // The Station's turn on the document: its part is of this world and holds its dock count; `fn(doc)` is what the room does.
 function station_turn(h, dock_n, docked, fn) {
@@ -60,18 +79,23 @@ function lift(h) {
   dock_plan_take(h.game, h.inn);
 }
 
-test('the Companion sends his marks and his target home', () => {
+test('the dock carries the save, with his marks and his target in it', () => {
   const h = at_home([[10, 3, 4, MARK_DISC], [11, 5, 6, MARK_CROSS]], 40);
   const doc = JSON.parse(h.store.getItem(h.key));
-  assert.deepEqual(doc.marks, [{ c: 10, x: 3, y: 4, s: MARK_DISC }, { c: 11, x: 5, y: 6, s: MARK_CROSS }]);
-  assert.equal(doc.target, 40);
+  const rec = codec_read(doc.save).record;
+  assert.equal(rec.mark_count, 2);
+  assert.deepEqual(Array.from(rec.mark_cell.subarray(0, 2)), [10, 11]);
+  assert.equal(rec.target_cell[0], 40);
+  assert.equal(doc.marks, undefined, 'no second copy of them beside the save');
+  assert.equal(doc.target, undefined);
 });
 
 test('marks and a target set at home are on the Companion at lift', () => {
   const h = at_home([[10, 3, 4, MARK_DISC]], -1);
   station_turn(h, 1, true, (doc) => {
-    assert.equal(station_plan_mark(doc, 20, 7, 8, MARK_TRIANGLE), 1);
-    assert.equal(station_plan_mark(doc, 21, 1, 2, MARK_SQUARE), 1);
+    const marks = marks_copy(doc);
+    assert.equal(station_plan_mark(doc, marks, mark_of(20, 7, 8, MARK_TRIANGLE)), 1);
+    assert.equal(station_plan_mark(doc, marks, mark_of(21, 1, 2, MARK_SQUARE)), 1);
     assert.equal(station_plan_target(doc, 33), 1);
   });
   lift(h);
@@ -84,7 +108,8 @@ test('the cap of eight holds across the two devices: the ninth, wherever set, ta
   for (let i = 0; i < 6; i++) six.push([i, i, i, MARK_DISC]);
   const h = at_home(six, -1);
   station_turn(h, 1, true, (doc) => {
-    for (let i = 0; i < 4; i++) station_plan_mark(doc, 100 + i, 1, 1, MARK_CROSS);
+    const marks = marks_copy(doc);
+    for (let i = 0; i < 4; i++) station_plan_mark(doc, marks, mark_of(100 + i, 1, 1, MARK_CROSS));
   });
   lift(h);
   const rows = marks_of(h.game);
@@ -95,7 +120,7 @@ test('the cap of eight holds across the two devices: the ninth, wherever set, ta
 
 test('a mark set on a tile that holds one replaces it', () => {
   const h = at_home([[10, 3, 4, MARK_DISC]], -1);
-  station_turn(h, 1, true, (doc) => station_plan_mark(doc, 10, 3, 4, MARK_CROSS));
+  station_turn(h, 1, true, (doc) => station_plan_mark(doc, marks_copy(doc), mark_of(10, 3, 4, MARK_CROSS)));
   lift(h);
   assert.deepEqual(marks_of(h.game), [[10, 3, 4, MARK_CROSS]]);
 });
@@ -114,7 +139,7 @@ test('clearing the target at home clears it on the Companion, a Loika target too
 
 test('only what was set is changed: marks alone leave the target, a target alone leaves the marks', () => {
   const h = at_home([[10, 3, 4, MARK_DISC]], 40);
-  station_turn(h, 1, true, (doc) => station_plan_mark(doc, 20, 7, 8, MARK_SQUARE));
+  station_turn(h, 1, true, (doc) => station_plan_mark(doc, marks_copy(doc), mark_of(20, 7, 8, MARK_SQUARE)));
   lift(h);
   assert.equal(h.game.target, 40);
   assert.equal(marks_of(h.game).length, 2);
@@ -135,13 +160,13 @@ test('a save from before this change docks and lifts unchanged', () => {
 
 test('a plan of an earlier dock is not taken', () => {
   const h = at_home([[10, 3, 4, MARK_DISC]], 40);
-  station_turn(h, 1, true, (doc) => { station_plan_target(doc, 50); station_plan_mark(doc, 20, 1, 1, MARK_CROSS); });
+  station_turn(h, 1, true, (doc) => { station_plan_target(doc, 50); station_plan_mark(doc, marks_copy(doc), mark_of(20, 1, 1, MARK_CROSS)); });
   lift(h);
   h.game.own_marks.count = 0;   // he walks and marks something else
   game_set_target(h.game, 60);
   dock_seat(h.game);
   dock_offer(h.game, h.out);
-  station_offer(h.ad, h.out);
+  station_offer(h.ad, h.out, save_of(h.game));
   station_turn(h, 2, true, null);
   lift(h);
   assert.equal(h.game.target, 60);
@@ -154,7 +179,7 @@ test('a plan that is no plan of the land is not taken', () => {
     const marks = [{ c: 9999, x: 1, y: 1, s: 0 }, { c: 4, x: 1, y: 1, s: 9 }, { c: 5, x: 2, y: 2, s: 1 }];
     doc.st.plan = { dockN: 1, marks, target: 9999 };
     assert.equal(station_plan_target(doc, 9999), 0);
-    assert.equal(station_plan_mark(doc, 1, 99, 1, 0), 0);
+    assert.equal(station_plan_mark(doc, marks_copy(doc), mark_of(1, 99, 1, 0)), 0);
   });
   game_set_target(h.game, 7);
   lift(h);

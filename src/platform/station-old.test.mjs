@@ -33,6 +33,7 @@ if (pin) {   // the species frames, as the Station's own tests load them (the pa
 const PIN_OPTIONS = { skip: pin ? false : 'the pin is not unpacked (parity/ref-unpack.sh): the Station\'s own rules are not here' };
 const SEED = 4242;
 const NOW = 1790000000000;
+const SAVE = '{"format":0}';   // the Companion's save as the dock carries it: its codec text, which the adapter does not read
 const ROW = NAME_MAX + 1;
 
 // A store that remembers every key it was asked for. It has no remove: an adapter that deleted a key would have nothing to call.
@@ -100,7 +101,7 @@ test('the document has the fields of the reference Companion and a Station that 
   const setup = ready();
   dock_seat(setup.g);
   dock_offer(setup.g, setup.out);
-  assert.equal(station_offer(setup.ad, setup.out), OLD_WROTE);
+  assert.equal(station_offer(setup.ad, setup.out, SAVE), OLD_WROTE);
   const sv = JSON.parse(setup.store.getItem(setup.key));
   assert.equal(sv.v, 10);
   assert.equal(sv.wid, 'w' + SEED.toString(36));
@@ -132,7 +133,7 @@ test('the crates leave the Bay once, and a record read twice or applied twice ch
   const setup = ready();
   dock_seat(setup.g);
   dock_offer(setup.g, setup.out);
-  station_offer(setup.ad, setup.out);
+  station_offer(setup.ad, setup.out, SAVE);
   assert.equal(station_poll(setup.ad, setup.inn), 0, 'no Station part yet');
   station_acts(setup, (st, doc) => pin.dockKey(st, doc, undefined, NOW));
   assert.equal(station_poll(setup.ad, setup.inn), 1);
@@ -148,7 +149,7 @@ test('the crates leave the Bay once, and a record read twice or applied twice ch
   dock_take(setup.g, setup.inn);
   assert.equal(JSON.stringify([setup.g.dock, setup.g.bay.count]), before);
   dock_offer(setup.g, setup.out);
-  station_offer(setup.ad, setup.out);
+  station_offer(setup.ad, setup.out, SAVE);
   assert.equal(JSON.parse(setup.store.getItem(setup.key)).bay.length, 0);
   assert.equal(JSON.parse(setup.store.getItem(setup.key)).dockSeen, 1);
 });
@@ -157,7 +158,7 @@ test('an old dock count changes nothing but the crates the Station took', PIN_OP
   const setup = ready();
   dock_seat(setup.g);
   dock_offer(setup.g, setup.out);
-  station_offer(setup.ad, setup.out);
+  station_offer(setup.ad, setup.out, SAVE);
   station_acts(setup, (st, doc) => pin.dockKey(st, doc, undefined, NOW));
   station_poll(setup.ad, setup.inn);
   dock_take(setup.g, setup.inn);
@@ -176,7 +177,7 @@ test('a mibi hatched at the Station comes home with its name, and a request to t
   const setup = ready();
   dock_seat(setup.g);
   dock_offer(setup.g, setup.out);
-  station_offer(setup.ad, setup.out);
+  station_offer(setup.ad, setup.out, SAVE);
   station_acts(setup, (st, doc) => {
     pin.dockKey(st, doc, undefined, NOW);
     for (const id of [1, 2, 3, 4]) st.mibis.push({ id, name: id === 1 ? 'Pippin' : 'Mibi' + id, sp: 0, species: 'S01', gs: 9, born: 7, since: NOW, roomSince: NOW, growAt: NOW + 7200000, from: { n: 1, g: 'pond', how: 'slab' }, mem: null, outings: 0, notches: 0, bonded: false, released: false });
@@ -202,7 +203,7 @@ test('a mibi hatched at the Station comes home with its name, and a request to t
   for (let i = 0; i < setup.g.ev_count; i++) kinds.push(setup.g.ev_kind[i]);
   assert.ok(kinds.includes(EV_MIBI_HOME) && kinds.includes(EV_CARRY_TOOK) && kinds.includes(EV_CARRY_REFUSED));
   dock_offer(setup.g, setup.out);
-  station_offer(setup.ad, setup.out);
+  station_offer(setup.ad, setup.out, SAVE);
   const sv = JSON.parse(setup.store.getItem(setup.key));
   assert.deepEqual(sv.carried, [1, 2, 3]);
   assert.equal(sv.carrySeen, 4);
@@ -217,7 +218,7 @@ test('the care a mibi earned is merged by the Station once and never goes back',
   const setup = ready();
   dock_seat(setup.g);
   dock_offer(setup.g, setup.out);
-  station_offer(setup.ad, setup.out);
+  station_offer(setup.ad, setup.out, SAVE);
   station_acts(setup, (st, doc) => {
     pin.dockKey(st, doc, undefined, NOW);
     st.mibis.push({ id: 1, name: 'Pip', sp: 0, species: 'S01', gs: 9, born: 7, since: NOW, from: { n: 1, g: 'pond', how: 'slab' }, mem: null, outings: 0, notches: 0, bonded: false, released: false });
@@ -232,14 +233,14 @@ test('the care a mibi earned is merged by the Station once and never goes back',
   setup.out.care_bonded[0] = 1;
   setup.out.care_habits[0] = 1;
   setup.out.care_mem[0] = 3;
-  station_offer(setup.ad, setup.out);
+  station_offer(setup.ad, setup.out, SAVE);
   station_acts(setup, (st, doc) => pin.dockKey(st, doc, undefined, NOW));   // lift
   station_acts(setup, (st, doc) => pin.dockKey(st, doc, undefined, NOW));   // dock again: the care is taken in
   const mibi = JSON.parse(setup.store.getItem(setup.key)).st.mibis[0];
   assert.deepEqual([mibi.outings, mibi.notches, mibi.plays, mibi.grownTurn, mibi.bonded, mibi.mem], [2, 1, 3, 9, true, 'wood']);
   assert.deepEqual(pin.habitsOf(mibi), ['calm'], 'the habits of a care row are recorded at the dock');
   setup.out.care_outings[0] = 0;
-  station_offer(setup.ad, setup.out);
+  station_offer(setup.ad, setup.out, SAVE);
   station_acts(setup, (st, doc) => pin.mergeCare(st, doc));
   assert.equal(JSON.parse(setup.store.getItem(setup.key)).st.mibis[0].outings, 2, 'a smaller number never takes one back');
 });
@@ -252,16 +253,16 @@ test('the Station\'s part is kept exactly as stored, and the world\'s trips are 
   setup.out.trip_num[0] = 2;
   setup.out.trip_places[0] = 0b10101;
   setup.out.trip_carried_n[0] = 0;
-  station_offer(setup.ad, setup.out);
+  station_offer(setup.ad, setup.out, SAVE);
   station_acts(setup, (st, doc) => pin.dockKey(st, doc, undefined, NOW));
   const stored = JSON.parse(setup.store.getItem(setup.key));
   const part = JSON.stringify(stored.st);
-  station_offer(setup.ad, setup.out);
+  station_offer(setup.ad, setup.out, SAVE);
   const again = JSON.parse(setup.store.getItem(setup.key));
   assert.equal(JSON.stringify(again.st), part, 'the part is the bytes the Station wrote');
   assert.deepEqual(again.trips, [{ v: 1, n: 2, partner: null, places: ['meadow', 'rock', 'cave'], storm: false, carried: [] }]);
   assert.deepEqual(Object.keys(again).filter((k) => k !== 'st'), Object.keys(stored).filter((k) => k !== 'st'));
-  const other = station_doc_make(setup.out, { st: { wid: 'w-other' }, trips: [] }, setup.ad.id, NOW);
+  const other = station_doc_make(setup.out, { st: { wid: 'w-other' }, trips: [] }, setup.ad.id, NOW, SAVE);
   assert.equal(other.st, undefined, 'a part of another world is left out, as the reference does');
 });
 
@@ -269,11 +270,11 @@ test('the adapter reads and writes two keys of the staged prefix and nothing els
   const setup = ready();
   dock_seat(setup.g);
   dock_offer(setup.g, setup.out);
-  station_offer(setup.ad, setup.out);
+  station_offer(setup.ad, setup.out, SAVE);
   station_acts(setup, (st, doc) => pin.dockKey(st, doc, undefined, NOW));
   setup.store.asked.length = 0;
   station_poll(setup.ad, setup.inn);
-  station_offer(setup.ad, setup.out);
+  station_offer(setup.ad, setup.out, SAVE);
   const keys = station_keys('mbrw-');
   const allowed = new Set([keys.id, setup.key]);
   for (const k of setup.store.asked) assert.ok(allowed.has(k), 'asked for ' + k);
@@ -293,17 +294,17 @@ test('a save the adapter cannot build on is kept as it is', PIN_OPTIONS, () => {
   const setup = ready();
   dock_offer(setup.g, setup.out);
   setup.store.map.set(setup.key, JSON.stringify({ v: 11, from: 'a newer build' }));
-  assert.equal(station_offer(setup.ad, setup.out), OLD_HELD_NEWER);
+  assert.equal(station_offer(setup.ad, setup.out, SAVE), OLD_HELD_NEWER);
   assert.equal(setup.store.map.get(setup.key), JSON.stringify({ v: 11, from: 'a newer build' }));
   for (const bad of ['not json', '[1]', JSON.stringify({ wid: 'w1' })]) {
     setup.store.map.set(setup.key, bad);
-    assert.equal(station_offer(setup.ad, setup.out), OLD_HELD_BROKEN);
+    assert.equal(station_offer(setup.ad, setup.out, SAVE), OLD_HELD_BROKEN);
     assert.equal(setup.store.map.get(setup.key), bad);
     assert.equal(station_poll(setup.ad, setup.inn), 0);
   }
   setup.store.map.delete(setup.key);
   setup.out.ver = 9;
-  assert.equal(station_offer(setup.ad, setup.out), OLD_BAD_OUT);
+  assert.equal(station_offer(setup.ad, setup.out, SAVE), OLD_BAD_OUT);
   assert.equal(setup.store.map.has(setup.key), false);
   setup.out.ver = 1;
   const full = { getItem: () => null, setItem() { throw new Error('full'); } };
@@ -314,7 +315,7 @@ test('a name longer than the record is cut at its letters', PIN_OPTIONS, () => {
   const setup = ready();
   dock_seat(setup.g);
   dock_offer(setup.g, setup.out);
-  station_offer(setup.ad, setup.out);
+  station_offer(setup.ad, setup.out, SAVE);
   station_acts(setup, (st, doc) => {
     pin.dockKey(st, doc, undefined, NOW);
     st.mibis.push({ id: 1, name: 'A'.repeat(40), sp: 0, born: 1, from: { n: 0 }, bonded: false, released: false });

@@ -16,7 +16,6 @@ import {
   DOCK_VER, TRIP_MAX, REQ_MAX, RET_MAX, PEND_MAX, REFUSED_MAX, NAME_MAX, TIER_SHIELD, CARE_NO_GROWN, CARE_NO_MEM,
 } from '../data/dock.mjs';
 import { bay_new, bay_copy } from './bay.mjs';
-import { target_place } from './map-target.mjs';
 import { MARKS_MAX } from '../data/map.mjs';
 
 const NAME_ROW = NAME_MAX + 1;
@@ -322,12 +321,6 @@ export function dock_out_new() {
     trip_storm: new Uint8Array(TRIP_MAX),
     trip_carried_n: new Uint8Array(TRIP_MAX),
     trip_carried: new Int32Array(TRIP_MAX * CARRY_MAX),
-    marks_n: 0,                   // his own marks, oldest first (state/own-marks.mjs): the Station sets them at home
-    marks_cell: new Int16Array(MARKS_MAX),
-    marks_x: new Uint8Array(MARKS_MAX),
-    marks_y: new Uint8Array(MARKS_MAX),
-    marks_shape: new Uint8Array(MARKS_MAX),
-    target: -1,                   // the realm cell of his target place, -1 for none
   };
 }
 
@@ -390,18 +383,6 @@ export function dock_out_fill(out, game, shield) {
   out.lead = dock.lead;
   dock_out_refused(out, dock);
   dock_out_trips(out, dock);
-  dock_out_map(out, game);
-}
-
-// His marks and his target, as the save holds them: the Station's map room starts from these.
-function dock_out_map(out, game) {
-  const marks = game.own_marks;
-  out.marks_n = marks.count;
-  out.marks_cell.set(marks.cell);
-  out.marks_x.set(marks.tile_x);
-  out.marks_y.set(marks.tile_y);
-  out.marks_shape.set(marks.shape);
-  out.target = target_place(game);
 }
 
 // ---------------------------------------------------------------- dock_in: the Station's words, filled by the adapter

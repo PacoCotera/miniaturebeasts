@@ -22,7 +22,7 @@ const NOTES = {
   [OLD_FAILED]: 'The browser would not keep the dock\'s save: the dock goes on in this visit only.',
 };
 
-const link = { ad: null, out: dock_out_new(), inn: dock_in_new(), posted: -1, note: '' };
+const link = { ad: null, out: dock_out_new(), inn: dock_in_new(), posted: -1, note: '', save_text: null };
 
 // The browser's storage as the adapter asks for it: a write that fails throws, as the adapter expects.
 const store = {
@@ -30,8 +30,10 @@ const store = {
   setItem: (key, text) => { if (platform_store_set(key, text) === 0) throw new Error('store'); },
 };
 
-// The adapter, with its Companion id made once and kept. Returns the key of the Station's shared save, for the page to listen to.
-export function link_open() {
+// The adapter, with its Companion id made once and kept. save_text: the Companion's save as codec text, as it stands now, which the dock
+// carries. Returns the key of the Station's shared save, for the page to listen to.
+export function link_open(save_text) {
+  link.save_text = save_text;
   link.ad = station_open(store, STATION_KEY_PREFIX, platform_wall, platform_random);
   return link.ad.keys.save(link.ad.id);
 }
@@ -44,7 +46,7 @@ export function link_note() {
 // dock_out filled from the game and written into the Station's shared save; the trips in it are then handed over.
 function offer(game) {
   dock_offer(game, link.out);
-  const answer = station_offer(link.ad, link.out);
+  const answer = station_offer(link.ad, link.out, link.save_text());
   if (answer === OLD_WROTE) {
     dock_trips_handed(game.dock);
     link.note = '';

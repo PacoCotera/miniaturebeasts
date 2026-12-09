@@ -24,10 +24,11 @@ import { renderCell } from "./specimen.mjs";
 import { facePicture, windowOf } from "./face-pictures.mjs";
 import { placedAt, coatMaster, coatOf, PAINTED_COAT } from "./stands.mjs";
 import { farPicture, miniPicture } from "./lineage-pictures.mjs";
+import { map_pane_picture } from "./map-pane.mjs";
 import { scaleBarPicture } from "./scale-bar.mjs";
 import { registerReading, discPicture } from "./reading-pictures.mjs";
 
-const LINEAGE_IDS = {};   // Level 3's current entry of each kind (lineagefar, lineagemini), a newer one supersedes it; and Level 2's page: [shown, the one before]
+const LINEAGE_IDS = {};   // Level 3's current entry of each kind (lineagefar, lineagemini), a newer one supersedes it; the map room's pane (mappane) likewise; and Level 2's page: [shown, the one before]
 const FACE_STAGE = new Map();   // the stage each face entry was drawn at
 const DROPPED = [];   // the ids whose entry a newer picture superseded: the host drops them on the face (the Library 3 gate's P4: the face's table recycles only by least recent use)
 // The superseded ids since the last call, taken (the host drops each on the face).
@@ -227,6 +228,13 @@ export function registerPictures(reqs, env) {
         const [w, h] = r.size; if (hasAsset(r.id)) break; const old = LINEAGE_IDS[r.kind]; if (old && old !== r.id) { dropAsset(old); DROPPED.push(old); } LINEAGE_IDS[r.kind] = r.id; const rgb = (n) => RGB[C[n]];
         registerAsset({ id: r.id, w, h, status: "derived", until: null, build: () => { let data = null; return { w, h, rgba: () => { if (data) return data;
           const p = r.kind === "lineagefar" ? farPicture(r.input, SPECS.library, { rgb, ground: sheetGround() }) : miniPicture(r.input, SPECS.library, { rgb }); console.log(`# lineage ${r.id}: rendered in ${p.ms.toFixed(1)} ms`); return (data = p.rgba); } }; } });
+        break;
+      }
+      case "mappane": {   // the map room's pane (map-pane.mjs): the Companion's own map drawer on the docked save, once by id (the digest of what it draws); the old one is dropped, as the lineage's is; its time printed
+        // r.input: { files, made, room } as map-pane.mjs makes them (the files read and the save decoded off the open path, when the room opens)
+        const [w, h] = r.size; if (hasAsset(r.id)) break; const old = LINEAGE_IDS.mappane; if (old && old !== r.id) { dropAsset(old); DROPPED.push(old); } LINEAGE_IDS.mappane = r.id;
+        registerAsset({ id: r.id, w, h, status: "derived", until: null, build: () => { let data = null; return { w, h, rgba: () => { if (data) return data;
+          const p = map_pane_picture(r.input.files, r.input.made, r.input.room); console.log(`# map pane ${r.id}: rendered in ${p.ms.toFixed(1)} ms`); return (data = p.rgba); } }; } });
         break;
       }
       case "pagestage": case "pagescale": case "pageboard": case "nursery": case "podpage": case "pairing": case "traitshape": case "readdisc": { supersedePage(r); registerReading(r, env); } break;   // the composed pictures of reading-pictures.mjs

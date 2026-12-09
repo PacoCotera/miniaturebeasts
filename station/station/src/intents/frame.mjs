@@ -9,6 +9,7 @@ import * as home from "./home.mjs";
 import { researchKey } from "./pods.mjs";
 import { openSpecies, openFamily } from "./library.mjs";
 import { frameOf } from "../genome.mjs";
+import { map_pane_open, map_pane_keep } from "../map-pane.mjs";
 import { carryPlan, snapshot, restore, subjectOf, cuesOf, ROOM_MARK } from "../carry.mjs";
 
 // What the controls have taught (saved: st.taught.carry.{research,habitat,library}, st.taught.call, st.taught.carries, the carries made so far); additive, never a schema bump.
@@ -84,10 +85,19 @@ export function dock(h, fromIdle = false, keysElsewhere = false) {
     h.play({ kind: "tick", target: "dock", ms: 0 });
     arrive(h, r, fromIdle);
   }
-  else { h.ui.pendingArrival = null; if (h.ui.cargo.state === "arrival") later(h); sendOff(h); }
+  else { h.ui.pendingArrival = null; if (h.ui.cargo.state === "arrival") later(h); sendOff(h); keepMapSeen(h); }
   if (h.ui.screen !== "home" && h.ui.screen !== "cargo" && !r.docked) h.say(r.msg);   // on Home and Cargo the Dock key leaves no plate (home.json keys.dock, cargo.json keys.dock): the top bar, the bed, the bay and the line say it; a refusal (above) shows its plate
   if (h.ui.screen === "bench") { const b = h.ui.bench; if (!r.docked && b.f === "plates") b.f = "switch"; }   // a cut to the new state: lifted, the plates are gone from the bench and the ring moves to the switch; docked, the ring stays
   h.save(); return r;
+}
+// At a lift the Station keeps what the docked save showed of the land (map-pane.mjs), so the map room can outline what the next trip adds. The
+// land's files are read off the key's path; the record is written when ready, to the dock it was made at. A save the dock did not carry, or
+// a land that did not come, leaves no record and the room draws no outline.
+function keepMapSeen(h) {
+  const doc = h.sv, dockN = h.st.dockN;
+  if (typeof doc.save !== "string") return;
+  map_pane_open().then((files) => map_pane_keep(files, doc)).then((text) => { if (h.st.dockN === dockN) { h.st.mapSeen = text; h.save(); } })
+    .catch((error) => console.warn("the map room's record of the land was not kept: " + error.message));
 }
 // The lift's send-off (frame.json navigation.dock.plates; specs/station-dock-arrival-spec.md §4, amended by R4b): the frame only, the screen never changes and nothing in the living window moves (the carried set is never drawn in a room: its tiles' glyph
 // cuts from solid to outline). The plate says what went unfinished: the crates that went out unopened, a Take or Bring asked and not yet done.

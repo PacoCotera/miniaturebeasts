@@ -11,6 +11,7 @@ import { map_window_draw } from './map.mjs';
 import { mapweather_new } from './mapweather.mjs';
 import {
   mappane_new, mappane_draw, mappane_seen_new, mappane_seen_take, MAPPANE_W, MAPPANE_H, MAPPANE_COLS, MAPPANE_ROWS, MAPPANE_LEVEL,
+  MAPPANE_LEVEL_WHOLE,
 } from './mappane.mjs';
 import { game_new, game_set_target, game_trod_put } from '../state/game.mjs';
 import { her_seen_put } from '../state/her.mjs';
@@ -20,7 +21,7 @@ import { weather_bank_set } from '../state/weather.mjs';
 import { VIEW_W, VIEW_H } from '../data/walk.mjs';
 import {
   MAP_SIZE_REACH, MAPPIECES, MAPPIECE_NAME, MAPPIECE_FLAG_20, MAPPIECE_LOIKA_SEEN_20, MAPPIECE_MARK_20, MAPPIECE_TRODDEN_20, MAP_SHOW,
-  LAYER_TRAIL, MARK_DISC, MAPTROD_WHITE, MAPFOG_COLOUR,
+  LAYER_TRAIL, MARK_DISC, MAPTROD_WHITE, MAPFOG_COLOUR, MAP_SIZE_WHOLE, MAPTROD_ROOM,
 } from '../data/map.mjs';
 import { COLOUR_CREAM } from '../data/hold.mjs';
 
@@ -44,7 +45,7 @@ const loaded = {
   mapweather: mapweather_new(),
   map: land_make(), map_place: mapfile_place, mapart, art: {},
 };
-const room = (extra = {}) => ({ col: COL, row: ROW, cursor: -1, from: FLAG, before: null, ...extra });
+const room = (extra = {}) => ({ level: MAPPANE_LEVEL, col: COL, row: ROW, cursor: -1, from: FLAG, before: null, ...extra });
 
 function game_make() {
   const game = game_new();
@@ -187,4 +188,48 @@ test('the Station\'s record outlines nothing where a place was entered at the la
   const seen = mappane_seen_new();
   mappane_seen_take(game, seen);
   assert.deepEqual(pane_of(game, { before: seen }), pane_of(game));
+});
+
+// Call's whole land: all 16 x 20 places at 1 px a tile, centred across the pane and scrolled to keep the cursor's place in view.
+const WHOLE_X = (MAPPANE_W - 16 * 24) >> 1;
+const whole_room = (extra = {}) => room({ level: MAPPANE_LEVEL_WHOLE, ...extra });
+
+// The drawer's own whole-land picture of the pane's window with its top at `top`, a view at a time.
+function whole_drawer_pane(game, top, cursor) {
+  const out = new Uint8Array(MAPPANE_W * MAPPANE_H);
+  const view = new Uint8Array(VIEW_W * VIEW_H);
+  const ask = { size: MAP_SIZE_WHOLE, cursor, layers: MAP_SHOW[0] | LAYER_TRAIL, way: null, way_n: 0, no_weather: 1, own_on_top: 1, trod_colour: MAPTROD_ROOM, hide_loikas: null };
+  for (const ox of [0, 448]) {
+    const span = { level: MAPPANE_LEVEL_WHOLE, col: 0, row: 0, cols: 16, rows: 20, x: WHOLE_X - ox, y: -top };
+    map_window_draw(view, loaded, game, ask, span);
+    for (let y = 0; y < MAPPANE_H; y++) {
+      for (let x = 0; x < Math.min(VIEW_W, MAPPANE_W - ox); x++) out[y * MAPPANE_W + ox + x] = view[y * VIEW_W + x];
+    }
+  }
+  return out;
+}
+
+test('the whole land is the drawer\'s own whole-land picture, scrolled as the Companion scrolls it', () => {
+  const game = game_make();
+  assert.deepEqual(pane_of(game, whole_room({ cursor: 0 })), whole_drawer_pane(game, 0, 0), 'the top place: no scroll');
+  assert.deepEqual(pane_of(game, whole_room({ cursor: 319 })), whole_drawer_pane(game, 560 - MAPPANE_H, 319), 'the last place: the land\'s foot');
+  assert.deepEqual(pane_of(game, whole_room({ cursor: -1 })), whole_drawer_pane(game, 42, -1), 'no cursor: the place the way starts at');
+});
+
+test('the whole land is outlined at 1 px a tile, the window\'s first row as it scrolls', () => {
+  const game = game_make();
+  const seen = mappane_seen_new();
+  mappane_seen_take(game, seen);
+  lift(game, FLAG, 10, 10);
+  const bare = pane_of(game, whole_room());
+  const outlined = pane_of(game, whole_room({ before: seen }));
+  const x = WHOLE_X + (FLAG % 16) * 24 + 10, y = (((FLAG / 16) | 0) * 28 + 10) - 42;
+  for (let j = -1; j <= 1; j++) {
+    for (let i = -1; i <= 1; i++) {
+      assert.equal(at(outlined, x + i, y + j), i === 0 && j === 0 ? COLOUR_CREAM : INK, 'round the new tile: ' + i + ', ' + j);
+    }
+  }
+  let changed = 0;
+  for (let i = 0; i < outlined.length; i++) if (outlined[i] !== bare[i]) changed += 1;
+  assert.equal(changed, 9, 'nothing else changes');
 });
