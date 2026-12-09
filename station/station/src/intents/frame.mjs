@@ -6,6 +6,7 @@ import { roomTop, ROOM_KEYS } from "../nav.mjs";
 import { leaveCargo } from "./cargo.mjs";
 import { arrive, later, endArrival } from "./arrival.mjs";
 import * as home from "./home.mjs";
+import * as mapRoom from "./map.mjs";
 import { researchKey } from "./pods.mjs";
 import { openSpecies, openFamily } from "./library.mjs";
 import { frameOf } from "../genome.mjs";
@@ -73,7 +74,9 @@ export function uncarry(h) { const c = h.ui.carry; h.ui.carry = null; if (c) res
 // The Call key (the controls scheme): things answer. A view state only (ui.answer): never saved, nothing spent, no screen change. The pad still moves the ring and the answer follows it; ← or Call puts it away and does nothing
 // else; ✓ or a colour key puts it away and then acts as usual (answerOff, from dispatch); it fades ANSWER_MS after the last press (idleTick) and with any screen change. `t` is the clock the press came on.
 export const ANSWER_MS = 8000;
-export function call(h, t = h.now()) { const ui = h.ui; if (ui.idle) return false; ui.answer = !ui.answer; ui.answerAt = t; if (h.st) taughtOf(h.st).call = true; return true; }   // the first press ends Home's first-day line (taught.call: kept in memory and written with the next save, Call itself writes nothing)
+// The one exception to Call's one meaning: on the Map room Call is the map's own key, the whole land and back, as on the Companion, and shows no key tags.
+// The pad there moves a cursor over a map, so the map's keys must be the ones the Companion's map has; every other screen keeps Call as it is.
+export function call(h, t = h.now()) { const ui = h.ui; if (ui.idle) return false; if (ui.screen === "map") return mapRoom.call(h); ui.answer = !ui.answer; ui.answerAt = t; if (h.st) taughtOf(h.st).call = true; return true; }   // the first press ends Home's first-day line (taught.call: kept in memory and written with the next save, Call itself writes nothing)
 // The Companion's Dock key: it docks or lifts. Docked, the arrival plays (intents/arrival.mjs; specs/station-dock-arrival-spec.md): over the screen the player is on, over Home when the screen slept, or after their next screen change when they are
 // mid-decision (frame.json navigation.dock). A lift never moves the Station's screen; a lift during the arrival ends it, back to the screen it came over.
 export function dock(h, fromIdle = false, keysElsewhere = false) {
@@ -87,7 +90,8 @@ export function dock(h, fromIdle = false, keysElsewhere = false) {
   }
   else { h.ui.pendingArrival = null; if (h.ui.cargo.state === "arrival") later(h); sendOff(h); keepMapSeen(h); }
   if (h.ui.screen !== "home" && h.ui.screen !== "cargo" && !r.docked) h.say(r.msg);   // on Home and Cargo the Dock key leaves no plate (home.json keys.dock, cargo.json keys.dock): the top bar, the bed, the bay and the line say it; a refusal (above) shows its plate
-  if (h.ui.screen === "bench") { const b = h.ui.bench; if (!r.docked && b.f === "plates") b.f = "switch"; }   // a cut to the new state: lifted, the plates are gone from the bench and the ring moves to the switch; docked, the ring stays
+  if (h.ui.screen === "map" && !r.docked) { h.ui.bench.f = "switch"; h.goto("bench"); }   // the Map room is open only while docked: lifted, the door is gone and the bench is where he is
+  if (h.ui.screen === "bench") { const b = h.ui.bench; if (!r.docked && (b.f === "plates" || b.f === "door")) b.f = "switch"; }   // a cut to the new state: lifted, the plates are gone from the bench and the ring moves to the switch; docked, the ring stays
   h.save(); return r;
 }
 // At a lift the Station keeps what the docked save showed of the land (map-pane.mjs), so the map room can outline what the next trip

@@ -11,7 +11,7 @@ import { MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SHOW, LAYER_TRAIL, MAPTROD_ROOM } f
 import { COLOUR_CREAM } from '../data/hold.mjs';
 import { target_place } from '../state/map-target.mjs';
 import { map_way_places } from '../state/map-way.mjs';
-import { known_tile_seen } from '../state/map-known.mjs';
+import { known_tile_seen, known_place_trodden } from '../state/map-known.mjs';
 import { map_window_draw, map_whole_top } from './map.mjs';
 
 export const MAPPANE_LEVEL = 1;      // 2 px a tile: the second level map.bin carries
@@ -35,7 +35,7 @@ export function mappane_new() {
     win: { level: 0, scale: 0, col: 0, row: 0, cols: 0, rows: 0, x: 0, y: 0 },
     ask: {
       size: MAP_SIZE_REACH, cursor: -1, layers: MAP_SHOW[0] | LAYER_TRAIL, way: null, way_n: 0,
-      no_weather: 1, own_on_top: 1, trod_colour: MAPTROD_ROOM, hide_loikas: null,
+      no_weather: 1, no_reach_square: 1, own_on_top: 1, trod_colour: MAPTROD_ROOM, hide_loikas: null,
     },
   };
 }
@@ -54,6 +54,21 @@ export function mappane_seen_take(game, seen) {
   }
 }
 
+// What this trip walked: the places with a trodden line (the line is the expedition's, cleared at a set-out), and how many of them he had
+// not been in at the last dock (`seen`, mappane_seen_take's record; null: none kept, and then `fresh` is -1).
+export function mappane_trip(game, seen) {
+  let walked = 0;
+  let fresh = 0;
+  for (let cell = 0; cell < MAP_CELLS; cell++) {
+    if (known_place_trodden(game, cell) === 0) continue;
+    walked++;
+    let been = seen !== null;
+    for (let row = 0; been && row < PLACE_MAX_H; row++) been = seen[cell * PLACE_MAX_H + row] === SEEN_ALL;
+    if (seen !== null && !been) fresh++;
+  }
+  return { walked, fresh: seen === null ? -1 : fresh };
+}
+
 // Was tile (x, y) of the whole land seen in the record `seen`?
 function seen_before(seen, x, y) {
   const cell = ((y / MAPFILE_TILES_H) | 0) * MAPFILE_CELLS_W + ((x / MAPFILE_TILES_W) | 0);
@@ -65,7 +80,7 @@ function way_take(pane, game, from) {
   const target = target_place(game);
   pane.hide.fill(0);
   pane.ask.way = pane.way;
-  pane.ask.way_n = target >= 0 ? map_way_places(game, from, target, pane.way) : 0;
+  pane.ask.way_n = target >= 0 && from >= 0 ? map_way_places(game, from, target, pane.way) : 0;
   for (let i = 0; i < pane.ask.way_n; i++) pane.hide[pane.way[i]] = 1;
   pane.ask.hide_loikas = pane.hide;
 }
@@ -164,6 +179,8 @@ export function mappane_draw(pane, loaded, game, room) {
   pane.ink = loaded.realm.col_ink;
   window_set(pane, room);
   way_take(pane, game, room.from);
+  // the reach's square is the reach of the last set-out: drawn only while a target is set, and never for a save that has not set out
+  pane.ask.no_reach_square = target_place(game) >= 0 && room.from >= 0 ? 0 : 1;
   land_draw(pane, loaded, game);
   if (room.before !== null) outline_draw(pane, game, room);
 }

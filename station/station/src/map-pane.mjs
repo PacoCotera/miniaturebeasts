@@ -19,9 +19,11 @@ import { mapfile_place } from '../../../src/store/mapfile.mjs';
 import { set_build, set_add, SET_OK } from '../../../src/store/set.mjs';
 import { land_missing, land_of_record } from '../../../src/store/land.mjs';
 import { mapweather_new } from '../../../src/render/mapweather.mjs';
+import { map_card_lines } from '../../../src/ui/map-card.mjs';
 import {
-  mappane_new, mappane_draw, mappane_seen_new, mappane_seen_take, MAPPANE_W, MAPPANE_H,
+  mappane_new, mappane_draw, mappane_seen_new, mappane_seen_take, mappane_trip, MAPPANE_W, MAPPANE_H, MAPPANE_LEVEL, MAPPANE_LEVEL_WHOLE,
 } from '../../../src/render/mappane.mjs';
+import { window_around } from './map-room.mjs';
 import { PACK_NAME, PACK_EXT, PACK_TILES, PACK_WALK, PACK_CREATURE, PACK_MAPMARKS } from '../../../src/data/pack-file.mjs';
 import { SET_LAND_DIR } from '../../../src/data/sets.mjs';
 import { SAVE_OK } from '../../../src/data/save-limits.mjs';
@@ -140,11 +142,28 @@ class PanePicture {
   rgba() { return this.bytes; }
 }
 
+// The files the Companion's drawers read, with the land of the docked save's seed.
+function map_pane_loaded(files, made) {
+  return { ...files.loaded, realm: made.land.world.realm, map: made.land.map };
+}
+
+// The Companion's own card of the place at realm cell `cell`: up to `most` lines, the place's first.
+export function map_pane_card(files, made, cell, most) {
+  const lines = [];
+  map_card_lines(map_pane_loaded(files, made), made.game, cell, lines, most);
+  return lines;
+}
+
+// What the trip counts: { walked, fresh } as mappane_trip's, against the record kept at the lift (-1 fresh: none kept).
+export function map_pane_trip(made, doc) {
+  return mappane_trip(made.game, map_pane_seen_read(doc.st.mapSeen));
+}
+
 // The pane's picture as RGBA, from what map_pane_game made: `room` is mappane_draw's ({ level, col, row, cursor, from, before }). Returns
 // a PanePicture: the palette numbers made into colours, and the draw's own time.
 export function map_pane_picture(files, made, room) {
   const start = performance.now();
-  const loaded = { ...files.loaded, realm: made.land.world.realm, map: made.land.map };
+  const loaded = map_pane_loaded(files, made);
   const pane = mappane_new();
   mappane_draw(pane, loaded, made.game, room);
   const palette = loaded.art.palette;
@@ -169,11 +188,31 @@ function map_pane_id(doc, room) {
 }
 
 // The request for the pane's picture (pictures.mjs registers it by its id, and drops the one before): the docked save decoded with this
-// dock's plan on it, and the window `room` ({ level, col, row, cursor }) looks through. The way starts at the last set-out, and the land
-// new since the Companion left is outlined against the record kept at the lift (st.mapSeen, none: no outline). The save is read off the
-// open path: this is asked when the room opens, and the picture is drawn when the face first asks for its pixels.
+// dock's plan on it, and the window `room` ({ level, col, row, cursor }) looks through; a window not yet placed (col -1) opens round the
+// last set-out. The way starts at the last set-out, and the land new since the Companion left is outlined against the record kept at the
+// lift (st.mapSeen, none: no outline). The save is read off the open path: this is asked when the room opens, and the picture is drawn
+// when the face first asks for its pixels.
 export async function map_pane_request(files, doc, room) {
   const made = await map_pane_game(files, doc);
-  const full = { ...room, from: made.game.last_start, before: map_pane_seen_read(doc.st.mapSeen) };
-  return { kind: 'mappane', id: map_pane_id(doc, full), size: [MAPPANE_W, MAPPANE_H], input: { files, made, room: full } };
+  const window = room.col < 0 ? window_around(made.game.last_start) : room;
+  const full = { ...room, col: window.col, row: window.row, from: made.game.last_start, before: map_pane_seen_read(doc.st.mapSeen) };
+  return { kind: 'mappane', id: map_pane_id(doc, full), size: [MAPPANE_W, MAPPANE_H], input: { files, made, room: full, doc } };
+}
+
+// What the room asks of the pane now: `ui` is the room's state (ui.map: cursor, whole, col, row, and asked and pane, which this keeps),
+// `doc` the shared file's document. A change of what is asked starts a new request; the picture stays the last one made until it comes.
+// Returns that request, or null before the first one. A failure is told once and the room stays without its picture.
+export function map_pane_now(ui, doc) {
+  const room = { level: ui.whole ? MAPPANE_LEVEL_WHOLE : MAPPANE_LEVEL, col: ui.col, row: ui.row, cursor: ui.cursor };
+  const asked = JSON.stringify([room, doc.st.dockN, doc.st.plan]);
+  if (ui.asked === asked) return ui.pane;
+  ui.asked = asked;
+  map_pane_open().then((files) => map_pane_request(files, doc, room)).then((pane) => {
+    if (ui.asked !== asked) return;
+    ui.pane = pane;
+    ui.col = pane.input.room.col;   // the window opened round the last set-out: the room keeps it
+    ui.row = pane.input.room.row;
+    ui.asked = JSON.stringify([{ ...room, col: ui.col, row: ui.row }, doc.st.dockN, doc.st.plan]);
+  }).catch((error) => console.warn("the map room's pane was not drawn: " + error.message));
+  return ui.pane;
 }

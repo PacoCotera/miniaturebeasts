@@ -91,8 +91,16 @@ test('with none of the room\'s changes in play the pane is the drawer\'s own pic
   const game = game_make();
   lift_block(game, FLAG, 4, 4, 14, 12);
   lift_block(game, LM_CELL, 0, 0, 23, 27);
-  const plain = { size: MAP_SIZE_REACH, cursor: -1, layers: MAP_SHOW[0] | LAYER_TRAIL, way_n: 0 };
+  const plain = { size: MAP_SIZE_REACH, cursor: -1, layers: MAP_SHOW[0] | LAYER_TRAIL, way_n: 0, no_reach_square: 1 };
   assert.deepEqual(pane_of(game, { cursor: FLAG + 1 }), drawer_pane(game, { ...plain, cursor: FLAG + 1 }));
+});
+
+test('the reach\'s dashed square is drawn only while a target is set, and never for a save that has not set out', () => {
+  const game = game_make();
+  const cream = (pixels) => pixels.reduce((n, c) => n + (c === COLOUR_CREAM ? 1 : 0), 0);
+  assert.deepEqual(pane_of(game, { from: FLAG }), pane_of(game, { from: -1 }), 'no target: no square, wherever the last set-out was');
+  game_set_target(game, FLAG + 1);
+  assert.ok(cream(pane_of(game, { from: FLAG })) > cream(pane_of(game, { from: -1 })), 'a target set: the square round the last set-out');
 });
 
 test('the pane draws no weather: the fog bank over the window is left out', () => {
@@ -138,7 +146,7 @@ test('the trodden line is drawn in the room\'s colour in place of the dot\'s whi
   const pixels = pane_of(game, {}, { trod_colour: TROD });
   assert.equal(pixels.filter((c) => c === TROD).length, 400);
   assert.equal(pixels.filter((c) => c === MAPTROD_WHITE).length, 0);
-  const plain = { size: MAP_SIZE_REACH, cursor: -1, layers: MAP_SHOW[0] | LAYER_TRAIL, way_n: 0 };
+  const plain = { size: MAP_SIZE_REACH, cursor: -1, layers: MAP_SHOW[0] | LAYER_TRAIL, way_n: 0, no_reach_square: 1 };
   assert.equal(drawer_pane(game, plain).filter((c) => c === MAPTROD_WHITE).length, 400);
 });
 
@@ -198,7 +206,7 @@ const whole_room = (extra = {}) => room({ level: MAPPANE_LEVEL_WHOLE, ...extra }
 function whole_drawer_pane(game, top, cursor) {
   const out = new Uint8Array(MAPPANE_W * MAPPANE_H);
   const view = new Uint8Array(VIEW_W * VIEW_H);
-  const ask = { size: MAP_SIZE_WHOLE, cursor, layers: MAP_SHOW[0] | LAYER_TRAIL, way: null, way_n: 0, no_weather: 1, own_on_top: 1, trod_colour: MAPTROD_ROOM, hide_loikas: null };
+  const ask = { size: MAP_SIZE_WHOLE, cursor, layers: MAP_SHOW[0] | LAYER_TRAIL, way: null, way_n: 0, no_weather: 1, no_reach_square: 1, own_on_top: 1, trod_colour: MAPTROD_ROOM, hide_loikas: null };
   for (const ox of [0, 448]) {
     const span = { level: MAPPANE_LEVEL_WHOLE, col: 0, row: 0, cols: 16, rows: 20, x: WHOLE_X - ox, y: -top };
     map_window_draw(view, loaded, game, ask, span);

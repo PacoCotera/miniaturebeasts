@@ -137,6 +137,16 @@ static void build_slot(const char *cur) {
   add_piece("slot.deep", "deep", mx + v_sk(S, "regions.slot.adds.deep.at", 0), my + v_sk(S, "regions.slot.adds.deep.at", 1), v_sk(S, "regions.slot.adds.deep.size", 0), v_sk(S, "regions.slot.adds.deep.size", 1), 1, level);
 }
 
+/* ---- the door to the Map room: one plate with one word between the two modules, while the Companion is docked ---- */
+static void build_door(int docked, const char *cur) {
+  if (!docked) return;
+  int r[4]; v_srect(S, "regions.door.rect", r); int y = r[1] - lift_of("door", cur);
+  v_region("doorplate", LAYER_CHROME);
+  kit_bezel("doorplate", r[0], y, r[2], r[3], v_si(S, "regions.door.radius", 8), v_scol(S, "regions.door.fill"), v_scol(S, "regions.door.edge"), v_scol(S, "regions.door.bevel"), NULL);
+  v_region("doorplate", LAYER_TYPE);
+  v_say("doorplate.word", v_sstr(S, "strings.door"), r[0] + v_sk(S, "regions.door.word.at", 0), y + v_sk(S, "regions.door.word.at", 1), V_ANCHOR_LINE, v_sstr(S, "regions.door.word.role"), v_sstr(S, "regions.door.ground"), V_ALIGN_LEFT);
+}
+
 /* ---- the targets as the words drew them, in the props' order ---- */
 int bench_focus(focus_target_t *out, int cap) {
   int n = v_plen("focus.targets"); if (n > cap) n = cap; int k = 0;
@@ -165,7 +175,7 @@ void bench_words(void) {
   char cur[48]; snprintf(cur, sizeof cur, "%s", v_focus_cur());
   int docked = strcmp(v_pstr("state"), "docked") == 0;
   int cap = longest(NULL); { anim_state_t t; int inst = played(ANIM_INSTALL, "slot", &t); if (inst >= 0 && inst < 300) cap = spec_len(S, "regions.plates.places.1"); }   /* the meaning picture's count cuts 3 → 4 at 300 */
-  build_stage(); build_cradle(); build_strip(); build_plates(docked, cur); build_switch(cur, cap); build_slot(cur); build_ring(cur);
+  build_stage(); build_cradle(); build_strip(); build_plates(docked, cur); build_switch(cur, cap); build_door(docked, cur); build_slot(cur); build_ring(cur);
 }
 
 /* a key on the bench: ✓ ← and the room keys say an intent on the focused target; the pad moves the ring by bench.json focus.graph (the hold, in screens_key, lets only a room key through) */

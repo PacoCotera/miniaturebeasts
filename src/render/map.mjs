@@ -289,8 +289,8 @@ export function map_draw(view, loaded, game, ask) {
 
 // The land, the marks and the cursor and the way over them, in the window `win` is set to. The map room's options (the Station's pane,
 // render/mappane.mjs), each off unless `ask` says: no_weather: 1 leaves out the storm and the fog bank, which the save at home holds
-// from the last expedition; own_on_top: 1 draws his own marks after every other mark; hide_loikas and trod_colour go to the marks'
-// drawer, render/mapmarks.mjs, with the rest of `ask`.
+// from the last expedition; no_reach_square: 1 leaves out the reach's dashed square; own_on_top: 1 draws his own marks after every
+// other mark; hide_loikas and trod_colour go to the marks' drawer, render/mapmarks.mjs, with the rest of `ask`.
 function layers_draw(view, loaded, game, ask) {
   const weather = ask.no_weather !== 1;
   mapland_draw(view, game, land, win);
@@ -306,7 +306,7 @@ function layers_draw(view, loaded, game, ask) {
     mapstrike_draw(view, loaded.mapweather, win);
     mapfog_draw(view, game, win);
   }
-  reach_dash_draw(view, loaded.realm, game, ask.size);
+  if (ask.no_reach_square !== 1) reach_dash_draw(view, loaded.realm, game, ask.size);
   if (ask.cursor >= 0 && !on_target(ask, ask.cursor)) cursor_draw(view, loaded.realm, ask.cursor);
   way_draw(view, loaded.mapart, ask);
 }

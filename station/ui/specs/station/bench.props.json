@@ -177,12 +177,13 @@
      "enum": [
       "plates",
       "switch",
+      "door",
       "slot"
      ]
     },
     "targets": {
      "type": "array",
-     "maxItems": 3,
+     "maxItems": 4,
      "items": {
       "type": "object",
       "required": [
@@ -196,6 +197,7 @@
         "enum": [
          "plates",
          "switch",
+         "door",
          "slot"
         ]
        },

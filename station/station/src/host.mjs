@@ -29,6 +29,8 @@ import { placerBuild } from "./views/placer-props.mjs";
 import { hatchcardBuild } from "./views/hatchcard-props.mjs";
 import { panelBuild } from "./views/panel-props.mjs";
 import { benchBuild } from "./views/bench-props.mjs";
+import { mapBuild } from "./views/map-props.mjs";
+import { map_pane_now } from "./map-pane.mjs";
 import { settingsBuild, SLEEP_INDEX_KEY } from "./views/settings-props.mjs";
 import { libraryBuild, familyBuild } from "./views/library-props.mjs";
 import { speciesBuild } from "./views/library-kind.mjs";
@@ -197,6 +199,11 @@ export function benchBody() {
   return body;
 }
 
+// ---- the Map room ----
+// The pane of the docked save, bigger, with the Companion's own card (map.json): the picture is asked of the Station's own drawer (map-pane.mjs) and shows when it is made.
+export function mapBody() {
+  return mapBuild({ ui: UI.map, pane: map_pane_now(UI.map, G.sv) }, SPECS.map);
+}
 // ---- Settings ----
 // Four rows and the focused row's detail (settings.json): the realm's counts, the docked Companion and whether the Station trusts a key for it, and the sleeping realms the Station keeps a copy of; the ring is the UI's (UI.settings).
 export function settingsBody() {
@@ -303,7 +310,7 @@ export function screenProps(plate) {
   if (screen === "library.family" && !fam) return { msg: { screen, state: "notBuilt", frame: withHold({ top, line: notBuiltLine(screen), plate: pl }) }, ids: [], light };   // no found species shown: as any screen not built
   if (screen === "sitting" && !UI.sit) { goScreen("habitat"); return screenProps(plate); }   // no visit to show: one mibi up close
   const sat = screen === "sitting" ? sittingBody(light) : null; if (screen === "sitting" && !sat) { UI.sit = null; goScreen("habitat"); return screenProps(plate); }
-  const body = screen === "sitting" ? sat : screen === "home" ? homeBody(light) : screen === "cargo" ? cargoBody() : screen === "incubator" ? incubatorBody() : screen === "vivarium" ? vivariumBody(light) : screen === "habitat" ? habitatBody(light) : screen === "library" ? libraryBody() : screen === "library.species" ? speciesBody() : screen === "library.family" ? fam : screen === "bench" ? benchBody() : screen === "settings" ? settingsBody() : podsBody(), reqs = [...body.requests, ...iconRequests()];
+  const body = screen === "sitting" ? sat : screen === "home" ? homeBody(light) : screen === "cargo" ? cargoBody() : screen === "incubator" ? incubatorBody() : screen === "vivarium" ? vivariumBody(light) : screen === "habitat" ? habitatBody(light) : screen === "library" ? libraryBody() : screen === "library.species" ? speciesBody() : screen === "library.family" ? fam : screen === "bench" ? benchBody() : screen === "map" ? mapBody() : screen === "settings" ? settingsBody() : podsBody(), reqs = [...body.requests, ...iconRequests()];
   const fl = UI.flight ? flightRequest(UI.flight.sub) : null; if (fl) reqs.push(...fl.requests);   // the carry's flight picture goes to the face with this screen's
   registerPictures(reqs, { podById: (id) => (isPageId(id) ? pagePod(G.st, +id.slice(PAGE_PREFIX.length)) : podById(id)), frameOf, mibiGenome: (id) => mibiById(id)?.genome, budGenome: () => G.st.bud?.genome, founderGenome: S.founderGenome });
   const ids = new Set(reqs.map((r) => r.id)); walk(body.props, ids); const dropped = [...droppedPictures()];   // the pictures a newer one superseded (P4): the host drops them on the face before it sends the props' pictures

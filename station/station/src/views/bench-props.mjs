@@ -39,9 +39,9 @@ export function benchBuild(m, spec, frame) {
   const slotState = tier === 2 ? "fitted" : !docked ? "dim" : ready ? "ready" : "dim", sl = { plate: plate(R.slot), state: slotState, lamp: slotState === "dim" ? "off" : "well" };
 
   const regions = { bench: { room }, cradle: { picture: cradle }, strip: { picture: R.strip.slices[tier], tier }, ...(docked ? { plates: { tier, whole } } : {}), switch: sw, slot: sl };
-  const targets = [...(docked ? [{ id: "plates", group: "plates", enabled: gone }] : []), { id: "switch", group: "module", enabled: true }, { id: "slot", group: "module", enabled: docked && tier === 1 }];
-  let cur = ui?.f ?? null; if (cur !== "plates" && cur !== "switch" && cur !== "slot") cur = null;
-  if (cur === "plates" && !docked) cur = "switch";
+  const targets = [...(docked ? [{ id: "plates", group: "plates", enabled: gone }] : []), { id: "switch", group: "module", enabled: true }, ...(docked ? [{ id: "door", group: "module", enabled: true }] : []), { id: "slot", group: "module", enabled: docked && tier === 1 }];
+  let cur = ui?.f ?? null; if (cur !== "plates" && cur !== "switch" && cur !== "door" && cur !== "slot") cur = null;
+  if ((cur === "plates" || cur === "door") && !docked) cur = "switch";
   if (!cur) cur = docked && gone ? "plates" : "switch";
 
   // the bottom line, by the focused target (bench.json bottomLine); the price from the rules, the dimmed cap with the short figure `amber` when the price is more than the player has
@@ -52,6 +52,8 @@ export function benchBuild(m, spec, frame) {
       const n = pr.smax - pr.shield; Object.assign(line, { ok: Sg.mend, price: cost ? S.priceText(cost, 0, 0) : "", subject: fill(Sg.mendOutcome, { "n in words": spell(pr.shield + 1), n: pr.shield + 1 }) });   // the plates whole after this press (T-50 amendment): the line says what the press buys
       if (st.e < cost) { line.dim = true; line.short = S.shortIcons(st, cost, 0, 0); } else if (cost) line.need = warnWords(st, m.sv, settings, frame, { e: cost }, { key: "mend" }) ?? line.need;
     } else line.subject = Sg.whole;
+  } else if (cur === "door") {
+    line.ok = Sg.door;
   } else if (cur === "switch") {
     const free = S.price(S.PRICE.mend, settings) === 0;
     Object.assign(line, on ? { ok: Sg.switchOff, subject: free ? Sg.onContextFree : Sg.onContext.replace("⚡ 1", "⚡ " + S.price(S.PRICE.mend, settings)) } : { ok: Sg.switchOn, subject: Sg.offContext });

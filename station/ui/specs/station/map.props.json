@@ -1,0 +1,36 @@
+{
+ "$comment": "The props of the Map room (map.json): what views/map-props.mjs gives the face, beside the frame's. Props name what, never where: the picture of the pane (the host's id, empty until the Station has drawn it) and the card's words (a small kicker line, a title and the lines under it). No rectangle, no colour, no layout rule.",
+ "type": "object",
+ "required": ["state", "regions", "focus"],
+ "additionalProperties": false,
+ "properties": {
+  "state": {"const": "map"},
+  "regions": {
+   "type": "object",
+   "required": ["pane", "card"],
+   "additionalProperties": false,
+   "properties": {
+    "pane": {"type": "object", "required": ["picture"], "additionalProperties": false, "properties": {"picture": {"type": "string"}}},
+    "card": {
+     "type": "object",
+     "required": ["kicker", "title", "lines"],
+     "additionalProperties": false,
+     "properties": {
+      "kicker": {"type": "string", "minLength": 1},
+      "title": {"type": "string"},
+      "lines": {"type": "array", "maxItems": 10, "items": {"type": "string", "minLength": 1}}
+     }
+    }
+   }
+  },
+  "focus": {
+   "type": "object",
+   "required": ["cur", "targets"],
+   "additionalProperties": false,
+   "properties": {
+    "cur": {"const": "pane"},
+    "targets": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"type": "object", "required": ["id", "group"], "additionalProperties": false, "properties": {"id": {"const": "pane"}, "group": {"const": "pane"}}}}
+   }
+  }
+ }
+}
