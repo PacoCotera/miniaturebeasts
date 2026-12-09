@@ -193,8 +193,8 @@ export const MARKROW_EDGE = 1;
 export const MARKROW_W = MARKROW_EDGE + MARK_SHAPES * MARKROW_CELL;
 export const MARKROW_H = MARKROW_CELL;
 
-// The four shapes of his marks side by side, each the signed 40 px piece 1:1 in a cell of MARKROW_CELL after MARKROW_EDGE, as palette numbers
-// (MAPMARK_CLEAR where clear): the picture the row ✓ opens is made from. `art`: the map pieces (store/mapart.mjs).
+// The four shapes of his marks side by side, each the signed 40 px piece 1:1 in a cell of MARKROW_CELL after MARKROW_EDGE, as palette
+// numbers (MAPMARK_CLEAR where clear): the picture the row ✓ opens is made from. `art`: the map pieces (store/mapart.mjs).
 export function markrow_draw(art) {
   const pixels = new Int16Array(MARKROW_W * MARKROW_H).fill(MAPMARK_CLEAR);
   for (let shape = 0; shape < MARK_SHAPES; shape++) {
