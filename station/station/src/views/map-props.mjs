@@ -1,44 +1,80 @@
 // The Map room as props (map.json): pure selectors from the room's state and the pane the Station has drawn to the props of the face's
-// Map room,
-// beside the frame's. Props name *what*: the pane's picture id and the card's words; no rectangle, no colour, no layout rule. The card
-// is the
-// Companion's own (map-pane.mjs map_pane_card) for the place the picture's cursor is on, and before the cursor has moved it counts the
-// trip.
-// The output is plain JSON: { props (state, regions, focus), line (the bottom line, for the frame), requests (the pane's picture) };
-// the shape
+// Map room, beside the frame's. Props name *what*: the pane's picture id, the card's words and, while ✓ has opened it, the row of what he
+// can put on the place; no rectangle, no colour, no layout rule. The card is the Companion's own (map-pane.mjs map_pane_card) for the
+// place the picture's cursor is on, headed by the place's name; before the cursor has moved it counts the trip; while the row is open it
+// lists his marks.
+// The output is plain JSON: { props (state, regions, focus), line (the bottom line, for the frame), requests (the pictures) }; the shape
 // is map.props.json.
 //   view: { ui (UI.map: the room's state), pane (the request map_pane_now has made, or null) }
-import { map_pane_card, map_pane_trip } from "../map-pane.mjs";
+import { map_pane_card, map_pane_title, map_pane_place, map_pane_trip, map_pane_markrow } from "../map-pane.mjs";
+import { row_items, row_shape } from "../map-room.mjs";
 import { MAPPANE_LEVEL_WHOLE } from "../../../../src/render/mappane.mjs";
-import { MAPCARD_LINES_ROOM } from "../../../../src/data/map.mjs";
+import { MAPCARD_LINES_ROOM, MARKS_MAX } from "../../../../src/data/map.mjs";
+import { target_place } from "../../../../src/state/map-target.mjs";
 import { fill } from "./words.mjs";
 
 // The card of the trip: what the docked save walked, and how much of it was new land when the Station kept a record to tell by.
 function tripCard(view, Sg) {
   const { walked, fresh } = map_pane_trip(view.pane.input.made, view.pane.input.doc);
-  const count = fresh < 0 ? fill(Sg.tripWalked, { walked }) : fill(Sg.tripNew, { walked, fresh });
-  return { kicker: Sg.tripKicker, title: Sg.tripTitle, lines: [count] };
+  const words = fresh > 0 ? (walked === 1 ? Sg.tripOneNew : Sg.tripNew) : walked === 1 ? Sg.tripOne : Sg.tripWalked;
+  return { kicker: Sg.tripKicker, title: Sg.tripTitle, lines: [fill(words, { walked, fresh })] };
 }
 
-// The card of the place under the picture's cursor: its first line is the title, the rest flow under it.
+// The card of the place under the picture's cursor: headed by its name, the Companion's lines under it. The Companion's first line names
+// the place too, so under the name it says only the rest ("seen before"). A place not known has no name and no title.
 function placeCard(view, Sg) {
   const { files, made, room } = view.pane.input;
-  const [title = "", ...lines] = map_pane_card(files, made, room.cursor, MAPCARD_LINES_ROOM);
-  return { kicker: Sg.placeKicker, title, lines };
+  const title = map_pane_title(files, made, room.cursor);
+  const [first = "", ...rest] = map_pane_card(files, made, room.cursor, MAPCARD_LINES_ROOM);
+  const state = first.startsWith(title + " · ") ? first.slice(title.length + 3) : first === title ? "" : first;
+  return { kicker: Sg.placeKicker, title, lines: state === "" ? rest : [state, ...rest] };
+}
+
+// The card while the row is open: his marks, the list of eight shared with the Companion, each with the place it stands in.
+function marksCard(view, Sg) {
+  const { files, made } = view.pane.input;
+  const marks = made.game.own_marks;
+  const lines = [];
+  for (let i = 0; i < marks.count; i++) {
+    lines.push(fill(Sg.markLine, { shape: Sg.shapes[marks.shape[i]], place: map_pane_place(files, made, marks.cell[i]) }));
+  }
+  return { kicker: fill(Sg.marksKicker, { count: marks.count, max: MARKS_MAX }), title: "", lines };
+}
+
+// The row: its items in order, each with the word it shows and, for a mark, its shape (the piece in the row's picture).
+function rowOf(pick, target, Sg) {
+  return row_items(pick.cell, target).map((id) => {
+    const shape = row_shape(id);
+    return { id, label: shape < 0 ? Sg[id === "clear" ? "rowClear" : "rowTarget"] : Sg.shapes[shape], shape };
+  });
+}
+
+// The bottom line: what ✓ will do, in the row by the item the ring is on.
+function lineOf(view, Sg, whole) {
+  const pick = view.ui.pick;
+  if (pick === null) {
+    return { ok: view.ui.cursor >= 0 ? Sg.okOpen : null, subject: whole ? Sg.moveWhole : Sg.move, back: Sg.back, need: null };
+  }
+  const shape = row_shape(pick.item);
+  const ok = shape >= 0 ? fill(Sg.okMark, { shape: Sg.shapes[shape] }) : pick.item === "clear" ? Sg.okClear : Sg.okTarget;
+  return { ok, subject: Sg.rowSubject, back: Sg.rowBack, need: null };
 }
 
 export function mapBuild(view, spec) {
-  const Sg = spec.strings, requests = view.pane ? [view.pane] : [];
+  const Sg = spec.strings, pick = view.ui.pick;
   const cursor = view.pane ? view.pane.input.room.cursor : -1;
   const card = !view.pane ? { kicker: Sg.tripKicker, title: "", lines: [] }
-    : cursor < 0 ? tripCard(view, Sg) : placeCard(view, Sg);
+    : pick !== null ? marksCard(view, Sg) : cursor < 0 ? tripCard(view, Sg) : placeCard(view, Sg);
   const whole = view.pane ? view.pane.input.room.level === MAPPANE_LEVEL_WHOLE : view.ui.whole;
-  const line = { ok: null, subject: whole ? Sg.moveWhole : Sg.move, back: Sg.back, need: null };
-  return {
-    props: {
-      state: "map", regions: { pane: { picture: view.pane ? view.pane.id : "" }, card },
-      focus: { cur: "pane", targets: [{ id: "pane", group: "pane" }] },
-    },
-    line, requests,
-  };
+  const regions = { pane: { picture: view.pane ? view.pane.id : "" }, card };
+  const requests = view.pane ? [view.pane] : [];
+  let focus = { cur: "pane", targets: [{ id: "pane", group: "pane" }] };
+  if (pick !== null && view.pane) {
+    const request = map_pane_markrow(view.pane.input.files);
+    const items = rowOf(pick, target_place(view.pane.input.made.game), Sg);
+    regions.row = { picture: request.id, items };
+    requests.push(request);
+    focus = { cur: pick.item, targets: items.map((item) => ({ id: item.id, group: "row" })) };
+  }
+  return { props: { state: "map", regions, focus }, line: lineOf(view, Sg, whole), requests };
 }

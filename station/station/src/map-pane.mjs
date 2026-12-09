@@ -19,9 +19,12 @@ import { mapfile_place } from '../../../src/store/mapfile.mjs';
 import { set_build, set_add, SET_OK } from '../../../src/store/set.mjs';
 import { land_missing, land_of_record } from '../../../src/store/land.mjs';
 import { mapweather_new } from '../../../src/render/mapweather.mjs';
-import { map_card_lines } from '../../../src/ui/map-card.mjs';
+import { map_card_lines, place_name, place_title } from '../../../src/ui/map-card.mjs';
+import { own_marks_new, own_marks_put, own_marks_clear } from '../../../src/state/own-marks.mjs';
+import { MAPMARK_CLEAR } from '../../../src/data/map.mjs';
 import {
-  mappane_new, mappane_draw, mappane_seen_new, mappane_seen_take, mappane_trip, MAPPANE_W, MAPPANE_H, MAPPANE_LEVEL, MAPPANE_LEVEL_WHOLE,
+  mappane_new, mappane_draw, mappane_seen_new, mappane_seen_take, mappane_trip, markrow_draw, MAPPANE_W, MAPPANE_H, MAPPANE_LEVEL,
+  MAPPANE_LEVEL_WHOLE, MARKROW_W, MARKROW_H,
 } from '../../../src/render/mappane.mjs';
 import { window_around } from './map-room.mjs';
 import { PACK_NAME, PACK_EXT, PACK_TILES, PACK_WALK, PACK_CREATURE, PACK_MAPMARKS } from '../../../src/data/pack-file.mjs';
@@ -102,8 +105,10 @@ export async function map_pane_game(files, doc) {
   if (restore_load(decoded.record, game, land.world) !== SAVE_OK) throw new Error('the docked save does not stand on its land');
   const inn = dock_in_new();
   if (station_in_read(doc, doc.companionId, inn) === 1) dock_plan_take(game, inn);
-  // at home the game has no start; the pane draws the reach round the last set-out, as the reach view does
+  // at home the game has no start; the pane draws the reach round the last set-out, as the reach view does, and the card prices the
+  // way to the target from there
   game.start_cell = game.last_start;
+  if (game.last_start >= 0) game.cell = game.last_start;
   return { game, land };
 }
 
@@ -133,9 +138,9 @@ export function map_pane_seen_read(text) {
 
 // What the face's table takes of a picture: its size and rgba() (RGBA bytes, straight alpha), as pixels.mjs's PB offers.
 class PanePicture {
-  constructor(rgba, ms) {
-    this.w = MAPPANE_W;
-    this.h = MAPPANE_H;
+  constructor(rgba, ms, width = MAPPANE_W, height = MAPPANE_H) {
+    this.w = width;
+    this.h = height;
     this.bytes = rgba;
     this.ms = ms;
   }
@@ -152,6 +157,33 @@ export function map_pane_card(files, made, cell, most) {
   const lines = [];
   map_card_lines(map_pane_loaded(files, made), made.game, cell, lines, most);
   return lines;
+}
+
+// The name the card heads a place with, '' where the place is not known (map-card.mjs place_title).
+export function map_pane_title(files, made, cell) {
+  return place_title(map_pane_loaded(files, made), made.game, cell);
+}
+
+// The place's name as the card says it, for any place of the land.
+export function map_pane_place(files, made, cell) {
+  return place_name(map_pane_loaded(files, made), made.game, cell);
+}
+
+// His marks as they stand at home, a list of its own to put a new one into (platform/station-old-plan.mjs station_plan_mark): this
+// dock's plan when it holds marks, else the marks of the docked save. Read from the document, not from the picture's copy, which can
+// be a press behind the plan.
+export function map_pane_marks(made, doc) {
+  const marks = own_marks_new();
+  const base = made.game.own_marks;
+  for (let i = 0; i < base.count; i++) own_marks_put(marks, base.cell[i], base.tile_x[i], base.tile_y[i], base.shape[i]);
+  const inn = dock_in_new();
+  if (station_in_read(doc, doc.companionId, inn) === 1 && inn.plan_marks) {
+    own_marks_clear(marks);
+    for (let i = 0; i < inn.plan_marks_n; i++) {
+      own_marks_put(marks, inn.plan_marks_cell[i], inn.plan_marks_x[i], inn.plan_marks_y[i], inn.plan_marks_shape[i]);
+    }
+  }
+  return marks;
 }
 
 // What the trip counts: { walked, fresh } as mappane_trip's, against the record kept at the lift (-1 fresh: none kept).
@@ -176,6 +208,24 @@ export function map_pane_picture(files, made, room) {
     rgba[i * 4 + 3] = 255;
   }
   return new PanePicture(rgba, performance.now() - start);
+}
+
+// The row of the four shapes, as a picture the face cuts its cards from: RGBA with the clear pixels clear.
+export function map_pane_markrow_picture(files) {
+  const start = performance.now();
+  const palette = files.loaded.art.palette;
+  const numbers = markrow_draw(files.loaded.mapart);
+  const rgba = new Uint8ClampedArray(numbers.length * 4);
+  for (let i = 0; i < numbers.length; i++) {
+    if (numbers[i] === MAPMARK_CLEAR) continue;
+    rgba.set([palette[numbers[i] * 3], palette[numbers[i] * 3 + 1], palette[numbers[i] * 3 + 2], 255], i * 4);
+  }
+  return new PanePicture(rgba, performance.now() - start, MARKROW_W, MARKROW_H);
+}
+
+// The request for the row's picture: one for every land, made once by the face when it first needs its pixels.
+export function map_pane_markrow(files) {
+  return { kind: 'markrow', id: 'mappane-markrow', size: [MARKROW_W, MARKROW_H], input: { files } };
 }
 
 // The id of a picture of the pane: the digest of what it draws, as the lineage picture's is, so a new cursor, window, plan or dock is a new

@@ -8,7 +8,7 @@
  "device": "station",
  "spec": "design/style-guide/station-layouts.md",
  "frame": "frame.json",
- "status": "The Map room: the Companion's own map, bigger, on the Station's face, opened from a door on the Probe bench while the Companion is docked. The pane (672 x 504) with the card beside it (map-room-pictures-2 pictures 1 and 2). Marks, the target and the weather are not here: the room's check key does nothing yet.",
+ "status": "The Map room: the Companion's own map, bigger, on the Station's face, opened from a door on the Probe bench while the Companion is docked. The pane (672 x 504) with the card beside it (map-room-pictures-2 pictures 1 and 2). ✓ on a place opens the row of what he can put there: the target, then his four shapes (map-room-pictures-2 pictures 3 and 4). The weather is not here.",
  "note": "The one home of the Map room's numbers. Rectangles are [x, y, w, h] at 1x on 1024 x 600 and every picture is drawn 1:1. The pane is one picture the Station draws with the Companion's own map drawer (map-pane.mjs), cursor and all; the card is the face's own panel with the Companion's own card lines, in the frame's type roles. Every word is a stand-in for the editor.",
  "states": ["map"],
  "initial": "map",
@@ -38,43 +38,73 @@
    "title": { "y": 46, "role": "name" },
    "flow": { "gap": 8, "role": "body", "width": 272 },
    "ground": "panel",
-   "note": "the card of the place under the cursor: a small line of what it is, the place's first line as its title, then the rest of the Companion's own card lines (up to ten) flowing down, wrapped to the card's width. Before the cursor moves it counts the trip"
+   "note": "the card of the place under the cursor: a small line of what it is, the place's name as its title (none for a place not known), then the Companion's own card lines (up to ten) flowing down, wrapped to the card's width. Before the cursor moves it counts the trip; while the row is open it lists his marks"
+  },
+  "row": {
+   "rect": [148, 460, 376, 84],
+   "component": "panel",
+   "fill": "stageGround",
+   "edge": "hairline",
+   "cellFill": "panel",
+   "pad": 8,
+   "cell": [72, 68],
+   "pictureCell": 48,
+   "picture": { "top": 2 },
+   "label": { "y": 60, "role": "label" },
+   "glyph": { "colour": "orange", "size": 36, "arm": 10 },
+   "litEdge": "orange",
+   "note": "the row ✓ opens, over the foot of the pane: five cells in a line, the target's (the four corner brackets the Companion marks its target with) and then the four signed shapes cut from one picture (props regions.row.picture, 48 px a shape, placed 1:1), the ring's cell with an orange edge, the cell's word under its picture. Only while the row is open"
   }
  },
  "focus": {
   "initial": "pane",
   "graph": {
    "fallback": "none",
-   "pane": { "stepper": ["left", "right", "up", "down"] }
+   "pane": { "stepper": ["left", "right", "up", "down"] },
+   "row": { "axis": "horizontal", "up": "none", "down": "none" }
   },
   "targets": {
-   "pane": { "group": "pane", "shape": { "rect": 0 }, "box": "regions.pane.rect", "lift": 0, "note": "the one target: the cursor is drawn inside the picture, so the pad sends steps and no ring is drawn" }
+   "pane": { "group": "pane", "shape": { "rect": 0 }, "box": "regions.pane.rect", "lift": 0, "note": "the one target: the cursor is drawn inside the picture, so the pad sends steps and no ring is drawn" },
+   "row": { "group": "row", "id": "target | clear | mark.0 to mark.3", "shape": { "rect": 6 }, "box": "regions.row.cell", "lift": 0, "note": "the row's items in props order; ◀ ▶ the previous and next, stopping at the ends; ▲ ▼ do nothing" }
   },
   "vectors": []
  },
  "keys": {
   "pad": "sends step:up | step:down | step:left | step:right on the pane; the host moves the cursor and the next picture shows it",
-  "confirm": "nothing yet: marks and the target are the next job's",
+  "confirm": "on the pane: opens the row on the place under the cursor (nothing before the cursor is shown); on an item: sets it (the target through station_plan_target, a shape through station_plan_mark), kept when he leaves the room, and the row goes away",
   "call": "the whole land, and Call again returns to the pane, as on the Companion. On this screen Call does not show the key tags (frame.json navigation.call): the one exception to Call's one meaning, because the pad here moves a cursor over a map and the whole land is what Call means on every map",
-  "back": "the Probe bench, where the door is",
+  "back": "the row away when it is open, else the Probe bench, where the door is",
   "room": "as everywhere (frame.json navigation.roomKeys)"
  },
  "bottomLine": {
-  "ok": null,
-  "subject": "strings.move",
-  "back": "strings.back",
-  "note": "no ✓ word: the check key does nothing here yet"
+  "ok": "strings.okOpen (cursor shown) | okTarget | okClear | okMark (the row open, by its item)",
+  "subject": "strings.move | moveWhole | rowSubject",
+  "back": "strings.back | rowBack",
+  "note": "no ✓ word before the cursor is shown"
  },
  "strings": {
   "title": "Map room",
   "back": "Companion",
-  "move": "Move · Call whole land",
-  "moveWhole": "Move · Call closer",
+  "move": "Call · whole land",
+  "moveWhole": "Call · closer",
   "tripKicker": "This trip",
   "tripTitle": "What this trip showed",
   "tripWalked": "{walked} places walked",
-  "tripNew": "{walked} places walked · {fresh} of them new",
-  "placeKicker": "The place under the cursor",
-  "note": "stand-ins [copy]: the editor's words replace them"
+  "tripOne": "1 place walked",
+  "tripNew": "{walked} places walked · {fresh} new",
+  "tripOneNew": "1 place walked · {fresh} new",
+  "placeKicker": "This place",
+  "okOpen": "Mark or target",
+  "okTarget": "Set the target",
+  "okClear": "Clear the target",
+  "okMark": "Drop · {shape}",
+  "rowSubject": "◀ ▶ pick",
+  "rowBack": "Cancel",
+  "rowTarget": "Target",
+  "rowClear": "Clear",
+  "shapes": ["Disc", "Square", "Triangle", "Cross"],
+  "marksKicker": "Your marks · {count} of {max}",
+  "markLine": "{shape} · {place}",
+  "note": "the screen's words up to placeKicker are the editor's (bus 9e4444); the row's items, the check line, the marks list and the target's price are stand-ins [copy] for her next pass"
  }
 }
