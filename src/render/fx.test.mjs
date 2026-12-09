@@ -22,6 +22,7 @@ import { MAPSTRIKE_MS, MAPFLASH_MS } from '../data/map.mjs';
 import { game_cr_clear, game_cr_add } from '../state/creature.mjs';
 import { game_cr_move } from '../state/creature-turn.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
+import { SP_TUIKIS } from '../data/species.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h, feats) {
@@ -191,10 +192,13 @@ test('a wild one slides to her new tile in 170 ms with her step frames, stands w
   assert.equal(wild_sliding(fx, 2000 + WILD_TWEEN_MS), 0);
   const still = wild_pose(fx, g, i, 2000 + WILD_TWEEN_MS, 0);
   assert.deepEqual([still.x, still.step, still.dy], [(6 + APRON) * TILE, -1, 0]);
+  for (let t = 5000; t < 7000; t += 50) assert.equal(wild_pose(fx, g, i, t, 1).dy, 0, 'her game frames take the bob\'s place');
+  const other = game_cr_add(g, cr_spec({ id: 8, x: 8, y: 8, sp: SP_TUIKIS }));
+  wild_sync(fx, g, 2000 + WILD_TWEEN_MS, 1);
   let seen0 = 0;
   let seen1 = 0;
-  for (let t = 5000; t < 7000; t += 50) { if (wild_pose(fx, g, i, t, 1).dy === 0) seen0 += 1; else seen1 += 1; }
-  assert.ok(seen0 > 0 && seen1 > 0, 'she bobs');
+  for (let t = 5000; t < 7000; t += 50) { if (wild_pose(fx, g, other, t, 1).dy === 0) seen0 += 1; else seen1 += 1; }
+  assert.ok(seen0 > 0 && seen1 > 0, 'another kind bobs');
   assert.equal(wild_beat(g, 5000, 0), 0);
   assert.ok(PAWN_DX > 0);
 });
@@ -228,11 +232,18 @@ test('two wild ones keep their own beat (id moves it on by 0.37 of a beat)', () 
   game_cr_clear(g);
   const a = game_cr_add(g, cr_spec({ id: 1, x: 3, y: 3 }));
   const b = game_cr_add(g, cr_spec({ id: 2, x: 5, y: 3 }));
+  const c = game_cr_add(g, cr_spec({ id: 1, x: 3, y: 5, sp: SP_TUIKIS }));
+  const d = game_cr_add(g, cr_spec({ id: 2, x: 5, y: 5, sp: SP_TUIKIS }));
   const fx = fx_new();
   wild_sync(fx, g, 0, 1);
   let apart = 0;
-  for (let t = 0; t < 2000; t += 20) if (wild_pose(fx, g, a, t, 1).dy !== wild_pose(fx, g, b, t, 1).dy) apart += 1;
-  assert.ok(apart > 0);
+  let bobs = 0;
+  for (let t = 0; t < 2000; t += 20) {
+    if (wild_pose(fx, g, a, t, 1).idle !== wild_pose(fx, g, b, t, 1).idle) apart += 1;
+    if (wild_pose(fx, g, c, t, 1).dy !== wild_pose(fx, g, d, t, 1).dy) bobs += 1;
+  }
+  assert.ok(apart > 0, 'two Loikas have their own idle frame');
+  assert.ok(bobs > 0, 'two of another kind have their own bob');
 });
 
 test('the Call lifts the veil behind its ring: a tile it lifted shows once the ring has reached it, the rest stay under', () => {
