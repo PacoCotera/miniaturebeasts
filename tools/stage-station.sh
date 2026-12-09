@@ -21,6 +21,10 @@ mkdir -p "$p/face/dist"
 # 1. the Station's folders, with p-queue (station/node_modules); the face's source and the unit tests are not part of serving it
 rsync -a --exclude=/face --exclude=/station/tests "$here/station/" "$p/"
 
+# 1b. the game's src/ and baked/ the Station imports (station/station/src/map-pane.mjs: ../../../src, ../../../baked), beside prototypes/ as they sit beside station/ in the repository; the same cut as tools/stage-web.sh
+rsync -a --exclude '*.test.mjs' --exclude 'index.html' --exclude '/land' "$here/src/" "$tree/src/"
+rsync -a --exclude '/land' --exclude '/tiles' --exclude '/*-art.json' "$here/baked/" "$tree/baked/"
+
 # 2. the face
 cp "$keep/face.mjs" "$keep/face.wasm" "$keep/metrics.json" "$p/face/dist/"
 
