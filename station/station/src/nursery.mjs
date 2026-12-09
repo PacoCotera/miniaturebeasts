@@ -33,6 +33,9 @@ const pickWords = (list, max) => {
   const sc = list.filter((w) => w.kind === "scale"), se = list.filter((w) => w.kind === "set");
   return [sc[0], se[0], sc[1], se[1]].filter(Boolean).slice(0, max);
 };
+// A new look by name, one naming for the shelf row and the board's strip: a scale's end names its trait
+// ("short leg length"), a set's look stands alone ("copper").
+export const lookName = (isScale, word, traitName) => (isScale ? `${word} ${traitName.toLowerCase()}` : word);
 // Whether none of your living mibis of the kind shows a word (a gold "new to you").
 export function newToYou(st, p, w) {
   const fr = frameOf(S.speciesOf(p)), t = fr?.chapters.flatMap((c) => c.traits).find((x) => x.id === w.trait); if (!t) return false;
