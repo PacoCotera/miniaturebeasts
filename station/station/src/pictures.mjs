@@ -24,7 +24,7 @@ import { renderCell } from "./specimen.mjs";
 import { facePicture, windowOf } from "./face-pictures.mjs";
 import { placedAt, coatMaster, coatOf, PAINTED_COAT } from "./stands.mjs";
 import { farPicture, miniPicture } from "./lineage-pictures.mjs";
-import { map_pane_picture, map_pane_markrow_picture } from "./map-pane.mjs";
+import { map_pane_picture } from "./map-pane.mjs";
 import { scaleBarPicture } from "./scale-bar.mjs";
 import { registerReading, discPicture } from "./reading-pictures.mjs";
 
@@ -251,12 +251,6 @@ export function registerPictures(reqs, env) {
           return pane;
         };
         put(r.id, width, height, null, build, { status: "derived" });
-        break;
-      }
-      case "markrow": {   // the map room's row of the four shapes (map-pane.mjs): the signed pieces, one picture for every land
-        const [width, height] = r.size;
-        if (hasAsset(r.id)) break;
-        put(r.id, width, height, null, () => map_pane_markrow_picture(r.input.files), { status: "derived" });
         break;
       }
       case "pagestage": case "pagescale": case "pageboard": case "nursery": case "podpage": case "pairing": case "traitshape": case "readdisc": { supersedePage(r); registerReading(r, env); } break;   // the composed pictures of reading-pictures.mjs

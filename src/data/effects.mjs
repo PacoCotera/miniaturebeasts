@@ -107,6 +107,7 @@ export const FX_GLINT_MAX = 16;
 export const FX_PSTRIKE_MAX = 2;   // strikes alive in the place at once (380 ms): a stray and a warned one land in the same action at most
 export const FX_MAPFLASH_MAX = 4;   // flashes of the band alive on the map at once (a beat each, 300 ms)
 export const WILD_TWEEN_MS = 170;   // a wild one slides to her new tile in this time, her step frames in its two halves
+export const WILD_WALK_MS = 85;   // her walk frames change every this many ms: one a half of a step
 export const PAWN_TWEEN_MS = 110;       // the pawn slides to his new tile in this time after a tapped step (the reference's tween of RT.pl)
 export const PAWN_WALK_TWEEN_MS = 150;  // and in this time for a step of a held arrow, drawn stand and step frame in turn
 export const PAWN_FRAME_MS = 75;        // the held arrow's frame changes every this many ms of the slide

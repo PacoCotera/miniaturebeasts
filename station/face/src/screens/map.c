@@ -1,7 +1,7 @@
 /* The Map room (map.json): the words that draw it from the spec and the props. In draw order: the stage (kit_stage), the pane (one picture of
    672 x 504 at the spec's rectangle, the host's: the Companion's own map drawer's, the cursor drawn in it; none until the Station has made it) and the card
    (kit_bezel, then its kicker, its title and its lines flowing down, each wrapped to the card's width). There is no ring: the cursor is part of the picture, so
-   the pad is a stepper (map.json focus.graph) and says step:up | down | left | right on the pane. While ✓ has opened the row the ring is on its cells (◀ ▶) and the pad's steps stop. */
+   the pad is a stepper (map.json focus.graph) and says step:up | down | left | right on the pane. */
 #include "screens.h"
 #include "../vocab/vocab.h"
 #include "../vocab/words.h"
@@ -45,55 +45,8 @@ static void build_card(void) {
   }
 }
 
-/* the row ✓ opens: the cell of item i, the five side by side inside the row's panel */
-#define ROW_MAX 5
-static int row_n(void) { int n = v_plen("regions.row.items"); return n < 0 ? 0 : n > ROW_MAX ? ROW_MAX : n; }
-static void row_cell(int i, int r[4]) {
-  int panel[4]; v_srect(S, "regions.row.rect", panel);
-  r[0] = panel[0] + v_si(S, "regions.row.pad", 8) + i * v_sk(S, "regions.row.cell", 0); r[1] = panel[1] + v_si(S, "regions.row.pad", 8);
-  r[2] = v_sk(S, "regions.row.cell", 0); r[3] = v_sk(S, "regions.row.cell", 1);
-}
-/* the target's glyph: the four corner brackets of a square, the way the Companion marks its target (a diagram, drawn from ops) */
-static void target_glyph(const char *id, const int cell[4]) {
-  int size = v_si(S, "regions.row.glyph.size", 36), arm = v_si(S, "regions.row.glyph.arm", 10); const char *c = v_token("frame", v_sstr(S, "regions.row.glyph.colour"));
-  char ops[960], *o = ops; int cap = (int)sizeof ops, e = size - 1; o += snprintf(o, (size_t)cap, "[");
-  for (int k = 0; k < 4; k++) {
-    int x = k & 1 ? e : 0, y = k & 2 ? e : 0, dx = k & 1 ? -arm + 1 : 0, dy = k & 2 ? -arm + 1 : 0, w = k & 1 ? -1 : 1, v = k & 2 ? -1 : 1;
-    for (int t = 0; t < 2; t++) {
-      o += snprintf(o, (size_t)(cap - (int)(o - ops)), "%s[\"h\",%d,%d,%d,\"%s\"],[\"v\",%d,%d,%d,\"%s\"]", k || t ? "," : "", x + dx, y + t * v, arm, c, x + t * w, y + dy, arm, c);
-    }
-  }
-  snprintf(o, (size_t)(cap - (int)(o - ops)), "]");
-  int pic = v_si(S, "regions.row.pictureCell", 48);
-  v_region(id, LAYER_CHROME); v_composed(id, cell[0] + (cell[2] - size) / 2, cell[1] + v_si(S, "regions.row.picture.top", 2) + (pic - size) / 2, size, size, ops);
-}
-/* the row (its picture starts one pixel in: a window at source (0, 0) is the whole picture): a panel over the foot of the pane, a cell for each item (the target's glyph, or its shape cut from the row's picture), the word under it, the ring's cell edged */
-static void build_row(void) {
-  int n = row_n(); if (n == 0) return;
-  int r[4]; v_srect(S, "regions.row.rect", r);
-  v_region("maprow", LAYER_CHROME); kit_panel("maprow", r[0], r[1], r[2], r[3], v_token("frame", v_sstr(S, "regions.row.fill")), v_token("frame", v_sstr(S, "regions.row.edge")), NULL, 0);
-  char pic[96]; snprintf(pic, sizeof pic, "%s", v_pstr("regions.row.picture")); const char *cur = v_focus_cur_at("focus.cur"); int cellw = v_si(S, "regions.row.pictureCell", 48);
-  for (int i = 0; i < n; i++) {
-    int c[4]; row_cell(i, c); char id[24], at[40]; snprintf(at, sizeof at, "regions.row.items.%d", i);
-    snprintf(id, sizeof id, "%s", v_pstr(v_fmt("%s.id", at))); int lit = !strcmp(id, cur), shape = v_pint(v_fmt("%s.shape", at), -1);
-    v_region(v_fmt("maprow.%d", i), LAYER_CHROME);
-    kit_panel(v_fmt("maprow.%d", i), c[0], c[1], c[2], c[3], v_token("frame", v_sstr(S, "regions.row.cellFill")), lit ? v_token("frame", v_sstr(S, "regions.row.litEdge")) : NULL, NULL, 0);
-    if (lit) kit_panel(v_fmt("maprow.%d.in", i), c[0] + 1, c[1] + 1, c[2] - 2, c[3] - 2, NULL, v_token("frame", v_sstr(S, "regions.row.litEdge")), NULL, 0);
-    if (shape >= 0) { v_name(v_fmt("maprow.%d.shape", i)); v_sprite_window(v_fmt("maprow.%d.shape", i), pic, 1 + shape * cellw, 0, c[0] + (c[2] - cellw) / 2, c[1] + v_si(S, "regions.row.picture.top", 2), cellw, cellw); }
-    else target_glyph(v_fmt("maprow.%d.glyph", i), c);
-    v_region(v_fmt("maprow.%d.text", i), LAYER_TYPE);
-    v_say(v_fmt("maprow.%d.label", i), v_pstr(v_fmt("%s.label", at)), c[0] + c[2] / 2, c[1] + v_si(S, "regions.row.label.y", 60), V_ANCHOR_LINE, v_sstr(S, "regions.row.label.role"), "pane", V_ALIGN_CENTRE);
-  }
-}
-
-/* the targets the words gave: the cells of the row while it is open, else the one pane */
+/* the target as the words drew it: the one pane */
 int map_focus(focus_target_t *out, int cap) {
-  int n = row_n();
-  if (n > 0) {
-    if (n > cap) n = cap;
-    for (int i = 0; i < n; i++) { int r[4]; row_cell(i, r); focus_fill(&out[i], "focus.targets", i, NULL); focus_fill(&out[i], "focus.targets", i, r); }
-    return n;
-  }
   if (cap < 1) return 0;
   focus_fill(&out[0], "focus.targets", 0, NULL); int r[4]; v_srect(S, "regions.pane.rect", r); focus_fill(&out[0], "focus.targets", 0, r);
   return 1;
@@ -103,7 +56,6 @@ void map_words(void) {
   kit_stage(S, "regions.stage.rect", v_scol("frame", "colours.stageGround"), "stage", "stage.ground", NULL, NULL);
   build_pane();
   build_card();
-  build_row();
 }
 
 /* a key on the Map room: ← and the room keys say an intent on the pane; the pad steps (the stepper, map.json focus.graph) */

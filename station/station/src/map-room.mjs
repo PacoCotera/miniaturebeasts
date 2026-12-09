@@ -1,8 +1,7 @@
 // The Map room's cursor and window, as plain numbers on the realm's places: where the pane looks and where the pad's steps take the cursor.
 // A place is a realm cell (row * MAPFILE_CELLS_W + col, as everywhere in the game); the pane shows MAPPANE_COLS x MAPPANE_ROWS of them at
 // once, and the cursor is free over the whole land, the window scrolling after it as the Companion's whole-land view does.
-import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H } from '../../../src/data/mapfile.mjs';
-import { MARK_SHAPES } from '../../../src/data/map.mjs';
+import { MAPFILE_CELLS_W, MAPFILE_CELLS_H } from '../../../src/data/mapfile.mjs';
 import { MAPPANE_COLS, MAPPANE_ROWS } from '../../../src/render/mappane.mjs';
 
 const STEP = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -39,25 +38,4 @@ export function cursor_step(cell, way) {
 // The cell in the middle of the window: where the cursor first appears.
 export function window_middle(window) {
   return (window.row + (MAPPANE_ROWS >> 1)) * MAPFILE_CELLS_W + window.col + (MAPPANE_COLS >> 1);
-}
-
-// The row ✓ opens on a place (the target first, then the four shapes), as the ids the face says: "target" or, on the place that is the
-// target, "clear", then "mark.0" to "mark.3" in the order of the MARK_* codes. `target` is the realm cell of the target, -1 for none.
-export function row_items(cell, target) {
-  const shapes = Array.from({ length: MARK_SHAPES }, (_, shape) => 'mark.' + shape);
-  return [cell === target ? 'clear' : 'target', ...shapes];
-}
-
-// The shape of a row item that is a mark, or -1 for the target's.
-export function row_shape(item) {
-  return item.startsWith('mark.') ? Number(item.slice(5)) : -1;
-}
-
-// The mark set at home as station_plan_mark takes it, `shape` in the place at `cell`: on the tile of the mark already in the place, so
-// the new shape takes its place, else on the middle of the place. `marks` is his marks as they stand (state/own-marks.mjs).
-export function mark_in(marks, cell, shape) {
-  for (let i = 0; i < marks.count; i++) {
-    if (marks.cell[i] === cell) return { cell, x: marks.tile_x[i], y: marks.tile_y[i], shape };
-  }
-  return { cell, x: MAPFILE_TILES_W >> 1, y: MAPFILE_TILES_H >> 1, shape };
 }

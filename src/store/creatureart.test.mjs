@@ -9,7 +9,7 @@ import { PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
 import { undrawn_slots } from '../../parity/palette-free.mjs';
 import {
   CREATURE_FRAMES, CREATURE_KINDS, CREATURE_ROW_N, CREATURE_SIZE, CREATURE_MINI_SIZE, CREATURE_BEATS, CREATURE_BEAT_LOOK_SADDLED,
-  CREATURE_BEAT_GROOM_PLAIN, CREATURE_BEAT_GROOM_SADDLED,
+  CREATURE_BEAT_GROOM_PLAIN, CREATURE_BEAT_GROOM_SADDLED, CREATURE_CURL_FRAMES, CREATURE_IDLE_FRAMES, CREATURE_WALK_FRAMES,
 } from '../data/creatures.mjs';
 
 const D = new URL('../../baked/', import.meta.url);
@@ -92,16 +92,26 @@ test('the 17 beats are 17 different pictures', () => {
   assert.equal(seen.size, CREATURE_BEATS);
 });
 
-test('the rows: the Loika and the Tuikis step and hop, the Untuva has the idle alone, and the frames follow in order', () => {
+test('the rows: the Loika has her ten game frames, the Tuikis step and hop, the Untuva the idle alone; frames follow in order', () => {
   const rows = Array.from(creatureart_load(pack, new Uint8Array(768)).art.rows);
   assert.equal(rows.length, CREATURE_KINDS * CREATURE_ROW_N);
   // first frame, frames, 1 + the mini's place, hop
-  assert.deepEqual(rows, [0, 2, 1, 1, 2, 2, 2, 1, 4, 1, 3, 0]);
+  assert.deepEqual(rows, [0, 10, 1, 1, 10, 2, 2, 1, 12, 1, 3, 0]);
+});
+
+test('the Loika has four idle, six walk and four sleep frames of her own, all different where a beat moves her', () => {
+  const art = creatureart_load(pack, new Uint8Array(768)).art;
+  assert.equal(art.curl.length, CREATURE_CURL_FRAMES);
+  const key = (pic) => Array.from(pic).join();
+  assert.equal(new Set(art.frames.slice(0, CREATURE_IDLE_FRAMES).map(key)).size, CREATURE_IDLE_FRAMES);
+  const walk = art.frames.slice(CREATURE_IDLE_FRAMES, CREATURE_IDLE_FRAMES + CREATURE_WALK_FRAMES);
+  assert.equal(new Set(walk.map(key)).size, CREATURE_WALK_FRAMES);
+  assert.equal(new Set(art.curl.map(key)).size, 3);   // her breath comes back to the second frame
 });
 
 test('a row that does not meet the frames of the file is refused', () => {
   const bad = Uint8Array.from(pack);
   const rows_at = bad[16] | (bad[17] << 8) | (bad[18] << 16);   // the directory's first entry: where the rows table starts
-  bad[rows_at + 1] = 3;                                         // the Loika's frames: 3 of at most 2
+  bad[rows_at + 1] = 11;                                        // the Loika's frames: 11 of at most 10
   assert.equal(creatureart_load(bad, new Uint8Array(768)).err, PACK_ERR_PICTURE);
 });

@@ -199,6 +199,30 @@ test('a wild one slides to her new tile in 170 ms with her step frames, stands w
   assert.ok(PAWN_DX > 0);
 });
 
+test('a Loika\'s game frames: four idle ones a beat (417 ms), six walk ones a half step (85 ms), no bob', () => {
+  const g = game_new();
+  game_cr_clear(g);
+  const i = game_cr_add(g, cr_spec({ id: 0, x: 4, y: 4 }));
+  const fx = fx_new();
+  wild_sync(fx, g, 0, 1);
+  const idles = new Set();
+  for (let t = 5000; t < 7500; t += 50) idles.add(wild_pose(fx, g, i, t, 1).idle);
+  assert.deepEqual([...idles].sort(), [0, 1, 2, 3]);
+  const first = wild_pose(fx, g, i, 5000, 1);
+  assert.equal(first.game, 1);
+  assert.ok(first.at < 4);
+  assert.equal(first.bob, 1);
+  assert.equal(wild_pose(fx, g, i, 5000, 1).frame, wild_pose(fx, g, i, 5416, 1).frame);
+  assert.equal(wild_pose(fx, g, i, 5000, 1).frame, (wild_pose(fx, g, i, 5417, 1).frame + 3) & 3);
+  game_cr_move(g, i, 6, 4, 1);
+  wild_sync(fx, g, 8500, 1);
+  const a = wild_pose(fx, g, i, 8500, 1).at;
+  const b = wild_pose(fx, g, i, 8585, 1).at;
+  assert.ok(a >= 4 && a < 10);
+  assert.equal(b - 4, (a - 4 + 1) % 6);
+  assert.ok(wild_pose(fx, g, i, 8500 + WILD_TWEEN_MS, 1).at < 4);
+});
+
 test('two wild ones keep their own beat (id moves it on by 0.37 of a beat)', () => {
   const g = game_new();
   game_cr_clear(g);
