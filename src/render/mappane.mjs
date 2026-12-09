@@ -7,9 +7,7 @@
 import { VIEW_W, VIEW_H, PLACE_MAX_H } from '../data/walk.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE } from '../data/mapfile.mjs';
-import {
-  MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SHOW, LAYER_TRAIL, MAPTROD_ROOM, MAPPIECE_MARK_40, MAPMARK_CLEAR, MARK_SHAPES,
-} from '../data/map.mjs';
+import { MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SHOW, LAYER_TRAIL, MAPTROD_ROOM } from '../data/map.mjs';
 import { COLOUR_CREAM } from '../data/hold.mjs';
 import { target_place } from '../state/map-target.mjs';
 import { map_way_places } from '../state/map-way.mjs';
@@ -185,27 +183,4 @@ export function mappane_draw(pane, loaded, game, room) {
   pane.ask.no_reach_square = target_place(game) >= 0 && room.from >= 0 ? 0 : 1;
   land_draw(pane, loaded, game);
   if (room.before !== null) outline_draw(pane, game, room);
-}
-
-export const MARKROW_CELL = 48;   // the room around one 40 px piece in the row of shapes
-// The face cuts a cell out as a window of the picture, and a window at source (0, 0) is the whole picture, so the cells start one pixel in.
-export const MARKROW_EDGE = 1;
-export const MARKROW_W = MARKROW_EDGE + MARK_SHAPES * MARKROW_CELL;
-export const MARKROW_H = MARKROW_CELL;
-
-// The four shapes of his marks side by side, each the signed 40 px piece 1:1 in a cell of MARKROW_CELL after MARKROW_EDGE, as palette
-// numbers (MAPMARK_CLEAR where clear): the picture the row ✓ opens is made from. `art`: the map pieces (store/mapart.mjs).
-export function markrow_draw(art) {
-  const pixels = new Int16Array(MARKROW_W * MARKROW_H).fill(MAPMARK_CLEAR);
-  for (let shape = 0; shape < MARK_SHAPES; shape++) {
-    const piece = MAPPIECE_MARK_40 + 2 * shape;
-    const width = art.widths[piece];
-    const height = art.heights[piece];
-    const left = MARKROW_EDGE + shape * MARKROW_CELL + ((MARKROW_CELL - width) >> 1);
-    const top = (MARKROW_CELL - height) >> 1;
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) pixels[(top + y) * MARKROW_W + left + x] = art.pixels[piece][y * width + x];
-    }
-  }
-  return pixels;
 }

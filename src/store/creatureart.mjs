@@ -5,6 +5,7 @@ import {
   CREATURE_SIZE, CREATURE_MINI_SIZE, CREATURE_KINDS, CREATURE_FRAMES, CREATURE_ROW_N, CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES,
   CREATURE_ROW_MINI, CREATURE_ENTRY_ROWS, CREATURE_ENTRY_FRAME, CREATURE_ENTRY_MINI, CREATURE_ENTRY_DUSK, CREATURE_ENTRY_NIGHT,
   CREATURE_ENTRY_EXTRA_AT, CREATURE_ENTRY_EXTRA_COLOUR, CREATURE_ENTRY_TOP, CREATURE_ENTRIES, CREATURE_ENTRY_CURL, CREATURE_CURL_FRAMES,
+  CREATURE_SADDLED_CURL_FRAMES, CREATURE_IDLE_FRAMES, CREATURE_WALK_FRAMES,
   CREATURE_ENTRY_SADDLED, CREATURE_SADDLED_FRAMES, CREATURE_ENTRY_SADDLED_CURL, CREATURE_ENTRY_BEAT, CREATURE_BEATS,
 } from '../data/creatures.mjs';
 import { PACK_CREATURE } from '../data/pack-file.mjs';
@@ -34,7 +35,8 @@ function rows_whole(rows) {
   for (let k = 0; k < CREATURE_KINDS; k++) {
     const row = rows.subarray(k * CREATURE_ROW_N, (k + 1) * CREATURE_ROW_N);
     const frames = row[CREATURE_ROW_FRAMES];
-    if (row[CREATURE_ROW_FIRST] !== next || frames < 1 || frames > 2 || row[CREATURE_ROW_MINI] > CREATURE_KINDS) return false;
+    const too_many = frames > CREATURE_IDLE_FRAMES + CREATURE_WALK_FRAMES;
+    if (row[CREATURE_ROW_FIRST] !== next || frames < 1 || too_many || row[CREATURE_ROW_MINI] > CREATURE_KINDS) return false;
     next += frames;
   }
   return next === CREATURE_FRAMES;
@@ -42,7 +44,7 @@ function rows_whole(rows) {
 
 // bytes: the file; palette: the walk art's 768 bytes (red, green, blue for each of 256), to which the extra colours are written. Returns {
 // err, art }: art.rows the kinds' rows (CREATURE_ROW_N numbers a kind, by `cr_sp`); art.frames the CREATURE_FRAMES walk pictures and
-// art.minis the minis, each a CREATURE_SIZE or CREATURE_MINI_SIZE square of palette numbers; art.curl the Loika's two curled frames;
+// art.minis the minis, each a CREATURE_SIZE or CREATURE_MINI_SIZE square of palette numbers; art.curl the Loika's four sleeping frames;
 // art.saddled her saddled idle and step, art.saddled_curl her saddled curled frames; art.beats her 17 idle-beat pictures
 // (CREATURE_BEAT_* in data/creatures.mjs name where each beat's frames start);
 // art.loika_top the first row of the Loika that is drawn, the higher of her two idle frames' (the name tag's place above her); art.dusk
@@ -59,7 +61,7 @@ export function creatureart_load(bytes, palette) {
     minis: pictures_of(pack, CREATURE_ENTRY_MINI, CREATURE_KINDS, CREATURE_MINI_SIZE),
     curl: pictures_of(pack, CREATURE_ENTRY_CURL, CREATURE_CURL_FRAMES, CREATURE_SIZE),
     saddled: pictures_of(pack, CREATURE_ENTRY_SADDLED, CREATURE_SADDLED_FRAMES, CREATURE_SIZE),
-    saddled_curl: pictures_of(pack, CREATURE_ENTRY_SADDLED_CURL, CREATURE_CURL_FRAMES, CREATURE_SIZE),
+    saddled_curl: pictures_of(pack, CREATURE_ENTRY_SADDLED_CURL, CREATURE_SADDLED_CURL_FRAMES, CREATURE_SIZE),
     beats: pictures_of(pack, CREATURE_ENTRY_BEAT, CREATURE_BEATS, CREATURE_SIZE), loika_top: 0,
     dusk: pack_table_of(pack, CREATURE_ENTRY_DUSK, 256), night: pack_table_of(pack, CREATURE_ENTRY_NIGHT, 256),
   };

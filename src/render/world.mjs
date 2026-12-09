@@ -223,17 +223,21 @@ function creature_lut(art, light) {
 }
 
 // A wild one as the reference draws it (render/fx.mjs wild_pose): step frame, bob, jiggle, the curled sleeper; marks: wild-marks.mjs.
+// A plain Loika is drawn from her game frames instead (her idle's four in place of the bob, her walk's six, her sleep's four).
 function creature_draw(port, art, sc, i) {
   const pl = game_here(sc.game);
   const pose = wild_pose(sc.fx, sc.game, i, sc.now, sc.motion);
   const rows = art.creature_rows, row = pl.cr_sp[i] * CREATURE_ROW_N;
-  const has_step = rows[row + CREATURE_ROW_FRAMES] === 2;
-  const stepping = pose.step === 1 && has_step ? 1 : 0;
-  const by = pose.y + PAWN_DY + (pose.step >= 0 && has_step ? 0 : pose.dy) - stepping * rows[row + CREATURE_ROW_HOP];
   const saddled = ((sc.fx.saddled >> i) & 1) === 1;
-  const idle = saddled ? art.creature_saddled[stepping] : art.creature_frames[rows[row + CREATURE_ROW_FIRST] + stepping];
+  const has_step = rows[row + CREATURE_ROW_FRAMES] >= 2;   // the Loika's ten frames hold her walk
+  const stepping = pose.step === 1 && has_step ? 1 : 0;
+  const lift = (1 - pose.game) * stepping * rows[row + CREATURE_ROW_HOP];   // her game frames lift their own feet
+  const by = pose.y + PAWN_DY + (pose.step >= 0 && has_step ? 0 : pose.dy) - lift;
+  const at = rows[row + CREATURE_ROW_FIRST] + (pose.game === 1 ? pose.at : stepping);
+  const idle = saddled ? art.creature_saddled[stepping] : art.creature_frames[at];
   const frame = pose.pic >= 0 ? art.creature_beats[pose.pic] : idle;
-  const shown = ((sc.fx.curled >> i) & 1) === 1 ? (saddled ? art.creature_saddled_curl : art.creature_curl)[pose.beat] : frame;
+  const curled = ((sc.fx.curled >> i) & 1) === 1;
+  const shown = curled ? (saddled ? art.creature_saddled_curl : art.creature_curl)[pose.curl] : frame;
   const picture = pic_of(shown, CREATURE_SIZE, CREATURE_SIZE, pose.face < 0);
   port_blit(port, pose.x + PAWN_DX + pose.dx, by, picture, creature_lut(art, sc.light));
   wild_marks_draw(port, sc, i, pose.x + PAWN_DX, pose.y + PAWN_DY);

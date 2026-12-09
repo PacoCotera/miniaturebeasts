@@ -8,7 +8,7 @@ import {
   AT_PAWN, AT_FRONT,
   AT_BUSH, AT_SLAB, AT_LOIKA, AT_TILE,
   BURST_MS, FLOAT_MS, GLINT_MS, GLINT_CALL_DELAY_MS, PULSE_MS, FLASH_MS, BUMP_MS, BUMP_STEP_MS, POP_MS, FX_BURST_MAX, FX_FLOAT_MAX,
-  FX_GLINT_MAX, FX_MAPFLASH_MAX, FX_PSTRIKE_MAX, WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID, WILD_JIGGLE_RATE,
+  FX_GLINT_MAX, FX_MAPFLASH_MAX, FX_PSTRIKE_MAX, WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID, WILD_JIGGLE_RATE, WILD_WALK_MS,
 } from '../data/effects.mjs';
 import { wild_motion, wild_steps, MOTION_BOB, MOTION_SHAKE } from './wild-motion.mjs';
 import { EV_TOOK_POD, EV_TOOK_HER, EV_PLATE_LOST } from '../data/codes.mjs';
@@ -17,7 +17,8 @@ import { PLATE_BLINK_MS } from '../data/strike.mjs';
 import { MAPSTRIKE_MS, MAPFLASH_MS } from '../data/map.mjs';
 import { PSTRIKE_MS } from '../data/weather.mjs';
 import { RING_HEARD_MS } from '../data/ring.mjs';
-import { CR_MAX } from '../data/creatures.mjs';
+import { CR_MAX, CREATURE_IDLE_FRAMES, CREATURE_WALK_FRAMES } from '../data/creatures.mjs';
+import { SP_LOIKA } from '../data/species.mjs';
 import { DIR_DX, DIR_DY, TILE, APRON, EDGE_M, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
 import { pawn_slide_new } from './pawnslide.mjs';
@@ -361,11 +362,13 @@ function wild_at(fx, slot, now, motion) {
 // or -1 when she is not stepping, beat her own beat (0 or 1: her bob's pixel, and the frame of her curled picture), dy the pixel her
 // state bobs her (the beat, or 0) and dx the pixel her shake jiggles her. Whether the bob stops for a step frame is the draw's: a kind
 // with none bobs while she slides.
-export const wild = { x: 0, y: 0, step: -1, beat: 0, dy: 0, dx: 0, pic: -1, face: 0 };
+// A plain Loika is drawn from her game frames (game 1): at the place of her frame in her row (her idle's four, then her walk's six), curl
+// the frame of her sleep, and bob 1 while dy is the bob's pixel (her frames take its place; the idle beat's sink stays).
+export const wild = { x: 0, y: 0, step: -1, beat: 0, dy: 0, dx: 0, pic: -1, face: 0, game: 0, at: 0, curl: 0, bob: 0, frame: 0, idle: 0 };
 
-// The beat of the idle bob, 0 or 1: each wild one has her own, moved on by her id.
-function wild_bob(id, now) {
-  return Math.floor(((now % WILD_BOB_MS) * WILD_BOB_RATE + id * WILD_BOB_ID) / WILD_BOB_MS) & 1;
+// The count of the idle beats: each wild one has her own, moved on by her id. The bob is its low bit, the Loika's four frames its low two.
+function wild_beats(id, now) {
+  return Math.floor(((now % WILD_BOB_MS) * WILD_BOB_RATE + id * WILD_BOB_ID) / WILD_BOB_MS);
 }
 
 // The jiggle's side, -1 or 1.
@@ -375,14 +378,24 @@ function wild_jiggle(now) {
 
 // Where and how creature i is drawn now: her slide, her step, her bob or jiggle, then her idle beat's own (the shift, the step picture, the
 // picture, the sink: the reference's bdx, bdy, beatTok and beatDip) and the way she faces.
+// Is creature i drawn from the Loika's game frames: a Loika not in her saddle.
+function game_pictures(fx, game, i) {
+  return game_here(game).cr_sp[i] === SP_LOIKA && ((fx.saddled >> i) & 1) === 0 ? 1 : 0;
+}
+
 export function wild_pose(fx, game, i, now, motion) {
   const pose = wild_moved(fx, game, i, now, motion);
   pose.x += fx.beat_dx[i];
   pose.y += fx.beat_dy[i];
   if (fx.beat_step[i] >= 0) pose.step = fx.beat_step[i];
   pose.pic = fx.beat_pic[i];
-  if (pose.pic >= 0) pose.dy = 0;
-  else if (fx.beat_dip[i] > 0) pose.dy = fx.beat_dip[i];
+  if (pose.pic >= 0) { pose.dy = 0; pose.bob = 0; }
+  else if (fx.beat_dip[i] > 0) { pose.dy = fx.beat_dip[i]; pose.bob = 0; }
+  pose.game = game_pictures(fx, game, i);
+  if (pose.game === 1 && pose.bob === 1) pose.dy = 0;   // her idle frames move her, not a pixel of bob
+  pose.curl = pose.game === 1 ? pose.frame : pose.beat;
+  pose.at = pose.idle;
+  if (pose.step >= 0) pose.at = CREATURE_IDLE_FRAMES + (Math.floor(now / WILD_WALK_MS) % CREATURE_WALK_FRAMES);
   pose.face = fx.beat_face[i] !== 0 ? fx.beat_face[i] : game_here(game).cr_face[i];
   return pose;
 }
@@ -394,6 +407,9 @@ function wild_moved(fx, game, i, now, motion) {
   wild.y = (pl.cr_y[i] + APRON) * TILE;
   wild.step = -1;
   wild.beat = 0;
+  wild.frame = 0;
+  wild.idle = 0;
+  wild.bob = 0;
   wild.dy = 0;
   wild.dx = 0;
   if (slot < 0 || motion === 0) return wild;
@@ -403,9 +419,11 @@ function wild_moved(fx, game, i, now, motion) {
   const elapsed = now - fx.wild_at[slot];
   const sliding = elapsed < WILD_TWEEN_MS && (fx.wild_from_x[slot] !== fx.wild_to_x[slot] || fx.wild_from_y[slot] !== fx.wild_to_y[slot]);
   if (sliding && wild_steps(pl.cr_st[i]) === 1) wild.step = elapsed * 2 >= WILD_TWEEN_MS ? 1 : 0;
-  wild.beat = wild_bob(pl.cr_id[i], now);
+  const beats = wild_beats(pl.cr_id[i], now);
+  wild.beat = beats & 1;
+  wild.frame = beats & 3;
   const moves = wild_motion(pl, i);
-  if (moves === MOTION_BOB) wild.dy = wild.beat;
+  if (moves === MOTION_BOB) { wild.dy = wild.beat; wild.bob = 1; wild.idle = wild.frame; }
   if (moves === MOTION_SHAKE) wild.dx = wild_jiggle(now);
   return wild;
 }
@@ -417,8 +435,9 @@ export function wild_beat(game, now, motion) {
   const pl = game_here(game);
   let key = 0;
   for (let i = 0; i < pl.cr_n; i++) {
-    const phase = wild_motion(pl, i) === MOTION_SHAKE ? (wild_jiggle(now) === 1 ? 1 : 0) : wild_bob(pl.cr_id[i], now);
-    key |= phase << i;
+    const phase = wild_motion(pl, i) === MOTION_SHAKE ? (wild_jiggle(now) === 1 ? 1 : 0)
+      : wild_beats(pl.cr_id[i], now) & (pl.cr_sp[i] === SP_LOIKA ? 3 : 1);
+    key |= phase << ((i & 15) * 2);
   }
   return key;
 }
