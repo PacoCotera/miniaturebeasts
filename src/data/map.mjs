@@ -147,6 +147,10 @@ export const MARKPICK_RISE = 12;
 // 3), and at the close size.
 export const MAPTROD_STEP = [0, 12, 6, 4];
 export const MAPTROD_STEP_CLOSE = 3;
+// The one colour of the signed trodden dot (the footprints' white), which the map room draws in its own: the palette's pink, free of the
+// footprints' white, the way's orange and the marks.
+export const MAPTROD_WHITE = 7;
+export const MAPTROD_ROOM = 45;
 export const MAPROW_INSET = 4;               // the mark row stands this far in from the place's left and bottom: clear of the cursor frame
 // The layer groups (docs/map.md) and the states Call's hold steps through, each the bits of the groups it shows. A row with group
 // 0 is never switched: the skull is a danger, the gates, the landmarks and the flag are the land he has learned. The storm, him and what he

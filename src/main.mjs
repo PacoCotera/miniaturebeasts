@@ -183,11 +183,12 @@ function view_paint() {
   screen_view_changed();
 }
 
-// The game as it stands is written into the page's storage, after every key.
-function game_save() {
+// The game as it stands as the codec's text: written into the page's storage after every key, and carried by the dock to the Station.
+function save_text() {
   restore_write(play.rec, play.game, play.held);
-  platform_store_set(STORE_KEY, codec_write(play.rec));
+  return codec_write(play.rec);
 }
+function game_save() { platform_store_set(STORE_KEY, save_text()); }
 
 // A card is up (dusk, night, dawn): the check button passes it, every other key is spent on it.
 function card_key(action) {
@@ -435,7 +436,7 @@ async function game_start() {
   boot_game_on();
   play.ready = 1;
   land_ahead();
-  await page_boot(play, on_key, game_changed, () => codec_write(play.rec));   // the switch, the Dock, the Station; the save is for notes
+  await page_boot(play, on_key, game_changed, save_text);   // the switch, the Dock, the Station; the save is for the notes and the dock
   await tests_open();
   platform_ready();
 }

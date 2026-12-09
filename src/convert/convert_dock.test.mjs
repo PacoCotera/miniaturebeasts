@@ -13,6 +13,7 @@ import { station_in_read } from '../platform/station-old-in.mjs';
 
 const NOW = Date.UTC(2026, 11, 1);
 const ID = 'c1';
+const SAVE = '{"format":0}';   // the save the dock carries: codec text, which the adapter does not read
 
 // An old save whose Station has let three pods go; the Companion took the first two in.
 function old_with_returns() {
@@ -38,7 +39,7 @@ function handed_over(rec, old) {
   out.seed = rec.seed;
   out.ret_seen = rec.ret_seen;
   out.dock_seen = rec.dock_seen;
-  const doc = station_doc_make(out, old, ID, NOW);
+  const doc = station_doc_make(out, old, ID, NOW, SAVE);
   const inn = dock_in_new();
   assert.equal(station_in_read(doc, ID, inn), 1);
   return inn.ret_n;

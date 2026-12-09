@@ -21,12 +21,12 @@ import { frame_present, frame_open, frame_key, frame_focus_set, frame_on_storage
 import { station_keys_style, companion_keys_dress, station_keys_dress } from './platform/station-keys.mjs';
 import { fit_open, frame_fit } from './platform/frame-fit.mjs';
 import { tap_open } from './main-tap.mjs';
-import { link_open,link_dock, link_lift, link_read, link_reconcile, link_note } from './main-dock.mjs';
+import { link_open, link_dock, link_lift, link_read, link_reconcile, link_note } from './main-dock.mjs';
 
 // "first pod home" as the Station last said it (the live page's mb-play-podhome, renamed like the Station's keys): until a
 // pod is home the Station sleeps
 const HOME_KEY = 'mbrw-play-podhome';
-const page = { root: '', present: 0, play: null, changed: null, notice: '', home: 0, woke: 0, mark: '' };
+const page = { root: '', present: 0, play: null, changed: null, save_text: null, notice: '', home: 0, woke: 0, mark: '' };
 fit_open();   // the frame is sized from the first paint, before the game is in play (the boot screens stand in it)
 
 // The Dock control, and the news dot of the switch, as the game and the frame stand.
@@ -92,6 +92,7 @@ function station_caddy(message) {
 export async function page_boot(play, on_key, on_changed, save_text) {
   page.play = play;
   page.changed = on_changed;
+  page.save_text = save_text;
   page.root = platform_station_root();   // empty where the build carries no Station: the page then asks for none
   bar_open(tab_set, () => on_key(play.game.dock.seated !== 0 ? KEY_LIFT : KEY_DOCK));
   bar_font(page.root);
@@ -141,7 +142,7 @@ function pad_dress(pad) {
 // The Station's frame, once its page answered.
 function station_attach(url) {
   frame_fit();
-  const key = link_open();
+  const key = link_open(page.save_text);
   frame_open(
     platform_element('st-frame'), url,
     { caddy: station_caddy, notice: (text) => { page.notice = text; page_sync(); } }

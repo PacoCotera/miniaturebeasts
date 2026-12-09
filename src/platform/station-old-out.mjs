@@ -168,16 +168,10 @@ function refused_rows(out) {
   return rows;
 }
 
-// His marks as the Station's map room reads them: one row for each, oldest first, with the place's cell, its tile and the shape.
-function marks_rows(out) {
-  const rows = [];
-  for (let i = 0; i < out.marks_n; i++) rows.push({ c: out.marks_cell[i], x: out.marks_x[i], y: out.marks_y[i], s: out.marks_shape[i] });
-  return rows;
-}
-
-// The document of the shared save: dock_out's facts in the reference's field names, and the Station's part exactly as stored (`prev` is the
-// stored document, or null). A part that belongs to another world is left out, as the reference does.
-export function station_doc_make(out, prev, id, at) {
+// The document of the shared save: dock_out's facts in the reference's field names, the Companion's whole save as its own codec text
+// (`save`, store/save/codec.mjs: the Station's map room reads his marks, his target and what he has seen from it), and the Station's part
+// exactly as stored (`prev` is the stored document, or null). A part that belongs to another world is left out, as the reference does.
+export function station_doc_make(out, prev, id, at, save) {
   const wid = station_wid(out.seed);
   const st = station_part(prev, wid);
   // the numbers and lines of another world are not this one's
@@ -193,7 +187,7 @@ export function station_doc_make(out, prev, id, at) {
     mibis: mibi_rows(out, st), trips: trip_rows(out, prev ? prev.trips : null), bay,
     // retSeen is the reference's own list: the returned pods the Companion has taken in; the rest are the adapter's tables
     retSeen: ret.seen, retLog: ret.log, retN: ret.top, retSheds: ret.sheds,
-    marks: marks_rows(out), target: out.target,
+    save,
   };
   if (st) doc.st = st;
   return doc;

@@ -1,0 +1,179 @@
+// The Station's map pane: the Companion's own map, drawn bigger for the map room, by the device that owns the room. The dock carries the
+// Companion's save into the shared file as its own codec text (`doc.save`); this module decodes it with the Companion's codec and restore,
+// applies this dock's plan (his marks and target, set at home on the Station: platform/station-old-plan.mjs) to the working copy, loads the
+// land's files through the Companion's store/ readers, and calls the one map drawer (render/mappane.mjs). The copy is never written back:
+// the Companion takes the plan at lift. The Station keeps no second idea of what is known.
+// Files are read through `read(name)`, a function from a path under baked/ to the file's bytes (a Promise): a page fetches, the Pi reads
+// the disk. The Station's tree imports named files of src/ and src/ never imports the Station (docs/architecture.md).
+import { codec_read } from '../../../src/store/save/codec.mjs';
+import { restore_load } from '../../../src/state/restore.mjs';
+import { game_new } from '../../../src/state/game.mjs';
+import { station_in_read } from '../../../src/platform/station-old-in.mjs';
+import { dock_in_new } from '../../../src/state/dock.mjs';
+import { dock_plan_take } from '../../../src/rules/dock.mjs';
+import { tiles_load } from '../../../src/store/tiles.mjs';
+import { walkart_load } from '../../../src/store/walkart.mjs';
+import { creatureart_load } from '../../../src/store/creatureart.mjs';
+import { mapart_load } from '../../../src/store/mapart.mjs';
+import { mapfile_place } from '../../../src/store/mapfile.mjs';
+import { set_build, set_add, SET_OK } from '../../../src/store/set.mjs';
+import { land_missing, land_of_record } from '../../../src/store/land.mjs';
+import { mapweather_new } from '../../../src/render/mapweather.mjs';
+import {
+  mappane_new, mappane_draw, mappane_seen_new, mappane_seen_take, MAPPANE_W, MAPPANE_H,
+} from '../../../src/render/mappane.mjs';
+import { PACK_NAME, PACK_EXT, PACK_TILES, PACK_WALK, PACK_CREATURE, PACK_MAPMARKS } from '../../../src/data/pack-file.mjs';
+import { SET_LAND_DIR } from '../../../src/data/sets.mjs';
+import { SAVE_OK } from '../../../src/data/save-limits.mjs';
+
+const BAKED = new URL('../../../baked/', import.meta.url).href;
+const SEEN_BYTES = 40960;   // mappane_seen_new's record: 10,240 numbers of four bytes
+
+const pack = (family) => 'pack/' + PACK_NAME[family] + PACK_EXT;
+
+// The bytes of a file under baked/ as a page fetches them; a refused request throws.
+export async function baked_fetch(name) {
+  const answer = await fetch(BAKED + name);
+  if (!answer.ok) throw new Error('could not load ' + name + ' (' + answer.status + ')');
+  return new Uint8Array(await answer.arrayBuffer());
+}
+
+// The files shared by every land, read once and kept (a failed read is tried again at the next ask).
+let shared = null;
+export function map_pane_open(read = baked_fetch) {
+  if (shared === null) shared = map_pane_files(read).catch((error) => { shared = null; throw error; });
+  return shared;
+}
+
+// What every land shares, read once: the tile set, the walk art (its palette is the pane's), the creature art and the map's pieces, as
+// the page's `loaded` holds them. `lands` keeps each seed's places as they are read; `read` is how a file is got.
+export async function map_pane_files(read) {
+  const families = [PACK_TILES, PACK_WALK, PACK_CREATURE, PACK_MAPMARKS];
+  const [tiles, walk, creature, mapmarks] = await Promise.all(families.map((family) => read(pack(family))));
+  const set = tiles_load(tiles);
+  const art = walkart_load(walk);
+  const wild = creatureart_load(creature, art.art.palette);
+  const mapart = mapart_load(mapmarks);
+  for (const made of [set, art, wild, mapart]) {
+    if (made.err !== 0) throw new Error('a file of the map is not whole (code ' + made.err + ')');
+  }
+  art.art.creature_rows = wild.art.rows;
+  art.art.creature_minis = wild.art.minis;
+  return {
+    loaded: {
+      set: set.set, blocked: set.set.blocked, art: art.art, mapart, mapweather: mapweather_new(),
+      realm: null, map: null, map_place: mapfile_place,
+    },
+    lands: new Map(), read,
+  };
+}
+
+// The seed's land with the places the record names: its realm, manifest, stones, roam and map, then each place the record has been to
+// that is not in yet. Read once for a seed; a later save of the seed adds only the places it names that are new.
+async function land_get(files, rec) {
+  let land = files.lands.get(rec.seed);
+  if (land === undefined) {
+    const dir = SET_LAND_DIR + rec.seed + '/';
+    const [realm, creatures, stones, roam, map] = await Promise.all(
+      ['realm.bin', 'manifest.bin', 'stones.bin', 'roam.bin', 'map.bin'].map((name) => files.read(dir + name)),
+    );
+    land = set_build({ realm, creatures, stones, roam, map, places: [], blocked: files.loaded.blocked, tiles: files.loaded.set });
+    if (land.err !== SET_OK) throw new Error('the land of seed ' + rec.seed + ' is not whole (code ' + land.err + ')');
+    land.dir = dir;
+    files.lands.set(rec.seed, land);
+  }
+  const want = land_missing(land.world, land_of_record(rec, land.has));
+  const places = await Promise.all(want.map((cell) => files.read(land.dir + 'places/' + cell + '.bin')));
+  for (let i = 0; i < places.length; i++) {
+    if (set_add(land, places[i]) !== SET_OK) throw new Error('the place ' + want[i] + ' of seed ' + rec.seed + ' is not whole');
+  }
+  return land;
+}
+
+// The game of the docked save, as the Companion opens it, with this dock's plan on it: `doc` is the shared file's parsed document (the
+// save in `doc.save`, the Station's part with its plan). Returns { game, land } or throws when the save does not read.
+export async function map_pane_game(files, doc) {
+  const decoded = codec_read(doc.save);
+  if (decoded.err !== SAVE_OK) throw new Error('the docked save does not read (code ' + decoded.err + ')');
+  const land = await land_get(files, decoded.record);
+  const game = game_new();
+  if (restore_load(decoded.record, game, land.world) !== SAVE_OK) throw new Error('the docked save does not stand on its land');
+  const inn = dock_in_new();
+  if (station_in_read(doc, doc.companionId, inn) === 1) dock_plan_take(game, inn);
+  // at home the game has no start; the pane draws the reach round the last set-out, as the reach view does
+  game.start_cell = game.last_start;
+  return { game, land };
+}
+
+// The record of what the docked save shows, to keep at lift (mappane_seen_take's), as text: the Station's part of the file holds JSON.
+// `doc` is the shared file's document as it stands at the lift: the save the Companion docked with (the plan is not land seen).
+export async function map_pane_keep(files, doc) {
+  const { game } = await map_pane_game(files, doc);
+  const seen = mappane_seen_new();
+  mappane_seen_take(game, seen);
+  const bytes = new Uint8Array(seen.buffer);
+  let text = '';
+  for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return btoa(text);
+}
+
+// The record kept at an earlier lift, from its text, or null when there is none or it is not a record.
+export function map_pane_seen_read(text) {
+  if (typeof text !== 'string') return null;
+  let raw = '';
+  try { raw = atob(text); } catch { return null; }
+  if (raw.length !== SEEN_BYTES) return null;
+  const seen = mappane_seen_new();
+  const bytes = new Uint8Array(seen.buffer);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return seen;
+}
+
+// What the face's table takes of a picture: its size and rgba() (RGBA bytes, straight alpha), as pixels.mjs's PB offers.
+class PanePicture {
+  constructor(rgba, ms) {
+    this.w = MAPPANE_W;
+    this.h = MAPPANE_H;
+    this.bytes = rgba;
+    this.ms = ms;
+  }
+  rgba() { return this.bytes; }
+}
+
+// The pane's picture as RGBA, from what map_pane_game made: `room` is mappane_draw's ({ level, col, row, cursor, from, before }). Returns
+// a PanePicture: the palette numbers made into colours, and the draw's own time.
+export function map_pane_picture(files, made, room) {
+  const start = performance.now();
+  const loaded = { ...files.loaded, realm: made.land.world.realm, map: made.land.map };
+  const pane = mappane_new();
+  mappane_draw(pane, loaded, made.game, room);
+  const palette = loaded.art.palette;
+  const rgba = new Uint8ClampedArray(MAPPANE_W * MAPPANE_H * 4);
+  for (let i = 0; i < pane.pixels.length; i++) {
+    const colour = pane.pixels[i] * 3;
+    rgba[i * 4] = palette[colour];
+    rgba[i * 4 + 1] = palette[colour + 1];
+    rgba[i * 4 + 2] = palette[colour + 2];
+    rgba[i * 4 + 3] = 255;
+  }
+  return new PanePicture(rgba, performance.now() - start);
+}
+
+// The id of a picture of the pane: the digest of what it draws, as the lineage picture's is, so a new cursor, window, plan or dock is a new
+// picture and the same ask is the same one.
+function map_pane_id(doc, room) {
+  const text = JSON.stringify([room.level, room.col, room.row, room.cursor, room.from, doc.st.dockN, doc.st.plan]);
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193) >>> 0;
+  return 'mappane-' + room.level + '-' + hash.toString(16).padStart(8, '0');
+}
+
+// The request for the pane's picture (pictures.mjs registers it by its id, and drops the one before): the docked save decoded with this
+// dock's plan on it, and the window `room` ({ level, col, row, cursor }) looks through. The way starts at the last set-out, and the land
+// new since the Companion left is outlined against the record kept at the lift (st.mapSeen, none: no outline). The save is read off the
+// open path: this is asked when the room opens, and the picture is drawn when the face first asks for its pixels.
+export async function map_pane_request(files, doc, room) {
+  const made = await map_pane_game(files, doc);
+  const full = { ...room, from: made.game.last_start, before: map_pane_seen_read(doc.st.mapSeen) };
+  return { kind: 'mappane', id: map_pane_id(doc, full), size: [MAPPANE_W, MAPPANE_H], input: { files, made, room: full } };
+}
