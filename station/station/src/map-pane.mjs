@@ -8,6 +8,7 @@
 import { codec_read } from '../../../src/store/save/codec.mjs';
 import { restore_load } from '../../../src/state/restore.mjs';
 import { game_new, game_set_out } from '../../../src/state/game.mjs';
+import { PHASE_PLACE, PHASE_MAP } from '../../../src/data/expedition.mjs';
 import { TIER_RANGE } from '../../../src/data/fit.mjs';
 import { station_in_read } from '../../../src/platform/station-old-in.mjs';
 import { dock_in_new } from '../../../src/state/dock.mjs';
@@ -125,9 +126,10 @@ export async function map_pane_game(files, doc) {
   if (restore_load(decoded.record, game, land.world) !== SAVE_OK) throw new Error('the docked save does not stand on its land');
   const inn = dock_in_new();
   if (station_in_read(doc, doc.companionId, inn) === 1) dock_plan_take(game, inn);
-  // at home the game has no start and no reach; the pane stands as the reach view does at the last set-out (its flag, the Probe's reach,
-  // the place he stands in), so the card prices the way to the target from there
-  if (game.last_start >= 0) {
+  // with the trip ended the game has no start and no reach; the pane stands as the reach view does at the last set-out (its flag, the
+  // Probe's reach, the place he stands in), so the card prices the way to the target from there. A trip still open (docked in the
+  // middle of it) keeps its own place: the walk goes on from where he stands.
+  if (game.phase !== PHASE_PLACE && game.phase !== PHASE_MAP && game.last_start >= 0) {
     game_set_out(game, game.last_start, TIER_RANGE[game.dock.tier]);
     game.cell = game.last_start;
   }
@@ -225,6 +227,11 @@ export function map_pane_trip(made, doc) {
   return mappane_trip(made.game, map_pane_before(doc, made.game));
 }
 
+// The place the way to the target is counted from, as the Companion counts it after the lift: the place he stands in. -1 before any set-out.
+export function map_pane_from(game) {
+  return game.last_start >= 0 ? game.cell : -1;
+}
+
 // The pane's picture as RGBA, from what map_pane_game made: `room` is mappane_draw's ({ level, col, row, cursor, from, before }). Returns
 // a PanePicture: the palette numbers made into colours, and the draw's own time.
 export function map_pane_picture(files, made, room) {
@@ -279,7 +286,7 @@ function map_pane_id(doc, room) {
 export async function map_pane_request(files, doc, room) {
   const made = await map_pane_game(files, doc);
   const window = room.col < 0 ? window_around(made.game.last_start) : room;
-  const full = { ...room, col: window.col, row: window.row, from: made.game.last_start, before: map_pane_before(doc, made.game) };
+  const full = { ...room, col: window.col, row: window.row, from: map_pane_from(made.game), before: map_pane_before(doc, made.game) };
   return { kind: 'mappane', id: map_pane_id(doc, full), size: [MAPPANE_W, MAPPANE_H], input: { files, made, room: full, doc } };
 }
 

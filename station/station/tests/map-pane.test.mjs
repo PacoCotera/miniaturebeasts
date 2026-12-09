@@ -133,3 +133,78 @@ test("a target on a surveyed place the dock has not been in has a way from the l
   }
   assert.ok(reached > 0, "a surveyed place beside the start, over an open side, has a way of one crossing");
 });
+
+// The room's way and price to a target are the Companion's own after the lift, from the place the walk goes on from: where the trip is
+// open (docked in the middle of it) the place he stands in, where it was ended the last start. For a target on walked land and one on
+// surveyed land.
+const SPAN = 0xffffff;
+async function docked_save(phase, standing, walked_to, seen_to) {
+  const { codec_read } = await import("../../../src/store/save/codec.mjs");
+  const { codec_write } = await import("../../../src/store/save/codec.mjs");
+  const { restore_write } = await import("../../../src/state/restore.mjs");
+  const { game_set_out } = await import("../../../src/state/game.mjs");
+  const { text, cells } = await save_made(() => []);
+  const first = await map_pane_game(files, dock_doc(text));
+  const game = first.game;
+  for (let cell = 0; cell < first.land.has.length; cell++) {
+    if (first.land.has[cell] === 1) for (let y = 0; y < 32; y++) game.place[cell].seen[y] = SPAN;
+  }
+  for (const cell of walked_to) game.been[cell] = 1;
+  game_set_out(game, cells[0], 2);
+  game.phase = phase;
+  game.cell = standing(game, cells[0], first.land);
+  const rec = codec_read(text).record;
+  restore_write(rec, game, first.land.world);
+  return { text: codec_write(rec), start: cells[0], seen_to };
+}
+
+test("the room's way and price to a target are the Companion's own, docked mid-trip and with the trip ended", async () => {
+  const { PHASE_MAP } = await import("../../../src/data/expedition.mjs");
+  const { PHASE_SEALED } = await import("../../../src/data/end.mjs");
+  const { map_way_places, map_way_crossings } = await import("../../../src/state/map-way.mjs");
+  const { game_new, game_set_out } = await import("../../../src/state/game.mjs");
+  const { restore_load } = await import("../../../src/state/restore.mjs");
+  const { codec_read } = await import("../../../src/store/save/codec.mjs");
+  const { map_pane_from } = pane;
+  const { realm_cheb } = await import("../../../src/state/realm.mjs");
+  const probe = await map_pane_game(files, dock_doc((await save_made(() => [])).text));
+  const start = probe.game.last_start;
+  const MAP_CELLS = probe.land.has.length;
+  // the places two and three crossings from the start over the land all seen
+  const seenAll = await docked_save(PHASE_MAP, (g, s) => s, [], []);
+  const wide = await map_pane_game(files, dock_doc(seenAll.text));
+  const at = (n) => { const out = []; for (let c = 0; c < MAP_CELLS; c++) if (wide.land.has[c] === 1 && realm_cheb(c, start) <= 3 && map_way_crossings(wide.game, start, c) === n) out.push(c); return out; };
+  const twos = at(2);
+  const threes = at(3);
+  assert.ok(twos.length > 0 && threes.length > 0, "the land has places two and three crossings from the start");
+  const mid = twos[0];
+  const far = threes.find((c) => map_way_crossings(wide.game, mid, c) === 1) ?? threes[0];
+  let checked = 0;
+  for (const [phase, standing, target, walked] of [
+    [PHASE_MAP, () => mid, far, [mid]],
+    [PHASE_MAP, () => mid, far, []],
+    [PHASE_SEALED, (g, s) => s, mid, [mid]],
+    [PHASE_SEALED, (g, s) => s, mid, []],
+  ]) {
+    const saved = await docked_save(phase, standing, walked, []);
+    const doc = dock_doc(saved.text);
+    station_plan_target(doc, target);
+    const made = await map_pane_game(files, doc);
+    // the Companion's own: the same record read as it reads it, set out again from the last start where the trip was ended
+    const own = game_new();
+    assert.equal(restore_load(codec_read(saved.text).record, own, made.land.world), 0);
+    if (phase === PHASE_SEALED) { game_set_out(own, own.last_start, own.range); own.cell = own.last_start; }
+    station_plan_target(doc, target);
+    const ours = new Int16Array(MAP_CELLS);
+    const theirs = new Int16Array(MAP_CELLS);
+    own.target = target;
+    const n_own = map_way_places(own, own.cell, target, theirs);
+    const n_room = map_way_places(made.game, map_pane_from(made.game), target, ours);
+    assert.ok(n_own > 1, "the Companion has a way");
+    assert.equal(n_room, n_own);
+    assert.deepEqual(ours.slice(0, n_room), theirs.slice(0, n_own));
+    assert.equal(map_way_crossings(made.game, made.game.cell, target), map_way_crossings(own, own.cell, target), "the card's price");
+    checked++;
+  }
+  assert.equal(checked, 4);
+});

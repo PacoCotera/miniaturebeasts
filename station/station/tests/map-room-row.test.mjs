@@ -77,7 +77,7 @@ test("✓ opens the row on the cursor's place; ← puts it away and stays in the
   assert.equal(r.h.saves, 0);
 });
 
-test("✓ ✓ sets the target, which the card then prices; ✓ on its place first offers to clear it", async () => {
+test("✓ ✓ sets the target, which on the place he stands in has no way; ✓ on its place first offers to clear it", async () => {
   const r = await room();
   r.ui.map.cursor = r.cells[0];
   await r.press("pane", "confirm");
@@ -87,7 +87,7 @@ test("✓ ✓ sets the target, which the card then prices; ✓ on its place firs
   assert.equal(r.doc.st.plan.dockN, 1, "the plan of this dock");
   assert.equal(r.h.saves, 1);
   const card = r.view().props.regions.card;
-  assert.match(card.lines.join("\n"), /crossing/, "the way's price");
+  assert.doesNotMatch(card.lines.join("\n"), /crossing|No way/, "the target is the place the walk stands in: it is here, no way and no price");
   assert.equal(card.kicker, spec.strings.rowTarget, "the target's card is headed by the target's word");
   await r.press("pane", "confirm");
   assert.equal(r.ui.map.pick.item, "clear");
