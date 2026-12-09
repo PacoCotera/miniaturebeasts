@@ -23,8 +23,7 @@ export const MAPPANE_H = MAPPANE_ROWS * MAPFILE_TILES_H * MAPFILE_SCALE[MAPPANE_
 // How far apart the views are laid: whole multiples of the dark's 4 x 4 dots, so the pieces of the pane meet with no seam.
 const STEP_X = 448;
 const STEP_Y = 532;
-// The whole land is taller than the pane, so it scrolls as the Companion's does: map_whole_top, told that the pane is what the view's
-// foot leaves free.
+// The whole land is taller than the pane, so it scrolls as the Companion's does: map_whole_top, told what the view's foot leaves free.
 const WHOLE_FOOT = VIEW_H - MAPPANE_H;
 const SEEN_ALL = (2 ** MAPFILE_TILES_W) - 1;   // a place he has been in: every tile of its rows
 
@@ -131,24 +130,25 @@ function tile_edges(pane, at, is_new, out) {
   if (!is_new(x + 1, y)) for (let j = -out; j < scale + out; j++) pixel_put(pane, px + scale - 1 + out, py + j, colour);
 }
 
+// Is the tile's corner (at.px, at.py) in the pane?
+function in_pane(at) {
+  return at.px >= 0 && at.py >= 0 && at.px < MAPPANE_W && at.py < MAPPANE_H;
+}
+
 // The outline of the land seen since `before`: along the edge of each tile new now whose neighbour is not new, a 1 px cream line, and a
 // dark pixel outside it so it holds on bright grass. The dark pixels go first, so a corner where two lines meet keeps its cream.
 function outline_draw(pane, game, room) {
   const is_new = (x, y) => (known_tile_seen(game, x, y) === 1 && seen_before(room.before, x, y) === 0 ? 1 : 0);
   const win = pane.win;
-  const left = win.col * MAPFILE_TILES_W;
-  const top = win.row * MAPFILE_TILES_H;
   const at = { x: 0, y: 0, px: 0, py: 0 };
   for (const out of [1, 0]) {
     for (let ty = 0; ty < win.rows * MAPFILE_TILES_H; ty++) {
       for (let tx = 0; tx < win.cols * MAPFILE_TILES_W; tx++) {
         at.px = win.x + tx * win.scale;
         at.py = win.y + ty * win.scale;
-        if (at.px < 0 || at.py < 0 || at.px >= MAPPANE_W || at.py >= MAPPANE_H) continue;
-        at.x = left + tx;
-        at.y = top + ty;
-        if (is_new(at.x, at.y) === 0) continue;
-        tile_edges(pane, at, is_new, out);
+        at.x = win.col * MAPFILE_TILES_W + tx;
+        at.y = win.row * MAPFILE_TILES_H + ty;
+        if (in_pane(at) && is_new(at.x, at.y) === 1) tile_edges(pane, at, is_new, out);
       }
     }
   }
