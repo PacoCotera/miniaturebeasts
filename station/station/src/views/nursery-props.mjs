@@ -13,6 +13,17 @@ export const podId = (req, sp) => req({ kind: "pod", id: `pod:${sp}:s:144x176`, 
 const placeOf = (g) => S.PLACE_WORD[g] ?? "wild";
 const traitName = (species, id) =>
   (frameOf(species)?.chapters.flatMap((chapter) => chapter.traits).find((trait) => trait.id === id)?.name ?? "");
+// A pair's looks are whole strip names: those that fit, in order; when none fits, the first alone (a look is never cut).
+const named = (row) => row.words.map((look) => (
+  { ...look, word: N.lookName(look.kind === "scale", look.word, traitName(row.species, look.trait)) }));
+// The looks a row's line can say before the pod picture. A pair's are whole strip names: those that fit, in order, else the first alone (a look is never cut);
+// a found row's words are trimmed from the end until the line fits.
+function fitLooks(row, lead, fits) {
+  const said = (list) => fits(fill(lead, { words: words(list) }));
+  if (row.kind !== "pair") { let list = row.words; while (list.length > 1 && !said(list)) list = list.slice(0, -1); return list; }
+  const kept = named(row).reduce((got, look) => (said([...got, look]) ? [...got, look] : got), []);
+  return kept.length ? kept : named(row).slice(0, 1);
+}
 export const words = (ws) => ws.map((w) => w.word).join(", ");
 
 // where the ring stands: on the shelf's first row when there is a shelf, else on the first capsule; kept inside what exists
@@ -72,7 +83,7 @@ export function nurseryView(view, m, spec, req) {
     const title = row.kind === "pair" ? row.parents.map((q) => S.cap(q.name)).join(" + ") : row.kind === "line" ? fill(Sg.lineOf, { name: S.cap(row.of ?? "a returned mibi") }) : row.nm ? fill(Sg.namedPod, { name: S.cap(row.nm) }) : fill(Sg.fromWild, { Kind: S.cap(kind), place: placeOf(row.place) });
     text(title, fx, y + Sh.title.baseline, Sh.title.role, "l");
     const pair = row.kind === "pair", lead = pair ? Sg.canLand : Sg.seen, room = Sh.pods.x - fx - 6, fits = (line) => line.length * 7.6 <= room;   // the words end before the pod picture (station step 8-5; the "seen from afar" rows too)
-    const fit = (list) => { let l = list; while (l.length > 1 && !fits(fill(lead, { words: words(l) }))) l = l.slice(0, -1); return l; }, ws = words(fit(pair ? row.words.map((look) => ({ ...look, word: N.lookName(look.kind === "scale", look.word, traitName(row.species, look.trait)) })) : row.words));
+    const ws = words(fitLooks(row, lead, fits));
     const line = pair ? (row.words.length ? fill(Sg.canLand, { words: ws }) : !row.land ? "" : fits(Sg.canLandNear) ? Sg.canLandNear : Sg.canLandNearShort) : ws ? fill(Sg.seen, { words: ws }) : Sg.seenNone;
     text(line, g.faces.length ? fx : Sh.known.x, y + Sh.known.baseline, pair ? Sh.known.greenRole : Sh.known.role, "l");
     text(row.count === 1 ? Sg.pod1 : fill(Sg.podN, { n: row.count }), Sh.count.right, y + Sh.count.baseline, Sh.count.role, "r");

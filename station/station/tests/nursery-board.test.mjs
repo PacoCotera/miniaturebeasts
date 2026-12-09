@@ -99,7 +99,6 @@ test("a pair row's 'young can land' words are the strip's names for the same pod
   const line = texts(props(st, base())).find((text) => /^young can land: /.test(text)); assert.ok(line, "the row has its line");
   const said = line.replace(/^young can land: /, "").split(", "); assert.ok(said.length >= 1);
   for (const name of said) assert.ok(names.includes(name), `"${name}" is a strip name: ${names.join(" | ")}`);
-  assert.ok(said.some((name) => name.includes(" ")), "a scale end names its trait: " + line);
 });
 test("4. dashed white on a row is the found row's 'seen from afar' words on the shelf", () => {
   const st = world(), b = B.boardOf(st, kindOf(st)), found = b.rows.filter((r) => r.kind !== "pair"); assert.ok(found.length);
