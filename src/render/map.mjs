@@ -30,7 +30,7 @@ const VIEW_RECT ={ x: 0, y: 0, w: VIEW_W, h: VIEW_H };
 // The start map shows his own marks and nothing else of what the marks' table draws: where he means to go next expedition.
 const START_MARKS = { size: MAP_SIZE_WHOLE, layers: 0, own_only: 1 };
 // The pass that draws his own marks and no other row, after the rest (the map room's own_on_top).
-const own_pass = { size: 0, layers: 0, own_only: 1 };
+const own_pass = { size: 0, layers: 0, own_only: 1, own_scale: 1 };
 const slot = { x: 0, y: 0, w: MARKPICK_SLOT, h: MARKPICK_SLOT };   // the frame of the chosen shape in the row of shapes
 const land = mapland_new();
 const win = { level: 0, scale: 0, x: 0, y: 0, col: 0, row: 0, cols: 0, rows: 0 };   // the window being drawn
@@ -298,6 +298,7 @@ function layers_draw(view, loaded, game, ask) {
   mapmarks_draw(view, loaded, game, win, ask);
   if (ask.own_on_top === 1) {
     own_pass.size = ask.size;
+    own_pass.own_scale = ask.own_scale ?? 1;
     mapmarks_draw(view, loaded, game, win, own_pass);
   }
   if (weather) {

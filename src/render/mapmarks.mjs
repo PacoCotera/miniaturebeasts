@@ -28,7 +28,7 @@ const SIDE_HALVES = [[1, 0], [1, 2], [0, 1], [2, 1]];   // the middle of each si
 // the page has not loaded the creature art.
 const scene = {
   view: null, art: null, game: null, map: null, sides: null, win: null, size: 0, creature: null, fade: null, signs: null,
-  hide: null, trod_colour: -1,
+  hide: null, trod_colour: -1, own_scale: 1,
 };
 // Where the mark being asked about stands: a tile of its place, or a side; and the mini a kind's mark draws.
 const spot = { x: 0, y: 0, mini: 0, faded: 0 };   // faded: 1 for a sign the sweep read a turn ago
@@ -43,6 +43,21 @@ export function mark_blit(view, art, which, x, y) {
   for (let j = Math.max(0, -y); j < Math.min(height, VIEW_H - y); j++) {
     for (let i = Math.max(0, -x); i < Math.min(width, VIEW_W - x); i++) {
       if (pixels[j * width + i] !== MAPMARK_CLEAR) view[(y + j) * VIEW_W + x + i] = pixels[j * width + i];
+    }
+  }
+}
+
+// One of his own marks' pieces of the scene's art with its middle on the middle of the tile, each pixel of it `scene.own_scale` square.
+function own_blit(piece, middle_x, middle_y) {
+  const scale = scene.own_scale;
+  const width = scene.art.widths[piece];
+  const height = scene.art.heights[piece];
+  const x = middle_x - ((width * scale) >> 1);
+  const y = middle_y - ((height * scale) >> 1);
+  for (let j = Math.max(0, -y); j < Math.min(height * scale, VIEW_H - y); j++) {
+    for (let i = Math.max(0, -x); i < Math.min(width * scale, VIEW_W - x); i++) {
+      const colour = scene.art.pixels[piece][((j / scale) | 0) * width + ((i / scale) | 0)];
+      if (colour !== MAPMARK_CLEAR) scene.view[(y + j) * VIEW_W + x + i] = colour;
     }
   }
 }
@@ -271,6 +286,7 @@ function loikas_hidden(row, cell) {
 // when it has one, else the piece as it is.
 function middle_blit(row, piece) {
   if (piece === MAPPIECE_KIND_MINI) { mini_blit(middle.x - (CREATURE_MINI_SIZE >> 1), middle.y - (CREATURE_MINI_SIZE >> 1)); return; }
+  if (row.mark >= MAPMARK_OWN && row.mark < MAPMARK_OWN + MARK_SHAPES) { own_blit(piece, middle.x, middle.y); return; }
   const x = middle.x - (scene.art.widths[piece] >> 1);
   const y = middle.y - (scene.art.heights[piece] >> 1);
   if (row.mark === MAPMARK_TRODDEN && scene.trod_colour >= 0) mark_blit_trod(piece, x, y);
@@ -315,6 +331,7 @@ function scene_take(view, loaded, game, win, show) {
   scene.size = show.size;
   scene.hide = show.hide_loikas ?? null;
   scene.trod_colour = show.trod_colour ?? -1;
+  scene.own_scale = show.own_scale ?? 1;
   const minis_loaded = loaded.art && loaded.art.creature_minis && loaded.set;
   scene.creature = minis_loaded ? { rows: loaded.art.creature_rows, minis: loaded.art.creature_minis } : null;
   scene.fade = minis_loaded ? loaded.set.fade : null;
@@ -329,7 +346,7 @@ function scene_take(view, loaded, game, win, show) {
 // (the start map shows nothing else he has learned). The map room's three options (docs/map.md, 'The Station's map room'): own_on_top: 1
 // leaves his own marks out of the pass, for the caller's own_only pass after the rest; hide_loikas: a table by realm cell, 1 where the
 // Loikas' marks are left out (the way runs through); trod_colour: the palette number the trodden dot's one colour is drawn in, absent for
-// the game's own.
+// the game's own; own_scale: the size his own marks' pixels are drawn at (2: the pane's), absent for 1.
 // loaded: the page's files (the map file, the map art); game: the game in play.
 export function mapmarks_draw(view, loaded, game, win, show) {
   scene_take(view, loaded, game, win, show);

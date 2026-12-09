@@ -27,18 +27,23 @@ function placeCard(view, Sg) {
   const title = map_pane_title(files, made, room.cursor);
   const [first = "", ...rest] = map_pane_card(files, made, room.cursor, MAPCARD_LINES_ROOM);
   const state = first.startsWith(title + " · ") ? first.slice(title.length + 3) : first === title ? "" : first;
-  return { kicker: Sg.placeKicker, title, lines: state === "" ? rest : [state, ...rest] };
+  // The place that is the target says so in its kicker, in the word the row's target says.
+  const kicker = target_place(made.game) === room.cursor ? Sg.rowTarget : Sg.placeKicker;
+  return { kicker, title, lines: state === "" ? rest : [state, ...rest] };
 }
 
 // The card while the row is open: his marks, the list of eight shared with the Companion, each with the place it stands in.
-function marksCard(view, Sg) {
+// Each line has its mark's own shape in front of it (glyphs: the shape of each line, cut from the row's picture, `picture`).
+function marksCard(view, Sg, picture) {
   const { files, made } = view.pane.input;
   const marks = made.game.own_marks;
   const lines = [];
+  const glyphs = [];
   for (let i = 0; i < marks.count; i++) {
     lines.push(fill(Sg.markLine, { shape: Sg.shapes[marks.shape[i]], place: map_pane_place(files, made, marks.cell[i]) }));
+    glyphs.push(marks.shape[i]);
   }
-  return { kicker: fill(Sg.marksKicker, { count: marks.count, max: MARKS_MAX }), title: "", lines };
+  return { kicker: fill(Sg.marksKicker, { count: marks.count, max: MARKS_MAX }), title: "", lines, picture, glyphs };
 }
 
 // The row: its items in order, each with the word it shows and, for a mark, its shape (the piece in the row's picture).
@@ -60,20 +65,25 @@ function lineOf(view, Sg, whole) {
   return { ok, subject: Sg.rowSubject, back: Sg.rowBack, need: null };
 }
 
+// The card: the trip's before the cursor is shown, the place's under it, his marks' while the row is open.
+function cardOf(view, Sg, markrow) {
+  if (!view.pane) return { kicker: Sg.tripKicker, title: "", lines: [] };
+  if (view.ui.pick !== null) return marksCard(view, Sg, markrow.id);
+  return view.pane.input.room.cursor < 0 ? tripCard(view, Sg) : placeCard(view, Sg);
+}
+
 export function mapBuild(view, spec) {
   const Sg = spec.strings, pick = view.ui.pick;
-  const cursor = view.pane ? view.pane.input.room.cursor : -1;
-  const card = !view.pane ? { kicker: Sg.tripKicker, title: "", lines: [] }
-    : pick !== null ? marksCard(view, Sg) : cursor < 0 ? tripCard(view, Sg) : placeCard(view, Sg);
+  const markrow = view.pane ? map_pane_markrow(view.pane.input.files) : null;
+  const card = cardOf(view, Sg, markrow);
   const whole = view.pane ? view.pane.input.room.level === MAPPANE_LEVEL_WHOLE : view.ui.whole;
   const regions = { pane: { picture: view.pane ? view.pane.id : "" }, card };
   const requests = view.pane ? [view.pane] : [];
   let focus = { cur: "pane", targets: [{ id: "pane", group: "pane" }] };
   if (pick !== null && view.pane) {
-    const request = map_pane_markrow(view.pane.input.files);
     const items = rowOf(pick, target_place(view.pane.input.made.game), Sg);
-    regions.row = { picture: request.id, items };
-    requests.push(request);
+    regions.row = { picture: markrow.id, items };
+    requests.push(markrow);
     focus = { cur: pick.item, targets: items.map((item) => ({ id: item.id, group: "row" })) };
   }
   return { props: { state: "map", regions, focus }, line: lineOf(view, Sg, whole), requests };

@@ -8,7 +8,7 @@ import { VIEW_W, VIEW_H, PLACE_MAX_H } from '../data/walk.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE } from '../data/mapfile.mjs';
 import {
-  MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SHOW, LAYER_TRAIL, MAPTROD_ROOM, MAPPIECE_MARK_40, MAPMARK_CLEAR, MARK_SHAPES,
+  MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SHOW, LAYER_TRAIL, MAPTROD_ROOM, MAPPIECE_MARK_20, MAPPIECE_MARK_40, MAPMARK_CLEAR, MARK_SHAPES,
 } from '../data/map.mjs';
 import { COLOUR_CREAM } from '../data/hold.mjs';
 import { target_place } from '../state/map-target.mjs';
@@ -37,7 +37,7 @@ export function mappane_new() {
     win: { level: 0, scale: 0, col: 0, row: 0, cols: 0, rows: 0, x: 0, y: 0 },
     ask: {
       size: MAP_SIZE_REACH, cursor: -1, layers: MAP_SHOW[0] | LAYER_TRAIL, way: null, way_n: 0,
-      no_weather: 1, no_reach_square: 1, own_on_top: 1, trod_colour: MAPTROD_ROOM, hide_loikas: null,
+      no_weather: 1, no_reach_square: 1, own_on_top: 1, own_scale: 1, trod_colour: MAPTROD_ROOM, hide_loikas: null,
     },
   };
 }
@@ -179,6 +179,8 @@ export function mappane_draw(pane, loaded, game, room) {
   pane.ask.cursor = room.cursor;
   pane.ask.size = room.level === MAPPANE_LEVEL_WHOLE ? MAP_SIZE_WHOLE : MAP_SIZE_REACH;
   pane.ink = loaded.realm.col_ink;
+  // his marks stand at 2x on the home level, where a place is 48 px wide; the whole land's place is 24 px, too small for them
+  pane.ask.own_scale = room.level === MAPPANE_LEVEL_WHOLE ? 1 : 2;
   window_set(pane, room);
   way_take(pane, game, room.from);
   // the reach's square is the reach of the last set-out: drawn only while a target is set, and never for a save that has not set out
@@ -191,21 +193,27 @@ export const MARKROW_CELL = 48;   // the room around one 40 px piece in the row 
 // The face cuts a cell out as a window of the picture, and a window at source (0, 0) is the whole picture, so the cells start one pixel in.
 export const MARKROW_EDGE = 1;
 export const MARKROW_W = MARKROW_EDGE + MARK_SHAPES * MARKROW_CELL;
-export const MARKROW_H = MARKROW_CELL;
+export const MARKLIST_CELL = 24;   // under them, the room round one 20 px piece, the one in front of a line of his marks' list
+export const MARKROW_H = MARKROW_CELL + MARKLIST_CELL;
 
-// The four shapes of his marks side by side, each the signed 40 px piece 1:1 in a cell of MARKROW_CELL after MARKROW_EDGE, as palette
-// numbers (MAPMARK_CLEAR where clear): the picture the row ✓ opens is made from. `art`: the map pieces (store/mapart.mjs).
+// The four shapes of his marks side by side, each the signed 40 px piece 1:1 in a cell of MARKROW_CELL after MARKROW_EDGE, and under them
+// the four signed 20 px pieces in cells of MARKLIST_CELL (the list's), as palette numbers (MAPMARK_CLEAR where clear):
+// the picture the row ✓ opens is made from. `art`: the map pieces (store/mapart.mjs).
 export function markrow_draw(art) {
   const pixels = new Int16Array(MARKROW_W * MARKROW_H).fill(MAPMARK_CLEAR);
-  for (let shape = 0; shape < MARK_SHAPES; shape++) {
-    const piece = MAPPIECE_MARK_40 + 2 * shape;
+  // a piece centred in the cell of `cell` px at (x, y)
+  const put = (piece, x, y, cell) => {
     const width = art.widths[piece];
     const height = art.heights[piece];
-    const left = MARKROW_EDGE + shape * MARKROW_CELL + ((MARKROW_CELL - width) >> 1);
-    const top = (MARKROW_CELL - height) >> 1;
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) pixels[(top + y) * MARKROW_W + left + x] = art.pixels[piece][y * width + x];
+    const left = x + ((cell - width) >> 1);
+    const top = y + ((cell - height) >> 1);
+    for (let j = 0; j < height; j++) {
+      for (let i = 0; i < width; i++) pixels[(top + j) * MARKROW_W + left + i] = art.pixels[piece][j * width + i];
     }
+  };
+  for (let shape = 0; shape < MARK_SHAPES; shape++) {
+    put(MAPPIECE_MARK_40 + 2 * shape, MARKROW_EDGE + shape * MARKROW_CELL, 0, MARKROW_CELL);
+    put(MAPPIECE_MARK_20 + 2 * shape, MARKROW_EDGE + shape * MARKLIST_CELL, MARKROW_CELL, MARKLIST_CELL);
   }
   return pixels;
 }
