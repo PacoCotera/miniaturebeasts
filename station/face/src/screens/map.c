@@ -64,7 +64,7 @@ static void target_glyph(const char *id, const int cell[4]) {
     }
   }
   snprintf(o, (size_t)(cap - (int)(o - ops)), "]");
-  int pic = v_sk(S, "regions.row.pictureCell", 48);
+  int pic = v_si(S, "regions.row.pictureCell", 48);
   v_region(id, LAYER_CHROME); v_composed(id, cell[0] + (cell[2] - size) / 2, cell[1] + v_si(S, "regions.row.picture.top", 2) + (pic - size) / 2, size, size, ops);
 }
 /* the row (its picture starts one pixel in: a window at source (0, 0) is the whole picture): a panel over the foot of the pane, a cell for each item (the target's glyph, or its shape cut from the row's picture), the word under it, the ring's cell edged */
