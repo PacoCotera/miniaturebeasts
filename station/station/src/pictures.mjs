@@ -234,8 +234,10 @@ export function registerPictures(reqs, env) {
       }
       case "mappane": {
         // the map room's pane (map-pane.mjs): the Companion's own map drawer on the docked save, made once for an id (the digest of what it
-        // draws); its time printed. r.input: { files, made, room } as map-pane.mjs makes them. The face repaints a picture only when the slot under
-        // it changes, and a dropped picture's slot is the next one's: so the picture shown before this one stays a scene longer, and only the one
+        // draws); its time printed. r.input: { files, made, room } as map-pane.mjs makes them. The face repaints a picture only when
+        // the slot under
+        // it changes, and a dropped picture's slot is the next one's: so the picture shown before this one stays a scene longer, and
+        // only the one
         // before that goes (a new pane never lands in the slot of the one it replaces).
         const [width, height] = r.size;
         const at = MAPPANE_SHOWN.indexOf(r.id);

@@ -200,7 +200,8 @@ export function benchBody() {
 }
 
 // ---- the Map room ----
-// The pane of the docked save, bigger, with the Companion's own card (map.json): the picture is asked of the Station's own drawer (map-pane.mjs) and shows when it is made.
+// The pane of the docked save, bigger, with the Companion's own card (map.json): the picture is asked of the Station's own drawer
+// (map-pane.mjs) and shows when it is made.
 export function mapBody() {
   return mapBuild({ ui: UI.map, pane: map_pane_now(UI.map, G.sv) }, SPECS.map);
 }

@@ -72,8 +72,8 @@
   "moveWhole": "Move · Call closer",
   "tripKicker": "This trip",
   "tripTitle": "What this trip showed",
-  "tripWalked": "{n} places walked",
-  "tripNew": "{n} places walked · {m} of them new",
+  "tripWalked": "{walked} places walked",
+  "tripNew": "{walked} places walked · {fresh} of them new",
   "placeKicker": "The place under the cursor",
   "note": "stand-ins [copy]: the editor's words replace them"
  }

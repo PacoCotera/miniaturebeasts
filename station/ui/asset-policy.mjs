@@ -16,7 +16,9 @@ const PAINTED = [
   /^place-(meadow|pond|rock|wood|cave)-(96x96|48x48)(:\d+x\d+)?$/, /^sitting-backdrop-(meadow|pond|rock|wood|cave)-544x408(:\d+x\d+)?$/,   // the Sitting's place cards and thumbs, and its place backdrops
   /^library-ground-1024x522$/, /^library-seed-24x24$/, /^library-cell-S\d{2}-[0-9a-f]{8}$/, /^face:\d+:(18|24|32|40|56|64)(:round)?(:faded)?$/,   // the Library: its painted ground and seed (the art director's Library masters), the cell pictures (the specimen generator) and the face pictures (the layered stands)
   /^lineage-(far|mini)-S\d{2}-[0-9a-f]{8}$/,   // Level 3: the lineage at FAR and its mini (lineage-pictures.mjs: on the ground master's pixels, the dots in the catalogue's pigments; the art director signs them in the goldens)
-  /^mappane-[12]-[0-9a-f]{8}$/,   // the Map room's pane (map-pane.mjs): the Companion's own map drawer's pixels in the game's palette, not the Station's: painted, as the lineage's; PROPOSED here, the art director confirms the family
+  // the Map room's pane (map-pane.mjs): the Companion's own map drawer's pixels in the game's palette, not the Station's: painted, as
+  // the lineage's; PROPOSED here, the art director confirms the family
+  /^mappane-[12]-[0-9a-f]{8}$/,
   /^specimen:S\d{2}:[0-9a-f]{8}:v\d+(:b[234])?$/,   // T-20261019-258: the Library module's specimen and its three brighter breathing levels (station/src/specimen.mjs): the generator's own painted RGB, never snapped to the palette (the art director's ruling, build spec 4.2)
   /^capsule-(room-(day|dusk)|shell|shell-dusk|interior-day|interior-dusk|bar-lit|door-open|seal-ring|glass-closed|stamp-case-front)-\d+x\d+(:\d+x\d+)?$/,   // T-20261016-222: the Incubator capsule's layers and room crops (the capsule masters list); relit pods and juveniles are relit:
   /^panel-(housing-840x440|card-(248|380|776)x288(-focused)?|stage-(216|348|744)x48|glow-(216|348|744)x160|light-(216|348|744)x160|scene-wild-(216|348|744)x152|contact-shadow-128x16|chip-40x20|veil-1024x522)(:\d+x\d+)?$/, /^mibi-juvenile-S\d{2}-176x128(:\d+x\d+)?$/,   // the decision panel's masters (T-20261016-47, -70): painted, placed 1:1 or nine-sliced

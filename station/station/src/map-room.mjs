@@ -6,7 +6,7 @@ import { MAPPANE_COLS, MAPPANE_ROWS } from '../../../src/render/mappane.mjs';
 
 const STEP = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
-const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
+const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
 // The first place of the window that has `cell` in the middle of it, held inside the land; with no cell (-1) the land's middle.
 export function window_around(cell) {
