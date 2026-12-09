@@ -23,7 +23,7 @@ same('turn', FIRST_TEXT.face.turn('north'), WORD_FACE_TURN + 'north');
 const way = /way: dir => dir \? '([^']*)' \+ dir : 'Way back'/.exec(page);
 same('way back', way ? way[1] : null, WORD_WAY_BACK_TO);
 const quiet = /fxMsg\('(Nothing is moving here · ← )' \+ \(scope === 'patch' \? '(Leave)'/.exec(page);
-// the reference says Leave in a patch; the rewrite's back key opens the menu there (map-room-ui-fix-1), so the line says menu
+// the reference says Leave in a patch; the rewrite's back key opens the menu there, so the line says menu
 same('nothing is moving', quiet ? quiet[1] + 'menu' : null, WORD_NOTHING_MOVING);
 console.log(bad === 0 ? 'the idle words are the reference\'s: 8 of 8' : `${bad} of 8 words differ`);
 process.exit(bad === 0 ? 0 : 1);

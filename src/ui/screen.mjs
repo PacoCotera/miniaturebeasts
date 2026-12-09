@@ -190,7 +190,7 @@ export function screen_build(image, cover, hud, day, corner) {
   lv.screen_load(ui.screen);
 }
 
-// The back part of the line: the menu in a place (back opens it); "back" on the start map; on the map End expedition where it can go, else the menu.
+// The back part of the line: the menu in a place; "back" on the start map; on the map End expedition where it can go, else the menu.
 function back_words(st) {
   if (st.phase === PHASE_PLACE) return BACK_MENU;
   if (st.phase === PHASE_START) return BACK_START;
