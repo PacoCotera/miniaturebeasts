@@ -14,7 +14,7 @@
   {
    "name": "words/back-words",
    "file": "src/data/back-words.mjs",
-   "sha256": "691cdfdce3b2f5452324f7d9541cb4d1b157b49341b74f575e4d6358fd3ce619",
+   "sha256": "7c46712d97eb61f7f0744167c4a3770f7ad0b8de851e7f942a62108aecee4b72",
    "origin": "not found",
    "path": "",
    "made": "typed",
@@ -154,7 +154,7 @@
   {
    "name": "words/map-words",
    "file": "src/data/map-words.mjs",
-   "sha256": "027c45a11f5011e4d2817becdd63c98136e873b8720ee7b2a7b51266144fc14d",
+   "sha256": "bac54c10f533d96b91ce5b9d41610472ee319459e37086c0d28ea514dfd8392c",
    "origin": "ours",
    "given_by": "the editor's, internal repo bus 0958ef6e0e, 2026-12-02 (the header); the reach view's words are the reference's MAP_TEXT",
    "made": "typed",
@@ -258,7 +258,7 @@
   {
    "name": "words/words",
    "file": "src/data/words.mjs",
-   "sha256": "757ee702129e25108ba8c3b7e9d7c7efa7857c28c7deb95837b8f5067f57bd91",
+   "sha256": "a2c60299dcb25815fb314d5a1505d258ee9c71741e0cc6c13fff31d1ec78a9e8",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",

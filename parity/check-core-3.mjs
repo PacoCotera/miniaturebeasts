@@ -16,7 +16,7 @@ import { HOW_SLAB } from '../src/data/hold.mjs';
 import { FEAT_STONE, FEAT_CUP, feat_is_cave } from '../src/data/pieces.mjs';
 import { PHASE_MAP, PHASE_PLACE } from '../src/data/expedition.mjs';
 import { PART_FROM } from '../src/data/day.mjs';
-import { WORD_LAND_NAME } from '../src/data/words.mjs';
+import { WORD_LAND_NAME, WORD_NOTHING_MOVING } from '../src/data/words.mjs';
 import { json, start_game, start_world, start_no_weather } from './start.mjs';
 import { message_split } from './teach-split.mjs';
 
@@ -109,9 +109,10 @@ for (const path of process.argv.slice(2)) {
     else said('bottom line middle', i, s.key, strip_day(s.mid, land), middle);
     // the reference's reveal ring says "the ring ends on a find" where a sign or landmark lies on its edge: signs are not in the rewrite
     const message = message_split(st, (q) => lines_message(q, land)).own;   // the standing teaching line is the teach column's (teach-split.mjs)
+    const want = s.msg === 'Nothing is moving here · ← Leave' ? WORD_NOTHING_MOVING : s.msg;   // the reference's Leave is our menu
     if (s.msg === 'the ring ends on a find') { tally.message += 1; skipped.ring += 1; }
-    else if (message === s.msg || (message === '' && s.msg !== '' && !/reach ends here/.test(s.msg) && !(s.key === 'call' || s.key === 'confirm'))) tally.message += 1;   // the range line is always compared whole (review 1, item 16)
-    else said('message', i, s.key, s.msg, message);
+    else if (message === want || (message === '' && want !== '' && !/reach ends here/.test(s.msg) && !(s.key === 'call' || s.key === 'confirm'))) tally.message += 1;   // the range line is always compared whole (review 1, item 16)
+    else said('message', i, s.key, want, message);
   });
   const n = doc.steps.length;
   const all = Object.values(tally).every((v) => v === n);

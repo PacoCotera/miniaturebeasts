@@ -75,6 +75,14 @@ test('the start map’s top bar is titled with the expedition, and the bar is it
   assert.equal(said_since(log, from).includes(type_clean(WORD_EXPEDITION + 2)), false);
 });
 
+test('in a place the bottom line names the menu, which is what back opens', () => {
+  const from = log.length;
+  screen_show({ ...status_new(), phase: PHASE_PLACE }, 'meadow', -1, 1);
+  const said = said_since(log, from);
+  assert.ok(said.includes(type_clean('menu')));
+  assert.equal(said.includes(type_clean('Leave')), false);
+});
+
 test('the peek shows no message and no goal', () => {
   screen_show({ ...status_new(), phase: PHASE_PLACE }, 'meadow', -1, 1);
   screen_peek(status_new());
