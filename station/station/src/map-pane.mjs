@@ -227,7 +227,8 @@ export function map_pane_trip(made, doc) {
   return mappane_trip(made.game, map_pane_before(doc, made.game));
 }
 
-// The place the way to the target is counted from, as the Companion counts it after the lift: the place he stands in. -1 before any set-out.
+// The place the way to the target is counted from, as the Companion counts it after the lift: the place he stands in.
+// -1 before any set-out.
 export function map_pane_from(game) {
   return game.last_start >= 0 ? game.cell : -1;
 }

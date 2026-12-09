@@ -87,7 +87,7 @@ test("✓ ✓ sets the target, which on the place he stands in has no way; ✓ o
   assert.equal(r.doc.st.plan.dockN, 1, "the plan of this dock");
   assert.equal(r.h.saves, 1);
   const card = r.view().props.regions.card;
-  assert.doesNotMatch(card.lines.join("\n"), /crossing|No way/, "the target is the place the walk stands in: it is here, no way and no price");
+  assert.doesNotMatch(card.lines.join("\n"), /crossing|No way/, "it is here: no way, no price");
   assert.equal(card.kicker, spec.strings.rowTarget, "the target's card is headed by the target's word");
   await r.press("pane", "confirm");
   assert.equal(r.ui.map.pick.item, "clear");

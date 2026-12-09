@@ -173,7 +173,13 @@ test("the room's way and price to a target are the Companion's own, docked mid-t
   // the places two and three crossings from the start over the land all seen
   const seenAll = await docked_save(PHASE_MAP, (g, s) => s, [], []);
   const wide = await map_pane_game(files, dock_doc(seenAll.text));
-  const at = (n) => { const out = []; for (let c = 0; c < MAP_CELLS; c++) if (wide.land.has[c] === 1 && realm_cheb(c, start) <= 3 && map_way_crossings(wide.game, start, c) === n) out.push(c); return out; };
+  const at = (n) => {
+    const out = [];
+    for (let c = 0; c < MAP_CELLS; c++) {
+      if (wide.land.has[c] === 1 && realm_cheb(c, start) <= 3 && map_way_crossings(wide.game, start, c) === n) out.push(c);
+    }
+    return out;
+  };
   const twos = at(2);
   const threes = at(3);
   assert.ok(twos.length > 0 && threes.length > 0, "the land has places two and three crossings from the start");
