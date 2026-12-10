@@ -19,3 +19,7 @@ export const endIsTaken = (st, species, frame, trait, at) => minesOf(st, species
   const place = scalePlace(frame, trait, mibi.genome);
   return !!place && Math.abs(place.shows - at) <= END;
 });
+
+// The one order a row names its new looks in: a new look of a set (a marking, an iris) before a new end of a scale; each kind in the
+// trait order it came in. Every screen that names one of a pod's new looks takes the first of this order.
+export const nameFirst = (words) => [...words.filter((w) => w.kind === "set"), ...words.filter((w) => w.kind !== "set")];

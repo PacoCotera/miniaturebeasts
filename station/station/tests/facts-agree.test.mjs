@@ -16,6 +16,7 @@ import { stripGroups, stripRim, boardOf } from "../src/nursery-board.mjs";
 import { markingChoices } from "../src/pairing-model.mjs";
 import { pageBoardPicture } from "../src/reading-pictures.mjs";
 import { pairingPicture } from "../src/nursery-pictures.mjs";
+import { newTag } from "../src/views/nursery-props.mjs";
 
 const here = import.meta.dirname, fdir = path.resolve(here, "../../species/frames/language"), specs = path.resolve(here, "../../ui/specs/station");
 setFrames(readdirSync(fdir).filter((f) => f.startsWith("species-")).map((f) => JSON.parse(readFileSync(path.join(fdir, f), "utf8"))));
@@ -92,4 +93,22 @@ test("20: Shade for Tita + Kenya has no stretch in the engine: every young lands
   assert.equal(shade.size, 1, "300 draws, one Shade"); assert.ok(tint.size > 1, "Tint does stretch");
   assert.equal(land.shade.range[0], land.shade.range[1], "the screen's range is the engine's: a point"); assert.equal(land.shade.range[0], [...shade][0]);
   assert.deepEqual(shapeModel(fr, tv, a.genome).copies, [a.genome && shapeModel(fr, tv, a.genome).shows, shapeModel(fr, tv, a.genome).shows], "Tita carries the same shade twice, so her two blue marks stand on her gold one");
+});
+
+test("21: the Library's own Tint page gives every mibi of yours a face, spread by a pin's width, as her page does", () => {
+  const st = household(), ui = (open) => ({ species: "S01", state: "open", open, cur: "open", l2: {} });
+  const kind = (open) => speciesBuild({ st, sv: {}, settings, ui: ui(open), metrics }, library, frameSpec, pods);
+  const pins = kind({ chapter: coat.id, trait: "body-hue" }).requests.find((r) => r.kind === "pagescale").sc.pins;
+  assert.equal(pins.length, 3, "Tita, Kenya and Simba each have a face on the Library's Tint");
+  const xs = pins.map((p) => p.x).sort((a, b) => a - b), bar = library.l2.open.scale.x1 - library.l2.open.scale.x0;
+  xs.slice(1).forEach((x, i) => assert.ok(x - xs[i] >= PIN_GAP * bar - 1, "the faces do not stand on one another"));
+});
+
+test("22: a shelf row names one new look: a set's look before a scale's end, and the count of the others after it", () => {
+  const st = household(), a = named(st, "Tita"), b = named(st, "Kenya"); a.pairedAt = []; b.pairedAt = [];
+  assert.ok(S.pairPod(st, {}, a, b, settings, 2_000_000, () => 0.5).ok);
+  const row = N.shelfRows(st).find((r) => r.kind === "pair"), kinds = row.news.map((w) => w.kind);
+  assert.deepEqual(kinds, [...kinds].sort((p, q) => (q === "set") - (p === "set")), "every set look comes before every scale end");
+  const tag = newTag(pods.strings.nursery, pods.regions.page.nursery.shelf, row);
+  assert.equal(tag.text, "new: saddle +3", "Tita + Kenya: the marking first, then the count of the other three");
 });

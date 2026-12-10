@@ -8,6 +8,7 @@ import { roundOf, kindCardOf } from "../trait-crops.mjs";
 import { closeOf } from "../page.mjs";
 import { keyToken } from "../looks.mjs";
 import { faceOf, gapSay } from "./page-props.mjs";
+import { spreadPins } from "./pin-spread.mjs";
 import { fill, spell } from "./words.mjs";
 import { req as collector, slot as slotOf } from "./requests.mjs";
 import { pageWriter, viewProps } from "./library-page.mjs";
@@ -70,14 +71,18 @@ function setScreen(kind, opened, tray, writer) {
   return { set: { cards: set.cards, kin: set.kin, pill: set.pill }, sc: null, found: guided.found.length, of: looks.length };
 }
 
-// Where each of yours stands on the bar (a doing counts once it is known), one pin a place: the pins, their names, and the places taken.
+// Where each of yours stands on the bar (a doing counts once it is known): every one has a pin,
+// spread by a pin's width where two share a place (the same spreader as her page).
 function pinsOf(kind, trait, geometry, writer) {
-  const { fr, sid, mine, spec, pods } = kind, { at, top } = geometry, P = pods.regions.page.scale.sc.pin, gap = spec.l2.open.scale.pin.gap, stands = [], pins = [];
-  for (const mibi of mine) {
-    const place = scalePlace(fr, trait, mibi.genome)?.shows, unknown = trait.nature === "doing" && S.pageKnown(mibi, trait) < 1;
-    if (place == null || unknown || stands.some((taken) => Math.abs(taken - place) < gap)) continue;
-    stands.push(place); pins.push({ x: at(place), top: top + P.top, face: faceOf(sid, mibi, fr), her: false }); writer.centred(S.cap(mibi.name ?? ""), at(place), top + P.top + P.name, P.role, P.w);
-  }
+  const { fr, sid, mine, pods } = kind, { at, top } = geometry, P = pods.regions.page.scale.sc.pin;
+  const unknown = (mibi) => trait.nature === "doing" && S.pageKnown(mibi, trait) < 1;
+  const placed = mine.filter((mibi) => !unknown(mibi)).map((mibi) => ({ mibi, place: scalePlace(fr, trait, mibi.genome)?.shows }));
+  const known = placed.filter((one) => one.place != null);
+  const stands = spreadPins(known.map((one) => one.place));
+  const pins = known.map(({ mibi }, i) => {
+    writer.centred(S.cap(mibi.name ?? ""), at(stands[i]), top + P.top + P.name, P.role, P.w);
+    return { x: at(stands[i]), top: top + P.top, face: faceOf(sid, mibi, fr), her: false };
+  });
   return { stands, pins };
 }
 // The pictured ends (their words under the two outer ones) and the bar.
