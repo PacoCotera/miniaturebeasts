@@ -368,6 +368,8 @@
   "gate-wild-open-48x48": {"group":"pods","w":48,"h":48,"bytes":2492,"sha":"abcbc1ff9ae0"},
   "gate-wild-shut-48x48": {"group":"pods","w":48,"h":48,"bytes":2537,"sha":"f3ab39cfca23"},
   "glint-star-12x12": {"group":"pods","w":12,"h":12,"bytes":126,"sha":"1cc6768df7c3"},
+  "goal-mark-30": {"group":"pods","w":30,"h":39,"bytes":196,"sha":"726ac8094f8b"},
+  "goal-mark-60": {"group":"pods","w":60,"h":78,"bytes":270,"sha":"ed8f131cfa6a"},
   "hatch-frame-166x266": {"group":"pods","w":166,"h":266,"bytes":204,"sha":"381ea6c9b831"},
   "hatch-shut-160x260": {"group":"pods","w":160,"h":260,"bytes":42897,"sha":"78d3b3837644"},
   "heart-full-24": {"group":"pods","w":24,"h":24,"bytes":302,"sha":"d1d035c63eb2"},
