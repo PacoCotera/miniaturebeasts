@@ -121,6 +121,11 @@ function wordLines(spec, W, row, stretch, first) {
   }
   return lines;
 }
+// A pair pod's page says what its parents say: the head, then the green when the pod kept two parents to read.
+function pairKnown(st, spec, G, text, row) {
+  text(spec.strings.podpage.landHead, G.head.x, G.head.baseline, G.head.role, "l");
+  return row.land && row.kept ? podGreen(st, spec, G, text, row) : { bars: [], cards: [] };
+}
 // A pair pod's green on its page: the pairing screen's own drawer (views/land-props.mjs) over the two parents the pod kept, the
 // page's look words at the right of each stretch and the ends of the stretch under it. -> { bars, cards }
 function podGreen(st, spec, G, text, row) {
@@ -145,11 +150,12 @@ function pairPill(st, Z, Sg, row, text) {
   return { pill, faces };
 }
 
-// A found pod's page: what the Companion saw of its parent, and that the pod keeps the rest until it hatches.
+// A found pod's page: what the Companion saw of its parent, and that the pod keeps the rest until it hatches. -> no stretches
 function foundKnown(text, Z, Sg, ws) {
   text(Sg.knownHead, Z.head.x, Z.head.baseline, Z.head.quietRole, "l");
   text(ws.length ? fill(Sg.seen, { words: words(ws) }) : Sg.seenNone, Z.lines.x, Z.lines.top, Z.lines.role, "l");
   text(Sg.hidden, Z.lines.x, Z.lines.top + Z.lines.pitch, Z.head.quietRole, "l");
+  return { bars: [], cards: [] };
 }
 
 // Minutes as the page says them: "a minute", "15 minutes", "about an hour".
@@ -167,12 +173,7 @@ export function podView(view, m, spec, req) {
   const { pill, faces } = pair ? pairPill(st, Z, Sg, row, text) : { pill: null, faces: [] };
   const alike = row.count > 1 ? G.alike.rect : null; if (alike) text(fill(Sg.alike, { n: row.count }), alike[0], alike[1] + G.alike.baseline, G.alike.role, "c", alike[2]);
   // what is known: a pod says what its parents say (the pairing's green, one source with the shelf row and the board, for a pod of your own pair; the Companion's sight for a found one)
-  const ws = row.words, land = { bars: [], cards: [] };
-  if (pair) {
-    text(Sg.landHead, G.head.x, G.head.baseline, G.head.role, "l");
-    if (row.land && row.kept) Object.assign(land, podGreen(st, spec, G, text, row));
-  }
-  else foundKnown(text, Z, Sg, ws);
+  const land = pair ? pairKnown(st, spec, G, text, row) : foundKnown(text, Z, Sg, row.words);
   // the one act, and what it costs: a capsule and time, nothing else
   text(free ? Sg.capsule : Sg.noCapsule, G.say.x, G.say.baseline, G.say.role, "l"); if (free) text(fill(Sg.ready, { when }), G.say.x, G.say.baseline + G.say.pitch, G.say.role, "l");
   const act = ui.act === "letgo" ? "letgo" : "grow";
@@ -180,7 +181,6 @@ export function podView(view, m, spec, req) {
   text(Sg.letGo, Z.letgo.x + 8, Z.letgo.baseline, Z.letgo.role, "l");
   const pic = { size: [spec.regions.page.rect[2], spec.regions.page.rect[3]], shelfTop: G.shelfTop, pod: { id: podId(req, row.species), w: G.pod.w, cx: G.pod.cx, foot: G.pod.foot }, alike: alike ? [...alike, G.alike.radius] : null, pill: pill ?? [0, 0, 0, 0, 0], faces, bars: land.bars, cards: land.cards, ring: null, ok: free ? Z.ok.key : null,
     letgo: [...Z.letgo.rect, Z.letgo.radius], letgoRing: act === "letgo", back: null };
-  if (!pill) pic.pill = [0, 0, 0, 0, 0];
   const stage = req({ kind: "podpage", id: `podpage:${hash(JSON.stringify(pic))}`, ...pic });
   view.page = { name: "", origin: "", tag: "", stage, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
   view.line = { ok: free ? Sg.grow : null, back: spec.strings.nursery.crumb, subject: "", need: "" };
