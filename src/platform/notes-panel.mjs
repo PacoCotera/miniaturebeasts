@@ -1,6 +1,6 @@
 // The playtest notes panel: the Options row "Send a note" opens a dialog where he types a note; Send puts it, with a picture of the
-// screen of the tab he is on, as he left it, on the live game's notes route (note-send.mjs); "Copy playtest notes" puts the page's facts on the
-// clipboard. The words are the live game's (play/src/note-strings.json). Page chrome: not C-shaped, never ported.
+// screen of the tab he is on, as he left it, on the live game's notes route (note-send.mjs); "Copy playtest notes" puts the page's facts
+// on the clipboard. The words are the live game's (play/src/note-strings.json). Page chrome: not C-shaped, never ported.
 import { stamp_build } from './build-stamp.mjs';
 import { note_context, note_canvas, note_sent_with, note_copy_text, note_form, note_send } from './note-send.mjs';
 
@@ -15,8 +15,8 @@ function picture(canvas) {
   return new Promise((done) => canvas.toBlob((blob) => done(blob), 'image/png'));
 }
 
-// Opens the note: the picture is taken now, before the dialog covers the screen. `note` holds `read()` (the game as { tab, cell, x, y, phase,
-// save }) and what the open note carries: its context and its picture.
+// Opens the note: the picture is taken now, before the dialog covers the screen. `note` holds `read()` (the game as
+// { tab, cell, x, y, phase, save }) and what the open note carries: its context and its picture.
 async function note_open(note) {
   $('options').close();
   const game = note.read();

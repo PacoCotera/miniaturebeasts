@@ -6,8 +6,9 @@ export const NOTE_ROUTE = '/caddy-api/v1/notes';
 export const NOTE_PRODUCT = 'rewrite';
 export const NOTE_TEXT_MAX = 4000;   // the route's limit for the words
 
-// What goes with the note: the build, the device, the screen, the tab in view and where he stands. `game` is { tab, cell, x, y, phase, save }
-// as main-page.mjs reads them from the game in play; `tab` is 'companion' or 'station'; `save` is the stored save text, which the filer writes as the issue's replay file.
+// What goes with the note: the build, the device, the screen, the tab in view and where he stands. `game` is
+// { tab, cell, x, y, phase, save } as main-page.mjs reads them from the game in play; `tab` is 'companion' or 'station'; `save` is the stored save text, which the filer
+// writes as the issue's replay file.
 export function note_context(build, game, screen) {
   return {
     product: NOTE_PRODUCT,

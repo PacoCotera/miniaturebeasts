@@ -96,7 +96,10 @@ function dialogs_open(play, on_changed, save_text) {
   const keys_back = keys_to_view;   // a dialog shut: the keyboard goes back to the device in view
   tap_open(play, on_changed);
   options_open(keys_back);
-  const where = () => ({ tab: bar_tab_get() === 1 ? 'station' : 'companion', cell: play.game.cell, x: play.game.x, y: play.game.y, phase: play.game.phase, save: save_text() });
+  const where = () => ({
+    tab: bar_tab_get() === 1 ? 'station' : 'companion',
+    cell: play.game.cell, x: play.game.x, y: play.game.y, phase: play.game.phase, save: save_text()
+  });
   notes_open(where, keys_back);
   sheet_open(page.root, keys_back);
   platform_keys_gate(() => (bar_tab_get() === 0 && options_is_open() === 0 ? 1 : 0));

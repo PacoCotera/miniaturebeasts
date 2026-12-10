@@ -1,7 +1,9 @@
 // The playtest note (platform/note-send.mjs): what is sent, marked as the rewrite's, and what happens when the route does not take it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { note_context, note_canvas, note_sent_with, note_copy_text, note_form, note_send, NOTE_ROUTE, NOTE_TEXT_MAX } from './note-send.mjs';
+import {
+  note_context, note_canvas, note_sent_with, note_copy_text, note_form, note_send, NOTE_ROUTE, NOTE_TEXT_MAX
+} from './note-send.mjs';
 
 const BUILD = { short: 'abc1234', built: '2026-12-04T06:30:00Z' };
 const GAME = { tab: 'companion', cell: 12, x: 7, y: 9, phase: 2, save: '{"v":1}' };
