@@ -20,7 +20,10 @@ import { map_way_crossings, map_go_there_crossings } from '../state/map-way.mjs'
 import { way_drawn } from '../state/way-line.mjs';
 import { realm_neighbour } from '../state/realm.mjs';
 import { WORD_LAND_NAME, WORD_WAY } from '../data/words.mjs';
-import { MAPCARD_LINES, SIGN_BEAT, SIGN_BOLT, SIGN_TRACKS } from '../data/map.mjs';
+import {
+  MAPCARD_LINES, MAPCARD_ICON_STEP, SIGN_BEAT, SIGN_BOLT, SIGN_TRACKS, MAPPIECE_SKULL_20, MAPPIECE_BEAT_20, MAPPIECE_BOLT_20,
+  MAPPIECE_LANDMARK_Q_20, MAPPIECE_LANDMARK_FOUND_20,
+} from '../data/map.mjs';
 import { target_place } from '../state/map-target.mjs';
 import { finder_distance } from '../state/map-finder.mjs';
 import { ID_MAX } from '../data/night.mjs';
@@ -113,13 +116,18 @@ function fruit_line(game, cell) {
 
 // What the skull, the slow beat and the bolt the map marks the place with mean, one line, joined "x, y". The pod and the tracks have lines
 // of their own, said later in the card. Whole meanings only: the last ones that would crowd the line out of its room are left out.
-function sign_line(game, cell) {
+// `pieces` (emptied first): the map's piece of each meaning said, in the same order; they stand before the words.
+function sign_line(game, cell, pieces) {
   const signs = known_signs(game)[cell];
   const meanings = [];
-  if (strike_skull_at(game.strike, cell) === 1) meanings.push(WORD_CARD_SKULL);
-  if ((signs & SIGN_BEAT) !== 0) meanings.push(WORD_CARD_BEAT);
-  if ((signs & SIGN_BOLT) !== 0) meanings.push(WORD_CARD_BOLT);
-  while (meanings.length > 1 && type_w(type_clean(meanings.join(', ')), 0) > MSG_ROOM) meanings.pop();
+  pieces.length = 0;
+  if (strike_skull_at(game.strike, cell) === 1) { meanings.push(WORD_CARD_SKULL); pieces.push(MAPPIECE_SKULL_20); }
+  if ((signs & SIGN_BEAT) !== 0) { meanings.push(WORD_CARD_BEAT); pieces.push(MAPPIECE_BEAT_20); }
+  if ((signs & SIGN_BOLT) !== 0) { meanings.push(WORD_CARD_BOLT); pieces.push(MAPPIECE_BOLT_20); }
+  while (meanings.length > 1 && type_w(type_clean(meanings.join(', ')), 0) + pieces.length * MAPCARD_ICON_STEP > MSG_ROOM) {
+    meanings.pop();
+    pieces.pop();
+  }
   return meanings.join(', ');
 }
 
@@ -212,9 +220,11 @@ function finder_line(game, id, way) {
 // The lines of the place at `cell` after the first: what is known there, in the card's order. `skip`: the id of a Loika whose line is not
 // said (the finder's line says her).
 function place_lines(loaded, game, cell, put, skip) {
-  put(sign_line(game, cell));
+  const signs = [];
+  put(sign_line(game, cell, signs), signs);
   put(way_line(game, cell));
-  put(landmark_line(loaded, game, cell));
+  const found = known_landmark_found(game, loaded.map, cell) === 1;
+  put(landmark_line(loaded, game, cell), [found ? MAPPIECE_LANDMARK_FOUND_20 : MAPPIECE_LANDMARK_Q_20]);
   who_gather(game, cell);
   for (const id of who) if (id !== skip) put(who_line(game, id));
   put(pod_line(game, cell));
@@ -227,11 +237,24 @@ function place_lines(loaded, game, cell, put, skip) {
   if (game.cell !== game.start_cell) put(WORD_WAY_BACK);
 }
 
+// The map's pieces that stand before each line of the last card made: for each line an array of MAPPIECE_* codes, [] for none.
+export const card_pieces = [];
+
+// The `put` of a card: adds a line (not '') while there is room, and the pieces that stand before it to card_pieces.
+function card_put(lines, most) {
+  card_pieces.length = 0;
+  return (line, pieces) => {
+    if (line === '' || lines.length >= most) return;
+    lines.push(line);
+    card_pieces.push(pieces === undefined ? [] : pieces.slice());
+  };
+}
+
 // Fills `lines` (an array, emptied first) with up to `most` lines of the card of the place at `cell`: the place's first. loaded: the page's
 // files (the realm, the map file).
 export function map_card_lines(loaded, game, cell, lines, most) {
   lines.length = 0;
-  const put = (line) => { if (line !== '' && lines.length < most) lines.push(line); };
+  const put = card_put(lines, most);
   put(place_line(loaded, game, cell));
   place_lines(loaded, game, cell, put, -1);
 }
@@ -240,7 +263,7 @@ export function map_card_lines(loaded, game, cell, lines, most) {
 // more. `way`: the compass way to her.
 export function map_card_finder(loaded, game, id, way, lines) {
   lines.length = 0;
-  const put = (line) => { if (line !== '' && lines.length < MAPCARD_LINES) lines.push(line); };
+  const put = card_put(lines, MAPCARD_LINES);
   const cell = game.her.seen_cell[id];
   put(finder_line(game, id, way));
   put(place_line(loaded, game, cell));

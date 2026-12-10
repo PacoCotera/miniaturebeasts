@@ -16,6 +16,9 @@ import { daystrip_load } from './store/daystrip.mjs';
 import { creatureart_load } from './store/creatureart.mjs';   // the wild creatures
 import { lookart_load } from './store/lookart.mjs';   // the peek's marks and the wind's
 import { mapart_load } from './store/mapart.mjs';   // the flag on the map
+import {
+  MAPMARK_CLEAR, MAPPIECE_SKULL_20, MAPPIECE_BEAT_20, MAPPIECE_BOLT_20, MAPPIECE_LANDMARK_Q_20, MAPPIECE_LANDMARK_FOUND_20,
+} from './data/map.mjs';
 import { faceart_load } from './store/faceart.mjs';   // the part-of-day pictures and the Log's sketch
 import { cardart_load } from './store/cardart.mjs';   // the dusk, night and dawn cards
 import { fxart_load } from './store/fxart.mjs';   // the effects' glint and icons
@@ -100,17 +103,27 @@ export function pod_image(module, loaded, scene) {
 }
 
 // A picture of palette numbers as an image in the module's memory (0 is nothing): its image descriptor handle.
-function palette_image(module, pal, pic) {
+function palette_image(module, pal, pic, clear = 0) {
   const bgra = new Uint8Array(pic.width * pic.height * 4);
   for (let k = 0; k < pic.width * pic.height; k++) {
     const colour = pic.pixels[k];
-    if (colour === 0) continue;
+    if (colour === clear) continue;
     bgra[k * 4] = pal[colour * 3 + 2];
     bgra[k * 4 + 1] = pal[colour * 3 + 1];
     bgra[k * 4 + 2] = pal[colour * 3];
     bgra[k * 4 + 3] = 255;
   }
   return platform_image(module, pic.width, pic.height, bgra);
+}
+
+// The map's 20 px pieces the card's lines stand on (ui/screen.mjs): { MAPPIECE_* code: image descriptor handle }.
+export function card_icons(module, loaded) {
+  const out = {};
+  for (const code of [MAPPIECE_SKULL_20, MAPPIECE_BEAT_20, MAPPIECE_BOLT_20, MAPPIECE_LANDMARK_Q_20, MAPPIECE_LANDMARK_FOUND_20]) {
+    const pic = { width: loaded.mapart.widths[code], height: loaded.mapart.heights[code], pixels: loaded.mapart.pixels[code] };
+    out[code] = palette_image(module, loaded.art.palette, pic, MAPMARK_CLEAR);
+  }
+  return out;
 }
 
 // The bottom line's conditions pictures: the bolt in yellow and cream, the fog's mark, the four wind marks (image descriptor handles)

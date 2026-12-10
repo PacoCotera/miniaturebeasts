@@ -46,7 +46,7 @@ import { end_build, end_tally_running } from './ui/end.mjs';
 import { log_build } from './ui/log.mjs';
 import { map_ask, map_line_show, map_card_show, map_finding } from './ui/map.mjs';
 import { map_hold } from './ui/map-layers.mjs';
-import { screen_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip } from './ui/screen.mjs';
+import { screen_build, card_icons_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip } from './ui/screen.mjs';
 import {
   platform_load, platform_view, platform_view_palette, platform_screen, platform_keys, platform_frames, platform_now,
   platform_reduced_motion, platform_store_get, platform_store_set, platform_store_remove, platform_say, platform_file_text,
@@ -66,7 +66,7 @@ import { corner_build, corner_paint } from './main-corner.mjs';
 import { screen_press, PRESS_NEW_WORLD } from './main-keys.mjs';
 import { land_begin, land_ahead, land_key_held } from './main-land.mjs';
 import {
-  hud_images, day_images, cover_image, face_images, load_files, set_fetch, land_first, build_read, cond_images, load_failure,
+  hud_images, day_images, cover_image, face_images, load_files, set_fetch, land_first, build_read, cond_images, card_icons, load_failure,
   load_why, load_stopped,
 } from './main-load.mjs';
 import { page_boot, page_sync, page_dock } from './main-page.mjs';
@@ -418,13 +418,13 @@ async function game_start() {
   const hud = hud_images(lvgl, loaded);
   const cover = cover_image(lvgl, loaded);   // the box over a screen is painted on it (ui/screen.mjs)
   screen_build(view.image, cover.dsc, hud, day_images(lvgl, loaded), corner_build(lvgl, loaded));
+  card_icons_build(card_icons(lvgl, loaded));
   fx_build(lvgl, loaded, scene, hud);   // the chips that float, the counters, the mute
   const cond = cond_images(lvgl, loaded, scene);   // the bottom line's right end: the bolts, the fog's and wind's marks, the bolt's yellow
   cond_line_build(screen_root(), cond, cond.yellow);
   const faces = face_images(lvgl, loaded);   // the part-of-day pictures, the Log's sketch
   cargo_build(hud, faces.one);
-  boxes_build(cover);
-  wipe_build(cover);
+  boxes_build(cover); wipe_build(cover);   // both paint on the cover
   end_build(hud);
   tabs_build();
   log_build(hud, faces);

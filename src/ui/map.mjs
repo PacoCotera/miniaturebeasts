@@ -16,7 +16,7 @@ import {
 } from '../data/map-words.mjs';
 import { map_reach_has } from '../render/map.mjs';
 import { screen_line_set, message_lines_show } from './screen.mjs';
-import { map_card_lines, map_card_finder } from './map-card.mjs';
+import { map_card_lines, map_card_finder, card_pieces } from './map-card.mjs';
 import { type_clean } from './type.mjs';
 import { map_layers, map_layers_forms } from './map-layers.mjs';
 
@@ -167,11 +167,16 @@ export function map_key(game, action) {
 // The card of the place under the cursor in the message box: the place's line and the next three that hold, or the finder's.
 // loaded: the page's files; way: the compass way to the Loika the finder is on (rules/target.mjs finder_way).
 export function map_card_show(loaded, game, way) {
-  if (st.pick >= 0) { card.length = 0; card.push(WORD_MARK_HERE); }
+  if (st.pick >= 0) { card.length = 0; card_pieces.length = 0; card.push(WORD_MARK_HERE); card_pieces.push([]); }
   else if (st.who >= 0) map_card_finder(loaded, game, st.who, way, card);
   else map_card_lines(loaded, game, st.cursor, card, MAPCARD_LINES);
-  if (st.note !== '') { card.length = Math.min(card.length, MAPCARD_LINES - 1); card.unshift(st.note); }
-  message_lines_show(card.map(type_clean), -1, 0);
+  if (st.note !== '') {
+    card.length = Math.min(card.length, MAPCARD_LINES - 1);
+    card_pieces.length = card.length;
+    card.unshift(st.note);
+    card_pieces.unshift([]);
+  }
+  message_lines_show(card.map(type_clean), -1, 0, card_pieces);
 }
 
 // The bottom line while the map is up: back closes it, the state of the layers and what Call changes to, then the hold's hint. While the

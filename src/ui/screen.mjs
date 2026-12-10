@@ -16,7 +16,7 @@ import {
 } from '../data/hud.mjs';
 import { GOAL_TARGET, GOAL_LAST, LAST_NO_WAY } from '../data/codes.mjs';
 import { sign_piece } from '../data/signs.mjs';
-import { MAPCARD_LINES } from '../data/map.mjs';
+import { MAPCARD_LINES, MAPCARD_ICON_STEP } from '../data/map.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { BACK_END, BACK_MENU, BACK_START } from '../data/back-words.mjs';
 import { WORD_DOCK_CHIP } from '../data/dock-words.mjs';
@@ -52,6 +52,7 @@ const MSG_MAX = 3;              // lines a message is wrapped to
 const MSG_LABELS = MAPCARD_LINES;   // the box's labels: the map's card is the longest thing it says
 
 const MSG_LINE = 20;
+const MSG_ICONS = 3;   // the pieces a card line says before its words: the skull, the slow beat, the bolt
 const MSG_EDGE = 8;             // the box stands 8 px off the bottom line or the view's top
 const SIGN_CARD_H = 48;         // a sign's card: the picture's 32, 8 over and 8 under
 const SIGN_CARD_EXTRA = 60;     // its width over the line's: 8, the picture, 8, and 12 at the right
@@ -66,7 +67,7 @@ const COL_MINT = 0xadf6e0;      // the reference's mint (the Station's token)
 const ui = {
   screen: 0, view: 0, corner: 0, faces: 0, cover: 0, cover_words: 0, top: 0, band: 0, band_text: 0,
   band_arrow: 0, band_chip: 0, band_mini: 0, minis: null, hud: null, line: 0, row: null,
-  msg_box: 0, msg_pic: 0, msg_line: [0, 0, 0, 0], chip: 0, title: null,
+  msg_box: 0, msg_pic: 0, msg_line: [0, 0, 0, 0], msg_icon: [], msg_art: null, chip: 0, title: null,
   msg_rect: { x: 0, y: 0, w: 0, h: 0 },   // where the box stands on the screen; h 0 while it is empty or off (message_rect)
   sep_a: SCREEN_W, sep_b: SCREEN_W,   // where the conditions' divider stands with and without the wind's words (ui/cond-line.mjs)
 };
@@ -190,6 +191,16 @@ export function screen_build(image, cover, hud, day, corner) {
   lv.screen_load(ui.screen);
 }
 
+// The places in the message box for the pieces the map's card puts before its lines. mapicons: { MAPPIECE_* code: image handle }.
+export function card_icons_build(mapicons) {
+  ui.msg_art = mapicons;
+  const first = Object.values(mapicons)[0];
+  for (let i = 0; i < MSG_LABELS; i++) {
+    ui.msg_icon.push([]);
+    for (let k = 0; k < MSG_ICONS; k++) ui.msg_icon[i].push(image_make(ui.msg_box, first, SCREEN_W, 0));
+  }
+}
+
 // The back part of the line: the menu in a place; "back" on the start map; on the map End expedition where it can go, else the menu.
 function back_words(st) {
   if (st.phase === PHASE_PLACE) return BACK_MENU;
@@ -284,21 +295,32 @@ export function message_show(text, foot, band) {
 }
 
 // The same box for lines already broken (the map's card: one fact a line, whatever its spaces). lines: clean words, MSG_LABELS at
-// most, each within the box's room.
-export function message_lines_show(lines, foot, band) {
+// most, each within the box's room. icons: for each line the map's pieces (MAPPIECE_* codes) before its words, [] for none; null for none.
+export function message_lines_show(lines, foot, band, icons = null) {
   if (lines.length === 0) {
     screen_hide_message();
     return;
   }
   let room = 0;
-  for (let i = 0; i < lines.length; i++) room = Math.max(room, type_w(lines[i], 0));
+  const lead = (i) => (icons === null ? 0 : icons[i].length * MAPCARD_ICON_STEP);   // the pieces' room before line i's words
+  for (let i = 0; i < lines.length; i++) room = Math.max(room, type_w(lines[i], 0) + lead(i));
   const width = room + 26;
   const height = lines.length * MSG_LINE + 12;
   const x = message_box_put(width, height, foot, band);
   lv.obj_set_pos(ui.msg_pic, SCREEN_W, 0);
   for (let i = 0; i < MSG_LABELS; i++) {
     lv.label_set_text(ui.msg_line[i], i < lines.length ? lines[i] : '');
-    if (i < lines.length) lv.obj_set_pos(ui.msg_line[i], (SCREEN_W >> 1) - Math.round(type_w(lines[i], 0) / 2) - x - 1, 7 + i * MSG_LINE);
+    const left = i < lines.length ? (SCREEN_W >> 1) - Math.round((type_w(lines[i], 0) + lead(i)) / 2) - x - 1 : 0;
+    if (i < lines.length) lv.obj_set_pos(ui.msg_line[i], left + lead(i), 7 + i * MSG_LINE);
+    card_icons_put(i, i < lines.length && icons !== null ? icons[i] : [], left);
+  }
+}
+
+// Stands the pieces of card line `i` side by side from `left`; the places left over wait off the screen's right edge.
+function card_icons_put(i, pieces, left) {
+  for (let k = 0; k < MSG_ICONS; k++) {
+    if (k < pieces.length) lv.image_set_src(ui.msg_icon[i][k], ui.msg_art[pieces[k]]);
+    lv.obj_set_pos(ui.msg_icon[i][k], k < pieces.length ? left + k * MAPCARD_ICON_STEP : SCREEN_W, 6 + i * MSG_LINE);
   }
 }
 
