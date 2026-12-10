@@ -10,7 +10,8 @@ import { lines_map_edge, lines_map_start, lines_map_reach } from './lines-map.mj
 import { hold_left_phrase } from './hold-lines.mjs';
 import { MID } from './text.mjs';
 import {
-  GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, LAST_NO_WAY, GOAL_TARGET, GOAL_LAST, CHECK_TURN, CHECK_WAY_BACK, CHECK_READ_MARK, CHECK_READ_PRINTS,
+  GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, LAST_NO_WAY, GOAL_TARGET, GOAL_LAST, CHECK_TURN, CHECK_WAY_BACK,
+  CHECK_READ_MARK, CHECK_READ_PRINTS,
   CHECK_HER_NAME, CHECK_KEEP_TO,
 } from '../data/codes.mjs';
 import { WORD_PRINTS_READ_CTX } from '../data/prints-words.mjs';
