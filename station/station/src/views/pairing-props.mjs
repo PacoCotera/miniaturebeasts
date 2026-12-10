@@ -5,9 +5,8 @@ import * as S from "../state.mjs";
 import * as N from "../nursery.mjs";
 import { frameOf } from "../genome.mjs";
 import { faceOf } from "./page-props.mjs";
-import { coatOf, coatMaster, placedAt, MARKED_PICTURE } from "../stands.mjs";
-import { drawnLooks } from "../looks.mjs";
-import { CROPS } from "../trait-crops.mjs";
+import { coatOf, coatMaster, placedAt } from "../stands.mjs";
+import { landView, looksOf } from "./land-props.mjs";
 import { readout } from "../pairing-model.mjs";
 import { fill } from "./words.mjs";
 import { measureRole, wrapLines } from "../../../ui/specs/measure.mjs";
@@ -18,10 +17,8 @@ const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h
 // The partners the pad walks (the mibi's own pairable ones: at home, not family), in the Cross room's order.
 export const partnersOf = (st, sv, a, settings) => S.crossPartners(st, sv, a, settings).filter((p) => !p.away && !p.family).map((p) => p.id);
 
-const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 // What a pick or an example young stands as (station step 8-5): the game's signed per-coat stand (mibi-adult-S01-<tint>-<shade>[-lay-<marking>]-96x88), by its genome with every chapter shown (the screen is about what the
 // coat would look like, read or not); a kind with no such stand shows its face disc (the id is then the face, `disc` true) and is listed in `noStand` for the report.
-const looksOf = (fr, mb) => drawnLooks(fr, { genome: mb.genome, read: fr.chapters.map((c) => c.id) });
 export function standOf(sp, mb, fr) {
   const looks = looksOf(fr, mb), id = coatMaster(`mibi-adult-${sp}-96x88`, sp, coatOf(sp, looks));
   return placedAt(id, 96, 88) ? { id, disc: false, looks } : { id: faceOf(sp, mb, fr), disc: true, looks };
@@ -61,30 +58,17 @@ export function pairView(view, m, spec, req) {
   if (!b && !partners.length) text(Sg.noPartner, Z.kin.cx - Z.kin.w / 2, Z.kin.baseline, Z.kin.role, "c", Z.kin.w);   // round 2: a pick with no one to pair with (a young not yet grown) says so on the page, which has no foot line
   restLines.forEach((tx, i) => text(tx, Z.kin.cx - Z.kin.w / 2, Z.kin.baseline + 20 + i * Z.copies.pitch, Z.kin.role, "c", Z.kin.w));
   // the four examples (standing, grown, the ones new to you tagged), and where the young can land: the tint and shade bars with the parents' marks, the marking cards with their new tags (green)
-  const bars = [], cards = [];
+  let bars = [], cards = [];
   if (b) {
-    const ex = S.exampleYoung(st, a, b), Y = Z.young, Ld = Z.land, B = Ld.bar, Cd = Ld.cards;
+    const ex = S.exampleYoung(st, a, b), Y = Z.young, Ld = Z.land, B = Ld.bar;
     ex.forEach((q, i) => { const tg = N_know(q, st), s1 = standOf(sp, q, fr); if (s1.disc) noStand.push("example " + (i + 1));
       const X0 = Y.xs[i], tagBox = tg ? [X0 + Math.round((Y.w - Y.tag.w) / 2), Y.y + Y.tag.dy, Y.tag.w, Y.tag.h] : null;
       stands.push({ id: s1.id, disc: s1.disc, x: X0, y: Y.y, w: Y.w, h: Y.h, tag: tagBox });
       if (tg) text(spec.strings.nursery.newToYou, tagBox[0], tagBox[1] + Y.tag.baseline, Y.tag.role, "c", Y.tag.w); });
     text(Sg.young, Y.head.x, Y.head.baseline, Y.head.role);
     text(Sg.land, Ld.head.x, Ld.head.baseline, Ld.head.role);
-    const pos = (v) => B.x + clamp(v, 0, 1) * B.w, faceA = faceOf(sp, a, fr), faceB = faceOf(sp, b, fr);
-    B.rows.forEach((row) => { const L = R.land?.[row.label]; if (!L) return;
-      bars.push({ x: B.x, y: row.cy - Math.round(B.h / 2), w: B.w, h: B.h, range: [Math.round(pos(L.range[0])), Math.round(pos(L.range[1]))], marks: [{ id: faceA, cx: Math.round(pos(L.parents[0])) }, { id: faceB, cx: Math.round(pos(L.parents[1])) }], d: B.mark });
-      text(Sg[row.label], B.labelX, row.cy + B.labelBase, B.labelRole); text(Sg[row.label + "Ends"], B.endsX, row.cy + B.endsBase, B.endsRole); });
-    const sa = standOf(sp, a, fr).looks.markings ?? "plain", sb = standOf(sp, b, fr).looks.markings ?? "plain", can = new Map(R.markings.map((q) => [q.word, q]));
-    const coat = "mibi-adult-" + sp + "-between-between", ids = ["plain", ...Object.keys(MARKED_PICTURE)].map((w) => [w, w === "plain" ? `${coat}-48x48` : `${coat}-${MARKED_PICTURE[w]}-48x48`]).filter(([, id]) => placedAt(id, 48, 48));
-    // station step 8-6 (AD 14:28): each card is the signed Markings back-crop her page uses (trait-crops.mjs), cut live from the lay-<marking> 304s; a kind with no crops keeps the whole 48s
-    // station step 8-7 (AD 14:48): the SQUARE window her page's set cards use (page-card-markings-<marking>-66x66), so the pattern fills the card
-    const mc = CROPS[sp]?.cards?.markings, cropIds = mc?.square ? Object.entries(mc.masters).map(([w, id]) => [w, id, mc.squares?.[w] ?? mc.square]).filter(([, id]) => placedAt(id, 304, 312)) : [];
-    if (cropIds.length) { ids.length = 0; cropIds.forEach(([w, id, win]) => ids.push([w, id, win])); }
-    if (ids.length) { text(Sg.markings, Cd.labelX, Cd.labelBase, Cd.labelRole);
-      ids.forEach(([w, id, win], i) => { const cx = Cd.x0 + i * Cd.pitch, c = can.get(w), tagBox = c?.isNew ? [cx + Math.round((Cd.d - Cd.tag.w) / 2), Cd.y + Cd.tag.dy, Cd.tag.w, Cd.tag.h] : null;
-        cards.push({ id, word: w, crop: win ?? null, x: cx, y: Cd.y, d: Cd.d, dim: !c, marks: [sa === w ? faceA : null, sb === w ? faceB : null].filter(Boolean), mark: Cd.mark, tag: tagBox });
-        text(w, cx - 6, Cd.nameBase, c ? Cd.nameRole : "glass.quiet", "c", Cd.d + 12);
-        if (tagBox) text(Sg.newMark, tagBox[0], tagBox[1] + Cd.tag.base, Cd.tag.role, "c", Cd.tag.w); }); }
+    const ends = (row) => text(Sg[row.label + "Ends"], B.endsX, row.cy + B.endsBase, B.endsRole);
+    ({ bars, cards } = landView({ Ld, Sg, text, parents: [a, b], sp, land: R.land, markings: R.markings, ends }));
   }
   // the readout on the aim: the aim (two traits), each pick's copies sit by its face; the pair's chances per trait and both; then the kin and vigour line and the pod's time
   const A = Z.aim;

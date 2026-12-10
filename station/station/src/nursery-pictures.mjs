@@ -3,7 +3,7 @@
 // cabinet strip's wooden board, the capsule room's backdrop, the faces of the parents. The marks (rings, pills, the plank of a row, the keys) are interface drawn by code. Pure: the same request gives the same bytes.
 //   nursery: { size, caps: [{ x, y, w, h, layers, state, progress, bar: [x0, x1], pod: { id, w, cx, foot } | null, ring, badge: [x, y, w, h, tone] }], head: { pill: [x, y, w, h, radius] }, rows: [{ x, y, w, h, radius, ring, isNew, tag: [x, y, w, h],
 //             wood: [x, y, w], pods: [{ id, x, w, foot }], faces: [{ id, x, y, d }] }], keys: { blue: [x, y, w, h] | null, pad: [x, y, w, h] | null, ok: [x, y, w, h] | null }, back: ids }
-//   podpage: { size, back, shelfTop, pod: { id, w, cx, foot }, alike: [x, y, w, h, radius] | null, pill: [x, y, w, h, radius], faces: [{ id, x, y, d }], ring: [x, y, w, h, radius] | null, ok: [x, y, w, h], letgo: [x, y, w, h, radius, ring] | null }
+//   podpage: { size, back, shelfTop, pod: { id, w, cx, foot }, alike: [x, y, w, h, radius] | null, pill: [x, y, w, h, radius], faces: [{ id, x, y, d }], bars, cards (a pair pod's, as pairing's), ring: [x, y, w, h, radius] | null, ok: [x, y, w, h], letgo: [x, y, w, h, radius, ring] | null }
 import { cropOf, Pane, pixels as masterPixels, paintPage, rrectSd, sprite, discClip, PAGE_ORANGE, PAGE_INK, PAGE_GOLD } from "./reading-pictures.mjs";
 import { assetEntry, asset as assetOf } from "../../ui/assets.mjs";
 
@@ -95,6 +95,28 @@ function standing(out, s) {
     sprite(out, px, s.sw ?? 96, s.sh ?? 88, s.x, s.y, s.w); }
 }
 function tag(out, [x, y, w, h]) { paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => [PAGE_GOLD, clamp01(0.5 - rrectSd(px, py, x, y, w, h, h / 2))]); }
+// Where the young can land (the pairing screen's stage and a pod's page): the stretches (bars) and the marking cards of landView.
+function stretchPicture(out, stretch) {
+  paintPage(out, stretch.x - 1, stretch.y - 1, stretch.x + stretch.w + 1, stretch.y + stretch.h + 1, (px, py) => [[1, 1, 1], 0.14 * clamp01(0.5 - rrectSd(px, py, stretch.x, stretch.y, stretch.w, stretch.h, stretch.h / 2))]);
+  if (stretch.range) { const [x0, x1] = stretch.range; paintPage(out, x0 - 1, stretch.y - 1, x1 + 1, stretch.y + stretch.h + 1, (px, py) => [[0.45, 0.8, 0.5], 0.85 * clamp01(0.5 - rrectSd(px, py, x0, stretch.y, Math.max(2, x1 - x0), stretch.h, stretch.h / 2))]); }
+  for (const m of stretch.marks) face(out, { id: m.id, x: Math.round(m.cx - stretch.d / 2), y: Math.round(stretch.y + stretch.h / 2 - stretch.d / 2), d: stretch.d });
+}
+function cardPicture(out, card) {
+  const dim = card.dim ? 0.35 : 1, x = card.x, y = card.y, d = card.d;
+  paintPage(out, x - 1, y - 1, x + d + 1, y + d + 1, (px, py) => [[1, 1, 1], 0.12 * clamp01(0.5 - rrectSd(px, py, x, y, d, d, 8))]);
+  if (!card.dim) ring(out, [x, y, d, d, 8], 2, [0.45, 0.8, 0.5]);
+  // station step 8-7 (AD 14:48): the signed SQUARE page card her page uses (page-card-markings-<marking>-66x66: the square window of the lay master) fills the card inside a 2 lp rim, whole at full strength;
+  // a marking the pair cannot give is marked as her page marks a look none of yours has: a dashed pale rim, the picture unchanged
+  if (card.crop) { const i = d - 4, cr = cropOf(card.id, card.crop, i, i); if (cr) sprite(out, cr.rgba, i, i, x + 2, y + 2, i, { clip: (px, py) => clamp01(0.5 - rrectSd(px, py, x + 2, y + 2, i, i, 6)) }); }
+  else { const px = pixels(card.id); if (px) sprite(out, px, 48, 48, x + Math.round((d - 40) / 2), y + Math.round((d - 40) / 2), 40, { clip: () => (card.dim ? 0.85 : 1) }); }
+  if (card.dim) dashed(out, x, y, d, 2, 4, [0.85, 0.88, 0.95]);
+  card.marks.forEach((id, i) => face(out, { id, x: x + d - 12 - i * 12, y: y - 7, d: card.mark }));
+  if (card.tag) tag(out, card.tag);
+}
+function landPictures(out, r) {
+  for (const stretch of r.bars) stretchPicture(out, stretch);
+  for (const card of r.cards) cardPicture(out, card);
+}
 export function pairingPicture(r) {
   const [W, H] = r.size, out = new Pane(W, H);
   backdrop(out, 300);
@@ -103,23 +125,7 @@ export function pairingPicture(r) {
   for (const s of r.stands) { standing(out, s); if (s.tag) tag(out, s.tag); }
   for (const n of r.names) pill(out, n);
   for (const n of r.plates ?? []) pill(out, n);   // the copies lines' own dark plate under each name
-  for (const b of r.bars) {
-    paintPage(out, b.x - 1, b.y - 1, b.x + b.w + 1, b.y + b.h + 1, (px, py) => [[1, 1, 1], 0.14 * clamp01(0.5 - rrectSd(px, py, b.x, b.y, b.w, b.h, b.h / 2))]);
-    if (b.range) { const [x0, x1] = b.range; paintPage(out, x0 - 1, b.y - 1, x1 + 1, b.y + b.h + 1, (px, py) => [[0.45, 0.8, 0.5], 0.85 * clamp01(0.5 - rrectSd(px, py, x0, b.y, Math.max(2, x1 - x0), b.h, b.h / 2))]); }
-    for (const m of b.marks) face(out, { id: m.id, x: Math.round(m.cx - b.d / 2), y: Math.round(b.y + b.h / 2 - b.d / 2), d: b.d });
-  }
-  for (const c of r.cards) {
-    const dim = c.dim ? 0.35 : 1, x = c.x, y = c.y, d = c.d;
-    paintPage(out, x - 1, y - 1, x + d + 1, y + d + 1, (px, py) => [[1, 1, 1], 0.12 * clamp01(0.5 - rrectSd(px, py, x, y, d, d, 8))]);
-    if (!c.dim) ring(out, [x, y, d, d, 8], 2, [0.45, 0.8, 0.5]);
-    // station step 8-7 (AD 14:48): the signed SQUARE page card her page uses (page-card-markings-<marking>-66x66: the square window of the lay master) fills the card inside a 2 lp rim, whole at full strength;
-    // a marking the pair cannot give is marked as her page marks a look none of yours has: a dashed pale rim, the picture unchanged
-    if (c.crop) { const i = d - 4, cr = cropOf(c.id, c.crop, i, i); if (cr) sprite(out, cr.rgba, i, i, x + 2, y + 2, i, { clip: (px, py) => clamp01(0.5 - rrectSd(px, py, x + 2, y + 2, i, i, 6)) }); }
-    else { const px = pixels(c.id); if (px) sprite(out, px, 48, 48, x + Math.round((d - 40) / 2), y + Math.round((d - 40) / 2), 40, { clip: () => (c.dim ? 0.85 : 1) }); }
-    if (c.dim) dashed(out, x, y, d, 2, 4, [0.85, 0.88, 0.95]);
-    c.marks.forEach((id, i) => face(out, { id, x: x + d - 12 - i * 12, y: y - 7, d: c.mark }));
-    if (c.tag) tag(out, c.tag);
-  }
+  landPictures(out, r);
   keys(out, { pad: null, ok: r.ok });
   return out.rgba();
 }
@@ -138,6 +144,7 @@ export function podPagePicture(r) {
   pill(out, r.pill);
   for (const f of r.faces ?? []) face(out, f);
   if (r.ring) ring(out, r.ring, 2.5);
+  landPictures(out, r);
   keys(out, { pad: null, ok: r.ok });
   if (r.letgo) { const [x, y, w, h, rad] = r.letgo; paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => [[1, 1, 1], 0.07 * clamp01(0.5 - rrectSd(px, py, x, y, w, h, rad))]); if (r.letgoRing) ring(out, r.letgo, 2); }
   return out.rgba();

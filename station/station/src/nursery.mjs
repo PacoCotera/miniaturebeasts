@@ -44,11 +44,16 @@ export function newToYou(st, p, w) {
     const pl = scalePlace(fr, t, m.genome); return !!pl && Math.abs(pl.shows - w.at) <= END;
   });
 }
-// A pod of your own pair says what its parents say: the pairing screen's green, the forecast over the two parents the pod kept (a returned parent changes nothing; a pod from before the snapshots uses
-// the parents living by id). Never the pod's own genome. -> state.landAllOf's { blends, sets }, or null with no two parents to read.
-export function greenOf(st, pod) {
+// The two parents a pod of your own pair kept, each with its genome and kind (a returned parent changes nothing; a pod from before
+// the snapshots uses the parents living by id); null with no two to read.
+export function keptParents(st, pod) {
   const ps = (pod.parents ?? []).map((q) => (q?.genome ? { ...q, species: S.speciesOf(pod) } : S.mibiById(st, q?.id ?? q)));
-  if (ps.length !== 2 || !ps.every((m) => m?.genome)) return null;
+  return ps.length === 2 && ps.every((m) => m?.genome) ? ps : null;
+}
+// A pod of your own pair says what its parents say: the pairing screen's green, the forecast over the two parents the pod kept.
+// Never the pod's own genome. -> state.landAllOf's { blends, sets }, or null with no two parents to read.
+export function greenOf(st, pod) {
+  const ps = keptParents(st, pod); if (!ps) return null;
   try {
     return S.landAllOf(st, ps[0], ps[1], Number.isFinite(pod.kinship) ? pod.kinship : S.kinshipOf(st, ps[0], ps[1]));
   } catch { return null; }
@@ -84,7 +89,7 @@ export function newInGreen(st, species, land) {
   const mine = living(st).filter((m) => S.speciesOf(m) === species && m.genome);
   return fr.chapters.filter((ch) => !ch.sealed).flatMap((ch) => ch.traits.flatMap((trait) => traitNews(fr, trait, land, mine)));
 }
-// The shelf: rows, the new ones first, then the order the pad chose. A row: { key, kind: wild | pair | line, species, place, count, ids, words: [{ word, trait, kind, isNew }], land (a pair's green, or null), news (every look the row could bring that is new to you), parents: [{ id, name }], isNew, newest, title }
+// The shelf: rows, the new ones first, then the order the pad chose. A row: { key, kind: wild | pair | line, species, place, count, ids, words: [{ word, trait, kind, isNew }], land (a pair's green, or null), kept (a pair's two parents as the pod kept them, or null), news (every look the row could bring that is new to you), parents: [{ id, name }], isNew, newest, title }
 export function shelfRows(st, order = "newest", only = null) {   // only: the row keys "Show the pods" on the board keeps (station step 9-1); null shows every row
   const by = new Map();
   st.tray.forEach((p, i) => {
@@ -102,7 +107,7 @@ export function shelfRows(st, order = "newest", only = null) {   // only: the ro
     const title = r.kind === "pair" ? parents.map((q) => S.cap(q.name)).join(" + ") : r.kind === "line" ? "Of " + S.cap(r.of ?? "a returned mibi") + "'s line" : r.nm ? S.cap(r.nm) + "'s pod" : kind + " · " + (S.PLACE_WORD[r.place] ?? "the wild");
     return {
       key: r.key, kind: r.kind, nm: r.nm, species: r.species, place: r.place, count: r.count, ids: r.ids, newest: r.newest,
-      words, land, news: all.filter((w) => w.isNew), parents, isNew: words.some((w) => w.isNew), title, sample: r.pod.id,
+      words, land, kept: pair ? keptParents(st, r.pod) : null, news: all.filter((w) => w.isNew), parents, isNew: words.some((w) => w.isNew), title, sample: r.pod.id,
     };
   });
   const by2 = order === "parents" ? (a, b) => a.title.localeCompare(b.title) || b.newest - a.newest : (a, b) => b.newest - a.newest;

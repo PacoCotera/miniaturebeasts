@@ -37,6 +37,14 @@ export function markingsOf(st, a, b) {
   const layouts = cs.map((c) => String(traitState(fr, t, { ...a.genome, loci: { ...a.genome.loci, [P.MARKING]: ["on", "on"], [LID]: [c, c] } })?.shows ?? ""));
   return [...new Set([...(offOk ? ["plain"] : []), ...(onOk ? layouts : [])].filter(Boolean))];
 }
+// The markings a pair's young can wear, each marked new when none of your mibis of the kind wears it
+// (the pairing screen's cards and a pod's page).
+export function markingChoices(st, first, second) {
+  const kind = S.speciesOf(first), fr = frameOf(kind), tm = fr && traitOfLocus(fr, P.MARKING);
+  const shown = (mibi) => (tm ? String(traitState(fr, tm, mibi.genome)?.shows ?? "") : "");
+  const worn = new Set(living(st, kind).map(shown));
+  return markingsOf(st, first, second).map((w) => ({ word: w, isNew: !worn.has(w) }));
+}
 const traitWords = (Sg, aim, t, i, looks) => (i === 0 ? fill(Sg.aimMarking, { look: looks?.marking || t.look }) : looks?.eyes ? fill(Sg.aimEyesLook, { look: looks.eyes }) : fill(Sg.aimEyes, { i: t.idx + 1, n: t.of }));
 const chanceWords = (Sg, p) => { const w = P.inWords(p); return w === "never" ? Sg.never : w === "always" ? Sg.always : w.startsWith("1 in ") ? fill(Sg.oneIn, { n: w.slice(5) }) : fill(Sg.inHundred, { n: w.split(" ")[0] }); };
 const whenWords = (Sg, n) => (n >= 60 ? "an hour" : n <= 1 ? "a minute" : n + " minutes");
@@ -68,8 +76,7 @@ export function readout(st, sv, spec, a, b, settings, now = Date.now()) {
   out.vigour = kl.vigour; out.minutes = mins;
   // where the young can land (station step 8-5): the coat's two ranges with the parents' marks, and the markings a young can wear, each marked new when none of your mibis of the kind wears it
   out.land = S.landOf(st, a, b);
-  const fr = frameOf(kind), tm = fr && traitOfLocus(fr, P.MARKING), worn = new Set(living(st, kind).map((m) => (tm ? String(traitState(fr, tm, m.genome)?.shows ?? "") : "")));
-  out.markings = markingsOf(st, a, b).map((w) => ({ word: w, isNew: !worn.has(w) }));
+  out.markings = markingChoices(st, a, b);
   const d = aim ? P.done(aim, living(st, kind), (x, y) => !S.pairBlock(st, sv, x, y, settings)) : null;
   out.done = d ? Sg.done : "";
   return out;
