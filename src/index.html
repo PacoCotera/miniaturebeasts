@@ -48,9 +48,6 @@ try { if (sessionStorage.getItem('mbrw-fresh')) { sessionStorage.removeItem('mbr
   #st-pad { position: absolute; touch-action: none; }
   #st-pad:not(.dressed) { visibility: hidden; }
   #st-frame { position: absolute; left: 0; top: 0; border: 0; display: block; background: var(--void); image-rendering: pixelated; }
-  /* the asleep Station's note (the live page's #asleepStrip): the mark and one line above its panel */
-  #asleep { box-sizing: border-box; width: var(--col-w); height: 56px; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; padding: 0 12px; background: var(--bar); border: 1px solid var(--hairline); border-radius: 8px; color: var(--mist); font-size: 12px; line-height: 16px; }
-  #asleep img { flex: none; width: 24px; height: 16px; image-rendering: pixelated; }
   /* the dock row under the panel: the Dock key (quiet, lit while a crate waits, amber while docked) and the dock's screen button (live page: #dockKey, #dockScreenBtn) */
   #dockrow { display: flex; gap: 8px; width: var(--col-w); margin: 16px 0 0; }
   #dock-key { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 12px; text-align: left; color: var(--mist); }
@@ -121,8 +118,7 @@ try { if (sessionStorage.getItem('mbrw-fresh')) { sessionStorage.removeItem('mbr
     #devices { justify-content: flex-start; }
     #companion-view { position: relative; padding-bottom: 12px; }
     #pad { position: absolute; left: 0; top: 0; }
-    #asleep, #dockrow { position: fixed; top: 4px; margin: 0; height: 44px; z-index: 1; }
-    #asleep { left: 350px; right: 284px; width: auto !important; padding: 0 8px; gap: 8px; overflow: hidden; }
+    #dockrow { position: fixed; top: 4px; margin: 0; height: 44px; z-index: 1; }
     #dockrow { right: 12px; width: 264px; }
   }
   [hidden] { display: none !important; }
@@ -134,7 +130,7 @@ try { if (sessionStorage.getItem('mbrw-fresh')) { sessionStorage.removeItem('mbr
   <div id="bar-in">
     <div id="tabs" role="tablist" aria-label="Device">
       <button type="button" role="tab" id="tab-companion" aria-selected="true">Companion</button>
-      <button type="button" role="tab" id="tab-station" aria-selected="false"><span id="tab-station-word">Station</span><span class="dot" id="tab-dot" hidden></span></button>
+      <button type="button" role="tab" id="tab-station" aria-selected="false">Station<span class="dot" id="tab-dot" hidden></span></button>
     </div>
     <button type="button" class="ctl" id="options-btn" aria-haspopup="dialog">Options</button>
   </div>
@@ -155,7 +151,6 @@ try { if (sessionStorage.getItem('mbrw-fresh')) { sessionStorage.removeItem('mbr
 </div>
 </div>
 <div id="turn-line" role="note">Turn your phone sideways to read the Station.</div>
-<div id="asleep" role="status" hidden><img id="asleep-mark" alt="" hidden><span>It wakes when your first pod comes home.</span></div>
 <div id="station-view" hidden>
   <div id="st-window"><iframe id="st-frame" title="Station screen" allow="" loading="eager"></iframe></div>
   <div id="st-pad" role="group" aria-label="Station keys">

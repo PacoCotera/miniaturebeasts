@@ -6,10 +6,10 @@ import { BAY } from './data/cargo.mjs';
 import { KEY_DOCK, KEY_LIFT } from './input/keys.mjs';
 import { ACT_DOCK } from './data/codes.mjs';
 import {
-  platform_keys_gate, platform_store_get, platform_store_set, platform_store_remove, platform_element, platform_station_root,
+  platform_keys_gate, platform_element, platform_station_root,
 } from './platform/browser.mjs';
 import {
-  bar_open, bar_font, bar_tab_set, bar_tab_get, bar_station_present, bar_station_asleep, bar_station_news, bar_dock_set, bar_notice,
+  bar_open, bar_font, bar_tab_set, bar_tab_get, bar_station_present, bar_station_news, bar_dock_set, bar_notice,
   bar_frame_keys
 } from './platform/dock-bar.mjs';
 import { options_open, options_is_open } from './platform/options-panel.mjs';
@@ -23,10 +23,7 @@ import { fit_open, frame_fit } from './platform/frame-fit.mjs';
 import { tap_open } from './main-tap.mjs';
 import { link_open, link_dock, link_lift, link_read, link_reconcile, link_note } from './main-dock.mjs';
 
-// "first pod home" as the Station last said it (the live page's mb-play-podhome, renamed like the Station's keys): until a
-// pod is home the Station sleeps
-const HOME_KEY = 'mbrw-play-podhome';
-const page = { root: '', present: 0, play: null, changed: null, save_text: null, notice: '', home: 0, woke: 0, mark: '' };
+const page = { root: '', present: 0, play: null, changed: null, save_text: null, notice: '' };
 fit_open();   // the frame is sized from the first paint, before the game is in play (the boot screens stand in it)
 
 // The Dock control, and the news dot of the switch, as the game and the frame stand.
@@ -46,7 +43,6 @@ export function page_sync() {
 function tab_set(name) {
   bar_tab_set(name);
   tab_keep(name);
-  if (name === 'station') page.woke = 0;
   frame_focus_set(name === 'station' ? 1 : 0);
 }
 
@@ -69,22 +65,10 @@ function station_read() {
   page_sync();
 }
 
-// The Station's word `podHome`: its first pod is home or not. Where it changes the switch's half says so and the note above the panel
-// comes or goes; it waking while out of view is news (the dot).
-function station_home(message) {
-  if (typeof message.podHome !== 'boolean' || (message.podHome ? 1 : 0) === page.home) return;
-  const known = page.home;
-  page.home = message.podHome ? 1 : 0;
-  if (page.home === 1) platform_store_set(HOME_KEY, '1'); else platform_store_remove(HOME_KEY);
-  bar_station_asleep(page.home === 0, page.mark);
-  if (page.home === 1 && known === 0 && bar_tab_get() === 0) page.woke = 1;
-}
-
-// The Station's word `mb-caddy`: docked or not, the crates aboard (the switch's dot while it is out of view), its first pod home.
+// The Station's word `mb-caddy`: docked or not, the crates aboard (the switch's dot while it is out of view).
 function station_caddy(message) {
   if (page.play.ready === 1) link_reconcile(page.play.game, message.docked === true);
-  station_home(message);
-  bar_station_news((message.crates | 0) > 0 || page.woke === 1);
+  bar_station_news((message.crates | 0) > 0);
   station_read();
 }
 
@@ -115,15 +99,12 @@ function dialogs_open(play, on_changed, save_text) {
   platform_keys_gate(() => (bar_tab_get() === 0 && options_is_open() === 0 ? 1 : 0));
 }
 
-// The Station's tab: asked for once the build carries a Station, marked asleep while the Companion is not at home.
+// The Station's tab: asked for once the build carries a Station.
 async function station_open() {
   // raw: the page scales the frame (station-frame.mjs), so the Station draws its face at its own size, not also at its dpr step
   const url = page.root + 'station/?embed&raw';
   page.present = page.root !== '' && (await frame_present(url)) ? 1 : 0;
   bar_station_present(page.present === 1);
-  page.home = platform_store_get(HOME_KEY) === '1' ? 1 : 0;
-  page.mark = page.root + 'ui/assets/masters/pods/mark-asleep-24x16.png';
-  bar_station_asleep(page.present === 1 && page.home === 0, page.mark);
   if (page.present === 1) station_attach(url);
 }
 

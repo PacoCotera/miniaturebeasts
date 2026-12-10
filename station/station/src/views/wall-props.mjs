@@ -182,7 +182,7 @@ export function wallBuild(m, spec, frame, home, pods) {
   // ---- the card (spec §5): the ringed mibi, always one; Look · Move to · Take along / Bring home · Tuck away / Bring out · Breed · Return ----
   const CV = W.card.view, CS = W.card.size;
   let card, plates = [];
-  if (!all.length) { plates = [{ act: "incubator", verb: Sg.plate.incubator, price: "", held: false, why: "", id: "plate.0" }]; card = { state: "none", name: Sg.wall.none, looks: [], plates: [{ id: "plate.0", verb: Sg.plate.incubator, price: "", held: false }], why: "" }; }
+  if (!all.length) { plates = [{ act: "nursery", verb: Sg.plate.nursery, price: "", held: false, why: "", id: "plate.0" }]; card = { state: "none", name: Sg.wall.none, looks: [], plates: [{ id: "plate.0", verb: Sg.plate.nursery, price: "", held: false }], why: "" }; }
   else if (cmb) {
     const w = whereOf(st, sv, cmb), base = platesOf(st, sv, cmb, settings, Sg, docked), Wh = Sg.why;
     const held = (why, plate) => ({ held: true, why, plate }), nB = S.backIn(st, cmb);
@@ -228,7 +228,7 @@ export function wallBuild(m, spec, frame, home, pods) {
   if (cmb) line.subject = S.inStore(cmb) ? fill(F.whereTucked, { name }) : fill(F.where, { name, room: S.roomName(st, cmb.room), a: S.inRoom(st, cmb.room).length });
   const onCell = idOfCell(cur), oc = onCell != null ? S.mibiById(st, onCell) : null;
   if (oc) line.ok = pick ? fill(picked.has(String(oc.id)) ? F.unpick : F.pick, { name: oc.name }) : fill(F.open, { name: oc.name });
-  else if (p0 && p0.act === "incubator") line.ok = F.plate.incubator;
+  else if (p0 && p0.act === "nursery") line.ok = F.plate.nursery;
   else if (p0 && !p0.held) { const kk = { look: "look", moveTo: "moveTo", takeAlong: "takealong", bringHome: "bringhome", tuckAway: "tuck", bringOut: "out", breed: "breed", return: "return" }[p0.act]; line.ok = fill(F.plate[p0.free ? kk + "Free" : kk] ?? p0.verb, { name, p: String(p0.price ?? "").replace(/[^0-9]/g, "") }); }
   else if (cur === "rail.add" && rows.find((r) => r.id === "add")?.live) line.ok = Sg.newRoom.action;
   else if (/^rail\./.test(cur) || /^sort\./.test(cur) || cur === "pill") line.ok = cur === "pill" ? (pick ? F.pillOff : F.pillOn) : null;

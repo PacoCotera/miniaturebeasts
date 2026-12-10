@@ -10,7 +10,7 @@
 import { currentLooks } from "../../species/framework/describe.mjs";
 import { shedPod, SELF_KINSHIP, versionRefusal } from "../../species/framework/cross.mjs";
 import { fromStream } from "../../species/framework/draws.mjs";
-import { seeded24 } from "../../core/base/random.mjs";
+import { seeded24, seedFromText } from "../../core/base/random.mjs";
 import { MIBI_NAMES as NAME_LIST_NOW, NAME_LISTS } from "../../play/src/names.mjs";
 import { fill, capLine } from "./views/words.mjs";
 import FRAME from "../../ui/specs/station/frame.json" with { type: "json" };
@@ -117,6 +117,12 @@ export function freshSt(wid, turn, now = Date.now()) {
     tray: [], waiting: [], samples: [], accepted: [], devBay: [], known: [], met: [], knownIds: [], metIds: [], readOnce: {}, guide: {}, libSeen: {}, readEver: false, freeId: false, firstMibi: true,
     mibis: [], nextMibi: 1, nameN: 0, namesUsed: [], bud: null, rooms: 1, sheds: [], sitting: null, moments: {}, welcomeGiven: false, owed: [], doorAt: null, wish: {}, face: {}, sittingCrates: [], outbox: [],
     dock: { docked: false, at: now }, dockN: 0, carryReqs: [], carrySeq: 0, carryRefusedSeen: 0, probe: null, mendFull: false, returned: [], log: [], dried: [], mapSeen: null, mapSeenExp: null });
+}
+// A new player's Station (station-walk-4, picture 14): fresh, with ONE wild Loika pod waiting in the nursery, made from the world's seed and opened as any crate's pod is. An old save is never given one.
+export function newStation(wid, turn, now = Date.now()) {
+  const st = freshSt(wid, turn, now), gs = seedFromText("first-pod:" + wid) >>> 0;
+  openCrates(st, null, DEFAULT_SETTINGS, now, [{ id: "first", n: 0, turn: st.turn, at: now, e: 0, d: 0, s: 0, pods: [{ id: "p0", species: "S01", sp: 0, g: "meadow", how: "calm", gs, k: null }] }]);
+  return st;
 }
 export function logEv(st, t) { st.log.push("T" + (st.turn + 1) + " · " + t); if (st.log.length > 60) st.log.splice(0, st.log.length - 60); }
 

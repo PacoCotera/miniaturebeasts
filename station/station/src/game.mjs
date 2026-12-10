@@ -55,7 +55,7 @@ function resetFound() {
   if (plan.action === "broken") { G.lockedKey = saveKey(); return; }   // bytes it cannot read are kept untouched, as the Companion keeps them (audit A6)
   if (plan.action !== "reset") return;
   if (!keepPre10(localStorage, saveKey(), raw)) { G.lockedKey = saveKey(); return; }
-  const wid = "w" + Date.now().toString(36), sv = { v: S.SAVE_V, wid, resetFrom: plan.from, st: S.freshSt(wid, 0) };
+  const wid = "w" + Date.now().toString(36), sv = { v: S.SAVE_V, wid, resetFrom: plan.from, st: S.newStation(wid, 0) };
   try { localStorage.setItem(saveKey(), JSON.stringify(sv)); } catch { G.lockedKey = saveKey(); }
 }
 export function readStored() {
@@ -73,7 +73,7 @@ function storedNewer() {
   try { const raw = localStorage.getItem(saveKey()); if (!raw) return false; const o = JSON.parse(raw); return !!o && typeof o.v === "number" && o.v > S.SAVE_V; } catch { return false; }
 }
 function adopt(sv) {
-  if (!sv.st || sv.st.wid !== sv.wid) sv.st = S.freshSt(sv.wid, sv.turn || 0);   // a new world on the Companion: a fresh Station
+  if (!sv.st || sv.st.wid !== sv.wid) sv.st = S.newStation(sv.wid, sv.turn || 0);   // a new world on the Companion: a fresh Station
   const migrated = sv.st.schema !== S.ST_SCHEMA;
   sv.st = S.normalize(S.migrate(sv.st, Date.now(), sv));
   G.sv = sv; G.st = sv.st;
@@ -93,7 +93,7 @@ function tendSitting() {
 export function noteArrived(back = []) { UI.arrived = [...new Set([...(UI.arrived ?? []), ...back.map(String)])]; }
 export function load() {
   const o = readStored();
-  if (!o) { G.sv = { v: S.SAVE_V, wid: null, st: S.freshSt(null, 0) }; G.st = G.sv.st; return; }
+  if (!o) { G.sv = { v: S.SAVE_V, wid: null, st: S.newStation(null, 0) }; G.st = G.sv.st; return; }
   adopt(o);
   if (S.resetNotice(G.st, G.sv)) { UI.panel = { screen: "home", id: "reset", focus: "card.begin" }; G.st.resetSeen = true; save(); }   // the one-time notice over Home, shown once on this device
 }
@@ -107,7 +107,7 @@ export function save() {
   try {
     const cur = readStored();
     if (cur && cur.wid === G.st.wid) G.sv = cur;
-    else if (cur && cur.wid !== G.st.wid) { G.sv = cur; G.st = S.freshSt(cur.wid, cur.turn || 0); }
+    else if (cur && cur.wid !== G.st.wid) { G.sv = cur; G.st = S.newStation(cur.wid, cur.turn || 0); }
     G.sv.st = G.st; S.normalize(G.st); S.trimCarryReqs(G.st, G.sv); G.st.at = Date.now();
     localStorage.setItem(saveKey(), JSON.stringify(G.sv)); G.saveFailed = false;
   } catch { G.saveFailed = true; /* storage full, blocked or private: keep playing in memory; the page says so until a save works again (views/words.mjs NOTICE_WORDS.saveFailed) */ }
@@ -116,7 +116,7 @@ export function save() {
 // The other page wrote the save: take its part, keep ours. A new world or a reset starts a fresh Station.
 export function storageChanged() {
   const cur = readStored();
-  if (!cur) { G.sv = { v: S.SAVE_V, wid: null, st: S.freshSt(null, 0) }; G.st = G.sv.st; UI.lib.pending = null; goScreen("home"); changed(); return; }   // a new world drops the Library's visit note unrecorded
+  if (!cur) { G.sv = { v: S.SAVE_V, wid: null, st: S.newStation(null, 0) }; G.st = G.sv.st; UI.lib.pending = null; goScreen("home"); changed(); return; }   // a new world drops the Library's visit note unrecorded
   if (cur.wid !== G.st.wid) { adopt(cur); UI.lib.pending = null; goScreen("home"); save(); return; }
   const mine = G.st; G.sv = cur; G.sv.st = mine;
   const mh = S.docked(mine) ? T.mergeHome(mine, cur) : null; if (mh) noteArrived(mh.back);

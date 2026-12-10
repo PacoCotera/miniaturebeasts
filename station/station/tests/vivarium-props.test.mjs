@@ -109,7 +109,7 @@ test("the chip row (§1, §8): a chip a room bought, Add a room below four rooms
 });
 
 test("the card (§2): the focused mibi's portrait at 144/304, its name, the looks on which it differs from its kin, its one state, the five plates in their fixed places (no Move: the build's sign-off); your only {Species}; No mibis yet with one plate", () => {
-  { const { w, sv } = scenes().empty, b = build(w, sv); assert.equal(b.props.regions.card.state, "empty"); assert.deepEqual(b.props.regions.card.plates.map((p) => p.id), ["plate.incubator"]); assert.equal(b.props.focus.cur, "plate.incubator", "the ring on it"); assert.equal(b.line.ok, "Go to the Incubator"); }
+  { const { w, sv } = scenes().empty, b = build(w, sv); assert.equal(b.props.regions.card.state, "empty"); assert.deepEqual(b.props.regions.card.plates.map((p) => p.id), ["plate.nursery"]); assert.equal(b.props.focus.cur, "plate.nursery", "the ring on it"); assert.equal(b.line.ok, "Go to the Nursery"); }
   { const { w, sv } = scenes().one, b = build(w, sv), C = b.props.regions.card, m = w.st.mibis[0];
     assert.deepEqual([C.state, C.name, C.looks], ["mibi", m.name, ["your only Loika"]]);
     assert.deepEqual(C.plates.map((p) => p.verb), ["Look", "Take along", "Tuck away", "Pair", "Return"]); assert.deepEqual(C.plates.map((p) => p.held), [false, false, true, true, true], "one mibi: Tuck away and Return held (the last at home), Breed held");
@@ -151,7 +151,7 @@ test("coming out (§3, §6): the reserved silhouette on its drop spot with the l
 
 
 
-test("the way in (§7): an empty room puts the ring on its chip and the card keeps the last mibi seen; every mibi away: the ring on the chip; no mibi at all: Go to the Incubator", () => {
+test("the way in (§7): an empty room puts the ring on its chip and the card keeps the last mibi seen; every mibi away: the ring on the chip; no mibi at all: the nursery", () => {
   { const w = roomsWorld(2), a = inRoom(w, 0, 3); w.st.face.room = 1; const b = build(w, sv0(), { last: a[1].id }); assert.deepEqual([b.props.state, b.props.focus.cur, b.props.regions.card.name], ["empty", "room.1", a[1].name]);
     const c = build(w, sv0()).props.regions.card; assert.deepEqual([c.state, c.name, c.plates.length], ["mibi", a[0].name, 5], "none seen yet: the house's first, never a blank card"); }
   { const w = roomsWorld(1), a = inRoom(w, 0, 2); dock(w.st, false); const b = build(w, sv0({ carried: a.map((m) => m.id) })); assert.deepEqual([b.props.state, b.props.focus.cur, b.props.regions.residents.length], ["rest", "room.0", 0]); }

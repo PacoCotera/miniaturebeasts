@@ -200,9 +200,9 @@ test("Add a room with the find requirement on: line 2 reads needs a find, {Room}
   assert.equal(row(st, settings).find, null, "with the requirement off the row carries no find line");
 });
 
-test("no mibis at all: No mibis yet, the card's one plate Go to the Incubator with the ring on it; ✓ goes there", () => {
-  const st = world(1), b = build(st); assert.deepEqual([b.props.state, b.props.regions.card.name, b.props.regions.card.plates.map((p) => p.verb), b.props.focus.cur, b.line.ok], ["none", "No mibis yet", ["Go to the Incubator"], "plate.0", "Go to the Incubator"]);
-  assert.equal(b.props.regions.wall.message, "No mibis yet"); const h = hostFor(st); h.ui.viv.f = "plate.0"; INTENTS.vivarium.intent(h, "plate.0", "confirm"); assert.deepEqual(h.went, ["incubator"]);
+test("no mibis at all: No mibis yet, the card's one plate (the first pod is in the nursery) with the ring on it; ✓ goes there", () => {
+  const st = world(1), b = build(st); assert.deepEqual([b.props.state, b.props.regions.card.name, b.props.regions.card.plates.map((p) => p.verb), b.props.focus.cur, b.line.ok], ["none", "No mibis yet", ["Your first pod is in the nursery"], "plate.0", "Go to the Nursery"]);
+  assert.equal(b.props.regions.wall.message, "No mibis yet"); const h = hostFor(st); h.ui.viv.f = "plate.0"; INTENTS.vivarium.intent(h, "plate.0", "confirm"); assert.deepEqual(h.went, ["pods"]);
 });
 
 test("the card's plates act by their act, not their place: Tuck away on the Wall (plate 3) tucks the mibi, Take along (plate 2) sends it with the Companion, Look (plate 0) looks", () => {
