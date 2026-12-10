@@ -13,7 +13,8 @@ function pick(name, on_tab) {
   on_tab(name);
 }
 
-// ids are the page's element ids; on_tab(name) takes 'companion' or 'station'; on_dock() the Dock control pressed; on_keys() after it, to give the keys to the device in view.
+// ids are the page's element ids; on_tab(name) takes 'companion' or 'station'; on_dock() the Dock control pressed;
+// on_keys() after it, to give the keys to the device in view.
 export function bar_open(on_tab, on_dock, on_keys) {
   for (
     const id of [
