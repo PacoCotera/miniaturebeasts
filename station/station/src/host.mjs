@@ -12,7 +12,7 @@ import { podsProps } from "./views/pods-props.mjs";
 import { req as reqOf } from "./views/requests.mjs";
 import { cuesOf, originWord, answerOf, setMetrics as setCarryMetrics } from "./carry.mjs";
 import { capLine } from "./views/words.mjs";
-import { goalWords, companionWords } from "./views/goal-words.mjs";
+import { goalWords, companionWords, expOutWords } from "./views/goal-words.mjs";
 import { homeBuild, mibiPictureOf, mibiReq, setLibrary, setLibrarySpecies } from "./views/home-props.mjs";
 import { libraryOf, specimenSpecies, STARTER } from "./views/specimen-props.mjs";
 setLibrary(libraryOf);   // Home's Library module: the specimen of the species with something found (build spec 4.2)
@@ -341,6 +341,8 @@ export function screenProps(plate) {
 }
 // The goal now (first-ten-front A3): goalKey's aim and step in words, for the header's middle slot on every room and for the dock state the Companion reads. null when the ladder is empty.
 export function goalNow() {
+  const out = expOutWords(G.sv, docked(), SPECS.frame);
+  if (out) return { aim: "expOut", step: "expOut", text: out.text, icons: "", companion: null };
   const g = S.goalKey(G.st, G.sv, G.settings), w = g && goalWords(g, docked(), SPECS.frame);
   return w ? { aim: g.key, step: g.step.key, text: w.text, icons: w.icons || "", companion: companionWords(g, SPECS.frame) } : null;   // companion: the Companion's own line, or null for a Station step (the Station decides, so the two devices never disagree)
 }
