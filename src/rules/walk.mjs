@@ -30,6 +30,11 @@ import { GROUND_CAVE } from '../data/hold.mjs';
 
 const front = front_new();
 
+// Can he stand on tile (x, y) of the place? Ground that does not block and no bush on it: what a step onto the tile asks first.
+export function walk_stands(lv, x, y) {
+  return level_walks(lv, y * lv.grid.width + x) === 1 && level_feat_at(lv, x, y) < 0;
+}
+
 // Why a step from (x, y) toward dir does not happen, or WHY_OPEN. A pure read of the level.
 // No range line is read here: a step past the Probe's reach is answered by the map rules (rules/map.mjs, rules/expedition.mjs).
 export function walk_check(lv, x, y, dir) {
@@ -39,9 +44,7 @@ export function walk_check(lv, x, y, dir) {
   const rim = (grid.rim[y * grid.width + x] >> dir) & 1;
   if (!grid_holds(grid, tx, ty)) return rim ? WHY_RIM : WHY_EDGE;
   if (rim) return WHY_RIM;
-  if (!level_walks(lv, ty * grid.width + tx)) return WHY_BLOCKED;
-  if (level_feat_at(lv, tx, ty) >= 0) return WHY_BLOCKED;
-  return WHY_OPEN;
+  return walk_stands(lv, tx, ty) ? WHY_OPEN : WHY_BLOCKED;
 }
 
 // The words for a tile that blocks by its kind alone (water, a wade, scree, a bank), or -1 for a kind that says more.

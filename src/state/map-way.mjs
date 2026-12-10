@@ -1,13 +1,15 @@
 // The way to a place over the land he has seen, for the map's target (docs/map.md): a read-only query like state/map-known.mjs,
 // which it asks what a place is. The places are those of the realm's grid, crossed one side at a time, and only where the reach view's
 // own step would cross: a place within the Probe's reach, held by the game, over a side that opens (state/edge.mjs); where no such way
-// is known the answer is none. Nothing is spent and nothing is written but the caller's own list. Whole numbers only.
+// is known the answer is none. A way the map draws has also its line on foot over the same places (state/map-way-line.mjs), or it is none.
+// Nothing is spent and nothing is written but the caller's own lists. Whole numbers only.
 import { MAP_CELLS, PHASE_MAP } from '../data/expedition.mjs';
 import { DIR_COUNT } from '../data/walk.mjs';
 import { known_place_seen } from './map-known.mjs';
 import { edge_side_open } from './edge.mjs';
 import { realm_cheb, realm_neighbour } from './realm.mjs';
 import { target_place } from './map-target.mjs';
+import { walk_line, way_line_new } from './map-way-line.mjs';
 
 const back = new Int16Array(MAP_CELLS);    // the place each place was first reached from; -1 where it was not reached
 const queue = new Int16Array(MAP_CELLS);
@@ -70,14 +72,24 @@ function reached_crossings(game, from, to, walked) {
   return crossings;
 }
 
-// Fills `way` (an Int16Array of MAP_CELLS) with the places of that way from `from` to `to`, both included, and returns how many places
-// that is, or 0 where no way is known.
-export function map_way_places(game, from, to, way) {
+// Fills `way` (an Int16Array of MAP_CELLS) with the places of that way from `from` to `to`, both included, and `line` with its tiles on
+// foot, and returns how many places that is. A drawn way is a promise: where no way is known, or its places have none he can walk, the
+// answer is 0 and there is no line.
+export function map_way_places(game, from, to, way, line) {
   const crossings = map_way_crossings(game, from, to);
   if (crossings < 0) return 0;
   let at = crossings + 1;
   for (let cell = to; at > 0; cell = back[cell]) way[--at] = cell;
-  return crossings + 1;
+  line.count = 0;
+  return crossings === 0 || walk_line(game, way, crossings + 1, line) > 0 ? crossings + 1 : 0;
+}
+
+const scratch_way = new Int16Array(MAP_CELLS);
+const scratch_line = way_line_new();
+
+// Whether the map would draw a way from the place `from` to the place `to`: one is known, and he can walk it. The card says it so.
+export function map_way_drawn(game, from, to) {
+  return map_way_places(game, from, to, scratch_way, scratch_line) > 0 ? 1 : 0;
 }
 
 // The place after `from` on the way to `to`, or -1 where `to` is `from` or no way is known: where the first crossing of the way leads.

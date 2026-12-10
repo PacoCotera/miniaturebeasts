@@ -6,6 +6,7 @@
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_BACK } from '../data/codes.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { map_way_places } from '../state/map-way.mjs';
+import { way_line_new } from '../state/map-way-line.mjs';
 import { target_place } from '../state/map-target.mjs';
 import { finder_next } from '../state/map-finder.mjs';
 import { MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAPCARD_LINES, LAYER_MIBIS, MARK_SHAPES } from '../data/map.mjs';
@@ -24,7 +25,9 @@ import { map_layers, map_layers_forms } from './map-layers.mjs';
 // pick: the shape chosen while the row of shapes is up (his own marks), -1 when it is not; note: the card's line that says the oldest mark
 // went, empty for none (it is no part of the game and not saved)
 const st = { open: 0, size: MAP_SIZE_REACH, cursor: -1, who: -1, pick: -1, note: '' };
-const ask = { size: MAP_SIZE_REACH, cursor: -1, bump: 0, layers: 0, way: new Int16Array(MAP_CELLS), way_n: 0, pick: -1 };
+const ask = {
+  size: MAP_SIZE_REACH, cursor: -1, bump: 0, layers: 0, way: new Int16Array(MAP_CELLS), way_n: 0, line: way_line_new(), pick: -1,
+};
 const card = [];   // the lines of the card under the cursor
 const PAD = [];   // the places across and down one press of the pad moves the cursor, by action
 PAD[ACT_UP] = [0, -1];
@@ -55,7 +58,7 @@ export function map_ask(game, bump) {
   ask.bump = bump;
   ask.pick = st.open === 1 ? st.pick : -1;
   const target = target_place(game);
-  ask.way_n = target >= 0 && game.phase !== PHASE_START ? map_way_places(game, game.cell, target, ask.way) : 0;
+  ask.way_n = target >= 0 && game.phase !== PHASE_START ? map_way_places(game, game.cell, target, ask.way, ask.line) : 0;
   return ask;
 }
 

@@ -195,22 +195,6 @@ function bearing_of(across, down) {
   return down > 0 ? WAY_BEARING_S : WAY_BEARING_N;
 }
 
-// One stretch of the way, from the middle of the place of realm cell `from` to the middle of the next place's: dots, and an arrow in the
-// middle when the stretch is long enough to hold one (the reach sizes; the whole land's stretch is a place's width, 24 px).
-function stretch_draw(view, art, from, to) {
-  const x = place_x(from) + ((MAPFILE_TILES_W * win.scale) >> 1);
-  const y = place_y(from) + ((MAPFILE_TILES_H * win.scale) >> 1);
-  const across = place_x(to) - place_x(from);
-  const down = place_y(to) - place_y(from);
-  const length = Math.abs(across) + Math.abs(down);
-  const arrowed = length >= 2 * art.widths[MAPPIECE_WAY_ARROW_20];
-  for (let at = 0; at < length; at += MAPWAY_PITCH) {
-    if (arrowed && Math.abs(at - (length >> 1)) < MAPWAY_ARROW_CLEAR) continue;
-    piece_centred(view, art, MAPPIECE_DOT_WAY_20, x + Math.sign(across) * at, y + Math.sign(down) * at);
-  }
-  if (arrowed) piece_centred(view, art, MAPPIECE_WAY_ARROW_20 + bearing_of(across, down), x + (across >> 1), y + (down >> 1));
-}
-
 // The four corner pieces on the corners of the place of realm cell `cell`.
 function corners_draw(view, art, cell) {
   const left = place_x(cell);
@@ -223,12 +207,53 @@ function corners_draw(view, art, cell) {
   mark_blit(view, art, MAPPIECE_CORNER_20 + 3, right, bottom);
 }
 
-// The way to the target (the places of ask.way, from his place to the target's), in the pixel desk's signed pieces: a line of dots from
-// the middle of one place to the middle of the next and the four corner marks on the target's place. The places lie side by side, so every
-// stretch runs straight across or down.
+// The pixel across of the middle of tile `k` of the way's line, in the window drawn: the tile's place, then the tile.
+function line_x(ask, k) {
+  return place_x(ask.way[ask.line.place[k]]) + ask.line.x[k] * win.scale + (win.scale >> 1);
+}
+
+// The pixel down of the middle of tile `k` of the way's line.
+function line_y(ask, k) {
+  return place_y(ask.way[ask.line.place[k]]) + ask.line.y[k] * win.scale + (win.scale >> 1);
+}
+
+// The last tile of the straight run that begins at tile `k` of the line (the tiles are side by side, so a run is one step repeated).
+function run_end(ask, k) {
+  const across = line_x(ask, k + 1) - line_x(ask, k);
+  const down = line_y(ask, k + 1) - line_y(ask, k);
+  let end = k + 1;
+  while (end + 1 < ask.line.count) {
+    if (line_x(ask, end + 1) - line_x(ask, end) !== across || line_y(ask, end + 1) - line_y(ask, end) !== down) break;
+    end++;
+  }
+  return end;
+}
+
+// The dot pieces of the line, one every MAPWAY_PITCH pixels along it (the first tile of each pitch carries one), clear of the arrows.
+function dots_draw(view, art, ask, arrows) {
+  for (let k = 0; k < ask.line.count; k++) {
+    if (k > 0 && Math.floor((k * win.scale) / MAPWAY_PITCH) === Math.floor(((k - 1) * win.scale) / MAPWAY_PITCH)) continue;
+    if (arrows.some((arrow) => Math.abs(k - arrow) * win.scale < MAPWAY_ARROW_CLEAR)) continue;
+    piece_centred(view, art, MAPPIECE_DOT_WAY_20, line_x(ask, k), line_y(ask, k));
+  }
+}
+
+// The way to the target (the line of tiles in ask.line, from his place's to the target's: state/map-way-line.mjs), in the pixel desk's
+// signed pieces: a line of dots along it, an arrow in the middle of each straight run long enough to hold one (the reach sizes), and the
+// four corner marks on the target's place.
 function way_draw(view, art, ask) {
-  for (let i = 0; i + 1 < ask.way_n; i++) stretch_draw(view, art, ask.way[i], ask.way[i + 1]);
-  if (ask.way_n > 0) corners_draw(view, art, ask.way[ask.way_n - 1]);
+  if (ask.way_n === 0) return;
+  const arrows = [];
+  for (let k = 0; k + 1 < ask.line.count; k = run_end(ask, k)) {
+    const end = run_end(ask, k);
+    if ((end - k) * win.scale < 2 * art.widths[MAPPIECE_WAY_ARROW_20]) continue;
+    const middle = (k + end) >> 1;
+    arrows.push(middle);
+    const bearing = bearing_of(line_x(ask, k + 1) - line_x(ask, k), line_y(ask, k + 1) - line_y(ask, k));
+    piece_centred(view, art, MAPPIECE_WAY_ARROW_20 + bearing, line_x(ask, middle), line_y(ask, middle));
+  }
+  dots_draw(view, art, ask, arrows);
+  corners_draw(view, art, ask.way[ask.way_n - 1]);
 }
 
 // Whether realm cell `cell` is the target's place: the signed corner marks frame it then, and the cursor's own frame would be a second one.
@@ -273,7 +298,8 @@ function start_draw(view, loaded, game) {
 // page's files (realm, walk art, tile set, map file, map art). ask, what the screen asks of the draw: size (MAP_SIZE_REACH or
 // MAP_SIZE_WHOLE, data/map.mjs); cursor: the realm cell of the menu's map's cursor, -1 for none (the reach view at a set-out has none), and
 // the whole land scrolls to keep it in view; layers: the bits of the marks' groups on (data/map.mjs MAP_SHOW); bump: the pixels the reach
-// view's jitter has moved the pawn across, 0 when it is still; way and way_n: the places of the way to the target, 0 for none;
+// view's jitter has moved the pawn across, 0 when it is still; way and way_n: the places of the way to the target, 0 for none, and line:
+// its tiles (state/map-way-line.mjs);
 // pick: the shape the row of his own marks' shapes is on, -1 when that row is not up.
 export function map_draw(view, loaded, game, ask) {
   const realm = loaded.realm;

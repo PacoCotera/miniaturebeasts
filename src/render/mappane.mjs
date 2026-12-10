@@ -13,6 +13,7 @@ import {
 import { COLOUR_CREAM } from '../data/hold.mjs';
 import { target_place } from '../state/map-target.mjs';
 import { map_way_places } from '../state/map-way.mjs';
+import { way_line_new } from '../state/map-way-line.mjs';
 import { known_tile_seen, known_place_trodden } from '../state/map-known.mjs';
 import { map_window_draw, map_whole_top } from './map.mjs';
 
@@ -33,10 +34,10 @@ const SEEN_ALL = (2 ** MAPFILE_TILES_W) - 1;   // a place he has been in: every 
 export function mappane_new() {
   return {
     pixels: new Uint8Array(MAPPANE_W * MAPPANE_H), view: new Uint8Array(VIEW_W * VIEW_H),
-    way: new Int16Array(MAP_CELLS), hide: new Uint8Array(MAP_CELLS), ink: 0,
+    way: new Int16Array(MAP_CELLS), line: way_line_new(), hide: new Uint8Array(MAP_CELLS), ink: 0,
     win: { level: 0, scale: 0, col: 0, row: 0, cols: 0, rows: 0, x: 0, y: 0 },
     ask: {
-      size: MAP_SIZE_REACH, cursor: -1, layers: MAP_SHOW[0] | LAYER_TRAIL, way: null, way_n: 0,
+      size: MAP_SIZE_REACH, cursor: -1, layers: MAP_SHOW[0] | LAYER_TRAIL, way: null, way_n: 0, line: null,
       no_weather: 1, no_reach_square: 1, own_on_top: 1, own_scale: 1, trod_colour: MAPTROD_ROOM, hide_loikas: null,
     },
   };
@@ -82,7 +83,8 @@ function way_take(pane, game, from) {
   const target = target_place(game);
   pane.hide.fill(0);
   pane.ask.way = pane.way;
-  pane.ask.way_n = target >= 0 && from >= 0 ? map_way_places(game, from, target, pane.way) : 0;
+  pane.ask.line = pane.line;
+  pane.ask.way_n = target >= 0 && from >= 0 ? map_way_places(game, from, target, pane.way, pane.line) : 0;
   for (let i = 0; i < pane.ask.way_n; i++) pane.hide[pane.way[i]] = 1;
   pane.ask.hide_loikas = pane.hide;
 }

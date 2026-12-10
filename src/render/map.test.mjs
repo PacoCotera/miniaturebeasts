@@ -16,6 +16,7 @@ import {
   MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAPCARD_ROOM, MAP_SHOW, MAPPIECE_CORNER_20, MAPPIECE_DOT_WAY_20, MAPPIECE_WAY_ARROW_20, WAY_BEARING_E,
 } from '../data/map.mjs';
 import { MAPFILE_CELLS, MAPFILE_SCALE } from '../data/mapfile.mjs';
+import { way_line_new } from '../state/map-way-line.mjs';
 
 
 const MARK = 99, PAWN = 50;      // a pixel of the flag's mark, of the pawn
@@ -237,6 +238,22 @@ test('the menu\'s map draws its cursor as an orange frame round the cursor\'s pl
   assert.equal(whole[(wy + 27) * VIEW_W + wx + 10], ORANGE, 'the bottom edge at the whole land');
 });
 
+
+// The line of a way from the place `FLAG` to the one beside it (east), along the row through their middles: from the middle of the first
+// place to the middle of the second, a tile at a time (state/map-way-line.mjs makes it for the game).
+function tile_add(line, place, x) {
+  line.place[line.count] = place;
+  line.x[line.count] = x;
+  line.y[line.count++] = 14;
+}
+
+function line_east() {
+  const line = way_line_new();
+  for (let x = 12; x < 24; x++) tile_add(line, 0, x);
+  for (let x = 0; x <= 12; x++) tile_add(line, 1, x);
+  return line;
+}
+
 test('the way is the dot piece every 12 pixels with an arrow mid-stretch, and the four corner pieces stand on the target', () => {
   const DOT = 60, ARROW = 61, CORNER = 70;      // a pixel of the dot, of the east arrow, of the top left corner (+1, +2, +3 the others)
   const pixels = loaded.mapart.pixels.slice();
@@ -247,9 +264,9 @@ test('the way is the dot piece every 12 pixels with an arrow mid-stretch, and th
   const g = game_at(2, FLAG - 1);
   const view = new Uint8Array(VIEW_W * VIEW_H);
   const way = Int16Array.of(FLAG, FLAG + 1);
-  map_draw(view, art, g, { size: MAP_SIZE_REACH, cursor: -1, bump: 0, layers: MAP_SHOW[0], way, way_n: 2 });
-  const x = REACH_X + 2 * 72 + 36;             // the middle of the flag's place, across
-  const y = REACH_Y + 2 * 84 + 42;             // and down
+  map_draw(view, art, g, { size: MAP_SIZE_REACH, cursor: -1, bump: 0, layers: MAP_SHOW[0], way, way_n: 2, line: line_east() });
+  const x = REACH_X + 2 * 72 + 37;             // the middle of the flag's place's middle tile, across
+  const y = REACH_Y + 2 * 84 + 43;             // and down
   for (const at of [0, 12, 60]) assert.equal(view[y * VIEW_W + x + at], DOT, 'a dot at ' + at);
   assert.equal(view[y * VIEW_W + x + 36], ARROW, 'the arrow of a stretch running east stands in its middle');
   assert.notEqual(view[y * VIEW_W + x + 22], DOT, 'the line is bare either side of the arrow');
@@ -272,7 +289,7 @@ test('the cursor on the target has no frame of its own, and the way is drawn abo
   const way = Int16Array.of(FLAG, FLAG + 1);
   const drawn = (cursor) => {
     const view = new Uint8Array(VIEW_W * VIEW_H);
-    map_draw(view, art, g, { size: MAP_SIZE_REACH, cursor, bump: 0, layers: MAP_SHOW[0], way, way_n: 2 });
+    map_draw(view, art, g, { size: MAP_SIZE_REACH, cursor, bump: 0, layers: MAP_SHOW[0], way, way_n: 2, line: line_east() });
     return view;
   };
   const top = REACH_Y - (MAPCARD_ROOM >> 1) + 2 * 84;   // the window stands above the card's room
@@ -294,7 +311,8 @@ test('a stretch too short to hold an arrow has dots only (the whole land)', () =
   const art = { ...loaded, mapart: { ...loaded.mapart, pixels } };
   const g = game_at(2, FLAG - 1);
   const view = new Uint8Array(VIEW_W * VIEW_H);
-  map_draw(view, art, g, { size: MAP_SIZE_WHOLE, cursor: -1, bump: 0, layers: MAP_SHOW[0], way: Int16Array.of(FLAG, FLAG + 1), way_n: 2 });
+  map_draw(view, art, g, { size: MAP_SIZE_WHOLE, cursor: -1, bump: 0, layers: MAP_SHOW[0], way: Int16Array.of(FLAG, FLAG + 1), way_n: 2,
+    line: line_east() });
   assert.equal(view.includes(ARROW), false);
 });
 
