@@ -198,9 +198,9 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   return { props, line, requests, top: {}, nav: { ...nav, cur, card: card.id != null ? +card.id : null } };
 }
 
-// The bottom line (vivarium.json bottomLine): ✓ names its act with the name; no context line; ← Home
+// The bottom line (vivarium.json bottomLine): ✓ names its act with the name; no context line; no ← word: in the room ← does nothing
 function lineOf({ st, sv, settings, Sg, cur, plates, card, pods }) {
-  const F = Sg.foot, line = { ok: null, subject: "", back: Sg.back, need: null };
+  const F = Sg.foot, line = { ok: null, subject: "", back: "", need: null };
   if (cur === "room.new") { const p = S.roomPrice(st, settings), block = S.addRoomBlock(st, settings); line.ok = Sg.newRoom.action; line.price = S.priceText(p, 0, 0); if (block) { const icons = S.shortIcons(st, p, 0, 0); line.dim = true; line.short = icons; line.need = fill(pods.strings.needMoreFrom[S.shortFrom(st, p, 0, 0)], { icons }); } return line; }
   if (/^room\./.test(cur ?? "")) return line;
   if (cur === "plate.incubator") { line.ok = F.plate.incubator; return line; }

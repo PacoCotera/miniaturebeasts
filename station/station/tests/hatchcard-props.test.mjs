@@ -34,8 +34,8 @@ function world() {
   const o = S.openBud(st, null, settings, T0 + 60 * 60000); assert.ok(o.ok); return { st, young: o.mibi, a, b };
 }
 function host(st, young) {
-  const h = { st, sv: { v: 8, carried: [], carryReqs: [] }, settings, ui: { hab: { id: young.id, f: "resident", namer: null, placer: null, hatchcard: null, prev: null }, screen: "habitat", meet: young.id }, specs: { hatchcard: spec, placer: J("placer.json"), namer: J("namer.json") }, said: [], saved: 0, now: () => T0 };
-  Object.assign(h, { say: (t) => h.said.push(t), goto: (screen) => { h.went = screen; }, save: () => { h.saved++; }, motion: () => false, at: () => {}, play: () => {} });
+  const h = { st, sv: { v: 8, carried: [], carryReqs: [] }, settings, ui: { hab: { id: young.id, f: "resident", namer: null, placer: null, hatchcard: null, prev: null }, viv: {}, pods: {}, screen: "habitat", meet: young.id }, specs: { hatchcard: spec, placer: J("placer.json"), namer: J("namer.json") }, said: [], saved: 0, now: () => T0 };
+  Object.assign(h, { say: (t) => h.said.push(t), goto: (screen) => { h.went = screen; h.ui.screen = screen; }, showRoom: (room) => { h.shown = room; }, save: () => { h.saved++; }, motion: () => false, at: () => {}, play: () => {} });
   return h;
 }
 const view = (st, young) => hatchcardBuild({ st, settings, mibi: young }, spec);
@@ -113,7 +113,7 @@ test("a found pod's young with one known parent says 'of A' and has no band; one
 test("a young hatches unnamed; ✓ Name her opens the namer; ← leaves her in her capsule and ✓ on her opens the card again; her name ends it", () => {
   const { st, young } = world(), h = host(st, young); assert.equal(S.unnamedYoung(st, young), true);
   openForYoung(h, young); assert.deepEqual(h.ui.hab.hatchcard, { id: young.id }); assert.equal(h.ui.meet, null, "the card is the meet");
-  INTENTS.hatchcard.intent(h, "card.name", "back"); assert.equal(h.ui.hab.hatchcard, null); assert.equal(S.inCapsule(st, young), true); assert.equal(S.unnamedYoung(st, young), true); assert.equal(h.ui.hab.f, "resident"); assert.equal(h.saved, 0);
+  INTENTS.hatchcard.intent(h, "card.name", "back"); assert.equal(h.ui.hab.hatchcard, null); assert.equal(S.inCapsule(st, young), true); assert.equal(S.unnamedYoung(st, young), true); assert.equal(h.ui.hab.f, "resident"); assert.equal(h.saved, 0); assert.equal(h.went, "pods", "← from the card: the Nursery");
   openForYoung(h, young); assert.ok(h.ui.hab.hatchcard, "the card again");
   INTENTS.hatchcard.intent(h, "card.name", "confirm"); assert.equal(h.ui.hab.hatchcard, null); assert.equal(h.ui.hab.namer?.mode, "meet"); assert.equal(h.ui.hab.namer.id, young.id);
   INTENTS.namer.intent(h, "act.done", "confirm"); assert.equal(S.unnamedYoung(st, young), false); assert.ok(h.ui.hab.placer, "named: where will she live");
