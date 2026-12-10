@@ -1,14 +1,13 @@
 // The tiles of a way on foot, for the map to draw over the way's places (state/map-way.mjs): a read-only query. A drawn way is a promise,
-// so the line is made of steps he can take: inside a place the walk's own test (rules/walk.mjs walk_check), from one place to the next the
+// so the line is made of steps he can take: inside a place the walk's own test (state/edge.mjs walk_check), from one place to the next the
 // side's own landing (state/edge.mjs edge_landing), over the places of the way only. Where he has no such steps there is no way drawn:
 // the places and the line are none. Nothing is written but the caller's own records.
 import { DIR_COUNT, DIR_DX, DIR_DY, WHY_OPEN } from '../data/walk.mjs';
 import { MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
-import { grid_holds } from '../state/grid.mjs';
-import { edge_landing } from '../state/edge.mjs';
-import { realm_neighbour } from '../state/realm.mjs';
-import { walk_check, walk_stands } from './walk.mjs';
-import { map_way_places } from '../state/map-way.mjs';
+import { grid_holds } from './grid.mjs';
+import { realm_neighbour } from './realm.mjs';
+import { walk_check, walk_stands, edge_landing } from './edge.mjs';
+import { map_way_places } from './map-way.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 
 const STRIDE = MAPFILE_TILES_W * MAPFILE_TILES_H;

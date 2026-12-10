@@ -17,7 +17,7 @@ import { SP_N } from '../data/species.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
 import { COST_MAP_STEP } from '../data/day.mjs';
 import { map_way_crossings, map_go_there_crossings } from '../state/map-way.mjs';
-import { way_drawn } from '../rules/way-line.mjs';
+import { way_drawn } from '../state/way-line.mjs';
 import { realm_neighbour } from '../state/realm.mjs';
 import { WORD_LAND_NAME, WORD_WAY } from '../data/words.mjs';
 import { MAPCARD_LINES, SIGN_BEAT, SIGN_BOLT, SIGN_TRACKS } from '../data/map.mjs';

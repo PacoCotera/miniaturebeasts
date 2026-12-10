@@ -16,7 +16,7 @@ import {
   MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAPCARD_ROOM, MAP_SHOW, MAPPIECE_CORNER_20, MAPPIECE_DOT_WAY_20, MAPPIECE_WAY_ARROW_20, WAY_BEARING_E,
 } from '../data/map.mjs';
 import { MAPFILE_CELLS, MAPFILE_SCALE } from '../data/mapfile.mjs';
-import { way_line_new } from '../rules/way-line.mjs';
+import { way_line_new } from '../state/way-line.mjs';
 
 
 const MARK = 99, PAWN = 50;      // a pixel of the flag's mark, of the pawn
@@ -240,7 +240,7 @@ test('the menu\'s map draws its cursor as an orange frame round the cursor\'s pl
 
 
 // The line of a way from the place `FLAG` to the one beside it (east), along the row through their middles: from the middle of the first
-// place to the middle of the second, a tile at a time (rules/way-line.mjs makes it for the game).
+// place to the middle of the second, a tile at a time (state/way-line.mjs makes it for the game).
 function tile_add(line, place, x) {
   line.place[line.count] = place;
   line.x[line.count] = x;

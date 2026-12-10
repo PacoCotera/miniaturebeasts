@@ -1,7 +1,7 @@
 // The menu's Map and its cursor: it opens on his place; the pad moves it one place and stops at the edge of the land and, at the reach, at the
 // edge of the square the Probe reaches; Call keeps it where the new size shows its place, else puts it back on his place; the whole land's
 // window scrolls to keep it in view. Run: node --test src/ui/map.test.mjs
-import { way_line_new } from '../rules/way-line.mjs';
+import { way_line_new } from '../state/way-line.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_BACK } from '../data/codes.mjs';

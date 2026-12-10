@@ -19,8 +19,8 @@ import {
 import { COST_STEP, PART_MORNING, PART_NIGHT } from '../data/day.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { day_part } from '../state/night.mjs';
-import { grid_holds } from '../state/grid.mjs';
-import { level_feat_at, level_walks, level_kind } from '../state/level.mjs';
+import { level_kind } from '../state/level.mjs';
+import { walk_check } from '../state/edge.mjs';
 import { day_spend } from './day.mjs';
 import { stand_loika_out, stand_out_kind } from './stand.mjs';
 import { SP_LOIKA } from '../data/species.mjs';
@@ -29,23 +29,6 @@ import { front_new, front_at, front_stops, FRONT_SLAB, FRONT_POD, FRONT_FRUIT, F
 import { GROUND_CAVE } from '../data/hold.mjs';
 
 const front = front_new();
-
-// Can he stand on tile (x, y) of the place? Ground that does not block and no bush on it: what a step onto the tile asks first.
-export function walk_stands(lv, x, y) {
-  return level_walks(lv, y * lv.grid.width + x) === 1 && level_feat_at(lv, x, y) < 0;
-}
-
-// Why a step from (x, y) toward dir does not happen, or WHY_OPEN. A pure read of the level.
-// No range line is read here: a step past the Probe's reach is answered by the map rules (rules/map.mjs, rules/expedition.mjs).
-export function walk_check(lv, x, y, dir) {
-  const grid = lv.grid;
-  const tx = x + DIR_DX[dir];
-  const ty = y + DIR_DY[dir];
-  const rim = (grid.rim[y * grid.width + x] >> dir) & 1;
-  if (!grid_holds(grid, tx, ty)) return rim ? WHY_RIM : WHY_EDGE;
-  if (rim) return WHY_RIM;
-  return walk_stands(lv, tx, ty) ? WHY_OPEN : WHY_BLOCKED;
-}
 
 // The words for a tile that blocks by its kind alone (water, a wade, scree, a bank), or -1 for a kind that says more.
 function kind_block_message(kind) {

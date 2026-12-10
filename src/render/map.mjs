@@ -238,7 +238,7 @@ function dots_draw(view, art, ask, arrows) {
   }
 }
 
-// The way to the target (the line of tiles in ask.line, from his place's to the target's: rules/way-line.mjs), in the pixel desk's
+// The way to the target (the line of tiles in ask.line, from his place's to the target's: state/way-line.mjs), in the pixel desk's
 // signed pieces: a line of dots along it, an arrow in the middle of each straight run long enough to hold one (the reach sizes), and the
 // four corner marks on the target's place.
 function way_draw(view, art, ask) {
@@ -299,7 +299,7 @@ function start_draw(view, loaded, game) {
 // MAP_SIZE_WHOLE, data/map.mjs); cursor: the realm cell of the menu's map's cursor, -1 for none (the reach view at a set-out has none), and
 // the whole land scrolls to keep it in view; layers: the bits of the marks' groups on (data/map.mjs MAP_SHOW); bump: the pixels the reach
 // view's jitter has moved the pawn across, 0 when it is still; way and way_n: the places of the way to the target, 0 for none, and line:
-// its tiles (rules/way-line.mjs);
+// its tiles (state/way-line.mjs);
 // pick: the shape the row of his own marks' shapes is on, -1 when that row is not up.
 export function map_draw(view, loaded, game, ask) {
   const realm = loaded.realm;

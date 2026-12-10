@@ -1,13 +1,13 @@
-// Unit tests of rules/way-line.mjs: the way the map draws is made of steps he can take on foot, or it is none. A place whose middle is rock
+// Unit tests of state/way-line.mjs: the way the map draws is made of steps he can take on foot, or it is none. A place whose middle is rock
 // ends the line on the ground beside it, and places he cannot cross on foot give no way, no places and no line.
-// Run: node --test src/rules/way-line.test.mjs
+// Run: node --test src/state/way-line.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { way_drawn_places, way_drawn, way_line_new } from './way-line.mjs';
-import { walk_check } from './walk.mjs';
-import { world_hold } from '../state/map-world-fixture.test.mjs';
-import { map_way_crossings } from '../state/map-way.mjs';
-import { game_new, game_set_entered } from '../state/game.mjs';
+import { walk_check } from './edge.mjs';
+import { world_hold } from './map-world-fixture.test.mjs';
+import { map_way_crossings } from './map-way.mjs';
+import { game_new, game_set_entered } from './game.mjs';
 import { MAP_W, MAP_CELLS } from '../data/expedition.mjs';
 import { WHY_OPEN, DIR_DX, DIR_DY } from '../data/walk.mjs';
 

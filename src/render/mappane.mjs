@@ -12,7 +12,7 @@ import {
 } from '../data/map.mjs';
 import { COLOUR_CREAM } from '../data/hold.mjs';
 import { target_place } from '../state/map-target.mjs';
-import { way_drawn_places, way_line_new } from '../rules/way-line.mjs';
+import { way_drawn_places, way_line_new } from '../state/way-line.mjs';
 import { known_tile_seen, known_place_trodden } from '../state/map-known.mjs';
 import { map_window_draw, map_whole_top } from './map.mjs';
 

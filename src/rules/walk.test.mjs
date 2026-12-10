@@ -1,7 +1,8 @@
 // Unit tests of the walking rule on a small made-up level: state in, changes and events out. Run: node --test src/rules/walk.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { walk_check, walk_press, walk_arrive } from './walk.mjs';
+import { walk_press, walk_arrive } from './walk.mjs';
+import { walk_check } from '../state/edge.mjs';
 import { game_new, game_set_pos, game_here, game_set_facing } from '../state/game.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';

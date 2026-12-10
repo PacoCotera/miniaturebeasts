@@ -5,7 +5,7 @@
 // Call steps the layers, which main.mjs's hold does on every screen that draws the map (ui/map-layers.mjs).
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_BACK } from '../data/codes.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
-import { way_drawn_places, way_line_new } from '../rules/way-line.mjs';
+import { way_drawn_places, way_line_new } from '../state/way-line.mjs';
 import { target_place } from '../state/map-target.mjs';
 import { finder_next } from '../state/map-finder.mjs';
 import { MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAPCARD_LINES, LAYER_MIBIS, MARK_SHAPES } from '../data/map.mjs';
