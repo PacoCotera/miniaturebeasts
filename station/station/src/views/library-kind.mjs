@@ -15,6 +15,7 @@ import { whichPods } from "./holds-props.mjs";
 import { fill } from "./words.mjs";
 import { req as collector, slot as slotOf } from "./requests.mjs";
 import { measureOf, ladder, fitter, familyOf } from "./library-props.mjs";
+import { goalPins } from "./goal-pins-view.mjs";
 import { openView, traitLine } from "./library-kind-open.mjs";
 import { pageWriter, viewProps } from "./library-page.mjs";
 
@@ -85,9 +86,9 @@ function rowPicture(model, place) {
   return row;
 }
 
-// The right column: the kind as the game draws it, its name and counts, its people (the faces), what was seen out there that none of yours shows, the place kept for the pins.
+// The right column: the kind as the game draws it, its name and counts, its people (the faces), what was seen out there that none of yours shows, the place for his aim.
 function sideColumn(kind, writer) {
-  const { spec, board, fr, guide, mine, ctx } = kind, Sg = spec.l2.strings, P = spec.l2.board.side, out = { faces: [], strip: [], people: [], pins: null };
+  const { spec, board, fr, guide, mine, ctx } = kind, Sg = spec.l2.strings, P = spec.l2.board.side, out = { faces: [], strip: [], people: [], pins: null, goal: null };
   writer.text(fr.species.name, P.name.x, P.name.base, P.name.role);
   const found = guide.foundCurrent, shelf = board.pods === 1 ? `1 ${Sg.pod}` : `${board.pods} ${Sg.pods}`;
   const counts = [mine.length ? fill(Sg.yours.some, { n: mine.length }) : Sg.yours.none, fill(Sg.looks, { n: found, m: found + guide.unseen }), board.pods ? fill(Sg.onShelf, { n: shelf }) : ""];
@@ -101,7 +102,7 @@ function sideColumn(kind, writer) {
     top += P.strip.top + group.items.length * P.strip.pitch + P.strip.after;
   }
   const Pn = P.pins; out.pins = [Pn.x, Math.max(top, Pn.minTop), Pn.w, Pn.h];
-  writer.text(Sg.pins, Pn.x + Pn.label.dx, out.pins[1] + Pn.label.dy, Pn.label.role);
+  out.goal = goalPins(kind, writer, out.pins);
   return out;
 }
 function peopleOf(kind, writer, family, out) {
@@ -151,7 +152,7 @@ function boardView(kind) {
   const rows = boardRows(kind, writer), side = sideColumn(kind, writer), legend = legendOf(kind, writer);
   for (const [id, row] of rows.boxes) writer.box(`row.${id}`, "row", row.rect);
   const cur = focusOf(kind, rows, writer), ringBox = writer.targets.find((t) => t.id === cur)?.rect ?? null;
-  const picture = { species: sid, size: spec.l2.page.rect.slice(2), body: spec.l2.board.side.body, alone: side.strip, groups: rows.groups, kin: side.faces, pins: side.pins, legend, ring: ringBox };
+  const picture = { species: sid, size: spec.l2.page.rect.slice(2), body: spec.l2.board.side.body, alone: side.goal ? [...side.strip, side.goal.alone] : side.strip, marks: side.goal?.marks ?? [], groups: rows.groups, kin: side.faces, pins: side.pins, legend, ring: ringBox };
   const id = req({ kind: "pageboard", page: true, id: `pageboard:${sid}:${keyToken(JSON.stringify(picture))}`, ...picture });
   return { props: viewProps(spec, { id, writer, cur, state: "board" }, slot), line: boardLine(kind, rows, side, cur), top: { readout: { text: fr.species.name, mark: slot(spec.l1.cell.mark.slice.replace("{SNN}", sid), spec.l1.cell.mark.rect.slice(2)) } }, requests, later: [] };
 }

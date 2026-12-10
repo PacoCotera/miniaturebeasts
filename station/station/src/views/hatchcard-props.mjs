@@ -11,6 +11,7 @@ import { relitJuvenile } from "./hatch-props.mjs";
 import { roundFaceReq } from "./library-props.mjs";
 import { landing } from "../hatch-landing.mjs";
 import { coatColours } from "../coat-colours.mjs";
+import { goalHatch } from "../goal-hatch.mjs";
 
 const F4 = (value) => Math.round(value * 10000);
 const join = (names) => names.join(" and ");
@@ -45,6 +46,24 @@ export function trackColours(species, row) {
   return pair.every(Boolean) ? pair.map((colours) => colours[0]) : null;
 }
 
+// The goal's line on the card (pictures 5 and 5b): her mark and words when she wears it, else the miss (and that she carries
+// it); nothing with no goal. lookWords: strings.goal.look of pods.json ("the {look}"), the one place the look's article lives.
+export function goalLine(words, hatch, lookWords, kind) {
+  if (!hatch) return { text: "", mark: "" };
+  const look = fill(lookWords, { look: hatch.look }), G = words.goal;
+  if (hatch.worn) return { text: fill(hatch.first ? G.wearsFirst : G.wears, { look, kind }), mark: GOAL_MARK };
+  return { text: fill(hatch.carries ? G.missCarries : G.miss, { look }), mark: "" };
+}
+const GOAL_MARK = "goal-mark-30";
+// The goal region of the card's props: the line, and the mark's picture asked for when she wears the look.
+function goalOn(model, spec, kind, request) {
+  const goal = goalLine(spec.strings, goalHatch(model.st, model.mibi), model.goalLook, kind);
+  if (!goal.mark) return goal;
+  const size = spec.regions.goal.markRect.slice(2);
+  request({ kind: "slot", id: goal.mark, master: goal.mark, size, until: "the breeding goal's signed mark" });
+  return goal;
+}
+
 export function hatchcardBuild(model, spec) {
   const { st, settings, mibi } = model, words = spec.strings, LAY = spec.regions, requests = [], request = requestsOf(requests);
   const card = landing(st, mibi), size = LAY.capsule.rect.slice(2);
@@ -70,7 +89,7 @@ export function hatchcardBuild(model, spec) {
       juvenile: relitJuvenile(request, st, mibi, settings,
       { height: LAY.capsule.juvenileHeight, foot: LAY.capsule.foot, light: "day", interior }) },
     head: words.head, sub: ofWords(words, card.kind, card.parents), landHead: words.landHead, rows,
-    markings: markingsWords(words, card.markings, card.parents.length > 0), foot: words.foot,
+    markings: markingsWords(words, card.markings, card.parents.length > 0), foot: words.foot, goal: goalOn(model, spec, card.kind, request),
   };
   const overlay = { id: "hatchcard", state: "card", regions, focus: { cur: "card.name", targets: [{ id: "card.name", enabled: true }] } };
   return { overlay, line: { ok: words.name, subject: fill(words.subject, { kind: card.kind }), back: words.stays, need: null }, requests };

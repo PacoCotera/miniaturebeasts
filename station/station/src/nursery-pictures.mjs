@@ -2,7 +2,7 @@
 // words come over them from the props (page.scale.texts). The art is the game's own, only placed: the capsule's 145 x 224 layers (interior, glass, shell, the lit bar clipped to the progress, the door), the sealed pod, the
 // cabinet strip's wooden board, the capsule room's backdrop, the faces of the parents. The marks (rings, pills, the plank of a row, the keys) are interface drawn by code. Pure: the same request gives the same bytes.
 //   nursery: { size, caps: [{ x, y, w, h, layers, state, progress, bar: [x0, x1], pod: { id, w, cx, foot } | null, ring, badge: [x, y, w, h, tone] }], head: { pill: [x, y, w, h, radius] }, rows: [{ x, y, w, h, radius, ring, isNew, tag: [x, y, w, h],
-//             wood: [x, y, w], pods: [{ id, x, w, foot }], faces: [{ id, x, y, d }] }], keys: { blue: [x, y, w, h] | null, pad: [x, y, w, h] | null, ok: [x, y, w, h] | null }, back: ids }
+//             goal ({ id, x, y }: the breeding goal's mark, or null), wood: [x, y, w], pods: [{ id, x, w, foot }], faces: [{ id, x, y, d }] }], keys: { blue: [x, y, w, h] | null, pad: [x, y, w, h] | null, ok: [x, y, w, h] | null }, back: ids }
 //   podpage: { size, back, shelfTop, pod: { id, w, cx, foot }, alike: [x, y, w, h, radius] | null, pill: [x, y, w, h, radius], faces: [{ id, x, y, d }], bars, cards (a pair pod's, as pairing's), ring: [x, y, w, h, radius] | null, ok: [x, y, w, h], letgo: [x, y, w, h, radius, ring] | null }
 import { cropOf, signedMark, seenStretch, Pane, pixels as masterPixels, paintPage, rrectSd, sprite, discClip, PAGE_ORANGE, PAGE_INK, PAGE_GOLD, PAGE_CREAM } from "./reading-pictures.mjs";
 import { assetEntry, asset as assetOf } from "../../ui/assets.mjs";
@@ -73,6 +73,7 @@ export function nurseryPicture(r) {
     if (w.wood) plank(out, w.wood[0], w.wood[1], w.wood[2]);
     for (const p of w.pods) { const px = pixels(p.id); if (px) sprite(out, px, 144, 176, p.x, Math.round(p.foot - (p.w * 176) / 144), p.w); }
     for (const f of w.faces ?? []) face(out, f);
+    if (w.goal) signedMark(out, w.goal);
     if (w.tag) { const [x, y, tw, th] = w.tag; paintPage(out, x - 1, y - 1, x + tw + 1, y + th + 1, (px, py) => [PAGE_GOLD, clamp01(0.5 - rrectSd(px, py, x, y, tw, th, th / 2))]); }
   }
   if (r.arrival) arrivalPicture(out, r.arrival);

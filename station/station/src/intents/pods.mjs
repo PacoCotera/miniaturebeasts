@@ -5,6 +5,7 @@ import * as S from "../state.mjs";
 import { frameOf } from "../genome.mjs";
 import { pagePod, sealedShut } from "../page.mjs";
 import * as N from "../nursery.mjs";
+import { shelfRowsBy } from "../goal-rows.mjs";
 import { openNursery, nurseryIntent, podIntent } from "./nursery.mjs";
 import { pairIntent } from "./pairing.mjs";
 import { openHolds, closeHolds, backToHolds, holdsIntent } from "./holds.mjs";
@@ -17,7 +18,7 @@ const pods = (h) => h.ui.pods;
 export function researchKey(h) {
   const p = pods(h), here = h.ui.screen === "pods";
   if (here && p.page != null && p.view === "room") return p.at === "board" ? closeBoard(h) : openBoard(h);
-  if (here && p.view === "pod") { const k = N.shelfRows(h.st, p.order ?? "newest", N.shownKeys(p)).findIndex((r) => r.key === p.podKey); p.view = "nursery"; p.ring = k >= 0 ? { z: "shelf", i: k } : undefined; return; }   // back to the shelf, the ring on its row
+  if (here && p.view === "pod") { const k = shelfRowsBy(h.st, p.order ?? "newest", N.shownKeys(p)).findIndex((r) => r.key === p.podKey); p.view = "nursery"; p.ring = k >= 0 ? { z: "shelf", i: k } : undefined; return; }   // back to the shelf, the ring on its row
   if (here && p.view === "holds") return closeHolds(h);   // what the pods hold: the blue key returns to the shelf, the ring where it was
   if (here && p.view === "nursery") return p.only ? backToHolds(h) : openHolds(h);   // on the shelf "Show the pods" left, the key returns to the board
   return openNursery(h, {});

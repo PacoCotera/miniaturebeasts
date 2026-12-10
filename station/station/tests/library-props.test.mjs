@@ -122,7 +122,7 @@ test("Level 2's board: every trait of the kind a row in its shape, by chapter; t
   assert.deepEqual(page.targets.filter((t) => t.group === "row").map((t) => t.id).sort(), traits.map((t) => `row.${t.id}`).sort(), "a row for every trait");
   assert.equal(pic.kind, "pageboard"); assert.equal(pic.page, true, "Level 2's page supersedes the older"); assert.deepEqual(pic.size, spec.l2.page.rect.slice(2));
   assert.equal(pic.groups.length, fr.chapters.filter((c) => !c.sealed).length, "a head for every chapter"); assert.equal(pic.pins.length, 4, "the pins' empty place, named by the face's words");
-  assert.ok(page.texts.some((t) => t.text === spec.l2.strings.pins), "the place is named Pins"); assert.equal(pic.kin.length, 3, "your mibis are small faces");
+  assert.ok(page.texts.some((t) => t.text === podsSpec.strings.goal.head), "the place is named by the goal feature"); assert.equal(pic.kin.length, 3, "your mibis are small faces");
   assert.equal(b.props.focus.cur, `row.${traits[0].id}`); assert.equal(b.line.ok, `Open ${traits[0].name}`); assert.equal(b.line.back, "Library"); assert.deepEqual(pic.ring, page.targets.find((t) => t.id === b.props.focus.cur).rect, "the ring is on the focused row");
   assert.ok(!/sheet|glint|wish|sitting/i.test(JSON.stringify(b.props)), "the sheet, its glints and the wish shelf are gone");
 });

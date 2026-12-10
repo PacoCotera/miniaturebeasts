@@ -167,7 +167,7 @@ export function showRoom(h, i) {
 function hatchcardOver(body) {
   const hatched = mibiById(UI.hab.hatchcard.id);
   if (!hatched || !S.inCapsule(G.st, hatched)) { UI.hab.hatchcard = null; return; }
-  const card = hatchcardBuild({ st: G.st, settings: G.settings, mibi: hatched }, SPECS.hatchcard);
+  const card = hatchcardBuild({ st: G.st, settings: G.settings, mibi: hatched, goalLook: SPECS.pods.strings.goal.look }, SPECS.hatchcard);
   body.props.overlay = card.overlay; body.line = card.line; body.requests = [...body.requests, ...card.requests];
 }
 export function habitatBody(light = lightNow()) {
