@@ -33,6 +33,16 @@ test("a fresh game, a pod grown, then the first dock: the same household, no sec
   assert.deepEqual(C.stationMap(globalThis.localStorage).known.map((k) => k.id), [REAL], "one Companion, one household");
 });
 
+test("the Companion already holds its own save (a world, no Station part): the household becomes its Station part", () => {
+  freshStorage(); game.load(); game.save();
+  const { st } = game.G; assert.ok(S.growPod(st, st.tray[0], S.DEFAULT_SETTINGS, 1000).ok !== false); game.save();
+  const before = JSON.stringify(st.caps);
+  globalThis.localStorage.setItem(C.saveKeyOf(REAL), JSON.stringify({ v: 10, wid: "wreal2", regions: [] }));
+  assert.equal(game.switchCompanion({ id: REAL, name: "Mine" }), true);
+  assert.equal(game.G.st.wid, "wreal2"); assert.equal(game.G.st.tray.length, 0, "no new first pod"); assert.equal(JSON.stringify(game.G.st.caps), before);
+  assert.deepEqual(game.G.sv.regions, [], "the Companion's own part is kept");
+});
+
 test("an old save under a known Companion is not touched by another one docking", () => {
   freshStorage(); game.load(); game.save();
   const sv = JSON.parse(store.get(game.saveKey())); sv.wid = "wold"; sv.st.wid = "wold"; store.set(game.saveKey(), JSON.stringify(sv));

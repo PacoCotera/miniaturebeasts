@@ -10,7 +10,8 @@ import { setFrames } from "../src/genome.mjs";
 import { withSeals } from "./fixtures/sealed.mjs";
 import * as S from "../src/state.mjs";
 import { goalWords } from "../src/views/goal-words.mjs";
-import { openNursery } from "../src/intents/nursery.mjs";
+import { G, UI, SPECS } from "../src/game.mjs";
+import { createHost, onFaceMessage } from "../src/host.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), fdir = path.resolve(here, "../../species/frames/language"), sdir = path.resolve(here, "../../ui/specs/station");
 setFrames(withSeals(readdirSync(fdir).filter((f) => f.startsWith("species-")).map((f) => JSON.parse(readFileSync(path.join(fdir, f), "utf8")))));
@@ -38,8 +39,11 @@ test("once she is placed the ladder is the goal again", () => {
   assert.notEqual(S.goalKey(st, sv, S.DEFAULT_SETTINGS).key, "youngWaits");
 });
 
-test("the Nursery opens with the ring on her capsule", () => {
-  const { st } = hatched(), h = { st, ui: { screen: "vivarium", pods: {} }, specs: { pods: J("pods.json") }, goto: (s) => { h.ui.screen = s; } };
-  openNursery(h, { from: "home", capsule: S.waitingYoung(st).i });
-  assert.deepEqual(h.ui.pods.ring, { z: "caps", i: S.waitingYoung(st).i });
+test("the empty room's plate opens the Nursery with the ring on her capsule", () => {
+  const { st } = hatched(); G.st = st; G.sv = { v: 10, wid: "w1", turn: 0, carried: [], carryReqs: [], st };
+  for (const f of readdirSync(sdir).filter((n) => n.endsWith(".json") && !n.endsWith(".props.json"))) SPECS[f.slice(0, -5)] = J(f);
+  const h = createHost({ send: () => {}, nowMs: () => 0, light: () => "day", motion: () => false }); h.save = () => {};
+  UI.screen = "vivarium"; UI.idle = false; UI.viv.view = "room"; UI.viv.f = "plate.nursery";
+  onFaceMessage(h, { t: "intent", seq: 1, screen: "vivarium", target: "plate.nursery", verb: "confirm" });
+  assert.equal(UI.screen, "pods"); assert.deepEqual(UI.pods.ring, { z: "caps", i: S.waitingYoung(st).capsule });
 });

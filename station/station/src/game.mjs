@@ -72,10 +72,12 @@ function storedNewer() {
   if (G.lockedKey === saveKey()) return true;
   try { const raw = localStorage.getItem(saveKey()); if (!raw) return false; const o = JSON.parse(raw); return !!o && typeof o.v === "number" && o.v > S.SAVE_V; } catch { return false; }
 }
-// A Station made before any Companion had a world (wid null) belongs to the world the Companion starts first: it takes the id and keeps its household and its one first pod.
+// A Station made before any Companion had a world (wid null) belongs to the world the Companion starts first:
+// it takes the id and keeps its household and its one first pod.
 function claimWorld(st, wid) { if (st && st.wid == null && wid != null) st.wid = wid; return st; }
 function adopt(sv) {
-  if (!claimWorld(sv.st, sv.wid) || sv.st.wid !== sv.wid) sv.st = S.newStation(sv.wid, sv.turn || 0);   // a new world on the Companion: a fresh Station
+  // a new world on the Companion: a fresh Station
+  if (!claimWorld(sv.st, sv.wid) || sv.st.wid !== sv.wid) sv.st = S.newStation(sv.wid, sv.turn || 0);
   const migrated = sv.st.schema !== S.ST_SCHEMA;
   sv.st = S.normalize(S.migrate(sv.st, Date.now(), sv));
   G.sv = sv; G.st = sv.st;

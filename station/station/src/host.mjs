@@ -295,7 +295,7 @@ const someoneUpClose = () => S.housed(G.st).length > 0 || !!(UI.hab.hatchcard ||
 export function screenProps(plate) {
   holdNow = null;
   if (UI.screen === "home" && !UI.idle) goScreen("home");   // Home as doors is gone (station step 4): a screen that is still Home (a fresh start, a saved one) when the Station wakes is the room
-  if (UI.screen === "habitat" && !someoneUpClose()) goScreen("vivarium");   // one mibi up close always shows one mibi: with none the whole shows its empty state
+  if (UI.screen === "habitat" && !someoneUpClose()) goScreen("vivarium");   // one mibi up close always shows one mibi: none, the empty whole
   const screen = UI.screen, light = lightNow();   // the light is read once per sync: the props and the pictures dropped after them agree on it
   if (shownLight !== light) { if (shownLight) { dropLight(shownLight); for (const id of roomPictureIds(shownRoomNow(), shownLight)) if (STEP_ID.test(id)) dropAsset(id); } shownLight = light; }   // a step's room pictures are derived: the last step's are dropped (the paintings stay)   // one light's graded residents in the manifest (fix 7): re-derived from the cached master if a light returns
   if (UI.idle) {   // Idle: the whole screen, no frame but its line (frame.json idle): the living window's people, the painting's slot and the one line
