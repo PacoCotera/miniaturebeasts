@@ -22,4 +22,4 @@ export const endIsTaken = (st, species, frame, trait, at) => minesOf(st, species
 
 // The one order a row names its new looks in: a new look of a set (a marking, an iris) before a new end of a scale; each kind in the
 // trait order it came in. Every screen that names one of a pod's new looks takes the first of this order.
-export const nameFirst = (words) => [...words.filter((w) => w.kind === "set"), ...words.filter((w) => w.kind !== "set")];
+export const nameFirst = (words) => [...words.filter((word) => word.kind === "set"), ...words.filter((word) => word.kind !== "set")];

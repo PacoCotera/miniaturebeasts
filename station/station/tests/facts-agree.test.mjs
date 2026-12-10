@@ -98,17 +98,17 @@ test("20: Shade for Tita + Kenya has no stretch in the engine: every young lands
 test("21: the Library's own Tint page gives every mibi of yours a face, spread by a pin's width, as her page does", () => {
   const st = household(), ui = (open) => ({ species: "S01", state: "open", open, cur: "open", l2: {} });
   const kind = (open) => speciesBuild({ st, sv: {}, settings, ui: ui(open), metrics }, library, frameSpec, pods);
-  const pins = kind({ chapter: coat.id, trait: "body-hue" }).requests.find((r) => r.kind === "pagescale").sc.pins;
+  const pins = kind({ chapter: coat.id, trait: "body-hue" }).requests.find((req) => req.kind === "pagescale").sc.pins;
   assert.equal(pins.length, 3, "Tita, Kenya and Simba each have a face on the Library's Tint");
-  const xs = pins.map((p) => p.x).sort((a, b) => a - b), bar = library.l2.open.scale.x1 - library.l2.open.scale.x0;
-  xs.slice(1).forEach((x, i) => assert.ok(x - xs[i] >= PIN_GAP * bar - 1, "the faces do not stand on one another"));
+  const xs = pins.map((pin) => pin.x).sort((low, high) => low - high), bar = library.l2.open.scale.x1 - library.l2.open.scale.x0;
+  xs.slice(1).forEach((at, index) => assert.ok(at - xs[index] >= PIN_GAP * bar - 1, "the faces do not stand on one another"));
 });
 
 test("22: a shelf row names one new look: a set's look before a scale's end, and the count of the others after it", () => {
-  const st = household(), a = named(st, "Tita"), b = named(st, "Kenya"); a.pairedAt = []; b.pairedAt = [];
-  assert.ok(S.pairPod(st, {}, a, b, settings, 2_000_000, () => 0.5).ok);
-  const row = N.shelfRows(st).find((r) => r.kind === "pair"), kinds = row.news.map((w) => w.kind);
-  assert.deepEqual(kinds, [...kinds].sort((p, q) => (q === "set") - (p === "set")), "every set look comes before every scale end");
+  const st = household(), tita = named(st, "Tita"), kenya = named(st, "Kenya"); tita.pairedAt = []; kenya.pairedAt = [];
+  assert.ok(S.pairPod(st, {}, tita, kenya, settings, 2_000_000, () => 0.5).ok);
+  const row = N.shelfRows(st).find((one) => one.kind === "pair"), kinds = row.news.map((look) => look.kind);
+  assert.deepEqual(kinds, [...kinds].sort((first, second) => (second === "set") - (first === "set")), "every set look comes before every scale end");
   const tag = newTag(pods.strings.nursery, pods.regions.page.nursery.shelf, row);
   assert.equal(tag.text, "new: saddle +3", "Tita + Kenya: the marking first, then the count of the other three");
 });
