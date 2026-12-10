@@ -13,6 +13,9 @@ import { measureRole, wrapLines } from "../../../ui/specs/measure.mjs";
 
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
 
+// The plate under a name is drawn for two chips; the goal's one chip takes a line less.
+const plateHeight = (copies, chips) => copies.plate.h - (2 - chips.length) * copies.pitch;
+
 // The readout lists "both aims together" FIRST, then each trait (lead 13:38, bus 8e6908): a player reading it picks the pair by its weaker trait.
 // The partners the pad walks (the mibi's own pairable ones: at home, not family), in the Cross room's order.
 export const partnersOf = (st, sv, a, settings) => S.crossPartners(st, sv, a, settings).filter((p) => !p.away && !p.family).map((p) => p.id);
@@ -55,9 +58,9 @@ export function pairView(view, m, spec, req) {
     text((mb === b && partners.length > 1 ? "◀ " : "") + S.cap(mb.name) + (mb === b && partners.length > 1 ? " ▶" : ""), fx, N.baseline, N.role, "c", N.w);
     // station step 8-6 (AD 14:28): the copies lines sit below the pill, a line apart, on a dark plate of their own (the pale backdrop gave them no contrast); "resting · n min" is the plate's first line
     // round 2 (item 4): "resting · n min" no longer rides on this plate (three lines ran into the YOUNG THEY COULD HAVE line); it is said in the middle column, under the kin word, with the mibi's name
-    const C = Z.copies, lines = f.counts.map((c, i) => `${i ? "eyes" : "marking"} ${c}`);
+    const C = Z.copies, lines = f.chips;
     if (f.rest) restLines.push(`${S.cap(mb.name)} ${f.rest}`);
-    if (lines.length) plates.push([fx, N.baseline - N.up + N.h + C.plate.dy, N.w, C.plate.h, C.plate.radius]);
+    if (lines.length) plates.push([fx, N.baseline - N.up + N.h + C.plate.dy, N.w, plateHeight(C, lines), C.plate.radius]);
     lines.forEach((tx, i) => text(tx, fx, C.baseline + i * C.pitch, C.role, "c", N.w)); };   // one line a trait, under the name
   side(a, R.a, T.ax);
   if (b) side(b, R.b, T.bx);
@@ -77,14 +80,14 @@ export function pairView(view, m, spec, req) {
     text(Sg.young, Y.head.x, Y.head.baseline, Y.head.role);
     text(Sg.land, Ld.head.x, Ld.head.baseline, Ld.head.role);
     const ends = (row) => text(Sg[row.label + "Ends"], B.endsX, row.cy + B.endsBase, B.endsRole);
-    ({ bars, cards } = landView({ Ld, Sg, text, parents: [a, b], sp, land: R.land, markings: R.markings, ends }));
+    ({ bars, cards } = landView({ Ld, Sg, text, parents: [a, b], sp, land: R.land, markings: R.markings, ends, goalWord: R.goalWord }));
   }
   // the readout on the aim: the aim (two traits), each pick's copies sit by its face; the pair's chances per trait and both; then the kin and vigour line and the pod's time
   const A = Z.aim;
-  if (R.aim.length) { text(Sg.aimHead, A.head.x, A.head.baseline, A.head.role); R.aim.forEach((w, i) => text(w, A.lines.x, A.lines.top + i * A.lines.pitch, A.lines.role)); }
+  if (R.aim.length) { text(R.heads[0], A.head.x, A.head.baseline, A.head.role); R.aim.forEach((w, i) => text(w, A.lines.x, A.lines.top + i * A.lines.pitch, A.lines.role)); }
   // the no-aim line sits 6 lp below the head: the refused state's four wrapped lines start at baseline 553, clear of it
   else text(R.noAim, A.head.x, A.head.baseline + A.noAim.dy, A.head.role);
-  if (b && R.chances.length) { text(Sg.chanceHead, A.chanceX, A.head.baseline, A.head.role); [R.both, ...R.chances].forEach((w, i) => text(w, A.chanceX, A.lines.top + i * A.lines.pitch, A.lines.role)); }
+  if (b && R.chances.length) { text(R.heads[1], A.chanceX, A.head.baseline, A.head.role); [R.both, ...R.chances].filter(Boolean).forEach((w, i) => text(w, A.chanceX, A.lines.top + i * A.lines.pitch, A.lines.role)); }
   const block = b ? S.pairBlock(st, sv, a, b, settings) : "", can = !!b && !block;
   // a refused ✓ says why on the line about what the pairing takes, never over its word or the lines beside it (the page screens have no foot line)
   const slot = R.done || !can ? "" : Sg.pairThem, takes = can ? takesLine(st, settings, Sg, R, x.refused) : "";

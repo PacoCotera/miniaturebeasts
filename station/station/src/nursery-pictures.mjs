@@ -4,7 +4,7 @@
 //   nursery: { size, caps: [{ x, y, w, h, layers, state, progress, bar: [x0, x1], pod: { id, w, cx, foot } | null, ring, badge: [x, y, w, h, tone] }], head: { pill: [x, y, w, h, radius] }, rows: [{ x, y, w, h, radius, ring, isNew, tag: [x, y, w, h],
 //             wood: [x, y, w], pods: [{ id, x, w, foot }], faces: [{ id, x, y, d }] }], keys: { blue: [x, y, w, h] | null, pad: [x, y, w, h] | null, ok: [x, y, w, h] | null }, back: ids }
 //   podpage: { size, back, shelfTop, pod: { id, w, cx, foot }, alike: [x, y, w, h, radius] | null, pill: [x, y, w, h, radius], faces: [{ id, x, y, d }], bars, cards (a pair pod's, as pairing's), ring: [x, y, w, h, radius] | null, ok: [x, y, w, h], letgo: [x, y, w, h, radius, ring] | null }
-import { cropOf, seenStretch, Pane, pixels as masterPixels, paintPage, rrectSd, sprite, discClip, PAGE_ORANGE, PAGE_INK, PAGE_GOLD, PAGE_CREAM } from "./reading-pictures.mjs";
+import { cropOf, signedMark, seenStretch, Pane, pixels as masterPixels, paintPage, rrectSd, sprite, discClip, PAGE_ORANGE, PAGE_INK, PAGE_GOLD, PAGE_CREAM } from "./reading-pictures.mjs";
 import { assetEntry, asset as assetOf } from "../../ui/assets.mjs";
 
 // a master's pixels, or a built picture's (the pod: registered by the same props, made by pictures.mjs); null when it is neither
@@ -84,7 +84,8 @@ export function nurseryPicture(r) {
 // face disc), a name pill under each parent, the gold "new to you" tags, where the young can land (a bar a blend with the green range and the parents' marks; a card a marking, the ones a young cannot wear dimmed, the
 // parents' marks on the ones they wear, a gold "new" tag) and Pair them's key. The words come over it from the props. The art is the game's own, only placed; the pills, bars, cards and the key are interface drawn by code.
 //   pairing: { size, stands: [{ id, x, y, w, h, disc, tag: [x, y, w, h] | null }], names: [[x, y, w, h, radius]], bars: [{ x, y, w, h, range: [x0, x1] | null, marks: [{ id, cx }], d }],
-//              cards: [{ id, x, y, d, dim, marks: [id], tag: [x, y, w, h] | null, mark: d }], ok: [x, y, w, h] | null }
+//              cards: [{ id, x, y, d, dim, marks: [id], tag: [x, y, w, h] | null, mark: d,
+//                       goal: { id, x, y } | null }], ok: [x, y, w, h] | null }
 function standing(out, s) {
   if (s.disc) { face(out, { id: s.id, x: s.x + Math.round((s.w - s.h) / 2), y: s.y, d: s.h }); return; }
   const px = pixels(s.id);
@@ -110,6 +111,11 @@ function seenRim(out, x, y, size) {
     return sd > -2 && sd <= 0.5 && along % 10 < 6 ? [PAGE_CREAM, 0.95 * clamp01(0.5 - sd)] : null;
   });
 }
+// What sits on a card's corner: the parents' faces on the markings they wear, the goal's mark on the look he aims for.
+function cardMarks(out, card, x, y, d) {
+  card.marks.forEach((id, i) => face(out, { id, x: x + d - 12 - i * 12, y: y - 7, d: card.mark }));
+  if (card.goal) signedMark(out, card.goal);
+}
 function cardPicture(out, card) {
   const dim = card.dim ? 0.4 : 1, [x, y, d] = card.at ?? [card.x, card.y, card.d];   // an arrival card says where it stands as `at`
   paintPage(out, x - 1, y - 1, x + d + 1, y + d + 1, (px, py) => [[1, 1, 1], 0.12 * clamp01(0.5 - rrectSd(px, py, x, y, d, d, 8))]);
@@ -119,7 +125,7 @@ function cardPicture(out, card) {
   // a marking the pair cannot give is dimmed, as the accepted pairing picture draws it (dashes mean other things)
   if (card.crop) { const i = d - 4, cr = cropOf(card.id, card.crop, i, i); if (cr) sprite(out, cr.rgba, i, i, x + 2, y + 2, i, { clip: (px, py) => dim * clamp01(0.5 - rrectSd(px, py, x + 2, y + 2, i, i, 6)) }); }
   else { const px = card.id && pixels(card.id); if (px) sprite(out, px, 48, 48, x + Math.round((d - 40) / 2), y + Math.round((d - 40) / 2), 40, { clip: () => dim }); }
-  card.marks.forEach((id, i) => face(out, { id, x: x + d - 12 - i * 12, y: y - 7, d: card.mark }));
+  cardMarks(out, card, x, y, d);
   if (card.tag) tag(out, card.tag);
 }
 // The arrival's parts (arrival-props.mjs): the strip's pill and signs, the pods in a row with the ring on one,

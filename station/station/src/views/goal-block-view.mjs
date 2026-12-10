@@ -3,7 +3,7 @@
 // Props only: the picture's parts (a card, a mark) and the words, placed from pods.json regions.page.holds.goal;
 // the words are strings.goal.
 import { fill } from "./words.mjs";
-import { chanceWords } from "../pairing-model.mjs";
+import { chanceWords } from "../chance-words.mjs";
 
 // The look as the goal's words name it: "the saddle".
 export const goalLook = (words, look) => fill(words.look, { look });
