@@ -162,7 +162,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   if (m.focus && (has(m.focus) || /^plate\./.test(m.focus))) cur = m.focus;
   else if (focusId != null) cur = targetOf(focusId);
   if (!cur && m.focus == null && m.seen != null) cur = targetOf(m.seen);
-  if (!cur && !all.length) cur = "plate.incubator";
+  if (!cur && !all.length) cur = "plate.nursery";
   if (!cur) cur = state === "empty" ? lit : firstMibi ?? lit;
 
   // ---- the card ----
@@ -172,8 +172,8 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   const cmb = cid != null ? byId(cid) : byId(m.last) ?? byId(entryMibi) ?? byId(m.seen) ?? houseFirst();
   let card, plates = [];
   if (!all.length) {
-    card = { state: "empty", name: Sg.card.empty, looks: [], mark: "", words: "", picture: "", plates: [{ id: "plate.incubator", verb: Sg.plate.incubator, price: "", held: false }], why: Sg.why.incubator };
-    plates = [{ id: "plate.incubator", act: "incubator", verb: Sg.plate.incubator, price: "", held: false, why: Sg.why.incubator }];
+    card = { state: "empty", name: Sg.card.empty, looks: [], mark: "", words: "", picture: "", plates: [{ id: "plate.nursery", verb: Sg.plate.nursery, price: "", held: false }], why: Sg.why.nursery };
+    plates = [{ id: "plate.nursery", act: "nursery", verb: Sg.plate.nursery, price: "", held: false, why: Sg.why.nursery }];
   } else if (cmb) {
     plates = platesOf(st, sv, cmb, settings, Sg, docked);
     const mk = S.inStore(cmb) ? "tucked" : markOf(st, sv, cmb, settings, true);
@@ -187,7 +187,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   // ---- the selectors ----
   resolve["plate.first"] = firstLive(plates) ?? "";
   resolve["room.lit"] = lit;
-  resolve["card.of"] = (card.id && targetOf(+card.id)) || lit;
+  resolve["card.of"] = card.id ? targetOf(+card.id) || lit : resolve["plate.first"] || lit;   // no mibi on the card (a house with nobody): the empty card's one plate, the nursery's
   const nav = { targets, plates, lit };
 
   // ---- the bottom line and the why line ----
@@ -203,7 +203,7 @@ function lineOf({ st, sv, settings, Sg, cur, plates, card, pods }) {
   const F = Sg.foot, line = { ok: null, subject: "", back: "", need: null };
   if (cur === "room.new") { const p = S.roomPrice(st, settings), block = S.addRoomBlock(st, settings); line.ok = Sg.newRoom.action; line.price = S.priceText(p, 0, 0); if (block) { const icons = S.shortIcons(st, p, 0, 0); line.dim = true; line.short = icons; line.need = fill(pods.strings.needMoreFrom[S.shortFrom(st, p, 0, 0)], { icons }); } return line; }
   if (/^room\./.test(cur ?? "")) return line;
-  if (cur === "plate.incubator") { line.ok = F.plate.incubator; return line; }
+  if (cur === "plate.nursery") { line.ok = F.plate.nursery; return line; }
   const p = plates.find((x) => x.id === cur);
   if (p) { if (p.held) return line; const key = { look: "look", takeAlong: "takealong", bringHome: "bringhome", tuckAway: "tuck", bringOut: "out", breed: "breed", return: "return" }[p.act]; line.ok = fill(F.plate[p.free ? key + "Free" : key], { name: card.name, p: priceFig(p.price) }); return line; }
   const o = S.mibiById(st, idOf(cur)); if (o && !pickHeld(st, sv, o, settings, Sg, S.docked(st))) line.ok = fill(F.lookCloser, { name: o.name });   // held (a traveller, one coming out): no ✓, the message plate

@@ -47,7 +47,7 @@ import { PROTOTYPES } from "../../ui/site-base.mjs";
 // defer: the Library's warm, a moment after the props that asked for it; log: the warm's timings; dockElsewhere: the play page's Dock pressed while another device had the keys (read once, then cleared).
 export const hooks = { wake: () => {}, afterSave: () => {}, present: () => {}, defer: (fn) => setTimeout(fn, 30), log: (s) => console.log(s), dockElsewhere: () => false };
 // The loop's state, read by the page's test hooks and the harness: the face, the host, the face's last log, the last props sent (JSON), and what the face and the frames said.
-export const CORE = { face: null, host: null, lastLog: null, lastProps: null, lastOwed: [], lastSent: [], open: new Map(), propsFrame: 0, renderErrors: [], said: [], faceErrors: [] };
+export const CORE = { face: null, host: null, lastLog: null, lastProps: null, held: false, lastOwed: [], lastSent: [], open: new Map(), propsFrame: 0, renderErrors: [], said: [], faceErrors: [] };
 let lastRoom = null, msgSent = -1, lastLight = null, litHeld = new Set(), movingHeld = new Set(), movingPrev = new Set(), sitHeld = new Set();   // lastLight: the light of the props the face has, so the old light's paintings can be dropped
 
 // --- the frames, fetched beside the page (the sandbox publishes prototypes/* side by side) ---
@@ -139,6 +139,7 @@ const roomAsked = new Set();
 const missed = new Set();
 function holdOn(e) {
   if (!(e instanceof MasterPending)) return false;
+  CORE.held = true;
   const screen = UI.idle ? "idle" : UI.screen;
   if (!missed.has(e.id)) { missed.add(e.id); hooks.log(`# master ${e.id} was asked for before it arrived (screen ${screen}${screenGroup(screen).includes(e.id) ? "" : ", not in its group"})`); }
   ensureMasters([e.id, ...screenGroup(screen)], { family: true }).then(runHeldKey).catch((err) => { CORE.renderErrors.push(String(err && err.message || err)); console.error(err); });
@@ -147,10 +148,11 @@ function holdOn(e) {
 export function syncProps() { try { syncPropsNow(); } catch (e) { if (!holdOn(e)) throw e; } }
 function syncPropsNow() {
   const H = CORE.host, FACE = CORE.face;
+  CORE.held = false;   // set again below, or by holdOn, while the face keeps the screen it shows for want of pictures
   if (msgSent !== FX.msgAt) { msgSent = FX.msgAt; if (FX.msg) H.play({ kind: "plate", target: "msg", ms: FX.msgMs || 4000 }); }
   for (const e of LAYER.presenter.events(topValues())) H.play(e);
   const wait = roomsPending();   // a room that must draw before its pictures are in: ask for them (the front of the queue) and keep the face as it is until they are placed (no stand-in is drawn)
-  if (wait.length) { for (const r of wait) if (!roomAsked.has(r)) { roomAsked.add(r); ensureRoom(r).then(() => roomAsked.delete(r), (e) => { CORE.renderErrors.push(String(e && e.message || e)); console.error(e); }); } return; }
+  if (wait.length) { CORE.held = true; for (const r of wait) if (!roomAsked.has(r)) { roomAsked.add(r); ensureRoom(r).then(() => roomAsked.delete(r), (e) => { CORE.renderErrors.push(String(e && e.message || e)); console.error(e); }); } return; }
   const p = screenProps(FX.msg); if (UI.narrow && p.msg && (p.msg.screen === "home" || p.msg.screen === "cargo" || p.msg.idle === true)) p.msg = { ...p.msg, narrow: true };
   if (UI.windowW && p.msg && (p.msg.idle === true || p.msg.bare === true)) p.msg = { ...p.msg, windowW: UI.windowW, windowH: UI.windowH };   // the phone's window (upright or sideways): the mibis walk inside what it shows   // the play page's upright phone window: Home's narrow form (home.json narrow)
   const key = JSON.stringify(p.msg);

@@ -630,7 +630,7 @@
     "role": "small.why",
     "rule": "only when it adds something: a held reason, a price's consequence, a count that changes"
    },
-   "empty": "No mibis yet, one plate Go to the Incubator with the ring on it",
+   "empty": "No mibis yet, one plate (the first pod is in the nursery) with the ring on it",
    "note": "the only place with words about a mibi: the focused mibi only, a slate pane with the 1 px top-left bevel, no rows or hairlines"
   },
   "drops": {
@@ -735,10 +735,10 @@
    32,
    24
   ],
-  "room": "the ring on nothing only when the Vivarium has no mibi and no Go to the Incubator plate (never: the empty card's plate takes it)",
+  "room": "the ring on nothing only when the Vivarium has no mibi and no nursery plate (never: the empty card's plate takes it)",
   "fallback": "none",
   "entry": {
-   "homePanel": "Home's ✓ Open the Vivarium: the room view of the room of the mibi last seen up close (st.face.room), the ring on that mibi; none there, the room's first present mibi; an empty room, its chip; no mibi at all, the card's Go to the Incubator plate",
+   "homePanel": "Home's ✓ Open the Vivarium: the room view of the room of the mibi last seen up close (st.face.room), the ring on that mibi; none there, the room's first present mibi; an empty room, its chip; no mibi at all, the card's nursery plate",
    "vivariumKey": "from anywhere the same as homePanel",
    "backFromMibi": "← from one mibi up close: the ring on that mibi",
    "wake": "the screen under Idle, its focus as it was",
@@ -1308,7 +1308,7 @@
     "outFree": "Bring {name} out · free · at once",
     "breed": "Pair {name} with…",
     "return": "Return {name}",
-    "incubator": "Go to the Incubator",
+    "nursery": "Go to the Nursery",
     "moveTo": "Move {name} to",
     "seePair": "See {a} and {b}"
    },
@@ -1330,7 +1330,7 @@
    "outFree": "free · at once",
    "breed": "Pair",
    "return": "Return",
-   "incubator": "Go to the Incubator",
+   "nursery": "Your first pod is in the nursery",
    "moveTo": "Move to",
    "clearPicks": "Clear picks",
    "seePair": "See this pair"
@@ -1385,7 +1385,7 @@
    "partnerFamily": "family · find another out exploring",
    "returnBond": "A bond is for good",
    "return": "{name} goes back to the wild · asks first",
-   "incubator": "Your first mibi grows there",
+   "nursery": "Nobody lives here yet.",
    "pair": "{kin} · {trait} {odds}",
    "pairKin": "{kin}",
    "partnerKind": "another kind",

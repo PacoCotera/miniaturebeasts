@@ -163,7 +163,7 @@ function station_place(bw, cap, snap) {
   const pad = document.getElementById('st-pad');
   pad.style.cssText = 'left:' + plan.tray[0] + 'px;top:' + plan.tray[1] + 'px;width:' + plan.tray[2] + 'px;height:' + plan.tray[3] + 'px';
   keys_place(pad, plan.step, plan.keys, snap);
-  for (const id of ['companion-view', 'asleep']) document.getElementById(id).style.width = bw + 'px';
+  document.getElementById('companion-view').style.width = bw + 'px';
   last = { zoom: plan.zoom };
 }
 

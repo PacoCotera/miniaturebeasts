@@ -10,7 +10,7 @@
 import { currentLooks } from "../../species/framework/describe.mjs";
 import { shedPod, SELF_KINSHIP, versionRefusal } from "../../species/framework/cross.mjs";
 import { fromStream } from "../../species/framework/draws.mjs";
-import { seeded24 } from "../../core/base/random.mjs";
+import { seeded24, seedFromText } from "../../core/base/random.mjs";
 import { MIBI_NAMES as NAME_LIST_NOW, NAME_LISTS } from "../../play/src/names.mjs";
 import { fill, capLine } from "./views/words.mjs";
 import FRAME from "../../ui/specs/station/frame.json" with { type: "json" };
@@ -117,6 +117,12 @@ export function freshSt(wid, turn, now = Date.now()) {
     tray: [], waiting: [], samples: [], accepted: [], devBay: [], known: [], met: [], knownIds: [], metIds: [], readOnce: {}, guide: {}, libSeen: {}, readEver: false, freeId: false, firstMibi: true,
     mibis: [], nextMibi: 1, nameN: 0, namesUsed: [], bud: null, rooms: 1, sheds: [], sitting: null, moments: {}, welcomeGiven: false, owed: [], doorAt: null, wish: {}, face: {}, sittingCrates: [], outbox: [],
     dock: { docked: false, at: now }, dockN: 0, carryReqs: [], carrySeq: 0, carryRefusedSeen: 0, probe: null, mendFull: false, returned: [], log: [], dried: [], mapSeen: null, mapSeenExp: null });
+}
+// A new player's Station (station-walk-4, picture 14): fresh, with ONE wild Loika pod waiting in the nursery, made from the world's seed and opened as any crate's pod is. An old save is never given one.
+export function newStation(wid, turn, now = Date.now()) {
+  const st = freshSt(wid, turn, now), gs = seedFromText("first-pod:" + wid) >>> 0;
+  openCrates(st, null, DEFAULT_SETTINGS, now, [{ id: "first", n: 0, turn: st.turn, at: now, e: 0, d: 0, s: 0, pods: [{ id: "p0", species: "S01", sp: 0, g: "meadow", how: "calm", gs, k: null }] }]);
+  return st;
 }
 export function logEv(st, t) { st.log.push("T" + (st.turn + 1) + " · " + t); if (st.log.length > 60) st.log.splice(0, st.log.length - 60); }
 
@@ -801,7 +807,7 @@ export function goalKey(st, sv, settings = DEFAULT_SETTINGS, doors) {
     if (idd) { if (bud) return budStep();
       const c = growCost(st, {}, settings); return canPay(st, c.e, c.d, c.s) ? { key: "grow", species: kn(speciesOf(idd)) } : short(c.e, c.d, c.s); }
     const fresh = mine.find((p) => !p.idd);
-    if (fresh) { const c = identifyCost(st, settings); return canPay(st, 0, c, 0) ? { key: "identify", species: kn(speciesOf(fresh)) } : short(0, c, 0); }
+    if (fresh) return bud ? budStep() : { key: "grow", species: kn(speciesOf(fresh)), free: true };   // Identify is gone (the reading room): a pod waiting is grown with the nursery's Grow it, which costs nothing
     return { key: "findPod", species: kn(species) };
   };
   const speciesIn = (m) => speciesOf(m), members = (sp) => living.filter((m) => speciesIn(m) === sp);
@@ -817,8 +823,7 @@ export function goalKey(st, sv, settings = DEFAULT_SETTINGS, doors) {
       const c = cand[0];
       return st.d > 0 ? { key: "put", species: sp, pod: c.pod.id, chapter: c.chapter, glint: c.glint, cost: c.cost } : short(0, c.cost, 0); }
     if (cs.length) return { key: "openBay" };
-    const fresh = st.tray.find((p) => !p.idd && speciesOf(p) === sp);
-    if (fresh) { const c = identifyCost(st, settings); return canPay(st, 0, c, 0) ? { key: "identify", species: sp } : short(0, c, 0); }
+    if (st.tray.some((p) => !p.idd && speciesOf(p) === sp)) return { key: "grow", species: sp, free: true };
     return { key: "findPod", species: sp };
   };
   let g = null;
@@ -878,11 +883,9 @@ function pairSpendWarn(st, sv, settings, price, act) {
 }
 function stepSpendWarn(st, sv, settings, price, act, doors) {
   const g = goalKey(st, sv, settings, doors); if (!g) return null;
-  const step = g.step, p = { e: price.e || 0, d: price.d || 0, s: price.s || 0 }, grow = growCost(st, {}, settings), ident = { e: 0, d: identifyCost(st, settings), s: 0 };
+  const step = g.step, p = { e: price.e || 0, d: price.d || 0, s: price.s || 0 }, grow = growCost(st, {}, settings);
   let next = null, who = {}, key = step.key;
-  if (step.key === "identify") { if (act.key === "identify" && act.pod && speciesOf(act.pod) === step.species) return null; if (step.species == null) return null;   // a goal that names no species has no nameless warning (ruling): silent, whether the act identifies another unknown pod or anything else
-     const both = { e: grow.e, d: ident.d + grow.d, s: grow.s }; next = canPay(st, both.e, both.d, both.s) ? both : ident; who = { species: step.species }; }
-  else if (step.key === "grow") { if (act.key === "grow" && act.pod && speciesOf(act.pod) === step.species) return null; next = grow; who = { species: step.species }; }
+  if (step.key === "grow") { if (step.free) return null; if (act.key === "grow" && act.pod && speciesOf(act.pod) === step.species) return null; next = grow; who = { species: step.species }; }
   else if (step.key === "cross") { if (act.key === "cross") return null; next = crossCost(settings); who = { name: g.names[0] }; }
   else if (step.key === "put") { if (act.key === "put" && act.pod && speciesOf(act.pod) === step.species) return null; next = { e: 0, d: step.cost, s: 0 }; who = {}; key = "read"; }   // the guide's step: Data into the pod's store (the same warning as the price of its next chapter)
   else if (step.key === "read") { const m = g.key === "readChild" || g.key === "guide" ? st.mibis.find((x) => x.name === step.name && !x.released) : null; if (!m) return null; if (act.key === "read" && act.mibi && act.mibi.id === m.id) return null;

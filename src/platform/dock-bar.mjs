@@ -5,7 +5,6 @@
 const el = {};
 let tab = 'companion';
 
-let asleep = false;
 let last = null;
 let keys_on = null;
 
@@ -18,8 +17,8 @@ function pick(name, on_tab) {
 export function bar_open(on_tab, on_dock) {
   for (
     const id of [
-      'tab-companion', 'tab-station', 'tab-station-word', 'tab-dot', 'dock-key', 'dock-mark', 'dock-word', 'dock-hint', 'frame-notice',
-      'companion-view', 'station-view', 'asleep', 'asleep-mark'
+      'tab-companion', 'tab-station', 'tab-dot', 'dock-key', 'dock-mark', 'dock-word', 'dock-hint', 'frame-notice',
+      'companion-view', 'station-view'
     ]
   )
     el[id] = document.getElementById(id);
@@ -73,18 +72,7 @@ export function bar_tab_set(name) {
   for (const tab of ['companion', 'station']) el[tab].setAttribute('aria-selected', tab === name ? 'true' : 'false');
   el['companion-view'].hidden = name !== 'companion';
   el['station-view'].hidden = name !== 'station';
-  el.asleep.hidden = !(name === 'station' && asleep);
   if (name === 'station') el['tab-dot'].hidden = true;
-}
-
-// The Station sleeps until its first pod is home (the reference's rule: its word `podHome`): its half of the switch says "Station · asleep"
-// and its panel carries the note above it. mark: the note's picture, '' for none.
-export function bar_station_asleep(on, mark) {
-  asleep = on;
-  el['tab-station-word'].textContent = on ? 'Station · asleep' : 'Station';
-  el.asleep.hidden = !(on && tab === 'station');
-  if (mark !== '') el['asleep-mark'].src = mark;
-  el['asleep-mark'].hidden = mark === '';
 }
 
 export function bar_tab_get() {
