@@ -39,11 +39,18 @@ export const firstFor = (ring, first, visible, n) => (ring.z !== "shelf" ? clamp
 // what ✓ does under the ring: "look" (a shelf row opens its pod), "hatch" (a ready capsule), "" (nothing)
 export function okOf(st, ring, caps) { return ring.z === "shelf" ? "look" : caps[ring.i]?.state === "ready" ? "hatch" : ""; }
 
+// The tag over a row that brings a look new to you names the first of them when the name fits left of the pods ("new: copper");
+// else it says "new to you" as before.
+export function newTag(Sg, Sh, row) {
+  const first = row.news?.[0], look = first ? N.lookName(first.kind === "scale", first.word, traitName(row.species, first.trait)) : "";
+  const named = look ? fill(Sg.newNamed, { look }) : "", wide = Math.max(Sh.tag.w, Math.round(named.length * 7.2) + 20);
+  return named && wide <= Sh.tag.maxW ? { text: named, width: wide } : { text: Sg.newToYou, width: Sh.tag.w };
+}
 function rowGeometry(req, spec, Z, row, k, first, ring, fr) {
   const Sh = Z.shelf, y = Sh.top + (k - first) * Sh.pitch, P = Sh.pods, n = Math.min(P.max, row.count), pods = [];
   for (let j = 0; j < n; j++) pods.push({ id: podId(req, row.species), x: P.x + j * P.pitch, w: P.w, foot: y + P.foot });
   const faces = row.parents.map((q, j) => { const m = S.mibiById(fr.st, q.id); return m ? { id: faceOf(S.speciesOf(m), m, frameOf(S.speciesOf(m))), x: Sh.faces.x + j * (Sh.faces.d + Sh.faces.gap), y: y + 4, d: Sh.faces.d } : null; }).filter(Boolean);
-  return { x: Sh.x, y, w: Sh.w, h: Sh.h, radius: Sh.radius, ringBorder: Sh.ring.border, ring: ring.z === "shelf" && ring.i === k, wood: [Sh.wood.x, y + Sh.wood.y, Sh.wood.w], pods, faces, tag: row.isNew ? [Sh.tag.right - Sh.tag.w, y + Sh.tag.dy, Sh.tag.w, Sh.tag.h] : null };
+  return { x: Sh.x, y, w: Sh.w, h: Sh.h, radius: Sh.radius, ringBorder: Sh.ring.border, ring: ring.z === "shelf" && ring.i === k, wood: [Sh.wood.x, y + Sh.wood.y, Sh.wood.w], pods, faces, tag: row.isNew ? ((t) => [Sh.tag.right - t.width, y + Sh.tag.dy, t.width, Sh.tag.h])(newTag(spec.strings.nursery, Sh, row)) : null };
 }
 
 // The nursery. view: the pods view being built; m: { st, settings, ui, now, frameSpec }; spec: pods.json; req: the request collector.
@@ -89,7 +96,7 @@ export function nurseryView(view, m, spec, req) {
     const line = pair ? (row.words.length ? fill(Sg.canLand, { words: ws }) : !row.land ? "" : fits(Sg.canLandNear) ? Sg.canLandNear : Sg.canLandNearShort) : ws ? fill(Sg.seen, { words: ws }) : Sg.seenNone;
     text(line, g.faces.length ? fx : Sh.known.x, y + Sh.known.baseline, pair ? Sh.known.greenRole : Sh.known.role, "l");
     text(row.count === 1 ? Sg.pod1 : fill(Sg.podN, { n: row.count }), Sh.count.right, y + Sh.count.baseline, Sh.count.role, "r");
-    if (g.tag) text(Sg.newToYou, g.tag[0], y + Sh.tag.baseline + Sh.tag.dy, Sh.tag.role, "c", g.tag[2]);
+    if (g.tag) text(newTag(Sg, Sh, row).text, g.tag[0], y + Sh.tag.baseline + Sh.tag.dy, Sh.tag.role, "c", g.tag[2]);
     return g;
   });
   const O = Sh.head.order, ordered = ring.z === "shelf" && rows.length > 1;   // the order: the pad's chip and its word, on the head's right

@@ -12,6 +12,7 @@ import { roundOf, squareOf } from "../trait-crops.mjs";
 import { fill } from "./words.mjs";
 import { youngLines } from "../pairing-model.mjs";
 import { boardColumns } from "../nursery-board.mjs";
+import { spreadPins } from "./pin-spread.mjs";
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
@@ -86,7 +87,10 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
     if (model.rough) sc.rough = [X(model.rough[0]), X(model.rough[1]), top + Z.sc.rough.y, Z.sc.rough.h];
     const P = Z.sc.pin, pinTop = top + (copies ? P.topCopies : P.top), pts = [];
     if (model.shows != null) { sc.she = { x: X(model.shows), y: top + Z.sc.she.cy, d: Z.sc.she.d }; sc.pins.push({ x: X(model.shows), top: pinTop, face: faceOf(sid, mibi, fr), her: true }); pts.push(model.shows); text(S.cap(mibi.name), X(model.shows) - P.w / 2, pinTop + P.name, P.herRole, "c", P.w); }
-    for (const o of others) { const at = scalePlace(fr, t, o.genome)?.shows; if (at == null || pts.some((q) => Math.abs(q - at) < 0.12)) continue; sc.pins.push({ x: X(at), top: pinTop, face: faceOf(sid, o, fr), her: false }); pts.push(at); text(S.cap(o.name), X(at) - P.w / 2, pinTop + P.name, P.role, "c", P.w); }
+    // every other of yours has a pin, the same on Tint as on Shade
+    const near = others.map((o) => ({ mibi: o, at: scalePlace(fr, t, o.genome)?.shows })).filter((x) => x.at != null);
+    spreadPins(near.map((x) => x.at), pts).forEach((at, i) => {
+      const o = near[i].mibi; sc.pins.push({ x: X(at), top: pinTop, face: faceOf(sid, o, fr), her: false }); pts.push(at); text(S.cap(o.name), X(at) - P.w / 2, pinTop + P.name, P.role, "c", P.w); });
     if (copies) { sc.cop = { xs: model.copies.map(X), y: top + Z.sc.cop.cy, h: Z.sc.cop.h }; const [a, b] = model.copies.map(X).sort((p, q) => p - q); sc.link = { x0: a, x1: b, y: top + Z.sc.link.y, h: Z.sc.link.h }; }
     else { const mid = gapSay(pts, Z.sc.say.min); if (mid != null) text(Sg.scaleNone, X(mid) - Z.sc.say.w / 2, top + Z.sc.say.base, Z.sc.say.role, "c", Z.sc.say.w); }
     // the legend: what the gold mark and the blue marks are (the lens has said the blue ones); after the lens, what the two copies mean for a young
@@ -105,7 +109,7 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
       if (l.shows || l.hidden) text(l.shows ? Sg.setShows : Sg.setCarries, x + Q.card / 2 - Q.pill.w / 2, top + Q.pill.dy + Q.pill.base, Q.pill.role, "c", Q.pill.w);
       text(l.look, x - 7, top + Q.label.base, Q.label[l.shows ? "shows" : l.hidden ? "carries" : l.none ? "none" : "role"] ?? Q.label.role, "c", Q.card + 14);
       if (l.shows) kin.push({ face: faceOf(sid, mibi, fr), her: true });
-      for (const q of theirs) if (q.looks[i]?.shows || q.looks[i]?.hidden) kin.push({ face: faceOf(sid, q.o, fr), her: false });
+      for (const q of theirs) if (q.looks[i]?.shows) kin.push({ face: faceOf(sid, q.o, fr), her: false });
       const K = Q.kin, w = kin.length * K.d + Math.max(0, kin.length - 1) * K.gap; kin.forEach((k, j) => set.kin.push({ ...k, x: Math.round(x + Q.card / 2 - w / 2 + j * (K.d + K.gap)), y: top + K.dy - K.d / 2, d: K.d }));
     });
   }

@@ -3,7 +3,7 @@
 //   ui.pods: view "holds"; hold { i } (the row the ring is on, in the ring's order: the left column then the right); only (the trait whose pods the shelf shows after "Show the pods")
 import * as S from "../state.mjs";
 import { frameOf } from "../genome.mjs";
-import { boardOf, boardKind } from "../nursery-board.mjs";
+import { boardOf, boardKind, stripRim } from "../nursery-board.mjs";
 import * as N from "../nursery.mjs";
 import { ringOf, podId } from "./nursery-props.mjs";
 import { fill } from "./words.mjs";
@@ -45,7 +45,7 @@ export function holdsView(view, m, spec, req) {
       const T = Z.strip; text(fill(Sg.stripHead, { kind: kindName.toLowerCase() }).toUpperCase(), T.headX, T.headBase, T.headRole, "l");
       if (board.strip.length > T.max) text(fill(Sg.stripMore, { n: board.strip.length - T.max }), T.moreRight, T.headBase, T.headRole, "r");
       board.strip.slice(0, T.max).forEach((s, k) => { const x = T.cols[k], mast = s.card?.master ?? s.round ?? null;
-        pic.alone.push({ kind: s.shape === "scale" ? "scale" : "shows", x, y: T.top, d: T.d, master: mast, window: s.card?.window ?? null, rim: s.green ? "green" : "seen" });
+        pic.alone.push({ kind: s.shape === "scale" ? "scale" : "shows", x, y: T.top, d: T.d, master: mast, window: s.card?.window ?? null, rim: stripRim(s) });
         text(N.lookName(s.shape === "scale", s.word, s.traitName), x + T.d + T.gap, T.top + T.nameBase, T.nameRole, "l"); text(whichPods(Sg, s), x + T.d + T.gap, T.top + T.podsBase, T.podsRole, "l"); });
     }
     // the rows: her board's, for the whole shelf

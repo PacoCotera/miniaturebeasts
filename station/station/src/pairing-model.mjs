@@ -6,6 +6,7 @@ import * as S from "./state.mjs";
 import { frameOf, traitState, wornLooks } from "./genome.mjs";
 import { LOCI, copyValue } from "../../species/framework/catalogue.mjs";
 import * as P from "./pairing.mjs";
+import { lookIsNew } from "./new-to-you.mjs";
 import { podMinutes, vigourOfF } from "../../species/framework/vigour.mjs";
 import { fill } from "./views/words.mjs";
 
@@ -56,8 +57,7 @@ export function markingsOf(st, a, b) {
 // (the pairing screen's cards and a pod's page).
 export function markingChoices(st, first, second) {
   const kind = S.speciesOf(first), fr = frameOf(kind), tm = fr && traitOfLocus(fr, P.MARKING);
-  const worn = new Set(tm ? living(st, kind).flatMap((mibi) => wornLooks(fr, tm, mibi.genome)) : []);
-  return markingsOf(st, first, second).map((w) => ({ word: w, isNew: !worn.has(w) }));
+  return markingsOf(st, first, second).map((w) => ({ word: w, isNew: !!tm && lookIsNew(st, kind, fr, tm, w) }));
 }
 const traitWords = (Sg, aim, t, i, looks) => (i === 0 ? fill(Sg.aimMarking, { look: looks?.marking || t.look }) : looks?.eyes ? fill(Sg.aimEyesLook, { look: looks.eyes }) : fill(Sg.aimEyes, { i: t.idx + 1, n: t.of }));
 const chanceWords = (Sg, p) => { const w = P.inWords(p); return w === "never" ? Sg.never : w === "always" ? Sg.always : w.startsWith("1 in ") ? fill(Sg.oneIn, { n: w.slice(5) }) : fill(Sg.inHundred, { n: w.split(" ")[0] }); };

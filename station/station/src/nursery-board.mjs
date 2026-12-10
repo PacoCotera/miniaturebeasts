@@ -89,3 +89,12 @@ export function boardOf(st, species, order = "newest") {
   out.strip.sort((p, q) => (p.shape === "set" ? 0 : 1) - (q.shape === "set" ? 0 : 1));   // the looks with a card first (the strip's two cells), then the coat ends
   return out;
 }
+// A look the pods can bring wears the green rim when one of your own pairs' pods brings it, the dashed white one when it was
+// only seen on a wild one: the shelf's board and the Library's page for a kind draw it the same.
+export const stripRim = (s) => (s.green ? "green" : "seen");
+// The strip's looks as the Library's page stands them: the green ones first under the shelf board's heading, the wild ones
+// after under "seen out there"; at most `max` looks in all.
+export function stripGroups(strip, max) {
+  const shown = strip.slice(0, max);
+  return [true, false].map((green) => ({ green, items: shown.filter((s) => !!s.green === green) })).filter((g) => g.items.length);
+}
