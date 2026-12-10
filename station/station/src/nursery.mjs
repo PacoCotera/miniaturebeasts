@@ -3,7 +3,7 @@
 //   A row is an ORIGIN, not a pod: pods of the same parents, or left by the same wild one, cannot be told apart before they hatch, so they stand together with one line of what is known and a count.
 //   Found pods: one wild one = a kind at a place, brought by one crate (kind, place, crate). A pod of your own pair (p.parents, the two mibis' ids; made at step 8) is the pair. A shed pod is the returned one's line.
 import * as S from "./state.mjs";
-import { frameOf, traitState } from "./genome.mjs";
+import { frameOf, traitState, wornLooks } from "./genome.mjs";
 import { shapeOf, scalePlace, scaleAt, scaleEnds } from "./trait-shapes.mjs";
 
 export const ORDERS = ["newest", "parents"];   // the pad changes the order; the rows that bring something new always come first
@@ -40,7 +40,7 @@ export const lookName = (isScale, word, traitName) => (isScale ? `${word} ${trai
 export function newToYou(st, p, w) {
   const fr = frameOf(S.speciesOf(p)), t = fr?.chapters.flatMap((c) => c.traits).find((x) => x.id === w.trait); if (!t) return false;
   return !living(st).filter((m) => S.speciesOf(m) === S.speciesOf(p) && m.genome).some((m) => {
-    if (w.kind === "set") return traitState(fr, t, m.genome)?.shows === w.word;
+    if (w.kind === "set") return traitState(fr, t, m.genome)?.shows === w.word || wornLooks(fr, t, m.genome).includes(w.word);
     const pl = scalePlace(fr, t, m.genome); return !!pl && Math.abs(pl.shows - w.at) <= END;
   });
 }
@@ -74,7 +74,7 @@ function scaleNews(fr, trait, land, mine) {
 }
 // A set's looks the green could bring that none of the mine shows.
 function setNews(fr, trait, land, mine) {
-  const shown = new Set(mine.map((own) => String(traitState(fr, trait, own.genome)?.shows)));
+  const shown = new Set(mine.flatMap((own) => wornLooks(fr, trait, own.genome)));
   const fresh = (land.sets[trait.id] ?? []).filter((look) => !shown.has(String(look)));
   return fresh.map((look) => ({ word: look, trait: trait.id, kind: "set", isNew: true }));
 }

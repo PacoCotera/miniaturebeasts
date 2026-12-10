@@ -85,3 +85,12 @@ for (const [seed, want] of [[1657, ["plain", "saddle"]], [80, ["plain", "spotted
     assert.ok(!/bands/.test(odds), odds);
   });
 }
+
+// pairing-markings-mixed-1: a young that wears two layouts at once ("bands and patches", the engine's word) lights both of their cards (live c8a87eb, seed 63: 106 of 200 young)
+test("a mixed look lights both of its cards: seed 63", () => {
+  const st = S.freshSt("w38i", 3, Date.now()); S.normalize(st, Date.now());
+  S.seedAdults(st, "S01", 63, 3, settings);
+  const [tita, kenya] = st.mibis, want = ["plain", "bands", "patches"];
+  assert.deepEqual(M.markingsOf(st, tita, kenya), want);
+  assert.deepEqual(M.markingChoices(st, tita, kenya).map((c) => c.word), want);
+});

@@ -66,6 +66,16 @@ export const chapterSeal = (frame, chapter) => (chapter.sealed ? chapter.opensWi
 const MEMO = new WeakMap();
 const memo = (genome, key, fn) => { let m = MEMO.get(genome); if (!m) MEMO.set(genome, (m = new Map())); if (!m.has(key)) m.set(key, fn()); return m.get(key); };
 export const traitState = (frame, trait, genome) => memo(genome, "t:" + frame.species.id + ":" + trait.id, () => traitStateOf(frame, trait, genome));
+// The looks of a trait one genome wears, as the trait's own words: the look it shows, or, where the engine reads a mix of two parts that no word of the trait names ("bands and patches"), each part's own look:
+// the genome with that locus's copies set to one copy twice, read by the engine (never a split of the word).
+export function wornLooks(frame, trait, genome) {
+  const shows = String(traitState(frame, trait, genome)?.shows ?? "");
+  if (!shows || !trait.looks?.length || trait.looks.includes(shows)) return [shows];
+  const parts = new Set();
+  for (const id of trait.loci.slice(1)) for (const copy of new Set(genome.loci[id] ?? [])) parts.add(String(traitState(frame, trait, { ...genome, loci: { ...genome.loci, [id]: [copy, copy] } })?.shows ?? ""));
+  const named = [...parts].filter((look) => trait.looks.includes(look));
+  return named.length ? named : [shows];
+}
 // The traits compare reads: heritable ones only (no locus locked, none the mibi changes itself: never Glow, Basking or Phase), each with its chapter, in frame order.
 export const heritableTraits = (frame) => frame.chapters.flatMap((ch) => ch.traits.filter((t) => t.loci.every((id) => { const l = frame.loci.find((q) => q.id === id); return !!l && l.kind !== "locked" && l.changedBy !== "self"; })).map((t) => ({ chapter: ch.id, trait: t })));
 // The Pods line stays within six words: a pair of colours is written with a comma, no leading "shows" on a hides line, a blend is "A to B", no apology on an asleep line.

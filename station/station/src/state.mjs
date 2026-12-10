@@ -17,7 +17,7 @@ import FRAME from "../../ui/specs/station/frame.json" with { type: "json" };
 import HABITAT from "../../ui/specs/station/habitat.json" with { type: "json" };
 import VIVARIUM from "../../ui/specs/station/vivarium.json" with { type: "json" };
 import ROOM_RULES from "../../ui/specs/station/rooms-rules.json" with { type: "json" };
-import { frameOf, frameIds, speciesIndex, speciesId, podGenome, chapterOf, chapterLooks, chapterSeal, genomeSha, nameCode, stampCode, checkGenome, genomeDigest, traitOf, traitState, shapeTrait, genomeProblems, quantizeGenome } from "./genome.mjs";
+import { frameOf, frameIds, speciesIndex, speciesId, podGenome, chapterOf, chapterLooks, chapterSeal, genomeSha, nameCode, stampCode, checkGenome, genomeDigest, traitOf, traitState, wornLooks, shapeTrait, genomeProblems, quantizeGenome } from "./genome.mjs";
 
 export const ST_SCHEMA = 4;
 // The save is v10 (a realm of regions, written by the Companion; the release's reset starts every older save over, game.mjs readStored). The Station writes only `st`, keeps every other byte, and never writes over a save whose v is above SAVE_V.
@@ -1269,7 +1269,7 @@ export function landAllOf(st, a, b, kinship = kinshipOf(st, a, b)) {
     let combos = [{}];
     for (const id of t.loci.filter((x) => x !== q.locus)) { const prs = (a.genome.loci[id] ?? []).flatMap((x) => (b.genome.loci[id] ?? []).map((y) => [x, y])); if (prs.length) combos = combos.flatMap((c) => prs.map((p) => ({ ...c, [id]: p }))); }
     const got = new Set();
-    for (const s of q.seeds) for (const c of combos) { const sh = traitState(fr, t, { ...a.genome, loci: { ...a.genome.loci, [q.locus]: s.copies, ...c } })?.shows; if (sh != null) got.add(String(sh)); }
+    for (const s of q.seeds) for (const c of combos) { for (const look of wornLooks(fr, t, { ...a.genome, loci: { ...a.genome.loci, [q.locus]: s.copies, ...c } })) got.add(look); }
     sets[q.trait] = (t.looks ?? []).filter((l) => got.has(String(l)));
   }
   return { blends, sets };
