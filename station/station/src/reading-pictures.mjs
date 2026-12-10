@@ -315,7 +315,7 @@ export function pageBoardPicture(r) {
     else if (a.kind === "shows") paintPage(out, cx - 10, cy - 10, cx + 10, cy + 10, (px, py) => [PAGE_GOLD, clamp01(0.5 - rrectSd(px, py, cx - 9, cy - 9, 18, 18, 3))]);
     if (a.kind === "carries") paintPage(out, a.x - 8, a.y - 8, a.x + a.d + 8, a.y + a.d + 8, (px, py) => { const sd = rrectSd(px, py, a.x - 3.5, a.y - 3.5, a.d + 7, a.d + 7, 14), e = clamp01(1.75 - Math.abs(sd + 1.25)); return e > 0 && dashOn(px, py, cx, cy, 84) ? [PAGE_BLUE, e] : null; });
   }
-  for (const m of r.marks ?? []) { const px = pixels(m.id), en = px ? assetEntry(m.id) : null; if (px) sprite(out, px, en.w, en.h, m.x, m.y, en.w); }   // a signed mark at its own size, over the card it belongs to (the goal's, views/holds-props.mjs)
+  for (const m of r.marks ?? []) { const en = assetEntry(m.id); sprite(out, assetOf(m.id).rgba(), en.w, en.h, m.x, m.y, en.w); }   // a signed mark at its own size, over the card it belongs to (the goal's, views/holds-props.mjs); a master not yet loaded holds the face until it is (assets.mjs MasterPending)
   for (const g of r.groups) {
     pageEmblem(out, g.chapter, g.x + 12, g.y + 13, 24);
     if (g.dim) paintPage(out, g.x, g.y, g.x + 24, g.y + 26, () => [[12 / 255, 15 / 255, 22 / 255], 0.4]);
