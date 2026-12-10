@@ -1,8 +1,12 @@
-// What two places say about the side they share: whether it opens at all (a run of two or more tile pairs that both walk) and where a step
-// across it lands (the same row or column continued). Pure reads of two level records, the reference's logic/tile-sides.mjs sideOf and
-// landingOf in whole numbers. The same answer from either place.
-import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, T_WATER, T_ROCK, T_TRUNK, T_DEEP, PRESS_STONE, PRESS_TREE } from '../data/walk.mjs';
-import { level_walks, level_kind } from './level.mjs';
+// What two places say about the side they share, and what a step in a place asks of it: whether the side opens at all (a run of two or
+// more tile pairs that both walk) and where a step across it lands (the same row or column continued). Pure reads of two level records,
+// the reference's logic/tile-sides.mjs sideOf and landingOf in whole numbers. The same answer from either place.
+import {
+  DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, DIR_DX, DIR_DY, T_WATER, T_ROCK, T_TRUNK, T_DEEP, PRESS_STONE, PRESS_TREE, WHY_OPEN, WHY_EDGE,
+  WHY_RIM, WHY_BLOCKED,
+} from '../data/walk.mjs';
+import { grid_holds } from './grid.mjs';
+import { level_walks, level_kind, level_feat_at } from './level.mjs';
 import { MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK, MSG_CROSS_STEEP } from '../data/codes.mjs';
 
 function tiles_walk(la, from_tile, lb, to_tile) {
@@ -45,6 +49,23 @@ export function edge_side_open(la, lb, dir) {
     }
   }
   return 0;
+}
+
+// Can he stand on tile (x, y) of the place? Ground that does not block and no bush on it: what a step onto the tile asks first.
+export function walk_stands(lv, x, y) {
+  return level_walks(lv, y * lv.grid.width + x) === 1 && level_feat_at(lv, x, y) < 0;
+}
+
+// Why a step from (x, y) toward dir does not happen, or WHY_OPEN. A pure read of the level.
+// No range line is read here: a step past the Probe's reach is answered by the map rules (rules/map.mjs, rules/expedition.mjs).
+export function walk_check(lv, x, y, dir) {
+  const grid = lv.grid;
+  const tx = x + DIR_DX[dir];
+  const ty = y + DIR_DY[dir];
+  const rim = (grid.rim[y * grid.width + x] >> dir) & 1;
+  if (!grid_holds(grid, tx, ty)) return rim ? WHY_RIM : WHY_EDGE;
+  if (rim) return WHY_RIM;
+  return walk_stands(lv, tx, ty) ? WHY_OPEN : WHY_BLOCKED;
 }
 
 // The tile a step from (x, y) of `la` toward dir lands on in `lb`, as y * 256 + x, or -1 where the grids refuse it: a tile that does not

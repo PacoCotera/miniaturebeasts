@@ -17,6 +17,7 @@ import { SP_N } from '../data/species.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
 import { COST_MAP_STEP } from '../data/day.mjs';
 import { map_way_crossings, map_go_there_crossings } from '../state/map-way.mjs';
+import { way_drawn } from '../state/way-line.mjs';
 import { realm_neighbour } from '../state/realm.mjs';
 import { WORD_LAND_NAME, WORD_WAY } from '../data/words.mjs';
 import { MAPCARD_LINES, SIGN_BEAT, SIGN_BOLT, SIGN_TRACKS } from '../data/map.mjs';
@@ -174,7 +175,7 @@ function gate_line(loaded, game, cell, side) {
 function way_line(game, cell) {
   if (cell !== target_place(game) || cell === game.cell) return '';
   const seen = map_way_crossings(game, game.cell, cell);
-  if (seen < 0) return WORD_WAY_NONE;
+  if (seen < 0 || way_drawn(game, game.cell, cell) === 0) return WORD_WAY_NONE;   // the card says what the map draws
   const go = map_go_there_crossings(game);   // Go there walks the way over places he has been in, which can be longer than the seen way
   const crossings = go > 0 ? go : seen;
   const lead = go > 0 ? WORD_GO_THERE : '';

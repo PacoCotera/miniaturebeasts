@@ -1,6 +1,7 @@
 // The menu's Map and its cursor: it opens on his place; the pad moves it one place and stops at the edge of the land and, at the reach, at the
 // edge of the square the Probe reaches; Call keeps it where the new size shows its place, else puts it back on his place; the whole land's
 // window scrolls to keep it in view. Run: node --test src/ui/map.test.mjs
+import { way_line_new } from '../state/way-line.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_BACK } from '../data/codes.mjs';
@@ -17,6 +18,7 @@ import { world_hold } from '../state/map-world-fixture.test.mjs';
 
 const cell_of = (col, row) => row * MAPFILE_CELLS_W + col;
 const ask_way = new Int16Array(MAPFILE_CELLS_W * MAPFILE_CELLS_H);   // the places of the way, none while no target is set
+const ask_line = way_line_new();
 
 // A game set out from the place at (col, row) with `range`, standing in the place at (here_col, here_row).
 function game_at(col, row, range, here_col = col, here_row = row) {
@@ -62,11 +64,11 @@ test('opened from the reach view the map is the whole land, cursor on his place;
 test('what the draw is asked: the size, the cursor, the layers, the pick and the bump, as the screen has them', () => {
   const game = game_at(8, 10, 2, 9, 11);
   const layers = MAP_SHOW[0];
-  const shut = { size: MAP_SIZE_REACH, cursor: -1, bump: 1, layers, way: ask_way, way_n: 0, pick: -1 };
+  const shut = { size: MAP_SIZE_REACH, cursor: -1, bump: 1, layers, way: ask_way, way_n: 0, line: ask_line, pick: -1 };
   assert.deepEqual({ ...map_ask(game, 1) }, shut, 'no map open');
   map_open(game);
   map_key(game, ACT_CALL);
-  const whole = { size: MAP_SIZE_WHOLE, cursor: cell_of(9, 11), bump: -1, layers, way: ask_way, way_n: 0, pick: -1 };
+  const whole = { size: MAP_SIZE_WHOLE, cursor: cell_of(9, 11), bump: -1, layers, way: ask_way, way_n: 0, line: ask_line, pick: -1 };
   assert.deepEqual({ ...map_ask(game, -1) }, whole);
   map_key(game, ACT_BACK);
 });
