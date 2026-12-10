@@ -82,7 +82,7 @@ const defOf = (id, code, name, kind, cls) => ({ id, code, name, kind, cls, tip: 
 const DEFS = (st) => [
   defOf("left", "ArrowLeft", "Left", "arm", (st ? "pad" : "cpad") + " arm left"), defOf("up", "ArrowUp", "Up", "arm", (st ? "pad" : "cpad") + " arm up"),
   defOf("down", "ArrowDown", "Down", "arm", (st ? "pad" : "cpad") + " arm down"), defOf("right", "ArrowRight", "Right", "arm", (st ? "pad" : "cpad") + " arm right"),
-  ...(st ? [defOf("home", "KeyH", "Home", "room", "room home"), defOf("research", "KeyR", "Pods", "room", "room research"), defOf("vivarium", "KeyB", "Vivarium", "room", "room vivarium"), defOf("library", "KeyL", "Library", "room", "room library")] : []),
+  ...(st ? [defOf("home", "KeyH", "Home", "room", "room home"), defOf("research", "KeyR", "Nursery", "room", "room research"), defOf("vivarium", "KeyB", "Vivarium", "room", "room vivarium"), defOf("library", "KeyL", "Library", "room", "room library")] : []),
   defOf("call", "KeyC", "Call", "call", "round call"), defOf("back", "Escape", "Back", "back", "round " + (st ? "back" : "cback")), defOf("confirm", "Enter", "Confirm", "confirm", "round confirm"),
 ];
 const trays = {};   // the mounted trays: { update({ plan, snap, tips }) }

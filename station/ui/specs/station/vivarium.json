@@ -1298,7 +1298,7 @@
    "swap": "Swap {a} and {b}",
    "tuck": "Tuck {name} away ⚡{p}",
    "bringOut": "Bring {name} out ⚡{p}",
-   "breed": "Cross {a} and {b}",
+   "breed": "Pair {a} and {b}",
    "plate": {
     "look": "Look at {name}",
     "takealong": "Take {name} along",
@@ -1307,7 +1307,7 @@
     "out": "Bring {name} out ⚡{p}",
     "tuckFree": "Tuck {name} away · free",
     "outFree": "Bring {name} out · free · at once",
-    "breed": "Cross {name} with…",
+    "breed": "Pair {name} with…",
     "return": "Return {name}",
     "incubator": "Go to the Incubator",
     "moveTo": "Move {name} to",
@@ -1329,7 +1329,7 @@
    "out": "Bring out",
    "tuckFree": "free",
    "outFree": "free · at once",
-   "breed": "Cross",
+   "breed": "Pair",
    "return": "Return",
    "incubator": "Go to the Incubator",
    "moveTo": "Move to",
@@ -1349,7 +1349,7 @@
    "docked": "on the Companion",
    "coming": "back in {n} {turn|turns}",
    "comingOne": "back in 1 turn",
-   "resting": "resting after a cross",
+   "resting": "resting after a pair",
    "bonded": "bonded",
    "elder": "elder",
    "tucked": "since turn {n}"
@@ -1379,9 +1379,9 @@
    "home": "Back to its place in {Room}",
    "homeAway": "Away with the Companion · comes home when it docks",
    "breedYoung": "young · grows up {when}",
-   "breedResting": "resting after a cross",
+   "breedResting": "resting after a pair",
    "breedOne": "none of its kind at home yet",
-   "breedNone": "None of its kind can cross now",
+   "breedNone": "None of its kind can pair now",
    "breedFamily": "only its family at home · find another out exploring",
    "partnerFamily": "family · find another out exploring",
    "returnBond": "A bond is for good",
@@ -1393,12 +1393,12 @@
    "partnerYoung": "young · grows up {when}",
    "partnerTucked": "tucked away · bring it out first",
    "partnerOut": "out with the Companion",
-   "partnerResting": "resting after a cross",
+   "partnerResting": "resting after a pair",
    "resting": "resting · {n} min",
    "moveOne": "No other room yet · add a room",
    "moveOne4": "No other room to move to",
    "swapStays": "{name} is one of the picks · it stays in {Room}",
-   "pairCannot": "this pair cannot cross this turn",
+   "pairCannot": "this pair cannot pair this turn",
    "turns": "{n} {turn|turns}",
    "turnsOne": "1 turn"
   },
@@ -1461,18 +1461,18 @@
      "It grows up {when}"
     ],
     "resting": [
-     "{name} is resting after a cross"
+     "{name} is resting after a pair"
     ],
     "one": [
      "None of its kind at home yet",
-     "An expedition can find one to cross with"
+     "An expedition can find one to pair with"
     ],
     "none": [
-     "None of its kind can cross now"
+     "None of its kind can pair now"
     ],
     "family": [
      "Only {name}'s family is at home",
-     "An expedition can find one to cross with"
+     "An expedition can find one to pair with"
     ],
     "move1": [
      "There is no other room yet",
@@ -1493,7 +1493,7 @@
     ],
     "kind": [
      "Another kind",
-     "A cross needs two of one kind"
+     "A pair needs two of one kind"
     ],
     "stays": [
      "{name} is one of the picks",
@@ -1560,7 +1560,7 @@
   },
   "crumb": "| Mibis",
   "pair": {
-   "head": "Cross {A} with…",
+   "head": "Pair {A} with…",
    "foot": "See {A} and {B}",
    "onboard": "on the Companion",
    "tucked": "tucked away",
@@ -1596,11 +1596,11 @@
     ],
     "close": [
      "hidden looks show more, blends stay near the middle",
-     "the child rests longer after each cross"
+     "the child rests longer after each pair"
     ],
     "same": [
      "hidden looks show a lot, blends barely move",
-     "the child rests much longer after each cross"
+     "the child rests much longer after each pair"
     ]
    },
    "state": {

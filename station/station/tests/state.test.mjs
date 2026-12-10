@@ -697,9 +697,9 @@ test("rooms: a young placed starts her clocks then; Make room tucks one away for
   S.seedAdults(st, "S01", 9, 8 - S.housed(st).length, settings); assert.equal(S.vivFull(st, settings), true);
   const w = young(99), e0 = st.e, victim = S.inRoom(st, 0)[0], room = victim.room, r = S.makeRoomFor(st, sv, 99, victim, settings);
   assert.equal(r.ok, true, r.key); assert.equal(S.inStore(victim), true); assert.equal(w.room, room); assert.equal(st.e, e0 - S.tuckPrice(st, settings, victim), "Tuck away's own price"); assert.equal(S.inCapsule(st, w), false);
-  const land = young(77); st.e = 9; const l = S.youngToLand(st, sv, 77, settings, now); assert.equal(l.ok, true, l.key); assert.equal(S.inStore(land), true); assert.equal(st.caps[0], null); assert.equal(land.tucked.from, null);
+  const land = young(77); st.e = 9; const l = S.youngToLand(st, sv, 77, settings, now); assert.equal(l.ok, true, l.key); assert.equal(st.e, 9, "from the hatch the land costs nothing"); assert.equal(S.inStore(land), true); assert.equal(st.caps[0], null); assert.equal(land.tucked.from, null);
   assert.match(st.log.at(-1), /Tucked \S+ away/); assert.doesNotMatch(st.log.at(-1), /its place in/);
-  const stuck = young(78); st.e = 0; assert.equal(S.youngToLand(st, sv, 78, settings).ok, false); assert.equal(S.inCapsule(st, stuck), true, "short of Energy she stays in her capsule"); assert.deepEqual(S.youngToLand(st, sv, 5555, settings), { ok: false, key: "gone" });
+  const broke = young(78); st.e = 0; assert.equal(S.youngToLand(st, sv, 78, settings).ok, true, "with no Energy at all she still goes"); assert.equal(S.inStore(broke), true); assert.ok(S.tuckPrice(st, settings, victim) > 0, "one who lives in a room keeps the price"); assert.deepEqual(S.youngToLand(st, sv, 5555, settings), { ok: false, key: "gone" });
   const nobody = young(79); assert.deepEqual(S.makeRoomFor(st, sv, 79, S.inRoom(st, 1)[0] ?? victim, settings).ok, false, "a tucked victim or no Energy refuses and she stays"); assert.equal(S.inCapsule(st, nobody), true);
 });
 test("rooms: a young mibi returns (paying nothing) and its place is free at once; the shed pod is due at max(born + adultTurns, releasedAt) + 2", () => {

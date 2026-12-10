@@ -24,12 +24,21 @@ export function standOf(sp, mb, fr) {
   return placedAt(id, 96, 88) ? { id, disc: false, looks } : { id: faceOf(sp, mb, fr), disc: true, looks };
 }
 
-// The kin and pod lines of the bottom row, wrapped to end `gap` left of the action slot (its word, right-aligned,
-// and the ✓ after it); the block grows upward from the pod line's baseline.
-function kinLines(readout, zone, slot, model) {
+// The line picture 6 keeps for "what it takes, and how long": the price in the top bar's own signs and numbers ("⚡ 2 ❀ 2", the engine's crossCost), then the pod's time. What he is short of,
+// or the refusal of a press, takes the whole line's place and is said in the screen's words ("Needs 2 Energy more"). A free pairing shows the time alone.
+function takesLine(st, settings, Sg, readout, refused) {
+  const c = S.crossCost(settings), cost = [c.e ? "⚡ " + c.e : "", c.s ? "❀ " + c.s : ""].filter(Boolean).join(" ");
+  const why = refused?.replace(/^Pair them · /, "") ?? (S.canPay(st, c.e, c.d, c.s) ? "" : S.shortText(st, c.e, c.d, c.s));
+  if (why) return S.cap(why.replace(/⚡ (\d+)/, (_, n) => fill(Sg.shortEnergy, { n })).replace(/❀ (\d+)/, (_, n) => fill(Sg.shortEssence, { n })));
+  return [cost, readout.pod].filter(Boolean).join(" · ");
+}
+
+// The bottom row's two lines, the kin line and the takes line, wrapped to end `gap` left of the action slot (its word, right-aligned,
+// and the ✓ after it); the block grows upward from the last line's baseline.
+function kinLines(readout, takes, zone, slot, model) {
   const line = zone.kinLine, inRole = (role) => measureRole(model.metrics, model.frameSpec, role);
   const slotLeft = slot ? zone.ok.right - inRole(zone.ok.role)(slot) : zone.ok.key[0];
-  const lines = [readout.kin, readout.pod].flatMap((tx) => wrapLines(inRole(line.role), tx, slotLeft - line.gap - line.x));
+  const lines = [readout.kin, takes].flatMap((tx) => wrapLines(inRole(line.role), tx, slotLeft - line.gap - line.x));
   return lines.map((tx, at) => ({ tx, base: line.baseline + line.pitch - (lines.length - 1 - at) * line.pitch }));
 }
 
@@ -77,11 +86,9 @@ export function pairView(view, m, spec, req) {
   else text(R.noAim, A.head.x, A.head.baseline + A.noAim.dy, A.head.role);
   if (b && R.chances.length) { text(Sg.chanceHead, A.chanceX, A.head.baseline, A.head.role); [R.both, ...R.chances].forEach((w, i) => text(w, A.chanceX, A.lines.top + i * A.lines.pitch, A.lines.role)); }
   const block = b ? S.pairBlock(st, sv, a, b, settings) : "", can = !!b && !block;
-  // item 6: a refused ✓ says why where its word was (the page screens have no foot line)
-  const plain = x.refused?.replace(/^Pair them · /, "").replace(/⚡ (\d+)/, (_, n) => fill(Sg.shortEnergy, { n }));
-  const refusal = plain && S.cap(plain.replace(/❀ (\d+)/, (_, n) => fill(Sg.shortEssence, { n })));
-  const slot = R.done || !can ? "" : refusal || Sg.pairThem;
-  if (b) kinLines(R, Z, slot, m).forEach(({ tx, base }) => text(tx, Z.kinLine.x, base, Z.kinLine.role));
+  // a refused ✓ says why on the line about what the pairing takes, never over its word or the lines beside it (the page screens have no foot line)
+  const slot = R.done || !can ? "" : Sg.pairThem, takes = can ? takesLine(st, settings, Sg, R, x.refused) : "";
+  if (b) kinLines(R, takes, Z, slot, m).forEach(({ tx, base }) => text(tx, Z.kinLine.x, base, Z.kinLine.role));
   if (R.done) text(R.done, Z.done.x, Z.done.baseline, Z.done.role);
   else if (slot) text(slot, Z.ok.right, Z.ok.baseline, Z.ok.role, "r");
   const pic = { size: [spec.regions.page.rect[2], spec.regions.page.rect[3]], stands, names, plates, bars, cards, ok: can ? Z.ok.key : null };
