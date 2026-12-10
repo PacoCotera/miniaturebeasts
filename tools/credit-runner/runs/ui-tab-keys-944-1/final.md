@@ -1,0 +1,3 @@
+ui-tab-keys-944-1: tabs blur after their click (dock-bar.mjs, one line each); PR 948 open (not draft) on PacoCotera/miniaturebeasts; played on a LOCAL build, not live, not deployed.
+Before the fix an arrow after Station-then-Companion clicks does nothing (focus stays on the tab); after it the Companion moves; Enter on a Tab-focused tab still switches. 1280x800 and 915x412 pass; stills beside this file (control art slots empty locally). Station's own keys not played: the Station is asleep on a fresh local save. Public guard ok.
+Not done: stills not posted to ui (jobs write no bus posts); no live check. Model: Sonnet 5.5 (claude-sonnet-5-5). Next: build desk reads PR 948; lead marks it ready after merge and a live check.
