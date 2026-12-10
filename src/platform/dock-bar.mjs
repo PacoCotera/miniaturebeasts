@@ -13,8 +13,8 @@ function pick(name, on_tab) {
   on_tab(name);
 }
 
-// ids are the page's element ids; on_tab(name) takes 'companion' or 'station'; on_dock() the Dock control pressed.
-export function bar_open(on_tab, on_dock) {
+// ids are the page's element ids; on_tab(name) takes 'companion' or 'station'; on_dock() the Dock control pressed; on_keys() after it, to give the keys to the device in view.
+export function bar_open(on_tab, on_dock, on_keys) {
   for (
     const id of [
       'tab-companion', 'tab-station', 'tab-dot', 'dock-key', 'dock-mark', 'dock-word', 'dock-hint', 'frame-notice',
@@ -27,7 +27,7 @@ export function bar_open(on_tab, on_dock) {
   el.companion.addEventListener('click', () => { pick('companion', on_tab); el.companion.blur(); });
   el.station.addEventListener('click', () => { pick('station', on_tab); el.station.blur(); });
   el['dock-key'].addEventListener(
-    'click', () => { if (el['dock-key'].getAttribute('aria-disabled') !== 'true') on_dock(); el['dock-key'].blur(); }
+    'click', () => { if (el['dock-key'].getAttribute('aria-disabled') !== 'true') on_dock(); el['dock-key'].blur(); on_keys(); }
   );
   keys_on = on_dock;
   window.addEventListener('keydown', dock_key, true);
