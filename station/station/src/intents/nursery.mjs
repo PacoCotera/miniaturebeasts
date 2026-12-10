@@ -20,10 +20,16 @@ export function openNursery(h, opts = {}) {
   const p = pods(h), from = opts.from ?? (h.ui.screen !== "pods" ? h.ui.screen : p.from ?? "home");
   p.page = null; p.cmp = null; p.view = "nursery"; p.only = null; p.arrival = opts.arrival ?? null; p.from = from === "pods" ? "home" : from; p.podKey = null; p.act = "grow"; p.askGo = false; p.order = p.order ?? "newest";
   const rows = rowsOf(h), k = opts.pod ? rows.findIndex((r) => r.ids.includes(opts.pod)) : -1;
-  const at = opts.cap != null ? ["caps", opts.cap] : k >= 0 ? ["shelf", k] : opts.last && rows.length ? ["shelf", rows.length - 1] : null;
-  p.ring = at ? { z: at[0], i: at[1] } : undefined; p.first = 0;
+  p.ring = entryRing(opts, k, rows.length); p.first = 0;
   h.goto("pods");
   if (opts.pod && k >= 0 && opts.open) openPod(h, rows[k]);
+}
+// Where the ring starts: the named capsule, else the named pod's row, else the last row; none leaves the nursery's own default.
+function entryRing(opts, row, count) {
+  if (opts.cap != null) return { z: "caps", i: opts.cap };
+  if (row >= 0) return { z: "shelf", i: row };
+  if (opts.last && count) return { z: "shelf", i: count - 1 };
+  return undefined;
 }
 // ✓ on the arrival: the pods that came home are on the shelf (the dock put them there); the Nursery shows the whole shelf, the ring on the
 // first row that brings a look new to the player, else on the first that came.
