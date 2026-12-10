@@ -6,7 +6,7 @@ import { FLAG, ABSENT, LM_CELL, LM_TILE, land_make } from '../render/map-fixture
 import { mappack_new, mappack_start, mappack_cell, mappack_bytes } from '../land/map-pack.mjs';
 import { mapfile_new, mapfile_load } from '../store/mapfile.mjs';
 import { MAPFILE_CELLS, MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
-import { MAPCARD_LINES, SWEEP_BEAT, SWEEP_BOLT } from '../data/map.mjs';
+import { MAPCARD_LINES, SWEEP_BEAT, SWEEP_BOLT, MAPPIECE_BEAT_20, MAPPIECE_BOLT_20 } from '../data/map.mjs';
 import {
   game_new, game_set_entered, game_cell_lift, game_sweep_put, game_kinds_put, game_fruit_known_put, game_trod_put, game_set_cell,
   game_set_target_who,
@@ -23,7 +23,7 @@ import { type_clean, type_w, MSG_ROOM } from './type.mjs';
 import { WAY_N } from '../data/walk.mjs';
 import { world_hold } from '../state/map-world-fixture.test.mjs';
 import { PHASE_MAP } from '../data/expedition.mjs';
-import { map_card_lines, map_card_finder, target_name } from './map-card.mjs';
+import { map_card_lines, map_card_finder, target_name, card_pieces } from './map-card.mjs';
 
 const loaded = { realm: { land: new Uint8Array(MAPFILE_CELLS) }, map: land_make() };
 const MANY = 20;
@@ -231,7 +231,18 @@ test('a skull the map marks says where the lost pods lie, first when a beat or a
   strike_skull_set(game.strike, FLAG);
   assert.deepEqual(card(game, FLAG), ['Meadow · seen today', 'your lost pods lie here']);
   game_sweep_put(game, FLAG, 0, SWEEP_BOLT, 3);
-  assert.deepEqual(card(game, FLAG), ['Meadow · seen today', 'your lost pods lie here, a charged stone']);
+  // the two pieces before the words take 48 of the line's 400: the bolt's meaning would crowd it out, so it goes whole with its piece
+  assert.deepEqual(card(game, FLAG), ['Meadow · seen today', 'your lost pods lie here']);
+});
+
+test('the sign line and the landmark line stand on the map\'s own pieces', () => {
+  const game = game_new_on(3);
+  game_set_entered(game, FLAG);
+  game_sweep_put(game, FLAG, 0, SWEEP_BOLT | SWEEP_BEAT, 3);
+  const lines = [];
+  map_card_lines(loaded, game, FLAG, lines, MANY);
+  assert.deepEqual(lines, ['Meadow · seen today', 'a pod not found yet, a charged stone']);
+  assert.deepEqual(card_pieces, [[], [MAPPIECE_BEAT_20, MAPPIECE_BOLT_20]]);
 });
 
 test('a gate leads to the place beyond when that place is seen', () => {

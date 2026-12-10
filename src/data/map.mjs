@@ -239,6 +239,7 @@ export const CUE_BAND = 24;
 // The card under the menu's map (ui/map-card.mjs) stands in the message box: four lines of 20 px, 12 for its frame and 8 off the bottom
 // line. The menu's map draws its land in the view above that room, so the card never covers the cursor's place.
 export const MAPCARD_LINES = 4;
+export const MAPCARD_ICON_STEP = 24;   // a piece on the card's line: its 20 px and 4 before the words
 export const MAPCARD_LINES_ROOM = 10;   // the Station's map room has the room of its panel for the card's lines
 export const MAPCARD_ROOM = MAPCARD_LINES * 20 + 12 + 8;
 
