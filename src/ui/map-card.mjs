@@ -174,8 +174,8 @@ function gate_line(loaded, game, cell, side) {
 // Where Go there is offered the line begins with its words. The place the walk stands in has no way: it is here.
 function way_line(game, cell) {
   if (cell !== target_place(game) || cell === game.cell) return '';
-  const seen = map_way_crossings(game, game.cell, cell);
-  if (seen < 0 || way_drawn(game, game.cell, cell) === 0) return WORD_WAY_NONE;   // the card says what the map draws
+  const seen = way_drawn(game, game.cell, cell) - 1;   // the card says what the map draws: its crossings, none where it draws none
+  if (seen < 0) return WORD_WAY_NONE;
   const go = map_go_there_crossings(game);   // Go there walks the way over places he has been in, which can be longer than the seen way
   const crossings = go > 0 ? go : seen;
   const lead = go > 0 ? WORD_GO_THERE : '';
