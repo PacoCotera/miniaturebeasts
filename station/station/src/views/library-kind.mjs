@@ -8,7 +8,7 @@ import * as Lib from "../library.mjs";
 import { frameOf } from "../genome.mjs";
 import { keyToken } from "../looks.mjs";
 import { lookName } from "../nursery.mjs";
-import { boardOf, boardColumns } from "../nursery-board.mjs";
+import { boardOf, boardColumns, stripRim, stripGroups } from "../nursery-board.mjs";
 import { scalePlace, shapeOf } from "../trait-shapes.mjs";
 import { faceOf } from "./page-props.mjs";
 import { whichPods } from "./holds-props.mjs";
@@ -95,8 +95,11 @@ function sideColumn(kind, writer) {
   let top = P.family.headBase;
   const family = familyOf(ctx.st, ctx.sv, kind.sid, P.family.max);
   if (family.length) { peopleOf(kind, writer, family, out); top += P.family.block; }
-  const strip = board.strip.slice(0, P.strip.max);
-  if (strip.length) { writer.text(Sg.strip.toUpperCase(), P.strip.x, top, P.strip.headRole); stripOf(kind, writer, strip, top, out); top += P.strip.top + strip.length * P.strip.pitch + P.strip.after; }
+  for (const group of stripGroups(board.strip, P.strip.max)) {
+    writer.text(stripHeading(kind, group).toUpperCase(), P.strip.x, top, P.strip.headRole);
+    stripOf(kind, writer, group.items, top, out);
+    top += P.strip.top + group.items.length * P.strip.pitch + P.strip.after;
+  }
   const Pn = P.pins; out.pins = [Pn.x, Math.max(top, Pn.minTop), Pn.w, Pn.h];
   writer.text(Sg.pins, Pn.x + Pn.label.dx, out.pins[1] + Pn.label.dy, Pn.label.role);
   return out;
@@ -112,11 +115,15 @@ function peopleOf(kind, writer, family, out) {
     out.people.push({ id: mb.id, name: S.cap(mb.name ?? ""), where });
   });
 }
+// The words over a group of the strip: the green looks stand under the shelf board's heading, the wild ones under "seen out there".
+const stripHeading = (kind, group) => (group.green
+  ? fill(kind.pods.strings.nursery.holds.stripHead, { kind: kind.fr.species.name.toLowerCase() })
+  : kind.spec.l2.strings.strip);
 function stripOf(kind, writer, strip, top, out) {
   const { spec, pods } = kind, T = spec.l2.board.side.strip, Hs = pods.strings.nursery.holds;
   strip.forEach((s, k) => {
     const y = top + T.top + k * T.pitch;
-    out.strip.push({ kind: s.shape === "scale" ? "scale" : "shows", x: T.x, y, d: T.d, master: s.card?.master ?? s.round ?? null, window: s.card?.window ?? null, flip: !!s.card?.flip, rim: "seen" });
+    out.strip.push({ kind: s.shape === "scale" ? "scale" : "shows", x: T.x, y, d: T.d, master: s.card?.master ?? s.round ?? null, window: s.card?.window ?? null, flip: !!s.card?.flip, rim: stripRim(s) });
     writer.text(lookName(s.shape === "scale", s.word, s.traitName), T.x + T.textDx, y + T.nameDy, T.nameRole);
     writer.text(whichPods(Hs, s), T.x + T.textDx, y + T.podsDy, T.podsRole);
   });

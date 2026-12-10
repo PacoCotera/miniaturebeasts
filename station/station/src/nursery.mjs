@@ -3,13 +3,13 @@
 //   A row is an ORIGIN, not a pod: pods of the same parents, or left by the same wild one, cannot be told apart before they hatch, so they stand together with one line of what is known and a count.
 //   Found pods: one wild one = a kind at a place, brought by one crate (kind, place, crate). A pod of your own pair (p.parents, the two mibis' ids; made at step 8) is the pair. A shed pod is the returned one's line.
 import * as S from "./state.mjs";
-import { frameOf, traitState, wornLooks } from "./genome.mjs";
+import { frameOf, traitState } from "./genome.mjs";
 import { shapeOf, scalePlace, scaleAt, scaleEnds } from "./trait-shapes.mjs";
+import { END, lookIsNew, endIsTaken } from "./new-to-you.mjs";
 
 export const ORDERS = ["newest", "parents"];   // the pad changes the order; the rows that bring something new always come first
 
-export const END = 0.3;   // the ends of a scale: the first and last 30 % of the catalogue
-const living = (st) => st.mibis.filter((m) => !m.released);
+export { END };
 // The origin of a pod, the one key its row is made by.
 export function originKey(p) {
   if (Array.isArray(p.parents) && p.parents.length === 2) return "pair:" + p.parents.map((q) => q?.id ?? q).sort().join("+");
@@ -38,11 +38,8 @@ const pickWords = (list, max) => {
 export const lookName = (isScale, word, traitName) => (isScale ? `${word} ${traitName.toLowerCase()}` : word);
 // Whether none of your living mibis of the kind shows a word (a gold "new to you").
 export function newToYou(st, p, w) {
-  const fr = frameOf(S.speciesOf(p)), t = fr?.chapters.flatMap((c) => c.traits).find((x) => x.id === w.trait); if (!t) return false;
-  return !living(st).filter((m) => S.speciesOf(m) === S.speciesOf(p) && m.genome).some((m) => {
-    if (w.kind === "set") return traitState(fr, t, m.genome)?.shows === w.word || wornLooks(fr, t, m.genome).includes(w.word);
-    const pl = scalePlace(fr, t, m.genome); return !!pl && Math.abs(pl.shows - w.at) <= END;
-  });
+  const species = S.speciesOf(p), fr = frameOf(species), t = fr?.chapters.flatMap((c) => c.traits).find((x) => x.id === w.trait); if (!t) return false;
+  return w.kind === "set" ? lookIsNew(st, species, fr, t, w.word) : !endIsTaken(st, species, fr, t, w.at);
 }
 // The two parents a pod of your own pair kept, each with its genome and kind (a returned parent changes nothing; a pod from before
 // the snapshots uses the parents living by id); null with no two to read.
@@ -59,35 +56,31 @@ export function greenOf(st, pod) {
   } catch { return null; }
 }
 // A scale's ends the green could reach that none of the mine stands near.
-function scaleNews(fr, trait, land, mine) {
+function scaleNews(st, species, fr, trait, land) {
   const blend = land.blends[trait.id]; if (!blend) return [];
   const span = blend.range.map((val) => scaleAt(fr, trait, val)), lo = Math.min(...span), hi = Math.max(...span);
   const ends = scaleEnds(trait).ends, out = [];
   const reach = (at) => (at === 0 ? lo <= END : hi >= 1 - END);
-  const nearAt = (own, at) => { const val = scalePlace(fr, trait, own.genome)?.shows; return val != null && Math.abs(val - at) <= END; };
   for (const at of [0, 1]) {
-    if (reach(at) && !mine.some((own) => nearAt(own, at))) {
+    if (reach(at) && !endIsTaken(st, species, fr, trait, at)) {
       out.push({ word: ends[at] ?? "", trait: trait.id, kind: "scale", at, isNew: true });
     }
   }
   return out;
 }
 // A set's looks the green could bring that none of the mine shows.
-function setNews(fr, trait, land, mine) {
-  const shown = new Set(mine.flatMap((own) => wornLooks(fr, trait, own.genome)));
-  const fresh = (land.sets[trait.id] ?? []).filter((look) => !shown.has(String(look)));
-  return fresh.map((look) => ({ word: look, trait: trait.id, kind: "set", isNew: true }));
+function setNews(st, species, fr, trait, land) {
+  return (land.sets[trait.id] ?? []).filter((look) => lookIsNew(st, species, fr, trait, String(look))).map((look) => ({ word: look, trait: trait.id, kind: "set", isNew: true }));
 }
-const traitNews = (fr, trait, land, mine) => {
+const traitNews = (st, species, fr, trait, land) => {
   if (trait.nature === "doing") return [];
-  return shapeOf(fr, trait) === "scale" ? scaleNews(fr, trait, land, mine) : setNews(fr, trait, land, mine);
+  return shapeOf(fr, trait) === "scale" ? scaleNews(st, species, fr, trait, land) : setNews(st, species, fr, trait, land);
 };
 // What a green could bring that none of your living mibis of the kind shows: a scale's end (the first or last END of the catalogue) or a set's look, in the kind's order, as the same word kinds knownWords gives.
 // The one list behind the shelf row's words, its "new to you", the board's gold and its strip.
 export function newInGreen(st, species, land) {
   const fr = frameOf(species); if (!fr || !land) return [];
-  const mine = living(st).filter((m) => S.speciesOf(m) === species && m.genome);
-  return fr.chapters.filter((ch) => !ch.sealed).flatMap((ch) => ch.traits.flatMap((trait) => traitNews(fr, trait, land, mine)));
+  return fr.chapters.filter((ch) => !ch.sealed).flatMap((ch) => ch.traits.flatMap((trait) => traitNews(st, species, fr, trait, land)));
 }
 // The shelf: rows, the new ones first, then the order the pad chose. A row: { key, kind: wild | pair | line, species, place, count, ids, words: [{ word, trait, kind, isNew }], land (a pair's green, or null), kept (a pair's two parents as the pod kept them, or null), news (every look the row could bring that is new to you), parents: [{ id, name }], isNew, newest, title }
 export function shelfRows(st, order = "newest", only = null) {   // only: the row keys "Show the pods" on the board keeps (station step 9-1); null shows every row

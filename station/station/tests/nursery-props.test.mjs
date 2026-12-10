@@ -69,7 +69,7 @@ test("forty pods are a few rows with counts, six on screen at most; the shelf sc
 
 test("a gold tag marks the rows that bring something new, and those rows come first", () => {
   const { st } = home([podOf(0, "pond", 1), podOf(1, "meadow", 2), podOf(2, "rock", 3)]); const rows = N.shelfRows(st);
-  const t = texts(props(st, base())); assert.equal(t.filter((x) => x === Sg.newToYou).length, rows.filter((r) => r.isNew).length);
+  const t = texts(props(st, base())); assert.equal(t.filter((x) => x === Sg.newToYou || x.startsWith("new: ")).length, rows.filter((r) => r.isNew).length);   // the tag names the look when the name fits (picture 9a)
   assert.ok(rows[0].isNew || rows.every((r) => !r.isNew));
 });
 
