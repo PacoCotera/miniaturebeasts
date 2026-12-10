@@ -41,10 +41,11 @@ const priceOf = (s) => +String(s ?? "").replace(/[^0-9]/g, "") || 0;
 // the ring after a mibi left the room view's field (tucked away, returned): the nearest mibi in the room, else its chip
 function ringAfterLeaving(h) { const v = viv(h); v.f = null; const b = build(h), first = b.props.focus.targets.find((t) => idOf(t.id) != null && t.group !== "plate"); v.f = first ? first.id : "room." + String(h.st.face?.room ?? 0); }
 
-// The empty room's one plate: the nursery, the ring on the young in her capsule, else on the pod that waits there (picture 14).
+// The empty room's one plate: the nursery, the ring on the capsule the room's line speaks of (a young who waits, a pod ready to hatch, else one growing),
+// else on the pod that waits there (picture 14).
 function toFirstPod(h) {
-  const young = S.waitingYoung(h.st);
-  openNursery(h, { from: "home", pod: h.st.tray[0]?.id, ...(young ? { cap: young.capsule } : {}) });
+  const young = S.waitingYoung(h.st), ready = S.readyCapsule(h.st, h.settings, h.now()), cap = young?.capsule ?? (ready >= 0 ? ready : S.capsuleBuds(h.st)[0]);
+  openNursery(h, { from: "home", pod: h.st.tray[0]?.id, ...(cap != null ? { cap } : {}) });
 }
 
 function plateDo(h, target, act = null) {
