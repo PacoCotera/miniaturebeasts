@@ -15,7 +15,7 @@ import { holdsIntent, openHolds } from "../src/intents/holds.mjs";
 
 const spec = JSON.parse(readFileSync(path.resolve(import.meta.dirname, "../../ui/specs/station/pods.json"), "utf8")), G = spec.strings.goal, max = spec.regions.page.holds.strip.max;
 const trait = (fr, id) => fr.chapters.flatMap((c) => c.traits).find((t) => t.id === id);
-const host = (st, hold = { i: 0 }) => { const said = []; return { st, said, ui: { pods: { view: "holds", order: "newest", hold, ring: null } }, specs: { pods: spec }, save() { this.saved = (this.saved ?? 0) + 1; }, say: (t) => said.push(t) }; };
+const host = (st, hold = { row: 0 }) => { const said = []; return { st, said, ui: { pods: { view: "holds", order: "newest", hold, ring: null } }, specs: { pods: spec }, save() { this.saved = (this.saved ?? 0) + 1; }, say: (t) => said.push(t) }; };
 const texts = (st, ui) => { const view = holdsView({}, { st, ui }, spec, (r) => r.id ?? "pic"); return view.page.scale.texts.map((t) => t.text); };
 
 test("the goal: old saves read null; setting, replacing and clearing; it survives the save and a new aim", () => {
@@ -45,7 +45,7 @@ test("the block's two lines on the seed 1657 household: 1 in 4 from the pair's t
   const b = goalBlockOf(st, "S01");
   assert.equal(b.pair.share, 0.25); assert.equal(b.pair.pods, 2); assert.equal(b.pair.one.words, `${S.cap(tita.name)} + ${S.cap(kenya.name)}`);
   assert.deepEqual(b.carriers, [S.cap(kenya.name)]); assert.equal(b.wild, true); assert.ok(b.card?.master, "the look's own card");
-  const view = texts(st, { view: "holds", order: "newest", hold: { z: "block" } });
+  const view = texts(st, { view: "holds", order: "newest", hold: { zone: "block" } });
   assert.ok(view.includes(G.head.toUpperCase())); assert.ok(view.includes("the saddle"));
   assert.ok(view.includes(`1 in 4 · 2 pods of ${S.cap(tita.name)} + ${S.cap(kenya.name)}`), view.join("|"));
   assert.ok(view.includes(`Carried by ${S.cap(kenya.name)} · seen on a wild Loika`), view.join("|"));
@@ -55,22 +55,22 @@ test("the block's two lines on the seed 1657 household: 1 in 4 from the pair's t
 test("picture 1 and 6 on the keys: ↑ from the first row to a look; ✓ sets the goal, the block takes the strip's place; ✓ on the block clears it and the strip comes back", () => {
   const st = household(), h = host(st), p = h.ui.pods; openHolds(h);
   assert.ok(holdsOf(st, p, max).board.strip.length > 0 && holdsOf(st, p, max).place.cards.length > 0, "the strip's own looks take the ring");
-  holdsIntent(h, null, "step:up"); assert.deepEqual(p.hold, { z: "strip", k: 0 });
+  holdsIntent(h, null, "step:up"); assert.deepEqual(p.hold, { zone: "strip", card: 0 });
   const first = holdsOf(st, p, max).place.cards[0];
   assert.ok(texts(st, p).includes(G.set.replace("{look}", `the ${first.word}`)), "✓ says what it does");
-  holdsIntent(h, null, "step:right"); assert.deepEqual(p.hold, { z: "strip", k: 1 }); holdsIntent(h, null, "step:left");
+  holdsIntent(h, null, "step:right"); assert.deepEqual(p.hold, { zone: "strip", card: 1 }); holdsIntent(h, null, "step:left");
   holdsIntent(h, null, "confirm");
-  assert.deepEqual(goalOf(st, "S01"), { trait: first.trait, look: first.word }); assert.equal(h.saved, 1); assert.deepEqual(p.hold, { z: "block" });
+  assert.deepEqual(goalOf(st, "S01"), { trait: first.trait, look: first.word }); assert.equal(h.saved, 1); assert.deepEqual(p.hold, { zone: "block" });
   assert.ok(holdsOf(st, p, max).block, "the block stands in the strip's place"); assert.ok(texts(st, p).includes(G.clear));
   assert.ok(!texts(st, p).some((x) => x.includes("shows these yet".toUpperCase())) && !texts(st, p).some((x) => x.toLowerCase().includes("none of your")), "the strip's heading is gone");
-  holdsIntent(h, null, "step:down"); assert.deepEqual(p.hold, { i: 0 }); holdsIntent(h, null, "step:up"); assert.deepEqual(p.hold, { z: "block" });
+  holdsIntent(h, null, "step:down"); assert.deepEqual(p.hold, { row: 0 }); holdsIntent(h, null, "step:up"); assert.deepEqual(p.hold, { zone: "block" });
   holdsIntent(h, null, "confirm");
-  assert.equal(goalOf(st, "S01"), null); assert.equal(holdsOf(st, p, max).block, null); assert.deepEqual(p.hold, { z: "strip", k: 0 }, "the strip is back, the ring on its first look");
+  assert.equal(goalOf(st, "S01"), null); assert.equal(holdsOf(st, p, max).block, null); assert.deepEqual(p.hold, { zone: "strip", card: 0 }, "the strip is back, the ring on its first look");
   assert.ok(texts(st, p).some((x) => x.toLowerCase().includes("none of your")));
 });
 
 test("setting another look replaces the goal; a look of a scale is not offered", () => {
-  const st = household(), h = host(st, { z: "strip", k: 0 }), p = h.ui.pods; openHolds(h); p.hold = { z: "strip", k: 0 };
-  holdsIntent(h, null, "confirm"); const a = goalOf(st, "S01"); clearGoal(st, "S01"); p.hold = { z: "strip", k: 1 }; holdsIntent(h, null, "confirm");
-  assert.notDeepEqual(goalOf(st, "S01"), a); assert.ok(holdsOf(st, { ...p, hold: { z: "strip" } }, max).place.cards.every((s) => s.shape === "set"));
+  const st = household(), h = host(st, { zone: "strip", card: 0 }), p = h.ui.pods; openHolds(h); p.hold = { zone: "strip", card: 0 };
+  holdsIntent(h, null, "confirm"); const a = goalOf(st, "S01"); clearGoal(st, "S01"); p.hold = { zone: "strip", card: 1 }; holdsIntent(h, null, "confirm");
+  assert.notDeepEqual(goalOf(st, "S01"), a); assert.ok(holdsOf(st, { ...p, hold: { zone: "strip" } }, max).place.cards.every((s) => s.shape === "set"));
 });

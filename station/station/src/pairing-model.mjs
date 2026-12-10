@@ -17,7 +17,8 @@ const living = (st, kind) => st.mibis.filter((m) => !m.released && S.speciesOf(m
 export function aimOf(st, kind) {
   const fr = frameOf(kind); if (!fr) return null;
   st.aim ??= {};
-  if (!st.aim[kind]?.traits) { const a = P.makeAim(fr, living(st, kind)); if (a) st.aim[kind] = { ...a, pin: st.aim[kind]?.pin ?? null }; }   // a record holding only the goal (goal.mjs) has no aim yet
+  // a record holding only the goal (goal.mjs) has no aim yet
+  if (!st.aim[kind]?.traits) { const a = P.makeAim(fr, living(st, kind)); if (a) st.aim[kind] = { ...a, pin: st.aim[kind]?.pin ?? null }; }
   return st.aim[kind]?.traits ? st.aim[kind] : null;
 }
 // The aim's looks as the player reads them (station step 8-5): the marking's own name (saddle, bands...) and the eyes' word (the look the aimed step falls in), taken from a household mibi that carries the copy,
@@ -60,7 +61,11 @@ export function markingChoices(st, first, second) {
   return markingsOf(st, first, second).map((w) => ({ word: w, isNew: !!tm && lookIsNew(st, kind, fr, tm, w) }));
 }
 const traitWords = (Sg, aim, t, i, looks) => (i === 0 ? fill(Sg.aimMarking, { look: looks?.marking || t.look }) : looks?.eyes ? fill(Sg.aimEyesLook, { look: looks.eyes }) : fill(Sg.aimEyes, { i: t.idx + 1, n: t.of }));
-export const chanceWords = (Sg, p) => { const w = P.inWords(p); return w === "never" ? Sg.never : w === "always" ? Sg.always : w.startsWith("1 in ") ? fill(Sg.oneIn, { n: w.slice(5) }) : fill(Sg.inHundred, { n: w.split(" ")[0] }); };
+export const chanceWords = (Sg, p) => {
+  const w = P.inWords(p);
+  if (w === "never" || w === "always") return Sg[w];
+  return w.startsWith("1 in ") ? fill(Sg.oneIn, { n: w.slice(5) }) : fill(Sg.inHundred, { n: w.split(" ")[0] });
+};
 const whenWords = (Sg, n) => (n >= 60 ? "an hour" : n <= 1 ? "a minute" : n + " minutes");
 const vigourName = (Sg, v) => { const w = P.vigourWord(v); return w === "full" ? Sg.vigourFull : w === "lower" ? Sg.vigourLower : Sg.vigourLowest; };
 

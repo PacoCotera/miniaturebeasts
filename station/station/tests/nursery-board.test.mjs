@@ -126,13 +126,13 @@ test("6. ✓ on a row shows only the rows that could bring that look; ← return
   const st = world(), kind = kindOf(st), b = B.boardOf(st, kind), u = base({ ring: { z: "shelf", i: 1 } }), h = host(st, u);
   researchKey(h); const i = b.flat.findIndex((r) => r.gold); assert.ok(i >= 0);
   for (let k = 0; k < i; k++) intent(h, null, "step:down");   // the pad walks the rows (a column at a time)
-  const at = u.hold.i, row = b.flat[at]; let guard = 0; while (!row.gold && guard++ < 40) intent(h, null, "step:down");
-  const gold = b.flat.findIndex((r) => r.gold); u.hold = { i: gold }; intent(h, null, "confirm");
+  const at = u.hold.row, row = b.flat[at]; let guard = 0; while (!row.gold && guard++ < 40) intent(h, null, "step:down");
+  const gold = b.flat.findIndex((r) => r.gold); u.hold = { row: gold }; intent(h, null, "confirm");
   assert.equal(u.view, "nursery"); const news = b.byTrait[b.flat[gold].id], shown = N.shelfRows(st, "newest", u.only.keys);
   assert.deepEqual(shown.map((r) => r.key).sort(), [...news.keys].sort()); assert.ok(shown.length <= N.shelfRows(st).length);
   const t = texts(props(st, u)); assert.ok(t.includes(fillOnly(b.flat[gold].name)), "the shelf says it is filtered: " + t.join(" | "));
-  intent(h, null, "back"); assert.equal(u.view, "holds"); assert.equal(u.hold.i, gold, "← returns to the board on the same row"); assert.deepEqual(u.ring, { z: "shelf", i: 1 }, "and the shelf's ring is put back");
-  const none = b.flat.findIndex((r) => !r.gold); if (none >= 0) { u.hold = { i: none }; intent(h, null, "confirm"); assert.equal(u.view, "holds", "a row nothing new on it opens nothing"); }
+  intent(h, null, "back"); assert.equal(u.view, "holds"); assert.equal(u.hold.row, gold, "← returns to the board on the same row"); assert.deepEqual(u.ring, { z: "shelf", i: 1 }, "and the shelf's ring is put back");
+  const none = b.flat.findIndex((r) => !r.gold); if (none >= 0) { u.hold = { row: none }; intent(h, null, "confirm"); assert.equal(u.view, "holds", "a row nothing new on it opens nothing"); }
 });
 const fillOnly = (name) => Sg.only.replace("{trait}", name.toLowerCase());
 

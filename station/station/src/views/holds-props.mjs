@@ -1,12 +1,13 @@
 // What the pods hold as props (station step 9-1; the accepted walk-4 picture 13): the blue key in the nursery opens it. Pure selectors from the save and the Pods UI to the props of the face's `page` state, as her board
 // (page-props.mjs boardScreen) does: the stage is the `pageboard` picture and `page.scale.texts` the words over it, each placed from pods.json regions.page.holds (and her board's rows, regions.page.board).
-//   ui.pods: view "holds"; hold { i } (the row the ring is on, in the ring's order: the left column then the right); only (the trait whose pods the shelf shows after "Show the pods")
+//   ui.pods: view "holds"; hold (where the ring is: holds-ring.mjs); only (the trait whose pods the shelf shows after "Show the pods")
 import * as S from "../state.mjs";
 import { frameOf } from "../genome.mjs";
 import { boardOf, boardKind, stripRim } from "../nursery-board.mjs";
 import { goalBlockOf } from "../goal-block.mjs";
 import { ringPlace } from "../holds-ring.mjs";
-import { goalBlockView, goalLook } from "./goal-block-view.mjs";
+import { goalBlockView } from "./goal-block-view.mjs";
+import { ringLine, stripRing } from "./holds-line.mjs";
 import * as N from "../nursery.mjs";
 import { ringOf, podId } from "./nursery-props.mjs";
 import { fill } from "./words.mjs";
@@ -14,12 +15,20 @@ import { fill } from "./words.mjs";
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
 
-// The board the ring is on: the kind (the ring's row on the shelf, else the first row, else your first mibi), its model, the goal's block when the kind has a goal (it stands in the strip's place), and where the ring is
-// (holds-ring.mjs; `max` is how many looks the strip shows). `row` is the board's row the ring is on, null while it is on the strip or the block.
+// The board of the kind the ring is on: the kind (the ring's row on the shelf, else the first row, else your first mibi), or null.
+const boardFor = (st, ui) => {
+  const rows = N.shelfRows(st, ui.order ?? "newest");
+  const kind = ui.holdKind ?? boardKind(st, rows, ringOf(st, ui, rows));
+  return kind == null ? null : boardOf(st, kind, ui.order ?? "newest");
+};
+// The board, the goal's block when the kind has a goal (it stands in the strip's place) and where the ring is (holds-ring.mjs;
+// `max` is how many looks the strip shows). `row` is the board's row the ring is on, null while it is on the strip or the block.
 export function holdsOf(st, ui, max) {
-  const rows = N.shelfRows(st, ui.order ?? "newest"), kind = ui.holdKind ?? boardKind(st, rows, ringOf(st, ui, rows)), board = kind == null ? null : boardOf(st, kind, ui.order ?? "newest");
-  const block = board ? goalBlockOf(st, board.species) : null, place = board ? ringPlace(board, block, ui.hold, max) : null;
-  return { board, block, place, i: place?.i ?? 0, row: board && place.zone === "rows" ? board.flat[place.i] ?? null : null };
+  const board = boardFor(st, ui);
+  if (!board) return { board: null, block: null, place: null, row: null };
+  const block = goalBlockOf(st, board.species);
+  const place = ringPlace(board, block, ui.hold, max);
+  return { board, block, place, row: place.zone === "rows" ? board.flat[place.row] ?? null : null };
 }
 // "2 pods, from the reeds" / "6 pods of Tita + Kenya" / "3 pods, 2 origins": which pods bring one look
 export function whichPods(Sg, s) {
@@ -30,13 +39,32 @@ export function whichPods(Sg, s) {
   return fill(n === 1 ? Sg.pods1From : Sg.podsFrom, { n, place: o.words });
 }
 
-// The ring round the strip's card k: the card with its two lines.
-const stripRing = (T, k) => [T.cols[k] + T.ring.dx, T.top + T.ring.dy, T.ring.w, T.ring.h];
+// The strip: the looks only the pods can bring, each with its picture and which pods; with a goal set, the goal's block stands in its place.
+function stripPart({ board, block, pic, text }, spec, kindName) {
+  const Sw = spec.strings.nursery.holds, strip = spec.regions.page.holds.strip;
+  const head = fill(Sw.stripHead, { kind: kindName.toLowerCase() }).toUpperCase();
+  if (block) {
+    const goal = goalBlockView(block, spec, kindName, whichPods);
+    pic.alone.push(goal.card); pic.marks = goal.marks;
+    for (const words of goal.texts) text(words.text, words.x, words.base, words.role, "l");
+  } else if (!board.pods) text(Sw.none, strip.none.x, strip.none.baseline, strip.none.role, "l");
+  else if (!board.strip.length) { text(head, strip.headX, strip.headBase, strip.headRole, "l"); text(Sw.stripNone, strip.none.x, strip.none.baseline, strip.none.role, "l"); }
+  else {
+    text(head, strip.headX, strip.headBase, strip.headRole, "l");
+    if (board.strip.length > strip.max) text(fill(Sw.stripMore, { n: board.strip.length - strip.max }), strip.moreRight, strip.headBase, strip.headRole, "r");
+    board.strip.slice(0, strip.max).forEach((look, at) => {
+      const left = strip.cols[at], master = look.card?.master ?? look.round ?? null, textX = left + strip.d + strip.gap;
+      pic.alone.push({ kind: look.shape === "scale" ? "scale" : "shows", x: left, y: strip.top, d: strip.d, master, window: look.card?.window ?? null, rim: stripRim(look) });
+      text(N.lookName(look.shape === "scale", look.word, look.traitName), textX, strip.top + strip.nameBase, strip.nameRole, "l");
+      text(whichPods(Sw, look), textX, strip.top + strip.podsBase, strip.podsRole, "l");
+    });
+  }
+}
 
 export function holdsView(view, m, spec, req) {
   const { st, ui } = m, R = spec.regions.page, Z = R.holds, Bd = R.board, Sg = spec.strings.nursery.holds, [W, H] = R.rect.slice(2), texts = [];
   const text = (tx, x, base, role, align, w) => { if (tx) texts.push({ text: tx, x: Math.round(x), ...(w ? { w } : {}), base: Math.round(base), role, align }); };
-  const { board, block, place, i, row } = holdsOf(st, ui, Z.strip.max), fr = board ? frameOf(board.species) : null, Gs = spec.strings.goal;
+  const { board, block, place, row } = holdsOf(st, ui, Z.strip.max), fr = board ? frameOf(board.species) : null;
   const from = spec.strings.nursery.crumb;   // ← goes back to the shelf
   let okWord = null;
   const pic = { species: board?.species ?? "", size: [W, H], alone: [], groups: [], legend: { y: 0, items: [] } };
@@ -46,17 +74,7 @@ export function holdsView(view, m, spec, req) {
     const kindName = board.kind, pods = board.pods === 1 ? Sg.pod1 : fill(Sg.pods, { n: board.pods });
     text(fill(Sg.sub, { kind: kindName, pods, found: board.found, pairs: board.pairs }), Z.sub.x, Z.sub.baseline, Z.sub.role, "l");
     pic.pod = { id: podId(req, board.species), x: Z.pod.x, y: Z.pod.y, w: Z.pod.w };
-    // the strip: the looks only the pods can bring, each with its picture and which pods; with a goal set, the goal's block stands in its place
-    if (block) { const g = goalBlockView(block, spec, kindName, whichPods); pic.alone.push(g.card); pic.marks = g.marks; for (const t of g.texts) text(t.text, t.x, t.base, t.role, "l"); }
-    else if (!board.pods) text(Sg.none, Z.strip.none.x, Z.strip.none.baseline, Z.strip.none.role, "l");
-    else if (!board.strip.length) { text(fill(Sg.stripHead, { kind: kindName.toLowerCase() }).toUpperCase(), Z.strip.headX, Z.strip.headBase, Z.strip.headRole, "l"); text(Sg.stripNone, Z.strip.none.x, Z.strip.none.baseline, Z.strip.none.role, "l"); }
-    else {
-      const T = Z.strip; text(fill(Sg.stripHead, { kind: kindName.toLowerCase() }).toUpperCase(), T.headX, T.headBase, T.headRole, "l");
-      if (board.strip.length > T.max) text(fill(Sg.stripMore, { n: board.strip.length - T.max }), T.moreRight, T.headBase, T.headRole, "r");
-      board.strip.slice(0, T.max).forEach((s, k) => { const x = T.cols[k], mast = s.card?.master ?? s.round ?? null;
-        pic.alone.push({ kind: s.shape === "scale" ? "scale" : "shows", x, y: T.top, d: T.d, master: mast, window: s.card?.window ?? null, rim: stripRim(s) });
-        text(N.lookName(s.shape === "scale", s.word, s.traitName), x + T.d + T.gap, T.top + T.nameBase, T.nameRole, "l"); text(whichPods(Sg, s), x + T.d + T.gap, T.top + T.podsBase, T.podsRole, "l"); });
-    }
+    stripPart({ board, block, pic, text }, spec, kindName);
     // the rows: her board's, for the whole shelf
     const colOf = new Map(board.chapters.map((g) => [g.id, g.col])), colY = [Z.top, Z.top];
     const rowsN = Math.max(...[0, 1].map((c) => board.chapters.filter((g) => g.col === c).reduce((n, g) => n + g.traits.length, 0)), 1), groupsIn = Math.max(...[0, 1].map((c) => board.chapters.filter((g) => g.col === c).length), 1);
@@ -71,29 +89,27 @@ export function holdsView(view, m, spec, req) {
         if (t.shape === "scale") w.scale = { w: barW, at: null, rough: null, copies: null, others: t.yours, green: t.green, seen: t.seen, open: true };
         else w.set = { n: t.looks.length, step: Bd.step, found: t.yours, shows: null, carries: null, green: t.green, seen: t.seen };
         text(t.name, C.x, cy + Bd.rowBase - 14, Bd.nameRole, "l");
-        const at = board.flat.findIndex((f) => f.id === t.id); if (place.zone === "rows" && at === i) ringBox = [C.x - Z.ring.padX, Math.round(cy - rowH / 2 + 1), C.w + 2 * Z.ring.padX, rowH - 2];
+        const at = board.flat.findIndex((f) => f.id === t.id); if (place.zone === "rows" && at === place.row) ringBox = [C.x - Z.ring.padX, Math.round(cy - rowH / 2 + 1), C.w + 2 * Z.ring.padX, rowH - 2];
         grp.rows.push(w); y += rowH; k++;
       }
       pic.groups.push(grp); colY[col] = y + Bd.gap;
     }
-    pic.ring = place.zone === "strip" ? stripRing(Z.strip, place.k) : place.zone === "block" ? Z.goal.ring : ringBox;
+    pic.ring = place.zone === "strip" ? stripRing(Z.strip, place.card) : place.zone === "block" ? Z.goal.ring : ringBox;
     text(Sg.limit, Z.limit.x, Z.limit.baseline, Z.limit.role, "l");
     // the legend, two rows of two
     const Lg = Z.legend, items = [[{ kind: "others", word: fill(Sg.lgYours, { kind: kindName }) }, { kind: "green", word: Sg.lgGreen }], [{ kind: "seen", word: Sg.lgSeen }, { kind: "gold", word: Sg.lgGold }]];
     items.forEach((line, r) => { let lx = Lg.x; for (const it of line) { pic.legend.items.push({ x: lx, kind: it.kind, y: Lg.ys[r] }); const tx = lx + Lg.glyph[it.kind] + Lg.glyphGap; text(it.word, tx, Lg.ys[r] + 5, Lg.role, "l"); lx = tx + Math.round(it.word.length * Lg.perChar) + Lg.gap; } });
     pic.legend.y = Lg.ys[0];
-    // the ring's line, and its ✓: Show the pods on a row whose pods could bring a new look, Aim for the look on a strip card, Drop this aim on the block
-    const news = row ? board.byTrait[row.id] : null, card = place.zone === "strip" ? place.cards[place.k] : null;
-    if (row) text(news ? fill(news.pods === 1 ? Sg.newLook1 : Sg.newLook, { trait: row.name, n: news.pods }) : fill(Sg.noNew, { trait: row.name }), Z.line.x, Z.line.baseline, Z.line.role, "l");
-    if (card) text(`${N.lookName(false, card.word, card.traitName)}: ${whichPods(Sg, card)}`, Z.line.x, Z.line.baseline, Z.line.role, "l");
-    if (place.zone === "block") text(fill(Gs.block, { look: goalLook(Gs, block.word) }), Z.line.x, Z.line.baseline, Z.line.role, "l");
-    okWord = card ? fill(Gs.set, { look: goalLook(Gs, card.word) }) : place.zone === "block" ? Gs.clear : news ? Sg.show : null;
+    // the ring's line, and its ✓
+    const line = ringLine({ board, block, place, row }, spec, whichPods);
+    if (line.left) text(line.left, Z.line.x, Z.line.baseline, Z.line.role, "l");
+    okWord = line.ok;
     if (okWord) { text(okWord, Z.line.right, Z.line.baseline, Z.line.okRole, "r"); pic.ok = Z.line.key; }
   }
   const stage = req({ kind: "pageboard", id: `pageboard:${board?.species ?? "S01"}:${hash(JSON.stringify(pic))}`, ...pic });
   view.page = { name: "", origin: "", tag: "", stage, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
   view.line = { ok: pic.ok ? okWord : null, back: from, subject: "", need: "" };
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = 0;
-  view.holds = { board, block, place, i, row, news: row && board ? board.byTrait[row.id] ?? null : null };
+  view.holds = { board, block, place, row, news: row && board ? board.byTrait[row.id] ?? null : null };
   return view;
 }
