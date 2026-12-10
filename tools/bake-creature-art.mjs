@@ -195,36 +195,50 @@ walk_tokens.forEach((token) => token.rgb.forEach((colour, i) => { if (colour) pa
 // land is drawn with, never snapped); at night the night grade of its colour (below).
 // The rewrite's own tables are made for the tile set's colours, so theirs are baked here, over their colours only. A mini is
 // drawn by day only: its colours are the day colours.
-const page_colours = JSON.parse(page.run(
-  'JSON.stringify({ dusk_lit: DUSKLIT_RGB.map((c) => c ? (c[0] << 16) | (c[1] << 8) | c[2] : -1) })'));
+const page_colours = JSON.parse(page.run('JSON.stringify({ rgb: RGB.map((c) => c ? (c[0] << 16) | (c[1] << 8) | c[2] : -1), night: NIGHT, '
+  + 'dusk_lit: DUSKLIT_RGB.map((c) => c ? (c[0] << 16) | (c[1] << 8) | c[2] : -1) })'));
 const own = new Set(walk_tokens.flatMap((token) => rgb_of(token)).filter((k) => k >= 0));
 const dusk_of = (k) => page_colours.dusk_lit[page_index_of.get(k)];
 // At night the colours are the night grade of the day colours, the grade the ground is drawn with (parity/bake-day-light.mjs), kept exact:
 // the reference's own night table sent them to the page's darkest colours (luma 25 to 58), darker than the ground in the lamp (AD 12-07).
-const night_of = (k) => packed(grade([k >> 16, (k >> 8) & 255, k & 255], GRADES.night).map(Math.round));
-const wanted = new Set([...own, ...[...own].map(dusk_of), ...[...own].map(night_of),
-  ...kinds.flatMap((k) => rgb_of(k.mini)).filter((packed) => packed >= 0)]);
+const night_graded = (k) => packed(grade([k >> 16, (k >> 8) & 255, k & 255], GRADES.night).map(Math.round));
+const night_page = (k) => page_colours.rgb[page_colours.night[page_index_of.get(k)]];
+const base = new Set([...own, ...[...own].map(dusk_of), ...kinds.flatMap((k) => rgb_of(k.mini)).filter((packed) => packed >= 0)]);
 // The colours of theirs the palette lacks go to palette numbers nothing can draw and the explorer has not taken (the palette source's
 // ranges `kinds` and `free`: free_slots), so they are the signed file's exactly, and the dusk is the page's exactly.
 // They are written with the pictures and put on the palette when it loads: { index, colour }.
-// a number that holds one of their colours already (a free number can be one of their night colours)
-const in_use = new Set([...wanted].filter((k) => exact.has(k)).map((k) => exact.get(k)));
-const candidates = free_slots().filter((i) => !in_use.has(i));
 // The baked light tables send every other number to a number of the palette (at night most colours go to 247 or 248): a candidate that is
 // such a target is on the view in the dark, so their colour must never take it.
 const light_tables = { ...table_read(ROOT, 'light/tables').tables, ...table_read(ROOT, 'light/day').tables };
 const LIGHT_NAMES = ['night', 'dusk', 'crown', 'lit_near', 'dark'];
 const light = Object.fromEntries(LIGHT_NAMES.map((name) => [name, light_tables['light/table_' + name.replace('_', '-')]]));
-const is_candidate = new Set(candidates);
-const sent_to = new Set();
-for (let colour_index = 1; colour_index < 256; colour_index++) {
-  if (is_candidate.has(colour_index)) continue;
-  for (const name of LIGHT_NAMES) sent_to.add(light[name][colour_index]);
-  sent_to.add(light.dark[light.night[colour_index]]);
-  sent_to.add(light.dark[light.dusk[colour_index]]);
+// The numbers a set of wanted colours may take, highest first, and the colours of it the palette lacks.
+function slots_for(wanted) {
+  // a number that holds one of their colours already (a free number can be one of their night colours)
+  const in_use = new Set([...wanted].filter((k) => exact.has(k)).map((k) => exact.get(k)));
+  const candidates = free_slots().filter((i) => !in_use.has(i));
+  const is_candidate = new Set(candidates);
+  const sent_to = new Set();
+  for (let colour_index = 1; colour_index < 256; colour_index++) {
+    if (is_candidate.has(colour_index)) continue;
+    for (const name of LIGHT_NAMES) sent_to.add(light[name][colour_index]);
+    sent_to.add(light.dark[light.night[colour_index]]);
+    sent_to.add(light.dark[light.dusk[colour_index]]);
+  }
+  return { open_slots: candidates.filter((i) => !sent_to.has(i)).reverse(), missing: [...wanted].filter((k) => !exact.has(k)) };
 }
-const open_slots = candidates.filter((i) => !sent_to.has(i)).reverse();
-const missing = [...wanted].filter((k) => !exact.has(k));
+// A night colour takes a number only where one is left after the day, the dusk and the minis (the brightest first); every other night
+// colour is the colour the reference's night table gave it, a colour the palette holds.
+const base_slots = slots_for(base);
+const room = base_slots.open_slots.length - base_slots.missing.length;
+const night_lacking = [...own].map(night_graded).filter((k) => !exact.has(k) && !base.has(k));
+const night_taken = new Set([...new Set(night_lacking)].sort((x, y) => y - x).slice(0, Math.max(room, 0)));
+function night_of(k) {
+  const graded = night_graded(k);
+  return exact.has(graded) || base.has(graded) || night_taken.has(graded) ? graded : night_page(k);
+}
+const wanted = new Set([...base, ...[...own].map(night_of)]);
+const { open_slots, missing } = slots_for(wanted);
 if (missing.length > open_slots.length) throw new Error('the kinds have ' + missing.length + ' colours the palette lacks and only '
   + open_slots.length + ' numbers are free');
 const extra = missing.sort((x, y) => y - x).map((colour, slot) => ({ index: open_slots[slot], colour }));
