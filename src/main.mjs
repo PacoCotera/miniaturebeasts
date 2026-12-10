@@ -27,7 +27,7 @@ import { codec_write, codec_read } from './store/save/codec.mjs';
 import { record_keep_player } from './store/save/new-world.mjs';
 import { side_take, side_drop } from './main-side.mjs';
 import { seed_pick, record_new } from './main-seed.mjs';
-import { save_convert } from './convert/convert.mjs';
+import { open_read } from './convert/open.mjs';
 import { leftout_line } from './convert/leftout.mjs';
 import { camera_new, camera_follow } from './render/camera.mjs';
 import { light_set } from './render/light.mjs';
@@ -381,14 +381,14 @@ async function new_world() {
   return fail;
 }
 
-// An old save of his, as the text of the file he picked: converted (read-only, the file is never written), the game started from it, kept
-// as the page's own game, and one line says what was left out.
+// A save of his, as the text of the file he picked: the old game's, converted (read-only, the file is never written), or this game's own,
+// read as the page reads its stored one. The game is started from it, kept as the page's own game, and one line says what was left out.
 async function open_old(text) {
   if (!play.ready || boot_active() === 1) return;
   let old = null;
   try { old = JSON.parse(text); } catch { old = null; }
   if (old === null || typeof old !== 'object') { platform_say('leftout', WORD_NOT_JSON); return; }
-  const out = save_convert(old, platform_wall());
+  const out = open_read(text, platform_wall());
   if (out.err !== SAVE_OK) {
     platform_say('leftout', SAVE_WORDS[out.err]);
     if (out.err === SAVE_ERR_RESET) boot_reset_notice();   // a version the reference resets: its release notice comes up
@@ -396,7 +396,7 @@ async function open_old(text) {
   }
   const fail = await game_begin(out.record.seed, out.record);
   if (fail.code !== LOAD_OK) { platform_say('leftout', load_why(fail)); return; }
-  const line = leftout_line(out.record, out.dropped, play.held);
+  const line = out.own === 1 ? '' : leftout_line(out.record, out.dropped, play.held);   // a save of this game leaves nothing out
   platform_say('leftout', WORD_OPENED + line);
   platform_store_set(NOTE_KEY, WORD_OPENED + line);
   game_changed();
