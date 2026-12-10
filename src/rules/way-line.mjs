@@ -1,12 +1,15 @@
 // The tiles of a way on foot, for the map to draw over the way's places (state/map-way.mjs): a read-only query. A drawn way is a promise,
 // so the line is made of steps he can take: inside a place the walk's own test (rules/walk.mjs walk_check), from one place to the next the
-// side's own landing (state/edge.mjs edge_landing), over the places of the way only. Nothing is written but the caller's own record.
+// side's own landing (state/edge.mjs edge_landing), over the places of the way only. Where he has no such steps there is no way drawn:
+// the places and the line are none. Nothing is written but the caller's own records.
 import { DIR_COUNT, DIR_DX, DIR_DY, WHY_OPEN } from '../data/walk.mjs';
 import { MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
-import { grid_holds } from './grid.mjs';
-import { edge_landing } from './edge.mjs';
-import { realm_neighbour } from './realm.mjs';
-import { walk_check, walk_stands } from '../rules/walk.mjs';
+import { grid_holds } from '../state/grid.mjs';
+import { edge_landing } from '../state/edge.mjs';
+import { realm_neighbour } from '../state/realm.mjs';
+import { walk_check, walk_stands } from './walk.mjs';
+import { map_way_places } from '../state/map-way.mjs';
+import { MAP_CELLS } from '../data/expedition.mjs';
 
 const STRIDE = MAPFILE_TILES_W * MAPFILE_TILES_H;
 // The most places a line runs through: the 17 a reach of 4 places allows, and one over.
@@ -84,7 +87,7 @@ function walk_search(search, start) {
 // Fills `line` (way_line_new's) with the steps of the way on foot over the places `way` (`way_n` of them, his place first and the target's
 // last): from the tile nearest the middle of his place that he can stand on to the tile of the target's place nearest its middle that the
 // steps reach. Returns how many tiles; 0 where there is no way on foot, the way has one place, or it is longer than the line holds.
-export function walk_line(game, way, way_n, line) {
+function walk_line(game, way, way_n, line) {
   line.count = 0;
   const from = way_n < 2 || way_n > LINE_PLACES ? -1 : middle_nearest(game, way, 0, 0);
   if (from < 0) return 0;
@@ -103,4 +106,20 @@ export function walk_line(game, way, way_n, line) {
     line.y[at] = node_y(node);
   }
   return line.count;
+}
+
+// Fills `way` (an Int16Array of MAP_CELLS) with the places of the way from `from` to `to` (state/map-way.mjs) and `line` with its tiles on
+// foot, and returns how many places: 0 where no way is known or its places have none he can walk, with no line.
+export function way_drawn_places(game, from, to, way, line) {
+  line.count = 0;
+  const places = map_way_places(game, from, to, way);
+  return places === 1 || (places > 1 && walk_line(game, way, places, line) > 0) ? places : 0;
+}
+
+const scratch_way = new Int16Array(MAP_CELLS);
+const scratch_line = way_line_new();
+
+// Whether the map would draw a way from the place `from` to the place `to`: one is known, and he can walk it. The card says it so.
+export function way_drawn(game, from, to) {
+  return way_drawn_places(game, from, to, scratch_way, scratch_line) > 0 ? 1 : 0;
 }

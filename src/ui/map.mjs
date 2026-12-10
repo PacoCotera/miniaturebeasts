@@ -5,8 +5,7 @@
 // Call steps the layers, which main.mjs's hold does on every screen that draws the map (ui/map-layers.mjs).
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_BACK } from '../data/codes.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
-import { map_way_places } from '../state/map-way.mjs';
-import { way_line_new } from '../state/map-way-line.mjs';
+import { way_drawn_places, way_line_new } from '../rules/way-line.mjs';
 import { target_place } from '../state/map-target.mjs';
 import { finder_next } from '../state/map-finder.mjs';
 import { MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAPCARD_LINES, LAYER_MIBIS, MARK_SHAPES } from '../data/map.mjs';
@@ -58,7 +57,7 @@ export function map_ask(game, bump) {
   ask.bump = bump;
   ask.pick = st.open === 1 ? st.pick : -1;
   const target = target_place(game);
-  ask.way_n = target >= 0 && game.phase !== PHASE_START ? map_way_places(game, game.cell, target, ask.way, ask.line) : 0;
+  ask.way_n = target >= 0 && game.phase !== PHASE_START ? way_drawn_places(game, game.cell, target, ask.way, ask.line) : 0;
   return ask;
 }
 

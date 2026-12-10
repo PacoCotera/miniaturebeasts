@@ -12,8 +12,7 @@ import {
 } from '../data/map.mjs';
 import { COLOUR_CREAM } from '../data/hold.mjs';
 import { target_place } from '../state/map-target.mjs';
-import { map_way_places } from '../state/map-way.mjs';
-import { way_line_new } from '../state/map-way-line.mjs';
+import { way_drawn_places, way_line_new } from '../rules/way-line.mjs';
 import { known_tile_seen, known_place_trodden } from '../state/map-known.mjs';
 import { map_window_draw, map_whole_top } from './map.mjs';
 
@@ -84,7 +83,7 @@ function way_take(pane, game, from) {
   pane.hide.fill(0);
   pane.ask.way = pane.way;
   pane.ask.line = pane.line;
-  pane.ask.way_n = target >= 0 && from >= 0 ? map_way_places(game, from, target, pane.way, pane.line) : 0;
+  pane.ask.way_n = target >= 0 && from >= 0 ? way_drawn_places(game, from, target, pane.way, pane.line) : 0;
   for (let i = 0; i < pane.ask.way_n; i++) pane.hide[pane.way[i]] = 1;
   pane.ask.hide_loikas = pane.hide;
 }
