@@ -95,10 +95,11 @@ test('docked in the middle of an expedition the field is frozen: a field press s
   assert.equal(dock_seat(g), 1);
   assert.deepEqual(events(g), [[EV_DOCKED, 1, 0]]);
   assert.equal(dock_frozen(g), 1);
+  assert.deepEqual([g.msg_kind, g.msg_a], [MSG_DOCKED, DOCK_SAY_FIRST], 'the Dock press itself says why, at once');
   assert.equal(dock_seat(g), 0);
   press_action(g, null, ACT_UP);
   assert.equal(g.presses, 0);
-  assert.deepEqual([g.msg_kind, g.msg_a], [MSG_DOCKED, DOCK_SAY_FIRST]);
+  assert.deepEqual([g.msg_kind, g.msg_a], [MSG_DOCKED, DOCK_SAY_AGAIN], 'the first field press after it is the short line');
   press_action(g, null, ACT_CALL);
   press_action(g, null, ACT_WAIT);
   assert.equal(g.presses, 0, "the menu's Wait row is refused as the field is");
@@ -108,8 +109,20 @@ test('docked in the middle of an expedition the field is frozen: a field press s
   assert.equal(dock_frozen(g), 0);
   assert.equal(dock_lift(g), 0);
   dock_seat(g);
-  dock_refuses(g, ACT_UP);
   assert.equal(g.msg_a, DOCK_SAY_FIRST, 'a lift starts the first line again');
+});
+
+test('docked with no expedition out, the Dock press says nothing; the offer tells the Station whether one is out', () => {
+  const g = game_new();
+  game_set_phase(g, PHASE_START);
+  dock_seat(g);
+  assert.equal(g.msg_kind, MSG_NONE);
+  const out = dock_out_new();
+  dock_offer(g, out);
+  assert.equal(out.exp_out, 0);
+  game_set_phase(g, PHASE_PLACE);
+  dock_offer(g, out);
+  assert.equal(out.exp_out, 1);
 });
 
 test('the reach view is frozen too, a view is not, and nothing is frozen on the start map or the sealed screen', () => {

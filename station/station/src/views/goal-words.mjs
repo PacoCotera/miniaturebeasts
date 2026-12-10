@@ -7,6 +7,11 @@ import { growIn } from "../age-words.mjs";
 
 const speciesWord = (id) => (id && frameOf(id)?.species.name) || "";
 const article = (w) => S.aAn(w).split(" ")[0];
+// Docked with an expedition still out (the Companion's line carries the rest). The words stand over every need and goal, on every room's line;
+// null when the Companion is lifted or no expedition runs (the Companion's dock record says so: sv.expOut).
+export function expOutWords(sv, docked, frame) {
+  return docked && sv?.expOut ? { text: frame.strings.goal.expOut, icons: "", plain: "" } : null;
+}
 // goal: goalKey's result (not null); docked: whether the Companion is docked; frame: frame.json.
 export function goalWords(goal, docked, frame) {
   const G = frame.strings.goal, st = goal.step, name = goal.names ? goal.names[0] : goal.name ?? st.name, vals = { name, species: speciesWord(goal.species ?? st.species), a: article(speciesWord(goal.species ?? st.species)), when: growIn(goal.leftMs ?? S.GROW_UP_MS) };

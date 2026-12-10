@@ -10,7 +10,7 @@ import { ownLooks } from "../looks.mjs";
 import { layeredStand, standPictureId, standFigure, standVariant, curlFactor, curlPicture, curlOfStand, viewFigureHeight, viewFactor, factorPlace, factorPicture, inkBox } from "../layered-stand.mjs";
 import { keyToken } from "../looks.mjs";
 import { sceneFactor, sittingKindScale, SCENE_OF_VIEW } from "../scale.mjs";
-import { goalWords } from "./goal-words.mjs";
+import { goalWords, expOutWords } from "./goal-words.mjs";
 import { lightOf } from "../light-curve.mjs";
 export { lightOf };   // the light of a moment (the day-cycle curve), where the views and the host look for it
 import { readyCrates, bayState } from "../sitting.mjs";
@@ -352,7 +352,8 @@ export function homeBuild(m, spec, frame) {
 // At rest: the needs (at most two: the first by its action with the ✓ cap, the second by its notice), else the goal. On a target: its verb, and its subject if it has one. The Companion away has no verb: it says it is on a trip.
 // Each zone of the line is a line of its own and takes its capital (capLine): the action, the notice, the goal, the note and the verb.
 function lineOf(m, spec, frame, v) {
-  const line = lineWords(m, spec, frame, v);
+  const out = v.cur === "room" ? expOutWords(m.sv, v.docked, frame) : null;   // docked mid-expedition: said above every need and goal
+  const line = out ? { goal: out } : lineWords(m, spec, frame, v);
   if (line.needs) line.needs = line.needs.map(capLine);
   if (line.goal) line.goal = { ...line.goal, text: capLine(line.goal.text), plain: capLine(line.goal.plain) };
   for (const k of ["note", "verb"]) if (typeof line[k] === "string") line[k] = capLine(line[k]);
