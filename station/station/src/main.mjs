@@ -148,7 +148,9 @@ if (EMBED) window.addEventListener("message", (e) => {   // the play page's shel
   if (e.origin !== location.origin || e.source !== parent) return; const m = e.data || {};
   if (m.t === "mb-dock") {   // the Caddy's seat or lift, handed over by the play page: `want` is the cradle's state (absent: a press); `companion` is who docked ({ id, name, pub }), the active player from now on
     dockElsewhere = !!m.keysElsewhere;
-    if (G.ready) storageChanged();   // the save the Companion wrote just before this word: read it first, or a first dock finds no world and is refused (its storage event may come after this word)
+    // the save the Companion wrote just before this word: read it first, or a first dock finds no world and is refused
+    // (its storage event may come after this word)
+    if (G.ready) storageChanged();
     if (m.want === true && m.companion) switchCompanion({ id: m.companion.id, name: m.companion.name, pub: m.companion.pub });   // who docked and the key it signs with (trust on first use, companions.mjs)
     if (typeof m.want !== "boolean" || docked() !== m.want) act("dock"); else dockElsewhere = false;
     postCaddy(true);
