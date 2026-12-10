@@ -9,7 +9,7 @@ import {
 } from '../data/walk.mjs';
 import {
   ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, EV_MOVED, EV_REFUSED, MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK,
-  MSG_BLOCK_THING, MSG_BLOCK_VEILED, MSG_BLOCK_LOIKA, MSG_BLOCK_SLAB, MSG_BLOCK_POD, MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_BANK,
+  MSG_BLOCK_THING, MSG_BLOCK_VEILED, MSG_BLOCK_LOIKA, MSG_BLOCK_CREATURE, MSG_BLOCK_SLAB, MSG_BLOCK_POD, MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_BANK,
   MSG_POD_SHUT,
 } from '../data/codes.mjs';
 import {
@@ -21,7 +21,8 @@ import { day_part } from '../state/night.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { level_feat_at, level_walks, level_kind } from '../state/level.mjs';
 import { day_spend } from './day.mjs';
-import { stand_loika_out } from './stand.mjs';
+import { stand_loika_out, stand_out_kind } from './stand.mjs';
+import { SP_LOIKA } from '../data/species.mjs';
 import { seen_walk_lift, seen_check_walked, seen_is_seen } from './seen.mjs';
 import { front_new, front_at, front_stops, FRONT_SLAB, FRONT_POD, FRONT_FRUIT, FRONT_STONE } from './front.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
@@ -69,7 +70,8 @@ function pod_shut_id(game) {
 // The words for a refused step onto (tx, ty), the reference's patchStepRun and blockWords: a thing under the veil is not named; a bush is
 // "In the way"; a tile by its kind.
 function block_message(game, lv, tx, ty) {
-  if (stand_loika_out(game, tx, ty)) return MSG_BLOCK_LOIKA;   // a wild Loika there, seen or not
+  const kind = stand_out_kind(game, tx, ty);   // a wild creature there, seen or not
+  if (kind >= 0) return kind === SP_LOIKA ? MSG_BLOCK_LOIKA : MSG_BLOCK_CREATURE;
   front_at(game, lv, tx, ty, front);
   const seen = seen_is_seen(game, lv, tx, ty);
   if (front_stops(front.kind)) {
@@ -108,12 +110,18 @@ function thing_stops(game, lv, tx, ty) {
   return front_stops(front.kind) && !(front.kind === FRONT_FRUIT && lv.ground !== GROUND_CAVE) ? 1 : 0;
 }
 
+// What the refusal's words name: her id in a shut pod, the kind of a creature in the way.
+function msg_arg(game, msg, tx, ty) {
+  if (msg === MSG_POD_SHUT) return pod_shut_id(game);
+  return msg === MSG_BLOCK_CREATURE ? stand_out_kind(game, tx, ty) : 0;
+}
+
 // A step that is refused: the event, and the words for what stopped it (a rim line says rock).
 function walk_refused(game, lv, why, dir) {
   game_emit(game, EV_REFUSED, why, dir);
   if (why === WHY_BLOCKED) {
     const msg = block_message(game, lv, game.x + DIR_DX[dir], game.y + DIR_DY[dir]);
-    game_set_msg(game, msg, msg === MSG_POD_SHUT ? pod_shut_id(game) : 0, 0);
+    game_set_msg(game, msg, msg_arg(game, msg, game.x + DIR_DX[dir], game.y + DIR_DY[dir]), 0);
   } else if (why === WHY_RIM) game_set_msg(game, MSG_BLOCK_ROCK, 0, 0);
 }
 

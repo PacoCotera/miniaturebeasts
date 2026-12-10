@@ -10,6 +10,7 @@ import { stand_loika_out as creatures_stand_at } from './stand.mjs';
 import { creatures_tick, creatures_rt_part } from './creatures.mjs';
 import { spawn_enter, spawn_arrive } from './spawn.mjs';
 import { walk_press } from './walk.mjs';
+import { walk_block_creature } from '../ui/walk-lines.mjs';
 import { press_action } from './press.mjs';
 import { wait_light } from './wait.mjs';
 import {
@@ -26,7 +27,7 @@ import { sites_new } from '../state/sites.mjs';
 import { level_make } from '../store/level.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { DIR_UP, WHY_BLOCKED } from '../data/walk.mjs';
-import { MSG_NONE, MSG_BLOCK_LOIKA, ACT_LEFT, ACT_RIGHT, EV_HEARD } from '../data/codes.mjs';
+import { MSG_NONE, MSG_BLOCK_LOIKA, MSG_BLOCK_CREATURE, ACT_LEFT, ACT_RIGHT, EV_HEARD } from '../data/codes.mjs';
 import { GAIT_WALK, EASE_GRAZE, EASE_WATCH, EASE_GONE } from '../data/ease.mjs';
 import { HAB_NONE, HAB_SLEEP, DAY_LOST } from '../data/habit.mjs';
 import {
@@ -155,6 +156,20 @@ test('a wild Loika stops the explorer\'s step, and the box says a Loika is there
   assert.equal(g.msg_kind, MSG_BLOCK_LOIKA);
   assert.deepEqual([g.x, g.y, g.spent], [13, 24, spent]);
   assert.notEqual(MSG_BLOCK_LOIKA, MSG_NONE);
+});
+
+const SP_UNTUVA = 2;   // WORD_SPECIES[2]
+
+test('a herd Untuva stops the step too, and the box names her kind, not a Loika', () => {
+  const lv = place_world();
+  const g = game_new();
+  game_set_pos(g, 13, 24);
+  spawn_enter(g, lv);
+  const at = [0, 1, 2, 3].find((i) => game_here(g).cr_x[i] === 13 && game_here(g).cr_y[i] === 23);
+  game_here(g).cr_sp[at] = SP_UNTUVA;
+  walk_press(g, lv, DIR_UP);
+  assert.equal(g.msg_kind, MSG_BLOCK_CREATURE);
+  assert.equal(walk_block_creature({ msg_a: g.msg_a }), 'An Untuva is there');
 });
 
 test('each place keeps its own Loikas: leaving keeps them in the place, coming back finds them where they were', () => {

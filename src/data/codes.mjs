@@ -233,4 +233,5 @@ export const MSG_TEACH_END = 88;     // on the reach view on the first walk, a p
 export const MSG_MEAL_AWAY = 89;     // a = where it stands (data/where.mjs): "Something ate the fruit by the water", a meal off the screen
 export const MSG_BEAT_SAY = 90;      // a = her id, b = what she does (data/beat.mjs BEAT_SAY_*): "Mallow grooms her tail"
 export const MSG_SIGN_RING = 91;     // a sign: "The ring · how far your steps carry. Inside it, she hears you."
-export const MSG_COUNT = 92;
+export const MSG_BLOCK_CREATURE = 92;   // a = the kind: a step into a wild creature that is not a Loika, "An Untuva is there"
+export const MSG_COUNT = 93;

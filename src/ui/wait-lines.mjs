@@ -18,7 +18,7 @@ function part_text(part) {
 }
 
 // "an Untuva", "a creature": one coming into view.
-function a_kind(name) {
+export function a_kind(name) {
   return (/^[aeiou]/i.test(name) ? WORD_WCR_AN : WORD_WCR_A) + name;
 }
 
