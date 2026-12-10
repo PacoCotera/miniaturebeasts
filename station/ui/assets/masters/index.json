@@ -1,4 +1,6 @@
 {
+  "goal-mark-30": {"group":"pods","w":30,"h":39,"bytes":196,"sha":"726ac8094f8b"},
+  "goal-mark-60": {"group":"pods","w":60,"h":78,"bytes":270,"sha":"ed8f131cfa6a"},
  "schema": "mb-masters/1",
  "juvenileFacing": {
   "species": {
