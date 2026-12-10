@@ -62,12 +62,34 @@ export const activeSaveKey = (store, opts) => saveKeyOf(activeId(store, opts));
 export function companionDocked(store, who, { now = Date.now } = {}) {
   const map = stationMap(store);
   if (!who || !ID_RE.test(who.id)) return { map, switched: false, pub: "none" };
+  const keptHousehold = givePlaceholderHousehold(store, map, who, now);
   const known = map.known.find((k) => k.id === who.id);
   if (!known) map.known.push({ id: who.id, name: typeof who.name === "string" ? who.name.slice(0, 24) : null, at: now() });
   else if (typeof who.name === "string" && who.name && known.name !== who.name) known.name = who.name.slice(0, 24);
   const entry = known || map.known[map.known.length - 1], pub = trustPub(map, entry, who.pub, now);
-  const switched = map.active !== who.id; map.active = who.id;
+  const switched = keptHousehold || map.active !== who.id; map.active = who.id;
   writeMap(store, map); return { map, switched, pub };
+}
+// One player, one household: what he did in the Station before any Companion docked sits under the placeholder Companion the map made
+// (a save with no world yet, no key seen). The first Companion to dock takes that household over, so the dock does not start another:
+// it becomes the Station's part (`st`) of the Companion's save, which has none yet (one that has not played holds no save at all).
+// Returns whether it moved.
+function givePlaceholderHousehold(store, map, who, now) {
+  const [first] = map.known;
+  if (map.known.length !== 1 || first.id === who.id || first.pub != null) return false;
+  const from = saveKeyOf(first.id), to = saveKeyOf(who.id), saved = read(store, from);
+  if (!worldlessStation(saved) || !takesStation(store, to)) return false;
+  const target = read(store, to);
+  try { store.setItem(to, JSON.stringify(target ? { ...target, st: saved.st } : saved)); store.removeItem(from); } catch { return false; }
+  map.known[0] = { id: who.id, name: typeof who.name === "string" ? who.name.slice(0, 24) : null, at: now() }; map.active = who.id;
+  return true;
+}
+const worldlessStation = (save) => !!save && save.wid == null && !!save.st;
+// A save of his own that cannot be read, or that already holds a Station, is never written over.
+function takesStation(store, key) {
+  if (store.getItem(key) == null) return true;
+  const own = read(store, key);
+  return !!own && own.st == null;
 }
 // Trust on first use. Returns "new" (first sight: kept), "same", "mismatch" (refused, logged) or "none" (the Companion gave no usable key; what is kept stays).
 function trustPub(map, entry, pub, now) {

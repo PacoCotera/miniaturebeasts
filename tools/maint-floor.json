@@ -324,7 +324,7 @@
    ]
   },
   "cognitive": {
-   "count": 539,
+   "count": 538,
    "offenders": {
     "core/lint.mjs blank": "",
     "core/lint.mjs check": "",
@@ -716,7 +716,6 @@
     "station/src/moving.mjs footOf": "",
     "station/src/nursery-board.mjs boardOf": "",
     "station/src/nursery-pictures.mjs nurseryPicture": "",
-    "station/src/nursery-pictures.mjs pairingPicture": "",
     "station/src/nursery.mjs knownWords": "",
     "station/src/nursery.mjs shelfRows": "",
     "station/src/package-baker.mjs startPackage": "",
@@ -871,8 +870,8 @@
    "station": {
     "size": 1,
     "mccabe": 1,
-    "worst_size": 2.1,
-    "worst_mccabe": 30.9
+    "worst_size": 2,
+    "worst_mccabe": 30.2
    }
   }
  }
