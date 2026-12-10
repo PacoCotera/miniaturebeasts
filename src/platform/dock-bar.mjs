@@ -25,8 +25,8 @@ export function bar_open(on_tab, on_dock) {
     el[id] = document.getElementById(id);
   el.companion = el['tab-companion'];
   el.station = el['tab-station'];
-  el.companion.addEventListener('click', () => pick('companion', on_tab));
-  el.station.addEventListener('click', () => pick('station', on_tab));
+  el.companion.addEventListener('click', () => { pick('companion', on_tab); el.companion.blur(); });
+  el.station.addEventListener('click', () => { pick('station', on_tab); el.station.blur(); });
   el['dock-key'].addEventListener(
     'click', () => { if (el['dock-key'].getAttribute('aria-disabled') !== 'true') on_dock(); el['dock-key'].blur(); }
   );
