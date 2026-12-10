@@ -8,6 +8,7 @@
 import * as S from "../state.mjs";
 import { fill } from "../views/words.mjs";
 import { LAND, roomOf, doorOf } from "../views/placer-props.mjs";
+import { openNursery } from "./nursery.mjs";
 
 // Opens over the young up close, the ring on the room she would take: the room shown if it has a free place, else the first
 // that has one, else the room shown.
@@ -27,21 +28,28 @@ function refuse(host, why, name) {
 }
 // Done: the player is told, the placer closes.
 function done(host, text) { host.save(); closePlacer(host); host.say(text); }
-// She went to the land: nothing of hers stands in a room, so the Vivarium's whole is where the player is.
-function doneOnLand(host, text) { done(host, text); host.goto("vivarium"); }
+// She lives here: the room she was put in, the ring on her (picture 2).
+function doneInRoom(host, id, room, text) {
+  done(host, text);
+  const v = host.ui.viv; v.view = "room"; v.fromWall = false; v.pin = null; v.f = "resident." + id;
+  host.goto("vivarium"); host.showRoom(room);
+}
+// She goes to the land, or waits in her capsule ("Not yet"): the Nursery, where the capsules are.
+function leaveToNursery(host) { closePlacer(host); openNursery(host, { from: "home" }); }
 
 // ✓ on a card of the rail.
 function onCard(host, state, young, target) {
   const words = host.specs.placer.strings, name = S.cap(young.name), roomName = (room) => S.cap(S.roomName(host.st, room));
   if (target === LAND) {
     const sent = S.youngToLand(host.st, host.sv, young.id, host.settings, host.now());
-    if (sent.ok) doneOnLand(host, fill(words.sent, { name })); else refuse(host, sent, name);
+    if (sent.ok) { done(host, fill(words.sent, { name })); leaveToNursery(host); } else refuse(host, sent, name);
     return;
   }
   const room = roomOf(target), door = doorOf(host.st, target);
   if (door === "free") {
     const placed = S.placeYoung(host.st, young.id, room, host.settings, host.now());
-    if (placed.ok) done(host, fill(words.placed, { name, room: roomName(placed.room) })); else refuse(host, placed, name);
+    if (!placed.ok) refuse(host, placed, name);
+    else doneInRoom(host, young.id, placed.room, fill(words.placed, { name, room: roomName(placed.room) }));
   } else if (door === "settling") host.say(fill(words.settlingNo, { room: roomName(room) }));
   else {   // a full room: choose who goes to the land
     state.pick = true; state.room = room; state.ring = "res." + S.inRoom(host.st, room)[0].id;
@@ -53,7 +61,7 @@ function onResident(host, state, young, target) {
   if (!victim) { state.pick = false; return; }
   const made = S.makeRoomFor(host.st, host.sv, young.id, victim, host.settings);
   if (!made.ok) { refuse(host, made, name); return; }
-  done(host, fill(words.madeRoom, { victim: S.cap(victim.name), name, room: S.cap(S.roomName(host.st, made.room)) }));
+  doneInRoom(host, young.id, made.room, fill(words.madeRoom, { victim: S.cap(victim.name), name, room: S.cap(S.roomName(host.st, made.room)) }));
 }
 
 // The ring landed on a target (the face's `focus`).
@@ -65,7 +73,7 @@ export function intent(host, target, verb) {
   const young = S.mibiById(host.st, state.id); if (!young || !S.inCapsule(host.st, young)) { closePlacer(host); return; }
   state.ring = target;
   if (verb === "back") {
-    if (state.pick) { state.pick = false; state.ring = "room." + state.room; } else closePlacer(host);
+    if (state.pick) { state.pick = false; state.ring = "room." + state.room; } else leaveToNursery(host);
     return;
   }
   if (verb !== "confirm") return;

@@ -30,8 +30,8 @@ function world(n) {
   const o = S.openBud(st, null, settings, T0 + 60 * 60000); assert.ok(o.ok); return { st, young: o.mibi };
 }
 function host(st, young) {
-  const h = { st, sv: { v: 8, carried: [], carryReqs: [] }, settings, ui: { hab: { id: young.id, f: "resident", namer: null, placer: null, prev: null }, screen: "habitat" }, specs: { placer: spec }, said: [], saved: 0, now: () => T0 + 61 * 60000 };
-  Object.assign(h, { say: (t) => h.said.push(t), goto: (screen) => { h.went = screen; }, save: () => { h.saved++; } });
+  const h = { st, sv: { v: 8, carried: [], carryReqs: [] }, settings, ui: { hab: { id: young.id, f: "resident", namer: null, placer: null, prev: null }, viv: {}, pods: {}, screen: "habitat" }, specs: { placer: spec }, said: [], saved: 0, now: () => T0 + 61 * 60000 };
+  Object.assign(h, { say: (t) => h.said.push(t), goto: (screen) => { h.went = screen; h.ui.screen = screen; }, showRoom: (room) => { h.shown = room; }, save: () => { h.saved++; } });
   openPlacer(h, young); return h;
 }
 const press = (h, target, verb = "confirm") => INTENTS.placer.intent(h, target, verb);
@@ -57,11 +57,12 @@ test("the ring opens on the shown room with a free place; the room shows her at 
 
 test("✓ on a room with a free place places her, closes the placer and frees her capsule", () => {
   const { st, young } = world(3), h = host(st, young); press(h, "room.0");
+  assert.equal(h.went, "vivarium", "she lives here: the room"); assert.equal(h.ui.viv.view, "room"); assert.equal(h.ui.viv.f, "resident." + young.id, "the ring on her"); assert.equal(h.shown, young.room);
   assert.equal(h.ui.hab.placer, null); assert.equal(S.inCapsule(st, young), false); assert.deepEqual([young.room, young.slot], [0, 3]); assert.equal(h.saved, 1); assert.match(h.said.at(-1), /lives in the .+ room/);
 });
 
 test("← leaves her in her capsule and writes nothing", () => {
-  const { st, young } = world(3), h = host(st, young); press(h, "room.0", "back");
+  const { st, young } = world(3), h = host(st, young); press(h, "room.0", "back"); assert.equal(h.went, "pods", "Not yet: the Nursery");
   assert.equal(h.ui.hab.placer, null); assert.equal(S.inCapsule(st, young), true); assert.equal(h.saved, 0); assert.equal(h.ui.hab.f, "resident");
 });
 
@@ -76,7 +77,7 @@ test("✓ on a full room opens the pick; ← is the rail; ✓ on a resident send
 
 test("✓ on the land sends her there at once, her capsule free; a refusal says why and spends nothing", () => {
   const { st, young } = world(8), h = host(st, young); press(h, "room.land");
-  assert.equal(h.ui.hab.placer, null); assert.ok(S.inStore(young)); assert.equal(S.inCapsule(st, young), false); assert.match(h.said.at(-1), /^.+ is tucked away\. Look in Mibis, under Tucked away\.$/); assert.equal(h.went, "vivarium");
+  assert.equal(h.ui.hab.placer, null); assert.ok(S.inStore(young)); assert.equal(S.inCapsule(st, young), false); assert.match(h.said.at(-1), /^.+ is tucked away\. Look in Mibis, under Tucked away\.$/); assert.equal(h.went, "pods", "she goes to the land: the Nursery");
   const w = world(8), g = host(w.st, w.young); w.st.e = 0; press(g, "room.land");
   assert.ok(S.inStore(w.young), "with no Energy at all she still goes"); assert.equal(w.st.e, 0, "and nothing is spent");
 });

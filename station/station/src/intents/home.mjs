@@ -36,15 +36,13 @@ export function intent(h, target, verb) {
   else if (target === "bay") h.goto("cargo");
   else if (target === "settings") { if (h.settings.realmSleep) h.goto("settings"); }   // the Settings knob: behind the developer setting realmSleep until the screen is signed
 }
-// The Home key (station step 4, Home as doors is gone): from anywhere it opens the room with the ring on one who lives in it. In the room it does what Idle's one line says is waiting (the crates: Cargo and the bay; a pod ready to hatch or a growing one: the
-// Incubator), else with the Companion docked its Probe bench, else the Station rests. These are the old Home's Bay, Incubator and Companion stations, now from the key and the line.
+// The Home key (station step 4, Home as doors is gone): from anywhere it opens the room with the ring on one who lives in it. In the room it opens the Cargo bay when crates wait, else with the Companion docked its Probe bench, else the Station rests.
+// A pod growing or ready never takes the key: a ready pod is hatched by the player's ✓ on its capsule in the Nursery, and nothing opens a pod early.
 export function homeKey(h) {
   const ui = h.ui;
   if (!(ui.screen === "vivarium" && ui.viv.view === "room" && !ui.idle)) { h.goto("home"); return true; }
   const k = S.idleKey(h.st, h.sv, h.settings);
   if (k?.key === "crates") { doNeed(h, { act: "cargo", key: "crates" }); return true; }
-  if (k?.key === "budReady") { doNeed(h, { act: "incubator", key: "budReady" }); return true; }
-  if (k?.key === "budGrowing") { h.goto("incubator"); return true; }
   if (S.docked(h.st)) { ui.bench.f = null; h.goto("bench"); return true; }
   rest(h); return true;
 }
