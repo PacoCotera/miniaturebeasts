@@ -6,9 +6,9 @@ import * as N from "../nursery.mjs";
 import { frameOf } from "../genome.mjs";
 import { faceOf } from "./page-props.mjs";
 import { fill } from "./words.mjs";
-import { tallyThings } from "../arrival.mjs";
 import { markingChoices } from "../pairing-model.mjs";
 import { landView } from "./land-props.mjs";
+import { arrivalView } from "./arrival-props.mjs";
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
@@ -37,8 +37,11 @@ export function ringOf(st, ui, rows) {
 }
 // the first row on screen, moved only as far as keeps the ring's row in view
 export const firstFor = (ring, first, visible, n) => (ring.z !== "shelf" ? clamp(first ?? 0, 0, Math.max(0, n - visible)) : clamp(first ?? 0, Math.max(0, ring.i - visible + 1), Math.min(ring.i, Math.max(0, n - visible))));
-// what ✓ does under the ring: "look" (a shelf row opens its pod), "hatch" (a ready capsule), "" (nothing)
-export function okOf(st, ring, caps, arrival = null) { return ring.z === "shelf" ? (arrival ? "shelve" : "look") : caps[ring.i]?.state === "ready" ? "hatch" : ""; }
+// what ✓ does under the ring: "shelve" (the arrival), "look" (a shelf row opens its pod), "hatch" (a ready capsule), "" (nothing)
+export function okOf(st, ring, caps, arrival = null) {
+  if (arrival) return "shelve";
+  return ring.z === "shelf" ? "look" : caps[ring.i]?.state === "ready" ? "hatch" : "";
+}
 
 // The tag over a row that brings a look new to you names the first of them when the name fits left of the pods ("new: copper");
 // else it says "new to you" as before.
@@ -59,14 +62,10 @@ const placesWord = (places) => {
   const words = places.map((place) => "the " + placeOf(place));
   return words.length > 1 ? words.slice(0, -1).join(", ") + " and " + words.at(-1) : words[0] ?? "the wild";
 };
-// The arrival's head, picture 8: "from the pond edge, with two pods"; the shelf's head line then says what else came, in one line.
+// The arrival's head, picture 8: "from the pond edge, with two pods"; what else came is the strip at the top right (arrival-props.mjs).
 const arrivalHead = (Sg, arrival) => {
   const pods = arrival.count === 1 ? Sg.homeOne : Sg.podN.replace("{n}", NUMBER_WORDS[arrival.count] ?? arrival.count);
   return fill(Sg.homeFrom, { where: placesWord(arrival.places), pods });
-};
-const arrivalAlso = (Sg, arrival) => {
-  const things = tallyThings(arrival.tally);
-  return things.length ? fill(Sg.alsoHome, { things: things.join(", ") }) : "";
 };
 
 // The pill: what is on the shelf and what grows. It is as wide as its words and ends at the page's right edge: with all three counts the
@@ -82,21 +81,28 @@ function shelfPill(st, sum, Z, Sg) {
   return long.w <= Z.pill.rect[2] ? long : pillOf(true);
 }
 
+// The shelf pill: its words over the page, and its box.
+function shelfPillBox(st, sum, Z, Sg, text) {
+  const { text: pillText, w: pw } = shelfPill(st, sum, Z, Sg);
+  text(pillText, Z.pill.rect[0] + Z.pill.rect[2] - pw, Z.pill.baseline, Z.pill.role, "c", pw);
+  return [Z.pill.rect[0] + Z.pill.rect[2] - pw, Z.pill.rect[1], pw, Z.pill.rect[3], Z.pill.radius];
+}
+
 // The nursery. view: the pods view being built; m: { st, settings, ui, now, frameSpec }; spec: pods.json; req: the request collector.
 export function nurseryView(view, m, spec, req) {
   const { st, settings, ui } = m, now = m.now || Date.now(), Z = spec.regions.page.nursery, Sg = spec.strings.nursery, texts = [], order = ui.order ?? "newest";
-  const rows = N.shelfRows(st, order, N.shownKeys(ui)), caps = N.capsulesOf(st, settings, now), sum = N.summary(st, settings, now), ring = ringOf(st, ui, rows), first = firstFor(ring, ui.first, Z.shelf.visible, rows.length);
+  const arrival = ui.arrival, rows = arrival ? [] : N.shelfRows(st, order, N.shownKeys(ui)), caps = N.capsulesOf(st, settings, now), sum = N.summary(st, settings, now);   // the arrival shows its pods and a card, not the shelf's rows
+  const ring = ringOf(st, ui, rows);
+  const first = firstFor(ring, ui.first, Z.shelf.visible, rows.length);
   const text = (tx, x, base, role, align, w) => { if (tx) texts.push({ text: tx, x: Math.round(x), ...(w ? { w } : {}), base: Math.round(base), role, align }); };
   const from = ui.only ? Sg.holds.crumb : ui.from && m.frameSpec?.strings?.titles?.[ui.from === "home" ? "vivarium" : ui.from] ? m.frameSpec.strings.titles[ui.from === "home" ? "vivarium" : ui.from] : Sg.crumbHome;   // after "Show the pods" ← returns to the board
-  const arrival = ui.arrival;
   text(arrival ? Sg.homeAgain : Sg.title, Z.title.x, Z.title.baseline, Z.title.role, "l");
   text(arrival ? arrivalHead(Sg, arrival) : fill(Sg.sub, { from }), Z.crumb.x, Z.crumb.baseline, Z.crumb.role, "l");   // where she is and how she came: ← goes back the way she came
-  const { text: pillText, w: pw } = shelfPill(st, sum, Z, Sg);
-  const pill = [Z.pill.rect[0] + Z.pill.rect[2] - pw, Z.pill.rect[1], pw, Z.pill.rect[3], Z.pill.radius];
-  text(pillText, pill[0], Z.pill.baseline, Z.pill.role, "c", pw);
+  const arriving = arrival && arrivalView(st, arrival, Z, Sg, { text, podId: (sp) => podId(req, sp), also: spec.strings.podpage.also });
+  const pill = arrival ? arriving.strip?.pill ?? null : shelfPillBox(st, sum, Z, Sg, text);
   // the capsules and their three states: ready to hatch, growing with its time left, a young waiting
   const C = Z.capsules, capPics = caps.map((c, i) => {
-    const x = C.xs[i], on = ring.z === "caps" && ring.i === i, spPod = c.species ? podId(req, c.species) : null;
+    const x = C.xs[i], on = !arrival && ring.z === "caps" && ring.i === i, spPod = c.species ? podId(req, c.species) : null;
     const word = c.state === "ready" ? Sg.readyToHatch : c.state === "growing" ? fill(Sg.minLeft, { n: Math.max(1, c.left) }) : c.state === "young" ? S.cap(S.mibiById(st, c.mibi)?.name ?? "") + " " + Sg.waits : Sg.free;
     const bw = Math.max(C.badge.minW, Math.round(word.length * (c.state === "ready" ? Z.chars.M18 : Z.chars.R15)) + 2 * C.badge.padX), bx = x + Math.round((C.w - bw) / 2), by = C.y + C.badge.dy;
     text(word, bx, by + C.badge.baseline, c.state === "ready" ? C.badge.readyRole : C.badge.role, "c", bw);
@@ -105,10 +111,9 @@ export function nurseryView(view, m, spec, req) {
   });
   // the shelf: a head line (or the one line that says three young wait), then the rows in view
   const Sh = Z.shelf;
-  if (sum.allYoung) text(Sg.allYoung, Sh.line.x, Sh.line.baseline, Sh.line.role, "l");
-  else if (arrival) text(arrivalAlso(Sg, arrival) || Sg.onShelf, Sh.head.x, Sh.head.baseline, Sh.head.role, "l");
-  else { text(Sg.onShelf, Sh.head.x, Sh.head.baseline, Sh.head.role, "l"); text(ui.only ? fill(Sg.holds.only, { trait: ui.only.name.toLowerCase() }) : Sg.keep, Sh.head.noteX, Sh.head.baseline, Sh.head.noteRole, "l"); }
-  if (!rows.length) text(Sg.empty, Sh.empty.x, Sh.empty.baseline, Sh.empty.role, "l");
+  if (sum.allYoung && !arrival) text(Sg.allYoung, Sh.line.x, Sh.line.baseline, Sh.line.role, "l");
+  else if (!arrival) { text(Sg.onShelf, Sh.head.x, Sh.head.baseline, Sh.head.role, "l"); text(ui.only ? fill(Sg.holds.only, { trait: ui.only.name.toLowerCase() }) : Sg.keep, Sh.head.noteX, Sh.head.baseline, Sh.head.noteRole, "l"); }
+  if (!rows.length && !arrival) text(Sg.empty, Sh.empty.x, Sh.empty.baseline, Sh.empty.role, "l");
   const shown = rows.slice(first, first + Sh.visible), rowPics = shown.map((row, j) => {
     const k = first + j, g = rowGeometry(req, spec, Z, row, k, first, ring, { st }), y = g.y, kind = frameOf(row.species)?.species.name ?? "", fx = g.faces.length ? Sh.faces.x + g.faces.length * (Sh.faces.d + Sh.faces.gap) + 2 : Sh.title.x;
     const title = row.kind === "pair" ? row.parents.map((q) => S.cap(q.name)).join(" + ") : row.kind === "line" ? fill(Sg.lineOf, { name: S.cap(row.of ?? "a returned mibi") }) : row.nm ? fill(Sg.namedPod, { name: S.cap(row.nm) }) : fill(Sg.fromWild, { Kind: S.cap(kind), place: placeOf(row.place) });
@@ -123,12 +128,12 @@ export function nurseryView(view, m, spec, req) {
   });
   const O = Sh.head.order, ordered = ring.z === "shelf" && rows.length > 1;   // the order: the pad's chip and its word, on the head's right
   const word = order === "parents" ? Sg.orderParents : Sg.orderNewest, wx = Sh.head.right - Math.round(word.length * Z.chars.R15);
-  const pad = ordered ? [wx - O.gap - O.chip, Sh.head.baseline + O.dy, O.chip, O.chip] : null;
+  const pad = arrival ? arriving.pad : ordered ? [wx - O.gap - O.chip, Sh.head.baseline + O.dy, O.chip, O.chip] : null;
   if (ordered) text(word, Sh.head.right, Sh.head.baseline, Sh.head.orderRole, "r");
-  const ok = okOf(st, ring, caps, arrival), F = Z.foot;   // the foot: the blue key and what it opens (whenever the shelf has a row), and ✓'s word
-  if (rows.length) text(Sg.holds.title, F.blue.x, F.blue.baseline, F.blue.role, "l");
+  const ok = okOf(st, ring, caps, arrival), F = Z.foot, blue = rows.length || arrival;   // the foot: the blue key and what it opens (whenever the shelf has a row), and ✓'s word
+  if (blue) text(Sg.holds.title, F.blue.x, F.blue.baseline, F.blue.role, "l");
   if (ok) text(ok === "hatch" ? Sg.hatch : ok === "shelve" ? Sg.toShelf : Sg.lookCloser, F.ok.right, F.ok.baseline, F.ok.role, "r");
-  const pic = { size: [spec.regions.page.rect[2], spec.regions.page.rect[3]], shelfTop: Sh.top - 14, head: { pill }, caps: capPics, rows: rowPics, keys: { blue: rows.length ? F.keys.blue : null, pad, ok: ok ? F.keys.ok : null }, ringBorder: C.ring.border };
+  const pic = { size: [spec.regions.page.rect[2], spec.regions.page.rect[3]], shelfTop: Sh.top - 14, head: { pill }, caps: capPics, rows: rowPics, arrival: arriving ? { strip: arriving.strip, pods: arriving.pods, ring: arriving.ring, scale: arriving.scale, cards: arriving.cards } : null, keys: { blue: blue ? F.keys.blue : null, pad, ok: ok ? F.keys.ok : null }, ringBorder: C.ring.border };
   const stage = req({ kind: "nursery", id: `nursery:${hash(JSON.stringify(pic))}`, ...pic });
   view.page = { name: "", origin: "", tag: "", stage, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
   view.line = { ok: ok === "hatch" ? Sg.hatch : ok === "shelve" ? Sg.toShelf : ok ? Sg.lookCloser : null, back: from, subject: "", need: "" };

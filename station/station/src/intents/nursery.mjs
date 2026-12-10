@@ -2,6 +2,7 @@
 // letting the pod go. ← goes back the way the player came. The rules are state.mjs's (growPod, openBud, returnPod) and nursery.mjs's; the keys arrive as `step:<dir>`, `confirm` and `back` (pods.json focus.page).
 import * as S from "../state.mjs";
 import * as N from "../nursery.mjs";
+import { arrivingPods, ringMoved, newPodAhead, firstShown } from "../arrival-card.mjs";
 import { ringOf, firstFor } from "../views/nursery-props.mjs";
 import { fill } from "../views/words.mjs";
 import { intent as incubatorIntent } from "./incubator.mjs";
@@ -30,11 +31,27 @@ export function shelve(h) {
   const row = rows.find((r) => r.isNew && keys.includes(r.key)) ?? rows.find((r) => keys.includes(r.key));
   openNursery(h, { from: p.from, pod: row?.ids[0] });   // ends the arrival (openNursery clears it) and puts the ring on that row
 }
+// The pad on the arrival: left and right move the ring over the pods that came home; the row scrolls with it.
+function ringArrival(h, at) {
+  const arrival = pods(h).arrival, visible = h.specs.pods.regions.page.nursery.arrival.pods.visible;
+  arrival.at = at;
+  arrival.first = firstShown(at, arrival.first, visible, arrivingPods(h.st, arrival).length);
+}
+// ✓ on the arrival: when the ring is off a new look and another pod has one, the first press moves the ring there; then ✓ shelves.
+function arrivalPress(h, verb) {
+  const arrival = pods(h).arrival, count = arrivingPods(h.st, arrival).length;
+  if (verb === "step:left" || verb === "step:right") return ringArrival(h, ringMoved(arrival.at, verb === "step:left" ? -1 : 1, count));
+  if (verb !== "confirm") return;
+  const ahead = newPodAhead(h.st, arrival);
+  if (ahead == null) return shelve(h);
+  ringArrival(h, ahead);
+}
 function openPod(h, row) { const p = pods(h); p.view = "pod"; p.podKey = row.key; p.act = "grow"; p.askGo = false; }
 // A pod's page on a pod (the Incubator's old Choose a pod, Create's door): the nursery, the ring on its row, its page open.
 export const openPodPage = (h, podId, from) => openNursery(h, { from, pod: podId, open: true });
 
 export function nurseryIntent(h, target, verb) {
+  if (pods(h).arrival && verb !== "back") return arrivalPress(h, verb);
   const p = pods(h), rows = rowsOf(h), caps = N.capsulesOf(h.st, h.settings, h.now()), ring = ringOf(h.st, p, rows), set = (r) => { p.ring = r; p.first = firstFor(r, p.first, visible(h), rows.length); };
   if (verb === "back" && p.only) return backToHolds(h);   // "Show the pods": ← returns to the board, on the same row
   if (verb === "back") { p.arrival = null; const to = p.from && p.from !== "pods" ? p.from : "home"; p.view = "nursery"; h.goto(to === "habitat" || to === "incubator" || to === "store" ? "home" : to); return; }   // ← the way the player came
@@ -52,7 +69,6 @@ export function nurseryIntent(h, target, verb) {
   }
   if (verb !== "confirm") return;
   const Sg = strings(h).nursery;
-  if (ring.z === "shelf" && p.arrival) return shelve(h);
   if (ring.z === "shelf") { const row = rows[ring.i]; if (row) openPod(h, row); return; }
   const c = caps[ring.i];
   if (c.state === "ready") { S.setWorking(h.st, ring.i); h.goto("incubator"); return incubatorIntent(h, "room", "confirm"); }   // the hatch plays as it does today, on this capsule (until step 7)
