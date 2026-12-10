@@ -149,7 +149,7 @@
   }
  },
  "station": {
-  "long_lines": 10394,
+  "long_lines": 10392,
   "params_over_5": 191,
   "comment_stale_names": 6,
   "comment_wrap_stumps": 24,
@@ -159,16 +159,16 @@
   "history_kept_for": 2,
   "history_later_step": 1,
   "one_letter_names": {
-   "station": 13664
+   "station": 13663
   },
   "one_letter_fields": {
-   "station": 1877
+   "station": 1870
   },
   "one_letter_exports": {
    "station": 9
   },
   "complexity": {
-   "count": 614,
+   "count": 613,
    "offenders": [
     "core/lint.mjs blank",
     "core/lint.mjs check",
@@ -575,7 +575,6 @@
     "station/src/intents/frame.mjs startFlight",
     "station/src/intents/frame.mjs teachTick",
     "station/src/intents/habitat.mjs intent",
-    "station/src/intents/holds.mjs holdsIntent",
     "station/src/intents/home.mjs intent",
     "station/src/intents/incubator.mjs intent",
     "station/src/intents/incubator.mjs startHatch",
