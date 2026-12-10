@@ -59,10 +59,10 @@ test("goalKey, loops 1 to 3 as named: firstPod, firstMibi with the pod chain, pa
   // trip 1 docked: firstMibi, openBay, identify, grow, bud
   const sv1 = sv0([crate(1, [loikaPod(1, 11)])]), t = fresh(); S.dockKey(t, sv1, settings, 1000);
   let g = S.goalKey(t, sv1); assert.equal(g.key, "firstMibi"); assert.deepEqual(g.step, { key: "openBay" });
-  S.openBay(t, sv1, settings, 1000); g = S.goalKey(t, sv1); assert.equal(g.key, "firstMibi"); assert.deepEqual(g.step, { key: "identify", species: null }, "a fresh game: the goal names no species before the first Identify");
+  S.openBay(t, sv1, settings, 1000); g = S.goalKey(t, sv1); assert.equal(g.key, "firstMibi"); assert.deepEqual(g.step, { key: "grow", species: null, free: true }, "a fresh game: the goal names no species before the first Identify");
   assert.equal(S.identify(t, t.tray[0], settings).ok, true); assert.deepEqual(S.goalKey(t, sv1).step, { key: "grow", species: "S01" }, "identified: the species is known and named");
   t.d = 0; const u = fresh(); S.dockKey(u, sv0([crate(1, [loikaPod(1, 11)])]), settings, 1000); u.bayHeld = []; u.tray.push({ id: "q", sp: 0, species: "S01", g: "meadow", how: "calm", gs: 5, k: null, n: 0, idd: 0, read: [], fresh: 1 }); u.d = 0;
-  assert.deepEqual(S.goalKey(u, sv0()).step, { key: "short", icons: "◆", from: "bench" }, "Identify short: the bench's Data");
+  assert.deepEqual(S.goalKey(u, sv0()).step, { key: "grow", species: null, free: true }, "an unidentified pod and no Data: Grow it costs nothing, so no short");
   assert.equal(S.grow(t, t.tray[0], {}, settings, 1000).ok, true); g = S.goalKey(t, sv1); assert.equal(g.key, "firstMibi"); assert.equal(g.step.key, "bud");
 });
 test("goalKey: pair with the first living mibi, then growUp counting the bud and the walks, then cross when Cross is open", () => {
@@ -111,7 +111,7 @@ test("the guide rung names the first living species with an incomplete guide and
   adults(st, 2); S.seedAdults(st, "S04", 41, 1, settings); fillGuide(st, "S01");
   let g = S.goalKey(st, sv0()); assert.equal(g.key, "guide"); assert.equal(g.species, "S04", "S01's guide is complete, S04's is not"); assert.deepEqual(g.step, { key: "findPod", species: "S04" }, "no pod of it: find one");
   const r = S.seedPodFromGenome(st, podGenome(frameOf("S04"), 7), settings, 1000); assert.equal(r.ok, true);
-  g = S.goalKey(st, sv0()); assert.equal(g.step.key, "identify"); assert.equal(g.step.species, "S04");
+  g = S.goalKey(st, sv0()); assert.equal(g.step.key, "grow"); assert.equal(g.step.species, "S04");
   const pod = st.tray.find((p) => S.speciesOf(p) === "S04"); S.skipIdentify(st, pod);
   g = S.goalKey(st, sv0()); assert.equal(g.step.key, "put", "a chapter is read from the pod's store: the step is to put Data in"); assert.equal(g.step.pod, pod.id); assert.ok(frameOf("S04").chapters.some((c) => c.id === g.step.chapter));
   st.readEver = true; st.d = 0; const cost = S.readCost(st, pod, g.step.chapter, settings); g = S.goalKey(st, sv0());
@@ -142,11 +142,10 @@ test("goalSpendWarn: a spend that would leave the step's next price short warns 
   assert.equal(S.goalSpendWarn(st, sv0(), settings, { e: 1 }, { key: "grow", pod: loika }), null, "the step's own pod");
   assert.equal(S.goalSpendWarn(st, sv0(), settings, { d: 1 }, { key: "identify", pod: tuik }), null, "◆1 leaves the grow's price payable");
   st.e = 1; assert.equal(S.goalSpendWarn(st, sv0(), settings, { e: 1 }, { key: "mend" }), null, "⚡1 before the spend: the step's own short says so");
-  // the step is identify (the pod is unidentified): spending ◆ on another pod's Identify leaves it short of the pair
+  // the step is grow (the pod is unidentified, and Grow it is free): no spend warns of it
   const w = fresh(); const [b] = adults(w, 1); b.name = "Dot"; w.dock = { docked: true, at: 1 }; w.e = 9; w.s = 9; w.d = 2;
-  const lk = { ...loika, idd: 0, fresh: 1 }, tk = { ...tuik }; w.tray.push(lk, tk); assert.deepEqual(S.goalKey(w, sv0()).step, { key: "identify", species: "S01" });
-  assert.deepEqual(S.goalSpendWarn(w, sv0(), settings, { d: 2 }, { key: "read", pod: lk }), { step: "identify", species: "S01", icons: "◆" });
-  assert.equal(S.goalSpendWarn(w, sv0(), settings, { d: 1 }, { key: "identify", pod: lk }), null, "the step itself");
+  const lk = { ...loika, idd: 0, fresh: 1 }, tk = { ...tuik }; w.tray.push(lk, tk); assert.deepEqual(S.goalKey(w, sv0()).step, { key: "grow", species: "S01", free: true });
+  assert.equal(S.goalSpendWarn(w, sv0(), settings, { d: 2 }, { key: "read", pod: lk }), null, "a free step is never short");
   // a step that is a wait is never priced
   const f = fresh(); assert.equal(S.goalSpendWarn(f, sv0(), settings, { d: 1 }, { key: "identify", pod: tuik }), null, "firstPod: goOut");
   const p = fresh(); const [c] = adults(p, 1); c.name = "Dot"; p.dock = { docked: false, at: 1 }; assert.equal(S.goalSpendWarn(p, sv0(), settings, { e: 1 }, { key: "mend" }), null, "findPod");
@@ -161,7 +160,7 @@ test("QA trip 4: two adult Loikas with a complete guide, Cross shut: the held Tu
   assert.equal(g.key, "guide"); assert.equal(g.species, "S03");
   assert.deepEqual(g.step, { key: "fit" }, "fit replaces the guide's identify step while docked and affordable");
   st.dock = { docked: false, at: 0 }; g = S.goalKey(st, sv, settings, { cross: false });
-  assert.equal(g.step.key, "identify"); assert.equal(g.probe.key, "save");
+  assert.equal(g.step.key, "grow"); assert.equal(g.probe.key, "save");
   st.tray = []; st.waiting = []; st.dock = { docked: true, at: 0 }; g = S.goalKey(st, sv, settings, { cross: false });
   assert.equal(g.key, "probe"); assert.deepEqual(g.step, { key: "fit" });
   st.e = 3; g = S.goalKey(st, sv, settings, { cross: false });
@@ -176,7 +175,7 @@ test("a held species counts for the guide rung whether the pod is identified or 
 });
 test("the goal leak: a fresh game names no species; identifying a pod of S names it; the guide never names an unknown species; no warning when the goal names none and the pod is unknown", () => {
   const sv = sv0(), st = fresh(); st.dock = { docked: false, at: 0 }; st.d = 5; st.e = 20; st.s = 20; seedPods(st, "S01", 1); assert.deepEqual(st.knownIds, []);
-  let g = S.goalKey(st, sv, settings, { cross: false }); assert.equal(g.key, "firstMibi"); assert.deepEqual(g.step, { key: "identify", species: null });
+  let g = S.goalKey(st, sv, settings, { cross: false }); assert.equal(g.key, "firstMibi"); assert.deepEqual(g.step, { key: "grow", species: null, free: true });
   seedPods(st, "S03", 1); g = S.goalKey(st, sv, settings, { cross: false }); assert.equal(g.step.species, null, "two unknown pods: still no species");
   const other = st.tray.find((p) => p.species === "S03" && !p.idd); st.d = 1;
   assert.equal(S.goalSpendWarn(st, sv, settings, { d: 1 }, { key: "identify", pod: other }), null, "identifying another unknown pod with ◆ 1 left: no warning");
@@ -191,24 +190,19 @@ test("careful: Dot and Moss growing up, one unidentified Tuikis pod in a well: t
 });
 test("a Loika pod while the goal is the pair (Dot) gives the identify step", () => {
   const sv = sv0(), st = fresh(); const [a] = adults(st, 1); named([a], ["Dot"]); st.dock = { docked: false, at: 0 }; st.d = 5; seedPods(st, "S01", 1);
-  const g = S.goalKey(st, sv, settings, { cross: false }); assert.equal(g.key, "pair"); assert.deepEqual(g.step, { key: "identify", species: "S01" });
+  const g = S.goalKey(st, sv, settings, { cross: false }); assert.equal(g.key, "pair"); assert.deepEqual(g.step, { key: "grow", species: "S01", free: true });
 });
 test("with Cross shut at the cross moment (two adults, a Probe below tier 2) the second goal is save or fit", () => {
   const st = fresh(); adults(st, 2); st.dock = { docked: false, at: 0 }; st.probe = { tier: 1, shield: 3, smax: 3 }; st.e = 2; st.d = 0;
   const g = S.goalKey(st, sv0(), settings, { cross: false }); assert.ok(g.probe && ["save", "fit"].includes(g.probe.key), "the probe goal stands beside the guide");
 });
-test("goalSpendWarn: a read that leaves ◆ under the crossed child's read price warns ◆ (Cross open); an Identify of another pod warns ◆ when it leaves the goal's Identify short", () => {
+test("goalSpendWarn: a read that leaves ◆ under the crossed child's read price warns ◆ (Cross open)", () => {
   const st = fresh(), [a, b] = adults(st, 2); named([a, b], ["Dot", "Moss"]); b.from = { how: "cross", of: ["x", "y"] }; b.read = []; st.dock = { docked: false, at: 0 }; st.e = 9; st.s = 9;
   st.readEver = true;   // the first read ever is free: after it a read costs
   st.d = 9;
   const doors = { cross: true }, g = S.goalKey(st, sv0(), settings, doors); assert.equal(g.key, "readChild"); assert.equal(g.step.key, "read");
   const ch = frameOf("S01").chapters.find((c) => !b.read.includes(c.id)), cost = S.mibiReadCost(st, b, ch.id, settings); assert.ok(cost > 0, "a read costs once the first is done"); st.d = cost;
   const w = S.goalSpendWarn(st, sv0(), settings, { d: 1 }, { key: "other" }, doors); assert.equal(w.step, "read"); assert.equal(w.name, "Moss"); assert.equal(w.icons, "◆");
-  // Identify in ◆: the goal's next price is an Identify, and another pod's Identify leaves it short
-  const s2 = fresh(); const [dot] = adults(s2, 1); named([dot], ["Dot"]); s2.dock = { docked: false, at: 0 }; s2.d = 1; seedPods(s2, "S01", 1); seedPods(s2, "S04", 1, 33);
-  const other = s2.tray.find((p) => S.speciesOf(p) === "S04"), warn = S.goalSpendWarn(s2, sv0(), settings, { d: S.identifyCost(s2, settings) }, { key: "identify", pod: other });
-  assert.equal(warn.step, "identify"); assert.equal(warn.icons, "◆");
-  const mine = s2.tray.find((p) => S.speciesOf(p) === "S01"); assert.equal(S.goalSpendWarn(s2, sv0(), settings, { d: 1 }, { key: "identify", pod: mine }), null, "identifying the goal's own pod warns of nothing");
 });
 
 // ---- GD Q2: the tier is read through tierNow (a save with no Probe takes the world's tier); a null Probe with an empty ladder goes out, never fits ----
@@ -223,7 +217,7 @@ test("goalKey: the rack rung: a pod in the rack and no rung above it (home-state
   const st = fresh(); st.e = 9; st.d = 9; st.s = 9; st.probe = { tier: 1, shield: 3, smax: 3 }; adults(st, 2); st.knownIds = [];
   for (let i = 0; i < 6; i++) assert.equal(S.seedPodFromGenome(st, podGenome(frameOf("S01"), 3 + i), settings, 1000).ok, true);
   for (const p of st.tray) p.seen = 1;
-  let g = S.goalKey(st, sv0()); assert.equal(g.key, "rack"); assert.deepEqual(g.step, { key: "identify", species: null }, "no species known: Identify a pod");
+  let g = S.goalKey(st, sv0()); assert.equal(g.key, "rack"); assert.deepEqual(g.step, { key: "grow", species: null, free: true }, "no species known: Grow a pod");
   assert.deepEqual(g.probe, { key: "save", e: [9, 12], d: [9, 4] }, "the second goal holds from the rack rung, as from the guide");
   fillGuide(st, "S01"); assert.equal(S.identify(st, st.tray[0], settings).ok, true); st.d = 9;
   g = S.goalKey(st, sv0()); assert.equal(g.key, "rack", "the guide is complete: the rack rung holds"); assert.deepEqual(g.step, { key: "grow", species: "S01" });

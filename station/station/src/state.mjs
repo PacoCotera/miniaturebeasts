@@ -807,7 +807,7 @@ export function goalKey(st, sv, settings = DEFAULT_SETTINGS, doors) {
     if (idd) { if (bud) return budStep();
       const c = growCost(st, {}, settings); return canPay(st, c.e, c.d, c.s) ? { key: "grow", species: kn(speciesOf(idd)) } : short(c.e, c.d, c.s); }
     const fresh = mine.find((p) => !p.idd);
-    if (fresh) { const c = identifyCost(st, settings); return canPay(st, 0, c, 0) ? { key: "identify", species: kn(speciesOf(fresh)) } : short(0, c, 0); }
+    if (fresh) return bud ? budStep() : { key: "grow", species: kn(speciesOf(fresh)), free: true };   // Identify is gone (the reading room): a pod waiting is grown with the nursery's Grow it, which costs nothing
     return { key: "findPod", species: kn(species) };
   };
   const speciesIn = (m) => speciesOf(m), members = (sp) => living.filter((m) => speciesIn(m) === sp);
@@ -823,8 +823,7 @@ export function goalKey(st, sv, settings = DEFAULT_SETTINGS, doors) {
       const c = cand[0];
       return st.d > 0 ? { key: "put", species: sp, pod: c.pod.id, chapter: c.chapter, glint: c.glint, cost: c.cost } : short(0, c.cost, 0); }
     if (cs.length) return { key: "openBay" };
-    const fresh = st.tray.find((p) => !p.idd && speciesOf(p) === sp);
-    if (fresh) { const c = identifyCost(st, settings); return canPay(st, 0, c, 0) ? { key: "identify", species: sp } : short(0, c, 0); }
+    if (st.tray.some((p) => !p.idd && speciesOf(p) === sp)) return { key: "grow", species: sp, free: true };
     return { key: "findPod", species: sp };
   };
   let g = null;
@@ -884,11 +883,9 @@ function pairSpendWarn(st, sv, settings, price, act) {
 }
 function stepSpendWarn(st, sv, settings, price, act, doors) {
   const g = goalKey(st, sv, settings, doors); if (!g) return null;
-  const step = g.step, p = { e: price.e || 0, d: price.d || 0, s: price.s || 0 }, grow = growCost(st, {}, settings), ident = { e: 0, d: identifyCost(st, settings), s: 0 };
+  const step = g.step, p = { e: price.e || 0, d: price.d || 0, s: price.s || 0 }, grow = growCost(st, {}, settings);
   let next = null, who = {}, key = step.key;
-  if (step.key === "identify") { if (act.key === "identify" && act.pod && speciesOf(act.pod) === step.species) return null; if (step.species == null) return null;   // a goal that names no species has no nameless warning (ruling): silent, whether the act identifies another unknown pod or anything else
-     const both = { e: grow.e, d: ident.d + grow.d, s: grow.s }; next = canPay(st, both.e, both.d, both.s) ? both : ident; who = { species: step.species }; }
-  else if (step.key === "grow") { if (act.key === "grow" && act.pod && speciesOf(act.pod) === step.species) return null; next = grow; who = { species: step.species }; }
+  if (step.key === "grow") { if (step.free) return null; if (act.key === "grow" && act.pod && speciesOf(act.pod) === step.species) return null; next = grow; who = { species: step.species }; }
   else if (step.key === "cross") { if (act.key === "cross") return null; next = crossCost(settings); who = { name: g.names[0] }; }
   else if (step.key === "put") { if (act.key === "put" && act.pod && speciesOf(act.pod) === step.species) return null; next = { e: 0, d: step.cost, s: 0 }; who = {}; key = "read"; }   // the guide's step: Data into the pod's store (the same warning as the price of its next chapter)
   else if (step.key === "read") { const m = g.key === "readChild" || g.key === "guide" ? st.mibis.find((x) => x.name === step.name && !x.released) : null; if (!m) return null; if (act.key === "read" && act.mibi && act.mibi.id === m.id) return null;

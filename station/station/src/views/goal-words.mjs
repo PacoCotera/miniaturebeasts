@@ -24,7 +24,7 @@ export function goalWords(goal, docked, frame) {
   if (st.key === "read") return out(fill(G.step.read, vals), G.step.readNoName);
   if (st.key === "findPod" && !vals.species) return out(G.step.goOut);
   if (st.key === "findPod" && goal.key === "pair" && name && G.step.findPodPair) return out(fill(G.step.findPodPair, vals));   // the next goal with its reason (first-session scheme moment 19)
-  if (st.key === "identify" && !(st.species ?? goal.species)) return out(G.step.identifyAny);   // no species known yet: "identify a pod"
+  if (st.key === "grow" && !(st.species ?? goal.species)) return out(G.step.growAny);   // no species known yet: "Grow a pod"
   if (st.key === "bud") return budWords(st, G.step.bud);
   const t = G.step[st.key]; if (typeof t !== "string") return null;
   return out(fill(t, { ...vals, species: speciesWord(st.species ?? goal.species), a: article(speciesWord(st.species ?? goal.species)) }));

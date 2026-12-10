@@ -290,7 +290,7 @@ test("goalWords: a name too wide falls back to the nameless sibling of the four 
   assert.deepEqual(face({ key: "readChild", name: "Dot", step: { key: "read", name: "Dot" } }), { text: "Read Dot's chapters", icons: "", plain: "Read the new mibi's chapters" });
   assert.equal(face({ key: "growUp", names: ["Dot", "Moss"], walks: 2, step: { key: "goOut" } }, false).plain, "The pair grows up in 2 hours");
   assert.equal(face({ key: "readChild", name: "Dot", step: { key: "goOut" } }, false).plain, "Read the new mibi's chapters");
-  for (const goal of [{ key: "cross", names: ["Dot", "Moss"], step: { key: "cross" } }, { key: "firstPod", step: { key: "goOut" } }, { key: "pair", name: "Dot", species: "S01", step: { key: "identify", species: "S01" } }]) assert.equal(face(goal).plain, "", goal.key);
+  for (const goal of [{ key: "cross", names: ["Dot", "Moss"], step: { key: "cross" } }, { key: "firstPod", step: { key: "goOut" } }, { key: "pair", name: "Dot", species: "S01", step: { key: "grow", species: "S01" } }]) assert.equal(face(goal).plain, "", goal.key);
   assert.equal(face({ key: "firstMibi", step: { key: "short", icons: "◆ ⚡", from: "fieldAndBench" } }).text, "Go out and watch for more"); assert.equal(face({ key: "firstMibi", step: { key: "short", icons: "◆", from: "bench" } }).icons, "◆");
 });
 
@@ -298,12 +298,12 @@ test("a mibi with no painting changes nothing on Home: the Incubator is empty wi
   const { st, sv } = scenes().docked; assert.ok(st.mibis.every((m) => !m.paint), "no mibi has a painting");
   const r = build(st, sv).props.regions; assert.equal(r.incubator.state, "empty"); assert.equal(r.incubator.lamp, "off");
 });
-test("the goal sentence names no species before it is known: identify a pod (fresh game), identify the Loika pod once Loikas are known; no warning words for an unknown species", () => {
+test("the goal sentence names no species before it is known: grow a pod (fresh game), grow the Loika pod once Loikas are known; no warning words for an unknown species", () => {
   const sv = sv0({ carried: [] }), st = world(); st.dock = { docked: false, at: T0 }; pod(st, "S01", 5, false); assert.deepEqual(st.knownIds, []);
-  const g = S.goalKey(st, sv, settings); assert.equal(g.step.key, "identify"); assert.equal(g.step.species, null);
-  const w = goalWords(g, false, frameSpec); assert.ok(JSON.stringify(w).includes("Identify a pod") && !/Loika/.test(JSON.stringify(w)), JSON.stringify(w));
-  assert.equal(frameSpec.strings.goal.step.identifyAny, "Identify a pod"); assert.equal(frameSpec.strings.goal.step.identify, "Identify the {species} pod");
-  st.knownIds.push("S01"); st.tray.length = 0; pod(st, "S01", 6, false); const g2 = S.goalKey(st, sv, settings); assert.equal(g2.step.species, "S01"); assert.ok(/Identify the Loika pod/.test(JSON.stringify(goalWords(g2, false, frameSpec))));
+  const g = S.goalKey(st, sv, settings); assert.equal(g.step.key, "grow"); assert.equal(g.step.species, null);
+  const w = goalWords(g, false, frameSpec); assert.ok(JSON.stringify(w).includes("Grow a pod") && !/Loika/.test(JSON.stringify(w)), JSON.stringify(w));
+  assert.equal(frameSpec.strings.goal.step.growAny, "Grow a pod"); assert.equal(frameSpec.strings.goal.step.grow, "Grow the {species} pod");
+  st.knownIds.push("S01"); st.tray.length = 0; pod(st, "S01", 6, false); const g2 = S.goalKey(st, sv, settings); assert.equal(g2.step.species, "S01"); assert.ok(/Grow the Loika pod/.test(JSON.stringify(goalWords(g2, false, frameSpec))));
 });
 
 test("the Vivarium window's props (build spec 3): the painting of the light, the residents at home (all of them in the props, at most five shown; the carried never), the event tag on the mibi to meet, the first mibi out in the away frame; nothing names a rectangle", () => {

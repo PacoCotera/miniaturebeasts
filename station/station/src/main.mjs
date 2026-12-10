@@ -56,6 +56,8 @@ function placeWindow(top = false) {
   vis.style.marginLeft = -win.pan.x * ZOOM + "px"; vis.style.marginTop = -win.pan.y * ZOOM + "px";
 }
 function postFocus() {
+  // the face still shows the last screen while the new one's pictures come: the page must not slide or pan for a screen not drawn yet
+  if (CORE.held) return;
   if (!CORE.face.focusBox || (EMBED ? parent === window : !win.view)) return;
   let box = CORE.face.focusBox(); const screen = UI.idle ? "idle" : UI.screen;
   const plate = !!(FX.msg && clock.now - FX.msgAt < (FX.msgMs || 4000));
