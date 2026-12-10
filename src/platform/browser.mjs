@@ -204,9 +204,14 @@ export function platform_keys_gate(gate) {
 }
 
 // A keyboard key: its name in the game, or undefined (a key the game does not use, or one held with Ctrl, Meta or Alt,
-// or the Companion not in view).
+// or the Companion not in view, or the key pressed on a page button or field: that key is the page control's, not the game's).
 function key_name(event) {
-  return event.ctrlKey || event.metaKey || event.altKey || keys_gate() === 0 ? undefined : NAME_OF_KEY[event.key];
+  if (event.ctrlKey || event.metaKey || event.altKey || keys_gate() === 0 || on_control(event.target)) return undefined;
+  return NAME_OF_KEY[event.key];
+}
+
+function on_control(target) {
+  return target instanceof Element && target.closest('button, input, textarea, select, [contenteditable]') !== null;
 }
 
 // One of the pad's buttons: down on it is the key down, up (or the pointer lost or cancelled) the key up.
