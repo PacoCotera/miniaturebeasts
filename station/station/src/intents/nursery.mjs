@@ -2,6 +2,7 @@
 // letting the pod go. ← goes back the way the player came. The rules are state.mjs's (growPod, openBud, returnPod) and nursery.mjs's; the keys arrive as `step:<dir>`, `confirm` and `back` (pods.json focus.page).
 import * as S from "../state.mjs";
 import * as N from "../nursery.mjs";
+import { shelfRowsBy, ordersOf } from "../goal-rows.mjs";
 import { arrivingPods, ringMoved, newPodAhead, firstShown } from "../arrival-card.mjs";
 import { ringOf, firstFor } from "../views/nursery-props.mjs";
 import { fill } from "../views/words.mjs";
@@ -11,7 +12,7 @@ import { openForYoung } from "./hatchcard.mjs";
 
 const pods = (h) => h.ui.pods;
 const strings = (h) => h.specs.pods.strings;
-const rowsOf = (h) => N.shelfRows(h.st, pods(h).order ?? "newest", N.shownKeys(pods(h)));
+const rowsOf = (h) => shelfRowsBy(h.st, pods(h).order ?? "newest", N.shownKeys(pods(h)));
 const visible = (h) => h.specs.pods.regions.page.nursery.shelf.visible;
 const MINUTES = (Sg, n) => (n >= 60 ? Sg.hour : n <= 1 ? Sg.minOne : fill(Sg.min, { n }));
 
@@ -68,7 +69,7 @@ export function nurseryIntent(h, target, verb) {
     } else {
       if (d === "down") set({ z: "shelf", i: Math.min(rows.length - 1, ring.i + 1) });
       else if (d === "up") { if (ring.i > 0) set({ z: "shelf", i: ring.i - 1 }); else set({ z: "caps", i: p.lastCap ?? 0 }); }
-      else if ((d === "left" || d === "right") && rows.length > 1) { const o = N.ORDERS, k = o.indexOf(p.order ?? "newest"); p.order = o[(k + (d === "right" ? 1 : o.length - 1)) % o.length]; p.first = 0; p.ring = { z: "shelf", i: 0 }; }   // the pad changes the order: newest first, by parents
+      else if ((d === "left" || d === "right") && rows.length > 1) { const o = ordersOf(h.st), k = Math.max(0, o.indexOf(p.order ?? "newest")); p.order = o[(k + (d === "right" ? 1 : o.length - 1)) % o.length]; p.first = 0; p.ring = { z: "shelf", i: 0 }; }   // the pad changes the order: newest first, by parents
     }
     return;
   }

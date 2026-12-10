@@ -42,7 +42,8 @@
    "side": {"x": 886, "dy": 39, "role": "new"}
   },
   "markings": {"rect": [536, 388, 464, 20], "role": "body"},
-  "foot": {"rect": [536, 416, 464, 20], "role": "quiet"}
+  "foot": {"rect": [536, 416, 464, 20], "role": "quiet"},
+  "goal": {"rect": [576, 456, 424, 20], "role": "body", "markRect": [536, 434, 30, 39], "note": "the breeding goal's line (strings.goal) and, when she wears the look, its signed mark (goal-mark-30) before it; no line with no goal"}
  },
  "focus": {
   "initial": "name",
@@ -78,6 +79,7 @@
   "markingsLike": "Markings: {look}, like {names}",
   "markingsNew": "Markings: {look}, new",
   "foot": "The rest of her page fills at the first look.",
+  "goal": {"wears": "Your aim: she wears {look}.", "wearsFirst": "Your aim: she wears {look}, the first of your {kind}s.", "missCarries": "Your aim: not this time. She carries {look}.", "miss": "Your aim: not this time."},
   "name": "Name her",
   "subject": "{kind}",
   "stays": "Not yet"

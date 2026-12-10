@@ -129,11 +129,18 @@ static void build_foot(void) {
   int r[4]; v_srect(H, "regions.markings.rect", r); say("markings", v_pstr("overlay.regions.markings"), r, v_sstr(H, "regions.markings.role"));
   v_srect(H, "regions.foot.rect", r); say("foot", v_pstr("overlay.regions.foot"), r, v_sstr(H, "regions.foot.role"));
 }
+/* the breeding goal's line under the foot, with its mark before it when she wears the look; props with no text have no line */
+static void build_goal(void) {
+  const char *text = v_pstr("overlay.regions.goal.text"); if (!text || !*text) return;
+  int r[4], m[4]; v_srect(H, "regions.goal.rect", r); say("goal", text, r, v_sstr(H, "regions.goal.role"));
+  char mark[96]; snprintf(mark, sizeof mark, "%s", v_pstr("overlay.regions.goal.mark"));
+  if (has(mark)) { v_srect(H, "regions.goal.markRect", m); v_name("goal.mark"); v_sprite("goal.mark", mark, m[0], m[1], m[2], m[3]); }
+}
 void hatchcard_words(void) {
   build_panel(); build_capsule(); build_head();
   int n = v_plen("overlay.regions.rows"); if (n > ROWS) n = ROWS;
   for (int i = 0; i < n; i++) build_row(i);
-  build_foot();
+  build_foot(); build_goal();
 }
 /* the one target the props list, its box the whole card */
 int hatchcard_focus(focus_target_t *out, int cap) {

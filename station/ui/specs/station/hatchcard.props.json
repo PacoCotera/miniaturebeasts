@@ -10,7 +10,7 @@
   "state": {"const": "card"},
   "regions": {
    "type": "object",
-   "required": ["capsule", "head", "sub", "landHead", "rows", "markings", "foot"],
+   "required": ["capsule", "head", "sub", "landHead", "rows", "markings", "foot", "goal"],
    "additionalProperties": false,
    "properties": {
     "capsule": {
@@ -44,7 +44,8 @@
      }
     },
     "markings": {"type": "string"},
-    "foot": {"type": "string"}
+    "foot": {"type": "string"},
+    "goal": {"type": "object", "required": ["text", "mark"], "additionalProperties": false, "properties": {"text": {"type": "string"}, "mark": {"type": "string"}}}
    }
   },
   "focus": {
