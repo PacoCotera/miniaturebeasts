@@ -14,7 +14,8 @@
 #define S "pods"
 #define R "regions.page"
 
-static void say(const char *id, const char *text, int x, int base, const char *role, int align) { if (!text || !*text) return; v_say(id, text, x, base, V_ANCHOR_BASE, role, "glass", align); }
+/* a run, so a price's signs (⚡ ❀) are drawn as the top bar's pictures and never as glyphs the font lacks */
+static void say(const char *id, const char *text, int x, int base, const char *role, int align) { if (!text || !*text) return; v_say_run(id, text, x, v_role_cap_top(base, V_ANCHOR_BASE, role), role, "glass", align); }
 
 /* a rail cell's left edge: n cells of w, space-between, `inset` from both edges (regions.page.rail.cell.rule; the logic process's cellX in views/page-props.mjs is the same rule for the picture) */
 static int cell_x(int i, int n) {

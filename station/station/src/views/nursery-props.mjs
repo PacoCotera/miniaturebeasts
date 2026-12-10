@@ -43,11 +43,16 @@ export function okOf(st, ring, caps, arrival = null) {
   return ring.z === "shelf" ? "look" : caps[ring.i]?.state === "ready" ? "hatch" : "";
 }
 
-// The tag over a row that brings a look new to you names the first of them when the name fits left of the pods ("new: copper");
-// else it says "new to you" as before.
+// The tag over a row that brings a look new to you names the first of them (new-to-you.mjs nameFirst) when the name fits left of the pods
+// ("new: copper"); when the pair brings more, the count of the others follows ("new: saddle +1"); else it says "new to you" as before.
+function newLookName(row) {
+  const [first, ...others] = row.news ?? []; if (!first) return "";
+  const look = N.lookName(first.kind === "scale", first.word, traitName(row.species, first.trait));
+  return others.length ? `${look} +${others.length}` : look;
+}
 export function newTag(Sg, Sh, row) {
-  const first = row.news?.[0], look = first ? N.lookName(first.kind === "scale", first.word, traitName(row.species, first.trait)) : "";
-  const named = look ? fill(Sg.newNamed, { look }) : "", wide = Math.max(Sh.tag.w, Math.round(named.length * 7.2) + 20);
+  const look = newLookName(row), named = look ? fill(Sg.newNamed, { look }) : "";
+  const wide = Math.max(Sh.tag.w, Math.round(named.length * 7.2) + 20);
   return named && wide <= Sh.tag.maxW ? { text: named, width: wide } : { text: Sg.newToYou, width: Sh.tag.w };
 }
 function rowGeometry(req, spec, Z, row, k, first, ring, fr) {

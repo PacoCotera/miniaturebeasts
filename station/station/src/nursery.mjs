@@ -5,7 +5,7 @@
 import * as S from "./state.mjs";
 import { frameOf, traitState } from "./genome.mjs";
 import { shapeOf, scalePlace, scaleAt, scaleEnds } from "./trait-shapes.mjs";
-import { END, lookIsNew, endIsTaken } from "./new-to-you.mjs";
+import { END, lookIsNew, endIsTaken, nameFirst } from "./new-to-you.mjs";
 
 // The row keys the shelf is limited to: "Show the pods" on the board, or the pods that just came home (ui.pods.arrival); else all.
 export const shownKeys = (ui) => ui.only?.keys ?? ui.arrival?.keys ?? null;
@@ -103,7 +103,7 @@ export function shelfRows(st, order = "newest", only = null) {   // only: the ro
     const title = r.kind === "pair" ? parents.map((q) => S.cap(q.name)).join(" + ") : r.kind === "line" ? "Of " + S.cap(r.of ?? "a returned mibi") + "'s line" : r.nm ? S.cap(r.nm) + "'s pod" : kind + " · " + (S.PLACE_WORD[r.place] ?? "the wild");
     return {
       key: r.key, kind: r.kind, nm: r.nm, species: r.species, place: r.place, count: r.count, ids: r.ids, newest: r.newest,
-      words, land, kept: pair ? keptParents(st, r.pod) : null, news: all.filter((w) => w.isNew), parents, isNew: words.some((w) => w.isNew), title, sample: r.pod.id,
+      words, land, kept: pair ? keptParents(st, r.pod) : null, news: nameFirst(all.filter((w) => w.isNew)), parents, isNew: words.some((w) => w.isNew), title, sample: r.pod.id,
     };
   });
   const by2 = order === "parents" ? (a, b) => a.title.localeCompare(b.title) || b.newest - a.newest : (a, b) => b.newest - a.newest;
