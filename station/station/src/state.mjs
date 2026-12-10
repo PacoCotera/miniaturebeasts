@@ -706,8 +706,8 @@ const counted = (T, n, max) => (n === 1 ? needLine(T.noticeOne) : needLine(T.not
 // A young who hatched and waits in her capsule: the first one, { capsule, mibi }, or null. While one waits she is what the goal
 // and the bottom line are about (her name and "waits", as her capsule says it).
 export const waitingYoung = (st) => {
-  const i = st.caps.findIndex((c) => c?.young != null);
-  return i < 0 ? null : { capsule: i, mibi: st.caps[i].mibi };
+  const at = st.caps.findIndex((slot) => slot?.young != null);
+  return at < 0 ? null : { capsule: at, mibi: st.caps[at].mibi };
 };
 const youngNeed = ({ mibi }) => ({ text: needLine(NEEDS.youngWaits.notice, { name: cap(mibi.name) }), act: "pods",
   label: needLine(NEEDS.youngWaits.label) });
