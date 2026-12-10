@@ -1,8 +1,8 @@
 // The playtest notes panel: the Options row "Send a note" opens a dialog where he types a note; Send puts it, with a picture of the
-// Companion's screen as he left it, on the live game's notes route (note-send.mjs); "Copy playtest notes" puts the page's facts on the
-// clipboard. The words are the live game's (play/src/note-strings.json). Page chrome: not C-shaped, never ported.
+// screen of the tab he is on, as he left it, on the live game's notes route (note-send.mjs); "Copy playtest notes" puts the page's facts
+// on the clipboard. The words are the live game's (play/src/note-strings.json). Page chrome: not C-shaped, never ported.
 import { stamp_build } from './build-stamp.mjs';
-import { note_context, note_sent_with, note_copy_text, note_form, note_send } from './note-send.mjs';
+import { note_context, note_canvas, note_sent_with, note_copy_text, note_form, note_send } from './note-send.mjs';
 
 const MX_TIME = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Mexico_City', hour: '2-digit', minute: '2-digit', hour12: false });
 const $ = (id) => document.getElementById(id);
@@ -15,13 +15,14 @@ function picture(canvas) {
   return new Promise((done) => canvas.toBlob((blob) => done(blob), 'image/png'));
 }
 
-// Opens the note: the picture is taken now, before the dialog covers the screen. `note` holds `read()` (the game as { cell, x, y, phase,
-// save }) and what the open note carries: its context and its picture.
+// Opens the note: the picture is taken now, before the dialog covers the screen. `note` holds `read()` (the game as
+// { tab, cell, x, y, phase, save }) and what the open note carries: its context and its picture.
 async function note_open(note) {
   $('options').close();
-  note.shot = await picture($('screen'));
+  const game = note.read();
+  note.shot = await picture(note_canvas(game.tab, $('screen'), $('st-frame')));
   const touch = window.matchMedia('(pointer: coarse)').matches;
-  note.context = note_context(await stamp_build(), note.read(), { touch, w: window.innerWidth, h: window.innerHeight });
+  note.context = note_context(await stamp_build(), game, { touch, w: window.innerWidth, h: window.innerHeight });
   $('note-from').textContent = 'From: owner · ' + MX_TIME.format(new Date());
   $('note-with').textContent = note_sent_with(note.context);
   $('note-shot').src = note.shot ? URL.createObjectURL(note.shot) : '';
@@ -63,7 +64,7 @@ async function note_copy(note) {
   }
 }
 
-// `read` returns the game in play as { cell, x, y, phase, save }; `on_close` gives the keys back to the game.
+// `read` returns the game in play as { tab, cell, x, y, phase, save }; `on_close` gives the keys back to the game.
 export function notes_open(read, on_close) {
   const note = { read, context: null, shot: null };
   $('note-open').addEventListener('click', () => note_open(note));
