@@ -352,7 +352,8 @@ export function homeBuild(m, spec, frame) {
 // At rest: the needs (at most two: the first by its action with the ✓ cap, the second by its notice), else the goal. On a target: its verb, and its subject if it has one. The Companion away has no verb: it says it is on a trip.
 // Each zone of the line is a line of its own and takes its capital (capLine): the action, the notice, the goal, the note and the verb.
 function lineOf(m, spec, frame, v) {
-  const line = lineWords(m, spec, frame, v);
+  const out = v.cur === "room" ? expOutWords(m.sv, v.docked, frame) : null;   // docked mid-expedition: said above every need and goal
+  const line = out ? { goal: out } : lineWords(m, spec, frame, v);
   if (line.needs) line.needs = line.needs.map(capLine);
   if (line.goal) line.goal = { ...line.goal, text: capLine(line.goal.text), plain: capLine(line.goal.plain) };
   for (const k of ["note", "verb"]) if (typeof line[k] === "string") line[k] = capLine(line[k]);
@@ -361,7 +362,6 @@ function lineOf(m, spec, frame, v) {
 function lineWords(m, spec, frame, v) {
   const Sg = spec.strings, { cur } = v;
   if (cur === "room") {
-    const out = expOutWords(m.sv, v.docked, frame); if (out) return { goal: out };   // said above every need and goal
     const W = { strings: { needs: Sg.line.needs } };   // Home's own table: each need's action (the first) and notice (the second), the counts spelled
     // the pair need (two names) is the line's first need and alone: as the second it could pass the zone's width with long names, so it waits until it leads
     const needs = v.needs.filter((nd, i) => nd.key !== "pair" || i === 0), lead = needs[0]?.key === "pair" ? needs.slice(0, 1) : needs.slice(0, spec.regions.line.needs);

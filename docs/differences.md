@@ -4,6 +4,7 @@ One line each: what differs, why, and whether it is wanted. The reference is the
 
 ## Wanted
 
+- **A dock in the middle of an expedition says why at the press (issue 229, the owner's play).** The reference says the freeze's first line at the next field key; the rewrite says it when Dock is pressed (`dock_seat`), in the editor's words (the line says where the carried finds are and when they come home), and the Station's lines on every room say the same while it is docked with an expedition out (`expOut` in the Companion's part of the shared save, `dock_out.exp_out`). What a dock delivers is unchanged.
 - **The tile a returned pod is buried on.** The reference draws it from its own random stream (`freeSpot`); the rewrite from the dice by the seed, the pod's number and the cell, so with no free pod slot the tile can differ for the same game. The rule is the same: the free baked pod slot nearest where he came in, else a free tile 3 to 6 from it (step 9g, DECISIONS).
 - **A returned pod's id.** The reference's `r<n>` counts one `nextId` for creatures and pods; the rewrite's `n` is the adapter's number for the pod. Nothing reads the number but the Station, which keeps the pod's id as an opaque text.
 
