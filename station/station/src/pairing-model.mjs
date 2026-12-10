@@ -32,16 +32,25 @@ export function aimLooks(st, kind, aim) {
 }
 // The markings a pair's young can wear, in the kind's order: the look the engine itself reads (traitState) on each young this pair can have, over the copies each parent can pass at the
 // marking's switch and layout. No rule of ours for which layout shows: a young whose layout is hidden under the other parent's shows what the engine says.
+// The copies a young can get at one locus: every copy of one parent with every copy of the other; [null] when a parent has none, so the young keeps the first parent's own.
+const copyPairs = (a, b, id) => {
+  const ca = new Set(a.genome.loci[id] ?? []), cb = new Set(b.genome.loci[id] ?? []);
+  return ca.size && cb.size ? [...ca].flatMap((x) => [...cb].map((y) => [x, y])) : [null];
+};
+// The look of one young: the first parent's genome with the chosen copies at the switch and the layout.
+const youngLook = (fr, t, a, sw, lay) => {
+  const loci = { ...a.genome.loci, ...(sw ? { [P.MARKING]: sw } : {}), ...(lay ? { [LAYOUT]: lay } : {}) };
+  return String(traitState(fr, t, { ...a.genome, loci })?.shows ?? "") || "plain";
+};
+const inKindOrder = (t, looks) => {
+  const order = (w) => { const i = t.looks.indexOf(w); return i < 0 ? t.looks.length : i; };
+  return [...looks].sort((x, y) => order(x) - order(y));
+};
 export function markingsOf(st, a, b) {
   const fr = frameOf(S.speciesOf(a)), t = fr && traitOfLocus(fr, P.MARKING); if (!t) return [];
-  const pairs = (id) => { const ca = new Set(a.genome.loci[id] ?? []), cb = new Set(b.genome.loci[id] ?? []); return ca.size && cb.size ? [...ca].flatMap((x) => [...cb].map((y) => [x, y])) : [null]; };
-  const seen = new Set();
-  for (const sw of pairs(P.MARKING)) for (const lay of pairs(LAYOUT)) {
-    const loci = { ...a.genome.loci, ...(sw ? { [P.MARKING]: sw } : {}), ...(lay ? { [LAYOUT]: lay } : {}) };
-    seen.add(String(traitState(fr, t, { ...a.genome, loci })?.shows ?? "") || "plain");
-  }
-  const order = (w) => { const i = t.looks.indexOf(w); return i < 0 ? t.looks.length : i; };
-  return [...seen].sort((x, y) => order(x) - order(y));
+  const layouts = copyPairs(a, b, LAYOUT), seen = new Set();
+  for (const sw of copyPairs(a, b, P.MARKING)) for (const lay of layouts) seen.add(youngLook(fr, t, a, sw, lay));
+  return inKindOrder(t, seen);
 }
 // The markings a pair's young can wear, each marked new when none of your mibis of the kind wears it
 // (the pairing screen's cards and a pod's page).
