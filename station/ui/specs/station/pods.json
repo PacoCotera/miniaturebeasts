@@ -87,9 +87,9 @@
     "pair": {"note": "A pod of your own pair (the accepted walk-4 picture 10): the pod stands higher and smaller to make room for the pairing screen's green, carried over unchanged (regions.page.pair.land's drawer; the same bars and cards, placed from here). The words at the right of a stretch are the page's own look words for it.",
       "shelfTop": 276, "pod": {"w": 131, "cx": 265, "foot": 276}, "alike": {"rect": [366, 214, 130, 28], "baseline": 20, "role": "glass.caption", "radius": 14},
       "head": {"x": 22, "baseline": 335, "role": "glass.green"}, "say": {"x": 22, "baseline": 538, "pitch": 18, "role": "glass.caption"},
-      "land": {"bar": {"x": 112, "w": 262, "h": 12, "rows": [{"cy": 372, "label": "tint"}, {"cy": 420, "label": "shade"}], "labelX": 22, "labelBase": 5, "labelRole": "glass.name", "mark": 22},
+      "land": {"bar": {"x": 112, "w": 262, "h": 12, "rows": [{"cy": 366, "label": "tint"}, {"cy": 410, "label": "shade"}], "labelX": 22, "labelBase": 5, "labelRole": "glass.name", "mark": 22},
         "cards": {"labelX": 22, "labelBase": 480, "labelRole": "glass.name", "x0": 114, "pitch": 56, "y": 452, "d": 44, "nameBase": 516, "nameRole": "glass.caption", "tag": {"w": 30, "h": 14, "dy": -9, "base": 11, "role": "glass.caption"}, "mark": 18}},
-      "ends": {"dy": 24, "role": "glass.caption"}, "words": {"x": 388, "w": 122, "dy": 5, "pitch": 16, "role": "glass.green", "perChar": 7.6}},
+      "ends": {"dy": 22, "role": "glass.caption"}, "words": {"x": 388, "w": 122, "dy": 5, "pitch": 16, "role": "glass.green", "perChar": 7.6}},
     "reserved": {"slotBesideGrow": [300, 560, 150, 34], "note": "room left, nothing drawn (S6: one slot beside Grow it)"}},
    "holds": {
     "note": "What the pods hold (station step 9-1; the accepted walk-4 picture 13, in lp of the 530 x 600 window): the blue key in the nursery. The `pageboard` picture (her board's) is the stage, with her board's rows (regions.page.board: cols, head, row, label, step) for one kind's whole shelf; the head (the kind's pod, the title and the counts), the strip of looks only the pods can bring, the rows from `top` to `foot`, the one honest line, the legend in two rows, and the ring's line with ✓ Show the pods. The words are strings.nursery.",
