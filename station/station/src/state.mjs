@@ -703,8 +703,14 @@ const NEEDS = FRAME.strings.needs;
 const needLine = (t, values = {}) => capLine(fill(t, values).replace(/ {2,}/g, " ").trim());
 // the notice of a count: its one-form at one, else its many-form with the spelled count ({N}, dropped above max)
 const counted = (T, n, max) => (n === 1 ? needLine(T.noticeOne) : needLine(T.notice, { N: countWord(n, max) }));
+// A young who hatched and waits in her capsule: the first one, { i (the capsule), mibi }, or null. While one waits she is what the goal and the bottom line are about (her name and "waits", as her capsule says it).
+export const waitingYoung = (st) => { const i = st.caps.findIndex((c) => c?.young != null); return i < 0 ? null : { i, mibi: st.caps[i].mibi }; };
 // portraits: the ready portraits (sitting.mjs readyCrates), docked or away; counted apart from the walk crates, and with walk crates too the notice names both (strings.needs.crates.withPortrait).
 export function need(st, sv, settings = DEFAULT_SETTINGS, ui = {}, portraits = 0) {
+  const young = waitingYoung(st);
+  return young ? { text: needLine(NEEDS.youngWaits.notice, { name: cap(young.mibi.name) }), act: "pods", label: needLine(NEEDS.youngWaits.label) } : needLadder(st, sv, settings, ui, portraits);
+}
+function needLadder(st, sv, settings, ui, portraits) {
   const cs = bayCrates(st, sv), N = NEEDS;
   if (cs.length) return { text: portraits ? (cs.length === 1 ? needLine(N.crates.withPortrait.noticeOne) : needLine(N.crates.withPortrait.notice, { count: countWord(cs.length, 3) })) : counted(N.crates, cs.length, 3), act: "bay", label: needLine(N.crates.label) };
   if (anyBudReady(st, settings)) return { text: needLine(N.budReady.notice), act: "inc", label: needLine(N.budReady.label) };
@@ -794,6 +800,10 @@ export function shortFrom(st, e, d, s) {
 // `doors`, or `doors.cross !== true`, is a shut Cross, and then the cross and readChild rungs are skipped and the ladder falls through to the guide. Returns
 // { key, ...facts, step, meanwhile, probe } or null.
 export function goalKey(st, sv, settings = DEFAULT_SETTINGS, doors) {
+  const young = waitingYoung(st);
+  return young ? { key: "youngWaits", name: cap(young.mibi.name), step: { key: "youngWaits" }, probe: null, meanwhile: null } : goalLadder(st, sv, settings, doors);
+}
+function goalLadder(st, sv, settings, doors) {
   const crossOpen = !!doors && doors.cross === true, aT = settings.adultTurns ?? JUVENILE_TURNS;
   const living = st.mibis.filter((m) => !m.released).sort((a, b) => a.id - b.id), cs = bayCrates(st, sv), bud = st.bud;
   const short = (e, d, s) => ({ key: "short", icons: shortIcons(st, e, d, s), from: shortFrom(st, e, d, s) });

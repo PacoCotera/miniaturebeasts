@@ -72,8 +72,10 @@ function storedNewer() {
   if (G.lockedKey === saveKey()) return true;
   try { const raw = localStorage.getItem(saveKey()); if (!raw) return false; const o = JSON.parse(raw); return !!o && typeof o.v === "number" && o.v > S.SAVE_V; } catch { return false; }
 }
+// A Station made before any Companion had a world (wid null) belongs to the world the Companion starts first: it takes the id and keeps its household and its one first pod.
+function claimWorld(st, wid) { if (st && st.wid == null && wid != null) st.wid = wid; return st; }
 function adopt(sv) {
-  if (!sv.st || sv.st.wid !== sv.wid) sv.st = S.newStation(sv.wid, sv.turn || 0);   // a new world on the Companion: a fresh Station
+  if (!claimWorld(sv.st, sv.wid) || sv.st.wid !== sv.wid) sv.st = S.newStation(sv.wid, sv.turn || 0);   // a new world on the Companion: a fresh Station
   const migrated = sv.st.schema !== S.ST_SCHEMA;
   sv.st = S.normalize(S.migrate(sv.st, Date.now(), sv));
   G.sv = sv; G.st = sv.st;
@@ -106,6 +108,7 @@ export function save() {
   tendSitting();   // a moment earned by this change is paid before it is written
   try {
     const cur = readStored();
+    if (cur) claimWorld(G.st, cur.wid);
     if (cur && cur.wid === G.st.wid) G.sv = cur;
     else if (cur && cur.wid !== G.st.wid) { G.sv = cur; G.st = S.newStation(cur.wid, cur.turn || 0); }
     G.sv.st = G.st; S.normalize(G.st); S.trimCarryReqs(G.st, G.sv); G.st.at = Date.now();
@@ -117,6 +120,7 @@ export function save() {
 export function storageChanged() {
   const cur = readStored();
   if (!cur) { G.sv = { v: S.SAVE_V, wid: null, st: S.newStation(null, 0) }; G.st = G.sv.st; UI.lib.pending = null; goScreen("home"); changed(); return; }   // a new world drops the Library's visit note unrecorded
+  claimWorld(G.st, cur.wid);
   if (cur.wid !== G.st.wid) { adopt(cur); UI.lib.pending = null; goScreen("home"); save(); return; }
   const mine = G.st; G.sv = cur; G.sv.st = mine;
   const mh = S.docked(mine) ? T.mergeHome(mine, cur) : null; if (mh) noteArrived(mh.back);
