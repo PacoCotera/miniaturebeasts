@@ -89,7 +89,7 @@ test("the marks: one a portrait, the first that applies (companion, coming out, 
 
 test("the card: the ringed mibi's name, looks, plates in their order (Look, Move to, Take along, Tuck away, Cross, Return), its room band; the footer names the act and where it lives", () => {
   const st = world(2); const ms = fillRooms(st, [3, 2]); const b = build(st, { focus: "cell." + ms[1].id }), C = b.props.regions.card;
-  assert.deepEqual([C.state, C.name, C.id], ["mibi", ms[1].name, String(ms[1].id)]); assert.deepEqual(C.plates.map((p) => p.verb), ["Look", "Move to", "Take along", "Tuck away", "Cross", "Return"]); assert.equal(C.plates[3].price, "⚡ 2");
+  assert.deepEqual([C.state, C.name, C.id], ["mibi", ms[1].name, String(ms[1].id)]); assert.deepEqual(C.plates.map((p) => p.verb), ["Look", "Move to", "Take along", "Tuck away", "Pair", "Return"]); assert.equal(C.plates[3].price, "⚡ 2");
   assert.deepEqual([C.room.kind, C.room.name, C.room.n, C.room.of, C.room.opens], ["room", "Roots", 3, 8, true]); assert.match(C.picture, /:120x124(:|$)/);
   assert.equal(b.line.ok, "Open " + ms[1].name); assert.equal(b.line.subject, ms[1].name + " · Roots 3 of 8"); assert.equal(b.line.back, "Vivarium");
   assert.equal(build(st, { focus: "plate.0" , last: ms[1].id }).line.ok, "Look at " + ms[1].name);
@@ -265,7 +265,7 @@ test("the partner pick: A's species only with A left out; those who can be paire
   assert.deepEqual(W.cells.map((c) => +c.id), [moss, pip, sky, wren, bud, oak, elm].map((x) => x.id), "unrelated first (the older first on a tie, then by id), half kin next, then those who cannot yet: the young, then family, the oldest first: Fen's parents");
   assert.deepEqual(b.props.focus.targets.map((t) => t.group).filter((g, i, a) => a.indexOf(g) === i).sort(), ["cell", "plate"], "the rail and the toolbar are held: no ring lands on them");
   assert.equal(b.props.focus.cur, "cell." + moss.id, "the ring starts on the first partner in rank order"); assert.equal(b.line.back, "Cancel");
-  const C = b.props.regions.card; assert.equal(C.state, "pair"); assert.equal(C.head, "Cross Fen with…"); assert.equal(C.name, "Moss"); assert.match(C.headFace, /:36x37(:|$)/);
+  const C = b.props.regions.card; assert.equal(C.state, "pair"); assert.equal(C.head, "Pair Fen with…"); assert.equal(C.name, "Moss"); assert.match(C.headFace, /:36x37(:|$)/);
   assert.deepEqual(C.lines, [spec.strings.pair.kin.wild]); assert.deepEqual(C.stateLines, []); assert.deepEqual(C.long, ["nothing shared, so nothing shifts"]); assert.equal(C.pairLine, "", "neither rests: no rest line"); assert.equal(C.plates.length, 1); assert.deepEqual([C.plates[0].verb, C.plates[0].held], ["See this pair", false]);
   const kin = build(st, { pair: { a: fen.id }, focus: "cell." + wren.id }).props.regions.card; assert.deepEqual(kin.lines, ["half kin"]);
   assert.deepEqual(kin.long, ["hidden looks show more, blends drift toward the middle"]); assert.ok(!kin.long.join(" ").includes("half kin"), "the kin word is printed once");

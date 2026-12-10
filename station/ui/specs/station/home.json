@@ -314,7 +314,7 @@
    "bar": "Station",
    "vivarium": "Vivarium",
    "library": "Library",
-   "pods": "Pods",
+   "pods": "Nursery",
    "incubator": "Incubator",
    "companion": "Companion",
    "bay": "Bay"
@@ -322,7 +322,7 @@
   "actions": {
    "vivarium": "Go to the Vivarium",
    "library": "Go to the Library",
-   "pods": "Go to Pods",
+   "pods": "Go to the Nursery",
    "incubator": "Go to the Incubator",
    "companion": "Go to the Companion",
    "bay": "Open the Bay",
@@ -414,7 +414,7 @@
     "drying": {"action":"Look at the pods","notice":"{count} pods dry out next turn","noticeOne":"a pod dries out next turn"},
     "glints": {"action":"Look at the pods","notice":"{count} pods glint","noticeOne":"a pod glints"},
     "waitingPods": {"action":"Look at the pods","notice":"The Pods rack is full","noticeOne":"The Pods rack is full"},
-    "pair": {"action":"Cross {first} and {second}","shortAction":"{first} and {second} could cross · need","notice":"{first} and {second} could cross","short":"{first} and {second} could cross · need"},
+    "pair": {"action":"Pair {first} and {second}","shortAction":"{first} and {second} could pair · need","notice":"{first} and {second} could pair","short":"{first} and {second} could pair · need"},
     "couldGrow": {"action":"Look at the pods","notice":"{a} {species} pod, ready to incubate"}
    }
   }

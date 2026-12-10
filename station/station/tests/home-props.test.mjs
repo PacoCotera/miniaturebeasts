@@ -114,7 +114,7 @@ test("the line at rest: at most two needs, the first by its action and the secon
   { const st = world(); dock(st); S.seedAdults(st, "S01", 5, 1, settings); portrait(st); assert.deepEqual(line({ st, sv: sv0() }), { needs: ["Open the Bay"] }, "a portrait alone: the Bay's action"); st.waiting.push({ id: "w1" }); assert.deepEqual(line({ st, sv: sv0() }), { needs: ["Open the Bay", "The Pods rack is full"] }, "then the next need's notice"); dock(st, false); assert.deepEqual(line({ st, sv: sv0() }), { needs: ["Open the Bay", "The Pods rack is full"] }, "away, a portrait still waits"); }
   { const st = world(); dock(st); S.seedAdults(st, "S01", 5, 2, settings); st.bud = { kind: "founder", species: "S01", start: Date.now() - 1e8, minutes: 5 }; st.caps.fill(st.bud, 1); portrait(st); assert.deepEqual(line({ st, sv: sv0() }), { needs: ["Open the pod", "A portrait waits in the Bay"] }, "a ready bud takes the first slot, the portrait the second"); }
   { const { st, sv } = sc.docked; assert.deepEqual(line({ st, sv }).needs.length, 1, "four at home, two could cross: the pair is the need"); st.bud = { kind: "founder", species: "S01", start: Date.now(), minutes: 5 }; st.caps.fill(st.bud, 1); assert.equal(line({ st, sv }).needs.length, 1, "a busy capsule does not hold the pair back"); }
-  for (const [id, verb] of Object.entries({ vivarium: "Go to the Vivarium", library: "Go to the Library", pods: "Go to Pods", incubator: "Go to the Incubator", companion: "Go to the Companion", bay: "Open the Bay" })) assert.deepEqual(line(sc.docked, { focus: id }), { verb }, id);
+  for (const [id, verb] of Object.entries({ vivarium: "Go to the Vivarium", library: "Go to the Library", pods: "Go to the Nursery", incubator: "Go to the Incubator", companion: "Go to the Companion", bay: "Open the Bay" })) assert.deepEqual(line(sc.docked, { focus: id }), { verb }, id);
   assert.deepEqual(line(sc.away, { focus: "companion" }), { note: "The Companion is on a trip" }); assert.deepEqual(line(sc.away, { focus: "bay" }), { verb: "Open the Bay" });
 });
 
@@ -235,8 +235,8 @@ test("B4: two adults at home that could cross are a need above new pods and a po
   assert.deepEqual(needs().map((n) => n.key), ["pair", "newPods"], "above the new pods");
   assert.deepEqual([needs()[0].nameA, needs()[0].nameB, needs()[0].short, needs()[0].act], [a.name, b.name, null, "cross"]);
   const line = () => homeBuild({ st, sv: sv0(), settings, docked: true, ui: {}, now: Date.now() + 1000 }, spec, frameSpec).props.regions.line.needs; assert.equal(line().length, 1, "the pair leads the line alone");
-  assert.equal(line()[0], `Cross ${a.name} and ${b.name}`, "the ✓ word names the pair");
-  st.s = 1; assert.equal(line()[0], `${a.name} and ${b.name} could cross · need ❀2`, "short of Essence: what is missing");
+  assert.equal(line()[0], `Pair ${a.name} and ${b.name}`, "the ✓ word names the pair");
+  st.s = 1; assert.equal(line()[0], `${a.name} and ${b.name} could pair · need ❀2`, "short of Essence: what is missing");
   assert.notEqual(S.needKey(st, sv0(), settings, {})?.key, "pair", "the Cargo notice never says the pair"); assert.notEqual(S.need(st, sv0(), settings, {}).act, "cross", "the frame notice never says the pair");
   st.bud = { kind: "founder", species: "S01", start: Date.now(), minutes: 5 }; st.caps.fill(st.bud, 1); assert.deepEqual(needs().map((n) => n.key), ["pair", "newPods"], "a bud in the incubator holds no pair");
   st.bud = null; st.mibis[1] = { ...b, born: st.turn }; assert.deepEqual(needs().map((n) => n.key), ["newPods"], "a young one is no pair");
@@ -277,7 +277,7 @@ test("the goal: with no firm need the goal is the line; a first-group need keeps
 });
 test("the goal away reads the aim, and growUp counts the walks in words", () => {
   const st = world(); dock(st, false); const [dot] = S.seedAdults(st, "S01", 5, 1, settings).mibis; dot.name = "Dot";
-  assert.equal(S.goalKey(st, sv0()).step.key, "findPod"); assert.deepEqual(build(st, sv0()).props.regions.line, { goal: { text: "A Loika pod to cross with Dot", icons: "", plain: "" } }, "away, pair, findPod: the next goal with its reason (first-session scheme moment 19)"); assert.deepEqual(companionWords(S.goalKey(st, sv0()), frameSpec), { text: "A Loika pod to cross with Dot", icons: "" }, "the Companion reads the same line");
+  assert.equal(S.goalKey(st, sv0()).step.key, "findPod"); assert.deepEqual(build(st, sv0()).props.regions.line, { goal: { text: "A Loika pod to pair with Dot", icons: "", plain: "" } }, "away, pair, findPod: the next goal with its reason (first-session scheme moment 19)"); assert.deepEqual(companionWords(S.goalKey(st, sv0()), frameSpec), { text: "A Loika pod to pair with Dot", icons: "" }, "the Companion reads the same line");
   const w = world(); dock(w, false); const [a, b2] = S.seedAdults(w, "S01", 5, 2, settings).mibis; a.name = "Dot"; b2.name = "Moss"; a.born = 1; b2.born = 2; w.turn = 2;
   assert.equal(build(w, sv0()).props.regions.line.goal.text, "Dot grows up in 2 hours"); assert.equal(build(w, sv0()).props.regions.line.goal.plain, "The pair grows up in 2 hours");
   dock(w, true); w.turn = 2; assert.equal(build(w, sv0()).props.regions.line.goal.text, "The pair grows up in 2 hours"); w.turn = 3; assert.equal(build(w, sv0()).props.regions.line.goal.text, "The pair grows up in 2 hours");
@@ -355,7 +355,7 @@ test("the growing pod names its kind and the minutes; the Companion's line is on
   assert.equal(face(bud({ cross: true, parents: ["fig", "pip"] })), "Fig and Pip's child · ready in 6 min");
   assert.equal(companionWords(bud({}), frameSpec), null, "a Station step gives the Companion no line");
   assert.deepEqual(companionWords({ key: "firstPod", step: { key: "goOut" } }, frameSpec), { text: "Find a first pod", icons: "" });
-  assert.equal(companionWords({ key: "pair", name: "Dot", species: "S01", step: { key: "goOut" } }, frameSpec).text, "A mibi to cross with Dot");
+  assert.equal(companionWords({ key: "pair", name: "Dot", species: "S01", step: { key: "goOut" } }, frameSpec).text, "A mibi to pair with Dot");
   assert.equal(companionWords({ key: "guide", species: "S01", step: { key: "short", from: "bench", icons: "◆" } }, frameSpec), null, "short from the bench is the Station's");
   assert.equal(companionWords({ key: "guide", species: "S01", step: { key: "short", from: "field", icons: "⚡ ❀" } }, frameSpec).text, "Bring back Energy and Essence");
   assert.equal(companionWords({ key: "growUp", names: ["Dot", "Moss"], walks: 2, step: { key: "goOut" } }, frameSpec).text, "Dot grows up in 2 hours", "away, the aim");

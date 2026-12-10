@@ -78,7 +78,7 @@ test("✓ on the land sends her there at once, her capsule free; a refusal says 
   const { st, young } = world(8), h = host(st, young); press(h, "room.land");
   assert.equal(h.ui.hab.placer, null); assert.ok(S.inStore(young)); assert.equal(S.inCapsule(st, young), false); assert.match(h.said.at(-1), /^.+ is tucked away\. Look in Mibis, under Tucked away\.$/); assert.equal(h.went, "vivarium");
   const w = world(8), g = host(w.st, w.young); w.st.e = 0; press(g, "room.land");
-  if (S.tuckPrice(w.st, settings, w.young) > 0) { assert.ok(g.ui.hab.placer, "it stays open"); assert.match(g.said.at(-1), /Not enough Energy/); assert.equal(S.inCapsule(w.st, w.young), true); }
+  assert.ok(S.inStore(w.young), "with no Energy at all she still goes"); assert.equal(w.st.e, 0, "and nothing is spent");
 });
 
 test("a young who is no longer waiting closes the placer", () => {

@@ -1379,7 +1379,8 @@ export const TUCK = { floor: 2 /* Energy at least, to tuck away */, out: 2 /* En
 export const nextRoomPrice = (st) => ladderPrice(st.rooms || 1);
 // Tuck away: the next room's price per place rounded up, never under TUCK.floor; so it never costs less than keeping a room (the put-away rules, the 19:35 ruling)
 // A bonded mibi tucks away and comes out free and at once (owner 2026-11-16: "yes"): pass the mibi as the third argument.
-export const tuckPrice = (st, settings = DEFAULT_SETTINGS, m = null) => (m?.bonded ? 0 : price(Math.max(TUCK.floor, Math.ceil(nextRoomPrice(st) / ROOM)), settings));
+// A young leaving her capsule for the land holds no place yet and is not yet tucked, so she goes free (owner 2026-11-21, picture 12: going to the land from the hatch costs nothing); one who lives in a room keeps the price.
+export const tuckPrice = (st, settings = DEFAULT_SETTINGS, m = null) => (m?.bonded || (m && m.room == null && !m.tucked) ? 0 : price(Math.max(TUCK.floor, Math.ceil(nextRoomPrice(st) / ROOM)), settings));
 export const bringOutPrice = (st, settings = DEFAULT_SETTINGS, m = null) => (m?.bonded ? 0 : price(TUCK.out, settings));
 export const bringOutTurns = (m) => (m?.bonded ? 0 : TUCK.turns);
 export const inStore = (m) => !!m && !m.released && !!m.tucked && m.tucked.out == null;
