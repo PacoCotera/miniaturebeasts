@@ -1,10 +1,19 @@
 // The palette numbers a colour that the 256 do not hold may take. The palette's source (assets/walk/palette.json) says which numbers those
 // are: its ranges `kinds` (the wild kinds' colours, which a baker takes again each run) and `free`. `undrawn_slots` finds them from the
-// baked places: no frame of a tile or sprite that the ground, decals, props and crowns of any baked place use, not the amber of the marks
+// baked places: no frame of a tile or sprite that the ground, decals, props and crowns of any baked place use, no picture of a pack laid on
+// the walk palette (the pieces, the walk, the effects, the map's marks, the hold, the look and the weather), not the amber of the marks
 // round the faced tile, and not where a light table sends such a number. A test holds the source's free numbers to it, so a place baked
 // later that draws one fails there.
 import { readFileSync, readdirSync } from 'node:fs';
 import { COLOUR_AMBER } from '../src/data/walk.mjs';
+import {
+  PACK_HEADER, PACK_ENTRY, PACK_AT_ENTRY_N, PACK_E_AT, PACK_E_N, PACK_E_WIDE, PACK_E_KIND, PACK_KIND_PICTURE, PACK_NAME, PACK_EXT,
+  PACK_WALK, PACK_LOOK, PACK_FX, PACK_WEATHER, PACK_MAPMARKS, PACK_HOLD, PACK_PIECES,
+} from '../src/data/pack-file.mjs';
+
+// The packs whose pictures are laid on the walk palette's numbers. The creature and the probe packs are not here: they are laid on the
+// kinds' numbers on purpose.
+const WALK_PALETTE_PACKS = [PACK_WALK, PACK_LOOK, PACK_FX, PACK_WEATHER, PACK_MAPMARKS, PACK_HOLD, PACK_PIECES];
 
 // The numbers of a range of the palette's source: its spans [first, last], each inclusive.
 export function range_numbers(palette_source, name) {
@@ -34,6 +43,22 @@ function sprite_mark(used, rle, s) {
   }
 }
 
+// Marks the numbers the pictures of an art pack hold (a number over 255 is a pixel the picture leaves clear).
+function pack_mark(used, family) {
+  const bytes = readFileSync(new URL('../baked/pack/' + PACK_NAME[family] + PACK_EXT, import.meta.url));
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
+  const count = view.getUint16(PACK_AT_ENTRY_N, true);
+  for (let e = 0; e < count; e++) {
+    const row = PACK_HEADER + PACK_ENTRY * e;
+    if (bytes[row + PACK_E_KIND] !== PACK_KIND_PICTURE) continue;
+    const at = view.getUint32(row + PACK_E_AT, true), n = view.getUint32(row + PACK_E_N, true), wide = bytes[row + PACK_E_WIDE];
+    for (let k = 0; k < n; k++) {
+      const number = wide === 1 ? bytes[at + k] : view.getUint16(at + 2 * k, true);
+      if (number < 256) used[number] = 1;
+    }
+  }
+}
+
 export function undrawn_slots() {
   const tiles = new URL('../assets/tiles/', import.meta.url);
   const set = JSON.parse(readFileSync(new URL('tileset.json', tiles), 'utf8'));
@@ -51,6 +76,7 @@ export function undrawn_slots() {
     for (const c of place.canopy) kinds.add(c.kind);
   }
   for (const k of kinds) sprite_mark(used, sprite_atlas, set.sprites[k]);
+  for (const family of WALK_PALETTE_PACKS) pack_mark(used, family);
   const drawn = used.slice();
   for (const t of set.lightTables) { const map = t.map || t; for (let i = 0; i < 256; i++) if (drawn[i] && map[i] !== undefined) used[map[i]] = 1; }
   const free = [];
