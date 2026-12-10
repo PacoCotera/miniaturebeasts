@@ -12,4 +12,4 @@ export const WORD_NOT_JSON = 'That file is not a save.';
 export const WORD_NOT_BAKED = 'The land of that save is not baked for this game yet.';
 export const WORD_NOT_HELD = 'That save stands in a place this game does not hold yet.';
 export const WORD_STORED_UNREAD = 'The game kept in this browser could not be read; it is kept as it is and a new game starts.';
-export const WORD_OPENED = 'Opened his save. ';
+export const WORD_OPENED = 'Save opened. ';

@@ -11,7 +11,7 @@
 #define WORD_NOT_BAKED "The land of that save is not baked for this game yet."
 #define WORD_NOT_HELD "That save stands in a place this game does not hold yet."
 #define WORD_STORED_UNREAD "The game kept in this browser could not be read; it is kept as it is and a new game starts."
-#define WORD_OPENED "Opened his save. "
+#define WORD_OPENED "Save opened. "
 
 
 #endif
