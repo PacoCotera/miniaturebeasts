@@ -32,14 +32,22 @@ const mapart = {
 const loaded = { map: land_make(), mapart };
 
 const SCALE = { [MAP_SIZE_REACH]: 3, [MAP_SIZE_WHOLE]: 1, [MAP_SIZE_CLOSE]: 8 };
+const NO_FLAG = 0;                                                    // a start place off the window: no flag over the marks a test counts
 const LEFT = 20, TOP = 20;                                            // the window's corner: the flag's place, the landmark's beside it
 
 // A game that has seen nothing, with the manifest's sides (all open) in its world.
-function game_make() {
+function game_make(start_cell = FLAG) {
   const game = game_new();
-  game.start_cell = FLAG;
+  game.start_cell = start_cell;
   game.world = { stones: stones_new() };
   return game;
+}
+
+// The view of the flag's place with the flag moved to tile (tx, ty), the fixture's tile put back after.
+function draw_flag_at(tx, ty, size) {
+  loaded.map.flag_x[FLAG] = tx;
+  loaded.map.flag_y[FLAG] = ty;
+  try { return draw(game_make(), size); } finally { loaded.map.flag_x[FLAG] = FLAG_TILE[0]; loaded.map.flag_y[FLAG] = FLAG_TILE[1]; }
 }
 
 function draw(game, size, layers = MAP_SHOW[0]) {
@@ -66,10 +74,26 @@ test('the flag stands on its tile at the reach and the whole land, and is not dr
     const view = draw(game, size);
     const [x, y] = tile_middle(size, 0, FLAG_TILE[0], FLAG_TILE[1]);
     assert.equal(at(view, x, y), colour_of(MAPPIECE_FLAG_20), 'size ' + size);
-    assert.equal(at(view, x - 10, y - 10), colour_of(MAPPIECE_FLAG_20), 'the piece reaches ten pixels up and left of its middle');
-    assert.equal(at(view, x + 10, y), 0, 'and not past its 20 px');
+    assert.equal(at(view, LEFT, TOP), colour_of(MAPPIECE_FLAG_20), 'the piece stands inside its place, from the corner the edge allows');
   }
   assert.equal(count(draw(game, MAP_SIZE_CLOSE), colour_of(MAPPIECE_FLAG_20)), 0);
+});
+
+test('a flag on a tile at a place edge stays wholly inside its place: the piece is moved in, not cut or left over the next place', () => {
+  const colour = colour_of(MAPPIECE_FLAG_20);
+  for (const size of [MAP_SIZE_REACH, MAP_SIZE_WHOLE]) {
+    const view = draw_flag_at(0, 0, size);               // the top left tile: the piece's middle would put it half outside
+    assert.equal(at(view, LEFT, TOP), colour, 'size ' + size);
+    assert.equal(at(view, LEFT + 19, TOP + 19), colour);
+    assert.equal(at(view, LEFT - 1, TOP), 0);
+    assert.equal(at(view, LEFT, TOP - 1), 0);
+    const far = draw_flag_at(23, 27, size);              // the bottom right tile
+    const right = LEFT + place_width(size), bottom = TOP + place_height(size);
+    assert.equal(at(far, right - 1, bottom - 1), colour, 'size ' + size);
+    assert.equal(at(far, right - 20, bottom - 20), colour);
+    assert.equal(at(far, right, bottom - 1), 0);
+    assert.equal(at(far, right - 1, bottom), 0);
+  }
 });
 
 test('a landmark not found is the "?" piece on its tile at all three sizes, 20 px on the map and 40 px at the close size', () => {
@@ -181,7 +205,7 @@ test('the skull is the first row stood in the mark row, and each place\'s row st
 });
 
 test('the trodden line is a dot on each trodden tile that falls on the size\'s lattice, at all three sizes, and on no other', () => {
-  const game = game_make();
+  const game = game_make(NO_FLAG);
   const dot = (size) => colour_of(size === MAP_SIZE_CLOSE ? MAPPIECE_TRODDEN_40 : MAPPIECE_TRODDEN_20);
   game_trod_put(game, FLAG, 9, 23);   // land x + land y = 472 + 32: a multiple of 4, of 12 and of 3
   game_trod_put(game, FLAG, 10, 23);  // 505: on no lattice
@@ -195,7 +219,7 @@ test('the trodden line is a dot on each trodden tile that falls on the size\'s l
 });
 
 test('the dots keep one lattice across a place\'s shared side: a tile of the next place whose land sum is a multiple is a dot', () => {
-  const game = game_make();
+  const game = game_make(NO_FLAG);
   game_trod_put(game, LM_CELL, 5, 27);   // land x 9 * 24 + 5, land y 10 * 28 + 27: 221 + 307 = 528, a multiple of 12
   game_trod_put(game, LM_CELL, 6, 27);
   const view = draw(game, MAP_SIZE_WHOLE, MAP_SHOW[3]);
@@ -205,7 +229,7 @@ test('the dots keep one lattice across a place\'s shared side: a tile of the nex
 });
 
 test('a Loika seen today stands on her tile at the three sizes; an earlier day\'s has none of the piece', () => {
-  const game = game_make();
+  const game = game_make(NO_FLAG);
   game.days = 7;
   her_seen_put(game.her, 40, FLAG, 7, 6 * 256 + 5);
   for (const [size, piece] of [
@@ -306,7 +330,7 @@ test('a state draws no row of the groups it leaves off and every row of group 0,
 });
 
 test('the trodden line is drawn in the Trail state only', () => {
-  const game = game_make();
+  const game = game_make(NO_FLAG);
   game_trod_put(game, LM_CELL, 5, 27);
   const dots = (layers) => count(draw(game, MAP_SIZE_WHOLE, layers), colour_of(MAPPIECE_TRODDEN_20));
   assert.deepEqual(MAP_SHOW.map(dots), [0, 0, 0, 400, 0]);
