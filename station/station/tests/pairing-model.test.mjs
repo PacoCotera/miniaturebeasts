@@ -46,7 +46,7 @@ test("Pair them: a pod on the shelf with its parents, paid as a cross, not held 
 test("the readout: copies per face, the pair's chances, the kin line, the rest, the pod's time", () => {
   const { st, ms } = world(21), [a, b] = pairOf(st, ms), now = 5_000_000;
   const first = M.readout(st, sv, spec, a, null, settings, now);
-  assert.equal(first.aim.length, 2); assert.equal(first.a.counts.length, 2); assert.equal(first.b, null); assert.deepEqual(first.chances, []);
+  assert.equal(first.aim.length, 2); assert.equal(first.a.chips.length, 2); assert.equal(first.b, null); assert.deepEqual(first.chances, []);
   const ro = M.readout(st, sv, spec, a, b, settings, now);
   assert.equal(ro.chances.length, 2); assert.ok(ro.both.includes("both aims together"));
   assert.ok(/^No kin in common/.test(ro.kin) || /vigour/.test(ro.kin));

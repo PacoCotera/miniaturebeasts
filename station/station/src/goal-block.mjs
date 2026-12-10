@@ -9,7 +9,7 @@ import { podsOf } from "./nursery-board.mjs";
 import { squareOf } from "./trait-crops.mjs";
 import { goalOf } from "./goal.mjs";
 
-const traitOf = (frame, id) => frame.chapters.flatMap((chapter) => chapter.traits).find((trait) => trait.id === id);
+export const traitOf = (frame, id) => frame.chapters.flatMap((chapter) => chapter.traits).find((trait) => trait.id === id);
 const copiesAt = (mibi, locus) => mibi.genome.loci[locus] ?? [];
 const readsLook = (frame, trait, genome, look) => wornLooks(frame, trait, genome).map(String).includes(look);
 

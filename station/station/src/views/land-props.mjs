@@ -41,15 +41,16 @@ function stretches({ Ld, Sg, text, land, faces, ends }) {
 }
 
 // One card a marking the kind has: dimmed when the pair cannot give it, a "new" tag when none of yours wears it,
-// the parents' faces on it when they wear it.
-function cards({ Ld, Sg, text, sp, markings, faces, worn }) {
+// the parents' faces on it when they wear it, the goal's mark when it is the look he aims for (kept at full strength on a dimmed card).
+function cards({ Ld, Sg, text, sp, markings, faces, worn, goalWord }) {
   const card = Ld.cards, can = new Map(markings.map((marking) => [marking.word, marking])), shown = markingCards(sp), out = [];
   if (shown.length) text(Sg.markings, card.labelX, card.labelBase, card.labelRole);
   shown.forEach(([word, id, crop], at) => {
     const cx = card.x0 + at * card.pitch, given = can.get(word), tagGeometry = card.tag;
     const tag = given?.isNew ? [cx + Math.round((card.d - tagGeometry.w) / 2), card.y + tagGeometry.dy, tagGeometry.w, tagGeometry.h] : null;
     const marks = faces.filter((_, parent) => worn[parent] === word);
-    out.push({ id, word, crop: crop ?? null, x: cx, y: card.y, d: card.d, dim: !given, marks, mark: card.mark, tag });
+    const goal = word === goalWord && card.goal ? { id: card.goal.id, x: cx + card.goal.dx, y: card.y + card.goal.dy } : null;
+    out.push({ id, word, crop: crop ?? null, x: cx, y: card.y, d: card.d, dim: !given, marks, mark: card.mark, tag, goal });
     text(word, cx - 6, card.nameBase, given ? card.nameRole : "glass.quiet", "c", card.d + 12);
     if (tag) text(Sg.newMark, tag[0], tag[1] + tagGeometry.base, tagGeometry.role, "c", tagGeometry.w);
   });
@@ -59,9 +60,9 @@ function cards({ Ld, Sg, text, sp, markings, faces, worn }) {
 // Ld: the `land` block (bar, cards); Sg: strings.pairing; text(tx, x, base, role, align, w): the caller's text list;
 // parents: the two (each with its genome) of kind sp; land: { tint, shade } as state.coatLand gives it;
 // markings: [{ word, isNew }] as pairing-model.markingChoices gives it; ends(row, range): called for each stretch drawn;
-// it returns { bars, cards }.
-export function landView({ Ld, Sg, text, parents, sp, land, markings, ends }) {
+// goalWord: the marking he aims for (goal.mjs), or null; it returns { bars, cards }.
+export function landView({ Ld, Sg, text, parents, sp, land, markings, ends, goalWord = null }) {
   const frame = frameOf(sp), faces = parents.map((mibi) => faceOf(sp, mibi, frame));
   const worn = parents.map((mibi) => looksOf(frame, mibi).markings ?? "plain");
-  return { bars: stretches({ Ld, Sg, text, land, faces, ends }), cards: cards({ Ld, Sg, text, sp, markings, faces, worn }) };
+  return { bars: stretches({ Ld, Sg, text, land, faces, ends }), cards: cards({ Ld, Sg, text, sp, markings, faces, worn, goalWord }) };
 }

@@ -9,6 +9,8 @@ import * as P from "./pairing.mjs";
 import { lookIsNew } from "./new-to-you.mjs";
 import { podMinutes, vigourOfF } from "../../species/framework/vigour.mjs";
 import { fill } from "./views/words.mjs";
+import { chanceWords } from "./chance-words.mjs";
+import { pairingGoal, goalChips, goalReading } from "./goal-pairing.mjs";
 
 const LAYOUT = "appearance.marking-layout";
 const living = (st, kind) => st.mibis.filter((m) => !m.released && S.speciesOf(m) === kind && m.genome);
@@ -61,30 +63,31 @@ export function markingChoices(st, first, second) {
   return markingsOf(st, first, second).map((w) => ({ word: w, isNew: !!tm && lookIsNew(st, kind, fr, tm, w) }));
 }
 const traitWords = (Sg, aim, t, i, looks) => (i === 0 ? fill(Sg.aimMarking, { look: looks?.marking || t.look }) : looks?.eyes ? fill(Sg.aimEyesLook, { look: looks.eyes }) : fill(Sg.aimEyes, { i: t.idx + 1, n: t.of }));
-export const chanceWords = (Sg, p) => {
-  const w = P.inWords(p);
-  if (w === "never" || w === "always") return Sg[w];
-  return w.startsWith("1 in ") ? fill(Sg.oneIn, { n: w.slice(5) }) : fill(Sg.inHundred, { n: w.split(" ")[0] });
-};
 const whenWords = (Sg, n) => (n >= 60 ? "an hour" : n <= 1 ? "a minute" : n + " minutes");
 const vigourName = (Sg, v) => { const w = P.vigourWord(v); return w === "full" ? Sg.vigourFull : w === "lower" ? Sg.vigourLower : Sg.vigourLowest; };
 
-// What one face says: its copies on each aim trait and its rest.
-export function faceOf(st, Sg, aim, m, other, now) {
+// One chip a trait of the aim: "marking 1 of 2", "eyes 2 of 2".
+const aimChips = (Sg, aim, m) => P.countsOf(aim, m).map((n, i) => `${i ? "eyes" : "marking"} ${fill(Sg.copies, { n })}`);
+// The chips of a mibi: the goal's one while he has one, else the aim's two, none when the household has neither.
+const chipsOf = (Sg, goal, aim) => (m) => (goal ? goalChips(Sg, goal, m) : aim ? aimChips(Sg, aim, m) : []);
+
+// What one face says: its chips and its rest.
+export function faceOf(st, Sg, chips, m, other, now) {
   const left = S.restMinutesLeft(st, m, other, now);
-  return { id: m.id, name: m.name, counts: aim ? P.countsOf(aim, m).map((n) => fill(Sg.copies, { n })) : [], rest: left > 0 ? fill(Sg.restingFor, { n: left }) : "", resting: left > 0 };
+  return { id: m.id, name: m.name, chips: chips(m), rest: left > 0 ? fill(Sg.restingFor, { n: left }) : "", resting: left > 0 };
 }
 
 // The screen's readout for the picks a and b (b may be null: the first pick).
 export function readout(st, sv, spec, a, b, settings, now = Date.now()) {
   const Sg = spec.strings.pairing, kind = S.speciesOf(a), aim = aimOf(st, kind);
-  const looks = aim ? aimLooks(st, kind, aim) : null;
-  const out = { aim: aim ? aim.traits.map((t, i) => traitWords(Sg, aim, t, i, looks)) : [], looks, noAim: !aim ? Sg.noAim : "", a: faceOf(st, Sg, aim, a, b, now), b: b ? faceOf(st, Sg, aim, b, a, now) : null, chances: [], both: "", kin: "", pod: "", done: "", lens: Sg.lensWaits };
+  const looks = aim ? aimLooks(st, kind, aim) : null, goal = pairingGoal(st, kind), chips = chipsOf(Sg, goal, aim);
+  const out = { aim: aim ? aim.traits.map((t, i) => traitWords(Sg, aim, t, i, looks)) : [], looks, noAim: !aim ? Sg.noAim : "", a: faceOf(st, Sg, chips, a, b, now), b: b ? faceOf(st, Sg, chips, b, a, now) : null, chances: [], both: "", kin: "", pod: "", done: "", lens: Sg.lensWaits, heads: [Sg.aimHead, Sg.chanceHead], goalWord: goal ? String(goal.look) : null };
+  if (goal) Object.assign(out, goalReading(spec, goal, a, b), { noAim: "" });
   if (!b) return out;
   const k = S.kinshipOf(st, a, b), kl = P.kinLine(k), base = S.budMinutes(st, 0, settings), mins = podMinutes(base, kl.vigour);
   out.kin = kl.kinship > 0 ? fill(Sg.kinSome, { kin: S.kinshipWord(kl.kinship), vigour: vigourName(Sg, kl.vigour), minutes: mins, base }) : Sg.kinNone;
   out.pod = fill(Sg.growsIn, { when: whenWords(Sg, mins) });
-  if (aim) {
+  if (aim && !goal) {
     const c = P.chances(aim, a, b);
     // item 3 (AD 15:03): the odds name the marking only when the pair can give it (its card has no dashed rim); a look only another mibi of the household carries is "a marking"
     const can = new Set(markingsOf(st, a, b)), pairLooks = looks && c.each[0] > 0 && !can.has(looks.marking) ?{ ...looks, marking: "" } : looks;
@@ -96,7 +99,7 @@ export function readout(st, sv, spec, a, b, settings, now = Date.now()) {
   // where the young can land (station step 8-5): the coat's two ranges with the parents' marks, and the markings a young can wear, each marked new when none of your mibis of the kind wears it
   out.land = S.landOf(st, a, b);
   out.markings = markingChoices(st, a, b);
-  const d = aim ? P.done(aim, living(st, kind), (x, y) => !S.pairBlock(st, sv, x, y, settings)) : null;
+  const d = aim && !goal ? P.done(aim, living(st, kind), (x, y) => !S.pairBlock(st, sv, x, y, settings)) : null;
   out.done = d ? Sg.done : "";
   return out;
 }
@@ -104,11 +107,12 @@ export function readout(st, sv, spec, a, b, settings, now = Date.now()) {
 // A young's copies on its page, one line (after the hatch): "the marking 1 of 2 · eyes 2 of 2".
 export function youngLine(st, spec, m) {
   const Sg = spec.strings.pairing, aim = aimOf(st, S.speciesOf(m)); if (!aim || !m?.genome) return "";
-  return fill(Sg.youngCopies, { line: P.countsOf(aim, m).map((n, i) => `${i ? "eyes" : "marking"} ${fill(Sg.copies, { n })}`).join(" · ") });
+  return fill(Sg.youngCopies, { line: aimChips(Sg, aim, m).join(" · ") });
 }
 // The same, a line a trait, as her page shows them (round 2 item 7): "marking 1 of 2", "eyes 2 of 2"; none while the household has no aim.
 export function youngLines(st, spec, m) {
-  const Sg = spec.strings.pairing, aim = m?.genome ? aimOf(st, S.speciesOf(m)) : null; if (!aim) return [];
-  return P.countsOf(aim, m).map((n, i) => `${i ? "eyes" : "marking"} ${fill(Sg.copies, { n })}`);
+  if (!m?.genome) return [];
+  const Sg = spec.strings.pairing, kind = S.speciesOf(m), aim = aimOf(st, kind), goal = pairingGoal(st, kind);
+  return chipsOf(Sg, goal, aim)(m);
 }
 export { vigourOfF };

@@ -292,6 +292,13 @@ export function pageScalePicture(r) {
   return out.rgba();
 }
 
+// A signed mark at its own size, over the card it belongs to (the goal's, views/goal-block-view.mjs and land-props.mjs);
+// a master not yet loaded holds the face until it is (assets.mjs MasterPending).
+export function signedMark(out, mark) {
+  const entry = assetEntry(mark.id);
+  sprite(out, assetOf(mark.id).rgba(), entry.w, entry.h, mark.x, mark.y, entry.w);
+}
+
 // ---- her board (station-match-7; the accepted walk-5-glance): every trait of her kind as one small row in its own shape, grouped by chapter ----
 // One opaque picture of the phone window: the room blurred under a shade, her, a head (emblem) a chapter and a row a trait: a scale is a 124 lp bar with her gold mark, a stretch (a doing seen a few times) or
 // nothing (shut: not looked at), the blue ticks of the two copies once the lens was used and small dots for your others; a set is a row of 21 lp squares (gold hers, dashed blue the one she carries, pale a look one of yours
@@ -316,7 +323,7 @@ export function pageBoardPicture(r) {
     if (a.kind === "carries") paintPage(out, a.x - 8, a.y - 8, a.x + a.d + 8, a.y + a.d + 8, (px, py) => { const sd = rrectSd(px, py, a.x - 3.5, a.y - 3.5, a.d + 7, a.d + 7, 14), e = clamp01(1.75 - Math.abs(sd + 1.25)); return e > 0 && dashOn(px, py, cx, cy, 84) ? [PAGE_BLUE, e] : null; });
   }
   // a signed mark at its own size over its card (the goal's); a master not yet loaded holds the face (assets.mjs MasterPending)
-  for (const mark of r.marks ?? []) { const en = assetEntry(mark.id); sprite(out, assetOf(mark.id).rgba(), en.w, en.h, mark.x, mark.y, en.w); }
+  for (const mark of r.marks ?? []) signedMark(out, mark);
   for (const g of r.groups) {
     pageEmblem(out, g.chapter, g.x + 12, g.y + 13, 24);
     if (g.dim) paintPage(out, g.x, g.y, g.x + 24, g.y + 26, () => [[12 / 255, 15 / 255, 22 / 255], 0.4]);
