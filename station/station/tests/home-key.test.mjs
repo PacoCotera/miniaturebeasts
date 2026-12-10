@@ -1,4 +1,5 @@
-// The Home key pressed in the room (intents/home.mjs homeKey): a docked Companion opens its bench, whatever the pods do; else the Station rests. A growing or ready pod never takes the key.
+// The Home key pressed in the room (intents/home.mjs homeKey): a docked Companion opens its bench, whatever the pods do; else the Station
+// rests. A growing or ready pod never takes the key.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as S from "../src/state.mjs";

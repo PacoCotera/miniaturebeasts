@@ -55,10 +55,32 @@ function rowGeometry(req, spec, Z, row, k, first, ring, fr) {
 }
 
 const NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
-const placesWord = (gs) => { const ws = gs.map((g) => "the " + placeOf(g)); return ws.length > 1 ? ws.slice(0, -1).join(", ") + " and " + ws.at(-1) : ws[0] ?? "the wild"; };
-// The arrival's head, picture 8: "from the pond edge, with two pods", and under it, in the shelf's head line, what else the crates brought (supplies and samples), one line.
-const arrivalHead = (Sg, a) => fill(Sg.homeFrom, { where: placesWord(a.places), pods: a.n === 1 ? Sg.homeOne : fill(Sg.podN, { n: NUMBER_WORDS[a.n] ?? a.n }) });
-const arrivalAlso = (Sg, a) => { const things = tallyThings(a.tally); return things.length ? fill(Sg.alsoHome, { things: things.join(", ") }) : ""; };
+const placesWord = (places) => {
+  const words = places.map((place) => "the " + placeOf(place));
+  return words.length > 1 ? words.slice(0, -1).join(", ") + " and " + words.at(-1) : words[0] ?? "the wild";
+};
+// The arrival's head, picture 8: "from the pond edge, with two pods"; the shelf's head line then says what else came, in one line.
+const arrivalHead = (Sg, arrival) => {
+  const pods = arrival.count === 1 ? Sg.homeOne : Sg.podN.replace("{n}", NUMBER_WORDS[arrival.count] ?? arrival.count);
+  return fill(Sg.homeFrom, { where: placesWord(arrival.places), pods });
+};
+const arrivalAlso = (Sg, arrival) => {
+  const things = tallyThings(arrival.tally);
+  return things.length ? fill(Sg.alsoHome, { things: things.join(", ") }) : "";
+};
+
+// The pill: what is on the shelf and what grows. It is as wide as its words and ends at the page's right edge: with all three counts the
+// long words would run into the title, so the pods are then counted in the short words.
+function shelfPill(st, sum, Z, Sg) {
+  const pillOf = (short) => {
+    const words = short ? { none: Sg.podsNoneShort, one: Sg.podsOneShort, many: Sg.podsShort } : { none: Sg.podsNone, one: Sg.podsOne, many: Sg.pods };
+    const shelf = st.tray.length, onShelf = [words.none, words.one][shelf] ?? fill(words.many, { count: shelf });
+    const text = [onShelf, sum.growing && fill(Sg.growing, { n: sum.growing }), sum.ready && fill(Sg.ready, { n: sum.ready })].filter(Boolean).join(" · ");
+    return { text, w: Math.round(text.length * Z.chars.M18) + 2 * Z.chars.padX };
+  };
+  const long = pillOf(false);
+  return long.w <= Z.pill.rect[2] ? long : pillOf(true);
+}
 
 // The nursery. view: the pods view being built; m: { st, settings, ui, now, frameSpec }; spec: pods.json; req: the request collector.
 export function nurseryView(view, m, spec, req) {
@@ -69,16 +91,7 @@ export function nurseryView(view, m, spec, req) {
   const arrival = ui.arrival;
   text(arrival ? Sg.homeAgain : Sg.title, Z.title.x, Z.title.baseline, Z.title.role, "l");
   text(arrival ? arrivalHead(Sg, arrival) : fill(Sg.sub, { from }), Z.crumb.x, Z.crumb.baseline, Z.crumb.role, "l");   // where she is and how she came: ← goes back the way she came
-  // the pill: what is on the shelf and what grows
-  // the pill is as wide as its words and ends at the page's right edge: with all three counts the long words would run into the title, so the pods are then counted in the short words
-  const pillOf = (short) => {
-    const shelf = st.tray.length, none = short ? Sg.podsNoneShort : Sg.podsNone, one = short ? Sg.podsOneShort : Sg.podsOne;
-    const parts = [shelf === 0 ? none : shelf === 1 ? one : short ? fill(Sg.podsShort, { count: shelf }) : fill(Sg.pods, { count: shelf })];
-    if (sum.growing) parts.push(fill(Sg.growing, { n: sum.growing }));
-    if (sum.ready) parts.push(fill(Sg.ready, { n: sum.ready }));
-    const text = parts.join(" · "); return { text, w: Math.round(text.length * Z.chars.M18) + 2 * Z.chars.padX };
-  };
-  const long = pillOf(false), { text: pillText, w: pw } = long.w <= Z.pill.rect[2] ? long : pillOf(true);
+  const { text: pillText, w: pw } = shelfPill(st, sum, Z, Sg);
   const pill = [Z.pill.rect[0] + Z.pill.rect[2] - pw, Z.pill.rect[1], pw, Z.pill.rect[3], Z.pill.radius];
   text(pillText, pill[0], Z.pill.baseline, Z.pill.role, "c", pw);
   // the capsules and their three states: ready to hatch, growing with its time left, a young waiting

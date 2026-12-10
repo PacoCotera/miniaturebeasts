@@ -36,7 +36,8 @@ export function intent(h, target, verb) {
   else if (target === "bay") h.goto("cargo");
   else if (target === "settings") { if (h.settings.realmSleep) h.goto("settings"); }   // the Settings knob: behind the developer setting realmSleep until the screen is signed
 }
-// The Home key (station step 4, Home as doors is gone): from anywhere it opens the room with the ring on one who lives in it. In the room it opens, with the Companion docked, its Probe bench, else the Station rests.
+// The Home key (station step 4, Home as doors is gone): from anywhere it opens the room with the ring on one who lives in it. In the room
+// it opens, with the Companion docked, its Probe bench, else the Station rests.
 // A pod growing or ready never takes the key: a ready pod is hatched by the player's ✓ on its capsule in the Nursery, and nothing opens a pod early.
 export function homeKey(h) {
   const ui = h.ui;

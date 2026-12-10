@@ -23,11 +23,12 @@ export function openNursery(h, opts = {}) {
   h.goto("pods");
   if (opts.pod && k >= 0 && opts.open) openPod(h, rows[k]);
 }
-// ✓ on the arrival: the pods that came home are on the shelf (the dock put them there); the Nursery shows the whole shelf, the ring on the first row that brings a look new to the player, else on the first that came.
+// ✓ on the arrival: the pods that came home are on the shelf (the dock put them there); the Nursery shows the whole shelf, the ring on the
+// first row that brings a look new to the player, else on the first that came.
 export function shelve(h) {
-  const p = pods(h), keys = p.arrival.keys; p.arrival = null;
-  const rows = rowsOf(h), k = rows.findIndex((r) => r.isNew && keys.includes(r.key)), at = k >= 0 ? k : rows.findIndex((r) => keys.includes(r.key));
-  p.ring = at >= 0 ? { z: "shelf", i: at } : undefined; p.first = 0;
+  const p = pods(h), keys = p.arrival.keys, rows = rowsOf(h);
+  const row = rows.find((r) => r.isNew && keys.includes(r.key)) ?? rows.find((r) => keys.includes(r.key));
+  openNursery(h, { from: p.from, pod: row?.ids[0] });   // ends the arrival (openNursery clears it) and puts the ring on that row
 }
 function openPod(h, row) { const p = pods(h); p.view = "pod"; p.podKey = row.key; p.act = "grow"; p.askGo = false; }
 // A pod's page on a pod (the Incubator's old Choose a pod, Create's door): the nursery, the ring on its row, its page open.

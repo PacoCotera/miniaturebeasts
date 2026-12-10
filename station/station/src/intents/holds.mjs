@@ -12,7 +12,7 @@ const pods = (h) => h.ui.pods;
 // The blue key in the nursery: the board for the kind of the row the ring is on (else the first row, else your first mibi).
 export function openHolds(h) {
   const p = pods(h), rows = N.shelfRows(h.st, p.order ?? "newest"), kind = boardKind(h.st, rows, ringOf(h.st, p, rows));
-  p.view = "holds"; p.only = null; p.holdKind = kind; p.hold = { i: 0 }; p.ringBefore = null;
+  p.view = "holds"; p.only = null; p.arrival = null; p.holdKind = kind; p.hold = { i: 0 }; p.ringBefore = null;
 }
 // ← or the blue key on the board: the shelf, the ring where it was (p.ring was never touched).
 export function closeHolds(h) { const p = pods(h); p.view = "nursery"; p.only = null; p.holdKind = null; }

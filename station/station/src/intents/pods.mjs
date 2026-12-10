@@ -19,7 +19,6 @@ export function researchKey(h) {
   if (here && p.page != null && p.view === "room") return p.at === "board" ? closeBoard(h) : openBoard(h);
   if (here && p.view === "pod") { const k = N.shelfRows(h.st, p.order ?? "newest", N.shownKeys(p)).findIndex((r) => r.key === p.podKey); p.view = "nursery"; p.ring = k >= 0 ? { z: "shelf", i: k } : undefined; return; }   // back to the shelf, the ring on its row
   if (here && p.view === "holds") return closeHolds(h);   // what the pods hold: the blue key returns to the shelf, the ring where it was
-  if (here && p.view === "nursery" && p.arrival) p.arrival = null;   // the blue key on the arrival: the pods are on the shelf, the key goes on to what they hold
   if (here && p.view === "nursery") return p.only ? backToHolds(h) : openHolds(h);   // on the shelf "Show the pods" left, the key returns to the board
   return openNursery(h, {});
 }
