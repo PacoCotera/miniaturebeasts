@@ -91,7 +91,7 @@
   {
    "name": "words/end-words",
    "file": "src/data/end-words.mjs",
-   "sha256": "5b56f95daf7123ac0ccf862ecd0a6f333fda09819e234181a88aa4c929848e88",
+   "sha256": "9d09ec2675d75bb147b54ff0b47b22e7d3a062bfdd258884a2aa48e03305f1c1",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",
@@ -163,7 +163,7 @@
   {
    "name": "words/night-words",
    "file": "src/data/night-words.mjs",
-   "sha256": "b88459fa9a2b537deb08eee08255bba5de818a27a1018303c9a89da472d59e36",
+   "sha256": "45c18f3e58319aee70a4bab47314822a2ad01b30a628f98c6a0093fad1ee9be5",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",

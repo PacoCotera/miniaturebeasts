@@ -12,13 +12,19 @@ import {
   game_new, game_set_pos, game_set_facing, game_set_carry, game_set_walked, game_set_msg, game_light_spend, game_here,
 } from '../state/game.mjs';
 import { night_met_add, night_fed_add, night_home_set, night_set_confirm, day_part } from '../state/night.mjs';
-import { hold_pod_put_her } from '../state/hold.mjs';
+import { hold_pod_put_her, podw_put_her } from '../state/hold.mjs';
+import { her_keep_put, her_keep_place } from '../state/her.mjs';
+import { lines_goal } from '../ui/lines.mjs';
+import { loika_name } from '../data/loika-names.mjs';
+import { HINT_BED } from '../data/diet.mjs';
+import { PART_NIGHT } from '../data/day.mjs';
+import { GOAL_POD, LAST_NO_WAY, MSG_TAKE_ASK } from '../data/codes.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { day_level } from './day.mjs';
 import { ID_MAX, NO_LOIKA } from '../data/night.mjs';
 import { LEFT_FRUIT, LEFT_KINDS, HOW_SLAB, FEAT_SLAB, UNDER_MAT } from '../data/hold.mjs';
-import { DIR_UP, DIR_LEFT, DIR_RIGHT, FEAT_BUSH, WAY_N, WAY_SW } from '../data/walk.mjs';
+import { DIR_UP, DIR_LEFT, DIR_RIGHT, FEAT_BUSH, WAY_N, WAY_S, WAY_SW } from '../data/walk.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { FEAT_CUP, FEAT_STONE, FEAT_MARK } from '../data/pieces.mjs';
 import {
@@ -177,17 +183,17 @@ test('status_fill: the names are copied, not shared (a later change to the game 
   assert.equal(out.names, g.night.name_no);
 });
 
-test('status_fill: the message is copied; a waiting take-her-up confirm hides its kind (not its numbers)', () => {
+test('status_fill: the message is copied; a waiting take-her-up confirm takes the box and asks', () => {
   const lv = field(9, 9);
   const g = at(lv, 4, 4, DIR_UP);
   game_set_msg(g, MSG_PUSH_MAT, 2, 7);
   const out = status_new();
   status_fill(out, g, lv);
   assert.deepEqual([out.msg_kind, out.msg_a, out.msg_b], [MSG_PUSH_MAT, 2, 7]);
+  podw_put_her(game_here(g).pod, 5, 4, { ground: 0, how: 0, loika: 8, bx: 5, by: 4 });
   night_set_confirm(g.night, 0);
   status_fill(out, g, lv);
-  assert.equal(out.msg_kind, MSG_NONE);
-  assert.deepEqual([out.msg_a, out.msg_b], [2, 7]);
+  assert.deepEqual([out.msg_kind, out.msg_a, out.msg_b], [MSG_TAKE_ASK, 8, 0]);
   night_set_confirm(g.night, -1);
   status_fill(out, g, lv);
   assert.equal(out.msg_kind, MSG_PUSH_MAT);
@@ -212,6 +218,26 @@ test('goal: the first Loika met that is not home is the one he follows: feed her
   night_fed_add(g.night, 8);
   status_fill(out, g, lv);
   assert.deepEqual([out.goal, out.goal_id], [GOAL_FED, 8]);
+});
+
+test('goal: fed, the line says where she sleeps tonight; once her pod lies in the place it points at the pod', () => {
+  const lv = field(9, 9);
+  const g = at(lv, 4, 4, DIR_UP);
+  night_met_add(g.night, 8, 2);
+  night_fed_add(g.night, 8);
+  const out = status_new();
+  status_fill(out, g, lv);
+  const name = loika_name(out.names, 8);
+  assert.deepEqual([out.goal, out.goal_way], [GOAL_FED, LAST_NO_WAY]);
+  assert.equal(lines_goal(out), name + ' · Tonight she sleeps');   // her page holds no bed here: no side
+  her_keep_put(g.her, 8, PART_NIGHT, 4 * 256 + 7, HINT_BED);
+  her_keep_place(g.her, 8, g.cell);
+  status_fill(out, g, lv);
+  assert.equal(lines_goal(out), name + ' · Tonight she sleeps to the east');
+  podw_put_her(game_here(g).pod, 4, 6, { ground: 0, how: 0, loika: 8, bx: 4, by: 6 });
+  status_fill(out, g, lv);
+  assert.deepEqual([out.goal, out.goal_way], [GOAL_POD, WAY_S]);
+  assert.equal(lines_goal(out), name + ' · Take her up · south');
 });
 
 test('goal: a Loika whose pod went home is passed over; with all met gone home the goal is Find again', () => {

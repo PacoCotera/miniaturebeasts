@@ -28,12 +28,15 @@ export function bed_kept(game, id) {
 // The fed line's number for a bed: 1 + the kind of the haunt's word * 4 + the side of (from_x, from_y),
 // where he stands (data/night-words.mjs reads it).
 function bed_say(site_kind, tile, from_x, from_y) {
+  return 1 + HINT_OF_SITE[site_kind] * 4 + bed_side(tile, from_x, from_y);
+}
+
+// The side a bed lies on from (from_x, from_y), BED_NORTH to BED_EAST (data/night-words.mjs WORD_BED_SIDE): the way of the longer leg.
+export function bed_side(tile, from_x, from_y) {
   const dx = (tile & 255) - from_x;
   const dy = (tile >> 8) - from_y;
-  let side;
-  if (Math.abs(dx) > Math.abs(dy)) side = dx < 0 ? BED_WEST : BED_EAST;
-  else side = dy < 0 ? BED_NORTH : BED_SOUTH;
-  return 1 + HINT_OF_SITE[site_kind] * 4 + side;
+  if (Math.abs(dx) > Math.abs(dy)) return dx < 0 ? BED_WEST : BED_EAST;
+  return dy < 0 ? BED_NORTH : BED_SOUTH;
 }
 
 // She is fed: her bed goes on her page, and the number the fed line says it with is returned (0 when she keeps no bed).
