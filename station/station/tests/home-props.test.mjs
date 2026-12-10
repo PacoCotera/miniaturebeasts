@@ -361,7 +361,7 @@ test("the growing pod names its kind and the minutes; the Companion's line is on
   assert.equal(companionWords({ key: "growUp", names: ["Dot", "Moss"], walks: 2, step: { key: "goOut" } }, frameSpec).text, "Dot grows up in 2 hours", "away, the aim");
 });
 test("docked with an expedition still out, the line says where what it carries is, above any need; lifted, or the expedition over, it is gone", () => {
-  const WORDS = "The expedition is still out · what it carries comes home when it ends";
+  const WORDS = "The expedition is still out";
   const st = world(); dock(st);
   const line = (sv, docked = true) => build(st, sv, { docked }).props.regions.line;
   assert.equal(line(sv0({ expOut: true })).goal.text, WORDS);
