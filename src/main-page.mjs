@@ -39,6 +39,9 @@ export function page_sync() {
   bar_notice(note);
 }
 
+// The keyboard goes to the device in view.
+function keys_to_view() { frame_focus_set(bar_tab_get() === 1 ? 1 : 0); }
+
 // The device in view: the keyboard goes to it.
 function tab_set(name) {
   bar_tab_set(name);
@@ -78,7 +81,7 @@ export async function page_boot(play, on_key, on_changed, save_text) {
   page.changed = on_changed;
   page.save_text = save_text;
   page.root = platform_station_root();   // empty where the build carries no Station: the page then asks for none
-  bar_open(tab_set, () => on_key(play.game.dock.seated !== 0 ? KEY_LIFT : KEY_DOCK));
+  bar_open(tab_set, () => on_key(play.game.dock.seated !== 0 ? KEY_LIFT : KEY_DOCK), keys_to_view);
   bar_font(page.root);
   pad_dress(platform_element('pad'));
   stamp_show(platform_element('stamp'));
@@ -90,7 +93,7 @@ export async function page_boot(play, on_key, on_changed, save_text) {
 
 // The page's own dialogs (tap, options, notes, sheet) and the key gate that holds the game's keys while one is open.
 function dialogs_open(play, on_changed, save_text) {
-  const keys_back = () => frame_focus_set(bar_tab_get() === 1 ? 1 : 0);   // a dialog shut: the keyboard goes back to the device in view
+  const keys_back = keys_to_view;   // a dialog shut: the keyboard goes back to the device in view
   tap_open(play, on_changed);
   options_open(keys_back);
   const where = () => ({ cell: play.game.cell, x: play.game.x, y: play.game.y, phase: play.game.phase, save: save_text() });
