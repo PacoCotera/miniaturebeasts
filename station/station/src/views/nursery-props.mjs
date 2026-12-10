@@ -121,9 +121,19 @@ function wordLines(spec, column, row, stretch, first) {
   }
   return lines;
 }
+// The new looks the stretches and cards do not show (leg length, iris), by the board strip's names and in the row's order, as many as fit the line whole.
+const COAT_LOOKS = [...Object.values(S.COAT_TRAITS), "markings"];
+function alsoLine(spec, page, row) {
+  const names = named(row).filter((look) => !COAT_LOOKS.includes(look.trait)).map((look) => look.word);
+  let said = names.length;
+  const line = (n) => fill(spec.strings.podpage.also, { words: names.slice(0, n).join(", ") });
+  while (said > 0 && line(said).length * page.also.perChar > page.also.w) said--;
+  return said ? line(said) : "";
+}
 // A pair pod's page says what its parents say: the head, then the green when the pod kept two parents to read.
 function pairKnown(st, spec, page, text, row) {
   text(spec.strings.podpage.landHead, page.head.x, page.head.baseline, page.head.role, "l");
+  text(alsoLine(spec, page, row), page.also.x, page.also.baseline, page.also.role, "l");
   return row.land && row.kept ? podGreen(st, spec, page, text, row) : { bars: [], cards: [] };
 }
 // A pair pod's green on its page: the pairing screen's own drawer (views/land-props.mjs) over the two parents the pod kept, the

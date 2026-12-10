@@ -62,3 +62,15 @@ test("a found pod's page draws no stretches and no cards", () => {
   const page = build(st, { view: "pod", podKey: N.shelfRows(st)[0].key }), req = page.requests.find((r) => r.kind === "podpage");
   assert.deepEqual([req.bars, req.cards], [[], []]);
 });
+
+test("a pair pod's page names the looks that have no stretch, as the shelf row's first look does", () => {
+  let seen = 0;
+  for (let seed = 1; seed < 40 && !seen; seed++) {
+    const { st, a, b } = world(seed); if (!S.pairPod(st, sv, a, b, settings, NOW, rng("pod")).ok) continue;
+    const row = N.shelfRows(st)[0], look = row.words.find((w) => !["body-hue", "body-value", "markings"].includes(w.trait)); if (!look) continue;
+    const name = N.lookName(look.kind === "scale", look.word, "");
+    const t = build(st, { view: "pod", podKey: row.key }).page.scale.texts.map((x) => x.text).find((x) => x.startsWith("Also: "));
+    assert.ok(t && t.includes(look.kind === "scale" ? look.word : name), `${seed}: ${t}`); seen++;
+  }
+  assert.ok(seen, "no pod with such a look in 40 households");
+});
