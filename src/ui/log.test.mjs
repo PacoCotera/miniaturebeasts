@@ -95,3 +95,19 @@ test('a book with no entry shows the empty page', () => {
   assert.ok(said_since(log, from).includes(WORD_LOG_EMPTY));
   assert.equal(log_key(game, ACT_DOWN), 0);
 });
+
+test('the head line counts the record the mark is on among all the Log’s records, and nothing when the Log is empty', () => {
+  const game = game_with_book(2, 3);
+  log_open(game);
+  const said_now = (g = game) => { const from = log.length; log_show(view, g); return said_since(log, from); };
+  assert.ok(said_now().includes(' · 4 of 6'), 'the page of day 2 opens on its first entry: 4 of 6');
+  log_key(game, ACT_DOWN);
+  assert.ok(said_now().includes(' · 5 of 6'), 'the count follows the mark');
+  log_key(game, ACT_UP);
+  log_key(game, ACT_UP);
+  log_key(game, ACT_UP);   // above the first entry of day 2: the page of day 1, first entry
+  assert.ok(said_now().includes(' · 1 of 6'), 'the total is the whole Log’s, not the page’s');
+  const empty = game_new();
+  log_open(empty);
+  const words = said_now(empty); assert.ok(!words.some((w) => String(w).includes(' of ')), JSON.stringify(words));
+});
