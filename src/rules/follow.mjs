@@ -30,19 +30,19 @@ const lying = { cell: 0, row: 0 };
 function follow_sleeper(game) {
   const night = game.night;
   let best = -1;
-  let best_d = 0;
+  let best_gap = 0;
   for (let i = 0; i < night.met_n; i++) {
     const id = night.met_id[i];
     if (night.home[id] !== 0 || !night.fed[id] || follow_pod_of(game, id, lying) === 0) continue;
     const pods = game.place[lying.cell].pod;
     const tiles = lying.cell === game.cell ? Math.abs(pods.x[lying.row] - game.x) + Math.abs(pods.y[lying.row] - game.y) : 0;
-    const d = realm_cheb(lying.cell, game.cell) * 1000 + tiles;
-    if (best < 0 || d < best_d) { best = id; best_d = d; }
+    const gap = realm_cheb(lying.cell, game.cell) * 1000 + tiles;
+    if (best < 0 || gap < best_gap) { best = id; best_gap = gap; }
   }
   return best;
 }
 
-// The Loika the goal follows: her id, or -1 when none is met (or all met have gone home). A sleeper in her pod comes first (follow_sleeper).
+// The Loika the goal follows: her id, or -1 when none is met (or all met have gone home). A sleeper in her pod comes first.
 export function follow_best(game) {
   const sleeper = follow_sleeper(game);
   if (sleeper >= 0) return sleeper;

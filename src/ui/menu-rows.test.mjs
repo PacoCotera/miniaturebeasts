@@ -60,7 +60,7 @@ test('End expedition away from the start is greyed and says on its row where he 
   assert.equal(menu_ok(), 'End expedition');   // the check button's words never carry the reason
 });
 
-test('the greyed End expedition keeps its name on one line and its reason on the next, so the reason never wraps into the row beneath', () => {
+test('the greyed End expedition keeps its reason on its own line, so it never wraps into the row beneath', () => {
   const game = game_new();
   game_set_phase(game, PHASE_PLACE);
   game_set_cell(game, game.start_cell + 1);
