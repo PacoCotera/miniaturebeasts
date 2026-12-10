@@ -9,6 +9,7 @@ import * as P from "./pairing.mjs";
 import { podMinutes, vigourOfF } from "../../species/framework/vigour.mjs";
 import { fill } from "./views/words.mjs";
 
+const LAYOUT = "appearance.marking-layout";
 const living = (st, kind) => st.mibis.filter((m) => !m.released && S.speciesOf(m) === kind && m.genome);
 
 // The aim of a kind's household: kept once made. A saved aim that a mibi now holds twice on both traits stays (that is progress, not a new aim).
@@ -29,13 +30,18 @@ export function aimLooks(st, kind, aim) {
   if (em) out.eyes = String(shows(em, P.EYES, em.genome.loci[P.EYES].find((c) => Math.abs(copyValue(locus, c) - aim.traits[1].step) < 1e-7)));
   return out;
 }
-// The markings a pair's young can wear, in the kind's order: plain when a young can carry no "on" pair, and the layouts the parents carry when both can pass an "on".
+// The markings a pair's young can wear, in the kind's order: the look the engine itself reads (traitState) on each young this pair can have, over the copies each parent can pass at the
+// marking's switch and layout. No rule of ours for which layout shows: a young whose layout is hidden under the other parent's shows what the engine says.
 export function markingsOf(st, a, b) {
-  const fr = frameOf(S.speciesOf(a)), t = fr && traitOfLocus(fr, P.MARKING), lay = fr && traitOfLocus(fr, "appearance.marking-layout"); if (!t) return [];
-  const sw = (m) => m.genome.loci[P.MARKING] ?? [], offOk = [...sw(a), ...sw(b)].includes("off") || !sw(a).length, onOk = sw(a).includes("on") && sw(b).includes("on");
-  const LID = "appearance.marking-layout", cs = lay ? [...new Set([a, b].flatMap((m) => m.genome.loci[LID] ?? []))] : [];
-  const layouts = cs.map((c) => String(traitState(fr, t, { ...a.genome, loci: { ...a.genome.loci, [P.MARKING]: ["on", "on"], [LID]: [c, c] } })?.shows ?? ""));
-  return [...new Set([...(offOk ? ["plain"] : []), ...(onOk ? layouts : [])].filter(Boolean))];
+  const fr = frameOf(S.speciesOf(a)), t = fr && traitOfLocus(fr, P.MARKING); if (!t) return [];
+  const pairs = (id) => { const ca = new Set(a.genome.loci[id] ?? []), cb = new Set(b.genome.loci[id] ?? []); return ca.size && cb.size ? [...ca].flatMap((x) => [...cb].map((y) => [x, y])) : [null]; };
+  const seen = new Set();
+  for (const sw of pairs(P.MARKING)) for (const lay of pairs(LAYOUT)) {
+    const loci = { ...a.genome.loci, ...(sw ? { [P.MARKING]: sw } : {}), ...(lay ? { [LAYOUT]: lay } : {}) };
+    seen.add(String(traitState(fr, t, { ...a.genome, loci })?.shows ?? "") || "plain");
+  }
+  const order = (w) => { const i = t.looks.indexOf(w); return i < 0 ? t.looks.length : i; };
+  return [...seen].sort((x, y) => order(x) - order(y));
 }
 // The markings a pair's young can wear, each marked new when none of your mibis of the kind wears it
 // (the pairing screen's cards and a pod's page).
