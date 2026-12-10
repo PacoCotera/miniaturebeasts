@@ -45,6 +45,13 @@ function reachOf(st, fr, t, shape, row) {
 }
 const originWords = (row) => (row.kind === "pair" ? row.parents.map((q) => S.cap(q.name)).join(" + ") : row.kind === "line" ? S.cap(row.of ?? "a returned mibi") : S.PLACE_WORD[row.place] ?? "wild");
 
+// Which pods bring one look: { pods, origins (rows), one (the row's kind and words, when one row) }; the strip and the goal's block say it.
+export function podsOf(hits) {
+  const one = hits.length === 1 ? hits[0] : null;
+  const total = hits.reduce((sum, hit) => sum + hit.count, 0);
+  return { pods: total, origins: hits.length, one: one ? { kind: one.kind, words: originWords(one) } : null };
+}
+
 // The board of one kind: { species, kind (its name), pods, found, pairs, rows (the shelf's rows of the kind), chapters: [{ id, name, col, traits: [row] }], flat (the rows in the ring's order: left column then right), strip, byTrait }
 //   row = { id, name, chapter, shape, ends, yours: [pos] | [index], green: [[a, b]] | [index], seen: [[a, b]] | [index], looks: [word] (a set), gold, news: [{ word, end, index }] }
 export function boardOf(st, species, order = "newest") {
@@ -82,9 +89,9 @@ export function boardOf(st, species, order = "newest") {
   out.flat = [0, 1].flatMap((c) => out.chapters.filter((g) => g.col === c).flatMap((g) => g.traits.map((t) => ({ ...t, col: c }))));
   // the strip: each new look a pod can bring, with its picture and which pods (the rows that hit it)
   for (const g of out.chapters) for (const row of g.traits) for (const n of row.news) {
-    const pods = n.hits.reduce((s, r) => s + r.count, 0), one = n.hits.length === 1 ? n.hits[0] : null;
     const card = row.shape === "set" ? squareOf(species, row.id, n.word) : null, round = row.shape === "scale" ? roundOf(species, row.id)?.[n.end ? 2 : 0] ?? null : null;
-    out.strip.push({ trait: row.id, traitName: row.name, shape: row.shape, word: n.word, green: n.hits.some((r) => r.kind === "pair"), pods, origins: n.hits.length, one: one ? { kind: one.kind, words: originWords(one) } : null, card, round, keys: n.hits.map((r) => r.key) });
+    out.strip.push({ trait: row.id, traitName: row.name, shape: row.shape, word: n.word, green: n.hits.some((r) => r.kind === "pair"),
+      ...podsOf(n.hits), card, round, keys: n.hits.map((r) => r.key) });
   }
   out.strip.sort((p, q) => (p.shape === "set" ? 0 : 1) - (q.shape === "set" ? 0 : 1));   // the looks with a card first (the strip's two cells), then the coat ends
   return out;
