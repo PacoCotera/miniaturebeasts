@@ -231,7 +231,7 @@ function kinDisc(out, k) {
   faceDisc(out, k.face, { cx: k.x + k.d / 2, cy: k.y + k.d / 2, R: k.d / 2, wr: k.her ? 2 : 1.5 }, { rim: k.her ? PAGE_GOLD : PAGE_CREAM, alpha: k.her ? 1 : 0.7 });
 }
 // A stretch of a bar that was seen from afar (the board's dashed white), drawn at the bar's own size: a pill's rim, cream, four pixels on and four off along x
-function seenStretch(out, x0, x1, y, h) {
+export function seenStretch(out, x0, x1, y, h) {
   paintPage(out, x0 - 2, y - 2, x1 + 2, y + h + 2, (px, py) => { const sd = rrectSd(px, py, x0, y, x1 - x0, h, h / 2), e = clamp01(0.5 - sd); return e > 0 && sd > -2 && Math.floor(px / 4) % 2 === 0 ? [PAGE_CREAM, 0.95 * e] : null; });
 }
 export function pageScalePicture(r) {

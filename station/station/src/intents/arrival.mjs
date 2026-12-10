@@ -18,7 +18,7 @@ export function interrupted(h) {
 
 // The crates the dock crossed are opened at the dock, as the Bay did one by one: their pods go to the Nursery's shelf, their supplies and
 // samples to the counters (S.openCrates). With pods, the Nursery opens on the
-// arrival, picture 8 (ui.pods.arrival: the rows that came home, where from, what else the crates brought); with none, one line says what
+// arrival, picture 8 (ui.pods.arrival: the pods that came home and the ring on one, where from, what else the crates brought); with none, one line says what
 // else came and the Station stays where it is.
 // The crates are no longer a screen: only a ready portrait crate still waits at the Bay (cargo.mjs).
 export function startShow(h, r, over) {
@@ -36,7 +36,8 @@ export function startShow(h, r, over) {
     return true;
   }
   const keys = [...new Set(pods.map(N.originKey))], places = [...new Set(pods.map((q) => q.g).filter(Boolean))];
-  openNursery(h, { from: over === "pods" ? "home" : over, arrival: { keys, count: pods.length, places, tally } });
+  const arrival = { keys, ids: pods.map((pod) => pod.id), at: 0, first: 0, count: pods.length, places, tally };
+  openNursery(h, { from: over === "pods" ? "home" : over, arrival });
   return true;
 }
 

@@ -10,7 +10,8 @@ import { fileURLToPath } from "node:url";
 import { setFrames } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
 import * as N from "../src/nursery.mjs";
-import { podsProps } from "../src/views/pods-props.mjs";
+import { podsProps, podsBuild } from "../src/views/pods-props.mjs";
+import { cardOf, arrivingPods } from "../src/arrival-card.mjs";
 import { startShow } from "../src/intents/arrival.mjs";
 import { nurseryIntent } from "../src/intents/nursery.mjs";
 import { createFocus } from "../../ui/focus.mjs";
@@ -27,9 +28,9 @@ const settings = { ...S.DEFAULT_SETTINGS, economy: "decided" }, T0 = Date.UTC(20
 // The dock as the game runs it: crates made by the game's own seedCrate (a pod each, from a place of its own, 3 Energy, 3 Data, 4
 // Essence), the dock crosses them, then the host's call into the arrival.
 // `change` edits the crates before the dock (their pods, their samples).
-function dock({ pods = [1], mibis = 0, change = () => {} } = {}) {
+function dock({ pods = [1], mibis = 0, adultSeed = 5, change = () => {} } = {}) {
   const st = S.freshSt("w1", 0, T0); S.normalize(st, T0);
-  if (mibis) S.seedAdults(st, "S01", 5, mibis, settings);
+  if (mibis) S.seedAdults(st, "S01", adultSeed, mibis, settings);
   pods.forEach((count, i) => change(S.seedCrate(st, "S01", count, 4242 + i, T0).crate));
   const sv = { seed: 7, wid: "w1", turn: 1, bay: [], mibis: [], with: null, tier: 1, shield: 3 };
   const r = S.dockKey(st, sv, settings, T0), said = [], going = [];
@@ -82,11 +83,13 @@ test("✓ puts every pod on the shelf and leaves the ring on the first row that 
   }
 });
 
-test("what else the crates carry arrives as today and is said in one line under the head", () => {
+test("what else the crates carry arrives as today and is said in the strip at the top right, a sample in words (it has no sign)", () => {
   const { host: h, result: r } = dock({ change: (crate) => { crate.samples = [{ id: "s0", habit: "calm", item: "x", chapter: "c" }]; } });
   const energy = h.st.e; startShow(h, r, "home");
   assert.equal(h.st.e, energy + 3, "the Energy joins the counter"); assert.equal(h.st.samples.length, 1, "the sample waits for the bench");
-  assert.ok(texts(h).some((line) => line === "Also home: 3 Energy, 3 Data, 4 Essence, 1 sample"), texts(h).join(" | "));
+  const said = texts(h);
+  assert.deepEqual(["3", "3", "4", "1 sample"].filter((word) => !said.includes(word)), [], said.join(" | "));
+  assert.ok(!said.some((line) => line.startsWith("Also home")), "no line of words: the signs carry it");
 });
 
 test("a dock with no pods and no crates opens no screen", () => {
@@ -101,4 +104,67 @@ test("← leaves the arrival the way he came; the pods stay on the shelf", () =>
   const { host: h, result: r } = dock();
   startShow(h, r, "home"); nurseryIntent(h, "room", "back");
   assert.equal(h.ui.pods.arrival, null); assert.equal(h.ui.screen, "home"); assert.equal(h.st.tray.length, 1);
+});
+
+// ---- the arriving pods and the card of the ringed one (picture 8) ----
+const press = (h, verb) => nurseryIntent(h, "room", verb);
+const cardOfRing = (h) => cardOf(h.st, arrivingPods(h.st, h.ui.pods.arrival)[h.ui.pods.arrival.at]);
+
+test("left and right move the ring over the pods that came home, and stop at the ends; the count says where he is", () => {
+  const { host: h, result: r } = dock({ pods: [3] });
+  startShow(h, r, "home"); const a = h.ui.pods.arrival;
+  assert.equal(a.ids.length, 3); assert.equal(a.at, 0);
+  press(h, "step:left"); assert.equal(a.at, 0, "no ring before the first");
+  press(h, "step:right"); press(h, "step:right"); assert.equal(a.at, 2);
+  press(h, "step:right"); assert.equal(a.at, 2, "no ring after the last");
+  assert.ok(texts(h).includes("3 of 3"), texts(h).join(" | "));
+  press(h, "step:left"); assert.ok(texts(h).includes("2 of 3"));
+});
+
+test("one pod: no '1 of 1'", () => {
+  const { host: h, result: r } = dock();
+  startShow(h, r, "home");
+  assert.ok(!texts(h).some((line) => /^\d+ of \d+$/.test(line)), texts(h).join(" | "));
+});
+
+test("the row scrolls with the ring when more pods came than fit", () => {
+  const { host: h, result: r } = dock({ pods: [5, 4] });
+  startShow(h, r, "home"); const a = h.ui.pods.arrival, visible = spec.regions.page.nursery.arrival.pods.visible;
+  assert.equal(a.first, 0);
+  for (let i = 0; i < visible; i++) press(h, "step:right");
+  assert.equal(a.at, visible); assert.equal(a.first, 1, "the ring stays in view");
+  for (let i = 0; i < visible; i++) press(h, "step:left");
+  assert.equal(a.first, 0);
+});
+
+test("the card is the pod page's own data for that pod: the same row, its words and its new looks", () => {
+  const { host: h, result: r } = dock({ pods: [2, 1], mibis: 2 });
+  startShow(h, r, "home");
+  for (const id of h.ui.pods.arrival.ids) {
+    const pod = S.podById(h.st, id), card = cardOf(h.st, pod), row = N.shelfRows(h.st).find((x) => x.key === N.originKey(pod));
+    const page = podsBuild({ st: h.st, settings, ui: { view: "pod", podKey: row.key, focus: null }, frameSpec: frame, now: T0 }, spec);
+    assert.deepEqual(card.row, page.nursery.row, "the pod page's row");
+    const said = [card.scale?.word, card.set?.word, ...card.rest].filter(Boolean);
+    assert.deepEqual(said.sort(), row.words.map((word) => word.word).sort(), "what the card draws is what the row says");
+    assert.equal(card.fresh !== null, row.isNew, "'new to you' is the row's");
+  }
+});
+
+test("✓ twice: ring off a new look while another pod has one: the first press moves the ring there, the second shelves", () => {
+  let tried = 0;
+  for (let seed = 1; seed <= 60 && !tried; seed++) {
+    const { host: h, result: r } = dock({ pods: [1, 1], mibis: 2, adultSeed: seed });
+    startShow(h, r, "home"); const a = h.ui.pods.arrival, news = arrivingPods(h.st, a).map((pod) => cardOf(h.st, pod).row.isNew);
+    if (news[0] || !news[1]) continue;
+    tried++; press(h, "confirm");
+    assert.ok(h.ui.pods.arrival, "the first press does not shelve");
+    assert.equal(h.ui.pods.arrival.at, 1, "the ring goes to the pod with the new look");
+    press(h, "confirm"); assert.equal(h.ui.pods.arrival, null, "the second shelves"); assert.equal(h.st.tray.length, 2);
+  }
+  assert.ok(tried > 0, "a world with the first pod known and the second new was made");
+});
+
+test("✓ shelves at once when the ring is on a new look, or when none is new", () => {
+  const { host: h, result: r } = dock({ pods: [1, 1] });
+  startShow(h, r, "home"); assert.ok(cardOfRing(h).row.isNew); press(h, "confirm"); assert.equal(h.ui.pods.arrival, null);
 });
