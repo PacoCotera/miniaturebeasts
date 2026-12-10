@@ -50,9 +50,9 @@ export function trackColours(species, row) {
 // it); nothing with no goal. lookWords: strings.goal.look of pods.json ("the {look}"), the one place the look's article lives.
 export function goalLine(words, hatch, lookWords, kind) {
   if (!hatch) return { text: "", mark: "" };
-  const look = fill(lookWords, { look: hatch.look }), G = words.goal;
-  if (hatch.worn) return { text: fill(hatch.first ? G.wearsFirst : G.wears, { look, kind }), mark: GOAL_MARK };
-  return { text: fill(hatch.carries ? G.missCarries : G.miss, { look }), mark: "" };
+  const look = fill(lookWords, { look: hatch.look }), goal = words.goal;
+  if (hatch.worn) return { text: fill(hatch.first ? goal.wearsFirst : goal.wears, { look, kind }), mark: GOAL_MARK };
+  return { text: fill(hatch.carries ? goal.missCarries : goal.miss, { look }), mark: "" };
 }
 const GOAL_MARK = "goal-mark-30";
 // The goal region of the card's props: the line, and the mark's picture asked for when she wears the look.
