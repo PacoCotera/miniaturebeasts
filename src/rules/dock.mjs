@@ -76,6 +76,10 @@ export function dock_seat(game) {
   game_events_clear(game);
   dock_set_seated(game.dock, 1);
   game_emit(game, EV_DOCKED, dock_on_exp(game), 0);
+  if (dock_on_exp(game)) {   // the freeze says why at the press itself, not at the next field key
+    game_set_msg(game, MSG_DOCKED, DOCK_SAY_FIRST, 0);
+    dock_set_said(game.dock, 1);
+  }
   return 1;
 }
 
@@ -105,6 +109,7 @@ export function dock_offer(game, out) {
   const dock = game.dock;
   const own = dock_on_exp(game) && dock.exp_smax > 0;
   dock_out_fill(out, game, own ? dock.exp_shield : dock.shield);
+  out.exp_out = dock_on_exp(game);
   roster_kinds(game.roster, out.kinds);
 }
 

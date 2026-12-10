@@ -325,3 +325,10 @@ test('a name longer than the record is cut at its letters', PIN_OPTIONS, () => {
   assert.equal(setup.inn.mibi_name[NAME_MAX], 0);
   assert.equal(setup.inn.mibi_name[ROW], 0);
 });
+
+test('the document tells the Station whether an expedition is still out', () => {
+  const out = dock_out_new();
+  assert.equal(station_doc_make(out, null, 'c000000000000', NOW, 'S').expOut, false);
+  out.exp_out = 1;
+  assert.equal(station_doc_make(out, null, 'c000000000000', NOW, 'S').expOut, true);
+});

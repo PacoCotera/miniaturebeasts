@@ -361,6 +361,7 @@ function lineOf(m, spec, frame, v) {
 function lineWords(m, spec, frame, v) {
   const Sg = spec.strings, { cur } = v;
   if (cur === "room") {
+    if (v.docked && m.sv?.expOut) return { goal: { text: frame.strings.goal.expOut, icons: "", plain: "" } };   // docked mid-expedition: what it carries comes home when it ends, said above every need and goal
     const W = { strings: { needs: Sg.line.needs } };   // Home's own table: each need's action (the first) and notice (the second), the counts spelled
     // the pair need (two names) is the line's first need and alone: as the second it could pass the zone's width with long names, so it waits until it leads
     const needs = v.needs.filter((nd, i) => nd.key !== "pair" || i === 0), lead = needs[0]?.key === "pair" ? needs.slice(0, 1) : needs.slice(0, spec.regions.line.needs);

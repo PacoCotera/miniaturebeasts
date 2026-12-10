@@ -183,7 +183,7 @@ export function station_doc_make(out, prev, id, at, save) {
   const doc = {
     v: OLD_SAVE_V, wid, seed: out.seed, companionId: id, turn: out.turn, tier: out.tier, shield: out.shield,
     probeSeen: out.probe_seen, carrySeen: out.carry_seen, dockSeen: out.dock_seen,
-    carried, lead: out.lead < 0 ? null : out.lead, carryRefused: refused_rows(out),
+    expOut: out.exp_out !== 0, carried, lead: out.lead < 0 ? null : out.lead, carryRefused: refused_rows(out),
     mibis: mibi_rows(out, st), trips: trip_rows(out, prev ? prev.trips : null), bay,
     // retSeen is the reference's own list: the returned pods the Companion has taken in; the rest are the adapter's tables
     retSeen: ret.seen, retLog: ret.log, retN: ret.top, retSheds: ret.sheds,

@@ -288,6 +288,7 @@ export function dock_out_new() {
     kinds: new Uint8Array(ID_MAX),// the kind of each creature of the realm's list, by id (the sample's `sp` is hers)
     turn: 0,                      // the world turn
     exp_n: 0,                     // the expedition's number
+    exp_out: 0,                   // 1 while an expedition is still out (the Station says where the carried finds are)
     dock_seen: 0,
     probe_seen: 0,
     carry_seen: 0,
@@ -369,6 +370,7 @@ export function dock_out_fill(out, game, shield) {
   out.seed = game.trip.seed;
   out.turn = game.trip.turn;
   out.exp_n = game.exp_n;
+  out.exp_out = 0;
   out.dock_seen = dock.dock_seen;
   out.probe_seen = dock.probe_seen;
   out.carry_seen = dock.carry_seen;
