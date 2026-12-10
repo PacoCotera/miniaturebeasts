@@ -19,6 +19,7 @@ import {
   WORD_LOG_TITLE, WORD_LOG_EMPTY, WORD_LOG_DAY, WORD_LOG_EARLIER, WORD_LOG_MOVES, WORD_LOG_AT_FLAG, WORD_LOG_FROM_FLAG, WORD_LOG_WAYS,
   WORD_LOG_THE, WORD_LOG_MET, WORD_LOG_KIND, WORD_LOG_FED, WORD_LOG_HER_PAGE, WORD_NEXT_PAGE,
 } from '../data/log-words.mjs';
+import { WORD_HER_COUNT } from '../data/her-words.mjs';
 import { WORD_LOG_PRINTS, WORD_PRINTS_WAS_HERE, WORD_PRINTS_WHEN, WORD_PRINTS_WHEN_YDAY } from '../data/prints-words.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
 import { WORD_CASE_TITLE, WORD_CASE_BACK } from '../data/hold-words.mjs';
@@ -58,7 +59,7 @@ const dv = { days: 0, day: new Int16Array(DAYS_MAX), first: new Int16Array(DAYS_
 // The layout of one entry: whether it carries a picture, its body lines, its head lines and its height.
 const lay = { pic: 0, ls: [], hd: [], height: 0 };
 const obj = {
-  top: null, day: null, line: 0, row: null, title: 0, from: 0, empty: 0, earlier: 0,
+  top: null, day: null, line: 0, row: null, title: 0, count: 0, from: 0, empty: 0, earlier: 0,
   head: [], body: [], part: [], sketch: [],
 };
 let faces = null;
@@ -73,6 +74,7 @@ export function log_build(hud, art) {
   obj.line = bar_make(root, SCREEN_H, LINE_H);
   obj.row = line_make(obj.line);
   obj.title = type_label_make(root, COL_SOIL, TYPE_BIG);
+  obj.count = type_label_make(root, COL_BARK, TYPE_NORMAL);
   obj.from = type_label_make(root, COL_BARK, TYPE_NORMAL);
   obj.empty = type_label_make(root, COL_BARK, TYPE_NORMAL);
   obj.earlier = type_label_make(root, COL_CLAY, TYPE_NORMAL);
@@ -93,7 +95,7 @@ export function log_is_open() {
 
 // Every object of the page's words and pictures below the screen's edge.
 function page_park() {
-  const all = [obj.title, obj.from, obj.empty, obj.earlier];
+  const all = [obj.title, obj.count, obj.from, obj.empty, obj.earlier];
   for (let i = 0; i < LINES_MAX; i++) all.push(obj.head[i], obj.body[i]);
   for (let i = 0; i < SLOTS; i++) all.push(obj.part[i], obj.sketch[i]);
   for (let i = 0; i < all.length; i++) lv.obj_set_pos(all[i], 0, SCREEN_H);
@@ -199,6 +201,17 @@ function day_in_book() {
 
 function can_move() {
   return dv.days > 1 || (dv.days === 1 && dv.count[0] > 1) ? 1 : 0;
+}
+
+// The record the mark is on among all the Log's records, and how many there are: [place, total]; [0, 0] when the Log is empty.
+function record_count(day) {
+  let before = 0;
+  let total = 0;
+  for (let k = 0; k < dv.days; k++) {
+    if (k < day) before += dv.count[k];
+    total += dv.count[k];
+  }
+  return total === 0 ? [0, 0] : [before + mark_at(day) + 1, total];
 }
 
 // The entry marked: the one chosen, else the first drawn.
@@ -317,7 +330,10 @@ export function log_show(view, game) {
   line_set(game);
   page_park();
   if (dv.days > 0) {
-    put(obj.title, type_clip(type_clean(WORD_LOG_DAY + dv.day[day]), 400, 3), 22, 74);
+    const head = type_clip(type_clean(WORD_LOG_DAY + dv.day[day]), 400, 3);
+    put(obj.title, head, 22, 74);
+    const [place, total] = record_count(day);
+    if (total > 0) put(obj.count, MID + place + WORD_HER_COUNT + total, 22 + type_w(head, 0, 3), 80);
     put_right(obj.from, from_words(dv.from[day]), 430, 80);
   }
   if (dv.days === 0 || dv.count[day] === 0) put(obj.empty, WORD_LOG_EMPTY, 68, 128);
