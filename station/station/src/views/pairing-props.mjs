@@ -68,7 +68,7 @@ export function pairView(view, m, spec, req) {
     text(Sg.young, Y.head.x, Y.head.baseline, Y.head.role);
     text(Sg.land, Ld.head.x, Ld.head.baseline, Ld.head.role);
     const ends = (row) => text(Sg[row.label + "Ends"], B.endsX, row.cy + B.endsBase, B.endsRole);
-    ({ bars, cards } = landView({ Ld, Sg, text, a, b, sp, land: R.land, markings: R.markings, ends }));
+    ({ bars, cards } = landView({ Ld, Sg, text, parents: [a, b], sp, land: R.land, markings: R.markings, ends }));
   }
   // the readout on the aim: the aim (two traits), each pick's copies sit by its face; the pair's chances per trait and both; then the kin and vigour line and the pod's time
   const A = Z.aim;

@@ -3,7 +3,7 @@
 // cabinet strip's wooden board, the capsule room's backdrop, the faces of the parents. The marks (rings, pills, the plank of a row, the keys) are interface drawn by code. Pure: the same request gives the same bytes.
 //   nursery: { size, caps: [{ x, y, w, h, layers, state, progress, bar: [x0, x1], pod: { id, w, cx, foot } | null, ring, badge: [x, y, w, h, tone] }], head: { pill: [x, y, w, h, radius] }, rows: [{ x, y, w, h, radius, ring, isNew, tag: [x, y, w, h],
 //             wood: [x, y, w], pods: [{ id, x, w, foot }], faces: [{ id, x, y, d }] }], keys: { blue: [x, y, w, h] | null, pad: [x, y, w, h] | null, ok: [x, y, w, h] | null }, back: ids }
-//   podpage: { size, back, shelfTop, pod: { id, w, cx, foot }, alike: [x, y, w, h, radius] | null, pill: [x, y, w, h, radius], faces: [{ id, x, y, d }], bars, cards (a pair pod's: as pairing's), ring: [x, y, w, h, radius] | null, ok: [x, y, w, h], letgo: [x, y, w, h, radius, ring] | null }
+//   podpage: { size, back, shelfTop, pod: { id, w, cx, foot }, alike: [x, y, w, h, radius] | null, pill: [x, y, w, h, radius], faces: [{ id, x, y, d }], bars, cards (a pair pod's, as pairing's), ring: [x, y, w, h, radius] | null, ok: [x, y, w, h], letgo: [x, y, w, h, radius, ring] | null }
 import { cropOf, Pane, pixels as masterPixels, paintPage, rrectSd, sprite, discClip, PAGE_ORANGE, PAGE_INK, PAGE_GOLD } from "./reading-pictures.mjs";
 import { assetEntry, asset as assetOf } from "../../ui/assets.mjs";
 
@@ -95,7 +95,8 @@ function standing(out, s) {
     sprite(out, px, s.sw ?? 96, s.sh ?? 88, s.x, s.y, s.w); }
 }
 function tag(out, [x, y, w, h]) { paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => [PAGE_GOLD, clamp01(0.5 - rrectSd(px, py, x, y, w, h, h / 2))]); }
-// Where the young can land (the pairing screen's stage and a pod's page): the stretches (bars) and the marking cards, as views/land-props.mjs landView made them.
+// Where the young can land (the pairing screen's stage and a pod's page): the stretches (bars) and the marking cards,
+// as views/land-props.mjs landView made them.
 function landPictures(out, r) {
   for (const b of r.bars) {
     paintPage(out, b.x - 1, b.y - 1, b.x + b.w + 1, b.y + b.h + 1, (px, py) => [[1, 1, 1], 0.14 * clamp01(0.5 - rrectSd(px, py, b.x, b.y, b.w, b.h, b.h / 2))]);

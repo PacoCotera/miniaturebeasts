@@ -108,21 +108,32 @@ export function nurseryView(view, m, spec, req) {
   return view;
 }
 
-// A pair pod's green on its page: the pairing screen's own drawer (views/land-props.mjs) over the two parents the pod kept, the page's look words at the right of each stretch (a stretch with none says nothing;
-// a pod whose green brings nothing new says "near what their parents show" once). -> { bars, cards }
+// The page's look words for one stretch, broken into lines that fit the column at its right (the first stretch says
+// "near what their parents show" when the green brings nothing new to say).
+function wordLines(spec, W, row, stretch, first) {
+  const mine = row.words.filter((w) => w.trait === S.COAT_TRAITS[stretch]).map((w) => w.word).join(", ");
+  const said = mine || (first && !row.words.length ? spec.strings.podpage.landNear : "");
+  const lines = [];
+  for (const word of said.split(" ").filter(Boolean)) {
+    const last = lines.at(-1);
+    const joined = last === undefined ? word : last + " " + word;
+    if (last !== undefined && joined.length * W.perChar <= W.w) lines[lines.length - 1] = joined; else lines.push(word);
+  }
+  return lines;
+}
+// A pair pod's green on its page: the pairing screen's own drawer (views/land-props.mjs) over the two parents the pod kept, the
+// page's look words at the right of each stretch and the ends of the stretch under it. -> { bars, cards }
 function podGreen(st, spec, G, text, row) {
-  const [a, b] = row.kept, Ld = G.land, B = Ld.bar, W = G.words, near = !row.words.length;
-  const lines = (stretch, first) => {
-    const said = row.words.filter((w) => w.trait === S.COAT_TRAITS[stretch]).map((w) => w.word).join(", ") || (near && first ? spec.strings.podpage.landNear : "");
-    return said.split(" ").reduce((out, word) => { const last = out.at(-1); if (last !== undefined && (last + " " + word).length * W.perChar <= W.w) out[out.length - 1] = last + " " + word; else out.push(word); return out; }, []);
-  };
+  const parents = row.kept, B = G.land.bar, W = G.words, Sg = spec.strings.pairing;
   const ends = (stretch) => {
-    const [from, to] = spec.strings.pairing[stretch.label + "Ends"].split(" to "), base = stretch.cy + G.ends.dy;
+    const [from, to] = Sg[stretch.label + "Ends"].split(" to "), base = stretch.cy + G.ends.dy;
     text(from, B.x, base, G.ends.role, "l"); text(to, B.x + B.w, base, G.ends.role, "r");
-    const said = lines(stretch.label, stretch === B.rows[0]);
-    said.forEach((tx, i) => text(tx, W.x, stretch.cy + W.dy - ((said.length - 1) * W.pitch) / 2 + i * W.pitch, W.role, "l"));
+    const lines = wordLines(spec, W, row, stretch.label, stretch === B.rows[0]);
+    const top = stretch.cy + W.dy - ((lines.length - 1) * W.pitch) / 2;
+    lines.forEach((tx, i) => text(tx, W.x, top + i * W.pitch, W.role, "l"));
   };
-  return landView({ Ld, Sg: spec.strings.pairing, text, a, b, sp: S.speciesOf(a), land: S.coatLand(row.land), markings: markingChoices(st, a, b), ends });
+  const land = S.coatLand(row.land), markings = markingChoices(st, parents[0], parents[1]);
+  return landView({ Ld: G.land, Sg, text, parents, sp: S.speciesOf(parents[0]), land, markings, ends });
 }
 
 // Minutes as the page says them: "a minute", "15 minutes", "about an hour".
@@ -144,7 +155,10 @@ export function podView(view, m, spec, req) {
   const alike = row.count > 1 ? G.alike.rect : null; if (alike) text(fill(Sg.alike, { n: row.count }), alike[0], alike[1] + G.alike.baseline, G.alike.role, "c", alike[2]);
   // what is known: a pod says what its parents say (the pairing's green, one source with the shelf row and the board, for a pod of your own pair; the Companion's sight for a found one)
   const ws = row.words, land = { bars: [], cards: [] };
-  if (pair) { text(Sg.landHead, G.head.x, G.head.baseline, G.head.role, "l"); if (row.land && row.kept) Object.assign(land, podGreen(st, spec, G, text, row)); }
+  if (pair) {
+    text(Sg.landHead, G.head.x, G.head.baseline, G.head.role, "l");
+    if (row.land && row.kept) Object.assign(land, podGreen(st, spec, G, text, row));
+  }
   else { text(Sg.knownHead, Z.head.x, Z.head.baseline, Z.head.quietRole, "l"); text(ws.length ? fill(Sg.seen, { words: words(ws) }) : Sg.seenNone, Z.lines.x, Z.lines.top, Z.lines.role, "l"); text(Sg.hidden, Z.lines.x, Z.lines.top + Z.lines.pitch, Z.head.quietRole, "l"); }
   // the one act, and what it costs: a capsule and time, nothing else
   text(free ? Sg.capsule : Sg.noCapsule, G.say.x, G.say.baseline, G.say.role, "l"); if (free) text(fill(Sg.ready, { when }), G.say.x, G.say.baseline + G.say.pitch, G.say.role, "l");

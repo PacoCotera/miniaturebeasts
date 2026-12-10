@@ -44,13 +44,14 @@ export function newToYou(st, p, w) {
     const pl = scalePlace(fr, t, m.genome); return !!pl && Math.abs(pl.shows - w.at) <= END;
   });
 }
-// The two parents a pod of your own pair kept (a returned parent changes nothing; a pod from before the snapshots uses the parents living by id), each with its genome and kind; null with no two to read.
+// The two parents a pod of your own pair kept, each with its genome and kind (a returned parent changes nothing; a pod from before
+// the snapshots uses the parents living by id); null with no two to read.
 export function keptParents(st, pod) {
   const ps = (pod.parents ?? []).map((q) => (q?.genome ? { ...q, species: S.speciesOf(pod) } : S.mibiById(st, q?.id ?? q)));
   return ps.length === 2 && ps.every((m) => m?.genome) ? ps : null;
 }
-// A pod of your own pair says what its parents say: the pairing screen's green, the forecast over the two parents the pod kept. Never the pod's own genome.
-// -> state.landAllOf's { blends, sets }, or null with no two parents to read.
+// A pod of your own pair says what its parents say: the pairing screen's green, the forecast over the two parents the pod kept.
+// Never the pod's own genome. -> state.landAllOf's { blends, sets }, or null with no two parents to read.
 export function greenOf(st, pod) {
   const ps = keptParents(st, pod); if (!ps) return null;
   try {

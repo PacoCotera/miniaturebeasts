@@ -1250,7 +1250,9 @@ export function childKnownChapters(fr, fc) { return fr.chapters.filter((c) => !c
 // Four examples of the young a pair could have (picture 6): the same draw as Pair them, from a stream seeded by the two ids, so the four stay while the picks stay. Genomes only; nothing is kept or spent.
 // Where a pair's young can land on the coat's two blends (station step 8-5): the engine's own range and the parents' values, 0 to 1 along the catalogue; null where the kind has no such trait. Not read-gated (the pairing screen shows it).
 export const COAT_TRAITS = { tint: "body-hue", shade: "body-value" };
-export const coatLand = (all) => (all ? { tint: all.blends[COAT_TRAITS.tint] ?? null, shade: all.blends[COAT_TRAITS.shade] ?? null } : null);   // the two blends of a forecast (landAllOf): a pod's page reads its kept green through this
+// the two coat blends of a forecast (landAllOf): the pairing screen's and a pod's page's stretches
+export const coatLand = (all) =>
+  (all ? { tint: all.blends[COAT_TRAITS.tint] ?? null, shade: all.blends[COAT_TRAITS.shade] ?? null } : null);
 export const landOf = (st, a, b) => coatLand(landAllOf(st, a, b));
 // Where a pair's young can land on EVERY trait of the kind (station step 9-1, the shelf's board; the same forecast as landOf, which is this function's two blends): blends[traitId] = { range, parents } as landOf gives it
 // (raw catalogue values), sets[traitId] = the looks a young can wear, in the order of the trait's looks (the four pairings of the lead locus, with every pairing of the trait's other loci the parents carry).

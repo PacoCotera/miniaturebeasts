@@ -37,9 +37,12 @@ export function markingsOf(st, a, b) {
   const layouts = cs.map((c) => String(traitState(fr, t, { ...a.genome, loci: { ...a.genome.loci, [P.MARKING]: ["on", "on"], [LID]: [c, c] } })?.shows ?? ""));
   return [...new Set([...(offOk ? ["plain"] : []), ...(onOk ? layouts : [])].filter(Boolean))];
 }
-// The markings a pair's young can wear, each marked new when none of your mibis of the kind wears it (the pairing screen's cards and a pod's page).
+// The markings a pair's young can wear, each marked new when none of your mibis of the kind wears it
+// (the pairing screen's cards and a pod's page).
 export function markingChoices(st, a, b) {
-  const kind = S.speciesOf(a), fr = frameOf(kind), tm = fr && traitOfLocus(fr, P.MARKING), worn = new Set(living(st, kind).map((m) => (tm ? String(traitState(fr, tm, m.genome)?.shows ?? "") : "")));
+  const kind = S.speciesOf(a), fr = frameOf(kind), tm = fr && traitOfLocus(fr, P.MARKING);
+  const shown = (m) => (tm ? String(traitState(fr, tm, m.genome)?.shows ?? "") : "");
+  const worn = new Set(living(st, kind).map(shown));
   return markingsOf(st, a, b).map((w) => ({ word: w, isNew: !worn.has(w) }));
 }
 const traitWords = (Sg, aim, t, i, looks) => (i === 0 ? fill(Sg.aimMarking, { look: looks?.marking || t.look }) : looks?.eyes ? fill(Sg.aimEyesLook, { look: looks.eyes }) : fill(Sg.aimEyes, { i: t.idx + 1, n: t.of }));
