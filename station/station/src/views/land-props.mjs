@@ -57,8 +57,8 @@ function cards({ Ld, Sg, text, sp, markings, faces, worn }) {
 
 // Ld: the `land` block (bar, cards); Sg: strings.pairing; text(tx, x, base, role, align, w): the caller's text list;
 // parents: the two (each with its genome) of kind sp; land: { tint, shade } as state.coatLand gives it;
-// markings: [{ word, isNew }] as pairing-model.markingChoices gives it; ends(row, range): called for each stretch drawn.
-// -> { bars, cards }
+// markings: [{ word, isNew }] as pairing-model.markingChoices gives it; ends(row, range): called for each stretch drawn;
+// it returns { bars, cards }.
 export function landView({ Ld, Sg, text, parents, sp, land, markings, ends }) {
   const fr = frameOf(sp), faces = parents.map((mb) => faceOf(sp, mb, fr)), worn = parents.map((mb) => looksOf(fr, mb).markings ?? "plain");
   return { bars: stretches({ Ld, Sg, text, land, faces, ends }), cards: cards({ Ld, Sg, text, sp, markings, faces, worn }) };

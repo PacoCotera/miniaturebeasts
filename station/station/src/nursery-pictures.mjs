@@ -95,8 +95,7 @@ function standing(out, s) {
     sprite(out, px, s.sw ?? 96, s.sh ?? 88, s.x, s.y, s.w); }
 }
 function tag(out, [x, y, w, h]) { paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => [PAGE_GOLD, clamp01(0.5 - rrectSd(px, py, x, y, w, h, h / 2))]); }
-// Where the young can land (the pairing screen's stage and a pod's page): the stretches (bars) and the marking cards,
-// as views/land-props.mjs landView made them.
+// Where the young can land (the pairing screen's stage and a pod's page): the stretches (bars) and the marking cards of landView.
 function landPictures(out, r) {
   for (const b of r.bars) {
     paintPage(out, b.x - 1, b.y - 1, b.x + b.w + 1, b.y + b.h + 1, (px, py) => [[1, 1, 1], 0.14 * clamp01(0.5 - rrectSd(px, py, b.x, b.y, b.w, b.h, b.h / 2))]);

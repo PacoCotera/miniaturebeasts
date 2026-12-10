@@ -136,6 +136,22 @@ function podGreen(st, spec, G, text, row) {
   return landView({ Ld: G.land, Sg, text, parents, sp: S.speciesOf(parents[0]), land, markings, ends });
 }
 
+// The pill of a pair pod's page: both parents' names, a face at each end (a parent with no living mibi has none).
+function pairPill(st, Z, Sg, row, text) {
+  const faces = [], pr = Z.pill.rect;
+  const label = fill(Sg.pill, { a: S.cap(row.parents[0]?.name ?? ""), b: S.cap(row.parents[1]?.name ?? "") }), fd = 26, pw = Math.round(label.length * 9.2) + 2 * fd + 40, pill = [pr[0] + pr[2] - pw, pr[1], pw, pr[3], Z.pill.radius];
+  row.parents.forEach((q, j) => { const mb = S.mibiById(st, q.id); if (mb) faces.push({ id: faceOf(S.speciesOf(mb), mb, frameOf(S.speciesOf(mb))), x: j ? pill[0] + pw - fd - 10 : pill[0] + 8, y: pill[1] + 2, d: fd }); });
+  text(label, pill[0] + 8 + fd, Z.pill.baseline, Z.pill.role, "c", pw - 2 * fd - 16);
+  return { pill, faces };
+}
+
+// A found pod's page: what the Companion saw of its parent, and that the pod keeps the rest until it hatches.
+function foundKnown(text, Z, Sg, ws) {
+  text(Sg.knownHead, Z.head.x, Z.head.baseline, Z.head.quietRole, "l");
+  text(ws.length ? fill(Sg.seen, { words: words(ws) }) : Sg.seenNone, Z.lines.x, Z.lines.top, Z.lines.role, "l");
+  text(Sg.hidden, Z.lines.x, Z.lines.top + Z.lines.pitch, Z.head.quietRole, "l");
+}
+
 // Minutes as the page says them: "a minute", "15 minutes", "about an hour".
 const whenWords = (Sg, mins) => (mins >= 60 ? Sg.hour : mins <= 1 ? Sg.minOne : fill(Sg.min, { n: mins }));
 // A pod's page: the pod, whose it is, what is known of it, one act (Grow it). Never read: no sample, no price, nothing revealed.
@@ -148,10 +164,7 @@ export function podView(view, m, spec, req) {
   text(Sg.title, Z.title.x, Z.title.baseline, Z.title.role, "l");
   text(row.kind === "pair" ? fill(Sg.ofPair, { kind }) : row.kind === "line" ? fill(Sg.ofLine, { kind, name: S.cap(row.of ?? "a returned mibi") }) : fill(Sg.ofWild, { kind, where: "at the " + placeOf(row.place) }), Z.origin.x, Z.origin.baseline, Z.origin.role, "l");
   text(fill(spec.strings.nursery.sub, { from: spec.strings.nursery.crumb }), Z.crumb.x, Z.crumb.baseline, Z.crumb.role, "l");   // how she came: ← goes back to the shelf
-  const faces = [], pr = Z.pill.rect; let pill = null;
-  if (pair) { const label = fill(Sg.pill, { a: S.cap(row.parents[0]?.name ?? ""), b: S.cap(row.parents[1]?.name ?? "") }), fd = 26, pw = Math.round(label.length * 9.2) + 2 * fd + 40; pill = [pr[0] + pr[2] - pw, pr[1], pw, pr[3], Z.pill.radius];
-    row.parents.forEach((q, j) => { const mb = S.mibiById(st, q.id); if (mb) faces.push({ id: faceOf(S.speciesOf(mb), mb, frameOf(S.speciesOf(mb))), x: j ? pill[0] + pw - fd - 10 : pill[0] + 8, y: pill[1] + 2, d: fd }); });
-    text(label, pill[0] + 8 + fd, Z.pill.baseline, Z.pill.role, "c", pw - 2 * fd - 16); }
+  const { pill, faces } = pair ? pairPill(st, Z, Sg, row, text) : { pill: null, faces: [] };
   const alike = row.count > 1 ? G.alike.rect : null; if (alike) text(fill(Sg.alike, { n: row.count }), alike[0], alike[1] + G.alike.baseline, G.alike.role, "c", alike[2]);
   // what is known: a pod says what its parents say (the pairing's green, one source with the shelf row and the board, for a pod of your own pair; the Companion's sight for a found one)
   const ws = row.words, land = { bars: [], cards: [] };
@@ -159,7 +172,7 @@ export function podView(view, m, spec, req) {
     text(Sg.landHead, G.head.x, G.head.baseline, G.head.role, "l");
     if (row.land && row.kept) Object.assign(land, podGreen(st, spec, G, text, row));
   }
-  else { text(Sg.knownHead, Z.head.x, Z.head.baseline, Z.head.quietRole, "l"); text(ws.length ? fill(Sg.seen, { words: words(ws) }) : Sg.seenNone, Z.lines.x, Z.lines.top, Z.lines.role, "l"); text(Sg.hidden, Z.lines.x, Z.lines.top + Z.lines.pitch, Z.head.quietRole, "l"); }
+  else foundKnown(text, Z, Sg, ws);
   // the one act, and what it costs: a capsule and time, nothing else
   text(free ? Sg.capsule : Sg.noCapsule, G.say.x, G.say.baseline, G.say.role, "l"); if (free) text(fill(Sg.ready, { when }), G.say.x, G.say.baseline + G.say.pitch, G.say.role, "l");
   const act = ui.act === "letgo" ? "letgo" : "grow";
