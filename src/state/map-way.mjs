@@ -9,8 +9,35 @@ import { edge_side_open } from './edge.mjs';
 import { realm_cheb, realm_neighbour } from './realm.mjs';
 import { target_place } from './map-target.mjs';
 
+export const SHUT_MAX = 4;                 // the most crossings a list of shut ones holds
+export const SHUT_NONE = 65535;
 const back = new Int16Array(MAP_CELLS);    // the place each place was first reached from; -1 where it was not reached
 const queue = new Int16Array(MAP_CELLS);
+
+// A list of crossings the way is not to use: SHUT_MAX pairs of places, a pair of SHUT_NONE where it is free.
+export function shut_new() {
+  return new Uint16Array(2 * SHUT_MAX).fill(SHUT_NONE);
+}
+
+// Shuts the crossing between the places `one` and `other` in `shut`, either way over. Returns 0 where the list is full.
+export function shut_add(shut, one, other) {
+  for (let k = 0; k < SHUT_MAX; k++) {
+    if (shut[2 * k] !== SHUT_NONE) continue;
+    shut[2 * k] = one;
+    shut[2 * k + 1] = other;
+    return 1;
+  }
+  return 0;
+}
+
+function is_shut(shut, here, there) {
+  for (let k = 0; shut !== null && k < SHUT_MAX; k++) {
+    const first = shut[2 * k];
+    const second = shut[2 * k + 1];
+    if ((first === here && second === there) || (first === there && second === here)) return true;
+  }
+  return false;
+}
 
 // Can he cross from the place at `cell` to the one beyond its side `side` (`next`, on the land) as the reach view's step does: the place
 // within the Probe's reach, held by the game, and the side between the two places open (a cliff or water along it is not a way)? The
@@ -31,8 +58,8 @@ function may_cross_into(game, next, to, walked) {
 
 // Breadth first from the place `from` until `to` is reached, by the crossings he can make: over the places he has seen and `to` itself (a
 // target may not be seen yet), or with `walked` 1 over the places he has been in, `to` among them. Fills `back`.
-// Returns whether `to` was reached from `from` by those crossings.
-function search(game, from, to, walked) {
+// The crossings in `shut` (a record, or null for none) are not made. Returns whether `to` was reached from `from` by those crossings.
+function search(game, from, to, walked, shut) {
   back.fill(-1);
   back[from] = from;
   let head = 0;
@@ -44,7 +71,7 @@ function search(game, from, to, walked) {
       const next = realm_neighbour(cell, side);
       if (next < 0 || back[next] >= 0) continue;
       if (!may_cross_into(game, next, to, walked)) continue;
-      if (!crossing_open(game, cell, side, next)) continue;
+      if (is_shut(shut, cell, next) || !crossing_open(game, cell, side, next)) continue;
       back[next] = cell;
       queue[tail++] = next;
     }
@@ -54,26 +81,26 @@ function search(game, from, to, walked) {
 
 // The fewest crossings from the place `from` to the place `to`, or -1 where no way over the land he has seen is known.
 export function map_way_crossings(game, from, to) {
-  return reached_crossings(game, from, to, 0);
+  return reached_crossings(game, from, to, 0, null);
 }
 
 // The same over the places he has been in only (Go there's way: the map never takes him somewhere he has not been), or -1 where `to` is
 // not joined to `from` by them.
 export function map_walked_crossings(game, from, to) {
-  return reached_crossings(game, from, to, 1);
+  return reached_crossings(game, from, to, 1, null);
 }
 
-function reached_crossings(game, from, to, walked) {
-  if (search(game, from, to, walked) === false) return -1;
+function reached_crossings(game, from, to, walked, shut) {
+  if (search(game, from, to, walked, shut) === false) return -1;
   let crossings = 0;
   for (let cell = to; cell !== from; cell = back[cell]) crossings++;
   return crossings;
 }
 
 // Fills `way` (an Int16Array of MAP_CELLS) with the places of that way from `from` to `to`, both included, and returns how many places
-// that is, or 0 where no way is known.
-export function map_way_places(game, from, to, way) {
-  const crossings = map_way_crossings(game, from, to);
+// that is, or 0 where no way is known, not using the crossings in `shut` (a record of shut_new, or null).
+export function map_way_places(game, from, to, way, shut) {
+  const crossings = reached_crossings(game, from, to, 0, shut);
   if (crossings < 0) return 0;
   let at = crossings + 1;
   for (let cell = to; at > 0; cell = back[cell]) way[--at] = cell;
@@ -91,7 +118,7 @@ export function map_walked_next(game, from, to) {
 }
 
 function first_of(game, from, to, walked) {
-  if (reached_crossings(game, from, to, walked) < 1) return -1;
+  if (reached_crossings(game, from, to, walked, null) < 1) return -1;
   let cell = to;
   while (back[cell] !== from) cell = back[cell];
   return cell;

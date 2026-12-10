@@ -204,8 +204,8 @@ test("the room's way and price to a target are the Companion's own, docked mid-t
     const ours = new Int16Array(MAP_CELLS);
     const theirs = new Int16Array(MAP_CELLS);
     own.target = target;
-    const n_own = map_way_places(own, own.cell, target, theirs);
-    const n_room = map_way_places(made.game, map_pane_from(made.game), target, ours);
+    const n_own = map_way_places(own, own.cell, target, theirs, null);
+    const n_room = map_way_places(made.game, map_pane_from(made.game), target, ours, null);
     assert.ok(n_own > 1, "the Companion has a way");
     assert.equal(n_room, n_own);
     assert.deepEqual(ours.slice(0, n_room), theirs.slice(0, n_own));

@@ -16,10 +16,10 @@ const line = way_line_new();
 const row = [cell_of(3, 3), cell_of(4, 3), cell_of(5, 3)];
 
 // A game that has been in the three places of `row` and holds them as open meadow, none of their tiles shut by a line.
-function game_on_row() {
+function game_on_row(more = []) {
   const game = game_new();
-  for (const cell of row) game_set_entered(game, cell);
-  world_hold(game, row);
+  for (const cell of row.concat(more)) game_set_entered(game, cell);
+  world_hold(game, row.concat(more), [], row[0]);
   for (const lv of game.world.lv) if (lv !== null) lv.line.fill(0);
   return game;
 }
@@ -50,7 +50,7 @@ test('the line of the way is made of steps he can take, and ends on ground he ca
   for (let k = 0; k + 1 < line.count; k++) assert.ok(can_step(game, way, k, k + 1), 'step ' + k);
   assert.equal(line.place[line.count - 1], 2, 'it ends in the target\'s place');
   assert.ok(line.x[line.count - 1] <= 1, 'on the ground that is not rock');
-  assert.equal(way_drawn(game, cell_of(3, 3), cell_of(5, 3)), 1);
+  assert.equal(way_drawn(game, cell_of(3, 3), cell_of(5, 3)), 3);
 });
 
 test('a way whose places he cannot cross on foot is none: no places, no line, and the card says so', () => {
@@ -62,6 +62,19 @@ test('a way whose places he cannot cross on foot is none: no places, no line, an
   assert.equal(way_drawn_places(game, cell_of(3, 3), cell_of(5, 3), way, line), 0);
   assert.equal(line.count, 0);
   assert.equal(way_drawn(game, cell_of(3, 3), cell_of(5, 3)), 0);
+});
+
+test('a crossing that has no steps is shut and the way is asked for again: the line goes round by the places beside', () => {
+  const detour = [cell_of(3, 4), cell_of(4, 4), cell_of(5, 4)];
+  const game = game_on_row(detour);
+  const middle = game.world.lv[cell_of(4, 3)];
+  for (let y = 0; y < middle.grid.height; y++) middle.line[y * middle.grid.width + 2] = 1;
+  const way = new Int16Array(MAP_CELLS);
+  assert.equal(map_way_crossings(game, cell_of(3, 3), cell_of(5, 3)), 2, 'the way of the fewest places is the shut one');
+  assert.equal(way_drawn_places(game, cell_of(3, 3), cell_of(5, 3), way, line), 5);
+  assert.deepEqual(Array.from(way.subarray(0, 5)), [cell_of(3, 3), cell_of(3, 4), cell_of(4, 4), cell_of(5, 4), cell_of(5, 3)]);
+  for (let k = 0; k + 1 < line.count; k++) assert.ok(can_step(game, way, k, k + 1), 'step ' + k);
+  assert.equal(way_drawn(game, cell_of(3, 3), cell_of(5, 3)), 5);
 });
 
 test('the target in his own place needs no line', () => {

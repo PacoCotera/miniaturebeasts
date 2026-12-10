@@ -7,7 +7,7 @@ import { MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
 import { grid_holds } from './grid.mjs';
 import { realm_neighbour } from './realm.mjs';
 import { walk_check, walk_stands, edge_landing } from './edge.mjs';
-import { map_way_places } from './map-way.mjs';
+import { map_way_places, shut_new, shut_add, SHUT_NONE } from './map-way.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 
 const STRIDE = MAPFILE_TILES_W * MAPFILE_TILES_H;
@@ -23,6 +23,8 @@ const queue = new Uint16Array(STRIDE);
 const reached = new Uint8Array(LINE_PLACES * REACH_BYTES);
 // The search's own: the game, the places of the way, how many, the queue's first tiles.
 const on_foot = { game: null, way: null, places: 0, seeds: 0 };
+// The crossings of places that proved to have no steps across them, kept while one way is asked for.
+const shut = shut_new();
 
 // A record for the tiles of a way on foot: how many, and for each the place's number in the way and the tile's column and row in it.
 export function way_line_new() {
@@ -162,7 +164,8 @@ function reverse_line(line) {
 
 // Fills `line` (way_line_new's) with the steps of the way on foot over the places `way` (`way_n` of them, his place first and the target's
 // last): from the tile nearest the middle of his place that he can stand on to the tile of the target's place nearest its middle that the
-// steps reach. Returns how many tiles; 0 where there is no way on foot, the way has one place, or it is longer than the line holds.
+// steps reach. Returns how many tiles; 0 where there is no way on foot to be asked for again (his place has no ground to stand on, the way
+// has one place, or it is longer than the line holds); minus the number of the place no step of the place before lands in.
 function walk_line(game, way, way_n, line) {
   line.count = 0;
   if (way_n < 2 || way_n > LINE_PLACES) return 0;
@@ -172,7 +175,7 @@ function walk_line(game, way, way_n, line) {
   reached.fill(0);
   for (let at = 0; at < way_n; at++) {
     seed_place(on_foot, at, -1);
-    if (on_foot.seeds === 0) return 0;
+    if (on_foot.seeds === 0) return -at;
     search_place(on_foot, at);
   }
   const goal = middle_nearest(on_foot, way_n - 1, 1);
@@ -182,17 +185,26 @@ function walk_line(game, way, way_n, line) {
 }
 
 // Fills `way` (an Int16Array of MAP_CELLS) with the places of the way from `from` to `to` (state/map-way.mjs) and `line` with its tiles on
-// foot, and returns how many places: 0 where no way is known or its places have none he can walk, with no line.
+// foot, and returns how many places: 0 where no way is known or none of the ways has steps he can take, with no line. A way whose steps
+// stop at a crossing (no step of the place before lands in the next) has that crossing shut and the way is asked for again, over other
+// places, until the list of shut crossings is full.
 export function way_drawn_places(game, from, to, way, line) {
   line.count = 0;
-  const places = map_way_places(game, from, to, way);
-  return places === 1 || (places > 1 && walk_line(game, way, places, line) > 0) ? places : 0;
+  shut.fill(SHUT_NONE);
+  for (;;) {
+    const places = map_way_places(game, from, to, way, shut);
+    if (places < 2) return places;
+    const tiles = walk_line(game, way, places, line);
+    if (tiles > 0) return places;
+    if (tiles === 0 || shut_add(shut, way[-tiles - 1], way[-tiles]) === 0) return 0;
+  }
 }
 
 const scratch_way = new Int16Array(MAP_CELLS);
 const scratch_line = way_line_new();
 
-// Whether the map would draw a way from the place `from` to the place `to`: one is known, and he can walk it. The card says it so.
+// How many places the way the map would draw from the place `from` to the place `to` has: 0 where none is known or he cannot walk it,
+// which is what the card of the target says too.
 export function way_drawn(game, from, to) {
-  return way_drawn_places(game, from, to, scratch_way, scratch_line) > 0 ? 1 : 0;
+  return way_drawn_places(game, from, to, scratch_way, scratch_line);
 }
