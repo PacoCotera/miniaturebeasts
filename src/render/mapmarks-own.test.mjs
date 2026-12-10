@@ -33,9 +33,9 @@ function draw(game, size, layers = MAP_SHOW[0]) {
   return view;
 }
 
-function game_make() {
+function game_make(start_cell = FLAG) {
   const game = game_new();
-  game.start_cell = FLAG;
+  game.start_cell = start_cell;
   game.world = { stones: stones_new() };
   return game;
 }
@@ -46,7 +46,7 @@ const middle = (size, place, tx, ty) => [
 
 test('each shape stands on its tile at all three sizes, the 20 px piece on the map and the 40 px piece at the close size', () => {
   for (let shape = 0; shape < MARK_SHAPES; shape++) {
-    const game = game_make();
+    const game = game_make(0);                                      // a start place off the window: no flag over the piece counted
     own_marks_put(game.own_marks, FLAG, 8, 24, shape);
     for (const size of [MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SIZE_CLOSE]) {
       const piece = size === MAP_SIZE_CLOSE ? MAPPIECE_MARK_40 + 2 * shape : MAPPIECE_MARK_20 + 2 * shape;

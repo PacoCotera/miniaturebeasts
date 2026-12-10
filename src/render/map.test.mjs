@@ -161,7 +161,7 @@ test('an unseen tile of a told place shows its 1 px picture\'s pixel through the
   for (let ty = 0; ty < 28; ty++) {
     for (let tx = 0; tx < 24; tx++) {
       // the flag's mark, the pawn and the corner marks lie on the other tiles
-      const clear = (tx >= 19 && tx <= 22 && ty >= 3 && ty <= 24) || (tx >= 1 && tx <= 5 && ty >= 6 && ty <= 24);
+      const clear = (tx >= 19 && tx <= 22 && ty >= 3 && ty <= 24) || (tx >= 1 && tx <= 5 && ty >= 7 && ty <= 24);
       if (!clear) continue;
       for (const [dx, dy] of [[0, 0], [1, 1], [2, 2]]) {
         assert.equal(view[(y + ty * 3 + dy) * VIEW_W + x + tx * 3 + dx], told(pic[ty * 24 + tx]), 'tile ' + tx + ', ' + ty);

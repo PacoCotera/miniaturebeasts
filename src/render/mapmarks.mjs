@@ -284,11 +284,15 @@ function loikas_hidden(row, cell) {
 
 // The mark of a row standing on a tile or a side, its piece's middle on `middle`: a kind's mini, the trodden dot in the scene's colour
 // when it has one, else the piece as it is.
-function middle_blit(row, piece) {
+function middle_blit(row, piece, left, top) {
   if (piece === MAPPIECE_KIND_MINI) { mini_blit(middle.x - (CREATURE_MINI_SIZE >> 1), middle.y - (CREATURE_MINI_SIZE >> 1)); return; }
   if (row.mark >= MAPMARK_OWN && row.mark < MAPMARK_OWN + MARK_SHAPES) { own_blit(piece, middle.x, middle.y); return; }
-  const x = middle.x - (scene.art.widths[piece] >> 1);
-  const y = middle.y - (scene.art.heights[piece] >> 1);
+  let x = middle.x - (scene.art.widths[piece] >> 1);
+  let y = middle.y - (scene.art.heights[piece] >> 1);
+  if (row.mark === MAPMARK_FLAG) {                  // the start flag stays wholly inside its own place, whatever tile it stands on
+    x = Math.min(Math.max(x, left), left + MAPFILE_TILES_W * scene.win.scale - scene.art.widths[piece]);
+    y = Math.min(Math.max(y, top), top + MAPFILE_TILES_H * scene.win.scale - scene.art.heights[piece]);
+  }
   if (row.mark === MAPMARK_TRODDEN && scene.trod_colour >= 0) mark_blit_trod(piece, x, y);
   else mark_blit(scene.view, scene.art, piece, x, y);
 }
@@ -305,7 +309,7 @@ function row_draw(row, cell, left, top) {
     if (row.stand === MAPSTAND_ROW) { row_blit(piece, cell, left, top); continue; }
     if (row.stand === MAPSTAND_KINDS) { kinds_blit(cell, left, top); continue; }
     mark_middle(row, left, top, middle);
-    middle_blit(row, piece);
+    middle_blit(row, piece, left, top);
   }
 }
 

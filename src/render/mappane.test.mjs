@@ -115,13 +115,13 @@ test('the pane draws no weather: the fog bank over the window is left out', () =
 
 test('his own marks stand on top of the game\'s marks, as the 20 px piece at 2x', () => {
   const game = game_make();
-  own_marks_put(game.own_marks, FLAG, 10, 2, MARK_DISC);      // the flag stands on tile (2, 2): the two pieces overlap
+  own_marks_put(game.own_marks, FLAG, 14, 2, MARK_DISC);      // the flag's piece stands at its place's corner: the two pieces overlap
   const pixels = pane_of(game);
-  const x = FLAG_X + 10 * SCALE + 1, y = FLAG_Y + 2 * SCALE + 1;
+  const x = FLAG_X + 14 * SCALE + 1, y = FLAG_Y + 2 * SCALE + 1;
   assert.equal(at(pixels, x, y), colour_of(MAPPIECE_MARK_20 + 2 * MARK_DISC), 'his mark over the flag');
   assert.equal(at(pixels, x - 20, y - 20), colour_of(MAPPIECE_MARK_20 + 2 * MARK_DISC), 'a piece 20 px wide drawn 40 px');
   assert.notEqual(at(pixels, x - 21, y), colour_of(MAPPIECE_MARK_20 + 2 * MARK_DISC), 'and no wider');
-  assert.equal(at(pixels, FLAG_X + 2 * SCALE - 8, y), colour_of(MAPPIECE_FLAG_20), 'the flag beside it');
+  assert.equal(at(pixels, FLAG_X + 2, y), colour_of(MAPPIECE_FLAG_20), 'the flag beside it');
 });
 
 test('with a target the Loikas stand hidden in the places the way runs through, and his marks keep their own colour', () => {
