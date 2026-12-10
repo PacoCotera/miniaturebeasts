@@ -3,7 +3,7 @@
 // first time a household has one, so it does not move when a young hatches that carries it. Until wild-marking-draw-1 ships the live wild draw hides no marking: `aimOf` then returns null and the screen says
 // the line has no aim yet; a save whose mibis carry off copies (the rounds' draw) gets the aim.
 import * as S from "./state.mjs";
-import { frameOf, traitState } from "./genome.mjs";
+import { frameOf, traitState, wornLooks } from "./genome.mjs";
 import { LOCI, copyValue } from "../../species/framework/catalogue.mjs";
 import * as P from "./pairing.mjs";
 import { podMinutes, vigourOfF } from "../../species/framework/vigour.mjs";
@@ -37,10 +37,10 @@ const copyPairs = (a, b, id) => {
   const ca = new Set(a.genome.loci[id] ?? []), cb = new Set(b.genome.loci[id] ?? []);
   return ca.size && cb.size ? [...ca].flatMap((x) => [...cb].map((y) => [x, y])) : [null];
 };
-// The look of one young: the first parent's genome with the chosen copies at the switch and the layout.
-const youngLook = (fr, t, a, sw, lay) => {
+// The looks of one young: the first parent's genome with the chosen copies at the switch and the layout; a look the engine reads as two layouts at once counts for each (wornLooks).
+const youngLooks = (fr, t, a, sw, lay) => {
   const loci = { ...a.genome.loci, ...(sw ? { [P.MARKING]: sw } : {}), ...(lay ? { [LAYOUT]: lay } : {}) };
-  return String(traitState(fr, t, { ...a.genome, loci })?.shows ?? "") || "plain";
+  return wornLooks(fr, t, { ...a.genome, loci }).map((look) => look || "plain");
 };
 const inKindOrder = (t, looks) => {
   const order = (w) => { const i = t.looks.indexOf(w); return i < 0 ? t.looks.length : i; };
@@ -49,15 +49,14 @@ const inKindOrder = (t, looks) => {
 export function markingsOf(st, a, b) {
   const fr = frameOf(S.speciesOf(a)), t = fr && traitOfLocus(fr, P.MARKING); if (!t) return [];
   const layouts = copyPairs(a, b, LAYOUT), seen = new Set();
-  for (const sw of copyPairs(a, b, P.MARKING)) for (const lay of layouts) seen.add(youngLook(fr, t, a, sw, lay));
+  for (const sw of copyPairs(a, b, P.MARKING)) for (const lay of layouts) for (const look of youngLooks(fr, t, a, sw, lay)) seen.add(look);
   return inKindOrder(t, seen);
 }
 // The markings a pair's young can wear, each marked new when none of your mibis of the kind wears it
 // (the pairing screen's cards and a pod's page).
 export function markingChoices(st, first, second) {
   const kind = S.speciesOf(first), fr = frameOf(kind), tm = fr && traitOfLocus(fr, P.MARKING);
-  const shown = (mibi) => (tm ? String(traitState(fr, tm, mibi.genome)?.shows ?? "") : "");
-  const worn = new Set(living(st, kind).map(shown));
+  const worn = new Set(tm ? living(st, kind).flatMap((mibi) => wornLooks(fr, tm, mibi.genome)) : []);
   return markingsOf(st, first, second).map((w) => ({ word: w, isNew: !worn.has(w) }));
 }
 const traitWords = (Sg, aim, t, i, looks) => (i === 0 ? fill(Sg.aimMarking, { look: looks?.marking || t.look }) : looks?.eyes ? fill(Sg.aimEyesLook, { look: looks.eyes }) : fill(Sg.aimEyes, { i: t.idx + 1, n: t.of }));
