@@ -15,14 +15,19 @@ const rowsOf = (h) => N.shelfRows(h.st, pods(h).order ?? "newest", N.shownKeys(p
 const visible = (h) => h.specs.pods.regions.page.nursery.shelf.visible;
 const MINUTES = (Sg, n) => (n >= 60 ? Sg.hour : n <= 1 ? Sg.minOne : fill(Sg.min, { n }));
 
-// The ways in: the blue key, Home's pod modules, the walk's arrival, Create's and the Incubator's old doors. `from` is the screen ← returns to (Home is the Vivarium room); `pod` opens that pod's row, `last` puts the ring on the last row.
+// The ways in: the blue key, Home's pod modules, the walk's arrival, Create's and the room's ✓ on a ready pod. `from` is the screen ← returns to (Home is the Vivarium room); `pod` puts the ring on that pod's row (and `open` opens its page), `cap` on that capsule, `last` on the last row.
 export function openNursery(h, opts = {}) {
   const p = pods(h), from = opts.from ?? (h.ui.screen !== "pods" ? h.ui.screen : p.from ?? "home");
   p.page = null; p.cmp = null; p.view = "nursery"; p.only = null; p.arrival = opts.arrival ?? null; p.from = from === "pods" ? "home" : from; p.podKey = null; p.act = "grow"; p.askGo = false; p.order = p.order ?? "newest";
   const rows = rowsOf(h), k = opts.pod ? rows.findIndex((r) => r.ids.includes(opts.pod)) : -1;
-  p.ring = k >= 0 ? { z: "shelf", i: k } : opts.last && rows.length ? { z: "shelf", i: rows.length - 1 } : undefined; p.first = 0;
+  p.ring = entryRing(opts, k, rows.length); p.first = 0;
   h.goto("pods");
   if (opts.pod && k >= 0 && opts.open) openPod(h, rows[k]);
+}
+// Where the ring starts: the named capsule, else the named pod's row, else the last row; none leaves the nursery's own default.
+function entryRing(opts, row, count) {
+  const at = opts.cap != null ? ["caps", opts.cap] : row >= 0 ? ["shelf", row] : opts.last && count ? ["shelf", count - 1] : null;
+  return at ? { z: at[0], i: at[1] } : undefined;
 }
 // ✓ on the arrival: the pods that came home are on the shelf (the dock put them there); the Nursery shows the whole shelf, the ring on the
 // first row that brings a look new to the player, else on the first that came.

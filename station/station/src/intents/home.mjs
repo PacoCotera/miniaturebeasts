@@ -2,7 +2,6 @@
 import * as S from "../state.mjs";
 import { startShow } from "./arrival.mjs";
 import { homeNeeds, librarySpecies } from "../views/home-props.mjs";
-import { intent as incubatorIntent } from "./incubator.mjs";
 import { openAt } from "./library.mjs";
 import { researchKey } from "./pods.mjs";
 import { openNursery } from "./nursery.mjs";
@@ -11,13 +10,14 @@ import { openNursery } from "./nursery.mjs";
 export const toPods = (h, id = null) => openNursery(h, { from: "home", pod: id != null && S.podById(h.st, id) ? id : null });
 export const toPodsDrying = (h) => { const q = S.dryingNext(h.st).sort((a, b) => S.turnsLeft(h.st, a) - S.turnsLeft(h.st, b))[0]; openNursery(h, { from: "home", pod: q?.id ?? null }); };   // the ring on the first pod that dries
 export const toPodsWaiting = (h) => openNursery(h, { from: "home", last: true });   // the rack is full and a pod waits on the mat: the ring on the last row
+const toCapsule = (h) => { const i = S.readyCapsule(h.st, h.settings, h.now()); openNursery(h, { from: "home", ...(i >= 0 ? { cap: i } : {}) }); };   // a pod is ready: the Nursery with the ring on its capsule, where ✓ hatches it
 const toVivarium = (h, id) => { const ui = h.ui; if (id != null && S.mibiById(h.st, id)) ui.hab.id = id; ui.hab.f = "resident"; h.goto("habitat"); };   // the ring on the resident; a new mibi opens in its meet (ui.meet), ended by the first press there
 const toLibrary = (h) => openAt(h, librarySpecies(h.st, h.settings));   // Level 1 with the ring on Home's species: the one its Library module is for
 // The room's ✓: what needs the player (the notice's own action).
 export function doNeed(h, nd) {
   if (!nd) return;
   if (nd.act === "cargo") { if (nd.key === "crates") startShow(h, null, h.ui.screen); else h.goto("cargo"); }   // crates still waiting in an old save: ✓ opens them as the dock does (the arrival); a ready portrait crate waits at the Bay
-  else if (nd.act === "incubator") { S.pickCapsule(h.st, h.settings, h.now()); h.goto("incubator"); if (nd.key === "budReady") incubatorIntent(h, "room", "confirm"); }   // the bud-ready need: ✓ Open the bud, the hatch on the same key (cut 2); a growing bud only looks
+  else if (nd.act === "incubator") toCapsule(h);
   else if (nd.act === "meet") { toVivarium(h, h.ui.meet); }
   else if (nd.act === "cross") { h.ui.hab.id = nd.id; h.ui.hab.f = "cross"; h.goto("habitat"); }   // the pair need: ✓ opens the first up close with the ring on Cross (its ✓ opens the Cross screen)
   else if (nd.act === "pods") { if (nd.key === "drying") toPodsDrying(h); else if (nd.key === "waitingPods") toPodsWaiting(h); else toPods(h); }   // the drying need opens on the first drying pod; the pods that wait on the mat on the last row
@@ -31,7 +31,7 @@ export function intent(h, target, verb) {
   else if (target === "vivarium") h.goto("vivarium");   // the Vivarium's whole: the ring on the mibi last seen up close, its resident else its tile (vivarium.json focus.entry.homePanel)
   else if (target === "library") toLibrary(h);
   else if (target === "pods") researchKey(h);
-  else if (target === "incubator") { S.pickCapsule(h.st, h.settings, h.now()); h.goto("incubator"); }
+  else if (target === "incubator") toCapsule(h);
   else if (target === "companion") { if (S.docked(h.st)) { ui.bench.f = null; h.goto("bench"); } }
   else if (target === "bay") h.goto("cargo");
   else if (target === "settings") { if (h.settings.realmSleep) h.goto("settings"); }   // the Settings knob: behind the developer setting realmSleep until the screen is signed

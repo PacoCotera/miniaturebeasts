@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as S from "../src/state.mjs";
-import { homeKey } from "../src/intents/home.mjs";
+import { homeKey, doNeed } from "../src/intents/home.mjs";
 
 // A host stand-in: the room is on screen, `st` carries what the case sets.
 function room({ docked = false, bud = null, crates = 0 } = {}) {
@@ -32,4 +32,9 @@ test("crates in the bay never take the key (the dock opens them as the arrival):
 });
 test("away from the room: the room opens", () => {
   const h = room(); h.ui.screen = "pods"; homeKey(h); assert.deepEqual(h.went, ["home"]);
+});
+test("the room's ✓ on a ready pod opens the Nursery with the ring on its capsule, never the Incubator", () => {
+  const h = room(); h.ui.pods = {}; const bud = ready(); h.st.bud = bud; h.st.caps.fill(null); h.st.caps[1] = bud;
+  doNeed(h, { key: "budReady", act: "incubator" });
+  assert.deepEqual(h.went, ["pods"]); assert.equal(h.ui.pods.ring.z, "caps"); assert.equal(h.ui.pods.ring.i, 1); assert.equal(h.ui.pods.view, "nursery");
 });

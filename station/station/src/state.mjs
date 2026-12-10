@@ -797,7 +797,7 @@ export function goalKey(st, sv, settings = DEFAULT_SETTINGS, doors) {
   const crossOpen = !!doors && doors.cross === true, aT = settings.adultTurns ?? JUVENILE_TURNS;
   const living = st.mibis.filter((m) => !m.released).sort((a, b) => a.id - b.id), cs = bayCrates(st, sv), bud = st.bud;
   const short = (e, d, s) => ({ key: "short", icons: shortIcons(st, e, d, s), from: shortFrom(st, e, d, s) });
-  const kn = (sp) => (sp && st.knownIds.includes(sp) ? sp : null);   // a goal fact names a species only once the player knows it (a pod of it identified, or adults of it arrived): never before the first Identify (game designer, 2026-10-15 07:56)
+  const kn = (sp) => (sp && st.knownIds.includes(sp) ? sp : null);   // a goal fact names a species only once the player knows it (a pod of it identified, or adults of it arrived): never before it is known (game designer, 2026-10-15 07:56)
   const budStep = () => ({ key: "bud", ready: budReady(st, settings, Date.now()), minutes: budMinutesLeft(st, settings, Date.now()), species: kn(speciesOf(bud)), cross: bud.kind === "cross" && bud.parents?.length === 2, parents: bud.parents?.map((p) => p.name) ?? [] });
   // the pod chain for one species (or, with none named, for the first pod there is)
   const chain = (species) => {
@@ -813,7 +813,7 @@ export function goalKey(st, sv, settings = DEFAULT_SETTINGS, doors) {
   const speciesIn = (m) => speciesOf(m), members = (sp) => living.filter((m) => speciesIn(m) === sp);
   const unreadOf = (m) => { const fr = frameFor(m); return fr ? fr.chapters.find((c) => !m.read.includes(c.id) && (!c.sealed || settings.sealedOpen)) : null; };
   const readStep = (m) => { const ch = unreadOf(m), cost = mibiReadCost(st, m, ch.id, settings) || 0; return st.d >= cost ? { key: "read", name: m.name } : short(0, cost, 0); };
-  // the guide's step for one species: a read on a pod of it in a well (a glinting chapter first, else the cheapest unread), else identify one, else find one
+  // the guide's step for one species: a read on a pod of it in a well (a glinting chapter first, else the cheapest unread), else find one
   const guideStep = (sp) => {
     const cand = [];
     for (const p of st.tray) { if (!p.idd || speciesOf(p) !== sp) continue; const fr = frameOf(sp); if (!fr) continue;
@@ -869,8 +869,8 @@ export function goalKey(st, sv, settings = DEFAULT_SETTINGS, doors) {
   return g;
 }
 
-// The one-line warning before a spend that would leave the goal's next price short: null, or { step, species | name, icons }. `price` is { e, d, s }, what the act pays; `act` is { key: "identify" | "read" | "grow" |
-// "growNow" | "mend" | "cross", pod?, mibi? } so that the act that IS the step never warns. Only identify, grow, cross, read and fit are priced; a step that is a wait, a short, a block or the guide is not. The Probe's `save` never
+// The one-line warning before a spend that would leave the goal's next price short: null, or { step, species | name, icons }. `price` is { e, d, s }, what the act pays; `act` is { key: "read" | "grow" |
+// "growNow" | "mend" | "cross", pod?, mibi? } so that the act that IS the step never warns. Only grow, cross, read and fit are priced; a step that is a wait, a short, a block or the guide is not. The Probe's `save` never
 // warns. Cross is never the priced step while its door is shut (goalKey is asked without doors, as every caller does today).
 export function goalSpendWarn(st, sv, settings = DEFAULT_SETTINGS, price = {}, act = {}, doors) { return pairSpendWarn(st, sv, settings, price, act) ?? stepSpendWarn(st, sv, settings, price, act, doors); }
 // A pair at home could cross now and this spend would leave the cross short (the designer's scheme c3): { step: "pair", name, name2, left, need } with the figures of what is short ("❀1" left, "❀2" needed); null otherwise.
