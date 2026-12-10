@@ -110,35 +110,35 @@ export function nurseryView(view, m, spec, req) {
 
 // The page's look words for one stretch, broken into lines that fit the column at its right (the first stretch says
 // "near what their parents show" when the green brings nothing new to say).
-function wordLines(spec, W, row, stretch, first) {
-  const mine = row.words.filter((w) => w.trait === S.COAT_TRAITS[stretch]).map((w) => w.word).join(", ");
+function wordLines(spec, column, row, stretch, first) {
+  const mine = row.words.filter((look) => look.trait === S.COAT_TRAITS[stretch]).map((look) => look.word).join(", ");
   const said = mine || (first && !row.words.length ? spec.strings.podpage.landNear : "");
   const lines = [];
   for (const word of said.split(" ").filter(Boolean)) {
     const last = lines.at(-1);
     const joined = last === undefined ? word : last + " " + word;
-    if (last !== undefined && joined.length * W.perChar <= W.w) lines[lines.length - 1] = joined; else lines.push(word);
+    if (last !== undefined && joined.length * column.perChar <= column.w) lines[lines.length - 1] = joined; else lines.push(word);
   }
   return lines;
 }
 // A pair pod's page says what its parents say: the head, then the green when the pod kept two parents to read.
-function pairKnown(st, spec, G, text, row) {
-  text(spec.strings.podpage.landHead, G.head.x, G.head.baseline, G.head.role, "l");
-  return row.land && row.kept ? podGreen(st, spec, G, text, row) : { bars: [], cards: [] };
+function pairKnown(st, spec, page, text, row) {
+  text(spec.strings.podpage.landHead, page.head.x, page.head.baseline, page.head.role, "l");
+  return row.land && row.kept ? podGreen(st, spec, page, text, row) : { bars: [], cards: [] };
 }
 // A pair pod's green on its page: the pairing screen's own drawer (views/land-props.mjs) over the two parents the pod kept, the
 // page's look words at the right of each stretch and the ends of the stretch under it. -> { bars, cards }
-function podGreen(st, spec, G, text, row) {
-  const parents = row.kept, B = G.land.bar, W = G.words, Sg = spec.strings.pairing;
+function podGreen(st, spec, page, text, row) {
+  const parents = row.kept, bar = page.land.bar, column = page.words, Sg = spec.strings.pairing;
   const ends = (stretch) => {
-    const [from, to] = Sg[stretch.label + "Ends"].split(" to "), base = stretch.cy + G.ends.dy;
-    text(from, B.x, base, G.ends.role, "l"); text(to, B.x + B.w, base, G.ends.role, "r");
-    const lines = wordLines(spec, W, row, stretch.label, stretch === B.rows[0]);
-    const top = stretch.cy + W.dy - ((lines.length - 1) * W.pitch) / 2;
-    lines.forEach((tx, i) => text(tx, W.x, top + i * W.pitch, W.role, "l"));
+    const [from, to] = Sg[stretch.label + "Ends"].split(" to "), base = stretch.cy + page.ends.dy;
+    text(from, bar.x, base, page.ends.role, "l"); text(to, bar.x + bar.w, base, page.ends.role, "r");
+    const lines = wordLines(spec, column, row, stretch.label, stretch === bar.rows[0]);
+    const top = stretch.cy + column.dy - ((lines.length - 1) * column.pitch) / 2;
+    lines.forEach((tx, i) => text(tx, column.x, top + i * column.pitch, column.role, "l"));
   };
   const land = S.coatLand(row.land), markings = markingChoices(st, parents[0], parents[1]);
-  return landView({ Ld: G.land, Sg, text, parents, sp: S.speciesOf(parents[0]), land, markings, ends });
+  return landView({ Ld: page.land, Sg, text, parents, sp: S.speciesOf(parents[0]), land, markings, ends });
 }
 
 // The pill of a pair pod's page: both parents' names, a face at each end (a parent with no living mibi has none).

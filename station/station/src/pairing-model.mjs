@@ -39,11 +39,11 @@ export function markingsOf(st, a, b) {
 }
 // The markings a pair's young can wear, each marked new when none of your mibis of the kind wears it
 // (the pairing screen's cards and a pod's page).
-export function markingChoices(st, a, b) {
-  const kind = S.speciesOf(a), fr = frameOf(kind), tm = fr && traitOfLocus(fr, P.MARKING);
-  const shown = (m) => (tm ? String(traitState(fr, tm, m.genome)?.shows ?? "") : "");
+export function markingChoices(st, first, second) {
+  const kind = S.speciesOf(first), fr = frameOf(kind), tm = fr && traitOfLocus(fr, P.MARKING);
+  const shown = (mibi) => (tm ? String(traitState(fr, tm, mibi.genome)?.shows ?? "") : "");
   const worn = new Set(living(st, kind).map(shown));
-  return markingsOf(st, a, b).map((w) => ({ word: w, isNew: !worn.has(w) }));
+  return markingsOf(st, first, second).map((w) => ({ word: w, isNew: !worn.has(w) }));
 }
 const traitWords = (Sg, aim, t, i, looks) => (i === 0 ? fill(Sg.aimMarking, { look: looks?.marking || t.look }) : looks?.eyes ? fill(Sg.aimEyesLook, { look: looks.eyes }) : fill(Sg.aimEyes, { i: t.idx + 1, n: t.of }));
 const chanceWords = (Sg, p) => { const w = P.inWords(p); return w === "never" ? Sg.never : w === "always" ? Sg.always : w.startsWith("1 in ") ? fill(Sg.oneIn, { n: w.slice(5) }) : fill(Sg.inHundred, { n: w.split(" ")[0] }); };
