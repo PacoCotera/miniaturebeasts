@@ -26,10 +26,8 @@ export function openNursery(h, opts = {}) {
 }
 // Where the ring starts: the named capsule, else the named pod's row, else the last row; none leaves the nursery's own default.
 function entryRing(opts, row, count) {
-  if (opts.cap != null) return { z: "caps", i: opts.cap };
-  if (row >= 0) return { z: "shelf", i: row };
-  if (opts.last && count) return { z: "shelf", i: count - 1 };
-  return undefined;
+  const at = opts.cap != null ? ["caps", opts.cap] : row >= 0 ? ["shelf", row] : opts.last && count ? ["shelf", count - 1] : null;
+  return at ? { z: at[0], i: at[1] } : undefined;
 }
 // ✓ on the arrival: the pods that came home are on the shelf (the dock put them there); the Nursery shows the whole shelf, the ring on the
 // first row that brings a look new to the player, else on the first that came.

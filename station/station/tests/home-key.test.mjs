@@ -36,5 +36,5 @@ test("away from the room: the room opens", () => {
 test("the room's ✓ on a ready pod opens the Nursery with the ring on its capsule, never the Incubator", () => {
   const h = room(); h.ui.pods = {}; const bud = ready(); h.st.bud = bud; h.st.caps.fill(null); h.st.caps[1] = bud;
   doNeed(h, { key: "budReady", act: "incubator" });
-  assert.deepEqual(h.went, ["pods"]); assert.deepEqual(h.ui.pods.ring, { z: "caps", i: 1 }); assert.equal(h.ui.pods.view, "nursery");
+  assert.deepEqual(h.went, ["pods"]); assert.equal(h.ui.pods.ring.z, "caps"); assert.equal(h.ui.pods.ring.i, 1); assert.equal(h.ui.pods.view, "nursery");
 });
