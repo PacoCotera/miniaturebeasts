@@ -72,3 +72,16 @@ test("Pair them refuses a pair where one rests, naming who and the minutes left,
   const out = T0 + (S.restMinutesLeft(st, a, c, T0) + 1) * 60000;
   assert.ok(S.pairPod(st, sv, a, c, settings, out).ok);
 });
+
+// pairing-markings-truth-1: the cards name the looks the engine reads on this pair's young, not every layout a parent carries (live c550d4189: bands offered, saddle drawn)
+for (const [seed, want] of [[1657, ["plain", "saddle"]], [80, ["plain", "spotted"]]]) {
+  test(`the markings a pair can give are the looks its young show: seed ${seed}`, () => {
+    const st = S.freshSt("w38i", 3, Date.now()); S.normalize(st, Date.now());
+    S.seedAdults(st, "S01", seed, 3, settings);
+    const [tita, kenya] = st.mibis;
+    assert.deepEqual(M.markingsOf(st, tita, kenya), want);
+    assert.deepEqual(M.markingChoices(st, tita, kenya).map((c) => c.word), want);
+    const odds = M.readout(st, sv, spec, tita, kenya, settings).chances[0];
+    assert.ok(!/bands/.test(odds), odds);
+  });
+}
