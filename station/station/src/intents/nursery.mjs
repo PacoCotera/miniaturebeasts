@@ -15,12 +15,13 @@ const rowsOf = (h) => N.shelfRows(h.st, pods(h).order ?? "newest", N.shownKeys(p
 const visible = (h) => h.specs.pods.regions.page.nursery.shelf.visible;
 const MINUTES = (Sg, n) => (n >= 60 ? Sg.hour : n <= 1 ? Sg.minOne : fill(Sg.min, { n }));
 
-// The ways in: the blue key, Home's pod modules, the walk's arrival, Create's and the Incubator's old doors. `from` is the screen ← returns to (Home is the Vivarium room); `pod` opens that pod's row, `last` puts the ring on the last row.
+// The ways in: the blue key, Home's pod modules, the walk's arrival, Create's and the room's ✓ on a ready pod. `from` is the screen ← returns to (Home is the Vivarium room); `pod` puts the ring on that pod's row (and `open` opens its page), `cap` on that capsule, `last` on the last row.
 export function openNursery(h, opts = {}) {
   const p = pods(h), from = opts.from ?? (h.ui.screen !== "pods" ? h.ui.screen : p.from ?? "home");
   p.page = null; p.cmp = null; p.view = "nursery"; p.only = null; p.arrival = opts.arrival ?? null; p.from = from === "pods" ? "home" : from; p.podKey = null; p.act = "grow"; p.askGo = false; p.order = p.order ?? "newest";
   const rows = rowsOf(h), k = opts.pod ? rows.findIndex((r) => r.ids.includes(opts.pod)) : -1;
-  p.ring = k >= 0 ? { z: "shelf", i: k } : opts.last && rows.length ? { z: "shelf", i: rows.length - 1 } : undefined; p.first = 0;
+  const at = opts.cap != null ? ["caps", opts.cap] : k >= 0 ? ["shelf", k] : opts.last && rows.length ? ["shelf", rows.length - 1] : null;
+  p.ring = at ? { z: at[0], i: at[1] } : undefined; p.first = 0;
   h.goto("pods");
   if (opts.pod && k >= 0 && opts.open) openPod(h, rows[k]);
 }

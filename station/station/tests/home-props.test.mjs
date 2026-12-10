@@ -351,7 +351,7 @@ test("R4b freshOf: a mibi is fresh until the first settle of its group at least 
 });
 test("the growing pod names its kind and the minutes; the Companion's line is only for what the Companion does (notes 9 and 10)", () => {
   const face = (goal, docked = true) => goalWords(goal, docked, frameSpec).text, bud = (o) => ({ key: "firstMibi", step: { key: "bud", ready: false, minutes: 6, species: "S01", cross: false, parents: [], ...o } });
-  assert.equal(face(bud({})), "A Loika is growing · ready in 6 min"); assert.equal(face(bud({ minutes: 0 })), "A Loika is almost ready"); assert.equal(face(bud({ ready: true })), "A Loika is ready to come out");
+  assert.equal(face(bud({})), "A Loika is growing · ready in 6 min"); assert.equal(face(bud({ minutes: 0 })), "A Loika is almost ready"); assert.equal(face(bud({ ready: true })), "A Loika is ready to hatch");
   assert.equal(face(bud({ cross: true, parents: ["fig", "pip"] })), "Fig and Pip's child · ready in 6 min");
   assert.equal(companionWords(bud({}), frameSpec), null, "a Station step gives the Companion no line");
   assert.deepEqual(companionWords({ key: "firstPod", step: { key: "goOut" } }, frameSpec), { text: "Find a first pod", icons: "" });
