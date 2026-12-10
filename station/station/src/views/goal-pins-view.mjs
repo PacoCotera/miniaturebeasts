@@ -20,7 +20,8 @@ export function goalPins(kind, writer, box) {
     return null;
   }
   const best = bestPair(st, sid), card = squareOf(sid, trait.id, goal.look);
-  const at = { x: box[0] + place.card.dx, y: box[1] + place.card.dy, d: place.card.d };
+  const { dx, dy, ...diameter } = place.card;   // diameter: { d }, the card item's own key
+  const at = { x: box[0] + dx, y: box[1] + dy, ...diameter };
   const text = (line, dy, role) => writer.text(line, box[0] + place.textDx, box[1] + dy, role);
   text(words.head, place.headDy, Pn.label.role);
   text(goalLook(words, goal.look), place.nameDy, place.nameRole);
