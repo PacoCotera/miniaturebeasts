@@ -109,7 +109,7 @@ test("the chip row (§1, §8): a chip a room bought, Add a room below four rooms
 });
 
 test("the card (§2): the focused mibi's portrait at 144/304, its name, the looks on which it differs from its kin, its one state, the five plates in their fixed places (no Move: the build's sign-off); your only {Species}; No mibis yet with one plate", () => {
-  { const { w, sv } = scenes().empty, b = build(w, sv); assert.equal(b.props.regions.card.state, "empty"); assert.deepEqual(b.props.regions.card.plates.map((p) => p.id), ["plate.nursery"]); assert.equal(b.props.focus.cur, "plate.nursery", "the ring on it"); assert.equal(b.line.ok, "Go to the Nursery"); }
+  { const { w, sv } = scenes().empty, b = build(w, sv); assert.equal(b.props.regions.card.state, "empty"); assert.deepEqual(b.props.regions.card.plates.map((p) => p.id), ["plate.nursery"]); assert.equal(b.props.focus.cur, "plate.nursery", "the ring on it"); assert.equal(b.line.ok, "Go to the Nursery"); assert.equal(b.props.focus.resolve["card.of"], "plate.nursery", "down from a room chip reaches the plate"); }
   { const { w, sv } = scenes().one, b = build(w, sv), C = b.props.regions.card, m = w.st.mibis[0];
     assert.deepEqual([C.state, C.name, C.looks], ["mibi", m.name, ["your only Loika"]]);
     assert.deepEqual(C.plates.map((p) => p.verb), ["Look", "Take along", "Tuck away", "Pair", "Return"]); assert.deepEqual(C.plates.map((p) => p.held), [false, false, true, true, true], "one mibi: Tuck away and Return held (the last at home), Breed held");
