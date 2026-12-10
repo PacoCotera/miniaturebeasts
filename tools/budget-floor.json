@@ -1,5 +1,5 @@
 {
- "total": 2669645,
+ "total": 2674445,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -14,7 +14,7 @@
   "the game record, without its places": 52622,
   "a level x 3": 32499
  },
- "internal": 181229,
+ "internal": 186029,
  "raises": [
   {
    "before": 2496710,
@@ -518,6 +518,16 @@
    ],
    "why": "map step 7b: his marks travel through the dock link both ways (dock_out 40 bytes, dock_in plan 40 bytes: 8 marks of cell, tile x, tile y, shape); main passes without them",
    "commit": "6ba771948"
+  },
+  {
+   "before": 2669645,
+   "after": 2674445,
+   "rows": [
+    "the total: 2669645 -> 2674445",
+    "the internal rows: 181229 -> 186029"
+   ],
+   "why": "owner bug 223, the map's way follows ground he can walk; one place at a time, +4.8 KB (2.6 percent); the lead approved the raise on 12-10",
+   "commit": "9a1871fb0"
   }
  ]
 }
