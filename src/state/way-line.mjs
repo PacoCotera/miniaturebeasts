@@ -1,7 +1,7 @@
 // The tiles of a way on foot, for the map to draw over the way's places (state/map-way.mjs): a read-only query. A drawn way is a promise,
-// so the line is made of steps he can take: inside a place the walk's own test (state/edge.mjs walk_check), from one place to the next the
-// side's own landing (state/edge.mjs edge_landing), over the places of the way only, one place at a time. Where he has no such steps there is no way drawn:
-// the places and the line are none. Nothing is written but the caller's own records.
+// so the line is made of steps he can take: inside a place the walk's own test (state/edge.mjs walk_check), from one place to the next
+// the side's own landing (state/edge.mjs edge_landing), over the places of the way only, one place at a time. Where he has no such steps
+// there is no way drawn: the places and the line are none. Nothing is written but the caller's own records.
 import { DIR_COUNT, DIR_DX, DIR_DY, WHY_OPEN } from '../data/walk.mjs';
 import { MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
 import { grid_holds } from './grid.mjs';
@@ -21,7 +21,8 @@ const entered_from = new Uint16Array(STRIDE);
 const queue = new Uint16Array(STRIDE);
 // The tiles each place of the way reached, one bit a tile.
 const reached = new Uint8Array(LINE_PLACES * REACH_BYTES);
-const on_foot = { game: null, way: null, places: 0, seeds: 0 };   // the search's own: the game, the places of the way, how many, the queue's first tiles
+// The search's own: the game, the places of the way, how many, the queue's first tiles.
+const on_foot = { game: null, way: null, places: 0, seeds: 0 };
 
 // A record for the tiles of a way on foot: how many, and for each the place's number in the way and the tile's column and row in it.
 export function way_line_new() {
@@ -62,15 +63,41 @@ function step_inside(search, at, tile, dir) {
   return grid_holds(lv.grid, x, y) && walk_check(lv, tile_x(tile), tile_y(tile), dir) === WHY_OPEN ? y * MAPFILE_TILES_W + x : -1;
 }
 
-// The tile of the way's place `into` a step from `tile` of the place `at` toward `dir` lands on across the edge by the side's landing, or -1.
-function step_across(search, at, tile, dir, into) {
+// The tile of the place after `at` a step from `tile` of the place `at` toward `dir` lands on across the edge by the side's landing, or -1.
+function step_across(search, at, tile, dir) {
   const lv = place_lv(search, at);
   const x = tile_x(tile) + DIR_DX[dir];
   const y = tile_y(tile) + DIR_DY[dir];
-  if (grid_holds(lv.grid, x, y) || realm_neighbour(search.way[at], dir) !== search.way[into]) return -1;
-  const other = place_lv(search, into);
+  if (grid_holds(lv.grid, x, y) || realm_neighbour(search.way[at], dir) !== search.way[at + 1]) return -1;
+  const other = place_lv(search, at + 1);
   const landing = edge_landing(lv, other, dir, tile_x(tile), tile_y(tile));
   return landing < 0 || !walk_stands(other, landing & 255, landing >> 8) ? -1 : (landing >> 8) * MAPFILE_TILES_W + (landing & 255);
+}
+
+// Whether the search reached `tile` of the place `at`, a tile inside that place.
+function reached_inside(search, at, tile) {
+  const lv = place_lv(search, at);
+  return reached_bit(at, tile) === 1 && tile_x(tile) < lv.grid.width && tile_y(tile) < lv.grid.height;
+}
+
+// Puts the tile of the first place nearest its middle in the queue, if he can stand on any.
+function seed_first(search) {
+  const first = middle_nearest(search, 0, 0);
+  if (first >= 0) { entered_from[first] = first; queue[search.seeds++] = first; }
+}
+
+// Queues the tiles of the place after `at` that a step from `tile` of `at` lands on. With `want` a tile there, queues none and returns 1
+// where a step lands on it.
+function seed_from(search, at, tile, want) {
+  for (let dir = 0; dir < DIR_COUNT; dir++) {
+    const next = step_across(search, at, tile, dir);
+    if (next < 0) continue;
+    if (want === next) return 1;
+    if (want >= 0 || entered_from[next] !== NOT_REACHED) continue;
+    entered_from[next] = next;
+    queue[search.seeds++] = next;
+  }
+  return 0;
 }
 
 // Puts the first tiles of the place `at` in the queue: the tile nearest the middle of the first place, else the tiles the place before
@@ -78,22 +105,9 @@ function step_across(search, at, tile, dir, into) {
 function seed_place(search, at, want) {
   entered_from.fill(NOT_REACHED);
   search.seeds = 0;
-  if (at === 0) {
-    const first = middle_nearest(search, 0, 0);
-    if (first >= 0) { entered_from[first] = first; queue[search.seeds++] = first; }
-    return -1;
-  }
-  const lv = place_lv(search, at - 1);
-  for (let tile = 0; tile < STRIDE; tile++) {
-    if (reached_bit(at - 1, tile) === 0 || tile_x(tile) >= lv.grid.width || tile_y(tile) >= lv.grid.height) continue;
-    for (let dir = 0; dir < DIR_COUNT; dir++) {
-      const next = step_across(search, at - 1, tile, dir, at);
-      if (next < 0) continue;
-      if (want === next) return tile;
-      if (want >= 0 || entered_from[next] !== NOT_REACHED) continue;
-      entered_from[next] = next;
-      queue[search.seeds++] = next;
-    }
+  if (at === 0) seed_first(search);
+  for (let tile = 0; at > 0 && tile < STRIDE; tile++) {
+    if (reached_inside(search, at - 1, tile) && seed_from(search, at - 1, tile, want) === 1) return tile;
   }
   return -1;
 }
