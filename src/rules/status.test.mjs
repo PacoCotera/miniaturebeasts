@@ -9,11 +9,11 @@ import { idle_way } from './idle.mjs';
 import { press_action } from './press.mjs';
 import { walk_arrive } from './walk.mjs';
 import {
-  game_new, game_set_pos, game_set_facing, game_set_carry, game_set_walked, game_set_msg, game_light_spend, game_here,
+  game_new, game_set_pos, game_set_facing, game_set_carry, game_set_walked, game_set_msg, game_light_spend, game_here, game_place,
 } from '../state/game.mjs';
 import { night_met_add, night_fed_add, night_home_set, night_set_confirm, day_part } from '../state/night.mjs';
 import { hold_pod_put_her, podw_put_her } from '../state/hold.mjs';
-import { her_keep_put, her_keep_place } from '../state/her.mjs';
+import { her_keep_put, her_keep_place, her_follow_put } from '../state/her.mjs';
 import { lines_goal } from '../ui/lines.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { HINT_BED } from '../data/diet.mjs';
@@ -24,7 +24,7 @@ import { level_make } from '../store/level.mjs';
 import { day_level } from './day.mjs';
 import { ID_MAX, NO_LOIKA } from '../data/night.mjs';
 import { LEFT_FRUIT, LEFT_KINDS, HOW_SLAB, FEAT_SLAB, UNDER_MAT } from '../data/hold.mjs';
-import { DIR_UP, DIR_LEFT, DIR_RIGHT, FEAT_BUSH, WAY_N, WAY_S, WAY_SW } from '../data/walk.mjs';
+import { DIR_UP, DIR_LEFT, DIR_RIGHT, FEAT_BUSH, WAY_N, WAY_S, WAY_SW, WAY_E } from '../data/walk.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { FEAT_CUP, FEAT_STONE, FEAT_MARK } from '../data/pieces.mjs';
 import {
@@ -238,6 +238,36 @@ test('goal: fed, the line says where she sleeps tonight; once her pod lies in th
   status_fill(out, g, lv);
   assert.deepEqual([out.goal, out.goal_way], [GOAL_POD, WAY_S]);
   assert.equal(lines_goal(out), name + ' · Take her up · south');
+});
+
+test('goal: at night a fed Loika asleep in her pod comes before one still to feed, even one he last faced; two pods: the nearer', () => {
+  const lv = field(9, 9);
+  const g = at(lv, 4, 4, DIR_UP);
+  night_met_add(g.night, 8, 2);    // Heron: fed, her pod lies in the place
+  night_met_add(g.night, 9, 3);    // Yarrow: still to feed, the one he faced last
+  night_met_add(g.night, 10, 4);   // a third, fed, her pod farther off
+  night_fed_add(g.night, 8);
+  night_fed_add(g.night, 10);
+  her_follow_put(g.her, 9);
+  const out = status_new();
+  status_fill(out, g, lv);
+  assert.deepEqual([out.goal, out.goal_id], [GOAL_FEED, 9]);   // before nightfall no pod lies: the Loika he faced last
+  podw_put_her(game_here(g).pod, 4, 6, { ground: 0, how: 0, loika: 8, bx: 4, by: 6 });
+  podw_put_her(game_here(g).pod, 1, 1, { ground: 0, how: 0, loika: 10, bx: 1, by: 1 });
+  status_fill(out, g, lv);
+  assert.deepEqual([out.goal, out.goal_id, out.goal_way], [GOAL_POD, 8, WAY_S]);
+  assert.equal(lines_goal(out), loika_name(out.names, 8) + ' · Take her up · south');
+});
+
+test('goal: her pod in another place is pointed at by the compass to that place', () => {
+  const lv = field(9, 9);
+  const g = at(lv, 4, 4, DIR_UP);
+  night_met_add(g.night, 8, 2);
+  night_fed_add(g.night, 8);
+  podw_put_her(game_place(g, g.cell + 1).pod, 4, 6, { ground: 0, how: 0, loika: 8, bx: 4, by: 6 });
+  const out = status_new();
+  status_fill(out, g, lv);
+  assert.deepEqual([out.goal, out.goal_id, out.goal_way], [GOAL_POD, 8, WAY_E]);
 });
 
 test('goal: a Loika whose pod went home is passed over; with all met gone home the goal is Find again', () => {

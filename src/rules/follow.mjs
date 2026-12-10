@@ -4,11 +4,48 @@ import { her_follow_put } from '../state/her.mjs';
 import { game_here } from '../state/game.mjs';
 import { night_is_named } from '../state/night.mjs';
 import { front_new, front_find, FRONT_LOIKA } from './front.mjs';
+import { realm_cheb } from '../state/realm.mjs';
+import { PLACE_RECS } from '../data/expedition.mjs';
 
 const faced = front_new();
 
-// The Loika the goal follows: her id, or -1 when none is met (or all met have gone home).
+// Where the pod of Loika `id` lies on the ground: its place (cell) and its row there, in `out`; 1 when it does, else 0.
+export function follow_pod_of(game, id, out) {
+  for (let cell = 0; cell < PLACE_RECS; cell++) {
+    const pods = game.place[cell].pod;
+    for (let i = 0; i < pods.count; i++) {
+      if (pods.loika[i] !== id) continue;
+      out.cell = cell;
+      out.row = i;
+      return 1;
+    }
+  }
+  return 0;
+}
+
+const lying = { cell: 0, row: 0 };
+
+// The Loika fed today whose pod lies on the ground and is not yet taken up: from nightfall until he takes her up or first light she comes
+// before any Loika still to feed. With two such pods, the nearer: by the places between, then by the tiles within his own place.
+function follow_sleeper(game) {
+  const night = game.night;
+  let best = -1;
+  let best_gap = 0;
+  for (let i = 0; i < night.met_n; i++) {
+    const id = night.met_id[i];
+    if (night.home[id] !== 0 || !night.fed[id] || follow_pod_of(game, id, lying) === 0) continue;
+    const pods = game.place[lying.cell].pod;
+    const tiles = lying.cell === game.cell ? Math.abs(pods.x[lying.row] - game.x) + Math.abs(pods.y[lying.row] - game.y) : 0;
+    const gap = realm_cheb(lying.cell, game.cell) * 1000 + tiles;
+    if (best < 0 || gap < best_gap) { best = id; best_gap = gap; }
+  }
+  return best;
+}
+
+// The Loika the goal follows: her id, or -1 when none is met (or all met have gone home). A sleeper in her pod comes first.
 export function follow_best(game) {
+  const sleeper = follow_sleeper(game);
+  if (sleeper >= 0) return sleeper;
   const night = game.night;
   const id = game.her.follow;
   if (id >= 0 && night_is_named(night, id) === 1 && night.home[id] === 0) return id;

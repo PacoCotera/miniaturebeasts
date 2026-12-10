@@ -8,7 +8,7 @@ import { ACT_DOWN } from '../data/codes.mjs';
 import { ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_WAIT, MENU_WAIT_NONE, MENU_WAIT_PLAIN } from '../data/end.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { game_new, game_set_phase } from '../state/game.mjs';
-import { menu_open, menu_key, menu_row_words, menu_ok } from './menu.mjs';
+import { menu_open, menu_key, menu_row_words, menu_ok, row_parts } from './menu.mjs';
 import { game_set_cell } from '../state/game.mjs';
 
 // The rows the menu opens with, top to bottom, read through the pad: ✓ on a row answers its code, down moves to the next.
@@ -58,4 +58,13 @@ test('End expedition away from the start is greyed and says on its row where he 
   assert.equal(menu_row_words(ROW_END), 'End expedition \u00b7 only at the start or a lit outpost');
   menu_key(ACT_DOWN, false);   // the Map row is first, End second
   assert.equal(menu_ok(), 'End expedition');   // the check button's words never carry the reason
+});
+
+test('the greyed End expedition keeps its reason on its own line, so it never wraps into the row beneath', () => {
+  const game = game_new();
+  game_set_phase(game, PHASE_PLACE);
+  game_set_cell(game, game.start_cell + 1);
+  menu_open(game, 0, -1, MENU_WAIT_NONE);
+  assert.deepEqual(row_parts(ROW_END), ['End expedition', 'only at the start or a lit outpost']);
+  assert.deepEqual(row_parts(ROW_LOG), [menu_row_words(ROW_LOG)]);
 });
