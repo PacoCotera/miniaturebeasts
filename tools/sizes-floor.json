@@ -149,26 +149,26 @@
   }
  },
  "station": {
-  "long_lines": 10397,
-  "params_over_5": 191,
+  "long_lines": 10396,
+  "params_over_5": 190,
   "comment_stale_names": 6,
   "comment_wrap_stumps": 24,
   "history_not_yet": 2,
-  "history_step_tags": 85,
+  "history_step_tags": 84,
   "history_job_names": 0,
   "history_kept_for": 2,
   "history_later_step": 1,
   "one_letter_names": {
-   "station": 13664
+   "station": 13654
   },
   "one_letter_fields": {
-   "station": 1879
+   "station": 1877
   },
   "one_letter_exports": {
    "station": 9
   },
   "complexity": {
-   "count": 619,
+   "count": 614,
    "offenders": [
     "core/lint.mjs blank",
     "core/lint.mjs check",
@@ -571,14 +571,11 @@
     "station/src/host.mjs screenProps",
     "station/src/intents/bench.mjs intent",
     "station/src/intents/cargo.mjs intent",
-    "station/src/intents/frame.mjs call",
-    "station/src/intents/frame.mjs dock",
     "station/src/intents/frame.mjs idleTick",
     "station/src/intents/frame.mjs startFlight",
     "station/src/intents/frame.mjs teachTick",
     "station/src/intents/habitat.mjs intent",
     "station/src/intents/holds.mjs holdsIntent",
-    "station/src/intents/home.mjs doNeed",
     "station/src/intents/home.mjs intent",
     "station/src/intents/incubator.mjs intent",
     "station/src/intents/incubator.mjs startHatch",
@@ -630,7 +627,6 @@
     "station/src/nursery-board.mjs boardOf",
     "station/src/nursery-pictures.mjs keys",
     "station/src/nursery-pictures.mjs nurseryPicture",
-    "station/src/nursery-pictures.mjs pairingPicture",
     "station/src/nursery.mjs knownWords",
     "station/src/nursery.mjs shelfRows",
     "station/src/package-baker.mjs startPackage",
@@ -639,7 +635,6 @@
     "station/src/paint2d.mjs coverage",
     "station/src/paint2d.mjs dashed",
     "station/src/paint2d.mjs strokePolys",
-    "station/src/pairing-model.mjs markingsOf",
     "station/src/pairing-model.mjs readout",
     "station/src/pairing.mjs makeAim",
     "station/src/pictures.mjs registerPictures",
@@ -792,7 +787,7 @@
    ]
   },
   "long_functions": {
-   "count": 58,
+   "count": 57,
    "offenders": [
     "exploration/src/gen7/adapt7.mjs adaptCell",
     "exploration/src/gen7/decor.mjs createDecor",
@@ -842,7 +837,6 @@
     "station/src/views/habitat-props.mjs habitatBuild",
     "station/src/views/incubator-props.mjs incubatorBuild",
     "station/src/views/page-props.mjs scaleScreen",
-    "station/src/views/pairing-props.mjs pairView",
     "station/src/views/sitting-props.mjs sittingBuild",
     "station/src/views/vivarium-props.mjs vivariumBuild",
     "station/src/views/wall-props.mjs wallBuild",
