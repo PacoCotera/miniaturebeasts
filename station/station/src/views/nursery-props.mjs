@@ -6,6 +6,7 @@ import * as N from "../nursery.mjs";
 import { frameOf } from "../genome.mjs";
 import { faceOf } from "./page-props.mjs";
 import { fill } from "./words.mjs";
+import { tallyThings } from "../arrival.mjs";
 import { markingChoices } from "../pairing-model.mjs";
 import { landView } from "./land-props.mjs";
 
@@ -37,7 +38,7 @@ export function ringOf(st, ui, rows) {
 // the first row on screen, moved only as far as keeps the ring's row in view
 export const firstFor = (ring, first, visible, n) => (ring.z !== "shelf" ? clamp(first ?? 0, 0, Math.max(0, n - visible)) : clamp(first ?? 0, Math.max(0, ring.i - visible + 1), Math.min(ring.i, Math.max(0, n - visible))));
 // what ✓ does under the ring: "look" (a shelf row opens its pod), "hatch" (a ready capsule), "" (nothing)
-export function okOf(st, ring, caps) { return ring.z === "shelf" ? "look" : caps[ring.i]?.state === "ready" ? "hatch" : ""; }
+export function okOf(st, ring, caps, arrival = null) { return ring.z === "shelf" ? (arrival ? "shelve" : "look") : caps[ring.i]?.state === "ready" ? "hatch" : ""; }
 
 // The tag over a row that brings a look new to you names the first of them when the name fits left of the pods ("new: copper");
 // else it says "new to you" as before.
@@ -53,24 +54,44 @@ function rowGeometry(req, spec, Z, row, k, first, ring, fr) {
   return { x: Sh.x, y, w: Sh.w, h: Sh.h, radius: Sh.radius, ringBorder: Sh.ring.border, ring: ring.z === "shelf" && ring.i === k, wood: [Sh.wood.x, y + Sh.wood.y, Sh.wood.w], pods, faces, tag: row.isNew ? ((t) => [Sh.tag.right - t.width, y + Sh.tag.dy, t.width, Sh.tag.h])(newTag(spec.strings.nursery, Sh, row)) : null };
 }
 
+const NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const placesWord = (places) => {
+  const words = places.map((place) => "the " + placeOf(place));
+  return words.length > 1 ? words.slice(0, -1).join(", ") + " and " + words.at(-1) : words[0] ?? "the wild";
+};
+// The arrival's head, picture 8: "from the pond edge, with two pods"; the shelf's head line then says what else came, in one line.
+const arrivalHead = (Sg, arrival) => {
+  const pods = arrival.count === 1 ? Sg.homeOne : Sg.podN.replace("{n}", NUMBER_WORDS[arrival.count] ?? arrival.count);
+  return fill(Sg.homeFrom, { where: placesWord(arrival.places), pods });
+};
+const arrivalAlso = (Sg, arrival) => {
+  const things = tallyThings(arrival.tally);
+  return things.length ? fill(Sg.alsoHome, { things: things.join(", ") }) : "";
+};
+
+// The pill: what is on the shelf and what grows. It is as wide as its words and ends at the page's right edge: with all three counts the
+// long words would run into the title, so the pods are then counted in the short words.
+function shelfPill(st, sum, Z, Sg) {
+  const pillOf = (short) => {
+    const words = short ? { none: Sg.podsNoneShort, one: Sg.podsOneShort, many: Sg.podsShort } : { none: Sg.podsNone, one: Sg.podsOne, many: Sg.pods };
+    const shelf = st.tray.length, onShelf = [words.none, words.one][shelf] ?? fill(words.many, { count: shelf });
+    const text = [onShelf, sum.growing && fill(Sg.growing, { n: sum.growing }), sum.ready && fill(Sg.ready, { n: sum.ready })].filter(Boolean).join(" · ");
+    return { text, w: Math.round(text.length * Z.chars.M18) + 2 * Z.chars.padX };
+  };
+  const long = pillOf(false);
+  return long.w <= Z.pill.rect[2] ? long : pillOf(true);
+}
+
 // The nursery. view: the pods view being built; m: { st, settings, ui, now, frameSpec }; spec: pods.json; req: the request collector.
 export function nurseryView(view, m, spec, req) {
   const { st, settings, ui } = m, now = m.now || Date.now(), Z = spec.regions.page.nursery, Sg = spec.strings.nursery, texts = [], order = ui.order ?? "newest";
-  const rows = N.shelfRows(st, order, ui.only?.keys), caps = N.capsulesOf(st, settings, now), sum = N.summary(st, settings, now), ring = ringOf(st, ui, rows), first = firstFor(ring, ui.first, Z.shelf.visible, rows.length);
+  const rows = N.shelfRows(st, order, N.shownKeys(ui)), caps = N.capsulesOf(st, settings, now), sum = N.summary(st, settings, now), ring = ringOf(st, ui, rows), first = firstFor(ring, ui.first, Z.shelf.visible, rows.length);
   const text = (tx, x, base, role, align, w) => { if (tx) texts.push({ text: tx, x: Math.round(x), ...(w ? { w } : {}), base: Math.round(base), role, align }); };
   const from = ui.only ? Sg.holds.crumb : ui.from && m.frameSpec?.strings?.titles?.[ui.from === "home" ? "vivarium" : ui.from] ? m.frameSpec.strings.titles[ui.from === "home" ? "vivarium" : ui.from] : Sg.crumbHome;   // after "Show the pods" ← returns to the board
-  text(Sg.title, Z.title.x, Z.title.baseline, Z.title.role, "l");
-  text(fill(Sg.sub, { from }), Z.crumb.x, Z.crumb.baseline, Z.crumb.role, "l");   // where she is and how she came: ← goes back the way she came
-  // the pill: what is on the shelf and what grows
-  // the pill is as wide as its words and ends at the page's right edge: with all three counts the long words would run into the title, so the pods are then counted in the short words
-  const pillOf = (short) => {
-    const shelf = st.tray.length, none = short ? Sg.podsNoneShort : Sg.podsNone, one = short ? Sg.podsOneShort : Sg.podsOne;
-    const parts = [shelf === 0 ? none : shelf === 1 ? one : short ? fill(Sg.podsShort, { count: shelf }) : fill(Sg.pods, { count: shelf })];
-    if (sum.growing) parts.push(fill(Sg.growing, { n: sum.growing }));
-    if (sum.ready) parts.push(fill(Sg.ready, { n: sum.ready }));
-    const text = parts.join(" · "); return { text, w: Math.round(text.length * Z.chars.M18) + 2 * Z.chars.padX };
-  };
-  const long = pillOf(false), { text: pillText, w: pw } = long.w <= Z.pill.rect[2] ? long : pillOf(true);
+  const arrival = ui.arrival;
+  text(arrival ? Sg.homeAgain : Sg.title, Z.title.x, Z.title.baseline, Z.title.role, "l");
+  text(arrival ? arrivalHead(Sg, arrival) : fill(Sg.sub, { from }), Z.crumb.x, Z.crumb.baseline, Z.crumb.role, "l");   // where she is and how she came: ← goes back the way she came
+  const { text: pillText, w: pw } = shelfPill(st, sum, Z, Sg);
   const pill = [Z.pill.rect[0] + Z.pill.rect[2] - pw, Z.pill.rect[1], pw, Z.pill.rect[3], Z.pill.radius];
   text(pillText, pill[0], Z.pill.baseline, Z.pill.role, "c", pw);
   // the capsules and their three states: ready to hatch, growing with its time left, a young waiting
@@ -85,6 +106,7 @@ export function nurseryView(view, m, spec, req) {
   // the shelf: a head line (or the one line that says three young wait), then the rows in view
   const Sh = Z.shelf;
   if (sum.allYoung) text(Sg.allYoung, Sh.line.x, Sh.line.baseline, Sh.line.role, "l");
+  else if (arrival) text(arrivalAlso(Sg, arrival) || Sg.onShelf, Sh.head.x, Sh.head.baseline, Sh.head.role, "l");
   else { text(Sg.onShelf, Sh.head.x, Sh.head.baseline, Sh.head.role, "l"); text(ui.only ? fill(Sg.holds.only, { trait: ui.only.name.toLowerCase() }) : Sg.keep, Sh.head.noteX, Sh.head.baseline, Sh.head.noteRole, "l"); }
   if (!rows.length) text(Sg.empty, Sh.empty.x, Sh.empty.baseline, Sh.empty.role, "l");
   const shown = rows.slice(first, first + Sh.visible), rowPics = shown.map((row, j) => {
@@ -103,13 +125,13 @@ export function nurseryView(view, m, spec, req) {
   const word = order === "parents" ? Sg.orderParents : Sg.orderNewest, wx = Sh.head.right - Math.round(word.length * Z.chars.R15);
   const pad = ordered ? [wx - O.gap - O.chip, Sh.head.baseline + O.dy, O.chip, O.chip] : null;
   if (ordered) text(word, Sh.head.right, Sh.head.baseline, Sh.head.orderRole, "r");
-  const ok = okOf(st, ring, caps), F = Z.foot;   // the foot: the blue key and what it opens (whenever the shelf has a row), and ✓'s word
+  const ok = okOf(st, ring, caps, arrival), F = Z.foot;   // the foot: the blue key and what it opens (whenever the shelf has a row), and ✓'s word
   if (rows.length) text(Sg.holds.title, F.blue.x, F.blue.baseline, F.blue.role, "l");
-  if (ok) text(ok === "hatch" ? Sg.hatch : Sg.lookCloser, F.ok.right, F.ok.baseline, F.ok.role, "r");
+  if (ok) text(ok === "hatch" ? Sg.hatch : ok === "shelve" ? Sg.toShelf : Sg.lookCloser, F.ok.right, F.ok.baseline, F.ok.role, "r");
   const pic = { size: [spec.regions.page.rect[2], spec.regions.page.rect[3]], shelfTop: Sh.top - 14, head: { pill }, caps: capPics, rows: rowPics, keys: { blue: rows.length ? F.keys.blue : null, pad, ok: ok ? F.keys.ok : null }, ringBorder: C.ring.border };
   const stage = req({ kind: "nursery", id: `nursery:${hash(JSON.stringify(pic))}`, ...pic });
   view.page = { name: "", origin: "", tag: "", stage, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
-  view.line = { ok: ok === "hatch" ? Sg.hatch : ok ? Sg.lookCloser : null, back: from, subject: "", need: "" };
+  view.line = { ok: ok === "hatch" ? Sg.hatch : ok === "shelve" ? Sg.toShelf : ok ? Sg.lookCloser : null, back: from, subject: "", need: "" };
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = first;
   view.nursery = { rows, caps, ring, first, ok };
   return view;

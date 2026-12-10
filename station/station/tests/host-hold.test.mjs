@@ -79,8 +79,8 @@ test("the Dock during a hold: kept and acting when the hold ends, before a kept 
   const mk = () => { const r = rig(); G.sv.mibis = []; G.st.dock = { docked: false, at: 0 }; G.sv.bay = [{ id: "c1", n: 1, turn: 2, at: 0, e: 3, d: 3, s: 4, pods: [], met: [], explored: 0, of: 0, lines: [] }]; UI.screen = "pods"; UI.idle = false; return r; };
   { const { h, at } = mk(); at(0); h.play({ kind: "seal", target: "p", ms: 1000, hold: 1000 }); h.pendingDock = !h.pendingDock; assert.equal(G.st.dock.docked, false); at(999); assert.equal(G.st.dock.docked, false); at(1000); assert.equal(G.st.dock.docked, true, "the Dock acts at the hold's end"); }
   { const { h, at } = mk(); at(0); h.play({ kind: "seal", target: "p", ms: 1000, hold: 1000 }); h.pendingDock = !h.pendingDock; h.pendingDock = !h.pendingDock; at(1000); assert.equal(G.st.dock.docked, false, "two presses cancel"); }
-  { const { h, at } = mk(); at(0); h.play({ kind: "seal", target: "p", ms: 1000, hold: 1000 }); h.pendingDock = true; onFaceMessage(h, { t: "intent", seq: 1, screen: "pods", target: "room", verb: "room:library" }); at(1000); assert.equal(G.st.dock.docked, true); assert.equal(UI.screen, "library", "the Dock acts at the hold's end (the Bay shows), then the kept room key opens its section"); }
-  { const r = rig({ onDock: (h) => { const was = UI.idle; UI.idle = false; INTENTS.frame.dock(h, was); } }); G.sv.mibis = []; G.st.dock = { docked: false, at: 0 }; G.sv.bay = [{ id: "c1", n: 1, turn: 2, at: 0, e: 3, d: 3, s: 4, pods: [], met: [], explored: 0, of: 0, lines: [] }]; const { h, at } = r; UI.screen = "pods"; UI.home.f = "room"; at(0); UI.idle = true; h.play({ kind: "rest", target: "home", ms: 200, hold: 380 }); h.pendingDock = true; at(380); assert.equal(G.st.dock.docked, true, "the Dock kept through Home's rest acts at its end"); assert.equal(UI.screen, "cargo", "the arrival over Home"); assert.equal(UI.cargo.arrival.from, "vivarium"); }
+  { const { h, at } = mk(); at(0); h.play({ kind: "seal", target: "p", ms: 1000, hold: 1000 }); h.pendingDock = true; onFaceMessage(h, { t: "intent", seq: 1, screen: "pods", target: "room", verb: "room:library" }); at(1000); assert.equal(G.st.dock.docked, true); assert.equal(UI.screen, "library", "the Dock acts at the hold's end (a crate with no pod shows nothing), then the kept room key opens its section"); }
+  { const r = rig({ onDock: (h) => { const was = UI.idle; UI.idle = false; INTENTS.frame.dock(h, was); } }); G.sv.mibis = []; G.st.dock = { docked: false, at: 0 }; G.sv.bay = [{ id: "c1", n: 1, turn: 2, at: 0, e: 3, d: 3, s: 4, pods: [], met: [], explored: 0, of: 0, lines: [] }]; const { h, at } = r; UI.screen = "pods"; UI.home.f = "room"; at(0); UI.idle = true; h.play({ kind: "rest", target: "home", ms: 200, hold: 380 }); h.pendingDock = true; at(380); assert.equal(G.st.dock.docked, true, "the Dock kept through Home's rest acts at its end"); assert.equal(UI.screen, "vivarium", "a crate with no pod opens no screen: Home"); assert.equal(S.bayCrates(G.st).length, 0, "its crate is opened at the dock"); }
 });
 test("the idle timer counts 60 s from the last press, not during a hold, an arrival or Cargo's end, and 60 s from the end of each", () => {
   const { h, at } = rig(); const tick = (ms) => { at(ms); idleTick(h, ms, 60000); };
@@ -91,13 +91,12 @@ test("the idle timer counts 60 s from the last press, not during a hold, an arri
   at(300000); UI.lastInput = 300000; h.play({ kind: "arrival", target: "cargo", ms: 750 }); tick(300749); tick(360700); assert.equal(UI.entering || UI.idle, false, "the arrival's end restarts the count: 60 s from 300750"); tick(360751); assert.equal(UI.entering || UI.idle, true);
 });
 
-test("the Dock key from Idle with crates aboard crosses them and shows the Bay over Home: no show to hold, ← from it is Home", () => {
+test("the Dock key from Idle with crates aboard crosses and opens them: no Bay, no show to hold, the screen is Home", () => {
   const { h, sent, at } = rig(); at(0); G.sv.mibis = []; UI.screen = "pods"; UI.idle = true; G.st.dock = { docked: false, at: 0 };
   G.sv.bay = [{ id: "c1", n: 1, turn: 2, at: 0, e: 3, d: 3, s: 4, pods: [], met: [], explored: 0, of: 0, lines: [] }];
   assert.ok(S.aboardCrates(G.st, G.sv).length > 0, "the rig has a crate aboard: the dock crosses it into the Bay");
-  INTENTS.frame.dock(h, true); assert.equal(UI.screen, "cargo"); assert.equal(UI.cargo.arrival.from, "vivarium"); assert.equal(S.bayCrates(G.st).length, 1, "the crate crossed");
+  INTENTS.frame.dock(h, true); assert.equal(UI.screen, "vivarium", "a crate with no pod opens no screen"); assert.equal(S.bayCrates(G.st).length, 0, "the crate crossed and was opened");
   assert.deepEqual(sent.filter((m) => m.kind === "arrival"), [], "no show"); assert.equal(h.holding(), false, "nothing holds a key");
-  onFaceMessage(h, { t: "intent", seq: 1, screen: "cargo", target: "room", verb: "back" }); assert.deepEqual([UI.screen, UI.cargo.state], ["vivarium", "bay"], "← from the Bay is Home");
 });
 
 // ---- the meet and the namer on the host (habitat.json events.meet, namer.json): the meet persists until the first press, the first ✓ in it opens the namer with the ring on Done, the namer is the only graph while it is open,
