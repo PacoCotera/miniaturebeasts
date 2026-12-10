@@ -208,9 +208,17 @@ export function menu_ok() {
   return row_ok(st.row[st.sel]);
 }
 
+// The lines of a row before wrapping: the greyed End expedition keeps its name on one line and the reason on the next, so the reason never
+// wraps into the row beneath; every other row is one run of words.
+export function row_parts(row) {
+  return row === ROW_END && st.far_end === 1 ? [WORD_END, WORD_END_WHERE] : [menu_row_words(row)];
+}
+
 // Row i's words from x, wrapped to the room: one line on the row's middle, more centred on it 16 px apart (as the reference does).
 function row_put(i, x, room) {
-  const lines = type_wrap(type_clean(menu_row_words(st.row[i])), room, LINES_MAX);
+  const parts = row_parts(st.row[i]);
+  const lines = type_wrap(type_clean(parts[0]), room, LINES_MAX);
+  if (parts.length > 1) lines.push(type_clean(parts[1]));
   const top = MENU_Y + 10 + i * MENU_ROW_H + (MENU_ROW_H >> 1) - 8 - (lines.length > 1 ? 8 : 0);
   for (let k = 0; k < lines.length; k++) {
     const obj = label[i * LINES_MAX + k];
@@ -243,8 +251,13 @@ export function menu_show(left, hart) {
     return;
   }
   let widest = 0;
-  for (let i = 0; i < st.rows; i++) widest = Math.max(widest, type_w(menu_row_words(st.row[i]), 0));
-  const width = Math.min(MENU_W_MAX, TEXT_X + TEXT_PAD + widest);
+  let reason = 0;   // the greyed End row's reason stands on one line, so the box grows to hold it
+  for (let i = 0; i < st.rows; i++) {
+    const parts = row_parts(st.row[i]);
+    widest = Math.max(widest, type_w(parts[0], 0));
+    if (parts.length > 1) reason = type_w(parts[1], 0);
+  }
+  const width = Math.max(Math.min(MENU_W_MAX, TEXT_X + TEXT_PAD + widest), TEXT_X + TEXT_PAD + reason);
   const x = left ? MENU_X_GAP : SCREEN_W - width - MENU_X_GAP;
   const icons = [];
   for (let i = 0; i < st.rows; i++) icons.push(row_icon(hart, st.row[i]));

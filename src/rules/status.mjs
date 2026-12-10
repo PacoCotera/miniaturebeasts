@@ -25,7 +25,8 @@ import { bed_kept, bed_side } from './bed.mjs';
 import { check_label_slot } from './check-her.mjs';
 import { idle_way } from './idle.mjs';
 import { idle_way_of } from './idle-way.mjs';
-import { follow_best } from './follow.mjs';
+import { follow_best, follow_pod_of } from './follow.mjs';
+import { map_way_next } from '../state/map-way.mjs';
 import { feed_sees } from './feed.mjs';
 import { MAP_W, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { marks_check_a } from './marks.mjs';
@@ -106,26 +107,33 @@ export function goal_fill(out, game) {
   const id = follow_best(game);
   if (id < 0) return;
   out.goal_id = id;
-  if (last_seen_fill(out, game, id) === 1) return;   // she is out of sight, and he has seen her: the band says where
+  // a Loika asleep in her pod is not out of sight: the line points at the pod, not at where she was last seen
+  if (follow_pod_of(game, id, pod_at) === 0 && last_seen_fill(out, game, id) === 1) return;
   if (game.night.fed[id]) goal_fed_fill(out, game, id);
   else out.goal = GOAL_FEED;
 }
 
 // She was fed today: until night the line says where she sleeps (the side of her bed from where he stands, none from another place);
-// once her pod lies in this place it points at the pod.
+// once her pod lies on the ground it points at the pod: by its tile in his own place, else by the first step the map's way-finder knows
+// toward its place, else by the compass to that place.
 function goal_fed_fill(out, game, id) {
   out.goal = GOAL_FED;
   out.goal_way = LAST_NO_WAY;
-  const pods = game_here(game).pod;
-  for (let i = 0; i < pods.count; i++) {
-    if (pods.loika[i] !== id) continue;
+  if (follow_pod_of(game, id, pod_at) === 1) {
     out.goal = GOAL_POD;
-    out.goal_way = finds_way_of(pods.x[i] - game.x, pods.y[i] - game.y);
+    if (pod_at.cell === game.cell) {
+      const pods = game_here(game).pod;
+      out.goal_way = finds_way_of(pods.x[pod_at.row] - game.x, pods.y[pod_at.row] - game.y);
+    } else {
+      const next = map_way_next(game, game.cell, pod_at.cell);
+      out.goal_way = way_to_cell(game, next >= 0 ? next : pod_at.cell);
+    }
     return;
   }
   const bed = bed_kept(game, id);
   if (bed >= 0 && game.her.keep_cell[id] === game.cell) out.goal_way = bed_side(bed, game.x, game.y);
 }
+const pod_at = { cell: 0, row: 0 };
 const faced = front_new();
 
 export function status_new() {
