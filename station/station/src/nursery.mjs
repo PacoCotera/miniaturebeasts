@@ -7,6 +7,9 @@ import { frameOf, traitState } from "./genome.mjs";
 import { shapeOf, scalePlace, scaleAt, scaleEnds } from "./trait-shapes.mjs";
 import { END, lookIsNew, endIsTaken } from "./new-to-you.mjs";
 
+// The row keys the shelf is limited to: "Show the pods" on the board, or the pods that just came home (ui.pods.arrival); null shows every row.
+export const shownKeys = (ui) => ui.only?.keys ?? ui.arrival?.keys ?? null;
+
 export const ORDERS = ["newest", "parents"];   // the pad changes the order; the rows that bring something new always come first
 
 export { END };

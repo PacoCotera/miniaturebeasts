@@ -1,6 +1,6 @@
 // Home's intents (home.json: the keys, the line): the rule calls behind ✓ on the room (the first need in the line), on a bezel and on a station, and the rest. The pad is the face's (focus.graph); ← does nothing on Home.
 import * as S from "../state.mjs";
-import { openBay } from "./cargo.mjs";
+import { startShow } from "./arrival.mjs";
 import { homeNeeds, librarySpecies } from "../views/home-props.mjs";
 import { intent as incubatorIntent } from "./incubator.mjs";
 import { openAt } from "./library.mjs";
@@ -16,7 +16,7 @@ const toLibrary = (h) => openAt(h, librarySpecies(h.st, h.settings));   // Level
 // The room's ✓: what needs the player (the notice's own action).
 export function doNeed(h, nd) {
   if (!nd) return;
-  if (nd.act === "cargo") { h.goto("cargo"); if (nd.key === "crates") openBay(h); }   // the crates need: ✓ Open the bay goes through Cargo on the same key (decision panel spec, cut 1)
+  if (nd.act === "cargo") { if (nd.key === "crates") startShow(h, null, h.ui.screen); else h.goto("cargo"); }   // crates still waiting in an old save: ✓ opens them as the dock does (the arrival); a ready portrait crate waits at the Bay
   else if (nd.act === "incubator") { S.pickCapsule(h.st, h.settings, h.now()); h.goto("incubator"); if (nd.key === "budReady") incubatorIntent(h, "room", "confirm"); }   // the bud-ready need: ✓ Open the bud, the hatch on the same key (cut 2); a growing bud only looks
   else if (nd.act === "meet") { toVivarium(h, h.ui.meet); }
   else if (nd.act === "cross") { h.ui.hab.id = nd.id; h.ui.hab.f = "cross"; h.goto("habitat"); }   // the pair need: ✓ opens the first up close with the ring on Cross (its ✓ opens the Cross screen)
@@ -36,13 +36,11 @@ export function intent(h, target, verb) {
   else if (target === "bay") h.goto("cargo");
   else if (target === "settings") { if (h.settings.realmSleep) h.goto("settings"); }   // the Settings knob: behind the developer setting realmSleep until the screen is signed
 }
-// The Home key (station step 4, Home as doors is gone): from anywhere it opens the room with the ring on one who lives in it. In the room it opens the Cargo bay when crates wait, else with the Companion docked its Probe bench, else the Station rests.
+// The Home key (station step 4, Home as doors is gone): from anywhere it opens the room with the ring on one who lives in it. In the room it opens, with the Companion docked, its Probe bench, else the Station rests.
 // A pod growing or ready never takes the key: a ready pod is hatched by the player's ✓ on its capsule in the Nursery, and nothing opens a pod early.
 export function homeKey(h) {
   const ui = h.ui;
   if (!(ui.screen === "vivarium" && ui.viv.view === "room" && !ui.idle)) { h.goto("home"); return true; }
-  const k = S.idleKey(h.st, h.sv, h.settings);
-  if (k?.key === "crates") { doNeed(h, { act: "cargo", key: "crates" }); return true; }
   if (S.docked(h.st)) { ui.bench.f = null; h.goto("bench"); return true; }
   rest(h); return true;
 }

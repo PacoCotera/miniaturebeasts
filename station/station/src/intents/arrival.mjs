@@ -1,8 +1,10 @@
-// The Companion's dock at the Station (cargo.json; the Bay design, section 2.2: the crates cross (the rule, state.mjs dockKey) and the Bay shows them, the first on the table and up to two on the ledge, over the screen the player is on.
-//   h.ui.cargo.arrival: { crates, shown, newCrates, plates, broke, back, leaving, habits } (arrival.mjs arrivalOf); h.ui.cargo.state stays "bay".
-// An empty trip says "Nothing came back" and stays where it is. Docked mid-decision (a decision panel, the namer, Create open) the Bay waits for the player's next screen change: the plate says so for 2000 ms.
+// The Companion's dock at the Station (station step 6, picture 8): the crates cross (the rule, state.mjs dockKey) and, with pods in them, the Nursery opens on the arrival over the screen the player is on.
+// An empty trip says "Nothing came back" and stays where it is. Docked mid-decision (a decision panel, the namer, Create open) the arrival waits for the player's next screen change: the plate says so for 2000 ms.
 import * as S from "../state.mjs";
-import { arrivalOf } from "../arrival.mjs";
+import * as N from "../nursery.mjs";
+import { arrivalOf, tallyThings } from "../arrival.mjs";
+import { openNursery } from "./nursery.mjs";
+import { fill } from "../views/words.mjs";
 
 // The screens whose open work the arrival never interrupts (frame.json navigation.dock): Home and Cargo are in `stays` for navigation only.
 export function interrupted(h) {
@@ -12,13 +14,21 @@ export function interrupted(h) {
   return d.stays.some((s) => s !== "home" && s !== "cargo" && s === ui.screen && open[s]);
 }
 
-// Shows the Bay over the screen the player is on (or, from Idle, over Home): the crates and the Probe are the rules' (the dock already ran), this only goes to them.
+// The crates the dock crossed are opened at the dock, as the Bay did one by one: their pods go to the Nursery's shelf, their supplies and samples to the counters (S.openCrates). With pods, the Nursery opens on the
+// arrival, picture 8 (ui.pods.arrival: the rows that came home, where from, what else the crates brought); with none, one line says what else came and the Station stays where it is.
+// The crates are no longer a screen: only a ready portrait crate still waits at the Bay (cargo.mjs).
 export function startShow(h, r, over) {
-  const c = h.ui.cargo, a = { ...arrivalOf(h.st, h.sv, r), from: over };
-  c.arrival = a; c.state = "bay"; c.open = false; c.pressed = false; c.sum = null; c.portrait = null;
+  const a = arrivalOf(h.st, h.sv, r);
   if (!a.crates) { h.say(h.specs.cargo.strings.empty, 2500); habitPlates(h, a); return true; }   // an empty trip, or the Probe broke: the Companion's line says it, nothing is shown
-  if (h.ui.screen !== "cargo") h.goto("cargo");   // the dither, 180 ms; on Cargo itself no transition
+  const opened = S.openCrates(h.st, h.sv, h.settings, h.now(), S.bayCrates(h.st)), plays = opened.plays;
+  const pods = plays.flatMap((q) => q.ids).map((id) => S.podById(h.st, id)).filter(Boolean);
+  const tally = { e: 0, d: 0, s: 0, samples: plays.reduce((n, q) => n + (q.c.samples || []).length, 0) };
+  for (const q of plays) { tally.e += q.gained.e; tally.d += q.gained.d; tally.s += q.gained.s; }
+  h.save();
   habitPlates(h, a);
+  if (!pods.length) { const things = tallyThings(tally); if (things.length) h.say(fill(h.specs.pods.strings.nursery.alsoHome, { things: things.join(", ") })); return true; }
+  const keys = [...new Set(pods.map(N.originKey))], places = [...new Set(pods.map((q) => q.g).filter(Boolean))];
+  openNursery(h, { from: over === "pods" ? "home" : over, arrival: { keys, n: pods.length, places, tally } });
   return true;
 }
 

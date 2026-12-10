@@ -1,4 +1,4 @@
-// The Home key pressed in the room (intents/home.mjs homeKey): crates open the Bay; else a docked Companion opens its bench, whatever the pods do; else the Station rests. A growing or ready pod never takes the key.
+// The Home key pressed in the room (intents/home.mjs homeKey): a docked Companion opens its bench, whatever the pods do; else the Station rests. A growing or ready pod never takes the key.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as S from "../src/state.mjs";
@@ -26,8 +26,8 @@ test("not docked: a growing or ready pod does not open the old Incubator; the St
     const h = room({ docked: false, bud }); homeKey(h); assert.deepEqual(h.went, [], "no screen opens"); assert.equal(h.ui.idle, true, "the Station rests");
   }
 });
-test("crates waiting: the Bay, as before", () => {
-  const h = room({ docked: true, crates: 1 }); homeKey(h); assert.equal(h.went[0], "cargo");
+test("crates in the bay never take the key (the dock opens them as the arrival): the bench opens", () => {
+  const h = room({ docked: true, crates: 1 }); homeKey(h); assert.deepEqual(h.went, ["bench"]);
 });
 test("away from the room: the room opens", () => {
   const h = room(); h.ui.screen = "pods"; homeKey(h); assert.deepEqual(h.went, ["home"]);
