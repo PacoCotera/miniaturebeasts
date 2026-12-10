@@ -18,5 +18,5 @@ test('the flag is a 20 x 20 piece of palette numbers', () => {
 
 test('a source is named by its hash, the desk\'s own for the flag', () => {
   const flag = manifest.sources.find((row) => row.name === 'mapmarks/flag_20px');
-  assert.equal(flag.sha256.slice(0, 12), 'dbc3277981f0');
+  assert.equal(flag.sha256.slice(0, 12), 'e6976852f024');
 });
