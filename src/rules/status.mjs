@@ -13,14 +13,15 @@ import { known_sighting_today, known_sighting_kind } from '../state/map-known.mj
 import {
   CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_OFFER, CHECK_KEEP,
   CHECK_KEEP_TO, CHECK_OFFER_HOLD, CHECK_BRING_FRUIT, CHECK_HER_NAME, CHECK_READ_MARK, CHECK_READ_PRINTS, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW,
-  GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME, GOAL_TARGET, GOAL_LAST, LAST_NO_WAY,
+  GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, GOAL_TARGET, GOAL_LAST, LAST_NO_WAY,
 } from '../data/codes.mjs';
-import { MSG_NONE, MSG_TEACH_FRUIT, MSG_TEACH_GO, MSG_TEACH_END, MSG_TEACH_STONE, MSG_TEACH_STRIKE } from '../data/codes.mjs';
+import { MSG_NONE, MSG_TAKE_ASK, MSG_TEACH_FRUIT, MSG_TEACH_GO, MSG_TEACH_END, MSG_TEACH_STONE, MSG_TEACH_STRIKE } from '../data/codes.mjs';
 import { TILE_KEY } from '../data/creatures.mjs';
 import { prints_tile, prints_marks } from './prints.mjs';
 import { PRINT_MAX } from '../data/prints.mjs';
 import { takemarks_new, takemarks_fill } from './takemarks.mjs';
-import { finds_action, finds_front } from './finds.mjs';
+import { finds_action, finds_front, finds_way_of } from './finds.mjs';
+import { bed_kept, bed_side } from './bed.mjs';
 import { check_label_slot } from './check-her.mjs';
 import { idle_way } from './idle.mjs';
 import { idle_way_of } from './idle-way.mjs';
@@ -106,7 +107,24 @@ export function goal_fill(out, game) {
   if (id < 0) return;
   out.goal_id = id;
   if (last_seen_fill(out, game, id) === 1) return;   // she is out of sight, and he has seen her: the band says where
-  out.goal = game.night.fed[id] ? GOAL_FED : GOAL_FEED;
+  if (game.night.fed[id]) goal_fed_fill(out, game, id);
+  else out.goal = GOAL_FEED;
+}
+
+// She was fed today: until night the line says where she sleeps (the side of her bed from where he stands, none from another place);
+// once her pod lies in this place it points at the pod.
+function goal_fed_fill(out, game, id) {
+  out.goal = GOAL_FED;
+  out.goal_way = LAST_NO_WAY;
+  const pods = game_here(game).pod;
+  for (let i = 0; i < pods.count; i++) {
+    if (pods.loika[i] !== id) continue;
+    out.goal = GOAL_POD;
+    out.goal_way = finds_way_of(pods.x[i] - game.x, pods.y[i] - game.y);
+    return;
+  }
+  const bed = bed_kept(game, id);
+  if (bed >= 0 && game.her.keep_cell[id] === game.cell) out.goal_way = bed_side(bed, game.x, game.y);
 }
 const faced = front_new();
 
@@ -228,10 +246,11 @@ export function status_fill(out, game, lv, world = null) {
   out.walked = game_here(game).walked;
   out.carry = game.carry;
   out.names = game.night.name_no;
-  // the take-her-up confirm has the message box's place (the reference's chooser covers it)
-  out.msg_kind = game.night.confirm >= 0 ? 0 : game.msg_kind;
-  out.msg_a = game.msg_a;
-  out.msg_b = game.msg_b;
+  // the take-her-up confirm has the message box's place (the reference's chooser covers it) and asks in it
+  const asking = game.night.confirm >= 0;
+  out.msg_kind = asking ? MSG_TAKE_ASK : game.msg_kind;
+  out.msg_a = asking ? game_here(game).pod.loika[game.night.confirm] : game.msg_a;
+  out.msg_b = asking ? 0 : game.msg_b;
   status_clock(out, game);
   goal_fill(out, game);
   const her = her_screen(game, lv);

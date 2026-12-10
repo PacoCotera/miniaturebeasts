@@ -20,6 +20,9 @@ import {
   game_new, game_set_pos, game_set_facing, game_set_carry, game_light_spend, game_seen_lift, game_here, game_place, game_set_target,
 } from '../state/game.mjs';
 import { podw_put_her } from '../state/hold.mjs';
+import { status_new, status_fill } from './status.mjs';
+import { MSG_TAKE_ASK } from '../data/codes.mjs';
+import { night_take_ask } from '../ui/night-lines.mjs';
 import { night_fed_add, night_met_add, night_sleep_set } from '../state/night.mjs';
 import { DAY_PLAYED } from '../data/habit.mjs';
 import { names_order } from './loika-names.mjs';
@@ -142,6 +145,10 @@ test('taking her up: the first press opens the confirm and spends nothing, the s
   assert.equal(finds_action(g, lv), CHECK_TAKE_HER);
   assert.equal(night_her_confirm(g, 0), 0);
   assert.equal(g.night.confirm, 0);
+  const out = status_new();
+  status_fill(out, g, lv);
+  assert.equal(out.msg_kind, MSG_TAKE_ASK);            // the first press shows its confirm: who she is, and what ← does
+  assert.equal(night_take_ask(out), 'Take ' + loika_name(out.names, 8) + ' up? · ← Leave her asleep');
   press_action(g, lv, ACT_LEFT);                       // while the confirm waits an arrow does nothing
   assert.equal(g.x, 5);
   night_her_cancel(g);

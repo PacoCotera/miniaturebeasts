@@ -48,11 +48,16 @@ export function slabs_left_at(game, lv, x, y) {
   return -1;
 }
 
-// Does a wild Loika stand on tile (x, y)? She stops the explorer's step as she stops another's, unless she is hiding.
-export function stand_loika_out(game, x, y) {
+// The kind of the creature that stands on tile (x, y) and is not hiding, or -1. It stops the explorer's step as it stops another's.
+export function stand_out_kind(game, x, y) {
   const pl = game_here(game);
-  for (let i = 0; i < pl.cr_n; i++) if (!pl.cr_hide[i] && pl.cr_x[i] === x && pl.cr_y[i] === y) return 1;
-  return 0;
+  for (let i = 0; i < pl.cr_n; i++) if (!pl.cr_hide[i] && pl.cr_x[i] === x && pl.cr_y[i] === y) return pl.cr_sp[i];
+  return -1;
+}
+
+// Does a wild creature (of any kind: the list holds the herds too) stand on tile (x, y), not hiding?
+export function stand_loika_out(game, x, y) {
+  return stand_out_kind(game, x, y) >= 0 ? 1 : 0;
 }
 
 function loika_mask(game, x, y, self) {

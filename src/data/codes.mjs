@@ -123,12 +123,13 @@ export const CHECK_COUNT = 39;
 export const GOAL_NONE = 0;
 export const GOAL_FIND = 1;       // no Loika met yet: "Find a Loika · feed her"
 export const GOAL_FEED = 2;       // a = her id: "Mallow · feed her" (named, not fed today)
-export const GOAL_FED = 3;        // a = her id: "Mallow" (fed today)
+export const GOAL_FED = 3;        // a = her id, goal_way = her bed's side or LAST_NO_WAY: "Mallow · Tonight she sleeps to the north"
 export const GOAL_HOME = 4;       // a pod is in the Case: "Bring it home · back to the start"
 export const GOAL_TARGET = 5;      // a = the way to the target (WAY_*): "Pond · south-west"; it comes first
 export const GOAL_LAST = 6;        // a = her id, goal_way = the way to where she was last seen: "Mallow · last seen west, in the meadow"
 export const LAST_NO_WAY = -1;     // goal_way of GOAL_LAST when the tile she was seen on is not known: the line names the place only
-export const GOAL_COUNT = 7;
+export const GOAL_POD = 7;         // a = her id, goal_way = the way to her pod in this place (WAY_*): "Mallow · Take her up · north"
+export const GOAL_COUNT = 8;
 
 // ---- Messages: what the message box says (a and b carry what the line needs)
 export const MSG_NONE = 0;
@@ -233,4 +234,6 @@ export const MSG_TEACH_END = 88;     // on the reach view on the first walk, a p
 export const MSG_MEAL_AWAY = 89;     // a = where it stands (data/where.mjs): "Something ate the fruit by the water", a meal off the screen
 export const MSG_BEAT_SAY = 90;      // a = her id, b = what she does (data/beat.mjs BEAT_SAY_*): "Mallow grooms her tail"
 export const MSG_SIGN_RING = 91;     // a sign: "The ring · how far your steps carry. Inside it, she hears you."
-export const MSG_COUNT = 92;
+export const MSG_BLOCK_CREATURE = 92;   // a = the kind: a step into a wild creature that is not a Loika, "An Untuva is there"
+export const MSG_TAKE_ASK = 93;   // a = her id: the take-her-up confirm waits, "Take Mallow up? · ← Leave her asleep"
+export const MSG_COUNT = 94;

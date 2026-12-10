@@ -36,6 +36,7 @@ export const WORD_PRESS_BUMP = 'Press fruit on a stone or tree · or put it down
 export const WORD_BLOCK_THING ='In the way';
 export const WORD_BLOCK_VEILED = 'Something is there under the veil · ))) Call to see';
 export const WORD_BLOCK_LOIKA = 'A Loika is there';   // a wild Loika not yet met by name
+export const WORD_BLOCK_IS_THERE = ' is there';   // after the article and the kind of any other creature: "An Untuva is there"
 
 // The compass words, in the order of the WAY_* codes (data/walk.mjs).
 export const WORD_WAY = ['close by', 'north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];

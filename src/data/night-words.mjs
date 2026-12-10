@@ -11,7 +11,9 @@ export const WORD_FED = ' takes the fruit from your hand. Tonight she sleeps in 
 
 // The same when she has a bed (internal issue 202; the editor's final copy, 12-05): the line tells him where she sleeps, the kind of haunt
 // it is (by the haunt hint's code, data/diet.mjs, none for plain land) and which way it lies from him: "in the tall grass to the south".
-export const WORD_FED_BED = [' takes the fruit from your hand. Tonight she sleeps ', ' to the ', '.'];
+// The goal line says the same, after her name.
+export const WORD_BED_TONIGHT = 'Tonight she sleeps';
+export const WORD_FED_BED = [' takes the fruit from your hand. ' + WORD_BED_TONIGHT + ' ', ' to the ', '.'];
 export const WORD_BED_AT = [
   'on open ground', 'in the reed bank', 'at the water’s edge', 'in the tall grass', 'in the grove', 'on the outcrop',
 ];
@@ -39,4 +41,7 @@ export const WORD_NEW_DAY_SET_OUT = 'A new day · you set out at dawn';
 
 // First light, and her pod taken up.
 export const WORD_WOKE_SET = ' woke where her pod lay';
+// The confirm of taking her up (the reference's WORDS.pod.head and .leave): the name between the halves, then what ← does.
+export const WORD_TAKE_ASK = ['Take ', ' up?'];
+export const WORD_TAKE_LEAVE = '← Leave her asleep';
 export const WORD_TOOK_HER = ["'s pod · it goes home in the crate"];

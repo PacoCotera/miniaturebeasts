@@ -5,8 +5,10 @@ import { WAY_CLOSE } from '../data/walk.mjs';
 import {
   WORD_EXPLORED, WORD_NOTHING_LEFT, WORD_FRUIT, WORD_CLOSE_BY, WORD_WAY, WORD_PARTS, WORD_DUSK_NEWS, WORD_NIGHT_NEWS, WORD_NIGHT_PASSED,
   WORD_TURN_FRUIT, WORD_NUM, WORD_TURN_WHO, WORD_TURN_MOVED, WORD_TURN_SPREAD, WORD_TURN_STORM, WORD_TURN_PLACE, WORD_TURN_YOUNG,
+  WORD_BLOCK_IS_THERE,
 } from '../data/words.mjs';
-import { WORD_SPECIES_PLURAL } from '../data/species-words.mjs';
+import { a_kind } from './wait-lines.mjs';
+import { WORD_SPECIES, WORD_SPECIES_PLURAL } from '../data/species-words.mjs';
 import { MID, text_cap } from './text.mjs';
 
 // "fruit north", "2 fruit close by": what is in sight to take and which way the nearest lies.
@@ -56,4 +58,9 @@ export function walk_turn_young(st) {
 
 export function walk_turn_fruit(st) {
   return st.msg_a === 1 ? WORD_TURN_FRUIT[0] : WORD_TURN_FRUIT[1] + (WORD_NUM[st.msg_a] || String(st.msg_a)) + WORD_TURN_FRUIT[2];
+}
+
+// A step into a creature that is not a Loika: "An Untuva is there".
+export function walk_block_creature(st) {
+  return text_cap(a_kind(WORD_SPECIES[st.msg_a])) + WORD_BLOCK_IS_THERE;
 }

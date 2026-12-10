@@ -2,9 +2,10 @@
 // composer takes the status record. Joined to their codes by ui/line-table.mjs. Pure: strings in, strings out.
 import {
   WORD_FED, WORD_FED_BED, WORD_BED_AT, WORD_BED_SIDE, WORD_DUSK_FED_ONE, WORD_DUSK_FED_MANY, WORD_NIGHT_FED, WORD_NIGHT_FED_MANY,
-  WORD_NIGHT_WOKEN, WORD_WOKE_SET, WORD_TOOK_HER, WORD_POD_SHUT,
+  WORD_NIGHT_WOKEN, WORD_WOKE_SET, WORD_TOOK_HER, WORD_POD_SHUT, WORD_TAKE_ASK, WORD_TAKE_LEAVE,
 } from '../data/night-words.mjs';
 import { WORD_TEACH_FRUIT_LONG, WORD_TEACH_FRUIT_SHORT, TEACH_LONG_MAX } from '../data/diet-words.mjs';
+import { MID } from './text.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 
 // The fruit teaching line: the long form while it is at most TEACH_LONG_MAX letters, else the short one.
@@ -47,6 +48,10 @@ export function night_woke_set(st) {
 
 export function night_pod_shut(st) {
   return loika_name(st.names, st.msg_a) + WORD_POD_SHUT[0];
+}
+
+export function night_take_ask(st) {
+  return WORD_TAKE_ASK[0] + loika_name(st.names, st.msg_a) + WORD_TAKE_ASK[1] + MID + WORD_TAKE_LEAVE;
 }
 
 export function night_took_her(st) {

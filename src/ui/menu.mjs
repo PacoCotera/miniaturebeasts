@@ -7,6 +7,7 @@
 // type; the small box is as wide as its widest row (the reference's menuFieldW), and the bottom line names what ✓ does on the chosen
 // row. Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
+import { MID } from './text.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H } from '../data/walk.mjs';
 import { ACT_UP, ACT_DOWN } from '../data/codes.mjs';
 import {
@@ -17,7 +18,7 @@ import { PHASE_PLACE, PHASE_MAP } from '../data/expedition.mjs';
 import { WORD_MAP_ROW } from '../data/map-words.mjs';
 import { WORD_LOG_TITLE, WORD_RIDING_TITLE } from '../data/log-words.mjs';
 import {
-  WORD_END, WORD_OPEN, WORD_CLOSE, WORD_NEXT, WORD_NEW_WORLD, WORD_NEW_WORLD_KEEP, WORD_WAIT, WORD_WAIT_ONE,
+  WORD_END, WORD_END_WHERE, WORD_OPEN, WORD_CLOSE, WORD_NEXT, WORD_NEW_WORLD, WORD_NEW_WORLD_KEEP, WORD_WAIT, WORD_WAIT_ONE,
 } from '../data/end-words.mjs';
 import { WORD_WAIT_TO } from '../data/ease-words.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
@@ -168,7 +169,9 @@ FIXED_WORDS[ROW_LOG] = WORD_LOG_TITLE;
 FIXED_WORDS[ROW_PROBE] = WORD_PROBE;
 FIXED_WORDS[ROW_CASE] = WORD_CASE_TITLE;
 
-function row_words(row) {
+// The words of a row (the greyed End expedition says where he must stand).
+export function menu_row_words(row) {
+  if (row === ROW_END && st.far_end === 1) return WORD_END + MID + WORD_END_WHERE;
   if (row === ROW_HER) return loika_name_of(st.her_no) + WORD_HER_ROW;
   if (row === ROW_WAIT) return st.wait === MENU_WAIT_PLAIN ? WORD_WAIT : WORD_WAIT_TO + WORD_PARTS[st.wait];
   return FIXED_WORDS[row];
@@ -194,9 +197,10 @@ function row_icon(hart, row) {
 // What the check button says on the chosen row.
 function row_ok(row) {
   if (row === ROW_WAIT) return WORD_WAIT_ONE;
-  if (row === ROW_END || row === ROW_NEXT) return row_words(row);
+  if (row === ROW_END) return WORD_END;   // the check button never carries the reason of the greyed row
+  if (row === ROW_NEXT) return menu_row_words(row);
   if (row === ROW_WORLD) return st.arm === 1 ? WORD_NEW_WORLD_KEEP : WORD_NEW_WORLD;
-  return row === ROW_HER ? WORD_HER_OPEN : WORD_OPEN + row_words(row);
+  return row === ROW_HER ? WORD_HER_OPEN : WORD_OPEN + menu_row_words(row);
 }
 
 // The check button's words on the chosen row, for the sealed screen, which sets its own bottom line; its way out is WORD_CLOSE.
@@ -206,7 +210,7 @@ export function menu_ok() {
 
 // Row i's words from x, wrapped to the room: one line on the row's middle, more centred on it 16 px apart (as the reference does).
 function row_put(i, x, room) {
-  const lines = type_wrap(type_clean(row_words(st.row[i])), room, LINES_MAX);
+  const lines = type_wrap(type_clean(menu_row_words(st.row[i])), room, LINES_MAX);
   const top = MENU_Y + 10 + i * MENU_ROW_H + (MENU_ROW_H >> 1) - 8 - (lines.length > 1 ? 8 : 0);
   for (let k = 0; k < lines.length; k++) {
     const obj = label[i * LINES_MAX + k];
@@ -223,7 +227,7 @@ function big_show(hart) {
   labels_hide();
   for (let i = 0; i < st.rows; i++) {
     const obj = big_label[i];
-    put(obj, row_words(st.row[i]), BIG.x + TEXT_X, BIG.y + BIG_ROWS_Y + i * BIG.row_h + (BIG.row_h >> 1) - 11);
+    put(obj, menu_row_words(st.row[i]), BIG.x + TEXT_X, BIG.y + BIG_ROWS_Y + i * BIG.row_h + (BIG.row_h >> 1) - 11);
     label_colour(obj, st.row[i] === ROW_WORLD ? COL_RUST : COL_INK);
   }
 }
@@ -239,7 +243,7 @@ export function menu_show(left, hart) {
     return;
   }
   let widest = 0;
-  for (let i = 0; i < st.rows; i++) widest = Math.max(widest, type_w(row_words(st.row[i]), 0));
+  for (let i = 0; i < st.rows; i++) widest = Math.max(widest, type_w(menu_row_words(st.row[i]), 0));
   const width = Math.min(MENU_W_MAX, TEXT_X + TEXT_PAD + widest);
   const x = left ? MENU_X_GAP : SCREEN_W - width - MENU_X_GAP;
   const icons = [];
