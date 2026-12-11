@@ -1,5 +1,5 @@
 // The goal's block on What the pods hold (the walkthrough's picture 2), in the strip's place: the look's own card at 2x
-// with the goal's mark on its corner, its name, and two lines, where it can land and who carries it.
+// with the goal's mark on its corner, its name beside it, and two lines under it, where it can land and who carries it.
 // Props only: the picture's parts (a card, a mark) and the words, placed from pods.json regions.page.holds.goal;
 // the words are strings.goal.
 import { fill } from "./words.mjs";
@@ -29,7 +29,7 @@ function whoLine(block, words, kind) {
 export function goalBlockView(block, spec, kind, whichPods) {
   const words = spec.strings.goal;
   const region = spec.regions.page.holds.goal;
-  const text = (line, base, role) => ({ text: line, x: region.textX, base, role });
+  const text = (line, base, role, x = region.textX) => ({ text: line, x, base, role });
   const lines = [landsLine(block, spec, whichPods), whoLine(block, words, kind)];
   const card = {
     ...region.card,
@@ -42,9 +42,9 @@ export function goalBlockView(block, spec, kind, whichPods) {
     card,
     marks: [{ id: region.mark.id, x: card.x + region.mark.dx, y: card.y + region.mark.dy }],
     texts: [
-      text(words.head.toUpperCase(), region.headBase, region.headRole),
+      text(words.head.toUpperCase(), region.headBase, region.headRole, region.card.x),
       text(goalLook(words, block.word), region.nameBase, region.nameRole),
-      ...lines.map((line, at) => text(line, region.linesBase[at], region.linesRole)).filter((line) => line.text),
+      ...lines.map((line, at) => text(line, region.linesBase[at], region.linesRole, region.card.x)).filter((line) => line.text),
     ],
   };
 }

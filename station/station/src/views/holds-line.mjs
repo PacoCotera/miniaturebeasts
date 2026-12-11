@@ -20,5 +20,8 @@ export function ringLine({ board, block, place, row }, spec, whichPods) {
   return { left, ok: news ? holds.show : null };
 }
 
-// The ring round the strip's card: the card with its two lines.
-export const stripRing = (strip, card) => [strip.cols[card] + strip.ring.dx, strip.top + strip.ring.dy, strip.ring.w, strip.ring.h];
+// The ring round the strip's card: the card with its two lines (the strip is one card a line).
+export const stripRing = (strip, card) => {
+  const { dx, dy, w, h } = strip.ring;
+  return [strip.x + dx, strip.top + card * strip.pitch + dy, w, h];
+};

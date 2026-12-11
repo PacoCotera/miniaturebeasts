@@ -16,7 +16,7 @@ import { holdsIntent, openHolds } from "../src/intents/holds.mjs";
 const spec = JSON.parse(readFileSync(path.resolve(import.meta.dirname, "../../ui/specs/station/pods.json"), "utf8")), G = spec.strings.goal, max = spec.regions.page.holds.strip.max;
 const trait = (fr, id) => fr.chapters.flatMap((c) => c.traits).find((t) => t.id === id);
 const host = (st, hold = { row: 0 }) => { const said = []; return { st, said, ui: { pods: { view: "holds", order: "newest", hold, ring: null } }, specs: { pods: spec }, save() { this.saved = (this.saved ?? 0) + 1; }, say: (t) => said.push(t) }; };
-const texts = (st, ui) => { const view = holdsView({}, { st, ui }, spec, (r) => r.id ?? "pic"); return view.page.scale.texts.map((t) => t.text); };
+const texts = (st, ui) => { const view = holdsView({}, { st, ui }, spec, (r) => r.id ?? "pic"); return [...view.page.scale.texts.map((t) => t.text), view.line.ok, view.line.subject]; };   // the words over the picture, then the foot line's ✓ and middle
 
 test("the goal: old saves read null; setting, replacing and clearing; it survives the save and a new aim", () => {
   const st = household();
