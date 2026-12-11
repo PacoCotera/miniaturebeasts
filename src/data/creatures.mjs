@@ -119,16 +119,16 @@ export const CREATURE_ROW_MINI = 2;
 export const CREATURE_ROW_HOP = 3;
 export const CREATURE_ROW_N = 4;
 // The kinds drawn from game frames, the idle's four and the walk's six at the start of the row: a bit of the mask for each kind number, the
-// Loika (0), the Tuikis (1), the Untuva (2) and the Azkon (6); the store's tests hold the mask to the pack's rows.
-export const CREATURE_GAME_KINDS = (1 << 0) | (1 << 1) | (1 << 2) | (1 << 6);
+// Loika (0), the Tuikis (1), the Untuva (2), the Azkon (6) and the Rupar (7); the store's tests hold the mask to the pack's rows.
+export const CREATURE_GAME_KINDS = (1 << 0) | (1 << 1) | (1 << 2) | (1 << 6) | (1 << 7);
 // Where the fruit bubble sits for a kind drawn from game frames: the pixel of her mouth in her 32 x 32 picture facing right (mirrored
 // across 31 for one facing left); the bubble is centred on it. -1 for a kind with no mouth point: the bubble stays over her.
 export const CREATURE_MOUTH_X = Int8Array.from([27, -1, 26, -1, -1, -1, -1, -1]);
 export const CREATURE_MOUTH_Y = Int8Array.from([20, -1, 22, -1, -1, -1, -1, -1]);
-// The rows table has a row for each kind number up to the highest the pack holds (the Azkon's 6); a kind with no pictures has a row of
+// The rows table has a row for each kind number up to the highest the pack holds (the Rupar's 7); a kind with no pictures has a row of
 // zeros (no frames, no mini). Every reader of the rows goes through creature_row_get: the number in column `column` of kind `kind`'s row,
 // and 0 for a kind past the table.
-export const CREATURE_ROWS = 7;
+export const CREATURE_ROWS = 8;
 export function creature_row_get(rows, kind, column) {
   return kind < CREATURE_ROWS ? rows[kind * CREATURE_ROW_N + column] : 0;
 }
@@ -226,46 +226,46 @@ export const CREATURE_MINIS = 4;
 export const CREATURE_CURL_FRAMES = 4;
 export const CREATURE_IDLE_FRAMES = 4;   // the Loika's idle frames, one a beat (the first frames of her row)
 export const CREATURE_WALK_FRAMES = 6;   // and her walk frames after them, one a half step
-export const CREATURE_FRAMES = 40;
+export const CREATURE_FRAMES = 50;
 export const CREATURE_ENTRY_ROWS = 0;
 export const CREATURE_ENTRY_FRAME = 1;
-export const CREATURE_ENTRY_MINI = 41;
-export const CREATURE_ENTRY_DUSK = 45;
-export const CREATURE_ENTRY_NIGHT = 46;
-export const CREATURE_ENTRY_EXTRA_AT = 47;
-export const CREATURE_ENTRY_EXTRA_COLOUR = 48;
-export const CREATURE_ENTRY_TOP = 49;
-export const CREATURE_ENTRY_CURL = 50;
+export const CREATURE_ENTRY_MINI = 51;
+export const CREATURE_ENTRY_DUSK = 55;
+export const CREATURE_ENTRY_NIGHT = 56;
+export const CREATURE_ENTRY_EXTRA_AT = 57;
+export const CREATURE_ENTRY_EXTRA_COLOUR = 58;
+export const CREATURE_ENTRY_TOP = 59;
+export const CREATURE_ENTRY_CURL = 60;
 // The saddled Loika's four frames, after the plain ones: her idle (her step's first frame too), her step's second frame, and her two curled
 // frames (the reference's SADDLED_ART and CURLED_LOIKA.saddled), drawn in place of the plain ones when `wild_saddled` says so.
-export const CREATURE_ENTRY_SADDLED = 54;
+export const CREATURE_ENTRY_SADDLED = 64;
 export const CREATURE_SADDLED_FRAMES = 2;
 export const CREATURE_SADDLED_CURL_FRAMES = 2;
-export const CREATURE_ENTRY_SADDLED_CURL = 56;
+export const CREATURE_ENTRY_SADDLED_CURL = 66;
 // The Loika's 17 idle-beat pictures, after those (the reference's WILD_BEAT: its look and groom, each in the plain and the saddled
 // coat), in this order: the look's seven frames plain, the look's seven saddled, the groom's two plain, the groom's one saddled. The
 // slots are the places in art.beats (store/creatureart.mjs); the dusk and night tables are the ones of the other frames.
-export const CREATURE_ENTRY_BEAT = 58;
+export const CREATURE_ENTRY_BEAT = 68;
 export const CREATURE_BEATS = 17;
 export const CREATURE_BEAT_LOOK_PLAIN = 0;
 export const CREATURE_BEAT_LOOK_SADDLED = 7;
 export const CREATURE_BEAT_GROOM_PLAIN = 14;
 export const CREATURE_BEAT_GROOM_SADDLED = 16;
 // The Loika's four eat frames, after those (the art director's signed game frames, one a beat while she stands eating).
-export const CREATURE_ENTRY_EAT = 75;
+export const CREATURE_ENTRY_EAT = 85;
 export const CREATURE_EAT_FRAMES = 4;
 export const CREATURE_EAT_HEAD_DOWN = 2;   // the eat frame that shows the head down: held when she moves less
 // Her two alert frames and four shake frames, after those (signed the same way).
-export const CREATURE_ENTRY_ALERT = 79;
+export const CREATURE_ENTRY_ALERT = 89;
 export const CREATURE_ALERT_FRAMES = 2;
-export const CREATURE_ENTRY_SHAKE = 81;
+export const CREATURE_ENTRY_SHAKE = 91;
 export const CREATURE_SHAKE_FRAMES = 4;
 // The Untuva's four eat frames and four curled (sleep) frames, after those, signed the same way: one a beat while she eats or lies curled.
-export const CREATURE_ENTRY_UNTUVA_EAT = 85;
-export const CREATURE_ENTRY_UNTUVA_CURL = 89;
+export const CREATURE_ENTRY_UNTUVA_EAT = 95;
+export const CREATURE_ENTRY_UNTUVA_CURL = 99;
 // The Azkon's four curled (sleep) frames, after those.
-export const CREATURE_ENTRY_AZKON_CURL = 93;
-export const CREATURE_ENTRIES = 97;
+export const CREATURE_ENTRY_AZKON_CURL = 103;
+export const CREATURE_ENTRIES = 107;
 
 // What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
 export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops

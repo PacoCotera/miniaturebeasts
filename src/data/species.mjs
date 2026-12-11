@@ -8,6 +8,7 @@ export const SP_LOIKA = 0;
 export const SP_TUIKIS = 1;
 export const SP_UNTUVA = 2;
 export const SP_AZKON = 6;
+export const SP_RUPAR = 7;
 // The land kinds the kind lives on: one bit for each land code of the reference's L (0 meadow .. 3 wood), from SPECIES[sp].hab.
 export const SP_HAB = Uint8Array.from([3, 12, 11, 8, 9, 9, 4, 1, 8, 2, 8, 1, 6, 2, 1, 4, 1, 5, 2, 8]);
 // The bits of SP_FLAGS: the kind takes the fruit (SPECIES[sp].eats).

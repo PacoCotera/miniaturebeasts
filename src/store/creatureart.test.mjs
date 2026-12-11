@@ -93,20 +93,20 @@ test('the 17 beats are 17 different pictures', () => {
   assert.equal(seen.size, CREATURE_BEATS);
 });
 
-test('the rows: the Loika, the Tuikis, the Untuva and the Azkon have ten game frames; kinds 3 to 5 none', () => {
+test('the rows: the Loika, the Tuikis, the Untuva, the Azkon and the Rupar have ten game frames; kinds 3 to 5 none', () => {
   const rows = Array.from(creatureart_load(pack, new Uint8Array(768)).art.rows);
   assert.equal(rows.length, CREATURE_ROWS * CREATURE_ROW_N);
   // first frame, frames, 1 + the mini's place (0: none), hop, by kind number
-  assert.deepEqual(rows, [0, 10, 1, 1, 10, 10, 2, 1, 20, 10, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 30, 10, 4, 0]);
+  assert.deepEqual(rows, [0, 10, 1, 1, 10, 10, 2, 1, 20, 10, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 30, 10, 4, 0, 40, 10, 0, 0]);
 });
 
-test('a kind\'s row is found by its number: kinds 0, 1, 2 and 6 have their frames, kinds 3 to 5 and past the table none', () => {
+test('a kind\'s row is found by its number: kinds 0, 1, 2, 6 and 7 have their frames, kinds 3 to 5 and past the table none', () => {
   const rows = creatureart_load(pack, new Uint8Array(768)).art.rows;
-  const frames = [0, 1, 2, 6].map((kind) => creature_row_get(rows, kind, CREATURE_ROW_FRAMES));
-  assert.deepEqual(frames, [10, 10, 10, 10]);
-  assert.deepEqual([0, 1, 2, 6].map((kind) => creature_row_get(rows, kind, CREATURE_ROW_FIRST)), [0, 10, 20, 30]);
-  assert.deepEqual([0, 1, 2, 6].map((kind) => creature_row_get(rows, kind, CREATURE_ROW_MINI)), [1, 2, 3, 4]);
-  for (const kind of [3, 4, 5, 7, 19]) assert.equal(creature_row_get(rows, kind, CREATURE_ROW_FRAMES), 0, 'kind ' + kind);
+  const frames = [0, 1, 2, 6, 7].map((kind) => creature_row_get(rows, kind, CREATURE_ROW_FRAMES));
+  assert.deepEqual(frames, [10, 10, 10, 10, 10]);
+  assert.deepEqual([0, 1, 2, 6, 7].map((kind) => creature_row_get(rows, kind, CREATURE_ROW_FIRST)), [0, 10, 20, 30, 40]);
+  assert.deepEqual([0, 1, 2, 6, 7].map((kind) => creature_row_get(rows, kind, CREATURE_ROW_MINI)), [1, 2, 3, 4, 0]);
+  for (const kind of [3, 4, 5, 8, 19]) assert.equal(creature_row_get(rows, kind, CREATURE_ROW_FRAMES), 0, 'kind ' + kind);
 });
 
 test('the kinds drawn from game frames are the kinds whose row holds idle four and walk six', () => {
@@ -135,6 +135,17 @@ test('the Tuikis has four idle and six walk frames of her own (the idle a breath
   assert.equal(key(mine[0]), key(mine[3]));
   assert.equal(key(mine[1]), key(mine[2]));
   assert.equal(new Set(mine.slice(CREATURE_IDLE_FRAMES).map(key)).size, CREATURE_WALK_FRAMES);
+});
+
+test('the Rupar has four idle and six walk frames of her own (the idle a breath loop of two pictures), and no mini yet', () => {
+  const art = creatureart_load(pack, new Uint8Array(768)).art;
+  const key = (pic) => Array.from(pic).join();
+  const mine = art.frames.slice(40, 50);
+  assert.equal(new Set(mine.slice(0, CREATURE_IDLE_FRAMES).map(key)).size, 2);
+  assert.equal(key(mine[0]), key(mine[3]));
+  assert.equal(key(mine[1]), key(mine[2]));
+  assert.equal(new Set(mine.slice(CREATURE_IDLE_FRAMES).map(key)).size, CREATURE_WALK_FRAMES);
+  assert.equal(creature_row_get(art.rows, 7, CREATURE_ROW_MINI), 0);
 });
 
 test('the Azkon has four idle and six walk frames of her own, none the Loika\'s', () => {
