@@ -51,6 +51,15 @@ function leavePage(h) {   // ← from her page: the Vivarium where she was picke
   if (back) { h.goto("vivarium"); Object.assign(h.ui.viv, back, { f: null }); return; }
   h.goto("habitat");
 }
+// Her board: ← returns to her page; a finger on a chapter's name opens it as ✓ on her page does (a shut one: nothing)
+function boardIntent(h, target, verb, n) {
+  const p = pods(h);
+  if (verb === "back") return closeBoard(h);
+  if (verb !== "confirm" || !target?.startsWith("chapter.")) return;
+  p.lane = clamp(+target.slice(8), 0, n - 1); p.at = "rail";
+  readIntent(h, "rail." + p.lane, "confirm");
+  if (p.at === "rail") p.at = "board";
+}
 function readIntent(h, target, verb) {
   const p = pods(h), st = h.st, q = pagePod(st, p.page);
   // a finger on a chapter mark: the lane goes there first (the face's touch areas, views/page-props.mjs)
@@ -59,7 +68,7 @@ function readIntent(h, target, verb) {
   if (!q) { if (verb === "back") leavePage(h); return; }
   const chs = frameOf(S.speciesOf(q)).chapters, k = clamp(p.lane ?? 0, 0, chs.length - 1), ch = chs[k], sealed = sealedShut(ch, h.settings) && !q.read.includes(ch.id), isRead = q.read.includes(ch.id);
   const at = p.at ?? "rail";
-  if (at === "board") { if (verb === "back") closeBoard(h); return; }   // her board: one screen, ← returns to her page
+  if (at === "board") return boardIntent(h, target, verb, chs.length);
   if (at === "scale") {   // her chapter (views/page-props.mjs scaleScreen): ◂▸ move along the chapter's traits, ✓ points the lens at the one in hand (free, once: what she carries there shows), ← goes back to her page
     const n = ch.traits.length, tr = ch.traits[clamp(p.trait ?? 0, 0, n - 1)];
     if (verb === "back") { p.at = "rail"; p.focus.set("rail"); return; }

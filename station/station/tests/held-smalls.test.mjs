@@ -50,13 +50,13 @@ test("item 2: a chapter's screen says what ✓ does while the lens can still be 
 });
 
 test("item 3: her board's 'hers alone' names each look as a card does, with its small picture, or the name alone", () => {
-  const st = household(), Al = pods.regions.page.board.alone;
+  const st = household(), Al = pods.regions.page.herBoard.alone;
   const ui = (mibi) => ({ view: "room", page: mibi.id, at: "board" });
   const all = st.mibis.map((mibi) => {
     const b = build(st, ui(mibi));
     return { texts: b.page.scale.texts, alone: b.requests.find((r) => r.kind === "pageboard").alone };
   });
-  const isName = (t) => t.base < 200 && t.x >= Al.x && t.text !== pods.strings.read.boardAlone && t.role === Al.role;
+  const isName = (t) => t.base < 420 && t.x >= Al.x && t.text !== pods.strings.read.boardAlone && t.role === Al.role;
   const names = all.flatMap((one) => one.texts.filter(isName));
   assert.ok(names.length >= 2, "the household has looks that are hers alone");
   for (const t of names) assert.doesNotMatch(t.text, /^\d+$/, "never a bare number: " + t.text);

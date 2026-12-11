@@ -25,6 +25,7 @@ export const fill = (template, values) => template.replace(/\{([^{}]+)\}/g, (_, 
 // never inside a table. Not for names: S.cap (state.mjs) cases a name.
 export const capLine = (s) => {
   const str = String(s ?? "");
+  if (str.startsWith("\u25c0\u25b6 ")) return str;   // the pad's sign leading a hint ("◀▶ chapters") keeps its word as written
   for (const ch of str) {
     if (/\p{N}/u.test(ch)) return str;   // a figure-led line is left as it is
     if (/\p{L}/u.test(ch)) { const i = str.indexOf(ch), up = ch.toUpperCase(); return up.length === ch.length ? str.slice(0, i) + up + str.slice(i + ch.length) : str; }
