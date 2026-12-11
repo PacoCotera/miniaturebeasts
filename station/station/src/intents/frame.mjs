@@ -99,7 +99,7 @@ export function dock(h, fromIdle = false, keysElsewhere = false) {
     h.play({ kind: "tick", target: "dock", ms: 0 });
     arrive(h, r, fromIdle);
   }
-  else { h.ui.pendingArrival = null; if (h.ui.cargo.state === "arrival") later(h); sendOff(h); keepMapSeen(h); }
+  else { h.ui.pendingArrival = null; h.ui.homeSaid = null; if (h.ui.cargo.state === "arrival") later(h); sendOff(h); keepMapSeen(h); }
   if (h.ui.screen !== "home" && h.ui.screen !== "cargo" && !r.docked) h.say(r.msg);   // on Home and Cargo the Dock key leaves no plate (home.json keys.dock, cargo.json keys.dock): the top bar, the bed, the bay and the line say it; a refusal (above) shows its plate
   benchAfter(h, r.docked);
   h.save(); return r;

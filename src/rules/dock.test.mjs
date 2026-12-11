@@ -106,6 +106,7 @@ test('docked in the middle of an expedition the field is frozen: a field press s
   assert.deepEqual([g.msg_kind, g.msg_a, g.presses], [MSG_DOCKED, DOCK_SAY_AGAIN, 0]);
   assert.equal(dock_lift(g), 1);
   assert.deepEqual(events(g), [[EV_LIFTED, 0, 0]]);
+  assert.equal(g.msg_kind, MSG_NONE, 'the dock box goes at the lift');
   assert.equal(dock_frozen(g), 0);
   assert.equal(dock_lift(g), 0);
   dock_seat(g);

@@ -39,7 +39,7 @@ export const WORD_LEFT_MANY = [
 // The Case (the Cargo screen). The reference's WORDS.case; the places of the pod's ground by its number.
 export const WORD_CASE_TITLE = 'Case';
 export const WORD_CASE_SEALED = 'Sealed for home';
-export const WORD_CASE_GOES_HOME = ['It all goes home', 'when you dock'];
+export const WORD_CASE_GOES_HOME = ['It all goes home when', 'the expedition ends'];
 export const WORD_CASE_BACK = 'field';
 export const WORD_CASE_SUPPLY = ['Energy', 'Data', 'Essence'];
 export const WORD_CASE_SUPPLY_LINE = ' in the hold';

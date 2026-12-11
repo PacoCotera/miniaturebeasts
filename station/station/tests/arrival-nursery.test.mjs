@@ -12,6 +12,7 @@ import * as S from "../src/state.mjs";
 import * as N from "../src/nursery.mjs";
 import { podsProps, podsBuild } from "../src/views/pods-props.mjs";
 import { cardOf, arrivingPods } from "../src/arrival-card.mjs";
+import { statusWords } from "../src/views/goal-words.mjs";
 import { startShow } from "../src/intents/arrival.mjs";
 import { nurseryIntent } from "../src/intents/nursery.mjs";
 import { createFocus } from "../../ui/focus.mjs";
@@ -89,7 +90,7 @@ test("what else the crates carry arrives as today and is said in the strip at th
   assert.equal(h.st.e, energy + 3, "the Energy joins the counter"); assert.equal(h.st.samples.length, 1, "the sample waits for the bench");
   const said = texts(h);
   assert.deepEqual(["3", "3", "4", "1 sample"].filter((word) => !said.includes(word)), [], said.join(" | "));
-  assert.ok(!said.some((line) => line.startsWith("Also home")), "no line of words: the signs carry it");
+  assert.ok(!said.some((line) => line.startsWith("Also home") || line.startsWith("Home:")), "no line of words: the signs carry it");
 });
 
 test("a dock with no pods and no crates opens no screen", () => {
@@ -97,7 +98,9 @@ test("a dock with no pods and no crates opens no screen", () => {
   assert.deepEqual(none.host.going, []); assert.equal(none.host.ui.pods.arrival, undefined);
   const noPods = dock({ change: (crate) => { crate.pods = []; } }); startShow(noPods.host, noPods.result, "home");
   assert.deepEqual(noPods.host.going, [], "a crate with no pod opens no screen");
-  assert.equal(noPods.host.said[0], "Also home: 3 Energy, 3 Data, 4 Essence", "its supplies are still said, and arrive");
+  assert.equal(noPods.host.ui.homeSaid, "Home: 3 Energy, 3 Data, 4 Essence", "its supplies are said in the room's status line, and arrive");
+  assert.deepEqual(noPods.host.said, [], "no timed plate");
+  assert.equal(S.bayCrates(noPods.host.st).length, 0, "the crate is opened and leaves the Bay");
 });
 
 test("← leaves the arrival the way he came; the pods stay on the shelf", () => {
@@ -167,4 +170,10 @@ test("✓ twice: ring off a new look while another pod has one: the first press 
 test("✓ shelves at once when the ring is on a new look, or when none is new", () => {
   const { host: h, result: r } = dock({ pods: [1, 1] });
   startShow(h, r, "home"); assert.ok(cardOfRing(h).row.isNew); press(h, "confirm"); assert.equal(h.ui.pods.arrival, null);
+});
+
+test("the room's status words: the expedition still out first, else what the dock brought home, else none", () => {
+  assert.equal(statusWords({ expOut: true }, true, frame, "Home: 1 Energy").text, frame.strings.goal.expOut);
+  assert.equal(statusWords({}, true, frame, "Home: 18 Energy, 8 Data").text, "Home: 18 Energy, 8 Data");
+  assert.equal(statusWords({}, true, frame, null), null);
 });
