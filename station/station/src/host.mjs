@@ -100,7 +100,7 @@ export function parentScreen(screen) {
 // ---- Pods ----
 // Keep Pods' state valid (the view, the ring on a target of the state; the face moves it, the host keeps it) and return the Pods props body. The first row on screen
 // follows the ring (the view says it, the host keeps it); no panel opens over Pods.
-const POD_VIEWS = ["room", "nursery", "pod", "pair", "holds"];
+const POD_VIEWS = ["room", "nursery", "pod", "pair", "holds", "land"];
 export function podsBody() {
   const p = UI.pods, F = p.focus;
   if (!POD_VIEWS.includes(p.view)) p.view = SPECS.pods.initial;
@@ -304,7 +304,8 @@ export function screenProps(plate) {
     const ids = new Set(body.requests.map((r) => r.id)); walk(body.props, ids);
     return { msg: { screen, ...body.props }, ids: [...ids], light, lit: litOf(body.requests), owed: owedOf(body.requests) };
   }
-  const top = topFor(screen), pl = { text: plate || "", timed: true };
+  const onLand = screen === "pods" && UI.pods.view === "land" && UI.pods.page == null;   // your land: a wide page that keeps the Vivarium's top bar ("Vivarium | Your land")
+  const top = topFor(onLand ? "vivarium" : screen), pl = { text: plate || "", timed: true };
   if (screen === "pods" && UI.pods.page != null) { const pm = mibiById(UI.pods.page); if (pm) top.title = S.cap(pm.name) + "'s page"; }   // her page: the header names her page, not the pods
   if (!isBuilt(screen)) return { msg: { screen, state: "notBuilt", frame: withHold({ top, line: notBuiltLine(screen), plate: pl }) }, ids: [], light };   // Level 2 (library.species) among them: not built yet, ← reads Library
   const fam = screen === "library.family" ? familyBody() : null;
@@ -344,7 +345,7 @@ export function screenProps(plate) {
     const props = { ...body.props, bare: true, narrow: !!UI.narrow, regions: { ...rs, residents: rs.residents.map((p) => ({ ...p, kind: S.spName(mibiById(+p.id)) })), cues: { look: SPECS.vivarium.strings.foot.lookCloser } }, focus: { ...body.props.focus, targets: body.props.focus.targets.filter((t) => t.group === "resident") } };
     return { msg: { screen, ...props, frame: withHold({ plate: pl, ...answerPart(line) }) }, ids: [...ids], light, lit: litOf(reqs), owed: owedOf(reqs), dropped };
   }
-  return { msg: { screen, ...body.props, frame: withHold({ ...(widePage ? { touch: body.touch } : { top, ...(body.touch ? { touch: body.touch } : {}) }), line, plate: pl, ...(fl ? { flight: { pic: fl.id, room: UI.flight.room } } : {}), ...answerPart(line) }) }, ids: [...ids], light, lit: litOf(reqs), owed: owedOf(reqs), dropped };
+  return { msg: { screen, ...body.props, frame: withHold({ ...(widePage && !onLand ? { touch: body.touch } : { top, ...(body.touch ? { touch: body.touch } : {}) }), line, plate: pl, ...(fl ? { flight: { pic: fl.id, room: UI.flight.room } } : {}), ...answerPart(line) }) }, ids: [...ids], light, lit: litOf(reqs), owed: owedOf(reqs), dropped };
 }
 // The goal now (first-ten-front A3): goalKey's aim and step in words, for the header's middle slot on every room and for the dock state the Companion reads. null when the ladder is empty.
 export function goalNow() {

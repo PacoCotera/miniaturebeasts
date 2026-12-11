@@ -14,6 +14,7 @@ import { setRooms } from "./views/room-props.mjs";
 import { sceneTick } from "./motion-scene.mjs";
 import { setFrames, frameOf } from "./genome.mjs";
 import { watch as watchHabitat } from "./intents/habitat.mjs";
+import { LandPending, loadLand } from "./land-files.mjs";
 import { loadMasters, ensureRoom, ensureMasters, screenGroup, setRoomLight, mastersOnDemand } from "./masters.mjs";
 import { setStandSizes } from "./layered-stand.mjs";
 import { bootFace } from "./face-lvgl.mjs";
@@ -137,13 +138,22 @@ const roomAsked = new Set();
 // A picture the screen needs whose file has not arrived (MasterPending, ui/assets.mjs): the face keeps what it shows, the file goes to the front of the queue with the rest of the screen's group (one round of requests, not one a picture), and the next frame asks again.
 // Anything else thrown is not ours. Test mode loads every master at boot, so there a pending master never happens.
 const missed = new Set();
-function holdOn(e) {
-  if (!(e instanceof MasterPending)) return false;
+// A picture or file the screen needs has not arrived: the face keeps what it shows, the file is fetched, the next frame asks again (a held key is pressed again when it is in).
+const keepError = (err) => { CORE.renderErrors.push(String(err && err.message || err)); console.error(err); };
+function holdLand(e) {   // your land's patch or the Companion's frames (land-files.mjs)
+  CORE.held = true;
+  loadLand(e.id).then(runHeldKey).catch(keepError);
+}
+function holdMaster(e) {
   CORE.held = true;
   const screen = UI.idle ? "idle" : UI.screen;
   if (!missed.has(e.id)) { missed.add(e.id); hooks.log(`# master ${e.id} was asked for before it arrived (screen ${screen}${screenGroup(screen).includes(e.id) ? "" : ", not in its group"})`); }
-  ensureMasters([e.id, ...screenGroup(screen)], { family: true }).then(runHeldKey).catch((err) => { CORE.renderErrors.push(String(err && err.message || err)); console.error(err); });
-  return true;
+  ensureMasters([e.id, ...screenGroup(screen)], { family: true }).then(runHeldKey).catch(keepError);
+}
+function holdOn(e) {
+  const hold = e instanceof LandPending ? holdLand : e instanceof MasterPending ? holdMaster : null;
+  if (hold) hold(e);
+  return !!hold;
 }
 export function syncProps() { try { syncPropsNow(); } catch (e) { if (!holdOn(e)) throw e; } }
 function syncPropsNow() {

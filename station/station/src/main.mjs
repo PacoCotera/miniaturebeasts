@@ -55,17 +55,18 @@ function placeWindow(top = false) {
   win.pan = panFor(win.view, f.box, top ? { x: 0, y: 0 } : win.pan);   // a new screen with no ring on it: its top left (as the play page's window; a new screen's first two messages count, focusStep)
   vis.style.marginLeft = -win.pan.x * ZOOM + "px"; vis.style.marginTop = -win.pan.y * ZOOM + "px";
 }
+const PAGE_VIEWS = ["nursery", "pod", "holds", "pair", "land"];   // the Pods views drawn in the page window
 function postFocus() {
   // the face still shows the last screen while the new one's pictures come: the page must not slide or pan for a screen not drawn yet
   if (CORE.held) return;
   if (!CORE.face.focusBox || (EMBED ? parent === window : !win.view)) return;
   let box = CORE.face.focusBox(); const screen = UI.idle ? "idle" : UI.screen;
   const plate = !!(FX.msg && clock.now - FX.msgAt < (FX.msgMs || 4000));
-  if (plate && !(screen === "pods" && (UI.pods?.page != null || UI.pods?.view === "nursery" || UI.pods?.view === "pod" || UI.pods?.view === "holds" || UI.pods?.view === "pair"))) box = PLATE_BOX;   // on a page screen the plate is drawn inside the page (frame.plate.page): no pan for it   // a message plate is up: the window shows it whole (it is centred on the screen), then goes back to the ring (the play page puts the window back where it was: `plate` below)
-  const page = screen === "pods" && (UI.pods?.page != null || UI.pods?.view === "nursery" || UI.pods?.view === "pod" || UI.pods?.view === "holds" || UI.pods?.view === "pair");   // her page, the nursery and a pod's page (all the 530 x 600 window): the play page's side form shows them whole (layout.mjs `page`)
+  if (plate && !(screen === "pods" && (UI.pods?.page != null || PAGE_VIEWS.includes(UI.pods?.view)))) box = PLATE_BOX;   // on a page screen the plate is drawn inside the page (frame.plate.page): no pan for it   // a message plate is up: the window shows it whole (it is centred on the screen), then goes back to the ring (the play page puts the window back where it was: `plate` below)
+  const page = screen === "pods" && (UI.pods?.page != null || PAGE_VIEWS.includes(UI.pods?.view));   // her page, the nursery and a pod's page (all the 530 x 600 window): the play page's side form shows them whole (layout.mjs `page`)
   const k = screen + ":" + (box ? box.join(",") : "-") + (page ? ":page" : "") + (plate ? ":plate" : ""); if (k === focusPosted) return; focusPosted = k;
   if (EMBED) parent.postMessage({ t: "mb-focus", screen, box, page, plate }, location.origin);
-  else { const r = focusStep(win.st, screen, box); win.st = r.st; win.focus = { screen, box }; placeWindow(r.top || (!box && screen === "pods" && (UI.pods.view === "nursery" || UI.pods.view === "pod" || UI.pods.view === "holds" || UI.pods.view === "pair"))); }   // the nursery and a pod's page draw their own ring and no face ring: with no plate up the window rests at their left edge (the whole 530 window)   // standalone on a phone: the page's own window follows the ring
+  else { const r = focusStep(win.st, screen, box); win.st = r.st; win.focus = { screen, box }; placeWindow(r.top || (!box && screen === "pods" && (PAGE_VIEWS.includes(UI.pods.view)))); }   // the nursery and a pod's page draw their own ring and no face ring: with no plate up the window rests at their left edge (the whole 530 window)   // standalone on a phone: the page's own window follows the ring
 }
 
 const stationEl = $("station"), stWindow = $("stWindow");

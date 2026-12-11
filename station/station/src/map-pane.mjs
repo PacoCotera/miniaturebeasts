@@ -39,7 +39,7 @@ import { SAVE_OK } from '../../../src/data/save-limits.mjs';
 const BAKED = new URL('../../../baked/', import.meta.url).href;
 const SEEN_BYTES = 40960;   // mappane_seen_new's record: 10,240 numbers of four bytes
 
-const pack = (family) => 'pack/' + PACK_NAME[family] + PACK_EXT;
+export const bakedPack = (family) => 'pack/' + PACK_NAME[family] + PACK_EXT;
 
 // The bytes of a file under baked/ as a page fetches them; a refused request throws.
 export async function baked_fetch(name) {
@@ -59,7 +59,7 @@ export function map_pane_open(read = baked_fetch) {
 // the page's `loaded` holds them. `lands` keeps each seed's places as they are read; `read` is how a file is got.
 export async function map_pane_files(read) {
   const families = [PACK_TILES, PACK_WALK, PACK_CREATURE, PACK_MAPMARKS];
-  const [tiles, walk, creature, mapmarks] = await Promise.all(families.map((family) => read(pack(family))));
+  const [tiles, walk, creature, mapmarks] = await Promise.all(families.map((family) => read(bakedPack(family))));
   const set = tiles_load(tiles);
   const art = walkart_load(walk);
   const wild = creatureart_load(creature, art.art.palette);
