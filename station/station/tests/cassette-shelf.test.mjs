@@ -11,6 +11,7 @@ import { makeCassette } from "../../species/framework/cassette.mjs";
 import { cassetteRows } from "../src/cassette-shelf.mjs";
 import { dims, slots, firstFor, maxFirst } from "../src/shelf-layout.mjs";
 import { podsBuild } from "../src/views/pods-props.mjs";
+import { nurseryIntent, cassetteIntent, podIntent } from "../src/intents/nursery.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), fdir = path.resolve(here, "../../species/frames/language");
 const frames = withSeals(readdirSync(fdir).filter((f) => f.startsWith("species-")).map((f) => JSON.parse(readFileSync(path.join(fdir, f), "utf8"))));
@@ -62,4 +63,52 @@ test("a cassette's page says where it was found, what it carries on the kind's b
   assert.equal(page.line.ok, "Choose a pod"); assert.equal(page.line.back, "Nursery");
   const gone = build(st, { view: "cassette", cassetteKey: "cassette:7:9" });
   assert.ok(gone.requests.some((r) => r.kind === "nursery"), "a cassette that left the shelf shows the shelf");
+});
+
+// The intents' host, as the arrival tests make it: the save, the Pods UI, what the game says.
+const host = (st) => { const h = { st, settings: S.DEFAULT_SETTINGS, specs: { pods: spec }, said: [], ui: { screen: "pods", pods: { view: "nursery", ring: { z: "shelf", i: 1 } } }, now: () => 1000, save() {}, goto() {}, say: (t) => h.said.push(t) }; return h; };
+const intents = (h) => ({ nursery: (verb) => nurseryIntent(h, "", verb), cassette: (verb) => cassetteIntent(h, "", verb), pod: (verb, target = "") => podIntent(h, target, verb) });
+
+test("✓ Choose a pod takes the cassette in hand: the pods that take it are marked, the others dimmed, the foot says so; ← puts it down on its row", () => {
+  const st = world(1), pair = structuredClone(st.tray[0]); pair.id = "pair1"; pair.parents = [{ id: 1, name: "Dot" }, { id: 2, name: "Ada" }]; st.tray.push(pair);
+  const h = host(st), k = intents(h);
+  h.ui.pods.ring = { z: "shelf", i: 2 };   // the pods' rows (the pair's, the found one's), then the cassette
+  k.nursery("confirm"); assert.equal(h.ui.pods.view, "cassette");
+  k.cassette("confirm"); assert.deepEqual([h.ui.pods.view, h.ui.pods.hand], ["nursery", "7:0"]);
+  const built = build(st, h.ui.pods), pic = built.requests.find((r) => r.kind === "nursery"), texts = built.page.scale.texts.map((t) => t.text);
+  const rows = built.nursery ? built.nursery.rows : null; assert.ok(rows);
+  assert.deepEqual(pic.rows.map((r) => r.mark).sort(), ["dim", "take"], "the found pod is marked, the pod of his own pair dimmed");
+  assert.ok(pic.rows.find((r) => r.mark === "dim").dim > 0 && pic.cassettes.every((c) => c.dim > 0), "dimmed rows and the Cassettes rows carry a veil");
+  assert.ok(texts.includes("in hand") && !texts.includes("from the meadow"), texts.join("|"));
+  assert.deepEqual([built.line.ok, built.line.subject, built.line.back], ["Put it in this pod", "Hazel's cassette in hand", "Put back"]);
+  assert.equal(h.ui.pods.ring.i, rows.findIndex((r) => r.kind !== "pair"), "the ring starts on a pod that takes it");
+  k.nursery("back"); assert.deepEqual([h.ui.pods.hand, h.ui.pods.ring], [null, { z: "shelf", i: 2 }], "put down: the ring on its row again");
+  assert.equal(st.cassettes.length, 1, "nothing was spent or moved");
+});
+
+test("✓ on a pod that cannot take it says why in the game's held message; on one that can, the cassette goes in and the pod's page opens", () => {
+  const st = world(1), pair = structuredClone(st.tray[0]); pair.id = "pair1"; pair.parents = [{ id: 1, name: "Dot" }, { id: 2, name: "Ada" }]; st.tray.push(pair);
+  const h = host(st), k = intents(h), podRow = () => build(st, {}).nursery.rows;
+  h.ui.pods.hand = "7:0";
+  const at = (kind) => podRow().findIndex((r) => (r.kind === "pair") === (kind === "pair"));
+  h.ui.pods.ring = { z: "shelf", i: at("pair") }; k.nursery("confirm");
+  assert.deepEqual([h.said.at(-1), st.cassettes.length, h.ui.pods.hand], ["A pod of your own pair takes a cassette later.", 1, "7:0"], "refused, still in hand");
+  h.ui.pods.ring = { z: "shelf", i: podRow().length }; k.nursery("confirm");
+  assert.equal(h.said.at(-1), "Choose a pod to put it in.", "✓ on a Cassettes row while one is in hand");
+  h.ui.pods.ring = { z: "shelf", i: at("found") }; k.nursery("confirm");
+  assert.deepEqual([st.cassettes.length, st.tray.filter((p) => p.cassette).length, h.ui.pods.view, h.ui.pods.hand], [0, 1, "pod", null]);
+});
+
+test("a found pod's page shows the cassette in the slot with what it makes certain; ✓ on the slot takes it out, nothing spent; Grow it with one in does not grow", () => {
+  const st = world(1), h = host(st), k = intents(h), before = JSON.stringify([st.e, st.d, st.s]);
+  h.ui.pods.hand = "7:0"; h.ui.pods.ring = { z: "shelf", i: 0 }; k.nursery("confirm");
+  const page = build(st, h.ui.pods), texts = page.page.scale.texts.map((t) => t.text), pic = page.requests.find((r) => r.kind === "podpage");
+  for (const want of ["WITH HAZEL'S CASSETTE", "Markings: patches", "Shade: light", "Hazel's cassette", "in the slot", "The cassette's copies use 2 Essence."]) assert.ok(texts.includes(want), want + " | " + texts.join("|"));
+  assert.equal(texts.filter((t) => t === "one copy, certain").length, 2);
+  assert.ok(pic.cassette && page.areas.some((a) => a.id === "slot"), "the slot is a target for a finger");
+  k.pod("confirm"); assert.deepEqual([h.said.at(-1), st.caps.length && st.caps.filter(Boolean).length, st.tray.length], ["Growing with a cassette comes next.", 0, 1], "it does not grow");
+  k.pod("step:right"); k.pod("step:right"); assert.equal(h.ui.pods.act, "slot");
+  assert.equal(build(st, h.ui.pods).line.ok, "Take it out");
+  k.pod("confirm"); assert.deepEqual([st.cassettes.map((r) => r.key), st.tray.some((p) => p.cassette), JSON.stringify([st.e, st.d, st.s])], [["7:0"], false, before]);
+  assert.equal(build(st, h.ui.pods).requests.find((r) => r.kind === "podpage").cassette, null, "the slot is gone from the page");
 });
