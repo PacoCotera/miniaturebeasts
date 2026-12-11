@@ -26,8 +26,8 @@ export const PAGE_SPOTS = {
 };
 export const pageSpotsOf = (species) => Object.entries(PAGE_SPOTS[species] ?? {}).map(([chapter, s]) => ({ chapter, ...s }));
 // Her chapter's close up (station-match-5; the accepted walk-4-scale): where the ring stands on her body, as a fraction of her body's picture (x from the left, y from the top). The Coat's is the accepted picture's own (where her
-// dark coat meets her cream); the others are the end of each chapter's leader on her page (PAGE_SPOTS), a kind with none puts it in the middle.
-const CLOSE_OWN = { S01: { coat: [0.30, 0.52] } };   // loika-page-coat-1: on her back, where the saddle lies (was [0.533, 0.612], the neck and chest, where the dark meets the cream, off the saddle)
+// dark coat meets her cream); the Face's is her near eye (as the Tepor's, whose page has no leader): the Face traits are mostly the eye; the others are the end of each chapter's leader on her page (PAGE_SPOTS), a kind with none puts it in the middle.
+const CLOSE_OWN = { S01: { coat: [0.30, 0.52], face: [0.589, 0.435] }, S05: { face: [0.634, 0.30] } };   // loika-page-coat-1: on her back, where the saddle lies (was [0.533, 0.612], the neck and chest, where the dark meets the cream, off the saddle)
 // A trait whose place is not its chapter's: the Library's page for a kind rings the trait in hand,
 // so the Shape chapter's Head sits on the head and not on the crown its other traits share.
 const CLOSE_TRAIT = { S01: { head: PLACES.S01.face.at } };
