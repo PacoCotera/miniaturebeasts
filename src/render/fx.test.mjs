@@ -196,7 +196,7 @@ test('a wild one slides to her new tile in 170 ms with her step frames, stands w
   const still = wild_pose(fx, g, i, 2000 + WILD_TWEEN_MS, 0);
   assert.deepEqual([still.x, still.step, still.dy], [(6 + APRON) * TILE, -1, 0]);
   for (let t = 5000; t < 7000; t += 50) assert.equal(wild_pose(fx, g, i, t, 1).dy, 0, 'her game frames take the bob\'s place');
-  const other = game_cr_add(g, cr_spec({ id: 8, x: 8, y: 8, sp: SP_TUIKIS }));
+  const other = game_cr_add(g, cr_spec({ id: 8, x: 8, y: 8, sp: 3 }));
   wild_sync(fx, g, 2000 + WILD_TWEEN_MS, 1);
   let seen0 = 0;
   let seen1 = 0;
@@ -261,8 +261,8 @@ test('two wild ones keep their own beat (id moves it on by 0.37 of a beat)', () 
   game_cr_clear(g);
   const a = game_cr_add(g, cr_spec({ id: 1, x: 3, y: 3 }));
   const b = game_cr_add(g, cr_spec({ id: 2, x: 5, y: 3 }));
-  const c = game_cr_add(g, cr_spec({ id: 1, x: 3, y: 5, sp: SP_TUIKIS }));
-  const d = game_cr_add(g, cr_spec({ id: 2, x: 5, y: 5, sp: SP_TUIKIS }));
+  const c = game_cr_add(g, cr_spec({ id: 1, x: 3, y: 5, sp: 3 }));
+  const d = game_cr_add(g, cr_spec({ id: 2, x: 5, y: 5, sp: 3 }));
   const fx = fx_new();
   wild_sync(fx, g, 0, 1);
   let apart = 0;
