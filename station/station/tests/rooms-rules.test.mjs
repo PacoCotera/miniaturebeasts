@@ -23,8 +23,6 @@ test("the rules are data: ten rooms at most, the ladder 4, 8, 12 then 4 more eac
 
 test("the ladder: 4, 8, 12, then 4 more each room, to ten rooms", () => {
   assert.deepEqual(Array.from({ length: 10 }, (_, k) => S.ladderPrice(k + 1)), [4, 8, 12, 16, 20, 24, 28, 32, 36, 40]);
-  const st = world(); assert.equal(S.nextRoomPrice(st), 4); st.rooms = 4; assert.equal(S.nextRoomPrice(st), 16, "the put-away price reads the ladder past the painted rooms too");
-  assert.equal(S.tuckPrice(st, off), 2); st.rooms = 9; assert.equal(S.nextRoomPrice(st), 36); assert.equal(S.tuckPrice(st, off), 5, "36 Energy over eight places, rounded up");
 });
 
 test("settling times: room 2 one turn, rooms 3 on two, a water or air room three; nothing shortens them", () => {
@@ -40,7 +38,7 @@ test("settling times: room 2 one turn, rooms 3 on two, a water or air room three
   assert.match(st.log.find((l) => /Reeds/.test(l)), /settles in 1 turn$/); assert.match(st.log.find((l) => /Boulders/.test(l)), /settles in 2 turns$/);
 });
 
-test("a settling room takes no mibi: no free place in it, no move, no bring out; it takes the next hatch only when settled", () => {
+test("a settling room takes no mibi: no free place in it, no move, no bring back; it takes the next hatch only when settled", () => {
   const st = world(5); S.seedAdults(st, "S01", 5, 8, { ...off, rooms: 1 }); S.addRoom(st, off);
   assert.equal(S.roomCount(st, off), 2, "the room is on the rail at once");
   assert.equal(S.freePlace(st, off), null, "the new room settles: the full house has no place");
@@ -48,7 +46,7 @@ test("a settling room takes no mibi: no free place in it, no move, no bring out;
   const t = st.mibis[1]; st.tuckSeq = 1; t.tucked = { turn: 5, seq: 1, from: 0 }; t.room = t.slot = t.bay = null;
   assert.deepEqual(S.freePlace(st, off), { room: 0, slot: 1 }, "the vacated place is room 0's; none in room 1"); st.mibis[0].released = true; st.mibis[2].released = true;
   assert.deepEqual(S.freePlace(st, off, 1), { room: 0, slot: 0 }, "even preferred, the settling room is skipped");
-  assert.equal(S.bringOutBlock(st, { carried: [] }, t, 1, off)?.key, "noPlace", "bring out into the settling room is refused");
+  assert.equal(S.bringOutBlock(st, { carried: [] }, t, 1, off)?.key, "noPlace", "bring back into the settling room is refused");
   st.turn = 6; assert.deepEqual(S.moveBlock(st, st.mibis[3], 1, off), null); assert.equal(S.moveMibi(st, st.mibis[3], 1, off).ok, true);
 });
 

@@ -34,10 +34,9 @@ export function focus(h, target) {
 function heldSay(h, p, m) {
   const H = Sg(h).msg.held, lines = H[p.plate];
   if (!lines) { if (p.why) h.say(p.why); return; }
-  const n = m && p.plate === "young" ? 1 : m ? S.backIn(h.st, m) || 1 : 1, when = m && p.plate === "young" ? youngWhen(h.st, m, h.settings) ?? "" : "";   // a young mibi's plate counts its turns to grow up (the card's own count), not its way back
-  say(h, lines, { name: m?.name ?? "", n, when, p: priceOf(p.price) || S.tuckPrice(h.st, h.settings, m), e: h.st.e });
+  const when = m && p.plate === "young" ? youngWhen(h.st, m, h.settings) ?? "" : "";   // a young mibi's plate counts its turns to grow up (the card's own count)
+  say(h, lines, { name: m?.name ?? "", when });
 }
-const priceOf = (s) => +String(s ?? "").replace(/[^0-9]/g, "") || 0;
 // the ring after a mibi left the room view's field (tucked away, returned): the nearest mibi in the room, else its chip
 function ringAfterLeaving(h) { const v = viv(h); v.f = null; const b = build(h), first = b.props.focus.targets.find((t) => idOf(t.id) != null && t.group !== "plate"); v.f = first ? first.id : "room." + String(h.st.face?.room ?? 0); }
 
@@ -54,14 +53,12 @@ function plateDo(h, target, act = null, first = false) {
   if (!m) return;
   const list = platesOf(st, h.sv, m, h.settings, Sg(h), S.docked(st)), p = act ? list.find((x) => x.act === act) : list.find((x) => x.id === target); if (!p) return;
   if (p.held) { heldSay(h, p, m); return; }   // the house rule: ✓ on a held plate plays its message plate
-  // a finger: a line that spends is lit by the first tap (the ring is on it; the card says the price), the second tap does it
-  if (first && (p.act === "tuckAway" || p.act === "bringOut") && !p.free) return;
   switch (p.act) {
     case "look": { h.ui.hab.id = m.id; h.ui.hab.f = S.isCarried(st, h.sv, m) ? "name" : "resident"; v.last = m.id; v.f = null; openPage(h, m, 0, "vivarium"); return; }   // Look: her new page; ← comes back here
     case "takeAlong": { const r = S.carryAdd(st, h.sv, m); if (r.ok) h.save(); return; }
     case "bringHome": { const r = S.carryHome(st, h.sv, m); if (r.ok) h.save(); return; }
-    case "tuckAway": { const r = S.tuckAway(st, h.sv, m, h.settings, h.now()); if (!r.ok) return; say(h, Mg.tucked, { name: m.name }); h.save(); ringAfterLeaving(h); return; }
-    case "bringOut": { const fp = S.freePlace(st, h.settings, st.face?.room ?? 0); const r = fp ? S.bringOut(st, h.sv, m, fp.room, h.settings) : { ok: false }; if (!r.ok) return; const n = S.bringOutTurns(m); say(h, n === 0 ? Mg.back : n === 1 ? Mg.reservedOne : Mg.reserved, { name: m.name, n }); h.save(); ringAfterLeaving(h); return; }   // a bonded mibi is back at the press (0 turns); the rest keep a place for the wait
+    case "tuckAway": { const r = S.tuckAway(st, h.sv, m, h.now()); if (!r.ok) return; say(h, Mg.tucked, { name: m.name }); h.save(); ringAfterLeaving(h); return; }
+    case "bringOut": { const fp = S.freePlace(st, h.settings, st.face?.room ?? 0); const r = fp ? S.bringOut(st, h.sv, m, fp.room, h.settings) : { ok: false }; if (!r.ok) return; say(h, Mg.back, { name: m.name }); h.save(); ringAfterLeaving(h); return; }
     case "breed": {   // the partner pick: the Wall in a mode, A's species only, the ring on the first partner in rank order
       if (v.view !== "wall") { openPair(h, m); return; }
       v.pair = { a: m.id }; v.pick = null; const nb = build(h), first = nb.nav.order[0]; v.f = first != null ? "cell." + first : null; if (first != null) v.last = +first; return; }
@@ -97,7 +94,7 @@ function wallConfirm(h, target) {
     const c = /^cell\.(\d+)$/.exec(cur ?? ""); if (c) { v.last = +c[1]; const q = build(h).nav.plates[0]; if (q?.held) h.say(q.why); else if (q) openPair(h, S.mibiById(h.st, n.pair), +c[1]); return; }
     const p = n.plates.find((x) => x.id === cur); if (p?.held) h.say(p.why); else if (p) openPair(h, S.mibiById(h.st, n.pair), v.last); return; }
   const cell = /^cell\.(\d+)$/.exec(cur ?? "");
-  if (cell) { const m = S.mibiById(h.st, +cell[1]); if (!m) return; if (v.pick) { const ids = v.pick.ids ?? []; const w = S.inStore(m) ? "tucked" : S.comingOut(h.st, m) ? "coming" : S.isCarried(h.st, h.sv, m) ? "onboard" : null; if (w) { heldSay(h, { plate: w }, m); return; } v.pick = { on: true, ids: ids.includes(m.id) ? ids.filter((x) => x !== m.id) : [...ids, m.id] }; return; } v.last = m.id; v.f = firstLive(ctx); return; }
+  if (cell) { const m = S.mibiById(h.st, +cell[1]); if (!m) return; if (v.pick) { const ids = v.pick.ids ?? []; const w = S.inStore(m) ? "tucked" : S.isCarried(h.st, h.sv, m) ? "onboard" : null; if (w) { heldSay(h, { plate: w }, m); return; } v.pick = { on: true, ids: ids.includes(m.id) ? ids.filter((x) => x !== m.id) : [...ids, m.id] }; return; } v.last = m.id; v.f = firstLive(ctx); return; }
   const rail = /^rail\.(.+)$/.exec(cur ?? "");
   if (rail) { if (rail[1] === "add") { const row = b.props.regions.rail.rows.find((x) => x.id === "add"); if (!row) return; if (!row.live) { heldAdd(h, row); return; } openPanel(h, "vivarium", "addRoom"); return; } const to = wallEntry(ctx); if (to) landOn(v, to); else v.nudge = "right"; return; }
   const sort = /^sort\.(\w+)$/.exec(cur ?? ""); if (sort) { v.sort = sort[1]; return; }
@@ -125,7 +122,7 @@ function moveConfirm(h, id, b) {
 // ✓ on a resident of the swap grid: a held one says why; one mibi moving swaps at once ("Swap Orrin with Pip"); several picked choose the leavers one by one and the last choice moves them all, the chosen taking the places the picks vacate, in pick order
 function swapConfirm(h, rid, b) {
   const v = viv(h), st = h.st, M = Sg(h).msg, sw = b.nav.swap, cell = b.props.regions.move.swap.cells.find((c) => +c.id === rid), r = S.mibiById(st, rid); if (!cell || !r) return;
-  if (cell.held) { const lines = M.held[cell.held]; if (lines) say(h, lines, { name: r.name, n: S.backIn(st, r) || 1, Room: b.props.regions.move.swap.room }); else h.say(cell.why); return; }
+  if (cell.held) { const lines = M.held[cell.held]; if (lines) say(h, lines, { name: r.name, Room: b.props.regions.move.swap.room }); else h.say(cell.why); return; }
   const ids = v.move.ids ?? [v.move.id], movers = ids.map((id) => S.mibiById(st, id)).filter(Boolean);
   if (ids.length === 1) {
     const m = movers[0], k = S.swapMibis(st, h.sv, m, r, h.now()); if (!k.ok) return;
@@ -147,10 +144,10 @@ function afterMove(h, m, before) {
   if (shown) v.f = "cell." + m.id;
   else { const now = nb.nav.order.map(Number), was = before.nav.order.map(Number), at = was.indexOf(m.id), next = was.slice(at + 1).concat(was.slice(0, at)).find((x) => now.includes(x)); v.f = next != null ? "cell." + next : "rail." + nb.nav.lit; if (next != null) v.last = next; }
 }
-// Tuck away for the picks: pays the sum, each goes to the store; the picks end, the ring goes to the next mibi of the wall
+// Tuck away for the picks: each goes to your land; the picks end, the ring goes to the next mibi of the wall
 function tuckPicks(h) {
   const v = viv(h), st = h.st, ids = v.pick.ids.slice(), M = Sg(h).msg; let n = 0;
-  for (const id of ids) { const m = S.mibiById(st, id); if (m && S.tuckAway(st, h.sv, m, h.settings, h.now()).ok) n++; }
+  for (const id of ids) { const m = S.mibiById(st, id); if (m && S.tuckAway(st, h.sv, m, h.now()).ok) n++; }
   v.pick = null; say(h, M.tuckedMany, { n }); h.save(); const b = build(h); v.f = b.nav.order.length ? "cell." + b.nav.order[0] : "rail." + b.nav.lit; if (b.nav.order.length) v.last = +b.nav.order[0];
 }
 function heldAdd(h, row) {

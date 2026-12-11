@@ -9,8 +9,7 @@
    522
   ],
   "props": [
-   "room",
-   "reserved"
+   "room"
   ],
   "given": [
    "view",
@@ -649,12 +648,6 @@
    "colour": "fog",
    "rule": "while a mibi is carried in the room view: the room's drop spots (rooms.json drops, painting foot points) in their order, as many as the room has free places, each a 64 x 10 `fog` ellipse outline centred on its foot point"
   },
-  "reserved": {
-   "component": "livingWindow",
-   "part": "reserved",
-   "clip": "window",
-   "rule": "a mibi coming out: its 1 px `fog` silhouette standing on the drop spot it was brought out to, with the waiting lamp on its mark disc; the room counts it"
-  },
   "marks": {
    "disc": {
     "size": [
@@ -672,7 +665,6 @@
    "order": [
     "companionAway",
     "companionDocked",
-    "comingOut",
     "breather",
     "resting",
     "bonded",
@@ -681,7 +673,6 @@
    "masters": {
     "companionAway": "mark-companion-outline-16",
     "companionDocked": "mark-companion-solid-16",
-    "comingOut": "home-lamp-sky-12x12",
     "breather": "mark-breather-16",
     "resting": "mark-asleep-16",
     "bonded": "mark-heart-16",
@@ -695,7 +686,7 @@
   "stage",
   "window (the painting, the cold recess or the bands)",
   "the room's back pieces",
-  "residents, the bed, reserved silhouettes and the room's occluders (by the feet's y)",
+  "residents, the bed and the room's occluders (by the feet's y)",
   "drop spots",
   "the focus set (ring, picture, mark disc, name tag; a carried mibi raised over the hand's target)",
   "mark discs",
@@ -819,9 +810,9 @@
     "group": "resident",
     "id": "resident.<mibi id>",
     "shape": "footprint",
-    "box": "the resident's figure box where the face has stepped it; each sleeper is one, with no lift; a reserved silhouette is one",
+    "box": "the resident's figure box where the face has stepped it; each sleeper is one, with no lift",
     "lift": 0,
-    "present": "the room view at rest: every shown resident, every rester on the bed and every reserved silhouette"
+    "present": "the room view at rest: every shown resident, every rester on the bed"
    },
    "room": {
     "group": "room",
@@ -1285,12 +1276,12 @@
    "count": "{a} of 8",
    "full": "full",
    "all": "All rooms",
-   "tucked": "Tucked away",
+   "tucked": "Your land",
    "add": "Add a room"
   },
   "band": {
    "add": "Add a room ⚡{p}",
-   "tucked": "Tucked away",
+   "tucked": "Your land",
    "full": "full",
    "more": "+{n}"
   },
@@ -1300,17 +1291,15 @@
    "choose": "choose",
    "setDown": "Set {name} down",
    "swap": "Swap {a} and {b}",
-   "tuck": "Tuck {name} away ⚡{p}",
-   "bringOut": "Bring {name} out ⚡{p}",
+   "tuck": "Tuck {name} away",
+   "bringOut": "Bring {name} back",
    "breed": "Pair {a} and {b}",
    "plate": {
     "look": "Look at {name}",
     "takealong": "Take {name} along",
     "bringhome": "Bring {name} home",
-    "tuck": "Tuck {name} away ⚡{p}",
-    "out": "Bring {name} out ⚡{p}",
-    "tuckFree": "Tuck {name} away · free",
-    "outFree": "Bring {name} out · free · at once",
+    "tuck": "Tuck {name} away",
+    "out": "Bring {name} back",
     "breed": "Pair {name} with…",
     "return": "Return {name}",
     "nursery": "Go to the Nursery",
@@ -1323,7 +1312,7 @@
    "pick": "Pick {name}",
    "unpick": "Unpick {name}",
    "where": "{name} · {room} {a} of 8",
-   "whereTucked": "{name} · Tucked away",
+   "whereTucked": "{name} · Your land",
    "pillOn": "Pick several",
    "pillOff": "End picking"
   },
@@ -1332,9 +1321,7 @@
    "takealong": "Take along",
    "bringhome": "Bring home",
    "tuck": "Tuck away",
-   "out": "Bring out",
-   "tuckFree": "free",
-   "outFree": "free · at once",
+   "out": "Bring back",
    "breed": "Pair",
    "return": "Return",
    "nursery": "Your first pod is in the nursery",
@@ -1353,8 +1340,6 @@
    "away": "away with the Companion",
    "awayLines": ["away with", "the Companion"],
    "docked": "on the Companion",
-   "coming": "back in {n} {turn|turns}",
-   "comingOne": "back in 1 turn",
    "resting": "resting after a pair",
    "bonded": "bonded",
    "elder": "elder",
@@ -1363,20 +1348,13 @@
   "why": {
    "move": "{Room} {a} of 8, then {b} of 8",
    "full": "{Room} is full",
-   "tuck": "Frees its place · bringing it out costs ⚡{p} and {n} {turn|turns}",
-   "out": "⚡{p} · back in {n} {turn|turns}",
-   "tuckBonded": "Frees its place · bonded, so it comes back free and at once",
-   "outBonded": "Free · bonded, so it is back at once",
-   "outPlace": "Bring out needs a free place",
-   "short": "Needs {p} Energy · you have {e}",
+   "tuck": "Free and at once · frees her place",
+   "out": "Free and at once",
+   "outPlace": "Bring back needs a free place",
    "last": "Your last mibi at home stays",
    "onboard": "On the Companion · bring it home first",
-   "tucked": "Tucked away · bring it out first",
-   "coming": "Back in {n} {turn|turns}",
-   "comingOne": "Back in 1 turn",
+   "tucked": "She is on your land",
    "away": "{name} is away · its place is kept",
-   "kept": "Kept for {name} · back in {n} {turn|turns}",
-   "keptOne": "Kept for {name} · back in 1 turn",
    "noPlace": "No place free · move one or add a room",
    "noPlace4": "No place free · move one",
    "take": "Goes with the Companion · {k} of 3 · keeps its place",
@@ -1397,7 +1375,7 @@
    "pairKin": "{kin}",
    "partnerKind": "another kind",
    "partnerYoung": "young · grows up {when}",
-   "partnerTucked": "tucked away · bring it out first",
+   "partnerTucked": "on your land · bring her back first",
    "partnerOut": "out with the Companion",
    "partnerResting": "resting after a pair",
    "resting": "resting · {n} min",
@@ -1419,15 +1397,7 @@
   "msg": {
    "moved": "{name} moves to the {Room} room",
    "swapped": "{name} and {name2} swap places",
-   "tucked": "{name} is tucked away",
-   "reserved": [
-    "A place is kept for {name}",
-    "It is back in {n} {turn|turns}"
-   ],
-   "reservedOne": [
-    "A place is kept for {name}",
-    "It is back in 1 turn"
-   ],
+   "tucked": "{name} is tucked away on your land.",
    "back": "{name} is back",
    "held": {
     "take": [
@@ -1447,12 +1417,8 @@
      "Its place is kept"
     ],
     "tucked": [
-     "{name} is tucked away",
-     "Bring it out first"
-    ],
-    "coming": [
-     "{name} is on its way back",
-     "Back in {n} {turn|turns}"
+     "She is on your land",
+     "Bring her back first"
     ],
     "noPlace": [
      "No place is free",
@@ -1487,15 +1453,11 @@
     "last": [
      "Your last mibi at home stays"
     ],
-    "short": [
-     "Needs {p} Energy",
-     "You have {e}"
-    ],
     "bond": [
      "A bond is for good"
     ],
     "outPlace": [
-     "Bring out needs a free place"
+     "Bring back needs a free place"
     ],
     "kind": [
      "Another kind",
@@ -1513,7 +1475,7 @@
    "movedTo": "{name} is in {Room}",
    "moveFull": "{Room} is full",
    "movedMany": "{n} are in {Room}",
-   "tuckedMany": "{n} are tucked away",
+   "tuckedMany": "{n} are tucked away on your land.",
    "moveTight": "{Room} has {f} free · swap {k}",
    "swapChosen": "{name} is chosen"
   },
@@ -1525,7 +1487,7 @@
   "note": "the collection v2 design §10: the copy's words; text only for what varies",
   "rail": {
    "all": "All",
-   "tucked": "Tucked away",
+   "tucked": "Your land",
    "add": "Add a room",
    "count": "{a} of 8",
    "turns": "{n} {turn|turns}",
@@ -1569,7 +1531,7 @@
    "head": "Pair {A} with…",
    "foot": "See {A} and {B}",
    "onboard": "on the Companion",
-   "tucked": "tucked away",
+   "tucked": "She is on your land",
    "rel": {
     "parent": "{name}'s parent",
     "grandparent": "{name}'s grandparent",
@@ -1613,14 +1575,6 @@
     "young": [
      "young",
      "grows up {when}"
-    ],
-    "coming": [
-     "coming out",
-     "back in {n} {turn|turns}"
-    ],
-    "comingOne": [
-     "coming out",
-     "back in 1 turn"
     ]
    }
   }

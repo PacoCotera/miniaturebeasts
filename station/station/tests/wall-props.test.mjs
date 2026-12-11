@@ -80,21 +80,21 @@ test("room ticks by the bought order: six hues, then the same hues broken for ro
   assert.deepEqual(cells.map((c) => [c.dim, c.tick?.n ?? null]).sort(), [[false, 1], [false, 2], [true, null]].sort());
 });
 
-test("the marks: one a portrait, the first that applies (companion, coming out, asleep, bonded heart, elder); the tucked wear the cold mark", () => {
-  const st = world(1); const [a, b, c, d] = fillRooms(st, [4]); b.bonded = true; c.tucked = { turn: 5, seq: 1, from: 0 }; c.room = c.slot = c.bay = null; d.tucked = { turn: 5, seq: 2, from: 0, out: 7 }; d.room = 0; d.slot = 3;
+test("the marks: one a portrait, the first that applies (companion, asleep, bonded heart, elder); the tucked wear the cold mark", () => {
+  const st = world(1); const [a, b, c] = fillRooms(st, [4]); b.bonded = true; c.tucked = { turn: 5, seq: 1, from: 0 }; c.room = c.slot = c.bay = null;
   const cells = Object.fromEntries(build(st).props.regions.wall.cells.map((x) => [x.id, x])); const sv = sv0({ carried: [a.id] });
-  assert.match(cells[b.id].mark, /mark-heart-16/); assert.match(cells[c.id].mark, /mark-cold-16/); assert.match(cells[d.id].mark, /home-lamp-sky-12x12/);
+  assert.match(cells[b.id].mark, /mark-heart-16/); assert.match(cells[c.id].mark, /mark-cold-16/);
   const w = wallBuild({ st, sv, settings, docked: true, light: "day", focus: null }, spec, frameSpec, home, pods), ca = w.props.regions.wall.cells.find((x) => x.id === String(a.id)); assert.match(ca.mark, /mark-companion-solid-16/);
 });
 
 test("the card: the ringed mibi's name, looks, plates in their order (Look, Move to, Take along, Tuck away, Cross, Return), its room band; the footer names the act and where it lives", () => {
   const st = world(2); const ms = fillRooms(st, [3, 2]); const b = build(st, { focus: "cell." + ms[1].id }), C = b.props.regions.card;
-  assert.deepEqual([C.state, C.name, C.id], ["mibi", ms[1].name, String(ms[1].id)]); assert.deepEqual(C.plates.map((p) => p.verb), ["Look", "Move to", "Take along", "Tuck away", "Pair", "Return"]); assert.equal(C.plates[3].price, "⚡ 2");
+  assert.deepEqual([C.state, C.name, C.id], ["mibi", ms[1].name, String(ms[1].id)]); assert.deepEqual(C.plates.map((p) => p.verb), ["Look", "Move to", "Take along", "Tuck away", "Pair", "Return"]); assert.equal(C.plates[3].price, "", "Tuck away is free");
   assert.deepEqual([C.room.kind, C.room.name, C.room.n, C.room.of, C.room.opens], ["room", "Roots", 3, 8, true]); assert.match(C.picture, /:120x124(:|$)/);
   assert.equal(b.line.ok, "Open " + ms[1].name); assert.equal(b.line.subject, ms[1].name + " · Roots 3 of 8"); assert.equal(b.line.back, "Vivarium");
   assert.equal(build(st, { focus: "plate.0" , last: ms[1].id }).line.ok, "Look at " + ms[1].name);
   const t = ms[0]; t.tucked = { turn: 5, seq: 1, from: 0 }; t.room = t.slot = t.bay = null; const tb = build(st, { focus: "cell." + t.id });
-  assert.equal(tb.line.subject, t.name + " · Tucked away"); assert.deepEqual(tb.props.regions.card.plates.filter((p) => !p.held).map((p) => p.verb), ["Look", "Bring out"]); assert.equal(tb.props.regions.card.room.kind, "tucked");
+  assert.equal(tb.line.subject, t.name + " · Your land"); assert.deepEqual(tb.props.regions.card.plates.filter((p) => !p.held).map((p) => p.verb), ["Look", "Bring back"]); assert.equal(tb.props.regions.card.room.kind, "tucked");
 });
 
 test("the scroll: whole rows, the ring's row always whole and on screen; the track shows when more rows than fit", () => {
@@ -166,11 +166,11 @@ test("Move to inside a room filter: the moved mibi leaves the wall and the ring 
 });
 
 // ---- Pick several (spec §7) ----
-test("Pick several: the pill reads Picking · n, the card becomes the pick pane (n picked, the faces strip, Move to · Tuck away ⚡ total · Clear picks), picks out of view are counted, Tuck away is held when it would take the last mibi at home", () => {
+test("Pick several: the pill reads Picking · n, the card becomes the pick pane (n picked, the faces strip, Move to · Tuck away · Clear picks), picks out of view are counted, Tuck away is held when it would take the last mibi at home", () => {
   const st = world(2); const ms = fillRooms(st, [4, 3]); const ids = [ms[0].id, ms[1].id, ms[5].id];
   const b = build(st, { pick: { on: true, ids }, focus: "cell." + ms[2].id }), C = b.props.regions.card;
   assert.equal(b.props.regions.toolbar.pill.text, "Picking · 3"); assert.deepEqual(b.props.regions.wall.cells.filter((c) => c.picked).map((c) => c.id).sort(), ids.map(String).sort()); assert.equal(b.line.back, "Cancel");
-  assert.deepEqual([C.state, C.name, C.faces.length, C.more], ["picks", "3 picked", 3, 0]); assert.deepEqual(C.plates.map((p) => p.verb), ["Move to", "Tuck away", "Clear picks"]); assert.equal(C.plates[1].price, "⚡ 6", "two places each: 2 + 2 + 2"); assert.deepEqual(C.plates.map((p) => p.held), [false, false, false]);
+  assert.deepEqual([C.state, C.name, C.faces.length, C.more], ["picks", "3 picked", 3, 0]); assert.deepEqual(C.plates.map((p) => p.verb), ["Move to", "Tuck away", "Clear picks"]); assert.equal(C.plates[1].price, "", "Tuck away is free"); assert.deepEqual(C.plates.map((p) => p.held), [false, false, false]);
   assert.equal(b.line.ok, "Pick " + ms[2].name, "on a portrait: Pick {name}"); assert.equal(build(st, { pick: { on: true, ids }, focus: "cell." + ms[0].id }).line.ok, "Unpick " + ms[0].name);
   const view = build(st, { pick: { on: true, ids }, filter: "0" }); assert.equal(view.props.regions.card.name, "3 picked (1 out of view)");
   const allB = build(st, { pick: { on: true, ids: ms.map((x) => x.id) } }), all = allB.props.regions.card; assert.deepEqual([all.plates[1].held, allB.nav.plates[1].why], [true, "Your last mibi at home stays"], "all of them picked: the last at home stays");
@@ -178,10 +178,10 @@ test("Pick several: the pill reads Picking · n, the card becomes the pick pane 
   const four = build(st, { pick: { on: true, ids: ms.slice(0, 6).map((x) => x.id) } }).props.regions.card; assert.deepEqual([four.faces.length, four.more], [4, 2], "up to four faces and +n");
 });
 
-test("Pick several on the host: Tuck away pays the sum and tucks every pick, Clear picks empties them, Move to takes every pick at home to a room with space (the count change on the row), a room with too little space reads its free places", () => {
+test("Pick several on the host: Tuck away tucks every pick, Clear picks empties them, Move to takes every pick at home to a room with space (the count change on the row), a room with too little space reads its free places", () => {
   const st = world(3); const ms = fillRooms(st, [4, 6, 1]); S.addRoom(st, { ...settings, rooms: 3 }); st.turn += 5; st.rooms = 4; st.e = 99; const h = hostFor(st), v = h.ui.viv; h.settings.rooms = 4;
   v.pick = { on: true, ids: [ms[0].id, ms[1].id, ms[2].id] }; v.f = "plate.1"; v.last = ms[0].id; const e0 = st.e; INTENTS.vivarium.intent(h, "plate.1", "confirm");
-  assert.deepEqual([ms[0], ms[1], ms[2]].map((x) => S.inStore(x)), [true, true, true]); assert.equal(st.e, e0 - 6); assert.equal(v.pick, null); assert.match(h.said.at(-1), /3 are tucked away/);
+  assert.deepEqual([ms[0], ms[1], ms[2]].map((x) => S.inStore(x)), [true, true, true]); assert.equal(st.e, e0, "free"); assert.equal(v.pick, null); assert.match(h.said.at(-1), /3 are tucked away on your land/);
   const b = fillRooms(st, [0, 0, 0, 2]).length; void b; st.e = 99; const live = st.mibis.filter((x) => !S.inStore(x)); v.pick = { on: true, ids: [live[0].id, live[1].id] }; v.f = "plate.2"; INTENTS.vivarium.intent(h, "plate.2", "confirm");
   assert.deepEqual(v.pick, { on: true, ids: [] }, "Clear picks");
   v.pick = { on: true, ids: [live[0].id, live[1].id, live[2].id] }; v.f = "plate.0"; INTENTS.vivarium.intent(h, "plate.0", "confirm"); assert.deepEqual(v.move.ids, v.pick.ids);
@@ -214,17 +214,16 @@ test("the card's plates act by their act, not their place: Tuck away on the Wall
 
 // ---- the swap into a full room (the collection design §6) ----
 const hv = (h) => h.ui.viv;
-test("the swap into a full room: the card shows that room's residents, 4 across in 64 px faces; a traveller and one coming out are dim and held with their reason; the footer names the swap; Back returns to the room list", () => {
+test("the swap into a full room: the card shows that room's residents, 4 across in 64 px faces; a traveller is dim and held with their reason; the footer names the swap; Back returns to the room list", () => {
   const st = world(2); const ms = fillRooms(st, [3, 8]); st.e = 99; const m = ms[0], inB = S.inRoom(st, 1);
-  st.dock = { docked: true, at: T0 }; const sv = sv0({ carried: [inB[1].id] }); inB[2].tucked = { turn: st.turn | 0, seq: 1, from: 1, out: (st.turn | 0) + 2, shift: 2, spot: 0 }; inB[2].room = 1;
+  st.dock = { docked: true, at: T0 }; const sv = sv0({ carried: [inB[1].id] });
   const b = wallBuild({ st, sv, settings: { ...settings, rooms: 2 }, docked: true, light: "day", focus: null, move: { id: m.id, swap: { room: 1, chosen: [] } } }, spec, frameSpec, home, pods), M = b.props.regions.move, W = M.swap;
   assert.deepEqual(validate(b.props, schema), []); assert.equal(W.cells.length, 8); assert.equal(W.room, "Reeds"); assert.equal(W.label, "", "one mibi: no choose count");
-  assert.deepEqual(W.cells.map((c) => c.held), ["", "onboard", "coming", "", "", "", "", ""]); assert.ok(W.cells.every((c) => /:64x66(:|$)/.test(c.picture) || c.held), "the faces are the 64 px portraits");
+  assert.deepEqual(W.cells.map((c) => c.held), ["", "onboard", "", "", "", "", "", ""]); assert.ok(W.cells.every((c) => /:64x66(:|$)/.test(c.picture) || c.held), "the faces are the 64 px portraits");
   assert.deepEqual(b.props.focus.targets.map((t) => t.group), Array(8).fill("swap"), "the grid is the only target"); assert.equal(b.props.focus.cur, "swap." + W.cells[0].id, "the ring starts on the first resident that can move");
   assert.equal(b.line.ok, "Swap " + m.name + " with " + W.cells[0].name); assert.equal(b.line.back, "Cancel"); assert.equal(b.line.subject, W.cells[0].name + " · Reeds 8 of 8", "the footer centre is the ringed resident and its room");
   const held = wallBuild({ st, sv, settings: { ...settings, rooms: 2 }, docked: true, light: "day", focus: "swap." + W.cells[1].id, move: { id: m.id, swap: { room: 1, chosen: [] } } }, spec, frameSpec, home, pods);
   assert.equal(held.props.regions.move.swap.why, "On the Companion · bring it home first"); assert.equal(held.line.ok, null, "a held resident: no ✓ act");
-  assert.equal(wallBuild({ st, sv, settings: { ...settings, rooms: 2 }, docked: true, light: "day", focus: "swap." + W.cells[2].id, move: { id: m.id, swap: { room: 1, chosen: [] } } }, spec, frameSpec, home, pods).props.regions.move.swap.why, "Back in 2 turns");
 });
 
 test("the swap on the host: the grid walks as a grid, ✓ swaps the two at once (the counts do not change), ✓ on a held resident says why and moves nothing", () => {
@@ -303,21 +302,21 @@ test("the crumb: the top bar reads Vivarium | Mibis on the Wall", () => {
   const st = world(1); fillRooms(st, [3]); assert.deepEqual(build(st).top, { readout: { text: "| Mibis", mark: null } });
 });
 
-test("a rest in minutes (spec §3, §5): the disc after coming out and before asleep, the card's state in the pairing screen's words with the mark, Breed live with the minutes on its plate", () => {
+test("a rest in minutes (spec §3, §5): the disc before asleep, the card's state in the pairing screen's words with the mark, Breed live with the minutes on its plate", () => {
   const { st, fen, sky } = pairWorld(); rests(sky);
   const b = build(st, { focus: "cell." + sky.id, last: sky.id }), cell = b.props.regions.wall.cells.find((c) => c.id === String(sky.id)); assert.match(cell.mark, /mark-breather-16/, "the disc on the wall portrait");
   assert.match(b.props.regions.card.stateLines[0], /^resting · \d+ min$/); assert.equal(b.props.regions.card.stateLines.length, 1); assert.match(b.props.regions.card.mark, /mark-breather-16/);
   const plate = b.props.regions.card.plates[4]; assert.equal(plate.held, false, "Breed is live"); assert.match(plate.price, /^resting · \d+ min$/, "the minutes ride on the plate");
   assert.equal(S.mibiStage(st, sky, settings) === "juvenile" ? "x" : markOf(st, sv0(), sky, settings, true), "breather", "before asleep");
   sky.bonded = true; assert.equal(markOf(st, sv0(), sky, settings, false), "breather", "and before the heart");
-  sky.tucked = { turn: st.turn, seq: 1, from: 0, out: st.turn + 2, shift: 2, spot: 0 }; assert.equal(markOf(st, sv0(), sky, settings, false), "comingOut", "after coming out"); void fen;
+  void fen;
 });
 test("the partner's state on the pair card: each part between · its own line, no line ends in a hanging word; the rest leads with its mark", () => {
   const { st, fen, bud, sky } = pairWorld();
   const lines = (x) => build(st, { pair: { a: fen.id }, focus: "cell." + x.id }).props.regions.card.stateLines;
   rests(sky); assert.equal(lines(sky).length, 1); assert.match(lines(sky)[0], /^resting · \d+ min$/); assert.equal(lines(bud)[0], "young"); assert.match(lines(bud)[1], /^grows up (in \d+ (turns?|minutes|hours)|in an hour|soon)$/);
   for (const l of [...lines(sky), ...lines(bud)]) assert.ok(!/(·|\bcan|\bin)$/.test(l), l);
-  const away = pairWorld(); away.moss.tucked = { turn: away.st.turn, seq: 1, from: 1 }; assert.deepEqual(build(away.st, { pair: { a: away.fen.id }, focus: "cell." + away.moss.id }).props.regions.card.stateLines, ["tucked away"]);
+  const away = pairWorld(); away.moss.tucked = { turn: away.st.turn, seq: 1, from: 1 }; assert.deepEqual(build(away.st, { pair: { a: away.fen.id }, focus: "cell." + away.moss.id }).props.regions.card.stateLines, ["She is on your land"]);
 });
 test("the swap grid's words: Keep {name} in {Room} on a chosen resident, the picks that stay read one wording, no string talks about the build", () => {
   const st = world(2); const ms = fillRooms(st, [3, 7]); st.e = 99; const picks = [ms[0].id, ms[1].id, ms[3].id], inB = S.inRoom(st, 1).map((x) => x.id);

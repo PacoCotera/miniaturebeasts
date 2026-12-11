@@ -359,12 +359,12 @@ export function noteCarried(st, sv, now = Date.now()) {
   for (const id of back) { const m = mibiById(st, id); if (m && !m.released && now >= GOOD_CLOCK) m.roomSince = now; }
   f.carriedSeen = held.slice(); return back;
 }
-export const homeMibis = (st, sv) => { const c = carriedIds(st, sv); return st.mibis.filter((m) => !m.released && !c.includes(m.id) && !inStore(m) && !comingOut(st, m)); };   // tucked away or on its way back: not at home (the put-away rules)
+export const homeMibis = (st, sv) => { const c = carriedIds(st, sv); return st.mibis.filter((m) => !m.released && !c.includes(m.id) && !inStore(m)); };   // tucked away: not at home
 // A Station request to take a mibi with the Companion or bring it home: queued, applied by the Companion at the dock. why: "full" | "carried" | "not-carried" | "released" | "unknown".
 function carryOp(st, sv, m, op) {
   if (!m || !mibiById(st, m.id)) return { ok: false, why: "unknown" };
   const proj = projectCarried(st, sv);
-  if (op === "add") { if (m.released) return { ok: false, why: "released" }; if (inStore(m) || comingOut(st, m)) return { ok: false, why: "tucked" }; if (proj.includes(m.id)) return { ok: false, why: "carried" }; if (proj.length >= CARRY_MAX) return { ok: false, why: "full" }; }
+  if (op === "add") { if (m.released) return { ok: false, why: "released" }; if (inStore(m)) return { ok: false, why: "tucked" }; if (proj.includes(m.id)) return { ok: false, why: "carried" }; if (proj.length >= CARRY_MAX) return { ok: false, why: "full" }; }
   else if (!proj.includes(m.id)) return { ok: false, why: "not-carried" };
   st.carryReqs.push({ seq: ++st.carrySeq, op, id: m.id });
   logEv(st, op === "add" ? m.name + " chosen to go with you" : m.name + " chosen to come home");
@@ -1149,17 +1149,17 @@ export function placeYoung(st, id, room, settings = DEFAULT_SETTINGS, now = Date
   logEv(st, young.name + " takes a place in the " + roomName(st, place.room) + " room");
   return { ok: true, ...place, mibi: young };
 }
-// Make room for her by tucking `victim` away at Tuck away's own price, then place her in its room. { ok: false, key } is tuckAway's or placeYoung's refusal; nothing is spent on one.
+// Make room for her by tucking `victim` away, then place her in its room. { ok: false, key } is tuckAway's or placeYoung's refusal; nothing is spent on one.
 export function makeRoomFor(st, sv, id, victim, settings = DEFAULT_SETTINGS) {
   if (youngCapsule(st, id) < 0) return { ok: false, key: "gone" };
-  const room = victim.room, tucked = tuckAway(st, sv, victim, settings); if (!tucked.ok) return tucked;
+  const room = victim.room, tucked = tuckAway(st, sv, victim); if (!tucked.ok) return tucked;
   return placeYoung(st, id, room, settings);
 }
-// She goes to the land at once: kept outside time as a tucked-away mibi, at Tuck away's price, her capsule free. { ok } or tuckAway's refusal (nothing moves).
+// She goes to the land at once: kept outside time as a tucked-away mibi, her capsule free. { ok } or tuckAway's refusal (nothing moves).
 export function youngToLand(st, sv, id, settings = DEFAULT_SETTINGS, now = Date.now()) {
   if (youngCapsule(st, id) < 0) return { ok: false, key: "gone" };
-  const block = tuckBlock(st, sv, mibiById(st, id), settings); if (block) return { ok: false, ...block };
-  return tuckAway(st, sv, leaveCapsule(st, id, now), settings, now);
+  const block = tuckBlock(st, sv, mibiById(st, id)); if (block) return { ok: false, ...block };
+  return tuckAway(st, sv, leaveCapsule(st, id, now), now);
 }
 // Return a mibi to the wild: no Essence (owner 2026-10-28 23:16), a field-guide note, the release handed to the
 // Companion at the next dock. Never a bonded mibi, one carried by the Companion or waiting to be. A young mibi may go.
@@ -1168,8 +1168,7 @@ export function returnMibiBlock(st, sv, m) {
   if (m.bonded) return "a bonded mibi stays";
   if (carriedIds(st, sv).includes(m.id)) return "already with you";
   if (pendingCarry(st, sv).some((r) => r.op === "add" && r.id === m.id)) return "goes at the next dock";
-  if (inStore(m)) return "tucked away · bring it out first";
-  if (comingOut(st, m)) return "back in " + plural(backIn(st, m), "turn");
+  if (inStore(m)) return "on your land · bring her back first";
   if (lastAtHome(st, sv, m)) return "your last mibi at home stays";   // the same guard as Tuck away (the put-away rules, audit m10)
   return "";
 }
@@ -1226,7 +1225,7 @@ const pairWho = (a, b) => (!a || !b ? "pick two" : a === b || a.id === b.id ? "o
 const pairKind = (a, b) => (speciesOf(a) !== speciesOf(b) ? "another species" : a.genome && b.genome && versionRefusal(frameFor(a), a.genome, b.genome) ? "too different" : "");   // a version-4 and a version-5 Loika carry different loci: never crossed, never a crash
 const pairHistory = (st, a, b) => (a.released || b.released ? "gone to the wild" : directKinOf(st, a, b) ? FAMILY : "");
 const pairStage = (st, a, b, settings) => (!isAdult(st, a, settings) || !isAdult(st, b, settings) ? "not adult" : "");
-const pairTucked = (st, a, b) => (inStore(a) || inStore(b) || comingOut(st, a) || comingOut(st, b) ? "tucked away" : "");   // it cannot cross until it is back (the put-away rules)
+const pairTucked = (st, a, b) => (inStore(a) || inStore(b) ? "on your land" : "");   // it cannot cross until it is back (the put-away rules)
 const pairCarried = (st, sv, a, b) => (isCarried(st, sv, a) || isCarried(st, sv, b) ? "away" : "");
 export function pairBlock(st, sv, a, b, settings = DEFAULT_SETTINGS) {
   return pairWho(a, b) || pairKind(a, b) || pairHistory(st, a, b) || pairStage(st, a, b, settings) || pairTucked(st, a, b) || pairCarried(st, sv, a, b);
@@ -1243,7 +1242,7 @@ export function restingLine(st, first, second, now = Date.now()) {
   return "";
 }
 // The partners of an adult or an elder, in place order. A carried partner, docked or away (R4b), is kept in the list marked `away: true` (its face is drawn dimmed and it cannot be picked), not dropped.
-export const crossPartners = (st, sv, a, settings = DEFAULT_SETTINGS) => st.mibis.filter((m) => m !== a && !m.released && speciesOf(m) === speciesOf(a) && isAdult(st, m, settings)).map((m) => { const kin = directKinOf(st, a, m), away = isCarried(st, sv, m) || inStore(m) || comingOut(st, m); return kin || away ? { ...m, ...(away ? { away: true } : {}), ...(kin ? { family: kin.rel } : {}) } : m; });   // tucked away or on its way back: listed dimmed, never picked (the put-away rules); family: listed, marked with the relation, never picked
+export const crossPartners = (st, sv, a, settings = DEFAULT_SETTINGS) => st.mibis.filter((m) => m !== a && !m.released && speciesOf(m) === speciesOf(a) && isAdult(st, m, settings)).map((m) => { const kin = directKinOf(st, a, m), away = isCarried(st, sv, m) || inStore(m); return kin || away ? { ...m, ...(away ? { away: true } : {}), ...(kin ? { family: kin.rel } : {}) } : m; });   // tucked away or on its way back: listed dimmed, never picked (the put-away rules); family: listed, marked with the relation, never picked
 // The first pair at home that could be paired now (same species, adults, not family, both at home: pairBlock holds nothing back; a rest or a busy capsule never does), in mibi id order: { a, b } or null.
 export function crossPair(st, sv, settings = DEFAULT_SETTINGS) {
   const living = st.mibis.filter((m) => !m.released).sort((x, y) => x.id - y.id);
@@ -1387,84 +1386,59 @@ export function seedSiblings(st, species, seed, settings = DEFAULT_SETTINGS) {
   return { ok: made.length === 2, parents: [a, b], mibis: made, msg: made.length === 2 ? made.map((m) => m.name).join(" and ") + ", siblings of " + a.name + " and " + b.name : "no place free for both siblings" };
 }
 
-// --- Tucked away (the put-away rules; the manager's design): a mibi kept outside time, its place freed --------------------------------------
-// A tucked-away mibi is still the player's and alive, but not at home: m.tucked = { turn, seq, at } while it is in the store (no room, no place: m.room and m.slot are null), and m.tucked.out, the world
-// turn it is back at, once Bring out is pressed (its place is reserved then: m.room and m.slot are set and the room counts it). Its clocks stop: its stage and its turns are read at m.tucked.turn while it is
-// in the store; at the press of Bring out its born (and grownTurn) move on by the turns it was away, so they restart where they stopped when it is back (stageTurn). The store has no limit (lead ruling
-// 10-28 23:11, M1). Nothing is migrated: an older save has no m.tucked, and nothing reads one it does not hold. The prices are Energy, the rooms' own currency (the put-away rules, all tune).
-export const TUCK = { floor: 2 /* Energy at least, to tuck away */, out: 2 /* Energy to bring out */, turns: 2 /* world turns until it is back */ };
-// The next room's price in Energy on the ladder: 4, 8, 12, then 4 more each (the put-away rules; it still stands for the put-away price below when no room can be added)
-export const nextRoomPrice = (st) => ladderPrice(st.rooms || 1);
-// Tuck away: the next room's price per place rounded up, never under TUCK.floor; so it never costs less than keeping a room (the put-away rules, the 19:35 ruling)
-// A bonded mibi tucks away and comes out free and at once (owner 2026-11-16: "yes"): pass the mibi as the third argument.
-// A young leaving her capsule for the land holds no place yet and is not yet tucked, so she goes free (owner 2026-11-21, picture 12: going to the land from the hatch costs nothing); one who lives in a room keeps the price.
-export const tuckPrice = (st, settings = DEFAULT_SETTINGS, m = null) => (m?.bonded || (m && m.room == null && !m.tucked) ? 0 : price(Math.max(TUCK.floor, Math.ceil(nextRoomPrice(st) / ROOM)), settings));
-export const bringOutPrice = (st, settings = DEFAULT_SETTINGS, m = null) => (m?.bonded ? 0 : price(TUCK.out, settings));
-export const bringOutTurns = (m) => (m?.bonded ? 0 : TUCK.turns);
-export const inStore = (m) => !!m && !m.released && !!m.tucked && m.tucked.out == null;
-// on its way back: Bring out pressed, its place reserved, the world turn it is back at not reached yet
-export const comingOut = (st, m) => !!m && !m.released && !!m.tucked && m.tucked.out != null && (st.turn | 0) < m.tucked.out;
-export const backIn = (st, m) => (comingOut(st, m) ? m.tucked.out - (st.turn | 0) : 0);
-// the turn a mibi's clocks read: the turn it was tucked away at while it is in the store, the turn it is back at while it comes out (its born moved on at the press), else the world's
-export const stageTurn = (st, m) => (inStore(m) ? m.tucked.turn : comingOut(st, m) ? m.tucked.out : st.turn);
-// The store, in the order the mibis went in.
+// --- Tucked away (your land): a mibi kept outside time, its place freed --------------------------------------
+// A tucked-away mibi is still the player's and alive, but not at home: m.tucked = { turn, seq, at } while it is on the land (no room, no place: m.room and m.slot are null). Its clocks stop: its stage and
+// its turns are read at m.tucked.turn. Bring back puts her in a free room at once: her born (and grownTurn) move on by the turns she was away, so her clocks restart where they stopped. The land has no
+// limit (lead ruling 10-28 23:11, M1). Tuck away and Bring back cost nothing and happen at once (owner 2026-12-11, your land). Nothing is migrated: an older save has no m.tucked, and nothing reads one it does not hold.
+export const inStore = (m) => !!m && !m.released && !!m.tucked;
+// the turn a mibi's clocks read: the turn it was tucked away at while she is on the land, else the world's
+export const stageTurn = (st, m) => (inStore(m) ? m.tucked.turn : st.turn);
+// The land, in the order the mibis went in.
 export const tuckedAway = (st) => st.mibis.filter(inStore).sort((a, b) => (a.tucked.seq ?? 0) - (b.tucked.seq ?? 0) || a.id - b.id);
-// At home and present: in a room, not in the carried set as it will be (projectCarried: a request to go counts), not coming back. The last such mibi stays (the put-away rules; Return takes the same guard, audit m10).
-export const presentAtHome = (st, sv, m) => !!m && !m.released && !inStore(m) && !comingOut(st, m) && m.room != null && !projectCarried(st, sv).includes(m.id);
+// At home and present: in a room, not in the carried set as it will be (projectCarried: a request to go counts). The last such mibi stays (Return takes the same guard, audit m10).
+export const presentAtHome = (st, sv, m) => !!m && !m.released && !inStore(m) && m.room != null && !projectCarried(st, sv).includes(m.id);
 export const lastAtHome = (st, sv, m) => presentAtHome(st, sv, m) && st.mibis.filter((x) => presentAtHome(st, sv, x)).length === 1;
-// What stops Tuck away, as a key, in the put-away rules's order: null when nothing does. { key: "released" | "tucked" | "coming" (n) | "carried" | "last" | "short" (price, have) }
-export function tuckBlock(st, sv, m, settings = DEFAULT_SETTINGS) {
+// What stops Tuck away, as a key: null when nothing does. { key: "released" | "tucked" | "carried" | "last" }
+export function tuckBlock(st, sv, m) {
   if (!m || m.released || !mibiById(st, m.id)) return { key: "released" };
   if (inStore(m)) return { key: "tucked" };
-  if (comingOut(st, m)) return { key: "coming", n: backIn(st, m) };
   if (projectCarried(st, sv).includes(m.id)) return { key: "carried" };
   if (lastAtHome(st, sv, m)) return { key: "last" };
-  const p = tuckPrice(st, settings, m); if (p > 0 && st.e < p) return { key: "short", price: p, have: st.e };
   return null;
 }
-// Tuck away: paid at the press, instant; the place frees at once, the clocks stop. A bond, the stage, everything the mibi is stays.
-export function tuckAway(st, sv, m, settings = DEFAULT_SETTINGS, now = Date.now()) {
-  const b = tuckBlock(st, sv, m, settings); if (b) return { ok: false, ...b };
-  const p = tuckPrice(st, settings, m), room = m.room; st.e -= p;
+// Tuck away: free and at once; the place frees, the clocks stop. A bond, the stage, everything the mibi is stays.
+export function tuckAway(st, sv, m, now = Date.now()) {
+  const b = tuckBlock(st, sv, m); if (b) return { ok: false, ...b };
+  const room = m.room;
   st.tuckSeq = (st.tuckSeq | 0) + 1;
   m.tucked = { turn: st.turn | 0, seq: st.tuckSeq, ...(now >= GOOD_CLOCK ? { at: now } : {}), from: room };
   m.room = m.slot = null; m.bay = null;
-  logEv(st, "Tucked " + m.name + " away" + (p > 0 ? " · " + spendText(p, 0, 0) : "") + (room == null ? "" : " · its place in the " + roomName(st, room) + " room is free"));   // a young sent to the land from her capsule held no place
-  return { ok: true, room, cost: p };
+  logEv(st, "Tucked " + m.name + " away" + (room == null ? "" : " · its place in the " + roomName(st, room) + " room is free"));   // a young sent to the land from her capsule held no place
+  return { ok: true, room };
 }
-// What stops Bring out into room i (i null: any room), as a key: null when nothing does. { key: "notTucked" | "noPlace" | "short" (price, have) }
+// What stops Bring back into room i (i null: any room), as a key: null when nothing does. { key: "notTucked" | "noPlace" }
 export function bringOutBlock(st, sv, m, i = null, settings = DEFAULT_SETTINGS) {
   if (!inStore(m)) return { key: "notTucked" };
   const free = i == null ? freePlace(st, settings) : inRoomCount(st, i) < ROOM && i >= 0 && i < roomCount(st, settings) && !isSettling(st, i) ? i : null;
   if (free == null) return { key: "noPlace" };
-  const p = bringOutPrice(st, settings, m); if (p > 0 && st.e < p) return { key: "short", price: p, have: st.e };
   return null;
 }
 const inRoomCount = (st, i) => inRoom(st, i).length;
-// Bring out into room i: paid at the press, the place reserved then (the lowest free slot of the room); back in TUCK.turns world turns, never sooner, whatever the time at the Station. No cancel, no refund.
+// Bring back into room i: free and at once, in the lowest free slot of the room; her clocks start again where they stopped.
 export function bringOut(st, sv, m, i, settings = DEFAULT_SETTINGS) {
   const b = bringOutBlock(st, sv, m, i, settings); if (b) return { ok: false, ...b };
-  const p = bringOutPrice(st, settings, m); st.e -= p;
   const taken = new Set(inRoom(st, i).map((x) => x.slot)); let slot = 0; while (taken.has(slot)) slot++;
-  const turns = bringOutTurns(m), out = (st.turn | 0) + turns, shift = out - m.tucked.turn;
-  m.born = (m.born | 0) + shift; if (m.grownTurn != null) m.grownTurn += shift;   // the clocks restart where they stopped, at the turn it is back
-  m.tucked = { ...m.tucked, out, shift };
+  const shift = (st.turn | 0) - m.tucked.turn;
+  m.born = (m.born | 0) + shift; if (m.grownTurn != null) m.grownTurn += shift;
+  delete m.tucked; if (Date.now() >= GOOD_CLOCK) m.roomSince = Date.now();
   m.room = i; m.slot = slot; m.bay = i * ROOM + slot;
-  if (turns === 0) { delete m.tucked; if (Date.now() >= GOOD_CLOCK) m.roomSince = Date.now(); logEv(st, m.name + " is back in the " + roomName(st, i) + " room"); }   // a bonded mibi: back at the press, the record closed at once
-  else logEv(st, "Bringing " + m.name + " out" + (p > 0 ? " · " + spendText(p, 0, 0) : "") + " · a place kept in the " + roomName(st, i) + " room · back in " + plural(turns, "turn"));
-  return { ok: true, room: i, slot, out, cost: p };
-}
-// The mibis whose way back is over (the world turn reached m.tucked.out): their record closes (m.tucked goes), they are fresh in their room. Read at the dock and when the manager opens; returns them.
-export function tuckArrivals(st, now = Date.now()) {
-  const back = st.mibis.filter((m) => !m.released && m.tucked && m.tucked.out != null && (st.turn | 0) >= m.tucked.out);
-  for (const m of back) { delete m.tucked; if (now >= GOOD_CLOCK) m.roomSince = now; logEv(st, m.name + " is back in the " + roomName(st, m.room) + " room"); }
-  return back;
+  logEv(st, m.name + " is back in the " + roomName(st, i) + " room");
+  return { ok: true, room: i, slot };
 }
 // Two mibis in two rooms change places (the manager's lift on a mibi): free and instant, a full room is never a dead end; never a traveller, never one coming back. Both rooms keep their counts.
 export function swapBlock(st, sv, a, b) {
   if (!a || !b || a.released || b.released || a === b) return { key: "none" };
   if (inStore(a) || inStore(b)) return { key: "tucked" };
-  if (comingOut(st, a) || comingOut(st, b)) return { key: "coming" };
   if (isCarried(st, sv, a) || isCarried(st, sv, b)) return { key: "carried" };
   if (a.room === b.room) return { key: "own" };
   return null;

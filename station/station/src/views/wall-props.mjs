@@ -15,8 +15,8 @@ import { platesOf, stateWords, restWords, youngWhen } from "./vivarium-props.mjs
 
 const living = (st) => st.mibis.filter((m) => !m.released);
 export const SORTS = ["room", "kind", "age"];
-// Where a mibi is: "room" (present), "carried" (with the Companion, its place kept), "coming" (coming out), "store" (tucked away)
-export function whereOf(st, sv, m) { return S.inStore(m) ? "store" : S.comingOut(st, m) ? "coming" : S.isCarried(st, sv, m) ? "carried" : "room"; }
+// Where a mibi is: "room" (present), "carried" (with the Companion, its place kept), "store" (on your land)
+export function whereOf(st, sv, m) { return S.inStore(m) ? "store" : S.isCarried(st, sv, m) ? "carried" : "room"; }
 const num = (m) => parseInt(String(S.speciesOf(m)).replace(/\D/g, ""), 10) || 0;
 const AGE = { elder: 0, adult: 1, juvenile: 2 };
 // The order of the wall (spec §3): Room: rail order, Tucked away last, inside a room by species number, oldest first, name; Kind: species number, room, oldest first; Age: elder, adult, young, oldest first, name. Tucked away mibis go below the rest in every sort.
@@ -32,7 +32,6 @@ export function markOf(st, sv, m, settings, asleep = false) {
   const w = whereOf(st, sv, m);
   if (w === "store") return "tucked";
   if (w === "carried") return S.docked(st) ? "companionDocked" : "companionAway";
-  if (w === "coming") return "comingOut";
   if (S.restMinutesLeft(st, m) > 0) return "breather";
   if (asleep) return "resting";
   if (m.bonded) return "bonded";
@@ -53,7 +52,6 @@ export function pairWhy(st, sv, x, settings, Sg, a = null) {
   if (kin) return { key: "family", text: W.partnerFamily, rel: kin.rel };
   if (w === "carried") return { key: "onboard", text: P.onboard };
   if (w === "store") return { key: "tucked", text: P.tucked };
-  if (w === "coming") { const n = S.backIn(st, x); return { key: "coming", text: n === 1 ? W.comingOne : fill(W.coming, { n }) }; }
   if (S.mibiStage(st, x, settings) === "juvenile") { const n = youngWhen(st, x, settings); return { key: "young", text: n == null ? W.breedYoung.split(" \u00b7 ")[0] : fill(W.breedYoung, { when: n }) }; }
   return null;
 }
@@ -66,7 +64,7 @@ export function pairOrder(st, sv, a, settings, Sg) {
 // The state of a mibi as the card's lines (spec §5): each part its own line, the mark leading the first; a rest is one line ("resting · n min")
 export function stateLinesOf(st, sv, m, settings, Sg) {
   const S2 = Sg.state;
-  if (!S.inStore(m) && !S.comingOut(st, m) && !S.isCarried(st, sv, m)) { const rest = restWords(st, Sg.why, m); if (rest) return [rest]; }
+  if (!S.inStore(m) && !S.isCarried(st, sv, m)) { const rest = restWords(st, Sg.why, m); if (rest) return [rest]; }
   const one = stateWords(st, sv, m, settings, Sg);
   if (one && one === S2.away && S2.awayLines) return S2.awayLines.slice();   // "away with the Companion" is wider than the card's 108 px line: its own two-line form, never clipped
   return one ? [one] : [];
@@ -75,7 +73,6 @@ export function stateLinesOf(st, sv, m, settings, Sg) {
 export function pairStateLines(why, st, x, settings, Sg) {
   const T = Sg.pair.state, F = (l, n) => fill(l, { n });
   if (why.key === "young") { const n = youngWhen(st, x, settings); return n == null ? [T.young[0]] : T.young.map((l) => fill(l, { when: n })); }
-  if (why.key === "coming") { const n = S.backIn(st, x); return n === 1 ? T.comingOne : T.coming.map((l) => F(l, n)); }
   return [why.text];
 }
 export const kinBand = (k) => (k <= 0 ? "wild" : k < 1 / 16 ? "distant" : k < 1 / 8 ? "cousins" : k < 1 / 4 ? "half" : k < 1 / 2 ? "close" : "same");
@@ -87,7 +84,7 @@ export function wallBuild(m, spec, frame, home, pods) {
   const nRooms = S.roomCount(st, settings), all = living(st), sort = SORTS.includes(m.sort) ? m.sort : "room";
   const roomOf = (v) => (/^\d+$/.test(String(v)) && +v < nRooms ? +v : null);
   const filter = m.filter === "tucked" ? "tucked" : roomOf(m.filter) != null ? roomOf(m.filter) : "all";
-  const markPic = (key) => (key ? slot(spec.regions.marks.masters[key], key === "comingOut" ? [12, 12] : [16, 16]) : "");
+  const markPic = (key) => (key ? slot(spec.regions.marks.masters[key], [16, 16]) : "");
   const pairA = m.pair ? S.mibiById(st, m.pair.a) : null, pairing = !!pairA && !pairA.released && !m.move;   // the partner pick: the wall shows A's species only, A left out
   const pick = !pairing && m.pick && m.pick.on ? m.pick : null, picked = new Set((pick?.ids ?? []).map(String));
 
@@ -170,7 +167,7 @@ export function wallBuild(m, spec, frame, home, pods) {
     const sr = m.move.swap != null ? list.find((x) => x.id === String(m.move.swap.room) && (x.state === "full" || x.state === "tight")) : null;
     if (sr) {
       const SW = W.move.swap, G = SW.grid, S64 = W.wall.steps[G.step], k = sr.need - sr.free, ins = new Set(movers.filter((x) => x.room === +sr.id && !S.inStore(x)).map((x) => x.id)), Wh = Sg.why;
-      const cells = S.inRoom(st, +sr.id).map((x, q) => { const w = whereOf(st, sv, x), nB = S.backIn(st, x), held = w === "carried" ? { key: "onboard", why: Wh.onboard } : w === "coming" ? { key: "coming", why: nB === 1 ? Wh.comingOne : fill(Wh.coming, { n: nB }) } : ins.has(x.id) ? { key: "stays", why: fill(Wh.swapStays, { name: x.name, Room: sr.name }) } : null;
+      const cells = S.inRoom(st, +sr.id).map((x, q) => { const w = whereOf(st, sv, x), held = w === "carried" ? { key: "onboard", why: Wh.onboard } : ins.has(x.id) ? { key: "stays", why: fill(Wh.swapStays, { name: x.name, Room: sr.name }) } : null;
         const base = mibiRequest(st, x, S64.size, settings, light, S64.view), key = markOf(st, sv, x, settings, false);
         return { id: String(x.id), name: x.name, picture: held ? mibiVariantReq(req, base, "dark") : req(base), figure: figureOf(st, x, S64.size, settings, S64.view) ?? [0, 0, S64.size[0], S64.size[1]], mark: markPic(key), held: held ? held.key : "", why: held ? held.why : "", chosen: false, index: q }; });
       const chosen = (m.move.swap.chosen ?? []).map(String).filter((id) => cells.some((c) => c.id === id && !c.held)); for (const c of cells) c.chosen = chosen.includes(c.id);
@@ -185,8 +182,8 @@ export function wallBuild(m, spec, frame, home, pods) {
   if (!all.length) { plates = [{ act: "nursery", verb: Sg.plate.nursery, price: "", held: false, why: "", id: "plate.0" }]; card = { state: "none", name: Sg.wall.none, looks: [], plates: [{ id: "plate.0", verb: Sg.plate.nursery, price: "", held: false }], why: "" }; }
   else if (cmb) {
     const w = whereOf(st, sv, cmb), base = platesOf(st, sv, cmb, settings, Sg, docked), Wh = Sg.why;
-    const held = (why, plate) => ({ held: true, why, plate }), nB = S.backIn(st, cmb);
-    const moveTo = w === "carried" ? held(Wh.onboard, "onboard") : w === "store" ? held(Wh.tucked, "tucked") : w === "coming" ? held(nB === 1 ? Wh.comingOne : fill(Wh.coming, { n: nB }), "coming") : { held: false, why: "" };
+    const held = (why, plate) => ({ held: true, why, plate });
+    const moveTo = w === "carried" ? held(Wh.onboard, "onboard") : w === "store" ? held(Wh.tucked, "tucked") : { held: false, why: "" };
     plates = [base[0], { act: "moveTo", verb: Sg.plate.moveTo, price: "", ...moveTo }, ...base.slice(1)].map((p, k) => ({ ...p, id: "plate." + k }));
     const key = markOf(st, sv, cmb, settings, rest[String(cmb.id)] === "asleep"), tucked = S.inStore(cmb);
     const room = tucked ? { kind: "tucked", name: Sg.rail.tucked, opens: false } : { kind: "room", name: S.roomName(st, cmb.room), n: S.inRoom(st, cmb.room).length, of: S.ROOM, picture: (() => { const th = roomData(S.themeIndex(st, cmb.room)), id = th?.band ? withLight(th.band, light) : ""; return id ? slot(id, W.card.band.slice(2)) : ""; })(), opens: !S.isSettling(st, cmb.room) };
@@ -194,11 +191,11 @@ export function wallBuild(m, spec, frame, home, pods) {
     card = { state: "mibi", id: String(cmb.id), name: cmb.name, looks: looksOf(st, cmb, Sg), bredClose: S.bredClose(st, cmb) ? Sg.card.bredClose : "", stateLines: st1, mark: markPic(key), picture: req(mibiRequest(st, cmb, CS, settings, light, CV)), figure: figureOf(st, cmb, CS, settings, CV) ?? [0, 0, CS[0], CS[1]],
       plates: plates.map((p) => ({ id: p.id, verb: p.verb, price: p.price, held: p.held })), why: "", room };
   } else card = { state: "none", name: "", looks: [], plates: [], why: "" };
-  if (pick && picked.size && !moving) {   // the pick pane (spec §7): "{n} picked", the faces strip and Move to · Tuck away ⚡{total} · Clear picks
-    const mine = [...picked].map((id) => S.mibiById(st, +id)).filter(Boolean), total = mine.reduce((t, x) => t + S.tuckPrice(st, settings, x), 0), homeN = S.homeMibis(st, sv).length, atHome = mine.filter((x) => S.presentAtHome(st, sv, x)).length, Wh = Sg.why;
+  if (pick && picked.size && !moving) {   // the pick pane (spec §7): "{n} picked", the faces strip and Move to · Tuck away · Clear picks
+    const mine = [...picked].map((id) => S.mibiById(st, +id)).filter(Boolean), homeN = S.homeMibis(st, sv).length, atHome = mine.filter((x) => S.presentAtHome(st, sv, x)).length, Wh = Sg.why;
     const out = ordered.filter((x) => picked.has(String(x.id))).length < picked.size ? picked.size - ordered.filter((x) => picked.has(String(x.id))).length : 0;
-    const tuckHeld = atHome >= homeN ? { held: true, why: Wh.last, plate: "last" } : st.e < total ? { held: true, why: fill(Wh.short, { p: total, e: st.e }), plate: "short" } : { held: false, why: "" };
-    plates = [{ act: "moveTo", verb: Sg.plate.moveTo, price: "", held: false, why: "" }, { act: "tuckAway", verb: Sg.plate.tuck, price: S.priceText(total, 0, 0), ...tuckHeld }, { act: "clearPicks", verb: Sg.plate.clearPicks, price: "", held: false, why: "" }].map((p, k) => ({ ...p, id: "plate." + k }));
+    const tuckHeld = atHome >= homeN ? { held: true, why: Wh.last, plate: "last" } : { held: false, why: "" };
+    plates = [{ act: "moveTo", verb: Sg.plate.moveTo, price: "", held: false, why: "" }, { act: "tuckAway", verb: Sg.plate.tuck, price: "", ...tuckHeld }, { act: "clearPicks", verb: Sg.plate.clearPicks, price: "", held: false, why: "" }].map((p, k) => ({ ...p, id: "plate." + k }));
     card = { state: "picks", name: out ? fill(Sg.card.pickedOut, { n: picked.size, m: out }) : fill(Sg.card.picked, { n: picked.size }), looks: [], faces: mine.slice(0, 4).map((x) => req(mibiRequest(st, x, [36, 37], settings, light, "vivariumFace36"))), more: Math.max(0, mine.length - 4), plates: plates.map((p) => ({ id: p.id, verb: p.verb, price: p.price, held: p.held })), why: "" };
   }
   if (pairing && cmb) {   // the pair card (the partner pick): "Cross {A} with…" and A's face, the ringed partner with its kinship, its state and the rests of both; the plate "See this pair"
@@ -229,7 +226,7 @@ export function wallBuild(m, spec, frame, home, pods) {
   const onCell = idOfCell(cur), oc = onCell != null ? S.mibiById(st, onCell) : null;
   if (oc) line.ok = pick ? fill(picked.has(String(oc.id)) ? F.unpick : F.pick, { name: oc.name }) : fill(F.open, { name: oc.name });
   else if (p0 && p0.act === "nursery") line.ok = F.plate.nursery;
-  else if (p0 && !p0.held) { const kk = { look: "look", moveTo: "moveTo", takeAlong: "takealong", bringHome: "bringhome", tuckAway: "tuck", bringOut: "out", breed: "breed", return: "return" }[p0.act]; line.ok = fill(F.plate[p0.free ? kk + "Free" : kk] ?? p0.verb, { name, p: String(p0.price ?? "").replace(/[^0-9]/g, "") }); }
+  else if (p0 && !p0.held) { const kk = { look: "look", moveTo: "moveTo", takeAlong: "takealong", bringHome: "bringhome", tuckAway: "tuck", bringOut: "out", breed: "breed", return: "return" }[p0.act]; line.ok = fill(F.plate[kk] ?? p0.verb, { name }); }
   else if (cur === "rail.add" && rows.find((r) => r.id === "add")?.live) line.ok = Sg.newRoom.action;
   else if (cur === "rail.all") line.ok = F.seeAll;   // ✓ goes into the wall of every room's mibis
   else if (/^rail\./.test(cur) || /^sort\./.test(cur) || cur === "pill") line.ok = cur === "pill" ? (pick ? F.pillOff : F.pillOn) : null;

@@ -16,20 +16,18 @@ const sizeOf = (id) => id.match(/-(\d+)x(\d+)$/).slice(1).map(Number);
 const living = (st) => st.mibis.filter((m) => !m.released);
 // the mibi a target names (resident.<id>), or null
 export const idOf = (t) => { const r = /^resident\.(\d+)$/.exec(t ?? ""); return r ? +r[1] : null; };
-// Where a mibi is: "room" (present in a room), "carried" (with the Companion, its place kept), "coming" (coming out: its place reserved), "store" (tucked away)
+// Where a mibi is: "room" (present in a room), "carried" (with the Companion, its place kept), "store" (tucked away: on your land)
 export function whereOf(st, sv, m) {
   if (S.inStore(m)) return "store";
-  if (S.comingOut(st, m)) return "coming";
   if (S.isCarried(st, sv, m)) return "carried";
   return "room";
 }
-// The tucked away in the order they went in
+// The mibis on your land in the order they went in
 export const store = (st) => S.tuckedAway(st);
 // One mark a mibi, the first that applies (§6): the master id or null. The Companion's two only in the house view.
 export function markOf(st, sv, m, settings, house = false) {
   const w = whereOf(st, sv, m);
   if (w === "carried") return house ? (S.docked(st) ? "companionDocked" : "companionAway") : null;
-  if (w === "coming") return "comingOut";
   if (w === "store") return null;   // tucked away: no mark on the figure; the cold mark heads the chip and the band
   if (m.bonded) return "bonded";
   if (S.mibiStage(st, m, settings) === "elder") return "elder";
@@ -49,7 +47,7 @@ export function partnersOf(st, sv, a, settings) {
   for (const m of living(st)) {
     if (m.id === a.id) continue;
     const w = whereOf(st, sv, m), stage = S.mibiStage(st, m, settings);
-    const why = S.speciesOf(m) !== S.speciesOf(a) ? "kind" : w === "store" || w === "coming" ? "tucked" : w === "carried" ? "out" : stage === "juvenile" ? "young" : null;
+    const why = S.speciesOf(m) !== S.speciesOf(a) ? "kind" : w === "store" ? "tucked" : w === "carried" ? "out" : stage === "juvenile" ? "young" : null;
     const fam = !why || why === "young" || why === "tucked" || why === "out" ? S.directKinOf(st, a, m) : null;   // family comes before any wait: waiting will not help
     out.push({ m, why: fam ? "family" : why, rel: fam ? fam.rel : null, k: why || fam ? null : S.kinshipOf(st, a, m) });
   }
@@ -62,42 +60,41 @@ export const youngTurns = (st, m, settings) => { const aT = settings.adultTurns 
 // the words for it: the real time left on the clock ("in 2 hours", "soon"), or turns for a mibi with no clock; null when it does not grow up
 export const youngWhen = (st, m, settings) => { if (m.bonded && m.grownTurn == null) return null; if (m.growAt > 0) return growIn(Math.max(0, m.growAt - Date.now())); const n = youngTurns(st, m, settings); return "in " + n + (n === 1 ? " turn" : " turns"); };
 
-// What holds a pick up (✓ on a mibi, §3): the message plate's { held, why, plate } for a traveller, one coming out or one tucked away (whose pick up is its Bring out), else null. The card has no Move plate (the sign-off of the build: five plates)
+// What holds a pick up (✓ on a mibi, §3): the message plate's { held, why, plate } for a traveller or one on your land (whose pick up is its Bring back), else null. The card has no Move plate (the sign-off of the build: five plates)
 export function pickHeld(st, sv, m, settings, Sg, docked) {
   if (S.inStore(m)) { const p = platesOf(st, sv, m, settings, Sg, docked).find((x) => x.act === "bringOut"); return p && p.held ? p : null; }
-  const W = Sg.why, w = whereOf(st, sv, m), nB = S.backIn(st, m);
+  const W = Sg.why, w = whereOf(st, sv, m);
   if (w === "carried") return { held: true, why: W.onboard, plate: "onboard" };
-  if (w === "coming") return { held: true, why: nB === 1 ? W.comingOne : fill(W.coming, { n: nB }), plate: "coming" };
   return null;
 }
 // The card's five plates (§2 with the build's sign-off: Look · Take along / Bring home · Tuck away / Bring out · Breed · Return; manager-props plates as built): { id, act, verb, price, held, why, plate (the message plate's key when held) }
 export function platesOf(st, sv, m, settings, Sg, docked) {
-  const W = Sg.why, P = Sg.plate, w = whereOf(st, sv, m), stage = S.mibiStage(st, m, settings), Room = m.room != null ? S.roomName(st, m.room) : "", nB = S.backIn(st, m);
+  const W = Sg.why, P = Sg.plate, w = whereOf(st, sv, m), stage = S.mibiStage(st, m, settings), Room = m.room != null ? S.roomName(st, m.room) : "";
   const held = (why, plate) => ({ held: true, why, plate });
-  const coming = held(nB === 1 ? W.comingOne : fill(W.coming, { n: nB }), "coming"), onboard = held(W.onboard, "onboard"), tucked = held(W.tucked, "tucked");
+  const onboard = held(W.onboard, "onboard"), tucked = held(W.tucked, "tucked");
   const out = [];
   out.push({ act: "look", verb: P.look, price: "", held: false, why: "" });
   { const proj = S.projectCarried(st, sv);
     if (w === "carried") out.push({ act: "bringHome", verb: P.bringhome, price: "", ...(docked ? { held: false, why: fill(W.home, { Room }) } : held(W.homeAway, "away")) });
-    else { let h = null; if (w === "store") h = tucked; else if (w === "coming") h = coming; else if (!docked) h = held(W.takeOut, "out"); else if (proj.length >= S.CARRY_MAX) h = held(W.takeFull, "take");
+    else { let h = null; if (w === "store") h = tucked; else if (!docked) h = held(W.takeOut, "out"); else if (proj.length >= S.CARRY_MAX) h = held(W.takeFull, "take");
       out.push({ act: "takeAlong", verb: P.takealong, price: "", ...(h ?? { held: false, why: fill(W.take, { k: proj.length + 1 }) }) }); } }
   if (w === "store") {
-    const p = S.bringOutPrice(st, settings, m), b = S.bringOutBlock(st, sv, m, null, settings), four = S.roomPrice(st, settings) == null, free = !!m.bonded && p === 0;   // a bonded mibi: free and at once
-    const h = !b ? null : b.key === "noPlace" ? held(four ? W.noPlace4 : W.noPlace, four ? "noPlace4" : "noPlace") : held(fill(W.short, { p, e: st.e }), "short");
-    out.push({ act: "bringOut", verb: P.out, price: free ? P.outFree : S.priceText(p, 0, 0), ...(free ? { free: true } : {}), ...(h ?? { held: false, why: free ? W.outBonded : fill(W.out, { p, n: S.TUCK.turns }) }) });
+    const b = S.bringOutBlock(st, sv, m, null, settings), four = S.roomPrice(st, settings) == null;
+    const h = !b ? null : held(four ? W.noPlace4 : W.noPlace, four ? "noPlace4" : "noPlace");
+    out.push({ act: "bringOut", verb: P.out, price: "", ...(h ?? { held: false, why: W.out }) });
   } else {
-    const p = S.tuckPrice(st, settings, m), b = S.tuckBlock(st, sv, m, settings), free = !!m.bonded && p === 0;
-    const h = !b ? null : b.key === "carried" ? onboard : b.key === "coming" ? coming : b.key === "last" ? held(W.last, "last") : b.key === "short" ? held(fill(W.short, { p: b.price, e: b.have }), "short") : tucked;
-    out.push({ act: "tuckAway", verb: P.tuck, price: free ? P.tuckFree : S.priceText(p, 0, 0), ...(free ? { free: true } : {}), ...(h ?? { held: false, why: free ? W.tuckBonded : fill(W.tuck, { p: S.bringOutPrice(st, settings), n: S.TUCK.turns }) }) });
+    const b = S.tuckBlock(st, sv, m);
+    const h = !b ? null : b.key === "carried" ? onboard : b.key === "last" ? held(W.last, "last") : tucked;
+    out.push({ act: "tuckAway", verb: P.tuck, price: "", ...(h ?? { held: false, why: W.tuck }) });
   }
   { let h = null; const nY = youngWhen(st, m, settings);
-    if (w === "carried") h = held(Sg.why.partnerOut, "onboard"); else if (w === "store") h = tucked; else if (w === "coming") h = coming;
+    if (w === "carried") h = held(Sg.why.partnerOut, "onboard"); else if (w === "store") h = tucked;
     else if (stage === "juvenile") h = held(nY == null ? W.breedYoung.split(" · ")[0] : fill(W.breedYoung, { when: nY }), "young");
     else if (!partnersOf(st, sv, m, settings).all.some((p) => p.why !== "kind")) h = held(W.breedOne, "one");
     else if (!partnersOf(st, sv, m, settings).ranked.length) h = partnersOf(st, sv, m, settings).all.every((p) => p.why === "kind" || p.why === "family") ? held(W.breedFamily, "family") : held(W.breedNone, "none");
     out.push({ act: "breed", verb: P.breed, price: restWords(st, W, m), ...(h ?? { held: false, why: "" }) }); }   // a rest is shown on the plate, never held: pairing says it again at Pair them
   { const b = S.returnMibiBlock(st, sv, m); let h = null;
-    if (w === "store") h = tucked; else if (w === "coming") h = coming; else if (b === "a bonded mibi stays") h = held(W.returnBond, "bond"); else if (b === "your last mibi at home stays") h = held(W.last, "last"); else if (b) h = onboard;
+    if (w === "store") h = tucked; else if (b === "a bonded mibi stays") h = held(W.returnBond, "bond"); else if (b === "your last mibi at home stays") h = held(W.last, "last"); else if (b) h = onboard;
     out.push({ act: "return", verb: P.return, price: "", ...(h ?? { held: false, why: "" }) }); }
   return out.map((p, k) => ({ id: "plate." + k, ...p }));
 }
@@ -108,7 +105,6 @@ export function stateWords(st, sv, m, settings, Sg) {
   const key = markOf(st, sv, m, settings, true), T = Sg.state;
   if (S.inStore(m)) return fill(T.tucked, { n: (m.tucked.turn | 0) + 1 });   // the turn as the top bar counts it (the rules count from 0)
   if (key === "companionAway") return T.away; if (key === "companionDocked") return T.docked;
-  if (key === "comingOut") { const n = S.backIn(st, m); return n === 1 ? T.comingOne : fill(T.coming, { n }); }
   if (key === "bonded") return T.bonded; if (key === "elder") return T.elder;
   return "";
 }
@@ -118,7 +114,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   const slot = slotOf(req, "its master (the collection v2 design)"), ph = phOf(req, "its master (the collection v2 design)");
   const nRooms = S.roomCount(st, settings), shown = Math.max(0, Math.min(st.face?.room ?? 0, nRooms - 1)), view = "room";
   const all = living(st), tuckedList = S.tuckedAway(st);
-  const markPic = (key) => (key ? slot(R.marks.masters[key], key === "comingOut" ? [12, 12] : [16, 16]) : "");
+  const markPic = (key) => (key ? slot(R.marks.masters[key], [16, 16]) : "");
   const pic = (mb, size, v) => mibiReq(req, st, mb, size, settings, light, v);
   const variant = (mb, size, v, kind) => mibiVariantReq(req, mibiRequest(st, mb, size, settings, light, v), kind);
   const W96 = R.resident.adult, C144 = R.card.picture;
@@ -136,13 +132,8 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   const region = roomRegion(req, shown, light), rd = roomData(shown);
   regions["window"] = { picture: region.base, edge: { crop: rd.crop, painting: [1024, 568], keep: (rd.keep ?? []).map((k) => ({ id: k.id, form: k.box, ...(k.leaves ? { leaves: k.leaves } : {}) })), joins: (rd.joins ?? []).map((j, i) => ({ id: `${region.id}-join-${i}`, form: j.rect, ...(j.leaves ? { leaves: j.leaves } : {}) })) } };
   regions.room = region; regions.residents = residents; if (lw.travel) regions.travel = lw.travel; if (lw.bed) regions.bed = lw.bed;
-  // a mibi coming out: its silhouette on the drop spot it was brought out to (m.tucked.spot), else the first drop spot no other one holds
-  const coming = S.inRoom(st, shown).filter((mb) => S.comingOut(st, mb)), used = new Set(), drops = rd.drops ?? [];
-  const res = coming.map((mb) => { let k = Number.isInteger(mb.tucked.spot) && !used.has(mb.tucked.spot) ? mb.tucked.spot : drops.findIndex((_, i) => !used.has(i)); used.add(k);
-    return { id: String(mb.id), name: mb.name, spot: k, picture: variant(mb, W96, "vivarium", "outline"), figure: figureOf(st, mb, W96, settings, "vivarium") ?? [0, 0, W96[0], W96[1]], mark: markPic("comingOut") }; });
-  regions.reserved = { items: res };
   regions.drops = { items: [] };
-  const present = [...residents.filter((p) => p.shown !== false).map((p) => +p.id), ...lw.sleepers.map((p) => +p.id), ...res.map((r) => +r.id)];
+  const present = [...residents.filter((p) => p.shown !== false).map((p) => +p.id), ...lw.sleepers.map((p) => +p.id)];
   for (const mb of S.inRoom(st, shown)) if (present.includes(mb.id)) add("resident." + mb.id, "resident");
 
   // ---- the chip row ----
@@ -206,7 +197,7 @@ function lineOf({ st, sv, settings, Sg, cur, plates, card, pods }) {
   if (cur === "plate.nursery") { line.ok = F.plate.nursery; return line; }
   const p = plates.find((x) => x.id === cur);
   if (p) { if (p.held) return line; const key = { look: "look", takeAlong: "takealong", bringHome: "bringhome", tuckAway: "tuck", bringOut: "out", breed: "breed", return: "return" }[p.act]; line.ok = fill(F.plate[p.free ? key + "Free" : key], { name: card.name, p: priceFig(p.price) }); return line; }
-  const o = S.mibiById(st, idOf(cur)); if (o && !pickHeld(st, sv, o, settings, Sg, S.docked(st))) line.ok = fill(F.lookCloser, { name: o.name });   // held (a traveller, one coming out): no ✓, the message plate
+  const o = S.mibiById(st, idOf(cur)); if (o && !pickHeld(st, sv, o, settings, Sg, S.docked(st))) line.ok = fill(F.lookCloser, { name: o.name });   // held (a traveller): no ✓, the message plate
   return line;
 }
 const priceFig = (s) => String(s ?? "").replace(/[^0-9]/g, "");
