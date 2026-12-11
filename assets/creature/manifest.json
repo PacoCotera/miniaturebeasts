@@ -78,7 +78,11 @@
 {"name":"creature/untuva_curl_0","file":"untuva_curl_0.png","sha256":"2a8a5c4a66939e647f6ba0228d410805caa16f371dcd7464f40304922c83c0c1","origin":"pixel-desk","path":"tools/credit-runner/runs/untuva-sleep-frames-2/frames/sleep-0.png","made":"pixel","desk":"pixel","sign":"5835a68060","licence":"ours"},
 {"name":"creature/untuva_curl_1","file":"untuva_curl_1.png","sha256":"fb003fbb074f43a25b2cea16dbb215afc4a82bde3337a3a6b96803b5cc19e126","origin":"pixel-desk","path":"tools/credit-runner/runs/untuva-sleep-frames-2/frames/sleep-1.png","made":"pixel","desk":"pixel","sign":"29ec7713ac","licence":"ours"},
 {"name":"creature/untuva_curl_2","file":"untuva_curl_2.png","sha256":"fb003fbb074f43a25b2cea16dbb215afc4a82bde3337a3a6b96803b5cc19e126","origin":"pixel-desk","path":"tools/credit-runner/runs/untuva-sleep-frames-2/frames/sleep-2.png","made":"pixel","desk":"pixel","sign":"29ec7713ac","licence":"ours"},
-{"name":"creature/untuva_curl_3","file":"untuva_curl_3.png","sha256":"2a8a5c4a66939e647f6ba0228d410805caa16f371dcd7464f40304922c83c0c1","origin":"pixel-desk","path":"tools/credit-runner/runs/untuva-sleep-frames-2/frames/sleep-3.png","made":"pixel","desk":"pixel","sign":"5835a68060","licence":"ours"}
+{"name":"creature/untuva_curl_3","file":"untuva_curl_3.png","sha256":"2a8a5c4a66939e647f6ba0228d410805caa16f371dcd7464f40304922c83c0c1","origin":"pixel-desk","path":"tools/credit-runner/runs/untuva-sleep-frames-2/frames/sleep-3.png","made":"pixel","desk":"pixel","sign":"5835a68060","licence":"ours"},
+{"name":"creature/azkon_curl_0","file":"azkon_curl_0.png","sha256":"bd8db2d22e39e3123ecd94701b71d0e15b9088cb353e60656a0ad8c323991c4a","origin":"pixel-desk","path":"tools/credit-runner/runs/azkon-eat-sleep-frames-1/frames/sleep-0.png","made":"pixel","desk":"pixel","sign":"5cb0261c86","licence":"ours"},
+{"name":"creature/azkon_curl_1","file":"azkon_curl_1.png","sha256":"db002781f360f1f2102b1a1ae84858fd04c0a42029b7d89bbb5c73debf95b3b8","origin":"pixel-desk","path":"tools/credit-runner/runs/azkon-eat-sleep-frames-1/frames/sleep-1.png","made":"pixel","desk":"pixel","sign":"727dfe7c77","licence":"ours"},
+{"name":"creature/azkon_curl_2","file":"azkon_curl_2.png","sha256":"3aade54ee034bb60ad8d77bfcfcb0121f6d0247b3253ff964c3747757d6bc0e8","origin":"pixel-desk","path":"tools/credit-runner/runs/azkon-eat-sleep-frames-1/frames/sleep-2.png","made":"pixel","desk":"pixel","sign":"ad29478b4d","licence":"ours"},
+{"name":"creature/azkon_curl_3","file":"azkon_curl_3.png","sha256":"db002781f360f1f2102b1a1ae84858fd04c0a42029b7d89bbb5c73debf95b3b8","origin":"pixel-desk","path":"tools/credit-runner/runs/azkon-eat-sleep-frames-1/frames/sleep-3.png","made":"pixel","desk":"pixel","sign":"727dfe7c77","licence":"ours"}
 ],
 "entries": [
 {"entry":0,"name":"creature/rows","kind":"table","from":"creature/tables"},
@@ -165,5 +169,9 @@
 {"entry":81,"name":"creature/untuva_curl_0","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/untuva_curl_0","colours":"exact"},
 {"entry":82,"name":"creature/untuva_curl_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/untuva_curl_1","colours":"exact"},
 {"entry":83,"name":"creature/untuva_curl_2","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/untuva_curl_2","colours":"exact"},
-{"entry":84,"name":"creature/untuva_curl_3","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/untuva_curl_3","colours":"exact"}
+{"entry":84,"name":"creature/untuva_curl_3","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/untuva_curl_3","colours":"exact"},
+{"entry":85,"name":"creature/azkon_curl_0","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/azkon_curl_0","colours":"exact"},
+{"entry":86,"name":"creature/azkon_curl_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/azkon_curl_1","colours":"exact"},
+{"entry":87,"name":"creature/azkon_curl_2","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/azkon_curl_2","colours":"exact"},
+{"entry":88,"name":"creature/azkon_curl_3","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/azkon_curl_3","colours":"exact"}
 ] }
