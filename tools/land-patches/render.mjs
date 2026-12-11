@@ -6,28 +6,37 @@ import { writeFileSync } from 'node:fs';
 import { TILE, VIEW_W } from '../../src/data/walk.mjs';
 import { place_new, place_view, PLACE_VIEW_OK } from '../../src/store/place.mjs';
 import { place_classes, patch_classes } from './classes.mjs';
-import { CW, CH, pal, pp, draw_place } from './ground.mjs';
+import { CHUNK_W, CHUNK_H, pal, pp, draw_place } from './ground.mjs';
 import { place_bytes } from './fetch.mjs';
 
 const [dir, ...pairs] = process.argv.slice(2);
+const PLACE_W = 24;   // tiles of one place; a patch is two of them side by side
+const PATCH_PX = 2 * PLACE_W * TILE;
+
+// copies the chunk at tile (tx, ty) of the place `half` (0 left, 1 right) from pp into the patch's rgb
+function copy_chunk(rgb, place, half, tx, ty) {
+  for (let y = 0; y < CHUNK_H * TILE && ty * TILE + y < place.height * TILE; y++) {
+    for (let x = 0; x < CHUNK_W * TILE && tx * TILE + x < place.width * TILE; x++) {
+      const sprite = pp.sprites[y * VIEW_W + x], at = (sprite !== 0 ? sprite : pp.ground[y * VIEW_W + x]) * 3;
+      const out = ((ty * TILE + y) * PATCH_PX + half * PLACE_W * TILE + tx * TILE + x) * 3;
+      rgb[out] = pal[at]; rgb[out + 1] = pal[at + 1]; rgb[out + 2] = pal[at + 2];
+    }
+  }
+}
+
+async function render_half(rgb, seed, cell, half) {
+  const place = place_new();
+  const bytes = await place_bytes(dir, seed, cell + half);
+  if (place_view(bytes, place) !== PLACE_VIEW_OK) throw new Error('place ' + (cell + half) + ' not whole');
+  const ground = draw_place(place, (tx, ty) => copy_chunk(rgb, place, half, tx, ty));
+  return place_classes(place, ground);
+}
 
 async function one(seed, cell) {
-  const rgb = Buffer.alloc(2 * 24 * TILE * 28 * TILE * 3), W = 48 * TILE, classes = [];
-  for (let k = 0; k < 2; k++) {
-    const place = place_new();
-    if (place_view(await place_bytes(dir, seed, cell + k), place) !== PLACE_VIEW_OK) throw new Error('place ' + (cell + k) + ' not whole');
-    const TW = place.width, TH = place.height;
-    const ground = draw_place(place, (tx, ty) => {
-      for (let y = 0; y < CH * TILE && ty * TILE + y < TH * TILE; y++) for (let x = 0; x < CW * TILE && tx * TILE + x < TW * TILE; x++) {
-        const s = pp.sprites[y * VIEW_W + x], c = (s !== 0 ? s : pp.ground[y * VIEW_W + x]) * 3;
-        const o = ((ty * TILE + y) * W + k * 24 * TILE + tx * TILE + x) * 3;
-        rgb[o] = pal[c]; rgb[o + 1] = pal[c + 1]; rgb[o + 2] = pal[c + 2];
-      }
-    });
-    classes.push(place_classes(place, ground));
-  }
+  const rgb = Buffer.alloc(PATCH_PX * 28 * TILE * 3);
+  const left = await render_half(rgb, seed, cell, 0), right = await render_half(rgb, seed, cell, 1);
   const name = dir + '/r-' + seed + '-' + cell;
   writeFileSync(name + '.rgb', rgb);
-  writeFileSync(name + '.json', JSON.stringify({ seed, cell, width: W, height: 28 * TILE, classes: patch_classes(classes[0], classes[1]) }));
+  writeFileSync(name + '.json', JSON.stringify({ seed, cell, width: PATCH_PX, height: 28 * TILE, classes: patch_classes(left, right) }));
 }
-for (const p of pairs) { const [seed, cell] = p.split(':').map(Number); await one(seed, cell); }
+for (const pair of pairs) { const [seed, cell] = pair.split(':').map(Number); await one(seed, cell); }

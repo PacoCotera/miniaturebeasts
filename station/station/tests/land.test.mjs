@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as S from "../src/state.mjs";
+import { failures_of, ponds_of } from "../../../tools/land-patches/rules.mjs";
 import { landSeed, landPatchOf, spotOf, LAND_PATCHES, LIKES } from "../src/land.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), dir = path.resolve(here, "../../ui/assets/land");
@@ -25,10 +26,16 @@ test("the seed picks one of the eight shipped patches, each with its picture and
   for (const id of LAND_PATCHES) {
     const p = patch(id);
     assert.deepEqual(p.tiles, [48, 28]); assert.equal(p.classes.length, 28);
-    assert.ok(p.classes.every((r) => r.length === 48 && /^[gprxesdh]+$/.test(r)));
+    assert.ok(p.classes.every((r) => r.length === 48 && /^[gprxwesdh]+$/.test(r)));
     assert.ok(readFileSync(path.join(dir, `land-${id}.png`)).length > 1000);
   }
-  assert.deepEqual([0, 1, 7, 8, 15].map((s) => landPatchOf(s)), ["7-26", "3-115", "3-147", "7-26", "3-147"]);
+  assert.deepEqual([0, 1, 7, 8, 15].map((s) => landPatchOf(s)), ["7-26", "1-75", "6-199", "7-26", "6-199"]);
+});
+
+test("the patches keep the rules a count can say: the five chosen in land-build-2b pass them, two or more have a pond", () => {
+  const kept = ["7-26", "3-289", "2-222"];   // kept by art and design's verdict, whatever the count says
+  for (const id of LAND_PATCHES.filter((one) => !kept.includes(one))) assert.deepEqual(failures_of(patch(id).classes), [], id);
+  assert.ok(LAND_PATCHES.filter((id) => ponds_of(patch(id).classes) > 0).length >= 2);
 });
 
 test("where she stands: stable, on a tile she can stand on, never two on one tile until crowded, Loika by her liking", () => {
@@ -38,6 +45,8 @@ test("where she stands: stable, on a tile she can stand on, never two on one til
       const sp = ["S01", "S02", "S03", "S07"][i % 4], gs = 1000 + i * 7919, a = spotOf(p, sp, gs, taken), b = spotOf(p, sp, gs, taken);
       assert.deepEqual(a, b, "stable");
       assert.ok(a && "gprestdh".includes(p.classes[a.y][a.x]) && a.c === p.classes[a.y][a.x], "never blocked, never deep water");
+      assert.ok(a.x >= 2 && a.y >= 2 && a.x < 46 && a.y < 26, "two tiles clear of the patch's edge");
+      if (a.c === "s") assert.ok([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => "gpreh".includes(p.classes[a.y + dy][a.x + dx])), "in the shallows only beside land");
       assert.equal(a.shared, false, "40 on a 48 x 28 patch: nobody has to share");
       assert.equal(taken.has(a.x + "," + a.y), false, "not on a taken tile");
       taken.add(a.x + "," + a.y); spots.push(a);
@@ -46,8 +55,8 @@ test("where she stands: stable, on a tile she can stand on, never two on one til
     const liked = loikas.filter((c) => LIKES.S01.slice(0, 3).includes(c)).length;
     assert.ok(liked > loikas.length / 2, `${id}: most Loikas on reeds, water or shore (${loikas.join("")})`);
   }
-  // a patch with one standing tile is crowded at once: she shares it
-  const one = { classes: ["r".repeat(48), "g" + "r".repeat(47), ...Array(26).fill("r".repeat(48))] };
+  // a patch with one standing tile (two in from the edge) is crowded at once: she shares it
+  const one = { classes: Array.from({ length: 28 }, (_, y) => (y === 5 ? "x".repeat(5) + "g" + "x".repeat(42) : "x".repeat(48))) };
   const first = spotOf(one, "S01", 5, new Set()), second = spotOf(one, "S01", 6, new Set([first.x + "," + first.y]));
   assert.equal(first.shared, false); assert.equal(second.shared, true); assert.deepEqual([second.x, second.y], [first.x, first.y]);
 });

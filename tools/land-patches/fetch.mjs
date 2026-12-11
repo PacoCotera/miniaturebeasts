@@ -13,4 +13,3 @@ export async function place_bytes(dir, seed, cell) {
   }
   return new Uint8Array(readFileSync(file));
 }
-
