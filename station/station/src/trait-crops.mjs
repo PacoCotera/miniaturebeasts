@@ -8,6 +8,9 @@ export const ART = [304, 312];
 export const CHIP_WINDOW = [20, 36, 88];   // x, y, side of the square window of a 128 x 160 trait chip (the same as layered-stand CHIP_TILE)
 const COAT = (t, s) => `mibi-adult-S01-${t}-${s}-304x312`;
 const LAY = (l) => `mibi-adult-S01-between-between-lay-${l}-304x312`;
+const EYE = (n) => `roll-S01-eyes-${n}-128x72`;
+// A round master that is not a whole coat or a 128 x 160 chip: its own square window (x, y, side), centred on the eye of the 128 x 72 picture
+export const ROUND_WINDOW = { [EYE("thin-rings")]: [28, 0, 72, 72], [EYE("between")]: [28, 0, 72, 72], [EYE("wide-pale-rings")]: [28, 0, 72, 72] };
 export const CROPS = {
   S01: {
     ends: {
@@ -22,6 +25,8 @@ export const CROPS = {
       "signature-size": ["trait-S01-signature-size-small-128x160", "trait-S01-signature-size-stand-128x160", "trait-S01-signature-size-large-128x160"],
       // Leg length: the signed stand and long chips; the short end has no picture (null), so it shows its word alone
       "leg-length": [null, "trait-S01-leg-length-stand-128x160", "trait-S01-leg-length-long-128x160"],
+      // Eyes: the art lead's three signed Face-tab eye pictures (128 x 72), thin rings, between, wide pale rings; each is shown in ROUND_WINDOW
+      "eye-rings": [EYE("thin-rings"), EYE("between"), EYE("wide-pale-rings")],
     },
     cards: {
       // station-build-3 (AD bus 233353): each look is windowed on its marking, on the back (x 20-190, y 100-215); spotted's master faces the other way, so its window is the right flank (x 150-300, y 150-265)
@@ -54,6 +59,8 @@ export function cropSpecOf(species, model) {
 }
 // The masters of a scale's round portraits on her chapter: [low, middle, high], or null for a kind or trait with none (a plain disc stands in)
 export const roundOf = (species, traitId) => CROPS[species]?.round?.[traitId] ?? null;
+// The same, only where every master is a coat or a chip (the sites that draw a 304 x 312 coat: the lens halves, "hers alone", the pods strip); null for the eyes
+export const roundOfCoat = (species, traitId) => { const r = roundOf(species, traitId); return r && !r.some((m) => m && ROUND_WINDOW[m]) ? r : null; };
 // A set card's master and square window on her chapter: { master, window }, or null for a kind, trait or look with none
 export function squareOf(species, traitId, look) {
   const c = CROPS[species]?.cards?.[traitId], master = c?.masters?.[look]; return c?.square && master ? { master, window: c.squares?.[look] ?? c.square } : null;
