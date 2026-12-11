@@ -19,7 +19,8 @@ import { loadMasters, ensureRoom, ensureMasters, screenGroup, setRoomLight, mast
 import { setStandSizes } from "./layered-stand.mjs";
 import { bootFace } from "./face-lvgl.mjs";
 import * as frameIntents from "./intents/frame.mjs";
-import { createHost, onFaceMessage, screenProps, topValues, frameIds as frameMarkIds, idleMarkIds, lightIds, shownRoomNow, roomsPending, pinned, picture, setEnv, setMetrics } from "./host.mjs";
+import { createHost, onFaceMessage, screenProps, topValues, frameIds as frameMarkIds, idleMarkIds, pinned, picture, setEnv, setMetrics } from "./host.mjs";
+import { lightIds, shownRoomNow, roomsPending } from "./room-wanted.mjs";
 import { warmLibraryNext } from "./pictures.mjs";
 import { registerAsset, probe, MasterPending } from "../../ui/assets.mjs";
 // The spec files are imported, not fetched: the Vite build bundles them into the page's chunks (no round trip each), the harness and the tests read them from disk. Each boot takes its own copy.
