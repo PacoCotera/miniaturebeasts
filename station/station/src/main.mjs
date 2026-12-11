@@ -63,7 +63,8 @@ function postFocus() {
   let box = CORE.face.focusBox(); const screen = UI.idle ? "idle" : UI.screen;
   const plate = !!(FX.msg && clock.now - FX.msgAt < (FX.msgMs || 4000));
   if (plate && !(screen === "pods" && (UI.pods?.page != null || PAGE_VIEWS.includes(UI.pods?.view)))) box = PLATE_BOX;   // on a page screen the plate is drawn inside the page (frame.plate.page): no pan for it   // a message plate is up: the window shows it whole (it is centred on the screen), then goes back to the ring (the play page puts the window back where it was: `plate` below)
-  const page = screen === "pods" && narrowPage;   // her page, the nursery and a pod's page (all the 530 x 600 window): the play page's side form shows them whole (layout.mjs `page`)
+  // her page, the nursery and a pod's page (all the 530 x 600 window): the play page's side form shows them whole (layout.mjs `page`)
+  const page = screen === "pods" && narrowPage;
   const k = screen + ":" + (box ? box.join(",") : "-") + (page ? ":page" : "") + (plate ? ":plate" : ""); if (k === focusPosted) return; focusPosted = k;
   if (EMBED) parent.postMessage({ t: "mb-focus", screen, box, page, plate }, location.origin);
   else { const r = focusStep(win.st, screen, box); win.st = r.st; win.focus = { screen, box }; placeWindow(r.top || (!box && screen === "pods" && (PAGE_VIEWS.includes(UI.pods.view)))); }   // the nursery and a pod's page draw their own ring and no face ring: with no plate up the window rests at their left edge (the whole 530 window)   // standalone on a phone: the page's own window follows the ring
@@ -90,7 +91,8 @@ stationEl.addEventListener("contextmenu", (e) => e.preventDefault());
     const rect = vis.getBoundingClientRect(), k = vis.width / rect.width;
     return { x: (event.clientX - rect.left) * k, y: (event.clientY - rect.top) * k };
   };
-  const pointed = (event) => event.pointerType === "touch" || (event.pointerType === "mouse" && event.button === 0);   // a finger, or the mouse's main button
+  // a finger, or the mouse's main button
+  const pointed = (event) => event.pointerType === "touch" || (event.pointerType === "mouse" && event.button === 0);
   const onGlass = (event) => {
     const rect = vis.getBoundingClientRect();
     return event.clientX >= rect.left && event.clientX < rect.right && event.clientY >= rect.top && event.clientY < rect.bottom
