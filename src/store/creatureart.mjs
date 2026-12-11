@@ -9,6 +9,7 @@ import {
   CREATURE_SADDLED_CURL_FRAMES, CREATURE_IDLE_FRAMES, CREATURE_WALK_FRAMES,
   CREATURE_ENTRY_SADDLED, CREATURE_SADDLED_FRAMES, CREATURE_ENTRY_SADDLED_CURL, CREATURE_ENTRY_BEAT, CREATURE_BEATS,
   CREATURE_ENTRY_EAT, CREATURE_EAT_FRAMES, CREATURE_ENTRY_ALERT, CREATURE_ALERT_FRAMES, CREATURE_ENTRY_SHAKE, CREATURE_SHAKE_FRAMES,
+  CREATURE_ENTRY_UNTUVA_EAT, CREATURE_ENTRY_UNTUVA_CURL,
 } from '../data/creatures.mjs';
 import { PACK_CREATURE } from '../data/pack-file.mjs';
 import { pack_new, pack_open_n, pack_pic_of, pack_table, pack_table_of, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
@@ -46,10 +47,28 @@ function rows_whole(rows) {
   return next === CREATURE_FRAMES;
 }
 
+// Every picture list the creature pack holds (the fields of art above that are lists of pictures).
+function pictures_all(pack) {
+  return {
+    frames: pictures_of(pack, CREATURE_ENTRY_FRAME, CREATURE_FRAMES, CREATURE_SIZE),
+    minis: pictures_of(pack, CREATURE_ENTRY_MINI, CREATURE_MINIS, CREATURE_MINI_SIZE),
+    curl: pictures_of(pack, CREATURE_ENTRY_CURL, CREATURE_CURL_FRAMES, CREATURE_SIZE),
+    saddled: pictures_of(pack, CREATURE_ENTRY_SADDLED, CREATURE_SADDLED_FRAMES, CREATURE_SIZE),
+    saddled_curl: pictures_of(pack, CREATURE_ENTRY_SADDLED_CURL, CREATURE_SADDLED_CURL_FRAMES, CREATURE_SIZE),
+    beats: pictures_of(pack, CREATURE_ENTRY_BEAT, CREATURE_BEATS, CREATURE_SIZE),
+    eat: pictures_of(pack, CREATURE_ENTRY_EAT, CREATURE_EAT_FRAMES, CREATURE_SIZE),
+    alert: pictures_of(pack, CREATURE_ENTRY_ALERT, CREATURE_ALERT_FRAMES, CREATURE_SIZE),
+    shake: pictures_of(pack, CREATURE_ENTRY_SHAKE, CREATURE_SHAKE_FRAMES, CREATURE_SIZE),
+    untuva_eat: pictures_of(pack, CREATURE_ENTRY_UNTUVA_EAT, CREATURE_EAT_FRAMES, CREATURE_SIZE),
+    untuva_curl: pictures_of(pack, CREATURE_ENTRY_UNTUVA_CURL, CREATURE_CURL_FRAMES, CREATURE_SIZE),
+  };
+}
+
 // bytes: the file; palette: the walk art's 768 bytes (red, green, blue for each of 256), to which the extra colours are written. Returns {
 // err, art }: art.rows the kinds' rows (CREATURE_ROWS rows of CREATURE_ROW_N numbers, by `cr_sp`: read them with creature_row_get);
 // art.frames the CREATURE_FRAMES walk pictures and
 // art.minis the minis, each a CREATURE_SIZE or CREATURE_MINI_SIZE square of palette numbers; art.curl the Loika's four sleeping frames;
+// art.untuva_eat and art.untuva_curl the Untuva's four eat and four curled frames,
 // art.eat her four eat frames, art.alert her two alert frames, art.shake her four shake frames,
 // art.saddled her saddled idle and step, art.saddled_curl her saddled curled frames; art.beats her 17 idle-beat pictures
 // (CREATURE_BEAT_* in data/creatures.mjs name where each beat's frames start);
@@ -63,15 +82,7 @@ export function creatureart_load(bytes, palette) {
   const at = pack_table(pack, CREATURE_ENTRY_EXTRA_AT);
   const art = {
     rows: pack_table_of(pack, CREATURE_ENTRY_ROWS, CREATURE_ROWS * CREATURE_ROW_N),
-    frames: pictures_of(pack, CREATURE_ENTRY_FRAME, CREATURE_FRAMES, CREATURE_SIZE),
-    minis: pictures_of(pack, CREATURE_ENTRY_MINI, CREATURE_MINIS, CREATURE_MINI_SIZE),
-    curl: pictures_of(pack, CREATURE_ENTRY_CURL, CREATURE_CURL_FRAMES, CREATURE_SIZE),
-    saddled: pictures_of(pack, CREATURE_ENTRY_SADDLED, CREATURE_SADDLED_FRAMES, CREATURE_SIZE),
-    saddled_curl: pictures_of(pack, CREATURE_ENTRY_SADDLED_CURL, CREATURE_SADDLED_CURL_FRAMES, CREATURE_SIZE),
-    beats: pictures_of(pack, CREATURE_ENTRY_BEAT, CREATURE_BEATS, CREATURE_SIZE),
-    eat: pictures_of(pack, CREATURE_ENTRY_EAT, CREATURE_EAT_FRAMES, CREATURE_SIZE),
-    alert: pictures_of(pack, CREATURE_ENTRY_ALERT, CREATURE_ALERT_FRAMES, CREATURE_SIZE),
-    shake: pictures_of(pack, CREATURE_ENTRY_SHAKE, CREATURE_SHAKE_FRAMES, CREATURE_SIZE), loika_top: 0,
+    ...pictures_all(pack), loika_top: 0,
     dusk: pack_table_of(pack, CREATURE_ENTRY_DUSK, 256), night: pack_table_of(pack, CREATURE_ENTRY_NIGHT, 256),
   };
   const colour = pack_table_of(pack, CREATURE_ENTRY_EXTRA_COLOUR, at.length);

@@ -255,7 +255,10 @@ export const CREATURE_ENTRY_ALERT = 71;
 export const CREATURE_ALERT_FRAMES = 2;
 export const CREATURE_ENTRY_SHAKE = 73;
 export const CREATURE_SHAKE_FRAMES = 4;
-export const CREATURE_ENTRIES = 77;
+// The Untuva's four eat frames and four curled (sleep) frames, after those, signed the same way: one a beat while she eats or lies curled.
+export const CREATURE_ENTRY_UNTUVA_EAT = 77;
+export const CREATURE_ENTRY_UNTUVA_CURL = 81;
+export const CREATURE_ENTRIES = 85;
 
 // What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
 export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops

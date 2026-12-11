@@ -34,6 +34,7 @@ import { take_draw } from './takemarks.mjs';
 import { ring_draw } from './ring.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
+import { pose_or, curl_art } from './creaturepose.mjs';
 
 // Whether the point (x, y) in picture pixels lies on the place's picture (its grid and the apron round it).
 function pixel_inside(place, x, y) {
@@ -224,12 +225,6 @@ function creature_lut(art, light) {
 
 // A wild one as the reference draws it (render/fx.mjs wild_pose): step frame, bob, jiggle, the curled sleeper; marks: wild-marks.mjs.
 // A plain Loika is drawn from her game frames instead (idle four, walk six, sleep four, eat, alert, shake).
-function pose_or(art, pose, frame) {
-  if (pose.eat >= 0) return art.creature_eat[pose.eat];
-  if (pose.alert >= 0) return art.creature_alert[pose.alert];
-  return pose.shake >= 0 ? art.creature_shake[pose.shake] : frame;
-}
-
 function creature_draw(port, art, sc, i) {
   const pl = game_here(sc.game);
   const pose = wild_pose(sc.fx, sc.game, i, sc.now, sc.motion);
@@ -243,7 +238,7 @@ function creature_draw(port, art, sc, i) {
   const idle = saddled ? art.creature_saddled[stepping] : art.creature_frames[at];
   const frame = pose.pic >= 0 ? art.creature_beats[pose.pic] : idle;
   const curled = ((sc.fx.curled >> i) & 1) === 1;
-  const shown = curled ? (saddled ? art.creature_saddled_curl : art.creature_curl)[pose.curl] : pose_or(art, pose, frame);
+  const shown = curled ? curl_art(art, kind, saddled)[pose.curl] : pose_or(art, pose, frame, kind);
   const picture = pic_of(shown, CREATURE_SIZE, CREATURE_SIZE, pose.face < 0);
   port_blit(port, pose.x + PAWN_DX + pose.dx, by, picture, creature_lut(art, sc.light));
   wild_marks_draw(port, sc, i, pose.x + PAWN_DX, pose.y + PAWN_DY);

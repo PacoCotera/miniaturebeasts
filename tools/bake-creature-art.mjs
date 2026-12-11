@@ -7,15 +7,13 @@
 // kind says where its 32 x 32 frames start, how many it has (1: the idle; 2: the idle and the step), whether it has a 12 x 12 mini and
 // whether its step is drawn 1 px higher.
 //   node tools/bake-creature-art.mjs --ref <tree> --beats <folder> --frames <folder> --eat <folder> --poses <folder> --azkon <folder>
-//     --azkon-mini <folder> --untuva <folder>
+//     --azkon-mini <folder> --untuva <folder> --untuva-eat <folder> --untuva-sleep <folder>
 //   write assets/creature/; add --check to bake again and compare with the files
-// <tree> is the reference's tree, the first <folder> the pixel desk's marks folder of the beats and the second the Loika's game frames
-// (idle-0..3, walk-0..5, sleep-0..3 as signed by the art director;
-// tools/credit-runner/runs/loika-game-frames-4/frames/) and the third her eat
-// frames (eat-0..3, signed the same way; tools/credit-runner/runs/loika-eat-frames-1/sel/) and the fourth her alert (alert-0..1) and shake
-// (shake-0..3) frames (tools/credit-runner/runs/loika-alert-shake-frames-2/sel/) and the fifth the Azkon's game frames (idle-0..3,
-// walk-0..5; tools/credit-runner/runs/azkon-game-frames-3/frames/) and the sixth the Untuva's (idle-0..3, walk-0..5;
-// tools/credit-runner/runs/untuva-game-frames-1/sel/), signed the same way.
+// <tree> is the reference's tree, the first <folder> the pixel desk's marks folder of the beats, then the Loika's game frames (idle-0..3,
+// walk-0..5, sleep-0..3 as signed by the art director; tools/credit-runner/runs/loika-game-frames-4/frames/), her eat frames (eat-0..3;
+// loika-eat-frames-1/sel/), her alert (alert-0..1) and shake (shake-0..3) frames (loika-alert-shake-frames-2/sel/), the Azkon's game
+// frames (idle-0..3, walk-0..5; azkon-game-frames-3/frames/), the Untuva's (untuva-game-frames-1/sel/), her eat frames (eat-0..3;
+// untuva-eat-sleep-frames-1/frames/) and sleep frames (sleep-0..3; untuva-sleep-frames-2/frames/), all signed the same way.
 // It ends with a line when the numbers the colours take are not the `kinds` range of the palette's source: move them there.
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -31,7 +29,9 @@ import { grade, GRADES } from '../parity/bake-day-light.mjs';
 
 const SIZE = 32;
 const MINI_SIZE = 12;
-const options = { ref: '', beats: '', frames: '', eat: '', poses: '', azkon: '', azkon_mini: '', untuva: '', check: false };
+const options = {
+  ref: '', beats: '', frames: '', eat: '', poses: '', azkon: '', azkon_mini: '', untuva: '', untuva_eat: '', untuva_sleep: '', check: false,
+};
 for (let i = 2; i < process.argv.length; i++) {
   if (process.argv[i] === '--check') options.check = true;
   else if (process.argv[i] === '--ref') options.ref = process.argv[++i];
@@ -42,12 +42,15 @@ for (let i = 2; i < process.argv.length; i++) {
   else if (process.argv[i] === '--azkon') options.azkon = process.argv[++i];
   else if (process.argv[i] === '--azkon-mini') options.azkon_mini = process.argv[++i];
   else if (process.argv[i] === '--untuva') options.untuva = process.argv[++i];
+  else if (process.argv[i] === '--untuva-eat') options.untuva_eat = process.argv[++i];
+  else if (process.argv[i] === '--untuva-sleep') options.untuva_sleep = process.argv[++i];
   else throw new Error('unknown argument ' + process.argv[i]);
 }
 if (Object.entries(options).some(([name, value]) => name !== 'check' && !value)) {
   throw new Error('--ref <reference tree>, --beats <the pixel desk\'s beat marks folder>, --frames <her game frames folder> '
     + '--eat <her eat frames folder>, --poses <her alert and shake frames folder> --azkon <the Azkon\'s frames folder>, '
-    + '--azkon-mini <her signed mini\'s folder>, --untuva <the Untuva\'s game frames folder> are needed');
+    + '--azkon-mini <her signed mini\'s folder>, --untuva <the Untuva\'s game frames folder>, --untuva-eat <her eat frames folder> '
+    + 'and --untuva-sleep <her sleep frames folder> are needed');
 }
 
 const harness = await import(pathToFileURL(join(options.ref, 'prototypes/exploration/tests/page-harness.mjs')).href);
@@ -190,6 +193,30 @@ const UNTUVA_FRAMES = [
     sha256: 'f8259bf3c6933f400573a405a51e2fc38f688c3adfa5baee23751c21b45a643b' },
 ];
 const UNTUVA_FOLDER = 'tools/credit-runner/runs/untuva-game-frames-1/sel/';
+// Her eat (4, one a beat while she eats; eat-0 is idle-0's file) and her sleep (4, one a beat while she lies curled; sleep-2 is the file of
+// sleep-1 and sleep-3 the file of sleep-0), signed the same way (slots pixel/untuva-game/eat-1.. and sleep-0..), kept apart from her idle.
+const UNTUVA_EAT_FRAMES = [
+  { name: 'eat-0', sign: '7aa9df958d',
+    sha256: 'd4f2e1c91470c2c7a2119dd15e2503d1b9249b333cdb586c562d916f27686959' },
+  { name: 'eat-1', sign: '7b0dae1b27',
+    sha256: '24ec09e5bd147e74a5829db83c8514aeca477db49420e96151e2f617ee98a1ff' },
+  { name: 'eat-2', sign: '06eb2a04ef',
+    sha256: 'dff74d55552d6a31aa4f0db0b31857be0bf3ac2575ac2e35d4466de470d3ee6d' },
+  { name: 'eat-3', sign: '1671920d63',
+    sha256: '804d45d931d8362e8d790ad273ed49dfc2de97db12c029526f1a5dea3e06eb08' },
+];
+const UNTUVA_SLEEP_FRAMES = [
+  { name: 'sleep-0', sign: '5835a68060',
+    sha256: '2a8a5c4a66939e647f6ba0228d410805caa16f371dcd7464f40304922c83c0c1' },
+  { name: 'sleep-1', sign: '29ec7713ac',
+    sha256: 'fb003fbb074f43a25b2cea16dbb215afc4a82bde3337a3a6b96803b5cc19e126' },
+  { name: 'sleep-2', sign: '29ec7713ac',
+    sha256: 'fb003fbb074f43a25b2cea16dbb215afc4a82bde3337a3a6b96803b5cc19e126' },
+  { name: 'sleep-3', sign: '5835a68060',
+    sha256: '2a8a5c4a66939e647f6ba0228d410805caa16f371dcd7464f40304922c83c0c1' },
+];
+const UNTUVA_EAT_FOLDER = 'tools/credit-runner/runs/untuva-eat-sleep-frames-1/frames/';
+const UNTUVA_SLEEP_FOLDER = 'tools/credit-runner/runs/untuva-sleep-frames-2/frames/';
 const LOIKA_IDLE_FRAMES = 4;   // her frames in the pack: these idle ones, then 6 of her walk
 const GAME_FOLDER = 'tools/credit-runner/runs/loika-game-frames-4/frames/';
 const EAT_FOLDER = 'tools/credit-runner/runs/loika-eat-frames-1/sel/';
@@ -225,6 +252,8 @@ function game_file(frame, folder, own) {
 }
 const game_files = GAME_FRAMES.map((frame) => game_file(frame, given_of(frame.name), loika_kind.frames[0]));
 const untuva_files = UNTUVA_FRAMES.map((frame) => game_file(frame, options.untuva, untuva_kind.frames[0]));
+const untuva_eat_files = UNTUVA_EAT_FRAMES.map((frame) => game_file(frame, options.untuva_eat, untuva_kind.frames[0]));
+const untuva_sleep_files = UNTUVA_SLEEP_FRAMES.map((frame) => game_file(frame, options.untuva_sleep, untuva_kind.frames[0]));
 const azkon_files = AZKON_FRAMES.map((frame) => game_file(frame, options.azkon, azkon_kind.frames[0]));
 const azkon_mini_bytes = readFileSync(join(options.azkon_mini, AZKON_MINI.name + EXT));
 if (createHash('sha256').update(azkon_mini_bytes).digest('hex') !== AZKON_MINI.sha256) throw new Error('her mini is not its signed file');
@@ -432,6 +461,8 @@ const curl_made = [
   ...game_of('eat-').map((frame, i) => game_row(frame, 'loika_eat_' + i, EAT_FOLDER)),
   ...game_of('alert-').map((frame, i) => game_row(frame, 'loika_alert_' + i, POSE_FOLDER)),
   ...game_of('shake-').map((frame, i) => game_row(frame, 'loika_shake_' + i, POSE_FOLDER)),
+  ...untuva_eat_files.map((frame, i) => game_row(frame, 'untuva_eat_' + i, UNTUVA_EAT_FOLDER)),
+  ...untuva_sleep_files.map((frame, i) => game_row(frame, 'untuva_curl_' + i, UNTUVA_SLEEP_FOLDER)),
 ];
 const tables_of = {
   'creature/rows': rows.flatMap((row) => [row.first, row.frames, row.mini, row.hop]),

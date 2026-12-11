@@ -230,20 +230,24 @@ test('a Loika\'s game frames: four idle ones a beat (417 ms), six walk ones a ha
   assert.ok(wild_pose(fx, g, i, 8500 + WILD_TWEEN_MS, 1).at < 4);
 });
 
-test('an Untuva draws her game frames as a Loika does (idle a beat, walk a half step) but has no eat, alert or shake picture', () => {
+test('an Untuva draws her game frames as a Loika does (idle a beat, walk a half step) and eats in her four eat frames, '
+  + 'but has no alert or shake picture', () => {
   const g = game_new();
   game_cr_clear(g);
   const i = game_cr_add(g, cr_spec({ id: 0, x: 4, y: 4, sp: 2 }));
   const eater = game_cr_add(g, cr_spec({ id: 1, x: 6, y: 6, sp: 2, st: ST_EAT }));
   const fx = fx_new();
   wild_sync(fx, g, 0, 1);
-  const idles = new Set();
+  const idles = new Set(), eaten = [];
   for (let t = 5000; t < 7500; t += 50) {
     const pose = wild_pose(fx, g, i, t, 1);
     idles.add(pose.idle);
     assert.deepEqual([pose.game, pose.dy, pose.eat, pose.alert, pose.shake], [1, 0, -1, -1, -1]);
-    assert.equal(wild_pose(fx, g, eater, t, 1).eat, -1);
+    const eating = wild_pose(fx, g, eater, t, 1);
+    assert.deepEqual([eating.alert, eating.shake], [-1, -1]);
+    if (eaten[eaten.length - 1] !== eating.eat) eaten.push(eating.eat);
   }
+  assert.ok(eaten.length >= 5 && eaten.every((f, k) => f >= 0 && (k === 0 || f === ((eaten[k - 1] + 1) & 3))), 'in order: ' + eaten);
   assert.deepEqual([...idles].sort(), [0, 1, 2, 3]);
   game_cr_move(g, i, 6, 4, 1);
   wild_sync(fx, g, 8500, 1);
