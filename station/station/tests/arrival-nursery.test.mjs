@@ -47,6 +47,7 @@ const texts = (h) => {
   const pods = { view: "nursery", focus: createFocus({}, null), ...h.ui.pods };
   return podsProps({ st: h.st, settings, ui: pods, focus: null, now: T0 }, spec, frame).props.regions.page.scale.texts.map((line) => line.text);
 };
+const lineOf = (h) => podsProps({ st: h.st, settings, ui: { view: "nursery", focus: createFocus({}, null), ...h.ui.pods }, focus: null, now: T0 }, spec, frame).line;   // the foot line: ✓'s word, the blue key's cue, the way back
 const placeWord = (place) => "the " + S.PLACE_WORD[place];
 
 test("one pod comes home: it is on the shelf, the Nursery opens on the arrival, and the Bay is not where the dock goes", () => {
@@ -57,7 +58,7 @@ test("one pod comes home: it is on the shelf, the Nursery opens on the arrival, 
   const said = texts(h), from = placeWord(h.st.tray[0].g);
   assert.ok(said.includes(Sg.homeAgain), said.join(" | "));
   assert.ok(said.includes(`from ${from}, with one pod`), said.join(" | "));
-  assert.ok(said.includes(Sg.toShelf));
+  assert.equal(lineOf(h).ok, Sg.toShelf, "✓ is the foot line's word"); assert.deepEqual(lineOf(h).keys, [{ room: "research", word: Sg.holds.title }], "the blue key's cue is in the foot");
   assert.ok(!said.includes(Sg.title), "the head is Home again, not Nursery");
 });
 
