@@ -30,6 +30,14 @@ export const CROPS = {
         square: [25, 90, 135, 135], squares: { spotted: [173, 125, 135, 135] },
         // the Library's page for a kind: the six cards are cut at one box of the flank, so they compare like for like; spotted's master faces the other way, so it is mirrored into that box
         kind: { window: [25, 90, 135, 135], flip: ["spotted"] } },
+      // the Iris trait (art lead signed 12-11): the near eye, one window for the three looks; honey and copper are recolours of the master's iris ring
+      iris: {
+        window: [141, 99, 70, 70],
+        masters: {
+          amber: "mibi-adult-S01-304x312", honey: "mibi-adult-S01-iris-honey-304x312", copper: "mibi-adult-S01-iris-copper-304x312",
+        },
+        kind: { window: [141, 99, 70, 70], flip: [] },
+      },
     },
   },
 };
