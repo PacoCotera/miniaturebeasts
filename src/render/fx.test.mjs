@@ -23,6 +23,7 @@ import { game_cr_clear, game_cr_add } from '../state/creature.mjs';
 import { game_cr_move } from '../state/creature-turn.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 import { SP_TUIKIS } from '../data/species.mjs';
+import { ST_EAT } from '../data/creatures.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h, feats) {
@@ -319,4 +320,22 @@ test('a wild one that hears him turns the carry ring to its heard picture for a 
   fx_expire(fx, 200 + RING_HEARD_MS);
   assert.equal(fx.ring_heard_at, -1);
   assert.equal(fx_live(fx, 200 + RING_HEARD_MS), 0);
+});
+
+test('a Loika eating plays her four eat frames in order, one a beat (417 ms); another kind and a Loika not eating have none', () => {
+  const g = game_new();
+  game_cr_clear(g);
+  const eater = game_cr_add(g, cr_spec({ id: 0, x: 4, y: 4, st: ST_EAT }));
+  const idle = game_cr_add(g, cr_spec({ id: 1, x: 6, y: 6 }));
+  const tuikis = game_cr_add(g, cr_spec({ id: 2, x: 8, y: 8, sp: SP_TUIKIS, st: ST_EAT }));
+  const fx = fx_new();
+  wild_sync(fx, g, 0, 1);
+  const frames = [];
+  for (let t = 5000; t < 7500; t += 50) {
+    const f = wild_pose(fx, g, eater, t, 1).eat;
+    if (frames[frames.length - 1] !== f) frames.push(f);
+    assert.equal(wild_pose(fx, g, idle, t, 1).eat, -1);
+    assert.equal(wild_pose(fx, g, tuikis, t, 1).eat, -1);
+  }
+  assert.ok(frames.length >= 5 && frames.every((f, k) => k === 0 || f === ((frames[k - 1] + 1) & 3)), 'in order: ' + frames);
 });

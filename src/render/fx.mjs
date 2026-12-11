@@ -17,7 +17,7 @@ import { PLATE_BLINK_MS } from '../data/strike.mjs';
 import { MAPSTRIKE_MS, MAPFLASH_MS } from '../data/map.mjs';
 import { PSTRIKE_MS } from '../data/weather.mjs';
 import { RING_HEARD_MS } from '../data/ring.mjs';
-import { CR_MAX, CREATURE_IDLE_FRAMES, CREATURE_WALK_FRAMES } from '../data/creatures.mjs';
+import { CR_MAX, CREATURE_IDLE_FRAMES, CREATURE_WALK_FRAMES, ST_EAT } from '../data/creatures.mjs';
 import { SP_LOIKA } from '../data/species.mjs';
 import { DIR_DX, DIR_DY, TILE, APRON, EDGE_M, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
@@ -363,8 +363,9 @@ function wild_at(fx, slot, now, motion) {
 // state bobs her (the beat, or 0) and dx the pixel her shake jiggles her. Whether the bob stops for a step frame is the draw's: a kind
 // with none bobs while she slides.
 // A plain Loika is drawn from her game frames (game 1): at the place of her frame in her row (her idle's four, then her walk's six), curl
-// the frame of her sleep, and bob 1 while dy is the bob's pixel (her frames take its place; the idle beat's sink stays).
-export const wild = { x: 0, y: 0, step: -1, beat: 0, dy: 0, dx: 0, pic: -1, face: 0, game: 0, at: 0, curl: 0, bob: 0, frame: 0, idle: 0 };
+// the frame of her sleep, eat the frame of her eating (one a beat; -1 when she is not eating), and bob 1 while dy is the bob's pixel (her
+// frames take its place; the idle beat's sink stays).
+export const wild = { x: 0, y: 0, step: -1, beat: 0, dy: 0, dx: 0, pic: -1, face: 0, game: 0, at: 0, curl: 0, bob: 0, frame: 0, idle: 0, eat: -1 };
 
 // The count of the idle beats: each wild one has her own, moved on by her id. The bob is its low bit, the Loika's four frames its low two.
 function wild_beats(id, now) {
@@ -394,6 +395,7 @@ export function wild_pose(fx, game, i, now, motion) {
   pose.game = game_pictures(fx, game, i);
   if (pose.game === 1 && pose.bob === 1) pose.dy = 0;   // her idle frames move her, not a pixel of bob
   pose.curl = pose.game === 1 ? pose.frame : pose.beat;
+  pose.eat = pose.game === 1 && game_here(game).cr_st[i] === ST_EAT ? pose.frame : -1;
   pose.at = pose.idle;
   if (pose.step >= 0) pose.at = CREATURE_IDLE_FRAMES + (Math.floor(now / WILD_WALK_MS) % CREATURE_WALK_FRAMES);
   pose.face = fx.beat_face[i] !== 0 ? fx.beat_face[i] : game_here(game).cr_face[i];
@@ -409,6 +411,7 @@ function wild_moved(fx, game, i, now, motion) {
   wild.beat = 0;
   wild.frame = 0;
   wild.idle = 0;
+  wild.eat = -1;
   wild.bob = 0;
   wild.dy = 0;
   wild.dx = 0;

@@ -237,7 +237,8 @@ function creature_draw(port, art, sc, i) {
   const idle = saddled ? art.creature_saddled[stepping] : art.creature_frames[at];
   const frame = pose.pic >= 0 ? art.creature_beats[pose.pic] : idle;
   const curled = ((sc.fx.curled >> i) & 1) === 1;
-  const shown = curled ? (saddled ? art.creature_saddled_curl : art.creature_curl)[pose.curl] : frame;
+  const eating = pose.eat >= 0 ? art.creature_eat[pose.eat] : frame;   // her signed eat frames, one a beat
+  const shown = curled ? (saddled ? art.creature_saddled_curl : art.creature_curl)[pose.curl] : eating;
   const picture = pic_of(shown, CREATURE_SIZE, CREATURE_SIZE, pose.face < 0);
   port_blit(port, pose.x + PAWN_DX + pose.dx, by, picture, creature_lut(art, sc.light));
   wild_marks_draw(port, sc, i, pose.x + PAWN_DX, pose.y + PAWN_DY);
