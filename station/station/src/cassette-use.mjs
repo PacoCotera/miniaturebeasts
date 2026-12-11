@@ -36,10 +36,10 @@ export const podsThatTake = (st, row) => st.tray.filter((pod) => !takeRefusal(st
 
 // Puts the cassette (by key) in the pod: it leaves the shelf. Returns { ok } or { ok: false, why }.
 export function putIn(st, pod, key) {
-  const row = shelfCassettes(st).find((r) => r.key === key);
+  const row = shelfCassettes(st).find((kept) => kept.key === key);
   if (!row) return { ok: false, why: "gone" };
   const why = takeRefusal(st, pod, row); if (why) return { ok: false, why };
-  st.cassettes = st.cassettes.filter((r) => r !== row);
+  st.cassettes = st.cassettes.filter((kept) => kept !== row);
   pod.cassette = row;
   return { ok: true };
 }

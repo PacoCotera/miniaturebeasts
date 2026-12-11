@@ -15,7 +15,7 @@ export function carriesOf(row) {
   const fr = frameOf(row.cassette.species); if (!fr) return [];
   const traits = fr.chapters.flatMap((chapter) => chapter.traits);
   return Object.entries(row.cassette.looks).map(([locus, copy]) => {
-    const trait = traits.find((t) => t.loci.includes(locus)); if (!trait) return null;
+    const trait = traits.find((own) => own.loci.includes(locus)); if (!trait) return null;
     const shape = shapeOf(fr, trait), only = { loci: { [locus]: [copy, copy] } };
     const word = trait.loci.length === 1 ? String(lookOf(fr, trait, only)) : String(copy);
     return {
@@ -39,6 +39,6 @@ export function gaveOf(mibi) {
   const copies = Object.fromEntries(given.looks.map((locus) => [
     locus, genome.loci?.[locus]?.[given.at]
   ]).filter(([, copy]) => copy !== undefined));
-  const looks = carriesOf({ cassette: { species: S.speciesOf(mibi), looks: copies } }).sort((a, b) => a.index - b.index);
+  const looks = carriesOf({ cassette: { species: S.speciesOf(mibi), looks: copies } }).sort((first, second) => first.index - second.index);
   return looks.length ? { name: S.cap(given.name), at: given.at, looks } : null;
 }

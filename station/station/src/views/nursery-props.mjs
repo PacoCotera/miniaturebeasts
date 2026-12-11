@@ -41,9 +41,9 @@ export const words = (ws) => ws.map((w) => w.word).join(", ");
 // where the ring stands: on the shelf's first row when there is a shelf (n rows:
 // the pods, then the cassettes), else on the first capsule; kept inside what exists
 export function ringOf(st, ui, n) {
-  const r = ui.ring ?? { z: n ? "shelf" : "caps", i: 0 };
-  if (r.z === "shelf" && !n) return { z: "caps", i: 0 };
-  return r.z === "shelf" ? { z: "shelf", i: clamp(r.i, 0, n - 1) } : { z: "caps", i: clamp(r.i, 0, S.CAPSULES - 1) };
+  const at = ui.ring ?? { z: n ? "shelf" : "caps", i: 0 };
+  if (at.z === "shelf" && !n) return { z: "caps", i: 0 };
+  return at.z === "shelf" ? { z: "shelf", i: clamp(at.i, 0, n - 1) } : { z: "caps", i: clamp(at.i, 0, S.CAPSULES - 1) };
 }
 // what ✓ does under the ring: "shelve" (the arrival), "look" (a shelf row opens its pod), "hatch" (a ready capsule), "" (nothing)
 export function okOf(st, ring, caps, arrival = null) {
@@ -133,7 +133,7 @@ export function nurseryView(view, m, spec, req) {
     sum = N.summary(st, settings, now);
   // the arrival shows its pods and a card, not the shelf's rows
   // the cassette in hand (picture 4b): the pods that take it are marked, the rest dimmed
-  const hand = ui.hand && !arrival ? cass.find((c) => c.id === ui.hand) ?? null : null, Hd = Z.shelf.cassettes.hand;
+  const hand = ui.hand && !arrival ? cass.find((each) => each.id === ui.hand) ?? null : null, Hd = Z.shelf.cassettes.hand;
   const ring = ringOf(st, ui, rows.length + cass.length), D = dims(Z.shelf, rows.length, cass.length);
   const first = firstFor(D, ring, ui.first), inView = slots(D, first);
   const text = (tx, x, base, role, align, w) => { if (tx) texts.push({ text: tx, x: Math.round(x), ...(w ? { w } : {}), base: Math.round(base), role, align }); };
@@ -218,10 +218,10 @@ export function nurseryView(view, m, spec, req) {
     };
   });
   // the order: a chip 48 tall, the pad's sign and its word, at the head's right (the pad moves it)
-  const O = Sh.head.order, ordered = ring.z === "shelf" && ring.i < rows.length && rows.length > 1, word = orderWord(st, Sg, order);
-  const chipW = O.padX + O.pad + O.gap + Math.round(word.length * Z.chars.M18) + O.endPad, chip = ordered ? [O.right - chipW, O.y, chipW, O.h] : null;
-  if (chip) text(word, chip[0] + O.padX + O.pad + O.gap, Sh.head.baseline, Sh.head.orderRole, "l");
-  const orderPad = chip ? [chip[0] + O.padX, chip[1] + (O.h - O.pad) / 2, O.pad, O.pad] : null, pad = arrival ? arriving.pad : orderPad;
+  const headOrder = Sh.head.order, ordered = ring.z === "shelf" && ring.i < rows.length && rows.length > 1, word = orderWord(st, Sg, order);
+  const chipW = headOrder.padX + headOrder.pad + headOrder.gap + Math.round(word.length * Z.chars.M18) + headOrder.endPad, chip = ordered ? [headOrder.right - chipW, headOrder.y, chipW, headOrder.h] : null;
+  if (chip) text(word, chip[0] + headOrder.padX + headOrder.pad + headOrder.gap, Sh.head.baseline, Sh.head.orderRole, "l");
+  const orderPad = chip ? [chip[0] + headOrder.padX, chip[1] + (headOrder.h - headOrder.pad) / 2, headOrder.pad, headOrder.pad] : null, pad = arrival ? arriving.pad : orderPad;
   // the foot is the rooms' own: ✓'s word, the blue key's cue (whenever the shelf has a row), the way back
   const ok = okOf(st, ring, caps, arrival), blue = rows.length || arrival, wide = spec.regions.page.wide;
   const arrivalPic = arriving && { strip: arriving.strip, pods: arriving.pods, ring: arriving.ring, scale: arriving.scale, fresh: arriving.fresh, goal: arriving.goal, cards: arriving.cards };
@@ -305,8 +305,8 @@ function foundKnown(text, Z, Sg, ws) {
 
 // The width of a short line in the 16 px words (Inter): narrow letters and marks, wide ones, the rest; enough to set a note right after it.
 const NARROW = new Set("ijlt:;,.'!| fr"), WIDE = new Set("mwMW");
-const lineWidth = (t, rest = 11) => [...t].reduce(
-  (w, ch) => w + (NARROW.has(ch) ? 5 : WIDE.has(ch) ? 14.5 : /[A-Z]/.test(ch) ? 11.5 : rest), 0
+const lineWidth = (line, rest = 11) => [...line].reduce(
+  (sum, ch) => sum + (NARROW.has(ch) ? 5 : WIDE.has(ch) ? 14.5 : /[A-Z]/.test(ch) ? 11.5 : rest), 0
 );
 // Minutes as the page says them: "a minute", "15 minutes", "about an hour".
 const whenWords = (Sg, mins) => (mins >= 60 ? Sg.hour : mins <= 1 ? Sg.minOne : fill(Sg.min, { n: mins }));
@@ -389,52 +389,52 @@ export function podView(view, m, spec, req) {
 // painting of the case on the left; on the right where it was found, what it carries in the kind's own bars and cards
 // (a reading: nothing on them presses), whose bed it is and where it goes. The foot's ✓ "Choose a pod"
 // is the page's one act (the in-hand step is the next slice); ← goes back to the shelf, the ring on its row.
-export function cassetteView(view, m, spec, req) {
-  const { st, ui } = m, Z = spec.regions.page.cassettepage, Sg = spec.strings.cassette, texts = [], B = Z.blocks;
-  const row = cassetteRows(st).find((r) => r.key === ui.cassetteKey) ?? null;
+export function cassetteView(view, ctx, spec, req) {
+  const { st, ui } = ctx, zone = spec.regions.page.cassettepage, Sg = spec.strings.cassette, texts = [], blocks = zone.blocks;
+  const row = cassetteRows(st).find((each) => each.key === ui.cassetteKey) ?? null;
   if (!row) return nurseryView(view, { ...m, ui: { ...ui, view: "nursery" } }, spec, req);   // it left the shelf: back to the shelf
-  const text = (tx, x, base, role, align, w) => { if (tx) texts.push({ text: tx, x: Math.round(x), ...(w ? { w } : {}), base: Math.round(base), role, align }); };
+  const text = (tx, x, base, role, align, wid) => { if (tx) texts.push({ text: tx, x: Math.round(x), ...(wid ? { w: wid } : {}), base: Math.round(base), role, align }); };
   const fr = frameOf(row.species), Kind = S.cap(fr?.species.name ?? ""), name = row.owner, bars = [], cards = [];
-  text(Sg.title, Z.title.x, Z.title.baseline, Z.title.role, "l");
+  text(Sg.title, zone.title.x, zone.title.baseline, zone.title.role, "l");
   text(
-    fill(Sg.sub, { Kind, Name: name, where: row.placeKey ? ", " + S.placeAt(row.placeKey) : "" }), Z.origin.x, Z.origin.baseline,
-    Z.origin.role, "l"
+    fill(Sg.sub, { Kind, Name: name, where: row.placeKey ? ", " + S.placeAt(row.placeKey) : "" }), zone.origin.x, zone.origin.baseline,
+    zone.origin.role, "l"
   );
-  text(Sg.head, Z.head.x, Z.head.baseline, Z.head.role, "l"); text(Sg.note, Z.head.noteX, Z.head.baseline, Z.head.noteRole, "l");
-  let y = B.top;
-  for (const look of carriesOf(row.row).sort((a, b) => a.index - b.index)) {
+  text(Sg.head, zone.head.x, zone.head.baseline, zone.head.role, "l"); text(Sg.note, zone.head.noteX, zone.head.baseline, zone.head.noteRole, "l");
+  let y = blocks.top;
+  for (const look of carriesOf(row.row).sort((first, second) => first.index - second.index)) {
     if (look.shape === "scale") {
-      const cy = y + B.bar.cy,
+      const cy = y + blocks.bar.cy,
         [low, high] = scaleEnds(look.trait).ends,
-        cx = Math.round(B.bar.x + clamp(look.at ?? 0, 0, 1) * B.bar.w),
-        M = B.bar.mark;
-      text(look.trait.name, B.labelX, cy + 6, B.labelRole, "l");
-      text(low, B.bar.x, cy + B.ends.dy, B.ends.role, "l"); text(high, B.bar.x + B.bar.w, cy + B.ends.dy, B.ends.role, "r");
+        cx = Math.round(blocks.bar.x + clamp(look.at ?? 0, 0, 1) * blocks.bar.w),
+        markSpec = blocks.bar.mark;
+      text(look.trait.name, blocks.labelX, cy + 6, blocks.labelRole, "l");
+      text(low, blocks.bar.x, cy + blocks.ends.dy, blocks.ends.role, "l"); text(high, blocks.bar.x + blocks.bar.w, cy + blocks.ends.dy, blocks.ends.role, "each");
       bars.push({
-        x: B.bar.x, y: cy - B.bar.h / 2, w: B.bar.w, h: B.bar.h,
-        mark: { cx, w: M.w, h: M.h, y: cy - M.h / 2, icon: [cx - M.icon.d / 2, cy + M.iconDy, M.icon.d, M.icon.radius] }
+        x: blocks.bar.x, y: cy - blocks.bar.h / 2, w: blocks.bar.w, h: blocks.bar.h,
+        mark: { cx, w: markSpec.w, h: markSpec.h, y: cy - markSpec.h / 2, icon: [cx - markSpec.icon.d / 2, cy + markSpec.iconDy, markSpec.icon.d, markSpec.icon.radius] }
       });
-      y += B.scale;
+      y += blocks.scale;
     } else {
-      const K = B.cards, top = y + K.dy;
-      text(look.trait.name, B.labelX, top + K.labelBase, B.labelRole, "l");
+      const cardSpec = blocks.cards, top = y + cardSpec.dy;
+      text(look.trait.name, blocks.labelX, top + cardSpec.labelBase, blocks.labelRole, "l");
       (look.trait.looks ?? []).forEach((word, at) => {
-        const x = K.x0 + at * K.pitch, art = squareOf(row.species, look.trait.id, word), carried = word === look.word;
-        text(word, x - 6, top + K.nameBase, carried ? B.nameRole : "glass.quiet", "c", K.d + 12);
+        const x = cardSpec.x0 + at * cardSpec.pitch, art = squareOf(row.species, look.trait.id, word), carried = word === look.word;
+        text(word, x - 6, top + cardSpec.nameBase, carried ? blocks.nameRole : "glass.quiet", "c", cardSpec.d + 12);
         cards.push({
-          id: art?.master ?? null, crop: art?.window ?? null, x, y: top, d: K.d, carried,
-          icon: [x + K.d - 8, top - 14, K.icon.d, K.icon.radius]
+          id: art?.master ?? null, crop: art?.window ?? null, x, y: top, d: cardSpec.d, carried,
+          icon: [x + cardSpec.d - 8, top - 14, cardSpec.icon.d, cardSpec.icon.radius]
         });
       });
-      y += B.set;
+      y += blocks.set;
     }
   }
-  const L = Z.lines;
-  text(fill(Sg.story, { Name: name, Kind, there: row.place ? Sg.there : "" }), L.x, y + L.dy, L.role, "l");
-  text(fill(Sg.goes, { Kind }), L.x, y + L.dy + L.pitch, L.role, "l");
+  const lineSpec = zone.lines;
+  text(fill(Sg.story, { Name: name, Kind, there: row.place ? Sg.there : "" }), lineSpec.x, y + lineSpec.dy, lineSpec.role, "l");
+  text(fill(Sg.goes, { Kind }), lineSpec.x, y + lineSpec.dy + lineSpec.pitch, lineSpec.role, "l");
   const wide = spec.regions.page.wide,
     pic = {
-      size: wide.rect.slice(2), left: Z.left, panel: Z.panel, art: Z.art,
+      size: wide.rect.slice(2), left: zone.left, panel: zone.panel, art: zone.art,
       icon: { id: spec.regions.page.nursery.shelf.cassettes.icon.id, window: spec.regions.page.nursery.shelf.cassettes.icon.window }, bars,
       cards
     };

@@ -75,7 +75,7 @@ export const PLACE_WORD = { meadow: "meadow", pond: "pond edge", rock: "rock fie
 export const PLACE_AT = {
   meadow: "in the meadow", pond: "at the pond edge", rock: "by the rocks", wood: "in the wood", cave: "in the cave"
 };
-export const placeAt = (g) => PLACE_AT[g] ?? "in the wild";
+export const placeAt = (place) => PLACE_AT[place] ?? "in the wild";
 // The origin line is one sentence: "Found <where>, <what happened>." Each half is at most 24 characters with its comma or full stop, so the sentence breaks after the comma (design/style-guide/station-layouts.md, Pods, Origin).
 export const FOUND_WORD = { meadow: "in the meadow", pond: "at the pond edge", rock: "on the rock field", wood: "in the wood", cave: "in the cave" };
 export const FIND_WORD = { shake: "as {who} shook dry", calm: "as {who} felt safe", curl: "as {who} curled up", meal: "as {who} ate well", grab: "after a grab for fruit", warm: "as {who} warmed up", dig: "in a fresh hole", fog: "in a fog bank", still: "as {who} settled", air: "as {who} aired out", slab: "it lay under a slab", ground: "it lay buried", deep: "it lay deep below", cave: "it lay buried", shed: "of {name}'s line" };   // shed: a returned mibi's pod; the words are a placeholder until the copywriter's C18 lands (owed)
@@ -337,7 +337,7 @@ export function keepCassettes(st, sv) {
   if (!Array.isArray(st.cassettes)) st.cassettes = [];
   const listed = sv && Array.isArray(sv.cassettes) ? sv.cassettes : [];
   const known = (key) => st.cassettes.some((kept) => kept.key === key) || (st.cassettesUsed ?? []).includes(key) ||
-    (st.tray ?? []).some((p) => p.cassette?.key === key);
+    (st.tray ?? []).some((pod) => pod.cassette?.key === key);
   // waiting, used up, or in a pod
   const fresh = listed.filter(cassetteRowOk).filter((row) => !known(cassetteKey(row)));
   for (const row of fresh) {

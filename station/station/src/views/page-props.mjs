@@ -96,12 +96,12 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
   };
   // the right key: the dashed stretch's ("roughly known"), or, on a trait
   // the cassette wrote, the blue copy's: a small cassette, the blue bar and whose
-  const blueKey = (u, up = 0) => { const w = Math.round(u.length * Lg.perChar), base = Lg.base - up; sc.legend.bar = [
-    Lg.right - w - Lg.barGap - Lg.barW, base - 15, Lg.barW, Lg.barH
-  ]; text(u, Lg.right, base, Lg.blueRole, "r");
+  const blueKey = (words, up = 0) => { const width = Math.round(words.length * Lg.perChar), base = Lg.base - up; sc.legend.bar = [
+    Lg.right - width - Lg.barGap - Lg.barW, base - 15, Lg.barW, Lg.barH
+  ]; text(words, Lg.right, base, Lg.blueRole, "r");
     if (gaveHere) {
-      const C = Z.sc.cass;
-      sc.legend.cass = [sc.legend.bar[0] - C.keyGap - C.d, base - 15 + Math.round((Lg.barH - C.d) / 2), C.d, C.radius];
+      const cass = Z.sc.cass;
+      sc.legend.cass = [sc.legend.bar[0] - cass.keyGap - cass.d, base - 15 + Math.round((Lg.barH - cass.d) / 2), cass.d, cass.radius];
     } };   // up: a line above the key's own (after the lens the left key is long)
   if (isScale) {
     const mast = roundOf(sid, t.id) ?? [null, null, null], A = Z.sc.anchor, B = Z.sc.bar;
@@ -115,8 +115,8 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
     spreadPins(near.map((x) => x.at), pts).forEach((at, i) => {
       const o = near[i].mibi; sc.pins.push({ x: X(at), top: pinTop, face: faceOf(sid, o, fr), her: false }); pts.push(at); text(S.cap(o.name), X(at) - P.w / 2, pinTop + P.name, P.role, "c", P.w); });
     const cassAt = (x) => {
-      const C = Z.sc.cass, y = top + Z.sc.cop.cy, h = Z.sc.cop.h;
-      return { x, y, h, icon: [x - C.d / 2, y - h / 2 - C.gap - C.d, C.d, C.radius] };
+      const cass = Z.sc.cass, y = top + Z.sc.cop.cy, high = Z.sc.cop.h;
+      return { x, y, h: high, icon: [x - cass.d / 2, y - high / 2 - cass.gap - cass.d, cass.d, cass.radius] };
     };
     // the copy the cassette wrote: a blue mark with the small cassette above it (the mark is her own
     // copy's place; the two copies show only after the lens, this one always), the key at the foot says whose

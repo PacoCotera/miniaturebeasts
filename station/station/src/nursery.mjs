@@ -23,18 +23,18 @@ export function originKey(p) {
 // (framework/cassette.mjs copySides: a found pod's copy 0 is the wild one's, copy 1 the unmet mate's),
 // the same in every pod of the row and not moved by what a cassette writes into one of them
 // (cassettes-hatch-1 (c): the row's words come from the row's origin, not from whichever pod is first).
-const knownGenome = (g) => ({
-  ...g, loci: Object.fromEntries(Object.entries(g.loci).map(([id, cs]) => [id, Array.isArray(cs) && cs.length > 1 ? [cs[0], cs[0]] : cs]))
+const knownGenome = (genome) => ({
+  ...genome, loci: Object.fromEntries(Object.entries(genome.loci).map(([id, cs]) => [id, Array.isArray(cs) && cs.length > 1 ? [cs[0], cs[0]] : cs]))
 });
 // What is known of the parent, as the two kinds of look the pod can say: { word, trait, kind } for a set's look the parent shows, or a scale's end it stands near. Roughly (the Companion saw it from afar);
 // greybox: read from the pod's own record until the Companion records what it saw (a [named gap] for the field, listed in the report). At most two, body traits first, in the kind's order.
 export function knownWords(p, max = 2) {
-  const fr = frameOf(S.speciesOf(p)), g = p.genome && knownGenome(p.genome); if (!fr || !g) return [];
+  const fr = frameOf(S.speciesOf(p)), own = p.genome && knownGenome(p.genome); if (!fr || !own) return [];
   const out = [];
   for (const ch of fr.chapters) for (const t of ch.traits) {
     if (t.nature === "doing" || out.length >= max * 4) continue;
-    if (shapeOf(fr, t) === "scale") { const pl = scalePlace(fr, t, g), e = scaleEnds(t).ends; if (pl && (pl.shows <= 0.3 || pl.shows >= 0.7) && e[0]) out.push({ word: pl.shows <= 0.3 ? e[0] : e[1], trait: t.id, kind: "scale", at: pl.shows <= 0.3 ? 0 : 1 }); }
-    else { const s = traitState(fr, t, g); if (s && s.shows) out.push({ word: s.shows, trait: t.id, kind: "set" }); }
+    if (shapeOf(fr, t) === "scale") { const pl = scalePlace(fr, t, own), e = scaleEnds(t).ends; if (pl && (pl.shows <= 0.3 || pl.shows >= 0.7) && e[0]) out.push({ word: pl.shows <= 0.3 ? e[0] : e[1], trait: t.id, kind: "scale", at: pl.shows <= 0.3 ? 0 : 1 }); }
+    else { const s = traitState(fr, t, own); if (s && s.shows) out.push({ word: s.shows, trait: t.id, kind: "set" }); }
   }
   return pickWords(out, max);
 }

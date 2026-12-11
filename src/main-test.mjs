@@ -267,7 +267,10 @@ function test_tools(ctx) {
     // the dusk, night or dawn card is up, as a press that crosses into it raises it
     card: (name) => { card_raise(CARD_NAMES.indexOf(name)); ctx.redraw(); },
     // a cassette's card is up (the realm's one cassette is set to Hazel's looks), as ✓ on a cassette at a bed raises it
-    cassette_card: (words) => { const g = ctx.play.game; cassette_set(g.cassette, [{ owner: 0, looks: words }]); game_set_msg(g, MSG_CASSETTE_CARD, 0, 0); ctx.redraw(); },
+    cassette_card: (words) => {
+      const game = ctx.play.game;
+      cassette_set(game.cassette, [{ owner: 0, looks: words }]); game_set_msg(game, MSG_CASSETTE_CARD, 0, 0); ctx.redraw();
+    },
     spend: (amount) => { game_light_spend(ctx.play.game, amount); ctx.redraw(); },   // the day's light passes without an act
     age: (ms) => { fx_age(ms); ctx.redraw(); },   // what is showing is made ms older
     emit: (kind, first, second, k, count) => emit_tool(ctx, { kind, first, second }, k, count),
