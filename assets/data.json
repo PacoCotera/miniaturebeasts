@@ -123,7 +123,7 @@
   {
    "name": "words/hold-words",
    "file": "src/data/hold-words.mjs",
-   "sha256": "f8a96ce6f85785b458b38a9a2905c88b468e06ae1acbc2ee6544c7fea099d7cd",
+   "sha256": "dca8b74fee1aa3091c9faf5b193e23fab2c57f3ad02697bcdb8eec5736cf5fcb",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",
