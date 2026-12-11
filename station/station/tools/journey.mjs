@@ -458,7 +458,7 @@ const vuntil = async (k, done, n = 12, ms = 200) => { let r = null; for (let i =
   let r = await vpress("confirm", 500);
   expect(r.u.screen === "vivarium" && r.p.view === "wall" && r.p.state === "wall" && r.p.frame.top.title === "Vivarium", "vivarium-pad: Home's panel opens the Wall: " + JSON.stringify([r.u.screen, r.p.view, r.p.state, r.p.frame?.top?.title]));
   expect(/^cell\./.test(r.ring) && r.p.frame.line.back === "Vivarium" && /^Open /.test(r.p.frame.line.ok) && !!r.p.frame.line.subject, "vivarium-pad: none seen up close yet: the ring on the first portrait, ✓ Open it, ← the Vivarium: " + JSON.stringify([r.ring, r.p.frame.line]));
-  expect(r.p.regions.rail.rows.map((x) => x.kind).join() === "all,room,room,tucked,add" && r.p.regions.wall.size[0] === 100, "vivarium-pad: the rail is All, the rooms, Tucked away and Add a room; twelve are drawn at 100/304: " + JSON.stringify(r.p.regions.rail.rows.map((x) => x.kind)));
+  expect(r.p.regions.rail.rows.map((x) => x.kind).join() === "all,room,room,tucked,add" && r.p.regions.wall.size[0] === 100, "vivarium-pad: the rail is All, the rooms, Your land and Add a room; twelve are drawn at 100/304: " + JSON.stringify(r.p.regions.rail.rows.map((x) => x.kind)));
   const first = r.ring;
   r = await vpress("up", 200); expect(r.ring === "sort.room", "vivarium-pad: ▲ from the first row is the active sort: " + r.ring);
   r = await vpress("right", 200); expect(r.ring === "sort.kind", "vivarium-pad: ▶ along the toolbar: " + r.ring);
@@ -470,7 +470,7 @@ const vuntil = async (k, done, n = 12, ms = 200) => { let r = null; for (let i =
   let mid = r.ring.slice(5); for (let i = 0; i < 10; i++) { r = await vpress("confirm", 300); if (r.p.regions.card.plates[3] && !r.p.regions.card.plates[3].held) break; r = await vpress("left", 200); r = await vpress("right", 200); mid = r.ring.slice(5); }   // a portrait whose card has Tuck away live (a traveller's is held)
   r = await vuntil("down", (q) => /^Tuck /.test(q.p.frame.line.ok ?? "") || q.ring === "plate.5", 6);
   { const e0 = (await st()).e; expect(/^Tuck /.test(r.p.frame.line.ok ?? "") && String(r.p.regions.card.id) === mid, "vivarium-pad: the card's Tuck away plate: " + JSON.stringify(r.p.frame.line)); r = await vpress("confirm", 500); const m = (await st()).mibis.find((x) => String(x.id) === mid);
-    expect(!!m.tucked && (await st()).e < e0, "vivarium-pad: ✓ tucks it away for its Energy: " + JSON.stringify([m.tucked, e0, (await st()).e])); }
+    expect(!!m.tucked && (await st()).e === e0, "vivarium-pad: ✓ tucks it away on your land, free: " + JSON.stringify([m.tucked, e0, (await st()).e])); }
   await frameShot("page-vivarium", true);
   r = await vpress("back", 500); expect(r.u.screen === "home" && r.u.home === "vivarium", "vivarium-pad: ← is Home with the ring on the panel: " + JSON.stringify([r.u.screen, r.u.home]));
   await page.evaluate((j) => { const S = window.__st, st = S.ST, o = JSON.parse(j); Object.assign(st, { e: o.e, d: o.d, s: o.s, tuckSeq: o.tuckSeq }); st.face.room = o.room; for (const q of o.mibis) { const m = st.mibis.find((x) => x.id === q.id); if (m) { m.room = q.room; m.slot = q.slot; m.bay = q.bay; if (q.tucked) m.tucked = q.tucked; else delete m.tucked; if (q.roomSince != null) m.roomSince = q.roomSince; else delete m.roomSince; } } }, snap);

@@ -19,11 +19,10 @@ export function openPlacer(host, young) {
 // Closes: nothing written, she stays where she is. The ring goes back to her on the screen beneath.
 export function closePlacer(host) { host.ui.hab.placer = null; host.ui.hab.f = "resident"; }
 
-// A rule's refusal in words: Tuck away's own blocks, nothing spent.
+// A rule's refusal in words: Tuck away's own blocks.
 function refuse(host, why, name) {
   const words = host.specs.placer.strings;
-  if (why.key === "short") host.say(fill(words.short, { price: why.price, energy: why.have }));
-  else if (why.key === "last") host.say(words.last);
+  if (why.key === "last") host.say(words.last);
   else host.say(fill(words.gone, { name }));
 }
 // Done: the player is told, the placer closes.
@@ -55,7 +54,7 @@ function onCard(host, state, young, target) {
     state.pick = true; state.room = room; state.ring = "res." + S.inRoom(host.st, room)[0].id;
   }
 }
-// ✓ on a resident in the pick: that one goes to the land at Tuck away's price and she takes the place.
+// ✓ on a resident in the pick: that one goes to your land and she takes the place.
 function onResident(host, state, young, target) {
   const victim = S.mibiById(host.st, +target.slice(4)), words = host.specs.placer.strings, name = S.cap(young.name);
   if (!victim) { state.pick = false; return; }

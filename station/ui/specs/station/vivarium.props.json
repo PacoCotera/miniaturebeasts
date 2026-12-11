@@ -304,43 +304,6 @@
     }
    }
   },
-  "reserved": {
-   "type": "object",
-   "required": [
-    "id",
-    "name",
-    "spot",
-    "picture",
-    "figure",
-    "mark"
-   ],
-   "additionalProperties": false,
-   "properties": {
-    "id": {
-     "type": "string"
-    },
-    "name": {
-     "type": "string"
-    },
-    "spot": {
-     "type": "integer"
-    },
-    "picture": {
-     "type": "string"
-    },
-    "figure": {
-     "type": "array",
-     "items": {
-      "type": "integer"
-     },
-     "minItems": 4,
-     "maxItems": 4
-    },
-    "mark": {
-     "type": "string"
-    }
-   }
-  },
   "form": {
    "type": "object",
    "required": [
@@ -667,22 +630,6 @@
         "type": "integer"
        },
        "description": "the drop spots shown on the room (none now)"
-      }
-     }
-    },
-    "reserved": {
-     "type": "object",
-     "required": [
-      "items"
-     ],
-     "additionalProperties": false,
-     "properties": {
-      "items": {
-       "type": "array",
-       "maxItems": 8,
-       "items": {
-        "$ref": "reserved"
-       }
       }
      }
     },

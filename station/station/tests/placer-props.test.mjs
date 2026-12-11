@@ -66,18 +66,18 @@ test("← leaves her in her capsule and writes nothing", () => {
   assert.equal(h.ui.hab.placer, null); assert.equal(S.inCapsule(st, young), true); assert.equal(h.saved, 0); assert.equal(h.ui.hab.f, "resident");
 });
 
-test("✓ on a full room opens the pick; ← is the rail; ✓ on a resident sends it to the land at Tuck away's price and she takes its place", () => {
+test("✓ on a full room opens the pick; ← is the rail; ✓ on a resident sends it to your land and she takes its place", () => {
   const { st, young } = world(8), h = host(st, young), e0 = st.e; press(h, "room.0");
   assert.equal(h.ui.hab.placer.pick, true); assert.match(h.ui.hab.placer.ring, /^res\./); assert.equal(S.inCapsule(st, young), true);
   press(h, h.ui.hab.placer.ring, "back"); assert.deepEqual([h.ui.hab.placer.pick, h.ui.hab.placer.ring], [false, "room.0"]);
-  press(h, "room.0"); const victim = S.inRoom(st, 0)[2], victimSlot = victim.slot, price = S.tuckPrice(st, settings, victim); press(h, "res." + victim.id);
+  press(h, "room.0"); const victim = S.inRoom(st, 0)[2], victimSlot = victim.slot; press(h, "res." + victim.id);
   assert.equal(h.ui.hab.placer, null); assert.equal(S.inCapsule(st, young), false); assert.deepEqual([young.room, young.slot], [0, victimSlot], "she takes the place that was freed"); assert.ok(S.inStore(victim), "the resident is on the land");
-  assert.equal(st.e, e0 - price); assert.match(h.said.at(-1), /is tucked away/);
+  assert.equal(st.e, e0, "free"); assert.match(h.said.at(-1), /is tucked away on your land\./);
 });
 
 test("✓ on the land sends her there at once, her capsule free; a refusal says why and spends nothing", () => {
   const { st, young } = world(8), h = host(st, young); press(h, "room.land");
-  assert.equal(h.ui.hab.placer, null); assert.ok(S.inStore(young)); assert.equal(S.inCapsule(st, young), false); assert.match(h.said.at(-1), /^.+ is tucked away\. Look in Mibis, under Tucked away\.$/); assert.equal(h.went, "pods", "she goes to the land: the Nursery");
+  assert.equal(h.ui.hab.placer, null); assert.ok(S.inStore(young)); assert.equal(S.inCapsule(st, young), false); assert.match(h.said.at(-1), /^.+ is tucked away on your land\.$/); assert.equal(h.went, "pods", "she goes to the land: the Nursery");
   const w = world(8), g = host(w.st, w.young); w.st.e = 0; press(g, "room.land");
   assert.ok(S.inStore(w.young), "with no Energy at all she still goes"); assert.equal(w.st.e, 0, "and nothing is spent");
 });

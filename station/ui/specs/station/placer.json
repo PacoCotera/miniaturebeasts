@@ -104,12 +104,11 @@
   "roomCtx": "{room} room",
   "landCtx": "The land, no limit",
   "pickCtx": "Room for {name}",
-  "short": "Not enough Energy: it costs {price}, you have {energy}",
   "last": "The last mibi at home stays",
   "settlingNo": "The {room} room is settling in: it takes no one yet",
   "gone": "{name} is not waiting any more",
   "placed": "{name} lives in the {room} room",
-  "sent": "{name} is tucked away. Look in Mibis, under Tucked away.",
-  "madeRoom": "{name} lives in the {room} room. {victim} is tucked away. Look in Mibis, under Tucked away."
+  "sent": "{name} is tucked away on your land.",
+  "madeRoom": "{name} lives in the {room} room. {victim} is tucked away on your land."
  }
 }
