@@ -4840,7 +4840,6 @@
   "trait-S02-signature-count-7-104x96": {"sha256":"8449c4531dad6f49431f438f7d4317aa7a03a1856a27c56e00c46ab97d306a95","signed":"art director, bus fab32ad239 / 2566769706 / f83ff027fe, 2026-12-07","from":"mibi-art/art-jobs/2026-12-07-kinds-untuva-count-2/work/chips/trait-S02-signature-count-7-104x96.png"},
   "trait-S02-signature-count-7-128x160": {"sha256":"3f77ac31c9b2f9cd28bdedb893a873e95f98a9456254fd58bc663a2dc587b97c","signed":"art director, bus fab32ad239 / 2566769706 / f83ff027fe, 2026-12-07","from":"mibi-art/art-jobs/2026-12-07-kinds-untuva-count-2/work/chips/trait-S02-signature-count-7-128x160.png"},
   "trait-S02-signature-count-7-144x176": {"sha256":"075b0271e7f20eb5024e4cf8bf9d8ce4c6742ada5b233e5dd0a7561ca93cc80d","signed":"art director, bus fab32ad239 / 2566769706 / f83ff027fe, 2026-12-07","from":"mibi-art/art-jobs/2026-12-07-kinds-untuva-count-2/work/chips/trait-S02-signature-count-7-144x176.png"},
-  "cassette-case-on-shelf-2048": {"sha256":"9e2ef4c3edf01d493e7e38596b306a89fbb2dde7a4e367267b7b8d90b834d23a","signed":"art director, signed (ledger slot station/cassette/case-on-shelf-2048)","from":"internal tools/cassette-case-paint-1: runs/cassette-case-paint-1/result.png sha 9e2ef4c3edf0"},
-  "cassette-icon-9x12": {"sha256":"81b076dfaec023fa35c7a7f4220be509033f7642fdeb1ed2f24e5d47f377c196","signed":"pixel desk, signed (re-signed 2026-12-11 14:50, sha 81b076dfaec0)","from":"pixel/desk art-jobs/2026-12-11-cassette-field/cassette_12.png"}
+  "cassette-case-on-shelf-2048": {"sha256":"9e2ef4c3edf01d493e7e38596b306a89fbb2dde7a4e367267b7b8d90b834d23a","signed":"art director, signed (ledger slot station/cassette/case-on-shelf-2048)","from":"internal tools/cassette-case-paint-1: runs/cassette-case-paint-1/result.png sha 9e2ef4c3edf0"}
  }
 }
