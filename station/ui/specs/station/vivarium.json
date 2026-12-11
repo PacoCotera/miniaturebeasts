@@ -455,12 +455,12 @@
   "rooms": {
    "rect": [
     16,
-    48,
+    40,
     672,
-    32
+    48
    ],
    "component": "list",
-   "note": "the chip row: a chip a room bought, then Add a room while a room can be added, at [16 + 136i, 48, 128, 32]; All rooms at [560, 48, 128, 32]; and Tucked away at [704, 48, 304, 32] over the card. The lit chip names the view; the ring on a chip shows its view (the room, the house, the cold page)"
+   "note": "the chip row: a chip a room bought, then Add a room while a room can be added, at [16 + 136i, 40, 128, 48]; All rooms at [560, 40, 128, 48]; and Tucked away at [704, 40, 304, 48] over the card. The lit chip names the view; the ring on a chip shows its view (the room, the house, the cold page)"
   },
   "chips": {
    "component": "list",
@@ -472,9 +472,9 @@
      "upTo": 4,
      "first": [
       16,
-      48,
+      40,
       128,
-      32
+      48
      ],
      "pitch": [
       136,
@@ -499,10 +499,10 @@
     "right": 120
    },
    "underline": {
-    "y": 80,
+    "y": 86,
     "h": 2,
     "colour": "bone",
-    "note": "the lit chip: a 2 px bone underline at y 80, its width"
+    "note": "the lit chip: a 2 px bone underline at y 86, its width"
    },
    "picture": [
     0,
@@ -594,11 +594,11 @@
    "plates": {
     "first": [
      720,
-     264,
+     256,
      272,
-     32
+     48
     ],
-    "pitch": 36,
+    "pitch": 56,
     "n": 5,
     "verb": 12,
     "role": "plate",
@@ -621,12 +621,12 @@
    "why": {
     "rect": [
      720,
-     484,
+     530,
      272,
-     60
+     30
     ],
-    "lines": 3,
-    "pitch": 20,
+    "lines": 2,
+    "pitch": 15,
     "role": "small.why",
     "rule": "only when it adds something: a held reason, a price's consequence, a count that changes"
    },

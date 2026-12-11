@@ -26,7 +26,7 @@ import * as frameIntents from "./intents/frame.mjs";
 import { onFaceMessage, frameIds as frameMarkIds, picture, goalNow } from "./host.mjs";
 import { warmLibraryNext, libraryWaiting } from "./pictures.mjs";
 import { probe, MasterPending, manifest as manifestOf, assetEntry, NOT_FINAL, NOT_IN_GOLDENS, BUILT_NOT_IN_GOLDENS } from "../../ui/assets.mjs";
-import { CORE, hooks, loadFrames, bootAssets, startFace, pump, tick, act, release, dockKey, LIB_ENV } from "./core.mjs";   // the loop, shared with the headless harness (prototypes/playtest)
+import { CORE, hooks, loadFrames, bootAssets, startFace, pump, tick, act, tap, release, dockKey, LIB_ENV } from "./core.mjs";   // the loop, shared with the headless harness (prototypes/playtest)
 
 const $ = (id) => document.getElementById(id);
 const vis = $("screen");   // the page's screen: the face copies what it redrew onto it (face.display)
@@ -79,6 +79,24 @@ bindKeys(stationEl);
 $("dockCtl").addEventListener("click", (e) => { act("dock"); e.currentTarget.blur(); });
 stationEl.addEventListener("contextmenu", (e) => e.preventDefault());
 ["touchstart", "touchmove", "gesturestart", "dblclick"].forEach((type) => stationEl.addEventListener(type, (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false }));
+// A finger on the glass (touch only; one finger): a tap is a touch lifted within 500 ms having moved no more than 10 px at the panel's size (1024 wide). It goes to the face as a tap at the panel's px;
+// a longer or wider touch, or a second finger, presses nothing. The canvas takes no pointer events (CSS), so the page listens and keeps the touches that begin over the glass and not on a control.
+{
+  const TAP_PX = 10, TAP_MS = 500; let one = null; const ids = new Set(); vis.style.touchAction = "none";
+  const panel = (e) => { const r = vis.getBoundingClientRect(), k = vis.width / r.width; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; };
+  const onGlass = (e) => { const r = vis.getBoundingClientRect(); return e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top && e.clientY < r.bottom && !(e.target.closest && e.target.closest("button, a, input, select, textarea, .k, .panel, .dev, .debug, .foot")); };
+  window.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "touch") return; ids.add(e.pointerId);
+    if (ids.size > 1) { one = null; return; }
+    if (onGlass(e)) one = { id: e.pointerId, at: performance.now(), ...panel(e), go: true };
+  }, true);
+  window.addEventListener("pointermove", (e) => { if (one && e.pointerId === one.id) { const p = panel(e); if (Math.hypot(p.x - one.x, p.y - one.y) > TAP_PX) one.go = false; } }, true);
+  const end = (e, lifted) => {
+    if (e.pointerType !== "touch") return; ids.delete(e.pointerId);
+    if (one && e.pointerId === one.id) { const p = panel(e), t = one; one = null; if (lifted && t.go && Math.hypot(p.x - t.x, p.y - t.y) <= TAP_PX && performance.now() - t.at <= TAP_MS) tap(t.x, t.y); }
+  };
+  window.addEventListener("pointerup", (e) => end(e, true), true); window.addEventListener("pointercancel", (e) => end(e, false), true);
+}
 const KEYMAP = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", Enter: "confirm", NumpadEnter: "confirm", Space: "confirm", Escape: "back", Backspace: "back", KeyH: "home", KeyR: "research", KeyL: "library", KeyB: "habitat", KeyC: "call", Digit1: "home", Digit2: "research", Digit3: "habitat", Digit4: "library", KeyD: "dock" };
 const EMBED = document.documentElement.classList.contains("embed");   // ?embed: the screen alone in the play page
 if (EMBED) delete KEYMAP.KeyD;   // on the play page no device key docks: the shell owns Shift+D

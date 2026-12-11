@@ -43,7 +43,7 @@ static void chips_words(const char *cur, int lit[4]) {
     const char *p = v_pstr(v_fmt("%s.picture", base)); char pc[96]; snprintf(pc, sizeof pc, "%s", p);
     v_region("rooms", LAYER_CHROME);   /* the chips are the region `rooms` (the chip row, vivarium.json), each node its own id chip.<i> */
     if (!strcmp(k, "tucked")) fill(id, r, v_scol(V, "colours.coldVeil"));
-    else if (!strcmp(k, "room") && has(pc)) { v_name("rooms"); pic(id, pc, r[0], r[1], r[2], r[3]); }
+    else if (!strcmp(k, "room") && has(pc)) { int ph = v_sk(V, "regions.chips.picture", 3); fill(v_fmt("%s.ground", id), r, v_scol(V, "colours.chip.fill")); v_name("rooms"); pic(id, pc, r[0], r[1] + (r[3] - ph) / 2, r[2], ph); }   /* the room's strip keeps its 32 px, centred in the 48 px tab */
     else fill(id, r, v_scol(V, "colours.chip.fill"));
     int nx = r[0] + v_sk(V, "regions.chips.name.at", 0), ty = r[1] + (r[3] - v_role_pitch("small")) / 2;
     if (!strcmp(k, "tucked")) { int mk[4]; v_srect(V, "regions.chips.tuckedChip.mark", mk); if (has(pc)) { v_name("rooms"); pic(v_fmt("%s.mark", id), pc, r[0] + mk[0], r[1] + mk[1], mk[2], mk[3]); } nx = r[0] + v_si(V, "regions.chips.tuckedChip.name", 32); }
@@ -156,6 +156,25 @@ int vivarium_focus(focus_target_t *out, int cap) {
     focus_fill(t, "focus.targets", i, r);
   }
   return n;
+}
+
+/* a tap (touch): the target under the finger, from the same boxes the keys walk. The ring goes there first (a `focus`), then ✓ is said on it as `tap:first` when the ring had to move and `tap` when it was already there
+   (the host's two-tap spend reads the difference). The Wall is not touched yet; nothing under the finger says nothing. */
+void vivarium_tap(int x, int y) {
+  if (wall_view()) return;
+  focus_target_t t[FOCUS_TARGETS]; int n = vivarium_focus(t, FOCUS_TARGETS), hit = -1; long best = 0;
+  for (int i = 0; i < n; i++) {
+    if (!t[i].enabled) continue;
+    int in = t[i].w > 0 && t[i].h > 0 && x >= t[i].x && y >= t[i].y && x < t[i].x + t[i].w && y < t[i].y + t[i].h, f[4];
+    long a = (long)t[i].w * t[i].h;
+    if (!in && home_viv_figure(t[i].id, f) && x >= f[0] && y >= f[1] && x < f[0] + f[2] && y < f[1] + f[3]) { in = 1; a = (long)f[2] * f[3]; }   /* a mibi: its feet, or the figure above them */
+    if (in && (hit < 0 || a < best)) { hit = i; best = a; }   /* the smallest under the finger */
+  }
+  if (hit < 0) return;
+  char cur[48]; snprintf(cur, sizeof cur, "%s", v_focus_cur()); int first = strcmp(cur, t[hit].id) != 0;
+  if (g_nudge) { g_nudge = 0; screens_redraw(); }
+  if (first) { v_focus_set(t[hit].id); screens_redraw(); screens_say("focus", t[hit].id, NULL); }
+  screens_say("intent", t[hit].id, first ? "tap:first" : "tap");
 }
 
 /* a key: ✓, ← and the room keys say an intent on the focused target; the pad moves the ring by vivarium.json focus.graph (the host's selectors in focus.resolve); a press with nothing beyond, and ✓ on a room's chip, nudge the ring */

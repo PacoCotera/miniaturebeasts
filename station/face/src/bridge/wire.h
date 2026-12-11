@@ -1,6 +1,6 @@
 /* The bridge: one wire format, two transports. Messages are UTF-8 JSON objects, in and out of the face; in the sandbox they cross the WebAssembly boundary through
    a shared buffer (face_in_buf / face_send in, face_poll out), on the Pi as newline-delimited JSON over a Unix socket. Nothing on the frame path waits for an answer.
-   In:  hello, palette, spec, asset, props, event, key.   Out: ready, focus, intent, done, log, error.
+   In:  hello, palette, spec, asset, props, event, key, tap.   Out: ready, focus, intent, done, log, error.
    The face keeps no game state: props are stored for the words (L2.0 B3), events and keys are validated and counted until then. */
 #ifndef WIRE_H
 #define WIRE_H

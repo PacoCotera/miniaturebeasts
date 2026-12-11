@@ -229,4 +229,12 @@ void screens_key_graph(int code, const char *spec, const char *graph_path, scree
   if (strcmp(to, cur) == 0) return;
   v_focus_set(to); screens_redraw(); screens_say("focus", to, NULL);   /* the ring moves on the frame of the key: the words are drawn again at once */
 }
+void screens_tap(int x, int y) {
+  if (anim_holding()) return;
+  anim_cut();
+  char screen[32]; spec_str("props", "screen", screen, sizeof screen);
+  if (spec_bool("props", "idle", 0)) { screens_say("intent", "idle", "wake"); return; }   /* any touch on Idle wakes and does nothing else */
+  if (spec_len("props", "overlay") >= 0 || is_not_built()) return;
+  if (strcmp(screen, "vivarium") == 0 && spec_has("vivarium") && spec_len("props", "regions") >= 0) vivarium_tap(x, y);
+}
 int screens_tick(uint32_t now) { return spec_has("props") && spec_has("frame") && (home_tick(now) || habitat_tick(now) || incubator_tick(now) || library_l1_tick(now)); }

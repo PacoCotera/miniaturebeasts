@@ -18,7 +18,7 @@ import * as settings from "./settings.mjs";
 
 export const INTENTS = { frame, home, cargo, incubator, library, "library.species": library.species, "library.family": library.family, habitat, namer, placer, hatchcard, vivarium, pods, bench, map, panel, sitting, settings };
 // A face intent { screen, target, verb } (all that is on the wire) to its screen's function; the frame's verbs (the room keys and the wake) are the same on every screen. The Dock key is not a face verb: the host calls frame.dock(h).
-export function dispatch(h, { screen, target, verb }) {
+export function dispatch(h, { screen, target, verb, first }) {
   if (h.ui.answer) {   // Call's answer: ← puts it away and does nothing else; ✓ or a colour key puts it away and then acts as usual (the pad's moves and steps leave it on)
     if (verb === "back") { h.ui.answer = false; return true; }
     if (verb === "confirm" || (verb && verb.startsWith("room:"))) h.ui.answer = false;
@@ -30,7 +30,7 @@ export function dispatch(h, { screen, target, verb }) {
     else if (verb === "confirm") h.ui.carry = null;
   }
   if (verb && (verb.startsWith("room:") || verb === "wake")) return frame.intent(h, target, verb);
-  const m = INTENTS[screen]; return m ? m.intent(h, target, verb) : undefined;
+  const m = INTENTS[screen]; return m ? m.intent(h, target, verb, first) : undefined;
 }
 // The hold ring is full (the face's `confirm:held`): what a held ✓ was asking for: a panel's Return card.
 export function heldKey(h) { return h.ui.panel ? panel.held(h) : false; }
