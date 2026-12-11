@@ -252,13 +252,14 @@ export function podView(view, m, spec, req) {
   // the one act, and what it costs: a capsule and time, nothing else
   text(free ? Sg.capsule : Sg.noCapsule, G.say.x, G.say.baseline, G.say.role, "l"); if (free) text(fill(Sg.ready, { when }), G.say.x, G.say.baseline + G.say.pitch, G.say.role, "l");
   const act = ui.act === "letgo" ? "letgo" : "grow";
-  if (free) text(Sg.grow, Z.ok.right, Z.ok.baseline, Z.ok.role, "r");
+  const okWord = act === "letgo" ? Sg.letGo : free ? Sg.grow : null;   // the foot's ✓ word says what ✓ does on the lit button (Let it go needs no capsule)
+  text(okWord, Z.ok.right, Z.ok.baseline, Z.ok.role, "r");
   text(Sg.letGo, Z.letgo.x + 8, Z.letgo.baseline, Z.letgo.role, "l");
-  const flag = goalReach(st, row) ? Z.title.mark : null, pic = { size: [spec.regions.page.rect[2], spec.regions.page.rect[3]], shelfTop: G.shelfTop, goal: flag ? { id: flag.id, x: flag.x, y: flag.y } : null, pod: { id: podId(req, row.species), w: G.pod.w, cx: G.pod.cx, foot: G.pod.foot }, alike: alike ? [...alike, G.alike.radius] : null, pill: pill ?? [0, 0, 0, 0, 0], faces, bars: land.bars, cards: land.cards, ring: null, ok: free ? Z.ok.key : null,
+  const flag = goalReach(st, row) ? Z.title.mark : null, pic = { size: [spec.regions.page.rect[2], spec.regions.page.rect[3]], shelfTop: G.shelfTop, goal: flag ? { id: flag.id, x: flag.x, y: flag.y } : null, pod: { id: podId(req, row.species), w: G.pod.w, cx: G.pod.cx, foot: G.pod.foot }, alike: alike ? [...alike, G.alike.radius] : null, pill: pill ?? [0, 0, 0, 0, 0], faces, bars: land.bars, cards: land.cards, ring: null, ok: okWord ? Z.ok.key : null,
     letgo: [...Z.letgo.rect, Z.letgo.radius], letgoRing: act === "letgo", back: null };
   const stage = req({ kind: "podpage", id: `podpage:${hash(JSON.stringify(pic))}`, ...pic });
   view.page = { name: "", origin: "", tag: "", stage, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
-  view.line = { ok: free ? Sg.grow : null, back: spec.strings.nursery.crumb, subject: "", need: "" };
+  view.line = { ok: okWord, back: spec.strings.nursery.crumb, subject: "", need: "" };
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = ui.first ?? 0;
   view.nursery = { row, free, act, when };
   const [growLeft, growWidth] = spec.regions.page.touch.ok, [, buttonTop, , buttonHeight] = Z.letgo.rect;

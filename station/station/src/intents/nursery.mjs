@@ -113,7 +113,7 @@ export function podIntent(h, target, verb) {
   if (verb === "confirm" && (target === "grow" || target === "letgo")) {   // a finger on a button of the page: lit, then ✓ on it
     pods(h).act = target; if (target === "grow") pods(h).askGo = false;
   }
-  const p = pods(h), st = h.st, Sg = strings(h).podpage, rows = rowsOf(h), row = rows.find((r) => r.key === p.podKey);
+  const p = pods(h), st = h.st, rows = rowsOf(h), row = rows.find((r) => r.key === p.podKey);
   const back = () => { const k = rows.findIndex((r) => r.key === p.podKey); p.view = "nursery"; p.askGo = false; p.ring = k >= 0 ? { z: "shelf", i: k } : undefined; };
   if (!row) { back(); return; }
   if (verb === "back") return back();
@@ -121,12 +121,19 @@ export function podIntent(h, target, verb) {
   if (verb === "step:down") { p.act = "letgo"; return; }
   if (verb !== "confirm") return;
   const pod = S.podById(st, row.ids[row.ids.length - 1]); if (!pod) return back();
-  if ((p.act ?? "grow") === "grow") {
-    const r = S.growPod(st, pod, h.settings, h.now()); if (!r.ok) { h.say(Sg.noCapsule); return; }
-    h.save(); const left = rowsOf(h); p.view = "nursery"; p.askGo = false; p.ring = { z: "caps", i: r.capsule }; p.first = 0; void left;
-    h.say(fill(Sg.grew, { when: MINUTES(Sg, N.capsuleOf(h.st, r.capsule, h.settings, h.now()).left) })); return;   // the capsule's own wall-clock minutes left (one number, as its label and plate show), not the bud's full-pace minutes
-  }
-  if (!p.askGo) { p.askGo = true; h.say(Sg.letGoAsk); return; }   // letting go is two presses of ✓ (the page's act; the old held ✓ lived on the rack)
-  S.returnPod(st, pod); h.save(); h.say(Sg.letGone);
-  if (!rowsOf(h).some((r) => r.key === p.podKey)) { p.view = "nursery"; p.askGo = false; p.ring = undefined; p.first = 0; } else p.askGo = false;
+  return (p.act ?? "grow") === "grow" ? growAct(h, pod) : letGoAct(h, pod);
+}
+// ✓ on Grow it: the pod goes into a free capsule and the nursery shows that capsule.
+function growAct(host, pod) {
+  const state = pods(host), Sg = strings(host).podpage;
+  const result = S.growPod(host.st, pod, host.settings, host.now()); if (!result.ok) { host.say(Sg.noCapsule); return; }
+  host.save(); state.view = "nursery"; state.askGo = false; state.ring = { z: "caps", i: result.capsule }; state.first = 0;
+  host.say(fill(Sg.grew, { when: MINUTES(Sg, N.capsuleOf(host.st, result.capsule, host.settings, host.now()).left) }));   // the capsule's own wall-clock minutes left (one number, as its label and plate show), not the bud's full-pace minutes
+}
+// ✓ on Let it go: two presses of ✓ (the page's act; the old held ✓ lived on the rack).
+function letGoAct(host, pod) {
+  const state = pods(host), Sg = strings(host).podpage;
+  if (!state.askGo) { state.askGo = true; host.say(Sg.letGoAsk); return; }
+  S.returnPod(host.st, pod); host.save(); host.say(Sg.letGone);
+  if (!rowsOf(host).some((row) => row.key === state.podKey)) { state.view = "nursery"; state.askGo = false; state.ring = undefined; state.first = 0; } else state.askGo = false;
 }
