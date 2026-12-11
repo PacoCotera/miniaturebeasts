@@ -8,7 +8,8 @@ import { pageSpotsOf, PAGE_BODY_BOX, closeOf, pagePod } from "../page.mjs";
 import { coatOf, PAINTED_COAT } from "../stands.mjs";
 import { ownLooks } from "../looks.mjs";
 import { shapeOf, scalePlace, shapeModel } from "../trait-shapes.mjs";
-import { roundOf, squareOf } from "../trait-crops.mjs";
+import { roundOf, squareOf, kindCardOf } from "../trait-crops.mjs";
+import { lookName } from "../nursery.mjs";
 import { fill } from "./words.mjs";
 import { youngLines } from "../pairing-model.mjs";
 import { boardColumns } from "../nursery-board.mjs";
@@ -16,6 +17,9 @@ import { spreadPins } from "./pin-spread.mjs";
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
+// A look on her board's "hers alone" by the name her card gives it, never a bare number: the trait's name stands before one ("signature count 2"); and its small picture, the page's square card or the kind's card ({ master, window, flip }) or none
+const setLook = (look, t) => (/^\d+$/.test(look) ? `${t.name.toLowerCase()} ${look}` : look);
+const cardOfLook = (sid, traitId, look) => squareOf(sid, traitId, look) ?? kindCardOf(sid, traitId, look);
 const isDoings = (ch) => ch.traits.every((t) => t.nature === "doing");
 
 // Her page (station step 2b): a trait about what she does is a stretch of its scale (the wide "roughly known") that narrows with each sighting, a mark once PAGE_SIGHTS pin it down; a set of a doing shows no look until then.
@@ -151,16 +155,16 @@ function boardScreen(view, m, spec, req, mibi, fr) {
       if (model.shape === "scale") { row.scale = { w: barW, at: model.shows, rough: model.rough, copies: model.copies, others: model.others }; row.shut = model.shows == null && !model.rough; }
       else { const ls = model.looks, sh = ls.findIndex((l) => l.shows), cr = ls.findIndex((l) => l.hidden); row.set = { n: ls.length, step: Bd.step, found: ls.flatMap((l, k) => (l.others > 0 && !l.shows ? [k] : [])), shows: sh >= 0 ? sh : null, carries: cr >= 0 ? cr : null }; row.shut = sh < 0 && !ls.some((l) => l.others > 0); }
       if (others.length && !shutChapter) {
-        if (model.shape === "scale" && model.shows != null && !model.rough) { const a = model.shows, end = a <= 0.25 ? model.ends[0] : a >= 0.75 ? model.ends[1] : ""; if (end && model.others.every((o) => Math.abs(o - a) > 0.2)) alone.push({ kind: "scale", text: S.cap(end), master: roundOf(sid, t.id)?.[a <= 0.25 ? 0 : 2] ?? null }); }   // the signed round portrait of that coat end where one maps, else the code mark
+        if (model.shape === "scale" && model.shows != null && !model.rough) { const a = model.shows, end = a <= 0.25 ? model.ends[0] : a >= 0.75 ? model.ends[1] : ""; if (end && model.others.every((o) => Math.abs(o - a) > 0.2)) alone.push({ kind: "scale", text: S.cap(lookName(true, end, t.name)), master: roundOf(sid, t.id)?.[a <= 0.25 ? 0 : 2] ?? null }); }   // the signed round portrait of that coat end where one maps, else the code mark
         else if (model.shape === "set") { const sh = model.looks.find((l) => l.shows && l.others === 0), cr = model.looks.find((l) => l.hidden && l.others === 0);
-          if (sh) alone.push({ kind: "shows", text: S.cap(sh.look), card: squareOf(sid, t.id, sh.look) }); if (cr) alone.push({ kind: "carries", text: fill(Sg.boardAloneCarries, { look: (/s$/.test(cr.look) ? "" : "a ") + cr.look }), card: squareOf(sid, t.id, cr.look) }); } }
+          if (sh) alone.push({ kind: "shows", text: S.cap(setLook(sh.look, t)), card: cardOfLook(sid, t.id, sh.look) }); if (cr) alone.push({ kind: "carries", text: fill(Sg.boardAloneCarries, { look: (/^\d+$|s$/.test(cr.look) ? "" : "a ") + setLook(cr.look, t) }), card: cardOfLook(sid, t.id, cr.look) }); } }
       text(t.name, C.x, cy + Bd.rowBase - 14, row.shut ? Bd.shutRole : Bd.nameRole, "l");
       g.rows.push(row); y += rowH;
     }
     groups.push(g); colY[col] = y + Bd.gap;
   });
-  const Al = Bd.alone, aloneItems = alone.slice(0, Al.max).map((it, k) => ({ kind: it.kind, x: Al.x, y: Al.top + k * Al.pitch, d: Al.d, master: it.master ?? it.card?.master ?? null, window: it.card?.window ?? null }));
-  if (aloneItems.length) { text(Sg.boardAlone, Al.x, Al.headBase, Al.headRole, "l"); aloneItems.forEach((it, k) => text(alone[k].text, Al.x + Al.d + Al.gap, it.y + Al.base, Al.role, "l")); }
+  const Al = Bd.alone, aloneItems = alone.slice(0, Al.max).map((it, k) => ({ kind: it.kind, x: Al.x, y: Al.top + k * Al.pitch, d: Al.d, master: it.master ?? it.card?.master ?? null, window: it.card?.window ?? null, flip: !!it.card?.flip }));
+  if (aloneItems.length) { text(Sg.boardAlone, Al.x, Al.headBase, Al.headRole, "l"); aloneItems.forEach((it, k) => text(alone[k].text, Al.x + (it.master ? Al.d + Al.gap : 0), it.y + Al.base, Al.role, "l")); }   // a look with no picture is its name alone
   const Lg = Bd.legend, items = []; let lx = Lg.x;
   for (const [kind, word] of [["scale", Sg.boardLgScale], ["set", Sg.boardLgSet], ["shows", Sg.boardLgShows], ["carries", Sg.boardLgCarries], ["others", Sg.boardLgOthers]]) {
     items.push({ x: lx, kind }); const tx = lx + Lg.glyph[kind] + Lg.glyphGap; text(word, tx, Lg.y + 5, Lg.role, "l"); lx = tx + Math.round(word.length * Lg.perChar) + Lg.gap; }

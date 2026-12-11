@@ -42,3 +42,14 @@ test("item 2: a chapter's screen says what ✓ does while the lens can still be 
   S.pageLens(st, her, ch.id, ch.traits[0].id);
   assert.equal(said(), undefined, "the lens is used: the hint goes");
 });
+
+test("item 3: her board's 'hers alone' names each look as a card does, with its small picture, or the name alone", () => {
+  const st = household(), Al = pods.regions.page.board.alone;
+  const ui = (mibi) => ({ view: "room", page: mibi.id, at: "board" });
+  const all = st.mibis.map((mibi) => { const b = build(st, ui(mibi)); return { texts: b.page.scale.texts, alone: b.requests.find((r) => r.kind === "pageboard").alone }; });
+  const names = all.flatMap((one) => one.texts.filter((t) => t.base < 200 && t.x >= Al.x && t.text !== pods.strings.read.boardAlone && t.role === Al.role).map((t) => t));
+  assert.ok(names.length >= 2, "the household has looks that are hers alone");
+  for (const t of names) assert.doesNotMatch(t.text, /^\d+$/, "never a bare number: " + t.text);
+  assert.ok(names.some((t) => t.text === "Signature count 2" && t.x === Al.x + Al.d + Al.gap), "a look with a card picture: the picture, then its name");
+  assert.ok(names.some((t) => t.text === "Thrifty efficiency" && t.x === Al.x), "a look with no card picture: the name alone");
+});
