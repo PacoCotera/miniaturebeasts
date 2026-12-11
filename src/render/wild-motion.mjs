@@ -65,13 +65,13 @@ const alert_of = (pose, since, now) => Number(pose.motion === 0 || now - since >
 const eat_frame = (pose, since, now) =>
   pose.motion === 0 ? CREATURE_EAT_HEAD_DOWN : Math.min(CREATURE_EAT_FRAMES - 1, Math.floor(Math.max(0, now - since) / WILD_EAT_MS));
 
-// A creature that begins to eat starts her eat clock (fx.wild_eat_at of her slot; her four eat frames play from it).
+// A creature that begins to eat starts her eat clock: her wild_at, unless she is still sliding (then the slide's start stands).
 export function eat_note(fx, slot, eating, now) {
   const bit = 1 << slot;
   if (!eating) fx.wild_eating &= ~bit;
   else if ((fx.wild_eating & bit) === 0) {
     fx.wild_eating |= bit;
-    fx.wild_eat_at[slot] = now;
+    if (fx.wild_from_x[slot] === fx.wild_to_x[slot] && fx.wild_from_y[slot] === fx.wild_to_y[slot]) fx.wild_at[slot] = now;
   }
 }
 

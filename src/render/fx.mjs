@@ -47,8 +47,7 @@ export function fx_new() {
     wild_n: 0, wild_id: new Int16Array(CR_MAX), wild_from_x: new Int16Array(CR_MAX), wild_from_y: new Int16Array(CR_MAX),
     wild_to_x: new Int16Array(CR_MAX), wild_to_y: new Int16Array(CR_MAX), wild_at: new Int32Array(CR_MAX),
     wild_cell: -1,
-    wild_eating: 0,   // bit s is set while the creature of slot s eats: her wild_eat_at is when she began
-    wild_eat_at: new Int32Array(CR_MAX),
+    wild_eating: 0,   // bit s is set while the creature of slot s eats: her wild_at is then when she began (she stands still)
     wild_alerted: 0,   // bit s is set while the creature of slot s is alert: her wild_at is then when she stopped (she stands still)
     curled: 0,   // bit i is set for each creature i of the place that is a Loika asleep at her bed (main-fx.mjs sets it before a draw)
     saddled: 0,   // bit i is set for each creature i of the place that is a Loika drawn in the saddled coat (main-fx.mjs sets it too)
@@ -416,7 +415,7 @@ function since_alert(fx, game, i) {
 // When creature i began to eat (ms); now when she is not marked as eating yet (then the first frame shows).
 function since_eat(fx, game, i, now) {
   const slot = wild_find(fx, game_here(game).cr_id[i]);
-  return slot < 0 || ((fx.wild_eating >> slot) & 1) === 0 ? now : fx.wild_eat_at[slot];
+  return slot < 0 || ((fx.wild_eating >> slot) & 1) === 0 ? now : fx.wild_at[slot];
 }
 
 export function wild_pose(fx, game, i, now, motion) {
