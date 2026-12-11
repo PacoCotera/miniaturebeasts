@@ -8,6 +8,7 @@ import { openForYoung } from "./hatchcard.mjs";
 import { openSpecies, openFamily } from "./library.mjs";
 import { openPanel } from "./panel.mjs";
 import { openPage } from "./pods.mjs";
+import { focus as focusRoom } from "./vivarium.mjs";
 import { doorOpen } from "../nav.mjs";
 import { openPair } from "./pairing.mjs";
 import { modulesOf } from "../views/habitat-props.mjs";
@@ -72,9 +73,13 @@ export function intent(h, target, verb) {
   else if (target === "name") { if (S.isCarried(h.st, h.sv, m)) { heldPlate(h, m); return; } openNamer(h, m, "rename"); }   // Rename is held while carried
   else if (target === "species") openSpecies(h, S.speciesOf(m));   // ✓ Open the guide (frame.json navigation.jumps): the Library's Level 2 of this species
   else if (target === "family") openFamily(h, m.id);   // ✓ See the family (frame.json navigation.jumps): Level 3 of its species, close on this mibi
-  else if (target.startsWith("room.")) {   // a chip: Move {name} here (R6; the rooms screens 1b, the rooms words C5 to C7); the new-room chip opens the Add a room? panel, as the whole's
+  else if (target.startsWith("room.")) {   // a chip: its room shows in the Vivarium; the new-room chip opens the Add a room? panel, as the whole's
     if (target === "room.new") { if (S.roomPrice(h.st, h.settings) !== null) openPanel(h, "habitat", "addRoom"); return; }
-    return;   // a room's chip: nothing (the collection v2 design §1: the move mode retires; a mibi moves in the Vivarium)
+    const i = +target.slice(5);   // a room's chip: that room in the Vivarium; the chip of the mibi's own room does what Back does
+    if (i === m.room) { intent(h, target, "back"); return; }
+    // the ring on the chip shows its room, as in the Vivarium
+    Object.assign(h.ui.viv, { view: "room", fromWall: false, pin: null }); endMeet(h);
+    h.goto("vivarium", h.motion() ? h.specs.habitat.events.back.hold : 0); focusRoom(h, target); return;
   }
   else if (target.startsWith("plate.")) {
     if (!chapterAt(m, target)) return;
