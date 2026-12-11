@@ -4,17 +4,12 @@
 // main asks this for each creature before a draw (main-fx.mjs).
 import { SP_LOIKA, SP_UNTUVA } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
-import { PART_NIGHT } from '../data/day.mjs';
-import { ST_IDLE } from '../data/creatures.mjs';
-import { HAB_NONE } from '../data/habit.mjs';
-import { day_part } from '../state/night.mjs';
 import { habit_asleep } from './habit.mjs';
-import { creatures_rt_part } from './creatures.mjs';
+import { creatures_rt_part, creature_rests_at_night } from './creatures.mjs';
 
 export function wild_curled(game, i) {
   const pl = game_here(game);
   if ((pl.cr_sp[i] !== SP_LOIKA && pl.cr_sp[i] !== SP_UNTUVA) || pl.cr_ease[i] !== 0) return 0;
   if (habit_asleep(game, i, creatures_rt_part(game.spent, 1), 0) === 1) return 1;
-  const resting = pl.cr_st[i] === ST_IDLE && pl.cr_hab[i] === HAB_NONE && pl.cr_hide[i] === 0 && pl.cr_gone[i] === 0;
-  return resting && day_part(game.spent) === PART_NIGHT ? 1 : 0;
+  return creature_rests_at_night(game, i);
 }

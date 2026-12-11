@@ -19,6 +19,7 @@ import {
   EASE_SAY_HEARD, EASE_SAY_STAYED, EASE_SAY_GONE, EASE_SAY_STIRRED, EASE_SAY_SETTLED, EASE_PRI, EASE_PRI_GONE,
 } from '../data/ease.mjs';
 import { MSG_EASE_SAY } from '../data/codes.mjs';
+import { HAB_NONE } from '../data/habit.mjs';
 import { SP_FLAGS, SPF_ROUTINE, SP_PACE, SP_WANDER_BELOW, SP_LOIKA } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { grid_holds } from '../state/grid.mjs';
@@ -67,6 +68,13 @@ export function creatures_rt_part(spent, late_dusk) {
   if (part === PART_AFTERNOON) return RT_AFTERNOON;
   if (part === PART_DUSK) return late_dusk && spent >= DAY_LIGHT - PART_LEN[DAY_PART_N - 1] - BED_LIGHT ? RT_DUSK2 : RT_DUSK;
   return RT_NIGHT;
+}
+
+// Whether she rests where she stands at night: idle, no habit playing, not hidden or gone (a wild Loika or Untuva then shows curled).
+export function creature_rests_at_night(game, i) {
+  const pl = game_here(game);
+  const idle = pl.cr_st[i] === ST_IDLE && pl.cr_hab[i] === HAB_NONE && pl.cr_hide[i] === 0 && pl.cr_gone[i] === 0;
+  return idle && creatures_rt_part(game.spent, 0) === RT_NIGHT ? 1 : 0;
 }
 
 function doings_of(game, i, doings) {
