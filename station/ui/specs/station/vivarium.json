@@ -772,6 +772,10 @@
      "none"
     ],
     "down": [
+     {
+      "nearestIn": "resident",
+      "ahead": true
+     },
      "plate.first",
      "none"
     ]

@@ -47,7 +47,9 @@ export function endMeet(h) { if (h.ui.meet != null) { h.ui.meet = null; return t
 
 // `target`: resident | name | species | plate.<i> | door | portrait | cross | wild | tile.<mibi id>.
 export function intent(h, target, verb) {
-  const a = h.ui.hab, m = shown(h);
+  const a = h.ui.hab;
+  if (verb === "confirm" && target.startsWith("tile.")) { const to = S.mibiById(h.st, +target.slice(5)); if (to && !to.released) a.id = to.id; }   // ✓ on another mibi's tile makes her the one up close; her menu is then reached from the ring as the first one's
+  const m = shown(h);
   if (!m) { if (verb === "back") h.goto("vivarium"); return; }
   if (verb === "back") {   // the Vivarium's whole, the ring on this mibi's resident (its tile while it is out); the dither is held 180 ms
     if (a.id == null) a.id = m.id; endMeet(h); const e = h.specs.habitat.events.back; h.goto("vivarium", h.motion() ? e.hold : 0); return;

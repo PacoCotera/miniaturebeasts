@@ -1,5 +1,5 @@
 // The breeding aim's small fixes (goal-smalls-1) on seed 1657's household with the saddle as the aim: the Nursery shelf keeps the order he chose after a reload,
-// a pod that can carry the aim shows its small mark on the pod page and the arrival card, ▼ from a mibi in the Vivarium room reaches her own menu.
+// a pod that can carry the aim shows its small mark on the pod page and the arrival card, ✓ on another mibi's tile up close makes her the one shown.
 //   node --test station/station/tests/goal-smalls.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -10,7 +10,7 @@ import { setGoal } from "../src/goal.mjs";
 import { shelfRowsBy, goalReach } from "../src/goal-rows.mjs";
 import { podsBuild } from "../src/views/pods-props.mjs";
 import { arrivalView } from "../src/views/arrival-props.mjs";
-import { moveFocus } from "../../ui/focus.mjs";
+import { intent as habitatIntent } from "../src/intents/habitat.mjs";
 import { openNursery, nurseryIntent } from "../src/intents/nursery.mjs";
 import { G, UI, SPECS } from "../src/game.mjs";
 import { createHost } from "../src/host.mjs";
@@ -20,7 +20,7 @@ import { CROPS } from "../src/trait-crops.mjs";
 
 const specs = path.resolve(import.meta.dirname, "../../ui/specs/station");
 const load = (name) => JSON.parse(readFileSync(path.join(specs, name), "utf8"));
-const pods = load("pods.json"), frameSpec = load("frame.json"), vivarium = load("vivarium.json");
+const pods = load("pods.json"), frameSpec = load("frame.json");
 const metrics = JSON.parse(readFileSync(path.resolve(import.meta.dirname, "../../../tools/station-face/metrics.json"), "utf8"));
 for (const k of ["frame", "pods", "home", "cargo", "vivarium", "habitat", "namer", "panel"]) SPECS[k] = JSON.parse(readFileSync(path.join(specs, k + ".json"), "utf8"));
 for (const id of Object.values(CROPS.S01.cards.markings.masters)) registerPending({ id, w: 304, h: 312, file: `x/${id}.png` });
@@ -54,9 +54,11 @@ test("the arrival card: the same mark after the title of a pod that reaches the 
   assert.equal(shown.goal?.id, "goal-mark-20");
 });
 
-test("the Vivarium room: ▼ from a mibi goes to her own menu, even with another mibi lower in the room", () => {
-  const targets = [{ id: "resident.1", group: "resident", rect: [100, 100, 60, 60] }, { id: "resident.2", group: "resident", rect: [100, 300, 60, 60] }, { id: "plate.0", group: "plate", rect: [700, 100, 200, 40] }];
-  const resolve = (sel) => (sel === "plate.first" ? "plate.0" : null);
-  assert.equal(moveFocus(vivarium.focus.graph, targets, "resident.1", "down", resolve).to, "plate.0");
-  assert.equal(moveFocus(vivarium.focus.graph, targets, "resident.2", "up", resolve).to, "resident.1", "▲ still walks the mibis");
+test("one mibi up close: ✓ on another mibi's tile makes her the one shown, and her menu is the ring's way on from there", () => {
+  const st = household(); G.st = st; G.sv = { ...sv, st }; UI.screen = "habitat"; UI.idle = false;
+  const h = createHost({ send: () => {}, nowMs: () => 0, light: () => "day", key: () => {} }); h.save = () => {};
+  const [first, second] = st.mibis; UI.hab.id = first.id;
+  habitatIntent(h, "tile." + second.id, "confirm");
+  assert.equal(UI.hab.id, second.id, "she is the one shown");
+  assert.equal(UI.hab.f, "tile." + second.id, "the ring stays on her tile; ▲ then walks up to her own menu");
 });

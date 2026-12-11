@@ -160,7 +160,7 @@ export function habitatBuild(m, spec, frame, home, sittingSpec = null, pods = nu
   const painting = waiting ? (m.offline ? Sg.offline : Sg.painting) : null;
   let line = { ok: null, subject: "", back: Sg.back, need: null };
   const id = cur.startsWith("tile.") ? "resident" : cur;
-  if (id === "resident") line = { ok: meet ? fill(Sg.name, named) : fill(Sg.greet, named), subject: painting ?? contextOf, back: Sg.back, need: null };
+  if (id === "resident") line = { ok: meet ? fill(Sg.name, named) : fill(Sg.greet, { name: S.mibiById(st, +cur.slice(5))?.name ?? shown.name }), subject: painting ?? contextOf, back: Sg.back, need: null };
   else if (id === "name") line = { ok: fill(Sg.rename, named), ...(out ? { dim: true } : {}), subject: out ? travelContext : painting ?? contextOf, back: Sg.back, need: null };   // held while carried: the verb dimmed, the reason in the context
   else if (id === "species") line = { ok: Sg.guide, subject: fill(Sg.every, { Species: species }), back: Sg.back, need: null };
   else if (id === "family") line = { ok: Sg.family, subject: "", back: Sg.back, need: null };
