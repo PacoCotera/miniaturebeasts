@@ -127,14 +127,18 @@ static void build_row(int i) {
 }
 static void build_foot(void) {
   int r[4]; v_srect(H, "regions.markings.rect", r); say("markings", v_pstr("overlay.regions.markings"), r, v_sstr(H, "regions.markings.role"));
-  v_srect(H, "regions.foot.rect", r); say("foot", v_pstr("overlay.regions.foot"), r, v_sstr(H, "regions.foot.role"));
+  v_srect(H, "regions.foot.rect", r);
+  const char *goal = v_pstr("overlay.regions.goal.text"); if (goal && *goal) r[1] += v_si(H, "regions.foot.belowGoal", 0);   /* the goal's line sits above the foot */
+  say("foot", v_pstr("overlay.regions.foot"), r, v_sstr(H, "regions.foot.role"));
 }
-/* the breeding goal's line under the foot, with its mark before it when she wears the look; props with no text have no line */
+/* the breeding goal's line under the markings, with its mark before it when she wears the look; props with no text have no line */
 static void build_goal(void) {
   const char *text = v_pstr("overlay.regions.goal.text"); if (!text || !*text) return;
-  int r[4], m[4]; v_srect(H, "regions.goal.rect", r); say("goal", text, r, v_sstr(H, "regions.goal.role"));
+  int r[4], m[4]; v_srect(H, "regions.goal.rect", r); v_srect(H, "regions.goal.markRect", m);
   char mark[96]; snprintf(mark, sizeof mark, "%s", v_pstr("overlay.regions.goal.mark"));
-  if (has(mark)) { v_srect(H, "regions.goal.markRect", m); v_name("goal.mark"); v_sprite("goal.mark", mark, m[0], m[1], m[2], m[3]); }
+  if (!has(mark)) { r[2] += r[0] - m[0]; r[0] = m[0]; }   /* no mark: the words start where the mark would */
+  say("goal", text, r, v_sstr(H, "regions.goal.role"));
+  if (has(mark)) { v_name("goal.mark"); v_sprite("goal.mark", mark, m[0], m[1], m[2], m[3]); }
 }
 void hatchcard_words(void) {
   build_panel(); build_capsule(); build_head();

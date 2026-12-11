@@ -77,11 +77,11 @@ test("hatch: she wears it -> the mark and the line, 'the first' only when none o
   const st = saddle(household()), hit = youngOf(st, true), first = goalHatch(st, hit);
   assert.equal(first.worn, true);
   assert.equal(first.first, true, "none of the three wears the saddle: she is the first");
-  assert.deepEqual(said(first), { text: "Your aim: she wears the saddle, the first of your Loikas.", mark: "goal-mark-30" });
+  assert.deepEqual(said(first), { text: "Your aim: she wears the saddle, the first of your Loikas.", mark: "goal-mark-20" });
   st.mibis.push({ ...hit, id: "sister" });
   const second = goalHatch(st, hit);
   assert.equal(second.first, false, "one of yours wears it now");
-  assert.deepEqual(said(second), { text: "Your aim: she wears the saddle.", mark: "goal-mark-30" });
+  assert.deepEqual(said(second), { text: "Your aim: she wears the saddle.", mark: "goal-mark-20" });
   assert.deepEqual(st.aim.S01.pin, { trait: "markings", look: "saddle" }, "the goal stays set after a hit");
 });
 

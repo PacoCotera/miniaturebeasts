@@ -42,8 +42,8 @@
    "side": {"x": 886, "dy": 39, "role": "new"}
   },
   "markings": {"rect": [536, 388, 464, 20], "role": "body"},
-  "foot": {"rect": [536, 416, 464, 20], "role": "quiet"},
-  "goal": {"rect": [576, 456, 424, 20], "role": "body", "markRect": [536, 434, 30, 39], "note": "the breeding goal's line (strings.goal) and, when she wears the look, its signed mark (goal-mark-30) before it; no line with no goal"}
+  "foot": {"rect": [536, 416, 464, 20], "role": "quiet", "belowGoal": 28, "note": "with a goal line the foot sits one line lower (belowGoal px), under the goal line"},
+  "goal": {"rect": [562, 416, 438, 20], "role": "body", "markRect": [536, 413, 20, 26], "note": "the breeding goal's line (strings.goal) straight under the markings line and, when she wears the look, its signed mark (goal-mark-20) before it, in line with the text; no line with no goal"}
  },
  "focus": {
   "initial": "name",
