@@ -184,11 +184,11 @@ export function pageStagePicture(r) {
 }
 
 // ---- her chapter: the scale (station-match-5; the accepted walk-4-scale and walk-4-copies) ----
-// One opaque picture of the phone window (530 x 600): her close up with the ring on the chapter's place (a lens of the same master, enlarged), or, once the lens has been pointed at the trait, the room at dusk with the
+// One opaque picture (the Library's page, or her chapter's wide form with `panel`): her close up with the ring on the chapter's place (a lens of the same master, enlarged), or, once the lens has been pointed at the trait, the room at dusk with the
 // two copies she carries side by side in a blue lens; the tray (the chapter's ring, the trait chips with the one in hand lit), the kind's pictured ends and middle as round portraits, the bar, her gold mark, the
 // others' small faces and the legend's marks. Game masters (the room, her coat variants, the 64 px faces) are cut and placed, never drawn; the ring, lens rims, chips, bar and marks are interface drawn by code.
 // Text is the face's. r: { species, size: [w, h], dusk, copies, body: { left, top, w }, lens: { cx, cy, d, zoom }, halves: [master, master] | null, tray: { top, h, fade }, ring: { cx, cy, s, chapter, petals },
-//   chips: [{ x, y, w, h, on, scale }], ends: [{ cx, cy, d, master }], bar: { x0, x1, y, h, over, grad: [[r, g, b] x 3], ticks: [x..], tick: [y0, y1] }, rough: [x0, x1, y, h] | null, she: { x, y, d } | null,
+//   panel: { x } | null (the right column from x, flat), tray (the bottom band, when there is no panel), chips: [{ x, y, w, h, on, scale }], ends: [{ cx, cy, d, master }], bar: { x0, x1, y, h, over, grad: [[r, g, b] x 3], ticks: [x..], tick: [y0, y1] }, rough: [x0, x1, y, h] | null, she: { x, y, d } | null,
 //   cop: { xs: [a, b], y, h } | null, link: { x0, x1, y, h } | null, pins: [{ x, top, face, her }], legend: { dot: [x, y] | null, bar: [x, y, w, h] | null } }
 const sample = (rgba, sw, i) => [rgba[i * 4] / 255, rgba[i * 4 + 1] / 255, rgba[i * 4 + 2] / 255, rgba[i * 4 + 3] / 255];
 export function roomRGB(W, H, id, zoom, blur) {   // the room covered to the window (centred across, 60 % down), enlarged about the centre and blurred (box passes), as RGB 0..1; null when it is not placed
@@ -229,15 +229,15 @@ export function seenStretch(out, x0, x1, y, h) {
   paintPage(out, x0 - 2, y - 2, x1 + 2, y + h + 2, (px, py) => { const sd = rrectSd(px, py, x0, y, x1 - x0, h, h / 2), e = clamp01(0.5 - sd); return e > 0 && sd > -2 && Math.floor(px / 4) % 2 === 0 ? [PAGE_CREAM, 0.95 * e] : null; });
 }
 export function pageScalePicture(r) {
-  const [W, H] = r.size, out = new Pane(W, H), roomId = `vivarium-near-${r.dusk ? "dusk" : "day"}-544x408`, room = roomRGB(W, H, roomId, r.dusk ? 1 : 1.5, r.dusk ? 0 : 5), hex6 = (h) => hex(h).map((v) => v / 255), L = r.lens, S = r.sc, lg = S.legend;
-  for (let i = 0; i < W * H; i++) { if (room) out.c.set(room.subarray(i * 3, i * 3 + 3), i * 3); else out.c.set([27 / 255, 32 / 255, 42 / 255], i * 3); out.a[i] = 1; }
+  const [W, H] = r.size, out = new Pane(W, H), roomId = `vivarium-near-${r.dusk ? "dusk" : "day"}-544x408`, LW = r.panel ? r.panel.x : W, room = roomRGB(LW, H, roomId, r.dusk ? 1 : 1.5, r.dusk ? 0 : 5), hex6 = (h) => hex(h).map((v) => v / 255), L = r.lens, S = r.sc, lg = S.legend;
+  for (let i = 0; i < W * H; i++) { const x = i % W, j = Math.floor(i / W) * LW + x; if (room && x < LW) out.c.set(room.subarray(j * 3, j * 3 + 3), i * 3); else out.c.set([27 / 255, 32 / 255, 42 / 255], i * 3); out.a[i] = 1; }
   const body = pixels(coatMaster(`mibi-adult-${r.species}-304x312`, r.species, r.coat));
   if (body) sprite(out, body, 304, 312, r.body.left, r.body.top, r.body.w);
-  { const q = r.dusk ? 0.5 : 0.16, col = r.dusk ? [6 / 255, 8 / 255, 14 / 255] : [8 / 255, 10 / 255, 16 / 255]; paintPage(out, 0, 0, W, H, () => [col, q]); }
+  { const q = r.dusk ? 0.5 : 0.16, col = r.dusk ? [6 / 255, 8 / 255, 14 / 255] : [8 / 255, 10 / 255, 16 / 255]; paintPage(out, 0, 0, LW, H, () => [col, q]); }
   if (r.dusk && r.halves) {   // the two copies side by side: the room as it is behind, then each master, enlarged and brightened, half a lens each, a blue bar between
-    const roomHi = roomRGB(W, H, roomId, 1, 0), box = [L.cx - L.d / 2, L.cy - L.d / 2], half = r.halves.length === 1 ? L.d : L.d / 2;   // one master (a set's hidden look) fills the lens
+    const roomHi = roomRGB(LW, H, roomId, 1, 0), box = [L.cx - L.d / 2, L.cy - L.d / 2], half = r.halves.length === 1 ? L.d : L.d / 2;   // one master (a set's hidden look) fills the lens
     for (const [k, id] of r.halves.entries()) { const px = pixels(id), x0 = box[0] + k * half, clip = (x, y) => (x >= x0 && x < x0 + half ? discClip(L.cx, L.cy, L.d / 2)(x, y) : 0);
-      if (roomHi) paintPage(out, x0, box[1], x0 + half, box[1] + L.d, (x, y) => { const c = clip(x, y); if (c <= 0) return null; const j = (Math.floor(y) * W + Math.floor(x)) * 3; return [[Math.min(1, roomHi[j] * 1.15), Math.min(1, roomHi[j + 1] * 1.15), Math.min(1, roomHi[j + 2] * 1.15)], c]; });
+      if (roomHi) paintPage(out, x0, box[1], x0 + half, box[1] + L.d, (x, y) => { const c = clip(x, y); if (c <= 0) return null; const j = (Math.floor(y) * LW + Math.floor(x)) * 3; return [[Math.min(1, roomHi[j] * 1.15), Math.min(1, roomHi[j + 1] * 1.15), Math.min(1, roomHi[j + 2] * 1.15)], c]; });
       if (px) sprite(out, px, 304, 312, box[0] + (L.ox ?? -63), box[1] + (L.oy ?? -190), L.zoomW, { bright: 1.35, contrast: 1.06, clip }); }
     if (r.halves.length > 1) paintPage(out, L.cx - 2, L.cy - L.d / 2, L.cx + 2, L.cy + L.d / 2, (x, y) => [PAGE_BLUE, discClip(L.cx, L.cy, L.d / 2)(x, y)]);
     discRim(out, L.cx, L.cy, L.d / 2, 4, PAGE_BLUE, 1, 30);
@@ -245,7 +245,8 @@ export function pageScalePicture(r) {
     if (body) sprite(out, body, 304, 312, L.cx - L.fx * L.zoomW, L.cy - L.fy * Math.round((L.zoomW * 312) / 304), L.zoomW, { bright: 1.3, contrast: 1.06, clip: discClip(L.cx, L.cy, L.d / 2) });
     discRim(out, L.cx, L.cy, L.d / 2, 4, PAGE_GOLD, 1, 30);
   }
-  { const T = r.tray, g = (t) => (t < T.fade ? (0.92 * t) / T.fade : 0.92 + (0.05 * (t - T.fade)) / (T.h - T.fade)); paintPage(out, 0, T.top - 0, W, H, (x, y) => [PAGE_INK, g(y - T.top)]); }
+  if (r.panel) paintPage(out, LW, 0, W, H, () => [PAGE_INK, 1]);   // her chapter: the right column is a flat panel, her close up the left
+  else { const T = r.tray, g = (t) => (t < T.fade ? (0.92 * t) / T.fade : 0.92 + (0.05 * (t - T.fade)) / (T.h - T.fade)); paintPage(out, 0, T.top - 0, W, H, (x, y) => [PAGE_INK, g(y - T.top)]); }
   { const q = r.ring; pageRing(out, q.cx, q.cy, q.s, q.petals.split(","), q.chapter); }
   for (const c of r.chips) { paintPage(out, c.x - 1, c.y - 1, c.x + c.w + 1, c.y + c.h + 1, (x, y) => [c.on ? hex6("#f6e7b8") : [1, 1, 1], (c.on ? 1 : 0.07) * clamp01(0.5 - rrectSd(x, y, c.x, c.y, c.w, c.h, c.h / 2 - 2))]);
     const gx = c.x + 11 + 5, gy = c.y + c.h / 2, bar = c.on ? [40 / 255, 34 / 255, 22 / 255] : PAGE_CREAM, dot = c.on ? [64 / 255, 50 / 255, 19 / 255] : PAGE_GOLD;
@@ -283,7 +284,6 @@ export function pageScalePicture(r) {
     paintPage(out, x - R - 22, y - R - 22, x + R + 22, y + R + 22, (px, py) => { const q = Math.hypot(px - x, py - y); if (q <= R - 3) return [PAGE_GOLD, clamp01(R - 3 + 0.5 - q)]; if (q <= R) return [hex6("#1b202a"), 1]; if (q <= R + 2) return [PAGE_GOLD, clamp01(R + 2.5 - q)]; const g = clamp01(1 - (q - R - 2) / 20); return g > 0 ? [PAGE_GOLD, 0.5 * g * g] : null; }); }
   if (lg.dot) paintPage(out, lg.dot[0] - 12, lg.dot[1] - 12, lg.dot[0] + 12, lg.dot[1] + 12, (x, y) => { const q = Math.hypot(x - lg.dot[0], y - lg.dot[1]); return q <= 6 ? [PAGE_GOLD, clamp01(6.5 - q)] : q < 12 ? [PAGE_GOLD, 0.35 * (1 - (q - 6) / 6)] : null; });
   if (lg.bar) { const [x, y, w, h] = lg.bar; paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => [hex6("#8fd0e6"), clamp01(0.5 - rrectSd(px, py, x, y, w, h, 3))]); }
-  if (r.hintKey) paintKeys(out, { ok: r.hintKey });
   return out.rgba();
 }
 

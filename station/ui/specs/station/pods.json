@@ -40,7 +40,7 @@
  "regions": {
   "page": {
    "touch": { "blue": [0, 260], "ok": [300, 230], "note": "the bands a finger presses at a page's foot, the touch step (x, width; they run the line's 48 px, 552 to 600): the blue key's word at the left (the nursery), ✓'s word at the right; 40 px apart; the way back is the face's, in the glass's bottom right corner" },
-   "note": "Her page, a hatched mibi's own screen (the wide form: see `wide`), and, in the 530 x 600 window below, her chapter (`scale`) and her board (`board`) until their own wide steps; the nursery, a pod's page, pairing and what the pods hold are 530 forms too. Stage coordinates are the accepted window's own (scale 1). One picture for the stage; text over it with v_say.",
+   "note": "Her page, a hatched mibi's own screen (the wide form: see `wide`), her chapter (`herScale`) and her board (`herBoard`) are wide forms too; `scale` and `board` keep the numbers the Library's pages and the cut tools share; the nursery, a pod's page, pairing and what the pods hold are 530 forms. Stage coordinates are the accepted window's own (scale 1). One picture for the stage; text over it with v_say.",
    "rect": [0, 0, 530, 600],
    "stage": {"rect": [0, 0, 530, 600], "note": "the stage picture of the 530 forms (the chapter, the board, the nursery, a pod, pairing, what the pods hold): the window's size; her page, the wide form, sets its own (`wide.rect`)"},
    "name": {"x": 22, "baseline": 44, "role": "glass.chapter", "note": "her chapter's name, in the 530 window (views/page-props.mjs scaleScreen); her page, the wide form, has its own (wide.name)"},
@@ -128,6 +128,22 @@
     "step": 25,
     "legend": {"y": 506, "x": 22, "gap": 10, "perChar": 8.3, "role": "glass.quiet", "glyph": {"scale": 22, "set": 22, "shows": 12, "carries": 5, "others": 7}, "glyphGap": 3}
    },
+   "herScale": {
+    "note": "Her chapter, the wide form, the only one (the owner's wide Station pages, step 2b; walk.md 'Her chapter'): the screen above the foot line, 1024 x 552. Her close up fills the left (`panel.x` wide) with the ring on the chapter's place; the right column holds the chapter's mark and name, its traits as buttons (48 tall, 8 apart, inside `button.right`, wrapped to a second row when they do not fit; everything under them moves down by a row), the one sentence, the scale or the cards, and the key at the column's foot. `top` stands in for the old tray's top: the kind line, the scale and the cards keep the old numbers (scale.kind, scale.sc, scale.set) relative to it. After the lens the buttons go, the rest does not move. ✓'s word 'Lens' and the way back are the rooms' foot line. The numbers here win over scale's, which the Library's chapter still shares.",
+    "rect": [0, 0, 1024, 552],
+    "panel": {"x": 496},
+    "top": 52,
+    "head": {"cx": 538, "cy": 46, "ring": 52, "nameX": 582, "nameBase": 56, "nameRole": "glass.chapter"},
+    "button": {"perRow": 3, "x": 512, "right": 1008, "y": 78, "h": 48, "gap": 8, "pad": 60, "textX": 42, "perChar": 9.2, "base": 30, "role": "glass.caption", "onRole": "glass.ink"},
+    "kind": {"x": 512, "base": 104, "role": "glass.caption", "maxChars": 68, "pitch": 22},
+    "end": {"w": 120},
+    "x0": 550, "x1": 970,
+    "close": {"body": {"left": 40, "top": 70, "w": 470}, "d": 110, "zoomW": 800},
+    "dusk": {"d": 190, "cx": 150, "cy": 308, "zoomW": 570},
+    "sc": {"top": 168},
+    "set": {"x0": 528, "x1": 988, "top": 193, "card": 68, "say": {"x": 512, "base": 532, "role": "glass.quiet"}, "under": {"x": 512, "role": "glass.quiet"}},
+    "legend": {"base": 532, "x": 512, "right": 1008, "dotX": 518}
+   },
    "board": {
     "note": "Her board (station-match-7; the accepted walk-5-glance, in lp of the 530 x 600 window): the `pageboard` picture is the stage; every chapter is a head (emblem, name, a note on the right) and a row a trait, chapters dealt to two columns (the first half of those about her body left, the rest right; those about what she does alternate, left first), each column stacked from `top` with `gap` between groups. A row is `row` tall: the trait's name at `label` wide from the column, then its shape (a 124 lp bar, or squares `step` apart). The picture is one opaque image; the words are the face's, in the `page.scale.texts` list.",
     "body": {"left": 14, "top": 6, "w": 188},
@@ -137,10 +153,8 @@
    },
    "scale": {
     "note": "Her chapter (station-match-5; the accepted walk-4-scale and walk-4-copies, in lp of the 530 x 600 window): ✓ on the rail opens it. The `pagescale` picture replaces the stage (her close up with the ring on the chapter's place, or after the lens the room at dusk with the two copies in a blue lens; the tray, the chapter ring, the chips, the round portraits, the bar, the marks); the words are the face's, placed from these numbers. T is the tray's top (600 - tray.h).",
-    "tray": {"h": 352, "hCopies": 366, "hSet": 296, "fade": 26},
-    "hint": {"key": [474, 14, 34, 34], "right": 464, "baseline": 37, "role": "glass.name"},
-    "set": {"note": "A set trait (station-match-6; the accepted walk-4-set): one 70 lp card a look, space-between from x0s to x1s, tops at `top` below the tray's top; the pill over a card (she shows | she carries), the look's word under it, the small faces of your mibis that show or carry it. After the lens: the room at dusk with her plain coat and, in one blue lens, the look she carries.", "x0": 20, "x1": 510, "top": 145, "card": 70, "pill": {"dy": -25, "w": 92, "h": 22, "base": 16, "role": "glass.ink"}, "label": {"base": 88, "role": "glass.caption", "shows": "glass.goal", "carries": "glass.blue", "none": "glass.quiet"}, "kin": {"dy": 111, "d": 28, "gap": 3}, "say": {"right": 510, "base": 288, "role": "glass.quiet", "gap": 12, "wrapDy": 22}, "lens": {"d": 196, "cx": 176, "cy": 190, "ox": -57, "oy": -202, "zoomW": 570, "bodyLeft": 52, "bodyTop": -50, "bodyW": 456, "rimDy": 0}},
-    "x0": 46, "x1": 484,
+    "tray": {"fade": 26},
+    "set": {"note": "A set trait (station-match-6; the accepted walk-4-set): one 70 lp card a look, space-between from x0s to x1s, tops at `top` below the tray's top; the pill over a card (she shows | she carries), the look's word under it, the small faces of your mibis that show or carry it. After the lens: the room at dusk with her plain coat and, in one blue lens, the look she carries.", "pill": {"dy": -25, "w": 92, "h": 22, "base": 16, "role": "glass.ink"}, "label": {"base": 88, "role": "glass.caption", "shows": "glass.goal", "carries": "glass.blue", "none": "glass.quiet"}, "kin": {"dy": 111, "d": 28, "gap": 3}, "lens": {"d": 196, "cx": 176, "cy": 190, "ox": -57, "oy": -202, "zoomW": 570, "bodyLeft": 52, "bodyTop": -50, "bodyW": 456, "rimDy": 0}},
     "close": {"d": 108, "zoomW": 760, "bodyW": 608, "left": [-78, 6], "cx": 330, "cy": 206, "tray": 248},
     "copies": {"d": 184, "cx": 176, "cy": 144, "zoomW": 570, "bodyW": 456, "bodyLeft": 52, "bodyTop": -82},
     "head": {"ring": 52, "cx": 46, "cy": 56, "nameX": 84, "nameBase": 65, "nameRole": "glass.chapter", "right": 510, "chip": {"h": 30, "gap": 6, "pad": 46, "perChar": 9.2, "nameChar": 13, "base": 21, "role": "glass.caption", "onRole": "glass.ink"}},

@@ -36,17 +36,12 @@ test("item 1: a young who waits in her capsule is drawn in it, door closed, name
   assert.equal(stage.caps[1].young, null, "an empty capsule holds no one");
 });
 
-test("item 2: a chapter's screen says what ✓ does while the lens can still be pointed there, in the hint's place", () => {
+test("item 2: a chapter's foot line says what ✓ does while the lens can still be pointed there", () => {
   const st = household(), her = st.mibis[0], ui = { view: "room", page: her.id, at: "scale", lane: 0, trait: 0 };
-  const hint = pods.regions.page.scale.hint;
-  const said = () => build(st, ui).page.scale.texts.find((t) => t.text === pods.strings.read.hintLens);
-  const before = said();
-  assert.ok(before, "the lens can still be pointed at her first trait");
-  assert.deepEqual([before.x, before.base, before.align], [hint.right, hint.baseline, "r"]);
-  assert.deepEqual(build(st, ui).requests.find((r) => r.kind === "pagescale").hintKey, hint.key);
+  assert.equal(build(st, ui).line.ok, pods.strings.read.hintLens, "the lens can still be pointed at her first trait");
   const ch = frameOf(S.speciesOf(her)).chapters[0];
   S.pageLens(st, her, ch.id, ch.traits[0].id);
-  assert.equal(said(), undefined, "the lens is used: the hint goes");
+  assert.equal(build(st, ui).line.ok, null, "the lens is used: the word leaves the foot line");
 });
 
 test("item 3: her board's 'hers alone' names each look as a card does, with its small picture, or the name alone", () => {
