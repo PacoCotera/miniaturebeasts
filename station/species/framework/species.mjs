@@ -6,7 +6,7 @@
 // else by seed and opens its traits by tier. Individuals vary only at the open loci, from the
 // species' pools. The three authored frames (the files hopper, puffcap and glowtail in frames.py, here S01, S02
 // and S03: Loika, Untuva and Tuikis) keep their open traits and fixed values.
-import { CATALOGUE, LOCI, inClan, VALIDATED, DRAFTS, V1_DEFAULTS, PART_SWITCHES, PLAN_SWITCHES, BODY_PIGMENTS, SECOND_PIGMENTS, resolveCopies, looksFor, alleleIds, catalogueHeader, LANGUAGE_FRAME, isContinuous, valueRange, quantize, onScaleStep, offStepEnds, copyValue, samePair, lookConflicts } from "./catalogue.mjs";
+import { CATALOGUE, LOCI, inClan, VALIDATED, DRAFTS, V1_DEFAULTS, PART_SWITCHES, PLAN_SWITCHES, BODY_PIGMENTS, SECOND_PIGMENTS, resolveCopies, looksFor, alleleIds, catalogueHeader, LANGUAGE_FRAME, isContinuous, valueRange, reachRange, quantize, onScaleStep, offStepEnds, copyValue, samePair, lookConflicts } from "./catalogue.mjs";
 import { poolBound } from "./envelope.mjs";
 import { cross } from "./cross.mjs";
 import { rng, streamOf } from "./draws.mjs";
@@ -452,7 +452,7 @@ export function checkGenome(frame, genome) {
     if (l.kind === "locked" && !samePair(c, l.copies)) problems.push(`${l.id}: locked copies differ from the frame (not this species)`);
     if (l.kind !== "locked") {
       const locus = LOCI.get(l.id);
-      const inPool = (a) => typeof a === "number" ? isContinuous(locus) && (([lo, hi]) => a >= lo - 1e-9 && a <= hi + 1e-9)(valueRange(locus, l.alleles)) : l.alleles.includes(a) || !!l.legacy?.includes(a);
+      const inPool = (a) => typeof a === "number" ? isContinuous(locus) && (([lo, hi]) => a >= lo - 1e-9 && a <= hi + 1e-9)(reachRange(locus, l.alleles, frame.reach?.[l.id])) : l.alleles.includes(a) || !!l.legacy?.includes(a);
       if (!c.every(inPool)) problems.push(`${l.id}: a copy outside the species pool`);
     }
   }

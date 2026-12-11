@@ -433,6 +433,13 @@ export function binFor(locus, copy) {
 // The value range of a set of named alleles (the catalogue's, or a species pool): [min, max].
 export const valueRange = (locus, ids = locus.alleles.map((a) => a.id)) => { const vs = ids.map((id) => copyValue(locus, id)); return [Math.min(...vs), Math.max(...vs)]; };
 
+// The reach (gene cassettes, cassette.mjs): how far past a scale's wild range a copy may lie, a share of the wild width past each end
+// ({ low, high }, zero when absent), never past the catalogue's own range (the blend step ends there). With no reach it is the wild range.
+export function reachRange(locus, ids, reach) {
+  const [lo, hi] = valueRange(locus, ids), [clo, chi] = valueRange(locus), width = hi - lo;
+  return [Math.max(clo, lo - (reach?.low ?? 0) * width), Math.min(chi, hi + (reach?.high ?? 0) * width)];
+}
+
 // The blend step (decided 2026-10-09: blends are stored on a fixed fine step so the stamp holds the
 // exact genome). A blended copy is one of BLEND_STEPS + 1 values spread evenly over the catalogue's
 // range of the locus, from its lowest named allele (step 0) to its highest (step BLEND_STEPS), each
