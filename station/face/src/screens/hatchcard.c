@@ -75,9 +75,10 @@ static void build_bar(int i, int y) {
   snprintf(o, (size_t)(cap - (int)(o - ops)), "]");
   v_region(v_fmt("row.%d.bar", i), LAYER_CHROME); v_composed(v_fmt("row.%d.bar", i), bx, by, bw, bh + v_si(H, "regions.rows.bar.steps.h", 0), ops);
   if (v_plen(v_fmt("%s.band", base)) == 2) {   /* where this pair's young could land: the engine's forecast, a soft green over the track inside a green edge */
-    int pad = v_si(H, "regions.rows.band.pad", 0), x0 = along(bx, bw, v_pint(v_fmt("%s.band.0", base), 0)) - pad, x1 = along(bx, bw, v_pint(v_fmt("%s.band.1", base), 0)) + pad, h = bh + 2 * pad, r = v_si(H, "regions.rows.band.radius", 0);
-    int alpha = v_si(H, "regions.rows.band.alpha", 0), n = snprintf(ops, sizeof ops, "[[\"rrect\",0,0,%d,%d,%d,\"\",\"%s\"]", x1 - x0, h, r, col("colours.band.edge"));
-    for (int yy = 1; yy < h - 1; yy++) {   /* the fill row by row inside the rounded edge: a row's inset is where the corner circle of radius r has reached */
+    int pad = v_si(H, "regions.rows.band.pad", 0), a = along(bx, bw, v_pint(v_fmt("%s.band.0", base), 0)), z = along(bx, bw, v_pint(v_fmt("%s.band.1", base), 0)), h = bh + 2 * pad, r = v_si(H, "regions.rows.band.radius", 0);
+    int point = z - a < v_si(H, "regions.rows.band.pointW", 4), x0 = point ? (a + z) / 2 - v_si(H, "regions.rows.band.pointW", 4) / 2 : a - pad, x1 = point ? x0 + v_si(H, "regions.rows.band.pointW", 4) : z + pad;
+    int alpha = v_si(H, "regions.rows.band.alpha", 0), n = point ? snprintf(ops, sizeof ops, "[[\"rrect\",0,0,%d,%d,%d,\"%s\",\"%s\"]", x1 - x0, h, (x1 - x0) / 2, col("colours.band.edge"), col("colours.band.edge")) : snprintf(ops, sizeof ops, "[[\"rrect\",0,0,%d,%d,%d,\"\",\"%s\"]", x1 - x0, h, r, col("colours.band.edge"));
+    for (int yy = 1; yy < h - 1 && !point; yy++) {   /* both parents alike: the young can land on one point only, a short solid green mark there, no soft fill */   /* the fill row by row inside the rounded edge: a row's inset is where the corner circle of radius r has reached */
       int dy = yy < r ? r - yy : yy >= h - r ? yy - (h - r - 1) : 0, inset = 1; while (dy && (r - inset) * (r - inset) + dy * dy > r * r) inset++;
       if (dy == 0) inset = 1;
       n += snprintf(ops + n, sizeof ops - (size_t)n, ",[\"veil\",%d,%d,%d,1,%d,\"%s\"]", inset, yy, x1 - x0 - 2 * inset, alpha, col("colours.band.fill"));

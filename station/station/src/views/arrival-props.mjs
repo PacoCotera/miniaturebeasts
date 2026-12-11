@@ -9,6 +9,7 @@ import { cardOf, arrivingPods, seenRange } from "../arrival-card.mjs";
 import { tallyThings } from "../arrival.mjs";
 import { fill, spell } from "./words.mjs";
 import { goalReach } from "../goal-rows.mjs";
+import { newTagOf } from "./new-tag.mjs";
 
 const CURRENCIES = ["energy", "data", "essence"];
 
@@ -91,17 +92,26 @@ function restLine(words, left, region, put) {
   if (count) put.text(line(count), spec.right, spec.baseline, spec.restRole, "r");
 }
 
-// The ringed pod's card: title and place, the head, the seen scale and set, and "<look>: new to you".
+// The gold pill of a look new to you, in the shelf's own tag (the naming and the geometry are the shelf's), at the card's line.
+// -> its box [x, y, w, h], or null when the pod brings nothing new
+function freshPill(look, region, Sg, put) {
+  if (!look) return null;
+  const tag = region.shelf.tag, at = region.arrival.fresh, { text, width } = newTagOf(Sg, tag, look), y = at.baseline - tag.baseline;
+  put.text(text, at.x, at.baseline, tag.role, "c", width);
+  return [at.x, y, width, tag.h];
+}
+
+// The ringed pod's card: title and place, the head, the seen scale and set, and the pill of the look new to you.
 function cardView(st, arrival, region, Sg, put) {
   const pod = arrivingPods(st, arrival)[arrival.at], card = pod && cardOf(st, pod);
-  if (!card) return { scale: null, cards: [], goal: null };
-  const head = region.arrival.head, spec = region.arrival.fresh, fresh = card.fresh ? fill(Sg.lookNew, { look: card.fresh }) : "";
+  if (!card) return { scale: null, cards: [], goal: null, fresh: null };
+  const head = region.arrival.head, spec = region.arrival.fresh;
   const goal = titleOf(st, card, region, Sg, put);
   put.text(Sg.seenHead, head.x, head.baseline, head.role, "l");
-  if (fresh) put.text(fresh, spec.x, spec.baseline, spec.role, "l");
-  if (card.rest.length) restLine(card.rest, spec.x + Math.round(fresh.length * spec.perChar) + spec.gap, region, put);
+  const fresh = freshPill(card.fresh, region, Sg, put);
+  if (card.rest.length) restLine(card.rest, spec.x + (fresh ? fresh[2] : 0) + spec.gap, region, put);
   const scale = card.scale && scaleOf(card.scale, !card.set, region, Sg, put);
-  return { scale, goal, cards: card.set ? cardsOf(card.row.species, card.set, !!card.scale, region, Sg, put) : [] };
+  return { scale, goal, fresh, cards: card.set ? cardsOf(card.row.species, card.set, !!card.scale, region, Sg, put) : [] };
 }
 
 // -> the parts of the nursery stage the arrival draws, and "1 of 2" when more than one pod came

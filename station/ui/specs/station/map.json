@@ -106,6 +106,7 @@
   "shapes": ["Circle", "Square", "Triangle", "Plus"],
   "marksKicker": "Your marks · {count} of {max}",
   "markLine": "{shape} · {place}",
+  "markHere": "Your mark here · {shape}",
   "note": "the screen's words up to placeKicker are the editor's (bus 9e4444); the row's items, the check line, the marks list and the target's price are stand-ins [copy] for her next pass"
  }
 }

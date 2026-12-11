@@ -7,6 +7,9 @@ import path from "node:path";
 import { household, settings } from "./fixtures/goal-household.mjs";
 import { podsBuild } from "../src/views/pods-props.mjs";
 import { registerPending } from "../../ui/assets.mjs";
+import { pairingPicture } from "../src/nursery-pictures.mjs";
+import { shelfRowsBy } from "../src/goal-rows.mjs";
+import { arrivalView } from "../src/views/arrival-props.mjs";
 import * as S from "../src/state.mjs";
 import { frameOf } from "../src/genome.mjs";
 
@@ -62,4 +65,27 @@ test("item 4: the line under her name is her kind and where she is from, or of w
   kenya.from = { n: 0, of: ["tita", "simba"], how: "bred" };
   assert.equal(page(kenya), "Loika · of Tita and Simba");
   assert.doesNotMatch(page(kenya), /of 2/);
+});
+
+test("item 5: where both parents are alike the stretch draws its green as a short mark at the one point", () => {
+  const W = 530, H = 600, bar = { id: "x", x: 200, y: 300, w: 170, h: 12, range: [286, 286], marks: [], d: 26 };
+  const px = pairingPicture({ size: [W, H], stands: [], names: [], bars: [bar], cards: [], ok: null }), at = (x, y) => Array.from(px.subarray((y * W + x) * 4, (y * W + x) * 4 + 4));
+  const green = ([r, g, b]) => g > r + 40 && g > b + 40;
+  assert.ok(green(at(286, 306)), "green on the bar at the point: " + at(286, 306));
+  assert.ok(green(at(286, 300 - 2)), "the mark stands taller than the track");
+  assert.ok(!green(at(300, 306)), "and no wider than a short mark");
+  const wide = pairingPicture({ size: [W, H], stands: [], names: [], bars: [{ ...bar, range: [250, 320] }], cards: [], ok: null });
+  assert.ok(green(Array.from(wide.subarray((306 * W + 286) * 4, (306 * W + 286) * 4 + 4))), "a real range is still a green stretch");
+});
+
+test("item 6: the arrival card's look new to you is the gold pill of the shelf's tag, not coloured text", () => {
+  const st = household(), region = pods.regions.page.nursery, shelf = shelfRowsBy(st, "newest").find((row) => row.isNew);
+  assert.ok(shelf, "the household has a pod that brings a look new to you");
+  const arrival = { at: 0, first: 0, count: 1, tally: {}, ids: shelf.ids, places: [], keys: [] }, texts = [];
+  const shown = arrivalView(st, arrival, region, pods.strings.nursery, { text: (...a) => texts.push(a), podId: () => "pod", also: "" });
+  assert.ok(shown.fresh, "a pill box [x, y, w, h]");
+  const [x, y, w, h] = shown.fresh, tag = region.shelf.tag, said = texts.find((t) => t[0] === "new to you" || t[0].startsWith("new: "));
+  assert.ok(said, "the pill's word: " + texts.map((t) => t[0]).join(" | "));
+  assert.deepEqual([said[1], said[2], said[3], said[4], h], [x, region.arrival.fresh.baseline, tag.role, "c", tag.h]);
+  assert.ok(!texts.some((t) => /new to you$/.test(t[0]) && t[0] !== "new to you"), "no more '<look>: new to you' text");
 });

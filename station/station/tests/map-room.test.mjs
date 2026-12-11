@@ -14,6 +14,7 @@ import { call } from "../src/intents/frame.mjs";
 import { map_pane_now, map_pane_card, map_pane_title, map_pane_trip } from "../src/map-pane.mjs";
 import { mapBuild as mapBuildUnchecked } from "../src/views/map-props.mjs";
 import { window_around, window_follow, window_middle, cursor_step } from "../src/map-room.mjs";
+import { own_marks_put } from "../../../src/state/own-marks.mjs";
 import { files, save_made, dock_doc } from "./fixtures/map-doc.mjs";
 import { MAPPANE_COLS, MAPPANE_ROWS, MAPPANE_LEVEL_WHOLE } from "../../../src/render/mappane.mjs";
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H } from "../../../src/data/mapfile.mjs";
@@ -165,6 +166,17 @@ test("the first ask places the window round the last set-out and the view gives 
   assert.equal(second.props.regions.card.lines.length, card.length, "its state under the name, then the rest of the lines");
   assert.deepEqual(second.props.regions.card.lines.slice(1), card.slice(1));
   assert.ok(card.length <= 10);
+});
+
+test("a place that carries one of his marks names the mark on its card", async () => {
+  const { text, cells } = await save_made((c) => [[c[0], 4, 4, 9, 9]]);
+  const doc = dock_doc(text), ui = { cursor: cells[0], whole: false, col: -1, row: -1, asked: "", pane: null, pick: null };
+  await paneCame(ui, doc);
+  const marks = ui.pane.input.made.game.own_marks;
+  assert.equal(mapBuild({ ui, pane: ui.pane }, spec).props.regions.card.lines.some((line) => line.startsWith(spec.strings.markHere.split("{")[0])), false, "no mark there: no line");
+  own_marks_put(marks, cells[0], 3, 4, 1);
+  const lines = mapBuild({ ui, pane: ui.pane }, spec).props.regions.card.lines;
+  assert.ok(lines.includes("Your mark here · Square"), lines.join(" | "));
 });
 
 test("the whole land is its own picture and the bottom line says Call comes closer", async () => {

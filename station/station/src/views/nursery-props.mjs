@@ -12,6 +12,7 @@ import { markingChoices } from "../pairing-model.mjs";
 import { landView, looksOf } from "./land-props.mjs";
 import { coatOf, coatMaster, placedAt } from "../stands.mjs";
 import { arrivalView } from "./arrival-props.mjs";
+import { newTagOf } from "./new-tag.mjs";
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
@@ -53,11 +54,7 @@ function newLookName(row) {
   const look = N.lookName(first.kind === "scale", first.word, traitName(row.species, first.trait));
   return others.length ? `${look} +${others.length}` : look;
 }
-export function newTag(Sg, Sh, row) {
-  const look = newLookName(row), named = look ? fill(Sg.newNamed, { look }) : "";
-  const wide = Math.max(Sh.tag.w, Math.round(named.length * 7.2) + 20);
-  return named && wide <= Sh.tag.maxW ? { text: named, width: wide } : { text: Sg.newToYou, width: Sh.tag.w };
-}
+export const newTag = (Sg, Sh, row) => newTagOf(Sg, Sh.tag, newLookName(row));
 function rowGeometry(req, spec, Z, row, k, first, ring, fr) {
   const Sh = Z.shelf, y = Sh.top + (k - first) * Sh.pitch, P = Sh.pods, n = Math.min(P.max, row.count), pods = [];
   for (let j = 0; j < n; j++) pods.push({ id: podId(req, row.species), x: P.x + j * P.pitch, w: P.w, foot: y + P.foot });
@@ -98,7 +95,8 @@ function shelfPillBox(st, sum, Z, Sg, text) {
 
 // The young who waits in her capsule: her kind's signed young stand in her own coat, on the floor where a pod would stand, or her face when the kind has no such stand.
 function youngStand(st, id, C) {
-  const mb = S.mibiById(st, id), sp = S.speciesOf(mb), fr = frameOf(sp), coat = coatMaster(`mibi-juvenile-${sp}-96x88`, sp, coatOf(sp, looksOf(fr, mb))), disc = !placedAt(coat, 96, 88);
+  const mb = S.mibiById(st, id); if (!mb) return null;
+  const sp = S.speciesOf(mb), fr = frameOf(sp), coat = coatMaster(`mibi-juvenile-${sp}-96x88`, sp, coatOf(sp, looksOf(fr, mb))), disc = !placedAt(coat, 96, 88);
   return { id: disc ? faceOf(sp, mb, fr) : coat, disc, x: C.pod.cx - 48, y: C.pod.foot - 88, w: 96, h: 88 };
 }
 
@@ -148,7 +146,7 @@ export function nurseryView(view, m, spec, req) {
   const ok = okOf(st, ring, caps, arrival), F = Z.foot, blue = rows.length || arrival;   // the foot: the blue key and what it opens (whenever the shelf has a row), and ✓'s word
   if (blue) text(Sg.holds.title, F.blue.x, F.blue.baseline, F.blue.role, "l");
   if (ok) text(ok === "hatch" ? Sg.hatch : ok === "shelve" ? Sg.toShelf : Sg.lookCloser, F.ok.right, F.ok.baseline, F.ok.role, "r");
-  const pic = { size: [spec.regions.page.rect[2], spec.regions.page.rect[3]], shelfTop: Sh.top - 14, head: { pill }, caps: capPics, rows: rowPics, arrival: arriving ? { strip: arriving.strip, pods: arriving.pods, ring: arriving.ring, scale: arriving.scale, cards: arriving.cards } : null, keys: { blue: blue ? F.keys.blue : null, pad, ok: ok ? F.keys.ok : null }, ringBorder: C.ring.border };
+  const pic = { size: [spec.regions.page.rect[2], spec.regions.page.rect[3]], shelfTop: Sh.top - 14, head: { pill }, caps: capPics, rows: rowPics, arrival: arriving ? { strip: arriving.strip, pods: arriving.pods, ring: arriving.ring, scale: arriving.scale, fresh: arriving.fresh, cards: arriving.cards } : null, keys: { blue: blue ? F.keys.blue : null, pad, ok: ok ? F.keys.ok : null }, ringBorder: C.ring.border };
   const stage = req({ kind: "nursery", id: `nursery:${hash(JSON.stringify(pic))}`, ...pic });
   view.page = { name: "", origin: "", tag: "", stage, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
   view.line = { ok: ok === "hatch" ? Sg.hatch : ok === "shelve" ? Sg.toShelf : ok ? Sg.lookCloser : null, back: from, subject: "", need: "" };

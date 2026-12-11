@@ -100,9 +100,12 @@ function tag(out, [x, y, w, h]) { paintPage(out, x - 1, y - 1, x + w + 1, y + h 
 function track(out, left, top, width, height) {
   paintPage(out, left - 1, top - 1, left + width + 1, top + height + 1, (px, py) => [[1, 1, 1], 0.14 * clamp01(0.5 - rrectSd(px, py, left, top, width, height, height / 2))]);
 }
+const POINT_W = 4;   // a range narrower than this is one point
 function stretchPicture(out, stretch) {
   track(out, stretch.x, stretch.y, stretch.w, stretch.h);
-  if (stretch.range) { const [x0, x1] = stretch.range; paintPage(out, x0 - 1, stretch.y - 1, x1 + 1, stretch.y + stretch.h + 1, (px, py) => [[0.45, 0.8, 0.5], 0.85 * clamp01(0.5 - rrectSd(px, py, x0, stretch.y, Math.max(2, x1 - x0), stretch.h, stretch.h / 2))]); }
+  if (stretch.range && stretch.range[1] - stretch.range[0] < POINT_W) { const cx = (stretch.range[0] + stretch.range[1]) / 2, x = cx - POINT_W / 2, y = stretch.y - 3, h = stretch.h + 6;   // both parents alike: the young can land on one point only, a short green mark at that point
+    paintPage(out, x - 1, y - 1, x + POINT_W + 1, y + h + 1, (px, py) => [[0.45, 0.8, 0.5], 0.95 * clamp01(0.5 - rrectSd(px, py, x, y, POINT_W, h, POINT_W / 2))]); }
+  else if (stretch.range) { const [x0, x1] = stretch.range; paintPage(out, x0 - 1, stretch.y - 1, x1 + 1, stretch.y + stretch.h + 1, (px, py) => [[0.45, 0.8, 0.5], 0.85 * clamp01(0.5 - rrectSd(px, py, x0, stretch.y, Math.max(2, x1 - x0), stretch.h, stretch.h / 2))]); }
   for (const m of stretch.marks) face(out, { id: m.id, x: Math.round(m.cx - stretch.d / 2), y: Math.round(stretch.y + stretch.h / 2 - stretch.d / 2), d: stretch.d });
 }
 // A card the Companion saw on a parent from afar: a rim of cream dashes (the board's dashed white).
@@ -144,6 +147,7 @@ function arrivalPicture(out, arrival) {
   }
   if (arrival.ring) ring(out, arrival.ring, 2.5);
   signedMark(out, arrival.goal);
+  if (arrival.fresh) tag(out, arrival.fresh);
   if (arrival.scale) {
     const [left, top, width, height] = arrival.scale.bar;
     track(out, left, top, width, height);
