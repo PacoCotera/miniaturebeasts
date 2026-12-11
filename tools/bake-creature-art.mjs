@@ -5,10 +5,12 @@
 // a colour it lacks (theirs, and the page's dusk-lit and night colours of them) takes a free number, and nothing is redrawn. One row a
 // kind says where its 32 x 32 frames start, how many it has (1: the idle; 2: the idle and the step), whether it has a 12 x 12 mini and
 // whether its step is drawn 1 px higher.
-//   node tools/bake-creature-art.mjs --ref <tree> --beats <folder> --frames <folder> --eat <folder>           write assets/creature/
-//   node tools/bake-creature-art.mjs --ref <tree> --beats <folder> --frames <folder> --eat <folder> --check   bake again, compare with the files
+//   node tools/bake-creature-art.mjs --ref <tree> --beats <folder> --frames <folder> --eat <folder>   write assets/creature/
+//   node tools/bake-creature-art.mjs --ref <tree> --beats <folder> --frames <folder> --eat <folder> --check
+//   bake again, compare with the files
 // <tree> is the reference's tree, the first <folder> the pixel desk's marks folder of the beats and the second the Loika's game frames
-// (idle-0..3, walk-0..5, sleep-0..3 as signed by the art director; tools/credit-runner/runs/loika-game-frames-4/frames/) and the third her eat
+// (idle-0..3, walk-0..5, sleep-0..3 as signed by the art director;
+// tools/credit-runner/runs/loika-game-frames-4/frames/) and the third her eat
 // frames (eat-0..3, signed the same way; tools/credit-runner/runs/loika-eat-frames-1/sel/).
 // It ends with a line when the numbers the colours take are not the `kinds` range of the palette's source: move them there.
 import { readFileSync } from 'node:fs';
@@ -33,7 +35,8 @@ for (let i = 2; i < process.argv.length; i++) {
   else throw new Error('unknown argument ' + process.argv[i]);
 }
 if (!options.ref || !options.beats || !options.frames || !options.eat) {
-  throw new Error('--ref <reference tree>, --beats <the pixel desk\'s beat marks folder>, --frames <her game frames folder> and --eat <her eat frames folder> are needed');
+  throw new Error('--ref <reference tree>, --beats <the pixel desk\'s beat marks folder>, --frames <her game frames folder> '
+    + 'and --eat <her eat frames folder> are needed');
 }
 
 const harness = await import(pathToFileURL(join(options.ref, 'prototypes/exploration/tests/page-harness.mjs')).href);
@@ -72,8 +75,10 @@ const kinds = Array.from(REGION_KINDS_HOME).map((sp) => {
   return { sp, name: page.run(`SPECIES[${sp}].name`).toLowerCase(), frames, mini, hop: hoppers.includes(sp) ? 1 : 0 };
 });
 // The Loika's game frames (the art director's signed ones, kept byte for byte): her idle (4, one a beat), her walk (6, one a half step),
-// her sleep (4, one a beat) and her eat (4, one a beat, in --eat's folder). They are 32 x 32 pictures of the 8 colours of her signed idle, not in the reference's tree: the pixel
-// desk's frames folder is given with --frames. Each file's sha256 is the one the art desk signed it by (slot pixel/loika-game/<name>). The
+// her sleep (4, one a beat) and her eat (4, one a beat, in --eat's folder).
+// They are 32 x 32 pictures of the 8 colours of her signed idle, not in the
+// reference's tree: the pixel desk's frames folder is given with --frames. Each file's sha256 is the one the art desk signed it by
+// (slot pixel/loika-game/<name>). The
 // page colour of each colour is the signed idle's own, so the dusk and night tables are the page's. They take the place of her idle and
 // step tokens and of her two curled pictures.
 const GAME_FRAMES = [
@@ -304,7 +309,9 @@ const signed_row = (name, path, sign) => ({
   name: 'creature/' + name, origin: 'game', path, made: 'pixel', desk: 'pixel', sign, licence: 'ours',
 });
 const game_row = (frame, name) => ({
-  row: { ...signed_row(name, (frame.name.startsWith('eat-') ? EAT_FOLDER : GAME_FOLDER) + frame.name + EXT, frame.sign), origin: 'pixel-desk' }, bytes: frame.bytes, file: name + EXT,
+  row: { ...signed_row(name, (frame.name.startsWith('eat-') ? EAT_FOLDER : GAME_FOLDER) + frame.name + EXT, frame.sign),
+    origin: 'pixel-desk' },
+  bytes: frame.bytes, file: name + EXT,
 });
 const curl_made = [
   ...game_of('idle-').map((frame, i) => game_row(frame, 'loika_idle_' + i)),

@@ -365,7 +365,9 @@ function wild_at(fx, slot, now, motion) {
 // A plain Loika is drawn from her game frames (game 1): at the place of her frame in her row (her idle's four, then her walk's six), curl
 // the frame of her sleep, eat the frame of her eating (one a beat; -1 when she is not eating), and bob 1 while dy is the bob's pixel (her
 // frames take its place; the idle beat's sink stays).
-export const wild = { x: 0, y: 0, step: -1, beat: 0, dy: 0, dx: 0, pic: -1, face: 0, game: 0, at: 0, curl: 0, bob: 0, frame: 0, idle: 0, eat: -1 };
+export const wild = {
+  x: 0, y: 0, step: -1, beat: 0, dy: 0, dx: 0, pic: -1, face: 0, game: 0, at: 0, curl: 0, bob: 0, frame: 0, idle: 0, eat: -1,
+};
 
 // The count of the idle beats: each wild one has her own, moved on by her id. The bob is its low bit, the Loika's four frames its low two.
 function wild_beats(id, now) {
@@ -384,6 +386,11 @@ function game_pictures(fx, game, i) {
   return game_here(game).cr_sp[i] === SP_LOIKA && ((fx.saddled >> i) & 1) === 0 ? 1 : 0;
 }
 
+// The frame of her eating while a plain Loika stands eating (one a beat), else -1.
+function eat_frame(pose, st) {
+  return pose.game === 1 && st === ST_EAT ? pose.frame : -1;
+}
+
 export function wild_pose(fx, game, i, now, motion) {
   const pose = wild_moved(fx, game, i, now, motion);
   pose.x += fx.beat_dx[i];
@@ -395,7 +402,7 @@ export function wild_pose(fx, game, i, now, motion) {
   pose.game = game_pictures(fx, game, i);
   if (pose.game === 1 && pose.bob === 1) pose.dy = 0;   // her idle frames move her, not a pixel of bob
   pose.curl = pose.game === 1 ? pose.frame : pose.beat;
-  pose.eat = pose.game === 1 && game_here(game).cr_st[i] === ST_EAT ? pose.frame : -1;
+  pose.eat = eat_frame(pose, game_here(game).cr_st[i]);
   pose.at = pose.idle;
   if (pose.step >= 0) pose.at = CREATURE_IDLE_FRAMES + (Math.floor(now / WILD_WALK_MS) % CREATURE_WALK_FRAMES);
   pose.face = fx.beat_face[i] !== 0 ? fx.beat_face[i] : game_here(game).cr_face[i];
