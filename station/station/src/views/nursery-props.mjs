@@ -148,7 +148,7 @@ export function nurseryView(view, m, spec, req) {
   const ok = okOf(st, ring, caps, arrival), F = Z.foot, blue = rows.length || arrival;   // the foot: the blue key and what it opens (whenever the shelf has a row), and ✓'s word
   if (blue) text(Sg.holds.title, F.blue.x, F.blue.baseline, F.blue.role, "l");
   if (ok) text(ok === "hatch" ? Sg.hatch : ok === "shelve" ? Sg.toShelf : Sg.lookCloser, F.ok.right, F.ok.baseline, F.ok.role, "r");
-  const pic = { size: [spec.regions.page.rect[2], spec.regions.page.rect[3]], shelfTop: Sh.top - 14, head: { pill }, caps: capPics, rows: rowPics, arrival: arriving ? { strip: arriving.strip, pods: arriving.pods, ring: arriving.ring, scale: arriving.scale, fresh: arriving.fresh, cards: arriving.cards } : null, keys: { blue: blue ? F.keys.blue : null, pad, ok: ok ? F.keys.ok : null }, ringBorder: C.ring.border };
+  const pic = { size: [spec.regions.page.rect[2], spec.regions.page.rect[3]], shelfTop: Sh.top - 14, head: { pill }, caps: capPics, rows: rowPics, arrival: arriving ? { strip: arriving.strip, pods: arriving.pods, ring: arriving.ring, scale: arriving.scale, fresh: arriving.fresh, goal: arriving.goal, cards: arriving.cards } : null, keys: { blue: blue ? F.keys.blue : null, pad, ok: ok ? F.keys.ok : null }, ringBorder: C.ring.border };
   const stage = req({ kind: "nursery", id: `nursery:${hash(JSON.stringify(pic))}`, ...pic });
   view.page = { name: "", origin: "", tag: "", stage, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
   view.line = { ok: ok === "hatch" ? Sg.hatch : ok === "shelve" ? Sg.toShelf : ok ? Sg.lookCloser : null, back: from, subject: "", need: "" };

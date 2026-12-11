@@ -9,7 +9,8 @@ import { household, settings } from "./fixtures/goal-household.mjs";
 import { podsBuild } from "../src/views/pods-props.mjs";
 import { registerPending } from "../../ui/assets.mjs";
 import { pairingPicture } from "../src/nursery-pictures.mjs";
-import { shelfRowsBy } from "../src/goal-rows.mjs";
+import { shelfRowsBy, goalReach } from "../src/goal-rows.mjs";
+import { setGoal } from "../src/goal.mjs";
 import { arrivalView } from "../src/views/arrival-props.mjs";
 import * as S from "../src/state.mjs";
 import { frameOf } from "../src/genome.mjs";
@@ -19,6 +20,7 @@ const load = (name) => JSON.parse(readFileSync(path.join(specs, name), "utf8"));
 const pods = load("pods.json"), frameSpec = load("frame.json");
 const metrics = JSON.parse(readFileSync(path.resolve(import.meta.dirname, "../../../tools/station-face/metrics.json"), "utf8"));
 const sv = { v: 8, mibis: [], trips: [], carried: [], bay: [], turn: 3 };
+const aimedHousehold = () => { const st = household(); setGoal(st, "S01", "markings", "saddle"); return st; };
 const build = (st, ui) => podsBuild({ st, sv, settings, ui, now: 5_000_000, metrics, frameSpec }, pods);
 
 test("item 1: a young who waits in her capsule is drawn in it, door closed, named 'Name · to move'", () => {
@@ -96,4 +98,14 @@ test("item 6: the arrival card's look new to you is the gold pill of the shelf's
   assert.ok(said, "the pill's word: " + texts.map((t) => t[0]).join(" | "));
   assert.deepEqual([said[1], said[2], said[3], said[4], h], [x, region.arrival.fresh.baseline, tag.role, "c", tag.h]);
   assert.ok(!texts.some((t) => /new to you$/.test(t[0]) && t[0] !== "new to you"), "no more '<look>: new to you' text");
+});
+
+test("item 7: the nursery's arrival stage carries the aim's mark after the title of a pod that can carry the aim", () => {
+  const st = aimedHousehold(), row = shelfRowsBy(st, "newest").find((one) => goalReach(st, one));
+  const arrival = { at: 0, first: 0, count: 1, tally: {}, ids: row.ids, places: [], keys: [] };
+  const stage = build(st, { view: "nursery", order: "newest", arrival }).requests.find((r) => r.kind === "nursery");
+  assert.equal(stage.arrival.goal?.id, "goal-mark-20");
+  const plain = shelfRowsBy(st, "newest").find((one) => !goalReach(st, one));
+  const other = build(st, { view: "nursery", order: "newest", arrival: { ...arrival, ids: plain.ids } }).requests.find((r) => r.kind === "nursery");
+  assert.equal(other.arrival.goal, null, "a pod that cannot carry it has no mark");
 });
