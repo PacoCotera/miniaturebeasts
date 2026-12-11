@@ -121,6 +121,10 @@ export const CREATURE_ROW_N = 4;
 // The kinds drawn from game frames, the idle's four and the walk's six at the start of the row: a bit of the mask for each kind number, the
 // Loika (0), the Untuva (2) and the Azkon (6); the store's tests hold the mask to the pack's rows.
 export const CREATURE_GAME_KINDS = (1 << 0) | (1 << 2) | (1 << 6);
+// Where the fruit bubble sits for a kind drawn from game frames: the pixel of her mouth in her 32 x 32 picture facing right (mirrored
+// across 31 for one facing left); the bubble is centred on it. -1 for a kind with no mouth point: the bubble stays over her.
+export const CREATURE_MOUTH_X = Int8Array.from([27, -1, 26, -1, -1, -1, -1, -1]);
+export const CREATURE_MOUTH_Y = Int8Array.from([20, -1, 22, -1, -1, -1, -1, -1]);
 // The rows table has a row for each kind number up to the highest the pack holds (the Azkon's 6); a kind with no pictures has a row of
 // zeros (no frames, no mini). Every reader of the rows goes through creature_row_get: the number in column `column` of kind `kind`'s row,
 // and 0 for a kind past the table.
@@ -250,7 +254,7 @@ export const CREATURE_BEAT_GROOM_SADDLED = 16;
 // The Loika's four eat frames, after those (the art director's signed game frames, one a beat while she stands eating).
 export const CREATURE_ENTRY_EAT = 67;
 export const CREATURE_EAT_FRAMES = 4;
-export const CREATURE_EAT_BOW = 2;   // the eat frame that shows the head down: held when she moves less
+export const CREATURE_EAT_HEAD_DOWN = 2;   // the eat frame that shows the head down: held when she moves less
 // Her two alert frames and four shake frames, after those (signed the same way).
 export const CREATURE_ENTRY_ALERT = 71;
 export const CREATURE_ALERT_FRAMES = 2;

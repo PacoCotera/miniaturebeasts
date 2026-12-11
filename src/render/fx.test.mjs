@@ -350,7 +350,7 @@ test('a wild one that hears him turns the carry ring to its heard picture for a 
   assert.equal(fx_live(fx, 200 + RING_HEARD_MS), 0);
 });
 
-test('a Loika eating plays her four eat frames once through, one each 417 ms, the last held; another kind and a Loika not eating have none', () => {
+test('a Loika eating plays her four eat frames once through, one each 417 ms, the last held; a Loika not eating has none', () => {
   const g = game_new();
   game_cr_clear(g);
   const eater = game_cr_add(g, cr_spec({ id: 0, x: 4, y: 4, st: ST_EAT }));
