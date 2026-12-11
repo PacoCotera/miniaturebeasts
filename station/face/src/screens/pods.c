@@ -9,15 +9,12 @@
 #include <stdlib.h>
 #include <string.h>
 
-int page_rail_box(int k, int out[4]);
-
-/* the targets as the words drew them, in the props' order: a chapter's cell in her rail has its box, the others none */
+/* the targets as the words drew them, in the props' order: none has a box (a finger acts through the page's touch areas) */
 int pods_focus(focus_target_t *out, int cap) {
   int n = v_plen("focus.targets"); if (n > cap) n = cap;
   for (int i = 0; i < n; i++) {
     focus_target_t *t = &out[i]; focus_fill(t, "focus.targets", i, NULL);
     int r[4] = { 0, 0, 0, 0 };
-    if (strncmp(t->id, "rail.", 5) == 0) page_rail_box(atoi(t->id + 5), r);
     focus_fill(t, "focus.targets", i, r);
   }
   return n;
