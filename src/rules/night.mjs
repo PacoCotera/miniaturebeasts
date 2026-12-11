@@ -128,9 +128,9 @@ export function night_fall(game, lv, until) {
     if (closed === 0) first = id;
     closed += 1;
   }
+  night_say_cassettes(game);   // first: of equal priority the first made stands on the night card, the rest wait for the next press
   if (fed === 0) game_note_add(game, { kind: MSG_NIGHT, first: until, second: 0, pri: NOTE_PRI_DAY, age: 0 });
   night_say_closed(game, first, closed);
-  night_say_cassettes(game);
 }
 
 // One line for each cassette in the satchel: it rides home with him.

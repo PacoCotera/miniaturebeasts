@@ -6,7 +6,7 @@
 // pieces of the top bar are pictures baked from the reference (data/hud.mjs, store/hudart.mjs) and shown at 1:1. What lies over what is
 // made once, here, as named layers (plain objects the screen's size), bottom to top: the bars, the view, the goal band and the bottom
 // line; the faces' layer (every screen's own words and pictures: screen_root); the cover's words (the words of a box laid over a
-// screen); the message box; the top layer (the cards). The reference paints all of these into one canvas in that order; here the order
+// screen); the top layer (the cards); the message box. The reference paints all of these into one canvas in that order; here the order
 // was the order of the build calls in main.mjs, written nowhere.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
@@ -186,8 +186,8 @@ export function screen_build(image, cover, hud, day, corner) {
   lv.image_set_src(ui.cover, cover);
   lv.obj_set_pos(ui.cover, 0, SCREEN_H);
   ui.cover_words = layer_make(ui.screen);
-  ui.msg_box = message_box_make(ui.screen);
   ui.top = layer_make(ui.screen);
+  ui.msg_box = message_box_make(ui.screen);   // over the cards: a card's night line stands on its painting (picture 2 of the cassettes walkthrough)
   ui.msg_pic = image_make(ui.msg_box, hud[HUD_SIGN_FIRST].dsc, SCREEN_W, 0);
   for (let i = 0; i < MSG_LABELS; i++) ui.msg_line[i] = type_label_make(ui.msg_box, COL_BONE, TYPE_NORMAL);
   cassette_card_build(ui.msg_box, hud[HUD_CASSETTE_BIG].dsc);
@@ -418,7 +418,7 @@ export function screen_cover_words() {
   return ui.cover_words;
 }
 
-// The layer above everything, the message box included (the cards).
+// The layer above everything but the message box (the cards).
 export function screen_top() {
   return ui.top;
 }
