@@ -147,8 +147,7 @@ test("the first ask places the window round the last set-out and the view gives 
   assert.equal(first.props.regions.card.kicker, spec.strings.tripKicker, "before the cursor moves: the trip");
   assert.match(first.props.regions.card.lines[0], /places walked$/, "no record kept at a lift: the walked count alone");
   assert.equal(first.line.ok, null, "no ✓ word");
-  const said = `${spec.strings.padMoves} · ${spec.strings.move}`;
-  assert.equal(first.line.subject, said, "before a place is under the cursor the line says what the pad does");
+  assert.equal(first.line.subject, spec.strings.padMoves, "before a place is under the cursor the line says what the pad does");
 
   ui.cursor = cells[0];
   const asked = ui.asked;
@@ -191,7 +190,7 @@ test("the whole land is its own picture and the bottom line says Call comes clos
   for (let i = 0; i < 400 && ui.pane.id === home; i++) await new Promise((r) => setTimeout(r, 25));
   assert.equal(ui.pane.input.room.level, MAPPANE_LEVEL_WHOLE);
   const body = mapBuild({ ui, pane: ui.pane }, spec);
-  assert.equal(body.line.subject, `${spec.strings.padMoves} · ${spec.strings.moveWhole}`);
+  assert.equal(body.line.subject, spec.strings.moveWhole);
 });
 
 test("a room whose picture has not come has no picture and no card lines, and still validates", () => {
