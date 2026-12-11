@@ -1,7 +1,7 @@
 // The tables the life of a region reads, copied by tools/land/kinds-in.mjs (never edited by hand) from the reference at f901589:
-// logic/regions.mjs (BIOME_KINDS, BIOME_KINDS_V2, SP_ORDER, STARTERS, KIND_INFO, regionKinds)
+// logic/regions.mjs (BIOME_KINDS, BIOME_KINDS_V2, SP_ORDER, KIND_INFO, regionKinds)
 // and logic/world.mjs (ROSTER, FAMILY_GROUND, HERD, groundName).
-// sha256 of the lines below: fbd548d789abfbb72bd471c3158994cf21a69a96f68a0254d975e9a5de81c36b
+// sha256 of the lines below: 6ca0f58ea674b6e02e81a141169b66fcdc05df8fa0de4fb141a1b84c78d66610
 export const LIFE_KIND_COUNT = 20;
 // the kinds' ids, by place: written only by the baker
 export const LIFE_KIND_WORDS = [
@@ -27,10 +27,6 @@ export const LIFE_HERD_SIZE = 3;
 export const LIFE_HERD_FLOOR = 2;
 // the lands of each kind by its family, as a mask of land codes
 export const LIFE_FAMILY_LANDS = Uint8Array.of(9, 12, 3, 8, 9, 9, 4, 1, 8, 2, 8, 1, 6, 2, 1, 4, 1, 5, 2, 8);
-// the roster's lands of kinds 0, 1, 2 (the home region's)
-export const LIFE_STARTER_LANDS = Uint8Array.of(3, 12, 11);
-// the home region's kinds, in order
-export const LIFE_STARTERS = Int8Array.of(0, 1, 2);
 // the Loika's lands from version 3: the roster's, not its family's
 export const LIFE_LOIKA_LANDS = 3;
 // 1: the kind holds the glow cells and the cave under the cliff

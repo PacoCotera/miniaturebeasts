@@ -13,7 +13,7 @@ import {
 import { game_here } from '../state/game.mjs';
 import { pawn_step_frame } from './pawnslide.mjs';
 import {
-  CREATURE_SORT, CREATURE_SIZE, CREATURE_ROW_N, CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_ROW_HOP, CR_MAX,
+  CREATURE_SORT, CREATURE_SIZE, creature_row_get, CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_ROW_HOP, CR_MAX,
 } from '../data/creatures.mjs';
 import { SPRITE_NO_CROWN } from '../data/tileset.mjs';
 import { wild_pose, fx_bump_dx } from './fx.mjs';
@@ -233,13 +233,13 @@ function pose_or(art, pose, frame) {
 function creature_draw(port, art, sc, i) {
   const pl = game_here(sc.game);
   const pose = wild_pose(sc.fx, sc.game, i, sc.now, sc.motion);
-  const rows = art.creature_rows, row = pl.cr_sp[i] * CREATURE_ROW_N;
+  const rows = art.creature_rows, kind = pl.cr_sp[i];
   const saddled = ((sc.fx.saddled >> i) & 1) === 1;
-  const has_step = rows[row + CREATURE_ROW_FRAMES] >= 2;   // the Loika's ten frames hold her walk
+  const has_step = creature_row_get(rows, kind, CREATURE_ROW_FRAMES) >= 2;   // the Loika's ten frames hold her walk
   const stepping = pose.step === 1 && has_step ? 1 : 0;
-  const lift = (1 - pose.game) * stepping * rows[row + CREATURE_ROW_HOP];   // her game frames lift their own feet
+  const lift = (1 - pose.game) * stepping * creature_row_get(rows, kind, CREATURE_ROW_HOP);   // her game frames lift their own feet
   const by = pose.y + PAWN_DY + (pose.step >= 0 && has_step ? 0 : pose.dy) - lift;
-  const at = rows[row + CREATURE_ROW_FIRST] + (pose.game === 1 ? pose.at : stepping);
+  const at = creature_row_get(rows, kind, CREATURE_ROW_FIRST) + (pose.game === 1 ? pose.at : stepping);
   const idle = saddled ? art.creature_saddled[stepping] : art.creature_frames[at];
   const frame = pose.pic >= 0 ? art.creature_beats[pose.pic] : idle;
   const curled = ((sc.fx.curled >> i) & 1) === 1;

@@ -5,7 +5,7 @@
 import { EV_TOOK_POD, MSG_TOOK_POD } from '../data/codes.mjs';
 import { HOW_SLAB, IDK_SLAB, GS_NONE, POD_ID_MAX, POD_MAX, SAMPLE_MAX } from '../data/hold.mjs';
 import { pod_id_spell, pod_id_digits } from '../data/pod-id.mjs';
-import { REGION_KINDS_HOME, REGION_KINDS_HOME_N } from '../data/species.mjs';
+import { HOME_KINDS } from '../data/home-kinds.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { game_emit, game_set_msg, game_here, game_press_start } from '../state/game.mjs';
@@ -123,7 +123,7 @@ function slab_hash(seed, cell, feat) {
 export function pods_slab_kind(roster, seed, cell, feat) {
   let here = 0;
   for (let i = 0; i < roster.count; i++) if (roster.cell[i] === cell && roster.cv[i] === 0) here += 1;
-  if (here === 0) return REGION_KINDS_HOME[slab_hash(seed, cell, -1) % REGION_KINDS_HOME_N];
+  if (here === 0) return HOME_KINDS[slab_hash(seed, cell, -1) % HOME_KINDS.length];
   let pick = slab_hash(seed, cell, feat) % here;
   for (let i = 0; ; i++) {
     if (roster.cell[i] !== cell || roster.cv[i] !== 0) continue;

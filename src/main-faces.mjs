@@ -4,7 +4,7 @@
 import { TILE_COUNT, PIECE_HER, PIECE_DAY, PIECE_BG, PIECE_SLOT, PIECE_ENERGY } from './data/probe-tiles.mjs';
 import { POD_MAX } from './data/hold.mjs';
 import {
-  CREATURE_KINDS, CREATURE_SIZE, CREATURE_MINI_SIZE, CREATURE_ROW_N, CREATURE_ROW_FIRST, CREATURE_ROW_MINI,
+  CREATURE_ROWS, CREATURE_SIZE, CREATURE_MINI_SIZE, creature_row_get, CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_ROW_MINI,
 } from './data/creatures.mjs';
 import { ACT_BACK, ACT_CONFIRM } from './data/codes.mjs';
 import { WORD_PARTS } from './data/words.mjs';
@@ -42,11 +42,13 @@ function pod_image(module, pic, palette) {
   return { dsc: platform_image(module, pic.width, pic.height, bytes), dx: pic.dx, dy: pic.dy };
 }
 
-// The field guide's picture of each kind the creature pack holds: its idle, as the reference's guide draws it.
-function guide_images(module, art) {
+// The field guide's picture of each kind the creature pack holds: its idle, as the reference's guide draws it, by kind; null for a kind
+// the pack has no frames of.
+export function guide_images(module, art) {
   const images = [];
-  for (let kind = 0; kind < CREATURE_KINDS; kind++) {
-    const first = art.creature_rows[kind * CREATURE_ROW_N + CREATURE_ROW_FIRST];
+  for (let kind = 0; kind < CREATURE_ROWS; kind++) {
+    if (creature_row_get(art.creature_rows, kind, CREATURE_ROW_FRAMES) === 0) { images.push(null); continue; }
+    const first = creature_row_get(art.creature_rows, kind, CREATURE_ROW_FIRST);
     const picture = Object.assign(pic_of(art.creature_frames[first], CREATURE_SIZE, CREATURE_SIZE, false), { dx: 0, dy: 0 });
     images.push(pod_image(module, picture, art.palette));
   }
@@ -57,8 +59,8 @@ function guide_images(module, art) {
 // place of its mini among the minis, or 0 for none: that kind has null.
 export function mini_images(module, art) {
   const images = [];
-  for (let kind = 0; kind < CREATURE_KINDS; kind++) {
-    const at = art.creature_rows[kind * CREATURE_ROW_N + CREATURE_ROW_MINI];
+  for (let kind = 0; kind < CREATURE_ROWS; kind++) {
+    const at = creature_row_get(art.creature_rows, kind, CREATURE_ROW_MINI);
     const picture = at === 0 ? null : pic_of(art.creature_minis[at - 1], CREATURE_MINI_SIZE, CREATURE_MINI_SIZE, false);
     images.push(picture === null ? null : pod_image(module, Object.assign(picture, { dx: 0, dy: 0 }), art.palette));
   }

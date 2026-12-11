@@ -283,8 +283,8 @@ function guide_show(pr) {
   for (let i = 0; i < GUIDE_SHOWN; i++) {
     if (i < pr.known_n) put(ui.guide_name[i], WORD_SPECIES[pr.known[i]], 24 + i * GUIDE_STEP + 42, GUIDE_Y + 32);
     else put(ui.guide_name[i], '', 0, SCREEN_H);
-    // a kind the creature pack does not hold yet has no picture: the pack's kinds are the first numbers
-    if (i < pr.known_n && pr.known[i] < ui.art.guide.length) {
+    // a kind the creature pack holds no frames of has no picture (null; a kind past the pack's rows too)
+    if (i < pr.known_n && pr.known[i] < ui.art.guide.length && ui.art.guide[pr.known[i]] !== null) {
       lv.image_set_src(ui.guide_pic[i], ui.art.guide[pr.known[i]].dsc);
       lv.obj_set_pos(ui.guide_pic[i], 24 + i * GUIDE_STEP + GUIDE_PIC_DX, GUIDE_Y + GUIDE_PIC_DY);
     } else lv.obj_set_pos(ui.guide_pic[i], 0, SCREEN_H);

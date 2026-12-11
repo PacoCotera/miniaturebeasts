@@ -17,7 +17,7 @@ import { PLATE_BLINK_MS } from '../data/strike.mjs';
 import { MAPSTRIKE_MS, MAPFLASH_MS } from '../data/map.mjs';
 import { PSTRIKE_MS } from '../data/weather.mjs';
 import { RING_HEARD_MS } from '../data/ring.mjs';
-import { CR_MAX, CREATURE_IDLE_FRAMES, CREATURE_WALK_FRAMES, ST_ALERT } from '../data/creatures.mjs';
+import { CR_MAX, CREATURE_IDLE_FRAMES, CREATURE_WALK_FRAMES, CREATURE_GAME_KINDS, ST_ALERT } from '../data/creatures.mjs';
 import { SP_LOIKA } from '../data/species.mjs';
 import { DIR_DX, DIR_DY, TILE, APRON, EDGE_M, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
@@ -395,9 +395,12 @@ function wild_jiggle(now) {
 
 // Where and how creature i is drawn now: her slide, her step, her bob or jiggle, then her idle beat's own (the shift, the step picture, the
 // picture, the sink: the reference's bdx, bdy, beatTok and beatDip) and the way she faces.
-// Is creature i drawn from the Loika's game frames: a Loika not in her saddle.
+const is_game_kind = (kind) => ((CREATURE_GAME_KINDS >> kind) & 1) === 1;
+
+// Is creature i drawn from game frames: a kind of CREATURE_GAME_KINDS, and not a Loika in her saddle. Her eat, alert, shake, curl,
+// saddle and beats are the Loika's alone.
 function game_pictures(fx, game, i) {
-  return game_here(game).cr_sp[i] === SP_LOIKA && ((fx.saddled >> i) & 1) === 0 ? 1 : 0;
+  return is_game_kind(game_here(game).cr_sp[i]) && ((fx.saddled >> i) & 1) === 0 ? 1 : 0;
 }
 
 // When creature i became alert (ms: her wild_at), -1 when she is not.
@@ -459,7 +462,7 @@ function beat_phase(fx, game, i, now, motion) {
   const pose = wild_pose(fx, game, i, now, motion);
   if (pose.shake >= 0 || pose.alert >= 0) return Math.max(pose.shake, pose.alert);
   if (wild_motion(pl, i) === MOTION_SHAKE) return wild_jiggle(now) === 1 ? 1 : 0;
-  return wild_beats(pl.cr_id[i], now) & (pl.cr_sp[i] === SP_LOIKA ? 3 : 1);
+  return wild_beats(pl.cr_id[i], now) & (is_game_kind(pl.cr_sp[i]) ? 3 : 1);
 }
 
 // A key for what moves every wild one in the place: it changes when one of them takes her next beat or her next jiggle, so the page
