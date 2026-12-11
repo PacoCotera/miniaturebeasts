@@ -77,9 +77,11 @@ test("the way back is named on every page: where she is and how she came", () =>
   const { st } = home([podOf(0, "pond", 1)]);
   const wide = props(st, base({ from: "home" }));
   assert.equal(wide.line.back, frame.strings.titles.vivarium, "the nursery's foot names the screen ← returns to"); assert.ok(!texts(wide).some((x) => x.startsWith("Back goes to")), "the Nursery no longer says it twice");
-  const row = N.shelfRows(st)[0], t = texts(props(st, base({ view: "pod", podKey: row.key })));
-  assert.ok(t.includes("Back goes to the " + Sg.crumb), "the pod's page names the nursery: " + t.join(" | "));
-  assert.ok(t.includes(spec.strings.podpage.title) && t.includes(spec.strings.podpage.grow), "the pod's page names itself and its one act: " + t.join(" | "));
+  const row = N.shelfRows(st)[0], page = props(st, base({ view: "pod", podKey: row.key })), t = texts(page);
+  assert.equal(page.line.back, Sg.crumb, "the pod's foot names the nursery"); assert.ok(!t.some((x) => x.startsWith("Back goes to")), "the pod's page no longer says it twice");
+  assert.ok(t.includes(spec.strings.podpage.title) && page.line.ok === spec.strings.podpage.grow, "the pod's page names itself and its one act is the foot's ✓ word: " + t.join(" | "));
+  const Zp = spec.regions.page.podpage, [, top, , height] = Zp.letgo.rect; assert.ok(height >= 48 && page.touch.areas.some((area) => area.id === "letgo" && area.rect[3] >= 48), "Let it go is a button 48 tall");
+  assert.ok(top - (Zp.say.baseline + Zp.say.pitch + 4) >= 8, "the price lines clear the button by 8");
 });
 
 test("a pod's page: Grow it spends nothing, takes a capsule and goes back to the nursery with the ring on the capsule", () => {

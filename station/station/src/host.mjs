@@ -314,13 +314,13 @@ export function screenProps(plate) {
   const body = screen === "sitting" ? sat : screen === "home" ? homeBody(light) : screen === "cargo" ? cargoBody() : screen === "incubator" ? incubatorBody() : screen === "vivarium" ? vivariumBody(light) : screen === "habitat" ? habitatBody(light) : screen === "library" ? libraryBody() : screen === "library.species" ? speciesBody() : screen === "library.family" ? fam : screen === "bench" ? benchBody() : screen === "map" ? mapBody() : screen === "settings" ? settingsBody() : podsBody(), reqs = [...body.requests, ...iconRequests()];
   const fl = UI.flight ? flightRequest(UI.flight.sub) : null; if (fl) reqs.push(...fl.requests);   // the carry's flight picture goes to the face with this screen's
   registerPictures(reqs, { podById: (id) => (isPageId(id) ? pagePod(G.st, +id.slice(PAGE_PREFIX.length)) : podById(id)), frameOf, mibiGenome: (id) => mibiById(id)?.genome, budGenome: () => G.st.bud?.genome, founderGenome: S.founderGenome });
-  // her page, her board, the Nursery and the arrival are the wide form (props regions.page.wide): the screen above a room's foot line, no top bar;
-  // her chapter, a pod's page, pairing and what the pods hold keep the 530 window
+  // her page, her board, the Nursery, the arrival and a pod's page are the wide form (props regions.page.wide): the screen above a room's foot line, no top bar;
+  // her chapter, pairing and what the pods hold keep the 530 window
   const widePage = screen === "pods" && !!body.props.regions?.page?.wide;
   // a 530 page: the plate is drawn inside the page's width, centred on it, wrapped to fit (frame.c word_messagePlate), so the window never pans for it
   if (screen === "pods" && !widePage && body.props.state === "page") pl.page = [0, 530];
   // the Nursery's plate is drawn over its wall, so it covers no row of the shelf
-  if (widePage && UI.pods.page == null && UI.pods.view === "nursery") pl.page = [0, SPECS.pods.regions.page.nursery.left[2]];
+  if (widePage && UI.pods.page == null && (UI.pods.view === "nursery" || UI.pods.view === "pod")) pl.page = [0, SPECS.pods.regions.page.nursery.left[2]];
   const ids = new Set(reqs.map((r) => r.id)); walk(body.props, ids); const dropped = [...droppedPictures()];   // the pictures a newer one superseded (P4): the host drops them on the face before it sends the props' pictures
   const homeCaps = Object.values(SPECS.home.regions.cap?.marks ?? {}); if (screen !== "home" && homeCapsUp) { dropped.push(...homeCaps); homeCapsUp = false; }   // Home's 22 px caps leave the face with Home: they stayed in the picture table on every later screen (the Library's l3 states count them in layer-check's 200)
   if (screen === "vivarium" && UI.viv.prev) for (const id of [UI.viv.prev.base, ...UI.viv.prev.tiles]) if (id) ids.add(id);   // the room the swap's dither starts from stays on the face until the event ends

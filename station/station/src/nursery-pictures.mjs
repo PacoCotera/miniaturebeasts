@@ -3,7 +3,7 @@
 // cabinet strip's wooden board, the capsule room's backdrop, the faces of the parents. The marks (rings, pills, the plank of a row, the keys) are interface drawn by code. Pure: the same request gives the same bytes.
 //   nursery: { size (the wide form's stage), left: [x, y, w, h] (the wall), panel: { ground }, chip: [x, y, w, h] | null (the order chip), caps: [{ x, y, w, h, layers, state, progress, bar: [x0, x1], pod: { id, w, cx, foot } | null, ring, badge: [x, y, w, h, tone] }], rows: [{ x, y, w, h, radius, ring, isNew, tag: [x, y, w, h],
 //             goal ({ id, x, y }: the breeding goal's mark, or null), wood: [x, y, w], pods: [{ id, x, w, foot }], faces: [{ id, x, y, d }] }], keys: { pad: [x, y, w, h] | null } }
-//   podpage: { size, back, shelfTop, goal ({ id, x, y } | null), pod: { id, w, cx, foot }, faces: [{ id, x, y, d }], bars, cards (a pair pod's, as pairing's), ring: [x, y, w, h, radius] | null, ok: [x, y, w, h], letgo: [x, y, w, h, radius, ring] | null }
+//   podpage: { size (the wide form's stage), left: [x, y, w, h] (the wall), panel: { ground }, shelfTop, goal ({ id, x, y } | null), pod: { id, w, cx, foot }, faces: [{ id, x, y, d }], bars, cards (a pair pod's, as pairing's), ring: [x, y, w, h, radius] | null, letgo: [x, y, w, h, radius], letgoRing }
 import { cropOf, signedMark, seenStretch, Pane, pixels as masterPixels, paintPage, rrectSd, sprite, discClip, PAGE_ORANGE, PAGE_INK, PAGE_GOLD, PAGE_CREAM } from "./reading-pictures.mjs";
 import { assetEntry, asset as assetOf } from "../../ui/assets.mjs";
 
@@ -200,12 +200,11 @@ export function pairingPicture(r) {
 }
 
 export function podPagePicture(r) {
-  const [W, H] = r.size, out = new Pane(W, H);
-  backdrop(out, r.shelfTop + 20);
-  paintPage(out, 0, 0, W, 90, (x, y) => [INK, 0.5 * (1 - y / 90)]);
-  { const bw = W, k = bw / 672, top = r.shelfTop - 30, px = pixels("cabinet-strip-672x228");   // the wooden board across, under the pod, fading into the ink below
-    if (px) sprite(out, px, 672, 228, 0, top, bw, { clip: (X, Y) => clamp01(Math.min(Y - top + 1, 1)) }); else paintPage(out, 0, top, W, top + 60, () => [[0.52, 0.32, 0.2], 1]);
-    paintPage(out, 0, r.shelfTop + 36, W, H, (x, y) => [INK, clamp01((y - (r.shelfTop + 36)) / 34) * 0.98]); void k; }
+  const [W, H] = r.size, [, , LW, LH] = r.left, out = new Pane(W, H);
+  backdrop(out, LH, LW, r.panel.ground.map((channel) => channel / 255));   // the wall at the left, the panel's ground at the right
+  { const top = r.shelfTop - 30, px = pixels("cabinet-strip-672x228");   // the wooden board across the wall, under the pod, fading into the ink below
+    if (px) sprite(out, px, 672, 228, 0, top, LW, { clip: (X, Y) => (X < LW ? clamp01(Math.min(Y - top + 1, 1)) : 0) }); else paintPage(out, 0, top, LW, top + 60, () => [[0.52, 0.32, 0.2], 1]);
+    paintPage(out, 0, r.shelfTop + 30, LW, LH, (x, y) => [INK, clamp01((y - (r.shelfTop + 30)) / 60) * 0.98]); }
   { const px = pixels(r.pod.id); if (px) { const w = r.pod.w, h = Math.round((w * 176) / 144);
     paintPage(out, r.pod.cx - w * 0.6, r.pod.foot - 10, r.pod.cx + w * 0.6, r.pod.foot + 16, (x, y) => { const t = Math.hypot((x - r.pod.cx) / (w * 0.6), (y - (r.pod.foot + 3)) / 12); return t < 1 ? [[0.05, 0.03, 0.02], 0.45 * (1 - t) * (1 - t)] : null; });   // its soft shadow on the board
     sprite(out, px, 144, 176, Math.round(r.pod.cx - w / 2), r.pod.foot - h, w); } }
@@ -213,7 +212,6 @@ export function podPagePicture(r) {
   for (const f of r.faces ?? []) face(out, f);
   if (r.ring) ring(out, r.ring, 2.5);
   landPictures(out, r);
-  keys(out, { pad: null, ok: r.ok });
   if (r.letgo) { const [x, y, w, h, rad] = r.letgo; paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => [[1, 1, 1], 0.07 * clamp01(0.5 - rrectSd(px, py, x, y, w, h, rad))]); if (r.letgoRing) ring(out, r.letgo, 2); }
   return out.rgba();
 }

@@ -33,8 +33,8 @@ function world(seed) {
 const build = (st, ui) => podsBuild({ st, sv, settings, ui, now: NOW, metrics, frameSpec }, pods);
 // the parts of the stretches and cards that say where the young land, apart from where the screen stands them
 const landOf = (req) => ({
-  bars: req.bars.map((b) => ({ range: b.range, marks: b.marks, d: b.d, w: b.w, x: b.x })),
-  cards: req.cards.map((c) => ({ id: c.id, word: c.word, crop: c.crop, x: c.x, d: c.d, dim: c.dim, marks: c.marks, mark: c.mark, tagged: !!c.tag })),
+  bars: req.bars.map((b) => ({ range: b.range.map((edge) => Math.round(((edge - b.x) / b.w) * 50)), marks: b.marks.map((mark) => ({ id: mark.id, at: Math.round(((mark.cx - b.x) / b.w) * 50) })) })),
+  cards: req.cards.map((c) => ({ id: c.id, word: c.word, crop: c.crop, dim: c.dim, marks: c.marks, tagged: !!c.tag })),
 });
 
 test("a pair pod's page draws the pairing screen's own stretches and cards for the same two parents", () => {
