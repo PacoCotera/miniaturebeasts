@@ -944,6 +944,12 @@ static void res_load(void) {
     int ps[2] = { f[0] + f[2], f[1] + f[3] }; v_asset_size(r->pic, ps);
     r->box[0] = fx - f[2] / 2; r->box[1] = feet + 1 - f[3]; r->box[2] = f[2]; r->box[3] = f[3]; r->draw[0] = r->box[0] - f[0]; r->draw[1] = r->box[1] - f[1]; r->draw[2] = ps[0]; r->draw[3] = ps[1]; g_nres2++; }
 }
+/* a resident's whole figure as drawn (its picture's rectangle), for a finger: the ring's own box is its feet, a thin strip; 0 when it is not drawn */
+int home_viv_figure(const char *id, int r[4]) {
+  if (strncmp(id, "resident.", 9) != 0) return 0;
+  for (int e = 0; e < g_ne; e++) if (!strcmp(g_e[e].id, id + 9) && !g_e[e].hidden) { memcpy(r, g_e[e].draw, sizeof(int) * 4); return r[2] > 0 && r[3] > 0; }
+  return 0;
+}
 int home_viv_box(const char *id, int r[4]) {   /* a room-view target's box as the last draw put it: a resident (or a reserved silhouette) by its figure, a drop spot by its ellipse, a flip at the field's edge; 0 when there is none */
   int g[4]; v_srect("vivarium", "regions.window.rect", g);
   if (strncmp(id, "resident.", 9) == 0) { for (int e = 0; e < g_ne; e++) if (!strcmp(g_e[e].id, id + 9) && !g_e[e].hidden) { memcpy(r, g_e[e].box, sizeof(int) * 4); return 1; } for (int k = 0; k < g_nres2; k++) if (!strcmp(g_res[k].id, id + 9)) { memcpy(r, g_res[k].box, sizeof(int) * 4); return 1; } return 0; }

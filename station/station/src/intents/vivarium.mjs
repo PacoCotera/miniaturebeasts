@@ -48,12 +48,14 @@ function toFirstPod(h) {
   openNursery(h, { from: "home", pod: h.st.tray[0]?.id, ...(cap != null ? { cap } : {}) });
 }
 
-function plateDo(h, target, act = null) {
+function plateDo(h, target, act = null, first = false) {
   const v = viv(h), st = h.st, b = build(h), card = b.nav.card, m = card != null ? S.mibiById(st, card) : null, Mg = Sg(h).msg;
   if (target === "plate.nursery") { toFirstPod(h); return; }
   if (!m) return;
   const list = platesOf(st, h.sv, m, h.settings, Sg(h), S.docked(st)), p = act ? list.find((x) => x.act === act) : list.find((x) => x.id === target); if (!p) return;
   if (p.held) { heldSay(h, p, m); return; }   // the house rule: ✓ on a held plate plays its message plate
+  // a finger: a line that spends is lit by the first tap (the ring is on it; the card says the price), the second tap does it
+  if (first && (p.act === "tuckAway" || p.act === "bringOut") && !p.free) return;
   switch (p.act) {
     case "look": { h.ui.hab.id = m.id; h.ui.hab.f = S.isCarried(st, h.sv, m) ? "name" : "resident"; v.last = m.id; v.f = null; openPage(h, m, 0, "vivarium"); return; }   // Look: her new page; ← comes back here
     case "takeAlong": { const r = S.carryAdd(st, h.sv, m); if (r.ok) h.save(); return; }
@@ -156,7 +158,7 @@ function heldAdd(h, row) {
   if (row.held === "find") { h.say(M.addNeedsFind); return; }
   if (row.held === "short") { const p = +String(row.price).replace(/[^0-9]/g, "") || 0; say(h, M.addShort, { p, e: st.e }); }
 }
-export function intent(h, target, verb) {
+export function intent(h, target, verb, first = false) {
   const v = viv(h);
   if (v.view === "wall") {
     if (verb === "back") { v.nudge = null; if (v.move?.swap) { const room = v.move.swap.room; v.move = { ...v.move, swap: null }; v.f = "move." + room; return; }   // the swap grid: Back returns to the room list
@@ -170,7 +172,7 @@ export function intent(h, target, verb) {
   if (verb === "back") { h.goto("home"); return; }
   if (verb !== "confirm") return;
   if (target === "room.new") { if (S.roomPrice(h.st, h.settings) !== null) openPanel(h, "vivarium", "addRoom"); return; }   // the panel opens short of Energy too, its Add card dimmed
-  if (/^plate\./.test(target ?? "")) { plateDo(h, target); return; }
+  if (/^plate\./.test(target ?? "")) { plateDo(h, target, null, first); return; }
   const m = S.mibiById(h.st, idOf(target)); if (m) { const held = pickHeld(h.st, h.sv, m, h.settings, Sg(h), S.docked(h.st)); if (held) heldSay(h, held, m); else { h.ui.hab.id = m.id; h.ui.hab.f = "resident"; v.last = m.id; openPage(h, m, 0, "vivarium"); } }   // ✓ on a mibi in the room: look closer, her page (station step 2); ← comes back to the room with the ring on her. Take along, Tuck away, Breed and Return stay on the list's card (the green key)
 }
 // The Add the room card's act (panel.json addRoom): the rule spends ⚡ and adds the room, the room view shows the new room empty with the ring on its chip, and the plate says it is ready.

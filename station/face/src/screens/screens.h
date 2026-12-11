@@ -36,6 +36,8 @@ void screens_redraw(void);
 /* A key pressed (the face's key codes): a direction moves the ring by the screen's graph and sends `focus`, or `intent` with step:<key> for a stepper key; ✓ ← and the room keys send `intent` on the
    focused target (lvgl-switch.md §2.6). Nothing when the screen has no words. */
 void screens_key(int code);
+/* A tap (touch) at (x, y) in face px: on Idle it only wakes; in a hold or under an overlay it does nothing; else the screen finds the target under the finger (the Vivarium's room so far, vivarium_tap). */
+void screens_tap(int x, int y);
 /* Home (screens/home.c): its words, the targets as they drew them, its keys, and whether a step of the residents' walk is due at `now` */
 void home_words(void);
 void home_window(void);   /* Home's Vivarium window: the painting, the residents, the tag and the away frame (home.c) */
@@ -46,10 +48,12 @@ int library_tick(uint32_t now);   /* a breathing swap or a glint step is due: Ho
 void vivarium_words(void);   /* the Vivarium (the collection v2 design): the field (the room view, the house view or the Tucked away page), the chip row and the card (screens/vivarium.c) */
 int vivarium_focus(focus_target_t *out, int cap);
 void vivarium_key(int code);
+void vivarium_tap(int x, int y);   /* a finger on the glass at (x, y) in face px (screens_tap) */
 void wall_words_all(const char *cur);   /* the Wall: the room rail, the toolbar, the wall of portraits and the card (screens/wall.c) */
 int wall_target_box(const char *id, int r[4]);   /* a Wall target's box as the words place it: 0 when there is none */
 void home_viv_room(const char *cur);   /* the room view's field: the window at the room's crop, its mibis at one scale, the drop spots, the reserved silhouettes, the hand and the marks (screens/home.c) */
 int home_viv_box(const char *id, int r[4]);   /* a room-view target's box as the last draw put it (a resident, a reserved silhouette, a drop spot, a flip): 1, or 0 when there is none */
+int home_viv_figure(const char *id, int r[4]);   /* a resident's picture rectangle as drawn (the finger's target; the ring's box is its feet): 1, or 0 when it is not drawn */
 void home_viv_nudge(int dx, int dy);   /* the room view's ring nudged by (dx, dy) (a press with nothing beyond) */
 /* One mibi up close (screens/habitat.c): its words, the targets as they drew them, its keys */
 void habitat_words(void);

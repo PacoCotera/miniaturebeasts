@@ -1,10 +1,11 @@
 // The page's side of the LVGL face: a transport. It loads face.mjs and face.wasm (built by prototypes/face/build.sh and published beside the page), runs LVGL's frames
 // from the page's animation frame, copies the rectangles LVGL redrew onto the screen canvas, and speaks the bridge's wire format with the face: JSON messages in through a shared buffer
 // (send), JSON messages out by polling (poll). The same messages cross a Unix socket on the Pi. The rules, the views and the specs stay in JavaScript; the face holds no game state.
-//   messages in:  hello, palette, spec, asset, props, event, key        messages out: ready, focus, intent, done, log, error
+//   messages in:  hello, palette, spec, asset, props, event, key, tap        messages out: ready, focus, intent, done, log, error
 // The face is driven by words only: there is no node path. Tests that need to place primitives by hand use face/tests/node-scene.mjs.
 export const LV_KEYS = { up: 17, down: 18, right: 19, left: 20, confirm: 10, back: 27, home: 2, research: 114, library: 108, habitat: 98, dock: 100 };
 export const CONTRACT = 1;
+const TYPE_KEY = "t";   // the key that names a message's type on the wire
 import { PROTOTYPES } from "../../ui/site-base.mjs";
 
 export async function bootFace(base = new URL("face/dist/", PROTOTYPES), { test = false } = {}) {
@@ -114,6 +115,8 @@ export function faceTransport(wire, { test = false } = {}) {
   return {
     version, ready, objects: () => wire.objects(), refused: () => wire.refused(), beginScene: () => ++sceneNo,
     size: [W, H], send, props, poll, drain, errors, handleOf, pin, drop,
+    // a finger lifted on the glass at (x, y) in face px: the face finds the target under it and says focus and intent as for a key
+    tap: (x, y) => send({ [TYPE_KEY]: "tap", x: Math.round(x), y: Math.round(y) }),
     frame: (ms) => { frames++; wire.frame(Math.floor(ms)); drain(); },
     key: (name, phase) => { const code = LV_KEYS[name]; if (code == null) return; wire.key(code, phase); },   // phase "down" or "up": a press or a release alone (a held ✓, anim/hold.c); none: both
     hash: () => (wire.hash() >>> 0).toString(16).padStart(8, "0"),

@@ -474,6 +474,8 @@ export function onFaceMessage(h, m) {
   if (m.screen === "habitat" && m.verb?.startsWith("room:") && !h.holding()) endMeet(h);   // the first press ends the meet, a room key too
   if (m.verb === "back" && m.screen !== "namer" && m.screen !== "placer" && m.screen !== "hatchcard" && m.screen !== "panel" && !isBuilt(m.screen) && !UI.idle && !h.holding()) { const up = parentScreen(m.screen); if (up) { if (up.screen === "pods" && up.state) UI.pods.view = up.state === "room" ? "room" : "inventory"; h.goto(up.screen); } return; }
   if (h.holding()) { if (m.verb?.startsWith("room:") && !UI.resting) h.pendingRoom = m.verb.slice(5); return; }
+  // a finger lifted on a target: ✓ on it; `first` when the ring had to move there (the two-tap spend)
+  if (m.verb === "tap" || m.verb === "tap:first") m = { ...m, verb: "confirm", first: m.verb === "tap:first" };
   if (m.verb === "wake") { dispatch(h, m); const w = SPECS.frame.idle.wake, cut = !(h.motion ? h.motion() : true); h.play({ kind: "dither", target: "stage", ms: w.transition.ms, hold: cut ? 0 : w.hold }); return; }
   dispatch(h, m);
 }
