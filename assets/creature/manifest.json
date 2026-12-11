@@ -69,7 +69,15 @@
 {"name":"creature/untuva_walk_2","file":"untuva_walk_2.png","sha256":"4fca6ac0fa22dfe6f9daf32246d29af61b1712c403df5875a9240d8b131e6452","origin":"pixel-desk","path":"tools/credit-runner/runs/untuva-game-frames-1/sel/walk-2.png","made":"pixel","desk":"pixel","sign":"6bb6714573","licence":"ours"},
 {"name":"creature/untuva_walk_3","file":"untuva_walk_3.png","sha256":"eb9b66dcd9c5b032c11159431f2db19ff1125099aa903bb296b42066709989c8","origin":"pixel-desk","path":"tools/credit-runner/runs/untuva-game-frames-1/sel/walk-3.png","made":"pixel","desk":"pixel","sign":"b262b92bac","licence":"ours"},
 {"name":"creature/untuva_walk_4","file":"untuva_walk_4.png","sha256":"3f64a863ebb1f1088b5a0973eeea994ac7dfd7d41c64ff3d608f0d17e71796c7","origin":"pixel-desk","path":"tools/credit-runner/runs/untuva-game-frames-1/sel/walk-4.png","made":"pixel","desk":"pixel","sign":"54a360c929","licence":"ours"},
-{"name":"creature/untuva_walk_5","file":"untuva_walk_5.png","sha256":"f8259bf3c6933f400573a405a51e2fc38f688c3adfa5baee23751c21b45a643b","origin":"pixel-desk","path":"tools/credit-runner/runs/untuva-game-frames-1/sel/walk-5.png","made":"pixel","desk":"pixel","sign":"1be55f3ff6","licence":"ours"}
+{"name":"creature/untuva_walk_5","file":"untuva_walk_5.png","sha256":"f8259bf3c6933f400573a405a51e2fc38f688c3adfa5baee23751c21b45a643b","origin":"pixel-desk","path":"tools/credit-runner/runs/untuva-game-frames-1/sel/walk-5.png","made":"pixel","desk":"pixel","sign":"1be55f3ff6","licence":"ours"},
+{"name":"creature/untuva_eat_0","file":"untuva_eat_0.png","sha256":"d4f2e1c91470c2c7a2119dd15e2503d1b9249b333cdb586c562d916f27686959","origin":"pixel-desk","path":"tools/credit-runner/runs/untuva-eat-sleep-frames-1/frames/eat-0.png","made":"pixel","desk":"pixel","sign":"7aa9df958d","licence":"ours"},
+{"name":"creature/untuva_eat_1","file":"untuva_eat_1.png","sha256":"24ec09e5bd147e74a5829db83c8514aeca477db49420e96151e2f617ee98a1ff","origin":"pixel-desk","path":"tools/credit-runner/runs/untuva-eat-sleep-frames-1/frames/eat-1.png","made":"pixel","desk":"pixel","sign":"7b0dae1b27","licence":"ours"},
+{"name":"creature/untuva_eat_2","file":"untuva_eat_2.png","sha256":"dff74d55552d6a31aa4f0db0b31857be0bf3ac2575ac2e35d4466de470d3ee6d","origin":"pixel-desk","path":"tools/credit-runner/runs/untuva-eat-sleep-frames-1/frames/eat-2.png","made":"pixel","desk":"pixel","sign":"06eb2a04ef","licence":"ours"},
+{"name":"creature/untuva_eat_3","file":"untuva_eat_3.png","sha256":"804d45d931d8362e8d790ad273ed49dfc2de97db12c029526f1a5dea3e06eb08","origin":"pixel-desk","path":"tools/credit-runner/runs/untuva-eat-sleep-frames-1/frames/eat-3.png","made":"pixel","desk":"pixel","sign":"1671920d63","licence":"ours"},
+{"name":"creature/untuva_curl_0","file":"untuva_curl_0.png","sha256":"2a8a5c4a66939e647f6ba0228d410805caa16f371dcd7464f40304922c83c0c1","origin":"pixel-desk","path":"tools/credit-runner/runs/untuva-sleep-frames-2/frames/sleep-0.png","made":"pixel","desk":"pixel","sign":"5835a68060","licence":"ours"},
+{"name":"creature/untuva_curl_1","file":"untuva_curl_1.png","sha256":"fb003fbb074f43a25b2cea16dbb215afc4a82bde3337a3a6b96803b5cc19e126","origin":"pixel-desk","path":"tools/credit-runner/runs/untuva-sleep-frames-2/frames/sleep-1.png","made":"pixel","desk":"pixel","sign":"29ec7713ac","licence":"ours"},
+{"name":"creature/untuva_curl_2","file":"untuva_curl_2.png","sha256":"fb003fbb074f43a25b2cea16dbb215afc4a82bde3337a3a6b96803b5cc19e126","origin":"pixel-desk","path":"tools/credit-runner/runs/untuva-sleep-frames-2/frames/sleep-2.png","made":"pixel","desk":"pixel","sign":"29ec7713ac","licence":"ours"},
+{"name":"creature/untuva_curl_3","file":"untuva_curl_3.png","sha256":"2a8a5c4a66939e647f6ba0228d410805caa16f371dcd7464f40304922c83c0c1","origin":"pixel-desk","path":"tools/credit-runner/runs/untuva-sleep-frames-2/frames/sleep-3.png","made":"pixel","desk":"pixel","sign":"5835a68060","licence":"ours"}
 ],
 "entries": [
 {"entry":0,"name":"creature/rows","kind":"table","from":"creature/tables"},
@@ -147,5 +155,13 @@
 {"entry":72,"name":"creature/loika_shake_0","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/loika_shake_0","colours":"exact"},
 {"entry":73,"name":"creature/loika_shake_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/loika_shake_1","colours":"exact"},
 {"entry":74,"name":"creature/loika_shake_2","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/loika_shake_2","colours":"exact"},
-{"entry":75,"name":"creature/loika_shake_3","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/loika_shake_3","colours":"exact"}
+{"entry":75,"name":"creature/loika_shake_3","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/loika_shake_3","colours":"exact"},
+{"entry":76,"name":"creature/untuva_eat_0","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/untuva_eat_0","colours":"exact"},
+{"entry":77,"name":"creature/untuva_eat_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/untuva_eat_1","colours":"exact"},
+{"entry":78,"name":"creature/untuva_eat_2","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/untuva_eat_2","colours":"exact"},
+{"entry":79,"name":"creature/untuva_eat_3","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/untuva_eat_3","colours":"exact"},
+{"entry":80,"name":"creature/untuva_curl_0","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/untuva_curl_0","colours":"exact"},
+{"entry":81,"name":"creature/untuva_curl_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/untuva_curl_1","colours":"exact"},
+{"entry":82,"name":"creature/untuva_curl_2","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/untuva_curl_2","colours":"exact"},
+{"entry":83,"name":"creature/untuva_curl_3","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/untuva_curl_3","colours":"exact"}
 ] }

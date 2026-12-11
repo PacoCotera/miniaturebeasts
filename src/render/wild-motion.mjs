@@ -8,7 +8,7 @@ import {
 import { WILD_ALERT_MS, WILD_SHAKE_MS } from '../data/effects.mjs';
 import { game_here } from '../state/game.mjs';
 import { HAB_CALM, HAB_SHAKE } from '../data/habit.mjs';
-import { SP_LOIKA, SP_TUIKIS } from '../data/species.mjs';
+import { SP_LOIKA, SP_UNTUVA, SP_TUIKIS } from '../data/species.mjs';
 
 export const MOTION_STILL = 0;
 export const MOTION_BOB = 1;
@@ -66,8 +66,9 @@ export function wild_acts(pose, game, i, since, now) {
   pose.eat = -1;
   pose.alert = -1;
   pose.shake = -1;
-  if (pose.game !== 1 || pl.cr_sp[i] !== SP_LOIKA) return;
+  if (pose.game !== 1 || (pl.cr_sp[i] !== SP_LOIKA && pl.cr_sp[i] !== SP_UNTUVA)) return;
   if (eating_of(pl, game, i)) pose.eat = pose.frame;
+  else if (pl.cr_sp[i] === SP_UNTUVA) return;   // the Untuva has eat and sleep frames; her other poses keep her idle
   else if (pl.cr_st[i] === ST_ALERT && since >= 0) pose.alert = alert_of(pose, since, now);
   else if (pose.motion !== 0 && wild_motion(pl, i) === MOTION_SHAKE) {
     pose.shake = Math.floor(now / WILD_SHAKE_MS) % CREATURE_SHAKE_FRAMES;

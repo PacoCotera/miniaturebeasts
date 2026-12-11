@@ -8,7 +8,7 @@ import { night_met_add, night_sleep_set } from '../state/night.mjs';
 import { SLOT_BED, SLOT_N, NO_SITE, TILE_KEY, RT_DUSK } from '../data/creatures.mjs';
 import { EASE_UP } from '../data/ease.mjs';
 import { DAY_PLAYED } from '../data/habit.mjs';
-import { SP_LOIKA, SP_TUIKIS } from '../data/species.mjs';
+import { SP_LOIKA, SP_UNTUVA, SP_TUIKIS } from '../data/species.mjs';
 import { game_cr_add, game_cr_haunts } from '../state/creature.mjs';
 import { game_cr_go } from '../state/creature-turn.mjs';
 import { game_cr_ease_set } from '../state/creature-routine.mjs';
@@ -38,7 +38,14 @@ test('a Loika asleep at her bed is curled, with her ears up (ease 1) she is not'
   assert.equal(wild_curled(s.g, s.i), 0);
 });
 
-test('a Loika whose sleep is not recorded is not curled, and no other kind ever is', () => {
+test('an Untuva asleep at her bed is curled, as a Loika is', () => {
+  const s = sleeper(SP_UNTUVA);
+  assert.equal(wild_curled(s.g, s.i), 1);
+  game_cr_ease_set(s.g, s.i, EASE_UP, 0);
+  assert.equal(wild_curled(s.g, s.i), 0);
+});
+
+test('a Loika whose sleep is not recorded is not curled, and a Tuikis never is', () => {
   const awake = sleeper(SP_LOIKA);
   awake.g.night.sleep[ID] = 0;
   assert.equal(wild_curled(awake.g, awake.i), 0);
