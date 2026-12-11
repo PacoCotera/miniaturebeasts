@@ -83,7 +83,7 @@ function wallStep(h, dir) {
   }
   const r = walk(ctx, b.props.focus.cur, dir);
   if (r.to == null) { v.nudge = dir; v.f = b.props.focus.cur; return; }   // nothing beyond: a nudge, no sound
-  if (r.refilter != null) { v.filter = r.refilter === "all" ? "all" : r.refilter; v.row0 = 0; }
+  if (r.refilter != null) { v.filter = r.refilter === "all" ? "all" : r.refilter; v.row0 = 0; v.last = null; }
   landOn(v, r.to);
 }
 function wallConfirm(h, target) {
@@ -168,7 +168,7 @@ export function intent(h, target, verb, first = false) {
   if (v.view === "room" && verb === "back") { if (v.fromWall) { v.view = "wall"; v.fromWall = false; v.f = null; } return; }   // the room is the top (station step 4): ← goes back only to the list it was opened from
   if (verb === "back") { h.goto("home"); return; }
   if (verb !== "confirm") return;
-  if (target === "room.land") { Object.assign(v, { view: "wall", filter: "tucked", row0: 0, pick: null, pair: null, move: null, nudge: null, fromWall: false, f: "rail.tucked" }); return; }   // the Your land tab: the list of the mibis on your land
+  if (target === "room.land") { Object.assign(v, { view: "wall", filter: "tucked", row0: 0, last: null, pick: null, pair: null, move: null, nudge: null, fromWall: false, f: "rail.tucked" }); return; }   // the Your land tab: the list of the mibis on your land
   if (target === "room.new") { if (S.roomPrice(h.st, h.settings) !== null) openPanel(h, "vivarium", "addRoom"); return; }   // the panel opens short of Energy too, its Add card dimmed
   if (/^plate\./.test(target ?? "")) { plateDo(h, target, null, first); return; }
   const m = S.mibiById(h.st, idOf(target)); if (m) { const held = pickHeld(h.st, h.sv, m, h.settings, Sg(h), S.docked(h.st)); if (held) heldSay(h, held, m); else { h.ui.hab.id = m.id; h.ui.hab.f = "resident"; v.last = m.id; openPage(h, m, 0, "vivarium"); } }   // ✓ on a mibi in the room: look closer, her page (station step 2); ← comes back to the room with the ring on her. Take along, Tuck away, Breed and Return stay on the list's card (the green key)
