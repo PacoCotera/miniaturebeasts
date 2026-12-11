@@ -236,7 +236,10 @@ export const CREATURE_BEAT_LOOK_PLAIN = 0;
 export const CREATURE_BEAT_LOOK_SADDLED = 7;
 export const CREATURE_BEAT_GROOM_PLAIN = 14;
 export const CREATURE_BEAT_GROOM_SADDLED = 16;
-export const CREATURE_ENTRIES = 47;
+// The Loika's four eat frames, after those (the art director's signed game frames, one a beat while she stands eating).
+export const CREATURE_ENTRY_EAT = 47;
+export const CREATURE_EAT_FRAMES = 4;
+export const CREATURE_ENTRIES = 51;
 
 // What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
 export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops
