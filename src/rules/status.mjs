@@ -141,7 +141,7 @@ export function status_new() {
   return {
     // the game's name numbers by Loika id: status_fill points it at game.night.name_no (read only), no copy
     names: new Uint8Array(ID_MAX),
-    cas: cassette_new(),                              // the game's cassettes (state/cassette.mjs), read only: the card says the looks' words from it
+    cassettes: cassette_new(),                              // the game's cassettes (state/cassette.mjs), read only: the card says the looks' words from it
     dark: 0,                                   // 1 while the Probe is dark: the bottom line's middle starts "Probe dark" (ui/lines.mjs)
     check: 0, check_a: 0, goal: 0, goal_id: 0, goal_seen: 1,   // goal_seen: 0 for the target a Loika last seen on an earlier day
     goal_way: 0,                               // the way to where she was last seen (GOAL_LAST), a WAY_* code or LAST_NO_WAY
@@ -256,7 +256,7 @@ export function status_fill(out, game, lv, world = null) {
   out.walked = game_here(game).walked;
   out.carry = game.carry;
   out.names = game.night.name_no;
-  out.cas = game.cassette;
+  out.cassettes = game.cassette;
   // the take-her-up confirm has the message box's place (the reference's chooser covers it) and asks in it
   const asking = game.night.confirm >= 0;
   const card = game.cassette.card >= 0;   // a cassette's card has the box too, with what it carries

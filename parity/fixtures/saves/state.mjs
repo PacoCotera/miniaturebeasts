@@ -224,7 +224,7 @@ const ADDED = {
   41: ['pl_cr_bt'],
   42: ['mark_count', 'mark_cell', 'mark_x', 'mark_y', 'mark_shape'],
   43: ['last_start'],
-  44: ['cas_state', 'cas_cell', 'cas_x', 'cas_y'],
+  44: ['cassette_state', 'cassette_cell', 'cassette_x', 'cassette_y'],
 };
 
 export function state_apply(rec, format, written) {

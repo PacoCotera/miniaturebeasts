@@ -1,5 +1,5 @@
 // The words a cassette says: the card before it is taken (title, whose bed, one line a look, what ✓ does), the satchel's no-place answer and
-// the take. The looks' words are the platform's (platform/cassettes.mjs) and wait in the record, st.cas. Joined to their codes by
+// the take. The looks' words are the platform's (platform/cassettes.mjs) and wait in the record, st.cassettes. Joined to their codes by
 // ui/line-table.mjs. Pure: strings in, strings out.
 import {
   WORD_CASSETTE_TITLE, WORD_CASSETTE_BY, WORD_CASSETTE_BY_CASE, WORD_CASSETTE_TAKE, WORD_CASSETTE_FULL, WORD_TOOK_CASSETTE,
@@ -11,8 +11,8 @@ import { MID } from './text.mjs';
 // The card's lines, in the order it says them: "A cassette", "by <Name>'s bed · one copy of each", one line a look, then what ✓ does.
 export function cassette_card_lines(st) {
   const k = st.msg_a;
-  const lines = [WORD_CASSETTE_TITLE, WORD_CASSETTE_BY[0] + loika_name(st.names, st.cas.owner[k]) + WORD_CASSETTE_BY[1]];
-  for (let i = 0; i < st.cas.look_n[k]; i++) lines.push(st.cas.look_words[k * CASSETTE_LOOKS_MAX + i]);
+  const lines = [WORD_CASSETTE_TITLE, WORD_CASSETTE_BY[0] + loika_name(st.names, st.cassettes.owner[k]) + WORD_CASSETTE_BY[1]];
+  for (let i = 0; i < st.cassettes.look_n[k]; i++) lines.push(st.cassettes.look_words[k * CASSETTE_LOOKS_MAX + i]);
   lines.push(WORD_CASSETTE_TAKE);
   return lines;
 }
@@ -35,8 +35,8 @@ export function cassette_case_name() {
   return WORD_CASSETTE_TITLE;
 }
 
-export function cassette_case_how(cas, names, k) {
+export function cassette_case_how(cassettes, names, k) {
   const looks = [];
-  for (let i = 0; i < cas.look_n[k]; i++) looks.push(cas.look_words[k * CASSETTE_LOOKS_MAX + i]);
-  return WORD_CASSETTE_BY[0] + loika_name(names, cas.owner[k]) + WORD_CASSETTE_BY_CASE + looks.join(MID);
+  for (let i = 0; i < cassettes.look_n[k]; i++) looks.push(cassettes.look_words[k * CASSETTE_LOOKS_MAX + i]);
+  return WORD_CASSETTE_BY[0] + loika_name(names, cassettes.owner[k]) + WORD_CASSETTE_BY_CASE + looks.join(MID);
 }

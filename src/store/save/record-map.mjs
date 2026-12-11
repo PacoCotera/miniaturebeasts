@@ -29,9 +29,9 @@ export function map_rec_new() {
     mark_shape: new Uint8Array(MARKS_MAX),
     // format 44: where each cassette of the realm's set is, by its number in the set (state/cassette.mjs): 0 waits, 1 on the ground, 2 in
     // the satchel; one on the ground has its place's realm cell and its tile
-    cas_state: new Uint8Array(CASSETTE_MAX),
-    cas_cell: new Int16Array(CASSETTE_MAX).fill(-1),
-    cas_x: new Uint8Array(CASSETTE_MAX),
-    cas_y: new Uint8Array(CASSETTE_MAX),
+    cassette_state: new Uint8Array(CASSETTE_MAX),
+    cassette_cell: new Int16Array(CASSETTE_MAX).fill(-1),
+    cassette_x: new Uint8Array(CASSETTE_MAX),
+    cassette_y: new Uint8Array(CASSETTE_MAX),
   };
 }

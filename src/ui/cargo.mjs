@@ -20,7 +20,7 @@ import {
 } from '../data/hold-words.mjs';
 import { hold_stack_count, hold_stack_item, hold_stack_size } from '../state/hold.mjs';
 import { cassette_nth, cassette_carried } from '../state/cassette.mjs';
-import { CAS_PIC_W, CAS_PIC_H, CAS_NONE } from '../data/cassette.mjs';
+import { CASSETTE_PIC_W, CASSETTE_PIC_H, CASSETTE_NONE } from '../data/cassette.mjs';
 import { cassette_case_name, cassette_case_how } from './cassette-lines.mjs';
 import { cargo_draw } from '../render/cargo.mjs';
 import { screen_root, screen_hide_message } from './screen.mjs';
@@ -259,10 +259,10 @@ function thing_pod(game, idx) {
 
 // A place of the satchel: its stack, else a free place.
 function thing_sample(game, idx) {
-  const cas = cassette_nth(game.cassette, idx - hold_stack_count(game.hold));   // the places after the samples' stacks hold the cassettes
-  if (idx >= hold_stack_count(game.hold) && cas !== CAS_NONE) {
+  const cassettes = cassette_nth(game.cassette, idx - hold_stack_count(game.hold));   // the places after the samples' stacks hold the cassettes
+  if (idx >= hold_stack_count(game.hold) && cassettes !== CASSETTE_NONE) {
     thing.name = cassette_case_name();
-    thing.how = cassette_case_how(game.cassette, game.night.name_no, cas);
+    thing.how = cassette_case_how(game.cassette, game.night.name_no, cassettes);
     return;
   }
   if (idx >= hold_stack_count(game.hold)) { thing.name = WORD_CASE_PLACE_FREE; thing.how = WORD_CASE_PLACE_FREE_HOW; return; }
@@ -306,8 +306,8 @@ function cell_words(game, i) {
     put_centre(obj.supply_count[idx], '' + game.hold.mat[idx], x + 28, y + 40, 2);
   } else if (cv.kind[i] === CELL_SAMPLE) {
     const filled = idx < hold_stack_count(game.hold);
-    const cas = cassette_nth(game.cassette, idx - hold_stack_count(game.hold));   // a cassette lies in the place after the stacks
-    lv.obj_set_pos(obj.sample_icon[idx], ...(!filled && cas !== CAS_NONE ? [x + ((cv.w[i] - CAS_PIC_W) >> 1), y + ((cv.h[i] - CAS_PIC_H) >> 1)] : [0, SCREEN_H]));
+    const cassettes = cassette_nth(game.cassette, idx - hold_stack_count(game.hold));   // a cassette lies in the place after the stacks
+    lv.obj_set_pos(obj.sample_icon[idx], ...(!filled && cassettes !== CASSETTE_NONE ? [x + ((cv.w[i] - CASSETTE_PIC_W) >> 1), y + ((cv.h[i] - CASSETTE_PIC_H) >> 1)] : [0, SCREEN_H]));
     const item = filled ? hold_stack_item(game.hold, idx) : 0;
     put_centre(obj.sample_word[idx], filled ? WORD_CASE_SLOT[item] : '', x + (cv.w[i] >> 1), y + 8, 2);
     put_right(obj.sample_count[idx], filled ? '' + hold_stack_size(game.hold, item) : '', x + cv.w[i] - 8, y + cv.h[i] - 20);

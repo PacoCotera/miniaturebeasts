@@ -29,9 +29,10 @@ import { FEAT_SLAB, SLAB_SORT, FRUIT_PLACE_MAX } from '../data/hold.mjs';
 import { slab_draw, pod_draw } from './slabs.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
 import { wl_sees, wl_sprite_table, rain_draw, puffs_draw, strike_over } from './weather.mjs';
-import { piece_shown, piece_takeable, piece_draw, mark_draw, paw_draw, tuft_draw, cassette_draw } from './pieces.mjs';
-import { CASSETTE_MAX, CAS_GROUND } from '../data/cassette.mjs';
+import { piece_shown, piece_takeable, piece_draw, mark_draw, paw_draw, tuft_draw } from './pieces.mjs';
 import { take_draw } from './takemarks.mjs';
+import { cassette_extra, cassette_draw } from './cassette-piece.mjs';
+import { CASSETTE_MAX } from '../data/cassette.mjs';
 import { ring_draw } from './ring.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
@@ -284,7 +285,7 @@ function piece_in_sight(sc, feature_i, marks) {
 }
 
 // The stones and cups with nothing to take stand among the props (the ones with something to take are drawn
-// over the crowns), then the tufts, then the cassettes lying in the place.
+// over the crowns), then the tufts.
 function extra_pieces(sc) {
   if (sc.pieces_art === null || sc.pieces_art === undefined) return;
   for (let feature_i = 0; feature_i < sc.lv.feat_n; feature_i++) {
@@ -296,11 +297,7 @@ function extra_pieces(sc) {
     if (find_seen(sc, pieces.tuft_x[i] + APRON, pieces.tuft_y[i] + APRON))
       extra_add(pieces.tuft_y[i] * TILE + PIECE_TUFT_SORT, TUFT_SLOT - i);
   }
-  const cas = sc.game.cassette;
-  for (let k = 0; k < cas.n; k++) {
-    if (cas.state[k] === CAS_GROUND && cas.cell[k] === sc.game.cell && find_seen(sc, cas.x[k] + APRON, cas.y[k] + APRON))
-      extra_add(cas.y[k] * TILE + PIECE_TUFT_SORT, CASSETTE_SLOT - k);
-  }
+  cassette_extra(sc, CASSETTE_SLOT, extra_add, find_seen);
 }
 
 // The strike marks and her prints, ground decals: after the ground and its light, before every sprite.

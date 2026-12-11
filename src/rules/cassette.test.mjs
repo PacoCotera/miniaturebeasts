@@ -18,7 +18,7 @@ import { codec_write, codec_read } from '../store/save/codec.mjs';
 import { HAB_SLEEP, HAB_CALM, HAB_SHAKE, REC_NOTED } from '../data/habit.mjs';
 import { HINT_BED } from '../data/diet.mjs';
 import { PART_NIGHT } from '../data/day.mjs';
-import { CAS_WAITS, CAS_GROUND, CAS_CARRIED, CAS_NONE } from '../data/cassette.mjs';
+import { CASSETTE_WAITS, CASSETTE_GROUND, CASSETTE_CARRIED, CASSETTE_NONE } from '../data/cassette.mjs';
 import { CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE, MSG_CASSETTE_FULL, MSG_TOOK_CASSETTE } from '../data/codes.mjs';
 import { SATCHEL } from '../data/hold.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
@@ -44,10 +44,10 @@ test('a cassette waits until all three habits are noted, then lies at her bed', 
   const { game, lv } = field();
   note(game, [HAB_SLEEP, HAB_CALM]);
   cassettes_after_act(game, lv);
-  assert.equal(game.cassette.state[0], CAS_WAITS);
+  assert.equal(game.cassette.state[0], CASSETTE_WAITS);
   note(game, [HAB_SHAKE]);
   cassettes_after_act(game, lv);
-  assert.equal(game.cassette.state[0], CAS_GROUND);
+  assert.equal(game.cassette.state[0], CASSETTE_GROUND);
   assert.equal(cassette_at(game.cassette, CELL, 4, 3), 0);
 });
 
@@ -56,7 +56,7 @@ test('it lies only in the place her bed is in, and the next act does not move it
   note(game, [HAB_SLEEP, HAB_CALM, HAB_SHAKE]);
   game.cell = CELL + 1;
   cassettes_after_act(game, lv);
-  assert.equal(game.cassette.state[0], CAS_WAITS);
+  assert.equal(game.cassette.state[0], CASSETTE_WAITS);
   game.cell = CELL;
   cassettes_after_act(game, lv);
   her_keep_put(game.her, OWNER, PART_NIGHT, 5 * 256 + 5, HINT_BED);
@@ -77,15 +77,15 @@ test('the front of the tile it lies on is the cassette; ✓ looks, then takes', 
   assert.equal(cassettes_check(game, 0), CHECK_LOOK_CASSETTE);
   assert.equal(cassettes_confirm(game, 0), 0);          // the card opens: nothing is spent
   assert.equal(game.cassette.card, 0);
-  assert.equal(game.cassette.state[0], CAS_GROUND);
+  assert.equal(game.cassette.state[0], CASSETTE_GROUND);
   assert.equal(cassettes_check(game, 0), CHECK_TAKE_CASSETTE);
   assert.equal(cassettes_confirm(game, 0), 1);          // the take spends one action
-  assert.equal(game.cassette.state[0], CAS_CARRIED);
+  assert.equal(game.cassette.state[0], CASSETTE_CARRIED);
   assert.equal(game.msg_kind, MSG_TOOK_CASSETTE);
-  assert.equal(game.cassette.card, CAS_NONE);
-  assert.equal(cassette_at(game.cassette, CELL, 4, 3), CAS_NONE);
+  assert.equal(game.cassette.card, CASSETTE_NONE);
+  assert.equal(cassette_at(game.cassette, CELL, 4, 3), CASSETTE_NONE);
   cassettes_after_act(game, lv);   // taken once: it does not come back
-  assert.equal(game.cassette.state[0], CAS_CARRIED);
+  assert.equal(game.cassette.state[0], CASSETTE_CARRIED);
   assert.equal(cassette_carried(game.cassette), 1);
 });
 
@@ -93,7 +93,7 @@ test('the card shuts with its close', () => {
   const { game } = field();
   game.cassette.card = 0;
   cassettes_card_close(game);
-  assert.equal(game.cassette.card, CAS_NONE);
+  assert.equal(game.cassette.card, CASSETTE_NONE);
 });
 
 test('a cassette takes one place of the satchel beside the samples: three kinds and four other cassettes leave the eighth free', () => {
@@ -101,8 +101,8 @@ test('a cassette takes one place of the satchel beside the samples: three kinds 
   note(game, [HAB_SLEEP, HAB_CALM, HAB_SHAKE]);
   cassettes_after_act(game, lv);
   for (let item = 1; item <= 3; item++) hold_sample_put(game.hold, item, 1, item);
-  game.cassette.n = 5;
-  for (let k = 1; k <= 4; k++) game.cassette.state[k] = CAS_CARRIED;
+  game.cassette.count = 5;
+  for (let k = 1; k <= 4; k++) game.cassette.state[k] = CASSETTE_CARRIED;
   game.cassette.card = 0;
   assert.equal(cassette_carried(game.cassette), 4);
   assert.equal(cassettes_confirm(game, 0), 1);
@@ -118,12 +118,12 @@ test('a cassette in the satchel stays in the record when the hold is cleared at 
   game.cassette.card = 0;
   cassettes_confirm(game, 0);
   hold_clear(game.hold);
-  assert.equal(game.cassette.state[0], CAS_CARRIED);
+  assert.equal(game.cassette.state[0], CASSETTE_CARRIED);
   const rec = save_new();
   write_map(rec, game);
   const back = game_new();
   cassette_set(back.cassette, [{ owner: OWNER, looks: ['shade: light'] }]);
   load_map(codec_read(codec_write(rec)).record, back);
-  assert.equal(back.cassette.state[0], CAS_CARRIED);
+  assert.equal(back.cassette.state[0], CASSETTE_CARRIED);
   assert.equal(cassette_carried(back.cassette), 1);
 });

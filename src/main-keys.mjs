@@ -198,6 +198,12 @@ function log_press(game, action) {
   else if (out === LOG_HER) faces_her_open(log_her());
 }
 
+// Back in the field: a cassette's card that is open shuts, else the menu.
+function back_press(game, sealed) {
+  if (game.cassette.card >= 0) cassettes_card_close(game);
+  else menu_up(game, sealed ? 1 : 0);
+}
+
 // No screen open: the Case key opens the Case, back the menu; any other key is the expedition's, which a sealed one does not take but
 // for ✓, "Next expedition". While the take-her-up confirm waits only ✓ and back act (the reference's chooser): back leaves her
 // asleep, the Case key does nothing.
@@ -206,9 +212,8 @@ function field_press(game, held, action) {
   if (game.night.confirm >= 0 && action !== ACT_CONFIRM) {
     if (action === ACT_BACK) night_her_cancel(game);
   }
-  else if (game.cassette.card >= 0 && action === ACT_BACK) cassettes_card_close(game);   // back shuts a cassette's card, not the menu
   else if (action === ACT_CASE) cargo_open();
-  else if (action === ACT_BACK) menu_up(game, sealed ? 1 : 0);
+  else if (action === ACT_BACK) back_press(game, sealed);
   else if (!sealed) watch_or_press(game, held, action);
   else if (action === ACT_CONFIRM) expedition_next(game, held);
   if (game.haunt.who >= 0) haunt_card_open(game);   // her prints were read: the card says them

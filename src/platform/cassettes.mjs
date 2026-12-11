@@ -29,7 +29,7 @@ export async function cassettes_make(seed, ids, read = (url) => fetch(url).then(
     const frame = await read(FRAME_FILE);
     if (frame.species.id !== KIND) return [];
     genome.setFrames([frame]);
-    const sorted = [...ids].sort((a, b) => a - b);
+    const sorted = [...ids].sort((first, second) => first - second);
     return realm.realmCassettes(frame, seed, sorted, genome.markedLoika(seed, sorted)).map((made) => ({
       owner: made.owner,
       looks: Object.entries(made.cassette.looks).map(([locus, copy]) => look_word(frame, describe, locus, copy)),
