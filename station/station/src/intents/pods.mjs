@@ -7,7 +7,7 @@ import { pagePod, sealedShut } from "../page.mjs";
 import * as N from "../nursery.mjs";
 import { shelfRowsBy } from "../goal-rows.mjs";
 import { openNursery, nurseryIntent, podIntent } from "./nursery.mjs";
-import { pairIntent } from "./pairing.mjs";
+import { pairIntent, pairVerb } from "./pairing.mjs";
 import { openHolds, closeHolds, backToHolds, holdsIntent } from "./holds.mjs";
 
 const NUDGE_MS = 120;
@@ -27,7 +27,7 @@ export function researchKey(h) {
 // ---- ✓ and ← ----
 export function intent(h, target, verb) {
   const p = pods(h);
-  if (p.view === "pair" && p.page == null) return pairIntent(h, target, verb);
+  if (p.view === "pair" && p.page == null) return pairIntent(h, target, pairVerb(target, verb));
   if (p.view === "holds" && p.page == null) return holdsIntent(h, target, verb);
   if (p.view === "nursery" && p.page == null) return nurseryIntent(h, target, verb);
   if (p.view === "pod" && p.page == null) return podIntent(h, target, verb);
@@ -53,6 +53,8 @@ function leavePage(h) {   // ← from her page: the Vivarium where she was picke
 }
 function readIntent(h, target, verb) {
   const p = pods(h), st = h.st, q = pagePod(st, p.page);
+  // a finger on a chapter mark: the lane goes there first (the face's touch areas, views/page-props.mjs)
+  if (verb === "confirm" && target?.startsWith("rail.") && (p.at ?? "rail") === "rail") p.lane = +target.slice(5);
   if (!q) { if (verb === "back") leavePage(h); return; }
   const chs = frameOf(S.speciesOf(q)).chapters, k = clamp(p.lane ?? 0, 0, chs.length - 1), ch = chs[k], sealed = sealedShut(ch, h.settings) && !q.read.includes(ch.id), isRead = q.read.includes(ch.id);
   const at = p.at ?? "rail";

@@ -199,6 +199,8 @@ export function pageView(view, m, spec, req) {
   const leavesTo = m.ui.pageBack ? m.frameSpec.strings.answer.rooms.habitat : spec.strings.nursery.crumb;
   view.line = { ok: ch ? fill(isDoings(ch) ? Sg.open : Sg.pageLook, { chapter: ch.name }) : null, back: leavesTo, subject: ch ? fill(Sg[S.pageRead(mibi).includes(ch.id) ? "pageKnown" : isDoings(ch) ? "pageWatch" : "pageSurprise"], { chapter: ch.name }) : "", need: "" };   // not drawn on her page (no foot line); the intents and tests still read it
   view.targets = cells.map((c, i) => ({ id: "rail." + i, group: "rail", index: i }));   // the cells; the frame on the chapter in hand is the ring
+  // a finger on a chapter mark: the lane goes there, then ✓
+  view.areas = cells.map((c, i) => ({ id: "rail." + i, rect: [c.x, R.rail.rect[1], C.w, R.rail.rect[3]] }));
   view.cur = hand < cells.length ? "rail." + hand : null; view.resolve = {};
   return view;
 }

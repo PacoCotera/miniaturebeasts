@@ -162,19 +162,10 @@ int vivarium_focus(focus_target_t *out, int cap) {
    (the host's two-tap spend reads the difference). The Wall is not touched yet; nothing under the finger says nothing. */
 void vivarium_tap(int x, int y) {
   if (wall_view()) return;
-  focus_target_t t[FOCUS_TARGETS]; int n = vivarium_focus(t, FOCUS_TARGETS), hit = -1; long best = 0;
-  for (int i = 0; i < n; i++) {
-    if (!t[i].enabled) continue;
-    int in = t[i].w > 0 && t[i].h > 0 && x >= t[i].x && y >= t[i].y && x < t[i].x + t[i].w && y < t[i].y + t[i].h, f[4];
-    long a = (long)t[i].w * t[i].h;
-    if (!in && home_viv_figure(t[i].id, f) && x >= f[0] && y >= f[1] && x < f[0] + f[2] && y < f[1] + f[3]) { in = 1; a = (long)f[2] * f[3]; }   /* a mibi: its feet, or the figure above them */
-    if (in && (hit < 0 || a < best)) { hit = i; best = a; }   /* the smallest under the finger */
-  }
-  if (hit < 0) return;
-  char cur[48]; snprintf(cur, sizeof cur, "%s", v_focus_cur()); int first = strcmp(cur, t[hit].id) != 0;
+  char id[48];   /* a mibi: its feet, or the figure above them */
+  if (!screens_hit(vivarium_focus, x, y, 0, NULL, home_viv_figure, id, sizeof id)) return;
   if (g_nudge) { g_nudge = 0; screens_redraw(); }
-  if (first) { v_focus_set(t[hit].id); screens_redraw(); screens_say("focus", t[hit].id, NULL); }
-  screens_say("intent", t[hit].id, first ? "tap:first" : "tap");
+  screens_tap_on("focus.cur", id);
 }
 
 /* a key: ✓, ← and the room keys say an intent on the focused target; the pad moves the ring by vivarium.json focus.graph (the host's selectors in focus.resolve); a press with nothing beyond, and ✓ on a room's chip, nudge the ring */

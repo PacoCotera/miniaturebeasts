@@ -233,6 +233,41 @@ void screens_key_graph(int code, const char *spec, const char *graph_path, scree
   if (strcmp(to, cur) == 0) return;
   v_focus_set(to); screens_redraw(); screens_say("focus", to, NULL);   /* the ring moves on the frame of the key: the words are drawn again at once */
 }
+/* The target under a finger at (x, y), from the boxes a screen's keys walk (`fn`). A box holding the point wins, the smallest first (`figure` names a figure drawn
+   above a target's feet, the Vivarium's mibis); else, when `min` is set, each box is taken at least `min` px wide and tall about its centre and the target whose
+   centre is nearest wins (a line of words is drawn thinner than a finger). `ok` limits the ids a finger presses. Returns 1 and copies the id, or 0. */
+static int box_has(const int r[4], int x, int y) { return x >= r[0] && y >= r[1] && x < r[0] + r[2] && y < r[1] + r[3]; }
+int screens_hit(screens_focus_fn fn, int x, int y, int min, tap_ok_fn ok, tap_figure_fn figure, char *id, int cap) {
+  focus_target_t t[FOCUS_TARGETS]; int n = fn(t, FOCUS_TARGETS), hit = -1, near = -1; long best = 0, d2best = 0;
+  for (int i = 0; i < n; i++) {
+    if (!t[i].enabled || (ok && !ok(t[i].id))) continue;
+    int own[4] = { t[i].x, t[i].y, t[i].w, t[i].h }, fig[4], has_box = own[2] > 0 && own[3] > 0, in = has_box && box_has(own, x, y); long area = (long)own[2] * own[3];
+    if (!in && figure && figure(t[i].id, fig) && box_has(fig, x, y)) { in = 1; area = (long)fig[2] * fig[3]; }
+    if (in && (hit < 0 || area < best)) { hit = i; best = area; }
+    if (min > 0 && has_box) {
+      int w = own[2] < min ? min : own[2], h = own[3] < min ? min : own[3], cx = own[0] + own[2] / 2, cy = own[1] + own[3] / 2, grown[4] = { cx - w / 2, cy - h / 2, w, h };
+      long d2 = (long)(x - cx) * (x - cx) + (long)(y - cy) * (y - cy);
+      if (box_has(grown, x, y) && (near < 0 || d2 < d2best)) { near = i; d2best = d2; }
+    }
+  }
+  if (hit < 0) hit = near;
+  if (hit < 0) return 0;
+  snprintf(id, (size_t)cap, "%s", t[hit].id); return 1;
+}
+/* A finger on target `id`: the ring goes there first (a `focus`), then ✓ is said on it as `tap:first` when the ring had to move and `tap` when it was already
+   there (the host's two-tap spend reads the difference). */
+void screens_tap_on(const char *cur_path, const char *id) {
+  char cur[48]; snprintf(cur, sizeof cur, "%s", v_focus_cur_at(cur_path)); int first = strcmp(cur, id) != 0;
+  if (first) { v_focus_set(id); screens_redraw(); screens_say("focus", id, NULL); }
+  screens_say("intent", id, first ? "tap:first" : "tap");
+}
+void screens_tap_target(screens_focus_fn fn, const char *cur_path, int min, tap_ok_fn ok, tap_figure_fn figure, int x, int y) {
+  char id[48]; if (screens_hit(fn, x, y, min, ok, figure, id, sizeof id)) screens_tap_on(cur_path, id);
+}
+/* up close, a finger presses her name, the kind and family lines and the chapter marks (✓ on each); her body, the modules and the strip are not touched */
+static int habitat_touch(const char *id) {
+  return strcmp(id, "name") == 0 || strcmp(id, "species") == 0 || strcmp(id, "family") == 0 || strncmp(id, "plate.", 6) == 0;
+}
 void screens_tap(int x, int y) {
   if (anim_holding()) return;
   anim_cut();
@@ -240,10 +275,19 @@ void screens_tap(int x, int y) {
   if (spec_bool("props", "idle", 0)) { screens_say("intent", "idle", "wake"); return; }   /* any touch on Idle wakes and does nothing else */
   int code = line_hit(x, y);   /* a word of the bottom line: a finger acts as its key (✓, a colour key, ←) */
   if (code) { g_line_tap = code == 10; screens_key(code); g_line_tap = 0; return; }
-  if (spec_len("props", "overlay") >= 0 || is_not_built()) return;
+  if (is_not_built()) return;
+  if (spec_len("props", "overlay") >= 0) {   /* an overlay's own targets (the same test order as its keys): the namer's keys, her in the hatch card */
+    char oid[24]; spec_str("props", "overlay.id", oid, sizeof oid);
+    if (strcmp(oid, "hatchcard") == 0 && spec_has("hatchcard")) hatchcard_tap(x, y);
+    else if (strcmp(oid, "panel") != 0 && strcmp(oid, "placer") != 0 && spec_has("namer"))
+      screens_tap_target(namer_focus, "overlay.focus.cur", TAP_MIN, NULL, NULL, x, y);
+    return;
+  }
   const char *area = area_hit(x, y, 0);   /* a box the page named (the Nursery's capsules, rows, chip; a pod's buttons): the host acts */
   if (area) { screens_say("intent", area, "tap"); return; }
   if (strcmp(screen, "vivarium") == 0 && spec_has("vivarium") && spec_len("props", "regions") >= 0) vivarium_tap(x, y);
+  else if (strcmp(screen, "habitat") == 0 && spec_has("habitat") && spec_len("props", "regions") >= 0)
+    screens_tap_target(habitat_focus, "focus.cur", TAP_MIN, habitat_touch, NULL, x, y);
 }
 /* A finger dragging from (x, y), `dy` px down since the touch began (gesture `gesture`): on a scroll area it is said as
    `scroll:<gesture>:<dy>`; elsewhere it presses nothing. */

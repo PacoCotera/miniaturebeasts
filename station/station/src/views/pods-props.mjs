@@ -41,5 +41,5 @@ function footTouch(view, hasFoot, spec) {
   if (hasFoot && view.nursery?.blue) hits.push({ key: "research", left: bands.blue[0], width: bands.blue[1] });
   const ownButtons = !!view.nursery?.row;   // a pod's page names its two buttons itself (view.areas)
   if (hasFoot && view.line?.ok && !ownButtons) hits.push({ key: "confirm", left: bands.ok[0], width: bands.ok[1] });
-  return { back: view.line?.back || "", hits, areas: hasFoot ? view.areas ?? [] : [] };
+  return { back: view.line?.back || "", hits, areas: view.areas ?? [] };
 }

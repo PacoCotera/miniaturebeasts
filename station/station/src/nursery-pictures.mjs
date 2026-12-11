@@ -85,7 +85,7 @@ export function nurseryPicture(r) {
 // The pairing screen's stage (station step 8-5, round 2; the accepted walk-4 picture 6): the two picks and the four example young STANDING (the game's signed per-coat stands, placed; a kind with no stand shows its
 // face disc), a name pill under each parent, the gold "new to you" tags, where the young can land (a bar a blend with the green range and the parents' marks; a card a marking, the ones a young cannot wear dimmed, the
 // parents' marks on the ones they wear, a gold "new" tag) and Pair them's key. The words come over it from the props. The art is the game's own, only placed; the pills, bars, cards and the key are interface drawn by code.
-//   pairing: { size, stands: [{ id, x, y, w, h, disc, tag: [x, y, w, h] | null }], names: [[x, y, w, h, radius]], bars: [{ x, y, w, h, range: [x0, x1] | null, marks: [{ id, cx }], d }],
+//   pairing: { size, stands: [{ id, x, y, w, h, disc, tag: [x, y, w, h] | null }], names: [[x, y, w, h, radius]], arrows: [[x, y, w, h, radius]], bars: [{ x, y, w, h, range: [x0, x1] | null, marks: [{ id, cx }], d }],
 //              cards: [{ id, x, y, d, dim, marks: [id], tag: [x, y, w, h] | null, mark: d,
 //                       goal: { id, x, y } | null }], ok: [x, y, w, h] | null }
 function standing(out, s) {
@@ -181,6 +181,7 @@ export function pairingPicture(r) {
   paintPage(out, 0, 200, W, H, (x, y) => [INK, clamp01((y - 200) / 40) * 0.97]);
   for (const s of r.stands) { standing(out, s); if (s.tag) tag(out, s.tag); }
   for (const n of r.names) pill(out, n);
+  for (const arrow of r.arrows ?? []) pill(out, arrow);
   for (const n of r.plates ?? []) pill(out, n);   // the copies lines' own dark plate under each name
   landPictures(out, r);
   keys(out, { pad: null, ok: r.ok });

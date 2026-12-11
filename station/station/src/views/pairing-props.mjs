@@ -45,6 +45,19 @@ function kinLines(readout, takes, zone, slot, model) {
   return lines.map((tx, at) => ({ tx, base: line.baseline + line.pitch - (lines.length - 1 - at) * line.pitch }));
 }
 
+// The arrows that pick the other parent: a box each beside her picture with the glyph in it. A tap on a box, or on her picture, steps.
+function arrowsOf(zone, shown, text) {
+  const arrows = [], areas = [];
+  if (!shown) return { arrows, areas };
+  const stand = zone.stand, K = zone.arrow, top = stand.y + Math.round((stand.h - K.h) / 2);
+  const prev = [stand.bx - K.gap - K.w, top, K.w, K.h], next = [stand.bx + stand.w + K.gap, top, K.w, K.h];
+  [[prev, "◀", "prev"], [next, "▶", "next"]].forEach(([box, glyph, id]) => {
+    arrows.push([...box, K.radius]); areas.push({ id, rect: box }); text(glyph, box[0], box[1] + K.baseline, K.role, "c", K.w);
+  });
+  areas.push({ id: "other", rect: [stand.bx, stand.y, stand.w, stand.h] });
+  return { arrows, areas };
+}
+
 export function pairView(view, m, spec, req) {
   const { st, sv, settings, ui } = m, now = m.now || Date.now(), Z = spec.regions.page.pair, Sg = spec.strings.pairing, texts = [], x = ui.pair ?? {};
   const a = S.mibiById(st, x.aId); if (!a) return null;
@@ -55,7 +68,7 @@ export function pairView(view, m, spec, req) {
   const stands = [], names = [], plates = [], restLines = [], N = Z.name;
   const side = (mb, f, fx) => { if (!mb) return; const st1 = standOf(sp, mb, fr); if (st1.disc) noStand.push(mb.id);
     stands.push({ id: st1.id, disc: st1.disc, x: fx, y: T.y, w: T.w, h: T.h, tag: null }); names.push([fx, N.baseline - N.up, N.w, N.h, N.radius]);
-    text((mb === b && partners.length > 1 ? "◀ " : "") + S.cap(mb.name) + (mb === b && partners.length > 1 ? " ▶" : ""), fx, N.baseline, N.role, "c", N.w);
+    text(S.cap(mb.name), fx, N.baseline, N.role, "c", N.w);   // her name alone: not pressable
     // station step 8-6 (AD 14:28): the copies lines sit below the pill, a line apart, on a dark plate of their own (the pale backdrop gave them no contrast); "resting · n min" is the plate's first line
     // round 2 (item 4): "resting · n min" no longer rides on this plate (three lines ran into the YOUNG THEY COULD HAVE line); it is said in the middle column, under the kin word, with the mibi's name
     const C = Z.copies, lines = f.chips;
@@ -64,6 +77,7 @@ export function pairView(view, m, spec, req) {
     lines.forEach((tx, i) => text(tx, fx, C.baseline + i * C.pitch, C.role, "c", N.w)); };   // one line a trait, under the name
   side(a, R.a, T.ax);
   if (b) side(b, R.b, T.bx);
+  const { arrows, areas } = arrowsOf(Z, b && partners.length > 1, text);
   text(Sg.plus, Z.plus.cx, Z.plus.baseline, Z.plus.role, "c", 40);
   const kinHead = b ? (R.raw ? S.kinshipWord(S.kinshipOf(st, a, b)) : "") : "";
   if (b && kinHead) text(kinHead, Z.kin.cx - Z.kin.w / 2, Z.kin.baseline, Z.kin.role, "c", Z.kin.w);
@@ -94,11 +108,12 @@ export function pairView(view, m, spec, req) {
   if (b) kinLines(R, takes, Z, slot, m).forEach(({ tx, base }) => text(tx, Z.kinLine.x, base, Z.kinLine.role));
   if (R.done) text(R.done, Z.done.x, Z.done.baseline, Z.done.role);
   else if (slot) text(slot, Z.ok.right, Z.ok.baseline, Z.ok.role, "r");
-  const pic = { size: [spec.regions.page.rect[2], spec.regions.page.rect[3]], stands, names, plates, bars, cards, ok: can ? Z.ok.key : null };
+  const pic = { size: [spec.regions.page.rect[2], spec.regions.page.rect[3]], stands, names, arrows, plates, bars, cards, ok: can ? Z.ok.key : null };
   const stage = req({ kind: "pairing", id: `pairing:${hash(JSON.stringify(pic))}`, ...pic });
   view.page = { name: "", origin: "", tag: "", stage, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
   view.line = { ok: can ? Sg.pairThem : null, back: S.cap(a.name), subject: b && R.a.resting ? R.a.rest : "", need: block ? S.cap(block) : x.refused ? S.cap(x.refused) : !b ? (partners.length ? "" : Sg.noPartner) : "" };
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = 0;
+  view.areas = areas;
   view.pairing = { aId: a.id, bId: b?.id ?? null, partners, can, block, readout: R, W, noStand };
   return view;
 }
