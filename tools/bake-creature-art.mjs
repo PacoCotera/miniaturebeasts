@@ -76,8 +76,8 @@ const rgb_of = (token) => token.rgb.map(packed);
 // The kinds' frames, as the page draws them: the idle, and the step's second frame for a kind that steps. The step's first frame is the
 // idle picture itself (checked), so it is not kept.
 const hoppers = JSON.parse(page.run('JSON.stringify(HOPPER_SP)'));
-// The kinds the pack holds: the home region's and the Azkon, whose pictures are in the pack before she is in the land.
-const kinds = [...HOME_KINDS, SP_AZKON].map((sp) => {
+// The kinds the pack holds: the home region's (the Azkon is one of them).
+const kinds = [...HOME_KINDS].map((sp) => {
   const idle = token(`creatureArt(${sp}, 'idle', 0, 1, false, false)`, SIZE);
   const steps = page.run(`!!stepFrames(STEP_ART[${sp}], false)`) === true;
   const frames = [idle];
