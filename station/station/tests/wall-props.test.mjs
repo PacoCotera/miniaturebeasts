@@ -64,10 +64,10 @@ test("the rail: All, the rooms in bought order with their count, tick and fill, 
   st.e = 3; assert.deepEqual([build(st).props.regions.rail.rows.at(-1).short, build(st).props.regions.rail.rows.at(-1).live], [true, false], "short of Energy: held");
 });
 
-test("a settling room: its row in bought order with the turns left, no fill bar, the cut dimmed; its filter reads 'settling', the wall empty; the card keeps its mibi", () => {
+test("a settling room: its row in bought order with the turns left, no fill bar, the cut dimmed; its filter reads 'settling', the wall empty; no card (an empty row shows no mibi)", () => {
   const st = world(1); fillRooms(st, [3]); st.e = 99; S.addRoom(st, settings); const b = build(st, { filter: "1" }), row = b.props.regions.rail.rows.find((r) => r.id === "1");
   assert.deepEqual([row.settling, row.count, row.fill, row.lit], [1, "1 turn", null, true], "turns left in the row"); assert.match(row.picture, /^room-reeds-rail-day-164x40~dim$/);
-  assert.equal(b.props.regions.wall.message, "Reeds is settling · ready in 1 turn"); assert.equal(b.props.regions.wall.cells.length, 0); assert.ok(b.props.regions.card.id, "the card keeps its mibi");
+  assert.equal(b.props.regions.wall.message, "Reeds is settling · ready in 1 turn"); assert.equal(b.props.regions.wall.cells.length, 0); assert.equal(b.props.regions.card.state, "none"); assert.ok(!b.props.regions.card.id, "no mibi of another room on the card");
   const empty = build(world(2), { filter: "1" }); assert.equal(empty.props.state, "none");
   const st2 = world(2); fillRooms(st2, [2, 0]); assert.equal(build(st2, { filter: "1" }).props.regions.wall.message, "Nobody lives in Reeds yet. Move a mibi here from its card.");
 });
@@ -339,4 +339,11 @@ test("the dim at both steps: those who cannot be picked and the tucked request t
 test("F6.5: the unreachable pairSoon line is gone from the spec and from the plate (a held pair plate carries no reason of its own)", () => {
   assert.equal(JSON.stringify(spec).includes("pairSoon"), false, "vivarium.json has no pairSoon string");
   assert.equal(readFileSync(path.resolve(here, "../src/views/wall-props.mjs"), "utf8").includes("pairSoon"), false, "wall-props has no fallback to it");
+});
+
+test("the list of your land: the card shows the first mibi of the row, never one at home; with the row empty no card and no plates", () => {
+  const st = world(1); fillRooms(st, [3]); const home1 = st.mibis[0];
+  let b = build(st, { filter: "tucked", last: home1.id, focus: "rail.tucked" }); assert.equal(b.props.regions.card.state, "none"); assert.deepEqual(b.props.regions.card.plates, []);
+  const away = st.mibis[2]; S.tuckAway(st, sv0(), away, T0);
+  b = build(st, { filter: "tucked", last: home1.id, focus: "rail.tucked" }); assert.equal(b.props.regions.card.id, String(away.id), "the first of the row, not the stale last");
 });

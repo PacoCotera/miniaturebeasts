@@ -84,7 +84,7 @@ function wallStep(h, dir) {
   }
   const r = walk(ctx, b.props.focus.cur, dir);
   if (r.to == null) { v.nudge = dir; v.f = b.props.focus.cur; return; }   // nothing beyond: a nudge, no sound
-  if (r.refilter != null) { v.filter = r.refilter === "all" ? "all" : r.refilter; v.row0 = 0; }
+  if (r.refilter != null) { v.filter = r.refilter === "all" ? "all" : r.refilter; v.row0 = 0; v.last = null; }
   landOn(v, r.to);
 }
 function wallConfirm(h, target) {
@@ -95,7 +95,7 @@ function wallConfirm(h, target) {
     const c = /^cell\.(\d+)$/.exec(cur ?? ""); if (c) { v.last = +c[1]; const q = build(h).nav.plates[0]; if (q?.held) h.say(q.why); else if (q) openPair(h, S.mibiById(h.st, n.pair), +c[1]); return; }
     const p = n.plates.find((x) => x.id === cur); if (p?.held) h.say(p.why); else if (p) openPair(h, S.mibiById(h.st, n.pair), v.last); return; }
   const cell = /^cell\.(\d+)$/.exec(cur ?? "");
-  if (cell) { const m = S.mibiById(h.st, +cell[1]); if (!m) return; if (v.pick) { const ids = v.pick.ids ?? []; const w = S.inStore(m) ? "tucked" : S.isCarried(h.st, h.sv, m) ? "onboard" : null; if (w) { heldSay(h, { plate: w }, m); return; } v.pick = { on: true, ids: ids.includes(m.id) ? ids.filter((x) => x !== m.id) : [...ids, m.id] }; return; } v.last = m.id; v.f = firstLive(ctx); return; }
+  if (cell) { const m = S.mibiById(h.st, +cell[1]); if (!m) return; if (v.pick) { const ids = v.pick.ids ?? []; const w = S.inStore(m) ? "tucked" : S.isCarried(h.st, h.sv, m) ? "onboard" : null; if (w) { heldSay(h, { plate: w }, m); return; } v.pick = { on: true, ids: ids.includes(m.id) ? ids.filter((x) => x !== m.id) : [...ids, m.id] }; return; } v.last = m.id; const back = v.filter === "tucked" && S.inStore(m) ? wallCtx(h).n.plates.find((plate) => plate.act === "bringOut" && !plate.held) : null; v.f = back ? back.id : firstLive(ctx); return; }   // on the Your land list ✓ on her lands on Bring back
   const rail = /^rail\.(.+)$/.exec(cur ?? "");
   if (rail) { if (rail[1] === "tucked") { openLand(h); return; } if (rail[1] === "add") { const row = b.props.regions.rail.rows.find((x) => x.id === "add"); if (!row) return; if (!row.live) { heldAdd(h, row); return; } openPanel(h, "vivarium", "addRoom"); return; } const to = wallEntry(ctx); if (to) landOn(v, to); else v.nudge = "right"; return; }
   const sort = /^sort\.(\w+)$/.exec(cur ?? ""); if (sort) { v.sort = sort[1]; return; }

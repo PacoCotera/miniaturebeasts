@@ -168,9 +168,21 @@ int vivarium_focus(focus_target_t *out, int cap) {
 }
 
 /* a tap (touch): the target under the finger, from the same boxes the keys walk. The ring goes there first (a `focus`), then ✓ is said on it as `tap:first` when the ring had to move and `tap` when it was already there
-   (the host's two-tap spend reads the difference). The Wall is not touched yet; nothing under the finger says nothing. */
+   (the host's two-tap spend reads the difference). The Wall is touched only in the Your land list (the tucked rail row lit), on its mibis: a tap rings her, a tap
+   on her again is ✓ on the card's plate (Bring back); the rest of the Wall is not touched yet; nothing under the finger says nothing. */
+static int wall_land_list(void) {
+  for (int i = 0, n = v_plen("regions.rail.rows"); i < n; i++) if (!strcmp(v_pstr(v_fmt("regions.rail.rows.%d.kind", i)), "tucked")) return v_pbool(v_fmt("regions.rail.rows.%d.lit", i), 0);
+  return 0;
+}
+static int cell_touch(const char *id) { return strncmp(id, "cell.", 5) == 0; }
 void vivarium_tap(int x, int y) {
-  if (wall_view()) return;
+  if (wall_view()) {
+    char id[48], cur[48]; if (!wall_land_list() || !screens_hit(vivarium_focus, x, y, 0, cell_touch, NULL, id, sizeof id)) return;
+    snprintf(cur, sizeof cur, "%s", v_focus_cur());
+    if (!strcmp(id + 5, v_pstr("regions.card.id")) && !strncmp(cur, "plate.", 6)) screens_tap_on("focus.cur", cur);   /* her card is up and the ring is on its plate: her second tap is that plate's ✓ */
+    else screens_tap_on("focus.cur", id);
+    return;
+  }
   char id[48];   /* a mibi: its feet, or the figure above them */
   if (!screens_hit(vivarium_focus, x, y, 0, NULL, home_viv_figure, id, sizeof id)) return;
   if (g_nudge) { g_nudge = 0; screens_redraw(); }
