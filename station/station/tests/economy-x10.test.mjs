@@ -82,7 +82,7 @@ test("goalKey: pair with the first living mibi, then growUp counting the bud and
 test("goalKey: both adult, no cross → cross (when Cross is open), a short step when ⚡ is short, a block when pairBlock refuses", () => {
   const st = fresh(); const [a, b] = adults(st, 2); named([a, b], ["Dot", "Moss"]); st.dock = { docked: true, at: 1 }; st.e = 9; st.s = 9; st.d = 9;
   assert.equal(S.goalKey(st, sv0(), settings, { cross: true }).key, "cross"); assert.deepEqual(S.goalKey(st, sv0(), settings, { cross: true }).step, { key: "cross" });
-  st.e = 1; assert.deepEqual(S.goalKey(st, sv0(), settings, { cross: true }).step, { key: "short", icons: "⚡", from: "field" });
+  st.e = 0; assert.deepEqual(S.goalKey(st, sv0(), settings, { cross: true }).step, { key: "short", icons: "⚡", from: "field" });
   const away = { ...sv0(), carried: [b.id] };
   const g = S.goalKey(st, away, settings, { cross: true }); assert.equal(g.key, "cross"); assert.equal(g.step.key, "blocked"); assert.equal(g.step.why, "away");   // a busy incubator or a full Vivarium never blocks a pairing: its pod goes to the shelf
 });

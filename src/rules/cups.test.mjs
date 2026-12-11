@@ -32,14 +32,14 @@ test('a full cup is the dew\'s check; an empty one is nothing', () => {
   assert.equal(cups_left(g, lv, 1), 0);
 });
 
-test('taking the dew empties the cup, keeps the action, gives 1 Essence and spends a turn', () => {
+test('taking the dew empties the cup, keeps the action, gives 2 Essence and spends a turn', () => {
   const { g, lv } = field();
   g.acts = 7;
   assert.equal(cups_confirm(g, lv, 0), 1);
   const p = game_here(g).piece;
   assert.equal(p.full[0], 0);
   assert.equal(p.at[0], 7);
-  assert.equal(g.hold.mat[MAT_S], 1);
+  assert.equal(g.hold.mat[MAT_S], 2);
   assert.equal(g.msg_kind, MSG_TOOK_ESSENCE);
   assert.equal(g.ev_kind[0], EV_TOOK_DEW);
   assert.equal(cups_check(g, lv, 0), CHECK_NONE);

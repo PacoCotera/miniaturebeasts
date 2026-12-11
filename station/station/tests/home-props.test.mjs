@@ -229,26 +229,26 @@ test("restOf (R1): the worked example: four diurnal residents settle across the 
   assert.deepEqual(Object.values(restOf(here, hm(6, 30), REST)), ["awake", "awake", "awake", "awake"], "06:30 all diurnal awake");
 });
 test("B4: two adults at home that could cross are a need above new pods and a pod that can be incubated; short of the price it says what is missing; it names the pair and its ✓ goes to Cross", () => {
-  assert.deepEqual(S.crossCost(settings), { e: 2, s: 2, d: 0 }, "a cross is 2 Energy and 2 Essence, half of a grow's Essence");
+  assert.deepEqual(S.crossCost(settings), { e: 1, s: 1, d: 0 }, "a cross is 1 Energy and 1 Essence");
   const st = world(); dock(st); const r = S.seedAdults(st, "S01", 5, 2, settings), [a, b] = r.mibis; const p = pod(st, "S01", 5, false); p.seen = 0;
   const needs = () => homeNeeds(st, sv0(), settings, {}, Date.now() + 1000);
   assert.deepEqual(needs().map((n) => n.key), ["pair", "newPods"], "above the new pods");
   assert.deepEqual([needs()[0].nameA, needs()[0].nameB, needs()[0].short, needs()[0].act], [a.name, b.name, null, "cross"]);
   const line = () => homeBuild({ st, sv: sv0(), settings, docked: true, ui: {}, now: Date.now() + 1000 }, spec, frameSpec).props.regions.line.needs; assert.equal(line().length, 1, "the pair leads the line alone");
   assert.equal(line()[0], `Pair ${a.name} and ${b.name}`, "the ✓ word names the pair");
-  st.s = 1; assert.equal(line()[0], `${a.name} and ${b.name} could pair · need ❀2`, "short of Essence: what is missing");
+  st.s = 0; assert.equal(line()[0], `${a.name} and ${b.name} could pair · need ❀1`, "short of Essence: what is missing");
   assert.notEqual(S.needKey(st, sv0(), settings, {})?.key, "pair", "the Cargo notice never says the pair"); assert.notEqual(S.need(st, sv0(), settings, {}).act, "cross", "the frame notice never says the pair");
   st.bud = { kind: "founder", species: "S01", start: Date.now(), minutes: 5 }; st.caps.fill(st.bud, 1); assert.deepEqual(needs().map((n) => n.key), ["pair", "newPods"], "a bud in the incubator holds no pair");
   st.bud = null; st.mibis[1] = { ...b, born: st.turn }; assert.deepEqual(needs().map((n) => n.key), ["newPods"], "a young one is no pair");
 });
-test("B4: Grow warns before it spends the cross: Leaves ❀n · A and B need ❀2", () => {
+test("B4: Grow warns before it spends the cross: Leaves ❀n · A and B need ❀1", () => {
   const st = world(); dock(st); const [a, b] = S.seedAdults(st, "S01", 5, 2, settings).mibis; st.s = 5;
   const words = (price) => warnWords(st, sv0(), settings, frameSpec, price, { key: "grow" });
-  assert.deepEqual(S.goalSpendWarn(st, sv0(), settings, { e: 2, s: 4 }, { key: "grow" }), { step: "pair", name: a.name, name2: b.name, left: "❀1", need: "❀2" });
-  assert.equal(S.goalSpendWarn(st, sv0(), settings, { e: 2, s: 3 }, { key: "grow" }), null, "the cross is still payable");
-  assert.equal(S.goalSpendWarn(st, sv0(), settings, { e: 2, s: 4 }, { key: "cross" }), null, "the cross itself never warns");
-  assert.equal(words({ e: 2, s: 4 }), `Leaves ❀1 · ${a.name} and ${b.name} need ❀2`);
-  st.s = 1; assert.equal(S.goalSpendWarn(st, sv0(), settings, { e: 2, s: 1 }, { key: "grow" }), null, "the cross cannot be paid even now: its own need says so");
+  assert.deepEqual(S.goalSpendWarn(st, sv0(), settings, { e: 2, s: 5 }, { key: "grow" }), { step: "pair", name: a.name, name2: b.name, left: "❀0", need: "❀1" });
+  assert.equal(S.goalSpendWarn(st, sv0(), settings, { e: 2, s: 4 }, { key: "grow" }), null, "the cross is still payable");
+  assert.equal(S.goalSpendWarn(st, sv0(), settings, { e: 2, s: 5 }, { key: "cross" }), null, "the cross itself never warns");
+  assert.equal(words({ e: 2, s: 5 }), `Leaves ❀0 · ${a.name} and ${b.name} need ❀1`);
+  st.s = 0; assert.equal(S.goalSpendWarn(st, sv0(), settings, { e: 2, s: 0 }, { key: "grow" }), null, "the cross cannot be paid even now: its own need says so");
 });
 test("restOf (R1): an elder settles in the 18:00 window and wakes last in the 06:00 window; S16 sleeps by day (asleep at 06:30, awake at 18:30); a household of one flips in its first 900 s; a household of twelve flips at least 75 s apart", () => {
   const E = { id: "E", seed: 12345, species: "S01", stage: "elder" }, here = [{ id: "J1", seed: 100, species: "S01", stage: "juvenile" }, E];
