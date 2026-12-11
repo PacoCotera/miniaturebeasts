@@ -20,6 +20,8 @@ const savedOrder = ({ st }) => (ordersOf(st).includes(st.face?.shelfOrder) ? st.
 const rowsOf = (h) => shelfRowsBy(h.st, pods(h).order ?? "newest", N.shownKeys(pods(h)));
 // The cassettes waiting under the pod rows (none on the arrival or when "Show the pods" limits
 // the shelf), and the shelf's list: the pods, then the cassettes, one list for the ring and the drag.
+// the ring on the shelf, at the row `index` of its one list
+const onShelf = (index) => ({ z: "shelf", i: index });
 const cassOf = (host) => (pods(host).arrival || pods(host).only ? [] : cassetteRows(host.st));
 const dimsOf = (host, rows) => dims(host.specs.pods.regions.page.nursery.shelf, rows.length, cassOf(host).length);
 const MINUTES = (Sg, n) => (n >= 60 ? Sg.hour : n <= 1 ? Sg.minOne : fill(Sg.min, { n }));
@@ -90,7 +92,7 @@ function dragShelf(host, verb) {
   const dim = dimsOf(host, rows), room = maxFirst(dim);
   if (state.drag?.gesture !== gesture) state.drag = { gesture, first: state.first ?? 0 };
   state.first = clamp(state.drag.first + Math.round(-travel / host.specs.pods.regions.page.nursery.shelf.pitch), 0, room);
-  const ring = ringOf(host.st, state, dim.n), last = slots(dim, state.first).at(-1)?.i ?? 0;
+  const ring = ringOf(host.st, state, dim.count), last = slots(dim, state.first).at(-1)?.index ?? 0;
   if (ring.z === "shelf") state.ring = entryRing({}, clamp(ring.i, state.first, last), 0);
 }
 const clamp = (value, low, high) => (value < low ? low : value > high ? high : value);
@@ -104,7 +106,7 @@ export function nurseryIntent(h, target, verb) {
     rows = rowsOf(h),
     caps = N.capsulesOf(h.st, h.settings, h.now()),
     dim = dimsOf(h, rows),
-    ring = ringOf(h.st, p, dim.n),
+    ring = ringOf(h.st, p, dim.count),
     set = (r) => { p.ring = r; p.first = firstFor(dim, r, p.first); };
   const hand = p.hand ? cassOf(h).find((c) => c.id === p.hand) : null;
   if (p.hand && !hand) p.hand = null;   // it left the shelf
@@ -116,20 +118,20 @@ export function nurseryIntent(h, target, verb) {
     const d = verb.slice(5);
     if (ring.z === "caps") {
       if (d === "left") set({ z: "caps", i: Math.max(0, ring.i - 1) }); else if (d === "right") set({ z: "caps", i: Math.min(S.CAPSULES - 1, ring.i + 1) });
-      else if (d === "down" && dim.n) {
+      else if (d === "down" && dim.count) {
         p.lastCap = ring.i;
-        set({ z: "shelf", i: Math.max(0, Math.min(dim.n - 1, p.firstShown ?? p.first ?? 0)) });
+        set(onShelf(Math.max(0, Math.min(dim.count - 1, p.firstShown ?? p.first ?? 0))));
       }
     } else {
-      if (d === "down") set({ z: "shelf", i: Math.min(dim.n - 1, ring.i + 1) });
-      else if (d === "up") { if (ring.i > 0) set({ z: "shelf", i: ring.i - 1 }); else set({ z: "caps", i: p.lastCap ?? 0 }); }
+      if (d === "down") set(onShelf(Math.min(dim.count - 1, ring.i + 1)));
+      else if (d === "up") { if (ring.i > 0) set(onShelf(ring.i - 1)); else set({ z: "caps", i: p.lastCap ?? 0 }); }
       else if ((d === "left" || d === "right") && rows.length > 1 && ring.i < rows.length) {
         const o = ordersOf(h.st), k = Math.max(0, o.indexOf(p.order ?? "newest"));
         p.order = o[(k + (d === "right" ? 1 : o.length - 1)) % o.length];
         h.st.face.shelfOrder = p.order;
         h.save();
         p.first = 0;
-        p.ring = { z: "shelf", i: 0 };
+        p.ring = onShelf(0);
       }   // the pad changes the order: newest first, by parents
     }
     return;
@@ -154,18 +156,18 @@ export function nurseryIntent(h, target, verb) {
 // takes it in hand: the shelf with the pods that can take it marked, the ring on the first of them.
 export function cassetteIntent(host, target, verb) {
   const ui = pods(host), rows = rowsOf(host), at = cassOf(host).findIndex((cas) => cas.key === ui.cassetteKey);
-  if (verb === "back" || at < 0) { ui.view = "nursery"; ui.ring = at >= 0 ? { z: "shelf", i: rows.length + at } : undefined; return; }
+  if (verb === "back" || at < 0) { ui.view = "nursery"; ui.ring = at >= 0 ? onShelf(rows.length + at) : undefined; return; }
   if (verb !== "confirm") return;
   const cassette = cassOf(host)[at], first = rows.findIndex((each) => !rowRefusal(host.st, each, cassette.row)), Sc = strings(host).cassette;
   if (first < 0) { host.say(Sc.hand.noPod); return; }
-  ui.view = "nursery"; ui.hand = cassette.id; ui.ring = { z: "shelf", i: first }; ui.first = firstFor(dimsOf(host, rows), ui.ring, 0);
+  ui.view = "nursery"; ui.hand = cassette.id; ui.ring = onShelf(first); ui.first = firstFor(dimsOf(host, rows), ui.ring, 0);
 }
 // ← with a cassette in hand: it is put down, back on its shelf row; nothing is spent.
 function putDown(host, hand) {
   const ui = pods(host), rows = rowsOf(host), at = cassOf(host).findIndex((cas) => cas.id === hand.id);
   ui.hand = null;
-  ui.ring = at >= 0 ? { z: "shelf", i: rows.length + at } : undefined;
-  ui.first = firstFor(dimsOf(host, rows), ui.ring ?? { z: "shelf", i: 0 }, ui.first ?? 0);
+  ui.ring = at >= 0 ? onShelf(rows.length + at) : undefined;
+  ui.first = firstFor(dimsOf(host, rows), ui.ring ?? onShelf(0), ui.first ?? 0);
 }
 // ✓ on a row with a cassette in hand: a pod that can take it takes it and its page opens (the
 // slot); another says why not, in the game's usual held message. ✓ on a Cassettes row says to choose a pod.
@@ -196,7 +198,7 @@ export function podIntent(h, target, verb) {
     pods(h).act = target; if (target === "grow") pods(h).askGo = false;
   }
   const p = pods(h), st = h.st, rows = rowsOf(h), row = rows.find((r) => r.key === p.podKey);
-  const back = () => { const k = rows.findIndex((r) => r.key === p.podKey); p.view = "nursery"; p.askGo = false; p.ring = k >= 0 ? { z: "shelf", i: k } : undefined; };
+  const back = () => { const k = rows.findIndex((r) => r.key === p.podKey); p.view = "nursery"; p.askGo = false; p.ring = k >= 0 ? onShelf(k) : undefined; };
   if (!row) { back(); return; }
   if (verb === "back") return back();
   const pod = podOfRow(st, row); if (!pod && verb === "confirm") return back();

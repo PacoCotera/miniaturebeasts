@@ -35,11 +35,11 @@ test("each waiting cassette is a row with its owner, what it carries in the kind
 
 test("the list: the heading takes 36 above the first cassette row, rows stay 48 tall and 8 apart, and the drag keeps whole rows", () => {
   const d = dims(Sh, 4, 2), at = slots(d, 0);
-  assert.deepEqual(at.map((s) => s.i), [0, 1, 2, 3, 4, 5]);
+  assert.deepEqual(at.map((s) => s.index), [0, 1, 2, 3, 4, 5]);
   assert.deepEqual(at.map((s) => s.y), [82, 138, 194, 250, 342, 398], "the rows on the pods' pitch; the heading's 36 above the first cassette");
-  assert.deepEqual(at.filter((s) => s.head).map((s) => s.i), [4]);
+  assert.deepEqual(at.filter((s) => s.head).map((s) => s.index), [4]);
   const many = dims(Sh, 10, 3), last = maxFirst(many);
-  assert.equal(slots(many, last).at(-1).i, 12, "dragged to the end, the last cassette is in view");
+  assert.equal(slots(many, last).at(-1).index, 12, "dragged to the end, the last cassette is in view");
   assert.ok(slots(many, 0).length <= 8 && slots(many, 7).some((s) => s.head), "the heading scrolls in with its first row");
   assert.equal(firstFor(many, { z: "shelf", i: 12 }, 0), last, "the ring on the last row brings it into view");
   assert.equal(firstFor(dims(Sh, 3, 0), { z: "shelf", i: 2 }, 0), 0, "with no cassette the shelf is as it was");

@@ -245,7 +245,7 @@ function standingCase(out, beside, pod) {
       if (!shot) {
         const px = pixels(id);
         if (!px) return null;
-        shot = cropPixels({ w: en.w, h: en.h, rgba: px }, [0, 0, en.w, en.h], dw, dh, resample);
+        shot = cropPixels({ ...en, rgba: px }, [0, 0, en.w, en.h], dw, dh, resample);
         caseCuts.set(key, shot);
       } return shot;
     };
@@ -302,7 +302,7 @@ export function paintedIcon(out, icon, [x, y, size, radius]) {
   const key = `${icon.id}:${icon.window}:${size}`; let cut = iconCuts.get(key);
   if (!cut) {
     const en = assetEntry(icon.id), px = en && en.status !== "empty" ? pixels(icon.id) : null; if (!px) return;
-    cut = cropPixels({ w: en.w, h: en.h, rgba: px }, icon.window, size, size, resample); iconCuts.set(key, cut);
+    cut = cropPixels({ ...en, rgba: px }, icon.window, size, size, resample); iconCuts.set(key, cut);
   }
   sprite(out, cut.rgba, size, size, x, y, size, { clip: (px, py) => clamp01(0.5 - rrectSd(px, py, x, y, size, size, radius)) });
 }

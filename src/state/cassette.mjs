@@ -101,12 +101,15 @@ export function cassette_nth(cassettes, place) {
 // The cassettes the Companion hands the Station at a dock, as the rows of the shared save's `cassettes` (platform/station-old.mjs): every
 // one in the satchel and every one already home, each with whose bed it was (the id and the name), what it carries (the words and the
 // Station's own genes) and the realm's seed. Written again at every dock: the Station keeps each once (state.mjs keepCassettes).
-function dock_row(cassettes, names, seed, no, words, land) {
+function dock_row(cassettes, no, where) {
   const owner = cassettes.owner[no],
-    code = land && cassettes.cell[no] >= 0 ? land[cassettes.cell[no]] : -1,
-    ground = code >= 0 && code <= 3 ? WORD_GROUND[code] : undefined;
+    code = where.land && cassettes.cell[no] >= 0 ? where.land[cassettes.cell[no]] : -1,
+    ground = code >= 0 && code <= 3 ? WORD_GROUND[code] : undefined,
+    words = [];
+  for (let i = 0; i < cassettes.look_n[no]; i++) words.push(cassettes.look_words[no * CASSETTE_LOOKS_MAX + i]);
   // the lands' codes 0..3 are meadow, pond, rock, wood; a ford or a cliff names no place
-  return { no, seed, owner, name: loika_name(names, owner), words, ...(ground ? { place: ground } : {}), cassette: cassettes.made[no] };
+  const name = loika_name(where.names, owner);
+  return { no, seed: where.seed, owner, name, words, ...(ground ? { place: ground } : {}), cassette: cassettes.made[no] };
 }
 
 // `land`: the realm's land codes by cell (world.realm.land), to say where each was found.
@@ -114,9 +117,7 @@ export function cassette_dock_rows(cassettes, names, seed, land = null) {
   const rows = [];
   for (let k = 0; k < cassettes.count; k++) {
     if (cassettes.state[k] !== CASSETTE_CARRIED && cassettes.state[k] !== CASSETTE_HOME) continue;
-    const words = [];
-    for (let i = 0; i < cassettes.look_n[k]; i++) words.push(cassettes.look_words[k * CASSETTE_LOOKS_MAX + i]);
-    rows.push(dock_row(cassettes, names, seed, k, words, land));
+    rows.push(dock_row(cassettes, k, { names, seed, land }));
   }
   return rows;
 }

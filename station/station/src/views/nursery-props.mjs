@@ -40,10 +40,15 @@ export const words = (ws) => ws.map((w) => w.word).join(", ");
 
 // where the ring stands: on the shelf's first row when there is a shelf (n rows:
 // the pods, then the cassettes), else on the first capsule; kept inside what exists
+// A line of words to set: where it stands, its role and alignment, and the width it wraps in (none: one line).
+const textIn = (texts) => (words, x, base, role, align, width) => {
+  if (words) texts.push({ text: words, x: Math.round(x), ...(width ? { w: width } : {}), base: Math.round(base), role, align });
+};
+const ringAt = (zone, index) => ({ z: zone, i: index });
 export function ringOf(st, ui, n) {
-  const at = ui.ring ?? { z: n ? "shelf" : "caps", i: 0 };
-  if (at.z === "shelf" && !n) return { z: "caps", i: 0 };
-  return at.z === "shelf" ? { z: "shelf", i: clamp(at.i, 0, n - 1) } : { z: "caps", i: clamp(at.i, 0, S.CAPSULES - 1) };
+  const at = ui.ring ?? ringAt(n ? "shelf" : "caps", 0);
+  if (at.z === "shelf" && !n) return ringAt("caps", 0);
+  return at.z === "shelf" ? ringAt("shelf", clamp(at.i, 0, n - 1)) : ringAt("caps", clamp(at.i, 0, S.CAPSULES - 1));
 }
 // what ✓ does under the ring: "shelve" (the arrival), "look" (a shelf row opens its pod), "hatch" (a ready capsule), "" (nothing)
 export function okOf(st, ring, caps, arrival = null) {
@@ -136,7 +141,7 @@ export function nurseryView(view, m, spec, req) {
   const hand = ui.hand && !arrival ? cass.find((each) => each.id === ui.hand) ?? null : null, Hd = Z.shelf.cassettes.hand;
   const ring = ringOf(st, ui, rows.length + cass.length), D = dims(Z.shelf, rows.length, cass.length);
   const first = firstFor(D, ring, ui.first), inView = slots(D, first);
-  const text = (tx, x, base, role, align, w) => { if (tx) texts.push({ text: tx, x: Math.round(x), ...(w ? { w } : {}), base: Math.round(base), role, align }); };
+  const text = textIn(texts);
   const from = ui.only ? Sg.holds.crumb : ui.from && m.frameSpec?.strings?.titles?.[ui.from === "home" ? "vivarium" : ui.from] ? m.frameSpec.strings.titles[ui.from === "home" ? "vivarium" : ui.from] : Sg.crumbHome;   // after "Show the pods" ← returns to the board
   text(arrival ? Sg.homeAgain : Sg.title, Z.title.x, Z.title.baseline, Z.title.role, "l");
   // where from, and with how many pods; the way back is the foot's
@@ -176,8 +181,8 @@ export function nurseryView(view, m, spec, req) {
   if (sum.allYoung && !arrival) text(Sg.allYoung, Sh.line.x, Sh.line.baseline, Sh.line.role, "l");
   else if (!arrival) { text(Sg.onShelf, Sh.head.x, Sh.head.baseline, Sh.head.role, "l"); text(ui.only ? fill(Sg.holds.only, { trait: ui.only.name.toLowerCase() }) : Sg.keep, Sh.head.noteX, Sh.head.baseline, Sh.head.noteRole, "l"); }
   if (!rows.length && !cass.length && !arrival) text(Sg.empty, Sh.empty.x, Sh.empty.baseline, Sh.empty.role, "l");
-  const shown = inView.filter((slot) => slot.i < rows.length), rowPics = shown.map((slot) => {
-    const k = slot.i,
+  const shown = inView.filter((slot) => slot.index < rows.length), rowPics = shown.map((slot) => {
+    const k = slot.index,
       row = rows[k],
       g = rowGeometry(req, spec, Z, row, k, slot.y, ring, { st }),
       y = g.y,
@@ -200,8 +205,8 @@ export function nurseryView(view, m, spec, req) {
     return { k, ...g };
   });
   // the Cassettes block under the pod rows: its heading, then a row a cassette (one list with the pods: the ring's index walks on)
-  const Cs = Sh.cassettes, Sc = spec.strings.cassette, cassPics = inView.filter((slot) => slot.i >= rows.length).map((slot) => {
-    const row = cass[slot.i - rows.length], y = slot.y;
+  const Cs = Sh.cassettes, Sc = spec.strings.cassette, cassPics = inView.filter((slot) => slot.index >= rows.length).map((slot) => {
+    const row = cass[slot.index - rows.length], y = slot.y;
     if (slot.head) {
       text(Sc.shelfHead, Cs.head.x, y - Cs.head.h + Cs.head.baseline, Cs.head.role, "l");
       text(Sc.shelfNote, Cs.head.noteX, y - Cs.head.h + Cs.head.baseline, Cs.head.noteRole, "l");
@@ -212,7 +217,7 @@ export function nurseryView(view, m, spec, req) {
     if (held) text(Sc.hand.inHand, Cs.from.right, y + Cs.from.baseline, Hd.inHandRole, "r");
     else if (row.place) text(fill(Sc.from, { place: row.place }), Cs.from.right, y + Cs.from.baseline, Cs.from.role, "r");
     return {
-      k: slot.i, x: Sh.x, y, w: Sh.w, h: Sh.h, radius: Sh.radius, ringBorder: Sh.ring.border, ring: ring.z === "shelf" && ring.i === slot.i,
+      k: slot.index, x: Sh.x, y, w: Sh.w, h: Sh.h, radius: Sh.radius, ringBorder: Sh.ring.border, ring: ring.z === "shelf" && ring.i === slot.index,
       dim: hand ? Hd.dim : 0,
       icon: { id: Cs.icon.id, window: Cs.icon.window, d: Cs.icon.d, radius: Cs.icon.radius, x: Cs.icon.x, y: y + Cs.icon.dy }
     };
@@ -314,7 +319,7 @@ const whenWords = (Sg, mins) => (mins >= 60 ? Sg.hour : mins <= 1 ? Sg.minOne : 
 export function podView(view, m, spec, req) {
   const { st, settings, ui } = m, Z = spec.regions.page.podpage, Sg = spec.strings.podpage, texts = [], rows = shelfRowsBy(st, ui.order ?? "newest"), row = rows.find((r) => r.key === ui.podKey) ?? null;
   if (!row) return nurseryView(view, { ...m, ui: { ...ui, view: "nursery" } }, spec, req);   // the row is gone (its pods grew or went): back to the shelf
-  const text = (tx, x, base, role, align, w) => { if (tx) texts.push({ text: tx, x: Math.round(x), ...(w ? { w } : {}), base: Math.round(base), role, align }); };
+  const text = textIn(texts);
   const pair = row.kind === "pair", G = pair ? { ...Z, ...Z.pair } : Z;   // a pair's page adds its green (podpage.pair)
   const fr = frameOf(row.species), kind = S.cap(fr?.species.name ?? ""), free = S.capsuleFree(st) >= 0, mins = S.budMinutes(st, 0, settings), when = whenWords(Sg, mins);
   text(Sg.title, Z.title.x, Z.title.baseline, Z.title.role, "l");
@@ -393,7 +398,7 @@ export function cassetteView(view, ctx, spec, req) {
   const { st, ui } = ctx, zone = spec.regions.page.cassettepage, Sg = spec.strings.cassette, texts = [], blocks = zone.blocks;
   const row = cassetteRows(st).find((each) => each.key === ui.cassetteKey) ?? null;
   if (!row) return nurseryView(view, { ...m, ui: { ...ui, view: "nursery" } }, spec, req);   // it left the shelf: back to the shelf
-  const text = (tx, x, base, role, align, wid) => { if (tx) texts.push({ text: tx, x: Math.round(x), ...(wid ? { w: wid } : {}), base: Math.round(base), role, align }); };
+  const text = textIn(texts);
   const fr = frameOf(row.species), Kind = S.cap(fr?.species.name ?? ""), name = row.owner, bars = [], cards = [];
   text(Sg.title, zone.title.x, zone.title.baseline, zone.title.role, "l");
   text(
