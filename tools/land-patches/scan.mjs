@@ -8,6 +8,7 @@ import { place_new, place_view, PLACE_VIEW_OK } from '../../src/store/place.mjs'
 import { MAP_W, MAP_H } from '../../src/data/expedition.mjs';
 import { place_classes, patch_classes } from './classes.mjs';
 import { place_bytes } from './fetch.mjs';
+import { draw_place } from './ground.mjs';
 
 const [dir, ...seeds] = process.argv.slice(2);
 mkdirSync(dir, { recursive: true });
@@ -16,7 +17,7 @@ async function classes_of(seed, cell) {
   const bytes = await place_bytes(dir, seed, cell);
   const p = place_new();
   if (!bytes || place_view(bytes, p) !== PLACE_VIEW_OK) return null;
-  return place_classes(p);
+  return place_classes(p, draw_place(p));
 }
 
 {
@@ -37,7 +38,7 @@ async function classes_of(seed, cell) {
   const total = 48 * 28;
   const ok = found.filter(({ n }) => {
     const g = (n.g ?? 0) / total;
-    return g > 0.5 && (n.p ?? 0) >= 40 && (n.r ?? 0) >= 12 && (n.s ?? 0) >= 40 && (n.h ?? 0) >= 12 && (n.d ?? 0) === 0;
+    return g > 0.4 && (n.p ?? 0) >= 30 && (n.r ?? 0) >= 12 && (n.s ?? 0) >= 40 && (n.h ?? 0) >= 12;
   });
   writeFileSync(join(dir, 'scan.json'), JSON.stringify(ok));
   console.log(found.length + ' patches, ' + ok.length + ' pass');

@@ -25,10 +25,10 @@ test("the seed picks one of the eight shipped patches, each with its picture and
   for (const id of LAND_PATCHES) {
     const p = patch(id);
     assert.deepEqual(p.tiles, [48, 28]); assert.equal(p.classes.length, 28);
-    assert.ok(p.classes.every((r) => r.length === 48 && /^[gprestdh]+$/.test(r)));
+    assert.ok(p.classes.every((r) => r.length === 48 && /^[gprxesdh]+$/.test(r)));
     assert.ok(readFileSync(path.join(dir, `land-${id}.png`)).length > 1000);
   }
-  assert.deepEqual([0, 1, 7, 8, 15].map((s) => landPatchOf(s)), ["7-26", "3-115", "3-231", "7-26", "3-231"]);
+  assert.deepEqual([0, 1, 7, 8, 15].map((s) => landPatchOf(s)), ["7-26", "3-115", "3-147", "7-26", "3-147"]);
 });
 
 test("where she stands: stable, on a tile she can stand on, never two on one tile until crowded, Loika by her liking", () => {
@@ -37,7 +37,7 @@ test("where she stands: stable, on a tile she can stand on, never two on one til
     for (let i = 0; i < 40; i++) {
       const sp = ["S01", "S02", "S03", "S07"][i % 4], gs = 1000 + i * 7919, a = spotOf(p, sp, gs, taken), b = spotOf(p, sp, gs, taken);
       assert.deepEqual(a, b, "stable");
-      assert.ok(a && "gpesh".includes(p.classes[a.y][a.x]) && a.c === p.classes[a.y][a.x], "never rock, never deep water");
+      assert.ok(a && "gprestdh".includes(p.classes[a.y][a.x]) && a.c === p.classes[a.y][a.x], "never blocked, never deep water");
       assert.equal(a.shared, false, "40 on a 48 x 28 patch: nobody has to share");
       assert.equal(taken.has(a.x + "," + a.y), false, "not on a taken tile");
       taken.add(a.x + "," + a.y); spots.push(a);

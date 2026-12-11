@@ -2,11 +2,11 @@
 // Pure: the patch data (ui/assets/land/land-<patch>.json, made at build time by tools/land-patches) is passed in by the caller.
 //   The seed is made once, at the Station's first run, and kept in the save (st.landSeed); an older save gets one the first time it is read.
 //   The seed picks one of the shipped patches (LAND_PATCHES). A patch's data: { tiles: [48, 28], at, tile, classes: 28 rows of 48 letters },
-//   one letter a tile: g grass, p path, r rock, e reeds, s shallow water, d deep water, h shore.
+//   one letter a tile: g grass, p path, r rock ground, x blocked (a boulder, trunk or cliff), e reeds, s shallow water, d deep water, h shore.
 import { seedFromText } from "../../core/base/random.mjs";
 
 // the shipped patches, in the order the seed picks from (tools/land-patches/README.md: where each came from)
-export const LAND_PATCHES = ["7-26", "3-115", "3-289", "1-195", "2-222", "3-196", "4-68", "3-231"];
+export const LAND_PATCHES = ["7-26", "3-115", "3-289", "1-195", "2-222", "3-196", "4-68", "3-147"];
 
 export function landSeed(st) {
   if (st.landSeed == null) st.landSeed = seedFromText("land:" + st.wid + ":" + st.at) >>> 0;
@@ -15,14 +15,14 @@ export function landSeed(st) {
 export const landPatchOf = (seed) => LAND_PATCHES[(seed >>> 0) % LAND_PATCHES.length];
 
 // Where a kind likes to stand, most liked first (the kind's own word to editorial: a first rule, not a spec). The seed of the mibi chooses
-// among the first four present classes, the most liked the most often (4, 3, 2, 1 parts); never rock and never deep water.
+// among the first four present classes, the most liked the most often (4, 3, 2, 1 parts); never on a blocked tile and never on deep water.
 export const LIKES = {
   S01: ["e", "s", "h", "g"],   // Loika: reeds, shallow water, shore, then grass
   S02: ["g", "h", "p", "s"],   // Untuva: open grass, shore, path, then the shallows
-  S03: ["p", "g", "h", "s"],   // Tuikis: the old path (bare ground), grass, shore, shallows
+  S03: ["r", "p", "g", "h"],   // Tuikis: rock ground (the rock field is home), the old path, grass, shore
   S07: ["h", "p", "g", "s"],   // Azkon: shore, path, grass, then the shallows
 };
-const STAND = new Set(["g", "p", "e", "s", "h"]);
+const STAND = new Set(["g", "p", "r", "e", "s", "h"]);   // rock ground is stone she can stand on; "x" and deep water are not
 
 const mix = (a, b) => { let h = (a ^ Math.imul(b + 0x9e3779b9, 0x85ebca6b)) >>> 0; h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) >>> 0; h = Math.imul(h ^ (h >>> 12), 0x297a2d39) >>> 0; return (h ^ (h >>> 15)) >>> 0; };
 
