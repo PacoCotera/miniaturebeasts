@@ -29,6 +29,7 @@
 {"name":"pieces/paws_0","file":"paws_0.png","sha256":"dcd1693961dc309b938415135366f9d6b489d98b1b704c155556beae61085f66","origin":"rewrite","path":"tools/bake-paws.mjs","made":"taken from the reference's drawing","by":"tools/bake-paws.mjs: the page's PAWS (two ICON.paw('bone'), 16 x 15, index.html f901589 :6293), fresh","desk":"art","sign":"f5afe243fe","licence":"ours"},
 {"name":"pieces/paws_1","file":"paws_1.png","sha256":"444ab7206198c2ed116288202e9f73be8e31e7ab3ffc35a8f2a80ae63bc6b401","origin":"rewrite","path":"tools/bake-paws.mjs","made":"taken from the reference's drawing","by":"tools/bake-paws.mjs: the page's PAWS (two ICON.paw('bone'), 16 x 15, index.html f901589 :6293), older (every fourth pixel gone, :6298)","desk":"art","sign":"900f7e27eb","licence":"ours"},
 {"name":"pieces/paws_2","file":"paws_2.png","sha256":"365c9b62258d8d64749166cc4c6236f5cea9a6b790d69e75dbe734909bd51834","origin":"rewrite","path":"tools/bake-paws.mjs","made":"taken from the reference's drawing","by":"tools/bake-paws.mjs: the page's PAWS (two ICON.paw('bone'), 16 x 15, index.html f901589 :6293), faint (every other pixel gone, :6298)","desk":"art","sign":"29cd1b739d","licence":"ours"},
+{"name":"pieces/cassette_32px","file":"cassette_32px.png","sha256":"599579d53756a92b3a4fed6ca7ea6774947d1c6b6c532a8e53c0b9e0a1a90e64","origin":"pixel-desk","path":"art-jobs/2026-12-11-cassette-field/cassette_32.png","made":"pixel","desk":"pixel","sign":"f12e7b1950","licence":"ours"},
 {"name":"pieces/shadow-blend","file":"shadow-blend.json","sha256":"699c54fdcf2e3b01d2dd3522bde99c4abda372209f1de08cef580465765d8624","origin":"rewrite","path":"baked/pieces-art.json","made":"taken from the reference's code","by":"parity/bake-pieces-art.mjs at e0ab03fd6f8c (shadow.blend of baked/pieces-art.json), which took them from the reference's code at f901589","desk":"art","sign":"table","licence":"ours"}
 ],
 "entries": [
@@ -61,5 +62,6 @@
 {"entry":26,"name":"pieces/shadow-blend-2_night","kind":"table","from":"pieces/shadow-blend"},
 {"entry":27,"name":"pieces/paws_0","kind":"picture","w":16,"h":15,"dx":0,"dy":0,"from":"pieces/paws_0","colours":"nearest"},
 {"entry":28,"name":"pieces/paws_1","kind":"picture","w":16,"h":15,"dx":0,"dy":0,"from":"pieces/paws_1","colours":"nearest"},
-{"entry":29,"name":"pieces/paws_2","kind":"picture","w":16,"h":15,"dx":0,"dy":0,"from":"pieces/paws_2","colours":"nearest"}
+{"entry":29,"name":"pieces/paws_2","kind":"picture","w":16,"h":15,"dx":0,"dy":0,"from":"pieces/paws_2","colours":"nearest"},
+{"entry":30,"name":"pieces/cassette_32px","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"pieces/cassette_32px","colours":"nearest"}
 ] }
