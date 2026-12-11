@@ -376,6 +376,7 @@ void word_bottomLine(void) {
     int right = spec_bool(P, "narrow", 0) && strcmp(bsc, "cargo") == 0 ? v_si(F, "regions.back.narrowRight", v_si(F, "regions.back.right", 0)) : v_si(F, "regions.back.right", 0);
     draw_back(s, right, back_extra, r);
   }
+  areas_load();   /* the page's touch areas (her page's rows and pill) stand beside the line's words */
   (void)b;
 }
 

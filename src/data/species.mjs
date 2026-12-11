@@ -3,9 +3,11 @@
 // How many kinds there are.
 export const SP_N = 20;
 // The kinds the draw tells apart by number: the Loika, the only one with a curled picture, and the Tuikis, whose calm poses
-// stop its idle bob in the place.
+// stop its idle bob in the place; and the Untuva and the Azkon, whose game frames the draw reads as the Loika's idle and walk.
 export const SP_LOIKA = 0;
 export const SP_TUIKIS = 1;
+export const SP_UNTUVA = 2;
+export const SP_AZKON = 6;
 // The land kinds the kind lives on: one bit for each land code of the reference's L (0 meadow .. 3 wood), from SPECIES[sp].hab.
 export const SP_HAB = Uint8Array.from([3, 12, 11, 8, 9, 9, 4, 1, 8, 2, 8, 1, 6, 2, 1, 4, 1, 5, 2, 8]);
 // The bits of SP_FLAGS: the kind takes the fruit (SPECIES[sp].eats).
@@ -69,6 +71,3 @@ export const SP_SHED_BELOW = Uint32Array.from([
   429496730, 429496730, 429496730, 429496730, 429496730,
   429496730, 429496730, 429496730, 429496730, 429496730,
 ]);
-// The kinds of the home region, the only one the rewrite has, in the reference's order (regions.mjs STARTERS; hereKinds, index.html).
-export const REGION_KINDS_HOME = Uint8Array.from([0, 1, 2]);
-export const REGION_KINDS_HOME_N = 3;

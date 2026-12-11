@@ -8,7 +8,8 @@ import { png_decode } from '../../tools/png.mjs';
 import { PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
 import { undrawn_slots } from '../../parity/palette-free.mjs';
 import {
-  CREATURE_FRAMES, CREATURE_KINDS, CREATURE_ROW_N, CREATURE_SIZE, CREATURE_MINI_SIZE, CREATURE_BEATS, CREATURE_BEAT_LOOK_SADDLED,
+  CREATURE_FRAMES, CREATURE_ROWS, CREATURE_MINIS, CREATURE_ROW_N, CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_ROW_MINI,
+  CREATURE_GAME_KINDS, creature_row_get, CREATURE_SIZE, CREATURE_MINI_SIZE, CREATURE_BEATS, CREATURE_BEAT_LOOK_SADDLED,
   CREATURE_BEAT_GROOM_PLAIN, CREATURE_BEAT_GROOM_SADDLED, CREATURE_CURL_FRAMES, CREATURE_IDLE_FRAMES, CREATURE_WALK_FRAMES,
 } from '../data/creatures.mjs';
 
@@ -24,7 +25,7 @@ test('the pack loads, with their colours put on the palette at the numbers it na
   const r = creatureart_load(pack, palette);
   assert.equal(r.err, PACK_OK);
   assert.equal(r.art.frames.length, CREATURE_FRAMES);
-  assert.equal(r.art.minis.length, CREATURE_KINDS);
+  assert.equal(r.art.minis.length, CREATURE_MINIS);
   assert.equal(r.art.frames[0].length, CREATURE_SIZE * CREATURE_SIZE);
   assert.equal(r.art.minis[0].length, CREATURE_MINI_SIZE * CREATURE_MINI_SIZE);
   assert.equal(r.art.loika_top, tables['creature/top_loika'][0]);
@@ -92,11 +93,47 @@ test('the 17 beats are 17 different pictures', () => {
   assert.equal(seen.size, CREATURE_BEATS);
 });
 
-test('the rows: the Loika has her ten game frames, the Tuikis step and hop, the Untuva the idle alone; frames follow in order', () => {
+test('the rows: the Loika, the Untuva and the Azkon have ten game frames, the Tuikis step and hop; kinds 3 to 5 none', () => {
   const rows = Array.from(creatureart_load(pack, new Uint8Array(768)).art.rows);
-  assert.equal(rows.length, CREATURE_KINDS * CREATURE_ROW_N);
-  // first frame, frames, 1 + the mini's place, hop
-  assert.deepEqual(rows, [0, 10, 1, 1, 10, 2, 2, 1, 12, 1, 3, 0]);
+  assert.equal(rows.length, CREATURE_ROWS * CREATURE_ROW_N);
+  // first frame, frames, 1 + the mini's place (0: none; the Azkon's waits for her sign), hop, by kind number
+  assert.deepEqual(rows, [0, 10, 1, 1, 10, 2, 2, 1, 12, 10, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 22, 10, 0, 0]);
+});
+
+test('a kind\'s row is found by its number: kinds 0, 1, 2 and 6 have their frames, kinds 3 to 5 and past the table none', () => {
+  const rows = creatureart_load(pack, new Uint8Array(768)).art.rows;
+  const frames = [0, 1, 2, 6].map((kind) => creature_row_get(rows, kind, CREATURE_ROW_FRAMES));
+  assert.deepEqual(frames, [10, 2, 10, 10]);
+  assert.deepEqual([0, 1, 2, 6].map((kind) => creature_row_get(rows, kind, CREATURE_ROW_FIRST)), [0, 10, 12, 22]);
+  assert.deepEqual([0, 1, 2, 6].map((kind) => creature_row_get(rows, kind, CREATURE_ROW_MINI)), [1, 2, 3, 0]);
+  for (const kind of [3, 4, 5, 7, 19]) assert.equal(creature_row_get(rows, kind, CREATURE_ROW_FRAMES), 0, 'kind ' + kind);
+});
+
+test('the kinds drawn from game frames are the kinds whose row holds idle four and walk six', () => {
+  const rows = creatureart_load(pack, new Uint8Array(768)).art.rows;
+  for (let kind = 0; kind < CREATURE_ROWS; kind++) {
+    const whole = creature_row_get(rows, kind, CREATURE_ROW_FRAMES) === CREATURE_IDLE_FRAMES + CREATURE_WALK_FRAMES;
+    assert.equal(((CREATURE_GAME_KINDS >> kind) & 1) === 1, whole, 'kind ' + kind);
+  }
+});
+
+test('the Untuva has four idle and six walk frames of her own (the idle a breath loop of two pictures)', () => {
+  const art = creatureart_load(pack, new Uint8Array(768)).art;
+  const key = (pic) => Array.from(pic).join();
+  const mine = art.frames.slice(12, 22);
+  assert.equal(new Set(mine.slice(0, CREATURE_IDLE_FRAMES).map(key)).size, 2);
+  assert.equal(key(mine[0]), key(mine[3]));
+  assert.equal(key(mine[1]), key(mine[2]));
+  assert.equal(new Set(mine.slice(CREATURE_IDLE_FRAMES).map(key)).size, CREATURE_WALK_FRAMES);
+});
+
+test('the Azkon has four idle and six walk frames of her own, none the Loika\'s', () => {
+  const art = creatureart_load(pack, new Uint8Array(768)).art;
+  const key = (pic) => Array.from(pic).join();
+  const hers = art.frames.slice(22, 32).map(key);
+  assert.equal(new Set(hers).size, 10);
+  const loikas = new Set(art.frames.slice(0, 10).map(key));
+  assert.ok(hers.every((frame) => !loikas.has(frame)));
 });
 
 test('the Loika has four idle, six walk and four sleep frames of her own, all different where a beat moves her', () => {

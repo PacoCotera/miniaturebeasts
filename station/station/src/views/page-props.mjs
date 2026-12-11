@@ -44,9 +44,6 @@ export function originOf(m, Sg) {
 // One petal a trait: 1 seen, 0 not yet. A chapter about her body is seen once it is looked at (all its petals); a chapter about what she does fills a petal a trait by watching her.
 const petalsOf = (m, ch) => { const looked = S.pageRead(m).includes(ch.id); return ch.traits.map((t) => ((t.nature === "doing" ? S.pageKnown(m, t) >= 1 : looked) ? "1" : "0")).join(","); };
 
-// A cell's left edge: n cells of w, space-between, `inset` from both edges (regions.page.rail.cell.rule)
-export const cellX = (i, n, W, c) => c.inset + (n > 1 ? Math.floor((i * (W - 2 * c.inset - n * c.w)) / (n - 1)) : 0) + i * c.w;
-
 // Her chapter (station-match-5; the accepted walk-4-scale and walk-4-copies): ✓ on a chapter of her page opens it (ui.pods.at "scale"), the trait in hand is ui.pods.trait. It is the same `page` state: the stage is the
 // `pagescale` picture and `page.scale.texts` are the words over it, each placed from pods.json regions.page.scale. The trait is read from pageModel (her page's own rule: a doing trait a stretch, a mark after the lens).
 // A trait that is a set shows its chip and one plain line until the set slice; everything else is the scale.
@@ -176,6 +173,34 @@ function boardScreen(view, m, spec, req, mibi, fr) {
   return { name: "", origin: "", tag: "", stage, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
 }
 
+// Her chapter marks, kept in the old window's coordinates (page.mjs PAGE_SPOTS), stand on her body at the wide form's size: the body box maps one to the other
+function markSpots(sid, chs, ch, mibi, body) {
+  const k = body.w / PAGE_BODY_BOX.w, mapX = (x) => Math.round(body.x + (x - PAGE_BODY_BOX.x) * k), mapY = (y) => Math.round(body.y + (y - PAGE_BODY_BOX.y) * k);
+  return pageSpotsOf(sid).filter((s) => chs.some((c) => c.id === s.chapter)).map((s) => ({
+    chapter: s.chapter, at: [mapX(s.at[0]), mapY(s.at[1])], line: [mapX(s.line[0]), mapY(s.line[1]), mapX(s.line[2]), mapY(s.line[3])],
+    ring: ch && s.chapter === ch.id ? petalsOf(mibi, ch) : "" }));
+}
+// A row a chapter: its petals, the line at the right, where it stands; the rows fill from `top`, a kind with more chapters than fit starts higher, never below the foot (the face places the words by the same rule)
+function railCells(mibi, chs, hand, Sg, Wd) {
+  const Rw = Wd.rows, top = Math.min(Rw.top, Wd.rect[3] - 12 - (chs.length * (Rw.h + Rw.gap) - Rw.gap));
+  return chs.map((c, i) => {
+    const p = petalsOf(mibi, c), left = p.split(",").filter((x) => x === "0").length;
+    const sub = isDoings(c) ? (left ? Sg.railWatch : Sg.railDone) : fill(left ? Sg.railToSee : Sg.railSeen, { n: left || c.traits.length });
+    return { id: c.id, name: c.name, sub, petals: p, hand: i === hand, y: top + i * (Rw.h + Rw.gap) };
+  });
+}
+// Her page's rows and its stage picture: the one `pagestage` picture (pods.json regions.page.wide)
+function railStage(spec, req, mibi, Sg, lane) {
+  const Wd = spec.regions.page.wide, Rw = Wd.rows, sid = S.speciesOf(mibi), fr = frameOf(sid), chs = fr ? fr.chapters : [];
+  const hand = clamp(lane ?? 0, 0, Math.max(0, chs.length - 1)), ch = chs[hand] ?? null, spots = markSpots(sid, chs, ch, mibi, Wd.body), cells = railCells(mibi, chs, hand, Sg, Wd);
+  const cp = coatProp(sid, mibi, fr), marks = spots.map((s) => `${s.chapter}:${s.ring}`).join("|");
+  const key = hash((cp.coat ?? "") + "|" + marks + "|" + cells.map((c) => `${c.id}:${c.petals}`).join("|") + "|" + (ch ? ch.id : "-"));
+  const rows = { x: Rw.x, w: Rw.w, h: Rw.h, radius: Rw.radius, fill: Rw.fill, ring: Rw.ring, ringX: Rw.ringX, frame: Rw.frame, cells: cells.map((c) => ({ chapter: c.id, y: c.y, petals: c.petals, hand: c.hand })) };
+  const stage = req({ kind: "pagestage", id: `pagestage:${sid}:${key}`, species: sid, ...cp, size: Wd.rect.slice(2), left: Wd.left, panel: Wd.panel, body: Wd.body, spots, hand: ch ? ch.id : "",
+    tag: Wd.tag.rect, radius: Wd.tag.radius, tagKey: Wd.tag.key, rows });
+  return { cells, stage, Wd, Rw, hand, ch };
+}
+
 // The page's view: { mode: "page", page: {...}, line, targets, cur, requests }
 export function pageView(view, m, spec, req) {
   const { st, ui } = m, Sg = spec.strings.read, mibi = S.mibiById(st, ui.page);
@@ -183,24 +208,16 @@ export function pageView(view, m, spec, req) {
   { const fr0 = frameOf(S.speciesOf(mibi)), chs0 = fr0 ? fr0.chapters : [], ch0 = chs0[clamp(ui.lane ?? 0, 0, Math.max(0, chs0.length - 1))];
     if (ui.at === "board" && fr0) { view.page = boardScreen(view, m, spec, req, mibi, fr0); view.line = { ok: null, back: S.cap(mibi.name), subject: "", need: "" }; view.targets = [{ id: "trait", group: "trait" }]; view.cur = "trait"; view.resolve = {}; return view; }
     if (ui.at === "scale" && ch0) { view.page = scaleScreen(view, m, spec, req, mibi, fr0, ch0); const hand = chs0.indexOf(ch0); view.line = { ok: null, back: S.cap(mibi.name), subject: "", need: "" }; view.targets = chs0.map((c, i) => ({ id: "rail." + i, group: "rail", index: i })); view.cur = "rail." + hand; view.resolve = {}; return view; } }
-  const R = spec.regions.page, C = R.rail.cell, sid = S.speciesOf(mibi), fr = frameOf(sid), chs = fr ? fr.chapters : [], hand = clamp(ui.lane ?? 0, 0, Math.max(0, chs.length - 1)), ch = chs[hand] ?? null;
-  const spots = pageSpotsOf(sid).filter((s) => chs.some((c) => c.id === s.chapter)).map((s) => ({ chapter: s.chapter, at: s.at, line: s.line, ring: ch && s.chapter === ch.id ? petalsOf(mibi, ch) : "" }));
-  const cells = chs.map((c, i) => {
-    const p = petalsOf(mibi, c), left = p.split(",").filter((x) => x === "0").length, x = cellX(i, chs.length, R.rect[2], C);
-    const sub = isDoings(c) ? (left ? Sg.railWatch : Sg.railDone) : fill(left ? Sg.railToSee : Sg.railSeen, { n: left || c.traits.length });
-    return { id: c.id, name: c.name, sub, x, petals: p, hand: i === hand };
-  });
-  const cp = coatProp(sid, mibi, fr), key = hash((cp.coat ?? "") + "|" + spots.map((s) => `${s.chapter}:${s.ring}`).join("|") + "|" + cells.map((c) => `${c.id}:${c.petals}`).join("|") + "|" + (ch ? ch.id : "-"));
-  const stage = req({ kind: "pagestage", id: `pagestage:${sid}:${key}`, species: sid, ...cp, size: R.rect.slice(2), body: { x: PAGE_BODY_BOX.x, y: PAGE_BODY_BOX.y, w: PAGE_BODY_BOX.w }, spots, hand: ch ? ch.id : "", tag: R.tag.rect, radius: R.tag.radius, keys: [R.hints.chapters.key, R.hints.look.key],
-    rail: { y: R.rail.rect[1], h: R.rail.rect[3], ring: C.ring, cy: R.rail.rect[1] + C.ringCy, grad: C.gradient, frame: C.frame, w: C.w, cells: cells.map((c) => ({ chapter: c.id, x: c.x, petals: c.petals, hand: c.hand })) } });
+  const { cells, stage, Wd, Rw, hand, ch } = railStage(spec, req, mibi, Sg, ui.lane);
   const name = S.cap(mibi.name);
-  view.page = { name, origin: originOf(mibi, Sg), tag: Sg.board, stage, hints: { chapters: Sg.pageHintChapters, look: Sg.pageHintLook }, rail: { cells: cells.map((c) => ({ id: c.id, name: c.name, sub: c.sub, hand: c.hand })) } };
+  view.page = { name, origin: originOf(mibi, Sg), tag: Sg.board, stage, wide: true, rail: { cells: cells.map((c) => ({ id: c.id, name: c.name, sub: c.sub, hand: c.hand })) } };
   // ← from her page goes to the room she was opened from, or to the nursery
   const leavesTo = m.ui.pageBack ? m.frameSpec.strings.answer.rooms.habitat : spec.strings.nursery.crumb;
-  view.line = { ok: ch ? fill(isDoings(ch) ? Sg.open : Sg.pageLook, { chapter: ch.name }) : null, back: leavesTo, subject: ch ? fill(Sg[S.pageRead(mibi).includes(ch.id) ? "pageKnown" : isDoings(ch) ? "pageWatch" : "pageSurprise"], { chapter: ch.name }) : "", need: "" };   // not drawn on her page (no foot line); the intents and tests still read it
-  view.targets = cells.map((c, i) => ({ id: "rail." + i, group: "rail", index: i }));   // the cells; the frame on the chapter in hand is the ring
-  // a finger on a chapter mark: the lane goes there, then ✓
-  view.areas = cells.map((c, i) => ({ id: "rail." + i, rect: [c.x, R.rail.rect[1], C.w, R.rail.rect[3]] }));
+  // the foot line as a room's: ✓'s word at the left, what the pad does in the middle (with the pad's sign), ← and its place at the right
+  view.line = { ok: ch ? Sg.pageHintLook : null, back: leavesTo, subject: "\u25c0\u25b6 " + Sg.pageHintChapters, need: "" };
+  view.targets = cells.map((c, i) => ({ id: "rail." + i, group: "rail", index: i }));   // the rows; the frame on the chapter in hand is the ring
+  // a finger on a row: the lane goes there, then ✓; a finger on the pill opens her board (the blue key)
+  view.areas = [...cells.map((c, i) => ({ id: "rail." + i, rect: [Rw.x, c.y, Rw.w, Rw.h] })), { id: "tag", rect: Wd.tag.rect }];
   view.cur = hand < cells.length ? "rail." + hand : null; view.resolve = {};
   return view;
 }

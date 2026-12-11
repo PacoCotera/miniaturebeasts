@@ -1,17 +1,21 @@
-// Bakes the pictures of the kinds a region holds (REGION_KINDS_HOME: Loika, Tuikis, Untuva) from the reference's own signed tokens (the
+// Bakes the pictures of the kinds a region holds (data/home-kinds.mjs: Loika, Tuikis, Untuva) and the Azkon's from the reference's own
+// signed tokens (the
 // art desk's: data/tokens.mjs SPECIES_ART idle and mini, STEP_ART step) and saves them as sources of assets/creature/: each frame and
 // mini as a picture in the token's own colours, and the tables as one table source (docs/assets.md, 'A kind comes in'). The pictures are
 // put on the 256-colour palette of assets/walk/palette.json by `tools/art-pack.mjs`: a colour the palette holds exactly keeps its number,
 // a colour it lacks (theirs, and the page's dusk-lit and night colours of them) takes a free number, and nothing is redrawn. One row a
 // kind says where its 32 x 32 frames start, how many it has (1: the idle; 2: the idle and the step), whether it has a 12 x 12 mini and
 // whether its step is drawn 1 px higher.
-//   node tools/bake-creature-art.mjs --ref <tree> --beats <folder> --frames <folder> --eat <folder> --poses <folder>
+//   node tools/bake-creature-art.mjs --ref <tree> --beats <folder> --frames <folder> --eat <folder> --poses <folder> --azkon <folder>
+//     --untuva <folder>
 //   write assets/creature/; add --check to bake again and compare with the files
 // <tree> is the reference's tree, the first <folder> the pixel desk's marks folder of the beats and the second the Loika's game frames
 // (idle-0..3, walk-0..5, sleep-0..3 as signed by the art director;
 // tools/credit-runner/runs/loika-game-frames-4/frames/) and the third her eat
 // frames (eat-0..3, signed the same way; tools/credit-runner/runs/loika-eat-frames-1/sel/) and the fourth her alert (alert-0..1) and shake
-// (shake-0..3) frames (tools/credit-runner/runs/loika-alert-shake-frames-2/sel/).
+// (shake-0..3) frames (tools/credit-runner/runs/loika-alert-shake-frames-2/sel/) and the fifth the Azkon's game frames (idle-0..3,
+// walk-0..5; tools/credit-runner/runs/azkon-game-frames-3/frames/) and the sixth the Untuva's (idle-0..3, walk-0..5;
+// tools/credit-runner/runs/untuva-game-frames-1/sel/), signed the same way.
 // It ends with a line when the numbers the colours take are not the `kinds` range of the palette's source: move them there.
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -20,12 +24,14 @@ import { join, extname } from 'node:path';
 import { free_slots, range_numbers } from '../parity/palette-free.mjs';
 import { table_read, picture_read, sources_write } from './art-source.mjs';
 import { png_decode } from './png.mjs';
-import { REGION_KINDS_HOME } from '../src/data/species.mjs';
+import { HOME_KINDS } from '../src/data/home-kinds.mjs';
+import { SP_AZKON, SP_UNTUVA } from '../src/data/species.mjs';
+import { CREATURE_ROWS } from '../src/data/creatures.mjs';
 import { grade, GRADES } from '../parity/bake-day-light.mjs';
 
 const SIZE = 32;
 const MINI_SIZE = 12;
-const options = { ref: '', beats: '', frames: '', eat: '', poses: '', check: false };
+const options = { ref: '', beats: '', frames: '', eat: '', poses: '', azkon: '', untuva: '', check: false };
 for (let i = 2; i < process.argv.length; i++) {
   if (process.argv[i] === '--check') options.check = true;
   else if (process.argv[i] === '--ref') options.ref = process.argv[++i];
@@ -33,11 +39,14 @@ for (let i = 2; i < process.argv.length; i++) {
   else if (process.argv[i] === '--frames') options.frames = process.argv[++i];
   else if (process.argv[i] === '--eat') options.eat = process.argv[++i];
   else if (process.argv[i] === '--poses') options.poses = process.argv[++i];
+  else if (process.argv[i] === '--azkon') options.azkon = process.argv[++i];
+  else if (process.argv[i] === '--untuva') options.untuva = process.argv[++i];
   else throw new Error('unknown argument ' + process.argv[i]);
 }
-if (!options.ref || !options.beats || !options.frames || !options.eat || !options.poses) {
+if (!options.ref || !options.beats || !options.frames || !options.eat || !options.poses || !options.azkon || !options.untuva) {
   throw new Error('--ref <reference tree>, --beats <the pixel desk\'s beat marks folder>, --frames <her game frames folder> '
-    + '--eat <her eat frames folder> and --poses <her alert and shake frames folder> are needed');
+    + '--eat <her eat frames folder>, --poses <her alert and shake frames folder> --azkon <the Azkon\'s frames folder>, '
+    + '--untuva <the Untuva\'s game frames folder> are needed');
 }
 
 const harness = await import(pathToFileURL(join(options.ref, 'prototypes/exploration/tests/page-harness.mjs')).href);
@@ -63,7 +72,8 @@ const rgb_of = (token) => token.rgb.map(packed);
 // The kinds' frames, as the page draws them: the idle, and the step's second frame for a kind that steps. The step's first frame is the
 // idle picture itself (checked), so it is not kept.
 const hoppers = JSON.parse(page.run('JSON.stringify(HOPPER_SP)'));
-const kinds = Array.from(REGION_KINDS_HOME).map((sp) => {
+// The kinds the pack holds: the home region's and the Azkon, whose pictures are in the pack before she is in the land.
+const kinds = [...HOME_KINDS, SP_AZKON].map((sp) => {
   const idle = token(`creatureArt(${sp}, 'idle', 0, 1, false, false)`, SIZE);
   const steps = page.run(`!!stepFrames(STEP_ART[${sp}], false)`) === true;
   const frames = [idle];
@@ -72,7 +82,8 @@ const kinds = Array.from(REGION_KINDS_HOME).map((sp) => {
     if (rgb_of(first).join() !== rgb_of(idle).join()) throw new Error('the step 0 of kind ' + sp + ' is not its idle picture');
     frames.push(token(`creatureArt(${sp}, 'step', 1, 1, false, false)`, SIZE));
   }
-  const mini = token(`miniArt(${sp}, false)`, MINI_SIZE);
+  // Her mini waits for the art desk's sign: the gate refuses a picture with none unless the lead names it in tools/assets-floor.json.
+  const mini = sp === SP_AZKON ? null : token(`miniArt(${sp}, false)`, MINI_SIZE);
   return { sp, name: page.run(`SPECIES[${sp}].name`).toLowerCase(), frames, mini, hop: hoppers.includes(sp) ? 1 : 0 };
 });
 // The Loika's game frames (the art director's signed ones, kept byte for byte): her idle (4, one a beat), her walk (6, one a half step),
@@ -133,6 +144,46 @@ const GAME_FRAMES = [
   { name: 'shake-3', sign: '7c2fa394e9',
     sha256: '570ebdbcc78937f7f25b6705bbdbea710b04a2ecb5d39f94b760a1168b968432' },
 ];
+// The Azkon's game frames (the art director's signed ones, slot pixel/azkon-game/<name>, kept byte for byte): her idle (4) and her walk
+// (6), 32 x 32 pictures of the 7 colours of her token in the reference.
+const AZKON_FRAMES = [
+  { name: 'idle-0', sign: '7fad233ec4', sha256: '1e20b42e494ddb9246f342b43dfde660f98263d5f00d13868942ed62d755f434' },
+  { name: 'idle-1', sign: 'b13568280b', sha256: '9dc99da1e1764b8f7526a85b7eb00d4c776665d5220926b38125461b6030bb57' },
+  { name: 'idle-2', sign: '9f4eea581c', sha256: '41904ce087ae70527e45ef45a5060d399a59dd76fc7f4f7891745155dfd61d7d' },
+  { name: 'idle-3', sign: '1c7bbde443', sha256: 'd677d97715d3002808175362a80d8f23ab71c086a262879adf45bc7380a51cf3' },
+  { name: 'walk-0', sign: '35a8ab5177', sha256: 'b4bac5156fd4520061b152a56384d5908c67276158a84af520f1cbf89eba90d4' },
+  { name: 'walk-1', sign: 'aa51fc1e1e', sha256: '18c39ca413ca5523810f1bac1a4bb215d7b1ade7c1b04ef1052c552623c78305' },
+  { name: 'walk-2', sign: '146cc48ee3', sha256: '2cfc4d0d49e38e7fa57fdb18fab30ef7ec0eafd8d8a040bcaf5e00893da3f5d0' },
+  { name: 'walk-3', sign: '9f007acc84', sha256: '5c9c4ee34d4c54c288adf97c6b0034326527198c509d10296ee3911af2e8ff8f' },
+  { name: 'walk-4', sign: '5e6d4b9b6a', sha256: '9ecb33ceb88b39bccc8b053e42e7972eefa331f1cd06b8a425df7ceb16b514c0' },
+  { name: 'walk-5', sign: '79422147c8', sha256: '654a337b824eb4703d4abc7eeaa8d6cf36cee766f2d70debd2f3273ff7d2d495' },
+];
+const AZKON_FOLDER = 'tools/credit-runner/runs/azkon-game-frames-3/frames/';
+// The Untuva's game frames (signed the same way, slot pixel/untuva-game/<name>): her idle (4, one a beat; idle-2 is the file of idle-1 and
+// idle-3 the file of idle-0, a breath loop) and her walk (6, one a half step). Their colours are her signed token's own.
+const UNTUVA_FRAMES = [
+  { name: 'idle-0', sign: '7aa9df958d',
+    sha256: 'd4f2e1c91470c2c7a2119dd15e2503d1b9249b333cdb586c562d916f27686959' },
+  { name: 'idle-1', sign: '65513ced46',
+    sha256: '2579eb171ff8875546d39eb7c25fa5218c089646f8dc53b9e03f5c664413accd' },
+  { name: 'idle-2', sign: '65513ced46',
+    sha256: '2579eb171ff8875546d39eb7c25fa5218c089646f8dc53b9e03f5c664413accd' },
+  { name: 'idle-3', sign: '7aa9df958d',
+    sha256: 'd4f2e1c91470c2c7a2119dd15e2503d1b9249b333cdb586c562d916f27686959' },
+  { name: 'walk-0', sign: 'd08102888b',
+    sha256: '1550f9854e00ac413e55b5cfa96924ae6bf565945a6d53b38531130c1fde09ee' },
+  { name: 'walk-1', sign: 'ac5a114de7',
+    sha256: '3d87c577e18e945668ac656929d85d83c2944a187bc21de408579ae5ae6c8dc3' },
+  { name: 'walk-2', sign: '6bb6714573',
+    sha256: '4fca6ac0fa22dfe6f9daf32246d29af61b1712c403df5875a9240d8b131e6452' },
+  { name: 'walk-3', sign: 'b262b92bac',
+    sha256: 'eb9b66dcd9c5b032c11159431f2db19ff1125099aa903bb296b42066709989c8' },
+  { name: 'walk-4', sign: '54a360c929',
+    sha256: '3f64a863ebb1f1088b5a0973eeea994ac7dfd7d41c64ff3d608f0d17e71796c7' },
+  { name: 'walk-5', sign: '1be55f3ff6',
+    sha256: 'f8259bf3c6933f400573a405a51e2fc38f688c3adfa5baee23751c21b45a643b' },
+];
+const UNTUVA_FOLDER = 'tools/credit-runner/runs/untuva-game-frames-1/sel/';
 const LOIKA_IDLE_FRAMES = 4;   // her frames in the pack: these idle ones, then 6 of her walk
 const GAME_FOLDER = 'tools/credit-runner/runs/loika-game-frames-4/frames/';
 const EAT_FOLDER = 'tools/credit-runner/runs/loika-eat-frames-1/sel/';
@@ -140,15 +191,19 @@ const POSE_FOLDER = 'tools/credit-runner/runs/loika-alert-shake-frames-2/sel/';
 // Where a signed frame is: its folder in the job that made it, and the folder the baker is given for it.
 const is_pose = (name) => name.startsWith('alert-') || name.startsWith('shake-');
 const given_of = (name) => (name.startsWith('eat-') ? options.eat : is_pose(name) ? options.poses : options.frames);
-const folder_of = (name) => (name.startsWith('eat-') ? EAT_FOLDER : is_pose(name) ? POSE_FOLDER : GAME_FOLDER);
 const signed_rows = JSON.parse(readFileSync(join(options.ref, 'art/signed.json'), 'utf8'));
 const EXT = extname(signed_rows.signed[0].path);   // the reference's picture files all carry one extension
+const with_mini = kinds.filter((k) => k.mini !== null);   // the kinds that have a mini, in the order of the pack's minis
 const loika_kind = kinds.find((k) => k.sp === 0);
-const signed_idle = loika_kind.frames[0];   // the page's token of her idle: the colours' page numbers
-const page_of_rgb = new Map();
-signed_idle.rgb.forEach((colour, i) => { if (colour) page_of_rgb.set(packed(colour), signed_idle.page[i]); });
-const game_files = GAME_FRAMES.map((frame) => {
-  const bytes = readFileSync(join(given_of(frame.name), frame.name + EXT));
+const azkon_kind = kinds.find((k) => k.sp === SP_AZKON);
+const untuva_kind = kinds.find((k) => k.sp === SP_UNTUVA);
+// A signed frame as the pictures of the pack take it: the file read from `folder`, its sha256 the signed one, 32 x 32, whole pixels, and
+// every colour one of the kind's own token (`own`: the page's token of its idle, whose colours' page numbers the frame takes; the dusk
+// and night tables are the page's).
+function game_file(frame, folder, own) {
+  const page_of_rgb = new Map();
+  own.rgb.forEach((colour, i) => { if (colour) page_of_rgb.set(packed(colour), own.page[i]); });
+  const bytes = readFileSync(join(folder, frame.name + EXT));
   if (createHash('sha256').update(bytes).digest('hex') !== frame.sha256) throw new Error(frame.name + ' is not its signed file');
   const file = png_decode(bytes);
   if (file.width !== SIZE || file.height !== SIZE) throw new Error(frame.name + ' is not ' + SIZE + ' x ' + SIZE);
@@ -161,10 +216,16 @@ const game_files = GAME_FRAMES.map((frame) => {
     if (at === undefined) throw new Error(frame.name + ' has a colour her signed idle does not');
     rgb.push(pixel.slice(0, 3)); page_numbers.push(at);
   }
-  return { ...frame, bytes, token: { ...signed_idle, page: page_numbers, rgb } };
-});
+  return { ...frame, bytes, token: { ...own, page: page_numbers, rgb } };
+}
+const game_files = GAME_FRAMES.map((frame) => game_file(frame, given_of(frame.name), loika_kind.frames[0]));
+const untuva_files = UNTUVA_FRAMES.map((frame) => game_file(frame, options.untuva, untuva_kind.frames[0]));
+const azkon_files = AZKON_FRAMES.map((frame) => game_file(frame, options.azkon, azkon_kind.frames[0]));
 const game_of = (prefix) => game_files.filter((frame) => frame.name.startsWith(prefix));
+const azkon_of = (prefix) => azkon_files.filter((frame) => frame.name.startsWith(prefix));
 loika_kind.frames = [...game_of('idle-'), ...game_of('walk-')].map((frame) => frame.token);
+untuva_kind.frames = untuva_files.map((frame) => frame.token);
+azkon_kind.frames = [...azkon_of('idle-'), ...azkon_of('walk-')].map((frame) => frame.token);
 const curls = game_of('sleep-').map((frame) => frame.token);
 const curl_files = game_of('sleep-');
 // The saddled Loika's four frames (the pixel desk's signed pictures, kept byte for byte): her idle (also her step's
@@ -232,13 +293,21 @@ walk_tokens.forEach((token) => token.rgb.forEach((colour, i) => { if (colour) pa
 // drawn by day only: its colours are the day colours.
 const page_colours = JSON.parse(page.run('JSON.stringify({ rgb: RGB.map((c) => c ? (c[0] << 16) | (c[1] << 8) | c[2] : -1), night: NIGHT, '
   + 'dusk_lit: DUSKLIT_RGB.map((c) => c ? (c[0] << 16) | (c[1] << 8) | c[2] : -1) })'));
-const own = new Set(walk_tokens.flatMap((token) => rgb_of(token)).filter((k) => k >= 0));
+// The numbers the palette has left are the home kinds' (their dusk colours, then their night colours): the Azkon's frames come after them
+// and take what is left, so no colour of a home kind moves when she comes in. Her day colours and her mini are the palette's exactly.
+const colours_of = (tokens) => new Set(tokens.flatMap((token) => rgb_of(token)).filter((k) => k >= 0));
+const own = colours_of(walk_tokens.filter((token) => !azkon_kind.frames.includes(token)));
+const azkon_own = colours_of(azkon_kind.frames);
 const dusk_of = (k) => page_colours.dusk_lit[page_index_of.get(k)];
 // At night the colours are the night grade of the day colours, the grade the ground is drawn with (parity/bake-day-light.mjs), kept exact:
 // the reference's own night table sent them to the page's darkest colours (luma 25 to 58), darker than the ground in the lamp (AD 12-07).
 const night_graded = (k) => packed(grade([k >> 16, (k >> 8) & 255, k & 255], GRADES.night).map(Math.round));
 const night_page = (k) => page_colours.rgb[page_colours.night[page_index_of.get(k)]];
-const base = new Set([...own, ...[...own].map(dusk_of), ...kinds.flatMap((k) => rgb_of(k.mini)).filter((packed) => packed >= 0)]);
+// Her dusk colour the palette has no number for: the nearest colour the palette holds (squared distance in rgb, the lower number first).
+const distance = (one, other) => [16, 8, 0].reduce((sum, shift) => sum + (((one >> shift) & 255) - ((other >> shift) & 255)) ** 2, 0);
+const nearest_held = (k) => [...exact].reduce((best, entry) => (distance(k, entry[0]) < distance(k, best[0]) ? entry : best))[0];
+const dusk_held = (k) => (exact.has(dusk_of(k)) ? dusk_of(k) : nearest_held(dusk_of(k)));
+const base = new Set([...own, ...[...own].map(dusk_of), ...with_mini.flatMap((k) => rgb_of(k.mini)).filter((packed) => packed >= 0)]);
 // The colours of theirs the palette lacks go to palette numbers nothing can draw and the explorer has not taken (the palette source's
 // ranges `kinds` and `free`: free_slots), so they are the signed file's exactly, and the dusk is the page's exactly.
 // They are written with the pictures and put on the palette when it loads: { index, colour }.
@@ -280,7 +349,7 @@ const extra = missing.sort((x, y) => y - x).map((colour, slot) => ({ index: open
 extra.forEach((extra_colour) => exact.set(extra_colour.colour, extra_colour.index));
 const numbers = (token) => token.rgb.map((colour) => (colour ? exact.get(packed(colour)) : 0));
 const frames = walk_tokens.map(numbers);
-const minis = kinds.map((k) => numbers(k.mini));
+const minis = with_mini.map((k) => numbers(k.mini));
 // The row of the Loika's picture where she starts, for the name tag that goes above her (the reference's tagTop): the highest first row.
 const first_row = (token) => Math.floor(token.rgb.findIndex((colour) => colour !== null) / SIZE);
 const top = Math.min(...loika_kind.frames.slice(0, LOIKA_IDLE_FRAMES).map(first_row));
@@ -290,11 +359,15 @@ function table_for(of) {   // each number their walk pictures use goes to the nu
   for (const number of new Set(frames.flat().filter((number) => number))) table[number] = exact.get(of(colour_of_number.get(number)));
   return table;
 }
-const tables = { dusk: table_for(dusk_of), night: table_for(night_of) };
+const tables = { dusk: table_for(dusk_held), night: table_for(night_of) };
 let first = 0;
-const rows = kinds.map((k, index) => {
-  const row = { sp: k.sp, first, frames: k.frames.length, mini: 1 + index, hop: k.hop };
-  first += k.frames.length;
+// One row for each kind number up to the Azkon's, so a reader finds a kind's row by its number (data/creatures.mjs creature_row_get); a
+// kind the pack has no pictures of has a row of zeros.
+const rows = Array.from({ length: CREATURE_ROWS }, (_, sp) => {
+  const index = kinds.findIndex((k) => k.sp === sp);
+  if (index < 0) return { first: 0, frames: 0, mini: 0, hop: 0 };
+  const row = { first, frames: kinds[index].frames.length, mini: with_mini.indexOf(kinds[index]) + 1, hop: kinds[index].hop };
+  first += row.frames;
   return row;
 });
 // What the baker saves, as sources of assets/creature/ (docs/assets.md): each frame and mini as a picture of the token's own colours (the
@@ -318,8 +391,8 @@ function rgba_of(token) {
 
 // The frames, then the minis, in the order of the pack's entries: a kind's idle, its step where it has one; then each kind's mini.
 const kind_frames = (k) => k.frames.map((token, i) => ({ name: k.name + (i === 0 ? '_idle' : '_step'), token }));
-const pictures = [...kinds.filter((k) => k !== loika_kind).flatMap(kind_frames),
-  ...kinds.map((k) => ({ name: 'mini_' + k.name, token: k.mini }))];
+const pictures = [...kinds.filter((k) => k !== loika_kind && k !== untuva_kind && k !== azkon_kind).flatMap(kind_frames),
+  ...with_mini.map((k) => ({ name: 'mini_' + k.name, token: k.mini }))];
 const made = pictures.map(({ name, token }) => ({
   row: { name: 'creature/' + name, ...PICTURE_SOURCE }, picture: { width: token.w, height: token.h, data: rgba_of(token) },
 }));
@@ -327,22 +400,24 @@ const made = pictures.map(({ name, token }) => ({
 const signed_row = (name, path, sign) => ({
   name: 'creature/' + name, origin: 'game', path, made: 'pixel', desk: 'pixel', sign, licence: 'ours',
 });
-const game_row = (frame, name) => ({
-  row: { ...signed_row(name, folder_of(frame.name) + frame.name + EXT, frame.sign),
+const game_row = (frame, name, folder) => ({
+  row: { ...signed_row(name, folder + frame.name + EXT, frame.sign),
     origin: 'pixel-desk' },
   bytes: frame.bytes, file: name + EXT,
 });
 const curl_made = [
-  ...game_of('idle-').map((frame, i) => game_row(frame, 'loika_idle_' + i)),
-  ...game_of('walk-').map((frame, i) => game_row(frame, 'loika_walk_' + i)),
-  ...curl_files.map((frame, i) => game_row(frame, 'loika_curl_' + i)),
+  ...game_of('idle-').map((frame, i) => game_row(frame, 'loika_idle_' + i, GAME_FOLDER)),
+  ...game_of('walk-').map((frame, i) => game_row(frame, 'loika_walk_' + i, GAME_FOLDER)),
+  ...untuva_files.map((frame) => game_row(frame, 'untuva_' + frame.name.replace('-', '_'), UNTUVA_FOLDER)),
+  ...azkon_files.map((frame) => game_row(frame, 'azkon_' + frame.name.replace('-', '_'), AZKON_FOLDER)),
+  ...curl_files.map((frame, i) => game_row(frame, 'loika_curl_' + i, GAME_FOLDER)),
   ...saddled_files.map((one) => ({ row: signed_row('loika_' + one.name, one.path, one.sign), bytes: one.bytes, file: one.file })),
   ...beat_files.map((one) => ({
     row: { ...signed_row(one.name, one.path, one.sign), origin: 'pixel-desk' }, bytes: one.bytes, file: one.file,
   })),
-  ...game_of('eat-').map((frame, i) => game_row(frame, 'loika_eat_' + i)),
-  ...game_of('alert-').map((frame, i) => game_row(frame, 'loika_alert_' + i)),
-  ...game_of('shake-').map((frame, i) => game_row(frame, 'loika_shake_' + i)),
+  ...game_of('eat-').map((frame, i) => game_row(frame, 'loika_eat_' + i, EAT_FOLDER)),
+  ...game_of('alert-').map((frame, i) => game_row(frame, 'loika_alert_' + i, POSE_FOLDER)),
+  ...game_of('shake-').map((frame, i) => game_row(frame, 'loika_shake_' + i, POSE_FOLDER)),
 ];
 const tables_of = {
   'creature/rows': rows.flatMap((row) => [row.first, row.frames, row.mini, row.hop]),

@@ -21,9 +21,9 @@ import { BURST_MS, BURST_FRAME_MS, FLASH_MS, FLOAT_MS, GLINT_MS, BUMP_MS, PULSE_
   from '../data/effects.mjs';
 import { MAPSTRIKE_MS, MAPFLASH_MS } from '../data/map.mjs';
 import { game_cr_clear, game_cr_add } from '../state/creature.mjs';
-import { game_cr_move } from '../state/creature-turn.mjs';
+import { game_cr_move, game_cr_state } from '../state/creature-turn.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
-import { SP_TUIKIS } from '../data/species.mjs';
+import { SP_TUIKIS, SP_AZKON } from '../data/species.mjs';
 import { ST_EAT, ST_ALERT, ST_SHAKE } from '../data/creatures.mjs';
 import { night_eat_set } from '../state/night.mjs';
 
@@ -230,6 +230,28 @@ test('a Loika\'s game frames: four idle ones a beat (417 ms), six walk ones a ha
   assert.ok(wild_pose(fx, g, i, 8500 + WILD_TWEEN_MS, 1).at < 4);
 });
 
+test('an Untuva draws her game frames as a Loika does (idle a beat, walk a half step) but has no eat, alert or shake picture', () => {
+  const g = game_new();
+  game_cr_clear(g);
+  const i = game_cr_add(g, cr_spec({ id: 0, x: 4, y: 4, sp: 2 }));
+  const eater = game_cr_add(g, cr_spec({ id: 1, x: 6, y: 6, sp: 2, st: ST_EAT }));
+  const fx = fx_new();
+  wild_sync(fx, g, 0, 1);
+  const idles = new Set();
+  for (let t = 5000; t < 7500; t += 50) {
+    const pose = wild_pose(fx, g, i, t, 1);
+    idles.add(pose.idle);
+    assert.deepEqual([pose.game, pose.dy, pose.eat, pose.alert, pose.shake], [1, 0, -1, -1, -1]);
+    assert.equal(wild_pose(fx, g, eater, t, 1).eat, -1);
+  }
+  assert.deepEqual([...idles].sort(), [0, 1, 2, 3]);
+  game_cr_move(g, i, 6, 4, 1);
+  wild_sync(fx, g, 8500, 1);
+  const a = wild_pose(fx, g, i, 8500, 1).at;
+  assert.ok(a >= 4 && a < 10);
+  assert.equal(wild_pose(fx, g, i, 8585, 1).at - 4, (a - 4 + 1) % 6);
+});
+
 test('two wild ones keep their own beat (id moves it on by 0.37 of a beat)', () => {
   const g = game_new();
   game_cr_clear(g);
@@ -374,4 +396,19 @@ test('a Loika alert plays alert-0 for 417 ms, then alert-1; a shake plays shake-
   game_here(g).cr_st[alert] = 0;
   wild_sync(fx, g, 20100, 1);
   assert.equal(wild_pose(fx, g, alert, 20100, 1).alert, -1);
+});
+
+test('the Azkon is drawn from her game frames, idle four and walk six, but has none of the Loika\'s eat, alert or shake', () => {
+  const g = game_new();
+  game_cr_clear(g);
+  const i = game_cr_add(g, cr_spec({ id: 0, x: 4, y: 4, sp: SP_AZKON }));
+  const fx = fx_new();
+  wild_sync(fx, g, 0, 1);
+  const idles = new Set();
+  for (let t = 5000; t < 7500; t += 50) idles.add(wild_pose(fx, g, i, t, 1).idle);
+  assert.deepEqual([...idles].sort(), [0, 1, 2, 3]);
+  assert.equal(wild_pose(fx, g, i, 5000, 1).game, 1);
+  game_cr_state(g, i, ST_EAT, 0);
+  const eating = wild_pose(fx, g, i, 5000, 1);
+  assert.deepEqual([eating.eat, eating.alert, eating.shake], [-1, -1, -1]);
 });

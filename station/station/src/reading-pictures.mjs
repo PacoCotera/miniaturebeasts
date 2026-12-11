@@ -128,11 +128,15 @@ function qMark(p, d, col, a) {   // the "?" in the chapter colour: a hook and a 
     const dot = Math.hypot(x + 0.5 - cx, y + 0.5 - (cy + s * 0.32)); const m = Math.max(clamp01(w / 2 + 0.5 - best), clamp01(w * 0.7 + 0.5 - dot)); if (m > 0) p.put(y * d + x, col, a * m); }
 }
 
-// ---- her page's stage (station-match-3 slice 1a; the accepted walk-3-page) ----
-// One opaque picture of the phone window's size (530 x 600): the room covered to the window (centred across, 60 % down), a radial shade, her adult master at the body box, the four leader lines, the chips on her
-// body (a 30 px disc with the chapter's 24 x 24 read emblem at 18, nearest), the ring on the chapter in hand (a segmented 70 px chapter mark inside a 88 px orange focus circle), the tag's pill and the two hint keys.
-// The room and her are game masters; the lines, chips, ring, pill and keys are interface drawn by code (rings, bars and keys are UI marks). Text is the face's (v_say), never here.
-// r: { species, size: [w, h], body: { x, y, w }, spots: [{ chapter, at: [x, y], line: [x1, y1, x2, y2], ring: "1,0,..." | "" }], hand, tag: [x, y, w, h], radius, keys: [[x, y, w, h], [x, y, w, h]] }
+// ---- her page's stage (station-match-3 slice 1a; the wide form, the only one) ----
+// One opaque picture of the screen above the foot line (1024 x 552). At the left: the room covered to the left part (centred across, 60 % down), a radial
+// shade, her adult master at the body box, the leader lines, the chips on her body (a 30 px disc with the chapter's 24 x 24 read emblem at 18, nearest) and
+// the ring on the chapter in hand (a segmented 70 px chapter mark inside a 88 px orange focus circle). At the right: the ground, the tag's pill with the
+// blue key's sign, and a column of rows, one a chapter (a 44 px chapter ring; the chapter in hand framed in orange, 2.5 px, 12 % orange fill).
+// The room and her are game masters; the lines, chips, rings, pill and rows are interface drawn by code (rings, bars and keys are UI marks). Text is the face's.
+// r: { species, size: [w, h], left: [x, y, w, h], panel: { x, ground }, body: { x, y, w }, tag: [x, y, w, h], radius, tagKey: [x, y, w, h], hand,
+//   spots: [{ chapter, at: [x, y], line: [x1, y1, x2, y2], ring: "1,0,..." | "" }],
+//   rows: { x, w, h, radius, fill, ring, ringX, frame: { border, fillPct }, cells: [{ chapter, y, petals: "1,0,..", hand }] } }
 export const PAGE_CREAM = [246 / 255, 231 / 255, 184 / 255], PAGE_ORANGE = [240 / 255, 122 / 255, 31 / 255], PAGE_INK = [16 / 255, 20 / 255, 28 / 255], PAGE_BLUE = [143 / 255, 208 / 255, 230 / 255], PAGE_GOLD = [1, 201 / 255, 77 / 255];
 export const segDist = (px, py, x1, y1, x2, y2) => { const dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / L)); return Math.hypot(px - x1 - t * dx, py - y1 - t * dy); };
 export function paintPage(out, x0, y0, x1, y1, f) { const W = out.w, H = out.h; for (let y = Math.max(0, Math.floor(y0)); y < Math.min(H, Math.ceil(y1)); y++) for (let x = Math.max(0, Math.floor(x0)); x < Math.min(W, Math.ceil(x1)); x++) { const r = f(x + 0.5, y + 0.5); if (r && r[1] > 0) out.put(y * W + x, r[0], clamp01(r[1])); } }
@@ -152,15 +156,15 @@ function pageRing(out, cx, cy, S, petalStates, chapter) {   // the chapter mark 
   pageEmblem(out, chapter, cx, cy, 24 * Math.max(1, Math.round(((S * 0.42) / 24) * 2) / 2));
 }
 export function pageStagePicture(r) {
-  const [W, H] = r.size, out = new Pane(W, H), bg = pixels("vivarium-near-day-544x408");
-  for (let i = 0; i < W * H; i++) { out.c.set([27 / 255, 32 / 255, 42 / 255], i * 3); out.a[i] = 1; }
-  if (bg) { const s = Math.max(W / 544, H / 408), bw = Math.round(544 * s), bh = Math.round(408 * s), sc = resample(bg, 544, 408, bw, bh), ox = Math.round((W - bw) * 0.5), oy = Math.round((H - bh) * 0.6);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const X = x - ox, Y = y - oy; if (X < 0 || Y < 0 || X >= bw || Y >= bh) continue; const i = (Y * bw + X) * 4; out.put(y * W + x, [sc[i] / 255, sc[i + 1] / 255, sc[i + 2] / 255], 1); } }
-  { const cx = W * 0.45, cy = H * 0.45, rx = Math.max(cx, W - cx) * Math.SQRT2, ry = Math.max(cy, H - cy) * Math.SQRT2;   // the shade: clear to 45 % of the ellipse, then 42 % of #080a10 out to the corner
-    paintPage(out, 0, 0, W, H, (x, y) => { const t = Math.hypot((x - cx) / rx, (y - cy) / ry); return t <= 0.45 ? null : [[8 / 255, 10 / 255, 16 / 255], 0.42 * clamp01((t - 0.45) / 0.55)]; }); }
+  const [W, H] = r.size, [LX, LY, LW, LH] = r.left, out = new Pane(W, H), bg = pixels("vivarium-near-day-544x408");
+  for (let i = 0; i < W * H; i++) { out.c.set(r.panel.ground.map((v) => v / 255), i * 3); out.a[i] = 1; }
+  if (bg) { const s = Math.max(LW / 544, LH / 408), bw = Math.round(544 * s), bh = Math.round(408 * s), sc = resample(bg, 544, 408, bw, bh), ox = Math.round((LW - bw) * 0.5), oy = Math.round((LH - bh) * 0.6);
+    for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) { const X = x - ox, Y = y - oy; if (X < 0 || Y < 0 || X >= bw || Y >= bh) continue; const i = (Y * bw + X) * 4; out.put((LY + y) * W + LX + x, [sc[i] / 255, sc[i + 1] / 255, sc[i + 2] / 255], 1); } }
+  { const cx = LX + LW * 0.45, cy = LY + LH * 0.45, rx = Math.max(LW * 0.45, LW * 0.55) * Math.SQRT2, ry = Math.max(LH * 0.45, LH * 0.55) * Math.SQRT2;   // the shade: clear to 45 % of the ellipse, then 42 % of #080a10 out to the corner
+    paintPage(out, LX, LY, LX + LW, LY + LH, (x, y) => { const t = Math.hypot((x - cx) / rx, (y - cy) / ry); return t <= 0.45 ? null : [[8 / 255, 10 / 255, 16 / 255], 0.42 * clamp01((t - 0.45) / 0.55)]; }); }
   const body = pixels(coatMaster(`mibi-adult-${r.species}-304x312`, r.species, r.coat));
   if (body) { const bw = r.body.w, bh = Math.round((bw * 312) / 304), sc = resample(body, 304, 312, bw, bh);
-    for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { const X = r.body.x + x, Y = r.body.y + y, i = (y * bw + x) * 4; if (X < 0 || Y < 0 || X >= W || Y >= H || !sc[i + 3]) continue; out.put(Y * W + X, [sc[i] / 255, sc[i + 1] / 255, sc[i + 2] / 255], sc[i + 3] / 255); } }
+    for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { const X = r.body.x + x, Y = r.body.y + y, i = (y * bw + x) * 4; if (X < LX || Y < LY || X >= LX + LW || Y >= LY + LH || !sc[i + 3]) continue; out.put(Y * W + X, [sc[i] / 255, sc[i + 1] / 255, sc[i + 2] / 255], sc[i + 3] / 255); } }
   for (const s of r.spots) { const [x1, y1, x2, y2] = s.line; paintPage(out, Math.min(x1, x2) - 3, Math.min(y1, y2) - 3, Math.max(x1, x2) + 3, Math.max(y1, y2) + 3, (x, y) => [PAGE_CREAM, 0.85 * clamp01(1.5 - segDist(x, y, x1, y1, x2, y2))]); }
   for (const s of r.spots) { const [cx, cy] = s.at;
     if (s.ring) { const R = 44;   // the focus circle (3 px orange, a 4 px halo at 25 %, a soft glow at 40 %) round the chapter mark
@@ -169,25 +173,14 @@ export function pageStagePicture(r) {
       pageRing(out, cx, cy, 70, s.ring.split(","), s.chapter); }
     else { paintPage(out, cx - 16, cy - 16, cx + 16, cy + 16, (x, y) => { const d = Math.hypot(x - cx, y - cy); return d <= 15.5 ? (d >= 13 ? [PAGE_CREAM, 0.8 * clamp01(15.5 - d)] : [PAGE_INK, 0.78]) : null; }); pageEmblem(out, s.chapter, cx, cy, 18); } }
   { const [x, y, w, h] = r.tag; paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => [PAGE_INK, 0.84 * clamp01(0.5 - rrectSd(px, py, x, y, w, h, r.radius))])
-    paintKeys(out, { blue: [x + 5, y + 3, 24, 24] }); }   // the blue key's sign before "All of her": it is the key that opens it
-  { const [x, y, w, h] = r.keys[0];   // the pad key: a rounded square with a 1.5 px edge and the two small triangles
-    paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => { const sd = rrectSd(px, py, x, y, w, h, 9), a = clamp01(0.5 - sd); return a <= 0 ? null : sd > -1.5 ? [[1, 1, 1], 0.3 * a] : [[43 / 255, 49 / 255, 64 / 255], a]; });
-    const cx = x + w / 2, cy = y + h / 2; paintPage(out, cx - 9, cy - 6, cx + 9, cy + 6, (px, py) => { const u = px - cx, v = Math.abs(py - cy); const left = u < -1 && u > -8 && v < ((u + 8) / 7) * 4.5, right = u > 1 && u < 8 && v < ((8 - u) / 7) * 4.5; return left || right ? [[244 / 255, 239 / 255, 226 / 255], 1] : null; }); }
-  { const [x, y, w, h] = r.keys[1], cx = x + w / 2, cy = y + h / 2;   // the ✓ key: an orange disc with a white check
-    paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => [PAGE_ORANGE, clamp01(w / 2 + 0.5 - Math.hypot(px - cx, py - cy))]);
-    const a = [cx - 6.5, cy + 0.5], b = [cx - 2, cy + 5], c = [cx + 7, cy - 5];
-    paintPage(out, cx - 10, cy - 10, cx + 10, cy + 10, (px, py) => [[1, 1, 1], clamp01(1.7 - Math.min(segDist(px, py, a[0], a[1], b[0], b[1]), segDist(px, py, b[0], b[1], c[0], c[1])))]); }
-  if (r.rail) pageRail(out, r.rail);
+    paintKeys(out, { blue: r.tagKey }); }   // the blue key's sign before "All of her": it is the key that opens it
+  const Q = r.rows;   // the chapters' rows: a fill, the chapter's ring at the left, the chapter in hand framed (an orange 2.5 px border, 12 % orange fill)
+  for (const c of Q.cells) { const x0 = Q.x, y0 = c.y, F = Q.frame;
+    paintPage(out, x0 - 2, y0 - 2, x0 + Q.w + 2, y0 + Q.h + 2, (x, y) => { const sd = rrectSd(x, y, x0, y0, Q.w, Q.h, Q.radius), edge = clamp01(0.5 - sd); if (edge <= 0) return null;
+      if (!c.hand) return [Q.fill.map((v) => v / 255), edge];
+      const inner = clamp01(0.5 - (sd + F.border)); return [PAGE_ORANGE, inner > 0.999 ? F.fillPct / 100 : edge - inner * (1 - F.fillPct / 100)]; });
+    pageRing(out, x0 + Q.ringX + Q.ring / 2, y0 + Q.h / 2, Q.ring, c.petals.split(","), c.chapter); }
   return out.rgba();
-}
-// The rail band along the foot (round2.css .rail): a fade into the ink (clear at the top, 86 % 22 px down, 95 % at the foot), one 50 px chapter ring a cell and the frame on the chapter in hand (a 2.5 px orange border, 12 % orange fill, radius 14).
-// rail: { y, h, ring, cy, grad: { fadeTo, alpha0, alpha1, alpha2 }, frame: { dx, top, bottom, radius, border, fillPct }, w, cells: [{ chapter, x, petals: "1,0,..", hand }] }
-function pageRail(out, q) {
-  const W = out.w, g = q.grad;
-  paintPage(out, 0, q.y, W, q.y + q.h, (x, y) => { const t = y - q.y, a = t < g.fadeTo ? g.alpha0 + ((g.alpha1 - g.alpha0) * t) / g.fadeTo : g.alpha1 + ((g.alpha2 - g.alpha1) * (t - g.fadeTo)) / (q.h - g.fadeTo); return [PAGE_INK, a]; });
-  for (const c of q.cells) if (c.hand) { const f = q.frame, x0 = c.x + f.dx, y0 = q.y + f.top, w = q.w - 2 * f.dx, h = f.bottom - f.top;
-    paintPage(out, x0 - 2, y0 - 2, x0 + w + 2, y0 + h + 2, (x, y) => { const sd = rrectSd(x, y, x0, y0, w, h, f.radius), edge = clamp01(0.5 - sd), inner = clamp01(0.5 - (sd + f.border)); return edge <= 0 ? null : [PAGE_ORANGE, inner > 0.999 ? (f.fillPct / 100) : edge - inner * (1 - f.fillPct / 100)]; }); }
-  for (const c of q.cells) pageRing(out, c.x + q.w / 2, q.cy, q.ring, c.petals.split(","), c.chapter);
 }
 
 // ---- her chapter: the scale (station-match-5; the accepted walk-4-scale and walk-4-copies) ----

@@ -2,8 +2,9 @@
 // numbers of the walk art's palette, 0 clear) and the colours of them the palette lacked, which it puts on the palette at the numbers the
 // baker found free. The bytes come in from the caller. A bad file comes back as a code (store/pack.mjs), not a throw.
 import {
-  CREATURE_SIZE, CREATURE_MINI_SIZE, CREATURE_KINDS, CREATURE_FRAMES, CREATURE_ROW_N, CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES,
-  CREATURE_ROW_MINI, CREATURE_ENTRY_ROWS, CREATURE_ENTRY_FRAME, CREATURE_ENTRY_MINI, CREATURE_ENTRY_DUSK, CREATURE_ENTRY_NIGHT,
+  CREATURE_SIZE, CREATURE_MINI_SIZE, CREATURE_ROWS, CREATURE_MINIS, CREATURE_FRAMES, CREATURE_ROW_N, CREATURE_ROW_FIRST,
+  CREATURE_ROW_FRAMES, CREATURE_ROW_MINI, CREATURE_ENTRY_ROWS, CREATURE_ENTRY_FRAME, CREATURE_ENTRY_MINI, CREATURE_ENTRY_DUSK,
+  CREATURE_ENTRY_NIGHT,
   CREATURE_ENTRY_EXTRA_AT, CREATURE_ENTRY_EXTRA_COLOUR, CREATURE_ENTRY_TOP, CREATURE_ENTRIES, CREATURE_ENTRY_CURL, CREATURE_CURL_FRAMES,
   CREATURE_SADDLED_CURL_FRAMES, CREATURE_IDLE_FRAMES, CREATURE_WALK_FRAMES,
   CREATURE_ENTRY_SADDLED, CREATURE_SADDLED_FRAMES, CREATURE_ENTRY_SADDLED_CURL, CREATURE_ENTRY_BEAT, CREATURE_BEATS,
@@ -30,21 +31,24 @@ function pictures_of(pack, first, count, size) {
   return pics.includes(null) ? null : pics.map((pic) => pic.pixels);
 }
 
-// Do the rows keep to the pictures there are? The frames of the kinds are the file's frames in order, and a mini is one of its minis.
+// Do the rows keep to the pictures there are? The frames of the kinds with pictures are the file's frames in order, a kind with none has
+// a row of zeros, and a mini is one of the file's minis.
 function rows_whole(rows) {
   let next = 0;
-  for (let k = 0; k < CREATURE_KINDS; k++) {
+  for (let k = 0; k < CREATURE_ROWS; k++) {
     const row = rows.subarray(k * CREATURE_ROW_N, (k + 1) * CREATURE_ROW_N);
     const frames = row[CREATURE_ROW_FRAMES];
+    if (frames === 0 && row.every((number) => number === 0)) continue;
     const too_many = frames > CREATURE_IDLE_FRAMES + CREATURE_WALK_FRAMES;
-    if (row[CREATURE_ROW_FIRST] !== next || frames < 1 || too_many || row[CREATURE_ROW_MINI] > CREATURE_KINDS) return false;
+    if (row[CREATURE_ROW_FIRST] !== next || frames < 1 || too_many || row[CREATURE_ROW_MINI] > CREATURE_MINIS) return false;
     next += frames;
   }
   return next === CREATURE_FRAMES;
 }
 
 // bytes: the file; palette: the walk art's 768 bytes (red, green, blue for each of 256), to which the extra colours are written. Returns {
-// err, art }: art.rows the kinds' rows (CREATURE_ROW_N numbers a kind, by `cr_sp`); art.frames the CREATURE_FRAMES walk pictures and
+// err, art }: art.rows the kinds' rows (CREATURE_ROWS rows of CREATURE_ROW_N numbers, by `cr_sp`: read them with creature_row_get);
+// art.frames the CREATURE_FRAMES walk pictures and
 // art.minis the minis, each a CREATURE_SIZE or CREATURE_MINI_SIZE square of palette numbers; art.curl the Loika's four sleeping frames;
 // art.eat her four eat frames, art.alert her two alert frames, art.shake her four shake frames,
 // art.saddled her saddled idle and step, art.saddled_curl her saddled curled frames; art.beats her 17 idle-beat pictures
@@ -58,9 +62,9 @@ export function creatureart_load(bytes, palette) {
   if (out.err !== PACK_OK) return out;
   const at = pack_table(pack, CREATURE_ENTRY_EXTRA_AT);
   const art = {
-    rows: pack_table_of(pack, CREATURE_ENTRY_ROWS, CREATURE_KINDS * CREATURE_ROW_N),
+    rows: pack_table_of(pack, CREATURE_ENTRY_ROWS, CREATURE_ROWS * CREATURE_ROW_N),
     frames: pictures_of(pack, CREATURE_ENTRY_FRAME, CREATURE_FRAMES, CREATURE_SIZE),
-    minis: pictures_of(pack, CREATURE_ENTRY_MINI, CREATURE_KINDS, CREATURE_MINI_SIZE),
+    minis: pictures_of(pack, CREATURE_ENTRY_MINI, CREATURE_MINIS, CREATURE_MINI_SIZE),
     curl: pictures_of(pack, CREATURE_ENTRY_CURL, CREATURE_CURL_FRAMES, CREATURE_SIZE),
     saddled: pictures_of(pack, CREATURE_ENTRY_SADDLED, CREATURE_SADDLED_FRAMES, CREATURE_SIZE),
     saddled_curl: pictures_of(pack, CREATURE_ENTRY_SADDLED_CURL, CREATURE_SADDLED_CURL_FRAMES, CREATURE_SIZE),

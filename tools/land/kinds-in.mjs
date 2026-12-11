@@ -1,5 +1,5 @@
 // Copies the tables the life of a region reads out of the reference's tree into src/land/life-k.mjs, with the pin in the file's head:
-// the kinds of each biome by kind version (logic/regions.mjs BIOME_KINDS, BIOME_KINDS_V2, SP_ORDER, STARTERS, landKinds, regionKinds),
+// the kinds of each biome by kind version (logic/regions.mjs BIOME_KINDS, BIOME_KINDS_V2, SP_ORDER, landKinds, regionKinds),
 // the lands each kind lives on (FAMILY_GROUND, ROSTER) and the herd numbers (logic/world.mjs HERD). A kind is its place in SP_ORDER; a
 // biome is a code of the port's biome.mjs; a land is a code of realm-level-k.mjs and a set of lands is a bit mask of those codes.
 //   node tools/land/kinds-in.mjs            write src/land/life-k.mjs
@@ -10,6 +10,7 @@ import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { ref_root } from './ref.mjs';
 import { BIOME_WORDS } from '../../src/land/biome.mjs';
+import { HOME_KINDS, HOME_KIND_LANDS } from '../../src/data/home-kinds.mjs';
 
 const OUT = new URL('../../src/land/life-k.mjs', import.meta.url);
 const KINDS_PER_BIOME = 4;
@@ -36,6 +37,7 @@ function biome_rows(RG, version) {
 }
 
 // The lands of each kind: by the family's ground, and as a starter of the home region (and of the Loika's last place from version 3).
+// The starters are the reference's three home kinds; the port's own table (data/home-kinds.mjs) must begin with them.
 function lands_of(RG, world, version) {
   const family = RG.KIND_INFO.map((k) => mask_of(k.hab));
   const starter = RG.regionKinds({ n: 1, biome: 'mixed' }, version).map((k) => [k.sp, mask_of(k.hab)]);
@@ -66,7 +68,11 @@ export async function tables_text(ref = ref_root()) {
   const RG = await import(pathToFileURL(src + 'regions.mjs').href);
   const world = await import(pathToFileURL(src + 'world.mjs').href);
   const now = lands_of(RG, world, 3);
-  const starters = now.starter.map((starter) => starter[1]);
+  now.starter.forEach(([sp, lands], place) => {
+    if (HOME_KINDS[place] !== sp || HOME_KIND_LANDS[place] !== lands) {
+      throw new Error('data/home-kinds.mjs does not begin with the reference\'s home kinds');
+    }
+  });
   const nests = RG.KIND_INFO.map((k, sp) => (sp === 1 ? 1 : 0));
   const names = RG.KIND_INFO.map((k) => (k.name || '').toLowerCase());
   const grounds = Array.from({ length: 6 }, (_, land) => world.groundName(land, false));
@@ -81,9 +87,6 @@ export async function tables_text(ref = ref_root()) {
     `export const LIFE_HERD_SIZE = ${world.HERD.SIZE};`,
     `export const LIFE_HERD_FLOOR = ${world.HERD.FLOOR};`,
     ...note('the lands of each kind by its family, as a mask of land codes', `export const LIFE_FAMILY_LANDS = ${u8(now.family)};`),
-    ...note("the roster's lands of kinds 0, 1, 2 (the home region's)", `export const LIFE_STARTER_LANDS = ${u8(starters)};`),
-    ...note("the home region's kinds, in order",
-      `export const LIFE_STARTERS = Int8Array.of(${now.starter.map((starter) => starter[0]).join(', ')});`),
     ...note("the Loika's lands from version 3: the roster's, not its family's", `export const LIFE_LOIKA_LANDS = ${now.loika_other};`),
     ...note('1: the kind holds the glow cells and the cave under the cliff', `export const LIFE_NEST = ${u8(nests)};`),
     ...note('the kind version from which the lists below are read', 'export const LIFE_V3 = 3;'),
@@ -93,7 +96,7 @@ export async function tables_text(ref = ref_root()) {
   const sha = createHash('sha256').update(body.join('\n')).digest('hex');
   const head = [
     '// The tables the life of a region reads, copied by tools/land/kinds-in.mjs (never edited by hand) from the reference at f901589:',
-    '// logic/regions.mjs (BIOME_KINDS, BIOME_KINDS_V2, SP_ORDER, STARTERS, KIND_INFO, regionKinds)',
+    '// logic/regions.mjs (BIOME_KINDS, BIOME_KINDS_V2, SP_ORDER, KIND_INFO, regionKinds)',
     '// and logic/world.mjs (ROSTER, FAMILY_GROUND, HERD, groundName).',
     `// sha256 of the lines below: ${sha}`,
   ];

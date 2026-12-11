@@ -12,7 +12,7 @@ import {
   MARKS_MAX, MAPTROD_WHITE,
 } from '../data/map.mjs';
 import { SP_N } from '../data/species.mjs';
-import { CREATURE_ROW_N, CREATURE_ROW_MINI, CREATURE_MINI_SIZE } from '../data/creatures.mjs';
+import { creature_row_get, CREATURE_ROW_MINI, CREATURE_MINI_SIZE } from '../data/creatures.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import {
   known_has_landmark, known_landmark_found, known_gate_learned, known_pod, known_sighting_tile, known_sighting_today,
@@ -165,7 +165,7 @@ ASKS[MAPMARK_LOIKA_EARLIER] = {
   count: () => ID_MAX,
   there: (cell, id) => {
     if (scene.creature === null || scene.game.her.seen_cell[id] !== cell || known_sighting_today(scene.game, id) === 1) return 0;
-    const mini = scene.creature.rows[known_sighting_kind(scene.game, id) * CREATURE_ROW_N + CREATURE_ROW_MINI];
+    const mini = creature_row_get(scene.creature.rows, known_sighting_kind(scene.game, id), CREATURE_ROW_MINI);
     if (mini === 0) return 0;
     spot.mini = mini - 1;
     return sighting_spot(id);
@@ -200,7 +200,7 @@ ASKS[MAPMARK_KINDS] = {
   count: () => SP_N,
   there: (cell, sp) => {
     if (scene.creature === null || ((known_kinds(scene.game, cell) >>> sp) & 1) === 0) return 0;
-    const mini = scene.creature.rows[sp * CREATURE_ROW_N + CREATURE_ROW_MINI];
+    const mini = creature_row_get(scene.creature.rows, sp, CREATURE_ROW_MINI);
     if (mini === 0) return 0;
     spot.mini = mini - 1;
     return 1;

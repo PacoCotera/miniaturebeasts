@@ -9,7 +9,7 @@ import { game_new } from '../state/game.mjs';
 import { her_seen_put } from '../state/her.mjs';
 import { stones_new } from '../state/stones.mjs';
 import { VIEW_W, VIEW_H } from '../data/walk.mjs';
-import { CREATURE_ROW_N, CREATURE_ROW_MINI, CREATURE_MINI_SIZE } from '../data/creatures.mjs';
+import { CREATURE_ROWS, CREATURE_ROW_N, CREATURE_ROW_MINI, CREATURE_MINI_SIZE } from '../data/creatures.mjs';
 import { MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SIZE_CLOSE, MAPPIECES, MAP_SHOW } from '../data/map.mjs';
 
 const LEFT = 20, TOP = 20;
@@ -23,13 +23,16 @@ const mapart = {
   pixels: Array.from({ length: MAPPIECES }, () => new Uint16Array(400).fill(200)),
 };
 // Kind 0 has no mini; kind 1's is the first of the minis; its top left pixel is clear.
-const rows = new Uint8Array(3 * CREATURE_ROW_N);
+const rows = new Uint8Array(CREATURE_ROWS * CREATURE_ROW_N);
 rows[1 * CREATURE_ROW_N + CREATURE_ROW_MINI] = 1;
 const mini = new Uint8Array(CREATURE_MINI_SIZE ** 2).fill(MINI_COLOUR);
 mini[0] = 0;
 rows[2 * CREATURE_ROW_N + CREATURE_ROW_MINI] = 2;
 const second = new Uint8Array(CREATURE_MINI_SIZE ** 2).fill(MINI_COLOUR + 1);
-const art = { creature_rows: rows, creature_minis: [mini, second] };
+// Kind 6 (the Azkon) has the third.
+rows[6 * CREATURE_ROW_N + CREATURE_ROW_MINI] = 3;
+const third = new Uint8Array(CREATURE_MINI_SIZE ** 2).fill(MINI_COLOUR + 2);
+const art = { creature_rows: rows, creature_minis: [mini, second, third] };
 
 function game_with(kind, turn, days) {
   const game = game_new();
@@ -97,4 +100,12 @@ test('a kind with no mini, a Loika never seen, and a page without the creature a
   assert.equal(at(draw(loaded_with_art, never, MAP_SIZE_REACH), x, y), 0);
   const bare = { map: land_make(), mapart };
   assert.equal(at(draw(bare, game_with(1, 3, 8), MAP_SIZE_REACH), x, y), 0);
+});
+
+test('a kind far along the table, the Azkon\'s 6, has her own mini on the map, by the kind\'s number', () => {
+  const [x, y] = centre(MAP_SIZE_REACH);
+  assert.equal(at(draw(loaded_with_art, game_with(6, 3, 8), MAP_SIZE_REACH), x, y), fade[MINI_COLOUR + 2]);
+  const game = game_with(1, 3, 8);
+  game.place[FLAG].kinds = 1 << 6;
+  assert.equal(at(draw(loaded_with_art, game, MAP_SIZE_REACH), LEFT + 6, TOP + 6), fade[MINI_COLOUR + 2], 'and among the kinds of a place');
 });
