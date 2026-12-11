@@ -101,10 +101,12 @@ test("the page's marks come from the row's origin, the cassette and the lean, ne
 test("the dock keeps each cassette the Companion brought home once, by realm and number; a row that is not whole is skipped", async () => {
   const { keepCassettes } = await import("../src/state.mjs");
   const st = { cassettes: [] };
-  const row = { k: 1, seed: 77, owner: 7, name: "Hazel", words: ["shade: light"], cassette: { looks: { "appearance.coat": 2 } } };
-  const sv = { cassettes: [row, { ...row, k: 2, cassette: null }, null] };
+  const row = { no: 1, seed: 77, owner: 7, name: "Hazel", words: ["shade: light"], cassette: { looks: { "appearance.coat": 2 } } };
+  const sv = { cassettes: [row, { ...row, no: 2, cassette: null }, null] };
   assert.equal(keepCassettes(st, sv), 1);
   assert.equal(keepCassettes(st, sv), 0);
-  assert.deepEqual(st.cassettes, [{ key: "77:1", seed: 77, k: 1, owner: 7, name: "Hazel", words: ["shade: light"], cassette: { looks: { "appearance.coat": 2 } } }]);
+  const genes = { looks: { "appearance.coat": 2 } };
+  const kept = { key: "77:1", seed: 77, no: 1, owner: 7, name: "Hazel", words: ["shade: light"], cassette: genes };
+  assert.deepEqual(st.cassettes, [kept]);
   assert.equal(keepCassettes({}, {}), 0);
 });

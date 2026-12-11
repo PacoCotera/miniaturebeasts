@@ -62,7 +62,8 @@ export function station_offer(ad, out, save, cassettes = []) {
   if (out.ver !== DOCK_VER) return OLD_BAD_OUT;
   const had = stored_read(ad);
   if (had.held >= 0) return had.held;
-  const doc = station_doc_make(out, had.doc, ad.id, ad.now(), save, cassettes);
+  const doc = station_doc_make(out, had.doc, ad.id, ad.now(), save);
+  doc.cassettes = cassettes;   // the cassettes the Companion has carried home (state/cassette.mjs cassette_dock_rows)
   try { ad.store.setItem(ad.keys.save(ad.id), JSON.stringify(doc)); } catch { return OLD_FAILED; }
   return OLD_WROTE;
 }

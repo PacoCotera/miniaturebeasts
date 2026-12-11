@@ -8,12 +8,12 @@ import {
 } from './cassette.mjs';
 import { front_new, front_at, FRONT_CASSETTE, FRONT_NONE } from './front.mjs';
 import { game_new } from '../state/game.mjs';
-import { cassette_set, cassette_at, cassette_carried, cassette_home } from '../state/cassette.mjs';
+import { cassette_set, cassette_at, cassette_carried, cassette_home, cassette_dock_rows } from '../state/cassette.mjs';
 import { night_fall } from './night.mjs';
 import { status_new, status_fill } from './status.mjs';
 import { lines_message } from '../ui/lines.mjs';
 import { loika_name } from '../data/loika-names.mjs';
-import { cassettes_dock_rows } from '../platform/cassettes-dock.mjs';
+
 import { night_rec_set } from '../state/night.mjs';
 import { her_keep_put, her_keep_place } from '../state/her.mjs';
 import { hold_sample_put, hold_clear } from '../state/hold.mjs';
@@ -146,7 +146,8 @@ test('nightfall says one line for a cassette in the satchel, in the walkthrough\
   const at = game.note_kind.indexOf(MSG_NIGHT_CASSETTE);
   assert.ok(at >= 0 && at < game.note_n);
   const st = { ...status_new(), msg_kind: MSG_NIGHT_CASSETTE, msg_a: game.note_a[at], names: game.night.name_no, cassettes: game.cassette };
-  assert.equal(lines_message(st, 'meadow'), "Nightfall · a cassette rides home in the satchel · " + loika_name(game.night.name_no, OWNER) + "'s");
+  const owner = loika_name(game.night.name_no, OWNER);
+  assert.equal(lines_message(st, 'meadow'), "Nightfall · a cassette rides home in the satchel · " + owner + "'s");
 });
 
 test('the check button marks a cassette in front with the amber corners, to look at it and to take it', () => {
@@ -164,7 +165,7 @@ test('the check button marks a cassette in front with the amber corners, to look
   assert.deepEqual([st.mark_x, st.mark_y], [4, 3]);
 });
 
-test('at a dock the carried cassette is handed over with its genes and leaves the satchel; it is kept in the record and written again unchanged', () => {
+test('at a dock the carried cassette is handed over with its genes and leaves the satchel; it is kept and written again', () => {
   const { game, lv } = field();
   game.cassette.made[0] = { looks: { 'appearance.coat': 2 } };
   game.trip.seed = 77;
@@ -172,14 +173,14 @@ test('at a dock the carried cassette is handed over with its genes and leaves th
   cassettes_after_act(game, lv);
   game.cassette.card = 0;
   cassettes_confirm(game, 0);
-  const rows = cassettes_dock_rows(game);
+  const rows = cassette_dock_rows(game.cassette, game.night.name_no, game.trip.seed);
   assert.equal(rows.length, 1);
-  assert.deepEqual([rows[0].k, rows[0].seed, rows[0].owner, rows[0].words], [0, 77, OWNER, ['shade: light', 'markings: patches']]);
+  assert.deepEqual([rows[0].no, rows[0].seed, rows[0].owner, rows[0].words], [0, 77, OWNER, ['shade: light', 'markings: patches']]);
   assert.deepEqual(rows[0].cassette, { looks: { 'appearance.coat': 2 } });
   cassette_home(game.cassette);
   assert.equal(game.cassette.state[0], CASSETTE_HOME);
   assert.equal(cassette_carried(game.cassette), 0);
-  assert.equal(cassettes_dock_rows(game).length, 1);
+  assert.equal(cassette_dock_rows(game.cassette, game.night.name_no, game.trip.seed).length, 1);
   const rec = save_new();
   write_map(rec, game);
   const back = game_new();

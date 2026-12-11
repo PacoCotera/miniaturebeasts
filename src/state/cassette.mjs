@@ -2,7 +2,10 @@
 // from the realm's seed by the platform (platform/cassettes.mjs) every time a game is opened and handed in with cassette_set; it is not
 // saved, since the seed makes it again. What the game keeps is where each cassette is (state, and for one on the ground its place and
 // tile), saved as cas_* of store/save/record-map.mjs (format 44). A cassette is the set's k-th: the number is its name.
-import { CASSETTE_MAX, CASSETTE_LOOKS_MAX, CASSETTE_WAITS, CASSETTE_GROUND, CASSETTE_CARRIED, CASSETTE_HOME, CASSETTE_NONE } from '../data/cassette.mjs';
+import {
+  CASSETTE_MAX, CASSETTE_LOOKS_MAX, CASSETTE_WAITS, CASSETTE_GROUND, CASSETTE_CARRIED, CASSETTE_HOME, CASSETTE_NONE,
+} from '../data/cassette.mjs';
+import { loika_name } from '../data/loika-names.mjs';
 
 export function cassette_new() {
   return {
@@ -12,7 +15,8 @@ export function cassette_new() {
     owner: new Int16Array(CASSETTE_MAX).fill(-1),
     look_n: new Uint8Array(CASSETTE_MAX),
     look_words: Array.from({ length: CASSETTE_MAX * CASSETTE_LOOKS_MAX }, () => ''),
-    made: Array.from({ length: CASSETTE_MAX }, () => null),   // each one as the Station made it (its genes), for the dock to hand over; null until set
+    // each one as the Station made it (its genes), for the dock to hand over; null until set
+    made: Array.from({ length: CASSETTE_MAX }, () => null),
     // writer: cassette_put, cassette_take, restore. Saved.
     state: new Uint8Array(CASSETTE_MAX),                    // CASSETTE_WAITS, _GROUND, _CARRIED or _HOME
     cell: new Int16Array(CASSETTE_MAX).fill(-1),            // the realm cell of the place one on the ground lies in
@@ -91,4 +95,23 @@ export function cassette_nth(cassettes, place) {
     seen += 1;
   }
   return CASSETTE_NONE;
+}
+
+// The cassettes the Companion hands the Station at a dock, as the rows of the shared save's `cassettes` (platform/station-old.mjs): every
+// one in the satchel and every one already home, each with whose bed it was (the id and the name), what it carries (the words and the
+// Station's own genes) and the realm's seed. Written again at every dock: the Station keeps each once (state.mjs keepCassettes).
+function dock_row(cassettes, names, seed, no, words) {
+  const owner = cassettes.owner[no];
+  return { no, seed, owner, name: loika_name(names, owner), words, cassette: cassettes.made[no] };
+}
+
+export function cassette_dock_rows(cassettes, names, seed) {
+  const rows = [];
+  for (let k = 0; k < cassettes.count; k++) {
+    if (cassettes.state[k] !== CASSETTE_CARRIED && cassettes.state[k] !== CASSETTE_HOME) continue;
+    const words = [];
+    for (let i = 0; i < cassettes.look_n[k]; i++) words.push(cassettes.look_words[k * CASSETTE_LOOKS_MAX + i]);
+    rows.push(dock_row(cassettes, names, seed, k, words));
+  }
+  return rows;
 }

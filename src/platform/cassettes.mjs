@@ -20,7 +20,8 @@ function look_word(frame, describe, locus, copy) {
 }
 
 // seed: the realm's seed; ids: the ids of the realm's wild Loikas; read(url) -> the frame's parsed JSON (the page's own fetch by default;
-// a test hands in a file reader). Each row also holds `made`, the cassette as the Station made it, for the dock. Returns the rows of the set in its order, or [] when the Station's files do not come.
+// a test hands in a file reader). Each row also holds `made`, the cassette as the Station made it, for the dock. Returns the rows of the
+// set in its order, or [] when the Station's files do not come.
 export async function cassettes_make(seed, ids, read = (url) => fetch(url).then((reply) => reply.json())) {
   try {
     const genome = await import(STATION + 'station/src/genome.mjs');

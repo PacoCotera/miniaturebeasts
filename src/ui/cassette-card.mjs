@@ -4,7 +4,7 @@
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W } from '../data/walk.mjs';
 import { CASSETTE_LOOKS_MAX } from '../data/cassette.mjs';
-import { rect_make, image_make, type_label_make, TYPE_NORMAL, TYPE_BIG, COL_BONE, COL_FOG } from './parts.mjs';
+import { image_make, type_label_make, TYPE_NORMAL, TYPE_BIG, COL_BONE, COL_FOG } from './parts.mjs';
 
 const COL_SQUARE = 0x181831;      // the picture's darker square
 const COL_LOOK = 0x8fd0e6;        // the look lines' lighter blue
@@ -20,31 +20,38 @@ const FOOT_GAP = 2;               // the foot stands a little further from the l
 const FOOT_BELOW = 36;            // the box's height under the foot's top
 const BOX_MARGIN = 16;            // the box keeps 8 px off each side of the screen
 
-const card = { square: 0, pic: 0, title: 0, by: 0, look: [0, 0, 0], foot: 0, parts: [] };
-
-// Makes the parts as children of the message box; `dsc`: the 32 px picture's image descriptor.
+// Makes the parts as children of the message box (`dsc`: the 32 px picture's image descriptor); the screen holds them and hands them back.
 export function cassette_card_build(box, dsc) {
-  card.square = rect_make(box, { x: SCREEN_W, y: 0, w: SQUARE_SIZE, h: SQUARE_SIZE }, COL_SQUARE);
+  const card = { square: 0, pic: 0, title: 0, by: 0, look: [0, 0, 0], foot: 0, parts: [] };
+  card.square = lv.obj_create(box);
+  lv.obj_set_scrollable(card.square, 0);
+  lv.obj_set_size(card.square, SQUARE_SIZE, SQUARE_SIZE);
+  lv.obj_set_style_bg_color(card.square, lv.color_hex(COL_SQUARE), 0);
+  lv.obj_set_style_bg_opa(card.square, lv.OPA_COVER, 0);
+  lv.obj_set_style_radius(card.square, 0, 0);
+  lv.obj_set_style_border_width(card.square, 0, 0);
+  lv.obj_set_pos(card.square, SCREEN_W, 0);
   card.pic = image_make(box, dsc, SCREEN_W, 0);
   card.title = type_label_make(box, COL_BONE, TYPE_BIG);
   card.by = type_label_make(box, COL_FOG, TYPE_NORMAL);
   for (let i = 0; i < CASSETTE_LOOKS_MAX; i++) card.look[i] = type_label_make(box, COL_LOOK, TYPE_NORMAL);
   card.foot = type_label_make(box, COL_FOG, TYPE_NORMAL);
   card.parts = [card.square, card.pic, card.title, card.by, ...card.look, card.foot];
+  return card;
 }
 
 // Any other message stands in the box: the parts wait off its right edge.
-export function cassette_card_park() {
+export function cassette_card_park(card) {
   for (const part of card.parts) lv.obj_set_pos(part, SCREEN_W, 0);
 }
 
 // The box's width and height for a card of `looks` look lines.
 export function cassette_card_size(looks) {
-  return { w: SCREEN_W - BOX_MARGIN, h: LOOK_Y + looks * LINE_STEP + FOOT_GAP + FOOT_BELOW };
+  return { width: SCREEN_W - BOX_MARGIN, height: LOOK_Y + looks * LINE_STEP + FOOT_GAP + FOOT_BELOW };
 }
 
 // Lays the card out: lines = [title, by, look..., foot] as cassette_card_lines gives them (clean words).
-export function cassette_card_put(lines) {
+export function cassette_card_put(card, lines) {
   const looks = lines.length - 3;
   lv.obj_set_pos(card.square, SQUARE_AT[0], SQUARE_AT[1]);
   lv.obj_set_pos(card.pic, SQUARE_AT[0] + PIC_IN, SQUARE_AT[1] + PIC_IN);

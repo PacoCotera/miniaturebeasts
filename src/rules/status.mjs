@@ -173,8 +173,8 @@ export function status_new() {
   };
 }
 
-// The checks that act on the tile in front (a slab, what a slab left, a pod, a Loika, a stone's charge, a cup's dew, a strike mark, a cassette): that
-// tile is marked with the amber corners, as the reference marks every action that runs (index.html :5814).
+// The checks that act on the tile in front (a slab, what a slab left, a pod, a Loika, a stone's charge, a cup's dew, a strike mark, a
+// cassette): that tile is marked with the amber corners, as the reference marks every action that runs (index.html :5814).
 const CHECKS_MARKING_FRONT = new Set([
   CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_READ_MARK,
   CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE,

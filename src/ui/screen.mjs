@@ -11,7 +11,8 @@
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
 import {
-  HUD_TOP, HUD_CORNER_X, HUD_CORNER_Y, HUD_DIR_FIRST, HUD_DIR_HERE, HUD_DIR_SIZE, HUD_SIGN_FIRST, HUD_CASSETTE_BIG, HUD_BAND_X, HUD_BAND_MARGIN,
+  HUD_TOP, HUD_CORNER_X, HUD_CORNER_Y, HUD_DIR_FIRST, HUD_DIR_HERE, HUD_DIR_SIZE, HUD_SIGN_FIRST, HUD_CASSETTE_BIG, HUD_BAND_X,
+  HUD_BAND_MARGIN,
   HUD_BAND_ROOM,
 } from '../data/hud.mjs';
 import { GOAL_TARGET, GOAL_LAST, LAST_NO_WAY, MSG_CASSETTE_CARD } from '../data/codes.mjs';
@@ -69,7 +70,7 @@ const COL_MINT = 0xadf6e0;      // the reference's mint (the Station's token)
 const ui = {
   screen: 0, view: 0, corner: 0, faces: 0, cover: 0, cover_words: 0, top: 0, band: 0, band_text: 0,
   band_arrow: 0, band_chip: 0, band_mini: 0, minis: null, hud: null, line: 0, row: null,
-  msg_box: 0, msg_pic: 0, msg_line: [0, 0, 0, 0], msg_icon: [], msg_art: null, chip: 0, title: null,
+  msg_box: 0, msg_pic: 0, msg_line: [0, 0, 0, 0], msg_icon: [], msg_art: null, cassette: null, chip: 0, title: null,
   msg_rect: { x: 0, y: 0, w: 0, h: 0 },   // where the box stands on the screen; h 0 while it is empty or off (message_rect)
   sep_a: SCREEN_W, sep_b: SCREEN_W,   // where the conditions' divider stands with and without the wind's words (ui/cond-line.mjs)
 };
@@ -187,10 +188,10 @@ export function screen_build(image, cover, hud, day, corner) {
   lv.obj_set_pos(ui.cover, 0, SCREEN_H);
   ui.cover_words = layer_make(ui.screen);
   ui.top = layer_make(ui.screen);
-  ui.msg_box = message_box_make(ui.screen);   // over the cards: a card's night line stands on its painting (picture 2 of the cassettes walkthrough)
+  ui.msg_box = message_box_make(ui.screen);   // over the cards: a card's night line stands on its painting (cassettes picture 2)
   ui.msg_pic = image_make(ui.msg_box, hud[HUD_SIGN_FIRST].dsc, SCREEN_W, 0);
   for (let i = 0; i < MSG_LABELS; i++) ui.msg_line[i] = type_label_make(ui.msg_box, COL_BONE, TYPE_NORMAL);
-  cassette_card_build(ui.msg_box, hud[HUD_CASSETTE_BIG].dsc);
+  ui.cassette = cassette_card_build(ui.msg_box, hud[HUD_CASSETTE_BIG].dsc);
   lv.screen_load(ui.screen);
 }
 
@@ -345,19 +346,19 @@ export function message_sign_show(text, piece, foot, band) {
   }
 }
 
-// A cassette's card (picture 1 of the walkthrough, parts and look: ui/cassette-card.mjs). lines: clean words, as cassette_card_lines gives them.
+// A cassette's card (picture 1 of the walkthrough; its parts: ui/cassette-card.mjs). lines: clean words, as cassette_card_lines gives them.
 export function message_cassette_show(lines, foot, band) {
   const size = cassette_card_size(lines.length - 3);
-  message_box_put(size.w, size.h, foot, band);
+  message_box_put(size.width, size.height, foot, band);
   lv.obj_set_pos(ui.msg_pic, SCREEN_W, 0);
   for (let i = 0; i < MSG_LABELS; i++) lv.label_set_text(ui.msg_line[i], '');
-  cassette_card_put(lines);
+  cassette_card_put(ui.cassette, lines);
 }
 
 // Stands the box at its place, 8 px above the bottom line or at the view's top (under the goal band) when the explorer's tile would reach
 // it, and keeps the rect for what has to clear it. Returns the box's x.
 function message_box_put(width, height, foot, band) {
-  cassette_card_park();   // a cassette's card puts its parts again after this
+  cassette_card_park(ui.cassette);   // a cassette's card puts its parts again after this
   const low = SCREEN_H - LINE_H - height - MSG_EDGE;
   const x = Math.round((SCREEN_W - width) / 2);
   const y = foot > low ? BAR_H + MSG_EDGE + (band === 1 ? GOAL_H : 0) : low;

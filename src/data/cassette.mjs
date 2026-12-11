@@ -3,8 +3,8 @@
 // Plain numbers only, so each line has a C twin.
 export const CASSETTE_MAX = 5;       // the most a realm's set holds
 export const CASSETTE_LOOKS_MAX = 3; // the most looks one cassette carries (one copy of each)
-// Where one cassette is, by its place in the set: it waits for its owner's habits, lies on the ground of a place, rides in the satchel, or is
-// at the Station.
+// Where one cassette is, by its place in the set: it waits for its owner's habits, lies on the ground of a place, rides in the
+// satchel, or is at the Station (a dock took it).
 export const CASSETTE_WAITS = 0;
 export const CASSETTE_GROUND = 1;
 export const CASSETTE_CARRIED = 2;
