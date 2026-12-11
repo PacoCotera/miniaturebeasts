@@ -5,13 +5,13 @@
 // a colour it lacks (theirs, and the page's dusk-lit and night colours of them) takes a free number, and nothing is redrawn. One row a
 // kind says where its 32 x 32 frames start, how many it has (1: the idle; 2: the idle and the step), whether it has a 12 x 12 mini and
 // whether its step is drawn 1 px higher.
-//   node tools/bake-creature-art.mjs --ref <tree> --beats <folder> --frames <folder> --eat <folder>   write assets/creature/
-//   node tools/bake-creature-art.mjs --ref <tree> --beats <folder> --frames <folder> --eat <folder> --check
-//   bake again, compare with the files
+//   node tools/bake-creature-art.mjs --ref <tree> --beats <folder> --frames <folder> --eat <folder> --poses <folder>
+//   write assets/creature/; add --check to bake again and compare with the files
 // <tree> is the reference's tree, the first <folder> the pixel desk's marks folder of the beats and the second the Loika's game frames
 // (idle-0..3, walk-0..5, sleep-0..3 as signed by the art director;
 // tools/credit-runner/runs/loika-game-frames-4/frames/) and the third her eat
-// frames (eat-0..3, signed the same way; tools/credit-runner/runs/loika-eat-frames-1/sel/).
+// frames (eat-0..3, signed the same way; tools/credit-runner/runs/loika-eat-frames-1/sel/) and the fourth her alert (alert-0..1) and shake
+// (shake-0..3) frames (tools/credit-runner/runs/loika-alert-shake-frames-2/sel/).
 // It ends with a line when the numbers the colours take are not the `kinds` range of the palette's source: move them there.
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -25,18 +25,19 @@ import { grade, GRADES } from '../parity/bake-day-light.mjs';
 
 const SIZE = 32;
 const MINI_SIZE = 12;
-const options = { ref: '', beats: '', frames: '', eat: '', check: false };
+const options = { ref: '', beats: '', frames: '', eat: '', poses: '', check: false };
 for (let i = 2; i < process.argv.length; i++) {
   if (process.argv[i] === '--check') options.check = true;
   else if (process.argv[i] === '--ref') options.ref = process.argv[++i];
   else if (process.argv[i] === '--beats') options.beats = process.argv[++i];
   else if (process.argv[i] === '--frames') options.frames = process.argv[++i];
   else if (process.argv[i] === '--eat') options.eat = process.argv[++i];
+  else if (process.argv[i] === '--poses') options.poses = process.argv[++i];
   else throw new Error('unknown argument ' + process.argv[i]);
 }
-if (!options.ref || !options.beats || !options.frames || !options.eat) {
+if (!options.ref || !options.beats || !options.frames || !options.eat || !options.poses) {
   throw new Error('--ref <reference tree>, --beats <the pixel desk\'s beat marks folder>, --frames <her game frames folder> '
-    + 'and --eat <her eat frames folder> are needed');
+    + '--eat <her eat frames folder> and --poses <her alert and shake frames folder> are needed');
 }
 
 const harness = await import(pathToFileURL(join(options.ref, 'prototypes/exploration/tests/page-harness.mjs')).href);
@@ -75,7 +76,8 @@ const kinds = Array.from(REGION_KINDS_HOME).map((sp) => {
   return { sp, name: page.run(`SPECIES[${sp}].name`).toLowerCase(), frames, mini, hop: hoppers.includes(sp) ? 1 : 0 };
 });
 // The Loika's game frames (the art director's signed ones, kept byte for byte): her idle (4, one a beat), her walk (6, one a half step),
-// her sleep (4, one a beat) and her eat (4, one a beat, in --eat's folder).
+// her sleep (4, one a beat), her eat (4, one a beat, in --eat's folder), her alert (2) and her shake (4, in --poses' folder; shake-3 is
+// the file of shake-1).
 // They are 32 x 32 pictures of the 8 colours of her signed idle, not in the
 // reference's tree: the pixel desk's frames folder is given with --frames. Each file's sha256 is the one the art desk signed it by
 // (slot pixel/loika-game/<name>). The
@@ -118,10 +120,27 @@ const GAME_FRAMES = [
     sha256: 'f73fd7d9e5eadebf37aa9499c31c561c4d5a255e564779c97f5d94877c475612' },
   { name: 'eat-3', sign: 'a7f8a34d89',
     sha256: 'de2c49469375c97d86dc4a4e64ca06f164fc9f4f8624f30e1bb26cdaae6989da' },
+  { name: 'alert-0', sign: '18ac98ff6d',
+    sha256: '48688bf072b569541a3ed5d9d4b8f9657d88e51dbd2006029c6a1a046dc467b7' },
+  { name: 'alert-1', sign: '716aa576e1',
+    sha256: '3f89460e625bd13a205a655f8dc6e0851f246c0cfdc1f05de06e890006ef9706' },
+  { name: 'shake-0', sign: 'ee7c84860a',
+    sha256: '9974ea589266cb35732f7eca93c1ca42a8d75b8c5a78893dab04eec8e8252cce' },
+  { name: 'shake-1', sign: '7c2fa394e9',
+    sha256: '570ebdbcc78937f7f25b6705bbdbea710b04a2ecb5d39f94b760a1168b968432' },
+  { name: 'shake-2', sign: '2afb1117fc',
+    sha256: '585e0598b40d7bb014a4ef5873d8486f4246612c34e3dd19678d65d5fd661950' },
+  { name: 'shake-3', sign: '7c2fa394e9',
+    sha256: '570ebdbcc78937f7f25b6705bbdbea710b04a2ecb5d39f94b760a1168b968432' },
 ];
 const LOIKA_IDLE_FRAMES = 4;   // her frames in the pack: these idle ones, then 6 of her walk
 const GAME_FOLDER = 'tools/credit-runner/runs/loika-game-frames-4/frames/';
 const EAT_FOLDER = 'tools/credit-runner/runs/loika-eat-frames-1/sel/';
+const POSE_FOLDER = 'tools/credit-runner/runs/loika-alert-shake-frames-2/sel/';
+// Where a signed frame is: its folder in the job that made it, and the folder the baker is given for it.
+const is_pose = (name) => name.startsWith('alert-') || name.startsWith('shake-');
+const given_of = (name) => (name.startsWith('eat-') ? options.eat : is_pose(name) ? options.poses : options.frames);
+const folder_of = (name) => (name.startsWith('eat-') ? EAT_FOLDER : is_pose(name) ? POSE_FOLDER : GAME_FOLDER);
 const signed_rows = JSON.parse(readFileSync(join(options.ref, 'art/signed.json'), 'utf8'));
 const EXT = extname(signed_rows.signed[0].path);   // the reference's picture files all carry one extension
 const loika_kind = kinds.find((k) => k.sp === 0);
@@ -129,7 +148,7 @@ const signed_idle = loika_kind.frames[0];   // the page's token of her idle: the
 const page_of_rgb = new Map();
 signed_idle.rgb.forEach((colour, i) => { if (colour) page_of_rgb.set(packed(colour), signed_idle.page[i]); });
 const game_files = GAME_FRAMES.map((frame) => {
-  const bytes = readFileSync(join(frame.name.startsWith('eat-') ? options.eat : options.frames, frame.name + EXT));
+  const bytes = readFileSync(join(given_of(frame.name), frame.name + EXT));
   if (createHash('sha256').update(bytes).digest('hex') !== frame.sha256) throw new Error(frame.name + ' is not its signed file');
   const file = png_decode(bytes);
   if (file.width !== SIZE || file.height !== SIZE) throw new Error(frame.name + ' is not ' + SIZE + ' x ' + SIZE);
@@ -309,7 +328,7 @@ const signed_row = (name, path, sign) => ({
   name: 'creature/' + name, origin: 'game', path, made: 'pixel', desk: 'pixel', sign, licence: 'ours',
 });
 const game_row = (frame, name) => ({
-  row: { ...signed_row(name, (frame.name.startsWith('eat-') ? EAT_FOLDER : GAME_FOLDER) + frame.name + EXT, frame.sign),
+  row: { ...signed_row(name, folder_of(frame.name) + frame.name + EXT, frame.sign),
     origin: 'pixel-desk' },
   bytes: frame.bytes, file: name + EXT,
 });
@@ -322,6 +341,8 @@ const curl_made = [
     row: { ...signed_row(one.name, one.path, one.sign), origin: 'pixel-desk' }, bytes: one.bytes, file: one.file,
   })),
   ...game_of('eat-').map((frame, i) => game_row(frame, 'loika_eat_' + i)),
+  ...game_of('alert-').map((frame, i) => game_row(frame, 'loika_alert_' + i)),
+  ...game_of('shake-').map((frame, i) => game_row(frame, 'loika_shake_' + i)),
 ];
 const tables_of = {
   'creature/rows': rows.flatMap((row) => [row.first, row.frames, row.mini, row.hop]),

@@ -10,14 +10,14 @@ import {
   BURST_MS, FLOAT_MS, GLINT_MS, GLINT_CALL_DELAY_MS, PULSE_MS, FLASH_MS, BUMP_MS, BUMP_STEP_MS, POP_MS, FX_BURST_MAX, FX_FLOAT_MAX,
   FX_GLINT_MAX, FX_MAPFLASH_MAX, FX_PSTRIKE_MAX, WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID, WILD_JIGGLE_RATE, WILD_WALK_MS,
 } from '../data/effects.mjs';
-import { wild_motion, wild_steps, MOTION_BOB, MOTION_SHAKE } from './wild-motion.mjs';
+import { wild_motion, wild_steps, wild_acts, MOTION_BOB, MOTION_SHAKE } from './wild-motion.mjs';
 import { EV_TOOK_POD, EV_TOOK_HER, EV_PLATE_LOST } from '../data/codes.mjs';
 import { MAT_COUNT } from '../data/hold.mjs';
 import { PLATE_BLINK_MS } from '../data/strike.mjs';
 import { MAPSTRIKE_MS, MAPFLASH_MS } from '../data/map.mjs';
 import { PSTRIKE_MS } from '../data/weather.mjs';
 import { RING_HEARD_MS } from '../data/ring.mjs';
-import { CR_MAX, CREATURE_IDLE_FRAMES, CREATURE_WALK_FRAMES, ST_EAT } from '../data/creatures.mjs';
+import { CR_MAX, CREATURE_IDLE_FRAMES, CREATURE_WALK_FRAMES, ST_ALERT } from '../data/creatures.mjs';
 import { SP_LOIKA } from '../data/species.mjs';
 import { DIR_DX, DIR_DY, TILE, APRON, EDGE_M, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
@@ -47,6 +47,7 @@ export function fx_new() {
     wild_n: 0, wild_id: new Int16Array(CR_MAX), wild_from_x: new Int16Array(CR_MAX), wild_from_y: new Int16Array(CR_MAX),
     wild_to_x: new Int16Array(CR_MAX), wild_to_y: new Int16Array(CR_MAX), wild_at: new Int32Array(CR_MAX),
     wild_cell: -1,
+    wild_alerted: 0,   // bit s is set while the creature of slot s is alert: her wild_at is then when she stopped (she stands still)
     curled: 0,   // bit i is set for each creature i of the place that is a Loika asleep at her bed (main-fx.mjs sets it before a draw)
     saddled: 0,   // bit i is set for each creature i of the place that is a Loika drawn in the saddled coat (main-fx.mjs sets it too)
     // What each creature i of the place is drawn with for her idle beat (main-fx.mjs sets them before a draw; render/beat-pic.mjs): the
@@ -324,6 +325,16 @@ function wild_find(fx, id) {
   return -1;
 }
 
+// A creature turning alert starts her alert clock: her wild_at, unless she is still sliding (then the slide's start stands).
+function alert_note(fx, slot, alert, now) {
+  const bit = 1 << slot;
+  if (!alert) fx.wild_alerted &= ~bit;
+  else if ((fx.wild_alerted & bit) === 0) {
+    fx.wild_alerted |= bit;
+    if (fx.wild_from_x[slot] === fx.wild_to_x[slot] && fx.wild_from_y[slot] === fx.wild_to_y[slot]) fx.wild_at[slot] = now;
+  }
+}
+
 // Each wild one of the place and where she stands: she slides from her last tile to the new in WILD_TWEEN_MS (the reference's tween of a
 // creature); a new one stands where she is. With less motion she does not slide. Called after each press and before each draw.
 export function wild_sync(fx, game, now, motion) {
@@ -340,10 +351,12 @@ export function wild_sync(fx, game, now, motion) {
       fx.wild_id[slot] = pl.cr_id[i];
       fx.wild_from_x[slot] = tx; fx.wild_from_y[slot] = ty; fx.wild_to_x[slot] = tx; fx.wild_to_y[slot] = ty;
       fx.wild_at[slot] = now - WILD_TWEEN_MS;
+      fx.wild_alerted &= ~(1 << slot);
     } else if (fx.wild_to_x[slot] !== tx || fx.wild_to_y[slot] !== ty) {
       const was = wild_at(fx, slot, now, motion);
       fx.wild_from_x[slot] = was.x; fx.wild_from_y[slot] = was.y; fx.wild_to_x[slot] = tx; fx.wild_to_y[slot] = ty; fx.wild_at[slot] = now;
     }
+    alert_note(fx, slot, pl.cr_st[i] === ST_ALERT, now);
   }
 }
 
@@ -363,10 +376,11 @@ function wild_at(fx, slot, now, motion) {
 // state bobs her (the beat, or 0) and dx the pixel her shake jiggles her. Whether the bob stops for a step frame is the draw's: a kind
 // with none bobs while she slides.
 // A plain Loika is drawn from her game frames (game 1): at the place of her frame in her row (her idle's four, then her walk's six), curl
-// the frame of her sleep, eat the frame of her eating (one a beat; -1 when she is not eating), and bob 1 while dy is the bob's pixel (her
-// frames take its place; the idle beat's sink stays).
+// the frame of her sleep, eat, alert and shake the frame of what she does (wild-motion.mjs; -1 if not), and bob 1 while dy is the bob's
+// pixel (her frames take its place; the idle beat's sink stays).
 export const wild = {
-  x: 0, y: 0, step: -1, beat: 0, dy: 0, dx: 0, pic: -1, face: 0, game: 0, at: 0, curl: 0, bob: 0, frame: 0, idle: 0, eat: -1,
+  x: 0, y: 0, step: -1, beat: 0, dy: 0, dx: 0, pic: -1, face: 0, game: 0, at: 0, curl: 0, bob: 0, frame: 0, idle: 0,
+  eat: -1, alert: -1, shake: -1, motion: 1,
 };
 
 // The count of the idle beats: each wild one has her own, moved on by her id. The bob is its low bit, the Loika's four frames its low two.
@@ -386,12 +400,10 @@ function game_pictures(fx, game, i) {
   return game_here(game).cr_sp[i] === SP_LOIKA && ((fx.saddled >> i) & 1) === 0 ? 1 : 0;
 }
 
-// The frame of her eating while a plain Loika stands eating (one a beat), else -1: she eats the fruit on the ground (the state ST_EAT)
-// or from his hand (night.eat, her state stays idle).
-function eat_frame(pose, game, i) {
-  const place = game_here(game);
-  const eating = place.cr_st[i] === ST_EAT || game.night.eat[place.cr_id[i]] > 0;
-  return pose.game === 1 && eating ? pose.frame : -1;
+// When creature i became alert (ms: her wild_at), -1 when she is not.
+function since_alert(fx, game, i) {
+  const slot = wild_find(fx, game_here(game).cr_id[i]);
+  return slot < 0 || ((fx.wild_alerted >> slot) & 1) === 0 ? -1 : Math.max(0, fx.wild_at[slot]);
 }
 
 export function wild_pose(fx, game, i, now, motion) {
@@ -405,7 +417,7 @@ export function wild_pose(fx, game, i, now, motion) {
   pose.game = game_pictures(fx, game, i);
   if (pose.game === 1 && pose.bob === 1) pose.dy = 0;   // her idle frames move her, not a pixel of bob
   pose.curl = pose.game === 1 ? pose.frame : pose.beat;
-  pose.eat = eat_frame(pose, game, i);
+  wild_acts(pose, game, i, since_alert(fx, game, i), now);
   pose.at = pose.idle;
   if (pose.step >= 0) pose.at = CREATURE_IDLE_FRAMES + (Math.floor(now / WILD_WALK_MS) % CREATURE_WALK_FRAMES);
   pose.face = fx.beat_face[i] !== 0 ? fx.beat_face[i] : game_here(game).cr_face[i];
@@ -421,7 +433,7 @@ function wild_moved(fx, game, i, now, motion) {
   wild.beat = 0;
   wild.frame = 0;
   wild.idle = 0;
-  wild.eat = -1;
+  wild.motion = motion;
   wild.bob = 0;
   wild.dy = 0;
   wild.dx = 0;
@@ -441,15 +453,23 @@ function wild_moved(fx, game, i, now, motion) {
   return wild;
 }
 
+// What creature i of the place turns on (0 to 3): her shake or alert frame, the side of her jiggle, or her idle beat.
+function beat_phase(fx, game, i, now, motion) {
+  const pl = game_here(game);
+  const pose = wild_pose(fx, game, i, now, motion);
+  if (pose.shake >= 0 || pose.alert >= 0) return Math.max(pose.shake, pose.alert);
+  if (wild_motion(pl, i) === MOTION_SHAKE) return wild_jiggle(now) === 1 ? 1 : 0;
+  return wild_beats(pl.cr_id[i], now) & (pl.cr_sp[i] === SP_LOIKA ? 3 : 1);
+}
+
 // A key for what moves every wild one in the place: it changes when one of them takes her next beat or her next jiggle, so the page
 // redraws then and not every frame.
-export function wild_beat(game, now, motion) {
+export function wild_beat(fx, game, now, motion) {
   if (motion === 0) return 0;
   const pl = game_here(game);
   let key = 0;
   for (let i = 0; i < pl.cr_n; i++) {
-    const phase = wild_motion(pl, i) === MOTION_SHAKE ? (wild_jiggle(now) === 1 ? 1 : 0)
-      : wild_beats(pl.cr_id[i], now) & (pl.cr_sp[i] === SP_LOIKA ? 3 : 1);
+    const phase = beat_phase(fx, game, i, now, motion);
     key |= phase << ((i & 15) * 2);
   }
   return key;

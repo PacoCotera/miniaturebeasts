@@ -66,7 +66,7 @@ test('only a wild one idle, seeking, approaching, fleeing or watching slides in 
 });
 
 test('a shaking wild one jiggles a pixel aside sixteen times a second, a still one never, and with less motion none does', () => {
-  const shaking = one(SP_LOIKA, ST_SHAKE);
+  const shaking = one(SP_TUIKIS, ST_SHAKE);   // a plain Loika's shake is her signed frames, not a pixel
   const fx = fx_new();
   wild_sync(fx, shaking.g, 0, 1);
   assert.equal(wild_pose(fx, shaking.g, 0, 10, 1).dx, -1);
