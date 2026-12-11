@@ -75,7 +75,8 @@ test("a gold tag marks the rows that bring something new, and those rows come fi
 
 test("the way back is named on every page: where she is and how she came", () => {
   const { st } = home([podOf(0, "pond", 1)]);
-  assert.ok(texts(props(st, base({ from: "home" }))).some((x) => x === "Back goes to the " + frame.strings.titles.vivarium), "the nursery names the screen ← returns to");
+  const wide = props(st, base({ from: "home" }));
+  assert.equal(wide.line.back, frame.strings.titles.vivarium, "the nursery's foot names the screen ← returns to"); assert.ok(!texts(wide).some((x) => x.startsWith("Back goes to")), "the Nursery no longer says it twice");
   const row = N.shelfRows(st)[0], t = texts(props(st, base({ view: "pod", podKey: row.key })));
   assert.ok(t.includes("Back goes to the " + Sg.crumb), "the pod's page names the nursery: " + t.join(" | "));
   assert.ok(t.includes(spec.strings.podpage.title) && t.includes(spec.strings.podpage.grow), "the pod's page names itself and its one act: " + t.join(" | "));
@@ -107,13 +108,15 @@ test("the pad: ▲ from the first row to the capsules, ◀ ▶ among them, ▼ b
 test("the blue key's hint shows with any row, also on the shelf 'Show the pods' left; the order is at the head's right", () => {
   const two = home([podOf(0, "pond", 1), podOf(1, "meadow", 2)]), one = home([podOf(0, "pond", 1)]), none = home([]);
   const pic = (bag) => bag.props.regions.page.scale.texts;
-  assert.ok(texts(props(two.st, base())).includes(Sg.holds.title), "the hint with rows");
-  assert.ok(texts(props(one.st, base())).includes(Sg.holds.title), "the hint with one row");
+  const cue = (b) => (b.line.keys ?? []).map((k) => k.word);   // the blue key's word is a cue in the foot line, with its key's room mark
+  assert.deepEqual(cue(props(two.st, base())), [Sg.holds.title], "the hint with rows");
+  assert.deepEqual(cue(props(one.st, base())), [Sg.holds.title], "the hint with one row");
   const only = { keys: [N.shelfRows(two.st, "newest")[0].key], name: "Coat" };
-  assert.ok(texts(props(two.st, base({ only }))).includes(Sg.holds.title), "the hint on the shelf Show the pods left");
-  assert.ok(!texts(props(none.st, base())).includes(Sg.holds.title), "no hint on an empty shelf");
-  const word = pic(props(two.st, base())).find((tx) => tx.text === Sg.orderNewest);
-  assert.equal(word.align, "r"); assert.equal(word.x, Z.shelf.head.right); assert.equal(word.base, Z.shelf.head.baseline);
+  assert.deepEqual(cue(props(two.st, base({ only }))), [Sg.holds.title], "the hint on the shelf Show the pods left");
+  assert.deepEqual(cue(props(none.st, base())), [], "no hint on an empty shelf");
+  const bag = props(two.st, base()), word = pic(bag).find((tx) => tx.text === Sg.orderNewest), O = Z.shelf.head.order;
+  assert.equal(word.align, "l"); assert.equal(word.base, Z.shelf.head.baseline);
+  const chip = bag.touch.areas.find((a) => a.id === "order").rect; assert.equal(chip[3], 48, "the order chip is 48 tall"); assert.equal(chip[0] + chip[2], O.right, "it ends at the shelf's right edge"); assert.ok(word.x > chip[0] && word.x < chip[0] + chip[2], "its word is in it");
   assert.ok(pic(props(two.st, base({ order: "parents" }))).some((tx) => tx.text === Sg.orderParents), "the word follows the order");
   assert.ok(!texts(props(one.st, base())).includes(Sg.orderNewest), "no order with one row");
 });

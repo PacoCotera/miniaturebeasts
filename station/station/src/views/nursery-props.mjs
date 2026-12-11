@@ -102,17 +102,14 @@ function youngStand(st, id, capsules) {
 }
 
 // What a finger presses on the shelf page (props frame.touch.areas, pods-props.mjs): the order chip, the capsules, the rows in view
-// and the shelf as a whole (a drag on it scrolls). The first listed wins where two meet: the chip stands over the third capsule's label.
-function nurseryAreas(zone, rowPics, first, chip) {
-  const shelf = zone.shelf, capsules = zone.capsules, order = shelf.head.order, areas = [];
-  if (chip) {
-    const left = chip[0] - order.hitPad;
-    areas.push({ id: "order", rect: [left, shelf.top - order.hitH, shelf.head.right - left, order.hitH] });
-  }
+// and the shelf as a whole (a drag on it scrolls, down to the foot line).
+function nurseryAreas(zone, rowPics, first, chip, bottom) {
+  const shelf = zone.shelf, capsules = zone.capsules, areas = [];
+  if (chip) areas.push({ id: "order", rect: chip });
   const capsuleHeight = capsules.badge.dy + capsules.badge.h;   // the capsule and the label under it
   capsules.xs.forEach((left, index) => areas.push({ id: `cap.${index}`, rect: [left, capsules.y, capsules.w, capsuleHeight] }));
   rowPics.forEach((row, index) => areas.push({ id: `row.${first + index}`, rect: [row.x, row.y, row.w, row.h], scroll: true }));
-  areas.push({ id: "shelf", rect: [shelf.x, shelf.top, shelf.w, zone.foot.y - 8 - shelf.top], scroll: true });
+  areas.push({ id: "shelf", rect: [shelf.x, shelf.top, shelf.w, bottom - 8 - shelf.top], scroll: true });
   return areas;
 }
 
@@ -131,7 +128,8 @@ export function nurseryView(view, m, spec, req) {
   const text = (tx, x, base, role, align, w) => { if (tx) texts.push({ text: tx, x: Math.round(x), ...(w ? { w } : {}), base: Math.round(base), role, align }); };
   const from = ui.only ? Sg.holds.crumb : ui.from && m.frameSpec?.strings?.titles?.[ui.from === "home" ? "vivarium" : ui.from] ? m.frameSpec.strings.titles[ui.from === "home" ? "vivarium" : ui.from] : Sg.crumbHome;   // after "Show the pods" ← returns to the board
   text(arrival ? Sg.homeAgain : Sg.title, Z.title.x, Z.title.baseline, Z.title.role, "l");
-  text(arrival ? arrivalHead(Sg, arrival) : fill(Sg.sub, { from }), Z.crumb.x, Z.crumb.baseline, Z.crumb.role, "l");   // where she is and how she came: ← goes back the way she came
+  // where from, and with how many pods; the way back is the foot's
+  if (arrival) text(arrivalHead(Sg, arrival), Z.crumb.x, Z.crumb.baseline, Z.crumb.role, "l");
   const arriving = arrival && arrivalView(st, arrival, Z, Sg, { text, podId: (sp) => podId(req, sp), also: spec.strings.podpage.also });
   if (!arrival) shelfCount(st, sum, Z, Sg, text);
   // the capsules and their three states: ready to hatch, growing with its time left, a young waiting
@@ -161,20 +159,22 @@ export function nurseryView(view, m, spec, req) {
     if (g.tag) text(newTag(Sg, Sh, row).text, g.tag[0], y + Sh.tag.baseline + Sh.tag.dy, Sh.tag.role, "c", g.tag[2]);
     return g;
   });
-  const O = Sh.head.order, ordered = ring.z === "shelf" && rows.length > 1;   // the order: the pad's chip and its word, on the head's right
-  const word = orderWord(st, Sg, order), wx = Sh.head.right - Math.round(word.length * Z.chars.R15);
-  const pad = arrival ? arriving.pad : ordered ? [wx - O.gap - O.chip, Sh.head.baseline + O.dy, O.chip, O.chip] : null;
-  if (ordered) text(word, Sh.head.right, Sh.head.baseline, Sh.head.orderRole, "r");
-  const ok = okOf(st, ring, caps, arrival), F = Z.foot, blue = rows.length || arrival;   // the foot: the blue key and what it opens (whenever the shelf has a row), and ✓'s word
-  if (blue) text(Sg.holds.title, F.blue.x, F.blue.baseline, F.blue.role, "l");
-  if (ok) text(ok === "hatch" ? Sg.hatch : ok === "shelve" ? Sg.toShelf : Sg.lookCloser, F.ok.right, F.ok.baseline, F.ok.role, "r");
-  const pic = { size: [spec.regions.page.rect[2], spec.regions.page.rect[3]], shelfTop: Sh.top - 14, caps: capPics, rows: rowPics, arrival: arriving ? { strip: arriving.strip, pods: arriving.pods, ring: arriving.ring, scale: arriving.scale, fresh: arriving.fresh, goal: arriving.goal, cards: arriving.cards } : null, keys: { blue: blue ? F.keys.blue : null, pad, ok: ok ? F.keys.ok : null }, ringBorder: C.ring.border };
+  // the order: a chip 48 tall, the pad's sign and its word, at the head's right (the pad moves it)
+  const O = Sh.head.order, ordered = ring.z === "shelf" && rows.length > 1, word = orderWord(st, Sg, order);
+  const chipW = O.padX + O.pad + O.gap + Math.round(word.length * Z.chars.M18) + O.endPad, chip = ordered ? [O.right - chipW, O.y, chipW, O.h] : null;
+  if (chip) text(word, chip[0] + O.padX + O.pad + O.gap, Sh.head.baseline, Sh.head.orderRole, "l");
+  const orderPad = chip ? [chip[0] + O.padX, chip[1] + (O.h - O.pad) / 2, O.pad, O.pad] : null, pad = arrival ? arriving.pad : orderPad;
+  // the foot is the rooms' own: ✓'s word, the blue key's cue (whenever the shelf has a row), the way back
+  const ok = okOf(st, ring, caps, arrival), blue = rows.length || arrival, wide = spec.regions.page.wide;
+  const arrivalPic = arriving && { strip: arriving.strip, pods: arriving.pods, ring: arriving.ring, scale: arriving.scale, fresh: arriving.fresh, goal: arriving.goal, cards: arriving.cards };
+  const pic = { size: wide.rect.slice(2), left: Z.left, panel: Z.panel, caps: capPics, rows: rowPics, arrival: arrivalPic || null, chip, keys: { pad }, ringBorder: C.ring.border };
   const stage = req({ kind: "nursery", id: `nursery:${hash(JSON.stringify(pic))}`, ...pic });
-  view.page = { name: "", origin: "", tag: "", stage, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
-  view.line = { ok: ok === "hatch" ? Sg.hatch : ok === "shelve" ? Sg.toShelf : ok ? Sg.lookCloser : null, back: from, subject: "", need: "" };
+  view.page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
+  const okWord = ok === "hatch" ? Sg.hatch : ok === "shelve" ? Sg.toShelf : ok ? Sg.lookCloser : null;
+  view.line = { ok: okWord, back: from, subject: "", need: "", ...(blue ? { keys: [{ room: "research", word: Sg.holds.title }] } : {}) };
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = first;
   view.nursery = { rows, caps, ring, first, ok, blue: !!blue };
-  view.areas = arrival ? arrivalAreas(arrival, arriving.pods, Z) : nurseryAreas(Z, rowPics, first, pad && ordered ? pad : null);
+  view.areas = arrival ? arrivalAreas(arrival, arriving.pods, Z) : nurseryAreas(Z, rowPics, first, chip, wide.rect[3]);
   return view;
 }
 

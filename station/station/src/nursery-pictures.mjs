@@ -1,8 +1,8 @@
 // The nursery's pictures (station step 5; the accepted walk-4 pictures 9a, 9b and 10), composed once by id and sent to the face as ONE picture each, as her page's are (reading-pictures.mjs): the face draws them 1:1 and the
 // words come over them from the props (page.scale.texts). The art is the game's own, only placed: the capsule's 145 x 224 layers (interior, glass, shell, the lit bar clipped to the progress, the door), the sealed pod, the
 // cabinet strip's wooden board, the capsule room's backdrop, the faces of the parents. The marks (rings, pills, the plank of a row, the keys) are interface drawn by code. Pure: the same request gives the same bytes.
-//   nursery: { size, caps: [{ x, y, w, h, layers, state, progress, bar: [x0, x1], pod: { id, w, cx, foot } | null, ring, badge: [x, y, w, h, tone] }], rows: [{ x, y, w, h, radius, ring, isNew, tag: [x, y, w, h],
-//             goal ({ id, x, y }: the breeding goal's mark, or null), wood: [x, y, w], pods: [{ id, x, w, foot }], faces: [{ id, x, y, d }] }], keys: { blue: [x, y, w, h] | null, pad: [x, y, w, h] | null, ok: [x, y, w, h] | null }, back: ids }
+//   nursery: { size (the wide form's stage), left: [x, y, w, h] (the wall), panel: { ground }, chip: [x, y, w, h] | null (the order chip), caps: [{ x, y, w, h, layers, state, progress, bar: [x0, x1], pod: { id, w, cx, foot } | null, ring, badge: [x, y, w, h, tone] }], rows: [{ x, y, w, h, radius, ring, isNew, tag: [x, y, w, h],
+//             goal ({ id, x, y }: the breeding goal's mark, or null), wood: [x, y, w], pods: [{ id, x, w, foot }], faces: [{ id, x, y, d }] }], keys: { pad: [x, y, w, h] | null } }
 //   podpage: { size, back, shelfTop, goal ({ id, x, y } | null), pod: { id, w, cx, foot }, faces: [{ id, x, y, d }], bars, cards (a pair pod's, as pairing's), ring: [x, y, w, h, radius] | null, ok: [x, y, w, h], letgo: [x, y, w, h, radius, ring] | null }
 import { cropOf, signedMark, seenStretch, Pane, pixels as masterPixels, paintPage, rrectSd, sprite, discClip, PAGE_ORANGE, PAGE_INK, PAGE_GOLD, PAGE_CREAM } from "./reading-pictures.mjs";
 import { assetEntry, asset as assetOf } from "../../ui/assets.mjs";
@@ -14,10 +14,12 @@ const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const CREAM = [239 / 255, 233 / 255, 220 / 255], INK = [14 / 255, 17 / 255, 24 / 255], FLAT = [27 / 255, 32 / 255, 42 / 255];
 
 // the capsule room's backdrop covering a w x h area at the top left (the room's own painting, centred across), else the flat ground
-function backdrop(out, h) {
-  const bg = pixels("capsule-room-day-1024x522"), W = out.w;
-  for (let i = 0; i < out.w * out.h; i++) { out.c.set(FLAT, i * 3); out.a[i] = 1; }
-  if (bg) { const w = Math.max(W, Math.round((h * 1024) / 522)); sprite(out, bg, 1024, 522, Math.round((W - w) / 2), 0, w, { clip: (x, y) => (y < h ? 1 : 0) }); }
+function backdrop(out, h, w0 = out.w, ground = FLAT) {
+  const bg = pixels("capsule-room-day-1024x522");
+  for (let i = 0; i < out.w * out.h; i++) { out.c.set(ground, i * 3); out.a[i] = 1; }
+  if (!bg) return;
+  const w = Math.max(w0, Math.round((h * 1024) / 522));
+  sprite(out, bg, 1024, 522, Math.round((w0 - w) / 2), 0, w, { clip: (x, y) => (y < h && x < w0 ? 1 : 0) });
 }
 function pill(out, [x, y, w, h, r], col = PAGE_INK, a = 0.84) { paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => [col, a * clamp01(0.5 - rrectSd(px, py, x, y, w, h, r ?? h / 2))]); }
 function ring(out, [x, y, w, h, r], border, col = PAGE_ORANGE) {   // a rounded frame (border wide) with a faint fill and a soft halo
@@ -51,11 +53,21 @@ export function keys(out, K) {
     paintPage(out, cx - 10, cy - 10, cx + 10, cy + 10, (px, py) => [[1, 1, 1], clamp01(1.7 - Math.min(segDist2(px, py, a, b), segDist2(px, py, b, c)))]); } }
 const segDist2 = (px, py, [x1, y1], [x2, y2]) => { const dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / L)); return Math.hypot(px - x1 - t * dx, py - y1 - t * dy); };
 
+// The nursery and the arrival, the wide form (r.size the screen above the foot line): the wall and the capsules on the left (r.left),
+// the panel's ground on the right (r.panel), the shelf's rows or the arrival's card on it.
+// the order chip: a button 48 tall (a 7 % fill, a 1.5 px edge), the pad's sign is drawn in it with the keys
+function orderChip(out, [x, y, w, h]) {
+  const cover = (px, py) => {
+    const sd = rrectSd(px, py, x, y, w, h, 12), a = clamp01(0.5 - sd);
+    return a <= 0 ? null : [[1, 1, 1], (sd > -1.5 ? 0.2 : 0.07) * a];
+  };
+  paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, cover);
+}
 export function nurseryPicture(r) {
-  const [W, H] = r.size, out = new Pane(W, H), bodyTop = r.shelfTop ?? 296;
-  backdrop(out, bodyTop);
-  paintPage(out, 0, 0, W, 76, (x, y) => [INK, 0.5 * (1 - y / 76)]);   // the title reads over the painting
-  paintPage(out, 0, bodyTop - 26, W, H, (x, y) => [INK, clamp01((y - (bodyTop - 26)) / 26) * 0.97]);   // the painting fades into the shelf's ink
+  const [W, H] = r.size, [, , LW, LH] = r.left, out = new Pane(W, H);
+  backdrop(out, LH, LW, r.panel.ground.map((v) => v / 255));
+  paintPage(out, 0, 0, LW, 90, (x, y) => [INK, 0.5 * (1 - y / 90)]);   // the title reads over the painting
+  paintPage(out, 0, LH - 90, LW, LH, (x, y) => [INK, clamp01((y - (LH - 90)) / 90) * 0.92]);   // the painting darkens to the foot line
   for (const c of r.caps) {
     const L = c.layers, at = (id, o = {}) => { const px = pixels(id); if (px) sprite(out, px, c.w, c.h, c.x, c.y, c.w, o); };
     at(L.interior);
@@ -76,6 +88,7 @@ export function nurseryPicture(r) {
     if (w.goal) signedMark(out, w.goal);
     if (w.tag) { const [x, y, tw, th] = w.tag; paintPage(out, x - 1, y - 1, x + tw + 1, y + th + 1, (px, py) => [PAGE_GOLD, clamp01(0.5 - rrectSd(px, py, x, y, tw, th, th / 2))]); }
   }
+  if (r.chip) orderChip(out, r.chip);
   if (r.arrival) arrivalPicture(out, r.arrival);
   keys(out, r.keys);
   return out.rgba();
