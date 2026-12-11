@@ -25,15 +25,18 @@ function openedOf(kind) {
   return { chapter, trait: chapter.traits.find((t) => t.id === open.trait) ?? chapter.traits[0] };
 }
 // The chapter's chips on the head, right to left from the right edge (as her page's), the opened trait lit.
+// A chip is a finger's button (library.json l2.open.chip); each is a touch area `trait.<id>`, in face px.
 function chips(kind, { chapter, trait }, tray, writer) {
-  const H = kind.pods.regions.page.scale.head, right = kind.spec.l2.open.chipRight, out = [];
+  const H = kind.pods.regions.page.scale.head, button = kind.spec.l2.open.chip, [ox, oy] = kind.spec.l2.page.rect;
+  const right = kind.spec.l2.open.chipRight, out = [], areas = [];
   let edge = right;
   for (let i = chapter.traits.length - 1; i >= 0; i--) {
-    const t = chapter.traits[i], width = Math.round(H.chip.pad + t.name.length * H.chip.perChar), x = edge - width, top = tray + H.cy - H.chip.h / 2, on = t.id === trait.id;
-    out.unshift({ x, y: top, w: width, h: H.chip.h, on, scale: shapeOf(kind.fr, t) === "scale" });
-    writer.text(t.name, x + 34, top + H.chip.base, on ? H.chip.onRole : H.chip.role); edge = x - H.chip.gap;
+    const t = chapter.traits[i], width = Math.round(H.chip.pad + t.name.length * H.chip.perChar), x = edge - width, top = tray + H.cy - button.h / 2, on = t.id === trait.id;
+    out.unshift({ x, y: top, w: width, h: button.h, on, scale: shapeOf(kind.fr, t) === "scale" });
+    areas.unshift({ id: `trait.${t.id}`, rect: [x + ox, top + oy, width, button.h] });
+    writer.text(t.name, x + 34, top + button.base, on ? H.chip.onRole : H.chip.role); edge = x - button.gap;
   }
-  return out;
+  return { chips: out, areas };
 }
 // The Companion's sight of a look or a stretch: the shelf row that names it (a found pod's words), for the place under a card and in the line.
 const sightOf = (kind, trait, look) => N.shelfRows(kind.ctx.st).find((row) => row.kind !== "pair" && row.species === kind.sid && row.words.some((w) => w.trait === trait.id && (look == null || w.word === look)));
@@ -117,7 +120,7 @@ export function openView(kind) {
   const writer = pageWriter(), requests = [], req = collector(requests, true), slot = slotOf(req, "its master (library.json)");
   const isSet = shapeOf(fr, trait) === "set", tray = isSet ? O.tray.set : O.tray.scale, [width, height] = spec.l2.page.rect.slice(2);
   writer.text(chapter.name, H.nameX, tray + H.nameBase, H.nameRole);
-  const head = chips(kind, opened, tray, writer), screen = isSet ? setScreen(kind, opened, tray, writer) : scaleScreen(kind, opened, tray, writer);
+  const { chips: head, areas } = chips(kind, opened, tray, writer), screen = isSet ? setScreen(kind, opened, tray, writer) : scaleScreen(kind, opened, tray, writer);
   const [fx, fy] = closeOf(sid, chapter.id, trait.id), bodyH = Math.round((O.body.w * 312) / 304), left = Math.round(O.body.cx - fx * O.body.w), bodyTop = Math.max(tray - bodyH, Math.round(O.body.cy - fy * bodyH));
   const lens = { cx: left + Math.round(fx * O.body.w), cy: bodyTop + Math.round(fy * bodyH), d: O.lens.d, zoomW: O.lens.zoomW, fx, fy };
   const petals = chapter.traits.map((t) => (t.id === trait.id ? "c" : "1")).join(",");
@@ -126,6 +129,6 @@ export function openView(kind) {
   const id = req({ kind: "pagescale", page: true, id: `pagescale:${sid}:${keyToken(JSON.stringify(picture))}`, ...picture });
   writer.box("open", "open", [0, 0, 0, 0]);
   const Sg = spec.l2.strings, subject = traitLine(kind.fit, Sg, isSet ? "found" : "scale", { Trait: trait.name, n: screen.found, m: screen.of });
-  return { props: viewProps(spec, { id, writer, cur: "open", state: "open" }, slot), line: { ok: null, subject, back: fr.species.name, need: null },
+  return { props: viewProps(spec, { id, writer, cur: "open", state: "open" }, slot), touch: { areas }, line: { ok: null, subject, back: fr.species.name, need: null },
     top: { readout: { text: fr.species.name, mark: slot(spec.l1.cell.mark.slice.replace("{SNN}", sid), spec.l1.cell.mark.rect.slice(2)) } }, requests, later: [] };
 }

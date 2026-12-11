@@ -339,7 +339,7 @@ export function screenProps(plate) {
     const props = { ...body.props, bare: true, narrow: !!UI.narrow, regions: { ...rs, residents: rs.residents.map((p) => ({ ...p, kind: S.spName(mibiById(+p.id)) })), cues: { look: SPECS.vivarium.strings.foot.lookCloser } }, focus: { ...body.props.focus, targets: body.props.focus.targets.filter((t) => t.group === "resident") } };
     return { msg: { screen, ...props, frame: withHold({ plate: pl, ...answerPart(line) }) }, ids: [...ids], light, lit: litOf(reqs), owed: owedOf(reqs), dropped };
   }
-  return { msg: { screen, ...body.props, frame: withHold({ ...(herPage ? { touch: body.touch } : { top }), line, plate: pl, ...(fl ? { flight: { pic: fl.id, room: UI.flight.room } } : {}), ...answerPart(line) }) }, ids: [...ids], light, lit: litOf(reqs), owed: owedOf(reqs), dropped };
+  return { msg: { screen, ...body.props, frame: withHold({ ...(herPage ? { touch: body.touch } : { top, ...(body.touch ? { touch: body.touch } : {}) }), line, plate: pl, ...(fl ? { flight: { pic: fl.id, room: UI.flight.room } } : {}), ...answerPart(line) }) }, ids: [...ids], light, lit: litOf(reqs), owed: owedOf(reqs), dropped };
 }
 // The goal now (first-ten-front A3): goalKey's aim and step in words, for the header's middle slot on every room and for the dock state the Companion reads. null when the ladder is empty.
 export function goalNow() {
