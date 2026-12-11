@@ -36,7 +36,7 @@ export function bake_seed(seed) {
     const fits = [];
     for (let fit_index = 0; fit_index < place.fit_n; fit_index++) fits.push(stones_of(place.fit[fit_index]));
     if (fits.every((fit_stones) => fit_stones.length === 0)) continue;
-    cells.push({ cell: place.cell, w: place.w, h: place.h, sides: sides[place.cell] || [0, 0, 0, 0], by: Array.from(place.fit_by), fits });
+    cells.push({ cell: place.cell, w: place.width, h: place.height, sides: sides[place.cell] || [0, 0, 0, 0], by: Array.from(place.fit_by), fits });
   }
   cells.sort((left, right) => left.cell - right.cell);
   const text = JSON.stringify({ format: 1, seed, cells });

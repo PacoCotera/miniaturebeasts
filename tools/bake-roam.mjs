@@ -18,8 +18,8 @@ import { join } from 'node:path';
 import { SET_SEEDS, SET_LAND_VERSION } from '../src/data/sets.mjs';
 import { dice_start, dice_str, dice_int, dice_end } from '../src/rules/dice.mjs';
 import { land_ctx } from '../src/land/ctx.mjs';
-import { land_life_kinds, land_life_new, land_life } from '../src/land/life.mjs';
-import { LIFE_KIND_WORDS, LIFE_KINDS_PER_BIOME } from '../src/land/life-k.mjs';
+import { land_kinds_new, land_life_kinds, land_life_new, land_life } from '../src/land/life.mjs';
+import { LIFE_KIND_WORDS } from '../src/land/life-k.mjs';
 import { NE } from '../src/land/region-k.mjs';
 import { home_region } from '../parity/bake-realm.mjs';
 import { portOpen } from './bake-place.mjs';
@@ -32,8 +32,7 @@ const KIND_VERSION = 3;   // the playtest seeds' kind version (src/data/playtest
 // The records of the creature list, made once a process.
 export function roam_new() {
   return {
-    kinds: { n: 0, sp: new Int8Array(LIFE_KINDS_PER_BIOME), hab: new Uint8Array(LIFE_KINDS_PER_BIOME),
-      nest: new Uint8Array(LIFE_KINDS_PER_BIOME) },
+    kinds: land_kinds_new(),
     life: land_life_new(), seen: new Int32Array(LIFE_KIND_WORDS.length),
   };
 }

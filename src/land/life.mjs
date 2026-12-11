@@ -3,7 +3,8 @@
 // and the count of each kind a cell. The tables the kinds are read from are life-k.mjs, copied from the reference.
 //   land_life_kinds(biome, home, v, K)  the kinds a region spawns at the realm's kind version v into K: n, and sp (the kind's place in
 //                                       the kind list), hab (the lands it lives on, a bit mask of land codes), nest (1: it holds the glow
-//                                       cells)
+//                                       cells), apart (1: it keeps off the start cells and the cells beside them)
+//   land_kinds_new()                    the record land_life_kinds writes
 //   land_life_new()                     the record of one region's creatures, made once: n creatures with sp, c (the cell) and cv (1:
 //                                       in the cave under the cliff); count, the creatures of each kind a cell (cell *
 //                                       LIFE_KINDS_PER_BIOME + the kind's index in K), cave ones left out; over (creatures that found no
@@ -19,7 +20,8 @@ import { NC } from './region-k.mjs';
 import { ATLAS } from './realm-k.mjs';
 import { L_WATER } from './realm-level-k.mjs';
 import { passable_in } from './edge.mjs';
-import { HOME_KINDS, HOME_KIND_LANDS } from '../data/home-kinds.mjs';
+import { MW } from './realm-k.mjs';
+import { HOME_KINDS, HOME_KIND_LANDS, HOME_KIND_APART } from '../data/home-kinds.mjs';
 import {
   LIFE_KIND_WORDS, LIFE_KINDS_PER_BIOME, LIFE_NONE, LIFE_HERD_SIZE, LIFE_HERD_FLOOR, LIFE_FAMILY_LANDS,
   LIFE_LOIKA_LANDS, LIFE_NEST, LIFE_V3, LIFE_BIOME_KINDS_OLD, LIFE_BIOME_KINDS_V3,
@@ -44,11 +46,17 @@ export function land_life_kinds(biome, home, v, K) {
     const sp = home ? (j < HOME_KINDS.length ? HOME_KINDS[j] : LIFE_NONE) : rows[biome * KPB + j];
     if (sp === LIFE_NONE) continue;
     K.sp[K.n] = sp;
+    K.apart[K.n] = home ? HOME_KIND_APART[j] : 0;
     if (home) K.hab[K.n] = HOME_KIND_LANDS[j];
     else K.hab[K.n] = sp === 0 && v >= LIFE_V3 ? LIFE_LOIKA_LANDS : LIFE_FAMILY_LANDS[sp];
     K.nest[K.n] = LIFE_NEST[sp];
     K.n++;
   }
+}
+
+// The record land_life_kinds writes, made once.
+export function land_kinds_new() {
+  return { n: 0, sp: new Int8Array(KPB), hab: new Uint8Array(KPB), nest: new Uint8Array(KPB), apart: new Uint8Array(KPB) };
 }
 
 export function land_life_new() {
@@ -64,17 +72,30 @@ function pct(base, tag, id, c) {
   return dice_end(dice_int(dice_str(dice_str(dice_int(dice_start(), base), tag), id), c)) % 100;
 }
 
-// Does the creature of a kind with the lands hab live on the cell c: walkable, and (when the kind has ground at all) on its own lands.
-function lives(G, hab, own, c) {
-  if (!passable_in(G, c, false) || G.land[c] === L_WATER) return false;
-  return own === 0 || ((hab >> G.land[c]) & 1) === 1;
+// A start cell or one of the eight around it.
+function near_start(G, cell) {
+  const col = cell % MW;
+  const row = (cell / MW) | 0;
+  for (let at = 0; at < G.nsp; at++) {
+    const start = G.spawns[at];
+    if (Math.abs((start % MW) - col) <= 1 && Math.abs(((start / MW) | 0) - row) <= 1) return true;
+  }
+  return false;
+}
+
+// Does the creature of a kind with the lands hab live on the cell c: walkable, not beside a start when the kind keeps apart from them,
+// and (when the kind has ground at all) on its own lands.
+function lives(G, hab, own, apart, cell) {
+  if (!passable_in(G, cell, false) || G.land[cell] === L_WATER) return false;
+  if (apart === 1 && near_start(G, cell)) return false;
+  return own === 0 || ((hab >> G.land[cell]) & 1) === 1;
 }
 
 // A kind whose lands have no walkable cell on the reachable part takes every walkable cell:
 // it always has somewhere to live. Answers 1 when the kind keeps to its own lands, else 0.
-function keeps_own(G, hab) {
+function keeps_own(G, hab, apart) {
   for (let c = 0; c < NC; c++) {
-    if (G.comp[c] === 1 && lives(G, hab, 1, c)) return 1;
+    if (G.comp[c] === 1 && lives(G, hab, 1, apart, c)) return 1;
   }
   return 0;
 }
@@ -88,18 +109,21 @@ function is_spawn(G, c) {
 
 // The first draw of the herds, cell by cell: a spawn cell holds four to six at 70 in
 // 100; any other cell holds a herd of four to eight at 15 in 100, one or two more at 35.
-function populate(G, base, id, hab, L) {
-  const n = L.cells;
-  const own = keeps_own(G, hab);
+function populate(G, base, K, i, L) {
+  const id = LIFE_KIND_WORDS[K.sp[i]];
+  const hab = K.hab[i];
+  const apart = K.apart[i];
+  const cells = L.cells;
+  const own = keeps_own(G, hab, apart);
   for (let c = 0; c < NC; c++) {
-    if (!lives(G, hab, own, c)) continue;
+    if (!lives(G, hab, own, apart, c)) continue;
     if (is_spawn(G, c)) {
-      if (pct(base, 'spawn5', id, c) < SPAWN_CHANCE) n[c] = 4 + (pct(base, 'pn5', id, c) % 3);
+      if (pct(base, 'spawn5', id, c) < SPAWN_CHANCE) cells[c] = 4 + (pct(base, 'pn5', id, c) % 3);
       continue;
     }
     const q = pct(base, 'pop5', id, c);
-    if (q < POP_ABOUT) n[c] = 4 + (pct(base, 'pn5', id, c) % 5);
-    else if (q < POP_FEW) n[c] = 1 + (pct(base, 'pm5', id, c) % 2);
+    if (q < POP_ABOUT) cells[c] = 4 + (pct(base, 'pn5', id, c) % 5);
+    else if (q < POP_FEW) cells[c] = 1 + (pct(base, 'pm5', id, c) % 2);
   }
   return own;
 }
@@ -113,13 +137,13 @@ function nest_cells(G, n) {
 }
 
 // The herds of three or more on the reachable part (comp 1), and the cells a floor herd may start on: the walkable ones not yet a herd.
-function herds_count(G, hab, own, L) {
+function herds_count(G, hab, own, apart, L) {
   const n = L.cells;
   let have = 0;
   L.nopen = 0;
   for (let c = 0; c < NC; c++) {
     if (G.comp[c] === 1 && n[c] >= LIFE_HERD_SIZE) have++;
-    else if (lives(G, hab, own, c) && G.comp[c] === 1) L.open[L.nopen++] = c;
+    else if (lives(G, hab, own, apart, c) && G.comp[c] === 1) L.open[L.nopen++] = c;
   }
   return have;
 }
@@ -168,9 +192,9 @@ export function land_life(G, base, K, L) {
   for (let i = 0; i < K.n; i++) {
     const id = LIFE_KIND_WORDS[K.sp[i]];
     L.cells.fill(0);
-    const own = populate(G, base, id, K.hab[i], L);
+    const own = populate(G, base, K, i, L);
     if (K.nest[i] === 1) nest_cells(G, L.cells);
-    herds_floor(base, id, herds_count(G, K.hab[i], own, L), L);
+    herds_floor(base, id, herds_count(G, K.hab[i], own, K.apart[i], L), L);
     creatures_of(G, K, i, L);
   }
 }
@@ -179,7 +203,7 @@ export function land_lifes_new() {
   return {
     seed: -1, v: -1, kn: new Uint8Array(REGIONS), ksp: new Int8Array(REGIONS * KPB), khab: new Uint8Array(REGIONS * KPB),
     knest: new Uint8Array(REGIONS * KPB), count: new Uint8Array(REGIONS * NC * KPB),
-    K: { n: 0, sp: new Int8Array(KPB), hab: new Uint8Array(KPB), nest: new Uint8Array(KPB) }, L: land_life_new(),
+    K: land_kinds_new(), L: land_life_new(),
   };
 }
 

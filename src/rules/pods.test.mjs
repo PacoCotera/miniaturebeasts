@@ -167,6 +167,7 @@ function roster_of(rows) {
   return r;
 }
 // cell 211 holds, outside its cave, kinds 1, 2, 1, 0 in this order
+const HERE_NONE = [[96, 0, 0], [96, 1, 0], [96, 2, 0]];
 const HERE_211 = [[211, 1, 0], [96, 0, 0], [211, 2, 0], [211, 1, 1], [211, 1, 0], [211, 0, 0]];
 
 test('a slab pod takes the kind the hash picks among the creatures of the cell, in the list\'s order, not those in the cave', () => {
@@ -181,7 +182,16 @@ test('a slab pod of a cell that holds none takes a kind of the home region, pick
   assert.equal(pods_slab_kind(r, 12345, 5, 17), 0);
   assert.equal(pods_slab_kind(r, 4000000001, 5, 12), 2);
   assert.equal(pods_slab_kind(r, 960277674, 5, 9), 1);
-  assert.equal(pods_slab_kind(roster_new(), 4000000001, 5, 12), 2);   // no list at all
+  assert.equal(pods_slab_kind(roster_new(), 4000000001, 5, 12), 0);   // no list at all: the first home kind
+});
+
+test('a slab pod of a cell that holds none is of a home kind the roster holds: an old save never finds an Azkon pod, a new one can', () => {
+  const old = roster_of(HERE_211);   // kinds 0, 1, 2: the save of a game before the Azkon entered
+  for (let seed = 1; seed <= 200; seed++) assert.ok([0, 1, 2].includes(pods_slab_kind(old, seed, 5, 3)), 'seed ' + seed);
+  const now = roster_of([...HERE_211, [96, 6, 0]]);
+  const found = new Set();
+  for (let seed = 1; seed <= 200; seed++) found.add(pods_slab_kind(now, seed, 5, 3));
+  assert.deepEqual([...found].sort(), [0, 1, 2, 6]);
 });
 
 test('the slab pod\'s pick is the reference\'s own hash of the same values', { skip }, () => {
@@ -190,6 +200,6 @@ test('the slab pod\'s pick is the reference\'s own hash of the same values', { s
   for (const [seed, feat] of [[1, 4], [7, 3], [99, 0], [4000000001, 31], [2, 8]]) {
     assert.equal(pods_slab_kind(r, seed, 211, feat), kinds[pin.hash(seed, 'slab', '211', 's' + feat) % kinds.length], seed + ' ' + feat);
     const home = HOME_KINDS[pin.hash(seed, 'slab', '211') % HOME_KINDS.length];
-    assert.equal(pods_slab_kind(roster_new(), seed, 211, feat), home, seed + ' none');
+    assert.equal(pods_slab_kind(roster_of(HERE_NONE), seed, 211, feat), home, seed + ' none');
   }
 });

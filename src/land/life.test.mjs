@@ -1,15 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { land_life_kinds, land_life_new, land_life, land_lifes_new, land_lifes } from './life.mjs';
+import { land_kinds_new, land_life_kinds, land_life_new, land_life, land_lifes_new, land_lifes } from './life.mjs';
 import { BIOME_MIXED, BIOME_MARSH, BIOME_FELLS } from './biome.mjs';
-import { L_MEADOW, L_POND, L_WOOD } from './realm-level-k.mjs';
+import { L_MEADOW, L_POND, L_WOOD, L_ROCK } from './realm-level-k.mjs';
 import { LIFE_KINDS_PER_BIOME } from './life-k.mjs';
+import { MW } from './realm-k.mjs';
 import { fixture } from './ctx-fixture.test.mjs';
 
 const KPB = LIFE_KINDS_PER_BIOME;
 
 function kinds_new() {
-  return { n: 0, sp: new Int8Array(KPB), hab: new Uint8Array(KPB), nest: new Uint8Array(KPB) };
+  return land_kinds_new();
 }
 
 function kinds_of(biome, home, v) {
@@ -18,12 +19,14 @@ function kinds_of(biome, home, v) {
   return K;
 }
 
-test('the home region keeps the three starters on the roster lands, whatever its biome', () => {
+test('the home region lists the three starters and the Azkon on the roster lands, whatever its biome', () => {
   const K = kinds_of(BIOME_FELLS, true, 3);
-  assert.deepEqual(Array.from(K.sp.subarray(0, K.n)), [0, 1, 2]);
+  assert.deepEqual(Array.from(K.sp.subarray(0, K.n)), [0, 1, 2, 6]);
   assert.equal(K.hab[0], (1 << L_MEADOW) | (1 << L_POND));
   assert.equal(K.hab[2], (1 << L_WOOD) | (1 << L_MEADOW) | (1 << L_POND));
-  assert.deepEqual(Array.from(K.nest.subarray(0, K.n)), [0, 1, 0]);
+  assert.equal(K.hab[3], 1 << L_ROCK);
+  assert.deepEqual(Array.from(K.nest.subarray(0, K.n)), [0, 1, 0, 0]);
+  assert.deepEqual(Array.from(K.apart.subarray(0, K.n)), [0, 0, 0, 1]);
 });
 
 test('from version 3 the Loika comes last in every land that has it, on the starter lands; before, the lists are the old ones', () => {
@@ -66,7 +69,7 @@ test('the realm table holds each region its kinds, and keeps the answer for the 
   const C = fixture();
   const LF = land_lifes_new();
   land_lifes(C.W, C.seed, 3, LF);
-  assert.equal(LF.kn[12], 3);
+  assert.equal(LF.kn[12], 4);
   assert.ok(LF.kn[0] >= 1);
   const was = LF.count.slice();
   LF.count.fill(7);
@@ -74,4 +77,23 @@ test('the realm table holds each region its kinds, and keeps the answer for the 
   assert.equal(LF.count[0], 7);
   land_lifes(C.W, C.seed, 1, LF);
   assert.deepEqual(LF.count.slice(0, 8), was.slice(0, 8));
+});
+
+test('the Azkon lives on rock only, never on or beside a start cell, and still has two herds', () => {
+  const home = fixture().W.regions[12];
+  const kinds = kinds_of(home.biome, true, 3);
+  const life = land_life_new();
+  land_life(home, 4242, kinds, life);
+  let herds = 0;
+  for (let cell = 0; cell < life.count.length / KPB; cell++) {
+    const count = life.count[cell * KPB + 3];
+    if (count === 0) continue;
+    assert.equal(home.land[cell], L_ROCK, 'cell ' + cell + ' is rock');
+    for (let at = 0; at < home.nsp; at++) {
+      const start = home.spawns[at];
+      assert.ok(Math.abs((start % MW) - (cell % MW)) > 1 || Math.abs(((start / MW) | 0) - ((cell / MW) | 0)) > 1, 'cell ' + cell + ' is beside start ' + start);
+    }
+    if (count >= 3) herds++;
+  }
+  assert.ok(herds >= 2);
 });
