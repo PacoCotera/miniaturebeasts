@@ -21,7 +21,8 @@ import { dropLight } from "./light-grade.mjs";
 import { STEP_ID } from "./room-steps.mjs";
 import { vivariumBuild } from "./views/vivarium-props.mjs";
 import { wallBuild } from "./views/wall-props.mjs";
-import { shownRoom, roomPictureIds, roomIds } from "./views/room-props.mjs";
+import { roomPictureIds, roomIds } from "./views/room-props.mjs";
+import { shownRoomNow } from "./room-wanted.mjs";
 import { ensureRoom, roomLoaded } from "./masters.mjs";
 import { habitatBuild } from "./views/habitat-props.mjs";
 import { namerBuild } from "./views/namer-props.mjs";
@@ -318,6 +319,8 @@ export function screenProps(plate) {
   // her page, her board, her chapter, the Nursery, the arrival, a pod's page and pairing are the wide form (props regions.page.wide): the screen above a room's foot line, no top bar;
   // what the pods hold keeps the 530 window
   const widePage = screen === "pods" && !!body.props.regions?.page?.wide;
+  // only the 530 page slides to the face's middle in the play page (main.mjs postFocus)
+  narrowPage = screen === "pods" && !widePage && body.props.state === "page";
   // a 530 page: the plate is drawn inside the page's width, centred on it, wrapped to fit (frame.c word_messagePlate), so the window never pans for it
   if (screen === "pods" && !widePage && body.props.state === "page") pl.page = [0, 530];
   // the Nursery's plate is drawn over its wall, so it covers no row of the shelf
@@ -358,17 +361,6 @@ let homeCapsUp = false;   // Home's key caps are on the face (they are dropped w
 let shownLight = null;  // the light of the props the face was last given (fix 7): the swap's from names the id of the light shown, not a fresh read
 const litOf = (reqs) => reqs.filter((r) => r.kind === "mibi" && r.light).map((r) => r.id);   // the graded residents the props name
 const owedOf = (reqs) => reqs.filter((r) => r.owed).map((r) => r.id);   // the scene's pictures that show an owed habit key (the request's `owed`): a golden refuses them
-// The pictures a light puts on the face, by their ids (their sizes from the specs that place them): the host drops them once props with the next light are taken.
-export const shownRoomNow = () => shownRoom(G.st, UI.screen === "habitat" || UI.screen === "sitting" ? UI.hab.id : UI.meet ?? null);   // the room on the face: st.face.room, or the room of the mibi met (Home) or up close (Habitat, the sitting)
-// The rooms the next draw needs pictures of: the room shown, and the room Add a room? previews while its panel is open. The page draws nothing new until they are placed (masters.mjs ensureRoom).
-export const roomsWanted = () => {
-  const rooms = [shownRoomNow()], placer = UI.hab.placer;
-  if (UI.screen === "habitat" && placer && /^room\.\d$/.test(placer.ring)) rooms.push(+placer.ring.slice(5));   // the room the placer's ring is on
-  if (UI.screen === "vivarium" && UI.panel?.screen === "vivarium") { const n = S.roomCount(G.st, G.settings); if (n < S.ROOMS_MAX) rooms.push(n); }
-  return rooms;
-};
-export const roomsPending = () => roomsWanted().filter((r) => !roomLoaded(r));
-export const lightIds = (light, room = shownRoomNow()) => roomPictureIds(room, light);   // the shown room's painting, near view, pieces and (Roots) bed in a light: the host drops them once props with the next light (or room) are taken
 // The pictures of the frame and the Companion's face, the same on every screen.
 export function frameIds() {
   // Not every picture the frame's spec names is drawn by the frame: marks.roomPanel (the 22 px set) is Home's own, loaded with Home from home.json regions.cap; marks.callMarks are drawn by nothing yet; no cue is Home's (carry.mjs ROOM_MARK: the three rooms a ring can carry to).
@@ -447,6 +439,7 @@ function habitatFocus(h, target) {
 
 // What the face said, as the rules: the ring moved (Pods keeps the focus of its state), or a key on a focused target (an intent). A not-built screen has no targets; its ← goes to the parent in the navigation tree.
 // While a hold runs every intent is dropped but a room key, which is kept (the last one) and dispatched when the hold ends, after a kept Dock key; Home's rest drops it too (home.json events.rest.keys).
+export let narrowPage = false;
 export function onFaceMessage(h, m) {
   if (m.t === "focus" || (m.t === "intent" && m.verb !== "tap:line")) UI.lit = null;   // any other move or key puts the lit word out
   if (m.t === "done") { if (m.kind === "hatch" && cuttingHatch(h) && !h.holding()) landHatch(h); return; }   // informative only, but for the hatch with a moving set: a key the face acted on after the hold ended it (its cut), and that key lands the meet
