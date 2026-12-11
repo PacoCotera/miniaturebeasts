@@ -220,4 +220,13 @@ export function tap(x, y) {
   FX.msg = ""; UI.arrival = null;
   face.tap(x, y); pump();
 }
+// A finger dragging on the glass: it began at (startX, startY) (face px) and is `travel` px down from there.
+// The face says it on the scroll area it began on (the Nursery's shelf); anywhere else it presses nothing.
+export function drag(startX, startY, gesture, travel) {
+  const host = CORE.host, face = CORE.face;
+  if (!G.ready || !face || host.holding()) return;
+  syncProps();
+  clock.now = performance.now(); UI.lastInput = clock.now;
+  face.drag(Math.round(startX), Math.round(startY), gesture, Math.round(travel)); pump();
+}
 export function release(k) { const H = CORE.host; if (!H || !CORE.face) return; H.keyUp(k); pump(); }   // the page's key-up (a held ✓)

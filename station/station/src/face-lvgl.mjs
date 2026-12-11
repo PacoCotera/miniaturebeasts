@@ -1,7 +1,7 @@
 // The page's side of the LVGL face: a transport. It loads face.mjs and face.wasm (built by prototypes/face/build.sh and published beside the page), runs LVGL's frames
 // from the page's animation frame, copies the rectangles LVGL redrew onto the screen canvas, and speaks the bridge's wire format with the face: JSON messages in through a shared buffer
 // (send), JSON messages out by polling (poll). The same messages cross a Unix socket on the Pi. The rules, the views and the specs stay in JavaScript; the face holds no game state.
-//   messages in:  hello, palette, spec, asset, props, event, key, tap        messages out: ready, focus, intent, done, log, error
+//   messages in:  hello, palette, spec, asset, props, event, key, tap, drag        messages out: ready, focus, intent, done, log, error
 // The face is driven by words only: there is no node path. Tests that need to place primitives by hand use face/tests/node-scene.mjs.
 export const LV_KEYS = { up: 17, down: 18, right: 19, left: 20, confirm: 10, back: 27, home: 2, research: 114, library: 108, habitat: 98, dock: 100 };
 export const CONTRACT = 1;
@@ -82,7 +82,6 @@ export function faceTransport(wire, { test = false } = {}) {
   send({ t: "hello", contract: CONTRACT, test });
   const ready = poll("ready"), refused = poll("error");
   if (!ready) throw new Error("the LVGL face refused the handshake: " + (refused ? refused.what : "no answer"));
-
   let frames = 0;
   // A picture's pixels into the face (RGBA bytes, straight alpha: a picture's rgba(), stored as B, G, R, A), once per asset id, by the `asset` message: the face allocates the buffer for the id and the page fills it.
   // The table holds 256 pictures: a picture's slot is kept while its scene draws it and recycled, least recently used first, when a scene needs a slot and none is free;
@@ -115,8 +114,9 @@ export function faceTransport(wire, { test = false } = {}) {
   return {
     version, ready, objects: () => wire.objects(), refused: () => wire.refused(), beginScene: () => ++sceneNo,
     size: [W, H], send, props, poll, drain, errors, handleOf, pin, drop,
-    // a finger lifted on the glass at (x, y) in face px: the face finds the target under it and says focus and intent as for a key
+    // a finger lifted at (x, y) in face px (the face finds its target); one dragging: where it began, which touch, how far (whole px)
     tap: (x, y) => send({ [TYPE_KEY]: "tap", x: Math.round(x), y: Math.round(y) }),
+    drag: (startX, startY, gesture, travel) => send({ [TYPE_KEY]: "drag", startX, startY, gesture, travel }),
     frame: (ms) => { frames++; wire.frame(Math.floor(ms)); drain(); },
     key: (name, phase) => { const code = LV_KEYS[name]; if (code == null) return; wire.key(code, phase); },   // phase "down" or "up": a press or a release alone (a held ✓, anim/hold.c); none: both
     hash: () => (wire.hash() >>> 0).toString(16).padStart(8, "0"),

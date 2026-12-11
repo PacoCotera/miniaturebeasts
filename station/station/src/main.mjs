@@ -26,7 +26,7 @@ import * as frameIntents from "./intents/frame.mjs";
 import { onFaceMessage, frameIds as frameMarkIds, picture, goalNow } from "./host.mjs";
 import { warmLibraryNext, libraryWaiting } from "./pictures.mjs";
 import { probe, MasterPending, manifest as manifestOf, assetEntry, NOT_FINAL, NOT_IN_GOLDENS, BUILT_NOT_IN_GOLDENS } from "../../ui/assets.mjs";
-import { CORE, hooks, loadFrames, bootAssets, startFace, pump, tick, act, tap, release, dockKey, LIB_ENV } from "./core.mjs";   // the loop, shared with the headless harness (prototypes/playtest)
+import { CORE, hooks, loadFrames, bootAssets, startFace, pump, tick, act, tap, drag, release, dockKey, LIB_ENV } from "./core.mjs";   // the loop, shared with the headless harness (prototypes/playtest)
 
 const $ = (id) => document.getElementById(id);
 const vis = $("screen");   // the page's screen: the face copies what it redrew onto it (face.display)
@@ -84,7 +84,7 @@ stationEl.addEventListener("contextmenu", (e) => e.preventDefault());
 // a longer or wider touch, or a second finger, presses nothing. The canvas takes no pointer events (CSS), so the page
 // listens and keeps the touches that begin over the glass and not on a control.
 {
-  const TAP_PX = 10, TAP_MS = 500; let one = null; const ids = new Set(); vis.style.touchAction = "none";
+  const TAP_PX = 10, TAP_MS = 500; let one = null, gestures = 0; const ids = new Set(); vis.style.touchAction = "none";
   const panel = (event) => {
     const rect = vis.getBoundingClientRect(), k = vis.width / rect.width;
     return { x: (event.clientX - rect.left) * k, y: (event.clientY - rect.top) * k };
@@ -97,12 +97,13 @@ stationEl.addEventListener("contextmenu", (e) => e.preventDefault());
   window.addEventListener("pointerdown", (event) => {
     if (event.pointerType !== "touch") return; ids.add(event.pointerId);
     if (ids.size > 1) { one = null; return; }
-    if (onGlass(event)) one = { id: event.pointerId, at: performance.now(), ...panel(event), go: true };
+    if (onGlass(event)) one = { id: event.pointerId, at: performance.now(), ...panel(event), go: true, gesture: ++gestures };
   }, true);
   window.addEventListener("pointermove", (event) => {
     if (!one || event.pointerId !== one.id) return;
     const point = panel(event);
     if (Math.hypot(point.x - one.x, point.y - one.y) > TAP_PX) one.go = false;
+    if (!one.go) drag(one.x, one.y, one.gesture, point.y - one.y);   // past the slack: a drag
   }, true);
   const end = (event, lifted) => {
     if (event.pointerType !== "touch") return; ids.delete(event.pointerId);

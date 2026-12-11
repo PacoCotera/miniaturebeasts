@@ -39,6 +39,7 @@ export function podsProps(m, spec, frame) {
 function footTouch(view, hasFoot, spec) {
   const bands = spec.regions.page.touch, hits = [];
   if (hasFoot && view.nursery?.blue) hits.push({ key: "research", left: bands.blue[0], width: bands.blue[1] });
-  if (hasFoot && view.line?.ok) hits.push({ key: "confirm", left: bands.ok[0], width: bands.ok[1] });
-  return { back: view.line?.back || "", hits };
+  const ownButtons = !!view.nursery?.row;   // a pod's page names its two buttons itself (view.areas)
+  if (hasFoot && view.line?.ok && !ownButtons) hits.push({ key: "confirm", left: bands.ok[0], width: bands.ok[1] });
+  return { back: view.line?.back || "", hits, areas: hasFoot ? view.areas ?? [] : [] };
 }

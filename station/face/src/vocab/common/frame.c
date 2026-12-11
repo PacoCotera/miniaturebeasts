@@ -156,7 +156,32 @@ static int cue_span(const int *use, const int *w, int n, int gap, int *cn) { int
 #define KEY_BACK 27
 static struct { int x, w, code; } g_hit[LINE_HITS];
 static int g_nhit, g_hit_top, g_hit_h;
-void line_hits_clear(void) { g_nhit = 0; }
+/* The touch areas of a page that draws its own stage (the Nursery, a pod's page): boxes the host names in props frame.touch.areas
+   [{ id, rect: [x, y, w, h], scroll }]. A finger lifted on one says `tap` on its id; a drag that starts on a `scroll` one says
+   `scroll:<gesture>:<dy>` on its id. The first box listed that holds the point wins. */
+#define TOUCH_AREAS 16
+static struct { char id[24]; int rect[4]; int scroll; } g_area[TOUCH_AREAS];
+static int g_narea;
+void line_hits_clear(void) { g_nhit = 0; g_narea = 0; }
+const char *area_hit(int x, int y, int scroll) {
+  for (int i = 0; i < g_narea; i++) {
+    if (scroll && !g_area[i].scroll) continue;
+    const int *r = g_area[i].rect;
+    if (x >= r[0] && y >= r[1] && x < r[0] + r[2] && y < r[1] + r[3]) return g_area[i].id;
+  }
+  return NULL;
+}
+static void areas_load(void) {
+  for (int i = 0, n = spec_len(P, "frame.touch.areas"); i < n && g_narea < TOUCH_AREAS; i++) {
+    char p[64]; snprintf(p, sizeof p, "frame.touch.areas.%d.id", i);
+    if (spec_str(P, p, g_area[g_narea].id, sizeof g_area[g_narea].id) <= 0) continue;
+    for (int k = 0; k < 4; k++) {
+      snprintf(p, sizeof p, "frame.touch.areas.%d.rect.%d", i, k); g_area[g_narea].rect[k] = spec_int(P, p, 0);
+    }
+    snprintf(p, sizeof p, "frame.touch.areas.%d.scroll", i); g_area[g_narea].scroll = spec_bool(P, p, 0);
+    g_narea++;
+  }
+}
 static void hit_add(int x, int w, int code, const int line[4]) {
   if (g_nhit >= LINE_HITS || x + w <= 0) return;
   if (x < 0) { w += x; x = 0; }
@@ -200,6 +225,7 @@ void word_touchLine(void) {
     snprintf(p, sizeof p, "frame.touch.hits.%d.width", i); int width = spec_int(P, p, 0);
     if (code) hit_add(left, width, code, r);
   }
+  areas_load();
 }
 void word_bottomLine(void) {
   char c[24], a[96], b[96], s[V_STR], t[V_STR]; int r[4], r2[4];

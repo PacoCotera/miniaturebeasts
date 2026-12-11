@@ -59,6 +59,8 @@ void word_touchLine(void);
 void line_hits_clear(void);   /* forget the touch bands before a screen is drawn again */
 /* the key of the line's word under a finger at (x, y) in face px: 10 (✓), 27 (←), a colour key's code; 0 when none */
 int line_hit(int x, int y);
+/* the id of the touch area (props frame.touch.areas) under (x, y), or NULL; `scroll` asks for the areas a drag may scroll */
+const char *area_hit(int x, int y, int scroll);
 void word_messagePlate(void);
 void word_answer(void);   /* Call's answer: the dim and a tag over each key (props frame.answer; common/frame.c) */
 #endif

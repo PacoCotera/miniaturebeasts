@@ -241,6 +241,16 @@ void screens_tap(int x, int y) {
   int code = line_hit(x, y);   /* a word of the bottom line: a finger acts as its key (✓, a colour key, ←) */
   if (code) { g_line_tap = code == 10; screens_key(code); g_line_tap = 0; return; }
   if (spec_len("props", "overlay") >= 0 || is_not_built()) return;
+  const char *area = area_hit(x, y, 0);   /* a box the page named (the Nursery's capsules, rows, chip; a pod's buttons): the host acts */
+  if (area) { screens_say("intent", area, "tap"); return; }
   if (strcmp(screen, "vivarium") == 0 && spec_has("vivarium") && spec_len("props", "regions") >= 0) vivarium_tap(x, y);
+}
+/* A finger dragging from (x, y), `dy` px down since the touch began (gesture `gesture`): on a scroll area it is said as
+   `scroll:<gesture>:<dy>`; elsewhere it presses nothing. */
+void screens_drag(int x, int y, int gesture, int dy) {
+  if (anim_holding() || spec_bool("props", "idle", 0) || spec_len("props", "overlay") >= 0 || is_not_built()) return;
+  const char *area = area_hit(x, y, 1); if (!area) return;
+  char verb[40]; snprintf(verb, sizeof verb, "scroll:%d:%d", gesture, dy);
+  screens_say("intent", area, verb);
 }
 int screens_tick(uint32_t now) { return spec_has("props") && spec_has("frame") && (home_tick(now) || habitat_tick(now) || incubator_tick(now) || library_l1_tick(now)); }
