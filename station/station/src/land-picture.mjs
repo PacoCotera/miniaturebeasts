@@ -70,16 +70,18 @@ function setRing(canvas, { x, y, rx, ry, colour }) {
 // (a number is a diagram mark, drawn).
 const DIGITS = ["111101101101111", "010110010010111", "111001111100111", "111001111001111", "101101111001001",
   "111100111001111", "111100111101111", "111001001001001", "111101111101111", "111101111001111"];
-function setBadge(canvas, { x, y, count, height, colour, alpha, ink, scale }) {
-  const text = String(count), across = text.length * 3 * scale + (text.length - 1) * scale, round = height / 2;
-  const half = Math.max(round, across / 2 + scale + 1), fill = RGB[C[colour]], digit = RGB[C[ink]];
+function badgeWidth(text, scale) { return text.length * 3 * scale + (text.length - 1) * scale; }
+function setPill(canvas, { x, y, height, colour, alpha, scale }, across) {
+  const round = height / 2, half = Math.max(round, across / 2 + scale + 1), fill = RGB[C[colour]];
   for (let row = Math.floor(y - round); row <= Math.ceil(y + round); row++) {
     for (let col = Math.floor(x - half); col <= Math.ceil(x + half); col++) {
       const centre = Math.max(x - half + round, Math.min(x + half - round, col));   // a pill: a disc swept along a line
       if ((col - centre) ** 2 + (row - y) ** 2 <= round * round) put(canvas, col, row, fill, alpha / 255);
     }
   }
-  const top = Math.round(y - (5 * scale) / 2), left = Math.round(x - across / 2);
+}
+function setDigits(canvas, { x, y, ink, scale }, text, across) {
+  const digit = RGB[C[ink]], top = Math.round(y - (5 * scale) / 2), left = Math.round(x - across / 2);
   [...text].forEach((char, place) => DIGITS[+char].split("").forEach((bit, cell) => {
     if (bit !== "1") return;
     for (let down = 0; down < scale; down++) {
@@ -88,6 +90,11 @@ function setBadge(canvas, { x, y, count, height, colour, alpha, ink, scale }) {
       }
     }
   }));
+}
+function setBadge(canvas, badge) {
+  const text = String(badge.count), across = badgeWidth(text, badge.scale);
+  setPill(canvas, badge, across);
+  setDigits(canvas, badge, text, across);
 }
 
 // Her face on the label: her frame's drawn box shrunk to fit a square of `side` pixels by nearest pixel (the
