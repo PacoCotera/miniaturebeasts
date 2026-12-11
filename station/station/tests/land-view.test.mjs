@@ -9,7 +9,8 @@ import * as S from "../src/state.mjs";
 import { podsBuild } from "../src/views/pods-props.mjs";
 import { landPicture } from "../src/land-picture.mjs";
 import { setLandPatch, setLandCreatures, landPatch, LandPending } from "../src/land-files.mjs";
-import { LAND_PATCHES, landPatchOf, landSeed } from "../src/land.mjs";
+import { LAND_PATCHES, landPatchOf, landSeed, spotOf } from "../src/land.mjs";
+import { ringStep, ringTap } from "../src/views/yourland-props.mjs";
 import { decodePNG } from "../../ui/png.mjs";
 import { walkart_load } from "../../../src/store/walkart.mjs";
 import { creatureart_load } from "../../../src/store/creatureart.mjs";
@@ -36,11 +37,10 @@ function world(n, kinds = ["S01"]) {
 }
 const build = (st) => { const requests = []; const view = podsBuild({ st, ui: { view: "land", page: null, focus: { cur: null } }, settings, focus: null }, spec); return { view, requests: view.requests }; };
 
-test("the page state land: the stage is the landview picture, the foot says Your land, ✓ opens the list", () => {
+test("the page state land: the stage is the landview picture, the foot names the ringed one", () => {
   const { view } = build(world(11, ["S01", "S02"])), req = view.requests.find((r) => r.kind === "landview");
   assert.equal(view.page.stage, req.id); assert.deepEqual(req.size, [1024, 552]); assert.equal(req.figures.length, 11); assert.equal(req.plate, null);
-  assert.deepEqual([view.line.subject, view.line.back, view.line.ok], ["Your land", "Vivarium", "See the list"]);
-  assert.deepEqual(view.page.scale.texts, []);
+  assert.equal(view.line.back, "Vivarium"); assert.match(view.line.ok, /^See /); assert.ok(view.page.scale.texts.length >= 1);
 });
 
 test("nobody tucked away: the bare patch and the one line", () => {
@@ -74,11 +74,34 @@ test("forty of two kinds open in well under a second", () => {
 
 test("a patch not loaded is LandPending", () => { assert.throws(() => landPatch("0-0"), LandPending); });
 
-test("the keys: ← returns to the Vivarium as it was, ✓ opens the wall on Your land", () => {
+test("the keys: ← returns to the Vivarium as it was", () => {
   const went = [], viv = { f: "rail.tucked", filter: "tucked", view: "wall", row0: 3, pick: null, prev: null };
   const h = { ui: { pods: { view: "nursery", page: 4 }, viv: { ...viv } }, goto: (s) => { went.push(s); if (s === "vivarium") Object.assign(h.ui.viv, { filter: "all", f: null, row0: 0 }); } };
   openLand(h); assert.deepEqual([h.ui.pods.view, h.ui.pods.page, went.at(-1)], ["land", null, "pods"]);
   landIntent(h, null, "back"); assert.deepEqual(went, ["pods", "vivarium"]); assert.deepEqual(h.ui.viv, viv, "the wall as it was left, the ring on the row"); assert.equal(h.ui.pods.view, "nursery");
-  openLand(h); landIntent(h, null, "confirm");
-  assert.deepEqual([h.ui.viv.view, h.ui.viv.filter, h.ui.viv.row0, h.ui.viv.f], ["wall", "tucked", 0, null]);
+});
+
+test("the ring: the first mibi at first, the foot names her, ✓ words her, a finger area for every place, a count where places are shared", () => {
+  const { view } = build(world(11, ["S01", "S02"])), req = view.requests[0];
+  assert.ok(req.ring && req.label); assert.equal(view.areas.length, new Set(req.figures.map((f) => f.id)).size);
+  assert.match(view.line.subject, /^\S+ · /); assert.match(view.line.ok, /^See /); assert.deepEqual(view.areas[0].rect.slice(2), [44, 44]);
+  const crowd = build(world(40, ["S01", "S02"])).view.requests[0], places = new Set(crowd.figures.map((f) => f.x + "," + f.y));
+  assert.equal(places.size, crowd.figures.length, "one figure a place");
+});
+
+test("no two mibis on one tile while a standing tile is free, and a place in water is on its first tile from the bank", () => {
+  for (const id of LAND_PATCHES) {
+    const patch = landPatch(id), taken = new Set(), shape = patch.classes;
+    for (let i = 0; i < 200; i++) {
+      const spot = spotOf(patch, ["S01", "S02", "S03", "S07"][i % 4], (Math.imul(i + 1, 2654435761) >>> 0), taken);
+      assert.ok(!spot.shared, id + " " + i + " shared while tiles were free"); taken.add(spot.x + "," + spot.y);
+      if (spot.c === "s") assert.ok([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => "gprh".includes(shape[spot.y + dy][spot.x + dx])), id + " mid-water");
+    }
+  }
+});
+
+test("the pad moves the ring to the nearest mibi that way; a tap on a shared place rings the next one there", () => {
+  const mibis = [{ id: 1, tile: "a", x: 100, y: 100 }, { id: 2, tile: "b", x: 200, y: 100 }, { id: 3, tile: "c", x: 100, y: 200 }, { id: 4, tile: "c", x: 100, y: 200 }];
+  assert.equal(ringStep(mibis, 1, "right"), 2); assert.equal(ringStep(mibis, 1, "down"), 3); assert.equal(ringStep(mibis, 1, "left"), null);
+  assert.equal(ringTap(mibis, 3, 3), 4); assert.equal(ringTap(mibis, 4, 3), 3); assert.equal(ringTap(mibis, 1, 4), 3);
 });
