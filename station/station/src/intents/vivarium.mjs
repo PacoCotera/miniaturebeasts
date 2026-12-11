@@ -30,6 +30,9 @@ export function focus(h, target) {
   const id = idOf(target); if (id != null) v.last = id;
   const r = /^room\.(\d)$/.exec(target);
   if (r) toRoom(h, +r[1]);   // the ring on a room's chip shows that room
+  // a finger on a rail row: the ring there shows its list, as the keys' ▲▼ do (wallStep)
+  const rail = v.view === "wall" ? /^rail\.(\w+)$/.exec(target) : null;
+  if (rail && rail[1] !== "add" && rail[1] !== v.filter) { v.filter = rail[1]; v.row0 = 0; v.last = null; }
 }
 
 function heldSay(h, p, m) {
