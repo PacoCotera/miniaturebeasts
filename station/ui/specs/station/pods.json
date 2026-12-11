@@ -160,7 +160,7 @@
     "head": {"ring": 52, "cx": 46, "cy": 56, "nameX": 84, "nameBase": 65, "nameRole": "glass.chapter", "right": 510, "chip": {"h": 30, "gap": 6, "pad": 46, "perChar": 9.2, "nameChar": 13, "base": 21, "role": "glass.caption", "onRole": "glass.ink"}},
     "kind": {"x": 20, "base": 104, "role": "glass.caption"},
     "sc": {"top": 122, "anchor": {"d": 76, "wordBase": 95, "role": "glass.caption"}, "bar": {"y": 104, "h": 16, "over": 10, "tick": [99, 104]}, "she": {"cy": 112, "d": 26}, "cop": {"cy": 112, "h": 30}, "link": {"y": 128, "h": 11}, "rough": {"y": 98, "h": 28},
-     "pin": {"top": 126, "topCopies": 137, "name": 57, "role": "glass.caption", "herRole": "glass.goal", "w": 60}, "say": {"base": 164, "role": "glass.quiet", "w": 220, "min": 0.3}},
+     "pin": {"top": 126, "topCopies": 137, "name": 57, "role": "glass.caption", "herRole": "glass.goal", "w": 60}, "say": {"base": 164, "role": "glass.quiet", "w": 220, "perChar": 8.3, "pad": 12, "pitch": 20}},
     "legend": {"base": 584, "x": 20, "right": 510, "dotX": 26, "dotDy": -5, "barW": 7, "barH": 20, "barGap": 12, "perChar": 7.04, "role": "glass.goal", "blueRole": "glass.blue"},
     "grads": {"body-hue": ["#6a3e27", "#4e4c52", "#5a4733"], "body-value": ["#232026", "#4e4c52", "#7e7c84"], "default": ["#3a3a40", "#4e4c52", "#6a6a72"]}
    }
