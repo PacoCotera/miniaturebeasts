@@ -58,8 +58,30 @@ function openPod(h, row) { const p = pods(h); p.view = "pod"; p.podKey = row.key
 // A pod's page on a pod (the Incubator's old Choose a pod, Create's door): the nursery, the ring on its row, its page open.
 export const openPodPage = (h, podId, from) => openNursery(h, { from, pod: podId, open: true });
 
+// A finger on the shelf page (the face's touch areas, views/nursery-props.mjs): the ring goes to what it touched, and then it is ✓ there.
+// `cap.<i>` and `row.<k>` are the capsule and the row; `order` is the chip (as its key); the shelf's own gaps do nothing.
+function touchRing(host, target) {
+  const state = pods(host), [kind, index] = target.split(".");
+  if (kind === "cap") state.ring = entryRing({ cap: +index }, -1, 0);
+  else if (kind === "row") state.ring = entryRing({}, +index, 0);
+}
+// A drag on the shelf (`scroll:<gesture>:<travel>`, travel px down from where the finger began): the rows follow the finger, whole rows;
+// the ring stays on a row in view.
+function dragShelf(host, verb) {
+  const state = pods(host), [, gesture, travel] = verb.split(":").map(Number), rows = rowsOf(host);
+  const room = Math.max(0, rows.length - visible(host));
+  if (state.drag?.gesture !== gesture) state.drag = { gesture, first: state.first ?? 0 };
+  state.first = clamp(state.drag.first + Math.round(-travel / host.specs.pods.regions.page.nursery.shelf.pitch), 0, room);
+  const ring = ringOf(host.st, state, rows);
+  if (ring.z === "shelf") state.ring = entryRing({}, clamp(ring.i, state.first, state.first + visible(host) - 1), 0);
+}
+const clamp = (value, low, high) => (value < low ? low : value > high ? high : value);
+
 export function nurseryIntent(h, target, verb) {
+  if (verb?.startsWith("scroll:")) return pods(h).arrival ? undefined : dragShelf(h, verb);
   if (pods(h).arrival && verb !== "back") return arrivalPress(h, verb);
+  if (verb === "confirm" && target === "order") return nurseryIntent(h, "", "step:right");
+  if (verb === "confirm") { if (target === "shelf") return; touchRing(h, target); }
   const p = pods(h), rows = rowsOf(h), caps = N.capsulesOf(h.st, h.settings, h.now()), ring = ringOf(h.st, p, rows), set = (r) => { p.ring = r; p.first = firstFor(r, p.first, visible(h), rows.length); };
   if (verb === "back" && p.only) return backToHolds(h);   // "Show the pods": ← returns to the board, on the same row
   if (verb === "back") { p.arrival = null; const to = p.from && p.from !== "pods" ? p.from : "home"; p.view = "nursery"; h.goto(to === "habitat" || to === "incubator" || to === "store" ? "home" : to); return; }   // ← the way the player came
@@ -88,6 +110,9 @@ export function nurseryIntent(h, target, verb) {
 }
 
 export function podIntent(h, target, verb) {
+  if (verb === "confirm" && (target === "grow" || target === "letgo")) {   // a finger on a button of the page: lit, then ✓ on it
+    pods(h).act = target; if (target === "grow") pods(h).askGo = false;
+  }
   const p = pods(h), st = h.st, Sg = strings(h).podpage, rows = rowsOf(h), row = rows.find((r) => r.key === p.podKey);
   const back = () => { const k = rows.findIndex((r) => r.key === p.podKey); p.view = "nursery"; p.askGo = false; p.ring = k >= 0 ? { z: "shelf", i: k } : undefined; };
   if (!row) { back(); return; }
