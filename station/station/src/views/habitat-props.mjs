@@ -185,7 +185,7 @@ export function habitatBuild(m, spec, frame, home, sittingSpec = null, pods = nu
       line = { ok: Sg.newRoom.action, price: S.priceText(p, 0, 0), subject: Sg.newRoom.context, back: Sg.back, need: null };
       if (block) { const icons = S.shortIcons(st, p, 0, 0); line.dim = true; line.short = icons; line.need = fill(pods.strings.needMoreFrom[S.shortFrom(st, p, 0, 0)], { icons }); }
     } else {
-      line = { ok: null, subject: "", back: Sg.back, need: null };   // the collection v2 design §1: the move mode retires (a mibi moves in the Vivarium, picked up and set down); a room's chip has no ✓ cap
+      line = { ok: fill(Sg.chips.see, { Room: S.roomName(st, +id.slice(5)) }), subject: "", back: Sg.back, need: null };   // ✓ shows that room in the Vivarium (the intent), the chip of her own room is Back
     }
   }
   if (m.greet && !out && regions.resident) { regions.resident.heart = true; slot(spec.events.moment.heart.asset, [16, 16], "the Greet heart (events.moment.heart.asset): the art desk's fx-greet-heart-16x16"); line = { ...line, subject: fill(m.greet.asleep ? Sg.greetedAsleep : Sg.greeted, named) }; }   // F5a: Greet answers with a heart and a sentence in the middle slot, for events.moment.heart.greetShowMs
