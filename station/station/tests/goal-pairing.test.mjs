@@ -11,7 +11,6 @@ import { cross, frameOf, wornLooks } from "../src/genome.mjs";
 import { setGoal, clearGoal } from "../src/goal.mjs";
 import { traitOf } from "../src/goal-block.mjs";
 import { goalOdds, pairingGoal } from "../src/goal-pairing.mjs";
-import { youngLines } from "../src/pairing-model.mjs";
 import { podsBuild } from "../src/views/pods-props.mjs";
 import { CROPS } from "../src/trait-crops.mjs";
 import { registerPending } from "../../ui/assets.mjs";
@@ -78,11 +77,9 @@ test("the carries line: half the young, from the parent that holds one copy of t
   assert.equal(one.carries, 0.5); assert.deepEqual(one.from, [S.cap(kenya.name)]);
 });
 
-test("no goal: the game's own aim shows as before; clearing the goal brings it back; her page's lines name the goal's look while one is set", () => {
+test("no goal: the game's own aim shows as before; clearing the goal brings it back", () => {
   const st = household(), [tita, kenya] = st.mibis, before = view(st, tita, kenya).texts;
   setGoal(st, "S01", "markings", "saddle");
-  assert.deepEqual(youngLines(st, pods, kenya), ["saddle 2 of 2"]);
   clearGoal(st, "S01");
   assert.deepEqual(view(st, tita, kenya).texts, before, "the same words, byte for byte");
-  assert.ok(youngLines(st, pods, kenya).every((line) => /^(marking|eyes) \d of 2$/.test(line)));
 });

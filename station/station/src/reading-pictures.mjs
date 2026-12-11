@@ -168,7 +168,8 @@ export function pageStagePicture(r) {
         if (d > R + 26) return null; if (d <= R - 3) return null; if (d <= R) return [PAGE_ORANGE, clamp01(R + 0.5 - d)]; if (d <= R + 4) return [PAGE_ORANGE, 0.25]; const g = clamp01(1 - (d - R - 4) / 22); return [PAGE_ORANGE, 0.4 * g * g * 0.8]; });
       pageRing(out, cx, cy, 70, s.ring.split(","), s.chapter); }
     else { paintPage(out, cx - 16, cy - 16, cx + 16, cy + 16, (x, y) => { const d = Math.hypot(x - cx, y - cy); return d <= 15.5 ? (d >= 13 ? [PAGE_CREAM, 0.8 * clamp01(15.5 - d)] : [PAGE_INK, 0.78]) : null; }); pageEmblem(out, s.chapter, cx, cy, 18); } }
-  { const [x, y, w, h] = r.tag; paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => [PAGE_INK, 0.84 * clamp01(0.5 - rrectSd(px, py, x, y, w, h, r.radius))]); }
+  { const [x, y, w, h] = r.tag; paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => [PAGE_INK, 0.84 * clamp01(0.5 - rrectSd(px, py, x, y, w, h, r.radius))])
+    paintKeys(out, { blue: [x + 5, y + 3, 24, 24] }); }   // the blue key's sign before "All of her": it is the key that opens it
   { const [x, y, w, h] = r.keys[0];   // the pad key: a rounded square with a 1.5 px edge and the two small triangles
     paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => { const sd = rrectSd(px, py, x, y, w, h, 9), a = clamp01(0.5 - sd); return a <= 0 ? null : sd > -1.5 ? [[1, 1, 1], 0.3 * a] : [[43 / 255, 49 / 255, 64 / 255], a]; });
     const cx = x + w / 2, cy = y + h / 2; paintPage(out, cx - 9, cy - 6, cx + 9, cy + 6, (px, py) => { const u = px - cx, v = Math.abs(py - cy); const left = u < -1 && u > -8 && v < ((u + 8) / 7) * 4.5, right = u > 1 && u < 8 && v < ((8 - u) / 7) * 4.5; return left || right ? [[244 / 255, 239 / 255, 226 / 255], 1] : null; }); }
@@ -289,6 +290,7 @@ export function pageScalePicture(r) {
     paintPage(out, x - R - 22, y - R - 22, x + R + 22, y + R + 22, (px, py) => { const q = Math.hypot(px - x, py - y); if (q <= R - 3) return [PAGE_GOLD, clamp01(R - 3 + 0.5 - q)]; if (q <= R) return [hex6("#1b202a"), 1]; if (q <= R + 2) return [PAGE_GOLD, clamp01(R + 2.5 - q)]; const g = clamp01(1 - (q - R - 2) / 20); return g > 0 ? [PAGE_GOLD, 0.5 * g * g] : null; }); }
   if (lg.dot) paintPage(out, lg.dot[0] - 12, lg.dot[1] - 12, lg.dot[0] + 12, lg.dot[1] + 12, (x, y) => { const q = Math.hypot(x - lg.dot[0], y - lg.dot[1]); return q <= 6 ? [PAGE_GOLD, clamp01(6.5 - q)] : q < 12 ? [PAGE_GOLD, 0.35 * (1 - (q - 6) / 6)] : null; });
   if (lg.bar) { const [x, y, w, h] = lg.bar; paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => [hex6("#8fd0e6"), clamp01(0.5 - rrectSd(px, py, x, y, w, h, 3))]); }
+  if (r.hintKey) paintKeys(out, { ok: r.hintKey });
   return out.rgba();
 }
 
@@ -313,7 +315,7 @@ export function pageBoardPicture(r) {
   const GREEN = [0.45, 0.8, 0.5];   // the shelf's board (station step 9-1) adds green (where the young of your pods can land) and dashed white (seen from afar); no other new mark
   if (r.pod) { const px = pixels(r.pod.id) ?? assetOf(r.pod.id)?.rgba?.() ?? null; if (px) sprite(out, px, 144, 176, r.pod.x, r.pod.y, r.pod.w); }   // the kind's pod: a built picture (pictures.mjs), as the nursery draws it
   const dashOn = (x, y, cx, cy, per) => ((Math.atan2(y - cy, x - cx) + Math.PI) / (2 * Math.PI)) * per % 7 < 4;
-  for (const a of r.alone ?? []) {   // "hers alone": a tile a line, the same marks as the legend (a gold disc: she stands at the end of a scale; a gold square: the look she shows; a dashed blue square: the look she carries)
+  for (const a of (r.alone ?? []).filter((one) => one.master)) {   // "hers alone": a tile a line, the same marks as the legend (a gold disc: she stands at the end of a scale; a gold square: the look she shows; a dashed blue square: the look she carries)
     const cx = a.x + a.d / 2, cy = a.y + a.d / 2, R = a.d / 2, rad = a.kind === "scale" ? R : 11;
     paintPage(out, a.x - 4, a.y - 4, a.x + a.d + 4, a.y + a.d + 4, (px, py) => { const sd = rrectSd(px, py, a.x, a.y, a.d, a.d, rad), e = clamp01(0.5 - sd); if (e <= 0) return null; if (a.rim === "seen") return sd > -3 && dashOn(px, py, cx, cy, 84) ? [CREAM, 0.9 * e] : [hex6("#141922"), e]; return sd > -3 ? [a.rim === "green" ? GREEN : a.kind === "carries" ? CREAM : PAGE_GOLD, (a.kind === "carries" ? 0.85 : 1) * e] : [hex6("#141922"), e]; });
     const mpx = a.master ? pixels(a.master) : null;   // the signed crop where a look maps (a coat end: the whole round master as the portrait discs; a look: the card's square window), inside the tile's 3 px rim

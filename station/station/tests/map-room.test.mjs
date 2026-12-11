@@ -14,6 +14,7 @@ import { call } from "../src/intents/frame.mjs";
 import { map_pane_now, map_pane_card, map_pane_title, map_pane_trip } from "../src/map-pane.mjs";
 import { mapBuild as mapBuildUnchecked } from "../src/views/map-props.mjs";
 import { window_around, window_follow, window_middle, cursor_step } from "../src/map-room.mjs";
+import { own_marks_put } from "../../../src/state/own-marks.mjs";
 import { files, save_made, dock_doc } from "./fixtures/map-doc.mjs";
 import { MAPPANE_COLS, MAPPANE_ROWS, MAPPANE_LEVEL_WHOLE } from "../../../src/render/mappane.mjs";
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H } from "../../../src/data/mapfile.mjs";
@@ -146,7 +147,7 @@ test("the first ask places the window round the last set-out and the view gives 
   assert.equal(first.props.regions.card.kicker, spec.strings.tripKicker, "before the cursor moves: the trip");
   assert.match(first.props.regions.card.lines[0], /places walked$/, "no record kept at a lift: the walked count alone");
   assert.equal(first.line.ok, null, "no ✓ word");
-  assert.equal(first.line.subject, spec.strings.move);
+  assert.equal(first.line.subject, spec.strings.padMoves, "before a place is under the cursor the line says what the pad does");
 
   ui.cursor = cells[0];
   const asked = ui.asked;
@@ -165,6 +166,17 @@ test("the first ask places the window round the last set-out and the view gives 
   assert.equal(second.props.regions.card.lines.length, card.length, "its state under the name, then the rest of the lines");
   assert.deepEqual(second.props.regions.card.lines.slice(1), card.slice(1));
   assert.ok(card.length <= 10);
+});
+
+test("a place that carries one of his marks names the mark on its card", async () => {
+  const { text, cells } = await save_made((c) => [[c[0], 4, 4, 9, 9]]);
+  const doc = dock_doc(text), ui = { cursor: cells[0], whole: false, col: -1, row: -1, asked: "", pane: null, pick: null };
+  await paneCame(ui, doc);
+  const marks = ui.pane.input.made.game.own_marks;
+  const cardLines = () => mapBuild({ ui, pane: ui.pane }, spec).props.regions.card.lines;
+  assert.equal(cardLines().some((line) => line.startsWith("Your mark here")), false, "no mark there: no line");
+  own_marks_put(marks, cells[0], 3, 4, 1);
+  assert.ok(cardLines().includes("Your mark here · Square"), cardLines().join(" | "));
 });
 
 test("the whole land is its own picture and the bottom line says Call comes closer", async () => {

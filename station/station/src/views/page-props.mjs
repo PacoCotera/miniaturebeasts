@@ -8,14 +8,17 @@ import { pageSpotsOf, PAGE_BODY_BOX, closeOf, pagePod } from "../page.mjs";
 import { coatOf, PAINTED_COAT } from "../stands.mjs";
 import { ownLooks } from "../looks.mjs";
 import { shapeOf, scalePlace, shapeModel } from "../trait-shapes.mjs";
-import { roundOf, squareOf } from "../trait-crops.mjs";
+import { roundOf, squareOf, kindCardOf } from "../trait-crops.mjs";
+import { lookName } from "../nursery.mjs";
 import { fill } from "./words.mjs";
-import { youngLines } from "../pairing-model.mjs";
 import { boardColumns } from "../nursery-board.mjs";
 import { spreadPins } from "./pin-spread.mjs";
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
+// A look on her board's "hers alone" by the name her card gives it, never a bare number: the trait's name stands before one ("signature count 2"); and its small picture, the page's square card or the kind's card ({ master, window, flip }) or none
+const setLook = (look, trait) => (/^\d+$/.test(look) ? `${trait.name.toLowerCase()} ${look}` : look);
+const cardOfLook = (sid, traitId, look) => squareOf(sid, traitId, look) ?? kindCardOf(sid, traitId, look);
 const isDoings = (ch) => ch.traits.every((t) => t.nature === "doing");
 
 // Her page (station step 2b): a trait about what she does is a stretch of its scale (the wide "roughly known") that narrows with each sighting, a mark once PAGE_SIGHTS pin it down; a set of a doing shows no look until then.
@@ -31,8 +34,12 @@ export function pageModel(st, fr, t, p, others, blank) {
 // Until the lens has been pointed at a trait, what she carries there is not shown: a scale's two copies, a set's hidden look (its `none` stays as it was, so the card gives no hint).
 const unlensed = (model) => (model.shape === "scale" ? { ...model, copies: null } : { ...model, looks: model.looks.map((l) => ({ ...l, hidden: false })) });
 
-// The origin line under her name: her kind, and where she came from when her record has it (`from.g`: the place she was found or her pod's, as the Vivarium and Let go say it).
-export function originOf(m) { const where = S.PLACE_WORD[m.from?.g]; return S.cap(S.spName(m)) + (where ? ` · from the ${where}` : ""); }
+// The origin line under her name: her kind, and where she came from (`from.g`: the place she was found or her pod's, as the Vivarium and Let go say it) or, born at home, of whom (`from.of`).
+export function originOf(m, Sg) {
+  const kind = S.cap(S.spName(m)), parents = m.from?.of, where = S.PLACE_WORD[m.from?.g];
+  if (parents?.length === 2) return fill(Sg.originBred, { kind, first: S.cap(parents[0]), second: S.cap(parents[1]) });
+  return kind + (where ? fill(Sg.originFrom, { where }) : "");
+}
 
 // One petal a trait: 1 seen, 0 not yet. A chapter about her body is seen once it is looked at (all its petals); a chapter about what she does fills a petal a trait by watching her.
 const petalsOf = (m, ch) => { const looked = S.pageRead(m).includes(ch.id); return ch.traits.map((t) => ((t.nature === "doing" ? S.pageKnown(m, t) >= 1 : looked) ? "1" : "0")).join(","); };
@@ -119,7 +126,9 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
   else if (copies) { const C = Z.copies, mast = roundOf(sid, t.id); body = { left: C.bodyLeft, top: C.bodyTop, w: C.bodyW }; lens = { cx: C.cx, cy: C.cy, d: C.d, zoomW: C.zoomW }; halves = mast ? model.copies.map((c) => mast[c < 0.5 ? 0 : 2]) : null; }
   else { const C = Z.close, bh = Math.round((C.bodyW * 312) / 304), [fx, fy] = closeOf(sid, ch.id), left = clamp(Math.round(C.cx - fx * C.bodyW), C.left[0], C.left[1]), bt = clamp(Math.round(C.cy - fy * bh), C.tray - bh, 0);
     body = { left, top: bt, w: C.bodyW }; lens = { cx: left + Math.round(fx * C.bodyW), cy: bt + Math.round(fy * bh), d: C.d, zoomW: C.zoomW, fx, fy }; }
-  const pic = { species: sid, ...coatProp(sid, mibi, fr), size: [W, H], dusk, copies, body, lens, halves, tray: { top: T, h: trayH, fade: Z.tray.fade }, ring: { cx: Hd.cx, cy: T + Hd.cy, s: Hd.ring, chapter: ch.id, petals }, chips, sc, set };
+  const hint = S.canLens(mibi, ch, t) ? Z.hint : null;   // ✓'s word, in the hint's style, while the lens can still be pointed here
+  if (hint) text(Sg.hintLens, hint.right, hint.baseline, hint.role, "r");
+  const pic = { species: sid, ...coatProp(sid, mibi, fr), size: [W, H], dusk, copies, body, lens, halves, tray: { top: T, h: trayH, fade: Z.tray.fade }, ring: { cx: Hd.cx, cy: T + Hd.cy, s: Hd.ring, chapter: ch.id, petals }, chips, sc, set, hintKey: hint?.key ?? null };
   const stage = req({ kind: "pagescale", id: `pagescale:${sid}:${hash(JSON.stringify(pic))}`, ...pic });
   return { name: "", origin: "", tag: "", stage, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
 }
@@ -149,16 +158,16 @@ function boardScreen(view, m, spec, req, mibi, fr) {
       if (model.shape === "scale") { row.scale = { w: barW, at: model.shows, rough: model.rough, copies: model.copies, others: model.others }; row.shut = model.shows == null && !model.rough; }
       else { const ls = model.looks, sh = ls.findIndex((l) => l.shows), cr = ls.findIndex((l) => l.hidden); row.set = { n: ls.length, step: Bd.step, found: ls.flatMap((l, k) => (l.others > 0 && !l.shows ? [k] : [])), shows: sh >= 0 ? sh : null, carries: cr >= 0 ? cr : null }; row.shut = sh < 0 && !ls.some((l) => l.others > 0); }
       if (others.length && !shutChapter) {
-        if (model.shape === "scale" && model.shows != null && !model.rough) { const a = model.shows, end = a <= 0.25 ? model.ends[0] : a >= 0.75 ? model.ends[1] : ""; if (end && model.others.every((o) => Math.abs(o - a) > 0.2)) alone.push({ kind: "scale", text: S.cap(end), master: roundOf(sid, t.id)?.[a <= 0.25 ? 0 : 2] ?? null }); }   // the signed round portrait of that coat end where one maps, else the code mark
+        if (model.shape === "scale" && model.shows != null && !model.rough) { const a = model.shows, end = a <= 0.25 ? model.ends[0] : a >= 0.75 ? model.ends[1] : ""; if (end && model.others.every((o) => Math.abs(o - a) > 0.2)) alone.push({ kind: "scale", text: S.cap(lookName(true, end, t.name)), master: roundOf(sid, t.id)?.[a <= 0.25 ? 0 : 2] ?? null }); }   // the signed round portrait of that coat end where one maps, else the code mark
         else if (model.shape === "set") { const sh = model.looks.find((l) => l.shows && l.others === 0), cr = model.looks.find((l) => l.hidden && l.others === 0);
-          if (sh) alone.push({ kind: "shows", text: S.cap(sh.look), card: squareOf(sid, t.id, sh.look) }); if (cr) alone.push({ kind: "carries", text: fill(Sg.boardAloneCarries, { look: (/s$/.test(cr.look) ? "" : "a ") + cr.look }), card: squareOf(sid, t.id, cr.look) }); } }
+          if (sh) alone.push({ kind: "shows", text: S.cap(setLook(sh.look, t)), card: cardOfLook(sid, t.id, sh.look) }); if (cr) alone.push({ kind: "carries", text: fill(Sg.boardAloneCarries, { look: (/^\d+$|s$/.test(cr.look) ? "" : "a ") + setLook(cr.look, t) }), card: cardOfLook(sid, t.id, cr.look) }); } }
       text(t.name, C.x, cy + Bd.rowBase - 14, row.shut ? Bd.shutRole : Bd.nameRole, "l");
       g.rows.push(row); y += rowH;
     }
     groups.push(g); colY[col] = y + Bd.gap;
   });
-  const Al = Bd.alone, aloneItems = alone.slice(0, Al.max).map((it, k) => ({ kind: it.kind, x: Al.x, y: Al.top + k * Al.pitch, d: Al.d, master: it.master ?? it.card?.master ?? null, window: it.card?.window ?? null }));
-  if (aloneItems.length) { text(Sg.boardAlone, Al.x, Al.headBase, Al.headRole, "l"); aloneItems.forEach((it, k) => text(alone[k].text, Al.x + Al.d + Al.gap, it.y + Al.base, Al.role, "l")); }
+  const Al = Bd.alone, aloneItems = alone.slice(0, Al.max).map((it, k) => ({ kind: it.kind, x: Al.x, y: Al.top + k * Al.pitch, d: Al.d, master: it.master ?? it.card?.master ?? null, window: it.card?.window ?? null, flip: !!it.card?.flip }));
+  if (aloneItems.length) { text(Sg.boardAlone, Al.x, Al.headBase, Al.headRole, "l"); aloneItems.forEach((it, k) => text(alone[k].text, Al.x + (it.master ? Al.d + Al.gap : 0), it.y + Al.base, Al.role, "l")); }   // a look with no picture is its name alone
   const Lg = Bd.legend, items = []; let lx = Lg.x;
   for (const [kind, word] of [["scale", Sg.boardLgScale], ["set", Sg.boardLgSet], ["shows", Sg.boardLgShows], ["carries", Sg.boardLgCarries], ["others", Sg.boardLgOthers]]) {
     items.push({ x: lx, kind }); const tx = lx + Lg.glyph[kind] + Lg.glyphGap; text(word, tx, Lg.y + 5, Lg.role, "l"); lx = tx + Math.round(word.length * Lg.perChar) + Lg.gap; }
@@ -185,10 +194,7 @@ export function pageView(view, m, spec, req) {
   const stage = req({ kind: "pagestage", id: `pagestage:${sid}:${key}`, species: sid, ...cp, size: R.rect.slice(2), body: { x: PAGE_BODY_BOX.x, y: PAGE_BODY_BOX.y, w: PAGE_BODY_BOX.w }, spots, hand: ch ? ch.id : "", tag: R.tag.rect, radius: R.tag.radius, keys: [R.hints.chapters.key, R.hints.look.key],
     rail: { y: R.rail.rect[1], h: R.rail.rect[3], ring: C.ring, cy: R.rail.rect[1] + C.ringCy, grad: C.gradient, frame: C.frame, w: C.w, cells: cells.map((c) => ({ chapter: c.id, x: c.x, petals: c.petals, hand: c.hand })) } });
   const name = S.cap(mibi.name);
-  // round 2 item 7: the copies on the line's two traits, in words on her origin line (a page's own text has that one line; `scale` would replace the page's texts); never on the creature
-  // the one line is kind and copies: the place gives way while they show, or the line runs under the chip
-  const copies = youngLines(st, spec, mibi).join(" · ");
-  view.page = { name, origin: copies ? S.cap(S.spName(mibi)) + " · " + copies : originOf(mibi), tag: Sg.board, stage, hints: { chapters: Sg.pageHintChapters, look: Sg.pageHintLook }, rail: { cells: cells.map((c) => ({ id: c.id, name: c.name, sub: c.sub, hand: c.hand })) } };
+  view.page = { name, origin: originOf(mibi, Sg), tag: Sg.board, stage, hints: { chapters: Sg.pageHintChapters, look: Sg.pageHintLook }, rail: { cells: cells.map((c) => ({ id: c.id, name: c.name, sub: c.sub, hand: c.hand })) } };
   view.line = { ok: ch ? fill(isDoings(ch) ? Sg.open : Sg.pageLook, { chapter: ch.name }) : null, back: name, subject: ch ? fill(Sg[S.pageRead(mibi).includes(ch.id) ? "pageKnown" : isDoings(ch) ? "pageWatch" : "pageSurprise"], { chapter: ch.name }) : "", need: "" };   // not drawn on her page (no foot line); the intents and tests still read it
   view.targets = cells.map((c, i) => ({ id: "rail." + i, group: "rail", index: i }));   // the cells; the frame on the chapter in hand is the ring
   view.cur = hand < cells.length ? "rail." + hand : null; view.resolve = {};

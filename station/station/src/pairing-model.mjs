@@ -104,15 +104,4 @@ export function readout(st, sv, spec, a, b, settings, now = Date.now()) {
   return out;
 }
 
-// A young's copies on its page, one line (after the hatch): "the marking 1 of 2 · eyes 2 of 2".
-export function youngLine(st, spec, m) {
-  const Sg = spec.strings.pairing, aim = aimOf(st, S.speciesOf(m)); if (!aim || !m?.genome) return "";
-  return fill(Sg.youngCopies, { line: aimChips(Sg, aim, m).join(" · ") });
-}
-// The same, a line a trait, as her page shows them (round 2 item 7): "marking 1 of 2", "eyes 2 of 2"; none while the household has no aim.
-export function youngLines(st, spec, m) {
-  if (!m?.genome) return [];
-  const Sg = spec.strings.pairing, kind = S.speciesOf(m), aim = aimOf(st, kind), goal = pairingGoal(st, kind);
-  return chipsOf(Sg, goal, aim)(m);
-}
 export { vigourOfF };

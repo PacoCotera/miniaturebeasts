@@ -29,7 +29,11 @@ function placeCard(view, Sg) {
   const state = first.startsWith(title + " · ") ? first.slice(title.length + 3) : first === title ? "" : first;
   // The place that is the target says so in its kicker, in the word the row's target says.
   const kicker = target_place(made.game) === room.cursor ? Sg.rowTarget : Sg.placeKicker;
-  return { kicker, title, lines: state === "" ? rest : [state, ...rest] };
+  const marks = made.game.own_marks, here = [];   // a place that carries one of his marks names it
+  for (let i = 0; i < marks.count; i++) {
+    if (marks.cell[i] === room.cursor) here.push(fill(Sg.markHere, { shape: Sg.shapes[marks.shape[i]] }));
+  }
+  return { kicker, title, lines: [...(state === "" ? [] : [state]), ...here, ...rest] };
 }
 
 // The card while the row is open: his marks, the list of eight shared with the Companion, each with the place it stands in.
@@ -58,6 +62,8 @@ function rowOf(pick, target, Sg) {
 function lineOf(view, Sg, whole) {
   const pick = view.ui.pick;
   if (pick === null) {
+    // no place under the cursor yet, on the close view: the line says what the pad does (the centre slot holds no more words)
+    if (view.ui.cursor < 0 && !whole) return { ok: null, subject: Sg.padMoves, back: Sg.back, need: null };
     return { ok: view.ui.cursor >= 0 ? Sg.okOpen : null, subject: whole ? Sg.moveWhole : Sg.move, back: Sg.back, need: null };
   }
   const shape = row_shape(pick.item);
