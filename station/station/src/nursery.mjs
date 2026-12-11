@@ -114,7 +114,7 @@ export function capsuleOf(st, i, settings = S.DEFAULT_SETTINGS, now = Date.now()
   const c = st.caps[i];
   if (!c) return { i, state: "free", species: null, progress: 0, left: 0 };
   if (c.young) return { i, state: "young", species: null, progress: 1, left: 0, mibi: c.young };
-  return S.withCapsule(st, i, () => { const ready = S.budReady(st, settings, now); return { i, state: ready ? "ready" : "growing", species: c.species, progress: ready ? 1 : S.budProgress(st, settings, now), left: ready ? 0 : S.budMinutesLeft(st, settings, now) }; });
+  return S.withCapsule(st, i, () => { const ready = S.budReady(st, settings, now); return { i, state: ready ? "ready" : "growing", species: c.species, progress: ready ? 1 : S.budProgress(st, settings, now), left: ready ? 0 : S.budMinutesLeft(st, settings, now), cassette: c.cassette ?? null }; });
 }
 export const capsulesOf = (st, settings, now) => st.caps.map((_, i) => capsuleOf(st, i, settings, now));
 // How many pods wait on the shelf, how many capsules grow, how many are ready; and whether every capsule holds a waiting young (the nursery says so in one line).

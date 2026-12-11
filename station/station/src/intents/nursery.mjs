@@ -7,7 +7,7 @@ import { arrivingPods, ringMoved, newPodAhead, firstShown } from "../arrival-car
 import { ringOf } from "../views/nursery-props.mjs";
 import { dims, slots, firstFor, maxFirst } from "../shelf-layout.mjs";
 import { cassetteRows } from "../cassette-shelf.mjs";
-import { podOfRow, rowRefusal, putIn, takeOut } from "../cassette-use.mjs";
+import { podOfRow, rowRefusal, putIn, takeOut, growPod, CASSETTE_ESSENCE } from "../cassette-use.mjs";
 import { fill } from "../views/words.mjs";
 import { intent as incubatorIntent } from "./incubator.mjs";
 import { backToHolds } from "./holds.mjs";
@@ -154,6 +154,7 @@ function stepAct(act, verb, held) {
 }
 
 export function podIntent(h, target, verb) {
+  const armed = !!pods(h).armGrow; pods(h).armGrow = false;   // the ask before growing with a cassette lasts one press: any other key, Back or a tap elsewhere disarms it
   if (verb === "confirm" && (target === "grow" || target === "letgo" || target === "slot")) {   // a finger on a button of the page: lit, then ✓ on it
     pods(h).act = target; if (target === "grow") pods(h).askGo = false;
   }
@@ -166,13 +167,18 @@ export function podIntent(h, target, verb) {
   if (next) { p.act = next; p.askGo = p.askGo && p.act === "letgo"; return; }
   if (verb !== "confirm") return;
   if (p.act === "slot" && pod.cassette) { takeOut(st, pod); h.save(); p.act = "grow"; h.say(strings(h).cassette.with.tookOut); return; }
-  return (p.act ?? "grow") === "letgo" ? letGoAct(h, pod) : growAct(h, pod);
+  return (p.act ?? "grow") === "letgo" ? letGoAct(h, pod) : growAct(h, pod, armed);
 }
 // ✓ on Grow it: the pod goes into a free capsule and the nursery shows that capsule.
-function growAct(host, pod) {
+// With a cassette in the slot growing spends Essence, so the first ✓ asks ("Again: grow it" with the price) and the second grows it; short of Essence says so and spends nothing.
+function growAct(host, pod, armed) {
   const state = pods(host), Sg = strings(host).podpage;
-  if (pod.cassette) { host.say(strings(host).cassette.with.growNext); return; }   // growing with a cassette is the next slice
-  const result = S.growPod(host.st, pod, host.settings, host.now()); if (!result.ok) { host.say(Sg.noCapsule); return; }
+  if (pod.cassette) {
+    if (S.capsuleFree(host.st) < 0) { host.say(Sg.noCapsule); return; }
+    if (!S.canPay(host.st, 0, 0, CASSETTE_ESSENCE)) { host.say(fill(strings(host).needMore, { icons: S.shortIcons(host.st, 0, 0, CASSETTE_ESSENCE) })); return; }
+    if (!armed) { state.armGrow = true; return; }
+  }
+  const result = growPod(host.st, pod, host.settings, host.now()); if (!result.ok) { host.say(result.why === "short" ? fill(strings(host).needMore, { icons: S.shortIcons(host.st, 0, 0, CASSETTE_ESSENCE) }) : Sg.noCapsule); return; }
   host.save(); state.view = "nursery"; state.askGo = false; state.ring = { z: "caps", i: result.capsule }; state.first = 0;
   host.say(fill(Sg.grew, { when: MINUTES(Sg, N.capsuleOf(host.st, result.capsule, host.settings, host.now()).left) }));   // the capsule's own wall-clock minutes left (one number, as its label and plate show), not the bud's full-pace minutes
 }

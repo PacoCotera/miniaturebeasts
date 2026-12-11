@@ -106,9 +106,34 @@ test("a found pod's page shows the cassette in the slot with what it makes certa
   for (const want of ["WITH HAZEL'S CASSETTE", "Markings: patches", "Shade: light", "Hazel's cassette", "in the slot", "The cassette's copies use 2 Essence."]) assert.ok(texts.includes(want), want + " | " + texts.join("|"));
   assert.equal(texts.filter((t) => t === "one copy, certain").length, 2);
   assert.ok(pic.cassette && page.areas.some((a) => a.id === "slot"), "the slot is a target for a finger");
-  k.pod("confirm"); assert.deepEqual([h.said.at(-1), st.caps.length && st.caps.filter(Boolean).length, st.tray.length], ["Growing with a cassette comes next.", 0, 1], "it does not grow");
+  k.pod("confirm"); assert.deepEqual([st.caps.filter(Boolean).length, st.tray.length, h.ui.pods.armGrow], [0, 1, true], "the first ✓ only asks");
   k.pod("step:right"); k.pod("step:right"); assert.equal(h.ui.pods.act, "slot");
   assert.equal(build(st, h.ui.pods).line.ok, "Take it out");
   k.pod("confirm"); assert.deepEqual([st.cassettes.map((r) => r.key), st.tray.some((p) => p.cassette), JSON.stringify([st.e, st.d, st.s])], [["7:0"], false, before]);
   assert.equal(build(st, h.ui.pods).requests.find((r) => r.kind === "podpage").cassette, null, "the slot is gone from the page");
 });
+
+test("Grow it with a cassette asks first (the foot says Again: grow it, 2 Essence); the second ✓ grows it and spends 2 Essence; the cassette is used up; any other key disarms; short of Essence spends nothing", () => {
+  const st = world(1), h = host(st), k = intents(h);
+  h.ui.pods.hand = "7:0"; h.ui.pods.ring = { z: "shelf", i: 0 }; k.nursery("confirm");
+  assert.equal(build(st, h.ui.pods).line.ok, "Grow it"); assert.equal(build(st, h.ui.pods).line.price, undefined);
+  k.pod("confirm"); const asking = build(st, h.ui.pods).line; assert.deepEqual([asking.ok, asking.price], ["Again: grow it", S.priceText(0, 0, 2)]);
+  k.pod("step:right"); assert.deepEqual([h.ui.pods.armGrow, build(st, h.ui.pods).line.ok], [false, "Let it go"], "a step disarms");
+  k.pod("step:left"); k.pod("confirm"); assert.equal(st.caps.filter(Boolean).length, 0, "armed again, not grown");
+  k.pod("back"); assert.deepEqual([h.ui.pods.armGrow, st.caps.filter(Boolean).length, st.tray.length], [false, 0, 1], "Back disarms; nothing spent");
+  st.s = 1; h.ui.pods.view = "pod"; k.pod("confirm");
+  assert.deepEqual([h.said.at(-1), h.ui.pods.armGrow, st.s, st.tray[0].cassette?.key], ["needs more ❀", false, 1, "7:0"], "short: the held message, the cassette stays in the slot");
+  st.s = 5; const genome = JSON.stringify(st.tray[0].genome); k.pod("confirm"); assert.equal(st.caps.filter(Boolean).length, 0); k.pod("confirm");
+  assert.deepEqual([st.s, st.tray.length, st.caps.filter(Boolean).length, st.cassettes.length, st.cassettesUsed, st.caps.find(Boolean).cassette.name], [3, 0, 1, 0, ["7:0"], "Hazel"]);
+  assert.notEqual(JSON.stringify(st.caps.find(Boolean).genome), genome, "the cassette's copies are written");
+  S.keepCassettes(st, { cassettes: [row(0, "Hazel", { "appearance.marking-layout": "patches" }, ["markings: patches"])] }); assert.equal(st.cassettes.length, 0, "not kept again at the next dock");
+  const nur = build(st, { view: "nursery" }), cap = nur.requests.find((r) => r.kind === "nursery").caps.find((c) => c.mark);
+  assert.ok(cap && cap.mark.rect[1] > cap.badge[1], "the mark sits under the minutes"); assert.ok(nur.page.scale.texts.some((t) => t.text === "Hazel"));
+});
+
+test("a pod without a cassette grows at once as before, at no price; the place words read right for the four places", () => {
+  const st = world(1), h = host(st), k = intents(h), pod = st.tray[0], e = JSON.stringify([st.e, st.d, st.s]); h.ui.pods.view = "pod"; h.ui.pods.podKey = podRowKey(st);
+  k.pod("confirm"); assert.deepEqual([st.caps.filter(Boolean).length, JSON.stringify([st.e, st.d, st.s]), st.cassettes.length], [1, e, 1]);
+  assert.deepEqual(["meadow", "pond", "rock", "wood"].map(S.placeAt), ["in the meadow", "at the pond edge", "by the rocks", "in the wood"]);
+});
+function podRowKey(st) { return build(st, { view: "nursery" }).nursery.rows[0].key; }

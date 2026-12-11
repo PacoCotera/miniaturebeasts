@@ -142,7 +142,15 @@ export function nurseryView(view, m, spec, req) {
     const word = c.state === "ready" ? Sg.readyToHatch : c.state === "growing" ? fill(Sg.minLeft, { n: Math.max(1, c.left) }) : c.state === "young" ? fill(Sg.toMove, { name: S.cap(S.mibiById(st, c.mibi)?.name ?? "") }) : Sg.free;
     const bw = Math.max(C.badge.minW, Math.round(word.length * (c.state === "ready" ? Z.chars.M18 : Z.chars.R15)) + 2 * C.badge.padX), bx = x + Math.round((C.w - bw) / 2), by = C.y + C.badge.dy;
     text(word, bx, by + C.badge.baseline, c.state === "ready" ? C.badge.readyRole : C.badge.role, "c", bw);
-    return { x, y: C.y, w: C.w, h: C.h, layers: C.layers, state: c.state, progress: Math.round(c.progress * 1000) / 1000, bar: [C.bar.x0, C.bar.x1], pod: spPod && c.state !== "young" ? { id: spPod, w: C.pod.w, cx: C.pod.cx, foot: C.pod.foot } : null, young: c.state === "young" ? youngStand(st, c.mibi, C) : null,
+    // a capsule grown with a cassette (picture 7): the mark under the minutes (the small cassette and whose it was) and the small cassette in the glass; readings, nothing presses
+    const M = C.mark, ci = Z.shelf.cassettes.icon, held = !arrival && (c.state === "growing" || c.state === "ready") ? c.cassette : null;
+    let mark = null;
+    if (held) {
+      const nm = S.cap(held.name), mw = Math.max(M.minW, 2 * M.padX + M.icon.d + M.gap + Math.round(lineWidth(nm))), mx = x + Math.round((C.w - mw) / 2), my = C.y + M.dy;
+      text(nm, mx + M.padX + M.icon.d + M.gap, my + M.baseline, M.role, "l");
+      mark = { rect: [mx, my, mw, M.h], icon: { id: ci.id, window: ci.window }, iconAt: [mx + M.padX, my + Math.round((M.h - M.icon.d) / 2), M.icon.d, M.icon.radius], glass: [x + M.glass.dx, C.y + M.glass.dy, M.glass.d, M.glass.radius] };
+    }
+    return { x, y: C.y, w: C.w, h: C.h, layers: C.layers, state: c.state, ...(mark ? { mark } : {}), progress: Math.round(c.progress * 1000) / 1000, bar: [C.bar.x0, C.bar.x1], pod: spPod && c.state !== "young" ? { id: spPod, w: C.pod.w, cx: C.pod.cx, foot: C.pod.foot } : null, young: c.state === "young" ? youngStand(st, c.mibi, C) : null,
       ring: on ? [x - C.ring.pad, C.y - C.ring.pad, C.w + 2 * C.ring.pad, C.h + 2 * C.ring.pad, C.ring.radius] : null, badge: [bx, by, bw, C.badge.h, c.state === "ready" ? "ready" : ""] };
   });
   // the shelf: a head line (or the one line that says three young wait), then the rows in view
@@ -268,7 +276,7 @@ export function podView(view, m, spec, req) {
   const pair = row.kind === "pair", G = pair ? { ...Z, ...Z.pair } : Z;   // a pair's page adds its green (podpage.pair)
   const fr = frameOf(row.species), kind = S.cap(fr?.species.name ?? ""), free = S.capsuleFree(st) >= 0, mins = S.budMinutes(st, 0, settings), when = whenWords(Sg, mins);
   text(Sg.title, Z.title.x, Z.title.baseline, Z.title.role, "l");
-  text(row.kind === "pair" ? fill(Sg.ofPair, { kind }) : row.kind === "line" ? fill(Sg.ofLine, { kind, name: S.cap(row.of ?? "a returned mibi") }) : fill(Sg.ofWild, { kind, where: "at the " + placeOf(row.place) }), Z.origin.x, Z.origin.baseline, Z.origin.role, "l");
+  text(row.kind === "pair" ? fill(Sg.ofPair, { kind }) : row.kind === "line" ? fill(Sg.ofLine, { kind, name: S.cap(row.of ?? "a returned mibi") }) : fill(Sg.ofWild, { kind, where: S.placeAt(row.place) }), Z.origin.x, Z.origin.baseline, Z.origin.role, "l");
   const { faces } = pair ? pairPill(st, Z, Sg, row, text) : { faces: [] };
   const alike = row.count > 1 ? Z.alike.rect : null; if (alike) text(fill(Sg.alike, { n: row.count }), alike[0], alike[1] + Z.alike.baseline, Z.alike.role, "c", alike[2]);
   // what is known: a pod says what its parents say (the pairing's green, one source with the shelf row and the board, for a pod of your own pair; the Companion's sight for a found one)
@@ -287,7 +295,8 @@ export function podView(view, m, spec, req) {
   if (held) { text(free ? fill(Sw.ready, { when }) : Sg.noCapsule, G.say.x, G.say.baseline, G.say.role, "l"); text(fill(Sw.essence, { n: CASSETTE_ESSENCE }), G.say.x, G.say.baseline + G.say.pitch, G.say.role, "l"); }
   else { text(free ? Sg.capsule : Sg.noCapsule, G.say.x, G.say.baseline, G.say.role, "l"); if (free) text(fill(Sg.ready, { when }), G.say.x, G.say.baseline + G.say.pitch, G.say.role, "l"); }
   const act = ui.act === "letgo" ? "letgo" : ui.act === "slot" && held ? "slot" : "grow";
-  const okWord = act === "slot" ? Sw.takeOut : act === "letgo" ? Sg.letGo : free ? Sg.grow : null;   // the foot's ✓ word says what ✓ does on the lit button (Let it go needs no capsule)
+  const asking = act === "grow" && !!held && free && !!ui.armGrow;   // picture 5b: the first ✓ turned the foot's words into the ask, with the price beside them
+  const okWord = act === "slot" ? Sw.takeOut : act === "letgo" ? Sg.letGo : asking ? Sw.again : free ? Sg.grow : null;   // the foot's ✓ word says what ✓ does on the lit button (Let it go needs no capsule)
   text(Sg.letGo, Z.letgo.rect[0], Z.letgo.baseline, Z.letgo.role, "c", Z.letgo.rect[2]);   // the button's word, centred on it
   if (held) { const sl = Cz.slot; text(fill(Sw.slotName, { Name: cname }), sl.nameX, sl.rect[1] + sl.nameBase, sl.nameRole, "l"); text(Sw.inSlot, sl.nameX, sl.rect[1] + sl.subBase, sl.subRole, "l"); }
   const flag = goalReach(st, row) ? Z.title.mark : null, wide = spec.regions.page.wide, pic = { size: wide.rect.slice(2), left: Z.left, panel: Z.panel, shelfTop: Z.shelfTop, goal: flag ? { id: flag.id, x: flag.x, y: flag.y } : null, pod: { id: podId(req, row.species), w: Z.pod.w, cx: Z.pod.cx, foot: Z.pod.foot }, faces, bars: land.bars, cards: land.cards, ring: null,
@@ -296,7 +305,7 @@ export function podView(view, m, spec, req) {
       slot: { rect: Cz.slot.rect, radius: Cz.slot.radius, border: Cz.slot.border, iconAt: [Cz.slot.icon.x, Cz.slot.rect[1] + Cz.slot.icon.dy, Cz.slot.icon.d, Cz.slot.icon.radius], ring: act === "slot" } } : null };
   const stage = req({ kind: "podpage", id: `podpage:${hash(JSON.stringify(pic))}`, ...pic });
   view.page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
-  view.line = { ok: okWord, back: spec.strings.nursery.crumb, subject: "", need: "" };   // the foot is the rooms' own: ✓ says Grow it or Let it go, Back says where it goes
+  view.line = { ok: okWord, ...(asking ? { price: S.priceText(0, 0, CASSETTE_ESSENCE) } : {}), back: spec.strings.nursery.crumb, subject: "", need: "" };   // the foot is the rooms' own: ✓ says Grow it or Let it go, Back says where it goes
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = ui.first ?? 0;
   view.nursery = { row, free, act, when, held };
   view.areas = [{ id: "letgo", rect: Z.letgo.rect }, ...(held ? [{ id: "slot", rect: Cz.slot.rect }] : [])];   // Grow it is the foot's ✓ word, which the rooms' line hits itself
@@ -312,7 +321,7 @@ export function cassetteView(view, m, spec, req) {
   const text = (tx, x, base, role, align, w) => { if (tx) texts.push({ text: tx, x: Math.round(x), ...(w ? { w } : {}), base: Math.round(base), role, align }); };
   const fr = frameOf(row.species), Kind = S.cap(fr?.species.name ?? ""), name = row.owner, bars = [], cards = [];
   text(Sg.title, Z.title.x, Z.title.baseline, Z.title.role, "l");
-  text(fill(Sg.sub, { Kind, Name: name, where: row.place ? fill(Sg.atPlaces.includes(row.placeKey) ? Sg.whereAt : Sg.where, { place: row.place }) : "" }), Z.origin.x, Z.origin.baseline, Z.origin.role, "l");
+  text(fill(Sg.sub, { Kind, Name: name, where: row.placeKey ? ", " + S.placeAt(row.placeKey) : "" }), Z.origin.x, Z.origin.baseline, Z.origin.role, "l");
   text(Sg.head, Z.head.x, Z.head.baseline, Z.head.role, "l"); text(Sg.note, Z.head.noteX, Z.head.baseline, Z.head.noteRole, "l");
   let y = B.top;
   for (const look of carriesOf(row.row).sort((a, b) => a.index - b.index)) {
