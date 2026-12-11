@@ -119,7 +119,9 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
   else if (copies) { const C = Z.copies, mast = roundOf(sid, t.id); body = { left: C.bodyLeft, top: C.bodyTop, w: C.bodyW }; lens = { cx: C.cx, cy: C.cy, d: C.d, zoomW: C.zoomW }; halves = mast ? model.copies.map((c) => mast[c < 0.5 ? 0 : 2]) : null; }
   else { const C = Z.close, bh = Math.round((C.bodyW * 312) / 304), [fx, fy] = closeOf(sid, ch.id), left = clamp(Math.round(C.cx - fx * C.bodyW), C.left[0], C.left[1]), bt = clamp(Math.round(C.cy - fy * bh), C.tray - bh, 0);
     body = { left, top: bt, w: C.bodyW }; lens = { cx: left + Math.round(fx * C.bodyW), cy: bt + Math.round(fy * bh), d: C.d, zoomW: C.zoomW, fx, fy }; }
-  const pic = { species: sid, ...coatProp(sid, mibi, fr), size: [W, H], dusk, copies, body, lens, halves, tray: { top: T, h: trayH, fade: Z.tray.fade }, ring: { cx: Hd.cx, cy: T + Hd.cy, s: Hd.ring, chapter: ch.id, petals }, chips, sc, set };
+  const hint = S.canLens(mibi, ch, t) ? Z.hint : null;   // ✓'s word, in the hint's style, while the lens can still be pointed here
+  if (hint) text(Sg.hintLens, hint.right, hint.baseline, hint.role, "r");
+  const pic = { species: sid, ...coatProp(sid, mibi, fr), size: [W, H], dusk, copies, body, lens, halves, tray: { top: T, h: trayH, fade: Z.tray.fade }, ring: { cx: Hd.cx, cy: T + Hd.cy, s: Hd.ring, chapter: ch.id, petals }, chips, sc, set, hintKey: hint?.key ?? null };
   const stage = req({ kind: "pagescale", id: `pagescale:${sid}:${hash(JSON.stringify(pic))}`, ...pic });
   return { name: "", origin: "", tag: "", stage, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
 }

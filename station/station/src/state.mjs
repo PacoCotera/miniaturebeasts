@@ -1342,9 +1342,11 @@ export function pageOf(m) {
 }
 // The lens: has it been pointed at this trait of hers (what she carries there is shown), and the act (free, once per trait; a trait about what she does must be pinned down first, a chapter not looked at has nothing to sample).
 export const pageLensed = (m, t) => !!pageOf(m).carried[t.id];
+// ✓ can point the lens at a trait once: its chapter is read, it is known whole, and it has not been lensed yet
+export const canLens = (m, ch, t) => !pageOf(m).carried[t.id] && pageRead(m).includes(ch.id) && pageKnown(m, t) >= 1;
 export function pageLens(st, m, chapterId, traitId) {
   const fr = frameFor(m), ch = fr && chapterOf(fr, chapterId), t = ch && ch.traits.find((x) => x.id === traitId), pg = pageOf(m);
-  if (!t || pg.carried[t.id] || !pageRead(m).includes(ch.id) || pageKnown(m, t) < 1) return { ok: false };
+  if (!t || !canLens(m, ch, t)) return { ok: false };
   pg.carried[t.id] = true; logEv(st, "Lens on " + m.name + "'s " + t.name + " · free"); return { ok: true, trait: t };
 }
 const sightsOf = (m, t) => Math.max(0, Math.min(PAGE_SIGHTS, pageOf(m).sights[t.id] | 0));

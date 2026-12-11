@@ -1,0 +1,44 @@
+// The Station's held small faults (station-held-smalls-1), on seed 1657's household: a young who waits in her capsule is drawn there, and the rest of the items below.
+//   node --test station/station/tests/held-smalls.test.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { household, settings } from "./fixtures/goal-household.mjs";
+import { podsBuild } from "../src/views/pods-props.mjs";
+import { registerPending } from "../../ui/assets.mjs";
+import * as S from "../src/state.mjs";
+import { frameOf } from "../src/genome.mjs";
+
+const specs = path.resolve(import.meta.dirname, "../../ui/specs/station");
+const load = (name) => JSON.parse(readFileSync(path.join(specs, name), "utf8"));
+const pods = load("pods.json"), frameSpec = load("frame.json");
+const metrics = JSON.parse(readFileSync(path.resolve(import.meta.dirname, "../../../tools/station-face/metrics.json"), "utf8"));
+const sv = { v: 8, mibis: [], trips: [], carried: [], bay: [], turn: 3 };
+const build = (st, ui) => podsBuild({ st, sv, settings, ui, now: 5_000_000, metrics, frameSpec }, pods);
+
+test("item 1: a young who waits in her capsule is drawn in it, door closed, named 'Name · to move'", () => {
+  const st = household(), young = st.mibis[0];
+  st.caps = [{ young: young.id }, null, null];
+  const b = build(st, { view: "nursery", order: "newest" });
+  const texts = b.page.scale.texts.map((t) => t.text);
+  assert.ok(texts.includes(`${young.name[0].toUpperCase()}${young.name.slice(1)} · to move`), texts.join(" | "));
+  const stage = b.requests.find((r) => r.kind === "nursery"), cap = stage.caps[0];
+  assert.equal(cap.state, "young");
+  assert.ok(cap.young && cap.young.id, "her picture stands in the capsule");
+  assert.equal(cap.layers.door, undefined, "no open door");
+  assert.equal(stage.caps[1].young, null, "an empty capsule holds no one");
+});
+
+test("item 2: a chapter's screen says what ✓ does while the lens can still be pointed there, in the hint's place", () => {
+  const st = household(), her = st.mibis[0], ui = { view: "room", page: her.id, at: "scale", lane: 0, trait: 0 };
+  const hint = pods.regions.page.scale.hint;
+  const said = () => build(st, ui).page.scale.texts.find((t) => t.text === pods.strings.read.hintLens);
+  const before = said();
+  if (!before) return assert.ok(!S.canLens(her, frameOf(S.speciesOf(her)).chapters[0], frameOf(S.speciesOf(her)).chapters[0].traits[0]), "no hint only when the lens cannot be used");
+  assert.deepEqual([before.x, before.base, before.align], [hint.right, hint.baseline, "r"]);
+  assert.deepEqual(build(st, ui).requests.find((r) => r.kind === "pagescale").hintKey, hint.key);
+  const ch = frameOf(S.speciesOf(her)).chapters[0];
+  S.pageLens(st, her, ch.id, ch.traits[0].id);
+  assert.equal(said(), undefined, "the lens is used: the hint goes");
+});

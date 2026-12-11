@@ -61,7 +61,8 @@ export function nurseryPicture(r) {
     const L = c.layers, at = (id, o = {}) => { const px = pixels(id); if (px) sprite(out, px, c.w, c.h, c.x, c.y, c.w, o); };
     at(L.interior);
     if (c.pod) { const px = pixels(c.pod.id); if (px) sprite(out, px, 144, 176, Math.round(c.x + c.pod.cx - c.pod.w / 2), Math.round(c.y + c.pod.foot - (c.pod.w * 176) / 144), c.pod.w); }
-    if (c.state === "young") at(L.door); else at(L.glass);
+    if (c.young) standing(out, { ...c.young, x: c.x + c.young.x, y: c.y + c.young.y });
+    at(L.glass);
     at(L.shell);
     if (c.state === "growing" || c.state === "ready") { const x1 = c.bar[0] + Math.max(1, Math.round((c.bar[1] - c.bar[0]) * c.progress));   // from its first pixel, as the Incubator's bar (owner #18: a growing pod shows it grows)
     at(L.bar, { clip: (X) => (X - c.x < x1 ? 1 : 0) }); }

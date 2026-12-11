@@ -9,7 +9,8 @@ import { frameOf } from "../genome.mjs";
 import { faceOf } from "./page-props.mjs";
 import { fill } from "./words.mjs";
 import { markingChoices } from "../pairing-model.mjs";
-import { landView } from "./land-props.mjs";
+import { landView, looksOf } from "./land-props.mjs";
+import { coatOf, coatMaster, placedAt } from "../stands.mjs";
 import { arrivalView } from "./arrival-props.mjs";
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -95,6 +96,12 @@ function shelfPillBox(st, sum, Z, Sg, text) {
   return [Z.pill.rect[0] + Z.pill.rect[2] - pw, Z.pill.rect[1], pw, Z.pill.rect[3], Z.pill.radius];
 }
 
+// The young who waits in her capsule: her kind's signed young stand in her own coat, on the floor where a pod would stand, or her face when the kind has no such stand.
+function youngStand(st, id, C) {
+  const mb = S.mibiById(st, id), sp = S.speciesOf(mb), fr = frameOf(sp), coat = coatMaster(`mibi-juvenile-${sp}-96x88`, sp, coatOf(sp, looksOf(fr, mb))), disc = !placedAt(coat, 96, 88);
+  return { id: disc ? faceOf(sp, mb, fr) : coat, disc, x: C.pod.cx - 48, y: C.pod.foot - 88, w: 96, h: 88 };
+}
+
 // The nursery. view: the pods view being built; m: { st, settings, ui, now, frameSpec }; spec: pods.json; req: the request collector.
 export function nurseryView(view, m, spec, req) {
   const { st, settings, ui } = m, now = m.now || Date.now(), Z = spec.regions.page.nursery, Sg = spec.strings.nursery, texts = [], order = ui.order ?? "newest";
@@ -110,10 +117,10 @@ export function nurseryView(view, m, spec, req) {
   // the capsules and their three states: ready to hatch, growing with its time left, a young waiting
   const C = Z.capsules, capPics = caps.map((c, i) => {
     const x = C.xs[i], on = !arrival && ring.z === "caps" && ring.i === i, spPod = c.species ? podId(req, c.species) : null;
-    const word = c.state === "ready" ? Sg.readyToHatch : c.state === "growing" ? fill(Sg.minLeft, { n: Math.max(1, c.left) }) : c.state === "young" ? S.cap(S.mibiById(st, c.mibi)?.name ?? "") + " " + Sg.waits : Sg.free;
+    const word = c.state === "ready" ? Sg.readyToHatch : c.state === "growing" ? fill(Sg.minLeft, { n: Math.max(1, c.left) }) : c.state === "young" ? fill(Sg.toMove, { name: S.cap(S.mibiById(st, c.mibi)?.name ?? "") }) : Sg.free;
     const bw = Math.max(C.badge.minW, Math.round(word.length * (c.state === "ready" ? Z.chars.M18 : Z.chars.R15)) + 2 * C.badge.padX), bx = x + Math.round((C.w - bw) / 2), by = C.y + C.badge.dy;
     text(word, bx, by + C.badge.baseline, c.state === "ready" ? C.badge.readyRole : C.badge.role, "c", bw);
-    return { x, y: C.y, w: C.w, h: C.h, layers: C.layers, state: c.state, progress: Math.round(c.progress * 1000) / 1000, bar: [C.bar.x0, C.bar.x1], pod: spPod && c.state !== "young" ? { id: spPod, w: C.pod.w, cx: C.pod.cx, foot: C.pod.foot } : null,
+    return { x, y: C.y, w: C.w, h: C.h, layers: C.layers, state: c.state, progress: Math.round(c.progress * 1000) / 1000, bar: [C.bar.x0, C.bar.x1], pod: spPod && c.state !== "young" ? { id: spPod, w: C.pod.w, cx: C.pod.cx, foot: C.pod.foot } : null, young: c.state === "young" ? youngStand(st, c.mibi, C) : null,
       ring: on ? [x - C.ring.pad, C.y - C.ring.pad, C.w + 2 * C.ring.pad, C.h + 2 * C.ring.pad, C.ring.radius] : null, badge: [bx, by, bw, C.badge.h, c.state === "ready" ? "ready" : ""] };
   });
   // the shelf: a head line (or the one line that says three young wait), then the rows in view

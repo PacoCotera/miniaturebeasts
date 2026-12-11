@@ -58,7 +58,8 @@ function rowOf(pick, target, Sg) {
 function lineOf(view, Sg, whole) {
   const pick = view.ui.pick;
   if (pick === null) {
-    return { ok: view.ui.cursor >= 0 ? Sg.okOpen : null, subject: whole ? Sg.moveWhole : Sg.move, back: Sg.back, need: null };
+    const call = whole ? Sg.moveWhole : Sg.move;
+    return view.ui.cursor >= 0 ? { ok: Sg.okOpen, subject: call, back: Sg.back, need: null } : { ok: null, subject: `${Sg.padMoves} · ${call}`, back: Sg.back, need: null };   // no place under the cursor yet: the line says what the pad does
   }
   const shape = row_shape(pick.item);
   const ok = shape >= 0 ? fill(Sg.okMark, { shape: Sg.shapes[shape] }) : pick.item === "clear" ? Sg.okClear : Sg.okTarget;
