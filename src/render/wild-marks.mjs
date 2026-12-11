@@ -2,7 +2,9 @@
 // and the drop on a wet one (the pixel desk's signed pictures, placed byte for byte), the glint over a Tuikis that glows, and the three
 // short lines trailing a creature that flees, on the side she runs from. (x, y) is the corner of her picture, before her bob or her
 // jiggle moves it, so the marks stay put while she bobs.
-import { ST_ALERT, ST_APPROACH, ST_SEEK, ST_EAT, ST_FLEE, ST_GLOW, ST_SHAKE } from '../data/creatures.mjs';
+import {
+  CREATURE_MOUTH_X, CREATURE_MOUTH_Y, CREATURE_SIZE, ST_ALERT, ST_APPROACH, ST_SEEK, ST_EAT, ST_FLEE, ST_GLOW, ST_SHAKE,
+} from '../data/creatures.mjs';
 import { SP_TUIKIS, SP_FLAGS, SPF_EATS, SP_SETTLE, SETTLE_NONE } from '../data/species.mjs';
 import { BUBBLE_NOTICE, BUBBLE_SETTLE, BUBBLE_FRUIT, BUBBLE_CURIOUS } from '../data/effects.mjs';
 import { game_here } from '../state/game.mjs';
@@ -53,10 +55,24 @@ function bubble_of(game, pl, i) {
   return SP_SETTLE[pl.cr_sp[i]] !== SETTLE_NONE && pl.cr_calm[i] >= 1 && pl.cr_st[i] !== ST_GLOW ? BUBBLE_SETTLE : NO_BUBBLE;
 }
 
+// Where the fruit bubble's top left lies for a kind with a mouth point (data/creatures.mjs): centred on her mouth, on the side she faces.
+function mouth_at(pl, i, pic, x, y) {
+  const sp = pl.cr_sp[i];
+  const mx = pl.cr_face[i] < 0 ? CREATURE_SIZE - 1 - CREATURE_MOUTH_X[sp] : CREATURE_MOUTH_X[sp];
+  return { x: x + mx - (pic.width >> 1), y: y + CREATURE_MOUTH_Y[sp] - (pic.height >> 1) };
+}
+
+const has_mouth = (sp) => sp < CREATURE_MOUTH_X.length && CREATURE_MOUTH_X[sp] >= 0;
+
 function bubbles_draw(port, sc, i, x, y) {
   const pl = game_here(sc.game);
   const bubble = bubble_of(sc.game, pl, i);
-  if (bubble !== NO_BUBBLE) glint_blit(port, sc.marks.bubble[bubble], x + BUBBLE_DX, y + BUBBLE_DY, null);
+  if (bubble !== NO_BUBBLE) {
+    const pic = sc.marks.bubble[bubble];
+    const fruit = bubble === BUBBLE_FRUIT && has_mouth(pl.cr_sp[i]);
+    const at = fruit ? mouth_at(pl, i, pic, x, y) : { x: x + BUBBLE_DX, y: y + BUBBLE_DY };
+    glint_blit(port, pic, at.x, at.y, null);
+  }
   if (bubble === BUBBLE_SETTLE) {
     const lit = Math.min(PIPS, Math.floor(pl.cr_calm[i] / CALM_PER_PIP));
     for (let k = 0; k < PIPS; k++) {

@@ -108,6 +108,7 @@ export const FX_PSTRIKE_MAX = 2;   // strikes alive in the place at once (380 ms
 export const FX_MAPFLASH_MAX = 4;   // flashes of the band alive on the map at once (a beat each, 300 ms)
 export const WILD_TWEEN_MS = 170;   // a wild one slides to her new tile in this time, her step frames in its two halves
 export const WILD_ALERT_MS = 417;   // her alert frames: the first for this long, then the second while she stays alert
+export const WILD_EAT_MS = 417;   // her eat frames play once through, one each this many ms from when she began to eat, the last held
 export const WILD_SHAKE_MS = 170;   // her four shake frames change every this many ms, in a loop
 export const WILD_WALK_MS = 85;   // her walk frames change every this many ms: one a half of a step
 export const PAWN_TWEEN_MS = 110;       // the pawn slides to his new tile in this time after a tapped step (the reference's tween of RT.pl)

@@ -17,6 +17,7 @@ import { FX_NOTHING, BUBBLE_N } from '../data/effects.mjs';
 const X = 100;
 const Y = 100;
 const BUBBLE_AT = [X + 11, Y - 9];
+const FRUIT_AT = [X + 26, Y + 22];   // the Untuva's mouth point: the fruit bubble sits there, not over her
 const SP_EATER = 2;   // a kind that takes the fruit
 
 // One pixel pictures: bubble k is the number 10 + k, the drop 20, the lit pip 30, the unlit pip 31.
@@ -55,16 +56,20 @@ test('a Tuikis that glows has the glint 20 px right and 2 down; a glowing Loika 
   assert.deepEqual(marks(SP_TUIKIS, ST_IDLE, 1), []);
 });
 
-test('startled, curious and going for fruit each wear their bubble 11 px right and 9 above her picture', () => {
+test('startled and curious wear their bubble 11 px right and 9 above her picture; going for fruit wears it at her mouth', () => {
   assert.deepEqual(bubbles(SP_LOIKA, ST_ALERT, plain), [[...BUBBLE_AT, 10]]);
   assert.deepEqual(bubbles(SP_LOIKA, ST_APPROACH, plain), [[...BUBBLE_AT, 14]]);
-  assert.deepEqual(bubbles(SP_EATER, ST_SEEK, plain), [[...BUBBLE_AT, 13]]);
+  assert.deepEqual(bubbles(SP_EATER, ST_SEEK, plain), [[...FRUIT_AT, 13]]);
   assert.deepEqual(bubbles(SP_LOIKA, ST_IDLE, plain), []);
+});
+
+test('facing left the fruit bubble sits at the mirrored mouth point', () => {
+  assert.deepEqual(draw(SP_EATER, ST_SEEK, -1, plain, MARKS), [[X + 31 - 26, Y + 22, 13]]);
 });
 
 test('a known kind that takes fruit wears the fruit bubble while he carries one, unless it eats', () => {
   const carry = (g) => { game_set_carry(g, 1); dock_known_add(g.dock, SP_EATER); };
-  assert.deepEqual(bubbles(SP_EATER, ST_IDLE, carry), [[...BUBBLE_AT, 13]]);
+  assert.deepEqual(bubbles(SP_EATER, ST_IDLE, carry), [[...FRUIT_AT, 13]]);
   assert.deepEqual(bubbles(SP_EATER, ST_EAT, carry), []);
   assert.deepEqual(bubbles(SP_EATER, ST_IDLE, (g) => game_set_carry(g, 1)), []);
 });
