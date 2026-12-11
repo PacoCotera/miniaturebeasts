@@ -59,7 +59,7 @@ function plateDo(h, target, act = null, first = false) {
     case "takeAlong": { const r = S.carryAdd(st, h.sv, m); if (r.ok) h.save(); return; }
     case "bringHome": { const r = S.carryHome(st, h.sv, m); if (r.ok) h.save(); return; }
     case "tuckAway": { const r = S.tuckAway(st, h.sv, m, h.now()); if (!r.ok) return; say(h, Mg.tucked, { name: m.name }); h.save(); ringAfterLeaving(h); return; }
-    case "bringOut": { const fp = S.freePlace(st, h.settings, st.face?.room ?? 0); const r = fp ? S.bringOut(st, h.sv, m, fp.room, h.settings) : { ok: false }; if (!r.ok) return; say(h, Mg.back, { name: m.name }); h.save(); ringAfterLeaving(h); return; }
+    case "bringOut": { const fp = S.freePlace(st, h.settings, st.face?.room ?? 0); const r = fp ? S.bringOut(st, h.sv, m, fp.room, h.settings) : { ok: false }; if (!r.ok) return; say(h, Mg.back, { name: m.name }); h.save(); if (v.landReturn) { openLand(h, v.landReturn); return; } ringAfterLeaving(h); return; }   // from the land: back on the land, her gone
     case "breed": {   // the partner pick: the Wall in a mode, A's species only, the ring on the first partner in rank order
       if (v.view !== "wall") { openPair(h, m); return; }
       v.pair = { a: m.id }; v.pick = null; const nb = build(h), first = nb.nav.order[0]; v.f = first != null ? "cell." + first : null; if (first != null) v.last = +first; return; }
@@ -87,6 +87,15 @@ function wallStep(h, dir) {
   if (r.refilter != null) { v.filter = r.refilter === "all" ? "all" : r.refilter; v.row0 = 0; v.last = null; }
   landOn(v, r.to);
 }
+// Her card up on the wall: she is the one shown, the ring on the first live plate; on the Your land list the ring lands on Bring back
+function cardOn(host, mibi, ctx = wallCtx(host).ctx) {
+  const wall = viv(host); wall.last = mibi.id;
+  const plates = wallCtx(host).n.plates, onList = wall.filter === "tucked" && S.inStore(mibi);
+  const back = onList ? plates.find((plate) => plate.act === "bringOut" && !plate.held) : null;
+  wall.f = back ? back.id : firstLive(ctx);
+}
+// ✓ on a mibi of the land: the Your land list with her card up (the same card a tap on the list opens)
+export function openLandCard(host, id) { const mibi = S.mibiById(host.st, id); if (mibi) cardOn(host, mibi); }
 function wallConfirm(h, target) {
   const v = viv(h), { b, ctx, n } = wallCtx(h), cur = target ?? b.props.focus.cur; v.nudge = null;
   if (n.swap) { const r = /^swap\.(\d+)$/.exec(cur ?? ""); if (r) swapConfirm(h, +r[1], b); return; }
@@ -95,7 +104,7 @@ function wallConfirm(h, target) {
     const c = /^cell\.(\d+)$/.exec(cur ?? ""); if (c) { v.last = +c[1]; const q = build(h).nav.plates[0]; if (q?.held) h.say(q.why); else if (q) openPair(h, S.mibiById(h.st, n.pair), +c[1]); return; }
     const p = n.plates.find((x) => x.id === cur); if (p?.held) h.say(p.why); else if (p) openPair(h, S.mibiById(h.st, n.pair), v.last); return; }
   const cell = /^cell\.(\d+)$/.exec(cur ?? "");
-  if (cell) { const m = S.mibiById(h.st, +cell[1]); if (!m) return; if (v.pick) { const ids = v.pick.ids ?? []; const w = S.inStore(m) ? "tucked" : S.isCarried(h.st, h.sv, m) ? "onboard" : null; if (w) { heldSay(h, { plate: w }, m); return; } v.pick = { on: true, ids: ids.includes(m.id) ? ids.filter((x) => x !== m.id) : [...ids, m.id] }; return; } v.last = m.id; const back = v.filter === "tucked" && S.inStore(m) ? wallCtx(h).n.plates.find((plate) => plate.act === "bringOut" && !plate.held) : null; v.f = back ? back.id : firstLive(ctx); return; }   // on the Your land list ✓ on her lands on Bring back
+  if (cell) { const m = S.mibiById(h.st, +cell[1]); if (!m) return; if (v.pick) { const ids = v.pick.ids ?? []; const w = S.inStore(m) ? "tucked" : S.isCarried(h.st, h.sv, m) ? "onboard" : null; if (w) { heldSay(h, { plate: w }, m); return; } v.pick = { on: true, ids: ids.includes(m.id) ? ids.filter((x) => x !== m.id) : [...ids, m.id] }; return; } cardOn(h, m, ctx); return; }
   const rail = /^rail\.(.+)$/.exec(cur ?? "");
   if (rail) { if (rail[1] === "tucked") { openLand(h); return; } if (rail[1] === "add") { const row = b.props.regions.rail.rows.find((x) => x.id === "add"); if (!row) return; if (!row.live) { heldAdd(h, row); return; } openPanel(h, "vivarium", "addRoom"); return; } const to = wallEntry(ctx); if (to) landOn(v, to); else v.nudge = "right"; return; }
   const sort = /^sort\.(\w+)$/.exec(cur ?? ""); if (sort) { v.sort = sort[1]; return; }
@@ -161,7 +170,7 @@ export function intent(h, target, verb, first = false) {
   if (v.view === "wall") {
     if (verb === "back") { v.nudge = null; if (v.move?.swap) { const room = v.move.swap.room; v.move = { ...v.move, swap: null }; v.f = "move." + room; return; }   // the swap grid: Back returns to the room list
       if (v.pair) { const a = v.pair.a; v.pair = null; v.last = a; const nb = build(h); v.f = nb.nav.plates.find((p) => p.act === "breed")?.id ?? null; return; }   // Cancel: the Wall, the card on Breed, A kept
-      if (v.move) { const id = v.move.id ?? v.move.ids?.[0]; v.move = null; v.f = "plate.1"; v.last = id; return; } if (v.pick) { v.pick = null; return; } h.ui.home.f = "vivarium"; h.goto("home"); return; }
+      if (v.move) { const id = v.move.id ?? v.move.ids?.[0]; v.move = null; v.f = "plate.1"; v.last = id; return; } if (v.pick) { v.pick = null; return; } if (v.landReturn) { openLand(h, v.landReturn); return; } h.ui.home.f = "vivarium"; h.goto("home"); return; }   // opened from the land: ← returns there
     const k = /^step:(left|right|up|down)$/.exec(verb ?? ""); if (k) { wallStep(h, k[1]); return; }
     if (verb === "confirm") { wallConfirm(h, target); return; }
     return;

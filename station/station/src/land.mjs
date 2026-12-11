@@ -44,9 +44,12 @@ function standable(rows, x, y) {
 }
 
 // every tile she can stand on, by class: { g: [[x, y], ...], ... }
+const BY_CLASS = new WeakMap();   // a patch's rows are fixed: its standing tiles are found once
 function tilesByClass(rows) {
-  const tiles = {};
+  let tiles = BY_CLASS.get(rows); if (tiles) return tiles;
+  tiles = {};
   rows.forEach((row, y) => [...row].forEach((letter, x) => { if (standable(rows, x, y)) (tiles[letter] ??= []).push([x, y]); }));
+  BY_CLASS.set(rows, tiles);
   return tiles;
 }
 
@@ -75,10 +78,12 @@ export function spotOf(patch, species, gs, taken = new Set()) {
   const tiles = tilesByClass(patch.classes), liked = (LIKES[species] ?? LIKES.S01).filter((letter) => tiles[letter]);
   const order = liked.length ? liked : Object.keys(tiles);   // a patch with none of her likes: any standing ground
   if (!order.length) return null;
-  const first = firstLiked(order, gs);
-  for (const shared of [false, true]) {
-    for (let step = 0; step < order.length; step++) {
-      const letter = order[(first + step) % order.length], at = freeTile(tiles[letter], gs, taken, shared);
+  const first = firstLiked(order, gs), others = Object.keys(tiles).filter((letter) => !order.includes(letter));
+  const rotated = order.map((_, step) => order[(first + step) % order.length]);
+  // free tiles first, on every class (liked ones first): no two on one tile while one is left; then she shares a liked tile
+  for (const [classes, shared] of [[[...rotated, ...others], false], [rotated, true]]) {
+    for (const letter of classes) {
+      const at = freeTile(tiles[letter], gs, taken, shared);
       if (at) return { x: at[0], y: at[1], c: letter, shared };
     }
   }
