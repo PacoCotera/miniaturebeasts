@@ -17,7 +17,7 @@ import {
   REFUSE_FULL, REFUSE_CARRIED, REFUSE_RELEASED, REFUSE_UNKNOWN, REQ_ADD, REQ_HOME, TIER_MAX, TIER_SHIELD, DOCK_SAY_FIRST, DOCK_SAY_AGAIN,
   DOCK_SAY_START
 } from '../data/dock.mjs';
-import { game_emit, game_events_clear, game_set_msg, game_set_target } from '../state/game.mjs';
+import { game_emit, game_events_clear, game_msg_clear, game_set_msg, game_set_target } from '../state/game.mjs';
 import { roster_kinds } from '../state/roster.mjs';
 import { bay_take, report_set_sealed } from '../state/bay.mjs';
 import {
@@ -83,12 +83,18 @@ export function dock_seat(game) {
   return 1;
 }
 
+// The dock's box ("Docked · the field waits · ...") goes when the Companion is lifted: it said what the dock does, and he is out again.
+function dock_msg_gone(game) {
+  if (game.msg_kind === MSG_DOCKED) game_msg_clear(game);
+}
+
 // Lift pressed: out of the cradle; the expedition, if one runs, goes on as it was, and the next freeze says why again.
 export function dock_lift(game) {
   if (!game.dock.seated) return 0;
   game_events_clear(game);
   dock_set_seated(game.dock, 0);
   dock_set_said(game.dock, 0);
+  dock_msg_gone(game);
   game_emit(game, EV_LIFTED, 0, 0);
   return 1;
 }
@@ -281,7 +287,7 @@ export function dock_take(game, inn) {
   game_events_clear(game);
   const lifted = dock.seated && !inn.docked;
   dock_set_seated(dock, inn.docked ? 1 : 0);
-  if (lifted) dock_plan_take(game, inn);
+  if (lifted) { dock_plan_take(game, inn); dock_msg_gone(game); }
   take_crates(game, inn);
   if (!inn.docked && inn.dock_n <= dock.dock_seen) return;
   if (inn.dock_n > dock.dock_seen) dock_set_dock_seen(dock, inn.dock_n);
