@@ -101,7 +101,7 @@ export function wallBuild(m, spec, frame, home, pods) {
   let row0 = Math.max(0, Math.min(m.row0 | 0, Math.max(0, rowsN - vis)));
   if (keepRow >= 0) { const r = Math.floor(keepRow / cols); if (r < row0) row0 = r; else if (r >= row0 + vis) row0 = r - vis + 1; row0 = Math.max(0, Math.min(row0, Math.max(0, rowsN - vis))); }
   const cardMibi = (id) => { const x = id != null ? S.mibiById(st, id) : null; return x && !x.released ? x : null; };
-  const cmb = pairing ? cardMibi(ringId) ?? cardMibi(lastId) ?? ordered[0] ?? null : cardMibi(ringId) ?? cardMibi(m.last) ?? ordered[0] ?? all[0] ?? null;
+  const cmb = pairing ? cardMibi(ringId) ?? cardMibi(lastId) ?? ordered[0] ?? null : cardMibi(ringId) ?? cardMibi(lastId) ?? ordered[0] ?? null;   // only a mibi of the row shown: an empty row shows no card (the list opened on your land with none, or a stale last, showed one at home)
 
   // ---- the sleepers (a mibi at home, by the Station time) ----
   const here = all.filter((x) => whereOf(st, sv, x) === "room"), rest = m.time != null && m.rules?.rest ? restOf(here.map((x) => ({ id: String(x.id), seed: hash(x.id), species: S.speciesOf(x), stage: S.mibiStage(st, x, settings) })), m.time, m.rules.rest) : {};

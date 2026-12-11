@@ -84,7 +84,7 @@ function wallStep(h, dir) {
   }
   const r = walk(ctx, b.props.focus.cur, dir);
   if (r.to == null) { v.nudge = dir; v.f = b.props.focus.cur; return; }   // nothing beyond: a nudge, no sound
-  if (r.refilter != null) { v.filter = r.refilter === "all" ? "all" : r.refilter; v.row0 = 0; }
+  if (r.refilter != null) { v.filter = r.refilter === "all" ? "all" : r.refilter; v.row0 = 0; v.last = null; }
   landOn(v, r.to);
 }
 function wallConfirm(h, target) {
