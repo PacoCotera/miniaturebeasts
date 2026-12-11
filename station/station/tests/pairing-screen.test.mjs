@@ -41,7 +41,7 @@ test("the pair view: one stage picture and the words over it; the second pick sh
   assert.equal(one.line.ok, null, "no ✓ before the second pick"); assert.ok(one.page.scale.texts.some((t) => t.text === "Pair them" && t.role === pods.regions.page.pair.title.role));
   ui.pair.bId = ps[0];
   const two = podsBuild(model(st, ui), pods), t2 = two.page.scale.texts.map((t) => t.text);
-  assert.equal(two.line.ok, "Pair them"); assert.ok(two.page.scale.texts.some((t) => t.text === "Pair them" && t.role === pods.regions.page.pair.ok.role)); assert.ok(t2.some((t) => t.includes("both aims together")));
+  assert.equal(two.line.ok, "Pair them"); assert.equal(two.page.wide, true); assert.ok(t2.some((t) => t.includes("both aims together")));
   assert.ok(t2.some((t) => /No kin in common|vigour/.test(t))); assert.ok(t2.some((t) => /Its pod grows in/.test(t)));
   assert.ok(t2.some((t) => /^marking \d of 2$/.test(t)) && t2.some((t) => /^eyes \d of 2$/.test(t)), "the copies on the faces");
   assert.equal(two.pairing.readout.chances.length, 2);
@@ -52,7 +52,8 @@ test("the pair view: one stage picture and the words over it; the second pick sh
 test("round 2: standing picks and young, the tint and shade bars with the parents' marks, marking cards, the aim in the looks' own words", () => {
   const { st, a, ps } = world(31), ui = { view: "pair", pair: { aId: a.id, bId: ps[0] } };
   const v = podsBuild(model(st, ui), pods), req = v.requests.find((r) => r.kind === "pairing"), t = v.page.scale.texts.map((x) => x.text);
-  assert.equal(req.stands.length, 6, "two parents and four young, each a stand"); assert.equal(req.names.length, 2);
+  assert.equal(req.stands.length, 6, "two parents and four young, each a stand");
+  assert.equal(req.names.length, 1, "only the other parent's name is in a target");
   for (const n of req.names) { const base = v.page.scale.texts.find((x) => x.role === pods.regions.page.pair.name.role && x.base > n[1] && x.base < n[1] + n[3]); assert.ok(base, "a name sits inside its pill"); }
   assert.ok(req.bars.length >= 1 && req.bars.every((b) => b.marks.length === 2 && b.range[0] <= b.range[1]), "a bar a blend, the parents' two marks");
   assert.ok(v.pairing.readout.markings.length >= 1);
@@ -62,9 +63,10 @@ test("round 2: standing picks and young, the tint and shade bars with the parent
 
 test("the pairing screen names its price in the top bar's signs, from crossCost, with the pod's time on the same line", () => {
   const { st, a, ps } = world(41), Z = pods.regions.page.pair, ui = { view: "pair", pair: { aId: a.id, bId: ps[0] } };
-  const c = S.crossCost(settings), line = () => podsBuild(model(st, ui), pods).page.scale.texts.find((t) => t.x === Z.kinLine.x && t.base === Z.kinLine.baseline + Z.kinLine.pitch);
+  const c = S.crossCost(settings), at = (m) => podsBuild(m, pods).page.scale.texts.find((t) => t.x === Z.kinLine.x && t.base === Z.kinLine.baseline);
+  const line = () => at(model(st, ui));
   assert.equal(line().text, `⚡ ${c.e} ❀ ${c.s} · ${podsBuild(model(st, ui), pods).pairing.readout.pod}`, "the price, then how long");
-  const free = { ...model(st, ui), settings: { ...settings, economy: "free" } }, t = podsBuild(free, pods).page.scale.texts.find((x) => x.base === Z.kinLine.baseline + Z.kinLine.pitch);
+  const free = { ...model(st, ui), settings: { ...settings, economy: "free" } }, t = at(free);
   assert.ok(/^Its pod grows/.test(t.text), "a free pairing names no price: " + t.text);
   st.e = c.e - 1; assert.equal(line().text, "Needs 1 Energy more", "short: the line says so before the press");
 });
@@ -85,9 +87,9 @@ test("item 4: a resting parent says so in the middle column and the copies plate
   a.pairedAt = [5_000_000 - 60_000];
   const v = podsBuild(model(st, ui), pods), req = v.requests.find((r) => r.kind === "pairing"), t = v.page.scale.texts;
   const rest = t.find((x) => /resting · \d+ min$/.test(x.text)); assert.ok(rest, "the resting line is said"); assert.ok(rest.text.startsWith(S.cap(a.name)), "with the name: " + rest.text);
-  assert.ok(rest.x > Z.stand.ax + Z.name.w && rest.x + rest.w < Z.stand.bx, "in the middle column, between the two parents");
+  assert.ok(rest.x > Z.stand.ax + Z.name.w && rest.x + rest.w < Z.frame.rect[0] + Z.frame.rect[2] / 2, "in the middle column, between the two parents");
   const head = t.find((x) => x.text.startsWith("YOUNG THEY COULD HAVE")), plate = Math.max(...req.plates.map((p) => p[1] + p[3]));
-  assert.ok(req.plates.every((p) => p[3] === Z.copies.plate.h), "every copies plate is two lines"); assert.ok(head.base - 10 - plate >= 4, `the plate ends ${head.base - 10 - plate} lp above the young line`);});
+  assert.ok(req.plates.every((p) => p[3] === Z.copies.plate.h), "the copies plate is two lines"); assert.ok(head.base - 10 - plate >= 4, `the plate ends ${head.base - 10 - plate} lp above the young line`);});
 
 test("her page's line under her name does not carry the line's copies (they stay on the pairing screen's parent chips)", () => {
   const { st, a } = world(31), v = podsBuild(model(st, { page: a.id }), pods);
@@ -110,16 +112,29 @@ test("◀ ▶ pick the second mibi; ✓ Pair them makes a pod on the shelf and o
   openPair(h, a); pairIntent(h, "rail.0", "back"); assert.equal(ui.screen, "habitat"); assert.equal(ui.hab.id, a.id);
 });
 
-test("the bottom row: a refusal takes the takes line's place; the two lines end clear of the word and of the chances above", () => {
+test("the price lines: a refusal takes the takes line's place; they stand in the right column, 8 or more clear above the foot and below the chances", () => {
   const { st, a, ps } = world(31), refused = "Pair them · Tita is resting · 20 min", Z = pods.regions.page.pair, line = Z.kinLine;
   const ui = { view: "pair", pair: { aId: a.id, bId: ps[0], refused } };
-  const measure = (role) => measureRole(metrics, frameSpec, role), texts = podsBuild(model(st, ui), pods).page.scale.texts;
-  const slot = texts.find((t) => t.align === "r" && t.base === Z.ok.baseline), left = Z.ok.right - measure(Z.ok.role)(slot.text);
-  assert.equal(slot.text, "Pair them", "a refusal never replaces the word");
+  const measure = (role) => measureRole(metrics, frameSpec, role), v = podsBuild(model(st, ui), pods), texts = v.page.scale.texts;
+  assert.equal(v.line.ok, "Pair them", "a refusal never replaces the word"); assert.ok(!texts.some((t) => t.align === "r"), "no ✓ word inside the page: it is the foot's");
   const rows = texts.filter((t) => t.x === line.x && t.role === line.role && t.base >= line.baseline - 2 * line.pitch);
-  assert.ok(rows.length >= 2 && rows.at(-1).base === line.baseline + line.pitch, "the last line keeps its baseline, the rest grows above it");
+  assert.ok(rows.length >= 2 && rows.at(-1).base === line.baseline, "the last line keeps its baseline, the rest grows above it");
   assert.equal(rows.at(-1).text, "Tita is resting · 20 min", "the refusal is the line about what it takes");
-  for (const row of rows) assert.ok(line.x + measure(line.role)(row.text) <= left - line.gap, "clear of the word: " + row.text);
+  for (const row of rows) assert.ok(line.x + measure(line.role)(row.text) <= 1024 - 8, "inside the panel: " + row.text);
+  assert.ok(552 - line.baseline >= 8, "8 or more clear above the foot");
   const chances = Math.max(...texts.filter((t) => t.x === Z.aim.chanceX).map((t) => t.base));
   assert.ok(rows.length <= 2 && rows[0].base - chances >= line.pitch - 4, `the lines stay below the chances (${rows[0].base} against ${chances})`);
 });
+test("pairing is one wide form: the other parent's picture and name are one target that steps; the rest presses nothing", () => {
+  const { st, a, ps } = world(31), ui = { view: "pair", pair: { aId: a.id, bId: ps[0] } };
+  const v = podsBuild(model(st, ui), pods), Z = pods.regions.page.pair, big = (x) => x.rect[2] >= 48 && x.rect[3] >= 48;
+  const area = (id) => v.areas.find((x) => x.id === id);
+  if (ps.length > 1) for (const id of ["other", "prev", "next"]) assert.ok(area(id) && big(area(id)), id + " is 48 or more");
+  const rest = v.areas.filter((x) => !["other", "prev", "next"].includes(x.id));
+  assert.deepEqual(rest, [], "nothing else presses: no name, no bar");
+  assert.equal(v.line.back, S.cap(a.name), "Back names her"); assert.equal(v.line.ok, "Pair them");
+  const kin = v.page.scale.texts.filter((t) => /no kin in common/i.test(t.text));
+  assert.equal(kin.length, 1, "no kin in common shows once"); assert.ok(kin[0].x >= Z.land.head.x, "on the right");
+});
+
+
