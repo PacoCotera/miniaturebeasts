@@ -1,6 +1,6 @@
 // economy-flows-1: one expedition on the real rules, played by a bot. The bot only presses what a player presses (arrows, Call,
 // the check button); the rules answer. Nothing here copies a rule. The one liberty: it turns in place (game_set_facing) to face a
-// stone, cup or mark beside it, where the player's arrow would step onto a cup or mark; listed in numbers.md.
+// stone, cup or mark beside it, where the player's arrow would step onto a cup or mark.
 import { expedition_press } from '../../../src/rules/expedition.mjs';
 import { end_run } from '../../../src/rules/end.mjs';
 import { finds_action } from '../../../src/rules/finds.mjs';
