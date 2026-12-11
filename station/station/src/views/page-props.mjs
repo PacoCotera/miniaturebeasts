@@ -11,7 +11,6 @@ import { shapeOf, scalePlace, shapeModel } from "../trait-shapes.mjs";
 import { roundOf, squareOf, kindCardOf } from "../trait-crops.mjs";
 import { lookName } from "../nursery.mjs";
 import { fill } from "./words.mjs";
-import { youngLines } from "../pairing-model.mjs";
 import { boardColumns } from "../nursery-board.mjs";
 import { spreadPins } from "./pin-spread.mjs";
 
@@ -35,8 +34,12 @@ export function pageModel(st, fr, t, p, others, blank) {
 // Until the lens has been pointed at a trait, what she carries there is not shown: a scale's two copies, a set's hidden look (its `none` stays as it was, so the card gives no hint).
 const unlensed = (model) => (model.shape === "scale" ? { ...model, copies: null } : { ...model, looks: model.looks.map((l) => ({ ...l, hidden: false })) });
 
-// The origin line under her name: her kind, and where she came from when her record has it (`from.g`: the place she was found or her pod's, as the Vivarium and Let go say it).
-export function originOf(m) { const where = S.PLACE_WORD[m.from?.g]; return S.cap(S.spName(m)) + (where ? ` · from the ${where}` : ""); }
+// The origin line under her name: her kind, and where she came from (`from.g`: the place she was found or her pod's, as the Vivarium and Let go say it) or, born at home, of whom (`from.of`).
+export function originOf(m, Sg) {
+  const kind = S.cap(S.spName(m)), parents = m.from?.of, where = S.PLACE_WORD[m.from?.g];
+  if (parents?.length === 2) return fill(Sg.originBred, { kind, a: S.cap(parents[0]), b: S.cap(parents[1]) });
+  return kind + (where ? fill(Sg.originFrom, { where }) : "");
+}
 
 // One petal a trait: 1 seen, 0 not yet. A chapter about her body is seen once it is looked at (all its petals); a chapter about what she does fills a petal a trait by watching her.
 const petalsOf = (m, ch) => { const looked = S.pageRead(m).includes(ch.id); return ch.traits.map((t) => ((t.nature === "doing" ? S.pageKnown(m, t) >= 1 : looked) ? "1" : "0")).join(","); };
@@ -191,10 +194,7 @@ export function pageView(view, m, spec, req) {
   const stage = req({ kind: "pagestage", id: `pagestage:${sid}:${key}`, species: sid, ...cp, size: R.rect.slice(2), body: { x: PAGE_BODY_BOX.x, y: PAGE_BODY_BOX.y, w: PAGE_BODY_BOX.w }, spots, hand: ch ? ch.id : "", tag: R.tag.rect, radius: R.tag.radius, keys: [R.hints.chapters.key, R.hints.look.key],
     rail: { y: R.rail.rect[1], h: R.rail.rect[3], ring: C.ring, cy: R.rail.rect[1] + C.ringCy, grad: C.gradient, frame: C.frame, w: C.w, cells: cells.map((c) => ({ chapter: c.id, x: c.x, petals: c.petals, hand: c.hand })) } });
   const name = S.cap(mibi.name);
-  // round 2 item 7: the copies on the line's two traits, in words on her origin line (a page's own text has that one line; `scale` would replace the page's texts); never on the creature
-  // the one line is kind and copies: the place gives way while they show, or the line runs under the chip
-  const copies = youngLines(st, spec, mibi).join(" · ");
-  view.page = { name, origin: copies ? S.cap(S.spName(mibi)) + " · " + copies : originOf(mibi), tag: Sg.board, stage, hints: { chapters: Sg.pageHintChapters, look: Sg.pageHintLook }, rail: { cells: cells.map((c) => ({ id: c.id, name: c.name, sub: c.sub, hand: c.hand })) } };
+  view.page = { name, origin: originOf(mibi, Sg), tag: Sg.board, stage, hints: { chapters: Sg.pageHintChapters, look: Sg.pageHintLook }, rail: { cells: cells.map((c) => ({ id: c.id, name: c.name, sub: c.sub, hand: c.hand })) } };
   view.line = { ok: ch ? fill(isDoings(ch) ? Sg.open : Sg.pageLook, { chapter: ch.name }) : null, back: name, subject: ch ? fill(Sg[S.pageRead(mibi).includes(ch.id) ? "pageKnown" : isDoings(ch) ? "pageWatch" : "pageSurprise"], { chapter: ch.name }) : "", need: "" };   // not drawn on her page (no foot line); the intents and tests still read it
   view.targets = cells.map((c, i) => ({ id: "rail." + i, group: "rail", index: i }));   // the cells; the frame on the chapter in hand is the ring
   view.cur = hand < cells.length ? "rail." + hand : null; view.resolve = {};
