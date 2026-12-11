@@ -36,16 +36,14 @@ function takesLine(st, settings, Sg, readout, refused) {
   return [cost, readout.pod].filter(Boolean).join(" · ");
 }
 
-// The bottom row's two lines, the kin line and the takes line, wrapped to end `gap` left of the action slot (its word, right-aligned,
-// and the ✓ after it); the block grows upward from the last line's baseline.
-function kinLines(readout, takes, zone, slot, model) {
+// The kin line and the takes line, wrapped to the right column's width; the block grows upward from the last baseline.
+function kinLines(readout, takes, zone, model) {
   const line = zone.kinLine, inRole = (role) => measureRole(model.metrics, model.frameSpec, role);
-  const slotLeft = slot ? zone.ok.right - inRole(zone.ok.role)(slot) : zone.ok.key[0];
-  const lines = [readout.kin, takes].flatMap((tx) => wrapLines(inRole(line.role), tx, slotLeft - line.gap - line.x));
-  return lines.map((tx, at) => ({ tx, base: line.baseline + line.pitch - (lines.length - 1 - at) * line.pitch }));
+  const lines = [readout.kin, takes].flatMap((tx) => wrapLines(inRole(line.role), tx, line.w));
+  return lines.map((tx, at) => ({ tx, base: line.baseline - (lines.length - 1 - at) * line.pitch }));
 }
 
-// The arrows that pick the other parent: a box each beside her picture with the glyph in it. A tap on a box, or on her picture, steps.
+// The arrows that pick the other parent: a box each beside her picture with the glyph in it. A tap on a box, or on her picture and name, steps.
 function arrowsOf(zone, shown, text) {
   const arrows = [], areas = [];
   if (!shown) return { arrows, areas };
@@ -54,7 +52,8 @@ function arrowsOf(zone, shown, text) {
   [[prev, "◀", "prev"], [next, "▶", "next"]].forEach(([box, glyph, id]) => {
     arrows.push([...box, K.radius]); areas.push({ id, rect: box }); text(glyph, box[0], box[1] + K.baseline, K.role, "c", K.w);
   });
-  areas.push({ id: "other", rect: [stand.bx, stand.y, stand.w, stand.h] });
+  const [, fy, , fh] = zone.frame.rect;
+  areas.push({ id: "other", rect: [stand.bx, stand.y, stand.w, fy + fh - stand.y] });   // her picture and her name: one big target
   return { arrows, areas };
 }
 
@@ -63,24 +62,23 @@ export function pairView(view, m, spec, req) {
   const a = S.mibiById(st, x.aId); if (!a) return null;
   const partners = partnersOf(st, sv, a, settings), b = partners.includes(x.bId) ? S.mibiById(st, x.bId) : null;
   const R = readout(st, sv, spec, a, b, settings, now), text = (tx, X, base, role, align = "l", w) => { if (tx) texts.push({ text: tx, x: Math.round(X), ...(w ? { w } : {}), base: Math.round(base), role, align }); };
-  const sp = S.speciesOf(a), fr = frameOf(sp), W = spec.regions.page.rect[2], T = Z.stand, noStand = [];
+  const sp = S.speciesOf(a), fr = frameOf(sp), wide = spec.regions.page.wide, W = wide.rect[2], T = Z.stand, noStand = [];
   text(Sg.title, Z.title.x, Z.title.baseline, Z.title.role);
   const stands = [], names = [], plates = [], restLines = [], N = Z.name;
-  const side = (mb, f, fx) => { if (!mb) return; const st1 = standOf(sp, mb, fr); if (st1.disc) noStand.push(mb.id);
-    stands.push({ id: st1.id, disc: st1.disc, x: fx, y: T.y, w: T.w, h: T.h, tag: null }); names.push([fx, N.baseline - N.up, N.w, N.h, N.radius]);
-    text(S.cap(mb.name), fx, N.baseline, N.role, "c", N.w);   // her name alone: not pressable
+  const side = (mb, f, fx, pressable) => { if (!mb) return; const st1 = standOf(sp, mb, fr); if (st1.disc) noStand.push(mb.id);
+    stands.push({ id: st1.id, disc: st1.disc, x: fx, y: T.y, w: T.w, h: T.h, tag: null });
+    if (pressable) names.push([fx, N.baseline - N.up, N.w, N.h, N.radius]);
+    text(S.cap(mb.name), fx, N.baseline, N.role, "c", N.w);   // the first parent's name is a plain label
     // station step 8-6 (AD 14:28): the copies lines sit below the pill, a line apart, on a dark plate of their own (the pale backdrop gave them no contrast); "resting · n min" is the plate's first line
     // round 2 (item 4): "resting · n min" no longer rides on this plate (three lines ran into the YOUNG THEY COULD HAVE line); it is said in the middle column, under the kin word, with the mibi's name
     const C = Z.copies, lines = f.chips;
     if (f.rest) restLines.push(`${S.cap(mb.name)} ${f.rest}`);
-    if (lines.length) plates.push([fx, N.baseline - N.up + N.h + C.plate.dy, N.w, plateHeight(C, lines), C.plate.radius]);
+    if (lines.length && pressable) plates.push([fx, N.baseline - N.up + N.h + C.plate.dy, N.w, plateHeight(C, lines), C.plate.radius]);
     lines.forEach((tx, i) => text(tx, fx, C.baseline + i * C.pitch, C.role, "c", N.w)); };   // one line a trait, under the name
-  side(a, R.a, T.ax);
-  if (b) side(b, R.b, T.bx);
-  const { arrows, areas } = arrowsOf(Z, b && partners.length > 1, text);
+  side(a, R.a, T.ax, false);
+  if (b) side(b, R.b, T.bx, true);
+  const steps = !!b && partners.length > 1, { arrows, areas } = arrowsOf(Z, steps, text);
   text(Sg.plus, Z.plus.cx, Z.plus.baseline, Z.plus.role, "c", 40);
-  const kinHead = b ? (R.raw ? S.kinshipWord(S.kinshipOf(st, a, b)) : "") : "";
-  if (b && kinHead) text(kinHead, Z.kin.cx - Z.kin.w / 2, Z.kin.baseline, Z.kin.role, "c", Z.kin.w);
   if (!b && !partners.length) text(Sg.noPartner, Z.kin.cx - Z.kin.w / 2, Z.kin.baseline, Z.kin.role, "c", Z.kin.w);   // round 2: a pick with no one to pair with (a young not yet grown) says so on the page, which has no foot line
   restLines.forEach((tx, i) => text(tx, Z.kin.cx - Z.kin.w / 2, Z.kin.baseline + 20 + i * Z.copies.pitch, Z.kin.role, "c", Z.kin.w));
   // the four examples (standing, grown, the ones new to you tagged), and where the young can land: the tint and shade bars with the parents' marks, the marking cards with their new tags (green)
@@ -88,8 +86,8 @@ export function pairView(view, m, spec, req) {
   if (b) {
     const ex = S.exampleYoung(st, a, b), Y = Z.young, Ld = Z.land, B = Ld.bar;
     ex.forEach((q, i) => { const tg = N_know(q, st), s1 = standOf(sp, q, fr); if (s1.disc) noStand.push("example " + (i + 1));
-      const X0 = Y.xs[i], tagBox = tg ? [X0 + Math.round((Y.w - Y.tag.w) / 2), Y.y + Y.tag.dy, Y.tag.w, Y.tag.h] : null;
-      stands.push({ id: s1.id, disc: s1.disc, x: X0, y: Y.y, w: Y.w, h: Y.h, tag: tagBox });
+      const [X0, Y0] = Y.at[i], tagBox = tg ? [X0 + Math.round((Y.w - Y.tag.w) / 2), Y0 + Y.tag.dy, Y.tag.w, Y.tag.h] : null;
+      stands.push({ id: s1.id, disc: s1.disc, x: X0, y: Y0, w: Y.w, h: Y.h, tag: tagBox });
       if (tg) text(spec.strings.nursery.newToYou, tagBox[0], tagBox[1] + Y.tag.baseline, Y.tag.role, "c", Y.tag.w); });
     text(Sg.young, Y.head.x, Y.head.baseline, Y.head.role);
     text(Sg.land, Ld.head.x, Ld.head.baseline, Ld.head.role);
@@ -103,14 +101,14 @@ export function pairView(view, m, spec, req) {
   else text(R.noAim, A.head.x, A.head.baseline + A.noAim.dy, A.head.role);
   if (b && R.chances.length) { text(R.heads[1], A.chanceX, A.head.baseline, A.head.role); [R.both, ...R.chances].filter(Boolean).forEach((w, i) => text(w, A.chanceX, A.lines.top + i * A.lines.pitch, A.lines.role)); }
   const block = b ? S.pairBlock(st, sv, a, b, settings) : "", can = !!b && !block;
-  // a refused ✓ says why on the line about what the pairing takes, never over its word or the lines beside it (the page screens have no foot line)
-  const slot = R.done || !can ? "" : Sg.pairThem, takes = can ? takesLine(st, settings, Sg, R, x.refused) : "";
-  if (b) kinLines(R, takes, Z, slot, m).forEach(({ tx, base }) => text(tx, Z.kinLine.x, base, Z.kinLine.role));
-  if (R.done) text(R.done, Z.done.x, Z.done.baseline, Z.done.role);
-  else if (slot) text(slot, Z.ok.right, Z.ok.baseline, Z.ok.role, "r");
-  const pic = { size: [spec.regions.page.rect[2], spec.regions.page.rect[3]], stands, names, arrows, plates, bars, cards, ok: can ? Z.ok.key : null };
+  // a refused ✓ says why on the line about what the pairing takes (the foot's ✓ word is the rooms' own line)
+  const takes = can ? takesLine(st, settings, Sg, R, x.refused) : "", lines = b ? kinLines(R, takes, Z, m) : [];
+  lines.forEach(({ tx, base }) => text(tx, Z.kinLine.x, base, Z.kinLine.role));
+  if (R.done) text(R.done, Z.done.x, (lines[0]?.base ?? Z.kinLine.baseline) - Z.kinLine.pitch, Z.done.role);
+  const frame = steps ? [...Z.frame.rect, Z.frame.radius] : null;
+  const pic = { size: wide.rect.slice(2), left: Z.left, panel: Z.panel, stands, names, frame, arrows, plates, bars, cards };
   const stage = req({ kind: "pairing", id: `pairing:${hash(JSON.stringify(pic))}`, ...pic });
-  view.page = { name: "", origin: "", tag: "", stage, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
+  view.page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
   view.line = { ok: can ? Sg.pairThem : null, back: S.cap(a.name), subject: b && R.a.resting ? R.a.rest : "", need: block ? S.cap(block) : x.refused ? S.cap(x.refused) : !b ? (partners.length ? "" : Sg.noPartner) : "" };
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = 0;
   view.areas = areas;
