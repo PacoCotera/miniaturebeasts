@@ -1189,7 +1189,7 @@
    "context": null
   },
   "chip": {
-   "action": "strings.foot.seeRoom: See {Room}, on a room's tab (the ring there shows its room); on All rooms (the Wall's rail) strings.foot.seeAll",
+   "action": "strings.foot.seeRoom: See {Room}, on the mibi's room chip up close (not on a Vivarium room tab: the ring there already shows its room); on All rooms (the Wall's rail) strings.foot.seeAll",
    "context": null
   },
   "newRoom": {

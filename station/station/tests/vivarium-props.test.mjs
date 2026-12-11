@@ -133,7 +133,7 @@ test("the focus at rest (§3): the room view's targets are the present mibis in 
   assert.equal(build(w, sv, { focus: "plate.2", last: m[2].id }).props.regions.card.name, m[2].name, "the ring on a plate keeps the card on its mibi");
   assert.equal(b.line.ok, "Look closer"); assert.equal(b.line.back, "", "← does nothing in the room: no word for it"); assert.equal(b.line.subject, "", "no context line");
   assert.equal(build(w, sv, { focus: "plate.0" }).line.ok, "Look at " + m[0].name); assert.equal(build(w, sv, { focus: "plate.2" }).line.ok, "Tuck " + m[0].name + " away ⚡2");
-  assert.equal(build(w, sv, { focus: "room.0" }).line.ok, "See " + S.roomName(w.st, 0), "a room's chip: ✓ See {Room}");
+  assert.equal(build(w, sv, { focus: "room.0" }).line.ok, null, "a room's tab in the Vivarium has no ✓ cap: the ring on the tab already shows that room");
   { const { w: e, sv: s2 } = scenes().twelve; e.st.face.room = 0; e.st.rooms = 2; const x = inRoom(e, 1, 0); void x; e.st.mibis.forEach((q) => { if (q.room === 1) q.room = 0; }); }
 });
 

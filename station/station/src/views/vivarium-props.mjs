@@ -202,7 +202,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
 function lineOf({ st, sv, settings, Sg, cur, plates, card, pods }) {
   const F = Sg.foot, line = { ok: null, subject: "", back: "", need: null };
   if (cur === "room.new") { const p = S.roomPrice(st, settings), block = S.addRoomBlock(st, settings); line.ok = Sg.newRoom.action; line.price = S.priceText(p, 0, 0); if (block) { const icons = S.shortIcons(st, p, 0, 0); line.dim = true; line.short = icons; line.need = fill(pods.strings.needMoreFrom[S.shortFrom(st, p, 0, 0)], { icons }); } return line; }
-  if (/^room\./.test(cur ?? "")) { line.ok = fill(F.seeRoom, { Room: S.roomName(st, +cur.slice(5)) }); return line; }
+  if (/^room\./.test(cur ?? "")) return line;
   if (cur === "plate.nursery") { line.ok = F.plate.nursery; return line; }
   const p = plates.find((x) => x.id === cur);
   if (p) { if (p.held) return line; const key = { look: "look", takeAlong: "takealong", bringHome: "bringhome", tuckAway: "tuck", bringOut: "out", breed: "breed", return: "return" }[p.act]; line.ok = fill(F.plate[p.free ? key + "Free" : key], { name: card.name, p: priceFig(p.price) }); return line; }
