@@ -237,7 +237,7 @@ test('an Untuva draws her game frames as a Loika does (idle a beat, walk a half 
   const i = game_cr_add(g, cr_spec({ id: 0, x: 4, y: 4, sp: 2 }));
   const eater = game_cr_add(g, cr_spec({ id: 1, x: 6, y: 6, sp: 2, st: ST_EAT }));
   const fx = fx_new();
-  wild_sync(fx, g, 0, 1);
+  wild_sync(fx, g, 5000, 1);
   const idles = new Set(), eaten = [];
   for (let t = 5000; t < 7500; t += 50) {
     const pose = wild_pose(fx, g, i, t, 1);
@@ -247,7 +247,7 @@ test('an Untuva draws her game frames as a Loika does (idle a beat, walk a half 
     assert.deepEqual([eating.alert, eating.shake], [-1, -1]);
     if (eaten[eaten.length - 1] !== eating.eat) eaten.push(eating.eat);
   }
-  assert.ok(eaten.length >= 5 && eaten.every((f, k) => f >= 0 && (k === 0 || f === ((eaten[k - 1] + 1) & 3))), 'in order: ' + eaten);
+  assert.deepEqual(eaten, [0, 1, 2, 3], 'once through, in order, the last held');
   assert.deepEqual([...idles].sort(), [0, 1, 2, 3]);
   game_cr_move(g, i, 6, 4, 1);
   wild_sync(fx, g, 8500, 1);
@@ -350,14 +350,14 @@ test('a wild one that hears him turns the carry ring to its heard picture for a 
   assert.equal(fx_live(fx, 200 + RING_HEARD_MS), 0);
 });
 
-test('a Loika eating plays her four eat frames in order, one a beat (417 ms); another kind and a Loika not eating have none', () => {
+test('a Loika eating plays her four eat frames once through, one each 417 ms, the last held; another kind and a Loika not eating have none', () => {
   const g = game_new();
   game_cr_clear(g);
   const eater = game_cr_add(g, cr_spec({ id: 0, x: 4, y: 4, st: ST_EAT }));
   const idle = game_cr_add(g, cr_spec({ id: 1, x: 6, y: 6 }));
   const tuikis = game_cr_add(g, cr_spec({ id: 2, x: 8, y: 8, sp: SP_TUIKIS, st: ST_EAT }));
   const fx = fx_new();
-  wild_sync(fx, g, 0, 1);
+  wild_sync(fx, g, 5000, 1);
   const frames = [];
   for (let t = 5000; t < 7500; t += 50) {
     const f = wild_pose(fx, g, eater, t, 1).eat;
@@ -369,7 +369,8 @@ test('a Loika eating plays her four eat frames in order, one a beat (417 ms); an
   assert.equal(wild_pose(fx, g, fed, 5000, 1).eat, -1);
   night_eat_set(g.night, 3, 2);
   assert.ok(wild_pose(fx, g, fed, 5000, 1).eat >= 0, 'fed from his hand');
-  assert.ok(frames.length >= 5 && frames.every((f, k) => k === 0 || f === ((frames[k - 1] + 1) & 3)), 'in order: ' + frames);
+  assert.deepEqual(frames, [0, 1, 2, 3], 'once through, in order, the last held');
+  assert.equal(wild_pose(fx, g, eater, 5000, 0).eat, 2, 'without motion she holds the bow');
 });
 
 test('a Loika alert plays alert-0 for 417 ms, then alert-1; a shake plays shake-0 to 3 each 170 ms; other kinds have none', () => {

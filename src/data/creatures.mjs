@@ -250,6 +250,7 @@ export const CREATURE_BEAT_GROOM_SADDLED = 16;
 // The Loika's four eat frames, after those (the art director's signed game frames, one a beat while she stands eating).
 export const CREATURE_ENTRY_EAT = 67;
 export const CREATURE_EAT_FRAMES = 4;
+export const CREATURE_EAT_BOW = 2;   // the eat frame that shows the head down: held when she moves less
 // Her two alert frames and four shake frames, after those (signed the same way).
 export const CREATURE_ENTRY_ALERT = 71;
 export const CREATURE_ALERT_FRAMES = 2;
