@@ -1343,7 +1343,8 @@ export function pageOf(m) {
 // The lens: has it been pointed at this trait of hers (what she carries there is shown), and the act (free, once per trait; a trait about what she does must be pinned down first, a chapter not looked at has nothing to sample).
 export const pageLensed = (m, t) => !!pageOf(m).carried[t.id];
 // ✓ can point the lens at a trait once: its chapter is read, it is known whole, and it has not been lensed yet
-export const canLens = (m, ch, t) => !pageOf(m).carried[t.id] && pageRead(m).includes(ch.id) && pageKnown(m, t) >= 1;
+export const canLens = (mibi, chapter, trait) =>
+  !pageOf(mibi).carried[trait.id] && pageRead(mibi).includes(chapter.id) && pageKnown(mibi, trait) >= 1;
 export function pageLens(st, m, chapterId, traitId) {
   const fr = frameFor(m), ch = fr && chapterOf(fr, chapterId), t = ch && ch.traits.find((x) => x.id === traitId), pg = pageOf(m);
   if (!t || !canLens(m, ch, t)) return { ok: false };

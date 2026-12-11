@@ -30,7 +30,9 @@ function placeCard(view, Sg) {
   // The place that is the target says so in its kicker, in the word the row's target says.
   const kicker = target_place(made.game) === room.cursor ? Sg.rowTarget : Sg.placeKicker;
   const marks = made.game.own_marks, here = [];   // a place that carries one of his marks names it
-  for (let i = 0; i < marks.count; i++) if (marks.cell[i] === room.cursor) here.push(fill(Sg.markHere, { shape: Sg.shapes[marks.shape[i]] }));
+  for (let i = 0; i < marks.count; i++) {
+    if (marks.cell[i] === room.cursor) here.push(fill(Sg.markHere, { shape: Sg.shapes[marks.shape[i]] }));
+  }
   return { kicker, title, lines: [...(state === "" ? [] : [state]), ...here, ...rest] };
 }
 
@@ -61,7 +63,9 @@ function lineOf(view, Sg, whole) {
   const pick = view.ui.pick;
   if (pick === null) {
     const call = whole ? Sg.moveWhole : Sg.move;
-    return view.ui.cursor >= 0 ? { ok: Sg.okOpen, subject: call, back: Sg.back, need: null } : { ok: null, subject: `${Sg.padMoves} · ${call}`, back: Sg.back, need: null };   // no place under the cursor yet: the line says what the pad does
+    // no place under the cursor yet: the line says what the pad does
+    if (view.ui.cursor < 0) return { ok: null, subject: `${Sg.padMoves} · ${call}`, back: Sg.back, need: null };
+    return { ok: Sg.okOpen, subject: call, back: Sg.back, need: null };
   }
   const shape = row_shape(pick.item);
   const ok = shape >= 0 ? fill(Sg.okMark, { shape: Sg.shapes[shape] }) : pick.item === "clear" ? Sg.okClear : Sg.okTarget;

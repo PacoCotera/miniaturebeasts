@@ -147,7 +147,8 @@ test("the first ask places the window round the last set-out and the view gives 
   assert.equal(first.props.regions.card.kicker, spec.strings.tripKicker, "before the cursor moves: the trip");
   assert.match(first.props.regions.card.lines[0], /places walked$/, "no record kept at a lift: the walked count alone");
   assert.equal(first.line.ok, null, "no ✓ word");
-  assert.equal(first.line.subject, `${spec.strings.padMoves} · ${spec.strings.move}`, "before a place is under the cursor the line says what the pad does");
+  const said = `${spec.strings.padMoves} · ${spec.strings.move}`;
+  assert.equal(first.line.subject, said, "before a place is under the cursor the line says what the pad does");
 
   ui.cursor = cells[0];
   const asked = ui.asked;
@@ -173,10 +174,10 @@ test("a place that carries one of his marks names the mark on its card", async (
   const doc = dock_doc(text), ui = { cursor: cells[0], whole: false, col: -1, row: -1, asked: "", pane: null, pick: null };
   await paneCame(ui, doc);
   const marks = ui.pane.input.made.game.own_marks;
-  assert.equal(mapBuild({ ui, pane: ui.pane }, spec).props.regions.card.lines.some((line) => line.startsWith(spec.strings.markHere.split("{")[0])), false, "no mark there: no line");
+  const cardLines = () => mapBuild({ ui, pane: ui.pane }, spec).props.regions.card.lines;
+  assert.equal(cardLines().some((line) => line.startsWith("Your mark here")), false, "no mark there: no line");
   own_marks_put(marks, cells[0], 3, 4, 1);
-  const lines = mapBuild({ ui, pane: ui.pane }, spec).props.regions.card.lines;
-  assert.ok(lines.includes("Your mark here · Square"), lines.join(" | "));
+  assert.ok(cardLines().includes("Your mark here · Square"), cardLines().join(" | "));
 });
 
 test("the whole land is its own picture and the bottom line says Call comes closer", async () => {

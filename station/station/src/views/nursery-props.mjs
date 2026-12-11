@@ -93,11 +93,13 @@ function shelfPillBox(st, sum, Z, Sg, text) {
   return [Z.pill.rect[0] + Z.pill.rect[2] - pw, Z.pill.rect[1], pw, Z.pill.rect[3], Z.pill.radius];
 }
 
-// The young who waits in her capsule: her kind's signed young stand in her own coat, on the floor where a pod would stand, or her face when the kind has no such stand.
-function youngStand(st, id, C) {
+// The young who waits in her capsule: her kind's signed young stand in her own coat, on the floor where a pod would stand,
+// or her face when the kind has no such stand.
+function youngStand(st, id, capsules) {
   const mb = S.mibiById(st, id); if (!mb) return null;
-  const sp = S.speciesOf(mb), fr = frameOf(sp), coat = coatMaster(`mibi-juvenile-${sp}-96x88`, sp, coatOf(sp, looksOf(fr, mb))), disc = !placedAt(coat, 96, 88);
-  return { id: disc ? faceOf(sp, mb, fr) : coat, disc, x: C.pod.cx - 48, y: C.pod.foot - 88, w: 96, h: 88 };
+  const sp = S.speciesOf(mb), fr = frameOf(sp);
+  const coat = coatMaster(`mibi-juvenile-${sp}-96x88`, sp, coatOf(sp, looksOf(fr, mb))), disc = !placedAt(coat, 96, 88);
+  return { id: disc ? faceOf(sp, mb, fr) : coat, disc, x: capsules.pod.cx - 48, y: capsules.pod.foot - 88, w: 96, h: 88 };
 }
 
 // The nursery. view: the pods view being built; m: { st, settings, ui, now, frameSpec }; spec: pods.json; req: the request collector.

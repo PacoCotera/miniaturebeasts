@@ -17,7 +17,7 @@ import { spreadPins } from "./pin-spread.mjs";
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
 // A look on her board's "hers alone" by the name her card gives it, never a bare number: the trait's name stands before one ("signature count 2"); and its small picture, the page's square card or the kind's card ({ master, window, flip }) or none
-const setLook = (look, t) => (/^\d+$/.test(look) ? `${t.name.toLowerCase()} ${look}` : look);
+const setLook = (look, trait) => (/^\d+$/.test(look) ? `${trait.name.toLowerCase()} ${look}` : look);
 const cardOfLook = (sid, traitId, look) => squareOf(sid, traitId, look) ?? kindCardOf(sid, traitId, look);
 const isDoings = (ch) => ch.traits.every((t) => t.nature === "doing");
 
@@ -37,7 +37,7 @@ const unlensed = (model) => (model.shape === "scale" ? { ...model, copies: null 
 // The origin line under her name: her kind, and where she came from (`from.g`: the place she was found or her pod's, as the Vivarium and Let go say it) or, born at home, of whom (`from.of`).
 export function originOf(m, Sg) {
   const kind = S.cap(S.spName(m)), parents = m.from?.of, where = S.PLACE_WORD[m.from?.g];
-  if (parents?.length === 2) return fill(Sg.originBred, { kind, a: S.cap(parents[0]), b: S.cap(parents[1]) });
+  if (parents?.length === 2) return fill(Sg.originBred, { kind, first: S.cap(parents[0]), second: S.cap(parents[1]) });
   return kind + (where ? fill(Sg.originFrom, { where }) : "");
 }
 

@@ -1,4 +1,5 @@
-// The Station's held small faults (station-held-smalls-1), on seed 1657's household: a young who waits in her capsule is drawn there, and the rest of the items below.
+// The Station's held small faults (station-held-smalls-1), on seed 1657's household: a waiting young drawn in her capsule,
+// the hints, her board's names, her page's line, the single-point green, the arrival's pill and the Map room's marks.
 //   node --test station/station/tests/held-smalls.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -38,7 +39,7 @@ test("item 2: a chapter's screen says what ✓ does while the lens can still be 
   const hint = pods.regions.page.scale.hint;
   const said = () => build(st, ui).page.scale.texts.find((t) => t.text === pods.strings.read.hintLens);
   const before = said();
-  if (!before) return assert.ok(!S.canLens(her, frameOf(S.speciesOf(her)).chapters[0], frameOf(S.speciesOf(her)).chapters[0].traits[0]), "no hint only when the lens cannot be used");
+  assert.ok(before, "the lens can still be pointed at her first trait");
   assert.deepEqual([before.x, before.base, before.align], [hint.right, hint.baseline, "r"]);
   assert.deepEqual(build(st, ui).requests.find((r) => r.kind === "pagescale").hintKey, hint.key);
   const ch = frameOf(S.speciesOf(her)).chapters[0];
@@ -49,11 +50,17 @@ test("item 2: a chapter's screen says what ✓ does while the lens can still be 
 test("item 3: her board's 'hers alone' names each look as a card does, with its small picture, or the name alone", () => {
   const st = household(), Al = pods.regions.page.board.alone;
   const ui = (mibi) => ({ view: "room", page: mibi.id, at: "board" });
-  const all = st.mibis.map((mibi) => { const b = build(st, ui(mibi)); return { texts: b.page.scale.texts, alone: b.requests.find((r) => r.kind === "pageboard").alone }; });
-  const names = all.flatMap((one) => one.texts.filter((t) => t.base < 200 && t.x >= Al.x && t.text !== pods.strings.read.boardAlone && t.role === Al.role).map((t) => t));
+  const all = st.mibis.map((mibi) => {
+    const b = build(st, ui(mibi));
+    return { texts: b.page.scale.texts, alone: b.requests.find((r) => r.kind === "pageboard").alone };
+  });
+  const isName = (t) => t.base < 200 && t.x >= Al.x && t.text !== pods.strings.read.boardAlone && t.role === Al.role;
+  const names = all.flatMap((one) => one.texts.filter(isName));
   assert.ok(names.length >= 2, "the household has looks that are hers alone");
   for (const t of names) assert.doesNotMatch(t.text, /^\d+$/, "never a bare number: " + t.text);
-  assert.ok(names.some((t) => t.text === "Signature count 2" && t.x === Al.x + Al.d + Al.gap), "a look with a card picture: the picture, then its name");
+  const pictured = Al.x + Al.d + Al.gap;
+  const counted = names.find((t) => t.text === "Signature count 2");
+  assert.equal(counted?.x, pictured, "a look with a card picture: the picture, then its name");
   assert.ok(names.some((t) => t.text === "Thrifty efficiency" && t.x === Al.x), "a look with no card picture: the name alone");
 });
 
@@ -69,7 +76,8 @@ test("item 4: the line under her name is her kind and where she is from, or of w
 
 test("item 5: where both parents are alike the stretch draws its green as a short mark at the one point", () => {
   const W = 530, H = 600, bar = { id: "x", x: 200, y: 300, w: 170, h: 12, range: [286, 286], marks: [], d: 26 };
-  const px = pairingPicture({ size: [W, H], stands: [], names: [], bars: [bar], cards: [], ok: null }), at = (x, y) => Array.from(px.subarray((y * W + x) * 4, (y * W + x) * 4 + 4));
+  const px = pairingPicture({ size: [W, H], stands: [], names: [], bars: [bar], cards: [], ok: null });
+  const at = (x, y) => Array.from(px.subarray((y * W + x) * 4, (y * W + x) * 4 + 4));
   const green = ([r, g, b]) => g > r + 40 && g > b + 40;
   assert.ok(green(at(286, 306)), "green on the bar at the point: " + at(286, 306));
   assert.ok(green(at(286, 300 - 2)), "the mark stands taller than the track");
