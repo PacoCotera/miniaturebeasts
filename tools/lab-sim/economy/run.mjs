@@ -21,6 +21,9 @@ const DAYS = 14, H = 3600e3, T0 = 1.8e12;
 
 function rng_of(seed) { let h = seed >>> 0; return () => { h = (h + 0x6d2b79f5) >>> 0; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
+// one lever at a time, in the bots only: LEVER_CROSS_S=<n> prices a pairing's Essence at n for this run
+if (process.env.LEVER_CROSS_S) S.PRICE.crossS = +process.env.LEVER_CROSS_S;
+if (process.env.LEVER_CROSS_E) S.PRICE.crossE = +process.env.LEVER_CROSS_E;
 export function play(seed, who, whatif = false, founders = false) {
   const pol = PLAYERS[who], set = world_open(seed), g = game_start(set), rng = rng_of(seed * 7919 + 13);
   const ctx = { set, g, pol, rng, day: 0, reach: 2, whatif, founders };
