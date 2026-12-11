@@ -209,14 +209,15 @@ function actNow(k) {
   if (H.keyDown(k)) { pump(); return; }   // ✓ on a plate that holds: the face keeps it down until release
   FACE.key(k); pump();
 }
-// A tap on the glass (touch): the Station's finger. Like a key it wakes the page's idle clock and puts a message plate away; the face finds the target under (x, y) (face px), moves the ring there and says ✓ on it.
+// A tap on the glass (touch): the Station's finger. Like a key it wakes the page's idle clock and puts a message plate away;
+// the face finds the target under (x, y) (face px), moves the ring there and says ✓ on it.
 // While an event holds input a tap does nothing (a key there is only a room key).
 export function tap(x, y) {
-  const H = CORE.host, FACE = CORE.face;
-  if (!G.ready || !FACE || H.holding()) return;
+  const host = CORE.host, face = CORE.face;
+  if (!G.ready || !face || host.holding()) return;
   syncProps();
   clock.now = performance.now(); UI.lastInput = clock.now; UI.homeSaid = null; if (UI.answer) UI.answerAt = clock.now;
   FX.msg = ""; UI.arrival = null;
-  FACE.tap(x, y); pump();
+  face.tap(x, y); pump();
 }
 export function release(k) { const H = CORE.host; if (!H || !CORE.face) return; H.keyUp(k); pump(); }   // the page's key-up (a held ✓)

@@ -54,7 +54,8 @@ function plateDo(h, target, act = null, first = false) {
   if (!m) return;
   const list = platesOf(st, h.sv, m, h.settings, Sg(h), S.docked(st)), p = act ? list.find((x) => x.act === act) : list.find((x) => x.id === target); if (!p) return;
   if (p.held) { heldSay(h, p, m); return; }   // the house rule: ✓ on a held plate plays its message plate
-  if (first && (p.act === "tuckAway" || p.act === "bringOut") && !p.free) return;   // a finger: a line that spends is lit by the first tap (the ring is on it; the card says the price), the second tap does it
+  // a finger: a line that spends is lit by the first tap (the ring is on it; the card says the price), the second tap does it
+  if (first && (p.act === "tuckAway" || p.act === "bringOut") && !p.free) return;
   switch (p.act) {
     case "look": { h.ui.hab.id = m.id; h.ui.hab.f = S.isCarried(st, h.sv, m) ? "name" : "resident"; v.last = m.id; v.f = null; openPage(h, m, 0, "vivarium"); return; }   // Look: her new page; ← comes back here
     case "takeAlong": { const r = S.carryAdd(st, h.sv, m); if (r.ok) h.save(); return; }

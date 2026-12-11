@@ -5,6 +5,7 @@
 // The face is driven by words only: there is no node path. Tests that need to place primitives by hand use face/tests/node-scene.mjs.
 export const LV_KEYS = { up: 17, down: 18, right: 19, left: 20, confirm: 10, back: 27, home: 2, research: 114, library: 108, habitat: 98, dock: 100 };
 export const CONTRACT = 1;
+const TYPE_KEY = "t";   // the key that names a message's type on the wire
 import { PROTOTYPES } from "../../ui/site-base.mjs";
 
 export async function bootFace(base = new URL("face/dist/", PROTOTYPES), { test = false } = {}) {
@@ -114,7 +115,8 @@ export function faceTransport(wire, { test = false } = {}) {
   return {
     version, ready, objects: () => wire.objects(), refused: () => wire.refused(), beginScene: () => ++sceneNo,
     size: [W, H], send, props, poll, drain, errors, handleOf, pin, drop,
-    tap: (x, y) => send({ t: "tap", x: Math.round(x), y: Math.round(y) }),   // a finger lifted on the glass at (x, y) in face px: the face finds the target under it and says focus and intent as for a key
+    // a finger lifted on the glass at (x, y) in face px: the face finds the target under it and says focus and intent as for a key
+    tap: (x, y) => send({ [TYPE_KEY]: "tap", x: Math.round(x), y: Math.round(y) }),
     frame: (ms) => { frames++; wire.frame(Math.floor(ms)); drain(); },
     key: (name, phase) => { const code = LV_KEYS[name]; if (code == null) return; wire.key(code, phase); },   // phase "down" or "up": a press or a release alone (a held ✓, anim/hold.c); none: both
     hash: () => (wire.hash() >>> 0).toString(16).padStart(8, "0"),

@@ -79,23 +79,40 @@ bindKeys(stationEl);
 $("dockCtl").addEventListener("click", (e) => { act("dock"); e.currentTarget.blur(); });
 stationEl.addEventListener("contextmenu", (e) => e.preventDefault());
 ["touchstart", "touchmove", "gesturestart", "dblclick"].forEach((type) => stationEl.addEventListener(type, (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false }));
-// A finger on the glass (touch only; one finger): a tap is a touch lifted within 500 ms having moved no more than 10 px at the panel's size (1024 wide). It goes to the face as a tap at the panel's px;
-// a longer or wider touch, or a second finger, presses nothing. The canvas takes no pointer events (CSS), so the page listens and keeps the touches that begin over the glass and not on a control.
+// A finger on the glass (touch only; one finger): a tap is a touch lifted within 500 ms having moved no more than 10 px
+// at the panel's size (1024 wide). It goes to the face as a tap at the panel's px;
+// a longer or wider touch, or a second finger, presses nothing. The canvas takes no pointer events (CSS), so the page
+// listens and keeps the touches that begin over the glass and not on a control.
 {
   const TAP_PX = 10, TAP_MS = 500; let one = null; const ids = new Set(); vis.style.touchAction = "none";
-  const panel = (e) => { const r = vis.getBoundingClientRect(), k = vis.width / r.width; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; };
-  const onGlass = (e) => { const r = vis.getBoundingClientRect(); return e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top && e.clientY < r.bottom && !(e.target.closest && e.target.closest("button, a, input, select, textarea, .k, .panel, .dev, .debug, .foot")); };
-  window.addEventListener("pointerdown", (e) => {
-    if (e.pointerType !== "touch") return; ids.add(e.pointerId);
-    if (ids.size > 1) { one = null; return; }
-    if (onGlass(e)) one = { id: e.pointerId, at: performance.now(), ...panel(e), go: true };
-  }, true);
-  window.addEventListener("pointermove", (e) => { if (one && e.pointerId === one.id) { const p = panel(e); if (Math.hypot(p.x - one.x, p.y - one.y) > TAP_PX) one.go = false; } }, true);
-  const end = (e, lifted) => {
-    if (e.pointerType !== "touch") return; ids.delete(e.pointerId);
-    if (one && e.pointerId === one.id) { const p = panel(e), t = one; one = null; if (lifted && t.go && Math.hypot(p.x - t.x, p.y - t.y) <= TAP_PX && performance.now() - t.at <= TAP_MS) tap(t.x, t.y); }
+  const panel = (event) => {
+    const rect = vis.getBoundingClientRect(), k = vis.width / rect.width;
+    return { x: (event.clientX - rect.left) * k, y: (event.clientY - rect.top) * k };
   };
-  window.addEventListener("pointerup", (e) => end(e, true), true); window.addEventListener("pointercancel", (e) => end(e, false), true);
+  const onGlass = (event) => {
+    const rect = vis.getBoundingClientRect();
+    return event.clientX >= rect.left && event.clientX < rect.right && event.clientY >= rect.top && event.clientY < rect.bottom
+      && !(event.target.closest && event.target.closest("button, a, input, select, textarea, .k, .panel, .dev, .debug, .foot"));
+  };
+  window.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "touch") return; ids.add(event.pointerId);
+    if (ids.size > 1) { one = null; return; }
+    if (onGlass(event)) one = { id: event.pointerId, at: performance.now(), ...panel(event), go: true };
+  }, true);
+  window.addEventListener("pointermove", (event) => {
+    if (!one || event.pointerId !== one.id) return;
+    const point = panel(event);
+    if (Math.hypot(point.x - one.x, point.y - one.y) > TAP_PX) one.go = false;
+  }, true);
+  const end = (event, lifted) => {
+    if (event.pointerType !== "touch") return; ids.delete(event.pointerId);
+    if (!one || event.pointerId !== one.id) return;
+    const point = panel(event), start = one; one = null;
+    const still = Math.hypot(point.x - start.x, point.y - start.y) <= TAP_PX, quick = performance.now() - start.at <= TAP_MS;
+    if (lifted && start.go && still && quick) tap(start.x, start.y);
+  };
+  window.addEventListener("pointerup", (event) => end(event, true), true);
+  window.addEventListener("pointercancel", (event) => end(event, false), true);
 }
 const KEYMAP = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", Enter: "confirm", NumpadEnter: "confirm", Space: "confirm", Escape: "back", Backspace: "back", KeyH: "home", KeyR: "research", KeyL: "library", KeyB: "habitat", KeyC: "call", Digit1: "home", Digit2: "research", Digit3: "habitat", Digit4: "library", KeyD: "dock" };
 const EMBED = document.documentElement.classList.contains("embed");   // ?embed: the screen alone in the play page
