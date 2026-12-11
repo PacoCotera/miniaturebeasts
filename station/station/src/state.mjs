@@ -25,7 +25,7 @@ export const SAVE_KEY = "mbrw-save-v8", SAVE_V = 10, SAVE_VS = [10], V7_KEY = "m
 export const OLD_SAVE_KEYS = ["mbrw-exploration-v1", "mbrw-exploration-v2", "mbrw-exploration-v3", "mbrw-exploration-v4", "mbrw-exploration-v5", "mbrw-exploration-v6", V7_KEY];
 export const DEV_KEY = "mbrw-station-dev";
 // The decided prices.
-export const PRICE = { identify: 1 /* Data: ◆1, always, no free first one (owner 2026-10-11 15:20) */, readTrait: 1, change: 1, growE: 2, growS: 4, crossE: 2, crossS: 2 /* the cross costs half of a grow's Essence (editorial 2026-11-09): both parents are paid for */, mend: 1, tier2E: 12, tier2D: 4 };
+export const PRICE = { identify: 1 /* Data: ◆1, always, no free first one (owner 2026-10-11 15:20) */, readTrait: 1, change: 1, growE: 2, growS: 4, crossE: 1, crossS: 1 /* a pairing costs 1 Energy and 1 Essence (price sheet, economy-tuning-1) */, mend: 1, tier2E: 12, tier2D: 4 };
 // Letting a pod go and releasing a mibi pay nothing (owner 2026-10-28 20:42 and 23:16): there is no price for them here.
 // Pods at home: no rack and no cap (owner 2026-10-28 20:26, 20:36). Every pod brought home is in st.tray, in the order it came; st.waiting stays in the save's shape, always empty.
 // A pod keeps POD_LIFE world turns after it comes home; world turns move only with expeditions (the pod inventory's design; all tune).
@@ -547,26 +547,31 @@ export function watchResident(st, m, habit, focusedMs) {
   return seeAtHome(st, m, habit);
 }
 
-// --- Data for a habit seen (the owner's rule, 2026-11-03): Data comes only when something happens ----------------------------------------------------------------
-// The first time a habit is seen (recordHabit says ok) the Station pays HABIT_DATA; a habit already seen pays nothing again. There is no day, no cap and no ledger in the save.
-// The watch clock below is memory only: a resident shown up close for settings.watchMs (60 s) records its first unseen habit. Nothing here reads a screen: the page calls it each frame (trickle.mjs) and the Node host can too.
+// --- Data for a watch (the owner's rule, 2026-11-03: Data comes only when something happens; the price sheet, economy-tuning-1) -----------------------------------------
+// A watch of a resident at home pays HABIT_DATA, at most once a day (the Station's day is its world turn, st.turn). A habit never seen before always pays its one, and counts as that day's one.
+// The day's one is kept in memory only, like the watch clock: nothing is added to the save.
 export const HABIT_DATA = 1;
-// A habit seen at home: recordHabit says ok for a first sighting and that pays; a habit already seen pays nothing. (A habit the Companion's mibi did on a walk is recorded at the dock and is paid in the walk's yield, not here.)
+const paidDay = new WeakMap();   // st -> the world turn a watch last paid, never saved
+const paidToday = (st) => paidDay.get(st) === (st.turn | 0);
+// A habit seen at home: recordHabit says ok for a first sighting and that pays. (A habit the Companion's mibi did on a walk is recorded at the dock and is paid in the walk's yield, not here.)
 export function seeAtHome(st, m, habit) {
-  const r = recordHabit(st, m, habit); if (r.ok) { st.d += HABIT_DATA; }
+  const r = recordHabit(st, m, habit); if (r.ok) { st.d += HABIT_DATA; paidDay.set(st, st.turn | 0); }
   return r;
 }
 const watchClocks = new WeakMap();   // st -> { id: ms }, never saved
-// The resident shown on Habitat, watched for dtMs (clamped to 250 ms a frame). At watchMs of awake time it records the first of the frame's habits it has not been seen doing (and so earns); the clock then starts over for the next one.
+// The resident shown on Habitat, watched for dtMs (clamped to 250 ms a frame). At watchMs of awake time the watch is done: it records the first of the frame's habits it has not been seen doing and earns for it; with none left it earns the day's one if none was paid today. The clock then starts over.
 export function benchWatch(st, sv, m, dtMs, settings = DEFAULT_SETTINGS) {
   const none = { ok: false, earned: 0 };
   if (!m || m.released || carriedIds(st, sv).includes(m.id)) return none;
-  const fr = frameFor(m), habit = fr && (fr.habits || []).find((h) => !FIELD_ONLY_HABITS.includes(h) && !habitsOf(m).includes(h)); if (!habit) return { ok: true, earned: 0, habit: null };
+  const fr = frameFor(m), habit = fr && (fr.habits || []).find((h) => !FIELD_ONLY_HABITS.includes(h) && !habitsOf(m).includes(h));
   let C = watchClocks.get(st); if (!C) watchClocks.set(st, C = {});
   const need = settings.watchMs ?? WATCH_MS, dt = Math.max(0, Math.min(250, +dtMs || 0)); C[m.id] = (C[m.id] || 0) + dt;
   if (C[m.id] < need) return { ok: true, earned: 0, habit: null };
-  C[m.id] = 0; const r = seeAtHome(st, m, habit);
-  return { ok: true, earned: r.ok ? HABIT_DATA : 0, habit: r.ok ? habit : null };
+  C[m.id] = 0;
+  if (habit) { const r = seeAtHome(st, m, habit); return { ok: true, earned: r.ok ? HABIT_DATA : 0, habit: r.ok ? habit : null }; }
+  if (paidToday(st)) return { ok: true, earned: 0, habit: null };
+  st.d += HABIT_DATA; paidDay.set(st, st.turn | 0);
+  return { ok: true, earned: HABIT_DATA, habit: null };
 }
 
 // --- pods: identify, read, glint, compare, return ----------------------------------------------------
