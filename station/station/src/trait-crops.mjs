@@ -10,8 +10,8 @@ const COAT = (t, s) => `mibi-adult-S01-${t}-${s}-304x312`;
 const LAY = (l) => `mibi-adult-S01-between-between-lay-${l}-304x312`;
 // A scale whose round portraits are a window of the master, not the whole master: the trait's square window (x, y, side),
 // and the ends whose master is mirrored (flip: low, middle, high) so the heads face one way.
-// Ears: the head with both ears and the crown's base; the master without ears faces the other way, so it is mirrored
-export const ROUND_WINDOW = { ears: { window: [16, 8, 204], flip: [true, false, false] } };
+// Ears: the upper right of the head (the right-hand ear whole, the near eye, the crown's base); the master without ears faces the other way, so it is mirrored
+export const ROUND_WINDOW = { ears: { window: [128, 44, 112], flip: [true, false, false] } };
 export const CROPS = {
   S01: {
     ends: {
