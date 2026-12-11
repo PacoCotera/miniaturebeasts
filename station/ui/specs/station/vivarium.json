@@ -498,6 +498,11 @@
     "rule": "a room chip: \"{a} of 8\", \"full\" in amber when full; Tucked away: its count",
     "right": 120
    },
+   "newChip": {
+    "gap": 8,
+    "padRight": 8,
+    "note": "the Add a room tab is as wide as its name and price need, at least the row's width: 8 px between the name and the price, 8 px at the right"
+   },
    "underline": {
     "y": 86,
     "h": 2,
@@ -1184,7 +1189,7 @@
    "context": null
   },
   "chip": {
-   "action": null,
+   "action": "strings.foot.seeRoom: See {Room}, on a room's tab (the ring there shows its room); on All rooms (the Wall's rail) strings.foot.seeAll",
    "context": null
   },
   "newRoom": {
@@ -1312,6 +1317,8 @@
     "moveTo": "Move {name} to",
     "seePair": "See {a} and {b}"
    },
+   "seeRoom": "See {Room}",
+   "seeAll": "See all rooms",
    "open": "Open {name}",
    "pick": "Pick {name}",
    "unpick": "Unpick {name}",

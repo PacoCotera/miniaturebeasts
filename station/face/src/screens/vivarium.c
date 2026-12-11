@@ -30,8 +30,17 @@ static void fill(const char *id, const int r[4], const char *colour) { kit_panel
 static int price_top(int top, const char *role, const char *prole) { return v_role_cap_top(top, V_ANCHOR_LINE, role) + v_cap(v_role_font(role)) - v_cap(v_role_font(prole)); }
 
 /* ---- the chip row (regions.rooms, regions.chips) ---- */
+/* the Add a room tab is as wide as its words and its price need (regions.chips.newChip: the gap between them, the padding at the right), never less than the row's width: the word and the price never run together */
 static int chip_box(int i, int r[4]) {
-  return layout_list_pitch(V, "regions.chips", 4, i, r) >= 0;
+  if (layout_list_pitch(V, "regions.chips", 4, i, r) < 0) return 0;
+  char base[40]; snprintf(base, sizeof base, "regions.rooms.items.%d", i);
+  char k[12]; snprintf(k, sizeof k, "%s", v_pstr(v_fmt("%s.kind", base)));
+  if (!strcmp(k, "new")) {
+    char nm[48], cnt[24]; snprintf(nm, sizeof nm, "%s", v_pstr(v_fmt("%s.name", base))); snprintf(cnt, sizeof cnt, "%s", v_pstr(v_fmt("%s.count", base)));
+    int need = v_sk(V, "regions.chips.name.at", 0) + v_role_width(nm, "small") + v_si(V, "regions.chips.newChip.gap", 0) + v_role_width(cnt, "label") + v_si(V, "regions.chips.newChip.padRight", 0);
+    if (need > r[2]) r[2] = need;
+  }
+  return 1;
 }
 static void chips_words(const char *cur, int lit[4]) {
   int n = v_plen("regions.rooms.items"); memset(lit, 0, sizeof(int) * 4);
@@ -49,7 +58,7 @@ static void chips_words(const char *cur, int lit[4]) {
     if (!strcmp(k, "tucked")) { int mk[4]; v_srect(V, "regions.chips.tuckedChip.mark", mk); if (has(pc)) { v_name("rooms"); pic(v_fmt("%s.mark", id), pc, r[0] + mk[0], r[1] + mk[1], mk[2], mk[3]); } nx = r[0] + v_si(V, "regions.chips.tuckedChip.name", 32); }
     v_region(v_fmt("%s.name", id), LAYER_TYPE); v_say(v_fmt("%s.name", id), v_pstr(v_fmt("%s.name", base)), nx, ty, V_ANCHOR_LINE, "small", "pane", V_ALIGN_LEFT);
     const char *count = v_pstr(v_fmt("%s.count", base)); char cnt[24]; snprintf(cnt, sizeof cnt, "%s", count);
-    if (*cnt) { int right = r[0] + (!strcmp(k, "tucked") ? v_si(V, "regions.chips.count.rightTucked", 296) : v_si(V, "regions.chips.count.right", 120));
+    if (*cnt) { int right = r[0] + (!strcmp(k, "tucked") ? v_si(V, "regions.chips.count.rightTucked", 296) : !strcmp(k, "new") ? r[2] - v_si(V, "regions.chips.newChip.padRight", 0) : v_si(V, "regions.chips.count.right", 120));
       v_region(v_fmt("%s.count", id), LAYER_TYPE);
       if (!strcmp(k, "new")) { const char *cols[V_PRICE_N] = { "label", "label", "label", "label" }; int w = v_role_width(cnt, "label"); v_say_price(v_fmt("%s.count", id), cnt, right - w, price_top(ty, "small", "label"), "label", "pane", cols, "label"); }
       else v_say(v_fmt("%s.count", id), cnt, right, ty, V_ANCHOR_LINE, v_pbool(v_fmt("%s.full", base), 0) ? "small.full" : "small", "pane", V_ALIGN_RIGHT); }
