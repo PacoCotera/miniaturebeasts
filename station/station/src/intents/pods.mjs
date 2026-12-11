@@ -15,13 +15,15 @@ const NUDGE_MS = 120;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const pods = (h) => h.ui.pods;
 
+// The views the blue key leaves for the shelf: a cassette's page (the ring on its row), what the pods hold (the ring where it was).
+const CLOSE_VIEW = { cassette: (host) => cassetteIntent(host, "", "back"), holds: closeHolds };
 // The blue key: on her page it opens her board and shuts it again; on a pod's page it returns to the shelf; in the nursery it opens what the pods hold; anywhere else it opens the nursery.
 export function researchKey(h) {
   const p = pods(h), here = h.ui.screen === "pods";
   if (here && p.page != null && p.view === "room") return p.at === "board" ? closeBoard(h) : openBoard(h);
   if (here && p.view === "pod") { const k = shelfRowsBy(h.st, p.order ?? "newest", N.shownKeys(p)).findIndex((r) => r.key === p.podKey); p.view = "nursery"; p.ring = k >= 0 ? { z: "shelf", i: k } : undefined; return; }   // back to the shelf, the ring on its row
-  if (here && p.view === "cassette") return cassetteIntent(h, "", "back");   // back to the shelf, the ring on its row
-  if (here && p.view === "holds") return closeHolds(h);   // what the pods hold: the blue key returns to the shelf, the ring where it was
+  const close = here ? CLOSE_VIEW[p.view] : null;
+  if (close) return close(h);
   if (here && p.view === "nursery") return p.only ? backToHolds(h) : openHolds(h);   // on the shelf "Show the pods" left, the key returns to the board
   return openNursery(h, {});
 }

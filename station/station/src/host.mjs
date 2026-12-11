@@ -321,9 +321,7 @@ export function screenProps(plate) {
   // a 530 page: the plate is drawn inside the page's width, centred on it, wrapped to fit (frame.c word_messagePlate), so the window never pans for it
   if (screen === "pods" && !widePage && body.props.state === "page") pl.page = [0, 530];
   // the Nursery's plate is drawn over its wall, so it covers no row of the shelf
-  if (widePage && UI.pods.page == null && (UI.pods.view === "nursery" || UI.pods.view === "pod" || UI.pods.view === "cassette")) pl.page = [
-    0, SPECS.pods.regions.page.nursery.left[2]
-  ];
+  if (widePage && UI.pods.page == null && ["nursery", "pod", "cassette"].includes(UI.pods.view)) pl.page = [0, SPECS.pods.regions.page.nursery.left[2]];
   const ids = new Set(reqs.map((r) => r.id)); walk(body.props, ids); const dropped = [...droppedPictures()];   // the pictures a newer one superseded (P4): the host drops them on the face before it sends the props' pictures
   const homeCaps = Object.values(SPECS.home.regions.cap?.marks ?? {}); if (screen !== "home" && homeCapsUp) { dropped.push(...homeCaps); homeCapsUp = false; }   // Home's 22 px caps leave the face with Home: they stayed in the picture table on every later screen (the Library's l3 states count them in layer-check's 200)
   if (screen === "vivarium" && UI.viv.prev) for (const id of [UI.viv.prev.base, ...UI.viv.prev.tiles]) if (id) ids.add(id);   // the room the swap's dither starts from stays on the face until the event ends

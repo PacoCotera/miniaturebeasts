@@ -185,6 +185,24 @@ export function pageStagePicture(r) {
   return out.rgba();
 }
 
+// The blue mark of a copy on a bar (a rounded bar, 16 wide, with a soft halo).
+function blueMark(out, x, mark) {
+  paintPage(out, x - 8, mark.y - mark.h / 2 - 3, x + 8, mark.y + mark.h / 2 + 3, (px, py) => {
+    const sd = rrectSd(px, py, x - 4, mark.y - mark.h / 2, 8, mark.h, 4), cover = clamp01(0.5 - sd);
+    if (sd > 8) return null;
+    if (cover <= 0) return [PAGE_BLUE, 0.3 * clamp01(1 - sd / 8)];
+    return [sd > -2 ? hex("#10202a").map((val) => val / 255) : PAGE_BLUE, cover];
+  });
+}
+// The marks of the copies a cassette wrote: the young one's blue marks (after the lens both copies) and, on the trait it wrote, the copy's
+// own blue mark (the lens draws both marks) with the small cassette above it.
+function copyMarks(out, scale, cassIcon) {
+  if (scale.cop) for (const x of scale.cop.xs) blueMark(out, x, scale.cop);
+  const cass = scale.cass;
+  if (!cass) return;
+  if (!cass.marked) blueMark(out, cass.x, cass);
+  paintedIcon(out, cassIcon, cass.icon);
+}
 // ---- her chapter: the scale (station-match-5; the accepted walk-4-scale and walk-4-copies) ----
 // One opaque picture (the Library's page, or her chapter's wide form with `panel`): her close up with the ring on the chapter's place (a lens of the same master, enlarged), or, once the lens has been pointed at the trait, the room at dusk with the
 // two copies she carries side by side in a blue lens; the tray (the chapter's ring, the trait chips with the one in hand lit), the kind's pictured ends and middle as round portraits, the bar, her gold mark, the
@@ -285,18 +303,7 @@ export function pageScalePicture(r) {
   if (S.rough) { const [x0, x1, y, h] = S.rough; paintPage(out, x0 - 2, y - 2, x1 + 2, y + h + 2, (px, py) => { const sd = rrectSd(px, py, x0, y, x1 - x0, h, h / 2), e = clamp01(0.5 - sd); return e <= 0 ? null : sd > -2 ? [PAGE_GOLD, e] : [PAGE_GOLD, 0.34 * e]; }); }
   for (const [a, b] of S.seen ?? []) seenStretch(out, bx0 + a * (bx1 - bx0), bx0 + b * (bx1 - bx0), B.y - 5, B.h + 10);
   if (S.link) { const { x0, x1, y, h } = S.link; paintPage(out, x0 - 2, y - 1, x1 + 2, y + h + 1, (px, py) => { const sd = rrectSd(px, py, x0, y - 12, x1 - x0, h + 12, 8), e = clamp01(0.5 - sd), i = clamp01(0.5 - (sd + 2)); return py < y || e <= 0 ? null : [PAGE_BLUE, e - i]; }); }
-  const blueMark = (x, mark) => paintPage(
-    out, x - 8, mark.y - mark.h / 2 - 3, x + 8, mark.y + mark.h / 2 + 3,
-    (px, py) => {
-      const sd = rrectSd(px, py, x - 4, mark.y - mark.h / 2, 8, mark.h, 4), cover = clamp01(0.5 - sd);
-      if (sd > 8) return null;
-      if (cover <= 0) return [PAGE_BLUE, 0.3 * clamp01(1 - sd / 8)];
-      return [sd > -2 ? hex6("#10202a") : PAGE_BLUE, cover];
-    }
-  );
-  if (S.cop) for (const x of S.cop.xs) blueMark(x, S.cop);
-  // the copy a cassette wrote: its blue mark (the lens draws both marks) and the small cassette above it
-  if (S.cass) { const cass = S.cass; if (!cass.marked) blueMark(cass.x, cass); paintedIcon(out, r.cassIcon, cass.icon); }
+  copyMarks(out, S, r.cassIcon);
   for (const p of S.pins) {   // a pin: a 9 px stem, the mibi's 64 px face as a 34 px disc in a ring (gold and 2.5 px for her)
     paintPage(out, p.x - 1, p.top, p.x + 1, p.top + 9, () => [PAGE_CREAM, 0.6]);
     faceDisc(out, p.face, { cx: p.x, cy: p.top + 9 + 17, R: 17, wr: p.her ? 2.5 : 1.5 }, { rim: p.her ? PAGE_GOLD : PAGE_CREAM, alpha: p.her ? 1 : 0.75 }); }

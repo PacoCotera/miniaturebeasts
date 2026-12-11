@@ -390,7 +390,7 @@ export function podView(view, m, spec, req) {
   const land = pair ? pairKnown(st, spec, G, text, row) : foundKnown(text, Z, Sg, row.words);
   // a cassette in the slot (a found pod's; picture 5): what it makes certain, and the slot that takes it out
   const held = pair ? null : podOfRow(st, row)?.cassette ?? null, Cz = Z.cassette, Sw = spec.strings.cassette.with;
-  const put = { text, Cz, G, Sg, Sw, free, when, cname: held ? S.cap(held.name) : "" };
+  const put = { text, Cz, page: G, Sg, Sw, free, when, cname: held ? S.cap(held.name) : "" };
   if (held) carryWords(put, held);
   costWords(put, held);
   const { act, asking, okWord } = actOf(ui, held, free, Sg, Sw);

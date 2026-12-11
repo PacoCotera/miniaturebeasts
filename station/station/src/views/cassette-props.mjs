@@ -28,7 +28,7 @@ export function carryWords(put, held) {
 
 // The one act, and what it costs: a capsule and time, nothing else (with a cassette: the 2 Essence its copies use).
 export function costWords(put, held) {
-  const { text, G, Sg, Sw, free, when } = put, say = G.say;
+  const { text, page, Sg, Sw, free, when } = put, say = page.say;
   if (held) {
     text(free ? fill(Sw.ready, { when }) : Sg.noCapsule, say.x, say.baseline, say.role, "l");
     text(fill(Sw.essence, { n: CASSETTE_ESSENCE }), say.x, say.baseline + say.pitch, say.role, "l");

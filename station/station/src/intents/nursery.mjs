@@ -97,45 +97,47 @@ function dragShelf(host, verb) {
 }
 const clamp = (value, low, high) => (value < low ? low : value > high ? high : value);
 
+// The pad on a capsule: left and right between the capsules, down onto the shelf.
+function stepFromCaps(host, way, at) {
+  const { ring, dim, set } = at, ui = pods(host);
+  if (way === "left") set({ z: "caps", i: Math.max(0, ring.i - 1) });
+  else if (way === "right") set({ z: "caps", i: Math.min(S.CAPSULES - 1, ring.i + 1) });
+  else if (way === "down" && dim.count) {
+    ui.lastCap = ring.i;
+    set(onShelf(Math.max(0, Math.min(dim.count - 1, ui.firstShown ?? ui.first ?? 0))));
+  }
+}
+// The pad on the shelf: down and up the one list, up onto the capsules; left and right change the order.
+function stepOnShelf(host, way, at) {
+  const { ring, dim, set, rows } = at, ui = pods(host);
+  if (way === "down") set(onShelf(Math.min(dim.count - 1, ring.i + 1)));
+  else if (way === "up") { if (ring.i > 0) set(onShelf(ring.i - 1)); else set({ z: "caps", i: ui.lastCap ?? 0 }); }
+  else if (rows.length > 1 && ring.i < rows.length) changeOrder(host, way);
+}
+// The pad changes the order: newest first, by parents.
+function changeOrder(host, way) {
+  const ui = pods(host), orders = ordersOf(host.st), k = Math.max(0, orders.indexOf(ui.order ?? "newest"));
+  if (way !== "left" && way !== "right") return;
+  ui.order = orders[(k + (way === "right" ? 1 : orders.length - 1)) % orders.length];
+  host.st.face.shelfOrder = ui.order;
+  host.save();
+  ui.first = 0;
+  ui.ring = onShelf(0);
+}
 export function nurseryIntent(h, target, verb) {
   if (verb?.startsWith("scroll:")) return pods(h).arrival ? undefined : dragShelf(h, verb);
   if (pods(h).arrival && verb !== "back") return arrivalPress(h, verb, target);
   if (verb === "confirm" && target === "order") return nurseryIntent(h, "", "step:right");
   if (verb === "confirm") { if (target === "shelf") return; touchRing(h, target); }
-  const p = pods(h),
-    rows = rowsOf(h),
-    caps = N.capsulesOf(h.st, h.settings, h.now()),
-    dim = dimsOf(h, rows),
-    ring = ringOf(h.st, p, dim.count),
-    set = (r) => { p.ring = r; p.first = firstFor(dim, r, p.first); };
+  const p = pods(h), rows = rowsOf(h), caps = N.capsulesOf(h.st, h.settings, h.now()), dim = dimsOf(h, rows);
+  const ring = ringOf(h.st, p, dim.count), set = (r) => { p.ring = r; p.first = firstFor(dim, r, p.first); };
   const hand = p.hand ? cassOf(h).find((c) => c.id === p.hand) : null;
   if (p.hand && !hand) p.hand = null;   // it left the shelf
   if (hand && verb === "back") return putDown(h, hand);
   if (hand && verb === "confirm" && ring.z === "shelf") return putInPod(h, hand, rows[ring.i]);
   if (verb === "back" && p.only) return backToHolds(h);   // "Show the pods": ← returns to the board, on the same row
   if (verb === "back") { p.arrival = null; const to = p.from && p.from !== "pods" ? p.from : "home"; p.view = "nursery"; h.goto(to === "habitat" || to === "incubator" || to === "store" ? "home" : to); return; }   // ← the way the player came
-  if (verb && verb.startsWith("step:")) {
-    const d = verb.slice(5);
-    if (ring.z === "caps") {
-      if (d === "left") set({ z: "caps", i: Math.max(0, ring.i - 1) }); else if (d === "right") set({ z: "caps", i: Math.min(S.CAPSULES - 1, ring.i + 1) });
-      else if (d === "down" && dim.count) {
-        p.lastCap = ring.i;
-        set(onShelf(Math.max(0, Math.min(dim.count - 1, p.firstShown ?? p.first ?? 0))));
-      }
-    } else {
-      if (d === "down") set(onShelf(Math.min(dim.count - 1, ring.i + 1)));
-      else if (d === "up") { if (ring.i > 0) set(onShelf(ring.i - 1)); else set({ z: "caps", i: p.lastCap ?? 0 }); }
-      else if ((d === "left" || d === "right") && rows.length > 1 && ring.i < rows.length) {
-        const o = ordersOf(h.st), k = Math.max(0, o.indexOf(p.order ?? "newest"));
-        p.order = o[(k + (d === "right" ? 1 : o.length - 1)) % o.length];
-        h.st.face.shelfOrder = p.order;
-        h.save();
-        p.first = 0;
-        p.ring = onShelf(0);
-      }   // the pad changes the order: newest first, by parents
-    }
-    return;
-  }
+  if (verb && verb.startsWith("step:")) return (ring.z === "caps" ? stepFromCaps : stepOnShelf)(h, verb.slice(5), { ring, dim, set, rows });
   if (verb !== "confirm") return;
   const Sg = strings(h).nursery;
   if (ring.z === "shelf") {
@@ -193,10 +195,7 @@ function stepAct(act, verb, held) {
 export function podIntent(h, target, verb) {
   // the ask before growing with a cassette lasts one press: any other key, Back or a tap elsewhere disarms it
   const armed = !!pods(h).armGrow; pods(h).armGrow = false;
-  // a finger on a button of the page: lit, then ✓ on it
-  if (verb === "confirm" && (target === "grow" || target === "letgo" || target === "slot")) {
-    pods(h).act = target; if (target === "grow") pods(h).askGo = false;
-  }
+  lightButton(h, target, verb);
   const p = pods(h), st = h.st, rows = rowsOf(h), row = rows.find((r) => r.key === p.podKey);
   const back = () => { const k = rows.findIndex((r) => r.key === p.podKey); p.view = "nursery"; p.askGo = false; p.ring = k >= 0 ? onShelf(k) : undefined; };
   if (!row) { back(); return; }
@@ -204,9 +203,22 @@ export function podIntent(h, target, verb) {
   const pod = podOfRow(st, row); if (!pod && verb === "confirm") return back();
   const next = stepAct(p.act, verb, !!pod?.cassette);
   if (next) { p.act = next; p.askGo = p.askGo && p.act === "letgo"; return; }
-  if (verb !== "confirm") return;
-  if (p.act === "slot" && pod.cassette) { takeOut(st, pod); h.save(); p.act = "grow"; h.say(strings(h).cassette.with.tookOut); return; }
-  return (p.act ?? "grow") === "letgo" ? letGoAct(h, pod) : growAct(h, pod, armed);
+  if (verb === "confirm") return pressAct(h, pod, armed);
+}
+// A finger on a button of the page: lit, then ✓ on it.
+function lightButton(host, target, verb) {
+  if (verb !== "confirm" || !["grow", "letgo", "slot"].includes(target)) return;
+  pods(host).act = target;
+  if (target === "grow") pods(host).askGo = false;
+}
+// ✓ on the lit button: the cassette comes out of the slot, the pod is let go, or it is grown.
+function pressAct(host, pod, armed) {
+  const ui = pods(host);
+  if (ui.act === "slot" && pod.cassette) {
+    takeOut(host.st, pod); host.save(); ui.act = "grow"; host.say(strings(host).cassette.with.tookOut);
+    return;
+  }
+  return (ui.act ?? "grow") === "letgo" ? letGoAct(host, pod) : growAct(host, pod, armed);
 }
 // ✓ on Grow it: the pod goes into a free capsule and the nursery shows that capsule.
 // With a cassette in the slot growing spends Essence, so the first ✓ asks ("Again: grow
