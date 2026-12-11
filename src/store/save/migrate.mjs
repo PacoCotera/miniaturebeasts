@@ -8,8 +8,7 @@
 // (`b<n>`), counted from next_id;
 //  - a crate's world turn was not kept: it is the record's turn;
 //  - a pod's genome seed and a sample's id are left unset: the game fills them when it takes the record up (rules/pods.mjs pods_settle),
-// which is where the hash lives, as the reference does for a crate sealed without one.
-// Pure: it changes the record it is given and reads no clock.
+// which is where the hash lives, as the reference does for a crate sealed without one. Pure: it reads no clock.
 import { POD_MAX, WORLD_POD_MAX, IDK_NIGHT, IDK_LAID, IDK_RETURNED } from '../../data/hold.mjs';
 import { NO_LOIKA, ID_MAX } from '../../data/night.mjs';
 import { HAB_N, HAB_SLEEP, GOT_COAT, GOT_FACE, GOT_PLACE } from '../../data/habit.mjs';
