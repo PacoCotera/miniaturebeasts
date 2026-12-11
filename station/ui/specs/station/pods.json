@@ -122,6 +122,17 @@
     "legend": {"ys": [524, 546], "x": 22, "gap": 16, "perChar": 8.3, "role": "glass.quiet", "glyph": {"others": 7, "green": 24, "seen": 24, "gold": 12}, "glyphGap": 6},
     "line": {"x": 22, "baseline": 583, "role": "glass.caption", "right": 464, "okRole": "glass.name", "key": [474, 560, 34, 34]}
    },
+   "herBoard": {
+    "note": "Her board, the wide form, the only one (the owner's wide Station pages, step 2; walk.md 2 'All of her'): the screen above the foot line, 1024 x 552, laid out like the Library's board for a kind. The board stands on the left, about a fifth bigger than the old 530 form, its key under it; her picture, her name and kind and what is hers alone stand on the right. The rows' own numbers (head, label, bar gap, step) are `board`'s, shared with the Library. The chapter names are the touch areas (`touch`: at least 48 tall, a finger on one opens its chapter); the rows and bars are readings.",
+    "rect": [0, 0, 1024, 552],
+    "body": {"left": 636, "top": 22, "w": 196},
+    "who": {"x": 846, "nameBase": 80, "nameRole": "glass.chapter", "kindBase": 112, "kindRole": "glass.caption"},
+    "cols": [{"x": 36, "w": 270}, {"x": 346, "w": 270}], "top": 26, "gap": 12, "row": 31, "foot": 496, "head": 28, "headBase": 20,
+    "touch": {"h": 48, "dy": -8, "pad": 6},
+    "alone": {"x": 650, "headBase": 252, "top": 268, "pitch": 58, "d": 46, "gap": 16, "base": 29, "role": "glass.name", "headRole": "glass.quiet", "max": 2},
+    "step": 25,
+    "legend": {"y": 506, "x": 22, "gap": 10, "perChar": 8.3, "role": "glass.quiet", "glyph": {"scale": 22, "set": 22, "shows": 12, "carries": 5, "others": 7}, "glyphGap": 3}
+   },
    "board": {
     "note": "Her board (station-match-7; the accepted walk-5-glance, in lp of the 530 x 600 window): the `pageboard` picture is the stage; every chapter is a head (emblem, name, a note on the right) and a row a trait, chapters dealt to two columns (the first half of those about her body left, the rest right; those about what she does alternate, left first), each column stacked from `top` with `gap` between groups. A row is `row` tall: the trait's name at `label` wide from the column, then its shape (a 124 lp bar, or squares `step` apart). The picture is one opaque image; the words are the face's, in the `page.scale.texts` list.",
     "body": {"left": 14, "top": 6, "w": 188},
