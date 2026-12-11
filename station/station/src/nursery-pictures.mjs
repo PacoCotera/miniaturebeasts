@@ -63,6 +63,11 @@ function orderChip(out, [x, y, w, h]) {
   };
   paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, cover);
 }
+// a shelf row's frame: the ring on the one the ring stands on, else a faint plate
+function rowFrame(out, w) {
+  if (w.ring) ring(out, [w.x, w.y, w.w, w.h, w.radius], w.ringBorder ?? 2.5);
+  else paintPage(out, w.x, w.y, w.x + w.w, w.y + w.h, (px, py) => [[1, 1, 1], 0.04 * clamp01(0.5 - rrectSd(px, py, w.x, w.y, w.w, w.h, w.radius))]);
+}
 export function nurseryPicture(r) {
   const [W, H] = r.size, [, , LW, LH] = r.left, out = new Pane(W, H);
   backdrop(out, LH, LW, r.panel.ground.map((v) => v / 255));
@@ -81,12 +86,16 @@ export function nurseryPicture(r) {
     if (c.badge) { const [x, y, w, h, tone] = c.badge; pill(out, [x, y, w, h, h / 2], PAGE_INK, tone === "ready" ? 0.92 : 0.8); if (tone === "ready") paintPage(out, x, y, x + w, y + h, (px, py) => { const sd = rrectSd(px, py, x, y, w, h, h / 2); return sd > -1.5 ? [PAGE_GOLD, clamp01(0.5 - sd)] : null; }); }
   }
   for (const w of r.rows) {
-    const rc = [w.x, w.y, w.w, w.h, w.radius]; if (w.ring) ring(out, rc, w.ringBorder ?? 2.5); else paintPage(out, w.x, w.y, w.x + w.w, w.y + w.h, (px, py) => [[1, 1, 1], 0.04 * clamp01(0.5 - rrectSd(px, py, w.x, w.y, w.w, w.h, w.radius))]);
+    rowFrame(out, w);
     if (w.wood) plank(out, w.wood[0], w.wood[1], w.wood[2]);
     for (const p of w.pods) { const px = pixels(p.id); if (px) sprite(out, px, 144, 176, p.x, Math.round(p.foot - (p.w * 176) / 144), p.w); }
     for (const f of w.faces ?? []) face(out, f);
     if (w.goal) signedMark(out, w.goal);
     if (w.tag) { const [x, y, tw, th] = w.tag; paintPage(out, x - 1, y - 1, x + tw + 1, y + th + 1, (px, py) => [PAGE_GOLD, clamp01(0.5 - rrectSd(px, py, x, y, tw, th, th / 2))]); }
+  }
+  for (const w of r.cassettes ?? []) {   // the Cassettes block's rows (cassettes-shelf-1): the row's frame and the signed small cassette
+    rowFrame(out, w);
+    pixelIcon(out, w.icon.id, [w.icon.x, w.icon.y, w.icon.scale]);
   }
   if (r.chip) orderChip(out, r.chip);
   if (r.arrival) arrivalPicture(out, r.arrival);
@@ -213,5 +222,34 @@ export function podPagePicture(r) {
   if (r.ring) ring(out, r.ring, 2.5);
   landPictures(out, r);
   if (r.letgo) { const [x, y, w, h, rad] = r.letgo; paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => [[1, 1, 1], 0.07 * clamp01(0.5 - rrectSd(px, py, x, y, w, h, rad))]); if (r.letgoRing) ring(out, r.letgo, 2); }
+  return out.rgba();
+}
+
+// A cassette's page (cassettes-shelf-1; the accepted cassettes picture 4): the signed painting of the case on its shelf, used whole and cropped to the wall (r.art: the master, its size,
+// the width it is drawn at and how much of its left edge is dropped), and on the panel what it carries: a scale a bar with the cassette's blue mark and a small cassette above it, a set the
+// kind's cards with a blue rim and the small cassette on the one it carries. The bars and cards are readings. The words come over it from the props.
+//   cassettepage: { size, left, panel: { ground }, art: { id, w, scaled, crop }, icon: { id, size }, bars: [{ x, y, w, h, mark: { cx, w, h, y, icon: [x, y, size] } }], cards: [{ id, crop, x, y, d, carried, icon: [x, y, size] }] }
+const CASSETTE_BLUE = [0.55, 0.8, 0.95];
+// the signed 9 x 12 cassette, drawn whole at a whole multiple (pixel art is never blurred)
+function pixelIcon(out, id, [x, y, k]) {
+  const px = pixels(id); if (!px) return;
+  for (let j = 0; j < 12 * k; j++) for (let i = 0; i < 9 * k; i++) { const s = ((Math.floor(j / k)) * 9 + Math.floor(i / k)) * 4, a = px[s + 3] / 255, X = x + i, Y = y + j; if (a && X >= 0 && Y >= 0 && X < out.w && Y < out.h) out.put(Y * out.w + X, [px[s] / 255, px[s + 1] / 255, px[s + 2] / 255], a); }
+}
+export function cassettePagePicture(r) {
+  const [W, H] = r.size, [, , LW] = r.left, out = new Pane(W, H), ground = r.panel.ground.map((v) => v / 255);
+  for (let i = 0; i < W * H; i++) { out.c.set(ground, i * 3); out.a[i] = 1; }
+  const art = pixels(r.art.id); if (art) sprite(out, art, r.art.w, r.art.w, -r.art.crop, 0, r.art.scaled, { clip: (x) => (x < LW ? 1 : 0) });
+  for (const bar of r.bars) {
+    track(out, bar.x, bar.y, bar.w, bar.h);
+    const m = bar.mark; paintPage(out, m.cx - m.w, m.y - 1, m.cx + m.w, m.y + m.h + 1, (px, py) => [CASSETTE_BLUE, clamp01(0.5 - rrectSd(px, py, m.cx - m.w / 2, m.y, m.w, m.h, m.w / 2))]);
+    pixelIcon(out, r.icon.id, m.icon);
+  }
+  for (const c of r.cards) {
+    const { x, y, d } = c, i = d - 4;
+    paintPage(out, x - 1, y - 1, x + d + 1, y + d + 1, (px, py) => [[1, 1, 1], 0.12 * clamp01(0.5 - rrectSd(px, py, x, y, d, d, 8))]);
+    const cr = c.id ? cropOf(c.id, c.crop, i, i) : null;
+    if (cr) sprite(out, cr.rgba, i, i, x + 2, y + 2, i, { clip: (px, py) => clamp01(0.5 - rrectSd(px, py, x + 2, y + 2, i, i, 6)) });
+    if (c.carried) { ring(out, [x, y, d, d, 8], 2, CASSETTE_BLUE); pixelIcon(out, r.icon.id, c.icon); }
+  }
   return out.rgba();
 }

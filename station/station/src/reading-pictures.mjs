@@ -10,7 +10,7 @@ import { coatMaster } from "./stands.mjs";
 import { lookColours } from "./specimen.mjs";
 import { SIZES, shapePicture, picSizeOf } from "./trait-shape-pictures.mjs";
 import { cropSpecOf, cropPixels, coverWindow, ART, CHIP_WINDOW } from "./trait-crops.mjs";
-import { nurseryPicture, podPagePicture, pairingPicture, keys as paintKeys } from "./nursery-pictures.mjs";
+import { nurseryPicture, podPagePicture, cassettePagePicture, pairingPicture, keys as paintKeys } from "./nursery-pictures.mjs";
 
 // The colour of each chapter, as the discs and her page draw it.
 export const CH = { coat: "#f08a6a", face: "#7ec8f0", movement: "#9ad27a", stamina: "#c9a4f2", shape: "#f2a0c0", "legs-tail": "#6fe0d0", legs: "#6fe0d0", character: "#b8a0b0", glow: "#f2e68a", charge: "#f2e68a" };
@@ -376,6 +376,7 @@ export function registerReading(r, env) {
     case "pageboard": return made(r.size[0], r.size[1], () => pageBoardPicture(r));
     case "nursery": return made(r.size[0], r.size[1], () => nurseryPicture(r));   // the nursery and a pod's page (nursery-pictures.mjs)
     case "podpage": return made(r.size[0], r.size[1], () => podPagePicture(r));
+    case "cassettepage": return made(r.size[0], r.size[1], () => cassettePagePicture(r));   // a cassette's page (cassettes-shelf-1)
     case "pairing": return made(r.size[0], r.size[1], () => pairingPicture(r));   // the pairing screen (station step 8-3)
     case "readdisc": return made(r.d + 8, r.d + 8, () => discPicture(r, env));
     default: return registerSlot({ id: r.id, w: r.size?.[0] ?? 1, h: r.size?.[1] ?? 1, until: "the reading screen" });

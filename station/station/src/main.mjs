@@ -55,7 +55,7 @@ function placeWindow(top = false) {
   win.pan = panFor(win.view, f.box, top ? { x: 0, y: 0 } : win.pan);   // a new screen with no ring on it: its top left (as the play page's window; a new screen's first two messages count, focusStep)
   vis.style.marginLeft = -win.pan.x * ZOOM + "px"; vis.style.marginTop = -win.pan.y * ZOOM + "px";
 }
-const PAGE_VIEWS = ["nursery", "pod", "holds", "pair", "land"];   // the Pods views drawn in the page window
+const PAGE_VIEWS = ["nursery", "pod", "cassette", "holds", "pair", "land"];   // the Pods views drawn in the page window
 function postFocus() {
   // the face still shows the last screen while the new one's pictures come: the page must not slide or pan for a screen not drawn yet
   if (CORE.held) return;

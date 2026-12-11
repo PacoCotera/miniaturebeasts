@@ -6,7 +6,7 @@ import { frameOf } from "../genome.mjs";
 import { pagePod, sealedShut } from "../page.mjs";
 import * as N from "../nursery.mjs";
 import { shelfRowsBy } from "../goal-rows.mjs";
-import { openNursery, nurseryIntent, podIntent } from "./nursery.mjs";
+import { openNursery, nurseryIntent, podIntent, cassetteIntent } from "./nursery.mjs";
 import { pairIntent, pairVerb } from "./pairing.mjs";
 import { landIntent } from "./land.mjs";
 import { openHolds, closeHolds, backToHolds, holdsIntent } from "./holds.mjs";
@@ -20,6 +20,7 @@ export function researchKey(h) {
   const p = pods(h), here = h.ui.screen === "pods";
   if (here && p.page != null && p.view === "room") return p.at === "board" ? closeBoard(h) : openBoard(h);
   if (here && p.view === "pod") { const k = shelfRowsBy(h.st, p.order ?? "newest", N.shownKeys(p)).findIndex((r) => r.key === p.podKey); p.view = "nursery"; p.ring = k >= 0 ? { z: "shelf", i: k } : undefined; return; }   // back to the shelf, the ring on its row
+  if (here && p.view === "cassette") return cassetteIntent(h, "", "back");   // back to the shelf, the ring on its row
   if (here && p.view === "holds") return closeHolds(h);   // what the pods hold: the blue key returns to the shelf, the ring where it was
   if (here && p.view === "nursery") return p.only ? backToHolds(h) : openHolds(h);   // on the shelf "Show the pods" left, the key returns to the board
   return openNursery(h, {});
@@ -27,7 +28,7 @@ export function researchKey(h) {
 
 // ---- ✓ and ← ----
 // each view of the Pods screen that has its own keys (a page of a mibi, p.page, is read below)
-const OWN = { pair: (h, target, verb) => pairIntent(h, target, pairVerb(target, verb)), holds: holdsIntent, land: landIntent, nursery: nurseryIntent, pod: podIntent };
+const OWN = { pair: (h, target, verb) => pairIntent(h, target, pairVerb(target, verb)), holds: holdsIntent, land: landIntent, nursery: nurseryIntent, pod: podIntent, cassette: cassetteIntent };
 export function intent(h, target, verb) {
   const own = pods(h).page == null ? OWN[pods(h).view] : null;
   return (own ?? readIntent)(h, target, verb);

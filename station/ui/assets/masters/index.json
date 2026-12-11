@@ -1,7 +1,4 @@
 {
-  "goal-mark-20": {"group":"pods","w":20,"h":26,"bytes":170,"sha":"32b59331b14d"},
-  "goal-mark-30": {"group":"pods","w":30,"h":39,"bytes":196,"sha":"726ac8094f8b"},
-  "goal-mark-60": {"group":"pods","w":60,"h":78,"bytes":270,"sha":"ed8f131cfa6a"},
  "schema": "mb-masters/1",
  "juvenileFacing": {
   "species": {
@@ -4945,6 +4942,8 @@
   "trait-S02-signature-count-7-104x64": {"group":"pods","w":104,"h":64,"bytes":5036,"sha":"d90de9090a89"},
   "trait-S02-signature-count-7-104x96": {"group":"pods","w":104,"h":96,"bytes":7585,"sha":"8449c4531dad"},
   "trait-S02-signature-count-7-128x160": {"group":"pods","w":128,"h":160,"bytes":13613,"sha":"3f77ac31c9b2"},
-  "trait-S02-signature-count-7-144x176": {"group":"pods","w":144,"h":176,"bytes":16545,"sha":"075b0271e7f2"}
+  "trait-S02-signature-count-7-144x176": {"group":"pods","w":144,"h":176,"bytes":16545,"sha":"075b0271e7f2"},
+  "cassette-case-on-shelf-2048": {"group":"cassette","w":2048,"h":2048,"bytes":4651133,"sha":"9e2ef4c3edf0"},
+  "cassette-icon-9x12": {"group":"cassette","w":9,"h":12,"bytes":250,"sha":"81b076dfaec0"}
  }
 }

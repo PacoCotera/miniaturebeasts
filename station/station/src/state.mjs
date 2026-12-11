@@ -323,7 +323,7 @@ export const bayCrates = (st) => (Array.isArray(st.bayHeld) ? st.bayHeld : []).f
 // The cassettes the Companion brought home (cassettes-build-1a3, owner 12-11 "yes, as drawn"). At each dock the Companion lists every
 // one it carried or has brought, in its save's `cassettes`; the dock keeps each once, by its realm and number, in `st.cassettes`. A kept
 // cassette waits: whose bed (the owner's id and name), the looks' words, the genes and the realm's seed. A row that is not whole is
-// skipped, never an error. The Station shows none yet.
+// skipped, never an error. The nursery's shelf lists the waiting ones (cassette-shelf.mjs).
 const cassetteRowOk = (row) => !!row && Number.isInteger(row.no) && Number.isInteger(row.seed) && Number.isInteger(row.owner)
   && typeof row.name === "string" && Array.isArray(row.words) && !!row.cassette && typeof row.cassette === "object";
 const cassetteKey = (row) => row.seed + ":" + row.no;
@@ -335,7 +335,7 @@ export function keepCassettes(st, sv) {
   for (const row of fresh) {
     const { seed, no, owner, name } = row;
     const words = row.words.map(String);
-    st.cassettes.push({ key: cassetteKey(row), seed, no, owner, name, words, cassette: structuredClone(row.cassette) });
+    st.cassettes.push({ key: cassetteKey(row), seed, no, owner, name, words, ...(typeof row.place === "string" ? { place: row.place } : {}), cassette: structuredClone(row.cassette) });   // place: where it lay, when the Companion lists it (a place key, PLACE_WORD)
   }
   return fresh.length;
 }

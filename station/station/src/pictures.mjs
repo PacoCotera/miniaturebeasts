@@ -271,7 +271,7 @@ export function registerPictures(reqs, env) {
         put(r.id, width, height, null, () => map_pane_markrow_picture(r.input.files), { status: "derived" });
         break;
       }
-      case "pagestage": case "pagescale": case "pageboard": case "nursery": case "podpage": case "pairing": case "traitshape": case "readdisc": { supersedePage(r); registerReading(r, env); } break;   // the composed pictures of reading-pictures.mjs
+      case "pagestage": case "pagescale": case "pageboard": case "nursery": case "podpage": case "cassettepage": case "pairing": case "traitshape": case "readdisc": { supersedePage(r); registerReading(r, env); } break;   // the composed pictures of reading-pictures.mjs
       default: throw new Error("unknown picture kind " + r.kind);
     }
   }
