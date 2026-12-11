@@ -8,12 +8,16 @@ export const ART = [304, 312];
 export const CHIP_WINDOW = [20, 36, 88];   // x, y, side of the square window of a 128 x 160 trait chip (the same as layered-stand CHIP_TILE)
 const COAT = (t, s) => `mibi-adult-S01-${t}-${s}-304x312`;
 const LAY = (l) => `mibi-adult-S01-between-between-lay-${l}-304x312`;
-const EYE = (n) => `roll-S01-eyes-${n}-128x72`;
+const EYE = (look) => `roll-S01-eyes-${look}-128x72`;
 // A scale whose round portraits are a window of the master, not the whole master: the trait's square window (x, y, side),
 // and the ends whose master is mirrored (flip: low, middle, high) so the heads face one way.
 // Ears: the upper right of the head (the right-hand ear whole, the near eye, the crown's base); the master without ears faces the other way, so it is mirrored
-// Eyes: the whole eye and its whole felt ring (x 26 to 110, the ring is what the three differ by) are inside the window; it reaches 6 px above and below the 128 x 72 picture, which the dark disc behind fills
-export const ROUND_WINDOW = { ears: { window: [128, 44, 112], flip: [true, false, false] }, "eye-rings": { window: [26, -6, 84], flip: [false, false, false] } };
+// Eyes: the whole eye and its whole felt ring (x 26 to 110; the ring is what the three differ by) are inside the window.
+// It reaches 6 px above and below the 128 x 72 picture, which the dark disc behind fills.
+export const ROUND_WINDOW = {
+  ears: { window: [128, 44, 112], flip: [true, false, false] },
+  "eye-rings": { window: [26, -6, 84], flip: [false, false, false] },
+};
 export const CROPS = {
   S01: {
     ends: {
@@ -28,7 +32,7 @@ export const CROPS = {
       "signature-size": ["trait-S01-signature-size-small-128x160", "trait-S01-signature-size-stand-128x160", "trait-S01-signature-size-large-128x160"],
       // Leg length: the signed stand and long chips; the short end has no picture (null), so it shows its word alone
       "leg-length": [null, "trait-S01-leg-length-stand-128x160", "trait-S01-leg-length-long-128x160"],
-      // Eyes: the art lead's three signed Face-tab eye pictures (128 x 72), thin rings, between, wide pale rings; each is shown in ROUND_WINDOW
+      // Eyes: the art lead's three signed Face-tab eye pictures (128 x 72): thin rings, between, wide pale rings (see ROUND_WINDOW)
       "eye-rings": [EYE("thin-rings"), EYE("between"), EYE("wide-pale-rings")],
       // Ears (art director signed 12-11): the master without ears is the low end, then the signed middle and larger-ears pictures
       ears: ["mibi-adult-S01-304x312", "mibi-adult-S01-ears-mid-304x312", "mibi-adult-S01-ears-large-304x312"],
