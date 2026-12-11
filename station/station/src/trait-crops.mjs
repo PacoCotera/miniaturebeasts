@@ -9,8 +9,10 @@ export const CHIP_WINDOW = [20, 36, 88];   // x, y, side of the square window of
 const COAT = (t, s) => `mibi-adult-S01-${t}-${s}-304x312`;
 const LAY = (l) => `mibi-adult-S01-between-between-lay-${l}-304x312`;
 const EYE = (n) => `roll-S01-eyes-${n}-128x72`;
-// A round master that is not a whole coat or a 128 x 160 chip: its own square window (x, y, side), centred on the eye of the 128 x 72 picture
-export const ROUND_WINDOW = { [EYE("thin-rings")]: [28, 0, 72, 72], [EYE("between")]: [28, 0, 72, 72], [EYE("wide-pale-rings")]: [28, 0, 72, 72] };
+// A round master that is not a whole coat or a 128 x 160 chip: its own square window (x, y, side) of the 128 x 72 picture. The whole eye and its whole felt ring (x 26 to 110, the ring is what the three differ by)
+// are inside it; it reaches 6 px above and below the picture, which the dark disc behind fills
+const EYE_WINDOW = [26, -6, 84];
+export const ROUND_WINDOW = { [EYE("thin-rings")]: EYE_WINDOW, [EYE("between")]: EYE_WINDOW, [EYE("wide-pale-rings")]: EYE_WINDOW };
 export const CROPS = {
   S01: {
     ends: {
