@@ -4,7 +4,7 @@
 import * as S from "../state.mjs";
 import * as N from "../nursery.mjs";
 import { shapeOf, scalePlace, scaleEnds, shapeModel } from "../trait-shapes.mjs";
-import { roundOf, kindCardOf } from "../trait-crops.mjs";
+import { roundOf, roundWindowOf, kindCardOf } from "../trait-crops.mjs";
 import { closeOf } from "../page.mjs";
 import { keyToken } from "../looks.mjs";
 import { faceOf, gapSay } from "./page-props.mjs";
@@ -92,7 +92,7 @@ function pinsOf(kind, trait, geometry, writer) {
 // An end with no picture draws no disc.
 function barOf(kind, trait, geometry, writer) {
   const { sid, spec, pods } = kind, { at, top } = geometry, Z = pods.regions.page.scale, O = spec.l2.open.scale, ends = scaleEnds(trait).ends, round = roundOf(sid, trait.id) ?? [null, null, null];
-  const ends3 = [0, 0.5, 1].map((place, i) => ({ cx: at(place), cy: top + Z.sc.anchor.d / 2, d: Z.sc.anchor.d, master: round[i] }));
+  const ends3 = [0, 0.5, 1].map((place, i) => ({ cx: at(place), cy: top + Z.sc.anchor.d / 2, d: Z.sc.anchor.d, master: round[i], ...roundWindowOf(sid, trait.id, i) }));
   const picked = ends3.filter((end) => end.master);
   [0, 1].forEach((side) => writer.centred(ends[side], at(side), top + Z.sc.anchor.wordBase, Z.sc.anchor.role, 90));
   const B = Z.sc.bar, bar = { x0: O.x0, x1: O.x1, y: top + B.y, h: B.h, over: B.over, grad: (Z.grads[trait.id] ?? Z.grads.default).map(hexRGB), ticks: [0, 0.5, 1].map(at), tick: [top + B.tick[0], top + B.tick[1]] };

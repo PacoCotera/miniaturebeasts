@@ -8,6 +8,10 @@ export const ART = [304, 312];
 export const CHIP_WINDOW = [20, 36, 88];   // x, y, side of the square window of a 128 x 160 trait chip (the same as layered-stand CHIP_TILE)
 const COAT = (t, s) => `mibi-adult-S01-${t}-${s}-304x312`;
 const LAY = (l) => `mibi-adult-S01-between-between-lay-${l}-304x312`;
+// A scale whose round portraits are a window of the master, not the whole master: the trait's square window (x, y, side),
+// and the ends whose master is mirrored (flip: low, middle, high) so the heads face one way.
+// Ears: the head with both ears and the crown's base; the master without ears faces the other way, so it is mirrored
+export const ROUND_WINDOW = { ears: { window: [16, 8, 204], flip: [true, false, false] } };
 export const CROPS = {
   S01: {
     ends: {
@@ -22,6 +26,8 @@ export const CROPS = {
       "signature-size": ["trait-S01-signature-size-small-128x160", "trait-S01-signature-size-stand-128x160", "trait-S01-signature-size-large-128x160"],
       // Leg length: the signed stand and long chips; the short end has no picture (null), so it shows its word alone
       "leg-length": [null, "trait-S01-leg-length-stand-128x160", "trait-S01-leg-length-long-128x160"],
+      // Ears (art director signed 12-11): the master without ears is the low end, then the signed middle and larger-ears pictures
+      ears: ["mibi-adult-S01-304x312", "mibi-adult-S01-ears-mid-304x312", "mibi-adult-S01-ears-large-304x312"],
     },
     cards: {
       // station-build-3 (AD bus 233353): each look is windowed on its marking, on the back (x 20-190, y 100-215); spotted's master faces the other way, so its window is the right flank (x 150-300, y 150-265)
@@ -54,6 +60,13 @@ export function cropSpecOf(species, model) {
 }
 // The masters of a scale's round portraits on her chapter: [low, middle, high], or null for a kind or trait with none (a plain disc stands in)
 export const roundOf = (species, traitId) => CROPS[species]?.round?.[traitId] ?? null;
+// The window of the end's round portrait ({ window, flip }), or null for the whole master
+export const roundWindowOf = (species, traitId, end) => {
+  const win = CROPS[species]?.round?.[traitId] ? ROUND_WINDOW[traitId] : null;
+  return win ? { window: win.window, flip: win.flip[end] } : null;
+};
+// The same masters only where the trait shows whole coats (the lens halves, "hers alone", the pods strip); null for Ears
+export const roundOfCoat = (species, traitId) => (ROUND_WINDOW[traitId] ? null : roundOf(species, traitId));
 // A set card's master and square window on her chapter: { master, window }, or null for a kind, trait or look with none
 export function squareOf(species, traitId, look) {
   const c = CROPS[species]?.cards?.[traitId], master = c?.masters?.[look]; return c?.square && master ? { master, window: c.squares?.[look] ?? c.square } : null;

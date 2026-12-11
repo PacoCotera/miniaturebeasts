@@ -8,7 +8,7 @@ import { pageSpotsOf, PAGE_BODY_BOX, closeOf, pagePod } from "../page.mjs";
 import { coatOf, PAINTED_COAT } from "../stands.mjs";
 import { ownLooks } from "../looks.mjs";
 import { shapeOf, scalePlace, shapeModel } from "../trait-shapes.mjs";
-import { roundOf, squareOf, kindCardOf } from "../trait-crops.mjs";
+import { roundOf, roundOfCoat, roundWindowOf, squareOf, kindCardOf } from "../trait-crops.mjs";
 import { lookName } from "../nursery.mjs";
 import { fill } from "./words.mjs";
 import { boardColumns } from "../nursery-board.mjs";
@@ -89,7 +89,7 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
   const sc = { ends: [], bar: null, rough: null, she: null, cop: null, link: null, pins: [], legend: { dot: null, bar: null } };
   if (isScale) {
     const mast = roundOf(sid, t.id) ?? [null, null, null], A = Z.sc.anchor, B = Z.sc.bar;
-    [0, 0.5, 1].forEach((s, i) => { sc.ends.push({ cx: X(s), cy: top + A.d / 2, d: A.d, master: mast[i] }); if (i !== 1) text(model.ends[i / 2], clamp(X(s) - Z.end.w / 2, Bt.x, Bt.right - Z.end.w), top + A.wordBase, A.role, "c", Z.end.w); });
+    [0, 0.5, 1].forEach((s, i) => { sc.ends.push({ cx: X(s), cy: top + A.d / 2, d: A.d, master: mast[i], ...roundWindowOf(sid, t.id, i) }); if (i !== 1) text(model.ends[i / 2], clamp(X(s) - Z.end.w / 2, Bt.x, Bt.right - Z.end.w), top + A.wordBase, A.role, "c", Z.end.w); });
     sc.bar = { x0: Z.x0, x1: Z.x1, y: top + B.y, h: B.h, over: B.over, grad: (Z.grads[t.id] ?? Z.grads.default).map(hexRGB), ticks: [0, 0.5, 1].map(X), tick: [top + B.tick[0], top + B.tick[1]] };
     if (model.rough) sc.rough = [X(model.rough[0]), X(model.rough[1]), top + Z.sc.rough.y, Z.sc.rough.h];
     const P = Z.sc.pin, pinTop = top + (copies ? P.topCopies : P.top), pts = [];
@@ -122,7 +122,7 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
   }
   // the picture: her close up with the ring on the chapter's place; after the lens, dimmed, with the two copies (a set: the look she carries) in one blue lens
   let body, lens, halves = null;
-  if (dusk) { const C = Z.dusk, sq = hid ? squareOf(sid, t.id, hid.look) : null, mast = copies ? roundOf(sid, t.id) : null;
+  if (dusk) { const C = Z.dusk, sq = hid ? squareOf(sid, t.id, hid.look) : null, mast = copies ? roundOfCoat(sid, t.id) : null;
     body = Z.close.body; lens = { cx: C.cx, cy: C.cy, d: C.d, zoomW: C.zoomW, ...(hid ? { ox: Z.set.lens.ox, oy: Z.set.lens.oy } : {}) };
     halves = hid ? (sq ? [sq.master] : null) : mast ? model.copies.map((c) => mast[c < 0.5 ? 0 : 2]) : null; }
   else { const C = Z.close, bh = Math.round((C.body.w * 312) / 304), [fx, fy] = closeOf(sid, ch.id);
@@ -160,7 +160,7 @@ function boardScreen(view, m, spec, req, mibi, fr) {
       if (model.shape === "scale") { row.scale = { w: barW, at: model.shows, rough: model.rough, copies: model.copies, others: model.others }; row.shut = model.shows == null && !model.rough; }
       else { const ls = model.looks, sh = ls.findIndex((l) => l.shows), cr = ls.findIndex((l) => l.hidden); row.set = { n: ls.length, step: Bd.step, found: ls.flatMap((l, k) => (l.others > 0 && !l.shows ? [k] : [])), shows: sh >= 0 ? sh : null, carries: cr >= 0 ? cr : null }; row.shut = sh < 0 && !ls.some((l) => l.others > 0); }
       if (others.length && !shutChapter) {
-        if (model.shape === "scale" && model.shows != null && !model.rough) { const a = model.shows, end = a <= 0.25 ? model.ends[0] : a >= 0.75 ? model.ends[1] : ""; if (end && model.others.every((o) => Math.abs(o - a) > 0.2)) alone.push({ kind: "scale", text: S.cap(lookName(true, end, t.name)), master: roundOf(sid, t.id)?.[a <= 0.25 ? 0 : 2] ?? null }); }   // the signed round portrait of that coat end where one maps, else the code mark
+        if (model.shape === "scale" && model.shows != null && !model.rough) { const a = model.shows, end = a <= 0.25 ? model.ends[0] : a >= 0.75 ? model.ends[1] : ""; if (end && model.others.every((o) => Math.abs(o - a) > 0.2)) alone.push({ kind: "scale", text: S.cap(lookName(true, end, t.name)), master: roundOfCoat(sid, t.id)?.[a <= 0.25 ? 0 : 2] ?? null }); }   // the signed round portrait of that coat end where one maps, else the code mark
         else if (model.shape === "set") { const sh = model.looks.find((l) => l.shows && l.others === 0), cr = model.looks.find((l) => l.hidden && l.others === 0);
           if (sh) alone.push({ kind: "shows", text: S.cap(setLook(sh.look, t)), card: cardOfLook(sid, t.id, sh.look) }); if (cr) alone.push({ kind: "carries", text: fill(Sg.boardAloneCarries, { look: (/^\d+$|s$/.test(cr.look) ? "" : "a ") + setLook(cr.look, t) }), card: cardOfLook(sid, t.id, cr.look) }); } }
       text(t.name, C.x, cy + Bd.rowBase - 14, row.shut ? Bd.shutRole : Bd.nameRole, "l");

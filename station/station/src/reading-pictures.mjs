@@ -228,6 +228,12 @@ function kinDisc(out, k) {
 export function seenStretch(out, x0, x1, y, h) {
   paintPage(out, x0 - 2, y - 2, x1 + 2, y + h + 2, (px, py) => { const sd = rrectSd(px, py, x0, y, x1 - x0, h, h / 2), e = clamp01(0.5 - sd); return e > 0 && sd > -2 && Math.floor(px / 4) % 2 === 0 ? [PAGE_CREAM, 0.95 * e] : null; });
 }
+// A round portrait cut from a window of its master (the end's own, else the trait chip's), mirrored where the end says so
+function windowDisc(out, e, en, px) {
+  const [wx, wy, ww] = e.window ?? CHIP_WINDOW, at = [e.flip ? en.w - wx - ww : wx, wy, ww, ww];
+  const sq = cropPixels({ w: en.w, h: en.h, rgba: px }, at, ww, ww, (c) => c);
+  sprite(out, sq.rgba, ww, ww, e.cx - e.d / 2 - 1, e.cy - e.d / 2 - 1, 78, { flip: e.flip, clip: discClip(e.cx, e.cy, e.d / 2 - 2) });
+}
 export function pageScalePicture(r) {
   const [W, H] = r.size, out = new Pane(W, H), roomId = `vivarium-near-${r.dusk ? "dusk" : "day"}-544x408`, LW = r.panel ? r.panel.x : W, room = roomRGB(LW, H, roomId, r.dusk ? 1 : 1.5, r.dusk ? 0 : 5), hex6 = (h) => hex(h).map((v) => v / 255), L = r.lens, S = r.sc, lg = S.legend;
   for (let i = 0; i < W * H; i++) { const x = i % W, j = Math.floor(i / W) * LW + x; if (room && x < LW) out.c.set(room.subarray(j * 3, j * 3 + 3), i * 3); else out.c.set([27 / 255, 32 / 255, 42 / 255], i * 3); out.a[i] = 1; }
@@ -267,8 +273,8 @@ export function pageScalePicture(r) {
   for (const e of S.ends) {   // a round portrait: the kind's coat at that end in a 2 px cream ring on #141922; none placed, the plain disc
     paintPage(out, e.cx - e.d / 2 - 1, e.cy - e.d / 2 - 1, e.cx + e.d / 2 + 1, e.cy + e.d / 2 + 1, (x, y) => { const d = Math.hypot(x - e.cx, y - e.cy); return d <= e.d / 2 - 2 + 0.5 ? [hex6("#141922"), clamp01(e.d / 2 - 2 + 0.5 - d)] : d <= e.d / 2 + 0.5 ? [PAGE_CREAM, 0.7 * clamp01(e.d / 2 + 0.5 - d) * clamp01(d - (e.d / 2 - 2) + 0.5)] : null; });
     const px = e.master ? pixels(e.master) : null, en = e.master ? assetEntry(e.master) : null;
-    if (px && en.w === ART[0] && en.h === ART[1]) sprite(out, px, 304, 312, e.cx - e.d / 2 + 2 - 3, e.cy - e.d / 2 + 2 - 3, 78, { clip: discClip(e.cx, e.cy, e.d / 2 - 2) });
-    else if (px) { const [wx, wy, ww] = CHIP_WINDOW, sq = cropPixels({ w: en.w, h: en.h, rgba: px }, [wx, wy, ww, ww], ww, ww, (c) => c); sprite(out, sq.rgba, ww, ww, e.cx - e.d / 2 + 2 - 3, e.cy - e.d / 2 + 2 - 3, 78, { clip: discClip(e.cx, e.cy, e.d / 2 - 2) }); } }   // a signed 128 x 160 trait chip (Signature size): the square window of it, as the trait tiles take it
+    if (px && !e.window && en.w === ART[0] && en.h === ART[1]) sprite(out, px, 304, 312, e.cx - e.d / 2 + 2 - 3, e.cy - e.d / 2 + 2 - 3, 78, { clip: discClip(e.cx, e.cy, e.d / 2 - 2) });
+    else if (px) windowDisc(out, e, en, px); }   // a signed 128 x 160 trait chip (Signature size), an eye picture (Eyes) or a window of a coat (Ears)
   const B = S.bar ?? { x0: 0, x1: 1, over: 0, y: -9, h: 1, ticks: [], tick: [0, 0], grad: [[0, 0, 0], [0, 0, 0], [0, 0, 0]] }, bx0 = B.x0 - B.over, bx1 = B.x1 + B.over, gradAt = (t) => grad([[0, B.grad[0]], [0.5, B.grad[1]], [1, B.grad[2]]], t);
   for (const x of B.ticks) paintPage(out, x - 1, B.tick[0], x + 1, B.tick[1], () => [PAGE_CREAM, 0.55]);
   if (S.bar) paintPage(out, bx0 - 5, B.y - 5, bx1 + 5, B.y + B.h + 5, (x, y) => { const sd = rrectSd(x, y, bx0, B.y, bx1 - bx0, B.h, B.h / 2), outer = clamp01(0.5 - (sd - 3)), edge = clamp01(0.5 - sd), inner = clamp01(0.5 - (sd + 1.5)); if (outer <= 0) return null;

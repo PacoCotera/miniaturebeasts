@@ -630,6 +630,8 @@
   "mibi-adult-S01-calm-304x312": {"group":"pods","w":304,"h":312,"bytes":81110,"sha":"a9805a9fb452"},
   "mibi-adult-S01-curl-304x312": {"group":"pods","w":304,"h":312,"bytes":89666,"sha":"06d9df60f974"},
   "mibi-adult-S01-iris-copper-304x312": {"group":"pods","w":304,"h":312,"bytes":103344,"sha":"d52c176181a2"},
+  "mibi-adult-S01-ears-mid-304x312": {"group":"pods","w":304,"h":312,"bytes":105027,"sha":"02fc5dd8df78"},
+  "mibi-adult-S01-ears-large-304x312": {"group":"pods","w":304,"h":312,"bytes":107399,"sha":"d9e8359507a1"},
   "mibi-adult-S01-iris-honey-304x312": {"group":"pods","w":304,"h":312,"bytes":103387,"sha":"5ea93fa09f97"},
   "mibi-adult-S01-redder-between-144x152": {"group":"pods","w":144,"h":152,"bytes":26029,"sha":"563d58b9a92f"},
   "mibi-adult-S01-redder-between-304x312": {"group":"pods","w":304,"h":312,"bytes":101011,"sha":"1065aba06f14"},
