@@ -14,7 +14,7 @@ import { known_sighting_today, known_sighting_kind } from '../state/map-known.mj
 import {
   CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_OFFER, CHECK_KEEP,
   CHECK_KEEP_TO, CHECK_OFFER_HOLD, CHECK_BRING_FRUIT, CHECK_HER_NAME, CHECK_READ_MARK, CHECK_READ_PRINTS, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW,
-  GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, GOAL_TARGET, GOAL_LAST, LAST_NO_WAY,
+  CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, GOAL_TARGET, GOAL_LAST, LAST_NO_WAY,
 } from '../data/codes.mjs';
 import { MSG_NONE, MSG_TAKE_ASK, MSG_CASSETTE_CARD, MSG_TEACH_FRUIT, MSG_TEACH_GO, MSG_TEACH_END, MSG_TEACH_STONE, MSG_TEACH_STRIKE } from '../data/codes.mjs';
 import { TILE_KEY } from '../data/creatures.mjs';
@@ -173,10 +173,11 @@ export function status_new() {
   };
 }
 
-// The checks that act on the tile in front (a slab, what a slab left, a pod, a Loika, a stone's charge, a cup's dew, a strike mark): that
+// The checks that act on the tile in front (a slab, what a slab left, a pod, a Loika, a stone's charge, a cup's dew, a strike mark, a cassette): that
 // tile is marked with the amber corners, as the reference marks every action that runs (index.html :5814).
 const CHECKS_MARKING_FRONT = new Set([
   CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_READ_MARK,
+  CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE,
 ]);
 
 function check_marks_front(check) {

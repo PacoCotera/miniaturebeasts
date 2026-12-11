@@ -201,7 +201,7 @@ function dropBench(st) {
 // What a record may lack after an older write.
 export function normalize(st, now = Date.now()) {
   installBud(st);   /* the nursery's capsules (additive, no schema bump): an older save's one bud goes in the first capsule */
-  for (const k of ["tray", "waiting", "samples", "accepted", "devBay", "known", "met", "knownIds", "metIds", "mibis", "returned", "log", "outbox", "releases", "sittingCrates", "owed", "sheds", "dried", "bayHeld"]) if (!Array.isArray(st[k])) st[k] = [];
+  for (const k of ["tray", "waiting", "samples", "accepted", "devBay", "known", "met", "knownIds", "metIds", "mibis", "returned", "log", "outbox", "releases", "sittingCrates", "owed", "sheds", "dried", "bayHeld", "cassettes"]) if (!Array.isArray(st[k])) st[k] = [];
   if (st.waiting.length) { st.tray.push(...st.waiting); st.waiting = []; }   /* no rack: the pods that waited on the mat are at home with the rest, in the order they came (additive, no schema bump) */
   dropBench(st);   /* the reading room's bench and the Data store are gone: a save that still carries them loses them (additive, no schema bump) */
   st.outbox = st.outbox.filter((o) => o.sitting);   /* the Caddy is called only for the sitting's portrait: an old Grow or Cross entry never goes (additive, no schema bump) */
@@ -319,6 +319,19 @@ export const docked = (st) => !!(st.dock && st.dock.docked);
 export const BAY_MAX = 3;
 export const bayCrates = (st) => (Array.isArray(st.bayHeld) ? st.bayHeld : []).filter((c) => !st.accepted.includes(c.id));
 // The crates still aboard the Companion (its save's bay and the dev bay), not yet crossed or opened.
+// The cassettes the Companion brought home (cassettes-build-1a3; owner 12-11 "yes, as drawn"): the Companion lists every one it carried or has brought in its save's `cassettes` at each dock, so the dock keeps each once, by its realm and number, in `st.cassettes` (each waits: its owner's name, the looks' words, the genes, the realm's seed). A row that is not whole is skipped, never an error. The Station shows none yet.
+export function keepCassettes(st, sv) {
+  if (!Array.isArray(st.cassettes)) st.cassettes = [];
+  let kept = 0;
+  for (const c of sv && Array.isArray(sv.cassettes) ? sv.cassettes : []) {
+    if (!c || !Number.isInteger(c.k) || !Number.isInteger(c.seed) || !Number.isInteger(c.owner) || typeof c.name !== "string" || !Array.isArray(c.words) || !c.cassette || typeof c.cassette !== "object") continue;
+    const key = c.seed + ":" + c.k;
+    if (st.cassettes.some((h) => h.key === key)) continue;
+    st.cassettes.push({ key, seed: c.seed, k: c.k, owner: c.owner, name: c.name, words: c.words.map(String), cassette: JSON.parse(JSON.stringify(c.cassette)) });
+    kept += 1;
+  }
+  return kept;
+}
 export const aboardCrates = (st, sv) => (sv && Array.isArray(sv.bay) ? sv.bay : []).concat(st.devBay).filter((c) => !st.accepted.includes(c.id) && !(st.bayHeld || []).some((h) => h.id === c.id));
 // The crossing (16b: the one place): the sealed crates leave the Companion's hold into the Station-held list, in their order, while there is room; the rest stay aboard. The Companion reads st.bayHeld and lets go of those it holds.
 export function crossCrates(st, sv) {
@@ -456,6 +469,7 @@ export function dockKey(st, sv, settings = DEFAULT_SETTINGS, now = Date.now()) {
   // what came home with the Companion: the care it earned (mergeCare), the habits it did and the places it entered on the way
   const habits = [], home = mergeCare(st, sv, habits);
   const cross = crossCrates(st, sv), n = bayCrates(st).length;
+  keepCassettes(st, sv);
   logEv(st, "Companion docked" + (n ? " · " + plural(n, "crate") : "") + (cross.aboard ? " · " + cross.aboard + " aboard, the Bay is full" : ""));
   return { ok: true, docked: true, home, habits, dried, mend: { free, paid, broke, spent: paid * price(PRICE.mend, settings) }, crates: n, crossed: cross.crossed, aboard: cross.aboard, msg: n ? "Docked · " + plural(n, "sealed crate") + " in the bay" : broke ? "Docked · the shield is mended free" : "Docked · the bay is empty" };
 }

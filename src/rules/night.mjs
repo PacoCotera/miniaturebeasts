@@ -6,9 +6,10 @@
 // events and notes out. Her ease (running or a Call in her hearing wakes her) is the record's own (rules/ease.mjs): a Loika with her ease
 // up at nightfall is not closed into her pod.
 import { HOW_NIGHT, NO_LOIKA } from '../data/night.mjs';
+import { CASSETTE_CARRIED } from '../data/cassette.mjs';
 import {
   EV_CLOSED, EV_WOKE, EV_TOOK_HER, CHECK_NONE, CHECK_TAKE_HER, MSG_DUSK, MSG_NIGHT, MSG_DUSK_FED, MSG_NIGHT_FED,
-  MSG_NIGHT_FED_MORE, MSG_WOKE_SET, MSG_TOOK_HER,
+  MSG_NIGHT_FED_MORE, MSG_WOKE_SET, MSG_TOOK_HER, MSG_NIGHT_CASSETTE,
 } from '../data/codes.mjs';
 import { NOTE_PRI_DAY, PART_NIGHT, PART_MORNING } from '../data/day.mjs';
 import { IDK_NIGHT, GS_NONE } from '../data/hold.mjs';
@@ -129,6 +130,15 @@ export function night_fall(game, lv, until) {
   }
   if (fed === 0) game_note_add(game, { kind: MSG_NIGHT, first: until, second: 0, pri: NOTE_PRI_DAY, age: 0 });
   night_say_closed(game, first, closed);
+  night_say_cassettes(game);
+}
+
+// One line for each cassette in the satchel: it rides home with him.
+function night_say_cassettes(game) {
+  const cassettes = game.cassette;
+  for (let k = 0; k < cassettes.count; k++) {
+    if (cassettes.state[k] === CASSETTE_CARRIED) game_note_add(game, { kind: MSG_NIGHT_CASSETTE, first: k, second: 0, pri: NOTE_PRI_DAY, age: 0 });
+  }
 }
 
 // The press that crossed into night, for the places he is not in: a named Loika fed today and still wild in another place (the one she

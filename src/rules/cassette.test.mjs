@@ -8,7 +8,12 @@ import {
 } from './cassette.mjs';
 import { front_new, front_at, FRONT_CASSETTE, FRONT_NONE } from './front.mjs';
 import { game_new } from '../state/game.mjs';
-import { cassette_set, cassette_at, cassette_carried } from '../state/cassette.mjs';
+import { cassette_set, cassette_at, cassette_carried, cassette_home } from '../state/cassette.mjs';
+import { night_fall } from './night.mjs';
+import { status_new, status_fill } from './status.mjs';
+import { lines_message } from '../ui/lines.mjs';
+import { loika_name } from '../data/loika-names.mjs';
+import { cassettes_dock_rows } from '../platform/cassettes-dock.mjs';
 import { night_rec_set } from '../state/night.mjs';
 import { her_keep_put, her_keep_place } from '../state/her.mjs';
 import { hold_sample_put, hold_clear } from '../state/hold.mjs';
@@ -18,8 +23,8 @@ import { codec_write, codec_read } from '../store/save/codec.mjs';
 import { HAB_SLEEP, HAB_CALM, HAB_SHAKE, REC_NOTED } from '../data/habit.mjs';
 import { HINT_BED } from '../data/diet.mjs';
 import { PART_NIGHT } from '../data/day.mjs';
-import { CASSETTE_WAITS, CASSETTE_GROUND, CASSETTE_CARRIED, CASSETTE_NONE } from '../data/cassette.mjs';
-import { CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE, MSG_CASSETTE_FULL, MSG_TOOK_CASSETTE } from '../data/codes.mjs';
+import { CASSETTE_WAITS, CASSETTE_GROUND, CASSETTE_CARRIED, CASSETTE_HOME, CASSETTE_NONE } from '../data/cassette.mjs';
+import { CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE, MSG_CASSETTE_FULL, MSG_TOOK_CASSETTE, MSG_NIGHT_CASSETTE } from '../data/codes.mjs';
 import { SATCHEL } from '../data/hold.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
@@ -126,4 +131,59 @@ test('a cassette in the satchel stays in the record when the hold is cleared at 
   load_map(codec_read(codec_write(rec)).record, back);
   assert.equal(back.cassette.state[0], CASSETTE_CARRIED);
   assert.equal(cassette_carried(back.cassette), 1);
+});
+
+test('nightfall says one line for a cassette in the satchel, in the walkthrough\'s words, and none for one on the ground', () => {
+  const { game, lv } = field();
+  night_fall(game, lv, 50);
+  assert.equal(game.note_kind.slice(0, game.note_n).includes(MSG_NIGHT_CASSETTE), false);
+  note(game, [HAB_SLEEP, HAB_CALM, HAB_SHAKE]);
+  cassettes_after_act(game, lv);
+  game.cassette.card = 0;
+  cassettes_confirm(game, 0);
+  game.note_n = 0;
+  night_fall(game, lv, 50);
+  const at = game.note_kind.indexOf(MSG_NIGHT_CASSETTE);
+  assert.ok(at >= 0 && at < game.note_n);
+  const st = { ...status_new(), msg_kind: MSG_NIGHT_CASSETTE, msg_a: game.note_a[at], names: game.night.name_no, cassettes: game.cassette };
+  assert.equal(lines_message(st, 'meadow'), "Nightfall · a cassette rides home in the satchel · " + loika_name(game.night.name_no, OWNER) + "'s");
+});
+
+test('the check button marks a cassette in front with the amber corners, to look at it and to take it', () => {
+  const { game, lv } = field();
+  note(game, [HAB_SLEEP, HAB_CALM, HAB_SHAKE]);
+  cassettes_after_act(game, lv);
+  const st = status_new();
+  game.x = 4; game.y = 4; game.facing = 0;
+  status_fill(st, game, lv);
+  assert.equal(st.check, CHECK_LOOK_CASSETTE);
+  assert.deepEqual([st.mark_x, st.mark_y], [4, 3]);
+  game.cassette.card = 0;
+  status_fill(st, game, lv);
+  assert.equal(st.check, CHECK_TAKE_CASSETTE);
+  assert.deepEqual([st.mark_x, st.mark_y], [4, 3]);
+});
+
+test('at a dock the carried cassette is handed over with its genes and leaves the satchel; it is kept in the record and written again unchanged', () => {
+  const { game, lv } = field();
+  game.cassette.made[0] = { looks: { 'appearance.coat': 2 } };
+  game.trip.seed = 77;
+  note(game, [HAB_SLEEP, HAB_CALM, HAB_SHAKE]);
+  cassettes_after_act(game, lv);
+  game.cassette.card = 0;
+  cassettes_confirm(game, 0);
+  const rows = cassettes_dock_rows(game);
+  assert.equal(rows.length, 1);
+  assert.deepEqual([rows[0].k, rows[0].seed, rows[0].owner, rows[0].words], [0, 77, OWNER, ['shade: light', 'markings: patches']]);
+  assert.deepEqual(rows[0].cassette, { looks: { 'appearance.coat': 2 } });
+  cassette_home(game.cassette);
+  assert.equal(game.cassette.state[0], CASSETTE_HOME);
+  assert.equal(cassette_carried(game.cassette), 0);
+  assert.equal(cassettes_dock_rows(game).length, 1);
+  const rec = save_new();
+  write_map(rec, game);
+  const back = game_new();
+  cassette_set(back.cassette, [{ owner: OWNER, looks: ['shade: light'] }]);
+  load_map(codec_read(codec_write(rec)).record, back);
+  assert.equal(back.cassette.state[0], CASSETTE_HOME);
 });

@@ -38,7 +38,8 @@
 {"name":"hud/sign-warn_32px","file":"sign-warn_32px.png","sha256":"d76f89bb46a2cee70814d4d84cc7a3e9ac3c04aaa5814912c1280e1fc34235fb","origin":"pixel-desk","path":"tools/credit-runner/runs/pixel-sign-pics-1/marks/sign_warn_32.png","made":"pixel","desk":"pixel","sign":"325916820b","licence":"ours"},
 {"name":"hud/sign-shelter_32px","file":"sign-shelter_32px.png","sha256":"468b35b4c399ad84b45acf2a343400e8f63a243c9f6b2b60f3d46623011c7556","origin":"pixel-desk","path":"tools/credit-runner/runs/pixel-sign-pics-1/marks/sign_shelter_32.png","made":"pixel","desk":"pixel","sign":"09f688b183","licence":"ours"},
 {"name":"hud/sign-fog_32px","file":"sign-fog_32px.png","sha256":"78b1737276ea20fee9612847d68f27b422f160f1a266e00d2cc6c8cf88fd0b2c","origin":"pixel-desk","path":"tools/credit-runner/runs/pixel-sign-pics-1/marks/sign_fog_32.png","made":"pixel","desk":"pixel","sign":"b0d61c22a9","licence":"ours"},
-{"name":"hud/cassette_12px","file":"cassette_12px.png","sha256":"003349e6976cfc7ff702a7cf00e6059a4705dec8e4c2455cf25d50a0525e5a2e","origin":"pixel-desk","path":"art-jobs/2026-12-11-cassette-field/cassette_12.png","made":"pixel","desk":"pixel","sign":"1b028f9096","licence":"ours"}
+{"name":"hud/cassette_12px","file":"cassette_12px.png","sha256":"003349e6976cfc7ff702a7cf00e6059a4705dec8e4c2455cf25d50a0525e5a2e","origin":"pixel-desk","path":"art-jobs/2026-12-11-cassette-field/cassette_12.png","made":"pixel","desk":"pixel","sign":"1b028f9096","licence":"ours"},
+{"name":"hud/cassette_32px","file":"cassette_32px.png","sha256":"599579d53756a92b3a4fed6ca7ea6774947d1c6b6c532a8e53c0b9e0a1a90e64","origin":"pixel-desk","path":"art-jobs/2026-12-11-cassette-field/cassette_32.png","made":"pixel","desk":"pixel","sign":"f12e7b1950","licence":"ours"}
 ],
 "entries": [
 {"entry":0,"name":"hud/grid","kind":"picture","w":23,"h":23,"dx":0,"dy":0,"from":"hud/grid","colours":"own"},
@@ -120,5 +121,7 @@
 {"entry":76,"name":"hud/sign-fog_32px","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"hud/sign-fog_32px","colours":"own"},
 {"entry":77,"name":"hud/sign-fog_32px_colours","kind":"table","from":"hud/sign-fog_32px","colours":"own"},
 {"entry":78,"name":"hud/cassette_12px","kind":"picture","w":9,"h":12,"dx":0,"dy":0,"from":"hud/cassette_12px","colours":"own"},
-{"entry":79,"name":"hud/cassette_12px_colours","kind":"table","from":"hud/cassette_12px","colours":"own"}
+{"entry":79,"name":"hud/cassette_12px_colours","kind":"table","from":"hud/cassette_12px","colours":"own"},
+{"entry":80,"name":"hud/cassette_32px","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"hud/cassette_32px","colours":"own"},
+{"entry":81,"name":"hud/cassette_32px_colours","kind":"table","from":"hud/cassette_32px","colours":"own"}
 ] }

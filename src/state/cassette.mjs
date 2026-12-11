@@ -2,7 +2,7 @@
 // from the realm's seed by the platform (platform/cassettes.mjs) every time a game is opened and handed in with cassette_set; it is not
 // saved, since the seed makes it again. What the game keeps is where each cassette is (state, and for one on the ground its place and
 // tile), saved as cas_* of store/save/record-map.mjs (format 44). A cassette is the set's k-th: the number is its name.
-import { CASSETTE_MAX, CASSETTE_LOOKS_MAX, CASSETTE_WAITS, CASSETTE_GROUND, CASSETTE_CARRIED, CASSETTE_NONE } from '../data/cassette.mjs';
+import { CASSETTE_MAX, CASSETTE_LOOKS_MAX, CASSETTE_WAITS, CASSETTE_GROUND, CASSETTE_CARRIED, CASSETTE_HOME, CASSETTE_NONE } from '../data/cassette.mjs';
 
 export function cassette_new() {
   return {
@@ -12,8 +12,9 @@ export function cassette_new() {
     owner: new Int16Array(CASSETTE_MAX).fill(-1),
     look_n: new Uint8Array(CASSETTE_MAX),
     look_words: Array.from({ length: CASSETTE_MAX * CASSETTE_LOOKS_MAX }, () => ''),
+    made: Array.from({ length: CASSETTE_MAX }, () => null),   // each one as the Station made it (its genes), for the dock to hand over; null until set
     // writer: cassette_put, cassette_take, restore. Saved.
-    state: new Uint8Array(CASSETTE_MAX),                    // CASSETTE_WAITS, CASSETTE_GROUND or CASSETTE_CARRIED
+    state: new Uint8Array(CASSETTE_MAX),                    // CASSETTE_WAITS, _GROUND, _CARRIED or _HOME
     cell: new Int16Array(CASSETTE_MAX).fill(-1),            // the realm cell of the place one on the ground lies in
     x: new Uint8Array(CASSETTE_MAX),                        // its tile
     y: new Uint8Array(CASSETTE_MAX),
@@ -30,6 +31,7 @@ export function cassette_set(cassettes, rows) {
   cassettes.look_n.fill(0);
   for (let k = 0; k < cassettes.count; k++) {
     cassettes.owner[k] = rows[k].owner;
+    cassettes.made[k] = rows[k].made === undefined ? null : rows[k].made;
     cassettes.look_n[k] = Math.min(rows[k].looks.length, CASSETTE_LOOKS_MAX);
     for (let i = 0; i < cassettes.look_n[k]; i++) cassettes.look_words[k * CASSETTE_LOOKS_MAX + i] = rows[k].looks[i];
   }
@@ -41,6 +43,11 @@ export function cassette_put(cassettes, k, cell, x, y) {
   cassettes.cell[k] = cell;
   cassettes.x[k] = x;
   cassettes.y[k] = y;
+}
+
+// Every cassette in the satchel went to the Station at a dock: it leaves the satchel and is the Station's to keep.
+export function cassette_home(cassettes) {
+  for (let k = 0; k < cassettes.count; k++) if (cassettes.state[k] === CASSETTE_CARRIED) cassettes.state[k] = CASSETTE_HOME;
 }
 
 // Cassette `k` is taken into the satchel: it lies nowhere now.

@@ -15,7 +15,7 @@ import { FEAT_MAX, PLACE_MAX_W, PLACE_MAX_H } from '../../data/walk.mjs';
 import { SP_N } from '../../data/species.mjs';
 import { SWEEP_ALL, MARK_SHAPES } from '../../data/map.mjs';
 import { TILE_KEY } from '../../data/creatures.mjs';
-import { CASSETTE_CARRIED } from '../../data/cassette.mjs';
+import { CASSETTE_HOME } from '../../data/cassette.mjs';
 
 const TRACKS_ALL = 2 ** SP_N - 1;   // one bit a kind number: the tracks read in a place, and the kinds seen in it
 import { RANGE_N, GOT_COAT, GOT_FACE, GOT_PLACE, REC_NOTED, REC_KEPT, NOTED_SIGHT, CW_STATE, CW_CAME } from '../../data/habit.mjs';
@@ -53,7 +53,7 @@ const CODES = [
   ['fp_sk_cell', MAP_CELLS - 1, 'fp_sk_count'],
   ['mark_cell', MAP_CELLS - 1, 'mark_count'], ['mark_x', PLACE_MAX_W - 1, 'mark_count'],
   ['mark_y', PLACE_MAX_H - 1, 'mark_count'], ['mark_shape', MARK_SHAPES - 1, 'mark_count'],
-  ['cassette_state', CASSETTE_CARRIED, 0], ['cassette_cell', MAP_CELLS - 1, 0],
+  ['cassette_state', CASSETTE_HOME, 0], ['cassette_cell', MAP_CELLS - 1, 0],
   ['seen_cell', MAP_CELLS - 1, 0], ['keep_cell', MAP_CELLS - 1, 0], ['target_cell', MAP_CELLS - 1, 0], ['last_start', MAP_CELLS - 1, 0],
   ['target_who', ID_MAX - 1, 0], ['pl_tracks', TRACKS_ALL, 0], ['pl_signs', SWEEP_ALL, 0],['pl_kinds', TRACKS_ALL, 0],
   ['pl_fruit', FEAT_MAX + FRUIT_MAX, 0],

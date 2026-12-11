@@ -4,7 +4,7 @@
 // enum. Pure: strings in, strings out.
 import {
   CHECK_NEEDS_RAMBLER, CHECK_NEEDS_DIGGER, CHECK_PUT_DOWN, CHECK_PRESS_DIM, MSG_PRESS_BUMP, MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_BANK,
-  CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE, MSG_CASSETTE_CARD, MSG_CASSETTE_FULL, MSG_TOOK_CASSETTE,
+  CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE, MSG_CASSETTE_CARD, MSG_CASSETTE_FULL, MSG_TOOK_CASSETTE, MSG_NIGHT_CASSETTE,
   CHECK_COUNT, CHECK_PICK, CHECK_VEILED, CHECK_FULL, CHECK_SET_OUT, CHECK_ENTER, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD,
   CHECK_DIG_POD, CHECK_FACE_BEAT, CHECK_OFFER, CHECK_TAKE_HER,
   CHECK_STILL, CHECK_FACE_POD, CHECK_LIFT, MSG_NOTHING_MOVING, MSG_WAIT_WORDS,
@@ -75,7 +75,7 @@ import {
   WORD_SIGN_WARN, WORD_SIGN_SHELTER, WORD_SIGN_FOG, WORD_SIGN_MUFFLED, WORD_SIGN_RING, WORD_RAIN_LULL,
 } from '../data/pieces-words.mjs';
 import { WORD_CHECK_LOOK_CASSETTE, WORD_CHECK_TAKE_CASSETTE } from '../data/cassette-words.mjs';
-import { cassette_card_text, cassette_full, cassette_took } from './cassette-lines.mjs';
+import { cassette_card_text, cassette_full, cassette_took, cassette_night } from './cassette-lines.mjs';
 import { WORD_DARK_GOES, WORD_DARK_REFUSE, WORD_SKULL_LIES } from '../data/dark-words.mjs';
 
 // The check button's label by code ('' where the button says nothing).
@@ -194,6 +194,7 @@ MSG_COMPOSE[MSG_TAKE_ASK] = night_take_ask;
 MSG_COMPOSE[MSG_CASSETTE_CARD] = cassette_card_text;
 MSG_COMPOSE[MSG_CASSETTE_FULL] = cassette_full;
 MSG_COMPOSE[MSG_TOOK_CASSETTE] = cassette_took;
+MSG_COMPOSE[MSG_NIGHT_CASSETTE] = cassette_night;
 MSG_COMPOSE[MSG_POD_SHUT] = night_pod_shut;
 MSG_COMPOSE[MSG_BLOCK_CREATURE] = walk_block_creature;
 MSG_COMPOSE[MSG_WAIT_WORDS] = wait_lines;

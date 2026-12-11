@@ -5,6 +5,8 @@
 import { EV_CRATES_TAKEN, MSG_STATION_HAS } from './data/codes.mjs';
 import { dock_out_new, dock_in_new, dock_trips_handed } from './state/dock.mjs';
 import { game_set_msg } from './state/game.mjs';
+import { cassette_home } from './state/cassette.mjs';
+import { cassettes_dock_rows } from './platform/cassettes-dock.mjs';
 import { dock_seat, dock_lift, dock_offer, dock_take, dock_plan_take } from './rules/dock.mjs';
 import {
   station_open, station_offer, station_poll, OLD_WROTE, OLD_HELD_NEWER, OLD_HELD_BROKEN, OLD_FAILED
@@ -46,9 +48,10 @@ export function link_note() {
 // dock_out filled from the game and written into the Station's shared save; the trips in it are then handed over.
 function offer(game) {
   dock_offer(game, link.out);
-  const answer = station_offer(link.ad, link.out, link.save_text());
+  const answer = station_offer(link.ad, link.out, link.save_text(), cassettes_dock_rows(game));
   if (answer === OLD_WROTE) {
     dock_trips_handed(game.dock);
+    cassette_home(game.cassette);   // written in the shared save: they have left the satchel
     link.note = '';
   } else link.note = NOTES[answer] || '';
   return answer;

@@ -3,6 +3,7 @@
 // ui/line-table.mjs. Pure: strings in, strings out.
 import {
   WORD_CASSETTE_TITLE, WORD_CASSETTE_BY, WORD_CASSETTE_BY_CASE, WORD_CASSETTE_TAKE, WORD_CASSETTE_FULL, WORD_TOOK_CASSETTE,
+  WORD_NIGHT_CASSETTE,
 } from '../data/cassette-words.mjs';
 import { CASSETTE_LOOKS_MAX } from '../data/cassette.mjs';
 import { loika_name } from '../data/loika-names.mjs';
@@ -24,6 +25,11 @@ export function cassette_card_text(st) {
 
 export function cassette_full() {
   return WORD_CASSETTE_FULL;
+}
+
+// The nightfall line for a cassette in the satchel: whose it is.
+export function cassette_night(st) {
+  return WORD_NIGHT_CASSETTE[0] + loika_name(st.names, st.cassettes.owner[st.msg_a]) + WORD_NIGHT_CASSETTE[1];
 }
 
 export function cassette_took() {
