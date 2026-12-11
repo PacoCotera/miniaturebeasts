@@ -2,8 +2,9 @@
 import {
   press, work_place, leave_toward, cdist, storm_over, peak_over, end_run, PHASE_PLACE, PHASE_MAP, PHASE_SEALED, DAY_LIGHT,
 } from './field.mjs';
-import { ACT_CONFIRM } from '../../../src/data/codes.mjs';
+import { ACT_CONFIRM, ACT_WAIT } from '../../../src/data/codes.mjs';
 import { DIR_DX, DIR_DY } from '../../../src/data/walk.mjs';
+import { expedition_next } from '../../../src/rules/expedition.mjs';
 import { map_in_range } from '../../../src/rules/map.mjs';
 import { realm_neighbour } from '../../../src/state/realm.mjs';
 import { land_need, land_missing } from '../../../src/store/land.mjs';
@@ -41,9 +42,10 @@ function score(ctx, cell, to) {
   const { g, pol } = ctx;
   if (to === g.start_cell && ctx.visited.size > 1) return -5;
   const far = cdist(to, g.start_cell);
-  if (far > pol.max_far) return null;
+  if (far > ctx.reach) return null;
   if (pol.avoid_storm && storm_over(g, to)) return null;
   let s = ctx.visited.has(to) ? -3 : 3;
+  if (ctx.prev && ctx.prev.has(to)) s -= 1.5;   // a player varies the way: the places of the last expedition are no candidates for what the sun warmed
   if (pol.chase) { if (storm_over(g, to)) s += 6; if (peak_over(g, to)) s += 2; s += far * 0.5; }
   return s - far * (pol.chase ? 0 : 0.7);
 }
@@ -51,18 +53,25 @@ function score(ctx, cell, to) {
 // One expedition. `until`: the light mark (of the day's 600) to be back at the start by. Returns the log of it.
 export function expedition(ctx, until) {
   const { g, set } = ctx;
-  ctx.log = { gain: [{}, {}, {}], lost: [0, 0, 0], places: 0, crossings: 0, hits: 0, broke: 0, ended: 0, pods: g.hold.pod_n };
-  ctx.visited = new Set(); ctx.called = new Set(); ctx.bad = new Set(); ctx.tried = new Set(); ctx.presses = 0; ctx.pods_max ??= 2;
+  ctx.log = { storm: 0, gain: [{}, {}, {}], lost: [0, 0, 0], places: 0, crossings: 0, hits: 0, broke: 0, ended: 0, pods: g.hold.pod_n };
+  ctx.visited = new Set(); ctx.called = new Set(); ctx.bad = new Set(); ctx.tried = new Set(); ctx.swept = {}; ctx.presses = 0; ctx.pods_max ??= 2;
   const day0 = g.days, shield0 = g.dock.exp_shield;
-  // set out from the cell the cursor is on; the start map first
+  // the sealed screen's "Next expedition", then the start map: set out from the cell the cursor is on
+  if (g.phase === PHASE_SEALED) expedition_next(g, set.world);
   for (const c of land_missing(set.world, land_need(g, set.world.realm, set.has))) place_ensure(set, c);
   press(ctx, ACT_CONFIRM, 'setout');
   if (g.phase !== PHASE_MAP) return ctx.log;
   press(ctx, ACT_CONFIRM, 'enter');
   ctx.visited.add(g.cell);
   const start = g.start_cell;
+  // late in the day: camp at the start place until the night has passed (the Wait row, one light each)
+  if (until - g.spent < 120 && g.spent >= 440) {
+    for (let w = 0; w < 400 && g.days === day0 && g.phase === PHASE_PLACE && g.strike.dark === 0; w++) press(ctx, ACT_WAIT, 'wait');
+    ctx.log.camp = 1;
+  }
   let guard = 0;
   while (g.phase === PHASE_PLACE && guard++ < 60) {
+    if (storm_over(g, g.cell)) ctx.log.storm = 1;
     work_place(ctx, until);
     const broke = g.strike.dark !== 0 || g.dock.exp_shield <= 0;
     if (broke) { ctx.log.broke = 1; break; }
@@ -84,7 +93,6 @@ export function expedition(ctx, until) {
       if (best && best.s > -4) next = best;
     }
     const dir = next ? next.d : (home && home.length ? home[0] : -1);
-    if (process.env.DBG) console.log("loop", g.cell, "left", left, "back", back, "next", next, "dir", dir);
     if (dir < 0) break;
     if (!leave_toward(ctx, dir)) { ctx.bad.add('x' + g.cell + dir); if (!next) break; continue; }
     ctx.log.crossings++;
@@ -92,6 +100,7 @@ export function expedition(ctx, until) {
     ctx.called.delete(g.cell);
   }
   ctx.log.places = ctx.visited.size;
+  ctx.prev = new Set(ctx.visited);
   ctx.log.hits = g.strike.hits;
   if (g.phase === PHASE_PLACE || g.phase === PHASE_MAP) {
     // home: walk the cells back if the guard let go early

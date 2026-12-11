@@ -24,7 +24,7 @@ import {
 } from '../../../src/data/codes.mjs';
 import { DIR_DX, DIR_DY, WHY_OPEN, WHY_EDGE } from '../../../src/data/walk.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../../../src/data/pieces.mjs';
-import { FEAT_SLAB, CAP, MAT_E, MAT_D, MAT_S } from '../../../src/data/hold.mjs';
+import { FEAT_SLAB, CAP, MAT_E, MAT_D, MAT_S, LEFT_CHARGE } from '../../../src/data/hold.mjs';
 import { MAP_W, PHASE_PLACE, PHASE_MAP } from '../../../src/data/expedition.mjs';
 import { PHASE_SEALED } from '../../../src/data/end.mjs';
 import { DAY_LIGHT } from '../../../src/data/day.mjs';
@@ -61,8 +61,9 @@ function wanted(ctx, lv) {
     const k = lv.feat_kind[s], x = lv.feat_x[s], y = lv.feat_y[s];
     if (k === FEAT_STONE) {
       if (g.hold.mat[MAT_E] >= CAP || !seen_is_seen(g, lv, x, y)) continue;
-      if (stones_left(g, lv, s) !== 0) {
-        if (!ctx.pol.chaser && !ctx.pol.warm_ok) continue;
+      const left = stones_left(g, lv, s);
+      if (left !== 0) {
+        if (left !== LEFT_CHARGE && !ctx.pol.warm_ok) continue;   // the storm-chaser goes only for a storm's charge
         out.push({ x, y, s, kind: k });
       }
     } else if (k === FEAT_MARK) {
@@ -73,9 +74,10 @@ function wanted(ctx, lv) {
       if (seen_is_seen(g, lv, x, y) && !ctx.tried.has(g.cell * 10000 + y * 100 + x)) out.push({ x, y, s, kind: k, once: 1 });
     }
   }
-  for (let i = 0; i < lv.pod_n; i++) {
-    const x = lv.pod_x[i], y = lv.pod_y[i];
-    if (g.hold.pod_n < ctx.pods_max && seen_is_seen(g, lv, x, y) && !ctx.tried.has(g.cell * 10000 + y * 100 + x)) out.push({ x, y, s: i, kind: 99, once: 1 });
+  const pods = game_here(g).pod;
+  for (let i = 0; i < pods.count; i++) {
+    const x = pods.x[i], y = pods.y[i];
+    if (pods.hid[i] === 0 && g.hold.pod_n < ctx.pods_max && !ctx.tried.has(g.cell * 10000 + y * 100 + x)) out.push({ x, y, s: i, kind: 99, once: 1 });
   }
   return out;
 }
@@ -146,6 +148,32 @@ function stands_of(lv, ctx, list) {
   return goals;
 }
 
+// Look around: walk to the next of a coarse grid of lookout tiles and Call there (the veil lifts round him). Returns 1 when a step was made.
+function sweep_step(ctx, lv) {
+  const { g } = ctx, w = lv.grid.width, h = lv.grid.height;
+  const mine = (ctx.swept[g.cell] ??= { spots: null });
+  if (!mine.spots) {
+    mine.spots = new Set();
+    for (let y = 4; y < h; y += 8) for (let x = 4; x < w; x += 8) {
+      let best = -1, bd = 99;
+      for (let yy = Math.max(0, y - 3); yy < Math.min(h, y + 4); yy++) for (let xx = Math.max(0, x - 3); xx < Math.min(w, x + 4); xx++) {
+        const i = yy * w + xx;
+        if (level_walks(lv, i) && lv.grid.reach[i] && Math.abs(xx - x) + Math.abs(yy - y) < bd) { bd = Math.abs(xx - x) + Math.abs(yy - y); best = yy * 64 + xx; }
+      }
+      if (best >= 0) mine.spots.add(best);
+    }
+  }
+  if (!mine.spots.size) return 0;
+  const here = g.y * 64 + g.x;
+  if (mine.spots.has(here)) { mine.spots.delete(here); press(ctx, ACT_CALL, 'call'); return 1; }
+  const path = bfs(ctx, lv, g.x, g.y, mine.spots);
+  if (!path || !path.length) { mine.spots.clear(); return 0; }
+  const px = g.x, py = g.y;
+  press(ctx, ACT_OF[path[0]], 'walk');
+  if (g.x === px && g.y === py) ctx.bad.add(key(g.cell, px + DIR_DX[path[0]], py + DIR_DY[path[0]], 9));
+  return 1;
+}
+
 // Work the place he stands in until the light mark `until`, or nothing here is worth the walk. Returns 'done' or 'light'.
 export function work_place(ctx, until) {
   const { g, set } = ctx;
@@ -156,7 +184,10 @@ export function work_place(ctx, until) {
   while (g.phase === PHASE_PLACE && g.spent < until && guard++ < 400 && g.dock.exp_shield > 0 && g.strike.dark === 0) {
     if (act_here(ctx, lv)) continue;
     const list = wanted(ctx, lv);
-    if (!list.length) return 'done';
+    if (!list.length) {
+      if (ctx.pol.sweep && sweep_step(ctx, lv)) continue;
+      return 'done';
+    }
     const goals = stands_of(lv, ctx, list);
     const here = g.y * 64 + g.x;
     if (goals.has(here)) {
