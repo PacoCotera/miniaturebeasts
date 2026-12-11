@@ -15,6 +15,7 @@ import { hold_mat_add } from './hold.mjs';
 
 // Three actions after a cup was emptied it may fill again in the fog bank (:3366). The reference reads `at || -99`: an `at` of 0 counts as
 // never emptied, so does a cup that was not.
+const DEW_ESSENCE = 2;   // a full dew cup pays 2 Essence (price sheet, economy-tuning-1)
 const REFILL_ACTIONS = 3;
 const NEVER = -99;
 
@@ -38,7 +39,7 @@ export function cups_confirm(game, lv, slot) {
   game_count_press(game);
   piece_set_full(piece, slot, 0);
   piece_set_at(piece, slot, game.acts);
-  const got = hold_mat_add(game, MAT_S, 1);
+  const got = hold_mat_add(game, MAT_S, DEW_ESSENCE);
   game_emit(game, EV_TOOK_DEW, MAT_S, got);
   game_set_msg(game, MSG_TOOK_ESSENCE, got, 0);
   return 1;

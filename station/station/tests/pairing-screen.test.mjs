@@ -77,7 +77,7 @@ test("item 6: a refused Pair them reads on the screen's line, with no plate and 
   const before = podsBuild(model(st, ui.pods), pods).line; assert.equal(before.ok, "Pair them"); assert.ok(!before.need, "no reason before the press");
   pairIntent(h, "rail.0", "confirm");
   assert.deepEqual([st.e, st.d, st.s, st.tray.length], was, "nothing spent, no pod"); assert.equal(said.length, 0, "no message plate over a page screen"); assert.equal(ui.pods.view, "pair");
-  const shown = podsBuild(model(st, ui.pods), pods).page.scale.texts.map((t) => t.text); assert.ok(shown.includes("Needs 2 Energy more") && !shown.some((t) => /⚡/.test(t)), "the page says why on the takes line: " + shown.filter((t) => /Needs|Pair/.test(t)).join(" | "));
+  const shown = podsBuild(model(st, ui.pods), pods).page.scale.texts.map((t) => t.text); assert.ok(shown.includes("Needs 1 Energy more") && !shown.some((t) => /⚡/.test(t)), "the page says why on the takes line: " + shown.filter((t) => /Needs|Pair/.test(t)).join(" | "));
   assert.ok(shown.includes("Pair them"), "the word stays where it was");
   const after = podsBuild(model(st, ui.pods), pods).line; assert.match(after.need, /\S/, "the reason is on the line"); pairIntent(h, "rail.0", "step:right"); assert.ok(!podsBuild(model(st, ui.pods), pods).line.need, "a new pick clears it"); console.log("refusal line: " + after.need);
 });

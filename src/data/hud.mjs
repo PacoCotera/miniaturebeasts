@@ -39,8 +39,9 @@ export const HUD_SIGN_FIRST = 36;
 export const HUD_SIGN_SIZE = 32;
 // The cassette's icon, 9 x 12, the pixel desk's signed file byte for byte: the card says what it is beside it, the Case holds it.
 export const HUD_CASSETTE = 39;
-// The same cassette at 32 x 32 (the field's signed picture): the big icon of the card, on a darker square.
-export const HUD_CASSETTE_BIG = 40;
+// The card's own icon, 18 x 24 (the pixel desk's signed cassette_card_24, 12-11
+// "the newly signed card icon"): the small picture centred on the card's darker square.
+export const HUD_CASSETTE_CARD = 40;
 export const HUD_PIECES = 41;
 export const HUD_CRATE = [HUD_CRATE_ENERGY, HUD_CRATE_DATA, HUD_CRATE_ESSENCE];
 export const HUD_SUPPLY2 = [HUD_ENERGY2, HUD_DATA2, HUD_ESSENCE2];   // by supply: Energy, Data, Essence
@@ -55,7 +56,7 @@ export const HUD_NAMES = [
   'target-n_seen', 'target-n_last', 'target-ne_seen', 'target-ne_last', 'target-e_seen', 'target-e_last',
   'target-se_seen', 'target-se_last', 'target-s_seen', 'target-s_last', 'target-sw_seen', 'target-sw_last',
   'target-w_seen', 'target-w_last', 'target-nw_seen', 'target-nw_last', 'target-here_seen', 'target-here_last',
-  'sign-warn_32px', 'sign-shelter_32px', 'sign-fog_32px', 'cassette_12px', 'cassette_32px',
+  'sign-warn_32px', 'sign-shelter_32px', 'sign-fog_32px', 'cassette_12px', 'cassette_card_24',
 ];
 
 // The corner map of the top bar (render/cornermap.mjs, ui/screen.mjs) where the reach's dot grid stood: his place at one screen pixel a

@@ -44,7 +44,7 @@ A new screen is a spec file, a props view, a props schema, the words and a bindi
 **The sinks that remain, per currency, at greybox amounts** (the numbers stay one price sheet, S1b; no new screens carry them):
 - **Energy**: the Shield's plates (patching 3), a pin (Call, 1), a beacon (1), outposts, the Probe's second tier (12), against rooms (the ladder in `rooms-rules.json`). Tucking a mibi away on your land and bringing her back are free and at once. The Shield, pins, beacons and outposts, and the Probe, compete with rooms.
 - **Data**: a sample's answer through the lens (1, step 8) against sharpening the notes on a wild one (1, step 8); the Probe's second tier asks 4.
-- **Essence**: a pairing's young (the pairing costs 2 Essence and 2 Energy today, step 8) against a second pod from the same pairing (2, step 8) against a cassette's copy (2, S6). Built when their screens ship; today only the pairing is on a screen.
+- **Essence**: a pairing's young (the pairing costs 1 Essence and 1 Energy today, step 8) against a second pod from the same pairing (2, step 8) against a cassette's copy (2, S6). Built when their screens ship; today only the pairing is on a screen.
 
 ## Keys
 

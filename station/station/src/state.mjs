@@ -25,7 +25,7 @@ export const SAVE_KEY = "mbrw-save-v8", SAVE_V = 10, SAVE_VS = [10], V7_KEY = "m
 export const OLD_SAVE_KEYS = ["mbrw-exploration-v1", "mbrw-exploration-v2", "mbrw-exploration-v3", "mbrw-exploration-v4", "mbrw-exploration-v5", "mbrw-exploration-v6", V7_KEY];
 export const DEV_KEY = "mbrw-station-dev";
 // The decided prices.
-export const PRICE = { identify: 1 /* Data: ◆1, always, no free first one (owner 2026-10-11 15:20) */, readTrait: 1, change: 1, growE: 2, growS: 4, crossE: 2, crossS: 2 /* the cross costs half of a grow's Essence (editorial 2026-11-09): both parents are paid for */, mend: 1, tier2E: 12, tier2D: 4 };
+export const PRICE = { identify: 1 /* Data: ◆1, always, no free first one (owner 2026-10-11 15:20) */, readTrait: 1, change: 1, growE: 2, growS: 4, crossE: 1, crossS: 1 /* a pairing costs 1 Energy and 1 Essence (price sheet, economy-tuning-1) */, mend: 1, tier2E: 12, tier2D: 4 };
 // Letting a pod go and releasing a mibi pay nothing (owner 2026-10-28 20:42 and 23:16): there is no price for them here.
 // Pods at home: no rack and no cap (owner 2026-10-28 20:26, 20:36). Every pod brought home is in st.tray, in the order it came; st.waiting stays in the save's shape, always empty.
 // A pod keeps POD_LIFE world turns after it comes home; world turns move only with expeditions (the pod inventory's design; all tune).
@@ -70,6 +70,12 @@ export function drawName(st, pool = {}) {
   for (const c of namePool(pool)) { const k = nameKey(c); if (/\d/.test(c) || [...c].length > NAME_MAX || used.has(k)) continue; st.namesUsed.push(k); return c; }
 }
 export const PLACE_WORD = { meadow: "meadow", pond: "pond edge", rock: "rock field", wood: "wood", cave: "cave" };
+// Where something lay, as a phrase after "found": in the meadow, at the pond
+// edge, by the rocks, in the wood (one place for the pod's page and the cassette's).
+export const PLACE_AT = {
+  meadow: "in the meadow", pond: "at the pond edge", rock: "by the rocks", wood: "in the wood", cave: "in the cave"
+};
+export const placeAt = (place) => PLACE_AT[place] ?? "in the wild";
 // The origin line is one sentence: "Found <where>, <what happened>." Each half is at most 24 characters with its comma or full stop, so the sentence breaks after the comma (design/style-guide/station-layouts.md, Pods, Origin).
 export const FOUND_WORD = { meadow: "in the meadow", pond: "at the pond edge", rock: "on the rock field", wood: "in the wood", cave: "in the cave" };
 export const FIND_WORD = { shake: "as {who} shook dry", calm: "as {who} felt safe", curl: "as {who} curled up", meal: "as {who} ate well", grab: "after a grab for fruit", warm: "as {who} warmed up", dig: "in a fresh hole", fog: "in a fog bank", still: "as {who} settled", air: "as {who} aired out", slab: "it lay under a slab", ground: "it lay buried", deep: "it lay deep below", cave: "it lay buried", shed: "of {name}'s line" };   // shed: a returned mibi's pod; the words are a placeholder until the copywriter's C18 lands (owed)
@@ -323,18 +329,25 @@ export const bayCrates = (st) => (Array.isArray(st.bayHeld) ? st.bayHeld : []).f
 // The cassettes the Companion brought home (cassettes-build-1a3, owner 12-11 "yes, as drawn"). At each dock the Companion lists every
 // one it carried or has brought, in its save's `cassettes`; the dock keeps each once, by its realm and number, in `st.cassettes`. A kept
 // cassette waits: whose bed (the owner's id and name), the looks' words, the genes and the realm's seed. A row that is not whole is
-// skipped, never an error. The Station shows none yet.
+// skipped, never an error. The nursery's shelf lists the waiting ones (cassette-shelf.mjs).
 const cassetteRowOk = (row) => !!row && Number.isInteger(row.no) && Number.isInteger(row.seed) && Number.isInteger(row.owner)
   && typeof row.name === "string" && Array.isArray(row.words) && !!row.cassette && typeof row.cassette === "object";
 const cassetteKey = (row) => row.seed + ":" + row.no;
 export function keepCassettes(st, sv) {
   if (!Array.isArray(st.cassettes)) st.cassettes = [];
   const listed = sv && Array.isArray(sv.cassettes) ? sv.cassettes : [];
-  const fresh = listed.filter(cassetteRowOk).filter((row) => !st.cassettes.some((kept) => kept.key === cassetteKey(row)));
+  const known = (key) => st.cassettes.some((kept) => kept.key === key) || (st.cassettesUsed ?? []).includes(key) ||
+    (st.tray ?? []).some((pod) => pod.cassette?.key === key);
+  // waiting, used up, or in a pod
+  const fresh = listed.filter(cassetteRowOk).filter((row) => !known(cassetteKey(row)));
   for (const row of fresh) {
     const { seed, no, owner, name } = row;
     const words = row.words.map(String);
-    st.cassettes.push({ key: cassetteKey(row), seed, no, owner, name, words, cassette: structuredClone(row.cassette) });
+    st.cassettes.push({
+      key: cassetteKey(row), seed, no, owner, name, words, ...(typeof row.place === "string" ? { place: row.place } : {}),
+      cassette: structuredClone(row.cassette)
+    });
+    // place: where it lay, when the Companion lists it (a place key, PLACE_WORD)
   }
   return fresh.length;
 }
@@ -547,26 +560,39 @@ export function watchResident(st, m, habit, focusedMs) {
   return seeAtHome(st, m, habit);
 }
 
-// --- Data for a habit seen (the owner's rule, 2026-11-03): Data comes only when something happens ----------------------------------------------------------------
-// The first time a habit is seen (recordHabit says ok) the Station pays HABIT_DATA; a habit already seen pays nothing again. There is no day, no cap and no ledger in the save.
-// The watch clock below is memory only: a resident shown up close for settings.watchMs (60 s) records its first unseen habit. Nothing here reads a screen: the page calls it each frame (trickle.mjs) and the Node host can too.
+// --- Data for a watch (the owner's rule, 2026-11-03: Data comes only when something happens; the price sheet, economy-tuning-1) -----------------------------------------
+// A watch of a resident at home pays HABIT_DATA, at most once a day (the Station's day is its world turn, st.turn). A habit never seen before always pays its one, and counts as that day's one.
+// The day's one is kept in memory only, like the watch clock: nothing is added to the save.
 export const HABIT_DATA = 1;
-// A habit seen at home: recordHabit says ok for a first sighting and that pays; a habit already seen pays nothing. (A habit the Companion's mibi did on a walk is recorded at the dock and is paid in the walk's yield, not here.)
+const paidDay = new WeakMap();   // st -> the world turn a watch last paid, never saved
+const paidToday = (st) => paidDay.get(st) === (st.turn | 0);
+// A habit seen at home: recordHabit says ok for a first sighting and that pays. (A habit the Companion's mibi did on a walk is recorded at the dock and is paid in the walk's yield, not here.)
 export function seeAtHome(st, m, habit) {
-  const r = recordHabit(st, m, habit); if (r.ok) { st.d += HABIT_DATA; }
+  const r = recordHabit(st, m, habit); if (r.ok) { st.d += HABIT_DATA; paidDay.set(st, st.turn | 0); }
   return r;
 }
 const watchClocks = new WeakMap();   // st -> { id: ms }, never saved
-// The resident shown on Habitat, watched for dtMs (clamped to 250 ms a frame). At watchMs of awake time it records the first of the frame's habits it has not been seen doing (and so earns); the clock then starts over for the next one.
-export function benchWatch(st, sv, m, dtMs, settings = DEFAULT_SETTINGS) {
-  const none = { ok: false, earned: 0 };
-  if (!m || m.released || carriedIds(st, sv).includes(m.id)) return none;
-  const fr = frameFor(m), habit = fr && (fr.habits || []).find((h) => !FIELD_ONLY_HABITS.includes(h) && !habitsOf(m).includes(h)); if (!habit) return { ok: true, earned: 0, habit: null };
-  let C = watchClocks.get(st); if (!C) watchClocks.set(st, C = {});
-  const need = settings.watchMs ?? WATCH_MS, dt = Math.max(0, Math.min(250, +dtMs || 0)); C[m.id] = (C[m.id] || 0) + dt;
-  if (C[m.id] < need) return { ok: true, earned: 0, habit: null };
-  C[m.id] = 0; const r = seeAtHome(st, m, habit);
-  return { ok: true, earned: r.ok ? HABIT_DATA : 0, habit: r.ok ? habit : null };
+const unseenHabit = (mibi) => { const fr = frameFor(mibi); return fr && (fr.habits || []).find((name) => !FIELD_ONLY_HABITS.includes(name) && !habitsOf(mibi).includes(name)); };
+// The watch clock of one resident: adds the frame's time (clamped to 250 ms) and says whether the watch is done; a done watch starts over.
+function tickWatchClock(st, mibi, dtMs, need) {
+  let clocks = watchClocks.get(st); if (!clocks) watchClocks.set(st, clocks = {});
+  clocks[mibi.id] = (clocks[mibi.id] || 0) + Math.max(0, Math.min(250, +dtMs || 0));
+  if (clocks[mibi.id] < need) return false;
+  clocks[mibi.id] = 0; return true;
+}
+// A done watch pays: the first habit not yet seen, else the day's one if none was paid today.
+function payWatch(st, mibi, habit) {
+  if (habit) { const seen = seeAtHome(st, mibi, habit); return { ok: true, earned: seen.ok ? HABIT_DATA : 0, habit: seen.ok ? habit : null }; }
+  if (paidToday(st)) return { ok: true, earned: 0, habit: null };
+  st.d += HABIT_DATA; paidDay.set(st, st.turn | 0);
+  return { ok: true, earned: HABIT_DATA, habit: null };
+}
+// The resident shown on Habitat, watched for dtMs (clamped to 250 ms a frame). At watchMs of awake time the watch is done: it records the first of the frame's habits it has not been seen doing and earns for it; with none left it earns the day's one if none was paid today. The clock then starts over.
+export function benchWatch(st, sv, mibi, dtMs, settings = DEFAULT_SETTINGS) {
+  if (!mibi || mibi.released || carriedIds(st, sv).includes(mibi.id)) return { ok: false, earned: 0 };
+  const habit = unseenHabit(mibi);
+  if (!tickWatchClock(st, mibi, dtMs, settings.watchMs ?? WATCH_MS)) return { ok: true, earned: 0, habit: null };
+  return payWatch(st, mibi, habit);
 }
 
 // --- pods: identify, read, glint, compare, return ----------------------------------------------------
@@ -1141,7 +1167,13 @@ function hatchBud(st, settings, now, line) {
   const name = drawName(st);
   // a founder opens known in every chapter but a shut sealed one; a bred child only where the Station could be sure (switch parents matched), the rest read later
   const read = B.kind === "cross" ? [...(B.read || [])] : fr.chapters.filter((c) => (B.read || []).includes(c.id) || !shutSealed(c, settings)).map((c) => c.id);
-  const m = { id, name, sp: B.sp, species: B.species, gs: B.gs, born: st.turn, ...(now >= GOOD_CLOCK ? { since: now } : {}), from: B.from, mem: null, outings: 0, notches: 0, bonded: false, genome: B.genome, sha: B.sha, code: B.code, read, parents: B.parents, room: null, slot: null, bay: null, paint: B.paint ?? null, released: false, shaped: B.shaped || [] };
+  const m = {
+    id, name, sp: B.sp, species: B.species, gs: B.gs, born: st.turn, ...(now >= GOOD_CLOCK ? { since: now } : {}), from: B.from, mem: null,
+    outings: 0, notches: 0, bonded: false, genome: B.genome, sha: B.sha, code: B.code, read, parents: B.parents, room: null, slot: null,
+    bay: null, paint: B.paint ?? null, released: false, shaped: B.shaped || [],
+    ...(B.cassette ? { cassette: structuredClone(B.cassette) } : {})
+  };
+  // a young grown with a cassette keeps whose it was and which copy it wrote: her own record
   for (const ch of fr.chapters) if (read.includes(ch.id)) for (const [t, ls] of chapterLooks(fr, ch, m.genome)) guideAdd(st, fr.species.id, t, ls);
   m.page = { looked: [], sights: {}, carried: {} };   // her page starts empty: a chapter about her body fills at its first look, one about what she does by watching her (pageLook, pageSight)
   st.caps[at] = { young: id, mibi: m, unnamed: true };   // the hatch card shows until she is named (her ✓ on the capsule opens it again)

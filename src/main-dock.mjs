@@ -47,7 +47,9 @@ export function link_note() {
 // dock_out filled from the game and written into the Station's shared save; the trips in it are then handed over.
 function offer(game) {
   dock_offer(game, link.out);
-  const answer = station_offer(link.ad, link.out, link.save_text(), cassette_dock_rows(game.cassette, game.night.name_no, game.trip.seed));
+  const answer = station_offer(
+    link.ad, link.out, link.save_text(), cassette_dock_rows(game.cassette, game.night.name_no, game.trip.seed, game.world?.realm?.land)
+  );
   if (answer === OLD_WROTE) {
     dock_trips_handed(game.dock);
     cassette_home(game.cassette);   // written in the shared save: they have left the satchel

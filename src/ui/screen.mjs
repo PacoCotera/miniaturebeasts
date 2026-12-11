@@ -11,7 +11,7 @@
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
 import {
-  HUD_TOP, HUD_CORNER_X, HUD_CORNER_Y, HUD_DIR_FIRST, HUD_DIR_HERE, HUD_DIR_SIZE, HUD_SIGN_FIRST, HUD_CASSETTE_BIG, HUD_BAND_X,
+  HUD_TOP, HUD_CORNER_X, HUD_CORNER_Y, HUD_DIR_FIRST, HUD_DIR_HERE, HUD_DIR_SIZE, HUD_SIGN_FIRST, HUD_CASSETTE_CARD, HUD_BAND_X,
   HUD_BAND_MARGIN,
   HUD_BAND_ROOM,
 } from '../data/hud.mjs';
@@ -191,7 +191,7 @@ export function screen_build(image, cover, hud, day, corner) {
   ui.msg_box = message_box_make(ui.screen);   // over the cards: a card's night line stands on its painting (cassettes picture 2)
   ui.msg_pic = image_make(ui.msg_box, hud[HUD_SIGN_FIRST].dsc, SCREEN_W, 0);
   for (let i = 0; i < MSG_LABELS; i++) ui.msg_line[i] = type_label_make(ui.msg_box, COL_BONE, TYPE_NORMAL);
-  ui.cassette = cassette_card_build(ui.msg_box, hud[HUD_CASSETTE_BIG].dsc);
+  ui.cassette = cassette_card_build(ui.msg_box, hud[HUD_CASSETTE_CARD].dsc);
   lv.screen_load(ui.screen);
 }
 

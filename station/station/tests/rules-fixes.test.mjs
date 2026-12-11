@@ -133,11 +133,11 @@ test("T2 a first sighting at home pays once: a habit already seen pays nothing a
   const other = st.mibis[1]; other.habits = []; assert.equal(S.watchResident(st, other, h, 60000).ok, true); assert.equal(st.d, 2, "each mibi is paid for its own first sighting");
   const dock = st.mibis[2]; dock.habits = []; assert.equal(S.recordHabit(st, dock, h).ok, true); assert.equal(st.d, 2, "a habit the Companion saw on a walk is in the walk's yield");
 });
-test("T3 a released or with-you resident earns nothing; dt is clamped to 250 ms; a minute split over two visits earns; with every habit seen nothing is earned", () => {
+test("T3 a released or with-you resident earns nothing; dt is clamped to 250 ms; a minute split over two visits earns; with every habit seen one is earned a day", () => {
   const st = bench(), [a, b] = st.mibis; a.habits = []; b.habits = []; watchFor(st, a, 30000); watchFor(st, b, 1000); assert.equal(st.d, 0); assert.equal(watchFor(st, a, 30000).earned, 1, "30 s and 30 s");
   const s2 = bench(), [c, d] = s2.mibis; d.released = true; assert.equal(watchFor(s2, d, 120000).earned, 0); const sv = { with: c.id }; let e = 0; for (let i = 0; i < 400; i++) e += S.benchWatch(s2, sv, c, 250, settings).earned; assert.equal(e, 0);
   const s3 = bench(), [f] = s3.mibis; f.habits = []; S.benchWatch(s3, sv0, f, 10000, settings); for (let i = 0; i < 238; i++) S.benchWatch(s3, sv0, f, 250, settings); assert.equal(s3.d, 0, "239 steps of 250 ms is under a minute"); assert.equal(S.benchWatch(s3, sv0, f, 250, settings).earned, 1);
-  const fr = frameOf("S01"), s4 = bench(), [g] = s4.mibis; g.habits = [...fr.habits]; assert.equal(watchFor(s4, g, 120000).earned, 0); assert.equal(s4.d, 0);
+  const fr = frameOf("S01"), s4 = bench(), [g] = s4.mibis; g.habits = [...fr.habits]; assert.equal(watchFor(s4, g, 60000).earned, 1, "every habit seen: the day's one watch still pays 1"); assert.equal(watchFor(s4, g, 60000).earned, 0); assert.equal(s4.d, 1);
   const s5 = bench(), [k] = s5.mibis; k.habits = []; for (let i = 0; i < 10; i++) watchFor(s5, k, 60000); assert.ok(!k.habits.includes("calm"), "calm is felt in the field, never watched"); assert.equal(s5.d, k.habits.length);
 });
 test("T4 an old save with the day ledger loads clean: the ledger and trickleCap go, nothing else moves", () => {
@@ -323,4 +323,12 @@ test("T-219 case 5: with every place full Hatch now still hatches, pays once and
 test("T-219 case 6: with the free preset Hatch now hatches with no price, and the log line ends with no spend", () => {
   const free = { ...settings, instantGrowPreset: "free" }, st = twin(), s0 = [st.e, st.d, st.s], r = S.instantGrow(st, free, T0 + MIN);
   assert.equal(r.ok, true); assert.deepEqual([st.e, st.d, st.s], s0); assert.equal(st.bud, null); assert.equal(st.log.at(-1), hatchLog(st, r.mibi, S.spendText(0, 0, 0))); assert.ok(st.log.at(-1).endsWith(" · free"));
+});
+test("economy-tuning-1: a watch with every habit seen pays 1 Data, at most once a day; a new habit still pays and counts as the day's one", () => {
+  const st = bench(), [m] = st.mibis, fr = frameOf("S01"); m.habits = fr.habits.filter((h) => !["calm", "tiptoe", "stone-sense", "slab-lift", "break-through", "bank-dig", "high-look", "ride-current", "pod-carry", "dew-find", "find-hug", "fog-lift", "fog-wait", "catch-strike", "beacon-sit", "wind-stream", "wave-hello", "hop-down"].includes(h)); st.turn = 4;
+  assert.equal(watchFor(st, m, 60000).earned, 1, "the first watch of the day pays"); assert.equal(st.d, 1);
+  assert.equal(watchFor(st, m, 60000).earned, 0, "the second watch the same day pays nothing"); assert.equal(st.d, 1);
+  st.turn = 5; assert.equal(watchFor(st, m, 60000).earned, 1, "the next day pays again"); assert.equal(st.d, 2);
+  st.turn = 6; m.habits.pop(); assert.equal(watchFor(st, m, 60000).earned, 1, "a habit not seen before pays its 1"); assert.equal(st.d, 3);
+  assert.equal(watchFor(st, m, 60000).earned, 0, "and that was the day's one"); assert.equal(st.d, 3);
 });

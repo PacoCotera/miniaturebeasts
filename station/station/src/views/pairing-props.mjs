@@ -27,7 +27,7 @@ export function standOf(sp, mb, fr) {
   return placedAt(id, 96, 88) ? { id, disc: false, looks } : { id: faceOf(sp, mb, fr), disc: true, looks };
 }
 
-// The line picture 6 keeps for "what it takes, and how long": the price in the top bar's own signs and numbers ("⚡ 2 ❀ 2", the engine's crossCost), then the pod's time. What he is short of,
+// The line picture 6 keeps for "what it takes, and how long": the price in the top bar's own signs and numbers ("⚡ 1 ❀ 1", the engine's crossCost), then the pod's time. What he is short of,
 // or the refusal of a press, takes the whole line's place and is said in the screen's words ("Needs 2 Energy more"). A free pairing shows the time alone.
 function takesLine(st, settings, Sg, readout, refused) {
   const c = S.crossCost(settings), cost = [c.e ? "⚡ " + c.e : "", c.s ? "❀ " + c.s : ""].filter(Boolean).join(" ");

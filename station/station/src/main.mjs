@@ -23,7 +23,7 @@ import { startPackage, packageState } from "./package-baker.mjs";
 import { injectPortraitSource } from "./portrait-source.mjs";
 import * as cargo from "./intents/cargo.mjs";
 import * as frameIntents from "./intents/frame.mjs";
-import { onFaceMessage, frameIds as frameMarkIds, picture, goalNow } from "./host.mjs";
+import { onFaceMessage, narrowPage, frameIds as frameMarkIds, picture, goalNow } from "./host.mjs";
 import { warmLibraryNext, libraryWaiting } from "./pictures.mjs";
 import { probe, MasterPending, manifest as manifestOf, assetEntry, NOT_FINAL, NOT_IN_GOLDENS, BUILT_NOT_IN_GOLDENS } from "../../ui/assets.mjs";
 import { CORE, hooks, loadFrames, bootAssets, startFace, pump, tick, act, tap, drag, release, dockKey, LIB_ENV } from "./core.mjs";   // the loop, shared with the headless harness (prototypes/playtest)
@@ -55,7 +55,7 @@ function placeWindow(top = false) {
   win.pan = panFor(win.view, f.box, top ? { x: 0, y: 0 } : win.pan);   // a new screen with no ring on it: its top left (as the play page's window; a new screen's first two messages count, focusStep)
   vis.style.marginLeft = -win.pan.x * ZOOM + "px"; vis.style.marginTop = -win.pan.y * ZOOM + "px";
 }
-const PAGE_VIEWS = ["nursery", "pod", "holds", "pair", "land"];   // the Pods views drawn in the page window
+const PAGE_VIEWS = ["nursery", "pod", "cassette", "holds", "pair", "land"];   // the Pods views drawn in the page window
 function postFocus() {
   // the face still shows the last screen while the new one's pictures come: the page must not slide or pan for a screen not drawn yet
   if (CORE.held) return;
@@ -63,7 +63,8 @@ function postFocus() {
   let box = CORE.face.focusBox(); const screen = UI.idle ? "idle" : UI.screen;
   const plate = !!(FX.msg && clock.now - FX.msgAt < (FX.msgMs || 4000));
   if (plate && !(screen === "pods" && (UI.pods?.page != null || PAGE_VIEWS.includes(UI.pods?.view)))) box = PLATE_BOX;   // on a page screen the plate is drawn inside the page (frame.plate.page): no pan for it   // a message plate is up: the window shows it whole (it is centred on the screen), then goes back to the ring (the play page puts the window back where it was: `plate` below)
-  const page = screen === "pods" && (UI.pods?.page != null || PAGE_VIEWS.includes(UI.pods?.view));   // her page, the nursery and a pod's page (all the 530 x 600 window): the play page's side form shows them whole (layout.mjs `page`)
+  // her page, the nursery and a pod's page (all the 530 x 600 window): the play page's side form shows them whole (layout.mjs `page`)
+  const page = screen === "pods" && narrowPage;
   const k = screen + ":" + (box ? box.join(",") : "-") + (page ? ":page" : "") + (plate ? ":plate" : ""); if (k === focusPosted) return; focusPosted = k;
   if (EMBED) parent.postMessage({ t: "mb-focus", screen, box, page, plate }, location.origin);
   else { const r = focusStep(win.st, screen, box); win.st = r.st; win.focus = { screen, box }; placeWindow(r.top || (!box && screen === "pods" && (PAGE_VIEWS.includes(UI.pods.view)))); }   // the nursery and a pod's page draw their own ring and no face ring: with no plate up the window rests at their left edge (the whole 530 window)   // standalone on a phone: the page's own window follows the ring
@@ -90,13 +91,15 @@ stationEl.addEventListener("contextmenu", (e) => e.preventDefault());
     const rect = vis.getBoundingClientRect(), k = vis.width / rect.width;
     return { x: (event.clientX - rect.left) * k, y: (event.clientY - rect.top) * k };
   };
+  // a finger, or the mouse's main button
+  const pointed = (event) => event.pointerType === "touch" || (event.pointerType === "mouse" && event.button === 0);
   const onGlass = (event) => {
     const rect = vis.getBoundingClientRect();
     return event.clientX >= rect.left && event.clientX < rect.right && event.clientY >= rect.top && event.clientY < rect.bottom
       && !(event.target.closest && event.target.closest("button, a, input, select, textarea, .k, .panel, .dev, .debug, .foot"));
   };
   window.addEventListener("pointerdown", (event) => {
-    if (event.pointerType !== "touch") return; ids.add(event.pointerId);
+    if (!pointed(event)) return; ids.add(event.pointerId);
     if (ids.size > 1) { one = null; return; }
     if (onGlass(event)) one = { id: event.pointerId, at: performance.now(), ...panel(event), go: true, gesture: ++gestures };
   }, true);
@@ -107,7 +110,7 @@ stationEl.addEventListener("contextmenu", (e) => e.preventDefault());
     if (!one.go) drag(one.x, one.y, one.gesture, point.y - one.y, point.x - one.x);   // past the slack: a drag
   }, true);
   const end = (event, lifted) => {
-    if (event.pointerType !== "touch") return; ids.delete(event.pointerId);
+    if (event.pointerType !== "touch" && event.pointerType !== "mouse") return; ids.delete(event.pointerId);
     if (!one || event.pointerId !== one.id) return;
     const point = panel(event), start = one; one = null;
     const still = Math.hypot(point.x - start.x, point.y - start.y) <= TAP_PX, quick = performance.now() - start.at <= TAP_MS;

@@ -10,7 +10,9 @@ import { coatMaster } from "./stands.mjs";
 import { lookColours } from "./specimen.mjs";
 import { SIZES, shapePicture, picSizeOf } from "./trait-shape-pictures.mjs";
 import { cropSpecOf, cropPixels, coverWindow, ART, CHIP_WINDOW } from "./trait-crops.mjs";
-import { nurseryPicture, podPagePicture, pairingPicture, keys as paintKeys } from "./nursery-pictures.mjs";
+import {
+  paintedIcon, nurseryPicture, podPagePicture, cassettePagePicture, pairingPicture, keys as paintKeys
+} from "./nursery-pictures.mjs";
 
 // The colour of each chapter, as the discs and her page draw it.
 export const CH = { coat: "#f08a6a", face: "#7ec8f0", movement: "#9ad27a", stamina: "#c9a4f2", shape: "#f2a0c0", "legs-tail": "#6fe0d0", legs: "#6fe0d0", character: "#b8a0b0", glow: "#f2e68a", charge: "#f2e68a" };
@@ -183,6 +185,24 @@ export function pageStagePicture(r) {
   return out.rgba();
 }
 
+// The blue mark of a copy on a bar (a rounded bar, 16 wide, with a soft halo).
+function blueMark(out, x, mark) {
+  paintPage(out, x - 8, mark.y - mark.h / 2 - 3, x + 8, mark.y + mark.h / 2 + 3, (px, py) => {
+    const sd = rrectSd(px, py, x - 4, mark.y - mark.h / 2, 8, mark.h, 4), cover = clamp01(0.5 - sd);
+    if (sd > 8) return null;
+    if (cover <= 0) return [PAGE_BLUE, 0.3 * clamp01(1 - sd / 8)];
+    return [sd > -2 ? hex("#10202a").map((val) => val / 255) : PAGE_BLUE, cover];
+  });
+}
+// The marks of the copies a cassette wrote: the young one's blue marks (after the lens both copies) and, on the trait it wrote, the copy's
+// own blue mark (the lens draws both marks) with the small cassette above it.
+function copyMarks(out, scale, cassIcon) {
+  if (scale.cop) for (const x of scale.cop.xs) blueMark(out, x, scale.cop);
+  const cass = scale.cass;
+  if (!cass) return;
+  if (!cass.marked) blueMark(out, cass.x, cass);
+  paintedIcon(out, cassIcon, cass.icon);
+}
 // ---- her chapter: the scale (station-match-5; the accepted walk-4-scale and walk-4-copies) ----
 // One opaque picture (the Library's page, or her chapter's wide form with `panel`): her close up with the ring on the chapter's place (a lens of the same master, enlarged), or, once the lens has been pointed at the trait, the room at dusk with the
 // two copies she carries side by side in a blue lens; the tray (the chapter's ring, the trait chips with the one in hand lit), the kind's pictured ends and middle as round portraits, the bar, her gold mark, the
@@ -269,6 +289,7 @@ export function pageScalePicture(r) {
       const wid = c.rim === "gold" ? 4 : 2, col = c.rim === "gold" ? GOLD : PAGE_CREAM, al = c.rim === "gold" ? 1 : c.rim === "dash" ? 0.5 : 0.8;
       paintPage(out, x - 1, y - 1, x + s + 1, y + s + 1, (px, py) => { const sd = rrectSd(px, py, x, y, s, s, 13), e = clamp01(0.5 - sd) * clamp01(sd + wid + 0.5); if (e <= 0) return null; if (c.rim === "dash" && !dash(px, py, cx, cy, per)) return null; return [col, al * e]; });
       if (c.pill) { const P = Q.pill, pw = P.w, ph = P.h, pxx = cx - pw / 2, pyy = y + P.dy; paintPage(out, pxx - 1, pyy - 1, pxx + pw + 1, pyy + ph + 1, (px, py) => [c.pill === "blue" ? hex6("#8fd0e6") : GOLD, clamp01(0.5 - rrectSd(px, py, pxx, pyy, pw, ph, 10))]); } }
+    for (const c of Q.cards) if (c.cass) paintedIcon(out, r.cassIcon, c.cass);   // the small cassette on the card of the look it gave her
     for (const k of Q.kin) kinDisc(out, k); }   // the small faces: 28 lp discs in a ring (gold for her)
   for (const e of S.ends) {   // a round portrait: the kind's coat at that end in a 2 px cream ring on #141922; none placed, the plain disc
     paintPage(out, e.cx - e.d / 2 - 1, e.cy - e.d / 2 - 1, e.cx + e.d / 2 + 1, e.cy + e.d / 2 + 1, (x, y) => { const d = Math.hypot(x - e.cx, y - e.cy); return d <= e.d / 2 - 2 + 0.5 ? [hex6("#141922"), clamp01(e.d / 2 - 2 + 0.5 - d)] : d <= e.d / 2 + 0.5 ? [PAGE_CREAM, 0.7 * clamp01(e.d / 2 + 0.5 - d) * clamp01(d - (e.d / 2 - 2) + 0.5)] : null; });
@@ -282,7 +303,7 @@ export function pageScalePicture(r) {
   if (S.rough) { const [x0, x1, y, h] = S.rough; paintPage(out, x0 - 2, y - 2, x1 + 2, y + h + 2, (px, py) => { const sd = rrectSd(px, py, x0, y, x1 - x0, h, h / 2), e = clamp01(0.5 - sd); return e <= 0 ? null : sd > -2 ? [PAGE_GOLD, e] : [PAGE_GOLD, 0.34 * e]; }); }
   for (const [a, b] of S.seen ?? []) seenStretch(out, bx0 + a * (bx1 - bx0), bx0 + b * (bx1 - bx0), B.y - 5, B.h + 10);
   if (S.link) { const { x0, x1, y, h } = S.link; paintPage(out, x0 - 2, y - 1, x1 + 2, y + h + 1, (px, py) => { const sd = rrectSd(px, py, x0, y - 12, x1 - x0, h + 12, 8), e = clamp01(0.5 - sd), i = clamp01(0.5 - (sd + 2)); return py < y || e <= 0 ? null : [PAGE_BLUE, e - i]; }); }
-  if (S.cop) for (const x of S.cop.xs) paintPage(out, x - 8, S.cop.y - S.cop.h / 2 - 3, x + 8, S.cop.y + S.cop.h / 2 + 3, (px, py) => { const sd = rrectSd(px, py, x - 4, S.cop.y - S.cop.h / 2, 8, S.cop.h, 4), e = clamp01(0.5 - sd); if (sd > 8) return null; if (e <= 0) return [PAGE_BLUE, 0.3 * clamp01(1 - sd / 8)]; return [sd > -2 ? hex6("#10202a") : PAGE_BLUE, e]; });
+  copyMarks(out, S, r.cassIcon);
   for (const p of S.pins) {   // a pin: a 9 px stem, the mibi's 64 px face as a 34 px disc in a ring (gold and 2.5 px for her)
     paintPage(out, p.x - 1, p.top, p.x + 1, p.top + 9, () => [PAGE_CREAM, 0.6]);
     faceDisc(out, p.face, { cx: p.x, cy: p.top + 9 + 17, R: 17, wr: p.her ? 2.5 : 1.5 }, { rim: p.her ? PAGE_GOLD : PAGE_CREAM, alpha: p.her ? 1 : 0.75 }); }
@@ -290,6 +311,7 @@ export function pageScalePicture(r) {
     paintPage(out, x - R - 22, y - R - 22, x + R + 22, y + R + 22, (px, py) => { const q = Math.hypot(px - x, py - y); if (q <= R - 3) return [PAGE_GOLD, clamp01(R - 3 + 0.5 - q)]; if (q <= R) return [hex6("#1b202a"), 1]; if (q <= R + 2) return [PAGE_GOLD, clamp01(R + 2.5 - q)]; const g = clamp01(1 - (q - R - 2) / 20); return g > 0 ? [PAGE_GOLD, 0.5 * g * g] : null; }); }
   if (lg.dot) paintPage(out, lg.dot[0] - 12, lg.dot[1] - 12, lg.dot[0] + 12, lg.dot[1] + 12, (x, y) => { const q = Math.hypot(x - lg.dot[0], y - lg.dot[1]); return q <= 6 ? [PAGE_GOLD, clamp01(6.5 - q)] : q < 12 ? [PAGE_GOLD, 0.35 * (1 - (q - 6) / 6)] : null; });
   if (lg.bar) { const [x, y, w, h] = lg.bar; paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => [hex6("#8fd0e6"), clamp01(0.5 - rrectSd(px, py, x, y, w, h, 3))]); }
+  if (lg.cass) paintedIcon(out, r.cassIcon, lg.cass);
   return out.rgba();
 }
 
@@ -376,6 +398,7 @@ export function registerReading(r, env) {
     case "pageboard": return made(r.size[0], r.size[1], () => pageBoardPicture(r));
     case "nursery": return made(r.size[0], r.size[1], () => nurseryPicture(r));   // the nursery and a pod's page (nursery-pictures.mjs)
     case "podpage": return made(r.size[0], r.size[1], () => podPagePicture(r));
+    case "cassettepage": return made(r.size[0], r.size[1], () => cassettePagePicture(r));   // a cassette's page (cassettes-shelf-1)
     case "pairing": return made(r.size[0], r.size[1], () => pairingPicture(r));   // the pairing screen (station step 8-3)
     case "readdisc": return made(r.d + 8, r.d + 8, () => discPicture(r, env));
     default: return registerSlot({ id: r.id, w: r.size?.[0] ?? 1, h: r.size?.[1] ?? 1, until: "the reading screen" });
