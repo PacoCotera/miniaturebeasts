@@ -27,7 +27,12 @@ export function backToHolds(h) {
   p.ringBefore = null; p.first = 0;
 }
 
+// A finger on a chapter's name moves the ring there; every other key is the board's
 export function holdsIntent(h, target, verb) {
+  if (verb === "confirm" && target?.startsWith("chapter.")) return toChapter(pods(h), holdsOf(h.st, pods(h), 0).board, +target.slice(8));
+  return keysIntent(h, target, verb);
+}
+function keysIntent(h, target, verb) {
   const p = pods(h), max = h.specs.pods.regions.page.holds.strip.max;
   if (verb === "back") return closeHolds(h);
   const { board, place, row } = holdsOf(h.st, p, max); if (!board) return;
@@ -41,6 +46,11 @@ export function holdsIntent(h, target, verb) {
   // "Show the pods": the shelf with only the rows whose pods could bring that look
   p.ringBefore = p.ring; p.only = { trait: row.id, name: row.name, keys: news.keys, holdRow: place.row };
   p.view = "nursery"; p.ring = { z: "shelf", i: 0 }; p.first = 0;
+}
+// A finger on a chapter's name: the ring goes to that chapter's first row (the keys walk on from there).
+function toChapter(p, board, at) {
+  const first = board?.chapters[at]?.traits[0]; if (!first) return;
+  p.hold = { row: Math.max(0, board.flat.findIndex((f) => f.id === first.id)) };
 }
 // ✓ on a look of the strip: it becomes the kind's goal, and the ring stays with it on the block that takes the strip's place.
 function setGoalFrom(ctx, board, card) {
