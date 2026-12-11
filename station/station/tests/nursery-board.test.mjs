@@ -138,7 +138,7 @@ const fillOnly = (name) => Sg.only.replace("{trait}", name.toLowerCase());
 
 test("7. a pod is never read: the board does not move when a pod's hidden genome does", () => {
   const st = world(), kind = kindOf(st), before = JSON.stringify(B.boardOf(st, kind));
-  for (const p of st.tray) if (!p.parents) { const l = p.genome.loci; for (const id of Object.keys(l)) l[id] = [...l[id]].reverse(); }   // the same copies in the other order: nothing a pod says changes
+  for (const p of st.tray) if (!p.parents) { const l = p.genome.loci; for (const id of Object.keys(l)) if (l[id].length === 2) l[id] = [l[id][0], l[id][0]]; }   // the unmet mate's copy (copy 1) changed: a found row says only the wild one the Companion saw (copy 0), so nothing a pod says changes
   assert.equal(JSON.stringify(B.boardOf(st, kind)), before);
   for (const p of st.tray) if (p.parents) p.genome = structuredClone(st.tray.find((q) => !q.parents).genome);   // a pair's pod carries something else: its row still says only its parents' green
   assert.equal(JSON.stringify(B.boardOf(st, kind).flat.map((r) => [r.id, r.green])), JSON.stringify(JSON.parse(before).flat.map((r) => [r.id, r.green])));

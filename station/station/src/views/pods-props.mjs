@@ -7,7 +7,7 @@ import * as S from "../state.mjs";
 import { frameOf } from "../genome.mjs";
 import { req as reqOf } from "./requests.mjs";
 import { pageView } from "./page-props.mjs";
-import { nurseryView, podView } from "./nursery-props.mjs";
+import { nurseryView, podView, cassetteView } from "./nursery-props.mjs";
 import { holdsView } from "./holds-props.mjs";
 import { landView } from "./yourland-props.mjs";
 import { pairView } from "./pairing-props.mjs";
@@ -26,7 +26,8 @@ export function podsBuild(m, spec) {
   if (ui.view === "pair") { const v = pairView(view, m, spec, req); if (v) return v; }   // the pairing screen (views/pairing-props.mjs); a pick gone falls to the nursery below
   if (ui.view === "land") return landView(view, m, spec, req);   // your land (views/yourland-props.mjs): the Vivarium's "Your land" row
   if (ui.view === "holds") return holdsView(view, m, spec, req);   // what the pods hold (views/holds-props.mjs): the blue key in the nursery
-  return (ui.view === "pod" ? podView : nurseryView)(view, m, spec, req);   // the nursery and a pod's page (views/nursery-props.mjs): the shelf in rows, the capsules, Grow it
+  // the nursery and a pod's page (views/nursery-props.mjs): the shelf in rows, the capsules, Grow it
+  return (ui.view === "cassette" ? cassetteView : ui.view === "pod" ? podView : nurseryView)(view, m, spec, req);
 }
 
 // ---- the props message body ----

@@ -42,6 +42,7 @@
    "side": {"x": 886, "dy": 39, "role": "new"}
   },
   "markings": {"rect": [536, 388, 464, 20], "role": "body"},
+  "cassette": {"rect": [536, 412, 464, 20], "role": "quiet.blue", "below": 24, "note": "a young grown with a cassette (the accepted cassettes picture 8a): one blue line under the markings, strings.cassette; the goal's line and the foot stand `below` px lower. No line otherwise"},
   "foot": {"rect": [536, 416, 464, 20], "role": "quiet", "belowGoal": 28, "note": "with a goal line the foot sits one line lower (belowGoal px), under the goal line"},
   "goal": {"rect": [562, 416, 438, 20], "role": "body", "markRect": [536, 413, 20, 26], "note": "the breeding goal's line (strings.goal) straight under the markings line and, when she wears the look, its signed mark (goal-mark-20) before it, in line with the text; no line with no goal"}
  },
@@ -80,6 +81,7 @@
   "markingsNew": "Markings: {look}, new",
   "foot": "The rest of her page fills at the first look.",
   "goal": {"wears": "Your aim: she wears {look}.", "wearsFirst": "Your aim: she wears {look}, the first of your {kind}s.", "missCarries": "Your aim: not this time. She carries {look}.", "miss": "Your aim: not this time."},
+  "cassette": {"line": "From {Name}'s cassette: {words}", "first": "one copy of {look}", "next": "one of {look}"},
   "name": "Name her",
   "subject": "{kind}",
   "stays": "Not yet"

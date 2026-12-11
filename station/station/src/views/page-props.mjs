@@ -13,6 +13,7 @@ import { lookName } from "../nursery.mjs";
 import { fill } from "./words.mjs";
 import { boardColumns } from "../nursery-board.mjs";
 import { spreadPins } from "./pin-spread.mjs";
+import { gaveOf } from "../cassette-shelf.mjs";
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
@@ -66,6 +67,10 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
   const model = pageModel(st, fr, t, pagePod(st, mibi.id), others.map((x) => x.genome), false), isScale = model.shape === "scale", copies = isScale && !!model.copies;
   const hid = !isScale ? model.looks.find((l) => l.hidden) : null, shown = !isScale ? model.looks.find((l) => l.shows) : null, dusk = copies || !!hid;   // a set after the lens: the look she carries in one blue lens
   const Hd = Z.head, Bt = Z.button, Lg = Z.legend, texts = [], areas = [];
+  const gave = gaveOf(mibi),
+    gaveHere = gave?.looks.find((look) => look.trait.id === t.id) ?? null,
+    cassIcon = spec.regions.page.nursery.shelf.cassettes.icon;
+  // what a cassette gave her on this trait (picture 8b): her own record
   const text = (tx, x, base, role, align, w) => { if (tx) texts.push({ text: tx, x: Math.round(x), ...(w ? { w } : {}), base: Math.round(base), role, align }); };
   // the traits as buttons, left to right from the column's edge, three to a row (five are three and two), and wrapped sooner where one would pass Bt.right; the rows under them move down by what the buttons need, lens or not (nothing jumps when the lens is pressed)
   const chipW = (tr) => Math.round(Bt.pad + tr.name.length * Bt.perChar), cells = []; let cx = Bt.x, row = 0;
@@ -86,7 +91,18 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
   const lines = []; kindLine.split(" ").forEach((word) => { const last = lines.length - 1; if (last >= 0 && lines[last].length + 1 + word.length <= Z.kind.maxChars) lines[last] += " " + word; else lines.push(word); });
   lines.forEach((ln, i) => (copies ? text(ln, Bt.x, Bt.y + Bt.base + i * Z.kind.pitch, Z.kind.role, "l") : text(ln, Z.kind.x, T + Z.kind.base + i * Z.kind.pitch, Z.kind.role, "l")));   // a scale after the lens: the sentence stands where the buttons were
   // the scale: the kind's pictured ends and middle, the bar, her mark, the others' faces
-  const sc = { ends: [], bar: null, rough: null, she: null, cop: null, link: null, pins: [], legend: { dot: null, bar: null } };
+  const sc = {
+    ends: [], bar: null, rough: null, she: null, cop: null, link: null, pins: [], cass: null, legend: { dot: null, bar: null, cass: null }
+  };
+  // the right key: the dashed stretch's ("roughly known"), or, on a trait
+  // the cassette wrote, the blue copy's: a small cassette, the blue bar and whose
+  const blueKey = (words, up = 0) => { const width = Math.round(words.length * Lg.perChar), base = Lg.base - up; sc.legend.bar = [
+    Lg.right - width - Lg.barGap - Lg.barW, base - 15, Lg.barW, Lg.barH
+  ]; text(words, Lg.right, base, Lg.blueRole, "r");
+    if (gaveHere) {
+      const cass = Z.sc.cass;
+      sc.legend.cass = [sc.legend.bar[0] - cass.keyGap - cass.d, base - 15 + Math.round((Lg.barH - cass.d) / 2), cass.d, cass.radius];
+    } };   // up: a line above the key's own (after the lens the left key is long)
   if (isScale) {
     const mast = roundOf(sid, t.id) ?? [null, null, null], A = Z.sc.anchor, B = Z.sc.bar;
     [0, 0.5, 1].forEach((s, i) => { sc.ends.push({ cx: X(s), cy: top + A.d / 2, d: A.d, master: mast[i], ...roundWindowOf(sid, t.id, i) }); if (i !== 1) text(model.ends[i / 2], clamp(X(s) - Z.end.w / 2, Bt.x, Bt.right - Z.end.w), top + A.wordBase, A.role, "c", Z.end.w); });
@@ -98,27 +114,55 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
     const near = others.map((o) => ({ mibi: o, at: scalePlace(fr, t, o.genome)?.shows })).filter((x) => x.at != null);
     spreadPins(near.map((x) => x.at), pts).forEach((at, i) => {
       const o = near[i].mibi; sc.pins.push({ x: X(at), top: pinTop, face: faceOf(sid, o, fr), her: false }); pts.push(at); text(S.cap(o.name), X(at) - P.w / 2, pinTop + P.name, P.role, "c", P.w); });
+    const cassAt = (x) => {
+      const cass = Z.sc.cass, y = top + Z.sc.cop.cy, high = Z.sc.cop.h;
+      return { x, y, h: high, icon: [x - cass.d / 2, y - high / 2 - cass.gap - cass.d, cass.d, cass.radius] };
+    };
+    // the copy the cassette wrote: a blue mark with the small cassette above it (the mark is her own
+    // copy's place; the two copies show only after the lens, this one always), the key at the foot says whose
+    if (gaveHere && !copies) {
+      const place = scalePlace(fr, t, mibi.genome)?.copies?.[gave.at];
+      if (place != null) sc.cass = cassAt(X(place));
+    }
+    if (gaveHere && copies) sc.cass = { ...cassAt(X(model.copies[gave.at])), marked: true };
     if (copies) { sc.cop = { xs: model.copies.map(X), y: top + Z.sc.cop.cy, h: Z.sc.cop.h }; const [a, b] = model.copies.map(X).sort((p, q) => p - q); sc.link = { x0: a, x1: b, y: top + Z.sc.link.y, h: Z.sc.link.h }; }
     else { const say = gapSay(pts, Z.x1 - Z.x0, Sg.scaleNone, Z.sc.say); say?.lines.forEach((l, i) => text(l, X(say.mid) - Z.sc.say.w / 2, top + Z.sc.say.base + i * Z.sc.say.pitch, Z.sc.say.role, "c", Z.sc.say.w)); }
     // the key at the column's foot: what the gold mark and the blue marks are (the lens has said the blue ones); after the lens, what the two copies mean for a young
-    if (copies) text(Sg.scaleYoung, Lg.x, Lg.base, Lg.blueRole, "l");
+    if (copies) {
+      text(Sg.scaleYoung, Lg.x, Lg.base, Lg.blueRole, "l");
+      if (gaveHere) blueKey(fill(Sg.cassetteKey, { Name: gave.name }), Z.sc.cass.keyUp);
+    }
     else { if (model.shows != null) { sc.legend.dot = [Lg.dotX, Lg.base + Lg.dotDy]; text(Sg.scaleHere, Lg.x + 20, Lg.base, Lg.role, "l"); }
-      const u = Sg.scaleUnknown, w = Math.round(u.length * Lg.perChar); sc.legend.bar = [Lg.right - w - Lg.barGap - Lg.barW, Lg.base - 15, Lg.barW, Lg.barH]; text(u, Lg.right, Lg.base, Lg.blueRole, "r"); }
+      blueKey(gaveHere ? fill(Sg.cassetteKey, { Name: gave.name }) : Sg.scaleUnknown); }
   }
   // a set: one card a look (gold what she shows, a dashed blue rim the look she carries once the lens showed it, a dashed pale rim a look none of yours has), its word, and the small faces of yours that show or carry it
   const set = { cards: [], kin: [], pill: { w: Z.set.pill.w, h: Z.set.pill.h, dy: Z.set.pill.dy } };
   if (!isScale) {
     const Q = Z.set, n = model.looks.length, cardTop = T + Q.top, theirs = others.map((o) => ({ o, looks: shapeModel(fr, t, o.genome).looks }));
     text(Sg.setNote, Q.say.x, Q.say.base, Q.say.role, "l");   // the key at the column's foot
+    let marked = false;
     model.looks.forEach((l, i) => {
       const x = Q.x0 + (n > 1 ? Math.round((i * (Q.x1 - Q.x0 - Q.card)) / (n - 1)) : 0), rim = l.shows ? "gold" : l.hidden ? "blue" : l.none ? "dash" : "solid", sq = squareOf(sid, t.id, l.look), kin = [];
-      set.cards.push({ x, y: cardTop, s: Q.card, rim, master: sq?.master ?? null, window: sq?.window ?? null, bright: l.hidden ? 1.25 : 1, pill: l.shows ? "gold" : l.hidden ? "blue" : "" });
-      if (l.shows || l.hidden) text(l.shows ? Sg.setShows : Sg.setCarries, x + Q.card / 2 - Q.pill.w / 2, cardTop + Q.pill.dy + Q.pill.base, Q.pill.role, "c", Q.pill.w);
+      const given = gaveHere && l.look === gaveHere.word && (l.shows || l.hidden) ? [
+        x + Q.card - 8, cardTop - 14, Z.sc.cass.d, Z.sc.cass.radius
+      ] : null;
+      // the card of the look the cassette gave her
+      if (given) marked = true;
+      // a blend lights two cards (bands and patches): one "she shows", on the first, the pills would meet
+      const pillHere = !l.shows || i === model.looks.findIndex((x) => x.shows);
+      set.cards.push({
+        x, y: cardTop, s: Q.card, rim, ...(given ? { cass: given } : {}), master: sq?.master ?? null, window: sq?.window ?? null,
+        bright: l.hidden ? 1.25 : 1, pill: l.shows && pillHere ? "gold" : l.hidden ? "blue" : ""
+      });
+      if ((l.shows && pillHere) || l.hidden) text(
+        l.shows ? Sg.setShows : Sg.setCarries, x + Q.card / 2 - Q.pill.w / 2, cardTop + Q.pill.dy + Q.pill.base, Q.pill.role, "c", Q.pill.w
+      );
       text(l.look, x - 7, cardTop + Q.label.base, Q.label[l.shows ? "shows" : l.hidden ? "carries" : l.none ? "none" : "role"] ?? Q.label.role, "c", Q.card + 14);
       if (l.shows) kin.push({ face: faceOf(sid, mibi, fr), her: true });
       for (const q of theirs) if (q.looks[i]?.shows) kin.push({ face: faceOf(sid, q.o, fr), her: false });
       const K = Q.kin, w = kin.length * K.d + Math.max(0, kin.length - 1) * K.gap; kin.forEach((k, j) => set.kin.push({ ...k, x: Math.round(x + Q.card / 2 - w / 2 + j * (K.d + K.gap)), y: cardTop + K.dy - K.d / 2, d: K.d }));
     });
+    if (marked) blueKey(fill(Sg.cassetteKey, { Name: gave.name }));
   }
   // the picture: her close up with the ring on the chapter's place; after the lens, dimmed, with the two copies (a set: the look she carries) in one blue lens
   let body, lens, halves = null;
@@ -127,7 +171,11 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
     halves = hid ? (sq ? [sq.master] : null) : mast ? model.copies.map((c) => mast[c < 0.5 ? 0 : 2]) : null; }
   else { const C = Z.close, bh = Math.round((C.body.w * 312) / 304), [fx, fy] = closeOf(sid, ch.id);
     body = C.body; lens = { cx: C.body.left + Math.round(fx * C.body.w), cy: C.body.top + Math.round(fy * bh), d: C.d, zoomW: C.zoomW, fx, fy }; }
-  const pic = { species: sid, ...coatProp(sid, mibi, fr), size: [W, H], dusk, copies, body, lens, halves, panel: { x: Z.panel.x }, ring: { cx: Hd.cx, cy: Hd.cy, s: Hd.ring, chapter: ch.id, petals }, chips, sc, set };
+  const pic = {
+    species: sid, ...coatProp(sid, mibi, fr), size: [W, H], dusk, copies, body, lens, halves, panel: { x: Z.panel.x },
+    ring: { cx: Hd.cx, cy: Hd.cy, s: Hd.ring, chapter: ch.id, petals }, chips, sc, set,
+    ...(gaveHere ? { cassIcon: { id: cassIcon.id, window: cassIcon.window } } : {})
+  };
   const stage = req({ kind: "pagescale", id: `pagescale:${sid}:${hash(JSON.stringify(pic))}`, ...pic });
   return { page: { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } }, areas, lens: S.canLens(mibi, ch, t) };
 }

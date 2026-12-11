@@ -6,6 +6,8 @@
 //   podpage: { size (the wide form's stage), left: [x, y, w, h] (the wall), panel: { ground }, shelfTop, goal ({ id, x, y } | null), pod: { id, w, cx, foot }, faces: [{ id, x, y, d }], bars, cards (a pair pod's, as pairing's), ring: [x, y, w, h, radius] | null, letgo: [x, y, w, h, radius], letgoRing }
 import { cropOf, signedMark, seenStretch, Pane, pixels as masterPixels, paintPage, rrectSd, sprite, discClip, PAGE_ORANGE, PAGE_INK, PAGE_GOLD, PAGE_CREAM } from "./reading-pictures.mjs";
 import { assetEntry, asset as assetOf } from "../../ui/assets.mjs";
+import { cropPixels } from "./trait-crops.mjs";
+import { resample } from "./layered-stand.mjs";
 
 // a master's pixels, or a built picture's (the pod: registered by the same props, made by pictures.mjs); null when it is neither
 const pixels = (id) => { const e = assetEntry(id); if (!e || e.status === "empty") return null; return e.file ? masterPixels(id) : assetOf(id)?.rgba?.() ?? null; };
@@ -63,6 +65,41 @@ function orderChip(out, [x, y, w, h]) {
   };
   paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, cover);
 }
+// a shelf row's frame: the ring on the one the ring stands on, else a faint plate
+function rowFrame(out, wid) {
+  if (wid.ring) ring(out, [wid.x, wid.y, wid.w, wid.h, wid.radius], wid.ringBorder ?? 2.5);
+  else paintPage(
+    out, wid.x, wid.y, wid.x + wid.w, wid.y + wid.h, (px, py) => [[1, 1, 1], 0.04 * clamp01(0.5 - rrectSd(px, py, wid.x, wid.y, wid.w, wid.h, wid.radius))]
+  );
+}
+// The cassette written into a growing capsule: the pill under the minutes, with the small cassette in it (picture 7).
+function markPicture(out, mark) {
+  const [mx, my, mw, mh] = mark.rect;
+  pill(out, [mx, my, mw, mh, mh / 2], PAGE_INK, 0.8);
+  paintedIcon(out, mark.icon, mark.iconAt);
+}
+// A dimmed row: the panel's ground over it. veil(row, dim)
+const veilOf = (out, ground) => (wid, dim) => paintPage(
+  out, wid.x, wid.y, wid.x + wid.w, wid.y + wid.h,
+  (px, py) => [ground.map((val) => val / 255), dim * clamp01(0.5 - rrectSd(px, py, wid.x, wid.y, wid.w, wid.h, wid.radius))]
+);
+// A row of the Cassettes block (cassettes-shelf-1): the row's frame and the small cassette, a window on the signed painting.
+function cassetteRowPicture(out, row, veil) {
+  rowFrame(out, row);
+  paintedIcon(out, row.icon, [row.icon.x, row.icon.y, row.icon.d, row.icon.radius]);
+  if (row.dim) veil(row, row.dim);
+}
+// A pod row of the shelf: the ring when the cassette in hand can go in it, the frame, the plank, the pods, the parents' faces, the goal and the tag.
+function podRowPicture(out, row, veil) {
+  if (row.mark === "take") ring(out, [row.x, row.y, row.w, row.h, row.radius], 2, CASSETTE_BLUE);   // the cassette in hand: this pod can take it
+  rowFrame(out, row);
+  if (row.wood) plank(out, row.wood[0], row.wood[1], row.wood[2]);
+  for (const p of row.pods) { const px = pixels(p.id); if (px) sprite(out, px, 144, 176, p.x, Math.round(p.foot - (p.w * 176) / 144), p.w); }
+  for (const f of row.faces ?? []) face(out, f);
+  if (row.goal) signedMark(out, row.goal);
+  if (row.tag) { const [x, y, tw, th] = row.tag; paintPage(out, x - 1, y - 1, x + tw + 1, y + th + 1, (px, py) => [PAGE_GOLD, clamp01(0.5 - rrectSd(px, py, x, y, tw, th, th / 2))]); }
+  if (row.dim) veil(row, row.dim);
+}
 export function nurseryPicture(r) {
   const [W, H] = r.size, [, , LW, LH] = r.left, out = new Pane(W, H);
   backdrop(out, LH, LW, r.panel.ground.map((v) => v / 255));
@@ -73,21 +110,19 @@ export function nurseryPicture(r) {
     at(L.interior);
     if (c.pod) { const px = pixels(c.pod.id); if (px) sprite(out, px, 144, 176, Math.round(c.x + c.pod.cx - c.pod.w / 2), Math.round(c.y + c.pod.foot - (c.pod.w * 176) / 144), c.pod.w); }
     if (c.young) standing(out, { ...c.young, x: c.x + c.young.x, y: c.y + c.young.y });
+    if (c.mark) paintedIcon(out, c.mark.icon, c.mark.glass);   // the cassette that was written, in the glass beside the pod (picture 7)
     at(L.glass);
     at(L.shell);
     if (c.state === "growing" || c.state === "ready") { const x1 = c.bar[0] + Math.max(1, Math.round((c.bar[1] - c.bar[0]) * c.progress));   // from its first pixel, as the Incubator's bar (owner #18: a growing pod shows it grows)
     at(L.bar, { clip: (X) => (X - c.x < x1 ? 1 : 0) }); }
     if (c.ring) ring(out, c.ring, r.ringBorder ?? 3);
+    if (c.mark) markPicture(out, c.mark);
     if (c.badge) { const [x, y, w, h, tone] = c.badge; pill(out, [x, y, w, h, h / 2], PAGE_INK, tone === "ready" ? 0.92 : 0.8); if (tone === "ready") paintPage(out, x, y, x + w, y + h, (px, py) => { const sd = rrectSd(px, py, x, y, w, h, h / 2); return sd > -1.5 ? [PAGE_GOLD, clamp01(0.5 - sd)] : null; }); }
   }
-  for (const w of r.rows) {
-    const rc = [w.x, w.y, w.w, w.h, w.radius]; if (w.ring) ring(out, rc, w.ringBorder ?? 2.5); else paintPage(out, w.x, w.y, w.x + w.w, w.y + w.h, (px, py) => [[1, 1, 1], 0.04 * clamp01(0.5 - rrectSd(px, py, w.x, w.y, w.w, w.h, w.radius))]);
-    if (w.wood) plank(out, w.wood[0], w.wood[1], w.wood[2]);
-    for (const p of w.pods) { const px = pixels(p.id); if (px) sprite(out, px, 144, 176, p.x, Math.round(p.foot - (p.w * 176) / 144), p.w); }
-    for (const f of w.faces ?? []) face(out, f);
-    if (w.goal) signedMark(out, w.goal);
-    if (w.tag) { const [x, y, tw, th] = w.tag; paintPage(out, x - 1, y - 1, x + tw + 1, y + th + 1, (px, py) => [PAGE_GOLD, clamp01(0.5 - rrectSd(px, py, x, y, tw, th, th / 2))]); }
-  }
+  const veil = veilOf(out, r.panel.ground);
+  // a dimmed row: the panel's ground over it
+  for (const w of r.rows) podRowPicture(out, w, veil);
+  for (const row of r.cassettes ?? []) cassetteRowPicture(out, row, veil);
   if (r.chip) orderChip(out, r.chip);
   if (r.arrival) arrivalPicture(out, r.arrival);
   keys(out, r.keys);
@@ -199,6 +234,49 @@ export function pairingPicture(r) {
   return out.rgba();
 }
 
+// The cassette on the pod's page (design 12-11, art's ruling): the signed cut-out standing on the
+// wood beside the pod, its base on the pod's ground line, about half the pod's height and never over maxH,
+// its shadow under it. Both are reduced once to the size they are drawn
+// at. B: pods.json cassette.beside; pod: { cx, foot, w } as the pod is placed.
+const caseCuts = new Map();
+function standingCase(out, beside, pod) {
+  const podH = Math.round((pod.w * 176) / 144),
+    high = Math.min(beside.maxH, Math.round(podH * beside.half)),
+    cut = assetEntry(beside.id),
+    shade = assetEntry(beside.shadow);
+  if (!cut || cut.status === "empty") return;
+  const wide = Math.round((high * cut.w) / cut.h),
+    reduced = (id, en, dw, dh) => {
+      const key = `${id}:${dw}x${dh}`;
+      let shot = caseCuts.get(key);
+      if (!shot) {
+        const px = pixels(id);
+        if (!px) return null;
+        shot = cropPixels({ ...en, rgba: px }, [0, 0, en.w, en.h], dw, dh, resample);
+        caseCuts.set(key, shot);
+      } return shot;
+    };
+  if (shade && shade.status !== "empty") {
+    const shadeW = Math.round(wide * beside.shadowK), shadeH = Math.max(2, Math.round((shadeW * shade.h) / shade.w));
+    const shot = reduced(beside.shadow, shade, shadeW, shadeH);
+    if (shot) sprite(out, shot.rgba, shadeW, shadeH, Math.round(beside.cx - shadeW / 2), pod.foot - Math.round(shadeH / 2), shadeW);
+  }
+  const shot = reduced(beside.id, cut, wide, high);
+  if (shot) sprite(out, shot.rgba, wide, high, Math.round(beside.cx - wide / 2), pod.foot - high, wide);
+}
+// A cassette in the slot (cassettes-slot-1; picture 5): the small cassette beside the pod, the slot button with whose cassette it is.
+function slotPicture(out, pic) {
+  const held = pic.cassette;
+  if (!held) return;
+  const [sx, sy, sw, sh] = held.slot.rect;
+  standingCase(out, held.beside, pic.pod);
+  paintPage(
+    out, sx - 1, sy - 1, sx + sw + 1, sy + sh + 1,
+    (px, py) => [[1, 1, 1], 0.07 * clamp01(0.5 - rrectSd(px, py, sx, sy, sw, sh, held.slot.radius))]
+  );
+  paintedIcon(out, held.icon, held.slot.iconAt);
+  if (held.slot.ring) ring(out, [sx, sy, sw, sh, held.slot.radius], held.slot.border);
+}
 export function podPagePicture(r) {
   const [W, H] = r.size, [, , LW, LH] = r.left, out = new Pane(W, H);
   backdrop(out, LH, LW, r.panel.ground.map((channel) => channel / 255));   // the wall at the left, the panel's ground at the right
@@ -212,6 +290,52 @@ export function podPagePicture(r) {
   for (const f of r.faces ?? []) face(out, f);
   if (r.ring) ring(out, r.ring, 2.5);
   landPictures(out, r);
+  slotPicture(out, r);
   if (r.letgo) { const [x, y, w, h, rad] = r.letgo; paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => [[1, 1, 1], 0.07 * clamp01(0.5 - rrectSd(px, py, x, y, w, h, rad))]); if (r.letgoRing) ring(out, r.letgo, 2); }
+  return out.rgba();
+}
+
+// A cassette's page (cassettes-shelf-1; the accepted cassettes picture 4): the signed
+// painting of the case on its shelf, used whole and cropped to the wall (r.art: the master, its size,
+// the width it is drawn at and how much of its left edge is dropped), and on the panel what it
+// carries: a scale a bar with the cassette's blue mark and a small cassette above it, a set the
+// kind's cards with a blue rim and the small cassette on the one it
+// carries. The bars and cards are readings. The words come over it from the props.
+// cassettepage: { size, left, panel: { ground }, art: { id, w, scaled, crop }, icon: { id, size }, bars: [{ x, y,
+// w, h, mark: { cx, w, h, y, icon: [x, y, size] } }], cards: [{ id, crop, x, y, d, carried, icon: [x, y, size] }] }
+const CASSETTE_BLUE = [0.55, 0.8, 0.95];
+// The small cassette on the Station (art's ruling, 12-11): a window of the signed
+// painting of the case, as the trait pictures cut theirs, reduced once to the icon's size and
+// drawn with the rows' corner radius. icon: { id, window: [x, y, w, h] }; at: [x, y, d, radius].
+const iconCuts = new Map();
+export function paintedIcon(out, icon, [x, y, size, radius]) {
+  const key = `${icon.id}:${icon.window}:${size}`; let cut = iconCuts.get(key);
+  if (!cut) {
+    const en = assetEntry(icon.id), px = en && en.status !== "empty" ? pixels(icon.id) : null; if (!px) return;
+    cut = cropPixels({ ...en, rgba: px }, icon.window, size, size, resample); iconCuts.set(key, cut);
+  }
+  sprite(out, cut.rgba, size, size, x, y, size, { clip: (px, py) => clamp01(0.5 - rrectSd(px, py, x, y, size, size, radius)) });
+}
+export function cassettePagePicture(pic) {
+  const [wide, tall] = pic.size, [, , LW] = pic.left, out = new Pane(wide, tall), ground = pic.panel.ground.map((val) => val / 255);
+  for (let i = 0; i < wide * tall; i++) { out.c.set(ground, i * 3); out.a[i] = 1; }
+  const art = pixels(pic.art.id);
+  if (art) sprite(out, art, pic.art.w, pic.art.w, -pic.art.crop, 0, pic.art.scaled, { clip: (x) => (x < LW ? 1 : 0) });
+  for (const bar of pic.bars) {
+    track(out, bar.x, bar.y, bar.w, bar.h);
+    const mark = bar.mark;
+    paintPage(
+      out, mark.cx - mark.w, mark.y - 1, mark.cx + mark.w, mark.y + mark.h + 1,
+      (px, py) => [CASSETTE_BLUE, clamp01(0.5 - rrectSd(px, py, mark.cx - mark.w / 2, mark.y, mark.w, mark.h, mark.w / 2))]
+    );
+    paintedIcon(out, pic.icon, mark.icon);
+  }
+  for (const card of pic.cards) {
+    const { x, y, d: size } = card, i = size - 4;
+    paintPage(out, x - 1, y - 1, x + size + 1, y + size + 1, (px, py) => [[1, 1, 1], 0.12 * clamp01(0.5 - rrectSd(px, py, x, y, size, size, 8))]);
+    const cr = card.id ? cropOf(card.id, card.crop, i, i) : null;
+    if (cr) sprite(out, cr.rgba, i, i, x + 2, y + 2, i, { clip: (px, py) => clamp01(0.5 - rrectSd(px, py, x + 2, y + 2, i, i, 6)) });
+    if (card.carried) { ring(out, [x, y, size, size, 8], 2, CASSETTE_BLUE); paintedIcon(out, pic.icon, card.icon); }
+  }
   return out.rgba();
 }

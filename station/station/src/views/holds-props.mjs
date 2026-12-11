@@ -18,7 +18,7 @@ const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h
 // The board of the kind the ring is on: the kind (the ring's row on the shelf, else the first row, else your first mibi), or null.
 const boardFor = (st, ui) => {
   const rows = N.shelfRows(st, ui.order ?? "newest");
-  const kind = ui.holdKind ?? boardKind(st, rows, ringOf(st, ui, rows));
+  const kind = ui.holdKind ?? boardKind(st, rows, ringOf(st, ui, rows.length));
   return kind == null ? null : boardOf(st, kind, ui.order ?? "newest");
 };
 // The board, the goal's block when the kind has a goal (it stands in the strip's place) and where the ring is (holds-ring.mjs;

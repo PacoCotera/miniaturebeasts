@@ -70,6 +70,12 @@ export function drawName(st, pool = {}) {
   for (const c of namePool(pool)) { const k = nameKey(c); if (/\d/.test(c) || [...c].length > NAME_MAX || used.has(k)) continue; st.namesUsed.push(k); return c; }
 }
 export const PLACE_WORD = { meadow: "meadow", pond: "pond edge", rock: "rock field", wood: "wood", cave: "cave" };
+// Where something lay, as a phrase after "found": in the meadow, at the pond
+// edge, by the rocks, in the wood (one place for the pod's page and the cassette's).
+export const PLACE_AT = {
+  meadow: "in the meadow", pond: "at the pond edge", rock: "by the rocks", wood: "in the wood", cave: "in the cave"
+};
+export const placeAt = (place) => PLACE_AT[place] ?? "in the wild";
 // The origin line is one sentence: "Found <where>, <what happened>." Each half is at most 24 characters with its comma or full stop, so the sentence breaks after the comma (design/style-guide/station-layouts.md, Pods, Origin).
 export const FOUND_WORD = { meadow: "in the meadow", pond: "at the pond edge", rock: "on the rock field", wood: "in the wood", cave: "in the cave" };
 export const FIND_WORD = { shake: "as {who} shook dry", calm: "as {who} felt safe", curl: "as {who} curled up", meal: "as {who} ate well", grab: "after a grab for fruit", warm: "as {who} warmed up", dig: "in a fresh hole", fog: "in a fog bank", still: "as {who} settled", air: "as {who} aired out", slab: "it lay under a slab", ground: "it lay buried", deep: "it lay deep below", cave: "it lay buried", shed: "of {name}'s line" };   // shed: a returned mibi's pod; the words are a placeholder until the copywriter's C18 lands (owed)
@@ -323,18 +329,25 @@ export const bayCrates = (st) => (Array.isArray(st.bayHeld) ? st.bayHeld : []).f
 // The cassettes the Companion brought home (cassettes-build-1a3, owner 12-11 "yes, as drawn"). At each dock the Companion lists every
 // one it carried or has brought, in its save's `cassettes`; the dock keeps each once, by its realm and number, in `st.cassettes`. A kept
 // cassette waits: whose bed (the owner's id and name), the looks' words, the genes and the realm's seed. A row that is not whole is
-// skipped, never an error. The Station shows none yet.
+// skipped, never an error. The nursery's shelf lists the waiting ones (cassette-shelf.mjs).
 const cassetteRowOk = (row) => !!row && Number.isInteger(row.no) && Number.isInteger(row.seed) && Number.isInteger(row.owner)
   && typeof row.name === "string" && Array.isArray(row.words) && !!row.cassette && typeof row.cassette === "object";
 const cassetteKey = (row) => row.seed + ":" + row.no;
 export function keepCassettes(st, sv) {
   if (!Array.isArray(st.cassettes)) st.cassettes = [];
   const listed = sv && Array.isArray(sv.cassettes) ? sv.cassettes : [];
-  const fresh = listed.filter(cassetteRowOk).filter((row) => !st.cassettes.some((kept) => kept.key === cassetteKey(row)));
+  const known = (key) => st.cassettes.some((kept) => kept.key === key) || (st.cassettesUsed ?? []).includes(key) ||
+    (st.tray ?? []).some((pod) => pod.cassette?.key === key);
+  // waiting, used up, or in a pod
+  const fresh = listed.filter(cassetteRowOk).filter((row) => !known(cassetteKey(row)));
   for (const row of fresh) {
     const { seed, no, owner, name } = row;
     const words = row.words.map(String);
-    st.cassettes.push({ key: cassetteKey(row), seed, no, owner, name, words, cassette: structuredClone(row.cassette) });
+    st.cassettes.push({
+      key: cassetteKey(row), seed, no, owner, name, words, ...(typeof row.place === "string" ? { place: row.place } : {}),
+      cassette: structuredClone(row.cassette)
+    });
+    // place: where it lay, when the Companion lists it (a place key, PLACE_WORD)
   }
   return fresh.length;
 }
@@ -1154,7 +1167,13 @@ function hatchBud(st, settings, now, line) {
   const name = drawName(st);
   // a founder opens known in every chapter but a shut sealed one; a bred child only where the Station could be sure (switch parents matched), the rest read later
   const read = B.kind === "cross" ? [...(B.read || [])] : fr.chapters.filter((c) => (B.read || []).includes(c.id) || !shutSealed(c, settings)).map((c) => c.id);
-  const m = { id, name, sp: B.sp, species: B.species, gs: B.gs, born: st.turn, ...(now >= GOOD_CLOCK ? { since: now } : {}), from: B.from, mem: null, outings: 0, notches: 0, bonded: false, genome: B.genome, sha: B.sha, code: B.code, read, parents: B.parents, room: null, slot: null, bay: null, paint: B.paint ?? null, released: false, shaped: B.shaped || [] };
+  const m = {
+    id, name, sp: B.sp, species: B.species, gs: B.gs, born: st.turn, ...(now >= GOOD_CLOCK ? { since: now } : {}), from: B.from, mem: null,
+    outings: 0, notches: 0, bonded: false, genome: B.genome, sha: B.sha, code: B.code, read, parents: B.parents, room: null, slot: null,
+    bay: null, paint: B.paint ?? null, released: false, shaped: B.shaped || [],
+    ...(B.cassette ? { cassette: structuredClone(B.cassette) } : {})
+  };
+  // a young grown with a cassette keeps whose it was and which copy it wrote: her own record
   for (const ch of fr.chapters) if (read.includes(ch.id)) for (const [t, ls] of chapterLooks(fr, ch, m.genome)) guideAdd(st, fr.species.id, t, ls);
   m.page = { looked: [], sights: {}, carried: {} };   // her page starts empty: a chapter about her body fills at its first look, one about what she does by watching her (pageLook, pageSight)
   st.caps[at] = { young: id, mibi: m, unnamed: true };   // the hatch card shows until she is named (her ✓ on the capsule opens it again)
