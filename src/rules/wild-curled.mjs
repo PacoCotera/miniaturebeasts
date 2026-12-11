@@ -1,5 +1,6 @@
-// Whether a wild Loika or Untuva is drawn curled: the reference's curledNow (index.html f901589 :2103), a sleeper at her bed whose ease is 0. Stirred
-// (ease 1) she shows her idle with her ears up. Render reads no rules, so main asks this for each creature before a draw (main-fx.mjs).
+// Whether a wild Loika or Untuva is drawn curled: the reference's curledNow (index.html f901589 :2103), a sleeper at her bed whose ease
+// is 0. Stirred (ease 1) she shows her idle with her ears up. Render reads no rules, so main asks this
+// for each creature before a draw (main-fx.mjs).
 import { SP_LOIKA, SP_UNTUVA } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { habit_asleep } from './habit.mjs';

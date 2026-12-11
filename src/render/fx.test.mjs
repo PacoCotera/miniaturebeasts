@@ -230,7 +230,8 @@ test('a Loika\'s game frames: four idle ones a beat (417 ms), six walk ones a ha
   assert.ok(wild_pose(fx, g, i, 8500 + WILD_TWEEN_MS, 1).at < 4);
 });
 
-test('an Untuva draws her game frames as a Loika does (idle a beat, walk a half step) and eats in her four eat frames, but has no alert or shake picture', () => {
+test('an Untuva draws her game frames as a Loika does (idle a beat, walk a half step) and eats in her four eat frames, '
+  + 'but has no alert or shake picture', () => {
   const g = game_new();
   game_cr_clear(g);
   const i = game_cr_add(g, cr_spec({ id: 0, x: 4, y: 4, sp: 2 }));

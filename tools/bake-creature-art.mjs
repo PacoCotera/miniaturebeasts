@@ -16,7 +16,8 @@
 // (shake-0..3) frames (tools/credit-runner/runs/loika-alert-shake-frames-2/sel/) and the fifth the Azkon's game frames (idle-0..3,
 // walk-0..5; tools/credit-runner/runs/azkon-game-frames-3/frames/) and the sixth the Untuva's (idle-0..3, walk-0..5;
 // tools/credit-runner/runs/untuva-game-frames-1/sel/), signed the same way, and the seventh and eighth her eat frames (eat-0..3;
-// tools/credit-runner/runs/untuva-eat-sleep-frames-1/frames/) and sleep frames (sleep-0..3; tools/credit-runner/runs/untuva-sleep-frames-2/frames/).
+// tools/credit-runner/runs/untuva-eat-sleep-frames-1/frames/) and sleep frames (sleep-0..3;
+// tools/credit-runner/runs/untuva-sleep-frames-2/frames/).
 // It ends with a line when the numbers the colours take are not the `kinds` range of the palette's source: move them there.
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -32,7 +33,9 @@ import { grade, GRADES } from '../parity/bake-day-light.mjs';
 
 const SIZE = 32;
 const MINI_SIZE = 12;
-const options = { ref: '', beats: '', frames: '', eat: '', poses: '', azkon: '', untuva: '', untuva_eat: '', untuva_sleep: '', check: false };
+const options = {
+  ref: '', beats: '', frames: '', eat: '', poses: '', azkon: '', untuva: '', untuva_eat: '', untuva_sleep: '', check: false,
+};
 for (let i = 2; i < process.argv.length; i++) {
   if (process.argv[i] === '--check') options.check = true;
   else if (process.argv[i] === '--ref') options.ref = process.argv[++i];
@@ -50,7 +53,8 @@ if (!options.ref || !options.beats || !options.frames || !options.eat || !option
   || !options.untuva_eat || !options.untuva_sleep) {
   throw new Error('--ref <reference tree>, --beats <the pixel desk\'s beat marks folder>, --frames <her game frames folder> '
     + '--eat <her eat frames folder>, --poses <her alert and shake frames folder> --azkon <the Azkon\'s frames folder>, '
-    + '--untuva <the Untuva\'s game frames folder>, --untuva-eat <her eat frames folder> and --untuva-sleep <her sleep frames folder> are needed');
+    + '--untuva <the Untuva\'s game frames folder>, --untuva-eat <her eat frames folder> '
+    + 'and --untuva-sleep <her sleep frames folder> are needed');
 }
 
 const harness = await import(pathToFileURL(join(options.ref, 'prototypes/exploration/tests/page-harness.mjs')).href);

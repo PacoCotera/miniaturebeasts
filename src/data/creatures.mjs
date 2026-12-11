@@ -255,8 +255,7 @@ export const CREATURE_ENTRY_ALERT = 70;
 export const CREATURE_ALERT_FRAMES = 2;
 export const CREATURE_ENTRY_SHAKE = 72;
 export const CREATURE_SHAKE_FRAMES = 4;
-// The Untuva's four eat frames and four curled (sleep) frames, after those (signed the same way: one a beat while she eats, one a beat
-// while she lies curled asleep).
+// The Untuva's four eat frames and four curled (sleep) frames, after those, signed the same way: one a beat while she eats or lies curled.
 export const CREATURE_ENTRY_UNTUVA_EAT = 76;
 export const CREATURE_ENTRY_UNTUVA_CURL = 80;
 export const CREATURE_ENTRIES = 84;
