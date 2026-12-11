@@ -3,3 +3,4 @@
 export const BACK_END = 'End expedition';
 export const BACK_MENU = 'menu';
 export const BACK_START = 'back';
+export const BACK_CLOSE = 'close';   // a cassette's card is open

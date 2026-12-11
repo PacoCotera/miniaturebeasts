@@ -202,6 +202,7 @@ function dropBench(st) {
 export function normalize(st, now = Date.now()) {
   installBud(st);   /* the nursery's capsules (additive, no schema bump): an older save's one bud goes in the first capsule */
   for (const k of ["tray", "waiting", "samples", "accepted", "devBay", "known", "met", "knownIds", "metIds", "mibis", "returned", "log", "outbox", "releases", "sittingCrates", "owed", "sheds", "dried", "bayHeld"]) if (!Array.isArray(st[k])) st[k] = [];
+  if (!Array.isArray(st.cassettes)) st.cassettes = [];   /* cassettes brought home (keepCassettes; additive, no schema bump) */
   if (st.waiting.length) { st.tray.push(...st.waiting); st.waiting = []; }   /* no rack: the pods that waited on the mat are at home with the rest, in the order they came (additive, no schema bump) */
   dropBench(st);   /* the reading room's bench and the Data store are gone: a save that still carries them loses them (additive, no schema bump) */
   st.outbox = st.outbox.filter((o) => o.sitting);   /* the Caddy is called only for the sitting's portrait: an old Grow or Cross entry never goes (additive, no schema bump) */
@@ -319,6 +320,24 @@ export const docked = (st) => !!(st.dock && st.dock.docked);
 export const BAY_MAX = 3;
 export const bayCrates = (st) => (Array.isArray(st.bayHeld) ? st.bayHeld : []).filter((c) => !st.accepted.includes(c.id));
 // The crates still aboard the Companion (its save's bay and the dev bay), not yet crossed or opened.
+// The cassettes the Companion brought home (cassettes-build-1a3, owner 12-11 "yes, as drawn"). At each dock the Companion lists every
+// one it carried or has brought, in its save's `cassettes`; the dock keeps each once, by its realm and number, in `st.cassettes`. A kept
+// cassette waits: whose bed (the owner's id and name), the looks' words, the genes and the realm's seed. A row that is not whole is
+// skipped, never an error. The Station shows none yet.
+const cassetteRowOk = (row) => !!row && Number.isInteger(row.no) && Number.isInteger(row.seed) && Number.isInteger(row.owner)
+  && typeof row.name === "string" && Array.isArray(row.words) && !!row.cassette && typeof row.cassette === "object";
+const cassetteKey = (row) => row.seed + ":" + row.no;
+export function keepCassettes(st, sv) {
+  if (!Array.isArray(st.cassettes)) st.cassettes = [];
+  const listed = sv && Array.isArray(sv.cassettes) ? sv.cassettes : [];
+  const fresh = listed.filter(cassetteRowOk).filter((row) => !st.cassettes.some((kept) => kept.key === cassetteKey(row)));
+  for (const row of fresh) {
+    const { seed, no, owner, name } = row;
+    const words = row.words.map(String);
+    st.cassettes.push({ key: cassetteKey(row), seed, no, owner, name, words, cassette: structuredClone(row.cassette) });
+  }
+  return fresh.length;
+}
 export const aboardCrates = (st, sv) => (sv && Array.isArray(sv.bay) ? sv.bay : []).concat(st.devBay).filter((c) => !st.accepted.includes(c.id) && !(st.bayHeld || []).some((h) => h.id === c.id));
 // The crossing (16b: the one place): the sealed crates leave the Companion's hold into the Station-held list, in their order, while there is room; the rest stay aboard. The Companion reads st.bayHeld and lets go of those it holds.
 export function crossCrates(st, sv) {
@@ -456,6 +475,7 @@ export function dockKey(st, sv, settings = DEFAULT_SETTINGS, now = Date.now()) {
   // what came home with the Companion: the care it earned (mergeCare), the habits it did and the places it entered on the way
   const habits = [], home = mergeCare(st, sv, habits);
   const cross = crossCrates(st, sv), n = bayCrates(st).length;
+  keepCassettes(st, sv);
   logEv(st, "Companion docked" + (n ? " · " + plural(n, "crate") : "") + (cross.aboard ? " · " + cross.aboard + " aboard, the Bay is full" : ""));
   return { ok: true, docked: true, home, habits, dried, mend: { free, paid, broke, spent: paid * price(PRICE.mend, settings) }, crates: n, crossed: cross.crossed, aboard: cross.aboard, msg: n ? "Docked · " + plural(n, "sealed crate") + " in the bay" : broke ? "Docked · the shield is mended free" : "Docked · the bay is empty" };
 }

@@ -3,10 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pieces_front, pieces_check, pieces_acts, pieces_confirm } from './pieces.mjs';
-import { front_new, FRONT_NONE, FRONT_BUSH, FRONT_POD, FRONT_STONE, FRONT_CUP, FRONT_MARK, FRONT_TUFT } from './front.mjs';
+import { front_new, FRONT_NONE, FRONT_BUSH, FRONT_POD, FRONT_STONE, FRONT_CUP, FRONT_MARK, FRONT_TUFT, FRONT_CASSETTE } from './front.mjs';
 import {
   CHECK_NONE, CHECK_PICK, CHECK_PUSH, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_READ_MARK, CHECK_MARK_FULL, CHECK_TAKE_TUFT, CHECK_PRESS_STONE, CHECK_PRESS_TREE,
-  CHECK_FACE_STONE, CHECK_FACE_MARK,
+  CHECK_FACE_STONE, CHECK_FACE_MARK, CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE,
 } from '../data/codes.mjs';
 import { game_new } from '../state/game.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
@@ -16,9 +16,9 @@ function field() {
   return level_make(place_hand(6, 6), Uint8Array.from([0, 1]));
 }
 
-test('the four piece kinds are the stone family, the others are not', () => {
+test('the five piece kinds are the stone family, the others are not', () => {
   const f = front_new();
-  for (const kind of [FRONT_STONE, FRONT_CUP, FRONT_MARK, FRONT_TUFT]) {
+  for (const kind of [FRONT_STONE, FRONT_CUP, FRONT_MARK, FRONT_TUFT, FRONT_CASSETTE]) {
     f.kind = kind;
     assert.equal(pieces_front(f), 1, `kind ${kind}`);
   }
@@ -28,8 +28,8 @@ test('the four piece kinds are the stone family, the others are not', () => {
   }
 });
 
-test('the acts are the seven take, read and press codes; the two faces and the older codes are not', () => {
-  for (const a of [CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_READ_MARK, CHECK_MARK_FULL, CHECK_TAKE_TUFT, CHECK_PRESS_STONE, CHECK_PRESS_TREE]) assert.equal(pieces_acts(a), 1, `code ${a}`);
+test('the acts are the seven take, read and press codes and the cassette\'s two; the two faces and the older codes are not', () => {
+  for (const a of [CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_READ_MARK, CHECK_MARK_FULL, CHECK_TAKE_TUFT, CHECK_PRESS_STONE, CHECK_PRESS_TREE, CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE]) assert.equal(pieces_acts(a), 1, `code ${a}`);
   for (const a of [CHECK_NONE, CHECK_PICK, CHECK_PUSH, CHECK_FACE_STONE, CHECK_FACE_MARK]) assert.equal(pieces_acts(a), 0, `code ${a}`);
 });
 

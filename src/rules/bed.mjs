@@ -19,6 +19,17 @@ export function bed_tile(lv, pl, i) {
   return site === NO_SITE || !lv.cw ? -1 : lv.cw.sites.y[site] * 256 + lv.cw.sites.x[site];
 }
 
+// The tile (y * 256 + x) of creature `i`'s bed, else of the first of her other haunts; -1 when she has none.
+export function haunt_tile(lv, pl, i) {
+  const bed = bed_tile(lv, pl, i);
+  if (bed >= 0 || !lv.cw) return bed;
+  for (let slot = 0; slot < SLOT_N; slot++) {
+    const site = pl.cr_hs[i * SLOT_N + slot];
+    if (site !== NO_SITE) return lv.cw.sites.y[site] * 256 + lv.cw.sites.x[site];
+  }
+  return -1;
+}
+
 // The tile (y * 256 + x) of the bed her page keeps for Loika `id`, or -1 when it holds none.
 export function bed_kept(game, id) {
   const at = id * DAY_PART_N + PART_NIGHT;

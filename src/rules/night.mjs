@@ -6,9 +6,10 @@
 // events and notes out. Her ease (running or a Call in her hearing wakes her) is the record's own (rules/ease.mjs): a Loika with her ease
 // up at nightfall is not closed into her pod.
 import { HOW_NIGHT, NO_LOIKA } from '../data/night.mjs';
+import { CASSETTE_CARRIED } from '../data/cassette.mjs';
 import {
   EV_CLOSED, EV_WOKE, EV_TOOK_HER, CHECK_NONE, CHECK_TAKE_HER, MSG_DUSK, MSG_NIGHT, MSG_DUSK_FED, MSG_NIGHT_FED,
-  MSG_NIGHT_FED_MORE, MSG_WOKE_SET, MSG_TOOK_HER,
+  MSG_NIGHT_FED_MORE, MSG_WOKE_SET, MSG_TOOK_HER, MSG_NIGHT_CASSETTE,
 } from '../data/codes.mjs';
 import { NOTE_PRI_DAY, PART_NIGHT, PART_MORNING } from '../data/day.mjs';
 import { IDK_NIGHT, GS_NONE } from '../data/hold.mjs';
@@ -24,6 +25,11 @@ import { bed_kept } from './bed.mjs';
 import { target_at_dusk } from './target.mjs';
 import { game_cr_remove_at, game_cr_add, game_cr_haunts, creature_spec_new } from '../state/creature.mjs';
 
+
+// One of the day's notes, at the day's priority: the dusk, night and morning lines and the cassette's.
+function night_note(game, kind, first, second) {
+  game_note_add(game, { kind, first, second, pri: NOTE_PRI_DAY, age: 0 });
+}
 
 // Is Loika `id` a pod now: on the ground of any place, or in the case? (Or gone home in a sealed crate: the realm never makes her again.)
 export function night_asleep(game, id) {
@@ -77,10 +83,10 @@ export function night_her_cancel(game) {
 // becomes the target, so the map's band points him to her (her pod, when night has fallen).
 export function night_dusk(game, until) {
   if (game.night.fed_n === 0) {
-    game_note_add(game, { kind: MSG_DUSK, first: until, second: 0, pri: NOTE_PRI_DAY, age: 0 });
+    night_note(game, MSG_DUSK, until, 0);
     return;
   }
-  game_note_add(game, { kind: MSG_DUSK_FED, first: game.night.fed_id[0], second: game.night.fed_n, pri: NOTE_PRI_DAY, age: 0 });
+  night_note(game, MSG_DUSK_FED, game.night.fed_id[0], game.night.fed_n);
   target_at_dusk(game, game.night.fed_id[0]);
 }
 
@@ -127,8 +133,17 @@ export function night_fall(game, lv, until) {
     if (closed === 0) first = id;
     closed += 1;
   }
-  if (fed === 0) game_note_add(game, { kind: MSG_NIGHT, first: until, second: 0, pri: NOTE_PRI_DAY, age: 0 });
+  night_say_cassettes(game);   // first: of equal priority the first made stands on the night card, the rest wait for the next press
+  if (fed === 0) night_note(game, MSG_NIGHT, until, 0);
   night_say_closed(game, first, closed);
+}
+
+// One line for each cassette in the satchel: it rides home with him.
+function night_say_cassettes(game) {
+  const cassettes = game.cassette;
+  for (let k = 0; k < cassettes.count; k++) {
+    if (cassettes.state[k] === CASSETTE_CARRIED) night_note(game, MSG_NIGHT_CASSETTE, k, 0);
+  }
 }
 
 // The press that crossed into night, for the places he is not in: a named Loika fed today and still wild in another place (the one she
@@ -148,8 +163,8 @@ export function night_fall_elsewhere(game, world) {
 
 // The line of the pods closed: the first one's name, and how many more.
 function night_say_closed(game, first, closed) {
-  if (closed === 1) game_note_add(game, { kind: MSG_NIGHT_FED, first: first, second: 0, pri: NOTE_PRI_DAY, age: 0 });
-  else if (closed > 1) game_note_add(game, { kind: MSG_NIGHT_FED_MORE, first: first, second: closed - 1, pri: NOTE_PRI_DAY, age: 0 });
+  if (closed === 1) night_note(game, MSG_NIGHT_FED, first, 0);
+  else if (closed > 1) night_note(game, MSG_NIGHT_FED_MORE, first, closed - 1);
 }
 
 // A Loika fed from the hand in the night itself lies down in her pod at her bed: the fall of night that closes the day's fed ones
@@ -202,6 +217,6 @@ export function night_wake(game, lv, say) {
     WAKING.x = x;
     WAKING.y = y;
     wake_here(game, lv, WAKING);
-    if (moved && say) game_note_add(game, { kind: MSG_WOKE_SET, first: id, second: 0, pri: NOTE_PRI_DAY, age: 0 });
+    if (moved && say) night_note(game, MSG_WOKE_SET, id, 0);
   }
 }

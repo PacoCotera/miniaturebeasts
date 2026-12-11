@@ -97,3 +97,16 @@ test("the page's marks come from the row's origin, the cassette and the lean, ne
   const a = JSON.stringify(own);
   for (let s = 20; s < 60; s++) { const pod = cross(fr, { id: 1, genome: A }, { id: 2, genome: B }, { rng: rng("s" + s) }); writeCassette(fr, shelf(pod), c, 1); assert.equal(JSON.stringify(pageMarks(fr, { parents: [A, B], ids: [1, 2] }, c, 1)), a); }
 });
+
+test("the dock keeps each cassette the Companion brought home once, by realm and number; a row that is not whole is skipped", async () => {
+  const { keepCassettes } = await import("../src/state.mjs");
+  const st = { cassettes: [] };
+  const row = { no: 1, seed: 77, owner: 7, name: "Hazel", words: ["shade: light"], cassette: { looks: { "appearance.coat": 2 } } };
+  const sv = { cassettes: [row, { ...row, no: 2, cassette: null }, null] };
+  assert.equal(keepCassettes(st, sv), 1);
+  assert.equal(keepCassettes(st, sv), 0);
+  const genes = { looks: { "appearance.coat": 2 } };
+  const kept = { key: "77:1", seed: 77, no: 1, owner: 7, name: "Hazel", words: ["shade: light"], cassette: genes };
+  assert.deepEqual(st.cassettes, [kept]);
+  assert.equal(keepCassettes({}, {}), 0);
+});

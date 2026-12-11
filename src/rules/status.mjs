@@ -3,6 +3,7 @@
 import { LEFT_FRUIT, LEFT_KINDS } from '../data/hold.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import { dock_known_has } from '../state/dock.mjs';
+import { cassette_new } from '../state/cassette.mjs';
 import { her_screen } from './her-screen.mjs';
 import { wild_line_new, wild_line_fill } from './wild-line.mjs';
 import { creature_of } from './night.mjs';
@@ -13,9 +14,10 @@ import { known_sighting_today, known_sighting_kind } from '../state/map-known.mj
 import {
   CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_OFFER, CHECK_KEEP,
   CHECK_KEEP_TO, CHECK_OFFER_HOLD, CHECK_BRING_FRUIT, CHECK_HER_NAME, CHECK_READ_MARK, CHECK_READ_PRINTS, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW,
-  GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, GOAL_TARGET, GOAL_LAST, LAST_NO_WAY,
+  CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, GOAL_TARGET, GOAL_LAST, LAST_NO_WAY,
 } from '../data/codes.mjs';
-import { MSG_NONE, MSG_TAKE_ASK, MSG_TEACH_FRUIT, MSG_TEACH_GO, MSG_TEACH_END, MSG_TEACH_STONE, MSG_TEACH_STRIKE } from '../data/codes.mjs';
+import { MSG_NONE, MSG_TAKE_ASK, MSG_CASSETTE_CARD, MSG_TEACH_FRUIT, MSG_TEACH_GO, MSG_TEACH_END, MSG_TEACH_STONE,
+  MSG_TEACH_STRIKE } from '../data/codes.mjs';
 import { TILE_KEY } from '../data/creatures.mjs';
 import { prints_tile, prints_marks } from './prints.mjs';
 import { PRINT_MAX } from '../data/prints.mjs';
@@ -140,6 +142,7 @@ export function status_new() {
   return {
     // the game's name numbers by Loika id: status_fill points it at game.night.name_no (read only), no copy
     names: new Uint8Array(ID_MAX),
+    cassettes: cassette_new(),                              // the game's cassettes (state/cassette.mjs), read only: the looks' words
     dark: 0,                                   // 1 while the Probe is dark: the bottom line's middle starts "Probe dark" (ui/lines.mjs)
     check: 0, check_a: 0, goal: 0, goal_id: 0, goal_seen: 1,   // goal_seen: 0 for the target a Loika last seen on an earlier day
     goal_way: 0,                               // the way to where she was last seen (GOAL_LAST), a WAY_* code or LAST_NO_WAY
@@ -171,10 +174,11 @@ export function status_new() {
   };
 }
 
-// The checks that act on the tile in front (a slab, what a slab left, a pod, a Loika, a stone's charge, a cup's dew, a strike mark): that
-// tile is marked with the amber corners, as the reference marks every action that runs (index.html :5814).
+// The checks that act on the tile in front (a slab, what a slab left, a pod, a Loika, a stone's charge, a cup's dew, a strike mark, a
+// cassette): that tile is marked with the amber corners, as the reference marks every action that runs (index.html :5814).
 const CHECKS_MARKING_FRONT = new Set([
   CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_READ_MARK,
+  CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE,
 ]);
 
 function check_marks_front(check) {
@@ -254,11 +258,13 @@ export function status_fill(out, game, lv, world = null) {
   out.walked = game_here(game).walked;
   out.carry = game.carry;
   out.names = game.night.name_no;
+  out.cassettes = game.cassette;
   // the take-her-up confirm has the message box's place (the reference's chooser covers it) and asks in it
   const asking = game.night.confirm >= 0;
-  out.msg_kind = asking ? MSG_TAKE_ASK : game.msg_kind;
-  out.msg_a = asking ? game_here(game).pod.loika[game.night.confirm] : game.msg_a;
-  out.msg_b = asking ? 0 : game.msg_b;
+  const card = game.cassette.card >= 0;   // a cassette's card has the box too, with what it carries
+  out.msg_kind = asking ? MSG_TAKE_ASK : card ? MSG_CASSETTE_CARD : game.msg_kind;
+  out.msg_a = asking ? game_here(game).pod.loika[game.night.confirm] : card ? game.cassette.card : game.msg_a;
+  out.msg_b = asking || card ? 0 : game.msg_b;
   status_clock(out, game);
   goal_fill(out, game);
   const her = her_screen(game, lv);

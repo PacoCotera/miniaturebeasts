@@ -66,8 +66,8 @@ import { corner_build, corner_paint } from './main-corner.mjs';
 import { screen_press, PRESS_NEW_WORLD } from './main-keys.mjs';
 import { land_begin, land_ahead, land_key_held } from './main-land.mjs';
 import {
-  hud_images, day_images, cover_image, face_images, load_files, set_fetch, land_first, build_read, cond_images, card_icons, load_failure,
-  load_why, load_stopped,
+  hud_images, day_images, cover_image, face_images, load_files, set_fetch, cassettes_open, land_first, build_read, cond_images, card_icons,
+  load_failure, load_why, load_stopped,
 } from './main-load.mjs';
 import { page_boot, page_sync, page_dock } from './main-page.mjs';
 import { loaded_new, scene_new, play_new, goal_fill_name, pawn_right, pawn_foot } from './main-scene.mjs';
@@ -80,7 +80,6 @@ import {
 import { sheets_show, sheets_build } from './main-sheets.mjs';
 import { watch_face } from './ui/watch.mjs';
 import { world_watch_ground_draw } from './render/world-ground.mjs';
-
 const STORE_KEY = 'mbrw-companion-save-1';   // the rewrite's own keys: the game on the same site keeps its saves under others
 const NOTE_KEY = 'mbrw-companion-leftout-1';
 const play = play_new(game_new());
@@ -312,6 +311,7 @@ async function game_begin(seed, record) {
   const side = side_take(record, set.world.realm);   // a game saved before format 17 kept its Log and her met rows beside the save
   const next = game_new();
   if (resume_open(record, next, set.world) !== SAVE_OK) return load_failure(LOAD_ERR_NOT_HELD, LOAD_PART_PLACES, 0, '');
+  await cassettes_open(next, seed, set);
   play.game = next;
   scene.game = play.game;
   play.held = set.world;

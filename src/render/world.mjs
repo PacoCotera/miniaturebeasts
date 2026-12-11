@@ -31,6 +31,8 @@ import { slab_x_now, slab_y_now } from '../state/hold.mjs';
 import { wl_sees, wl_sprite_table, rain_draw, puffs_draw, strike_over } from './weather.mjs';
 import { piece_shown, piece_takeable, piece_draw, mark_draw, paw_draw, tuft_draw } from './pieces.mjs';
 import { take_draw } from './takemarks.mjs';
+import { cassette_extra, cassette_draw } from './cassette-piece.mjs';
+import { CASSETTE_MAX } from '../data/cassette.mjs';
 import { ring_draw } from './ring.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
@@ -249,7 +251,8 @@ function creature_draw(port, art, sc, i) {
 // for each of the place's slots.
 const FRUIT_SLOT = -2 - CR_MAX;   // the extra list's code for fruit i on the ground is FRUIT_SLOT - i, below every creature's
 const TUFT_SLOT = FRUIT_SLOT - FRUIT_PLACE_MAX;   // tuft i is TUFT_SLOT - i, below every fruit's
-const EXTRA_MAX = 1 + CR_MAX + FEAT_MAX + FRUIT_PLACE_MAX + PIECE_TUFT_MAX;
+const CASSETTE_SLOT = TUFT_SLOT - PIECE_TUFT_MAX;   // cassette k is CASSETTE_SLOT - k, below every tuft's
+const EXTRA_MAX = 1 + CR_MAX + FEAT_MAX + FRUIT_PLACE_MAX + PIECE_TUFT_MAX + CASSETTE_MAX;
 const extra = { count: 0, next: 0, sort: new Int16Array(EXTRA_MAX), slot: new Int16Array(EXTRA_MAX), order: new Int16Array(EXTRA_MAX) };
 
 function extra_add(sort, slot) {
@@ -294,6 +297,7 @@ function extra_pieces(sc) {
     if (find_seen(sc, pieces.tuft_x[i] + APRON, pieces.tuft_y[i] + APRON))
       extra_add(pieces.tuft_y[i] * TILE + PIECE_TUFT_SORT, TUFT_SLOT - i);
   }
+  cassette_extra(sc, CASSETTE_SLOT, extra_add, find_seen);
 }
 
 // The strike marks and her prints, ground decals: after the ground and its light, before every sprite.
@@ -348,6 +352,7 @@ function extra_fill(sc) {
 function extra_draw(port, art, sc, slot) {
   const lv = sc.lv;
   if (slot === -1) pawn_draw(port, art, sc);
+  else if (slot <= CASSETTE_SLOT) cassette_draw(port, sc.pieces_art, sc, CASSETTE_SLOT - slot);
   else if (slot <= TUFT_SLOT) tuft_draw(port, sc.pieces_art, sc, TUFT_SLOT - slot);
   else if (slot <= FRUIT_SLOT) fruit_draw(port, art, sc, FRUIT_SLOT - slot);
   else if (slot <= CREATURE_SLOT) creature_draw(port, art, sc, CREATURE_SLOT - slot);
