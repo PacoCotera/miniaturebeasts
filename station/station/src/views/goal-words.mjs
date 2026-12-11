@@ -7,9 +7,9 @@ import { growIn } from "../age-words.mjs";
 
 const speciesWord = (id) => (id && frameOf(id)?.species.name) || "";
 const article = (w) => S.aAn(w).split(" ")[0];
-// The room's status words, standing over every need and goal on every room's line: docked with an expedition still out (the Companion's line
-// carries the rest; sv.expOut is the Companion's dock record), else what the last dock brought home when it was supplies only (`homeSaid`,
-// kept until the next key press). null when neither holds.
+// The room's status words, standing over every need and goal on every room's line: docked with an expedition still out (the Companion's
+// line carries the rest; sv.expOut is the Companion's dock record), else what the last dock brought home when it was supplies only
+// (`homeSaid`, kept until the next key press). null when neither holds.
 export function statusWords(sv, docked, frame, homeSaid) {
   if (docked && sv?.expOut) return { text: frame.strings.goal.expOut, icons: "", plain: "" };
   return homeSaid ? { text: homeSaid, icons: "", plain: "" } : null;

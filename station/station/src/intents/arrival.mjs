@@ -32,7 +32,8 @@ export function startShow(h, r, over) {
   habitPlates(h, a);
   if (!pods.length) {
     const things = tallyThings(tally);
-    if (things.length) h.ui.homeSaid = fill(h.specs.pods.strings.nursery.suppliesHome, { things: things.join(", ") });   // the room's status line, until his next key press
+    // the room's status line, until his next key press
+    if (things.length) h.ui.homeSaid = fill(h.specs.pods.strings.nursery.suppliesHome, { things: things.join(", ") });
     return true;
   }
   const keys = [...new Set(pods.map(N.originKey))], places = [...new Set(pods.map((q) => q.g).filter(Boolean))];
