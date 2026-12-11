@@ -68,7 +68,8 @@ function cardsOf(species, set, scaled, region, Sg, put) {
   });
 }
 
-// What a pod's origin says in words: its title and where it was left. A pod that can carry the player's aim shows the aim's small mark after the title, as the shelf row does; the place moves over for it.
+// What a pod's origin says in words: its title and where it was left. A pod that can carry the player's aim shows the aim's small mark
+// after the title, as the shelf row does; the place moves over for it.
 // -> the mark { id, x, y } or null
 function titleOf(st, card, region, Sg, put) {
   const row = card.row, spec = region.arrival.title, where = S.PLACE_WORD[row.place] ?? "wild";
@@ -77,7 +78,8 @@ function titleOf(st, card, region, Sg, put) {
   put.text(title, spec.x, spec.baseline, spec.role, "l");
   const after = spec.x + Math.round(title.length * region.chars.M18) + spec.gap, flag = goalReach(st, row) ? spec.mark : null;
   const mark = flag ? { id: flag.id, x: after, y: spec.baseline + flag.dy } : null;
-  if (row.kind === "wild") put.text(fill(row.nm ? Sg.leftAt : Sg.leftBy, { place: where }), after + (flag ? flag.w + spec.gap : 0), region.arrival.place.baseline, region.arrival.place.role, "l");
+  const placeAt = after + (flag ? flag.w + spec.gap : 0), place = region.arrival.place;
+  if (row.kind === "wild") put.text(fill(row.nm ? Sg.leftAt : Sg.leftBy, { place: where }), placeAt, place.baseline, place.role, "l");
   return mark;
 }
 

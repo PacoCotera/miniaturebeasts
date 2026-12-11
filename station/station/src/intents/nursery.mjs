@@ -12,8 +12,8 @@ import { openForYoung } from "./hatchcard.mjs";
 
 const pods = (h) => h.ui.pods;
 const strings = (h) => h.specs.pods.strings;
-// The order the player chose stays in the save beside the aim (st.face); one the chip no longer offers (the aim was dropped) is newest first.
-const savedOrder = (h) => { const o = h.st.face?.shelfOrder; return ordersOf(h.st).includes(o) ? o : "newest"; };
+// The order the player chose stays in the save beside the aim (st.face); one the chip no longer offers is newest first.
+const savedOrder = ({ st }) => (ordersOf(st).includes(st.face?.shelfOrder) ? st.face.shelfOrder : "newest");
 const rowsOf = (h) => shelfRowsBy(h.st, pods(h).order ?? "newest", N.shownKeys(pods(h)));
 const visible = (h) => h.specs.pods.regions.page.nursery.shelf.visible;
 const MINUTES = (Sg, n) => (n >= 60 ? Sg.hour : n <= 1 ? Sg.minOne : fill(Sg.min, { n }));

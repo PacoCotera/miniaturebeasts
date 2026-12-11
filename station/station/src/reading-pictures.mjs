@@ -295,6 +295,7 @@ export function pageScalePicture(r) {
 // A signed mark at its own size, over the card it belongs to (the goal's, views/goal-block-view.mjs and land-props.mjs);
 // a master not yet loaded holds the face until it is (assets.mjs MasterPending).
 export function signedMark(out, mark) {
+  if (!mark) return;
   const entry = assetEntry(mark.id);
   sprite(out, assetOf(mark.id).rgba(), entry.w, entry.h, mark.x, mark.y, entry.w);
 }
