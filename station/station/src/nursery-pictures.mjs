@@ -95,11 +95,11 @@ export function nurseryPicture(r) {
 }
 
 // The pairing screen's stage (station step 8-5, round 2; the accepted walk-4 picture 6): the two picks and the four example young STANDING (the game's signed per-coat stands, placed; a kind with no stand shows its
-// face disc), a name pill under each parent, the gold "new to you" tags, where the young can land (a bar a blend with the green range and the parents' marks; a card a marking, the ones a young cannot wear dimmed, the
-// parents' marks on the ones they wear, a gold "new" tag) and Pair them's key. The words come over it from the props. The art is the game's own, only placed; the pills, bars, cards and the key are interface drawn by code.
-//   pairing: { size, stands: [{ id, x, y, w, h, disc, tag: [x, y, w, h] | null }], names: [[x, y, w, h, radius]], arrows: [[x, y, w, h, radius]], bars: [{ x, y, w, h, range: [x0, x1] | null, marks: [{ id, cx }], d }],
+// face disc), a name pill under the other parent (the first parent's name is plain), the gold "new to you" tags, where the young can land (a bar a blend with the green range and the parents' marks; a card a marking, the ones a young cannot wear dimmed, the
+// parents' marks on the ones they wear, a gold "new" tag). The words come over it from the props. The art is the game's own, only placed; the pills, bars and cards are interface drawn by code.
+//   pairing: { size, left: [x, y, w, h], panel: { ground }, frame: [x, y, w, h, radius] | null, stands: [{ id, x, y, w, h, disc, tag: [x, y, w, h] | null }], names: [[x, y, w, h, radius]], arrows: [[x, y, w, h, radius]], bars: [{ x, y, w, h, range: [x0, x1] | null, marks: [{ id, cx }], d }],
 //              cards: [{ id, x, y, d, dim, marks: [id], tag: [x, y, w, h] | null, mark: d,
-//                       goal: { id, x, y } | null }], ok: [x, y, w, h] | null }
+//                       goal: { id, x, y } | null }] }
 function standing(out, s) {
   if (s.disc) { face(out, { id: s.id, x: s.x + Math.round((s.w - s.h) / 2), y: s.y, d: s.h }); return; }
   const px = pixels(s.id);
@@ -186,16 +186,16 @@ function landPictures(out, r) {
   for (const card of r.cards) cardPicture(out, card);
 }
 export function pairingPicture(r) {
-  const [W, H] = r.size, out = new Pane(W, H);
-  backdrop(out, 300);
-  paintPage(out, 0, 0, W, 76, (x, y) => [INK, 0.5 * (1 - y / 76)]);
-  paintPage(out, 0, 200, W, H, (x, y) => [INK, clamp01((y - 200) / 40) * 0.97]);
+  const [W, H] = r.size, [, , LW, LH] = r.left, out = new Pane(W, H);
+  backdrop(out, LH, LW, r.panel.ground.map((channel) => channel / 255));   // the room at the left, the panel's ground at the right
+  paintPage(out, 0, 0, LW, 76, (x, y) => [INK, 0.5 * (1 - y / 76)]);
+  paintPage(out, 0, 170, LW, H, (x, y) => [INK, clamp01((y - 170) / 40) * 0.97]);
   for (const s of r.stands) { standing(out, s); if (s.tag) tag(out, s.tag); }
+  if (r.frame) ring(out, r.frame, 2, [1, 1, 1]);   // the other parent's target: her picture, her name and the arrows
   for (const n of r.names) pill(out, n);
   for (const arrow of r.arrows ?? []) pill(out, arrow);
-  for (const n of r.plates ?? []) pill(out, n);   // the copies lines' own dark plate under each name
+  for (const n of r.plates ?? []) pill(out, n);   // the copies lines' own dark plate under the other parent's name
   landPictures(out, r);
-  keys(out, { pad: null, ok: r.ok });
   return out.rgba();
 }
 

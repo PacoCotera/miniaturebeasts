@@ -109,6 +109,8 @@ export function nurseryIntent(h, target, verb) {
   }
   h.say(c.state === "growing" ? fill(Sg.plateGrowing, { n: Math.max(1, c.left) }) : Sg.plateFree);
 }
+// The pad moves the ring between the page's two acts: up and left to Grow it, down and right to Let it go.
+const STEP_ACT = { "step:up": "grow", "step:left": "grow", "step:down": "letgo", "step:right": "letgo" };
 
 export function podIntent(h, target, verb) {
   if (verb === "confirm" && (target === "grow" || target === "letgo")) {   // a finger on a button of the page: lit, then ✓ on it
@@ -118,8 +120,7 @@ export function podIntent(h, target, verb) {
   const back = () => { const k = rows.findIndex((r) => r.key === p.podKey); p.view = "nursery"; p.askGo = false; p.ring = k >= 0 ? { z: "shelf", i: k } : undefined; };
   if (!row) { back(); return; }
   if (verb === "back") return back();
-  if (verb === "step:up") { p.act = "grow"; p.askGo = false; return; }
-  if (verb === "step:down") { p.act = "letgo"; return; }
+  if (STEP_ACT[verb]) { p.act = STEP_ACT[verb]; p.askGo = p.askGo && p.act === "letgo"; return; }
   if (verb !== "confirm") return;
   const pod = S.podById(st, row.ids[row.ids.length - 1]); if (!pod) return back();
   return (p.act ?? "grow") === "grow" ? growAct(h, pod) : letGoAct(h, pod);
