@@ -68,10 +68,13 @@ const measures = new WeakMap();
 export function measureOf(metrics) { if (!metrics) throw new Error("Level 2's lines are measured: the model carries face/dist/metrics.json (m.metrics)"); let f = measures.get(metrics); if (!f) { f = createMeasure(metrics); measures.set(metrics, f); } return f; }
 export const ladder = (fit, steps, values) => { const all = steps.map((s) => fill(s, values)); return all.find(fit) ?? all[all.length - 1]; };
 export const fitter = (metrics, frame) => { const R = frame.regions.subject, measure = measureRole(metrics, frame, R.role); return (s) => measure(capLine(s)) <= R.rect[2] && s.split(" ").length <= R.words; };
-// The family faces: the mibis of this species the player has had, the most recent (by id) first kept, then home first, then out with the Companion, then released; at most max.
-export function familyOf(st, sv, sid, max) {
+// The family faces: the mibis of this species the player has had, the most recent (by id) first kept, then home first, then out with the
+// Companion, then released; at most max, from the `first`-th most recent (a finger drags the row on: ui.lib.faces[species]).
+export const familyAll = (st, sid) => st.mibis.filter((mb) => S.speciesOf(mb) === sid).sort((a, b) => +b.id - +a.id);
+export function familyOf(st, sv, sid, max, first = 0) {
   const where = (mb) => (mb.released ? 2 : S.isAway(st, sv, mb) ? 1 : 0);
-  return st.mibis.filter((mb) => S.speciesOf(mb) === sid).sort((a, b) => +b.id - +a.id).slice(0, max).sort((a, b) => where(a) - where(b) || +a.id - +b.id).map((mb) => ({ mb, where: ["home", "trip", "wild"][where(mb)] }));
+  const shown = familyAll(st, sid).slice(first, first + max);
+  return shown.sort((a, b) => where(a) - where(b) || +a.id - +b.id).map((mb) => ({ mb, where: ["home", "trip", "wild"][where(mb)] }));
 }
 
 // ---- Level 3 (library.json l3: the screen library.family) ----
@@ -113,6 +116,8 @@ export function familyBuild(m, spec, frame, home) {
 // The line: close ✓ Compare from {name}; compare ✓ Compare from {name} (the ring elsewhere) or Look at {name} (on the held mibi, none when it is released); the subjects past their rooms in their nameless steps; the bud none in far and close, Holding {the held name} in compare, and no ✓
 // words and no ✓; ← Family when the tree exceeds the view (to FAR), else the species (Level 2); ← Done in compare.
 export { nameBelow };
+// A tree that runs past the view is dragged by a finger (intents/library.mjs).
+const treeTouch = (C) => ({ areas: [{ id: "tree", rect: C.view, scroll: true, noTap: true }] });
 function closeBuild(m, spec, lin, { targets, cur, mem, top, requests, req, slot, frame, home, held }) {
   const { st, settings } = m, L3 = spec.l3, C = L3.close, Sg = L3.strings, sid = lin.species, fr = frameOf(sid), fits = fitsClose(lin, C, nameBelow(C, frame)), compare = !!held;
   const ground = slot(spec.l1.stage.master, spec.l1.stage.rect.slice(2)), cam = cur && Array.isArray(mem.cam) ? camFromOffset(lin, cur, C, mem.cam) : camAt(lin, cur, C, null, nameBelow(C, frame));
@@ -144,7 +149,7 @@ function closeBuild(m, spec, lin, { targets, cur, mem, top, requests, req, slot,
       tree: { cam, slots, links: lin.links.map((l) => ({ a: [l.a[0], l.a[1] * 2], b: [l.b[0], l.b[1] * 2], faded: l.faded })), path: cmp ? pathBetween(lin, held, cur) : [], hold: held ?? "" },
       panel },
       focus: { cur, targets, resolve: answered(resolveOf(lin, cur, "close", m.ui.l3last), Object.values(L3.focus.graph.node).map((e) => e[0]), cur) } },
-    line, top, requests,
+    line, top, requests, ...(fits ? {} : { touch: treeTouch(C) }),
   };
 }
 // A stamp of a mibi or the bud as the panel shows it (l3.close.panel.rows.stamp): its read chapters, at its stampSizing size, dimmed as a label (colours.stampLabel.k: the request's id gains :k16; the block light is drawn after it, undimmed); { picture, size, lights: [] }.

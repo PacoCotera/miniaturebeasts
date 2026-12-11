@@ -29,6 +29,13 @@ export function window_follow(window, cell) {
   };
 }
 
+// Whether `cell` is a place the window shows.
+export function in_window(window, cell) {
+  const col = cell % MAPFILE_CELLS_W - window.col;
+  const row = ((cell / MAPFILE_CELLS_W) | 0) - window.row;
+  return col >= 0 && col < MAPPANE_COLS && row >= 0 && row < MAPPANE_ROWS;
+}
+
 // The place one press of the pad (`way`: up, down, left or right) takes the cursor to: the same place at the edge of the land.
 export function cursor_step(cell, way) {
   const col = clamp(cell % MAPFILE_CELLS_W + STEP[way][0], 0, MAPFILE_CELLS_W - 1);

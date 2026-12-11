@@ -3,7 +3,11 @@
 // the row of what he can put there (the target, then the four shapes): ◀ ▶ pick, ✓ sets it, ← puts the row away. A set mark or target
 // is written through the Station's two plan acts (platform/station-old-plan.mjs) into the shared file, kept when he leaves the room, for
 // the Companion to take at lift. The picture follows the room's state and the plan (map-pane.mjs map_pane_now); nothing here draws.
-import { cursor_step, window_follow, window_middle, row_items, row_shape, mark_in } from "../map-room.mjs";
+import { cursor_step, window_follow, window_middle, row_items, row_shape, mark_in, in_window } from "../map-room.mjs";
+import { MAPFILE_CELLS_W, MAPFILE_CELLS_H } from "../../../../src/data/mapfile.mjs";
+import { MAPPANE_COLS, MAPPANE_ROWS, MAPPANE_W } from "../../../../src/render/mappane.mjs";
+
+const MAPPANE_CELL = MAPPANE_W / MAPPANE_COLS;   // a place on the pane, in px (48)
 import { map_pane_marks } from "../map-pane.mjs";
 import { target_place } from "../../../../src/state/map-target.mjs";
 import { station_plan_mark, station_plan_target } from "../../../../src/platform/station-old-plan.mjs";
@@ -28,6 +32,19 @@ function step(room, way) {
   const window = window_follow(room, room.cursor);
   room.col = window.col;
   room.row = window.row;
+}
+
+// A finger dragging on the pane (`scroll:<gesture>:<dy>:<dx>`, px down and right from where it began): the land follows the finger,
+// whole places (a place is 48 px on the pane). The cursor stays on its place; if the window leaves it behind, the cursor is put
+// away until the pad is pressed again.
+function drag_window(room, verb) {
+  if (room.col < 0 || room.whole || room.pick !== null) return;
+  const [, gesture, dy, dx] = verb.split(':').map(Number);
+  if (room.drag?.gesture !== gesture) room.drag = { gesture, col: room.col, row: room.row };
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  room.col = clamp(room.drag.col - Math.round(dx / MAPPANE_CELL), 0, MAPFILE_CELLS_W - MAPPANE_COLS);
+  room.row = clamp(room.drag.row - Math.round(dy / MAPPANE_CELL), 0, MAPFILE_CELLS_H - MAPPANE_ROWS);
+  if (room.cursor >= 0 && !in_window(room, room.cursor)) room.cursor = -1;
 }
 
 // ✓ on the pane: the row opens on the place under the cursor, the target (or its clearing) first. Before the cursor is shown, or before
@@ -68,4 +85,5 @@ export function intent(host, target, verb) {
   }
   if (verb === "confirm") { if (room.pick !== null) set_item(host, room.pick); else open_row(host); return; }
   if (verb?.startsWith("step:") && room.pick === null) step(room, verb.slice(5));
+  else if (verb?.startsWith("scroll:")) drag_window(room, verb);
 }

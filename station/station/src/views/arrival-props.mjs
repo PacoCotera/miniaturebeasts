@@ -33,7 +33,7 @@ function stripOf(arrival, region, put) {
     put.text(part.text, at, strip.baseline, strip.role, "l");
     at += Math.round(part.text.length * perChar) + strip.between;
   }
-  return { pill: [left, strip.y, total, strip.h, strip.radius], icons };
+  return { icons };
 }
 
 // The pods in a row, the ring on the pod at `at`; the row starts at `first`, which the intent keeps so the ring is in view.

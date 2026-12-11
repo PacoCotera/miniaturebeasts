@@ -116,7 +116,7 @@ export function faceTransport(wire, { test = false } = {}) {
     size: [W, H], send, props, poll, drain, errors, handleOf, pin, drop,
     // a finger lifted at (x, y) in face px (the face finds its target); one dragging: where it began, which touch, how far (whole px)
     tap: (x, y) => send({ [TYPE_KEY]: "tap", x: Math.round(x), y: Math.round(y) }),
-    drag: (startX, startY, gesture, travel) => send({ [TYPE_KEY]: "drag", startX, startY, gesture, travel }),
+    drag: (startX, startY, gesture, travel, travelX) => send({ [TYPE_KEY]: "drag", startX, startY, gesture, travel, travelX }),
     frame: (ms) => { frames++; wire.frame(Math.floor(ms)); drain(); },
     key: (name, phase) => { const code = LV_KEYS[name]; if (code == null) return; wire.key(code, phase); },   // phase "down" or "up": a press or a release alone (a held ✓, anim/hold.c); none: both
     hash: () => (wire.hash() >>> 0).toString(16).padStart(8, "0"),

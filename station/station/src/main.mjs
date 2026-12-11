@@ -103,7 +103,7 @@ stationEl.addEventListener("contextmenu", (e) => e.preventDefault());
     if (!one || event.pointerId !== one.id) return;
     const point = panel(event);
     if (Math.hypot(point.x - one.x, point.y - one.y) > TAP_PX) one.go = false;
-    if (!one.go) drag(one.x, one.y, one.gesture, point.y - one.y);   // past the slack: a drag
+    if (!one.go) drag(one.x, one.y, one.gesture, point.y - one.y, point.x - one.x);   // past the slack: a drag
   }, true);
   const end = (event, lifted) => {
     if (event.pointerType !== "touch") return; ids.delete(event.pointerId);
