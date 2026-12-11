@@ -31,5 +31,14 @@ export function podsBuild(m, spec) {
 // The view as the face takes it: { mode, cur, first, props: { state, regions, focus }, line, requests }. The shape is documented in pods.props.json.
 export function podsProps(m, spec, frame) {
   const v = podsBuild({ ...m, frameSpec: frame }, spec);
-  return { mode: "page", cur: v.cur ?? null, first: v.first ?? 0, props: { state: "page", regions: { page: v.page }, focus: { cur: m.focus ?? null, targets: v.targets, resolve: v.resolve ?? {} } }, line: v.line, requests: v.requests };
+  return { mode: "page", cur: v.cur ?? null, first: v.first ?? 0, props: { state: "page", regions: { page: v.page }, focus: { cur: m.focus ?? null, targets: v.targets, resolve: v.resolve ?? {} } }, line: v.line, touch: footTouch(v, m.ui.page == null, spec), requests: v.requests };
+}
+
+// What a finger can press on a Pods page, for the face (frame.touch): the way back, and the bands of the foot's words its picture
+// carries (the blue key's word at the left in the nursery, ✓'s word at the right). Her page has no foot.
+function footTouch(view, hasFoot, spec) {
+  const bands = spec.regions.page.touch, hits = [];
+  if (hasFoot && view.nursery?.blue) hits.push({ key: "research", left: bands.blue[0], width: bands.blue[1] });
+  if (hasFoot && view.line?.ok) hits.push({ key: "confirm", left: bands.ok[0], width: bands.ok[1] });
+  return { back: view.line?.back || "", hits };
 }

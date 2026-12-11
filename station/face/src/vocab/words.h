@@ -54,6 +54,11 @@ void word_holdRing(void);   /* the hold ring (frame.json hold): a track and the 
 int frame_material_centre(int i, int out[2]);   /* the centre of a counter's icon in the top bar (0 Energy, 1 Data, 2 Essence) as the bar lays it out now: where Cargo's materials travel */
 void v_faceHolder(const char *id, const char *spec, int x, int y, int w, int h, int away);   /* a face picture's holder ring (art layer, regions.marks.face.ringWidth), until the picture is painted: not a focus mark */
 void word_bottomLine(void);
+/* a page with no line of its own: the corner's Back and the bands of its words, from props frame.touch (common/frame.c) */
+void word_touchLine(void);
+void line_hits_clear(void);   /* forget the touch bands before a screen is drawn again */
+/* the key of the line's word under a finger at (x, y) in face px: 10 (✓), 27 (←), a colour key's code; 0 when none */
+int line_hit(int x, int y);
 void word_messagePlate(void);
 void word_answer(void);   /* Call's answer: the dim and a tag over each key (props frame.answer; common/frame.c) */
 #endif

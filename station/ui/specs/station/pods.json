@@ -39,6 +39,7 @@
  },
  "regions": {
   "page": {
+   "touch": { "blue": [0, 260], "ok": [300, 230], "note": "the bands a finger presses at a page's foot, the touch step (x, width; they run the line's 48 px, 552 to 600): the blue key's word at the left (the nursery), ✓'s word at the right; 40 px apart; the way back is the face's, in the glass's bottom right corner" },
    "note": "Her page, a hatched mibi's own screen (station-match-3 slice 1a, station-match-4 slice 1b; design/style-guide/station-layouts.md, Pods: her page; the accepted walk-3-page): the whole 530 x 600 phone window, with no top bar and no bottom line (the frame sends only its plate, as Home does). Stage coordinates are the accepted window's own (scale 1). One picture for the stage, the rail band and the frames; text over it with v_say.",
    "rect": [0, 0, 530, 600],
    "stage": {"rect": [0, 0, 530, 600], "note": "the `pagestage` picture, the window's size: the room, the shade, her, the chips and leaders, the ring on the chapter in hand, the tag's pill, the two hint keys, the rail band with its rings and the frame on the chapter in hand"},
