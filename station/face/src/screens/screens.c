@@ -281,8 +281,9 @@ void screens_tap(int x, int y) {
   if (spec_len("props", "overlay") >= 0) {   /* an overlay's own targets (the same test order as its keys): the namer's keys, her in the hatch card */
     char oid[24]; spec_str("props", "overlay.id", oid, sizeof oid);
     if (strcmp(oid, "hatchcard") == 0 && spec_has("hatchcard")) hatchcard_tap(x, y);
-    else if (strcmp(oid, "panel") != 0 && strcmp(oid, "placer") != 0 && spec_has("namer"))
-      screens_tap_target(namer_focus, "overlay.focus.cur", TAP_MIN, NULL, NULL, x, y);
+    else if (strcmp(oid, "panel") == 0 && spec_has("panel")) screens_tap_target(panel_focus, "overlay.focus.cur", TAP_MIN, NULL, NULL, x, y);
+    else if (strcmp(oid, "placer") == 0 && spec_has("placer")) screens_tap_target(placer_focus, "overlay.focus.cur", TAP_MIN, NULL, NULL, x, y);
+    else if (spec_has("namer")) screens_tap_target(namer_focus, "overlay.focus.cur", TAP_MIN, NULL, NULL, x, y);
     return;
   }
   const char *area = area_hit(x, y, 0);   /* a box the page named (the Nursery's capsules, rows, chip; a pod's buttons): the host acts */

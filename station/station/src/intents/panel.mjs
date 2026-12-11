@@ -35,8 +35,9 @@ function makeRoom(h) {
   h.goto("vivarium"); h.ui.viv.f = m ? "resident." + m.id : null;
 }
 // `target`: card.<id>; `verb`: confirm | back (the room keys go to the frame's intent).
-export function intent(h, target, verb) {
+export function intent(h, target, verb, first) {
   const ui = h.ui.panel; if (!ui) return;
+  if (verb === "confirm" && first) return;   // a first tap only rings the card; the next tap on it confirms
   if (ui.id === "growNow") {   // the Hatch now | Wait panel (the Incubator's confirm state): ✓ Hatch now goes as a cut and the bar fills; Wait and ← dither back to the Incubator, nothing spent; a room key is the frame's (a cut)
     if (verb === "back" || (verb === "confirm" && target === "card.wait")) { S.logEv(h.st, "Decision panel · Open now | Wait · Wait"); closePanel(h); if (h.motion ? h.motion() : true) h.play({ kind: "dither", target: "stage", ms: 180, hold: 180 }); return; }
     if (verb === "confirm" && target === "card.grow") { S.logEv(h.st, "Decision panel · Open now | Wait · Open now"); closePanel(h); growNow(h); }
