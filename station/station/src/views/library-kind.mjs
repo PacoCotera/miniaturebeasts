@@ -8,7 +8,7 @@ import * as Lib from "../library.mjs";
 import { frameOf } from "../genome.mjs";
 import { keyToken } from "../looks.mjs";
 import { lookName } from "../nursery.mjs";
-import { boardOf, boardColumns, stripRim, stripGroups } from "../nursery-board.mjs";
+import { boardOf, boardColumns, stripGroups } from "../nursery-board.mjs";
 import { scalePlace, shapeOf } from "../trait-shapes.mjs";
 import { faceOf } from "./page-props.mjs";
 import { whichPods } from "./holds-props.mjs";
@@ -19,6 +19,7 @@ import { goalPins } from "./goal-pins-view.mjs";
 import { openView, traitLine } from "./library-kind-open.mjs";
 import { pageWriter, viewProps } from "./library-page.mjs";
 
+const TOUCH = 48;   // the least a finger's target is, tall (face px)
 const isDoings = (chapter) => chapter.traits.every((trait) => trait.nature === "doing");
 export const livingOf = (st, sid) => st.mibis.filter((mibi) => !mibi.released && S.speciesOf(mibi) === sid && mibi.genome);
 // A doing is shown for a mibi once it has been watched enough to know it (state.mjs pageKnown); a body trait is always there to read.
@@ -57,14 +58,16 @@ function chapterNote(kind, chapter) {
   return found.unseen ? fill(Sg.toFind, { n: found.unseen }) : Sg.all;
 }
 
-// The rows of the board: the groups the picture draws, the words and the row boxes. Returns { groups, rows (id -> the ring box) , flat (the row ids in the ring's order) }.
+// The rows of the board: the groups the picture draws, the words and the row boxes. Returns { groups, boxes, heads (each chapter's name as a finger's target) }.
 export function boardRows(kind, writer) {
   const { spec, pods } = kind, Bd = pods.regions.page.board, B = spec.l2.board, label = labelWidths(kind, Bd), colY = [B.top, B.top];
   const count = (column) => kind.shown.filter((c) => kind.cols.get(c.id) === column).reduce((n, c) => n + c.traits.length, 0), groupsIn = (column) => kind.shown.filter((c) => kind.cols.get(c.id) === column).length;
   const roomy = Math.floor((B.foot - B.top - Math.max(groupsIn(0), groupsIn(1)) * (Bd.head + 3 + Bd.gap)) / Math.max(1, count(0), count(1)));
-  const rowH = Math.min(B.row, Math.max(Bd.rowMin, roomy)), groups = [], boxes = new Map();
+  const rowH = Math.min(B.row, Math.max(Bd.rowMin, roomy)), groups = [], boxes = new Map(), heads = [];
   for (const chapter of kind.shown) {
     const column = kind.cols.get(chapter.id), C = B.cols[column], top = colY[column], group = { chapter: chapter.id, x: C.x, y: top, dim: false, rows: [] };
+    const headTop = Math.max(0, Math.round(top + Bd.head / 2 - TOUCH / 2));   // the name's finger target; the rows have none
+    heads.push({ chapter: chapter.id, rect: [C.x, headTop, C.w, TOUCH] });
     writer.text(chapter.name, C.x + 31, top + Bd.headBase, Bd.headRole); writer.text(chapterNote(kind, chapter), C.x + C.w - 2, top + Bd.headBase, Bd.noteRole, "r");
     let y = top + Bd.head + 3;
     for (const trait of chapter.traits) {
@@ -76,7 +79,7 @@ export function boardRows(kind, writer) {
     }
     groups.push(group); colY[column] = y + Bd.gap;
   }
-  return { groups, boxes };
+  return { groups, boxes, heads };
 }
 // A row as the picture draws it (reading-pictures.mjs pageBoardPicture).
 function rowPicture(model, place) {
@@ -124,7 +127,7 @@ function stripOf(kind, writer, strip, top, out) {
   const { spec, pods } = kind, T = spec.l2.board.side.strip, Hs = pods.strings.nursery.holds;
   strip.forEach((s, k) => {
     const y = top + T.top + k * T.pitch;
-    out.strip.push({ kind: s.shape === "scale" ? "scale" : "shows", x: T.x, y, d: T.d, master: s.card?.master ?? s.round ?? null, window: s.card?.window ?? null, flip: !!s.card?.flip, rim: stripRim(s) });
+    out.strip.push({ kind: s.shape === "scale" ? "scale" : "shows", x: T.x, y, d: T.d, master: s.card?.master ?? s.round ?? null, window: s.card?.window ?? null, flip: !!s.card?.flip, rim: "none" });   // information, not a button: no frame
     writer.text(lookName(s.shape === "scale", s.word, s.traitName), T.x + T.textDx, y + T.nameDy, T.nameRole);
     writer.text(whichPods(Hs, s), T.x + T.textDx, y + T.podsDy, T.podsRole);
   });
@@ -154,7 +157,9 @@ function boardView(kind) {
   const cur = focusOf(kind, rows, writer), ringBox = writer.targets.find((t) => t.id === cur)?.rect ?? null;
   const picture = { species: sid, size: spec.l2.page.rect.slice(2), body: spec.l2.board.side.body, alone: side.goal ? [...side.strip, side.goal.alone] : side.strip, marks: side.goal?.marks ?? [], groups: rows.groups, kin: side.faces, pins: side.pins, legend, ring: ringBox };
   const id = req({ kind: "pageboard", page: true, id: `pageboard:${sid}:${keyToken(JSON.stringify(picture))}`, ...picture });
-  return { props: viewProps(spec, { id, writer, cur, state: "board" }, slot), line: boardLine(kind, rows, side, cur), top: { readout: { text: fr.species.name, mark: slot(spec.l1.cell.mark.slice.replace("{SNN}", sid), spec.l1.cell.mark.rect.slice(2)) } }, requests, later: [] };
+  const [ox, oy] = spec.l2.page.rect;   // frame.touch.areas, in face px
+  const areas = rows.heads.map(({ chapter, rect }) => ({ id: `chapter.${chapter}`, rect: [rect[0] + ox, rect[1] + oy, rect[2], rect[3]] }));
+  return { props: viewProps(spec, { id, writer, cur, state: "board" }, slot), touch: { areas }, line: boardLine(kind, rows, side, cur), top: { readout: { text: fr.species.name, mark: slot(spec.l1.cell.mark.slice.replace("{SNN}", sid), spec.l1.cell.mark.rect.slice(2)) } }, requests, later: [] };
 }
 // The bottom line: ✓ Open {Trait} and how much of it is found; on a face ✓ See the family and where it is; ← Library.
 function boardLine(kind, rows, side, cur) {

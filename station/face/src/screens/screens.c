@@ -40,7 +40,7 @@ static void frame_words(void) {
   if (spec_bool("props", "idle", 0)) return;                 /* Idle is the whole 1024x600: no top bar, no bottom line, no plate */
   if (spec_len("props", "frame.top") >= 0) word_topBar();
   line_hits_clear();
-  if (spec_len("props", "frame.line") >= 0) word_bottomLine();
+  if (spec_len("props", "frame.line") >= 0) { word_bottomLine(); word_touchAreas(); }
   else if (spec_len("props", "frame.touch") >= 0) word_touchLine();
   if (spec_len("props", "frame.plate") >= 0) word_messagePlate();
   if (spec_len("props", "frame.hold") >= 0) word_holdRing();
@@ -268,6 +268,8 @@ void screens_tap_target(screens_focus_fn fn, const char *cur_path, int min, tap_
 static int habitat_touch(const char *id) {
   return strcmp(id, "name") == 0 || strcmp(id, "species") == 0 || strcmp(id, "family") == 0 || strncmp(id, "plate.", 6) == 0;
 }
+/* the Library's board: a finger presses the faces of the people (✓ See the family), never a trait's row */
+static int family_touch(const char *id) { return strncmp(id, "family.", 7) == 0; }
 void screens_tap(int x, int y) {
   if (anim_holding()) return;
   anim_cut();
@@ -288,6 +290,14 @@ void screens_tap(int x, int y) {
   if (strcmp(screen, "vivarium") == 0 && spec_has("vivarium") && spec_len("props", "regions") >= 0) vivarium_tap(x, y);
   else if (strcmp(screen, "habitat") == 0 && spec_has("habitat") && spec_len("props", "regions") >= 0)
     screens_tap_target(habitat_focus, "focus.cur", TAP_MIN, habitat_touch, NULL, x, y);
+  else if (strcmp(screen, "library") == 0 && spec_has("library") && spec_len("props", "regions") >= 0)
+    screens_tap_target(library_focus, "focus.cur", TAP_MIN, NULL, NULL, x, y);   /* a kind: the ring moves, ✓ opens it */
+  else if (strcmp(screen, "library.species") == 0 && spec_has("library") && spec_len("props", "regions") >= 0) {
+    char st[16]; spec_str("props", "state", st, sizeof st);   /* the board's rows are 27 px apart: a finger presses the chapter names (page areas) and the faces of the people; an opened chapter's bars read only */
+    if (strcmp(st, "open") != 0) screens_tap_target(species_focus, "focus.cur", TAP_MIN, family_touch, NULL, x, y);
+  }
+  else if (strcmp(screen, "library.family") == 0 && spec_has("library") && spec_len("props", "regions") >= 0)
+    screens_tap_target(family_focus, "focus.cur", TAP_MIN, NULL, NULL, x, y);   /* a mibi of the tree: the ring moves, ✓ does what it does there */
 }
 /* A finger dragging from (x, y), `dy` px down since the touch began (gesture `gesture`): on a scroll area it is said as
    `scroll:<gesture>:<dy>`; elsewhere it presses nothing. */

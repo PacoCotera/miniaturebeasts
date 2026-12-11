@@ -227,6 +227,8 @@ void word_touchLine(void) {
   }
   areas_load();
 }
+/* The touch areas a screen with its own bottom line names (props frame.touch.areas: the Library's chapter names and trait buttons); the line's own words are hit by the line. */
+void word_touchAreas(void) { areas_load(); }
 void word_bottomLine(void) {
   char c[24], a[96], b[96], s[V_STR], t[V_STR]; int r[4], r2[4];
   v_srect(F, "regions.line.rect", r);
