@@ -45,7 +45,8 @@ try { if (sessionStorage.getItem('mbrw-fresh')) { sessionStorage.removeItem('mbr
   /* the Station's panel: its 1024 x 600 face and its own key tray, under it or a column each side (frame-fit.mjs sizes and places them, station-frame.mjs scales the face) */
   #station-view { position: relative; box-sizing: border-box; background: var(--panel); box-shadow: inset 0 0 0 1px var(--hairline); border-radius: 12px; }
   #st-window { position: absolute; overflow: hidden; background: var(--void); }
-  #st-pad { position: absolute; touch-action: none; }
+  #st-pad { position: absolute; touch-action: none; pointer-events: none; }
+  #st-pad button { pointer-events: auto; }
   #st-pad:not(.dressed) { visibility: hidden; }
   #st-frame { position: absolute; left: 0; top: 0; border: 0; display: block; background: var(--void); image-rendering: pixelated; }
   /* the dock row under the panel: the Dock key (quiet, lit while a crate waits, amber while docked) and the dock's screen button (live page: #dockKey, #dockScreenBtn) */

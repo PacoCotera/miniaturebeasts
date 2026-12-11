@@ -168,18 +168,15 @@ int vivarium_focus(focus_target_t *out, int cap) {
 }
 
 /* a tap (touch): the target under the finger, from the same boxes the keys walk. The ring goes there first (a `focus`), then ✓ is said on it as `tap:first` when the ring had to move and `tap` when it was already there
-   (the host's two-tap spend reads the difference). The Wall is touched only in the Your land list (the tucked rail row lit), on its mibis: a tap rings her, a tap
-   on her again is ✓ on the card's plate (Bring back); the rest of the Wall is not touched yet; nothing under the finger says nothing. */
-static int wall_land_list(void) {
-  for (int i = 0, n = v_plen("regions.rail.rows"); i < n; i++) if (!strcmp(v_pstr(v_fmt("regions.rail.rows.%d.kind", i)), "tucked")) return v_pbool(v_fmt("regions.rail.rows.%d.lit", i), 0);
-  return 0;
-}
-static int cell_touch(const char *id) { return strncmp(id, "cell.", 5) == 0; }
+   (the host's two-tap spend reads the difference). On the Wall the sort tabs, Pick several, Add a room and the mibis act on the first tap (they only change the view, ring her, or toggle her in a pick); a rail row's first tap rings it and shows its list (the host does that on the ring), a tap on the ringed row is ✓ (into the list); her card is up
+   and the ring on its plate: a tap on her again is that plate's ✓. The card's plates, the room rows and the swap grid take two taps: the first rings, the second does what ✓ does. Nothing under the finger says nothing. */
+static int wall_two_taps(const char *id) { return !strncmp(id, "plate.", 6) || !strncmp(id, "move.", 5) || !strncmp(id, "swap.", 5) || !strcmp(id, "band"); }
 void vivarium_tap(int x, int y) {
   if (wall_view()) {
-    char id[48], cur[48]; if (!wall_land_list() || !screens_hit(vivarium_focus, x, y, 0, cell_touch, NULL, id, sizeof id)) return;
+    char id[48], cur[48]; if (!screens_hit(vivarium_focus, x, y, 0, NULL, NULL, id, sizeof id)) return;
     snprintf(cur, sizeof cur, "%s", v_focus_cur());
-    if (!strcmp(id + 5, v_pstr("regions.card.id")) && !strncmp(cur, "plate.", 6)) screens_tap_on("focus.cur", cur);   /* her card is up and the ring is on its plate: her second tap is that plate's ✓ */
+    if ((wall_two_taps(id) || (!strncmp(id, "rail.", 5) && strcmp(id, "rail.add") != 0)) && strcmp(cur, id) != 0) { v_focus_set(id); screens_redraw(); screens_say("focus", id, NULL); return; }   /* the first tap rings it (a rail row: and shows its list) */
+    if (!strncmp(id, "cell.", 5) && !strcmp(id + 5, v_pstr("regions.card.id")) && !strncmp(cur, "plate.", 6)) screens_tap_on("focus.cur", cur);   /* her card is up and the ring is on its plate: her second tap is that plate's ✓ */
     else screens_tap_on("focus.cur", id);
     return;
   }

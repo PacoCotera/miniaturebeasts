@@ -159,19 +159,24 @@ static int g_nhit, g_hit_top, g_hit_h;
 /* The touch areas of a page that draws its own stage (the Nursery, a pod's page): boxes the host names in props frame.touch.areas
    [{ id, rect: [x, y, w, h], scroll }]. A finger lifted on one says `tap` on its id; a drag that starts on a `scroll` one says
    `scroll:<gesture>:<dy>:<dx>` on its id. The first box listed that holds the point wins; a `noTap` box is for the drag alone: a tap goes on past it. */
-#define TOUCH_AREAS 16
+#define TOUCH_AREAS 1024   /* Your land names one box a standing place */
 static struct { char id[24]; int rect[4]; int scroll, no_tap; } g_area[TOUCH_AREAS];
 static int g_narea;
 void line_hits_clear(void) { g_nhit = 0; g_narea = 0; }
 const char *area_hit(int x, int y, int scroll) {
+  int best = -1; long near = 0;   /* where boxes overlap, the one whose centre is nearer the finger */
   for (int i = 0; i < g_narea; i++) {
     if (scroll ? !g_area[i].scroll : g_area[i].no_tap) continue;   /* a tap passes over an area that only a drag uses (noTap) */
     const int *r = g_area[i].rect;
-    if (x >= r[0] && y >= r[1] && x < r[0] + r[2] && y < r[1] + r[3]) return g_area[i].id;
+    if (x >= r[0] && y >= r[1] && x < r[0] + r[2] && y < r[1] + r[3]) {
+      long dx = x - (r[0] + r[2] / 2), dy = y - (r[1] + r[3] / 2), d2 = dx * dx + dy * dy;
+      if (best < 0 || d2 < near) { best = i; near = d2; }
+    }
   }
-  return NULL;
+  return best < 0 ? NULL : g_area[best].id;
 }
 static void areas_load(void) {
+  g_narea = 0;   /* the page's list is read whole each time (the line's words and the areas are both loaded from it) */
   for (int i = 0, n = spec_len(P, "frame.touch.areas"); i < n && g_narea < TOUCH_AREAS; i++) {
     char p[64]; snprintf(p, sizeof p, "frame.touch.areas.%d.id", i);
     if (spec_str(P, p, g_area[g_narea].id, sizeof g_area[g_narea].id) <= 0) continue;
