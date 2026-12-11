@@ -125,8 +125,8 @@ export function nurseryPicture(r) {
 // The pairing screen's stage (station step 8-5, round 2; the accepted walk-4 picture 6): the two picks and the four example young STANDING (the game's signed per-coat stands, placed; a kind with no stand shows its
 // face disc), a name pill under the other parent (the first parent's name is plain), the gold "new to you" tags, where the young can land (a bar a blend with the green range and the parents' marks; a card a marking, the ones a young cannot wear dimmed, the
 // parents' marks on the ones they wear, a gold "new" tag). The words come over it from the props. The art is the game's own, only placed; the pills, bars and cards are interface drawn by code.
-//   pairing: { size, left: [x, y, wid, h], panel: { ground }, frame: [x, y, wid, h, radius] | null, stands: [{ id, x, y, wid, h, disc, tag: [x, y, wid, h] | null }], names: [[x, y, wid, h, radius]], arrows: [[x, y, wid, h, radius]], bars: [{ x, y, wid, h, range: [x0, x1] | null, marks: [{ id, cx }], d }],
-//              cards: [{ id, x, y, d, dim, marks: [id], tag: [x, y, wid, h] | null, mark: d,
+//   pairing: { size, left: [x, y, w, h], panel: { ground }, frame: [x, y, w, h, radius] | null, stands: [{ id, x, y, w, h, disc, tag: [x, y, w, h] | null }], names: [[x, y, w, h, radius]], arrows: [[x, y, w, h, radius]], bars: [{ x, y, w, h, range: [x0, x1] | null, marks: [{ id, cx }], d }],
+//              cards: [{ id, x, y, d, dim, marks: [id], tag: [x, y, w, h] | null, mark: d,
 //                       goal: { id, x, y } | null }] }
 function standing(out, s) {
   if (s.disc) { face(out, { id: s.id, x: s.x + Math.round((s.w - s.h) / 2), y: s.y, d: s.h }); return; }
@@ -134,7 +134,7 @@ function standing(out, s) {
   if (px) { paintPage(out, s.x + 6, s.y + s.h - 9, s.x + s.w - 6, s.y + s.h + 3, (x, y) => { const t = Math.hypot((x - (s.x + s.w / 2)) / (s.w * 0.4), (y - (s.y + s.h - 3)) / 6); return t < 1 ? [[0.03, 0.03, 0.04], 0.4 * (1 - t) * (1 - t)] : null; });   // a soft shadow under the feet
     sprite(out, px, s.sw ?? 96, s.sh ?? 88, s.x, s.y, s.w); }
 }
-function tag(out, [x, y, wid, h]) { paintPage(out, x - 1, y - 1, x + wid + 1, y + h + 1, (px, py) => [PAGE_GOLD, clamp01(0.5 - rrectSd(px, py, x, y, wid, h, h / 2))]); }
+function tag(out, [x, y, w, h]) { paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => [PAGE_GOLD, clamp01(0.5 - rrectSd(px, py, x, y, w, h, h / 2))]); }
 // Where the young can land (the pairing screen's stage and a pod's page): the stretches (bars) and the marking cards of landView.
 // The faint track of a bar.
 function track(out, left, top, width, height) {

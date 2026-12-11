@@ -1,0 +1,96 @@
+// The cassette's parts of the nursery's pages (cassettes-pods-1, cassettes-shelf-1): the words and picture on a pod's page for the cassette in
+// its slot, and the bars and cards of a cassette's own page. Pure functions of the props the pages hold.
+import * as S from "../state.mjs";
+import { fill } from "./words.mjs";
+import { carriesOf } from "../cassette-shelf.mjs";
+import { CASSETTE_ESSENCE } from "../cassette-use.mjs";
+import { scaleEnds } from "../trait-shapes.mjs";
+import { squareOf } from "../trait-crops.mjs";
+
+// The width of a short line in the 16 px words (Inter): narrow letters and marks, wide ones, the rest; enough to set a note right after it.
+const NARROW = new Set("ijlt:;,.'!| fr"), WIDE = new Set("mwMW");
+export const lineWidth = (line, rest = 11) => [...line].reduce(
+  (sum, ch) => sum + (NARROW.has(ch) ? 5 : WIDE.has(ch) ? 14.5 : /[A-Z]/.test(ch) ? 11.5 : rest), 0
+);
+
+// A pod's page, a cassette in the slot (a found pod's; picture 5). put: { text, Cz (the page's cassette block), G (the page), Sg, Sw, free, when, cname }.
+// What it makes certain, and what it takes and leaves:
+export function carryWords(put, held) {
+  const { text, Cz, Sw } = put;
+  text(fill(Sw.head, { NAME: put.cname.toUpperCase() }), Cz.head.x, Cz.head.baseline, Cz.head.role, "l");
+  carriesOf(held).forEach((look, i) => {
+    const line = fill(Sw.look, { Trait: look.trait.name, word: look.word }), base = Cz.lines.top + i * Cz.lines.pitch;
+    text(line, Cz.lines.x, base, Cz.lines.role, "l");
+    text(Sw.certain, Cz.lines.x + Math.round(lineWidth(line)) + Cz.lines.gap, base, Cz.lines.noteRole, "l");
+  });
+  text(Sw.takes, Cz.says.x, Cz.says.top, Cz.says.role, "l"); text(Sw.stays, Cz.says.x, Cz.says.top + Cz.says.pitch, Cz.says.role, "l");
+}
+
+// The one act, and what it costs: a capsule and time, nothing else (with a cassette: the 2 Essence its copies use).
+export function costWords(put, held) {
+  const { text, G, Sg, Sw, free, when } = put, say = G.say;
+  if (held) {
+    text(free ? fill(Sw.ready, { when }) : Sg.noCapsule, say.x, say.baseline, say.role, "l");
+    text(fill(Sw.essence, { n: CASSETTE_ESSENCE }), say.x, say.baseline + say.pitch, say.role, "l");
+    return;
+  }
+  text(free ? Sg.capsule : Sg.noCapsule, say.x, say.baseline, say.role, "l");
+  if (free) text(fill(Sg.ready, { when }), say.x, say.baseline + say.pitch, say.role, "l");
+}
+
+// The slot button's words: whose cassette it is, and that it is in the slot.
+export function slotWords(put) {
+  const { text, Cz, Sw } = put, slot = Cz.slot;
+  text(fill(Sw.slotName, { Name: put.cname }), slot.nameX, slot.rect[1] + slot.nameBase, slot.nameRole, "l");
+  text(Sw.inSlot, slot.nameX, slot.rect[1] + slot.subBase, slot.subRole, "l");
+}
+
+// The cassette's part of the pod page's picture: its small icon, the one standing beside the pod, and the slot button.
+export function slotPic(spec, Cz, act) {
+  const icon = spec.regions.page.nursery.shelf.cassettes.icon, slot = Cz.slot;
+  return {
+    icon: { id: icon.id, window: icon.window }, beside: { ...Cz.beside },
+    slot: {
+      rect: slot.rect, radius: slot.radius, border: slot.border,
+      iconAt: [slot.icon.x, slot.rect[1] + slot.icon.dy, slot.icon.d, slot.icon.radius], ring: act === "slot"
+    }
+  };
+}
+
+// One scale the cassette carries, on the page: its name, the two ends, and the bar with the blue mark and the small cassette above it.
+function carriedBar(look, y, scene) {
+  const { text, blocks } = scene, cy = y + blocks.bar.cy, [low, high] = scaleEnds(look.trait).ends;
+  const cx = Math.round(blocks.bar.x + S.clamp(look.at ?? 0, 0, 1) * blocks.bar.w), mark = blocks.bar.mark;
+  text(look.trait.name, blocks.labelX, cy + 6, blocks.labelRole, "l");
+  text(low, blocks.bar.x, cy + blocks.ends.dy, blocks.ends.role, "l");
+  text(high, blocks.bar.x + blocks.bar.w, cy + blocks.ends.dy, blocks.ends.role, "r");
+  return {
+    x: blocks.bar.x, y: cy - blocks.bar.h / 2, w: blocks.bar.w, h: blocks.bar.h,
+    mark: { cx, w: mark.w, h: mark.h, y: cy - mark.h / 2, icon: [cx - mark.icon.d / 2, cy + mark.iconDy, mark.icon.d, mark.icon.radius] }
+  };
+}
+
+// One set the cassette carries: its name and the kind's cards, the one it carries with a blue rim and the small cassette.
+function carriedCards(look, y, scene) {
+  const { text, blocks, species } = scene, spec = blocks.cards, top = y + spec.dy;
+  text(look.trait.name, blocks.labelX, top + spec.labelBase, blocks.labelRole, "l");
+  return (look.trait.looks ?? []).map((word, at) => {
+    const x = spec.x0 + at * spec.pitch, art = squareOf(species, look.trait.id, word), carried = word === look.word;
+    text(word, x - 6, top + spec.nameBase, carried ? blocks.nameRole : "glass.quiet", "c", spec.d + 12);
+    return {
+      id: art?.master ?? null, crop: art?.window ?? null, x, y: top, d: spec.d, carried,
+      icon: [x + spec.d - 8, top - 14, spec.icon.d, spec.icon.radius]
+    };
+  });
+}
+
+// What the cassette carries, one block per look in the kind's order: the bars, the cards, and where the next block starts.
+export function carriedBlocks(row, scene) {
+  const bars = [], cards = [], blocks = scene.blocks;
+  let y = blocks.top;
+  for (const look of carriesOf(row.row).sort((first, second) => first.index - second.index)) {
+    if (look.shape === "scale") { bars.push(carriedBar(look, y, scene)); y += blocks.scale; }
+    else { cards.push(...carriedCards(look, y, scene)); y += blocks.set; }
+  }
+  return { bars, cards, y };
+}
