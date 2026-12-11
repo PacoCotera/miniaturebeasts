@@ -33,7 +33,6 @@ function speciesFocus(h, target) {
   const L = h.ui.lib; if (!L.species || typeof target !== "string") return;
   L.cur = target; L.l2 ??= {}; if (target !== "open") L.l2[L.species] = target;
 }
-const rowOf = (target) => (typeof target === "string" && target.startsWith("row.") ? target.slice(4) : null);
 const chaptersOf = (sid) => frameOf(sid).chapters.filter((chapter) => chapter.traits.length);
 // ✓ on a row: that trait's chapter opened for the kind (the same screen, state open).
 function openRow(h, sid, trait) {
@@ -48,18 +47,30 @@ function stepOpen(h, sid, verb) {
   if (across && next !== ci) L.open = { chapter: chapters[next].id, trait: chapters[next].traits[0].id };
   else if (along) L.open = { chapter: chapters[ci].id, trait: chapters[ci].traits[Math.min(chapters[ci].traits.length - 1, Math.max(0, ti + along))].id };
 }
+// A finger on a trait's button of the opened chapter (`trait.<id>`) picks that trait (touch; keys step with ◀▶).
+function pickTrait(host, sid, target) {
+  const lib = host.ui.lib, trait = target.slice(6), chapter = chaptersOf(sid).find((one) => one.id === lib.open.chapter);
+  if (chapter?.traits.some((one) => one.id === trait)) lib.open = { chapter: chapter.id, trait };
+}
+// ✓ or a finger on a row (`row.<trait>`) or on a chapter's name (`chapter.<id>`, its first row, the ring on it so ← comes back to it) opens the chapter.
+function openTarget(host, sid, target) {
+  if (target.startsWith("row.")) { openRow(host, sid, target.slice(4)); return; }
+  const lib = host.ui.lib, chapter = chaptersOf(sid).find((one) => `chapter.${one.id}` === target); if (!chapter) return;
+  lib.l2 ??= {}; lib.l2[sid] = `row.${chapter.traits[0].id}`; openRow(host, sid, chapter.traits[0].id);
+}
 function speciesIntent(h, target, verb) {
   const L = h.ui.lib, sid = L.species; if (!sid || !frameOf(sid)) return;
   if (L.state === "open") {
     if (verb === "back") { L.state = "board"; L.open = null; L.cur = L.l2?.[sid] ?? null; return; }
     if (verb.startsWith("step:")) stepOpen(h, sid, verb);
+    else if (verb === "confirm" && target?.startsWith?.("trait.")) pickTrait(h, sid, target);
     return;
   }
   if (verb === "back") { L.l1 = sid; h.goto("library"); return; }
   if (verb !== "confirm") return;
-  const trait = rowOf(target);
-  if (trait) openRow(h, sid, trait);
-  else if (typeof target === "string" && target.startsWith("family.")) openFamily(h, +target.slice(7));   // ✓ See the family: Level 3, close on that mibi
+  if (typeof target !== "string") return;
+  if (target.startsWith("family.")) openFamily(h, +target.slice(7));   // ✓ See the family: Level 3, close on that mibi
+  else openTarget(h, sid, target);
 }
 export const species = { intent: speciesIntent, focus: speciesFocus };
 

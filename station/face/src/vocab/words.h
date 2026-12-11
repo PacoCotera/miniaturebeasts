@@ -56,6 +56,7 @@ void v_faceHolder(const char *id, const char *spec, int x, int y, int w, int h, 
 void word_bottomLine(void);
 /* a page with no line of its own: the corner's Back and the bands of its words, from props frame.touch (common/frame.c) */
 void word_touchLine(void);
+void word_touchAreas(void);
 void line_hits_clear(void);   /* forget the touch bands before a screen is drawn again */
 /* the key of the line's word under a finger at (x, y) in face px: 10 (✓), 27 (←), a colour key's code; 0 when none */
 int line_hit(int x, int y);
