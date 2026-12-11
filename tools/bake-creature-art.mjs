@@ -351,7 +351,11 @@ const base_slots = slots_for(base);
 const room = base_slots.open_slots.length - base_slots.missing.length;
 const night_lacking = [...own].map(night_graded).filter((k) => !exact.has(k) && !base.has(k));
 const night_taken = new Set([...new Set(night_lacking)].sort((x, y) => y - x).slice(0, Math.max(room, 0)));
+// The Untuva's frill and its shade keep a rose and a brown at night: two colours the palette already holds (art 12-11), the night grade
+// would send them to blue-grey and the curled frill is lost. Nothing new on the palette.
+const NIGHT_HELD = new Map([[0xff80c0, 0x6b1e33], [0xc3387e, 0x4b3023]]);
 function night_of(k) {
+  if (NIGHT_HELD.has(k)) return NIGHT_HELD.get(k);
   const graded = night_graded(k);
   return exact.has(graded) || base.has(graded) || night_taken.has(graded) ? graded : night_page(k);
 }
