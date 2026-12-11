@@ -7,7 +7,7 @@ import {
 } from './fx.mjs';
 import { fx_draw } from './fx-draw.mjs';
 import { port_of } from './blit.mjs';
-import { game_new, game_set_pos, game_set_facing, game_emit, game_events_clear } from '../state/game.mjs';
+import { game_new, game_set_pos, game_set_facing, game_emit, game_events_clear, game_here } from '../state/game.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { EV_MOVED, EV_REFUSED, EV_CALLED, EV_TOOK, EV_TOOK_POD, EV_TOOK_LEFT, EV_FED, EV_TOOK_HER, EV_PLATE_LOST,
@@ -17,13 +17,14 @@ import { MAT_S, MAT_D } from '../data/hold.mjs';
 import { PLATE_BLINK_MS } from '../data/strike.mjs';
 import { DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
 import { VIEW_W, VIEW_H, TILE, APRON, PAWN_DX, EDGE_M } from '../data/walk.mjs';
-import { BURST_MS, BURST_FRAME_MS, FLASH_MS, FLOAT_MS, GLINT_MS, BUMP_MS, PULSE_MS, FX_NOTHING, WILD_TWEEN_MS, FX_MAPFLASH_MAX } from '../data/effects.mjs';
+import { BURST_MS, BURST_FRAME_MS, FLASH_MS, FLOAT_MS, GLINT_MS, BUMP_MS, PULSE_MS, FX_NOTHING, WILD_TWEEN_MS, FX_MAPFLASH_MAX, WILD_ALERT_MS }
+  from '../data/effects.mjs';
 import { MAPSTRIKE_MS, MAPFLASH_MS } from '../data/map.mjs';
 import { game_cr_clear, game_cr_add } from '../state/creature.mjs';
 import { game_cr_move } from '../state/creature-turn.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 import { SP_TUIKIS } from '../data/species.mjs';
-import { ST_EAT } from '../data/creatures.mjs';
+import { ST_EAT, ST_ALERT, ST_SHAKE } from '../data/creatures.mjs';
 import { night_eat_set } from '../state/night.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
@@ -201,7 +202,7 @@ test('a wild one slides to her new tile in 170 ms with her step frames, stands w
   let seen1 = 0;
   for (let t = 5000; t < 7000; t += 50) { if (wild_pose(fx, g, other, t, 1).dy === 0) seen0 += 1; else seen1 += 1; }
   assert.ok(seen0 > 0 && seen1 > 0, 'another kind bobs');
-  assert.equal(wild_beat(g, 5000, 0), 0);
+  assert.equal(wild_beat(fx, g, 5000, 0), 0);
   assert.ok(PAWN_DX > 0);
 });
 
@@ -343,4 +344,34 @@ test('a Loika eating plays her four eat frames in order, one a beat (417 ms); an
   night_eat_set(g.night, 3, 2);
   assert.ok(wild_pose(fx, g, fed, 5000, 1).eat >= 0, 'fed from his hand');
   assert.ok(frames.length >= 5 && frames.every((f, k) => k === 0 || f === ((frames[k - 1] + 1) & 3)), 'in order: ' + frames);
+});
+
+test('a Loika alert plays alert-0 for 417 ms, then alert-1; a shake plays shake-0 to 3 each 170 ms; other kinds have none', () => {
+  const g = game_new();
+  game_cr_clear(g);
+  const idle = game_cr_add(g, cr_spec({ id: 0, x: 4, y: 4 }));
+  const fx = fx_new();
+  wild_sync(fx, g, 1000, 1);
+  assert.deepEqual([wild_pose(fx, g, idle, 5000, 1).alert, wild_pose(fx, g, idle, 5000, 1).shake], [-1, -1]);
+  const alert = game_cr_add(g, cr_spec({ id: 1, x: 6, y: 6, st: ST_ALERT }));
+  const shaker = game_cr_add(g, cr_spec({ id: 2, x: 8, y: 8, st: ST_SHAKE }));
+  const tuikis = game_cr_add(g, cr_spec({ id: 3, x: 10, y: 10, sp: SP_TUIKIS, st: ST_ALERT }));
+  wild_sync(fx, g, 5000, 1);
+  const at = (t) => wild_pose(fx, g, alert, t, 1).alert;
+  assert.deepEqual([at(5000), at(5416), at(5417), at(9000)], [0, 0, 1, 1]);
+  assert.equal(wild_pose(fx, g, alert, 5000, 0).alert, 1, 'without motion she holds the second');
+  assert.equal(wild_pose(fx, g, tuikis, 5000, 1).alert, -1);
+  const frames = [];
+  for (let t = 5000; t < 5000 + 170 * 9; t += 10) {
+    const p = wild_pose(fx, g, shaker, t, 1);
+    assert.equal(p.dx, 0, 'her frames carry the sway');
+    if (frames[frames.length - 1] !== p.shake) frames.push(p.shake);
+  }
+  assert.ok(frames.length >= 8 && frames.every((f, k) => k === 0 || f === ((frames[k - 1] + 1) & 3)), 'in order: ' + frames);
+  assert.equal(wild_pose(fx, g, shaker, 5000, 0).shake, -1);
+  assert.notEqual(wild_beat(fx, g, 5000, 1), wild_beat(fx, g, 5000 + WILD_ALERT_MS, 1), 'the page redraws when a frame changes');
+  wild_sync(fx, g, 20000, 1);
+  game_here(g).cr_st[alert] = 0;
+  wild_sync(fx, g, 20100, 1);
+  assert.equal(wild_pose(fx, g, alert, 20100, 1).alert, -1);
 });

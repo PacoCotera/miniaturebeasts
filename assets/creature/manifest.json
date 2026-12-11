@@ -44,7 +44,13 @@
 {"name":"creature/loika_eat_0","file":"loika_eat_0.png","sha256":"0f4f7777a0da76795695fb5c2976acf98d6b7e9a2e5aee339c04f152ca7d7517","origin":"pixel-desk","path":"tools/credit-runner/runs/loika-eat-frames-1/sel/eat-0.png","made":"pixel","desk":"pixel","sign":"1ed3ce9c41","licence":"ours"},
 {"name":"creature/loika_eat_1","file":"loika_eat_1.png","sha256":"8547728589ff2839c6f98cdab11643595126539be61c41762a1e638eef296d43","origin":"pixel-desk","path":"tools/credit-runner/runs/loika-eat-frames-1/sel/eat-1.png","made":"pixel","desk":"pixel","sign":"f415e3dcea","licence":"ours"},
 {"name":"creature/loika_eat_2","file":"loika_eat_2.png","sha256":"f73fd7d9e5eadebf37aa9499c31c561c4d5a255e564779c97f5d94877c475612","origin":"pixel-desk","path":"tools/credit-runner/runs/loika-eat-frames-1/sel/eat-2.png","made":"pixel","desk":"pixel","sign":"2b838754a5","licence":"ours"},
-{"name":"creature/loika_eat_3","file":"loika_eat_3.png","sha256":"de2c49469375c97d86dc4a4e64ca06f164fc9f4f8624f30e1bb26cdaae6989da","origin":"pixel-desk","path":"tools/credit-runner/runs/loika-eat-frames-1/sel/eat-3.png","made":"pixel","desk":"pixel","sign":"a7f8a34d89","licence":"ours"}
+{"name":"creature/loika_eat_3","file":"loika_eat_3.png","sha256":"de2c49469375c97d86dc4a4e64ca06f164fc9f4f8624f30e1bb26cdaae6989da","origin":"pixel-desk","path":"tools/credit-runner/runs/loika-eat-frames-1/sel/eat-3.png","made":"pixel","desk":"pixel","sign":"a7f8a34d89","licence":"ours"},
+{"name":"creature/loika_alert_0","file":"loika_alert_0.png","sha256":"48688bf072b569541a3ed5d9d4b8f9657d88e51dbd2006029c6a1a046dc467b7","origin":"pixel-desk","path":"tools/credit-runner/runs/loika-alert-shake-frames-2/sel/alert-0.png","made":"pixel","desk":"pixel","sign":"18ac98ff6d","licence":"ours"},
+{"name":"creature/loika_alert_1","file":"loika_alert_1.png","sha256":"3f89460e625bd13a205a655f8dc6e0851f246c0cfdc1f05de06e890006ef9706","origin":"pixel-desk","path":"tools/credit-runner/runs/loika-alert-shake-frames-2/sel/alert-1.png","made":"pixel","desk":"pixel","sign":"716aa576e1","licence":"ours"},
+{"name":"creature/loika_shake_0","file":"loika_shake_0.png","sha256":"9974ea589266cb35732f7eca93c1ca42a8d75b8c5a78893dab04eec8e8252cce","origin":"pixel-desk","path":"tools/credit-runner/runs/loika-alert-shake-frames-2/sel/shake-0.png","made":"pixel","desk":"pixel","sign":"ee7c84860a","licence":"ours"},
+{"name":"creature/loika_shake_1","file":"loika_shake_1.png","sha256":"570ebdbcc78937f7f25b6705bbdbea710b04a2ecb5d39f94b760a1168b968432","origin":"pixel-desk","path":"tools/credit-runner/runs/loika-alert-shake-frames-2/sel/shake-1.png","made":"pixel","desk":"pixel","sign":"7c2fa394e9","licence":"ours"},
+{"name":"creature/loika_shake_2","file":"loika_shake_2.png","sha256":"585e0598b40d7bb014a4ef5873d8486f4246612c34e3dd19678d65d5fd661950","origin":"pixel-desk","path":"tools/credit-runner/runs/loika-alert-shake-frames-2/sel/shake-2.png","made":"pixel","desk":"pixel","sign":"2afb1117fc","licence":"ours"},
+{"name":"creature/loika_shake_3","file":"loika_shake_3.png","sha256":"570ebdbcc78937f7f25b6705bbdbea710b04a2ecb5d39f94b760a1168b968432","origin":"pixel-desk","path":"tools/credit-runner/runs/loika-alert-shake-frames-2/sel/shake-3.png","made":"pixel","desk":"pixel","sign":"7c2fa394e9","licence":"ours"}
 ],
 "entries": [
 {"entry":0,"name":"creature/rows","kind":"table","from":"creature/tables"},
@@ -97,5 +103,11 @@
 {"entry":47,"name":"creature/loika_eat_0","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/loika_eat_0","colours":"exact"},
 {"entry":48,"name":"creature/loika_eat_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/loika_eat_1","colours":"exact"},
 {"entry":49,"name":"creature/loika_eat_2","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/loika_eat_2","colours":"exact"},
-{"entry":50,"name":"creature/loika_eat_3","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/loika_eat_3","colours":"exact"}
+{"entry":50,"name":"creature/loika_eat_3","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/loika_eat_3","colours":"exact"},
+{"entry":51,"name":"creature/loika_alert_0","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/loika_alert_0","colours":"exact"},
+{"entry":52,"name":"creature/loika_alert_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/loika_alert_1","colours":"exact"},
+{"entry":53,"name":"creature/loika_shake_0","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/loika_shake_0","colours":"exact"},
+{"entry":54,"name":"creature/loika_shake_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/loika_shake_1","colours":"exact"},
+{"entry":55,"name":"creature/loika_shake_2","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/loika_shake_2","colours":"exact"},
+{"entry":56,"name":"creature/loika_shake_3","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/loika_shake_3","colours":"exact"}
 ] }

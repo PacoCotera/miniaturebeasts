@@ -190,7 +190,7 @@ export function fx_keys_wait(game, now) {
 // (0 to 2, the low digit), and above them the carry ring's dash while a ring is up (its frame, from 1).
 function beat_key(game, now, motion) {
   const ring = fxs.ring_on * (1 + ring_beat(now, motion));
-  return ring * RING_KEY_STEP + wild_beat(game, now, motion) * 4 + strike_outline_beat(game.strike, game.cell, now, motion);
+  return ring * RING_KEY_STEP + wild_beat(fxs.fx, game, now, motion) * 4 + strike_outline_beat(game.strike, game.cell, now, motion);
 }
 
 // What the effects give each draw of the map. Returns the pixels the pawn's jitter has moved him across on the reach view (render/fx.mjs
