@@ -12,6 +12,8 @@ import { openForYoung } from "./hatchcard.mjs";
 
 const pods = (h) => h.ui.pods;
 const strings = (h) => h.specs.pods.strings;
+// The order the player chose stays in the save beside the aim (st.face); one the chip no longer offers is newest first.
+const savedOrder = ({ st }) => (ordersOf(st).includes(st.face?.shelfOrder) ? st.face.shelfOrder : "newest");
 const rowsOf = (h) => shelfRowsBy(h.st, pods(h).order ?? "newest", N.shownKeys(pods(h)));
 const visible = (h) => h.specs.pods.regions.page.nursery.shelf.visible;
 const MINUTES = (Sg, n) => (n >= 60 ? Sg.hour : n <= 1 ? Sg.minOne : fill(Sg.min, { n }));
@@ -19,7 +21,7 @@ const MINUTES = (Sg, n) => (n >= 60 ? Sg.hour : n <= 1 ? Sg.minOne : fill(Sg.min
 // The ways in: the blue key, Home's pod modules, the walk's arrival, Create's and the room's ✓ on a ready pod. `from` is the screen ← returns to (Home is the Vivarium room); `pod` puts the ring on that pod's row (and `open` opens its page), `cap` on that capsule, `last` on the last row.
 export function openNursery(h, opts = {}) {
   const p = pods(h), from = opts.from ?? (h.ui.screen !== "pods" ? h.ui.screen : p.from ?? "home");
-  p.page = null; p.cmp = null; p.view = "nursery"; p.only = null; p.arrival = opts.arrival ?? null; p.from = from === "pods" ? "home" : from; p.podKey = null; p.act = "grow"; p.askGo = false; p.order = p.order ?? "newest";
+  p.page = null; p.cmp = null; p.view = "nursery"; p.only = null; p.arrival = opts.arrival ?? null; p.from = from === "pods" ? "home" : from; p.podKey = null; p.act = "grow"; p.askGo = false; p.order = savedOrder(h);
   const rows = rowsOf(h), k = opts.pod ? rows.findIndex((r) => r.ids.includes(opts.pod)) : -1;
   p.ring = entryRing(opts, k, rows.length); p.first = 0;
   h.goto("pods");
@@ -69,7 +71,7 @@ export function nurseryIntent(h, target, verb) {
     } else {
       if (d === "down") set({ z: "shelf", i: Math.min(rows.length - 1, ring.i + 1) });
       else if (d === "up") { if (ring.i > 0) set({ z: "shelf", i: ring.i - 1 }); else set({ z: "caps", i: p.lastCap ?? 0 }); }
-      else if ((d === "left" || d === "right") && rows.length > 1) { const o = ordersOf(h.st), k = Math.max(0, o.indexOf(p.order ?? "newest")); p.order = o[(k + (d === "right" ? 1 : o.length - 1)) % o.length]; p.first = 0; p.ring = { z: "shelf", i: 0 }; }   // the pad changes the order: newest first, by parents
+      else if ((d === "left" || d === "right") && rows.length > 1) { const o = ordersOf(h.st), k = Math.max(0, o.indexOf(p.order ?? "newest")); p.order = o[(k + (d === "right" ? 1 : o.length - 1)) % o.length]; h.st.face.shelfOrder = p.order; h.save(); p.first = 0; p.ring = { z: "shelf", i: 0 }; }   // the pad changes the order: newest first, by parents
     }
     return;
   }

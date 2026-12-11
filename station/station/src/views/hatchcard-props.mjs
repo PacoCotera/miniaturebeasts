@@ -54,7 +54,7 @@ export function goalLine(words, hatch, lookWords, kind) {
   if (hatch.worn) return { text: fill(hatch.first ? goal.wearsFirst : goal.wears, { look, kind }), mark: GOAL_MARK };
   return { text: fill(hatch.carries ? goal.missCarries : goal.miss, { look }), mark: "" };
 }
-const GOAL_MARK = "goal-mark-30";
+const GOAL_MARK = "goal-mark-20";
 // The goal region of the card's props: the line, and the mark's picture asked for when she wears the look.
 function goalOn(model, spec, kind, request) {
   const goal = goalLine(spec.strings, goalHatch(model.st, model.mibi), model.goalLook, kind);

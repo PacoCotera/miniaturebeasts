@@ -3,7 +3,7 @@
 //   ui.pods: view "nursery" | "pod"; ring { z: "caps" | "shelf", i }; order ("newest" | "parents"); first (the first row on screen); podKey (the row a pod's page is opened on); act ("grow" | "letgo"); askGo; from (the screen the nursery was entered from)
 import * as S from "../state.mjs";
 import * as N from "../nursery.mjs";
-import { shelfRowsBy } from "../goal-rows.mjs";
+import { shelfRowsBy, goalReach } from "../goal-rows.mjs";
 import { goalRowOf, orderWord } from "./goal-row-view.mjs";
 import { frameOf } from "../genome.mjs";
 import { faceOf } from "./page-props.mjs";
@@ -231,7 +231,7 @@ export function podView(view, m, spec, req) {
   const act = ui.act === "letgo" ? "letgo" : "grow";
   if (free) text(Sg.grow, Z.ok.right, Z.ok.baseline, Z.ok.role, "r");
   text(Sg.letGo, Z.letgo.x + 8, Z.letgo.baseline, Z.letgo.role, "l");
-  const pic = { size: [spec.regions.page.rect[2], spec.regions.page.rect[3]], shelfTop: G.shelfTop, pod: { id: podId(req, row.species), w: G.pod.w, cx: G.pod.cx, foot: G.pod.foot }, alike: alike ? [...alike, G.alike.radius] : null, pill: pill ?? [0, 0, 0, 0, 0], faces, bars: land.bars, cards: land.cards, ring: null, ok: free ? Z.ok.key : null,
+  const flag = goalReach(st, row) ? Z.title.mark : null, pic = { size: [spec.regions.page.rect[2], spec.regions.page.rect[3]], shelfTop: G.shelfTop, goal: flag ? { id: flag.id, x: flag.x, y: flag.y } : null, pod: { id: podId(req, row.species), w: G.pod.w, cx: G.pod.cx, foot: G.pod.foot }, alike: alike ? [...alike, G.alike.radius] : null, pill: pill ?? [0, 0, 0, 0, 0], faces, bars: land.bars, cards: land.cards, ring: null, ok: free ? Z.ok.key : null,
     letgo: [...Z.letgo.rect, Z.letgo.radius], letgoRing: act === "letgo", back: null };
   const stage = req({ kind: "podpage", id: `podpage:${hash(JSON.stringify(pic))}`, ...pic });
   view.page = { name: "", origin: "", tag: "", stage, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };

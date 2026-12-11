@@ -8,6 +8,7 @@ import { squareOf } from "../trait-crops.mjs";
 import { cardOf, arrivingPods, seenRange } from "../arrival-card.mjs";
 import { tallyThings } from "../arrival.mjs";
 import { fill, spell } from "./words.mjs";
+import { goalReach } from "../goal-rows.mjs";
 
 const CURRENCIES = ["energy", "data", "essence"];
 
@@ -67,15 +68,19 @@ function cardsOf(species, set, scaled, region, Sg, put) {
   });
 }
 
-// What a pod's origin says in words: its title and where it was left.
-function titleOf(card, region, Sg, put) {
+// What a pod's origin says in words: its title and where it was left. A pod that can carry the player's aim shows the aim's small mark
+// after the title, as the shelf row does; the place moves over for it.
+// -> the mark { id, x, y } or null
+function titleOf(st, card, region, Sg, put) {
   const row = card.row, spec = region.arrival.title, where = S.PLACE_WORD[row.place] ?? "wild";
   const kind = S.cap(frameOf(row.species)?.species.name ?? "");
   const title = row.kind !== "wild" ? row.title : row.nm ? fill(Sg.namedPod, { name: S.cap(row.nm) }) : fill(Sg.aPod, { Kind: kind });
   put.text(title, spec.x, spec.baseline, spec.role, "l");
-  if (row.kind !== "wild") return;
-  const placeAt = spec.x + Math.round(title.length * region.chars.M18) + spec.gap;
-  put.text(fill(row.nm ? Sg.leftAt : Sg.leftBy, { place: where }), placeAt, region.arrival.place.baseline, region.arrival.place.role, "l");
+  const after = spec.x + Math.round(title.length * region.chars.M18) + spec.gap, flag = goalReach(st, row) ? spec.mark : null;
+  const mark = flag ? { id: flag.id, x: after, y: spec.baseline + flag.dy } : null;
+  const placeAt = after + (flag ? flag.w + spec.gap : 0), place = region.arrival.place;
+  if (row.kind === "wild") put.text(fill(row.nm ? Sg.leftAt : Sg.leftBy, { place: where }), placeAt, place.baseline, place.role, "l");
+  return mark;
 }
 
 // The seen words the pictures do not draw, the pod page's own "Also: ..." at the right of the new-to-you line: as many whole words as fit.
@@ -89,14 +94,14 @@ function restLine(words, left, region, put) {
 // The ringed pod's card: title and place, the head, the seen scale and set, and "<look>: new to you".
 function cardView(st, arrival, region, Sg, put) {
   const pod = arrivingPods(st, arrival)[arrival.at], card = pod && cardOf(st, pod);
-  if (!card) return { scale: null, cards: [] };
+  if (!card) return { scale: null, cards: [], goal: null };
   const head = region.arrival.head, spec = region.arrival.fresh, fresh = card.fresh ? fill(Sg.lookNew, { look: card.fresh }) : "";
-  titleOf(card, region, Sg, put);
+  const goal = titleOf(st, card, region, Sg, put);
   put.text(Sg.seenHead, head.x, head.baseline, head.role, "l");
   if (fresh) put.text(fresh, spec.x, spec.baseline, spec.role, "l");
   if (card.rest.length) restLine(card.rest, spec.x + Math.round(fresh.length * spec.perChar) + spec.gap, region, put);
   const scale = card.scale && scaleOf(card.scale, !card.set, region, Sg, put);
-  return { scale, cards: card.set ? cardsOf(card.row.species, card.set, !!card.scale, region, Sg, put) : [] };
+  return { scale, goal, cards: card.set ? cardsOf(card.row.species, card.set, !!card.scale, region, Sg, put) : [] };
 }
 
 // -> the parts of the nursery stage the arrival draws, and "1 of 2" when more than one pod came

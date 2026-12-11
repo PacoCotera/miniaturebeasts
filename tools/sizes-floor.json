@@ -168,7 +168,7 @@
    "station": 9
   },
   "complexity": {
-   "count": 613,
+   "count": 612,
    "offenders": [
     "core/lint.mjs blank",
     "core/lint.mjs check",
@@ -584,7 +584,6 @@
     "station/src/intents/library.mjs speciesIntent",
     "station/src/intents/namer.mjs intent",
     "station/src/intents/nursery.mjs nurseryIntent",
-    "station/src/intents/nursery.mjs openNursery",
     "station/src/intents/nursery.mjs podIntent",
     "station/src/intents/pairing.mjs pairIntent",
     "station/src/intents/panel.mjs intent",
