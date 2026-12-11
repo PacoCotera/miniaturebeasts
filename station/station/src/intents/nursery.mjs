@@ -66,8 +66,8 @@ function touchRing(host, target) {
   if (kind === "cap") state.ring = entryRing({ cap: +index }, -1, 0);
   else if (kind === "row") state.ring = entryRing({}, +index, 0);
 }
-// A drag on the shelf (`scroll:<gesture>:<travel>`, travel px down from where the finger began): the rows follow the finger, whole rows;
-// the ring stays on a row in view.
+// A drag on the shelf (`scroll:<gesture>:<travel>`, travel px down from where the finger began; a travelX follows): the rows follow
+// the finger, whole rows; the ring stays on a row in view.
 function dragShelf(host, verb) {
   const state = pods(host), [, gesture, travel] = verb.split(":").map(Number), rows = rowsOf(host);
   const room = Math.max(0, rows.length - visible(host));

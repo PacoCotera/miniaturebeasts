@@ -233,10 +233,10 @@ static int on_tap(const msg_t *m) {
   screens_tap(x, y); g_dirty_log = 1; return 0;
 }
 static int on_drag(const msg_t *m) {
-  int x, y, g, dy;
-  if (!num(m, key(m, "startX"), &x) || !num(m, key(m, "startY"), &y) || !num(m, key(m, "gesture"), &g) || !num(m, key(m, "travel"), &dy))
-    return fail("drag: startX, startY, gesture and travel are required");
-  screens_drag(x, y, g, dy); g_dirty_log = 1; return 0;
+  int x, y, g, dy, dx;
+  if (!num(m, key(m, "startX"), &x) || !num(m, key(m, "startY"), &y) || !num(m, key(m, "gesture"), &g) || !num(m, key(m, "travel"), &dy) || !num(m, key(m, "travelX"), &dx))
+    return fail("drag: startX, startY, gesture, travel and travelX are required");
+  screens_drag(x, y, g, dy, dx); g_dirty_log = 1; return 0;
 }
 static int on_props(const msg_t *m, int len) {
   if (len > WIRE_PROPS_CAP) { char b[80]; snprintf(b, sizeof b, "props: %d bytes exceeds the %d byte budget", len, WIRE_PROPS_CAP); return fail(b); }

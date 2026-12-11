@@ -299,12 +299,12 @@ void screens_tap(int x, int y) {
   else if (strcmp(screen, "library.family") == 0 && spec_has("library") && spec_len("props", "regions") >= 0)
     screens_tap_target(family_focus, "focus.cur", TAP_MIN, NULL, NULL, x, y);   /* a mibi of the tree: the ring moves, ✓ does what it does there */
 }
-/* A finger dragging from (x, y), `dy` px down since the touch began (gesture `gesture`): on a scroll area it is said as
-   `scroll:<gesture>:<dy>`; elsewhere it presses nothing. */
-void screens_drag(int x, int y, int gesture, int dy) {
+/* A finger dragging from (x, y), `dy` px down and `dx` px right since the touch began (gesture `gesture`): on a scroll area it is said as
+   `scroll:<gesture>:<dy>:<dx>`; elsewhere it presses nothing. */
+void screens_drag(int x, int y, int gesture, int dy, int dx) {
   if (anim_holding() || spec_bool("props", "idle", 0) || spec_len("props", "overlay") >= 0 || is_not_built()) return;
   const char *area = area_hit(x, y, 1); if (!area) return;
-  char verb[40]; snprintf(verb, sizeof verb, "scroll:%d:%d", gesture, dy);
+  char verb[48]; snprintf(verb, sizeof verb, "scroll:%d:%d:%d", gesture, dy, dx);
   screens_say("intent", area, verb);
 }
 int screens_tick(uint32_t now) { return spec_has("props") && spec_has("frame") && (home_tick(now) || habitat_tick(now) || incubator_tick(now) || library_l1_tick(now)); }

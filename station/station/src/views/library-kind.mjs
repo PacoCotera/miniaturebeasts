@@ -14,7 +14,7 @@ import { faceOf } from "./page-props.mjs";
 import { whichPods } from "./holds-props.mjs";
 import { fill } from "./words.mjs";
 import { req as collector, slot as slotOf } from "./requests.mjs";
-import { measureOf, ladder, fitter, familyOf } from "./library-props.mjs";
+import { measureOf, ladder, fitter, familyOf, familyAll } from "./library-props.mjs";
 import { goalPins } from "./goal-pins-view.mjs";
 import { openView, traitLine } from "./library-kind-open.mjs";
 import { pageWriter, viewProps } from "./library-page.mjs";
@@ -97,7 +97,7 @@ function sideColumn(kind, writer) {
   const counts = [mine.length ? fill(Sg.yours.some, { n: mine.length }) : Sg.yours.none, fill(Sg.looks, { n: found, m: found + guide.unseen }), board.pods ? fill(Sg.onShelf, { n: shelf }) : ""];
   counts.forEach((words, k) => writer.text(words, P.counts.x, P.counts.bases[k], P.counts.roles[k]));
   let top = P.family.headBase;
-  const family = familyOf(ctx.st, ctx.sv, kind.sid, P.family.max);
+  const family = familyOf(ctx.st, ctx.sv, kind.sid, P.family.max, ctx.ui.faces?.[kind.sid] ?? 0);
   if (family.length) { peopleOf(kind, writer, family, out); top += P.family.block; }
   for (const group of stripGroups(board.strip, P.strip.max)) {
     writer.text(stripHeading(kind, group).toUpperCase(), P.strip.x, top, P.strip.headRole);
@@ -159,6 +159,11 @@ function boardView(kind) {
   const id = req({ kind: "pageboard", page: true, id: `pageboard:${sid}:${keyToken(JSON.stringify(picture))}`, ...picture });
   const [ox, oy] = spec.l2.page.rect;   // frame.touch.areas, in face px
   const areas = rows.heads.map(({ chapter, rect }) => ({ id: `chapter.${chapter}`, rect: [rect[0] + ox, rect[1] + oy, rect[2], rect[3]] }));
+  const F = spec.l2.board.side.family;   // more people than the row holds: a finger drags it along (intents/library.mjs dragFaces)
+  if (familyAll(kind.ctx.st, sid).length > F.max) {
+    const rect = [F.x + ox, F.headBase + F.top - 4 + oy, F.max * F.pitch, F.box[1]];
+    areas.push({ id: "faces", rect, scroll: true, noTap: true });
+  }
   return { props: viewProps(spec, { id, writer, cur, state: "board" }, slot), touch: { areas }, line: boardLine(kind, rows, side, cur), top: { readout: { text: fr.species.name, mark: slot(spec.l1.cell.mark.slice.replace("{SNN}", sid), spec.l1.cell.mark.rect.slice(2)) } }, requests, later: [] };
 }
 // The bottom line: ✓ Open {Trait} and how much of it is found; on a face ✓ See the family and where it is; ← Library.

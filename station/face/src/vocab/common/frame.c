@@ -158,14 +158,14 @@ static struct { int x, w, code; } g_hit[LINE_HITS];
 static int g_nhit, g_hit_top, g_hit_h;
 /* The touch areas of a page that draws its own stage (the Nursery, a pod's page): boxes the host names in props frame.touch.areas
    [{ id, rect: [x, y, w, h], scroll }]. A finger lifted on one says `tap` on its id; a drag that starts on a `scroll` one says
-   `scroll:<gesture>:<dy>` on its id. The first box listed that holds the point wins. */
+   `scroll:<gesture>:<dy>:<dx>` on its id. The first box listed that holds the point wins; a `noTap` box is for the drag alone: a tap goes on past it. */
 #define TOUCH_AREAS 16
-static struct { char id[24]; int rect[4]; int scroll; } g_area[TOUCH_AREAS];
+static struct { char id[24]; int rect[4]; int scroll, no_tap; } g_area[TOUCH_AREAS];
 static int g_narea;
 void line_hits_clear(void) { g_nhit = 0; g_narea = 0; }
 const char *area_hit(int x, int y, int scroll) {
   for (int i = 0; i < g_narea; i++) {
-    if (scroll && !g_area[i].scroll) continue;
+    if (scroll ? !g_area[i].scroll : g_area[i].no_tap) continue;   /* a tap passes over an area that only a drag uses (noTap) */
     const int *r = g_area[i].rect;
     if (x >= r[0] && y >= r[1] && x < r[0] + r[2] && y < r[1] + r[3]) return g_area[i].id;
   }
@@ -179,6 +179,7 @@ static void areas_load(void) {
       snprintf(p, sizeof p, "frame.touch.areas.%d.rect.%d", i, k); g_area[g_narea].rect[k] = spec_int(P, p, 0);
     }
     snprintf(p, sizeof p, "frame.touch.areas.%d.scroll", i); g_area[g_narea].scroll = spec_bool(P, p, 0);
+    snprintf(p, sizeof p, "frame.touch.areas.%d.noTap", i); g_area[g_narea].no_tap = spec_bool(P, p, 0);
     g_narea++;
   }
 }

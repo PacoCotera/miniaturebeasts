@@ -86,11 +86,10 @@ function shelfPill(st, sum, Z, Sg) {
   return long.w <= Z.pill.rect[2] ? long : pillOf(true);
 }
 
-// The shelf pill: its words over the page, and its box.
-function shelfPillBox(st, sum, Z, Sg, text) {
-  const { text: pillText, w: pw } = shelfPill(st, sum, Z, Sg);
-  text(pillText, Z.pill.rect[0] + Z.pill.rect[2] - pw, Z.pill.baseline, Z.pill.role, "c", pw);
-  return [Z.pill.rect[0] + Z.pill.rect[2] - pw, Z.pill.rect[1], pw, Z.pill.rect[3], Z.pill.radius];
+// The shelf's count: its words over the page, plain (it is a reading, not a button).
+function shelfCount(st, sum, Z, Sg, text) {
+  const { text: words, w } = shelfPill(st, sum, Z, Sg);
+  text(words, Z.pill.rect[0] + Z.pill.rect[2] - w, Z.pill.baseline, Z.pill.role, "c", w);
 }
 
 // The young who waits in her capsule: her kind's signed young stand in her own coat, on the floor where a pod would stand,
@@ -134,7 +133,7 @@ export function nurseryView(view, m, spec, req) {
   text(arrival ? Sg.homeAgain : Sg.title, Z.title.x, Z.title.baseline, Z.title.role, "l");
   text(arrival ? arrivalHead(Sg, arrival) : fill(Sg.sub, { from }), Z.crumb.x, Z.crumb.baseline, Z.crumb.role, "l");   // where she is and how she came: ← goes back the way she came
   const arriving = arrival && arrivalView(st, arrival, Z, Sg, { text, podId: (sp) => podId(req, sp), also: spec.strings.podpage.also });
-  const pill = arrival ? arriving.strip?.pill ?? null : shelfPillBox(st, sum, Z, Sg, text);
+  if (!arrival) shelfCount(st, sum, Z, Sg, text);
   // the capsules and their three states: ready to hatch, growing with its time left, a young waiting
   const C = Z.capsules, capPics = caps.map((c, i) => {
     const x = C.xs[i], on = !arrival && ring.z === "caps" && ring.i === i, spPod = c.species ? podId(req, c.species) : null;
@@ -169,7 +168,7 @@ export function nurseryView(view, m, spec, req) {
   const ok = okOf(st, ring, caps, arrival), F = Z.foot, blue = rows.length || arrival;   // the foot: the blue key and what it opens (whenever the shelf has a row), and ✓'s word
   if (blue) text(Sg.holds.title, F.blue.x, F.blue.baseline, F.blue.role, "l");
   if (ok) text(ok === "hatch" ? Sg.hatch : ok === "shelve" ? Sg.toShelf : Sg.lookCloser, F.ok.right, F.ok.baseline, F.ok.role, "r");
-  const pic = { size: [spec.regions.page.rect[2], spec.regions.page.rect[3]], shelfTop: Sh.top - 14, head: { pill }, caps: capPics, rows: rowPics, arrival: arriving ? { strip: arriving.strip, pods: arriving.pods, ring: arriving.ring, scale: arriving.scale, fresh: arriving.fresh, goal: arriving.goal, cards: arriving.cards } : null, keys: { blue: blue ? F.keys.blue : null, pad, ok: ok ? F.keys.ok : null }, ringBorder: C.ring.border };
+  const pic = { size: [spec.regions.page.rect[2], spec.regions.page.rect[3]], shelfTop: Sh.top - 14, caps: capPics, rows: rowPics, arrival: arriving ? { strip: arriving.strip, pods: arriving.pods, ring: arriving.ring, scale: arriving.scale, fresh: arriving.fresh, goal: arriving.goal, cards: arriving.cards } : null, keys: { blue: blue ? F.keys.blue : null, pad, ok: ok ? F.keys.ok : null }, ringBorder: C.ring.border };
   const stage = req({ kind: "nursery", id: `nursery:${hash(JSON.stringify(pic))}`, ...pic });
   view.page = { name: "", origin: "", tag: "", stage, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
   view.line = { ok: ok === "hatch" ? Sg.hatch : ok === "shelve" ? Sg.toShelf : ok ? Sg.lookCloser : null, back: from, subject: "", need: "" };
@@ -222,13 +221,13 @@ function podGreen(st, spec, page, text, row) {
   return landView({ Ld: page.land, Sg, text, parents, sp: S.speciesOf(parents[0]), land, markings, ends });
 }
 
-// The pill of a pair pod's page: both parents' names, a face at each end (a parent with no living mibi has none).
+// The names of a pair pod's parents, plain (a reading, not a button): a face at each end (a parent with no living mibi has none).
 function pairPill(st, Z, Sg, row, text) {
   const faces = [], pr = Z.pill.rect;
   const label = fill(Sg.pill, { a: S.cap(row.parents[0]?.name ?? ""), b: S.cap(row.parents[1]?.name ?? "") }), fd = 26, pw = Math.round(label.length * 9.2) + 2 * fd + 40, pill = [pr[0] + pr[2] - pw, pr[1], pw, pr[3], Z.pill.radius];
   row.parents.forEach((q, j) => { const mb = S.mibiById(st, q.id); if (mb) faces.push({ id: faceOf(S.speciesOf(mb), mb, frameOf(S.speciesOf(mb))), x: j ? pill[0] + pw - fd - 10 : pill[0] + 8, y: pill[1] + 2, d: fd }); });
   text(label, pill[0] + 8 + fd, Z.pill.baseline, Z.pill.role, "c", pw - 2 * fd - 16);
-  return { pill, faces };
+  return { faces };
 }
 
 // A found pod's page: what the Companion saw of its parent, and that the pod keeps the rest until it hatches. -> no stretches
@@ -251,7 +250,7 @@ export function podView(view, m, spec, req) {
   text(Sg.title, Z.title.x, Z.title.baseline, Z.title.role, "l");
   text(row.kind === "pair" ? fill(Sg.ofPair, { kind }) : row.kind === "line" ? fill(Sg.ofLine, { kind, name: S.cap(row.of ?? "a returned mibi") }) : fill(Sg.ofWild, { kind, where: "at the " + placeOf(row.place) }), Z.origin.x, Z.origin.baseline, Z.origin.role, "l");
   text(fill(spec.strings.nursery.sub, { from: spec.strings.nursery.crumb }), Z.crumb.x, Z.crumb.baseline, Z.crumb.role, "l");   // how she came: ← goes back to the shelf
-  const { pill, faces } = pair ? pairPill(st, Z, Sg, row, text) : { pill: null, faces: [] };
+  const { faces } = pair ? pairPill(st, Z, Sg, row, text) : { faces: [] };
   const alike = row.count > 1 ? G.alike.rect : null; if (alike) text(fill(Sg.alike, { n: row.count }), alike[0], alike[1] + G.alike.baseline, G.alike.role, "c", alike[2]);
   // what is known: a pod says what its parents say (the pairing's green, one source with the shelf row and the board, for a pod of your own pair; the Companion's sight for a found one)
   const land = pair ? pairKnown(st, spec, G, text, row) : foundKnown(text, Z, Sg, row.words);
@@ -261,7 +260,7 @@ export function podView(view, m, spec, req) {
   const okWord = act === "letgo" ? Sg.letGo : free ? Sg.grow : null;   // the foot's ✓ word says what ✓ does on the lit button (Let it go needs no capsule)
   text(okWord, Z.ok.right, Z.ok.baseline, Z.ok.role, "r");
   text(Sg.letGo, Z.letgo.x + 8, Z.letgo.baseline, Z.letgo.role, "l");
-  const flag = goalReach(st, row) ? Z.title.mark : null, pic = { size: [spec.regions.page.rect[2], spec.regions.page.rect[3]], shelfTop: G.shelfTop, goal: flag ? { id: flag.id, x: flag.x, y: flag.y } : null, pod: { id: podId(req, row.species), w: G.pod.w, cx: G.pod.cx, foot: G.pod.foot }, alike: alike ? [...alike, G.alike.radius] : null, pill: pill ?? [0, 0, 0, 0, 0], faces, bars: land.bars, cards: land.cards, ring: null, ok: okWord ? Z.ok.key : null,
+  const flag = goalReach(st, row) ? Z.title.mark : null, pic = { size: [spec.regions.page.rect[2], spec.regions.page.rect[3]], shelfTop: G.shelfTop, goal: flag ? { id: flag.id, x: flag.x, y: flag.y } : null, pod: { id: podId(req, row.species), w: G.pod.w, cx: G.pod.cx, foot: G.pod.foot }, faces, bars: land.bars, cards: land.cards, ring: null, ok: okWord ? Z.ok.key : null,
     letgo: [...Z.letgo.rect, Z.letgo.radius], letgoRing: act === "letgo", back: null };
   const stage = req({ kind: "podpage", id: `podpage:${hash(JSON.stringify(pic))}`, ...pic });
   view.page = { name: "", origin: "", tag: "", stage, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };

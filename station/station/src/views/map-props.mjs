@@ -78,6 +78,10 @@ function cardOf(view, Sg, markrow) {
   return view.pane.input.room.cursor < 0 ? tripCard(view, Sg) : placeCard(view, Sg);
 }
 
+// A finger drags the land's window across the pane (intents/map.mjs); not while the row is open, and not on the whole land, which has no window.
+const paneTouch = (view, pick, whole, spec) => (view.pane && pick === null && !whole
+  ? { touch: { areas: [{ id: "pane", rect: spec.regions.pane.rect, scroll: true, noTap: true }] } } : {});
+
 export function mapBuild(view, spec) {
   const Sg = spec.strings, pick = view.ui.pick;
   const markrow = view.pane ? map_pane_markrow(view.pane.input.files) : null;
@@ -92,5 +96,5 @@ export function mapBuild(view, spec) {
     requests.push(markrow);
     focus = { cur: pick.item, targets: items.map((item) => ({ id: item.id, group: "row" })) };
   }
-  return { props: { state: "map", regions, focus }, line: lineOf(view, Sg, whole), requests };
+  return { props: { state: "map", regions, focus }, line: lineOf(view, Sg, whole), requests, ...paneTouch(view, pick, whole, spec) };
 }

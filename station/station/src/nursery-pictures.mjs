@@ -1,9 +1,9 @@
 // The nursery's pictures (station step 5; the accepted walk-4 pictures 9a, 9b and 10), composed once by id and sent to the face as ONE picture each, as her page's are (reading-pictures.mjs): the face draws them 1:1 and the
 // words come over them from the props (page.scale.texts). The art is the game's own, only placed: the capsule's 145 x 224 layers (interior, glass, shell, the lit bar clipped to the progress, the door), the sealed pod, the
 // cabinet strip's wooden board, the capsule room's backdrop, the faces of the parents. The marks (rings, pills, the plank of a row, the keys) are interface drawn by code. Pure: the same request gives the same bytes.
-//   nursery: { size, caps: [{ x, y, w, h, layers, state, progress, bar: [x0, x1], pod: { id, w, cx, foot } | null, ring, badge: [x, y, w, h, tone] }], head: { pill: [x, y, w, h, radius] }, rows: [{ x, y, w, h, radius, ring, isNew, tag: [x, y, w, h],
+//   nursery: { size, caps: [{ x, y, w, h, layers, state, progress, bar: [x0, x1], pod: { id, w, cx, foot } | null, ring, badge: [x, y, w, h, tone] }], rows: [{ x, y, w, h, radius, ring, isNew, tag: [x, y, w, h],
 //             goal ({ id, x, y }: the breeding goal's mark, or null), wood: [x, y, w], pods: [{ id, x, w, foot }], faces: [{ id, x, y, d }] }], keys: { blue: [x, y, w, h] | null, pad: [x, y, w, h] | null, ok: [x, y, w, h] | null }, back: ids }
-//   podpage: { size, back, shelfTop, goal ({ id, x, y } | null), pod: { id, w, cx, foot }, alike: [x, y, w, h, radius] | null, pill: [x, y, w, h, radius], faces: [{ id, x, y, d }], bars, cards (a pair pod's, as pairing's), ring: [x, y, w, h, radius] | null, ok: [x, y, w, h], letgo: [x, y, w, h, radius, ring] | null }
+//   podpage: { size, back, shelfTop, goal ({ id, x, y } | null), pod: { id, w, cx, foot }, faces: [{ id, x, y, d }], bars, cards (a pair pod's, as pairing's), ring: [x, y, w, h, radius] | null, ok: [x, y, w, h], letgo: [x, y, w, h, radius, ring] | null }
 import { cropOf, signedMark, seenStretch, Pane, pixels as masterPixels, paintPage, rrectSd, sprite, discClip, PAGE_ORANGE, PAGE_INK, PAGE_GOLD, PAGE_CREAM } from "./reading-pictures.mjs";
 import { assetEntry, asset as assetOf } from "../../ui/assets.mjs";
 
@@ -56,7 +56,6 @@ export function nurseryPicture(r) {
   backdrop(out, bodyTop);
   paintPage(out, 0, 0, W, 76, (x, y) => [INK, 0.5 * (1 - y / 76)]);   // the title reads over the painting
   paintPage(out, 0, bodyTop - 26, W, H, (x, y) => [INK, clamp01((y - (bodyTop - 26)) / 26) * 0.97]);   // the painting fades into the shelf's ink
-  if (r.head.pill) pill(out, r.head.pill);
   for (const c of r.caps) {
     const L = c.layers, at = (id, o = {}) => { const px = pixels(id); if (px) sprite(out, px, c.w, c.h, c.x, c.y, c.w, o); };
     at(L.interior);
@@ -153,10 +152,9 @@ function seenScalePicture(out, scale) {
   track(out, left, top, width, height);
   seenStretch(out, scale.seen[0], scale.seen[1], top, height);
 }
-// The arrival's parts (arrival-props.mjs): the strip's pill and signs, the pods in a row with the ring on one,
+// The arrival's parts (arrival-props.mjs): the strip's signs, the pods in a row with the ring on one,
 // the seen scale and the seen set.
 function arrivalPicture(out, arrival) {
-  if (arrival.strip) pill(out, arrival.strip.pill);
   for (const icon of arrival.strip?.icons ?? []) {
     const rgba = pixels(icon.id);
     if (rgba) sprite(out, rgba, icon.size, icon.size, icon.left, icon.top, icon.size);
@@ -198,8 +196,6 @@ export function podPagePicture(r) {
   { const px = pixels(r.pod.id); if (px) { const w = r.pod.w, h = Math.round((w * 176) / 144);
     paintPage(out, r.pod.cx - w * 0.6, r.pod.foot - 10, r.pod.cx + w * 0.6, r.pod.foot + 16, (x, y) => { const t = Math.hypot((x - r.pod.cx) / (w * 0.6), (y - (r.pod.foot + 3)) / 12); return t < 1 ? [[0.05, 0.03, 0.02], 0.45 * (1 - t) * (1 - t)] : null; });   // its soft shadow on the board
     sprite(out, px, 144, 176, Math.round(r.pod.cx - w / 2), r.pod.foot - h, w); } }
-  if (r.alike) pill(out, r.alike);
-  pill(out, r.pill);
   signedMark(out, r.goal);
   for (const f of r.faces ?? []) face(out, f);
   if (r.ring) ring(out, r.ring, 2.5);
