@@ -1,4 +1,4 @@
-// Which baked picture a wild creature shows (world.mjs draws it): the Loika's and the Untuva's own eat and curled frames, the Azkon's curled ones.
+// Which baked picture a wild creature shows (world.mjs draws it): the Loika's and Untuva's own eat and curled frames, the Azkon's curled.
 import { SP_AZKON, SP_UNTUVA } from '../data/species.mjs';
 
 // The picture of a pose that is not the step frame: eat, alert, shake, else the frame itself.

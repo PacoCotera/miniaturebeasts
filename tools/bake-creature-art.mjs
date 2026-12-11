@@ -14,7 +14,8 @@
 // walk-0..5, sleep-0..3 as signed by the art director; tools/credit-runner/runs/loika-game-frames-4/frames/), her eat frames (eat-0..3;
 // loika-eat-frames-1/sel/), her alert (alert-0..1) and shake (shake-0..3) frames (loika-alert-shake-frames-2/sel/), the Azkon's game
 // frames (idle-0..3, walk-0..5; azkon-game-frames-3/frames/), the Untuva's (untuva-game-frames-1/sel/), her eat frames (eat-0..3;
-// untuva-eat-sleep-frames-1/frames/) and sleep frames (sleep-0..3; untuva-sleep-frames-2/frames/), and the Azkon's sleep frames (sleep-0..3; azkon-eat-sleep-frames-1/frames/), all signed the same way.
+// untuva-eat-sleep-frames-1/frames/) and sleep frames (sleep-0..3; untuva-sleep-frames-2/frames/), and the Azkon's sleep frames
+// (sleep-0..3; azkon-eat-sleep-frames-1/frames/), all signed the same way.
 // It ends with a line when the numbers the colours take are not the `kinds` range of the palette's source: move them there.
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -31,7 +32,8 @@ import { grade, GRADES } from '../parity/bake-day-light.mjs';
 const SIZE = 32;
 const MINI_SIZE = 12;
 const options = {
-  ref: '', beats: '', frames: '', eat: '', poses: '', azkon: '', azkon_mini: '', untuva: '', untuva_eat: '', untuva_sleep: '', azkon_sleep: '', check: false,
+  ref: '', beats: '', frames: '', eat: '', poses: '', azkon: '', azkon_mini: '', untuva: '', untuva_eat: '', untuva_sleep: '',
+  azkon_sleep: '', check: false,
 };
 for (let i = 2; i < process.argv.length; i++) {
   if (process.argv[i] === '--check') options.check = true;
@@ -100,54 +102,30 @@ const kinds = [...HOME_KINDS, SP_AZKON].map((sp) => {
 // page colour of each colour is the signed idle's own, so the dusk and night tables are the page's. They take the place of her idle and
 // step tokens and of her two curled pictures.
 const GAME_FRAMES = [
-  { name: 'idle-0', sign: 'fe6506ec47',
-    sha256: '7022e3af38dbeebb1ea71b85ff2dd46878f6cec0eb40c6231e0800024e42fa13' },
-  { name: 'idle-1', sign: '441f0924a3',
-    sha256: 'dd9e0729444b5cfdb70e0c9c23878b79c01e2d55736cc21edd2b52f900d57d35' },
-  { name: 'idle-2', sign: '88addf47a5',
-    sha256: '0fd7b6f4aa07afaa4100adcbecfc18b12823af498b90b4c54b9415851c9d5838' },
-  { name: 'idle-3', sign: 'c4dfe8bb10',
-    sha256: '09ff292c37dffa353bc2050b67081b2ace0b517496980560921e4e7f22becb02' },
-  { name: 'walk-0', sign: 'fda3f37199',
-    sha256: '83a4d4a14893d6a915d6df3728142d27e3c5c4cb62e66d2bb11b2a0e121a9747' },
-  { name: 'walk-1', sign: '75bc89a171',
-    sha256: '0035621031db25a1463c611e8c66e4de00b52f89a7d625e9569671347ff2b9a6' },
-  { name: 'walk-2', sign: 'c12819d15e',
-    sha256: 'a861fb93db3d51e87ec59e2e224a75d2490606f0e58cd03824b806c5c12b1424' },
-  { name: 'walk-3', sign: '191b31a301',
-    sha256: '621e7de5bb59234806fef716b7b26e50c6b914723e11f5b568c06107357285c8' },
-  { name: 'walk-4', sign: 'e81edae470',
-    sha256: 'f28654cb0c9456ec945945f95cd993d70f6f9caaaea50e6f6fa49b087eb56f42' },
-  { name: 'walk-5', sign: 'b4b12fb417',
-    sha256: 'ddaafe245b9ca194f5ad37bcb1176591c3776f61a88d120e9bfa9a6a3855e0ff' },
-  { name: 'sleep-0', sign: 'f5cac0ac90',
-    sha256: '5a16503032807d03a5801ef3e3052bd0440a196532143477db5edfd1a6004683' },
-  { name: 'sleep-1', sign: '7afead0908',
-    sha256: '73b20d266e46e9b48a2771a5b80608590a93b6c6d64eae732b76081036d6754b' },
-  { name: 'sleep-2', sign: '5006e9b3ec',
-    sha256: 'b2c3acc9e0211f9ff8be3b8065411bba52dab8f38fa66ed893ebf6b8a5a60a8d' },
-  { name: 'sleep-3', sign: '1d5e932711',
-    sha256: '73b20d266e46e9b48a2771a5b80608590a93b6c6d64eae732b76081036d6754b' },
-  { name: 'eat-0', sign: '1ed3ce9c41',
-    sha256: '0f4f7777a0da76795695fb5c2976acf98d6b7e9a2e5aee339c04f152ca7d7517' },
-  { name: 'eat-1', sign: 'f415e3dcea',
-    sha256: '8547728589ff2839c6f98cdab11643595126539be61c41762a1e638eef296d43' },
-  { name: 'eat-2', sign: '2b838754a5',
-    sha256: 'f73fd7d9e5eadebf37aa9499c31c561c4d5a255e564779c97f5d94877c475612' },
-  { name: 'eat-3', sign: 'a7f8a34d89',
-    sha256: 'de2c49469375c97d86dc4a4e64ca06f164fc9f4f8624f30e1bb26cdaae6989da' },
-  { name: 'alert-0', sign: '18ac98ff6d',
-    sha256: '48688bf072b569541a3ed5d9d4b8f9657d88e51dbd2006029c6a1a046dc467b7' },
-  { name: 'alert-1', sign: '716aa576e1',
-    sha256: '3f89460e625bd13a205a655f8dc6e0851f246c0cfdc1f05de06e890006ef9706' },
-  { name: 'shake-0', sign: 'ee7c84860a',
-    sha256: '9974ea589266cb35732f7eca93c1ca42a8d75b8c5a78893dab04eec8e8252cce' },
-  { name: 'shake-1', sign: '7c2fa394e9',
-    sha256: '570ebdbcc78937f7f25b6705bbdbea710b04a2ecb5d39f94b760a1168b968432' },
-  { name: 'shake-2', sign: '2afb1117fc',
-    sha256: '585e0598b40d7bb014a4ef5873d8486f4246612c34e3dd19678d65d5fd661950' },
-  { name: 'shake-3', sign: '7c2fa394e9',
-    sha256: '570ebdbcc78937f7f25b6705bbdbea710b04a2ecb5d39f94b760a1168b968432' },
+  { name: 'idle-0', sign: 'fe6506ec47', sha256: '7022e3af38dbeebb1ea71b85ff2dd46878f6cec0eb40c6231e0800024e42fa13' },
+  { name: 'idle-1', sign: '441f0924a3', sha256: 'dd9e0729444b5cfdb70e0c9c23878b79c01e2d55736cc21edd2b52f900d57d35' },
+  { name: 'idle-2', sign: '88addf47a5', sha256: '0fd7b6f4aa07afaa4100adcbecfc18b12823af498b90b4c54b9415851c9d5838' },
+  { name: 'idle-3', sign: 'c4dfe8bb10', sha256: '09ff292c37dffa353bc2050b67081b2ace0b517496980560921e4e7f22becb02' },
+  { name: 'walk-0', sign: 'fda3f37199', sha256: '83a4d4a14893d6a915d6df3728142d27e3c5c4cb62e66d2bb11b2a0e121a9747' },
+  { name: 'walk-1', sign: '75bc89a171', sha256: '0035621031db25a1463c611e8c66e4de00b52f89a7d625e9569671347ff2b9a6' },
+  { name: 'walk-2', sign: 'c12819d15e', sha256: 'a861fb93db3d51e87ec59e2e224a75d2490606f0e58cd03824b806c5c12b1424' },
+  { name: 'walk-3', sign: '191b31a301', sha256: '621e7de5bb59234806fef716b7b26e50c6b914723e11f5b568c06107357285c8' },
+  { name: 'walk-4', sign: 'e81edae470', sha256: 'f28654cb0c9456ec945945f95cd993d70f6f9caaaea50e6f6fa49b087eb56f42' },
+  { name: 'walk-5', sign: 'b4b12fb417', sha256: 'ddaafe245b9ca194f5ad37bcb1176591c3776f61a88d120e9bfa9a6a3855e0ff' },
+  { name: 'sleep-0', sign: 'f5cac0ac90', sha256: '5a16503032807d03a5801ef3e3052bd0440a196532143477db5edfd1a6004683' },
+  { name: 'sleep-1', sign: '7afead0908', sha256: '73b20d266e46e9b48a2771a5b80608590a93b6c6d64eae732b76081036d6754b' },
+  { name: 'sleep-2', sign: '5006e9b3ec', sha256: 'b2c3acc9e0211f9ff8be3b8065411bba52dab8f38fa66ed893ebf6b8a5a60a8d' },
+  { name: 'sleep-3', sign: '1d5e932711', sha256: '73b20d266e46e9b48a2771a5b80608590a93b6c6d64eae732b76081036d6754b' },
+  { name: 'eat-0', sign: '1ed3ce9c41', sha256: '0f4f7777a0da76795695fb5c2976acf98d6b7e9a2e5aee339c04f152ca7d7517' },
+  { name: 'eat-1', sign: 'f415e3dcea', sha256: '8547728589ff2839c6f98cdab11643595126539be61c41762a1e638eef296d43' },
+  { name: 'eat-2', sign: '2b838754a5', sha256: 'f73fd7d9e5eadebf37aa9499c31c561c4d5a255e564779c97f5d94877c475612' },
+  { name: 'eat-3', sign: 'a7f8a34d89', sha256: 'de2c49469375c97d86dc4a4e64ca06f164fc9f4f8624f30e1bb26cdaae6989da' },
+  { name: 'alert-0', sign: '18ac98ff6d', sha256: '48688bf072b569541a3ed5d9d4b8f9657d88e51dbd2006029c6a1a046dc467b7' },
+  { name: 'alert-1', sign: '716aa576e1', sha256: '3f89460e625bd13a205a655f8dc6e0851f246c0cfdc1f05de06e890006ef9706' },
+  { name: 'shake-0', sign: 'ee7c84860a', sha256: '9974ea589266cb35732f7eca93c1ca42a8d75b8c5a78893dab04eec8e8252cce' },
+  { name: 'shake-1', sign: '7c2fa394e9', sha256: '570ebdbcc78937f7f25b6705bbdbea710b04a2ecb5d39f94b760a1168b968432' },
+  { name: 'shake-2', sign: '2afb1117fc', sha256: '585e0598b40d7bb014a4ef5873d8486f4246612c34e3dd19678d65d5fd661950' },
+  { name: 'shake-3', sign: '7c2fa394e9', sha256: '570ebdbcc78937f7f25b6705bbdbea710b04a2ecb5d39f94b760a1168b968432' },
 ];
 // The Azkon's game frames (the art director's signed ones, slot pixel/azkon-game/<name>, kept byte for byte): her idle (4) and her walk
 // (6), 32 x 32 pictures of the 7 colours of her token in the reference.
@@ -173,62 +151,41 @@ const AZKON_MINI_FOLDER = 'tools/credit-runner/runs/azkon-mini-stills-1/stills/'
 // The Untuva's game frames (signed the same way, slot pixel/untuva-game/<name>): her idle (4, one a beat; idle-2 is the file of idle-1 and
 // idle-3 the file of idle-0, a breath loop) and her walk (6, one a half step). Their colours are her signed token's own.
 const UNTUVA_FRAMES = [
-  { name: 'idle-0', sign: '7aa9df958d',
-    sha256: 'd4f2e1c91470c2c7a2119dd15e2503d1b9249b333cdb586c562d916f27686959' },
-  { name: 'idle-1', sign: '65513ced46',
-    sha256: '2579eb171ff8875546d39eb7c25fa5218c089646f8dc53b9e03f5c664413accd' },
-  { name: 'idle-2', sign: '65513ced46',
-    sha256: '2579eb171ff8875546d39eb7c25fa5218c089646f8dc53b9e03f5c664413accd' },
-  { name: 'idle-3', sign: '7aa9df958d',
-    sha256: 'd4f2e1c91470c2c7a2119dd15e2503d1b9249b333cdb586c562d916f27686959' },
-  { name: 'walk-0', sign: 'd08102888b',
-    sha256: '1550f9854e00ac413e55b5cfa96924ae6bf565945a6d53b38531130c1fde09ee' },
-  { name: 'walk-1', sign: 'ac5a114de7',
-    sha256: '3d87c577e18e945668ac656929d85d83c2944a187bc21de408579ae5ae6c8dc3' },
-  { name: 'walk-2', sign: '6bb6714573',
-    sha256: '4fca6ac0fa22dfe6f9daf32246d29af61b1712c403df5875a9240d8b131e6452' },
-  { name: 'walk-3', sign: 'b262b92bac',
-    sha256: 'eb9b66dcd9c5b032c11159431f2db19ff1125099aa903bb296b42066709989c8' },
-  { name: 'walk-4', sign: '54a360c929',
-    sha256: '3f64a863ebb1f1088b5a0973eeea994ac7dfd7d41c64ff3d608f0d17e71796c7' },
-  { name: 'walk-5', sign: '1be55f3ff6',
-    sha256: 'f8259bf3c6933f400573a405a51e2fc38f688c3adfa5baee23751c21b45a643b' },
+  { name: 'idle-0', sign: '7aa9df958d', sha256: 'd4f2e1c91470c2c7a2119dd15e2503d1b9249b333cdb586c562d916f27686959' },
+  { name: 'idle-1', sign: '65513ced46', sha256: '2579eb171ff8875546d39eb7c25fa5218c089646f8dc53b9e03f5c664413accd' },
+  { name: 'idle-2', sign: '65513ced46', sha256: '2579eb171ff8875546d39eb7c25fa5218c089646f8dc53b9e03f5c664413accd' },
+  { name: 'idle-3', sign: '7aa9df958d', sha256: 'd4f2e1c91470c2c7a2119dd15e2503d1b9249b333cdb586c562d916f27686959' },
+  { name: 'walk-0', sign: 'd08102888b', sha256: '1550f9854e00ac413e55b5cfa96924ae6bf565945a6d53b38531130c1fde09ee' },
+  { name: 'walk-1', sign: 'ac5a114de7', sha256: '3d87c577e18e945668ac656929d85d83c2944a187bc21de408579ae5ae6c8dc3' },
+  { name: 'walk-2', sign: '6bb6714573', sha256: '4fca6ac0fa22dfe6f9daf32246d29af61b1712c403df5875a9240d8b131e6452' },
+  { name: 'walk-3', sign: 'b262b92bac', sha256: 'eb9b66dcd9c5b032c11159431f2db19ff1125099aa903bb296b42066709989c8' },
+  { name: 'walk-4', sign: '54a360c929', sha256: '3f64a863ebb1f1088b5a0973eeea994ac7dfd7d41c64ff3d608f0d17e71796c7' },
+  { name: 'walk-5', sign: '1be55f3ff6', sha256: 'f8259bf3c6933f400573a405a51e2fc38f688c3adfa5baee23751c21b45a643b' },
 ];
 const UNTUVA_FOLDER = 'tools/credit-runner/runs/untuva-game-frames-1/sel/';
 // Her eat (4, one a beat while she eats; eat-0 is idle-0's file) and her sleep (4, one a beat while she lies curled; sleep-2 is the file of
 // sleep-1 and sleep-3 the file of sleep-0), signed the same way (slots pixel/untuva-game/eat-1.. and sleep-0..), kept apart from her idle.
 const UNTUVA_EAT_FRAMES = [
-  { name: 'eat-0', sign: '7aa9df958d',
-    sha256: 'd4f2e1c91470c2c7a2119dd15e2503d1b9249b333cdb586c562d916f27686959' },
-  { name: 'eat-1', sign: '7b0dae1b27',
-    sha256: '24ec09e5bd147e74a5829db83c8514aeca477db49420e96151e2f617ee98a1ff' },
-  { name: 'eat-2', sign: '06eb2a04ef',
-    sha256: 'dff74d55552d6a31aa4f0db0b31857be0bf3ac2575ac2e35d4466de470d3ee6d' },
-  { name: 'eat-3', sign: '1671920d63',
-    sha256: '804d45d931d8362e8d790ad273ed49dfc2de97db12c029526f1a5dea3e06eb08' },
+  { name: 'eat-0', sign: '7aa9df958d', sha256: 'd4f2e1c91470c2c7a2119dd15e2503d1b9249b333cdb586c562d916f27686959' },
+  { name: 'eat-1', sign: '7b0dae1b27', sha256: '24ec09e5bd147e74a5829db83c8514aeca477db49420e96151e2f617ee98a1ff' },
+  { name: 'eat-2', sign: '06eb2a04ef', sha256: 'dff74d55552d6a31aa4f0db0b31857be0bf3ac2575ac2e35d4466de470d3ee6d' },
+  { name: 'eat-3', sign: '1671920d63', sha256: '804d45d931d8362e8d790ad273ed49dfc2de97db12c029526f1a5dea3e06eb08' },
 ];
 const UNTUVA_SLEEP_FRAMES = [
-  { name: 'sleep-0', sign: '5835a68060',
-    sha256: '2a8a5c4a66939e647f6ba0228d410805caa16f371dcd7464f40304922c83c0c1' },
-  { name: 'sleep-1', sign: '29ec7713ac',
-    sha256: 'fb003fbb074f43a25b2cea16dbb215afc4a82bde3337a3a6b96803b5cc19e126' },
-  { name: 'sleep-2', sign: '29ec7713ac',
-    sha256: 'fb003fbb074f43a25b2cea16dbb215afc4a82bde3337a3a6b96803b5cc19e126' },
-  { name: 'sleep-3', sign: '5835a68060',
-    sha256: '2a8a5c4a66939e647f6ba0228d410805caa16f371dcd7464f40304922c83c0c1' },
+  { name: 'sleep-0', sign: '5835a68060', sha256: '2a8a5c4a66939e647f6ba0228d410805caa16f371dcd7464f40304922c83c0c1' },
+  { name: 'sleep-1', sign: '29ec7713ac', sha256: 'fb003fbb074f43a25b2cea16dbb215afc4a82bde3337a3a6b96803b5cc19e126' },
+  { name: 'sleep-2', sign: '29ec7713ac', sha256: 'fb003fbb074f43a25b2cea16dbb215afc4a82bde3337a3a6b96803b5cc19e126' },
+  { name: 'sleep-3', sign: '5835a68060', sha256: '2a8a5c4a66939e647f6ba0228d410805caa16f371dcd7464f40304922c83c0c1' },
 ];
 const UNTUVA_EAT_FOLDER = 'tools/credit-runner/runs/untuva-eat-sleep-frames-1/frames/';
 const UNTUVA_SLEEP_FOLDER = 'tools/credit-runner/runs/untuva-sleep-frames-2/frames/';
-// The Azkon's sleep (4, one a beat while she lies curled; sleep-3 is the file of sleep-1), signed the same way (slots pixel/azkon-game/sleep-0..2).
+// The Azkon's sleep (4, one a beat while she lies curled; sleep-3 is the file of sleep-1),
+// signed the same way (slots pixel/azkon-game/sleep-0..2 of the signed ledger).
 const AZKON_SLEEP_FRAMES = [
-  { name: 'sleep-0', sign: '5cb0261c86',
-    sha256: 'bd8db2d22e39e3123ecd94701b71d0e15b9088cb353e60656a0ad8c323991c4a' },
-  { name: 'sleep-1', sign: '727dfe7c77',
-    sha256: 'db002781f360f1f2102b1a1ae84858fd04c0a42029b7d89bbb5c73debf95b3b8' },
-  { name: 'sleep-2', sign: 'ad29478b4d',
-    sha256: '3aade54ee034bb60ad8d77bfcfcb0121f6d0247b3253ff964c3747757d6bc0e8' },
-  { name: 'sleep-3', sign: '727dfe7c77',
-    sha256: 'db002781f360f1f2102b1a1ae84858fd04c0a42029b7d89bbb5c73debf95b3b8' },
+  { name: 'sleep-0', sign: '5cb0261c86', sha256: 'bd8db2d22e39e3123ecd94701b71d0e15b9088cb353e60656a0ad8c323991c4a' },
+  { name: 'sleep-1', sign: '727dfe7c77', sha256: 'db002781f360f1f2102b1a1ae84858fd04c0a42029b7d89bbb5c73debf95b3b8' },
+  { name: 'sleep-2', sign: 'ad29478b4d', sha256: '3aade54ee034bb60ad8d77bfcfcb0121f6d0247b3253ff964c3747757d6bc0e8' },
+  { name: 'sleep-3', sign: '727dfe7c77', sha256: 'db002781f360f1f2102b1a1ae84858fd04c0a42029b7d89bbb5c73debf95b3b8' },
 ];
 const AZKON_SLEEP_FOLDER = 'tools/credit-runner/runs/azkon-eat-sleep-frames-1/frames/';
 const LOIKA_IDLE_FRAMES = 4;   // her frames in the pack: these idle ones, then 6 of her walk

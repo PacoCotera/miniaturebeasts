@@ -1,4 +1,5 @@
-// Whether a wild Loika, Untuva or Azkon is drawn curled: the reference's curledNow (index.html f901589 :2103), a sleeper at her bed whose ease
+// Whether a wild Loika, Untuva or Azkon is drawn curled: the reference's curledNow (index.html f901589 :2103),
+// a sleeper at her bed whose ease
 // is 0, or at night one resting where she stands (idle, nobody near enough to stir her, no habit playing): no bed is needed. Stirred
 // (ease 1) she shows her idle with her ears up; any other state (alert, flee, seek ...) or the dawn wakes her. Render reads no rules, so
 // main asks this for each creature before a draw (main-fx.mjs).
