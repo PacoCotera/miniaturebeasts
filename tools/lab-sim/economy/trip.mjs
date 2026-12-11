@@ -1,6 +1,6 @@
 // economy-flows-1: one expedition of a player (set out, walk the realm by the player's rule, come home, End), on the real rules.
 import {
-  press, work_place, leave_toward, cdist, storm_over, peak_over, end_run, PHASE_PLACE, PHASE_MAP, PHASE_SEALED, DAY_LIGHT,
+  press, work_place, overnight, leave_toward, cdist, storm_over, peak_over, end_run, PHASE_PLACE, PHASE_MAP, PHASE_SEALED, DAY_LIGHT,
 } from './field.mjs';
 import { ACT_CONFIRM, ACT_WAIT } from '../../../src/data/codes.mjs';
 import { DIR_DX, DIR_DY } from '../../../src/data/walk.mjs';
@@ -54,7 +54,7 @@ function score(ctx, cell, to) {
 export function expedition(ctx, until) {
   const { g, set } = ctx;
   ctx.log = { storm: 0, gain: [{}, {}, {}], lost: [0, 0, 0], places: 0, crossings: 0, hits: 0, broke: 0, ended: 0, pods: g.hold.pod_n };
-  ctx.visited = new Set(); ctx.called = new Set(); ctx.bad = new Set(); ctx.tried = new Set(); ctx.swept = {}; ctx.presses = 0; ctx.pods_max ??= 2;
+  ctx.visited = new Set(); ctx.called = new Set(); ctx.bad = new Set(); ctx.tried = new Set(); ctx.swept = {}; ctx.presses = 0; ctx.pods_max ??= 2; ctx.pending = null; ctx.hunt0 = null; ctx.hunt_n = {}; ctx.hunting = false;
   const day0 = g.days, shield0 = g.dock.exp_shield;
   // the sealed screen's "Next expedition", then the start map: set out from the cell the cursor is on
   if (g.phase === PHASE_SEALED) expedition_next(g, set.world);
@@ -73,6 +73,7 @@ export function expedition(ctx, until) {
   while (g.phase === PHASE_PLACE && guard++ < 60) {
     if (storm_over(g, g.cell)) ctx.log.storm = 1;
     work_place(ctx, until);
+    if (ctx.pending && g.cell === ctx.pending.cell) overnight(ctx, day0);
     const broke = g.strike.dark !== 0 || g.dock.exp_shield <= 0;
     if (broke) { ctx.log.broke = 1; break; }
     if (g.days !== day0) break;
