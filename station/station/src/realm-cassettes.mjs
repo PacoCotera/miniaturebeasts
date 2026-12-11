@@ -1,5 +1,6 @@
-// A realm's cassettes (cassettes-build-1a, owner 12-11 "yes, as drawn, found pods first"): the fixed set a realm holds for one kind, made once
-// from the realm's seed and the wild ones of that kind. Pure: the same seed and the same wild ones give the same set.
+// A realm's cassettes (cassettes-build-1a, owner 12-11 "yes, as drawn, found pods first"): the fixed set a realm
+// holds for one kind, made once from the realm's seed and the wild ones of that kind.
+// Pure: the same seed and the same wild ones give the same set.
 //
 // Per kind 3 to 5 ordinary cassettes, each of one to three looks (one copy of each), each belonging to one wild one of the realm. No two
 // cassettes of the realm carry the same look (a look is one allele of one open look locus). Which looks get a cassette leans to what the
@@ -25,18 +26,19 @@ export function lookList(frame) {
 }
 
 // How many of the wild ones show or carry the look: a wild one carries it when either of her two copies is it.
-const carriedBy = (genomes, look) => genomes.filter((g) => (g.loci[look.locus] ?? []).includes(look.copy)).length;
+const carriedBy = (genomes, look) => genomes.filter((genome) => (genome.loci[look.locus] ?? []).includes(look.copy)).length;
 
 // The looks in the order cassettes take them: fewest wild ones first; a tie is broken by the realm's seed, so the order is the realm's own.
 export function rankedLooks(frame, seed, genomes) {
-  const ranked = lookList(frame).map((look) => ({ look, n: carriedBy(genomes, look), tie: wildGs(seed, `look|${look.locus}|${look.copy}`) }));
-  ranked.sort((a, b) => a.n - b.n || a.tie - b.tie);
-  return ranked.map((r) => r.look);
+  const tieOf = (look) => wildGs(seed, `look|${look.locus}|${look.copy}`);
+  const ranked = lookList(frame).map((look) => ({ look, holders: carriedBy(genomes, look), tie: tieOf(look) }));
+  ranked.sort((left, right) => left.holders - right.holders || left.tie - right.tie);
+  return ranked.map((entry) => entry.look);
 }
 
 // The owners of the set: `count` different wild ones, picked from the realm's by the seed.
 function owners(seed, species, ids, count) {
-  const pool = [...ids].sort((a, b) => a - b);
+  const pool = [...ids].sort((left, right) => left - right);
   const out = [];
   while (out.length < count && pool.length) out.push(pool.splice(draw(seed, `owner|${species}|${out.length}`, pool.length), 1)[0]);
   return out;
@@ -51,8 +53,8 @@ export function realmCassettes(frame, seed, ids, markedId = null) {
   const who = owners(seed, species, ids, want);
   const queue = rankedLooks(frame, seed, genomes);
   const set = [];
-  who.forEach((owner, n) => {
-    const size = 1 + draw(seed, `size|${species}|${n}`, 3);
+  who.forEach((owner, nth) => {
+    const size = 1 + draw(seed, `size|${species}|${nth}`, 3);
     const looks = {};
     for (let at = 0; at < queue.length && Object.keys(looks).length < size; at++) {
       if (!(queue[at].locus in looks)) { looks[queue[at].locus] = queue[at].copy; queue.splice(at, 1); at--; }

@@ -9,8 +9,8 @@ import { loika_name } from '../data/loika-names.mjs';
 
 export function cassette_new() {
   return {
-    // writer: cassette_set. How many the set holds (0 until the platform has made it), each one's owner (a wild Loika's id) and the words of
-    // its looks, as lines the card says (the game's words for each look).
+    // writer: cassette_set. How many the set holds (0 until the platform has made it), each one's owner
+    // (a wild Loika's id) and the words of its looks, as lines the card says (the game's words for each look).
     count: 0,
     owner: new Int16Array(CASSETTE_MAX).fill(-1),
     look_n: new Uint8Array(CASSETTE_MAX),

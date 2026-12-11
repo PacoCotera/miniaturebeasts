@@ -86,7 +86,8 @@ function cells_fill(game) {
 // the first supply (the reference's caseSel).
 function sel_find(game) {
   for (let i = 0; i < cv.cells; i++) if (cv.kind[i] === state.sel_kind && cv.idx[i] === state.sel_idx) return i;
-  const want = hold_stack_count(game.hold) + cassette_carried(game.cassette) > 0 ? CELL_SAMPLE : game.hold.pod_n > 0 ? CELL_POD : CELL_SUPPLY;
+  const places = hold_stack_count(game.hold) + cassette_carried(game.cassette);
+  const want = places > 0 ? CELL_SAMPLE : game.hold.pod_n > 0 ? CELL_POD : CELL_SUPPLY;
   for (let i = 0; i < cv.cells; i++) if (cv.kind[i] === want && cv.idx[i] === 0) return i;
   return 0;
 }
@@ -259,7 +260,8 @@ function thing_pod(game, idx) {
 
 // A place of the satchel: its stack, else a free place.
 function thing_sample(game, idx) {
-  const cassettes = cassette_nth(game.cassette, idx - hold_stack_count(game.hold));   // the places after the samples' stacks hold the cassettes
+  // after the samples' stacks come the cassettes
+  const cassettes = cassette_nth(game.cassette, idx - hold_stack_count(game.hold));
   if (idx >= hold_stack_count(game.hold) && cassettes !== CASSETTE_NONE) {
     thing.name = cassette_case_name();
     thing.how = cassette_case_how(game.cassette, game.night.name_no, cassettes);
@@ -307,7 +309,9 @@ function cell_words(game, i) {
   } else if (cv.kind[i] === CELL_SAMPLE) {
     const filled = idx < hold_stack_count(game.hold);
     const cassettes = cassette_nth(game.cassette, idx - hold_stack_count(game.hold));   // a cassette lies in the place after the stacks
-    lv.obj_set_pos(obj.sample_icon[idx], ...(!filled && cassettes !== CASSETTE_NONE ? [x + ((cv.w[i] - CASSETTE_PIC_W) >> 1), y + ((cv.h[i] - CASSETTE_PIC_H) >> 1)] : [0, SCREEN_H]));
+    const shown = !filled && cassettes !== CASSETTE_NONE;
+    const at = shown ? [x + ((cv.w[i] - CASSETTE_PIC_W) >> 1), y + ((cv.h[i] - CASSETTE_PIC_H) >> 1)] : [0, SCREEN_H];
+    lv.obj_set_pos(obj.sample_icon[idx], ...at);
     const item = filled ? hold_stack_item(game.hold, idx) : 0;
     put_centre(obj.sample_word[idx], filled ? WORD_CASE_SLOT[item] : '', x + (cv.w[i] >> 1), y + 8, 2);
     put_right(obj.sample_count[idx], filled ? '' + hold_stack_size(game.hold, item) : '', x + cv.w[i] - 8, y + cv.h[i] - 20);

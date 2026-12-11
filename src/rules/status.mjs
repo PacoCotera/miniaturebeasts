@@ -16,7 +16,8 @@ import {
   CHECK_KEEP_TO, CHECK_OFFER_HOLD, CHECK_BRING_FRUIT, CHECK_HER_NAME, CHECK_READ_MARK, CHECK_READ_PRINTS, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW,
   CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, GOAL_TARGET, GOAL_LAST, LAST_NO_WAY,
 } from '../data/codes.mjs';
-import { MSG_NONE, MSG_TAKE_ASK, MSG_CASSETTE_CARD, MSG_TEACH_FRUIT, MSG_TEACH_GO, MSG_TEACH_END, MSG_TEACH_STONE, MSG_TEACH_STRIKE } from '../data/codes.mjs';
+import { MSG_NONE, MSG_TAKE_ASK, MSG_CASSETTE_CARD, MSG_TEACH_FRUIT, MSG_TEACH_GO, MSG_TEACH_END, MSG_TEACH_STONE,
+  MSG_TEACH_STRIKE } from '../data/codes.mjs';
 import { TILE_KEY } from '../data/creatures.mjs';
 import { prints_tile, prints_marks } from './prints.mjs';
 import { PRINT_MAX } from '../data/prints.mjs';
@@ -141,7 +142,7 @@ export function status_new() {
   return {
     // the game's name numbers by Loika id: status_fill points it at game.night.name_no (read only), no copy
     names: new Uint8Array(ID_MAX),
-    cassettes: cassette_new(),                              // the game's cassettes (state/cassette.mjs), read only: the card says the looks' words from it
+    cassettes: cassette_new(),                              // the game's cassettes (state/cassette.mjs), read only: the looks' words
     dark: 0,                                   // 1 while the Probe is dark: the bottom line's middle starts "Probe dark" (ui/lines.mjs)
     check: 0, check_a: 0, goal: 0, goal_id: 0, goal_seen: 1,   // goal_seen: 0 for the target a Loika last seen on an earlier day
     goal_way: 0,                               // the way to where she was last seen (GOAL_LAST), a WAY_* code or LAST_NO_WAY

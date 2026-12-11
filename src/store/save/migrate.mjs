@@ -489,7 +489,7 @@ const STEPS = [
   [41, (rec) => { rec.format = 41; }],   // no Loika has a next idle beat kept: each sets her first try again (cr_bt starts 0)
   [42, (rec) => { rec.format = 42; }],   // no mark of his own is kept
   [43, (rec) => { rec.format = 43; }],   // no last start is kept: none until the next set-out
-  [44, (rec) => { rec.format = 44; }],   // no cassette has been found: each waits for its owner's habits (an old save has none until its realm's set is made)
+  [44, (rec) => { rec.format = 44; }],   // no cassette has been found: each waits for its owner's habits
 ];
 
 export function migrate_up(format, rec, old) {

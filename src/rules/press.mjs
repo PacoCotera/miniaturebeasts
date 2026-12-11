@@ -42,7 +42,8 @@ export function press_action(game, lv, action, world = null) {
   const before = game.presses;
   const acts_before = game.acts;   // an action that spent light turns the creatures' world
   act_mark(game, MARK);
-  if (game.cassette.card >= 0 && action !== ACT_CONFIRM) cassettes_card_close(game);   // a cassette's card shuts on any other key, which then goes on
+  // a cassette's card shuts on any other key, which then goes on
+  if (game.cassette.card >= 0 && action !== ACT_CONFIRM) cassettes_card_close(game);
   if (game.night.confirm >= 0 && action !== ACT_CONFIRM) return;   // a "take her up" waits on its confirm: only the check button answers it
   step_begin(game);
   notes_begin(game);

@@ -1,5 +1,5 @@
-// A realm's cassettes (realm-cassettes.mjs): over 48 seeds, no realm repeats a look, every cassette has an owner among the realm's wild ones,
-// the set is the same for the same seed, and the rarest look is on the first cassette.
+// A realm's cassettes (realm-cassettes.mjs): over 48 seeds, no realm repeats a look, every cassette has an owner among the
+// realm's wild ones, the set is the same for the same seed, and the rarest look is on the first cassette.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -16,7 +16,7 @@ const baked = JSON.parse(readFileSync(path.resolve(here, "../../../baked/seeds/2
 const IDS = [...new Set(Object.values(baked.places).flatMap((p) => p.loika))].sort((a, b) => a - b);
 const SEEDS = Array.from({ length: 48 }, (_, i) => 1000 + i * 7919);
 
-test("48 realms: 3 to 5 cassettes, no look twice, one to three looks each, every owner a wild one of the realm, owners all different", () => {
+test("48 realms: 3 to 5 cassettes, no look twice, one to three looks each, owners wild ones of the realm, all different", () => {
   for (const seed of SEEDS) {
     const set = realmCassettes(frame, seed, IDS, markedLoika(seed, IDS));
     assert.ok(set.length >= REALM_CASSETTES_MIN && set.length <= REALM_CASSETTES_MAX, `seed ${seed}: ${set.length}`);
@@ -25,7 +25,11 @@ test("48 realms: 3 to 5 cassettes, no look twice, one to three looks each, every
       assert.ok(IDS.includes(owner), `seed ${seed}: owner ${owner}`);
       const ids = Object.keys(cassette.looks);
       assert.ok(ids.length >= 1 && ids.length <= 3 && !cassette.reach);
-      for (const id of ids) { const key = `${id}=${cassette.looks[id]}`; assert.ok(!seen.has(key), `seed ${seed}: ${key} twice`); seen.add(key); }
+      for (const id of ids) {
+        const key = `${id}=${cassette.looks[id]}`;
+        assert.ok(!seen.has(key), `seed ${seed}: ${key} twice`);
+        seen.add(key);
+      }
     }
     assert.equal(new Set(set.map((c) => c.owner)).size, set.length, `seed ${seed}: an owner twice`);
   }

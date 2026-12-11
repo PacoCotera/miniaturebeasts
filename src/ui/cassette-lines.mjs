@@ -1,6 +1,6 @@
-// The words a cassette says: the card before it is taken (title, whose bed, one line a look, what ✓ does), the satchel's no-place answer and
-// the take. The looks' words are the platform's (platform/cassettes.mjs) and wait in the record, st.cassettes. Joined to their codes by
-// ui/line-table.mjs. Pure: strings in, strings out.
+// The words a cassette says: the card before it is taken (title, whose bed, one line a look, what ✓ does), the satchel's
+// no-place answer and the take. The looks' words are the platform's (platform/cassettes.mjs) and wait in the record,
+// st.cassettes. Joined to their codes by ui/line-table.mjs. Pure: strings in, strings out.
 import {
   WORD_CASSETTE_TITLE, WORD_CASSETTE_BY, WORD_CASSETTE_BY_CASE, WORD_CASSETTE_TAKE, WORD_CASSETTE_FULL, WORD_TOOK_CASSETTE,
   WORD_NIGHT_CASSETTE,

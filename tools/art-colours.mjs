@@ -15,11 +15,15 @@ const CLEAR_BELOW = 128;   // an alpha under this is no pixel: it is the palette
 const STRENGTHS = 2;
 const SHARES = 16;
 
-// The palette of a list of 256 colours: each colour's lowest number (a palette that clears at 0 has no colour at number 0).
-export function palette_of(colours, clear = 0) {
+// The palette of a list of 256 colours: each colour's lowest number (a palette that clears at 0 has no colour at number 0). `kept_free` are
+// numbers a picture never takes, neither by its colour nor as the nearest (the numbers a kind's colour may take, parity/palette-free.mjs).
+export function palette_of(colours, clear = 0, kept_free = []) {
   const number_of = new Map();
-  colours.forEach((colour, number) => { if ((number > 0 || clear !== 0) && !number_of.has(colour)) number_of.set(colour, number); });
-  return { colours, number_of, clear };
+  const free = new Set(kept_free);
+  colours.forEach((colour, number) => {
+    if ((number > 0 || clear !== 0) && !free.has(number) && !number_of.has(colour)) number_of.set(colour, number);
+  });
+  return { colours, number_of, clear, free };
 }
 
 // The nearest colour's number to `rgb` (0xRRGGBB), the first at the least distance; the green weighs most and the blue least. Never
@@ -29,7 +33,7 @@ function nearest_number(palette, rgb) {
   let least = Infinity;
   for (let number = 1; number < palette.colours.length; number++) {
     const colour = palette.colours[number];
-    if (colour === 0) continue;
+    if (colour === 0 || palette.free.has(number)) continue;
     const distance = 3 * (((colour >> 16) & 255) - (rgb >> 16)) ** 2 + 4 * (((colour >> 8) & 255) - ((rgb >> 8) & 255)) ** 2
       + 2 * ((colour & 255) - (rgb & 255)) ** 2;
     if (distance < least) { least = distance; best = number; }

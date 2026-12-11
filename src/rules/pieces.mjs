@@ -27,7 +27,8 @@ export function pieces_check(game, lv, front) {
 
 // Is the check `action` one of the acts of these modules?
 export function pieces_acts(action) {
-  return (action >= CHECK_TAKE_CHARGE && action <= CHECK_PRESS_TREE) || action === CHECK_LOOK_CASSETTE || action === CHECK_TAKE_CASSETTE ? 1 : 0;
+  const cassette = action === CHECK_LOOK_CASSETTE || action === CHECK_TAKE_CASSETTE;
+  return (action >= CHECK_TAKE_CHARGE && action <= CHECK_PRESS_TREE) || cassette ? 1 : 0;
 }
 
 // The check button pressed with `action` (one of pieces_acts): the module's act. Returns 1 when a turn was spent (the caller

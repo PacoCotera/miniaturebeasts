@@ -137,7 +137,8 @@ function expedition_new() {
     // The Loikas' idle beats in progress and the page's clock they are made by (state/beat.mjs): run-time, not saved.
     beat: beat_new(),          // writer: rules/beat.mjs
     own_marks: own_marks_new(),   // writer: state/own-marks.mjs (rules/own-marks.mjs), restore. His own marks on the map (format 42).
-    cassette: cassette_new(),     // writer: state/cassette.mjs (rules/cassette.mjs, platform/cassettes.mjs), restore. The realm's cassettes and where each is (format 44).
+    // writer: state/cassette.mjs (rules/cassette.mjs, platform/cassettes.mjs), restore. The realm's cassettes, where each is (format 44).
+    cassette: cassette_new(),
   };
 }
 

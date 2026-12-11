@@ -66,8 +66,8 @@ import { corner_build, corner_paint } from './main-corner.mjs';
 import { screen_press, PRESS_NEW_WORLD } from './main-keys.mjs';
 import { land_begin, land_ahead, land_key_held } from './main-land.mjs';
 import {
-  hud_images, day_images, cover_image, face_images, load_files, set_fetch, cassettes_open, land_first, build_read, cond_images, card_icons, load_failure,
-  load_why, load_stopped,
+  hud_images, day_images, cover_image, face_images, load_files, set_fetch, cassettes_open, land_first, build_read, cond_images, card_icons,
+  load_failure, load_why, load_stopped,
 } from './main-load.mjs';
 import { page_boot, page_sync, page_dock } from './main-page.mjs';
 import { loaded_new, scene_new, play_new, goal_fill_name, pawn_right, pawn_foot } from './main-scene.mjs';
