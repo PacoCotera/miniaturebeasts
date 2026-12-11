@@ -1,0 +1,86 @@
+// Your land (owner 2026-12-11; design rulings of land-build-2a): the land's seed, which patch it stands on, and where each tucked-away mibi stands.
+// Pure: the patch data (ui/assets/land/land-<patch>.json, made at build time by tools/land-patches) is passed in by the caller.
+//   The seed is made once, at the Station's first run, and kept in the save (st.landSeed); an older save gets one the first time it is read.
+//   The seed picks one of the shipped patches (LAND_PATCHES). A patch's data: { tiles: [48, 28], at, tile, classes: 28 rows of 48 letters },
+//   one letter a tile: g grass, p path, r rock ground, x blocked (a boulder or trunk), w wall (a cliff: blocked too), e reeds, s shallow
+//   water, d deep water, h shore.
+import { seedFromText } from "../../core/base/random.mjs";
+
+// the shipped patches, in the order the seed picks from (tools/land-patches/README.md: where each came from)
+export const LAND_PATCHES = ["7-26", "1-75", "3-289", "7-98", "2-222", "6-198", "2-266", "6-199"];
+
+export function landSeed(st) {
+  if (st.landSeed == null) st.landSeed = seedFromText("land:" + st.wid + ":" + st.at) >>> 0;
+  return st.landSeed;
+}
+export const landPatchOf = (seed) => LAND_PATCHES[(seed >>> 0) % LAND_PATCHES.length];
+
+// Where a kind likes to stand, most liked first (the kind's own word to editorial: a first rule, not a spec). The seed of the mibi chooses
+// among the first four present classes, the most liked the most often (4, 3, 2, 1 parts); never on a blocked tile and never on deep water.
+export const LIKES = {
+  S01: ["e", "s", "h", "g"],   // Loika: reeds, shallow water, shore, then grass
+  S02: ["g", "h", "p", "s"],   // Untuva: open grass, shore, path, then the shallows
+  S03: ["r", "p", "g", "h"],   // Tuikis: rock ground (the rock field is home), the old path, grass, shore
+  S07: ["h", "p", "g", "s"],   // Azkon: shore, path, grass, then the shallows
+};
+// She stands on ground she can stand on: rock ground is stone; blocked ("x", "w") and deep water are not.
+const STAND = new Set(["g", "p", "r", "e", "s", "h"]);
+const LAND = new Set(["g", "p", "r", "e", "h"]);   // what a shallow tile must touch for her to stand in it: she wades one tile in from the bank
+const EDGE = 2;   // tiles clear of the patch's edge on every side: nobody in the mist or with her head in the top bar
+const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+const mix = (seed, salt) => {
+  let hash = (seed ^ Math.imul(salt + 0x9e3779b9, 0x85ebca6b)) >>> 0;
+  hash = Math.imul(hash ^ (hash >>> 15), 0x2c1b3c6d) >>> 0; hash = Math.imul(hash ^ (hash >>> 12), 0x297a2d39) >>> 0;
+  return (hash ^ (hash >>> 15)) >>> 0;
+};
+
+// can she stand on the tile (x, y) of the rows: ground she can stand on, two tiles in from the edge, and a shallow tile only beside land
+function standable(rows, x, y) {
+  if (x < EDGE || y < EDGE || x >= rows[0].length - EDGE || y >= rows.length - EDGE) return false;
+  const letter = rows[y][x];
+  if (!STAND.has(letter)) return false;
+  return letter !== "s" || SIDES.some(([dx, dy]) => LAND.has(rows[y + dy][x + dx]));
+}
+
+// every tile she can stand on, by class: { g: [[x, y], ...], ... }
+function tilesByClass(rows) {
+  const tiles = {};
+  rows.forEach((row, y) => [...row].forEach((letter, x) => { if (standable(rows, x, y)) (tiles[letter] ??= []).push([x, y]); }));
+  return tiles;
+}
+
+// the first of the kind's liked classes (4, 3, 2, 1 parts, the most liked the most often), chosen by her seed
+function firstLiked(order, gs) {
+  const weights = order.map((_, rank) => Math.max(1, 4 - rank)), total = weights.reduce((sum, weight) => sum + weight, 0);
+  let pick = mix(gs >>> 0, 1) % total, first = 0;
+  while (pick >= weights[first]) { pick -= weights[first]; first++; }
+  return first;
+}
+
+// a free tile of the list from where her seed starts; with `shared` a taken one will do
+function freeTile(list, gs, taken, shared) {
+  const start = mix(gs >>> 0, 2) % list.length;
+  for (let step = 0; step < list.length; step++) {
+    const [x, y] = list[(start + step) % list.length];
+    if (shared || !taken.has(x + "," + y)) return [x, y];
+  }
+  return null;
+}
+
+// The tile she stands on: { x, y, c, shared } in patch tiles (stand at x + 0.5, y + 0.5). Stable: the same patch, kind, her seed and the tiles
+// taken give the same tile. `taken` is a Set of "x,y" the earlier mibis hold; the caller adds the answer. When the land is crowded (every
+// liked tile taken) she shares a tile of her class: `shared` is true.
+export function spotOf(patch, species, gs, taken = new Set()) {
+  const tiles = tilesByClass(patch.classes), liked = (LIKES[species] ?? LIKES.S01).filter((letter) => tiles[letter]);
+  const order = liked.length ? liked : Object.keys(tiles);   // a patch with none of her likes: any standing ground
+  if (!order.length) return null;
+  const first = firstLiked(order, gs);
+  for (const shared of [false, true]) {
+    for (let step = 0; step < order.length; step++) {
+      const letter = order[(first + step) % order.length], at = freeTile(tiles[letter], gs, taken, shared);
+      if (at) return { x: at[0], y: at[1], c: letter, shared };
+    }
+  }
+  return null;
+}
