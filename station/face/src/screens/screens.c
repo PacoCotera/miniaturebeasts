@@ -264,9 +264,9 @@ void screens_tap_on(const char *cur_path, const char *id) {
 void screens_tap_target(screens_focus_fn fn, const char *cur_path, int min, tap_ok_fn ok, tap_figure_fn figure, int x, int y) {
   char id[48]; if (screens_hit(fn, x, y, min, ok, figure, id, sizeof id)) screens_tap_on(cur_path, id);
 }
-/* up close, a finger presses her name, the kind and family lines and the chapter marks (✓ on each); her body, the modules and the strip are not touched */
+/* up close, a finger presses her name, the kind and family lines, the chapter marks and the rooms' chips (✓ on each); her body, the modules and the strip are not touched */
 static int habitat_touch(const char *id) {
-  return strcmp(id, "name") == 0 || strcmp(id, "species") == 0 || strcmp(id, "family") == 0 || strncmp(id, "plate.", 6) == 0;
+  return strcmp(id, "name") == 0 || strcmp(id, "species") == 0 || strcmp(id, "family") == 0 || strncmp(id, "plate.", 6) == 0 || (strncmp(id, "room.", 5) == 0 && strcmp(id, "room.new") != 0);
 }
 /* the Library's board: a finger presses the faces of the people (✓ See the family), never a trait's row */
 static int family_touch(const char *id) { return strncmp(id, "family.", 7) == 0; }

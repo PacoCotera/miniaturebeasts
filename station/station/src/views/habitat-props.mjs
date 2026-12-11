@@ -150,7 +150,7 @@ export function habitatBuild(m, spec, frame, home, sittingSpec = null, pods = nu
   targets.push({ id: "cross", group: "low", enabled: crossState === "adult" });
   targets.push({ id: "wild", group: "low", enabled: !wildBlock });   // "already with you" while carried
   for (const t of tiles) if (t.state !== "free") targets.push({ id: "tile." + t.id, group: "tile", enabled: true });
-  for (const c of chips) targets.push({ id: "room." + c.id, group: "room", enabled: c.id === "new" ? S.roomPrice(st, settings) !== null : false });   // a room's chip is no move target (the move mode retired)   // the chips last: the rooms, then the new-room chip; a chip is enabled when ✓ does something live
+  for (const c of chips) targets.push({ id: "room." + c.id, group: "room", enabled: c.id === "new" ? S.roomPrice(st, settings) !== null : true });   // a room's chip opens its room in the Vivarium   // the chips last: the rooms, then the new-room chip; a chip is enabled when ✓ does something live
   const has = (id) => targets.some((t) => t.id === id), cur = m.focus && has(m.focus) ? m.focus : out ? "name" : "resident";
   const focus = { cur, targets, resolve: { "tile.shown": "tile." + sid, "room.shown": "room." + roomOf } };
 
