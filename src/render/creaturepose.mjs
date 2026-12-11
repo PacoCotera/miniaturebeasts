@@ -1,5 +1,5 @@
-// Which baked picture a wild creature shows (world.mjs draws it): the Loika's and the Untuva's own eat and curled frames.
-import { SP_UNTUVA } from '../data/species.mjs';
+// Which baked picture a wild creature shows (world.mjs draws it): the Loika's and Untuva's own eat and curled frames, the Azkon's curled.
+import { SP_AZKON, SP_UNTUVA } from '../data/species.mjs';
 
 // The picture of a pose that is not the step frame: eat, alert, shake, else the frame itself.
 export function pose_or(art, pose, frame, kind) {
@@ -8,8 +8,9 @@ export function pose_or(art, pose, frame, kind) {
   return pose.shake >= 0 ? art.creature_shake[pose.shake] : frame;
 }
 
-// The curled frames of a sleeper: the saddled one's, the Untuva's or the Loika's.
+// The curled frames of a sleeper: the saddled one's, the Untuva's, the Azkon's or the Loika's.
 export function curl_art(art, kind, saddled) {
   if (saddled) return art.creature_saddled_curl;
+  if (kind === SP_AZKON) return art.creature_azkon_curl;
   return kind === SP_UNTUVA ? art.creature_untuva_curl : art.creature_curl;
 }

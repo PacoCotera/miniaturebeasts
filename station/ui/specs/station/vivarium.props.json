@@ -194,6 +194,7 @@
     "kind": {
      "enum": [
       "room",
+      "land",
       "new"
      ]
     },

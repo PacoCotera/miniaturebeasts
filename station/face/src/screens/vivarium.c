@@ -32,7 +32,7 @@ static int price_top(int top, const char *role, const char *prole) { return v_ro
 /* ---- the chip row (regions.rooms, regions.chips) ---- */
 /* the Add a room tab is as wide as its words and its price need (regions.chips.newChip: the gap between them, the padding at the right), never less than the row's width: the word and the price never run together */
 static int chip_box(int i, int r[4]) {
-  if (layout_list_pitch(V, "regions.chips", 4, i, r) < 0) return 0;
+  if (layout_list_pitch(V, "regions.chips", 5, i, r) < 0) return 0;
   char base[40]; snprintf(base, sizeof base, "regions.rooms.items.%d", i);
   char k[12]; snprintf(k, sizeof k, "%s", v_pstr(v_fmt("%s.kind", base)));
   if (!strcmp(k, "new")) {
