@@ -1,0 +1,13 @@
+# Land patches (build time)
+
+The ground of "Your land" is eight fixed meadow patches, cut once from the game's own land and shipped as pictures in `station/ui/assets/land/` with a data file each. Nothing is made in the browser and no land file is read at run time. The land's seed (`station/station/src/land.mjs`) picks one.
+
+```
+node tools/land-patches/scan.mjs <dir> <seed>...          # fetch each seed's places into <dir>, count the ground classes of every two side-by-side places, list those with a path, rock, pond and shore
+node tools/land-patches/render.mjs <dir> <seed>:<cell>... # draw each pair (the place of <cell> and the one east of it) at 48 px a tile with the game's own drawer (render/placepic.mjs); writes r-<seed>-<cell>.rgb/.json
+python3 tools/land-patches/patch.py <dir> <out> <seed>:<cell>... [--sheet file.png]   # resample once to 18.2857 px a tile, set on mist, write land-<seed>-<cell>.png (1024 x 512) and .json; the contact sheet
+```
+
+The ground class of a tile is read from the place's own tile kind (`classes.mjs`, `data/walk.mjs`), not from colours: g grass, p path, r rock (rock, trunk, cliff, scree: no place to stand), e reeds, s shallow water, d deep water, h shore (a bank, or grass or path touching water). The data file holds `tiles` ([48, 28]), `at` (where the patch's top left is in the 1024 x 512 picture), `tile` (px a tile) and `classes` (28 rows of 48 letters).
+
+The eight, chosen by eye from `scan.mjs`'s list of seeds 1, 2, 3, 4, 6 and 7 (seed-cell, the land `f901589-7`): 7-26, 3-115, 3-289, 1-195, 2-222, 3-196, 4-68, 3-231. Places come from `https://miniaturebeasts.com/play/baked/` (`LAND_HOST` to change it). The pictures are not signed masters and are not wired into the Station yet: the art director judges them first (they are not in `station/ui/assets/masters`).
