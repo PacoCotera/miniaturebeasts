@@ -1,5 +1,5 @@
 {
- "total": 2674445,
+ "total": 2674555,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -11,10 +11,10 @@
   "render/decals-small.mjs Uint8Array(FULL_MAX)": 131072,
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 52622,
+  "the game record, without its places": 52662,
   "a level x 3": 32499
  },
- "internal": 186029,
+ "internal": 186139,
  "raises": [
   {
    "before": 2496710,
@@ -528,6 +528,17 @@
    ],
    "why": "owner bug 223, the map's way follows ground he can walk; one place at a time, +4.8 KB (2.6 percent); the lead approved the raise on 12-10",
    "commit": "9a1871fb0"
+  },
+  {
+   "before": 2674445,
+   "after": 2674555,
+   "rows": [
+    "the total: 2674445 -> 2674555",
+    "the internal rows: 186029 -> 186139",
+    "the game record, without its places: 52622 -> 52662"
+   ],
+   "why": "cassettes (cassettes-build-1a2): each cassette's state, place and tile in the game record, 40 bytes; the lead allowed this raise and nothing else",
+   "commit": "29314b1d6"
   }
  ]
 }
