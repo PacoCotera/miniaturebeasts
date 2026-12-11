@@ -34,9 +34,20 @@ let SIMNOW = null;
 const REAL_NOW = Date.now.bind(Date);
 Date.now = () => (SIMNOW === null ? REAL_NOW() : SIMNOW);
 const SINKS2 = !!process.env.SINKS2;
+// economy-verify-1: the price sheet's levers (bots only). LEVER_HOME_POD=1 one wild adult joins the Station at the first dock (stand-in for the crate's pod);
+// LEVER_WATCH_D=<n> watching at home pays 1 Data a resident watched, at most n a day (replaces benchWatch's pay); SINK_SECONDPOD=<n> Essence, SINK_SHARPEN=<n> Data a step (at most 2 a day),
+// SINK_LENS=<n> Data a young read, SINK_FEATURE=<n> Energy a feature (at most 4 a room): all spend only; SINKS_CAS=1 the cassette counts of SINKS2 alone.
+const SHEET = { homePod: !!process.env.LEVER_HOME_POD, watchD: +(process.env.LEVER_WATCH_D || 0), secondPod: +(process.env.SINK_SECONDPOD || 0), sharpen: +(process.env.SINK_SHARPEN || 0),
+  lens: +(process.env.SINK_LENS || 0), feature: +(process.env.SINK_FEATURE || 0), cas: !!process.env.SINKS_CAS };
+// why a seed did not pair: fewer than two grown mibis, else the stock short of one pairing's price, else something else (a rest, a refusal)
+function lack_of(st, now) {
+  const adults = st.mibis.filter((m) => !m.released && S.mibiStage(st, m, SETTINGS) !== 'juvenile').length, cost = S.crossCost(SETTINGS);
+  const why = adults < 2 ? 'fewer than two adults' : st.s < cost.s ? 'essence' : st.e < cost.e ? 'energy' : 'other';
+  return { why, adults, mibis: st.mibis.filter((m) => !m.released).length, tray: st.tray.length, caps: st.caps.filter((c) => c).length, e: st.e, s: st.s };
+}
 export function play(seed, who, whatif = false, founders = false, played = false) {
   const pol = PLAYERS[who], set = world_open(seed), g = game_start(set), rng = rng_of(seed * 7919 + 13);
-  const ctx = { set, g, pol, rng, day: 0, reach: 2, whatif, founders, seed, route: played, homewatch: played, lever: LEVER, sinks2: SINKS2, days_total: DAYS };
+  const ctx = { set, g, pol, rng, day: 0, reach: 2, whatif, founders, seed, route: played, homewatch: played, lever: LEVER, sinks2: SINKS2, sheet: SHEET, days_total: DAYS, podsIn: [] };
   const link = link_new(rng);
   const books = books_new();
   const days = [];
@@ -57,6 +68,8 @@ export function play(seed, who, whatif = false, founders = false, played = false
     const r = dock_in(link, g, now);
     const st = r.st;
     if (founders && !ctx.seeded) { S.seedAdults(st, 'S01', seed * 13 + 1, 4, SETTINGS); ctx.seeded = 1; }
+    else if (SHEET.homePod && !ctx.seeded) { S.seedAdults(st, 'S01', seed * 13 + 1, 1, SETTINGS); ctx.seeded = 1; }
+    for (const p of st.tray) if (p.how !== 'cross' && !(ctx.podSeen ??= new Set()).has(p.id)) { ctx.podSeen.add(p.id); ctx.podsIn.push({ day, how: p.how, species: p.species }); }
     const after_bay = { e: st.e, d: st.d, s: st.s };
     const spent_before = JSON.stringify(books.spent);
     const stalls_before = books.stalls.length;
@@ -74,7 +87,8 @@ export function play(seed, who, whatif = false, founders = false, played = false
     row.stock = { e: st.e, d: st.d, s: st.s };
     for (const s of books.stalls.slice(stalls_before)) row.stalls.push(s);
   }
-  return { seed, who, days, podlog: ctx.podlog || [], books, finalDays: g.days, rooms: link.doc?.st?.rooms, mibis: link.doc?.st?.mibis.length, turn: link.doc?.st?.turn, stages: (link.doc?.st?.mibis || []).map((m) => S.mibiStage(link.doc.st, m, SETTINGS) + ':' + m.born + ':' + m.grownTurn), tier: g.dock.tier };
+  const fst = link.doc?.st, lack = books.firstPair === undefined && fst ? lack_of(fst, now) : null;
+  return { seed, who, lack, podsIn: ctx.podsIn, features: ctx.features || 0, days, podlog: ctx.podlog || [], books, finalDays: g.days, rooms: link.doc?.st?.rooms, mibis: link.doc?.st?.mibis.length, turn: link.doc?.st?.turn, stages: (link.doc?.st?.mibis || []).map((m) => S.mibiStage(link.doc.st, m, SETTINGS) + ':' + m.born + ':' + m.grownTurn), tier: g.dock.tier };
 }
 
 if (process.argv[1].endsWith('run.mjs')) {

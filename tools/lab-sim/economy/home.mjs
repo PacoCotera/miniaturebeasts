@@ -7,7 +7,7 @@ import { SETTINGS } from './dock.mjs';
 export const ACTS = ['pair', 'room', 'tuck', 'bringout', 'mend', 'tier2', 'hatchnow'];
 
 export function books_new() {
-  const z = () => ({ pair: 0, room: 0, tuck: 0, bringout: 0, mend: 0, tier2: 0, hatchnow: 0, secondpod: 0, sharpen: 0, cassette: 0, reachcassette: 0 });
+  const z = () => ({ pair: 0, room: 0, tuck: 0, bringout: 0, mend: 0, tier2: 0, hatchnow: 0, secondpod: 0, sharpen: 0, lens: 0, feature: 0, cassette: 0, reachcassette: 0 });
   return { spent: { e: z(), d: z(), s: z() }, earned: { e: 0, d: 0, s: 0 }, wanted: {}, stalls: [], home: [], blocks: {}, acts: { pair: 0, hatch: 0, room: 0, tier2: 0, plates: 0 } };
 }
 
@@ -36,7 +36,7 @@ export function visit(ctx, link, now, books) {
     if (i < 0) break;
     const r = S.withCapsule(st, i, () => S.openBud(st, doc, SETTINGS, now));
     if (!r || !r.ok) break;
-    books.acts.hatch++;
+    books.acts.hatch++; (ctx.lensQ ??= []).push({ day: ctx.day, stalled: false });
   }
   for (let i = 0; i < st.caps.length; i++) {
     const c = st.caps[i];
@@ -71,6 +71,9 @@ export function visit(ctx, link, now, books) {
     if (!r.ok) break;
     books.acts.pair++; want('pair'); books.firstPair ??= ctx.day;
     while (st.tray.length && S.capsuleFree(st) >= 0) { if (!S.growPod(st, st.tray[0], SETTINGS, now).ok) break; }
+    // sheet: a second pod from the same pairing, spend only: only if one pairing's Essence is left after it and a capsule would be free (no stall when it is not bought: the reserve is the rule)
+    const sh = ctx.sheet;
+    if (sh && sh.secondPod && st.s - sh.secondPod >= cost.s && S.capsuleFree(st) >= 0) { st.s -= sh.secondPod; books.spent.s.secondpod += sh.secondPod; books.acts.secondpod = (books.acts.secondpod || 0) + 1; }
   }
   // 5. the Probe: the chaser mends every plate and buys the upgrade; the others take the dock's two free plates
   if (pol.station.mend) {
@@ -81,6 +84,20 @@ export function visit(ctx, link, now, books) {
   else if (pol.station.tier2 && st.probe && st.probe.tier < 2) want('tier2', 'not ready');
   // 6. rooms the chaser buys ahead of need
   if (pol.station.rooms === 'ahead' && S.canAddRoom(st, SETTINGS) && !S.addRoomBlock(st, SETTINGS)) { booked(st, books, 'room', () => S.addRoom(st, SETTINGS)); books.acts.room++; }
+  // 6b. sheet sinks (economy-verify-1), spend only, in this order: sharpening a wild one's notes, the lens's answer on a young, room features
+  const sh = ctx.sheet, pay = (act, k, n) => { st[k] -= n; books.spent[k][act] += n; books.acts[act] = (books.acts[act] || 0) + 1; };
+  if (sh && sh.sharpen && ctx.namedDays?.has(ctx.day)) {   // only on a day the bot met a named wild one; 1 Data a step, at most 2 a day, only with Data in stock, never a stall
+    ctx.sharpened ??= {};
+    while ((ctx.sharpened[ctx.day] || 0) < 2 && st.d >= sh.sharpen) { pay('sharpen', 'd', sh.sharpen); ctx.sharpened[ctx.day] = (ctx.sharpened[ctx.day] || 0) + 1; }
+  }
+  if (sh && sh.lens && ctx.lensQ) {   // one trait read of each young that hatched; unpaid waits for the next visit, a stall only after more than 2 days
+    ctx.lensQ = ctx.lensQ.filter((q) => { if (st.d >= sh.lens) { pay('lens', 'd', sh.lens); return false; } if (ctx.day - q.day > 2 && !q.stalled) { q.stalled = true; books.stalls.push({ day: ctx.day, act: 'lens', short: 'data' }); } return true; });
+  }
+  if (sh && sh.feature) {   // while one pairing's Energy is left after it and the rooms built have a place (4 a room)
+    ctx.features ??= 0;
+    const ce = S.crossCost(SETTINGS).e;
+    while (ctx.features < 4 * (st.rooms || 1) && st.e - sh.feature >= ce) { pay('feature', 'e', sh.feature); ctx.features++; }
+  }
   // 7. the what-if sinks of 10.1 at greybox amounts, spend only (the bot pays; no body, note or cassette is made): a second pod 2 Essence after
   // a pairing, sharpening a wild one's notes 1 Data (up to 2 a visit), a cassette 2 Essence, a reach cassette 4 (every third visit)
   if (ctx.whatif) {
@@ -92,10 +109,12 @@ export function visit(ctx, link, now, books) {
     if (ctx.visits % 3 === 0 && st.s >= 4) pay('reachcassette', 's', 4);
   }
   // 7b. the proposed sinks on "as played" with the cassette counts of cassettes-engine-1 (3 to 5 found a realm, about 2.5 used, one of them a reach cassette in half the realms): spend only
-  if (ctx.sinks2) {
+  if (ctx.sinks2 || (sh && sh.cas)) {
     const pay = (act, k, n) => { if (st[k] >= n) { st[k] -= n; books.spent[k][act] += n; books.acts[act] = (books.acts[act] || 0) + 1; return true; } want(act, k); return false; };
-    if (books.acts.pair > (ctx.pairs_seen || 0)) { ctx.pairs_seen = books.acts.pair; pay('secondpod', 's', 2); }
-    for (let k = 0; k < 2; k++) if (!pay('sharpen', 'd', 1)) break;
+    if (ctx.sinks2) {
+      if (books.acts.pair > (ctx.pairs_seen || 0)) { ctx.pairs_seen = books.acts.pair; pay('secondpod', 's', 2); }
+      for (let k = 0; k < 2; k++) if (!pay('sharpen', 'd', 1)) break;
+    }
     const c = (ctx.cass ??= { found: 0, avail: 0, used: 0, cap: 2 + (ctx.seed & 1), total: 3 + (ctx.seed % 3), reach: ctx.seed % 2 === 0, reachDone: false });
     while (c.found < Math.floor(((ctx.day + 1) * c.total) / (ctx.days_total || 14))) { c.found++; c.avail++; }
     if (c.avail > 0 && c.used < c.cap && books.acts.pair > c.used) {
@@ -110,6 +129,10 @@ export function visit(ctx, link, now, books) {
     ctx.visit_n = (ctx.visit_n || 0) + 1;
     const who = pol.station.watch === 'all' ? living : pol.station.watch === 'one' && living.length ? [living[ctx.visit_n % living.length]] : [];
     ctx.watched ??= new Set();
+    if (sh && sh.watchD) {   // the sheet's watch: 1 Data a resident watched, first habit or not, until the day has paid watchD in all
+      ctx.watchPaid ??= {};
+      for (const m of who) if ((ctx.watchPaid[ctx.day] || 0) < sh.watchD) { st.d += 1; ctx.watchPaid[ctx.day] = (ctx.watchPaid[ctx.day] || 0) + 1; books.home.push({ day: ctx.day, src: 'watch', k: 'd', n: 1, m: m.id }); }
+    } else
     for (const m of who) {
       let got = 0, habit = null;
       for (let f = 0; f < 240 && !habit; f++) { const r = S.benchWatch(st, doc, m, 250, SETTINGS); if (r.habit) { habit = r.habit; got = r.earned; } }

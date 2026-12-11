@@ -53,6 +53,11 @@ export function press(ctx, action, tag) {
     if (d > 0) ctx.log.gain[k][tag] = (ctx.log.gain[k][tag] || 0) + d;
     else if (d < 0 && g.phase !== PHASE_SEALED) ctx.log.lost[k] += -d;
   }
+  if (action === ACT_CALL && g.phase === PHASE_PLACE) {
+    // economy-verify-1: a day the bot met a named wild one (a creature in sight the night has a name for) is a day it has notes to sharpen (SINK_SHARPEN)
+    const pl = here_of(g);
+    for (let i = 0; i < pl.cr_n; i++) if (pl.cr_hide[i] === 0 && night_is_named(g.night, pl.cr_id[i]) && feed_sees(g, pl.cr_id[i])) { (ctx.namedDays ??= new Set()).add(ctx.day); break; }
+  }
   if (action === ACT_CALL && ctx.lever && ctx.lever.newkindD && g.phase === PHASE_PLACE) {
     // lever: a first sighting of a kind in a new place gives 1 Data (the kind is seen in this place for the first time in this game)
     const pl = here_of(g); ctx.kindSeen ??= new Set();
