@@ -96,6 +96,15 @@ test("the room view: the room shown's present mibis walk at 96/304 (a seed each,
   { const { w, sv } = S0.empty, b = build(w, sv).props; assert.equal(b.state, "empty"); assert.equal(b.regions.residents.length, 0); assert.deepEqual([b.regions.bed.state, b.regions.bed.sleepers.length], ["empty", 0], "the nest alone"); }
 });
 
+test("the Your land tab: after the first tuck away it stands before Add a room, counts the mibis on the land, and is a room-group target", () => {
+  const w = roomsWorld(2), ids = (st) => build(st, sv0()).props.regions.rooms.items.map((c) => c.id);
+  assert.ok(!ids(w).includes("land"), "no tab before anything was tucked away");
+  w.st.tuckSeq = 1; const b = build(w, sv0()), items = b.props.regions.rooms.items;
+  assert.deepEqual(items.map((c) => c.id), ["0", "1", "land", "new"], "before Add a room");
+  assert.deepEqual([items[2].kind, items[2].name, items[2].count], ["land", "Your land", "0"], "Your land 0 with nobody there");
+  assert.ok(b.props.focus.targets.some((t) => t.id === "room.land" && t.group === "room"));
+});
+
 test("the chip row (§1, §8): a chip a room bought, Add a room below four rooms; the lit chip names the room; a full room says full", () => {
   for (const rooms of [1, 2, 3, 4]) {
     const w = roomsWorld(rooms), b = build(w, sv0()), items = b.props.regions.rooms.items, want = [...Array.from({ length: rooms }, (_, i) => String(i)), ...(rooms < 4 ? ["new"] : [])];
