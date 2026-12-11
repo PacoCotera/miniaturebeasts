@@ -215,10 +215,10 @@ export const STIR_KEPT = -1;   // the stir's anchor of a kind with no routine: t
 // The entries of the creature pack (baked/pack/creature.pack), for the kinds of the home region (data/home-kinds.mjs) and the Azkon, who
 // is in the pack before she is in the land: the rows table (CREATURE_ROWS rows of CREATURE_ROW_N numbers), the frames (the Loika's four
 // idle and six walk frames, Tuikis idle and step, the Untuva's and the Azkon's four idle and six walk each), the minis (one a kind with
-// one, CREATURE_MINIS; the Azkon's waits for her sign), the tables the page draws them through at dusk and at night, the colours the
+// one, CREATURE_MINIS), the tables the page draws them through at dusk and at night, the colours the
 // walk palette lacked (the palette numbers they go at, and the colours as 0xRRGGBB), the first row of the Loika that is drawn (a table
 // of one number), and the four frames of the Loika asleep (the art director's signed game frames, drawn in place of her idle).
-export const CREATURE_MINIS = 3;
+export const CREATURE_MINIS = 4;
 export const CREATURE_CURL_FRAMES = 4;
 export const CREATURE_IDLE_FRAMES = 4;   // the Loika's idle frames, one a beat (the first frames of her row)
 export const CREATURE_WALK_FRAMES = 6;   // and her walk frames after them, one a half step
@@ -226,36 +226,36 @@ export const CREATURE_FRAMES = 32;
 export const CREATURE_ENTRY_ROWS = 0;
 export const CREATURE_ENTRY_FRAME = 1;
 export const CREATURE_ENTRY_MINI = 33;
-export const CREATURE_ENTRY_DUSK = 36;
-export const CREATURE_ENTRY_NIGHT = 37;
-export const CREATURE_ENTRY_EXTRA_AT = 38;
-export const CREATURE_ENTRY_EXTRA_COLOUR = 39;
-export const CREATURE_ENTRY_TOP = 40;
-export const CREATURE_ENTRY_CURL = 41;
+export const CREATURE_ENTRY_DUSK = 37;
+export const CREATURE_ENTRY_NIGHT = 38;
+export const CREATURE_ENTRY_EXTRA_AT = 39;
+export const CREATURE_ENTRY_EXTRA_COLOUR = 40;
+export const CREATURE_ENTRY_TOP = 41;
+export const CREATURE_ENTRY_CURL = 42;
 // The saddled Loika's four frames, after the plain ones: her idle (her step's first frame too), her step's second frame, and her two curled
 // frames (the reference's SADDLED_ART and CURLED_LOIKA.saddled), drawn in place of the plain ones when `wild_saddled` says so.
-export const CREATURE_ENTRY_SADDLED = 45;
+export const CREATURE_ENTRY_SADDLED = 46;
 export const CREATURE_SADDLED_FRAMES = 2;
 export const CREATURE_SADDLED_CURL_FRAMES = 2;
-export const CREATURE_ENTRY_SADDLED_CURL = 47;
+export const CREATURE_ENTRY_SADDLED_CURL = 48;
 // The Loika's 17 idle-beat pictures, after those (the reference's WILD_BEAT: its look and groom, each in the plain and the saddled
 // coat), in this order: the look's seven frames plain, the look's seven saddled, the groom's two plain, the groom's one saddled. The
 // slots are the places in art.beats (store/creatureart.mjs); the dusk and night tables are the ones of the other frames.
-export const CREATURE_ENTRY_BEAT = 49;
+export const CREATURE_ENTRY_BEAT = 50;
 export const CREATURE_BEATS = 17;
 export const CREATURE_BEAT_LOOK_PLAIN = 0;
 export const CREATURE_BEAT_LOOK_SADDLED = 7;
 export const CREATURE_BEAT_GROOM_PLAIN = 14;
 export const CREATURE_BEAT_GROOM_SADDLED = 16;
 // The Loika's four eat frames, after those (the art director's signed game frames, one a beat while she stands eating).
-export const CREATURE_ENTRY_EAT = 66;
+export const CREATURE_ENTRY_EAT = 67;
 export const CREATURE_EAT_FRAMES = 4;
 // Her two alert frames and four shake frames, after those (signed the same way).
-export const CREATURE_ENTRY_ALERT = 70;
+export const CREATURE_ENTRY_ALERT = 71;
 export const CREATURE_ALERT_FRAMES = 2;
-export const CREATURE_ENTRY_SHAKE = 72;
+export const CREATURE_ENTRY_SHAKE = 73;
 export const CREATURE_SHAKE_FRAMES = 4;
-export const CREATURE_ENTRIES = 76;
+export const CREATURE_ENTRIES = 77;
 
 // What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
 export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops
