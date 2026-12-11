@@ -318,6 +318,7 @@ export function screenProps(plate) {
   // her page, her board, her chapter, the Nursery, the arrival, a pod's page and pairing are the wide form (props regions.page.wide): the screen above a room's foot line, no top bar;
   // what the pods hold keeps the 530 window
   const widePage = screen === "pods" && !!body.props.regions?.page?.wide;
+  narrowPage = screen === "pods" && !widePage && body.props.state === "page";   // only the 530 page slides to the face's middle in the play page (main.mjs postFocus)
   // a 530 page: the plate is drawn inside the page's width, centred on it, wrapped to fit (frame.c word_messagePlate), so the window never pans for it
   if (screen === "pods" && !widePage && body.props.state === "page") pl.page = [0, 530];
   // the Nursery's plate is drawn over its wall, so it covers no row of the shelf
@@ -447,6 +448,7 @@ function habitatFocus(h, target) {
 
 // What the face said, as the rules: the ring moved (Pods keeps the focus of its state), or a key on a focused target (an intent). A not-built screen has no targets; its ← goes to the parent in the navigation tree.
 // While a hold runs every intent is dropped but a room key, which is kept (the last one) and dispatched when the hold ends, after a kept Dock key; Home's rest drops it too (home.json events.rest.keys).
+export let narrowPage = false;
 export function onFaceMessage(h, m) {
   if (m.t === "focus" || (m.t === "intent" && m.verb !== "tap:line")) UI.lit = null;   // any other move or key puts the lit word out
   if (m.t === "done") { if (m.kind === "hatch" && cuttingHatch(h) && !h.holding()) landHatch(h); return; }   // informative only, but for the hatch with a moving set: a key the face acted on after the hold ended it (its cut), and that key lands the meet
