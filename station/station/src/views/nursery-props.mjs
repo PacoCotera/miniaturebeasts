@@ -224,9 +224,9 @@ function podGreen(st, spec, page, text, row) {
 // The names of a pair pod's parents, plain (a reading, not a button): a face at each end (a parent with no living mibi has none).
 function pairPill(st, Z, Sg, row, text) {
   const faces = [], pr = Z.pill.rect;
-  const label = fill(Sg.pill, { a: S.cap(row.parents[0]?.name ?? ""), b: S.cap(row.parents[1]?.name ?? "") }), fd = 26, pw = Math.round(label.length * 9.2) + 2 * fd + 40, pill = [pr[0] + pr[2] - pw, pr[1], pw, pr[3], Z.pill.radius];
-  row.parents.forEach((q, j) => { const mb = S.mibiById(st, q.id); if (mb) faces.push({ id: faceOf(S.speciesOf(mb), mb, frameOf(S.speciesOf(mb))), x: j ? pill[0] + pw - fd - 10 : pill[0] + 8, y: pill[1] + 2, d: fd }); });
-  text(label, pill[0] + 8 + fd, Z.pill.baseline, Z.pill.role, "c", pw - 2 * fd - 16);
+  const label = fill(Sg.pill, { a: S.cap(row.parents[0]?.name ?? ""), b: S.cap(row.parents[1]?.name ?? "") }), fd = Z.pill.face, edge = (pr[3] - fd) / 2, pw = Math.round(label.length * 9.2) + 2 * fd + 5 * edge, pill = [pr[0] + pr[2] - pw, pr[1], pw, pr[3], Z.pill.radius];
+  row.parents.forEach((q, j) => { const mb = S.mibiById(st, q.id); if (mb) faces.push({ id: faceOf(S.speciesOf(mb), mb, frameOf(S.speciesOf(mb))), x: j ? pill[0] + pw - fd - edge : pill[0] + edge, y: pill[1] + edge, d: fd }); });
+  text(label, pill[0] + edge + fd, Z.pill.baseline, Z.pill.role, "c", pw - 2 * fd - 2 * edge);
   return { faces };
 }
 
@@ -245,30 +245,26 @@ export function podView(view, m, spec, req) {
   const { st, settings, ui } = m, Z = spec.regions.page.podpage, Sg = spec.strings.podpage, texts = [], rows = shelfRowsBy(st, ui.order ?? "newest"), row = rows.find((r) => r.key === ui.podKey) ?? null;
   if (!row) return nurseryView(view, { ...m, ui: { ...ui, view: "nursery" } }, spec, req);   // the row is gone (its pods grew or went): back to the shelf
   const text = (tx, x, base, role, align, w) => { if (tx) texts.push({ text: tx, x: Math.round(x), ...(w ? { w } : {}), base: Math.round(base), role, align }); };
-  const pair = row.kind === "pair", G = pair ? { ...Z, ...Z.pair } : Z;   // a pair's page makes room for its green (podpage.pair)
+  const pair = row.kind === "pair", G = pair ? { ...Z, ...Z.pair } : Z;   // a pair's page adds its green (podpage.pair)
   const fr = frameOf(row.species), kind = S.cap(fr?.species.name ?? ""), free = S.capsuleFree(st) >= 0, mins = S.budMinutes(st, 0, settings), when = whenWords(Sg, mins);
   text(Sg.title, Z.title.x, Z.title.baseline, Z.title.role, "l");
   text(row.kind === "pair" ? fill(Sg.ofPair, { kind }) : row.kind === "line" ? fill(Sg.ofLine, { kind, name: S.cap(row.of ?? "a returned mibi") }) : fill(Sg.ofWild, { kind, where: "at the " + placeOf(row.place) }), Z.origin.x, Z.origin.baseline, Z.origin.role, "l");
-  text(fill(spec.strings.nursery.sub, { from: spec.strings.nursery.crumb }), Z.crumb.x, Z.crumb.baseline, Z.crumb.role, "l");   // how she came: ← goes back to the shelf
   const { faces } = pair ? pairPill(st, Z, Sg, row, text) : { faces: [] };
-  const alike = row.count > 1 ? G.alike.rect : null; if (alike) text(fill(Sg.alike, { n: row.count }), alike[0], alike[1] + G.alike.baseline, G.alike.role, "c", alike[2]);
+  const alike = row.count > 1 ? Z.alike.rect : null; if (alike) text(fill(Sg.alike, { n: row.count }), alike[0], alike[1] + Z.alike.baseline, Z.alike.role, "c", alike[2]);
   // what is known: a pod says what its parents say (the pairing's green, one source with the shelf row and the board, for a pod of your own pair; the Companion's sight for a found one)
   const land = pair ? pairKnown(st, spec, G, text, row) : foundKnown(text, Z, Sg, row.words);
   // the one act, and what it costs: a capsule and time, nothing else
   text(free ? Sg.capsule : Sg.noCapsule, G.say.x, G.say.baseline, G.say.role, "l"); if (free) text(fill(Sg.ready, { when }), G.say.x, G.say.baseline + G.say.pitch, G.say.role, "l");
   const act = ui.act === "letgo" ? "letgo" : "grow";
   const okWord = act === "letgo" ? Sg.letGo : free ? Sg.grow : null;   // the foot's ✓ word says what ✓ does on the lit button (Let it go needs no capsule)
-  text(okWord, Z.ok.right, Z.ok.baseline, Z.ok.role, "r");
-  text(Sg.letGo, Z.letgo.x + 8, Z.letgo.baseline, Z.letgo.role, "l");
-  const flag = goalReach(st, row) ? Z.title.mark : null, pic = { size: [spec.regions.page.rect[2], spec.regions.page.rect[3]], shelfTop: G.shelfTop, goal: flag ? { id: flag.id, x: flag.x, y: flag.y } : null, pod: { id: podId(req, row.species), w: G.pod.w, cx: G.pod.cx, foot: G.pod.foot }, faces, bars: land.bars, cards: land.cards, ring: null, ok: okWord ? Z.ok.key : null,
-    letgo: [...Z.letgo.rect, Z.letgo.radius], letgoRing: act === "letgo", back: null };
+  text(Sg.letGo, Z.letgo.rect[0], Z.letgo.baseline, Z.letgo.role, "c", Z.letgo.rect[2]);   // the button's word, centred on it
+  const flag = goalReach(st, row) ? Z.title.mark : null, wide = spec.regions.page.wide, pic = { size: wide.rect.slice(2), left: Z.left, panel: Z.panel, shelfTop: Z.shelfTop, goal: flag ? { id: flag.id, x: flag.x, y: flag.y } : null, pod: { id: podId(req, row.species), w: Z.pod.w, cx: Z.pod.cx, foot: Z.pod.foot }, faces, bars: land.bars, cards: land.cards, ring: null,
+    letgo: [...Z.letgo.rect, Z.letgo.radius], letgoRing: act === "letgo" };
   const stage = req({ kind: "podpage", id: `podpage:${hash(JSON.stringify(pic))}`, ...pic });
-  view.page = { name: "", origin: "", tag: "", stage, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
-  view.line = { ok: okWord, back: spec.strings.nursery.crumb, subject: "", need: "" };
+  view.page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
+  view.line = { ok: okWord, back: spec.strings.nursery.crumb, subject: "", need: "" };   // the foot is the rooms' own: ✓ says Grow it or Let it go, Back says where it goes
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = ui.first ?? 0;
   view.nursery = { row, free, act, when };
-  const [growLeft, growWidth] = spec.regions.page.touch.ok, [, buttonTop, , buttonHeight] = Z.letgo.rect;
-  view.areas = [{ id: "letgo", rect: Z.letgo.rect }];
-  if (free) view.areas.push({ id: "grow", rect: [growLeft, buttonTop, growWidth, buttonHeight] });
+  view.areas = [{ id: "letgo", rect: Z.letgo.rect }];   // Grow it is the foot's ✓ word, which the rooms' line hits itself
   return view;
 }
