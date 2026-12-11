@@ -242,7 +242,6 @@ void word_bottomLine(void) {
   if (bar && sh < r[3]) kit_panel("line.foot", r[0], r[1] + sh, r[2], r[3] - sh, c, NULL, NULL, 0);
   snprintf(c, 24, "%s", v_scol(F, "colours.rule")); kit_hairline("line.rule", r[0], r[1], bar ? 0 : r[2], c, 0, NULL);
   snprintf(c, 24, "%s", v_scol(F, "colours.dot"));
-  for (int i = 0; i < spec_len(F, "regions.separators.x"); i++) { char p[64], id[32]; snprintf(p, sizeof p, "regions.separators.x.%d", i); snprintf(id, sizeof id, "line.sep.%d", i); int y0 = v_si(F, "regions.separators.y0", 0); kit_hairline(id, v_si(F, p, 0), y0, v_si(F, "regions.separators.y1", 0) - y0, c, 1, NULL); }
   int ok = spec_str(P, "frame.line.ok", s, sizeof s) > 0, dim = spec_bool(P, "frame.line.dim", 0);
   /* the action: the cap, the verb, then the price */
   char lg[24], arole[24]; snprintf(lg, sizeof lg, "%s", v_sstr(F, "regions.line.ground")); snprintf(arole, sizeof arole, "%s", v_sstr(F, "regions.action.role"));   /* every run of the line takes its role on the line's ground, its cap centred in its zone's rect */
@@ -308,6 +307,7 @@ void word_bottomLine(void) {
     if (nleft < sr0[0] + sr0[2] + v_si(F, "regions.cues.gap", 12)) hide_mid = 1;
   }
   /* the context, centred on 512, clipped with an ellipsis to its zone; not drawn while the cues have grown into it */
+  int sub_w = 0;   /* the middle line's own width, for the two thin dividers */
   if (!hide_mid && spec_str(P, "frame.line.subject", s, sizeof s) > 0) {
     int sr[4]; v_srect(F, "regions.subject.rect", sr); v_region("subject", LAYER_TYPE); snprintf(c, 24, "%s", v_sstr(F, "regions.subject.role"));
     char kpre[V_STR], kkey[24], kpost[V_STR];
@@ -316,6 +316,7 @@ void word_bottomLine(void) {
       snprintf(a, sizeof a, "regions.marks.roomCue.%s", kkey); snprintf(b, sizeof b, "%s", v_sstr(F, a));
       int wp = *kpre ? v_role_width(kpre, c) : 0, wq = *kpost ? v_role_width(kpost, c) : 0, g = v_si(F, "regions.cues.markGap", 4);
       int W = wp + (*kpre ? g : 0) + mk + (*kpost ? g : 0) + wq, x0 = v_si(F, "regions.subject.centre", 0) - (W + 1) / 2;
+      sub_w = W;
       if (W > sr[2]) { char em[160]; snprintf(em, sizeof em, "word: the teaching line %.40s is %d px, its slot %d", s, W, sr[2]); v_error(em); }
       int ty2 = v_role_cap_in(sr[1], sr[3], c); v_inline("line.subject");
       if (*kpre) { v_region("subject", LAYER_TYPE); v_say_run("line.subject.pre", kpre, x0, ty2, c, lg, V_ALIGN_LEFT); x0 += wp + g; }
@@ -323,10 +324,16 @@ void word_bottomLine(void) {
       if (*kpost) { v_region("subject", LAYER_TYPE); v_say_run("line.subject.post", kpost, x0, ty2, c, lg, V_ALIGN_LEFT); }
       v_inline_end();
     } else {
-      v_role_clip(s, sr[2], c, t, sizeof t);
+      v_role_clip(s, sr[2], c, t, sizeof t); sub_w = v_role_width(t, c);
       v_say_run("line.subject", t, v_si(F, "regions.subject.centre", 0), v_role_cap_in(sr[1], sr[3], c), c, lg, V_ALIGN_CENTRE);
     }
   }
+  /* the two thin dividers: at x[0] and x[1] (the old 208 slot) at the least, and just outside a longer middle line (its width, centred, and `gap` px), so a long line never crosses one */
+  snprintf(c, 24, "%s", v_scol(F, "colours.dot")); v_region("line", LAYER_CHROME);
+  { int cx = v_si(F, "regions.subject.centre", 0), gap = v_si(F, "regions.separators.gap", 0), y0 = v_si(F, "regions.separators.y0", 0), n = spec_len(F, "regions.separators.x");
+    for (int i = 0; i < n; i++) { char p[64], id[32]; snprintf(p, sizeof p, "regions.separators.x.%d", i); snprintf(id, sizeof id, "line.sep.%d", i);
+      int x = v_si(F, p, 0), reach = sub_w / 2 + gap; if (i == 0 && cx - reach < x) x = cx - reach; if (i == n - 1 && cx + reach > x) x = cx + reach;
+      kit_hairline(id, x, y0, v_si(F, "regions.separators.y1", 0) - y0, c, 1, NULL); } }
   if (kn > 0) {
     int x = right - total;
     for (int i = 0; i < kn; i++) {
