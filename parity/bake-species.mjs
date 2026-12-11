@@ -17,7 +17,6 @@ const load = (p) => import(pathToFileURL(join(root, p)).href);
 const { SPECIES } = await load('src/logic/species.mjs');
 const { L, ROSTER } = await load('src/logic/world.mjs');
 const { routineBase } = await load('src/data/walk-data.mjs');
-const { STARTERS, SP_ORDER } = await load('src/logic/regions.mjs');
 const here = (p) => new URL('../' + p, import.meta.url).pathname;
 
 const SETTLE = [null, 'burrow', 'any', 'fog'];
@@ -64,8 +63,6 @@ const rows = SPECIES.map((s, sp) => {
   };
 });
 
-// The home region's kinds in the reference's order (regions.mjs STARTERS), as kind numbers.
-const home_kinds = STARTERS.map((id) => SP_ORDER.indexOf(id));
 const list = (key) => '[' + rows.map((r) => r[key]).join(', ') + ']';
 // A column of ten-digit numbers, five a line, so no line of the file is long
 const list_wrapped = (key) => {
@@ -119,9 +116,6 @@ const table = [
   'export const SP_WET = Uint8Array.from(' + list('wet') + ');',
   '// The chance that a creature made in a place is ready to shed (SPECIES[sp].shedP), as the first draw that fails it: ceil(p * 2^32).',
   'export const SP_SHED_BELOW = Uint32Array.from(' + list_wrapped('shed') + ');',
-  '// The kinds of the home region, the only one the rewrite has, in the reference\'s order (regions.mjs STARTERS; hereKinds, index.html).',
-  'export const REGION_KINDS_HOME = Uint8Array.from([' + home_kinds.join(', ') + ']);',
-  'export const REGION_KINDS_HOME_N = ' + home_kinds.length + ';',
 ];
 const q = (s) => JSON.stringify(s);
 const words = [

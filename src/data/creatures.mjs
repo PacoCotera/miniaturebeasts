@@ -118,6 +118,16 @@ export const CREATURE_ROW_FRAMES = 1;
 export const CREATURE_ROW_MINI = 2;
 export const CREATURE_ROW_HOP = 3;
 export const CREATURE_ROW_N = 4;
+// The kinds drawn from game frames, the idle's four and the walk's six at the start of the row: a bit of the mask for each kind number, the
+// Loika (0) and the Azkon (6); the store's tests hold the mask to the pack's rows.
+export const CREATURE_GAME_KINDS = (1 << 0) | (1 << 6);
+// The rows table has a row for each kind number up to the highest the pack holds (the Azkon's 6); a kind with no pictures has a row of
+// zeros (no frames, no mini). Every reader of the rows goes through creature_row_get: the number in column `column` of kind `kind`'s row,
+// and 0 for a kind past the table.
+export const CREATURE_ROWS = 7;
+export function creature_row_get(rows, kind, column) {
+  return kind < CREATURE_ROWS ? rows[kind * CREATURE_ROW_N + column] : 0;
+}
 
 // What a wild creature is doing, by the reference's own word for it (a token's `st`). A save names one of them.
 // The rules that make a state are the creatures' (rules/notice.mjs, flight.mjs, seek.mjs, habit.mjs); a state no rule makes yet (shelter,
@@ -202,49 +212,50 @@ export const STIR_BELOW = 1431655766;
 export const STIR_OUTSIDE = 3;
 export const STIR_KEPT = -1;   // the stir's anchor of a kind with no routine: the tile it stood on, not a routine's
 
-// The entries of the creature pack (baked/pack/creature.pack), for the kinds of the home region (data/species.mjs REGION_KINDS_HOME): the
-// rows table (CREATURE_ROW_N numbers a kind), the frames (the Loika's four idle and six walk frames, Tuikis idle and step, Untuva idle),
-// the minis (one a kind), the tables the page draws them through at dusk and at night, the colours the walk palette lacked (the palette
-// numbers they go at, and the colours as 0xRRGGBB), the first row of the Loika that is drawn (a table of one number), and the four frames
-// of the Loika asleep (the art director's signed game frames, drawn in place of her idle).
-export const CREATURE_KINDS = 3;
+// The entries of the creature pack (baked/pack/creature.pack), for the kinds of the home region (data/home-kinds.mjs) and the Azkon, who
+// is in the pack before she is in the land: the rows table (CREATURE_ROWS rows of CREATURE_ROW_N numbers), the frames (the Loika's four
+// idle and six walk frames, Tuikis idle and step, Untuva idle, the Azkon's four idle and six walk frames), the minis (one a kind with
+// one, CREATURE_MINIS; the Azkon's waits for her sign), the tables the page draws them through at dusk and at night, the colours the
+// walk palette lacked (the palette numbers they go at, and the colours as 0xRRGGBB), the first row of the Loika that is drawn (a table
+// of one number), and the four frames of the Loika asleep (the art director's signed game frames, drawn in place of her idle).
+export const CREATURE_MINIS = 3;
 export const CREATURE_CURL_FRAMES = 4;
 export const CREATURE_IDLE_FRAMES = 4;   // the Loika's idle frames, one a beat (the first frames of her row)
 export const CREATURE_WALK_FRAMES = 6;   // and her walk frames after them, one a half step
-export const CREATURE_FRAMES = 13;
+export const CREATURE_FRAMES = 23;
 export const CREATURE_ENTRY_ROWS = 0;
 export const CREATURE_ENTRY_FRAME = 1;
-export const CREATURE_ENTRY_MINI = 14;
-export const CREATURE_ENTRY_DUSK = 17;
-export const CREATURE_ENTRY_NIGHT = 18;
-export const CREATURE_ENTRY_EXTRA_AT = 19;
-export const CREATURE_ENTRY_EXTRA_COLOUR = 20;
-export const CREATURE_ENTRY_TOP = 21;
-export const CREATURE_ENTRY_CURL = 22;
+export const CREATURE_ENTRY_MINI = 24;
+export const CREATURE_ENTRY_DUSK = 27;
+export const CREATURE_ENTRY_NIGHT = 28;
+export const CREATURE_ENTRY_EXTRA_AT = 29;
+export const CREATURE_ENTRY_EXTRA_COLOUR = 30;
+export const CREATURE_ENTRY_TOP = 31;
+export const CREATURE_ENTRY_CURL = 32;
 // The saddled Loika's four frames, after the plain ones: her idle (her step's first frame too), her step's second frame, and her two curled
 // frames (the reference's SADDLED_ART and CURLED_LOIKA.saddled), drawn in place of the plain ones when `wild_saddled` says so.
-export const CREATURE_ENTRY_SADDLED = 26;
+export const CREATURE_ENTRY_SADDLED = 36;
 export const CREATURE_SADDLED_FRAMES = 2;
 export const CREATURE_SADDLED_CURL_FRAMES = 2;
-export const CREATURE_ENTRY_SADDLED_CURL = 28;
+export const CREATURE_ENTRY_SADDLED_CURL = 38;
 // The Loika's 17 idle-beat pictures, after those (the reference's WILD_BEAT: its look and groom, each in the plain and the saddled
 // coat), in this order: the look's seven frames plain, the look's seven saddled, the groom's two plain, the groom's one saddled. The
 // slots are the places in art.beats (store/creatureart.mjs); the dusk and night tables are the ones of the other frames.
-export const CREATURE_ENTRY_BEAT = 30;
+export const CREATURE_ENTRY_BEAT = 40;
 export const CREATURE_BEATS = 17;
 export const CREATURE_BEAT_LOOK_PLAIN = 0;
 export const CREATURE_BEAT_LOOK_SADDLED = 7;
 export const CREATURE_BEAT_GROOM_PLAIN = 14;
 export const CREATURE_BEAT_GROOM_SADDLED = 16;
 // The Loika's four eat frames, after those (the art director's signed game frames, one a beat while she stands eating).
-export const CREATURE_ENTRY_EAT = 47;
+export const CREATURE_ENTRY_EAT = 57;
 export const CREATURE_EAT_FRAMES = 4;
 // Her two alert frames and four shake frames, after those (signed the same way).
-export const CREATURE_ENTRY_ALERT = 51;
+export const CREATURE_ENTRY_ALERT = 61;
 export const CREATURE_ALERT_FRAMES = 2;
-export const CREATURE_ENTRY_SHAKE = 53;
+export const CREATURE_ENTRY_SHAKE = 63;
 export const CREATURE_SHAKE_FRAMES = 4;
-export const CREATURE_ENTRIES = 57;
+export const CREATURE_ENTRIES = 67;
 
 // What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
 export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops

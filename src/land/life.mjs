@@ -19,8 +19,9 @@ import { NC } from './region-k.mjs';
 import { ATLAS } from './realm-k.mjs';
 import { L_WATER } from './realm-level-k.mjs';
 import { passable_in } from './edge.mjs';
+import { HOME_KINDS, HOME_KIND_LANDS } from '../data/home-kinds.mjs';
 import {
-  LIFE_KIND_WORDS, LIFE_KINDS_PER_BIOME, LIFE_NONE, LIFE_HERD_SIZE, LIFE_HERD_FLOOR, LIFE_FAMILY_LANDS, LIFE_STARTER_LANDS, LIFE_STARTERS,
+  LIFE_KIND_WORDS, LIFE_KINDS_PER_BIOME, LIFE_NONE, LIFE_HERD_SIZE, LIFE_HERD_FLOOR, LIFE_FAMILY_LANDS,
   LIFE_LOIKA_LANDS, LIFE_NEST, LIFE_V3, LIFE_BIOME_KINDS_OLD, LIFE_BIOME_KINDS_V3,
 } from './life-k.mjs';
 
@@ -40,10 +41,10 @@ export function land_life_kinds(biome, home, v, K) {
   const rows = v >= LIFE_V3 ? LIFE_BIOME_KINDS_V3 : LIFE_BIOME_KINDS_OLD;
   K.n = 0;
   for (let j = 0; j < KPB; j++) {
-    const sp = home ? (j < LIFE_STARTERS.length ? LIFE_STARTERS[j] : LIFE_NONE) : rows[biome * KPB + j];
+    const sp = home ? (j < HOME_KINDS.length ? HOME_KINDS[j] : LIFE_NONE) : rows[biome * KPB + j];
     if (sp === LIFE_NONE) continue;
     K.sp[K.n] = sp;
-    if (home) K.hab[K.n] = LIFE_STARTER_LANDS[sp];
+    if (home) K.hab[K.n] = HOME_KIND_LANDS[j];
     else K.hab[K.n] = sp === 0 && v >= LIFE_V3 ? LIFE_LOIKA_LANDS : LIFE_FAMILY_LANDS[sp];
     K.nest[K.n] = LIFE_NEST[sp];
     K.n++;
