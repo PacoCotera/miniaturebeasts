@@ -28,6 +28,19 @@ export function free_slots() {
   return [...range_numbers(source, 'kinds'), ...range_numbers(source, 'free')].sort((one, other) => one - other);
 }
 
+// The numbers a picture on the walk palette must not take: the free ones, and every number a light table sends to a free one (a picture
+// that took it would be drawn on a free number once lit; undrawn_slots counts that as drawn).
+export function kept_slots() {
+  const set = JSON.parse(readFileSync(new URL('../assets/tiles/tileset.json', import.meta.url), 'utf8'));
+  const free = free_slots();
+  const kept = new Set(free);
+  for (const table of set.lightTables) {
+    const map = table.map || table;
+    for (let number = 0; number < 256; number++) if (free.includes(map[number])) kept.add(number);
+  }
+  return [...kept];
+}
+
 // Marks the palette numbers a tile set's sprite holds, in every frame: its rows are records [skip, n, n numbers] ended by [0, 0].
 function sprite_mark(used, rle, s) {
   for (const offset of s.frames48) {

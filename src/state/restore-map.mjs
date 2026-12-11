@@ -1,6 +1,7 @@
 // What the map keeps of each place, in the record and out of it (format 22): tracks read, the day a tile was last lifted, fruit known and
-// the trodden line; the place he made his target (format 27) and his own marks (format 42). Like restore.mjs it assigns to the
-// game record's fields and goes through no rule: its record is store/save/record-map.mjs's, the game's fields are state/place.mjs's.
+// the trodden line; the place he made his target (format 27) his own marks (format 42) and where the cassettes are (format 44).
+// Like restore.mjs it assigns to the game record's fields and goes through no rule:
+// its record is store/save/record-map.mjs's, the game's fields are state/place.mjs's.
 import { MAP_CELLS, ROWS_MAX } from '../data/save-limits.mjs';
 
 export function load_map(rec, game) {
@@ -22,6 +23,10 @@ export function load_map(rec, game) {
   game.own_marks.tile_x.set(rec.mark_x);
   game.own_marks.tile_y.set(rec.mark_y);
   game.own_marks.shape.set(rec.mark_shape);
+  game.cassette.state.set(rec.cassette_state);
+  game.cassette.cell.set(rec.cassette_cell);
+  game.cassette.x.set(rec.cassette_x);
+  game.cassette.y.set(rec.cassette_y);
 }
 
 export function write_map(rec, game) {
@@ -43,4 +48,8 @@ export function write_map(rec, game) {
   rec.mark_x.set(game.own_marks.tile_x);
   rec.mark_y.set(game.own_marks.tile_y);
   rec.mark_shape.set(game.own_marks.shape);
+  rec.cassette_state.set(game.cassette.state);
+  rec.cassette_cell.set(game.cassette.cell);
+  rec.cassette_x.set(game.cassette.x);
+  rec.cassette_y.set(game.cassette.y);
 }

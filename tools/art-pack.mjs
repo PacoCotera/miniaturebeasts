@@ -16,6 +16,7 @@ import { CARD_COLOURS } from '../src/data/cards.mjs';
 import { FAM_NONE, FAM_SWEEPS, FAM_TREES, FAM_ROCKS, FAM_REEDS, SPRITE_FLAG_CLIFF, SPRITE_FLAG_HOLLOW } from '../src/data/creatures.mjs';
 import { SPRITE_NO_CROWN } from '../src/data/tileset.mjs';
 import { manifest_read, picture_read, table_read, bytes_read } from './art-source.mjs';
+import { kept_slots } from '../parity/palette-free.mjs';
 import { palette_of, picture_numbers, picture_colours, picture_scaled } from './art-colours.mjs';
 
 const ROOT = new URL('../', import.meta.url).pathname;
@@ -108,7 +109,7 @@ function manifest_entries(pack, palette, own_table = (colours) => table(colours,
 // The page's palette the props were baked against: the 48 core colours (the first 48 of the walk pack's) and the tile set's 208.
 function page_palette() {
   const core = walk_colours().slice(0, 48);
-  return palette_of([...core, ...table_read(ROOT, 'tiles/tileset').palette]);
+  return palette_of([...core, ...table_read(ROOT, 'tiles/tileset').palette], 0, kept_slots());
 }
 
 // The pieces were baked against the page's palette. The walk pack's own table holds five other colours in its last five places (251 to

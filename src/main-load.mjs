@@ -8,6 +8,8 @@ import { HUD_PIECES } from './data/hud.mjs';
 import { set_build, set_add, SET_OK } from './store/set.mjs';
 import { land_missing, land_of_record } from './store/land.mjs';
 import { holdart_load } from './store/holdart.mjs';   // the slab and the pods
+import { cassette_set } from './state/cassette.mjs';
+import { cassettes_make } from './platform/cassettes.mjs';
 import { piecesart_load } from './store/piecesart.mjs';   // the stones, cups, strike marks and tufts
 import { light_load } from './store/light.mjs';   // the day's light tables
 import { light_new } from './render/light.mjs';
@@ -357,4 +359,10 @@ export async function land_fetch(set, cells) {
     if (err !== SET_OK) return load_failure(LOAD_ERR_WHOLE, LOAD_PART_PLACES, err, 'the place ' + want[i] + ' is not whole');
   }
   return LOAD_FINE;
+}
+
+// The realm's cassettes (platform/cassettes.mjs: the Station's set, made from the seed and the realm's wild Loikas) handed to the game
+// that is opened on `set`; a build with no Station beside it hands in none.
+export async function cassettes_open(game, seed, set) {
+  cassette_set(game.cassette, await cassettes_make(seed, Array.from(new Set(set.creatures.loika))));
 }

@@ -14,12 +14,21 @@
   {
    "name": "words/back-words",
    "file": "src/data/back-words.mjs",
-   "sha256": "7c46712d97eb61f7f0744167c4a3770f7ad0b8de851e7f942a62108aecee4b72",
+   "sha256": "4d9c608094a9b2a2cb1389db07e2ccd62a5e9a349c700835ed37f1b8b9e3a543",
    "origin": "not found",
    "path": "",
    "made": "typed",
    "check": "parity/check-words-own.mjs",
    "note": "the header names the reference for one word ('back') and no author for the others; commit 756f1d2f moved them"
+  },
+  {
+   "name": "words/cassette-words",
+   "file": "src/data/cassette-words.mjs",
+   "sha256": "e72fb55b0efff33aabc3e60735d390bd98acb81c518f9bf8b6d5efcd000eb3ec",
+   "origin": "ours",
+   "given_by": "the walkthrough of the cassettes (picture 1, owner 12-11, tools/credit-runner/runs/cassettes-pictures-2/walk.md): the card's words, written with the screen; the editor's to replace",
+   "made": "typed",
+   "check": "parity/check-words-own.mjs"
   },
   {
    "name": "words/beat-words",

@@ -37,7 +37,9 @@
 {"name":"hud/target-here_last","file":"target-here_last.png","sha256":"b95297c1d41f5c349a871fd1c4b40e0cdb0b1989972d04a0ae87771d7dd427a5","origin":"game","path":"prototypes/exploration/art/hud/target-dir-here-last.png","made":"pixel","desk":"pixel","sign":"f3d8fa08fc","licence":"ours"},
 {"name":"hud/sign-warn_32px","file":"sign-warn_32px.png","sha256":"d76f89bb46a2cee70814d4d84cc7a3e9ac3c04aaa5814912c1280e1fc34235fb","origin":"pixel-desk","path":"tools/credit-runner/runs/pixel-sign-pics-1/marks/sign_warn_32.png","made":"pixel","desk":"pixel","sign":"325916820b","licence":"ours"},
 {"name":"hud/sign-shelter_32px","file":"sign-shelter_32px.png","sha256":"468b35b4c399ad84b45acf2a343400e8f63a243c9f6b2b60f3d46623011c7556","origin":"pixel-desk","path":"tools/credit-runner/runs/pixel-sign-pics-1/marks/sign_shelter_32.png","made":"pixel","desk":"pixel","sign":"09f688b183","licence":"ours"},
-{"name":"hud/sign-fog_32px","file":"sign-fog_32px.png","sha256":"78b1737276ea20fee9612847d68f27b422f160f1a266e00d2cc6c8cf88fd0b2c","origin":"pixel-desk","path":"tools/credit-runner/runs/pixel-sign-pics-1/marks/sign_fog_32.png","made":"pixel","desk":"pixel","sign":"b0d61c22a9","licence":"ours"}
+{"name":"hud/sign-fog_32px","file":"sign-fog_32px.png","sha256":"78b1737276ea20fee9612847d68f27b422f160f1a266e00d2cc6c8cf88fd0b2c","origin":"pixel-desk","path":"tools/credit-runner/runs/pixel-sign-pics-1/marks/sign_fog_32.png","made":"pixel","desk":"pixel","sign":"b0d61c22a9","licence":"ours"},
+{"name":"hud/cassette_12px","file":"cassette_12px.png","sha256":"81b076dfaec023fa35c7a7f4220be509033f7642fdeb1ed2f24e5d47f377c196","origin":"pixel-desk","path":"art-jobs/2026-12-11-cassette-field/cassette_12.png","made":"pixel","desk":"pixel","sign":"2a09f460dc","licence":"ours"},
+{"name":"hud/cassette_32px","file":"cassette_32px.png","sha256":"f46ed6c74356bae4ecbf91611f7ecbfd8bbefebc1ab8286781efb852aff80f2d","origin":"pixel-desk","path":"art-jobs/2026-12-11-cassette-field/cassette_32.png","made":"pixel","desk":"pixel","sign":"5532f7768c","licence":"ours"}
 ],
 "entries": [
 {"entry":0,"name":"hud/grid","kind":"picture","w":23,"h":23,"dx":0,"dy":0,"from":"hud/grid","colours":"own"},
@@ -117,5 +119,9 @@
 {"entry":74,"name":"hud/sign-shelter_32px","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"hud/sign-shelter_32px","colours":"own"},
 {"entry":75,"name":"hud/sign-shelter_32px_colours","kind":"table","from":"hud/sign-shelter_32px","colours":"own"},
 {"entry":76,"name":"hud/sign-fog_32px","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"hud/sign-fog_32px","colours":"own"},
-{"entry":77,"name":"hud/sign-fog_32px_colours","kind":"table","from":"hud/sign-fog_32px","colours":"own"}
+{"entry":77,"name":"hud/sign-fog_32px_colours","kind":"table","from":"hud/sign-fog_32px","colours":"own"},
+{"entry":78,"name":"hud/cassette_12px","kind":"picture","w":9,"h":12,"dx":0,"dy":0,"from":"hud/cassette_12px","colours":"own"},
+{"entry":79,"name":"hud/cassette_12px_colours","kind":"table","from":"hud/cassette_12px","colours":"own"},
+{"entry":80,"name":"hud/cassette_32px","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"hud/cassette_32px","colours":"own"},
+{"entry":81,"name":"hud/cassette_32px_colours","kind":"table","from":"hud/cassette_32px","colours":"own"}
 ] }
