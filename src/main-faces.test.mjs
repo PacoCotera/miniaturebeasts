@@ -34,7 +34,7 @@ test('every kind with a mini has an image of its size, and a kind with none has 
   assert.ok(images.some((image) => image !== null), 'at least one kind has a mini');
 });
 
-test('kinds 0, 1, 2 and 6 have a guide picture, kinds 0, 1 and 2 a mini, kinds 3 to 5 neither', () => {
+test('kinds 0, 1, 2 and 6 have a guide picture, kinds 0, 1, 2 and 6 a mini, kinds 3 to 5 neither', () => {
   const palette = new Uint8Array(768);
   const art = creatureart_load(pack, palette).art;
   const module = fake_module();
@@ -42,7 +42,6 @@ test('kinds 0, 1, 2 and 6 have a guide picture, kinds 0, 1 and 2 a mini, kinds 3
   const minis = mini_images(module, loaded);
   const guide = guide_images(module, loaded);
   for (const kind of [0, 1, 2, 6]) assert.equal(module.made[guide[kind].dsc].width, CREATURE_SIZE, 'guide of kind ' + kind);
-  for (const kind of [0, 1, 2]) assert.equal(module.made[minis[kind].dsc].width, CREATURE_MINI_SIZE, 'mini of kind ' + kind);
-  assert.equal(minis[6], null, 'the Azkon\'s mini waits for her sign');
+  for (const kind of [0, 1, 2, 6]) assert.equal(module.made[minis[kind].dsc].width, CREATURE_MINI_SIZE, 'mini of kind ' + kind);
   for (const kind of [3, 4, 5]) assert.deepEqual([minis[kind], guide[kind]], [null, null], 'kind ' + kind);
 });

@@ -96,8 +96,8 @@ test('the 17 beats are 17 different pictures', () => {
 test('the rows: the Loika, the Untuva and the Azkon have ten game frames, the Tuikis step and hop; kinds 3 to 5 none', () => {
   const rows = Array.from(creatureart_load(pack, new Uint8Array(768)).art.rows);
   assert.equal(rows.length, CREATURE_ROWS * CREATURE_ROW_N);
-  // first frame, frames, 1 + the mini's place (0: none; the Azkon's waits for her sign), hop, by kind number
-  assert.deepEqual(rows, [0, 10, 1, 1, 10, 2, 2, 1, 12, 10, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 22, 10, 0, 0]);
+  // first frame, frames, 1 + the mini's place (0: none), hop, by kind number
+  assert.deepEqual(rows, [0, 10, 1, 1, 10, 2, 2, 1, 12, 10, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 22, 10, 4, 0]);
 });
 
 test('a kind\'s row is found by its number: kinds 0, 1, 2 and 6 have their frames, kinds 3 to 5 and past the table none', () => {
@@ -105,7 +105,7 @@ test('a kind\'s row is found by its number: kinds 0, 1, 2 and 6 have their frame
   const frames = [0, 1, 2, 6].map((kind) => creature_row_get(rows, kind, CREATURE_ROW_FRAMES));
   assert.deepEqual(frames, [10, 2, 10, 10]);
   assert.deepEqual([0, 1, 2, 6].map((kind) => creature_row_get(rows, kind, CREATURE_ROW_FIRST)), [0, 10, 12, 22]);
-  assert.deepEqual([0, 1, 2, 6].map((kind) => creature_row_get(rows, kind, CREATURE_ROW_MINI)), [1, 2, 3, 0]);
+  assert.deepEqual([0, 1, 2, 6].map((kind) => creature_row_get(rows, kind, CREATURE_ROW_MINI)), [1, 2, 3, 4]);
   for (const kind of [3, 4, 5, 7, 19]) assert.equal(creature_row_get(rows, kind, CREATURE_ROW_FRAMES), 0, 'kind ' + kind);
 });
 
@@ -151,4 +151,13 @@ test('a row that does not meet the frames of the file is refused', () => {
   const rows_at = bad[16] | (bad[17] << 8) | (bad[18] << 16);   // the directory's first entry: where the rows table starts
   bad[rows_at + 1] = 11;                                        // the Loika's frames: 11 of at most 10
   assert.equal(creatureart_load(bad, new Uint8Array(768)).err, PACK_ERR_PICTURE);
+});
+
+test('her mini is the fourth mini, a picture of her own that the rows table reaches', () => {
+  const art = creatureart_load(pack, new Uint8Array(768)).art;
+  assert.equal(art.minis.length, 4);
+  assert.equal(creature_row_get(art.rows, 6, CREATURE_ROW_MINI), 4);
+  const key = (pic) => Array.from(pic).join();
+  assert.equal(new Set(art.minis.map(key)).size, 4);
+  assert.ok(art.minis[3].some((number) => number !== 0));
 });
