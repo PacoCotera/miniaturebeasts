@@ -188,3 +188,19 @@ test('at a dock the carried cassette is handed over with its genes and leaves th
   load_map(codec_read(codec_write(rec)).record, back);
   assert.equal(back.cassette.state[0], CASSETTE_HOME);
 });
+
+test('the dock row says where the cassette was found: its cell stays when it is taken, and the land code names the place', () => {
+  const { game, lv } = field();
+  game.cassette.made[0] = { looks: { 'appearance.coat': 2 } };
+  note(game, [HAB_SLEEP, HAB_CALM, HAB_SHAKE]);
+  cassettes_after_act(game, lv);
+  const cell = game.cassette.cell[0];
+  game.cassette.card = 0;
+  cassettes_confirm(game, 0);
+  assert.equal(game.cassette.cell[0], cell);
+  const land = new Uint8Array(cell + 1).fill(4); land[cell] = 1;   // a pond
+  assert.equal(cassette_dock_rows(game.cassette, game.night.name_no, 7, land)[0].place, 'pond');
+  land[cell] = 4;   // water names no place
+  assert.equal('place' in cassette_dock_rows(game.cassette, game.night.name_no, 7, land)[0], false);
+  assert.equal('place' in cassette_dock_rows(game.cassette, game.night.name_no, 7)[0], false);
+});

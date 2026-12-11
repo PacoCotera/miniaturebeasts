@@ -6,6 +6,7 @@ import {
   CASSETTE_MAX, CASSETTE_LOOKS_MAX, CASSETTE_WAITS, CASSETTE_GROUND, CASSETTE_CARRIED, CASSETTE_HOME, CASSETTE_NONE,
 } from '../data/cassette.mjs';
 import { loika_name } from '../data/loika-names.mjs';
+import { WORD_GROUND } from '../data/hold-words.mjs';
 
 export function cassette_new() {
   return {
@@ -54,10 +55,9 @@ export function cassette_home(cassettes) {
   for (let k = 0; k < cassettes.count; k++) if (cassettes.state[k] === CASSETTE_CARRIED) cassettes.state[k] = CASSETTE_HOME;
 }
 
-// Cassette `k` is taken into the satchel: it lies nowhere now.
+// Cassette `k` is taken into the satchel: it lies on no tile now. Its cell stays: it is where it was found, which the dock hands the Station.
 export function cassette_take(cassettes, k) {
   cassettes.state[k] = CASSETTE_CARRIED;
-  cassettes.cell[k] = -1;
   cassettes.x[k] = 0;
   cassettes.y[k] = 0;
 }
@@ -100,18 +100,19 @@ export function cassette_nth(cassettes, place) {
 // The cassettes the Companion hands the Station at a dock, as the rows of the shared save's `cassettes` (platform/station-old.mjs): every
 // one in the satchel and every one already home, each with whose bed it was (the id and the name), what it carries (the words and the
 // Station's own genes) and the realm's seed. Written again at every dock: the Station keeps each once (state.mjs keepCassettes).
-function dock_row(cassettes, names, seed, no, words) {
-  const owner = cassettes.owner[no];
-  return { no, seed, owner, name: loika_name(names, owner), words, cassette: cassettes.made[no] };
+function dock_row(cassettes, names, seed, no, words, land) {
+  const owner = cassettes.owner[no], code = land && cassettes.cell[no] >= 0 ? land[cassettes.cell[no]] : -1, ground = code >= 0 && code <= 3 ? WORD_GROUND[code] : undefined;   // the lands' codes 0..3 are meadow, pond, rock, wood; a ford or a cliff names no place
+  return { no, seed, owner, name: loika_name(names, owner), words, ...(ground ? { place: ground } : {}), cassette: cassettes.made[no] };
 }
 
-export function cassette_dock_rows(cassettes, names, seed) {
+// `land`: the realm's land codes by cell (world.realm.land), to say where each was found.
+export function cassette_dock_rows(cassettes, names, seed, land = null) {
   const rows = [];
   for (let k = 0; k < cassettes.count; k++) {
     if (cassettes.state[k] !== CASSETTE_CARRIED && cassettes.state[k] !== CASSETTE_HOME) continue;
     const words = [];
     for (let i = 0; i < cassettes.look_n[k]; i++) words.push(cassettes.look_words[k * CASSETTE_LOOKS_MAX + i]);
-    rows.push(dock_row(cassettes, names, seed, k, words));
+    rows.push(dock_row(cassettes, names, seed, k, words, land));
   }
   return rows;
 }
