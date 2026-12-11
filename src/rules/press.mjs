@@ -7,6 +7,7 @@ import { finds_confirm, finds_action } from './finds.mjs';
 import { dark_refuses, dark_refuse } from './dark.mjs';
 import { notes_begin, notes_end } from './notes.mjs';
 import { signs_after_act, signs_after_call } from './signs.mjs';
+import { cassettes_after_act, cassettes_card_close } from './cassette.mjs';
 import { dock_refuses } from './dock.mjs';
 import { act_mark, act_turn } from './act-turn.mjs';
 import { keep_rest_next, keep_menu_wait } from './keep.mjs';
@@ -41,6 +42,7 @@ export function press_action(game, lv, action, world = null) {
   const before = game.presses;
   const acts_before = game.acts;   // an action that spent light turns the creatures' world
   act_mark(game, MARK);
+  if (game.cassette.card >= 0 && action !== ACT_CONFIRM) cassettes_card_close(game);   // a cassette's card shuts on any other key, which then goes on
   if (game.night.confirm >= 0 && action !== ACT_CONFIRM) return;   // a "take her up" waits on its confirm: only the check button answers it
   step_begin(game);
   notes_begin(game);
@@ -48,7 +50,7 @@ export function press_action(game, lv, action, world = null) {
   step_end(game);
   // an act that waited turned the place itself
   if (game.acts !== acts_before && game.turn_acts !== game.acts) act_turn(game, lv, world, STEP, MARK);
-  if (game.acts !== acts_before) signs_after_act(game, lv);
+  if (game.acts !== acts_before) { signs_after_act(game, lv); cassettes_after_act(game, lv); }
   follow_front(game, lv);   // the reference's patchStep: whoever he faces after the step is the one the goal follows
   if (game.presses !== before) notes_end(game);
 }

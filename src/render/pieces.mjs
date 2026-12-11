@@ -156,3 +156,12 @@ export function tuft_draw(port, art, sc, i) {
   const y = (pieces.tuft_y[i] + APRON) * TILE + PIECE_BOX_DY + PIECE_TUFT_DY + art.tuft.dy;
   port_blit(port, x, y, art.tuft, null);
 }
+
+// Cassette `k` of the realm's set, lying on its tile: the signed 32 px picture stands on the tile's foot (centred, its bottom on the tile's
+// bottom, the same box a print is centred in), through its tile's light.
+export function cassette_draw(port, art, sc, k) {
+  const tx = sc.game.cassette.x[k];
+  const ty = sc.game.cassette.y[k];
+  const lut = wl_sprite_table(sc.wl, tx + APRON, ty + APRON, port.x, sc.light.art);
+  port_blit(port, (tx + APRON) * TILE + PIECE_BOX_DX + art.cassette.dx, (ty + APRON) * TILE + PIECE_BOX_DY + art.cassette.dy, art.cassette, lut);
+}

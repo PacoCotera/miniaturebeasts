@@ -1,0 +1,13 @@
+// The cassettes of a realm (docs/architecture.md, cassettes): old sealed cases that lie at a wild Loika's bed once he has noted all three of
+// her habits. A realm holds 3 to 5 of a kind (station/station/src/realm-cassettes.mjs makes the set; platform/cassettes.mjs hands it in).
+// Plain numbers only, so each line has a C twin.
+export const CASSETTE_MAX = 5;       // the most a realm's set holds
+export const CASSETTE_LOOKS_MAX = 3; // the most looks one cassette carries (one copy of each)
+// Where one cassette is, by its place in the set: it waits for its owner's habits, lies on the ground of a place, or rides in the satchel.
+export const CAS_WAITS = 0;
+export const CAS_GROUND = 1;
+export const CAS_CARRIED = 2;
+export const CASSETTE_CARD_LINES = 2 + CASSETTE_LOOKS_MAX + 1;   // the card: title, whose bed, a line a look, what ✓ does
+export const CAS_NONE = -1;          // no cassette: no card is open, no cassette in front
+export const CAS_PIC_W = 9;          // the icon of the card and the Case, 9 x 12 (the HUD pack's hud/cassette_12px)
+export const CAS_PIC_H = 12;

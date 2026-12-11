@@ -19,13 +19,16 @@ import {
   WORD_CASE_SLOT, WORD_CASE_STACK, WORD_CASE_BACK, WORD_LAND_OF_GROUND,
 } from '../data/hold-words.mjs';
 import { hold_stack_count, hold_stack_item, hold_stack_size } from '../state/hold.mjs';
+import { cassette_nth, cassette_carried } from '../state/cassette.mjs';
+import { CAS_PIC_W, CAS_PIC_H, CAS_NONE } from '../data/cassette.mjs';
+import { cassette_case_name, cassette_case_how } from './cassette-lines.mjs';
 import { cargo_draw } from '../render/cargo.mjs';
 import { screen_root, screen_hide_message } from './screen.mjs';
 import { bar_make, image_make, type_label_make, TYPE_NORMAL, TYPE_BIG, COL_SOIL, COL_BARK } from './parts.mjs';
 import { topbar_make, topbar_put, topbar_case } from './topbar.mjs';
 import { line_make, line_show } from './line.mjs';
 import { type_clean, type_clip, type_w } from './type.mjs';
-import { HUD_SUPPLY2, HUD_SUPPLY2_AT } from '../data/hud.mjs';
+import { HUD_SUPPLY2, HUD_SUPPLY2_AT, HUD_CASSETTE } from '../data/hud.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
 import { WORD_CASE_PAGES } from '../data/log-words.mjs';
 import { tabs_show, tabs_hide, face_day_make, face_day_show, FACE_CASE } from './case-tabs.mjs';
@@ -47,7 +50,7 @@ const cv = {
 const state = { open: 0, end: 0, sel_kind: -1, sel_idx: -1 };   // end: the Case opened from End expedition: the tally takes its panel
 const obj = {
   top: null, tab: 0, sealed: 0, home_a: 0, home_b: 0, name: 0, how: 0, took: 0, line: 0, row: null,
-  supply_icon: [0, 0, 0], supply_count: [0, 0, 0], sample_word: [], sample_count: [], fruit_word: 0,
+  supply_icon: [0, 0, 0], supply_count: [0, 0, 0], sample_word: [], sample_count: [], sample_icon: [], fruit_word: 0,
 };
 
 function cell_add(kind, idx, box, radius) {
@@ -83,7 +86,7 @@ function cells_fill(game) {
 // the first supply (the reference's caseSel).
 function sel_find(game) {
   for (let i = 0; i < cv.cells; i++) if (cv.kind[i] === state.sel_kind && cv.idx[i] === state.sel_idx) return i;
-  const want = hold_stack_count(game.hold) > 0 ? CELL_SAMPLE : game.hold.pod_n > 0 ? CELL_POD : CELL_SUPPLY;
+  const want = hold_stack_count(game.hold) + cassette_carried(game.cassette) > 0 ? CELL_SAMPLE : game.hold.pod_n > 0 ? CELL_POD : CELL_SUPPLY;
   for (let i = 0; i < cv.cells; i++) if (cv.kind[i] === want && cv.idx[i] === 0) return i;
   return 0;
 }
@@ -188,6 +191,7 @@ export function cargo_build(hud, day_dscs) {
   }
   for (let i = 0; i < SATCHEL; i++) {
     obj.sample_word.push(label_type(root, COL_SOIL, 0)); obj.sample_count.push(label_type(root, COL_SOIL, 0));
+    obj.sample_icon.push(image_make(root, hud[HUD_CASSETTE].dsc, 0, SCREEN_H));   // a cassette's, in the places the samples leave
   }
   obj.fruit_word = label_type(root, COL_SOIL, 0);
   cargo_hide();
@@ -214,7 +218,7 @@ export function put_centre(label, text, x, y, scale) {
 export function cargo_hide() {
   const all = [obj.line, obj.sealed, obj.home_a, obj.home_b, obj.name, obj.how, obj.took, obj.fruit_word];
   for (let i = 0; i < MAT_COUNT; i++) all.push(obj.supply_icon[i], obj.supply_count[i]);
-  for (let i = 0; i < SATCHEL; i++) all.push(obj.sample_word[i], obj.sample_count[i]);
+  for (let i = 0; i < SATCHEL; i++) all.push(obj.sample_word[i], obj.sample_count[i], obj.sample_icon[i]);
   for (let i = 0; i < all.length; i++) lv.obj_set_pos(all[i], 0, SCREEN_H);
   tabs_hide();
   topbar_put(obj.top, SCREEN_H);
@@ -255,6 +259,12 @@ function thing_pod(game, idx) {
 
 // A place of the satchel: its stack, else a free place.
 function thing_sample(game, idx) {
+  const cas = cassette_nth(game.cassette, idx - hold_stack_count(game.hold));   // the places after the samples' stacks hold the cassettes
+  if (idx >= hold_stack_count(game.hold) && cas !== CAS_NONE) {
+    thing.name = cassette_case_name();
+    thing.how = cassette_case_how(game.cassette, game.night.name_no, cas);
+    return;
+  }
   if (idx >= hold_stack_count(game.hold)) { thing.name = WORD_CASE_PLACE_FREE; thing.how = WORD_CASE_PLACE_FREE_HOW; return; }
   const item = hold_stack_item(game.hold, idx);
   const size = hold_stack_size(game.hold, item);
@@ -296,6 +306,8 @@ function cell_words(game, i) {
     put_centre(obj.supply_count[idx], '' + game.hold.mat[idx], x + 28, y + 40, 2);
   } else if (cv.kind[i] === CELL_SAMPLE) {
     const filled = idx < hold_stack_count(game.hold);
+    const cas = cassette_nth(game.cassette, idx - hold_stack_count(game.hold));   // a cassette lies in the place after the stacks
+    lv.obj_set_pos(obj.sample_icon[idx], ...(!filled && cas !== CAS_NONE ? [x + ((cv.w[i] - CAS_PIC_W) >> 1), y + ((cv.h[i] - CAS_PIC_H) >> 1)] : [0, SCREEN_H]));
     const item = filled ? hold_stack_item(game.hold, idx) : 0;
     put_centre(obj.sample_word[idx], filled ? WORD_CASE_SLOT[item] : '', x + (cv.w[i] >> 1), y + 8, 2);
     put_right(obj.sample_count[idx], filled ? '' + hold_stack_size(game.hold, item) : '', x + cv.w[i] - 8, y + cv.h[i] - 20);

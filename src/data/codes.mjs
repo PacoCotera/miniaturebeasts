@@ -117,7 +117,9 @@ export const CHECK_UNKNOWN = 35;      // a creature of a kind not known, no hold
 export const CHECK_BRING_FRUIT = 36;  // a known kind in front, nothing in the hand: "Bring fruit, or Call"; a line, no light
 export const CHECK_KEEP_TO = 37;      // "Keep still · until midday": the same hold at camp by day, which runs to the next part of day
 export const CHECK_OFFER_HOLD = 38;     // "Offer fruit" to one not yet at ease: the offer's hold, then she takes it (rules/keep.mjs)
-export const CHECK_COUNT = 39;
+export const CHECK_LOOK_CASSETTE = 39;   // a cassette lying in front: "Look at it", opens its card; nothing is spent
+export const CHECK_TAKE_CASSETTE = 40;   // its card is open: "Take it", one satchel place
+export const CHECK_COUNT = 41;
 
 // ---- The goal line, the hint under the top bar (the reference's goalLine on the first walk)
 export const GOAL_NONE = 0;
@@ -236,4 +238,7 @@ export const MSG_BEAT_SAY = 90;      // a = her id, b = what she does (data/beat
 export const MSG_SIGN_RING = 91;     // a sign: "The ring · how far your steps carry. Inside it, she hears you."
 export const MSG_BLOCK_CREATURE = 92;   // a = the kind: a step into a wild creature that is not a Loika, "An Untuva is there"
 export const MSG_TAKE_ASK = 93;   // a = her id: the take-her-up confirm waits, "Take Mallow up? · ← Leave her asleep"
-export const MSG_COUNT = 94;
+export const MSG_CASSETTE_CARD = 94;   // a = the cassette (its number in the realm's set): the card of what it carries, before it is taken
+export const MSG_CASSETTE_FULL = 95;   // the satchel has no place: "The satchel is full · the cassette stays"
+export const MSG_TOOK_CASSETTE = 96;   // a = the cassette: "The cassette is in your satchel"
+export const MSG_COUNT = 97;

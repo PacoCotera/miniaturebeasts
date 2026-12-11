@@ -29,7 +29,8 @@ import { FEAT_SLAB, SLAB_SORT, FRUIT_PLACE_MAX } from '../data/hold.mjs';
 import { slab_draw, pod_draw } from './slabs.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
 import { wl_sees, wl_sprite_table, rain_draw, puffs_draw, strike_over } from './weather.mjs';
-import { piece_shown, piece_takeable, piece_draw, mark_draw, paw_draw, tuft_draw } from './pieces.mjs';
+import { piece_shown, piece_takeable, piece_draw, mark_draw, paw_draw, tuft_draw, cassette_draw } from './pieces.mjs';
+import { CASSETTE_MAX, CAS_GROUND } from '../data/cassette.mjs';
 import { take_draw } from './takemarks.mjs';
 import { ring_draw } from './ring.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
@@ -249,7 +250,8 @@ function creature_draw(port, art, sc, i) {
 // for each of the place's slots.
 const FRUIT_SLOT = -2 - CR_MAX;   // the extra list's code for fruit i on the ground is FRUIT_SLOT - i, below every creature's
 const TUFT_SLOT = FRUIT_SLOT - FRUIT_PLACE_MAX;   // tuft i is TUFT_SLOT - i, below every fruit's
-const EXTRA_MAX = 1 + CR_MAX + FEAT_MAX + FRUIT_PLACE_MAX + PIECE_TUFT_MAX;
+const CASSETTE_SLOT = TUFT_SLOT - PIECE_TUFT_MAX;   // cassette k is CASSETTE_SLOT - k, below every tuft's
+const EXTRA_MAX = 1 + CR_MAX + FEAT_MAX + FRUIT_PLACE_MAX + PIECE_TUFT_MAX + CASSETTE_MAX;
 const extra = { count: 0, next: 0, sort: new Int16Array(EXTRA_MAX), slot: new Int16Array(EXTRA_MAX), order: new Int16Array(EXTRA_MAX) };
 
 function extra_add(sort, slot) {
@@ -282,7 +284,7 @@ function piece_in_sight(sc, feature_i, marks) {
 }
 
 // The stones and cups with nothing to take stand among the props (the ones with something to take are drawn
-// over the crowns), then the tufts.
+// over the crowns), then the tufts, then the cassettes lying in the place.
 function extra_pieces(sc) {
   if (sc.pieces_art === null || sc.pieces_art === undefined) return;
   for (let feature_i = 0; feature_i < sc.lv.feat_n; feature_i++) {
@@ -293,6 +295,11 @@ function extra_pieces(sc) {
   for (let i = 0; i < pieces.tuft_n; i++) {
     if (find_seen(sc, pieces.tuft_x[i] + APRON, pieces.tuft_y[i] + APRON))
       extra_add(pieces.tuft_y[i] * TILE + PIECE_TUFT_SORT, TUFT_SLOT - i);
+  }
+  const cas = sc.game.cassette;
+  for (let k = 0; k < cas.n; k++) {
+    if (cas.state[k] === CAS_GROUND && cas.cell[k] === sc.game.cell && find_seen(sc, cas.x[k] + APRON, cas.y[k] + APRON))
+      extra_add(cas.y[k] * TILE + PIECE_TUFT_SORT, CASSETTE_SLOT - k);
   }
 }
 
@@ -348,6 +355,7 @@ function extra_fill(sc) {
 function extra_draw(port, art, sc, slot) {
   const lv = sc.lv;
   if (slot === -1) pawn_draw(port, art, sc);
+  else if (slot <= CASSETTE_SLOT) cassette_draw(port, sc.pieces_art, sc, CASSETTE_SLOT - slot);
   else if (slot <= TUFT_SLOT) tuft_draw(port, sc.pieces_art, sc, TUFT_SLOT - slot);
   else if (slot <= FRUIT_SLOT) fruit_draw(port, art, sc, FRUIT_SLOT - slot);
   else if (slot <= CREATURE_SLOT) creature_draw(port, art, sc, CREATURE_SLOT - slot);

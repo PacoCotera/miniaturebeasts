@@ -16,6 +16,8 @@ import { pan_new, pan_arm, pan_frac, pan_release, pan_tick, pan_end, pan_active 
 import { game_new, game_msg_clear, game_set_gait } from './state/game.mjs';
 import { end_can_send } from './state/hold.mjs';
 import { restore_write } from './state/restore.mjs';
+import { cassette_set } from './state/cassette.mjs';
+import { cassettes_make } from './platform/cassettes.mjs';
 import { conditions_fill } from './rules/conditions.mjs';
 import { dock_frozen } from './rules/dock.mjs';
 import { expedition_status } from './rules/expedition.mjs';
@@ -312,6 +314,7 @@ async function game_begin(seed, record) {
   const side = side_take(record, set.world.realm);   // a game saved before format 17 kept its Log and her met rows beside the save
   const next = game_new();
   if (resume_open(record, next, set.world) !== SAVE_OK) return load_failure(LOAD_ERR_NOT_HELD, LOAD_PART_PLACES, 0, '');
+  cassette_set(next.cassette, await cassettes_make(seed, Array.from(new Set(set.creatures.loika))));   // the realm's set, from its seed
   play.game = next;
   scene.game = play.game;
   play.held = set.world;

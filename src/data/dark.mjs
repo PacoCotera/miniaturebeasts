@@ -4,7 +4,7 @@
 // every take, the offer and a strike mark read are check codes. Walking, keeping still,
 // turning to face a thing, the way back and End work as before: they are not here.
 import {
-  ACT_COUNT, ACT_CALL, CHECK_COUNT, CHECK_PICK, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_OFFER,
+  ACT_COUNT, ACT_CALL, CHECK_COUNT, CHECK_PICK, CHECK_TAKE_CASSETTE, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_OFFER,
   CHECK_OFFER_HOLD, CHECK_TAKE_HER,
   CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_READ_MARK, CHECK_TAKE_TUFT, CHECK_PRESS_STONE, CHECK_PRESS_TREE,
   CHECK_PUT_DOWN,
@@ -27,6 +27,7 @@ DARK_REFUSES_CHECK[CHECK_TAKE_CHARGE] = 1;  // a stone's charge (takeCharge :306
 DARK_REFUSES_CHECK[CHECK_TAKE_DEW] = 1;     // a cup's dew (takeDew :3057)
 DARK_REFUSES_CHECK[CHECK_READ_MARK] = 1;    // a strike mark read (readStrike :1370)
 DARK_REFUSES_CHECK[CHECK_TAKE_TUFT] = 1;    // a tuft (takeTuft :3021)
+DARK_REFUSES_CHECK[CHECK_TAKE_CASSETTE] = 1;   // a cassette taken: the same hands as a tuft's
 DARK_REFUSES_CHECK[CHECK_PRESS_STONE] = 1;  // fruit pressed (pressFruit :3012)
 DARK_REFUSES_CHECK[CHECK_PRESS_TREE] = 1;
 // the fruit in the hand: none is held while dark, so this is never asked; kept so the table says every fruit act

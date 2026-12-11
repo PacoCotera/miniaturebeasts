@@ -1,0 +1,9 @@
+// The words of a cassette: the check button's, the card before it is taken (picture 1 of the walkthrough, owner 12-11), and the answers.
+export const WORD_CHECK_LOOK_CASSETTE = 'Look at it';
+export const WORD_CHECK_TAKE_CASSETTE = 'Take it';
+export const WORD_CASSETTE_TITLE = 'A cassette';
+export const WORD_CASSETTE_BY = ['by ', "'s bed · one copy of each"];   // the owner's name between
+export const WORD_CASSETTE_TAKE = '✓ take it · one satchel place';
+export const WORD_CASSETTE_FULL = 'The satchel is full · the cassette stays where it is';
+export const WORD_TOOK_CASSETTE = 'The cassette is in your satchel';
+export const WORD_CASSETTE_BY_CASE = "'s bed · ";   // the Case's line: whose, then its looks

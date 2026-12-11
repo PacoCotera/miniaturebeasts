@@ -8,6 +8,7 @@ import { grid_holds } from '../state/grid.mjs';
 import { level_feat_at, level_piece_at } from '../state/level.mjs';
 import { FEAT_STONE, FEAT_CUP, feat_is_cave } from '../data/pieces.mjs';
 import { tuft_at } from '../state/pieces.mjs';
+import { cassette_at } from '../state/cassette.mjs';
 import { pods_at } from './pods.mjs';
 import { fruit_at } from '../state/fruit.mjs';
 import { slabs_at, slabs_left_at } from './stand.mjs';
@@ -24,6 +25,7 @@ export const FRONT_STONE = 7;      // a stone: slot is its place in the level's 
 export const FRONT_CUP = 8;        // a dew cup: slot is its place in the level's list
 export const FRONT_MARK = 9;       // a strike mark: slot is its place in the level's list
 export const FRONT_TUFT = 10;      // a tuft lying on the ground: slot is its place in the place's tuft list
+export const FRONT_CASSETTE = 11;  // a cassette lying on the ground: slot is its number in the realm's set
 
 // Whether a thing of this kind stops a step onto its tile as the walk stands now: what was in front before the stone family. A stone stops
 // the step too, but rules/walk.mjs asks for it by FRONT_STONE (a fruit's press reads this one); a mark, a cup's and a tuft's tile are
@@ -64,7 +66,7 @@ export function front_at(game, lv, x, y, out) {
   front_last(game, lv, x, y, out);
 }
 
-// The last of the occupants: a pod, what a slab left, a fruit of the ground, then a tuft.
+// The last of the occupants: a pod, what a slab left, a fruit of the ground, a tuft, then a cassette.
 function front_last(game, lv, x, y, out) {
   const pl = game_here(game);
   let slot = pods_at(game, x, y);
@@ -74,7 +76,9 @@ function front_last(game, lv, x, y, out) {
   slot = fruit_at(pl.fruit, x, y);
   if (slot >= 0) { out.kind = FRONT_FRUIT; out.slot = slot; return; }
   slot = tuft_at(pl.piece, x, y);   // a tuft comes after the fruit
-  if (slot >= 0) { out.kind = FRONT_TUFT; out.slot = slot; }
+  if (slot >= 0) { out.kind = FRONT_TUFT; out.slot = slot; return; }
+  slot = cassette_at(game.cassette, game.cell, x, y);   // a cassette lies after the tuft
+  if (slot >= 0) { out.kind = FRONT_CASSETTE; out.slot = slot; }
 }
 
 // The front kind of a set piece of the level's list.

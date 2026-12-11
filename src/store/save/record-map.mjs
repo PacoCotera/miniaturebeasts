@@ -5,6 +5,7 @@
 // moves them from and to. A Loika's last sighting tile is seen_tile, beside her other sighting fields (record-pages.mjs).
 import { MAP_CELLS, ROWS_MAX } from '../../data/save-limits.mjs';
 import { MARKS_MAX } from '../../data/map.mjs';
+import { CASSETTE_MAX } from '../../data/cassette.mjs';
 
 export function map_rec_new() {
   return {
@@ -26,5 +27,11 @@ export function map_rec_new() {
     mark_x: new Uint8Array(MARKS_MAX),
     mark_y: new Uint8Array(MARKS_MAX),
     mark_shape: new Uint8Array(MARKS_MAX),
+    // format 44: where each cassette of the realm's set is, by its number in the set (state/cassette.mjs): 0 waits, 1 on the ground, 2 in
+    // the satchel; one on the ground has its place's realm cell and its tile
+    cas_state: new Uint8Array(CASSETTE_MAX),
+    cas_cell: new Int16Array(CASSETTE_MAX).fill(-1),
+    cas_x: new Uint8Array(CASSETTE_MAX),
+    cas_y: new Uint8Array(CASSETTE_MAX),
   };
 }

@@ -10,6 +10,7 @@ import { expedition_press, expedition_next } from './rules/expedition.mjs';
 import { her_screen } from './rules/her-screen.mjs';
 import { keep_wait_row } from './rules/keep.mjs';
 import { night_her_cancel } from './rules/night.mjs';
+import { cassettes_card_close } from './rules/cassette.mjs';
 import { end_far, end_run } from './rules/end.mjs';
 import { cargo_open, cargo_open_end, cargo_close, cargo_key, CASE_LOG, CASE_RIDING } from './ui/cargo.mjs';
 import { log_open, log_close, log_key, log_her, LOG_BACK, LOG_CASE, LOG_HER } from './ui/log.mjs';
@@ -205,6 +206,7 @@ function field_press(game, held, action) {
   if (game.night.confirm >= 0 && action !== ACT_CONFIRM) {
     if (action === ACT_BACK) night_her_cancel(game);
   }
+  else if (game.cassette.card >= 0 && action === ACT_BACK) cassettes_card_close(game);   // back shuts a cassette's card, not the menu
   else if (action === ACT_CASE) cargo_open();
   else if (action === ACT_BACK) menu_up(game, sealed ? 1 : 0);
   else if (!sealed) watch_or_press(game, held, action);
