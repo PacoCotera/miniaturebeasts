@@ -301,7 +301,7 @@ export function podView(view, m, spec, req) {
   if (held) { const sl = Cz.slot; text(fill(Sw.slotName, { Name: cname }), sl.nameX, sl.rect[1] + sl.nameBase, sl.nameRole, "l"); text(Sw.inSlot, sl.nameX, sl.rect[1] + sl.subBase, sl.subRole, "l"); }
   const flag = goalReach(st, row) ? Z.title.mark : null, wide = spec.regions.page.wide, pic = { size: wide.rect.slice(2), left: Z.left, panel: Z.panel, shelfTop: Z.shelfTop, goal: flag ? { id: flag.id, x: flag.x, y: flag.y } : null, pod: { id: podId(req, row.species), w: Z.pod.w, cx: Z.pod.cx, foot: Z.pod.foot }, faces, bars: land.bars, cards: land.cards, ring: null,
     letgo: [...Z.letgo.rect, Z.letgo.radius], letgoRing: act === "letgo",
-    cassette: held ? { icon: { id: spec.regions.page.nursery.shelf.cassettes.icon.id, window: spec.regions.page.nursery.shelf.cassettes.icon.window }, beside: [Cz.beside.x, Cz.beside.y, Cz.beside.d, Cz.beside.radius],
+    cassette: held ? { icon: { id: spec.regions.page.nursery.shelf.cassettes.icon.id, window: spec.regions.page.nursery.shelf.cassettes.icon.window }, beside: { ...Cz.beside },
       slot: { rect: Cz.slot.rect, radius: Cz.slot.radius, border: Cz.slot.border, iconAt: [Cz.slot.icon.x, Cz.slot.rect[1] + Cz.slot.icon.dy, Cz.slot.icon.d, Cz.slot.icon.radius], ring: act === "slot" } } : null };
   const stage = req({ kind: "podpage", id: `podpage:${hash(JSON.stringify(pic))}`, ...pic });
   view.page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };

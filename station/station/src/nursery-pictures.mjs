@@ -216,6 +216,16 @@ export function pairingPicture(r) {
   return out.rgba();
 }
 
+// The cassette on the pod's page (design 12-11, art's ruling): the signed cut-out standing on the wood beside the pod, its base on the pod's ground line, about half the pod's height and never over maxH,
+// its shadow under it. Both are reduced once to the size they are drawn at. B: pods.json cassette.beside; pod: { cx, foot, w } as the pod is placed.
+const caseCuts = new Map();
+function standingCase(out, B, pod) {
+  const podH = Math.round((pod.w * 176) / 144), h = Math.min(B.maxH, Math.round(podH * B.half)), cut = assetEntry(B.id), sh = assetEntry(B.shadow);
+  if (!cut || cut.status === "empty") return;
+  const w = Math.round((h * cut.w) / cut.h), reduced = (id, en, dw, dh) => { const key = `${id}:${dw}x${dh}`; let r = caseCuts.get(key); if (!r) { const px = pixels(id); if (!px) return null; r = cropPixels({ w: en.w, h: en.h, rgba: px }, [0, 0, en.w, en.h], dw, dh, resample); caseCuts.set(key, r); } return r; };
+  if (sh && sh.status !== "empty") { const sw = Math.round(w * B.shadowK), shh = Math.max(2, Math.round((sw * sh.h) / sh.w)), r = reduced(B.shadow, sh, sw, shh); if (r) sprite(out, r.rgba, sw, shh, Math.round(B.cx - sw / 2), pod.foot - Math.round(shh / 2), sw); }
+  const r = reduced(B.id, cut, w, h); if (r) sprite(out, r.rgba, w, h, Math.round(B.cx - w / 2), pod.foot - h, w);
+}
 export function podPagePicture(r) {
   const [W, H] = r.size, [, , LW, LH] = r.left, out = new Pane(W, H);
   backdrop(out, LH, LW, r.panel.ground.map((channel) => channel / 255));   // the wall at the left, the panel's ground at the right
@@ -231,7 +241,7 @@ export function podPagePicture(r) {
   landPictures(out, r);
   if (r.cassette) {   // a cassette in the slot (cassettes-slot-1; picture 5): the small cassette beside the pod, the slot button with whose cassette it is
     const C = r.cassette, [sx, sy, sw, sh] = C.slot.rect;
-    paintedIcon(out, C.icon, C.beside);
+    standingCase(out, C.beside, r.pod);
     paintPage(out, sx - 1, sy - 1, sx + sw + 1, sy + sh + 1, (px, py) => [[1, 1, 1], 0.07 * clamp01(0.5 - rrectSd(px, py, sx, sy, sw, sh, C.slot.radius))]);
     paintedIcon(out, C.icon, C.slot.iconAt);
     if (C.slot.ring) ring(out, [sx, sy, sw, sh, C.slot.radius], C.slot.border);

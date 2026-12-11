@@ -4943,6 +4943,8 @@
   "trait-S02-signature-count-7-104x96": {"group":"pods","w":104,"h":96,"bytes":7585,"sha":"8449c4531dad"},
   "trait-S02-signature-count-7-128x160": {"group":"pods","w":128,"h":160,"bytes":13613,"sha":"3f77ac31c9b2"},
   "trait-S02-signature-count-7-144x176": {"group":"pods","w":144,"h":176,"bytes":16545,"sha":"075b0271e7f2"},
-  "cassette-case-on-shelf-2048": {"group":"cassette","w":2048,"h":2048,"bytes":4651133,"sha":"9e2ef4c3edf0"}
+  "cassette-case-on-shelf-2048": {"group":"cassette","w":2048,"h":2048,"bytes":4651133,"sha":"9e2ef4c3edf0"},
+  "cassette-case-cut": {"group":"cassette","w":861,"h":1329,"bytes":1292163,"sha":"6ef7d14a60bd"},
+  "cassette-case-shadow": {"group":"cassette","w":990,"h":189,"bytes":38416,"sha":"2c5496e3e20a"}
  }
 }

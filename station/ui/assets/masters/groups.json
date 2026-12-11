@@ -439,7 +439,9 @@
    "vivarium-near-day-544x408"
   ],
   "pods": [
+   "cassette-case-cut",
    "cassette-case-on-shelf-2048",
+   "cassette-case-shadow",
    "crate-open-432x272",
    "crate-sitting-80x56",
    "face-24-empty",
