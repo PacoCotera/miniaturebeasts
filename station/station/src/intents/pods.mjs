@@ -55,6 +55,7 @@ function readIntent(h, target, verb) {
   const p = pods(h), st = h.st, q = pagePod(st, p.page);
   // a finger on a chapter mark: the lane goes there first (the face's touch areas, views/page-props.mjs)
   if (verb === "confirm" && target?.startsWith("rail.") && (p.at ?? "rail") === "rail") p.lane = +target.slice(5);
+  if (verb === "confirm" && target === "tag" && (p.at ?? "rail") === "rail") return openBoard(h);   // a finger on the "All of her" pill: the blue key
   if (!q) { if (verb === "back") leavePage(h); return; }
   const chs = frameOf(S.speciesOf(q)).chapters, k = clamp(p.lane ?? 0, 0, chs.length - 1), ch = chs[k], sealed = sealedShut(ch, h.settings) && !q.read.includes(ch.id), isRead = q.read.includes(ch.id);
   const at = p.at ?? "rail";
@@ -68,8 +69,8 @@ function readIntent(h, target, verb) {
   }
   // the rail
   if (verb === "back") return leavePage(h);
-  if (verb === "step:left" || verb === "step:right") {   // the bracket moves one lane, no wrap; at an end it nudges 2 px (the stop)
-    const d = verb === "step:right" ? 1 : -1, n = k + d;
+  if (verb === "step:left" || verb === "step:right" || verb === "step:up" || verb === "step:down") {   // the frame moves one chapter (the rows stand in a column: up and down step as left and right), no wrap; at an end it nudges 2 px (the stop)
+    const d = verb === "step:right" || verb === "step:down" ? 1 : -1, n = k + d;
     if (n < 0 || n >= chs.length) { p.nudge = { dir: d, until: h.now() + NUDGE_MS }; h.play({ kind: "wipe", target: "nudge", ms: NUDGE_MS, hold: 0 }); return; }
     p.lane = n; p.trait = 0; return;   // the part, the right frame and the foot cut to the new chapter on the same frame
   }

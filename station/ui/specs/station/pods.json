@@ -40,17 +40,22 @@
  "regions": {
   "page": {
    "touch": { "blue": [0, 260], "ok": [300, 230], "note": "the bands a finger presses at a page's foot, the touch step (x, width; they run the line's 48 px, 552 to 600): the blue key's word at the left (the nursery), ✓'s word at the right; 40 px apart; the way back is the face's, in the glass's bottom right corner" },
-   "note": "Her page, a hatched mibi's own screen (station-match-3 slice 1a, station-match-4 slice 1b; design/style-guide/station-layouts.md, Pods: her page; the accepted walk-3-page): the whole 530 x 600 phone window, with no top bar and no bottom line (the frame sends only its plate, as Home does). Stage coordinates are the accepted window's own (scale 1). One picture for the stage, the rail band and the frames; text over it with v_say.",
+   "note": "Her page, a hatched mibi's own screen (the wide form: see `wide`), and, in the 530 x 600 window below, her chapter (`scale`) and her board (`board`) until their own wide steps; the nursery, a pod's page, pairing and what the pods hold are 530 forms too. Stage coordinates are the accepted window's own (scale 1). One picture for the stage; text over it with v_say.",
    "rect": [0, 0, 530, 600],
-   "stage": {"rect": [0, 0, 530, 600], "note": "the `pagestage` picture, the window's size: the room, the shade, her, the chips and leaders, the ring on the chapter in hand, the tag's pill, the two hint keys, the rail band with its rings and the frame on the chapter in hand"},
-   "name": {"x": 22, "baseline": 44, "role": "glass.chapter"},
-   "origin": {"x": 22, "baseline": 71, "role": "glass.caption"},
-   "tag": {"rect": [376, 18, 138, 30], "baseline": 39, "role": "glass.name", "radius": 14},
-   "hints": {
-    "chapters": {"key": [22, 444, 34, 34], "x": 66, "baseline": 467, "role": "glass.name", "glyph": "pad"},
-    "look": {"key": [474, 444, 34, 34], "right": 464, "baseline": 467, "role": "glass.name", "glyph": "ok"}
+   "stage": {"rect": [0, 0, 530, 600], "note": "the stage picture of the 530 forms (the chapter, the board, the nursery, a pod, pairing, what the pods hold): the window's size; her page, the wide form, sets its own (`wide.rect`)"},
+   "name": {"x": 22, "baseline": 44, "role": "glass.chapter", "note": "her chapter's name, in the 530 window (views/page-props.mjs scaleScreen); her page, the wide form, has its own (wide.name)"},
+   "wide": {
+    "note": "Her page, the wide form, the only one (the owner's wide Station pages, step 1: her picture on the left at full height, what you read and press on the right, the rooms' foot line under it). The `pagestage` picture is `rect`, the screen above the foot line; the chapter marks stand on her as before (page.mjs PAGE_SPOTS, in the old 530 window's coordinates, mapped into `body`); the face places her name, kind, the pill's word and each row's two words from `name`, `origin`, `tag` and `rows` (the props carry the words only). Every row and the pill are touch areas at least 48 tall, 8 apart.",
+    "rect": [0, 0, 1024, 552],
+    "left": [0, 0, 590, 552],
+    "body": {"x": 70, "y": 70, "w": 440},
+    "panel": {"x": 590, "ground": [27, 32, 42]},
+    "name": {"x": 616, "baseline": 58, "role": "glass.chapter"},
+    "origin": {"x": 616, "baseline": 84, "role": "glass.caption"},
+    "tag": {"rect": [848, 20, 156, 48], "baseline": 50, "role": "glass.name", "radius": 24, "key": [858, 32, 24, 24], "textX": 890},
+    "rows": {"x": 606, "w": 398, "h": 56, "gap": 8, "top": 113, "bottom": 540, "radius": 12, "fill": [38, 45, 58], "ring": 44, "ringX": 16, "nameX": 74, "nameRole": "glass.name", "subRight": 384, "subRole": "glass.quiet", "baseDy": 35, "frame": {"border": 2.5, "fillPct": 12}},
+    "hint": {"note": "the foot line's middle: the pad's sign and what it does (strings.read.pageHintChapters)"}
    },
-   "rail": {"rect": [0, 488, 530, 112], "cell": {"w": 82, "inset": 10, "ring": 50, "ringCy": 47, "frame": {"dx": 3, "top": 13, "bottom": 108, "radius": 14, "border": 2.5, "fillPct": 12}, "nameBase": 86, "subBase": 103, "nameRole": "glass.caption", "subRole": "glass.quiet", "gradient": {"fadeTo": 22, "alpha0": 0, "alpha1": 0.86, "alpha2": 0.95}, "rule": "n cells of w, space-between, `inset` from each edge: x_i = inset + floor(i * (W - 2 inset - n w) / (n - 1)) + i w (one cell: at inset); the chapter in hand is framed (orange 2.5 px border, 12 % orange fill) and is the focus ring: the page draws no cream ring"}, "note": "the band of the chapters' cells (every chapter of her kind, the same size whether it is about how she looks or what she does); each cell is a ring picture (in the stage picture), its name and its line over it"},
    "nursery": {"note": "The nursery (station step 5; the accepted walk-4 pictures 9a and 9b): the blue key's room on the page state, the whole 530 x 600 window like her page. One stage picture (`nursery`) and the words over it from this block; the words are strings.nursery. The capsules at the top (the Station's own 145 x 224 capsule layers, as the Incubator module draws them), the shelf below in rows by origin, the foot hints. Scrolls by row (`first`).",
     "title": {"x": 22, "baseline": 44, "role": "glass.chapter"}, "crumb": {"x": 22, "baseline": 71, "role": "glass.caption"}, "chars": {"R15": 7.04, "M18": 9.2, "padX": 14},
     "pill": {"rect": [214, 18, 294, 30], "baseline": 39, "role": "glass.name", "radius": 14},

@@ -305,7 +305,8 @@ export function screenProps(plate) {
     return { msg: { screen, ...body.props }, ids: [...ids], light, lit: litOf(body.requests), owed: owedOf(body.requests) };
   }
   const top = topFor(screen), pl = { text: plate || "", timed: true };
-  if (screen === "pods" && (UI.pods.page != null || UI.pods.view === "nursery" || UI.pods.view === "pod" || UI.pods.view === "holds")) pl.page = [0, 530];   // a page screen (the 530 x 600 window): the plate is drawn inside the page's width, centred on it, wrapped to fit (frame.c word_messagePlate), so the window never pans for it
+  const herPage = screen === "pods" && UI.pods.page != null && (UI.pods.at ?? "rail") === "rail";   // her page is the wide form: the screen above a room's foot line, no top bar (pods.json regions.page.wide); her board and her chapter keep the 530 window
+  if (screen === "pods" && !herPage && (UI.pods.page != null || UI.pods.view === "nursery" || UI.pods.view === "pod" || UI.pods.view === "holds")) pl.page = [0, 530];   // a page screen (the 530 x 600 window): the plate is drawn inside the page's width, centred on it, wrapped to fit (frame.c word_messagePlate), so the window never pans for it
   if (screen === "pods" && UI.pods.page == null && UI.pods.view === "nursery") { const Nz = SPECS.pods.regions.page.nursery; pl.bottom = Nz.foot.y + 38; pl.focal = [Nz.shelf.x, Nz.capsules.y, Nz.shelf.w, Nz.shelf.top + Nz.shelf.pitch * Nz.shelf.visible - Nz.capsules.y]; }   // the Nursery: the plate sits on the foot line, under the last shelf row, so it covers no row (the shelf runs to y 556)
   if (screen === "pods" && UI.pods.page != null) { const pm = mibiById(UI.pods.page); if (pm) top.title = S.cap(pm.name) + "'s page"; }   // her page: the header names her page, not the pods
   if (!isBuilt(screen)) return { msg: { screen, state: "notBuilt", frame: withHold({ top, line: notBuiltLine(screen), plate: pl }) }, ids: [], light };   // Level 2 (library.species) among them: not built yet, ← reads Library
@@ -324,7 +325,7 @@ export function screenProps(plate) {
   if (screen === "sitting") for (const id of [UI.sit.prev.glass, UI.sit.prev.resident]) if (id) ids.add(id);   // the pictures the window's dithers start from stay on the face until their events end
   if (screen === "home") { homeCapsUp = true; for (const id of Object.values(SPECS.home.regions.cap?.marks ?? {})) if (assetEntry(id)) ids.add(id); if (!UI.noTeach && !G.st.taught?.call && (G.st.turn | 0) < (SPECS.frame.regions.cues.callUntilTurn ?? 8)) { const cc = SPECS.frame.regions.marks.roomCue?.call; if (cc && assetEntry(cc)) ids.add(cc); } }   // Home's panels wear their 22 px key caps (home.json regions.cap): loaded with Home only
   const podsFrame = () => withHold({ plate: pl, touch: body.touch, ...answerPart({}) });
-  if (screen === "pods" && body.props.state === "page") return { msg: { screen, ...body.props, frame: podsFrame() }, ids: [...ids], light, lit: litOf(reqs), owed: owedOf(reqs), dropped };   // her page is the whole window (pods.json regions.page): no top bar and no bottom line, as Home's are its own
+  if (screen === "pods" && body.props.state === "page" && !herPage) return { msg: { screen, ...body.props, frame: podsFrame() }, ids: [...ids], light, lit: litOf(reqs), owed: owedOf(reqs), dropped };   // her page is the whole window (pods.json regions.page): no top bar and no bottom line, as Home's are its own
   if (screen === "home") return { msg: { screen, ...body.props, frame: withHold({ plate: pl, ...answerPart({}) }) }, ids: [...ids], light, lit: litOf(reqs), owed: owedOf(reqs), dropped };   // Home's top bar and line are its own (home.json): the frame sends only the plate
   const line = { ...body.line }; if (line.need == null) line.need = need().text;
   if (UI.keep && holdOn()) { line.subject = SPECS.frame.strings.keep; const kc = SPECS.frame.regions.marks.roomCue?.confirm; if (kc && assetEntry(kc)) ids.add(kc); }   // F5b: ✓ was let go early: "Keep holding [✓ cap]" in the middle slot for hold.keepMs
@@ -338,7 +339,7 @@ export function screenProps(plate) {
     const props = { ...body.props, bare: true, narrow: !!UI.narrow, regions: { ...rs, residents: rs.residents.map((p) => ({ ...p, kind: S.spName(mibiById(+p.id)) })), cues: { look: SPECS.vivarium.strings.foot.lookCloser } }, focus: { ...body.props.focus, targets: body.props.focus.targets.filter((t) => t.group === "resident") } };
     return { msg: { screen, ...props, frame: withHold({ plate: pl, ...answerPart(line) }) }, ids: [...ids], light, lit: litOf(reqs), owed: owedOf(reqs), dropped };
   }
-  return { msg: { screen, ...body.props, frame: withHold({ top, line, plate: pl, ...(fl ? { flight: { pic: fl.id, room: UI.flight.room } } : {}), ...answerPart(line) }) }, ids: [...ids], light, lit: litOf(reqs), owed: owedOf(reqs), dropped };
+  return { msg: { screen, ...body.props, frame: withHold({ ...(herPage ? { touch: body.touch } : { top }), line, plate: pl, ...(fl ? { flight: { pic: fl.id, room: UI.flight.room } } : {}), ...answerPart(line) }) }, ids: [...ids], light, lit: litOf(reqs), owed: owedOf(reqs), dropped };
 }
 // The goal now (first-ten-front A3): goalKey's aim and step in words, for the header's middle slot on every room and for the dock state the Companion reads. null when the ladder is empty.
 export function goalNow() {
