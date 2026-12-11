@@ -11,7 +11,10 @@ import { game_new } from '../state/game.mjs';
 import { cassette_set, cassette_at, cassette_carried } from '../state/cassette.mjs';
 import { night_rec_set } from '../state/night.mjs';
 import { her_keep_put, her_keep_place } from '../state/her.mjs';
-import { hold_sample_put } from '../state/hold.mjs';
+import { hold_sample_put, hold_clear } from '../state/hold.mjs';
+import { load_map, write_map } from '../state/restore-map.mjs';
+import { save_new } from '../store/save/record.mjs';
+import { codec_write, codec_read } from '../store/save/codec.mjs';
 import { HAB_SLEEP, HAB_CALM, HAB_SHAKE, REC_NOTED } from '../data/habit.mjs';
 import { HINT_BED } from '../data/diet.mjs';
 import { PART_NIGHT } from '../data/day.mjs';
@@ -106,4 +109,21 @@ test('a cassette takes one place of the satchel beside the samples: three kinds 
   assert.equal(cassette_carried(game.cassette), 5);
   assert.notEqual(game.msg_kind, MSG_CASSETTE_FULL);
   assert.equal(SATCHEL, 8);   // 3 kinds of sample and 5 cassettes are the most there are: the "no place" answer waits for a fourth kind
+});
+
+test('a cassette in the satchel stays in the record when the hold is cleared at the end and across a save (nothing is lost at the dock)', () => {
+  const { game, lv } = field();
+  note(game, [HAB_SLEEP, HAB_CALM, HAB_SHAKE]);
+  cassettes_after_act(game, lv);
+  game.cassette.card = 0;
+  cassettes_confirm(game, 0);
+  hold_clear(game.hold);
+  assert.equal(game.cassette.state[0], CAS_CARRIED);
+  const rec = save_new();
+  write_map(rec, game);
+  const back = game_new();
+  cassette_set(back.cassette, [{ owner: OWNER, looks: ['shade: light'] }]);
+  load_map(codec_read(codec_write(rec)).record, back);
+  assert.equal(back.cassette.state[0], CAS_CARRIED);
+  assert.equal(cassette_carried(back.cassette), 1);
 });
