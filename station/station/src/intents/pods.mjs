@@ -1,6 +1,6 @@
 // Pods' intents: the rule call behind each ✓ and ← of the Pods screen. The nursery, what the pods hold and the pairing screen have their own files; this one routes to them and holds her page (a hatched mibi's chapters). The pad's moves are the
 // face's (the focus graph, run in C, over the host's selectors); the keys that reach the host are the intents: ✓ (confirm) on a focused target, ← (back), and the steps (step:left, step:right, step:up, step:down).
-//   h.ui.pods: { view: nursery | pod | holds | pair | room (her page), page, pageBack, from, at: rail | board | scale, lane, trait, nudge, focus }
+//   h.ui.pods: { view: nursery | pod | holds | land | pair | room (her page), page, pageBack, from, at: rail | board | scale, lane, trait, nudge, focus }
 import * as S from "../state.mjs";
 import { frameOf } from "../genome.mjs";
 import { pagePod, sealedShut } from "../page.mjs";
@@ -8,6 +8,7 @@ import * as N from "../nursery.mjs";
 import { shelfRowsBy } from "../goal-rows.mjs";
 import { openNursery, nurseryIntent, podIntent } from "./nursery.mjs";
 import { pairIntent, pairVerb } from "./pairing.mjs";
+import { landIntent } from "./land.mjs";
 import { openHolds, closeHolds, backToHolds, holdsIntent } from "./holds.mjs";
 
 const NUDGE_MS = 120;
@@ -25,13 +26,11 @@ export function researchKey(h) {
 }
 
 // ---- ✓ and ← ----
+// each view of the Pods screen that has its own keys (a page of a mibi, p.page, is read below)
+const OWN = { pair: (h, target, verb) => pairIntent(h, target, pairVerb(target, verb)), holds: holdsIntent, land: landIntent, nursery: nurseryIntent, pod: podIntent };
 export function intent(h, target, verb) {
-  const p = pods(h);
-  if (p.view === "pair" && p.page == null) return pairIntent(h, target, pairVerb(target, verb));
-  if (p.view === "holds" && p.page == null) return holdsIntent(h, target, verb);
-  if (p.view === "nursery" && p.page == null) return nurseryIntent(h, target, verb);
-  if (p.view === "pod" && p.page == null) return podIntent(h, target, verb);
-  return readIntent(h, target, verb);
+  const own = pods(h).page == null ? OWN[pods(h).view] : null;
+  return (own ?? readIntent)(h, target, verb);
 }
 // The ring moved: the face's focus graph says where; the host keeps it.
 export function focus(h, target) { pods(h).focus.set(target); }
