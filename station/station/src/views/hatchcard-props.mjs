@@ -12,6 +12,7 @@ import { roundFaceReq } from "./library-props.mjs";
 import { landing } from "../hatch-landing.mjs";
 import { coatColours } from "../coat-colours.mjs";
 import { goalHatch } from "../goal-hatch.mjs";
+import { gaveOf } from "../cassette-shelf.mjs";
 
 const F4 = (value) => Math.round(value * 10000);
 const join = (names) => names.join(" and ");
@@ -64,6 +65,13 @@ function goalOn(model, spec, kind, request) {
   return goal;
 }
 
+// The cassette's line (picture 8a): what the cassette gave her, from her own record; "" for a young grown without one.
+export function cassetteLine(words, mibi) {
+  const gave = gaveOf(mibi); if (!gave) return "";
+  const list = gave.looks.map((look, i) => fill(i ? words.cassette.next : words.cassette.first, { look: look.name })).join(", ");
+  return fill(words.cassette.line, { Name: gave.name, words: list });
+}
+
 export function hatchcardBuild(model, spec) {
   const { st, settings, mibi } = model, words = spec.strings, LAY = spec.regions, requests = [], request = requestsOf(requests);
   const card = landing(st, mibi), size = LAY.capsule.rect.slice(2);
@@ -89,7 +97,7 @@ export function hatchcardBuild(model, spec) {
       juvenile: relitJuvenile(request, st, mibi, settings,
       { height: LAY.capsule.juvenileHeight, foot: LAY.capsule.foot, light: "day", interior }) },
     head: words.head, sub: ofWords(words, card.kind, card.parents), landHead: words.landHead, rows,
-    markings: markingsWords(words, card.markings, card.parents.length > 0), foot: words.foot, goal: goalOn(model, spec, card.kind, request),
+    markings: markingsWords(words, card.markings, card.parents.length > 0), cassette: cassetteLine(words, mibi), foot: words.foot, goal: goalOn(model, spec, card.kind, request),
   };
   const overlay = { id: "hatchcard", state: "card", regions, focus: { cur: "card.name", targets: [{ id: "card.name", enabled: true }] } };
   return { overlay, line: { ok: words.name, subject: fill(words.subject, { kind: card.kind }), back: words.stays, need: null }, requests };

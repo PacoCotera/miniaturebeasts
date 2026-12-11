@@ -22,3 +22,12 @@ export function carriesOf(row) {
 export const cassetteRows = (st) => shelfCassettes(st).map((row) => ({
   key: "cassette:" + row.key, kind: "cassette", id: row.key, species: row.cassette.species, owner: S.cap(row.name), place: S.PLACE_WORD[row.place] ?? null, placeKey: row.place ?? null,
   carries: carriesOf(row).map((look) => look.name).join(", "), row }));
+
+// What a cassette gave her (the hatch card and her page; cassettes-hatch-1): from her own record (mibi.cassette: key, name, looks, at) and her genome, the copy the cassette wrote at each look,
+// read the same way as a cassette's own looks (carriesOf). null for a mibi grown without a cassette.
+export function gaveOf(mibi) {
+  const given = mibi?.cassette, genome = mibi?.genome; if (!given || !genome) return null;
+  const copies = Object.fromEntries(given.looks.map((locus) => [locus, genome.loci?.[locus]?.[given.at]]).filter(([, copy]) => copy !== undefined));
+  const looks = carriesOf({ cassette: { species: S.speciesOf(mibi), looks: copies } }).sort((a, b) => a.index - b.index);
+  return looks.length ? { name: S.cap(given.name), at: given.at, looks } : null;
+}

@@ -51,7 +51,7 @@ export const growEssence = (pod) => (pod?.cassette ? CASSETTE_ESSENCE : 0);
 
 // Grows the pod. With a cassette in it: short of Essence refuses with { ok: false, why: "short" } and the cassette stays in the slot;
 // else the copies are written at the moment the capsule closes, the Essence is spent, the cassette is used up and the capsule remembers whose it was
-// (cap.cassette: { key, name, looks }, for the capsule's mark and the hatch). Without one, it is S.growPod unchanged.
+// (cap.cassette: { key, name, looks, at }, for the capsule's mark and the hatch). Without one, it is S.growPod unchanged.
 export function growPod(st, pod, settings, now) {
   if (!pod?.cassette) return S.growPod(st, pod, settings, now);
   const row = pod.cassette;
@@ -65,6 +65,6 @@ export function growPod(st, pod, settings, now) {
   st.s -= CASSETTE_ESSENCE;
   if (!Array.isArray(st.cassettesUsed)) st.cassettesUsed = [];
   st.cassettesUsed.push(row.key);
-  result.bud.cassette = { key: row.key, name: row.name, looks: Object.keys(row.cassette.looks) };
+  result.bud.cassette = { key: row.key, name: row.name, looks: Object.keys(row.cassette.looks), at: written.genome.origin.cassette.at };   // at: which of her two copies it wrote
   return result;
 }

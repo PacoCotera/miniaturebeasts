@@ -156,7 +156,7 @@ test("the card is the pod page's own data for that pod: the same row, its words 
 
 test("✓ twice: ring off a new look while another pod has one: the first press moves the ring there, the second shelves", () => {
   let tried = 0;
-  for (let seed = 1; seed <= 60 && !tried; seed++) {
+  for (let seed = 1; seed <= 400 && !tried; seed++) {
     const { host: h, result: r } = dock({ pods: [1, 1], mibis: 2, adultSeed: seed });
     startShow(h, r, "home"); const a = h.ui.pods.arrival, news = arrivingPods(h.st, a).map((pod) => cardOf(h.st, pod).row.isNew);
     if (news[0] || !news[1]) continue;

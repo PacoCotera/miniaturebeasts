@@ -248,7 +248,7 @@ const CASSETTE_BLUE = [0.55, 0.8, 0.95];
 // The small cassette on the Station (art's ruling, 12-11): a window of the signed painting of the case, as the trait pictures cut theirs, reduced once to the icon's size and
 // drawn with the rows' corner radius. icon: { id, window: [x, y, w, h] }; at: [x, y, d, radius].
 const iconCuts = new Map();
-function paintedIcon(out, icon, [x, y, d, radius]) {
+export function paintedIcon(out, icon, [x, y, d, radius]) {
   const key = `${icon.id}:${icon.window}:${d}`; let cut = iconCuts.get(key);
   if (!cut) {
     const en = assetEntry(icon.id), px = en && en.status !== "empty" ? pixels(icon.id) : null; if (!px) return;

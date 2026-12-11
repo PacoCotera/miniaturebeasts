@@ -39,7 +39,7 @@
    "label": { "font": "R16", "colour": { "field": "bone", "pane": "bone", "band": "bone" }, "variants": { "state": "mist", "open": "ink", "umber": { "colour": "soil", "shadow": {} }, "fog": "fog", "edge": "sand" } },
    "body": { "font": "R16", "pitch": 20, "colour": { "field": "bone", "pane": "bone", "band": "bone", "painted": "bone" }, "shadow": { "painted": "void" }, "variants": { "facts": { "pitch": 24 }, "umber": { "colour": "soil", "shadow": {} } } },
    "code": { "font": "R16", "colour": { "field": "bone", "pane": "bone", "painted": "bone" }, "shadow": { "painted": "void" }, "variants": { "wall": { "colour": "ink", "shadow": {} } } },
-   "quiet": { "font": "R16", "pitch": 20, "colour": { "field": "mist", "pane": "fog", "band": "fog", "painted": "fog" }, "shadow": { "painted": "void" }, "variants": { "bay": "bone", "facts": { "pitch": 24 }, "umber": { "colour": "soil", "shadow": {} }, "card": { "font": "R15", "colour": "soil", "shadow": {} } } },
+   "quiet": { "font": "R16", "pitch": 20, "colour": { "field": "mist", "pane": "fog", "band": "fog", "painted": "fog" }, "shadow": { "painted": "void" }, "variants": { "bay": "bone", "blue": "chFace", "facts": { "pitch": 24 }, "umber": { "colour": "soil", "shadow": {} }, "card": { "font": "R15", "colour": "soil", "shadow": {} } } },
    "figure": { "font": "M16", "colour": { "field": "bone", "pane": "bone", "band": "bone" }, "variants": { "price": "focus", "short": "amber", "flash": "ink", "changed": "mint", "large": { "font": "M20" } } },
    "verb": { "font": "M16", "colour": { "band": "orange" }, "variants": { "dim": "mist" } },
    "subject": { "font": "R16", "colour": { "band": "fog" } },

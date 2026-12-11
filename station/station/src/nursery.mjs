@@ -19,10 +19,13 @@ export function originKey(p) {
   if (p.shed != null) return "line:" + (p.of ?? p.shed);
   return "wild:" + S.speciesOf(p) + ":" + (p.g ?? "") + ":" + (p.n ?? 0) + (p.nm ? ":" + p.nm : "");   // a pod sealed from a named night-pod Loika stands in her own row, under her name
 }
+// What a found pod's row knows is the wild one the Companion saw: copy 0 of the pod's pair (framework/cassette.mjs copySides: a found pod's copy 0 is the wild one's, copy 1 the unmet mate's),
+// the same in every pod of the row and not moved by what a cassette writes into one of them (cassettes-hatch-1 (c): the row's words come from the row's origin, not from whichever pod is first).
+const knownGenome = (g) => ({ ...g, loci: Object.fromEntries(Object.entries(g.loci).map(([id, cs]) => [id, Array.isArray(cs) && cs.length > 1 ? [cs[0], cs[0]] : cs])) });
 // What is known of the parent, as the two kinds of look the pod can say: { word, trait, kind } for a set's look the parent shows, or a scale's end it stands near. Roughly (the Companion saw it from afar);
 // greybox: read from the pod's own record until the Companion records what it saw (a [named gap] for the field, listed in the report). At most two, body traits first, in the kind's order.
 export function knownWords(p, max = 2) {
-  const fr = frameOf(S.speciesOf(p)), g = p.genome; if (!fr || !g) return [];
+  const fr = frameOf(S.speciesOf(p)), g = p.genome && knownGenome(p.genome); if (!fr || !g) return [];
   const out = [];
   for (const ch of fr.chapters) for (const t of ch.traits) {
     if (t.nature === "doing" || out.length >= max * 4) continue;

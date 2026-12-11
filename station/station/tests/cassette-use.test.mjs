@@ -56,7 +56,7 @@ test("growing with it writes the unmet mate's copy, spends 2 Essence, uses it up
   assert.equal(r.ok, true);
   assert.deepEqual([st.s, st.tray.length, st.cassettes.length], [3, 0, 0]);
   assert.deepEqual(r.bud.genome.loci[CROWN], [was[0], want], "the copy from the parent he did not see");
-  assert.deepEqual(r.bud.cassette, { key: "7:0", name: "Hazel", looks: [CROWN] });
+  assert.deepEqual(r.bud.cassette, { key: "7:0", name: "Hazel", looks: [CROWN], at: 1 });
 });
 
 test("a pod without a cassette grows as before, and a used cassette is not kept again at the next dock", () => {

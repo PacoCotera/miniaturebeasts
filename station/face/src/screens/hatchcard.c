@@ -134,9 +134,13 @@ static void build_row(int i) {
   v_say(v_fmt("row.%d.high", i), v_pstr(v_fmt("%s.ends.1", base)), bx + bw, ey, V_ANCHOR_LINE, role, "pane", V_ALIGN_RIGHT);
   v_say(v_fmt("row.%d.side", i), v_pstr(v_fmt("%s.side", base)), v_si(H, "regions.rows.side.x", 0), y + v_si(H, "regions.rows.side.dy", 0), V_ANCHOR_LINE, v_sstr(H, "regions.rows.side.role"), "pane", V_ALIGN_LEFT);
 }
+/* the cassette's line under the markings (a young grown with a cassette); the goal's line and the foot stand lower by `below` when it is there */
+static int cassette_below(void) { const char *c = v_pstr("overlay.regions.cassette"); return c && *c ? v_si(H, "regions.cassette.below", 0) : 0; }
 static void build_foot(void) {
   int r[4]; v_srect(H, "regions.markings.rect", r); say("markings", v_pstr("overlay.regions.markings"), r, v_sstr(H, "regions.markings.role"));
-  v_srect(H, "regions.foot.rect", r);
+  const char *cass = v_pstr("overlay.regions.cassette");
+  if (cass && *cass) { int c[4]; v_srect(H, "regions.cassette.rect", c); say("cassette", cass, c, v_sstr(H, "regions.cassette.role")); }
+  v_srect(H, "regions.foot.rect", r); r[1] += cassette_below();
   const char *goal = v_pstr("overlay.regions.goal.text");
   if (goal && *goal) r[1] += v_si(H, "regions.foot.belowGoal", 0);   /* the goal's line sits above the foot */
   say("foot", v_pstr("overlay.regions.foot"), r, v_sstr(H, "regions.foot.role"));
@@ -144,7 +148,7 @@ static void build_foot(void) {
 /* the breeding goal's line under the markings, with its mark before it when she wears the look; props with no text have no line */
 static void build_goal(void) {
   const char *text = v_pstr("overlay.regions.goal.text"); if (!text || !*text) return;
-  int r[4], m[4]; v_srect(H, "regions.goal.rect", r); v_srect(H, "regions.goal.markRect", m);
+  int r[4], m[4], lower = cassette_below(); v_srect(H, "regions.goal.rect", r); v_srect(H, "regions.goal.markRect", m); r[1] += lower; m[1] += lower;
   char mark[96]; snprintf(mark, sizeof mark, "%s", v_pstr("overlay.regions.goal.mark"));
   if (!has(mark)) { r[2] += r[0] - m[0]; r[0] = m[0]; }   /* no mark: the words start where the mark would */
   say("goal", text, r, v_sstr(H, "regions.goal.role"));
