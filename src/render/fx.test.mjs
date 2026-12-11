@@ -24,6 +24,7 @@ import { game_cr_move } from '../state/creature-turn.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 import { SP_TUIKIS } from '../data/species.mjs';
 import { ST_EAT } from '../data/creatures.mjs';
+import { night_eat_set } from '../state/night.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h, feats) {
@@ -337,5 +338,9 @@ test('a Loika eating plays her four eat frames in order, one a beat (417 ms); an
     assert.equal(wild_pose(fx, g, idle, t, 1).eat, -1);
     assert.equal(wild_pose(fx, g, tuikis, t, 1).eat, -1);
   }
+  const fed = game_cr_add(g, cr_spec({ id: 3, x: 10, y: 10 }));
+  assert.equal(wild_pose(fx, g, fed, 5000, 1).eat, -1);
+  night_eat_set(g.night, 3, 2);
+  assert.ok(wild_pose(fx, g, fed, 5000, 1).eat >= 0, 'fed from his hand');
   assert.ok(frames.length >= 5 && frames.every((f, k) => k === 0 || f === ((frames[k - 1] + 1) & 3)), 'in order: ' + frames);
 });

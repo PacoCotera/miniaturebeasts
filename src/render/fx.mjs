@@ -386,9 +386,12 @@ function game_pictures(fx, game, i) {
   return game_here(game).cr_sp[i] === SP_LOIKA && ((fx.saddled >> i) & 1) === 0 ? 1 : 0;
 }
 
-// The frame of her eating while a plain Loika stands eating (one a beat), else -1.
-function eat_frame(pose, st) {
-  return pose.game === 1 && st === ST_EAT ? pose.frame : -1;
+// The frame of her eating while a plain Loika stands eating (one a beat), else -1: she eats the fruit on the ground (the state ST_EAT)
+// or from his hand (night.eat, her state stays idle).
+function eat_frame(pose, game, i) {
+  const place = game_here(game);
+  const eating = place.cr_st[i] === ST_EAT || game.night.eat[place.cr_id[i]] > 0;
+  return pose.game === 1 && eating ? pose.frame : -1;
 }
 
 export function wild_pose(fx, game, i, now, motion) {
@@ -402,7 +405,7 @@ export function wild_pose(fx, game, i, now, motion) {
   pose.game = game_pictures(fx, game, i);
   if (pose.game === 1 && pose.bob === 1) pose.dy = 0;   // her idle frames move her, not a pixel of bob
   pose.curl = pose.game === 1 ? pose.frame : pose.beat;
-  pose.eat = eat_frame(pose, game_here(game).cr_st[i]);
+  pose.eat = eat_frame(pose, game, i);
   pose.at = pose.idle;
   if (pose.step >= 0) pose.at = CREATURE_IDLE_FRAMES + (Math.floor(now / WILD_WALK_MS) % CREATURE_WALK_FRAMES);
   pose.face = fx.beat_face[i] !== 0 ? fx.beat_face[i] : game_here(game).cr_face[i];
