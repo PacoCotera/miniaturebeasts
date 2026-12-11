@@ -7,7 +7,7 @@ import { game_new } from '../../../src/state/game.mjs';
 import { expedition_start } from '../../../src/rules/expedition.mjs';
 import { names_order } from '../../../src/rules/loika-names.mjs';
 
-const BAKED = new URL('../../../baked/', import.meta.url).pathname;
+const BAKED = process.env.ECON_BAKED || new URL('../../../baked/', import.meta.url).pathname;
 const bytes = (p) => new Uint8Array(readFileSync(p));
 let TILES = null;
 
