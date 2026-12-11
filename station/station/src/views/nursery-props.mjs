@@ -117,6 +117,12 @@ function nurseryAreas(zone, rowPics, first, chip) {
   return areas;
 }
 
+// What a finger presses on the arrival: each pod in the row, at least a finger high; the card's bars and cards are readings.
+function arrivalAreas(arrival, stands, zone) {
+  const width = zone.arrival.pods.w, height = Math.max(48, Math.round((width * 176) / 144));
+  return stands.map((stand, at) => ({ id: `pod.${arrival.first + at}`, rect: [stand.left, stand.foot - height, stand.width, height] }));
+}
+
 // The nursery. view: the pods view being built; m: { st, settings, ui, now, frameSpec }; spec: pods.json; req: the request collector.
 export function nurseryView(view, m, spec, req) {
   const { st, settings, ui } = m, now = m.now || Date.now(), Z = spec.regions.page.nursery, Sg = spec.strings.nursery, texts = [], order = ui.order ?? "newest";
@@ -169,7 +175,7 @@ export function nurseryView(view, m, spec, req) {
   view.line = { ok: ok === "hatch" ? Sg.hatch : ok === "shelve" ? Sg.toShelf : ok ? Sg.lookCloser : null, back: from, subject: "", need: "" };
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = first;
   view.nursery = { rows, caps, ring, first, ok, blue: !!blue };
-  view.areas = arrival ? [] : nurseryAreas(Z, rowPics, first, pad && ordered ? pad : null);
+  view.areas = arrival ? arrivalAreas(arrival, arriving.pods, Z) : nurseryAreas(Z, rowPics, first, pad && ordered ? pad : null);
   return view;
 }
 

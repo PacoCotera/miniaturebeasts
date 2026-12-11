@@ -53,15 +53,15 @@
    "words": "strings.refuse"
   },
   "keys": {
-   "rect": [636, 160, 328, 184], "offGrid": true, "component": "panel", "build": "keyGrid", "columns": 7, "rows": 4, "forms": { "grid": { "upTo": 28, "first": [636, 160, 40, 40], "pitch": [48, 48], "grid": [7, 4] } }, "label": { "px": 16, "weight": 400, "align": "centre", "lineTop": 10 },
+   "rect": [608, 152, 384, 216], "offGrid": true, "component": "panel", "build": "keyGrid", "columns": 7, "rows": 4, "forms": { "grid": { "upTo": 28, "first": [608, 152, 48, 48], "pitch": [56, 56], "grid": [7, 4] } }, "label": { "px": 16, "weight": 400, "align": "centre", "lineTop": 14 },
    "ids": "key.0 to key.27, index = 7 × row + column; a key whose page has no character in that place is not drawn and is not a target",
-   "rect of key i": "[636 + 48 × (i mod 7), 160 + 48 × floor(i / 7), 40, 40]"
+   "rect of key i": "[608 + 56 × (i mod 7), 152 + 56 × floor(i / 7), 48, 48]"
   },
-  "shift": { "rect": [636, 352, 88, 40], "offGrid": true, "component": "panel", "build": "keyGrid", "label": "strings.keys.shift", "states": { "off": "panel fill, label bone; also at the start of a name, where it does nothing", "on": "hairline fill (one step up, as the open tab), label bone: the next letter in the other case" } },
-  "space": { "rect": [732, 352, 136, 40], "offGrid": true, "component": "panel", "build": "keyGrid", "label": "strings.keys.space", "labelColour": "fog", "dim": "label `mist` while the field is full" },
-  "page": { "rect": [876, 352, 88, 40], "offGrid": true, "component": "panel", "build": "keyGrid", "label": "strings.keys.accents on the letters page, strings.keys.letters on the accents page, in the grid's case" },
-  "suggest": { "rect": [636, 408, 160, 40], "offGrid": true, "component": "panel", "build": "keyGrid", "label": "strings.keys.suggest" },
-  "done": { "rect": [804, 408, 160, 40], "offGrid": true, "component": "panel", "build": "keyGrid", "label": "strings.keys.done", "dim": "label `mist` while the name cannot be saved" }
+  "shift": { "rect": [608, 376, 104, 40], "offGrid": true, "component": "panel", "build": "keyGrid", "label": "strings.keys.shift", "states": { "off": "panel fill, label bone; also at the start of a name, where it does nothing", "on": "hairline fill (one step up, as the open tab), label bone: the next letter in the other case" } },
+  "space": { "rect": [720, 376, 160, 40], "offGrid": true, "component": "panel", "build": "keyGrid", "label": "strings.keys.space", "labelColour": "fog", "dim": "label `mist` while the field is full" },
+  "page": { "rect": [888, 376, 104, 40], "offGrid": true, "component": "panel", "build": "keyGrid", "label": "strings.keys.accents on the letters page, strings.keys.letters on the accents page, in the grid's case" },
+  "suggest": { "rect": [608, 424, 188, 40], "offGrid": true, "component": "panel", "build": "keyGrid", "label": "strings.keys.suggest" },
+  "done": { "rect": [804, 424, 188, 40], "offGrid": true, "component": "panel", "build": "keyGrid", "label": "strings.keys.done", "dim": "label `mist` while the name cannot be saved" }
  },
  "keys": {
   "pages": {

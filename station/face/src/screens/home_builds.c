@@ -125,7 +125,7 @@ static void place_draw(int i, const int b[4], void *vc) {
   snprintf(reg, sizeof reg, "tile.%d", i); v_region(reg, LAYER_PAINTED);
   snprintf(nm, sizeof nm, "tile.%d", i); v_slot(nm, wl, glyph, x, y, w, h, !free_ && *wl);   /* a housed place is its well, by form (fix 2 F4) */
   v_region(reg, LAYER_CHROME);
-  snprintf(nm, sizeof nm, "tile.%d.recess", i); recess_draw(c, nm, x, y, w, h, !free_);   /* a free place is its recess, nothing in it */
+  snprintf(nm, sizeof nm, "tile.%d.recess", i); recess_draw(c, nm, x, y, w, h, !free_ || strcmp(c->sp, "habitat") == 0);   /* a free place is its recess; up close it is not pressable: no frame */
   v_name(reg); snprintf(nm, sizeof nm, "tile.%d.thumb", i);
   int hasFrom = c->level < 16 && *from && wire_asset_slot(from) >= 0, hasTo = housed && *pic && wire_asset_slot(pic) >= 0, dith = c->level < 16 && (hasFrom || hasTo);
   int dim = out && *pic && wire_asset_slot(pic) >= 0 && !dith;   /* R4b-1b: a carried mibi's thumbnail dimmed, v_dither_window level 8 of 16 (r4b-gate Rulings 4) */

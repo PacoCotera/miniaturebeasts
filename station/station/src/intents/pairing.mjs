@@ -15,6 +15,9 @@ export function openPair(h, a, bId = null) {
 }
 const leave = (h) => { const p = pods(h), a = p.pair && S.mibiById(h.st, p.pair.aId); p.view = "nursery"; p.pair = null; if (a) h.ui.hab.id = a.id; h.goto(a ? "habitat" : "vivarium"); };
 
+// A finger on an arrow, or on the other parent's picture (the face's touch areas, views/pairing-props.mjs), steps as the pad does.
+const TOUCH_STEP = { prev: "step:left", next: "step:right", other: "step:right" };
+export const pairVerb = (target, verb) => (verb === "confirm" ? TOUCH_STEP[target] ?? verb : verb);
 export function pairIntent(h, target, verb) {
   const p = pods(h), x = p.pair, a = x && S.mibiById(h.st, x.aId); if (!a) { if (verb === "back") leave(h); return; }
   if (verb === "back") return leave(h);

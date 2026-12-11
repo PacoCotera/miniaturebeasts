@@ -46,8 +46,9 @@ function ringArrival(h, at) {
   arrival.first = firstShown(at, arrival.first, visible, arrivingPods(h.st, arrival).length);
 }
 // ✓ on the arrival: when the ring is off a new look and another pod has one, the first press moves the ring there; then ✓ shelves.
-function arrivalPress(h, verb) {
+function arrivalPress(h, verb, target = "") {
   const arrival = pods(h).arrival, count = arrivingPods(h.st, arrival).length;
+  if (verb === "confirm" && target.startsWith("pod.")) ringArrival(h, +target.slice(4));   // a finger on a pod: the ring goes to it, then ✓
   if (verb === "step:left" || verb === "step:right") return ringArrival(h, ringMoved(arrival.at, verb === "step:left" ? -1 : 1, count));
   if (verb !== "confirm") return;
   const ahead = newPodAhead(h.st, arrival);
@@ -79,7 +80,7 @@ const clamp = (value, low, high) => (value < low ? low : value > high ? high : v
 
 export function nurseryIntent(h, target, verb) {
   if (verb?.startsWith("scroll:")) return pods(h).arrival ? undefined : dragShelf(h, verb);
-  if (pods(h).arrival && verb !== "back") return arrivalPress(h, verb);
+  if (pods(h).arrival && verb !== "back") return arrivalPress(h, verb, target);
   if (verb === "confirm" && target === "order") return nurseryIntent(h, "", "step:right");
   if (verb === "confirm") { if (target === "shelf") return; touchRing(h, target); }
   const p = pods(h), rows = rowsOf(h), caps = N.capsulesOf(h.st, h.settings, h.now()), ring = ringOf(h.st, p, rows), set = (r) => { p.ring = r; p.first = firstFor(r, p.first, visible(h), rows.length); };

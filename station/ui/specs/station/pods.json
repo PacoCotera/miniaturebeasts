@@ -76,9 +76,13 @@
    "pair": {"note": "The pairing screen (walk-4 picture 6 with the owner's 10:4x readout and kin line; round 2, station step 8-5): the two picks standing (the game's signed per-coat stands), four example young shown grown, where the young can land (the tint and shade bars with the parents' marks, the marking cards with new tags, green), the copies under each name, the aim and the chances on it, the kin line, Pair them. The stage picture is `pairing`; the words are placed from here.",
     "title": {"x": 22, "baseline": 30, "role": "glass.chapter"},
     "crumb": {"x": 22, "baseline": 58, "role": "glass.caption"},
-    "stand": {"y": 34, "w": 120, "h": 110, "ax": 40, "bx": 370},
-    "plus": {"cx": 265, "baseline": 88, "role": "glass.name"},
-    "kin": {"cx": 265, "baseline": 110, "role": "glass.caption", "w": 150},
+    "stand": {"y": 34, "w": 120, "h": 110, "ax": 24, "bx": 354},
+    "arrow": {
+      "w": 48, "h": 48, "radius": 12, "gap": 4, "baseline": 29, "role": "glass.name",
+      "note": "touch: the arrows that pick the other parent, a box each at the two sides of her picture (gap px from it), the glyph in the box; a tap on her picture steps to the next"
+    },
+    "plus": {"cx": 224, "baseline": 88, "role": "glass.name"},
+    "kin": {"cx": 224, "baseline": 110, "role": "glass.caption", "w": 150},
     "name": {"baseline": 166, "role": "glass.name", "h": 24, "radius": 12, "w": 120, "up": 17},
     "rest": {"baseline": 184, "role": "glass.caption"},
     "copies": {"baseline": 186, "pitch": 14, "role": "glass.caption", "plate": {"dy": 0, "h": 32, "radius": 10}},

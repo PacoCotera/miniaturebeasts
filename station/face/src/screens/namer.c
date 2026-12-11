@@ -1,7 +1,7 @@
 /* The namer, an overlay over one mibi up close (namer.json): drawn after the screen beneath, before the frame's words, so the ring and the message plate stand over it. Its words are `panel` and `text` in two
    compositions, `keyGrid` (the keys: each a panel with one label, a focus target at its rectangle) and `nameField` (the well, the name, the selection behind it and the caret after it). The characters of the keys, the field's name and state,
    the say line and the dimmed keys are props (`overlay.regions`), never the spec. While it is open its graph (namer.json focus.graph over the targets the props list) is the only one: the screen beneath draws no ring and takes no key.
-   A key a page does not draw has no node and no target (the props label is null). Rectangles: the key i of the grid is [x + pitch (i mod columns), y + pitch (i div columns), 40, 40]; the others are the spec's. */
+   A key a page does not draw has no node and no target (the props label is null). Rectangles: the key i of the grid is [x + pitch (i mod columns), y + pitch (i div columns), 48, 48]; the others are the spec's. */
 #include "screens.h"
 #include "../vocab/vocab.h"
 #include "../vocab/words.h"
@@ -68,7 +68,7 @@ static void build_mods(void) {
   v_srect(N, "regions.suggest.rect", r); spec_str(N, "strings.keys.suggest", s, sizeof s); key_face("suggest", "suggest", r, strcmp(c, "act.suggest") == 0, v_scol(N, "colours.key.fill"), s, v_scol(N, "colours.key.label"));
   v_srect(N, "regions.done.rect", r); spec_str(N, "strings.keys.done", s, sizeof s); key_face("done", "done", r, strcmp(c, "act.done") == 0, v_scol(N, "colours.key.fill"), s, v_scol(N, doneDim ? "colours.done.labelDim" : "colours.done.label"));
 }
-/* the ring over the focused target, lifted 2 px: 5 px outside its key as drawn (50 x 50 on a 48 pitch over 40 px keys) */
+/* the ring over the focused target, lifted 2 px: the key's own box */
 static void build_ring(void) {
   const char *c = cur(); int box[4]; if (!*c || anim_holding()) return; target_rect(c, box); if (box[2] <= 0) return; box[1] -= v_si(N, "focus.targets.key.lift", 2);
   v_region("focus", LAYER_CHROME); word_focusRing("focus", N, "focus.targets.key", box);   /* every namer target wears the key's shape (the other targets' names hold a dot and no path reaches them) */

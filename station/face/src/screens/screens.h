@@ -50,6 +50,13 @@ int library_tick(uint32_t now);   /* a breathing swap or a glint step is due: Ho
 void vivarium_words(void);   /* the Vivarium (the collection v2 design): the field (the room view, the house view or the Tucked away page), the chip row and the card (screens/vivarium.c) */
 int vivarium_focus(focus_target_t *out, int cap);
 void vivarium_key(int code);
+#define TAP_MIN 48   /* the least a finger's target is, in face px, wide and tall (touch) */
+typedef int (*tap_ok_fn)(const char *id);   /* the ids a finger presses */
+typedef int (*tap_figure_fn)(const char *id, int r[4]);   /* a target's figure drawn above its box */
+int screens_hit(screens_focus_fn fn, int x, int y, int min, tap_ok_fn ok, tap_figure_fn figure, char *id, int cap);   /* the target under a finger; see screens.c */
+void screens_tap_on(const char *cur_path, const char *id);   /* the ring there first, then ✓ on it */
+void screens_tap_target(screens_focus_fn fn, const char *cur_path, int min, tap_ok_fn ok, tap_figure_fn figure, int x, int y);
+void hatchcard_tap(int x, int y);   /* a finger on the hatch card: ✓ Name her when it is on her capsule */
 void vivarium_tap(int x, int y);   /* a finger on the glass at (x, y) in face px (screens_tap) */
 void wall_words_all(const char *cur);   /* the Wall: the room rail, the toolbar, the wall of portraits and the card (screens/wall.c) */
 int wall_target_box(const char *id, int r[4]);   /* a Wall target's box as the words place it: 0 when there is none */

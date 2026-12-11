@@ -164,3 +164,10 @@ int hatchcard_focus(focus_target_t *out, int cap) {
 }
 /* a key while the card is open: ✓ and ← and the room keys say an intent for its target (screen "hatchcard"); the pad does nothing */
 void hatchcard_key(int code) { screens_key_graph(code, H, NULL, NULL, NULL, &(screens_keys_t){ .cur_path = "overlay.focus.cur" }); }
+/* a finger on the card: on her in her capsule it is ✓ Name her; the bars, the faces and the words are readings and take no touch */
+void hatchcard_tap(int x, int y) {
+  int r[4]; v_srect(H, "regions.capsule.rect", r); char id[48];
+  int on_her = x >= r[0] && y >= r[1] && x < r[0] + r[2] && y < r[1] + r[3];
+  if (!on_her || spec_str("props", "overlay.focus.targets.0.id", id, sizeof id) <= 0) return;
+  screens_say("intent", id, "tap");
+}
