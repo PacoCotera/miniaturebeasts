@@ -117,13 +117,25 @@ function slab_hash(seed, cell, feat) {
   return dice_end(hash);
 }
 
+// Among the home kinds the roster holds (in the home list's order), the one at hash modulo their count: a save made before a home kind
+// entered never finds a pod of it. A roster holding none of them (no game has one) answers the first.
+function home_kind_held(roster, hash) {
+  const held = [];
+  for (let k = 0; k < HOME_KINDS.length; k++) {
+    for (let i = 0; i < roster.count; i++) {
+      if (roster.sp[i] === HOME_KINDS[k]) { held.push(HOME_KINDS[k]); break; }
+    }
+  }
+  return held.length === 0 ? HOME_KINDS[0] : held[hash % held.length];
+}
+
 // The kind of the pod found under slab `feat` of the place `cell` (the reference's pushSlab): among the creatures the realm lists in the
 // cell (the list's order; the rewrite's places have no cave), the one at hash(seed, 'slab', key, feature)
-// modulo their count; with none there, among the region's kinds, the one at hash(seed, 'slab', key) modulo their count.
+// modulo their count; with none there, among the home kinds the roster holds, the one at hash(seed, 'slab', key) modulo their count.
 export function pods_slab_kind(roster, seed, cell, feat) {
   let here = 0;
   for (let i = 0; i < roster.count; i++) if (roster.cell[i] === cell && roster.cv[i] === 0) here += 1;
-  if (here === 0) return HOME_KINDS[slab_hash(seed, cell, -1) % HOME_KINDS.length];
+  if (here === 0) return home_kind_held(roster, slab_hash(seed, cell, -1));
   let pick = slab_hash(seed, cell, feat) % here;
   for (let i = 0; ; i++) {
     if (roster.cell[i] !== cell || roster.cv[i] !== 0) continue;
