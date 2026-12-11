@@ -20,7 +20,7 @@ import { far_hold_cells } from '../../../src/rules/far-hold.mjs';
 import { place_ensure } from './world.mjs';
 import {
   ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, CHECK_PICK, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_TAKE_CHARGE,
-  CHECK_TAKE_DEW, CHECK_READ_MARK, CHECK_TAKE_TUFT, CHECK_PRESS_STONE, CHECK_PRESS_TREE, CHECK_FACE_STONE, CHECK_FACE_MARK, CHECK_PUSH,
+  CHECK_TAKE_DEW, CHECK_READ_MARK, CHECK_TAKE_TUFT, CHECK_PRESS_STONE, CHECK_PRESS_TREE, CHECK_FACE_STONE, CHECK_FACE_MARK, CHECK_PUSH, CHECK_POD, CHECK_DIG_POD,
 } from '../../../src/data/codes.mjs';
 import { DIR_DX, DIR_DY, WHY_OPEN, WHY_EDGE } from '../../../src/data/walk.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../../../src/data/pieces.mjs';
@@ -30,7 +30,7 @@ import { PHASE_SEALED } from '../../../src/data/end.mjs';
 import { DAY_LIGHT } from '../../../src/data/day.mjs';
 
 const ACT_OF = [ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT];
-const TAKES = new Set([CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_READ_MARK, CHECK_TAKE_TUFT, CHECK_PRESS_STONE, CHECK_PRESS_TREE, CHECK_PUSH]);
+const TAKES = new Set([CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_READ_MARK, CHECK_TAKE_TUFT, CHECK_PRESS_STONE, CHECK_PRESS_TREE, CHECK_PUSH, CHECK_POD, CHECK_DIG_POD]);
 const key = (cell, x, y, d) => cell * 100000 + x * 1000 + y * 10 + d;
 
 // Press and count what the hold gained or lost (by the act the bot meant), into ctx.log.
@@ -69,7 +69,13 @@ function wanted(ctx, lv) {
       if (seen_is_seen(g, lv, x, y) && marks_check_a(g, lv, s) > 0) out.push({ x, y, s, kind: k });
     } else if (k === FEAT_CUP) {
       if (g.hold.mat[MAT_S] < CAP && seen_is_seen(g, lv, x, y) && cup_full(lv, piece, s)) out.push({ x, y, s, kind: k });
+    } else if (k === FEAT_SLAB) {
+      if (seen_is_seen(g, lv, x, y) && !ctx.tried.has(g.cell * 10000 + y * 100 + x)) out.push({ x, y, s, kind: k, once: 1 });
     }
+  }
+  for (let i = 0; i < lv.pod_n; i++) {
+    const x = lv.pod_x[i], y = lv.pod_y[i];
+    if (g.hold.pod_n < ctx.pods_max && seen_is_seen(g, lv, x, y) && !ctx.tried.has(g.cell * 10000 + y * 100 + x)) out.push({ x, y, s: i, kind: 99, once: 1 });
   }
   return out;
 }
@@ -153,7 +159,13 @@ export function work_place(ctx, until) {
     if (!list.length) return 'done';
     const goals = stands_of(lv, ctx, list);
     const here = g.y * 64 + g.x;
-    if (goals.has(here)) { if (face_and_act(ctx, lv, goals.get(here))) continue; ctx.bad.add(key(g.cell, g.x, g.y, 9)); }
+    if (goals.has(here)) {
+      const f = goals.get(here);
+      if (f.once) ctx.tried.add(g.cell * 10000 + f.y * 100 + f.x);
+      if (face_and_act(ctx, lv, f)) continue;
+      if (!f.once) ctx.bad.add(key(g.cell, g.x, g.y, 9));
+      continue;
+    }
     const path = bfs(ctx, lv, g.x, g.y, new Set([...goals.keys()].filter((k) => k !== here)));
     if (!path || !path.length) return 'done';
     const px = g.x, py = g.y;

@@ -52,7 +52,7 @@ function score(ctx, cell, to) {
 export function expedition(ctx, until) {
   const { g, set } = ctx;
   ctx.log = { gain: [{}, {}, {}], lost: [0, 0, 0], places: 0, crossings: 0, hits: 0, broke: 0, ended: 0, pods: g.hold.pod_n };
-  ctx.visited = new Set(); ctx.called = new Set(); ctx.bad = new Set(); ctx.presses = 0;
+  ctx.visited = new Set(); ctx.called = new Set(); ctx.bad = new Set(); ctx.tried = new Set(); ctx.presses = 0; ctx.pods_max ??= 2;
   const day0 = g.days, shield0 = g.dock.exp_shield;
   // set out from the cell the cursor is on; the start map first
   for (const c of land_missing(set.world, land_need(g, set.world.realm, set.has))) place_ensure(set, c);

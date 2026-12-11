@@ -1,0 +1,14 @@
+import { world_open, game_start } from './world.mjs';
+import { expedition } from './trip.mjs';
+import { link_new, dock_in, lift_out } from './dock.mjs';
+const set = world_open(1), g = game_start(set);
+const ctx = { set, g, pol: { max_far: 2, avoid_storm: true, chase: false, warm_ok: true, fruit: true } };
+const link = link_new(Math.random);
+const log = expedition(ctx, 300);
+console.log('exp', JSON.stringify(log.gain), 'bay', g.bay.count);
+const r = dock_in(link, g, 1e9);
+const st = r.st;
+console.log('docked', JSON.stringify(r.docked).slice(0, 200), 'opened', JSON.stringify(r.opened).slice(0, 300));
+console.log('before', r.before, 'after', st.e, st.d, st.s, 'tray', st.tray.length, 'mibis', st.mibis.length, 'caps', st.caps.map((c) => c && Object.keys(c).join()));
+lift_out(link, g, 1e9 + 1000);
+console.log('after lift bay', g.bay.count, 'seated', g.dock.seated, 'shield', g.dock.shield);
