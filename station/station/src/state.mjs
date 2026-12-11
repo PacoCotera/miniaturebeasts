@@ -559,19 +559,27 @@ export function seeAtHome(st, m, habit) {
   return r;
 }
 const watchClocks = new WeakMap();   // st -> { id: ms }, never saved
-// The resident shown on Habitat, watched for dtMs (clamped to 250 ms a frame). At watchMs of awake time the watch is done: it records the first of the frame's habits it has not been seen doing and earns for it; with none left it earns the day's one if none was paid today. The clock then starts over.
-export function benchWatch(st, sv, m, dtMs, settings = DEFAULT_SETTINGS) {
-  const none = { ok: false, earned: 0 };
-  if (!m || m.released || carriedIds(st, sv).includes(m.id)) return none;
-  const fr = frameFor(m), habit = fr && (fr.habits || []).find((h) => !FIELD_ONLY_HABITS.includes(h) && !habitsOf(m).includes(h));
-  let C = watchClocks.get(st); if (!C) watchClocks.set(st, C = {});
-  const need = settings.watchMs ?? WATCH_MS, dt = Math.max(0, Math.min(250, +dtMs || 0)); C[m.id] = (C[m.id] || 0) + dt;
-  if (C[m.id] < need) return { ok: true, earned: 0, habit: null };
-  C[m.id] = 0;
-  if (habit) { const r = seeAtHome(st, m, habit); return { ok: true, earned: r.ok ? HABIT_DATA : 0, habit: r.ok ? habit : null }; }
+const unseenHabit = (mibi) => { const fr = frameFor(mibi); return fr && (fr.habits || []).find((name) => !FIELD_ONLY_HABITS.includes(name) && !habitsOf(mibi).includes(name)); };
+// The watch clock of one resident: adds the frame's time (clamped to 250 ms) and says whether the watch is done; a done watch starts over.
+function tickWatchClock(st, mibi, dtMs, need) {
+  let clocks = watchClocks.get(st); if (!clocks) watchClocks.set(st, clocks = {});
+  clocks[mibi.id] = (clocks[mibi.id] || 0) + Math.max(0, Math.min(250, +dtMs || 0));
+  if (clocks[mibi.id] < need) return false;
+  clocks[mibi.id] = 0; return true;
+}
+// A done watch pays: the first habit not yet seen, else the day's one if none was paid today.
+function payWatch(st, mibi, habit) {
+  if (habit) { const seen = seeAtHome(st, mibi, habit); return { ok: true, earned: seen.ok ? HABIT_DATA : 0, habit: seen.ok ? habit : null }; }
   if (paidToday(st)) return { ok: true, earned: 0, habit: null };
   st.d += HABIT_DATA; paidDay.set(st, st.turn | 0);
   return { ok: true, earned: HABIT_DATA, habit: null };
+}
+// The resident shown on Habitat, watched for dtMs (clamped to 250 ms a frame). At watchMs of awake time the watch is done: it records the first of the frame's habits it has not been seen doing and earns for it; with none left it earns the day's one if none was paid today. The clock then starts over.
+export function benchWatch(st, sv, mibi, dtMs, settings = DEFAULT_SETTINGS) {
+  if (!mibi || mibi.released || carriedIds(st, sv).includes(mibi.id)) return { ok: false, earned: 0 };
+  const habit = unseenHabit(mibi);
+  if (!tickWatchClock(st, mibi, dtMs, settings.watchMs ?? WATCH_MS)) return { ok: true, earned: 0, habit: null };
+  return payWatch(st, mibi, habit);
 }
 
 // --- pods: identify, read, glint, compare, return ----------------------------------------------------
