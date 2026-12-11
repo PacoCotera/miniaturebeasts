@@ -14,13 +14,10 @@ import { createRequire } from "node:module";
 import { decode } from "../../genome-stamp/src/decode.mjs";
 import { sameGenome } from "../../genome-stamp/src/codec.mjs";
 import { frameFor } from "../../genome-stamp/src/frames.mjs";
-import { createApp, loadFrames as loadCaddyFrames } from "../../caddy/app.mjs";
 import { decodePNG } from "../../ui/png.mjs";
 import { readGroups, mergeGroups, writeGroups, missingFrom, groupBytes } from "../../ui/tools/groups.mjs";
 import { fixtureStorage, fixtureRealm } from "./fixture-save.mjs";
-import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
-import http from "node:http";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PW_DIR ? path.join(process.env.PW_DIR, "node_modules/playwright") : "playwright");
@@ -29,21 +26,13 @@ const root = path.resolve(here, "../..");
 // JOURNEY_SMALL=1 (the release check): one play-through of the Station: the fixture, a crate carried home and opened (Dock), Pods' reading room (identify, read, Compare), Create, Grow and the Incubator's hatch; then the face, text and request checks at the end. The full journey (the other sections) is run by a builder for what they changed.
 const SMALL = !!process.env.JOURNEY_SMALL;
 const types = { ".html": "text/html", ".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".css": "text/css", ".md": "text/markdown", ".wasm": "application/wasm" };
-// The Caddy service in mock mode beside the static server, its calls proxied under /caddy-api/ as the sandbox server's web server does.
-loadCaddyFrames();
-const caddyData = mkdtempSync(path.join(tmpdir(), "mb-caddy-journey-"));
-let caddy = createApp({ dataDir: caddyData, painter: "mock", mockDelay: 1, tickMs: 200 });
-let caddyServer = createServer((req, res) => caddy.handle(req, res));
-await new Promise((r) => caddyServer.listen(0, "127.0.0.1", r)); caddy.start();
-let caddyPort = caddyServer.address().port, caddyUp = true, caddyGrowCalls = 0;   // the /grow calls the page made: none, since Grow and Cross paint nothing
+// No Caddy service behind /caddy-api/, as in tools/sandbox-server.mjs: the page copes. The /grow calls the page made are counted: none, since Grow and Cross paint nothing.
+let caddyGrowCalls = 0;
 const server = createServer((req, res) => {
-  if (req.url.startsWith("/caddy-api/")) {
-    if (req.url.includes("/grow")) caddyGrowCalls++;
-    if (!caddyUp) { res.writeHead(502); res.end("the Caddy service is down"); return; }
-    const up = http.request({ host: "127.0.0.1", port: caddyPort, path: req.url, method: req.method, headers: req.headers }, (r2) => { res.writeHead(r2.statusCode, r2.headers); r2.pipe(res); });
-    up.on("error", () => { res.writeHead(502); res.end(); }); req.pipe(up); return;
-  }
-  let p = path.join(root, decodeURIComponent(req.url.split("?")[0]).replace(/^\/sandbox\//, "/"));
+  if (req.url.startsWith("/caddy-api/")) { if (req.url.includes("/grow")) caddyGrowCalls++; res.writeHead(502); res.end(); return; }
+  const urlPath = decodeURIComponent(req.url.split("?")[0]);   // /sandbox/ is the station/ folder; the page also imports the repo's src/ and baked/ by absolute path (../../../src)
+  const faceFile = urlPath.match(/^\/sandbox\/face\/dist\/([\w.-]+)$/);   // the built face: the files tools/build-station-face.sh keeps, which tools/stage-station.sh puts under face/dist/
+  let p = faceFile ? path.join(path.resolve(root, ".."), "tools/station-face", faceFile[1]) : /^\/sandbox\//.test(urlPath) ? path.join(root, urlPath.replace(/^\/sandbox\//, "/")) : path.join(path.resolve(root, ".."), urlPath);
   if (existsSync(p) && statSync(p).isDirectory()) p = path.join(p, "index.html");
   if (!existsSync(p)) { res.writeHead(404); res.end("not found"); return; }
   res.writeHead(200, { "content-type": types[path.extname(p)] ?? "application/octet-stream" });
@@ -272,9 +261,9 @@ s = await st();
 await frameShot("nursery-growing");
 { const u0 = await page.evaluate(() => window.__st.msg); expect(/^In a capsule\. It will be ready in about /.test(u0), "the page says it is in a capsule and when it will be ready: " + u0); }
 const csG = await capsules(); await press("confirm", 300); expect((await page.evaluate(() => window.__st.msg)) === sN.plateGrowing.replace("{n}", String(Math.max(1, csG[0].left))), "✓ on a growing capsule says it is still growing: " + (await page.evaluate(() => window.__st.msg)));
-// Grow paints nothing: the mibi is drawn from its layers, nothing joins the outbox and no job reaches the Caddy service
+// Grow paints nothing: the mibi is drawn from its layers, nothing joins the outbox and no call reaches the Caddy service
 s = await st(); expect(s.outbox.length === 0, "Grow leaves the outbox empty: " + JSON.stringify(s.outbox));
-expect(caddy.state.jobs.length === 0 && caddyGrowCalls === 0, "no job and no /grow call reached the Caddy service");
+expect(caddyGrowCalls === 0, "no /grow call reached the Caddy service");
 // the first capsule's time is up (the developer's ready, as the old journey's): ready to hatch, the pill counts it, ✓ is Hatch
 await page.evaluate(() => { window.__st.ST.caps[0].early = true; }); await page.waitForTimeout(500);
 { const t = await nurTexts(), cs = await capsules();
@@ -355,8 +344,7 @@ const adult = s.mibis.find((m) => m.name !== "Moss" && m.name !== "Dot");
 const s2 = (await st()).s; await page.evaluate((id) => window.__st.returnMibi(id), adult.id);   // the rule, to free a place for what follows; the gate by keys is vivarium-card
 s = await st(); expect(s.s === s2 && s.mibis.find((m) => m.id === adult.id).released && s.releases.at(-1).id === adult.id, "returned, paying no Essence, and released");
 await toHome( 200);
-// 13. Grow with the service down: it works as it always does and paints nothing, so nothing waits and nothing is queued
-caddyUp = false;
+// 13. Grow with no service: it works as it always does and paints nothing, so nothing waits and nothing is queued
 await page.evaluate(() => window.__st.addMaterials(10, 10, 10));
 await press("research", 300);
 await toBand(loika2.id, "grow");
@@ -756,8 +744,8 @@ await assertFace("the fresh world");
 const checksFile = process.env.STATION_CHECKS || path.join(tmpdir(), "mb-station-checks.json");
 writeFileSync(checksFile, JSON.stringify(checks));
 console.log("recorded " + checks.shots.length + " screenshot points for the layer checks in " + checksFile);
-expect(caddy.state.jobs.length === 0 && caddyGrowCalls === 0, "the whole journey: Grow and Cross painted nothing, no /grow call and no job reached the Caddy service: " + JSON.stringify([caddy.state.jobs.length, caddyGrowCalls]));
-await browser.close(); server.close(); caddy.stop(); caddyServer.close();
+expect(caddyGrowCalls === 0, "the whole journey: Grow and Cross painted nothing, no /grow call reached the Caddy service: " + caddyGrowCalls);
+await browser.close(); server.close();
 if (errors.length) { console.error("journey failed:\n" + errors.join("\n")); process.exit(1); }
 // The milestones whose screens are not on the face yet: their steps are listed from journey-pending/ on every run and run when the screen is built.
 { const dir = path.join(here, "journey-pending"), files = readdirSync(dir).filter((f) => f.endsWith(".mjs")).sort();
