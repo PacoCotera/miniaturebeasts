@@ -18,6 +18,14 @@ import { land_need, land_missing } from '../../../src/store/land.mjs';
 import { fit_added } from '../../../src/rules/fit.mjs';
 import { far_hold_cells } from '../../../src/rules/far-hold.mjs';
 import { place_ensure } from './world.mjs';
+import { game_here as here_of } from '../../../src/state/game.mjs';
+import { feed_sees } from '../../../src/rules/feed.mjs';
+import { night_fed_of, night_is_named, day_part } from '../../../src/state/night.mjs';
+import { hold_pod_room } from '../../../src/rules/hold.mjs';
+import { SP_FLAGS, SPF_ROUTINE, SPF_EATS } from '../../../src/data/species.mjs';
+import { FEAT_BUSH } from '../../../src/data/walk.mjs';
+import { CHECK_OFFER, CHECK_OFFER_HOLD, CHECK_TAKE_HER, ACT_WAIT } from '../../../src/data/codes.mjs';
+import { PART_NIGHT } from '../../../src/data/day.mjs';
 import {
   ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, CHECK_PICK, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_TAKE_CHARGE,
   CHECK_TAKE_DEW, CHECK_READ_MARK, CHECK_TAKE_TUFT, CHECK_PRESS_STONE, CHECK_PRESS_TREE, CHECK_FACE_STONE, CHECK_FACE_MARK, CHECK_PUSH, CHECK_POD, CHECK_DIG_POD,
@@ -41,8 +49,17 @@ export function press(ctx, action, tag) {
   ctx.presses++;
   for (let k = 0; k < 3; k++) {
     const d = g.hold.mat[k] - before[k];
+    if (d > 0 && ctx.lever && ((ctx.lever.cup2 && tag === 'dew') || (ctx.lever.tuft2 && tag === 'tuft')) && k === MAT_S && g.hold.mat[k] < CAP) { g.hold.mat[k] += 1; ctx.log.gain[k][tag + '-lever'] = (ctx.log.gain[k][tag + '-lever'] || 0) + 1; }
     if (d > 0) ctx.log.gain[k][tag] = (ctx.log.gain[k][tag] || 0) + d;
     else if (d < 0 && g.phase !== PHASE_SEALED) ctx.log.lost[k] += -d;
+  }
+  if (action === ACT_CALL && ctx.lever && ctx.lever.newkindD && g.phase === PHASE_PLACE) {
+    // lever: a first sighting of a kind in a new place gives 1 Data (the kind is seen in this place for the first time in this game)
+    const pl = here_of(g); ctx.kindSeen ??= new Set();
+    for (let i = 0; i < pl.cr_n; i++) {
+      const kk = pl.cr_sp[i] + ':' + g.cell;
+      if (pl.cr_hide[i] === 0 && !ctx.kindSeen.has(kk) && feed_sees(g, pl.cr_id[i])) { ctx.kindSeen.add(kk); if (g.hold.mat[MAT_D] < CAP) { g.hold.mat[MAT_D] += 1; ctx.log.gain[MAT_D]['kind-lever'] = (ctx.log.gain[MAT_D]['kind-lever'] || 0) + 1; } }
+    }
   }
   return g.spent !== spent || g.days !== days;
 }
@@ -77,7 +94,7 @@ function wanted(ctx, lv) {
   const pods = game_here(g).pod;
   for (let i = 0; i < pods.count; i++) {
     const x = pods.x[i], y = pods.y[i];
-    if (pods.hid[i] === 0 && g.hold.pod_n < ctx.pods_max && !ctx.tried.has(g.cell * 10000 + y * 100 + x)) out.push({ x, y, s: i, kind: 99, once: 1 });
+    if (pods.hid[i] === 0 && pods.loika[i] === -1 && g.hold.pod_n < ctx.pods_max && !ctx.tried.has(g.cell * 10000 + y * 100 + x)) out.push({ x, y, s: i, kind: 99, once: 1 });
   }
   return out;
 }
@@ -115,6 +132,7 @@ function act_here(ctx, lv) {
   const { g, set } = ctx;
   const code = finds_action(g, lv, set.world);
   if (code === CHECK_PICK && ctx.pol.fruit && g.hold.mat[MAT_S] < CAP - 1) { press(ctx, ACT_CONFIRM, 'fruit-pick'); return true; }
+  if (ctx.hunting && (code === CHECK_PRESS_STONE || code === CHECK_PRESS_TREE)) return false;   // the fruit in the hand is for her
   if (TAKES.has(code)) {
     const k = key(g.cell, g.x, g.y, g.facing) + g.trip.turn * 1e9;
     if (ctx.bad.has(k)) return false;
@@ -174,6 +192,107 @@ function sweep_step(ctx, lv) {
   return 1;
 }
 
+// ---- the fed-Loika route, played with the real presses: a wild named Loika in sight, fruit from a bush, offer it, stay the night, take her pod up.
+const abs_light = (g) => g.days * DAY_LIGHT + g.spent;
+function loika_target(ctx) {
+  const { g } = ctx, pl = here_of(g);
+  let best = -1, bd = 1e9;
+  for (let i = 0; i < pl.cr_n; i++) {
+    const id = pl.cr_id[i], sp = pl.cr_sp[i];
+    if ((SP_FLAGS[sp] & SPF_ROUTINE) === 0 || (SP_FLAGS[sp] & SPF_EATS) === 0 || pl.cr_hide[i] !== 0) continue;
+    if (night_fed_of(g.night, id) || !night_is_named(g.night, id) || !feed_sees(g, id)) continue;
+    const d = Math.abs(pl.cr_x[i] - g.x) + Math.abs(pl.cr_y[i] - g.y);
+    if (d < bd) { bd = d; best = i; }
+  }
+  return best;
+}
+// One step of the hunt: fruit from the nearest bush, then to her side and offer. Returns 1 when it pressed or walked, 0 when there is nothing to hunt.
+function hunt_step(ctx, lv) {
+  const { g, set } = ctx;
+  if (!hold_pod_room(g)) return 0;
+  const cell = g.cell;
+  ctx.hunt_n ??= {};
+  if ((ctx.hunt_n[cell] || 0) > 120) return 0;
+  const i = loika_target(ctx);
+  if (i < 0) return 0;
+  const pl = here_of(g), id = pl.cr_id[i], here = g.y * 64 + g.x;
+  let goals, target;
+  if (!g.carry) {
+    const bushes = [];
+    for (let s = 0; s < lv.feat_n; s++) if (lv.feat_kind[s] === FEAT_BUSH && !pl.bare[s] && seen_is_seen(g, lv, lv.feat_x[s], lv.feat_y[s])) bushes.push({ x: lv.feat_x[s], y: lv.feat_y[s] });
+    if (!bushes.length) return 0;
+    goals = stands_of(lv, ctx, bushes);
+    target = 'bush';
+  } else { goals = stands_of(lv, ctx, [{ x: pl.cr_x[i], y: pl.cr_y[i] }]); target = 'her'; }
+  ctx.hunt_n[cell] = (ctx.hunt_n[cell] || 0) + 1;
+  ctx.hunting = true;
+  if (!ctx.hunt0) ctx.hunt0 = { light: abs_light(g), fruit: 0, presses: ctx.presses };
+  if (goals.has(here)) {
+    const f = goals.get(here);
+    for (let d = 0; d < 4; d++) if (g.x + DIR_DX[d] === f.x && g.y + DIR_DY[d] === f.y) game_set_facing(g, d);
+    const code = finds_action(g, lv, set.world);
+    if (target === 'bush') {
+      if (code !== CHECK_PICK) { ctx.hunt_n[cell] += 20; return 0; }
+      press(ctx, ACT_CONFIRM, 'fruit-hunt'); ctx.hunt0.fruit++;
+      return 1;
+    }
+    if (code !== CHECK_OFFER && code !== CHECK_OFFER_HOLD) { ctx.hunt_n[cell] += 10; press(ctx, ACT_WAIT, 'wait'); return 1; }
+    press(ctx, ACT_CONFIRM, 'offer');
+    if (night_fed_of(g.night, id)) {
+      ctx.pending = { id, cell, hunt: ctx.hunt0, offer_light: abs_light(g), offer_presses: ctx.presses };
+      ctx.hunt0 = null; ctx.hunting = false;
+    }
+    return 1;
+  }
+  const path = bfs(ctx, lv, g.x, g.y, new Set([...goals.keys()].filter((k) => k !== here)));
+  if (!path || !path.length) { ctx.hunt_n[cell] += 30; return 0; }
+  const px = g.x, py = g.y;
+  press(ctx, ACT_OF[path[0]], 'walk');
+  if (g.x === px && g.y === py) ctx.bad.add(key(g.cell, px + DIR_DX[path[0]], py + DIR_DY[path[0]], 9));
+  return 1;
+}
+
+// The night with a fed Loika: work the place till dusk, camp (Wait) into the night, take her pod up, camp on to the next day.
+// Writes the pod's row into ctx.podlog. Returns when the day has turned (or the walk broke).
+export function overnight(ctx, day0) {
+  const { g, set } = ctx, p = ctx.pending, lv = () => set.world.lv[g.slot];
+  const alive = () => g.phase === PHASE_PLACE && g.days === day0 && g.strike.dark === 0 && g.dock.exp_shield > 0;
+  work_place(ctx, 520);
+  for (let w = 0; w < 700 && alive() && day_part(g.spent) < PART_NIGHT; w++) press(ctx, ACT_WAIT, 'wait');
+  const row = { seed: ctx.seed, fed_day: day0, hunt_light: p.offer_light - p.hunt.light, fruit: p.hunt.fruit, taken: 0 };
+  row.why = alive() ? '' : (g.days !== day0 ? 'day-turned' : g.strike.dark !== 0 ? 'strike' : 'shield');
+  if (alive()) {
+    const pods = here_of(g).pod;
+    let at = -1;
+    for (let i = 0; i < pods.count; i++) if (pods.loika[i] === p.id) at = i;
+    if (at < 0) row.why = 'no-pod-here';
+    if (at >= 0) {
+      const goals = stands_of(lv(), ctx, [{ x: pods.x[at], y: pods.y[at] }]);
+      for (let n = 0; n < 120 && alive(); n++) {
+        const here = g.y * 64 + g.x;
+        if (goals.has(here)) {
+          const f = goals.get(here);
+          for (let d = 0; d < 4; d++) if (g.x + DIR_DX[d] === f.x && g.y + DIR_DY[d] === f.y) game_set_facing(g, d);
+          if (finds_action(g, lv(), set.world) !== CHECK_TAKE_HER) { press(ctx, ACT_WAIT, 'wait'); continue; }   // another creature on her bed: wait for it to go
+          press(ctx, ACT_CONFIRM, 'take-her'); press(ctx, ACT_CONFIRM, 'take-her');
+          break;
+        }
+        const path = bfs(ctx, lv(), g.x, g.y, new Set([...goals.keys()].filter((k) => k !== here)));
+        if (!path || !path.length) { row.why = 'no-way'; break; }
+        const px = g.x, py = g.y;
+        press(ctx, ACT_OF[path[0]], 'walk');
+        if (g.x === px && g.y === py) ctx.bad.add(key(g.cell, px + DIR_DX[path[0]], py + DIR_DY[path[0]], 9));   // a creature stands in the way
+      }
+      if (!hold_pod_room(g)) row.why = 'case-full';
+      for (let i = 0; i < g.hold.pod_n; i++) if (g.hold.pod_loika[i] === p.id) { row.taken = 1; row.take_light = abs_light(g) - p.hunt.light; }
+    }
+  }
+  for (let w = 0; w < 400 && alive(); w++) press(ctx, ACT_WAIT, 'wait');
+  row.days_out = g.days - day0;
+  (ctx.podlog ??= []).push(row);
+  ctx.pending = null;
+}
+
 // Work the place he stands in until the light mark `until`, or nothing here is worth the walk. Returns 'done' or 'light'.
 export function work_place(ctx, until) {
   const { g, set } = ctx;
@@ -182,6 +301,8 @@ export function work_place(ctx, until) {
   let guard = 0;
   if (!called.has(g.cell)) { called.add(g.cell); press(ctx, ACT_CALL, 'call'); }
   while (g.phase === PHASE_PLACE && g.spent < until && guard++ < 400 && g.dock.exp_shield > 0 && g.strike.dark === 0) {
+    if (ctx.route && !ctx.pending && hunt_step(ctx, lv)) continue;
+    ctx.hunting = false;
     if (act_here(ctx, lv)) continue;
     const list = wanted(ctx, lv);
     if (!list.length) {

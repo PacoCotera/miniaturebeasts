@@ -8,7 +8,7 @@ export const ACTS = ['pair', 'room', 'tuck', 'bringout', 'mend', 'tier2', 'hatch
 
 export function books_new() {
   const z = () => ({ pair: 0, room: 0, tuck: 0, bringout: 0, mend: 0, tier2: 0, hatchnow: 0, secondpod: 0, sharpen: 0, cassette: 0, reachcassette: 0 });
-  return { spent: { e: z(), d: z(), s: z() }, earned: { e: 0, d: 0, s: 0 }, wanted: {}, stalls: [], acts: { pair: 0, hatch: 0, room: 0, tier2: 0, plates: 0 } };
+  return { spent: { e: z(), d: z(), s: z() }, earned: { e: 0, d: 0, s: 0 }, wanted: {}, stalls: [], home: [], blocks: {}, acts: { pair: 0, hatch: 0, room: 0, tier2: 0, plates: 0 } };
 }
 
 // the Station's stock moves only through the acts below and the dock's openBay (+ crate); each act is booked by the difference it made
@@ -60,12 +60,16 @@ export function visit(ctx, link, now, books) {
       if (S.restingLine(st, a, b, now)) { rested = true; continue; }
       pair = { a, b }; break;
     } if (pair) break; }
-    if (!pair) { if (rested) want('pair-rest'); break; }
+    if (!pair) {
+      if (rested) want('pair-rest');
+      for (const a of living) for (const b of living) if (b.id > a.id) { const why = S.pairBlock(st, doc, a, b, SETTINGS); if (why) { const k = String(typeof why === 'string' ? why : why.key || why.msg || JSON.stringify(why)).slice(0, 60); books.blocks[k] = (books.blocks[k] || 0) + 1; } }
+      break;
+    }
     const cost = S.crossCost(SETTINGS);
     if (!S.canPay(st, cost.e, cost.d, cost.s)) { want('pair', (cost.e > st.e ? 'energy ' : '') + (cost.s > st.s ? 'essence' : '')); break; }
     const r = booked(st, books, 'pair', () => S.pairPod(st, doc, pair.a, pair.b, SETTINGS, now, rng));
     if (!r.ok) break;
-    books.acts.pair++; want('pair');
+    books.acts.pair++; want('pair'); books.firstPair ??= ctx.day;
     while (st.tray.length && S.capsuleFree(st) >= 0) { if (!S.growPod(st, st.tray[0], SETTINGS, now).ok) break; }
   }
   // 5. the Probe: the chaser mends every plate and buys the upgrade; the others take the dock's two free plates
@@ -86,6 +90,34 @@ export function visit(ctx, link, now, books) {
     ctx.visits = (ctx.visits || 0) + 1;
     if (st.s >= 4) pay('cassette', 's', 2);
     if (ctx.visits % 3 === 0 && st.s >= 4) pay('reachcassette', 's', 4);
+  }
+  // 7b. the proposed sinks on "as played" with the cassette counts of cassettes-engine-1 (3 to 5 found a realm, about 2.5 used, one of them a reach cassette in half the realms): spend only
+  if (ctx.sinks2) {
+    const pay = (act, k, n) => { if (st[k] >= n) { st[k] -= n; books.spent[k][act] += n; books.acts[act] = (books.acts[act] || 0) + 1; return true; } want(act, k); return false; };
+    if (books.acts.pair > (ctx.pairs_seen || 0)) { ctx.pairs_seen = books.acts.pair; pay('secondpod', 's', 2); }
+    for (let k = 0; k < 2; k++) if (!pay('sharpen', 'd', 1)) break;
+    const c = (ctx.cass ??= { found: 0, avail: 0, used: 0, cap: 2 + (ctx.seed & 1), total: 3 + (ctx.seed % 3), reach: ctx.seed % 2 === 0, reachDone: false });
+    while (c.found < Math.floor(((ctx.day + 1) * c.total) / (ctx.days_total || 14))) { c.found++; c.avail++; }
+    if (c.avail > 0 && c.used < c.cap && books.acts.pair > c.used) {
+      const reach = c.reach && !c.reachDone;
+      if (pay(reach ? 'reachcassette' : 'cassette', 's', reach ? 4 : 2)) { c.avail--; c.used++; if (reach) c.reachDone = true; }
+    }
+  }
+  if (books.firstYoung === undefined && st.mibis.some((m) => m.from && m.from.how === 'cross')) books.firstYoung = ctx.day;
+  // 8. at home (played scenario): the watch of a resident by the Station's own benchWatch (a minute in focus: 240 frames of 250 ms), and the levers' home sources
+  if (ctx.homewatch) {
+    const living = st.mibis.filter((m) => !m.released);
+    ctx.visit_n = (ctx.visit_n || 0) + 1;
+    const who = pol.station.watch === 'all' ? living : pol.station.watch === 'one' && living.length ? [living[ctx.visit_n % living.length]] : [];
+    ctx.watched ??= new Set();
+    for (const m of who) {
+      let got = 0, habit = null;
+      for (let f = 0; f < 240 && !habit; f++) { const r = S.benchWatch(st, doc, m, 250, SETTINGS); if (r.habit) { habit = r.habit; got = r.earned; } }
+      if (got) books.home.push({ day: ctx.day, src: 'first-habit', k: 'd', n: got, m: m.id });
+      else if (ctx.lever.repeatD && !ctx.watched.has(m.id + ':' + ctx.day)) { st.d += 1; books.home.push({ day: ctx.day, src: 'repeat-habit', k: 'd', n: 1, m: m.id }); }
+      ctx.watched.add(m.id + ':' + ctx.day);
+    }
+    if (ctx.lever.resEss) for (const m of living) if (!ctx.watched.has('E' + m.id + ':' + ctx.day)) { ctx.watched.add('E' + m.id + ':' + ctx.day); st.s += 1; books.home.push({ day: ctx.day, src: 'resident', k: 's', n: 1, m: m.id }); }
   }
   return { e: st.e, d: st.d, s: st.s };
 }
