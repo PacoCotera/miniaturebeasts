@@ -1,6 +1,6 @@
-// The Rupar's game frames for tools/bake-creature-art.mjs (signed the same way, slot pixel/rupar-game/<name>): her idle (4, one a beat;
-// idle-2 is the file of idle-1 and idle-3 the file of idle-0) and her walk (6, one a half step). Her other poses keep the pictures the
-// game draws for her today.
+// The Rupar's game frames for tools/bake-creature-art.mjs (signed the same way, slot pixel/rupar-game/<name>): her idle (4, one a
+// beat; idle-2 is the file of idle-1 and idle-3 the file of idle-0) and her walk (6, one a half step). Her other poses keep her
+// idle, what the game draws for her when she eats, is alert or shakes.
 export const RUPAR_FRAMES = [
   { name: 'idle-0', sign: '37bd70d932',
     sha256: 'b69e4f2b3db5d9250c5d4e9a663a8a153e4ac53d3b528c087fa7cc93ebf90707' },

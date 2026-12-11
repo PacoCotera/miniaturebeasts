@@ -35,8 +35,8 @@ import { RUPAR_FRAMES, RUPAR_FOLDER } from './bake-rupar-frames.mjs';
 const SIZE = 32;
 const MINI_SIZE = 12;
 const options = {
-  ref: '', beats: '', frames: '', eat: '', poses: '', azkon: '', azkon_mini: '', untuva: '', tuikis: '', rupar: '', untuva_eat: '', untuva_sleep: '',
-  azkon_sleep: '', check: false,
+  ref: '', beats: '', frames: '', eat: '', poses: '', azkon: '', azkon_mini: '', untuva: '', tuikis: '', rupar: '',
+  untuva_eat: '', untuva_sleep: '', azkon_sleep: '', check: false,
 };
 for (let i = 2; i < process.argv.length; i++) {
   if (process.argv[i] === '--check') options.check = true;
@@ -58,7 +58,8 @@ for (let i = 2; i < process.argv.length; i++) {
 if (Object.entries(options).some(([name, value]) => name !== 'check' && !value)) {
   throw new Error('--ref <reference tree>, --beats <the pixel desk\'s beat marks folder>, --frames <her game frames folder> '
     + '--eat <her eat frames folder>, --poses <her alert and shake frames folder> --azkon <the Azkon\'s frames folder>, '
-    + '--azkon-mini <her signed mini\'s folder>, --untuva <the Untuva\'s game frames folder>, --tuikis <the Tuikis\'s game frames folder> --rupar <the Rupar\'s game frames folder> '
+    + '--azkon-mini <her signed mini\'s folder>, --untuva <the Untuva\'s game frames folder>, --tuikis <the Tuikis\'s game frames folder> '
+    + '--rupar <the Rupar\'s game frames folder> '
     + '--untuva-eat <her eat frames folder> '
     + '--untuva-sleep <her sleep frames folder> and --azkon-sleep <the Azkon\'s sleep frames folder> are needed');
 }
