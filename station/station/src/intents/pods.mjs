@@ -28,7 +28,10 @@ export function researchKey(h) {
 
 // ---- ✓ and ← ----
 // each view of the Pods screen that has its own keys (a page of a mibi, p.page, is read below)
-const OWN = { pair: (h, target, verb) => pairIntent(h, target, pairVerb(target, verb)), holds: holdsIntent, land: landIntent, nursery: nurseryIntent, pod: podIntent, cassette: cassetteIntent };
+const OWN = {
+  pair: (h, target, verb) => pairIntent(h, target, pairVerb(target, verb)), holds: holdsIntent, land: landIntent, nursery: nurseryIntent,
+  pod: podIntent, cassette: cassetteIntent
+};
 export function intent(h, target, verb) {
   const own = pods(h).page == null ? OWN[pods(h).view] : null;
   return (own ?? readIntent)(h, target, verb);

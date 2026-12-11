@@ -1,8 +1,11 @@
-// The nursery shelf as one list (cassettes-shelf-1): the pod rows, then (when a cassette waits) the Cassettes block, whose heading takes `headH` above its first row.
-// Rows are 48 tall and 8 apart; as many rows are in view as fit above `bottom`. `first` is the index of the first row in view; the list drags in whole rows.
+// The nursery shelf as one list (cassettes-shelf-1): the pod rows, then (when a
+// cassette waits) the Cassettes block, whose heading takes `headH` above its first row.
+// Rows are 48 tall and 8 apart; as many rows are in view as fit above
+// `bottom`. `first` is the index of the first row in view; the list drags in whole rows.
 // d = dims(Sh, pods, cassettes): { top, pitch, h, bottom, headH, headAt (the index of the first cassette row, -1 with none), n }
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-export const dims = (Sh, pods, cassettes) => ({ top: Sh.top, pitch: Sh.pitch, h: Sh.h, bottom: Sh.top + Sh.pitch * Sh.visible - (Sh.pitch - Sh.h),
+export const dims = (Sh, pods, cassettes) => ({
+  top: Sh.top, pitch: Sh.pitch, h: Sh.h, bottom: Sh.top + Sh.pitch * Sh.visible - (Sh.pitch - Sh.h),
   headH: cassettes ? Sh.cassettes.head.h : 0, headAt: cassettes ? pods : -1, n: pods + cassettes });
 // The rows in view from `first`: [{ i, y (the row's top), head (the Cassettes heading stands above this row) }]
 export function slots(d, first) {

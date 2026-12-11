@@ -1,5 +1,7 @@
-// Using a cassette at the Station (cassettes-build-1b, owner 12-11 "yes, as drawn", found pods first). Rules only; the pages that show them are not built yet.
-//   A cassette waits in st.cassettes (state.mjs keepCassettes). Put in a pod it leaves the shelf and sits in pod.cassette (the kept row, whole);
+// Using a cassette at the Station (cassettes-build-1b, owner 12-11 "yes, as
+// drawn", found pods first). Rules only; the pages that show them are not built yet.
+// A cassette waits in st.cassettes (state.mjs keepCassettes). Put in a
+// pod it leaves the shelf and sits in pod.cassette (the kept row, whole);
 //   taken out it returns, nothing spent. Growing the pod writes it (framework/cassette.mjs writeCassette) and spends CASSETTE_ESSENCE;
 //   the cassette is then used up: its key joins st.cassettesUsed, so the next dock does not keep it again.
 import * as S from "./state.mjs";
@@ -12,7 +14,8 @@ const isFound = (pod) => !(Array.isArray(pod?.parents) && pod.parents.length ===
 // The cassettes waiting on the shelf, in the order they came home.
 export const shelfCassettes = (st) => (Array.isArray(st.cassettes) ? st.cassettes : []);
 
-// Why the pod cannot take the cassette now, or null: another kind, already holds one, not on the shelf, or (this step) a pod of his own pair.
+// Why the pod cannot take the cassette now, or null: another kind,
+// already holds one, not on the shelf, or (this step) a pod of his own pair.
 export function takeRefusal(st, pod, row) {
   if (!pod || !st.tray.includes(pod)) return "not on the shelf";
   if (pod.cassette) return "one cassette to a pod";
@@ -20,7 +23,8 @@ export function takeRefusal(st, pod, row) {
   if (!isFound(pod)) return "a pod of his own pair waits for the lean (step 2)";
   return null;
 }
-// The pod a shelf row's page and its acts are for: the last of the row that holds a cassette, else the last pod (the row is grouped by origin, its pods alike).
+// The pod a shelf row's page and its acts are for: the last of the row that
+// holds a cassette, else the last pod (the row is grouped by origin, its pods alike).
 export function podOfRow(st, row) {
   const pods = (row?.ids ?? []).map((id) => S.podById(st, id)).filter(Boolean);
   return pods.findLast((pod) => pod.cassette) ?? pods.at(-1) ?? null;
@@ -50,7 +54,8 @@ export function takeOut(st, pod) {
 export const growEssence = (pod) => (pod?.cassette ? CASSETTE_ESSENCE : 0);
 
 // Grows the pod. With a cassette in it: short of Essence refuses with { ok: false, why: "short" } and the cassette stays in the slot;
-// else the copies are written at the moment the capsule closes, the Essence is spent, the cassette is used up and the capsule remembers whose it was
+// else the copies are written at the moment the capsule closes, the
+// Essence is spent, the cassette is used up and the capsule remembers whose it was
 // (cap.cassette: { key, name, looks, at }, for the capsule's mark and the hatch). Without one, it is S.growPod unchanged.
 export function growPod(st, pod, settings, now) {
   if (!pod?.cassette) return S.growPod(st, pod, settings, now);
@@ -65,6 +70,7 @@ export function growPod(st, pod, settings, now) {
   st.s -= CASSETTE_ESSENCE;
   if (!Array.isArray(st.cassettesUsed)) st.cassettesUsed = [];
   st.cassettesUsed.push(row.key);
-  result.bud.cassette = { key: row.key, name: row.name, looks: Object.keys(row.cassette.looks), at: written.genome.origin.cassette.at };   // at: which of her two copies it wrote
+  // at: which of her two copies it wrote
+  result.bud.cassette = { key: row.key, name: row.name, looks: Object.keys(row.cassette.looks), at: written.genome.origin.cassette.at };
   return result;
 }

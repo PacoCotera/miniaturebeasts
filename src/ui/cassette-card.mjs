@@ -1,4 +1,5 @@
-// A cassette's card as picture 1 of the walkthrough draws it (owner 12-11): the title in the bigger type, the cassette's 18 x 24 card picture on a
+// A cassette's card as picture 1 of the walkthrough draws it (owner
+// 12-11): the title in the bigger type, the cassette's 18 x 24 card picture on a
 // darker square at the left, the whose-bed line, a line a look in the lighter blue, then what ✓ does. Its parts are children of the message
 // box (ui/screen.mjs), parked off the box while any other message stands in it. Pure LVGL calls; the words are ui/cassette-lines.mjs's.
 import { lv } from '../lvgl/lv.mjs';
@@ -20,7 +21,8 @@ const FOOT_GAP = 2;               // the foot stands a little further from the l
 const FOOT_BELOW = 36;            // the box's height under the foot's top
 const BOX_MARGIN = 16;            // the box keeps 8 px off each side of the screen
 
-// Makes the parts as children of the message box (`dsc`: the 18 x 24 card picture's image descriptor); the screen holds them and hands them back.
+// Makes the parts as children of the message box (`dsc`: the 18 x 24
+// card picture's image descriptor); the screen holds them and hands them back.
 export function cassette_card_build(box, dsc) {
   const card = { square: 0, pic: 0, title: 0, by: 0, look: [0, 0, 0], foot: 0, parts: [] };
   card.square = lv.obj_create(box);

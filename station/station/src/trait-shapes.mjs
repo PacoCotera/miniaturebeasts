@@ -57,7 +57,9 @@ export function setModel(frame, trait, genome, others = []) {
   const st = genome ? traitState(frame, trait, genome) : null, looks = trait.looks ?? [];
   const theirs = others.map((g) => traitState(frame, trait, g));
   return { shape: "set", id: trait.id, name: trait.name, looks: looks.map((look) => {
-    const shows = !!st && (st.shows === look || !!st.halves?.includes(look)), hidden = !!st && st.hides === look, n = theirs.filter((o) => o.shows === look || o.hides === look).length;
+    const shows = !!st && (st.shows === look || !!st.halves?.includes(look)),
+      hidden = !!st && st.hides === look,
+      n = theirs.filter((o) => o.shows === look || o.hides === look).length;
     return { look, shows, hidden, others: n, none: !shows && !hidden && n === 0 };
   }) };
 }

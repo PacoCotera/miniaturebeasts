@@ -97,7 +97,9 @@ export function hatchcardBuild(model, spec) {
       juvenile: relitJuvenile(request, st, mibi, settings,
       { height: LAY.capsule.juvenileHeight, foot: LAY.capsule.foot, light: "day", interior }) },
     head: words.head, sub: ofWords(words, card.kind, card.parents), landHead: words.landHead, rows,
-    markings: markingsWords(words, card.markings, card.parents.length > 0), cassette: cassetteLine(words, mibi), foot: words.foot, goal: goalOn(model, spec, card.kind, request),
+    markings: markingsWords(
+      words, card.markings, card.parents.length > 0
+    ), cassette: cassetteLine(words, mibi), foot: words.foot, goal: goalOn(model, spec, card.kind, request),
   };
   const overlay = { id: "hatchcard", state: "card", regions, focus: { cur: "card.name", targets: [{ id: "card.name", enabled: true }] } };
   return { overlay, line: { ok: words.name, subject: fill(words.subject, { kind: card.kind }), back: words.stays, need: null }, requests };

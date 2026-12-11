@@ -55,7 +55,8 @@ export function cassette_home(cassettes) {
   for (let k = 0; k < cassettes.count; k++) if (cassettes.state[k] === CASSETTE_CARRIED) cassettes.state[k] = CASSETTE_HOME;
 }
 
-// Cassette `k` is taken into the satchel: it lies on no tile now. Its cell stays: it is where it was found, which the dock hands the Station.
+// Cassette `k` is taken into the satchel: it lies on no tile now. Its
+// cell stays: it is where it was found, which the dock hands the Station.
 export function cassette_take(cassettes, k) {
   cassettes.state[k] = CASSETTE_CARRIED;
   cassettes.x[k] = 0;
@@ -101,7 +102,10 @@ export function cassette_nth(cassettes, place) {
 // one in the satchel and every one already home, each with whose bed it was (the id and the name), what it carries (the words and the
 // Station's own genes) and the realm's seed. Written again at every dock: the Station keeps each once (state.mjs keepCassettes).
 function dock_row(cassettes, names, seed, no, words, land) {
-  const owner = cassettes.owner[no], code = land && cassettes.cell[no] >= 0 ? land[cassettes.cell[no]] : -1, ground = code >= 0 && code <= 3 ? WORD_GROUND[code] : undefined;   // the lands' codes 0..3 are meadow, pond, rock, wood; a ford or a cliff names no place
+  const owner = cassettes.owner[no],
+    code = land && cassettes.cell[no] >= 0 ? land[cassettes.cell[no]] : -1,
+    ground = code >= 0 && code <= 3 ? WORD_GROUND[code] : undefined;
+  // the lands' codes 0..3 are meadow, pond, rock, wood; a ford or a cliff names no place
   return { no, seed, owner, name: loika_name(names, owner), words, ...(ground ? { place: ground } : {}), cassette: cassettes.made[no] };
 }
 
