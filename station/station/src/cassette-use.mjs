@@ -20,6 +20,13 @@ export function takeRefusal(st, pod, row) {
   if (!isFound(pod)) return "a pod of his own pair waits for the lean (step 2)";
   return null;
 }
+// The pod a shelf row's page and its acts are for: the last of the row that holds a cassette, else the last pod (the row is grouped by origin, its pods alike).
+export function podOfRow(st, row) {
+  const pods = (row?.ids ?? []).map((id) => S.podById(st, id)).filter(Boolean);
+  return pods.findLast((pod) => pod.cassette) ?? pods.at(-1) ?? null;
+}
+// Why the row (its page's pod) cannot take the cassette now, or null: the shelf's marks in hand.
+export const rowRefusal = (st, row, cassetteRow) => takeRefusal(st, podOfRow(st, row), cassetteRow);
 // The pods that can take it, for the shelf's marks on every row.
 export const podsThatTake = (st, row) => st.tray.filter((pod) => !takeRefusal(st, pod, row));
 
