@@ -5,6 +5,7 @@ import { openPanel } from "./panel.mjs";
 import { openPage } from "./pods.mjs";
 import { openPair } from "./pairing.mjs";
 import { openNursery } from "./nursery.mjs";
+import { openLand } from "./land.mjs";
 import { fill } from "../views/words.mjs";
 import { vivariumBuild, idOf, platesOf, pickHeld, youngWhen } from "../views/vivarium-props.mjs";
 import { walk, wallEntry, firstLive, gridWalk } from "../views/wall-walk.mjs";
@@ -96,7 +97,7 @@ function wallConfirm(h, target) {
   const cell = /^cell\.(\d+)$/.exec(cur ?? "");
   if (cell) { const m = S.mibiById(h.st, +cell[1]); if (!m) return; if (v.pick) { const ids = v.pick.ids ?? []; const w = S.inStore(m) ? "tucked" : S.isCarried(h.st, h.sv, m) ? "onboard" : null; if (w) { heldSay(h, { plate: w }, m); return; } v.pick = { on: true, ids: ids.includes(m.id) ? ids.filter((x) => x !== m.id) : [...ids, m.id] }; return; } v.last = m.id; v.f = firstLive(ctx); return; }
   const rail = /^rail\.(.+)$/.exec(cur ?? "");
-  if (rail) { if (rail[1] === "add") { const row = b.props.regions.rail.rows.find((x) => x.id === "add"); if (!row) return; if (!row.live) { heldAdd(h, row); return; } openPanel(h, "vivarium", "addRoom"); return; } const to = wallEntry(ctx); if (to) landOn(v, to); else v.nudge = "right"; return; }
+  if (rail) { if (rail[1] === "tucked") { openLand(h); return; } if (rail[1] === "add") { const row = b.props.regions.rail.rows.find((x) => x.id === "add"); if (!row) return; if (!row.live) { heldAdd(h, row); return; } openPanel(h, "vivarium", "addRoom"); return; } const to = wallEntry(ctx); if (to) landOn(v, to); else v.nudge = "right"; return; }
   const sort = /^sort\.(\w+)$/.exec(cur ?? ""); if (sort) { v.sort = sort[1]; return; }
   if (cur === "pill") { v.pick = v.pick ? null : { on: true, ids: [] }; return; }
   if (cur === "band") { const m = S.mibiById(h.st, n.card); if (m && m.room != null && !S.inStore(m)) { v.view = "room"; v.fromWall = true; v.pin = m.id; h.showRoom ? h.showRoom(m.room) : (h.st.face.room = m.room); v.f = null; } return; }

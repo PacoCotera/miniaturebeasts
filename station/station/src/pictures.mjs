@@ -25,12 +25,15 @@ import { facePicture, windowOf } from "./face-pictures.mjs";
 import { placedAt, coatMaster, coatOf, PAINTED_COAT } from "./stands.mjs";
 import { farPicture, miniPicture } from "./lineage-pictures.mjs";
 import { map_pane_picture, map_pane_markrow_picture } from "./map-pane.mjs";
+import { landPicture } from "./land-picture.mjs";
+import { landPatch, landCreatures } from "./land-files.mjs";
 import { scaleBarPicture } from "./scale-bar.mjs";
 import { registerReading, discPicture } from "./reading-pictures.mjs";
 
 const LINEAGE_IDS = {};   // Level 3's current entry of each kind (lineagefar, lineagemini), a newer one supersedes it;
 // and Level 2's page: [shown, the one before]
 const MAPPANE_SHOWN = [];   // the map room's pane pictures the face holds, the oldest first: the one shown and the one before it (see the mappane case)
+const LANDVIEW_SHOWN = [];   // the land view's pictures the face holds, as MAPPANE_SHOWN
 const FACE_STAGE = new Map();   // the stage each face entry was drawn at
 const DROPPED = [];   // the ids whose entry a newer picture superseded: the host drops them on the face (the Library 3 gate's P4: the face's table recycles only by least recent use)
 // The superseded ids since the last call, taken (the host drops each on the face).
@@ -251,6 +254,15 @@ export function registerPictures(reqs, env) {
           return pane;
         };
         put(r.id, width, height, null, build, { status: "derived" });
+        break;
+      }
+      case "landview": {   // your land (land-picture.mjs): the seed's patch with the tucked-away mibis' Companion frames on it, made once for an id (the digest of what it draws); a new one supersedes the one before the last, as the map pane
+        const [width, height] = r.size, at = LANDVIEW_SHOWN.indexOf(r.id);
+        if (at >= 0) LANDVIEW_SHOWN.splice(at, 1);
+        LANDVIEW_SHOWN.push(r.id);
+        while (LANDVIEW_SHOWN.length > 2) { const old = LANDVIEW_SHOWN.shift(); dropAsset(old); DROPPED.push(old); }
+        if (hasAsset(r.id)) break;
+        put(r.id, width, height, null, () => { const t0 = performance.now(), made = landPicture(r, landPatch(r.patch), landCreatures()); console.log(`# land ${r.id}: rendered in ${(performance.now() - t0).toFixed(1)} ms (${r.figures.length} figures)`); return made; }, { status: "derived" });
         break;
       }
       case "markrow": {   // the map room's row of the four shapes (map-pane.mjs): the signed pieces, one picture for every land

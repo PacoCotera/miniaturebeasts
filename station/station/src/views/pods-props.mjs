@@ -9,6 +9,7 @@ import { req as reqOf } from "./requests.mjs";
 import { pageView } from "./page-props.mjs";
 import { nurseryView, podView } from "./nursery-props.mjs";
 import { holdsView } from "./holds-props.mjs";
+import { landView } from "./yourland-props.mjs";
 import { pairView } from "./pairing-props.mjs";
 
 // An unidentified pod is the unknown pod: its own pictures, never a species' shell, even when the species is known.
@@ -23,6 +24,7 @@ export function podsBuild(m, spec) {
   const view = { mode: "page", requests };
   if (ui.page != null && S.mibiById(st, ui.page)) return pageView(view, m, spec, req);   // her page: its own screen (views/page-props.mjs)
   if (ui.view === "pair") { const v = pairView(view, m, spec, req); if (v) return v; }   // the pairing screen (views/pairing-props.mjs); a pick gone falls to the nursery below
+  if (ui.view === "land") return landView(view, m, spec, req);   // your land (views/yourland-props.mjs): the Vivarium's "Your land" row
   if (ui.view === "holds") return holdsView(view, m, spec, req);   // what the pods hold (views/holds-props.mjs): the blue key in the nursery
   return (ui.view === "pod" ? podView : nurseryView)(view, m, spec, req);   // the nursery and a pod's page (views/nursery-props.mjs): the shelf in rows, the capsules, Grow it
 }
@@ -31,7 +33,7 @@ export function podsBuild(m, spec) {
 // The view as the face takes it: { mode, cur, first, props: { state, regions, focus }, line, requests }. The shape is documented in pods.props.json.
 export function podsProps(m, spec, frame) {
   const v = podsBuild({ ...m, frameSpec: frame }, spec);
-  return { mode: "page", cur: v.cur ?? null, first: v.first ?? 0, props: { state: "page", regions: { page: v.page }, focus: { cur: m.focus ?? null, targets: v.targets, resolve: v.resolve ?? {} } }, line: v.line, touch: footTouch(v, m.ui.page == null && !v.page?.wide, spec), requests: v.requests };
+  return { mode: "page", cur: v.cur ?? null, first: v.first ?? 0, props: { state: "page", regions: { page: v.page }, focus: { cur: m.focus ?? null, targets: v.targets, resolve: v.resolve ?? {} } }, line: v.line, ...(v.top ? { top: v.top } : {}), touch: footTouch(v, m.ui.page == null && !v.page?.wide, spec), requests: v.requests };
 }
 
 // What a finger can press on a Pods page, for the face (frame.touch): the way back, and the bands of the foot's words its picture
