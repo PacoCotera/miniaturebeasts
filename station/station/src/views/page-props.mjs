@@ -8,7 +8,7 @@ import { pageSpotsOf, PAGE_BODY_BOX, closeOf, pagePod } from "../page.mjs";
 import { coatOf, PAINTED_COAT } from "../stands.mjs";
 import { ownLooks } from "../looks.mjs";
 import { shapeOf, scalePlace, shapeModel } from "../trait-shapes.mjs";
-import { roundOf, roundOfCoat, squareOf, kindCardOf } from "../trait-crops.mjs";
+import { roundOf, roundOfCoat, roundWindowOf, squareOf, kindCardOf } from "../trait-crops.mjs";
 import { lookName } from "../nursery.mjs";
 import { fill } from "./words.mjs";
 import { boardColumns } from "../nursery-board.mjs";
@@ -52,10 +52,13 @@ const hexRGB =(h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
 // her own coat and marking ("<tint>-<shade>+<lay picture>"), from the chapters she has read, as the room picks it; {} for a kind with no coat traits or an unread coat (the base picture)
 export const coatProp = (sp, mb, fr) => { const c = fr ? coatOf(sp, ownLooks(fr, mb)) : null; return c ? { coat: c } : {}; };
 export const faceOf =(sp, mb, fr) => `mibi-face-${sp}-${(coatOf(sp, ownLooks(fr, mb)) ?? "").split("+")[0] || PAINTED_COAT[sp] || "between-dark"}-64x64`;
-export const gapSay = (pts, min) => {   // where "none of yours here yet" goes: the middle of the widest empty stretch of the bar (pins are 0.14 wide), if it is wide enough for the words
-  const a = [...pts].sort((p, q) => p - q), gaps = [{ mid: ((a[0] ?? 0.5) - 0.07 + 0) / 2, w: (a[0] ?? 1.07) - 0.07 }]; if (!a.length) return 0.5;
-  for (let i = 1; i < a.length; i++) gaps.push({ mid: (a[i - 1] + a[i]) / 2, w: a[i] - a[i - 1] - 0.14 }); gaps.push({ mid: (a.at(-1) + 0.07 + 1) / 2, w: 1 - a.at(-1) - 0.07 });
-  const g = gaps.reduce((b, x) => (x.w > b.w ? x : b)); return g.w >= min ? g.mid : null;
+export const gapSay = (pts, barW, words, say) => {   // where "none of yours here yet" goes: the middle of the widest empty stretch of the bar (pins are 0.14 wide), whole on one line if the stretch holds it, else on two lines if it holds the longer half, else nowhere; { mid, lines } or null
+  const a = [...pts].sort((p, q) => p - q); let g = { mid: 0.5, w: 1 };
+  if (a.length) { const gaps = [{ mid: (a[0] - 0.07) / 2, w: a[0] - 0.07 }]; for (let i = 1; i < a.length; i++) gaps.push({ mid: (a[i - 1] + a[i]) / 2, w: a[i] - a[i - 1] - 0.14 }); gaps.push({ mid: (a.at(-1) + 0.07 + 1) / 2, w: 1 - a.at(-1) - 0.07 }); g = gaps.reduce((b, x) => (x.w > b.w ? x : b)); }
+  const room = g.w * barW, wide = (n) => n * say.perChar + 2 * say.pad; if (room >= wide(words.length)) return { mid: g.mid, lines: [words] };
+  const sp = [...words.matchAll(/ /g)].map((m) => m.index).sort((p, q) => Math.abs(p - words.length / 2) - Math.abs(q - words.length / 2))[0];
+  if (sp == null) return null; const lines = [words.slice(0, sp), words.slice(sp + 1)];
+  return room >= wide(Math.max(...lines.map((l) => l.length))) ? { mid: g.mid, lines } : null;
 };
 function scaleScreen(view, m, spec, req, mibi, fr, ch) {
   const { st, ui } = m, R = spec.regions.page, W_ = R.herScale, Z = { ...R.scale, ...W_, sc: { ...R.scale.sc, ...W_.sc }, set: { ...R.scale.set, ...W_.set }, legend: { ...R.scale.legend, ...W_.legend } }, Sg = spec.strings.read, sid = S.speciesOf(mibi), [W, H] = W_.rect.slice(2), ti = clamp(ui.trait ?? 0, 0, ch.traits.length - 1), t = ch.traits[ti];
@@ -86,7 +89,7 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
   const sc = { ends: [], bar: null, rough: null, she: null, cop: null, link: null, pins: [], legend: { dot: null, bar: null } };
   if (isScale) {
     const mast = roundOf(sid, t.id) ?? [null, null, null], A = Z.sc.anchor, B = Z.sc.bar;
-    [0, 0.5, 1].forEach((s, i) => { sc.ends.push({ cx: X(s), cy: top + A.d / 2, d: A.d, master: mast[i] }); if (i !== 1) text(model.ends[i / 2], clamp(X(s) - Z.end.w / 2, Bt.x, Bt.right - Z.end.w), top + A.wordBase, A.role, "c", Z.end.w); });
+    [0, 0.5, 1].forEach((s, i) => { sc.ends.push({ cx: X(s), cy: top + A.d / 2, d: A.d, master: mast[i], ...roundWindowOf(sid, t.id, i) }); if (i !== 1) text(model.ends[i / 2], clamp(X(s) - Z.end.w / 2, Bt.x, Bt.right - Z.end.w), top + A.wordBase, A.role, "c", Z.end.w); });
     sc.bar = { x0: Z.x0, x1: Z.x1, y: top + B.y, h: B.h, over: B.over, grad: (Z.grads[t.id] ?? Z.grads.default).map(hexRGB), ticks: [0, 0.5, 1].map(X), tick: [top + B.tick[0], top + B.tick[1]] };
     if (model.rough) sc.rough = [X(model.rough[0]), X(model.rough[1]), top + Z.sc.rough.y, Z.sc.rough.h];
     const P = Z.sc.pin, pinTop = top + (copies ? P.topCopies : P.top), pts = [];
@@ -96,7 +99,7 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
     spreadPins(near.map((x) => x.at), pts).forEach((at, i) => {
       const o = near[i].mibi; sc.pins.push({ x: X(at), top: pinTop, face: faceOf(sid, o, fr), her: false }); pts.push(at); text(S.cap(o.name), X(at) - P.w / 2, pinTop + P.name, P.role, "c", P.w); });
     if (copies) { sc.cop = { xs: model.copies.map(X), y: top + Z.sc.cop.cy, h: Z.sc.cop.h }; const [a, b] = model.copies.map(X).sort((p, q) => p - q); sc.link = { x0: a, x1: b, y: top + Z.sc.link.y, h: Z.sc.link.h }; }
-    else { const mid = gapSay(pts, Z.sc.say.min); if (mid != null) text(Sg.scaleNone, X(mid) - Z.sc.say.w / 2, top + Z.sc.say.base, Z.sc.say.role, "c", Z.sc.say.w); }
+    else { const say = gapSay(pts, Z.x1 - Z.x0, Sg.scaleNone, Z.sc.say); say?.lines.forEach((l, i) => text(l, X(say.mid) - Z.sc.say.w / 2, top + Z.sc.say.base + i * Z.sc.say.pitch, Z.sc.say.role, "c", Z.sc.say.w)); }
     // the key at the column's foot: what the gold mark and the blue marks are (the lens has said the blue ones); after the lens, what the two copies mean for a young
     if (copies) text(Sg.scaleYoung, Lg.x, Lg.base, Lg.blueRole, "l");
     else { if (model.shows != null) { sc.legend.dot = [Lg.dotX, Lg.base + Lg.dotDy]; text(Sg.scaleHere, Lg.x + 20, Lg.base, Lg.role, "l"); }

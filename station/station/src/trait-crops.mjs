@@ -9,10 +9,11 @@ export const CHIP_WINDOW = [20, 36, 88];   // x, y, side of the square window of
 const COAT = (t, s) => `mibi-adult-S01-${t}-${s}-304x312`;
 const LAY = (l) => `mibi-adult-S01-between-between-lay-${l}-304x312`;
 const EYE = (n) => `roll-S01-eyes-${n}-128x72`;
-// A round master that is not a whole coat or a 128 x 160 chip: its own square window (x, y, side) of the 128 x 72 picture. The whole eye and its whole felt ring (x 26 to 110, the ring is what the three differ by)
-// are inside it; it reaches 6 px above and below the picture, which the dark disc behind fills
-const EYE_WINDOW = [26, -6, 84];
-export const ROUND_WINDOW = { [EYE("thin-rings")]: EYE_WINDOW, [EYE("between")]: EYE_WINDOW, [EYE("wide-pale-rings")]: EYE_WINDOW };
+// A scale whose round portraits are a window of the master, not the whole master: the trait's square window (x, y, side),
+// and the ends whose master is mirrored (flip: low, middle, high) so the heads face one way.
+// Ears: the upper right of the head (the right-hand ear whole, the near eye, the crown's base); the master without ears faces the other way, so it is mirrored
+// Eyes: the whole eye and its whole felt ring (x 26 to 110, the ring is what the three differ by) are inside the window; it reaches 6 px above and below the 128 x 72 picture, which the dark disc behind fills
+export const ROUND_WINDOW = { ears: { window: [128, 44, 112], flip: [true, false, false] }, "eye-rings": { window: [26, -6, 84], flip: [false, false, false] } };
 export const CROPS = {
   S01: {
     ends: {
@@ -29,6 +30,8 @@ export const CROPS = {
       "leg-length": [null, "trait-S01-leg-length-stand-128x160", "trait-S01-leg-length-long-128x160"],
       // Eyes: the art lead's three signed Face-tab eye pictures (128 x 72), thin rings, between, wide pale rings; each is shown in ROUND_WINDOW
       "eye-rings": [EYE("thin-rings"), EYE("between"), EYE("wide-pale-rings")],
+      // Ears (art director signed 12-11): the master without ears is the low end, then the signed middle and larger-ears pictures
+      ears: ["mibi-adult-S01-304x312", "mibi-adult-S01-ears-mid-304x312", "mibi-adult-S01-ears-large-304x312"],
     },
     cards: {
       // station-build-3 (AD bus 233353): each look is windowed on its marking, on the back (x 20-190, y 100-215); spotted's master faces the other way, so its window is the right flank (x 150-300, y 150-265)
@@ -61,8 +64,13 @@ export function cropSpecOf(species, model) {
 }
 // The masters of a scale's round portraits on her chapter: [low, middle, high], or null for a kind or trait with none (a plain disc stands in)
 export const roundOf = (species, traitId) => CROPS[species]?.round?.[traitId] ?? null;
-// The same, only where every master is a coat or a chip (the sites that draw a 304 x 312 coat: the lens halves, "hers alone", the pods strip); null for the eyes
-export const roundOfCoat = (species, traitId) => { const r = roundOf(species, traitId); return r && !r.some((m) => m && ROUND_WINDOW[m]) ? r : null; };
+// The window of the end's round portrait ({ window, flip }), or null for the whole master
+export const roundWindowOf = (species, traitId, end) => {
+  const win = CROPS[species]?.round?.[traitId] ? ROUND_WINDOW[traitId] : null;
+  return win ? { window: win.window, flip: win.flip[end] } : null;
+};
+// The same masters only where the trait shows whole coats (the lens halves, "hers alone", the pods strip); null for Ears
+export const roundOfCoat = (species, traitId) => (ROUND_WINDOW[traitId] ? null : roundOf(species, traitId));
 // A set card's master and square window on her chapter: { master, window }, or null for a kind, trait or look with none
 export function squareOf(species, traitId, look) {
   const c = CROPS[species]?.cards?.[traitId], master = c?.masters?.[look]; return c?.square && master ? { master, window: c.squares?.[look] ?? c.square } : null;

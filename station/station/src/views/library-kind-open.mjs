@@ -4,7 +4,7 @@
 import * as S from "../state.mjs";
 import * as N from "../nursery.mjs";
 import { shapeOf, scalePlace, scaleEnds, shapeModel } from "../trait-shapes.mjs";
-import { roundOf, kindCardOf } from "../trait-crops.mjs";
+import { roundOf, roundWindowOf, kindCardOf } from "../trait-crops.mjs";
 import { closeOf } from "../page.mjs";
 import { keyToken } from "../looks.mjs";
 import { faceOf, gapSay } from "./page-props.mjs";
@@ -92,7 +92,7 @@ function pinsOf(kind, trait, geometry, writer) {
 // An end with no picture draws no disc.
 function barOf(kind, trait, geometry, writer) {
   const { sid, spec, pods } = kind, { at, top } = geometry, Z = pods.regions.page.scale, O = spec.l2.open.scale, ends = scaleEnds(trait).ends, round = roundOf(sid, trait.id) ?? [null, null, null];
-  const ends3 = [0, 0.5, 1].map((place, i) => ({ cx: at(place), cy: top + Z.sc.anchor.d / 2, d: Z.sc.anchor.d, master: round[i] }));
+  const ends3 = [0, 0.5, 1].map((place, i) => ({ cx: at(place), cy: top + Z.sc.anchor.d / 2, d: Z.sc.anchor.d, master: round[i], ...roundWindowOf(sid, trait.id, i) }));
   const picked = ends3.filter((end) => end.master);
   [0, 1].forEach((side) => writer.centred(ends[side], at(side), top + Z.sc.anchor.wordBase, Z.sc.anchor.role, 90));
   const B = Z.sc.bar, bar = { x0: O.x0, x1: O.x1, y: top + B.y, h: B.h, over: B.over, grad: (Z.grads[trait.id] ?? Z.grads.default).map(hexRGB), ticks: [0, 0.5, 1].map(at), tick: [top + B.tick[0], top + B.tick[1]] };
@@ -109,7 +109,7 @@ function scaleScreen(kind, opened, tray, writer) {
   const geometry = { at: (value) => Math.round(O.x0 + value * (O.x1 - O.x0)), top: tray + Z.sc.top };
   writer.text(fill(pods.strings.read.scaleKind, { Trait: trait.name, kind: kind.fr.species.name, low: scaleEnds(trait).ends[0], high: scaleEnds(trait).ends[1] }), Z.kind.x, tray + Z.kind.base, Z.kind.role);
   const { ends, bar } = barOf(kind, trait, geometry, writer), { stands, pins } = pinsOf(kind, trait, geometry, writer), seen = row?.seen ?? [];
-  const gap = gapSay(stands, Z.sc.say.min); if (gap != null) writer.centred(pods.strings.read.scaleNone, geometry.at(gap), geometry.top + Z.sc.say.base, Z.sc.say.role, Z.sc.say.w);
+  const say = gapSay(stands, O.x1 - O.x0, pods.strings.read.scaleNone, Z.sc.say); say?.lines.forEach((l, i) => writer.centred(l, geometry.at(say.mid), geometry.top + Z.sc.say.base + i * Z.sc.say.pitch, Z.sc.say.role, Z.sc.say.w));
   if (seen.length) farLine(kind, trait, tray, writer);
   return { set: null, sc: { ends, bar, rough: null, she: null, cop: null, link: null, pins, seen, legend: { dot: null, bar: null } }, found: stands.length, of: kind.mine.length };
 }
