@@ -330,7 +330,8 @@ const cassetteKey = (row) => row.seed + ":" + row.no;
 export function keepCassettes(st, sv) {
   if (!Array.isArray(st.cassettes)) st.cassettes = [];
   const listed = sv && Array.isArray(sv.cassettes) ? sv.cassettes : [];
-  const fresh = listed.filter(cassetteRowOk).filter((row) => !st.cassettes.some((kept) => kept.key === cassetteKey(row)));
+  const known = (key) => st.cassettes.some((kept) => kept.key === key) || (st.cassettesUsed ?? []).includes(key) || (st.tray ?? []).some((p) => p.cassette?.key === key);   // waiting, used up, or in a pod
+  const fresh = listed.filter(cassetteRowOk).filter((row) => !known(cassetteKey(row)));
   for (const row of fresh) {
     const { seed, no, owner, name } = row;
     const words = row.words.map(String);
