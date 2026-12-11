@@ -67,10 +67,11 @@ function onResident(host, state, young, target) {
 export function focus(host, target) { const state = host.ui.hab.placer; if (state) state.ring = target; }
 
 // `target`: room.<index> | room.land | res.<mibi id>.
-export function intent(host, target, verb) {
+export function intent(host, target, verb, first) {
   const state = host.ui.hab.placer; if (!state) return;
   const young = S.mibiById(host.st, state.id); if (!young || !S.inCapsule(host.st, young)) { closePlacer(host); return; }
   state.ring = target;
+  if (verb === "confirm" && first) return;   // a first tap only rings the target; the tap on the ringed one does what ✓ does
   if (verb === "back") {
     if (state.pick) { state.pick = false; state.ring = "room." + state.room; } else leaveToNursery(host);
     return;
