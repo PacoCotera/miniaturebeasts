@@ -39,7 +39,9 @@ static void frame_words(void) {
   hold_arm(spec_len("props", "frame.hold") >= 0 && !spec_bool("props", "idle", 0));   /* the frame carries a hold: the face keeps ✓ down for the ring (anim/hold.c) */
   if (spec_bool("props", "idle", 0)) return;                 /* Idle is the whole 1024x600: no top bar, no bottom line, no plate */
   if (spec_len("props", "frame.top") >= 0) word_topBar();
+  line_hits_clear();
   if (spec_len("props", "frame.line") >= 0) word_bottomLine();
+  else if (spec_len("props", "frame.touch") >= 0) word_touchLine();
   if (spec_len("props", "frame.plate") >= 0) word_messagePlate();
   if (spec_len("props", "frame.hold") >= 0) word_holdRing();
   if (spec_len("props", "frame.answer.keys") >= 0) word_answer();
@@ -160,7 +162,9 @@ int screens_props(const char *json, int len) {
 static const char *room_verb(int code) { return code == 2 ? "room:home" : code == 114 ? "room:research" : code == 108 ? "room:library" : code == 98 ? "room:habitat" : NULL; }
 static const char *key_verb(int code, int back) { return code == 10 ? "confirm" : code == 27 && back ? "back" : room_verb(code); }   /* ✓ ← and the room keys: the verbs said on the focused target */
 static int key_dir(int code) { return code == 17 ? FOCUS_UP : code == 18 ? FOCUS_DOWN : code == 20 ? FOCUS_LEFT : code == 19 ? FOCUS_RIGHT : -1; }
+static int g_line_tap;   /* a ✓ a finger said on the line's word: the host reads it as `tap:line` (the two-tap spend) */
 void screens_say(const char *kind, const char *target, const char *verb) {
+  if (g_line_tap && verb && strcmp(verb, "confirm") == 0) verb = "tap:line";
   char screen[32], b[300]; if (spec_len("props", "overlay") >= 0) spec_str("props", "overlay.id", screen, sizeof screen); else spec_str("props", "screen", screen, sizeof screen);   /* while an overlay is open the intent is its own */
   if (verb) snprintf(b, sizeof b, "{\"t\":\"intent\",\"seq\":%u,\"screen\":\"%s\",\"target\":\"%s\",\"verb\":\"%s\"}", wire_props_seq(), screen, target, verb);
   else snprintf(b, sizeof b, "{\"t\":\"%s\",\"seq\":%u,\"screen\":\"%s\",\"target\":\"%s\"}", kind, wire_props_seq(), screen, target);
@@ -234,6 +238,8 @@ void screens_tap(int x, int y) {
   anim_cut();
   char screen[32]; spec_str("props", "screen", screen, sizeof screen);
   if (spec_bool("props", "idle", 0)) { screens_say("intent", "idle", "wake"); return; }   /* any touch on Idle wakes and does nothing else */
+  int code = line_hit(x, y);   /* a word of the bottom line: a finger acts as its key (✓, a colour key, ←) */
+  if (code) { g_line_tap = code == 10; screens_key(code); g_line_tap = 0; return; }
   if (spec_len("props", "overlay") >= 0 || is_not_built()) return;
   if (strcmp(screen, "vivarium") == 0 && spec_has("vivarium") && spec_len("props", "regions") >= 0) vivarium_tap(x, y);
 }

@@ -149,13 +149,68 @@ void word_topBar(void) {
 
 /* the width of the cues in use, a gap between each; their number into *cn */
 static int cue_span(const int *use, const int *w, int n, int gap, int *cn) { int total = 0; *cn = 0; for (int q = 0; q < n; q++) if (use[q]) { total += w[q] + (*cn ? gap : 0); (*cn)++; } return total; }
+/* The touch targets of the bottom line, as the last draw laid them: each word that does something is a band of the line's
+   height, and a finger on it acts as its key (✓, a colour key, ←). Words that only inform (the subject, the notice) are not in it. */
+#define LINE_HITS 8
+#define KEY_CONFIRM 10
+#define KEY_BACK 27
+static struct { int x, w, code; } g_hit[LINE_HITS];
+static int g_nhit, g_hit_top, g_hit_h;
+void line_hits_clear(void) { g_nhit = 0; }
+static void hit_add(int x, int w, int code, const int line[4]) {
+  if (g_nhit >= LINE_HITS || x + w <= 0) return;
+  if (x < 0) { w += x; x = 0; }
+  g_hit[g_nhit].x = x; g_hit[g_nhit].w = w; g_hit[g_nhit].code = code; g_nhit++; g_hit_top = line[1]; g_hit_h = line[3];
+}
+int line_hit(int x, int y) {
+  if (y < g_hit_top || y >= g_hit_top + g_hit_h) return 0;
+  for (int i = 0; i < g_nhit; i++) if (x >= g_hit[i].x && x < g_hit[i].x + g_hit[i].w) return g_hit[i].code;
+  return 0;
+}
+/* the key a colour key's room is pressed with (the face's key codes) */
+static int room_key(const char *room) {
+  return !strcmp(room, "home") ? 2 : !strcmp(room, "research") ? 114 : !strcmp(room, "library") ? 108 : !strcmp(room, "vivarium") ? 98 : 0;
+}
+/* The way back at the glass's bottom right corner: its cap and its word right-aligned to `right`, and a finger-sized band from
+   4 px left of the cap to the glass's edge. Drawn by the line and by a page that has no line of its own (props frame.touch.back).
+   `wider` is the extra px a line that asks for backWide gives its way back; `line` is the line's rect. */
+static void draw_back(const char *label, int right, int wider, const int line[4]) {
+  char c[24], a[96], lg[24]; int br[4], bcap[2];
+  v_srect(F, "regions.back.rect", br); bcap[0] = spec_int(F, "regions.back.cap.0", 16); bcap[1] = spec_int(F, "regions.back.cap.1", 16);
+  int capGap = v_si(F, "regions.back.capGap", 0), room = br[2] - bcap[0] - capGap + wider;
+  snprintf(c, 24, "%s", v_sstr(F, "regions.back.role")); snprintf(lg, sizeof lg, "%s", v_sstr(F, "regions.line.ground"));
+  v_inline("line.back"); v_region("back", LAYER_TYPE);
+  const char *word = v_role_width(label, c) > room ? "Back" : label;
+  v_run_t run = v_say_run("line.back", word, right, v_role_cap_in(line[1], line[3], c), c, lg, V_ALIGN_RIGHT);
+  v_region("back", LAYER_ART);
+  int cr[4] = { right - run.width - capGap - bcap[0], line[1] + (line[3] - bcap[1]) / 2, bcap[0], bcap[1] };
+  snprintf(a, sizeof a, "%s", v_sstr(F, "regions.marks.capBack")); mark("line.cap.back", a, cr); v_inline_end();
+  hit_add(cr[0] - 4, 1024 - (cr[0] - 4), KEY_BACK, line);
+}
+/* A page with no bottom line of its own (the Nursery, a pod's page, the pairing screen) asks for the corner's Back and the bands
+   of the words its picture carries (props frame.touch { back, hits: [{ left, width, key }] }, key "confirm", "back" or a room);
+   nothing else of the line is drawn. */
+void word_touchLine(void) {
+  int r[4]; v_srect(F, "regions.line.rect", r); char s[V_STR];
+  if (spec_str(P, "frame.touch.back", s, sizeof s) > 0 && s[0]) draw_back(s, v_si(F, "regions.back.right", 1008), 0, r);
+  for (int i = 0, n = spec_len(P, "frame.touch.hits"); i < n; i++) {
+    char p[64], k[24]; snprintf(p, sizeof p, "frame.touch.hits.%d.key", i); spec_str(P, p, k, sizeof k);
+    int code = !strcmp(k, "confirm") ? KEY_CONFIRM : !strcmp(k, "back") ? KEY_BACK : room_key(k);
+    snprintf(p, sizeof p, "frame.touch.hits.%d.left", i); int left = spec_int(P, p, 0);
+    snprintf(p, sizeof p, "frame.touch.hits.%d.width", i); int width = spec_int(P, p, 0);
+    if (code) hit_add(left, width, code, r);
+  }
+}
 void word_bottomLine(void) {
   char c[24], a[96], b[96], s[V_STR], t[V_STR]; int r[4], r2[4];
   v_srect(F, "regions.line.rect", r);
   snprintf(a, sizeof a, "%s", v_sstr(F, "regions.line.slice")); int bar = a[0] && wire_asset_slot(a) >= 0;   /* as the top bar's */
-  if (bar) { v_region("line", LAYER_PAINTED); v_sprite("line.bar", a, r[0], r[1], r[2], r[3]); }
+  /* the painted bar is `sliceH` rows high; the rest of the line is plain chrome under it */
+  int sh = v_si(F, "regions.line.sliceH", r[3]);
+  if (bar) { v_region("line", LAYER_PAINTED); v_sprite("line.bar", a, r[0], r[1], r[2], sh); }
   v_region("line", LAYER_CHROME);
   snprintf(c, 24, "%s", v_scol(F, "colours.chrome")); kit_panel("line", r[0], r[1], r[2], r[3], c, NULL, NULL, bar);
+  if (bar && sh < r[3]) kit_panel("line.foot", r[0], r[1] + sh, r[2], r[3] - sh, c, NULL, NULL, 0);
   snprintf(c, 24, "%s", v_scol(F, "colours.rule")); kit_hairline("line.rule", r[0], r[1], bar ? 0 : r[2], c, 0, NULL);
   snprintf(c, 24, "%s", v_scol(F, "colours.dot"));
   for (int i = 0; i < spec_len(F, "regions.separators.x"); i++) { char p[64], id[32]; snprintf(p, sizeof p, "regions.separators.x.%d", i); snprintf(id, sizeof id, "line.sep.%d", i); int y0 = v_si(F, "regions.separators.y0", 0); kit_hairline(id, v_si(F, p, 0), y0, v_si(F, "regions.separators.y1", 0) - y0, c, 1, NULL); }
@@ -187,6 +242,7 @@ void word_bottomLine(void) {
       snprintf(a, sizeof a, "line.a.%d", k++); v_say_price(a, t, ax, ty, "figure", lg, cols, blocked ? dimr : "figure.price");
     }
     v_inline_end();
+    hit_add(0, r2[0] + r2[2], KEY_CONFIRM, r);   /* the ✓ word: the whole of its zone, the glass's left edge to its right end */
   }
   /* a way back wider than its slot when the line asks for it (backWide): the extra px it takes to the left, which the notice gives up */
   int back_extra = 0;
@@ -218,8 +274,8 @@ void word_bottomLine(void) {
   /* a notice wider than its zone (bug #12: "Five Loika chapters read while you were out" ran into the step's words) takes the subject's room: the context is not drawn while the notice reaches it, as with the cues */
   char need_s[V_STR]; need_s[0] = 0;
   if (kn == 0 && !hide_mid && spec_str(P, "frame.line.need", need_s, sizeof need_s) > 0 && spec_str(P, "frame.line.subject", s, sizeof s) > 0) {
-    int sr0[4]; v_srect(F, "regions.subject.rect", sr0); char nrole[24]; snprintf(nrole, sizeof nrole, "%s", v_sstr(F, "regions.need.role"));
-    int nright = v_si(F, "regions.need.right", 0) - back_extra, nleft = nright - v_role_width(need_s, nrole) - v_si(F, "regions.need.lampGap", 0) - spec_int(F, "regions.need.lamp.0", 12);
+    int sr0[4]; v_srect(F, "regions.subject.rect", sr0); char nrole[24]; snprintf(nrole, sizeof nrole, "%s", v_sstr(F, "regions.subject.role"));
+    int nright = v_si(F, "regions.need.right", 0) - back_extra, nleft = nright - v_role_width(need_s, nrole);
     if (nleft < sr0[0] + sr0[2] + v_si(F, "regions.cues.gap", 12)) hide_mid = 1;
   }
   /* the context, centred on 512, clipped with an ellipsis to its zone; not drawn while the cues have grown into it */
@@ -256,6 +312,7 @@ void word_bottomLine(void) {
       else if (*b) mark(v_fmt("%s.mark", id), b, mr);
       if (flying && strcmp(room, froom) == 0) { dest[0] = x + mk / 2; dest[1] = cy + ch / 2; }
       v_region("cues", LAYER_TYPE); v_say_run(v_fmt("%s.word", id), word, x + mk + mg, v_role_cap_in(cy + hop, ch, second[i] ? mrole : role), second[i] ? mrole : role, lg, V_ALIGN_LEFT); v_inline_end();
+      if (room_key(room)) hit_add(x, w[i], room_key(room), r);   /* a colour key's word: the key's room, as the key opens it */
       x += w[i] + gap;
     }
   }
@@ -271,12 +328,9 @@ void word_bottomLine(void) {
   /* the notice: the sentence right-aligned to 904 with its lamp 4 px to its left */
   if (kn > 0) { /* the cues stand in the notice's zone */ }
   else if (spec_str(P, "frame.line.need", s, sizeof s) > 0) {
-    int nr[4]; v_srect(F, "regions.need.rect", nr); int right = v_si(F, "regions.need.right", 0) - back_extra; snprintf(c, 24, "%s", v_sstr(F, "regions.need.role"));
-    v_inline("line.need"); v_region("need", LAYER_TYPE); v_run_t run = v_say_run("line.need", s, right, v_role_cap_in(nr[1], nr[3], c), c, lg, V_ALIGN_RIGHT);
-    int lw = spec_int(F, "regions.need.lamp.0", 12), lh = spec_int(F, "regions.need.lamp.1", 12);
-    int lamp[4] = { right - run.width - v_si(F, "regions.need.lampGap", 0) - lw, nr[1] + (nr[3] - lh + 1) / 2, lw, lh };
-    v_name("need"); snprintf(a, sizeof a, "%s", v_sstr(F, "regions.marks.lamp12.needsYou"));
-    mark("line.need.lamp", a, lamp);   /* the signed amber lamp (home-lamp-amber-12x12), 1:1; no code-drawn lamp */
+    /* the notice only informs: plain, in the subject's grey, with no lamp and no button look, and a finger on it does nothing */
+    int nr[4]; v_srect(F, "regions.need.rect", nr); int right = v_si(F, "regions.need.right", 0) - back_extra; snprintf(c, 24, "%s", v_sstr(F, "regions.subject.role"));
+    v_inline("line.need"); v_region("need", LAYER_TYPE); v_say_run("line.need", s, right, v_role_cap_in(nr[1], nr[3], c), c, lg, V_ALIGN_RIGHT);
     v_inline_end();
   } else if (spec_str(P, "frame.line.goal.text", s, sizeof s) > 0) {
     /* the goal (frame.json strings.goal): in the notice zone, in the subject's role, no lamp, when no need holds. The words, then the materials a short step lacks (20 px each); a name too wide for the zone with its icons falls back to `plain`
@@ -288,15 +342,11 @@ void word_bottomLine(void) {
     char full[V_STR + 32]; snprintf(full, sizeof full, "%s%s%s", words, ni ? " " : "", ni ? icons : "");
     v_region("need", LAYER_TYPE); v_say_run("line.goal", full, right, v_role_cap_in(nr[1], nr[3], c), c, lg, V_ALIGN_RIGHT);
   }
-  /* the way back: its cap, then one word, right-aligned to 1008 */
+  /* the way back: its cap, then one word, right-aligned to 1008, in the glass's bottom right corner */
   if (spec_str(P, "frame.line.back", s, sizeof s) > 0) {
-    int br[4], bcap[2]; v_srect(F, "regions.back.rect", br); bcap[0] = spec_int(F, "regions.back.cap.0", 16); bcap[1] = spec_int(F, "regions.back.cap.1", 16);
     char bsc[32] = ""; spec_str(P, "screen", bsc, sizeof bsc);   /* the Bay's narrow form: the way back stands at the window's right end (the phone's 530 lp window), not at 1008 outside it */
-    int right = spec_bool(P, "narrow", 0) && strcmp(bsc, "cargo") == 0 ? v_si(F, "regions.back.narrowRight", v_si(F, "regions.back.right", 0)) : v_si(F, "regions.back.right", 0), room = br[2] - bcap[0] - v_si(F, "regions.back.capGap", 0) + back_extra; snprintf(c, 24, "%s", v_sstr(F, "regions.back.role"));
-    v_inline("line.back"); v_region("back", LAYER_TYPE);
-    v_run_t run = v_say_run("line.back", v_role_width(s, c) > room ? "Back" : s, right, v_role_cap_in(br[1], br[3], c), c, lg, V_ALIGN_RIGHT);
-    v_region("back", LAYER_ART); int cr[4] = { right - run.width - v_si(F, "regions.back.capGap", 0) - bcap[0], cap[1], bcap[0], bcap[1] };
-    snprintf(a, sizeof a, "%s", v_sstr(F, "regions.marks.capBack")); mark("line.cap.back", a, cr); v_inline_end();
+    int right = spec_bool(P, "narrow", 0) && strcmp(bsc, "cargo") == 0 ? v_si(F, "regions.back.narrowRight", v_si(F, "regions.back.right", 0)) : v_si(F, "regions.back.right", 0);
+    draw_back(s, right, back_extra, r);
   }
   (void)b;
 }

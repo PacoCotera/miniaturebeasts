@@ -153,7 +153,7 @@ export function nurseryView(view, m, spec, req) {
   view.page = { name: "", origin: "", tag: "", stage, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
   view.line = { ok: ok === "hatch" ? Sg.hatch : ok === "shelve" ? Sg.toShelf : ok ? Sg.lookCloser : null, back: from, subject: "", need: "" };
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = first;
-  view.nursery = { rows, caps, ring, first, ok };
+  view.nursery = { rows, caps, ring, first, ok, blue: !!blue };
   return view;
 }
 

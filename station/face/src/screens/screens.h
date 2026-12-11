@@ -36,7 +36,8 @@ void screens_redraw(void);
 /* A key pressed (the face's key codes): a direction moves the ring by the screen's graph and sends `focus`, or `intent` with step:<key> for a stepper key; ✓ ← and the room keys send `intent` on the
    focused target (lvgl-switch.md §2.6). Nothing when the screen has no words. */
 void screens_key(int code);
-/* A tap (touch) at (x, y) in face px: on Idle it only wakes; in a hold or under an overlay it does nothing; else the screen finds the target under the finger (the Vivarium's room so far, vivarium_tap). */
+/* A tap (touch) at (x, y) in face px: on Idle it only wakes; on a word of the bottom line it is that word's key; in a hold or under
+   an overlay it does nothing; else the screen finds the target under the finger (the Vivarium's room so far, vivarium_tap). */
 void screens_tap(int x, int y);
 /* Home (screens/home.c): its words, the targets as they drew them, its keys, and whether a step of the residents' walk is due at `now` */
 void home_words(void);
