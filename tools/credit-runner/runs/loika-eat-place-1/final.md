@@ -1,4 +1,4 @@
-# loika-eat-place-1: the Loika's four signed eat frames are placed; draft PR on hold; live stills wait for the deploy
+# loika-eat-place-1: the Loika's four signed eat frames are placed; draft PR 981 on hold; live stills wait for the deploy
 Ran as: Sonnet 5.5 (claude-sonnet-5-5). Branch loika-eat-place-1 on the rewrite. No notes file existed.
 
 ## What changed
