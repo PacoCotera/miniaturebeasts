@@ -38,10 +38,18 @@ const POP_FEW = 35;
 const NEST_LEAST = 3;
 const GATE_EXTRA = 2;
 const CAVE_CREATURES = 4;
+const LOIKA_KIND = 0;
+const START_REACH = 2;   // cells round a start (Chebyshev) in which the option below guarantees its Loikas
+
+// An option of the maker, off by default and reached by no player (a baking tool sets it): startLoikas = n makes the home region hold at
+// least n Loikas within START_REACH cells of each of its starts, put there by the same rules as the other Loikas (their lands, not on a start,
+// none beside another one put there). 0: the region is made as it always was.
+export const LIFE_OPTIONS = { startLoikas: 0 };
 
 export function land_life_kinds(biome, home, v, K) {
   const rows = v >= LIFE_V3 ? LIFE_BIOME_KINDS_V3 : LIFE_BIOME_KINDS_OLD;
   K.n = 0;
+  K.home = home ? 1 : 0;
   for (let j = 0; j < KPB; j++) {
     const sp = home ? (j < HOME_KINDS.length ? HOME_KINDS[j] : LIFE_NONE) : rows[biome * KPB + j];
     if (sp === LIFE_NONE) continue;
@@ -56,7 +64,7 @@ export function land_life_kinds(biome, home, v, K) {
 
 // The record land_life_kinds writes, made once.
 export function land_kinds_new() {
-  return { n: 0, sp: new Int8Array(KPB), hab: new Uint8Array(KPB), nest: new Uint8Array(KPB), apart: new Uint8Array(KPB) };
+  return { n: 0, home: 0, sp: new Int8Array(KPB), hab: new Uint8Array(KPB), nest: new Uint8Array(KPB), apart: new Uint8Array(KPB) };
 }
 
 export function land_life_new() {
@@ -162,6 +170,35 @@ function herds_floor(base, id, have, L) {
   }
 }
 
+// The option: a start with fewer than LIFE_OPTIONS.startLoikas Loikas within START_REACH cells gets one more on a cell that lives, is no start, is
+// on the reachable part and is not beside another one put here (a draw of the stream of hash(base, 'near5', id, start, j)).
+function start_loikas(G, base, id, hab, own, apart, L) {
+  const want = LIFE_OPTIONS.startLoikas;
+  const put = [];
+  for (let at = 0; at < G.nsp; at++) {
+    const start = G.spawns[at];
+    const sc = start % MW, sr = (start / MW) | 0;
+    const within = (c) => Math.abs((c % MW) - sc) <= START_REACH && Math.abs(((c / MW) | 0) - sr) <= START_REACH;
+    let have = 0;
+    for (let c = 0; c < NC; c++) if (within(c)) have += L.cells[c];
+    for (let j = 0; have < want; j++) {
+      L.nopen = 0;
+      for (let c = 0; c < NC; c++) {
+        if (!within(c) || is_spawn(G, c) || G.comp[c] !== 1 || !lives(G, hab, own, apart, c)) continue;
+        let beside = false;
+        for (const p of put) if (Math.abs((p % MW) - (c % MW)) <= 1 && Math.abs(((p / MW) | 0) - ((c / MW) | 0)) <= 1) beside = true;
+        if (!beside) L.open[L.nopen++] = c;
+      }
+      if (L.nopen === 0) break;
+      L.rng[0] = dice_end(dice_int(dice_int(dice_str(dice_str(dice_int(dice_start(), base), 'near5'), id), at), j));
+      const c = L.open[dice_stream_below(L.rng, L.nopen)];
+      L.cells[c]++;
+      put.push(c);
+      have++;
+    }
+  }
+}
+
 function creature_add(L, sp, c, cv) {
   if (L.n >= LIFE_CAP) {
     L.over++;
@@ -195,6 +232,7 @@ export function land_life(G, base, K, L) {
     const own = populate(G, base, K, i, L);
     if (K.nest[i] === 1) nest_cells(G, L.cells);
     herds_floor(base, id, herds_count(G, K.hab[i], own, K.apart[i], L), L);
+    if (LIFE_OPTIONS.startLoikas > 0 && K.home === 1 && K.sp[i] === LOIKA_KIND) start_loikas(G, base, id, K.hab[i], own, K.apart[i], L);
     creatures_of(G, K, i, L);
   }
 }

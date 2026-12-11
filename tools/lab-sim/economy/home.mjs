@@ -24,6 +24,8 @@ const minutes = (n) => n * 60000;
 // A day's visit: `pol.station` says what this player does. `now` is the simulated clock (ms).
 export function visit(ctx, link, now, books) {
   const { pol } = ctx, doc = link.doc, st = doc.st, rng = ctx.rng;
+  // economy-verify-2: the first pairing of a visit that did not happen, and why (no pair free of the rest, no free place, a pair blocked, Energy, Essence)
+  const stop = (why) => (books.pairStops ??= []).push({ day: ctx.day, why });
   const want = (act, short) => { books.wanted[act] = (books.wanted[act] || 0) + 1; if (short) books.stalls.push({ day: ctx.day, act, short }); };
   // 1. pods on the shelf go into free capsules
   while (st.tray.length && S.capsuleFree(st) >= 0) {
@@ -52,7 +54,7 @@ export function visit(ctx, link, now, books) {
   // 4. the pairing: as often as the rest allows (the line-builder), when a pair is free (the stroller), the chaser pairs when it has spare
   const tries = pol.station.pairs;
   for (let n = 0; n < tries; n++) {
-    if (S.capsuleFree(st) < 0 && st.tray.length >= 2) break;
+    if (S.capsuleFree(st) < 0 && st.tray.length >= 2) { if (n === 0) stop('place'); break; }
     const living = st.mibis.filter((m) => !m.released).sort((x, y) => x.id - y.id);
     let pair = null, rested = false;
     for (const a of living) { for (const b of living) {
@@ -61,12 +63,13 @@ export function visit(ctx, link, now, books) {
       pair = { a, b }; break;
     } if (pair) break; }
     if (!pair) {
+      if (n === 0 && living.length >= 2) stop(rested ? 'rest' : 'blocked');
       if (rested) want('pair-rest');
       for (const a of living) for (const b of living) if (b.id > a.id) { const why = S.pairBlock(st, doc, a, b, SETTINGS); if (why) { const k = String(typeof why === 'string' ? why : why.key || why.msg || JSON.stringify(why)).slice(0, 60); books.blocks[k] = (books.blocks[k] || 0) + 1; } }
       break;
     }
     const cost = S.crossCost(SETTINGS);
-    if (!S.canPay(st, cost.e, cost.d, cost.s)) { want('pair', (cost.e > st.e ? 'energy ' : '') + (cost.s > st.s ? 'essence' : '')); break; }
+    if (!S.canPay(st, cost.e, cost.d, cost.s)) { if (n === 0) stop(cost.e > st.e ? (cost.s > st.s ? 'energy and essence' : 'energy') : 'essence'); want('pair', (cost.e > st.e ? 'energy ' : '') + (cost.s > st.s ? 'essence' : '')); break; }
     const r = booked(st, books, 'pair', () => S.pairPod(st, doc, pair.a, pair.b, SETTINGS, now, rng));
     if (!r.ok) break;
     books.acts.pair++; want('pair'); books.firstPair ??= ctx.day;

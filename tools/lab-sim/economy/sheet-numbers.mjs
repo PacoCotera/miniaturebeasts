@@ -13,6 +13,8 @@ const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
 const row = (...c) => '| ' + c.join(' | ') + ' |';
 const load = (kind, who) => JSON.parse(readFileSync(`${dir}/${kind}-${who}.json`, 'utf8'));
 const out = [];
+// economy-verify-2 ruling 2: a run is 3 or more days in a row that all meet the test (a missing day breaks it)
+const run3 = (days, test) => { let n = 0; for (const d of days) { if (d && test(d)) { if (++n >= 3) return true; } else n = 0; } return false; };
 
 function earnedOf(r, d, k) {
   let e = 0;
@@ -29,20 +31,26 @@ function lines(kind) {
   for (const who of PLAYERS) {
     const rs = load(kind, who).filter((r) => !r.error);
     const n = rs.length;
-    L[who] = { n, l1: true, l2: true };
+    L[who] = { n, l1: true, l2: true, l2b: true };
     for (const k of K) {
-      const bysink = {}; const pile = new Set(), stall = new Set();
+      const bysink = {}; const pile = new Set(), stall = new Set(), pile3 = new Set(), stall3 = new Set();
       for (const r of rs) for (const d of r.days) {
         if (!d) continue;
         for (const [a, c] of Object.entries(d.spent[k])) bysink[a] = (bysink[a] || 0) + c;
         if (d.stock && d.stock[k] > 20) pile.add(r.seed);
         if (d.stalls.some((x) => (x.short || '').includes(WORD[k]))) stall.add(r.seed);
       }
+      for (const r of rs) {
+        if (run3(r.days, (d) => d.stock && d.stock[k] > 20)) pile3.add(r.seed);
+        if (run3(r.days, (d) => d.stalls.some((x) => (x.short || '').includes(WORD[k])))) stall3.add(r.seed);
+      }
       const tot = sum(bysink), top = Object.entries(bysink).sort((a, b) => b[1] - a[1])[0];
       const share = top && tot ? top[1] / tot : 0;
       const p1 = share <= 0.8, p2 = pile.size <= 4 && stall.size <= 4;
-      L[who].l1 &&= p1; L[who].l2 &&= p2;
+      const p2b = pile3.size <= 4 && stall3.size <= 4;
+      L[who].l1 &&= p1; L[who].l2 &&= p2; L[who].l2b &&= p2b;
       (L[who].detail ??= {})[k] = { top: top ? top[0] : '-', share, pile: pile.size, stall: stall.size };
+      (L[who].d3 ??= []).push(`${NAME[k]}: piles ${pile3.size}, stalls ${stall3.size}`);
       out.push(row(who, NAME[k], tot ? `${top[0]} ${Math.round(share * 100)}% (of ${tot})` : 'nothing spent', p1 ? 'PASS' : 'MISS', `${pile.size} of ${n}`, `${stall.size} of ${n}`, p2 ? 'PASS' : 'MISS'));
     }
     // line 3
@@ -64,6 +72,7 @@ function lines(kind) {
   const pf = (b) => (b ? 'PASS' : 'MISS');
   out.push(row('1 no currency over 80% on one sink', ...PLAYERS.map((w) => pf(L[w].l1)), ''));
   out.push(row('2 no pile or stall on more than 4 seeds', ...PLAYERS.map((w) => pf(L[w].l2)), ''));
+  out.push(row('2b the same on runs of 3 days or more (ruling 12-11; one-day counts are line 2 above)', ...PLAYERS.map((w) => `${pf(L[w].l2b)} (${L[w].d3.join('; ')})`), ''));
   out.push(row('3 at least 40 of 48 seeds pair within 14 days', ...PLAYERS.map((w) => `${pf(L[w].l3)} (${L[w].pair} of ${L[w].n})`), kind === 'sheet28' ? '(28 days, 16 seeds: shown for the record)' : ''));
   out.push(row('4 first young (median, p80) no later than run 2', ...PLAYERS.map((w) => `${pf(L[w].l4)} (${f(L[w].young[0])}, ${f(L[w].young[1])}; run 2 ${RUN2[w].join(', ')}; ${L[w].young[2]} seeds had one)`), ''));
   out.push(row('5 C2: storm trips pay the chaser more Energy than calm ones, net of the shield', '-', `${pf(L.chaser.l5)} (storm n ${L.chaser.c2.storm[0]} median ${f(L.chaser.c2.storm[1])} mean ${f(L.chaser.c2.storm[2])}; calm n ${L.chaser.c2.calm[0]} median ${f(L.chaser.c2.calm[1])} mean ${f(L.chaser.c2.calm[2])})`, '-', ''));
@@ -163,11 +172,31 @@ function pods(kind) {
   out.push('');
 }
 
+// economy-verify-2 D: in week 2 (days 8 to 14 = day index 7 to 13), what stops a pairing on a day the bot wanted one: the day's last stop of the first pairing of a visit that did not happen
+function stops(kind) {
+  out.push(`### ${kind}: week 2, what stops a pairing on a day the bot wanted one (share of such seed-days, per player)`);
+  out.push('A day counts once, by its last logged stop; a day on which a pairing did happen is not a stop day. "pair blocked" = the pair rules refused every pair (not the rest, not a place).');
+  out.push(row('player', 'seed-days', 'no pair free of the rest', 'no free place', 'Energy', 'Essence', 'Energy and Essence', 'pair blocked'));
+  out.push(row(...Array(8).fill('---')));
+  for (const who of PLAYERS) {
+    const rs = load(kind, who).filter((r) => !r.error), c = { rest: 0, place: 0, energy: 0, essence: 0, 'energy and essence': 0, blocked: 0 }; let n = 0;
+    for (const r of rs) {
+      const byDay = {};
+      for (const x of r.books.pairStops || []) if (x.day >= 7 && x.day <= 13) byDay[x.day] = x.why;
+      const paired = new Set(r.days.filter((d) => d && ((d.spent.s.pair || 0) > 0 || (d.spent.e.pair || 0) > 0)).map((d) => d.day));
+      for (const [day, why] of Object.entries(byDay)) { if (paired.has(+day)) continue; c[why]++; n++; }
+    }
+    const pc = (k) => (n ? Math.round((c[k] / n) * 100) + '%' : '-');
+    out.push(row(who, n, pc('rest'), pc('place'), pc('energy'), pc('essence'), pc('energy and essence'), pc('blocked')));
+  }
+  out.push('');
+}
+
 for (const kind of ['sheet', 'sheet28', 'sheet-cas']) {
   out.push(`## Scenario \`${kind}\``);
   out.push('');
   lines(kind); shares(kind); weeks(kind); atEnd(kind);
-  if (kind === 'sheet') { life(kind); pods(kind); }
+  if (kind === 'sheet') { life(kind); stops(kind); pods(kind); }
 }
 
 // the estimate of sheet.md, section 3: [earned, spent, ends] per days range, per currency E D S
