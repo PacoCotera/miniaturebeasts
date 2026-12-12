@@ -10,7 +10,7 @@
 // The reach. A kind's frame may carry `reach: { <locus id>: { low, high } }`, each a share of the scale's wild width (the pool's range)
 // that a cassette's copy may lie past that end. Absent or zero: no reach cassette can exist for the scale. A copy past the wild range is
 // a number on the blend grid (so the stamp holds it exactly), never past the catalogue's own range (the grid ends there).
-import { LOCI, isContinuous, stepOf, copyValue, reachRange } from "./catalogue.mjs";
+import { LOCI, frameLocus, isContinuous, stepOf, copyValue, reachRange } from "./catalogue.mjs";
 import { blendRange } from "./cross.mjs";
 
 export const CASSETTE_LOOKS_MAX = 3;
@@ -31,14 +31,14 @@ export function isLook(frame, id) {
 // The bounds a copy of a scale may take: the wild range, and with the reach, past either end inside the catalogue's range.
 export function scaleBounds(frame, id) {
   const row = rowOf(frame, id);
-  return { wild: blendRange(frame, row), reach: reachRange(LOCI.get(id), row.alleles, frame.reach?.[id]) };
+  return { wild: blendRange(frame, row), reach: reachRange(frameLocus(frame, id), row.alleles, frame.reach?.[id]) };
 }
 
 const within = (value, [low, high]) => value >= low - EPS && value <= high + EPS;
 
 // What a copy is, for a look: "wild" (inside what wild ones show), "reach" (a scale's value past it, inside its reach) or null.
 export function copyKind(frame, id, copy) {
-  const row = rowOf(frame, id), locus = LOCI.get(id);
+  const row = rowOf(frame, id), locus = frameLocus(frame, id);
   if (!isContinuous(locus)) return row.alleles.includes(copy) ? "wild" : null;
   const { wild, reach } = scaleBounds(frame, id);
   const value = typeof copy === "number" ? copy : row.alleles.includes(copy) ? copyValue(locus, copy) : NaN;

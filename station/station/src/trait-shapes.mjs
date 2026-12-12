@@ -8,7 +8,7 @@
 //     others  where each of the player's other mibis is; rough a wide stretch [from, to] for "roughly known" (a pod's parent seen from afar), or null
 //   set   { shape, id, name, looks: [{ look, shows, hidden, others, none }] }
 //     shows the look she shows (gold); hidden the one look she carries and does not show (dashed blue rim); others how many of the player's other mibis show it; none true where no mibi of the player's shows or carries it (dashed rim)
-import { LOCI, isContinuous, valueRange, copyValue, resolveCopies } from "../../species/framework/catalogue.mjs";
+import { LOCI, frameLocus, isContinuous, valueRange, copyValue, resolveCopies } from "../../species/framework/catalogue.mjs";
 import { traitState } from "./genome.mjs";
 
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -22,7 +22,7 @@ export function shapeOf(frame, trait) {
 
 // The kind's range of a scale: the values its pool can reach (the catalogue's own range when the frame names no pool).
 function rangeOf(frame, trait) {
-  const id = trait.loci[0], locus = LOCI.get(id), pool = frame.pools?.[id];
+  const id = trait.loci[0], locus = frameLocus(frame, id), pool = frame.pools?.[id];
   const [lo, hi] = valueRange(locus, pool && pool.length ? pool : undefined);
   return { locus, lo, hi };
 }

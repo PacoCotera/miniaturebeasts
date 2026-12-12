@@ -33,7 +33,7 @@
 // The forecast shows quarters for switches (the four pairings of the parents' copies, resolved) and
 // a range for blends (a look: the span of the four pairings' means, exact; a doing: widened by the spread, clamped, as bins), never a
 // promise; a trait where both parents hold the same copies is known for sure before any read.
-import { LOCI, resolveCopies, isContinuous, copyValue, binFor, valueRange, quantize, offStepEnds, samePair, stepOf } from "./catalogue.mjs";
+import { LOCI, frameLocus, resolveCopies, isContinuous, copyValue, binFor, valueRange, quantize, offStepEnds, samePair, stepOf } from "./catalogue.mjs";
 import { genomeDigest, frameVersionOf, buildIndividual, FRAME_VERSION } from "./species.mjs";
 import { isDoing } from "./guards.mjs";
 import { streamOf } from "./draws.mjs";
@@ -61,7 +61,7 @@ export const shownValue = (locus, copies) => resolveCopies(locus, copies);
 
 // The pool's value range for an open continuous locus of a frame, within the catalogue's.
 export function blendRange(frame, l) {
-  const locus = LOCI.get(l.id);
+  const locus = frameLocus(frame, l.id);   // the grid of the frame's own version (catalogue.mjs gridLocus)
   const [plo, phi] = valueRange(locus, l.alleles), [clo, chi] = valueRange(locus);
   return [Math.max(plo, clo), Math.min(phi, chi)];
 }
@@ -210,7 +210,7 @@ function drawLoci(frame, a, b, k, opts) {
   const loci = {}, coin = streamOf(rng);   // the coin is a whole-number question of the core's random module; a doing's nudge still reads rng() as a share
   for (const l of frame.loci) {
     if (l.kind === "locked") { loci[l.id] = [...l.copies]; continue; }
-    const locus = LOCI.get(l.id);
+    const locus = frameLocus(frame, l.id);
     if (isContinuous(locus) && !isDoing(l.id)) {
       // a look: two copies, one of each parent's own, passed exactly (no nudge, no hidden copy taken twice for kin).
       // A legacy number off the blend step is set on the step as it passes (the one move; a named copy and a stepped number pass as they are).
@@ -313,7 +313,7 @@ export function forecast(frame, x, y, opts = {}) {
   };
   for (const ch of frame.chapters) for (const t of ch.traits) {
     const lead = t.loci.find((id) => !isContinuous(LOCI.get(id))) ?? t.loci[0];
-    const locus = LOCI.get(lead), row = frame.loci.find((l) => l.id === lead);
+    const locus = frameLocus(frame, lead), row = frame.loci.find((l) => l.id === lead);
     const base = { chapter: ch.id, trait: t.id, name: t.name, sealed: !!ch.sealed, locus: lead };
     if (ch.sealed) { traits.push({ ...base, kind: "sealed", sure: false }); continue; }
     if (isContinuous(locus)) {

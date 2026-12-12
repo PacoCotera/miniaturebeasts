@@ -3,7 +3,7 @@
 // (species.mjs), looks in words from describe.mjs, the stamp from the genome stamp's codec. The
 // Station page fetches the frames beside it (the sandbox publishes prototypes/* side by side); the
 // tests read them from disk and call setFrames.
-import { LOCI, LAYOUT_WORD, resolveCopies, isContinuous, quantize, valueRange, binFor } from "../../species/framework/catalogue.mjs";
+import { LOCI, frameLocus, LAYOUT_WORD, resolveCopies, isContinuous, quantize, valueRange, binFor } from "../../species/framework/catalogue.mjs";
 import { rng, sampleIndividual, shapeTrait, checkGenome, buildIndividual, genomeDigest, FRAME_VERSION } from "../../species/framework/species.mjs";
 import { lookOf } from "../../species/framework/describe.mjs";
 import { cross, forecast, kinship, directKin, relatedness, identity, SPREAD, blendRange } from "../../species/framework/cross.mjs";
@@ -157,7 +157,7 @@ export function quantizeGenome(frame, genome) {
   if (!genome?.loci) return genome;
   let loci = null;
   for (const l of frame.loci) {
-    const c = genome.loci[l.id], locus = LOCI.get(l.id);
+    const c = genome.loci[l.id], locus = frameLocus(frame, l.id);
     if (l.kind === "locked" || !Array.isArray(c) || !locus || !isContinuous(locus) || !c.some((x) => typeof x === "number")) continue;
     const pool = blendRange(frame, l), [clo, chi] = valueRange(locus);
     const q = c.map((x) => (typeof x !== "number" ? x : quantize(locus, x, x >= pool[0] - 1e-9 && x <= pool[1] + 1e-9 ? pool : [clo, chi])));
