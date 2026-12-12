@@ -77,7 +77,7 @@ test("✓ Choose a pod takes the cassette in hand: the pods that take it are mar
   k.cassette("confirm"); assert.deepEqual([h.ui.pods.view, h.ui.pods.hand], ["nursery", "7:0"]);
   const built = build(st, h.ui.pods), pic = built.requests.find((r) => r.kind === "nursery"), texts = built.page.scale.texts.map((t) => t.text);
   const rows = built.nursery ? built.nursery.rows : null; assert.ok(rows);
-  assert.deepEqual(pic.rows.map((r) => r.mark).sort(), ["dim", "take"], "the found pod is marked, the pod of his own pair dimmed");
+  assert.deepEqual(pic.rows.map((r) => r.mark).sort(), ["dim", "take"], "the found pod is marked, the pod of two parents that is no cross dimmed");
   assert.ok(pic.rows.find((r) => r.mark === "dim").dim > 0 && pic.cassettes.every((c) => c.dim > 0), "dimmed rows and the Cassettes rows carry a veil");
   assert.ok(texts.includes("in hand") && !texts.includes("from the meadow"), texts.join("|"));
   assert.deepEqual([built.line.ok, built.line.subject, built.line.back], ["Put it in this pod", "Hazel's cassette in hand", "Put back"]);
@@ -92,7 +92,7 @@ test("✓ on a pod that cannot take it says why in the game's held message; on o
   h.ui.pods.hand = "7:0";
   const at = (kind) => podRow().findIndex((r) => (r.kind === "pair") === (kind === "pair"));
   h.ui.pods.ring = { z: "shelf", i: at("pair") }; k.nursery("confirm");
-  assert.deepEqual([h.said.at(-1), st.cassettes.length, h.ui.pods.hand], ["A pod of your own pair takes a cassette later.", 1, "7:0"], "refused, still in hand");
+  assert.deepEqual([h.said.at(-1), st.cassettes.length, h.ui.pods.hand], ["That pod has no two parents to lean to.", 1, "7:0"], "refused, still in hand");
   h.ui.pods.ring = { z: "shelf", i: podRow().length }; k.nursery("confirm");
   assert.equal(h.said.at(-1), "Choose a pod to put it in.", "✓ on a Cassettes row while one is in hand");
   h.ui.pods.ring = { z: "shelf", i: at("found") }; k.nursery("confirm");

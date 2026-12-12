@@ -27,13 +27,16 @@ function markingCards(sp) {
 }
 
 // One stretch a coat blend: the green range and both parents' faces on it, its name at the left; the caller says what stands beside it.
-function stretches({ Ld, Sg, text, land, faces, ends }) {
+// `cassette`: { tint?, shade? } = { blue, green: [low, high] } for a look a cassette in the pod carries (cassettes-own-1): the green is where her young can
+// land with its copy in place of one parent's, a single place when low meets high; the blue is the cassette's copy.
+function stretches({ Ld, Sg, text, land, faces, ends, cassette }) {
   const bar = Ld.bar, pos = (value) => bar.x + clamp(value, 0, 1) * bar.w, bars = [];
   bar.rows.forEach((row) => {
     const forecast = land?.[row.label]; if (!forecast) return;
-    const range = forecast.range.map((value) => Math.round(pos(value)));
+    const given = cassette?.[row.label], range = (given?.green ?? forecast.range).map((value) => Math.round(pos(value)));
     const marks = forecast.parents.map((value, at) => ({ id: faces[at], cx: Math.round(pos(value)) }));
-    bars.push({ x: bar.x, y: row.cy - Math.round(bar.h / 2), w: bar.w, h: bar.h, range, marks, d: bar.mark });
+    bars.push({ x: bar.x, y: row.cy - Math.round(bar.h / 2), w: bar.w, h: bar.h, range, marks, d: bar.mark,
+      ...(given ? { blue: Math.round(pos(given.blue)), single: given.green[0] === given.green[1] } : {}) });
     text(Sg[row.label], bar.labelX, row.cy + bar.labelBase, bar.labelRole);
     ends(row, forecast);
   });
@@ -61,8 +64,8 @@ function cards({ Ld, Sg, text, sp, markings, faces, worn, goalWord }) {
 // parents: the two (each with its genome) of kind sp; land: { tint, shade } as state.coatLand gives it;
 // markings: [{ word, isNew }] as pairing-model.markingChoices gives it; ends(row, range): called for each stretch drawn;
 // goalWord: the marking he aims for (goal.mjs), or null; it returns { bars, cards }.
-export function landView({ Ld, Sg, text, parents, sp, land, markings, ends, goalWord = null }) {
+export function landView({ Ld, Sg, text, parents, sp, land, markings, ends, goalWord = null, cassette = null }) {
   const frame = frameOf(sp), faces = parents.map((mibi) => faceOf(sp, mibi, frame));
   const worn = parents.map((mibi) => looksOf(frame, mibi).markings ?? "plain");
-  return { bars: stretches({ Ld, Sg, text, land, faces, ends }), cards: cards({ Ld, Sg, text, sp, markings, faces, worn, goalWord }) };
+  return { bars: stretches({ Ld, Sg, text, land, faces, ends, cassette }), cards: cards({ Ld, Sg, text, sp, markings, faces, worn, goalWord }) };
 }

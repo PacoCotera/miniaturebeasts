@@ -7,7 +7,7 @@ import { arrivingPods, ringMoved, newPodAhead, firstShown } from "../arrival-car
 import { ringOf } from "../views/nursery-props.mjs";
 import { dims, slots, firstFor, maxFirst } from "../shelf-layout.mjs";
 import { cassetteRows } from "../cassette-shelf.mjs";
-import { podOfRow, rowRefusal, putIn, takeOut, growPod, CASSETTE_ESSENCE } from "../cassette-use.mjs";
+import { podOfRow, rowRefusal, putIn, takeOut, growPod, ownParents, CASSETTE_ESSENCE } from "../cassette-use.mjs";
 import { fill } from "../views/words.mjs";
 import { intent as incubatorIntent } from "./incubator.mjs";
 import { backToHolds } from "./holds.mjs";
@@ -201,9 +201,21 @@ export function podIntent(h, target, verb) {
   if (!row) { back(); return; }
   if (verb === "back") return back();
   const pod = podOfRow(st, row); if (!pod && verb === "confirm") return back();
+  if (leanTo(h, pod, target, verb)) return;
   const next = stepAct(p.act, verb, !!pod?.cassette);
   if (next) { p.act = next; p.askGo = p.askGo && p.act === "letgo"; return; }
   if (verb === "confirm") return pressAct(h, pod, armed, justOut);
+}
+// The lean of a cassette in a pod of your own pair (pictures 6a, 6b): ◀ and ▶ on the resting page (Grow it lit) lean it toward the first and the second
+// parent, a tap on a parent's face (`lean.<0|1>`) the same; the parent leaned to is the one whose copy gives way. Kept on the pod, saved. true when it was one.
+function leanTo(host, pod, target, verb) {
+  const ids = pod?.cassette ? ownParents(pod) : null; if (!ids) return false;
+  const touched = verb === "confirm" && /^lean\.[01]$/.test(target ?? "");
+  const keyed = (verb === "step:left" || verb === "step:right") && (pods(host).act ?? "grow") === "grow";
+  if (!touched && !keyed) return false;
+  pod.lean = ids[touched ? +target.slice(5) : verb === "step:left" ? 0 : 1];
+  host.save();
+  return true;
 }
 // A finger on a button of the page: lit, then ✓ on it.
 function lightButton(host, target, verb) {

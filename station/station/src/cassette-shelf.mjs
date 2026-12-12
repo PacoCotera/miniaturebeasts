@@ -6,8 +6,10 @@ import * as S from "./state.mjs";
 import { frameOf } from "./genome.mjs";
 import { shapeOf, scalePlace } from "./trait-shapes.mjs";
 import { lookOf } from "../../species/framework/describe.mjs";
-import { lookName } from "./nursery.mjs";
-import { shelfCassettes } from "./cassette-use.mjs";
+import { lookName, keptParents } from "./nursery.mjs";
+import { shelfCassettes, ownParents } from "./cassette-use.mjs";
+import { pageMarks } from "../../species/framework/cassette.mjs";
+import { LOCI, isContinuous, copyValue } from "../../species/framework/catalogue.mjs";
 
 // What the cassette carries, in the cassette's order: [{ locus, trait, shape, word (the look), name
 // ("light shade", "patches"), phrase ("leg girth: between", the trait first), at (a scale's place 0..1, else null), index (the trait's place in the kind) }]
@@ -41,4 +43,23 @@ export function gaveOf(mibi) {
   ]).filter(([, copy]) => copy !== undefined));
   const looks = carriesOf({ cassette: { species: S.speciesOf(mibi), looks: copies } }).sort((first, second) => first.index - second.index);
   return looks.length ? { name: S.cap(given.name), at: given.at, looks } : null;
+}
+
+// A pod of your own pair holding a cassette, as its page draws it (cassettes-own-1, pictures 6a and 6b): the two parents (id, name, in the
+// cross's order), the lean (the id of the parent whose copy gives way; the first until the player leans), and for each look the cassette carries
+// the engine's pageMarks with the lean: on a scale, the cassette's copy (blue) and where her young can land (green: the copy paired with each
+// copy that stays, as the cross takes the mean of two copies of a look), both on the catalogue's 0..1 the page's bars use. null for a pod
+// that is not of an own pair, holds no cassette, or whose two parents are not kept to read.
+export function leanModel(st, pod) {
+  const held = pod?.cassette, ids = ownParents(pod), kept = keptParents(st, pod); if (!held || !ids || !kept) return null;
+  const parents = ids.map((id) => kept.find((each) => each.id === id)); if (parents.some((each) => !each)) return null;
+  const lean = ids.includes(pod.lean) ? pod.lean : ids[0], frame = frameOf(held.cassette.species);
+  const marks = pageMarks(frame, { parents: parents.map((each) => each.genome), ids }, held.cassette, lean), carried = carriesOf(held);
+  const looks = marks.looks.map((mark) => {
+    const trait = carried.find((each) => each.locus === mark.locus), locus = LOCI.get(mark.locus);
+    const scale = trait?.shape === "scale" && isContinuous(locus), blue = scale ? copyValue(locus, mark.copy) : null;
+    const means = scale ? mark.stays.map((copy) => (blue + copyValue(locus, copy)) / 2) : [];
+    return { ...trait, scale, blue, green: scale ? [Math.min(...means), Math.max(...means)] : null };
+  });
+  return { ids, lean, at: ids.indexOf(lean), names: parents.map((each) => each.name ?? ""), looks };
 }

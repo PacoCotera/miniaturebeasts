@@ -14,9 +14,9 @@ import { coatOf, coatMaster, placedAt } from "../stands.mjs";
 import { arrivalView } from "./arrival-props.mjs";
 import { newTagOf } from "./new-tag.mjs";
 import { dims, slots, firstFor } from "../shelf-layout.mjs";
-import { cassetteRows } from "../cassette-shelf.mjs";
+import { cassetteRows, leanModel } from "../cassette-shelf.mjs";
 import { podOfRow, rowRefusal, CASSETTE_ESSENCE } from "../cassette-use.mjs";
-import { lineWidth, carryWords, costWords, slotWords, slotPic, carriedBlocks } from "./cassette-props.mjs";
+import { lineWidth, carryWords, costWords, slotWords, slotPic, carriedBlocks, ownWords } from "./cassette-props.mjs";
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
@@ -318,14 +318,15 @@ function alsoLine(spec, page, row) {
   return said ? line(said) : "";
 }
 // A pair pod's page says what its parents say: the head, then the green when the pod kept two parents to read.
-function pairKnown(st, spec, page, text, row) {
+// `lean` (a cassette in the pod, leanModel): the green of the looks it carries is where her young land with its copy in place of one parent's.
+function pairKnown(st, spec, page, text, row, lean = null) {
   text(spec.strings.podpage.landHead, page.head.x, page.head.baseline, page.head.role, "l");
-  text(alsoLine(spec, page, row), page.also.x, page.also.baseline, page.also.role, "l");
-  return row.land && row.kept ? podGreen(st, spec, page, text, row) : { bars: [], cards: [] };
+  text(alsoLine(spec, page, row), page.also.x, lean ? page.own.also : page.also.baseline, page.also.role, "l");
+  return row.land && row.kept ? podGreen(st, spec, page, text, row, lean) : { bars: [], cards: [] };
 }
 // A pair pod's green on its page: the pairing screen's own drawer (views/land-props.mjs) over the two parents the pod kept, the
 // page's look words at the right of each stretch and the ends of the stretch under it. -> { bars, cards }
-function podGreen(st, spec, page, text, row) {
+function podGreen(st, spec, page, text, row, lean) {
   const parents = row.kept, bar = page.land.bar, column = page.words, Sg = spec.strings.pairing;
   const ends = (stretch) => {
     const [from, to] = Sg[stretch.label + "Ends"].split(" to "), base = stretch.cy + page.ends.dy;
@@ -335,14 +336,17 @@ function podGreen(st, spec, page, text, row) {
     lines.forEach((tx, i) => text(tx, column.x, top + i * column.pitch, column.role, "l"));
   };
   const land = S.coatLand(row.land), markings = markingChoices(st, parents[0], parents[1]);
-  return landView({ Ld: page.land, Sg, text, parents, sp: S.speciesOf(parents[0]), land, markings, ends });
+  const cassette = Object.fromEntries((lean?.looks ?? []).filter((look) => look.scale).map((look) => [
+    Object.keys(S.COAT_TRAITS).find((name) => S.COAT_TRAITS[name] === look.trait.id), { blue: look.blue, green: look.green }
+  ]).filter(([name]) => name));
+  return landView({ Ld: page.land, Sg, text, parents, sp: S.speciesOf(parents[0]), land, markings, ends, cassette });
 }
 
 // The names of a pair pod's parents, plain (a reading, not a button): a face at each end (a parent with no living mibi has none).
 function pairPill(st, Z, Sg, row, text) {
   const faces = [], pr = Z.pill.rect;
   const label = fill(Sg.pill, { a: S.cap(row.parents[0]?.name ?? ""), b: S.cap(row.parents[1]?.name ?? "") }), fd = Z.pill.face, edge = (pr[3] - fd) / 2, pw = Math.round(label.length * 9.2) + 2 * fd + 5 * edge, pill = [pr[0] + pr[2] - pw, pr[1], pw, pr[3], Z.pill.radius];
-  row.parents.forEach((q, j) => { const mb = S.mibiById(st, q.id); if (mb) faces.push({ id: faceOf(S.speciesOf(mb), mb, frameOf(S.speciesOf(mb))), x: j ? pill[0] + pw - fd - edge : pill[0] + edge, y: pill[1] + edge, d: fd }); });
+  row.parents.forEach((q, j) => { const mb = S.mibiById(st, q.id); if (mb) faces.push({ id: faceOf(S.speciesOf(mb), mb, frameOf(S.speciesOf(mb))), x: j ? pill[0] + pw - fd - edge : pill[0] + edge, y: pill[1] + edge, d: fd, parent: q.id }); });
   text(label, pill[0] + edge + fd, Z.pill.baseline, Z.pill.role, "c", pw - 2 * fd - 2 * edge);
   return { faces };
 }
@@ -375,6 +379,11 @@ function actOf(ui, held, free, Sg, Sw) {
 const footLine = (okWord, asking, spec) => ({
   ok: okWord, ...(asking ? { price: S.priceText(0, 0, CASSETTE_ESSENCE) } : {}), back: spec.strings.nursery.crumb, subject: "", need: ""
 });
+// The lean's parts of the page's picture (6a, 6b): the blue ring on the face of the parent whose copy gives way, and the two small arrows.
+const leanPic = (faces, lean, arrows, Gown) => {
+  const face = faces.find((each) => each.parent === lean.ids[lean.at]);
+  return { ring: face ? [face.x - 3, face.y - 3, face.d + 6, face.d + 6, (face.d + 6) / 2] : null, arrows, mark: Gown.mark, green: Gown.ring, border: Gown.leanBorder };
+};
 // A pod's page: the pod, whose it is, what is known of it, one act (Grow it). Never read: no sample, no price, nothing revealed.
 export function podView(view, m, spec, req) {
   const { st, settings, ui } = m, Z = spec.regions.page.podpage, Sg = spec.strings.podpage, texts = [], rows = shelfRowsBy(st, ui.order ?? "newest"), row = rows.find((r) => r.key === ui.podKey) ?? null;
@@ -387,26 +396,32 @@ export function podView(view, m, spec, req) {
   const { faces } = pair ? pairPill(st, Z, Sg, row, text) : { faces: [] };
   const alike = row.count > 1 ? Z.alike.rect : null; if (alike) text(fill(Sg.alike, { n: row.count }), alike[0], alike[1] + Z.alike.baseline, Z.alike.role, "c", alike[2]);
   // what is known: a pod says what its parents say (the pairing's green, one source with the shelf row and the board, for a pod of your own pair; the Companion's sight for a found one)
-  const land = pair ? pairKnown(st, spec, G, text, row) : foundKnown(text, Z, Sg, row.words);
+  const pod = podOfRow(st, row), held = pod?.cassette ?? null, Cz = Z.cassette, Sw = spec.strings.cassette.with;
+  // a cassette in a pod of your own pair (pictures 6a and 6b): the lean, with its green on the bars
+  const lean = pair && held ? leanModel(st, pod) : null;
+  const land = pair ? pairKnown(st, spec, G, text, row, lean) : foundKnown(text, Z, Sg, row.words);
   // a cassette in the slot (a found pod's; picture 5): what it makes certain, and the slot that takes it out
-  const held = pair ? null : podOfRow(st, row)?.cassette ?? null, Cz = Z.cassette, Sw = spec.strings.cassette.with;
   const put = { text, Cz, page: G, Sg, Sw, free, when, cname: held ? S.cap(held.name) : "" };
-  if (held) carryWords(put, held);
-  costWords(put, held);
+  let arrows = null;
+  if (lean) arrows = ownWords(put, held, lean, spec.strings.cassette.own);
+  else if (held) carryWords(put, held);
+  if (!lean) costWords(put, held);
   const { act, asking, okWord } = actOf(ui, held, free, Sg, Sw);
   text(Sg.letGo, Z.letgo.rect[0], Z.letgo.baseline, Z.letgo.role, "c", Z.letgo.rect[2]);   // the button's word, centred on it
   if (held) slotWords(put);
   const flag = goalReach(st, row) ? Z.title.mark : null, wide = spec.regions.page.wide, pic = { size: wide.rect.slice(2), left: Z.left, panel: Z.panel, shelfTop: Z.shelfTop, goal: flag ? { id: flag.id, x: flag.x, y: flag.y } : null, pod: { id: podId(req, row.species), w: Z.pod.w, cx: Z.pod.cx, foot: Z.pod.foot }, faces, bars: land.bars, cards: land.cards, ring: null,
     letgo: [...Z.letgo.rect, Z.letgo.radius], letgoRing: act === "letgo",
-    cassette: held ? slotPic(spec, Cz, act) : null };
+    cassette: held ? slotPic(spec, Cz, act) : null,
+    lean: lean ? leanPic(faces, lean, arrows, G.own) : null };
   const stage = req({ kind: "podpage", id: `podpage:${hash(JSON.stringify(pic))}`, ...pic });
   view.page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
   view.line = footLine(okWord, asking, spec);
   // the foot is the rooms' own: ✓ says Grow it or Let it go, Back says where it goes
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = ui.first ?? 0;
-  view.nursery = { row, free, act, when, held };
+  view.nursery = { row, free, act, when, held, lean: lean ? lean.at : null };
   // Grow it is the foot's ✓ word, which the rooms' line hits itself
-  view.areas = [{ id: "letgo", rect: Z.letgo.rect }, ...(held ? [{ id: "slot", rect: Cz.slot.rect }] : [])];
+  view.areas = [{ id: "letgo", rect: Z.letgo.rect }, ...(held ? [{ id: "slot", rect: Cz.slot.rect }] : []),
+    ...(lean ? faces.map((face, at) => ({ id: "lean." + at, rect: [face.x - 4, face.y - 4, face.d + 8, face.d + 8] })) : [])];
   return view;
 }
 

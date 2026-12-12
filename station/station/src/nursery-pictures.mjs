@@ -159,10 +159,22 @@ function greenRange(out, stretch) {
   const cover = (px, py) => alpha * clamp01(0.5 - rrectSd(px, py, left, top, width, tall, radius));
   paintPage(out, left - 1, top - 1, left + width + 1, top + tall + 1, (px, py) => [GREEN, cover(px, py)]);
 }
-function stretchPicture(out, stretch) {
+// A cassette's look on a stretch (cassettes-own-1; pictures 6a and 6b): the blue mark of its copy with the small cassette above it, and
+// where her young can land: one place as a green ring, else the green bar. cass: { icon, mark: { w, h, icon: { dy, d, radius } }, ring: { d, border } }
+function cassetteMark(out, stretch, cass) {
+  const cx = stretch.blue, mid = stretch.y + stretch.h / 2, { mark } = cass, top = Math.round(mid - mark.h / 2);
+  paintPage(out, cx - mark.w, top - 1, cx + mark.w, top + mark.h + 1, (px, py) => [CASSETTE_BLUE, clamp01(0.5 - rrectSd(px, py, cx - mark.w / 2, top, mark.w, mark.h, mark.w / 2))]);
+  paintedIcon(out, cass.icon, [cx - mark.icon.d / 2, top + mark.icon.dy, mark.icon.d, mark.icon.radius]);
+}
+function stretchPicture(out, stretch, cass = null) {
   track(out, stretch.x, stretch.y, stretch.w, stretch.h);
-  if (stretch.range) greenRange(out, stretch);
+  const own = cass && stretch.blue !== undefined;
+  if (own && stretch.single) {
+    const { d, border } = cass.ring, at = (stretch.range[0] + stretch.range[1]) / 2, mid = stretch.y + stretch.h / 2;
+    ring(out, [at - d / 2, mid - d / 2, d, d, d / 2], border, GREEN);
+  } else if (stretch.range) greenRange(out, stretch);
   for (const m of stretch.marks) face(out, { id: m.id, x: Math.round(m.cx - stretch.d / 2), y: Math.round(stretch.y + stretch.h / 2 - stretch.d / 2), d: stretch.d });
+  if (own) cassetteMark(out, stretch, cass);
 }
 // A card the Companion saw on a parent from afar: a rim of cream dashes (the board's dashed white).
 function seenRim(out, x, y, size) {
@@ -217,7 +229,8 @@ function arrivalPicture(out, arrival) {
   for (const card of arrival.cards) cardPicture(out, { ...card, dim: !card.seen, marks: [], mark: 0, tag: null });
 }
 function landPictures(out, r) {
-  for (const stretch of r.bars) stretchPicture(out, stretch);
+  const cass = r.lean && r.cassette ? { icon: r.cassette.icon, mark: r.lean.mark, ring: r.lean.green } : null;
+  for (const stretch of r.bars) stretchPicture(out, stretch, cass);
   for (const card of r.cards) cardPicture(out, card);
 }
 export function pairingPicture(r) {
@@ -277,6 +290,17 @@ function slotPicture(out, pic) {
   paintedIcon(out, held.icon, held.slot.iconAt);
   if (held.slot.ring) ring(out, [sx, sy, sw, sh, held.slot.radius], held.slot.border);
 }
+// The lean on a pod of your own pair (6a, 6b): the blue ring on the face of the parent whose copy gives way, and the two small arrows
+// (left and right) that lean it. lean: { ring: [x, y, w, h, radius] | null, arrows: { x, y, size } }
+function leanPicture(out, lean) {
+  if (lean.ring) ring(out, lean.ring, lean.border, CASSETTE_BLUE);
+  const { x, y, size } = lean.arrows, half = size / 2;
+  const triangle = (cx, dir) => paintPage(out, cx - half - 1, y - half - 1, cx + half + 1, y + half + 1, (px, py) => {
+    const u = dir * (px - cx) / half, v = Math.abs(py - y) / half;   // u: 1 at the tip, -1 at the base
+    return [CREAM, clamp01(0.5 + ((1 - u) / 2 - v) * half) * clamp01(0.5 + (1 - Math.abs(u)) * half)];
+  });
+  triangle(x + half, -1); triangle(x + size + 4 + half, 1);
+}
 export function podPagePicture(r) {
   const [W, H] = r.size, [, , LW, LH] = r.left, out = new Pane(W, H);
   backdrop(out, LH, LW, r.panel.ground.map((channel) => channel / 255));   // the wall at the left, the panel's ground at the right
@@ -290,6 +314,7 @@ export function podPagePicture(r) {
   for (const f of r.faces ?? []) face(out, f);
   if (r.ring) ring(out, r.ring, 2.5);
   landPictures(out, r);
+  if (r.lean) leanPicture(out, r.lean);
   slotPicture(out, r);
   if (r.letgo) { const [x, y, w, h, rad] = r.letgo; paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => [[1, 1, 1], 0.07 * clamp01(0.5 - rrectSd(px, py, x, y, w, h, rad))]); if (r.letgoRing) ring(out, r.letgo, 2); }
   return out.rgba();
