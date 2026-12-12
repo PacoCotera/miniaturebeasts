@@ -17,16 +17,16 @@ const FRAMES = readdirSync(framesDir).filter((f) => f.startsWith("species-")).ma
 const J = (f) => JSON.parse(readFileSync(path.join(specs, f), "utf8"));
 const IDS = Array.from({ length: 20 }, (_, i) => `S${String(i + 1).padStart(2, "0")}`);
 
-test("the language registry holds twenty frames of version 8, and none is draft or parked", () => {
+test("the language registry holds twenty frames (the Loika's version 10, the rest version 8), and none is draft or parked", () => {
   assert.equal(FRAMES.length, 20);
   assert.deepEqual(FRAMES.map((f) => f.species.id).sort(), IDS);
   for (const f of FRAMES) {
-    assert.equal(f.frameVersion, 8, f.species.id); assert.equal(f.species.draft, undefined, `${f.species.id} is not a draft`); assert.equal(f.species.parked, undefined, `${f.species.id} is not parked`);
+    assert.equal(f.frameVersion, f.species.id === "S01" ? 10 : 8, f.species.id); assert.equal(f.species.draft, undefined, `${f.species.id} is not a draft`); assert.equal(f.species.parked, undefined, `${f.species.id} is not parked`);
     assert.ok(f.habits.includes("sleep-curled"), `${f.species.id} lists sleep-curled`);
   }
   const index = JSON.parse(readFileSync(path.join(framesDir, "index.json"), "utf8"));
   assert.equal(index.species.length, 20);
-  for (const s of index.species) { assert.equal(s.draft, undefined); assert.equal(s.parked, undefined); assert.equal(s.frameVersion, 8); }
+  for (const s of index.species) { assert.equal(s.draft, undefined); assert.equal(s.parked, undefined); assert.equal(s.frameVersion, s.id === "S01" ? 10 : 8); }
   assert.deepEqual(FRAMES.find((f) => f.species.id === "S01").habits, ["shake-dry", "calm", "sleep-curled"]);
   assert.deepEqual(FRAMES.find((f) => f.species.id === "S02").habits, ["sniff", "puff", "sleep-curled"]);
   assert.deepEqual(FRAMES.find((f) => f.species.id === "S03").habits, ["dig", "glow", "sleep-curled"]);

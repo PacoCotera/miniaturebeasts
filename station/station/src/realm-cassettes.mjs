@@ -5,9 +5,10 @@
 // Per kind 3 to 5 ordinary cassettes, each of one to three looks (one copy of each), each belonging to one wild one of the realm. No two
 // cassettes of the realm carry the same look (a look is one allele of one open look locus). Which looks get a cassette leans to what the
 // realm lacks: the kind's looks are ranked by how many of the realm's wild ones show or carry them, fewest first, and the cassettes take
-// them in that order. A reach cassette is not made here. The cassette itself is made by cassette.mjs makeCassette.
+// them in that order. After them comes the realm's one rare cassette: the last of the set, the Loika's Signature size at the far end of its
+// reach and nothing else; a frame with no reach makes none. The cassette itself is made by cassette.mjs makeCassette.
 import { wildGs, wildGenome } from "./genome.mjs";
-import { makeCassette, isLook } from "../../species/framework/cassette.mjs";
+import { makeCassette, isLook, scaleBounds } from "../../species/framework/cassette.mjs";
 
 export const REALM_CASSETTES_MIN = 3;
 export const REALM_CASSETTES_MAX = 5;
@@ -36,6 +37,16 @@ export function rankedLooks(frame, seed, genomes) {
   return ranked.map((entry) => entry.look);
 }
 
+// The rare cassette's one look: the first locus with a reach past its wild end, at that far end, or null.
+export function rareLook(frame) {
+  for (const row of frame.loci) {
+    if (!isLook(frame, row.id) || !(frame.reach?.[row.id]?.high > 0)) continue;
+    const { wild, reach } = scaleBounds(frame, row.id);
+    if (reach[1] > wild[1]) return { [row.id]: reach[1] };
+  }
+  return null;
+}
+
 // The owners of the set: `count` different wild ones, picked from the realm's by the seed.
 function owners(seed, species, ids, count) {
   const pool = [...ids].sort((left, right) => left - right);
@@ -44,23 +55,27 @@ function owners(seed, species, ids, count) {
   return out;
 }
 
+// One ordinary cassette: the next looks of the ranked queue (taken out of it), one to three of them, each of a different locus.
+function ordinaryCassette(frame, seed, queue, owner, nth) {
+  const size = 1 + draw(seed, `size|${frame.species.id}|${nth}`, 3), looks = {};
+  for (let at = 0; at < queue.length && Object.keys(looks).length < size; at++) {
+    if (!(queue[at].locus in looks)) { looks[queue[at].locus] = queue[at].copy; queue.splice(at, 1); at--; }
+  }
+  const made = makeCassette(frame, looks);
+  return made.cassette ? { owner, cassette: made.cassette } : null;
+}
+
 // The set of a realm for one kind: [{ owner: a wild one's id, cassette }] in the order made. `frame` is the kind's frame, `ids` the realm's
 // wild ones of that kind. Fewer wild ones than the set's size give fewer cassettes (a cassette is always one wild one's).
-export function realmCassettes(frame, seed, ids, markedId = null) {
-  const species = frame.species.id;
+// The rare cassette is held back (not made) until the field, shelf and page carry it: the next job passes { rare: true }.
+export function realmCassettes(frame, seed, ids, markedId = null, { rare: withRare = false } = {}) {
+  const species = frame.species.id, rare = withRare ? rareLook(frame) : null;
   const genomes = ids.map((id) => wildGenome(frame, seed, id, markedId));
   const want = REALM_CASSETTES_MIN + draw(seed, `count|${species}`, REALM_CASSETTES_MAX - REALM_CASSETTES_MIN + 1);
-  const who = owners(seed, species, ids, want);
+  const who = owners(seed, species, ids, want + (rare ? 1 : 0));
+  const rareOwner = rare && who.length > 1 ? who.pop() : null;   // the last owner holds the rare one
   const queue = rankedLooks(frame, seed, genomes);
-  const set = [];
-  who.forEach((owner, nth) => {
-    const size = 1 + draw(seed, `size|${species}|${nth}`, 3);
-    const looks = {};
-    for (let at = 0; at < queue.length && Object.keys(looks).length < size; at++) {
-      if (!(queue[at].locus in looks)) { looks[queue[at].locus] = queue[at].copy; queue.splice(at, 1); at--; }
-    }
-    const made = makeCassette(frame, looks);
-    if (made.cassette) set.push({ owner, cassette: made.cassette });
-  });
-  return set;
+  const set = who.map((owner, nth) => ordinaryCassette(frame, seed, queue, owner, nth)).filter(Boolean);
+  const last = rareOwner === null ? null : makeCassette(frame, rare).cassette;
+  return last ? [...set, { owner: rareOwner, cassette: last }] : set;
 }

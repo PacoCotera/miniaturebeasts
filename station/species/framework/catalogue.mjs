@@ -42,6 +42,8 @@ export const DOING_FAMILIES = new Set(["mechanics-movement", "energy-nutrition",
 const FAMILY_ALIAS = { Structure: "structure", Appearance: "appearance", "Sensing and signaling": "sensing-signaling" };
 export const canonicalFamily = (id) => FAMILY_ALIAS[id] ?? id;
 
+// The first frame version whose blend grid may reach an allele that lies past the older frames' range (see gridLocus).
+export const GRID_FRAME = 10;
 const mean = (lo, hi) => ({ operator: "copy-mean", alleles: Object.entries({ ...lo, ...hi }).map(([id, value]) => ({ id, label: id, value })) });
 const pairMap = (alleles, map) => ({ operator: "pair-map", alleles: Object.entries(alleles).map(([id, value]) => ({ id, label: id, value })), pairMap: map });
 const enable = () => ({ operator: "dominant-enable", alleles: [{ id: "off", label: "off", value: false }, { id: "on", label: "on", value: true }] });
@@ -218,7 +220,7 @@ const NEW_LOCI = [
   { id: "anatomy.eye-count", ...F8, family: "structure", label: "Eye count", scope: "trunk", owner: "head", consumer: "rig: how many eyes the face has (a plan switch: two, or three for the shell-carrier; locked, never in a pool, never crossed)", ...pairMap({ two: 2, three: 3 }, dominance(["three", "two"])) },
   { id: "appearance.iris-colour", ...F8, family: "appearance", label: "Iris colour", scope: "trunk", owner: "anatomy.exterior-eye-presence", consumer: "sketch: the iris of the eye, first-ranked shows", ...pairMap(Object.fromEntries(IRIS_COLOURS.map((c) => [c, c])), dominance(IRIS_COLOURS)) },
   { id: "appearance.attitude", ...F8, family: "appearance", label: "Attitude", scope: "trunk", owner: "anatomy.exterior-eye-presence", consumer: "sketch: the gaze, the lid and the curve of the smile together", ...pairMap(Object.fromEntries(ATTITUDES.map((c) => [c, c])), dominance(ATTITUDES)) },
-  { id: "signature.size", ...F8, family: "structure", label: "Signature size", scope: "trunk", owner: null, consumer: "rig: the signature part's height over standing height (a fifth to a third; a kind's band is the type +-15%, clamped to 0.20-0.33)", ...mean({ low: 0.2 }, { high: 0.33 }) },
+  { id: "signature.size", ...F8, family: "structure", label: "Signature size", scope: "trunk", owner: null, consumer: "rig: the signature part's height over standing height (a fifth to a third; a kind's band is the type +-15%, clamped to 0.20-0.33)", ...mean({ low: 0.2 }, { high: 0.33 }), alleles: [...mean({ low: 0.2 }, { high: 0.33 }).alleles, { id: "far", label: "far", value: 0.3625, sinceFrame: GRID_FRAME }] },   // far: room past big (frame version 10; owner 2026-12-12, the rare cassette), a quarter of the wild width (0.20 to 0.33) past 0.33; no pool holds it and no frame before version 10 knows it (`sinceFrame`)
   { id: "signature.count", ...F8, family: "structure", label: "Signature count", scope: "trunk", owner: null, consumer: "rig: how many of the signature part there are (whole numbers; a child of two parents rounds up)", ...pairMap(Object.fromEntries(Array.from({ length: SIGNATURE_COUNT_MAX }, (_, i) => [String(i + 1), i + 1])), wholeMean(SIGNATURE_COUNT_MAX)) },
   { id: "signature.curl", ...F8, family: "structure", label: "Signature curl", scope: "trunk", owner: null, consumer: "rig: turns of bend in one plane, never a twist", ...mean({ straight: 0 }, { coiled: 1.75 }) },
   // Catalogue 14: body length (the mesh body path). A trunk position like its girth sibling; starts at frame 9, so only a frame made after the language frames can open it. OWED to the copywriter: the three words.
@@ -231,17 +233,10 @@ const NEW_LOCI = [
 // that frame's colour lists and to no other frame's: `onlyIn` names the one frame that knows them (species@frame version) (bit widths stay 4 and 3, an older print decodes the same). Deep pink is the
 // belly's tone, deeper than the body's pale pink.
 const PINK_ALLELES = [{ id: "pale-pink", label: "pale pink", value: "#b7747f", onlyIn: "S10@5 S10@8" }, { id: "deep-pink", label: "deep pink", value: "#9a5566", onlyIn: "S10@5 S10@8" }];   // S10@8 is the Igara's language frame, the one the Station loads (igara-catalogue-wire-1)
-// The first frame version whose blend grid may reach an allele that lies past the older frames' range (see gridLocus).
-export const GRID_FRAME = 10;
 const ADDED_ALLELES = {
   "anatomy.contact-terminal-form": { alleles: [{ id: "hoof", label: "hoof", value: "hoof" }, { id: "webbed", label: "webbed", value: "webbed" }, { id: "root", label: "root", value: "root" }], pairMap: dominance(["root", "hoof", "webbed", "wedge", "pad", "rounded"]), why: "a hoof foot (C08), a webbed foot (C10), a root foot (C15)" },
   "anatomy.support-pair-count": { alleles: [{ id: "one", label: "one", value: 1 }], pairMap: { "one|one": 1, "one|two": 2, "one|three": 2, "two|two": 2, "three|two": 3, "three|three": 3 }, why: "one pair of legs for the big bird (C09)" },
   "growth.core-half-length": { alleles: [{ id: "huge", label: "huge", value: 0.92 }], why: "a fourth size class above large, so bear- and deer-size read bigger than the puffball" },
-  // Frame version 10 (owner 2026-12-11, the rare cassette): room past "big" on the Loika's crown. 1.20 is a quarter of the wild width past 1.05
-  // (the signed r2 crown reads 1.31 by width, 1.11 by height). It is in no kind's pool and no frame before version 10 knows it (`sinceFrame`),
-  // so every older frame, stamp and blend grid reads exactly as before; only a frame of version 10 or later has the wider grid.
-  "growth.crown-height-ratio": { alleles: [{ id: "far", label: "far", value: 1.2, sinceFrame: GRID_FRAME }], since: 15,
-    why: "room past big for the rare cassette's crown (frame version 10): a copy may lie up to 1.20; no wild pool holds it" },
   "growth.auricular-length-ratio": { alleles: [{ id: "tall", label: "tall", value: 1.4 }, { id: "small", label: "small", value: 0.45, sinceFrame: 6 }, { id: "medium", label: "medium", value: 0.75, sinceFrame: 6 }], why: "tall ears for the fox (C05): the clan's signature ear clears the head by two thirds of its height, which long (1.0) cannot; small (0.45) and medium (0.75), known from frame version 6, are the Loika's ear band beside short (0.6)" },
   // Catalogue 8: the head-ratio floor lowered to 0.25 of a region so a turtle's head fits (S11, the lead's decision 2026-10-08).
   "growth.head-length-ratio": { alleles: [{ id: "tiny", label: "tiny", value: 0.22 }], since: 8, why: "a head a quarter of its region long, for the turtle (C11); small (0.3) was the floor" },

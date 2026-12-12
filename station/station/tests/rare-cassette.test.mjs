@@ -1,0 +1,89 @@
+// The realm's one rare cassette: Signature size past big, nothing else. Room past big is known from frame version 10 only.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { setFrames, wildGenome, podGenome, cross, checkGenome, decodeStampCode, stampCode } from "../src/genome.mjs";
+import { rng } from "../../species/framework/draws.mjs";
+import { realmCassettes } from "../src/realm-cassettes.mjs";
+import { writeCassette, copyKind, scaleBounds, makeCassette } from "../../species/framework/cassette.mjs";
+import { LOCI, gridLocus, stepValue, stepOf, alleleIds, digestAt, copyValue } from "../../species/framework/catalogue.mjs";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const frame = JSON.parse(readFileSync(path.resolve(here, "../../species/frames/language/species-S01.json"), "utf8"));
+const SIZE = "signature.size", size = LOCI.get(SIZE), FAR = 0.3625;
+const ids = Array.from({ length: 12 }, (_, i) => i + 1);
+const num = (c) => (typeof c === "number" ? c : copyValue(gridLocus(size, 10), c));
+setFrames([frame]);
+
+test("the catalogue holds far (0.3625) from frame version 10; older frames and older digests do not move", () => {
+  assert.deepEqual(alleleIds(SIZE, 9), ["low", "high"]);
+  assert.deepEqual(alleleIds(SIZE, 10), ["low", "high", "far"]);
+  assert.equal(size.alleles.find((a) => a.id === "far").value, FAR);
+  assert.equal(digestAt(9).slice(0, 12), "ae6bf810ca4e");
+  const old = gridLocus(size, 8), wide = gridLocus(size, 10);
+  assert.equal(stepValue(old, 59), 0.33); assert.equal(stepValue(wide, 59), FAR); assert.equal(stepOf(old, FAR), -1);
+  assert.equal(alleleIds("growth.crown-height-ratio", 10).length, 2, "the crown record has no far allele");
+});
+
+test("the Loika's frame is version 10: Signature size reaches a quarter of the wild width past big", () => {
+  assert.equal(frame.frameVersion, 10);
+  const { wild, reach } = scaleBounds(frame, SIZE);
+  assert.deepEqual(wild, [0.2, 0.33]);
+  assert.ok(Math.abs(reach[1] - FAR) < 1e-9, String(reach));
+  assert.equal(copyKind(frame, SIZE, FAR), "reach");
+  assert.equal(copyKind(frame, SIZE, "high"), "wild");
+});
+
+test("200 wild Loikas and 200 young of wild pairs stay within small to big", () => {
+  const wild = (c, i) => assert.ok(num(c) >= 0.2 - 1e-9 && num(c) <= 0.33 + 1e-9, `${i}: ${c}`);
+  for (let i = 1; i <= 200; i++) wildGenome(frame, 3, i).loci[SIZE].forEach((c) => wild(c, i));
+  const r = rng("young");
+  for (let i = 1; i <= 200; i++) {
+    const a = wildGenome(frame, 5, i), b = wildGenome(frame, 5, i + 200);
+    cross(frame, { id: 1, genome: a }, { id: 2, genome: b }, { rng: r }).loci[SIZE].forEach((c) => wild(c, i));
+  }
+});
+
+test("60 seeds: one rare cassette, a Loika's, last, far Signature size alone, deterministic, no repeated look; held back by default", () => {
+  for (let seed = 1; seed <= 60; seed++) {
+    assert.ok(!realmCassettes(frame, seed, ids).some((entry) => entry.cassette.reach), "held back by default");
+    const set = realmCassettes(frame, seed, ids, null, { rare: true }), again = realmCassettes(frame, seed, ids, null, { rare: true });
+    assert.deepEqual(set, again);
+    const rare = set.filter((entry) => entry.cassette.reach);
+    assert.equal(rare.length, 1, `seed ${seed}`);
+    assert.equal(set[set.length - 1], rare[0]);
+    assert.deepEqual(Object.keys(rare[0].cassette.looks), [SIZE]);
+    assert.ok(Math.abs(rare[0].cassette.looks[SIZE] - FAR) < 1e-9);
+    assert.equal(new Set(set.map((entry) => entry.owner)).size, set.length);
+    const seen = set.flatMap((entry) => Object.entries(entry.cassette.looks).map(([locus, copy]) => `${locus}|${copy}`));
+    assert.equal(new Set(seen).size, seen.length, "a look repeats");
+    assert.ok(set.length - 1 >= 3 && set.length - 1 <= 5);
+    for (const entry of set.slice(0, -1)) assert.ok(num(entry.cassette.looks[SIZE] ?? 0.2) <= 0.33 + 1e-9, "no ordinary cassette past big");
+  }
+});
+
+test("a young grown with the rare cassette has one copy past big and reads halfway; the stamp keeps it", () => {
+  const rare = realmCassettes(frame, 1, ids, null, { rare: true }).at(-1).cassette;
+  const a = podGenome(frame, 11), b = podGenome(frame, 12);
+  const kid = cross(frame, { id: 1, genome: a }, { id: 2, genome: b }, { rng: rng("k") });
+  const g = writeCassette(frame, { genome: kid, state: "shelf" }, rare, 1).genome;
+  assert.deepEqual(checkGenome(frame, g), []);
+  const copies = g.loci[SIZE].map(num);
+  assert.equal(copies.filter((v) => v > 0.33 + 1e-9).length, 1);
+  assert.ok(Math.abs(Math.max(...copies) - FAR) < 1e-9);
+  const shown = (copies[0] + copies[1]) / 2;
+  assert.ok(shown < FAR && shown > Math.min(...copies) - 1e-9);
+  const dec = decodeStampCode(stampCode(frame, g, ["coat", "face", "shape", "legs-tail"]));
+  assert.deepEqual(dec.genome.copies[SIZE].map(num), g.loci[SIZE].map(num));
+});
+
+test("words: both copies past big read \"past big\"; one copy and every wild look read as before", async () => {
+  const { lookOf } = await import("../../species/framework/describe.mjs");
+  const trait = frame.chapters.flatMap((c) => c.traits).find((t) => t.id === "signature-size"), g = podGenome(frame, 11);
+  const read = (c) => { g.loci[SIZE] = c; return lookOf(frame, trait, g); };
+  assert.equal(read([FAR, FAR]), "past big"); assert.equal(read(["far", "far"]), "past big");
+  assert.equal(read([0.33, 0.33]), "big"); assert.equal(read([0.2, 0.2]), "small");
+  assert.equal(read([FAR, 0.2]), read([0.28125, 0.28125]));
+});

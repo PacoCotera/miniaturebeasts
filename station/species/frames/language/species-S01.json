@@ -1,5 +1,5 @@
 {
- "frameVersion": 8,
+ "frameVersion": 10,
  "schema": "mb-species-frame/4",
  "family": "trotter",
  "land": "all",
@@ -43,8 +43,8 @@
  },
  "catalogue": {
   "id": "mb-genome-framework",
-  "version": 13,
-  "digest": "8d405a729aeb9973c026c9823b316405d91c6c01402b51870f471b9a1c551fd5",
+  "version": 14,
+  "digest": "518bf7f974d960843dee02b5b6af3e49ded62952602817d379db223636769324",
   "parent": {
    "id": "genomic-compositional-source-experiment",
    "version": 6,
@@ -2939,6 +2939,28 @@
    "guard": "rig: turns of bend in one plane, never a twist",
    "nature": "look",
    "changedBy": "species"
+  },
+  {
+   "id": "form.torso-length",
+   "family": "structure",
+   "scope": "trunk",
+   "switch": false,
+   "consumer": "engine: the torso's length along the spine (on a sculpted body, the chest bone's length); a kind's band is its type +-15%",
+   "kind": "locked",
+   "lockReason": "fixed",
+   "chapter": null,
+   "trait": null,
+   "shapeable": false,
+   "copies": [
+    "between",
+    "between"
+   ],
+   "looks": [
+    "between"
+   ],
+   "guard": "engine: the torso's length along the spine (on a sculpted body, the chest bone's length); a kind's band is its type +-15%",
+   "nature": "look",
+   "changedBy": "species"
   }
  ],
  "absent": [
@@ -3344,14 +3366,14 @@
   }
  ],
  "counts": {
-  "carried": 103,
-  "trunk": 99,
+  "carried": 104,
+  "trunk": 100,
   "branch": 4,
   "absent": 100,
-  "locked": 84,
+  "locked": 85,
   "lockedBy": {
    "switch": 6,
-   "fixed": 78
+   "fixed": 79
   },
   "heritableLook": 16,
   "heritableDoing": 2,
@@ -3387,7 +3409,7 @@
    }
   },
   "fieldGuideLooks": 81,
-  "stampBitsPerCopy": 41
+  "stampBitsPerCopy": 42
  },
  "notYet": {
   "domains": [
@@ -3418,7 +3440,7 @@
   "genome": {
    "schema": "mb-genome/2",
    "species": "S01",
-   "frameVersion": 8,
+   "frameVersion": 10,
    "loci": {
     "structure.attachment-position": [
      "high",
@@ -3831,6 +3853,10 @@
     "signature.curl": [
      "straight",
      "straight"
+    ],
+    "form.torso-length": [
+     "between",
+     "between"
     ]
    },
    "origin": {
@@ -4296,7 +4322,17 @@
   "signature.curl": [
    "straight",
    "straight"
+  ],
+  "form.torso-length": [
+   "between",
+   "between"
   ]
  },
- "sealed": {}
+ "sealed": {},
+ "reach": {
+  "signature.size": {
+   "low": 0,
+   "high": 0.25
+  }
+ }
 }
