@@ -12,6 +12,7 @@ import { mibiReq, mibiPictureOf, figureOf as roomBoxOf } from "./home-props.mjs"
 import { landPatch, landCreatures } from "../land-files.mjs";
 import { landGain } from "../light-grade.mjs";
 import { diaryPanel } from "./diary-panel.mjs";
+import { wordsAt } from "./land-words.mjs";
 import { placeAt, herPoint, figureAt, spreadOthers } from "../land-stand.mjs";
 import {
   CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_GAME_KINDS, CREATURE_IDLE_FRAMES, creature_row_get,
@@ -138,8 +139,6 @@ function ringAndLabel(ringed, zone, texts, fit = {}) {
   };
 }
 
-// A centred line of words in a box starting at `left`, `base` pixels down.
-const wordsAt = (text, left, width, base, role) => ({ text, x: left, w: width, base, role, align: "c" });
 
 // One figure a place (the ringed one when she stands there), a count badge where several share, a finger's box for each place.
 function placesOf(mibis, ringed, zone) {

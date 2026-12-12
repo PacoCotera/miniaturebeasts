@@ -1173,6 +1173,14 @@ export function openBud(st, sv, settings = DEFAULT_SETTINGS, now = Date.now()) {
   if (!budReady(st, settings, now)) return { ok: false, msg: "The bud is still growing" };
   return hatchBud(st, settings, now, (m, sp) => "Opened · " + m.name + " · " + sp + " · juvenile · in its capsule");
 }
+// Each parent still with you keeps the young in her own diary, counted when the young hatches.
+function noteYoung(st, parents, young, now) {
+  for (const parent of parents || []) {
+    const other = parents.find((one) => one !== parent), kept = parent && mibiById(st, parent.id);
+    const entry = { kind: "young", young: young.id, youngName: young.name, partner: other?.id ?? null, partnerName: other?.name ?? "" };
+    if (kept) diaryNote(st, kept, entry, now);
+  }
+}
 // The hatch both presses share (`now` is the Station's clock, the mibi's `since` in ms UTC, left out while the clock is unset): the bud's mibi, known as the rules say, the field guide, the one log line `line(mibi, species name)`.
 // She hatches into her capsule, `{ young, mibi }`, and joins st.mibis only when she is placed (placeYoung) or sent to the land (youngToLand): nothing that reads st.mibis meets a mibi with no place, and her clocks start at the placing.
 function hatchBud(st, settings, now, line) {
@@ -1190,12 +1198,7 @@ function hatchBud(st, settings, now, line) {
   for (const ch of fr.chapters) if (read.includes(ch.id)) for (const [t, ls] of chapterLooks(fr, ch, m.genome)) guideAdd(st, fr.species.id, t, ls);
   m.page = { looked: [], sights: {}, carried: {} };   // her page starts empty: a chapter about her body fills at its first look, one about what she does by watching her (pageLook, pageSight)
   if (B.cassette) diaryNote(st, m, { kind: "cassette" }, now);
-  // each parent still with you keeps the young in her own diary, counted when the young hatches
-  for (const parent of B.parents || []) {
-    const other = B.parents.find((one) => one !== parent), kept = parent && mibiById(st, parent.id);
-    const entry = { kind: "young", young: id, youngName: name, partner: other?.id ?? null, partnerName: other?.name ?? "" };
-    if (kept) diaryNote(st, kept, entry, now);
-  }
+  noteYoung(st, B.parents, { id, name }, now);
   st.caps[at] = { young: id, mibi: m, unnamed: true };   // the hatch card shows until she is named (her ✓ on the capsule opens it again)
   logEv(st, line(m, fr.species.name));
   return { ok: true, mibi: m };

@@ -6,6 +6,10 @@ import { fill } from "./words.mjs";
 import { yoursLine } from "../age-words.mjs";
 import { measureRole } from "../../../ui/specs/measure.mjs";
 import { diaryRows, diaryWindow, diaryMaxFirst } from "./diary-lines.mjs";
+import { wordsAt } from "./land-words.mjs";
+
+// One line of words at the left of its box.
+const saying = (text, left, across, base, role) => wordsAt(text, left, across, base, role, "l");
 
 // The width of words in a role, in px: the face's own metrics when the host has them, else seven px a letter.
 const measureFor = (model, role) => (model.metrics && model.frameSpec ? measureRole(model.metrics, model.frameSpec, role) : (text) => text.length * 7);
@@ -23,8 +27,6 @@ function spanOf(diary, rows) {
   return from === to ? from : fill(diary.foot, { from, to });
 }
 
-// One line of words at the left of its box, the face's text item.
-const saying = (text, left, across, base, role) => ({ text, x: left, w: across, base, role, align: "l" });
 
 // Where one row's words stand: the date in the left column, each line of the text in the right.
 function rowTexts(list, row, dim) {
