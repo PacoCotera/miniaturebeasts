@@ -19,6 +19,7 @@ import { hatchcardBuild } from "../src/views/hatchcard-props.mjs";
 import { pageView } from "../src/views/page-props.mjs";
 import { podsBuild } from "../src/views/pods-props.mjs";
 import { coatOf } from "../src/stands.mjs";
+import { closeOf } from "../src/page.mjs";
 import { lookOf } from "../../species/framework/describe.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -122,4 +123,10 @@ test("a young of two carriers can have both copies far; only she wears the signe
   assert.equal(coatOf("S01", { ...looks, "body-hue": "redder" }), "redder-dark", "another coat has no crown master yet");
   assert.equal(coatOf("S01", { "signature-size": "big" }), null);
   assert.equal(coatOf("S03", { "signature-size": "past big" }), null, "a kind with no such master");
+});
+
+test("the ring of her Shape chapter stands on the signed larger crown only for the stand that has it", () => {
+  assert.notDeepEqual(closeOf("S01", "shape", null, "between-dark+reach"), closeOf("S01", "shape"));
+  assert.deepEqual(closeOf("S01", "shape", null, "between-dark"), closeOf("S01", "shape"));
+  assert.deepEqual(closeOf("S01", "coat", null, "between-dark+reach"), closeOf("S01", "coat"));
 });

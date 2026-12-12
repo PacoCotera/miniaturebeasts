@@ -127,6 +127,7 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
       const o = near[i].mibi; sc.pins.push({ x: X(at), top: pinTop, face: faceOf(sid, o, fr), her: false }); pts.push(at); text(S.cap(o.name), X(at) - P.w / 2, pinTop + P.name, P.role, "c", P.w); });
     // the small cassette stands above its mark; where that is over the word of a bar's end (the end's words are above the bar) it stands under the mark
     const endBoxes = [0, 1].map((i) => { const left = clamp(X(along(i)) - Z.end.w / 2, Bt.x, Bt.right - Z.end.w); return [left, left + Z.end.w]; });
+    if (far) endBoxes.push([farLeft, farLeft + Z.end.w]);   // the "past big" word is over the far end too
     const cassAt = (x) => {
       const cass = Z.sc.cass, y = top + Z.sc.cop.cy, high = Z.sc.cop.h;
       const overWord = endBoxes.some(([from, to]) => x + cass.d / 2 > from && x - cass.d / 2 < to);
@@ -183,7 +184,7 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
   if (dusk) { const C = Z.dusk, sq = hid ? squareOf(sid, t.id, hid.look) : null, mast = copies ? roundOfCoat(sid, t.id) : null;
     body = Z.close.body; lens = { cx: C.cx, cy: C.cy, d: C.d, zoomW: C.zoomW, ...(hid ? { ox: Z.set.lens.ox, oy: Z.set.lens.oy } : {}) };
     halves = hid ? (sq ? [sq.master] : null) : mast ? model.copies.map((c) => mast[c < 0.5 ? 0 : 2]) : null; }
-  else { const C = Z.close, bh = Math.round((C.body.w * 312) / 304), [fx, fy] = closeOf(sid, ch.id);
+  else { const C = Z.close, bh = Math.round((C.body.w * 312) / 304), [fx, fy] = closeOf(sid, ch.id, null, fr ? coatOf(sid, ownLooks(fr, mibi)) : null);
     body = C.body; lens = { cx: C.body.left + Math.round(fx * C.body.w), cy: C.body.top + Math.round(fy * bh), d: C.d, zoomW: C.zoomW, fx, fy }; }
   const pic = {
     species: sid, ...coatProp(sid, mibi, fr), size: [W, H], dusk, copies, body, lens, halves, panel: { x: Z.panel.x },
