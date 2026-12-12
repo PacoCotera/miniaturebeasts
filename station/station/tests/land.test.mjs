@@ -6,7 +6,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as S from "../src/state.mjs";
 import { failures_of, ponds_of } from "../../../tools/land-patches/rules.mjs";
-import { landSeed, landPatchOf, spotOf, LAND_PATCHES, LIKES, JOIN_ORDER, patchesOf, patchFor, joinFor, joinPatch, waitingKind } from "../src/land.mjs";
+import { landSeed, landPatchOf, spotOf, LAND_PATCHES, LIKES, JOIN_ORDER } from "../src/land.mjs";
+import { patchesOf, patchFor, joinFor, joinPatch, waitingKind } from "../src/land.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), dir = path.resolve(here, "../../ui/assets/land");
 const patch = (id) => JSON.parse(readFileSync(path.join(dir, `land-${id}.json`), "utf8"));
@@ -67,7 +68,8 @@ test("a second patch joins for a kind that comes home: one patch a kind, the fir
   assert.equal(joinFor(st, "S01"), null, "the first patch's own kind never brings one");
   assert.equal(waitingKind(st, ["S01"]), null); assert.equal(waitingKind(st, ["S01", "S03", "S02"]), "S03");
   for (const kind of Object.keys(JOIN_ORDER)) {
-    const id = joinFor(st, kind); assert.ok(id && id !== first && LAND_PATCHES.includes(id), kind + " joins a shipped patch that is not on the land");
+    const id = joinFor(st, kind);
+    assert.ok(id && id !== first && LAND_PATCHES.includes(id), kind + " joins a shipped patch that is not on the land");
   }
   const id = joinPatch(st, "S03");
   assert.equal(patchFor(st, "S03"), id); assert.equal(patchFor(st, "S01"), first); assert.equal(patchFor(st, "S02"), first);

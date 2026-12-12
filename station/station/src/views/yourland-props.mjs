@@ -370,7 +370,14 @@ export function landView(view, model, spec, req) {
 
 // The offer (land-patch-1, walk.md picture 9): the view draws back, the first patch in the middle and ONE place east of it, the patch that
 // would join for the kind that is home, with its mibis on it. ✓ is "Join here", ← is "Not yet" (intents/land.mjs). Figures stay the
-// Companion's frames at 1x; only the two paintings are drawn smaller.
+// Companion's frames at 1x; only the two paintings are drawn smaller. offerFigures: the mibis of one patch at its place, their feet scaled.
+function offerFigures(st, place, zone) {
+  return mibisOf(st, place.id, zone).map((one) => {
+    const [x, y] = [one.x - zone.at[0], one.y - zone.at[1]].map((n) => Math.round(n * zone.offer.scale));
+    return { id: one.id, frame: one.frame, flip: one.flip, x: place.x + x, y: place.y + y };
+  });
+}
+
 function offerView(view, model, spec, req) {
   const { st } = model, zone = spec.regions.page.land, tag = zone.offer, Sg = spec.strings.nursery.land.offer, kind = model.ui.offer;
   const first = landPatchOf(landSeed(st)), next = joinFor(st, kind), after = withJoined(st, kind);
@@ -378,21 +385,13 @@ function offerView(view, model, spec, req) {
   const across = Math.round(width * tag.scale), down = Math.round(patchH * tag.scale);
   const top = zone.at[1] + Math.round((patchH - down) / 2) + tag.dy, left = Math.round((width - across) / 2);
   const places = [{ id: first, x: left, y: top }, { id: next, x: left + across, y: top }];
-  const figures = [];
-  for (const place of places) {
-    for (const one of mibisOf(after, place.id, zone)) {
-      const [x, y] = [one.x - zone.at[0], one.y - zone.at[1]].map((n) => Math.round(n * tag.scale));
-      figures.push({ id: one.id, frame: one.frame, flip: one.flip, x: place.x + x, y: place.y + y });
-    }
-  }
+  const figures = places.flatMap((place) => offerFigures(after, place, zone));
   const pic = {
     size: [width, height], at: zone.at, ground: tag.ground, patch: first, figures, badges: [], ring: null, label: null, plate: tag.plate,
     drawnBack: { scale: tag.scale, places, frame: { rect: [left + across, top, across, down], ...tag.frame } },
   };
-  const texts = [
-    wordsAt(fill(Sg.head, { Kind: WORD_SPECIES[KIND[kind]] }), tag.text.x, tag.text.w, tag.text.headBase, tag.text.headRole),
-    wordsAt(Sg.body, tag.text.x, tag.text.w, tag.text.bodyBase, tag.text.bodyRole),
-  ];
+  const words = tag.text, head = fill(Sg.head, { Kind: WORD_SPECIES[KIND[kind]] });
+  const texts = [wordsAt(head, words.x, words.w, words.headBase, words.headRole), wordsAt(Sg.body, words.x, words.w, words.bodyBase, words.bodyRole)];
   const stage = req({ kind: "landview", id: `landview:${first}:${hash(JSON.stringify(pic))}`, other: next, ...pic });
   const page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] } };
   view.page = { ...page, scale: { texts } };

@@ -91,7 +91,8 @@ test("the ring: the first mibi at first, the foot names her, ✓ words her, a fi
   const { view } = build(world(11, ["S01", "S02"])), req = view.requests[0];
   assert.ok(req.ring && req.label); assert.equal(view.areas.length, new Set(req.figures.map((f) => f.id)).size);
   assert.equal(view.line.subject, "A patch waits to join", "an Untuva is home with no patch of her own: the foot says one waits");
-  assert.match(build(world(11, ["S01"])).view.line.subject, /^\S+ · /); assert.match(view.line.ok, /^See /); assert.deepEqual(view.areas[0].rect.slice(2), [44, 44]);
+  assert.match(build(world(11, ["S01"])).view.line.subject, /^\S+ · /, "the foot names her when nothing waits");
+  assert.match(view.line.ok, /^See /); assert.deepEqual(view.areas[0].rect.slice(2), [44, 44]);
   const crowd = build(world(40, ["S01", "S02"])).view.requests[0], places = new Set(crowd.figures.map((f) => f.x + "," + f.y));
   assert.equal(places.size, crowd.figures.length, "one figure a place");
 });
