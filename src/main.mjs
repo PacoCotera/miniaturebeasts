@@ -46,7 +46,7 @@ import { end_build, end_tally_running } from './ui/end.mjs';
 import { log_build } from './ui/log.mjs';
 import { map_ask, map_line_show, map_card_show, map_finding } from './ui/map.mjs';
 import { map_hold } from './ui/map-layers.mjs';
-import { screen_build, card_icons_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip } from './ui/screen.mjs';
+import { screen_build, card_icons_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip, screen_hide_band } from './ui/screen.mjs';
 import {
   platform_load, platform_view, platform_view_palette, platform_screen, platform_keys, platform_frames, platform_now,
   platform_reduced_motion, platform_store_get, platform_store_set, platform_store_remove, platform_say, platform_file_text,
@@ -171,11 +171,12 @@ function view_paint() {
   const up = screen_up();
   const menu = up === SCREEN_MENU;   // no teaching line under a menu or the map opened from the reach view
   if ((menu || up === SCREEN_MAP) && status_is_teach(status) === 1) status.msg_kind = MSG_NONE;
+  // a screen over the whole view takes the field's goal band off (the band stays where the field left it)
   // the Probe or her page lies over the whole screen (main-faces.mjs)
-  if (faces_show(play.game, loaded.realm, status.part) === 1) { screen_view_changed(); return; }
+  if (faces_show(play.game, loaded.realm, status.part) === 1) { screen_hide_band(); screen_view_changed(); return; }
   watch_ground();
   // the Log, Riding, the sealed report or the Case lies over the whole screen (main-sheets.mjs)
-  if (sheets_show(view.pixels, play.game, scene, loaded, status) === 1) { screen_view_changed(); return; }
+  if (sheets_show(view.pixels, play.game, scene, loaded, status) === 1) { screen_hide_band(); screen_view_changed(); return; }
   if (play.game.phase === PHASE_PLACE && play.peeking) peek_redraw();
   else world_redraw();
   boxes_show(up, pawn_right(play), scene.hold_art);
