@@ -99,14 +99,24 @@ export function carriedBlocks(row, scene) {
 // arrows are drawn in the picture, at the place returned), and the one line of what the capsule takes. -> { x, y, size } of the arrows.
 export function ownWords(put, held, lean, So) {
   const { text, Cz, page, Sg, Sw, free, when } = put, G = page.own, many = lean.looks.length > 1, names = lean.names;
-  const words = lean.looks.map((look) => `${look.trait.name.toLowerCase()}, ${look.word}`).join("; ");
-  text(`${fill(So.head, { Name: put.cname, words })}, ${many ? So.many : So.one}`, G.x, G.head, Cz.lines.noteRole, "l");
+  // the looks on a bar are named here; the others have their own line below, so the head only counts the copies
+  const barred = lean.looks.filter((look) => !lean.lines.includes(look)), words = barred.map((look) => `${look.trait.name.toLowerCase()}, ${look.word}`).join("; ");
+  text(`${words ? `${fill(So.head, { Name: put.cname, words })}, ` : `${fill(So.headBare, { Name: put.cname })}: `}${many ? So.many : So.one}`, G.x, G.head, Cz.lines.noteRole, "l");
   const gives = names[lean.at], place = many
     ? fill(So.inPlaceMany, { Parent: S.cap(gives) })
     : fill(So.inPlace, { Parent: S.cap(gives), trait: lean.looks[0].trait.name.toLowerCase() });
   text(place, G.x, G.place, G.role, "l");
   const arrows = { x: G.x + Math.round(lineWidth(place, 9)) + G.arrowGap, y: G.place - G.arrowUp, size: G.arrowSize };
   text(So.other, arrows.x + G.arrowSpan, G.place, G.role, "l");
-  text(free ? fill(So.ready, { when, n: CASSETTE_ESSENCE }) : Sg.noCapsule, G.x, G.say, G.sayRole, "l");
+  lean.lines.forEach((look, at) => text(leanLine(So, G, look, S.cap(names[1 - lean.at])), G.x, G.place + (at + 1) * G.lineGap, G.role, "l"));
+  text(free ? fill(So.ready, { when, n: CASSETTE_ESSENCE }) : Sg.noCapsule, G.x, G.say + lean.lines.length * G.lineGap, G.sayRole, "l");
   return arrows;
+}
+
+// One look with no bar on the page, what her two copies will be with this lean: the cassette's copy, then the copy or copies of the other
+// parent (one word when both are alike); the short form when the long one does not fit the page.
+function leanLine(So, G, look, Parent) {
+  const parts = { Trait: look.trait.name, word: look.word, Parent, copies: look.stays.join(So.or) };
+  const long = fill(So.look, parts);
+  return lineWidth(long, 9) <= G.lineW ? long : fill(So.lookShort, parts);
 }

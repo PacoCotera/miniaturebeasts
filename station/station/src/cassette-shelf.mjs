@@ -13,13 +13,15 @@ import { LOCI, isContinuous, copyValue } from "../../species/framework/catalogue
 
 // What the cassette carries, in the cassette's order: [{ locus, trait, shape, word (the look), name
 // ("light shade", "patches"), phrase ("leg girth: between", the trait first), at (a scale's place 0..1, else null), index (the trait's place in the kind) }]
+// One copy of a look, as the game's word for it: a single-locus trait's look, else the copy itself.
+const copyWord = (fr, trait, locus, copy) => (trait.loci.length === 1 ? String(lookOf(fr, trait, { loci: { [locus]: [copy, copy] } })) : String(copy));
 export function carriesOf(row) {
   const fr = frameOf(row.cassette.species); if (!fr) return [];
   const traits = fr.chapters.flatMap((chapter) => chapter.traits);
   return Object.entries(row.cassette.looks).map(([locus, copy]) => {
     const trait = traits.find((own) => own.loci.includes(locus)); if (!trait) return null;
     const shape = shapeOf(fr, trait), only = { loci: { [locus]: [copy, copy] } };
-    const word = trait.loci.length === 1 ? String(lookOf(fr, trait, only)) : String(copy);
+    const word = copyWord(fr, trait, locus, copy);
     return {
       locus, trait, shape, word, name: lookName(shape === "scale", word, trait.name), phrase: `${trait.name.toLowerCase()}: ${word}`,
       at: shape === "scale" ? scalePlace(fr, trait, only)?.shows ?? null : null, index: traits.indexOf(trait)
@@ -51,17 +53,21 @@ export function gaveOf(mibi) {
 // copy that stays, as the cross takes the mean of two copies of a look), both on the catalogue's 0..1 the page's bars use. null for a pod
 // that is not of an own pair, holds no cassette, or whose two parents are not kept to read.
 // One look of the lean: the carried trait, and on a scale the cassette's copy (blue) and the range her young can land in (green).
-function leanLook(mark, carried) {
+// `stays`: the words of the copies that stay (the other parent's two), the same word once.
+function leanLook(mark, carried, frame) {
   const trait = carried.find((each) => each.locus === mark.locus), locus = LOCI.get(mark.locus);
   const scale = trait?.shape === "scale" && isContinuous(locus), blue = scale ? copyValue(locus, mark.copy) : null;
   const means = scale ? mark.stays.map((copy) => (blue + copyValue(locus, copy)) / 2) : [];
-  return { ...trait, scale, blue, green: scale ? [Math.min(...means), Math.max(...means)] : null };
+  const stays = [...new Set(mark.stays.map((copy) => copyWord(frame, trait.trait, mark.locus, copy)))];
+  return { ...trait, scale, blue, green: scale ? [Math.min(...means), Math.max(...means)] : null, stays };
 }
 export function leanModel(st, pod) {
   const held = pod?.cassette, ids = ownParents(pod), kept = keptParents(st, pod); if (!held || !ids || !kept) return null;
   const parents = ids.map((id) => kept.find((each) => each.id === id)); if (parents.some((each) => !each)) return null;
   const lean = ids.includes(pod.lean) ? pod.lean : ids[0], frame = frameOf(held.cassette.species);
   const marks = pageMarks(frame, { parents: parents.map((each) => each.genome), ids }, held.cassette, lean), carried = carriesOf(held);
-  const looks = marks.looks.map((mark) => leanLook(mark, carried));
-  return { ids, lean, at: ids.indexOf(lean), names: parents.map((each) => each.name ?? ""), looks };
+  const looks = marks.looks.map((mark) => leanLook(mark, carried, frame));
+  // lines: the looks the page has no bar for (a scale that is not Tint or Shade, a set): what her two copies will be, as a line each
+  const barred = new Set(Object.values(S.COAT_TRAITS)), lines = looks.filter((look) => !(look.scale && barred.has(look.trait.id)));
+  return { ids, lean, at: ids.indexOf(lean), names: parents.map((each) => each.name ?? ""), looks, lines };   // looks[i].stays: the words of the other parent's copies
 }
