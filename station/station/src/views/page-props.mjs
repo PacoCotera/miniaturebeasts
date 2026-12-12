@@ -65,10 +65,13 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
   const { st, ui } = m, R = spec.regions.page, W_ = R.herScale, Z = { ...R.scale, ...W_, sc: { ...R.scale.sc, ...W_.sc }, set: { ...R.scale.set, ...W_.set }, legend: { ...R.scale.legend, ...W_.legend } }, Sg = spec.strings.read, sid = S.speciesOf(mibi), [W, H] = W_.rect.slice(2), ti = clamp(ui.trait ?? 0, 0, ch.traits.length - 1), t = ch.traits[ti];
   const others = st.mibis.filter((x) => !x.released && x.id !== mibi.id && S.speciesOf(x) === sid && x.genome && S.pageRead(x).includes(ch.id));
   const model0 = pageModel(st, fr, t, pagePod(st, mibi.id), others.map((x) => x.genome), false), isScale = model0.shape === "scale";
-  // a mibi with a copy past the kind's range (the rare cassette's): her bar is a quarter longer, the notch where "big" ends, her marks where her copies put her
-  const far = isScale && mibi.genome && hasReach(fr, t, mibi.genome) ? reachPlace(fr, t) : null, own = far ? openPlace(fr, t, mibi.genome) : null;
-  const model = far && model0.shows != null ? { ...model0, shows: own.shows, copies: model0.copies ? own.copies : model0.copies } : model0, copies = isScale && !!model.copies;
-  const along = (s) => (far ? s / far : s), reach = spec.regions.page.cassettepage.blocks.reach;   // a place on the kind's range (1 = its high end) as a place along this page's bar
+  // a mibi with a copy past the kind's range (the rare cassette's): her bar is a quarter longer, a notch where "big" ends,
+  // her marks where her copies put her
+  const far = isScale && mibi.genome && hasReach(fr, t, mibi.genome) ? reachPlace(fr, t) : null;
+  const own = far ? openPlace(fr, t, mibi.genome) : null, shows = own && model0.shows != null;
+  const model = shows ? { ...model0, shows: own.shows, copies: model0.copies ? own.copies : model0.copies } : model0;
+  const copies = isScale && !!model.copies, reach = spec.regions.page.cassettepage.blocks.reach;
+  const along = (s) => (far ? s / far : s);   // a place on the kind's range (1 = its high end) along this bar   // a place on the kind's range (1 = its high end) as a place along this page's bar
   const hid = !isScale ? model.looks.find((l) => l.hidden) : null, shown = !isScale ? model.looks.find((l) => l.shows) : null, dusk = copies || !!hid;   // a set after the lens: the look she carries in one blue lens
   const Hd = Z.head, Bt = Z.button, Lg = Z.legend, texts = [], areas = [];
   const gave = gaveOf(mibi),
@@ -110,8 +113,10 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
   if (isScale) {
     const mast = roundOf(sid, t.id) ?? [null, null, null], A = Z.sc.anchor, B = Z.sc.bar;
     [0, 0.5, 1].forEach((s, i) => { sc.ends.push({ cx: X(along(s)), cy: top + A.d / 2, d: A.d, master: mast[i], ...roundWindowOf(sid, t.id, i) }); if (i !== 1) text(model.ends[i / 2], clamp(X(along(s)) - Z.end.w / 2, Bt.x, Bt.right - Z.end.w), top + A.wordBase, A.role, "c", Z.end.w); });
-    if (far) sc.ends.push({ cx: X(1), cy: top + A.d / 2, d: A.d, master: reachChipOf(sid, t.id), ...roundWindowOf(sid, t.id, 2) });   // the far end: the signed reach chip
-    if (far) text(spec.strings.cassette.pastBig, clamp(X(1) - Z.end.w / 2, Bt.x, Bt.right - Z.end.w), top + A.wordBase, reach.farRole, "c", Z.end.w);
+    const chip = { master: reachChipOf(sid, t.id), ...roundWindowOf(sid, t.id, 2) };   // the far end: the signed reach chip
+    if (far) sc.ends.push({ cx: X(1), cy: top + A.d / 2, d: A.d, ...chip });
+    const farLeft = clamp(X(1) - Z.end.w / 2, Bt.x, Bt.right - Z.end.w);
+    if (far) text(spec.strings.cassette.pastBig, farLeft, top + A.wordBase, reach.farRole, "c", Z.end.w);
     sc.bar = { x0: Z.x0, x1: Z.x1, y: top + B.y, h: B.h, over: B.over, grad: (Z.grads[t.id] ?? Z.grads.default).map(hexRGB), ticks: [0, 0.5, 1].map((s) => X(along(s))), reach: far ? X(along(1)) : null, tick: [top + B.tick[0], top + B.tick[1]] };
     if (model.rough) sc.rough = [X(along(model.rough[0])), X(along(model.rough[1])), top + Z.sc.rough.y, Z.sc.rough.h];
     const P = Z.sc.pin, pinTop = top + (copies ? P.topCopies : P.top), pts = [];

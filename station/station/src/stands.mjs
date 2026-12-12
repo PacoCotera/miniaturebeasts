@@ -23,8 +23,8 @@ export const coatOf = (species, looks, table = COAT_TRAITS) => {
   const lay = MARKED_PICTURE[looks[t.marking]], coat = `${tint}-${shade}`;
   return `${coat}${lay ? "+" + lay : far && coat === PAINTED_COAT[species] ? "+reach" : ""}`;
 };
-// A mibi whose Signature size is past big (both copies far: the rare cassette's young) wears the signed crown. The art desk painted it for the
-// painted coat alone, so only that plain coat does ("+reach"); another coat or a marking keeps the big crown. The value is the trait that triggers it.
+// A mibi whose Signature size is past big (both copies far: the rare cassette's young) wears the signed crown.
+// It is painted for the painted coat alone, so only that plain coat does ("+reach"); another coat or a marking keeps the big crown.
 const REACH_MASTER = { S01: "signature-size" };
 // the master of a coat: the id with the coat after the kind (mibi-adult-S01-304x312 -> mibi-adult-S01-redder-dark-304x312), when that master is placed at the id's own size; the adult's awake stand with a marking takes the marked picture
 // (mibi-adult-S01-redder-dark-lay-spots-304x312); the saddle also marks the calm, curl and shake poses; other poses, the asleep and the young show the coat only; else the painted master's own id (between-dark is the painted master)
