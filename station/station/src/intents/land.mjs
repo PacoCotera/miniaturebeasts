@@ -151,16 +151,19 @@ const asleepOnLand = (host, mibi) => {
 function say(host, follow, text) {
   follow.said = { text, until: host.now() + zoneOf(host).close.line.saidMs };
 }
+// A done minute: one sighting, the habit's words, then each chapter that filled.
+function minuteDone(host, follow, mibi, result) {
+  const sight = S.pageSight(host.st, mibi), words = host.specs.pods.strings.nursery.land.diary;
+  if (result.earned || result.habit || sight.ok) host.save();
+  const lines = [watchSaid(host, mibi, result), ...sight.filled.map((id) => filledLine(mibi, id, words))].filter(Boolean);
+  if (!lines.length) return;
+  follow.then = lines.slice(1); say(host, follow, lines[0]);
+}
 function watchHer(host, follow, dt) {
   if (follow.then?.length && !(follow.said && host.now() < follow.said.until)) say(host, follow, follow.then.shift());
   const mibi = S.mibiById(host.st, follow.id); if (!mibi || asleepOnLand(host, mibi)) return;
   const result = S.landWatch(host.st, host.sv, mibi, dt, host.settings);
-  if (!result.done) return;
-  const sight = S.pageSight(host.st, mibi), words = host.specs.pods.strings.nursery.land.diary;
-  const lines = [watchSaid(host, mibi, result), ...sight.filled.map((id) => filledLine(mibi, id, words))].filter(Boolean);
-  if (result.earned || result.habit || sight.ok) host.save();
-  if (!lines.length) return;
-  follow.then = lines.slice(1); say(host, follow, lines[0]);
+  if (result.done) minuteDone(host, follow, mibi, result);
 }
 
 // Called every frame by the host (core.mjs tick): the walk goes on in whole steps, so what she does does not depend on the frame rate.
