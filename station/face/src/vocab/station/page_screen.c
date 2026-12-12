@@ -23,6 +23,7 @@ void word_mibiPage(void) {
   /* the stage: one picture, the window's size (her page: the wide form's) */
   v_srect(S, R ".stage.rect", r);
   if (v_pbool(R ".wide", 0)) v_srect(S, R ".wide.rect", r);   /* her page, the wide form: the stage is the screen above the foot line (the spec's regions.page.wide.rect) and the frame's bottom line stands under it */
+  if (v_pbool(R ".full", 0)) v_srect(S, R ".full.rect", r);   /* the rest on your land: the whole screen (regions.page.full) */
   snprintf(a, sizeof a, "%s", v_pstr(R ".stage")); v_name("page.stage"); v_slot("page.stage", a, NULL, r[0], r[1], r[2], r[3], 1);
   /* her chapter (the scale): the stage is its picture, the words are the props' list, each placed on its baseline */
   { int ns = v_plen(R ".scale.texts"); if (ns > 0) { v_region("page.scale", LAYER_TYPE);

@@ -13,8 +13,16 @@
 #define S "settings"
 static const char *ROWS[5] = { "realm", "companion", "sleeping", "rest", "sleep" };
 
+/* Without the developer setting realmSleep the props carry three rows (no sleeping, no sleep): the rest row and the dashed rule
+   stand higher (regions.short) and the pad walks focus.graphShort */
+static int is_short(void) { return *v_pstr("regions.sleeping.sub") == 0; }
+static void rect_of(const char *key, int r[4]) {
+  v_srect(S, is_short() && strcmp(key, "rest") == 0 ? "regions.short.rest.rect" : v_fmt("regions.%s.rect", key), r);
+}
+
 static void row(const char *key) {
-  int r[4]; v_srect(S, v_fmt("regions.%s.rect", key), r);
+  if (strcmp(key, "sleeping") == 0 || strcmp(key, "sleep") == 0) { if (is_short()) return; }
+  int r[4]; rect_of(key, r);
   int dim = v_pbool(v_fmt("regions.%s.dim", key), 0), loss = strcmp(key, "sleep") == 0;
   char id[32]; snprintf(id, sizeof id, "row.%s", key);   /* the frame has regions of its own named companion: a row's is prefixed */
   v_region(id, LAYER_CHROME);
@@ -54,24 +62,35 @@ static void detail(void) {
 int settings_focus(focus_target_t *out, int cap) {
   int n = v_plen("focus.targets"); if (n > cap) n = cap;
   for (int i = 0; i < n; i++) {
-    focus_target_t *t = &out[i]; focus_fill(t, "focus.targets", i, NULL); int r[4] = { 0, 0, 0, 0 }; v_srect(S, v_fmt("regions.%s.rect", t->id), r);
+    focus_target_t *t = &out[i]; focus_fill(t, "focus.targets", i, NULL); int r[4] = { 0, 0, 0, 0 }; rect_of(t->id, r);
     focus_fill(t, "focus.targets", i, r);
   }
   return n;
 }
 static void ring(const char *cur) {
   if (!cur[0] || anim_holding()) return;
-  for (int i = 0; i < 5; i++) if (strcmp(cur, ROWS[i]) == 0) { int box[4]; v_srect(S, v_fmt("regions.%s.rect", cur), box); v_region("focus", LAYER_CHROME); word_focusRing("focus", S, v_fmt("focus.targets.%s", cur), box); return; }
+  for (int i = 0; i < 5; i++) if (strcmp(cur, ROWS[i]) == 0) {
+    int box[4]; rect_of(cur, box); v_region("focus", LAYER_CHROME);
+    word_focusRing("focus", S, v_fmt("focus.targets.%s", cur), box); return;
+  }
 }
 
 void settings_words(void) {
   char cur[48]; snprintf(cur, sizeof cur, "%s", v_focus_cur());
   kit_stage(S, "regions.stage.rect", v_scol("frame", "colours.stageGround"), "stage", "stage.ground", NULL, NULL);
   for (int i = 0; i < 5; i++) row(ROWS[i]);
-  { int s[4]; v_srect(S, "regions.separator.rect", s); int dash[2] = { v_sk(S, "regions.separator.dash", 0), v_sk(S, "regions.separator.dash", 1) }; v_region("separator", LAYER_CHROME); kit_hairline("separator", s[0], s[1], s[2], v_scol(S, "regions.separator.colour"), 0, dash); }
+  {
+    int s[4]; v_srect(S, is_short() ? "regions.short.separator.rect" : "regions.separator.rect", s);
+    int dash[2] = { v_sk(S, "regions.separator.dash", 0), v_sk(S, "regions.separator.dash", 1) };
+    v_region("separator", LAYER_CHROME); kit_hairline("separator", s[0], s[1], s[2], v_scol(S, "regions.separator.colour"), 0, dash);
+  }
   detail();
   ring(cur);
 }
 
 /* a key on Settings: ✓ ← and the room keys say an intent on the focused row; the pad moves the ring by settings.json focus.graph */
-void settings_key(int code) { screens_key_graph(code, S, "focus.graph", settings_focus, "realm", &(screens_keys_t){ 0 }); }
+/* a finger on a row: the ring goes there and ✓ is said on it (the host acts as for ✓) */
+void settings_tap(int x, int y) { screens_tap_target(settings_focus, "focus.cur", TAP_MIN, NULL, NULL, x, y); }
+void settings_key(int code) {
+  screens_key_graph(code, S, is_short() ? "focus.graphShort" : "focus.graph", settings_focus, "realm", &(screens_keys_t){ 0 });
+}

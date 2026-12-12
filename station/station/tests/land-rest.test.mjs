@@ -64,15 +64,24 @@ const dayHost = (st, choice, plays = []) => {
     save: () => {}, time: () => DAY_S, plays };
 };
 const restView = (host) => podsBuild({ st: host.st, ui: host.ui.landRest.pods, settings, focus: null, now: T0, diaryWords: words }, spec);
-const settingsOf = (st, restOn, focus = "rest") => settingsBuild(
-  { st, sv: {}, settings: { ...settings, restOn }, docked: false, companion: null, sleeping: 0, ui: { f: focus } }, settingsSpec);
+const settingsOf = (st, restOn, focus = "rest", more = {}) => settingsBuild(
+  { st, sv: {}, settings: { ...settings, restOn, ...more }, docked: false, companion: null, sleeping: 0, ui: { f: focus } }, settingsSpec);
 
 test("Settings: a row for where the Station rests, a room by default, your land when chosen; ✓ on the row changes and saves it", () => {
   const st = landWorld(2);
   assert.equal(S.DEFAULT_SETTINGS.restOn, "room");
   const room = settingsOf(st, "room").props, land = settingsOf(st, "land").props;
   assert.equal(room.regions.rest.sub, "A room"); assert.equal(land.regions.rest.sub, "Your land");
-  assert.deepEqual(room.focus.targets.map((target) => target.id), ["realm", "companion", "sleeping", "rest", "sleep"]);
+  const ids = (built) => built.props.focus.targets.map((target) => target.id);
+  assert.deepEqual(ids({ props: room }), ["realm", "companion", "rest"], "three rows without the developer setting realmSleep");
+  const dev = settingsOf(st, "room", "rest", { realmSleep: true });
+  assert.deepEqual(ids(dev), ["realm", "companion", "sleeping", "rest", "sleep"], "five with it");
+  assert.ok(dev.props.regions.sleeping && dev.props.regions.sleep && !room.regions.sleeping && !room.regions.sleep);
+  assert.equal(settingsOf(st, "room", "sleep").props.focus.cur, "realm", "a hidden row is never the ring");
+  assert.equal(room.regions.detail.foot, "Press ✓ to change it.");
+  assert.equal(settingsOf(st, "room").line.ok, "Change it", "the foot carries the ✓ word on the row");
+  assert.equal(settingsOf(st, "room", "realm").line.ok, null, "and on no other row");
+  assert.equal(settingsOf(st, "room").line.need, "", "no frame notice on Settings");
   assert.equal(room.regions.detail.title, "The Station rests on");
   assert.match(land.regions.detail.blocks.at(-1).text, /^Now: your land\.$/);
   const none = S.freshSt("w2", 5, 1000); S.normalize(none);
@@ -100,6 +109,20 @@ test("the rest shows the close view with nothing on it: no line, no ring, no nam
   assert.ok(!still.plate && !still.ring && !still.label && !still.panel && !still.badges.length);
   assert.deepEqual(view.areas, []);
   assert.deepEqual(view.page.scale.texts, [], "no words");
+});
+
+test("the rest fills the screen: one scale over the scene, the sides cropped, her point inside by the margin", () => {
+  const st = landWorld(3), host = dayHost(st, "land"); host.ui.landRest = openRest(host);
+  const cover = spec.regions.page.land.rest.cover, [width, height] = cover.size, k = height / 512, across = Math.round(1024 * k) - width;
+  for (let round = 0; round < 3; round++) {
+    const still = restView(host).requests.find((request) => request.kind === "landview"), her = host.ui.landRest.pods.follow;
+    assert.deepEqual(still.size, cover.size); assert.deepEqual(still.canvas, [1024, 552], "the scene's own size is kept");
+    assert.deepEqual(still.cover.from, [0, 40, 1024, 512], "the painted place");
+    const at = still.figures.find((figure) => figure.mibi === her.id).x * k - still.cover.cx;
+    assert.ok(still.cover.cx >= 0 && still.cover.cx <= across, "never past the painting's edge: " + still.cover.cx);
+    assert.ok(at >= cover.margin && at <= width - cover.margin, `she stands inside the cropped view: ${at}`);
+    for (let ms = 0; ms < spec.regions.page.land.rest.stayMs; ms += 100) restTick(host, 100);
+  }
 });
 
 test("the view stays on one mibi, then goes round the land: left to right, every one in turn, by the soft change", () => {

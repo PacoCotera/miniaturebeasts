@@ -1,5 +1,5 @@
 {
- "$comment": "The props of Settings (lvgl-switch.md §2.1; settings.json): what views/settings-props.mjs gives the face, beside the frame's. Props name what, never where: each row's words and whether the sleep row is dimmed, the focused row's detail (its title, its blocks in order and its foot) and the focus targets by id; no rectangle, no colour, no measure.",
+ "$comment": "The props of Settings (lvgl-switch.md §2.1; settings.json): what views/settings-props.mjs gives the face, beside the frame's. The two rows of the unfinished realm sleep (sleeping, sleep) are there only while the developer setting realmSleep is on. Props name what, never where: each row's words and whether the sleep row is dimmed, the focused row's detail (its title, its blocks in order and its foot) and the focus targets by id; no rectangle, no colour, no measure.",
  "$defs": {
   "row": {"type": "object", "required": ["sub"], "additionalProperties": false, "properties": {"sub": {"type": "string", "minLength": 1}}},
   "target": {"type": "object", "required": ["id", "group"], "additionalProperties": false, "properties": {"id": {"enum": ["realm", "companion", "sleeping", "rest", "sleep"]}, "group": {"enum": ["realm", "companion", "sleeping", "rest", "sleep"]}}},
@@ -12,7 +12,7 @@
   "state": {"const": "settings"},
   "regions": {
    "type": "object",
-   "required": ["realm", "companion", "sleeping", "rest", "sleep", "detail"],
+   "required": ["realm", "companion", "rest", "detail"],
    "additionalProperties": false,
    "properties": {
     "realm": {"$ref": "row"},
@@ -39,7 +39,7 @@
    "additionalProperties": false,
    "properties": {
     "cur": {"enum": ["realm", "companion", "sleeping", "rest", "sleep"]},
-    "targets": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"$ref": "target"}}
+    "targets": {"type": "array", "minItems": 3, "maxItems": 5, "items": {"$ref": "target"}}
    }
   }
  }

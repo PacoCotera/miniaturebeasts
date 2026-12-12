@@ -260,6 +260,22 @@ function closeFigure(model, req, tag, follow, one) {
 // How far the stage is carried left while her diary stands over its right part (intents/land.mjs holdCam), 0 with no diary.
 export const camOf = (ui) => (ui.diary ? ui.follow?.cam ?? 0 : 0);
 
+// The rest on your land fills the screen (pods.json land.rest.cover): the scene (the painted place under `at`, everything standing
+// on it) is scaled by the one factor that covers the screen's height, centred, the sides cropped evenly; the crop moves towards her
+// when her (her point and half her width) would stand nearer a cropped side than the margin, never past the painting's edge.
+function restCover(zone, her) {
+  const { size: [width, height], margin } = zone.rest.cover, from = [0, zone.at[1], zone.rect[2], zone.rect[3] - zone.at[1]];
+  const { x: feet, w: across } = her, factor = height / from[3], room = Math.round(from[2] * factor) - width, point = feet * factor;
+  const near = margin + (across / 2) * factor;
+  const crop = Math.min(Math.max(room / 2, point - (width - near)), point - near);
+  return { cover: { from, cx: Math.round(Math.max(0, Math.min(room, crop))) } };
+}
+
+// The rest on your land: the picture asks for the cover (the scene scaled to the screen) and the page says its stage is the whole screen.
+const coverForRest = (ui, pic, zone, her) => (
+  ui.bare ? Object.assign(pic, restCover(zone, her), { size: zone.rest.cover.size, canvas: pic.size }) : pic);
+const fullForRest = (ui) => (ui.bare ? { full: true } : {});
+
 // One of them as the stage shows her with the stage carried `cam` px left.
 function carried(one, cam) {
   const moved = { ...one };
@@ -288,8 +304,10 @@ function closeView(view, model, spec, req) {
     const words = lineWords(st, first, follow, Sg, model.now ?? Date.now());
     texts.push(wordsAt(words, tag.line.x, tag.line.w, tag.line.baseline, tag.line.role));
   }
+  coverForRest(ui, pic, zone, first);
   const stage = req({ kind: "landview", id: `landview:${id}:${hash(JSON.stringify(pic))}`, ...pic });
-  const page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] } };
+  const hints = { chapters: "", look: "" }, rail = { cells: [] };
+  const page = { name: "", origin: "", tag: "", stage, wide: true, ...fullForRest(ui), hints, rail };
   view.page = { ...page, scale: { texts } };
   view.line = diary ? { ...diary.line, back: Sg.diary.backWord } : { ok: Sg.diary.open, back: Sg.crumbClose, subject: " ", need: "" };
   view.top = { readout: { text: "", mark: null } };   // the header itself reads "Following <name>" (host.mjs)

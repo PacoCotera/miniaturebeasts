@@ -8,6 +8,9 @@ import { fill, capLine } from "./words.mjs";
 // The key of the Station's index of the sleeping realms it keeps a copy of (sleep.mjs INDEX_KEY, held equal by the test; nothing here imports the sequence).
 export const SLEEP_INDEX_KEY = "mbrw-sleep-index";
 export const TARGETS = ["realm", "companion", "sleeping", "rest", "sleep"];
+// The rows shown: the unfinished realm sleep's two (Sleeping realms, Put this realm to sleep) only while the setting realmSleep is on.
+const SLEEPING = ["sleeping", "sleep"];
+export const rowsOf = (settings) => (settings?.realmSleep ? TARGETS : TARGETS.filter((id) => !SLEEPING.includes(id)));
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const dayWords = (ms) => { const d = new Date(typeof ms === "number" && ms > 0 ? ms : NaN); return Number.isFinite(d.getTime()) ? `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}` : ""; };
 
@@ -33,17 +36,28 @@ function restDetail(model, words) {
   return { title: words.title, blocks: [{ kind: "para", text: words.para }, { kind: "facts", text: facts }], foot: words.foot };
 }
 
+// The detail of Put this realm to sleep: what sleeps, why it cannot now, the realm's facts and the two steps.
+function sleepDetail(detail, Sg, facts, block) {
+  const Z = Sg.detail.sleep; detail.title = Z.title;
+  for (const p of Z.paras) detail.blocks.push({ kind: "para", text: p });
+  if (block) detail.blocks.push({ kind: "notice", text: Sg.reasons[block] });
+  detail.blocks.push({ kind: "label", text: Z.label });
+  for (const t of facts.began ? Z.facts : Z.factsNoDate) detail.blocks.push({ kind: "facts", text: fill(t, facts) });
+  detail.foot = Z.foot;
+}
+
 export function settingsBuild(m, spec) {
   const Sg = spec.strings, R = Sg.rows, D = Sg.detail, f = realmFacts(m, spec), block = sleepBlock(m), c = m.companion, count = m.sleeping ?? 0, onLand = m.settings?.restOn === "land";
   const state = m.docked ? Sg.state.docked : Sg.state.away;
-  const cur = TARGETS.includes(m.ui?.f) ? m.ui.f : spec.focus.initial;
-  const rows = {
+  const shown = rowsOf(m.settings), cur = shown.includes(m.ui?.f) ? m.ui.f : spec.focus.initial;
+  const all = {
     realm: { sub: f.began ? fill(R.realm.sub, { began: f.began }) : R.realm.subNoDate },
     companion: { sub: c ? fill(R.companion.sub, { name: c.name, state }) : R.companion.subNone },
     sleeping: { sub: count ? fill(R.sleeping.count, { n: count }) : R.sleeping.none },
     rest: { sub: R.rest[onLand ? "land" : "room"] },
     sleep: { sub: block ? Sg.reasons[block] : R.sleep.sub, dim: !!block },
   };
+  const rows = Object.fromEntries(shown.map((id) => [id, all[id]]));
   const detail = { key: cur, title: "", blocks: [], foot: "" };
   if (cur === "realm") { detail.title = D.realm.title; detail.blocks.push({ kind: "facts", text: capLine(fill(f.began ? D.realm.facts : D.realm.factsNoDate, f)) }); if (m.settings?.playtest && D.realm.playtest) detail.blocks.push({ kind: "notice", text: D.realm.playtest }); }   // the playtest preset is on (?playtest): said here and nowhere else
   else if (cur === "companion") {
@@ -51,15 +65,9 @@ export function settingsBuild(m, spec) {
     detail.blocks.push({ kind: "facts", text: c ? capLine(fill(D.companion.facts, { name: c.name, state, since: dayWords(c.since) || D.companion.sinceNone })) : D.companion.factsNone });
   } else if (cur === "sleeping") { detail.title = D.sleeping.title; detail.blocks.push({ kind: "facts", text: count ? fill(D.sleeping.count, { n: count }) : D.sleeping.none }); }
   else if (cur === "rest") Object.assign(detail, restDetail(m, D.rest));
-  else {
-    const Z = D.sleep; detail.title = Z.title;
-    for (const p of Z.paras) detail.blocks.push({ kind: "para", text: p });
-    if (block) detail.blocks.push({ kind: "notice", text: Sg.reasons[block] });
-    detail.blocks.push({ kind: "label", text: Z.label });
-    for (const t of f.began ? Z.facts : Z.factsNoDate) detail.blocks.push({ kind: "facts", text: fill(t, f) });
-    detail.foot = Z.foot;
-  }
-  const targets = TARGETS.map((id) => ({ id, group: id }));
-  const line = { ok: null, subject: R[cur].title, back: Sg.back, need: null };
+  else sleepDetail(detail, Sg, f, block);
+  const targets = shown.map((id) => ({ id, group: id }));
+  // ✓ on the rest row changes it; no frame notice (it names a pod, nothing of Settings)
+  const line = { ok: cur === "rest" ? Sg.change : null, subject: R[cur].title, back: Sg.back, need: "" };
   return { props: { state: "settings", regions: { ...rows, detail }, focus: { cur, targets } }, line, requests: [] };
 }

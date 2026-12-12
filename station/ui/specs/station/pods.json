@@ -44,6 +44,7 @@
    "rect": [0, 0, 530, 600],
    "stage": {"rect": [0, 0, 530, 600], "note": "the stage picture of the 530 forms (the chapter, the board, the nursery, a pod, pairing, what the pods hold): the window's size; her page, the wide form, sets its own (`wide.rect`)"},
    "name": {"x": 22, "baseline": 44, "role": "glass.chapter", "note": "her chapter's name, in the 530 window (views/page-props.mjs scaleScreen); her page, the wide form, has its own (wide.name)"},
+   "full": {"rect": [0, 0, 1024, 600], "note": "The stage of the rest on your land (props regions.page.full): the whole screen, no top bar and no line (land.rest.cover)"},
    "wide": {
     "note": "Her page, the wide form, the only one (the owner's wide Station pages, step 1: her picture on the left at full height, what you read and press on the right, the rooms' foot line under it). The `pagestage` picture is `rect`, the screen above the foot line; the chapter marks stand on her as before (page.mjs PAGE_SPOTS, in the old 530 window's coordinates, mapped into `body`); the face places her name, kind, the pill's word and each row's two words from `name`, `origin`, `tag` and `rows` (the props carry the words only). Every row and the pill are touch areas at least 48 tall, 8 apart.",
     "rect": [0, 0, 1024, 552],
@@ -117,7 +118,8 @@
     "note": "Your land (land-build-2c): the page's stage is the `landview` picture, 1024 x 552 above the foot line. The seed's patch (1024 x 512) stands at `at`, under the top bar; the mibis tucked away are set on it by land.mjs spotOf. With nobody there the patch stands bare under one line on a plate (`empty`).",
     "rect": [0, 0, 1024, 552], "at": [0, 40], "ground": "ink",
     "empty": {"x": 312, "w": 400, "baseline": 304, "role": "glass.caption", "plate": {"rect": [312, 272, 400, 48], "colour": "ink", "alpha": 200}},
-    "rest": {"note": "The Station resting on your land (settings.restOn = land): the close view with nothing on it. The view stays on one mibi for stayMs, then goes to the next one going round the land (left to right), the asleep ones passed over while any is awake; the soft change (a dither of changeMs) takes the place of the walk from one to the next.", "stayMs": 20000, "changeMs": 180},
+    "rest": {"note": "The Station resting on your land (settings.restOn = land): the close view with nothing on it. The view stays on one mibi for stayMs, then goes to the next one going round the land (left to right), the asleep ones passed over while any is awake; the soft change (a dither of changeMs) takes the place of the walk from one to the next.", "stayMs": 20000, "changeMs": 180,
+     "cover": {"size": [1024, 600], "margin": 48, "note": "The rest fills the whole screen: the scene (the painted place and everything on it) is scaled by the one factor that covers the height (600 / 512), smooth, centred, the sides cropped evenly. The mibi the rest is on stays at least margin px inside the cropped view: the crop moves towards her, never past the painting's edge. The close view in play is not changed."}},
     "ring": {"colour": "white", "rx": 15, "ry": 5, "dy": 1}, "touch": {"w": 44, "h": 44, "up": 40, "max": 220},
     "label": {
      "h": 40,

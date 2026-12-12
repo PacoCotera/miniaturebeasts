@@ -35,7 +35,7 @@ export function intent(h, target, verb) {
   else if (target === "incubator") toCapsule(h);
   else if (target === "companion") { if (S.docked(h.st)) { ui.bench.f = null; h.goto("bench"); } }
   else if (target === "bay") h.goto("cargo");
-  else if (target === "settings") { if (h.settings.realmSleep) h.goto("settings"); }   // the Settings knob: behind the developer setting realmSleep until the screen is signed
+  else if (target === "settings") h.goto("settings");   // the Settings knob
 }
 // The Home key (station step 4, Home as doors is gone): from anywhere it opens the room with the ring on one who lives in it. In the room
 // it opens, with the Companion docked, its Probe bench, else the Station rests.
