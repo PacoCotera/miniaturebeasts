@@ -302,12 +302,23 @@ function setFrame(canvas, { rect: [left, top, across, down], colour, width }) {
   }
 }
 
+// The land's own mist under the offer: the patch's left edge, `mist` px of it (pure mist on every row of every patch), tiled over the
+// whole picture (turned over at each end, so no seam shows), so the mist that edges each patch is the mist all round them.
+function setMist(out, [width, height], patch, mist) {
+  for (let row = 0; row < height; row++) for (let col = 0; col < width; col++) {
+    const turn = row % (2 * patch.h), at = turn < patch.h ? turn : 2 * patch.h - 1 - turn;
+    const from = (at * patch.w + (col % mist)) * 4;
+    out.set(patch.rgba.subarray(from, from + 4), (row * width + col) * 4);
+  }
+}
+
 // The offer's view (`request.drawnBack`: { scale, places: [{ id, x, y }] the first patch and the offered one with where each one's top left
 // stands, frame }): the two paintings drawn back, a frame round the offered one, the Companion's frames at 1x on them, the words' plate.
 function drawnBack(request, patch, art, { otherOf }) {
   const [width, height] = request.size, out = new Uint8ClampedArray(width * height * 4), [red, green, blue] = RGB[C[request.ground]];
   for (let i = 0; i < width * height; i++) { out[i * 4] = red; out[i * 4 + 1] = green; out[i * 4 + 2] = blue; out[i * 4 + 3] = 255; }
-  const { scale, places, frame } = request.drawnBack, canvas = { out, size: request.size };
+  const { scale, places, frame, mist } = request.drawnBack, canvas = { out, size: request.size };
+  setMist(out, request.size, patch, mist);
   setScaled(out, request.size, patch, [places[0].x, places[0].y], scale);
   setScaled(out, request.size, otherOf(), [places[1].x, places[1].y], scale);
   setFrame(canvas, frame);

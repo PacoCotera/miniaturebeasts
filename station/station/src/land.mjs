@@ -36,6 +36,8 @@ export const JOIN_ORDER = {
 };
 // Every patch of the land in the order they joined: the first, then the joined ones.
 export const patchesOf = (st) => [{ id: landPatchOf(landSeed(st)), kind: FIRST_KIND }, ...(st.patches ?? [])];
+// The kind a patch belongs to (the kind it joined for; the first patch is the Loika's).
+export const kindOfPatch = (st, id) => patchesOf(st).find((one) => one.id === id)?.kind ?? FIRST_KIND;
 // The patch a mibi of `species` stands on: the one that joined for her kind, else the first.
 export const patchFor = (st, species) => (st.patches ?? []).find((one) => one.kind === species)?.id ?? landPatchOf(landSeed(st));
 // The patch that would join for `species` (null when it has none to offer, or its kind already has its own).

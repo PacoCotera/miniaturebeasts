@@ -7,7 +7,7 @@ import * as S from "../state.mjs";
 import { fill } from "./words.mjs";
 import { yoursLine } from "../age-words.mjs";
 import { WORD_SPECIES } from "../../../../src/data/species-words.mjs";
-import { landSeed, landPatchOf, spotOf, landWord, patchesOf, patchFor, waitingKind, joinFor, withJoined } from "../land.mjs";
+import { landSeed, landPatchOf, spotOf, landWord, patchesOf, patchFor, waitingKind, joinFor, withJoined, kindOfPatch } from "../land.mjs";
 import { mibiReq, mibiPictureOf, figureOf as roomBoxOf } from "./home-props.mjs";
 import { landPatch, landCreatures } from "../land-files.mjs";
 import { landGain } from "../light-grade.mjs";
@@ -222,7 +222,8 @@ export function settleOthers(st, patchId, zone, follow, ratios) {
 // Her one line along the foot: name, kind, how long with you, what she is doing and where.
 function lineOf(st, one, follow, Sg, now) {
   const mine = S.tuckedAway(st).find((m) => m.id === one.id), kind = WORD_SPECIES[KIND[one.species]], since = yoursLine(mine, now);
-  const doing = Sg.doing[follow.moving ? "walk" : "rest"][one.ground] ?? "";
+  const pace = follow.moving ? "walk" : "rest", own = one.patch !== landPatchOf(landSeed(st));   // a joined patch: its own ground's word
+  const doing = own ? fill(Sg.doingOn[pace], { ground: groundOf(st, Sg, one.patch) }) : Sg.doing[pace][one.ground] ?? "";
   const article = /^[AEIOU]/.test(kind) ? "an" : "a", span = since ? (since.span ?? Sg.today) : null;
   return fill(span ? Sg.line : Sg.lineBare, { name: S.cap(one.name), kind: article + " " + kind, span, doing });
 }
@@ -334,14 +335,19 @@ const followed = (model, zone) => {
   return !!follow && landMibis(model.st, zone).some((one) => one.id === follow.id);
 };
 
+// The words of a patch's ground (strings land.ground, one table per patch's kind), and the head: only with two patches or more it
+// names the one shown after "Your land" (or the land's name).
+const groundOf = (st, Sg, id) => Sg.ground[kindOfPatch(st, id)] ?? "";
+const headOf = (st, Sg, id) => landWord(st, patchesOf(st).length > 1 ? fill(Sg.head, { ground: groundOf(st, Sg, id) }) : Sg.foot);
+
 // The species of the kind that is home with no patch of its own yet, the first such kind among those on the land (null: none).
 export const waitingOf = (st) => waitingKind(st, S.tuckedAway(st).map((one) => S.speciesOf(one)));
 
-// The whole view's foot: her name and where she stands; while a kind waits for its patch it says so instead (her name is on her label).
-function wholeLine(st, Sg, ringed) {
+// The whole view's foot: her name and where she stands; after "Not yet" it says a patch waits instead, until the ring first moves or a mibi is picked.
+function wholeLine(st, Sg, ringed, waits) {
   const name = ringed ? S.cap(ringed.name) : "", where = ringed ? Sg.where[ringed.where] ?? "" : "";
   const own = ringed ? fill(Sg.ringed, { name, where }) : landWord(st, Sg.foot);
-  return { ok: ringed ? fill(Sg.ok, { name }) : null, back: landWord(st, Sg.crumb), subject: waitingOf(st) ? Sg.waits : own, need: "" };
+  return { ok: ringed ? fill(Sg.ok, { name }) : null, back: landWord(st, Sg.crumb), subject: waits && waitingOf(st) ? Sg.waits : own, need: "" };
 }
 
 export function landView(view, model, spec, req) {
@@ -360,9 +366,9 @@ export function landView(view, model, spec, req) {
   const stage = req({ kind: "landview", id: `landview:${id}:${hash(JSON.stringify(pic))}`, ...pic });
   const page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] } };
   view.page = { ...page, scale: { texts } };
-  view.line = wholeLine(st, Sg, ringed);
-  // the top bar keeps the Vivarium's title, its readout is "Your land"
-  view.top = { readout: { text: landWord(st, Sg.foot), mark: null } };
+  view.line = wholeLine(st, Sg, ringed, ui.waits);
+  // the top bar keeps the Vivarium's title, its readout is "Your land" (and the patch shown, with more than one)
+  view.top = { readout: { text: headOf(st, Sg, id), mark: null } };
   view.areas = areas;
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = 0;
   return view;
@@ -383,20 +389,20 @@ function offerView(view, model, spec, req) {
   const first = landPatchOf(landSeed(st)), next = joinFor(st, kind), after = withJoined(st, kind);
   const [width, height] = zone.rect.slice(2), patchH = height - zone.at[1];
   const across = Math.round(width * tag.scale), down = Math.round(patchH * tag.scale);
-  const top = zone.at[1] + Math.round((patchH - down) / 2) + tag.dy, left = Math.round((width - across) / 2);
+  const top = zone.at[1] + Math.round((patchH - down) / 2) + tag.dy, left = Math.round((width - 2 * across) / 2);   // the pair, centred
   const places = [{ id: first, x: left, y: top }, { id: next, x: left + across, y: top }];
   const figures = places.flatMap((place) => offerFigures(after, place, zone));
   const pic = {
     size: [width, height], at: zone.at, ground: tag.ground, patch: first, figures, badges: [], ring: null, label: null, plate: tag.plate,
-    drawnBack: { scale: tag.scale, places, frame: { rect: [left + across, top, across, down], ...tag.frame } },
+    drawnBack: { scale: tag.scale, mist: tag.mist, places, frame: { rect: [left + across, top, across, down], ...tag.frame } },
   };
   const words = tag.text, head = fill(Sg.head, { Kind: WORD_SPECIES[KIND[kind]] });
-  const texts = [wordsAt(head, words.x, words.w, words.headBase, words.headRole)];
-  texts.push(wordsAt(Sg.body, words.x, words.w, words.bodyBase, words.bodyRole));
+  const say = (text, base, role) => ({ ...wordsAt(text, words.x, words.w, base, role), align: "l" });   // left-aligned as in the picture
+  const texts = [say(head, words.headBase, words.headRole), say(Sg.body, words.bodyBase, words.bodyRole)];
   const stage = req({ kind: "landview", id: `landview:${first}:${hash(JSON.stringify(pic))}`, other: next, ...pic });
   const page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] } };
   view.page = { ...page, scale: { texts } };
-  view.line = { ok: Sg.join, back: Sg.notYet, subject: " ", need: "" };
+  view.line = { ok: Sg.join, back: Sg.notYet, subject: fill(Sg.where, { ground: spec.strings.nursery.land.ground[kindOfPatch(st, first)] }), need: "" };
   view.top = { readout: { text: landWord(st, spec.strings.nursery.land.foot), mark: null } };
   view.areas = [];
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = 0;

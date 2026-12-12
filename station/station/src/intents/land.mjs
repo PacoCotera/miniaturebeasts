@@ -26,7 +26,7 @@ export function openLand(host, back = null) {
   const pods = podsOf(host);
   Object.assign(pods, {
     view: "land", follow: null, diary: null, page: null, only: null, arrival: null, pageBack: null, landBack: back ?? { ...host.ui.viv },
-    offer: waitingOf(host.st),   // land-patch-1: a kind is home with no patch of its own: the whole view draws back and offers one
+    waits: false, offer: waitingOf(host.st),   // land-patch-1: a kind is home with no patch of its own: the whole view draws back and offers one
   });
   delete host.ui.viv.landReturn;
   host.goto("pods");
@@ -60,7 +60,7 @@ export function startFollow(host, mibi) {
   };
   follow.cls = groundAt(landPatch(mibi.patch), x, y);
   arrive(host, follow);
-  Object.assign(podsOf(host), { landRing: mibi.id, follow });
+  Object.assign(podsOf(host), { landRing: mibi.id, follow, waits: false });
   if (podsOf(host).diary) { podsOf(host).diary.first = 0; holdCam(host, follow); }   // her diary stays open on the next one: from its top
 }
 
@@ -201,7 +201,7 @@ function touchMibi(host, pods, all, id) {
   const mibis = onPatch(all, pods.landRing);
   const ringed = ringedOf(mibis, pods.landRing);
   const alone = standsOf(mibis).find((one) => one.ids.includes(id))?.ids.length === 1;
-  if (ringed?.id === id && alone) startFollow(host, ringed); else pods.landRing = ringTap(mibis, ringed?.id, id);
+  if (ringed?.id === id && alone) startFollow(host, ringed); else { pods.landRing = ringTap(mibis, ringed?.id, id); pods.waits = false; }
 }
 
 // The mibis on the patch the ringed one stands on: what the whole view shows.
@@ -268,7 +268,7 @@ function offerKey(host, pods, verb) {
     host.save();
     const mine = mibisHere(host).find((one) => one.species === kind);
     if (mine) pods.landRing = mine.id;
-  } else if (verb === "back") pods.offer = null;
+  } else if (verb === "back") { pods.offer = null; pods.waits = true; }   // the foot says a patch waits until the ring first moves
 }
 
 export function landIntent(host, target, verb) {
@@ -286,7 +286,7 @@ export function landIntent(host, target, verb) {
 function stepLand(host, pods, mibis, dir) {
   if (pods.follow) { stepInView(host, pods, mibis, dir); return; }
   const to = ringStep(onPatch(mibis, pods.landRing), pods.landRing, dir) ?? crossOver(mibis, pods.landRing, dir);
-  if (to != null) pods.landRing = to;
+  if (to != null) { pods.landRing = to; pods.waits = false; }
 }
 
 // The ring goes on to the other patch's mibis: right or down to the next patch, left or up to the one before, landing on the mibi
