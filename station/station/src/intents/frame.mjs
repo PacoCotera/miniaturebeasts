@@ -78,6 +78,7 @@ export function landFlight(h) {
 // The first time a colour key has a live cue (once a frame, host.frame): its cue hops and the middle slot says its line (ui.teach, for frame.json cues.teachMs); saved, so never again.
 export function teachTick(h) {
   const ui = h.ui, st = h.st; if (!st || ui.idle || ui.flight || ui.noTeach) return;
+  if (ui.screen === "pods" && ui.pods?.view === "land") return;   // your land: the green key is the land's own (Name it / See her), not "visit"; nothing taught, so the line still comes where the key does visit
   const C = CUES(h); if (ui.teach && h.now() - ui.teach.at > (C.teachMs ?? 5000)) ui.teach = null;
   const T = taughtOf(st), c = cuesOf(h).find((q) => !q.second && !T.carry[q.key]); if (!c) return;
   T.carry[c.key] = true; ui.teach = { key: c.key, at: h.now() }; h.play({ kind: "hop", target: c.room, ms: C.hop?.ms ?? 300 }); h.save();
