@@ -583,7 +583,9 @@ export function seeAtHome(st, m, habit) {
   return r;
 }
 const watchClocks = new WeakMap();   // st -> { id: ms }, never saved
-const unseenHabit = (mibi) => { const fr = frameFor(mibi); return fr && (fr.habits || []).find((name) => !FIELD_ONLY_HABITS.includes(name) && !habitsOf(mibi).includes(name)); };
+// Habits that need a thing only a room has (a bed: she curls up asleep); a watch on your land never gives them (land-doings-1).
+export const ROOM_ONLY_HABITS = ["sleep-curled"];
+const unseenHabit = (mibi, skip = []) => { const fr = frameFor(mibi); return fr && (fr.habits || []).find((name) => !FIELD_ONLY_HABITS.includes(name) && !skip.includes(name) && !habitsOf(mibi).includes(name)); };
 // The watch clock of one resident: adds the frame's time (clamped to 250 ms) and says whether the watch is done; a done watch starts over.
 function tickWatchClock(st, mibi, dtMs, need) {
   let clocks = watchClocks.get(st); if (!clocks) watchClocks.set(st, clocks = {});
@@ -601,9 +603,10 @@ function payWatch(st, mibi, habit) {
 // Whether a watch of this resident has anything left to pay now: a habit not yet seen, or the day's one unpaid.
 export const watchPays = (st, mibi) => !!unseenHabit(mibi) || !paidToday(st);
 // The resident shown on Habitat, watched for dtMs (clamped to 250 ms a frame). At watchMs of awake time the watch is done: it records the first of the frame's habits it has not been seen doing and earns for it; with none left it earns the day's one if none was paid today. The clock then starts over.
-export function benchWatch(st, sv, mibi, dtMs, settings = DEFAULT_SETTINGS) {
+// `skip`: habits this place cannot show (your land passes ROOM_ONLY_HABITS); the clock is the same one in a room and on the land.
+export function benchWatch(st, sv, mibi, dtMs, settings = DEFAULT_SETTINGS, skip = []) {
   if (!mibi || mibi.released || carriedIds(st, sv).includes(mibi.id)) return { ok: false, earned: 0 };
-  const habit = unseenHabit(mibi);
+  const habit = unseenHabit(mibi, skip);
   if (!tickWatchClock(st, mibi, dtMs, settings.watchMs ?? WATCH_MS)) return { ok: true, earned: 0, habit: null };
   return payWatch(st, mibi, habit);
 }

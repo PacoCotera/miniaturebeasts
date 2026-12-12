@@ -277,7 +277,8 @@ function closeView(view, model, spec, req) {
   if (diary) { pic.panel = diary.panel; view.diaryMax = diary.max; }   // her diary stands over the right part, in place of her one line
   else {
     pic.plate = tag.line.plate;
-    texts.push(wordsAt(lineOf(st, first, follow, Sg, model.now ?? Date.now()), tag.line.x, tag.line.w, tag.line.baseline, tag.line.role));
+    const now = model.now ?? Date.now(), said = follow.said && now < follow.said.until ? follow.said.text : null;   // her watch's words stand in her line's place for a while
+    texts.push(wordsAt(said ?? lineOf(st, first, follow, Sg, now), tag.line.x, tag.line.w, tag.line.baseline, tag.line.role));
   }
   const stage = req({ kind: "landview", id: `landview:${id}:${hash(JSON.stringify(pic))}`, ...pic });
   const page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] } };

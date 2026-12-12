@@ -1,0 +1,119 @@
+// Watching her on your land counts as watching her in a room (land-doings-1): one clock, the room's rule, the day's one paid watch across both.
+//   node --test station/station/tests/land-doings.test.mjs
+import "./fixtures/rooms.mjs";
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { setFrames, frameOf } from "../src/genome.mjs";
+import { withSeals } from "./fixtures/sealed.mjs";
+import * as S from "../src/state.mjs";
+import * as U from "../src/cassette-use.mjs";
+import { makeCassette } from "../../species/framework/cassette.mjs";
+import { podsBuild } from "../src/views/pods-props.mjs";
+import { diaryRows, wrap, diaryWindow, diaryMaxFirst } from "../src/views/diary-lines.mjs";
+import { landPicture } from "../src/land-picture.mjs";
+import { setLandPatch, setLandCreatures, landPatch } from "../src/land-files.mjs";
+import { LAND_PATCHES } from "../src/land.mjs";
+import { landIntent, followTick } from "../src/intents/land.mjs";
+import { carryPlan, cuesOf } from "../src/carry.mjs";
+import { decodePNG } from "../../ui/png.mjs";
+import { walkart_load } from "../../../src/store/walkart.mjs";
+import { creatureart_load } from "../../../src/store/creatureart.mjs";
+S.useNameList("en-short-1");
+
+const here = path.dirname(fileURLToPath(import.meta.url)), ui = path.resolve(here, "../../ui"), root = path.resolve(here, "../../..");
+const framesDir = path.join(ui, "../species/frames/language");
+const frames = readdirSync(framesDir).filter((file) => file.startsWith("species-"));
+setFrames(withSeals(frames.map((file) => JSON.parse(readFileSync(path.join(framesDir, file), "utf8")))));
+const specs = path.join(ui, "specs/station"), json = (name) => JSON.parse(readFileSync(path.join(specs, name), "utf8"));
+const spec = json("pods.json"), habitat = json("habitat.json"), hatchcard = json("hatchcard.json"), diary = spec.strings.nursery.land.diary;
+const words = { watchHabits: habitat.strings.watchHabits, hatch: hatchcard.strings };
+const settings = { ...S.DEFAULT_SETTINGS, economy: "decided", rooms: 3 };
+const walk = walkart_load(new Uint8Array(readFileSync(path.join(root, "baked/pack/walk.pack"))));
+const wild = creatureart_load(new Uint8Array(readFileSync(path.join(root, "baked/pack/creature.pack"))), walk.art.palette);
+setLandCreatures({ palette: walk.art.palette, frames: wild.art.frames, rows: wild.art.rows });
+for (const id of LAND_PATCHES) {
+  const png = decodePNG(readFileSync(path.join(ui, `assets/land/land-${id}.png`)));
+  const data = JSON.parse(readFileSync(path.join(ui, `assets/land/land-${id}.json`), "utf8"));
+  const patch = { ...data, rgba: png.data };
+  patch.w = png.width; patch.h = png.height;
+  setLandPatch(id, patch);
+}
+const sv = { carried: [], bay: [], trips: [], mibis: [] }, DAY = 86400000, T0 = Date.UTC(2026, 9, 29);
+const kinds = (mibi) => (mibi.diary ?? []).map((entry) => entry.kind);
+
+
+const rules = json("vivarium.json").rules;
+function landWorld(count = 3) {
+  const st = S.freshSt("w1", 5, 1000);
+  S.normalize(st); Object.assign(st, { rooms: 8, firstMibi: false });
+  S.seedAdults(st, "S01", 7, count + 1, settings);
+  st.mibis.slice(0, count).forEach((mibi, at) => {
+    mibi.since = T0 - (at + 1) * 90 * DAY; mibi.born = 1;
+    S.tuckAway(st, sv, mibi, T0 - (at + 1) * 30 * DAY);
+  });
+  return st;
+}
+const makeHost = (st, hour = 12) => {
+  const pods = { view: "land", page: null, follow: null, landRing: null }, went = [], clock = { at: T0, hour };
+  const ui = { pods, viv: {}, screen: "pods" };
+  const specs = { pods: spec, habitat, vivarium: { rules }, frame: { strings: {} } };
+  return { st, sv, specs, ui, goto: (screen) => went.push(screen), play: () => {}, went, pods, settings, clock, save: () => { clock.saves = (clock.saves | 0) + 1; }, now: () => clock.at, time: () => clock.hour * 3600 };
+};
+const watchFor = (host, ms) => { for (let at = 0; at < ms; at += 100) { host.clock.at += 100; followTick(host, 100); } };
+const inRoom = (st, m, ms) => { for (let at = 0; at < ms; at += 250) S.benchWatch(st, sv, m, 250, settings); };   // the room's watch, a frame at a time
+const said = (host) => host.pods.follow.said?.text ?? null;
+const follow = (host) => { landIntent(host, "rail.0", "confirm"); return S.mibiById(host.st, host.pods.follow.id); };
+
+test("sixty seconds of watching her on your land: her first habit, the plate in her line's place, +1 Data, her diary", () => {
+  const st = landWorld(), host = makeHost(st), her = follow(host), d0 = st.d;
+  watchFor(host, 59000); assert.equal(said(host), null); assert.equal(S.habitsOf(her).length, 0);
+  watchFor(host, 2000);
+  const first = S.frameFor(her).habits[0];
+  assert.deepEqual(S.habitsOf(her), [first]); assert.equal(st.d, d0 + S.HABIT_DATA);
+  assert.equal(said(host), `${her.name} is seen ${habitat.strings.watchHabits[first]}`);
+  assert.equal(her.diary.at(-1).kind, "habit"); assert.ok(host.clock.saves >= 1);
+  const texts = () => podsBuild({ st, ui: host.pods, settings, focus: null, now: host.clock.at, diaryWords: words }, spec).page.scale.texts.map((t) => t.text).filter(Boolean);
+  assert.ok(texts().includes(said(host)), "the plate stands where her line is");
+  host.clock.at += 4100;
+  const after = texts(); assert.ok(!after.includes(said(host)), "then her line returns"); assert.ok(after.some((t) => /is a Loika|Loika/.test(t)), after.join("|"));
+});
+
+test("the clock is one for the room and the land: half in her room, the rest on the land", () => {
+  const st = landWorld(), host = makeHost(st), her = S.mibiById(st, S.tuckedAway(st)[0].id);
+  // her clock in a room (a mibi at home keeps the same clock: state.benchWatch)
+  const home = S.mibiById(st, st.mibis.find((m) => !S.tuckedAway(st).includes(m)).id);
+  assert.equal(S.benchWatch(st, sv, her, 0, settings).ok, true);
+  inRoom(st, her, 30000);
+  follow(host); assert.equal(host.pods.follow.id, her.id);
+  watchFor(host, 29000); assert.equal(said(host), null, "29 s on the land is 59 s in all");
+  watchFor(host, 2000); assert.ok(said(host), "the rest on the land finishes it"); assert.ok(home);
+});
+
+test("the day's one paid watch is one across the room and the land; a second mibi still has her first habit", () => {
+  const st = landWorld(), host = makeHost(st), a = S.tuckedAway(st)[0], b = S.tuckedAway(st)[1];
+  S.recordHabit(st, a, "shake-dry"); S.recordHabit(st, a, "sleep-curled"); a.habits.push("calm");   // nothing a watch on the land can still give
+  const d0 = st.d;
+  const rim = follow(host); assert.equal(rim.id, a.id);
+  watchFor(host, 61000); assert.equal(st.d, d0 + 1, "no habit left: the day's one pays"); assert.match(said(host), /^\+1 Data · watched /);
+  watchFor(host, 61000); assert.equal(st.d, d0 + 1, "a second watch the same day pays nothing");
+  inRoom(st, b, 61000);   // the room's watch, same day
+  assert.equal(st.d, d0 + 2, "her first habit pays its own (the room's rule), the day's one stays paid");
+});
+
+test("a habit that needs a room's bed is not given on the land", () => {
+  const st = landWorld(), host = makeHost(st), her = S.tuckedAway(st)[0];
+  S.recordHabit(st, her, "shake-dry"); her.habits.push("calm");
+  follow(host); watchFor(host, 61000);
+  assert.ok(!S.habitsOf(her).includes("sleep-curled"), "sleep-curled stays unseen"); assert.deepEqual(S.ROOM_ONLY_HABITS, ["sleep-curled"]);
+  inRoom(st, her, 61000);
+  assert.ok(S.habitsOf(her).includes("sleep-curled"), "a room still gives it");
+});
+
+test("nothing asleep is watched: at night the clock does not run for a sleeper", () => {
+  const st = landWorld(), host = makeHost(st, 3), her = follow(host);
+  watchFor(host, 70000); assert.equal(S.habitsOf(her).length, 0); assert.equal(said(host), null);
+  host.clock.hour = 12; watchFor(host, 61000); assert.equal(S.habitsOf(her).length, 1);
+});
