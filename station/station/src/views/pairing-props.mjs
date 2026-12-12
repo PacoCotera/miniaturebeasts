@@ -1,6 +1,7 @@
 // The pairing screen as props (station step 8-3; the accepted walk-4 picture 6 with the owner's 10:4x readout and kin line): the same `page` state the nursery uses. The stage is ONE picture (`pairing`, nursery-pictures.mjs)
 // and the words over it are `page.scale.texts`, placed from pods.json regions.page.pair. Every number and sentence is the model's (pairing-model.mjs, from pairing.mjs and the engine); nothing is computed here.
 //   ui.pair: { aId, bId } (the first pick, the second pick the pad changes), ui.from (where ← goes)
+import { landWord } from "../land.mjs";
 import * as S from "../state.mjs";
 import * as N from "../nursery.mjs";
 import { frameOf } from "../genome.mjs";
@@ -109,7 +110,7 @@ export function pairView(view, m, spec, req) {
   const pic = { size: wide.rect.slice(2), left: Z.left, panel: Z.panel, stands, names, frame, arrows, plates, bars, cards };
   const stage = req({ kind: "pairing", id: `pairing:${hash(JSON.stringify(pic))}`, ...pic });
   view.page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
-  view.line = { ok: can ? Sg.pairThem : null, back: S.cap(a.name), subject: b && R.a.resting ? R.a.rest : "", need: block ? S.cap(block) : x.refused ? S.cap(x.refused) : !b ? (partners.length ? "" : Sg.noPartner) : "" };
+  view.line = { ok: can ? Sg.pairThem : null, back: S.cap(a.name), subject: b && R.a.resting ? R.a.rest : "", need: block ? S.cap(landWord(st, block)) : x.refused ? S.cap(x.refused) : !b ? (partners.length ? "" : Sg.noPartner) : "" };
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = 0;
   view.areas = areas;
   view.pairing = { aId: a.id, bId: b?.id ?? null, partners, can, block, readout: R, W, noStand };

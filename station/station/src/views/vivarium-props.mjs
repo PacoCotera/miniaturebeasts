@@ -3,6 +3,7 @@
 // { props (state, view, regions, focus), line (the bottom line, for the frame), requests (the pictures the host makes ready before the props), top, nav }. `nav` is not sent: the card's mibi and the plates, for intents/vivarium.mjs.
 // Runs in Node, tested there (tests/vivarium-props.test.mjs); the shape is vivarium.props.json.
 //   m: { st, sv, settings, docked, light, focus (the ring: a target id, or null for the way in), seen (the mibi last seen up close), pin (a mibi shown in its room), last (the mibi the card showed last), view ("room"), time, now, restRules, rules, arrived, motionSets }
+import { landWord } from "../land.mjs";
 import * as S from "../state.mjs";
 import { livingOf, mibiReq, mibiRequest, mibiVariantReq, figureOf } from "./home-props.mjs";
 import { roomRegion, roomData, roomName, withLight } from "./room-props.mjs";
@@ -70,7 +71,7 @@ export function pickHeld(st, sv, m, settings, Sg, docked) {
 // The card's five plates (§2 with the build's sign-off: Look · Take along / Bring home · Tuck away / Bring out · Breed · Return; manager-props plates as built): { id, act, verb, price, held, why, plate (the message plate's key when held) }
 export function platesOf(st, sv, m, settings, Sg, docked) {
   const W = Sg.why, P = Sg.plate, w = whereOf(st, sv, m), stage = S.mibiStage(st, m, settings), Room = m.room != null ? S.roomName(st, m.room) : "";
-  const held = (why, plate) => ({ held: true, why, plate });
+  const held = (why, plate) => ({ held: true, why: landWord(st, why), plate });
   const onboard = held(W.onboard, "onboard"), tucked = held(W.tucked, "tucked");
   const out = [];
   out.push({ act: "look", verb: P.look, price: "", held: false, why: "" });
@@ -103,7 +104,8 @@ const firstLive = (plates) => (plates.find((p) => !p.held) ?? plates[0])?.id ?? 
 // The state line of the card (§2, §6): its one state's words, or "" (young has no word; an adult with nothing to report has no line)
 export function stateWords(st, sv, m, settings, Sg) {
   const key = markOf(st, sv, m, settings, true), T = Sg.state;
-  if (S.inStore(m)) return fill(T.tucked, { n: (m.tucked.turn | 0) + 1 });   // the turn as the top bar counts it (the rules count from 0)
+  // the turn as the top bar counts it (the rules count from 0)
+  if (S.inStore(m)) return landWord(st, fill(T.tucked, { n: (m.tucked.turn | 0) + 1 }));
   if (key === "companionAway") return T.away; if (key === "companionDocked") return T.docked;
   if (key === "bonded") return T.bonded; if (key === "elder") return T.elder;
   return "";
@@ -139,7 +141,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   // ---- the chip row ----
   const chips = [];
   for (let i = 0; i < nRooms; i++) { const n = S.inRoom(st, i).length, c = roomData(i).chip; chips.push({ id: String(i), kind: "room", name: S.roomName(st, i), count: n >= S.ROOM ? Sg.chip.full : fill(Sg.chip.count, { a: n }), full: n >= S.ROOM, lit: i === shown, picture: c && sizeOf(c).join("x") === "128x32" ? slot(withLight(c, light), [128, 32]) : "" }); }
-  if ((st.tuckSeq | 0) > 0) chips.push({ id: "land", kind: "land", name: Sg.chip.tucked, count: String(S.tuckedAway(st).length), full: false, lit: false, picture: "" });   // the door to your land: once anything was ever tucked away, before Add a room
+  if ((st.tuckSeq | 0) > 0) chips.push({ id: "land", kind: "land", name: landWord(st, Sg.chip.tucked), count: String(S.tuckedAway(st).length), full: false, lit: false, picture: "" });   // the door to your land: once anything was ever tucked away, before Add a room
   if (nRooms < S.ROOM_THEMES.length && S.canAddRoom(st, settings)) { const p = S.roomPrice(st, settings); chips.push({ id: "new", kind: "new", name: Sg.chip.add, count: p == null ? "" : S.priceText(p, 0, 0), full: false, lit: false, picture: "" }); }
   regions.rooms = { items: chips };
   chips.forEach((c, i) => add("room." + c.id, "room", { index: i }));
@@ -194,7 +196,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
 function lineOf({ st, sv, settings, Sg, cur, plates, card, pods }) {
   const F = Sg.foot, line = { ok: null, subject: "", back: "", need: null };
   if (cur === "room.new") { const p = S.roomPrice(st, settings), block = S.addRoomBlock(st, settings); line.ok = Sg.newRoom.action; line.price = S.priceText(p, 0, 0); if (block) { const icons = S.shortIcons(st, p, 0, 0); line.dim = true; line.short = icons; line.need = fill(pods.strings.needMoreFrom[S.shortFrom(st, p, 0, 0)], { icons }); } return line; }
-  if (cur === "room.land") { line.ok = fill(F.open, { name: Sg.chip.tucked }); return line; }
+  if (cur === "room.land") { line.ok = fill(F.open, { name: landWord(st, Sg.chip.tucked) }); return line; }
   if (/^room\./.test(cur ?? "")) return line;
   if (cur === "plate.nursery") { line.ok = F.plate.nursery; return line; }
   const p = plates.find((x) => x.id === cur);

@@ -25,7 +25,7 @@ import { roomPictureIds, roomIds } from "./views/room-props.mjs";
 import { shownRoomNow } from "./room-wanted.mjs";
 import { ensureRoom, roomLoaded } from "./masters.mjs";
 import { habitatBuild } from "./views/habitat-props.mjs";
-import { namerBuild } from "./views/namer-props.mjs";
+import { namerBuild, namerOf, withNamer } from "./views/namer-props.mjs";
 import { placerBuild } from "./views/placer-props.mjs";
 import { hatchcardBuild } from "./views/hatchcard-props.mjs";
 import { panelBuild } from "./views/panel-props.mjs";
@@ -116,7 +116,7 @@ export function podsBody(p = UI.pods) {
   if (p.diary && body.diaryMax != null) p.diary.max = body.diaryMax;   // how far her diary can move on (the list's last first row that fills the panel)
   if (body.first !== (p.first ?? 0)) { p.first = body.first; body = podsProps(model(), SPECS.pods, SPECS.frame); }
   if (p === UI.pods && UI.panel && UI.panel.screen === "pods") UI.panel = null;
-  return body;
+  return p.namer ? withNamer(body, namerBuild({ st: G.st, mibi: null, ui: p.namer }, SPECS.namer)) : body;
 }
 
 // The living window's inputs the views take from the host: the Station time (seconds of the day; the developer's "Station time" or the clock), the rest rules (vivarium.json rules.rest) and whether
@@ -460,7 +460,7 @@ export function onFaceMessage(h, m) {
   if (m.screen === "incubator" && cuttingHatch(h) && !h.holding() && m.t === "intent") { landHatch(h); return; }   // the cutting key lands the meet and does nothing else
   if (m.t === "focus") {
     if (m.screen === "panel") { if (UI.panel) UI.panel.focus = m.target; return; }   // a panel message after it closed is dropped
-    if (m.screen === "namer") { if (UI.screen === "habitat" && UI.hab.namer) UI.hab.namer.f = m.target; return; }
+    if (m.screen === "namer") { const nm = namerOf(h); if (nm) nm.f = m.target; return; }
     if (m.screen === "placer") { if (UI.screen === "habitat") INTENTS.placer.focus(h, m.target); return; }   // dropped once it closed
     if (m.screen === "hatchcard") return;   // one target: nothing to keep
     if (m.screen === "vivarium") { if (UI.screen === "vivarium") INTENTS.vivarium.focus(h, m.target); return; }   // the ring on a chip shows its view; a flip turns the page while carrying
@@ -477,7 +477,7 @@ export function onFaceMessage(h, m) {
   if (m.t !== "intent") return;
   if (m.screen === "panel" && !UI.panel) return;   // a panel intent after it closed is dropped
   if (UI.panel && m.screen !== "panel" && !m.verb?.startsWith("room:")) return;   // the screen beneath takes no key while a panel is open
-  if (m.screen === "namer" && !(UI.screen === "habitat" && UI.hab.namer)) return;   // a namer intent after it closed is dropped
+  if (m.screen === "namer" && !namerOf(h)) return;   // a namer intent after it closed is dropped
   if (m.screen === "placer" && !(UI.screen === "habitat" && UI.hab.placer)) return;   // a placer intent after it closed is dropped
   if (m.screen === "hatchcard" && !(UI.screen === "habitat" && UI.hab.hatchcard)) return;   // a hatch card intent after it closed is dropped
   if (m.screen === "habitat" && (UI.hab.namer || UI.hab.placer || UI.hab.hatchcard) && !m.verb?.startsWith("room:")) return;   // the screen beneath takes no key

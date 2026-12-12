@@ -7,7 +7,7 @@ import * as S from "../state.mjs";
 import { fill } from "./words.mjs";
 import { yoursLine } from "../age-words.mjs";
 import { WORD_SPECIES } from "../../../../src/data/species-words.mjs";
-import { landSeed, landPatchOf, spotOf } from "../land.mjs";
+import { landSeed, landPatchOf, spotOf, landWord } from "../land.mjs";
 import { mibiReq, mibiPictureOf, figureOf as roomBoxOf } from "./home-props.mjs";
 import { landPatch, landCreatures } from "../land-files.mjs";
 import { landGain } from "../light-grade.mjs";
@@ -309,7 +309,7 @@ function closeView(view, model, spec, req) {
   const hints = { chapters: "", look: "" }, rail = { cells: [] };
   const page = { name: "", origin: "", tag: "", stage, wide: true, ...fullForRest(ui), hints, rail };
   view.page = { ...page, scale: { texts } };
-  view.line = diary ? { ...diary.line, back: Sg.diary.backWord } : { ok: Sg.diary.open, back: Sg.crumbClose, subject: " ", need: "" };
+  view.line = diary ? { ...diary.line, back: Sg.diary.backWord } : { ok: Sg.diary.open, back: landWord(st, Sg.crumbClose), subject: " ", need: "" };
   view.top = { readout: { text: "", mark: null } };   // the header itself reads "Following <name>" (host.mjs)
   view.areas = ui.bare ? [] : fingersOf(mibis, zone, diary).map(areaOf);
   if (diary) view.areas.push({ id: "diary", rect: tag.diary.touch.rect, scroll: true, noTap: true });
@@ -338,9 +338,10 @@ export function landView(view, model, spec, req) {
   const page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] } };
   view.page = { ...page, scale: { texts } };
   const name = ringed ? S.cap(ringed.name) : "";
-  const subject = ringed ? fill(Sg.ringed, { name, where: Sg.where[ringed.where] ?? "" }) : Sg.foot;
-  view.line = { ok: ringed ? fill(Sg.ok, { name }) : null, back: Sg.crumb, subject, need: "" };
-  view.top = { readout: { text: Sg.foot, mark: null } };   // the top bar keeps the Vivarium's title, its readout is "Your land"
+  const subject = ringed ? fill(Sg.ringed, { name, where: Sg.where[ringed.where] ?? "" }) : landWord(st, Sg.foot);
+  view.line = { ok: ringed ? fill(Sg.ok, { name }) : null, back: landWord(st, Sg.crumb), subject, need: "" };
+  // the top bar keeps the Vivarium's title, its readout is "Your land"
+  view.top = { readout: { text: landWord(st, Sg.foot), mark: null } };
   view.areas = areas;
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = 0;
   return view;

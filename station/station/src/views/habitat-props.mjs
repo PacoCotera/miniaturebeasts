@@ -4,6 +4,7 @@
 // Runs in Node, tested there (tests/habitat-props.test.mjs); the shape is habitat.props.json.
 //   m: { st, sv, settings, docked, light, focus (the ring: a target id, or null for the way in), habId (the mibi up close), meetId (the new mibi whose meet is on), offline }
 //   sittingSpec: sitting.json, for the Portrait module's ✓ strings.lookPortrait (the portrait, offered while its picture is held)
+import { landWord } from "../land.mjs";
 import * as S from "../state.mjs";
 import { frameFor } from "../state.mjs";
 import { stampSizing, genomeDigest, codeText } from "../genome.mjs";
@@ -52,7 +53,8 @@ export function modulesOf(m, shown, Sg, sittingSpec = null) {
   if (wildBlock === "a bonded mibi stays") rows.wild = held(fill(Sg.wild, named), Sg.wildBlocks.bonded, Sg.wildPlates.bonded.map((l) => fill(l, named)), { price });
   else if (wildBlock === "already with you") rows.wild = held(fill(Sg.wild, named), Sg.wildBlocks.withYou[where], plateT, { price });
   else if (wildBlock) { const k = wildBlock === "your last mibi at home stays" ? "last" : wildBlock.startsWith("on your land") ? "tucked" : "waiting";   // the put-away rules: the last at home stays; on your land, it cannot be returned
-    rows.wild = held(fill(Sg.wild, named), Sg.wildBlocks[k], Sg.wildPlates[k].map((l) => fill(l, named)), { price }); }
+    const plates = Sg.wildPlates[k].map((l) => landWord(st, fill(l, named)));
+    rows.wild = held(fill(Sg.wild, named), landWord(st, Sg.wildBlocks[k]), plates, { price }); }
   return { out, stage, dKind, pst, noSit: !!noSit, sitting, look, partners, pickable, crossState, wildBlock, rows };
 }
 

@@ -13,21 +13,30 @@ import { openSpecies, openFamily } from "./library.mjs";
 import { frameOf } from "../genome.mjs";
 import { map_pane_open, map_pane_keep } from "../map-pane.mjs";
 import { seeHer } from "./land.mjs";
+import { openLandNamer } from "./namer.mjs";
 import { carryPlan, snapshot, restore, subjectOf, cuesOf, ROOM_MARK } from "../carry.mjs";
 
 // What the controls have taught (saved: st.taught.carry.{research,habitat,library}, st.taught.call, st.taught.carries, the carries made so far); additive, never a schema bump.
 export const taughtOf = (st) => { const t = st.taught ?? (st.taught = {}); if (!t.carry) t.carry = {}; if (!Number.isInteger(t.carries)) t.carries = 0; return t; };
 const CUES = (h) => h.specs?.frame?.regions?.cues ?? {};
 
+const LAND_STEPS = { landcard: seeHer, landname: openLandNamer };
 const SCREEN_OF = { home: "home", research: "pods", library: "library", habitat: "vivarium" };
 // A room key: the unpaid choices of Create and the sitting are dropped, and the room's own top opens (Pods: the collection with the ring on the pod that most needs the player; Library: Level 1 with the ring on the species it was last on (ui.lib.l1); Vivarium: the whole, the ring per vivarium.json focus.entry.vivariumKey).
 export function roomKey(h, key) {
   if (!roomTop(key)) return false;
   const ui = h.ui, was = ui.carry; ui.carry = null; ui.teach = null;
   const plan = key === "home" || was?.key === key ? null : carryPlan(h, key);   // Home never carries; a second tap of the key just carried is the room's top, as today
-  if (plan?.act === "landcard") { seeHer(h); return true; }   // her card from the close view on your land: not a carry, the land's own step
+  // the land's own steps, not carries: her card from the close view; the namer on the whole view
+  const step = LAND_STEPS[plan?.act];
+  if (step) { step(h); return true; }
   if (plan) { const f = startFlight(h, key, plan); return f ? true : carry(h, key, plan); }
-  ui.sit = null; ui.hab.namer = null; ui.hab.placer = null; ui.hab.hatchcard = null;   // a room key closes the overlays
+  // a room key closes the overlays
+  ui.sit = null;
+  ui.hab.namer = null;
+  ui.pods.namer = null;
+  ui.hab.placer = null;
+  ui.hab.hatchcard = null;
   ui.panel = null;
   leaveCargo(h);    // a room key on Cargo finishes an opening as a cut, or closes the end, and opens its section
   endArrival(h);    // a room key on the arrival is Later, and then it acts
@@ -42,7 +51,7 @@ export function roomKey(h, key) {
 // The room's other drops stay as a room key's (the sitting, the namer, a panel, Cargo's opening, the arrival).
 function carry(h, key, plan) {
   const ui = h.ui, from = snapshot(h);
-  ui.sit = null; ui.hab.namer = null; ui.hab.placer = null; ui.hab.hatchcard = null;
+  ui.sit = null; ui.hab.namer = null; ui.pods.namer = null; ui.hab.placer = null; ui.hab.hatchcard = null;
   ui.panel = null; leaveCargo(h); endArrival(h);
   if (plan.act === "page") openSpecies(h, plan.species);
   else if (plan.act === "close") { ui.hab.id = plan.mibi; ui.hab.f = "resident"; h.goto("habitat"); }
@@ -142,7 +151,7 @@ export function idleTick(h, t, idleMs) {
 export function enterIdle(h) {
   h.ui.landRest = openRest(h);   // the choice in Settings: your land (somebody lives there) or a room, as today
   // the overlays close before Idle starts
-  h.ui.hab.namer = null; h.ui.hab.placer = null; h.ui.hab.hatchcard = null; h.ui.panel = null; h.ui.answer = false;
+  h.ui.hab.namer = null; h.ui.pods.namer = null; h.ui.hab.placer = null; h.ui.hab.hatchcard = null; h.ui.panel = null; h.ui.answer = false;
   const ev = h.specs.frame.idle.enter.transition;
   const motion = h.motion ? h.motion() : true, hold = motion ? h.specs.frame.idle.enter.hold : 0;
   h.play({ kind: "dither", target: "stage", ms: ev.ms, from: 0, to: ev.levels, hold });

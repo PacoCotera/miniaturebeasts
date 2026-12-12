@@ -4,6 +4,7 @@
 //      time, rules (vivarium.json rules) for the sleepers, nudge (the key a press with nothing beyond leaves lit: "left" ... or null),
 //      move ({ id | ids, swap: { room, chosen: [mibi ids] } | absent }: Move to, and its swap grid), pair ({ a: the mibi to breed }: the partner pick) }
 // Returns { props, line, requests, nav, top }: `nav` is the host's (not sent): the order shown, the geometry the key walk needs and the card's mibi; `top` is the top bar's crumb.
+import { landWord } from "../land.mjs";
 import * as S from "../state.mjs";
 import { mibiReq, mibiRequest, mibiVariantReq, figureOf, restOf, hash } from "./home-props.mjs";
 import { roomData, withLight } from "./room-props.mjs";
@@ -51,7 +52,7 @@ export function pairWhy(st, sv, x, settings, Sg, a = null) {
   const W = Sg.why, P = Sg.pair, w = whereOf(st, sv, x), kin = a ? S.directKinOf(st, a, x) : null;
   if (kin) return { key: "family", text: W.partnerFamily, rel: kin.rel };
   if (w === "carried") return { key: "onboard", text: P.onboard };
-  if (w === "store") return { key: "tucked", text: P.tucked };
+  if (w === "store") return { key: "tucked", text: landWord(st, P.tucked) };
   if (S.mibiStage(st, x, settings) === "juvenile") { const n = youngWhen(st, x, settings); return { key: "young", text: n == null ? W.breedYoung.split(" \u00b7 ")[0] : fill(W.breedYoung, { when: n }) }; }
   return null;
 }
@@ -131,7 +132,7 @@ export function wallBuild(m, spec, frame, home, pods) {
     rows.push({ id: String(i), kind: "room", name: S.roomName(st, i), count: left ? fill(Sg.rail.turns, { n: left }) : fill(Sg.rail.count, { a: n }), full: !left && n >= S.ROOM, fill: left ? null : n, settling: left, tick: tickOf(i), lit: lit === String(i), edge: ringId != null && S.mibiById(st, ringId)?.room === i && !S.inStore(S.mibiById(st, ringId)),
       picture: !tid ? "" : left ? req({ kind: "dim", id: `${tid}~dim`, master: tid, size: W.rail.row, k: W.rail.dim }) : slot(tid, W.rail.row) });
   }
-  rows.push({ id: "tucked", kind: "tucked", name: Sg.rail.tucked, count: String(tuckedList.length), lit: lit === "tucked", mark: markPic("tucked") });
+  rows.push({ id: "tucked", kind: "tucked", name: landWord(st, Sg.rail.tucked), count: String(tuckedList.length), lit: lit === "tucked", mark: markPic("tucked") });
   // Add a room: the price, and the find (the glint, lit when a find is home), live when a find is home (or none is needed) and the price is met
   const canAdd = nRooms < S.ROOM_THEMES.length && S.canAddRoom(st, settings), rules = S.roomRules(settings);
   if (canAdd) {
@@ -182,11 +183,11 @@ export function wallBuild(m, spec, frame, home, pods) {
   if (!all.length) { plates = [{ act: "nursery", verb: Sg.plate.nursery, price: "", held: false, why: "", id: "plate.0" }]; card = { state: "none", name: Sg.wall.none, looks: [], plates: [{ id: "plate.0", verb: Sg.plate.nursery, price: "", held: false }], why: "" }; }
   else if (cmb) {
     const w = whereOf(st, sv, cmb), base = platesOf(st, sv, cmb, settings, Sg, docked), Wh = Sg.why;
-    const held = (why, plate) => ({ held: true, why, plate });
+    const held = (why, plate) => ({ held: true, why: landWord(st, why), plate });
     const moveTo = w === "carried" ? held(Wh.onboard, "onboard") : w === "store" ? held(Wh.tucked, "tucked") : { held: false, why: "" };
     plates = [base[0], { act: "moveTo", verb: Sg.plate.moveTo, price: "", ...moveTo }, ...base.slice(1)].map((p, k) => ({ ...p, id: "plate." + k }));
     const key = markOf(st, sv, cmb, settings, rest[String(cmb.id)] === "asleep"), tucked = S.inStore(cmb);
-    const room = tucked ? { kind: "tucked", name: Sg.rail.tucked, opens: false } : { kind: "room", name: S.roomName(st, cmb.room), n: S.inRoom(st, cmb.room).length, of: S.ROOM, picture: (() => { const th = roomData(S.themeIndex(st, cmb.room)), id = th?.band ? withLight(th.band, light) : ""; return id ? slot(id, W.card.band.slice(2)) : ""; })(), opens: !S.isSettling(st, cmb.room) };
+    const room = tucked ? { kind: "tucked", name: landWord(st, Sg.rail.tucked), opens: false } : { kind: "room", name: S.roomName(st, cmb.room), n: S.inRoom(st, cmb.room).length, of: S.ROOM, picture: (() => { const th = roomData(S.themeIndex(st, cmb.room)), id = th?.band ? withLight(th.band, light) : ""; return id ? slot(id, W.card.band.slice(2)) : ""; })(), opens: !S.isSettling(st, cmb.room) };
     const st1 = stateLinesOf(st, sv, cmb, settings, Sg);
     card = { state: "mibi", id: String(cmb.id), name: cmb.name, looks: looksOf(st, cmb, Sg), bredClose: S.bredClose(st, cmb) ? Sg.card.bredClose : "", stateLines: st1, mark: markPic(key), picture: req(mibiRequest(st, cmb, CS, settings, light, CV)), figure: figureOf(st, cmb, CS, settings, CV) ?? [0, 0, CS[0], CS[1]],
       plates: plates.map((p) => ({ id: p.id, verb: p.verb, price: p.price, held: p.held })), why: "", room };
@@ -222,7 +223,7 @@ export function wallBuild(m, spec, frame, home, pods) {
   const name = cmb?.name ?? "";
   // ---- the footer (spec §1): ✓ names its act with the name; the centre says where the card's mibi is; Back is the Vivarium, or Cancel while an act is under way ----
   const F = Sg.foot, line = { ok: null, subject: "", back: pick ? Sg.backCancel : Sg.backWall, need: null };
-  if (cmb) line.subject = S.inStore(cmb) ? fill(F.whereTucked, { name }) : fill(F.where, { name, room: S.roomName(st, cmb.room), a: S.inRoom(st, cmb.room).length });
+  if (cmb) line.subject = S.inStore(cmb) ? landWord(st, fill(F.whereTucked, { name })) : fill(F.where, { name, room: S.roomName(st, cmb.room), a: S.inRoom(st, cmb.room).length });
   const onCell = idOfCell(cur), oc = onCell != null ? S.mibiById(st, onCell) : null;
   if (oc) line.ok = pick ? fill(picked.has(String(oc.id)) ? F.unpick : F.pick, { name: oc.name }) : fill(F.open, { name: oc.name });
   else if (p0 && p0.act === "nursery") line.ok = F.plate.nursery;

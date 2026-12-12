@@ -9,6 +9,7 @@ import { landSeed, landPatchOf, walkNext } from "../land.mjs";
 import { landPatch } from "../land-files.mjs";
 import * as S from "../state.mjs";
 import { openLandCard } from "./vivarium.mjs";
+import { openLandNamer } from "./namer.mjs";
 import { mibisOf, standsOf, ringedOf, ringStep, ringAround, ringTap, groundAt, ratioOf, settleOthers } from "../views/yourland-props.mjs";
 import { watchSaid } from "./habitat.mjs";
 import { restOf, hash } from "../views/home-props.mjs";
@@ -26,6 +27,8 @@ export function openLand(host, back = null) {
   });
   delete host.ui.viv.landReturn;
   host.goto("pods");
+  // the first time its whole view opens with someone living there: the namer asks its name, once
+  if (!host.st.landAsked && S.tuckedAway(host.st).length) openLandNamer(host);
 }
 
 function leave(host) {

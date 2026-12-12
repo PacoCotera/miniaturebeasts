@@ -288,7 +288,9 @@ test("the green key in the close view carries her card: See <Name>, with no othe
   assert.deepEqual([plan.act, plan.word, plan.mibi], ["landcard", "See " + S.cap(her.name), her.id]);
   assert.equal(carryPlan(model, "library"), null); assert.equal(carryPlan(model, "research"), null);
   assert.deepEqual(cuesOf(model).map((cue) => [cue.key, cue.word]), [["habitat", "See " + S.cap(her.name)]]);
-  pods.view = "land"; pods.follow = null; assert.equal(carryPlan(model, "habitat"), null, "only in the close view");
+  pods.view = "land"; pods.follow = null; const whole = carryPlan(model, "habitat");
+  assert.deepEqual([whole.act, whole.word], ["landname", "Name it"], "her card only in the close view; the whole view names the land");
+  assert.equal(carryPlan(model, "library"), null);
 });
 
 test("the green key when her card's picture is not in yet: the close view stays as it was, so the key again opens her card", () => {

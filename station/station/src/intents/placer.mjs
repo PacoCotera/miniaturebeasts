@@ -5,6 +5,7 @@
 // the rail's cards (room.<index>, room.land) and, in the pick, the residents (res.<id>); ✓ and ← on them are the intents here, with
 // `screen: "placer"`. The rules are state.mjs's (placeYoung, makeRoomFor, youngToLand); nothing is written until a ✓ that does one.
 // ← leaves her in her capsule; a room key or Idle closes it, writing nothing (intents/frame.mjs).
+import { landWord } from "../land.mjs";
 import * as S from "../state.mjs";
 import { fill } from "../views/words.mjs";
 import { LAND, roomOf, doorOf } from "../views/placer-props.mjs";
@@ -41,7 +42,7 @@ function onCard(host, state, young, target) {
   const words = host.specs.placer.strings, name = S.cap(young.name), roomName = (room) => S.cap(S.roomName(host.st, room));
   if (target === LAND) {
     const sent = S.youngToLand(host.st, host.sv, young.id, host.settings, host.now());
-    if (sent.ok) { done(host, fill(words.sent, { name })); leaveToNursery(host); } else refuse(host, sent, name);
+    if (sent.ok) { done(host, landWord(host.st, fill(words.sent, { name }))); leaveToNursery(host); } else refuse(host, sent, name);
     return;
   }
   const room = roomOf(target), door = doorOf(host.st, target);
@@ -60,7 +61,7 @@ function onResident(host, state, young, target) {
   if (!victim) { state.pick = false; return; }
   const made = S.makeRoomFor(host.st, host.sv, young.id, victim, host.settings);
   if (!made.ok) { refuse(host, made, name); return; }
-  doneInRoom(host, young.id, made.room, fill(words.madeRoom, { victim: S.cap(victim.name), name, room: S.cap(S.roomName(host.st, made.room)) }));
+  doneInRoom(host, young.id, made.room, landWord(host.st, fill(words.madeRoom, { victim: S.cap(victim.name), name, room: S.cap(S.roomName(host.st, made.room)) })));
 }
 
 // The ring landed on a target (the face's `focus`).

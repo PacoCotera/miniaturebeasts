@@ -5,6 +5,7 @@
 // (the face places everything from placer.json). Pure; runs in Node, tested there (tests/placer-props.test.mjs); the shape is
 // placer.props.json.
 //   model: { st, settings, mibi (the young, in her capsule), light, ui: UI.hab.placer { ring, pick } }
+import { landWord } from "../land.mjs";
 import * as S from "../state.mjs";
 import { fill } from "./words.mjs";
 import { req as requestsOf, slot as slotOf } from "./requests.mjs";
@@ -48,7 +49,9 @@ const landView = (model, request) => {
 function railCards(model, slot, words) {
   const { st, settings } = model, light = model.light ?? "day";
   return railIds(st, settings).map((id) => {
-    if (id === LAND) return { id, kind: "land", picture: "", name: words.land, count: words.landCount, dots: 0, line: words.landLine };
+    if (id === LAND) {
+      return { id, kind: "land", picture: "", name: landWord(st, words.land), count: words.landCount, dots: 0, line: words.landLine };
+    }
     const room = roomOf(id), residents = S.inRoom(st, room).length, chip = roomData(room).chip;
     const line = S.freeSlot(st, room) >= 0 ? words.free : residents < S.ROOM ? words.settling : words.full;
     const picture = chip?.includes("128x32") ? slot(withLight(chip, light), CHIP_SIZE) : "";
