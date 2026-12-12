@@ -309,8 +309,7 @@ function closeView(view, model, spec, req) {
   const hints = { chapters: "", look: "" }, rail = { cells: [] };
   const page = { name: "", origin: "", tag: "", stage, wide: true, ...fullForRest(ui), hints, rail };
   view.page = { ...page, scale: { texts } };
-  const open = { ok: Sg.diary.open, back: landWord(st, Sg.crumbClose), subject: " ", need: "" };
-  view.line = diary ? { ...diary.line, back: Sg.diary.backWord } : open;
+  view.line = diary ? { ...diary.line, back: Sg.diary.backWord } : { ok: Sg.diary.open, back: landWord(st, Sg.crumbClose), subject: " ", need: "" };
   view.top = { readout: { text: "", mark: null } };   // the header itself reads "Following <name>" (host.mjs)
   view.areas = ui.bare ? [] : fingersOf(mibis, zone, diary).map(areaOf);
   if (diary) view.areas.push({ id: "diary", rect: tag.diary.touch.rect, scroll: true, noTap: true });

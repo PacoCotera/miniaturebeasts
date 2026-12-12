@@ -116,7 +116,6 @@ export function podsBody(p = UI.pods) {
   if (p.diary && body.diaryMax != null) p.diary.max = body.diaryMax;   // how far her diary can move on (the list's last first row that fills the panel)
   if (body.first !== (p.first ?? 0)) { p.first = body.first; body = podsProps(model(), SPECS.pods, SPECS.frame); }
   if (p === UI.pods && UI.panel && UI.panel.screen === "pods") UI.panel = null;
-  // the namer over your land's whole view (no mibi)
   return p.namer ? withNamer(body, namerBuild({ st: G.st, mibi: null, ui: p.namer }, SPECS.namer)) : body;
 }
 
