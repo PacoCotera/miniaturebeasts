@@ -94,3 +94,19 @@ export function carriedBlocks(row, scene) {
   }
   return { bars, cards, y };
 }
+
+// A pod of your own pair holding a cassette (pictures 6a and 6b): the cassette's line, whose copy gives way and the way to change it (the
+// arrows are drawn in the picture, at the place returned), and the one line of what the capsule takes. -> { x, y, size } of the arrows.
+export function ownWords(put, held, lean, So) {
+  const { text, Cz, page, Sg, Sw, free, when } = put, G = page.own, many = lean.looks.length > 1, names = lean.names;
+  const words = lean.looks.map((look) => `${look.trait.name.toLowerCase()}, ${look.word}`).join("; ");
+  text(`${fill(So.head, { Name: put.cname, words })}, ${many ? So.many : So.one}`, G.x, G.head, Cz.lines.noteRole, "l");
+  const gives = names[lean.at], place = many
+    ? fill(So.inPlaceMany, { Parent: S.cap(gives) })
+    : fill(So.inPlace, { Parent: S.cap(gives), trait: lean.looks[0].trait.name.toLowerCase() });
+  text(place, G.x, G.place, G.role, "l");
+  const arrows = { x: G.x + Math.round(lineWidth(place, 9)) + G.arrowGap, y: G.place - G.arrowUp, size: G.arrowSize };
+  text(So.other, arrows.x + G.arrowSpan, G.place, G.role, "l");
+  text(free ? fill(So.ready, { when, n: CASSETTE_ESSENCE }) : Sg.noCapsule, G.x, G.say, G.sayRole, "l");
+  return arrows;
+}

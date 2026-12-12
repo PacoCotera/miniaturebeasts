@@ -5,7 +5,7 @@
 //   taken out it returns, nothing spent. Growing the pod writes it (framework/cassette.mjs writeCassette) and spends CASSETTE_ESSENCE;
 //   the cassette is then used up: its key joins st.cassettesUsed, so the next dock does not keep it again.
 import * as S from "./state.mjs";
-import { writeCassette } from "../../species/framework/cassette.mjs";
+import { writeCassette, copySides } from "../../species/framework/cassette.mjs";
 
 export const CASSETTE_ESSENCE = 2;   // a cassette's copy costs 2 Essence (README: Essence)
 
@@ -14,13 +14,22 @@ const isFound = (pod) => !(Array.isArray(pod?.parents) && pod.parents.length ===
 // The cassettes waiting on the shelf, in the order they came home.
 export const shelfCassettes = (st) => (Array.isArray(st.cassettes) ? st.cassettes : []);
 
+// A pod of your own pair, its two parents' ids in the cross's order, or null for a found pod (or an own pod with no two parents to lean to).
+export function ownParents(pod) {
+  if (isFound(pod)) return null;
+  const { found, sides } = copySides(pod.genome ?? {});
+  return !found && sides[0] !== sides[1] ? sides : null;
+}
+// The lean a cassette in an own pod starts with: toward the first parent (that parent's copy gives way). null for a found pod.
+export const firstLean = (pod) => ownParents(pod)?.[0] ?? null;
+
 // Why the pod cannot take the cassette now, or null: another kind,
-// already holds one, not on the shelf, or (this step) a pod of his own pair.
+// already holds one, not on the shelf, or a pod of his own pair that has no two parents to lean to.
 export function takeRefusal(st, pod, row) {
   if (!pod || !st.tray.includes(pod)) return "not on the shelf";
   if (pod.cassette) return "one cassette to a pod";
   if (S.speciesOf(pod) !== row.cassette.species) return "another kind";
-  if (!isFound(pod)) return "a pod of his own pair waits for the lean (step 2)";
+  if (!isFound(pod) && !ownParents(pod)) return "no two parents to lean to";
   return null;
 }
 // The pod a shelf row's page and its acts are for: the last of the row that
@@ -41,12 +50,13 @@ export function putIn(st, pod, key) {
   const why = takeRefusal(st, pod, row); if (why) return { ok: false, why };
   st.cassettes = st.cassettes.filter((kept) => kept !== row);
   pod.cassette = row;
+  const lean = firstLean(pod); if (lean) pod.lean = lean;
   return { ok: true };
 }
-// One tap takes it out: back on the shelf, nothing spent.
+// One tap takes it out: back on the shelf, nothing spent, the lean forgotten.
 export function takeOut(st, pod) {
   if (!pod?.cassette) return { ok: false, why: "empty" };
-  st.cassettes.push(pod.cassette); delete pod.cassette;
+  st.cassettes.push(pod.cassette); delete pod.cassette; delete pod.lean;
   return { ok: true };
 }
 
@@ -57,16 +67,17 @@ export const growEssence = (pod) => (pod?.cassette ? CASSETTE_ESSENCE : 0);
 // else the copies are written at the moment the capsule closes, the
 // Essence is spent, the cassette is used up and the capsule remembers whose it was
 // (cap.cassette: { key, name, looks, at }, for the capsule's mark and the hatch). Without one, it is S.growPod unchanged.
+// A pod of his own pair is written with the lean kept on it (pod.lean: the parent whose copy gives way).
 export function growPod(st, pod, settings, now) {
   if (!pod?.cassette) return S.growPod(st, pod, settings, now);
   const row = pod.cassette;
   if (!S.canPay(st, 0, 0, CASSETTE_ESSENCE)) return { ok: false, why: "short" };
-  const written = writeCassette(S.frameFor(pod), { genome: pod.genome, state: "shelf" }, row.cassette);
+  const written = writeCassette(S.frameFor(pod), { genome: pod.genome, state: "shelf" }, row.cassette, pod.lean ?? null);
   if (written.refused) return { ok: false, why: "refused", refused: written.refused };
   const before = pod.genome;
-  pod.genome = written.genome; delete pod.cassette;
+  const leaned = pod.lean; pod.genome = written.genome; delete pod.cassette; delete pod.lean;
   const result = S.growPod(st, pod, settings, now);
-  if (!result.ok) { pod.genome = before; pod.cassette = row; return result; }
+  if (!result.ok) { pod.genome = before; pod.cassette = row; if (leaned) pod.lean = leaned; return result; }
   st.s -= CASSETTE_ESSENCE;
   if (!Array.isArray(st.cassettesUsed)) st.cassettesUsed = [];
   st.cassettesUsed.push(row.key);
