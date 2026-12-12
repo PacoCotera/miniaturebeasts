@@ -50,6 +50,8 @@ const WORDS = {
     const frame = S.frameFor(mibi), chapter = frame && chapterOf(frame, entry.chapter);
     return chapter ? fill(diary.filled, { chapter: chapter.name }) : "";
   },
+  spot: ({ entry, diary }) => diary.spot[entry.ground] ?? "",
+  ranges: ({ st, entry, diary }) => fill(diary.ranges, { Name: S.cap(nameOf(st, entry.with, entry.withName)) }),
   cassette: ({ mibi, words }) => (words.hatch?.cassette && gaveOf(mibi) ? cassetteLine(words.hatch, mibi) : ""),
 };
 

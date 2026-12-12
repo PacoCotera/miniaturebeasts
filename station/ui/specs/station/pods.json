@@ -464,7 +464,9 @@
      "young": "Had her {nth} young, {Name}, with {Partner}.", "youngAlone": "Had her {nth} young, {Name}.",
      "nth": ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"], "nthMore": "{count}th",
      "tucked": "Tucked away on your land.", "tuckedNamed": "Tucked away on {land}.", "back": "Brought back to {room}.",
-     "habit": "First seen {habit}.", "filled": "Her {chapter} filled."
+     "habit": "First seen {habit}.", "filled": "Her {chapter} filled.",
+    "spot": {"g": "Likes the meadow best.", "p": "Likes the old path best.", "r": "Likes the rock field best.", "e": "Likes the reeds best.", "s": "Likes the shallows best.", "h": "Likes the shore best."},
+    "ranges": "Ranges with {Name}."
     },
     "where": {
      "g": "in the meadow",

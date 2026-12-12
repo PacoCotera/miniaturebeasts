@@ -139,6 +139,30 @@ export function diaryNote(st, mibi, entry, now = Date.now()) {
   if (!Array.isArray(mibi.diary)) mibi.diary = [];
   mibi.diary.push({ kind: entry.kind, turn: st.turn | 0, ...(now >= GOOD_CLOCK ? { at: now } : {}), ...entry });
 }
+// The land's own two lines (land-diary-own-1), counted in the minutes she is followed awake (intents/land.mjs minuteDone): the ground she
+// stands on, and who of yours stands in her close view. Each is written ONCE per mibi when a tally first reaches OWN_MINUTES: her favourite
+// ground, and her first companion (the line goes in both diaries; one that has a companion already keeps her first). Tallies live on the
+// mibi (`spots` by ground letter; `ranged` by the other's id, kept on the one with the lower id so a pair has one count).
+export const OWN_MINUTES = 3;
+export function landOwn(st, mibi, ground, nearIds, now = Date.now()) {
+  const has = (m, kind) => (m.diary ?? []).some((entry) => entry.kind === kind);
+  let wrote = false;
+  if (ground && !has(mibi, "spot")) {
+    const spots = mibi.spots ?? (mibi.spots = {});
+    if ((spots[ground] = (spots[ground] | 0) + 1) >= OWN_MINUTES) { diaryNote(st, mibi, { kind: "spot", ground }, now); wrote = true; }
+  }
+  for (const id of nearIds) {
+    const other = mibiById(st, id); if (!other) continue;
+    const low = other.id < mibi.id ? other : mibi, high = low === mibi ? other : mibi, key = String(high.id);
+    if (has(mibi, "ranges") && has(other, "ranges")) continue;
+    const ranged = low.ranged ?? (low.ranged = {});
+    if ((ranged[key] = (ranged[key] | 0) + 1) < OWN_MINUTES) continue;
+    for (const [one, with_] of [[mibi, other], [other, mibi]]) {
+      if (!has(one, "ranges")) { diaryNote(st, one, { kind: "ranges", with: with_.id, withName: with_.name }, now); wrote = true; }
+    }
+  }
+  return wrote;
+}
 export function logEv(st, t) { st.log.push("T" + (st.turn + 1) + " · " + t); if (st.log.length > 60) st.log.splice(0, st.log.length - 60); }
 
 // A pod's or mibi's frame: by species id, else by the Companion's index.
