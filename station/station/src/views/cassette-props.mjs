@@ -3,9 +3,9 @@
 import * as S from "../state.mjs";
 import { fill } from "./words.mjs";
 import { carriesOf } from "../cassette-shelf.mjs";
-import { CASSETTE_ESSENCE } from "../cassette-use.mjs";
+import { essenceOf } from "../cassette-use.mjs";
 import { scaleEnds } from "../trait-shapes.mjs";
-import { squareOf } from "../trait-crops.mjs";
+import { squareOf, roundOf, reachChipOf } from "../trait-crops.mjs";
 
 // The width of a short line in the 16 px words (Inter): narrow letters and marks, wide ones, the rest; enough to set a note right after it.
 const NARROW = new Set("ijlt:;,.'!| fr"), WIDE = new Set("mwMW");
@@ -26,12 +26,12 @@ export function carryWords(put, held) {
   text(Sw.takes, Cz.says.x, Cz.says.top, Cz.says.role, "l"); text(Sw.stays, Cz.says.x, Cz.says.top + Cz.says.pitch, Cz.says.role, "l");
 }
 
-// The one act, and what it costs: a capsule and time, nothing else (with a cassette: the 2 Essence its copies use).
+// The one act, and what it costs: a capsule and time, nothing else (with a cassette: the Essence its copies use).
 export function costWords(put, held) {
   const { text, page, Sg, Sw, free, when } = put, say = page.say;
   if (held) {
     text(free ? fill(Sw.ready, { when }) : Sg.noCapsule, say.x, say.baseline, say.role, "l");
-    text(fill(Sw.essence, { n: CASSETTE_ESSENCE }), say.x, say.baseline + say.pitch, say.role, "l");
+    text(fill(Sw.essence, { n: essenceOf(held) }), say.x, say.baseline + say.pitch, say.role, "l");
     return;
   }
   text(free ? Sg.capsule : Sg.noCapsule, say.x, say.baseline, say.role, "l");
@@ -45,11 +45,14 @@ export function slotWords(put) {
   text(Sw.inSlot, slot.nameX, slot.rect[1] + slot.subBase, slot.subRole, "l");
 }
 
+// The small case's picture: a window on the signed painting of the case, the rare one's for the rare cassette.
+export const caseIcon = (icon, rare) => ({ id: rare ? icon.rareId : icon.id, window: icon.window });
+
 // The cassette's part of the pod page's picture: its small icon, the one standing beside the pod, and the slot button.
-export function slotPic(spec, Cz, act) {
+export function slotPic(spec, Cz, act, rare = false) {
   const icon = spec.regions.page.nursery.shelf.cassettes.icon, slot = Cz.slot;
   return {
-    icon: { id: icon.id, window: icon.window }, beside: { ...Cz.beside },
+    icon: caseIcon(icon, rare), beside: { ...Cz.beside, ...(rare ? { id: Cz.beside.rareId } : {}) },
     slot: {
       rect: slot.rect, radius: slot.radius, border: slot.border,
       iconAt: [slot.icon.x, slot.rect[1] + slot.icon.dy, slot.icon.d, slot.icon.radius], ring: act === "slot"
@@ -84,12 +87,32 @@ function carriedCards(look, y, scene) {
   });
 }
 
+// A scale with room past its high end, and a copy there (the rare cassette's Signature size, picture 9a): the name
+// and the look on the first line, a row of round faces over the bar (small, middle, big, then the far end's own),
+// the bar reaching to the farthest copy, a notch where the kind's own range ends with the stretch past it tinted,
+// the blue mark at the far end, and the ends' words under it.
+function carriedReach(look, y, scene) {
+  const { text, blocks, species } = scene, reachSpec = blocks.reach, [low, high] = scaleEnds(look.trait).ends;
+  // the bar and its blue mark are a scale's own (carriedBar) on the reach block's longer bar, the mark at the far end
+  const long = { ...blocks, bar: { ...blocks.bar, ...reachSpec.bar, cy: reachSpec.bar.dy } };
+  const base = carriedBar({ ...look, at: Math.min(look.reach, look.far) / look.far }, y, { ...scene, text: () => {}, blocks: long });
+  const end = base.x + base.w, notch = Math.round(base.x + base.w / look.far), cy = y + reachSpec.bar.dy;
+  text(`${look.trait.name}: ${look.word}`, blocks.labelX, y + reachSpec.labelBase, blocks.labelRole, "l");
+  text(low, base.x, cy + reachSpec.ends.dy, reachSpec.ends.role, "c");
+  text(high, notch, cy + reachSpec.ends.dy, reachSpec.ends.role, "c");
+  text(look.word, end, cy + reachSpec.ends.dy, reachSpec.farRole, "c");
+  const round = roundOf(species, look.trait.id), far = reachChipOf(species, look.trait.id);
+  const ids = round && far ? [round[0], round[1], round[2], far] : [], xs = [base.x, Math.round((base.x + notch) / 2), notch, end];
+  return { ...base, reach: { notch, faces: ids.map((id, at) => ({ id, cx: xs[at], top: y + reachSpec.face.dy, size: reachSpec.face.d })) } };
+}
+
 // What the cassette carries, one block per look in the kind's order: the bars, the cards, and where the next block starts.
 export function carriedBlocks(row, scene) {
   const bars = [], cards = [], blocks = scene.blocks;
   let y = blocks.top;
   for (const look of carriesOf(row.row).sort((first, second) => first.index - second.index)) {
-    if (look.shape === "scale") { bars.push(carriedBar(look, y, scene)); y += blocks.scale; }
+    if (look.shape === "scale" && look.reach && look.far) { bars.push(carriedReach(look, y, scene)); y += blocks.reach.scale; }
+    else if (look.shape === "scale") { bars.push(carriedBar(look, y, scene)); y += blocks.scale; }
     else { cards.push(...carriedCards(look, y, scene)); y += blocks.set; }
   }
   return { bars, cards, y };
@@ -112,7 +135,7 @@ export function ownWords(put, held, lean, So) {
   text(So.other, arrows.x + G.arrowSpan, G.place, G.role, "l");
   const other = S.cap(names[1 - lean.at]), below = lean.lines.length * G.lineGap;
   lean.lines.forEach((look, at) => text(leanLine(So, G, look, other), G.x, G.place + (at + 1) * G.lineGap, G.role, "l"));
-  text(free ? fill(So.ready, { when, n: CASSETTE_ESSENCE }) : Sg.noCapsule, G.x, G.say + below, G.sayRole, "l");
+  text(free ? fill(So.ready, { when, n: essenceOf(held) }) : Sg.noCapsule, G.x, G.say + below, G.sayRole, "l");
   return arrows;
 }
 

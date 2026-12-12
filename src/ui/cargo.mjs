@@ -28,7 +28,7 @@ import { bar_make, image_make, type_label_make, TYPE_NORMAL, TYPE_BIG, COL_SOIL,
 import { topbar_make, topbar_put, topbar_case } from './topbar.mjs';
 import { line_make, line_show } from './line.mjs';
 import { type_clean, type_clip, type_w } from './type.mjs';
-import { HUD_SUPPLY2, HUD_SUPPLY2_AT, HUD_CASSETTE } from '../data/hud.mjs';
+import { HUD_SUPPLY2, HUD_SUPPLY2_AT, HUD_CASSETTE, HUD_CASSETTE_RARE } from '../data/hud.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
 import { WORD_CASE_PAGES } from '../data/log-words.mjs';
 import { tabs_show, tabs_hide, face_day_make, face_day_show, FACE_CASE } from './case-tabs.mjs';
@@ -50,7 +50,7 @@ const cv = {
 const state = { open: 0, end: 0, sel_kind: -1, sel_idx: -1 };   // end: the Case opened from End expedition: the tally takes its panel
 const obj = {
   top: null, tab: 0, sealed: 0, home_a: 0, home_b: 0, name: 0, how: 0, took: 0, line: 0, row: null,
-  supply_icon: [0, 0, 0], supply_count: [0, 0, 0], sample_word: [], sample_count: [], sample_icon: [], fruit_word: 0,
+  supply_icon: [0, 0, 0], supply_count: [0, 0, 0], sample_word: [], sample_count: [], sample_icon: [], cassette_dsc: [], fruit_word: 0,
 };
 
 function cell_add(kind, idx, box, radius) {
@@ -190,6 +190,7 @@ export function cargo_build(hud, day_dscs) {
     obj.supply_icon[i] = image_make(root, hud[HUD_SUPPLY2[i]].dsc, 0, SCREEN_H);
     obj.supply_count[i] = label_type(root, COL_SOIL, 0);
   }
+  obj.cassette_dsc = [hud[HUD_CASSETTE].dsc, hud[HUD_CASSETTE_RARE].dsc];   // by the cassette's rare flag
   for (let i = 0; i < SATCHEL; i++) {
     obj.sample_word.push(label_type(root, COL_SOIL, 0)); obj.sample_count.push(label_type(root, COL_SOIL, 0));
     obj.sample_icon.push(image_make(root, hud[HUD_CASSETTE].dsc, 0, SCREEN_H));   // a cassette's, in the places the samples leave
@@ -312,6 +313,7 @@ function cell_words(game, i) {
     const shown = !filled && cassettes !== CASSETTE_NONE;
     const at = shown ? [x + ((cv.w[i] - CASSETTE_PIC_W) >> 1), y + ((cv.h[i] - CASSETTE_PIC_H) >> 1)] : [0, SCREEN_H];
     lv.obj_set_pos(obj.sample_icon[idx], ...at);
+    if (shown) lv.image_set_src(obj.sample_icon[idx], obj.cassette_dsc[game.cassette.rare[cassettes]]);
     const item = filled ? hold_stack_item(game.hold, idx) : 0;
     put_centre(obj.sample_word[idx], filled ? WORD_CASE_SLOT[item] : '', x + (cv.w[i] >> 1), y + 8, 2);
     put_right(obj.sample_count[idx], filled ? '' + hold_stack_size(game.hold, item) : '', x + cv.w[i] - 8, y + cv.h[i] - 20);

@@ -563,6 +563,7 @@
   "mark-waiting-24": {"group":"pods","w":24,"h":24,"bytes":151,"sha":"050d2223361b"},
   "mibi-adult-S01-144x152": {"group":"pods","w":144,"h":152,"bytes":24899,"sha":"99559a4c99c1"},
   "mibi-adult-S01-304x312": {"group":"pods","w":304,"h":312,"bytes":94520,"sha":"e764d854bbf7"},
+  "mibi-adult-S01-signature-reach-304x312": {"group":"pods","w":304,"h":312,"bytes":101277,"sha":"1b6018df7676"},
   "mibi-adult-S01-48x48": {"group":"pods","w":48,"h":48,"bytes":3276,"sha":"9c1add31646d"},
   "mibi-adult-S01-96x88": {"group":"pods","w":96,"h":88,"bytes":9864,"sha":"5fb6ff24d2cc"},
   "mibi-adult-S01-between-between-144x152": {"group":"pods","w":144,"h":152,"bytes":26341,"sha":"ffefcc761cd8"},
@@ -3847,6 +3848,7 @@
   "trait-S01-signature-size-large-104x96": {"group":"pods","w":104,"h":96,"bytes":6716,"sha":"ea26be53cd57"},
   "trait-S01-signature-size-large-128x160": {"group":"pods","w":128,"h":160,"bytes":12370,"sha":"82f3d422e8a0"},
   "trait-S01-signature-size-large-144x176": {"group":"pods","w":144,"h":176,"bytes":14836,"sha":"3c6bc5d9e4cc"},
+  "trait-S01-signature-size-reach-128x160": {"group":"pods","w":128,"h":160,"bytes":13327,"sha":"b23e31ce661d"},
   "trait-S01-signature-size-small-104x160": {"group":"pods","w":104,"h":160,"bytes":9364,"sha":"a16329129d4a"},
   "trait-S01-signature-size-small-104x64": {"group":"pods","w":104,"h":64,"bytes":4496,"sha":"011b4533a0d1"},
   "trait-S01-signature-size-small-104x96": {"group":"pods","w":104,"h":96,"bytes":6449,"sha":"8eeb034199b8"},
@@ -4946,6 +4948,7 @@
   "cassette-case-on-shelf-2048": {"group":"cassette","w":2048,"h":2048,"bytes":4651133,"sha":"9e2ef4c3edf0"},
   "cassette-case-rare-on-shelf-2048": {"group":"cassette","w":2048,"h":2048,"bytes":4494394,"sha":"874d813cf3b5"},
   "cassette-case-cut": {"group":"cassette","w":861,"h":1329,"bytes":1292163,"sha":"6ef7d14a60bd"},
+  "cassette-case-rare-cut": {"group":"cassette","w":861,"h":1329,"bytes":1295024,"sha":"8b493e3bf7bf"},
   "cassette-case-shadow": {"group":"cassette","w":990,"h":189,"bytes":38416,"sha":"2c5496e3e20a"}
  }
 }

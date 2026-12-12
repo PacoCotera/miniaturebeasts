@@ -21,10 +21,10 @@ const FOOT_GAP = 2;               // the foot stands a little further from the l
 const FOOT_BELOW = 36;            // the box's height under the foot's top
 const BOX_MARGIN = 16;            // the box keeps 8 px off each side of the screen
 
-// Makes the parts as children of the message box (`dsc`: the 18 x 24
-// card picture's image descriptor); the screen holds them and hands them back.
-export function cassette_card_build(box, dsc) {
-  const card = { square: 0, pic: 0, title: 0, by: 0, look: [0, 0, 0], foot: 0, parts: [] };
+// Makes the parts as children of the message box (`dsc`, `dsc_rare`: the 18 x 24
+// card pictures' image descriptors, the ordinary one and the rare one); the screen holds them and hands them back.
+export function cassette_card_build(box, dsc, dsc_rare) {
+  const card = { dsc, dsc_rare, square: 0, pic: 0, title: 0, by: 0, look: [0, 0, 0], foot: 0, parts: [] };
   card.square = lv.obj_create(box);
   lv.obj_set_scrollable(card.square, 0);
   lv.obj_set_size(card.square, SQUARE_SIZE, SQUARE_SIZE);
@@ -52,8 +52,10 @@ export function cassette_card_size(looks) {
   return { width: SCREEN_W - BOX_MARGIN, height: LOOK_Y + looks * LINE_STEP + FOOT_GAP + FOOT_BELOW };
 }
 
-// Lays the card out: lines = [title, by, look..., foot] as cassette_card_lines gives them (clean words).
-export function cassette_card_put(card, lines) {
+// Lays the card out: lines = [title, by, look..., foot] as cassette_card_lines gives them (clean words); rare: the realm's rare cassette,
+// whose own card picture stands in the square.
+export function cassette_card_put(card, lines, rare) {
+  lv.image_set_src(card.pic, rare ? card.dsc_rare : card.dsc);
   const looks = lines.length - 3;
   lv.obj_set_pos(card.square, SQUARE_AT[0], SQUARE_AT[1]);
   lv.obj_set_pos(card.pic, SQUARE_AT[0] + PIC_AT[0], SQUARE_AT[1] + PIC_AT[1]);

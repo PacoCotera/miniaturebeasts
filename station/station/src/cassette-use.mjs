@@ -8,6 +8,9 @@ import * as S from "./state.mjs";
 import { writeCassette, copySides } from "../../species/framework/cassette.mjs";
 
 export const CASSETTE_ESSENCE = 2;   // a cassette's copy costs 2 Essence (README: Essence)
+export const RARE_ESSENCE = 4;       // the far-reaching one costs 4 (the price sheet)
+// What a kept cassette row costs to grow with: 2 Essence, 4 for the far-reaching one.
+export const essenceOf = (held) => ((held?.cassette ?? held)?.reach === true ? RARE_ESSENCE : CASSETTE_ESSENCE);
 
 const isFound = (pod) => !(Array.isArray(pod?.parents) && pod.parents.length === 2);
 
@@ -61,27 +64,30 @@ export function takeOut(st, pod) {
 }
 
 // What growing the pod costs in Essence: the cassette's, or nothing.
-export const growEssence = (pod) => (pod?.cassette ? CASSETTE_ESSENCE : 0);
+export const growEssence = (pod) => (pod?.cassette ? essenceOf(pod.cassette) : 0);
 
 // Grows the pod. With a cassette in it: short of Essence refuses with { ok: false, why: "short" } and the cassette stays in the slot;
 // else the copies are written at the moment the capsule closes, the
 // Essence is spent, the cassette is used up and the capsule remembers whose it was
-// (cap.cassette: { key, name, looks, at }, for the capsule's mark and the hatch). Without one, it is S.growPod unchanged.
+// (cap.cassette: { key, name, looks, at, rare? }, for the capsule's mark and the hatch). Without one, it is S.growPod unchanged.
 // A pod of his own pair is written with the lean kept on it (pod.lean: the parent whose copy gives way).
 export function growPod(st, pod, settings, now) {
   if (!pod?.cassette) return S.growPod(st, pod, settings, now);
   const row = pod.cassette;
-  if (!S.canPay(st, 0, 0, CASSETTE_ESSENCE)) return { ok: false, why: "short" };
+  const price = essenceOf(row);
+  if (!S.canPay(st, 0, 0, price)) return { ok: false, why: "short" };
   const written = writeCassette(S.frameFor(pod), { genome: pod.genome, state: "shelf" }, row.cassette, pod.lean ?? null);
   if (written.refused) return { ok: false, why: "refused", refused: written.refused };
   const before = pod.genome;
   const leaned = pod.lean; pod.genome = written.genome; delete pod.cassette; delete pod.lean;
   const result = S.growPod(st, pod, settings, now);
   if (!result.ok) { pod.genome = before; pod.cassette = row; if (leaned) pod.lean = leaned; return result; }
-  st.s -= CASSETTE_ESSENCE;
+  st.s -= price;
   if (!Array.isArray(st.cassettesUsed)) st.cassettesUsed = [];
   st.cassettesUsed.push(row.key);
   // at: which of her two copies it wrote
-  result.bud.cassette = { key: row.key, name: row.name, looks: Object.keys(row.cassette.looks), at: written.genome.origin.cassette.at };
+  const rare = row.cassette.reach === true ? { rare: true } : {};
+  const looks = Object.keys(row.cassette.looks), at = written.genome.origin.cassette.at;
+  result.bud.cassette = { key: row.key, name: row.name, looks, at, ...rare };
   return result;
 }

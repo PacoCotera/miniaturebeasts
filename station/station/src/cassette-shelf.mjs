@@ -4,7 +4,7 @@
 // (cassette-use.mjs). Its page and its row say what it carries, as the kind's own looks.
 import * as S from "./state.mjs";
 import { frameOf } from "./genome.mjs";
-import { shapeOf, scalePlace } from "./trait-shapes.mjs";
+import { shapeOf, scalePlace, copyReach, reachPlace } from "./trait-shapes.mjs";
 import { lookOf } from "../../species/framework/describe.mjs";
 import { lookName, keptParents } from "./nursery.mjs";
 import { shelfCassettes, ownParents } from "./cassette-use.mjs";
@@ -23,10 +23,13 @@ export function carriesOf(row) {
   return Object.entries(row.cassette.looks).map(([locus, copy]) => {
     const trait = traits.find((own) => own.loci.includes(locus)); if (!trait) return null;
     const shape = shapeOf(fr, trait), only = { loci: { [locus]: [copy, copy] } };
-    const word = copyWord(fr, trait, locus, copy);
+    const word = copyWord(fr, trait, locus, copy), reach = shape === "scale" ? copyReach(fr, trait, copy) : null;
     return {
-      locus, trait, shape, word, name: lookName(shape === "scale", word, trait.name), phrase: `${trait.name.toLowerCase()}: ${word}`,
-      at: shape === "scale" ? scalePlace(fr, trait, only)?.shows ?? null : null, index: traits.indexOf(trait)
+      locus, trait, shape, word, name: lookName(shape === "scale", word, trait.name),
+      phrase: `${trait.name.toLowerCase()}${reach ? "," : ":"} ${word}`,
+      at: shape === "scale" ? scalePlace(fr, trait, only)?.shows ?? null : null, index: traits.indexOf(trait),
+      // a copy past the kind's high end (the rare cassette's): its place on the bar (1.25: a quarter past the end), and the bar's far end
+      reach, far: shape === "scale" ? reachPlace(fr, trait) : null
     };
   }).filter(Boolean);
 }
@@ -34,6 +37,7 @@ export function carriesOf(row) {
 // wild one's name), place (where it lay: PLACE_WORD, or null; placeKey its key), carries (the words of its looks), row }
 export const cassetteRows = (st) => shelfCassettes(st).map((row) => ({
   key: "cassette:" + row.key, kind: "cassette", id: row.key, species: row.cassette.species, owner: S.cap(row.name),
+  rare: row.cassette.reach === true,
   place: S.PLACE_WORD[row.place] ?? null, placeKey: row.place ?? null,
   carries: carriesOf(row).map((look) => look.phrase).join("; "), row }));
 
@@ -46,7 +50,7 @@ export function gaveOf(mibi) {
     locus, genome.loci?.[locus]?.[given.at]
   ]).filter(([, copy]) => copy !== undefined));
   const looks = carriesOf({ cassette: { species: S.speciesOf(mibi), looks: copies } }).sort((first, second) => first.index - second.index);
-  return looks.length ? { name: S.cap(given.name), at: given.at, looks } : null;
+  return looks.length ? { name: S.cap(given.name), at: given.at, looks, rare: given.rare === true } : null;
 }
 
 // A pod of your own pair holding a cassette, as its page draws it (cassettes-own-1, pictures 6a and 6b): the two parents (id, name, in the
