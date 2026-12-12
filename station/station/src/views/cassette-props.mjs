@@ -3,7 +3,7 @@
 import * as S from "../state.mjs";
 import { fill } from "./words.mjs";
 import { carriesOf } from "../cassette-shelf.mjs";
-import { CASSETTE_ESSENCE } from "../cassette-use.mjs";
+import { essenceOf } from "../cassette-use.mjs";
 import { scaleEnds } from "../trait-shapes.mjs";
 import { squareOf, roundOf, reachChipOf } from "../trait-crops.mjs";
 
@@ -26,12 +26,12 @@ export function carryWords(put, held) {
   text(Sw.takes, Cz.says.x, Cz.says.top, Cz.says.role, "l"); text(Sw.stays, Cz.says.x, Cz.says.top + Cz.says.pitch, Cz.says.role, "l");
 }
 
-// The one act, and what it costs: a capsule and time, nothing else (with a cassette: the 2 Essence its copies use).
+// The one act, and what it costs: a capsule and time, nothing else (with a cassette: the Essence its copies use).
 export function costWords(put, held) {
   const { text, page, Sg, Sw, free, when } = put, say = page.say;
   if (held) {
     text(free ? fill(Sw.ready, { when }) : Sg.noCapsule, say.x, say.baseline, say.role, "l");
-    text(fill(Sw.essence, { n: CASSETTE_ESSENCE }), say.x, say.baseline + say.pitch, say.role, "l");
+    text(fill(Sw.essence, { n: essenceOf(held) }), say.x, say.baseline + say.pitch, say.role, "l");
     return;
   }
   text(free ? Sg.capsule : Sg.noCapsule, say.x, say.baseline, say.role, "l");
@@ -52,7 +52,7 @@ export const caseIcon = (icon, rare) => ({ id: rare ? icon.rareId : icon.id, win
 export function slotPic(spec, Cz, act, rare = false) {
   const icon = spec.regions.page.nursery.shelf.cassettes.icon, slot = Cz.slot;
   return {
-    icon: caseIcon(icon, rare), beside: { ...Cz.beside },
+    icon: caseIcon(icon, rare), beside: { ...Cz.beside, ...(rare ? { id: Cz.beside.rareId } : {}) },   // the rare case stands as its own signed cut-out
     slot: {
       rect: slot.rect, radius: slot.radius, border: slot.border,
       iconAt: [slot.icon.x, slot.rect[1] + slot.icon.dy, slot.icon.d, slot.icon.radius], ring: act === "slot"
@@ -135,7 +135,7 @@ export function ownWords(put, held, lean, So) {
   text(So.other, arrows.x + G.arrowSpan, G.place, G.role, "l");
   const other = S.cap(names[1 - lean.at]), below = lean.lines.length * G.lineGap;
   lean.lines.forEach((look, at) => text(leanLine(So, G, look, other), G.x, G.place + (at + 1) * G.lineGap, G.role, "l"));
-  text(free ? fill(So.ready, { when, n: CASSETTE_ESSENCE }) : Sg.noCapsule, G.x, G.say + below, G.sayRole, "l");
+  text(free ? fill(So.ready, { when, n: essenceOf(held) }) : Sg.noCapsule, G.x, G.say + below, G.sayRole, "l");
   return arrows;
 }
 

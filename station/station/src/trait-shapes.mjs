@@ -51,6 +51,16 @@ export function scalePlace(frame, trait, genome) {
   return { copies: vals.map((v) => at(lo, hi, v)), shows: at(lo, hi, resolveCopies(locus, cs.length === 1 ? [cs[0], cs[0]] : cs)) };
 }
 
+// The same place without the clamp at the high end: a copy past the kind's range reads past 1 (her page's bar, when it shows the stretch).
+export function openPlace(frame, trait, genome) {
+  const { locus, lo, hi } = rangeOf(frame, trait), cs = genome.loci[trait.loci[0]];
+  if (!Array.isArray(cs) || !cs.length || hi <= lo) return null;
+  const pair = cs.length === 1 ? [cs[0], cs[0]] : cs, open = (v) => Math.max(0, (v - lo) / (hi - lo));
+  return { copies: pair.map((c) => open(copyValue(locus, c))), shows: open(resolveCopies(locus, pair)) };
+}
+// Whether the genome carries a copy past the kind's range on this scale (the stretch is drawn for those who do).
+export const hasReach = (frame, trait, genome) => (genome.loci[trait.loci[0]] ?? []).some((c) => copyReach(frame, trait, c) != null);
+
 // The words at the ends and the middle of a scale: the frame's looks, which run in order of value (describe.binLooks).
 export function scaleEnds(trait) {
   const ls = trait.looks ?? [];

@@ -7,7 +7,7 @@ import { arrivingPods, ringMoved, newPodAhead, firstShown } from "../arrival-car
 import { ringOf } from "../views/nursery-props.mjs";
 import { dims, slots, firstFor, maxFirst } from "../shelf-layout.mjs";
 import { cassetteRows } from "../cassette-shelf.mjs";
-import { podOfRow, rowRefusal, putIn, takeOut, growPod, heldBack, ownParents, CASSETTE_ESSENCE } from "../cassette-use.mjs";
+import { podOfRow, rowRefusal, putIn, takeOut, growPod, ownParents, essenceOf } from "../cassette-use.mjs";
 import { fill } from "../views/words.mjs";
 import { intent as incubatorIntent } from "./incubator.mjs";
 import { backToHolds } from "./holds.mjs";
@@ -245,11 +245,11 @@ function pressAct(host, pod, armed, justOut) {
 // it" with the price) and the second grows it; short of Essence says so and spends nothing.
 function growAct(host, pod, armed) {
   const state = pods(host), Sg = strings(host).podpage;
-  if (heldBack(pod)) { host.say(strings(host).cassette.rareHeld); return; }
+  const price = essenceOf(pod.cassette);
   if (pod.cassette) {
     if (S.capsuleFree(host.st) < 0) { host.say(Sg.noCapsule); return; }
-    if (!S.canPay(host.st, 0, 0, CASSETTE_ESSENCE)) {
-      host.say(fill(strings(host).needMore, { icons: S.shortIcons(host.st, 0, 0, CASSETTE_ESSENCE) }));
+    if (!S.canPay(host.st, 0, 0, price)) {
+      host.say(fill(strings(host).needMore, { icons: S.shortIcons(host.st, 0, 0, price) }));
       return;
     }
     if (!armed) { state.armGrow = true; return; }
@@ -257,7 +257,7 @@ function growAct(host, pod, armed) {
   const result = growPod(host.st, pod, host.settings, host.now());
   if (!result.ok) {
     host.say(result.why === "short" ? fill(
-      strings(host).needMore, { icons: S.shortIcons(host.st, 0, 0, CASSETTE_ESSENCE) }
+      strings(host).needMore, { icons: S.shortIcons(host.st, 0, 0, price) }
     ) : Sg.noCapsule);
     return;
   }

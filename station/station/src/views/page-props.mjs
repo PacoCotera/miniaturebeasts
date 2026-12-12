@@ -7,8 +7,8 @@ import { frameOf } from "../genome.mjs";
 import { pageSpotsOf, PAGE_BODY_BOX, closeOf, pagePod } from "../page.mjs";
 import { coatOf, PAINTED_COAT } from "../stands.mjs";
 import { ownLooks } from "../looks.mjs";
-import { shapeOf, scalePlace, shapeModel } from "../trait-shapes.mjs";
-import { roundOf, roundOfCoat, roundWindowOf, squareOf, kindCardOf } from "../trait-crops.mjs";
+import { shapeOf, scalePlace, shapeModel, openPlace, hasReach, reachPlace } from "../trait-shapes.mjs";
+import { roundOf, roundOfCoat, roundWindowOf, squareOf, kindCardOf, reachChipOf } from "../trait-crops.mjs";
 import { lookName } from "../nursery.mjs";
 import { fill } from "./words.mjs";
 import { boardColumns } from "../nursery-board.mjs";
@@ -64,7 +64,11 @@ export const gapSay = (pts, barW, words, say) => {   // where "none of yours her
 function scaleScreen(view, m, spec, req, mibi, fr, ch) {
   const { st, ui } = m, R = spec.regions.page, W_ = R.herScale, Z = { ...R.scale, ...W_, sc: { ...R.scale.sc, ...W_.sc }, set: { ...R.scale.set, ...W_.set }, legend: { ...R.scale.legend, ...W_.legend } }, Sg = spec.strings.read, sid = S.speciesOf(mibi), [W, H] = W_.rect.slice(2), ti = clamp(ui.trait ?? 0, 0, ch.traits.length - 1), t = ch.traits[ti];
   const others = st.mibis.filter((x) => !x.released && x.id !== mibi.id && S.speciesOf(x) === sid && x.genome && S.pageRead(x).includes(ch.id));
-  const model = pageModel(st, fr, t, pagePod(st, mibi.id), others.map((x) => x.genome), false), isScale = model.shape === "scale", copies = isScale && !!model.copies;
+  const model0 = pageModel(st, fr, t, pagePod(st, mibi.id), others.map((x) => x.genome), false), isScale = model0.shape === "scale";
+  // a mibi with a copy past the kind's range (the rare cassette's): her bar is a quarter longer, the notch where "big" ends, her marks where her copies put her
+  const far = isScale && mibi.genome && hasReach(fr, t, mibi.genome) ? reachPlace(fr, t) : null, own = far ? openPlace(fr, t, mibi.genome) : null;
+  const model = far && model0.shows != null ? { ...model0, shows: own.shows, copies: model0.copies ? own.copies : model0.copies } : model0, copies = isScale && !!model.copies;
+  const along = (s) => (far ? s / far : s);   // a place on the kind's range (1 = its high end) as a place along this page's bar
   const hid = !isScale ? model.looks.find((l) => l.hidden) : null, shown = !isScale ? model.looks.find((l) => l.shows) : null, dusk = copies || !!hid;   // a set after the lens: the look she carries in one blue lens
   const Hd = Z.head, Bt = Z.button, Lg = Z.legend, texts = [], areas = [];
   const gave = gaveOf(mibi),
@@ -105,17 +109,18 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
     } };   // up: a line above the key's own (after the lens the left key is long)
   if (isScale) {
     const mast = roundOf(sid, t.id) ?? [null, null, null], A = Z.sc.anchor, B = Z.sc.bar;
-    [0, 0.5, 1].forEach((s, i) => { sc.ends.push({ cx: X(s), cy: top + A.d / 2, d: A.d, master: mast[i], ...roundWindowOf(sid, t.id, i) }); if (i !== 1) text(model.ends[i / 2], clamp(X(s) - Z.end.w / 2, Bt.x, Bt.right - Z.end.w), top + A.wordBase, A.role, "c", Z.end.w); });
-    sc.bar = { x0: Z.x0, x1: Z.x1, y: top + B.y, h: B.h, over: B.over, grad: (Z.grads[t.id] ?? Z.grads.default).map(hexRGB), ticks: [0, 0.5, 1].map(X), tick: [top + B.tick[0], top + B.tick[1]] };
-    if (model.rough) sc.rough = [X(model.rough[0]), X(model.rough[1]), top + Z.sc.rough.y, Z.sc.rough.h];
+    [0, 0.5, 1].forEach((s, i) => { sc.ends.push({ cx: X(along(s)), cy: top + A.d / 2, d: A.d, master: mast[i], ...roundWindowOf(sid, t.id, i) }); if (i !== 1) text(model.ends[i / 2], clamp(X(along(s)) - Z.end.w / 2, Bt.x, Bt.right - Z.end.w), top + A.wordBase, A.role, "c", Z.end.w); });
+    if (far) sc.ends.push({ cx: X(1), cy: top + A.d / 2, d: A.d, master: reachChipOf(sid, t.id), ...roundWindowOf(sid, t.id, 2) });   // the far end: the signed reach chip
+    sc.bar = { x0: Z.x0, x1: Z.x1, y: top + B.y, h: B.h, over: B.over, grad: (Z.grads[t.id] ?? Z.grads.default).map(hexRGB), ticks: [0, 0.5, 1].map((s) => X(along(s))), reach: far ? X(along(1)) : null, tick: [top + B.tick[0], top + B.tick[1]] };
+    if (model.rough) sc.rough = [X(along(model.rough[0])), X(along(model.rough[1])), top + Z.sc.rough.y, Z.sc.rough.h];
     const P = Z.sc.pin, pinTop = top + (copies ? P.topCopies : P.top), pts = [];
-    if (model.shows != null) { sc.she = { x: X(model.shows), y: top + Z.sc.she.cy, d: Z.sc.she.d }; sc.pins.push({ x: X(model.shows), top: pinTop, face: faceOf(sid, mibi, fr), her: true }); pts.push(model.shows); text(S.cap(mibi.name), X(model.shows) - P.w / 2, pinTop + P.name, P.herRole, "c", P.w); }
+    if (model.shows != null) { sc.she = { x: X(along(model.shows)), y: top + Z.sc.she.cy, d: Z.sc.she.d }; sc.pins.push({ x: X(along(model.shows)), top: pinTop, face: faceOf(sid, mibi, fr), her: true }); pts.push(along(model.shows)); text(S.cap(mibi.name), X(along(model.shows)) - P.w / 2, pinTop + P.name, P.herRole, "c", P.w); }
     // every other of yours has a pin, the same on Tint as on Shade
-    const near = others.map((o) => ({ mibi: o, at: scalePlace(fr, t, o.genome)?.shows })).filter((x) => x.at != null);
-    spreadPins(near.map((x) => x.at), pts).forEach((at, i) => {
+    const near = others.map((o) => ({ mibi: o, at: (far ? openPlace(fr, t, o.genome) : scalePlace(fr, t, o.genome))?.shows })).filter((x) => x.at != null);
+    spreadPins(near.map((x) => along(x.at)), pts).forEach((at, i) => {
       const o = near[i].mibi; sc.pins.push({ x: X(at), top: pinTop, face: faceOf(sid, o, fr), her: false }); pts.push(at); text(S.cap(o.name), X(at) - P.w / 2, pinTop + P.name, P.role, "c", P.w); });
     // the small cassette stands above its mark; where that is over the word of a bar's end (the end's words are above the bar) it stands under the mark
-    const endBoxes = [0, 1].map((i) => { const left = clamp(X(i) - Z.end.w / 2, Bt.x, Bt.right - Z.end.w); return [left, left + Z.end.w]; });
+    const endBoxes = [0, 1].map((i) => { const left = clamp(X(along(i)) - Z.end.w / 2, Bt.x, Bt.right - Z.end.w); return [left, left + Z.end.w]; });
     const cassAt = (x) => {
       const cass = Z.sc.cass, y = top + Z.sc.cop.cy, high = Z.sc.cop.h;
       const overWord = endBoxes.some(([from, to]) => x + cass.d / 2 > from && x - cass.d / 2 < to);
@@ -124,11 +129,11 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
     // the copy the cassette wrote: a blue mark with the small cassette above it (the mark is her own
     // copy's place; the two copies show only after the lens, this one always), the key at the foot says whose
     if (gaveHere && !copies) {
-      const place = scalePlace(fr, t, mibi.genome)?.copies?.[gave.at];
-      if (place != null) sc.cass = cassAt(X(place));
+      const place = (far ? own : scalePlace(fr, t, mibi.genome))?.copies?.[gave.at];
+      if (place != null) sc.cass = cassAt(X(along(place)));
     }
-    if (gaveHere && copies) sc.cass = { ...cassAt(X(model.copies[gave.at])), marked: true };
-    if (copies) { sc.cop = { xs: model.copies.map(X), y: top + Z.sc.cop.cy, h: Z.sc.cop.h }; const [a, b] = model.copies.map(X).sort((p, q) => p - q); sc.link = { x0: a, x1: b, y: top + Z.sc.link.y, h: Z.sc.link.h }; }
+    if (gaveHere && copies) sc.cass = { ...cassAt(X(along(model.copies[gave.at]))), marked: true };
+    if (copies) { sc.cop = { xs: model.copies.map((c) => X(along(c))), y: top + Z.sc.cop.cy, h: Z.sc.cop.h }; const [a, b] = model.copies.map((c) => X(along(c))).sort((p, q) => p - q); sc.link = { x0: a, x1: b, y: top + Z.sc.link.y, h: Z.sc.link.h }; }
     else { const say = gapSay(pts, Z.x1 - Z.x0, Sg.scaleNone, Z.sc.say); say?.lines.forEach((l, i) => text(l, X(say.mid) - Z.sc.say.w / 2, top + Z.sc.say.base + i * Z.sc.say.pitch, Z.sc.say.role, "c", Z.sc.say.w)); }
     // the key at the column's foot: what the gold mark and the blue marks are (the lens has said the blue ones); after the lens, what the two copies mean for a young
     if (copies) {

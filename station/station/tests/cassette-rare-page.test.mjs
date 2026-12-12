@@ -81,12 +81,3 @@ test("the rare cassette goes in a found pod's slot like any other, and one tap t
   assert.equal(U.takeOut(st, pod).ok, true);
   assert.equal(st.s, essence, "nothing spent");
 });
-
-test("Grow it with the rare cassette in the slot does not grow yet: the held message, no capsule, nothing spent", () => {
-  const { st, pod } = foundWorld(); U.putIn(st, pod, "7:1");
-  const key = N.shelfRows(st)[0].key, h = host(st, key), essence = st.s, pods = st.tray.length;
-  podIntent(h, "", "confirm"); podIntent(h, "", "confirm");
-  assert.deepEqual(h.said, ["Growing with a rare cassette comes next.", "Growing with a rare cassette comes next."]);
-  assert.deepEqual([st.s, st.tray.length, !!pod.cassette], [essence, pods, true], "the cassette stays in the slot, nothing spent");
-  assert.deepEqual(U.growPod(st, pod, settings, 5_000_000), { ok: false, why: "held" });
-});

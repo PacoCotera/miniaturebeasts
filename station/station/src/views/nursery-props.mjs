@@ -15,7 +15,7 @@ import { arrivalView } from "./arrival-props.mjs";
 import { newTagOf } from "./new-tag.mjs";
 import { dims, slots, firstFor } from "../shelf-layout.mjs";
 import { cassetteRows, leanModel } from "../cassette-shelf.mjs";
-import { podOfRow, rowRefusal, CASSETTE_ESSENCE } from "../cassette-use.mjs";
+import { podOfRow, rowRefusal, essenceOf } from "../cassette-use.mjs";
 import { lineWidth, carryWords, costWords, slotWords, slotPic, caseIcon, carriedBlocks, ownWords } from "./cassette-props.mjs";
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -377,8 +377,8 @@ function actOf(ui, held, free, Sg, Sw) {
   return { act, asking, okWord: word[act] };
 }
 // The foot of a pod's page: the ✓ word (with the price when it asks), the way back.
-const footLine = (okWord, asking, spec) => ({
-  ok: okWord, ...(asking ? { price: S.priceText(0, 0, CASSETTE_ESSENCE) } : {}), back: spec.strings.nursery.crumb, subject: "", need: ""
+const footLine = (okWord, asking, spec, held) => ({
+  ok: okWord, ...(asking ? { price: S.priceText(0, 0, essenceOf(held)) } : {}), back: spec.strings.nursery.crumb, subject: "", need: ""
 });
 // The lean's parts of the page's picture (6a, 6b): the blue ring on the face of the parent whose copy gives way, and the two small arrows.
 const leanPic = (faces, lean, arrows, Gown) => {
@@ -429,7 +429,7 @@ function podPage(view, parts) {
     lean: lean ? leanPic(faces, lean, arrows, pair.own) : null };
   const stage = req({ kind: "podpage", id: `podpage:${hash(JSON.stringify(pic))}`, ...pic });
   view.page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
-  view.line = footLine(okWord, asking, spec);
+  view.line = footLine(okWord, asking, spec, held);
   // the foot is the rooms' own: ✓ says Grow it or Let it go, Back says where it goes
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = ui.first ?? 0;
   view.nursery = { row, free, act, when, held, lean: lean ? lean.at : null };
@@ -458,8 +458,9 @@ export function cassetteView(view, ctx, spec, req) {
   const text = textIn(texts), Kind = S.cap(frameOf(row.species)?.species.name ?? ""), name = row.owner;
   cassetteHead(text, zone, Sg, row, Kind);
   const { bars, cards, y } = carriedBlocks(row, { text, blocks: zone.blocks, species: row.species }), lines = zone.lines;
-  text(fill(Sg.story, { Name: name, Kind, there: row.place ? Sg.there : "" }), lines.x, y + lines.dy, lines.role, "l");
-  text(fill(Sg.goes, { Kind }), lines.x, y + lines.dy + lines.pitch, lines.role, "l");
+  // the rare one's page: its two sentences, then where it goes; Rowan's bed line gives way to them (the room is the page's)
+  const said = row.rare ? [...Sg.rareGoes, fill(Sg.goes, { Kind })] : [fill(Sg.story, { Name: name, Kind, there: row.place ? Sg.there : "" }), fill(Sg.goes, { Kind })];
+  said.forEach((line, at) => text(line, lines.x, y + lines.dy + at * lines.pitch, lines.role, "l"));
   const icon = spec.regions.page.nursery.shelf.cassettes.icon, wide = spec.regions.page.wide;
   const art = row.rare ? { ...zone.art, id: zone.art.rareId } : zone.art;
   const pic = { size: wide.rect.slice(2), left: zone.left, panel: zone.panel, art, icon: caseIcon(icon, row.rare), bars, cards };

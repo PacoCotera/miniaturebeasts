@@ -2,7 +2,7 @@
 // no-place answer and the take. The looks' words are the platform's (platform/cassettes.mjs) and wait in the record,
 // st.cassettes. Joined to their codes by ui/line-table.mjs. Pure: strings in, strings out.
 import {
-  WORD_CASSETTE_TITLE, WORD_CASSETTE_BY, WORD_CASSETTE_BY_CASE, WORD_CASSETTE_TAKE, WORD_CASSETTE_FULL, WORD_TOOK_CASSETTE,
+  WORD_CASSETTE_TITLE, WORD_CASSETTE_BY, WORD_CASSETTE_RARE_TITLE, WORD_CASSETTE_RARE_BY, WORD_CASSETTE_BY_CASE, WORD_CASSETTE_TAKE, WORD_CASSETTE_FULL, WORD_TOOK_CASSETTE,
   WORD_NIGHT_CASSETTE,
 } from '../data/cassette-words.mjs';
 import { CASSETTE_LOOKS_MAX } from '../data/cassette.mjs';
@@ -12,7 +12,8 @@ import { MID } from './text.mjs';
 // The card's lines, in the order it says them: "A cassette", "by <Name>'s bed · one copy of each", one line a look, then what ✓ does.
 export function cassette_card_lines(st) {
   const k = st.msg_a;
-  const lines = [WORD_CASSETTE_TITLE, WORD_CASSETTE_BY[0] + loika_name(st.names, st.cassettes.owner[k]) + WORD_CASSETTE_BY[1]];
+  const rare = st.cassettes.rare[k] === 1, by = rare ? WORD_CASSETTE_RARE_BY : WORD_CASSETTE_BY;
+  const lines = [rare ? WORD_CASSETTE_RARE_TITLE : WORD_CASSETTE_TITLE, by[0] + loika_name(st.names, st.cassettes.owner[k]) + by[1]];
   for (let i = 0; i < st.cassettes.look_n[k]; i++) lines.push(st.cassettes.look_words[k * CASSETTE_LOOKS_MAX + i]);
   lines.push(WORD_CASSETTE_TAKE);
   return lines;
