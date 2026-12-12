@@ -272,7 +272,7 @@ function closeView(view, model, spec, req) {
   const stage = req({ kind: "landview", id: `landview:${id}:${hash(JSON.stringify(pic))}`, ...pic });
   const page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] } };
   view.page = { ...page, scale: { texts } };
-  view.line = diary ? { ...diary.line, back: S.cap(first.name) } : { ok: Sg.diary.open, back: Sg.crumbClose, subject: " ", need: "" };
+  view.line = diary ? { ...diary.line, back: Sg.diary.backWord } : { ok: Sg.diary.open, back: Sg.crumbClose, subject: " ", need: "" };
   view.top = { readout: { text: "", mark: null } };   // the header itself reads "Following <name>" (host.mjs)
   view.areas = mibis.filter((one) => !one.mine && (!diary || one.x < tag.diary.panel.rect[0])).slice(0, zone.touch.max).map(areaOf);
   if (diary) view.areas.push({ id: "diary", rect: tag.diary.touch.rect, scroll: true, noTap: true });

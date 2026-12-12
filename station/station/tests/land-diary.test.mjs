@@ -79,7 +79,7 @@ test("a habit first seen is a line; seen again it is not", () => {
   const { st, third } = world(), fr = S.frameFor(third), habit = fr.habits[0];
   assert.ok(S.recordHabit(st, third, habit).ok); assert.equal(S.recordHabit(st, third, habit).ok, false);
   assert.deepEqual(kinds(third), ["habit"]);
-  assert.equal(diaryRows(st, third, diary, words, T0).at(-1).text, "Took up " + words.watchHabits[habit] + ".");
+  assert.equal(diaryRows(st, third, diary, words, T0).at(-1).text, "First seen " + words.watchHabits[habit].replace(/\bitself\b/g, "herself").replace(/\bits\b/g, "her") + ".");
 });
 
 test("a chapter filled is a line: a body chapter at its first look, a doing chapter when every trait is pinned down", () => {
@@ -198,7 +198,7 @@ test("✓ in the close view opens her diary beside her; ✓ or ← closes it; th
   assert.ok(texts.includes(`${S.cap(her.name)}'s diary`));
   assert.ok(texts.some((text) => /^with you \d+ (days|months)/.test(text)), texts.join("|"));
   assert.ok(texts.some((text) => /^Found as a pod/.test(text))); assert.ok(texts.includes("Tucked away on your land."));
-  assert.equal(view.line.ok, "Close her diary"); assert.equal(view.line.back, S.cap(her.name));
+  assert.equal(view.line.ok, "Close her diary"); assert.equal(view.line.back, "Back");
   assert.match(view.line.subject, /^\w{3} \d{4} to \w{3} \d{4}$/, "the first and the last month, as in the picture");
   assert.ok(!still.plate, "her one line along the foot gives way to the panel"); assert.ok(still.panel.length >= 2);
   landIntent(land, null, "confirm"); assert.ok(!pods.diary, "✓ again closes it");
