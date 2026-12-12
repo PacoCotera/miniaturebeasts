@@ -1,7 +1,7 @@
-// The Station resting on your land (land-rest-1; Settings: "The Station rests on"): the close view with nothing on it, drifting from mibi to mibi.
-// It is Idle with another picture: ui.idle is true (so nothing is watched, no clock runs, no key but the wake is read) and ui.landRest holds what the
-// picture needs. It has its own pods state and its own host view of it (never ui.pods): the player's screens are not touched, so the wake only
-// ends the rest and the screen the player was on is there. Her walk is land.mjs walkTick; her watch (watchHer) is not called: the player is away.
+// The Station resting on your land (Settings: "The Station rests on"): the close view with nothing on it, drifting from mibi to mibi.
+// It is Idle with another picture: ui.idle is true (so nothing is watched and no key but the wake is read) and ui.landRest holds what
+// the picture needs: its own pods state and its own host view of it (never ui.pods), so the player's screens are not touched and the
+// wake only ends the rest: the screen the player was on is there. Her walk is walkTick (land.mjs); her watch is not called.
 import * as S from "../state.mjs";
 import { createFocus } from "../../../ui/focus.mjs";
 import { startFollow, walkTick, mibisHere, asleepOnLand } from "./land.mjs";
@@ -11,7 +11,8 @@ const specOf = (host) => host.specs.pods.regions.page.land.rest;
 // Rest on the land when the player chose it and somebody lives there; else null (a room, as today).
 export function openRest(host) {
   if (host.settings.restOn !== "land" || !S.tuckedAway(host.st).length) return null;
-  const pods = { view: "land", cur: null, ci: 0, cmp: null, sort: "use", chips: [], word: null, first: 0, recent: [], page: null, diary: null, bare: true, follow: null, landRing: null, focus: createFocus({}, null) };
+  const pods = { view: "land", cur: null, ci: 0, cmp: null, sort: "use", chips: [], word: null, first: 0, recent: [], page: null,
+    diary: null, bare: true, follow: null, landRing: null, focus: createFocus({}, null) };
   const view = Object.create(host); view.ui = { screen: "pods", pods };   // the host as the land's walk sees it: its pods state is this one
   const rest = { host: view, pods, left: specOf(host).stayMs };
   const first = order(view).find((one) => !asleepOnLand(view, one)) ?? order(view)[0];
@@ -27,7 +28,7 @@ const order = (host) => [...mibisHere(host)].sort((one, two) => one.x - two.x ||
 function nextAfter(host, id) {
   const all = order(host), awake = all.filter((one) => !asleepOnLand(host, one)), pool = awake.length ? awake : all;
   const at = all.findIndex((one) => one.id === id);
-  for (let k = 1; k <= all.length; k++) { const one = all[(at + k) % all.length]; if (pool.includes(one)) return one; }
+  for (let step = 1; step <= all.length; step++) { const one = all[(at + step) % all.length]; if (pool.includes(one)) return one; }
   return null;
 }
 

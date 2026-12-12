@@ -298,25 +298,18 @@ const withHold = (frame) => (holdOn() ? { ...frame, hold: { on: 1, ...(holdNow?.
 const answerPart = (line) => (UI.answer ? { answer: answerOf({ st: G.st, sv: G.sv, settings: G.settings, ui: UI, specs: SPECS }, line) } : {});   // Call's answer: a tag over each key (carry.mjs answerOf)
 // A young who has just hatched waits in her capsule, in no room: she is up close with her hatch card, her namer or her placer open.
 const someoneUpClose = () => S.housed(G.st).length > 0 || !!(UI.hab.hatchcard || UI.hab.namer || UI.hab.placer);
-// The Station resting on your land (intents/land-rest.mjs): the close view of the one she follows, with no top bar, no foot, no plate: the frame carries nothing.
-function landRestProps(light) {
-  const body = podsBody(UI.landRest.pods);
-  registerPictures(body.requests, { podById, frameOf, mibiGenome: (id) => mibiById(id)?.genome });
-  const ids = new Set(body.requests.map((r) => r.id)); walk(body.props, ids);
-  return { msg: { screen: "pods", ...body.props, frame: {} }, ids: [...ids], light, lit: litOf(body.requests), owed: owedOf(body.requests), dropped: [...droppedPictures()] };
-}
 export function screenProps(plate) {
   holdNow = null;
   if (UI.screen === "home" && !UI.idle) goScreen("home");   // Home as doors is gone (station step 4): a screen that is still Home (a fresh start, a saved one) when the Station wakes is the room
   if (UI.screen === "habitat" && !someoneUpClose()) goScreen("vivarium");   // one mibi up close always shows one mibi: none, the empty whole
   const screen = UI.screen, light = lightNow();   // the light is read once per sync: the props and the pictures dropped after them agree on it
   if (shownLight !== light) { if (shownLight) { dropLight(shownLight); for (const id of roomPictureIds(shownRoomNow(), shownLight)) if (STEP_ID.test(id)) dropAsset(id); } shownLight = light; }   // a step's room pictures are derived: the last step's are dropped (the paintings stay)   // one light's graded residents in the manifest (fix 7): re-derived from the cached master if a light returns
-  if (UI.idle && UI.landRest) return landRestProps(light);   // the Station rests on your land (settings.restOn): the close view and nothing else
   if (UI.idle) {   // Idle: the whole screen, no frame but its line (frame.json idle): the living window's people, the painting's slot and the one line
-    const body = idleBuild({ st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, meet: UI.meet, ...living() }, SPECS.frame);
+    const rest = UI.landRest, idle = { st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, meet: UI.meet, ...living() };
+    const body = rest ? podsBody(rest.pods) : idleBuild(idle, SPECS.frame);   // resting on your land: the close view alone
     registerPictures(body.requests, { podById, frameOf, mibiGenome: (id) => mibiById(id)?.genome });
     const ids = new Set(body.requests.map((r) => r.id)); walk(body.props, ids);
-    return { msg: { screen, ...body.props }, ids: [...ids], light, lit: litOf(body.requests), owed: owedOf(body.requests) };
+    return { msg: rest ? { screen: "pods", ...body.props, frame: {} } : { screen, ...body.props }, ids: [...ids], light, lit: litOf(body.requests), owed: owedOf(body.requests), dropped: [...droppedPictures()] };
   }
   const onLand = screen === "pods" && UI.pods.view === "land" && UI.pods.page == null;   // your land: a wide page that keeps the Vivarium's top bar ("Vivarium | Your land")
   const top = topFor(onLand ? "vivarium" : screen), pl = { text: plate || "", timed: true };

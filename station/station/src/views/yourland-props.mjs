@@ -267,19 +267,23 @@ function carried(one, cam) {
   return moved;
 }
 
+// The others in view a finger can ring: all but her, and with her diary open the ones left of its panel.
+const fingersOf = (mibis, zone, diary) => mibis.filter((one) => !one.mine && (!diary || one.x < zone.close.diary.panel.rect[0])).slice(0, zone.touch.max);
+
 function closeView(view, model, spec, req) {
   const { st, ui } = model, zone = spec.regions.page.land, Sg = spec.strings.nursery.land, texts = [], id = landPatchOf(landSeed(st));
   const follow = ui.follow, cam = camOf(ui), closed = closeOf(st, id, zone, follow), tag = zone.close, [width, height] = zone.rect.slice(2);
   const mibis = closed.mibis.map((one) => carried(one, cam)), first = mibis.find((one) => one.mine);
   const figures = mibis.map((one) => closeFigure(model, req, tag, follow, one));
   const areaOf = (one) => ({ id: "mibi." + one.id, rect: [one.x - tag.touch.w / 2, one.y - tag.touch.up, tag.touch.w, tag.touch.h] });
+  const marks = ui.bare ? { ring: null, label: null } : closeMarks(mibis, first, zone, texts);   // no ring or name at rest
   const pic = {
     size: [width, height], at: zone.at, ground: zone.ground, patch: id, place: follow.cls, figures, badges: [], cam,
-    ...(ui.bare ? { ring: null, label: null } : closeMarks(mibis, first, zone, texts)), ripple: tag.ripple, shadow: tag.shadow, grade: landGain(model.light, tag.grade),
+    ...marks, ripple: tag.ripple, shadow: tag.shadow, grade: landGain(model.light, tag.grade),
   };
   const mine = S.tuckedAway(st).find((one) => one.id === follow.id), diary = ui.diary ? diaryPanel(model, zone, Sg, mine, texts) : null;
   if (diary) { pic.panel = diary.panel; view.diaryMax = diary.max; }   // her diary stands over the right part, in place of her one line
-  else if (!ui.bare) {   // the Station's rest on your land (ui.bare, intents/land-rest.mjs) shows no line, ring or name
+  else if (!ui.bare) {   // the rest on your land (ui.bare) shows no line
     pic.plate = tag.line.plate;
     const words = lineWords(st, first, follow, Sg, model.now ?? Date.now());
     texts.push(wordsAt(words, tag.line.x, tag.line.w, tag.line.baseline, tag.line.role));
@@ -289,7 +293,7 @@ function closeView(view, model, spec, req) {
   view.page = { ...page, scale: { texts } };
   view.line = diary ? { ...diary.line, back: Sg.diary.backWord } : { ok: Sg.diary.open, back: Sg.crumbClose, subject: " ", need: "" };
   view.top = { readout: { text: "", mark: null } };   // the header itself reads "Following <name>" (host.mjs)
-  view.areas = ui.bare ? [] : mibis.filter((one) => !one.mine && (!diary || one.x < tag.diary.panel.rect[0])).slice(0, zone.touch.max).map(areaOf);
+  view.areas = ui.bare ? [] : fingersOf(mibis, zone, diary).map(areaOf);
   if (diary) view.areas.push({ id: "diary", rect: tag.diary.touch.rect, scroll: true, noTap: true });
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = 0;
   return view;

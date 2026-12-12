@@ -1,4 +1,5 @@
-// The Station resting on your land (land-rest-1): the choice in Settings, the rest as the close view with nothing on it, the drift from mibi to mibi, and nothing watched or written while it rests.
+// The Station resting on your land (land-rest-1): the choice in Settings, the rest as the close view with nothing on it,
+// the drift from mibi to mibi, and nothing watched or written while it rests.
 //   node --test station/station/tests/land-rest.test.mjs
 import "./fixtures/rooms.mjs";
 import { test } from "node:test";
@@ -55,24 +56,30 @@ function landWorld(count = 3) {
 const settingsSpec = json("settings.json"), vivarium = json("vivarium.json"), frameSpec = json("frame.json");
 const DAY_S = 12 * 3600;
 const dayHost = (st, choice, plays = []) => {
-  const pods = { view: "land", page: null, follow: null, landRing: null }, ui = { pods, viv: {}, screen: "habitat", idle: true, landRest: null, hab: {}, panel: null };
+  const pods = { view: "land", page: null, follow: null, landRing: null };
+  const ui = { pods, viv: {}, screen: "habitat", idle: true, landRest: null, hab: {}, panel: null };
   const set = { ...settings, restOn: choice };
-  return { st, specs: { pods: spec, habitat, vivarium, frame: frameSpec }, ui, goto: () => {}, play: (e) => plays.push(e), at: () => {}, motion: () => false, settings: set, now: () => T0, save: () => {}, time: () => DAY_S, plays };
+  const specs = { pods: spec, habitat, vivarium, frame: frameSpec };
+  return { st, specs, ui, goto: () => {}, play: (event) => plays.push(event), at: () => {}, motion: () => false, settings: set, now: () => T0,
+    save: () => {}, time: () => DAY_S, plays };
 };
 const restView = (host) => podsBuild({ st: host.st, ui: host.ui.landRest.pods, settings, focus: null, now: T0, diaryWords: words }, spec);
-const settingsOf = (st, restOn, f = "rest") => settingsBuild({ st, sv: {}, settings: { ...settings, restOn }, docked: false, companion: null, sleeping: 0, ui: { f } }, settingsSpec);
+const settingsOf = (st, restOn, focus = "rest") => settingsBuild(
+  { st, sv: {}, settings: { ...settings, restOn }, docked: false, companion: null, sleeping: 0, ui: { f: focus } }, settingsSpec);
 
 test("Settings: a row for where the Station rests, a room by default, your land when chosen; ✓ on the row changes and saves it", () => {
   const st = landWorld(2);
   assert.equal(S.DEFAULT_SETTINGS.restOn, "room");
   const room = settingsOf(st, "room").props, land = settingsOf(st, "land").props;
   assert.equal(room.regions.rest.sub, "A room"); assert.equal(land.regions.rest.sub, "Your land");
-  assert.deepEqual(room.focus.targets.map((t) => t.id), ["realm", "companion", "sleeping", "rest", "sleep"]);
+  assert.deepEqual(room.focus.targets.map((target) => target.id), ["realm", "companion", "sleeping", "rest", "sleep"]);
   assert.equal(room.regions.detail.title, "The Station rests on");
   assert.match(land.regions.detail.blocks.at(-1).text, /^Now: your land\.$/);
   const none = S.freshSt("w2", 5, 1000); S.normalize(none);
-  assert.match(settingsOf(none, "land").props.regions.detail.blocks.at(-1).text, /rests on a room until someone does/, "with nobody there the choice still shows");
-  const saved = [], host = { settings: { restOn: "room" }, saveSettings: (patch) => { saved.push(patch); Object.assign(host.settings, patch); } };
+  const said = settingsOf(none, "land").props.regions.detail.blocks.at(-1).text;
+  assert.match(said, /rests on a room until someone does/, "with nobody there the choice still shows");
+  const saved = [], host = { settings: { restOn: "room" } };
+  host.saveSettings = (patch) => { saved.push(patch); Object.assign(host.settings, patch); };
   settingsIntent(host, "rest", "confirm"); settingsIntent(host, "rest", "confirm"); settingsIntent(host, "sleep", "confirm");
   assert.deepEqual(saved, [{ restOn: "land" }, { restOn: "room" }], "✓ on the row toggles it and on no other row does nothing");
 });
@@ -90,7 +97,7 @@ test("the rest shows the close view with nothing on it: no line, no ring, no nam
   const st = landWorld(3), host = dayHost(st, "land"); host.ui.landRest = openRest(host);
   const view = restView(host), still = view.requests.find((request) => request.kind === "landview");
   assert.ok(still.figures.length >= 1 && still.ground, "the land and its mibis");
-  assert.ok(!still.plate && !still.ring && !still.label && !still.panel && !still.badges.length, JSON.stringify([still.plate, still.ring, still.label]));
+  assert.ok(!still.plate && !still.ring && !still.label && !still.panel && !still.badges.length);
   assert.deepEqual(view.areas, []);
   assert.deepEqual(view.page.scale.texts, [], "no words");
 });
@@ -98,28 +105,32 @@ test("the rest shows the close view with nothing on it: no line, no ring, no nam
 test("the view stays on one mibi, then goes round the land: left to right, every one in turn, by the soft change", () => {
   const st = landWorld(4), host = dayHost(st, "land"); host.ui.landRest = openRest(host);
   const stay = spec.regions.page.land.rest.stayMs, seen = [host.ui.landRest.pods.follow.id];
-  for (let t = 0; t < stay * 6; t += 100) {
+  for (let ms = 0; ms < stay * 6; ms += 100) {
     restTick(host, 100);
     const id = host.ui.landRest.pods.follow.id; if (id !== seen.at(-1)) seen.push(id);
   }
   assert.ok(seen.length >= 5, "it keeps going: " + seen);
   assert.equal(new Set(seen.slice(0, 4)).size, 4, "all four in turn before one returns: " + seen);
   assert.equal(seen[4], seen[0], "and back to the first");
-  assert.ok(host.plays.filter((p) => p.kind === "dither").length >= seen.length - 1, "each change is the game's soft change");
+  assert.ok(host.plays.filter((play) => play.kind === "dither").length >= seen.length - 1, "each change is the game's soft change");
   assert.ok(Math.abs(seen.length - 1 - 6) <= 1, "about one change every stayMs");
 });
 
 test("asleep ones are passed over while any is awake; with all asleep it stays on sleepers", () => {
-  const st = landWorld(4), host = dayHost(st, "land"), at = (time) => { host.time = () => time; return S.tuckedAway(st).filter((one) => !asleepOnLand(host, one)).map((one) => one.id); };
-  let mixed = null; for (let time = 20 * 3600; time < 20.6 * 3600 && !mixed; time += 60) { const awake = at(time); if (awake.length > 0 && awake.length < 4) mixed = time; }
+  const st = landWorld(4), host = dayHost(st, "land");
+  const at = (time) => { host.time = () => time; return S.tuckedAway(st).filter((one) => !asleepOnLand(host, one)).map((one) => one.id); };
+  let mixed = null;
+  for (let time = 20 * 3600; time < 20.6 * 3600 && !mixed; time += 60) {
+    const awake = at(time).length; if (awake > 0 && awake < 4) mixed = time;
+  }
   assert.ok(mixed, "the settling window of the evening has some asleep and some awake");
   const awake = at(mixed); host.ui.landRest = openRest(host);
   const seen = new Set([host.ui.landRest.pods.follow.id]);
-  for (let t = 0; t < spec.regions.page.land.rest.stayMs * 8; t += 100) { restTick(host, 100); seen.add(host.ui.landRest.pods.follow.id); }
+  for (let ms = 0; ms < spec.regions.page.land.rest.stayMs * 8; ms += 100) { restTick(host, 100); seen.add(host.ui.landRest.pods.follow.id); }
   assert.ok([...seen].every((id) => awake.includes(id)), `only the awake: ${[...seen]} of ${awake}`);
   assert.equal(at(3 * 3600).length, 0, "at night all are asleep");
   host.ui.landRest = openRest(host); const night = new Set([host.ui.landRest.pods.follow.id]);
-  for (let t = 0; t < spec.regions.page.land.rest.stayMs * 8; t += 100) { restTick(host, 100); night.add(host.ui.landRest.pods.follow.id); }
+  for (let ms = 0; ms < spec.regions.page.land.rest.stayMs * 8; ms += 100) { restTick(host, 100); night.add(host.ui.landRest.pods.follow.id); }
   assert.equal(night.size, 4, "all asleep: it goes round the sleepers");
 });
 
@@ -127,9 +138,10 @@ test("resting writes nothing and watches nothing: ten minutes, the Station's sta
   const st = landWorld(4), host = dayHost(st, "land"); host.ui.landRest = openRest(host);
   const before = JSON.stringify(st), saves = []; host.save = () => saves.push(1);
   const sizes = [];
-  for (let t = 0; t < 600000; t += 50) {
+  for (let ms = 0; ms < 600000; ms += 50) {
     restTick(host, 50);
-    if (t % 120000 === 0) sizes.push(JSON.stringify(host.ui.landRest.pods, (k, v) => (k === "focus" || k === "waiting" ? undefined : v)).length);
+    const plain = (key, value) => (key === "focus" || key === "waiting" ? undefined : value);
+    if (ms % 120000 === 0) sizes.push(JSON.stringify(host.ui.landRest.pods, plain).length);
   }
   assert.equal(JSON.stringify(st), before, "no watch clock, no sighting, no Data, no diary line: the state is the same");
   assert.deepEqual(saves, [], "nothing saved");
@@ -138,7 +150,8 @@ test("resting writes nothing and watches nothing: ten minutes, the Station's sta
 });
 
 test("the choice on a room leaves today's rest alone: enterIdle sets no land rest", () => {
-  const st = landWorld(3), host = dayHost(st, "room"); host.ui.idle = false; host.ui.hab = { namer: null, placer: null, hatchcard: null }; host.specs.frame = frameSpec;
+  const st = landWorld(3), host = dayHost(st, "room"); host.ui.idle = false;
+  host.ui.hab = { namer: null, placer: null, hatchcard: null };
   enterIdle(host); assert.equal(host.ui.landRest, null); assert.equal(host.ui.idle, true);
   const on = dayHost(st, "land"); on.ui.idle = false; on.ui.hab = { namer: null, placer: null, hatchcard: null };
   enterIdle(on); assert.ok(on.ui.landRest && on.ui.idle, "chosen and somebody lives there: the land");

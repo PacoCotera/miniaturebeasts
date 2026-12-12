@@ -6,6 +6,8 @@ export function focus(h, target) { h.ui.settings.f = target; }
 
 // `target`: realm | companion | sleeping | rest | sleep.
 export function intent(h, target, verb) {
-  if (verb === "confirm" && target === "rest") { h.saveSettings({ restOn: h.settings.restOn === "land" ? "room" : "land" }); return; }   // The Station rests on: a room (today's rest) or your land; saved with the settings
+  if (verb === "confirm" && target === "rest") {   // The Station rests on: a room (today's rest) or your land, saved with the settings
+    h.saveSettings({ restOn: h.settings.restOn === "land" ? "room" : "land" }); return;
+  }
   if (verb === "back") { h.ui.home.f = "settings"; h.goto("home"); return; }
 }

@@ -27,6 +27,12 @@ export function realmFacts(m, spec) {
   return { began: dayWords(sv?.began), regions: n("regions", regions), mibis: n("mibis", mibis), pods: n("pods", pods), turn: String((st.turn ?? 0) + 1) };
 }
 
+// The rest row's detail: where the Station rests now (your land only while somebody lives there).
+function restDetail(model, words) {
+  const land = S.tuckedAway(model.st).length ? words.land : words.landNone, facts = model.settings?.restOn === "land" ? land : words.room;
+  return { title: words.title, blocks: [{ kind: "para", text: words.para }, { kind: "facts", text: facts }], foot: words.foot };
+}
+
 export function settingsBuild(m, spec) {
   const Sg = spec.strings, R = Sg.rows, D = Sg.detail, f = realmFacts(m, spec), block = sleepBlock(m), c = m.companion, count = m.sleeping ?? 0, onLand = m.settings?.restOn === "land";
   const state = m.docked ? Sg.state.docked : Sg.state.away;
@@ -44,11 +50,8 @@ export function settingsBuild(m, spec) {
     detail.title = D.companion.title;
     detail.blocks.push({ kind: "facts", text: c ? capLine(fill(D.companion.facts, { name: c.name, state, since: dayWords(c.since) || D.companion.sinceNone })) : D.companion.factsNone });
   } else if (cur === "sleeping") { detail.title = D.sleeping.title; detail.blocks.push({ kind: "facts", text: count ? fill(D.sleeping.count, { n: count }) : D.sleeping.none }); }
-  else if (cur === "rest") {
-    const Z = D.rest; detail.title = Z.title;
-    detail.blocks.push({ kind: "para", text: Z.para }, { kind: "facts", text: onLand ? (S.tuckedAway(m.st).length ? Z.land : Z.landNone) : Z.room });
-    detail.foot = Z.foot;
-  } else {
+  else if (cur === "rest") Object.assign(detail, restDetail(m, D.rest));
+  else {
     const Z = D.sleep; detail.title = Z.title;
     for (const p of Z.paras) detail.blocks.push({ kind: "para", text: p });
     if (block) detail.blocks.push({ kind: "notice", text: Sg.reasons[block] });
