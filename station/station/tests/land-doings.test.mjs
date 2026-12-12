@@ -1,4 +1,5 @@
-// Watching her on your land counts as watching her in a room (land-doings-1): one clock, the room's rule, the day's one paid watch across both.
+// Watching her on your land counts as watching her in a room (land-doings-1): one clock, the room's rule, the day's
+// one paid watch across both.
 //   node --test station/station/tests/land-doings.test.mjs
 import "./fixtures/rooms.mjs";
 import { test } from "node:test";
@@ -60,10 +61,12 @@ const makeHost = (st, hour = 12) => {
   const pods = { view: "land", page: null, follow: null, landRing: null }, went = [], clock = { at: T0, hour };
   const ui = { pods, viv: {}, screen: "pods" };
   const specs = { pods: spec, habitat, vivarium: { rules }, frame: { strings: {} } };
-  return { st, sv, specs, ui, goto: (screen) => went.push(screen), play: () => {}, went, pods, settings, clock, save: () => { clock.saves = (clock.saves | 0) + 1; }, now: () => clock.at, time: () => clock.hour * 3600 };
+  const save = () => { clock.saves = (clock.saves | 0) + 1; };
+  return { st, sv, specs, ui, goto: (screen) => went.push(screen), play: () => {}, went, pods, settings, clock, save, now: () => clock.at, time: () => clock.hour * 3600 };
 };
 const watchFor = (host, ms) => { for (let at = 0; at < ms; at += 100) { host.clock.at += 100; followTick(host, 100); } };
-const inRoom = (st, m, ms) => { for (let at = 0; at < ms; at += 250) S.benchWatch(st, sv, m, 250, settings); };   // the room's watch, a frame at a time
+// the room's watch, a frame at a time
+const inRoom = (st, mibi, ms) => { for (let at = 0; at < ms; at += 250) S.benchWatch(st, sv, mibi, 250, settings); };
 const said = (host) => host.pods.follow.said?.text ?? null;
 const follow = (host) => { landIntent(host, "rail.0", "confirm"); return S.mibiById(host.st, host.pods.follow.id); };
 
@@ -75,16 +78,18 @@ test("sixty seconds of watching her on your land: her first habit, the plate in 
   assert.deepEqual(S.habitsOf(her), [first]); assert.equal(st.d, d0 + S.HABIT_DATA);
   assert.equal(said(host), `${her.name} is seen ${habitat.strings.watchHabits[first]}`);
   assert.equal(her.diary.at(-1).kind, "habit"); assert.ok(host.clock.saves >= 1);
-  const texts = () => podsBuild({ st, ui: host.pods, settings, focus: null, now: host.clock.at, diaryWords: words }, spec).page.scale.texts.map((t) => t.text).filter(Boolean);
+  const model = () => ({ st, ui: host.pods, settings, focus: null, now: host.clock.at, diaryWords: words });
+  const texts = () => podsBuild(model(), spec).page.scale.texts.map((one) => one.text).filter(Boolean);
   assert.ok(texts().includes(said(host)), "the plate stands where her line is");
   host.clock.at += 4100;
-  const after = texts(); assert.ok(!after.includes(said(host)), "then her line returns"); assert.ok(after.some((t) => /is a Loika|Loika/.test(t)), after.join("|"));
+  const after = texts(); assert.ok(!after.includes(said(host)), "then her line returns");
+  assert.ok(after.some((text) => /Loika/.test(text)), after.join("|"));
 });
 
 test("the clock is one for the room and the land: half in her room, the rest on the land", () => {
   const st = landWorld(), host = makeHost(st), her = S.mibiById(st, S.tuckedAway(st)[0].id);
   // her clock in a room (a mibi at home keeps the same clock: state.benchWatch)
-  const home = S.mibiById(st, st.mibis.find((m) => !S.tuckedAway(st).includes(m)).id);
+  const home = S.mibiById(st, st.mibis.find((one) => !S.tuckedAway(st).includes(one)).id);
   assert.equal(S.benchWatch(st, sv, her, 0, settings).ok, true);
   inRoom(st, her, 30000);
   follow(host); assert.equal(host.pods.follow.id, her.id);
@@ -93,13 +98,14 @@ test("the clock is one for the room and the land: half in her room, the rest on 
 });
 
 test("the day's one paid watch is one across the room and the land; a second mibi still has her first habit", () => {
-  const st = landWorld(), host = makeHost(st), a = S.tuckedAway(st)[0], b = S.tuckedAway(st)[1];
-  S.recordHabit(st, a, "shake-dry"); S.recordHabit(st, a, "sleep-curled"); a.habits.push("calm");   // nothing a watch on the land can still give
+  const st = landWorld(), host = makeHost(st), first = S.tuckedAway(st)[0], second = S.tuckedAway(st)[1];
+  // nothing a watch on the land can still give
+  S.recordHabit(st, first, "shake-dry"); S.recordHabit(st, first, "sleep-curled"); first.habits.push("calm");
   const d0 = st.d;
-  const rim = follow(host); assert.equal(rim.id, a.id);
+  const rim = follow(host); assert.equal(rim.id, first.id);
   watchFor(host, 61000); assert.equal(st.d, d0 + 1, "no habit left: the day's one pays"); assert.match(said(host), /^\+1 Data · watched /);
   watchFor(host, 61000); assert.equal(st.d, d0 + 1, "a second watch the same day pays nothing");
-  inRoom(st, b, 61000);   // the room's watch, same day
+  inRoom(st, second, 61000);   // the room's watch, same day
   assert.equal(st.d, d0 + 2, "her first habit pays its own (the room's rule), the day's one stays paid");
 });
 

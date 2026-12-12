@@ -216,6 +216,10 @@ function lineOf(st, one, follow, Sg, now) {
   return fill(span ? Sg.line : Sg.lineBare, { name: S.cap(one.name), kind: article + " " + kind, span, doing });
 }
 
+// Her line's words: what her watch said while it stands (land-doings-1), else her one line.
+const lineWords = (st, one, follow, Sg, now) => (
+  follow.said && now < follow.said.until ? follow.said.text : lineOf(st, one, follow, Sg, now));
+
 // The size of a mibi's room picture (home's window): juveniles are smaller.
 const roomSizeOf = (st, mibi, settings) => ((mibi.stage ?? S.mibiStage(st, mibi, settings)) === "juvenile" ? [104, 112] : [144, 152]);
 
@@ -277,8 +281,8 @@ function closeView(view, model, spec, req) {
   if (diary) { pic.panel = diary.panel; view.diaryMax = diary.max; }   // her diary stands over the right part, in place of her one line
   else {
     pic.plate = tag.line.plate;
-    const now = model.now ?? Date.now(), said = follow.said && now < follow.said.until ? follow.said.text : null;   // her watch's words stand in her line's place for a while
-    texts.push(wordsAt(said ?? lineOf(st, first, follow, Sg, now), tag.line.x, tag.line.w, tag.line.baseline, tag.line.role));
+    const words = lineWords(st, first, follow, Sg, model.now ?? Date.now());
+    texts.push(wordsAt(words, tag.line.x, tag.line.w, tag.line.baseline, tag.line.role));
   }
   const stage = req({ kind: "landview", id: `landview:${id}:${hash(JSON.stringify(pic))}`, ...pic });
   const page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] } };

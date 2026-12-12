@@ -161,7 +161,7 @@
        "touch": {"rect": [600, 130, 424, 418]}
       },
       "line": {
-       "note": "Her one line, on a plate along the foot of the stage (the foot line is too short). What her watch says (a habit first seen, the day's paid watch) stands in its place for `saidMs`, the room's message time, then her line returns.",
+       "note": "Her one line, on a plate along the foot of the stage. Her watch's words stand in its place for saidMs.",
        "plate": {"rect": [0, 516, 1024, 36], "colour": "ink", "alpha": 215},
        "x": 16,
        "w": 992,

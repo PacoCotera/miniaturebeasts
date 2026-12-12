@@ -603,13 +603,16 @@ function payWatch(st, mibi, habit) {
 // Whether a watch of this resident has anything left to pay now: a habit not yet seen, or the day's one unpaid.
 export const watchPays = (st, mibi) => !!unseenHabit(mibi) || !paidToday(st);
 // The resident shown on Habitat, watched for dtMs (clamped to 250 ms a frame). At watchMs of awake time the watch is done: it records the first of the frame's habits it has not been seen doing and earns for it; with none left it earns the day's one if none was paid today. The clock then starts over.
-// `{ skip }`: habits this place cannot show (your land passes ROOM_ONLY_HABITS); the clock is the same one in a room and on the land.
-export function benchWatch(st, sv, mibi, dtMs, settings = DEFAULT_SETTINGS, { skip = [] } = {}) {
+const watchWith = ({ st, sv, mibi, dtMs, settings, skip }) => {
   if (!mibi || mibi.released || carriedIds(st, sv).includes(mibi.id)) return { ok: false, earned: 0 };
   const habit = unseenHabit(mibi, skip);
   if (!tickWatchClock(st, mibi, dtMs, settings.watchMs ?? WATCH_MS)) return { ok: true, earned: 0, habit: null };
   return payWatch(st, mibi, habit);
-}
+};
+export const benchWatch = (st, sv, mibi, dtMs, settings = DEFAULT_SETTINGS) => watchWith({ st, sv, mibi, dtMs, settings, skip: [] });
+// The same watch on your land (land-doings-1): one clock and one day's pay with the room's; the habits only a room can show are not given.
+export const landWatch = (st, sv, mibi, dtMs, settings = DEFAULT_SETTINGS) => (
+  watchWith({ st, sv, mibi, dtMs, settings, skip: ROOM_ONLY_HABITS }));
 
 // --- pods: identify, read, glint, compare, return ----------------------------------------------------
 export function identifyCost(st, settings = DEFAULT_SETTINGS) { return price(PRICE.identify, settings); }   // Data, always: no pod is ever identified free (st.freeId stays in the save for its shape and nothing reads it)

@@ -136,19 +136,21 @@ function stepFollow(host, follow) {
 // The close view is for watching her walk: while it is open the Station does not go to rest (core.mjs tick holds the idle clock).
 export const closeHolds = (host) => host.ui.screen === "pods" && host.ui.pods?.view === "land" && !!host.ui.pods.follow;
 
-// Watching her counts as watching her in a room (land-doings-1): the same clock, the same rule, the day's one paid watch shared. She is asleep by the Station time
-// as in a room (restOf over the land's mibis) and then nothing is watched; a habit that needs a room's bed is not given here (S.ROOM_ONLY_HABITS).
-const asleepOnLand = (host, m) => {
+// Watching her counts as watching her in a room (land-doings-1): the same clock, the same rule, the day's one paid watch shared.
+// She is asleep by the Station time as in a room (restOf over the land's mibis) and then nothing is watched;
+// a habit that needs a room's bed is not given here (S.ROOM_ONLY_HABITS).
+const asleepOnLand = (host, mibi) => {
   const rules = host.specs.vivarium?.rules?.rest; if (!rules || !host.time) return false;
-  const here = S.tuckedAway(host.st).map((one) => ({ id: String(one.id), seed: hash(one.id), species: S.speciesOf(one), stage: S.mibiStage(host.st, one, host.settings) }));
-  return restOf(here, host.time(), rules)[String(m.id)] === "asleep";
+  const here = S.tuckedAway(host.st).map((one) => (
+    { id: String(one.id), seed: hash(one.id), species: S.speciesOf(one), stage: S.mibiStage(host.st, one, host.settings) }));
+  return restOf(here, host.time(), rules)[String(mibi.id)] === "asleep";
 };
 function watchHer(host, follow, dt) {
-  const m = S.mibiById(host.st, follow.id); if (!m || asleepOnLand(host, m)) return;
-  const w = S.benchWatch(host.st, host.sv, m, dt, host.settings, { skip: S.ROOM_ONLY_HABITS });
-  const said = watchSaid(host, m, w); if (!said) return;
+  const mibi = S.mibiById(host.st, follow.id); if (!mibi || asleepOnLand(host, mibi)) return;
+  const result = S.landWatch(host.st, host.sv, mibi, dt, host.settings);
+  const said = watchSaid(host, mibi, result); if (!said) return;
   follow.said = { text: said, until: host.now() + zoneOf(host).close.line.saidMs };
-  if (w.earned || w.habit) host.save();
+  if (result.earned || result.habit) host.save();
 }
 
 // Called every frame by the host (core.mjs tick): the walk goes on in whole steps, so what she does does not depend on the frame rate.

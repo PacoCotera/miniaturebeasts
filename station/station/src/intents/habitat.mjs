@@ -119,11 +119,12 @@ export function returnNow(h) {
 export function watchHolds(host) {
   return watchPending({ st: host.st, sv: host.sv, screen: host.ui.screen, idle: host.ui.idle, habId: host.ui.hab.id });
 }
-// The words of a finished watch (the same in a room and on your land), or null: a habit with no words shows no plate (it is still recorded, the tick counts); the day's one with no new habit is still said.
-export function watchSaid(h, m, w) {
-  const habit = w.habit ? h.specs.habitat.strings.watchHabits[w.habit] : null;
-  if (habit) return fill(h.specs.habitat.strings.watchPlate, { name: m.name, habit });
-  return w.earned ? fill(h.specs.habitat.strings.watchPaid, { name: m.name }) : null;
+// The words of a finished watch (the same in a room and on your land), or null: a habit with no words shows no plate (it is still
+// recorded, the tick counts); the day's one with no new habit is still said.
+export function watchSaid(host, mibi, result) {
+  const habit = result.habit ? host.specs.habitat.strings.watchHabits[result.habit] : null;
+  if (habit) return fill(host.specs.habitat.strings.watchPlate, { name: mibi.name, habit });
+  return result.earned ? fill(host.specs.habitat.strings.watchPaid, { name: mibi.name }) : null;
 }
 export function watch(h, dt) {
   const m = shown(h);
