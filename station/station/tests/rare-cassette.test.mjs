@@ -12,23 +12,24 @@ import { LOCI, gridLocus, stepValue, stepOf, alleleIds, digestAt, copyValue } fr
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const frame = JSON.parse(readFileSync(path.resolve(here, "../../species/frames/language/species-S01.json"), "utf8"));
-const SIZE = "signature.size", size = LOCI.get(SIZE), FAR = 0.3625;
+const SIZE = "signature.size", size = LOCI.get(SIZE), FAR = 0.363051;
 const ids = Array.from({ length: 12 }, (_, i) => i + 1);
 const num = (c) => (typeof c === "number" ? c : copyValue(gridLocus(size, 10), c));
 setFrames([frame]);
 
-test("the catalogue holds far (0.3625) from frame version 10; older frames and older digests do not move", () => {
+test("the catalogue holds far (0.363051, step 74) from frame version 10; older frames and older digests do not move", () => {
   assert.deepEqual(alleleIds(SIZE, 9), ["low", "high"]);
   assert.deepEqual(alleleIds(SIZE, 10), ["low", "high", "far"]);
   assert.equal(size.alleles.find((a) => a.id === "far").value, FAR);
   assert.equal(digestAt(9).slice(0, 12), "ae6bf810ca4e");
   const old = gridLocus(size, 8), wide = gridLocus(size, 10);
-  assert.equal(stepValue(old, 59), 0.33); assert.equal(stepValue(wide, 59), FAR); assert.equal(stepOf(old, FAR), -1);
+  assert.equal(stepValue(old, 59), 0.33); assert.equal(stepValue(wide, 59), 0.33, "the grid up to big is the old one"); assert.equal(stepValue(wide, 74), FAR); assert.equal(stepOf(wide, FAR), 74); assert.equal(stepOf(old, FAR), -1);
+  for (let k = 0; k <= 59; k++) assert.equal(stepValue(wide, k), stepValue(old, k));
   assert.equal(alleleIds("growth.crown-height-ratio", 10).length, 2, "the crown record has no far allele");
 });
 
-test("the Loika's frame is version 10: Signature size reaches a quarter of the wild width past big", () => {
-  assert.equal(frame.frameVersion, 10);
+test("the Loika keeps frame version 8 and has the grid of version 10: Signature size reaches a quarter of the wild width past big", () => {
+  assert.equal(frame.frameVersion, 8); assert.equal(frame.gridFrame, 10);
   const { wild, reach } = scaleBounds(frame, SIZE);
   assert.deepEqual(wild, [0.2, 0.33]);
   assert.ok(Math.abs(reach[1] - FAR) < 1e-9, String(reach));
@@ -86,4 +87,18 @@ test("words: both copies past big read \"past big\"; one copy and every wild loo
   assert.equal(read([FAR, FAR]), "past big"); assert.equal(read(["far", "far"]), "past big");
   assert.equal(read([0.33, 0.33]), "big"); assert.equal(read([0.2, 0.2]), "small");
   assert.equal(read([FAR, 0.2]), read([0.28125, 0.28125]));
+});
+
+test("nothing that exists moves: a wild Loika is a frame 8 genome on the old steps, and only a copy past big stamps on frame 10", async () => {
+  const { stampFrameOf } = await import("../src/genome.mjs");
+  const { genomeString, decodeGenomeString } = await import("../../genome-stamp/src/string.mjs");
+  const g = wildGenome(frame, 3, 7);
+  assert.equal(g.frameVersion, 8);
+  assert.equal(stampFrameOf(frame, g).version, 8);
+  assert.ok(g.loci[SIZE].every((c) => typeof c === "string" || stepOf(gridLocus(size, 8), c) >= 0), "on the old grid");
+  const far = { ...g, loci: { ...g.loci, [SIZE]: [0.363051, 0.33] } };
+  assert.equal(stampFrameOf(frame, far).version, 10);
+  assert.deepEqual(checkGenome(frame, far), []);
+  const sf = stampFrameOf(frame, far), copies = Object.fromEntries(sf.heritable.map((l) => [l.id, far.loci[l.id]])), back = decodeGenomeString(genomeString(sf, { copies }));
+  assert.ok(back.ok, back.reason); assert.deepEqual(back.genome.copies[SIZE].map(num), [0.363051, 0.33]);
 });

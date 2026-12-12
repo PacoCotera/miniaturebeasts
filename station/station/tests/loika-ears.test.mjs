@@ -18,12 +18,12 @@ setFrames(readdirSync(framesDir).filter((f) => f.startsWith("species-")).map((f)
 const fr = frameOf("S01"), allRead = fr.chapters.map((c) => c.id), LEN = "growth.auricular-length-ratio";
 const ears = fr.chapters.flatMap((c) => c.traits).find((t) => t.id === "ears");
 
-test("seeds 1 to 12: every pod is a version-10 Loika that carries the ear length, has two ears of the band's length, and reads its ears as one of the three looks", () => {
+test("seeds 1 to 12: every pod is a version-8 Loika that carries the ear length, has two ears of the band's length, and reads its ears as one of the three looks", () => {
   assert.ok(fr.chapters.find((c) => c.id === "face").traits.includes(ears), "the Ears trait is in the Face chapter");
   assert.deepEqual(ears.looks, ["small ears", "between", "larger ears"]);
   const seen = new Set();
   for (let gs = 1; gs <= 12; gs++) {
-    const g = podGenome(fr, gs); assert.equal(g.frameVersion, 10); assert.equal(stampFrameOf(fr, g).version, 10);
+    const g = podGenome(fr, gs); assert.equal(g.frameVersion, 8); assert.equal(stampFrameOf(fr, g).version, 8);
     assert.ok(Array.isArray(g.loci[LEN]) && g.loci[LEN].length === 2, `seed ${gs} carries the ear length`);
     const b = buildIndividual(fr, g), len = b.resolved.values["ears.lengthOverHeadRz"];
     assert.equal(b.scene.nodes.filter((n) => n.role === "auricular-sheet").length, 2, `seed ${gs}: two ears`);

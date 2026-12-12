@@ -49,8 +49,9 @@ export function genomeString(frame, genome) {
       return idx;
     });
     if (l.values) {
-      if (codes[0] === codes[1]) bits.push(1, ...toBits(codes[0], STEP_BITS));
-      else bits.push(0, ...toBits(codes[0], STEP_BITS), ...toBits(codes[1], STEP_BITS));
+      const sb = l.stepBits ?? STEP_BITS;
+      if (codes[0] === codes[1]) bits.push(1, ...toBits(codes[0], sb));
+      else bits.push(0, ...toBits(codes[0], sb), ...toBits(codes[1], sb));
     } else for (const idx of codes) bits.push(...toBits(idx, l.bits));
   }
   const body = charsOf(bits);
@@ -88,8 +89,8 @@ export function decodeGenomeString(text, frameLookup = frameFor) {
       let codes;
       if (l.values) {
         const equal = take(1);
-        const a = take(STEP_BITS);
-        codes = [a, equal ? a : take(STEP_BITS)];
+        const sb = l.stepBits ?? STEP_BITS, a = take(sb);
+        codes = [a, equal ? a : take(sb)];
         if (!equal && codes[0] === codes[1]) return refuse("look", `${l.id}: equal copies are written in the short form`);
       } else codes = [take(l.bits), take(l.bits)];
       const vals = codes.map((c) => copyOf(l, c, COPY_FORMAT));

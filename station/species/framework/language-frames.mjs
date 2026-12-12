@@ -73,14 +73,15 @@ const KEEP = {
   S19: [{ trait: "stride" }, { trait: "pace" }, { trait: "thrift" }, { trait: "nerve" }, { trait: "curiosity" }],
   S20: [{ trait: "stride" }, { trait: "pace" }, { trait: "turning" }, { trait: "nerve" }, { trait: "curiosity" }],   // the rambler has no older frame to keep from: the shared vocabulary's traits
 };
-// The Loika's frame is version 10 (owner 2026-12-12, the rare cassette): its Signature size reaches a quarter of the wild width past big,
-// so a cassette may carry "far" (0.3625) and nothing else may. Every other kind's frame stays at LANGUAGE_FRAME.
-export const LOIKA_FRAME = GRID_FRAME;
-export const LOIKA_REACH = { "signature.size": { low: 0, high: 0.25 } };
+// The Loika keeps frame version 8 (so its genomes, wild and bred, are the genomes they always were) and has the blend grid of version 10 (`gridFrame`, owner
+// 2026-12-12, the rare cassette): the grid it always had, with more steps past big, out to "far" (a quarter of the wild width past it), and its reach
+// lets a cassette carry "far" and nothing else may. A genome holding a copy past big is stamped on the registry's frame 10 (genome.mjs stampFrameOf).
+export const LOIKA_GRID_FRAME = GRID_FRAME;
+export const LOIKA_REACH = { "signature.size": { low: 0, high: 0.26 } };   // a quarter of the wild width past big, to the grid's last step ("far", 0.363051), which caps it
 
 // The records an anchor's frame fixes by hand (its type), beyond the roster's proportions.
 const FIXED = {
-  S01: { "anatomy.crown-presence": "on", "anatomy.crown-form": "leaf", "growth.crest-leaf-count": "three", "growth.crown-height-ratio": "high", "form.torso-length": "between" },   // from frame 9; fixed, no roll
+  S01: { "anatomy.crown-presence": "on", "anatomy.crown-form": "leaf", "growth.crest-leaf-count": "three", "growth.crown-height-ratio": "high" },
   S17: { "growth.tail-curl-turn": "curled", "appearance.fur-reach": "body" },
   S18: { "growth.fur-skirt-flare": "close", "appearance.fur-reach": "body", "appearance.fur-length": "long", "appearance.fur-flow": "axial" },
   S19: { "growth.tail-curl-turn": "tight", "appearance.fur-reach": "body" },
@@ -219,7 +220,7 @@ export function languageSpec(kindId) {
   const species = speciesOf(kindId), k = kindOf(LANGUAGE, kindId);
   if (!species || !k) throw new Error(`${kindId}: not a kind of the roster and the registry`);
   const base = specOf(species, { language: true });
-  const frameVersion = kindId === "S01" ? LOIKA_FRAME : LANGUAGE_FRAME;
+  const frameVersion = LANGUAGE_FRAME;
   // Closed: a retired switch no exception covers is dropped from the features, never opened (Loika's cream muzzle and
   // Drapet's brow tassels are covered by their records and stay).
   const features = {};
@@ -291,7 +292,7 @@ export function languageSpec(kindId) {
   }
   if (kindId === "S18") share("anatomy.brow-tuft-presence", ["off", "on"], { on: DEFAULT_SHARE, off: 1 - DEFAULT_SHARE });
   const spec = {
-    ...base, frameVersion, features, openSwitches, fixed, typical, open, sealed: {}, bands, clamps, weights, draws, shares,
+    ...base, frameVersion, ...(kindId === "S01" ? { gridFrame: LOIKA_GRID_FRAME } : {}), features, openSwitches, fixed, typical, open, sealed: {}, bands, clamps, weights, draws, shares,
     reset: base.reset, family: k.family, land: k.land, glyph: [...GLYPHS[kindId]],
     signature: { type: sig.type, socket: sig.socket, accent: sig.accent },
     languageNotes: { droppedSwitches: dropped, irisDropped: iris.dropped.map((d) => d.colour), irisWouldDrop: iris.wouldDrop.map((d) => d.colour) },

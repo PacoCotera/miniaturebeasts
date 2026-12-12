@@ -257,6 +257,7 @@ export function buildFrame(spec, options = {}) {
   }
   const frame = {
     ...(spec.frameVersion ? { frameVersion: spec.frameVersion } : {}),
+    ...(spec.gridFrame ? { gridFrame: spec.gridFrame } : {}),
     schema: language ? SCHEMA_LANGUAGE : SCHEMA,
     ...(language ? { family: spec.family ?? reg?.family ?? null, land: spec.land ?? reg?.land ?? null } : {}),
     species: { id: spec.id, name: spec.name, plural: spec.plural, order: spec.order ?? 0, summary: spec.summary ?? "", ...(spec.parked ? { parked: true } : {}), ...(spec.draft ? { draft: true } : {}), ...(spec.borrows?.length ? { borrows: [...spec.borrows] } : {}) },

@@ -20,11 +20,11 @@
    "rig": "B1",
    "family": "trotter",
    "land": "all",
-   "frameVersion": 10,
+   "frameVersion": 8,
    "file": "species-S01.json",
    "open": 19,
    "traits": 18,
-   "carried": 104
+   "carried": 103
   },
   {
    "id": "S02",

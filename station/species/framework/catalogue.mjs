@@ -220,7 +220,7 @@ const NEW_LOCI = [
   { id: "anatomy.eye-count", ...F8, family: "structure", label: "Eye count", scope: "trunk", owner: "head", consumer: "rig: how many eyes the face has (a plan switch: two, or three for the shell-carrier; locked, never in a pool, never crossed)", ...pairMap({ two: 2, three: 3 }, dominance(["three", "two"])) },
   { id: "appearance.iris-colour", ...F8, family: "appearance", label: "Iris colour", scope: "trunk", owner: "anatomy.exterior-eye-presence", consumer: "sketch: the iris of the eye, first-ranked shows", ...pairMap(Object.fromEntries(IRIS_COLOURS.map((c) => [c, c])), dominance(IRIS_COLOURS)) },
   { id: "appearance.attitude", ...F8, family: "appearance", label: "Attitude", scope: "trunk", owner: "anatomy.exterior-eye-presence", consumer: "sketch: the gaze, the lid and the curve of the smile together", ...pairMap(Object.fromEntries(ATTITUDES.map((c) => [c, c])), dominance(ATTITUDES)) },
-  { id: "signature.size", ...F8, family: "structure", label: "Signature size", scope: "trunk", owner: null, consumer: "rig: the signature part's height over standing height (a fifth to a third; a kind's band is the type +-15%, clamped to 0.20-0.33)", ...mean({ low: 0.2 }, { high: 0.33 }), alleles: [...mean({ low: 0.2 }, { high: 0.33 }).alleles, { id: "far", label: "far", value: 0.3625, sinceFrame: GRID_FRAME }] },   // far: room past big (frame version 10; owner 2026-12-12, the rare cassette), a quarter of the wild width (0.20 to 0.33) past 0.33; no pool holds it and no frame before version 10 knows it (`sinceFrame`)
+  { id: "signature.size", ...F8, family: "structure", label: "Signature size", scope: "trunk", owner: null, consumer: "rig: the signature part's height over standing height (a fifth to a third; a kind's band is the type +-15%, clamped to 0.20-0.33)", ...mean({ low: 0.2 }, { high: 0.33 }), alleles: [...mean({ low: 0.2 }, { high: 0.33 }).alleles, { id: "far", label: "far", value: 0.363051, sinceFrame: GRID_FRAME }], gridBase: [0.2, 0.33] },   // far: room past big (frame version 10; owner 2026-12-12, the rare cassette), a quarter of the wild width (0.20 to 0.33) past 0.33, on the grid: step 74 of the old step 0.13/59 from 0.20, with the same steps as before from 0.20 to 0.33 (`gridBase`); no pool holds it and no frame before version 10 knows it (`sinceFrame`)
   { id: "signature.count", ...F8, family: "structure", label: "Signature count", scope: "trunk", owner: null, consumer: "rig: how many of the signature part there are (whole numbers; a child of two parents rounds up)", ...pairMap(Object.fromEntries(Array.from({ length: SIGNATURE_COUNT_MAX }, (_, i) => [String(i + 1), i + 1])), wholeMean(SIGNATURE_COUNT_MAX)) },
   { id: "signature.curl", ...F8, family: "structure", label: "Signature curl", scope: "trunk", owner: null, consumer: "rig: turns of bend in one plane, never a twist", ...mean({ straight: 0 }, { coiled: 1.75 }) },
   // Catalogue 14: body length (the mesh body path). A trunk position like its girth sibling; starts at frame 9, so only a frame made after the language frames can open it. OWED to the copywriter: the three words.
@@ -437,14 +437,16 @@ export function binFor(locus, copy) {
 // frame has the wider one. Only an allele with sinceFrame >= GRID_FRAME moves the grid; every other allele counts whatever the frame.
 const GRID_VIEWS = new Map();
 const beyond = (al, fv) => al.sinceFrame >= GRID_FRAME && al.sinceFrame > fv;
+// A frame that knows such an allele keeps the older grid exactly (the locus's `gridBase`: the range the 1/BLEND_STEPS step is measured over,
+// the same lowest value and the same step as before) and has more steps past its top, out to the new allele; so no value that exists today moves.
 export function gridLocus(locus, frameVersion = Infinity) {
   if (!locus.alleles.some((al) => beyond(al, frameVersion))) return locus;
   const key = `${locus.id}@${frameVersion}`;
-  if (!GRID_VIEWS.has(key)) GRID_VIEWS.set(key, { ...locus, alleles: locus.alleles.filter((al) => !beyond(al, frameVersion)) });
+  if (!GRID_VIEWS.has(key)) GRID_VIEWS.set(key, { ...locus, gridBase: undefined, alleles: locus.alleles.filter((al) => !beyond(al, frameVersion)) });
   return GRID_VIEWS.get(key);
 }
-// The locus as a frame sees it (the frame's own version; a frame without one is older than any wider grid).
-export const frameLocus = (frame, id) => gridLocus(locusById(id), frame?.frameVersion ?? 0);
+// The locus as a frame sees it (the frame's grid version, `gridFrame`, else its own version; a frame without one is older than any wider grid).
+export const frameLocus = (frame, id) => gridLocus(locusById(id), frame?.gridFrame ?? frame?.frameVersion ?? 0);
 // The value range of a set of named alleles (the catalogue's, or a species pool): [min, max].
 export const valueRange = (locus, ids = locus.alleles.map((a) => a.id)) => { const vs = ids.map((id) => copyValue(locus, id)); return [Math.min(...vs), Math.max(...vs)]; };
 
@@ -462,19 +464,25 @@ export function reachRange(locus, ids, reach) {
 // from the same allele values, so a stepped copy round-trips exactly; its cost is measured there.
 export const BLEND_STEPS = 59;   // 1/59 of the range: the finest step 6 bits of a stamp hold beside up to 4 named alleles
 const round6 = (v) => Math.round(v * 1e6) / 1e6;
-export function stepValue(locus, k) { const [lo, hi] = valueRange(locus); return round6(lo + (k * (hi - lo)) / BLEND_STEPS); }
+// The grid of a locus: its lowest value, the size of a step, and the last step. The step is 1/BLEND_STEPS of the range, or of `gridBase`
+// (the older range, when a later frame has added steps past its top).
+export function gridOf(locus) {
+  const [lo, hi] = valueRange(locus), [blo, bhi] = locus.gridBase ?? [lo, hi], s = (bhi - blo) / BLEND_STEPS;
+  return { lo: blo, s, max: Math.round((hi - blo) / s) };
+}
+export function stepValue(locus, k) { const { lo, s } = gridOf(locus); return round6(lo + k * s); }
 // The step a number sits on, or -1 when it is off the step (a value from before the step).
 export function stepOf(locus, v) {
   if (typeof v !== "number") return -1;
-  const [lo, hi] = valueRange(locus), k = Math.round(((v - lo) / (hi - lo)) * BLEND_STEPS);
-  return k >= 0 && k <= BLEND_STEPS && stepValue(locus, k) === v ? k : -1;
+  const { lo, s, max } = gridOf(locus), k = Math.round((v - lo) / s);
+  return k >= 0 && k <= max && stepValue(locus, k) === v ? k : -1;
 }
 // A blended value on the step: the nearest step, kept inside `bounds` (a species pool's range) by
 // moving inward to the nearest step that lies within it. A pool end that sits off the step is one more
 // place to land (a named end is a place breeding can reach; a named value in the middle of a pool is
 // not). Monotone, so a range's ends quantise to the ends of its quantised children; idempotent.
 export function quantize(locus, v, bounds = valueRange(locus)) {
-  const [lo, hi] = valueRange(locus), s = (hi - lo) / BLEND_STEPS, eps = 1e-9;
+  const { lo, s } = gridOf(locus), eps = 1e-9;
   const kmin = Math.ceil((bounds[0] - lo) / s - eps), kmax = Math.floor((bounds[1] - lo) / s + eps);
   if (kmin > kmax) throw new Error(`${locus.id}: no step inside [${bounds[0]}, ${bounds[1]}]`);
   let best = stepValue(locus, Math.min(kmax, Math.max(kmin, Math.round((v - lo) / s))));
@@ -483,7 +491,7 @@ export function quantize(locus, v, bounds = valueRange(locus)) {
 }
 // The ends of `bounds` that fall off the blend step (none when they sit on it).
 export function offStepEnds(locus, bounds) {
-  const [lo, hi] = valueRange(locus), s = (hi - lo) / BLEND_STEPS;
+  const [, hi] = valueRange(locus), { lo, s } = gridOf(locus);
   return [...new Set(bounds)].filter((e) => e > lo && e < hi && Math.abs((e - lo) / s - Math.round((e - lo) / s)) * s > 1e-9);
 }
 // The steps the eye can tell apart (gdd 7.3 line 5; engine job E1). A first guess of seven per scale (SCALE_STEPS); the art director sets

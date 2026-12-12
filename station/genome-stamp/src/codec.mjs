@@ -34,15 +34,18 @@ export const FORMATS = [1, 2];
 export const BLEND_STEPS = 59;      // steps over a continuous locus's catalogue range (catalogue.mjs BLEND_STEPS)
 export const STEP_BITS = 6;         // bits per copy of a continuous locus in format 2
 const round6 = (v) => Math.round(v * 1e6) / 1e6;
-// Step k of a continuous stamp locus (l.values: its catalogue alleles' values), and the step a number sits on (-1 when off it).
-export const stepValue = (l, k) => { const lo = Math.min(...l.values), hi = Math.max(...l.values); return round6(lo + (k * (hi - lo)) / BLEND_STEPS); };
+// Step k of a continuous stamp locus (l.values: its catalogue alleles' values), and the step a number sits on (-1 when it is off it).
+// The steps are 1/BLEND_STEPS of the range l.grid (default: the range of l.values) from its lowest value; a locus whose values reach
+// past l.grid (a later frame's far allele, stamped with l.stepBits) has more steps of the same size out to its highest value.
+const gridOf = (l) => { const lo = l.grid ? l.grid[0] : Math.min(...l.values), hi = l.grid ? l.grid[1] : Math.max(...l.values), s = (hi - lo) / BLEND_STEPS; return { lo, s, max: Math.round((Math.max(...l.values) - lo) / s) }; };
+export const stepValue = (l, k) => { const { lo, s } = gridOf(l); return round6(lo + k * s); };
 export function stepOf(l, v) {
   if (typeof v !== "number" || !l.values) return -1;
-  const lo = Math.min(...l.values), hi = Math.max(...l.values), k = Math.round(((v - lo) / (hi - lo)) * BLEND_STEPS);
-  return k >= 0 && k <= BLEND_STEPS && stepValue(l, k) === v ? k : -1;
+  const { lo, s, max } = gridOf(l), k = Math.round((v - lo) / s);
+  return k >= 0 && k <= max && stepValue(l, k) === v ? k : -1;
 }
 // The bits a copy of a locus takes in a format (stepBits: for measuring other step sizes only).
-export const locusBits = (l, format = FORMAT, stepBits = STEP_BITS) => (format >= 2 && l.values ? stepBits : l.bits);
+export const locusBits = (l, format = FORMAT, stepBits = STEP_BITS) => (format >= 2 && l.values ? l.stepBits ?? stepBits : l.bits);
 export const SIZES = [17, 21, 25, 29, 33, 37, 41, 45, 49];
 export const POSTMARK_BITS = 64; // a signed postmark, carried only when present
 // format, species, frame version, size, postmark flag; then the postmark (when
@@ -177,7 +180,7 @@ export const copyLook = (l, copy) => l.alleles[copyIndex(l, copy, 1)];
 // A code back to its copy: a named allele, or (format 2, a continuous locus) the stepped number; undefined when impossible.
 export function copyOf(l, code, format = FORMAT) {
   if (code < l.alleles.length) return l.alleles[code];
-  if (format >= 2 && l.values && code - l.alleles.length <= BLEND_STEPS) return stepValue(l, code - l.alleles.length);
+  if (format >= 2 && l.values && code - l.alleles.length <= gridOf(l).max) return stepValue(l, code - l.alleles.length);
   return undefined;
 }
 // What two copies are compared by: exact in format 2 (a name, or the stepped number), the look in format 1.
