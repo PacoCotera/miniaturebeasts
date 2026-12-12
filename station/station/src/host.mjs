@@ -107,7 +107,7 @@ export function podsBody(p = UI.pods) {
   if (!POD_VIEWS.includes(p.view)) p.view = SPECS.pods.initial;
   const model = () => ({
     st: G.st, sv: G.sv, settings: G.settings, docked: docked(), crates: S.bayCrates(G.st, G.sv).length, ui: p, focus: F.cur,
-    now: Date.now(), answer: UI.answer, metrics: METRICS, light: lightNow(),
+    now: Date.now(), time: timeNow(), restRules: SPECS.vivarium?.rules?.rest, answer: UI.answer, metrics: METRICS, light: lightNow(),
     diaryWords: { watchHabits: SPECS.habitat.strings.watchHabits, hatch: SPECS.hatchcard.strings },
   });
   let body = podsProps(model(), SPECS.pods, SPECS.frame);

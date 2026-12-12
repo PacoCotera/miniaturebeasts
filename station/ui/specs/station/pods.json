@@ -464,6 +464,8 @@
      }
     },
     "ringed": "{name} · {where}",
+    "ringedAsleep": "{name} · asleep",
+    "asleep": "asleep",
     "diary": {
      "note": "Her diary (land-diary-1, walk.md picture 4): the words of each line, made when shown from the entries kept on the mibi (views/diary-lines.mjs).",
      "head": "{Name}'s diary", "with": "with you {span}", "foot": "{from} to {to}", "close": "Close her diary", "backWord": "Back", "open": "Her diary", "see": "See {name}",
