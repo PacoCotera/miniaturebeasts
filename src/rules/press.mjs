@@ -51,7 +51,7 @@ export function press_action(game, lv, action, world = null) {
   step_end(game);
   // an act that waited turned the place itself
   if (game.acts !== acts_before && game.turn_acts !== game.acts) act_turn(game, lv, world, STEP, MARK);
-  if (game.acts !== acts_before) { signs_after_act(game, lv); cassettes_after_act(game, lv); }
+  if (game.acts !== acts_before) { signs_after_act(game, lv); cassettes_after_act(game, lv, world !== null ? world.realm.land[game.cell] : 0); }
   follow_front(game, lv);   // the reference's patchStep: whoever he faces after the step is the one the goal follows
   if (game.presses !== before) notes_end(game);
 }

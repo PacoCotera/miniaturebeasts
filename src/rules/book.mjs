@@ -2,7 +2,7 @@
 // day, the place and where it lies from the flag (bookFrom). A Loika met and named ("Met her. She is Mallow now."), a habit noted from far
 // or mid, a creep to two steps from her, a keepsake she left. Writes only through state/.
 import {
-  BOOK_MET, BOOK_KIND, BOOK_HABIT, BOOK_NEAR, BOOK_FIND, LOG_NOTE_OF_HAB, LOG_NOTE_MID, LOG_NOTE_GAVE,
+  BOOK_MET, BOOK_KIND, BOOK_HABIT, BOOK_NEAR, BOOK_FIND, BOOK_LIES, LOG_NOTE_OF_HAB, LOG_NOTE_MID, LOG_NOTE_GAVE,
 } from '../data/log.mjs';
 import { RANGE_MID } from '../data/habit.mjs';
 import { book_add, book_when_put } from '../state/book.mjs';
@@ -46,4 +46,9 @@ export function book_near(game, land, id) {
 export function book_find(game, land, id, item) {
   book_row(game, land, BOOK_FIND, id);
   book_when_put(game.book, item);
+}
+
+// A cassette came to lie by Loika `id`'s bed, now.
+export function book_lies(game, land, id) {
+  book_row(game, land, BOOK_LIES, id);
 }
