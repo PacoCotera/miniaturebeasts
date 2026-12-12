@@ -19,14 +19,14 @@ import { carryPlan, snapshot, restore, subjectOf, cuesOf, ROOM_MARK } from "../c
 export const taughtOf = (st) => { const t = st.taught ?? (st.taught = {}); if (!t.carry) t.carry = {}; if (!Number.isInteger(t.carries)) t.carries = 0; return t; };
 const CUES = (h) => h.specs?.frame?.regions?.cues ?? {};
 
+const LAND_STEPS = { landcard: (h) => seeHer(h), landname: (h) => openLandNamer(h) };
 const SCREEN_OF = { home: "home", research: "pods", library: "library", habitat: "vivarium" };
 // A room key: the unpaid choices of Create and the sitting are dropped, and the room's own top opens (Pods: the collection with the ring on the pod that most needs the player; Library: Level 1 with the ring on the species it was last on (ui.lib.l1); Vivarium: the whole, the ring per vivarium.json focus.entry.vivariumKey).
 export function roomKey(h, key) {
   if (!roomTop(key)) return false;
   const ui = h.ui, was = ui.carry; ui.carry = null; ui.teach = null;
   const plan = key === "home" || was?.key === key ? null : carryPlan(h, key);   // Home never carries; a second tap of the key just carried is the room's top, as today
-  if (plan?.act === "landname") { openLandNamer(h); return true; }   // the land's whole view: the green key opens the namer on its name
-  if (plan?.act === "landcard") { seeHer(h); return true; }   // her card from the close view on your land: not a carry, the land's own step
+  const step = LAND_STEPS[plan?.act]; if (step) { step(h); return true; }   // the land's own steps, not carries: her card from the close view; the namer on the whole view
   if (plan) { const f = startFlight(h, key, plan); return f ? true : carry(h, key, plan); }
   ui.sit = null; ui.hab.namer = null; ui.pods.namer = null; ui.hab.placer = null; ui.hab.hatchcard = null;   // a room key closes the overlays
   ui.panel = null;

@@ -21,7 +21,7 @@ export function reasonOf(spec, st, mibi, text) {
 }
 
 // The namer is in ui.hab.namer over a mibi up close, in ui.pods.namer over your land's whole view (mode "land", no mibi).
-export const namerOf = (h) => (h.ui.screen === "pods" ? h.ui.pods.namer : h.ui.hab.namer) ?? null;
+export const namerOf = (host) => (host.ui.screen === "pods" ? host.ui.pods.namer : host.ui.hab.namer) ?? null;
 // A screen's body with the namer's overlay, its bottom line and its pictures on it.
 export const withNamer = (body, nb) => { body.props.overlay = nb.overlay; body.line = nb.line; body.requests = [...body.requests, ...nb.requests]; return body; };
 

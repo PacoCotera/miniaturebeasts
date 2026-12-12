@@ -52,8 +52,8 @@ export function carryPlan(m, key) {
   const { st, settings, ui } = m; if (held(m)) return null;
   const sub = subjectOf(m), W = words(m); if (!sub || !KEYS.includes(key)) return null;
   if (sub.kind === "land") {   // the green key on the whole view: the land's name, in the namer
-    const L = m.specs?.pods?.strings?.nursery?.land;
-    return key === "habitat" ? { act: "landname", word: landNameOf(st) ? L?.rename ?? "Rename it" : L?.name ?? "Name it" } : null;
+    const words = m.specs?.pods?.strings?.nursery?.land;
+    return key === "habitat" ? { act: "landname", word: landNameOf(st) ? words?.rename ?? "Rename it" : words?.name ?? "Name it" } : null;
   }
   if (sub.kind === "landMibi") {   // the green key: her card, with Bring back
     const word = fill(m.specs?.pods?.strings?.nursery?.land?.diary?.see ?? "See {name}", { name: S.cap(sub.mibi.name) });

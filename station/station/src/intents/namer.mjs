@@ -7,14 +7,13 @@ import { landNameOf, nameLand } from "../land.mjs";
 
 const fill = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => (k in o ? o[k] : "{" + k + "}"));
 // Opens over your land: the field holds the land's name selected ("Your land" until it has one). The first opening writes st.landAsked: the question is asked once by itself.
-export function openLandNamer(h) {
-  h.st.landAsked = true;
-  h.ui.pods.namer = { mode: "land", id: null, text: landNameOf(h.st) ?? "Your land", fs: "selected", page: "letters", shift: false, f: "act.done", say: null, sugg: -1 };
+export function openLandNamer(host) {
+  host.st.landAsked = true;
+  host.ui.pods.namer = fresh("land", null, landNameOf(host.st) ?? "Your land");
 }
 // Opens over the mibi up close: the field holds its name selected, capitals, the letters page, the ring on Done (focus.initial). `mode`: "meet" (the first ✓ of the meet) or "rename" (✓ on the name tag).
-export function openNamer(h, mibi, mode) {
-  h.ui.hab.namer = { mode, id: mibi.id, text: mibi.name, fs: "selected", page: "letters", shift: false, f: "act.done", say: null, sugg: -1 };
-}
+export function openNamer(h, mibi, mode) { h.ui.hab.namer = fresh(mode, mibi.id, mibi.name); }
+const fresh = (mode, id, text) => ({ mode, id, text, fs: "selected", page: "letters", shift: false, f: "act.done", say: null, sugg: -1 });
 // Closes: nothing written. The ring goes back to the screen beneath: the resident after the meet, the name after a rename (habitat.json focus.entry.namerClosed).
 export function closeNamer(h) {
   const n = namerOf(h); if (!n) return;
