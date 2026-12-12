@@ -8,8 +8,9 @@ import { landSeed, landPatchOf, walkNext } from "../land.mjs";
 import { landPatch } from "../land-files.mjs";
 import * as S from "../state.mjs";
 import { openLandCard } from "./vivarium.mjs";
-import { mibisOf, closeOf, standsOf, ringedOf, ringStep, ringTap } from "../views/yourland-props.mjs";
+import { mibisOf, closeOf, standsOf, ringedOf, ringStep, ringTap, enterPlace, placeAt, groundAt } from "../views/yourland-props.mjs";
 const podsOf = (host) => host.ui.pods;
+const zoneOf = (host) => host.specs.pods.regions.page.land;
 const mibisHere = (host) => mibisOf(host.st, landPatchOf(landSeed(host.st)), host.specs.pods.regions.page.land);
 
 export function openLand(host, back = null) {
@@ -44,6 +45,8 @@ function startFollow(host, mibi) {
   const follow = {
     id: mibi.id, species: mibi.species, gs, x, y, moving: false, flip: mibi.flip, phase: 0, path: [], pause: pauseFor(mibi.id), count: 0,
   };
+  follow.cls = groundAt(landPatch(landPatchOf(landSeed(host.st))), x, y);
+  enterPlace(zoneOf(host), follow, x, y);
   Object.assign(podsOf(host), { landRing: mibi.id, follow });
 }
 
@@ -71,7 +74,14 @@ function walkAlong(follow, reach) {
 function stepFollow(host, follow) {
   follow.phase += STEP_MS;
   if (!follow.path.length && !pickWalk(host, follow)) return;
+  const before = placeAt(zoneOf(host), follow, follow.x, follow.y);
   walkAlong(follow, (SPEED * STEP_MS) / 1000);
+  const ground = groundAt(landPatch(landPatchOf(landSeed(host.st))), follow.x, follow.y);
+  if (ground !== follow.cls) {   // the ground under her changed: the next painting, the dither between, and she comes in from the side she walked away from
+    follow.cls = ground;
+    enterPlace(zoneOf(host), follow, follow.x, follow.y, follow.flip ? "right" : "left", before.depth);
+    host.play({ kind: "dither", target: "stage", ms: 180, hold: 0 });
+  }
   if (!follow.path.length) follow.pause = pauseFor(follow.count * 977 + follow.gs);
 }
 
@@ -86,8 +96,7 @@ export function followTick(host, dt) {
 // The pad in the close view: towards a mibi in view follows that one.
 function stepInView(host, pods, mibis, dir) {
   const zone = host.specs.pods.regions.page.land;
-  const inView = (one) => one.x > 0 && one.x < 1024 && one.y > 40 && one.y < 552;
-  const near = closeOf(host.st, landPatchOf(landSeed(host.st)), zone, pods.follow).mibis.filter(inView);
+  const near = closeOf(host.st, landPatchOf(landSeed(host.st)), zone, pods.follow).mibis;
   const to = ringStep(near, pods.follow.id, dir);
   if (to != null) startFollow(host, mibis.find((one) => one.id === to));
 }

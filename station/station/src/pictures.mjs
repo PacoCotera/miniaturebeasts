@@ -26,7 +26,7 @@ import { placedAt, coatMaster, coatOf, PAINTED_COAT } from "./stands.mjs";
 import { farPicture, miniPicture } from "./lineage-pictures.mjs";
 import { map_pane_picture, map_pane_markrow_picture } from "./map-pane.mjs";
 import { landPicture } from "./land-picture.mjs";
-import { landPatch, landCreatures } from "./land-files.mjs";
+import { landPatch, landCreatures, landPlace } from "./land-files.mjs";
 import { scaleBarPicture } from "./scale-bar.mjs";
 import { registerReading, discPicture } from "./reading-pictures.mjs";
 
@@ -264,7 +264,7 @@ export function registerPictures(reqs, env) {
         LANDVIEW_SHOWN.push(r.id);
         while (LANDVIEW_SHOWN.length > 2) { const old = LANDVIEW_SHOWN.shift(); dropAsset(old); DROPPED.push(old); }
         if (hasAsset(r.id)) break;
-        put(r.id, width, height, null, () => { const t0 = performance.now(), made = landPicture(r, landPatch(r.patch), landCreatures()); console.log(`# land ${r.id}: rendered in ${(performance.now() - t0).toFixed(1)} ms (${r.figures.length} figures)`); return made; }, { status: "derived" });
+        put(r.id, width, height, null, () => { const t0 = performance.now(), made = landPicture(r, landPatch(r.patch), landCreatures(), { placeOf: landPlace, pixelsOf: assetOf }); console.log(`# land ${r.id}: rendered in ${(performance.now() - t0).toFixed(1)} ms (${r.figures.length} figures)`); return made; }, { status: "derived" });
         break;
       }
       case "markrow": {   // the map room's row of the four shapes (map-pane.mjs): the signed pieces, one picture for every land

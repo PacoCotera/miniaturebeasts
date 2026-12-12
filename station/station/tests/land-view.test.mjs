@@ -3,14 +3,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { setFrames } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
 import { podsBuild } from "../src/views/pods-props.mjs";
 import { landPicture } from "../src/land-picture.mjs";
 import { setLandPatch, setLandCreatures, landPatch, LandPending } from "../src/land-files.mjs";
-import { LAND_PATCHES, landPatchOf, landSeed, spotOf } from "../src/land.mjs";
-import { ringStep, ringTap } from "../src/views/yourland-props.mjs";
+import { LAND_PATCHES, landPatchOf, landSeed, spotOf, PLACE_OF } from "../src/land.mjs";
+import { ringStep, ringTap, bandOf } from "../src/views/yourland-props.mjs";
 import { decodePNG } from "../../ui/png.mjs";
 import { walkart_load } from "../../../src/store/walkart.mjs";
 import { creatureart_load } from "../../../src/store/creatureart.mjs";
@@ -106,19 +107,31 @@ test("the pad moves the ring to the nearest mibi that way; a tap on a shared pla
   assert.equal(ringTap(mibis, 3, 3), 4); assert.equal(ringTap(mibis, 4, 3), 3); assert.equal(ringTap(mibis, 1, 4), 3);
 });
 
-test("following her: ✓ opens the close view, she walks on standing ground between places, the camera keeps her near the middle, ← and a tap", () => {
-  const st = world(11, ["S01", "S02"]), went = [], pods = { view: "land", page: null, follow: null, landRing: null }, h = { st, specs: { pods: spec }, ui: { pods, viv: {} }, goto: (s) => went.push(s) };
+test("following her: ✓ opens the close view, she walks on standing ground between places, each in the painting of its ground, on the band, ← and a tap", () => {
+  const st = world(11, ["S01", "S02"]), went = [], pods = { view: "land", page: null, follow: null, landRing: null }, h = { st, specs: { pods: spec }, ui: { pods, viv: {} }, goto: (s) => went.push(s), play: (e) => plays.push(e) }, plays = [];
   landIntent(h, "rail.0", "confirm"); assert.ok(pods.follow, "✓ on the whole view opens the close view"); assert.deepEqual(went, []);
-  const first = pods.follow.id, shot = () => { const v = podsBuild({ st, ui: pods, settings, focus: null }, spec); return { v, r: v.requests[0] }; };
-  let { v, r } = shot(); assert.equal(r.scale, 3); assert.match(v.page.scale.texts.at(-1).text, /^\S+, an? \w+, with you .*, (resting|wading)/); assert.equal(v.line.back, "Your land");
-  const patch = landPatch(r.patch), tiles = new Set(); let moved = false;
+  const first = pods.follow.id, shot = () => { const v = podsBuild({ st, ui: pods, settings, focus: null }, spec); return { v, r: v.requests.find((q) => q.kind === "landview") }; };
+  let { v, r } = shot(); assert.equal(r.place, PLACE_OF[pods.follow.cls]); assert.match(v.page.scale.texts.at(-1).text, /^\S+, an? \w+, with you .*, (resting|wading)/); assert.equal(v.line.back, "Your land");
+  const patch = landPatch(r.patch), tiles = new Set(), zone = spec.regions.page.land; let moved = false, changes = 0, was = r.place, seen = null;
   for (let i = 0; i < 400; i++) {
     followTick(h, 100); const f = pods.follow; if (f.moving) moved = true;
     const [x, y] = [Math.round(f.x), Math.round(f.y)]; tiles.add(patch.classes[y][x]); assert.ok("gprehs".includes(patch.classes[y][x]), "she stays on standing ground: " + patch.classes[y][x]);
-    ({ v, r } = shot()); const me = r.figures.find((one) => one.id === first); assert.ok(me.x > 100 && me.x < 924 || r.cam[0] === 0 || r.cam[0] === patch.w * 3 - 1024, "the camera keeps her near the middle until the edge");
+    ({ v, r } = shot()); assert.equal(r.place, PLACE_OF[patch.classes[y][x]], "the painting of the ground under her"); if (r.place !== was) { changes++; was = r.place; } if (v.areas.length) seen = v.areas[0].id;
+    const band = bandOf(zone, pods.follow.cls); for (const fig of r.figures) assert.ok(fig.x >= band.left && fig.x <= band.right && fig.y >= band.back && fig.y <= band.front, "every figure stands on the band");
+    for (const [i, a] of r.figures.entries()) for (const b of r.figures.slice(i + 1)) if (a.mibi !== first && b.mibi !== first) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= zone.close.apart, "the others stand apart");
   }
-  assert.ok(moved, "she walked"); assert.match(v.page.scale.texts.at(-1).text, /(walking|resting|wading)/);
-  const other = v.areas[0]; assert.ok(other, "another mibi in view"); landIntent(h, other.id, "confirm"); assert.equal(pods.follow.id, +other.id.slice(5), "a tap follows that one");
+  assert.ok(moved, "she walked"); assert.ok(changes === plays.filter((p) => p.kind === "dither").length, "a dither at each change of place"); assert.match(v.page.scale.texts.at(-1).text, /(walking|resting|wading)/);
+  assert.ok(seen, "another mibi stood in her place at some time"); landIntent(h, seen, "confirm"); assert.equal(pods.follow.id, +seen.slice(5), "a tap follows that one");
   landIntent(h, null, "back"); assert.equal(pods.follow, null); assert.equal(pods.view, "land", "← is the whole view");
   const wholeRing = pods.landRing; landIntent(h, "rail.0", "confirm"); assert.equal(pods.follow.id, wholeRing);
+});
+
+test("the six painted places: each shipped file is the signed one shown at 1024 x 512 (places.json), one for each ground she can stand on", () => {
+  const list = JSON.parse(readFileSync(path.join(ui, "assets/land/places.json"), "utf8")).places;
+  for (const letter of "gprehs") assert.ok(list[PLACE_OF[letter]], "a painting for " + letter);
+  for (const [letter, one] of Object.entries(list)) {
+    const file = readFileSync(path.join(ui, `assets/land/place-${letter}.png`)), png = decodePNG(file);
+    assert.equal(createHash("sha256").update(file).digest("hex"), one.shown, letter + " is the shown file as built");
+    assert.deepEqual([png.width, png.height], [1024, 512]);
+  }
 });

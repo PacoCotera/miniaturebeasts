@@ -307,6 +307,7 @@ export function screenProps(plate) {
   }
   const onLand = screen === "pods" && UI.pods.view === "land" && UI.pods.page == null;   // your land: a wide page that keeps the Vivarium's top bar ("Vivarium | Your land")
   const top = topFor(onLand ? "vivarium" : screen), pl = { text: plate || "", timed: true };
+  if (onLand && UI.pods.follow) { const fm = mibiById(UI.pods.follow.id); if (fm) top.title = SPECS.pods.strings.nursery.land.following.replace("{name}", S.cap(fm.name)); }   // the close view: the header reads "Following <name>"
   if (screen === "pods" && UI.pods.page != null) { const pm = mibiById(UI.pods.page); if (pm) top.title = S.cap(pm.name) + "'s page"; }   // her page: the header names her page, not the pods
   if (!isBuilt(screen)) return { msg: { screen, state: "notBuilt", frame: withHold({ top, line: notBuiltLine(screen), plate: pl }) }, ids: [], light };   // Level 2 (library.species) among them: not built yet, ← reads Library
   const fam = screen === "library.family" ? familyBody() : null;
