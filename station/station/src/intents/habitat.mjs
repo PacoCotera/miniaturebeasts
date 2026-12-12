@@ -116,8 +116,8 @@ export function returnNow(h) {
 }
 // What the watch says (events: a host rule, not an event): the shown mibi is watched while this level shows and the face is awake; the first habit it has not been seen doing is recorded at 60 s, with +1 Data and the plate.
 // While a watch is on and has still to pay, the shown screen counts as being there: the Station does not go to rest until it has paid.
-export function watchHolds(h) {
-  return watchPending({ st: h.st, sv: h.sv, screen: h.ui.screen, idle: h.ui.idle, habId: h.ui.hab.id });
+export function watchHolds(host) {
+  return watchPending({ st: host.st, sv: host.sv, screen: host.ui.screen, idle: host.ui.idle, habId: host.ui.hab.id });
 }
 export function watch(h, dt) {
   const m = shown(h);
