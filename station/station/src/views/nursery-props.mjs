@@ -421,7 +421,7 @@ export function podView(view, m, spec, req) {
   view.nursery = { row, free, act, when, held, lean: lean ? lean.at : null };
   // Grow it is the foot's ✓ word, which the rooms' line hits itself
   view.areas = [{ id: "letgo", rect: Z.letgo.rect }, ...(held ? [{ id: "slot", rect: Cz.slot.rect }] : []),
-    ...(lean ? faces.map((face, at) => ({ id: "lean." + at, rect: [face.x - 4, face.y - 4, face.d + 8, face.d + 8] })) : [])];
+    ...(lean ? faces.map((face, at) => ({ id: "lean." + at, rect: [face.x + (face.d - 48) / 2, face.y + (face.d - 48) / 2, 48, 48] })) : [])];
   return view;
 }
 
