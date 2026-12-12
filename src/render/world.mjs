@@ -284,12 +284,17 @@ function piece_in_sight(sc, feature_i, marks) {
   return piece_shown(sc, feature_i) === 1 && find_seen(sc, sc.lv.feat_x[feature_i] + APRON, sc.lv.feat_y[feature_i] + APRON) === 1 ? 1 : 0;
 }
 
+// Does the pawn stand in front of the piece at `feature_i` (his feet sort below the piece's)? Then the piece must not be drawn over him.
+function pawn_in_front(sc, feature_i) {
+  return sc.fx.pl.y - APRON * TILE + PAWN_SORT > sc.lv.feat_y[feature_i] * TILE + PIECE_STONE_SORT ? 1 : 0;
+}
+
 // The stones and cups with nothing to take stand among the props (the ones with something to take are drawn
-// over the crowns), then the tufts.
+// over the crowns, unless the pawn stands in front of them: then they stand among the props too), then the tufts.
 function extra_pieces(sc) {
   if (sc.pieces_art === null || sc.pieces_art === undefined) return;
   for (let feature_i = 0; feature_i < sc.lv.feat_n; feature_i++) {
-    if (piece_in_sight(sc, feature_i, 0) === 1 && piece_takeable(sc, feature_i) === 0)
+    if (piece_in_sight(sc, feature_i, 0) === 1 && (piece_takeable(sc, feature_i) === 0 || pawn_in_front(sc, feature_i) === 1))
       extra_add(sc.lv.feat_y[feature_i] * TILE + PIECE_STONE_SORT, feature_i);
   }
   const pieces = game_here(sc.game).piece;
@@ -315,7 +320,7 @@ function marks_draw(port, sc) {
 function over_pieces(port, sc) {
   if (sc.pieces_art === null || sc.pieces_art === undefined) return;
   for (let feature_i = 0; feature_i < sc.lv.feat_n; feature_i++) {
-    if (piece_in_sight(sc, feature_i, 0) === 1 && piece_takeable(sc, feature_i) === 1) piece_draw(port, sc.pieces_art, sc, feature_i);
+    if (piece_in_sight(sc, feature_i, 0) === 1 && piece_takeable(sc, feature_i) === 1 && pawn_in_front(sc, feature_i) === 0) piece_draw(port, sc.pieces_art, sc, feature_i);
   }
 }
 
