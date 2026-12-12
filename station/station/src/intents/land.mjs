@@ -179,8 +179,12 @@ function closeDiary(pods) { pods.diary = null; pods.follow.cam = 0; }
 // The green key in the close view: her card, the list's own, with Bring back (carry.mjs "landcard").
 export function seeHer(host) {
   const pods = podsOf(host), follow = pods.follow; if (!follow) return;
-  const back = pods.landBack; leave(host);
-  Object.assign(host.ui.viv, { view: "wall", filter: "tucked", row0: 0, f: null, pick: null, last: follow.id, landReturn: back });
+  const back = pods.landBack, viv = host.ui.viv, was = { ...viv }, card = { view: "wall", filter: "tucked", row0: 0, f: null, pick: null, last: follow.id, landReturn: back };
+  // Her card's picture may not be in yet: the card throws MasterPending, and core.mjs presses this key again when the file is in. That must find
+  // the close view as it was, so the card is asked for first and put back; only then does the view change.
+  try { Object.assign(viv, card); openLandCard(host, follow.id); } finally { Object.assign(viv, was); }
+  leave(host);
+  Object.assign(viv, card);
   openLandCard(host, follow.id);
 }
 
