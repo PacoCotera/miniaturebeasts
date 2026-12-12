@@ -15,8 +15,8 @@ import { arrivalView } from "./arrival-props.mjs";
 import { newTagOf } from "./new-tag.mjs";
 import { dims, slots, firstFor } from "../shelf-layout.mjs";
 import { cassetteRows, leanModel } from "../cassette-shelf.mjs";
-import { podOfRow, rowRefusal, CASSETTE_ESSENCE } from "../cassette-use.mjs";
-import { lineWidth, carryWords, costWords, slotWords, slotPic, carriedBlocks, ownWords } from "./cassette-props.mjs";
+import { podOfRow, rowRefusal, essenceOf } from "../cassette-use.mjs";
+import { lineWidth, carryWords, costWords, slotWords, slotPic, caseIcon, carriedBlocks, ownWords } from "./cassette-props.mjs";
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
@@ -134,7 +134,7 @@ function capsuleMark(held, x, Z, text) {
   const left = x + Math.round((cap.w - wide) / 2), top = cap.y + mk.dy;
   text(name, left + mk.padX + mk.icon.d + mk.gap, top + mk.baseline, mk.role, "l");
   return {
-    rect: [left, top, wide, mk.h], icon: { id: ci.id, window: ci.window },
+    rect: [left, top, wide, mk.h], icon: caseIcon(ci, held.rare === true),
     iconAt: [left + mk.padX, top + Math.round((mk.h - mk.icon.d) / 2), mk.icon.d, mk.icon.radius],
     glass: [x + mk.glass.dx, cap.y + mk.glass.dy, mk.glass.d, mk.glass.radius]
   };
@@ -190,7 +190,7 @@ function cassetteRowPic(slot, row, scene) {
   return {
     k: slot.index, x: Sh.x, y, w: Sh.w, h: Sh.h, radius: Sh.radius, ringBorder: Sh.ring.border, ring: ring.z === "shelf" && ring.i === slot.index,
     dim: hand ? Hd.dim : 0,
-    icon: { id: Cs.icon.id, window: Cs.icon.window, d: Cs.icon.d, radius: Cs.icon.radius, x: Cs.icon.x, y: y + Cs.icon.dy }
+    icon: { ...caseIcon(Cs.icon, row.rare), d: Cs.icon.d, radius: Cs.icon.radius, x: Cs.icon.x, y: y + Cs.icon.dy }
   };
 }
 // The words on a capsule's badge.
@@ -377,8 +377,8 @@ function actOf(ui, held, free, Sg, Sw) {
   return { act, asking, okWord: word[act] };
 }
 // The foot of a pod's page: the ✓ word (with the price when it asks), the way back.
-const footLine = (okWord, asking, spec) => ({
-  ok: okWord, ...(asking ? { price: S.priceText(0, 0, CASSETTE_ESSENCE) } : {}), back: spec.strings.nursery.crumb, subject: "", need: ""
+const footLine = (okWord, asking, spec, held) => ({
+  ok: okWord, ...(asking ? { price: S.priceText(0, 0, essenceOf(held)) } : {}), back: spec.strings.nursery.crumb, subject: "", need: ""
 });
 // The lean's parts of the page's picture (6a, 6b): the blue ring on the face of the parent whose copy gives way, and the two small arrows.
 const leanPic = (faces, lean, arrows, Gown) => {
@@ -425,11 +425,11 @@ function podPage(view, parts) {
   const { st, ui, spec, req, texts, row, zone, pair, Cz, faces, land, lean, arrows, held, free, when, act, asking, okWord } = parts;
   const flag = goalReach(st, row) ? zone.title.mark : null, wide = spec.regions.page.wide, pic = { size: wide.rect.slice(2), left: zone.left, panel: zone.panel, shelfTop: zone.shelfTop, goal: flag ? { id: flag.id, x: flag.x, y: flag.y } : null, pod: { id: podId(req, row.species), w: zone.pod.w, cx: zone.pod.cx, foot: zone.pod.foot }, faces, bars: land.bars, cards: land.cards, ring: null,
     letgo: [...zone.letgo.rect, zone.letgo.radius], letgoRing: act === "letgo",
-    cassette: held ? slotPic(spec, Cz, act) : null,
+    cassette: held ? slotPic(spec, Cz, act, held.cassette?.reach === true) : null,
     lean: lean ? leanPic(faces, lean, arrows, pair.own) : null };
   const stage = req({ kind: "podpage", id: `podpage:${hash(JSON.stringify(pic))}`, ...pic });
   view.page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
-  view.line = footLine(okWord, asking, spec);
+  view.line = footLine(okWord, asking, spec, held);
   // the foot is the rooms' own: ✓ says Grow it or Let it go, Back says where it goes
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = ui.first ?? 0;
   view.nursery = { row, free, act, when, held, lean: lean ? lean.at : null };
@@ -443,25 +443,31 @@ function podPage(view, parts) {
 // painting of the case on the left; on the right where it was found, what it carries in the kind's own bars and cards
 // (a reading: nothing on them presses), whose bed it is and where it goes. The foot's ✓ "Choose a pod"
 // is the page's one act (the in-hand step is the next slice); ← goes back to the shelf, the ring on its row.
+// The words over a cassette's page: its title (the rare one says so), where it was found, and what it carries.
+function cassetteHead(text, zone, Sg, row, Kind) {
+  const where = row.placeKey ? ", " + S.placeAt(row.placeKey) : "";
+  text(row.rare ? Sg.rareTitle : Sg.title, zone.title.x, zone.title.baseline, zone.title.role, "l");
+  text(fill(Sg.sub, { Kind, Name: row.owner, where }), zone.origin.x, zone.origin.baseline, zone.origin.role, "l");
+  text(Sg.head, zone.head.x, zone.head.baseline, zone.head.role, "l");
+  text(row.rare ? Sg.rareNote : Sg.note, zone.head.noteX, zone.head.baseline, zone.head.noteRole, "l");
+}
 export function cassetteView(view, ctx, spec, req) {
   const { st, ui } = ctx, zone = spec.regions.page.cassettepage, Sg = spec.strings.cassette, texts = [];
   const row = cassetteRows(st).find((each) => each.key === ui.cassetteKey) ?? null;
   if (!row) return nurseryView(view, { ...ctx, ui: { ...ui, view: "nursery" } }, spec, req);   // it left the shelf: back to the shelf
   const text = textIn(texts), Kind = S.cap(frameOf(row.species)?.species.name ?? ""), name = row.owner;
-  text(Sg.title, zone.title.x, zone.title.baseline, zone.title.role, "l");
-  const where = row.placeKey ? ", " + S.placeAt(row.placeKey) : "";
-  text(fill(Sg.sub, { Kind, Name: name, where }), zone.origin.x, zone.origin.baseline, zone.origin.role, "l");
-  text(Sg.head, zone.head.x, zone.head.baseline, zone.head.role, "l");
-  text(Sg.note, zone.head.noteX, zone.head.baseline, zone.head.noteRole, "l");
+  cassetteHead(text, zone, Sg, row, Kind);
   const { bars, cards, y } = carriedBlocks(row, { text, blocks: zone.blocks, species: row.species }), lines = zone.lines;
-  text(fill(Sg.story, { Name: name, Kind, there: row.place ? Sg.there : "" }), lines.x, y + lines.dy, lines.role, "l");
-  text(fill(Sg.goes, { Kind }), lines.x, y + lines.dy + lines.pitch, lines.role, "l");
+  // the rare one's page: its two sentences, then where it goes; Rowan's bed line gives way to them (the room is the page's)
+  const goes = fill(Sg.goes, { Kind }), story = fill(Sg.story, { Name: name, Kind, there: row.place ? Sg.there : "" });
+  const said = row.rare ? [...Sg.rareGoes, goes] : [story, goes];
+  said.forEach((line, at) => text(line, lines.x, y + lines.dy + at * lines.pitch, lines.role, "l"));
   const icon = spec.regions.page.nursery.shelf.cassettes.icon, wide = spec.regions.page.wide;
-  const pic = { size: wide.rect.slice(2), left: zone.left, panel: zone.panel, art: zone.art, icon: { id: icon.id, window: icon.window },
-    bars, cards };
+  const art = row.rare ? { ...zone.art, id: zone.art.rareId } : zone.art;
+  const pic = { size: wide.rect.slice(2), left: zone.left, panel: zone.panel, art, icon: caseIcon(icon, row.rare), bars, cards };
   const stage = req({ kind: "cassettepage", id: `cassettepage:${hash(JSON.stringify(pic))}`, ...pic });
   view.page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
-  view.line = { ok: Sg.choose, back: Sg.back, subject: Sg.subject, need: "" };
+  view.line = { ok: Sg.choose, back: Sg.back, subject: row.rare ? Sg.rareSubject : Sg.subject, need: "" };
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = ui.first ?? 0;
   view.nursery = { cassette: row };
   view.areas = [];

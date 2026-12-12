@@ -67,7 +67,7 @@ function ordinaryCassette(frame, seed, queue, owner, nth) {
 
 // The set of a realm for one kind: [{ owner: a wild one's id, cassette }] in the order made. `frame` is the kind's frame, `ids` the realm's
 // wild ones of that kind. Fewer wild ones than the set's size give fewer cassettes (a cassette is always one wild one's).
-// The rare cassette is held back (not made) until the field, shelf and page carry it: the next job passes { rare: true }.
+// The rare cassette is made only when asked ({ rare: true }): the Companion's field asks for it (src/platform/cassettes.mjs).
 export function realmCassettes(frame, seed, ids, markedId = null, { rare: withRare = false } = {}) {
   const species = frame.species.id, rare = withRare ? rareLook(frame) : null;
   const genomes = ids.map((id) => wildGenome(frame, seed, id, markedId));

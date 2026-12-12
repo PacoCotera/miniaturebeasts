@@ -1,5 +1,5 @@
 {
- "total": 2674555,
+ "total": 2674589,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -11,10 +11,10 @@
   "render/decals-small.mjs Uint8Array(FULL_MAX)": 131072,
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 52662,
+  "the game record, without its places": 52676,
   "a level x 3": 32499
  },
- "internal": 186139,
+ "internal": 186173,
  "raises": [
   {
    "before": 2496710,
@@ -539,6 +539,17 @@
    ],
    "why": "cassettes (cassettes-build-1a2): each cassette's state, place and tile in the game record, 40 bytes; the lead allowed this raise and nothing else",
    "commit": "29314b1d6"
+  },
+  {
+   "before": 2674555,
+   "after": 2674589,
+   "rows": [
+    "the total: 2674555 -> 2674589",
+    "the internal rows: 186139 -> 186173",
+    "the game record, without its places: 52662 -> 52676"
+   ],
+   "why": "the realm's set holds a sixth cassette (the rare one): one more slot in the cassette record (a few bytes)",
+   "commit": "4ebf39cc9"
   }
  ]
 }

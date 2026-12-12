@@ -31,6 +31,18 @@ const at = (lo, hi, v) => (hi > lo ? clamp01((v - lo) / (hi - lo)) : 0.5);
 // A raw catalogue value (what the cross forecast gives: a pair's land range and its parents) as a place on the kind's bar, 0..1 (the same mapping the dots use).
 export function scaleAt(frame, trait, value) { const { lo, hi } = rangeOf(frame, trait); return at(lo, hi, value); }
 
+// How far a scale reaches past the kind's high end (the Loika's Signature size, past big): the place of the farthest copy the kind's rules
+// know, on the same 0..1 as the bar (1 is the high end; a quarter past it is 1.25), or null for a scale with nothing past its end.
+export function reachPlace(frame, trait) {
+  const { locus, lo, hi } = rangeOf(frame, trait), far = Math.max(...locus.alleles.map((allele) => allele.value));
+  return far > hi && hi > lo ? (far - lo) / (hi - lo) : null;
+}
+// The place of one copy past the kind's high end (1.25 for the far copy), or null for a copy inside the range.
+export function copyReach(frame, trait, copy) {
+  const { locus, lo, hi } = rangeOf(frame, trait), value = copyValue(locus, copy);
+  return value > hi && hi > lo ? (value - lo) / (hi - lo) : null;
+}
+
 // Where a genome stands on a scale: its two copies and their mean (0..1 of the kind's range).
 export function scalePlace(frame, trait, genome) {
   const { locus, lo, hi } = rangeOf(frame, trait), cs = genome.loci[trait.loci[0]];
@@ -38,6 +50,16 @@ export function scalePlace(frame, trait, genome) {
   const vals = (cs.length === 1 ? [cs[0], cs[0]] : cs).map((c) => copyValue(locus, c));
   return { copies: vals.map((v) => at(lo, hi, v)), shows: at(lo, hi, resolveCopies(locus, cs.length === 1 ? [cs[0], cs[0]] : cs)) };
 }
+
+// The same place without the clamp at the high end: a copy past the kind's range reads past 1 (her page's bar, when it shows the stretch).
+export function openPlace(frame, trait, genome) {
+  const { locus, lo, hi } = rangeOf(frame, trait), cs = genome.loci[trait.loci[0]];
+  if (!Array.isArray(cs) || !cs.length || hi <= lo) return null;
+  const pair = cs.length === 1 ? [cs[0], cs[0]] : cs, open = (value) => Math.max(0, (value - lo) / (hi - lo));
+  return { copies: pair.map((copy) => open(copyValue(locus, copy))), shows: open(resolveCopies(locus, pair)) };
+}
+// Whether the genome carries a copy past the kind's range on this scale (the stretch is drawn for those who do).
+export const hasReach = (frame, trait, genome) => (genome.loci[trait.loci[0]] ?? []).some((copy) => copyReach(frame, trait, copy) != null);
 
 // The words at the ends and the middle of a scale: the frame's looks, which run in order of value (describe.binLooks).
 export function scaleEnds(trait) {

@@ -20,8 +20,9 @@ export function cassette_extra(sc, slot_base, add, seen) {
 export function cassette_draw(port, art, sc, k) {
   const tx = sc.game.cassette.x[k];
   const ty = sc.game.cassette.y[k];
+  const pic = sc.game.cassette.rare[k] === 1 ? art.cassette_rare : art.cassette;
   const lut = wl_sprite_table(sc.wl, tx + APRON, ty + APRON, port.x, sc.light.art);
-  const left = (tx + APRON) * TILE + PIECE_BOX_DX + art.cassette.dx;
-  const top = (ty + APRON) * TILE + PIECE_BOX_DY + art.cassette.dy;
-  port_blit(port, left, top, art.cassette, lut);
+  const left = (tx + APRON) * TILE + PIECE_BOX_DX + pic.dx;
+  const top = (ty + APRON) * TILE + PIECE_BOX_DY + pic.dy;
+  port_blit(port, left, top, pic, lut);
 }
