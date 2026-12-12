@@ -120,25 +120,36 @@ function placesOf(mibis, ringed, zone) {
 }
 
 // --- the close view (land-follow-1): the same land at CLOSE x, centred on the mibi she follows -----------------------------------------
-// pods.follow = { id, x, y (her tile, fractions while she walks), moving, flip, phase (ms, walk and idle frames) } is kept by intents/land.mjs
-// followTick; nothing of it is saved. The picture is the patch at a whole-number scale and a window of it (the camera) that keeps her near
-// the middle and stops at the patch's edge; the others stand at their places, the same figures at the same scale.
+// pods.follow = { id, x, y (her tile, fractions while she walks), moving, flip, phase (ms, walk and idle frames) } is kept by
+// intents/land.mjs followTick; nothing of it is saved. The picture is the patch at a whole-number scale and a window of it (the
+// camera) that keeps her near the middle and stops at the patch's edge; the others stand at their places, at the same scale.
 const patchPoint = (patch, tx, ty) => [patch.at[0] + (tx + 0.5) * patch.tile, patch.at[1] + (ty + 0.5) * patch.tile];
+const clampTo = (value, most) => Math.round(Math.max(0, Math.min(most, value)));
+
+// The animation frame of the one she follows: a walk frame on the way, an idle one (each her own start) at rest.
+function frameOf(follow, close, kind, art, gs) {
+  const base = creature_row_get(art.rows, kind, CREATURE_ROW_FIRST), idle = (CREATURE_GAME_KINDS >> kind) & 1 ? CREATURE_IDLE_FRAMES : 1;
+  const walking = follow.moving && idle > 1 ? CREATURE_WALK_FRAMES : 0;
+  if (walking) return base + CREATURE_IDLE_FRAMES + (Math.floor(follow.phase / close.stepMs) % walking);
+  return base + (Math.floor(follow.phase / close.idleMs) + ((gs >>> 4) % idle)) % idle;
+}
+
 export function closeOf(st, patchId, zone, follow) {
   const patch = landPatch(patchId), scale = zone.close.scale, [width, height] = zone.rect.slice(2), top = zone.at[1];
   const [hx, hy] = patchPoint(patch, follow.x, follow.y), view = [width - zone.at[0], height - top];
-  const cam = [Math.round(Math.max(0, Math.min(patch.w * scale - view[0], hx * scale - view[0] / 2))), Math.round(Math.max(0, Math.min(patch.h * scale - view[1], hy * scale - view[1] / 2)))];
-  const onScreen = (tx, ty) => { const [px, py] = patchPoint(patch, tx, ty); return [Math.round(zone.at[0] + px * scale - cam[0]), Math.round(top + py * scale - cam[1])]; };
+  const cam = [clampTo(hx * scale - view[0] / 2, patch.w * scale - view[0]), clampTo(hy * scale - view[1] / 2, patch.h * scale - view[1])];
+  const onScreen = (tx, ty) => {
+    const [px, py] = patchPoint(patch, tx, ty);
+    return [Math.round(zone.at[0] + px * scale - cam[0]), Math.round(top + py * scale - cam[1])];
+  };
   const mibis = mibisOf(st, patchId, zone).map((one) => {
     const mine = one.id === follow.id, [tx, ty] = mine ? [follow.x, follow.y] : one.tile.split(",").map(Number), [x, y] = onScreen(tx, ty);
     return { ...one, x, y, mine, tx, ty };
   });
   const first = mibis.find((one) => one.mine);
   if (first) {
-    const art = landCreatures(), mine = S.tuckedAway(st).find((one) => one.id === follow.id), kind = KIND[first.species];
-    const base = creature_row_get(art.rows, kind, CREATURE_ROW_FIRST), idle = (CREATURE_GAME_KINDS >> kind) & 1 ? CREATURE_IDLE_FRAMES : 1;
-    const walking = follow.moving && idle > 1 ? CREATURE_WALK_FRAMES : 0;
-    first.frame = walking ? base + CREATURE_IDLE_FRAMES + (Math.floor(follow.phase / zone.close.stepMs) % walking) : base + (Math.floor(follow.phase / zone.close.idleMs) + ((mine.gs >>> 4) % idle)) % idle;
+    const gs = S.tuckedAway(st).find((one) => one.id === follow.id).gs;
+    first.frame = frameOf(follow, zone.close, KIND[first.species], landCreatures(), gs);
     first.flip = follow.flip; first.ground = patch.classes[Math.round(follow.y)]?.[Math.round(follow.x)] ?? first.where;
   }
   return { mibis, cam, scale, first };
@@ -153,16 +164,21 @@ function lineOf(st, one, follow, Sg, now) {
 }
 
 function closeView(view, model, spec, req) {
-  const { st, ui } = model, zone = spec.regions.page.land, Sg = spec.strings.nursery.land, texts = [], id = landPatchOf(landSeed(st)), follow = ui.follow;
-  const { mibis, cam, scale, first } = closeOf(st, id, zone, follow), tag = zone.close, [width, height] = zone.rect.slice(2);
-  const shown = mibis.filter((one) => one.x > -tag.touch.w && one.x < width + tag.touch.w && one.y > zone.at[1] && one.y < height + tag.touch.up);
+  const { st, ui } = model, zone = spec.regions.page.land, Sg = spec.strings.nursery.land, texts = [], id = landPatchOf(landSeed(st));
+  const follow = ui.follow, { mibis, cam, scale, first } = closeOf(st, id, zone, follow), tag = zone.close, [width, height] = zone.rect.slice(2);
+  const inView = (one) => one.x > -tag.touch.w && one.x < width + tag.touch.w && one.y > zone.at[1] && one.y < height + tag.touch.up;
+  const shown = mibis.filter(inView);
   const figures = shown.map((one) => ({ id: one.id, frame: one.frame, flip: one.flip, x: one.x, y: one.y }));
-  const areas = shown.filter((one) => !one.mine).slice(0, zone.touch.max).map((one) => ({ id: "mibi." + one.id, rect: [one.x - tag.touch.w / 2, one.y - tag.touch.up, tag.touch.w, tag.touch.h] }));
-  const marks = ringAndLabel(first, { ...zone, ring: { ...zone.ring, rx: zone.ring.rx * scale, ry: zone.ring.ry * scale, dy: zone.ring.dy * scale }, touch: { ...zone.touch, up: tag.touch.up }, label: { ...zone.label, gap: tag.labelGap } }, texts);
+  const areaOf = (one) => ({ id: "mibi." + one.id, rect: [one.x - tag.touch.w / 2, one.y - tag.touch.up, tag.touch.w, tag.touch.h] });
+  const areas = shown.filter((one) => !one.mine).slice(0, zone.touch.max).map(areaOf);
+  const ring = { ...zone.ring, rx: zone.ring.rx * scale, ry: zone.ring.ry * scale, dy: zone.ring.dy * scale };
+  const marks = ringAndLabel(first, { ...zone, ring, touch: { ...zone.touch, up: tag.touch.up }, label: { ...zone.label, gap: tag.labelGap } }, texts);
   const pic = { size: [width, height], at: zone.at, ground: zone.ground, patch: id, scale, cam, figures, badges: [], ...marks, plate: tag.line.plate };
   texts.push(wordsAt(lineOf(st, first, follow, Sg, model.now ?? Date.now()), tag.line.x, tag.line.w, tag.line.baseline, tag.line.role));
   const stage = req({ kind: "landview", id: `landview:${id}:${hash(JSON.stringify(pic))}`, ...pic });
-  view.page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
+  view.page = {
+    name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts },
+  };
   view.line = { ok: fill(Sg.ok, { name: S.cap(first.name) }), back: Sg.crumbClose, subject: " ", need: "" };
   view.top = { readout: { text: Sg.foot, mark: null } };
   view.areas = areas;
@@ -170,8 +186,14 @@ function closeView(view, model, spec, req) {
   return view;
 }
 
+// She is followed only while she is still on the land.
+const followed = (model, zone) => {
+  const follow = model.ui?.follow;
+  return !!follow && mibisOf(model.st, landPatchOf(landSeed(model.st)), zone).some((one) => one.id === follow.id);
+};
+
 export function landView(view, model, spec, req) {
-  if (model.ui?.follow && mibisOf(model.st, landPatchOf(landSeed(model.st)), spec.regions.page.land).some((one) => one.id === model.ui.follow.id)) return closeView(view, model, spec, req);
+  if (followed(model, spec.regions.page.land)) return closeView(view, model, spec, req);
   const { st, ui } = model, zone = spec.regions.page.land, Sg = spec.strings.nursery.land, texts = [], id = landPatchOf(landSeed(st));
   const mibis = mibisOf(st, id, zone), none = !mibis.length && !S.tuckedAway(st).length, ringed = ringedOf(mibis, ui?.landRing);
   const { figures, badges, areas } = placesOf(mibis, ringed, zone);
