@@ -116,7 +116,8 @@ export function podsBody() {
   if (p.diary && body.diaryMax != null) p.diary.max = body.diaryMax;   // how far her diary can move on (the list's last first row that fills the panel)
   if (body.first !== (p.first ?? 0)) { p.first = body.first; body = podsProps(model(), SPECS.pods, SPECS.frame); }
   if (UI.panel && UI.panel.screen === "pods") UI.panel = null;
-  return p.namer ? withNamer(body, namerBuild({ st: G.st, mibi: null, ui: p.namer }, SPECS.namer)) : body;   // the namer over your land's whole view (no mibi)
+  // the namer over your land's whole view (no mibi)
+  return p.namer ? withNamer(body, namerBuild({ st: G.st, mibi: null, ui: p.namer }, SPECS.namer)) : body;
 }
 
 // The living window's inputs the views take from the host: the Station time (seconds of the day; the developer's "Station time" or the clock), the rest rules (vivarium.json rules.rest) and whether

@@ -26,7 +26,9 @@ export function dispatch(h, { screen, target, verb, first }) {
   const c = h.ui.carry;   // a carry (carry.mjs) lasts while the player is on the screen it landed on: ← there goes back to where it started; ✓ and any room key end it (a room key sets its own)
   if (c) {
     if (h.ui.screen !== c.to) h.ui.carry = null;
-    else if (verb === "back" && !h.ui.panel && !h.ui.hab?.namer && !h.ui.pods?.namer && !h.ui.hab?.placer && !h.ui.hab?.hatchcard) return frame.uncarry(h);
+    else if (verb === "back" && !h.ui.panel && !h.ui.hab?.namer && !h.ui.pods?.namer && !h.ui.hab?.placer && !h.ui.hab?.hatchcard) {
+      return frame.uncarry(h);
+    }
     else if (verb === "confirm") h.ui.carry = null;
   }
   if (verb && (verb.startsWith("room:") || verb === "wake")) return frame.intent(h, target, verb);

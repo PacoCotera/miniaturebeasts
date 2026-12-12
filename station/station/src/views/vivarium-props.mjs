@@ -104,7 +104,8 @@ const firstLive = (plates) => (plates.find((p) => !p.held) ?? plates[0])?.id ?? 
 // The state line of the card (§2, §6): its one state's words, or "" (young has no word; an adult with nothing to report has no line)
 export function stateWords(st, sv, m, settings, Sg) {
   const key = markOf(st, sv, m, settings, true), T = Sg.state;
-  if (S.inStore(m)) return landWord(st, fill(T.tucked, { n: (m.tucked.turn | 0) + 1 }));   // the turn as the top bar counts it (the rules count from 0)
+  // the turn as the top bar counts it (the rules count from 0)
+  if (S.inStore(m)) return landWord(st, fill(T.tucked, { n: (m.tucked.turn | 0) + 1 }));
   if (key === "companionAway") return T.away; if (key === "companionDocked") return T.docked;
   if (key === "bonded") return T.bonded; if (key === "elder") return T.elder;
   return "";

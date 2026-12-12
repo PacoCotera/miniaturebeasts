@@ -23,11 +23,15 @@ export function reasonOf(spec, st, mibi, text) {
 // The namer is in ui.hab.namer over a mibi up close, in ui.pods.namer over your land's whole view (mode "land", no mibi).
 export const namerOf = (host) => (host.ui.screen === "pods" ? host.ui.pods.namer : host.ui.hab.namer) ?? null;
 // A screen's body with the namer's overlay, its bottom line and its pictures on it.
-export const withNamer = (body, nb) => { body.props.overlay = nb.overlay; body.line = nb.line; body.requests = [...body.requests, ...nb.requests]; return body; };
+export const withNamer = (body, nb) => {
+  body.props.overlay = nb.overlay; body.line = nb.line; body.requests = [...body.requests, ...nb.requests];
+  return body;
+};
 
 export function namerBuild(m, spec) {
   const { st, mibi, ui } = m, Sg = spec.strings, sk = Sg.keys, caps = capsOf(ui), labels = gridOf(spec, ui), isFull = full(ui);
-  const land = ui.mode === "land", own = land ? landNameOf(st) ?? "Your land" : mibi.name;   // over your land there is no mibi: the land's own name is the one kept
+  // over your land there is no mibi: the land's own name is the one kept
+  const land = ui.mode === "land", own = land ? landNameOf(st) ?? "Your land" : mibi.name;
   const problem = S.nameProblem(st, land ? null : mibi, ui.text, true), species = land ? "" : S.spName(mibi);
   const reason = ui.say ? ui.say.text : reasonOf(spec, st, land ? null : mibi, ui.text);
   const names = S.peekNames(st, land ? null : mibi, 12), startOfName = ui.fs !== "typed";

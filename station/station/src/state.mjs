@@ -1242,7 +1242,8 @@ export function makeRoomFor(st, sv, id, victim, settings = DEFAULT_SETTINGS) {
 export function youngToLand(st, sv, id, settings = DEFAULT_SETTINGS, now = Date.now()) {
   if (youngCapsule(st, id) < 0) return { ok: false, key: "gone" };
   const block = tuckBlock(st, sv, mibiById(st, id)); if (block) return { ok: false, ...block };
-  const young = leaveCapsule(st, id, now); diaryNote(st, young, { kind: "hatched", land: true, ...(landNameOf(st) ? { landName: landNameOf(st) } : {}) }, now);
+  const young = leaveCapsule(st, id, now);
+  diaryNote(st, young, { kind: "hatched", land: true, ...(landNameOf(st) ? { landName: landNameOf(st) } : {}) }, now);
   return tuckAway(st, sv, young, now);
 }
 // Return a mibi to the wild: no Essence (owner 2026-10-28 23:16), a field-guide note, the release handed to the
@@ -1505,7 +1506,8 @@ export function tuckAway(st, sv, m, now = Date.now()) {
   st.tuckSeq = (st.tuckSeq | 0) + 1;
   m.tucked = { turn: st.turn | 0, seq: st.tuckSeq, ...(now >= GOOD_CLOCK ? { at: now } : {}), from: room };
   m.room = m.slot = null; m.bay = null;
-  if (room != null) diaryNote(st, m, { kind: "tucked", ...(landNameOf(st) ? { landName: landNameOf(st) } : {}) }, now);   // a young sent from her capsule held no place: "Hatched on your land"
+  // a young sent from her capsule held no place: "Hatched on your land"
+  if (room != null) diaryNote(st, m, { kind: "tucked", ...(landNameOf(st) ? { landName: landNameOf(st) } : {}) }, now);
   logEv(st, "Tucked " + m.name + " away" + (room == null ? "" : " · its place in the " + roomName(st, room) + " room is free"));   // a young sent to the land from her capsule held no place
   return { ok: true, room };
 }

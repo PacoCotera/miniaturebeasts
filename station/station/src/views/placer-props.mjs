@@ -49,7 +49,9 @@ const landView = (model, request) => {
 function railCards(model, slot, words) {
   const { st, settings } = model, light = model.light ?? "day";
   return railIds(st, settings).map((id) => {
-    if (id === LAND) return { id, kind: "land", picture: "", name: landWord(st, words.land), count: words.landCount, dots: 0, line: words.landLine };
+    if (id === LAND) {
+      return { id, kind: "land", picture: "", name: landWord(st, words.land), count: words.landCount, dots: 0, line: words.landLine };
+    }
     const room = roomOf(id), residents = S.inRoom(st, room).length, chip = roomData(room).chip;
     const line = S.freeSlot(st, room) >= 0 ? words.free : residents < S.ROOM ? words.settling : words.full;
     const picture = chip?.includes("128x32") ? slot(withLight(chip, light), CHIP_SIZE) : "";

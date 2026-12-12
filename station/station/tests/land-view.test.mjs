@@ -207,9 +207,16 @@ test("the close view: ▶ and ◀ follow the next and the previous mibi of the w
 
 // Naming your land (land-name-1)
 const namerSpec = JSON.parse(readFileSync(path.join(ui, "specs/station/namer.json"), "utf8"));
-const landHost = (st) => { const h = { st, ui: { screen: "pods", pods: { view: "nursery" }, viv: {}, hab: {} }, specs: { namer: namerSpec, frame: { regions: { plate: { showMs: 1 } } } }, goto() {}, save() {}, at() {}, play() {}, motion: () => false }; return h; };
+const landHost = (st) => ({
+  st, ui: { screen: "pods", pods: { view: "nursery" }, viv: {}, hab: {} },
+  specs: { namer: namerSpec, frame: { regions: { plate: { showMs: 1 } } } },
+  goto() {}, save() {}, at() {}, play() {}, motion: () => false,
+});
 test("the first opening with someone living there asks the name once; a land with nobody asks nothing", () => {
-  const empty = landHost(S.freshSt("w1", 5, 1000)); openLand(empty); assert.equal(empty.ui.pods.namer ?? null, null); assert.ok(!empty.st.landAsked);
+  const empty = landHost(S.freshSt("w1", 5, 1000));
+  openLand(empty);
+  assert.equal(empty.ui.pods.namer ?? null, null);
+  assert.ok(!empty.st.landAsked);
   const h = landHost(world(2)); h.ui.viv = {}; openLand(h);
   assert.equal(h.ui.pods.namer.mode, "land"); assert.equal(h.ui.pods.namer.text, "Your land"); assert.ok(h.st.landAsked);
   h.ui.pods.namer = null; openLand(h); assert.equal(h.ui.pods.namer ?? null, null, "asked once, never again by itself");
@@ -220,7 +227,11 @@ test("✓ with a name keeps it; ✓ on the unchanged words keeps Your land; the 
   openLandNamer(h); const n = h.ui.pods.namer; n.text = "Hollow"; n.fs = "typed"; namerIntent(h, "act.done", "confirm");
   assert.equal(landNameOf(h.st), "Hollow"); assert.equal(namerOf(h), null);
   assert.equal(landWord(h.st, "She is on your land"), "She is on Hollow"); assert.equal(landWord(h.st, "Your land"), "Hollow");
-  openLandNamer(h); assert.equal(h.ui.pods.namer.text, "Hollow", "a rename starts from the name"); h.ui.pods.namer.text = "Your land"; h.ui.pods.namer.fs = "typed"; namerIntent(h, "act.done", "confirm");
+  openLandNamer(h);
+  assert.equal(h.ui.pods.namer.text, "Hollow", "a rename starts from the name");
+  h.ui.pods.namer.text = "Your land";
+  h.ui.pods.namer.fs = "typed";
+  namerIntent(h, "act.done", "confirm");
   assert.equal(landNameOf(h.st), null, "Your land again");
   assert.equal(landWord(h.st, "She is on your land"), "She is on your land");
 });
@@ -230,7 +241,12 @@ test("a refused name is not saved; the namer asks the land's name in its own lin
   const nb = namerBuild({ st, mibi: null, ui: n }, namerSpec); assert.equal(nb.line.subject, namerSpec.strings.landContext);
 });
 test("new diary lines carry the name; old ones keep their words", () => {
-  const st = world(1); S.seedAdults(st, "S01", 9, 2, settings); st.landName = "Hollow"; const m = st.mibis.find((x) => !x.tucked); m.born = 1; S.tuckAway(st, { carried: [] }, m, Date.UTC(2026, 9, 30));
+  const st = world(1);
+  S.seedAdults(st, "S01", 9, 2, settings);
+  st.landName = "Hollow";
+  const m = st.mibis.find((x) => !x.tucked);
+  m.born = 1;
+  S.tuckAway(st, { carried: [] }, m, Date.UTC(2026, 9, 30));
   const kinds = (x) => x.diary.filter((d) => d.kind === "tucked").map((d) => d.landName ?? null);
   assert.deepEqual(kinds(st.mibis[0]), [null]); assert.deepEqual(kinds(m), ["Hollow"]);
 });

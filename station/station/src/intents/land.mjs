@@ -27,7 +27,8 @@ export function openLand(host, back = null) {
   });
   delete host.ui.viv.landReturn;
   host.goto("pods");
-  if (!host.st.landAsked && S.tuckedAway(host.st).length) openLandNamer(host);   // the first time its whole view opens with someone living there: the namer asks its name, once
+  // the first time its whole view opens with someone living there: the namer asks its name, once
+  if (!host.st.landAsked && S.tuckedAway(host.st).length) openLandNamer(host);
 }
 
 function leave(host) {

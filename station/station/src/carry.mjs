@@ -29,7 +29,8 @@ const livingMibi =(st, id) => { const x = id != null ? S.mibiById(st, id) : null
 // What the ring is on: { kind: "mibi", mibi } | { kind: "bud", species } | { kind: "species", species } | null.
 export function subjectOf(m) {
   const { st, ui } = m, sc = ui.screen;
-  if (sc === "pods" && ui.pods?.view === "land" && !ui.pods.follow && ui.pods.page == null) return { kind: "land" };   // her whole view: the green key names it (land-name-1)
+  // her whole view: the green key names it (land-name-1)
+  if (sc === "pods" && ui.pods?.view === "land" && !ui.pods.follow && ui.pods.page == null) return { kind: "land" };
   if (sc === "pods" && ui.pods?.view === "land" && ui.pods.follow) {   // her close view on your land (land-diary-1)
     const x = livingMibi(st, ui.pods.follow.id);
     return x ? { kind: "landMibi", mibi: x } : null;

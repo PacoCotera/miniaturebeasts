@@ -11,7 +11,8 @@ export function openLandNamer(host) {
   host.st.landAsked = true;
   host.ui.pods.namer = fresh("land", null, landNameOf(host.st) ?? "Your land");
 }
-// Opens over the mibi up close: the field holds its name selected, capitals, the letters page, the ring on Done (focus.initial). `mode`: "meet" (the first ✓ of the meet) or "rename" (✓ on the name tag).
+// Opens over the mibi up close: the field holds its name selected, capitals, the letters page, the ring on Done (focus.initial).
+// `mode`: "meet" (the first ✓ of the meet) or "rename" (✓ on the name tag).
 export function openNamer(h, mibi, mode) { h.ui.hab.namer = fresh(mode, mibi.id, mibi.name); }
 const fresh = (mode, id, text) => ({ mode, id, text, fs: "selected", page: "letters", shift: false, f: "act.done", say: null, sugg: -1 });
 // Closes: nothing written. The ring goes back to the screen beneath: the resident after the meet, the name after a rename (habitat.json focus.entry.namerClosed).

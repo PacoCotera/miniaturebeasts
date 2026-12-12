@@ -26,9 +26,16 @@ export function roomKey(h, key) {
   if (!roomTop(key)) return false;
   const ui = h.ui, was = ui.carry; ui.carry = null; ui.teach = null;
   const plan = key === "home" || was?.key === key ? null : carryPlan(h, key);   // Home never carries; a second tap of the key just carried is the room's top, as today
-  const step = LAND_STEPS[plan?.act]; if (step) { step(h); return true; }   // the land's own steps, not carries: her card from the close view; the namer on the whole view
+  // the land's own steps, not carries: her card from the close view; the namer on the whole view
+  const step = LAND_STEPS[plan?.act];
+  if (step) { step(h); return true; }
   if (plan) { const f = startFlight(h, key, plan); return f ? true : carry(h, key, plan); }
-  ui.sit = null; ui.hab.namer = null; ui.pods.namer = null; ui.hab.placer = null; ui.hab.hatchcard = null;   // a room key closes the overlays
+  // a room key closes the overlays
+  ui.sit = null;
+  ui.hab.namer = null;
+  ui.pods.namer = null;
+  ui.hab.placer = null;
+  ui.hab.hatchcard = null;
   ui.panel = null;
   leaveCargo(h);    // a room key on Cargo finishes an opening as a cut, or closes the end, and opens its section
   endArrival(h);    // a room key on the arrival is Later, and then it acts
