@@ -19,7 +19,7 @@ import { carryPlan, snapshot, restore, subjectOf, cuesOf, ROOM_MARK } from "../c
 export const taughtOf = (st) => { const t = st.taught ?? (st.taught = {}); if (!t.carry) t.carry = {}; if (!Number.isInteger(t.carries)) t.carries = 0; return t; };
 const CUES = (h) => h.specs?.frame?.regions?.cues ?? {};
 
-const LAND_STEPS = { landcard: (h) => seeHer(h), landname: (h) => openLandNamer(h) };
+const LAND_STEPS = { landcard: seeHer, landname: openLandNamer };
 const SCREEN_OF = { home: "home", research: "pods", library: "library", habitat: "vivarium" };
 // A room key: the unpaid choices of Create and the sitting are dropped, and the room's own top opens (Pods: the collection with the ring on the pod that most needs the player; Library: Level 1 with the ring on the species it was last on (ui.lib.l1); Vivarium: the whole, the ring per vivarium.json focus.entry.vivariumKey).
 export function roomKey(h, key) {
