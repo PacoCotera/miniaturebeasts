@@ -10,8 +10,10 @@ import * as S from "../src/state.mjs";
 import { podsBuild } from "../src/views/pods-props.mjs";
 import { landPicture } from "../src/land-picture.mjs";
 import { setLandPatch, setLandCreatures, landPatch, LandPending } from "../src/land-files.mjs";
-import { LAND_PATCHES, landPatchOf, landSeed, spotOf, PLACE_OF } from "../src/land.mjs";
-import { ringStep, ringTap, bandOf } from "../src/views/yourland-props.mjs";
+import { LAND_PATCHES, landPatchOf, landSeed, spotOf } from "../src/land.mjs";
+import { ringStep, ringTap } from "../src/views/yourland-props.mjs";
+import { bandOf, spreadOthers, figureAt, placeAt } from "../src/land-stand.mjs";
+import { landGain } from "../src/light-grade.mjs";
 import { decodePNG } from "../../ui/png.mjs";
 import { walkart_load } from "../../../src/store/walkart.mjs";
 import { creatureart_load } from "../../../src/store/creatureart.mjs";
@@ -107,33 +109,66 @@ test("the pad moves the ring to the nearest mibi that way; a tap on a shared pla
   assert.equal(ringTap(mibis, 3, 3), 4); assert.equal(ringTap(mibis, 4, 3), 3); assert.equal(ringTap(mibis, 1, 4), 3);
 });
 
-test("following her: ✓ opens the close view, she walks on standing ground between places, each in the painting of its ground, on the band, ← and a tap", () => {
-  const st = world(11, ["S01", "S02"]), went = [], pods = { view: "land", page: null, follow: null, landRing: null }, h = { st, specs: { pods: spec }, ui: { pods, viv: {} }, goto: (s) => went.push(s), play: (e) => plays.push(e) }, plays = [];
+test("following her: ✓ opens the close view, she walks on standing ground, each place in its own painting, ← and a tap", () => {
+  const st = world(11, ["S01", "S02"]), went = [], plays = [], pods = { view: "land", page: null, follow: null, landRing: null };
+  const h = { st, specs: { pods: spec }, ui: { pods, viv: {} }, goto: (s) => went.push(s), play: (e) => plays.push(e) };
   landIntent(h, "rail.0", "confirm"); assert.ok(pods.follow, "✓ on the whole view opens the close view"); assert.deepEqual(went, []);
-  const first = pods.follow.id, shot = () => { const v = podsBuild({ st, ui: pods, settings, focus: null }, spec); return { v, r: v.requests.find((q) => q.kind === "landview") }; };
-  let { v, r } = shot(); assert.equal(r.place, PLACE_OF[pods.follow.cls]); assert.match(v.page.scale.texts.at(-1).text, /^\S+, an? \w+, with you .*, (resting|wading)/); assert.equal(v.line.back, "Your land");
-  const patch = landPatch(r.patch), tiles = new Set(), zone = spec.regions.page.land; let moved = false, changes = 0, was = r.place, seen = null;
+  const first = pods.follow.id, shot = () => { const v = podsBuild({ st, ui: pods, settings, focus: null }, spec);
+  return { v, r: v.requests.find((q) => q.kind === "landview") }; };
+  let { v, r } = shot(); assert.equal(r.place, pods.follow.cls);
+  assert.match(v.page.scale.texts.at(-1).text, /^\S+, an? \w+, with you .*, (resting|wading)/); assert.equal(v.line.back, "Your land");
+  const patch = landPatch(r.patch), tiles = new Set(), zone = spec.regions.page.land;
+  let moved = false, changes = 0, was = r.place, seen = null;
   for (let i = 0; i < 400; i++) {
     followTick(h, 100); const f = pods.follow; if (f.moving) moved = true;
-    const [x, y] = [Math.round(f.x), Math.round(f.y)]; tiles.add(patch.classes[y][x]); assert.ok("gprehs".includes(patch.classes[y][x]), "she stays on standing ground: " + patch.classes[y][x]);
-    ({ v, r } = shot()); assert.equal(r.place, PLACE_OF[patch.classes[y][x]], "the painting of the ground under her"); if (r.place !== was) { changes++; was = r.place; } if (v.areas.length) seen = v.areas[0].id;
-    const band = bandOf(zone, pods.follow.cls); for (const fig of r.figures) assert.ok(fig.x >= band.left && fig.x <= band.right && fig.y >= band.back - zone.close.bob.px && fig.y <= band.front, "every figure stands on the band (her bob lifts her a little)");
-    for (const [i, a] of r.figures.entries()) for (const b of r.figures.slice(i + 1)) if (a.mibi !== first && b.mibi !== first) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= zone.close.apart, "the others stand apart");
+    const [x, y] = [Math.round(f.x), Math.round(f.y)]; tiles.add(patch.classes[y][x]);
+    assert.ok("gprehs".includes(patch.classes[y][x]), "she stays on standing ground: " + patch.classes[y][x]);
+    ({ v, r } = shot()); assert.equal(r.place, patch.classes[y][x], "the painting of the ground under her");
+    if (r.place !== was) { changes++; was = r.place; } if (v.areas.length) seen = v.areas[0].id;
+    const band = bandOf(zone, pods.follow.cls);
+    for (const fig of r.figures) {
+      const inside = fig.x >= band.left && fig.x <= band.right && fig.y >= band.back - zone.close.bob.px && fig.y <= band.front;
+      assert.ok(inside, "every figure stands on the band");
+    }
+    const wide = (fig) => (fig.box[2] * fig.height) / fig.box[3], moving = pods.follow.moving;
+    const gap = zone.close.gap;
+    for (const [i, a] of r.figures.entries()) for (const b of r.figures.slice(i + 1)) {
+      if (moving && (a.mibi === first || b.mibi === first)) continue;
+      const apart = Math.abs(a.y - b.y) >= gap.back || Math.abs(a.x - b.x) >= gap.side * Math.max(wide(a), wide(b)) - 1;
+      assert.ok(apart, "figures stand apart (she too, at rest)");
+    }
   }
-  assert.ok(moved, "she walked"); assert.ok(changes === plays.filter((p) => p.kind === "dither").length, "a dither at each change of place"); assert.match(v.page.scale.texts.at(-1).text, /(walking|resting|wading)/);
-  assert.ok(seen, "another mibi stood in her place at some time"); landIntent(h, seen, "confirm"); assert.equal(pods.follow.id, +seen.slice(5), "a tap follows that one");
+  assert.ok(moved, "she walked");
+  assert.ok(changes === plays.filter((p) => p.kind === "dither").length, "a dither at each change of place");
+  assert.match(v.page.scale.texts.at(-1).text, /(walking|resting|wading)/);
+  assert.ok(seen, "another mibi stood in her place at some time"); landIntent(h, seen, "confirm");
+  assert.equal(pods.follow.id, +seen.slice(5), "a tap follows that one");
   landIntent(h, null, "back"); assert.equal(pods.follow, null); assert.equal(pods.view, "land", "← is the whole view");
   const wholeRing = pods.landRing; landIntent(h, "rail.0", "confirm"); assert.equal(pods.follow.id, wholeRing);
 });
 
-test("the six painted places: each shipped file is the signed one shown at 1024 x 512 (places.json), one for each ground she can stand on", () => {
+test("the six painted places: each shipped file is the signed one shown at 1024 x 512 (places.json), one for each standing ground", () => {
   const list = JSON.parse(readFileSync(path.join(ui, "assets/land/places.json"), "utf8")).places;
-  for (const letter of "gprehs") assert.ok(list[PLACE_OF[letter]], "a painting for " + letter);
+  for (const letter of "gprehs") assert.ok(list[letter], "a painting for " + letter);
   for (const [letter, one] of Object.entries(list)) {
     const file = readFileSync(path.join(ui, `assets/land/place-${letter}.png`)), png = decodePNG(file);
     assert.equal(createHash("sha256").update(file).digest("hex"), one.shown, letter + " is the shown file as built");
     assert.deepEqual([png.width, png.height], [1024, 512]);
-    const zone = spec.regions.page.land, made = landPicture({ size: zone.rect.slice(2), at: zone.at, ground: zone.ground, place: letter, figures: [], badges: [], ring: null, label: null, plate: null }, landPatch("7-26"), null, { placeOf: () => ({ w: 1024, h: 512, rgba: png.data }) }).rgba();
-    assert.ok(Buffer.from(made.subarray(zone.at[1] * 4096, (zone.at[1] + 512) * 4096)).equals(Buffer.from(png.data)), letter + ": the picture drawn is the shown file, pixel for pixel");
+    const zone = spec.regions.page.land, bare = { size: zone.rect.slice(2), at: zone.at, ground: zone.ground, place: letter, figures: [] };
+    const made = landPicture(bare, landPatch("7-26"), null, { placeOf: () => ({ w: 1024, h: 512, rgba: png.data }) }).rgba();
+    const drawn = Buffer.from(made.subarray(zone.at[1] * 4096, (zone.at[1] + 512) * 4096));
+    assert.ok(drawn.equals(Buffer.from(png.data)), letter + ": the picture drawn is the shown file, pixel for pixel");
   }
+});
+
+test("a place opens with every figure apart, her entry point included; the night tints the whole view, dusk by half, day not at all", () => {
+  const zone = spec.regions.page.land, gap = zone.close.gap, follow = { cls: "h", depth: 0.5, ox: 10, oy: 10, sx: 512, x: 10, y: 10 };
+  const at = placeAt(zone, follow, 10, 10), her = figureAt(zone, "h", at.x, at.y, 1.1);
+  const others = spreadOthers(zone, follow, her, [1, 2, 3, 4, 5].map((id) => ({ id, tx: 10, ty: 10, ratio: 1.1 })));
+  const all = [her, ...others.map((one) => figureAt(zone, "h", one.x, one.y, one.ratio))];
+  for (const [i, a] of all.entries()) for (const b of all.slice(i + 1)) {
+    assert.ok(Math.abs(a.y - b.y) >= gap.back || Math.abs(a.x - b.x) >= gap.side * Math.max(a.w, b.w), "apart: " + JSON.stringify([a, b]));
+  }
+  assert.ok(Math.abs(landGain("night")[0] - 0.58) < 1e-9, "night is its room gain");
+  assert.equal(landGain("day"), null); assert.ok(landGain("dusk")[1] > 0.78 && landGain("dusk")[1] < 1, "dusk is half of its room tint");
 });

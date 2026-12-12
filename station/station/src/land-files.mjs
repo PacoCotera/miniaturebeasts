@@ -32,7 +32,7 @@ export function landPatch(id) {
 }
 export const landCreatures = () => creatures;
 
-// The painted place of the ground file `file` ("p", "r", "h", "s": land.mjs PLACE_OF), 1024 x 512, or LandPending while it is not in.
+// The painted place of the ground file `file` (the letter of its ground class: g, p, r, e, h, s), 1024 x 512, or LandPending while it is not in.
 export function landPlace(file) {
   const place = PLACES.get(file);
   if (!place) throw new LandPending("place-" + file);

@@ -1,5 +1,6 @@
 {
- "note": "The six painted places of the close view (land-follow-3). signed: the art desk's file (2688 x 1344, sha256), in the internal repo at branch / tools/credit-runner/runs/<job>/place-<letter>.png. shown: the file here, the signed one shown at 1024 x 512 (Lanczos, PIL), sha256 of this file.",
+ "note": "The six painted places of the close view. signed: the art desk's file (2688 x 1344, sha256).",
+ "note2": "shown: the file here, the signed one shown at 1024 x 512 (Lanczos, PIL), sha256 of this file.",
  "places": {
   "g": {
    "signed": "5c3d3d692da447dbb0935e1c1ba2bb29b3fb9d8ef73f4873de3c5556818ef39e",

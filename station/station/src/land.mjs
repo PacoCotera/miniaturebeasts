@@ -137,8 +137,3 @@ export function walkNext(patch, species, gs, from, count) {
   path.shift();   // the tile she is on
   return { path, c: rows[y][x] };
 }
-
-
-// The painted place of each ground class she can stand on (the close view, land-follow-3): art's six signed paintings, one file each in
-// ui/assets/land/place-<letter>.png (the signed 2688 x 1344 file shown at 1024 x 512; ui/assets/land/places.json names each signed file).
-export const PLACE_OF = { g: "g", p: "p", r: "r", e: "e", h: "h", s: "s" };

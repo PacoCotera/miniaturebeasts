@@ -7,9 +7,11 @@ import * as S from "../state.mjs";
 import { fill } from "./words.mjs";
 import { yoursLine } from "../age-words.mjs";
 import { WORD_SPECIES } from "../../../../src/data/species-words.mjs";
-import { landSeed, landPatchOf, spotOf, PLACE_OF } from "../land.mjs";
+import { landSeed, landPatchOf, spotOf } from "../land.mjs";
 import { mibiReq, mibiPictureOf, figureOf as roomBoxOf } from "./home-props.mjs";
 import { landPatch, landCreatures } from "../land-files.mjs";
+import { landGain } from "../light-grade.mjs";
+import { placeAt, herPoint, figureAt, spreadOthers } from "../land-stand.mjs";
 import {
   CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_GAME_KINDS, CREATURE_IDLE_FRAMES, creature_row_get,
 } from "../../../../src/data/creatures.mjs";
@@ -82,17 +84,28 @@ export function ringTap(mibis, ring, id) {
   return at < 0 ? stand.ids[0] : stand.ids[(at + 1) % stand.ids.length];
 }
 
-// The ring and the label of the ringed mibi, in picture pixels: the label under her feet (above her head when the
-// picture ends), its words in `texts`.
-function ringAndLabel(ringed, zone, texts) {
-  const { label: tag, touch, ring } = zone, name = S.cap(ringed.name), [width, height] = zone.rect.slice(2);
-  const across = tag.pad * 3 + tag.face + name.length * tag.charW, centred = Math.round(ringed.x - across / 2);
-  const left = Math.max(tag.edge, Math.min(width - tag.edge - across, centred));
-  let top = ringed.y + tag.gap; if (top + tag.h > height - tag.edge) top = ringed.y - touch.up - tag.gap - tag.h;
-  const faceTop = top + Math.round((tag.h - tag.face) / 2);
+// Would a label at (left, top), `across` wide, cover one of the faces (rects [x, y, w, h])?
+const covers = (faces, left, top, across, high) => faces.some(([fx, fy, fw, fh]) => left < fx + fw && left + across > fx && top < fy + fh && top + high > fy);
+
+// Where the label of the ringed mibi goes: its left and top. Under her feet, or above her head when the picture ends there or another
+// face would be covered. `fit` (the close view): { bottom (the lowest it may reach), gap (feet to label), tall (her height), avoid (faces) }.
+function labelSpot(ringed, zone, across, fit) {
+  const tag = zone.label, [width, height] = zone.rect.slice(2), faces = fit.avoid ?? [];
+  const left = Math.max(tag.edge, Math.min(width - tag.edge - across, Math.round(ringed.x - across / 2)));
+  const under = ringed.y + (fit.gap ?? tag.gap), over = ringed.y - (fit.tall ?? zone.touch.up) - tag.gap - tag.h;
+  const ends = under + tag.h > (fit.bottom ?? height) - tag.edge, hidden = covers(faces, left, under, across, tag.h) && !covers(faces, left, over, across, tag.h);
+  return { left, top: ends || hidden ? over : under };
+}
+
+// The ring and the label of the ringed mibi, in picture pixels: the label under her feet (above her head when the picture ends or
+// another face would be covered), its words in `texts`; `fit.ring` ({ rx, ry, dy }) scales the ring to her in the close view.
+function ringAndLabel(ringed, zone, texts, fit = {}) {
+  const tag = zone.label, ring = fit.ring ?? zone.ring, name = S.cap(ringed.name);
+  const across = tag.pad * 3 + tag.face + name.length * tag.charW;
+  const { left, top } = labelSpot(ringed, zone, across, fit), faceTop = top + Math.round((tag.h - tag.face) / 2);
   texts.push(wordsAt(name, left + 2 * tag.pad + tag.face, name.length * tag.charW, top + tag.baseDy, tag.role));
   return {
-    ring: { x: ringed.x, y: ringed.y + ring.dy, rx: ring.rx, ry: ring.ry, colour: ring.colour },
+    ring: { x: ringed.x, y: ringed.y + ring.dy, rx: ring.rx, ry: ring.ry, colour: zone.ring.colour },
     label: {
       plate: { rect: [left, top, across, tag.h], colour: tag.colour, alpha: tag.alpha },
       faceBack: { rect: [left + tag.pad - 2, faceTop - 2, tag.face + 4, tag.face + 4], colour: tag.faceColour, alpha: 255 },
@@ -121,56 +134,45 @@ function placesOf(mibis, ringed, zone) {
 }
 
 // --- the close view (land-follow-3): the painted place of the ground she stands on, the mibis at room size on its standing band -------
-// pods.follow = { id, x, y (her tile, fractions while she walks), moving, flip, phase (ms, the bob), cls (the ground under her), ox, oy (the tile
-// her place was entered at), sx (the picture's x there, in pixels), depth (the band's depth there, 0 back to 1 front) } is kept by
-// intents/land.mjs followTick; nothing of it is saved. She walks along the band: her x and depth follow where she is from where she entered,
-// and the others stand where their tiles lie from the same point (clamped to the band), so she passes them and they do not move.
-// The standing band: figures stand only inside it (in the shallows only in the water: x from `shallows.x`, y from `shallows.y`).
-export function bandOf(zone, cls) {
-  const tag = zone.close, [width, height] = zone.rect.slice(2), top = zone.at[1], pic = height - top, wade = cls === "s";
-  const left = Math.round(width * Math.max(tag.band.margin, wade ? tag.shallows.x : 0)), right = Math.round(width * (1 - tag.band.margin));
-  const back = Math.round(top + pic * Math.max(tag.band.top, wade ? tag.shallows.y : 0)), front = Math.round(top + pic * tag.band.bottom);
-  return { left, right, back, front };
-}
-
-// The feet of a tile (fractions allowed) in the place `follow` stands in, and its depth.
-export function placeAt(zone, follow, tx, ty) {
-  const band = bandOf(zone, follow.cls), tag = zone.close;
-  const depth = Math.max(0, Math.min(1, follow.depth + (ty - follow.oy) * tag.depthTile));
-  const x = Math.max(band.left, Math.min(band.right, Math.round(follow.sx + (tx - follow.ox) * tag.tilePx)));
-  return { x, y: Math.round(band.back + depth * (band.front - band.back)), depth };
-}
-
-// How she starts in the place at the tile (tx, ty): in the middle of the band, or, entering from a side, at that side.
-export function enterPlace(zone, follow, tx, ty, from = null, depth = 0.5) {
-  const band = bandOf(zone, follow.cls);
-  Object.assign(follow, { ox: tx, oy: ty, depth, sx: from === "left" ? band.left : from === "right" ? band.right : Math.round((band.left + band.right) / 2) });
-}
-
+// pods.follow = { id, x, y (her tile, fractions while she walks), moving, flip, phase (ms, the bob), cls (the ground under her), ox, oy
+// (the tile her place was entered at), sx (the picture's x there, in pixels), depth (the band's depth there, 0 back to 1 front), off (the
+// shift that eases her to a free resting spot), others (where the others settled), ratio (her ink box width over height) } is kept by
+// intents/land.mjs followTick; nothing of it is saved. She walks along the band: her x and depth follow where she is from where she
+// entered; the others settled round her when the place opened (land-stand.mjs) and do not move, so she passes them.
 // The ground under her: the class of the tile.
 export const groundAt = (patch, x, y) => patch.classes[Math.round(y)]?.[Math.round(x)] ?? "g";
 
-// The animation frame of the one she follows: a walk frame on the way, an idle one (each her own start) at rest. The room masters have no
-// walk frames: she moves in her standing pose (the picture's own), sliding.
-export function closeOf(st, patchId, zone, follow) {
-  const patch = landPatch(patchId), tag = zone.close, hers = placeAt(zone, follow, follow.x, follow.y), taken = [];
-  const out = [], all = mibisOf(st, patchId, zone), mine = all.find((one) => one.id === follow.id);
-  if (mine) out.push({ ...mine, x: hers.x, y: hers.y, depth: hers.depth, mine: true, ground: follow.cls, tx: follow.x, ty: follow.y });
-  const near = all.filter((one) => one.id !== follow.id && one.where === follow.cls).map((one) => {
-    const [tx, ty] = one.tile.split(",").map(Number);
-    return { ...one, tx, ty, far: Math.hypot(tx - follow.x, ty - follow.y) };
-  }).filter((one) => one.far <= tag.near).sort((a, b) => a.far - b.far || a.id - b.id).slice(0, tag.others);
-  const band = bandOf(zone, follow.cls);
-  for (const one of near) {   // spread: none closer than `apart` to another that stands (hers moves, so it is not counted)
-    const spot = placeAt(zone, follow, one.tx, one.ty);
-    let x = spot.x, tries = 0;
-    const clash = (at) => taken.some((other) => Math.hypot(other.x - at, other.y - spot.y) < tag.apart);
-    for (let step = 1; clash(x) && tries < 40; tries++) { x = Math.max(band.left, Math.min(band.right, spot.x + (tries % 2 ? -1 : 1) * step * 24)); if (!(tries % 2)) step++; }
-    if (clash(x)) continue;
-    taken.push({ x, y: spot.y });
-    out.push({ ...one, x, y: spot.y, depth: spot.depth, mine: false, ground: follow.cls });
+// Who stands in her place and where: she at her point (hers moves; her rest spot is eased free of the others), the others where they
+// settled when the place opened (`follow.others`, settleOthers), so she passes them and they do not move. `first` is her.
+export function closeOf(st, patchId, zone, follow, ratio) {
+  const patch = landPatch(patchId), all = mibisOf(st, patchId, zone), mine = all.find((one) => one.id === follow.id), out = [];
+  if (mine) {
+    const hers = herPoint(zone, follow, ratio ?? follow.ratio);
+    out.push({ ...mine, x: hers.x, y: hers.y, depth: hers.depth, w: hers.w, mine: true, ground: follow.cls });
+  }
+  for (const spot of follow.others ?? []) {
+    const one = all.find((other) => other.id === spot.id), at = figureAt(zone, follow.cls, spot.x, spot.y, spot.ratio);
+    if (one) out.push({ ...one, x: at.x, y: at.y, depth: at.depth, w: at.w, mine: false, ground: follow.cls });
   }
   return { mibis: out, first: out.find((one) => one.mine) ?? null, patch };
+}
+
+// The ink box ratio (width over height) of each mibi as the rooms draw her, for the widths that keep figures apart.
+export const ratioOf = (st, settings) => (id) => { const [, , across, down] = boxOf(st, settings, id); return across / down; };
+
+// The place just opened at `follow` (enterPlace): she keeps her entry point, the others (same ground, near her, nearest first, at most
+// `others`) settle round her, none within the gap of another. follow.others and follow.ratio are kept for as long as the place stays.
+export function settleOthers(st, patchId, zone, follow, ratios) {
+  const tag = zone.close, near = [];
+  for (const one of mibisOf(st, patchId, zone)) {
+    if (one.id === follow.id || one.where !== follow.cls) continue;
+    const [tx, ty] = one.tile.split(",").map(Number), far = Math.hypot(tx - follow.x, ty - follow.y);
+    if (far <= tag.near) near.push({ id: one.id, tx, ty, far, ratio: ratios(one.id) });
+  }
+  near.sort((a, b) => a.far - b.far || a.id - b.id);
+  follow.ratio = ratios(follow.id);
+  const at = placeAt(zone, follow, follow.x, follow.y);
+  follow.others = spreadOthers(zone, follow, figureAt(zone, follow.cls, at.x, at.y, follow.ratio), near.slice(0, tag.others));
 }
 
 // Her one line along the foot: name, kind, how long with you, what she is doing and where.
@@ -181,35 +183,62 @@ function lineOf(st, one, follow, Sg, now) {
   return fill(span ? Sg.line : Sg.lineBare, { name: S.cap(one.name), kind: article + " " + kind, span, doing });
 }
 
-// One of them as the rooms draw her: her room picture (home's window size) and its ink box; the picture is asked for like any room's.
+// The size of a mibi's room picture (home's window): juveniles are smaller.
+const roomSizeOf = (st, mibi, settings) => ((mibi.stage ?? S.mibiStage(st, mibi, settings)) === "juvenile" ? [104, 112] : [144, 152]);
+
+// The ink box of one of them as the rooms draw her: her room picture's drawn part [dx, dy, W, H].
+function boxOf(st, settings, id) {
+  const mibi = S.tuckedAway(st).find((one) => one.id === id), size = roomSizeOf(st, mibi, settings);
+  return roomBoxOf(st, mibi, size, settings, "home") ?? [0, 0, ...mibiPictureOf(st, mibi, size, settings, "day", "home").size];
+}
+
+// One of them as the rooms draw her: her room picture (asked for like any room's) and its ink box.
 function roomFigure(m, req, st, id) {
-  const mibi = S.tuckedAway(st).find((one) => one.id === id), size = (mibi.stage ?? S.mibiStage(st, mibi, m.settings)) === "juvenile" ? [104, 112] : [144, 152];
-  const box = roomBoxOf(st, mibi, size, m.settings, "home") ?? [0, 0, ...mibiPictureOf(st, mibi, size, m.settings, "day", "home").size];
-  return { id: mibiReq(req, st, mibi, size, m.settings, "day", "home"), box };
+  const mibi = S.tuckedAway(st).find((one) => one.id === id);
+  return { id: mibiReq(req, st, mibi, roomSizeOf(st, mibi, m.settings), m.settings, "day", "home"), box: boxOf(st, m.settings, id) };
+}
+
+// A figure's drawn height by its depth.
+const tallOf = (tag, depth) => Math.round(tag.figure.back + (tag.figure.front - tag.figure.back) * depth);
+
+// Her ring (scaled to her width) and her label: under her feet, clear of every other face.
+function closeMarks(mibis, her, zone, texts) {
+  const tag = zone.close, rx = Math.round(her.w * tag.ring.k), ry = Math.max(3, Math.round(rx * tag.ring.ratio));
+  const avoid = mibis.filter((one) => !one.mine).map((one) => {
+    const high = tallOf(tag, one.depth);
+    return [one.x - one.w / 2, one.y - high, one.w, Math.round(high * tag.ring.face)];
+  });
+  const ring = { rx, ry, dy: tag.ring.dy };
+  const fit = { bottom: tag.line.plate.rect[1], gap: tag.ring.dy + ry + 3, tall: tallOf(tag, her.depth), avoid, ring };
+  return ringAndLabel(her, zone, texts, fit);
+}
+
+// Her figure of the close view: her picture and where it stands (she bobs a little as she slides, in her standing pose).
+function closeFigure(model, req, tag, follow, one) {
+  const room = roomFigure(model, req, model.st, one.id), swing = Math.abs(Math.sin((follow.phase / tag.bob.ms) * Math.PI));
+  const bob = one.mine && follow.moving ? Math.round(tag.bob.px * swing) : 0;
+  return {
+    id: room.id, mibi: one.id, box: room.box, x: one.x, y: one.y - bob, height: tallOf(tag, one.depth),
+    flip: one.mine ? follow.flip : one.flip, wade: follow.cls === "s",
+  };
 }
 
 function closeView(view, model, spec, req) {
   const { st, ui } = model, zone = spec.regions.page.land, Sg = spec.strings.nursery.land, texts = [], id = landPatchOf(landSeed(st));
   const follow = ui.follow, { mibis, first } = closeOf(st, id, zone, follow), tag = zone.close, [width, height] = zone.rect.slice(2);
-  const figures = mibis.map((one) => {
-    const room = roomFigure(model, req, st, one.id), set = one.flip, tall = tag.figure.back + (tag.figure.front - tag.figure.back) * one.depth;
-    const bob = one.mine && follow.moving ? Math.round(tag.bob.px * Math.abs(Math.sin((follow.phase / tag.bob.ms) * Math.PI))) : 0;   // she slides in her standing pose, a small bob as she goes
-    return { id: room.id, mibi: one.id, box: room.box, x: one.x, y: one.y - bob, height: Math.round(tall), flip: one.mine ? follow.flip : set, wade: follow.cls === "s" };
-  });
+  const figures = mibis.map((one) => closeFigure(model, req, tag, follow, one));
   const areaOf = (one) => ({ id: "mibi." + one.id, rect: [one.x - tag.touch.w / 2, one.y - tag.touch.up, tag.touch.w, tag.touch.h] });
-  const areas = mibis.filter((one) => !one.mine).slice(0, zone.touch.max).map(areaOf);
   const pic = {
-    size: [width, height], at: zone.at, ground: zone.ground, patch: id, place: PLACE_OF[follow.cls], figures, badges: [], ring: null, label: null,
-    ripple: tag.ripple, plate: tag.line.plate,
+    size: [width, height], at: zone.at, ground: zone.ground, patch: id, place: follow.cls, figures, badges: [],
+    ...closeMarks(mibis, first, zone, texts), ripple: tag.ripple, shadow: tag.shadow, grade: landGain(model.light), plate: tag.line.plate,
   };
   texts.push(wordsAt(lineOf(st, first, follow, Sg, model.now ?? Date.now()), tag.line.x, tag.line.w, tag.line.baseline, tag.line.role));
   const stage = req({ kind: "landview", id: `landview:${id}:${hash(JSON.stringify(pic))}`, ...pic });
-  view.page = {
-    name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts },
-  };
+  const page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] } };
+  view.page = { ...page, scale: { texts } };
   view.line = { ok: fill(Sg.ok, { name: S.cap(first.name) }), back: Sg.crumbClose, subject: " ", need: "" };
   view.top = { readout: { text: "", mark: null } };   // the header itself reads "Following <name>" (host.mjs)
-  view.areas = areas;
+  view.areas = mibis.filter((one) => !one.mine).slice(0, zone.touch.max).map(areaOf);
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = 0;
   return view;
 }

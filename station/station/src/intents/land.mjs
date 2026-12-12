@@ -8,7 +8,8 @@ import { landSeed, landPatchOf, walkNext } from "../land.mjs";
 import { landPatch } from "../land-files.mjs";
 import * as S from "../state.mjs";
 import { openLandCard } from "./vivarium.mjs";
-import { mibisOf, closeOf, standsOf, ringedOf, ringStep, ringTap, enterPlace, placeAt, groundAt } from "../views/yourland-props.mjs";
+import { mibisOf, closeOf, standsOf, ringedOf, ringStep, ringTap, groundAt, ratioOf, settleOthers } from "../views/yourland-props.mjs";
+import { enterPlace, placeAt, restShift } from "../land-stand.mjs";
 const podsOf = (host) => host.ui.pods;
 const zoneOf = (host) => host.specs.pods.regions.page.land;
 const mibisHere = (host) => mibisOf(host.st, landPatchOf(landSeed(host.st)), host.specs.pods.regions.page.land);
@@ -46,8 +47,30 @@ function startFollow(host, mibi) {
     id: mibi.id, species: mibi.species, gs, x, y, moving: false, flip: mibi.flip, phase: 0, path: [], pause: pauseFor(mibi.id), count: 0,
   };
   follow.cls = groundAt(landPatch(landPatchOf(landSeed(host.st))), x, y);
-  enterPlace(zoneOf(host), follow, x, y);
+  arrive(host, follow);
   Object.assign(podsOf(host), { landRing: mibi.id, follow });
+}
+
+// A place opens round her: she enters (from a side, at a depth, or in the middle) and the others settle clear of her.
+function arrive(host, follow, from = null, depth = 0.5) {
+  const zone = zoneOf(host);
+  enterPlace(zone, follow, from, depth);
+  settleOthers(host.st, landPatchOf(landSeed(host.st)), zone, follow, ratioOf(host.st, host.settings));
+}
+
+// Her way to rest: the walk's end tile may lie on another figure, so her end point is the nearest free spot and the shift to it grows
+// along the way (leg: tiles in all, tiles done, the shift she began with, the shift she ends with): she never jumps and never rests on one.
+function planLeg(host, follow) {
+  const points = [[follow.x, follow.y], ...follow.path], last = points[points.length - 1];
+  const total = points.slice(1).reduce((sum, [x, y], at) => sum + Math.hypot(x - points[at][0], y - points[at][1]), 0);
+  follow.leg = { total, done: 0, from: { ...follow.off }, to: restShift(zoneOf(host), follow, last) };
+}
+
+// The shift now: the way done so far between the shift she began the leg with and the one she ends it with.
+function easeOff(follow) {
+  const leg = follow.leg; if (!leg) return;
+  const at = leg.total && follow.path.length ? Math.min(1, leg.done / leg.total) : 1;
+  follow.off = { x: leg.from.x + (leg.to.x - leg.from.x) * at, y: leg.from.y + (leg.to.y - leg.from.y) * at };
 }
 
 // She stands still: when the pause is over she picks the next place; false while she waits or has nowhere to go.
@@ -58,6 +81,7 @@ function pickWalk(host, follow) {
   const next = walkNext(patch, follow.species, follow.gs, [Math.round(follow.x), Math.round(follow.y)], follow.count++);
   if (!next) { follow.pause = PAUSE[1]; return false; }
   follow.path = next.path; follow.moving = true; follow.phase = 0;
+  planLeg(host, follow);
   return true;
 }
 
@@ -66,8 +90,8 @@ function walkAlong(follow, reach) {
   while (reach > 0 && follow.path.length) {
     const [tx, ty] = follow.path[0], dx = tx - follow.x, dy = ty - follow.y, far = Math.hypot(dx, dy);
     if (dx) follow.flip = dx < 0;
-    if (far <= reach) { follow.x = tx; follow.y = ty; reach -= far; follow.path.shift(); continue; }
-    follow.x += (dx / far) * reach; follow.y += (dy / far) * reach; reach = 0;
+    if (far <= reach) { follow.x = tx; follow.y = ty; reach -= far; follow.path.shift(); if (follow.leg) follow.leg.done += far; continue; }
+    follow.x += (dx / far) * reach; follow.y += (dy / far) * reach; if (follow.leg) follow.leg.done += reach; reach = 0;
   }
 }
 
@@ -77,11 +101,13 @@ function stepFollow(host, follow) {
   const before = placeAt(zoneOf(host), follow, follow.x, follow.y);
   walkAlong(follow, (SPEED * STEP_MS) / 1000);
   const ground = groundAt(landPatch(landPatchOf(landSeed(host.st))), follow.x, follow.y);
-  if (ground !== follow.cls) {   // the ground under her changed: the next painting, the dither between, and she comes in from the side she walked away from
+  if (ground !== follow.cls) {   // the ground changed: the next painting, the dither, and she comes in from the side she walked away from
     follow.cls = ground;
-    enterPlace(zoneOf(host), follow, follow.x, follow.y, follow.flip ? "right" : "left", before.depth);
+    arrive(host, follow, follow.flip ? "right" : "left", before.depth);
+    planLeg(host, follow);
     host.play({ kind: "dither", target: "stage", ms: 180, hold: 0 });
   }
+  easeOff(follow);
   if (!follow.path.length) follow.pause = pauseFor(follow.count * 977 + follow.gs);
 }
 

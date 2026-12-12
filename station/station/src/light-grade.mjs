@@ -23,7 +23,7 @@ const lin = (a) => { a = a / 255; return a <= 0.04045 ? a / 12.92 : ((a + 0.055)
 const srgb = (l) => { l = Math.min(1, Math.max(0, l)); return (l <= 0.0031308 ? l * 12.92 : 1.055 * l ** (1 / 2.4) - 0.055) * 255; };
 const roundEven = (x) => { const r = Math.round(x); return Math.abs(x % 1) === 0.5 ? 2 * Math.round(x / 2) : r; };   // to nearest, a half to the even neighbour (Math.round takes it up)
 
-const tableOf = (gain) => {   // Uint8Array(768), R0..R255, G0..G255, B0..B255
+export const tableOf = (gain) => {   // Uint8Array(768), R0..R255, G0..G255, B0..B255
   const t = new Uint8Array(768);
   for (let c = 0; c < 3; c++) for (let v = 0; v < 256; v++) t[c * 256 + v] = roundEven(srgb(lin(v) * gain[c]));
   return t;
@@ -107,4 +107,12 @@ export function gradedOf(masterId, light) {
 export function dropLight(light) {
   needLight(light); const tail = ":" + light;
   for (const e of manifest()) if (e.id.endsWith(tail) && /^(mibi-(juvenile|adult)-S\d{2}-|mibi:|moving:)/.test(e.id)) dropAsset(e.id);
+}
+
+// The tint of Your land's close view (land-follow-4): the rooms' own gain of the light on, full at night and half at dusk, day and dawn
+// none; null when there is none. `key`: a painting name or a step key of the curve.
+export function landGain(key) {
+  const mix = GAIN[key] ? { [key]: 1 } : stepOfLight(key)?.mix ?? {}, gain = gainOfKey(key);
+  const strength = (mix.night ?? 0) + 0.5 * (mix.dusk ?? 0);
+  return gain && strength > 0 ? gain.map((channel) => 1 - (1 - channel) * strength) : null;
 }
