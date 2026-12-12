@@ -81,7 +81,7 @@ function carriedCards(look, y, scene) {
     const x = spec.x0 + at * spec.pitch, art = squareOf(species, look.trait.id, word), carried = word === look.word;
     text(word, x - 6, top + spec.nameBase, carried ? blocks.nameRole : "glass.quiet", "c", spec.d + 12);
     // a look with no picture draws no square: its word keeps the blue rim and the small cassette
-    const word0 = art ? null : { x: x - 4, y: top + spec.nameBase - 17, w: spec.d + 8, h: 23 };
+    const word0 = art ? null : { x: x - 7, y: top + spec.nameBase - 17, w: spec.d + 14, h: 23 };
     return {
       id: art?.master ?? null, crop: art?.window ?? null, x, y: top, d: spec.d, carried, ...(word0 ? { bare: word0 } : {}),
       icon: [x + spec.d - 8, word0 ? word0.y - 10 : top - 14, spec.icon.d, spec.icon.radius]

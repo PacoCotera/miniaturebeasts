@@ -32,7 +32,9 @@ static int price_top(int top, const char *role, const char *prole) { return v_ro
 /* ---- the chip row (regions.rooms, regions.chips) ---- */
 /* the Add a room tab is as wide as its words and its price need (regions.chips.newChip: the gap between them, the padding at the right), never less than the row's width: the word and the price never run together */
 static int chip_box_at(int i, int r[4]) {
-  if (layout_list_pitch(V, "regions.chips", 5, i, r) < 0) return 0;
+  int a[4], c[4];   // the row's form holds five tabs; a tab past them stands where the row's step puts it (the row slides to the ringed tab)
+  if (layout_list_pitch(V, "regions.chips", 5, 0, a) < 0 || layout_list_pitch(V, "regions.chips", 5, 1, c) < 0) return 0;
+  for (int k = 0; k < 4; k++) r[k] = a[k] + i * (c[k] - a[k]);
   char base[40]; snprintf(base, sizeof base, "regions.rooms.items.%d", i);
   char k[12]; snprintf(k, sizeof k, "%s", v_pstr(v_fmt("%s.kind", base)));
   if (!strcmp(k, "new")) {
@@ -42,18 +44,20 @@ static int chip_box_at(int i, int r[4]) {
   }
   return 1;
 }
-/* the row slides left until the ringed tab shows whole, its right edge at the row's right edge (the 8th room's tab and Your land sit past it); with few rooms nothing moves */
+/* the row is the box regions.rooms.rect holds; the ringed tab slides it left, a whole tab at a time, until the tab shows whole (the 6th room's tab and the ones after it, Your land among them, lie past the box's right edge); a tab the slide leaves outside the box is not drawn. With few rooms nothing moves */
 static int chip_box(int i, int r[4]) {
   if (!chip_box_at(i, r)) return 0;
+  int row[4]; v_srect(V, "regions.rooms.rect", row);
   char cur[48]; snprintf(cur, sizeof cur, "%s", v_focus_cur());
   if (strncmp(cur, "room.", 5) == 0) {
-    for (int k = 0, m = v_plen("regions.rooms.items"); k < m; k++) {
+    int a[4], c[4], pitch = chip_box_at(0, a) && chip_box_at(1, c) ? c[0] - a[0] : 0;   // one tab's step along the row
+    for (int k = 0, m = v_plen("regions.rooms.items"); k < m && pitch > 0; k++) {
       if (strcmp(v_pstr(v_fmt("regions.rooms.items.%d.id", k)), cur + 5)) continue;
-      int f[4]; if (chip_box_at(k, f)) { int over = f[0] + f[2] - 1008; if (over > 0) r[0] -= over; }
+      int f[4]; if (chip_box_at(k, f)) { int over = f[0] + f[2] - (row[0] + row[2]); if (over > 0) r[0] -= (over + pitch - 1) / pitch * pitch; }
       break;
     }
   }
-  return 1;
+  return r[0] >= row[0] && r[0] + r[2] <= row[0] + row[2] ? 1 : 0;
 }
 static void chips_words(const char *cur, int lit[4]) {
   int n = v_plen("regions.rooms.items"); memset(lit, 0, sizeof(int) * 4);
