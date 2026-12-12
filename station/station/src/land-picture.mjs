@@ -274,7 +274,7 @@ const pictureOf = ([width, height], out) => ({ w: width, h: height, rgba: () => 
 // A patch's painting drawn smaller (the offer, land-patch-1): each output pixel is the average of the patch's pixels it covers, with its top
 // left at `left`, `top`; what falls outside the picture is left out.
 function setScaled(out, [width, height], patch, [left, top], scale) {
-  const across = Math.round(patch.w * scale), down = Math.round(patch.h * scale), src = patch.rgba();
+  const across = Math.round(patch.w * scale), down = Math.round(patch.h * scale), src = patch.rgba;
   for (let row = 0; row < down; row++) for (let col = 0; col < across; col++) {
     const at = [left + col, top + row]; if (at[0] < 0 || at[1] < 0 || at[0] >= width || at[1] >= height) continue;
     const x0 = Math.floor(col / scale), x1 = Math.max(x0 + 1, Math.ceil((col + 1) / scale)), y0 = Math.floor(row / scale), y1 = Math.max(y0 + 1, Math.ceil((row + 1) / scale));

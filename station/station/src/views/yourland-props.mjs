@@ -354,8 +354,9 @@ export function landView(view, model, spec, req) {
   const page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] } };
   view.page = { ...page, scale: { texts } };
   const name = ringed ? S.cap(ringed.name) : "";
-  const subject = ringed ? fill(Sg.ringed, { name, where: Sg.where[ringed.where] ?? "" }) : landWord(st, Sg.foot);
-  view.line = { ok: ringed ? fill(Sg.ok, { name }) : null, back: landWord(st, Sg.crumb), subject, need: waitingOf(st) ? Sg.waits : "" };
+  // while a kind waits for its patch the foot says so (the foot's one line; her name is on her label)
+  const subject = waitingOf(st) ? Sg.waits : ringed ? fill(Sg.ringed, { name, where: Sg.where[ringed.where] ?? "" }) : landWord(st, Sg.foot);
+  view.line = { ok: ringed ? fill(Sg.ok, { name }) : null, back: landWord(st, Sg.crumb), subject, need: "" };
   // the top bar keeps the Vivarium's title, its readout is "Your land"
   view.top = { readout: { text: landWord(st, Sg.foot), mark: null } };
   view.areas = areas;
@@ -388,7 +389,7 @@ function offerView(view, model, spec, req) {
   ];
   const stage = req({ kind: "landview", id: `landview:${first}:${hash(JSON.stringify(pic))}`, other: next, ...pic });
   view.page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
-  view.line = { ok: Sg.join, back: Sg.notYet, subject: "", need: "" };
+  view.line = { ok: Sg.join, back: Sg.notYet, subject: " ", need: "" };
   view.top = { readout: { text: landWord(st, spec.strings.nursery.land.foot), mark: null } };
   view.areas = [];
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = 0;
