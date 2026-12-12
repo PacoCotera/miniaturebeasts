@@ -2,11 +2,16 @@
 // the one rule that keeps them apart: no two drawn boxes overlap by more than `gap.overlap` of the smaller one's width (hers not at
 // all). Pure: `zone` is the pods spec's regions.page.land; a figure is { x, y (feet, stage pixels), w (its width), h (its height) }.
 
-// The standing band: figures stand only inside it (in the shallows only in the water: x from `shallows.x`, y from `shallows.y`).
+// The standing band: figures stand only inside it (in the shallows only in the water: x from `shallows.x`, y from `shallows.y`). It is
+// brought in so her whole figure and her ring, at the widest kind's width and the front's size, stand `inset.side` clear of the view's
+// sides and her ring `inset.plate` clear of the line plate (all in the spec).
 export function bandOf(zone, cls) {
   const tag = zone.close, [width, height] = zone.rect.slice(2), top = zone.at[1], pic = height - top, wade = cls === "s";
-  const left = Math.round(width * Math.max(tag.band.margin, wade ? tag.shallows.x : 0)), right = Math.round(width * (1 - tag.band.margin));
-  const back = Math.round(top + pic * Math.max(tag.band.top, wade ? tag.shallows.y : 0)), front = Math.round(top + pic * tag.band.bottom);
+  const ringW = tag.ring.k * tag.figure.widest * tag.figure.front, ringH = Math.max(3, Math.round(ringW * tag.ring.ratio)) + tag.ring.dy;
+  const side = Math.ceil(tag.band.inset.side + ringW), plate = tag.line.plate.rect[1] - tag.band.inset.plate - ringH;
+  const left = Math.max(side, wade ? Math.round(width * tag.shallows.x) : 0), right = width - side;
+  const back = Math.round(top + pic * Math.max(tag.band.top, wade ? tag.shallows.y : 0));
+  const front = Math.min(Math.round(top + pic * tag.band.bottom), Math.floor(plate));
   return { left, right, back, front };
 }
 
