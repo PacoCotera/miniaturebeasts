@@ -5,11 +5,12 @@
 // before the sprites), a stone, a cup and a tuft stand among them by their tile's row. world.mjs says which tiles are in sight; each piece
 // takes the light table of its own tile (piece_lit). The cave's pieces are not drawn: the reference draws the cave's crystals and cups from
 // other files. Fixed arrays, whole numbers.
-import { TILE, APRON, VIEW_W, VIEW_H, FEAT_MAX } from '../data/walk.mjs';
+import { TILE, APRON, VIEW_W, VIEW_H, FEAT_MAX, PAWN_SORT } from '../data/walk.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import {
-  PIECE_SHADOW_DY, PIECE_CHARGED_MS, PIECE_BLINK_PER_5S, PIECE_MARK_MS, PIECE_MARK_FLIP_TAG, PIECE_MARK_SHIFT_TAG, PIECE_MARK_SHIFT_MOD,
+  PIECE_STONE_SORT, PIECE_SHADOW_DY, PIECE_CHARGED_MS,
+  PIECE_BLINK_PER_5S, PIECE_MARK_MS, PIECE_MARK_FLIP_TAG, PIECE_MARK_SHIFT_TAG, PIECE_MARK_SHIFT_MOD,
   PIECE_TUFT_DX, PIECE_TUFT_DY, PIECE_MARK_SHARD_DY, PIECE_BOX_DX, PIECE_BOX_DY, PIECE_BOX_SIDE,
 } from '../data/look.mjs';
 import { game_here } from '../state/game.mjs';
@@ -49,6 +50,11 @@ export function piece_shown(sc, feature_i) {
   if (cave(sc.lv)) return 0;
   if (k === FEAT_STONE || k === FEAT_CUP) return 1;
   return k === FEAT_MARK && mark_faded(sc.lv, game_here(sc.game).piece, feature_i, sc.game.trip.turn) === 0 ? 1 : 0;
+}
+
+// Does the pawn stand in front of the piece (his feet sort below the piece's)? Then the piece must not be drawn over him.
+export function pawn_in_front(sc, feature_i) {
+  return sc.fx.pl.y - APRON * TILE + PAWN_SORT > sc.lv.feat_y[feature_i] * TILE + PIECE_STONE_SORT ? 1 : 0;
 }
 
 // Does the piece have something to take (a full cup, a stone holding a storm charge): drawn over the crowns, as the pods are.
