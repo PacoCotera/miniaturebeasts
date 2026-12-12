@@ -321,7 +321,8 @@ function alsoLine(spec, page, row) {
 // `lean` (a cassette in the pod, leanModel): the green of the looks it carries is where her young land with its copy in place of one parent's.
 function pairKnown(st, spec, row, { page, text, lean = null }) {
   text(spec.strings.podpage.landHead, page.head.x, page.head.baseline, page.head.role, "l");
-  text(alsoLine(spec, page, row), page.also.x, lean ? page.own.also + lean.lines.length * page.own.lineGap : page.also.baseline, page.also.role, "l");
+  const alsoAt = lean ? page.own.also + lean.lines.length * page.own.lineGap : page.also.baseline;
+  text(alsoLine(spec, page, row), page.also.x, alsoAt, page.also.role, "l");
   return row.land && row.kept ? podGreen(st, spec, row, { page, text, lean }) : { bars: [], cards: [] };
 }
 // A pair pod's green on its page: the pairing screen's own drawer (views/land-props.mjs) over the two parents the pod kept, the
@@ -385,9 +386,10 @@ const leanPic = (faces, lean, arrows, Gown) => {
   return { ring: face ? [face.x - 3, face.y - 3, face.d + 6, face.d + 6, (face.d + 6) / 2] : null, arrows, mark: Gown.mark, green: Gown.ring, border: Gown.leanBorder };
 };
 // The page's two buttons (Let it go, the cassette's slot) `dy` lower: the zone and its cassette block with the two rects moved.
-const buttonsDown = (Z, dy) => {
+const buttonsDown = (zone, dy) => {
   const down = (rect) => [rect[0], rect[1] + dy, rect[2], rect[3]];
-  return { Z: { ...Z, letgo: { ...Z.letgo, rect: down(Z.letgo.rect), baseline: Z.letgo.baseline + dy } }, Cz: { ...Z.cassette, slot: { ...Z.cassette.slot, rect: down(Z.cassette.slot.rect) } } };
+  const letgo = { ...zone.letgo, rect: down(zone.letgo.rect), baseline: zone.letgo.baseline + dy }, slot = zone.cassette.slot;
+  return { zone: { ...zone, letgo }, Cz: { ...zone.cassette, slot: { ...slot, rect: down(slot.rect) } } };
 };
 // A pod's page: the pod, whose it is, what is known of it, one act (Grow it). Never read: no sample, no price, nothing revealed.
 export function podView(view, m, spec, req) {
@@ -405,7 +407,7 @@ export function podView(view, m, spec, req) {
   // a cassette in a pod of your own pair (pictures 6a and 6b): the lean, with its green on the bars
   const lean = pair && held ? leanModel(st, pod) : null;
   // the lines the lean adds (a look with no bar) push the page's two buttons down by as much
-  const { Z: Zb, Cz } = buttonsDown(Z, lean ? lean.lines.length * G.own.lineGap : 0);
+  const { zone: Zb, Cz } = buttonsDown(Z, lean ? lean.lines.length * G.own.lineGap : 0);
   const land = pair ? pairKnown(st, spec, row, { page: G, text, lean }) : foundKnown(text, Z, Sg, row.words);
   // a cassette in the slot (a found pod's; picture 5): what it makes certain, and the slot that takes it out
   const put = { text, Cz, page: G, Sg, Sw, free, when, cname: held ? S.cap(held.name) : "" };

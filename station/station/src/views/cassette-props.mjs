@@ -100,16 +100,19 @@ export function carriedBlocks(row, scene) {
 export function ownWords(put, held, lean, So) {
   const { text, Cz, page, Sg, Sw, free, when } = put, G = page.own, many = lean.looks.length > 1, names = lean.names;
   // the looks on a bar are named here; the others have their own line below, so the head only counts the copies
-  const barred = lean.looks.filter((look) => !lean.lines.includes(look)), words = barred.map((look) => `${look.trait.name.toLowerCase()}, ${look.word}`).join("; ");
-  text(`${words ? `${fill(So.head, { Name: put.cname, words })}, ` : `${fill(So.headBare, { Name: put.cname })}: `}${many ? So.many : So.one}`, G.x, G.head, Cz.lines.noteRole, "l");
+  const barred = lean.looks.filter((look) => !lean.lines.includes(look));
+  const words = barred.map((look) => `${look.trait.name.toLowerCase()}, ${look.word}`).join("; ");
+  const head = words ? `${fill(So.head, { Name: put.cname, words })}, ` : `${fill(So.headBare, { Name: put.cname })}: `;
+  text(head + (many ? So.many : So.one), G.x, G.head, Cz.lines.noteRole, "l");
   const gives = names[lean.at], place = many
     ? fill(So.inPlaceMany, { Parent: S.cap(gives) })
     : fill(So.inPlace, { Parent: S.cap(gives), trait: lean.looks[0].trait.name.toLowerCase() });
   text(place, G.x, G.place, G.role, "l");
   const arrows = { x: G.x + Math.round(lineWidth(place, 9)) + G.arrowGap, y: G.place - G.arrowUp, size: G.arrowSize };
   text(So.other, arrows.x + G.arrowSpan, G.place, G.role, "l");
-  lean.lines.forEach((look, at) => text(leanLine(So, G, look, S.cap(names[1 - lean.at])), G.x, G.place + (at + 1) * G.lineGap, G.role, "l"));
-  text(free ? fill(So.ready, { when, n: CASSETTE_ESSENCE }) : Sg.noCapsule, G.x, G.say + lean.lines.length * G.lineGap, G.sayRole, "l");
+  const other = S.cap(names[1 - lean.at]), below = lean.lines.length * G.lineGap;
+  lean.lines.forEach((look, at) => text(leanLine(So, G, look, other), G.x, G.place + (at + 1) * G.lineGap, G.role, "l"));
+  text(free ? fill(So.ready, { when, n: CASSETTE_ESSENCE }) : Sg.noCapsule, G.x, G.say + below, G.sayRole, "l");
   return arrows;
 }
 
