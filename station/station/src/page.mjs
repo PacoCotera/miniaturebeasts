@@ -33,8 +33,9 @@ const CLOSE_OWN = { S01: { coat: [0.30, 0.52], face: [0.589, 0.435] }, S05: { fa
 // so the Shape chapter's Head sits on the head and not on the crown its other traits share.
 const CLOSE_TRAIT = { S01: { head: PLACES.S01.face.at } };
 // A stand with its own crown has its own place: the signed larger crown (stands.mjs, coat "...+reach") carries the ring on its middle leaf.
-// Each marking's picture has its own pose, so the place is set per lay picture ("plain" for none). The places are written for the picture that faces right;
-// a coat picture that faces left (stands.mjs coatFacesLeft: lay-spots) takes the mirror of x in closeOf, so its entry is the right-facing equivalent of where the leaf stands.
+// Each marking's picture has its own pose, so the place is set per lay picture ("plain" for none). The places are written for the picture
+// that faces right; a coat picture that faces left (stands.mjs coatFacesLeft: lay-spots) takes the mirror of x in closeOf,
+// so its entry is the right-facing equivalent of where the leaf stands.
 const REACH_SHAPE = {
   plain: [0.41, 0.18], "lay-spots": [0.61, 0.16], "lay-saddle": [0.60, 0.17],
   "lay-patches": [0.59, 0.18], "lay-gradient": [0.59, 0.18], "lay-bands": [0.565, 0.18],
