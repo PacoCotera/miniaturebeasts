@@ -2,7 +2,7 @@
 // (events.moment, read, release, back): no constant of time lives here. ✓ on Wild opens the Return panel (`returnNow` is its Return card). The meet's first ✓ opens the namer (intents/namer.mjs).
 import * as S from "../state.mjs";
 import { frameOf } from "../genome.mjs";
-import { habitatShown, watchFrame } from "../trickle.mjs";
+import { habitatShown, watchFrame, watchPending } from "../trickle.mjs";
 import { openNamer } from "./namer.mjs";
 import { openForYoung } from "./hatchcard.mjs";
 import { openSpecies, openFamily } from "./library.mjs";
@@ -115,12 +115,17 @@ export function returnNow(h) {
   else { a.id = null; h.goto("vivarium", h.motion() ? ev.hold : 0); }
 }
 // What the watch says (events: a host rule, not an event): the shown mibi is watched while this level shows and the face is awake; the first habit it has not been seen doing is recorded at 60 s, with +1 Data and the plate.
+// While a watch is on and has still to pay, the shown screen counts as being there: the Station does not go to rest until it has paid.
+export function watchHolds(h) {
+  return watchPending({ st: h.st, sv: h.sv, screen: h.ui.screen, idle: h.ui.idle, habId: h.ui.hab.id });
+}
 export function watch(h, dt) {
   const m = shown(h);
   const w = watchFrame({ st: h.st, sv: h.sv, settings: h.settings, screen: h.ui.screen, idle: h.ui.idle, habId: h.ui.hab.id, dt });
   if (!w || !m) return null;
   const habit = w.habit ? h.specs.habitat.strings.watchHabits[w.habit] : null;   // a habit with no words shows no plate (it is still recorded, the tick counts)
   if (habit) h.say(fill(h.specs.habitat.strings.watchPlate, { name: m.name, habit }));
+  else if (w.earned) h.say(fill(h.specs.habitat.strings.watchPaid, { name: m.name }));   // the day's one: no new habit, still said
   if (w.earned || w.habit) h.save();
   return w;
 }

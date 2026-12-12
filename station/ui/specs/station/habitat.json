@@ -815,6 +815,7 @@
   "roomFullPlate": ["The {Room} room is full", "Move one of its mibis out"],
   "releasePlate": {"grown": ["{name} goes back to the {place}", "Look for its pod in two turns"], "young": ["{name} goes back to the {place}", "{name} grows up in its place", "before it leaves a pod"]},
   "watchPlate": "{name} is seen {habit}",
+  "watchPaid": "+1 Data · watched {name}",
   "watchPlateExamples": ["Fig is seen digging", "Moss is seen curled up asleep"],
   "watchHabits": {
     "shake-dry": "shaking itself dry", "calm": "calming a creature", "sleep-curled": "curled up asleep",

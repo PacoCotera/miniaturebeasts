@@ -42,3 +42,11 @@ test("G4 a v8 Wickle docked with habitsDone beacon-sit records it and logs its p
   watch(s2, t, 60000); assert.deepEqual(t.habits, ["warm-sit", "sleep-curled"]);
   watch(s2, t, 60000); assert.deepEqual(t.habits, ["warm-sit", "sleep-curled"], "stone-sense is field-only: the bench never records it");
 });
+
+test("economy-watch-1: watchPays says whether a watch has anything left to pay, and is false once the day's one has paid", () => {
+  const st = fresh(); S.seedAdults(st, "S05", 3, 1, settings); const [t] = st.mibis; t.habits = S.frameFor(t).habits.filter((h) => !S.FIELD_ONLY_HABITS.includes(h));
+  assert.equal(S.watchPays(st, t), true, "the day's one is unpaid");
+  assert.equal(watch(st, t, 60000).earned, 1);
+  assert.equal(S.watchPays(st, t), false, "paid today: the Station may rest");
+  assert.equal(watch(st, t, 60000).earned, 0);
+});

@@ -587,6 +587,8 @@ function payWatch(st, mibi, habit) {
   st.d += HABIT_DATA; paidDay.set(st, st.turn | 0);
   return { ok: true, earned: HABIT_DATA, habit: null };
 }
+// Whether a watch of this resident has anything left to pay now: a habit not yet seen, or the day's one unpaid.
+export const watchPays = (st, mibi) => !!unseenHabit(mibi) || !paidToday(st);
 // The resident shown on Habitat, watched for dtMs (clamped to 250 ms a frame). At watchMs of awake time the watch is done: it records the first of the frame's habits it has not been seen doing and earns for it; with none left it earns the day's one if none was paid today. The clock then starts over.
 export function benchWatch(st, sv, mibi, dtMs, settings = DEFAULT_SETTINGS) {
   if (!mibi || mibi.released || carriedIds(st, sv).includes(mibi.id)) return { ok: false, earned: 0 };
