@@ -30,6 +30,9 @@ function originOf(diary, mibi) {
   return place ? fill(diary.foundIn, { place }) : diary.found;
 }
 
+// The habit words say "its" and "itself" (the habit plate); in her diary she is "her" and "herself".
+const hers = (text) => text.replace(/\bitself\b/g, "herself").replace(/\bits\b/g, "her");
+
 // The words of each kind of entry, from { st, mibi, entry, diary (the strings), words ({ watchHabits, hatch }), count (the young so
 // far, this one included) }: the line, or "" when it cannot be worded now.
 const WORDS = {
@@ -41,7 +44,7 @@ const WORDS = {
   },
   tucked: ({ diary }) => diary.tucked,
   back: ({ st, entry, diary }) => fill(diary.back, { room: S.roomName(st, entry.room) }),
-  habit: ({ entry, diary, words }) => fill(diary.habit, { habit: words.watchHabits?.[entry.habit] ?? entry.habit }),
+  habit: ({ entry, diary, words }) => fill(diary.habit, { habit: hers(words.watchHabits?.[entry.habit] ?? entry.habit) }),
   filled: ({ mibi, entry, diary }) => {
     const frame = S.frameFor(mibi), chapter = frame && chapterOf(frame, entry.chapter);
     return chapter ? fill(diary.filled, { chapter: chapter.name }) : "";
