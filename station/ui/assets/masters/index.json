@@ -4949,7 +4949,7 @@
   "cassette-case-cut": {"group":"cassette","w":861,"h":1329,"bytes":1292163,"sha":"6ef7d14a60bd"},
   "cassette-case-rare-cut": {"group":"cassette","w":861,"h":1329,"bytes":1295024,"sha":"8b493e3bf7bf"},
   "cassette-case-shadow": {"group":"cassette","w":990,"h":189,"bytes":38416,"sha":"2c5496e3e20a"},
-  "mibi-adult-S01-between-dark-signature-reach-304x312": {"group":"pods","w":304,"h":312,"bytes":101277,"sha":"1b6018df7676","file":"pods/mibi-adult-S01-signature-reach-304x312.png"},
+  "mibi-adult-S01-between-dark-signature-reach-304x312": {"group":"pods","w":304,"h":312,"bytes":101277,"sha":"1b6018df7676"},
   "mibi-adult-S01-redder-dark-signature-reach-304x312": {"group":"pods","w":304,"h":312,"bytes":103274,"sha":"2fcacb6ab46a"},
   "mibi-adult-S01-redder-dark-lay-spots-signature-reach-304x312": {"group":"pods","w":304,"h":312,"bytes":107100,"sha":"2801f4119047"},
   "mibi-adult-S01-redder-dark-lay-saddle-signature-reach-304x312": {"group":"pods","w":304,"h":312,"bytes":107451,"sha":"e237626d8d17"},

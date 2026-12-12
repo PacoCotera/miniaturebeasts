@@ -111,3 +111,8 @@ test("the Home window's baked 144x152 adult and 104x112 young are placed in all 
 test("the Library's baked faces (release 21h2) are placed in all nine coats at 40 x 40 and 64 x 64", () => {
   for (const coat of COATS) for (const s of [40, 64]) { const id = `mibi-face-S01-${coat}-${s}x${s}`; assert.ok(M[id], id + " is placed"); assert.equal(M[id].w, s); assert.equal(M[id].h, s); }
 });
+
+test("every row of the masters index names a file the tree holds", () => {
+  const missing = Object.entries(M).filter(([, e]) => !existsSync(path.join(root, e.file))).map(([id, e]) => `${id}: ${e.file}`);
+  assert.deepEqual(missing, []);
+});
