@@ -1,0 +1,92 @@
+// economy-flows-1: what a player does at the Station after a dock, by the Station's own rules (station/station/src/state.mjs), and the books
+// of what each act took. The acts are the ones the Station's screens press (intents/): grow a pod in a capsule, open a ready one, place
+// the young, pair two adults, add a room, mend a plate, fit the upgrade, watch a resident. Nothing here spends by itself.
+import * as S from '../../../station/station/src/state.mjs';
+import { SETTINGS } from './dock.mjs';
+
+export const ACTS = ['pair', 'room', 'tuck', 'bringout', 'mend', 'tier2', 'hatchnow'];
+
+export function books_new() {
+  const z = () => ({ pair: 0, room: 0, tuck: 0, bringout: 0, mend: 0, tier2: 0, hatchnow: 0, secondpod: 0, sharpen: 0, cassette: 0, reachcassette: 0 });
+  return { spent: { e: z(), d: z(), s: z() }, earned: { e: 0, d: 0, s: 0 }, wanted: {}, stalls: [], acts: { pair: 0, hatch: 0, room: 0, tier2: 0, plates: 0 } };
+}
+
+// the Station's stock moves only through the acts below and the dock's openBay (+ crate); each act is booked by the difference it made
+function booked(st, books, act, fn) {
+  const b = { e: st.e, d: st.d, s: st.s };
+  const r = fn();
+  for (const k of ['e', 'd', 's']) { const d = b[k] - st[k]; if (d > 0) books.spent[k][act] += d; else if (d < 0) books.earned[k] += -d; }
+  return r;
+}
+
+const minutes = (n) => n * 60000;
+
+// A day's visit: `pol.station` says what this player does. `now` is the simulated clock (ms).
+export function visit(ctx, link, now, books) {
+  const { pol } = ctx, doc = link.doc, st = doc.st, rng = ctx.rng;
+  const want = (act, short) => { books.wanted[act] = (books.wanted[act] || 0) + 1; if (short) books.stalls.push({ day: ctx.day, act, short }); };
+  // 1. pods on the shelf go into free capsules
+  while (st.tray.length && S.capsuleFree(st) >= 0) {
+    const r = S.growPod(st, st.tray[0], SETTINGS, now);
+    if (!r.ok) break;
+  }
+  // 2. ready capsules open and the young are placed
+  for (let guard = 0; guard < 6; guard++) {
+    const i = S.readyCapsule(st, SETTINGS, now);
+    if (i < 0) break;
+    const r = S.withCapsule(st, i, () => S.openBud(st, doc, SETTINGS, now));
+    if (!r || !r.ok) break;
+    books.acts.hatch++;
+  }
+  for (let i = 0; i < st.caps.length; i++) {
+    const c = st.caps[i];
+    if (c && c.young != null) {
+      let r = S.placeYoung(st, c.young, null, SETTINGS, now);
+      if (!r.ok && r.key === 'noPlace' && pol.station.rooms) {
+        const b = S.addRoomBlock(st, SETTINGS);
+        if (!b) { booked(st, books, 'room', () => S.addRoom(st, SETTINGS)); books.acts.room++; r = S.placeYoung(st, c.young, null, SETTINGS, now); }
+        else want('room', b.short ? b.short.join('') : b.key);
+      }
+    }
+  }
+  // 4. the pairing: as often as the rest allows (the line-builder), when a pair is free (the stroller), the chaser pairs when it has spare
+  const tries = pol.station.pairs;
+  for (let n = 0; n < tries; n++) {
+    if (S.capsuleFree(st) < 0 && st.tray.length >= 2) break;
+    const living = st.mibis.filter((m) => !m.released).sort((x, y) => x.id - y.id);
+    let pair = null, rested = false;
+    for (const a of living) { for (const b of living) {
+      if (b.id <= a.id || S.pairBlock(st, doc, a, b, SETTINGS)) continue;
+      if (S.restingLine(st, a, b, now)) { rested = true; continue; }
+      pair = { a, b }; break;
+    } if (pair) break; }
+    if (!pair) { if (rested) want('pair-rest'); break; }
+    const cost = S.crossCost(SETTINGS);
+    if (!S.canPay(st, cost.e, cost.d, cost.s)) { want('pair', (cost.e > st.e ? 'energy ' : '') + (cost.s > st.s ? 'essence' : '')); break; }
+    const r = booked(st, books, 'pair', () => S.pairPod(st, doc, pair.a, pair.b, SETTINGS, now, rng));
+    if (!r.ok) break;
+    books.acts.pair++; want('pair');
+    while (st.tray.length && S.capsuleFree(st) >= 0) { if (!S.growPod(st, st.tray[0], SETTINGS, now).ok) break; }
+  }
+  // 5. the Probe: the chaser mends every plate and buys the upgrade; the others take the dock's two free plates
+  if (pol.station.mend) {
+    if (!st.mendFull) S.setMendFull(st, true);
+    for (let k = 0; k < 4; k++) { const r = booked(st, books, 'mend', () => S.mendPlate(st, SETTINGS)); if (!r.ok) break; books.acts.plates++; }
+  }
+  if (pol.station.tier2 && S.tier2Ready(st, SETTINGS)) { booked(st, books, 'tier2', () => S.installTier2(st, SETTINGS)); books.acts.tier2++; }
+  else if (pol.station.tier2 && st.probe && st.probe.tier < 2) want('tier2', 'not ready');
+  // 6. rooms the chaser buys ahead of need
+  if (pol.station.rooms === 'ahead' && S.canAddRoom(st, SETTINGS) && !S.addRoomBlock(st, SETTINGS)) { booked(st, books, 'room', () => S.addRoom(st, SETTINGS)); books.acts.room++; }
+  // 7. the what-if sinks of 10.1 at greybox amounts, spend only (the bot pays; no body, note or cassette is made): a second pod 2 Essence after
+  // a pairing, sharpening a wild one's notes 1 Data (up to 2 a visit), a cassette 2 Essence, a reach cassette 4 (every third visit)
+  if (ctx.whatif) {
+    const pay = (act, k, n) => { if (st[k] >= n) { st[k] -= n; books.spent[k][act] += n; books.acts[act] = (books.acts[act] || 0) + 1; return true; } want(act, k); return false; };
+    if (books.acts.pair > (ctx.pairs_seen || 0)) { ctx.pairs_seen = books.acts.pair; pay('secondpod', 's', 2); }
+    for (let k = 0; k < 2; k++) if (!pay('sharpen', 'd', 1)) break;
+    ctx.visits = (ctx.visits || 0) + 1;
+    if (st.s >= 4) pay('cassette', 's', 2);
+    if (ctx.visits % 3 === 0 && st.s >= 4) pay('reachcassette', 's', 4);
+  }
+  return { e: st.e, d: st.d, s: st.s };
+}
+export { minutes };
