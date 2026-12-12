@@ -41,7 +41,7 @@ function world(n, kinds = ["S01"]) {
   st.mibis.slice(0, n).forEach((m) => { m.born = 1; S.tuckAway(st, { carried: [] }, m, Date.UTC(2026, 9, 29)); });
   return st;
 }
-const build = (st) => { const requests = []; const view = podsBuild({ st, ui: { view: "land", page: null, focus: { cur: null } }, settings, focus: null }, spec); return { view, requests: view.requests }; };
+const build = (st, more = {}) => { const requests = []; const view = podsBuild({ st, ui: { view: "land", page: null, focus: { cur: null }, ...more }, settings, focus: null }, spec); return { view, requests: view.requests }; };
 
 test("the page state land: the stage is the landview picture, the foot names the ringed one", () => {
   const { view } = build(world(11, ["S01", "S02"])), req = view.requests.find((r) => r.kind === "landview");
@@ -90,7 +90,9 @@ test("the keys: ← returns to the Vivarium as it was", () => {
 test("the ring: the first mibi at first, the foot names her, ✓ words her, a finger area for every place, a count where places are shared", () => {
   const { view } = build(world(11, ["S01", "S02"])), req = view.requests[0];
   assert.ok(req.ring && req.label); assert.equal(view.areas.length, new Set(req.figures.map((f) => f.id)).size);
-  assert.match(view.line.subject, /^\S+ · /); assert.match(view.line.ok, /^See /); assert.deepEqual(view.areas[0].rect.slice(2), [44, 44]);
+  assert.match(view.line.subject, /^\S+ · /, "the foot names her while no 'Not yet' was said");
+  assert.equal(build(world(11, ["S01", "S02"]), { waits: true }).view.line.subject, "A patch waits to join", "after Not yet, with a patch waiting: the foot says so");
+  assert.match(view.line.ok, /^See /); assert.deepEqual(view.areas[0].rect.slice(2), [44, 44]);
   const crowd = build(world(40, ["S01", "S02"])).view.requests[0], places = new Set(crowd.figures.map((f) => f.x + "," + f.y));
   assert.equal(places.size, crowd.figures.length, "one figure a place");
 });

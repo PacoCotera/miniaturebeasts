@@ -5,13 +5,13 @@
 // diary beside her (pods.diary = { first (the row at the top), max }; the stage is carried left so she stays in view, holdCam) and ✓ again
 // closes it; the green key there opens her card, the list's own (the Vivarium's wall filtered to the land, her card up with the ring on
 // Bring back, seeHer); that card's Bring back returns here (viv.landReturn holds the room the land was opened from, intents/vivarium.mjs).
-import { landSeed, landPatchOf, walkNext, dryNear } from "../land.mjs";
+import { landSeed, landPatchOf, walkNext, joinPatch, dryNear } from "../land.mjs";
 import { landPatch } from "../land-files.mjs";
 import * as S from "../state.mjs";
 import { openLandCard } from "./vivarium.mjs";
 import { openLandNamer } from "./namer.mjs";
 import {
-  mibisOf, standsOf, ringedOf, ringStep, ringAround, ringTap, groundAt, ratioOf, settleOthers, asleepIds,
+  landMibis, waitingOf, byLand, standsOf, ringedOf, ringStep, ringAround, ringTap, groundAt, ratioOf, settleOthers, asleepIds,
 } from "../views/yourland-props.mjs";
 import { watchSaid } from "./habitat.mjs";
 import { filledLine } from "../views/diary-lines.mjs";
@@ -19,12 +19,15 @@ import { enterPlace, placeAt, restShift, herPoint } from "../land-stand.mjs";
 import { MasterPending } from "../../../ui/assets.mjs";
 const podsOf = (host) => host.ui.pods;
 const zoneOf = (host) => host.specs.pods.regions.page.land;
-export const mibisHere = (host) => mibisOf(host.st, landPatchOf(landSeed(host.st)), host.specs.pods.regions.page.land);
+export const mibisHere = (host) => landMibis(host.st, host.specs.pods.regions.page.land);   // every mibi on the land, patch by patch
+const patchOf = (host, follow) => follow.patch ?? landPatchOf(landSeed(host.st));
 
 export function openLand(host, back = null) {
   const pods = podsOf(host);
   Object.assign(pods, {
     view: "land", follow: null, diary: null, page: null, only: null, arrival: null, pageBack: null, landBack: back ?? { ...host.ui.viv },
+    waits: false,
+    offer: waitingOf(host.st),   // a kind is home with no patch of its own: the whole view draws back and offers one
   });
   delete host.ui.viv.landReturn;
   host.goto("pods");
@@ -34,7 +37,7 @@ export function openLand(host, back = null) {
 
 function leave(host) {
   const pods = podsOf(host), back = pods.landBack;
-  pods.view = "nursery"; pods.landBack = null; pods.follow = null; pods.diary = null; host.goto("vivarium");
+  pods.view = "nursery"; pods.offer = null; pods.landBack = null; pods.follow = null; pods.diary = null; host.goto("vivarium");
   return back;
 }
 
@@ -53,11 +56,12 @@ export function startFollow(host, mibi) {
   const [x, y] = mibi.tile.split(",").map(Number);
   const gs = S.tuckedAway(host.st).find((one) => one.id === mibi.id).gs >>> 0;
   const follow = {
-    id: mibi.id, species: mibi.species, gs, x, y, moving: false, flip: mibi.flip, phase: 0, path: [], pause: pauseFor(mibi.id), count: 0,
+    id: mibi.id, species: mibi.species, patch: mibi.patch, gs, x, y, moving: false, flip: mibi.flip, phase: 0, path: [],
+    pause: pauseFor(mibi.id), count: 0,
   };
-  follow.cls = groundAt(landPatch(landPatchOf(landSeed(host.st))), x, y);
+  follow.cls = groundAt(landPatch(mibi.patch), x, y);
   arrive(host, follow);
-  Object.assign(podsOf(host), { landRing: mibi.id, follow });
+  Object.assign(podsOf(host), { landRing: mibi.id, follow, waits: false });
   if (podsOf(host).diary) { podsOf(host).diary.first = 0; holdCam(host, follow); }   // her diary stays open on the next one: from its top
 }
 
@@ -81,7 +85,7 @@ function arrive(host, follow, from = null, depth = 0.5) {
 // follow.waiting holds the throw: followTick passes it to the loop, which fetches the file, and settles again each frame until it is in.
 function settle(host, follow) {
   follow.others = []; follow.waiting = null;
-  try { settleOthers(host.st, landPatchOf(landSeed(host.st)), zoneOf(host), follow, ratioOf(host.st, host.settings)); }
+  try { settleOthers(host.st, patchOf(host, follow), zoneOf(host), follow, ratioOf(host.st, host.settings)); }
   catch (pending) { if (!(pending instanceof MasterPending)) throw pending; follow.waiting = pending; }
 }
 
@@ -104,7 +108,7 @@ function easeOff(follow) {
 function pickWalk(host, follow) {
   follow.moving = false;
   if ((follow.pause -= STEP_MS) > 0) return false;
-  const patch = landPatch(landPatchOf(landSeed(host.st)));
+  const patch = landPatch(patchOf(host, follow));
   const next = walkNext(patch, follow.species, follow.gs, [Math.round(follow.x), Math.round(follow.y)], follow.count++);
   if (!next) { follow.pause = PAUSE[1]; return false; }
   follow.path = next.path; follow.moving = true; follow.phase = 0;
@@ -126,7 +130,7 @@ function walkAlong(follow, reach) {
 // shallow water, and the pause to her next walk starts again when she wakes.
 function lieDown(host, follow) {
   follow.moving = false; follow.path = []; follow.leg = null; follow.pause = Math.max(follow.pause, PAUSE[0]);
-  const patch = landPatch(landPatchOf(landSeed(host.st))), at = [Math.round(follow.x), Math.round(follow.y)];
+  const patch = landPatch(patchOf(host, follow)), at = [Math.round(follow.x), Math.round(follow.y)];
   const [x, y] = dryNear(patch, follow.species, at);
   if (x === at[0] && y === at[1]) return;
   const before = placeAt(zoneOf(host), follow, follow.x, follow.y);
@@ -142,7 +146,7 @@ function stepFollow(host, follow) {
   if (!follow.path.length && !pickWalk(host, follow)) return;
   const before = placeAt(zoneOf(host), follow, follow.x, follow.y);
   walkAlong(follow, (SPEED * STEP_MS) / 1000);
-  const ground = groundAt(landPatch(landPatchOf(landSeed(host.st))), follow.x, follow.y);
+  const ground = groundAt(landPatch(patchOf(host, follow)), follow.x, follow.y);
   if (ground !== follow.cls) {   // the ground changed: the next painting, the dither, and she comes in from the side she walked away from
     follow.cls = ground;
     arrive(host, follow, follow.flip ? "right" : "left", before.depth);
@@ -205,11 +209,15 @@ function stepInView(host, pods, mibis, dir) {
 }
 
 // A finger on a mibi: the ring goes there; a second tap on her alone at her place opens the close view.
-function touchMibi(host, pods, mibis, id) {
+function touchMibi(host, pods, all, id) {
+  const mibis = onPatch(all, pods.landRing);
   const ringed = ringedOf(mibis, pods.landRing);
   const alone = standsOf(mibis).find((one) => one.ids.includes(id))?.ids.length === 1;
-  if (ringed?.id === id && alone) startFollow(host, ringed); else pods.landRing = ringTap(mibis, ringed?.id, id);
+  if (ringed?.id === id && alone) startFollow(host, ringed); else { pods.landRing = ringTap(mibis, ringed?.id, id); pods.waits = false; }
 }
+
+// The mibis on the patch the ringed one stands on: what the whole view shows.
+const onPatch = (all, ring) => { const here = ringedOf(all, ring); return all.filter((one) => one.patch === here?.patch); };
 
 // ✓ or a tap: a mibi touched is rung or followed; ✓ alone follows the ringed one, and ✓ in the close view opens her card.
 function confirmLand(host, pods, mibis, target) {
@@ -263,8 +271,21 @@ function diaryKey(pods, verb) {
   return true;
 }
 
+// The offer (land-patch-1): ✓ "Join here" joins the patch for good and rings the first of the kind on it; ← "Not yet" joins nothing (the
+// offer comes again the next time the land is opened: there is no free key for it on the whole view). Other keys do nothing.
+function offerKey(host, pods, verb) {
+  if (verb === "confirm") {
+    const kind = pods.offer; pods.offer = null;
+    if (!joinPatch(host.st, kind)) return;
+    host.save();
+    const mine = mibisHere(host).find((one) => one.species === kind);
+    if (mine) pods.landRing = mine.id;
+  } else if (verb === "back") { pods.offer = null; pods.waits = true; }   // the foot says a patch waits until the ring first moves
+}
+
 export function landIntent(host, target, verb) {
   const pods = podsOf(host);
+  if (pods.offer) { offerKey(host, pods, verb); return; }
   if (pods.diary && diaryKey(pods, verb)) return;
   if (verb === "back" && pods.follow) { pods.follow = null; return; }   // ← from the close view: the whole view, the ring on her
   if (verb === "back") { const back = leave(host); if (back) Object.assign(host.ui.viv, back, { prev: null }); return; }
@@ -276,6 +297,16 @@ export function landIntent(host, target, verb) {
 // The pad: in the close view the next or the previous one is followed, on the whole view the ring moves.
 function stepLand(host, pods, mibis, dir) {
   if (pods.follow) { stepInView(host, pods, mibis, dir); return; }
-  const to = ringStep(mibis, pods.landRing, dir);
-  if (to != null) pods.landRing = to;
+  const to = ringStep(onPatch(mibis, pods.landRing), pods.landRing, dir) ?? crossOver(mibis, pods.landRing, dir);
+  if (to != null) { pods.landRing = to; pods.waits = false; }
+}
+
+// The ring goes on to the other patch's mibis: right or down to the next patch, left or up to the one before, landing on the mibi
+// nearest the side it comes from.
+function crossOver(mibis, ring, dir) {
+  const here = ringedOf(mibis, ring); if (!here) return null;
+  const step = { right: 1, down: 1, left: -1, up: -1 }[dir]; if (!step) return null;
+  const there = mibis.filter((one) => one.pi === here.pi + step); if (!there.length) return null;
+  const order = [...there].sort(byLand);
+  return (step > 0 ? order[0] : order[order.length - 1]).id;
 }
