@@ -366,6 +366,12 @@ const followed = (model, zone) => {
   return !!follow && landMibis(model.st, zone).some((one) => one.id === follow.id);
 };
 
+// The foot's words for the ringed one: where she stands, or that she is asleep.
+function ringedWords(model, Sg, ringed) {
+  const asleep = asleepIds(model.st, model.settings, model.time, model.restRules)[String(ringed.id)];
+  return fill(asleep ? Sg.ringedAsleep : Sg.ringed, { name: S.cap(ringed.name), where: Sg.where[ringed.where] ?? "" });
+}
+
 // The words of a patch's ground (strings land.ground, one table per patch's kind), and the head: only with two patches or more it
 // names the one shown after "Your land" (or the land's name).
 const groundOf = (st, Sg, id) => Sg.ground[kindOfPatch(st, id)] ?? "";

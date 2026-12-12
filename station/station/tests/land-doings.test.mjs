@@ -166,3 +166,13 @@ test("asleep on your land (land-asleep-1): she does not walk, lies down out of t
   assert.ok(texts().some((text) => /, asleep$/.test(text)), texts().join("|"));
   host.clock.hour = 12; watchFor(host, 20000); assert.ok(f.x !== at[0] || f.y !== at[1], "awake again she walks");
 });
+
+test("the whole view's foot names the ringed mibi: where she stands by day, asleep at night (a missing name fails here)", () => {
+  const st = landWorld(1), host = makeHost(st), her = S.tuckedAway(st)[0], name = S.cap(her.name);
+  let night = null;
+  for (let time = 0; time < 86400 && night == null; time += 600) { host.clock.hour = time / 3600; if (asleepOnLand(host, her)) night = time; }
+  assert.ok(night != null, "she sleeps at some hour");
+  const foot = (time) => podsBuild({ st, ui: host.pods, settings, focus: null, now: host.clock.at, time, restRules: rules.rest, diaryWords: words }, spec).line.subject;
+  host.clock.hour = 12; assert.match(foot(12 * 3600), new RegExp(`^${name} · (?!asleep)\\S`));
+  assert.equal(foot(night), `${name} · asleep`);
+});
