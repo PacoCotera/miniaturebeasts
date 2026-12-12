@@ -117,7 +117,7 @@ test("following her: ✓ opens the close view, she walks on standing ground betw
     followTick(h, 100); const f = pods.follow; if (f.moving) moved = true;
     const [x, y] = [Math.round(f.x), Math.round(f.y)]; tiles.add(patch.classes[y][x]); assert.ok("gprehs".includes(patch.classes[y][x]), "she stays on standing ground: " + patch.classes[y][x]);
     ({ v, r } = shot()); assert.equal(r.place, PLACE_OF[patch.classes[y][x]], "the painting of the ground under her"); if (r.place !== was) { changes++; was = r.place; } if (v.areas.length) seen = v.areas[0].id;
-    const band = bandOf(zone, pods.follow.cls); for (const fig of r.figures) assert.ok(fig.x >= band.left && fig.x <= band.right && fig.y >= band.back && fig.y <= band.front, "every figure stands on the band");
+    const band = bandOf(zone, pods.follow.cls); for (const fig of r.figures) assert.ok(fig.x >= band.left && fig.x <= band.right && fig.y >= band.back - zone.close.bob.px && fig.y <= band.front, "every figure stands on the band (her bob lifts her a little)");
     for (const [i, a] of r.figures.entries()) for (const b of r.figures.slice(i + 1)) if (a.mibi !== first && b.mibi !== first) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= zone.close.apart, "the others stand apart");
   }
   assert.ok(moved, "she walked"); assert.ok(changes === plays.filter((p) => p.kind === "dither").length, "a dither at each change of place"); assert.match(v.page.scale.texts.at(-1).text, /(walking|resting|wading)/);
@@ -133,5 +133,7 @@ test("the six painted places: each shipped file is the signed one shown at 1024 
     const file = readFileSync(path.join(ui, `assets/land/place-${letter}.png`)), png = decodePNG(file);
     assert.equal(createHash("sha256").update(file).digest("hex"), one.shown, letter + " is the shown file as built");
     assert.deepEqual([png.width, png.height], [1024, 512]);
+    const zone = spec.regions.page.land, made = landPicture({ size: zone.rect.slice(2), at: zone.at, ground: zone.ground, place: letter, figures: [], badges: [], ring: null, label: null, plate: null }, landPatch("7-26"), null, { placeOf: () => ({ w: 1024, h: 512, rgba: png.data }) }).rgba();
+    assert.ok(Buffer.from(made.subarray(zone.at[1] * 4096, (zone.at[1] + 512) * 4096)).equals(Buffer.from(png.data)), letter + ": the picture drawn is the shown file, pixel for pixel");
   }
 });

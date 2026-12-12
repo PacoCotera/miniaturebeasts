@@ -11,7 +11,7 @@ import { landSeed, landPatchOf, spotOf, PLACE_OF } from "../land.mjs";
 import { mibiReq, mibiPictureOf, figureOf as roomBoxOf } from "./home-props.mjs";
 import { landPatch, landCreatures } from "../land-files.mjs";
 import {
-  CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_GAME_KINDS, CREATURE_IDLE_FRAMES, CREATURE_WALK_FRAMES, creature_row_get,
+  CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_GAME_KINDS, CREATURE_IDLE_FRAMES, creature_row_get,
 } from "../../../../src/data/creatures.mjs";
 import { SP_LOIKA, SP_TUIKIS, SP_UNTUVA, SP_AZKON, SP_RUPAR } from "../../../../src/data/species.mjs";
 
@@ -121,7 +121,7 @@ function placesOf(mibis, ringed, zone) {
 }
 
 // --- the close view (land-follow-3): the painted place of the ground she stands on, the mibis at room size on its standing band -------
-// pods.follow = { id, x, y (her tile, fractions while she walks), moving, flip, phase (ms), cls (the ground under her), ox, oy (the tile
+// pods.follow = { id, x, y (her tile, fractions while she walks), moving, flip, phase (ms, the bob), cls (the ground under her), ox, oy (the tile
 // her place was entered at), sx (the picture's x there, in pixels), depth (the band's depth there, 0 back to 1 front) } is kept by
 // intents/land.mjs followTick; nothing of it is saved. She walks along the band: her x and depth follow where she is from where she entered,
 // and the others stand where their tiles lie from the same point (clamped to the band), so she passes them and they do not move.
@@ -193,7 +193,8 @@ function closeView(view, model, spec, req) {
   const follow = ui.follow, { mibis, first } = closeOf(st, id, zone, follow), tag = zone.close, [width, height] = zone.rect.slice(2);
   const figures = mibis.map((one) => {
     const room = roomFigure(model, req, st, one.id), set = one.flip, tall = tag.figure.back + (tag.figure.front - tag.figure.back) * one.depth;
-    return { id: room.id, mibi: one.id, box: room.box, x: one.x, y: one.y, height: Math.round(tall), flip: one.mine ? follow.flip : set, wade: follow.cls === "s" };
+    const bob = one.mine && follow.moving ? Math.round(tag.bob.px * Math.abs(Math.sin((follow.phase / tag.bob.ms) * Math.PI))) : 0;   // she slides in her standing pose, a small bob as she goes
+    return { id: room.id, mibi: one.id, box: room.box, x: one.x, y: one.y - bob, height: Math.round(tall), flip: one.mine ? follow.flip : set, wade: follow.cls === "s" };
   });
   const areaOf = (one) => ({ id: "mibi." + one.id, rect: [one.x - tag.touch.w / 2, one.y - tag.touch.up, tag.touch.w, tag.touch.h] });
   const areas = mibis.filter((one) => !one.mine).slice(0, zone.touch.max).map(areaOf);
