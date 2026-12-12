@@ -50,7 +50,7 @@ export function gaveOf(mibi) {
     locus, genome.loci?.[locus]?.[given.at]
   ]).filter(([, copy]) => copy !== undefined));
   const looks = carriesOf({ cassette: { species: S.speciesOf(mibi), looks: copies } }).sort((first, second) => first.index - second.index);
-  return looks.length ? { name: S.cap(given.name), at: given.at, looks } : null;
+  return looks.length ? { name: S.cap(given.name), at: given.at, looks, rare: given.rare === true } : null;
 }
 
 // A pod of your own pair holding a cassette, as its page draws it (cassettes-own-1, pictures 6a and 6b): the two parents (id, name, in the

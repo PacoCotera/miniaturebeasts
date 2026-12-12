@@ -134,7 +134,7 @@ function capsuleMark(held, x, Z, text) {
   const left = x + Math.round((cap.w - wide) / 2), top = cap.y + mk.dy;
   text(name, left + mk.padX + mk.icon.d + mk.gap, top + mk.baseline, mk.role, "l");
   return {
-    rect: [left, top, wide, mk.h], icon: caseIcon(ci, held.cassette?.reach === true),
+    rect: [left, top, wide, mk.h], icon: caseIcon(ci, held.rare === true),
     iconAt: [left + mk.padX, top + Math.round((mk.h - mk.icon.d) / 2), mk.icon.d, mk.icon.radius],
     glass: [x + mk.glass.dx, cap.y + mk.glass.dy, mk.glass.d, mk.glass.radius]
   };

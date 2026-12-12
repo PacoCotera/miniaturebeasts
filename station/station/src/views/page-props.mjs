@@ -68,7 +68,7 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
   // a mibi with a copy past the kind's range (the rare cassette's): her bar is a quarter longer, the notch where "big" ends, her marks where her copies put her
   const far = isScale && mibi.genome && hasReach(fr, t, mibi.genome) ? reachPlace(fr, t) : null, own = far ? openPlace(fr, t, mibi.genome) : null;
   const model = far && model0.shows != null ? { ...model0, shows: own.shows, copies: model0.copies ? own.copies : model0.copies } : model0, copies = isScale && !!model.copies;
-  const along = (s) => (far ? s / far : s);   // a place on the kind's range (1 = its high end) as a place along this page's bar
+  const along = (s) => (far ? s / far : s), reach = spec.regions.page.cassettepage.blocks.reach;   // a place on the kind's range (1 = its high end) as a place along this page's bar
   const hid = !isScale ? model.looks.find((l) => l.hidden) : null, shown = !isScale ? model.looks.find((l) => l.shows) : null, dusk = copies || !!hid;   // a set after the lens: the look she carries in one blue lens
   const Hd = Z.head, Bt = Z.button, Lg = Z.legend, texts = [], areas = [];
   const gave = gaveOf(mibi),
@@ -90,7 +90,7 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
     text(cell.tr.name, cell.x + Bt.textX, cell.y + Bt.base, cell.i === ti ? Bt.onRole : Bt.role, "l"); });
   else if (hid && shown) text(fill(Sg.setUnder, { look: shown.look }), Z.set.under.x, Bt.y + Bt.base, Z.set.under.role, "l");   // "under her amber coat" stands where the buttons were
   // the one line
-  const kindLine = !isScale ? fill(Sg.setKind, { Trait: t.name, n: NUM[model.looks.length] ?? String(model.looks.length), kind: S.cap(S.spName(mibi)) }) : copies ? fill(Sg.scaleCopiesKind, { Trait: t.name }) : fill(Sg.scaleKind, { Trait: t.name, kind: S.cap(S.spName(mibi)), low: model.ends[0], high: model.ends[1] });
+  const kindLine = !isScale ? fill(Sg.setKind, { Trait: t.name, n: NUM[model.looks.length] ?? String(model.looks.length), kind: S.cap(S.spName(mibi)) }) : copies ? fill(Sg.scaleCopiesKind, { Trait: t.name }) : fill(far ? Sg.scaleKindReach : Sg.scaleKind, { Trait: t.name, kind: S.cap(S.spName(mibi)), low: model.ends[0], high: model.ends[1] });
   // a line the column is too narrow for goes on to a second line, broken at a space (the face says one line a text)
   const lines = []; kindLine.split(" ").forEach((word) => { const last = lines.length - 1; if (last >= 0 && lines[last].length + 1 + word.length <= Z.kind.maxChars) lines[last] += " " + word; else lines.push(word); });
   lines.forEach((ln, i) => (copies ? text(ln, Bt.x, Bt.y + Bt.base + i * Z.kind.pitch, Z.kind.role, "l") : text(ln, Z.kind.x, T + Z.kind.base + i * Z.kind.pitch, Z.kind.role, "l")));   // a scale after the lens: the sentence stands where the buttons were
@@ -111,6 +111,7 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
     const mast = roundOf(sid, t.id) ?? [null, null, null], A = Z.sc.anchor, B = Z.sc.bar;
     [0, 0.5, 1].forEach((s, i) => { sc.ends.push({ cx: X(along(s)), cy: top + A.d / 2, d: A.d, master: mast[i], ...roundWindowOf(sid, t.id, i) }); if (i !== 1) text(model.ends[i / 2], clamp(X(along(s)) - Z.end.w / 2, Bt.x, Bt.right - Z.end.w), top + A.wordBase, A.role, "c", Z.end.w); });
     if (far) sc.ends.push({ cx: X(1), cy: top + A.d / 2, d: A.d, master: reachChipOf(sid, t.id), ...roundWindowOf(sid, t.id, 2) });   // the far end: the signed reach chip
+    if (far) text(spec.strings.cassette.pastBig, clamp(X(1) - Z.end.w / 2, Bt.x, Bt.right - Z.end.w), top + A.wordBase, reach.farRole, "c", Z.end.w);
     sc.bar = { x0: Z.x0, x1: Z.x1, y: top + B.y, h: B.h, over: B.over, grad: (Z.grads[t.id] ?? Z.grads.default).map(hexRGB), ticks: [0, 0.5, 1].map((s) => X(along(s))), reach: far ? X(along(1)) : null, tick: [top + B.tick[0], top + B.tick[1]] };
     if (model.rough) sc.rough = [X(along(model.rough[0])), X(along(model.rough[1])), top + Z.sc.rough.y, Z.sc.rough.h];
     const P = Z.sc.pin, pinTop = top + (copies ? P.topCopies : P.top), pts = [];
@@ -182,7 +183,7 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
   const pic = {
     species: sid, ...coatProp(sid, mibi, fr), size: [W, H], dusk, copies, body, lens, halves, panel: { x: Z.panel.x },
     ring: { cx: Hd.cx, cy: Hd.cy, s: Hd.ring, chapter: ch.id, petals }, chips, sc, set,
-    ...(gaveHere ? { cassIcon: { id: cassIcon.id, window: cassIcon.window } } : {})
+    ...(gaveHere ? { cassIcon: { id: gave.rare ? cassIcon.rareId : cassIcon.id, window: cassIcon.window } } : {})
   };
   const stage = req({ kind: "pagescale", id: `pagescale:${sid}:${hash(JSON.stringify(pic))}`, ...pic });
   return { page: { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } }, areas, lens: S.canLens(mibi, ch, t) };
