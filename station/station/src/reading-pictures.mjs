@@ -185,6 +185,14 @@ export function pageStagePicture(r) {
   return out.rgba();
 }
 
+// A mibi with a copy past the kind's range: the stretch past "big" tinted blue, and the notch where the kind's own range ends.
+function reachStretch(out, bar, right) {
+  if (!bar.reach) return;
+  const notch = bar.reach, tint = (px, py) => 0.35 * clamp01(0.5 - rrectSd(px, py, notch, bar.y, right - notch, bar.h, bar.h / 2));
+  paintPage(out, notch, bar.y - 1, right + 1, bar.y + bar.h + 1, (px, py) => [PAGE_BLUE, tint(px, py)]);
+  const tick = (px, py) => 0.95 * clamp01(0.5 - rrectSd(px, py, notch - 1, bar.y - 5, 2, bar.h + 10, 1));
+  paintPage(out, notch - 2, bar.y - 6, notch + 2, bar.y + bar.h + 6, (px, py) => [[1, 1, 1], tick(px, py)]);
+}
 // The blue mark of a copy on a bar (a rounded bar, 16 wide, with a soft halo).
 function blueMark(out, x, mark) {
   paintPage(out, x - 8, mark.y - mark.h / 2 - 3, x + 8, mark.y + mark.h / 2 + 3, (px, py) => {
@@ -299,12 +307,7 @@ export function pageScalePicture(r) {
   const B = S.bar ?? { x0: 0, x1: 1, over: 0, y: -9, h: 1, ticks: [], tick: [0, 0], grad: [[0, 0, 0], [0, 0, 0], [0, 0, 0]] }, bx0 = B.x0 - B.over, bx1 = B.x1 + B.over, gradAt = (t) => grad([[0, B.grad[0]], [0.5, B.grad[1]], [1, B.grad[2]]], t);
   for (const x of B.ticks) paintPage(out, x - 1, B.tick[0], x + 1, B.tick[1], () => [PAGE_CREAM, 0.55]);
   if (S.bar) paintPage(out, bx0 - 5, B.y - 5, bx1 + 5, B.y + B.h + 5, (x, y) => { const sd = rrectSd(x, y, bx0, B.y, bx1 - bx0, B.h, B.h / 2), outer = clamp01(0.5 - (sd - 3)), edge = clamp01(0.5 - sd), inner = clamp01(0.5 - (sd + 1.5)); if (outer <= 0) return null;
-    if (edge <= 0) return [PAGE_INK, 0.6 * outer]; return inner > 0.99 ? [gradAt((x - bx0) / (bx1 - bx0)).map((v) => v / 1), 1] : [PAGE_CREAM, 0.75 * edge]; });
-  if (B.reach) {   // a mibi with a copy past the kind's range: the stretch past "big" tinted blue, and the notch where the kind's own range ends
-    const n = B.reach, tint = (px, py) => 0.35 * clamp01(0.5 - rrectSd(px, py, n, B.y, bx1 - n, B.h, B.h / 2));
-    paintPage(out, n, B.y - 1, bx1 + 1, B.y + B.h + 1, (px, py) => [PAGE_BLUE, tint(px, py)]);
-    paintPage(out, n - 2, B.y - 6, n + 2, B.y + B.h + 6, (px, py) => [[1, 1, 1], 0.95 * clamp01(0.5 - rrectSd(px, py, n - 1, B.y - 5, 2, B.h + 10, 1))]);
-  }
+    if (edge <= 0) return [PAGE_INK, 0.6 * outer]; return inner > 0.99 ? [gradAt((x - bx0) / (bx1 - bx0)).map((v) => v / 1), 1] : [PAGE_CREAM, 0.75 * edge]; }); reachStretch(out, B, bx1);
   if (S.rough) { const [x0, x1, y, h] = S.rough; paintPage(out, x0 - 2, y - 2, x1 + 2, y + h + 2, (px, py) => { const sd = rrectSd(px, py, x0, y, x1 - x0, h, h / 2), e = clamp01(0.5 - sd); return e <= 0 ? null : sd > -2 ? [PAGE_GOLD, e] : [PAGE_GOLD, 0.34 * e]; }); }
   for (const [a, b] of S.seen ?? []) seenStretch(out, bx0 + a * (bx1 - bx0), bx0 + b * (bx1 - bx0), B.y - 5, B.h + 10);
   if (S.link) { const { x0, x1, y, h } = S.link; paintPage(out, x0 - 2, y - 1, x1 + 2, y + h + 1, (px, py) => { const sd = rrectSd(px, py, x0, y - 12, x1 - x0, h + 12, 8), e = clamp01(0.5 - sd), i = clamp01(0.5 - (sd + 2)); return py < y || e <= 0 ? null : [PAGE_BLUE, e - i]; }); }

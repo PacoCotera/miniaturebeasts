@@ -459,7 +459,8 @@ export function cassetteView(view, ctx, spec, req) {
   cassetteHead(text, zone, Sg, row, Kind);
   const { bars, cards, y } = carriedBlocks(row, { text, blocks: zone.blocks, species: row.species }), lines = zone.lines;
   // the rare one's page: its two sentences, then where it goes; Rowan's bed line gives way to them (the room is the page's)
-  const said = row.rare ? [...Sg.rareGoes, fill(Sg.goes, { Kind })] : [fill(Sg.story, { Name: name, Kind, there: row.place ? Sg.there : "" }), fill(Sg.goes, { Kind })];
+  const goes = fill(Sg.goes, { Kind }), story = fill(Sg.story, { Name: name, Kind, there: row.place ? Sg.there : "" });
+  const said = row.rare ? [...Sg.rareGoes, goes] : [story, goes];
   said.forEach((line, at) => text(line, lines.x, y + lines.dy + at * lines.pitch, lines.role, "l"));
   const icon = spec.regions.page.nursery.shelf.cassettes.icon, wide = spec.regions.page.wide;
   const art = row.rare ? { ...zone.art, id: zone.art.rareId } : zone.art;

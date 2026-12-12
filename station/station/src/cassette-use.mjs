@@ -86,6 +86,7 @@ export function growPod(st, pod, settings, now) {
   if (!Array.isArray(st.cassettesUsed)) st.cassettesUsed = [];
   st.cassettesUsed.push(row.key);
   // at: which of her two copies it wrote
-  result.bud.cassette = { key: row.key, name: row.name, looks: Object.keys(row.cassette.looks), at: written.genome.origin.cassette.at, ...(row.cassette.reach === true ? { rare: true } : {}) };
+  const rare = row.cassette.reach === true ? { rare: true } : {};
+  result.bud.cassette = { key: row.key, name: row.name, looks: Object.keys(row.cassette.looks), at: written.genome.origin.cassette.at, ...rare };
   return result;
 }

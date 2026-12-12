@@ -52,7 +52,7 @@ export const caseIcon = (icon, rare) => ({ id: rare ? icon.rareId : icon.id, win
 export function slotPic(spec, Cz, act, rare = false) {
   const icon = spec.regions.page.nursery.shelf.cassettes.icon, slot = Cz.slot;
   return {
-    icon: caseIcon(icon, rare), beside: { ...Cz.beside, ...(rare ? { id: Cz.beside.rareId } : {}) },   // the rare case stands as its own signed cut-out
+    icon: caseIcon(icon, rare), beside: { ...Cz.beside, ...(rare ? { id: Cz.beside.rareId } : {}) },
     slot: {
       rect: slot.rect, radius: slot.radius, border: slot.border,
       iconAt: [slot.icon.x, slot.rect[1] + slot.icon.dy, slot.icon.d, slot.icon.radius], ring: act === "slot"

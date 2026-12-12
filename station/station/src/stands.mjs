@@ -17,23 +17,30 @@ export const PAINTED_COAT = { S01: "between-dark", S03: "between-between", S04: 
 export const MARKED_PICTURE = { spotted: "lay-spots", saddle: "lay-saddle", shaded: "lay-gradient", bands: "lay-bands", patches: "lay-patches" };   // plain = the stand
 // the coat a mibi's drawn looks (looks.mjs drawnLooks: only a chapter that is read draws) call for, "<tint>-<shade>" or "<tint>-<shade>+<lay picture>", or null (the painted coat): the kind has no coat traits or the chapter is unread
 export const coatOf = (species, looks, table = COAT_TRAITS) => {
-  const t = table[species], tint = looks?.[t?.tint], shade = looks?.[t?.shade], far = REACH_MASTER[species] && looks?.[REACH_MASTER[species]] === "past big";
+  const t = table[species], tint = looks?.[t?.tint], shade = looks?.[t?.shade];
+  const far = REACH_MASTER[species] && looks?.[REACH_MASTER[species]] === "past big";
   if (!t || tint == null || shade == null) return far ? `${PAINTED_COAT[species]}+reach` : null;
   const lay = MARKED_PICTURE[looks[t.marking]], coat = `${tint}-${shade}`;
   return `${coat}${lay ? "+" + lay : far && coat === PAINTED_COAT[species] ? "+reach" : ""}`;
 };
-// A kind's picture of a mibi whose Signature size is past big (both copies far, only the rare cassette's young): the art desk painted the crown for the painted coat alone, so only
-// that plain coat wears it ("+reach"); another coat, or a marking, keeps the stand's big crown (no master of its own yet). The trait id names the look that triggers it.
+// A mibi whose Signature size is past big (both copies far: the rare cassette's young) wears the signed crown. The art desk painted it for the
+// painted coat alone, so only that plain coat does ("+reach"); another coat or a marking keeps the big crown. The value is the trait that triggers it.
 const REACH_MASTER = { S01: "signature-size" };
 // the master of a coat: the id with the coat after the kind (mibi-adult-S01-304x312 -> mibi-adult-S01-redder-dark-304x312), when that master is placed at the id's own size; the adult's awake stand with a marking takes the marked picture
 // (mibi-adult-S01-redder-dark-lay-spots-304x312); the saddle also marks the calm, curl and shake poses; other poses, the asleep and the young show the coat only; else the painted master's own id (between-dark is the painted master)
-export function coatMaster(id, species, coat) {
+function plainCoatMaster(id, species, coat) {
   if (!coat) return id;
   const [c, lay] = coat.split("+"), m = /-(\d+)x(\d+)$/.exec(id); if (!m) return id;
   const find = (mid) => { const v = id.replace(`-${species}-`, `-${species}-${mid}-`); return v !== id && placedAt(v, +m[1], +m[2]) ? v : null; };
-  if (lay === "reach") return find("signature-reach") || find(c) || id;   // the awake adult stand only: the one size the art desk painted
   const marked = [`mibi-adult-${species}-${m[1]}x${m[2]}`, `mibi-juvenile-${species}-${m[1]}x${m[2]}`].includes(id) || /^mibi-(adult|juvenile)-[^-]+-(calm|curl|shake)-\d+x\d+$/.test(id);   // the awake stand, or one of the three room poses, adult or young (mibi-<adult|juvenile>-S01-<tint>-<shade>-lay-saddle-<calm|curl|shake>-304x312; a pose with no marked file falls back to the plain pose)
   return (lay && marked && find(`${c}-${lay}`)) || find(c) || id;
+}
+export const coatMaster = (id, species, coat) => (coat?.endsWith("+reach")
+  ? reachMaster(id, species) ?? plainCoatMaster(id, species, coat.slice(0, -6)) : plainCoatMaster(id, species, coat));
+// The signed crown's master of a kind at the id's own size (the one size painted), or null.
+function reachMaster(id, species) {
+  const m = /-(\d+)x(\d+)$/.exec(id), v = id.replace(`-${species}-`, `-${species}-signature-reach-`);
+  return m && v !== id && placedAt(v, +m[1], +m[2]) ? v : null;
 }
 // { stage, size, step }: stage "juvenile" with the juvenile's size when step 2 applies, else the asked stage and size (step 1: the adult stand is placed; step 3: the genome stand-in)
 export function standLook(species, stage, size) {

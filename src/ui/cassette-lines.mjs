@@ -2,7 +2,8 @@
 // no-place answer and the take. The looks' words are the platform's (platform/cassettes.mjs) and wait in the record,
 // st.cassettes. Joined to their codes by ui/line-table.mjs. Pure: strings in, strings out.
 import {
-  WORD_CASSETTE_TITLE, WORD_CASSETTE_BY, WORD_CASSETTE_RARE_TITLE, WORD_CASSETTE_RARE_BY, WORD_CASSETTE_BY_CASE, WORD_CASSETTE_TAKE, WORD_CASSETTE_FULL, WORD_TOOK_CASSETTE,
+  WORD_CASSETTE_TITLE, WORD_CASSETTE_BY, WORD_CASSETTE_RARE_TITLE, WORD_CASSETTE_RARE_BY, WORD_CASSETTE_BY_CASE,
+  WORD_CASSETTE_TAKE, WORD_CASSETTE_FULL, WORD_TOOK_CASSETTE,
   WORD_NIGHT_CASSETTE,
 } from '../data/cassette-words.mjs';
 import { CASSETTE_LOOKS_MAX } from '../data/cassette.mjs';
