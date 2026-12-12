@@ -220,15 +220,17 @@ export function callKey() { const H = CORE.host; if (UI.idle) { wakeIdle(H); ret
 let heldKey = null;
 function runHeldKey() { const held = heldKey; heldKey = null; if (held) act(held); }
 export function act(k) { heldKey = null; try { actNow(k); } catch (e) { if (!holdOn(e)) throw e; heldKey = k; } }
+// Home at rest opens Settings, on a room or on your land
+function homeAtRest(k, H) { if (!(UI.idle && k === "home")) return false; wakeIdle(H); frameIntents.wake(H, "settings"); return true; }
+// The keys that never reach the face: Dock, Call, and Home at rest
+function doorKey(k, H) { if (k === "dock") { dockKey(); return true; } if (k === "call") { callKey(); return true; } return homeAtRest(k, H); }
 function actNow(k) {
   const H = CORE.host, FACE = CORE.face;
   if (!G.ready || !FACE) return;
   clock.now = performance.now(); UI.lastInput = clock.now; UI.homeSaid = null; if (UI.answer && k !== "call") UI.answerAt = clock.now;   // a press keeps Call's answer up for 8 s more
   if (H.holding()) { if (k !== "dock") { FACE.key(k); pump(); } else H.pendingDock = !H.pendingDock; return; }   // an event holds input: the face says only a room key, which the host keeps (the last one) and dispatches when the hold ends, and drops during Home's rest (host.mjs); a Dock key is kept too (two presses cancel) and acts when the hold ends
   syncProps();
-  if (k === "dock") { dockKey(); return; }
-  if (k === "call") { callKey(); return; }
-  if (UI.idle && k === "home") { wakeIdle(H); frameIntents.wake(H, "settings"); return; }   // Home at rest opens Settings, on a room or on your land
+  if (doorKey(k, H)) return;
   if (wakesRest(H)) return;   // the key that wakes the rest on your land does nothing else
   if (k !== "back" || UI.screen !== "home") FX.msg = "";
   if (k !== "back") UI.arrival = null;   // the Incubator's ← returns to Pods only until another key (the arrival mode of the jump flag)
