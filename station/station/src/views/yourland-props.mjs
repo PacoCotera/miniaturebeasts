@@ -8,7 +8,7 @@ import { fill } from "./words.mjs";
 import { yoursLine } from "../age-words.mjs";
 import { WORD_SPECIES } from "../../../../src/data/species-words.mjs";
 import { landSeed, landPatchOf, spotOf, landWord } from "../land.mjs";
-import { mibiReq, mibiPictureOf, figureOf as roomBoxOf } from "./home-props.mjs";
+import { mibiReq, mibiPictureOf, figureOf as roomBoxOf, restOf, hash as seedOf } from "./home-props.mjs";
 import { landPatch, landCreatures } from "../land-files.mjs";
 import { landGain } from "../light-grade.mjs";
 import { diaryPanel } from "./diary-panel.mjs";
@@ -190,6 +190,17 @@ export function closeOf(st, patchId, zone, follow, ratio) {
   return { mibis: out, first: out.find((one) => one.mine) ?? null, patch };
 }
 
+// Who on the land is asleep by the Station time, the rule rooms use (restOf over everyone tucked away): { <id>: true } for each sleeper.
+// The counting of her followed minutes (intents/land.mjs asleepOnLand) and what is drawn read this one answer.
+export function asleepIds(st, settings, time, rules) {
+  if (!rules || time == null) return {};
+  const here = S.tuckedAway(st).map((one) => (
+    { id: String(one.id), seed: seedOf(one.id), species: S.speciesOf(one), stage: S.mibiStage(st, one, settings) }));
+  const out = {}, rest = restOf(here, time, rules);
+  for (const id of Object.keys(rest)) if (rest[id] === "asleep") out[id] = true;
+  return out;
+}
+
 // The ink box ratio (width over height) of each mibi as the rooms draw her, for the widths that keep figures apart.
 export const ratioOf = (st, settings) => (id) => { const [, , across, down] = boxOf(st, settings, id); return across / down; };
 
@@ -211,7 +222,7 @@ export function settleOthers(st, patchId, zone, follow, ratios) {
 // Her one line along the foot: name, kind, how long with you, what she is doing and where.
 function lineOf(st, one, follow, Sg, now) {
   const mine = S.tuckedAway(st).find((m) => m.id === one.id), kind = WORD_SPECIES[KIND[one.species]], since = yoursLine(mine, now);
-  const doing = Sg.doing[follow.moving ? "walk" : "rest"][one.ground] ?? "";
+  const doing = one.asleep ? Sg.asleep : Sg.doing[follow.moving ? "walk" : "rest"][one.ground] ?? "";
   const article = /^[AEIOU]/.test(kind) ? "an" : "a", span = since ? (since.span ?? Sg.today) : null;
   return fill(span ? Sg.line : Sg.lineBare, { name: S.cap(one.name), kind: article + " " + kind, span, doing });
 }
@@ -224,15 +235,17 @@ const lineWords = (st, one, follow, Sg, now) => (
 const roomSizeOf = (st, mibi, settings) => ((mibi.stage ?? S.mibiStage(st, mibi, settings)) === "juvenile" ? [104, 112] : [144, 152]);
 
 // The ink box of one of them as the rooms draw her: her room picture's drawn part [dx, dy, W, H].
-function boxOf(st, settings, id) {
+function boxOf(st, settings, id, pose = "anchor") {
   const mibi = S.tuckedAway(st).find((one) => one.id === id), size = roomSizeOf(st, mibi, settings);
-  return roomBoxOf(st, mibi, size, settings, "home") ?? [0, 0, ...mibiPictureOf(st, mibi, size, settings, "day", "home").size];
+  return roomBoxOf(st, mibi, size, settings, "home", pose) ?? [0, 0, ...mibiPictureOf(st, mibi, size, settings, "day", "home", pose).size];
 }
 
 // One of them as the rooms draw her: her room picture (asked for like any room's) and its ink box.
-function roomFigure(m, req, st, id) {
+// A sleeper is her curled picture, the room's own (pose "curl"), at the scale of her standing one.
+function roomFigure(m, req, st, id, pose = "anchor") {
   const mibi = S.tuckedAway(st).find((one) => one.id === id);
-  return { id: mibiReq(req, st, mibi, roomSizeOf(st, mibi, m.settings), m.settings, "day", "home"), box: boxOf(st, m.settings, id) };
+  const size = roomSizeOf(st, mibi, m.settings);
+  return { id: mibiReq(req, st, mibi, size, m.settings, "day", "home", pose), box: boxOf(st, m.settings, id, pose) };
 }
 
 // A figure's drawn height by its depth.
@@ -249,11 +262,16 @@ function closeMarks(mibis, her, zone, texts) {
 
 // Her figure of the close view: her picture and where it stands (she bobs a little as she slides, in her standing pose).
 function closeFigure(model, req, tag, follow, one) {
-  const room = roomFigure(model, req, model.st, one.id), swing = Math.abs(Math.sin((follow.phase / tag.bob.ms) * Math.PI));
-  const bob = one.mine && follow.moving ? Math.round(tag.bob.px * swing) : 0;
+  const { asleep } = one;
+  const room = roomFigure(model, req, model.st, one.id, asleep ? "curl" : "anchor");
+  const swing = Math.abs(Math.sin((follow.phase / tag.bob.ms) * Math.PI));
+  const bob = one.mine && follow.moving && !asleep ? Math.round(tag.bob.px * swing) : 0;
+  // her curled box is lower than her standing one: the figure is as tall as her standing height scaled the same way
+  const stand = tallOf(tag, one.depth), box = boxOf(model.st, model.settings, one.id);
+  const tall = asleep ? Math.max(1, Math.round((stand * room.box[3]) / box[3])) : stand;
   return {
-    id: room.id, mibi: one.id, box: room.box, x: one.x, y: one.y - bob, height: tallOf(tag, one.depth),
-    flip: one.mine ? follow.flip : one.flip, wade: follow.cls === "s",
+    id: room.id, mibi: one.id, box: room.box, x: one.x, y: one.y - bob, height: tall,
+    flip: one.mine ? follow.flip : one.flip, wade: follow.cls === "s" && !asleep,
   };
 }
 
@@ -286,10 +304,16 @@ function carried(one, cam) {
 // The others in view a finger can ring: all but her, and with her diary open the ones left of its panel.
 const fingersOf = (mibis, zone, diary) => mibis.filter((one) => !one.mine && (!diary || one.x < zone.close.diary.panel.rect[0])).slice(0, zone.touch.max);
 
+// Each one marked with `asleep`: whether the Station time puts her to sleep (the rule rooms use).
+function withSleep(model, list) {
+  const asleep = asleepIds(model.st, model.settings, model.time, model.restRules);
+  return list.map((one) => ({ ...one, asleep: !!asleep[String(one.id)] }));
+}
+
 function closeView(view, model, spec, req) {
   const { st, ui } = model, zone = spec.regions.page.land, Sg = spec.strings.nursery.land, texts = [], id = landPatchOf(landSeed(st));
   const follow = ui.follow, cam = camOf(ui), closed = closeOf(st, id, zone, follow), tag = zone.close, [width, height] = zone.rect.slice(2);
-  const mibis = closed.mibis.map((one) => carried(one, cam)), first = mibis.find((one) => one.mine);
+  const mibis = withSleep(model, closed.mibis).map((one) => carried(one, cam)), first = mibis.find((one) => one.mine);
   const figures = mibis.map((one) => closeFigure(model, req, tag, follow, one));
   const areaOf = (one) => ({ id: "mibi." + one.id, rect: [one.x - tag.touch.w / 2, one.y - tag.touch.up, tag.touch.w, tag.touch.h] });
   const marks = ui.bare ? { ring: null, label: null } : closeMarks(mibis, first, zone, texts);   // no ring or name at rest
@@ -323,6 +347,12 @@ const followed = (model, zone) => {
   return !!follow && mibisOf(model.st, landPatchOf(landSeed(model.st)), zone).some((one) => one.id === follow.id);
 };
 
+// The foot's words for the ringed one: where she stands, or that she is asleep.
+function ringedWords(model, Sg, ringed) {
+  const asleep = asleepIds(model.st, model.settings, model.time, model.restRules)[String(ringed.id)];
+  return fill(asleep ? Sg.ringedAsleep : Sg.ringed, { name: S.cap(ringed.name), where: Sg.where[ringed.where] ?? "" });
+}
+
 export function landView(view, model, spec, req) {
   if (followed(model, spec.regions.page.land)) return closeView(view, model, spec, req);
   const { st, ui } = model, zone = spec.regions.page.land, Sg = spec.strings.nursery.land, texts = [], id = landPatchOf(landSeed(st));
@@ -338,7 +368,7 @@ export function landView(view, model, spec, req) {
   const page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] } };
   view.page = { ...page, scale: { texts } };
   const name = ringed ? S.cap(ringed.name) : "";
-  const subject = ringed ? fill(Sg.ringed, { name, where: Sg.where[ringed.where] ?? "" }) : landWord(st, Sg.foot);
+  const subject = ringed ? ringedWords(model, Sg, ringed) : landWord(st, Sg.foot);
   view.line = { ok: ringed ? fill(Sg.ok, { name }) : null, back: landWord(st, Sg.crumb), subject, need: "" };
   // the top bar keeps the Vivarium's title, its readout is "Your land"
   view.top = { readout: { text: landWord(st, Sg.foot), mark: null } };

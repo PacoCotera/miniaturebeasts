@@ -146,3 +146,17 @@ export function walkNext(patch, species, gs, from, count) {
   path.shift();   // the tile she is on
   return { path, c: rows[y][x] };
 }
+
+// Where she lies down (land-asleep-1): the tile she stands on, or when it is shallow water the nearest dry standing tile, one of ground her
+// kind likes before any other at the same distance. `from` is [x, y]; the same tile when it is dry (or when no dry one is near).
+export function dryNear(patch, species, from) {
+  const rows = patch.classes, likes = LIKES[species] ?? LIKES.S01;
+  if (rows[from[1]]?.[from[0]] !== "s") return from;
+  const seen = new Map([[from[0] + "," + from[1], null]]);
+  for (let ring = [from], steps = 1; steps <= MAX_WALK && ring.length; steps++) {
+    ring = widen(rows, ring, seen);
+    const dry = ring.filter(([x, y]) => rows[y][x] !== "s");
+    if (dry.length) return dry.find(([x, y]) => likes.includes(rows[y][x])) ?? dry[0];
+  }
+  return from;
+}

@@ -5,14 +5,15 @@
 // diary beside her (pods.diary = { first (the row at the top), max }; the stage is carried left so she stays in view, holdCam) and ✓ again
 // closes it; the green key there opens her card, the list's own (the Vivarium's wall filtered to the land, her card up with the ring on
 // Bring back, seeHer); that card's Bring back returns here (viv.landReturn holds the room the land was opened from, intents/vivarium.mjs).
-import { landSeed, landPatchOf, walkNext } from "../land.mjs";
+import { landSeed, landPatchOf, walkNext, dryNear } from "../land.mjs";
 import { landPatch } from "../land-files.mjs";
 import * as S from "../state.mjs";
 import { openLandCard } from "./vivarium.mjs";
 import { openLandNamer } from "./namer.mjs";
-import { mibisOf, standsOf, ringedOf, ringStep, ringAround, ringTap, groundAt, ratioOf, settleOthers } from "../views/yourland-props.mjs";
+import {
+  mibisOf, standsOf, ringedOf, ringStep, ringAround, ringTap, groundAt, ratioOf, settleOthers, asleepIds,
+} from "../views/yourland-props.mjs";
 import { watchSaid } from "./habitat.mjs";
-import { restOf, hash } from "../views/home-props.mjs";
 import { filledLine } from "../views/diary-lines.mjs";
 import { enterPlace, placeAt, restShift, herPoint } from "../land-stand.mjs";
 import { MasterPending } from "../../../ui/assets.mjs";
@@ -121,8 +122,23 @@ function walkAlong(follow, reach) {
   }
 }
 
+// She is asleep (the rule that stops the counting): she does not walk. She lies where she stood, on the nearest dry tile when that was
+// shallow water, and the pause to her next walk starts again when she wakes.
+function lieDown(host, follow) {
+  follow.moving = false; follow.path = []; follow.leg = null; follow.pause = Math.max(follow.pause, PAUSE[0]);
+  const patch = landPatch(landPatchOf(landSeed(host.st))), at = [Math.round(follow.x), Math.round(follow.y)];
+  const [x, y] = dryNear(patch, follow.species, at);
+  if (x === at[0] && y === at[1]) return;
+  const before = placeAt(zoneOf(host), follow, follow.x, follow.y);
+  follow.x = x; follow.y = y; follow.cls = groundAt(patch, x, y);
+  arrive(host, follow, null, before.depth);
+  host.play({ kind: "dither", target: "stage", ms: 180, hold: 0 });
+}
+
 function stepFollow(host, follow) {
   follow.phase += STEP_MS;
+  const mibi = S.mibiById(host.st, follow.id);
+  if (mibi && asleepOnLand(host, mibi)) { lieDown(host, follow); return; }
   if (!follow.path.length && !pickWalk(host, follow)) return;
   const before = placeAt(zoneOf(host), follow, follow.x, follow.y);
   walkAlong(follow, (SPEED * STEP_MS) / 1000);
@@ -143,12 +159,8 @@ export const closeHolds = (host) => host.ui.screen === "pods" && host.ui.pods?.v
 // Watching her counts as watching her in a room (land-doings-1): the same clock, the same rule, the day's one paid watch shared.
 // She is asleep by the Station time as in a room (restOf over the land's mibis) and then nothing is watched;
 // a habit that needs a room's bed is not given here (S.ROOM_ONLY_HABITS).
-export const asleepOnLand = (host, mibi) => {
-  const rules = host.specs.vivarium?.rules?.rest; if (!rules || !host.time) return false;
-  const here = S.tuckedAway(host.st).map((one) => (
-    { id: String(one.id), seed: hash(one.id), species: S.speciesOf(one), stage: S.mibiStage(host.st, one, host.settings) }));
-  return restOf(here, host.time(), rules)[String(mibi.id)] === "asleep";
-};
+export const asleepOnLand = (host, mibi) => (
+  !!host.time && !!asleepIds(host.st, host.settings, host.time(), host.specs.vivarium?.rules?.rest)[String(mibi.id)]);
 // Each full minute followed awake is one sighting, what one Greet in her room gives (S.pageSight): a chapter it fills is said in her line's
 // place in the diary's own words, after the habit plate if both fall on the same minute (follow.then waits its turn).
 function say(host, follow, text) {
