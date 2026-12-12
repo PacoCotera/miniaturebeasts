@@ -256,6 +256,24 @@ test('an Untuva draws her game frames as a Loika does (idle a beat, walk a half 
   assert.equal(wild_pose(fx, g, i, 8585, 1).at - 4, (a - 4 + 1) % 6);
 });
 
+test('a Tuikis eats in her four eat frames, once through in order, and has no alert or shake picture', () => {
+  const g = game_new();
+  game_cr_clear(g);
+  const eater = game_cr_add(g, cr_spec({ id: 1, x: 6, y: 6, sp: SP_TUIKIS, st: ST_EAT }));
+  const alert = game_cr_add(g, cr_spec({ id: 2, x: 8, y: 8, sp: SP_TUIKIS, st: ST_ALERT }));
+  const fx = fx_new();
+  wild_sync(fx, g, 5000, 1);
+  const eaten = [];
+  for (let t = 5000; t < 7500; t += 50) {
+    const eating = wild_pose(fx, g, eater, t, 1);
+    assert.deepEqual([eating.alert, eating.shake], [-1, -1]);
+    if (eaten[eaten.length - 1] !== eating.eat) eaten.push(eating.eat);
+    const other = wild_pose(fx, g, alert, t, 1);
+    assert.deepEqual([other.eat, other.alert, other.shake], [-1, -1, -1]);
+  }
+  assert.deepEqual(eaten, [0, 1, 2, 3], 'once through, in order, the last held');
+});
+
 test('two wild ones keep their own beat (id moves it on by 0.37 of a beat)', () => {
   const g = game_new();
   game_cr_clear(g);
@@ -355,7 +373,7 @@ test('a Loika eating plays her four eat frames once through, one each 417 ms, th
   game_cr_clear(g);
   const eater = game_cr_add(g, cr_spec({ id: 0, x: 4, y: 4, st: ST_EAT }));
   const idle = game_cr_add(g, cr_spec({ id: 1, x: 6, y: 6 }));
-  const tuikis = game_cr_add(g, cr_spec({ id: 2, x: 8, y: 8, sp: SP_TUIKIS, st: ST_EAT }));
+  const azkon = game_cr_add(g, cr_spec({ id: 2, x: 8, y: 8, sp: SP_AZKON, st: ST_EAT }));
   const fx = fx_new();
   wild_sync(fx, g, 5000, 1);
   const frames = [];
@@ -363,7 +381,7 @@ test('a Loika eating plays her four eat frames once through, one each 417 ms, th
     const f = wild_pose(fx, g, eater, t, 1).eat;
     if (frames[frames.length - 1] !== f) frames.push(f);
     assert.equal(wild_pose(fx, g, idle, t, 1).eat, -1);
-    assert.equal(wild_pose(fx, g, tuikis, t, 1).eat, -1);
+    assert.equal(wild_pose(fx, g, azkon, t, 1).eat, -1);
   }
   const fed = game_cr_add(g, cr_spec({ id: 3, x: 10, y: 10 }));
   assert.equal(wild_pose(fx, g, fed, 5000, 1).eat, -1);

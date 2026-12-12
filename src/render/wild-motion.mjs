@@ -75,6 +75,9 @@ export function eat_note(fx, slot, eating, now) {
   }
 }
 
+// The species whose eat, alert or shake poses show (the Untuva and the Tuikis only eat and sleep).
+const WILD_ACT_SPECIES = [SP_LOIKA, SP_UNTUVA, SP_TUIKIS];
+
 // Sets pose.eat, pose.alert and pose.shake (and takes the jiggle away from a shake) of creature i, whose pose.game, pose.frame and
 // pose.motion and pose.eat_at (when she began to eat) are set; `since` is when she became alert (-1 when she is not).
 export function wild_acts(pose, game, i, since, now) {
@@ -82,9 +85,10 @@ export function wild_acts(pose, game, i, since, now) {
   pose.eat = -1;
   pose.alert = -1;
   pose.shake = -1;
-  if (pose.game !== 1 || (pl.cr_sp[i] !== SP_LOIKA && pl.cr_sp[i] !== SP_UNTUVA)) return;
+  const sp = pl.cr_sp[i];
+  if (pose.game !== 1 || !WILD_ACT_SPECIES.includes(sp)) return;
   if (eating_of(pl, game, i)) pose.eat = eat_frame(pose, pose.eat_at, now);
-  else if (pl.cr_sp[i] === SP_UNTUVA) return;   // the Untuva has eat and sleep frames; her other poses keep her idle
+  else if (sp !== SP_LOIKA) return;   // the Untuva and the Tuikis have eat and sleep frames; their other poses keep their idle
   else if (pl.cr_st[i] === ST_ALERT && since >= 0) pose.alert = alert_of(pose, since, now);
   else if (pose.motion !== 0 && wild_motion(pl, i) === MOTION_SHAKE) {
     pose.shake = Math.floor(now / WILD_SHAKE_MS) % CREATURE_SHAKE_FRAMES;

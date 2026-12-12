@@ -1,6 +1,5 @@
 // The Tuikis's game frames for tools/bake-creature-art.mjs (signed the same way, slot pixel/tuikis-game/<name>): her idle (4, one a beat;
-// idle-2 is the file of idle-1 and idle-3 the file of idle-0) and her walk (6, one a half step). Her eat and sleep keep the pictures
-// the game draws for her today.
+// idle-2 is the file of idle-1 and idle-3 the file of idle-0) and her walk (6, one a half step); below, her eat and sleep.
 export const TUIKIS_FRAMES = [
   { name: 'idle-0', sign: '03555f0b8f',
     sha256: 'a158dfdabb3dd4196f39a8646b13459fce20da7724acfcd8eed0e75c812173d2' },
@@ -24,3 +23,26 @@ export const TUIKIS_FRAMES = [
     sha256: '630b7bb036f182fecf5287abcff0f049a9c6e959dbb25cbca610b2a98da71ae3' },
 ];
 export const TUIKIS_FOLDER = 'tools/credit-runner/runs/tuikis-game-frames-3/sel/';
+// Her eat (4, one a beat while she eats; eat-0 is idle-0's file) and her sleep (4, one a beat while she lies curled; sleep-2 is the file
+// of sleep-1 and sleep-3 the file of sleep-0), signed the same way (slots pixel/tuikis-game/eat-1..3 and sleep-0..1).
+export const TUIKIS_EAT_FRAMES = [
+  { name: 'eat-0', sign: '03555f0b8f',
+    sha256: 'a158dfdabb3dd4196f39a8646b13459fce20da7724acfcd8eed0e75c812173d2' },
+  { name: 'eat-1', sign: '9c2b4476c7',
+    sha256: '406190953c2e4fba9e3911aae13a58bbaec7ba04ef2e5628103c934923f4595a' },
+  { name: 'eat-2', sign: '8fa88e3cad',
+    sha256: 'c35334ffeef28cacf3a87bbc3ff5eb227bd9fd58404a8f4d3b3152dca12fb506' },
+  { name: 'eat-3', sign: '3c3eb0bea6',
+    sha256: 'd359c66b10276d08ffc49b52c4aee95e74d8ecf9e935c3e5037f3cf3136175ca' },
+];
+export const TUIKIS_SLEEP_FRAMES = [
+  { name: 'sleep-0', sign: 'bbe7535205',
+    sha256: 'e0b442f9b73b0a2a91ce4fc26569e876a3e58bedb667594bee2bf1da8d4bc76d' },
+  { name: 'sleep-1', sign: 'f14a2afe38',
+    sha256: '2495a4e8cad1220cc446559a123c23389b5a5d624a2472048c64ec2387df6df5' },
+  { name: 'sleep-2', sign: 'f14a2afe38',
+    sha256: '2495a4e8cad1220cc446559a123c23389b5a5d624a2472048c64ec2387df6df5' },
+  { name: 'sleep-3', sign: 'bbe7535205',
+    sha256: 'e0b442f9b73b0a2a91ce4fc26569e876a3e58bedb667594bee2bf1da8d4bc76d' },
+];
+export const TUIKIS_EAT_SLEEP_FOLDER = 'tools/credit-runner/runs/tuikis-eat-sleep-frames-1/sel/';

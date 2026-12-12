@@ -8,6 +8,7 @@
 // whether its step is drawn 1 px higher.
 //   node tools/bake-creature-art.mjs --ref <tree> --beats <folder> --frames <folder> --eat <folder> --poses <folder> --azkon <folder>
 //     --azkon-mini <folder> --untuva <folder> --tuikis <folder> --rupar <folder> --untuva-eat <folder> --untuva-sleep <folder>
+//     --tuikis-eat-sleep <folder>
 //     --azkon-sleep <folder>
 //   write assets/creature/; add --check to bake again and compare with the files
 // <tree> is the reference's tree, the first <folder> the pixel desk's marks folder of the beats, then the Loika's game frames (idle-0..3,
@@ -16,7 +17,8 @@
 // frames (idle-0..3, walk-0..5; azkon-game-frames-3/frames/), the Untuva's (untuva-game-frames-1/sel/), her eat frames (eat-0..3;
 // untuva-eat-sleep-frames-1/frames/) and sleep frames (sleep-0..3; untuva-sleep-frames-2/frames/), and the Azkon's sleep frames
 // (sleep-0..3; azkon-eat-sleep-frames-1/frames/) and the Tuikis's game frames (idle-0..3, walk-0..5;
-// tuikis-game-frames-3/sel/) and the Rupar's game frames (idle-0..3, walk-0..5; rupar-game-frames-2/sel/), all signed the same way.
+// tuikis-game-frames-3/sel/), her eat (eat-0..3) and sleep (sleep-0..3) frames (tuikis-eat-sleep-frames-1/sel/)
+// and the Rupar's game frames (idle-0..3, walk-0..5; rupar-game-frames-2/sel/), all signed the same way.
 // It ends with a line when the numbers the colours take are not the `kinds` range of the palette's source: move them there.
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -29,13 +31,14 @@ import { HOME_KINDS } from '../src/data/home-kinds.mjs';
 import { SP_TUIKIS, SP_AZKON, SP_UNTUVA, SP_RUPAR } from '../src/data/species.mjs';
 import { CREATURE_ROWS } from '../src/data/creatures.mjs';
 import { grade, GRADES } from '../parity/bake-day-light.mjs';
-import { TUIKIS_FRAMES, TUIKIS_FOLDER } from './bake-tuikis-frames.mjs';
+import { TUIKIS_FRAMES, TUIKIS_FOLDER, TUIKIS_EAT_FRAMES, TUIKIS_SLEEP_FRAMES, TUIKIS_EAT_SLEEP_FOLDER } from './bake-tuikis-frames.mjs';
 import { RUPAR_FRAMES, RUPAR_FOLDER } from './bake-rupar-frames.mjs';
+import { AZKON_FRAMES, AZKON_FOLDER, AZKON_MINI, AZKON_MINI_FOLDER, AZKON_SLEEP_FRAMES, AZKON_SLEEP_FOLDER, UNTUVA_FRAMES, UNTUVA_FOLDER, UNTUVA_EAT_FRAMES, UNTUVA_SLEEP_FRAMES, UNTUVA_EAT_FOLDER, UNTUVA_SLEEP_FOLDER } from './bake-azkon-untuva-frames.mjs';
 
 const SIZE = 32;
 const MINI_SIZE = 12;
 const options = {
-  ref: '', beats: '', frames: '', eat: '', poses: '', azkon: '', azkon_mini: '', untuva: '', tuikis: '', rupar: '',
+  ref: '', beats: '', frames: '', eat: '', poses: '', azkon: '', azkon_mini: '', untuva: '', tuikis: '', tuikis_eat_sleep: '', rupar: '',
   untuva_eat: '', untuva_sleep: '', azkon_sleep: '', check: false,
 };
 for (let i = 2; i < process.argv.length; i++) {
@@ -49,6 +52,7 @@ for (let i = 2; i < process.argv.length; i++) {
   else if (process.argv[i] === '--azkon-mini') options.azkon_mini = process.argv[++i];
   else if (process.argv[i] === '--untuva') options.untuva = process.argv[++i];
   else if (process.argv[i] === '--tuikis') options.tuikis = process.argv[++i];
+  else if (process.argv[i] === '--tuikis-eat-sleep') options.tuikis_eat_sleep = process.argv[++i];
   else if (process.argv[i] === '--rupar') options.rupar = process.argv[++i];
   else if (process.argv[i] === '--untuva-eat') options.untuva_eat = process.argv[++i];
   else if (process.argv[i] === '--untuva-sleep') options.untuva_sleep = process.argv[++i];
@@ -59,7 +63,7 @@ if (Object.entries(options).some(([name, value]) => name !== 'check' && !value))
   throw new Error('--ref <reference tree>, --beats <the pixel desk\'s beat marks folder>, --frames <her game frames folder> '
     + '--eat <her eat frames folder>, --poses <her alert and shake frames folder> --azkon <the Azkon\'s frames folder>, '
     + '--azkon-mini <her signed mini\'s folder>, --untuva <the Untuva\'s game frames folder>, --tuikis <the Tuikis\'s game frames folder> '
-    + '--rupar <the Rupar\'s game frames folder> '
+    + '--tuikis-eat-sleep <the Tuikis\'s eat and sleep frames folder> --rupar <the Rupar\'s game frames folder> '
     + '--untuva-eat <her eat frames folder> '
     + '--untuva-sleep <her sleep frames folder> and --azkon-sleep <the Azkon\'s sleep frames folder> are needed');
 }
@@ -134,67 +138,6 @@ const GAME_FRAMES = [
   { name: 'shake-2', sign: '2afb1117fc', sha256: '585e0598b40d7bb014a4ef5873d8486f4246612c34e3dd19678d65d5fd661950' },
   { name: 'shake-3', sign: '7c2fa394e9', sha256: '570ebdbcc78937f7f25b6705bbdbea710b04a2ecb5d39f94b760a1168b968432' },
 ];
-// The Azkon's game frames (the art director's signed ones, slot pixel/azkon-game/<name>, kept byte for byte): her idle (4) and her walk
-// (6), 32 x 32 pictures of the 7 colours of her token in the reference.
-const AZKON_FRAMES = [
-  { name: 'idle-0', sign: '7fad233ec4', sha256: '1e20b42e494ddb9246f342b43dfde660f98263d5f00d13868942ed62d755f434' },
-  { name: 'idle-1', sign: 'b13568280b', sha256: '9dc99da1e1764b8f7526a85b7eb00d4c776665d5220926b38125461b6030bb57' },
-  { name: 'idle-2', sign: '9f4eea581c', sha256: '41904ce087ae70527e45ef45a5060d399a59dd76fc7f4f7891745155dfd61d7d' },
-  { name: 'idle-3', sign: '1c7bbde443', sha256: 'd677d97715d3002808175362a80d8f23ab71c086a262879adf45bc7380a51cf3' },
-  { name: 'walk-0', sign: '35a8ab5177', sha256: 'b4bac5156fd4520061b152a56384d5908c67276158a84af520f1cbf89eba90d4' },
-  { name: 'walk-1', sign: 'aa51fc1e1e', sha256: '18c39ca413ca5523810f1bac1a4bb215d7b1ade7c1b04ef1052c552623c78305' },
-  { name: 'walk-2', sign: '146cc48ee3', sha256: '2cfc4d0d49e38e7fa57fdb18fab30ef7ec0eafd8d8a040bcaf5e00893da3f5d0' },
-  { name: 'walk-3', sign: '9f007acc84', sha256: '5c9c4ee34d4c54c288adf97c6b0034326527198c509d10296ee3911af2e8ff8f' },
-  { name: 'walk-4', sign: '5e6d4b9b6a', sha256: '9ecb33ceb88b39bccc8b053e42e7972eefa331f1cd06b8a425df7ceb16b514c0' },
-  { name: 'walk-5', sign: '79422147c8', sha256: '654a337b824eb4703d4abc7eeaa8d6cf36cee766f2d70debd2f3273ff7d2d495' },
-];
-const AZKON_FOLDER = 'tools/credit-runner/runs/azkon-game-frames-3/frames/';
-// Her mini (slot pixel/azkon-game/mini): the reference's own 12 x 12 mini token of her, signed as the file azkon-mini-12x12 of
-// --azkon-mini's folder; the baker checks the file's pixels are the token's.
-const AZKON_MINI = {
-  name: 'azkon-mini-12x12', sign: '49b1ab8642', sha256: 'b916e571bb05dcd4cd984f611d80def18e9f28f35405bbac9b2415fd28ec8dbd',
-};
-const AZKON_MINI_FOLDER = 'tools/credit-runner/runs/azkon-mini-stills-1/stills/';
-// The Untuva's game frames (signed the same way, slot pixel/untuva-game/<name>): her idle (4, one a beat; idle-2 is the file of idle-1 and
-// idle-3 the file of idle-0, a breath loop) and her walk (6, one a half step). Their colours are her signed token's own.
-const UNTUVA_FRAMES = [
-  { name: 'idle-0', sign: '7aa9df958d', sha256: 'd4f2e1c91470c2c7a2119dd15e2503d1b9249b333cdb586c562d916f27686959' },
-  { name: 'idle-1', sign: '65513ced46', sha256: '2579eb171ff8875546d39eb7c25fa5218c089646f8dc53b9e03f5c664413accd' },
-  { name: 'idle-2', sign: '65513ced46', sha256: '2579eb171ff8875546d39eb7c25fa5218c089646f8dc53b9e03f5c664413accd' },
-  { name: 'idle-3', sign: '7aa9df958d', sha256: 'd4f2e1c91470c2c7a2119dd15e2503d1b9249b333cdb586c562d916f27686959' },
-  { name: 'walk-0', sign: 'd08102888b', sha256: '1550f9854e00ac413e55b5cfa96924ae6bf565945a6d53b38531130c1fde09ee' },
-  { name: 'walk-1', sign: 'ac5a114de7', sha256: '3d87c577e18e945668ac656929d85d83c2944a187bc21de408579ae5ae6c8dc3' },
-  { name: 'walk-2', sign: '6bb6714573', sha256: '4fca6ac0fa22dfe6f9daf32246d29af61b1712c403df5875a9240d8b131e6452' },
-  { name: 'walk-3', sign: 'b262b92bac', sha256: 'eb9b66dcd9c5b032c11159431f2db19ff1125099aa903bb296b42066709989c8' },
-  { name: 'walk-4', sign: '54a360c929', sha256: '3f64a863ebb1f1088b5a0973eeea994ac7dfd7d41c64ff3d608f0d17e71796c7' },
-  { name: 'walk-5', sign: '1be55f3ff6', sha256: 'f8259bf3c6933f400573a405a51e2fc38f688c3adfa5baee23751c21b45a643b' },
-];
-const UNTUVA_FOLDER = 'tools/credit-runner/runs/untuva-game-frames-1/sel/';
-// Her eat (4, one a beat while she eats; eat-0 is idle-0's file) and her sleep (4, one a beat while she lies curled; sleep-2 is the file of
-// sleep-1 and sleep-3 the file of sleep-0), signed the same way (slots pixel/untuva-game/eat-1.. and sleep-0..), kept apart from her idle.
-const UNTUVA_EAT_FRAMES = [
-  { name: 'eat-0', sign: '7aa9df958d', sha256: 'd4f2e1c91470c2c7a2119dd15e2503d1b9249b333cdb586c562d916f27686959' },
-  { name: 'eat-1', sign: '7b0dae1b27', sha256: '24ec09e5bd147e74a5829db83c8514aeca477db49420e96151e2f617ee98a1ff' },
-  { name: 'eat-2', sign: '06eb2a04ef', sha256: 'dff74d55552d6a31aa4f0db0b31857be0bf3ac2575ac2e35d4466de470d3ee6d' },
-  { name: 'eat-3', sign: '1671920d63', sha256: '804d45d931d8362e8d790ad273ed49dfc2de97db12c029526f1a5dea3e06eb08' },
-];
-const UNTUVA_SLEEP_FRAMES = [
-  { name: 'sleep-0', sign: '5835a68060', sha256: '2a8a5c4a66939e647f6ba0228d410805caa16f371dcd7464f40304922c83c0c1' },
-  { name: 'sleep-1', sign: '29ec7713ac', sha256: 'fb003fbb074f43a25b2cea16dbb215afc4a82bde3337a3a6b96803b5cc19e126' },
-  { name: 'sleep-2', sign: '29ec7713ac', sha256: 'fb003fbb074f43a25b2cea16dbb215afc4a82bde3337a3a6b96803b5cc19e126' },
-  { name: 'sleep-3', sign: '5835a68060', sha256: '2a8a5c4a66939e647f6ba0228d410805caa16f371dcd7464f40304922c83c0c1' },
-];
-const UNTUVA_EAT_FOLDER = 'tools/credit-runner/runs/untuva-eat-sleep-frames-1/frames/';
-const UNTUVA_SLEEP_FOLDER = 'tools/credit-runner/runs/untuva-sleep-frames-2/frames/';
-// The Azkon's sleep (4, one a beat while she lies curled; sleep-3 is the file of sleep-1),
-// signed the same way (slots pixel/azkon-game/sleep-0..2 of the signed ledger).
-const AZKON_SLEEP_FRAMES = [
-  { name: 'sleep-0', sign: '5cb0261c86', sha256: 'bd8db2d22e39e3123ecd94701b71d0e15b9088cb353e60656a0ad8c323991c4a' },
-  { name: 'sleep-1', sign: '727dfe7c77', sha256: 'db002781f360f1f2102b1a1ae84858fd04c0a42029b7d89bbb5c73debf95b3b8' },
-  { name: 'sleep-2', sign: 'ad29478b4d', sha256: '3aade54ee034bb60ad8d77bfcfcb0121f6d0247b3253ff964c3747757d6bc0e8' },
-  { name: 'sleep-3', sign: '727dfe7c77', sha256: 'db002781f360f1f2102b1a1ae84858fd04c0a42029b7d89bbb5c73debf95b3b8' },
-];
-const AZKON_SLEEP_FOLDER = 'tools/credit-runner/runs/azkon-eat-sleep-frames-1/frames/';
 const LOIKA_IDLE_FRAMES = 4;   // her frames in the pack: these idle ones, then 6 of her walk
 const GAME_FOLDER = 'tools/credit-runner/runs/loika-game-frames-4/frames/';
 const EAT_FOLDER = 'tools/credit-runner/runs/loika-eat-frames-1/sel/';
@@ -233,6 +176,8 @@ function game_file(frame, folder, own) {
 const game_files = GAME_FRAMES.map((frame) => game_file(frame, given_of(frame.name), loika_kind.frames[0]));
 const untuva_files = UNTUVA_FRAMES.map((frame) => game_file(frame, options.untuva, untuva_kind.frames[0]));
 const tuikis_files = TUIKIS_FRAMES.map((frame) => game_file(frame, options.tuikis, tuikis_kind.frames[0]));
+const tuikis_eat_files = TUIKIS_EAT_FRAMES.map((frame) => game_file(frame, options.tuikis_eat_sleep, tuikis_kind.frames[0]));
+const tuikis_sleep_files = TUIKIS_SLEEP_FRAMES.map((frame) => game_file(frame, options.tuikis_eat_sleep, tuikis_kind.frames[0]));
 const rupar_files = RUPAR_FRAMES.map((frame) => game_file(frame, options.rupar, rupar_kind.frames[0]));
 const untuva_eat_files = UNTUVA_EAT_FRAMES.map((frame) => game_file(frame, options.untuva_eat, untuva_kind.frames[0]));
 const untuva_sleep_files = UNTUVA_SLEEP_FRAMES.map((frame) => game_file(frame, options.untuva_sleep, untuva_kind.frames[0]));
@@ -459,6 +404,8 @@ const curl_made = [
   ...untuva_eat_files.map((frame, i) => game_row(frame, 'untuva_eat_' + i, UNTUVA_EAT_FOLDER)),
   ...untuva_sleep_files.map((frame, i) => game_row(frame, 'untuva_curl_' + i, UNTUVA_SLEEP_FOLDER)),
   ...azkon_sleep_files.map((frame, i) => game_row(frame, 'azkon_curl_' + i, AZKON_SLEEP_FOLDER)),
+  ...tuikis_eat_files.map((frame, i) => game_row(frame, 'tuikis_eat_' + i, TUIKIS_EAT_SLEEP_FOLDER)),
+  ...tuikis_sleep_files.map((frame, i) => game_row(frame, 'tuikis_curl_' + i, TUIKIS_EAT_SLEEP_FOLDER)),
 ];
 const tables_of = {
   'creature/rows': rows.flatMap((row) => [row.first, row.frames, row.mini, row.hop]),
