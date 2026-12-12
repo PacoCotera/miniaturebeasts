@@ -60,7 +60,8 @@ export function takeOut(st, pod) {
   return { ok: true };
 }
 
-// A pod holding the rare cassette does not grow yet (growing with it, her young and her larger crown, is the next slice): it goes in a slot and
+// A pod holding the rare cassette does not grow yet (growing with it, her young and her larger crown, is the next slice):
+// it goes in a slot and
 // is read there, and the foot says "Growing with a rare cassette comes next."
 export const heldBack = (pod) => pod?.cassette?.cassette?.reach === true;
 

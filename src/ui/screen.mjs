@@ -11,7 +11,8 @@
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
 import {
-  HUD_TOP, HUD_CORNER_X, HUD_CORNER_Y, HUD_DIR_FIRST, HUD_DIR_HERE, HUD_DIR_SIZE, HUD_SIGN_FIRST, HUD_CASSETTE_CARD, HUD_CASSETTE_CARD_RARE, HUD_BAND_X,
+  HUD_TOP, HUD_CORNER_X, HUD_CORNER_Y, HUD_DIR_FIRST, HUD_DIR_HERE, HUD_DIR_SIZE, HUD_SIGN_FIRST, HUD_CASSETTE_CARD,
+  HUD_CASSETTE_CARD_RARE, HUD_BAND_X,
   HUD_BAND_MARGIN,
   HUD_BAND_ROOM,
 } from '../data/hud.mjs';
@@ -381,7 +382,9 @@ export function screen_show(st, land, foot, goal_on) {
   line_set(st, land);
   const words = type_clean(lines_message(st, land));
   const piece = sign_piece(st.msg_kind);
-  if (st.msg_kind === MSG_CASSETTE_CARD) message_cassette_show(cassette_card_lines(st).map(type_clean), foot, band, st.cassettes.rare[st.msg_a] === 1);
+  if (st.msg_kind === MSG_CASSETTE_CARD) {
+    message_cassette_show(cassette_card_lines(st).map(type_clean), foot, band, st.cassettes.rare[st.msg_a] === 1);
+  }
   else if (piece >= 0) message_sign_show(words, piece, foot, band);
   else message_show(words, foot, band);
 }

@@ -87,23 +87,23 @@ function carriedCards(look, y, scene) {
   });
 }
 
-// A scale with room past its high end, and a copy there (the rare cassette's Signature size, picture 9a): the name and the look on the first
-// line, a row of round faces over the bar (small, middle, big, then the far end's own), the bar reaching to the farthest copy, a notch where the
-// kind's own range ends with the stretch past it tinted, the blue mark at the far end, and the ends' words under it.
+// A scale with room past its high end, and a copy there (the rare cassette's Signature size, picture 9a): the name
+// and the look on the first line, a row of round faces over the bar (small, middle, big, then the far end's own),
+// the bar reaching to the farthest copy, a notch where the kind's own range ends with the stretch past it tinted,
+// the blue mark at the far end, and the ends' words under it.
 function carriedReach(look, y, scene) {
-  const { text, blocks, species } = scene, R = blocks.reach, bar = { ...blocks.bar, x: R.bar.x, w: R.bar.w }, cy = y + R.bar.dy, [low, high] = scaleEnds(look.trait).ends;
-  const end = bar.x + bar.w, notch = Math.round(bar.x + bar.w / look.far), cx = Math.round(bar.x + (bar.w * Math.min(look.reach, look.far)) / look.far);
-  text(`${look.trait.name}: ${look.word}`, blocks.labelX, y + R.labelBase, blocks.labelRole, "l");
-  text(low, bar.x, cy + R.ends.dy, R.ends.role, "c");
-  text(high, notch, cy + R.ends.dy, R.ends.role, "c");
-  text(look.word, end, cy + R.ends.dy, R.farRole, "c");
-  const round = roundOf(species, look.trait.id), far = reachChipOf(species, look.trait.id), mark = bar.mark;
-  const ids = round && far ? [round[0], round[1], round[2], far] : [], at = [bar.x, Math.round((bar.x + notch) / 2), notch, end];
-  return {
-    x: bar.x, y: cy - bar.h / 2, w: bar.w, h: bar.h,
-    mark: { cx, w: mark.w, h: mark.h, y: cy - mark.h / 2, icon: [cx - mark.icon.d / 2, cy + mark.iconDy, mark.icon.d, mark.icon.radius] },
-    reach: { notch, faces: ids.map((id, i) => ({ id, cx: at[i], y: y + R.face.dy, d: R.face.d })) }
-  };
+  const { text, blocks, species } = scene, reachSpec = blocks.reach, [low, high] = scaleEnds(look.trait).ends;
+  // the bar and its blue mark are a scale's own (carriedBar) on the reach block's longer bar, the mark at the far end
+  const long = { ...blocks, bar: { ...blocks.bar, ...reachSpec.bar, cy: reachSpec.bar.dy } };
+  const base = carriedBar({ ...look, at: Math.min(look.reach, look.far) / look.far }, y, { ...scene, text: () => {}, blocks: long });
+  const end = base.x + base.w, notch = Math.round(base.x + base.w / look.far), cy = y + reachSpec.bar.dy;
+  text(`${look.trait.name}: ${look.word}`, blocks.labelX, y + reachSpec.labelBase, blocks.labelRole, "l");
+  text(low, base.x, cy + reachSpec.ends.dy, reachSpec.ends.role, "c");
+  text(high, notch, cy + reachSpec.ends.dy, reachSpec.ends.role, "c");
+  text(look.word, end, cy + reachSpec.ends.dy, reachSpec.farRole, "c");
+  const round = roundOf(species, look.trait.id), far = reachChipOf(species, look.trait.id);
+  const ids = round && far ? [round[0], round[1], round[2], far] : [], xs = [base.x, Math.round((base.x + notch) / 2), notch, end];
+  return { ...base, reach: { notch, faces: ids.map((id, at) => ({ id, cx: xs[at], top: y + reachSpec.face.dy, size: reachSpec.face.d })) } };
 }
 
 // What the cassette carries, one block per look in the kind's order: the bars, the cards, and where the next block starts.

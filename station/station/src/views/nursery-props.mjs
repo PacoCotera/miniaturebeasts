@@ -443,22 +443,26 @@ function podPage(view, parts) {
 // painting of the case on the left; on the right where it was found, what it carries in the kind's own bars and cards
 // (a reading: nothing on them presses), whose bed it is and where it goes. The foot's ✓ "Choose a pod"
 // is the page's one act (the in-hand step is the next slice); ← goes back to the shelf, the ring on its row.
+// The words over a cassette's page: its title (the rare one says so), where it was found, and what it carries.
+function cassetteHead(text, zone, Sg, row, Kind) {
+  const where = row.placeKey ? ", " + S.placeAt(row.placeKey) : "";
+  text(row.rare ? Sg.rareTitle : Sg.title, zone.title.x, zone.title.baseline, zone.title.role, "l");
+  text(fill(Sg.sub, { Kind, Name: row.owner, where }), zone.origin.x, zone.origin.baseline, zone.origin.role, "l");
+  text(Sg.head, zone.head.x, zone.head.baseline, zone.head.role, "l");
+  text(row.rare ? Sg.rareNote : Sg.note, zone.head.noteX, zone.head.baseline, zone.head.noteRole, "l");
+}
 export function cassetteView(view, ctx, spec, req) {
   const { st, ui } = ctx, zone = spec.regions.page.cassettepage, Sg = spec.strings.cassette, texts = [];
   const row = cassetteRows(st).find((each) => each.key === ui.cassetteKey) ?? null;
   if (!row) return nurseryView(view, { ...ctx, ui: { ...ui, view: "nursery" } }, spec, req);   // it left the shelf: back to the shelf
   const text = textIn(texts), Kind = S.cap(frameOf(row.species)?.species.name ?? ""), name = row.owner;
-  text(row.rare ? Sg.rareTitle : Sg.title, zone.title.x, zone.title.baseline, zone.title.role, "l");
-  const where = row.placeKey ? ", " + S.placeAt(row.placeKey) : "";
-  text(fill(Sg.sub, { Kind, Name: name, where }), zone.origin.x, zone.origin.baseline, zone.origin.role, "l");
-  text(Sg.head, zone.head.x, zone.head.baseline, zone.head.role, "l");
-  text(row.rare ? Sg.rareNote : Sg.note, zone.head.noteX, zone.head.baseline, zone.head.noteRole, "l");
+  cassetteHead(text, zone, Sg, row, Kind);
   const { bars, cards, y } = carriedBlocks(row, { text, blocks: zone.blocks, species: row.species }), lines = zone.lines;
   text(fill(Sg.story, { Name: name, Kind, there: row.place ? Sg.there : "" }), lines.x, y + lines.dy, lines.role, "l");
   text(fill(Sg.goes, { Kind }), lines.x, y + lines.dy + lines.pitch, lines.role, "l");
   const icon = spec.regions.page.nursery.shelf.cassettes.icon, wide = spec.regions.page.wide;
-  const pic = { size: wide.rect.slice(2), left: zone.left, panel: zone.panel, art: row.rare ? { ...zone.art, id: zone.art.rareId } : zone.art, icon: caseIcon(icon, row.rare),
-    bars, cards };
+  const art = row.rare ? { ...zone.art, id: zone.art.rareId } : zone.art;
+  const pic = { size: wide.rect.slice(2), left: zone.left, panel: zone.panel, art, icon: caseIcon(icon, row.rare), bars, cards };
   const stage = req({ kind: "cassettepage", id: `cassettepage:${hash(JSON.stringify(pic))}`, ...pic });
   view.page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
   view.line = { ok: Sg.choose, back: Sg.back, subject: row.rare ? Sg.rareSubject : Sg.subject, need: "" };

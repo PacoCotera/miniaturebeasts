@@ -25,9 +25,10 @@ export function carriesOf(row) {
     const shape = shapeOf(fr, trait), only = { loci: { [locus]: [copy, copy] } };
     const word = copyWord(fr, trait, locus, copy), reach = shape === "scale" ? copyReach(fr, trait, copy) : null;
     return {
-      locus, trait, shape, word, name: lookName(shape === "scale", word, trait.name), phrase: `${trait.name.toLowerCase()}${reach ? "," : ":"} ${word}`,
+      locus, trait, shape, word, name: lookName(shape === "scale", word, trait.name),
+      phrase: `${trait.name.toLowerCase()}${reach ? "," : ":"} ${word}`,
       at: shape === "scale" ? scalePlace(fr, trait, only)?.shows ?? null : null, index: traits.indexOf(trait),
-      // a copy past the kind's high end (the rare cassette's): its place on the bar (1.25 is a quarter past the end) and where the bar's far end is
+      // a copy past the kind's high end (the rare cassette's): its place on the bar (1.25: a quarter past the end), and the bar's far end
       reach, far: shape === "scale" ? reachPlace(fr, trait) : null
     };
   }).filter(Boolean);
@@ -35,7 +36,8 @@ export function carriesOf(row) {
 // The rows after the pod rows: { key ("cassette:<key>"), kind: "cassette", id (the kept key), species, owner (the
 // wild one's name), place (where it lay: PLACE_WORD, or null; placeKey its key), carries (the words of its looks), row }
 export const cassetteRows = (st) => shelfCassettes(st).map((row) => ({
-  key: "cassette:" + row.key, kind: "cassette", id: row.key, species: row.cassette.species, owner: S.cap(row.name), rare: row.cassette.reach === true,
+  key: "cassette:" + row.key, kind: "cassette", id: row.key, species: row.cassette.species, owner: S.cap(row.name),
+  rare: row.cassette.reach === true,
   place: S.PLACE_WORD[row.place] ?? null, placeKey: row.place ?? null,
   carries: carriesOf(row).map((look) => look.phrase).join("; "), row }));
 

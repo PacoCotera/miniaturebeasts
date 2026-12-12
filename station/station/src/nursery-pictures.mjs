@@ -362,47 +362,58 @@ export function paintedIcon(out, icon, [x, y, size, radius]) {
   }
   sprite(out, cut.rgba, size, size, x, y, size, { clip: (px, py) => clamp01(0.5 - rrectSd(px, py, x, y, size, size, radius)) });
 }
-// The far end of a scale that reaches past the kind's own range (the rare cassette's, picture 9a): the row of round faces over the bar (each
-// the square window of a signed 128 x 160 chip, in a dark disc with a faint rim), the stretch past the notch tinted blue and the notch itself.
+// The far end of a scale that reaches past the kind's own range (the rare cassette's, picture 9a): the row of round
+// faces over the bar (each
+// the square window of a signed 128 x 160 chip, in a dark disc with a faint rim), the stretch past the notch
+// tinted blue and the notch itself.
 const FACE_GROUND = [20 / 255, 25 / 255, 34 / 255];
 function reachFaces(out, reach) {
   for (const face of reach.faces) {
-    const px = pixels(face.id), [wx, wy, ww] = CHIP_WINDOW, r = face.d / 2, cy = face.y + r;
-    paintPage(out, face.cx - r - 1, cy - r - 1, face.cx + r + 1, cy + r + 1, (x, y) => [FACE_GROUND, clamp01(r + 0.5 - Math.hypot(x - face.cx, y - cy))]);
+    const px = pixels(face.id), [wx, wy, ww] = CHIP_WINDOW, rad = face.size / 2, cy = face.top + rad;
+    const box = [face.cx - rad - 1, cy - rad - 1, face.cx + rad + 1, cy + rad + 1], away = (at, to) => Math.hypot(at - face.cx, to - cy);
+    paintPage(out, ...box, (px1, py1) => [FACE_GROUND, clamp01(rad + 0.5 - away(px1, py1))]);
     if (px) {
-      const sq = cropPixels({ w: 128, h: 160, rgba: px }, [wx, wy, ww, ww], ww, ww, (c) => c);
-      sprite(out, sq.rgba, ww, ww, face.cx - r + 1, cy - r + 1, face.d - 2, { clip: discClip(face.cx, cy, r - 1) });
+      const sq = cropPixels({ ...assetEntry(face.id), rgba: px }, [wx, wy, ww, ww], ww, ww, (value) => value);
+      sprite(out, sq.rgba, ww, ww, face.cx - rad + 1, cy - rad + 1, face.size - 2, { clip: discClip(face.cx, cy, rad - 1) });
     }
-    paintPage(out, face.cx - r - 1, cy - r - 1, face.cx + r + 1, cy + r + 1, (x, y) => { const d = Math.hypot(x - face.cx, y - cy); return d <= r && d > r - 1.5 ? [[1, 1, 1], 0.28] : null; });
+    paintPage(out, ...box, (px1, py1) => { const far = away(px1, py1); return far <= rad && far > rad - 1.5 ? [[1, 1, 1], 0.28] : null; });
   }
 }
 function reachStretch(out, bar, reach) {
   const end = bar.x + bar.w, notch = reach.notch;
-  paintPage(out, notch, bar.y - 1, end + 1, bar.y + bar.h + 1, (px, py) => [CASSETTE_BLUE, 0.35 * clamp01(0.5 - rrectSd(px, py, notch, bar.y, end - notch, bar.h, bar.h / 2))]);
-  paintPage(out, notch - 2, bar.y - 6, notch + 2, bar.y + bar.h + 6, (px, py) => [[1, 1, 1], 0.95 * clamp01(0.5 - rrectSd(px, py, notch - 1, bar.y - 5, 2, bar.h + 10, 1))]);
+  const cover = (px, py) => 0.35 * clamp01(0.5 - rrectSd(px, py, notch, bar.y, end - notch, bar.h, bar.h / 2));
+  paintPage(out, notch, bar.y - 1, end + 1, bar.y + bar.h + 1, (px, py) => [CASSETTE_BLUE, cover(px, py)]);
+  const tick = (px, py) => 0.95 * clamp01(0.5 - rrectSd(px, py, notch - 1, bar.y - 5, 2, bar.h + 10, 1));
+  paintPage(out, notch - 2, bar.y - 6, notch + 2, bar.y + bar.h + 6, (px, py) => [[1, 1, 1], tick(px, py)]);
 }
 export function cassettePagePicture(pic) {
   const [wide, tall] = pic.size, [, , LW] = pic.left, out = new Pane(wide, tall), ground = pic.panel.ground.map((val) => val / 255);
   for (let i = 0; i < wide * tall; i++) { out.c.set(ground, i * 3); out.a[i] = 1; }
   const art = pixels(pic.art.id);
   if (art) sprite(out, art, pic.art.w, pic.art.w, -pic.art.crop, 0, pic.art.scaled, { clip: (x) => (x < LW ? 1 : 0) });
-  for (const bar of pic.bars) {
-    if (bar.reach) reachFaces(out, bar.reach);
-    track(out, bar.x, bar.y, bar.w, bar.h);
-    if (bar.reach) reachStretch(out, bar, bar.reach);
-    const mark = bar.mark;
-    paintPage(
-      out, mark.cx - mark.w, mark.y - 1, mark.cx + mark.w, mark.y + mark.h + 1,
-      (px, py) => [CASSETTE_BLUE, clamp01(0.5 - rrectSd(px, py, mark.cx - mark.w / 2, mark.y, mark.w, mark.h, mark.w / 2))]
-    );
-    paintedIcon(out, pic.icon, mark.icon);
-  }
-  for (const card of pic.cards) {
-    const { x, y, d: size } = card, i = size - 4;
-    paintPage(out, x - 1, y - 1, x + size + 1, y + size + 1, (px, py) => [[1, 1, 1], 0.12 * clamp01(0.5 - rrectSd(px, py, x, y, size, size, 8))]);
-    const cr = card.id ? cropOf(card.id, card.crop, i, i) : null;
-    if (cr) sprite(out, cr.rgba, i, i, x + 2, y + 2, i, { clip: (px, py) => clamp01(0.5 - rrectSd(px, py, x + 2, y + 2, i, i, 6)) });
-    if (card.carried) { ring(out, [x, y, size, size, 8], 2, CASSETTE_BLUE); paintedIcon(out, pic.icon, card.icon); }
-  }
+  for (const bar of pic.bars) cassetteBar(out, bar, pic.icon);
+  for (const card of pic.cards) cassetteCard(out, card, pic.icon);
   return out.rgba();
+}
+// One scale the cassette carries: the faint track (with the faces and the stretch past the notch where the scale
+// reaches), the blue mark and the small case.
+function cassetteBar(out, bar, icon) {
+  if (bar.reach) reachFaces(out, bar.reach);
+  track(out, bar.x, bar.y, bar.w, bar.h);
+  if (bar.reach) reachStretch(out, bar, bar.reach);
+  const mark = bar.mark;
+  paintPage(
+    out, mark.cx - mark.w, mark.y - 1, mark.cx + mark.w, mark.y + mark.h + 1,
+    (px, py) => [CASSETTE_BLUE, clamp01(0.5 - rrectSd(px, py, mark.cx - mark.w / 2, mark.y, mark.w, mark.h, mark.w / 2))]
+  );
+  paintedIcon(out, icon, mark.icon);
+}
+// One card of a set: its square, the look's picture, and the blue rim with the small case on the one it carries.
+function cassetteCard(out, card, icon) {
+  const { x, y, d: size } = card, i = size - 4;
+  const square = (px, py) => 0.12 * clamp01(0.5 - rrectSd(px, py, x, y, size, size, 8));
+  paintPage(out, x - 1, y - 1, x + size + 1, y + size + 1, (px, py) => [[1, 1, 1], square(px, py)]);
+  const cr = card.id ? cropOf(card.id, card.crop, i, i) : null;
+  if (cr) sprite(out, cr.rgba, i, i, x + 2, y + 2, i, { clip: (px, py) => clamp01(0.5 - rrectSd(px, py, x + 2, y + 2, i, i, 6)) });
+  if (card.carried) { ring(out, [x, y, size, size, 8], 2, CASSETTE_BLUE); paintedIcon(out, icon, card.icon); }
 }

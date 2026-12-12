@@ -66,7 +66,7 @@ export function cropSpecOf(species, model) {
   if (model.shape === "scale") { const e = k.ends[model.id]; return e ? { window: e.window, ends: e.masters } : null; }
   const c = k.cards[model.id]; return c ? { window: c.window, windows: c.windows ?? {}, cards: c.masters } : null;
 }
-// The picture of a scale's far end, past the kind's high end (the art desk's signed reach chip, 128 x 160), or null for a kind or trait with none
+// The picture of a scale's far end, past the kind's high end (the art desk's signed reach chip, 128 x 160), or null
 const REACH_CHIPS = { S01: { "signature-size": "trait-S01-signature-size-reach-128x160" } };
 export const reachChipOf = (species, traitId) => REACH_CHIPS[species]?.[traitId] ?? null;
 // The masters of a scale's round portraits on her chapter: [low, middle, high], or null for a kind or trait with none (a plain disc stands in)
