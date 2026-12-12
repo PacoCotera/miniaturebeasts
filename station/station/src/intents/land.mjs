@@ -2,14 +2,15 @@
 // ← returns to the Vivarium as it was (goScreen resets the wall on entry, so it is put back as her page does, intents/pods.mjs
 // leavePage). The pad moves the ring (pods.landRing, a mibi id), a finger on a mibi rings her (a place several share: the next one
 // there); ✓ (or a second tap on her) opens the close view on her (followTick: she walks, the camera follows); ✓ there opens her
-// card, the list's own (the Vivarium's wall filtered to the land, her card up with the ring on Bring back); that card's Bring back
-// returns here (viv.landReturn holds the room the land was opened from, intents/vivarium.mjs).
+// diary beside her (pods.diary = { first (the row at the top), max }; the stage is carried left so she stays in view, holdCam) and ✓ again
+// closes it; the green key there opens her card, the list's own (the Vivarium's wall filtered to the land, her card up with the ring on
+// Bring back, seeHer); that card's Bring back returns here (viv.landReturn holds the room the land was opened from, intents/vivarium.mjs).
 import { landSeed, landPatchOf, walkNext } from "../land.mjs";
 import { landPatch } from "../land-files.mjs";
 import * as S from "../state.mjs";
 import { openLandCard } from "./vivarium.mjs";
 import { mibisOf, standsOf, ringedOf, ringStep, ringTap, groundAt, ratioOf, settleOthers } from "../views/yourland-props.mjs";
-import { enterPlace, placeAt, restShift } from "../land-stand.mjs";
+import { enterPlace, placeAt, restShift, herPoint } from "../land-stand.mjs";
 const podsOf = (host) => host.ui.pods;
 const zoneOf = (host) => host.specs.pods.regions.page.land;
 const mibisHere = (host) => mibisOf(host.st, landPatchOf(landSeed(host.st)), host.specs.pods.regions.page.land);
@@ -17,7 +18,7 @@ const mibisHere = (host) => mibisOf(host.st, landPatchOf(landSeed(host.st)), hos
 export function openLand(host, back = null) {
   const pods = podsOf(host);
   Object.assign(pods, {
-    view: "land", follow: null, page: null, only: null, arrival: null, pageBack: null, landBack: back ?? { ...host.ui.viv },
+    view: "land", follow: null, diary: null, page: null, only: null, arrival: null, pageBack: null, landBack: back ?? { ...host.ui.viv },
   });
   delete host.ui.viv.landReturn;
   host.goto("pods");
@@ -25,7 +26,7 @@ export function openLand(host, back = null) {
 
 function leave(host) {
   const pods = podsOf(host), back = pods.landBack;
-  pods.view = "nursery"; pods.landBack = null; pods.follow = null; host.goto("vivarium");
+  pods.view = "nursery"; pods.landBack = null; pods.follow = null; pods.diary = null; host.goto("vivarium");
   return back;
 }
 
@@ -49,6 +50,16 @@ function startFollow(host, mibi) {
   follow.cls = groundAt(landPatch(landPatchOf(landSeed(host.st))), x, y);
   arrive(host, follow);
   Object.assign(podsOf(host), { landRing: mibi.id, follow });
+  if (podsOf(host).diary) { podsOf(host).diary.first = 0; holdCam(host, follow); }   // her diary stays open on the next one: from its top
+}
+
+// With her diary open the stage is carried left just far enough to keep her in the part the panel leaves (the spec's `keep`, px from the
+// stage's left); it moves only when she walks out of that part, and never past the painted place's end.
+function holdCam(host, follow) {
+  const tag = zoneOf(host).close.diary, [low, high] = tag.keep, at = herPoint(zoneOf(host), follow, follow.ratio).x;
+  let cam = follow.cam ?? 0;
+  if (at - cam > high) cam = at - high; else if (at - cam < low) cam = at - low;
+  follow.cam = Math.max(0, Math.min(tag.cam.max, Math.round(cam)));
 }
 
 // A place opens round her: she enters (from a side, at a depth, or in the middle) and the others settle clear of her.
@@ -120,6 +131,7 @@ export function followTick(host, dt) {
   const owed = (clockOf.get(pods) ?? 0) + Math.min(dt, 500);
   let left = owed; while (left >= STEP_MS) { stepFollow(host, pods.follow); left -= STEP_MS; }
   clockOf.set(pods, left);
+  if (pods.diary) holdCam(host, pods.follow);
 }
 
 // The pad in the close view: the ring's own walk over the whole land (the whole view's order), and the one it reaches is followed.
@@ -146,14 +158,33 @@ function confirmLand(host, pods, mibis, target) {
   if (touched) { touchMibi(host, pods, mibis, +touched[1]); return; }
   const ringed = ringedOf(mibis, pods.landRing); if (!ringed) return;
   if (!pods.follow) { startFollow(host, ringed); return; }   // ✓ on the whole view follows her
+  if (pods.diary) { pods.diary = null; pods.follow.cam = 0; return; }   // ✓ in the close view opens her diary beside her, and again closes it
+  pods.diary = { first: 0, max: 0 }; holdCam(host, pods.follow);
+}
+
+// The green key in the close view: her card, the list's own, with Bring back (carry.mjs "landcard").
+export function seeHer(host) {
+  const pods = podsOf(host), follow = pods.follow; if (!follow) return;
   const back = pods.landBack; leave(host);
-  Object.assign(host.ui.viv, { view: "wall", filter: "tucked", row0: 0, f: null, pick: null, last: ringed.id, landReturn: back });
-  openLandCard(host, ringed.id);
+  Object.assign(host.ui.viv, { view: "wall", filter: "tucked", row0: 0, f: null, pick: null, last: follow.id, landReturn: back });
+  openLandCard(host, follow.id);
+}
+
+// A finger dragging her diary (`scroll:<gesture>:<travel>`, px down from where it began): the rows follow it, a row to about 44 px.
+function dragDiary(host, pods, verb) {
+  const [, gesture, travel] = verb.split(":").map(Number), diary = pods.diary;
+  if (diary.drag?.gesture !== gesture) diary.drag = { gesture, first: diary.first };
+  diary.first = Math.max(0, Math.min(diary.max | 0, diary.drag.first + Math.round(-travel / 44)));
 }
 
 export function landIntent(host, target, verb) {
   const pods = podsOf(host);
+  if (verb === "back" && pods.diary) { pods.diary = null; pods.follow.cam = 0; return; }   // ← from her diary: back to watching her
   if (verb === "back" && pods.follow) { pods.follow = null; return; }   // ← from the close view: the whole view, the ring on her
+  if (verb?.startsWith("scroll:") && pods.diary) { dragDiary(host, pods, verb); return; }
+  if (verb?.startsWith("step:") && pods.diary && (verb === "step:up" || verb === "step:down")) {   // the pad's up and down move her list
+    pods.diary.first = Math.max(0, Math.min(pods.diary.max | 0, pods.diary.first + (verb === "step:down" ? 1 : -1))); return;
+  }
   if (verb === "back") { const back = leave(host); if (back) Object.assign(host.ui.viv, back, { prev: null }); return; }
   const mibis = mibisHere(host);
   if (verb?.startsWith("step:") && pods.follow) { stepInView(host, pods, mibis, verb.slice(5)); return; }

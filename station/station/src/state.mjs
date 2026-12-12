@@ -130,6 +130,13 @@ export function newStation(wid, turn, now = Date.now()) {
   openCrates(st, null, DEFAULT_SETTINGS, now, [{ id: "first", n: 0, turn: st.turn, at: now, e: 0, d: 0, s: 0, pods: [{ id: "p0", species: "S01", sp: 0, g: "meadow", how: "calm", gs, k: null }] }]);
   return st;
 }
+// Her diary (land-diary-1): one small entry for each thing that mattered, kept on the mibi in the save: { k (the kind), t (the turn), at (ms, when the clock is set), ...what }.
+// Nothing is ever cut; the words are made when it is shown (views/diary-lines.mjs). A mibi from before has none: her first line is made from her record, the rest start here.
+export function diaryNote(st, m, entry, now = Date.now()) {
+  if (!m) return;
+  if (!Array.isArray(m.diary)) m.diary = [];
+  m.diary.push({ k: entry.k, t: st.turn | 0, ...(now >= GOOD_CLOCK ? { at: now } : {}), ...entry });
+}
 export function logEv(st, t) { st.log.push("T" + (st.turn + 1) + " · " + t); if (st.log.length > 60) st.log.splice(0, st.log.length - 60); }
 
 // A pod's or mibi's frame: by species id, else by the Companion's index.
@@ -293,7 +300,7 @@ export function renameMibi(st, m, text) {
   if (t === m.name) { nameYoung(st, m); return { ok: true, kept: true, name: m.name }; }
   const why = nameProblem(st, m, t); if (why) return { ok: false, why };
   nameYoung(st, m);
-  const old = m.name; followName(st, m, old, t); const used = usedKeys(st), k = nameKey(t); if (!used.includes(k)) used.push(k);
+  const old = m.name; followName(st, m, old, t); diaryNote(st, m, { k: "named", n: t, again: (m.diary || []).some((e) => e.k === "named") }); const used = usedKeys(st), k = nameKey(t); if (!used.includes(k)) used.push(k);
   logEv(st, "Renamed " + old + " to " + t);
   return { ok: true, kept: false, name: t, old };
 }
@@ -546,7 +553,7 @@ export function recordHabit(st, m, habit) {
   if (!m || !habit) return { ok: false };
   const fr = frameFor(m); if (!fr || !(fr.habits || []).includes(habit)) return { ok: false, msg: "not a habit of " + (fr ? fr.species.name : "that species") };
   if (!Array.isArray(m.habits)) m.habits = []; if (m.habits.includes(habit)) return { ok: false, again: true };
-  m.habits.push(habit); logEv(st, fill(HABITAT.strings.watchPlate, { name: m.name, habit: HABITAT.strings.watchHabits[habit] ?? habit })); return { ok: true };
+  m.habits.push(habit); diaryNote(st, m, { k: "habit", h: habit }); logEv(st, fill(HABITAT.strings.watchPlate, { name: m.name, habit: HABITAT.strings.watchHabits[habit] ?? habit })); return { ok: true };
 }
 export function recordWalk(st, m, place) {
   if (!m || !place) return { ok: false };
@@ -1178,6 +1185,9 @@ function hatchBud(st, settings, now, line) {
   // a young grown with a cassette keeps whose it was and which copy it wrote: her own record
   for (const ch of fr.chapters) if (read.includes(ch.id)) for (const [t, ls] of chapterLooks(fr, ch, m.genome)) guideAdd(st, fr.species.id, t, ls);
   m.page = { looked: [], sights: {}, carried: {} };   // her page starts empty: a chapter about her body fills at its first look, one about what she does by watching her (pageLook, pageSight)
+  if (B.cassette) diaryNote(st, m, { k: "cassette" }, now);
+  // each parent still with you keeps the young in her own diary, counted when the young hatches
+  for (const q of B.parents || []) { const other = B.parents.find((o) => o !== q), mum = q && mibiById(st, q.id); if (mum) diaryNote(st, mum, { k: "young", y: id, yn: name, w: other?.id ?? null, wn: other?.name ?? "" }, now); }
   st.caps[at] = { young: id, mibi: m, unnamed: true };   // the hatch card shows until she is named (her ✓ on the capsule opens it again)
   logEv(st, line(m, fr.species.name));
   return { ok: true, mibi: m };
@@ -1199,7 +1209,7 @@ function leaveCapsule(st, id, now) {
 export function placeYoung(st, id, room, settings = DEFAULT_SETTINGS, now = Date.now()) {
   if (youngCapsule(st, id) < 0) return { ok: false, key: "gone" };
   const place = placeIn(st, room, settings); if (!place) return { ok: false, key: "noPlace" };
-  const young = leaveCapsule(st, id, now); Object.assign(young, placeOf(place)); seeRoom(st, young);
+  const young = leaveCapsule(st, id, now); Object.assign(young, placeOf(place)); seeRoom(st, young); diaryNote(st, young, { k: "hatched", room: place.room }, now);
   logEv(st, young.name + " takes a place in the " + roomName(st, place.room) + " room");
   return { ok: true, ...place, mibi: young };
 }
@@ -1213,7 +1223,8 @@ export function makeRoomFor(st, sv, id, victim, settings = DEFAULT_SETTINGS) {
 export function youngToLand(st, sv, id, settings = DEFAULT_SETTINGS, now = Date.now()) {
   if (youngCapsule(st, id) < 0) return { ok: false, key: "gone" };
   const block = tuckBlock(st, sv, mibiById(st, id)); if (block) return { ok: false, ...block };
-  return tuckAway(st, sv, leaveCapsule(st, id, now), now);
+  const young = leaveCapsule(st, id, now); diaryNote(st, young, { k: "hatched", land: true }, now);
+  return tuckAway(st, sv, young, now);
 }
 // Return a mibi to the wild: no Essence (owner 2026-10-28 23:16), a field-guide note, the release handed to the
 // Companion at the next dock. Never a bonded mibi, one carried by the Companion or waiting to be. A young mibi may go.
@@ -1415,12 +1426,17 @@ export const pageKnown = (m, t) => (t.nature === "doing" ? sightsOf(m, t) / PAGE
 export function pageLook(st, m, chapterId) {
   const fr = frameFor(m), ch = fr && chapterOf(fr, chapterId), pg = pageOf(m);
   if (!ch || isDoingChapter(ch) || pg.looked.includes(ch.id)) return { ok: false };
-  pg.looked.push(ch.id); logEv(st, "Looked at " + m.name + "'s " + ch.name + " · free"); return { ok: true, chapter: ch };
+  pg.looked.push(ch.id); diaryNote(st, m, { k: "filled", c: ch.id }); logEv(st, "Looked at " + m.name + "'s " + ch.name + " · free"); return { ok: true, chapter: ch };
 }
 // She was seen doing something (a Greet in her room): one sighting of each trait about what she does.
 export function pageSight(st, m) {
   const fr = frameFor(m), pg = pageOf(m); if (!fr) return { ok: false };
-  let any = false; for (const ch of fr.chapters) for (const t of ch.traits) if (t.nature === "doing" && sightsOf(m, t) < PAGE_SIGHTS) { pg.sights[t.id] = sightsOf(m, t) + 1; any = true; }
+  let any = false;
+  for (const ch of fr.chapters) {
+    const was = isDoingChapter(ch) && ch.traits.every((t) => sightsOf(m, t) >= PAGE_SIGHTS);
+    for (const t of ch.traits) if (t.nature === "doing" && sightsOf(m, t) < PAGE_SIGHTS) { pg.sights[t.id] = sightsOf(m, t) + 1; any = true; }
+    if (!was && isDoingChapter(ch) && ch.traits.every((t) => sightsOf(m, t) >= PAGE_SIGHTS)) diaryNote(st, m, { k: "filled", c: ch.id });   // a chapter filled: her page's stretch is pinned down
+  }
   return { ok: any };
 }
 // Developer: two siblings of two unrelated adults, born adult.
@@ -1467,6 +1483,7 @@ export function tuckAway(st, sv, m, now = Date.now()) {
   st.tuckSeq = (st.tuckSeq | 0) + 1;
   m.tucked = { turn: st.turn | 0, seq: st.tuckSeq, ...(now >= GOOD_CLOCK ? { at: now } : {}), from: room };
   m.room = m.slot = null; m.bay = null;
+  if (room != null) diaryNote(st, m, { k: "tucked" }, now);   // a young sent to the land from her capsule held no place: her line is "Hatched on your land"
   logEv(st, "Tucked " + m.name + " away" + (room == null ? "" : " · its place in the " + roomName(st, room) + " room is free"));   // a young sent to the land from her capsule held no place
   return { ok: true, room };
 }
@@ -1486,6 +1503,7 @@ export function bringOut(st, sv, m, i, settings = DEFAULT_SETTINGS) {
   m.born = (m.born | 0) + shift; if (m.grownTurn != null) m.grownTurn += shift;
   delete m.tucked; if (Date.now() >= GOOD_CLOCK) m.roomSince = Date.now();
   m.room = i; m.slot = slot; m.bay = i * ROOM + slot;
+  diaryNote(st, m, { k: "back", room: i });
   logEv(st, m.name + " is back in the " + roomName(st, i) + " room");
   return { ok: true, room: i, slot };
 }

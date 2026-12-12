@@ -150,6 +150,15 @@
       "ripple": {"width": 1.3, "hidden": 0.12, "alpha": 128},
       "bob": {"px": 2, "ms": 220},
       "touch": {"w": 96, "h": 110, "up": 100},
+      "diary": {
+       "note": "Her diary beside her (picture 4): a panel on the right of the stage, below the top bar. The scene keeps the part left of it (the camera holds her inside `keep`, in px from the stage's left); the list is rows of `pitch` px: a date in the left column, the line wrapped in the right; the last row in view fades (a dimmer role) when more follow.",
+       "panel": {"rect": [600, 40, 424, 512], "colour": "ink", "alpha": 255, "edge": {"x": 600, "colour": "slate"}},
+       "keep": [60, 520], "cam": {"max": 424},
+       "head": {"x": 624, "baseline": 82, "role": "glass.chapter"}, "with": {"x": 624, "baseline": 106, "role": "glass.goal"},
+       "rule": {"y": 120, "x": 624, "w": 376, "colour": "slate"},
+       "list": {"top": 130, "bottom": 548, "dateX": 624, "dateW": 70, "textX": 698, "textW": 296, "role": "glass.caption", "dateRole": "glass.quiet", "fadeRole": "glass.faint", "lineH": 20, "gap": 12, "base": 15},
+       "touch": {"rect": [600, 130, 424, 418]}
+      },
       "line": {
        "note": "Her one line, on a plate along the foot of the stage (the foot line is too short).",
        "plate": {"rect": [0, 516, 1024, 36], "colour": "ink", "alpha": 215},
@@ -438,6 +447,18 @@
      }
     },
     "ringed": "{name} · {where}",
+    "diary": {
+     "note": "Her diary (land-diary-1, walk.md picture 4): the words of each line, made when shown from the entries kept on the mibi (views/diary-lines.mjs).",
+     "head": "{Name}'s diary", "with": "with you {span}", "foot": "{from} to {to}", "close": "Close her diary", "open": "Her diary", "see": "See {name}",
+     "turn": "Turn {n}",
+     "foundIn": "Found as a pod in the {place}.", "found": "Found as a pod.", "bred": "Hatched from a pod of {a} and {b}.",
+     "hatchedIn": "Hatched in {room}.", "hatchedLand": "Hatched on your land.",
+     "named": "You named her {Name}.", "renamed": "You renamed her {Name}.",
+     "young": "Had her {nth} young, {Name}, with {Partner}.", "youngAlone": "Had her {nth} young, {Name}.",
+     "nth": ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"], "nthMore": "{n}th",
+     "tucked": "Tucked away on your land.", "back": "Brought back to {room}.",
+     "habit": "Took up {habit}.", "filled": "Her {chapter} filled."
+    },
     "where": {
      "g": "in the meadow",
      "p": "on the old path",
