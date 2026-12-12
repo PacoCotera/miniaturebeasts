@@ -237,8 +237,9 @@ const ADDED_ALLELES = {
   "anatomy.contact-terminal-form": { alleles: [{ id: "hoof", label: "hoof", value: "hoof" }, { id: "webbed", label: "webbed", value: "webbed" }, { id: "root", label: "root", value: "root" }], pairMap: dominance(["root", "hoof", "webbed", "wedge", "pad", "rounded"]), why: "a hoof foot (C08), a webbed foot (C10), a root foot (C15)" },
   "anatomy.support-pair-count": { alleles: [{ id: "one", label: "one", value: 1 }], pairMap: { "one|one": 1, "one|two": 2, "one|three": 2, "two|two": 2, "three|two": 3, "three|three": 3 }, why: "one pair of legs for the big bird (C09)" },
   "growth.core-half-length": { alleles: [{ id: "huge", label: "huge", value: 0.92 }], why: "a fourth size class above large, so bear- and deer-size read bigger than the puffball" },
-  // Frame version 10 (owner 2026-12-11, the rare cassette): room past "big" on the Loika's crown. 1.20 is a quarter of the wild width past 1.05
-  // (the signed r2 crown reads 1.31 by width, 1.11 by height). It is in no kind's pool and no frame before version 10 knows it (`sinceFrame`),
+  // Frame version 10 (owner 2026-12-11, the rare cassette): room past "big" on the Loika's crown. 1.20 is a quarter of the wild width
+  // past 1.05 (the signed r2 crown reads 1.31 by width, 1.11 by height). It is in no kind's pool and no frame before version 10 knows it
+  // (`sinceFrame`),
   // so every older frame, stamp and blend grid reads exactly as before; only a frame of version 10 or later has the wider grid.
   "growth.crown-height-ratio": { alleles: [{ id: "far", label: "far", value: 1.2, sinceFrame: GRID_FRAME }], since: 15,
     why: "room past big for the rare cassette's crown (frame version 10): a copy may lie up to 1.20; no wild pool holds it" },
