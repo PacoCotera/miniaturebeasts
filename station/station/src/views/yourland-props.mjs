@@ -88,24 +88,29 @@ export function ringTap(mibis, ring, id) {
 const covers = (rects, left, top, across, high) =>
   rects.some(([fx, fy, fw, fh]) => left < fx + fw && left + across > fx && top < fy + fh && top + high > fy);
 
+// The nearest clear place for a label `across` wide along the rows `rows` (tops), sliding from `middle` to either side; null if none.
+function slideSpot(zone, faces, rows, middle, across) {
+  const tag = zone.label, width = zone.rect[2], most = width - tag.edge - across;
+  for (let slide = 0; slide <= width; slide += 8) {
+    for (const row of rows) for (const side of slide ? [-1, 1] : [1]) {
+      const left = Math.max(tag.edge, Math.min(most, middle + side * slide));
+      if (row >= zone.at[1] && !covers(faces, left, row, across, tag.h)) return { left, top: row };
+    }
+  }
+  return null;
+}
+
 // Where the label of the ringed mibi goes: its left and top. Under her feet; above her head when the picture ends there or it would cover
 // a rect of `fit.avoid`; in the close view (`fit.slide`) it also slides along the row to the nearest clear place, and lies over nobody
 // when any place is clear. `fit`: { bottom (the lowest it may reach), gap (feet to label), tall (her height), avoid, slide }.
 function labelSpot(ringed, zone, across, fit) {
-  const tag = zone.label, [width, height] = zone.rect.slice(2), faces = fit.avoid ?? [], most = width - tag.edge - across;
-  const middle = Math.max(tag.edge, Math.min(most, Math.round(ringed.x - across / 2)));
+  const tag = zone.label, [width, height] = zone.rect.slice(2), faces = fit.avoid ?? [];
+  const middle = Math.max(tag.edge, Math.min(width - tag.edge - across, Math.round(ringed.x - across / 2)));
   const under = ringed.y + (fit.gap ?? tag.gap), over = ringed.y - (fit.tall ?? zone.touch.up) - tag.gap - tag.h;
   const ends = under + tag.h > (fit.bottom ?? height) - tag.edge;
+  if (fit.slide) return slideSpot(zone, faces, ends ? [over] : [under, over], middle, across) ?? { left: middle, top: ends ? over : under };
   const hidden = covers(faces, middle, under, across, tag.h) && !covers(faces, middle, over, across, tag.h);
-  if (!fit.slide) return { left: middle, top: ends || hidden ? over : under };
-  const rows = ends ? [over] : [under, over], top = zone.at[1];
-  for (let slide = 0; slide <= width; slide += 8) {
-    for (const row of rows) for (const side of slide ? [-1, 1] : [1]) {
-      const left = Math.max(tag.edge, Math.min(most, middle + side * slide));
-      if (row >= top && !covers(faces, left, row, across, tag.h)) return { left, top: row };
-    }
-  }
-  return { left: middle, top: ends ? over : under };
+  return { left: middle, top: ends || hidden ? over : under };
 }
 
 // The ring and the label of the ringed mibi, in picture pixels: the label under her feet (above her head when the picture ends or

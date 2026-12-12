@@ -210,8 +210,8 @@ function setFigures(canvas, request, art, pixelsOf) {
   }
 }
 
-// The label of the ringed mibi: its plate, and (the whole view) the square behind her face and her face; the close view's has
-// the name only.
+// The label of the ringed mibi: its plate, and (the whole view) the square behind her face and her face; the close view's has the
+// name only, so nothing of her face is drawn there.
 function setLabel(canvas, art, { plate, faceBack, face }) {
   setPlate(canvas.out, canvas.size, plate);
   if (!face) return;

@@ -37,17 +37,17 @@ export const figureAt = (zone, cls, x, y, ratio) => {
 
 // Do two figures overlap as DRAWN (their ink boxes at their shown size): the boxes meet in height and their overlap sideways is more
 // than `gap.overlap` of the smaller one's width, whatever their depths. Hers (`her`) may not be overlapped at all.
-export function overlaps(gap, a, b) {
-  if (Math.min(a.y, b.y) <= Math.max(a.y - a.h, b.y - b.h)) return false;
-  const across = Math.min(a.x + a.w / 2, b.x + b.w / 2) - Math.max(a.x - a.w / 2, b.x - b.w / 2);
-  return across > (a.her || b.her ? 0 : gap.overlap * Math.min(a.w, b.w));
+export function overlaps(gap, one, two) {
+  if (Math.min(one.y, two.y) <= Math.max(one.y - one.h, two.y - two.h)) return false;
+  const across = Math.min(one.x + one.w / 2, two.x + two.w / 2) - Math.max(one.x - one.w / 2, two.x - two.w / 2);
+  return across > (one.her || two.her ? 0 : gap.overlap * Math.min(one.w, two.w));
 }
 
 // The free spot nearest to `want` ({ x, y }) for a figure of `ratio` in the band of `cls`, among the figures `others`; `want` itself if
 // it is free; null when the band has none. `mine`: the figure is hers (nobody may overlap her at all).
 export function freeSpot(zone, cls, want, ratio, others, mine = false) {
   const band = bandOf(zone, cls), gap = zone.close.gap, free = (at) => !others.some((other) => overlaps(gap, at, other));
-  const make = (x, y) => ({ ...figureAt(zone, cls, x, y, ratio), her: mine });
+  const make = (along, down) => ({ ...figureAt(zone, cls, along, down, ratio), her: mine });
   const first = make(want.x, want.y);
   if (free(first)) return first;
   let best = null, bestFar = Infinity;
