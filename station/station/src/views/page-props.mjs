@@ -159,8 +159,10 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
     let marked = false;
     model.looks.forEach((l, i) => {
       const x = Q.x0 + (n > 1 ? Math.round((i * (Q.x1 - Q.x0 - Q.card)) / (n - 1)) : 0), rim = l.shows ? "gold" : l.hidden ? "blue" : l.none ? "dash" : "solid", sq = squareOf(sid, t.id, l.look), kin = [];
+      // a look with no picture draws no square: its word keeps the rim and the small cassette
+      const bare = sq ? null : [x - 7, cardTop + Q.label.base - 17, Q.card + 14, 23];
       const given = gaveHere && l.look === gaveHere.word && (l.shows || l.hidden) ? [
-        x + Q.card - 8, cardTop - 14, Z.sc.cass.d, Z.sc.cass.radius
+        x + Q.card - 8, bare ? bare[1] - 10 : cardTop - 14, Z.sc.cass.d, Z.sc.cass.radius
       ] : null;
       // the card of the look the cassette gave her
       if (given) marked = true;
@@ -168,6 +170,7 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
       const pillHere = !l.shows || i === model.looks.findIndex((x) => x.shows);
       set.cards.push({
         x, y: cardTop, s: Q.card, rim, ...(given ? { cass: given } : {}), master: sq?.master ?? null, window: sq?.window ?? null,
+        ...(bare ? { bare } : {}),
         bright: l.hidden ? 1.25 : 1, pill: l.shows && pillHere ? "gold" : l.hidden ? "blue" : ""
       });
       if ((l.shows && pillHere) || l.hidden) text(

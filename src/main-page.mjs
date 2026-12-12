@@ -136,5 +136,5 @@ function station_attach(url) {
   );
   frame_on_storage(key, station_read);
   const st_frame = platform_element('st-frame');
-  st_frame.addEventListener('load', () => bar_frame_keys(st_frame.contentWindow));
+  st_frame.addEventListener('load', () => { bar_frame_keys(st_frame.contentWindow); keys_to_view(); });
 }

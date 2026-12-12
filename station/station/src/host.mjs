@@ -8,7 +8,7 @@ import { G, FX, UI, SPECS, LAYER, msg, goScreen, save, saveSettings, need, docke
 import * as S from "./state.mjs";
 import { speciesStatus } from "./library.mjs";
 import { frameOf, genomeDigest } from "./genome.mjs";
-import { podsProps } from "./views/pods-props.mjs";
+import { podsProps, nurseryPlate } from "./views/pods-props.mjs";
 import { req as reqOf } from "./views/requests.mjs";
 import { cuesOf, originWord, answerOf, setMetrics as setCarryMetrics } from "./carry.mjs";
 import { capLine } from "./views/words.mjs";
@@ -312,7 +312,7 @@ export function screenProps(plate) {
     return { msg: rest ? { screen: "pods", ...body.props, frame: {} } : { screen, ...body.props }, ids: [...ids], light, lit: litOf(body.requests), owed: owedOf(body.requests), dropped: [...droppedPictures()] };
   }
   const onLand = screen === "pods" && UI.pods.view === "land" && UI.pods.page == null;   // your land: a wide page that keeps the Vivarium's top bar ("Vivarium | Your land")
-  const top = topFor(onLand ? "vivarium" : screen), pl = { text: plate || "", timed: true };
+  const top = topFor(onLand ? "vivarium" : screen), pl = nurseryPlate({ text: plate || "", timed: true }, screen, UI, SPECS);
   if (onLand && UI.pods.follow) { const fm = mibiById(UI.pods.follow.id); if (fm) top.title = SPECS.pods.strings.nursery.land.following.replace("{name}", S.cap(fm.name)); }   // the close view: the header reads "Following <name>"
   if (screen === "pods" && UI.pods.page != null) { const pm = mibiById(UI.pods.page); if (pm) top.title = S.cap(pm.name) + "'s page"; }   // her page: the header names her page, not the pods
   if (!isBuilt(screen)) return { msg: { screen, state: "notBuilt", frame: withHold({ top, line: notBuiltLine(screen), plate: pl }) }, ids: [], light };   // Level 2 (library.species) among them: not built yet, ← reads Library

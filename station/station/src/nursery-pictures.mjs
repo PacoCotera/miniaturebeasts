@@ -410,6 +410,11 @@ function cassetteBar(out, bar, icon) {
 }
 // One card of a set: its square, the look's picture, and the blue rim with the small case on the one it carries.
 function cassetteCard(out, card, icon) {
+  if (card.bare) {   // no picture: no square, the word's own rim
+    const bare = card.bare;
+    if (card.carried) { ring(out, [bare.x, bare.y, bare.w, bare.h, 8], 2, CASSETTE_BLUE); paintedIcon(out, icon, card.icon); }
+    return;
+  }
   const { x, y, d: size } = card, i = size - 4;
   const square = (px, py) => 0.12 * clamp01(0.5 - rrectSd(px, py, x, y, size, size, 8));
   paintPage(out, x - 1, y - 1, x + size + 1, y + size + 1, (px, py) => [[1, 1, 1], square(px, py)]);
