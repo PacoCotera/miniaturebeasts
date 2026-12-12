@@ -57,7 +57,8 @@ export const PIECES_ENTRY_TUFT = 22;
 export const PIECES_ENTRY_BLEND = 23;      // the shadow's four tables: day strength 1, day 2, night 1, night 2
 export const PIECES_ENTRY_PAWS = 27;       // her prints on a tile: fresh, older, faint
 export const PIECES_ENTRY_CASSETTE = 30;   // a cassette lying on the ground, 32 x 32 on its tile
-export const PIECES_ENTRIES = 31;
+export const PIECES_ENTRY_CASSETTE_RARE = 31;   // the realm's rare cassette on the ground, 32 x 32
+export const PIECES_ENTRIES = 32;
 
 // A turn kept in the place's record that has not happened: a stone never drawn, a ring never seen, a mark never read.
 export const TURN_NONE = -1;

@@ -11,7 +11,7 @@
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
 import {
-  HUD_TOP, HUD_CORNER_X, HUD_CORNER_Y, HUD_DIR_FIRST, HUD_DIR_HERE, HUD_DIR_SIZE, HUD_SIGN_FIRST, HUD_CASSETTE_CARD, HUD_BAND_X,
+  HUD_TOP, HUD_CORNER_X, HUD_CORNER_Y, HUD_DIR_FIRST, HUD_DIR_HERE, HUD_DIR_SIZE, HUD_SIGN_FIRST, HUD_CASSETTE_CARD, HUD_CASSETTE_CARD_RARE, HUD_BAND_X,
   HUD_BAND_MARGIN,
   HUD_BAND_ROOM,
 } from '../data/hud.mjs';
@@ -191,7 +191,7 @@ export function screen_build(image, cover, hud, day, corner) {
   ui.msg_box = message_box_make(ui.screen);   // over the cards: a card's night line stands on its painting (cassettes picture 2)
   ui.msg_pic = image_make(ui.msg_box, hud[HUD_SIGN_FIRST].dsc, SCREEN_W, 0);
   for (let i = 0; i < MSG_LABELS; i++) ui.msg_line[i] = type_label_make(ui.msg_box, COL_BONE, TYPE_NORMAL);
-  ui.cassette = cassette_card_build(ui.msg_box, hud[HUD_CASSETTE_CARD].dsc);
+  ui.cassette = cassette_card_build(ui.msg_box, hud[HUD_CASSETTE_CARD].dsc, hud[HUD_CASSETTE_CARD_RARE].dsc);
   lv.screen_load(ui.screen);
 }
 
@@ -347,12 +347,12 @@ export function message_sign_show(text, piece, foot, band) {
 }
 
 // A cassette's card (picture 1 of the walkthrough; its parts: ui/cassette-card.mjs). lines: clean words, as cassette_card_lines gives them.
-export function message_cassette_show(lines, foot, band) {
+export function message_cassette_show(lines, foot, band, rare) {
   const size = cassette_card_size(lines.length - 3);
   message_box_put(size.width, size.height, foot, band);
   lv.obj_set_pos(ui.msg_pic, SCREEN_W, 0);
   for (let i = 0; i < MSG_LABELS; i++) lv.label_set_text(ui.msg_line[i], '');
-  cassette_card_put(ui.cassette, lines);
+  cassette_card_put(ui.cassette, lines, rare);
 }
 
 // Stands the box at its place, 8 px above the bottom line or at the view's top (under the goal band) when the explorer's tile would reach
@@ -381,7 +381,7 @@ export function screen_show(st, land, foot, goal_on) {
   line_set(st, land);
   const words = type_clean(lines_message(st, land));
   const piece = sign_piece(st.msg_kind);
-  if (st.msg_kind === MSG_CASSETTE_CARD) message_cassette_show(cassette_card_lines(st).map(type_clean), foot, band);
+  if (st.msg_kind === MSG_CASSETTE_CARD) message_cassette_show(cassette_card_lines(st).map(type_clean), foot, band, st.cassettes.rare[st.msg_a] === 1);
   else if (piece >= 0) message_sign_show(words, piece, foot, band);
   else message_show(words, foot, band);
 }

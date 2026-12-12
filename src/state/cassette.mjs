@@ -18,6 +18,8 @@ export function cassette_new() {
     look_words: Array.from({ length: CASSETTE_MAX * CASSETTE_LOOKS_MAX }, () => ''),
     // each one as the Station made it (its genes), for the dock to hand over; null until set
     made: Array.from({ length: CASSETTE_MAX }, () => null),
+    // the set's one rare cassette (a Loika's, past big) is 1, every other 0; made again with the set, not saved
+    rare: new Uint8Array(CASSETTE_MAX),
     // writer: cassette_put, cassette_take, restore. Saved.
     state: new Uint8Array(CASSETTE_MAX),                    // CASSETTE_WAITS, _GROUND, _CARRIED or _HOME
     cell: new Int16Array(CASSETTE_MAX).fill(-1),            // the realm cell of the place one on the ground lies in
@@ -34,9 +36,11 @@ export function cassette_set(cassettes, rows) {
   cassettes.count = Math.min(rows.length, CASSETTE_MAX);
   cassettes.owner.fill(-1);
   cassettes.look_n.fill(0);
+  cassettes.rare.fill(0);
   for (let k = 0; k < cassettes.count; k++) {
     cassettes.owner[k] = rows[k].owner;
     cassettes.made[k] = rows[k].made === undefined ? null : rows[k].made;
+    cassettes.rare[k] = rows[k].rare === true ? 1 : 0;
     cassettes.look_n[k] = Math.min(rows[k].looks.length, CASSETTE_LOOKS_MAX);
     for (let i = 0; i < cassettes.look_n[k]; i++) cassettes.look_words[k * CASSETTE_LOOKS_MAX + i] = rows[k].looks[i];
   }
