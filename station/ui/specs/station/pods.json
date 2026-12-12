@@ -135,9 +135,13 @@
       "band": {"top": 0.4, "bottom": 0.9, "margin": 0.06},
       "shallows": {"x": 0.3, "y": 0.62},
       "figure": {"back": 75, "front": 105},
-      "gap": {"side": 0.9, "back": 40},
-      "ring": {"k": 0.55, "ratio": 0.22, "dy": 2, "face": 0.6},
-      "shadow": {"width": 0.8, "ratio": 0.25, "alpha": 71},
+      "gap": {"overlap": 0.15},
+      "ring": {"k": 0.55, "ratio": 0.22, "dy": 2},
+      "shadow": {"width": 0.8, "ratio": 0.25, "alpha": 89},
+      "grade": {
+        "night": {"colour": [36, 52, 92], "amount": 0.62, "desat": 0.25},
+        "dusk": {"colour": [217, 162, 122], "amount": 0.3, "desat": 0}
+      },
       "tilePx": 48,
       "depthTile": 0.1,
       "near": 6,

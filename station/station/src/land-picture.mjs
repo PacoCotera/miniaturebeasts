@@ -183,11 +183,13 @@ function setStanding(canvas, figure, request, pixels) {
   setPainted(canvas, { ...figure, pixels }, figure.wade ? Math.round(figure.height * request.ripple.hidden) : 0);
 }
 
-// The light on the place and the figures together: the rooms' gain of the light (light-grade.mjs landGain), rows `from` to `to`.
-function setGrade(out, width, [from, to], gain) {
-  const table = tableOf(gain);
+// The light on the place and the figures together (light-grade.mjs landGain), rows `from` to `to`: each colour times its `mul`, then
+// made `desat` greyer (towards its own luma).
+function setGrade(out, width, [from, to], { mul, desat }) {
   for (let at = from * width * 4; at < to * width * 4; at += 4) {
-    for (let channel = 0; channel < 3; channel++) out[at + channel] = table[channel * 256 + out[at + channel]];
+    const colour = [0, 1, 2].map((channel) => out[at + channel] * mul[channel]);
+    const grey = 0.2126 * colour[0] + 0.7152 * colour[1] + 0.0722 * colour[2];
+    for (let channel = 0; channel < 3; channel++) out[at + channel] = Math.round(colour[channel] + (grey - colour[channel]) * desat);
   }
 }
 
@@ -208,9 +210,12 @@ function setFigures(canvas, request, art, pixelsOf) {
   }
 }
 
-// The label of the ringed mibi: its plate, the square behind her face and her face.
+// The label of the ringed mibi: its plate, and (the whole view) the square behind her face and her face; the close view's has
+// the name only.
 function setLabel(canvas, art, { plate, faceBack, face }) {
-  setPlate(canvas.out, canvas.size, plate); setPlate(canvas.out, canvas.size, faceBack);
+  setPlate(canvas.out, canvas.size, plate);
+  if (!face) return;
+  setPlate(canvas.out, canvas.size, faceBack);
   setFace(canvas, art, face);
 }
 
@@ -218,7 +223,7 @@ function setLabel(canvas, art, { plate, faceBack, face }) {
 // x, y, flip }] (the Companion's frames) or, in the close view, `place` (the file letter of the painted place) and figures
 // [{ id, box, x, y, height, flip, wade }] (the rooms' own pictures: `pixelsOf(id)` gives { w, h, rgba }), plate, ring: { x, y, rx, ry,
 // colour } | null, badges: [{ x, y, count, height, colour, alpha, ink, scale }], label: { plate, faceBack, face } | null, ripple, shadow,
-// grade (the light's gain [r, g, b] over the place and the figures, or null) }
+// grade (the light on the place and the figures, { mul: [r, g, b], desat }, or null) }
 // `placeOf(letter)` gives the painted place's pixels.
 export function landPicture(request, patch, art, { placeOf, pixelsOf } = {}) {
   const [width, height] = request.size, out = new Uint8ClampedArray(width * height * 4), [red, green, blue] = RGB[C[request.ground]];

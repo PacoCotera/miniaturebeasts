@@ -84,30 +84,43 @@ export function ringTap(mibis, ring, id) {
   return at < 0 ? stand.ids[0] : stand.ids[(at + 1) % stand.ids.length];
 }
 
-// Would a label at (left, top), `across` wide, cover one of the faces (rects [x, y, w, h])?
-const covers = (faces, left, top, across, high) => faces.some(([fx, fy, fw, fh]) => left < fx + fw && left + across > fx && top < fy + fh && top + high > fy);
+// Would a label at (left, top), `across` wide, cover one of the rects [x, y, w, h]?
+const covers = (rects, left, top, across, high) =>
+  rects.some(([fx, fy, fw, fh]) => left < fx + fw && left + across > fx && top < fy + fh && top + high > fy);
 
-// Where the label of the ringed mibi goes: its left and top. Under her feet, or above her head when the picture ends there or another
-// face would be covered. `fit` (the close view): { bottom (the lowest it may reach), gap (feet to label), tall (her height), avoid (faces) }.
+// Where the label of the ringed mibi goes: its left and top. Under her feet; above her head when the picture ends there or it would cover
+// a rect of `fit.avoid`; in the close view (`fit.slide`) it also slides along the row to the nearest clear place, and lies over nobody
+// when any place is clear. `fit`: { bottom (the lowest it may reach), gap (feet to label), tall (her height), avoid, slide }.
 function labelSpot(ringed, zone, across, fit) {
-  const tag = zone.label, [width, height] = zone.rect.slice(2), faces = fit.avoid ?? [];
-  const left = Math.max(tag.edge, Math.min(width - tag.edge - across, Math.round(ringed.x - across / 2)));
+  const tag = zone.label, [width, height] = zone.rect.slice(2), faces = fit.avoid ?? [], most = width - tag.edge - across;
+  const middle = Math.max(tag.edge, Math.min(most, Math.round(ringed.x - across / 2)));
   const under = ringed.y + (fit.gap ?? tag.gap), over = ringed.y - (fit.tall ?? zone.touch.up) - tag.gap - tag.h;
-  const ends = under + tag.h > (fit.bottom ?? height) - tag.edge, hidden = covers(faces, left, under, across, tag.h) && !covers(faces, left, over, across, tag.h);
-  return { left, top: ends || hidden ? over : under };
+  const ends = under + tag.h > (fit.bottom ?? height) - tag.edge;
+  const hidden = covers(faces, middle, under, across, tag.h) && !covers(faces, middle, over, across, tag.h);
+  if (!fit.slide) return { left: middle, top: ends || hidden ? over : under };
+  const rows = ends ? [over] : [under, over], top = zone.at[1];
+  for (let slide = 0; slide <= width; slide += 8) {
+    for (const row of rows) for (const side of slide ? [-1, 1] : [1]) {
+      const left = Math.max(tag.edge, Math.min(most, middle + side * slide));
+      if (row >= top && !covers(faces, left, row, across, tag.h)) return { left, top: row };
+    }
+  }
+  return { left: middle, top: ends ? over : under };
 }
 
 // The ring and the label of the ringed mibi, in picture pixels: the label under her feet (above her head when the picture ends or
-// another face would be covered), its words in `texts`; `fit.ring` ({ rx, ry, dy }) scales the ring to her in the close view.
+// another face would be covered), its words in `texts`; `fit.ring` ({ rx, ry, dy }) scales the ring to her and `fit.slide` sets the
+// label as the close view's: her name only, no face.
 function ringAndLabel(ringed, zone, texts, fit = {}) {
-  const tag = zone.label, ring = fit.ring ?? zone.ring, name = S.cap(ringed.name);
-  const across = tag.pad * 3 + tag.face + name.length * tag.charW;
+  const tag = zone.label, ring = fit.ring ?? zone.ring, name = S.cap(ringed.name), words = name.length * tag.charW;
+  const across = fit.slide ? tag.pad * 2 + words : tag.pad * 3 + tag.face + words;
   const { left, top } = labelSpot(ringed, zone, across, fit), faceTop = top + Math.round((tag.h - tag.face) / 2);
-  texts.push(wordsAt(name, left + 2 * tag.pad + tag.face, name.length * tag.charW, top + tag.baseDy, tag.role));
+  texts.push(wordsAt(name, left + (fit.slide ? tag.pad : 2 * tag.pad + tag.face), words, top + tag.baseDy, tag.role));
+  const plate = { rect: [left, top, across, tag.h], colour: tag.colour, alpha: tag.alpha };
   return {
     ring: { x: ringed.x, y: ringed.y + ring.dy, rx: ring.rx, ry: ring.ry, colour: zone.ring.colour },
-    label: {
-      plate: { rect: [left, top, across, tag.h], colour: tag.colour, alpha: tag.alpha },
+    label: fit.slide ? { plate } : {
+      plate,
       faceBack: { rect: [left + tag.pad - 2, faceTop - 2, tag.face + 4, tag.face + 4], colour: tag.faceColour, alpha: 255 },
       face: { frame: ringed.frame, flip: ringed.flip, x: left + tag.pad, y: faceTop, side: tag.face },
     },
@@ -148,11 +161,11 @@ export function closeOf(st, patchId, zone, follow, ratio) {
   const patch = landPatch(patchId), all = mibisOf(st, patchId, zone), mine = all.find((one) => one.id === follow.id), out = [];
   if (mine) {
     const hers = herPoint(zone, follow, ratio ?? follow.ratio);
-    out.push({ ...mine, x: hers.x, y: hers.y, depth: hers.depth, w: hers.w, mine: true, ground: follow.cls });
+    out.push({ ...mine, x: hers.x, y: hers.y, depth: hers.depth, w: hers.w, h: hers.h, mine: true, ground: follow.cls });
   }
   for (const spot of follow.others ?? []) {
     const one = all.find((other) => other.id === spot.id), at = figureAt(zone, follow.cls, spot.x, spot.y, spot.ratio);
-    if (one) out.push({ ...one, x: at.x, y: at.y, depth: at.depth, w: at.w, mine: false, ground: follow.cls });
+    if (one) out.push({ ...one, x: at.x, y: at.y, depth: at.depth, w: at.w, h: at.h, mine: false, ground: follow.cls });
   }
   return { mibis: out, first: out.find((one) => one.mine) ?? null, patch };
 }
@@ -201,15 +214,12 @@ function roomFigure(m, req, st, id) {
 // A figure's drawn height by its depth.
 const tallOf = (tag, depth) => Math.round(tag.figure.back + (tag.figure.front - tag.figure.back) * depth);
 
-// Her ring (scaled to her width) and her label: under her feet, clear of every other face.
+// Her ring (scaled to her width) and her name label: under her feet, over no figure (hers included).
 function closeMarks(mibis, her, zone, texts) {
   const tag = zone.close, rx = Math.round(her.w * tag.ring.k), ry = Math.max(3, Math.round(rx * tag.ring.ratio));
-  const avoid = mibis.filter((one) => !one.mine).map((one) => {
-    const high = tallOf(tag, one.depth);
-    return [one.x - one.w / 2, one.y - high, one.w, Math.round(high * tag.ring.face)];
-  });
+  const avoid = mibis.map((one) => [one.x - one.w / 2, one.y - one.h, one.w, one.h]);
   const ring = { rx, ry, dy: tag.ring.dy };
-  const fit = { bottom: tag.line.plate.rect[1], gap: tag.ring.dy + ry + 3, tall: tallOf(tag, her.depth), avoid, ring };
+  const fit = { bottom: tag.line.plate.rect[1], gap: tag.ring.dy + ry + 3, tall: Math.round(her.h), avoid, ring, slide: true };
   return ringAndLabel(her, zone, texts, fit);
 }
 
@@ -230,7 +240,8 @@ function closeView(view, model, spec, req) {
   const areaOf = (one) => ({ id: "mibi." + one.id, rect: [one.x - tag.touch.w / 2, one.y - tag.touch.up, tag.touch.w, tag.touch.h] });
   const pic = {
     size: [width, height], at: zone.at, ground: zone.ground, patch: id, place: follow.cls, figures, badges: [],
-    ...closeMarks(mibis, first, zone, texts), ripple: tag.ripple, shadow: tag.shadow, grade: landGain(model.light), plate: tag.line.plate,
+    ...closeMarks(mibis, first, zone, texts), ripple: tag.ripple, shadow: tag.shadow, plate: tag.line.plate,
+    grade: landGain(model.light, tag.grade),
   };
   texts.push(wordsAt(lineOf(st, first, follow, Sg, model.now ?? Date.now()), tag.line.x, tag.line.w, tag.line.baseline, tag.line.role));
   const stage = req({ kind: "landview", id: `landview:${id}:${hash(JSON.stringify(pic))}`, ...pic });

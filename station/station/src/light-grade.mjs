@@ -109,10 +109,18 @@ export function dropLight(light) {
   for (const e of manifest()) if (e.id.endsWith(tail) && /^(mibi-(juvenile|adult)-S\d{2}-|mibi:|moving:)/.test(e.id)) dropAsset(e.id);
 }
 
-// The tint of Your land's close view (land-follow-4): the rooms' own gain of the light on, full at night and half at dusk, day and dawn
-// none; null when there is none. `key`: a painting name or a step key of the curve.
-export function landGain(key) {
-  const mix = GAIN[key] ? { [key]: 1 } : stepOfLight(key)?.mix ?? {}, gain = gainOfKey(key);
-  const strength = (mix.night ?? 0) + 0.5 * (mix.dusk ?? 0);
-  return gain && strength > 0 ? gain.map((channel) => 1 - (1 - channel) * strength) : null;
+// The tint of Your land's close view (art 12-12): the whole picture, painting and figures together, multiplied with the light's colour at
+// its share and, at night, its colours made `desat` greyer; dusk and night blend by the step's mix, day and dawn none. `grade` is the
+// spec's { night|dusk: { colour [r, g, b], amount, desat } }. Gives { mul: [r, g, b] (1 = unchanged), desat } or null when there is none.
+// `key`: a painting name or a step key of the curve.
+export function landGain(key, grade) {
+  const mix = GAIN[key] ? { [key]: 1 } : stepOfLight(key)?.mix ?? {}, mul = [1, 1, 1];
+  let desat = 0, any = false;
+  for (const name of ["night", "dusk"]) {
+    const share = mix[name] ?? 0, one = grade[name];
+    if (share <= 0) continue;
+    any = true; desat += share * one.desat;
+    for (let c = 0; c < 3; c++) mul[c] -= share * one.amount * (1 - one.colour[c] / 255);
+  }
+  return any ? { mul, desat } : null;
 }

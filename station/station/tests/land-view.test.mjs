@@ -12,7 +12,7 @@ import { landPicture } from "../src/land-picture.mjs";
 import { setLandPatch, setLandCreatures, landPatch, LandPending } from "../src/land-files.mjs";
 import { LAND_PATCHES, landPatchOf, landSeed, spotOf } from "../src/land.mjs";
 import { ringStep, ringTap } from "../src/views/yourland-props.mjs";
-import { bandOf, spreadOthers, figureAt, placeAt } from "../src/land-stand.mjs";
+import { bandOf, spreadOthers, figureAt, placeAt, overlaps } from "../src/land-stand.mjs";
 import { landGain } from "../src/light-grade.mjs";
 import { decodePNG } from "../../ui/png.mjs";
 import { walkart_load } from "../../../src/store/walkart.mjs";
@@ -130,12 +130,11 @@ test("following her: ✓ opens the close view, she walks on standing ground, eac
       const inside = fig.x >= band.left && fig.x <= band.right && fig.y >= band.back - zone.close.bob.px && fig.y <= band.front;
       assert.ok(inside, "every figure stands on the band");
     }
-    const wide = (fig) => (fig.box[2] * fig.height) / fig.box[3], moving = pods.follow.moving;
-    const gap = zone.close.gap;
+    const moving = pods.follow.moving, gap = zone.close.gap;
+    const drawn = (fig) => ({ x: fig.x, y: fig.y, h: fig.height, w: (fig.box[2] * fig.height) / fig.box[3], her: fig.mibi === first });
     for (const [i, a] of r.figures.entries()) for (const b of r.figures.slice(i + 1)) {
       if (moving && (a.mibi === first || b.mibi === first)) continue;
-      const apart = Math.abs(a.y - b.y) >= gap.back || Math.abs(a.x - b.x) >= gap.side * Math.max(wide(a), wide(b)) - 1;
-      assert.ok(apart, "figures stand apart (she too, at rest)");
+      assert.ok(!overlaps(gap, drawn(a), drawn(b)), "drawn boxes overlap by no more than the share (she not at all, at rest)");
     }
   }
   assert.ok(moved, "she walked");
@@ -161,14 +160,32 @@ test("the six painted places: each shipped file is the signed one shown at 1024 
   }
 });
 
-test("a place opens with every figure apart, her entry point included; the night tints the whole view, dusk by half, day not at all", () => {
-  const zone = spec.regions.page.land, gap = zone.close.gap, follow = { cls: "h", depth: 0.5, ox: 10, oy: 10, sx: 512, x: 10, y: 10 };
-  const at = placeAt(zone, follow, 10, 10), her = figureAt(zone, "h", at.x, at.y, 1.1);
-  const others = spreadOthers(zone, follow, her, [1, 2, 3, 4, 5].map((id) => ({ id, tx: 10, ty: 10, ratio: 1.1 })));
-  const all = [her, ...others.map((one) => figureAt(zone, "h", one.x, one.y, one.ratio))];
-  for (const [i, a] of all.entries()) for (const b of all.slice(i + 1)) {
-    assert.ok(Math.abs(a.y - b.y) >= gap.back || Math.abs(a.x - b.x) >= gap.side * Math.max(a.w, b.w), "apart: " + JSON.stringify([a, b]));
+test("a place opens with no drawn box over another or over hers: 200 random places, up to five others; the label is the name only", () => {
+  const zone = spec.regions.page.land, gap = zone.close.gap;
+  let seed = 7; const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
+  let pairs = 0, covering = 0, shown = 0;
+  for (let n = 0; n < 200; n++) {
+    const cls = "hgpsre"[n % 6], sx = 200 + Math.round(rand() * 600);
+    const follow = { cls, depth: 0.2 + rand() * 0.6, ox: 10, oy: 10, sx, x: 10, y: 10 };
+    const at = placeAt(zone, follow, 10, 10), her = figureAt(zone, cls, at.x, at.y, 0.8 + rand() * 0.6), count = 1 + Math.floor(rand() * 5);
+    const asked = Array.from({ length: count }, (_, id) => ({
+      id, tx: Math.round(rand() * 20), ty: Math.round(rand() * 20), ratio: 0.8 + rand() * 0.6,
+    }));
+    const found = spreadOthers(zone, follow, her, asked);
+    shown += found.length;
+    const all = [{ ...her, her: true }, ...found.map((one) => figureAt(zone, cls, one.x, one.y, one.ratio))];
+    for (const [i, a] of all.entries()) for (const b of all.slice(i + 1)) {
+      if (overlaps(gap, a, b)) pairs++;
+      if ((a.her || b.her) && overlaps({ overlap: 0 }, a, b)) covering++;
+    }
   }
-  assert.ok(Math.abs(landGain("night")[0] - 0.58) < 1e-9, "night is its room gain");
-  assert.equal(landGain("day"), null); assert.ok(landGain("dusk")[1] > 0.78 && landGain("dusk")[1] < 1, "dusk is half of its room tint");
+  assert.equal(pairs, 0, "pairs over the share"); assert.equal(covering, 0, "figures covering her");
+  assert.ok(shown > 500, "most are shown: " + shown);
+});
+
+test("the light on the close view: night deep blue 62 per cent and a quarter greyer, dusk warm 30 per cent, day none", () => {
+  const grade = spec.regions.page.land.close.grade, night = landGain("night", grade), dusk = landGain("dusk", grade);
+  assert.ok(Math.abs(night.mul[2] - (1 - 0.62 * (1 - 92 / 255))) < 1e-9 && night.mul[0] < night.mul[2], "night is bluer than it is red");
+  assert.equal(night.desat, 0.25); assert.equal(dusk.desat, 0); assert.ok(dusk.mul[0] > dusk.mul[2], "dusk is warm");
+  assert.equal(landGain("day", grade), null);
 });
