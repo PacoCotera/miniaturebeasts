@@ -8,8 +8,8 @@
  "device": "station",
  "spec": "design/style-guide/station-layouts.md",
  "frame": "frame.json",
- "status": "Settings: a whole-stage screen opened from Home's Settings knob, titled Settings with Home's mark, its way back Home. Four rows on the left, the focused row's detail on the right. The fourth row puts the realm to sleep; its plates (step 1 and the hold) are the next ticket's.",
- "note": "The one home of Settings' numbers. Rectangles are [x, y, w, h] at 1x on 1024 x 600 and every picture is drawn 1:1. The panels, edges and bevels are the face's own rect primitives, palette-exact; the words are the frame's type roles. Behind the developer setting realmSleep until the screen is signed.",
+ "status": "Settings: a whole-stage screen opened from Home's Settings knob, titled Settings with Home's mark, its way back Home. Three rows on the left (five with the developer setting realmSleep), the focused row's detail on the right. The last of the five puts the realm to sleep; its plates (step 1 and the hold) are the next ticket's.",
+ "note": "The one home of Settings' numbers. Rectangles are [x, y, w, h] at 1x on 1024 x 600 and every picture is drawn 1:1. The panels, edges and bevels are the face's own rect primitives, palette-exact; the words are the frame's type roles. The Settings knob is on Home always; the two rows of the unfinished realm sleep show only behind the developer setting realmSleep.",
  "states": ["settings"],
  "initial": "settings",
  "stateRule": "Settings has one state. The sleep row's reason changes its words and its look (dimmed), never the layout",
@@ -59,10 +59,20 @@
    "component": "panel",
    "build": "row"
   },
-  "sleep": {
+  "rest": {
    "rect": [48, 336, 400, 72],
    "component": "panel",
    "build": "row"
+  },
+  "sleep": {
+   "rect": [48, 424, 400, 72],
+   "component": "panel",
+   "build": "row"
+  },
+  "short": {
+   "rest": {"rect": [48, 248, 400, 72]},
+   "separator": {"rect": [48, 239, 400, 1]},
+   "note": "Without the developer setting realmSleep the two rows of the unfinished realm sleep are not drawn (props: no sleeping, no sleep): the rest row moves up under the dashed rule, which moves with it"
   },
   "separator": {
    "rect": [48, 327, 400, 1],
@@ -70,7 +80,7 @@
    "build": "hairline",
    "dash": [4, 4],
    "colour": "bevel",
-   "note": "the dashed rule between the three rows that only read and the one that acts"
+   "note": "the dashed rule between the three rows that only read and the two that act"
   },
   "detail": {
    "rect": [480, 72, 496, 432],
@@ -112,13 +122,21 @@
    "fallback": "none",
    "realm": {"up": "none", "down": "companion", "left": "none", "right": "none"},
    "companion": {"up": "realm", "down": "sleeping", "left": "none", "right": "none"},
-   "sleeping": {"up": "companion", "down": "sleep", "left": "none", "right": "none"},
-   "sleep": {"up": "sleeping", "down": "none", "left": "none", "right": "none"}
+   "sleeping": {"up": "companion", "down": "rest", "left": "none", "right": "none"},
+   "rest": {"up": "sleeping", "down": "sleep", "left": "none", "right": "none"},
+   "sleep": {"up": "rest", "down": "none", "left": "none", "right": "none"}
+  },
+  "graphShort": {
+   "fallback": "none",
+   "realm": {"up": "none", "down": "companion", "left": "none", "right": "none"},
+   "companion": {"up": "realm", "down": "rest", "left": "none", "right": "none"},
+   "rest": {"up": "companion", "down": "none", "left": "none", "right": "none"}
   },
   "targets": {
    "realm": {"group": "realm", "shape": {"rect": 8}, "box": "regions.realm.rect", "lift": 0},
    "companion": {"group": "companion", "shape": {"rect": 8}, "box": "regions.companion.rect", "lift": 0},
    "sleeping": {"group": "sleeping", "shape": {"rect": 8}, "box": "regions.sleeping.rect", "lift": 0},
+   "rest": {"group": "rest", "shape": {"rect": 8}, "box": "regions.rest.rect", "lift": 0},
    "sleep": {"group": "sleep", "shape": {"rect": 8}, "box": "regions.sleep.rect", "lift": 0}
   },
   "vectors": [
@@ -131,18 +149,22 @@
    {"from": "companion", "key": "left", "to": "companion"},
    {"from": "companion", "key": "right", "to": "companion"},
    {"from": "sleeping", "key": "up", "to": "companion"},
-   {"from": "sleeping", "key": "down", "to": "sleep"},
+   {"from": "sleeping", "key": "down", "to": "rest"},
    {"from": "sleeping", "key": "left", "to": "sleeping"},
    {"from": "sleeping", "key": "right", "to": "sleeping"},
-   {"from": "sleep", "key": "up", "to": "sleeping"},
+   {"from": "rest", "key": "up", "to": "sleeping"},
+   {"from": "rest", "key": "down", "to": "sleep"},
+   {"from": "rest", "key": "left", "to": "rest"},
+   {"from": "rest", "key": "right", "to": "rest"},
+   {"from": "sleep", "key": "up", "to": "rest"},
    {"from": "sleep", "key": "down", "to": "sleep"},
    {"from": "sleep", "key": "left", "to": "sleep"},
    {"from": "sleep", "key": "right", "to": "sleep"}
   ]
  },
  "keys": {
-  "pad": "focus.graph: ▲ ▼ between the four rows",
-  "confirm": "nothing yet on any row: the plates that Put this realm to sleep opens are the next ticket's",
+  "pad": "focus.graph: ▲ ▼ between the five rows (focus.graphShort between the three, without realmSleep)",
+  "confirm": "on The Station rests on: a room or your land (settings.restOn), the foot says Change it (strings.change); a finger on a row rings it and does what ✓ does; on no other row yet: the plates that Put this realm to sleep opens are the next ticket's",
   "back": "Home, the ring on the Settings knob",
   "room": "as everywhere (frame.json navigation.roomKeys)"
  },
@@ -154,6 +176,7 @@
  "strings": {
   "title": "Settings",
   "back": "Home",
+  "change": "Change it",
   "rows": {
    "realm": {
     "title": "Your realm",
@@ -169,6 +192,11 @@
     "title": "Sleeping realms",
     "none": "None yet",
     "count": "{n} kept"
+   },
+   "rest": {
+    "title": "The Station rests on",
+    "room": "A room",
+    "land": "Your land"
    },
    "sleep": {
     "title": "Put this realm to sleep",
@@ -196,6 +224,14 @@
     "title": "Sleeping realms",
     "none": "None yet",
     "count": "{n} sleeping, newest first"
+   },
+   "rest": {
+    "title": "The Station rests on",
+    "para": "After a minute without a touch the Station rests. It can rest on a room, or on your land: no bars, no words, the view drifting from mibi to mibi.",
+    "room": "Now: a room.",
+    "land": "Now: your land.",
+    "landNone": "Now: your land. Nobody lives there yet, so the Station rests on a room until someone does.",
+    "foot": "Press ✓ to change it."
    },
    "sleep": {
     "title": "Put this realm to sleep",

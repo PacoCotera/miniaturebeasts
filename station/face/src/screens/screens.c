@@ -297,6 +297,8 @@ void screens_tap(int x, int y) {
     char st[16]; spec_str("props", "state", st, sizeof st);   /* the board's rows are 27 px apart: a finger presses the chapter names (page areas) and the faces of the people; an opened chapter's bars read only */
     if (strcmp(st, "open") != 0) screens_tap_target(species_focus, "focus.cur", TAP_MIN, family_touch, NULL, x, y);
   }
+  else if (strcmp(screen, "settings") == 0 && spec_has("settings") && spec_len("props", "regions") >= 0)
+    settings_tap(x, y);   /* a row: the ring moves, ✓ does what it does there */
   else if (strcmp(screen, "library.family") == 0 && spec_has("library") && spec_len("props", "regions") >= 0)
     screens_tap_target(family_focus, "focus.cur", TAP_MIN, NULL, NULL, x, y);   /* a mibi of the tree: the ring moves, ✓ does what it does there */
 }

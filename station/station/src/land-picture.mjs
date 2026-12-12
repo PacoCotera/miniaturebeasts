@@ -235,9 +235,42 @@ function setLabel(canvas, art, { plate, faceBack, face }) {
 // [{ id, box, x, y, height, flip, wade }] (the rooms' own pictures: `pixelsOf(id)` gives { w, h, rgba }), plate, ring: { x, y, rx, ry,
 // colour } | null, badges: [{ x, y, count, height, colour, alpha, ink, scale }], label: { plate, faceBack, face } | null, ripple, shadow,
 // grade (the light on the place and the figures, { mul: [r, g, b], desat }, or null), cam (px the place is carried left, 0 or none),
-// panel (plates drawn last: her diary's) }
+// panel (plates drawn last: her diary's), canvas (the scene's own size, with `cover`), cover ({ from: [x, y, w, h] its part to show, cx }:
+// the finished scene scaled to fill `size`, see `covered`) }
 // `placeOf(letter)` gives the painted place's pixels.
-export function landPicture(request, patch, art, { placeOf, pixelsOf } = {}) {
+export function landPicture(request, patch, art, hands = {}) {
+  if (!request.cover) return composed(request, patch, art, hands);
+  const { from, cx } = request.cover, whole = composed({ ...request, size: request.canvas, cover: null }, patch, art, hands);
+  return pictureOf(request.size, covered(whole.rgba(), request.canvas[0], request.size, from, cx));
+}
+
+// The scene as one picture scaled to cover `size` (the rest on your land fills the screen): the part `from` [left, top, across, down]
+// of the composed scene, scaled together (painting, figures, shadows, rings) by the one factor that covers the height, smooth, and
+// the sides cropped from `crop` (px of the scaled picture) on.
+function covered(src, wholeWidth, [width, height], [left, top, across, down], crop) {
+  const factor = height / down, out = new Uint8ClampedArray(width * height * 4);
+  const clamp = (at, low, size) => Math.max(low, Math.min(at, low + size - 1));
+  const blend = (near, far, along) => near * (1 - along) + far * along;
+  const pixel = (col, row, part) => src[(row * wholeWidth + col) * 4 + part];
+  for (let row = 0; row < height; row++) {
+    const fromRow = top + (row + 0.5) / factor - 0.5, row0 = Math.floor(fromRow), downBy = fromRow - row0;
+    const upper = clamp(row0, top, down), lower = clamp(row0 + 1, top, down);
+    for (let col = 0; col < width; col++) {
+      const fromCol = left + (col + crop + 0.5) / factor - 0.5, col0 = Math.floor(fromCol), acrossBy = fromCol - col0;
+      const near = clamp(col0, left, across), far = clamp(col0 + 1, left, across);
+      for (let part = 0; part < 4; part++) {
+        const high = blend(pixel(near, upper, part), pixel(far, upper, part), acrossBy);
+        const low = blend(pixel(near, lower, part), pixel(far, lower, part), acrossBy);
+        out[(row * width + col) * 4 + part] = blend(high, low, downBy);
+      }
+    }
+  }
+  return out;
+}
+
+const pictureOf = ([width, height], out) => ({ w: width, h: height, rgba: () => out });
+
+function composed(request, patch, art, { placeOf, pixelsOf }) {
   const [width, height] = request.size, out = new Uint8ClampedArray(width * height * 4), [red, green, blue] = RGB[C[request.ground]];
   for (let i = 0; i < width * height; i++) { out[i * 4] = red; out[i * 4 + 1] = green; out[i * 4 + 2] = blue; out[i * 4 + 3] = 255; }
   const place = request.place ? placeOf(request.place) : null, canvas = { out, size: request.size };
@@ -248,5 +281,5 @@ export function landPicture(request, patch, art, { placeOf, pixelsOf } = {}) {
   for (const badge of request.badges ?? []) setBadge(canvas, badge);
   if (request.label) setLabel(canvas, art, request.label);
   setPlates(out, request.size, [request.plate, ...(request.panel ?? [])]);   // the empty land's line, or her diary's panel (the close view)
-  return { w: width, h: height, rgba: () => out };
+  return pictureOf(request.size, out);
 }

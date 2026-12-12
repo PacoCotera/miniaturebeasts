@@ -260,6 +260,22 @@ function closeFigure(model, req, tag, follow, one) {
 // How far the stage is carried left while her diary stands over its right part (intents/land.mjs holdCam), 0 with no diary.
 export const camOf = (ui) => (ui.diary ? ui.follow?.cam ?? 0 : 0);
 
+// The rest on your land fills the screen (pods.json land.rest.cover): the scene (the painted place under `at`, everything standing
+// on it) is scaled by the one factor that covers the screen's height, centred, the sides cropped evenly; the crop moves towards her
+// when her (her point and half her width) would stand nearer a cropped side than the margin, never past the painting's edge.
+function restCover(zone, her) {
+  const { size: [width, height], margin } = zone.rest.cover, from = [0, zone.at[1], zone.rect[2], zone.rect[3] - zone.at[1]];
+  const { x: feet, w: across } = her, factor = height / from[3], room = Math.round(from[2] * factor) - width, point = feet * factor;
+  const near = margin + (across / 2) * factor;
+  const crop = Math.min(Math.max(room / 2, point - (width - near)), point - near);
+  return { cover: { from, cx: Math.round(Math.max(0, Math.min(room, crop))) } };
+}
+
+// The rest on your land: the picture asks for the cover (the scene scaled to the screen) and the page says its stage is the whole screen.
+const coverForRest = (ui, pic, zone, her) => (
+  ui.bare ? Object.assign(pic, restCover(zone, her), { size: zone.rest.cover.size, canvas: pic.size }) : pic);
+const fullForRest = (ui) => (ui.bare ? { full: true } : {});
+
 // One of them as the stage shows her with the stage carried `cam` px left.
 function carried(one, cam) {
   const moved = { ...one };
@@ -267,30 +283,36 @@ function carried(one, cam) {
   return moved;
 }
 
+// The others in view a finger can ring: all but her, and with her diary open the ones left of its panel.
+const fingersOf = (mibis, zone, diary) => mibis.filter((one) => !one.mine && (!diary || one.x < zone.close.diary.panel.rect[0])).slice(0, zone.touch.max);
+
 function closeView(view, model, spec, req) {
   const { st, ui } = model, zone = spec.regions.page.land, Sg = spec.strings.nursery.land, texts = [], id = landPatchOf(landSeed(st));
   const follow = ui.follow, cam = camOf(ui), closed = closeOf(st, id, zone, follow), tag = zone.close, [width, height] = zone.rect.slice(2);
   const mibis = closed.mibis.map((one) => carried(one, cam)), first = mibis.find((one) => one.mine);
   const figures = mibis.map((one) => closeFigure(model, req, tag, follow, one));
   const areaOf = (one) => ({ id: "mibi." + one.id, rect: [one.x - tag.touch.w / 2, one.y - tag.touch.up, tag.touch.w, tag.touch.h] });
+  const marks = ui.bare ? { ring: null, label: null } : closeMarks(mibis, first, zone, texts);   // no ring or name at rest
   const pic = {
     size: [width, height], at: zone.at, ground: zone.ground, patch: id, place: follow.cls, figures, badges: [], cam,
-    ...closeMarks(mibis, first, zone, texts), ripple: tag.ripple, shadow: tag.shadow, grade: landGain(model.light, tag.grade),
+    ...marks, ripple: tag.ripple, shadow: tag.shadow, grade: landGain(model.light, tag.grade),
   };
   const mine = S.tuckedAway(st).find((one) => one.id === follow.id), diary = ui.diary ? diaryPanel(model, zone, Sg, mine, texts) : null;
   if (diary) { pic.panel = diary.panel; view.diaryMax = diary.max; }   // her diary stands over the right part, in place of her one line
-  else {
+  else if (!ui.bare) {   // the rest on your land (ui.bare) shows no line
     pic.plate = tag.line.plate;
     const words = lineWords(st, first, follow, Sg, model.now ?? Date.now());
     texts.push(wordsAt(words, tag.line.x, tag.line.w, tag.line.baseline, tag.line.role));
   }
+  coverForRest(ui, pic, zone, first);
   const stage = req({ kind: "landview", id: `landview:${id}:${hash(JSON.stringify(pic))}`, ...pic });
-  const page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] } };
+  const hints = { chapters: "", look: "" }, rail = { cells: [] };
+  const page = { name: "", origin: "", tag: "", stage, wide: true, ...fullForRest(ui), hints, rail };
   view.page = { ...page, scale: { texts } };
   const open = { ok: Sg.diary.open, back: landWord(st, Sg.crumbClose), subject: " ", need: "" };
   view.line = diary ? { ...diary.line, back: Sg.diary.backWord } : open;
   view.top = { readout: { text: "", mark: null } };   // the header itself reads "Following <name>" (host.mjs)
-  view.areas = mibis.filter((one) => !one.mine && (!diary || one.x < tag.diary.panel.rect[0])).slice(0, zone.touch.max).map(areaOf);
+  view.areas = ui.bare ? [] : fingersOf(mibis, zone, diary).map(areaOf);
   if (diary) view.areas.push({ id: "diary", rect: tag.diary.touch.rect, scroll: true, noTap: true });
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = 0;
   return view;

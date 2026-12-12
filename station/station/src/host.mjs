@@ -4,7 +4,7 @@
 //   events   the presenter's ticks and flashes, the plate, the screen change's dither
 //   faces    the intents and the focus the face sends, turned into the rules (intents/*) and the screens' state (UI)
 // The rules are state.mjs's, the screens' state is game.mjs's UI, and the key's rule call is intents/*: nothing here decides a rule or a layout.
-import { G, FX, UI, SPECS, LAYER, msg, goScreen, save, need, docked, hasWorld, podById, mibiById, onScreenChange, stationDate, activeCompanion } from "./game.mjs";
+import { G, FX, UI, SPECS, LAYER, msg, goScreen, save, saveSettings, need, docked, hasWorld, podById, mibiById, onScreenChange, stationDate, activeCompanion } from "./game.mjs";
 import * as S from "./state.mjs";
 import { speciesStatus } from "./library.mjs";
 import { frameOf, genomeDigest } from "./genome.mjs";
@@ -102,8 +102,8 @@ export function parentScreen(screen) {
 // Keep Pods' state valid (the view, the ring on a target of the state; the face moves it, the host keeps it) and return the Pods props body. The first row on screen
 // follows the ring (the view says it, the host keeps it); no panel opens over Pods.
 const POD_VIEWS = ["room", "nursery", "pod", "cassette", "pair", "holds", "land"];
-export function podsBody() {
-  const p = UI.pods, F = p.focus;
+export function podsBody(p = UI.pods) {
+  const F = p.focus;
   if (!POD_VIEWS.includes(p.view)) p.view = SPECS.pods.initial;
   const model = () => ({
     st: G.st, sv: G.sv, settings: G.settings, docked: docked(), crates: S.bayCrates(G.st, G.sv).length, ui: p, focus: F.cur,
@@ -115,7 +115,7 @@ export function podsBody() {
   if (!body.props.focus.targets.some((t) => t.id === F.cur)) { F.cur = null; F.ensure(body.props.focus.targets, body.props.focus.targets[0]?.id ?? null); body = podsProps(model(), SPECS.pods, SPECS.frame); }
   if (p.diary && body.diaryMax != null) p.diary.max = body.diaryMax;   // how far her diary can move on (the list's last first row that fills the panel)
   if (body.first !== (p.first ?? 0)) { p.first = body.first; body = podsProps(model(), SPECS.pods, SPECS.frame); }
-  if (UI.panel && UI.panel.screen === "pods") UI.panel = null;
+  if (p === UI.pods && UI.panel && UI.panel.screen === "pods") UI.panel = null;
   // the namer over your land's whole view (no mibi)
   return p.namer ? withNamer(body, namerBuild({ st: G.st, mibi: null, ui: p.namer }, SPECS.namer)) : body;
 }
@@ -306,10 +306,11 @@ export function screenProps(plate) {
   const screen = UI.screen, light = lightNow();   // the light is read once per sync: the props and the pictures dropped after them agree on it
   if (shownLight !== light) { if (shownLight) { dropLight(shownLight); for (const id of roomPictureIds(shownRoomNow(), shownLight)) if (STEP_ID.test(id)) dropAsset(id); } shownLight = light; }   // a step's room pictures are derived: the last step's are dropped (the paintings stay)   // one light's graded residents in the manifest (fix 7): re-derived from the cached master if a light returns
   if (UI.idle) {   // Idle: the whole screen, no frame but its line (frame.json idle): the living window's people, the painting's slot and the one line
-    const body = idleBuild({ st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, meet: UI.meet, ...living() }, SPECS.frame);
+    const rest = UI.landRest, idle = { st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, meet: UI.meet, ...living() };
+    const body = rest ? podsBody(rest.pods) : idleBuild(idle, SPECS.frame);   // resting on your land: the close view alone
     registerPictures(body.requests, { podById, frameOf, mibiGenome: (id) => mibiById(id)?.genome });
     const ids = new Set(body.requests.map((r) => r.id)); walk(body.props, ids);
-    return { msg: { screen, ...body.props }, ids: [...ids], light, lit: litOf(body.requests), owed: owedOf(body.requests) };
+    return { msg: rest ? { screen: "pods", ...body.props, frame: {} } : { screen, ...body.props }, ids: [...ids], light, lit: litOf(body.requests), owed: owedOf(body.requests), dropped: [...droppedPictures()] };
   }
   const onLand = screen === "pods" && UI.pods.view === "land" && UI.pods.page == null;   // your land: a wide page that keeps the Vivarium's top bar ("Vivarium | Your land")
   const top = topFor(onLand ? "vivarium" : screen), pl = { text: plate || "", timed: true };
@@ -418,7 +419,7 @@ export function createHost({ send, nowMs, light, time = null, afterSave = () => 
     keyUp: (k) => { if (downKeys.delete(k)) key(k, "up"); }, keyDown: (k) => { if (!holdOn() || k !== "confirm") return false; downKeys.add(k); key(k, "down"); return true; },   // a held ✓ reaches the face as a press and, later, a release (anim/hold.c); only while the frame carries a hold
     flightPic: (sub) => flightRequest(sub)?.id ?? "",
     now: () => Date.now(), time: () => timeNow(),
-    motion, say: msg, play, at, skip, showRoom: (i) => showRoom(h, i), save: () => { save(); afterSave(); }, holding, arriving, light: () => shownLight ?? lightNow(), vivBuild: () => vivariumModel(shownLight ?? lightNow()), enterSitting: (m, o) => enterSitting(h, m, o),
+    motion, say: msg, play, at, skip, showRoom: (i) => showRoom(h, i), save: () => { save(); afterSave(); }, saveSettings, holding, arriving, light: () => shownLight ?? lightNow(), vivBuild: () => vivariumModel(shownLight ?? lightNow()), enterSitting: (m, o) => enterSitting(h, m, o),
     // The frame loop's call: what was scheduled and is due runs, in order; then the room key kept through a hold is dispatched once the hold is over.
     frame: () => {
       const t = nowMs(); timers.sort((a, b) => a.t - b.t);

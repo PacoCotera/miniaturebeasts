@@ -132,6 +132,15 @@ test("following her: ✓ opens the close view, she walks on standing ground, eac
     for (const fig of r.figures) {
       const inside = fig.x >= band.left && fig.x <= band.right && fig.y >= band.back - zone.close.bob.px && fig.y <= band.front;
       assert.ok(inside, "every figure stands on the band");
+      const half = ((fig.box[2] * fig.height) / fig.box[3]) / 2, { inset } = zone.close.band;
+      assert.ok(fig.x - half >= inset.side, "the whole figure keeps clear of the left side");
+      assert.ok(zone.rect[2] - (fig.x + half) >= inset.side, "the whole figure keeps clear of the right side");
+    }
+    for (const cls of "gprehs") {
+      const b = bandOf(zone, cls), ringW = zone.close.ring.k * zone.close.figure.widest * zone.close.figure.front;
+      const side = zone.close.band.inset.side;
+      assert.ok(b.left - ringW >= side && zone.rect[2] - b.right - ringW >= side, "the band keeps the side inset");
+      assert.ok(zone.close.line.plate.rect[1] - b.front >= zone.close.band.inset.plate, "the band keeps clear of the line plate");
     }
     const moving = pods.follow.moving, gap = zone.close.gap;
     const drawn = (fig) => ({ x: fig.x, y: fig.y, h: fig.height, w: (fig.box[2] * fig.height) / fig.box[3], her: fig.mibi === first });
