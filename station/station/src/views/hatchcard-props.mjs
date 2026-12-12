@@ -68,7 +68,7 @@ function goalOn(model, spec, kind, request) {
 // The cassette's line (picture 8a): what the cassette gave her, from her own record; "" for a young grown without one.
 export function cassetteLine(words, mibi) {
   const gave = gaveOf(mibi); if (!gave) return "";
-  const list = gave.looks.map((look, i) => fill(i ? words.cassette.next : words.cassette.first, { look: look.name })).join(", ");
+  const list = gave.looks.map((look, i) => fill(i ? words.cassette.next : words.cassette.first, { look: look.phrase })).join(", ");
   return fill(words.cassette.line, { Name: gave.name, words: list });
 }
 
