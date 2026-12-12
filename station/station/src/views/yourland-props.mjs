@@ -12,10 +12,10 @@ import { landPatch, landCreatures } from "../land-files.mjs";
 import {
   CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_GAME_KINDS, CREATURE_IDLE_FRAMES, CREATURE_WALK_FRAMES, creature_row_get,
 } from "../../../../src/data/creatures.mjs";
-import { SP_LOIKA, SP_TUIKIS, SP_UNTUVA, SP_AZKON } from "../../../../src/data/species.mjs";
+import { SP_LOIKA, SP_TUIKIS, SP_UNTUVA, SP_AZKON, SP_RUPAR } from "../../../../src/data/species.mjs";
 
 // the Companion's kind number of each kind of mibi (src/data/species.mjs)
-const KIND = { S01: SP_LOIKA, S03: SP_TUIKIS, S02: SP_UNTUVA, S07: SP_AZKON };
+const KIND = { S01: SP_LOIKA, S03: SP_TUIKIS, S02: SP_UNTUVA, S07: SP_AZKON, S08: SP_RUPAR };
 const hash = (text) => {
   let sum = 2166136261;
   for (let i = 0; i < text.length; i++) { sum ^= text.charCodeAt(i); sum = Math.imul(sum, 16777619) >>> 0; }

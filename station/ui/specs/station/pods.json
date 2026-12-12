@@ -116,7 +116,7 @@
     "rect": [0, 0, 1024, 552], "at": [0, 40], "ground": "ink",
     "empty": {"x": 312, "w": 400, "baseline": 304, "role": "glass.caption", "plate": {"rect": [312, 272, 400, 48], "colour": "ink", "alpha": 200}},
     "ring": {"colour": "white", "rx": 15, "ry": 5, "dy": 1}, "touch": {"w": 44, "h": 44, "up": 40, "max": 220},
-    "label": {"h": 30, "gap": 8, "face": 22, "pad": 8, "charW": 8, "colour": "ink", "alpha": 220, "faceColour": "slate", "role": "glass.name", "baseDy": 20, "edge": 4},
+    "label": {"h": 40, "gap": 8, "face": 32, "pad": 8, "charW": 8, "colour": "ink", "alpha": 220, "faceColour": "slate", "role": "glass.name", "baseDy": 25, "edge": 4},
     "badge": {"height": 14, "dx": 14, "dy": -34, "colour": "ink", "alpha": 235, "ink": "white", "scale": 2},
     "close": {"note": "The close view (land-follow-1): the same land at a whole-number scale, centred on the mibi she follows. stepMs is a walk frame, idleMs an idle frame; touch is the finger's box on another mibi at this scale (a figure is that much bigger).", "scale": 3, "stepMs": 140, "idleMs": 600, "labelGap": 8, "touch": {"w": 96, "h": 110, "up": 100}, "line": {"note": "Her one line, on a plate along the foot of the stage: the foot line's middle is only 344 wide, her line is longer.", "plate": {"rect": [0, 516, 1024, 36], "colour": "ink", "alpha": 215}, "x": 16, "w": 992, "baseline": 540, "role": "glass.caption"}}
    },

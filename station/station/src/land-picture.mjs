@@ -102,19 +102,16 @@ function setBadge(canvas, badge) {
   setDigits(canvas, badge, text, across);
 }
 
-// Her face on the label: her frame's drawn box shrunk to fit a square of `side` pixels by nearest pixel (the
-// Companion's own frame, no new art).
+// Her face on the label: her frame's drawn box at 1x (never shrunk or stretched: the Companion's own frame, no new art), centred in
+// the square of `side` pixels, which holds a whole frame.
 function setFace(canvas, art, { frame, flip, x, y, side }) {
   const pixels = art.frames[frame], [left, top, right, bottom] = drawnBox(pixels), across = right - left, down = bottom - top;
-  const scale = Math.max(across, down) / side, shownAcross = Math.max(1, Math.round(across / scale));
-  const shownDown = Math.max(1, Math.round(down / scale));
-  for (let row = 0; row < shownDown; row++) {
-    for (let col = 0; col < shownAcross; col++) {
-      const from = Math.min(across - 1, Math.floor(col * scale)), line = top + Math.min(down - 1, Math.floor(row * scale));
-      const number = pixels[line * SIZE + (flip ? right - 1 - from : left + from)];
+  for (let row = 0; row < down; row++) {
+    for (let col = 0; col < across; col++) {
+      const number = pixels[(top + row) * SIZE + (flip ? right - 1 - col : left + col)];
       if (!number) continue;
       const rgb = [art.palette[number * 3], art.palette[number * 3 + 1], art.palette[number * 3 + 2]];
-      put(canvas, Math.round(x + (side - shownAcross) / 2) + col, Math.round(y + (side - shownDown) / 2) + row, rgb);
+      put(canvas, Math.round(x + (side - across) / 2) + col, Math.round(y + (side - down) / 2) + row, rgb);
     }
   }
 }
