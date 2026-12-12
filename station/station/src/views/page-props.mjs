@@ -60,7 +60,7 @@ export const gapSay = (pts, barW, words, say, measure) => {   // where "none of 
   const room = g.w * barW, wide = (t) => measure(t) + 2 * say.pad; if (room >= wide(words)) return { mid: g.mid, lines: [words] };
   const sp = [...words.matchAll(/ /g)].map((m) => m.index).sort((p, q) => Math.abs(p - words.length / 2) - Math.abs(q - words.length / 2))[0];
   if (sp == null) return null; const lines = [words.slice(0, sp), words.slice(sp + 1)];
-  return room >= wide(lines.reduce((a, b) => (measure(b) > measure(a) ? b : a))) ? { mid: g.mid, lines } : null;
+  return room >= wide(lines.reduce((longest, line) => (measure(line) > measure(longest) ? line : longest))) ? { mid: g.mid, lines } : null;
 };
 function scaleScreen(view, m, spec, req, mibi, fr, ch) {
   const { st, ui } = m, R = spec.regions.page, W_ = R.herScale, Z = { ...R.scale, ...W_, sc: { ...R.scale.sc, ...W_.sc }, set: { ...R.scale.set, ...W_.set }, legend: { ...R.scale.legend, ...W_.legend } }, Sg = spec.strings.read, sid = S.speciesOf(mibi), [W, H] = W_.rect.slice(2), ti = clamp(ui.trait ?? 0, 0, ch.traits.length - 1), t = ch.traits[ti];
