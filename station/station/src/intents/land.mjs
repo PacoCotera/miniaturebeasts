@@ -8,7 +8,7 @@ import { landSeed, landPatchOf, walkNext } from "../land.mjs";
 import { landPatch } from "../land-files.mjs";
 import * as S from "../state.mjs";
 import { openLandCard } from "./vivarium.mjs";
-import { mibisOf, closeOf, standsOf, ringedOf, ringStep, ringTap, groundAt, ratioOf, settleOthers } from "../views/yourland-props.mjs";
+import { mibisOf, standsOf, ringedOf, ringStep, ringTap, groundAt, ratioOf, settleOthers } from "../views/yourland-props.mjs";
 import { enterPlace, placeAt, restShift } from "../land-stand.mjs";
 const podsOf = (host) => host.ui.pods;
 const zoneOf = (host) => host.specs.pods.regions.page.land;
@@ -111,6 +111,9 @@ function stepFollow(host, follow) {
   if (!follow.path.length) follow.pause = pauseFor(follow.count * 977 + follow.gs);
 }
 
+// The close view is for watching her walk: while it is open the Station does not go to rest (core.mjs tick holds the idle clock).
+export const closeHolds = (host) => host.ui.screen === "pods" && host.ui.pods?.view === "land" && !!host.ui.pods.follow;
+
 // Called every frame by the host (core.mjs tick): the walk goes on in whole steps, so what she does does not depend on the frame rate.
 export function followTick(host, dt) {
   const pods = host.ui?.pods; if (!pods?.follow || pods.view !== "land") return;
@@ -119,11 +122,9 @@ export function followTick(host, dt) {
   clockOf.set(pods, left);
 }
 
-// The pad in the close view: towards a mibi in view follows that one.
+// The pad in the close view: the ring's own walk over the whole land (the whole view's order), and the one it reaches is followed.
 function stepInView(host, pods, mibis, dir) {
-  const zone = host.specs.pods.regions.page.land;
-  const near = closeOf(host.st, landPatchOf(landSeed(host.st)), zone, pods.follow).mibis;
-  const to = ringStep(near, pods.follow.id, dir);
+  const to = ringStep(mibis, pods.follow.id, dir);
   if (to != null) startFollow(host, mibis.find((one) => one.id === to));
 }
 
