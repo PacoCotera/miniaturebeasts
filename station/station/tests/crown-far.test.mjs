@@ -1,4 +1,4 @@
-// Room past "big" on the Loika's crown (crown-far-1): the catalogue's far allele (1.20) is known from frame version 10 only, so every older frame, blend step and stamp reads as before.
+// Room past "big" on the Loika's crown (crown-far-1): the far allele (1.20) is known from frame version 10 only.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -36,14 +36,15 @@ test("reachRange: no room past 1.05 for an older frame; room up to 1.20 with a h
   assert.deepEqual(reachRange(crown, ["low", "high"], undefined), [0.45, 1.05]);
 });
 
-test("a stamp of a frame of version 10 round-trips a crown at 1.20 (both copies, and one halfway); the old frames still decode on the old grid", () => {
-  const s01 = FRAMES_LIST.find((f) => f.species === 1 && f.version === 6);   // the newest Loika frame that carries the crown open in the stamp registry
+test("a version 10 stamp round-trips a crown at 1.20, both copies and one halfway; old frames keep the old grid", () => {
+  const s01 = FRAMES_LIST.find((f) => f.species === 1 && f.version === 6);   // the newest Loika frame with the crown open
   const f10 = structuredClone(s01); f10.version = 10;
   const l = f10.heritable.find((x) => x.id === CROWN); assert.ok(l, "the stamp frame carries the crown");
   l.alleles = [...l.alleles, "far"]; l.values = [...l.values, 1.2];
   const frames = new Map([[`1.10`, f10], [`1.${s01.version}`, s01]]);
   const lookup = (sp, v) => frames.get(`${sp}.${v}`) ?? null;
-  const g = { species: 1, version: 10, copies: Object.fromEntries(f10.heritable.map((x) => [x.id, x.copies === 1 ? [x.alleles[0]] : [x.alleles[0], x.alleles[0]]])) };
+  const first = (fr) => Object.fromEntries(fr.heritable.map((x) => [x.id, x.copies === 1 ? [x.alleles[0]] : [x.alleles[0], x.alleles[0]]]));
+  const g = { species: 1, version: 10, copies: first(f10) };
   const half = stepValue(gridLocus(crown, 10), 33);
   for (const pair of [[1.2, 1.2], [1.2, half], ["far", "far"]]) {
     g.copies[CROWN] = pair;
@@ -52,7 +53,7 @@ test("a stamp of a frame of version 10 round-trips a crown at 1.20 (both copies,
     assert.deepEqual((back.genome ?? back).copies[CROWN].map((c) => (c === "far" ? 1.2 : c)), pair.map((c) => (c === "far" ? 1.2 : c)));
   }
   // an older frame: the same value 1.05 is the same step as before
-  const g8 = { species: 1, version: s01.version, copies: Object.fromEntries(s01.heritable.map((x) => [x.id, x.copies === 1 ? [x.alleles[0]] : [x.alleles[0], x.alleles[0]]])) };
+  const g8 = { species: 1, version: s01.version, copies: first(s01) };
   g8.copies[CROWN] = [0.45, stepValue(gridLocus(crown, 8), 30)];
   const b8 = decodeStampCode(stampCode(s01, g8), lookup);
   assert.deepEqual((b8.genome ?? b8).copies[CROWN], g8.copies[CROWN]);
