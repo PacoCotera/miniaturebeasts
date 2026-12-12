@@ -1446,7 +1446,7 @@ export function pageSight(st, m) {
   const fr = frameFor(m), pg = pageOf(m); if (!fr) return { ok: false };
   let any = false;
   for (const ch of fr.chapters) {
-    const pinned = () => isDoingChapter(ch) && ch.traits.every((t) => sightsOf(m, t) >= PAGE_SIGHTS), was = pinned();
+    const pinned = () => isDoingChapter(ch) && ch.traits.every((trait) => sightsOf(m, trait) >= PAGE_SIGHTS), was = pinned();
     for (const t of ch.traits) {
       if (t.nature === "doing" && sightsOf(m, t) < PAGE_SIGHTS) { pg.sights[t.id] = sightsOf(m, t) + 1; any = true; }
     }

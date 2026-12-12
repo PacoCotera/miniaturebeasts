@@ -1,6 +1,6 @@
-// Her diary as the panel beside her in the close view (land-diary-1, walk.md picture 4): the panel's plates, its head with how long she
-// has been with you, the rows from the top of the list (ui.diary.first), the last row in view dimmer when more follow, and the foot's
-// words. The rows come from views/diary-lines.mjs; the layout is the spec's regions.page.land.close.diary.
+// Her diary as the panel beside her in the close view (the accepted picture of her diary): the panel's plates, its head with how long
+// she has been with you, the rows from the top of the list (ui.diary.first), the last row in view dimmer when more follow, and the
+// foot's words. The rows come from views/diary-lines.mjs; the layout is the spec's regions.page.land.close.diary.
 import * as S from "../state.mjs";
 import { fill } from "./words.mjs";
 import { yoursLine } from "../age-words.mjs";
@@ -9,7 +9,7 @@ import { diaryRows, diaryWindow, diaryMaxFirst } from "./diary-lines.mjs";
 import { wordsAt } from "./land-words.mjs";
 
 // One line of words at the left of its box.
-const saying = (text, left, across, base, role) => wordsAt(text, left, across, base, role, "l");
+const saying = (text, left, across, base, role) => ({ ...wordsAt(text, left, across, base, role), align: "l" });
 
 // The width of words in a role, in px: the face's own metrics when the host has them, else seven px a letter.
 const measureFor = (model, role) => (model.metrics && model.frameSpec ? measureRole(model.metrics, model.frameSpec, role) : (text) => text.length * 7);

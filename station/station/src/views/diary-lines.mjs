@@ -1,4 +1,4 @@
-// Her diary's lines (land-diary-1): the words of each entry kept on the mibi (state.mjs diaryNote), made when shown, the way walk.md
+// Her diary's lines (land-diary-1): the words of each entry kept on the mibi (state.mjs diaryNote), made when shown, the way the accepted
 // picture 4 words them. Her first line is always made from her own record, so a mibi from before has it too; the entries after it are
 // the ones written since. Pure: the strings are spec strings.nursery.land.diary (ui/specs/station/pods.json).
 import * as S from "../state.mjs";
