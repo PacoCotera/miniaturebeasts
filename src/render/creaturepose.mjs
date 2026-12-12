@@ -1,5 +1,5 @@
 // Which baked picture a wild creature shows (world.mjs draws it): the Loika's, Untuva's and Tuikis's own eat and curled
-// frames, the Azkon's curled.
+// frames, and the Azkon's curled frames.
 import { SP_AZKON, SP_UNTUVA, SP_TUIKIS } from '../data/species.mjs';
 
 // The eat frames of a kind: the Untuva's, the Tuikis's or the Loika's.
