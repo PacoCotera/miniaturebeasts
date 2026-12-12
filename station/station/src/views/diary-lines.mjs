@@ -33,13 +33,13 @@ function originOf(diary, mibi) {
 // The words of each kind of entry, from { st, mibi, entry, diary (the strings), words ({ watchHabits, hatch }), count (the young so
 // far, this one included) }: the line, or "" when it cannot be worded now.
 const WORDS = {
-  hatched: ({ st, entry, diary }) => (entry.land ? diary.hatchedLand : fill(diary.hatchedIn, { room: S.roomName(st, entry.room) })),
+  hatched: ({ st, entry, diary }) => (entry.land ? (entry.landName ? fill(diary.hatchedLandNamed, { land: entry.landName }) : diary.hatchedLand) : fill(diary.hatchedIn, { room: S.roomName(st, entry.room) })),
   named: ({ entry, mibi, diary }) => fill(entry.again ? diary.renamed : diary.named, { Name: S.cap(entry.name ?? mibi.name) }),
   young: ({ st, entry, diary, count }) => {
     const partner = nameOf(st, entry.partner, entry.partnerName), name = S.cap(nameOf(st, entry.young, entry.youngName));
     return fill(partner ? diary.young : diary.youngAlone, { nth: nth(diary, count), Name: name, Partner: S.cap(partner) });
   },
-  tucked: ({ diary }) => diary.tucked,
+  tucked: ({ entry, diary }) => (entry.landName ? fill(diary.tuckedNamed, { land: entry.landName }) : diary.tucked),   // old lines keep their words: the name is the one the land had when she was tucked away
   back: ({ st, entry, diary }) => fill(diary.back, { room: S.roomName(st, entry.room) }),
   habit: ({ entry, diary, words }) => fill(diary.habit, { habit: words.watchHabits?.[entry.habit] ?? entry.habit }),
   filled: ({ mibi, entry, diary }) => {

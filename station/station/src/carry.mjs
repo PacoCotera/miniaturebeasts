@@ -4,6 +4,7 @@
 //   ring on                  green (Vivarium)                    blue (Pods)                           purple (Library)
 //   a mibi                   up close (not from Habitat)         -                                     its family (Level 3)
 //   a species (Library)      Visit: its mibi up close            -                                     -
+import { landNameOf } from "./land.mjs";
 import * as S from "./state.mjs";
 import * as Lib from "./library.mjs";
 import { frameOf, frameIds } from "./genome.mjs";
@@ -28,6 +29,7 @@ const livingMibi =(st, id) => { const x = id != null ? S.mibiById(st, id) : null
 // What the ring is on: { kind: "mibi", mibi } | { kind: "bud", species } | { kind: "species", species } | null.
 export function subjectOf(m) {
   const { st, ui } = m, sc = ui.screen;
+  if (sc === "pods" && ui.pods?.view === "land" && !ui.pods.follow && ui.pods.page == null) return { kind: "land" };   // her whole view: the green key names it (land-name-1)
   if (sc === "pods" && ui.pods?.view === "land" && ui.pods.follow) {   // her close view on your land (land-diary-1)
     const x = livingMibi(st, ui.pods.follow.id);
     return x ? { kind: "landMibi", mibi: x } : null;
@@ -43,12 +45,16 @@ export function subjectOf(m) {
 const homeMibiOf = (st, sid) => st.mibis.find((x) => !x.released && S.speciesOf(x) === sid) ?? null;
 
 // An open panel, namer, placer or hatch card: a room key closes it and acts as everywhere, so nothing carries.
-const held = ({ ui }) => ui.idle || ui.panel || ui.hab?.namer || ui.hab?.placer || ui.hab?.hatchcard;
+const held = ({ ui }) => ui.idle || ui.panel || ui.hab?.namer || ui.pods?.namer || ui.hab?.placer || ui.hab?.hatchcard;
 
 // The plan of one key: { act, word, ...what } or null where the key has nothing to carry (it does what it does today).
 export function carryPlan(m, key) {
   const { st, settings, ui } = m; if (held(m)) return null;
   const sub = subjectOf(m), W = words(m); if (!sub || !KEYS.includes(key)) return null;
+  if (sub.kind === "land") {   // the green key on the whole view: the land's name, in the namer
+    const L = m.specs?.pods?.strings?.nursery?.land;
+    return key === "habitat" ? { act: "landname", word: landNameOf(st) ? L?.rename ?? "Rename it" : L?.name ?? "Name it" } : null;
+  }
   if (sub.kind === "landMibi") {   // the green key: her card, with Bring back
     const word = fill(m.specs?.pods?.strings?.nursery?.land?.diary?.see ?? "See {name}", { name: S.cap(sub.mibi.name) });
     return key === "habitat" ? { act: "landcard", word, mibi: sub.mibi.id } : null;

@@ -6,6 +6,7 @@ import { openPage } from "./pods.mjs";
 import { openPair } from "./pairing.mjs";
 import { openNursery } from "./nursery.mjs";
 import { openLand } from "./land.mjs";
+import { landWord } from "../land.mjs";
 import { fill } from "../views/words.mjs";
 import { vivariumBuild, idOf, platesOf, pickHeld, youngWhen } from "../views/vivarium-props.mjs";
 import { walk, wallEntry, firstLive, gridWalk } from "../views/wall-walk.mjs";
@@ -14,7 +15,7 @@ import { wallBuild } from "../views/wall-props.mjs";
 export const newViv = () => ({ f: null, prev: null, view: "wall", page: 0, last: null, pin: null, sort: "room", filter: "all", pick: null, row0: 0, first: 0, nudge: null, move: null, moveFirst: 0, pair: null, fromWall: false });
 const viv = (h) => { const v = h.ui.viv; for (const [k, d] of Object.entries(newViv())) if (!(k in v)) v[k] = d; return v; };
 const Sg = (h) => h.specs.vivarium.strings;
-const say = (h, lines, vals = {}) => h.say((Array.isArray(lines) ? lines : [lines]).map((l) => fill(l, vals)).join("\n"));
+const say = (h, lines, vals = {}) => h.say(landWord(h.st, (Array.isArray(lines) ? lines : [lines]).map((l) => fill(l, vals)).join("\n")));   // the land's name stands where a line says your land
 // the field as the props builder sees it now
 export const build = (h) => { const v = viv(h); if (h.vivBuild) return h.vivBuild();
   const m = { st: h.st, sv: h.sv, settings: h.settings, docked: S.docked(h.st), light: h.light ? h.light() : "day", focus: v.f };
