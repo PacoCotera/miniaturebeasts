@@ -8,6 +8,6 @@ export const WORD_CASSETTE_RARE_BY = ['by ', "'s bed · one copy"];
 export const WORD_CASSETTE_TAKE = '✓ take it · one satchel place';
 export const WORD_CASSETTE_FULL = 'The satchel is full · the cassette stays where it is';
 export const WORD_TOOK_CASSETTE = 'The cassette is in your satchel';
-export const WORD_CASSETTE_BY_CASE = "'s bed · ";   // the Case's line: whose, then its looks
+export const WORD_CASSETTE_BY_CASE = "'s bed";   // the Case's lines: whose bed, then the looks, each whole
 // The nightfall line, the owner's name between (picture 2 of the walkthrough, owner 12-11).
 export const WORD_NIGHT_CASSETTE = ['Nightfall · ', "'s cassette rides home in the satchel"];

@@ -382,13 +382,16 @@ export function haunts_slot(doings, rt_part) {
 // stood on and is unoccupied. Returns the tile as y * TILE_KEY + x, or -1.
 export function haunts_stand(sites, site, free, ctx) {
   if (site === NO_SITE) return -1;
-  const sx = sites.x[site];
-  const sy = sites.y[site];
-  if (free(ctx, sx, sy)) return sy * TILE_KEY + sx;
+  if (free(ctx, sites.x[site], sites.y[site])) return sites.y[site] * TILE_KEY + sites.x[site];
+  return haunts_beside(sites.x[site], sites.y[site], free, ctx);
+}
+
+// The first tile (y * TILE_KEY + x) `free` takes within STAND_RING tiles of (cx, cy), the nearest ring first, not (cx, cy); -1 when none.
+export function haunts_beside(cx, cy, free, ctx) {
   for (let ring = 1; ring <= STAND_RING; ring++) {
     for (let dy = -ring; dy <= ring; dy++) {
       for (let dx = -ring; dx <= ring; dx++) {
-        if (Math.max(Math.abs(dx), Math.abs(dy)) === ring && free(ctx, sx + dx, sy + dy)) return (sy + dy) * TILE_KEY + (sx + dx);
+        if (Math.max(Math.abs(dx), Math.abs(dy)) === ring && free(ctx, cx + dx, cy + dy)) return (cy + dy) * TILE_KEY + (cx + dx);
       }
     }
   }

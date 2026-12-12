@@ -9,6 +9,7 @@ import {
 import { CASSETTE_LOOKS_MAX } from '../data/cassette.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { MID } from './text.mjs';
+import { type_w, type_clean } from './type.mjs';
 
 // The card's lines, in the order it says them: "A cassette", "by <Name>'s bed · one copy of each", one line a look, then what ✓ does.
 export function cassette_card_lines(st) {
@@ -38,13 +39,26 @@ export function cassette_took() {
   return WORD_TOOK_CASSETTE;
 }
 
-// The Case's box for a cassette in the satchel: its name, and whose it is with its looks in one line.
-export function cassette_case_name() {
-  return WORD_CASSETTE_TITLE;
+// The Case's box for a cassette in the satchel: its name ("A rare cassette" for the rare one).
+export function cassette_case_name(rare) {
+  return rare ? WORD_CASSETTE_RARE_TITLE : WORD_CASSETTE_TITLE;
 }
 
-export function cassette_case_how(cassettes, names, k) {
-  const looks = [];
-  for (let i = 0; i < cassettes.look_n[k]; i++) looks.push(cassettes.look_words[k * CASSETTE_LOOKS_MAX + i]);
-  return WORD_CASSETTE_BY[0] + loika_name(names, cassettes.owner[k]) + WORD_CASSETTE_BY_CASE + looks.join(MID);
+// The two lines under the name, [first, second]: whose bed it is, then its looks, packed in order into lines of at most `room` screen
+// pixels with a part never cut. The rare one says "by Gale's bed · one copy" and then its look; an ordinary one's lines leave out
+// "one copy of each" (its card says it). A part that fits neither line is left out whole.
+export function cassette_case_lines(cassettes, names, k, room) {
+  const rare = cassettes.rare[k] === 1;
+  const by = rare ? WORD_CASSETTE_RARE_BY : [WORD_CASSETTE_BY[0], WORD_CASSETTE_BY_CASE];
+  const parts = [by[0] + loika_name(names, cassettes.owner[k]) + by[1]];
+  for (let i = 0; i < cassettes.look_n[k]; i++) parts.push(cassettes.look_words[k * CASSETTE_LOOKS_MAX + i]);
+  const lines = [];
+  let line = '';
+  for (const part of parts) {
+    const joined = line === '' ? part : line + MID + part;
+    if (line === '' || type_w(type_clean(joined), false, 2) <= room) line = joined;
+    else { lines.push(line); line = part; }
+  }
+  lines.push(line);
+  return [lines[0], lines.length > 1 ? lines[1] : ''];
 }

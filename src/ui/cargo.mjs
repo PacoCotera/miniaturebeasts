@@ -21,7 +21,7 @@ import {
 import { hold_stack_count, hold_stack_item, hold_stack_size } from '../state/hold.mjs';
 import { cassette_nth, cassette_carried } from '../state/cassette.mjs';
 import { CASSETTE_PIC_W, CASSETTE_PIC_H, CASSETTE_NONE } from '../data/cassette.mjs';
-import { cassette_case_name, cassette_case_how } from './cassette-lines.mjs';
+import { cassette_case_name, cassette_case_lines } from './cassette-lines.mjs';
 import { cargo_draw } from '../render/cargo.mjs';
 import { screen_root, screen_hide_message } from './screen.mjs';
 import { bar_make, image_make, type_label_make, TYPE_NORMAL, TYPE_BIG, COL_SOIL, COL_BARK } from './parts.mjs';
@@ -39,6 +39,7 @@ import { loika_name } from '../data/loika-names.mjs';
 import { WORD_ASLEEP_IN_POD } from '../data/night-words.mjs';
 
 const BIG = 3;   // the headlines and counts are the reference's type at 3x
+const CASE_ROOM = 340;   // the width of the words under the brackets, in screen pixels
 
 // The model of the places (plain arrays) and the screen's own state.
 const cv = {
@@ -264,8 +265,8 @@ function thing_sample(game, idx) {
   // after the samples' stacks come the cassettes
   const cassettes = cassette_nth(game.cassette, idx - hold_stack_count(game.hold));
   if (idx >= hold_stack_count(game.hold) && cassettes !== CASSETTE_NONE) {
-    thing.name = cassette_case_name();
-    thing.how = cassette_case_how(game.cassette, game.night.name_no, cassettes);
+    thing.name = cassette_case_name(game.cassette.rare[cassettes] === 1);
+    [thing.how, thing.took] = cassette_case_lines(game.cassette, game.night.name_no, cassettes, CASE_ROOM);
     return;
   }
   if (idx >= hold_stack_count(game.hold)) { thing.name = WORD_CASE_PLACE_FREE; thing.how = WORD_CASE_PLACE_FREE_HOW; return; }
@@ -294,9 +295,9 @@ export function cargo_show(view, hart, art, game, part) {
   for (let i = 0; i < cv.cells; i++) cell_words(game, i);
   thing_fill(game);
   if (state.end) { thing.name = ''; thing.how = ''; thing.took = ''; }   // the tally's words are ui/end.mjs's
-  put(obj.name, type_clip(type_clean(thing.name), 340, BIG), 66, 422);
-  put(obj.how, type_clip(type_clean(thing.how), 340, 2), 66, 452);
-  put(obj.took, type_clip(type_clean(thing.took), 340, 2), 66, 474);
+  put(obj.name, type_clip(type_clean(thing.name), CASE_ROOM, BIG), 66, 422);
+  put(obj.how, type_clip(type_clean(thing.how), CASE_ROOM, 2), 66, 452);
+  put(obj.took, type_clip(type_clean(thing.took), CASE_ROOM, 2), 66, 474);
 }
 
 // The words and picture that sit on place `i`: a supply's icon and count, a sample's word and count, the Fruit place's word.
