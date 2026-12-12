@@ -145,7 +145,7 @@ const asleepOnLand = (host, m) => {
 };
 function watchHer(host, follow, dt) {
   const m = S.mibiById(host.st, follow.id); if (!m || asleepOnLand(host, m)) return;
-  const w = S.benchWatch(host.st, host.sv, m, dt, host.settings, S.ROOM_ONLY_HABITS);
+  const w = S.benchWatch(host.st, host.sv, m, dt, host.settings, { skip: S.ROOM_ONLY_HABITS });
   const said = watchSaid(host, m, w); if (!said) return;
   follow.said = { text: said, until: host.now() + zoneOf(host).close.line.saidMs };
   if (w.earned || w.habit) host.save();
