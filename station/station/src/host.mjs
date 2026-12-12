@@ -105,7 +105,10 @@ const POD_VIEWS = ["room", "nursery", "pod", "cassette", "pair", "holds", "land"
 export function podsBody() {
   const p = UI.pods, F = p.focus;
   if (!POD_VIEWS.includes(p.view)) p.view = SPECS.pods.initial;
-  const model = () => ({ st: G.st, sv: G.sv, settings: G.settings, docked: docked(), crates: S.bayCrates(G.st, G.sv).length, ui: p, focus: F.cur, now: Date.now(), answer: UI.answer, metrics: METRICS });
+  const model = () => ({
+    st: G.st, sv: G.sv, settings: G.settings, docked: docked(), crates: S.bayCrates(G.st, G.sv).length, ui: p, focus: F.cur,
+    now: Date.now(), answer: UI.answer, metrics: METRICS, light: lightNow(),
+  });
   let body = podsProps(model(), SPECS.pods, SPECS.frame);
   if (body.mode === "page" && body.cur && F.cur !== body.cur) { F.cur = body.cur; body = podsProps(model(), SPECS.pods, SPECS.frame); }   // her page: the ring is the frame on the chapter in hand, so it follows ui.pods.lane
   if (!body.props.focus.targets.some((t) => t.id === F.cur)) { F.cur = null; F.ensure(body.props.focus.targets, body.props.focus.targets[0]?.id ?? null); body = podsProps(model(), SPECS.pods, SPECS.frame); }
@@ -307,6 +310,7 @@ export function screenProps(plate) {
   }
   const onLand = screen === "pods" && UI.pods.view === "land" && UI.pods.page == null;   // your land: a wide page that keeps the Vivarium's top bar ("Vivarium | Your land")
   const top = topFor(onLand ? "vivarium" : screen), pl = { text: plate || "", timed: true };
+  if (onLand && UI.pods.follow) { const fm = mibiById(UI.pods.follow.id); if (fm) top.title = SPECS.pods.strings.nursery.land.following.replace("{name}", S.cap(fm.name)); }   // the close view: the header reads "Following <name>"
   if (screen === "pods" && UI.pods.page != null) { const pm = mibiById(UI.pods.page); if (pm) top.title = S.cap(pm.name) + "'s page"; }   // her page: the header names her page, not the pods
   if (!isBuilt(screen)) return { msg: { screen, state: "notBuilt", frame: withHold({ top, line: notBuiltLine(screen), plate: pl }) }, ids: [], light };   // Level 2 (library.species) among them: not built yet, ← reads Library
   const fam = screen === "library.family" ? familyBody() : null;

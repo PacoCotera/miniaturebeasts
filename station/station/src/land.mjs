@@ -89,3 +89,51 @@ export function spotOf(patch, species, gs, taken = new Set()) {
   }
   return null;
 }
+
+// Where she walks next in the close view (land-follow-1): from the tile `from` ([x, y]) over standing ground, four ways a step, to a
+// tile of ground her kind likes at least `MIN_WALK` and at most `MAX_WALK` steps away; her seed and `count` (how many places she
+// has gone to) pick it: first the ground (the kind's likes, 4, 3, 2, 1 parts as firstLiked), then a tile of it.
+// Returns { path: [[x, y], ...] (the tiles after `from`, the last the place), c: its ground letter }, or null when she has nowhere to go.
+const MIN_WALK = 3, MAX_WALK = 14;
+
+// The standing tiles one step from the ring that are new: each is entered in `seen` with the tile it came from.
+function widen(rows, ring, seen) {
+  const next = [];
+  for (const [x, y] of ring) for (const [dx, dy] of SIDES) {
+    const nx = x + dx, ny = y + dy, key = nx + "," + ny;
+    if (seen.has(key) || !standable(rows, nx, ny)) continue;
+    seen.set(key, x + "," + y); next.push([nx, ny]);
+  }
+  return next;
+}
+
+// Every standing tile within MAX_WALK steps: `seen` maps a tile to the tile it was reached from, `found` lists the liked ones.
+function reachFrom(rows, from, liked) {
+  const seen = new Map([[from[0] + "," + from[1], null]]), found = [];
+  let ring = [from];
+  for (let steps = 1; steps <= MAX_WALK && ring.length; steps++) {
+    ring = widen(rows, ring, seen);
+    if (steps >= MIN_WALK) found.push(...ring.filter(([x, y]) => liked.has(rows[y][x])));
+  }
+  return { seen, found };
+}
+
+// The ground she goes to: a liked letter that has a tile found, the more liked the likelier.
+function groundOf(likes, rows, found, gs, count) {
+  const grounds = likes.filter((letter) => found.some(([x, y]) => rows[y][x] === letter));
+  const weights = grounds.map((letter) => Math.max(1, 4 - likes.indexOf(letter)));
+  let pick = mix(gs >>> 0, 200 + count) % weights.reduce((sum, weight) => sum + weight, 0), at = 0;
+  while (pick >= weights[at]) { pick -= weights[at]; at++; }
+  return grounds[at];
+}
+
+export function walkNext(patch, species, gs, from, count) {
+  const rows = patch.classes, likes = (LIKES[species] ?? LIKES.S01);
+  const { seen, found } = reachFrom(rows, from, new Set(likes));
+  if (!found.length) return null;
+  const ground = groundOf(likes, rows, found, gs, count);
+  const here = found.filter(([x, y]) => rows[y][x] === ground), [x, y] = here[mix(gs >>> 0, 100 + count) % here.length], path = [];
+  for (let key = x + "," + y; key; key = seen.get(key)) { const [px, py] = key.split(",").map(Number); path.unshift([px, py]); }
+  path.shift();   // the tile she is on
+  return { path, c: rows[y][x] };
+}
