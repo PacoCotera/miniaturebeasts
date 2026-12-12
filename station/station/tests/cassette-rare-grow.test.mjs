@@ -18,8 +18,10 @@ import { makeCassette } from "../../species/framework/cassette.mjs";
 import { hatchcardBuild } from "../src/views/hatchcard-props.mjs";
 import { pageView } from "../src/views/page-props.mjs";
 import { podsBuild } from "../src/views/pods-props.mjs";
-import { coatOf } from "../src/stands.mjs";
+import { coatOf, coatMaster, MARKED_PICTURE } from "../src/stands.mjs";
 import { closeOf } from "../src/page.mjs";
+import { placeMaster } from "../../ui/assets.mjs";
+import { readIndex } from "../../ui/tools/index-io.mjs";
 import { lookOf } from "../../species/framework/describe.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -120,7 +122,9 @@ test("a young of two carriers can have both copies far; only she wears the signe
   const looks = { "body-hue": "between", "body-value": "dark", "signature-size": "past big" };
   assert.equal(coatOf("S01", looks), "between-dark+reach");
   assert.equal(coatOf("S01", { ...looks, "signature-size": "big" }), "between-dark");
-  assert.equal(coatOf("S01", { ...looks, "body-hue": "redder" }), "redder-dark", "another coat has no crown master yet");
+  assert.equal(coatOf("S01", { ...looks, "body-hue": "redder" }), "redder-dark+reach", "every coat has its crown");
+  assert.equal(coatOf("S01", { ...looks, "body-hue": "redder", markings: "spotted" }), "redder-dark+lay-spots+reach");
+  assert.equal(coatOf("S01", { ...looks, "body-hue": "redder", "signature-size": "big" }), "redder-dark");
   assert.equal(coatOf("S01", { "signature-size": "big" }), null);
   assert.equal(coatOf("S03", { "signature-size": "past big" }), null, "a kind with no such master");
 });
@@ -129,4 +133,23 @@ test("the ring of her Shape chapter stands on the signed larger crown only for t
   assert.notDeepEqual(closeOf("S01", "shape", null, "between-dark+reach"), closeOf("S01", "shape"));
   assert.deepEqual(closeOf("S01", "shape", null, "between-dark"), closeOf("S01", "shape"));
   assert.deepEqual(closeOf("S01", "coat", null, "between-dark+reach"), closeOf("S01", "coat"));
+});
+
+test("all 54 coats wear their own larger crown, and the ring has a place on each", () => {
+  const masters = readIndex(path.resolve(here, "../../ui/assets/masters")).masters;
+  const pixels = { w: 304, h: 312, rgba: () => new Uint8ClampedArray(0) };
+  for (const id of Object.keys(masters).filter((k) => k.includes("signature-reach"))) {
+    placeMaster({ id, w: 304, h: 312, file: masters[id].file, hash: masters[id].sha256, signed: "test", status: "master" }, pixels);
+  }
+  const lays = [null, ...Object.values(MARKED_PICTURE)]; let n = 0;
+  for (const t of ["redder", "between", "yellower"]) for (const sh of ["dark", "between", "light"]) for (const lay of lays) {
+    const coat = `${t}-${sh}${lay ? "+" + lay : ""}+reach`, m = coatMaster("mibi-adult-S01-304x312", "S01", coat);
+    assert.equal(m, `mibi-adult-S01-${t}-${sh}${lay ? "-" + lay : ""}-signature-reach-304x312`); n++;
+    const [x, y] = closeOf("S01", "shape", null, coat);
+    assert.ok(x > 0.3 && x < 0.7 && y > 0.1 && y < 0.25, `${coat} ring ${x},${y}`);
+    assert.notEqual(coatMaster("mibi-adult-S01-calm-304x312", "S01", coat), m, "a room pose keeps the usual crown");
+  }
+  assert.equal(n, 54);
+  const place = (lay) => closeOf("S01", "shape", null, `between-dark+${lay}+reach`);
+  assert.notDeepEqual(place("lay-spots"), place("lay-saddle"), "each picture keeps its own pose");
 });
