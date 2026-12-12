@@ -75,7 +75,7 @@ function arrive(host, follow, from = null, depth = 0.5) {
 function settle(host, follow) {
   follow.others = []; follow.waiting = null;
   try { settleOthers(host.st, landPatchOf(landSeed(host.st)), zoneOf(host), follow, ratioOf(host.st, host.settings)); }
-  catch (e) { if (!(e instanceof MasterPending)) throw e; follow.waiting = e; }
+  catch (pending) { if (!(pending instanceof MasterPending)) throw pending; follow.waiting = pending; }
 }
 
 // Her way to rest: the walk's end tile may lie on another figure, so her end point is the nearest free spot and the shift to it grows

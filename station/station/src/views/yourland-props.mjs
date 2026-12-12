@@ -67,7 +67,7 @@ export const ringedOf = (mibis, ring) => mibis.find((one) => one.id === ring) ??
 // The close view's ◀ and ▶: the whole land from left to right (then back to front, then by id), and past the last comes the first, and back; every mibi on the land is reached by either key alone.
 export function ringAround(mibis, id, dir) {
   const step = { left: -1, right: 1 }[dir]; if (!step) return null;
-  const order = [...mibis].sort((a, b) => a.x - b.x || a.y - b.y || a.id - b.id), at = order.findIndex((one) => one.id === id);
+  const order = [...mibis].sort((first, next) => first.x - next.x || first.y - next.y || first.id - next.id), at = order.findIndex((one) => one.id === id);
   if (at < 0 || order.length < 2) return null;
   return order[(at + step + order.length) % order.length].id;
 }
