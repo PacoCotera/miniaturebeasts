@@ -29,7 +29,7 @@ import { FEAT_SLAB, SLAB_SORT, FRUIT_PLACE_MAX } from '../data/hold.mjs';
 import { slab_draw, pod_draw } from './slabs.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
 import { wl_sees, wl_sprite_table, rain_draw, puffs_draw, strike_over } from './weather.mjs';
-import { piece_shown, piece_takeable, piece_draw, mark_draw, paw_draw, tuft_draw } from './pieces.mjs';
+import { piece_shown, piece_takeable, pawn_in_front, piece_draw, mark_draw, paw_draw, tuft_draw } from './pieces.mjs';
 import { take_draw } from './takemarks.mjs';
 import { cassette_extra, cassette_draw } from './cassette-piece.mjs';
 import { CASSETTE_MAX } from '../data/cassette.mjs';
@@ -284,12 +284,11 @@ function piece_in_sight(sc, feature_i, marks) {
   return piece_shown(sc, feature_i) === 1 && find_seen(sc, sc.lv.feat_x[feature_i] + APRON, sc.lv.feat_y[feature_i] + APRON) === 1 ? 1 : 0;
 }
 
-// The stones and cups with nothing to take stand among the props (the ones with something to take are drawn
-// over the crowns), then the tufts.
+// Stones and cups with nothing to take, or with the pawn in front, stand among the props (the rest over the crowns); then the tufts.
 function extra_pieces(sc) {
   if (sc.pieces_art === null || sc.pieces_art === undefined) return;
   for (let feature_i = 0; feature_i < sc.lv.feat_n; feature_i++) {
-    if (piece_in_sight(sc, feature_i, 0) === 1 && piece_takeable(sc, feature_i) === 0)
+    if (piece_in_sight(sc, feature_i, 0) === 1 && (piece_takeable(sc, feature_i) === 0 || pawn_in_front(sc, feature_i) === 1))
       extra_add(sc.lv.feat_y[feature_i] * TILE + PIECE_STONE_SORT, feature_i);
   }
   const pieces = game_here(sc.game).piece;
@@ -315,7 +314,8 @@ function marks_draw(port, sc) {
 function over_pieces(port, sc) {
   if (sc.pieces_art === null || sc.pieces_art === undefined) return;
   for (let feature_i = 0; feature_i < sc.lv.feat_n; feature_i++) {
-    if (piece_in_sight(sc, feature_i, 0) === 1 && piece_takeable(sc, feature_i) === 1) piece_draw(port, sc.pieces_art, sc, feature_i);
+    if (piece_in_sight(sc, feature_i, 0) === 1 && piece_takeable(sc, feature_i) === 1 && pawn_in_front(sc, feature_i) === 0)
+      piece_draw(port, sc.pieces_art, sc, feature_i);
   }
 }
 
