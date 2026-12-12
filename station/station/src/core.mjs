@@ -228,6 +228,7 @@ function actNow(k) {
   syncProps();
   if (k === "dock") { dockKey(); return; }
   if (k === "call") { callKey(); return; }
+  if (UI.idle && k === "home") { wakeIdle(H); frameIntents.wake(H, "settings"); return; }   // Home at rest opens Settings, on a room or on your land
   if (wakesRest(H)) return;   // the key that wakes the rest on your land does nothing else
   if (k !== "back" || UI.screen !== "home") FX.msg = "";
   if (k !== "back") UI.arrival = null;   // the Incubator's ← returns to Pods only until another key (the arrival mode of the jump flag)
