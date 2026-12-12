@@ -262,6 +262,29 @@ function windowDisc(out, e, en, px) {
   const sq = cropPixels({ w: en.w, h: en.h, rgba: px }, at, ww, ww, (c) => c);
   sprite(out, sq.rgba, ww, ww, e.cx - e.d / 2 - 1, e.cy - e.d / 2 - 1, 78, { flip: e.flip, clip: discClip(e.cx, e.cy, e.d / 2 - 2) });
 }
+// A card of a set with no picture draws no square: the word wears the rim (gold or blue).
+function bareRim(out, card) {
+  const [bx, by, bw, bh] = card.bare, col = card.rim === "gold" ? PAGE_GOLD : card.rim === "blue" ? PAGE_BLUE : null;
+  const rim = (px, py) => {
+    const sd = rrectSd(px, py, bx, by, bw, bh, 8), edge = clamp01(0.5 - sd) * clamp01(sd + 2.5);
+    return edge > 0 ? [col, edge] : null;
+  };
+  if (col) paintPage(out, bx - 2, by - 2, bx + bw + 2, by + bh + 2, rim);
+}
+// ... and the "she shows" pill sits under it.
+function barePill(out, set, card) {
+  const pill = set.pill, pxx = card.x + card.s / 2 - pill.w / 2, pyy = card.y + pill.dy;
+  const tint = card.pill === "blue" ? hex6("#8fd0e6") : PAGE_GOLD;
+  paintPage(out, pxx - 1, pyy - 1, pxx + pill.w + 1, pyy + pill.h + 1, (px, py) => {
+    return [tint, clamp01(0.5 - rrectSd(px, py, pxx, pyy, pill.w, pill.h, 10))];
+  });
+}
+function paintBareCards(out, set) {
+  for (const card of set.cards.filter((one) => one.bare)) {
+    bareRim(out, card);
+    if (card.pill) barePill(out, set, card);
+  }
+}
 export function pageScalePicture(r) {
   const [W, H] = r.size, out = new Pane(W, H), roomId = `vivarium-near-${r.dusk ? "dusk" : "day"}-544x408`, LW = r.panel ? r.panel.x : W, room = roomRGB(LW, H, roomId, r.dusk ? 1 : 1.5, r.dusk ? 0 : 5), hex6 = (h) => hex(h).map((v) => v / 255), L = r.lens, S = r.sc, lg = S.legend;
   for (let i = 0; i < W * H; i++) { const x = i % W, j = Math.floor(i / W) * LW + x; if (room && x < LW) out.c.set(room.subarray(j * 3, j * 3 + 3), i * 3); else out.c.set([27 / 255, 32 / 255, 42 / 255], i * 3); out.a[i] = 1; }
@@ -287,10 +310,7 @@ export function pageScalePicture(r) {
     if (c.scale) { paintPage(out, gx - 1, gy - 3, gx + 14, gy + 3, (x, y) => [bar, (c.on ? 0.7 : 0.45) * clamp01(2.5 - Math.abs(y - gy)) * clamp01(x - gx + 1) * clamp01(gx + 14 - x)]); paintPage(out, gx + 1, gy - 6, gx + 11, gy + 6, (x, y) => [dot, clamp01(5.5 - Math.hypot(x - gx - 6, y - gy))]); }
     else for (const [k, col] of [[0, bar], [1, dot], [2, bar]]) paintPage(out, gx + k * 6, gy - 4, gx + k * 6 + 5, gy + 4, () => [col, c.on ? 0.8 : 0.6]); }
   { const Q = r.set ?? { cards: [], kin: [] }, GOLD = PAGE_GOLD, BLUE = PAGE_BLUE, dash = (x, y, cx, cy, per) => ((Math.atan2(y - cy, x - cx) + Math.PI) / (2 * Math.PI)) * per % 10 < 6;   // a set's cards (walk-4-set: .card u, 70 lp, radius 13)
-    for (const c of Q.cards) if (c.bare) { const [bx, by, bw, bh] = c.bare, col = c.rim === "gold" ? GOLD : c.rim === "blue" ? BLUE : null;   // no picture: no square, the word wears the rim
-      if (col) paintPage(out, bx - 2, by - 2, bx + bw + 2, by + bh + 2, (px, py) => { const sd = rrectSd(px, py, bx, by, bw, bh, 8), e = clamp01(0.5 - sd) * clamp01(sd + 2.5); return e > 0 ? [col, e] : null; }); }
-    for (const c of Q.cards) { if (c.bare) { if (c.pill) { const P = Q.pill, pw = P.w, ph = P.h, pxx = c.x + c.s / 2 - pw / 2, pyy = c.y + P.dy; paintPage(out, pxx - 1, pyy - 1, pxx + pw + 1, pyy + ph + 1, (px, py) => [c.pill === "blue" ? hex6("#8fd0e6") : GOLD, clamp01(0.5 - rrectSd(px, py, pxx, pyy, pw, ph, 10))]); } continue; }
-      const { x, y, s } = c, cx = x + s / 2, cy = y + s / 2, per = 4 * s, own = clamp01, inside = (X, Y) => own(0.5 - rrectSd(X, Y, x, y, s, s, 13));
+    paintBareCards(out, Q); for (const c of Q.cards.filter((card) => !card.bare)) { const { x, y, s } = c, cx = x + s / 2, cy = y + s / 2, per = 4 * s, own = clamp01, inside = (X, Y) => own(0.5 - rrectSd(X, Y, x, y, s, s, 13));
       paintPage(out, x - 28, y - 28, x + s + 28, y + s + 28, (px, py) => { const sd = rrectSd(px, py, x, y, s, s, 13);
         if (c.rim === "gold" && sd > 0) return sd <= 3 ? [GOLD, 0.25 * clamp01(3.5 - sd) + 0.4] : (1 - (sd - 3) / 18) > 0 ? [GOLD, 0.55 * (1 - (sd - 3) / 18) ** 2] : null;
         if (c.rim === "blue" && sd > 0) return sd > 3.5 && sd <= 7.5 ? (dash(px, py, cx, cy, per + 40) ? [BLUE, clamp01(0.5 - Math.abs(sd - 5.5) + 1.75)] : [BLUE, 0.28 * clamp01(1 - (sd - 7.5) / 12)]) : sd > 7.5 && sd < 22 ? [BLUE, 0.5 * (1 - (sd - 7.5) / 14.5) ** 2] : null;

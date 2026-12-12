@@ -169,7 +169,8 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
       // a blend lights two cards (bands and patches): one "she shows", on the first, the pills would meet
       const pillHere = !l.shows || i === model.looks.findIndex((x) => x.shows);
       set.cards.push({
-        x, y: cardTop, s: Q.card, rim, ...(given ? { cass: given } : {}), master: sq?.master ?? null, window: sq?.window ?? null, ...(bare ? { bare } : {}),
+        x, y: cardTop, s: Q.card, rim, ...(given ? { cass: given } : {}), master: sq?.master ?? null, window: sq?.window ?? null,
+        ...(bare ? { bare } : {}),
         bright: l.hidden ? 1.25 : 1, pill: l.shows && pillHere ? "gold" : l.hidden ? "blue" : ""
       });
       if ((l.shows && pillHere) || l.hidden) text(
