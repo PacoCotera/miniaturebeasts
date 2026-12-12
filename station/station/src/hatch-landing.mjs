@@ -6,7 +6,7 @@
 import * as S from "./state.mjs";
 import { frameOf, traitState } from "./genome.mjs";
 import { scalePlace, scaleAt, scaleEnds } from "./trait-shapes.mjs";
-import { LOCI, scaleSteps } from "../../species/framework/catalogue.mjs";
+import { frameLocus, scaleSteps } from "../../species/framework/catalogue.mjs";
 import { blendRange } from "../../species/framework/cross.mjs";
 import { MARKING } from "./pairing.mjs";
 
@@ -43,7 +43,7 @@ export function sideOf(her, parents) {
 // The row of one scale: { id, name, ends, steps (their places), parents: [{ name, at }], band ([from, to] where this pair's young could
 // land, null without the engine's forecast), her (her place), side }.
 function rowOf(young, fr, trait, land, known) {
-  const locus = LOCI.get(trait.loci[0]), bounds = blendRange(fr, fr.loci.find((lot) => lot.id === locus.id));
+  const locus = frameLocus(fr, trait.loci[0]), bounds = blendRange(fr, fr.loci.find((lot) => lot.id === locus.id));
   const steps = scaleSteps(locus, bounds).map((value) => scaleAt(fr, trait, value));
   const at = (mibi) => scalePlace(fr, trait, mibi.genome).shows;
   const parents = known.map((parent) => ({ name: parent.name, at: at(parent.mibi) })), her = at(young);

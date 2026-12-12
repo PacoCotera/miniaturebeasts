@@ -231,10 +231,15 @@ const NEW_LOCI = [
 // that frame's colour lists and to no other frame's: `onlyIn` names the one frame that knows them (species@frame version) (bit widths stay 4 and 3, an older print decodes the same). Deep pink is the
 // belly's tone, deeper than the body's pale pink.
 const PINK_ALLELES = [{ id: "pale-pink", label: "pale pink", value: "#b7747f", onlyIn: "S10@5 S10@8" }, { id: "deep-pink", label: "deep pink", value: "#9a5566", onlyIn: "S10@5 S10@8" }];   // S10@8 is the Igara's language frame, the one the Station loads (igara-catalogue-wire-1)
+// The first frame version whose blend grid may reach an allele that lies past the older frames' range (see gridLocus).
+export const GRID_FRAME = 10;
 const ADDED_ALLELES = {
   "anatomy.contact-terminal-form": { alleles: [{ id: "hoof", label: "hoof", value: "hoof" }, { id: "webbed", label: "webbed", value: "webbed" }, { id: "root", label: "root", value: "root" }], pairMap: dominance(["root", "hoof", "webbed", "wedge", "pad", "rounded"]), why: "a hoof foot (C08), a webbed foot (C10), a root foot (C15)" },
   "anatomy.support-pair-count": { alleles: [{ id: "one", label: "one", value: 1 }], pairMap: { "one|one": 1, "one|two": 2, "one|three": 2, "two|two": 2, "three|two": 3, "three|three": 3 }, why: "one pair of legs for the big bird (C09)" },
   "growth.core-half-length": { alleles: [{ id: "huge", label: "huge", value: 0.92 }], why: "a fourth size class above large, so bear- and deer-size read bigger than the puffball" },
+  // Frame version 10 (owner 2026-12-11, the rare cassette): room past "big" on the Loika's crown. 1.20 is a quarter of the wild width past 1.05 (the signed r2 crown reads 1.31 by width, 1.11 by height).
+  // It is in no kind's pool and no frame before version 10 knows it (`sinceFrame`), so every frame, stamp and blend grid of an older version reads exactly as before; only a frame of version 10 or later has the wider grid.
+  "growth.crown-height-ratio": { alleles: [{ id: "far", label: "far", value: 1.2, sinceFrame: GRID_FRAME }], since: 15, why: "room past big for the rare cassette's crown (frame version 10): a copy may lie up to 1.20, a quarter of the wild width past high (1.05); no wild pool holds it" },
   "growth.auricular-length-ratio": { alleles: [{ id: "tall", label: "tall", value: 1.4 }, { id: "small", label: "small", value: 0.45, sinceFrame: 6 }, { id: "medium", label: "medium", value: 0.75, sinceFrame: 6 }], why: "tall ears for the fox (C05): the clan's signature ear clears the head by two thirds of its height, which long (1.0) cannot; small (0.45) and medium (0.75), known from frame version 6, are the Loika's ear band beside short (0.6)" },
   // Catalogue 8: the head-ratio floor lowered to 0.25 of a region so a turtle's head fits (S11, the lead's decision 2026-10-08).
   "growth.head-length-ratio": { alleles: [{ id: "tiny", label: "tiny", value: 0.22 }], since: 8, why: "a head a quarter of its region long, for the turtle (C11); small (0.3) was the floor" },
@@ -430,6 +435,18 @@ export function binFor(locus, copy) {
   for (const a of locus.alleles) { const e = Math.abs(a.value - copy); if (e < d) { d = e; best = a.id; } }
   return best;
 }
+// A frame's own view of a continuous locus: the blend grid (stepValue, stepOf, quantize, offStepEnds, scaleSteps, reachRange) spreads over the alleles the frame's version knows, so a frame
+// older than GRID_FRAME keeps the grid it always had and its stamps decode on it; a later frame has the wider one. Only an allele with sinceFrame >= GRID_FRAME moves the grid; every other
+// allele counts whatever the frame (as before). A locus with no such allele is returned as it is.
+const GRID_VIEWS = new Map();
+export function gridLocus(locus, frameVersion = Infinity) {
+  if (!locus.alleles.some((a) => a.sinceFrame >= GRID_FRAME && a.sinceFrame > frameVersion)) return locus;
+  const key = `${locus.id}@${frameVersion}`;
+  if (!GRID_VIEWS.has(key)) GRID_VIEWS.set(key, { ...locus, alleles: locus.alleles.filter((a) => !(a.sinceFrame >= GRID_FRAME && a.sinceFrame > frameVersion)) });
+  return GRID_VIEWS.get(key);
+}
+// The locus as a frame sees it (the frame's own version; a frame without one is older than any wider grid).
+export const frameLocus = (frame, id) => gridLocus(locusById(id), frame?.frameVersion ?? 0);
 // The value range of a set of named alleles (the catalogue's, or a species pool): [min, max].
 export const valueRange = (locus, ids = locus.alleles.map((a) => a.id)) => { const vs = ids.map((id) => copyValue(locus, id)); return [Math.min(...vs), Math.max(...vs)]; };
 
