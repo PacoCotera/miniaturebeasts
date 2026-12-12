@@ -277,7 +277,7 @@ function setScaled(out, [width, height], patch, [left, top], scale) {
   const across = Math.round(patch.w * scale), down = Math.round(patch.h * scale);
   for (let row = 0; row < down; row++) for (let col = 0; col < across; col++) {
     const at = [left + col, top + row]; if (at[0] < 0 || at[1] < 0 || at[0] >= width || at[1] >= height) continue;
-    const colour = averageOf(patch, [col, row].map((n) => [n / scale, (n + 1) / scale]));
+    const colour = averageOf(patch, [col, row].map((at) => [at / scale, (at + 1) / scale]));
     if (colour) out.set(colour, (at[1] * width + at[0]) * 4);
   }
 }
@@ -287,8 +287,9 @@ function averageOf(patch, [[x0, x1], [y0, y1]]) {
   const sum = [0, 0, 0, 255], first = [Math.floor(x0), Math.floor(y0)];
   const last = [Math.max(first[0] + 1, Math.ceil(x1)), Math.max(first[1] + 1, Math.ceil(y1))];
   let count = 0;
-  for (let y = first[1]; y < Math.min(last[1], patch.h); y++) for (let x = first[0]; x < Math.min(last[0], patch.w); x++, count++) {
-    for (let channel = 0; channel < 3; channel++) sum[channel] += patch.rgba[(y * patch.w + x) * 4 + channel];
+  const [stopX, stopY] = [Math.min(last[0], patch.w), Math.min(last[1], patch.h)];
+  for (let line = first[1]; line < stopY; line++) for (let col = first[0]; col < stopX; col++, count++) {
+    for (let channel = 0; channel < 3; channel++) sum[channel] += patch.rgba[(line * patch.w + col) * 4 + channel];
   }
   return count ? sum.map((total, channel) => (channel < 3 ? Math.round(total / count) : 255)) : null;
 }

@@ -373,8 +373,8 @@ export function landView(view, model, spec, req) {
 // Companion's frames at 1x; only the two paintings are drawn smaller. offerFigures: the mibis of one patch at its place, their feet scaled.
 function offerFigures(st, place, zone) {
   return mibisOf(st, place.id, zone).map((one) => {
-    const [x, y] = [one.x - zone.at[0], one.y - zone.at[1]].map((n) => Math.round(n * zone.offer.scale));
-    return { id: one.id, frame: one.frame, flip: one.flip, x: place.x + x, y: place.y + y };
+    const [across, down] = [one.x - zone.at[0], one.y - zone.at[1]].map((px) => Math.round(px * zone.offer.scale));
+    return { id: one.id, frame: one.frame, flip: one.flip, x: place.x + across, y: place.y + down };
   });
 }
 

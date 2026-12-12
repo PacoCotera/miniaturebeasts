@@ -289,8 +289,8 @@ function stepLand(host, pods, mibis, dir) {
   if (to != null) pods.landRing = to;
 }
 
-// The ring goes on to the other patch's mibis: right or down to the next patch, left or up to the one before; it lands on the mibi nearest
-// the side it comes from.
+// The ring goes on to the other patch's mibis: right or down to the next patch, left or up to the one before, landing on the mibi
+// nearest the side it comes from.
 function crossOver(mibis, ring, dir) {
   const here = ringedOf(mibis, ring); if (!here) return null;
   const step = { right: 1, down: 1, left: -1, up: -1 }[dir]; if (!step) return null;
