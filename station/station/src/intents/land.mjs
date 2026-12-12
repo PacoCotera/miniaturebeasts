@@ -17,7 +17,7 @@ import { enterPlace, placeAt, restShift, herPoint } from "../land-stand.mjs";
 import { MasterPending } from "../../../ui/assets.mjs";
 const podsOf = (host) => host.ui.pods;
 const zoneOf = (host) => host.specs.pods.regions.page.land;
-const mibisHere = (host) => mibisOf(host.st, landPatchOf(landSeed(host.st)), host.specs.pods.regions.page.land);
+export const mibisHere = (host) => mibisOf(host.st, landPatchOf(landSeed(host.st)), host.specs.pods.regions.page.land);
 
 export function openLand(host, back = null) {
   const pods = podsOf(host);
@@ -45,7 +45,7 @@ const hashOf = (n) => {
 };
 const pauseFor = (seed) => PAUSE[0] + hashOf(seed) % (PAUSE[1] - PAUSE[0]);
 
-function startFollow(host, mibi) {
+export function startFollow(host, mibi) {
   const [x, y] = mibi.tile.split(",").map(Number);
   const gs = S.tuckedAway(host.st).find((one) => one.id === mibi.id).gs >>> 0;
   const follow = {
@@ -140,7 +140,7 @@ export const closeHolds = (host) => host.ui.screen === "pods" && host.ui.pods?.v
 // Watching her counts as watching her in a room (land-doings-1): the same clock, the same rule, the day's one paid watch shared.
 // She is asleep by the Station time as in a room (restOf over the land's mibis) and then nothing is watched;
 // a habit that needs a room's bed is not given here (S.ROOM_ONLY_HABITS).
-const asleepOnLand = (host, mibi) => {
+export const asleepOnLand = (host, mibi) => {
   const rules = host.specs.vivarium?.rules?.rest; if (!rules || !host.time) return false;
   const here = S.tuckedAway(host.st).map((one) => (
     { id: String(one.id), seed: hash(one.id), species: S.speciesOf(one), stage: S.mibiStage(host.st, one, host.settings) }));
@@ -170,6 +170,10 @@ function watchHer(host, follow, dt) {
 export function followTick(host, dt) {
   const pods = host.ui?.pods; if (!pods?.follow || pods.view !== "land") return;
   watchHer(host, pods.follow, dt);
+  walkTick(host, pods, dt);
+}
+// Her walk alone, on the pods state it is given (the Station's rest on the land has its own: land-rest.mjs, where nobody is watched).
+export function walkTick(host, pods, dt) {
   if (pods.follow.waiting) settle(host, pods.follow);
   const owed = (clockOf.get(pods) ?? 0) + Math.min(dt, 500);
   let left = owed; while (left >= STEP_MS) { stepFollow(host, pods.follow); left -= STEP_MS; }

@@ -117,6 +117,7 @@
     "note": "Your land (land-build-2c): the page's stage is the `landview` picture, 1024 x 552 above the foot line. The seed's patch (1024 x 512) stands at `at`, under the top bar; the mibis tucked away are set on it by land.mjs spotOf. With nobody there the patch stands bare under one line on a plate (`empty`).",
     "rect": [0, 0, 1024, 552], "at": [0, 40], "ground": "ink",
     "empty": {"x": 312, "w": 400, "baseline": 304, "role": "glass.caption", "plate": {"rect": [312, 272, 400, 48], "colour": "ink", "alpha": 200}},
+    "rest": {"note": "The Station resting on your land (settings.restOn = land): the close view with nothing on it. The view stays on one mibi for stayMs, then goes to the next one going round the land (left to right), the asleep ones passed over while any is awake; the soft change (a dither of changeMs) takes the place of the walk from one to the next.", "stayMs": 20000, "changeMs": 180},
     "ring": {"colour": "white", "rx": 15, "ry": 5, "dy": 1}, "touch": {"w": 44, "h": 44, "up": 40, "max": 220},
     "label": {
      "h": 40,

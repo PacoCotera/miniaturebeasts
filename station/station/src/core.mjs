@@ -15,6 +15,7 @@ import { sceneTick } from "./motion-scene.mjs";
 import { setFrames, frameOf } from "./genome.mjs";
 import { watch as watchHabitat, watchHolds } from "./intents/habitat.mjs";
 import { followTick, closeHolds as landCloseHolds } from "./intents/land.mjs";
+import { restTick } from "./intents/land-rest.mjs";
 import { LandPending, loadLand } from "./land-files.mjs";
 import { loadMasters, ensureRoom, ensureMasters, screenGroup, setRoomLight, mastersOnDemand } from "./masters.mjs";
 import { setStandSizes } from "./layered-stand.mjs";
@@ -194,8 +195,10 @@ export function tick(t, dt) {
   if (watchHolds(H)) H.ui.lastInput = Math.max(H.ui.lastInput, t);   // a watch that has still to pay is the player being there
   if (landCloseHolds(H)) H.ui.lastInput = Math.max(H.ui.lastInput, t);   // Your land's close view is open: the player is watching her walk
   try { followTick(H, dt); } catch (err) { if (!holdOn(err)) throw err; }   // Your land's close view: she walks (intents/land.mjs)
+  try { restTick(H, dt); } catch (err) { if (!holdOn(err)) throw err; }   // the Station resting on your land: she walks and the view goes on to the next one (intents/land-rest.mjs)
   sceneTick(t);   // the motion proof's scene, when one plays (motion-scene.mjs)
-  frameIntents.idleTick(H, t, IDLE_MS);   // frame.json idle.enter: a minute without a press, never in a hold, an arrival or Cargo's report card
+  try { frameIntents.idleTick(H, t, IDLE_MS); } catch (err) { if (!holdOn(err)) throw err; }   // the rest on your land asks for its land file first (land-rest.mjs openRest): the minute fires again next frame, until it is in
+  //   // frame.json idle.enter: a minute without a press, never in a hold, an arrival or Cargo's report card
   const kept = (e) => { if (holdOn(e)) return; CORE.renderErrors.push(String(e && e.message || e)); if (errN++ < 20) console.error(e); };   // never swallowed: every throw is kept for the checks to read
   try { render(); } catch (e) { kept(e); }
   try { H.frame(); } catch (e) { kept(e); }   // bug #13: the host's due steps (a carry's landing after its flight) run even on a frame whose draw threw (a picture still on its way), so a key's flight never waits for a second press
@@ -204,9 +207,11 @@ export function tick(t, dt) {
 // --- the Station's keys: pad, Home/Research/Library/Vivarium, ← and ✓, plus the Caddy's Dock/Lift key ---
 // A key goes to the face, which moves the ring or says an intent; the intent is the rule call (intents/*). The Dock key is the Caddy's, a world event and not a Station key: the host calls the frame's dock.
 // The Caddy's Dock key, a world event and never a Station key: it wakes Idle (the dither back, held) and docks or lifts. A Dock pressed in a hold is kept by the host and acts when the hold ends (host.mjs).
-export function dockKey() { const H = CORE.host, dockElsewhere = hooks.dockElsewhere(); const wasIdle = UI.idle; if (wasIdle) { UI.idle = false; FX.wake = clock.now; hooks.wake(); const w = SPECS.frame.idle.wake; H.play({ kind: "dither", target: "stage", ms: w.transition.ms, hold: motion() ? w.hold : 0 }); } frameIntents.dock(H, wasIdle, dockElsewhere); }
+// The first key or touch on Idle only wakes it (the dither back, held); the Station resting on your land has no screen of its own to leave, so the player is on the screen they were on.
+function wakeIdle(H) { UI.idle = false; UI.landRest = null; FX.wake = clock.now; hooks.wake(); const w = SPECS.frame.idle.wake; H.play({ kind: "dither", target: "stage", ms: w.transition.ms, hold: motion() ? w.hold : 0 }); }
+export function dockKey() { const H = CORE.host, dockElsewhere = hooks.dockElsewhere(); const wasIdle = UI.idle; if (wasIdle) { wakeIdle(H); } frameIntents.dock(H, wasIdle, dockElsewhere); }
 // Call (the controls scheme): things answer; free, never a screen change. On Idle it only wakes the screen, as any first key does.
-export function callKey() { const H = CORE.host; if (UI.idle) { UI.idle = false; FX.wake = clock.now; hooks.wake(); const w = SPECS.frame.idle.wake; H.play({ kind: "dither", target: "stage", ms: w.transition.ms, hold: motion() ? w.hold : 0 }); return; } frameIntents.call(H, clock.now); }
+export function callKey() { const H = CORE.host; if (UI.idle) { wakeIdle(H); return; } frameIntents.call(H, clock.now); }
 // A key whose rule needs a picture that has not arrived is held (the latest one only) and pressed again when the file is in; the screen it was on stays meanwhile. A newer key replaces it.
 let heldKey = null;
 function runHeldKey() { const held = heldKey; heldKey = null; if (held) act(held); }
@@ -219,6 +224,7 @@ function actNow(k) {
   syncProps();
   if (k === "dock") { dockKey(); return; }
   if (k === "call") { callKey(); return; }
+  if (UI.idle && UI.landRest) { wakeIdle(H); return; }   // a key that wakes the rest on your land does nothing else
   if (k !== "back" || UI.screen !== "home") FX.msg = "";
   if (k !== "back") UI.arrival = null;   // the Incubator's ← returns to Pods only until another key (the arrival mode of the jump flag)
   if (H.keyDown(k)) { pump(); return; }   // ✓ on a plate that holds: the face keeps it down until release
@@ -232,6 +238,7 @@ export function tap(x, y) {
   if (!G.ready || !face || host.holding()) return;
   syncProps();
   clock.now = performance.now(); UI.lastInput = clock.now; UI.homeSaid = null; if (UI.answer) UI.answerAt = clock.now;
+  if (UI.idle && UI.landRest) { wakeIdle(host); return; }   // a touch that wakes the rest on your land does nothing else
   FX.msg = ""; UI.arrival = null;
   face.tap(x, y); pump();
 }
@@ -242,6 +249,7 @@ export function drag(startX, startY, gesture, travel, travelX) {
   if (!G.ready || !face || host.holding()) return;
   syncProps();
   clock.now = performance.now(); UI.lastInput = clock.now;
+  if (UI.idle && UI.landRest) { wakeIdle(host); return; }
   face.drag(Math.round(startX), Math.round(startY), gesture, Math.round(travel), Math.round(travelX)); pump();
 }
 export function release(k) { const H = CORE.host; if (!H || !CORE.face) return; H.keyUp(k); pump(); }   // the page's key-up (a held ✓)

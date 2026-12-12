@@ -6,6 +6,7 @@ import { roomTop, ROOM_KEYS } from "../nav.mjs";
 import { leaveCargo } from "./cargo.mjs";
 import { arrive, later, endArrival } from "./arrival.mjs";
 import * as home from "./home.mjs";
+import { openRest } from "./land-rest.mjs";
 import * as mapRoom from "./map.mjs";
 import { researchKey } from "./pods.mjs";
 import { openSpecies, openFamily } from "./library.mjs";
@@ -139,6 +140,7 @@ export function idleTick(h, t, idleMs) {
 }
 // The idle timer's enter (frame.json idle.enter): the dither closes over the stage for 180 ms with input held, and Idle shows at its end; with reduced motion it is a cut, Idle on this frame, hold 0.
 export function enterIdle(h) {
+  h.ui.landRest = openRest(h);   // the choice in Settings: your land (somebody lives there) or a room, as today
   // the overlays close before Idle starts
   h.ui.hab.namer = null; h.ui.hab.placer = null; h.ui.hab.hatchcard = null; h.ui.panel = null; h.ui.answer = false;
   const ev = h.specs.frame.idle.enter.transition;
@@ -150,7 +152,7 @@ export function enterIdle(h) {
 }
 // The first press on Idle only wakes the screen (a landed painting shows from here); the Dock key is a world event: it wakes and docks.
 // any key wakes the room (station step 4): the ring on one who lives in it
-export function wake(h, verb) { h.ui.idle = false; if (verb !== "dock") h.goto("home", 0, { cut: true }); return verb === "dock" ? dock(h, true) : { ok: true, woke: true }; }
+export function wake(h, verb) { h.ui.idle = false; h.ui.landRest = null; if (verb !== "dock") h.goto("home", 0, { cut: true }); return verb === "dock" ? dock(h, true) : { ok: true, woke: true }; }
 // The verbs a face intent carries to the frame's functions: "room:<key>" | "wake". The Dock key is not a face verb: the host calls dock(h) itself.
 export function intent(h, target, verb) {
   if (verb && verb.startsWith("room:")) return roomKey(h, verb.slice(5));

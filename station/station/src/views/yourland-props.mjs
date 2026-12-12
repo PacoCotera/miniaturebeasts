@@ -275,11 +275,11 @@ function closeView(view, model, spec, req) {
   const areaOf = (one) => ({ id: "mibi." + one.id, rect: [one.x - tag.touch.w / 2, one.y - tag.touch.up, tag.touch.w, tag.touch.h] });
   const pic = {
     size: [width, height], at: zone.at, ground: zone.ground, patch: id, place: follow.cls, figures, badges: [], cam,
-    ...closeMarks(mibis, first, zone, texts), ripple: tag.ripple, shadow: tag.shadow, grade: landGain(model.light, tag.grade),
+    ...(ui.bare ? { ring: null, label: null } : closeMarks(mibis, first, zone, texts)), ripple: tag.ripple, shadow: tag.shadow, grade: landGain(model.light, tag.grade),
   };
   const mine = S.tuckedAway(st).find((one) => one.id === follow.id), diary = ui.diary ? diaryPanel(model, zone, Sg, mine, texts) : null;
   if (diary) { pic.panel = diary.panel; view.diaryMax = diary.max; }   // her diary stands over the right part, in place of her one line
-  else {
+  else if (!ui.bare) {   // the Station's rest on your land (ui.bare, intents/land-rest.mjs) shows no line, ring or name
     pic.plate = tag.line.plate;
     const words = lineWords(st, first, follow, Sg, model.now ?? Date.now());
     texts.push(wordsAt(words, tag.line.x, tag.line.w, tag.line.baseline, tag.line.role));
@@ -289,7 +289,7 @@ function closeView(view, model, spec, req) {
   view.page = { ...page, scale: { texts } };
   view.line = diary ? { ...diary.line, back: Sg.diary.backWord } : { ok: Sg.diary.open, back: Sg.crumbClose, subject: " ", need: "" };
   view.top = { readout: { text: "", mark: null } };   // the header itself reads "Following <name>" (host.mjs)
-  view.areas = mibis.filter((one) => !one.mine && (!diary || one.x < tag.diary.panel.rect[0])).slice(0, zone.touch.max).map(areaOf);
+  view.areas = ui.bare ? [] : mibis.filter((one) => !one.mine && (!diary || one.x < tag.diary.panel.rect[0])).slice(0, zone.touch.max).map(areaOf);
   if (diary) view.areas.push({ id: "diary", rect: tag.diary.touch.rect, scroll: true, noTap: true });
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = 0;
   return view;
