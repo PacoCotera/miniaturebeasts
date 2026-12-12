@@ -29,7 +29,7 @@ const build = (st, ui) => podsBuild({ st, settings: S.DEFAULT_SETTINGS, ui: { vi
 
 test("each waiting cassette is a row with its owner, what it carries in the kind's words, and no row with none", () => {
   const rows = cassetteRows(world());
-  assert.deepEqual(rows.map((r) => [r.owner, r.carries]), [["Hazel", "patches, light shade"], ["Rue", "yellower tint"]]);
+  assert.deepEqual(rows.map((r) => [r.owner, r.carries]), [["Hazel", "markings: patches; shade: light"], ["Rue", "tint: yellower"]]);
   assert.deepEqual(cassetteRows(world(0)), []);
 });
 
@@ -49,7 +49,7 @@ test("the shelf draws the block under the pods, with no block when none waits; t
   const st = world(), withIt = build(st, { ring: { z: "shelf", i: 2 } }), none = build(world(0), {});
   const pic = withIt.requests.find((r) => r.kind === "nursery"), texts = withIt.page.scale.texts.map((t) => t.text);
   assert.equal(pic.cassettes.length, 2); assert.equal(pic.cassettes[1].ring, true);
-  assert.ok(texts.includes("Cassettes") && texts.includes("carries: patches, light shade") && texts.includes("Rue's cassette"), texts.join("|"));
+  assert.ok(texts.includes("Cassettes") && texts.includes("carries: markings: patches; shade: light") && texts.includes("Rue's cassette"), texts.join("|"));
   assert.equal(none.requests.find((r) => r.kind === "nursery").cassettes.length, 0);
   assert.ok(!none.page.scale.texts.some((t) => t.text === "Cassettes"));
 });
@@ -111,6 +111,8 @@ test("a found pod's page shows the cassette in the slot with what it makes certa
   assert.equal(build(st, h.ui.pods).line.ok, "Take it out");
   k.pod("confirm"); assert.deepEqual([st.cassettes.map((r) => r.key), st.tray.some((p) => p.cassette), JSON.stringify([st.e, st.d, st.s])], [["7:0"], false, before]);
   assert.equal(build(st, h.ui.pods).requests.find((r) => r.kind === "podpage").cassette, null, "the slot is gone from the page");
+  k.pod("confirm"); assert.deepEqual([st.caps.filter(Boolean).length, st.tray.length], [0, 1], "a ✓ straight after taking it out does not grow the pod");
+  k.pod("confirm"); assert.deepEqual([st.caps.filter(Boolean).length, st.tray.length], [1, 0], "the next ✓ grows it, as a pod without a cassette does");
 });
 
 test("Grow it with a cassette asks first (the foot says Again: grow it, 2 Essence); the second ✓ grows it and spends 2 Essence; the cassette is used up; any other key disarms; short of Essence spends nothing", () => {

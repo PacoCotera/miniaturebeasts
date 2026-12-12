@@ -46,7 +46,7 @@ test("a young grown with a cassette keeps whose it was and which copy it wrote; 
 
 test("the hatch card names the copies the cassette gave her in one line; a young without one has no line", () => {
   const { st, pod } = world(patches), young = hatch(st, pod), props = hatchcardBuild({ st, settings, mibi: young }, spec);
-  assert.equal(props.overlay.regions.cassette, "From Hazel's cassette: one copy of patches");
+  assert.equal(props.overlay.regions.cassette, "From Hazel's cassette: one copy of markings: patches");
   const plain = S.newStation("w2", 0, 1000); S.normalize(plain); plain.s = 9; const p2 = plain.tray[0], young2 = hatch(plain, p2);
   assert.equal(hatchcardBuild({ st: plain, settings, mibi: young2 }, spec).overlay.regions.cassette, "", "no cassette, no line");
 });

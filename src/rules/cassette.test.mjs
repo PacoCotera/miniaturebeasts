@@ -147,7 +147,7 @@ test('nightfall says one line for a cassette in the satchel, in the walkthrough\
   assert.ok(at >= 0 && at < game.note_n);
   const st = { ...status_new(), msg_kind: MSG_NIGHT_CASSETTE, msg_a: game.note_a[at], names: game.night.name_no, cassettes: game.cassette };
   const owner = loika_name(game.night.name_no, OWNER);
-  assert.equal(lines_message(st, 'meadow'), "Nightfall · a cassette rides home in the satchel · " + owner + "'s");
+  assert.equal(lines_message(st, 'meadow'), "Nightfall · " + owner + "'s cassette rides home in the satchel");
 });
 
 test('the check button marks a cassette in front with the amber corners, to look at it and to take it', () => {

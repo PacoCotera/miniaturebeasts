@@ -134,12 +134,21 @@ static void build_row(int i) {
   v_say(v_fmt("row.%d.high", i), v_pstr(v_fmt("%s.ends.1", base)), bx + bw, ey, V_ANCHOR_LINE, role, "pane", V_ALIGN_RIGHT);
   v_say(v_fmt("row.%d.side", i), v_pstr(v_fmt("%s.side", base)), v_si(H, "regions.rows.side.x", 0), y + v_si(H, "regions.rows.side.dy", 0), V_ANCHOR_LINE, v_sstr(H, "regions.rows.side.role"), "pane", V_ALIGN_LEFT);
 }
-/* the cassette's line under the markings (a young grown with a cassette); the goal's line and the foot stand lower by `below` when it is there */
-static int cassette_below(void) { const char *c = v_pstr("overlay.regions.cassette"); return c && *c ? v_si(H, "regions.cassette.below", 0) : 0; }
+/* the cassette's line under the markings (a young grown with a cassette; up to two looks, so it wraps inside its column onto a second line
+   when it must, never cutting a word); the goal's line and the foot stand lower by `below` for each line it takes */
+static int cassette_lines(char *buf, int cap) {
+  const char *c = v_pstr("overlay.regions.cassette"); if (!c || !*c) return 0;
+  int r[4]; v_srect(H, "regions.cassette.rect", r);
+  return v_role_wrap(c, r[2], v_sstr(H, "regions.cassette.role"), buf, cap, 2);
+}
+static int cassette_below(void) { char buf[V_STR * 3]; return cassette_lines(buf, sizeof buf) * v_si(H, "regions.cassette.below", 0); }
 static void build_foot(void) {
   int r[4]; v_srect(H, "regions.markings.rect", r); say("markings", v_pstr("overlay.regions.markings"), r, v_sstr(H, "regions.markings.role"));
-  const char *cass = v_pstr("overlay.regions.cassette");
-  if (cass && *cass) { int c[4]; v_srect(H, "regions.cassette.rect", c); say("cassette", cass, c, v_sstr(H, "regions.cassette.role")); }
+  char cb[V_STR * 3]; int cn = cassette_lines(cb, sizeof cb); const char *cq = cb;
+  if (cn) {
+    int c[4]; v_srect(H, "regions.cassette.rect", c); v_region("cassette", LAYER_TYPE);
+    for (int i = 0; i < cn; i++) { v_say(v_fmt("cassette.%d", i), cq, c[0], c[1] + i * v_si(H, "regions.cassette.below", 0), V_ANCHOR_LINE, v_sstr(H, "regions.cassette.role"), "pane", V_ALIGN_LEFT); cq += strlen(cq) + 1; }
+  }
   v_srect(H, "regions.foot.rect", r); r[1] += cassette_below();
   const char *goal = v_pstr("overlay.regions.goal.text");
   if (goal && *goal) r[1] += v_si(H, "regions.foot.belowGoal", 0);   /* the goal's line sits above the foot */

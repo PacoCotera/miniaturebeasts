@@ -241,5 +241,5 @@ export const MSG_TAKE_ASK = 93;   // a = her id: the take-her-up confirm waits, 
 export const MSG_CASSETTE_CARD = 94;   // a = the cassette (its number in the realm's set): the card of what it carries, before it is taken
 export const MSG_CASSETTE_FULL = 95;   // the satchel has no place: "The satchel is full · the cassette stays"
 export const MSG_TOOK_CASSETTE = 96;   // a = the cassette: "The cassette is in your satchel"
-export const MSG_NIGHT_CASSETTE = 97;   // a = the cassette: at nightfall, "Nightfall · a cassette rides home in the satchel · Hazel's"
+export const MSG_NIGHT_CASSETTE = 97;   // a = the cassette: at nightfall, "Nightfall · Hazel's cassette rides home in the satchel"
 export const MSG_COUNT = 98;

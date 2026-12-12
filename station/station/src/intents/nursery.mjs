@@ -194,7 +194,7 @@ function stepAct(act, verb, held) {
 
 export function podIntent(h, target, verb) {
   // the ask before growing with a cassette lasts one press: any other key, Back or a tap elsewhere disarms it
-  const armed = !!pods(h).armGrow; pods(h).armGrow = false;
+  const armed = !!pods(h).armGrow, justOut = !!pods(h).justOut; pods(h).armGrow = false; pods(h).justOut = false;
   lightButton(h, target, verb);
   const p = pods(h), st = h.st, rows = rowsOf(h), row = rows.find((r) => r.key === p.podKey);
   const back = () => { const k = rows.findIndex((r) => r.key === p.podKey); p.view = "nursery"; p.askGo = false; p.ring = k >= 0 ? onShelf(k) : undefined; };
@@ -203,7 +203,7 @@ export function podIntent(h, target, verb) {
   const pod = podOfRow(st, row); if (!pod && verb === "confirm") return back();
   const next = stepAct(p.act, verb, !!pod?.cassette);
   if (next) { p.act = next; p.askGo = p.askGo && p.act === "letgo"; return; }
-  if (verb === "confirm") return pressAct(h, pod, armed);
+  if (verb === "confirm") return pressAct(h, pod, armed, justOut);
 }
 // A finger on a button of the page: lit, then ✓ on it.
 function lightButton(host, target, verb) {
@@ -212,12 +212,15 @@ function lightButton(host, target, verb) {
   if (target === "grow") pods(host).askGo = false;
 }
 // ✓ on the lit button: the cassette comes out of the slot, the pod is let go, or it is grown.
-function pressAct(host, pod, armed) {
+// Taking it out leaves the ring on Grow it, which now grows at once: the ✓ that follows it straight away (a double press) is the one press
+// that does nothing, so a pod is never grown without the cassette that was just taken out of it by a press meant for the slot.
+function pressAct(host, pod, armed, justOut) {
   const ui = pods(host);
   if (ui.act === "slot" && pod.cassette) {
-    takeOut(host.st, pod); host.save(); ui.act = "grow"; host.say(strings(host).cassette.with.tookOut);
+    takeOut(host.st, pod); host.save(); ui.act = "grow"; ui.justOut = true; host.say(strings(host).cassette.with.tookOut);
     return;
   }
+  if (justOut && (ui.act ?? "grow") === "grow") return;
   return (ui.act ?? "grow") === "letgo" ? letGoAct(host, pod) : growAct(host, pod, armed);
 }
 // ✓ on Grow it: the pod goes into a free capsule and the nursery shows that capsule.
