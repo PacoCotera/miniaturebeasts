@@ -39,8 +39,8 @@ export const coatMaster = (id, species, coat) => (coat?.endsWith("+reach")
   ? reachMaster(id, species) ?? plainCoatMaster(id, species, coat.slice(0, -6)) : plainCoatMaster(id, species, coat));
 // The signed crown's master of a kind at the id's own size (the one size painted), or null.
 function reachMaster(id, species) {
-  const m = /-(\d+)x(\d+)$/.exec(id), v = id.replace(`-${species}-`, `-${species}-signature-reach-`);
-  return m && v !== id && placedAt(v, +m[1], +m[2]) ? v : null;
+  const size = /-(\d+)x(\d+)$/.exec(id), crown = id.replace(`-${species}-`, `-${species}-signature-reach-`);
+  return size && crown !== id && placedAt(crown, +size[1], +size[2]) ? crown : null;
 }
 // { stage, size, step }: stage "juvenile" with the juvenile's size when step 2 applies, else the asked stage and size (step 1: the adult stand is placed; step 3: the genome stand-in)
 export function standLook(species, stage, size) {

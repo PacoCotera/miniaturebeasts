@@ -71,7 +71,7 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
   const own = far ? openPlace(fr, t, mibi.genome) : null, shows = own && model0.shows != null;
   const model = shows ? { ...model0, shows: own.shows, copies: model0.copies ? own.copies : model0.copies } : model0;
   const copies = isScale && !!model.copies, reach = spec.regions.page.cassettepage.blocks.reach;
-  const along = (s) => (far ? s / far : s);   // a place on the kind's range (1 = its high end) along this bar   // a place on the kind's range (1 = its high end) as a place along this page's bar
+  const along = (place) => (far ? place / far : place);   // a place on the kind's range (1 = its high end) along this bar   // a place on the kind's range (1 = its high end) as a place along this page's bar
   const hid = !isScale ? model.looks.find((l) => l.hidden) : null, shown = !isScale ? model.looks.find((l) => l.shows) : null, dusk = copies || !!hid;   // a set after the lens: the look she carries in one blue lens
   const Hd = Z.head, Bt = Z.button, Lg = Z.legend, texts = [], areas = [];
   const gave = gaveOf(mibi),
@@ -139,7 +139,7 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
       if (place != null) sc.cass = cassAt(X(along(place)));
     }
     if (gaveHere && copies) sc.cass = { ...cassAt(X(along(model.copies[gave.at]))), marked: true };
-    if (copies) { sc.cop = { xs: model.copies.map((c) => X(along(c))), y: top + Z.sc.cop.cy, h: Z.sc.cop.h }; const [a, b] = model.copies.map((c) => X(along(c))).sort((p, q) => p - q); sc.link = { x0: a, x1: b, y: top + Z.sc.link.y, h: Z.sc.link.h }; }
+    if (copies) { sc.cop = { xs: model.copies.map((copy) => X(along(copy))), y: top + Z.sc.cop.cy, h: Z.sc.cop.h }; const [a, b] = model.copies.map((copy) => X(along(copy))).sort((p, q) => p - q); sc.link = { x0: a, x1: b, y: top + Z.sc.link.y, h: Z.sc.link.h }; }
     else { const say = gapSay(pts, Z.x1 - Z.x0, Sg.scaleNone, Z.sc.say); say?.lines.forEach((l, i) => text(l, X(say.mid) - Z.sc.say.w / 2, top + Z.sc.say.base + i * Z.sc.say.pitch, Z.sc.say.role, "c", Z.sc.say.w)); }
     // the key at the column's foot: what the gold mark and the blue marks are (the lens has said the blue ones); after the lens, what the two copies mean for a young
     if (copies) {
