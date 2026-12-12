@@ -409,15 +409,15 @@ export function podView(view, m, spec, req) {
   const { act, asking, okWord } = actOf(ui, held, free, Sg, Sw);
   text(Sg.letGo, Z.letgo.rect[0], Z.letgo.baseline, Z.letgo.role, "c", Z.letgo.rect[2]);   // the button's word, centred on it
   if (held) slotWords(put);
-  return podPage(view, { st, spec, req, texts, row, Z, G, Cz, faces, land, lean, arrows, held, free, when, act, asking, okWord });
+  return podPage(view, { st, spec, req, texts, row, zone: Z, pair: G, Cz, faces, land, lean, arrows, held, free, when, act, asking, okWord });
 }
 // The pod page's picture, foot, targets and areas (what podView laid out as words is in `texts`).
 function podPage(view, parts) {
-  const { st, spec, req, texts, row, Z, G, Cz, faces, land, lean, arrows, held, free, when, act, asking, okWord } = parts;
-  const flag = goalReach(st, row) ? Z.title.mark : null, wide = spec.regions.page.wide, pic = { size: wide.rect.slice(2), left: Z.left, panel: Z.panel, shelfTop: Z.shelfTop, goal: flag ? { id: flag.id, x: flag.x, y: flag.y } : null, pod: { id: podId(req, row.species), w: Z.pod.w, cx: Z.pod.cx, foot: Z.pod.foot }, faces, bars: land.bars, cards: land.cards, ring: null,
-    letgo: [...Z.letgo.rect, Z.letgo.radius], letgoRing: act === "letgo",
+  const { st, spec, req, texts, row, zone, pair, Cz, faces, land, lean, arrows, held, free, when, act, asking, okWord } = parts;
+  const flag = goalReach(st, row) ? zone.title.mark : null, wide = spec.regions.page.wide, pic = { size: wide.rect.slice(2), left: zone.left, panel: zone.panel, shelfTop: zone.shelfTop, goal: flag ? { id: flag.id, x: flag.x, y: flag.y } : null, pod: { id: podId(req, row.species), w: zone.pod.w, cx: zone.pod.cx, foot: zone.pod.foot }, faces, bars: land.bars, cards: land.cards, ring: null,
+    letgo: [...zone.letgo.rect, zone.letgo.radius], letgoRing: act === "letgo",
     cassette: held ? slotPic(spec, Cz, act) : null,
-    lean: lean ? leanPic(faces, lean, arrows, G.own) : null };
+    lean: lean ? leanPic(faces, lean, arrows, pair.own) : null };
   const stage = req({ kind: "podpage", id: `podpage:${hash(JSON.stringify(pic))}`, ...pic });
   view.page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
   view.line = footLine(okWord, asking, spec);
@@ -425,7 +425,7 @@ function podPage(view, parts) {
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = ui.first ?? 0;
   view.nursery = { row, free, act, when, held, lean: lean ? lean.at : null };
   // Grow it is the foot's ✓ word, which the rooms' line hits itself
-  view.areas = [{ id: "letgo", rect: Z.letgo.rect }, ...(held ? [{ id: "slot", rect: Cz.slot.rect }] : []),
+  view.areas = [{ id: "letgo", rect: zone.letgo.rect }, ...(held ? [{ id: "slot", rect: Cz.slot.rect }] : []),
     ...(lean ? faces.map((face, at) => ({ id: "lean." + at, rect: [face.x + (face.d - 48) / 2, face.y + (face.d - 48) / 2, 48, 48] })) : [])];
   return view;
 }

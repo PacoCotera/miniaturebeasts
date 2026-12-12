@@ -170,8 +170,8 @@ function stretchPicture(out, stretch, cass = null) {
   track(out, stretch.x, stretch.y, stretch.w, stretch.h);
   const own = cass && stretch.blue !== undefined;
   if (own && stretch.single) {
-    const { d, border } = cass.ring, at = (stretch.range[0] + stretch.range[1]) / 2, mid = stretch.y + stretch.h / 2;
-    ring(out, [at - d / 2, mid - d / 2, d, d, d / 2], border, GREEN);
+    const { d: diameter, border } = cass.ring, at = (stretch.range[0] + stretch.range[1]) / 2, mid = stretch.y + stretch.h / 2;
+    ring(out, [at - diameter / 2, mid - diameter / 2, diameter, diameter, diameter / 2], border, GREEN);
   } else if (stretch.range) greenRange(out, stretch);
   for (const m of stretch.marks) face(out, { id: m.id, x: Math.round(m.cx - stretch.d / 2), y: Math.round(stretch.y + stretch.h / 2 - stretch.d / 2), d: stretch.d });
   if (own) cassetteMark(out, stretch, cass);
@@ -294,12 +294,12 @@ function slotPicture(out, pic) {
 // (left and right) that lean it. lean: { ring: [x, y, w, h, radius] | null, arrows: { x, y, size } }
 function leanPicture(out, lean) {
   if (lean.ring) ring(out, lean.ring, lean.border, CASSETTE_BLUE);
-  const { x, y, size } = lean.arrows, half = size / 2;
-  const triangle = (cx, dir) => paintPage(out, cx - half - 1, y - half - 1, cx + half + 1, y + half + 1, (px, py) => {
-    const u = dir * (px - cx) / half, v = Math.abs(py - y) / half;   // u: 1 at the tip, -1 at the base
-    return [CREAM, clamp01(0.5 + ((1 - u) / 2 - v) * half) * clamp01(0.5 + (1 - Math.abs(u)) * half)];
+  const { x: left, y: mid, size } = lean.arrows, half = size / 2;
+  const triangle = (cx, dir) => paintPage(out, cx - half - 1, mid - half - 1, cx + half + 1, mid + half + 1, (px, py) => {
+    const along = dir * (px - cx) / half, across = Math.abs(py - mid) / half;   // along: 1 at the tip, -1 at the base
+    return [CREAM, clamp01(0.5 + ((1 - along) / 2 - across) * half) * clamp01(0.5 + (1 - Math.abs(along)) * half)];
   });
-  triangle(x + half, -1); triangle(x + size + 4 + half, 1);
+  triangle(left + half, -1); triangle(left + size + 4 + half, 1);
 }
 // The wooden board across the wall, under the pod, fading into the ink below.
 function boardPicture(out, pic, LW, LH) {
