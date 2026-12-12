@@ -450,12 +450,12 @@
     "diary": {
      "note": "Her diary (land-diary-1, walk.md picture 4): the words of each line, made when shown from the entries kept on the mibi (views/diary-lines.mjs).",
      "head": "{Name}'s diary", "with": "with you {span}", "foot": "{from} to {to}", "close": "Close her diary", "open": "Her diary", "see": "See {name}",
-     "turn": "Turn {n}",
-     "foundIn": "Found as a pod in the {place}.", "found": "Found as a pod.", "bred": "Hatched from a pod of {a} and {b}.",
+     "turn": "Turn {number}",
+     "foundIn": "Found as a pod in the {place}.", "found": "Found as a pod.", "bred": "Hatched from a pod of {one} and {other}.",
      "hatchedIn": "Hatched in {room}.", "hatchedLand": "Hatched on your land.",
      "named": "You named her {Name}.", "renamed": "You renamed her {Name}.",
      "young": "Had her {nth} young, {Name}, with {Partner}.", "youngAlone": "Had her {nth} young, {Name}.",
-     "nth": ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"], "nthMore": "{n}th",
+     "nth": ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"], "nthMore": "{count}th",
      "tucked": "Tucked away on your land.", "back": "Brought back to {room}.",
      "habit": "Took up {habit}.", "filled": "Her {chapter} filled."
     },

@@ -51,6 +51,9 @@ function setPlate(out, [width, height], { rect: [left, top, across, down], colou
   }
 }
 
+// The plates that are there, in order, each a flat plate over what is under it.
+function setPlates(out, size, plates) { for (const plate of plates) if (plate) setPlate(out, size, plate); }
+
 // One pixel of the picture: `canvas` is { out, size }, `colour` [red, green, blue], `opacity` 0 to 1 over what is there.
 function put(canvas, col, row, colour, opacity = 1) {
   const { out, size: [width, height] } = canvas;
@@ -193,14 +196,17 @@ function setGrade(out, width, [from, to], { mul, desat }) {
   }
 }
 
+// The close view's painted place; with her diary open it is carried `cam` px left, so she stays in the part the panel leaves.
+function setPlace(out, request, place) {
+  const cam = Math.max(0, Math.min(request.cam | 0, place.w - 1)), [width] = request.size;
+  for (let row = 0; row < place.h; row++) {
+    out.set(place.rgba.subarray((row * place.w + cam) * 4, (row + 1) * place.w * 4), (request.at[1] + row) * width * 4);
+  }
+}
+
 // The ground under everything: the patch as it is, or (the close view) the painted place of her ground, as signed.
 function setGround(out, request, patch, place) {
-  if (place) {   // the close view: the painted place; with her diary open it is carried `cam` px left, so she stays in the part the panel leaves
-    const cam = Math.max(0, Math.min(request.cam | 0, place.w - 1));
-    if (!cam) { out.set(place.rgba.subarray(0, place.w * place.h * 4), request.at[1] * request.size[0] * 4); return; }
-    for (let row = 0; row < place.h; row++) out.set(place.rgba.subarray((row * place.w + cam) * 4, (row + 1) * place.w * 4), ((request.at[1] + row) * request.size[0]) * 4);
-    return;
-  }
+  if (place) { setPlace(out, request, place); return; }
   const [width, height] = request.size, [left, top] = request.at, across = Math.min(patch.w, width - left);
   for (let y = 0; y < patch.h && y + top < height; y++) {
     out.set(patch.rgba.subarray(y * patch.w * 4, (y * patch.w + across) * 4), ((y + top) * width + left) * 4);
@@ -228,7 +234,8 @@ function setLabel(canvas, art, { plate, faceBack, face }) {
 // x, y, flip }] (the Companion's frames) or, in the close view, `place` (the file letter of the painted place) and figures
 // [{ id, box, x, y, height, flip, wade }] (the rooms' own pictures: `pixelsOf(id)` gives { w, h, rgba }), plate, ring: { x, y, rx, ry,
 // colour } | null, badges: [{ x, y, count, height, colour, alpha, ink, scale }], label: { plate, faceBack, face } | null, ripple, shadow,
-// grade (the light on the place and the figures, { mul: [r, g, b], desat }, or null), cam (px the place is carried left, 0 or none), panel (plates drawn last: her diary's) }
+// grade (the light on the place and the figures, { mul: [r, g, b], desat }, or null), cam (px the place is carried left, 0 or none),
+// panel (plates drawn last: her diary's) }
 // `placeOf(letter)` gives the painted place's pixels.
 export function landPicture(request, patch, art, { placeOf, pixelsOf } = {}) {
   const [width, height] = request.size, out = new Uint8ClampedArray(width * height * 4), [red, green, blue] = RGB[C[request.ground]];
@@ -240,7 +247,6 @@ export function landPicture(request, patch, art, { placeOf, pixelsOf } = {}) {
   if (request.grade) setGrade(out, width, [request.at[1], request.at[1] + place.h], request.grade);
   for (const badge of request.badges ?? []) setBadge(canvas, badge);
   if (request.label) setLabel(canvas, art, request.label);
-  if (request.plate) setPlate(out, request.size, request.plate);
-  for (const plate of request.panel ?? []) setPlate(out, request.size, plate);   // her diary's panel (the close view), over the place
+  setPlates(out, request.size, [request.plate, ...(request.panel ?? [])]);   // the empty land's line, or her diary's panel (the close view)
   return { w: width, h: height, rgba: () => out };
 }

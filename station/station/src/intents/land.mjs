@@ -158,9 +158,12 @@ function confirmLand(host, pods, mibis, target) {
   if (touched) { touchMibi(host, pods, mibis, +touched[1]); return; }
   const ringed = ringedOf(mibis, pods.landRing); if (!ringed) return;
   if (!pods.follow) { startFollow(host, ringed); return; }   // ✓ on the whole view follows her
-  if (pods.diary) { pods.diary = null; pods.follow.cam = 0; return; }   // ✓ in the close view opens her diary beside her, and again closes it
+  if (pods.diary) { closeDiary(pods); return; }   // ✓ in the close view opens her diary beside her, and again closes it
   pods.diary = { first: 0, max: 0 }; holdCam(host, pods.follow);
 }
+
+// Her diary closes and the stage is whole again.
+function closeDiary(pods) { pods.diary = null; pods.follow.cam = 0; }
 
 // The green key in the close view: her card, the list's own, with Bring back (carry.mjs "landcard").
 export function seeHer(host) {
@@ -170,24 +173,40 @@ export function seeHer(host) {
   openLandCard(host, follow.id);
 }
 
+// The rows of her list move on to `first`, never before the first or past the last row that still fills the panel.
+const moveDiary = (diary, first) => { diary.first = Math.max(0, Math.min(diary.max | 0, first)); };
+
 // A finger dragging her diary (`scroll:<gesture>:<travel>`, px down from where it began): the rows follow it, a row to about 44 px.
-function dragDiary(host, pods, verb) {
+function dragDiary(pods, verb) {
   const [, gesture, travel] = verb.split(":").map(Number), diary = pods.diary;
   if (diary.drag?.gesture !== gesture) diary.drag = { gesture, first: diary.first };
-  diary.first = Math.max(0, Math.min(diary.max | 0, diary.drag.first + Math.round(-travel / 44)));
+  moveDiary(diary, diary.drag.first + Math.round(-travel / 44));
+}
+
+// With her diary open it takes the keys that are its own: ← closes it, a finger drags its list, the pad's up and down move it.
+// True when used.
+const DIARY_STEPS = { "step:up": -1, "step:down": 1 };
+function diaryKey(pods, verb) {
+  if (verb === "back") closeDiary(pods);
+  else if (verb?.startsWith("scroll:")) dragDiary(pods, verb);
+  else if (DIARY_STEPS[verb]) moveDiary(pods.diary, pods.diary.first + DIARY_STEPS[verb]);
+  else return false;
+  return true;
 }
 
 export function landIntent(host, target, verb) {
   const pods = podsOf(host);
-  if (verb === "back" && pods.diary) { pods.diary = null; pods.follow.cam = 0; return; }   // ← from her diary: back to watching her
+  if (pods.diary && diaryKey(pods, verb)) return;
   if (verb === "back" && pods.follow) { pods.follow = null; return; }   // ← from the close view: the whole view, the ring on her
-  if (verb?.startsWith("scroll:") && pods.diary) { dragDiary(host, pods, verb); return; }
-  if (verb?.startsWith("step:") && pods.diary && (verb === "step:up" || verb === "step:down")) {   // the pad's up and down move her list
-    pods.diary.first = Math.max(0, Math.min(pods.diary.max | 0, pods.diary.first + (verb === "step:down" ? 1 : -1))); return;
-  }
   if (verb === "back") { const back = leave(host); if (back) Object.assign(host.ui.viv, back, { prev: null }); return; }
   const mibis = mibisHere(host);
-  if (verb?.startsWith("step:") && pods.follow) { stepInView(host, pods, mibis, verb.slice(5)); return; }
-  if (verb?.startsWith("step:")) { const to = ringStep(mibis, pods.landRing, verb.slice(5)); if (to != null) pods.landRing = to; return; }
-  if (verb === "confirm") confirmLand(host, pods, mibis, target);
+  if (verb?.startsWith("step:")) stepLand(host, pods, mibis, verb.slice(5));
+  else if (verb === "confirm") confirmLand(host, pods, mibis, target);
+}
+
+// The pad: in the close view the next or the previous one is followed, on the whole view the ring moves.
+function stepLand(host, pods, mibis, dir) {
+  if (pods.follow) { stepInView(host, pods, mibis, dir); return; }
+  const to = ringStep(mibis, pods.landRing, dir);
+  if (to != null) pods.landRing = to;
 }

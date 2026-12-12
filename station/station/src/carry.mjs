@@ -28,7 +28,10 @@ const livingMibi =(st, id) => { const x = id != null ? S.mibiById(st, id) : null
 // What the ring is on: { kind: "mibi", mibi } | { kind: "bud", species } | { kind: "species", species } | null.
 export function subjectOf(m) {
   const { st, ui } = m, sc = ui.screen;
-  if (sc === "pods" && ui.pods?.view === "land" && ui.pods.follow) { const x = livingMibi(st, ui.pods.follow.id); return x ? { kind: "landMibi", mibi: x } : null; }   // her close view on your land (land-diary-1)
+  if (sc === "pods" && ui.pods?.view === "land" && ui.pods.follow) {   // her close view on your land (land-diary-1)
+    const x = livingMibi(st, ui.pods.follow.id);
+    return x ? { kind: "landMibi", mibi: x } : null;
+  }
   if (sc === "habitat") { const x = livingMibi(st, ui.hab.id); return x ? { kind: "mibi", mibi: x } : null; }
   if (sc === "vivarium") { const f = ui.viv.f ?? "", id = idOf(f) ?? (/^(?:cell|plate)\./.test(f) ? ui.viv.last : null), x = livingMibi(st, id); return x && !/^room\./.test(f) ? { kind: "mibi", mibi: x } : null; }
   if (sc === "incubator") { const b = st.bud; return b?.species && frameIds().includes(b.species) ? { kind: "bud", species: b.species } : null; }   // the pod that is growing: the purple key shows its species' page once the species is met
@@ -46,7 +49,10 @@ const held = ({ ui }) => ui.idle || ui.panel || ui.hab?.namer || ui.hab?.placer 
 export function carryPlan(m, key) {
   const { st, settings, ui } = m; if (held(m)) return null;
   const sub = subjectOf(m), W = words(m); if (!sub || !KEYS.includes(key)) return null;
-  if (sub.kind === "landMibi") return key === "habitat" ? { act: "landcard", word: fill(m.specs?.pods?.strings?.nursery?.land?.diary?.see ?? "See {name}", { name: S.cap(sub.mibi.name) }), mibi: sub.mibi.id } : null;   // the green key: her card, with Bring back
+  if (sub.kind === "landMibi") {   // the green key: her card, with Bring back
+    const word = fill(m.specs?.pods?.strings?.nursery?.land?.diary?.see ?? "See {name}", { name: S.cap(sub.mibi.name) });
+    return key === "habitat" ? { act: "landcard", word, mibi: sub.mibi.id } : null;
+  }
   if (sub.kind === "bud") return key === "library" && Lib.speciesStatus(st, sub.species) !== "unmet" ? { act: "page", word: fitWord(m, fill(W.page ?? "{Name} page", { Name: S.cap(frameOf(sub.species).species.name) }), W.itsPage ?? "Its page"), species: sub.species } : null;
   if (sub.kind === "mibi") {
     const x = sub.mibi, sid = S.speciesOf(x);

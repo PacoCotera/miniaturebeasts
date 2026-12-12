@@ -11,8 +11,7 @@ import { landSeed, landPatchOf, spotOf } from "../land.mjs";
 import { mibiReq, mibiPictureOf, figureOf as roomBoxOf } from "./home-props.mjs";
 import { landPatch, landCreatures } from "../land-files.mjs";
 import { landGain } from "../light-grade.mjs";
-import { measureRole } from "../../../ui/specs/measure.mjs";
-import { diaryRows, diaryWindow, diaryMaxFirst } from "./diary-lines.mjs";
+import { diaryPanel } from "./diary-panel.mjs";
 import { placeAt, herPoint, figureAt, spreadOthers } from "../land-stand.mjs";
 import {
   CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_GAME_KINDS, CREATURE_IDLE_FRAMES, creature_row_get,
@@ -245,56 +244,36 @@ function closeFigure(model, req, tag, follow, one) {
   };
 }
 
-// The width of words in the panel's role, in px: the face's own metrics when the host has them, else seven px a letter.
-const measureFor = (model, role) => (model.metrics && model.frameSpec ? measureRole(model.metrics, model.frameSpec, role) : (text) => text.length * 7);
-
 // How far the stage is carried left while her diary stands over its right part (intents/land.mjs holdCam), 0 with no diary.
 export const camOf = (ui) => (ui.diary ? ui.follow?.cam ?? 0 : 0);
 
-// Her diary as the panel on the right (picture 4): the panel's plate, its head, the rows from `ui.diary.first`, the last in view dimmer when more
-// follow. Returns { panel (the picture's plates), rows (all of them, for the foot's dates), more }; the words go to `texts`.
-export function diaryPanel(model, zone, Sg, mibi, texts) {
-  const D = Sg.diary, tag = zone.close.diary, L = tag.list, now = model.now ?? Date.now(), since = yoursLine(mibi, now);
-  const rows = diaryRows(model.st, mibi, D, model.diaryWords ?? {}, now), measure = measureFor(model, L.role);
-  const room = L.bottom - L.top, max = diaryMaxFirst(rows, measure, L, room);
-  const view = diaryWindow(rows, measure, L, Math.min(model.ui.diary.first | 0, max), room);
-  const left = (text, x, base, role, w) => texts.push({ text, x, w, base, role, align: "l" });
-  left(fill(D.head, { Name: S.cap(mibi.name) }), tag.head.x, tag.head.baseline, tag.head.role, tag.rule.w);
-  if (since) left(fill(D.with, { span: since.span ?? Sg.today }), tag.with.x, tag.with.baseline, tag.with.role, tag.rule.w);
-  view.rows.forEach((row, at) => {
-    const dim = view.more && at === view.rows.length - 1, role = dim ? L.fadeRole : L.role;
-    left(row.date, L.dateX, L.top + row.y + L.base, dim ? L.fadeRole : L.dateRole, L.dateW);
-    row.lines.forEach((line, k) => left(line, L.textX, L.top + row.y + L.base + k * L.lineH, role, L.textW));
-  });
-  const edge = tag.panel.edge;
-  return {
-    panel: [{ rect: tag.panel.rect, colour: tag.panel.colour, alpha: tag.panel.alpha }, { rect: [edge.x, tag.panel.rect[1], 1, tag.panel.rect[3]], colour: edge.colour, alpha: 255 },
-      { rect: [tag.rule.x, tag.rule.y, tag.rule.w, 1], colour: tag.rule.colour, alpha: 255 }],
-    more: view.more, rows, since, max,
-  };
+// One of them as the stage shows her with the stage carried `cam` px left.
+function carried(one, cam) {
+  const moved = { ...one };
+  moved.x -= cam;
+  return moved;
 }
 
 function closeView(view, model, spec, req) {
   const { st, ui } = model, zone = spec.regions.page.land, Sg = spec.strings.nursery.land, texts = [], id = landPatchOf(landSeed(st));
   const follow = ui.follow, cam = camOf(ui), closed = closeOf(st, id, zone, follow), tag = zone.close, [width, height] = zone.rect.slice(2);
-  const mibis = closed.mibis.map((one) => ({ ...one, x: one.x - cam })), first = mibis.find((one) => one.mine);
+  const mibis = closed.mibis.map((one) => carried(one, cam)), first = mibis.find((one) => one.mine);
   const figures = mibis.map((one) => closeFigure(model, req, tag, follow, one));
   const areaOf = (one) => ({ id: "mibi." + one.id, rect: [one.x - tag.touch.w / 2, one.y - tag.touch.up, tag.touch.w, tag.touch.h] });
   const pic = {
     size: [width, height], at: zone.at, ground: zone.ground, patch: id, place: follow.cls, figures, badges: [], cam,
-    ...closeMarks(mibis, first, zone, texts), ripple: tag.ripple, shadow: tag.shadow, plate: ui.diary ? null : tag.line.plate,
-    grade: landGain(model.light, tag.grade),
+    ...closeMarks(mibis, first, zone, texts), ripple: tag.ripple, shadow: tag.shadow, grade: landGain(model.light, tag.grade),
   };
   const mine = S.tuckedAway(st).find((one) => one.id === follow.id), diary = ui.diary ? diaryPanel(model, zone, Sg, mine, texts) : null;
-  if (diary) { pic.panel = diary.panel; view.diaryMax = diary.max; }
-  else texts.push(wordsAt(lineOf(st, first, follow, Sg, model.now ?? Date.now()), tag.line.x, tag.line.w, tag.line.baseline, tag.line.role));
+  if (diary) { pic.panel = diary.panel; view.diaryMax = diary.max; }   // her diary stands over the right part, in place of her one line
+  else {
+    pic.plate = tag.line.plate;
+    texts.push(wordsAt(lineOf(st, first, follow, Sg, model.now ?? Date.now()), tag.line.x, tag.line.w, tag.line.baseline, tag.line.role));
+  }
   const stage = req({ kind: "landview", id: `landview:${id}:${hash(JSON.stringify(pic))}`, ...pic });
   const page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] } };
   view.page = { ...page, scale: { texts } };
-  const D = Sg.diary, name = S.cap(first.name);
-  view.line = diary
-    ? { ok: D.close, back: name, subject: diary.rows.length > 1 && diary.rows.at(-1).month !== diary.rows[0].month ? fill(D.foot, { from: diary.rows[0].month, to: diary.rows.at(-1).month }) : diary.rows[0].month, need: "" }
-    : { ok: D.open, back: Sg.crumbClose, subject: " ", need: "" };
+  view.line = diary ? { ...diary.line, back: S.cap(first.name) } : { ok: Sg.diary.open, back: Sg.crumbClose, subject: " ", need: "" };
   view.top = { readout: { text: "", mark: null } };   // the header itself reads "Following <name>" (host.mjs)
   view.areas = mibis.filter((one) => !one.mine && (!diary || one.x < tag.diary.panel.rect[0])).slice(0, zone.touch.max).map(areaOf);
   if (diary) view.areas.push({ id: "diary", rect: tag.diary.touch.rect, scroll: true, noTap: true });
