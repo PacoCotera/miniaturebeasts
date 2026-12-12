@@ -210,12 +210,17 @@ export function podIntent(h, target, verb) {
 // parent, a tap on a parent's face (`lean.<0|1>`) the same; the parent leaned to is the one whose copy gives way. Kept on the pod, saved. true when it was one.
 function leanTo(host, pod, target, verb) {
   const ids = pod?.cassette ? ownParents(pod) : null; if (!ids) return false;
-  const touched = verb === "confirm" && /^lean\.[01]$/.test(target ?? "");
-  const keyed = (verb === "step:left" || verb === "step:right") && (pods(host).act ?? "grow") === "grow";
-  if (!touched && !keyed) return false;
-  pod.lean = ids[touched ? +target.slice(5) : verb === "step:left" ? 0 : 1];
+  const at = leanAt(host, target, verb); if (at < 0) return false;
+  pod.lean = ids[at];
   host.save();
   return true;
+}
+// Which parent a press leans toward: the face tapped, or ◀ / ▶ on the resting page; -1 when it is neither.
+function leanAt(host, target, verb) {
+  if (verb === "confirm") return /^lean\.[01]$/.test(target ?? "") ? +target.slice(5) : -1;
+  if (verb !== "step:left" && verb !== "step:right") return -1;
+  if ((pods(host).act ?? "grow") !== "grow") return -1;
+  return verb === "step:left" ? 0 : 1;
 }
 // A finger on a button of the page: lit, then ✓ on it.
 function lightButton(host, target, verb) {

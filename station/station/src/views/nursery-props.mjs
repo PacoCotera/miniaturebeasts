@@ -319,14 +319,14 @@ function alsoLine(spec, page, row) {
 }
 // A pair pod's page says what its parents say: the head, then the green when the pod kept two parents to read.
 // `lean` (a cassette in the pod, leanModel): the green of the looks it carries is where her young land with its copy in place of one parent's.
-function pairKnown(st, spec, page, text, row, lean = null) {
+function pairKnown(st, spec, row, { page, text, lean = null }) {
   text(spec.strings.podpage.landHead, page.head.x, page.head.baseline, page.head.role, "l");
   text(alsoLine(spec, page, row), page.also.x, lean ? page.own.also : page.also.baseline, page.also.role, "l");
-  return row.land && row.kept ? podGreen(st, spec, page, text, row, lean) : { bars: [], cards: [] };
+  return row.land && row.kept ? podGreen(st, spec, row, { page, text, lean }) : { bars: [], cards: [] };
 }
 // A pair pod's green on its page: the pairing screen's own drawer (views/land-props.mjs) over the two parents the pod kept, the
 // page's look words at the right of each stretch and the ends of the stretch under it. -> { bars, cards }
-function podGreen(st, spec, page, text, row, lean) {
+function podGreen(st, spec, row, { page, text, lean }) {
   const parents = row.kept, bar = page.land.bar, column = page.words, Sg = spec.strings.pairing;
   const ends = (stretch) => {
     const [from, to] = Sg[stretch.label + "Ends"].split(" to "), base = stretch.cy + page.ends.dy;
@@ -399,7 +399,7 @@ export function podView(view, m, spec, req) {
   const pod = podOfRow(st, row), held = pod?.cassette ?? null, Cz = Z.cassette, Sw = spec.strings.cassette.with;
   // a cassette in a pod of your own pair (pictures 6a and 6b): the lean, with its green on the bars
   const lean = pair && held ? leanModel(st, pod) : null;
-  const land = pair ? pairKnown(st, spec, G, text, row, lean) : foundKnown(text, Z, Sg, row.words);
+  const land = pair ? pairKnown(st, spec, row, { page: G, text, lean }) : foundKnown(text, Z, Sg, row.words);
   // a cassette in the slot (a found pod's; picture 5): what it makes certain, and the slot that takes it out
   const put = { text, Cz, page: G, Sg, Sw, free, when, cname: held ? S.cap(held.name) : "" };
   let arrows = null;
@@ -409,6 +409,11 @@ export function podView(view, m, spec, req) {
   const { act, asking, okWord } = actOf(ui, held, free, Sg, Sw);
   text(Sg.letGo, Z.letgo.rect[0], Z.letgo.baseline, Z.letgo.role, "c", Z.letgo.rect[2]);   // the button's word, centred on it
   if (held) slotWords(put);
+  return podPage(view, { st, spec, req, texts, row, Z, G, Cz, faces, land, lean, arrows, held, free, when, act, asking, okWord });
+}
+// The pod page's picture, foot, targets and areas (what podView laid out as words is in `texts`).
+function podPage(view, parts) {
+  const { st, spec, req, texts, row, Z, G, Cz, faces, land, lean, arrows, held, free, when, act, asking, okWord } = parts;
   const flag = goalReach(st, row) ? Z.title.mark : null, wide = spec.regions.page.wide, pic = { size: wide.rect.slice(2), left: Z.left, panel: Z.panel, shelfTop: Z.shelfTop, goal: flag ? { id: flag.id, x: flag.x, y: flag.y } : null, pod: { id: podId(req, row.species), w: Z.pod.w, cx: Z.pod.cx, foot: Z.pod.foot }, faces, bars: land.bars, cards: land.cards, ring: null,
     letgo: [...Z.letgo.rect, Z.letgo.radius], letgoRing: act === "letgo",
     cassette: held ? slotPic(spec, Cz, act) : null,

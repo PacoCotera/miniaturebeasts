@@ -301,22 +301,43 @@ function leanPicture(out, lean) {
   });
   triangle(x + half, -1); triangle(x + size + 4 + half, 1);
 }
+// The wooden board across the wall, under the pod, fading into the ink below.
+function boardPicture(out, pic, LW, LH) {
+  const top = pic.shelfTop - 30, px = pixels("cabinet-strip-672x228");
+  if (px) sprite(out, px, 672, 228, 0, top, LW, { clip: (X, Y) => (X < LW ? clamp01(Math.min(Y - top + 1, 1)) : 0) });
+  else paintPage(out, 0, top, LW, top + 60, () => [[0.52, 0.32, 0.2], 1]);
+  paintPage(out, 0, pic.shelfTop + 30, LW, LH, (x, y) => [INK, clamp01((y - (pic.shelfTop + 30)) / 60) * 0.98]);
+}
+// The pod on the board, with its soft shadow.
+function podSprite(out, pic) {
+  const px = pixels(pic.pod.id); if (!px) return;
+  const w = pic.pod.w, h = Math.round((w * 176) / 144);
+  const shadow = (x, y) => {
+    const t = Math.hypot((x - pic.pod.cx) / (w * 0.6), (y - (pic.pod.foot + 3)) / 12);
+    return t < 1 ? [[0.05, 0.03, 0.02], 0.45 * (1 - t) * (1 - t)] : null;
+  };
+  paintPage(out, pic.pod.cx - w * 0.6, pic.pod.foot - 10, pic.pod.cx + w * 0.6, pic.pod.foot + 16, shadow);
+  sprite(out, px, 144, 176, Math.round(pic.pod.cx - w / 2), pic.pod.foot - h, w);
+}
+// The Let it go button's soft wash, and its ring when lit.
+function letgoPicture(out, pic) {
+  if (!pic.letgo) return;
+  const [x, y, w, h, rad] = pic.letgo;
+  paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => [[1, 1, 1], 0.07 * clamp01(0.5 - rrectSd(px, py, x, y, w, h, rad))]);
+  if (pic.letgoRing) ring(out, pic.letgo, 2);
+}
 export function podPagePicture(r) {
   const [W, H] = r.size, [, , LW, LH] = r.left, out = new Pane(W, H);
   backdrop(out, LH, LW, r.panel.ground.map((channel) => channel / 255));   // the wall at the left, the panel's ground at the right
-  { const top = r.shelfTop - 30, px = pixels("cabinet-strip-672x228");   // the wooden board across the wall, under the pod, fading into the ink below
-    if (px) sprite(out, px, 672, 228, 0, top, LW, { clip: (X, Y) => (X < LW ? clamp01(Math.min(Y - top + 1, 1)) : 0) }); else paintPage(out, 0, top, LW, top + 60, () => [[0.52, 0.32, 0.2], 1]);
-    paintPage(out, 0, r.shelfTop + 30, LW, LH, (x, y) => [INK, clamp01((y - (r.shelfTop + 30)) / 60) * 0.98]); }
-  { const px = pixels(r.pod.id); if (px) { const w = r.pod.w, h = Math.round((w * 176) / 144);
-    paintPage(out, r.pod.cx - w * 0.6, r.pod.foot - 10, r.pod.cx + w * 0.6, r.pod.foot + 16, (x, y) => { const t = Math.hypot((x - r.pod.cx) / (w * 0.6), (y - (r.pod.foot + 3)) / 12); return t < 1 ? [[0.05, 0.03, 0.02], 0.45 * (1 - t) * (1 - t)] : null; });   // its soft shadow on the board
-    sprite(out, px, 144, 176, Math.round(r.pod.cx - w / 2), r.pod.foot - h, w); } }
+  boardPicture(out, r, LW, LH);
+  podSprite(out, r);
   signedMark(out, r.goal);
   for (const f of r.faces ?? []) face(out, f);
   if (r.ring) ring(out, r.ring, 2.5);
   landPictures(out, r);
   if (r.lean) leanPicture(out, r.lean);
   slotPicture(out, r);
-  if (r.letgo) { const [x, y, w, h, rad] = r.letgo; paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => [[1, 1, 1], 0.07 * clamp01(0.5 - rrectSd(px, py, x, y, w, h, rad))]); if (r.letgoRing) ring(out, r.letgo, 2); }
+  letgoPicture(out, r);
   return out.rgba();
 }
 

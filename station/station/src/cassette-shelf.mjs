@@ -50,16 +50,18 @@ export function gaveOf(mibi) {
 // the engine's pageMarks with the lean: on a scale, the cassette's copy (blue) and where her young can land (green: the copy paired with each
 // copy that stays, as the cross takes the mean of two copies of a look), both on the catalogue's 0..1 the page's bars use. null for a pod
 // that is not of an own pair, holds no cassette, or whose two parents are not kept to read.
+// One look of the lean: the carried trait, and on a scale the cassette's copy (blue) and the range her young can land in (green).
+function leanLook(mark, carried) {
+  const trait = carried.find((each) => each.locus === mark.locus), locus = LOCI.get(mark.locus);
+  const scale = trait?.shape === "scale" && isContinuous(locus), blue = scale ? copyValue(locus, mark.copy) : null;
+  const means = scale ? mark.stays.map((copy) => (blue + copyValue(locus, copy)) / 2) : [];
+  return { ...trait, scale, blue, green: scale ? [Math.min(...means), Math.max(...means)] : null };
+}
 export function leanModel(st, pod) {
   const held = pod?.cassette, ids = ownParents(pod), kept = keptParents(st, pod); if (!held || !ids || !kept) return null;
   const parents = ids.map((id) => kept.find((each) => each.id === id)); if (parents.some((each) => !each)) return null;
   const lean = ids.includes(pod.lean) ? pod.lean : ids[0], frame = frameOf(held.cassette.species);
   const marks = pageMarks(frame, { parents: parents.map((each) => each.genome), ids }, held.cassette, lean), carried = carriesOf(held);
-  const looks = marks.looks.map((mark) => {
-    const trait = carried.find((each) => each.locus === mark.locus), locus = LOCI.get(mark.locus);
-    const scale = trait?.shape === "scale" && isContinuous(locus), blue = scale ? copyValue(locus, mark.copy) : null;
-    const means = scale ? mark.stays.map((copy) => (blue + copyValue(locus, copy)) / 2) : [];
-    return { ...trait, scale, blue, green: scale ? [Math.min(...means), Math.max(...means)] : null };
-  });
+  const looks = marks.looks.map((mark) => leanLook(mark, carried));
   return { ids, lean, at: ids.indexOf(lean), names: parents.map((each) => each.name ?? ""), looks };
 }
