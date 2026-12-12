@@ -17,7 +17,7 @@ import { diaryRows, wrap, diaryWindow, diaryMaxFirst } from "../src/views/diary-
 import { landPicture } from "../src/land-picture.mjs";
 import { setLandPatch, setLandCreatures, landPatch } from "../src/land-files.mjs";
 import { LAND_PATCHES } from "../src/land.mjs";
-import { landIntent, followTick } from "../src/intents/land.mjs";
+import { landIntent, followTick, asleepOnLand } from "../src/intents/land.mjs";
 import { carryPlan, cuesOf } from "../src/carry.mjs";
 import { decodePNG } from "../../ui/png.mjs";
 import { walkart_load } from "../../../src/store/walkart.mjs";
@@ -148,4 +148,21 @@ test("no habit left: the chapter's line stands alone; a sleeper followed gains n
   const st2 = landWorld(), host2 = makeHost(st2, 3), sleeper = S.tuckedAway(st2)[0]; emptyPage(sleeper);
   follow(host2); watchFor(host2, 70000);
   assert.deepEqual(sleeper.page.sights, {}, "asleep: nothing");
+});
+
+test("asleep on your land (land-asleep-1): she does not walk, lies down out of the shallows, her line says asleep, then she wakes and walks", () => {
+  const st = landWorld(1), host = makeHost(st), her = S.tuckedAway(st)[0];
+  let night = null;
+  for (let time = 0; time < 86400 && night == null; time += 600) { host.clock.hour = time / 3600; if (asleepOnLand(host, her)) night = time; }
+  assert.ok(night != null, "she sleeps at some hour");
+  host.clock.hour = 12; follow(host); const f = host.pods.follow;
+  watchFor(host, 8000); assert.ok(f.moving || f.path.length || f.count > 0, "awake by day she walks");
+  f.cls = "s"; f.x = Math.round(f.x); f.y = Math.round(f.y);
+  host.clock.hour = night / 3600;
+  const model = () => ({ st, ui: host.pods, settings, focus: null, now: host.clock.at, time: night, restRules: rules.rest, diaryWords: words });
+  const texts = () => podsBuild(model(), spec).page.scale.texts.map((one) => one.text).filter(Boolean);
+  watchFor(host, 300); const at = [f.x, f.y]; watchFor(host, 20000);
+  assert.deepEqual([f.x, f.y], at, "asleep she stays where she lay"); assert.equal(f.moving, false);
+  assert.ok(texts().some((text) => /, asleep$/.test(text)), texts().join("|"));
+  host.clock.hour = 12; watchFor(host, 20000); assert.ok(f.x !== at[0] || f.y !== at[1], "awake again she walks");
 });
