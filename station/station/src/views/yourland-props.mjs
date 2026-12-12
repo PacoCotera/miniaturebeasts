@@ -322,13 +322,23 @@ function withSleep(model, list) {
   return list.map((one) => ({ ...one, asleep: !!asleep[String(one.id)] }));
 }
 
+// The line, header, touch areas and rail of the close view.
+function closeBars(view, model, spec, mibis, diary) {
+  const { st, ui } = model, zone = spec.regions.page.land, Sg = spec.strings.nursery.land, tag = zone.close;
+  const areaOf = (one) => ({ id: "mibi." + one.id, rect: [one.x - tag.touch.w / 2, one.y - tag.touch.up, tag.touch.w, tag.touch.h] });
+  view.line = diary ? { ...diary.line, back: Sg.diary.backWord } : { ok: Sg.diary.open, back: landWord(st, Sg.crumbClose), subject: " ", need: "" };
+  view.top = { readout: { text: "", mark: null } };   // the header itself reads "Following <name>" (host.mjs)
+  view.areas = ui.bare ? [] : fingersOf(mibis, zone, diary).map(areaOf);
+  if (diary) view.areas.push({ id: "diary", rect: tag.diary.touch.rect, scroll: true, noTap: true });
+  view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = 0;
+}
+
 function closeView(view, model, spec, req) {
   const { st, ui } = model, zone = spec.regions.page.land, Sg = spec.strings.nursery.land, texts = [], follow = ui.follow;
   const id = follow.patch ?? landPatchOf(landSeed(st)), cam = camOf(ui);
   const closed = closeOf(st, id, zone, follow), tag = zone.close, [width, height] = zone.rect.slice(2);
   const mibis = withSleep(model, closed.mibis).map((one) => carried(one, cam)), first = mibis.find((one) => one.mine);
   const figures = mibis.map((one) => closeFigure(model, req, tag, follow, one));
-  const areaOf = (one) => ({ id: "mibi." + one.id, rect: [one.x - tag.touch.w / 2, one.y - tag.touch.up, tag.touch.w, tag.touch.h] });
   const marks = ui.bare ? { ring: null, label: null } : closeMarks(mibis, first, zone, texts);   // no ring or name at rest
   const pic = {
     size: [width, height], at: zone.at, ground: zone.ground, patch: id, place: follow.cls, figures, badges: [], cam,
@@ -346,11 +356,7 @@ function closeView(view, model, spec, req) {
   const hints = { chapters: "", look: "" }, rail = { cells: [] };
   const page = { name: "", origin: "", tag: "", stage, wide: true, ...fullForRest(ui), hints, rail };
   view.page = { ...page, scale: { texts } };
-  view.line = diary ? { ...diary.line, back: Sg.diary.backWord } : { ok: Sg.diary.open, back: landWord(st, Sg.crumbClose), subject: " ", need: "" };
-  view.top = { readout: { text: "", mark: null } };   // the header itself reads "Following <name>" (host.mjs)
-  view.areas = ui.bare ? [] : fingersOf(mibis, zone, diary).map(areaOf);
-  if (diary) view.areas.push({ id: "diary", rect: tag.diary.touch.rect, scroll: true, noTap: true });
-  view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = 0;
+  closeBars(view, model, spec, mibis, diary);
   return view;
 }
 
