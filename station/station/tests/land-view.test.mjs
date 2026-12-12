@@ -18,9 +18,9 @@ import { decodePNG } from "../../ui/png.mjs";
 import { walkart_load } from "../../../src/store/walkart.mjs";
 import { creatureart_load } from "../../../src/store/creatureart.mjs";
 import { openLand, landIntent, followTick, closeHolds } from "../src/intents/land.mjs";
-import { openLandNamer, namerOf, intent as namerIntent } from "../src/intents/namer.mjs";
+import { openLandNamer, intent as namerIntent } from "../src/intents/namer.mjs";
 import { landWord, landNameOf } from "../src/land.mjs";
-import { namerBuild } from "../src/views/namer-props.mjs";
+import { namerBuild, namerOf } from "../src/views/namer-props.mjs";
 S.useNameList("en-short-1");
 
 const here = path.dirname(fileURLToPath(import.meta.url)), ui = path.resolve(here, "../../ui"), root = path.resolve(here, "../../..");

@@ -1,13 +1,11 @@
 // The namer, an overlay over one mibi up close (namer.json): the state is `h.ui.hab.namer` while it is open, null otherwise. The keys, the modifier keys and the two actions are targets of its own graph (the face walks it);
 // ✓ and ← on them are the intents here, with `screen: "namer"`. Nothing is written until Done; a room key or Idle closes it, writing nothing (intents/frame.mjs). The only event is `named`, the flash.
 import * as S from "../state.mjs";
-import { MARKS, gridOf, full } from "../views/namer-props.mjs";
+import { MARKS, gridOf, full, namerOf } from "../views/namer-props.mjs";
 import { openPlacer } from "./placer.mjs";
 import { landNameOf, nameLand } from "../land.mjs";
 
 const fill = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => (k in o ? o[k] : "{" + k + "}"));
-// The namer over a mibi lives in ui.hab.namer; the one over your land's whole view (mode "land": no mibi, the land's own name) in ui.pods.namer.
-export const namerOf = (h) => (h.ui.screen === "pods" ? h.ui.pods.namer : h.ui.hab.namer) ?? null;
 // Opens over your land: the field holds the land's name selected ("Your land" until it has one). The first opening writes st.landAsked: the question is asked once by itself.
 export function openLandNamer(h) {
   h.st.landAsked = true;

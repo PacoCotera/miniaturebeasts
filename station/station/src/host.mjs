@@ -25,8 +25,7 @@ import { roomPictureIds, roomIds } from "./views/room-props.mjs";
 import { shownRoomNow } from "./room-wanted.mjs";
 import { ensureRoom, roomLoaded } from "./masters.mjs";
 import { habitatBuild } from "./views/habitat-props.mjs";
-import { namerBuild } from "./views/namer-props.mjs";
-import { namerOf } from "./intents/namer.mjs";
+import { namerBuild, namerOf, withNamer } from "./views/namer-props.mjs";
 import { placerBuild } from "./views/placer-props.mjs";
 import { hatchcardBuild } from "./views/hatchcard-props.mjs";
 import { panelBuild } from "./views/panel-props.mjs";
@@ -117,8 +116,7 @@ export function podsBody() {
   if (p.diary && body.diaryMax != null) p.diary.max = body.diaryMax;   // how far her diary can move on (the list's last first row that fills the panel)
   if (body.first !== (p.first ?? 0)) { p.first = body.first; body = podsProps(model(), SPECS.pods, SPECS.frame); }
   if (UI.panel && UI.panel.screen === "pods") UI.panel = null;
-  if (p.namer) { const nb = namerBuild({ st: G.st, mibi: null, ui: p.namer }, SPECS.namer); body.props.overlay = nb.overlay; body.line = nb.line; body.requests = [...body.requests, ...nb.requests]; }   // the namer over your land's whole view (no mibi)
-  return body;
+  return p.namer ? withNamer(body, namerBuild({ st: G.st, mibi: null, ui: p.namer }, SPECS.namer)) : body;   // the namer over your land's whole view (no mibi)
 }
 
 // The living window's inputs the views take from the host: the Station time (seconds of the day; the developer's "Station time" or the clock), the rest rules (vivarium.json rules.rest) and whether
