@@ -221,9 +221,9 @@ let heldKey = null;
 function runHeldKey() { const held = heldKey; heldKey = null; if (held) act(held); }
 export function act(k) { heldKey = null; try { actNow(k); } catch (e) { if (!holdOn(e)) throw e; heldKey = k; } }
 // Home at rest opens Settings, on a room or on your land
-function homeAtRest(k, H) { if (!(UI.idle && k === "home")) return false; wakeIdle(H); frameIntents.wake(H, "settings"); return true; }
+function homeAtRest(key, host) { if (!(UI.idle && key === "home")) return false; wakeIdle(host); frameIntents.wake(host, "settings"); return true; }
 // The keys that never reach the face: Dock, Call, and Home at rest
-function doorKey(k, H) { if (k === "dock") { dockKey(); return true; } if (k === "call") { callKey(); return true; } return homeAtRest(k, H); }
+function doorKey(key, host) { if (key === "dock") { dockKey(); return true; } if (key === "call") { callKey(); return true; } return homeAtRest(key, host); }
 function actNow(k) {
   const H = CORE.host, FACE = CORE.face;
   if (!G.ready || !FACE) return;
