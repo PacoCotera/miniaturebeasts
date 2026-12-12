@@ -139,6 +139,35 @@ export function diaryNote(st, mibi, entry, now = Date.now()) {
   if (!Array.isArray(mibi.diary)) mibi.diary = [];
   mibi.diary.push({ kind: entry.kind, turn: st.turn | 0, ...(now >= GOOD_CLOCK ? { at: now } : {}), ...entry });
 }
+// The land's own two lines (land-diary-own-1), counted in the minutes she is followed awake (intents/land.mjs minuteDone): the ground she
+// stands on, and who of yours stands in her close view. Each is written ONCE per mibi when a tally first reaches OWN_MINUTES: her favourite
+// ground, and her first companion (the line goes in both diaries; one that has a companion already keeps her first). Tallies live on the
+// mibi (`spots` by ground letter; `ranged` by the other's id, kept on the one with the lower id so a pair has one count).
+export const OWN_MINUTES = 3;
+const hasNote = (mibi, kind) => (mibi.diary ?? []).some((entry) => entry.kind === kind);
+function ownSpot(st, mibi, ground, now) {
+  if (!ground || hasNote(mibi, "spot")) return false;
+  const spots = mibi.spots ?? (mibi.spots = {});
+  if ((spots[ground] = (spots[ground] | 0) + 1) < OWN_MINUTES) return false;
+  diaryNote(st, mibi, { kind: "spot", ground }, now);
+  return true;
+}
+function ownCompany(st, mibi, other, now) {
+  if (!other || (hasNote(mibi, "ranges") && hasNote(other, "ranges"))) return false;
+  const low = other.id < mibi.id ? other : mibi, key = String(Math.max(other.id, mibi.id)), ranged = low.ranged ?? (low.ranged = {});
+  if ((ranged[key] = (ranged[key] | 0) + 1) < OWN_MINUTES) return false;
+  let wrote = false;
+  for (const [self, friend] of [[mibi, other], [other, mibi]]) {
+    if (hasNote(self, "ranges")) continue;
+    diaryNote(st, self, { kind: "ranges", with: friend.id, withName: friend.name }, now); wrote = true;
+  }
+  return wrote;
+}
+export function landOwn(st, mibi, ground, nearIds, now = Date.now()) {
+  let wrote = ownSpot(st, mibi, ground, now);
+  for (const id of nearIds) wrote = ownCompany(st, mibi, mibiById(st, id), now) || wrote;
+  return wrote;
+}
 export function logEv(st, t) { st.log.push("T" + (st.turn + 1) + " · " + t); if (st.log.length > 60) st.log.splice(0, st.log.length - 60); }
 
 // A pod's or mibi's frame: by species id, else by the Companion's index.

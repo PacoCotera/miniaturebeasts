@@ -157,7 +157,8 @@ function say(host, follow, text) {
 // A done minute: one sighting, the habit's words, then each chapter that filled.
 function minuteDone(host, follow, mibi, result) {
   const sight = S.pageSight(host.st, mibi), words = host.specs.pods.strings.nursery.land.diary;
-  if (result.earned || result.habit || sight.ok) host.save();
+  const own = S.landOwn(host.st, mibi, follow.cls, (follow.others ?? []).map((one) => one.id));   // the land's own two lines
+  if (result.earned || result.habit || sight.ok || own) host.save();
   const lines = [watchSaid(host, mibi, result), ...sight.filled.map((id) => filledLine(mibi, id, words))].filter(Boolean);
   if (!lines.length) return;
   follow.then = lines.slice(1); say(host, follow, lines[0]);

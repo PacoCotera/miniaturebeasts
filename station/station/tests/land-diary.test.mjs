@@ -312,3 +312,56 @@ test("the green key when her card's picture is not in yet: the close view stays 
   assert.deepEqual([pods.view, pods.follow, land.went, viv.landReturn, viv.filter, viv.last],
     ["nursery", null, ["vivarium"], back, "tucked", her]);
 });
+
+// the land's own two lines (land-diary-own-1)
+test("her favourite ground: written once, when one ground first reaches three followed minutes", () => {
+  const { st, mum } = world(), kindsOf = () => kinds(mum).filter((kind) => kind === "spot");
+  for (const ground of ["g", "p", "g", "p"]) assert.equal(S.landOwn(st, mum, ground, [], T0), false);
+  assert.equal(kindsOf().length, 0, "two minutes on each ground is not yet a favourite");
+  assert.equal(S.landOwn(st, mum, "p", [], T0), true);
+  assert.equal(diaryRows(st, mum, diary, words, T0).at(-1).text, "Likes the old path best.");
+  for (let at = 0; at < 6; at++) S.landOwn(st, mum, "g", [], T0);
+  assert.equal(kindsOf().length, 1, "once per mibi");
+  for (const [letter, line] of Object.entries(diary.spot)) {
+    const one = { diary: [{ kind: "spot", ground: letter }], since: T0 };
+    assert.match(diaryRows(st, one, diary, words, T0).at(-1).text, /^Likes the .+ best\.$/, letter + line);
+  }
+});
+
+test("who she ranges with: one count for the pair, a line in both diaries, her first companion only", () => {
+  const { st, mum, dad, third } = world();
+  S.landOwn(st, mum, "g", [dad.id], T0); S.landOwn(st, dad, "g", [mum.id], T0);   // either one followed: the same pair
+  assert.ok(!kinds(mum).includes("ranges"));
+  assert.equal(S.landOwn(st, mum, "g", [dad.id, third.id], T0), true);
+  assert.equal(diaryRows(st, mum, diary, words, T0).at(-1).text, `Ranges with ${S.cap(dad.name)}.`);
+  assert.equal(diaryRows(st, dad, diary, words, T0).at(-1).text, `Ranges with ${S.cap(mum.name)}.`);
+  for (let at = 0; at < 5; at++) S.landOwn(st, mum, "g", [dad.id, third.id], T0);
+  assert.equal(kinds(mum).filter((kind) => kind === "ranges").length, 1);
+  for (let at = 0; at < 5; at++) S.landOwn(st, third, "g", [dad.id], T0);
+  assert.equal(kinds(third).filter((kind) => kind === "ranges").length, 1, "she has her first");
+  assert.equal(kinds(dad).filter((kind) => kind === "ranges").length, 1, "and he keeps his first");
+});
+
+test("following her on your land counts the minutes: the favourite ground comes by play", () => {
+  const st = landWorld(5), land = makeHost(st), { pods } = land; let saves = 0; land.save = () => { saves++; };
+  landIntent(land, "rail.0", "confirm");
+  const her = S.tuckedAway(st).find((one) => one.id === pods.follow.id);
+  for (let at = 0; at < 6000 && !(kinds(her).includes("spot")); at++) followTick(land, 100);
+  assert.ok(kinds(her).includes("spot"), "a favourite ground by walking");
+  assert.equal(kinds(her).filter((kind) => kind === "spot").length, 1);
+  assert.ok(saves > 0);
+  const text = diaryRows(st, her, diary, words, T0).find((row) => /^Likes the/.test(row.text));
+  assert.ok(text, "it is in her diary");
+});
+
+test("following her on your land: who shares her close view is counted, and the line comes in both diaries", () => {
+  const st = landWorld(5), land = makeHost(st), { pods } = land;
+  landIntent(land, "rail.0", "confirm");
+  const her = S.tuckedAway(st).find((one) => one.id === pods.follow.id);
+  for (let at = 0; at < 20000 && !kinds(her).includes("ranges"); at++) followTick(land, 100);
+  assert.ok(kinds(her).includes("ranges"), "a companion by walking");
+  const row = diaryRows(st, her, diary, words, T0).find((one) => /^Ranges with/.test(one.text));
+  const other = S.tuckedAway(st).find((one) => row.text === `Ranges with ${S.cap(one.name)}.`);
+  assert.ok(other, row.text);
+  assert.equal(diaryRows(st, other, diary, words, T0).filter((one) => one.text === `Ranges with ${S.cap(her.name)}.`).length, 1);
+});
