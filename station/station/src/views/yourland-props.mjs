@@ -343,11 +343,13 @@ const headOf = (st, Sg, id) => landWord(st, patchesOf(st).length > 1 ? fill(Sg.h
 // The species of the kind that is home with no patch of its own yet, the first such kind among those on the land (null: none).
 export const waitingOf = (st) => waitingKind(st, S.tuckedAway(st).map((one) => S.speciesOf(one)));
 
-// The whole view's foot: her name and where she stands; after "Not yet" it says a patch waits instead, until the ring first moves or a mibi is picked.
+// The whole view's foot: her name and where she stands; after "Not yet" it says a patch waits instead,
+// until the ring first moves or a mibi is picked.
 function wholeLine(st, Sg, ringed, waits) {
   const name = ringed ? S.cap(ringed.name) : "", where = ringed ? Sg.where[ringed.where] ?? "" : "";
   const own = ringed ? fill(Sg.ringed, { name, where }) : landWord(st, Sg.foot);
-  return { ok: ringed ? fill(Sg.ok, { name }) : null, back: landWord(st, Sg.crumb), subject: waits && waitingOf(st) ? Sg.waits : own, need: "" };
+  const subject = waits && waitingOf(st) ? Sg.waits : own;
+  return { ok: ringed ? fill(Sg.ok, { name }) : null, back: landWord(st, Sg.crumb), subject, need: "" };
 }
 
 export function landView(view, model, spec, req) {
@@ -402,7 +404,8 @@ function offerView(view, model, spec, req) {
   const stage = req({ kind: "landview", id: `landview:${first}:${hash(JSON.stringify(pic))}`, other: next, ...pic });
   const page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] } };
   view.page = { ...page, scale: { texts } };
-  view.line = { ok: Sg.join, back: Sg.notYet, subject: fill(Sg.where, { ground: spec.strings.nursery.land.ground[kindOfPatch(st, first)] }), need: "" };
+  const east = fill(Sg.where, { ground: spec.strings.nursery.land.ground[kindOfPatch(st, first)] });
+  view.line = { ok: Sg.join, back: Sg.notYet, subject: east, need: "" };
   view.top = { readout: { text: landWord(st, spec.strings.nursery.land.foot), mark: null } };
   view.areas = [];
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = 0;

@@ -26,7 +26,8 @@ export function openLand(host, back = null) {
   const pods = podsOf(host);
   Object.assign(pods, {
     view: "land", follow: null, diary: null, page: null, only: null, arrival: null, pageBack: null, landBack: back ?? { ...host.ui.viv },
-    waits: false, offer: waitingOf(host.st),   // land-patch-1: a kind is home with no patch of its own: the whole view draws back and offers one
+    waits: false,
+    offer: waitingOf(host.st),   // a kind is home with no patch of its own: the whole view draws back and offers one
   });
   delete host.ui.viv.landReturn;
   host.goto("pods");
