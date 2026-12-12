@@ -134,9 +134,9 @@
     "badge": {"height": 14, "dx": 14, "dy": -34, "colour": "ink", "alpha": 235, "ink": "white", "scale": 2},
     "close": {
       "note": "The close view: her ground's painted place, the mibis on its standing band (land-stand.mjs, yourland-props.mjs).",
-      "band": {"top": 0.4, "bottom": 0.9, "margin": 0.06},
+      "band": {"top": 0.4, "bottom": 0.9, "inset": {"side": 48, "plate": 16}},
       "shallows": {"x": 0.3, "y": 0.62},
-      "figure": {"back": 75, "front": 105},
+      "figure": {"back": 75, "front": 105, "widest": 1.05},
       "gap": {"overlap": 0.15},
       "ring": {"k": 0.55, "ratio": 0.22, "dy": 2},
       "shadow": {"width": 0.8, "ratio": 0.25, "alpha": 89},
