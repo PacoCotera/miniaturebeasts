@@ -9,8 +9,9 @@ import { landSeed, landPatchOf, walkNext } from "../land.mjs";
 import { landPatch } from "../land-files.mjs";
 import * as S from "../state.mjs";
 import { openLandCard } from "./vivarium.mjs";
-import { mibisOf, standsOf, ringedOf, ringStep, ringTap, groundAt, ratioOf, settleOthers } from "../views/yourland-props.mjs";
+import { mibisOf, standsOf, ringedOf, ringStep, ringAround, ringTap, groundAt, ratioOf, settleOthers } from "../views/yourland-props.mjs";
 import { enterPlace, placeAt, restShift, herPoint } from "../land-stand.mjs";
+import { MasterPending } from "../../../ui/assets.mjs";
 const podsOf = (host) => host.ui.pods;
 const zoneOf = (host) => host.specs.pods.regions.page.land;
 const mibisHere = (host) => mibisOf(host.st, landPatchOf(landSeed(host.st)), host.specs.pods.regions.page.land);
@@ -66,7 +67,15 @@ function holdCam(host, follow) {
 function arrive(host, follow, from = null, depth = 0.5) {
   const zone = zoneOf(host);
   enterPlace(zone, follow, from, depth);
-  settleOthers(host.st, landPatchOf(landSeed(host.st)), zone, follow, ratioOf(host.st, host.settings));
+  settle(host, follow);
+}
+
+// The others settle round her. One whose picture is not in yet (MasterPending: its ink box is measured from the picture) is left out and
+// follow.waiting holds the throw: followTick passes it to the loop, which fetches the file, and settles again each frame until it is in.
+function settle(host, follow) {
+  follow.others = []; follow.waiting = null;
+  try { settleOthers(host.st, landPatchOf(landSeed(host.st)), zoneOf(host), follow, ratioOf(host.st, host.settings)); }
+  catch (e) { if (!(e instanceof MasterPending)) throw e; follow.waiting = e; }
 }
 
 // Her way to rest: the walk's end tile may lie on another figure, so her end point is the nearest free spot and the shift to it grows
@@ -128,15 +137,17 @@ export const closeHolds = (host) => host.ui.screen === "pods" && host.ui.pods?.v
 // Called every frame by the host (core.mjs tick): the walk goes on in whole steps, so what she does does not depend on the frame rate.
 export function followTick(host, dt) {
   const pods = host.ui?.pods; if (!pods?.follow || pods.view !== "land") return;
+  if (pods.follow.waiting) settle(host, pods.follow);
   const owed = (clockOf.get(pods) ?? 0) + Math.min(dt, 500);
   let left = owed; while (left >= STEP_MS) { stepFollow(host, pods.follow); left -= STEP_MS; }
   clockOf.set(pods, left);
   if (pods.diary) holdCam(host, pods.follow);
+  if (pods.follow?.waiting) throw pods.follow.waiting;   // core.mjs tick: holdMaster fetches the file
 }
 
-// The pad in the close view: the ring's own walk over the whole land (the whole view's order), and the one it reaches is followed.
+// The pad in the close view: ◀ ▶ go round the whole land (ringAround), and the one it reaches is followed.
 function stepInView(host, pods, mibis, dir) {
-  const to = ringStep(mibis, pods.follow.id, dir);
+  const to = ringAround(mibis, pods.follow.id, dir) ?? ringStep(mibis, pods.follow.id, dir);
   if (to != null) startFollow(host, mibis.find((one) => one.id === to));
 }
 

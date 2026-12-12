@@ -64,6 +64,14 @@ export function standsOf(mibis) {
 // Who is ringed: the one the host holds when she is on the land, else the first.
 export const ringedOf = (mibis, ring) => mibis.find((one) => one.id === ring) ?? mibis[0] ?? null;
 
+// The close view's ◀ and ▶: the whole land from left to right (then back to front, then by id), and past the last comes the first, and back; every mibi on the land is reached by either key alone.
+export function ringAround(mibis, id, dir) {
+  const step = { left: -1, right: 1 }[dir]; if (!step) return null;
+  const order = [...mibis].sort((a, b) => a.x - b.x || a.y - b.y || a.id - b.id), at = order.findIndex((one) => one.id === id);
+  if (at < 0 || order.length < 2) return null;
+  return order[(at + step + order.length) % order.length].id;
+}
+
 // The pad moves the ring to the nearest place in the direction of the key (along the key's axis first, the cross way counting double).
 export function ringStep(mibis, ring, dir) {
   const here = ringedOf(mibis, ring); if (!here) return null;
@@ -187,13 +195,13 @@ export const ratioOf = (st, settings) => (id) => { const [, , across, down] = bo
 // `others`) settle round her, none within the gap of another. follow.others and follow.ratio are kept for as long as the place stays.
 export function settleOthers(st, patchId, zone, follow, ratios) {
   const tag = zone.close, near = [];
+  follow.ratio = ratios(follow.id);   // hers first: if an other's picture is not loaded (MasterPending) the throw leaves her placed
   for (const one of mibisOf(st, patchId, zone)) {
     if (one.id === follow.id || one.where !== follow.cls) continue;
     const [tx, ty] = one.tile.split(",").map(Number), far = Math.hypot(tx - follow.x, ty - follow.y);
     if (far <= tag.near) near.push({ id: one.id, tx, ty, far, ratio: ratios(one.id) });
   }
   near.sort((a, b) => a.far - b.far || a.id - b.id);
-  follow.ratio = ratios(follow.id);
   const at = placeAt(zone, follow, follow.x, follow.y);
   follow.others = spreadOthers(zone, follow, figureAt(zone, follow.cls, at.x, at.y, follow.ratio), near.slice(0, tag.others));
 }
