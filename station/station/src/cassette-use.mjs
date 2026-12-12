@@ -60,6 +60,10 @@ export function takeOut(st, pod) {
   return { ok: true };
 }
 
+// A pod holding the rare cassette does not grow yet (growing with it, her young and her larger crown, is the next slice): it goes in a slot and
+// is read there, and the foot says "Growing with a rare cassette comes next."
+export const heldBack = (pod) => pod?.cassette?.cassette?.reach === true;
+
 // What growing the pod costs in Essence: the cassette's, or nothing.
 export const growEssence = (pod) => (pod?.cassette ? CASSETTE_ESSENCE : 0);
 
@@ -70,6 +74,7 @@ export const growEssence = (pod) => (pod?.cassette ? CASSETTE_ESSENCE : 0);
 // A pod of his own pair is written with the lean kept on it (pod.lean: the parent whose copy gives way).
 export function growPod(st, pod, settings, now) {
   if (!pod?.cassette) return S.growPod(st, pod, settings, now);
+  if (heldBack(pod)) return { ok: false, why: "held" };
   const row = pod.cassette;
   if (!S.canPay(st, 0, 0, CASSETTE_ESSENCE)) return { ok: false, why: "short" };
   const written = writeCassette(S.frameFor(pod), { genome: pod.genome, state: "shelf" }, row.cassette, pod.lean ?? null);

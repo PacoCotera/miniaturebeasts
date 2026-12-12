@@ -58,3 +58,35 @@ test("an ordinary cassette's page is as before: its own title, no reach", () => 
   assert.equal(req.art.id, "cassette-case-on-shelf-2048");
   assert.ok(req.bars.every((b) => !b.reach));
 });
+
+// ---- in hand, in a slot, and growing held back (step 4) ----
+import * as U from "../src/cassette-use.mjs";
+import { podIntent } from "../src/intents/nursery.mjs";
+import * as N from "../src/nursery.mjs";
+const settings = { ...S.DEFAULT_SETTINGS, economy: "decided", rooms: 3 };
+
+function foundWorld() {
+  const st = S.newStation("w1", 0, 1000); S.normalize(st);
+  S.keepCassettes(st, { cassettes: [{ no: 1, seed: 7, owner: 4, name: "Rowan", words: [], cassette: made({ "signature.size": 0.363051 }, { reach: true }) }] });
+  return { st, pod: st.tray[0] };
+}
+const host = (st, key) => { const h = { st, settings, specs: { pods: spec }, said: [], saved: 0, ui: { screen: "pods", pods: { view: "pod", podKey: key, act: "grow" } }, now: () => 5_000_000, save() { h.saved++; }, goto() {}, say: (t) => h.said.push(t) }; return h; };
+
+test("the rare cassette goes in a found pod's slot like any other, and one tap takes it out; the page names it", () => {
+  const { st, pod } = foundWorld(), essence = st.s;
+  assert.equal(U.takeRefusal(st, pod, st.cassettes[0]), null);
+  assert.equal(U.putIn(st, pod, "7:1").ok, true);
+  const key = N.shelfRows(st)[0].key, page = build(st, { view: "pod", podKey: key }), words = page.page.scale.texts.map((t) => t.text);
+  assert.ok(words.some((w) => /signature size: past big/i.test(w)), words.join(" | "));
+  assert.equal(U.takeOut(st, pod).ok, true);
+  assert.equal(st.s, essence, "nothing spent");
+});
+
+test("Grow it with the rare cassette in the slot does not grow yet: the held message, no capsule, nothing spent", () => {
+  const { st, pod } = foundWorld(); U.putIn(st, pod, "7:1");
+  const key = N.shelfRows(st)[0].key, h = host(st, key), essence = st.s, pods = st.tray.length;
+  podIntent(h, "", "confirm"); podIntent(h, "", "confirm");
+  assert.deepEqual(h.said, ["Growing with a rare cassette comes next.", "Growing with a rare cassette comes next."]);
+  assert.deepEqual([st.s, st.tray.length, !!pod.cassette], [essence, pods, true], "the cassette stays in the slot, nothing spent");
+  assert.deepEqual(U.growPod(st, pod, settings, 5_000_000), { ok: false, why: "held" });
+});

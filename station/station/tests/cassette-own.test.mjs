@@ -109,3 +109,16 @@ test("a look with no bar on the page gets a line: the cassette's copy, then the 
   const own = pods.regions.page.podpage, down = own.letgo.rect[1] + own.pair.own.lineGap;
   assert.equal(toTita.letgo[1], down, "one line: the buttons stand one line lower");
 });
+
+test("the rare cassette in a pod of your own pair: it takes it, leans, and the page names the copy past big for either lean; growing is held back", () => {
+  const { st, pod } = world(), ids = pod.genome.origin.parentIds, key = N.shelfRows(st)[0].key;
+  st.cassettes[0].cassette = makeCassette(frameOf("S01"), { "signature.size": 0.363051 }).cassette;
+  st.cassettes[0].cassette.reach = true;
+  assert.equal(U.putIn(st, pod, "7:0").ok, true);
+  for (const n of [0, 1]) {
+    pod.lean = ids[n];
+    const words = build(st, { view: "pod", podKey: key }).page.scale.texts.map((t) => t.text);
+    assert.ok(words.some((w) => /^Signature size: past big, with .+'s big\.$/.test(w)), words.join(" | "));
+  }
+  assert.deepEqual(U.growPod(st, pod, settings, 5_000_000), { ok: false, why: "held" });
+});
