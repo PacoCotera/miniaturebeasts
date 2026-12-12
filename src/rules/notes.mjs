@@ -25,8 +25,7 @@ export function notes_begin(game) {
   }
 }
 
-// Cassette `k` has come to lie: a note at the day's priority, made after the act's own, so it shows on the next step when the box holds
-// the act's line.
+// Cassette `k` has come to lie: a note at the day's priority, made after the act's own, so it follows the act's line on the next step.
 export function note_cassette_lies(game, k) {
   game_note_add(game, { kind: MSG_CASSETTE_LIES, first: k, second: 0, pri: NOTE_PRI_DAY, age: 0 });
 }
