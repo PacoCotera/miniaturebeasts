@@ -82,9 +82,10 @@ export function wild_acts(pose, game, i, since, now) {
   pose.eat = -1;
   pose.alert = -1;
   pose.shake = -1;
-  if (pose.game !== 1 || (pl.cr_sp[i] !== SP_LOIKA && pl.cr_sp[i] !== SP_UNTUVA)) return;
+  const sp = pl.cr_sp[i];
+  if (pose.game !== 1 || (sp !== SP_LOIKA && sp !== SP_UNTUVA && sp !== SP_TUIKIS)) return;
   if (eating_of(pl, game, i)) pose.eat = eat_frame(pose, pose.eat_at, now);
-  else if (pl.cr_sp[i] === SP_UNTUVA) return;   // the Untuva has eat and sleep frames; her other poses keep her idle
+  else if (sp !== SP_LOIKA) return;   // the Untuva and the Tuikis have eat and sleep frames; their other poses keep their idle
   else if (pl.cr_st[i] === ST_ALERT && since >= 0) pose.alert = alert_of(pose, since, now);
   else if (pose.motion !== 0 && wild_motion(pl, i) === MOTION_SHAKE) {
     pose.shake = Math.floor(now / WILD_SHAKE_MS) % CREATURE_SHAKE_FRAMES;

@@ -100,7 +100,15 @@
 {"name":"creature/rupar_walk_2","file":"rupar_walk_2.png","sha256":"9f93577b71c1efee24af22dd199b400287396d90ddc8209f468c87d33a81e202","origin":"pixel-desk","path":"tools/credit-runner/runs/rupar-game-frames-2/sel/walk-2.png","made":"pixel","desk":"pixel","sign":"1cf3731a72","licence":"ours"},
 {"name":"creature/rupar_walk_3","file":"rupar_walk_3.png","sha256":"46c8efb414e97cc8524448c04da58f7ce57c21f4f3e7abe37eb7eef1940aed9e","origin":"pixel-desk","path":"tools/credit-runner/runs/rupar-game-frames-2/sel/walk-3.png","made":"pixel","desk":"pixel","sign":"f7190d76a1","licence":"ours"},
 {"name":"creature/rupar_walk_4","file":"rupar_walk_4.png","sha256":"8f14a14186de4c06cd3f0c6b54dce08ed12e0c27866d2f4ec3041d80e339cc37","origin":"pixel-desk","path":"tools/credit-runner/runs/rupar-game-frames-2/sel/walk-4.png","made":"pixel","desk":"pixel","sign":"7c85522f8d","licence":"ours"},
-{"name":"creature/rupar_walk_5","file":"rupar_walk_5.png","sha256":"2311d9acb59d5c4cc1a3359cb3f25d2e8dd5edeaa41ea5929f75c81e412eb148","origin":"pixel-desk","path":"tools/credit-runner/runs/rupar-game-frames-2/sel/walk-5.png","made":"pixel","desk":"pixel","sign":"499690ba1d","licence":"ours"}
+{"name":"creature/rupar_walk_5","file":"rupar_walk_5.png","sha256":"2311d9acb59d5c4cc1a3359cb3f25d2e8dd5edeaa41ea5929f75c81e412eb148","origin":"pixel-desk","path":"tools/credit-runner/runs/rupar-game-frames-2/sel/walk-5.png","made":"pixel","desk":"pixel","sign":"499690ba1d","licence":"ours"},
+{"name":"creature/tuikis_eat_0","file":"tuikis_eat_0.png","sha256":"a158dfdabb3dd4196f39a8646b13459fce20da7724acfcd8eed0e75c812173d2","origin":"pixel-desk","path":"tools/credit-runner/runs/tuikis-eat-sleep-frames-1/sel/eat-0.png","made":"pixel","desk":"pixel","sign":"03555f0b8f","licence":"ours"},
+{"name":"creature/tuikis_eat_1","file":"tuikis_eat_1.png","sha256":"406190953c2e4fba9e3911aae13a58bbaec7ba04ef2e5628103c934923f4595a","origin":"pixel-desk","path":"tools/credit-runner/runs/tuikis-eat-sleep-frames-1/sel/eat-1.png","made":"pixel","desk":"pixel","sign":"9c2b4476c7","licence":"ours"},
+{"name":"creature/tuikis_eat_2","file":"tuikis_eat_2.png","sha256":"c35334ffeef28cacf3a87bbc3ff5eb227bd9fd58404a8f4d3b3152dca12fb506","origin":"pixel-desk","path":"tools/credit-runner/runs/tuikis-eat-sleep-frames-1/sel/eat-2.png","made":"pixel","desk":"pixel","sign":"8fa88e3cad","licence":"ours"},
+{"name":"creature/tuikis_eat_3","file":"tuikis_eat_3.png","sha256":"d359c66b10276d08ffc49b52c4aee95e74d8ecf9e935c3e5037f3cf3136175ca","origin":"pixel-desk","path":"tools/credit-runner/runs/tuikis-eat-sleep-frames-1/sel/eat-3.png","made":"pixel","desk":"pixel","sign":"3c3eb0bea6","licence":"ours"},
+{"name":"creature/tuikis_curl_0","file":"tuikis_curl_0.png","sha256":"e0b442f9b73b0a2a91ce4fc26569e876a3e58bedb667594bee2bf1da8d4bc76d","origin":"pixel-desk","path":"tools/credit-runner/runs/tuikis-eat-sleep-frames-1/sel/sleep-0.png","made":"pixel","desk":"pixel","sign":"bbe7535205","licence":"ours"},
+{"name":"creature/tuikis_curl_1","file":"tuikis_curl_1.png","sha256":"2495a4e8cad1220cc446559a123c23389b5a5d624a2472048c64ec2387df6df5","origin":"pixel-desk","path":"tools/credit-runner/runs/tuikis-eat-sleep-frames-1/sel/sleep-1.png","made":"pixel","desk":"pixel","sign":"f14a2afe38","licence":"ours"},
+{"name":"creature/tuikis_curl_2","file":"tuikis_curl_2.png","sha256":"2495a4e8cad1220cc446559a123c23389b5a5d624a2472048c64ec2387df6df5","origin":"pixel-desk","path":"tools/credit-runner/runs/tuikis-eat-sleep-frames-1/sel/sleep-2.png","made":"pixel","desk":"pixel","sign":"f14a2afe38","licence":"ours"},
+{"name":"creature/tuikis_curl_3","file":"tuikis_curl_3.png","sha256":"e0b442f9b73b0a2a91ce4fc26569e876a3e58bedb667594bee2bf1da8d4bc76d","origin":"pixel-desk","path":"tools/credit-runner/runs/tuikis-eat-sleep-frames-1/sel/sleep-3.png","made":"pixel","desk":"pixel","sign":"bbe7535205","licence":"ours"}
 ],
 "entries": [
 {"entry":0,"name":"creature/rows","kind":"table","from":"creature/tables"},
@@ -209,5 +217,13 @@
 {"entry":103,"name":"creature/azkon_curl_0","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/azkon_curl_0","colours":"exact"},
 {"entry":104,"name":"creature/azkon_curl_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/azkon_curl_1","colours":"exact"},
 {"entry":105,"name":"creature/azkon_curl_2","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/azkon_curl_2","colours":"exact"},
-{"entry":106,"name":"creature/azkon_curl_3","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/azkon_curl_3","colours":"exact"}
+{"entry":106,"name":"creature/azkon_curl_3","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/azkon_curl_3","colours":"exact"},
+{"entry":107,"name":"creature/tuikis_eat_0","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuikis_eat_0","colours":"exact"},
+{"entry":108,"name":"creature/tuikis_eat_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuikis_eat_1","colours":"exact"},
+{"entry":109,"name":"creature/tuikis_eat_2","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuikis_eat_2","colours":"exact"},
+{"entry":110,"name":"creature/tuikis_eat_3","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuikis_eat_3","colours":"exact"},
+{"entry":111,"name":"creature/tuikis_curl_0","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuikis_curl_0","colours":"exact"},
+{"entry":112,"name":"creature/tuikis_curl_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuikis_curl_1","colours":"exact"},
+{"entry":113,"name":"creature/tuikis_curl_2","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuikis_curl_2","colours":"exact"},
+{"entry":114,"name":"creature/tuikis_curl_3","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuikis_curl_3","colours":"exact"}
 ] }

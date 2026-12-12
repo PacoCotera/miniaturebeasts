@@ -265,7 +265,10 @@ export const CREATURE_ENTRY_UNTUVA_EAT = 95;
 export const CREATURE_ENTRY_UNTUVA_CURL = 99;
 // The Azkon's four curled (sleep) frames, after those.
 export const CREATURE_ENTRY_AZKON_CURL = 103;
-export const CREATURE_ENTRIES = 107;
+// The Tuikis's four eat frames and four curled (sleep) frames, after those, signed the same way.
+export const CREATURE_ENTRY_TUIKIS_EAT = 107;
+export const CREATURE_ENTRY_TUIKIS_CURL = 111;
+export const CREATURE_ENTRIES = 115;
 
 // What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
 export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops
