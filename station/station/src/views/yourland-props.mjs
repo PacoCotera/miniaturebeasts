@@ -293,7 +293,7 @@ function closeView(view, model, spec, req) {
   view.page = { ...page, scale: { texts } };
   const D = Sg.diary, name = S.cap(first.name);
   view.line = diary
-    ? { ok: D.close, back: name, subject: diary.rows.length > 1 && diary.rows.at(-1).date !== diary.rows[0].date ? fill(D.foot, { from: diary.rows[0].date, to: diary.rows.at(-1).date }) : diary.rows[0].date, need: "" }
+    ? { ok: D.close, back: name, subject: diary.rows.length > 1 && diary.rows.at(-1).month !== diary.rows[0].month ? fill(D.foot, { from: diary.rows[0].month, to: diary.rows.at(-1).month }) : diary.rows[0].month, need: "" }
     : { ok: D.open, back: Sg.crumbClose, subject: " ", need: "" };
   view.top = { readout: { text: "", mark: null } };   // the header itself reads "Following <name>" (host.mjs)
   view.areas = mibis.filter((one) => !one.mine && (!diary || one.x < tag.diary.panel.rect[0])).slice(0, zone.touch.max).map(areaOf);

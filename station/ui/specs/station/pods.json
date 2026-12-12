@@ -156,7 +156,7 @@
        "keep": [60, 520], "cam": {"max": 424},
        "head": {"x": 624, "baseline": 82, "role": "glass.chapter"}, "with": {"x": 624, "baseline": 106, "role": "glass.goal"},
        "rule": {"y": 120, "x": 624, "w": 376, "colour": "slate"},
-       "list": {"top": 130, "bottom": 548, "dateX": 624, "dateW": 70, "textX": 698, "textW": 296, "role": "glass.caption", "dateRole": "glass.quiet", "fadeRole": "glass.faint", "lineH": 20, "gap": 12, "base": 15},
+       "list": {"top": 130, "bottom": 548, "dateX": 624, "dateW": 70, "textX": 706, "textW": 288, "role": "glass.caption", "dateRole": "glass.quiet", "fadeRole": "glass.faint", "lineH": 20, "gap": 12, "base": 15},
        "touch": {"rect": [600, 130, 424, 418]}
       },
       "line": {

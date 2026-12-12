@@ -14,9 +14,12 @@ const nth = (D, n) => D.nth[n - 1] ?? fill(D.nthMore, { n });
 
 // The date of a line, short, in the unit her clock really has: the day and month this year, the month and year before ("14 Oct", "Oct 2025");
 // a save with no clock for it counts the turn.
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function dateOf(D, at, turn, now) {
   return at > 0 ? yoursLine({ since: at }, now).date : fill(D.turn, { n: (turn | 0) + 1 });
 }
+// The same day as month and year, for the foot ("Sep 2025"); the turn when there is no clock.
+const monthOf = (D, at, turn) => (at > 0 ? MONTHS[new Date(at).getMonth()] + " " + new Date(at).getFullYear() : fill(D.turn, { n: (turn | 0) + 1 }));
 
 // Where she came from, from her own record: a pod of two of yours, or a pod found out there (the place when it is known).
 function originOf(D, m) {
@@ -49,11 +52,11 @@ function lineOf(st, m, e, D, words, count) {
 export function diaryRows(st, m, D, words, now = Date.now()) {
   const entries = [...(m.diary ?? [])], at = entries.findIndex((e) => e.k === "cassette"), hatched = entries.findIndex((e) => e.k === "hatched");
   if (at >= 0 && hatched >= 0 && at < hatched) entries.splice(hatched, 0, ...entries.splice(at, 1));
-  const first = { date: dateOf(D, m.since, m.born, now), text: originOf(D, m) }, rows = [first];
+  const first = { date: dateOf(D, m.since, m.born, now), month: monthOf(D, m.since, m.born), text: originOf(D, m) }, rows = [first];
   let young = 0;
   for (const e of entries) {
     const text = lineOf(st, m, e, D, words, e.k === "young" ? ++young : 0);
-    if (text) rows.push({ date: dateOf(D, e.at, e.t, now), text });
+    if (text) rows.push({ date: dateOf(D, e.at, e.t, now), month: monthOf(D, e.at, e.t), text });
   }
   return rows;
 }
