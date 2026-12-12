@@ -6,7 +6,7 @@
 // drawn by code and there is no new picture. In the order render.mjs calls it:
 //   plan_of      whether the patch is dressed (rock a fifth or more, or wood floor a fifteenth or more) and which sand squares grass rings
 //   edit_layers  before the draw: the bank the grass shore has, laid on rock shore from the same tile set; ringed sand taken off
-//   paint        after the draw: lighter and darker areas of rock, then the pieces, the reeds and the trees
+//   paint        after the draw: lighter and darker areas of rock (on the tile grid, hard edged), boulder clusters, then the pieces, the reeds and the trees
 import { spr_of, blit_rle, canvas_new } from '../../src/render/blit.mjs';
 import { TILE, APRON } from '../../src/data/walk.mjs';
 import { ground_letter } from './classes.mjs';
@@ -163,13 +163,15 @@ function tone_tables(pal) {
   return table;
 }
 
+// the tone areas follow the tile grid, as the grass's shade patches do: a tile is lighter, darker or as it is, with no blur and no dither
 function tone_rock(g, pal, salt) {
   const table = tone_tables(pal);
-  for (let y = 0; y < H * TILE; y++) {
-    for (let x = 0; x < PW; x++) {
-      const v = field(salt, x, y, 150) * 0.7 + field(salt + 1, x, y, 52) * 0.3 + (hash(salt, x >> 1, y >> 1, 7) - 0.5) * 0.1;
-      const at = y * PW + x;
-      if (v < 0.4) g[at] = table.dark[g[at]]; else if (v > 0.6) g[at] = table.light[g[at]];
+  for (let ty = 0; ty < H; ty++) {
+    for (let tx = 0; tx < W; tx++) {
+      const v = field(salt, tx * TILE, ty * TILE, 9 * TILE) * 0.75 + field(salt + 1, tx * TILE, ty * TILE, 3.5 * TILE) * 0.25;
+      const use = v < 0.4 ? table.dark : v > 0.6 ? table.light : null;
+      if (!use) continue;
+      for (let y = ty * TILE; y < (ty + 1) * TILE; y++) for (let x = tx * TILE; x < (tx + 1) * TILE; x++) g[y * PW + x] = use[g[y * PW + x]];
     }
   }
 }
@@ -240,20 +242,42 @@ export function paint(img, plan, rows, pal, set, seed, cell) {
       }
     }
   };
-  // boulders on tiles with rock all round, each blocking its tile
-  const boulders = (name, rate) => {
-    for (let ty = 1; ty < H - 1; ty++) for (let tx = 1; tx < W - 1; tx++) {
-      let all = true;
-      for (let j = -1; j <= 1 && all; j++) for (let i = -1; i <= 1 && all; i++) all = at(tx + i, ty + j) === name && rows[ty + j][tx + i] !== 'x';
-      const zone = field(salt + 7, tx * TILE, ty * TILE, 6 * TILE) > 0.5;
-      if (!all || hash(salt, tx, ty, 60) >= rate * (zone ? 2.2 : 0.5)) continue;
-      if (put(kind_of(BOULDER, hash(salt, tx, ty, 61), hash(salt, tx, ty, 62)), tx, ty, (c) => c === name, 0, true)) block(tx, ty);
-    }
+  // clusters of two to four boulders, each with rock-turf and a shrub, six to ten a patch; a few stand against the grass edge.
+  // A boulder blocks its tile. Centres keep 7 tiles apart.
+  const WET = 'sdeh';
+  const dry = (tx, ty) => { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const l = rows[ty + j]?.[tx + i]; if (l === undefined || WET.includes(l)) return false; } return true; };
+  const boulder_clusters = (name) => {
+    const cand = [];
+    for (let ty = 1; ty < H - 1; ty++) for (let tx = 1; tx < W - 1; tx++) if (at(tx, ty) === name && rows[ty][tx] !== 'x' && dry(tx, ty)) cand.push([tx, ty]);
+    const edge = (tx, ty) => { for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) if (rows[ty + j]?.[tx + i] === 'g') return true; return false; };
+    cand.sort((a, b) => hash(salt, a[0], a[1], 90) - hash(salt, b[0], b[1], 90));
+    const want = 6 + Math.floor(hash(salt, 1, 1, 91) * 5), at_edge = 2 + Math.floor(hash(salt, 2, 2, 91) * 2), centres = [];
+    const far = ([x, y]) => centres.every(([cx, cy]) => Math.abs(cx - x) + Math.abs(cy - y) >= 7);
+    for (const c of cand) if (centres.length < at_edge && edge(...c) && far(c)) centres.push(c);
+    for (const c of cand) if (centres.length < want && far(c)) centres.push(c);
+    centres.forEach(([cx, cy], n) => {
+      const spots = [];
+      for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) spots.push([cx + i, cy + j, hash(salt, cx + i, cy + j, 92 + n)]);
+      spots.sort((a, b) => a[2] - b[2]);
+      const k = 2 + Math.floor(hash(salt, cx, cy, 93) * 3);
+      let placed = 0;
+      for (const [tx, ty] of spots.filter(([x, y]) => Math.abs(x - cx) <= 1 && Math.abs(y - cy) <= 1)) {
+        if (placed >= k) break;
+        if (at(tx, ty) !== name || rows[ty][tx] === 'x' || !dry(tx, ty)) continue;
+        if (put(kind_of(BOULDER, hash(salt, tx, ty, 61), hash(salt, tx, ty, 62)), tx, ty, (c) => c === name, 0, true)) { block(tx, ty); placed++; }
+      }
+      // turf and a shrub round the boulders
+      const around = spots.filter(([tx, ty]) => at(tx, ty) === name && rows[ty][tx] !== 'x' && Math.abs(tx - cx) <= 2 && Math.abs(ty - cy) <= 2);
+      for (let m = 0; m < Math.min(around.length, 2 + (hash(salt, cx, cy, 94) < 0.5 ? 1 : 0)); m++) {
+        const [tx, ty] = around[m], r = hash(salt, tx, ty, 95);
+        const kind = kind_of(m === 0 ? ROCK_TURF : r < 0.5 ? HEATHER : THORN, r, hash(salt, tx, ty, 96));
+        for (let n2 = 0; n2 < 3; n2++) if (put(kind, tx, ty, (c) => c === name, 5 + n2, false)) break;
+      }
+    });
   };
 
-  const count = (name) => ground.filter((c) => c === name).length;
   if (plan.rock) {
-    boulders('rock', 0.008 * W * H / Math.max(1, count('rock')));
+    boulder_clusters('rock');
     scatter('rock', ROCK_ZONES, ROCK_BETWEEN, 1.3, 0.22);
     reeds(rows, at, put, salt);
   }
