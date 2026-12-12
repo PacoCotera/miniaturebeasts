@@ -484,17 +484,17 @@ export function stepOf(locus, v) {
 // place to land (a named end is a place breeding can reach; a named value in the middle of a pool is
 // not). Monotone, so a range's ends quantise to the ends of its quantised children; idempotent.
 export function quantize(locus, v, bounds = valueRange(locus)) {
-  const { low: lo, size: s } = gridOf(locus), eps = 1e-9;
-  const kmin = Math.ceil((bounds[0] - lo) / s - eps), kmax = Math.floor((bounds[1] - lo) / s + eps);
+  const { low: lo, size } = gridOf(locus), eps = 1e-9;
+  const kmin = Math.ceil((bounds[0] - lo) / size - eps), kmax = Math.floor((bounds[1] - lo) / size + eps);
   if (kmin > kmax) throw new Error(`${locus.id}: no step inside [${bounds[0]}, ${bounds[1]}]`);
-  let best = stepValue(locus, Math.min(kmax, Math.max(kmin, Math.round((v - lo) / s))));
+  let best = stepValue(locus, Math.min(kmax, Math.max(kmin, Math.round((v - lo) / size))));
   for (const e of offStepEnds(locus, bounds)) if (Math.abs(e - v) < Math.abs(best - v)) best = e;
   return best;
 }
 // The ends of `bounds` that fall off the blend step (none when they sit on it).
 export function offStepEnds(locus, bounds) {
-  const [, hi] = valueRange(locus), { low: lo, size: s } = gridOf(locus);
-  return [...new Set(bounds)].filter((e) => e > lo && e < hi && Math.abs((e - lo) / s - Math.round((e - lo) / s)) * s > 1e-9);
+  const [, hi] = valueRange(locus), { low: lo, size } = gridOf(locus);
+  return [...new Set(bounds)].filter((e) => e > lo && e < hi && Math.abs((e - lo) / size - Math.round((e - lo) / size)) * size > 1e-9);
 }
 // The steps the eye can tell apart (gdd 7.3 line 5; engine job E1). A first guess of seven per scale (SCALE_STEPS); the art director sets
 // the real number scale by scale (SCALE_STEPS_BY, locus id -> count) and nothing else changes. Each step is a point of the fine blend step
