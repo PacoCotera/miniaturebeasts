@@ -159,7 +159,7 @@
   "history_kept_for": 2,
   "history_later_step": 1,
   "one_letter_names": {
-   "station": 13641
+   "station": 13640
   },
   "one_letter_fields": {
    "station": 1852
@@ -168,7 +168,7 @@
    "station": 9
   },
   "complexity": {
-   "count": 610,
+   "count": 608,
    "offenders": [
     "core/lint.mjs blank",
     "core/lint.mjs check",
@@ -584,7 +584,6 @@
     "station/src/intents/library.mjs speciesIntent",
     "station/src/intents/namer.mjs intent",
     "station/src/intents/nursery.mjs nurseryIntent",
-    "station/src/intents/nursery.mjs podIntent",
     "station/src/intents/pairing.mjs pairIntent",
     "station/src/intents/panel.mjs intent",
     "station/src/intents/pods.mjs readIntent",
@@ -661,7 +660,6 @@
     "station/src/specimen.mjs renderCell",
     "station/src/specimen.mjs renderSpecimen",
     "station/src/state.mjs applyRead",
-    "station/src/state.mjs benchWatch",
     "station/src/state.mjs claimExisting",
     "station/src/state.mjs dockKey",
     "station/src/state.mjs followName",
