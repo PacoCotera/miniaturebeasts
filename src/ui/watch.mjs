@@ -21,7 +21,7 @@ import {
 } from '../data/watch-words.mjs';
 import { fill, panel, dashed, brackets } from '../render/cargo.mjs';
 import { rect } from '../render/blit.mjs';
-import { screen_hide_band, screen_hide_message, screen_root } from './screen.mjs';
+import { screen_hide_message, screen_root } from './screen.mjs';
 import { bar_make, image_make, type_label_make, TYPE_NORMAL, COL_BONE, COL_MIST, COL_AMBER, COL_SOIL, COL_BARK } from './parts.mjs';
 import { topbar_make, topbar_put, topbar_title } from './topbar.mjs';
 import { line_make, line_show } from './line.mjs';
@@ -249,7 +249,6 @@ function card_show(view, game) {
 // her (not used by the card).
 export function watch_show(view, game, read) {
   watch_hide();
-  screen_hide_band();
   screen_hide_message();
   topbar_put(labels[L_TOP], 0);
   lv.obj_set_pos(labels[L_LINE], 0, BAR_H + VIEW_H);
