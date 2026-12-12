@@ -114,7 +114,7 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
     const mast = roundOf(sid, t.id) ?? [null, null, null], A = Z.sc.anchor, B = Z.sc.bar;
     [0, 0.5, 1].forEach((s, i) => { sc.ends.push({ cx: X(along(s)), cy: top + A.d / 2, d: A.d, master: mast[i], ...roundWindowOf(sid, t.id, i) }); if (i !== 1) text(model.ends[i / 2], clamp(X(along(s)) - Z.end.w / 2, Bt.x, Bt.right - Z.end.w), top + A.wordBase, A.role, "c", Z.end.w); });
     const chip = { master: reachChipOf(sid, t.id), ...roundWindowOf(sid, t.id, 2) };   // the far end: the signed reach chip
-    if (far) sc.ends.push({ cx: X(1), cy: top + A.d / 2, d: A.d, ...chip });
+    if (far) sc.ends.push({ ...sc.ends[0], cx: X(1), ...chip });
     const farLeft = clamp(X(1) - Z.end.w / 2, Bt.x, Bt.right - Z.end.w);
     if (far) text(spec.strings.cassette.pastBig, farLeft, top + A.wordBase, reach.farRole, "c", Z.end.w);
     sc.bar = { x0: Z.x0, x1: Z.x1, y: top + B.y, h: B.h, over: B.over, grad: (Z.grads[t.id] ?? Z.grads.default).map(hexRGB), ticks: [0, 0.5, 1].map((s) => X(along(s))), reach: far ? X(along(1)) : null, tick: [top + B.tick[0], top + B.tick[1]] };
