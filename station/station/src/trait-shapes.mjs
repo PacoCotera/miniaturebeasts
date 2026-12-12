@@ -31,6 +31,18 @@ const at = (lo, hi, v) => (hi > lo ? clamp01((v - lo) / (hi - lo)) : 0.5);
 // A raw catalogue value (what the cross forecast gives: a pair's land range and its parents) as a place on the kind's bar, 0..1 (the same mapping the dots use).
 export function scaleAt(frame, trait, value) { const { lo, hi } = rangeOf(frame, trait); return at(lo, hi, value); }
 
+// How far a scale reaches past the kind's high end (the Loika's Signature size, past big): the place of the farthest copy the kind's rules
+// know, on the same 0..1 as the bar (1 is the high end; a quarter past it is 1.25), or null for a scale with nothing past its end.
+export function reachPlace(frame, trait) {
+  const { locus, lo, hi } = rangeOf(frame, trait), far = Math.max(...locus.alleles.map((allele) => allele.value));
+  return far > hi && hi > lo ? (far - lo) / (hi - lo) : null;
+}
+// The place of one copy past the kind's high end (1.25 for the far copy), or null for a copy inside the range.
+export function copyReach(frame, trait, copy) {
+  const { locus, lo, hi } = rangeOf(frame, trait), value = copyValue(locus, copy);
+  return value > hi && hi > lo ? (value - lo) / (hi - lo) : null;
+}
+
 // Where a genome stands on a scale: its two copies and their mean (0..1 of the kind's range).
 export function scalePlace(frame, trait, genome) {
   const { locus, lo, hi } = rangeOf(frame, trait), cs = genome.loci[trait.loci[0]];

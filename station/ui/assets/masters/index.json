@@ -3847,6 +3847,7 @@
   "trait-S01-signature-size-large-104x96": {"group":"pods","w":104,"h":96,"bytes":6716,"sha":"ea26be53cd57"},
   "trait-S01-signature-size-large-128x160": {"group":"pods","w":128,"h":160,"bytes":12370,"sha":"82f3d422e8a0"},
   "trait-S01-signature-size-large-144x176": {"group":"pods","w":144,"h":176,"bytes":14836,"sha":"3c6bc5d9e4cc"},
+  "trait-S01-signature-size-reach-128x160": {"group":"pods","w":128,"h":160,"bytes":13327,"sha":"b23e31ce661d"},
   "trait-S01-signature-size-small-104x160": {"group":"pods","w":104,"h":160,"bytes":9364,"sha":"a16329129d4a"},
   "trait-S01-signature-size-small-104x64": {"group":"pods","w":104,"h":64,"bytes":4496,"sha":"011b4533a0d1"},
   "trait-S01-signature-size-small-104x96": {"group":"pods","w":104,"h":96,"bytes":6449,"sha":"8eeb034199b8"},
