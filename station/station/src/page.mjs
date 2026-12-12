@@ -31,10 +31,19 @@ const CLOSE_OWN = { S01: { coat: [0.30, 0.52], face: [0.589, 0.435] }, S05: { fa
 // A trait whose place is not its chapter's: the Library's page for a kind rings the trait in hand,
 // so the Shape chapter's Head sits on the head and not on the crown its other traits share.
 const CLOSE_TRAIT = { S01: { head: PLACES.S01.face.at } };
-// A stand with its own crown has its own place: the signed larger crown (stands.mjs, coat "...+reach") carries the ring on its middle leaf. Each marking's picture keeps its own pose (spots faces left, the others right), so the place is set per picture, by the lay picture of the coat ("plain" for none).
-const CLOSE_REACH = { S01: { shape: { plain: [0.41, 0.18], "lay-spots": [0.39, 0.16], "lay-saddle": [0.60, 0.17], "lay-patches": [0.59, 0.18], "lay-gradient": [0.59, 0.18], "lay-bands": [0.565, 0.18] } } };
+// A stand with its own crown has its own place: the signed larger crown (stands.mjs, coat "...+reach") carries the ring on its middle leaf.
+// Each marking's picture keeps its own pose (spots faces left, the others right), so the place is set per picture, by the coat's lay picture ("plain" for none).
+const REACH_SHAPE = {
+  plain: [0.41, 0.18], "lay-spots": [0.39, 0.16], "lay-saddle": [0.60, 0.17],
+  "lay-patches": [0.59, 0.18], "lay-gradient": [0.59, 0.18], "lay-bands": [0.565, 0.18],
+};
+const CLOSE_REACH = { S01: { shape: REACH_SHAPE } };
+const reachPlace = (species, chapterId, coat) => {
+  const parts = coat?.endsWith("+reach") ? coat.split("+") : null;
+  return parts ? CLOSE_REACH[species]?.[chapterId]?.[parts.length > 2 ? parts[1] : "plain"] : null;
+};
 export function closeOf(species, chapterId, traitId = null, coat = null) {
-  const parts = coat?.endsWith("+reach") ? coat.split("+") : null, reach = parts ? CLOSE_REACH[species]?.[chapterId]?.[parts.length > 2 ? parts[1] : "plain"] : null; if (reach) return reach;
+  const reach = reachPlace(species, chapterId, coat); if (reach) return reach;
   const own = CLOSE_TRAIT[species]?.[traitId] ?? CLOSE_OWN[species]?.[chapterId]; if (own) return own;
   const s = PAGE_SPOTS[species]?.[chapterId]; return s ? [(s.line[2] - PAGE_BODY_BOX.x) / PAGE_BODY_BOX.w, (s.line[3] - PAGE_BODY_BOX.y) / ((PAGE_BODY_BOX.w * 312) / 304)] : [0.5, 0.5];
 }

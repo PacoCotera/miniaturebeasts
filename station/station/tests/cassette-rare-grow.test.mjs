@@ -136,8 +136,11 @@ test("the ring of her Shape chapter stands on the signed larger crown only for t
 });
 
 test("all 54 coats wear their own larger crown, and the ring has a place on each", () => {
-  const M = readIndex(path.resolve(here, "../../ui/assets/masters")).masters;
-  for (const id of Object.keys(M).filter((k) => k.includes("signature-reach"))) placeMaster({ id, w: M[id].w, h: M[id].h, file: M[id].file, hash: M[id].sha256, signed: "test", status: "master" }, { w: M[id].w, h: M[id].h, rgba: () => new Uint8ClampedArray(0) });
+  const masters = readIndex(path.resolve(here, "../../ui/assets/masters")).masters;
+  const pixels = { w: 304, h: 312, rgba: () => new Uint8ClampedArray(0) };
+  for (const id of Object.keys(masters).filter((k) => k.includes("signature-reach"))) {
+    placeMaster({ id, w: 304, h: 312, file: masters[id].file, hash: masters[id].sha256, signed: "test", status: "master" }, pixels);
+  }
   const lays = [null, ...Object.values(MARKED_PICTURE)]; let n = 0;
   for (const t of ["redder", "between", "yellower"]) for (const sh of ["dark", "between", "light"]) for (const lay of lays) {
     const coat = `${t}-${sh}${lay ? "+" + lay : ""}+reach`, m = coatMaster("mibi-adult-S01-304x312", "S01", coat);
@@ -147,5 +150,6 @@ test("all 54 coats wear their own larger crown, and the ring has a place on each
     assert.notEqual(coatMaster("mibi-adult-S01-calm-304x312", "S01", coat), m, "a room pose keeps the usual crown");
   }
   assert.equal(n, 54);
-  assert.notDeepEqual(closeOf("S01", "shape", null, "between-dark+lay-spots+reach"), closeOf("S01", "shape", null, "between-dark+lay-saddle+reach"), "each picture keeps its own pose");
+  const place = (lay) => closeOf("S01", "shape", null, `between-dark+${lay}+reach`);
+  assert.notDeepEqual(place("lay-spots"), place("lay-saddle"), "each picture keeps its own pose");
 });

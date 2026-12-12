@@ -37,9 +37,11 @@ function plainCoatMaster(id, species, coat) {
 }
 export const coatMaster = (id, species, coat) => (coat?.endsWith("+reach")
   ? reachMaster(id, species, coat.slice(0, -6)) ?? plainCoatMaster(id, species, coat.slice(0, -6)) : plainCoatMaster(id, species, coat));
-// The signed crown's master of a coat at the id's own size (the one size painted), or null: mibi-adult-S01-<tint>-<shade>[-lay-<marking>]-signature-reach-304x312.
+// The signed crown's master of a coat at the id's own size (the one size painted), or null:
+// mibi-adult-S01-<tint>-<shade>[-lay-<marking>]-signature-reach-304x312.
 function reachMaster(id, species, coat) {
-  const [c, lay] = coat.split("+"), size = /-(\d+)x(\d+)$/.exec(id), crown = id.replace(`-${species}-`, `-${species}-${c}${lay ? "-" + lay : ""}-signature-reach-`);
+  const [base, lay] = coat.split("+"), size = /-(\d+)x(\d+)$/.exec(id);
+  const crown = id.replace(`-${species}-`, `-${species}-${base}${lay ? "-" + lay : ""}-signature-reach-`);
   return size && crown !== id && placedAt(crown, +size[1], +size[2]) ? crown : null;
 }
 // { stage, size, step }: stage "juvenile" with the juvenile's size when step 2 applies, else the asked stage and size (step 1: the adult stand is placed; step 3: the genome stand-in)
