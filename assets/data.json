@@ -24,7 +24,7 @@
   {
    "name": "words/cassette-words",
    "file": "src/data/cassette-words.mjs",
-   "sha256": "f67c39a94162b0125eaf4bcaf64e28efbe55889a9772e0ef4f47ee852fc220e2",
+   "sha256": "65792b016d8498f3fb6809265675b702883dbc0dc9b433b27893270663a3699d",
    "origin": "ours",
    "given_by": "the walkthrough of the cassettes (picture 1, owner 12-11, tools/credit-runner/runs/cassettes-pictures-2/walk.md): the card's words, written with the screen; the editor's to replace",
    "made": "typed",

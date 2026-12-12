@@ -13,6 +13,8 @@ import { night_fall } from './night.mjs';
 import { status_new, status_fill } from './status.mjs';
 import { lines_message } from '../ui/lines.mjs';
 import { loika_name } from '../data/loika-names.mjs';
+import { cassette_case_name, cassette_case_lines } from '../ui/cassette-lines.mjs';
+import { type_w, type_clean } from '../ui/type.mjs';
 
 import { night_rec_set } from '../state/night.mjs';
 import { her_keep_put, her_keep_place } from '../state/her.mjs';
@@ -37,7 +39,7 @@ function field() {
   game.cell = CELL;
   cassette_set(game.cassette, [{ owner: OWNER, looks: ['shade: light', 'markings: patches'] }]);
   her_keep_place(game.her, OWNER, CELL);
-  her_keep_put(game.her, OWNER, PART_NIGHT, 3 * 256 + 4, HINT_BED);   // her bed: tile (4, 3)
+  her_keep_put(game.her, OWNER, PART_NIGHT, 3 * 256 + 4, HINT_BED);   // her bed: tile (4, 3); the cassette lies beside it, on (3, 2)
   return { game, lv: level_make(place_hand(6, 6), Uint8Array.from([0, 1])) };
 }
 
@@ -53,7 +55,31 @@ test('a cassette waits until all three habits are noted, then lies at her bed', 
   note(game, [HAB_SHAKE]);
   cassettes_after_act(game, lv);
   assert.equal(game.cassette.state[0], CASSETTE_GROUND);
-  assert.equal(cassette_at(game.cassette, CELL, 4, 3), 0);
+  assert.equal(cassette_at(game.cassette, CELL, 3, 2), 0);
+});
+
+test('it lies on a free tile beside her bed, never on the bed and never on the place edge', () => {
+  const { game, lv } = field();
+  note(game, [HAB_SLEEP, HAB_CALM, HAB_SHAKE]);
+  her_keep_put(game.her, OWNER, PART_NIGHT, 0, HINT_BED);   // a bed in the corner (0, 0): the rim of the grid is no stand
+  cassettes_after_act(game, lv);
+  assert.equal(game.cassette.state[0], CASSETTE_GROUND);
+  assert.equal(cassette_at(game.cassette, CELL, 0, 0), CASSETTE_NONE);
+  assert.equal(cassette_at(game.cassette, CELL, 1, 1), 0);
+});
+
+test('it skips a tile a pod or another cassette holds', () => {
+  const { game, lv } = field();
+  cassette_set(game.cassette, [{ owner: OWNER, looks: ['a'] }, { owner: OWNER + 1, looks: ['b'] }]);
+  her_keep_place(game.her, OWNER + 1, CELL);
+  her_keep_put(game.her, OWNER + 1, PART_NIGHT, 3 * 256 + 4, HINT_BED);   // the same bed
+  night_rec_set(game.night, OWNER + 1, HAB_SLEEP, REC_NOTED);
+  night_rec_set(game.night, OWNER + 1, HAB_CALM, REC_NOTED);
+  night_rec_set(game.night, OWNER + 1, HAB_SHAKE, REC_NOTED);
+  note(game, [HAB_SLEEP, HAB_CALM, HAB_SHAKE]);
+  cassettes_after_act(game, lv);
+  assert.equal(cassette_at(game.cassette, CELL, 3, 2), 0);
+  assert.equal(cassette_at(game.cassette, CELL, 4, 2), 1);   // the next free tile of the ring
 });
 
 test('it lies only in the place her bed is in, and the next act does not move it', () => {
@@ -66,7 +92,7 @@ test('it lies only in the place her bed is in, and the next act does not move it
   cassettes_after_act(game, lv);
   her_keep_put(game.her, OWNER, PART_NIGHT, 5 * 256 + 5, HINT_BED);
   cassettes_after_act(game, lv);
-  assert.equal(cassette_at(game.cassette, CELL, 4, 3), 0);
+  assert.equal(cassette_at(game.cassette, CELL, 3, 2), 0);
 });
 
 test('the front of the tile it lies on is the cassette; ✓ looks, then takes', () => {
@@ -74,10 +100,10 @@ test('the front of the tile it lies on is the cassette; ✓ looks, then takes', 
   note(game, [HAB_SLEEP, HAB_CALM, HAB_SHAKE]);
   cassettes_after_act(game, lv);
   const front = front_new();
-  front_at(game, lv, 4, 3, front);
+  front_at(game, lv, 3, 2, front);
   assert.equal(front.kind, FRONT_CASSETTE);
   assert.equal(front.slot, 0);
-  front_at(game, lv, 3, 3, front);
+  front_at(game, lv, 4, 3, front);   // her bed's own tile: nothing lies on it
   assert.equal(front.kind, FRONT_NONE);
   assert.equal(cassettes_check(game, 0), CHECK_LOOK_CASSETTE);
   assert.equal(cassettes_confirm(game, 0), 0);          // the card opens: nothing is spent
@@ -88,7 +114,7 @@ test('the front of the tile it lies on is the cassette; ✓ looks, then takes', 
   assert.equal(game.cassette.state[0], CASSETTE_CARRIED);
   assert.equal(game.msg_kind, MSG_TOOK_CASSETTE);
   assert.equal(game.cassette.card, CASSETTE_NONE);
-  assert.equal(cassette_at(game.cassette, CELL, 4, 3), CASSETTE_NONE);
+  assert.equal(cassette_at(game.cassette, CELL, 3, 2), CASSETTE_NONE);
   cassettes_after_act(game, lv);   // taken once: it does not come back
   assert.equal(game.cassette.state[0], CASSETTE_CARRIED);
   assert.equal(cassette_carried(game.cassette), 1);
@@ -155,14 +181,14 @@ test('the check button marks a cassette in front with the amber corners, to look
   note(game, [HAB_SLEEP, HAB_CALM, HAB_SHAKE]);
   cassettes_after_act(game, lv);
   const st = status_new();
-  game.x = 4; game.y = 4; game.facing = 0;
+  game.x = 3; game.y = 3; game.facing = 0;
   status_fill(st, game, lv);
   assert.equal(st.check, CHECK_LOOK_CASSETTE);
-  assert.deepEqual([st.mark_x, st.mark_y], [4, 3]);
+  assert.deepEqual([st.mark_x, st.mark_y], [3, 2]);
   game.cassette.card = 0;
   status_fill(st, game, lv);
   assert.equal(st.check, CHECK_TAKE_CASSETTE);
-  assert.deepEqual([st.mark_x, st.mark_y], [4, 3]);
+  assert.deepEqual([st.mark_x, st.mark_y], [3, 2]);
 });
 
 test('at a dock the carried cassette is handed over with its genes and leaves the satchel; it is kept and written again', () => {
@@ -203,4 +229,20 @@ test('the dock row says where the cassette was found: its cell stays when it is 
   land[cell] = 4;   // water names no place
   assert.equal('place' in cassette_dock_rows(game.cassette, game.night.name_no, 7, land)[0], false);
   assert.equal('place' in cassette_dock_rows(game.cassette, game.night.name_no, 7)[0], false);
+});
+
+test('the Case says "A rare cassette" and its lines hold whole parts, the ordinary one packed', () => {
+  const names = new Uint8Array(100);
+  names[OWNER] = 30;   // Gale
+  const game = game_new();
+  cassette_set(game.cassette, [
+    { owner: OWNER, looks: ['signature size: past big'], rare: true },
+    { owner: OWNER, looks: ['leg girth: slim', 'eye spacing: close', 'tail length: short'] },
+  ]);
+  assert.equal(cassette_case_name(true), 'A rare cassette');
+  assert.equal(cassette_case_name(false), 'A cassette');
+  assert.deepEqual(cassette_case_lines(game.cassette, names, 0, 340), ["by Gale's bed · one copy", 'signature size: past big']);
+  const [first, second] = cassette_case_lines(game.cassette, names, 1, 340);
+  assert.equal(first + ' · ' + second, "by Gale's bed · leg girth: slim · eye spacing: close · tail length: short");
+  for (const line of [first, second]) assert.ok(type_w(type_clean(line), false, 2) <= 340);
 });
