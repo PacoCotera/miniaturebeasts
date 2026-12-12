@@ -7,7 +7,7 @@ import { fill, capLine } from "./words.mjs";
 
 // The key of the Station's index of the sleeping realms it keeps a copy of (sleep.mjs INDEX_KEY, held equal by the test; nothing here imports the sequence).
 export const SLEEP_INDEX_KEY = "mbrw-sleep-index";
-export const TARGETS = ["realm", "companion", "sleeping", "sleep"];
+export const TARGETS = ["realm", "companion", "sleeping", "rest", "sleep"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const dayWords = (ms) => { const d = new Date(typeof ms === "number" && ms > 0 ? ms : NaN); return Number.isFinite(d.getTime()) ? `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}` : ""; };
 
@@ -28,13 +28,14 @@ export function realmFacts(m, spec) {
 }
 
 export function settingsBuild(m, spec) {
-  const Sg = spec.strings, R = Sg.rows, D = Sg.detail, f = realmFacts(m, spec), block = sleepBlock(m), c = m.companion, count = m.sleeping ?? 0;
+  const Sg = spec.strings, R = Sg.rows, D = Sg.detail, f = realmFacts(m, spec), block = sleepBlock(m), c = m.companion, count = m.sleeping ?? 0, onLand = m.settings?.restOn === "land";
   const state = m.docked ? Sg.state.docked : Sg.state.away;
   const cur = TARGETS.includes(m.ui?.f) ? m.ui.f : spec.focus.initial;
   const rows = {
     realm: { sub: f.began ? fill(R.realm.sub, { began: f.began }) : R.realm.subNoDate },
     companion: { sub: c ? fill(R.companion.sub, { name: c.name, state }) : R.companion.subNone },
     sleeping: { sub: count ? fill(R.sleeping.count, { n: count }) : R.sleeping.none },
+    rest: { sub: R.rest[onLand ? "land" : "room"] },
     sleep: { sub: block ? Sg.reasons[block] : R.sleep.sub, dim: !!block },
   };
   const detail = { key: cur, title: "", blocks: [], foot: "" };
@@ -43,7 +44,11 @@ export function settingsBuild(m, spec) {
     detail.title = D.companion.title;
     detail.blocks.push({ kind: "facts", text: c ? capLine(fill(D.companion.facts, { name: c.name, state, since: dayWords(c.since) || D.companion.sinceNone })) : D.companion.factsNone });
   } else if (cur === "sleeping") { detail.title = D.sleeping.title; detail.blocks.push({ kind: "facts", text: count ? fill(D.sleeping.count, { n: count }) : D.sleeping.none }); }
-  else {
+  else if (cur === "rest") {
+    const Z = D.rest; detail.title = Z.title;
+    detail.blocks.push({ kind: "para", text: Z.para }, { kind: "facts", text: onLand ? (S.tuckedAway(m.st).length ? Z.land : Z.landNone) : Z.room });
+    detail.foot = Z.foot;
+  } else {
     const Z = D.sleep; detail.title = Z.title;
     for (const p of Z.paras) detail.blocks.push({ kind: "para", text: p });
     if (block) detail.blocks.push({ kind: "notice", text: Sg.reasons[block] });

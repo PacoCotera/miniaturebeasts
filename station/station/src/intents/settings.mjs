@@ -4,7 +4,8 @@
 // The ring moved to a row (the face says `realm`, `companion`, `sleeping` or `sleep`): Settings keeps it.
 export function focus(h, target) { h.ui.settings.f = target; }
 
-// `target`: realm | companion | sleeping | sleep.
+// `target`: realm | companion | sleeping | rest | sleep.
 export function intent(h, target, verb) {
+  if (verb === "confirm" && target === "rest") { h.saveSettings({ restOn: h.settings.restOn === "land" ? "room" : "land" }); return; }   // The Station rests on: a room (today's rest) or your land; saved with the settings
   if (verb === "back") { h.ui.home.f = "settings"; h.goto("home"); return; }
 }

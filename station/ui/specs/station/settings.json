@@ -59,8 +59,13 @@
    "component": "panel",
    "build": "row"
   },
-  "sleep": {
+  "rest": {
    "rect": [48, 336, 400, 72],
+   "component": "panel",
+   "build": "row"
+  },
+  "sleep": {
+   "rect": [48, 424, 400, 72],
    "component": "panel",
    "build": "row"
   },
@@ -70,7 +75,7 @@
    "build": "hairline",
    "dash": [4, 4],
    "colour": "bevel",
-   "note": "the dashed rule between the three rows that only read and the one that acts"
+   "note": "the dashed rule between the three rows that only read and the two that act"
   },
   "detail": {
    "rect": [480, 72, 496, 432],
@@ -112,13 +117,15 @@
    "fallback": "none",
    "realm": {"up": "none", "down": "companion", "left": "none", "right": "none"},
    "companion": {"up": "realm", "down": "sleeping", "left": "none", "right": "none"},
-   "sleeping": {"up": "companion", "down": "sleep", "left": "none", "right": "none"},
-   "sleep": {"up": "sleeping", "down": "none", "left": "none", "right": "none"}
+   "sleeping": {"up": "companion", "down": "rest", "left": "none", "right": "none"},
+   "rest": {"up": "sleeping", "down": "sleep", "left": "none", "right": "none"},
+   "sleep": {"up": "rest", "down": "none", "left": "none", "right": "none"}
   },
   "targets": {
    "realm": {"group": "realm", "shape": {"rect": 8}, "box": "regions.realm.rect", "lift": 0},
    "companion": {"group": "companion", "shape": {"rect": 8}, "box": "regions.companion.rect", "lift": 0},
    "sleeping": {"group": "sleeping", "shape": {"rect": 8}, "box": "regions.sleeping.rect", "lift": 0},
+   "rest": {"group": "rest", "shape": {"rect": 8}, "box": "regions.rest.rect", "lift": 0},
    "sleep": {"group": "sleep", "shape": {"rect": 8}, "box": "regions.sleep.rect", "lift": 0}
   },
   "vectors": [
@@ -131,18 +138,22 @@
    {"from": "companion", "key": "left", "to": "companion"},
    {"from": "companion", "key": "right", "to": "companion"},
    {"from": "sleeping", "key": "up", "to": "companion"},
-   {"from": "sleeping", "key": "down", "to": "sleep"},
+   {"from": "sleeping", "key": "down", "to": "rest"},
    {"from": "sleeping", "key": "left", "to": "sleeping"},
    {"from": "sleeping", "key": "right", "to": "sleeping"},
-   {"from": "sleep", "key": "up", "to": "sleeping"},
+   {"from": "rest", "key": "up", "to": "sleeping"},
+   {"from": "rest", "key": "down", "to": "sleep"},
+   {"from": "rest", "key": "left", "to": "rest"},
+   {"from": "rest", "key": "right", "to": "rest"},
+   {"from": "sleep", "key": "up", "to": "rest"},
    {"from": "sleep", "key": "down", "to": "sleep"},
    {"from": "sleep", "key": "left", "to": "sleep"},
    {"from": "sleep", "key": "right", "to": "sleep"}
   ]
  },
  "keys": {
-  "pad": "focus.graph: ▲ ▼ between the four rows",
-  "confirm": "nothing yet on any row: the plates that Put this realm to sleep opens are the next ticket's",
+  "pad": "focus.graph: ▲ ▼ between the five rows",
+  "confirm": "on The Station rests on: a room or your land (settings.restOn); on no other row yet: the plates that Put this realm to sleep opens are the next ticket's",
   "back": "Home, the ring on the Settings knob",
   "room": "as everywhere (frame.json navigation.roomKeys)"
  },
@@ -170,6 +181,11 @@
     "none": "None yet",
     "count": "{n} kept"
    },
+   "rest": {
+    "title": "The Station rests on",
+    "room": "A room",
+    "land": "Your land"
+   },
    "sleep": {
     "title": "Put this realm to sleep",
     "sub": "Kept at the dock · a new realm begins"
@@ -196,6 +212,14 @@
     "title": "Sleeping realms",
     "none": "None yet",
     "count": "{n} sleeping, newest first"
+   },
+   "rest": {
+    "title": "The Station rests on",
+    "para": "After a minute without a touch the Station rests. It can rest on a room, or on your land: no bars, no words, the view drifting from mibi to mibi.",
+    "room": "Now: a room.",
+    "land": "Now: your land.",
+    "landNone": "Now: your land. Nobody lives there yet, so the Station rests on a room until someone does.",
+    "foot": "Press ✓ to change it."
    },
    "sleep": {
     "title": "Put this realm to sleep",
