@@ -114,9 +114,12 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
     const near = others.map((o) => ({ mibi: o, at: scalePlace(fr, t, o.genome)?.shows })).filter((x) => x.at != null);
     spreadPins(near.map((x) => x.at), pts).forEach((at, i) => {
       const o = near[i].mibi; sc.pins.push({ x: X(at), top: pinTop, face: faceOf(sid, o, fr), her: false }); pts.push(at); text(S.cap(o.name), X(at) - P.w / 2, pinTop + P.name, P.role, "c", P.w); });
+    // the small cassette stands above its mark; where that is over the word of a bar's end (the end's words are above the bar) it stands under the mark
+    const endBoxes = [0, 1].map((i) => { const left = clamp(X(i) - Z.end.w / 2, Bt.x, Bt.right - Z.end.w); return [left, left + Z.end.w]; });
     const cassAt = (x) => {
       const cass = Z.sc.cass, y = top + Z.sc.cop.cy, high = Z.sc.cop.h;
-      return { x, y, h: high, icon: [x - cass.d / 2, y - high / 2 - cass.gap - cass.d, cass.d, cass.radius] };
+      const overWord = endBoxes.some(([from, to]) => x + cass.d / 2 > from && x - cass.d / 2 < to);
+      return { x, y, h: high, icon: [x - cass.d / 2, overWord ? y + high / 2 + cass.gap : y - high / 2 - cass.gap - cass.d, cass.d, cass.radius] };
     };
     // the copy the cassette wrote: a blue mark with the small cassette above it (the mark is her own
     // copy's place; the two copies show only after the lens, this one always), the key at the foot says whose

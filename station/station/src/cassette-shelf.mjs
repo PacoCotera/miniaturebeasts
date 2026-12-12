@@ -10,7 +10,7 @@ import { lookName } from "./nursery.mjs";
 import { shelfCassettes } from "./cassette-use.mjs";
 
 // What the cassette carries, in the cassette's order: [{ locus, trait, shape, word (the look), name
-// ("light shade", "patches"), at (a scale's place 0..1, else null), index (the trait's place in the kind) }]
+// ("light shade", "patches"), phrase ("leg girth: between", the trait first), at (a scale's place 0..1, else null), index (the trait's place in the kind) }]
 export function carriesOf(row) {
   const fr = frameOf(row.cassette.species); if (!fr) return [];
   const traits = fr.chapters.flatMap((chapter) => chapter.traits);
@@ -19,7 +19,7 @@ export function carriesOf(row) {
     const shape = shapeOf(fr, trait), only = { loci: { [locus]: [copy, copy] } };
     const word = trait.loci.length === 1 ? String(lookOf(fr, trait, only)) : String(copy);
     return {
-      locus, trait, shape, word, name: lookName(shape === "scale", word, trait.name),
+      locus, trait, shape, word, name: lookName(shape === "scale", word, trait.name), phrase: `${trait.name.toLowerCase()}: ${word}`,
       at: shape === "scale" ? scalePlace(fr, trait, only)?.shows ?? null : null, index: traits.indexOf(trait)
     };
   }).filter(Boolean);
@@ -29,7 +29,7 @@ export function carriesOf(row) {
 export const cassetteRows = (st) => shelfCassettes(st).map((row) => ({
   key: "cassette:" + row.key, kind: "cassette", id: row.key, species: row.cassette.species, owner: S.cap(row.name),
   place: S.PLACE_WORD[row.place] ?? null, placeKey: row.place ?? null,
-  carries: carriesOf(row).map((look) => look.name).join(", "), row }));
+  carries: carriesOf(row).map((look) => look.phrase).join("; "), row }));
 
 // What a cassette gave her (the hatch card and her page; cassettes-hatch-1): from her own record
 // (mibi.cassette: key, name, looks, at) and her genome, the copy the cassette wrote at each look,
