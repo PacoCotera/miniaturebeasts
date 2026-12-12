@@ -271,19 +271,26 @@ function covered(src, wholeWidth, [width, height], [left, top, across, down], cr
 
 const pictureOf = ([width, height], out) => ({ w: width, h: height, rgba: () => out });
 
-// A patch's painting drawn smaller (the offer, land-patch-1): each output pixel is the average of the patch's pixels it covers, with its top
-// left at `left`, `top`; what falls outside the picture is left out.
+// A patch's painting drawn smaller (the offer, land-patch-1): each output pixel is the average of the patch's pixels it covers, with
+// its top left at `left`, `top`; what falls outside the picture is left out.
 function setScaled(out, [width, height], patch, [left, top], scale) {
-  const across = Math.round(patch.w * scale), down = Math.round(patch.h * scale), src = patch.rgba;
+  const across = Math.round(patch.w * scale), down = Math.round(patch.h * scale);
   for (let row = 0; row < down; row++) for (let col = 0; col < across; col++) {
     const at = [left + col, top + row]; if (at[0] < 0 || at[1] < 0 || at[0] >= width || at[1] >= height) continue;
-    const x0 = Math.floor(col / scale), x1 = Math.max(x0 + 1, Math.ceil((col + 1) / scale)), y0 = Math.floor(row / scale), y1 = Math.max(y0 + 1, Math.ceil((row + 1) / scale));
-    const sum = [0, 0, 0]; let count = 0;
-    for (let y = y0; y < Math.min(y1, patch.h); y++) for (let x = x0; x < Math.min(x1, patch.w); x++, count++) {
-      for (let channel = 0; channel < 3; channel++) sum[channel] += src[(y * patch.w + x) * 4 + channel];
-    }
-    if (count) out.set(sum.map((total) => Math.round(total / count)).concat(255), (at[1] * width + at[0]) * 4);
+    const colour = averageOf(patch, [col, row].map((n) => [n / scale, (n + 1) / scale]));
+    if (colour) out.set(colour, (at[1] * width + at[0]) * 4);
   }
+}
+
+// The average colour of the patch's pixels in the box [[x0, x1], [y0, y1]] (at least one pixel), or null outside the patch.
+function averageOf(patch, [[x0, x1], [y0, y1]]) {
+  const sum = [0, 0, 0, 255], first = [Math.floor(x0), Math.floor(y0)];
+  const last = [Math.max(first[0] + 1, Math.ceil(x1)), Math.max(first[1] + 1, Math.ceil(y1))];
+  let count = 0;
+  for (let y = first[1]; y < Math.min(last[1], patch.h); y++) for (let x = first[0]; x < Math.min(last[0], patch.w); x++, count++) {
+    for (let channel = 0; channel < 3; channel++) sum[channel] += patch.rgba[(y * patch.w + x) * 4 + channel];
+  }
+  return count ? sum.map((total, channel) => (channel < 3 ? Math.round(total / count) : 255)) : null;
 }
 
 // A frame round a rect: `width` px, drawn inside it.

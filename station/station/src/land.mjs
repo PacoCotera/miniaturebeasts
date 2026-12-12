@@ -27,7 +27,7 @@ export const landPatchOf = (seed) => LAND_PATCHES[(seed >>> 0) % LAND_PATCHES.le
 // More than one patch (land-patch-1): st.patches lists the patches that joined after the first, { id, kind } (the kind that came home and
 // joined for them); no list is the one patch of an older save. The first patch is the seed's and belongs to the Loika (FIRST_KIND), whose
 // home it is: only the other home kinds bring a patch. JOIN_ORDER is the one table of which shipped patch joins for a kind: the ones with
-// the most of the kind's home ground (the first liked class, counted over the shipped patches), best first; the best not yet on the land joins.
+// the most of the kind's home ground (its first liked class, counted over the patches), best first; the best not yet on the land joins.
 export const FIRST_KIND = "S01";
 export const JOIN_ORDER = {
   S02: ["6-198", "2-266"],   // Untuva: open grass
@@ -46,7 +46,11 @@ export const waitingKind = (st, kinds) => kinds.find((kind) => joinFor(st, kind)
 // The land as it would be with the patch for `species` joined (st itself is not changed).
 export const withJoined = (st, species) => ({ ...st, patches: [...(st.patches ?? []), { id: joinFor(st, species), kind: species }] });
 // The patch joins for good.
-export function joinPatch(st, species) { const id = joinFor(st, species); if (id) (st.patches ??= []).push({ id, kind: species }); return id; }
+export function joinPatch(st, species) {
+  const id = joinFor(st, species);
+  if (id) (st.patches ??= []).push({ id, kind: species });
+  return id;
+}
 
 // Where a kind likes to stand, most liked first (the kind's own word to editorial: a first rule, not a spec). The seed of the mibi chooses
 // among the first four present classes, the most liked the most often (4, 3, 2, 1 parts); never on a blocked tile and never on deep water.

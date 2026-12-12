@@ -75,7 +75,7 @@ export const byLand = (one, two) => (one.pi ?? 0) - (two.pi ?? 0) || one.x - two
 // Who is ringed: the one the host holds when she is on the land, else the first.
 export const ringedOf = (mibis, ring) => mibis.find((one) => one.id === ring) ?? mibis[0] ?? null;
 
-// The close view's ◀ and ▶: the land from left to right (then back to front, then id), patch after patch; past the last comes the first, and back.
+// The close view's ◀ and ▶: the land patch after patch, each left to right (then back to front, then id); past the last comes the first.
 // Every mibi on the land is reached by either key alone.
 export function ringAround(mibis, id, dir) {
   const step = { left: -1, right: 1 }[dir]; if (!step) return null;
@@ -337,11 +337,18 @@ const followed = (model, zone) => {
 // The species of the kind that is home with no patch of its own yet, the first such kind among those on the land (null: none).
 export const waitingOf = (st) => waitingKind(st, S.tuckedAway(st).map((one) => S.speciesOf(one)));
 
+// The whole view's foot: her name and where she stands; while a kind waits for its patch it says so instead (her name is on her label).
+function wholeLine(st, Sg, ringed) {
+  const name = ringed ? S.cap(ringed.name) : "", where = ringed ? Sg.where[ringed.where] ?? "" : "";
+  const own = ringed ? fill(Sg.ringed, { name, where }) : landWord(st, Sg.foot);
+  return { ok: ringed ? fill(Sg.ok, { name }) : null, back: landWord(st, Sg.crumb), subject: waitingOf(st) ? Sg.waits : own, need: "" };
+}
+
 export function landView(view, model, spec, req) {
   if (followed(model, spec.regions.page.land)) return closeView(view, model, spec, req);
   const { st, ui } = model, zone = spec.regions.page.land, Sg = spec.strings.nursery.land, texts = [];
-  const all = landMibis(st, zone), none = !all.length && !S.tuckedAway(st).length, ringed = ringedOf(all, ui?.landRing);
   if (ui?.offer && waitingOf(st) === ui.offer) return offerView(view, model, spec, req);
+  const all = landMibis(st, zone), none = !all.length && !S.tuckedAway(st).length, ringed = ringedOf(all, ui?.landRing);
   const id = ringed?.patch ?? landPatchOf(landSeed(st)), mibis = all.filter((one) => one.patch === id);
   const { figures, badges, areas } = placesOf(mibis, ringed, zone);
   const marks = ringed ? ringAndLabel(ringed, zone, texts) : { ring: null, label: null };
@@ -353,10 +360,7 @@ export function landView(view, model, spec, req) {
   const stage = req({ kind: "landview", id: `landview:${id}:${hash(JSON.stringify(pic))}`, ...pic });
   const page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] } };
   view.page = { ...page, scale: { texts } };
-  const name = ringed ? S.cap(ringed.name) : "";
-  // while a kind waits for its patch the foot says so (the foot's one line; her name is on her label)
-  const subject = waitingOf(st) ? Sg.waits : ringed ? fill(Sg.ringed, { name, where: Sg.where[ringed.where] ?? "" }) : landWord(st, Sg.foot);
-  view.line = { ok: ringed ? fill(Sg.ok, { name }) : null, back: landWord(st, Sg.crumb), subject, need: "" };
+  view.line = wholeLine(st, Sg, ringed);
   // the top bar keeps the Vivarium's title, its readout is "Your land"
   view.top = { readout: { text: landWord(st, Sg.foot), mark: null } };
   view.areas = areas;
@@ -370,13 +374,15 @@ export function landView(view, model, spec, req) {
 function offerView(view, model, spec, req) {
   const { st } = model, zone = spec.regions.page.land, tag = zone.offer, Sg = spec.strings.nursery.land.offer, kind = model.ui.offer;
   const first = landPatchOf(landSeed(st)), next = joinFor(st, kind), after = withJoined(st, kind);
-  const [width, height] = zone.rect.slice(2), patchH = height - zone.at[1], across = Math.round(width * tag.scale), down = Math.round(patchH * tag.scale);
+  const [width, height] = zone.rect.slice(2), patchH = height - zone.at[1];
+  const across = Math.round(width * tag.scale), down = Math.round(patchH * tag.scale);
   const top = zone.at[1] + Math.round((patchH - down) / 2) + tag.dy, left = Math.round((width - across) / 2);
   const places = [{ id: first, x: left, y: top }, { id: next, x: left + across, y: top }];
   const figures = [];
   for (const place of places) {
     for (const one of mibisOf(after, place.id, zone)) {
-      figures.push({ id: one.id, frame: one.frame, flip: one.flip, x: place.x + Math.round((one.x - zone.at[0]) * tag.scale), y: place.y + Math.round((one.y - zone.at[1]) * tag.scale) });
+      const [x, y] = [one.x - zone.at[0], one.y - zone.at[1]].map((n) => Math.round(n * tag.scale));
+      figures.push({ id: one.id, frame: one.frame, flip: one.flip, x: place.x + x, y: place.y + y });
     }
   }
   const pic = {
@@ -388,7 +394,8 @@ function offerView(view, model, spec, req) {
     wordsAt(Sg.body, tag.text.x, tag.text.w, tag.text.bodyBase, tag.text.bodyRole),
   ];
   const stage = req({ kind: "landview", id: `landview:${first}:${hash(JSON.stringify(pic))}`, other: next, ...pic });
-  view.page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
+  const page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] } };
+  view.page = { ...page, scale: { texts } };
   view.line = { ok: Sg.join, back: Sg.notYet, subject: " ", need: "" };
   view.top = { readout: { text: landWord(st, spec.strings.nursery.land.foot), mark: null } };
   view.areas = [];
