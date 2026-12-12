@@ -8,6 +8,7 @@ import { roundOf, roundWindowOf, kindCardOf } from "../trait-crops.mjs";
 import { closeOf } from "../page.mjs";
 import { keyToken } from "../looks.mjs";
 import { faceOf, gapSay } from "./page-props.mjs";
+import { measureRole } from "../../../ui/specs/measure.mjs";
 import { spreadPins } from "./pin-spread.mjs";
 import { fill, spell } from "./words.mjs";
 import { req as collector, slot as slotOf } from "./requests.mjs";
@@ -109,7 +110,7 @@ function scaleScreen(kind, opened, tray, writer) {
   const geometry = { at: (value) => Math.round(O.x0 + value * (O.x1 - O.x0)), top: tray + Z.sc.top };
   writer.text(fill(pods.strings.read.scaleKind, { Trait: trait.name, kind: kind.fr.species.name, low: scaleEnds(trait).ends[0], high: scaleEnds(trait).ends[1] }), Z.kind.x, tray + Z.kind.base, Z.kind.role);
   const { ends, bar } = barOf(kind, trait, geometry, writer), { stands, pins } = pinsOf(kind, trait, geometry, writer), seen = row?.seen ?? [];
-  const say = gapSay(stands, O.x1 - O.x0, pods.strings.read.scaleNone, Z.sc.say); say?.lines.forEach((l, i) => writer.centred(l, geometry.at(say.mid), geometry.top + Z.sc.say.base + i * Z.sc.say.pitch, Z.sc.say.role, Z.sc.say.w));
+  const say = gapSay(stands, O.x1 - O.x0, pods.strings.read.scaleNone, Z.sc.say, measureRole(kind.metrics, kind.frame, Z.sc.say.role)); say?.lines.forEach((l, i) => writer.centred(l, geometry.at(say.mid), geometry.top + Z.sc.say.base + i * Z.sc.say.pitch, Z.sc.say.role, Z.sc.say.w));
   if (seen.length) farLine(kind, trait, tray, writer);
   return { set: null, sc: { ends, bar, rough: null, she: null, cop: null, link: null, pins, seen, legend: { dot: null, bar: null } }, found: stands.length, of: kind.mine.length };
 }
