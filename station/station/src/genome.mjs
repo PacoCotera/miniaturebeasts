@@ -127,11 +127,13 @@ export function stampBlocks(frame, genome = null) {
   return out;
 }
 // A mibi or pod keeps the frame version it was born with (the same individual everywhere, on paper too): the genome's own, then the frame's, then the current one.
-// A frame with a later grid (`gridFrame`: the Loika's steps past big) stamps a genome that holds a copy past its version's grid on the registry's frame of that grid version.
+// A frame with a later grid (`gridFrame`: the Loika's steps past big) stamps a genome that holds a copy past its version's grid
+// on the registry's frame of that grid version.
 export const stampFrameOf = (frame, genome = null) => {
   const own = stampFrameFor(frame.species.order, genome?.frameVersion ?? frame.frameVersion ?? FRAME_VERSION);
   if (!(frame.gridFrame > own?.version) || !genome?.loci) return own;
-  const past = own.heritable.some((l) => l.values && genome.loci[l.id]?.some((c) => typeof c === "number" && c > Math.max(...l.values) + 1e-9));
+  const beyond = (copy, locus) => typeof copy === "number" && copy > Math.max(...locus.values) + 1e-9;
+  const past = own.heritable.some((locus) => locus.values && genome.loci[locus.id]?.some((copy) => beyond(copy, locus)));
   return past ? stampFrameFor(frame.species.order, frame.gridFrame) ?? own : own;
 };
 // The stamp's genome: every heritable copy as the genome holds it (blends on the step: quantizeGenome),

@@ -33,9 +33,11 @@ const bodyFiles = existsSync(bodyUrl) ? readdirSync(bodyUrl).filter((f) => /^spe
 // The language frames (version 8, schema /4) sit in frames/language/ with their own index, as new files beside the registry; each is appended after the others.
 const languageIndex = existsSync(new URL("language/index.json", registryUrl)) ? JSON.parse(readFileSync(new URL("language/index.json", registryUrl), "utf8")) : { species: [] };
 const sources = [...index.species.map((s) => ({ url: new URL(s.file, registryUrl), body: false })), ...bodyFiles.map((f) => ({ url: new URL(f, bodyUrl), body: true })), ...languageIndex.species.map((s) => ({ url: new URL(`language/${s.file}`, registryUrl), body: false }))];
-// A frame file with a `gridFrame` (the Loika's, the rare cassette) is carried twice: at its own version, and at the grid version, where its continuous
-// loci with alleles past the older grid have the older grid's steps and more of them (`grid`, `stepBits`), so a genome with a copy past big stamps there.
-const frames = sources.flatMap(({ url, body }) => { const d0 = JSON.parse(readFileSync(url, "utf8")); return [false, ...(d0.gridFrame ? [true] : [])].map((atGrid) => entryOf({ url, body }, atGrid)); });
+// A frame file with a `gridFrame` (the Loika's, the rare cassette) is carried twice: at its own version, and at the grid version,
+// where its continuous loci with alleles past the older grid have the older grid's steps and more of them (`grid`, `stepBits`),
+// so a genome with a copy past big stamps there.
+const gridFrameOf = (url) => JSON.parse(readFileSync(url, "utf8")).gridFrame;
+const frames = sources.flatMap((src) => [false, ...(gridFrameOf(src.url) ? [true] : [])].map((atGrid) => entryOf(src, atGrid)));
 function entryOf({ url, body }, atGrid) {
   const d = JSON.parse(readFileSync(url, "utf8"));
   if (body && d.schema !== "mb-species-frame/3") throw new Error(`${d.species.id}: a body frame is mb-species-frame/3, not ${d.schema}`);
@@ -44,30 +46,35 @@ function entryOf({ url, body }, atGrid) {
   const twice = lookConflicts(d.loci.filter((l) => l.kind !== "locked").map((l) => l.id));
   if (twice.length) throw new Error(`${d.species.id}: opens two records for one look: ${twice.map((c) => `${c.look} (${c.ids.join(" and ")})`).join("; ")}`);
   const version = atGrid ? d.gridFrame : d.frameVersion ?? FRAME_VERSION;
-  const locusOf = (id) => {
-    const cat = LOCI.get(id), row = byId.get(id);
-    // the alleles this frame's version knows (pin 11 appends alleles with a later `sinceFrame`; they are not in an older frame, so its bit widths never move)
-    let known = cat.alleles.filter((a) => knows(a, body ? CATALOGUE_FRAME : version, d.species.id));   // `knows`: a pink (catalogue 15) is in S10's frame 5 and no other
-    const numeric = cat.operator === "copy-mean" && known.every((a) => typeof a.value === "number");
-    // A blended copy is 6 bits: 59 + 1 steps leave 4 codes for names. A record with more names than that (the ear length at frame version 6: short, long, tall, small, medium) names only
-    // what the species can carry (its pool) and the two ends of the catalogue's range, which keep the step grid the catalogue's; in catalogue order. A frame that fits is untouched.
-    if (numeric && known.length + 60 > 64) {
-      const lo = Math.min(...known.map((a) => a.value)), hi = Math.max(...known.map((a) => a.value));
-      known = known.filter((a) => row.alleles.includes(a.id) || a.value === lo || a.value === hi);
-      if (known.length + 60 > 64) throw new Error(`${d.species.id}: ${id} has ${known.length} names to keep beside the 60 steps of a blended copy (4 at most)`);
-    }
-    const alleles = known.map((a) => a.id);
-    // steps past the older grid (catalogue gridBase): the grid keeps its range, the bits hold the names and every step
-    const past = numeric && cat.gridBase && known.some((a) => a.value > cat.gridBase[1] + 1e-9);
-    const top = past ? Math.round((Math.max(...known.map((a) => a.value)) - cat.gridBase[0]) / ((cat.gridBase[1] - cat.gridBase[0]) / 59)) : 59;
-    return { id, trait: row.trait, alleles, ...(numeric ? { values: known.map((a) => a.value) } : {}), ...(past ? { grid: cat.gridBase, stepBits: Math.ceil(Math.log2(known.length + top + 1)) } : {}), pool: row.alleles, copies: 2 };
-  };
+  const locusOf = (id) => locusEntry({ d, byId, version, body }, id);
   return {
     species: d.species.order, version, id: d.species.id, name: d.species.name, glyph: d.glyph,
     chapters: d.chapters.map((ch) => ({ name: ch.name, sealed: !!ch.sealed, loci: ch.traits.flatMap((t) => t.loci.map(locusOf)) })),
     // locked loci: one value each (both copies equal), as catalogue allele indexes; the border seed
     locked: d.loci.filter((l) => l.kind === "locked").map((l) => [l.id, Math.max(0, LOCI.get(l.id).alleles.findIndex((a) => a.id === l.copies[0]))]),
   };
+}
+function locusEntry(ctx, id) {
+    const cat = LOCI.get(id), row = ctx.byId.get(id);
+    // the alleles this frame's version knows (pin 11 appends alleles with a later `sinceFrame`; they are not in an older frame, so its bit widths never move)
+    let known = cat.alleles.filter((a) => knows(a, ctx.body ? CATALOGUE_FRAME : ctx.version, ctx.d.species.id));   // `knows`: a pink (catalogue 15) is in S10's frame 5 and no other
+    const numeric = cat.operator === "copy-mean" && known.every((a) => typeof a.value === "number");
+    // A blended copy is 6 bits: 59 + 1 steps leave 4 codes for names. A record with more names than that (the ear length at frame version 6: short, long, tall, small, medium) names only
+    // what the species can carry (its pool) and the two ends of the catalogue's range, which keep the step grid the catalogue's; in catalogue order. A frame that fits is untouched.
+    if (numeric && known.length + 60 > 64) {
+      const lo = Math.min(...known.map((a) => a.value)), hi = Math.max(...known.map((a) => a.value));
+      known = known.filter((a) => row.alleles.includes(a.id) || a.value === lo || a.value === hi);
+      if (known.length + 60 > 64) throw new Error(`${ctx.d.species.id}: ${id} has ${known.length} names to keep beside the 60 steps of a blended copy (4 at most)`);
+    }
+    const alleles = known.map((a) => a.id);
+    return { id, trait: row.trait, alleles, ...(numeric ? { values: known.map((a) => a.value) } : {}), ...(numeric ? gridPast(cat, known) : {}), pool: row.alleles, copies: 2 };
+}
+// Steps past the older grid (catalogue gridBase): the grid keeps its range, the bits hold the names and every step.
+function gridPast(cat, known) {
+  const [glo, ghi] = cat.gridBase ?? [], top = Math.max(...known.map((allele) => allele.value));
+  if (!(top > ghi + 1e-9)) return {};
+  const steps = Math.round((top - glo) / ((ghi - glo) / 59));
+  return { grid: cat.gridBase, stepBits: Math.ceil(Math.log2(known.length + steps + 1)) };
 }
 const keyOf = (f) => `${f.species}.${f.version}`;
 const same = new Map(carried.map((f) => [keyOf(f), f]));

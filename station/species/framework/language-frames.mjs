@@ -73,11 +73,13 @@ const KEEP = {
   S19: [{ trait: "stride" }, { trait: "pace" }, { trait: "thrift" }, { trait: "nerve" }, { trait: "curiosity" }],
   S20: [{ trait: "stride" }, { trait: "pace" }, { trait: "turning" }, { trait: "nerve" }, { trait: "curiosity" }],   // the rambler has no older frame to keep from: the shared vocabulary's traits
 };
-// The Loika keeps frame version 8 (so its genomes, wild and bred, are the genomes they always were) and has the blend grid of version 10 (`gridFrame`, owner
-// 2026-12-12, the rare cassette): the grid it always had, with more steps past big, out to "far" (a quarter of the wild width past it), and its reach
-// lets a cassette carry "far" and nothing else may. A genome holding a copy past big is stamped on the registry's frame 10 (genome.mjs stampFrameOf).
+// The Loika keeps frame version 8 (so its genomes, wild and bred, are the genomes they always were) and has the blend grid of
+// version 10 (`gridFrame`, owner 2026-12-12, the rare cassette): the grid it always had, with more steps past big, out to "far"
+// (a quarter of the wild width past it); its reach lets a cassette carry "far" and nothing else may. A genome holding a copy
+// past big is stamped on the registry's frame 10 (genome.mjs stampFrameOf).
 export const LOIKA_GRID_FRAME = GRID_FRAME;
-export const LOIKA_REACH = { "signature.size": { low: 0, high: 0.26 } };   // a quarter of the wild width past big, to the grid's last step ("far", 0.363051), which caps it
+// A quarter of the wild width past big, capped by the grid's last step ("far", 0.363051).
+export const LOIKA_REACH = { "signature.size": { low: 0, high: 0.26 } };
 
 // The records an anchor's frame fixes by hand (its type), beyond the roster's proportions.
 const FIXED = {

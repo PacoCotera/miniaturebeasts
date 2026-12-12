@@ -37,11 +37,14 @@ const round6 = (v) => Math.round(v * 1e6) / 1e6;
 // Step k of a continuous stamp locus (l.values: its catalogue alleles' values), and the step a number sits on (-1 when it is off it).
 // The steps are 1/BLEND_STEPS of the range l.grid (default: the range of l.values) from its lowest value; a locus whose values reach
 // past l.grid (a later frame's far allele, stamped with l.stepBits) has more steps of the same size out to its highest value.
-const gridOf = (l) => { const lo = l.grid ? l.grid[0] : Math.min(...l.values), hi = l.grid ? l.grid[1] : Math.max(...l.values), s = (hi - lo) / BLEND_STEPS; return { lo, s, max: Math.round((Math.max(...l.values) - lo) / s) }; };
-export const stepValue = (l, k) => { const { lo, s } = gridOf(l); return round6(lo + k * s); };
+const gridOf = (locus) => {
+  const top = Math.max(...locus.values), [low, high] = locus.grid ?? [Math.min(...locus.values), top], size = (high - low) / BLEND_STEPS;
+  return { low, size, max: Math.round((top - low) / size) };
+};
+export const stepValue = (l, step) => { const { low, size } = gridOf(l); return round6(low + step * size); };
 export function stepOf(l, v) {
   if (typeof v !== "number" || !l.values) return -1;
-  const { lo, s, max } = gridOf(l), k = Math.round((v - lo) / s);
+  const { low, size, max } = gridOf(l), k = Math.round((v - low) / size);
   return k >= 0 && k <= max && stepValue(l, k) === v ? k : -1;
 }
 // The bits a copy of a locus takes in a format (stepBits: for measuring other step sizes only).
