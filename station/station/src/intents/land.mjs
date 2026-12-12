@@ -12,6 +12,7 @@ import { openLandCard } from "./vivarium.mjs";
 import { mibisOf, standsOf, ringedOf, ringStep, ringAround, ringTap, groundAt, ratioOf, settleOthers } from "../views/yourland-props.mjs";
 import { watchSaid } from "./habitat.mjs";
 import { restOf, hash } from "../views/home-props.mjs";
+import { filledLine } from "../views/diary-lines.mjs";
 import { enterPlace, placeAt, restShift, herPoint } from "../land-stand.mjs";
 import { MasterPending } from "../../../ui/assets.mjs";
 const podsOf = (host) => host.ui.pods;
@@ -145,12 +146,21 @@ const asleepOnLand = (host, mibi) => {
     { id: String(one.id), seed: hash(one.id), species: S.speciesOf(one), stage: S.mibiStage(host.st, one, host.settings) }));
   return restOf(here, host.time(), rules)[String(mibi.id)] === "asleep";
 };
+// Each full minute followed awake is one sighting, what one Greet in her room gives (S.pageSight): a chapter it fills is said in her line's
+// place in the diary's own words, after the habit plate if both fall on the same minute (follow.then waits its turn).
+function say(host, follow, text) {
+  follow.said = { text, until: host.now() + zoneOf(host).close.line.saidMs };
+}
 function watchHer(host, follow, dt) {
+  if (follow.then?.length && !(follow.said && host.now() < follow.said.until)) say(host, follow, follow.then.shift());
   const mibi = S.mibiById(host.st, follow.id); if (!mibi || asleepOnLand(host, mibi)) return;
   const result = S.landWatch(host.st, host.sv, mibi, dt, host.settings);
-  const said = watchSaid(host, mibi, result); if (!said) return;
-  follow.said = { text: said, until: host.now() + zoneOf(host).close.line.saidMs };
-  if (result.earned || result.habit) host.save();
+  if (!result.done) return;
+  const sight = S.pageSight(host.st, mibi), words = host.specs.pods.strings.nursery.land.diary;
+  const lines = [watchSaid(host, mibi, result), ...sight.filled.map((id) => filledLine(mibi, id, words))].filter(Boolean);
+  if (result.earned || result.habit || sight.ok) host.save();
+  if (!lines.length) return;
+  follow.then = lines.slice(1); say(host, follow, lines[0]);
 }
 
 // Called every frame by the host (core.mjs tick): the walk goes on in whole steps, so what she does does not depend on the frame rate.

@@ -123,3 +123,29 @@ test("nothing asleep is watched: at night the clock does not run for a sleeper",
   watchFor(host, 70000); assert.equal(S.habitsOf(her).length, 0); assert.equal(said(host), null);
   host.clock.hour = 12; watchFor(host, 61000); assert.equal(S.habitsOf(her).length, 1);
 });
+
+// land-doings-2: each full minute followed awake is one sighting (S.pageSight), as one Greet in her room is.
+const emptyPage = (mibi) => { mibi.page = { looked: [], sights: {}, carried: {} }; };
+const filledChapters = (mibi) => (mibi.diary ?? []).filter((entry) => entry.kind === "filled").map((entry) => entry.chapter);
+test("a minute followed is a sighting: the one that completes her doing chapter fills it, said in her line's place after the habit", () => {
+  const st = landWorld(), host = makeHost(st), her = S.tuckedAway(st)[0];
+  emptyPage(her);   // one sighting short of every doing trait: the first minute gives her habit and fills the chapter together
+  for (const ch of S.frameFor(her).chapters) for (const t of ch.traits) if (t.nature === "doing") her.page.sights[t.id] = S.PAGE_SIGHTS - 1;
+  follow(host); watchFor(host, 61000);
+  const filled = filledChapters(her); assert.ok(filled.length, "a chapter filled at minute " + S.PAGE_SIGHTS);
+  const line = diary.filled.replace("{chapter}", S.frameFor(her).chapters.find((ch) => ch.id === filled[0]).name);
+  assert.match(said(host), /is seen /, "the habit plate first");
+  host.clock.at += 4100; watchFor(host, 100);
+  assert.equal(said(host), line, "then the chapter, in the diary's own words");
+  assert.equal(host.pods.follow.then.length, filled.length - 1, "every chapter that filled waits its turn, none lost");
+});
+
+test("no habit left: the chapter's line stands alone; a sleeper followed gains no sighting", () => {
+  const st = landWorld(), host = makeHost(st), her = S.tuckedAway(st)[0];
+  emptyPage(her); for (const name of S.frameFor(her).habits) if (!S.habitsOf(her).includes(name)) S.recordHabit(st, her, name);
+  follow(host); for (let minute = 0; minute < S.PAGE_SIGHTS; minute++) watchFor(host, 61000);
+  assert.ok(filledChapters(her).length); assert.match(said(host), /^Her .* filled\.$/);
+  const st2 = landWorld(), host2 = makeHost(st2, 3), sleeper = S.tuckedAway(st2)[0]; emptyPage(sleeper);
+  follow(host2); watchFor(host2, 70000);
+  assert.deepEqual(sleeper.page.sights, {}, "asleep: nothing");
+});

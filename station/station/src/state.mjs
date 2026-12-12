@@ -595,10 +595,10 @@ function tickWatchClock(st, mibi, dtMs, need) {
 }
 // A done watch pays: the first habit not yet seen, else the day's one if none was paid today.
 function payWatch(st, mibi, habit) {
-  if (habit) { const seen = seeAtHome(st, mibi, habit); return { ok: true, earned: seen.ok ? HABIT_DATA : 0, habit: seen.ok ? habit : null }; }
-  if (paidToday(st)) return { ok: true, earned: 0, habit: null };
+  if (habit) { const seen = seeAtHome(st, mibi, habit); return { ok: true, done: true, earned: seen.ok ? HABIT_DATA : 0, habit: seen.ok ? habit : null }; }
+  if (paidToday(st)) return { ok: true, done: true, earned: 0, habit: null };
   st.d += HABIT_DATA; paidDay.set(st, st.turn | 0);
-  return { ok: true, earned: HABIT_DATA, habit: null };
+  return { ok: true, done: true, earned: HABIT_DATA, habit: null };
 }
 // Whether a watch of this resident has anything left to pay now: a habit not yet seen, or the day's one unpaid.
 export const watchPays = (st, mibi) => !!unseenHabit(mibi) || !paidToday(st);
@@ -606,7 +606,7 @@ export const watchPays = (st, mibi) => !!unseenHabit(mibi) || !paidToday(st);
 const watchWith = ({ st, sv, mibi, dtMs, settings, skip }) => {
   if (!mibi || mibi.released || carriedIds(st, sv).includes(mibi.id)) return { ok: false, earned: 0 };
   const habit = unseenHabit(mibi, skip);
-  if (!tickWatchClock(st, mibi, dtMs, settings.watchMs ?? WATCH_MS)) return { ok: true, earned: 0, habit: null };
+  if (!tickWatchClock(st, mibi, dtMs, settings.watchMs ?? WATCH_MS)) return { ok: true, done: false, earned: 0, habit: null };
   return payWatch(st, mibi, habit);
 };
 export const benchWatch = (st, sv, mibi, dtMs, settings = DEFAULT_SETTINGS) => watchWith({ st, sv, mibi, dtMs, settings, skip: [] });
@@ -1447,18 +1447,18 @@ export function pageLook(st, m, chapterId) {
   pg.looked.push(ch.id); diaryNote(st, m, { kind: "filled", chapter: ch.id });
   logEv(st, "Looked at " + m.name + "'s " + ch.name + " · free"); return { ok: true, chapter: ch };
 }
-// She was seen doing something (a Greet in her room): one sighting of each trait about what she does.
+// She was seen doing something (a Greet in her room, or a minute followed on your land): one sighting of each trait about what she does.
 export function pageSight(st, m) {
   const fr = frameFor(m), pg = pageOf(m); if (!fr) return { ok: false };
-  let any = false;
+  let any = false; const filled = [];
   for (const ch of fr.chapters) {
     const pinned = () => isDoingChapter(ch) && ch.traits.every((trait) => sightsOf(m, trait) >= PAGE_SIGHTS), was = pinned();
     for (const t of ch.traits) {
       if (t.nature === "doing" && sightsOf(m, t) < PAGE_SIGHTS) { pg.sights[t.id] = sightsOf(m, t) + 1; any = true; }
     }
-    if (!was && pinned()) diaryNote(st, m, { kind: "filled", chapter: ch.id });   // a chapter filled: her page's stretch is pinned down
+    if (!was && pinned()) { diaryNote(st, m, { kind: "filled", chapter: ch.id }); filled.push(ch.id); }   // a chapter filled: her page's stretch is pinned down
   }
-  return { ok: any };
+  return { ok: any, filled };
 }
 // Developer: two siblings of two unrelated adults, born adult.
 export function seedSiblings(st, species, seed, settings = DEFAULT_SETTINGS) {
