@@ -26,7 +26,8 @@ import { HAB_SLEEP, HAB_CALM, HAB_SHAKE, REC_NOTED } from '../data/habit.mjs';
 import { HINT_BED } from '../data/diet.mjs';
 import { PART_NIGHT } from '../data/day.mjs';
 import { CASSETTE_WAITS, CASSETTE_GROUND, CASSETTE_CARRIED, CASSETTE_HOME, CASSETTE_NONE } from '../data/cassette.mjs';
-import { CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE, MSG_CASSETTE_FULL, MSG_TOOK_CASSETTE, MSG_NIGHT_CASSETTE } from '../data/codes.mjs';
+import { CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE, MSG_CASSETTE_FULL, MSG_TOOK_CASSETTE, MSG_NIGHT_CASSETTE, MSG_CASSETTE_LIES } from '../data/codes.mjs';
+import { BOOK_LIES } from '../data/log.mjs';
 import { SATCHEL } from '../data/hold.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
@@ -245,4 +246,24 @@ test('the Case says "A rare cassette" and its lines hold whole parts, the ordina
   const [first, second] = cassette_case_lines(game.cassette, names, 1, 340);
   assert.equal(first + ' · ' + second, "by Gale's bed · leg girth: slim · eye spacing: close · tail length: short");
   for (const line of [first, second]) assert.ok(type_w(type_clean(line), false, 2) <= 340);
+});
+
+test('a cassette that comes to lie is said once, with its owner, in a note and a Log row; never again', () => {
+  const { game, lv } = field();
+  note(game, [HAB_SLEEP, HAB_CALM]);
+  cassettes_after_act(game, lv);
+  assert.equal(game.note_kind.slice(0, game.note_n).includes(MSG_CASSETTE_LIES), false);
+  assert.equal(game.book.count, 0);
+  note(game, [HAB_SHAKE]);
+  cassettes_after_act(game, lv);
+  const at = game.note_kind.indexOf(MSG_CASSETTE_LIES);
+  assert.ok(at >= 0 && at < game.note_n);
+  const st = { ...status_new(), msg_kind: MSG_CASSETTE_LIES, msg_a: game.note_a[at], names: game.night.name_no, cassettes: game.cassette };
+  assert.equal(lines_message(st, 'meadow'), 'Something lies by ' + loika_name(game.night.name_no, OWNER) + "'s bed");
+  assert.equal(game.book.count, 1);
+  assert.equal(game.book.kind[0], BOOK_LIES);
+  game.note_n = 0;
+  cassettes_after_act(game, lv);   // a later visit
+  assert.equal(game.note_n, 0);
+  assert.equal(game.book.count, 1);
 });

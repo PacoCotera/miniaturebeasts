@@ -242,4 +242,5 @@ export const MSG_CASSETTE_CARD = 94;   // a = the cassette (its number in the re
 export const MSG_CASSETTE_FULL = 95;   // the satchel has no place: "The satchel is full · the cassette stays"
 export const MSG_TOOK_CASSETTE = 96;   // a = the cassette: "The cassette is in your satchel"
 export const MSG_NIGHT_CASSETTE = 97;   // a = the cassette: at nightfall, "Nightfall · Hazel's cassette rides home in the satchel"
-export const MSG_COUNT = 98;
+export const MSG_CASSETTE_LIES = 98;   // a = the cassette: it has come to lie, "Something lies by Gale's bed"
+export const MSG_COUNT = 99;

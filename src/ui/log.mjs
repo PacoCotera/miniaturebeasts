@@ -11,7 +11,7 @@ import { ACT_UP, ACT_DOWN, ACT_RIGHT, ACT_CONFIRM, ACT_BACK, ACT_CASE } from '..
 import { WORD_PARTS, WORD_LAND_NAME } from '../data/words.mjs';
 import { WORD_SPECIES } from '../data/species-words.mjs';
 import {
-  BOOK_PRINTS, BOOK_MET, BOOK_HABIT, BOOK_NEAR, BOOK_FIND, BOOK_FED, BOOK_KIND, FROM_FLAG, LOG_Y0, LOG_Y1,
+  BOOK_PRINTS, BOOK_MET, BOOK_HABIT, BOOK_NEAR, BOOK_FIND, BOOK_FED, BOOK_KIND, BOOK_LIES, FROM_FLAG, LOG_Y0, LOG_Y1,
   FACE_PAGE_X, FACE_PAGE_Y, FACE_PAGE_W, FACE_PAGE_H,
 } from '../data/log.mjs';
 import { habit_log_line, near_log_line, find_log_line } from './habit-lines.mjs';
@@ -19,6 +19,7 @@ import {
   WORD_LOG_TITLE, WORD_LOG_EMPTY, WORD_LOG_DAY, WORD_LOG_EARLIER, WORD_LOG_MOVES, WORD_LOG_AT_FLAG, WORD_LOG_FROM_FLAG, WORD_LOG_WAYS,
   WORD_LOG_THE, WORD_LOG_MET, WORD_LOG_KIND, WORD_LOG_FED, WORD_LOG_HER_PAGE, WORD_NEXT_PAGE,
 } from '../data/log-words.mjs';
+import { WORD_CASSETTE_LIES } from '../data/cassette-words.mjs';
 import { WORD_HER_COUNT } from '../data/her-words.mjs';
 import { WORD_LOG_PRINTS, WORD_PRINTS_WAS_HERE, WORD_PRINTS_WHEN, WORD_PRINTS_WHEN_YDAY } from '../data/prints-words.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
@@ -153,6 +154,7 @@ export function row_text(game, i) {
   const kind = game.book.kind[i];
   const name = loika_name(game.night.name_no, game.book.who[i]);
   if (kind === BOOK_MET) return WORD_LOG_MET[0] + name + WORD_LOG_MET[1];
+  if (kind === BOOK_LIES) return WORD_CASSETTE_LIES[0] + name + WORD_CASSETTE_LIES[1] + '.';
   if (kind === BOOK_KIND) return kinds_name(game.book.who[i]) + WORD_LOG_KIND;
   if (kind === BOOK_PRINTS) return WORD_LOG_PRINTS[0] + name + WORD_PRINTS_WAS_HERE + prints_when(game.book.when[i]) + WORD_LOG_PRINTS[1];
   return kind === BOOK_FED ? name + WORD_LOG_FED : note_row_text(game, i, name);

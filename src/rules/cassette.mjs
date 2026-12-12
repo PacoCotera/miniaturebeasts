@@ -6,6 +6,8 @@ import { HAB_SLEEP, HAB_CALM, HAB_SHAKE, REC_NOTED } from '../data/habit.mjs';
 import { SATCHEL } from '../data/hold.mjs';
 import { CASSETTE_NONE } from '../data/cassette.mjs';
 import { game_here, game_events_clear, game_msg_clear, game_count_press, game_set_msg } from '../state/game.mjs';
+import { book_lies } from './book.mjs';
+import { note_cassette_lies } from './notes.mjs';
 import { night_rec } from '../state/night.mjs';
 import { hold_stack_count } from '../state/hold.mjs';
 import { cassette_put, cassette_take, cassette_card_set, cassette_carried, cassette_waits, cassette_at } from '../state/cassette.mjs';
@@ -51,13 +53,18 @@ function owner_tile(game, lv, id) {
 }
 
 // After an action in a place: each cassette that waits, whose owner's three habits are noted and whose tile is known here, comes to lie
-// there. One cassette to an owner (the set made it so).
-export function cassettes_after_act(game, lv) {
+// there, and the field says so once: a note after the act's own (shown on the next step when the box holds the act's line) and a row in
+// the Log. It leaves the waiting state here, so it is never said again. One cassette to an owner (the set made it so). land: the place's
+// land for the Log's row (0 when there is no realm).
+export function cassettes_after_act(game, lv, land = 0) {
   const cassettes = game.cassette;
   for (let k = 0; k < cassettes.count; k++) {
     if (cassette_waits(cassettes, k) === 0 || habits_noted(game, cassettes.owner[k]) === 0) continue;
     const tile = owner_tile(game, lv, cassettes.owner[k]);
-    if (tile >= 0) cassette_put(cassettes, k, game.cell, tile & 255, tile >> 8);
+    if (tile < 0) continue;
+    cassette_put(cassettes, k, game.cell, tile & 255, tile >> 8);
+    note_cassette_lies(game, k);
+    book_lies(game, land, cassettes.owner[k]);
   }
 }
 

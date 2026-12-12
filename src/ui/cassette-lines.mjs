@@ -4,7 +4,7 @@
 import {
   WORD_CASSETTE_TITLE, WORD_CASSETTE_BY, WORD_CASSETTE_RARE_TITLE, WORD_CASSETTE_RARE_BY, WORD_CASSETTE_BY_CASE,
   WORD_CASSETTE_TAKE, WORD_CASSETTE_FULL, WORD_TOOK_CASSETTE,
-  WORD_NIGHT_CASSETTE,
+  WORD_NIGHT_CASSETTE, WORD_CASSETTE_LIES,
 } from '../data/cassette-words.mjs';
 import { CASSETTE_LOOKS_MAX } from '../data/cassette.mjs';
 import { loika_name } from '../data/loika-names.mjs';
@@ -33,6 +33,11 @@ export function cassette_full() {
 // The nightfall line for a cassette in the satchel: whose it is.
 export function cassette_night(st) {
   return WORD_NIGHT_CASSETTE[0] + loika_name(st.names, st.cassettes.owner[st.msg_a]) + WORD_NIGHT_CASSETTE[1];
+}
+
+// The line when cassette `st.msg_a` comes to lie: whose bed it is by.
+export function cassette_lies(st) {
+  return WORD_CASSETTE_LIES[0] + loika_name(st.names, st.cassettes.owner[st.msg_a]) + WORD_CASSETTE_LIES[1];
 }
 
 export function cassette_took() {
