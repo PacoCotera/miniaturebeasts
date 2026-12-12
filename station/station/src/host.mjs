@@ -108,10 +108,12 @@ export function podsBody() {
   const model = () => ({
     st: G.st, sv: G.sv, settings: G.settings, docked: docked(), crates: S.bayCrates(G.st, G.sv).length, ui: p, focus: F.cur,
     now: Date.now(), answer: UI.answer, metrics: METRICS, light: lightNow(),
+    diaryWords: { watchHabits: SPECS.habitat.strings.watchHabits, hatch: SPECS.hatchcard.strings },
   });
   let body = podsProps(model(), SPECS.pods, SPECS.frame);
   if (body.mode === "page" && body.cur && F.cur !== body.cur) { F.cur = body.cur; body = podsProps(model(), SPECS.pods, SPECS.frame); }   // her page: the ring is the frame on the chapter in hand, so it follows ui.pods.lane
   if (!body.props.focus.targets.some((t) => t.id === F.cur)) { F.cur = null; F.ensure(body.props.focus.targets, body.props.focus.targets[0]?.id ?? null); body = podsProps(model(), SPECS.pods, SPECS.frame); }
+  if (p.diary && body.diaryMax != null) p.diary.max = body.diaryMax;   // how far her diary can move on (the list's last first row that fills the panel)
   if (body.first !== (p.first ?? 0)) { p.first = body.first; body = podsProps(model(), SPECS.pods, SPECS.frame); }
   if (UI.panel && UI.panel.screen === "pods") UI.panel = null;
   return body;

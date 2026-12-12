@@ -11,13 +11,13 @@ import { podsBuild } from "../src/views/pods-props.mjs";
 import { landPicture } from "../src/land-picture.mjs";
 import { setLandPatch, setLandCreatures, landPatch, LandPending } from "../src/land-files.mjs";
 import { LAND_PATCHES, landPatchOf, landSeed, spotOf } from "../src/land.mjs";
-import { ringStep, ringTap } from "../src/views/yourland-props.mjs";
+import { ringStep, ringTap, mibisOf } from "../src/views/yourland-props.mjs";
 import { bandOf, spreadOthers, figureAt, placeAt, overlaps } from "../src/land-stand.mjs";
 import { landGain } from "../src/light-grade.mjs";
 import { decodePNG } from "../../ui/png.mjs";
 import { walkart_load } from "../../../src/store/walkart.mjs";
 import { creatureart_load } from "../../../src/store/creatureart.mjs";
-import { openLand, landIntent, followTick } from "../src/intents/land.mjs";
+import { openLand, landIntent, followTick, closeHolds } from "../src/intents/land.mjs";
 S.useNameList("en-short-1");
 
 const here = path.dirname(fileURLToPath(import.meta.url)), ui = path.resolve(here, "../../ui"), root = path.resolve(here, "../../..");
@@ -188,4 +188,16 @@ test("the light on the close view: night deep blue 62 per cent and a quarter gre
   assert.ok(Math.abs(night.mul[2] - (1 - 0.62 * (1 - 92 / 255))) < 1e-9 && night.mul[0] < night.mul[2], "night is bluer than it is red");
   assert.equal(night.desat, 0.25); assert.equal(dusk.desat, 0); assert.ok(dusk.mul[0] > dusk.mul[2], "dusk is warm");
   assert.equal(landGain("day", grade), null);
+});
+
+test("the close view: ▶ and ◀ follow the next and the previous mibi of the whole land, and the view holds the Station from rest", () => {
+  const st = world(5), pods = { view: "land", page: null, follow: null, landRing: null };
+  const h = { st, specs: { pods: spec }, ui: { pods, viv: {}, screen: "pods" }, goto: () => {}, play: () => {} };
+  assert.equal(closeHolds(h), false, "the whole view does not hold");
+  landIntent(h, "rail.0", "confirm"); assert.equal(closeHolds(h), true, "the close view holds");
+  const patch = landPatchOf(landSeed(st)), all = mibisOf(st, patch, spec.regions.page.land);
+  const start = pods.follow.id, right = ringStep(all, start, "right");
+  if (right != null) { landIntent(h, null, "step:right"); assert.equal(pods.follow.id, right, "▶ follows the next one"); assert.equal(pods.landRing, right); landIntent(h, null, "step:left"); assert.equal(pods.follow.id, start, "◀ returns"); }
+  else { const left = ringStep(all, start, "left"); assert.notEqual(left, null); landIntent(h, null, "step:left"); assert.equal(pods.follow.id, left); }
+  h.ui.screen = "vivarium"; assert.equal(closeHolds(h), false);
 });

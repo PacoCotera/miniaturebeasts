@@ -11,6 +11,7 @@ import { researchKey } from "./pods.mjs";
 import { openSpecies, openFamily } from "./library.mjs";
 import { frameOf } from "../genome.mjs";
 import { map_pane_open, map_pane_keep } from "../map-pane.mjs";
+import { seeHer } from "./land.mjs";
 import { carryPlan, snapshot, restore, subjectOf, cuesOf, ROOM_MARK } from "../carry.mjs";
 
 // What the controls have taught (saved: st.taught.carry.{research,habitat,library}, st.taught.call, st.taught.carries, the carries made so far); additive, never a schema bump.
@@ -23,6 +24,7 @@ export function roomKey(h, key) {
   if (!roomTop(key)) return false;
   const ui = h.ui, was = ui.carry; ui.carry = null; ui.teach = null;
   const plan = key === "home" || was?.key === key ? null : carryPlan(h, key);   // Home never carries; a second tap of the key just carried is the room's top, as today
+  if (plan?.act === "landcard") { seeHer(h); return true; }   // her card from the close view on your land: not a carry, the land's own step
   if (plan) { const f = startFlight(h, key, plan); return f ? true : carry(h, key, plan); }
   ui.sit = null; ui.hab.namer = null; ui.hab.placer = null; ui.hab.hatchcard = null;   // a room key closes the overlays
   ui.panel = null;

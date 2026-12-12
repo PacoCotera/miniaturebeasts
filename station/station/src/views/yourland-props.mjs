@@ -11,6 +11,8 @@ import { landSeed, landPatchOf, spotOf } from "../land.mjs";
 import { mibiReq, mibiPictureOf, figureOf as roomBoxOf } from "./home-props.mjs";
 import { landPatch, landCreatures } from "../land-files.mjs";
 import { landGain } from "../light-grade.mjs";
+import { diaryPanel } from "./diary-panel.mjs";
+import { wordsAt } from "./land-words.mjs";
 import { placeAt, herPoint, figureAt, spreadOthers } from "../land-stand.mjs";
 import {
   CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_GAME_KINDS, CREATURE_IDLE_FRAMES, creature_row_get,
@@ -137,8 +139,6 @@ function ringAndLabel(ringed, zone, texts, fit = {}) {
   };
 }
 
-// A centred line of words in a box starting at `left`, `base` pixels down.
-const wordsAt = (text, left, width, base, role) => ({ text, x: left, w: width, base, role, align: "c" });
 
 // One figure a place (the ringed one when she stands there), a count badge where several share, a finger's box for each place.
 function placesOf(mibis, ringed, zone) {
@@ -243,23 +243,39 @@ function closeFigure(model, req, tag, follow, one) {
   };
 }
 
+// How far the stage is carried left while her diary stands over its right part (intents/land.mjs holdCam), 0 with no diary.
+export const camOf = (ui) => (ui.diary ? ui.follow?.cam ?? 0 : 0);
+
+// One of them as the stage shows her with the stage carried `cam` px left.
+function carried(one, cam) {
+  const moved = { ...one };
+  moved.x -= cam;
+  return moved;
+}
+
 function closeView(view, model, spec, req) {
   const { st, ui } = model, zone = spec.regions.page.land, Sg = spec.strings.nursery.land, texts = [], id = landPatchOf(landSeed(st));
-  const follow = ui.follow, { mibis, first } = closeOf(st, id, zone, follow), tag = zone.close, [width, height] = zone.rect.slice(2);
+  const follow = ui.follow, cam = camOf(ui), closed = closeOf(st, id, zone, follow), tag = zone.close, [width, height] = zone.rect.slice(2);
+  const mibis = closed.mibis.map((one) => carried(one, cam)), first = mibis.find((one) => one.mine);
   const figures = mibis.map((one) => closeFigure(model, req, tag, follow, one));
   const areaOf = (one) => ({ id: "mibi." + one.id, rect: [one.x - tag.touch.w / 2, one.y - tag.touch.up, tag.touch.w, tag.touch.h] });
   const pic = {
-    size: [width, height], at: zone.at, ground: zone.ground, patch: id, place: follow.cls, figures, badges: [],
-    ...closeMarks(mibis, first, zone, texts), ripple: tag.ripple, shadow: tag.shadow, plate: tag.line.plate,
-    grade: landGain(model.light, tag.grade),
+    size: [width, height], at: zone.at, ground: zone.ground, patch: id, place: follow.cls, figures, badges: [], cam,
+    ...closeMarks(mibis, first, zone, texts), ripple: tag.ripple, shadow: tag.shadow, grade: landGain(model.light, tag.grade),
   };
-  texts.push(wordsAt(lineOf(st, first, follow, Sg, model.now ?? Date.now()), tag.line.x, tag.line.w, tag.line.baseline, tag.line.role));
+  const mine = S.tuckedAway(st).find((one) => one.id === follow.id), diary = ui.diary ? diaryPanel(model, zone, Sg, mine, texts) : null;
+  if (diary) { pic.panel = diary.panel; view.diaryMax = diary.max; }   // her diary stands over the right part, in place of her one line
+  else {
+    pic.plate = tag.line.plate;
+    texts.push(wordsAt(lineOf(st, first, follow, Sg, model.now ?? Date.now()), tag.line.x, tag.line.w, tag.line.baseline, tag.line.role));
+  }
   const stage = req({ kind: "landview", id: `landview:${id}:${hash(JSON.stringify(pic))}`, ...pic });
   const page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] } };
   view.page = { ...page, scale: { texts } };
-  view.line = { ok: fill(Sg.ok, { name: S.cap(first.name) }), back: Sg.crumbClose, subject: " ", need: "" };
+  view.line = diary ? { ...diary.line, back: S.cap(first.name) } : { ok: Sg.diary.open, back: Sg.crumbClose, subject: " ", need: "" };
   view.top = { readout: { text: "", mark: null } };   // the header itself reads "Following <name>" (host.mjs)
-  view.areas = mibis.filter((one) => !one.mine).slice(0, zone.touch.max).map(areaOf);
+  view.areas = mibis.filter((one) => !one.mine && (!diary || one.x < tag.diary.panel.rect[0])).slice(0, zone.touch.max).map(areaOf);
+  if (diary) view.areas.push({ id: "diary", rect: tag.diary.touch.rect, scroll: true, noTap: true });
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = 0;
   return view;
 }

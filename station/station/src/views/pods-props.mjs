@@ -34,7 +34,7 @@ export function podsBuild(m, spec) {
 // The view as the face takes it: { mode, cur, first, props: { state, regions, focus }, line, requests }. The shape is documented in pods.props.json.
 export function podsProps(m, spec, frame) {
   const v = podsBuild({ ...m, frameSpec: frame }, spec);
-  return { mode: "page", cur: v.cur ?? null, first: v.first ?? 0, props: { state: "page", regions: { page: v.page }, focus: { cur: m.focus ?? null, targets: v.targets, resolve: v.resolve ?? {} } }, line: v.line, ...(v.top ? { top: v.top } : {}), touch: footTouch(v, m.ui.page == null && !v.page?.wide, spec), requests: v.requests };
+  return { mode: "page", cur: v.cur ?? null, first: v.first ?? 0, props: { state: "page", regions: { page: v.page }, focus: { cur: m.focus ?? null, targets: v.targets, resolve: v.resolve ?? {} } }, line: v.line, ...(v.top ? { top: v.top } : {}), ...(v.diaryMax != null ? { diaryMax: v.diaryMax } : {}), touch: footTouch(v, m.ui.page == null && !v.page?.wide, spec), requests: v.requests };
 }
 
 // What a finger can press on a Pods page, for the face (frame.touch): the way back, and the bands of the foot's words its picture
