@@ -10,7 +10,8 @@ import { landPatch } from "../land-files.mjs";
 import * as S from "../state.mjs";
 import { openLandCard } from "./vivarium.mjs";
 import { openLandNamer } from "./namer.mjs";
-import { landMibis, waitingOf, byLand, standsOf, ringedOf, ringStep, ringAround, ringTap, groundAt, ratioOf, settleOthers } from "../views/yourland-props.mjs";
+import { landMibis, waitingOf, byLand, standsOf, ringedOf, ringStep, ringAround, ringTap } from "../views/yourland-props.mjs";
+import { groundAt, ratioOf, settleOthers } from "../views/yourland-props.mjs";
 import { watchSaid } from "./habitat.mjs";
 import { restOf, hash } from "../views/home-props.mjs";
 import { filledLine } from "../views/diary-lines.mjs";
@@ -54,7 +55,8 @@ export function startFollow(host, mibi) {
   const [x, y] = mibi.tile.split(",").map(Number);
   const gs = S.tuckedAway(host.st).find((one) => one.id === mibi.id).gs >>> 0;
   const follow = {
-    id: mibi.id, species: mibi.species, patch: mibi.patch, gs, x, y, moving: false, flip: mibi.flip, phase: 0, path: [], pause: pauseFor(mibi.id), count: 0,
+    id: mibi.id, species: mibi.species, patch: mibi.patch, gs, x, y, moving: false, flip: mibi.flip, phase: 0, path: [],
+    pause: pauseFor(mibi.id), count: 0,
   };
   follow.cls = groundAt(landPatch(mibi.patch), x, y);
   arrive(host, follow);

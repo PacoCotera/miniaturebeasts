@@ -391,7 +391,8 @@ function offerView(view, model, spec, req) {
     drawnBack: { scale: tag.scale, places, frame: { rect: [left + across, top, across, down], ...tag.frame } },
   };
   const words = tag.text, head = fill(Sg.head, { Kind: WORD_SPECIES[KIND[kind]] });
-  const texts = [wordsAt(head, words.x, words.w, words.headBase, words.headRole), wordsAt(Sg.body, words.x, words.w, words.bodyBase, words.bodyRole)];
+  const texts = [wordsAt(head, words.x, words.w, words.headBase, words.headRole)];
+  texts.push(wordsAt(Sg.body, words.x, words.w, words.bodyBase, words.bodyRole));
   const stage = req({ kind: "landview", id: `landview:${first}:${hash(JSON.stringify(pic))}`, other: next, ...pic });
   const page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] } };
   view.page = { ...page, scale: { texts } };
