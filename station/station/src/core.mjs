@@ -13,7 +13,7 @@ import { setMoving } from "./moving.mjs";
 import { setRooms } from "./views/room-props.mjs";
 import { sceneTick } from "./motion-scene.mjs";
 import { setFrames, frameOf } from "./genome.mjs";
-import { watch as watchHabitat } from "./intents/habitat.mjs";
+import { watch as watchHabitat, watchHolds } from "./intents/habitat.mjs";
 import { followTick } from "./intents/land.mjs";
 import { LandPending, loadLand } from "./land-files.mjs";
 import { loadMasters, ensureRoom, ensureMasters, screenGroup, setRoomLight, mastersOnDemand } from "./masters.mjs";
@@ -191,6 +191,7 @@ let errN = 0;
 export function tick(t, dt) {
   const H = CORE.host;
   watchHabitat(H, dt);   // the bench trickle (before the Idle check: Idle watches nothing): one mibi up close, rest or meet, not carried (habitat.json rules.watch)
+  if (watchHolds(H)) H.ui.lastInput = Math.max(H.ui.lastInput, t);   // a watch that has still to pay is the player being there
   followTick(H, dt);   // Your land's close view: the mibi she follows walks (intents/land.mjs)
   sceneTick(t);   // the motion proof's scene, when one plays (motion-scene.mjs)
   frameIntents.idleTick(H, t, IDLE_MS);   // frame.json idle.enter: a minute without a press, never in a hold, an arrival or Cargo's report card

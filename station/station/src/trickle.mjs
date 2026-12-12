@@ -9,7 +9,16 @@ export function habitatShown(st, sv, habId) {
 // Once per frame, before the Idle check: on Habitat and awake, the shown resident is watched for dt (clamped to 250 ms inside). Nothing accumulates on Idle or any other screen. Returns the result, or null.
 // Only one mibi up close in rest or meet (habitat.json rules.watch): the mibi chosen there (never habitatShown's fallback when none is), at home and not carried.
 export function watchFrame({ st, sv, settings, screen, idle, habId, dt }) {
+  const mibi = watched({ st, sv, screen, idle, habId }); if (!mibi) return null;
+  return S.benchWatch(st, sv, mibi, dt, settings);
+}
+function watched({ st, sv, screen, idle, habId }) {
   if (screen !== "habitat" || idle || habId == null) return null;
-  const m = habitatShown(st, sv, habId); if (!m || m.id !== habId || S.isAway(st, sv, m) || S.carriedIds(st, sv).includes(m.id)) return null;
-  return S.benchWatch(st, sv, m, dt, settings);
+  const mibi = habitatShown(st, sv, habId); if (!mibi || mibi.id !== habId || S.isAway(st, sv, mibi) || S.carriedIds(st, sv).includes(mibi.id)) return null;
+  return mibi;
+}
+// True while a watch is on and has still to pay (a habit not yet seen, or the day's one unpaid): the Station counts that as being there and does not go to rest.
+export function watchPending({ st, sv, screen, idle, habId }) {
+  const mibi = watched({ st, sv, screen, idle, habId });
+  return !!mibi && S.watchPays(st, mibi);
 }
