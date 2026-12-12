@@ -31,7 +31,7 @@ static int price_top(int top, const char *role, const char *prole) { return v_ro
 
 /* ---- the chip row (regions.rooms, regions.chips) ---- */
 /* the Add a room tab is as wide as its words and its price need (regions.chips.newChip: the gap between them, the padding at the right), never less than the row's width: the word and the price never run together */
-static int chip_box(int i, int r[4]) {
+static int chip_box_at(int i, int r[4]) {
   if (layout_list_pitch(V, "regions.chips", 5, i, r) < 0) return 0;
   char base[40]; snprintf(base, sizeof base, "regions.rooms.items.%d", i);
   char k[12]; snprintf(k, sizeof k, "%s", v_pstr(v_fmt("%s.kind", base)));
@@ -39,6 +39,19 @@ static int chip_box(int i, int r[4]) {
     char nm[48], cnt[24]; snprintf(nm, sizeof nm, "%s", v_pstr(v_fmt("%s.name", base))); snprintf(cnt, sizeof cnt, "%s", v_pstr(v_fmt("%s.count", base)));
     int need = v_sk(V, "regions.chips.name.at", 0) + v_role_width(nm, "small") + v_si(V, "regions.chips.newChip.gap", 0) + v_role_width(cnt, "label") + v_si(V, "regions.chips.newChip.padRight", 0);
     if (need > r[2]) r[2] = need;
+  }
+  return 1;
+}
+/* the row slides left until the ringed tab shows whole, its right edge at the row's right edge (the 8th room's tab and Your land sit past it); with few rooms nothing moves */
+static int chip_box(int i, int r[4]) {
+  if (!chip_box_at(i, r)) return 0;
+  char cur[48]; snprintf(cur, sizeof cur, "%s", v_focus_cur());
+  if (strncmp(cur, "room.", 5) == 0) {
+    for (int k = 0, m = v_plen("regions.rooms.items"); k < m; k++) {
+      if (strcmp(v_pstr(v_fmt("regions.rooms.items.%d.id", k)), cur + 5)) continue;
+      int f[4]; if (chip_box_at(k, f)) { int over = f[0] + f[2] - 1008; if (over > 0) r[0] -= over; }
+      break;
+    }
   }
   return 1;
 }
