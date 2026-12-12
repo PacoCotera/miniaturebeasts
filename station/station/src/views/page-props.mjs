@@ -14,6 +14,7 @@ import { fill } from "./words.mjs";
 import { boardColumns } from "../nursery-board.mjs";
 import { spreadPins } from "./pin-spread.mjs";
 import { gaveOf } from "../cassette-shelf.mjs";
+import { measureRole } from "../../../ui/specs/measure.mjs";
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
@@ -53,13 +54,13 @@ const hexRGB =(h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
 // her own coat and marking ("<tint>-<shade>+<lay picture>"), from the chapters she has read, as the room picks it; {} for a kind with no coat traits or an unread coat (the base picture)
 export const coatProp = (sp, mb, fr) => { const c = fr ? coatOf(sp, ownLooks(fr, mb)) : null; return c ? { coat: c } : {}; };
 export const faceOf =(sp, mb, fr) => `mibi-face-${sp}-${(coatOf(sp, ownLooks(fr, mb)) ?? "").split("+")[0] || PAINTED_COAT[sp] || "between-dark"}-64x64`;
-export const gapSay = (pts, barW, words, say) => {   // where "none of yours here yet" goes: the middle of the widest empty stretch of the bar (pins are 0.14 wide), whole on one line if the stretch holds it, else on two lines if it holds the longer half, else nowhere; { mid, lines } or null
+export const gapSay = (pts, barW, words, say, measure) => {   // where "none of yours here yet" goes: the middle of the widest empty stretch of the bar (pins are 0.14 wide), whole on one line if the stretch holds it, else on two lines if it holds the longer half, else nowhere; { mid, lines } or null
   const a = [...pts].sort((p, q) => p - q); let g = { mid: 0.5, w: 1 };
   if (a.length) { const gaps = [{ mid: (a[0] - 0.07) / 2, w: a[0] - 0.07 }]; for (let i = 1; i < a.length; i++) gaps.push({ mid: (a[i - 1] + a[i]) / 2, w: a[i] - a[i - 1] - 0.14 }); gaps.push({ mid: (a.at(-1) + 0.07 + 1) / 2, w: 1 - a.at(-1) - 0.07 }); g = gaps.reduce((b, x) => (x.w > b.w ? x : b)); }
-  const room = g.w * barW, wide = (n) => n * say.perChar + 2 * say.pad; if (room >= wide(words.length)) return { mid: g.mid, lines: [words] };
+  const room = g.w * barW, wide = (t) => measure(t) + 2 * say.pad; if (room >= wide(words)) return { mid: g.mid, lines: [words] };
   const sp = [...words.matchAll(/ /g)].map((m) => m.index).sort((p, q) => Math.abs(p - words.length / 2) - Math.abs(q - words.length / 2))[0];
   if (sp == null) return null; const lines = [words.slice(0, sp), words.slice(sp + 1)];
-  return room >= wide(Math.max(...lines.map((l) => l.length))) ? { mid: g.mid, lines } : null;
+  return room >= wide(lines.reduce((a, b) => (measure(b) > measure(a) ? b : a))) ? { mid: g.mid, lines } : null;
 };
 function scaleScreen(view, m, spec, req, mibi, fr, ch) {
   const { st, ui } = m, R = spec.regions.page, W_ = R.herScale, Z = { ...R.scale, ...W_, sc: { ...R.scale.sc, ...W_.sc }, set: { ...R.scale.set, ...W_.set }, legend: { ...R.scale.legend, ...W_.legend } }, Sg = spec.strings.read, sid = S.speciesOf(mibi), [W, H] = W_.rect.slice(2), ti = clamp(ui.trait ?? 0, 0, ch.traits.length - 1), t = ch.traits[ti];
@@ -141,7 +142,7 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
     }
     if (gaveHere && copies) sc.cass = { ...cassAt(X(along(model.copies[gave.at]))), marked: true };
     if (copies) { sc.cop = { xs: model.copies.map((copy) => X(along(copy))), y: top + Z.sc.cop.cy, h: Z.sc.cop.h }; const [a, b] = model.copies.map((copy) => X(along(copy))).sort((p, q) => p - q); sc.link = { x0: a, x1: b, y: top + Z.sc.link.y, h: Z.sc.link.h }; }
-    else { const say = gapSay(pts, Z.x1 - Z.x0, Sg.scaleNone, Z.sc.say); say?.lines.forEach((l, i) => text(l, X(say.mid) - Z.sc.say.w / 2, top + Z.sc.say.base + i * Z.sc.say.pitch, Z.sc.say.role, "c", Z.sc.say.w)); }
+    else { const say = gapSay(pts, Z.x1 - Z.x0, Sg.scaleNone, Z.sc.say, measureRole(m.metrics, m.frameSpec, Z.sc.say.role)); say?.lines.forEach((l, i) => text(l, X(say.mid) - Z.sc.say.w / 2, top + Z.sc.say.base + i * Z.sc.say.pitch, Z.sc.say.role, "c", Z.sc.say.w)); }
     // the key at the column's foot: what the gold mark and the blue marks are (the lens has said the blue ones); after the lens, what the two copies mean for a young
     if (copies) {
       text(Sg.scaleYoung, Lg.x, Lg.base, Lg.blueRole, "l");

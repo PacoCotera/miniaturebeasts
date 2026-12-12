@@ -183,7 +183,7 @@ function boardLine(kind, rows, side, cur) {
 
 // Level 2 of one species as props: { props (state, regions, focus), line, top, requests, later }.
 export function speciesBuild(m, spec, frame, pods) {
-  const kind = { ...kindOf(m, spec, pods), frame };
+  const kind = { ...kindOf(m, spec, pods), frame, metrics: m.metrics };
   kind.fit = measureOf(m.metrics) && fitter(m.metrics, frame);
   return m.ui.state === "open" && m.ui.open ? openView(kind) : boardView(kind);
 }
