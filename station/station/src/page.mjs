@@ -2,6 +2,7 @@
 // chamber, the rail below holds every chapter of her kind, the chapter in hand is drawn in step 1's shapes. The subject is a view of the mibi that looks like a read pod (`pagePod`); nothing of hers is copied.
 //   ui.pods.page  the mibi's id while her page is open, else null
 import * as S from "./state.mjs";
+import { coatFacesLeft } from "./stands.mjs";
 
 // A chapter that is shut: sealed, and the settings do not open sealed chapters.
 export const sealedShut = (ch, settings) => !!ch.sealed && !settings.sealedOpen;
@@ -32,9 +33,10 @@ const CLOSE_OWN = { S01: { coat: [0.30, 0.52], face: [0.589, 0.435] }, S05: { fa
 // so the Shape chapter's Head sits on the head and not on the crown its other traits share.
 const CLOSE_TRAIT = { S01: { head: PLACES.S01.face.at } };
 // A stand with its own crown has its own place: the signed larger crown (stands.mjs, coat "...+reach") carries the ring on its middle leaf.
-// Each marking's picture has its own pose (spots faces left, the rest right), so the place is set per lay picture ("plain" for none).
+// Each marking's picture has its own pose, so the place is set per lay picture ("plain" for none). The places are written for the picture that faces right;
+// a coat picture that faces left (stands.mjs coatFacesLeft: lay-spots) takes the mirror of x in closeOf, so its entry is the right-facing equivalent of where the leaf stands.
 const REACH_SHAPE = {
-  plain: [0.41, 0.18], "lay-spots": [0.39, 0.16], "lay-saddle": [0.60, 0.17],
+  plain: [0.41, 0.18], "lay-spots": [0.61, 0.16], "lay-saddle": [0.60, 0.17],
   "lay-patches": [0.59, 0.18], "lay-gradient": [0.59, 0.18], "lay-bands": [0.565, 0.18],
 };
 const CLOSE_REACH = { S01: { shape: REACH_SHAPE } };
@@ -43,6 +45,9 @@ const reachPlace = (species, chapterId, coat) => {
   return parts ? CLOSE_REACH[species]?.[chapterId]?.[parts.length > 2 ? parts[1] : "plain"] : null;
 };
 export function closeOf(species, chapterId, traitId = null, coat = null) {
+  const [x, y] = closeAt(species, chapterId, traitId, coat); return coatFacesLeft(species, coat) ? [1 - x, y] : [x, y];
+}
+function closeAt(species, chapterId, traitId, coat) {
   const reach = reachPlace(species, chapterId, coat); if (reach) return reach;
   const own = CLOSE_TRAIT[species]?.[traitId] ?? CLOSE_OWN[species]?.[chapterId]; if (own) return own;
   const s = PAGE_SPOTS[species]?.[chapterId]; return s ? [(s.line[2] - PAGE_BODY_BOX.x) / PAGE_BODY_BOX.w, (s.line[3] - PAGE_BODY_BOX.y) / ((PAGE_BODY_BOX.w * 312) / 304)] : [0.5, 0.5];

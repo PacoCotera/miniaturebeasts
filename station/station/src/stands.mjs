@@ -15,6 +15,10 @@ export const COAT_TRAITS = Object.fromEntries(["S01", "S03", "S04", "S05", "S08"
 // the cell of each kind's palette marked 'painted': that coat is the painted master (the desk's palette-SNN-v8.json), so a mibi with no read coat shows it
 export const PAINTED_COAT = { S01: "between-dark", S03: "between-between", S04: "between-between", S05: "between-between", S08: "between-between", S12: "between-between", S17: "between-between", S20: "between-between" };
 export const MARKED_PICTURE = { spotted: "lay-spots", saddle: "lay-saddle", shaded: "lay-gradient", bands: "lay-bands", patches: "lay-patches" };   // plain = the stand
+// the marked pictures that face left (measured on the placed 304x312 pictures: the spotted Loika,
+// whose spots were baked from a picture that faces the other way); every other adult picture faces right
+export const LAYS_FACING_LEFT = { S01: ["lay-spots"] };
+export const coatFacesLeft = (species, coat) => LAYS_FACING_LEFT[species]?.includes(coat?.split("+")[1]) ?? false;
 // the coat a mibi's drawn looks (looks.mjs drawnLooks: only a chapter that is read draws) call for, "<tint>-<shade>" or "<tint>-<shade>+<lay picture>", or null (the painted coat): the kind has no coat traits or the chapter is unread
 export const coatOf = (species, looks, table = COAT_TRAITS) => {
   const t = table[species], tint = looks?.[t?.tint], shade = looks?.[t?.shade];

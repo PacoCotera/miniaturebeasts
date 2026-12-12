@@ -16,7 +16,8 @@ import { diaryRows, wrap, diaryWindow, diaryMaxFirst } from "../src/views/diary-
 import { landPicture } from "../src/land-picture.mjs";
 import { setLandPatch, setLandCreatures, landPatch } from "../src/land-files.mjs";
 import { LAND_PATCHES } from "../src/land.mjs";
-import { landIntent, followTick } from "../src/intents/land.mjs";
+import { landIntent, followTick, seeHer } from "../src/intents/land.mjs";
+import { MasterPending } from "../../ui/assets.mjs";
 import { carryPlan, cuesOf } from "../src/carry.mjs";
 import { decodePNG } from "../../ui/png.mjs";
 import { walkart_load } from "../../../src/store/walkart.mjs";
@@ -288,4 +289,24 @@ test("the green key in the close view carries her card: See <Name>, with no othe
   assert.equal(carryPlan(model, "library"), null); assert.equal(carryPlan(model, "research"), null);
   assert.deepEqual(cuesOf(model).map((cue) => [cue.key, cue.word]), [["habitat", "See " + S.cap(her.name)]]);
   pods.view = "land"; pods.follow = null; assert.equal(carryPlan(model, "habitat"), null, "only in the close view");
+});
+
+test("the green key when her card's picture is not in yet: the close view stays as it was, so the key again opens her card", () => {
+  const st = landWorld(), land = makeHost(st), { pods } = land; landIntent(land, "rail.0", "confirm");
+  const her = pods.follow.id, back = { f: "x" }; pods.landBack = back; let asked = 0;
+  Object.assign(land.ui.viv, { view: "nursery", filter: "all", row0: 0, f: null, pick: null, last: null, landReturn: null });
+  land.vivBuild = () => { if (asked++ === 0) throw new MasterPending("her.card"); return {
+    nav: {
+      order: [], cols: 1, rail: [], lit: [], sort: "room", card: her, hasBand: false, pair: null,
+      plates: [{ id: "plate.0", act: "bringOut", held: false }],
+    },
+  }; };
+  assert.throws(() => seeHer(land), MasterPending);
+  assert.deepEqual([pods.view, pods.follow?.id, pods.landBack, land.went], ["land", her, back, []],
+    "nothing changed by the key that was held");
+  assert.notEqual(land.ui.viv.landReturn, back); assert.notEqual(land.ui.viv.filter, "tucked");
+  seeHer(land);   // the file is in: the same key again
+  const viv = land.ui.viv;
+  assert.deepEqual([pods.view, pods.follow, land.went, viv.landReturn, viv.filter, viv.last],
+    ["nursery", null, ["vivarium"], back, "tucked", her]);
 });
