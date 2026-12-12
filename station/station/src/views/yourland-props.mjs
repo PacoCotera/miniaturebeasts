@@ -64,10 +64,12 @@ export function standsOf(mibis) {
 // Who is ringed: the one the host holds when she is on the land, else the first.
 export const ringedOf = (mibis, ring) => mibis.find((one) => one.id === ring) ?? mibis[0] ?? null;
 
-// The close view's ◀ and ▶: the whole land from left to right (then back to front, then by id), and past the last comes the first, and back; every mibi on the land is reached by either key alone.
+// The close view's ◀ and ▶: the land from left to right (then back to front, then id); past the last comes the first, and back.
+// Every mibi on the land is reached by either key alone.
 export function ringAround(mibis, id, dir) {
   const step = { left: -1, right: 1 }[dir]; if (!step) return null;
-  const order = [...mibis].sort((first, next) => first.x - next.x || first.y - next.y || first.id - next.id), at = order.findIndex((one) => one.id === id);
+  const order = [...mibis].sort((one, two) => one.x - two.x || one.y - two.y || one.id - two.id);
+  const at = order.findIndex((one) => one.id === id);
   if (at < 0 || order.length < 2) return null;
   return order[(at + step + order.length) % order.length].id;
 }
