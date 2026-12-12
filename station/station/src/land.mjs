@@ -24,6 +24,30 @@ export const landWord = (st, text) => {
 export function nameLand(st, text) { st.landAsked = true; if (text === "Your land") delete st.landName; else st.landName = text; }
 export const landPatchOf = (seed) => LAND_PATCHES[(seed >>> 0) % LAND_PATCHES.length];
 
+// More than one patch (land-patch-1): st.patches lists the patches that joined after the first, { id, kind } (the kind that came home and
+// joined for them); no list is the one patch of an older save. The first patch is the seed's and belongs to the Loika (FIRST_KIND), whose
+// home it is: only the other home kinds bring a patch. JOIN_ORDER is the one table of which shipped patch joins for a kind: the ones with
+// the most of the kind's home ground (the first liked class, counted over the shipped patches), best first; the best not yet on the land joins.
+export const FIRST_KIND = "S01";
+export const JOIN_ORDER = {
+  S02: ["6-198", "2-266"],   // Untuva: open grass
+  S03: ["7-26", "3-289"],    // Tuikis: rock ground
+  S07: ["2-222", "3-289"],   // Azkon: shore
+};
+// Every patch of the land in the order they joined: the first, then the joined ones.
+export const patchesOf = (st) => [{ id: landPatchOf(landSeed(st)), kind: FIRST_KIND }, ...(st.patches ?? [])];
+// The patch a mibi of `species` stands on: the one that joined for her kind, else the first.
+export const patchFor = (st, species) => (st.patches ?? []).find((one) => one.kind === species)?.id ?? landPatchOf(landSeed(st));
+// The patch that would join for `species` (null when it has none to offer, or its kind already has its own).
+export const joinFor = (st, species) => (patchesOf(st).some((one) => one.kind === species)
+  ? null : JOIN_ORDER[species]?.find((id) => !patchesOf(st).some((one) => one.id === id)) ?? null);
+// The first of `kinds` (species of the mibis on the land) whose patch has not joined and could (null: none waits).
+export const waitingKind = (st, kinds) => kinds.find((kind) => joinFor(st, kind)) ?? null;
+// The land as it would be with the patch for `species` joined (st itself is not changed).
+export const withJoined = (st, species) => ({ ...st, patches: [...(st.patches ?? []), { id: joinFor(st, species), kind: species }] });
+// The patch joins for good.
+export function joinPatch(st, species) { const id = joinFor(st, species); if (id) (st.patches ??= []).push({ id, kind: species }); return id; }
+
 // Where a kind likes to stand, most liked first (the kind's own word to editorial: a first rule, not a spec). The seed of the mibi chooses
 // among the first four present classes, the most liked the most often (4, 3, 2, 1 parts); never on a blocked tile and never on deep water.
 export const LIKES = {

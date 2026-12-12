@@ -239,6 +239,7 @@ function setLabel(canvas, art, { plate, faceBack, face }) {
 // the finished scene scaled to fill `size`, see `covered`) }
 // `placeOf(letter)` gives the painted place's pixels.
 export function landPicture(request, patch, art, hands = {}) {
+  if (request.drawnBack) return drawnBack(request, patch, art, hands);
   if (!request.cover) return composed(request, patch, art, hands);
   const { from, cx } = request.cover, whole = composed({ ...request, size: request.canvas, cover: null }, patch, art, hands);
   return pictureOf(request.size, covered(whole.rgba(), request.canvas[0], request.size, from, cx));
@@ -269,6 +270,43 @@ function covered(src, wholeWidth, [width, height], [left, top, across, down], cr
 }
 
 const pictureOf = ([width, height], out) => ({ w: width, h: height, rgba: () => out });
+
+// A patch's painting drawn smaller (the offer, land-patch-1): each output pixel is the average of the patch's pixels it covers, with its top
+// left at `left`, `top`; what falls outside the picture is left out.
+function setScaled(out, [width, height], patch, [left, top], scale) {
+  const across = Math.round(patch.w * scale), down = Math.round(patch.h * scale), src = patch.rgba();
+  for (let row = 0; row < down; row++) for (let col = 0; col < across; col++) {
+    const at = [left + col, top + row]; if (at[0] < 0 || at[1] < 0 || at[0] >= width || at[1] >= height) continue;
+    const x0 = Math.floor(col / scale), x1 = Math.max(x0 + 1, Math.ceil((col + 1) / scale)), y0 = Math.floor(row / scale), y1 = Math.max(y0 + 1, Math.ceil((row + 1) / scale));
+    const sum = [0, 0, 0]; let count = 0;
+    for (let y = y0; y < Math.min(y1, patch.h); y++) for (let x = x0; x < Math.min(x1, patch.w); x++, count++) {
+      for (let channel = 0; channel < 3; channel++) sum[channel] += src[(y * patch.w + x) * 4 + channel];
+    }
+    if (count) out.set(sum.map((total) => Math.round(total / count)).concat(255), (at[1] * width + at[0]) * 4);
+  }
+}
+
+// A frame round a rect: `width` px, drawn inside it.
+function setFrame(canvas, { rect: [left, top, across, down], colour, width }) {
+  const rgb = RGB[C[colour]];
+  for (let row = top; row < top + down; row++) for (let col = left; col < left + across; col++) {
+    if (row < top + width || row >= top + down - width || col < left + width || col >= left + across - width) put(canvas, col, row, rgb);
+  }
+}
+
+// The offer's view (`request.drawnBack`: { scale, places: [{ id, x, y }] the first patch and the offered one with where each one's top left
+// stands, frame }): the two paintings drawn back, a frame round the offered one, the Companion's frames at 1x on them, the words' plate.
+function drawnBack(request, patch, art, { otherOf }) {
+  const [width, height] = request.size, out = new Uint8ClampedArray(width * height * 4), [red, green, blue] = RGB[C[request.ground]];
+  for (let i = 0; i < width * height; i++) { out[i * 4] = red; out[i * 4 + 1] = green; out[i * 4 + 2] = blue; out[i * 4 + 3] = 255; }
+  const { scale, places, frame } = request.drawnBack, canvas = { out, size: request.size };
+  setScaled(out, request.size, patch, [places[0].x, places[0].y], scale);
+  setScaled(out, request.size, otherOf(), [places[1].x, places[1].y], scale);
+  setFrame(canvas, frame);
+  for (const figure of [...request.figures].sort((near, far) => near.y - far.y)) setFigure(out, request.size, art, figure);
+  setPlates(out, request.size, [request.plate]);
+  return pictureOf(request.size, out);
+}
 
 function composed(request, patch, art, { placeOf, pixelsOf }) {
   const [width, height] = request.size, out = new Uint8ClampedArray(width * height * 4), [red, green, blue] = RGB[C[request.ground]];

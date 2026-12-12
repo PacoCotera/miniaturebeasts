@@ -7,7 +7,7 @@ import * as S from "../state.mjs";
 import { fill } from "./words.mjs";
 import { yoursLine } from "../age-words.mjs";
 import { WORD_SPECIES } from "../../../../src/data/species-words.mjs";
-import { landSeed, landPatchOf, spotOf, landWord } from "../land.mjs";
+import { landSeed, landPatchOf, spotOf, landWord, patchesOf, patchFor, waitingKind, joinFor, withJoined } from "../land.mjs";
 import { mibiReq, mibiPictureOf, figureOf as roomBoxOf } from "./home-props.mjs";
 import { landPatch, landCreatures } from "../land-files.mjs";
 import { landGain } from "../light-grade.mjs";
@@ -37,38 +37,49 @@ function figureOf(rows, species, gs) {
 }
 
 // Where each mibi on the land stands on the stage, in the order they went in (the earlier ones hold their tiles): one entry a mibi,
-// { id, name, species, tile, where (the ground letter), frame, flip, x, y }, feet in stage pixels.
+// { id, name, species, patch, tile, where (the ground letter), frame, flip, x, y }, feet in stage pixels. Only the mibis whose kind's
+// patch is `patchId` (land.mjs patchFor): each patch holds its own tiles.
 export function mibisOf(st, patchId, spec) {
   const patch = landPatch(patchId), art = landCreatures(), taken = new Set(), [ox, oy] = spec.at, out = [];
   for (const mibi of S.tuckedAway(st)) {
-    const species = S.speciesOf(mibi), seed = mibi.gs >>> 0, look = figureOf(art.rows, species, seed), spot = spotOf(patch, species, seed, taken);
+    const species = S.speciesOf(mibi);
+    if (patchFor(st, species) !== patchId) continue;
+    const seed = mibi.gs >>> 0, look = figureOf(art.rows, species, seed), spot = spotOf(patch, species, seed, taken);
     if (!look || !spot) continue;
     taken.add(spot.x + "," + spot.y);
     const feet = (offset, from, tile) => Math.round(offset + from + (tile + 0.5) * patch.tile);
     const where = { tile: spot.x + "," + spot.y, where: spot.c, x: feet(ox, patch.at[0], spot.x), y: feet(oy, patch.at[1], spot.y) };
-    out.push({ id: mibi.id, name: mibi.name, species, ...look, ...where });
+    out.push({ id: mibi.id, name: mibi.name, species, patch: patchId, ...look, ...where });
   }
   return out;
+}
+
+// Every mibi on the land, patch by patch in the order they joined (`pi`: the patch's place in that order), each as mibisOf gives her.
+export function landMibis(st, spec) {
+  return patchesOf(st).flatMap((one, pi) => mibisOf(st, one.id, spec).map((mibi) => ({ ...mibi, pi })));
 }
 
 // The places they stand: one per tile, { ids (in the order they went in), x, y }, the order the pad walks.
 export function standsOf(mibis) {
   const at = new Map();
   for (const mibi of mibis) {
-    const stand = at.get(mibi.tile);
-    if (stand) stand.ids.push(mibi.id); else at.set(mibi.tile, { ids: [mibi.id], x: mibi.x, y: mibi.y });
+    const key = mibi.patch + ":" + mibi.tile, stand = at.get(key);
+    if (stand) stand.ids.push(mibi.id); else at.set(key, { ids: [mibi.id], x: mibi.x, y: mibi.y });
   }
   return [...at.values()];
 }
 
+// The order the keys walk the land: patch by patch, then left to right, back to front, then id.
+export const byLand = (one, two) => (one.pi ?? 0) - (two.pi ?? 0) || one.x - two.x || one.y - two.y || one.id - two.id;
+
 // Who is ringed: the one the host holds when she is on the land, else the first.
 export const ringedOf = (mibis, ring) => mibis.find((one) => one.id === ring) ?? mibis[0] ?? null;
 
-// The close view's ◀ and ▶: the land from left to right (then back to front, then id); past the last comes the first, and back.
+// The close view's ◀ and ▶: the land from left to right (then back to front, then id), patch after patch; past the last comes the first, and back.
 // Every mibi on the land is reached by either key alone.
 export function ringAround(mibis, id, dir) {
   const step = { left: -1, right: 1 }[dir]; if (!step) return null;
-  const order = [...mibis].sort((one, two) => one.x - two.x || one.y - two.y || one.id - two.id);
+  const order = [...mibis].sort(byLand);
   const at = order.findIndex((one) => one.id === id);
   if (at < 0 || order.length < 2) return null;
   return order[(at + step + order.length) % order.length].id;
@@ -287,8 +298,8 @@ function carried(one, cam) {
 const fingersOf = (mibis, zone, diary) => mibis.filter((one) => !one.mine && (!diary || one.x < zone.close.diary.panel.rect[0])).slice(0, zone.touch.max);
 
 function closeView(view, model, spec, req) {
-  const { st, ui } = model, zone = spec.regions.page.land, Sg = spec.strings.nursery.land, texts = [], id = landPatchOf(landSeed(st));
-  const follow = ui.follow, cam = camOf(ui), closed = closeOf(st, id, zone, follow), tag = zone.close, [width, height] = zone.rect.slice(2);
+  const { st, ui } = model, zone = spec.regions.page.land, Sg = spec.strings.nursery.land, texts = [], follow = ui.follow, id = follow.patch ?? landPatchOf(landSeed(st));
+  const cam = camOf(ui), closed = closeOf(st, id, zone, follow), tag = zone.close, [width, height] = zone.rect.slice(2);
   const mibis = closed.mibis.map((one) => carried(one, cam)), first = mibis.find((one) => one.mine);
   const figures = mibis.map((one) => closeFigure(model, req, tag, follow, one));
   const areaOf = (one) => ({ id: "mibi." + one.id, rect: [one.x - tag.touch.w / 2, one.y - tag.touch.up, tag.touch.w, tag.touch.h] });
@@ -320,13 +331,18 @@ function closeView(view, model, spec, req) {
 // She is followed only while she is still on the land.
 const followed = (model, zone) => {
   const follow = model.ui?.follow;
-  return !!follow && mibisOf(model.st, landPatchOf(landSeed(model.st)), zone).some((one) => one.id === follow.id);
+  return !!follow && landMibis(model.st, zone).some((one) => one.id === follow.id);
 };
+
+// The species of the kind that is home with no patch of its own yet, the first such kind among those on the land (null: none).
+export const waitingOf = (st) => waitingKind(st, S.tuckedAway(st).map((one) => S.speciesOf(one)));
 
 export function landView(view, model, spec, req) {
   if (followed(model, spec.regions.page.land)) return closeView(view, model, spec, req);
-  const { st, ui } = model, zone = spec.regions.page.land, Sg = spec.strings.nursery.land, texts = [], id = landPatchOf(landSeed(st));
-  const mibis = mibisOf(st, id, zone), none = !mibis.length && !S.tuckedAway(st).length, ringed = ringedOf(mibis, ui?.landRing);
+  const { st, ui } = model, zone = spec.regions.page.land, Sg = spec.strings.nursery.land, texts = [];
+  const all = landMibis(st, zone), none = !all.length && !S.tuckedAway(st).length, ringed = ringedOf(all, ui?.landRing);
+  if (ui?.offer && waitingOf(st) === ui.offer) return offerView(view, model, spec, req);
+  const id = ringed?.patch ?? landPatchOf(landSeed(st)), mibis = all.filter((one) => one.patch === id);
   const { figures, badges, areas } = placesOf(mibis, ringed, zone);
   const marks = ringed ? ringAndLabel(ringed, zone, texts) : { ring: null, label: null };
   const pic = {
@@ -339,10 +355,42 @@ export function landView(view, model, spec, req) {
   view.page = { ...page, scale: { texts } };
   const name = ringed ? S.cap(ringed.name) : "";
   const subject = ringed ? fill(Sg.ringed, { name, where: Sg.where[ringed.where] ?? "" }) : landWord(st, Sg.foot);
-  view.line = { ok: ringed ? fill(Sg.ok, { name }) : null, back: landWord(st, Sg.crumb), subject, need: "" };
+  view.line = { ok: ringed ? fill(Sg.ok, { name }) : null, back: landWord(st, Sg.crumb), subject, need: waitingOf(st) ? Sg.waits : "" };
   // the top bar keeps the Vivarium's title, its readout is "Your land"
   view.top = { readout: { text: landWord(st, Sg.foot), mark: null } };
   view.areas = areas;
+  view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = 0;
+  return view;
+}
+
+// The offer (land-patch-1, walk.md picture 9): the view draws back, the first patch in the middle and ONE place east of it, the patch that
+// would join for the kind that is home, with its mibis on it. ✓ is "Join here", ← is "Not yet" (intents/land.mjs). Figures stay the
+// Companion's frames at 1x; only the two paintings are drawn smaller.
+function offerView(view, model, spec, req) {
+  const { st } = model, zone = spec.regions.page.land, tag = zone.offer, Sg = spec.strings.nursery.land.offer, kind = model.ui.offer;
+  const first = landPatchOf(landSeed(st)), next = joinFor(st, kind), after = withJoined(st, kind);
+  const [width, height] = zone.rect.slice(2), patchH = height - zone.at[1], across = Math.round(width * tag.scale), down = Math.round(patchH * tag.scale);
+  const top = zone.at[1] + Math.round((patchH - down) / 2) + tag.dy, left = Math.round((width - across) / 2);
+  const places = [{ id: first, x: left, y: top }, { id: next, x: left + across, y: top }];
+  const figures = [];
+  for (const place of places) {
+    for (const one of mibisOf(after, place.id, zone)) {
+      figures.push({ id: one.id, frame: one.frame, flip: one.flip, x: place.x + Math.round((one.x - zone.at[0]) * tag.scale), y: place.y + Math.round((one.y - zone.at[1]) * tag.scale) });
+    }
+  }
+  const pic = {
+    size: [width, height], at: zone.at, ground: tag.ground, patch: first, figures, badges: [], ring: null, label: null, plate: tag.plate,
+    drawnBack: { scale: tag.scale, places, frame: { rect: [left + across, top, across, down], ...tag.frame } },
+  };
+  const texts = [
+    wordsAt(fill(Sg.head, { Kind: WORD_SPECIES[KIND[kind]] }), tag.text.x, tag.text.w, tag.text.headBase, tag.text.headRole),
+    wordsAt(Sg.body, tag.text.x, tag.text.w, tag.text.bodyBase, tag.text.bodyRole),
+  ];
+  const stage = req({ kind: "landview", id: `landview:${first}:${hash(JSON.stringify(pic))}`, other: next, ...pic });
+  view.page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
+  view.line = { ok: Sg.join, back: Sg.notYet, subject: "", need: "" };
+  view.top = { readout: { text: landWord(st, spec.strings.nursery.land.foot), mark: null } };
+  view.areas = [];
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = 0;
   return view;
 }

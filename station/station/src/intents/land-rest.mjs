@@ -4,6 +4,7 @@
 // wake only ends the rest: the screen the player was on is there. Her walk is walkTick (land.mjs); her watch is not called.
 import * as S from "../state.mjs";
 import { createFocus } from "../../../ui/focus.mjs";
+import { byLand } from "../views/yourland-props.mjs";
 import { startFollow, walkTick, mibisHere, asleepOnLand } from "./land.mjs";
 
 const specOf = (host) => host.specs.pods.regions.page.land.rest;
@@ -22,7 +23,7 @@ export function openRest(host) {
 }
 
 // The land from left to right (then back to front, then id): the way round.
-const order = (host) => [...mibisHere(host)].sort((one, two) => one.x - two.x || one.y - two.y || one.id - two.id);
+const order = (host) => [...mibisHere(host)].sort(byLand);
 
 // The next one after `id` going round: an awake one while any is awake, else a sleeper.
 function nextAfter(host, id) {
