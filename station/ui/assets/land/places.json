@@ -1,0 +1,36 @@
+{
+ "note": "The six painted places of the close view. signed: the art desk's file (2688 x 1344, sha256).",
+ "note2": "shown: the file here, the signed one shown at 1024 x 512 (Lanczos, PIL), sha256 of this file.",
+ "places": {
+  "g": {
+   "signed": "5c3d3d692da447dbb0935e1c1ba2bb29b3fb9d8ef73f4873de3c5556818ef39e",
+   "from": "tools/land-places-paint-3:tools/credit-runner/runs/land-places-paint-3/place-g.png",
+   "shown": "c5772cc8b68d6e02f162cf1547517014e322dcc7907e5f69779be8ebc55ab001"
+  },
+  "p": {
+   "signed": "422edd4e223499b904b640008eaf7b3a0ba4dcd034965517a732a6ff405bb842",
+   "from": "tools/land-places-paint-2:tools/credit-runner/runs/land-places-paint-2/place-p.png",
+   "shown": "946e02c169ee3755215217ab077f36972b6e43d76105e9a29892a708fb39f2bc"
+  },
+  "r": {
+   "signed": "0e3309cf2426751f30c07f8c14a3e3d0fc6d31bc4291754dcced9ffc49f9e6a9",
+   "from": "tools/land-places-paint-2:tools/credit-runner/runs/land-places-paint-2/place-r.png",
+   "shown": "69e0d35f3dd6ee0e15dda896902fad53e8b2188f9fc991aee1c1a5ffe941af39"
+  },
+  "h": {
+   "signed": "6d49ff3d63ce08a9f4ba0bb17afb1b6285b2ba077b0e70ce3c4debb174cf9231",
+   "from": "tools/land-places-paint-2:tools/credit-runner/runs/land-places-paint-2/place-h.png",
+   "shown": "825d085b89959ea85afb4ab95a9a8847dc033b3b03e78e33519893e5aee738a5"
+  },
+  "s": {
+   "signed": "5ceb95529e49783f7c0829ecb8141fcd6320354fff6dfad6e9465d5dad8159ee",
+   "from": "tools/land-places-paint-2:tools/credit-runner/runs/land-places-paint-2/place-s.png",
+   "shown": "6c4ab0a3992efe6bd1b4904da20a2cbfc7225b7ce6a26b8021e86c3a83e94215"
+  },
+  "e": {
+   "signed": "fa0169247c83bdcc6983ae11956ca1d3f7612c4dc358733a1c6880e1b81896ee",
+   "from": "tools/land-places-paint-4:tools/credit-runner/runs/land-places-paint-4/place-e.png",
+   "shown": "9ada61487b5d415723c9b0197661a8053e7a5a4cf92a51d368821da61aabb03a"
+  }
+ }
+}

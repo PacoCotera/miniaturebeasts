@@ -5,6 +5,7 @@
 // creature pack: palette numbers, 0 clear); a frame is set by its drawn pixels, her feet on the standing point, never scaled.
 // Pure: `art` is { palette, frames } (land-files.mjs), `patch` the decoded patch ({ w, h, rgba }).
 import { C, RGB } from "./pixels.mjs";
+import { tableOf } from "./light-grade.mjs";
 
 const SIZE = 32;   // the Companion's frame is 32 x 32 (data/creatures.mjs CREATURE_SIZE)
 
@@ -18,15 +19,23 @@ function drawnBox(pixels) {
   return [left, top, right, bottom];
 }
 
+// One of her pixels as a square of scale x scale, never blurred; what falls outside the picture is left out.
+function setSquare(out, [width, height], rgba, [startX, startY], scale) {
+  for (let down = 0; down < scale; down++) for (let along = 0; along < scale; along++) {
+    const at = startX + along, line = startY + down;
+    if (at >= 0 && at < width && line >= 0 && line < height) out.set(rgba, (line * width + at) * 4);
+  }
+}
+
 // One figure: her frame set with the middle of its feet at (x, y), facing `flip`.
-function setFigure(out, [width, height], art, { frame, x, y, flip }) {
+function setFigure(out, size, art, { frame, x, y, flip }, scale = 1) {
   const pixels = art.frames[frame], [left, top, right, bottom] = drawnBox(pixels);
-  const startX = Math.round(x - (right - left) / 2), startY = Math.round(y) - (bottom - top);
+  const startX = Math.round(x - ((right - left) * scale) / 2), startY = Math.round(y) - (bottom - top) * scale;
   for (let row = top; row < bottom; row++) for (let i = 0; i < right - left; i++) {
-    const number = pixels[row * SIZE + (flip ? right - 1 - i : left + i)], at = startX + i, down = startY + row - top;
-    if (!number || at < 0 || at >= width || down < 0 || down >= height) continue;
-    const place = (down * width + at) * 4;
-    out.set([art.palette[number * 3], art.palette[number * 3 + 1], art.palette[number * 3 + 2], 255], place);
+    const number = pixels[row * SIZE + (flip ? right - 1 - i : left + i)];
+    if (!number) continue;
+    const rgba = [art.palette[number * 3], art.palette[number * 3 + 1], art.palette[number * 3 + 2], 255];
+    setSquare(out, size, rgba, [startX + i * scale, startY + (row - top) * scale], scale);
   }
 }
 
@@ -53,14 +62,14 @@ function put(canvas, col, row, colour, opacity = 1) {
 }
 
 // The ring: a thin ellipse round her feet (UI, drawn: a diagram mark, not a creature), the darker ink under the
-// light so it reads on any ground.
+// light so it reads on any ground. Its line is about 2 px wide at any size (`reach`: px inside the ellipse).
 function setRing(canvas, { x, y, rx, ry, colour }) {
   for (const [grow, shade] of [[1, "ink"], [0, colour]]) {
-    const across = rx + grow, down = ry + grow, rgb = RGB[C[shade]];
+    const across = rx + grow, down = ry + grow, rgb = RGB[C[shade]], unit = Math.min(across, down * 3);
     for (let row = Math.floor(y - down - 1); row <= Math.ceil(y + down + 1); row++) {
       for (let col = Math.floor(x - across - 1); col <= Math.ceil(x + across + 1); col++) {
-        const reach = ((col - x) / across) ** 2 + ((row - y) / down) ** 2;
-        if (reach >= 0.7 && reach <= 1.15) put(canvas, col, row, rgb);
+        const reach = (1 - Math.hypot((col - x) / across, (row - y) / down)) * unit;
+        if (reach >= -1 && reach <= 1.4) put(canvas, col, row, rgb);
       }
     }
   }
@@ -97,41 +106,135 @@ function setBadge(canvas, badge) {
   setDigits(canvas, badge, text, across);
 }
 
-// Her face on the label: her frame's drawn box shrunk to fit a square of `side` pixels by nearest pixel (the
-// Companion's own frame, no new art).
+// Her face on the label: her frame's drawn box at 1x (never shrunk or stretched: the Companion's own frame, no new art), centred in
+// the square of `side` pixels, which holds a whole frame.
 function setFace(canvas, art, { frame, flip, x, y, side }) {
   const pixels = art.frames[frame], [left, top, right, bottom] = drawnBox(pixels), across = right - left, down = bottom - top;
-  const scale = Math.max(across, down) / side, shownAcross = Math.max(1, Math.round(across / scale));
-  const shownDown = Math.max(1, Math.round(down / scale));
-  for (let row = 0; row < shownDown; row++) {
-    for (let col = 0; col < shownAcross; col++) {
-      const from = Math.min(across - 1, Math.floor(col * scale)), line = top + Math.min(down - 1, Math.floor(row * scale));
-      const number = pixels[line * SIZE + (flip ? right - 1 - from : left + from)];
+  for (let row = 0; row < down; row++) {
+    for (let col = 0; col < across; col++) {
+      const number = pixels[(top + row) * SIZE + (flip ? right - 1 - col : left + col)];
       if (!number) continue;
       const rgb = [art.palette[number * 3], art.palette[number * 3 + 1], art.palette[number * 3 + 2]];
-      put(canvas, Math.round(x + (side - shownAcross) / 2) + col, Math.round(y + (side - shownDown) / 2) + row, rgb);
+      put(canvas, Math.round(x + (side - across) / 2) + col, Math.round(y + (side - down) / 2) + row, rgb);
     }
   }
 }
 
-// request: { size: [width, height], at: [x, y] (where the patch's top left sits), ground (the colour under it), figures: [{ frame,
-// x, y, flip }], plate, ring: { x, y, rx, ry, colour } | null, badges: [{ x, y, count, height, colour, alpha, ink,
-// scale }], label: { plate, faceBack, face } | null }
-export function landPicture(request, patch, art) {
-  const [width, height] = request.size, out = new Uint8ClampedArray(width * height * 4), [red, green, blue] = RGB[C[request.ground]];
-  for (let i = 0; i < width * height; i++) { out[i * 4] = red; out[i * 4 + 1] = green; out[i * 4 + 2] = blue; out[i * 4 + 3] = 255; }
-  const [left, top] = request.at, across = Math.min(patch.w, width - left);
+
+// What one output pixel of a figure shows: the picture's pixels it covers (a box [x0, x1, y0, y1] in picture pixels) averaged by their
+// alpha, as the colour and the share drawn; null where nothing is drawn.
+function coverOf(pixels, src, [x0, x1, y0, y1]) {
+  let red = 0, green = 0, blue = 0, alpha = 0, weight = 0;
+  for (let sy = Math.floor(y0); sy < Math.ceil(y1); sy++) {
+    for (let sx = Math.floor(x0); sx < Math.ceil(x1); sx++) {
+      if (sx < 0 || sy < 0 || sx >= pixels.w || sy >= pixels.h) continue;
+      const cover = (Math.min(x1, sx + 1) - Math.max(x0, sx)) * (Math.min(y1, sy + 1) - Math.max(y0, sy));
+      const at = (sy * pixels.w + sx) * 4, seen = (src[at + 3] / 255) * cover;
+      red += src[at] * seen; green += src[at + 1] * seen; blue += src[at + 2] * seen; alpha += seen; weight += cover;
+    }
+  }
+  return alpha > 0 && weight > 0 ? { colour: [red / alpha, green / alpha, blue / alpha], opacity: alpha / weight } : null;
+}
+
+// A figure of the rooms (land-follow-3): the mibi's own room picture (`pixels`: { w, h, rgba }, its ink box `box` [dx, dy, W, H]),
+// drawn `height` pixels tall with her feet on (x, y), facing `flip`, averaged down from the picture (never stretched up past it). In the
+// shallows (`ramp` rows > 0) her lowest rows fade into the water, a straight alpha ramp to nothing at her foot line. Only the ink box is
+// drawn: the picture's own flat contact shadow lies outside it, and the soft one of setShadow stands in.
+function setPainted(canvas, { pixels, box: [dx, dy, boxW, boxH], x, y, height, flip }, ramp) {
+  const scale = height / boxH, across = Math.max(1, Math.round(boxW * scale)), src = pixels.rgba();
+  const left = Math.round(x - across / 2), top = Math.round(y) - height;
+  for (let row = 0; row < height; row++) {
+    for (let col = 0; col < across; col++) {
+      const from = dx + (flip ? across - 1 - col : col) / scale, down = dy + row / scale;
+      const seen = coverOf(pixels, src, [from, from + 1 / scale, down, down + 1 / scale]);
+      if (seen) put(canvas, left + col, top + row, seen.colour, seen.opacity * (ramp ? Math.min(1, (height - row - 0.5) / ramp) : 1));
+    }
+  }
+}
+
+// How wide a figure is drawn: its ink box's width at its height.
+const widthOf = ({ box: [, , boxW, boxH], height }) => Math.max(1, Math.round((boxW * height) / boxH));
+
+// The soft shadow under a figure: an ellipse `width` of her width across and `ratio` of that tall, black at `alpha` in the centre and
+// nothing at the rim, centred under her feet (a diagram mark, drawn).
+function setShadow(canvas, figure, { width, ratio, alpha }) {
+  const rx = Math.round((widthOf(figure) * width) / 2), ry = Math.max(2, Math.round(rx * ratio));
+  const x = Math.round(figure.x), y = Math.round(figure.y);
+  for (let row = y - ry; row <= y + ry; row++) for (let col = x - rx; col <= x + rx; col++) {
+    const reach = Math.hypot((col - x) / rx, (row - y) / ry);
+    if (reach < 1) put(canvas, col, row, [0, 0, 0], (alpha / 255) * (1 - reach));
+  }
+}
+
+// The ring of a mibi in the shallows: centred on her body at her fade line, `width` of her width, a soft pale line (a diagram mark, drawn).
+function setRipple(canvas, figure, { width, hidden, alpha }) {
+  const rx = Math.round((widthOf(figure) * width) / 2), ry = Math.max(3, Math.round(rx * 0.22)), x = Math.round(figure.x);
+  const y = Math.round(figure.y) - Math.round((figure.height * hidden) / 2), pale = [226, 240, 240], reach = Math.min(rx, ry * 3);
+  for (let row = y - ry - 2; row <= y + ry + 2; row++) for (let col = x - rx - 2; col <= x + rx + 2; col++) {
+    const line = Math.abs(Math.hypot((col - x) / rx, (row - y) / ry) - 1) * reach;
+    if (line < 1.5) put(canvas, col, row, pale, (alpha / 255) * (1 - line / 1.5));
+  }
+}
+
+// One standing figure of the close view: her shadow, her ring when she wades, then she.
+function setStanding(canvas, figure, request, pixels) {
+  setShadow(canvas, figure, request.shadow);
+  if (figure.wade) setRipple(canvas, figure, request.ripple);
+  setPainted(canvas, { ...figure, pixels }, figure.wade ? Math.round(figure.height * request.ripple.hidden) : 0);
+}
+
+// The light on the place and the figures together (light-grade.mjs landGain), rows `from` to `to`: each colour times its `mul`, then
+// made `desat` greyer (towards its own luma).
+function setGrade(out, width, [from, to], { mul, desat }) {
+  for (let at = from * width * 4; at < to * width * 4; at += 4) {
+    const colour = [0, 1, 2].map((channel) => out[at + channel] * mul[channel]);
+    const grey = 0.2126 * colour[0] + 0.7152 * colour[1] + 0.0722 * colour[2];
+    for (let channel = 0; channel < 3; channel++) out[at + channel] = Math.round(colour[channel] + (grey - colour[channel]) * desat);
+  }
+}
+
+// The ground under everything: the patch as it is, or (the close view) the painted place of her ground, as signed.
+function setGround(out, request, patch, place) {
+  if (place) { out.set(place.rgba.subarray(0, place.w * place.h * 4), request.at[1] * request.size[0] * 4); return; }
+  const [width, height] = request.size, [left, top] = request.at, across = Math.min(patch.w, width - left);
   for (let y = 0; y < patch.h && y + top < height; y++) {
     out.set(patch.rgba.subarray(y * patch.w * 4, (y * patch.w + across) * 4), ((y + top) * width + left) * 4);
   }
-  const canvas = { out, size: request.size };
-  if (request.ring) setRing(canvas, request.ring);
-  for (const figure of [...request.figures].sort((near, far) => near.y - far.y)) setFigure(out, request.size, art, figure);
-  for (const badge of request.badges ?? []) setBadge(canvas, badge);
-  if (request.label) {
-    setPlate(out, request.size, request.label.plate); setPlate(out, request.size, request.label.faceBack);
-    setFace(canvas, art, request.label.face);
+}
+
+// The figures back to front by the row they stand on: the Companion's frames, or (the close view) the rooms' pictures with shadow and ring.
+function setFigures(canvas, request, art, pixelsOf) {
+  for (const figure of [...request.figures].sort((near, far) => near.y - far.y)) {
+    if (request.place) setStanding(canvas, figure, request, pixelsOf(figure.id));
+    else setFigure(canvas.out, request.size, art, figure);
   }
+}
+
+// The label of the ringed mibi: its plate, and (the whole view) the square behind her face and her face; the close view's has the
+// name only, so nothing of her face is drawn there.
+function setLabel(canvas, art, { plate, faceBack, face }) {
+  setPlate(canvas.out, canvas.size, plate);
+  if (!face) return;
+  setPlate(canvas.out, canvas.size, faceBack);
+  setFace(canvas, art, face);
+}
+
+// request: { size: [width, height], at: [x, y] (where the patch's top left sits), ground (the colour under it), figures: [{ frame,
+// x, y, flip }] (the Companion's frames) or, in the close view, `place` (the file letter of the painted place) and figures
+// [{ id, box, x, y, height, flip, wade }] (the rooms' own pictures: `pixelsOf(id)` gives { w, h, rgba }), plate, ring: { x, y, rx, ry,
+// colour } | null, badges: [{ x, y, count, height, colour, alpha, ink, scale }], label: { plate, faceBack, face } | null, ripple, shadow,
+// grade (the light on the place and the figures, { mul: [r, g, b], desat }, or null) }
+// `placeOf(letter)` gives the painted place's pixels.
+export function landPicture(request, patch, art, { placeOf, pixelsOf } = {}) {
+  const [width, height] = request.size, out = new Uint8ClampedArray(width * height * 4), [red, green, blue] = RGB[C[request.ground]];
+  for (let i = 0; i < width * height; i++) { out[i * 4] = red; out[i * 4 + 1] = green; out[i * 4 + 2] = blue; out[i * 4 + 3] = 255; }
+  const place = request.place ? placeOf(request.place) : null, canvas = { out, size: request.size };
+  setGround(out, request, patch, place);
+  if (request.ring) setRing(canvas, request.ring);
+  setFigures(canvas, request, art, pixelsOf);
+  if (request.grade) setGrade(out, width, [request.at[1], request.at[1] + place.h], request.grade);
+  for (const badge of request.badges ?? []) setBadge(canvas, badge);
+  if (request.label) setLabel(canvas, art, request.label);
   if (request.plate) setPlate(out, request.size, request.plate);
   return { w: width, h: height, rgba: () => out };
 }

@@ -14,6 +14,7 @@ import { baked_fetch, bakedPack } from "./map-pane.mjs";
 
 const PATCHES = new Map();   // patch id -> { data (the class rows), w, h, rgba }
 let creatures = null;        // { palette, frames, rows } once read
+const PLACES = new Map();    // place file letter -> { w, h, rgba }: the painted place of a ground class (the close view)
 
 export class LandPending extends Error {
   constructor(id) { super(`the land ${id} is not loaded yet`); this.name = "LandPending"; this.id = id; }
@@ -30,6 +31,21 @@ export function landPatch(id) {
   return patch;
 }
 export const landCreatures = () => creatures;
+
+// The painted place of the ground file `file` (the letter of its ground class: g, p, r, e, h, s), 1024 x 512, or LandPending while it is not in.
+export function landPlace(file) {
+  const place = PLACES.get(file);
+  if (!place) throw new LandPending("place-" + file);
+  return place;
+}
+export const setLandPlace = (file, place) => PLACES.set(file, place);
+
+async function loadPlace(file) {
+  if (PLACES.has(file)) return;
+  const bytes = await fetch(new URL(`ui/assets/land/place-${file}.png`, PROTOTYPES)).then((answer) => answer.arrayBuffer());
+  const png = await decodePNGAsync(new Uint8Array(bytes));
+  PLACES.set(file, { w: png.width, h: png.height, rgba: canvasRound(png.rgba()) });
+}
 
 async function loadPatch(id) {
   if (PATCHES.has(id)) return;
@@ -55,7 +71,8 @@ const LOADING = new Map();
 export function loadLand(id) {
   if (!LOADING.has(id)) {
     const forget = (error) => { LOADING.delete(id); throw error; };
-    LOADING.set(id, Promise.all([loadPatch(id), loadCreatures()]).then(() => {}, forget));
+    const place = /^place-(\w)$/.exec(id);
+    LOADING.set(id, (place ? loadPlace(place[1]) : Promise.all([loadPatch(id), loadCreatures()])).then(() => {}, forget));
   }
   return LOADING.get(id);
 }
