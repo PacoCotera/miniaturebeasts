@@ -1,4 +1,4 @@
-// node tools/land-patches/render.mjs <dir> <seed>:<cell>...
+// node tools/land-patches/render.mjs <dir> <seed>:<cell>[:stone|arch|split]...
 // Each patch (the place of <cell> and the one east of it, 48 x 28 tiles) drawn whole at 48 px a tile by the game's own drawer
 // (render/placepic.mjs, as tools/bake-map.mjs does), in the day's clear light, no creature, fruit or pod, into <dir>/r-<seed>-<cell>.rgb
 // (2304 x 1344 x 3 bytes) with <dir>/r-<seed>-<cell>.json (width, height, and the patch's tile classes, one letter a tile: classes.mjs).
@@ -43,20 +43,20 @@ async function draw_patch(seed, cell, edit) {
 }
 
 // a patch of rock or wood floor is drawn twice: the second time with the ground tiles dress.mjs edits, then dressed; a meadow once
-async function one(seed, cell) {
-  let { img, rows } = await draw_patch(seed, cell, null);
+async function one(seed, cell, landmark) {
+  let { img, rows } = await draw_patch(seed, cell, null), spot = null;
   const plan = plan_of(rows, img.g, pal);
   if (plan) {
     ({ img, rows } = await draw_patch(seed, cell, (place, half) => edit_layers(place, half, plan)));
-    paint(img, plan, rows, pal, tiles.set, seed, cell);
+    spot = paint(img, plan, rows, pal, tiles.set, seed, cell, landmark).landmark;
   }
   const rgb = Buffer.alloc(PATCH_PX * 28 * TILE * 3);
   for (let i = 0; i < img.g.length; i++) {
     const at = (img.s[i] !== 0 ? img.s[i] : img.g[i]) * 3;
     rgb[i * 3] = pal[at]; rgb[i * 3 + 1] = pal[at + 1]; rgb[i * 3 + 2] = pal[at + 2];
   }
-  const name = dir + '/r-' + seed + '-' + cell;
+  const name = dir + '/r-' + seed + '-' + cell + (landmark ? '-' + landmark : '');
   writeFileSync(name + '.rgb', rgb);
-  writeFileSync(name + '.json', JSON.stringify({ seed, cell, width: PATCH_PX, height: 28 * TILE, classes: rows }));
+  writeFileSync(name + '.json', JSON.stringify({ seed, cell, width: PATCH_PX, height: 28 * TILE, classes: rows, ...(spot ? { landmark: spot } : {}) }));
 }
-for (const pair of pairs) { const [seed, cell] = pair.split(':').map(Number); await one(seed, cell); }
+for (const pair of pairs) { const [seed, cell, landmark] = pair.split(':'); await one(Number(seed), Number(cell), landmark); }

@@ -10,6 +10,7 @@
 import { spr_of, blit_rle, canvas_new } from '../../src/render/blit.mjs';
 import { TILE, APRON } from '../../src/data/walk.mjs';
 import { ground_letter } from './classes.mjs';
+import { pieces_load, SPLIT_STONE } from './pieces.mjs';
 
 const W = 48, H = 28, PW = W * TILE, EMPTY = 0xffff;
 export const ROCK_SHARE = 1 / 5;     // the meadow rule's "grey under a fifth": from a fifth the patch is rock ground
@@ -188,8 +189,11 @@ function kind_of(pieces, r1, r2) {
 }
 
 // img: { g, s } the ground and sprite planes (palette numbers, PW wide), plan: from plan_of, rows: the classes (boulders and trunks
-// are written into them as x: a mibi does not stand on them)
-export function paint(img, plan, rows, pal, set, seed, cell) {
+// are written into them as x: a mibi does not stand on them). landmark: null, or 'stone', 'arch' or 'split': the one landmark shown at the
+// patch's landmark spot (never part of the shipped picture, only of the sheet). Returns { landmark: [tx, ty] } on a rock patch: the spot,
+// a clear 3 x 3 tiles of rock off the middle, kept free of standing and scatter whichever landmark is shown. The wind pines are scenery
+// and are always laid.
+export function paint(img, plan, rows, pal, set, seed, cell, landmark = null) {
   const { g, s } = img, salt = seed * 1000 + cell;
   const ground = [];
   for (let ty = 0; ty < H; ty++) for (let tx = 0; tx < W; tx++) ground.push(tile_ground(g, pal, tx, ty));
@@ -198,6 +202,7 @@ export function paint(img, plan, rows, pal, set, seed, cell) {
   const occupied = new Uint8Array(PW * H * TILE);
   const decals = canvas_new(g, PW, null, null), sprites = canvas_new(s, PW, null, null);
   const props = [], crowns = [];
+  const art = plan.rock ? pieces_load(pal) : null;
 
   // a foot box: 0.7 of the sprite's width by a quarter of its height, ending at the anchor
   const foot = (spr, x, y) => {
@@ -244,6 +249,21 @@ export function paint(img, plan, rows, pal, set, seed, cell) {
   // uneven distances, two against a grass edge; the rock between stays empty. A boulder blocks its tile.
   const WET = 'sdeh';
   const dry = (tx, ty) => { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const l = rows[ty + j]?.[tx + i]; if (l === undefined || WET.includes(l)) return false; } return true; };
+  // the landmark spot: the middle tile of 3 x 3 tiles of dry rock, at least 7 tiles from the patch's middle; kept free of everything
+  let spot = null;
+  const landmark_spot = (name) => {
+    const cand = [];
+    for (let ty = 2; ty < H - 2; ty++) for (let tx = 2; tx < W - 2; tx++) {
+      if (Math.hypot(tx - W / 2, ty - H / 2) < 7) continue;
+      let ok = true;
+      for (let j = -1; j <= 1 && ok; j++) for (let i = -1; i <= 1 && ok; i++) ok = at(tx + i, ty + j) === name && rows[ty + j][tx + i] === 'r' && dry(tx + i, ty + j);
+      if (ok) cand.push([tx, ty]);
+    }
+    cand.sort((a, b) => hash(salt, a[0], a[1], 120) - hash(salt, b[0], b[1], 120));
+    if (!cand.length) return;
+    spot = cand[0];
+    take([(spot[0] - 1) * TILE, (spot[1] - 1) * TILE, 3 * TILE, 3 * TILE]);
+  };
   const boulder_groups = (name) => {
     const cand = [];
     for (let ty = 1; ty < H - 1; ty++) for (let tx = 1; tx < W - 1; tx++) if (at(tx, ty) === name && rows[ty][tx] !== 'x' && dry(tx, ty)) cand.push([tx, ty]);
@@ -251,7 +271,7 @@ export function paint(img, plan, rows, pal, set, seed, cell) {
     cand.sort((a, b) => hash(salt, a[0], a[1], 90) - hash(salt, b[0], b[1], 90));
     const want = 5 + Math.floor(hash(salt, 1, 1, 91) * 2), centres = [];
     // no two centres nearer than 5 to 9 tiles (a different gap for each), so the distances are uneven
-    const far = ([x, y]) => centres.every(([cx, cy], n) => Math.hypot(cx - x, cy - y) >= 5 + hash(salt, cx, cy, 97 + n) * 4);
+    const far = ([x, y]) => centres.every(([cx, cy], n) => Math.hypot(cx - x, cy - y) >= 5 + hash(salt, cx, cy, 97 + n) * 4) && (!spot || Math.hypot(spot[0] - x, spot[1] - y) >= 6);
     for (const c of cand) if (centres.length < 2 && grass_beside(...c) && far(c)) centres.push(c);
     for (const c of cand) if (centres.length < want && far(c)) centres.push(c);
     const free_on = (kind, x, y) => { const box = foot(spr_of(set, kind), x, y); return free(box, (c) => c === name) ? box : null; };
@@ -287,8 +307,31 @@ export function paint(img, plan, rows, pal, set, seed, cell) {
     }
   };
 
+  // wind pines: two or three, on rock, at the rock's edge or beside a boulder group, apart from each other and from the landmark spot
+  const wind_pines = (name) => {
+    const pine = art['wind-pine'], blocked = [];
+    for (let ty = 0; ty < H; ty++) for (let tx = 0; tx < W; tx++) if (rows[ty][tx] === 'x' && at(tx, ty) === name) blocked.push([tx, ty]);
+    const edge = (tx, ty) => { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const l = rows[ty + j]?.[tx + i]; if (l !== undefined && at(tx + i, ty + j) !== name && 'gh'.includes(l)) return true; } return false; };
+    const beside = (tx, ty) => blocked.some(([bx, by]) => Math.hypot(bx - tx, by - ty) <= 2.5);
+    const cand = [];
+    for (let ty = 3; ty < H - 1; ty++) for (let tx = 2; tx < W - 2; tx++) {
+      if (at(tx, ty) === name && rows[ty][tx] === 'r' && dry(tx, ty) && (edge(tx, ty) || beside(tx, ty))) cand.push([tx, ty]);
+    }
+    cand.sort((a, b) => hash(salt, a[0], a[1], 130) - hash(salt, b[0], b[1], 130));
+    const want = 2 + Math.floor(hash(salt, 2, 2, 131) * 2), done = [];
+    for (const [tx, ty] of cand) {
+      if (done.length >= want) break;
+      if (done.some(([px, py]) => Math.hypot(px - tx, py - ty) < 9) || (spot && Math.hypot(spot[0] - tx, spot[1] - ty) < 5)) continue;
+      const x = tx * TILE + TILE / 2, y = ty * TILE + TILE - 6, box = foot(pine, x, y);
+      if (!free(box, (c) => c === name)) continue;
+      take(box); props.push([y, pine, x]); block(tx, ty); done.push([tx, ty]);
+    }
+  };
+
   if (plan.rock) {
+    landmark_spot('rock');
     boulder_groups('rock');
+    wind_pines('rock');
     scatter('rock', ROCK_ZONES, ROCK_BETWEEN, 1.3, 0.22);
     reeds(rows, at, put, salt);
   }
@@ -308,9 +351,14 @@ export function paint(img, plan, rows, pal, set, seed, cell) {
     }
     scatter('floor', FLOOR_ZONES, FLOOR_BETWEEN, 1.1, 0.3);
   }
+  if (spot && landmark) props.push([spot[1] * TILE + TILE - 6, landmark === 'split' ? SPLIT_STONE : art[landmark === 'arch' ? 'rock-arch' : 'standing-stone'], spot[0] * TILE + TILE / 2]);
   props.sort((a, b) => a[0] - b[0]);
-  for (const [y, kind, x] of props) { const spr = spr_of(set, kind); blit_rle(sprites, x - spr.ax, y - spr.ay, spr); }
+  for (const [y, kind, x] of props) {
+    if (typeof kind === 'object') { for (let j = 0; j < kind.height; j++) for (let i = 0; i < kind.width; i++) { const c = kind.pixels[j * kind.width + i], px = x - kind.ax + i, py = y - kind.ay + j; if (c && px >= 0 && py >= 0 && px < PW && py < H * TILE) s[py * PW + px] = c; } continue; }
+    const spr = spr_of(set, kind); blit_rle(sprites, x - spr.ax, y - spr.ay, spr);
+  }
   for (const [kind, x, y] of crowns) { const spr = spr_of(set, kind); blit_rle(sprites, x - spr.ax, y - spr.ay, spr); }
+  return { landmark: spot };
 }
 
 // the reeds the grass shore has, on the rock shore: in the shore tile beside the water, and in the water beside it
