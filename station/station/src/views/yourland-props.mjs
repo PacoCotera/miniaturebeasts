@@ -324,7 +324,8 @@ function withSleep(model, list) {
 
 function closeView(view, model, spec, req) {
   const { st, ui } = model, zone = spec.regions.page.land, Sg = spec.strings.nursery.land, texts = [], follow = ui.follow;
-  const id = follow.patch ?? landPatchOf(landSeed(st)), cam = camOf(ui), closed = closeOf(st, id, zone, follow), tag = zone.close, [width, height] = zone.rect.slice(2);
+  const id = follow.patch ?? landPatchOf(landSeed(st)), cam = camOf(ui);
+  const closed = closeOf(st, id, zone, follow), tag = zone.close, [width, height] = zone.rect.slice(2);
   const mibis = withSleep(model, closed.mibis).map((one) => carried(one, cam)), first = mibis.find((one) => one.mine);
   const figures = mibis.map((one) => closeFigure(model, req, tag, follow, one));
   const areaOf = (one) => ({ id: "mibi." + one.id, rect: [one.x - tag.touch.w / 2, one.y - tag.touch.up, tag.touch.w, tag.touch.h] });
