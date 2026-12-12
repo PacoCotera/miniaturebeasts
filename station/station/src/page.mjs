@@ -2,6 +2,7 @@
 // chamber, the rail below holds every chapter of her kind, the chapter in hand is drawn in step 1's shapes. The subject is a view of the mibi that looks like a read pod (`pagePod`); nothing of hers is copied.
 //   ui.pods.page  the mibi's id while her page is open, else null
 import * as S from "./state.mjs";
+import { coatFacesLeft } from "./stands.mjs";
 
 // A chapter that is shut: sealed, and the settings do not open sealed chapters.
 export const sealedShut = (ch, settings) => !!ch.sealed && !settings.sealedOpen;
@@ -31,7 +32,11 @@ const CLOSE_OWN = { S01: { coat: [0.30, 0.52], face: [0.589, 0.435] }, S05: { fa
 // A trait whose place is not its chapter's: the Library's page for a kind rings the trait in hand,
 // so the Shape chapter's Head sits on the head and not on the crown its other traits share.
 const CLOSE_TRAIT = { S01: { head: PLACES.S01.face.at } };
-export function closeOf(species, chapterId, traitId = null) {
+// The places are written for the picture that faces right; a coat picture that faces left (stands.mjs coatFacesLeft) takes the mirror of x.
+export function closeOf(species, chapterId, traitId = null, coat = null) {
+  const [x, y] = closeAt(species, chapterId, traitId); return coatFacesLeft(species, coat) ? [1 - x, y] : [x, y];
+}
+function closeAt(species, chapterId, traitId) {
   const own = CLOSE_TRAIT[species]?.[traitId] ?? CLOSE_OWN[species]?.[chapterId]; if (own) return own;
   const s = PAGE_SPOTS[species]?.[chapterId]; return s ? [(s.line[2] - PAGE_BODY_BOX.x) / PAGE_BODY_BOX.w, (s.line[3] - PAGE_BODY_BOX.y) / ((PAGE_BODY_BOX.w * 312) / 304)] : [0.5, 0.5];
 }
