@@ -19,14 +19,19 @@ function drawnBox(pixels) {
 }
 
 // One figure: her frame set with the middle of its feet at (x, y), facing `flip`.
-function setFigure(out, [width, height], art, { frame, x, y, flip }) {
+// `scale` is a whole number (the close view draws each of her pixels as a square of scale x scale, never blurred).
+function setFigure(out, [width, height], art, { frame, x, y, flip }, scale = 1) {
   const pixels = art.frames[frame], [left, top, right, bottom] = drawnBox(pixels);
-  const startX = Math.round(x - (right - left) / 2), startY = Math.round(y) - (bottom - top);
+  const startX = Math.round(x - ((right - left) * scale) / 2), startY = Math.round(y) - (bottom - top) * scale;
   for (let row = top; row < bottom; row++) for (let i = 0; i < right - left; i++) {
-    const number = pixels[row * SIZE + (flip ? right - 1 - i : left + i)], at = startX + i, down = startY + row - top;
-    if (!number || at < 0 || at >= width || down < 0 || down >= height) continue;
-    const place = (down * width + at) * 4;
-    out.set([art.palette[number * 3], art.palette[number * 3 + 1], art.palette[number * 3 + 2], 255], place);
+    const number = pixels[row * SIZE + (flip ? right - 1 - i : left + i)];
+    if (!number) continue;
+    const rgba = [art.palette[number * 3], art.palette[number * 3 + 1], art.palette[number * 3 + 2], 255];
+    for (let down = 0; down < scale; down++) for (let along = 0; along < scale; along++) {
+      const at = startX + i * scale + along, line = startY + (row - top) * scale + down;
+      if (at < 0 || at >= width || line < 0 || line >= height) continue;
+      out.set(rgba, (line * width + at) * 4);
+    }
   }
 }
 
@@ -115,18 +120,28 @@ function setFace(canvas, art, { frame, flip, x, y, side }) {
 }
 
 // request: { size: [width, height], at: [x, y] (where the patch's top left sits), ground (the colour under it), figures: [{ frame,
-// x, y, flip }], plate, ring: { x, y, rx, ry, colour } | null, badges: [{ x, y, count, height, colour, alpha, ink,
+// x, y, flip }], scale (a whole number, 1 the whole view) and cam ([x, y] scaled pixels the close view starts into the patch), plate, ring: { x, y, rx, ry, colour } | null, badges: [{ x, y, count, height, colour, alpha, ink,
 // scale }], label: { plate, faceBack, face } | null }
 export function landPicture(request, patch, art) {
   const [width, height] = request.size, out = new Uint8ClampedArray(width * height * 4), [red, green, blue] = RGB[C[request.ground]];
   for (let i = 0; i < width * height; i++) { out[i * 4] = red; out[i * 4 + 1] = green; out[i * 4 + 2] = blue; out[i * 4 + 3] = 255; }
-  const [left, top] = request.at, across = Math.min(patch.w, width - left);
-  for (let y = 0; y < patch.h && y + top < height; y++) {
+  const [left, top] = request.at, across = Math.min(patch.w, width - left), scale = request.scale ?? 1;
+  if (scale === 1) for (let y = 0; y < patch.h && y + top < height; y++) {
     out.set(patch.rgba.subarray(y * patch.w * 4, (y * patch.w + across) * 4), ((y + top) * width + left) * 4);
+  } else {   // the close view: the patch at a whole-number scale, the window starting `cam` (scaled pixels) into it
+    const [camX, camY] = request.cam;
+    for (let y = top; y < height; y++) {
+      const from = Math.floor((y - top + camY) / scale); if (from < 0 || from >= patch.h) continue;
+      for (let x = left; x < width; x++) {
+        const at = Math.floor((x - left + camX) / scale); if (at < 0 || at >= patch.w) continue;
+        const place = (y * width + x) * 4, source = (from * patch.w + at) * 4;
+        out[place] = patch.rgba[source]; out[place + 1] = patch.rgba[source + 1]; out[place + 2] = patch.rgba[source + 2]; out[place + 3] = 255;
+      }
+    }
   }
   const canvas = { out, size: request.size };
   if (request.ring) setRing(canvas, request.ring);
-  for (const figure of [...request.figures].sort((near, far) => near.y - far.y)) setFigure(out, request.size, art, figure);
+  for (const figure of [...request.figures].sort((near, far) => near.y - far.y)) setFigure(out, request.size, art, figure, scale);
   for (const badge of request.badges ?? []) setBadge(canvas, badge);
   if (request.label) {
     setPlate(out, request.size, request.label.plate); setPlate(out, request.size, request.label.faceBack);

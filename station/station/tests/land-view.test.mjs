@@ -14,7 +14,7 @@ import { ringStep, ringTap } from "../src/views/yourland-props.mjs";
 import { decodePNG } from "../../ui/png.mjs";
 import { walkart_load } from "../../../src/store/walkart.mjs";
 import { creatureart_load } from "../../../src/store/creatureart.mjs";
-import { openLand, landIntent } from "../src/intents/land.mjs";
+import { openLand, landIntent, followTick } from "../src/intents/land.mjs";
 S.useNameList("en-short-1");
 
 const here = path.dirname(fileURLToPath(import.meta.url)), ui = path.resolve(here, "../../ui"), root = path.resolve(here, "../../..");
@@ -104,4 +104,21 @@ test("the pad moves the ring to the nearest mibi that way; a tap on a shared pla
   const mibis = [{ id: 1, tile: "a", x: 100, y: 100 }, { id: 2, tile: "b", x: 200, y: 100 }, { id: 3, tile: "c", x: 100, y: 200 }, { id: 4, tile: "c", x: 100, y: 200 }];
   assert.equal(ringStep(mibis, 1, "right"), 2); assert.equal(ringStep(mibis, 1, "down"), 3); assert.equal(ringStep(mibis, 1, "left"), null);
   assert.equal(ringTap(mibis, 3, 3), 4); assert.equal(ringTap(mibis, 4, 3), 3); assert.equal(ringTap(mibis, 1, 4), 3);
+});
+
+test("following her: ✓ opens the close view, she walks on standing ground between places, the camera keeps her near the middle, ← and a tap", () => {
+  const st = world(11, ["S01", "S02"]), went = [], pods = { view: "land", page: null, follow: null, landRing: null }, h = { st, specs: { pods: spec }, ui: { pods, viv: {} }, goto: (s) => went.push(s) };
+  landIntent(h, "rail.0", "confirm"); assert.ok(pods.follow, "✓ on the whole view opens the close view"); assert.deepEqual(went, []);
+  const first = pods.follow.id, shot = () => { const v = podsBuild({ st, ui: pods, settings, focus: null }, spec); return { v, r: v.requests[0] }; };
+  let { v, r } = shot(); assert.equal(r.scale, 3); assert.match(v.page.scale.texts.at(-1).text, /^\S+, an? \w+, with you .*, (resting|wading)/); assert.equal(v.line.back, "Your land");
+  const patch = landPatch(r.patch), tiles = new Set(); let moved = false;
+  for (let i = 0; i < 400; i++) {
+    followTick(h, 100); const f = pods.follow; if (f.moving) moved = true;
+    const [x, y] = [Math.round(f.x), Math.round(f.y)]; tiles.add(patch.classes[y][x]); assert.ok("gprehs".includes(patch.classes[y][x]), "she stays on standing ground: " + patch.classes[y][x]);
+    ({ v, r } = shot()); const me = r.figures.find((one) => one.id === first); assert.ok(me.x > 100 && me.x < 924 || r.cam[0] === 0 || r.cam[0] === patch.w * 3 - 1024, "the camera keeps her near the middle until the edge");
+  }
+  assert.ok(moved, "she walked"); assert.match(v.page.scale.texts.at(-1).text, /(walking|resting|wading)/);
+  const other = v.areas[0]; assert.ok(other, "another mibi in view"); landIntent(h, other.id, "confirm"); assert.equal(pods.follow.id, +other.id.slice(5), "a tap follows that one");
+  landIntent(h, null, "back"); assert.equal(pods.follow, null); assert.equal(pods.view, "land", "← is the whole view");
+  const wholeRing = pods.landRing; landIntent(h, "rail.0", "confirm"); assert.equal(pods.follow.id, wholeRing);
 });
