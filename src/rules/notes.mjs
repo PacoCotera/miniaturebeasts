@@ -3,9 +3,9 @@
 // dropped. A sign (data/signs.mjs: the fruit's line, a warned strike, the shelter, the fog) is said once ever, stands alone, and gives way
 // to a louder plain note without being spent; a sign that does not show is dropped and comes again at its own next trigger. Writes only
 // through state/. press_action calls notes_begin before the rule and notes_end after it.
-import { MSG_NONE, MSG_BEAT_SAY } from '../data/codes.mjs';
+import { MSG_NONE, MSG_BEAT_SAY, MSG_CASSETTE_LIES } from '../data/codes.mjs';
 import { BEAT_SAY_PLANT_SHIFT } from '../data/beat.mjs';
-import { NOTE_PRI_PLAIN, NOTE_HOLD_PRESSES } from '../data/day.mjs';
+import { NOTE_PRI_PLAIN, NOTE_PRI_DAY, NOTE_HOLD_PRESSES } from '../data/day.mjs';
 import {
   game_notes_reset, game_note_add, game_held_set, game_held_clear, game_set_msg,
 } from '../state/game.mjs';
@@ -23,6 +23,12 @@ export function notes_begin(game) {
       kind: game.held_kind[i], first: game.held_a[i], second: game.held_b[i], pri: game.held_pri[i], age,
     });
   }
+}
+
+// Cassette `k` has come to lie: a note at the day's priority, made after the act's own, so it shows on the next step when the box holds
+// the act's line.
+export function note_cassette_lies(game, k) {
+  game_note_add(game, { kind: MSG_CASSETTE_LIES, first: k, second: 0, pri: NOTE_PRI_DAY, age: 0 });
 }
 
 // The plain notes in the order of the loudest first, ties kept in the order they were made (the held ones first); signs are not among them.

@@ -1,13 +1,13 @@
 // The cassettes of the realm (data/cassette.mjs): one lies at a wild Loika's bed, or at her haunt, once all three of her habits are noted;
 // ✓ in front of it opens its card, a second ✓ takes it into one place of the satchel. The set is the platform's (platform/cassettes.mjs);
 // what this file keeps is where each one is (state/cassette.mjs). Writes only through state/.
-import { CHECK_NONE, CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE, MSG_CASSETTE_FULL, MSG_TOOK_CASSETTE, MSG_CASSETTE_LIES } from '../data/codes.mjs';
+import { CHECK_NONE, CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE, MSG_CASSETTE_FULL, MSG_TOOK_CASSETTE } from '../data/codes.mjs';
 import { HAB_SLEEP, HAB_CALM, HAB_SHAKE, REC_NOTED } from '../data/habit.mjs';
-import { NOTE_PRI_DAY } from '../data/day.mjs';
 import { SATCHEL } from '../data/hold.mjs';
 import { CASSETTE_NONE } from '../data/cassette.mjs';
-import { game_here, game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_note_add } from '../state/game.mjs';
+import { game_here, game_events_clear, game_msg_clear, game_count_press, game_set_msg } from '../state/game.mjs';
 import { book_lies } from './book.mjs';
+import { note_cassette_lies } from './notes.mjs';
 import { night_rec } from '../state/night.mjs';
 import { hold_stack_count } from '../state/hold.mjs';
 import { cassette_put, cassette_take, cassette_card_set, cassette_carried, cassette_waits, cassette_at } from '../state/cassette.mjs';
@@ -63,7 +63,7 @@ export function cassettes_after_act(game, lv, land = 0) {
     const tile = owner_tile(game, lv, cassettes.owner[k]);
     if (tile < 0) continue;
     cassette_put(cassettes, k, game.cell, tile & 255, tile >> 8);
-    game_note_add(game, { kind: MSG_CASSETTE_LIES, first: k, second: 0, pri: NOTE_PRI_DAY, age: 0 });
+    note_cassette_lies(game, k);
     book_lies(game, land, cassettes.owner[k]);
   }
 }
