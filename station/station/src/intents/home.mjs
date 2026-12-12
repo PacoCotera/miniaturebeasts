@@ -1,6 +1,7 @@
 // Home's intents (home.json: the keys, the line): the rule calls behind ✓ on the room (the first need in the line), on a bezel and on a station, and the rest. The pad is the face's (focus.graph); ← does nothing on Home.
 import * as S from "../state.mjs";
 import { startShow } from "./arrival.mjs";
+import { openRest } from "./land-rest.mjs";
 import { homeNeeds, librarySpecies } from "../views/home-props.mjs";
 import { openAt } from "./library.mjs";
 import { researchKey } from "./pods.mjs";
@@ -34,7 +35,7 @@ export function intent(h, target, verb) {
   else if (target === "incubator") toCapsule(h);
   else if (target === "companion") { if (S.docked(h.st)) { ui.bench.f = null; h.goto("bench"); } }
   else if (target === "bay") h.goto("cargo");
-  else if (target === "settings") { if (h.settings.realmSleep) h.goto("settings"); }   // the Settings knob: behind the developer setting realmSleep until the screen is signed
+  else if (target === "settings") h.goto("settings");   // the Settings knob
 }
 // The Home key (station step 4, Home as doors is gone): from anywhere it opens the room with the ring on one who lives in it. In the room
 // it opens, with the Companion docked, its Probe bench, else the Station rests.
@@ -48,6 +49,7 @@ export function homeKey(h) {
 // The Home room key pressed at rest: the Station rests (events.rest: the ring is already gone, then the 180 ms dither to Idle, which holds 380); with reduced motion it is a cut and Idle shows on the frame of the key.
 export function rest(h) {
   const ui = h.ui, ev = h.specs.home.events.rest, step = ev.steps[1];
+  ui.landRest = openRest(h);   // the choice in Settings: the Station rests on your land or on a room
   h.pendingRoom = null;   // a room key kept during an earlier wake never fires at the end of this rest
   if (h.motion ? h.motion() : true) {
     ui.resting = true; h.play({ kind: "rest", target: ev.target, ms: ev.ms, hold: ev.hold });

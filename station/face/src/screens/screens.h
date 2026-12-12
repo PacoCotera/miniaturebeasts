@@ -100,6 +100,7 @@ void sitting_key(int code);
 void settings_words(void);
 int settings_focus(focus_target_t *out, int cap);
 void settings_key(int code);
+void settings_tap(int x, int y);
 
 /* The Library's Level 2 (screens/library_species.c): its words, its targets as they drew them (the open plates, the shelf or the lit chapter's looks), its keys; its glints' clock (again from the start when another screen shows) and its tick */
 void library_species_words(void);

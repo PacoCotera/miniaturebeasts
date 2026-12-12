@@ -39,5 +39,5 @@ test("the room keys open the top of their room, the sitting is the place whose u
 
 test("Dock on Idle wakes and still acts (a source check on the host: the Dock key is the Caddy's, not a face verb)", () => {
   const src = (f) => readFileSync(path.resolve(here, "../src", f), "utf8");
-  assert.match(src("core.mjs"), /const wasIdle = UI\.idle; if \(wasIdle\) \{ UI\.idle = false;.*frameIntents\.dock\(H, wasIdle, dockElsewhere\)/, "Dock on Idle wakes and still acts");
+  assert.match(src("core.mjs"), /const wasIdle = UI\.idle; if \(wasIdle\) \{ wakeIdle\(H\); \}.*frameIntents\.dock\(H, wasIdle, dockElsewhere\)/, "Dock on Idle wakes and still acts");
 });
