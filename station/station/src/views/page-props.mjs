@@ -184,7 +184,7 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
   if (dusk) { const C = Z.dusk, sq = hid ? squareOf(sid, t.id, hid.look) : null, mast = copies ? roundOfCoat(sid, t.id) : null;
     body = Z.close.body; lens = { cx: C.cx, cy: C.cy, d: C.d, zoomW: C.zoomW, ...(hid ? { ox: Z.set.lens.ox, oy: Z.set.lens.oy } : {}) };
     halves = hid ? (sq ? [sq.master] : null) : mast ? model.copies.map((c) => mast[c < 0.5 ? 0 : 2]) : null; }
-  else { const C = Z.close, bh = Math.round((C.body.w * 312) / 304), [fx, fy] = closeOf(sid, ch.id, null, fr ? coatOf(sid, ownLooks(fr, mibi)) : null);
+  else { const C = Z.close, bh = Math.round((C.body.w * 312) / 304), [fx, fy] = closeOf(sid, ch.id, null, coatProp(sid, mibi, fr).coat);
     body = C.body; lens = { cx: C.body.left + Math.round(fx * C.body.w), cy: C.body.top + Math.round(fy * bh), d: C.d, zoomW: C.zoomW, fx, fy }; }
   const pic = {
     species: sid, ...coatProp(sid, mibi, fr), size: [W, H], dusk, copies, body, lens, halves, panel: { x: Z.panel.x },
