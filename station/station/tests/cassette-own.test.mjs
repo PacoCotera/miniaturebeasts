@@ -90,3 +90,22 @@ test("growing writes the cassette's copy in place of the leaned parent's and kee
   const was = st.s, r = U.growPod(st, pod, settings, 5_000_000);
   assert.deepEqual([r.ok, was - st.s, pod.lean], [true, 2, undefined]);
 });
+
+test("a look with no bar on the page gets a line: the cassette's copy, then the other parent's; it follows the lean", () => {
+  const { st, pod, a: first, b: second } = world(), ids = pod.genome.origin.parentIds, key = N.shelfRows(st)[0].key;
+  const EYES = "growth.exterior-eye-size-ratio", fr = frameOf("S01"), have = [...first.genome.loci[EYES], ...second.genome.loci[EYES]];
+  const copy = fr.loci.find((locus) => locus.id === EYES).alleles.find((allele) => !have.includes(allele)) ?? "large";
+  st.cassettes[0].cassette = makeCassette(fr, { [HUE]: "high", [EYES]: copy }).cassette;
+  U.putIn(st, pod, "7:0");
+  const leaned = (at) => {
+    pod.lean = ids[at]; const page = build(st, { view: "pod", podKey: key });
+    return { words: page.page.scale.texts.map((each) => each.text), letgo: page.areas.find((area) => area.id === "letgo").rect };
+  };
+  const toTita = leaned(0), toKenya = leaned(1), eyes = (view) => view.words.filter((word) => /^Eyes: /.test(word));
+  assert.equal(eyes(toTita).length, 1, toTita.words.join(" | "));
+  assert.match(eyes(toTita)[0], /^Eyes: [^,]+, with \S+'s .+\.$/);
+  assert.notEqual(eyes(toTita)[0], eyes(toKenya)[0], "the other parent's name and copies follow the lean");
+  assert.ok(!toTita.words.some((word) => /^Tint: /.test(word)), "Tint has a bar: no line");
+  const own = pods.regions.page.podpage, down = own.letgo.rect[1] + own.pair.own.lineGap;
+  assert.equal(toTita.letgo[1], down, "one line: the buttons stand one line lower");
+});
