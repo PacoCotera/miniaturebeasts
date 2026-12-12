@@ -15,7 +15,7 @@
 // Frames are append-only: this file writes version 8 and nothing older (build-frames keeps every other
 // frame as it was; the stamp registry keeps the older versions of these four).
 import { readFileSync } from "node:fs";
-import { LAYOUT_WORD, CATALOGUE, LOCI, BODY_PIGMENTS, SECOND_PIGMENTS, alleleIds, resolveCopies, LANGUAGE_FRAME, valueRange, copyValue } from "./catalogue.mjs";
+import { LAYOUT_WORD, CATALOGUE, LOCI, BODY_PIGMENTS, SECOND_PIGMENTS, alleleIds, resolveCopies, LANGUAGE_FRAME, GRID_FRAME, valueRange, copyValue } from "./catalogue.mjs";
 import { LANGUAGE, kindOf, landOf, exceptionsFor, isExcepted, hexToOklch, BODY_RANGE, IRIS_SWATCH, PUPIL_HEX, HIGHLIGHT_HEX } from "./language.mjs";
 export { IRIS_SWATCH, PUPIL_HEX, HIGHLIGHT_HEX };
 import { ALL_SPECIES, specOf, GLYPHS, HABITS, DEFAULT_HABITS } from "./roster.mjs";
@@ -73,6 +73,14 @@ const KEEP = {
   S19: [{ trait: "stride" }, { trait: "pace" }, { trait: "thrift" }, { trait: "nerve" }, { trait: "curiosity" }],
   S20: [{ trait: "stride" }, { trait: "pace" }, { trait: "turning" }, { trait: "nerve" }, { trait: "curiosity" }],   // the rambler has no older frame to keep from: the shared vocabulary's traits
 };
+// The Loika keeps frame version 8 (so its genomes, wild and bred, are the genomes they always were) and has the blend grid of
+// version 10 (`gridFrame`, owner 2026-12-12, the rare cassette): the grid it always had, with more steps past big, out to "far"
+// (a quarter of the wild width past it); its reach lets a cassette carry "far" and nothing else may. A genome holding a copy
+// past big is stamped on the registry's frame 10 (genome.mjs stampFrameOf).
+export const LOIKA_GRID_FRAME = GRID_FRAME;
+// A quarter of the wild width past big, capped by the grid's last step ("far", 0.363051).
+export const LOIKA_REACH = { "signature.size": { low: 0, high: 0.26 } };
+
 // The records an anchor's frame fixes by hand (its type), beyond the roster's proportions.
 const FIXED = {
   S01: { "anatomy.crown-presence": "on", "anatomy.crown-form": "leaf", "growth.crest-leaf-count": "three", "growth.crown-height-ratio": "high" },
@@ -249,7 +257,9 @@ export function languageSpec(kindId) {
   if (isExcepted(LANGUAGE, kindId, "face.size") && kindId === "S01") trait("face", "eye-rings", "Eyes", ["growth.exterior-eye-size-ratio"], { "growth.exterior-eye-size-ratio": ["large", "huge"] }, { looks: ["thin rings", "between", "wide pale rings"] });
   if (kindId === "S01") trait("face", "ears", "Ears", ["growth.auricular-length-ratio"], { "growth.auricular-length-ratio": ["small", "short", "medium"] }, { looks: ["small ears", "between", "larger ears"] });
   if (kindId === "S18") trait("face", "brow-tassels", "Tassels", ["anatomy.brow-tuft-presence", "growth.brow-tuft-length"]);
-  if (clamps["signature.size"]) trait("shape", "signature-size", "Signature size", ["signature.size"]);
+  // wild kinds stay small to big: the far allele (frame 10) is a cassette's alone
+  const SIZE_POOL = { "signature.size": ["low", "high"] };
+  if (clamps["signature.size"]) trait("shape", "signature-size", "Signature size", ["signature.size"], SIZE_POOL);
   if (countBand) trait("shape", "signature-count", "Signature count", ["signature.count"], { "signature.count": alleleIds("signature.count").filter((a) => Number(a) >= countBand[0] && Number(a) <= countBand[1]) });
   if (clamps["signature.curl"]) trait("legs-tail", "signature-curl", "Signature curl", ["signature.curl"]);
   for (const [name, id] of [["Head", "form.head"], ["Torso girth", "form.torso-girth"], ["Leg length", "form.leg-length"], ["Leg girth", "form.leg-girth"], ["Tail length", "form.tail-length"], ["Tail girth", "form.tail-girth"]]) if (bands[id]) trait(id.startsWith("form.leg") || id.startsWith("form.tail") ? "legs-tail" : "shape", id.slice(5), name, [id]);
@@ -284,7 +294,7 @@ export function languageSpec(kindId) {
   }
   if (kindId === "S18") share("anatomy.brow-tuft-presence", ["off", "on"], { on: DEFAULT_SHARE, off: 1 - DEFAULT_SHARE });
   const spec = {
-    ...base, frameVersion, features, openSwitches, fixed, typical, open, sealed: {}, bands, clamps, weights, draws, shares,
+    ...base, frameVersion, ...(kindId === "S01" ? { gridFrame: LOIKA_GRID_FRAME } : {}), features, openSwitches, fixed, typical, open, sealed: {}, bands, clamps, weights, draws, shares,
     reset: base.reset, family: k.family, land: k.land, glyph: [...GLYPHS[kindId]],
     signature: { type: sig.type, socket: sig.socket, accent: sig.accent },
     languageNotes: { droppedSwitches: dropped, irisDropped: iris.dropped.map((d) => d.colour), irisWouldDrop: iris.wouldDrop.map((d) => d.colour) },
@@ -320,6 +330,7 @@ function FIXED_NEUTRAL() {
 export function buildLanguageFrame(kindId, options = {}) {
   const spec = languageSpec(kindId);
   const frame = buildFrame(spec, { samples: options.samples ?? 200 });
+  if (kindId === "S01") frame.reach = structuredClone(LOIKA_REACH);
   frame.taxonomy.seed = spec.seed; frame.taxonomy.lockedByCheck = []; frame.taxonomy.attemptsRejected = [];
   // A blended trait of the language (a band: hue, value, eye size and spacing, the shape records, the signature's size) is read in the words of its pool's alleles, one look a named step ("small", "between", "big"),
   // never the pair labels the catalogue falls back to ("between small and big"): those run past the Pods' six words in the game. Words OWED to the copywriter. The kept movement, stamina and character traits keep their own.

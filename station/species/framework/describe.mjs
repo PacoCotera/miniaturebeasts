@@ -2,13 +2,15 @@
 // patches", "wide pale rings", "leaf crest") and the proportions in plain words from the rig's
 // ratios ("a short muzzle, a long tail"), never a locus id. The Grow painting service puts this
 // text in every call as its own logged field (grow/service.py); the field guide can say the same.
-import { LOCI, LAYOUT_WORD, resolveCopies, binFor, copyValue } from "./catalogue.mjs";
+import { LOCI, LAYOUT_WORD, resolveCopies, binFor, copyValue, valueRange } from "./catalogue.mjs";
 import { brief } from "./species.mjs";
 import { OWED } from "./roster.mjs";
 
 // The trait's look for a genome, aligned with the frame's trait looks as catalogue.looksFor orders
 // them (one label per distinct pair of the pool, or per distinct resolved value when the trait names
 // fewer looks than pairs, as a switch does).
+// Both copies past the pool's top (the rare cassette, frame 10) read "past big"; one such copy reads as the bin it falls in.
+const bothPastTop = (locus, pool, raw) => raw.every((c) => copyValue(locus, c) > valueRange(locus, pool)[1] + 1e-9);
 export function lookOf(frame, trait, genome, opts = {}) {
   const pairSep = opts.pairSep ?? " and ";   // how a pair of colours is joined (the Pods lines use a comma)
   const id = trait.loci[0], locus = LOCI.get(id);
@@ -17,6 +19,7 @@ export function lookOf(frame, trait, genome, opts = {}) {
   const raw = genome.loci[id];
   if (!raw) return null;
   const copies = raw.map((c) => binFor(locus, c)); // a blended copy (a number) is read as its bin
+  if (locus.operator === "copy-mean" && trait.looks?.length && bothPastTop(locus, pool, raw)) return `past ${trait.looks.at(-1)}`;
   const labelOf = ([a, b]) => {
     const v = resolveCopies(locus, [a, b]);
     if (locus.operator === "copy-mean") return a === b ? a : `between ${a} and ${b}`;
