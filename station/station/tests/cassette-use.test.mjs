@@ -35,14 +35,14 @@ test("a kept cassette goes in a found pod of its kind, leaves the shelf, and one
   assert.equal(st.s, S.newStation("w1", 0, 1000).s, "nothing spent");
 });
 
-test("another kind, a second cassette, and a pod of his own pair do not take it", () => {
+test("another kind, a second cassette, and a pod of two parents that is not a cross do not take it", () => {
   const { st, pod } = world(), row = st.cassettes[0];
   assert.equal(U.takeRefusal(st, { ...pod, species: "S02", sp: "S02" }, row) !== null, true);
   U.putIn(st, pod, row.key);
   assert.match(U.takeRefusal(st, pod, row), /not on the shelf|one cassette/);
   U.takeOut(st, pod);
   pod.parents = [{ id: 1 }, { id: 2 }];
-  assert.match(U.takeRefusal(st, pod, row), /own pair/);
+  assert.match(U.takeRefusal(st, pod, row), /no two parents/);
 });
 
 test("growing with it writes the unmet mate's copy, spends 2 Essence, uses it up; short of Essence keeps it in the slot", () => {
