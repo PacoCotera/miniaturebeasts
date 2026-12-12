@@ -119,7 +119,7 @@
     "rect": [0, 0, 1024, 552], "at": [0, 40], "ground": "ink",
     "empty": {"x": 312, "w": 400, "baseline": 304, "role": "glass.caption", "plate": {"rect": [312, 272, 400, 48], "colour": "ink", "alpha": 200}},
     "offer": {
-      "note": "The offer of a second patch (walk.md picture 9): both paintings at `scale`, the pair centred above the words with the land's own mist all round, the offered one east and framed; figures at 1x. `mist` is how many px of a patch's left edge are pure mist (all rows): they tile the ground.",
+      "note": "The offer of a second patch: both paintings at `scale`, the pair centred above the words with the land's own mist all round, the offered one east and framed; figures at 1x. `mist` is how many px of a patch's left edge are pure mist (all rows): they tile the ground.",
       "scale": 0.45, "dy": -48, "ground": "fog", "mist": 32, "frame": {"colour": "cream", "width": 2},
       "plate": {"rect": [16, 456, 364, 72], "colour": "ink", "alpha": 235},
       "text": {"x": 32, "w": 332, "headBase": 490, "headRole": "glass.name", "bodyBase": 514, "bodyRole": "glass.caption"}},

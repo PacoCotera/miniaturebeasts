@@ -402,7 +402,7 @@ export function landView(view, model, spec, req) {
   return view;
 }
 
-// The offer (land-patch-1, walk.md picture 9): the view draws back, the first patch in the middle and ONE place east of it, the patch that
+// The offer (a second patch): the view draws back, the first patch in the middle and ONE place east of it, the patch that
 // would join for the kind that is home, with its mibis on it. ✓ is "Join here", ← is "Not yet" (intents/land.mjs). Figures stay the
 // Companion's frames at 1x; only the two paintings are drawn smaller. offerFigures: the mibis of one patch at its place, their feet scaled.
 function offerFigures(st, place, zone) {
