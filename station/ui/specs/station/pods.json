@@ -161,12 +161,13 @@
        "touch": {"rect": [600, 130, 424, 418]}
       },
       "line": {
-       "note": "Her one line, on a plate along the foot of the stage (the foot line is too short).",
+       "note": "Her one line, on a plate along the foot of the stage. Her watch's words stand in its place for saidMs.",
        "plate": {"rect": [0, 516, 1024, 36], "colour": "ink", "alpha": 215},
        "x": 16,
        "w": 992,
        "baseline": 540,
-       "role": "glass.caption"
+       "role": "glass.caption",
+       "saidMs": 4000
       }
     }
    },

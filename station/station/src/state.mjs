@@ -583,7 +583,9 @@ export function seeAtHome(st, m, habit) {
   return r;
 }
 const watchClocks = new WeakMap();   // st -> { id: ms }, never saved
-const unseenHabit = (mibi) => { const fr = frameFor(mibi); return fr && (fr.habits || []).find((name) => !FIELD_ONLY_HABITS.includes(name) && !habitsOf(mibi).includes(name)); };
+// Habits that need a thing only a room has (a bed: she curls up asleep); a watch on your land never gives them (land-doings-1).
+export const ROOM_ONLY_HABITS = ["sleep-curled"];
+const unseenHabit = (mibi, skip = []) => { const fr = frameFor(mibi); return fr && (fr.habits || []).find((name) => !FIELD_ONLY_HABITS.includes(name) && !skip.includes(name) && !habitsOf(mibi).includes(name)); };
 // The watch clock of one resident: adds the frame's time (clamped to 250 ms) and says whether the watch is done; a done watch starts over.
 function tickWatchClock(st, mibi, dtMs, need) {
   let clocks = watchClocks.get(st); if (!clocks) watchClocks.set(st, clocks = {});
@@ -593,20 +595,24 @@ function tickWatchClock(st, mibi, dtMs, need) {
 }
 // A done watch pays: the first habit not yet seen, else the day's one if none was paid today.
 function payWatch(st, mibi, habit) {
-  if (habit) { const seen = seeAtHome(st, mibi, habit); return { ok: true, earned: seen.ok ? HABIT_DATA : 0, habit: seen.ok ? habit : null }; }
-  if (paidToday(st)) return { ok: true, earned: 0, habit: null };
+  if (habit) { const seen = seeAtHome(st, mibi, habit); return { ok: true, done: true, earned: seen.ok ? HABIT_DATA : 0, habit: seen.ok ? habit : null }; }
+  if (paidToday(st)) return { ok: true, done: true, earned: 0, habit: null };
   st.d += HABIT_DATA; paidDay.set(st, st.turn | 0);
-  return { ok: true, earned: HABIT_DATA, habit: null };
+  return { ok: true, done: true, earned: HABIT_DATA, habit: null };
 }
 // Whether a watch of this resident has anything left to pay now: a habit not yet seen, or the day's one unpaid.
 export const watchPays = (st, mibi) => !!unseenHabit(mibi) || !paidToday(st);
 // The resident shown on Habitat, watched for dtMs (clamped to 250 ms a frame). At watchMs of awake time the watch is done: it records the first of the frame's habits it has not been seen doing and earns for it; with none left it earns the day's one if none was paid today. The clock then starts over.
-export function benchWatch(st, sv, mibi, dtMs, settings = DEFAULT_SETTINGS) {
+const watchWith = ({ st, sv, mibi, dtMs, settings, skip }) => {
   if (!mibi || mibi.released || carriedIds(st, sv).includes(mibi.id)) return { ok: false, earned: 0 };
-  const habit = unseenHabit(mibi);
-  if (!tickWatchClock(st, mibi, dtMs, settings.watchMs ?? WATCH_MS)) return { ok: true, earned: 0, habit: null };
+  const habit = unseenHabit(mibi, skip);
+  if (!tickWatchClock(st, mibi, dtMs, settings.watchMs ?? WATCH_MS)) return { ok: true, done: false, earned: 0, habit: null };
   return payWatch(st, mibi, habit);
-}
+};
+export const benchWatch = (st, sv, mibi, dtMs, settings = DEFAULT_SETTINGS) => watchWith({ st, sv, mibi, dtMs, settings, skip: [] });
+// The same watch on your land (land-doings-1): one clock and one day's pay with the room's; the habits only a room can show are not given.
+export const landWatch = (st, sv, mibi, dtMs, settings = DEFAULT_SETTINGS) => (
+  watchWith({ st, sv, mibi, dtMs, settings, skip: ROOM_ONLY_HABITS }));
 
 // --- pods: identify, read, glint, compare, return ----------------------------------------------------
 export function identifyCost(st, settings = DEFAULT_SETTINGS) { return price(PRICE.identify, settings); }   // Data, always: no pod is ever identified free (st.freeId stays in the save for its shape and nothing reads it)
@@ -1441,18 +1447,18 @@ export function pageLook(st, m, chapterId) {
   pg.looked.push(ch.id); diaryNote(st, m, { kind: "filled", chapter: ch.id });
   logEv(st, "Looked at " + m.name + "'s " + ch.name + " · free"); return { ok: true, chapter: ch };
 }
-// She was seen doing something (a Greet in her room): one sighting of each trait about what she does.
+// She was seen doing something (a Greet in her room, or a minute followed on your land): one sighting of each trait about what she does.
 export function pageSight(st, m) {
   const fr = frameFor(m), pg = pageOf(m); if (!fr) return { ok: false };
-  let any = false;
+  let any = false; const filled = [];
   for (const ch of fr.chapters) {
     const pinned = () => isDoingChapter(ch) && ch.traits.every((trait) => sightsOf(m, trait) >= PAGE_SIGHTS), was = pinned();
     for (const t of ch.traits) {
       if (t.nature === "doing" && sightsOf(m, t) < PAGE_SIGHTS) { pg.sights[t.id] = sightsOf(m, t) + 1; any = true; }
     }
-    if (!was && pinned()) diaryNote(st, m, { kind: "filled", chapter: ch.id });   // a chapter filled: her page's stretch is pinned down
+    if (!was && pinned()) { diaryNote(st, m, { kind: "filled", chapter: ch.id }); filled.push(ch.id); }   // a chapter filled: her page's stretch is pinned down
   }
-  return { ok: any };
+  return { ok: any, filled };
 }
 // Developer: two siblings of two unrelated adults, born adult.
 export function seedSiblings(st, species, seed, settings = DEFAULT_SETTINGS) {

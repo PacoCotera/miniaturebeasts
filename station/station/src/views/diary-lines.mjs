@@ -49,6 +49,9 @@ const WORDS = {
   cassette: ({ mibi, words }) => (words.hatch?.cassette && gaveOf(mibi) ? cassetteLine(words.hatch, mibi) : ""),
 };
 
+// The diary's own line for a chapter that filled (the close view says it in her line's place: land-doings-2).
+export const filledLine = (mibi, chapterId, diary) => WORDS.filled({ mibi, entry: { chapter: chapterId }, diary });
+
 // Her diary as rows { date, month, text }, oldest first: her origin, then each entry in the order it was written (the cassette's line
 // follows her hatching: it was grown into her then). `words`: { watchHabits (habitat.json strings), hatch (hatchcard.json strings) }.
 export function diaryRows(st, mibi, diary, words, now = Date.now()) {

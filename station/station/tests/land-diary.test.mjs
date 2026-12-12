@@ -176,8 +176,8 @@ function landWorld(count = 3) {
 const makeHost = (st) => {
   const pods = { view: "land", page: null, follow: null, landRing: null }, went = [];
   const ui = { pods, viv: {}, screen: "pods" };
-  const specs = { pods: spec, frame: { strings: {} } };
-  return { st, specs, ui, goto: (screen) => went.push(screen), play: () => {}, went, pods, settings };
+  const specs = { pods: spec, habitat, frame: { strings: {} } };   // habitat: her watch's words (land-doings-1)
+  return { st, specs, ui, goto: (screen) => went.push(screen), play: () => {}, went, pods, settings, now: () => T0, save: () => {} };
 };
 const shot = (st, pods, now = T0) => {
   const view = podsBuild({ st, ui: pods, settings, focus: null, now, diaryWords: words }, spec);

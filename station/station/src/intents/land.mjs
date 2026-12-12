@@ -10,6 +10,9 @@ import { landPatch } from "../land-files.mjs";
 import * as S from "../state.mjs";
 import { openLandCard } from "./vivarium.mjs";
 import { mibisOf, standsOf, ringedOf, ringStep, ringAround, ringTap, groundAt, ratioOf, settleOthers } from "../views/yourland-props.mjs";
+import { watchSaid } from "./habitat.mjs";
+import { restOf, hash } from "../views/home-props.mjs";
+import { filledLine } from "../views/diary-lines.mjs";
 import { enterPlace, placeAt, restShift, herPoint } from "../land-stand.mjs";
 import { MasterPending } from "../../../ui/assets.mjs";
 const podsOf = (host) => host.ui.pods;
@@ -134,9 +137,39 @@ function stepFollow(host, follow) {
 // The close view is for watching her walk: while it is open the Station does not go to rest (core.mjs tick holds the idle clock).
 export const closeHolds = (host) => host.ui.screen === "pods" && host.ui.pods?.view === "land" && !!host.ui.pods.follow;
 
+// Watching her counts as watching her in a room (land-doings-1): the same clock, the same rule, the day's one paid watch shared.
+// She is asleep by the Station time as in a room (restOf over the land's mibis) and then nothing is watched;
+// a habit that needs a room's bed is not given here (S.ROOM_ONLY_HABITS).
+const asleepOnLand = (host, mibi) => {
+  const rules = host.specs.vivarium?.rules?.rest; if (!rules || !host.time) return false;
+  const here = S.tuckedAway(host.st).map((one) => (
+    { id: String(one.id), seed: hash(one.id), species: S.speciesOf(one), stage: S.mibiStage(host.st, one, host.settings) }));
+  return restOf(here, host.time(), rules)[String(mibi.id)] === "asleep";
+};
+// Each full minute followed awake is one sighting, what one Greet in her room gives (S.pageSight): a chapter it fills is said in her line's
+// place in the diary's own words, after the habit plate if both fall on the same minute (follow.then waits its turn).
+function say(host, follow, text) {
+  follow.said = { text, until: host.now() + zoneOf(host).close.line.saidMs };
+}
+// A done minute: one sighting, the habit's words, then each chapter that filled.
+function minuteDone(host, follow, mibi, result) {
+  const sight = S.pageSight(host.st, mibi), words = host.specs.pods.strings.nursery.land.diary;
+  if (result.earned || result.habit || sight.ok) host.save();
+  const lines = [watchSaid(host, mibi, result), ...sight.filled.map((id) => filledLine(mibi, id, words))].filter(Boolean);
+  if (!lines.length) return;
+  follow.then = lines.slice(1); say(host, follow, lines[0]);
+}
+function watchHer(host, follow, dt) {
+  if (follow.then?.length && !(follow.said && host.now() < follow.said.until)) say(host, follow, follow.then.shift());
+  const mibi = S.mibiById(host.st, follow.id); if (!mibi || asleepOnLand(host, mibi)) return;
+  const result = S.landWatch(host.st, host.sv, mibi, dt, host.settings);
+  if (result.done) minuteDone(host, follow, mibi, result);
+}
+
 // Called every frame by the host (core.mjs tick): the walk goes on in whole steps, so what she does does not depend on the frame rate.
 export function followTick(host, dt) {
   const pods = host.ui?.pods; if (!pods?.follow || pods.view !== "land") return;
+  watchHer(host, pods.follow, dt);
   if (pods.follow.waiting) settle(host, pods.follow);
   const owed = (clockOf.get(pods) ?? 0) + Math.min(dt, 500);
   let left = owed; while (left >= STEP_MS) { stepFollow(host, pods.follow); left -= STEP_MS; }
