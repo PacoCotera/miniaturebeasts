@@ -76,7 +76,7 @@ export function herPoint(zone, follow, ratio) {
 export function spreadOthers(zone, follow, her, others) {
   const band = bandOf(zone, follow.cls), taken = [{ ...her, her: true }], out = [];
   const side = (one) => one.tx - follow.x + 0.001 * (one.ty - follow.y);
-  const order = [...others].sort((a, b) => side(a) - side(b) || a.id - b.id), slot = new Map(order.map((one, at) => [one.id, at]));
+  const order = [...others].sort((near, far) => side(near) - side(far) || near.id - far.id), slot = new Map(order.map((one, at) => [one.id, at]));
   for (const one of others) {
     const at = slot.get(one.id), across = (at + 0.5) / others.length, row = (at * 0.618034) % 1;
     const want = {

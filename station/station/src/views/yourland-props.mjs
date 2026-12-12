@@ -100,6 +100,12 @@ function slideSpot(zone, faces, rows, middle, across) {
   return null;
 }
 
+// The label's top in the whole view: under her; above her when the picture ends there or it would cover a rect the one above would not.
+function plainTop(faces, { middle, under, over, ends }, across, high) {
+  const hidden = covers(faces, middle, under, across, high) && !covers(faces, middle, over, across, high);
+  return ends || hidden ? over : under;
+}
+
 // Where the label of the ringed mibi goes: its left and top. Under her feet; above her head when the picture ends there or it would cover
 // a rect of `fit.avoid`; in the close view (`fit.slide`) it also slides along the row to the nearest clear place, and lies over nobody
 // when any place is clear. `fit`: { bottom (the lowest it may reach), gap (feet to label), tall (her height), avoid, slide }.
@@ -107,10 +113,9 @@ function labelSpot(ringed, zone, across, fit) {
   const tag = zone.label, [width, height] = zone.rect.slice(2), faces = fit.avoid ?? [];
   const middle = Math.max(tag.edge, Math.min(width - tag.edge - across, Math.round(ringed.x - across / 2)));
   const under = ringed.y + (fit.gap ?? tag.gap), over = ringed.y - (fit.tall ?? zone.touch.up) - tag.gap - tag.h;
-  const ends = under + tag.h > (fit.bottom ?? height) - tag.edge;
-  if (fit.slide) return slideSpot(zone, faces, ends ? [over] : [under, over], middle, across) ?? { left: middle, top: ends ? over : under };
-  const hidden = covers(faces, middle, under, across, tag.h) && !covers(faces, middle, over, across, tag.h);
-  return { left: middle, top: ends || hidden ? over : under };
+  const at = { middle, under, over, ends: under + tag.h > (fit.bottom ?? height) - tag.edge };
+  const slid = fit.slide && slideSpot(zone, faces, at.ends ? [over] : [under, over], middle, across);
+  return slid || { left: middle, top: fit.slide ? (at.ends ? over : under) : plainTop(faces, at, across, tag.h) };
 }
 
 // The ring and the label of the ringed mibi, in picture pixels: the label under her feet (above her head when the picture ends or

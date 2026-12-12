@@ -164,8 +164,8 @@ test("a place opens with no drawn box over another or over hers: 200 random plac
   const zone = spec.regions.page.land, gap = zone.close.gap;
   let seed = 7; const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
   let pairs = 0, covering = 0, shown = 0;
-  for (let n = 0; n < 200; n++) {
-    const cls = "hgpsre"[n % 6], sx = 200 + Math.round(rand() * 600);
+  for (let round = 0; round < 200; round++) {
+    const cls = "hgpsre"[round % 6], sx = 200 + Math.round(rand() * 600);
     const follow = { cls, depth: 0.2 + rand() * 0.6, ox: 10, oy: 10, sx, x: 10, y: 10 };
     const at = placeAt(zone, follow, 10, 10), her = figureAt(zone, cls, at.x, at.y, 0.8 + rand() * 0.6), count = 1 + Math.floor(rand() * 5);
     const asked = Array.from({ length: count }, (_, id) => ({

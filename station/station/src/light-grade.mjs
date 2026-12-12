@@ -120,7 +120,7 @@ export function landGain(key, grade) {
     const share = mix[name] ?? 0, one = grade[name];
     if (share <= 0) continue;
     any = true; desat += share * one.desat;
-    for (let c = 0; c < 3; c++) mul[c] -= share * one.amount * (1 - one.colour[c] / 255);
+    for (let channel = 0; channel < 3; channel++) mul[channel] -= share * one.amount * (1 - one.colour[channel] / 255);
   }
   return any ? { mul, desat } : null;
 }
