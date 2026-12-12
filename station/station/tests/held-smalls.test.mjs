@@ -73,13 +73,13 @@ test("item 4: the line under her name is her kind and where she is from, or of w
 
 test("item 5: where both parents are alike the stretch draws its green as a short mark at the one point", () => {
   const W = 530, H = 600, bar = { id: "x", x: 200, y: 300, w: 170, h: 12, range: [286, 286], marks: [], d: 26 };
-  const px = pairingPicture({ size: [W, H], stands: [], names: [], bars: [bar], cards: [], ok: null });
+  const px = pairingPicture({ size: [W, H], left: [0, 0, 0, 0], panel: { ground: [0, 0, 0] }, stands: [], names: [], bars: [bar], cards: [], ok: null });
   const at = (x, y) => Array.from(px.subarray((y * W + x) * 4, (y * W + x) * 4 + 4));
   const green = ([r, g, b]) => g > r + 40 && g > b + 40;
   assert.ok(green(at(286, 306)), "green on the bar at the point: " + at(286, 306));
   assert.ok(green(at(286, 300 - 2)), "the mark stands taller than the track");
   assert.ok(!green(at(300, 306)), "and no wider than a short mark");
-  const wide = pairingPicture({ size: [W, H], stands: [], names: [], bars: [{ ...bar, range: [250, 320] }], cards: [], ok: null });
+  const wide = pairingPicture({ size: [W, H], left: [0, 0, 0, 0], panel: { ground: [0, 0, 0] }, stands: [], names: [], bars: [{ ...bar, range: [250, 320] }], cards: [], ok: null });
   assert.ok(green(Array.from(wide.subarray((306 * W + 286) * 4, (306 * W + 286) * 4 + 4))), "a real range is still a green stretch");
 });
 

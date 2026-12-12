@@ -69,7 +69,7 @@ test("10: a look from your own pairs' pods wears the green rim, under the shelf 
 });
 
 test("11: a card the young cannot land on is dimmed, not dashed", () => {
-  const card = (dim) => ({ id: "none", x: 10, y: 10, d: 44, dim, marks: [], mark: 14, tag: null }), W = 80, rimAlong = (r) => { const px = pairingPicture({ size: [W, 80], stands: [], names: [], bars: [], cards: [r], ok: null }); return Array.from({ length: 20 }, (_, i) => px[(11 * W + 22 + i) * 4 + 1]); };
+  const card = (dim) => ({ id: "none", x: 10, y: 10, d: 44, dim, marks: [], mark: 14, tag: null }), W = 80, rimAlong = (r) => { const px = pairingPicture({ size: [W, 80], left: [0, 0, 0, 0], panel: { ground: [0, 0, 0] }, stands: [], names: [], bars: [], cards: [r], ok: null }); return Array.from({ length: 20 }, (_, i) => px[(11 * W + 22 + i) * 4 + 1]); };
   const dimmed = rimAlong(card(true)), open = rimAlong(card(false));
   assert.equal(new Set(dimmed).size, 1, "a dimmed card's edge has no dashes: one value all along");
   assert.notDeepEqual(dimmed, open, "the card the young can land on keeps its green rim");
