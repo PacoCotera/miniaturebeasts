@@ -144,23 +144,28 @@ export function diaryNote(st, mibi, entry, now = Date.now()) {
 // ground, and her first companion (the line goes in both diaries; one that has a companion already keeps her first). Tallies live on the
 // mibi (`spots` by ground letter; `ranged` by the other's id, kept on the one with the lower id so a pair has one count).
 export const OWN_MINUTES = 3;
-export function landOwn(st, mibi, ground, nearIds, now = Date.now()) {
-  const has = (m, kind) => (m.diary ?? []).some((entry) => entry.kind === kind);
+const hasNote = (mibi, kind) => (mibi.diary ?? []).some((entry) => entry.kind === kind);
+function ownSpot(st, mibi, ground, now) {
+  if (!ground || hasNote(mibi, "spot")) return false;
+  const spots = mibi.spots ?? (mibi.spots = {});
+  if ((spots[ground] = (spots[ground] | 0) + 1) < OWN_MINUTES) return false;
+  diaryNote(st, mibi, { kind: "spot", ground }, now);
+  return true;
+}
+function ownCompany(st, mibi, other, now) {
+  if (!other || (hasNote(mibi, "ranges") && hasNote(other, "ranges"))) return false;
+  const low = other.id < mibi.id ? other : mibi, key = String(Math.max(other.id, mibi.id)), ranged = low.ranged ?? (low.ranged = {});
+  if ((ranged[key] = (ranged[key] | 0) + 1) < OWN_MINUTES) return false;
   let wrote = false;
-  if (ground && !has(mibi, "spot")) {
-    const spots = mibi.spots ?? (mibi.spots = {});
-    if ((spots[ground] = (spots[ground] | 0) + 1) >= OWN_MINUTES) { diaryNote(st, mibi, { kind: "spot", ground }, now); wrote = true; }
+  for (const [self, friend] of [[mibi, other], [other, mibi]]) {
+    if (hasNote(self, "ranges")) continue;
+    diaryNote(st, self, { kind: "ranges", with: friend.id, withName: friend.name }, now); wrote = true;
   }
-  for (const id of nearIds) {
-    const other = mibiById(st, id); if (!other) continue;
-    const low = other.id < mibi.id ? other : mibi, high = low === mibi ? other : mibi, key = String(high.id);
-    if (has(mibi, "ranges") && has(other, "ranges")) continue;
-    const ranged = low.ranged ?? (low.ranged = {});
-    if ((ranged[key] = (ranged[key] | 0) + 1) < OWN_MINUTES) continue;
-    for (const [one, with_] of [[mibi, other], [other, mibi]]) {
-      if (!has(one, "ranges")) { diaryNote(st, one, { kind: "ranges", with: with_.id, withName: with_.name }, now); wrote = true; }
-    }
-  }
+  return wrote;
+}
+export function landOwn(st, mibi, ground, nearIds, now = Date.now()) {
+  let wrote = ownSpot(st, mibi, ground, now);
+  for (const id of nearIds) wrote = ownCompany(st, mibi, mibiById(st, id), now) || wrote;
   return wrote;
 }
 export function logEv(st, t) { st.log.push("T" + (st.turn + 1) + " · " + t); if (st.log.length > 60) st.log.splice(0, st.log.length - 60); }
