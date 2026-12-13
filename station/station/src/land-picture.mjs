@@ -8,22 +8,25 @@ import { C, RGB } from "./pixels.mjs";
 import { tableOf } from "./light-grade.mjs";
 import { GRADES, grade as gradeOf } from "../../../src/render/day-grade.mjs";
 
+// The mibi figures take half the ground's grade at dusk, night and dawn; landmarks and scenery take the whole.
+const FIGURE_SHARE = 0.5;
 const SIZE = 32;   // the Companion's frame is 32 x 32 (data/creatures.mjs CREATURE_SIZE)
 
 // The clock's light on the whole view (the field's own grades, src/render/day-grade.mjs: dawn, dusk, night): `light` is the
 // share of each, { dawn, dusk, night } (light-grade.mjs landLight), and a colour is the mix of itself and its graded self by
-// those shares. null is the day. Remembered per colour, as a patch holds few.
-function lighter(light) {
+// those shares. null is the day. Remembered per colour, as a patch holds few. `share` takes that part of the grade only (the mibi
+// figures take half: each kind's colours and face still read, a sleeper is found without the ring).
+function lighter(light, share = 1) {
   if (!light) return null;
   const names = Object.keys(light).filter((name) => light[name] > 0), seen = new Map();
-  const rest = 1 - names.reduce((sum, name) => sum + light[name], 0);
+  const rest = 1 - share * names.reduce((sum, name) => sum + light[name], 0);
   return (colour) => {
     const key = (colour[0] << 16) | (colour[1] << 8) | colour[2];
     let got = seen.get(key);
     if (!got) {
       const rgb = colour.slice(0, 3), mixed = rgb.map((value) => value * rest);
       for (const name of names) {
-        gradeOf(rgb, GRADES[name]).forEach((value, channel) => { mixed[channel] += value * light[name]; });
+        gradeOf(rgb, GRADES[name]).forEach((value, channel) => { mixed[channel] += value * light[name] * share; });
       }
       got = mixed.map((value) => Math.round(value)); seen.set(key, got);
     }
@@ -274,11 +277,11 @@ const byRow = (request) => [
 // The figures and the landmarks (request.marks: [{ file, footX, footY, scale }]) back to front by the row they stand on: the Companion's
 // frames, or (the close view) the rooms' pictures with shadow and ring. A landmark is drawn after a figure on its own row.
 function setFigures(canvas, request, art, hands) {
-  const things = byRow(request), lit = lighter(request.light);
+  const things = byRow(request), lit = lighter(request.light), litFigure = lighter(request.light, FIGURE_SHARE);
   for (const { figure, mark } of things.sort((near, far) => near.row - far.row)) {
     if (mark) setMark(canvas.out, canvas.size, hands.markOf(mark.file), mark, lit);
     else if (request.place) setStanding(canvas, figure, request, hands.pixelsOf(figure.id));
-    else setFigure(canvas.out, request.size, art, figure, lit);
+    else setFigure(canvas.out, request.size, art, figure, litFigure);
   }
 }
 
@@ -401,9 +404,9 @@ function drawnBack(request, patch, art, { otherOf, markOf }) {
   if (lit) setLight(out, width, [0, height], lit);   // the land, mist and ground take the light; outlines, frame, words do not
   for (const rect of outlines) setDashed(canvas, { rect, ...dash });
   setFrame(canvas, frame);
-  const things = byRow(request);
+  const things = byRow(request), litFigure = lighter(request.light, FIGURE_SHARE);
   for (const { figure, mark } of things.sort((near, far) => near.row - far.row)) {
-    if (mark) setMark(out, request.size, markOf(mark.file), mark, lit); else setFigure(out, request.size, art, figure, lit);
+    if (mark) setMark(out, request.size, markOf(mark.file), mark, lit); else setFigure(out, request.size, art, figure, litFigure);
   }
   setPlates(out, request.size, [request.plate]);
   return pictureOf(request.size, out);
