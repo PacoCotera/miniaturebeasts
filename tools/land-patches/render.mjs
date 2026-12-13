@@ -8,7 +8,8 @@ import { TILE, VIEW_W } from '../../src/data/walk.mjs';
 import { place_new, place_view, PLACE_VIEW_OK } from '../../src/store/place.mjs';
 import { place_classes, patch_classes } from './classes.mjs';
 import { CHUNK_W, CHUNK_H, tiles, pal, pp, draw_place } from './ground.mjs';
-import { plan_of, edit_layers, paint } from './dress.mjs';
+import { plan_of, edit_layers } from './dress.mjs';
+import { paint } from './dress-paint.mjs';
 import { place_bytes } from './fetch.mjs';
 
 const [dir, ...pairs] = process.argv.slice(2);
@@ -20,8 +21,8 @@ function copy_chunk(img, place, half, tx, ty) {
   for (let y = 0; y < CHUNK_H * TILE && ty * TILE + y < place.height * TILE; y++) {
     for (let x = 0; x < CHUNK_W * TILE && tx * TILE + x < place.width * TILE; x++) {
       const out = (ty * TILE + y) * PATCH_PX + half * PLACE_W * TILE + tx * TILE + x;
-      img.g[out] = pp.ground[y * VIEW_W + x];
-      img.s[out] = pp.sprites[y * VIEW_W + x];
+      img.ground[out] = pp.ground[y * VIEW_W + x];
+      img.sprites[out] = pp.sprites[y * VIEW_W + x];
     }
   }
 }
@@ -37,7 +38,7 @@ async function render_half(img, seed, cell, half, edit) {
 }
 
 async function draw_patch(seed, cell, edit) {
-  const img = { g: new Uint8Array(PATCH_PX * 28 * TILE), s: new Uint8Array(PATCH_PX * 28 * TILE) };
+  const img = { ground: new Uint8Array(PATCH_PX * 28 * TILE), sprites: new Uint8Array(PATCH_PX * 28 * TILE) };
   const left = await render_half(img, seed, cell, 0, edit), right = await render_half(img, seed, cell, 1, edit);
   return { img, rows: patch_classes(left, right) };
 }
@@ -45,18 +46,19 @@ async function draw_patch(seed, cell, edit) {
 // a patch of rock or wood floor is drawn twice: the second time with the ground tiles dress.mjs edits, then dressed; a meadow once
 async function one(seed, cell, landmark) {
   let { img, rows } = await draw_patch(seed, cell, null), spot = null;
-  const plan = plan_of(rows, img.g, pal);
+  const plan = plan_of(rows, img.ground, pal);
   if (plan) {
     ({ img, rows } = await draw_patch(seed, cell, (place, half) => edit_layers(place, half, plan)));
-    spot = paint(img, plan, rows, pal, tiles.set, seed, cell, landmark).landmark;
+    spot = paint(img, plan, rows, pal, { set: tiles.set, seed, cell, landmark }).landmark;
   }
   const rgb = Buffer.alloc(PATCH_PX * 28 * TILE * 3);
-  for (let i = 0; i < img.g.length; i++) {
-    const at = (img.s[i] !== 0 ? img.s[i] : img.g[i]) * 3;
+  for (let i = 0; i < img.ground.length; i++) {
+    const at = (img.sprites[i] !== 0 ? img.sprites[i] : img.ground[i]) * 3;
     rgb[i * 3] = pal[at]; rgb[i * 3 + 1] = pal[at + 1]; rgb[i * 3 + 2] = pal[at + 2];
   }
   const name = dir + '/r-' + seed + '-' + cell + (landmark ? '-' + landmark : '');
   writeFileSync(name + '.rgb', rgb);
-  writeFileSync(name + '.json', JSON.stringify({ seed, cell, width: PATCH_PX, height: 28 * TILE, classes: rows, ...(spot ? { landmark: spot } : {}) }));
+  const record = { seed, cell, width: PATCH_PX, height: 28 * TILE, classes: rows, ...(spot ? { landmark: spot } : {}) };
+  writeFileSync(name + '.json', JSON.stringify(record));
 }
 for (const pair of pairs) { const [seed, cell, landmark] = pair.split(':'); await one(Number(seed), Number(cell), landmark); }

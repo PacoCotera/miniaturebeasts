@@ -23,9 +23,10 @@ export function pieces_load(pal) {
     for (let i = 0; i < pixels.length; i++) {
       if (im.data[i * 4 + 3] < 128) continue;
       let best = 1, gap = 1e9;
-      for (let p = 1; p < 208; p++) {
-        const d = (pal[p * 3] - im.data[i * 4]) ** 2 + (pal[p * 3 + 1] - im.data[i * 4 + 1]) ** 2 + (pal[p * 3 + 2] - im.data[i * 4 + 2]) ** 2;
-        if (d < gap) { gap = d; best = p; }
+      for (let slot = 1; slot < 208; slot++) {
+        const dist = (pal[slot * 3] - im.data[i * 4]) ** 2 + (pal[slot * 3 + 1] - im.data[i * 4 + 1]) ** 2
+          + (pal[slot * 3 + 2] - im.data[i * 4 + 2]) ** 2;
+        if (dist < gap) { gap = dist; best = slot; }
       }
       pixels[i] = best; worst = Math.max(worst, Math.sqrt(gap));
     }
