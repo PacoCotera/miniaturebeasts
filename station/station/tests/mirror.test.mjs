@@ -131,3 +131,10 @@ test("a mirror that never answers does not use up the snapshots' time", async ()
   const back = await snap.restoreIfAbsent(KEY);
   assert.equal(back.from, "snapshot"); assert.equal(JSON.parse(ls.getItem(KEY)).n, 1);
 });
+
+test("one erase tries each store: a failed snapshot clear still clears the mirror, and the answer is false", async () => {
+  const rg = rig(); await rg.dock(0);
+  rg.sdb.clearKey = async () => { throw new Error("snapshot clear failed"); };
+  assert.equal(await rg.snap.clearKey(KEY), false);
+  assert.equal(rg.mdb.rows.size, 0);
+});

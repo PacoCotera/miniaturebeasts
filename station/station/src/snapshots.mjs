@@ -215,19 +215,27 @@ function oneAtATime() {
 // host: { db (an adapter, or null: no snapshots are kept), store (getItem, setItem), now(), saveVs (the versions this page reads),
 //   mirror (optional, mirror.mjs: the Caddy's second copy, read at boot, cleared with the snapshots),
 //   who(key) (optional: what a copy keeps of the Companion, to rebuild the Station's map), waitMs (optional, the db's time at boot) }
+// true when the call went through; false when it failed or the db did not answer within the time (a reset must not wait on it)
+function guarded(host, exclusive, fn) {
+  if (!host.db && !host.mirror) return Promise.resolve(true);
+  const run = exclusive(async () => { try { await fn(); return true; } catch { return false; } });
+  return new Promise((ok) => {
+    const timer = setTimeout(() => ok(false), host.waitMs ?? WAIT_MS);
+    run.then((res) => { clearTimeout(timer); ok(res); });
+  });
+}
+// The one erase: each store is tried, whatever the other did; false when either failed.
+function eraseBoth(host, exclusive, onDb, onMirror = onDb) {
+  const calls = [[host.db, onDb], [host.mirror, onMirror]].filter(([store]) => store);
+  return guarded(host, exclusive, async () => {
+    const tried = await Promise.allSettled(calls.map(async ([store, call]) => call(store)));
+    if (tried.some((one) => one.status === "rejected")) throw new Error("erase");
+  });
+}
+
 export function makeSnapshots(host) {
-  const db = host.db, done = new Map(), mirror = host.mirror ?? null;
+  const db = host.db, done = new Map();
   const exclusive = oneAtATime();
-  // true when the call went through; false when it failed or the db did not answer within the time (a reset must not wait on it)
-  const guarded = (fn) => {
-    if (!db && !mirror) return Promise.resolve(true);
-    const run = exclusive(async () => { try { await fn(); return true; } catch { return false; } });
-    return new Promise((ok) => {
-      const timer = setTimeout(() => ok(false), host.waitMs ?? WAIT_MS);
-      run.then((res) => { clearTimeout(timer); ok(res); });
-    });
-  };
-  const erase = (fn) => guarded(async () => { for (const store of [db, mirror]) if (store) await fn(store); });
   const noteWrite = (key, before) => keepFirst(host, exclusive, done, key, before);
   const restoreIfAbsent = (key) => restoreKey(host, exclusive, done, key);   // at boot, before the save is read
   const restoreFromEmpty = () => restoreKey(host, exclusive, done, null);   // at boot, when the whole localStorage is gone
@@ -235,13 +243,13 @@ export function makeSnapshots(host) {
     noteWrite, restoreIfAbsent, restoreFromEmpty,
     // the one erase: the snapshots and the Caddy's mirror go together, for every path (a key, several keys, the Station's own reset)
     // the deliberate reset, and the release's reset
-    clearKey: (key) => { done.delete(key); return erase((store) => store.clearKey(key)); },
+    clearKey: (key) => { done.delete(key); return eraseBoth(host, exclusive, (store) => store.clearKey(key)); },
     // a reset that erases several keys at once (the pages' own "Reset game" and "Start fresh"): the copies of every key `match` accepts go
-    clearWhere: (match) => { done.clear(); return erase((store) => store.clearWhere(match)); },
+    clearWhere: (match) => { done.clear(); return eraseBoth(host, exclusive, (store) => store.clearWhere(match)); },
     // a committed sleep: the old world's copies go
     dropWorld: (key, wid) => {
       done.delete(key);
-      return guarded(async () => { await db?.clearWorld(key, wid); await mirror?.dropWorld(key, wid); });
+      return eraseBoth(host, exclusive, (store) => store.clearWorld(key, wid), (store) => store.dropWorld(key, wid));
     },
     list: (key) => (db ? exclusive(() => db.list(key)) : Promise.resolve([])),
   };
