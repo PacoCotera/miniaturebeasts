@@ -6,7 +6,7 @@ import { PATCH_COLS, PATCH_ROWS, PW, hash, field, rgb_of, is_rock_rgb } from './
 import { dressing, tile_at, foot, is_free, take, put, block } from './dress-state.mjs';
 import { pieces_load, SPLIT_STONE } from './pieces.mjs';
 import {
-  TREE, ROCK_TURF, HEATHER, DRY_TUFT, TUFT_WIND, REED_SHORE, REED_WATER, ROCK_ZONES, ROCK_BETWEEN, FLOOR_ZONES, FLOOR_BETWEEN, pick, kind_of,
+  TREE, HEATHER, DRY_TUFT, TALL, REED_SHORE, REED_WATER, ROCK_ZONES, ROCK_BETWEEN, FLOOR_ZONES, FLOOR_BETWEEN, pick, kind_of,
 } from './dress-pieces.mjs';
 import { dress_water } from './dress-water.mjs';
 import { landmark_spot, boulder_groups, wind_pines } from './dress-rocks.mjs';
@@ -163,27 +163,30 @@ function landmark_prop(dress, landmark) {
   const [sx, sy] = dress.spot;
   const kind = landmark === 'split' ? SPLIT_STONE : dress.art[landmark === 'arch' ? 'rock-arch' : 'standing-stone'];
   dress.props.push([sy * TILE + TILE - 6, kind, sx * TILE + TILE / 2]);
+  return typeof kind === 'object' ? kind.width : spr_of(dress.set, kind).width;
 }
 
-// the base of the landmark: 'ring' a ragged ring of the set's own rock turf, heather and dry tufts round the foot (props, so the
-// ones in front draw over the foot and the ones behind under it), or 'shadow' a soft dark contact shadow on the rock under it
-const RING = [ROCK_TURF, HEATHER, DRY_TUFT, TUFT_WIND, ROCK_TURF];
-function landmark_ring(dress) {
+// the base of the landmark: 'ring' a ragged cushion of the set's own green pieces (heather, dry and tall tufts) round the foot, mostly at
+// the front and sides, a third of the piece's width beyond it on each side (props, so the ones in front draw over the foot and the ones
+// behind under it), or 'shadow' a dark contact shadow on the rock under it, thrown to the lower right
+const RING = [HEATHER, TALL, TALL, HEATHER, DRY_TUFT];
+function landmark_ring(dress, width) {
   const fx = dress.spot[0] * TILE + TILE / 2, fy = dress.spot[1] * TILE + TILE - 6, salt = dress.salt;
-  const count = 13 + Math.floor(hash(salt, 1, 2, 200) * 4), turn = hash(salt, 3, 4, 201) * Math.PI * 2;
+  const count = 8 + Math.floor(hash(salt, 1, 2, 200) * 3), back = 2, reach_x = width / 2 + width / 3;
   for (let n = 0; n < count; n++) {
-    const angle = turn + (n + (hash(salt, n, 5, 202) - 0.5) * 0.7) * Math.PI * 2 / count;
-    const reach = 0.8 + hash(salt, n, 6, 203) * 0.45;
-    const x = Math.round(fx + Math.cos(angle) * 30 * reach), y = Math.round(fy + Math.sin(angle) * 10 * reach);
+    const wild = hash(salt, n, 5, 202), reach = 0.9 + hash(salt, n, 6, 203) * 0.5;
+    // the first two stand behind (the back is hidden), the rest spread over the front half, uneven
+    const angle = n < back ? -Math.PI / 2 + (wild - 0.5) * 1.6 : ((n - back + wild * 0.9) / (count - back)) * Math.PI * 1.2 - Math.PI * 0.1;
+    const x = Math.round(fx + Math.cos(angle) * reach_x * reach), y = Math.round(fy + Math.sin(angle) * 9 * reach);
     const kind = kind_of(RING[Math.floor(hash(salt, n, 7, 204) * RING.length)], hash(salt, n, 8, 205), hash(salt, n, 9, 206));
     dress.props.push([y, kind, x]);
   }
 }
 
-// a soft ellipse of the rock's own colours two steps darker, three at its core (map palette only)
+// a soft ellipse of the rock's own colours, darker at its edge and darker still at its core (map palette only), set to the lower right
 function landmark_shadow(dress, ground, pal) {
-  const fx = dress.spot[0] * TILE + TILE / 2, fy = dress.spot[1] * TILE + TILE - 6;
-  const edge = shade_table(pal, 0.84), core = shade_table(pal, 0.7);
+  const fx = dress.spot[0] * TILE + TILE / 2 + 5, fy = dress.spot[1] * TILE + TILE - 6 + 2;
+  const edge = shade_table(pal, 0.7), core = shade_table(pal, 0.56);
   for (let y = fy - 12; y <= fy + 12; y++) {
     for (let x = fx - 32; x <= fx + 32; x++) {
       const d = ((x - fx) / 30) ** 2 + ((y - fy) / 10) ** 2, at = y * PW + x;
@@ -193,8 +196,8 @@ function landmark_shadow(dress, ground, pal) {
   }
 }
 
-function landmark_base(dress, base, ground, pal) {
-  if (base === 'ring') landmark_ring(dress); else if (base === 'shadow') landmark_shadow(dress, ground, pal);
+function landmark_base(dress, base, ground, pal, width) {
+  if (base === 'ring') landmark_ring(dress, width); else if (base === 'shadow') landmark_shadow(dress, ground, pal);
   else if (base) throw new Error('base: ring or shadow');
 }
 
@@ -223,7 +226,7 @@ export function paint(img, plan, rows, pal, options) {
   if (plan.rock) dress_rock(dress);
   if (plan.floor) dress_floor(dress);
   if (plan.water) dress_water(dress);
-  if (dress.spot && options.landmark) { landmark_prop(dress, options.landmark); landmark_base(dress, options.base, img.ground, pal); }
+  if (dress.spot && options.landmark) { const width = landmark_prop(dress, options.landmark); landmark_base(dress, options.base, img.ground, pal, width); }
   draw_props(dress);
   return { landmark: dress.spot };
 }
