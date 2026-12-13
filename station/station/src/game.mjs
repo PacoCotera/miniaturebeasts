@@ -48,12 +48,14 @@ const whoOf = (key) => {
   return known && { id: known.id, name: known.name ?? null, pub: known.pub ?? null, at: known.at, slot: C.slotOfId(store(), known.id) };
 };
 export const Snap = makeSnapshots({ db: snapDb(), store: snapStore, now: () => Date.now(), saveVs: S.SAVE_VS, who: whoOf });
-// No Station map and no save of any key: localStorage was cleared. Taken when this module loads,
-// before anything (the masters' room) reads saveKey() and makes a new map.
+// No save of any key, and no Station map but the bare one the Station makes by itself (one Companion, no key seen):
+// localStorage was cleared (a page left open makes that bare map again within a second). Taken when this module loads,
+// before anything (the masters' room) reads saveKey().
+const bareMap = () => { const map = C.readMap(store()); return !map || (map.known.length === 1 && map.known[0].pub == null); };
 const storeEmpty = () => {
   try {
     const keys = Array.from({ length: store().length }, (_, at) => store().key(at));
-    return !keys.some((key) => key === C.MAP_KEY || key.startsWith(C.LEGACY_KEY));
+    return !keys.some((key) => key.startsWith(C.LEGACY_KEY)) && bareMap();
   } catch { return false; }
 };
 const EMPTY_AT_START = storeEmpty();

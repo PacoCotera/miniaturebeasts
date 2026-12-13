@@ -72,6 +72,7 @@ export function restoreStationMap(store, key, comp) {
   try { store.setItem(ID_PREFIX + comp.slot, JSON.stringify(own)); } catch { /* in memory */ }
   return true;
 }
+export const readMap = (store) => { const map = read(store, MAP_KEY); return map && map.v === 1 && Array.isArray(map.known) ? map : null; };
 function writeMap(store, map) { try { store.setItem(MAP_KEY, JSON.stringify(map)); } catch { /* in memory */ } }
 export const activeId = (store, opts) => stationMap(store, opts).active;
 export const activeSaveKey = (store, opts) => saveKeyOf(activeId(store, opts));
