@@ -389,6 +389,15 @@ function setMist(out, [width, height], patch, mist) {
   }
 }
 
+// A figure of the offer's view kept inside its patch (`within`: [left, top, right, bottom] of the patch's drawn rect) by its own drawn
+// size: moved down or in just enough, never more; the feet's place is kept when the figure already fits.
+function keptIn(art, one) {
+  if (!one.within) return one;
+  const [left, top, right, bottom] = drawnBox(art.frames[one.frame]), [west, north, east, south] = one.within;
+  const half = Math.ceil((right - left) / 2), clamp = (value, low, high) => Math.min(Math.max(value, low), Math.max(low, high));
+  return { ...one, x: clamp(one.x, west + half, east - half), y: clamp(one.y, north + bottom - top, south) };
+}
+
 // The offer's view (`request.drawnBack`: { scale, places: [{ id, x, y }] every patch of the land and the offered one with where each one's
 // top left stands, frame, outlines (rects of the free places, dashed as `dash`) }): the paintings drawn back, a frame round the offered
 // one, the Companion's frames at 1x on them, the words' plate.
@@ -404,7 +413,8 @@ function drawnBack(request, patch, art, { otherOf, markOf }) {
   if (lit) setLight(out, width, [0, height], lit);   // the land, mist and ground take the light; outlines, frame, words do not
   for (const rect of outlines) setDashed(canvas, { rect, ...dash });
   setFrame(canvas, frame);
-  const things = byRow(request), litFigure = lighter(request.light, FIGURE_SHARE);
+  const figures = request.figures.map((one) => keptIn(art, one)), litFigure = lighter(request.light, FIGURE_SHARE);
+  const things = byRow({ ...request, figures });
   for (const { figure, mark } of things.sort((near, far) => near.row - far.row)) {
     if (mark) setMark(out, request.size, markOf(mark.file), mark, lit); else setFigure(out, request.size, art, figure, litFigure);
   }

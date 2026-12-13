@@ -2,6 +2,7 @@
 // picture 4 words them. Her first line is always made from her own record, so a mibi from before has it too; the entries after it are
 // the ones written since. Pure: the strings are spec strings.nursery.land.diary (ui/specs/station/pods.json).
 import * as S from "../state.mjs";
+import { HOME_PATCHES } from "../land.mjs";
 import { chapterOf } from "../genome.mjs";
 import { fill } from "./words.mjs";
 import { yoursLine } from "../age-words.mjs";
@@ -50,7 +51,9 @@ const WORDS = {
     const frame = S.frameFor(mibi), chapter = frame && chapterOf(frame, entry.chapter);
     return chapter ? fill(diary.filled, { chapter: chapter.name }) : "";
   },
-  spot: ({ entry, diary }) => diary.spot[entry.ground] ?? "",
+  // grass on a home ground is not "the meadow" (the entry keeps its patch; an old entry has none and keeps its words)
+  spot: ({ entry, diary }) => (
+    entry.ground === "g" && HOME_PATCHES.includes(entry.patch) ? diary.spotGrass : (diary.spot[entry.ground] ?? "")),
   ranges: ({ st, entry, diary }) => fill(diary.ranges, { Name: S.cap(nameOf(st, entry.with, entry.withName)) }),
   cassette: ({ mibi, words }) => (words.hatch?.cassette && gaveOf(mibi) ? cassetteLine(words.hatch, mibi) : ""),
 };
