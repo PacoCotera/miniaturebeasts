@@ -11,6 +11,7 @@ import { shapeOf, scalePlace, shapeModel, openPlace, hasReach, reachPlace } from
 import { roundOf, roundOfCoat, roundWindowOf, squareOf, kindCardOf, reachChipOf } from "../trait-crops.mjs";
 import { lookName } from "../nursery.mjs";
 import { fill } from "./words.mjs";
+import { writtenOf } from "../features.mjs";
 import { boardColumns } from "../nursery-board.mjs";
 import { spreadPins } from "./pin-spread.mjs";
 import { gaveOf } from "../cassette-shelf.mjs";
@@ -98,6 +99,7 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
   // a line the column is too narrow for goes on to a second line, broken at a space (the face says one line a text)
   const lines = []; kindLine.split(" ").forEach((word) => { const last = lines.length - 1; if (last >= 0 && lines[last].length + 1 + word.length <= Z.kind.maxChars) lines[last] += " " + word; else lines.push(word); });
   lines.forEach((ln, i) => (copies ? text(ln, Bt.x, Bt.y + Bt.base + i * Z.kind.pitch, Z.kind.role, "l") : text(ln, Z.kind.x, T + Z.kind.base + i * Z.kind.pitch, Z.kind.role, "l")));   // a scale after the lens: the sentence stands where the buttons were
+  { const wr = copies ? "" : writtenOf(mibi, t.id); if (wr) text(wr, Z.kind.x, T + Z.kind.base + lines.length * Z.kind.pitch, Z.kind.role, "l"); }   // what a feature wrote on this trait (features.json: "written: seen wading in the pool"), under the sentence
   // the scale: the kind's pictured ends and middle, the bar, her mark, the others' faces
   const sc = {
     ends: [], bar: null, rough: null, she: null, cop: null, link: null, pins: [], cass: null, legend: { dot: null, bar: null, cass: null }
