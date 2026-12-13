@@ -136,7 +136,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   const residents = lw.residents.slice().sort((a, b) => order.get(a.id) - order.get(b.id));
   const marked = (one) => {   // the disc on her figure, and an elder's family mark in her name tag
     const mb = S.mibiById(st, +one.id), key = markOf(st, sv, mb, settings);
-    if (key) one.mark = markPic(key);
+    if (key && key !== "elder") one.mark = markPic(key);   // an elder has no disc on her figure, selected or not: her mark is in her name tag only
     if (S.mibiStage(st, mb, settings) === "elder") one.tagMark = markPic("elder");
   };
   residents.forEach(marked);
@@ -168,9 +168,6 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   if (!cur && m.focus == null && m.seen != null) cur = targetOf(m.seen);
   if (!cur && !all.length) cur = "plate.nursery";
   if (!cur) cur = state === "empty" ? lit : firstMibi ?? lit;
-  // an elder not selected has no disc floating on her figure: her mark shows in her name tag (the other states keep their discs)
-  const elderDisc = markPic("elder");
-  for (const one of [...residents, ...lw.sleepers]) if (one.mark === elderDisc && "resident." + one.id !== cur) delete one.mark;
 
   // ---- the card ----
   // the card keeps the last mibi seen: the one under the ring, else the last the card showed, else the one last seen up close, else the first of the house (the card is never blank while there is a mibi)
