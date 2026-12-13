@@ -62,6 +62,8 @@ const idbAll = (conn) => new Promise((ok, no) => {
   const req = conn.transaction("snaps").objectStore("snaps").getAll();
   req.onsuccess = () => ok(req.result); req.onerror = () => no(req.error);
 });
+// Deletes, in one write, every record of `recs` that `gone` accepts.
+const idbDeleteWhere = (write, recs, gone) => write((os) => { for (const rec of recs) if (gone(rec)) os.delete(rec.id); });
 export function idbAdapter(idb = globalThis.indexedDB) {
   if (!idb) return null;
   let conn = null;
@@ -69,20 +71,14 @@ export function idbAdapter(idb = globalThis.indexedDB) {
   const list = async (key) => idbList(await open(), key);
   const all = async () => idbAll(await open());
   const write = async (fn) => idbWrite(await open(), fn);
-  const removeWhere = async (key, gone) => {
-    const recs = await list(key);
-    await write((os) => { for (const rec of recs) if (gone(rec)) os.delete(rec.id); });
-  };
+  const removeWhere = async (key, gone) => idbDeleteWhere(write, await list(key), gone);
   return {
     list, all,
     put: (rec) => write((os) => { os.put(rec); }),
     del: (ids) => write((os) => { for (const id of ids) os.delete(id); }),
     clearKey: (key) => removeWhere(key, () => true),
     // every copy whose key `match` accepts
-    clearWhere: async (match) => {
-      const recs = await all();
-      await write((os) => { for (const rec of recs) if (match(rec.key)) os.delete(rec.id); });
-    },
+    clearWhere: async (match) => idbDeleteWhere(write, await all(), (rec) => match(rec.key)),
     clearWorld: (key, wid) => removeWhere(key, (rec) => rec.wid === wid),
   };
 }
