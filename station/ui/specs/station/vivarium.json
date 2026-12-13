@@ -1343,7 +1343,7 @@
    "resting": "resting after a pair",
    "bonded": "bonded",
    "elder": "Elder",
-   "below": "{n} generations below",
+   "below": "{count} generations below",
    "belowOne": "1 generation below",
    "tucked": "since turn {n}"
   },

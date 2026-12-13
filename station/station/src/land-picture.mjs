@@ -290,7 +290,10 @@ function setFigures(canvas, request, art, hands) {
 // name only, so nothing of her face is drawn there.
 function setLabel(canvas, art, { plate, faceBack, face, mark }) {
   setPlate(canvas.out, canvas.size, plate);
-  if (mark) ELDER_MARK_ROWS.forEach((row, dy) => [...row].forEach((c, dx) => { if (c === "A") put(canvas, mark.x + dx, mark.y + dy, ELDER_MARK_RGB); }));   // an elder's family mark after her name
+  // an elder's family mark after her name
+  if (mark) ELDER_MARK_ROWS.forEach((row, dy) => [...row].forEach((dot, dx) => {
+    if (dot === "A") put(canvas, mark.left + dx, mark.top + dy, ELDER_MARK_RGB);
+  }));
   if (!face) return;
   setPlate(canvas.out, canvas.size, faceBack);
   setFace(canvas, art, face);

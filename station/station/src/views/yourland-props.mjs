@@ -155,24 +155,22 @@ function labelSpot(ringed, zone, across, fit) {
 // another face would be covered), its words in `texts`; `fit.ring` ({ rx, ry, dy }) scales the ring to her and `fit.slide` sets the
 // label as the close view's: her name only, no face.
 function ringAndLabel(ringed, zone, texts, fit = {}) {
-  const tag = zone.label, ring = fit.ring ?? zone.ring, name = S.cap(ringed.name), words = name.length * tag.charW, lead = ringed.elder ? ELDER_MARK_SIDE + tag.pad : 0;
-  // the name's measured width is a little short: the right edge gets the left inset again; an elder's family mark follows her name, and the label widens to hold it
+  const tag = zone.label, ring = fit.ring ?? zone.ring, name = S.cap(ringed.name), words = name.length * tag.charW;
+  const lead = ringed.elder ? ELDER_MARK_SIDE + tag.pad : 0;   // an elder's mark follows her name; the label widens
+  // the name's measured width is a little short: the right edge gets the left inset again
   const across = (fit.slide ? tag.pad * 3 + words : tag.pad * 4 + tag.face + words) + lead;
   const { left, top } = labelSpot(ringed, zone, across, fit), faceTop = top + Math.round((tag.h - tag.face) / 2);
   const nameLeft = fit.slide ? left + tag.pad : left + 2 * tag.pad + tag.face;
   texts.push(wordsAt(name, nameLeft, words, top + tag.baseDy, tag.role));
-  const plate = { rect: [left, top, across, tag.h], colour: tag.colour, alpha: tag.alpha };
-  const mark = lead ? { x: nameLeft + words + tag.pad, y: top + Math.round((tag.h - ELDER_MARK_SIDE) / 2) } : null;
+  const mark = lead ? { left: nameLeft + words + tag.pad, top: top + Math.round((tag.h - ELDER_MARK_SIDE) / 2) } : null;
   return {
     ring: { x: ringed.x, y: ringed.y + ring.dy, rx: ring.rx, ry: ring.ry, colour: zone.ring.colour },
-    label: fit.slide ? { plate, mark } : {
-      plate, mark,
+    label: { plate: { rect: [left, top, across, tag.h], colour: tag.colour, alpha: tag.alpha }, mark, ...(fit.slide ? {} : {
       faceBack: { rect: [left + tag.pad - 2, faceTop - 2, tag.face + 4, tag.face + 4], colour: tag.faceColour, alpha: 255 },
       face: { frame: ringed.frame, flip: ringed.flip, x: left + tag.pad, y: faceTop, side: tag.face },
-    },
+    }) },
   };
 }
-
 
 // One figure a place (the ringed one when she stands there), a count badge where several share, a finger's box for each place.
 function placesOf(mibis, ringed, zone) {

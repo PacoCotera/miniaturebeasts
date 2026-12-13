@@ -38,8 +38,8 @@ export const TIER = { 1: { shield: 3 }, 2: { shield: 4 } };
 export const DOCK_MEND_FLOOR = 2;
 // What Probe tier 2 gains, as data the bench shows (the fourth is reading the deep "?"). PLACEHOLDER wording; the copywriter's lists replace the strings.
 export const TIER2_GAINS = [{ id: "reach", text: "reaches 4 cells" }, { id: "pods", text: "carries 3 pods" }, { id: "plates", text: "4 plates" }, { id: "deep", text: "reads the deep" }];
-export const JUVENILE_TURNS = 2, CARRY_MAX = 3;   // young for 2 world turns; an elder is made by her family, never by turns (ELDER_DEPTH, owner 2026-11-19 20:5x)
-export const ELDER_DEPTH = 7;   // generations below her, seven (owner 2026-11-19 20:5x: "id say... 7 generations. I like 7")
+export const JUVENILE_TURNS = 2, CARRY_MAX = 3;   // young for 2 world turns; an elder is made by her family, never by turns
+export const ELDER_DEPTH = 7;   // generations below her (owner 2026-11-19 20:5x: "id say... 7 generations. I like 7")
 // A device clock before 2026 is unset: no `since` is written from it (normalize back-fills at the first good clock).
 export const GOOD_CLOCK = Date.UTC(2026, 0, 1);
 // The name lists live in ../../play/src/names.mjs (both devices read them): the current list es-pets-1 here, the archived en-short-1 (2026-10-27) for what pins today's English names.
@@ -266,8 +266,7 @@ export function normalize(st, now = Date.now()) {
     if (!Number.isInteger(m.since) || m.since <= 0) { delete m.since; delete m.sinceFloor; if (now >= GOOD_CLOCK) { m.since = now; m.sinceFloor = true; } }   /* an older save holds no clock for the mibi: it has been yours for at least this long, written once and never again (additive, no schema bump); an unset clock writes nothing and the first good one does */
     if (!(m.growAt > 0) && m.grownTurn == null && (st.turn | 0) - (m.born || 0) < JUVENILE_TURNS && now >= GOOD_CLOCK) m.growAt = now + GROW_UP_MS;   /* a young mibi in a save with no hatch clock counts its two hours from this load (additive, no schema bump) */
     m.plays = m.plays > 0 ? m.plays | 0 : m.tends > 0 ? m.tends | 0 : 0; if (m.grownTurn === undefined) m.grownTurn = null;   /* plays: the Companion's Play together count; an older save back-fills it once from its tends, which stay unread (additive, no schema bump) */ }
-  for (const m of st.mibis) if (!m.elder) { const t = oldClockElderTurn(st, m); if (t != null) m.elder = { turn: t, through: null, throughName: null }; }   /* a save from the turn clock: she who was an elder by it stays one, nothing a save holds is taken away (written once; no day, no one through whom) */
-  for (const m of st.mibis) pageOf(m);   /* her page's state: an older mibi keeps what it had read (looked, doings fully sighted); additive, no schema bump */
+  keepOldElders(st); for (const m of st.mibis) pageOf(m);   /* a save from the turn clock keeps the elders it made (nothing a save holds is taken away). her page's state: an older mibi keeps what it had read (looked, doings fully sighted); additive, no schema bump */
   if (!Array.isArray(st.roomMeta)) st.roomMeta = []; if (!Array.isArray(st.finds)) st.finds = [];   /* each room's theme and settling, and the themed finds held at home (rooms-rules.json; additive, no schema bump): a room with no entry is the i-th theme, settled */
   if (!Array.isArray(st.carryReqs)) st.carryReqs = []; if (!(st.carrySeq >= 0)) st.carrySeq = 0; if (!(st.carryRefusedSeen >= 0)) st.carryRefusedSeen = 0;
   delete st.bench;   /* the bench's day ledger is gone (2026-11-03): an older save's copy is dropped, nothing else changes */
@@ -455,15 +454,24 @@ export function carryRefusal(st, sv) {
   return r ? { seq: r.seq, id: r.id, name: mibiById(st, r.id).name } : null;
 }
 export function seenCarryRefusal(st, sv) { const r = carryRefusal(st, sv); if (r) st.carryRefusedSeen = r.seq; return r; }
-// The turn an adult became an elder by the old clock (16 turns an adult), or null: read only to keep an old save's elders (normalize), never to make one.
+// The turn an adult became an elder by the old clock (16 turns an adult), or null: read
+// only to keep an old save's elders, never to make one.
 const OLD_ELDER_TURNS = 16;
-function oldClockElderTurn(st, m) {
-  const turn = stageTurn(st, m);
-  if (m.grownTurn != null) return turn >= m.grownTurn + OLD_ELDER_TURNS ? m.grownTurn + OLD_ELDER_TURNS : null;
-  const at = (m.born || 0) + JUVENILE_TURNS + OLD_ELDER_TURNS;
-  return !(m.growAt > 0) && turn >= at ? at : null;
+function oldClockElderTurn(st, mibi) {
+  const turn = stageTurn(st, mibi);
+  if (mibi.grownTurn != null) return turn >= mibi.grownTurn + OLD_ELDER_TURNS ? mibi.grownTurn + OLD_ELDER_TURNS : null;
+  const at = (mibi.born || 0) + JUVENILE_TURNS + OLD_ELDER_TURNS;
+  return !(mibi.growAt > 0) && turn >= at ? at : null;
 }
-// The stage: young on the clock (growAt, real ms; a mibi with none, on turns), an adult once grown, an elder once her family below runs ELDER_DEPTH generations (m.elder, written by settleElders); never by turns.
+// Written once, with no day and no one through whom (nothing the old clock knew).
+function keepOldElders(st) {
+  for (const mibi of st.mibis) {
+    const turn = mibi.elder ? null : oldClockElderTurn(st, mibi);
+    if (turn != null) mibi.elder = { turn, through: null, throughName: null };
+  }
+}
+// The stage: young on the clock (growAt, real ms; a mibi with none, on turns), an adult once grown, an elder once her
+// family below runs ELDER_DEPTH generations (m.elder, written by settleElders); never by turns.
 export function stageAt(m, turn, j) {
   if (m.elder) return 'elder';
   if (m.grownTurn != null) return 'adult';
@@ -471,44 +479,53 @@ export function stageAt(m, turn, j) {
 }
 export const GROW_UP_MS = 2 * 3600 * 1000;   // a young mibi grows up two real hours after it hatched (owner 2026-11-18 14:3x, 11-19 14:11)
 export const mibiStage = (st, m, settings = DEFAULT_SETTINGS) => stageAt(m, stageTurn(st, m), settings.adultTurns ?? JUVENILE_TURNS);   // a tucked-away mibi's clocks are stopped (stageTurn)
-// The family below a mibi: the longest line of grown young that runs down from her, parent to young, through either parent. Her young count once they are grown (a pod, a
-// bud or a young still growing does not); a young let go while still young never counts. The pedigree is walked through the records of mibis let go too (genomeLookup).
-function grownYoung(st, settings) {
+// The family below a mibi: the longest line of grown young that runs down from her, parent to young, through either parent.
+// Her young count once they are grown (a pod, a bud or a young still growing does not); a young let go while still young never
+// counts. The pedigree is walked through the records of mibis let go too.
+const countsAsYoung = (st, child, settings) => (child.released ? !child.releasedYoung : mibiStage(st, child, settings) !== "juvenile");
+function youngOf(st, settings) {
   const kids = new Map();
-  for (const c of st.mibis) {
-    if (c.released && c.releasedYoung) continue;
-    if (!c.released && mibiStage(st, c, settings) === "juvenile") continue;
-    for (const p of c.parents || []) if (p && p.id != null) { if (!kids.has(p.id)) kids.set(p.id, []); kids.get(p.id).push(c); }
+  for (const child of st.mibis.filter((one) => countsAsYoung(st, one, settings))) {
+    for (const parent of (child.parents || []).filter((one) => one && one.id != null)) {
+      kids.set(parent.id, [...(kids.get(parent.id) || []), child]);
+    }
   }
-  const down = new Map(), line = (id, seen) => {
-    if (down.has(id)) return down.get(id);
-    if (seen.has(id)) return 0;
-    seen.add(id); let n = 0; for (const c of kids.get(id) || []) n = Math.max(n, 1 + line(c.id, seen)); seen.delete(id); down.set(id, n); return n;
+  return kids;
+}
+function grownYoung(st, settings) {
+  const kids = youngOf(st, settings), down = new Map();
+  const line = (id, seen) => {
+    if (down.has(id) || seen.has(id)) return down.get(id) ?? 0;
+    seen.add(id);
+    const depth = Math.max(0, ...(kids.get(id) || []).map((child) => 1 + line(child.id, seen)));
+    seen.delete(id); down.set(id, depth); return depth;
   };
   return { line: (id) => line(id, new Set()), kids };
 }
 // The mibi at the seventh step of her deepest line: the young who made the seventh generation (the lowest id when several do).
-function throughOf(m, depth, fam) {
-  let cur = m;
-  for (let step = 1; step <= ELDER_DEPTH; step++) {
-    const next = (fam.kids.get(cur.id) || []).filter((c) => 1 + fam.line(c.id) >= ELDER_DEPTH - step + 1).sort((a, b) => a.id - b.id)[0];
-    if (!next) return null; cur = next;
+function throughOf(mibi, fam) {
+  let cur = mibi;
+  for (let step = 1; step <= ELDER_DEPTH && cur; step++) {
+    const deep = (child) => fam.line(child.id) >= ELDER_DEPTH - step;
+    cur = (fam.kids.get(cur.id) || []).filter(deep).sort((first, second) => first.id - second.id)[0];
   }
-  return depth >= ELDER_DEPTH ? cur : null;
+  return cur ?? null;
 }
-// How deep her family runs now, never less than it has been (m.below: letting young go or tucking them away takes nothing from it).
-export function generationsBelow(st, m, settings = DEFAULT_SETTINGS, fam = grownYoung(st, settings)) { return Math.max(m.below | 0, fam.line(m.id)); }
-// The moment her family reaches seven generations deep, an adult becomes an elder for good: m.elder = { turn, at, through, throughName }. Pure of the clock but for `now`. Returns the mibis that turned.
+// How deep her family runs now, never less than it has been (mibi.below: young let go or tucked away take nothing from it).
+export function generationsBelow(st, mibi, settings = DEFAULT_SETTINGS, fam = grownYoung(st, settings)) {
+  return Math.max(mibi.below | 0, fam.line(mibi.id));
+}
+// The moment her family reaches seven generations deep, an adult becomes an elder for good: mibi.elder = { turn, at, through,
+// throughName } and a line in her diary. Returns the mibis that turned.
 export function settleElders(st, settings = DEFAULT_SETTINGS, now = Date.now()) {
   const fam = grownYoung(st, settings), turned = [];
-  for (const m of st.mibis) {
-    if (m.released) continue;
-    const depth = fam.line(m.id); if (depth > (m.below | 0)) m.below = depth;
-    if (m.elder || mibiStage(st, m, settings) === "juvenile" || depth < ELDER_DEPTH) continue;
-    const via = throughOf(m, depth, fam);
-    m.elder = { turn: st.turn | 0, ...(now >= GOOD_CLOCK ? { at: now } : {}), through: via ? via.id : null, throughName: via ? via.name : null };
-    diaryNote(st, m, { kind: "elder", through: m.elder.through, throughName: m.elder.throughName }, now);
-    logEv(st, m.name + " is an elder now"); turned.push(m);
+  for (const mibi of st.mibis.filter((one) => !one.released)) {
+    const depth = fam.line(mibi.id); if (depth > (mibi.below | 0)) mibi.below = depth;
+    if (mibi.elder || depth < ELDER_DEPTH || mibiStage(st, mibi, settings) === "juvenile") continue;
+    const via = throughOf(mibi, fam), at = now >= GOOD_CLOCK ? { at: now } : {};
+    mibi.elder = { turn: st.turn | 0, ...at, through: via?.id ?? null, throughName: via?.name ?? null };
+    diaryNote(st, mibi, { kind: "elder", through: mibi.elder.through, throughName: mibi.elder.throughName }, now);
+    logEv(st, mibi.name + " is an elder now"); turned.push(mibi);
   }
   return turned;
 }
