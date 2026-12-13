@@ -90,8 +90,8 @@ export function joinPatch(st, species, cell) {
 export const LANDMARKS = {
   "4-7": [
     { id: "willow", file: "willow-big", tile: [21, 11], foot: 1 },
-    { id: "ford", file: "ford", tile: [43, 19], foot: 1 },
-    { id: "stump", file: "drowned-stump", tile: [17, 15], foot: 0 },
+    { id: "snag", file: "drowned-snag", tile: [28, 18], foot: 0 },
+    { id: "islet", file: "river-rock-islet", tile: [3, 14], foot: 1 },
   ],
 };
 export const landmarkOf = (st, id) => {

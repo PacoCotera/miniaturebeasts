@@ -98,7 +98,7 @@ test("a joining patch picks one of three places: east, north, west of the first,
 });
 
 test("a landmark for the joined riverbank: three pieces as signed, asked for the oldest patch without one, saved on it, its tiles blocked", () => {
-  const signed = { "willow-big": "1a816efa5694", ford: "f9de8943fe90", "drowned-stump": "277c126acbeb" };
+  const signed = { "willow-big": "1a816efa5694", "drowned-snag": "b8dfee0372a3", "river-rock-islet": "6de406322a27" };
   assert.deepEqual(Object.keys(LANDMARKS), ["4-7"], "only the riverbank has pieces so far");
   for (const one of LANDMARKS["4-7"]) {
     const file = readFileSync(path.join(dir, "landmarks", one.file + ".png"));
@@ -109,11 +109,11 @@ test("a landmark for the joined riverbank: three pieces as signed, asked for the
   joinPatch(st, "S03", [0, -1]); assert.equal(landmarkWaiting(st), null, "the rock field has no pieces yet");
   st.patches = [{ id: "4-7", kind: "S02" }, ...st.patches];   // a riverbank that joined before landmarks, the oldest
   assert.equal(landmarkWaiting(st), "4-7");
-  const [willow, ford, stump] = LANDMARKS["4-7"], rows = patch("4-7").classes;
-  setLandmark(st, "4-7", ford);
-  assert.equal(landmarkWaiting(st), null); assert.equal(landmarkOf(st, "4-7").id, "ford");
+  const [willow, snag, islet] = LANDMARKS["4-7"], rows = patch("4-7").classes;
+  setLandmark(st, "4-7", snag);
+  assert.equal(landmarkWaiting(st), null); assert.equal(landmarkOf(st, "4-7").id, "snag");
   assert.deepEqual(patchesOf(st)[1].cell, [1, 0], "the patch keeps its place beside it");
-  for (const [mark, tiles] of [[willow, [20, 21, 22]], [ford, [42, 43, 44]], [stump, [17]]]) {
+  for (const [mark, tiles] of [[willow, [20, 21, 22]], [snag, [28]], [islet, [2, 3, 4]]]) {
     const own = { ...st, patches: [{ id: "4-7", kind: "S02", landmark: mark.id }] }, blocked = standingPatch(own, "4-7", { classes: rows }).classes;
     assert.deepEqual([...blocked[mark.tile[1]]].flatMap((letter, at) => (letter === "x" && rows[mark.tile[1]][at] !== "x" ? [at] : [])).filter((at) => tiles.includes(at)),
       tiles.filter((at) => rows[mark.tile[1]][at] !== "x"), mark.id + ": its tile and the tiles its foot covers are blocked");
