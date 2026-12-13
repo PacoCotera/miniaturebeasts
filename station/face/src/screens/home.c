@@ -623,7 +623,7 @@ static int mv_household(long j) {
 }
 
 /* ---- what the last draw put where (the focus reads these boxes) ---- */
-typedef struct { char id[24]; char name[40]; char pic[96], stand[96]; int juvenile, waiting, sleeper, box[4], draw[4], mv, nap, asleep, ink[4], rank, hasfig, curled, sbox[4], hidden, carried; char mark[64]; unsigned seed; } ent_t;   /* hasfig: box is the figure's, draw the picture's; sbox: the slot a stand picture takes; hidden: a rester out of sight (off the window's edge, or resting on the bed: its sleeper draws) is neither drawn nor a target (R4b) */   /* box: the focus target's; draw: where the picture goes; mv / nap: the moving resident or nap sleeper (-1: a still); asleep: the asleep form, ink its ink box */
+typedef struct { char id[24]; char name[40]; char pic[96], stand[96]; int juvenile, waiting, sleeper, box[4], draw[4], mv, nap, asleep, ink[4], rank, hasfig, curled, sbox[4], hidden, carried; char mark[64], emark[64]; unsigned seed; } ent_t;   /* hasfig: box is the figure's, draw the picture's; sbox: the slot a stand picture takes; hidden: a rester out of sight (off the window's edge, or resting on the bed: its sleeper draws) is neither drawn nor a target (R4b) */   /* box: the focus target's; draw: where the picture goes; mv / nap: the moving resident or nap sleeper (-1: a still); asleep: the asleep form, ink its ink box */
 static ent_t g_e[MAXR + MAXS]; static int g_ne;
 int g_home_steps;   /* test hook: the residents that stepped since face_frame began (face_test_steps) */
 
@@ -692,7 +692,7 @@ static int ent_load(const char *cur) {
     ent_t *e = &g_e[g_ne]; char P[64]; snprintf(P, sizeof P, "regions.residents.%d", i);
     snprintf(e->id, sizeof e->id, "%s", v_pstr(v_fmt("%s.id", P))); snprintf(e->name, sizeof e->name, "%s", v_pstr(v_fmt("%s.name", P))); snprintf(e->pic, sizeof e->pic, "%s", v_pstr(v_fmt("%s.picture", P)));
     e->juvenile = strcmp(v_pstr(v_fmt("%s.stage", P)), "juvenile") == 0; e->waiting = v_pbool(v_fmt("%s.waiting", P), 0); e->sleeper = 0; e->seed = (unsigned)v_pint(v_fmt("%s.seed", P), 0); e->mv = -1; e->nap = -1; e->asleep = 0;
-    snprintf(e->mark, sizeof e->mark, "%s", v_pstr(v_fmt("%s.mark", P))); e->carried = v_pbool(v_fmt("%s.carried", P), 0);   /* the collection's mark (its master id) and the one in hand (it pauses where it stands) */
+    snprintf(e->mark, sizeof e->mark, "%s", v_pstr(v_fmt("%s.mark", P))); snprintf(e->emark, sizeof e->emark, "%s", v_pstr(v_fmt("%s.tagMark", P))); e->carried = v_pbool(v_fmt("%s.carried", P), 0);   /* the collection's mark (its master id) and the one in hand (it pauses where it stands) */
     const char *sz = e->juvenile ? "regions.resident.juvenile" : "regions.resident.adult"; int w = v_sk(sp(), hp(sz), 0), h = v_sk(sp(), hp(sz), 1);
     { int ps0[2], sl0 = wire_asset_slot(e->pic); if (sl0 >= 0 && prim_asset_size(sl0, ps0) == 0 && ps0[0] > 0 && ps0[1] > 0) { w = ps0[0]; h = ps0[1]; } }   /* release 21h2 (R21-SCALE): a picture is its own size, the kind's one scale can need more than the spec's box (a large kind in a many-mibi scene); the spec's box is the size when none is sent */
     /* a moving set: { set, walk, shadow } with the set loaded, its stage present at this size and its walk atlas sent; else a still */
@@ -775,7 +775,7 @@ static int ent_load(const char *cur) {
     ent_t *e = &g_e[g_ne]; char P[64]; snprintf(P, sizeof P, "regions.bed.sleepers.%d", i);
     snprintf(e->id, sizeof e->id, "%s", v_pstr(v_fmt("%s.id", P))); snprintf(e->name, sizeof e->name, "%s", v_pstr(v_fmt("%s.name", P))); snprintf(e->pic, sizeof e->pic, "%s", v_pstr(v_fmt("%s.picture", P)));
     e->juvenile = strcmp(v_pstr(v_fmt("%s.stage", P)), "juvenile") == 0; e->waiting = v_pbool(v_fmt("%s.waiting", P), 0); e->sleeper = 1; e->seed = (unsigned)v_pint(v_fmt("%s.seed", P), 0); e->mv = -1; e->nap = -1; e->asleep = 0;
-    e->hidden = bed_pending(e->id); snprintf(e->mark, sizeof e->mark, "%s", v_pstr(v_fmt("%s.mark", P))); e->carried = 0;
+    e->hidden = bed_pending(e->id); snprintf(e->mark, sizeof e->mark, "%s", v_pstr(v_fmt("%s.mark", P))); snprintf(e->emark, sizeof e->emark, "%s", v_pstr(v_fmt("%s.tagMark", P))); e->carried = 0;
     int foot = v_sk(sp(), hp(v_fmt("regions.bed.sleepers.places.%d", ns)), i), bw = v_sk(sp(), hp("regions.bed.sleepers.ink.max"), 0), bh = v_sk(sp(), hp("regions.bed.sleepers.ink.max"), 1), footY = v_si(sp(), hp("regions.bed.sleepers.footY"), 512);
     if (e->juvenile) { e->box[0] = foot - v_si(sp(), hp("regions.bed.sleepers.juvenile.size.0"), 104) / 2; e->box[1] = footY - v_sk(sp(), hp("regions.bed.sleepers.juvenile.size"), 1); e->box[2] = v_sk(sp(), hp("regions.bed.sleepers.juvenile.size"), 0); e->box[3] = v_sk(sp(), hp("regions.bed.sleepers.juvenile.size"), 1); }
     else { e->box[0] = foot - v_sk(sp(), hp("regions.bed.sleepers.adult.size"), 0) / 2; e->box[1] = footY - v_sk(sp(), hp("regions.bed.sleepers.adult.size"), 1); e->box[2] = v_sk(sp(), hp("regions.bed.sleepers.adult.size"), 0); e->box[3] = v_sk(sp(), hp("regions.bed.sleepers.adult.size"), 1); }
@@ -865,7 +865,7 @@ static int tag_face_cover(const ent_t *self, const int r[4]) {
 }
 /* the tag's top for a figure, clear of every figure (its own face included): the standing one's usual place when clear, else under its feet, else over its head, else as far as the window allows; -1000 when none is clear */
 static int tag_top(const ent_t *e, const char *glass, int usual, int usual2, int *axc) {
-  int h = v_si(sp(), hp("regions.nameTag.h"), 24), w = v_role_width(e->name, "nameTag") + 40, gap = 4, fr[4]; ent_figrect(e, fr);
+  int h = v_si(sp(), hp("regions.nameTag.h"), 24), w = v_role_width(e->name, "nameTag") + 40 + (*e->emark ? 20 : 0), gap = 4, fr[4]; ent_figrect(e, fr);
   int gx = v_sk(sp(), v_fmt("%s.rect", glass), 0), gy = v_sk(sp(), v_fmt("%s.rect", glass), 1), gw = v_sk(sp(), v_fmt("%s.rect", glass), 2), gh = v_sk(sp(), v_fmt("%s.rect", glass), 3);
   int cx = fr[0] + fr[2] / 2;
   /* release 22b (0a): a label belongs under its own figure; if no clear spot is right under it, it shifts sideways along the ground line, and only then goes over a head (a heavy penalty) */
@@ -888,7 +888,7 @@ static int tag_top(const ent_t *e, const char *glass, int usual, int usual2, int
   }
   *axc = bx; return by;
 }
-static void ent_tag(const ent_t *e, const char *glass) {
+static void ent_tag_in(const ent_t *e, const char *glass) {
   int tag[4], below = v_si(sp(), hp("regions.nameTag.below"), 16), over = v_si(sp(), hp("regions.nameTag.over"), 32), lift = v_si(sp(), hp("regions.resident.lift"), 4);
   const char *fill = v_scol(sp(), "colours.nameTag.fill"), *edge = v_scol(sp(), "colours.nameTag.edge");
   if (g_viv || g_idle || g_home) {   /* the crowd scenes: the label stands clear of every figure, its own face and its neighbours' */
@@ -900,6 +900,9 @@ static void ent_tag(const ent_t *e, const char *glass) {
   else if (e->asleep) kit_nameTag(sp(), glass, e->name, e->ink, 0, e->ink[1] - over, KIT_TAG_OVER, 0, fill, edge, NULL, tag);
   else { int feetY = e->box[1] + e->box[3] - 1; kit_nameTag(sp(), glass, e->name, e->box, feetY + below, feetY - e->box[3] - over - lift, KIT_TAG_AUTO, 0, fill, edge, NULL, tag); }
 }
+
+/* the name tag, with an elder's family mark before her name (the tag widens to hold it) */
+static void ent_tag(const ent_t *e, const char *glass) { nametag_mark(e->emark); ent_tag_in(e, glass); nametag_mark(""); }
 
 /* ---- the collection v2 room view's extras (the collection v2 design §3, §6): the hand, the drop spots, the reserved silhouettes, the mark discs and the pick frame ---- */
 typedef struct { int ok, fx, feet, self, other; } hand_t;   /* the ground point the hand is over (a drop spot or a mibi's feet), whether it is the carried one's own point, and the mibi under it (an index into g_e, or -1) */

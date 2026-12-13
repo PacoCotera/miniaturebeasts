@@ -102,12 +102,14 @@ export function platesOf(st, sv, m, settings, Sg, docked) {
 const firstLive = (plates) => (plates.find((p) => !p.held) ?? plates[0])?.id ?? null;   // the card reach rule: ▼ from a mibi lands on its first live plate (Look)
 
 // The state line of the card (§2, §6): its one state's words, or "" (young has no word; an adult with nothing to report has no line)
+// An elder's state: "Elder", then how deep her family runs on a line of its own ("7 generations below"); none to say, none said
+const elderWords = (st, m, settings, T) => { const n = S.generationsBelow(st, m, settings); return n < 1 ? T.elder : T.elder + "\n" + (n === 1 ? T.belowOne : fill(T.below, { n })); };
 export function stateWords(st, sv, m, settings, Sg) {
   const key = markOf(st, sv, m, settings, true), T = Sg.state;
   // the turn as the top bar counts it (the rules count from 0)
   if (S.inStore(m)) return landWord(st, fill(T.tucked, { n: (m.tucked.turn | 0) + 1 }));
   if (key === "companionAway") return T.away; if (key === "companionDocked") return T.docked;
-  if (key === "bonded") return T.bonded; if (key === "elder") return T.elder;
+  if (key === "bonded") return T.bonded; if (key === "elder") return elderWords(st, m, settings, T);
   return "";
 }
 
@@ -129,8 +131,9 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   const lw = livingOf({ view: "vivarium", st, sv, settings, docked, light, room: shown, time: m.time, now: m.now, restRules: m.restRules, rules: m.rules, ui: { focus: pin }, arrived: m.arrived, motionSets: m.motionSets }, R, req, ph, frame.light);
   const order = new Map(S.inRoom(st, shown).map((mb, i) => [String(mb.id), i]));
   const residents = lw.residents.slice().sort((a, b) => order.get(a.id) - order.get(b.id));
-  for (const p of residents) { const mb = S.mibiById(st, +p.id), k = markOf(st, sv, mb, settings); if (k) p.mark = markPic(k); }
-  for (const p of lw.sleepers) { const mb = S.mibiById(st, +p.id), k = markOf(st, sv, mb, settings); if (k) p.mark = markPic(k); }
+  const marked = (p) => { const mb = S.mibiById(st, +p.id), k = markOf(st, sv, mb, settings); if (k) p.mark = markPic(k); if (S.mibiStage(st, mb, settings) === "elder") p.tagMark = markPic("elder"); };   // the disc on her figure, and an elder's family mark in her name tag
+  for (const p of residents) marked(p);
+  for (const p of lw.sleepers) marked(p);
   const region = roomRegion(req, shown, light), rd = roomData(shown);
   regions["window"] = { picture: region.base, edge: { crop: rd.crop, painting: [1024, 568], keep: (rd.keep ?? []).map((k) => ({ id: k.id, form: k.box, ...(k.leaves ? { leaves: k.leaves } : {}) })), joins: (rd.joins ?? []).map((j, i) => ({ id: `${region.id}-join-${i}`, form: j.rect, ...(j.leaves ? { leaves: j.leaves } : {}) })) } };
   regions.room = region; regions.residents = residents; if (lw.travel) regions.travel = lw.travel; if (lw.bed) regions.bed = lw.bed;

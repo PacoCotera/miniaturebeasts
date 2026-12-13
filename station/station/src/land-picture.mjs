@@ -6,6 +6,7 @@
 // Pure: `art` is { palette, frames } (land-files.mjs), `patch` the decoded patch ({ w, h, rgba }).
 import { C, RGB } from "./pixels.mjs";
 import { tableOf } from "./light-grade.mjs";
+import { ELDER_MARK_ROWS, ELDER_MARK_RGB } from "./elder-mark.mjs";
 import { GRADES, grade as gradeOf } from "../../../src/render/day-grade.mjs";
 
 // The mibi figures take half the ground's grade at dusk, night and dawn; landmarks and scenery take the whole.
@@ -287,8 +288,9 @@ function setFigures(canvas, request, art, hands) {
 
 // The label of the ringed mibi: its plate, and (the whole view) the square behind her face and her face; the close view's has the
 // name only, so nothing of her face is drawn there.
-function setLabel(canvas, art, { plate, faceBack, face }) {
+function setLabel(canvas, art, { plate, faceBack, face, mark }) {
   setPlate(canvas.out, canvas.size, plate);
+  if (mark) ELDER_MARK_ROWS.forEach((row, dy) => [...row].forEach((c, dx) => { if (c === "A") put(canvas, mark.x + dx, mark.y + dy, ELDER_MARK_RGB); }));   // an elder's family mark after her name
   if (!face) return;
   setPlate(canvas.out, canvas.size, faceBack);
   setFace(canvas, art, face);
@@ -297,7 +299,7 @@ function setLabel(canvas, art, { plate, faceBack, face }) {
 // request: { size: [width, height], at: [x, y] (where the patch's top left sits), ground (the colour under it), figures: [{ frame,
 // x, y, flip }] (the Companion's frames) or, in the close view, `place` (the file letter of the painted place) and figures
 // [{ id, box, x, y, height, flip, wade }] (the rooms' own pictures: `pixelsOf(id)` gives { w, h, rgba }), plate, ring: { x, y, rx, ry,
-// colour } | null, badges: [{ x, y, count, height, colour, alpha, ink, scale }], label: { plate, faceBack, face } | null, ripple, shadow,
+// colour } | null, badges: [{ x, y, count, height, colour, alpha, ink, scale }], label: { plate, faceBack, face, mark: { x, y } | null } | null, ripple, shadow,
 // marks (the landmarks picked, sorted with the figures by their foot row: [{ file, footX, footY, scale }]), grade (the light on the
 // place and the figures, { mul: [r, g, b], desat }, or null), cam (px the place is carried left, 0 or none),
 // panel (plates drawn last: her diary's), canvas (the scene's own size, with `cover`), cover ({ from: [x, y, w, h] its part to show, cx }:

@@ -125,7 +125,7 @@ function closeBuild(m, spec, lin, { targets, cur, mem, top, requests, req, slot,
   const slots = slotsOf(lin, C, cams, nameBelow(C, frame)).map((n) => {
     const at = { id: n.id, kind: n.kind, u: n.u, row: n.row, released: n.released };
     if (n.kind !== "mibi") return { ...at, picture: pod(sid, C.boxes[n.kind]), name: n.kind === "bud" ? Sg.growing : "" };
-    const mb = S.mibiById(st, n.mibi); return { ...at, picture: req(faceReq(st, settings, mb, sid, C.boxes.mibi[0])), name: S.cap(mb.name ?? "") };
+    const mb = S.mibiById(st, n.mibi); return { ...at, picture: req(faceReq(st, settings, mb, sid, C.boxes.mibi[0])), name: S.cap(mb.name ?? ""), ...(mb.elder && !mb.released ? { mark: slot(L3.marks.elder, [16, 16]) } : {}) };   // an elder wears the family mark on her face
   });
   const input = lineageInput(st, lin), mini = fits || compare ? "" : lineageMiniReq(req)(spec, input), node = (id) => lin.nodes.find((q) => q.id === id), n = node(cur);
   const mibiOf = (q) => (q?.kind === "mibi" ? S.mibiById(st, q.mibi) : null), mb = mibiOf(n), hm = held ? mibiOf(node(held)) : null;
@@ -173,7 +173,13 @@ function rowsOf(m, spec, lin, n, { req, slot, pod, home, frame, compare }) {
     if (!mb.released && !compare) {   // the stage row and the Yours row: a living mibi's in close, never a bud's, a released mibi's or compare's (compare is about looks: age is one ring move away in close; the stamp keeps its place, so the panel never reflows as the ring moves)
       const note = stageNote(mb, st.turn, settings.adultTurns ?? S.JUVENILE_TURNS), y = yoursLine(mb, m.now ?? Date.now());
       out.stage = { label: capLine(home.strings.stages[stage] ?? stage), value: stage === "juvenile" ? fill(P.stageYoung, { until: note.ms != null ? growIn(note.ms) : turnsUntil(note.n) }) : turnsFor(note.n) };
-      if (y) out.yours = { label: P.yours, value: y.span ?? P.sinceToday, since: y.floor ? (y.span ? P.orLonger : P.orBefore) : fill(P.since, { date: y.date }) };
+      if (stage === "juvenile") { if (y) out.yours = { label: P.yours, value: y.span ?? P.sinceToday, since: y.floor ? (y.span ? P.orLonger : P.orBefore) : fill(P.since, { date: y.date }) }; }
+      else {   // an adult or an elder: how deep her family runs (never a timer), and for an elder the day and the young who made it so; no age line for an elder
+        const n = S.generationsBelow(st, mb, settings), e = mb.elder, day = e && e.at > 0 ? yoursLine({ since: e.at }, m.now ?? Date.now()) : null;
+        if (e) out.stage.value = day ? (day.span ? fill(P.since, { date: day.date }) : P.sinceToday) : "";
+        if (e) out.age = ["", ""];
+        out.yours = { label: P.below, value: fill(n === 1 ? P.generation : P.generations, { n }), since: e && e.throughName ? fill(P.through, { Name: S.cap(e.throughName) }) : "" };
+      }
     }
     out.now = P.places[mb.released ? "wild" : S.isAway(st, sv, mb) ? "trip" : "home"];
   }

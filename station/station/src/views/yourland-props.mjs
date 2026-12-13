@@ -16,6 +16,7 @@ import { shownMarks, offerMarks, cardTexts, asking, askView } from "./yourland-m
 import { landGain, landLight } from "../light-grade.mjs";
 import { diaryPanel } from "./diary-panel.mjs";
 import { wordsAt } from "./land-words.mjs";
+import { ELDER_MARK_SIDE } from "../elder-mark.mjs";
 import { placeAt, herPoint, figureAt, spreadOthers } from "../land-stand.mjs";
 import {
   CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_GAME_KINDS, CREATURE_IDLE_FRAMES, creature_row_get,
@@ -55,7 +56,7 @@ export function mibisOf(st, patchId, spec) {
     const where = { tile: spot.x + "," + spot.y, where: spot.c, x: feet(ox, patch.at[0], spot.x), y: feet(oy, patch.at[1], spot.y) };
     // where she stands over the whole land as laid out (land-places-1): her patch's place, one patch a step, then her feet on it
     where.gx = where.x + cell[0] * spec.rect[2]; where.gy = where.y + cell[1] * (spec.rect[3] - spec.at[1]);
-    out.push({ id: mibi.id, name: mibi.name, species, patch: patchId, ...look, ...where });
+    out.push({ id: mibi.id, name: mibi.name, species, patch: patchId, elder: !!mibi.elder, ...look, ...where });
   }
   return out;
 }
@@ -154,16 +155,18 @@ function labelSpot(ringed, zone, across, fit) {
 // another face would be covered), its words in `texts`; `fit.ring` ({ rx, ry, dy }) scales the ring to her and `fit.slide` sets the
 // label as the close view's: her name only, no face.
 function ringAndLabel(ringed, zone, texts, fit = {}) {
-  const tag = zone.label, ring = fit.ring ?? zone.ring, name = S.cap(ringed.name), words = name.length * tag.charW;
-  // the name's measured width is a little short: the right edge gets the left inset again
-  const across = fit.slide ? tag.pad * 3 + words : tag.pad * 4 + tag.face + words;
+  const tag = zone.label, ring = fit.ring ?? zone.ring, name = S.cap(ringed.name), words = name.length * tag.charW, lead = ringed.elder ? ELDER_MARK_SIDE + tag.pad : 0;
+  // the name's measured width is a little short: the right edge gets the left inset again; an elder's family mark follows her name, and the label widens to hold it
+  const across = (fit.slide ? tag.pad * 3 + words : tag.pad * 4 + tag.face + words) + lead;
   const { left, top } = labelSpot(ringed, zone, across, fit), faceTop = top + Math.round((tag.h - tag.face) / 2);
-  texts.push(wordsAt(name, left + (fit.slide ? tag.pad : 2 * tag.pad + tag.face), words, top + tag.baseDy, tag.role));
+  const nameLeft = fit.slide ? left + tag.pad : left + 2 * tag.pad + tag.face;
+  texts.push(wordsAt(name, nameLeft, words, top + tag.baseDy, tag.role));
   const plate = { rect: [left, top, across, tag.h], colour: tag.colour, alpha: tag.alpha };
+  const mark = lead ? { x: nameLeft + words + tag.pad, y: top + Math.round((tag.h - ELDER_MARK_SIDE) / 2) } : null;
   return {
     ring: { x: ringed.x, y: ringed.y + ring.dy, rx: ring.rx, ry: ring.ry, colour: zone.ring.colour },
-    label: fit.slide ? { plate } : {
-      plate,
+    label: fit.slide ? { plate, mark } : {
+      plate, mark,
       faceBack: { rect: [left + tag.pad - 2, faceTop - 2, tag.face + 4, tag.face + 4], colour: tag.faceColour, alpha: 255 },
       face: { frame: ringed.frame, flip: ringed.flip, x: left + tag.pad, y: faceTop, side: tag.face },
     },

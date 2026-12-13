@@ -591,9 +591,9 @@
      108,
      18
     ],
-    "lines": 2,
+    "lines": 3,
     "role": "small",
-    "rule": "its one state (regions.marks.order), the same 16 x 16 master, no disc, after the looks; young has no word; an adult with nothing to report has no line"
+    "rule": "its one state (regions.marks.order), the same 16 x 16 master, no disc, after the looks; young has no word; an elder says Elder and, on lines of their own, how deep her family runs (7 generations below), up to three lines; an adult with nothing to report has no line"
    },
    "plates": {
     "first": [
@@ -1342,7 +1342,9 @@
    "docked": "on the Companion",
    "resting": "resting after a pair",
    "bonded": "bonded",
-   "elder": "elder",
+   "elder": "Elder",
+   "below": "{n} generations below",
+   "belowOne": "1 generation below",
    "tucked": "since turn {n}"
   },
   "why": {
