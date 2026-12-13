@@ -14,6 +14,8 @@ import { readOptions, writeOptions, OPTIONS_KEY } from "./options.mjs";
 import { NAME_LISTS } from "./names.mjs";   // the Options panel's settings
 import { mountOptions, mountKeyTray, mountDockKey, mountSwitch, mountDockScreen, T } from "../vendor/options.js";   // the Options panel, the play note, the key trays, the Dock key, the device switch and the dock's screen: React + Radix, built from play/options (npm run build there)
 import { createStall } from "./stall.mjs";   // the Station's silence is counted only while this page was awake (a world being made stalls every frame's timers)
+// Start fresh clears the save's snapshot copies too, so nothing comes back at the next load
+import { clearSnapshotsWhere } from "../../station/src/snapshots.mjs";
 import { sourceOf } from "./notes.mjs";   // the note's source: the stored setting noteFrom, "owner" by default
 
 window.__mbShell = true;   // every import loaded: index.html's own "build <sha>" line (for a shell that cannot start) stays hidden
@@ -571,7 +573,12 @@ notes = mountOptions($("optionsRoot"), {
   trigger: optionsBtn, read: readOptions, about: () => aboutText(buildInfo), names: Object.keys(NAME_LISTS), places: PLACES,
   onChange: (patch) => { writeOptions(patch); if ("dev" in patch) applyDev(patch.dev); },
   onClose: (changed) => { if (changed) location.reload(); giveKeys(owner); },
-  onStartFresh: () => { saveHome(false); try { sessionStorage.setItem(FRESH_KEY, "1"); } catch { return; } location.reload(); },
+  onStartFresh: async () => {
+    saveHome(false);
+    await clearSnapshotsWhere((key) => key.startsWith("mb-save-v8"));   // the copies of the keys erased at the next load (above) go first
+    try { sessionStorage.setItem(FRESH_KEY, "1"); } catch { return; }
+    location.reload();
+  },
   // a phone has no Tools button (barPlan: a laptop only), so with Developer tools on the panel carries the Companion's Observer: its own page, in this tab (one page plays at a time)
   phone: () => phone, observerHref: SITE + "exploration/?observer",
 });

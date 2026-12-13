@@ -78,6 +78,11 @@ export function idbAdapter(idb = globalThis.indexedDB) {
     put: (rec) => write((os) => { os.put(rec); }),
     del: (ids) => write((os) => { for (const id of ids) os.delete(id); }),
     clearKey: (key) => removeWhere(key, () => true),
+    // every copy whose key `match` accepts
+    clearWhere: async (match) => {
+      const recs = await all();
+      await write((os) => { for (const rec of recs) if (match(rec.key)) os.delete(rec.id); });
+    },
     clearWorld: (key, wid) => removeWhere(key, (rec) => rec.wid === wid),
   };
 }
@@ -207,8 +212,18 @@ export function makeSnapshots(host) {
   return {
     noteWrite, restoreIfAbsent, restoreFromEmpty,
     clearKey: (key) => { done.delete(key); return guarded(() => db.clearKey(key)); },   // the deliberate reset, and the release's reset
+    // a reset that erases several keys at once (the pages' own "Reset game" and "Start fresh"): the copies of every key `match` accepts go
+    clearWhere: (match) => { done.clear(); return guarded(() => db.clearWhere(match)); },
     // a committed sleep: the old world's copies go
     dropWorld: (key, wid) => { done.delete(key); return guarded(() => db.clearWorld(key, wid)); },
     list: (key) => (db ? exclusive(() => db.list(key)) : Promise.resolve([])),
   };
 }
+
+// The one way a page that holds no snapshots of its own (the Companion's Options, the play page's Start fresh) clears the copies of the
+// keys it is about to erase: true when they are gone (or there is no db), false when the clear failed or did not answer in time.
+// Call it before the erase, so nothing is left to bring a realm back at the next load.
+export const clearSnapshotsWhere = (match, { idb, waitMs } = {}) => {
+  let db = null; try { db = idbAdapter(idb); } catch { /* no IndexedDB: no copies */ }
+  return makeSnapshots({ db, waitMs }).clearWhere(match);
+};

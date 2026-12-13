@@ -70,6 +70,12 @@ export async function restoreSnapshot() {
     if (back) G.restoredLine = restoredLine(back.day);
   } catch { /* the game opens without it */ }
 }
+// The plate for a realm brought back: handed out once, and only when the first screen is up
+// (a plate set before it is lost to the first screen's own change).
+export function takeRestoredLine(firstScreenUp) {
+  if (!firstScreenUp || !G.restoredLine) return null;
+  const line = G.restoredLine; G.restoredLine = null; return line;
+}
 // The active Companion's save key; the first call makes the Station's map (and moves the shared save of earlier builds under Companion A's id).
 export function saveKey() { if (KEY == null || KEY_STORE !== store()) { KEY_STORE = store(); try { KEY = C.activeSaveKey(store(), { rand: cryptoRand }); } catch { KEY = C.LEGACY_KEY; } } return KEY; }
 const cryptoRand = () => { try { const b = new Uint32Array(1); globalThis.crypto.getRandomValues(b); return b[0] / 4294967296; } catch { return 0.5; } };   // never Math.random: a seeded session keeps its own dice
