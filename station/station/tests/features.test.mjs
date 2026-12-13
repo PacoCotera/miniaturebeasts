@@ -30,7 +30,7 @@ test("Reeds and Boulders have five spots each, the two sizes; every tap box is 4
     const spots = F.spotsOf(st, room); assert.equal(spots.length, 5);
     const boxes = spots.map((s) => { const w = F.SPEC.sizes[s.size].ring[0], h = Math.max(48, F.SPEC.sizes[s.size].ring[1]); return [s.x - w / 2, s.foot - h, s.x + w / 2, s.foot]; });
     for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) { const a = boxes[i], b = boxes[j]; assert.ok(a[2] + 8 <= b[0] || b[2] + 8 <= a[0] || a[3] + 8 <= b[1] || b[3] + 8 <= a[1], `room ${room} spots ${i} and ${j} are 8 clear`); }
-    assert.ok(spots.every((s) => s.x - widest(st, room, s) / 2 >= 0 && s.x + widest(st, room, s) / 2 <= 1024), "every picture stands whole in the painting");
+    assert.ok(spots.every((s) => s.x - widest(st, room, s) / 2 >= 176 && s.x + widest(st, room, s) / 2 <= 866), "every picture stands whole in the window (painting x 176 to 866)");
     assert.equal(spots.filter((s) => s.size === "front").length, 1, "one front spot and four back ones");
   }
   assert.equal(F.spotsOf(st, 0).length, 0, "Roots has none yet"); assert.equal(F.spotsOf(st, 3).length, 0, "Ferns has none yet");

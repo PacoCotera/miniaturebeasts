@@ -272,11 +272,11 @@
         "shelf",
         "shingle"
       ],
-      "note": "painting coordinates (the 1024 x 568 painting; screen = painting - (178, 96), rooms.json crop). S0 front, S1 to S4 back. Clear of the painting's stones (rooms.json keep and keepOuts), the cushion and stone 2, the pond (y < 404), the ramp and each other (rings 8 px apart): checked by the test (tools/spots check)",
+      "note": "painting coordinates (the 1024 x 568 painting; screen = painting - (178, 96), the window shows painting x 178 to 866, rooms.json crop). S0 front, S1 to S4 back. Clear of the painting's stones (rooms.json keep and keepOuts), the cushion and stone 2, the pond (y < 404), the ramp and each other (rings 8 px apart): checked by the test (tools/spots check)",
       "spots": [
         {
           "size": "front",
-          "x": 520,
+          "x": 540,
           "foot": 548
         },
         {
@@ -286,18 +286,18 @@
         },
         {
           "size": "back",
-          "x": 350,
-          "foot": 520
-        },
-        {
-          "size": "back",
-          "x": 120,
+          "x": 340,
           "foot": 540
         },
         {
           "size": "back",
-          "x": 915,
-          "foot": 545
+          "x": 420,
+          "foot": 482
+        },
+        {
+          "size": "back",
+          "x": 610,
+          "foot": 488
         }
       ]
     }
