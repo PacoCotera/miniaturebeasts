@@ -139,7 +139,7 @@ test("late answer after the time is not written into the key", async () => {
 });
 
 test("the whole storage is gone: the newest copy comes back under its own key and the Station's map points at it", async () => {
-  const rg = rig(fakeDb(), { who: (key) => ({ id: CID, name: "Companion A", pub: PUB, at: 5 }) });
+  const rg = rig(fakeDb(), { who: (key) => ({ id: CID, name: "Companion A", pub: PUB, at: 5, slot: "A" }) });
   const old = OLD;
   const write = async (text) => { const before = rg.ls.getItem(old); rg.ls.setItem(old, text); await rg.snap.noteWrite(old, before); };
   await write(save(1)); rg.clock.t += DAY; await write(save(2)); rg.clock.t += DAY; await write(save(3));
@@ -151,7 +151,7 @@ test("the whole storage is gone: the newest copy comes back under its own key an
   assert.ok(restoreStationMap(rg.ls, back.key, back.comp));
   const map = stationMap(rg.ls, { rand: () => 0.1 });
   assert.equal(map.active, CID); assert.deepEqual(map.known, [{ id: CID, name: "Companion A", at: 5, pub: PUB }]);
-  assert.equal(restoreStationMap(rg.ls, old, back.comp), false, "a map that is there is never written over");
+  assert.equal(JSON.parse(rg.ls.getItem("mbrw-companion-A")).id, CID, "the Companion's own record carries the id again");
 });
 
 test("a copy without who: the id is read from the key", () => {

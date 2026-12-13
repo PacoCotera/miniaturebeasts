@@ -55,17 +55,22 @@ export function stationMap(store, opts) {
   const a = companionOf(store, "A", opts), map = mapOf({ id: a.id, name: a.name, at: a.at });
   writeMap(store, map); return map;
 }
-// The Station's map after the whole storage was lost and a snapshot came back under a Companion's own save key:
-// that Companion is the active one again. `comp` is what the copy kept of it ({ id, name, pub, at }); the id is read from
-// the key when the copy has none. A map that is there is never written over.
+// The Station's map after the whole storage was lost and a snapshot came back under a Companion's own save key: that Companion is
+// the active one again. `comp` is what the copy kept of it ({ id, name, pub, at, slot }); without it the id is read from the key.
+// Only called when the storage was empty at the start of the page, so any map there is the one this boot made and is replaced.
 const mapOf = (entry) => ({ v: 1, active: entry.id, known: [entry] });
 const idOfKey = (key) => (key.startsWith(SAVE_PREFIX) ? key.slice(SAVE_PREFIX.length) : null);
+export const slotOfId = (store, id) => SLOTS.find((slot) => read(store, ID_PREFIX + slot)?.id === id) ?? null;
 export function restoreStationMap(store, key, comp) {
   const id = comp?.id ?? idOfKey(key);
-  if (!ID_RE.test(id ?? "") || read(store, MAP_KEY)) return false;
+  if (!ID_RE.test(id ?? "")) return false;
   const entry = { id, name: typeof comp?.name === "string" ? comp.name : null, at: Number.isFinite(comp?.at) ? comp.at : 0 };
   if (PUB_RE.test(comp?.pub ?? "")) entry.pub = comp.pub;
-  writeMap(store, mapOf(entry)); return true;
+  writeMap(store, mapOf(entry));
+  if (!SLOTS.includes(comp?.slot)) return true;
+  const own = { id, name: slotName(comp.slot), slot: comp.slot, at: entry.at };
+  try { store.setItem(ID_PREFIX + comp.slot, JSON.stringify(own)); } catch { /* in memory */ }
+  return true;
 }
 function writeMap(store, map) { try { store.setItem(MAP_KEY, JSON.stringify(map)); } catch { /* in memory */ } }
 export const activeId = (store, opts) => stationMap(store, opts).active;

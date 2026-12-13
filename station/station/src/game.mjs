@@ -29,7 +29,8 @@ export const IDLE_MS = 60000, READ_MS = 2000, ID_MS = 2000;
 const listeners = new Set();
 export const onChange = (fn) => listeners.add(fn);
 const changed = () => { for (const fn of listeners) fn(); };
-export function msg(t, ms = 4000) { FX.msg = t; FX.msgAt = clock.now; FX.msgMs = ms; TL.play({ kind: "plate", target: "msg", ms }); }   // the screens on the layer read the plate's time from the timeline
+// the screens on the layer read the plate's time from the timeline
+export function msg(t, ms = 4000) { FX.msg = t; FX.msgAt = clock.now; FX.msgMs = ms; TL.play({ kind: "plate", target: "msg", ms }); }
 export const now = () => clock.now;
 export const st = () => G.st;
 export const sv = () => G.sv;
@@ -44,24 +45,26 @@ const snapStore = { getItem: (key) => localStorage.getItem(key), setItem: (key, 
 // What a copy keeps of its Companion, to rebuild the Station's map.
 const whoOf = (key) => {
   const known = key.startsWith(C.SAVE_PREFIX) ? C.knownCompanion(store(), key.slice(C.SAVE_PREFIX.length)) : null;
-  return known && { id: known.id, name: known.name ?? null, pub: known.pub ?? null, at: known.at };
+  return known && { id: known.id, name: known.name ?? null, pub: known.pub ?? null, at: known.at, slot: C.slotOfId(store(), known.id) };
 };
 export const Snap = makeSnapshots({ db: snapDb(), store: snapStore, now: () => Date.now(), saveVs: S.SAVE_VS, who: whoOf });
-// No Station map and no save of any key: localStorage was cleared. Checked before saveKey() makes a new map.
+// No Station map and no save of any key: localStorage was cleared. Taken when this module loads,
+// before anything (the masters' room) reads saveKey() and makes a new map.
 const storeEmpty = () => {
   try {
     const keys = Array.from({ length: store().length }, (_, at) => store().key(at));
     return !keys.some((key) => key === C.MAP_KEY || key.startsWith(C.LEGACY_KEY));
   } catch { return false; }
 };
+const EMPTY_AT_START = storeEmpty();
 // At boot, before load(): a save key with no bytes at all and a copy in the snapshots gets the newest whole copy back;
 // with the whole localStorage gone, the newest copy of any key comes back under its own key and the Station's map points at it again.
 // The plate says so once the page is up. Never touches a save that is there.
 export async function restoreSnapshot() {
   try {
-    const empty = storeEmpty();
-    const back = await (empty ? Snap.restoreFromEmpty() : Snap.restoreIfAbsent(saveKey()));
-    if (back && empty) C.restoreStationMap(store(), back.key, back.comp);
+    const back = await (EMPTY_AT_START ? Snap.restoreFromEmpty() : Snap.restoreIfAbsent(saveKey()));
+    // the map the boot made is replaced, and the key is read again
+    if (back && EMPTY_AT_START && C.restoreStationMap(store(), back.key, back.comp)) KEY = null;
     if (back) G.restoredLine = restoredLine(back.day);
   } catch { /* the game opens without it */ }
 }
