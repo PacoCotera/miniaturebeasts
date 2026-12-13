@@ -12,6 +12,7 @@ import {
 } from "../land.mjs";
 import { mibiReq, mibiPictureOf, figureOf as roomBoxOf, restOf, hash as seedOf } from "./home-props.mjs";
 import { landPatch, landCreatures } from "../land-files.mjs";
+import { shownMarks, offerMarks, cardTexts, asking, askView } from "./yourland-mark.mjs";
 import { landGain } from "../light-grade.mjs";
 import { diaryPanel } from "./diary-panel.mjs";
 import { wordsAt } from "./land-words.mjs";
@@ -42,7 +43,7 @@ function figureOf(rows, species, gs) {
 // { id, name, species, patch, tile, where (the ground letter), frame, flip, x, y }, feet in stage pixels. Only the mibis whose kind's
 // patch is `patchId` (land.mjs patchFor): each patch holds its own tiles.
 export function mibisOf(st, patchId, spec) {
-  const patch = landPatch(patchId), art = landCreatures(), taken = new Set(), [ox, oy] = spec.at, out = [];
+  const patch = landPatch(patchId, st), art = landCreatures(), taken = new Set(), [ox, oy] = spec.at, out = [];
   const cell = patchesOf(st).find((one) => one.id === patchId)?.cell ?? [0, 0];
   for (const mibi of S.tuckedAway(st)) {
     const species = S.speciesOf(mibi);
@@ -197,7 +198,7 @@ export const groundAt = (patch, x, y) => patch.classes[Math.round(y)]?.[Math.rou
 // Who stands in her place and where: she at her point (hers moves; her rest spot is eased free of the others), the others where they
 // settled when the place opened (`follow.others`, settleOthers), so she passes them and they do not move. `first` is her.
 export function closeOf(st, patchId, zone, follow, ratio) {
-  const patch = landPatch(patchId), all = mibisOf(st, patchId, zone), mine = all.find((one) => one.id === follow.id), out = [];
+  const patch = landPatch(patchId, st), all = mibisOf(st, patchId, zone), mine = all.find((one) => one.id === follow.id), out = [];
   if (mine) {
     const hers = herPoint(zone, follow, ratio ?? follow.ratio);
     out.push({ ...mine, x: hers.x, y: hers.y, depth: hers.depth, w: hers.w, h: hers.h, mine: true, ground: follow.cls });
@@ -399,17 +400,28 @@ function wholeLine(model, Sg, ringed, waits) {
   return { ok: ringed ? fill(Sg.ok, { name }) : null, back: landWord(st, Sg.crumb), subject, need: "" };
 }
 
+// The ask for a landmark (views/yourland-mark.mjs): the whole view of the joined patch, the ringed landmark in place, the card.
+function askOf(view, model, spec, ask, req) {
+  const { st } = model, zone = spec.regions.page.land, Sg = spec.strings.nursery.land;
+  return askView(view, model, spec, ask, {
+    req, Sg, ground: groundOf(st, Sg, ask.patch), head: headOf(st, Sg, ask.patch), hash,
+    figures: (land) => placesOf(landMibis(land, zone).filter((one) => one.patch === ask.patch), null, zone).figures,
+  });
+}
+
 export function landView(view, model, spec, req) {
   if (followed(model, spec.regions.page.land)) return closeView(view, model, spec, req);
   const { st, ui } = model, zone = spec.regions.page.land, Sg = spec.strings.nursery.land, texts = [];
   if (ui?.offer && waitingOf(st) === ui.offer) return offerView(view, model, spec, req);
+  const ask = asking(st, ui);
+  if (ask) return askOf(view, model, spec, ask, req);
   const all = landMibis(st, zone), none = !all.length && !S.tuckedAway(st).length, ringed = ringedOf(all, ui?.landRing);
   const id = ringed?.patch ?? landPatchOf(landSeed(st)), mibis = all.filter((one) => one.patch === id);
   const { figures, badges, areas } = placesOf(mibis, ringed, zone);
   const marks = ringed ? ringAndLabel(ringed, zone, texts) : { ring: null, label: null };
   const pic = {
     size: zone.rect.slice(2), at: zone.at, ground: zone.ground, patch: id, figures, badges, ...marks,
-    plate: none ? zone.empty.plate : null,
+    plate: none ? zone.empty.plate : null, marks: shownMarks(st, id, zone),
   };
   if (none) texts.push(wordsAt(Sg.empty, zone.empty.x, zone.empty.w, zone.empty.baseline, zone.empty.role));
   const stage = req({ kind: "landview", id: `landview:${id}:${hash(JSON.stringify(pic))}`, ...pic });
@@ -448,15 +460,12 @@ function offerLayout(cells, zone) {
   return { scale, across, down, at: (cell) => [left + cell[0] * across, top + cell[1] * down] };
 }
 
-// The card's three lines (the head, what can join, how many places to pick from), left-aligned as in the picture.
 function offerTexts(zone, Sg, kind, next, count) {
-  const words = zone.offer.text, name = WORD_SPECIES[KIND[kind]];
-  const say = (text, base, role) => ({ ...wordsAt(text, words.x, words.w, base, role), align: "l" });
-  return [
-    say(fill(Sg.head, { Article: /^[AEIOU]/.test(name) ? "An" : "A", Kind: name }), words.headBase, words.headRole),
-    say(Sg.body[next] ?? Sg.body[kind], words.bodyBase, words.bodyRole),
-    say(fill(Sg.pick, { count: Sg.counts[count] ?? String(count) }), words.pickBase, words.bodyRole),
-  ];
+  const name = WORD_SPECIES[KIND[kind]];
+  return cardTexts(zone, [
+    fill(Sg.head, { Article: /^[AEIOU]/.test(name) ? "An" : "A", Kind: name }), Sg.body[next] ?? Sg.body[kind],
+    fill(Sg.pick, { count: Sg.counts[count] ?? String(count) }),
+  ]);
 }
 
 function offerView(view, model, spec, req) {
@@ -468,10 +477,12 @@ function offerView(view, model, spec, req) {
   const scaled = { ...zone, offer: { ...tag, scale: lay.scale } };
   const places = patchesOf(after).map((one) => { const [left, top] = lay.at(one.cell); return { id: one.id, x: left, y: top }; });
   const figures = places.flatMap((place) => offerFigures(after, place, scaled));
+  const marks = offerMarks(after, zone, places, lay.scale);   // the landmarks picked, drawn back with their patches
   const rectOf = (cell) => [...lay.at(cell), lay.across, lay.down];
   const outlines = free.flatMap((one, index) => (index === at ? [] : [rectOf(one.cell)]));
   const pic = {
-    size: zone.rect.slice(2), at: zone.at, ground: tag.ground, patch: first, figures, badges: [], ring: null, label: null, plate: tag.plate,
+    size: zone.rect.slice(2), at: zone.at, ground: tag.ground, patch: first, figures, marks, badges: [], ring: null, label: null,
+    plate: tag.plate,
     drawnBack: { scale: lay.scale, mist: tag.mist, places, frame: { rect: rectOf(ringed.cell), ...tag.frame }, outlines, dash: tag.dash },
   };
   const texts = offerTexts(zone, Sg, kind, next, free.length);

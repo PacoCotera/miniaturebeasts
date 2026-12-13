@@ -31,7 +31,7 @@ export function subjectOf(m) {
   const { st, ui } = m, sc = ui.screen;
   // her whole view: the green key names it (land-name-1)
   if (sc === "pods" && ui.pods?.view === "land" && !ui.pods.follow && ui.pods.page == null) {
-    return ui.pods.offer ? null : { kind: "land" };   // the offer's foot is Join here and Not yet only
+    return ui.pods.offer || ui.pods.landmark ? null : { kind: "land" };   // an ask's foot is its own two words only
   }
   if (sc === "pods" && ui.pods?.view === "land" && ui.pods.follow) {   // her close view on your land (land-diary-1)
     const x = livingMibi(st, ui.pods.follow.id);

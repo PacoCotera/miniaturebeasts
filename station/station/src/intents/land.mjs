@@ -5,7 +5,7 @@
 // diary beside her (pods.diary = { first (the row at the top), max }; the stage is carried left so she stays in view, holdCam) and ✓ again
 // closes it; the green key there opens her card, the list's own (the Vivarium's wall filtered to the land, her card up with the ring on
 // Bring back, seeHer); that card's Bring back returns here (viv.landReturn holds the room the land was opened from, intents/vivarium.mjs).
-import { landSeed, landPatchOf, walkNext, joinPatch, freePlaces, dryNear } from "../land.mjs";
+import { landSeed, landPatchOf, walkNext, joinPatch, freePlaces, dryNear, LANDMARKS, landmarkWaiting, setLandmark } from "../land.mjs";
 import { landPatch } from "../land-files.mjs";
 import * as S from "../state.mjs";
 import { openLandCard } from "./vivarium.mjs";
@@ -29,7 +29,9 @@ export function openLand(host, back = null) {
     waits: false,
     offer: waitingOf(host.st),   // a kind is home with no patch of its own: the whole view draws back and offers one
     place: 0,                    // which of the free places is ringed
+    landmark: null,              // the ask for a landmark ({ patch, at }), after any patch offer
   });
+  if (!pods.offer) askLandmark(host, pods);
   delete host.ui.viv.landReturn;
   host.goto("pods");
   // the first time its whole view opens with someone living there: the namer asks its name, once
@@ -60,7 +62,7 @@ export function startFollow(host, mibi) {
     id: mibi.id, species: mibi.species, patch: mibi.patch, gs, x, y, moving: false, flip: mibi.flip, phase: 0, path: [],
     pause: pauseFor(mibi.id), count: 0,
   };
-  follow.cls = groundAt(landPatch(mibi.patch), x, y);
+  follow.cls = groundAt(landPatch(mibi.patch, host.st), x, y);
   arrive(host, follow);
   Object.assign(podsOf(host), { landRing: mibi.id, follow, waits: false });
   if (podsOf(host).diary) { podsOf(host).diary.first = 0; holdCam(host, follow); }   // her diary stays open on the next one: from its top
@@ -109,7 +111,7 @@ function easeOff(follow) {
 function pickWalk(host, follow) {
   follow.moving = false;
   if ((follow.pause -= STEP_MS) > 0) return false;
-  const patch = landPatch(patchOf(host, follow));
+  const patch = landPatch(patchOf(host, follow), host.st);
   const next = walkNext(patch, follow.species, follow.gs, [Math.round(follow.x), Math.round(follow.y)], follow.count++);
   if (!next) { follow.pause = PAUSE[1]; return false; }
   follow.path = next.path; follow.moving = true; follow.phase = 0;
@@ -131,7 +133,7 @@ function walkAlong(follow, reach) {
 // shallow water, and the pause to her next walk starts again when she wakes.
 function lieDown(host, follow) {
   follow.moving = false; follow.path = []; follow.leg = null; follow.pause = Math.max(follow.pause, PAUSE[0]);
-  const patch = landPatch(patchOf(host, follow)), at = [Math.round(follow.x), Math.round(follow.y)];
+  const patch = landPatch(patchOf(host, follow), host.st), at = [Math.round(follow.x), Math.round(follow.y)];
   const [x, y] = dryNear(patch, follow.species, at);
   if (x === at[0] && y === at[1]) return;
   const before = placeAt(zoneOf(host), follow, follow.x, follow.y);
@@ -147,7 +149,7 @@ function stepFollow(host, follow) {
   if (!follow.path.length && !pickWalk(host, follow)) return;
   const before = placeAt(zoneOf(host), follow, follow.x, follow.y);
   walkAlong(follow, (SPEED * STEP_MS) / 1000);
-  const ground = groundAt(landPatch(patchOf(host, follow)), follow.x, follow.y);
+  const ground = groundAt(landPatch(patchOf(host, follow), host.st), follow.x, follow.y);
   if (ground !== follow.cls) {   // the ground changed: the next painting, the dither, and she comes in from the side she walked away from
     follow.cls = ground;
     arrive(host, follow, follow.flip ? "right" : "left", before.depth);
@@ -283,6 +285,23 @@ function offerKey(host, pods, verb, target) {
   else if (verb === "back") { pods.offer = null; pods.waits = true; }   // the foot says a patch waits until the ring first moves
 }
 
+// The ask for a landmark (land-landmark-1): the oldest patch whose ground has pieces and none picked; one ask at a time. ← and → ring
+// another of its three (a tap on the place of one rings it); ✓ "Set it here" saves it with the patch for good; ← "Not yet" saves nothing
+// (the ask comes again the next time the land is opened).
+function askLandmark(host, pods) {
+  const patch = landmarkWaiting(host.st);
+  pods.landmark = patch ? { patch, at: 0 } : null;
+}
+function landmarkKey(host, pods, verb, target) {
+  const ask = pods.landmark, choices = LANDMARKS[ask.patch], touched = /^mark\.(\d+)$/.exec(target ?? "");
+  if (touched) { if (+touched[1] < choices.length) ask.at = +touched[1]; return; }
+  if (verb === "step:left" || verb === "step:right") ask.at = (ask.at + (verb === "step:right" ? 1 : -1) + choices.length) % choices.length;
+  else if (verb === "confirm") {
+    setLandmark(host.st, ask.patch, choices[Math.min(ask.at, choices.length - 1)]); pods.landmark = null; host.save();
+  }
+  else if (verb === "back") pods.landmark = null;
+}
+
 // ✓ on the offer: the kind's patch joins at `cell` and the ring goes to the first of the kind on it.
 function joinAt(host, pods, cell) {
   const kind = pods.offer; pods.offer = null;
@@ -290,11 +309,18 @@ function joinAt(host, pods, cell) {
   host.save();
   const mine = mibisHere(host).find((one) => one.species === kind);
   if (mine) pods.landRing = mine.id;
+  askLandmark(host, pods);   // right after a patch joins: a landmark for its ground, if it has pieces
+}
+
+// The keys of the ask that is open (the patch offer, else the landmark ask); false when none is.
+function askKeys(host, pods, verb, target) {
+  if (pods.offer) offerKey(host, pods, verb, target); else if (pods.landmark) landmarkKey(host, pods, verb, target); else return false;
+  return true;
 }
 
 export function landIntent(host, target, verb) {
   const pods = podsOf(host);
-  if (pods.offer) { offerKey(host, pods, verb, target); return; }
+  if (askKeys(host, pods, verb, target)) return;
   if (pods.diary && diaryKey(pods, verb)) return;
   if (verb === "back" && pods.follow) { pods.follow = null; return; }   // ← from the close view: the whole view, the ring on her
   if (verb === "back") { const back = leave(host); if (back) Object.assign(host.ui.viv, back, { prev: null }); return; }

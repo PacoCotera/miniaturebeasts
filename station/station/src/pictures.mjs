@@ -26,7 +26,7 @@ import { placedAt, coatMaster, coatOf, PAINTED_COAT } from "./stands.mjs";
 import { farPicture, miniPicture } from "./lineage-pictures.mjs";
 import { map_pane_picture, map_pane_markrow_picture } from "./map-pane.mjs";
 import { landPicture } from "./land-picture.mjs";
-import { landPatch, landCreatures, landPlace } from "./land-files.mjs";
+import { landPatch, landCreatures, landPlace, landMark } from "./land-files.mjs";
 import { scaleBarPicture } from "./scale-bar.mjs";
 import { registerReading, discPicture } from "./reading-pictures.mjs";
 
@@ -265,7 +265,7 @@ export function registerPictures(reqs, env) {
         while (LANDVIEW_SHOWN.length > 2) { const old = LANDVIEW_SHOWN.shift(); dropAsset(old); DROPPED.push(old); }
         if (hasAsset(r.id)) break;
         put(r.id, width, height, null, () => {
-          const t0 = performance.now(), hands = { placeOf: landPlace, pixelsOf: assetOf, otherOf: (id) => landPatch(id) };
+          const t0 = performance.now(), hands = { placeOf: landPlace, pixelsOf: assetOf, otherOf: (id) => landPatch(id), markOf: landMark };
           const made = landPicture(r, landPatch(r.patch), landCreatures(), hands);
           console.log(`# land ${r.id}: rendered in ${(performance.now() - t0).toFixed(1)} ms (${r.figures.length} figures)`);
           return made;

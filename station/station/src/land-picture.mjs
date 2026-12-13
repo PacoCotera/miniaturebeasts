@@ -213,10 +213,43 @@ function setGround(out, request, patch, place) {
   }
 }
 
-// The figures back to front by the row they stand on: the Companion's frames, or (the close view) the rooms' pictures with shadow and ring.
-function setFigures(canvas, request, art, pixelsOf) {
-  for (const figure of [...request.figures].sort((near, far) => near.y - far.y)) {
-    if (request.place) setStanding(canvas, figure, request, pixelsOf(figure.id));
+// The colour of the piece's pixels that one output pixel covers (`box`: [x0, x1, y0, y1] in the piece's pixels): the average weighted by
+// alpha, so the edge keeps its colour; null when the box is mostly clear.
+function markColour(piece, [x0, x1, y0, y1]) {
+  const sum = [0, 0, 0]; let alpha = 0, count = 0;
+  for (let line = y0; line < Math.min(y1, piece.height); line++) for (let along = x0; along < Math.min(x1, piece.width); along++, count++) {
+    const from = (line * piece.width + along) * 4, weight = piece.rgba[from + 3];
+    for (let channel = 0; channel < 3; channel++) sum[channel] += piece.rgba[from + channel] * weight;
+    alpha += weight;
+  }
+  return count && alpha / count >= 128 ? [...sum.map((total) => Math.round(total / alpha)), 255] : null;
+}
+
+// A landmark piece (land-landmark-1) drawn at `scale` with the middle of its foot (its bottom row) at (footX, footY).
+function setMark(out, [width, height], piece, { footX, footY, scale }) {
+  const across = Math.max(1, Math.round(piece.width * scale)), down = Math.max(1, Math.round(piece.height * scale));
+  const left = Math.round(footX - across / 2), top = Math.round(footY) - down;
+  const span = (at) => [Math.floor(at / scale), Math.max(Math.floor(at / scale) + 1, Math.ceil((at + 1) / scale))];
+  for (let row = 0; row < down; row++) for (let col = 0; col < across; col++) {
+    const at = [left + col, top + row];
+    if (at[0] < 0 || at[1] < 0 || at[0] >= width || at[1] >= height) continue;
+    const colour = markColour(piece, [...span(col), ...span(row)]);
+    if (colour) out.set(colour, (at[1] * width + at[0]) * 4);
+  }
+}
+
+// The figures and the landmarks of a request in one list, each with the row it stands on.
+const byRow = (request) => [
+  ...request.figures.map((one) => ({ row: one.y, figure: one })), ...(request.marks ?? []).map((one) => ({ row: one.footY, mark: one })),
+];
+
+// The figures and the landmarks (request.marks: [{ file, footX, footY, scale }]) back to front by the row they stand on: the Companion's
+// frames, or (the close view) the rooms' pictures with shadow and ring. A landmark is drawn after a figure on its own row.
+function setFigures(canvas, request, art, hands) {
+  const things = byRow(request);
+  for (const { figure, mark } of things.sort((near, far) => near.row - far.row)) {
+    if (mark) setMark(canvas.out, canvas.size, hands.markOf(mark.file), mark);
+    else if (request.place) setStanding(canvas, figure, request, hands.pixelsOf(figure.id));
     else setFigure(canvas.out, request.size, art, figure);
   }
 }
@@ -234,9 +267,11 @@ function setLabel(canvas, art, { plate, faceBack, face }) {
 // x, y, flip }] (the Companion's frames) or, in the close view, `place` (the file letter of the painted place) and figures
 // [{ id, box, x, y, height, flip, wade }] (the rooms' own pictures: `pixelsOf(id)` gives { w, h, rgba }), plate, ring: { x, y, rx, ry,
 // colour } | null, badges: [{ x, y, count, height, colour, alpha, ink, scale }], label: { plate, faceBack, face } | null, ripple, shadow,
-// grade (the light on the place and the figures, { mul: [r, g, b], desat }, or null), cam (px the place is carried left, 0 or none),
+// marks (the landmarks picked, sorted with the figures by their foot row: [{ file, footX, footY, scale }]), grade (the light on the
+// place and the figures, { mul: [r, g, b], desat }, or null), cam (px the place is carried left, 0 or none),
 // panel (plates drawn last: her diary's), canvas (the scene's own size, with `cover`), cover ({ from: [x, y, w, h] its part to show, cx }:
 // the finished scene scaled to fill `size`, see `covered`) }
+// frame: { rect, colour, width } round the ringed landmark of its ask (or none).
 // `placeOf(letter)` gives the painted place's pixels.
 export function landPicture(request, patch, art, hands = {}) {
   if (request.drawnBack) return drawnBack(request, patch, art, hands);
@@ -324,7 +359,7 @@ function setMist(out, [width, height], patch, mist) {
 // The offer's view (`request.drawnBack`: { scale, places: [{ id, x, y }] every patch of the land and the offered one with where each one's
 // top left stands, frame, outlines (rects of the free places, dashed as `dash`) }): the paintings drawn back, a frame round the offered
 // one, the Companion's frames at 1x on them, the words' plate.
-function drawnBack(request, patch, art, { otherOf }) {
+function drawnBack(request, patch, art, { otherOf, markOf }) {
   const [width, height] = request.size, out = new Uint8ClampedArray(width * height * 4), [red, green, blue] = RGB[C[request.ground]];
   for (let i = 0; i < width * height; i++) { out[i * 4] = red; out[i * 4 + 1] = green; out[i * 4 + 2] = blue; out[i * 4 + 3] = 255; }
   const { scale, places, frame, mist, outlines, dash } = request.drawnBack, canvas = { out, size: request.size };
@@ -334,18 +369,23 @@ function drawnBack(request, patch, art, { otherOf }) {
   }
   for (const rect of outlines) setDashed(canvas, { rect, ...dash });
   setFrame(canvas, frame);
-  for (const figure of [...request.figures].sort((near, far) => near.y - far.y)) setFigure(out, request.size, art, figure);
+  const things = byRow(request);
+  for (const { figure, mark } of things.sort((near, far) => near.row - far.row)) {
+    if (mark) setMark(out, request.size, markOf(mark.file), mark); else setFigure(out, request.size, art, figure);
+  }
   setPlates(out, request.size, [request.plate]);
   return pictureOf(request.size, out);
 }
 
-function composed(request, patch, art, { placeOf, pixelsOf }) {
+function composed(request, patch, art, hands) {
+  const { placeOf } = hands;
   const [width, height] = request.size, out = new Uint8ClampedArray(width * height * 4), [red, green, blue] = RGB[C[request.ground]];
   for (let i = 0; i < width * height; i++) { out[i * 4] = red; out[i * 4 + 1] = green; out[i * 4 + 2] = blue; out[i * 4 + 3] = 255; }
   const place = request.place ? placeOf(request.place) : null, canvas = { out, size: request.size };
   setGround(out, request, patch, place);
   if (request.ring) setRing(canvas, request.ring);
-  setFigures(canvas, request, art, pixelsOf);
+  if (request.frame) setFrame(canvas, request.frame);   // the landmark ask's frame round the ringed piece
+  setFigures(canvas, request, art, hands);
   if (request.grade) setGrade(out, width, [request.at[1], request.at[1] + place.h], request.grade);
   for (const badge of request.badges ?? []) setBadge(canvas, badge);
   if (request.label) setLabel(canvas, art, request.label);
