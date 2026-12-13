@@ -187,6 +187,28 @@
           }
         ]
       }
+    },
+    "reedbed": {
+      "name": "Reed bed",
+      "likes": "reeds",
+      "e": 1,
+      "minutes": 15,
+      "size": "small",
+      "faces": [
+        "S01"
+      ],
+      "piece": "reedbed",
+      "doing": {
+        "S01": [
+          {
+            "trait": "drive",
+            "chapter": "movement",
+            "written": "seen threading the reeds",
+            "foot": "threading the reeds",
+            "mode": "in"
+          }
+        ]
+      }
     }
   },
   "firstMinutes": 3,
@@ -239,7 +261,8 @@
         }
       ],
       "kinds": [
-        "pool"
+        "pool",
+        "reedbed"
       ]
     },
     "boulders": {
@@ -661,6 +684,74 @@
         ],
         "w": 174,
         "sortRow": 25,
+        "hold": [
+          17,
+          18,
+          60
+        ]
+      }
+    },
+    "reedbed": {
+      "front": {
+        "picture": {
+          "w": 326,
+          "h": 178
+        },
+        "anchor": [
+          146,
+          176
+        ],
+        "body": [
+          1,
+          6,
+          292,
+          176
+        ],
+        "stand": [
+          [
+            151,
+            106
+          ]
+        ],
+        "span": [
+          64,
+          238
+        ],
+        "w": 291,
+        "sortRow": 176,
+        "hold": [
+          24,
+          26,
+          84
+        ]
+      },
+      "back": {
+        "picture": {
+          "w": 228,
+          "h": 125
+        },
+        "anchor": [
+          102,
+          123
+        ],
+        "body": [
+          1,
+          5,
+          204,
+          123
+        ],
+        "stand": [
+          [
+            106,
+            74
+          ]
+        ],
+        "span": [
+          45,
+          167
+        ],
+        "w": 203,
+        "sortRow": 123,
         "hold": [
           17,
           18,
