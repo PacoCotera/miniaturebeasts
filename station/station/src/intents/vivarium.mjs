@@ -204,7 +204,7 @@ export function intent(h, target, verb, first = false) {
   if (v.view === "room" && verb === "back") { if (v.fromWall) { v.view = "wall"; v.fromWall = false; v.f = null; } return; }   // the room is the top (station step 4): ← goes back only to the list it was opened from
   if (verb === "back") { h.goto("home"); return; }
   if (verb !== "confirm") return;
-  if (target === `room.${h.st.face?.room ?? 0}` && openFeat(h)) return;   // the shown room's own tab: add a feature
+  if (!first && target === `room.${h.st.face?.room ?? 0}` && openFeat(h)) return;   // a first tap only rings the tab (and shows its room); the second, or ✓ with the ring there, adds   
   if (target === "room.land") { openLand(h); return; }   // the Your land tab: the land view; ← comes back to the room, the ring on the tab (landBack holds the room as it was)
   if (target === "room.new") { if (S.roomPrice(h.st, h.settings) !== null) openPanel(h, "vivarium", "addRoom"); return; }   // the panel opens short of Energy too, its Add card dimmed
   if (/^plate\./.test(target ?? "")) { plateDo(h, target, null, first); return; }

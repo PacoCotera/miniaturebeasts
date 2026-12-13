@@ -204,7 +204,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
     resolve["spot.picked"] = "spot." + pick; resolve["feat.first"] = "feat." + kinds[0];
     const facePic = (k) => F.kindOf(k).faces.map((sp) => all.find((x) => S.speciesOf(x) === sp)).filter(Boolean).map((x) => pic(x, [48, 48], "default"));   // the small face of each kind with a doing there: one of the player's own of it
     card = { state: "feature", name: Sf.title, looks: [], mark: "", words: fill(Sf.sub, { Room: S.roomName(st, shown), n: pick + 1, total: spots.length, has: F.roomHas(st, shown) }), picture: "", plates: [], why: "",
-      rows: kinds.map((k) => { const w = F.buildWords(st, settings, k); return { id: "feat." + k, name: w.name, likes: F.kindOf(k).likes, price: w.price, time: w.time, picture: slot("feature-" + k + "-52x52", [52, 52]), faces: facePic(k), dim: !!F.buildBlock(st, settings, shown, pick, k) }; }) };
+      rows: kinds.map((k) => { const w = F.buildWords(st, settings, k); return { id: "feat." + k, name: w.name, likes: F.kindOf(k).likes, price: w.price, time: w.rowTime, picture: slot("feature-" + k + "-52x52", [52, 52]), faces: facePic(k), dim: !!F.buildBlock(st, settings, shown, pick, k) }; }) };
     regions.card = card; plates = [];
     featLine = (() => { const k = kinds[0], w = F.buildWords(st, settings, k), b = F.buildBlock(st, settings, shown, pick, k);
       if (cur.startsWith("spot.")) return { ok: Sf.pick, subject: "", back: "", need: null };

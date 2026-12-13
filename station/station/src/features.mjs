@@ -43,7 +43,7 @@ export const minLeft = (f, now = Date.now()) => Math.ceil(msLeft(f, now) / 60000
 export const isDone = (f, now = Date.now()) => msLeft(f, now) === 0;
 export const doneIn = (st, room, now = Date.now()) => featuresOf(st).filter((f) => f.room === room && isDone(f, now));
 // The panel's price line and the bottom line's words.
-export const buildWords = (st, settings, kind) => { const S_ = FEATURES.strings, k = kindOf(kind); return { name: k.name, ok: fill(S_.build, { name: k.name.toLowerCase() }), price: S.priceText(priceOf(st, settings, kind), 0, 0), time: fill(S_.price, { min: minutesFor(st, kind) }) }; };
+export const buildWords = (st, settings, kind) => { const S_ = FEATURES.strings, k = kindOf(kind); return { name: k.name, ok: fill(S_.build, { name: k.name.toLowerCase() }), price: S.priceText(priceOf(st, settings, kind), 0, 0), time: fill(S_.price, { min: minutesFor(st, kind) }), rowTime: fill(S_.rowTime, { min: minutesFor(st, kind) }) }; };
 
 // --- doing: a Loika at home at the pool ---------------------------------------------------------------------------------------------------------------
 // A kind's mibi is at the feature when it is done, in the same room, and the kind has a doing there (features.json kinds.<k>.doing.<species id>).
