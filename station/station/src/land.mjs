@@ -85,13 +85,24 @@ export function joinPatch(st, species, cell) {
 // A landmark for a joined patch (land-landmark-1): each ground that has signed pieces offers three, `LANDMARKS[patch id]`, the one table:
 // { id, file (ui/assets/land/landmarks/<file>.png: a signed piece, its foot the bottom middle), tile: [column, row] (the foot stands
 // on it), foot (tiles each side of it the foot covers) }. The player picks one for good: it is saved on the patch (landmark: an id).
-// Its tile and the tiles its foot covers are blocked for standing. A ground with no table row (the rock field, the fells, the meadows)
-// has no pieces yet and never asks; adding a row adds the ask there.
+// Its tile and the tiles its foot covers are blocked for standing. A ground with no table row (the meadows)
+// has no pieces yet and never asks; adding a row adds the ask there. Pieces at one tile are one spot, drawn one at a time.
 export const LANDMARKS = {
   "4-7": [
     { id: "willow", file: "willow-big", tile: [21, 11], foot: 1 },
     { id: "snag", file: "drowned-snag", tile: [28, 18], foot: 0 },
-    { id: "islet", file: "river-rock-islet", tile: [3, 14], foot: 1 },
+    { id: "islet", file: "river-rock-islet", tile: [5, 14], foot: 1 },
+  ],
+  // the rock grounds: three pieces at one tile each, the ringed one shown (the three are in one spot, so one tap area serves it)
+  "3-190": [
+    { id: "stone", file: "standing-stone-tall", tile: [12, 5], foot: 0 },
+    { id: "cairn", file: "cairn-tall", tile: [12, 5], foot: 0 },
+    { id: "pine", file: "pine-great", tile: [12, 5], foot: 1 },
+  ],
+  "2-11": [
+    { id: "arch", file: "rock-arch-big", tile: [44, 18], foot: 1 },
+    { id: "cairn", file: "cairn-tall", tile: [44, 18], foot: 0 },
+    { id: "pine", file: "pine-great", tile: [44, 18], foot: 1 },
   ],
 };
 export const landmarkOf = (st, id) => {
