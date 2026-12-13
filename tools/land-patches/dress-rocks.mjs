@@ -201,4 +201,32 @@ export function wind_pines(dress, name) {
     if (!is_free(dress, box, (letter) => letter === name)) continue;
     take(dress, box); dress.props.push([y, pine, x]); block(dress, tx, ty); done.push(cell);
   }
+  dress.pines = done;
+}
+
+// ---- small standing stones and rock arches as scenery: one or two, on dry rock beside a pine or a boulder group, apart from each other
+// (9 tiles) and from the landmark spot (5 tiles) ----
+const NEAR = [1.5, 4];   // how far from a pine or a boulder group's blocked tile (tiles)
+function beside_something(dress, name, blocked, [tx, ty]) {
+  const near = ([bx, by]) => { const gap = Math.hypot(bx - tx, by - ty); return gap >= NEAR[0] && gap <= NEAR[1]; };
+  return dress.pines.some(near) || blocked.some(near);
+}
+
+export function rock_scenery(dress, name) {
+  const blocked = blocked_rock(dress, name), want = 1 + Math.floor(hash(dress.salt, 3, 3, 132) * 2), done = [];
+  const cand = [];
+  for (let ty = 3; ty < PATCH_ROWS - 1; ty++) {
+    for (let tx = 2; tx < PATCH_COLS - 2; tx++) {
+      if (tile_at(dress, tx, ty) === name && dress.rows[ty][tx] === 'r' && dry(dress, tx, ty) && beside_something(dress, name, blocked, [tx, ty])) cand.push([tx, ty]);
+    }
+  }
+  for (const cell of by_hash(dress, cand, 133)) {
+    if (done.length >= want) break;
+    const [tx, ty] = cell;
+    if (done.some(([px, py]) => Math.hypot(px - tx, py - ty) < 9) || (dress.spot && Math.hypot(dress.spot[0] - tx, dress.spot[1] - ty) < 5)) continue;
+    const piece = dress.art[(done.length + Math.floor(hash(dress.salt, 4, 4, 134) * 2)) % 2 === 0 ? 'standing-stone' : 'rock-arch'];
+    const x = tx * TILE + TILE / 2, y = ty * TILE + TILE - 6, box = foot(piece, x, y);
+    if (!is_free(dress, box, (ground, letter) => ground === name && letter === 'r')) continue;
+    take(dress, box); dress.props.push([y, piece, x]); block(dress, tx, ty); done.push(cell);
+  }
 }

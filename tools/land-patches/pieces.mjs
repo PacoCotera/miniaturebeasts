@@ -1,5 +1,5 @@
 // The art desk's signed rock-field pieces (mibi-art ledger, slots pixel/land-landmarks/*), read by sha256 and set in the map palette:
-// the standing stone, the rock arch and the wind pine. A file whose sha is not the signed one is refused. Foot: the bottom row, centred.
+// the standing stone, the rock arch, the wind pine, the willow, the ford and the drowned stump. A file whose sha is not the signed one is refused. Foot: the bottom row, centred.
 // The split stone is a piece of the world's picture set (sprite 21), not a file here.
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -9,6 +9,9 @@ export const SIGNED = {
   'standing-stone': '4a759714e7486b9b645b3d95952bbda3',
   'rock-arch': '65149079feb1260156f76b29a6dccaba',
   'wind-pine': 'c25cab03e8e836d8bbb760901104d35b',
+  'willow': '4a2a5bb25e60d5cb5f90afc7ee714b2f',
+  'ford': 'f9de8943fe90be7872aef49202b44079',
+  'drowned-stump': '277c126acbeb18f984f2eac8043450b2',
 };
 export const SPLIT_STONE = 21;   // sprite number in assets/tiles/tileset.json
 
