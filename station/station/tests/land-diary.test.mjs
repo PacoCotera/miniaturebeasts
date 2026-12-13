@@ -328,6 +328,16 @@ test("her favourite ground: written once, when one ground first reaches three fo
   }
 });
 
+test("her favourite ground keeps its patch: grass on a home ground is the grass, not the meadow; old entries keep their words", () => {
+  const { st, mum } = world(), line = (entry) => diaryRows(st, { diary: [{ kind: "spot", ...entry }], since: T0 }, diary, words, T0).at(-1).text;
+  assert.equal(line({ ground: "g", patch: "3-190" }), "Likes the grass best.", "the rock field");
+  assert.equal(line({ ground: "g", patch: "7-26" }), "Likes the meadow best.", "a meadow patch");
+  assert.equal(line({ ground: "g" }), "Likes the meadow best.", "an entry from before has no patch");
+  assert.equal(line({ ground: "r", patch: "3-190" }), "Likes the rock field best.");
+  for (let at = 0; at < 3; at++) S.landOwn(st, mum, "g", [], T0, "2-11");
+  assert.equal(mum.diary.find((entry) => entry.kind === "spot").patch, "2-11", "a new entry keeps the patch it was made on");
+});
+
 test("who she ranges with: one count for the pair, a line in both diaries, her first companion only", () => {
   const { st, mum, dad, third } = world();
   S.landOwn(st, mum, "g", [dad.id], T0); S.landOwn(st, dad, "g", [mum.id], T0);   // either one followed: the same pair

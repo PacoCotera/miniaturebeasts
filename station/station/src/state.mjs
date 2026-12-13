@@ -142,14 +142,14 @@ export function diaryNote(st, mibi, entry, now = Date.now()) {
 // The land's own two lines (land-diary-own-1), counted in the minutes she is followed awake (intents/land.mjs minuteDone): the ground she
 // stands on, and who of yours stands in her close view. Each is written ONCE per mibi when a tally first reaches OWN_MINUTES: her favourite
 // ground, and her first companion (the line goes in both diaries; one that has a companion already keeps her first). Tallies live on the
-// mibi (`spots` by ground letter; `ranged` by the other's id, kept on the one with the lower id so a pair has one count).
+// mibi (`spots` by ground letter, the entry keeps the patch it was made on; `ranged` by the other's id, kept on the one with the lower id so a pair has one count).
 export const OWN_MINUTES = 3;
 const hasNote = (mibi, kind) => (mibi.diary ?? []).some((entry) => entry.kind === kind);
-function ownSpot(st, mibi, ground, now) {
+function ownSpot(st, mibi, ground, now, patch) {
   if (!ground || hasNote(mibi, "spot")) return false;
   const spots = mibi.spots ?? (mibi.spots = {});
   if ((spots[ground] = (spots[ground] | 0) + 1) < OWN_MINUTES) return false;
-  diaryNote(st, mibi, { kind: "spot", ground }, now);
+  diaryNote(st, mibi, { kind: "spot", ground, ...(patch ? { patch } : {}) }, now);
   return true;
 }
 function ownCompany(st, mibi, other, now) {
@@ -163,8 +163,8 @@ function ownCompany(st, mibi, other, now) {
   }
   return wrote;
 }
-export function landOwn(st, mibi, ground, nearIds, now = Date.now()) {
-  let wrote = ownSpot(st, mibi, ground, now);
+export function landOwn(st, mibi, ground, nearIds, now = Date.now(), patch = null) {
+  let wrote = ownSpot(st, mibi, ground, now, patch);
   for (const id of nearIds) wrote = ownCompany(st, mibi, mibiById(st, id), now) || wrote;
   return wrote;
 }

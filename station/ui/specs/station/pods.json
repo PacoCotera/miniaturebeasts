@@ -483,6 +483,7 @@
      "tucked": "Tucked away on your land.", "tuckedNamed": "Tucked away on {land}.", "back": "Brought back to {room}.",
      "habit": "First seen {habit}.", "filled": "Her {chapter} filled.",
     "spot": {"g": "Likes the meadow best.", "p": "Likes the old path best.", "r": "Likes the rock field best.", "e": "Likes the reeds best.", "s": "Likes the shallows best.", "h": "Likes the shore best."},
+    "spotGrass": "Likes the grass best.",
     "ranges": "Ranges with {Name}."
     },
     "where": {
