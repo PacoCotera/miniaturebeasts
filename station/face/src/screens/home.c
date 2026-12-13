@@ -955,11 +955,19 @@ static int tag_top(const ent_t *e, const char *glass, int usual, int usual2, int
   }
   *axc = bx; return by;
 }
+/* the near lip's row of the pool a wader stands in (her name tag goes just under it); -1 when she is not wading */
+static int ent_wade_lip(const ent_t *e) {
+  if (!g_viv) return -1;
+  if (e->mv >= 0) { const mv_t *m = &g_m[e->mv]; return mv_wading(m) ? room_stand_lip(m->pool - 1) : -1; }
+  const wk_t *wk = still_of(e);
+  return still_wading(e) ? room_stand_lip(wk->pool - 1) : -1;
+}
 static void ent_tag_in(const ent_t *e, const char *glass) {
   int tag[4], below = v_si(sp(), hp("regions.nameTag.below"), 16), over = v_si(sp(), hp("regions.nameTag.over"), 32), lift = v_si(sp(), hp("regions.resident.lift"), 4);
   const char *fill = v_scol(sp(), "colours.nameTag.fill"), *edge = v_scol(sp(), "colours.nameTag.edge");
   if (g_viv || g_idle || g_home) {   /* the crowd scenes: the label stands clear of every figure, its own face and its neighbours' */
     int usual = (e->sleeper || e->curled || e->asleep) ? -1000 : e->box[1] + e->box[3] - 1 + below, fr[4]; ent_figrect(e, fr);
+    int lip = ent_wade_lip(e); if (lip >= 0) usual = lip + 4;   /* a wader's tag stands just under the pool's near lip, not on the water */
     int axc = 0, usual2 = (e->sleeper || e->curled || e->asleep) ? -1000 : e->box[1] - 1 - over - lift, y = tag_top(e, glass, usual, usual2, &axc), anc[4] = { axc - 1, fr[1], 2, fr[3] };
     if (y != -1000) { kit_nameTag(sp(), glass, e->name, anc, y, y, KIT_TAG_OVER, 0, fill, edge, NULL, tag); return; }
   }

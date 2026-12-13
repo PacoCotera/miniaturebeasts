@@ -41,6 +41,8 @@ int room_join_hop(int jn);
    room_drop the selected room's drop spots (rooms.json drops, foot points) in the window's coordinates; room_level_at the level a ground point stands on (0 when none). */
 /* The built features' stands (features.json sizes.<size>.stand: where a mibi's feet stand in the piece) in the window's coordinates: (fx, feet, spot) each; their number (at most cap). A feature a walker may stand at (the wading pool). */
 int room_stands(int out[][3], int cap);
+/* The window row of the near lip (the foot line) of built feature i, in the order of room_stands; -1 for none. A wader's name tag stands just under it. */
+int room_stand_lip(int i);
 void room_view_mode(int on);
 int room_crop(const char *id, int out[2]);
 int room_drops(void);

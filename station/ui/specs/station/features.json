@@ -225,7 +225,7 @@
   },
   "strings": {
     "title": "Add a feature",
-    "sub": "{Room} · spot {n} of {total} · has {has}",
+    "sub": "{Room} · spot {spot} of {total} · has {has}",
     "pick": "Pick a spot",
     "build": "Build the {name}",
     "price": "it takes {min} min",

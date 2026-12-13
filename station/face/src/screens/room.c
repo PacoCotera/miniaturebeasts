@@ -88,7 +88,7 @@ int room_load(char *err, int cap) {
 /* ---- the room chosen for the window drawn now ---- */
 static int g_sel = -1, g_dx, g_dy, g_main, g_viewmode;
 static rp_t g_back[RM_PIECES], g_occ[RM_PIECES]; static int g_nb, g_no;
-static int g_stand[RM_PIECES][3], g_nst;
+static int g_stand[RM_PIECES][3], g_lip[RM_PIECES], g_nst;   /* g_lip: the window row of each pool's near lip (its foot line) */
 static int g_hold[RM_PIECES][4], g_nhold, g_wpoly[RM_PIECES][16][2], g_wn[RM_PIECES], g_nwp;   /* each built feature's hold rect (x, feet, w, h) where no mibi stops, and its water outline, in the window's coordinates */   /* the stands of the room's built features, in the window's coordinates: (fx, feet, spot) */
 static int g_lk[RM_LEVELS][RM_KEEP][4], g_nlk[RM_LEVELS];   /* each usable level's keep-outs in the window's coordinates */
 int room_select(const char *id, int dx, int dy, int main_only) {
@@ -114,7 +114,7 @@ int room_select(const char *id, int dx, int dy, int main_only) {
       int pw = spec_int("features", P("sizes.%s.picture.w", size), 0), ph = spec_int("features", P("sizes.%s.picture.h", size), 0), ax = spec_int("features", P("sizes.%s.anchor.0", size), 0), ay = spec_int("features", P("sizes.%s.anchor.1", size), 0), sr = spec_int("features", P("sizes.%s.sortRow", size), 0);
       if (sx < 0 || sf < 0 || pw <= 0 || ph <= 0) continue;
       { int stx = spec_int("features", P("sizes.%s.stand.0", size), -1), sty = spec_int("features", P("sizes.%s.stand.1", size), -1);   /* where a mibi's feet stand in the piece: the front half of the water */
-        if (stx >= 0 && sty >= 0 && g_nst < RM_PIECES) { g_stand[g_nst][0] = sx - ax + stx + dx; g_stand[g_nst][1] = sf - ay + sty + dy; g_stand[g_nst][2] = spot; g_nst++; } }
+        if (stx >= 0 && sty >= 0 && g_nst < RM_PIECES) { g_stand[g_nst][0] = sx - ax + stx + dx; g_stand[g_nst][1] = sf - ay + sty + dy; g_stand[g_nst][2] = spot; g_lip[g_nst] = sf + dy; g_nst++; } }
       { int wb[4], hp[3], nw = spec_len("features", P("sizes.%s.waterOutline", size)); for (int i = 0; i < 4; i++) wb[i] = spec_int("features", P("sizes.%s.water.%d", size, i), 0); for (int i = 0; i < 3; i++) hp[i] = spec_int("features", P("sizes.%s.hold.%d", size, i), 0);
         if (g_nhold < RM_PIECES && wb[2] > wb[0]) { int oy = sf - ay + dy; int sw = spec_int("features", P("sizes.%s.w", size), wb[2] - wb[0]); g_hold[g_nhold][0] = sx + dx - sw / 2 - hp[0]; g_hold[g_nhold][1] = oy + wb[1] - hp[1]; g_hold[g_nhold][2] = sw + 2 * hp[0]; g_hold[g_nhold][3] = (sf + dy) + hp[2] - g_hold[g_nhold][1]; g_nhold++; }
         if (g_nwp < RM_PIECES && nw >= 3 && nw <= 16) { for (int i = 0; i < nw; i++) { g_wpoly[g_nwp][i][0] = sx - ax + dx + spec_int("features", P("sizes.%s.waterOutline.%d.0", size, i), 0); g_wpoly[g_nwp][i][1] = sf - ay + dy + spec_int("features", P("sizes.%s.waterOutline.%d.1", size, i), 0); } g_wn[g_nwp++] = nw; } }
@@ -124,6 +124,7 @@ int room_select(const char *id, int dx, int dy, int main_only) {
   }
   return found ? 0 : -1;
 }
+int room_stand_lip(int i) { return i >= 0 && i < g_nst ? g_lip[i] : -1; }
 int room_stands(int out[][3], int cap) { int n = g_nst < cap ? g_nst : cap; for (int i = 0; i < n; i++) { out[i][0] = g_stand[i][0]; out[i][1] = g_stand[i][1]; out[i][2] = g_stand[i][2]; } return n; }
 int room_feat_hold(int fx, int feet) { for (int i = 0; i < g_nhold; i++) { const int *o = g_hold[i]; if (fx >= o[0] && fx < o[0] + o[2] && feet >= o[1] && feet < o[1] + o[3]) return 1; } return 0; }   /* the ground point is inside a built feature's hold rect */
 int room_in_water(int fx, int feet) {   /* the ground point is inside a built feature's water outline (even-odd) */

@@ -147,7 +147,10 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   lw.sleepers.forEach(marked);
   const region = roomRegion(req, shown, light), rd = roomData(shown);
   regions["window"] = { picture: region.base, edge: { crop: rd.crop, painting: [1024, 568], keep: (rd.keep ?? []).map((k) => ({ id: k.id, form: k.box, ...(k.leaves ? { leaves: k.leaves } : {}) })), joins: (rd.joins ?? []).map((j, i) => ({ id: `${region.id}-join-${i}`, form: j.rect, ...(j.leaves ? { leaves: j.leaves } : {}) })) } };
-  regions.room = { ...region, features: F.regionOf(slot, st, shown, light, m.now ?? Date.now()), ...(m.feat ? { rings: F.ringsOf(st, shown, m.feat.spot) } : {}) }; regions.residents = residents; if (lw.travel) regions.travel = lw.travel; if (lw.bed) regions.bed = lw.bed;
+  const roomFeatures = F.regionOf(slot, st, shown, light, m.now ?? Date.now());
+  const rings = m.feat ? { rings: F.ringsOf(st, shown, m.feat.spot) } : {};
+  regions.room = { ...region, features: roomFeatures, ...rings };
+  regions.residents = residents; if (lw.travel) regions.travel = lw.travel; if (lw.bed) regions.bed = lw.bed;
   regions.drops = { items: [] };
   const present = [...residents.filter((p) => p.shown !== false).map((p) => +p.id), ...lw.sleepers.map((p) => +p.id)];
   for (const mb of S.inRoom(st, shown)) if (present.includes(mb.id)) add("resident." + mb.id, "resident");
@@ -197,23 +200,21 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   for (const p of card.plates) add(p.id, "plate", { index: +p.id.slice(6) || 0 });
   if (cur && /^plate\./.test(cur) && !has(cur)) cur = firstLive(plates) ?? lit;
 
-  // ---- Add a feature (S5 step 2): the spot choice and its one panel row replace the room's ring and card while it is open; the pad walks the spots, then the row ----
+  // ---- Add a feature: the spot choice and its one panel row replace the room's ring and card while it is open.
+  // The pad walks the spots first, then the row. ----
   let featLine = null;
   if (m.feat) {
-    const Sf = F.SPEC.strings, kinds = F.KINDS, spots = F.spotsOf(st, shown), pick = m.feat.spot ?? 0;
+    const strings = F.SPEC.strings, kinds = F.KINDS, spots = F.spotsOf(st, shown), pick = m.feat.spot ?? 0;
     targets.length = 0;
-    spots.forEach((_, i) => add("spot." + i, "spot", { index: i })); kinds.forEach((k, i) => add("feat." + k, "feat", { index: i }));
-    cur = targets.some((t) => t.id === m.focus) ? m.focus : "spot." + pick;
+    spots.forEach((_, i) => add("spot." + i, "spot", { index: i }));
+    kinds.forEach((kind, i) => add("feat." + kind, "feat", { index: i }));
+    cur = targets.some((entry) => entry.id === m.focus) ? m.focus : "spot." + pick;
     resolve["spot.picked"] = "spot." + pick; resolve["feat.first"] = "feat." + kinds[0];
-    const facePic = (k) => F.kindOf(k).faces.map((sp) => all.find((x) => S.speciesOf(x) === sp)).filter(Boolean).map((x) => pic(x, [48, 48], "default"));   // the small face of each kind with a doing there: one of the player's own of it
-    card = { state: "feature", name: Sf.title, looks: [], mark: "", words: fill(Sf.sub, { Room: S.roomName(st, shown), n: pick + 1, total: spots.length, has: F.roomHas(st, shown) }), picture: "", plates: [], why: "",
-      rows: kinds.map((k) => { const w = F.buildWords(st, settings, k); return { id: "feat." + k, name: w.name, likes: F.kindOf(k).likes, price: w.price, time: w.rowTime, picture: slot("feature-" + k + "-52x52", [52, 52]), faces: facePic(k), dim: !!F.buildBlock(st, settings, shown, pick, k) }; }) };
+    const words = fill(strings.sub, { Room: S.roomName(st, shown), spot: pick + 1, total: spots.length, has: F.roomHas(st, shown) });
+    card = { state: "feature", name: strings.title, looks: [], mark: "", words, picture: "", plates: [], why: "",
+      rows: featureRows({ st, settings, shown, all, pic, slot }, pick) };
     regions.card = card; plates = [];
-    featLine = (() => { const k = kinds[0], w = F.buildWords(st, settings, k), b = F.buildBlock(st, settings, shown, pick, k);
-      if (cur.startsWith("spot.")) return { ok: Sf.pick, subject: "", back: "", need: null };
-      const line = { ok: w.ok, subject: "", back: "", need: w.time, price: w.price };
-      if (b && b.key === "short") { const p = F.priceOf(st, settings, k), icons = S.shortIcons(st, p, 0, 0); line.dim = true; line.short = icons; line.need = fill(pods.strings.needMoreFrom[S.shortFrom(st, p, 0, 0)], { icons }); }
-      return line; })();
+    featLine = featureLine({ st, settings, pods }, { shown, pick, cur });
   }
   // ---- the selectors ----
   resolve["plate.first"] = firstLive(plates) ?? "";
@@ -229,18 +230,47 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   return { props, line, requests, top: {}, nav: { ...nav, cur, card: card.id != null ? +card.id : null } };
 }
 
+// The Add a feature card's rows: one per kind, with the small face of each mibi that has a doing there (one of the player's own).
+// `ctx` = { st, settings, shown, all, pic, slot }.
+function featureRows(ctx, pick) {
+  const { st, settings, shown, all, pic, slot } = ctx;
+  const facesOf = (kind) => F.kindOf(kind).faces
+    .map((species) => all.find((one) => S.speciesOf(one) === species)).filter(Boolean).map((one) => pic(one, [48, 48], "default"));
+  return F.KINDS.map((kind) => {
+    const words = F.buildWords(st, settings, kind);
+    return { id: "feat." + kind, name: words.name, likes: F.kindOf(kind).likes, price: words.price, time: words.rowTime,
+      picture: slot("feature-" + kind + "-52x52", [52, 52]), faces: facesOf(kind), dim: !!F.buildBlock(st, settings, shown, pick, kind) };
+  });
+}
+// The bottom line while the Add a feature choice is open: on a spot, the spot line; on the row, its price and time (short of
+// Energy: dimmed, with what is missing). `rules` = { st, settings, pods }, `at` = { shown, pick, cur }.
+function featureLine(rules, at) {
+  const { st, settings, pods } = rules, kind = F.KINDS[0];
+  if (at.cur.startsWith("spot.")) return { ok: F.SPEC.strings.pick, subject: "", back: "", need: null };
+  const words = F.buildWords(st, settings, kind), block = F.buildBlock(st, settings, at.shown, at.pick, kind);
+  const line = { ok: words.ok, subject: "", back: "", need: words.time, price: words.price };
+  if (block && block.key === "short") {
+    const price = F.priceOf(st, settings, kind), icons = S.shortIcons(st, price, 0, 0);
+    line.dim = true; line.short = icons; line.need = fill(pods.strings.needMoreFrom[S.shortFrom(st, price, 0, 0)], { icons });
+  }
+  return line;
+}
+// The ring is on the shown room's own tab and the room has a spot: ✓ opens Add a feature.
+const onFeatureTab = (st, cur) => cur === "room." + (st.face?.room ?? 0) && spotsOf(st, st.face?.room ?? 0).length > 0;
+// While she stands in the pool: "<Name> · wading in the pool" where the line says what she is doing ("" for anyone else).
+const wadingFoot = (mibi, wading) => (mibi && wading != null && String(mibi.id) === String(wading) ? footOf(mibi, "pool") : "");
 // The bottom line (vivarium.json bottomLine): ✓ names its act with the name; no context line; no ← word: in the room ← does nothing
 function lineOf({ st, sv, settings, Sg, cur, plates, card, pods, wading }) {
   const F = Sg.foot, line = { ok: null, subject: "", back: "", need: null };
   if (cur === "room.new") { const p = S.roomPrice(st, settings), block = S.addRoomBlock(st, settings); line.ok = Sg.newRoom.action; line.price = S.priceText(p, 0, 0); if (block) { const icons = S.shortIcons(st, p, 0, 0); line.dim = true; line.short = icons; line.need = fill(pods.strings.needMoreFrom[S.shortFrom(st, p, 0, 0)], { icons }); } return line; }
   if (cur === "room.land") { line.ok = fill(F.open, { name: landWord(st, Sg.chip.tucked) }); return line; }
-  if (cur === "room." + (st.face?.room ?? 0) && spotsOf(st, st.face?.room ?? 0).length) { line.ok = FEAT.strings.title; return line; }   // the ring on the shown room's own tab: ✓ opens Add a feature (S5 step 2); a room with no spot has nothing to add
+  if (onFeatureTab(st, cur)) { line.ok = FEAT.strings.title; return line; }   // a room with no spot has nothing to add
   if (/^room\./.test(cur ?? "")) return line;
   if (cur === "plate.nursery") { line.ok = F.plate.nursery; return line; }
   const p = plates.find((x) => x.id === cur);
   if (p) { if (p.held) return line; const key = { look: "look", takeAlong: "takealong", bringHome: "bringhome", tuckAway: "tuck", bringOut: "out", breed: "breed", return: "return" }[p.act]; line.ok = fill(F.plate[p.free ? key + "Free" : key], { name: card.name, p: priceFig(p.price) }); return line; }
-  const o = S.mibiById(st, idOf(cur)); if (o && !pickHeld(st, sv, o, settings, Sg, S.docked(st))) line.ok = fill(F.lookCloser, { name: o.name });
-  if (o && wading != null && String(o.id) === String(wading)) line.subject = footOf(o, "pool");   // standing in the pool: "<Name> · wading in the pool" where the line says what she is doing   // held (a traveller): no ✓, the message plate
+  const o = S.mibiById(st, idOf(cur)); if (o && !pickHeld(st, sv, o, settings, Sg, S.docked(st))) line.ok = fill(F.lookCloser, { name: o.name });   // held (a traveller): no ✓, the message plate
+  line.subject = wadingFoot(o, wading);
   return line;
 }
 const priceFig = (s) => String(s ?? "").replace(/[^0-9]/g, "");

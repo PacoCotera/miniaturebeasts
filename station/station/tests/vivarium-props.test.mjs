@@ -244,7 +244,7 @@ test("S5 step 2: Add a feature in the Reeds room: the spots walk, one panel row,
     w.st.e = 1; b = build(w, sv0(), { feat: { spot: 0 }, focus: "feat.pool" }); assert.equal(b.line.dim, true); assert.equal(b.props.regions.card.rows[0].dim, true); assert.equal(w.st.e, 1);
     w.st.e = 9;
     // building: the plate with the minutes left; done: the picture
-    const TF = Date.UTC(2026, 11, 13, 12); F.buildFeature(w.st, w.settings, 1, 0, "pool", TF);
+    const TF = Date.UTC(2026, 11, 13, 12); F.buildFeature(w.st, w.settings, { room: 1, spot: 0, kind: "pool", now: TF });
     b = build(w, sv0(), { now: TF + 60000 }); assert.deepEqual(validate(b.props, schema), []);
     assert.deepEqual(b.props.regions.room.features.items.map((i) => [i.spot, i.state, i.plate]), [[0, "building", "Wading pool · 2 min"]]);
     b = build(w, sv0(), { now: TF + 3 * 60000 }); const it = b.props.regions.room.features.items[0];

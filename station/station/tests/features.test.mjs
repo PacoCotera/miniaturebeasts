@@ -29,18 +29,18 @@ test("the Reeds room has five spots, the two kinds of size, and every tap box is
   assert.ok(F.SPEC.sizes.back.w / F.SPEC.sizes.front.w > 0.69 && F.SPEC.sizes.back.w / F.SPEC.sizes.front.w < 0.71, "back ones about 0.7");
 });
 test("building takes the price once, starts the clock, fills the spot; the first feature ever takes 3 minutes, the next 30", () => {
-  const st = world(), r = F.buildFeature(st, settings, REEDS, 0, "pool", T0);
+  const st = world(), r = F.buildFeature(st, settings, { room: REEDS, spot: 0, kind: "pool", now: T0 });
   assert.equal(r.ok, true); assert.equal(st.e, 7, "2 Energy, once"); assert.equal(r.feature.minutes, 3);
   assert.equal(F.spotFree(st, REEDS, 0), false);
-  const again = F.buildFeature(st, settings, REEDS, 0, "pool", T0 + 1); assert.equal(again.ok, false); assert.equal(again.key, "taken"); assert.equal(st.e, 7, "a refused build takes nothing");
-  const second = F.buildFeature(st, settings, REEDS, 1, "pool", T0); assert.equal(second.feature.minutes, 30); assert.equal(st.e, 5);
+  const again = F.buildFeature(st, settings, { room: REEDS, spot: 0, kind: "pool", now: T0 + 1 }); assert.equal(again.ok, false); assert.equal(again.key, "taken"); assert.equal(st.e, 7, "a refused build takes nothing");
+  const second = F.buildFeature(st, settings, { room: REEDS, spot: 1, kind: "pool", now: T0 }); assert.equal(second.feature.minutes, 30); assert.equal(st.e, 5);
 });
 test("not enough Energy: refused with the short key and nothing is taken", () => {
-  const st = world({ e: 1 }), r = F.buildFeature(st, settings, REEDS, 0, "pool", T0);
+  const st = world({ e: 1 }), r = F.buildFeature(st, settings, { room: REEDS, spot: 0, kind: "pool", now: T0 });
   assert.equal(r.ok, false); assert.equal(r.key, "short"); assert.equal(st.e, 1); assert.equal(F.featuresOf(st).length, 0); assert.equal(st.featBuilt, 0);
 });
 test("the clock is the real time, across a reload; nothing waits on the game being open", () => {
-  const st = world(); F.buildFeature(st, settings, REEDS, 1, "pool", T0); F.buildFeature(st, settings, REEDS, 2, "pool", T0);   // the first takes 3, the second 30
+  const st = world(); F.buildFeature(st, settings, { room: REEDS, spot: 1, kind: "pool", now: T0 }); F.buildFeature(st, settings, { room: REEDS, spot: 2, kind: "pool", now: T0 });   // the first takes 3, the second 30
   let c = reload(st); const [a, b] = F.featuresOf(c);
   assert.equal(F.minLeft(a, T0), 3); assert.equal(F.minLeft(a, T0 + 60000), 2); assert.equal(F.isDone(a, T0 + 179999), false); assert.equal(F.isDone(a, T0 + 180000), true);
   assert.equal(F.minLeft(b, T0 + 29 * 60000 + 1), 1); assert.equal(F.isDone(b, T0 + 30 * 60000), true);
@@ -65,7 +65,7 @@ test("a kind with no doing at the pool does nothing yet", () => {
 test("who may wade: a Loika, at a done pool of her room, and nobody else; unseen, nothing is written", () => {
   const st = world(), m = st.mibis[0]; S.seedAdults(st, "S03", 7, 1, settings); const o = st.mibis.find((x) => S.speciesOf(x) !== "S01");
   assert.equal(F.canWade(st, m, REEDS, T0), false, "no pool");
-  F.buildFeature(st, settings, REEDS, 0, "pool", T0);
+  F.buildFeature(st, settings, { room: REEDS, spot: 0, kind: "pool", now: T0 });
   assert.equal(F.canWade(st, m, REEDS, T0), false, "still building");
   assert.equal(F.canWade(st, m, REEDS, T0 + 4 * 60000), true, "done");
   assert.equal(F.canWade(st, m, 0, T0 + 4 * 60000), false, "another room's pool");
@@ -76,5 +76,5 @@ test("who may wade: a Loika, at a done pool of her room, and nobody else; unseen
 test("an old save loads with no features and nothing else changed", () => {
   const st = world(); delete st.features; delete st.featBuilt; const c = JSON.parse(JSON.stringify(st)); S.normalize(c);
   assert.deepEqual(c.features, []); assert.equal(c.featBuilt, 0); assert.equal(c.e, st.e);
-  assert.equal(F.buildFeature(c, settings, REEDS, 0, "pool", T0).ok, true);
+  assert.equal(F.buildFeature(c, settings, { room: REEDS, spot: 0, kind: "pool", now: T0 }).ok, true);
 });
