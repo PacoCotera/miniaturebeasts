@@ -9,40 +9,122 @@
       "minutes": 30,
       "size": "large",
       "picture": "room-feature-pool",
-      "faces": ["S01"],
-      "doing": { "S01": { "trait": "efficiency", "chapter": "stamina", "written": "seen wading in the pool", "foot": "wading in the pool" } }
+      "faces": [
+        "S01"
+      ],
+      "doing": {
+        "S01": {
+          "trait": "efficiency",
+          "chapter": "stamina",
+          "written": "seen wading in the pool",
+          "foot": "wading in the pool"
+        }
+      }
     }
   },
   "firstMinutes": 3,
   "sizes": {
-    "front": { "w": 320, "ring": [176, 44], "scale": 1 },
-    "back": { "w": 224, "ring": [123, 34], "scale": 0.7 }
+    "front": {
+      "w": 320,
+      "ring": [
+        176,
+        44
+      ],
+      "scale": 1,
+      "picture": {
+        "w": 388,
+        "h": 194
+      },
+      "anchor": [
+        197,
+        157
+      ],
+      "water": [
+        111,
+        67,
+        275,
+        123
+      ],
+      "stand": [
+        186,
+        107
+      ],
+      "sortRow": 67
+    },
+    "back": {
+      "w": 224,
+      "ring": [
+        123,
+        34
+      ],
+      "scale": 0.7,
+      "picture": {
+        "w": 271,
+        "h": 136
+      },
+      "anchor": [
+        138,
+        110
+      ],
+      "water": [
+        78,
+        47,
+        192,
+        86
+      ],
+      "stand": [
+        130,
+        74
+      ],
+      "sortRow": 47
+    },
+    "note": "picture: the room piece's master at its size (room-reeds-pool-<size>-<light>-WxH, tool-graded from the signed pool, make_pieces.py); anchor: [x, y] in the picture of the pool's centre and its foot row (the spot's x and foot); water: the open water's box in the picture; stand: where a Loika's feet stand (front half of the water); sortRow: the row in the picture the pool sorts by (the water's back edge: a mibi whose feet are above it is behind the pool)"
   },
   "rooms": {
     "reeds": {
       "has": "reeds and a path",
       "note": "painting coordinates (the 1024 x 568 painting; screen = painting - (176, 8)). x is the pool's centre, foot the row its bottom edge stands on. S0 and S1 are the art director's test spots (s5-pool-test-3 place.py: front 250, 540 and back 420, 458 on the screen); S2 to S4 are open floor clear of the rock (x 208 to 450, y to 405), the bank (x from 720 above row 478) and the keep-outs. A ring is the pool's footprint on the floor (0.55 of the picture's width), its tap box 48 tall and 8 clear of its neighbours (tools/spots check in the test)",
       "spots": [
-        { "size": "front", "x": 426, "foot": 548 },
-        { "size": "back", "x": 596, "foot": 466 },
-        { "size": "back", "x": 296, "foot": 462 },
-        { "size": "back", "x": 440, "foot": 456 },
-        { "size": "back", "x": 700, "foot": 530 }
+        {
+          "size": "front",
+          "x": 426,
+          "foot": 548
+        },
+        {
+          "size": "back",
+          "x": 596,
+          "foot": 466
+        },
+        {
+          "size": "back",
+          "x": 296,
+          "foot": 462
+        },
+        {
+          "size": "back",
+          "x": 440,
+          "foot": 456
+        },
+        {
+          "size": "back",
+          "x": 700,
+          "foot": 530
+        }
       ]
     }
   },
   "strings": {
     "title": "Add a feature",
-    "sub": "{Room} · spot {n} of {total} · has {has}",
+    "sub": "{Room} \u00b7 spot {n} of {total} \u00b7 has {has}",
     "pick": "Pick a spot",
     "build": "Build the {name}",
     "price": "it takes {min} min",
-    "being": "The {name} is being built · {min} min",
-    "plate": "{Name} · {min} min",
+    "being": "The {name} is being built \u00b7 {min} min",
+    "plate": "{Name} \u00b7 {min} min",
     "taken": "That spot is taken",
     "done": "The {name} is built.",
     "newLine": "{Name}'s page has a new line.",
     "written": "written: {what}",
-    "foot": "{Name} · {what}"
+    "foot": "{Name} \u00b7 {what}"
   }
 }
