@@ -7,7 +7,9 @@ import * as S from "../state.mjs";
 import { fill } from "./words.mjs";
 import { yoursLine } from "../age-words.mjs";
 import { WORD_SPECIES } from "../../../../src/data/species-words.mjs";
-import { landSeed, landPatchOf, spotOf, landWord, patchesOf, patchFor, waitingKind, joinFor, withJoined, kindOfPatch } from "../land.mjs";
+import {
+  landSeed, landPatchOf, spotOf, landWord, patchesOf, patchFor, waitingKind, joinFor, withJoined, kindOfPatch, HOME_PATCHES,
+} from "../land.mjs";
 import { mibiReq, mibiPictureOf, figureOf as roomBoxOf, restOf, hash as seedOf } from "./home-props.mjs";
 import { landPatch, landCreatures } from "../land-files.mjs";
 import { landGain } from "../light-grade.mjs";
@@ -369,7 +371,8 @@ const followed = (model, zone) => {
 // The foot's words for the ringed one: where she stands, or that she is asleep.
 function ringedWords(model, Sg, ringed) {
   const asleep = asleepIds(model.st, model.settings, model.time, model.restRules)[String(ringed.id)];
-  return fill(asleep ? Sg.ringedAsleep : Sg.ringed, { name: S.cap(ringed.name), where: Sg.where[ringed.where] ?? "" });
+  const where = (HOME_PATCHES.includes(ringed.patch) && Sg.whereHome[ringed.where]) || Sg.where[ringed.where] || "";
+  return fill(asleep ? Sg.ringedAsleep : Sg.ringed, { name: S.cap(ringed.name), where });
 }
 
 // The words of a patch's ground (strings land.ground, one table per patch's kind), and the head: only with two patches or more it
@@ -436,9 +439,10 @@ function offerView(view, model, spec, req) {
     size: [width, height], at: zone.at, ground: tag.ground, patch: first, figures, badges: [], ring: null, label: null, plate: tag.plate,
     drawnBack: { scale: tag.scale, mist: tag.mist, places, frame: { rect: [left + across, top, across, down], ...tag.frame } },
   };
-  const words = tag.text, head = fill(Sg.head, { Kind: WORD_SPECIES[KIND[kind]] });
+  const words = tag.text, name = WORD_SPECIES[KIND[kind]];
+  const head = fill(Sg.head, { Article: /^[AEIOU]/.test(name) ? "An" : "A", Kind: name });
   const say = (text, base, role) => ({ ...wordsAt(text, words.x, words.w, base, role), align: "l" });   // left-aligned as in the picture
-  const texts = [say(head, words.headBase, words.headRole), say(Sg.body, words.bodyBase, words.bodyRole)];
+  const texts = [say(head, words.headBase, words.headRole), say(Sg.body[kind], words.bodyBase, words.bodyRole)];
   const stage = req({ kind: "landview", id: `landview:${first}:${hash(JSON.stringify(pic))}`, other: next, ...pic });
   const page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] } };
   view.page = { ...page, scale: { texts } };
