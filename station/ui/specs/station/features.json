@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "source": "S5 step 2 (walkthrough s5-walk-3, the feature table; the art director's pool test s5-pool-test-3): the numbers of the features and their spots; the one home of each",
+  "kinds": {
+    "pool": {
+      "name": "Wading pool",
+      "likes": "shallow water",
+      "e": 2,
+      "minutes": 30,
+      "size": "large",
+      "picture": "room-feature-pool",
+      "faces": ["S01"],
+      "doing": { "S01": { "trait": "efficiency", "chapter": "stamina", "written": "seen wading in the pool", "foot": "wading in the pool" } }
+    }
+  },
+  "firstMinutes": 3,
+  "sizes": {
+    "front": { "w": 320, "ring": [176, 44], "scale": 1 },
+    "back": { "w": 224, "ring": [123, 34], "scale": 0.7 }
+  },
+  "rooms": {
+    "reeds": {
+      "has": "reeds and a path",
+      "note": "painting coordinates (the 1024 x 568 painting; screen = painting - (176, 8)). x is the pool's centre, foot the row its bottom edge stands on. S0 and S1 are the art director's test spots (s5-pool-test-3 place.py: front 250, 540 and back 420, 458 on the screen); S2 to S4 are open floor clear of the rock (x 208 to 450, y to 405), the bank (x from 720 above row 478) and the keep-outs. A ring is the pool's footprint on the floor (0.55 of the picture's width), its tap box 48 tall and 8 clear of its neighbours (tools/spots check in the test)",
+      "spots": [
+        { "size": "front", "x": 426, "foot": 548 },
+        { "size": "back", "x": 596, "foot": 466 },
+        { "size": "back", "x": 296, "foot": 462 },
+        { "size": "back", "x": 440, "foot": 456 },
+        { "size": "back", "x": 700, "foot": 530 }
+      ]
+    }
+  },
+  "strings": {
+    "title": "Add a feature",
+    "sub": "{Room} · spot {n} of {total} · has {has}",
+    "pick": "Pick a spot",
+    "build": "Build the {name}",
+    "price": "it takes {min} min",
+    "being": "The {name} is being built · {min} min",
+    "plate": "{Name} · {min} min",
+    "taken": "That spot is taken",
+    "done": "The {name} is built.",
+    "newLine": "{Name}'s page has a new line.",
+    "written": "written: {what}",
+    "foot": "{Name} · {what}"
+  }
+}
