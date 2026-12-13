@@ -439,7 +439,8 @@ export function landView(view, model, spec, req) {
 function offerFigures(st, place, zone) {
   return mibisOf(st, place.id, zone).map((one) => {
     const [across, down] = [one.x - zone.at[0], one.y - zone.at[1]].map((px) => Math.round(px * zone.offer.scale));
-    return { id: one.id, frame: one.frame, flip: one.flip, x: place.x + across, y: place.y + down, within: place.rect };
+    return { id: one.id, frame: one.frame, flip: one.flip, x: place.x + across, y: place.y + down,
+      within: [place.x, place.y, place.x + zone.offer.across, place.y + zone.offer.down] };
   });
 }
 
@@ -470,11 +471,8 @@ function offerView(view, model, spec, req) {
   const first = landPatchOf(landSeed(st)), next = joinFor(st, kind), free = freePlaces(st);
   const at = Math.min(ui.place ?? 0, free.length - 1), ringed = free[at], after = withJoined(st, kind, ringed.cell);
   const lay = offerLayout([...patchesOf(st).map((one) => one.cell), ...free.map((one) => one.cell)], zone);
-  const scaled = { ...zone, offer: { ...tag, scale: lay.scale } };
-  const places = patchesOf(after).map((one) => {
-    const [left, top] = lay.at(one.cell);
-    return { id: one.id, x: left, y: top, rect: [left, top, left + lay.across, top + lay.down] };
-  });
+  const scaled = { ...zone, offer: { ...tag, scale: lay.scale, across: lay.across, down: lay.down } };
+  const places = patchesOf(after).map((one) => { const [left, top] = lay.at(one.cell); return { id: one.id, x: left, y: top }; });
   const figures = places.flatMap((place) => offerFigures(after, place, scaled));
   const marks = offerMarks(after, zone, places, lay.scale);   // the landmarks picked, drawn back with their patches
   const rectOf = (cell) => [...lay.at(cell), lay.across, lay.down];
