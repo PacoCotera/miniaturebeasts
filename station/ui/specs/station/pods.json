@@ -431,9 +431,9 @@
    "land": {
     "foot": "Your land",
     "waits": "A patch waits to join",
-    "offer": {"head": "A {Kind} is home", "body": "Ground of their own can join your land.", "join": "Join here", "notYet": "Not yet", "where": "east of {ground}"},
+    "offer": {"head": "A {Kind} is home", "body": "Their {ground} can join your land.", "join": "Join here", "notYet": "Not yet", "where": "east of {ground}"},
     "head": "Your land \u00b7 {ground}",
-    "ground": {"note": "The words of each patch's ground, one table by the kind the patch belongs to (the first is the Loika's); a true ground name replaces a line here later.", "S01": "the meadow", "S02": "the Untuva's ground", "S03": "the Tuikis' ground", "S07": "the Azkon's ground"},
+    "ground": {"note": "The words of each patch's ground, one table by the kind the patch belongs to (the first is the Loika's); a true ground name replaces a line here later.", "S01": "the meadow", "S02": "the glades", "S03": "the rock field", "S07": "the fells"},
     "doingOn": {"walk": "walking on {ground}", "rest": "resting on {ground}"},
     "empty": "Nobody lives here yet.",
     "ok": "See {name}",

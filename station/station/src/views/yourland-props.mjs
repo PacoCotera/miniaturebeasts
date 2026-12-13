@@ -438,7 +438,7 @@ function offerView(view, model, spec, req) {
   };
   const words = tag.text, head = fill(Sg.head, { Kind: WORD_SPECIES[KIND[kind]] });
   const say = (text, base, role) => ({ ...wordsAt(text, words.x, words.w, base, role), align: "l" });   // left-aligned as in the picture
-  const texts = [say(head, words.headBase, words.headRole), say(Sg.body, words.bodyBase, words.bodyRole)];
+  const texts = [say(head, words.headBase, words.headRole), say(fill(Sg.body, { ground: spec.strings.nursery.land.ground[kind].replace(/^the /, "") }), words.bodyBase, words.bodyRole)];
   const stage = req({ kind: "landview", id: `landview:${first}:${hash(JSON.stringify(pic))}`, other: next, ...pic });
   const page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] } };
   view.page = { ...page, scale: { texts } };

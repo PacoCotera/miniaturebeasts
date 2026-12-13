@@ -8,6 +8,8 @@ import { seedFromText } from "../../core/base/random.mjs";
 
 // the shipped patches, in the order the seed picks from (tools/land-patches/README.md: where each came from)
 export const LAND_PATCHES = ["7-26", "1-75", "3-289", "7-98", "2-222", "6-198", "2-266", "6-199"];
+// The kinds' own home grounds (land-patch-home-1), made by the patch tool; they join a land for their kind and are never the seed's first patch.
+export const HOME_PATCHES = ["3-190", "2-11", "1-138"];
 
 export function landSeed(st) {
   if (st.landSeed == null) st.landSeed = seedFromText("land:" + st.wid + ":" + st.at) >>> 0;
@@ -26,13 +28,13 @@ export const landPatchOf = (seed) => LAND_PATCHES[(seed >>> 0) % LAND_PATCHES.le
 
 // More than one patch (land-patch-1): st.patches lists the patches that joined after the first, { id, kind } (the kind that came home and
 // joined for them); no list is the one patch of an older save. The first patch is the seed's and belongs to the Loika (FIRST_KIND), whose
-// home it is: only the other home kinds bring a patch. JOIN_ORDER is the one table of which shipped patch joins for a kind: the ones with
-// the most of the kind's home ground (its first liked class, counted over the patches), best first; the best not yet on the land joins.
+// home it is: only the other home kinds bring a patch. JOIN_ORDER is the one table of which patch joins for a kind: the kind's own home
+// ground first, then the meadow patches with the most of its first liked class (the fallback if that one is already on the land).
 export const FIRST_KIND = "S01";
 export const JOIN_ORDER = {
-  S02: ["6-198", "2-266"],   // Untuva: open grass
-  S03: ["7-26", "3-289"],    // Tuikis: rock ground
-  S07: ["2-222", "3-289"],   // Azkon: shore
+  S02: ["1-138", "6-198", "2-266"],   // Untuva: the glades (wood floor), then open grass
+  S03: ["3-190", "7-26", "3-289"],    // Tuikis: the rock field, then rock ground
+  S07: ["2-11", "2-222", "3-289"],    // Azkon: the fells, then shore
 };
 // Every patch of the land in the order they joined: the first, then the joined ones.
 export const patchesOf = (st) => [{ id: landPatchOf(landSeed(st)), kind: FIRST_KIND }, ...(st.patches ?? [])];
@@ -60,7 +62,7 @@ export const LIKES = {
   S01: ["e", "s", "h", "g"],   // Loika: reeds, shallow water, shore, then grass
   S02: ["g", "h", "p", "s"],   // Untuva: open grass, shore, path, then the shallows
   S03: ["r", "p", "g", "h"],   // Tuikis: rock ground (the rock field is home), the old path, grass, shore
-  S07: ["h", "p", "g", "s"],   // Azkon: shore, path, grass, then the shallows
+  S07: ["r", "h", "p", "g", "s"],   // Azkon: rock ground first (the fells, 2-11, are her own ground), then shore, path, grass, the shallows
 };
 // She stands on ground she can stand on: rock ground is stone; blocked ("x", "w") and deep water are not.
 const STAND = new Set(["g", "p", "r", "e", "s", "h"]);
