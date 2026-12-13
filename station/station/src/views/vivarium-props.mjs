@@ -166,7 +166,9 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   // on a room's tab the card is of a mibi of that room only: one in it, else one tucked away from it, else none
   const inHere = (x) => x && (x.room === shown || (S.inStore(x) && x.tucked.from === shown)), onTab = /^room\./.test(cur ?? "");
   const here = (x) => (inHere(x) ? x : null);
-  const cmb = cid != null ? byId(cid) : onTab ? here(byId(m.last)) ?? here(byId(entryMibi)) ?? here(byId(m.seen)) ?? S.inRoom(st, shown)[0] ?? tuckedList.find(inHere) ?? null : byId(m.last) ?? byId(entryMibi) ?? byId(m.seen) ?? houseFirst();
+  const cmb = cid != null ? byId(cid)
+    : onTab ? here(byId(m.last)) ?? here(byId(entryMibi)) ?? here(byId(m.seen)) ?? S.inRoom(st, shown)[0] ?? tuckedList.find(inHere) ?? null
+    : byId(m.last) ?? byId(entryMibi) ?? byId(m.seen) ?? houseFirst();
   let card, plates = [];
   if (!all.length) {
     card = { state: "empty", name: Sg.card.empty, looks: [], mark: "", words: "", picture: "", plates: [{ id: "plate.nursery", verb: Sg.plate.nursery, price: "", held: false }], why: Sg.why.nursery };
