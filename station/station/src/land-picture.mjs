@@ -377,6 +377,11 @@ function drawnBack(request, patch, art, { otherOf, markOf }) {
   return pictureOf(request.size, out);
 }
 
+// The landmark ask's other spots, each outlined dashed.
+function setOutlines(canvas, request) {
+  for (const rect of request.outlines ?? []) setDashed(canvas, { rect, ...request.dash });
+}
+
 function composed(request, patch, art, hands) {
   const { placeOf } = hands;
   const [width, height] = request.size, out = new Uint8ClampedArray(width * height * 4), [red, green, blue] = RGB[C[request.ground]];
@@ -384,7 +389,7 @@ function composed(request, patch, art, hands) {
   const place = request.place ? placeOf(request.place) : null, canvas = { out, size: request.size };
   setGround(out, request, patch, place);
   if (request.ring) setRing(canvas, request.ring);
-  for (const rect of request.outlines ?? []) setDashed(canvas, { rect, ...request.dash });   // the landmark ask's other spots
+  setOutlines(canvas, request);
   if (request.frame) setFrame(canvas, request.frame);   // the landmark ask's frame round the ringed piece
   setFigures(canvas, request, art, hands);
   if (request.grade) setGrade(out, width, [request.at[1], request.at[1] + place.h], request.grade);

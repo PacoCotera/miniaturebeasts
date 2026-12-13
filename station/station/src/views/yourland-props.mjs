@@ -316,11 +316,7 @@ const coverForRest = (ui, pic, zone, her) => (
 const fullForRest = (ui) => (ui.bare ? { full: true } : {});
 
 // One of them as the stage shows her with the stage carried `cam` px left.
-function carried(one, cam) {
-  const moved = { ...one };
-  moved.x -= cam;
-  return moved;
-}
+function carried(one, cam) { const moved = { ...one }; moved.x -= cam; return moved; }
 
 // The others in view a finger can ring: all but her, and with her diary open the ones left of its panel.
 const fingersOf = (mibis, zone, diary) => mibis.filter((one) => !one.mine && (!diary || one.x < zone.close.diary.panel.rect[0])).slice(0, zone.touch.max);
