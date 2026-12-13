@@ -73,7 +73,7 @@ export function buildWords(st, settings, kind) {
 
 // --- doing: a mibi at home at a feature ------------------------------------------------------------------------------------------
 // A kind's mibi is at the feature when it is done, in the same room, and her species has a behaviour there:
-// features.json kinds.<k>.doing.<species id> = a list of behaviours { trait, chapter, written, foot, mode: in | on | along }.
+// features.json kinds.<k>.doing.<species id> = a list of behaviours { trait, chapter, written, foot, mode: in | on | along | turn }.
 export const doingsOf = (kind, mibi) => kindOf(kind)?.doing?.[S.speciesOf(mibi)] ?? [];
 export const doingOf = (kind, mibi, idx = 0) => doingsOf(kind, mibi)[idx] ?? null;
 // The kinds of feature a room can have built (its panel lists only these).

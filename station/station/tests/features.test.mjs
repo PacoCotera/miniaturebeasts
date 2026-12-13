@@ -37,19 +37,19 @@ test("Reeds and Boulders have five spots each, the two sizes; every tap box is 4
   assert.ok(F.SPEC.sizes.back.scale > 0.69 && F.SPEC.sizes.back.scale < 0.71, "back ones about 0.7");
   for (const kind of F.KINDS) { const f = F.pieceOf(kind, "front"), k = F.pieceOf(kind, "back"); assert.ok(Math.abs(k.w / f.w - F.SPEC.sizes.back.scale) < 0.03, kind + " back piece about 0.7 of the front"); }
 });
-test("a room lists only the features painted for its light: Reeds the wading pool and the reed bed, Boulders turf, rock shelf and shingle bank, Roots and Ferns none", () => {
+test("a room lists only the features painted for its light: Reeds the wading pool and the reed bed, Boulders turf, worn path, rock shelf and shingle bank, Roots and Ferns none", () => {
   const st = world(); st.rooms = 4; S.normalize(st);
-  assert.deepEqual(F.kindsOf(st, REEDS), ["pool", "reedbed"]); assert.deepEqual(F.kindsOf(st, BOULDERS), ["turf", "shelf", "shingle"]);
+  assert.deepEqual(F.kindsOf(st, REEDS), ["pool", "reedbed"]); assert.deepEqual(F.kindsOf(st, BOULDERS), ["turf", "path", "shelf", "shingle"]);
   assert.deepEqual(F.kindsOf(st, 0), []); assert.deepEqual(F.kindsOf(st, 3), []);
   assert.equal(F.buildFeature(st, settings, { room: BOULDERS, spot: 0, kind: "pool", now: T0 }).key, "kind", "no pool in Boulders");
   assert.equal(F.buildFeature(st, settings, { room: REEDS, spot: 0, kind: "turf", now: T0 }).key, "kind", "no turf in Reeds");
   assert.equal(F.buildFeature(st, settings, { room: BOULDERS, spot: 0, kind: "reedbed", now: T0 }).key, "kind", "no reed bed in Boulders");
   assert.deepEqual(F.pictureIds("roots", "day"), []);
-  assert.ok(F.pictureIds("boulders", "dusk").every((id) => /^room-boulders-(turf|shelf|shingle)-(front|back)-dusk-\d+x\d+$/.test(id)));
+  assert.ok(F.pictureIds("boulders", "dusk").every((id) => /^room-boulders-(turf|path|shelf|shingle)-(front|back)-dusk-\d+x\d+$/.test(id)));
 });
-test("prices and times: 1 Energy and 15 min for the reed bed and turf, 2 Energy and 30 min for the pool, the rock shelf and the shingle bank", () => {
+test("prices and times: 1 Energy and 15 min for the reed bed, turf and worn path, 2 Energy and 30 min for the pool, the rock shelf and the shingle bank", () => {
   const st = world(); st.rooms = 4; S.normalize(st); st.featBuilt = 1;
-  assert.deepEqual(["pool", "reedbed", "turf", "shelf", "shingle"].map((kind) => [F.kindOf(kind).e, F.minutesFor(st, kind)]), [[2, 30], [1, 15], [1, 15], [2, 30], [2, 30]]);
+  assert.deepEqual(["pool", "reedbed", "turf", "path", "shelf", "shingle"].map((kind) => [F.kindOf(kind).e, F.minutesFor(st, kind)]), [[2, 30], [1, 15], [1, 15], [1, 15], [2, 30], [2, 30]]);
 });
 test("building takes the price once, starts the clock, fills the spot; the first feature ever takes 3 minutes, the next 30", () => {
   const st = world(), r = F.buildFeature(st, settings, { room: REEDS, spot: 0, kind: "pool", now: T0 });
@@ -106,7 +106,8 @@ test("an old save loads with no features and nothing else changed", () => {
 const ROWS = [["reedbed", "S01", 0, "drive", "threading the reeds"], ["pool", "S01", 0, "efficiency", "wading in the pool"], ["pool", "S02", 0, "nerve", "dipping a paw in the pool"], ["pool", "S07", 0, "nerve", "stepping into the pool"],
   ["turf", "S02", 0, "pace", "trundling over the turf"], ["turf", "S03", 0, "weave", "weaving through the turf"], ["turf", "S03", 1, "turning", "turning about in the turf"], ["turf", "S07", 0, "reserve", "pushing on through the turf"],
   ["shelf", "S03", 0, "strength", "climbing the rock shelf"], ["shelf", "S03", 1, "nerve", "hopping down from the rock shelf"], ["shelf", "S07", 0, "thrift", "settled on the rock"], ["shelf", "S07", 1, "curiosity", "sniffing round the rock"],
-  ["shingle", "S02", 0, "curiosity", "nosing along the shingle"], ["shingle", "S03", 0, "curiosity", "poking about in the shingle"], ["shingle", "S03", 1, "thrift", "picking her way over the shingle"], ["shingle", "S07", 0, "stride", "lumbering along the shingle"]];
+  ["shingle", "S02", 0, "curiosity", "nosing along the shingle"], ["shingle", "S03", 0, "curiosity", "poking about in the shingle"], ["shingle", "S03", 1, "thrift", "picking her way over the shingle"], ["shingle", "S07", 0, "stride", "lumbering along the shingle"],
+  ["path", "S02", 0, "waddle", "waddling down the path"], ["path", "S02", 1, "turning", "turning round at the end of the path"], ["path", "S03", 0, "reserve", "digging by the path"], ["path", "S03", 1, "pace", "trotting along the path"], ["path", "S03", 2, "stride", "taking the path in long steps"], ["path", "S07", 0, "strength", "tramping down the path"]];
 const withKind = (species) => { const st = world(); st.rooms = 4; S.normalize(st); S.seedAdults(st, species, 7, 1, settings); const m = st.mibis.find((x) => S.speciesOf(x) === species); m.born = 1; return { st, m }; };
 test("each row of the words file: the foot line says it, her page writes it once with 'written: seen ...', the message shows and 1 Data is paid once", () => {
   for (const [kind, species, idx, trait, words] of ROWS) {
@@ -118,7 +119,7 @@ test("each row of the words file: the foot line says it, her page writes it once
     assert.equal(F.seeAtFeature(st, m, kind, idx, T0 + 1).again, true, "once"); assert.equal(st.d, d0 + 1, "paid once");
     assert.equal(F.seeAtFeature(reloadSt(st), reloadSt(st).mibis.find((x) => x.id === m.id), kind, idx, T0).again, true, "in the save");
   }
-  assert.equal(ROWS.length, 16, "the words file's rows for the five built features (the worn path's five wait for its art)");
+  assert.equal(ROWS.length, 22, "the words file's rows for the six built features");
 });
 const reloadSt = (st) => { const c = JSON.parse(JSON.stringify(st)); S.normalize(c); return c; };
 test("two behaviours on one feature are each written once: the Tuikis' two at the rock shelf pay 2 Data in all, in either order", () => {
@@ -127,7 +128,7 @@ test("two behaviours on one feature are each written once: the Tuikis' two at th
   assert.deepEqual(m.featSeen.slice().sort(), ["shelf", "shelf#1"]);
 });
 test("a kind without a row never uses a feature: no entry in her list, no foot line, nothing written", () => {
-  const sets = { S01: ["pool", "reedbed"], S02: ["pool", "turf", "shingle"], S03: ["turf", "shelf", "shingle"], S07: ["pool", "turf", "shelf", "shingle"] };
+  const sets = { S01: ["pool", "reedbed"], S02: ["pool", "turf", "path", "shingle"], S03: ["turf", "path", "shelf", "shingle"], S07: ["pool", "turf", "path", "shelf", "shingle"] };
   for (const [species, kinds] of Object.entries(sets)) {
     const { st, m } = withKind(species);
     for (const kind of F.KINDS) {
@@ -142,4 +143,20 @@ test("what she may do in a room: only the done features of that room, each behav
   const later = T0 + 40 * 60000;
   assert.deepEqual(F.doesAt(st, m, BOULDERS, later).map((one) => `${one.kind}:${one.idx}:${one.mode}`).sort(), ["shelf:0:on", "shelf:1:on", "turf:0:along", "turf:1:along"]);
   assert.deepEqual(F.doesAt(st, m, REEDS, later), [], "another room's features are not hers here");
+});
+test("the worn path: Untuva walks it and turns at its end, the Tuikis digs beside it and trots and strides along it, the Azkon tramps down it; its modes are along, turn and on", () => {
+  const { st: s2, m: untuva } = withKind("S02"), { st: s3, m: tuikis } = withKind("S03"), { st: s7, m: azkon } = withKind("S07");
+  assert.deepEqual(F.doingsOf("path", untuva).map((one) => one.mode), ["along", "turn"]);
+  assert.deepEqual(F.doingsOf("path", tuikis).map((one) => one.mode), ["on", "along", "along"]);
+  assert.deepEqual(F.doingsOf("path", azkon).map((one) => one.mode), ["along"]);
+  assert.equal(F.doingsOf("path", withKind("S01").m).length, 0, "the Loika has no row at the path");
+  assert.ok(s2 && s3 && s7);
+});
+test("the worn path is flat and flush: no raised body, a hold round the strip that is thin, a sort row at the top, a span with its own feet", () => {
+  for (const size of ["front", "back"]) {
+    const p = F.pieceOf("path", size);
+    assert.equal(p.sortRow, 0, "every mibi in front of it"); assert.ok(p.hold[1] <= 6 && p.hold[2] <= 10, "a thin hold");
+    assert.equal(p.spanFeet.length, 2); assert.ok(p.span[1] > p.span[0] + 60, "a run to walk along");
+    assert.ok(p.stand[0][0] >= p.span[0] && p.stand[0][0] <= p.span[1], "her stand point is on the run");
+  }
 });
