@@ -117,7 +117,8 @@ export function dock(h, fromIdle = false, keysElsewhere = false) {
   else { h.ui.pendingArrival = null; h.ui.homeSaid = null; if (h.ui.cargo.state === "arrival") later(h); sendOff(h); keepMapSeen(h); }
   if (h.ui.screen !== "home" && h.ui.screen !== "cargo" && !r.docked) h.say(r.msg);   // on Home and Cargo the Dock key leaves no plate (home.json keys.dock, cargo.json keys.dock): the top bar, the bed, the bay and the line say it; a refusal (above) shows its plate
   benchAfter(h, r.docked);
-  h.save(); return r;
+  h.save(r.docked);   // a dock: the Caddy's mirror takes a copy of the save it wrote
+  return r;
 }
 // At a lift the Station keeps what the docked save showed of the land (map-pane.mjs), so the map room can outline what the next trip
 // adds. The land's files are read off the key's path; the record is written when ready, to the dock it was made at. A save the dock did

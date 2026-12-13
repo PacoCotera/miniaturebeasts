@@ -36,10 +36,12 @@ export const capLine = (s) => {
 // [copy] the notice line (lock-playtest-world, owner 2026-11-10 20:18): two slots left empty for the copywriter. saveFailed is shown while a save cannot be written (storage full, a private window, blocked)
 // until a save works again; pageBroke when the page breaks, with the build number from build.json ({build} in the words; an empty slot still shows the bare number). play/src/footer.mjs mountNotice draws it.
 // [copy] the plate when a save that was gone is brought back from the snapshots (snapshots.mjs):
-// `day` is the day the realm was last saved in the copy, as yyyy-mm-dd. The copywriter may change the words.
-export const restoredLine = (day) => {
+// `day` is the day the realm was last saved in the copy, as yyyy-mm-dd; `from` is "mirror" when the Caddy's mirror (mirror.mjs)
+// brought it back. The copywriter may change the words.
+export const restoredLine = (day, from = "snapshot") => {
   const [year, month, date] = day.split("-").map(Number);
   const shown = new Date(year, month - 1, date).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-  return "Your realm is back, as it was on " + shown + ".";
+  const back = from === "mirror" ? "Your realm is back from the Caddy's copy, as it was on " : "Your realm is back, as it was on ";
+  return back + shown + ".";
 };
 export const NOTICE_WORDS = { saveFailed: "Can't save · leaving loses your game", pageBroke: "" };

@@ -19,7 +19,7 @@
 import { sha256 } from "../../play/src/realm/keys.mjs";
 import { hexEncode } from "../../play/src/realm/b64.mjs";
 
-export const DB_NAME = "mb-snapshots", DAYS = 7, WEEKS = 4, WAIT_MS = 2000;
+export const DB_NAME = "mb-snapshots", MIRROR_DB = "mb-caddy-card", DAYS = 7, WEEKS = 4, WAIT_MS = 2000;
 
 const p2 = (num) => String(num).padStart(2, "0");
 // The player's local day, and the local Monday that starts its week.
@@ -31,10 +31,13 @@ export const weekOf = (ms) => {
   const day = new Date(ms); day.setHours(12, 0, 0, 0); day.setDate(day.getDate() - ((day.getDay() + 6) % 7));
   return dayOf(day.getTime());
 };
-const hashOf = async (text) => hexEncode(await sha256(text));
-const newestFirst = (left, right) => (right.at - left.at) || (left.id < right.id ? 1 : -1);
+export const hashOf = async (text) => hexEncode(await sha256(text));
+export const newestFirst = (left, right) => (right.at - left.at) || (left.id < right.id ? 1 : -1);
+// Newest first, but a copy dated after `tm` (a clock that once ran ahead) comes after every copy dated at or before it.
+const upTo = (rec, tm) => (rec.at > tm ? -Infinity : rec.at);
+export const newestFirstAt = (tm) => (left, right) => (upTo(right, tm) - upTo(left, tm)) || newestFirst(left, right);
 // What a copy's bytes say of themselves: { wid, ver, at (the Station's last write) } or null when they are not a save object.
-function headOf(raw) {
+export function headOf(raw) {
   let obj; try { obj = JSON.parse(raw); } catch { return null; }
   if (!obj || typeof obj !== "object") return null;
   const at = obj.st && Number.isFinite(obj.st.at) ? obj.st.at : 0;
@@ -44,8 +47,8 @@ function headOf(raw) {
   };
 }
 
-const openDb = (idb) => new Promise((ok, no) => {
-  const req = idb.open(DB_NAME, 1);
+const openDb = (idb, name) => new Promise((ok, no) => {
+  const req = idb.open(name, 1);
   req.onupgradeneeded = () => { req.result.createObjectStore("snaps", { keyPath: "id" }).createIndex("key", "key"); };
   req.onsuccess = () => ok(req.result); req.onerror = () => no(req.error || new Error("indexedDB"));
   req.onblocked = () => no(new Error("indexedDB blocked"));
@@ -64,10 +67,10 @@ const idbAll = (conn) => new Promise((ok, no) => {
 });
 // Deletes, in one write, every record of `recs` that `gone` accepts.
 const idbDeleteWhere = (write, recs, gone) => write((os) => { for (const rec of recs) if (gone(rec)) os.delete(rec.id); });
-export function idbAdapter(idb = globalThis.indexedDB) {
+export function idbAdapter(idb = globalThis.indexedDB, name = DB_NAME) {
   if (!idb) return null;
   let conn = null;
-  const open = () => conn ??= openDb(idb);
+  const open = () => conn ??= openDb(idb, name);
   const list = async (key) => idbList(await open(), key);
   const all = async () => idbAll(await open());
   const write = async (fn) => idbWrite(await open(), fn);
@@ -106,21 +109,42 @@ async function prune(db, key, tm) {
   if (drop.length) await db.del(drop);
 }
 // The copies of a key whose bytes still match their hash, newest first.
-async function wholeCopies(db, key) {
+async function wholeCopies(db, key, tm) {
   const out = [];
-  for (const rec of (await db.list(key)).sort(newestFirst)) {
+  for (const rec of (await db.list(key)).sort(newestFirstAt(tm))) {
     try { if (typeof rec.bytes === "string" && rec.sha === await hashOf(rec.bytes)) out.push(rec); } catch { /* skipped */ }
   }
   return out;
 }
 
-const given = (host) => !!host.gaveUp;   // the 2 s ran out: nothing more is read from the db this visit
 const reads = (host, hd) => !!hd && hd.ver != null && host.saveVs.includes(hd.ver);
 const isEmpty = (host, key) => { const now = host.store.getItem(key); return now == null || now === ""; };
+// A read of one store gets its own short race: a store that never answers gives null at the time and holds up neither the other
+// store nor the game. A late answer is dropped (nothing is written from it).
+const within = (host, read) => new Promise((ok) => {
+  const timer = setTimeout(() => ok(null), host.waitMs ?? WAIT_MS);
+  Promise.resolve().then(read).then((got) => { clearTimeout(timer); ok(got); }, () => { clearTimeout(timer); ok(null); });
+});
 // The newest whole copy of a version this page reads (a newer one is left alone; an older one reads through the page's migrations).
-async function newestReadable(host, key) {
-  for (const rec of await wholeCopies(host.db, key)) if (reads(host, headOf(rec.bytes))) return rec;
+async function newestSnapshot(host, key, tm) {
+  for (const rec of host.db ? await wholeCopies(host.db, key, tm) : []) if (reads(host, headOf(rec.bytes))) return rec;
   return null;
+}
+async function newestMirrored(host, key, tm) {
+  for (const rec of host.mirror ? await host.mirror.whole(key, tm) : []) if (reads(host, headOf(rec.bytes))) return rec;
+  return null;
+}
+// What a copy says of when the realm was last saved in it (its own time when the bytes carry none); one dated after now counts for nothing.
+const lastSaved = (rec, tm) => { const at = headOf(rec.bytes)?.at, when = at > 1e12 ? at : rec.at; return when > tm ? -Infinity : when; };
+// The Caddy's mirror (mirror.mjs) is looked at first: its newest whole copy wins only when the realm was saved in it later than in the
+// newest snapshot; else the snapshot. `from` says which one it was. The two are read at once, each in its own race.
+async function newestReadable(host, key) {
+  const tm = host.now();
+  const [snap, mirror] = await Promise.all([
+    within(host, () => newestSnapshot(host, key, tm)), within(host, () => newestMirrored(host, key, tm)),
+  ]);
+  if (mirror && (!snap || lastSaved(mirror, tm) > lastSaved(snap, tm))) return { ...mirror, from: "mirror" };
+  return snap && { ...snap, from: "snapshot" };
 }
 // One first save of the day, after its write succeeded: the copies, then the prune. True when a copy was put.
 async function settle(host, key, before, tm) {
@@ -132,20 +156,24 @@ async function settle(host, key, before, tm) {
 async function bringBack(host, key) {
   if (!isEmpty(host, key)) return null;   // a save that is there is never replaced, whatever state it is in
   const rec = await newestReadable(host, key);
-  if (!rec || !isEmpty(host, key) || given(host)) return null;
+  if (!rec || !isEmpty(host, key)) return null;
   host.store.setItem(key, rec.bytes);
   if (host.store.getItem(key) !== rec.bytes) return null;
   // the day the realm was last saved in it, not the day the copy was taken
   const last = headOf(rec.bytes).at, at = last > 1e12 ? last : rec.at;
-  return { day: dayOf(at), at, wid: rec.wid, key, comp: rec.comp ?? null };
+  return { day: dayOf(at), at, wid: rec.wid, key, comp: rec.comp ?? null, from: rec.from };
 }
 // The whole localStorage is gone: the key whose newest whole copy is the newest of all comes back under its own key.
 async function bringBackAny(host) {
-  const keys = new Set((await host.db.all()).map((rec) => rec.key));
+  const tm = host.now();
+  const [fromDb, fromMirror] = await Promise.all([
+    host.db ? within(host, async () => (await host.db.all()).map((rec) => rec.key)) : [],
+    host.mirror ? within(host, () => host.mirror.keys()) : [],
+  ]);
   let best = null;
-  for (const key of keys) {
+  for (const key of new Set([...(fromDb ?? []), ...(fromMirror ?? [])])) {
     const rec = await newestReadable(host, key);
-    if (rec && (!best || newestFirst(rec, best) < 0)) best = rec;
+    if (rec && (!best || newestFirstAt(tm)(rec, best) < 0)) best = rec;
   }
   return best ? bringBack(host, best.key) : null;
 }
@@ -166,19 +194,15 @@ function keepFirst(host, exclusive, done, key, before) {
 }
 
 // At boot: the bytes come back from the newest whole copy, of `key` or (key null, the whole store empty) of any key.
-// The db gets WAIT_MS; then the game opens as it does without a copy. Never throws.
+// Each store gets WAIT_MS, its own; then the game opens as it does without a copy. Never throws.
 function restoreKey(host, exclusive, done, key) {
-  if (!host.db) return Promise.resolve(null);
-  const run = exclusive(async () => {
+  if (!host.db && !host.mirror) return Promise.resolve(null);
+  return exclusive(async () => {
     try {
       const back = await (key == null ? bringBackAny(host) : bringBack(host, key));
       if (back) done.set(back.key, dayOf(host.now()));
       return back;
     } catch { return null; }   // the game opens as it does without a copy
-  });
-  return new Promise((ok) => {
-    const timer = setTimeout(() => { host.gaveUp = true; ok(null); }, host.waitMs ?? WAIT_MS);
-    run.then((back) => { clearTimeout(timer); ok(back); });
   });
 }
 
@@ -189,29 +213,44 @@ function oneAtATime() {
 }
 
 // host: { db (an adapter, or null: no snapshots are kept), store (getItem, setItem), now(), saveVs (the versions this page reads),
+//   mirror (optional, mirror.mjs: the Caddy's second copy, read at boot, cleared with the snapshots),
 //   who(key) (optional: what a copy keeps of the Companion, to rebuild the Station's map), waitMs (optional, the db's time at boot) }
+// true when the call went through; false when it failed or the db did not answer within the time (a reset must not wait on it)
+function guarded(host, exclusive, fn) {
+  if (!host.db && !host.mirror) return Promise.resolve(true);
+  const run = exclusive(async () => { try { await fn(); return true; } catch { return false; } });
+  return new Promise((ok) => {
+    const timer = setTimeout(() => ok(false), host.waitMs ?? WAIT_MS);
+    run.then((res) => { clearTimeout(timer); ok(res); });
+  });
+}
+// The one erase: each store is tried, whatever the other did; false when either failed.
+function eraseBoth(host, exclusive, onDb, onMirror = onDb) {
+  const calls = [[host.db, onDb], [host.mirror, onMirror]].filter(([store]) => store);
+  return guarded(host, exclusive, async () => {
+    const tried = await Promise.allSettled(calls.map(async ([store, call]) => call(store)));
+    if (tried.some((one) => one.status === "rejected")) throw new Error("erase");
+  });
+}
+
 export function makeSnapshots(host) {
   const db = host.db, done = new Map();
   const exclusive = oneAtATime();
-  // true when the call went through; false when it failed or the db did not answer within the time (a reset must not wait on it)
-  const guarded = (fn) => {
-    if (!db) return Promise.resolve(true);
-    const run = exclusive(async () => { try { await fn(); return true; } catch { return false; } });
-    return new Promise((ok) => {
-      const timer = setTimeout(() => ok(false), host.waitMs ?? WAIT_MS);
-      run.then((res) => { clearTimeout(timer); ok(res); });
-    });
-  };
   const noteWrite = (key, before) => keepFirst(host, exclusive, done, key, before);
   const restoreIfAbsent = (key) => restoreKey(host, exclusive, done, key);   // at boot, before the save is read
   const restoreFromEmpty = () => restoreKey(host, exclusive, done, null);   // at boot, when the whole localStorage is gone
   return {
     noteWrite, restoreIfAbsent, restoreFromEmpty,
-    clearKey: (key) => { done.delete(key); return guarded(() => db.clearKey(key)); },   // the deliberate reset, and the release's reset
+    // the one erase: the snapshots and the Caddy's mirror go together, for every path (a key, several keys, the Station's own reset)
+    // the deliberate reset, and the release's reset
+    clearKey: (key) => { done.delete(key); return eraseBoth(host, exclusive, (store) => store.clearKey(key)); },
     // a reset that erases several keys at once (the pages' own "Reset game" and "Start fresh"): the copies of every key `match` accepts go
-    clearWhere: (match) => { done.clear(); return guarded(() => db.clearWhere(match)); },
+    clearWhere: (match) => { done.clear(); return eraseBoth(host, exclusive, (store) => store.clearWhere(match)); },
     // a committed sleep: the old world's copies go
-    dropWorld: (key, wid) => { done.delete(key); return guarded(() => db.clearWorld(key, wid)); },
+    dropWorld: (key, wid) => {
+      done.delete(key);
+      return eraseBoth(host, exclusive, (store) => store.clearWorld(key, wid), (store) => store.dropWorld(key, wid));
+    },
     list: (key) => (db ? exclusive(() => db.list(key)) : Promise.resolve([])),
   };
 }
@@ -220,6 +259,7 @@ export function makeSnapshots(host) {
 // keys it is about to erase: true when they are gone (or there is no db), false when the clear failed or did not answer in time.
 // Call it before the erase, so nothing is left to bring a realm back at the next load.
 export const clearSnapshotsWhere = (match, { idb, waitMs } = {}) => {
-  let db = null; try { db = idbAdapter(idb); } catch { /* no IndexedDB: no copies */ }
-  return makeSnapshots({ db, waitMs }).clearWhere(match);
+  let db = null, mirror = null;
+  try { db = idbAdapter(idb); mirror = idbAdapter(idb, MIRROR_DB); } catch { /* no IndexedDB: no copies */ }
+  return makeSnapshots({ db, mirror, waitMs }).clearWhere(match);
 };

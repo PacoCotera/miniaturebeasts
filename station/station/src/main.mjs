@@ -4,7 +4,7 @@
 // props in host.mjs.
 import { clock, motion } from "./pixels.mjs";
 import { G, FX, UI, SPECS, msg, save, load, loadSettings, storageChanged, need, docked, hasWorld, bayCrates, aboardCrates, onChange, podById, mibiById, saveKey, probeStorage, restoreSnapshot,
-  takeRestoredLine, switchCompanion, activeCompanion } from "./game.mjs";
+  takeRestoredLine, switchCompanion, activeCompanion, mirrorDock } from "./game.mjs";
 import * as S from "./state.mjs";
 import * as N from "./nursery.mjs";
 import { readOptions } from "../../play/src/options.mjs";
@@ -195,7 +195,10 @@ if (EMBED) window.addEventListener("message", (e) => {   // the play page's shel
     // (its storage event may come after this word)
     if (G.ready) storageChanged();
     if (m.want === true && m.companion) switchCompanion({ id: m.companion.id, name: m.companion.name, pub: m.companion.pub });   // who docked and the key it signs with (trust on first use, companions.mjs)
-    if (typeof m.want !== "boolean" || docked() !== m.want) act("dock"); else dockElsewhere = false;
+    // a dock runs intents/frame.mjs dock: it saves and the mirror takes the copy.
+    // A Station already docked runs none, so the mirror takes the save the Companion's page wrote.
+    if (typeof m.want !== "boolean" || docked() !== m.want) act("dock");
+    else { dockElsewhere = false; if (m.want === true) mirrorDock(); }
     postCaddy(true);
   }
   else if (m.t === "mb-dev") showDev(!!m.on);
