@@ -54,7 +54,6 @@ import { policyOf } from "../../ui/asset-policy.mjs";
 import { pinnedPictures } from "../../ui/specs/derive.mjs";
 import { footOf } from "./moving.mjs";
 
-
 // ---- the pictures ----
 // A picture's pixels for the face: RGBA, straight alpha, with its slice and tile when it is a nine-slice, and its status. `env` reaches the builders (palette lookup).
 let ENV = null;
