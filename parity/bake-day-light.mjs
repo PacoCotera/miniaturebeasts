@@ -6,36 +6,11 @@
 // It writes assets/light/day.json and its source row. usage: node parity/bake-day-light.mjs
 import { readFileSync } from 'node:fs';
 import { sources_write } from '../tools/art-source.mjs';
+import { GRADES, grade } from '../src/render/day-grade.mjs';
 
-export const GRADES = {
-  // cool and low: blue-violet shadows, a little desaturated, a faint warm rim on the lights
-  dawn: { sat: 0.80, gain: 0.97, shade: [90, 135, 150], shade_amt: 0.36, lite: [255, 205, 160], lite_amt: 0.18, rgb: [0.94, 1.00, 1.05] },
-  // fresh and clear: a touch cooler and brighter than midday, greens greener, blue-grey shadows
-  morning: { sat: 1.16, gain: 1.08, shade: [60, 105, 160], shade_amt: 0.20, lite: [250, 245, 190], lite_amt: 0.10, rgb: [0.93, 1.03, 1.10] },
-  // warm gold: yellows and greens lean warm, warmer brown shadows
-  afternoon: { sat: 1.00, gain: 0.99, shade: [125, 85, 45], shade_amt: 0.24, lite: [255, 220, 120], lite_amt: 0.20, rgb: [1.08, 1.01, 0.88] },
-  // the light running out: amber lights, plum shadows, darker and warmer than the afternoon
-  dusk: { sat: 0.92, gain: 0.74, shade: [88, 52, 96], shade_amt: 0.40, lite: [255, 170, 90], lite_amt: 0.26, rgb: [1.10, 0.96, 0.92] },
-  // moonlit: dark and blue, the lights a pale steel, cooler than dusk
-  night: { sat: 0.72, gain: 0.42, shade: [20, 40, 92], shade_amt: 0.50, lite: [150, 180, 235], lite_amt: 0.30, rgb: [0.80, 0.96, 1.22] },
-  // a tree at night (trunk and crown): the night's blue, a step darker, so a crown stands against the ground behind it
-  crown: { sat: 0.70, gain: 0.30, shade: [14, 34, 70], shade_amt: 0.55, lite: [110, 150, 200], lite_amt: 0.22, rgb: [0.78, 0.98, 1.18] },
-};
+export { GRADES, grade };
 
 const unpack = (p) => [(p >> 16) & 255, (p >> 8) & 255, p & 255];
-
-export function grade(c, g) {
-  let [r, gr, b] = c;
-  const l0 = (0.299 * r + 0.587 * gr + 0.114 * b) / 255;
-  const y = 0.299 * r + 0.587 * gr + 0.114 * b;
-  r = y + (r - y) * g.sat; gr = y + (gr - y) * g.sat; b = y + (b - y) * g.sat;
-  r *= g.rgb[0] * g.gain; gr *= g.rgb[1] * g.gain; b *= g.rgb[2] * g.gain;
-  const ws = (1 - l0) ** 2 * g.shade_amt, wl = l0 ** 2 * g.lite_amt;
-  const mix = (v, t, w) => v + (t - v) * w;
-  r = mix(r, g.shade[0], ws); gr = mix(gr, g.shade[1], ws); b = mix(b, g.shade[2], ws);
-  r = mix(r, g.lite[0], wl); gr = mix(gr, g.lite[1], wl); b = mix(b, g.lite[2], wl);
-  return [r, gr, b].map((v) => Math.max(0, Math.min(255, v)));
-}
 
 // CIE Lab of an 0..255 red, green, blue: the distance the snap measures, so a colour goes to the palette's nearest by eye, not by raw channels.
 function lab(c) {

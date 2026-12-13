@@ -13,7 +13,7 @@ import {
 import { mibiReq, mibiPictureOf, figureOf as roomBoxOf, restOf, hash as seedOf } from "./home-props.mjs";
 import { landPatch, landCreatures } from "../land-files.mjs";
 import { shownMarks, offerMarks, cardTexts, asking, askView } from "./yourland-mark.mjs";
-import { landGain } from "../light-grade.mjs";
+import { landGain, landLight } from "../light-grade.mjs";
 import { diaryPanel } from "./diary-panel.mjs";
 import { wordsAt } from "./land-words.mjs";
 import { placeAt, herPoint, figureAt, spreadOthers } from "../land-stand.mjs";
@@ -417,7 +417,7 @@ export function landView(view, model, spec, req) {
   const marks = ringed ? ringAndLabel(ringed, zone, texts) : { ring: null, label: null };
   const pic = {
     size: zone.rect.slice(2), at: zone.at, ground: zone.ground, patch: id, figures, badges, ...marks,
-    plate: none ? zone.empty.plate : null, marks: shownMarks(st, id, zone),
+    plate: none ? zone.empty.plate : null, marks: shownMarks(st, id, zone), light: landLight(model.light),
   };
   if (none) texts.push(wordsAt(Sg.empty, zone.empty.x, zone.empty.w, zone.empty.baseline, zone.empty.role));
   const stage = req({ kind: "landview", id: `landview:${id}:${hash(JSON.stringify(pic))}`, ...pic });
@@ -478,7 +478,7 @@ function offerView(view, model, spec, req) {
   const outlines = free.flatMap((one, index) => (index === at ? [] : [rectOf(one.cell)]));
   const pic = {
     size: zone.rect.slice(2), at: zone.at, ground: tag.ground, patch: first, figures, marks, badges: [], ring: null, label: null,
-    plate: tag.plate,
+    plate: tag.plate, light: landLight(model.light),
     drawnBack: { scale: lay.scale, mist: tag.mist, places, frame: { rect: rectOf(ringed.cell), ...tag.frame }, outlines, dash: tag.dash },
   };
   const texts = offerTexts(zone, Sg, kind, next, free.length);
