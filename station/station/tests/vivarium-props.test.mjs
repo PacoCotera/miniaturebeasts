@@ -226,7 +226,7 @@ test("R4b a traveller home: it is fresh (roomSince = now pins it among the five)
   assert.deepEqual(validate(b.props, schema), []);
 });
 
-test("S5 step 2: Add a feature in the Reeds room: the spots walk, one panel row, the pool built and the pool being built, all in valid props that name no rectangle", () => {
+test("S5 step 2: Add a feature in the Reeds room: the spots walk, the panel rows (the pool and the reed bed), the pool built and the pool being built, all in valid props that name no rectangle", () => {
   const w = roomsWorld(2); w.st.face.room = 1; w.st.e = 9; inRoom(w, 1, 3); w.st.settings;
   const FE = "../src/features.mjs";
   return import(FE).then((F) => {
@@ -235,10 +235,11 @@ test("S5 step 2: Add a feature in the Reeds room: the spots walk, one panel row,
     // open on spot 2: five spot targets, one row, the card the panel, the line ✓ Pick a spot
     b = build(w, sv0(), { feat: { spot: 2 } });
     assert.deepEqual(validate(b.props, schema), []);
-    assert.deepEqual(b.props.focus.targets.map((t) => t.id), ["spot.0", "spot.1", "spot.2", "spot.3", "spot.4", "feat.pool"]);
-    assert.equal(b.props.focus.cur, "spot.2"); assert.equal(b.props.regions.card.state, "feature"); assert.equal(b.props.regions.card.rows.length, 1);
+    assert.deepEqual(b.props.focus.targets.map((t) => t.id), ["spot.0", "spot.1", "spot.2", "spot.3", "spot.4", "feat.pool", "feat.reedbed"]);
+    assert.equal(b.props.focus.cur, "spot.2"); assert.equal(b.props.regions.card.state, "feature"); assert.equal(b.props.regions.card.rows.length, 2);
     assert.equal(b.props.regions.card.rows[0].name, "Wading pool"); assert.match(b.props.regions.card.words, /spot 3 of 5/); assert.equal(b.props.regions.room.rings.items.filter((r) => r.state === "picked").length, 1);
     assert.equal(b.line.ok, "Pick a spot");
+    b = build(w, sv0(), { feat: { spot: 2 }, focus: "feat.reedbed" }); assert.equal(b.line.ok, "Build the reed bed"); assert.equal(b.line.price, "⚡ 1"); assert.equal(b.line.need, "it takes 3 min");
     b = build(w, sv0(), { feat: { spot: 2 }, focus: "feat.pool" }); assert.equal(b.line.ok, "Build the wading pool"); assert.equal(b.line.price, "⚡ 2"); assert.equal(b.line.need, "it takes 3 min"); assert.ok(!b.line.dim);
     // short of Energy: the row is dim, the line says what is short, nothing is taken
     w.st.e = 1; b = build(w, sv0(), { feat: { spot: 0 }, focus: "feat.pool" }); assert.equal(b.line.dim, true); assert.equal(b.props.regions.card.rows[0].dim, true); assert.equal(w.st.e, 1);
@@ -250,5 +251,21 @@ test("S5 step 2: Add a feature in the Reeds room: the spots walk, one panel row,
     b = build(w, sv0(), { now: TF + 3 * 60000 }); const it = b.props.regions.room.features.items[0];
     assert.deepEqual([it.state, it.size, it.pic], ["built", "front", "room-reeds-pool-front-day-388x194"]); assert.deepEqual(validate(b.props, schema), []);
     assert.ok(b.requests.some((r) => r.id === it.pic), "the picture is requested");
+  });
+});
+test("S5 step 3: Add a feature in Boulders lists turf, the rock shelf and the shingle bank, each with its price, time and faces; Roots and Ferns show no way in", () => {
+  const w = roomsWorld(4); w.st.face.room = 2; w.st.e = 9; inRoom(w, 2, 3);
+  return import("../src/features.mjs").then((F) => {
+    let b = build(w, sv0(), { feat: { spot: 0 } });
+    assert.deepEqual(validate(b.props, schema), []);
+    assert.deepEqual(b.props.focus.targets.map((t) => t.id), ["spot.0", "spot.1", "spot.2", "spot.3", "spot.4", "feat.turf", "feat.shelf", "feat.shingle"]);
+    assert.deepEqual(b.props.regions.card.rows.map((r) => [r.name, r.likes, r.price, r.time]), [["Turf", "grass", "⚡ 1", "3 min"], ["Rock shelf", "rock", "⚡ 2", "3 min"], ["Shingle bank", "shore", "⚡ 2", "3 min"]]);
+    assert.match(b.props.regions.card.words, /Boulders · spot 1 of 5 · has rock and grass/);
+    b = build(w, sv0(), { feat: { spot: 0 }, focus: "feat.shelf" }); assert.equal(b.line.ok, "Build the rock shelf"); assert.equal(b.line.price, "⚡ 2");
+    // built: a done turf is its picture, in the shown room's light
+    const TF = Date.UTC(2026, 11, 13, 12); F.buildFeature(w.st, w.settings, { room: 2, spot: 3, kind: "turf", now: TF });
+    b = build(w, sv0(), { now: TF + 3 * 60000 }); const it = b.props.regions.room.features.items[0];
+    assert.deepEqual([it.kind, it.state, it.size, it.pic], ["turf", "built", "back", "room-boulders-turf-back-day-184x58"]); assert.deepEqual(validate(b.props, schema), []);
+    for (const room of [0, 3]) { w.st.face.room = room; b = build(w, sv0(), { focus: "room." + room }); assert.notEqual(b.line.ok, "Add a feature", "no way in"); }
   });
 });
