@@ -63,8 +63,6 @@ void word_topBar(void) {
   v_region("top", LAYER_CHROME);
   snprintf(c, 24, "%s", v_scol(F, "colours.chrome")); kit_panel("top", r[0], r[1], r[2], r[3], c, NULL, NULL, bar);
   snprintf(c, 24, "%s", v_scol(F, "colours.rule")); kit_hairline("top.rule", r[0], r[1] + r[3] - 1, bar ? 0 : r[2], c, 0, NULL);
-  snprintf(c, 24, "%s", v_scol(F, "colours.topRule"));
-  for (int i = 0; i < spec_len(F, "regions.topRules.x"); i++) { char p[64], id[32]; snprintf(p, sizeof p, "regions.topRules.x.%d", i); snprintf(id, sizeof id, "top.sep.%d", i); int y0 = v_si(F, "regions.topRules.y0", 0), y1 = v_si(F, "regions.topRules.y1", 0); kit_hairline(id, v_si(F, p, 0), y0, y1 - y0, c, 1, NULL); }
   /* where you are: the room's mark, then the one word */
   v_name("title");   /* the top bar's marks (room, companion, face, sun): each picture's layer is its asset's */
   char screen[32], room[24]; spec_str(P, "frame.top.screen", screen, sizeof screen);
@@ -81,6 +79,7 @@ void word_topBar(void) {
   v_run_t title = v_say_run("top.title", s, tt[0], v_role_cap_in(tt[1], tt[3], trole), trole, tg, V_ALIGN_LEFT);
   /* the readout after the title (props frame.top.readout { text, mark }): its nodes only when the props carry it. The text's cap is centred in the title's zone as every 16 px run of the bar,
      the mark (when named) first, centred on the text's cap; the text is cut with an ellipsis to end by regions.top.readout.end. A mark not on the face draws nothing and the text does not move. */
+  int ro_end = 0;   /* where the readout text ends, for the first thin divider */
   { const char *ro = spec_raw(P, "frame.top.readout", NULL);
     if (ro && *ro == '{') {
       char rrole[24]; snprintf(rrole, sizeof rrole, "%s", v_sstr(F, "regions.top.readout.role"));
@@ -90,8 +89,12 @@ void word_topBar(void) {
       spec_str(P, "frame.top.readout.text", txt, sizeof txt); v_role_clip(txt, v_si(F, "regions.top.readout.end", 0) - x, rrole, cut, sizeof cut);
       v_region("title", LAYER_TYPE);
       v_say("top.readout.text", cut, x, top, V_ANCHOR_CAP, rrole, tg, V_ALIGN_LEFT);
+      ro_end = x + v_role_width(cut, rrole);
     } }
   v_inline_end();   /* the title's group closes after its readout (T8: title → readout 12) */
+  /* the thin dividers of the bar: at regions.topRules.x at the least, and the first just after a readout that runs past it (readout.gap px), so a long place word is never cut by it */
+  v_region("top", LAYER_CHROME); snprintf(c, 24, "%s", v_scol(F, "colours.topRule"));
+  for (int i = 0; i < spec_len(F, "regions.topRules.x"); i++) { char p[64], id[32]; snprintf(p, sizeof p, "regions.topRules.x.%d", i); snprintf(id, sizeof id, "top.sep.%d", i); int y0 = v_si(F, "regions.topRules.y0", 0), y1 = v_si(F, "regions.topRules.y1", 0), sx = v_si(F, p, 0); if (i == 0 && ro_end + v_si(F, "regions.top.readout.gap", 0) > sx) sx = ro_end + v_si(F, "regions.top.readout.gap", 0); kit_hairline(id, sx, y0, y1 - y0, c, 1, NULL); }
   /* what you hold, centred on 512 */
   static const char K[3] = { 'e', 'd', 's' }; static const char *ICON[3] = { "energy", "data", "essence" };
   int M_icon = v_si(F, "regions.materials.icon", 0), M_gap = v_si(F, "regions.materials.gap", 0), M_between = v_si(F, "regions.materials.between", 0), M_centre = bar_centre();
