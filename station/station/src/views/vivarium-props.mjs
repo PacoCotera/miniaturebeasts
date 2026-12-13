@@ -136,7 +136,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   const residents = lw.residents.slice().sort((a, b) => order.get(a.id) - order.get(b.id));
   const marked = (one) => {   // the disc on her figure, and an elder's family mark in her name tag
     const mb = S.mibiById(st, +one.id), key = markOf(st, sv, mb, settings);
-    if (key && key !== "elder") one.mark = markPic(key);   // an elder has no disc on her figure, selected or not: her mark is in her name tag only
+    if (key && key !== "elder") one.mark = markPic(key);   // an elder has no disc on her figure
     if (S.mibiStage(st, mb, settings) === "elder") one.tagMark = markPic("elder");
   };
   residents.forEach(marked);
