@@ -82,7 +82,7 @@ test("a patch not loaded is LandPending", () => { assert.throws(() => landPatch(
 
 test("the keys: ← returns to the Vivarium as it was", () => {
   const went = [], viv = { f: "rail.tucked", filter: "tucked", view: "wall", row0: 3, pick: null, prev: null };
-  const h = { st: { mibis: [] }, ui: { pods: { view: "nursery", page: 4 }, viv: { ...viv } }, goto: (s) => { went.push(s); if (s === "vivarium") Object.assign(h.ui.viv, { filter: "all", f: null, row0: 0 }); } };
+  const h = { st: { mibis: [], landmark: "reeds" }, ui: { pods: { view: "nursery", page: 4 }, viv: { ...viv } }, goto: (s) => { went.push(s); if (s === "vivarium") Object.assign(h.ui.viv, { filter: "all", f: null, row0: 0 }); } };
   openLand(h); assert.deepEqual([h.ui.pods.view, h.ui.pods.page, went.at(-1)], ["land", null, "pods"]);
   landIntent(h, null, "back"); assert.deepEqual(went, ["pods", "vivarium"]); assert.deepEqual(h.ui.viv, viv, "the wall as it was left, the ring on the row"); assert.equal(h.ui.pods.view, "nursery");
 });
