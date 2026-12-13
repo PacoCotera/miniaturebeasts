@@ -8,7 +8,8 @@ import { seedFromText } from "../../core/base/random.mjs";
 
 // the shipped patches, in the order the seed picks from (tools/land-patches/README.md: where each came from)
 export const LAND_PATCHES = ["7-26", "1-75", "3-289", "7-98", "2-222", "6-198", "2-266", "6-199"];
-// The kinds' own home grounds (land-patch-home-1), made by the patch tool; they join a land for their kind and are never the seed's first patch.
+// The kinds' own home grounds (land-patch-home-1), made by the patch tool; they join a land for their kind
+// and are never the seed's first patch.
 export const HOME_PATCHES = ["3-190", "2-11"];
 
 export function landSeed(st) {

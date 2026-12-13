@@ -431,7 +431,7 @@
    "land": {
     "foot": "Your land",
     "waits": "A patch waits to join",
-    "offer": {"head": "{A} {Kind} is home", "body": {"S02": "Ground of their own can join your land.", "S03": "Their rock field can join your land.", "S07": "Their fells can join your land."}, "join": "Join here", "notYet": "Not yet", "where": "east of {ground}"},
+    "offer": {"head": "{Article} {Kind} is home", "body": {"S02": "Ground of their own can join your land.", "S03": "Their rock field can join your land.", "S07": "Their fells can join your land."}, "join": "Join here", "notYet": "Not yet", "where": "east of {ground}"},
     "head": "Your land \u00b7 {ground}",
     "ground": {"note": "The words of each patch's ground, one table by the kind the patch belongs to (the first is the Loika's); a true ground name replaces a line here later.", "S01": "the meadow", "S02": "the Untuva's ground", "S03": "the rock field", "S07": "the fells"},
     "doingOn": {"walk": "walking on {ground}", "rest": "resting on {ground}"},
