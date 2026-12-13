@@ -1094,7 +1094,7 @@ static void glass_group(const char *cur) {
         if (wk && wk->wsent != wade) { char wb[96]; wk->wsent = wade; snprintf(wb, sizeof wb, "{\"t\":\"wade\",\"id\":\"%s\",\"on\":%d}", e->id, wade); wire_emit(wb); }   /* the host hears when she steps in and when she leaves */
         if (wade) {   /* cut at the ankle by the water line (the figure's rows), her ankle row on the pool's foot line; small ripples round the legs */
           int fh = e->box[3], cut = fh * g_wade_ankle / 100, top = e->box[1] - e->draw[1], fx = e->box[0] + e->box[2] / 2, rw = e->box[2] * 3 / 10 > 8 ? e->box[2] * 3 / 10 : 8, rh = rw / 4 > 3 ? rw / 4 : 3, feet = e->box[1] + fh - 1;
-          v_name("resident"); v_sprite_window(v_fmt("g.%s", e->id), e->pic, 0, 0, e->draw[0], y + (fh - cut - 1), e->draw[2], top + cut + 1);
+          v_name("resident"); v_sprite_window(v_fmt("g.%s", e->id), e->pic, 1, 0, e->draw[0] + 1, y + (fh - cut - 1), e->draw[2] - 1, top + cut + 1);   /* source (1, 0): a window at the origin would be a stretch (vocab v_sprite_window); the picture's first column is clear */
           for (int r = 0; r < 2; r++) { char ops[96]; snprintf(ops, sizeof ops, "[[\"oval\",0,0,%d,%d,\"#d4ecee\"]]", rw, rh); v_composed(v_fmt("g.%s.r%d", e->id, r), fx + (r ? 1 : -1) * e->box[2] / 5 - rw / 2, feet - rh / 2, rw, rh, ops); }
           v_name("resident.lamp"); build_waitingLamp(v_fmt("g.%s.lamp", e->id), e->box[0] + e->box[2] - 12, ly, e->waiting);
           if (g_viv) { int ink[4] = { e->box[0], e->box[1] - up, e->box[2], e->box[3] }; disc_draw(v_fmt("g.%s", e->id), e->mark, ink, glass); pick_draw(e, up); }
