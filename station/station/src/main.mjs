@@ -41,7 +41,7 @@ Object.assign(hooks, { wake: () => caddy.wake(), afterSave: () => { if (G.st.out
 let lastT = null;
 function frame(t) {
   clock.now = t; const dt = lastT == null ? 0 : t - lastT; lastT = t;
-  if (G.ready && CORE.face) { tick(t, dt); updateCaddy(); postFocus(); if (CORE.lastProps != null && typeof bootDone === "function") bootDone(); }   // the load bar goes when the first screen's props are out
+  if (G.ready && CORE.face) { tick(t, dt); updateCaddy(); postFocus(); if (CORE.lastProps != null && typeof bootDone === "function") bootDone(); if (CORE.lastProps != null && G.restoredLine) { msg(G.restoredLine, 8000); G.restoredLine = null; } }   // the load bar goes when the first screen's props are out
   requestAnimationFrame(frame);
 }
 // ?embed: where the focus ring is, for the play page's phone window (it pans to keep the ring's target in view); box null when the screen shows no ring. Posted when it changes.
@@ -236,8 +236,7 @@ const bootDone = () => { if (bootBar) bootBar.hidden = true; };
 const ready = Promise.all([loadFrames(), bootAssets({ test: TEST, onProgress: (done, total) => { if (bootBar && total > 0) { bootBar.max = total; bootBar.value = done; } } }), faceUp]).then(async ([info]) => {
   await faceBoot();
   loadSettings(); await restoreSnapshot(); load(); probeStorage();
-  // a page that cannot write says so at once (NOTICE_WORDS.saveFailed), not at the first dock; a realm brought back says so on the plate
-  if (G.restoredLine) { msg(G.restoredLine, 8000); G.restoredLine = null; }
+  // a page that cannot write says so at once (NOTICE_WORDS.saveFailed), not at the first dock; a realm brought back says so on the plate once the first screen is up (frame())
   UI.lastInput = performance.now(); G.ready = true;
   loadRoomsInBackground();   // the other rooms, now that the first screen can draw (the room after the shown one first; 16 in flight)
   buildDevPanel((inShell && parent.document.getElementById("devStation")) || $("devPanel"), { changed: refreshDev, openCrates: () => { CORE.host.goto("cargo"); cargo.openBay(CORE.host); }, motionProof: () => startScene(sceneHost(), clock.now), endMotionProof: () => endScene(sceneHost()) });
