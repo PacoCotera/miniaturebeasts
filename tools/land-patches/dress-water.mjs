@@ -73,6 +73,18 @@ export function willows(dress) {
   }
 }
 
+// ---- the river's two small finds, at fixed tiles of their patch: the ford of stepping stones across the east river and the drowned
+// stump in the open shallow pool. Stones and stump stand in shallow water, so the tiles keep their class (water, walkable as before). ----
+const FINDS = { '4-7': [['ford', 43, 19], ['drowned-stump', 17, 15]] };
+
+export function river_finds(dress, home) {
+  for (const [name, tx, ty] of FINDS[home] ?? []) {
+    const piece = dress.art[name], x = tx * TILE + TILE / 2, y = ty * TILE + TILE - 6, box = foot(piece, x, y);
+    if (!is_free(dress, box, on_letters('sh'))) throw new Error(name + ': its tile (' + tx + ',' + ty + ') is not free');
+    take(dress, box); dress.props.push([y, piece, x]);
+  }
+}
+
 export function dress_water(dress) {
   for (let ty = 0; ty < PATCH_ROWS; ty++) {
     for (let tx = 0; tx < PATCH_COLS; tx++) {

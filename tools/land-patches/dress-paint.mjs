@@ -8,7 +8,7 @@ import { pieces_load, SPLIT_STONE } from './pieces.mjs';
 import {
   TREE, REED_SHORE, REED_WATER, ROCK_ZONES, ROCK_BETWEEN, FLOOR_ZONES, FLOOR_BETWEEN, pick, kind_of,
 } from './dress-pieces.mjs';
-import { dress_water, willows } from './dress-water.mjs';
+import { dress_water, willows, river_finds } from './dress-water.mjs';
 import { landmark_spot, boulder_groups, wind_pines, rock_scenery } from './dress-rocks.mjs';
 
 const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -179,7 +179,7 @@ export function paint(img, plan, rows, pal, options) {
   if (plan.rock || plan.water) dress.art = pieces_load(pal);
   if (plan.rock) dress_rock(dress);
   if (plan.floor) dress_floor(dress);
-  if (plan.water) { dress_water(dress); willows(dress); }
+  if (plan.water) { dress_water(dress); willows(dress); river_finds(dress, options.seed + '-' + options.cell); }
   if (dress.spot && options.landmark) landmark_prop(dress, options.landmark);
   draw_props(dress);
   return { landmark: dress.spot };
