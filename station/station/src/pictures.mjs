@@ -265,7 +265,7 @@ export function registerPictures(reqs, env) {
         while (LANDVIEW_SHOWN.length > 2) { const old = LANDVIEW_SHOWN.shift(); dropAsset(old); DROPPED.push(old); }
         if (hasAsset(r.id)) break;
         put(r.id, width, height, null, () => {
-          const t0 = performance.now(), hands = { placeOf: landPlace, pixelsOf: assetOf, otherOf: () => landPatch(r.other) };
+          const t0 = performance.now(), hands = { placeOf: landPlace, pixelsOf: assetOf, otherOf: (id) => landPatch(id) };
           const made = landPicture(r, landPatch(r.patch), landCreatures(), hands);
           console.log(`# land ${r.id}: rendered in ${(performance.now() - t0).toFixed(1)} ms (${r.figures.length} figures)`);
           return made;

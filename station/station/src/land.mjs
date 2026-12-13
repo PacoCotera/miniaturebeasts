@@ -37,8 +37,31 @@ export const JOIN_ORDER = {
   S03: ["3-190", "7-26", "3-289"],    // Tuikis: the rock field, then rock ground
   S07: ["2-11", "2-222", "3-289"],    // Azkon: the fells, then shore
 };
-// Every patch of the land in the order they joined: the first, then the joined ones.
-export const patchesOf = (st) => [{ id: landPatchOf(landSeed(st)), kind: FIRST_KIND }, ...(st.patches ?? [])];
+// Every patch of the land in the order they joined: the first, then the joined ones. Each has its place (land-places-1): `cell`,
+// [column, row] on the land's grid of patch places; the first patch is [0, 0], east is +column, south is +row. A patch joined before
+// the places existed has none saved: it sits in the row to the east, the nth joined at [n, 0].
+export const patchesOf = (st) => [
+  { id: landPatchOf(landSeed(st)), kind: FIRST_KIND, cell: [0, 0] },
+  ...(st.patches ?? []).map((one, at) => ({ ...one, cell: one.cell ?? [at + 1, 0] })),
+];
+// The free places a joining patch can take (land-places-1): the places that touch the land, east, north, west, south of the first patch
+// first, then those touching the other patches, nearest the first patch first; at most `PLACES_OFFERED`. Each is { cell, side (which
+// side of `by` it is on: east, north, west, south), by (the id of the patch it touches) }.
+export const PLACES_OFFERED = 3;
+const SIDE_STEPS = [["east", [1, 0]], ["north", [0, -1]], ["west", [-1, 0]], ["south", [0, 1]]];
+export function freePlaces(st) {
+  const patches = patchesOf(st), seen = new Set(patches.map((one) => one.cell.join(",")));
+  const free = (one) => SIDE_STEPS.flatMap(([side, [dc, dr]]) => {
+    const cell = [one.cell[0] + dc, one.cell[1] + dr], key = cell.join(",");
+    if (seen.has(key)) return [];
+    seen.add(key);
+    return [{ cell, side, by: one.id }];
+  });
+  const [first, ...rest] = patches;
+  const near = (one) => Math.abs(one.cell[0]) + Math.abs(one.cell[1]);
+  const later = rest.flatMap(free).sort((one, two) => near(one) - near(two));   // a stable sort: ties keep the order they joined
+  return [...free(first), ...later].slice(0, PLACES_OFFERED);
+}
 // The kind a patch belongs to (the kind it joined for; the first patch is the Loika's).
 export const kindOfPatch = (st, id) => patchesOf(st).find((one) => one.id === id)?.kind ?? FIRST_KIND;
 // The patch a mibi of `species` stands on: the one that joined for her kind, else the first.
@@ -49,11 +72,13 @@ export const joinFor = (st, species) => (patchesOf(st).some((one) => one.kind ==
 // The first of `kinds` (species of the mibis on the land) whose patch has not joined and could (null: none waits).
 export const waitingKind = (st, kinds) => kinds.find((kind) => joinFor(st, kind)) ?? null;
 // The land as it would be with the patch for `species` joined (st itself is not changed).
-export const withJoined = (st, species) => ({ ...st, patches: [...(st.patches ?? []), { id: joinFor(st, species), kind: species }] });
-// The patch joins for good.
-export function joinPatch(st, species) {
+export const withJoined = (st, species, cell) => ({
+  ...st, patches: [...patchesOf(st).slice(1), { id: joinFor(st, species), kind: species, cell }],
+});
+// The patch joins for good, at the place `cell` (a joined patch keeps its place; one saved without a place is written down as it sits).
+export function joinPatch(st, species, cell) {
   const id = joinFor(st, species);
-  if (id) (st.patches ??= []).push({ id, kind: species });
+  if (id) st.patches = [...patchesOf(st).slice(1), { id, kind: species, cell }];
   return id;
 }
 
