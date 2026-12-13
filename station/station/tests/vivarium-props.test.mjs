@@ -148,9 +148,9 @@ test("the focus at rest (§3): the room view's targets are the present mibis in 
 
 
 
-test("the way in (§7): an empty room puts the ring on its chip and the card keeps the last mibi seen; every mibi away: the ring on the chip; no mibi at all: the nursery", () => {
-  { const w = roomsWorld(2), a = inRoom(w, 0, 3); w.st.face.room = 1; const b = build(w, sv0(), { last: a[1].id }); assert.deepEqual([b.props.state, b.props.focus.cur, b.props.regions.card.name], ["empty", "room.1", a[1].name]);
-    const c = build(w, sv0()).props.regions.card; assert.deepEqual([c.state, c.name, c.plates.length], ["mibi", a[0].name, 5], "none seen yet: the house's first, never a blank card"); }
+test("the way in (§7): an empty room puts the ring on its chip and the card is of no mibi (none of that room); every mibi away: the ring on the chip; no mibi at all: the nursery", () => {
+  { const w = roomsWorld(2), a = inRoom(w, 0, 3); w.st.face.room = 1; const b = build(w, sv0(), { last: a[1].id }); assert.deepEqual([b.props.state, b.props.focus.cur, b.props.regions.card.name], ["empty", "room.1", ""]);
+    const c = build(w, sv0()).props.regions.card; assert.deepEqual([c.state, c.name, c.plates.length], ["none", "", 0], "an empty room: no card of a mibi of another room"); }
   { const w = roomsWorld(1), a = inRoom(w, 0, 2); dock(w.st, false); const b = build(w, sv0({ carried: a.map((m) => m.id) })); assert.deepEqual([b.props.state, b.props.focus.cur, b.props.regions.residents.length], ["rest", "room.0", 0]); }
   { const w = roomsWorld(3), a = inRoom(w, 0, 2); inRoom(w, 2, 2); w.st.face.room = 2; assert.equal(build(w, sv0()).props.regions.room.id, "boulders"); assert.deepEqual(build(w, sv0()).props.regions.window.edge.crop, [178, 96]); void a; }
 });

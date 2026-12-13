@@ -163,7 +163,12 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   // the card keeps the last mibi seen: the one under the ring, else the last the card showed, else the one last seen up close, else the first of the house (the card is never blank while there is a mibi)
   const cid = cardFrom(cur), entryMibi = idOf((m.seen != null ? targetOf(m.seen) : null) ?? firstMibi), byId = (id) => { const x = id != null ? S.mibiById(st, id) : null; return x && !x.released ? x : null; };
   const houseFirst = () => { for (let i = 0; i < nRooms; i++) { const r = S.inRoom(st, i).slice().sort((a, b) => (a.slot ?? 0) - (b.slot ?? 0)); if (r.length) return r[0]; } return tuckedList[0] ?? all[0] ?? null; };
-  const cmb = cid != null ? byId(cid) : byId(m.last) ?? byId(entryMibi) ?? byId(m.seen) ?? houseFirst();
+  // on a room's tab the card is of a mibi of that room only: one in it, else one tucked away from it, else none
+  const inHere = (x) => x && (x.room === shown || (S.inStore(x) && x.tucked.from === shown)), onTab = /^room\./.test(cur ?? "");
+  const here = (x) => (inHere(x) ? x : null);
+  const cmb = cid != null ? byId(cid)
+    : onTab ? here(byId(m.last)) ?? here(byId(entryMibi)) ?? here(byId(m.seen)) ?? S.inRoom(st, shown)[0] ?? tuckedList.find(inHere) ?? null
+    : byId(m.last) ?? byId(entryMibi) ?? byId(m.seen) ?? houseFirst();
   let card, plates = [];
   if (!all.length) {
     card = { state: "empty", name: Sg.card.empty, looks: [], mark: "", words: "", picture: "", plates: [{ id: "plate.nursery", verb: Sg.plate.nursery, price: "", held: false }], why: Sg.why.nursery };

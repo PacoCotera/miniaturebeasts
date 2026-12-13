@@ -20,6 +20,15 @@ export function tile_at(dress, tx, ty) {
   return tx < 0 || ty < 0 || tx >= PATCH_COLS || ty >= PATCH_ROWS ? '' : dress.ground[ty * PATCH_COLS + tx];
 }
 
+// the tiles of the patch's inside (from row 3, two columns in from each side) that `test(tx, ty)` accepts
+export function inner_tiles(test) {
+  const cells = [];
+  for (let ty = 3; ty < PATCH_ROWS - 1; ty++) {
+    for (let tx = 2; tx < PATCH_COLS - 2; tx++) if (test(tx, ty)) cells.push([tx, ty]);
+  }
+  return cells;
+}
+
 // a foot box: 0.7 of the sprite's width by a quarter of its height, ending at the anchor
 export function foot(spr, x, y) {
   const fw = Math.max(2, Math.round(spr.width * 0.7)), fh = Math.max(2, Math.round(spr.height / 4));
