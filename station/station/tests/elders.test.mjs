@@ -80,12 +80,14 @@ test("old saves: an elder by the old turn clock stays an elder, with no day and 
   const again = structuredClone(st); S.normalize(again, T0 + 1); assert.deepEqual(again.mibis.map((m) => m.elder), st.mibis.map((m) => m.elder), "written once");
 });
 test("a new game never runs the old clock: an adult grown by care stays adult through 20 turns of load and save", () => {
-  const st = S.newStation("w9", 0, T0); st.mibis = [{ id: 1, name: "Wren", born: 0, grownTurn: 2, parents: null, room: 0, slot: 1 }, { id: 2, name: "Seeded", born: 0, parents: null, room: 0, slot: 2 }];
+  const st = S.newStation("w9", 0, T0), at = { parents: null, room: 0 };
+  st.mibis = [{ id: 1, name: "Wren", born: 0, grownTurn: 2, slot: 1, ...at }, { id: 2, name: "Seeded", born: 0, slot: 2, ...at }];
   for (let t = 1; t <= 20; t++) { st.turn = t; S.normalize(st, T0); }
   assert.deepEqual(st.mibis.map((m) => [m.elder, S.mibiStage(st, m, settings)]), [[undefined, "adult"], [undefined, "adult"]]);
 });
 test("an old save's 16-turn elder is kept once; a mibi who grows after that load is not turned by turns", () => {
-  const st = family(); st.mibis = st.mibis.slice(0, 2); st.turn = 30; delete st.eldersByFamily; st.mibis[1].born = 20; st.mibis[1].grownTurn = 22;
+  const st = family(); st.mibis = st.mibis.slice(0, 2); st.turn = 30; delete st.eldersByFamily;
+  st.mibis[1].born = 20; st.mibis[1].grownTurn = 22;
   S.normalize(st, T0); assert.equal(st.eldersByFamily, true); assert.equal(byName(st, "Wren").elder.turn, 18);
   st.turn = 60; S.normalize(st, T0); assert.equal(byName(st, "Kenya").elder, undefined, "grown at 22, the clock is not read again");
 });

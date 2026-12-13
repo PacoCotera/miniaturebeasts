@@ -168,7 +168,8 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   if (!cur && m.focus == null && m.seen != null) cur = targetOf(m.seen);
   if (!cur && !all.length) cur = "plate.nursery";
   if (!cur) cur = state === "empty" ? lit : firstMibi ?? lit;
-  const elderDisc = markPic("elder");   // an elder not selected has no disc floating on her figure: her mark shows in her name tag (the other states keep their discs)
+  // an elder not selected has no disc floating on her figure: her mark shows in her name tag (the other states keep their discs)
+  const elderDisc = markPic("elder");
   for (const one of [...residents, ...lw.sleepers]) if (one.mark === elderDisc && "resident." + one.id !== cur) delete one.mark;
 
   // ---- the card ----

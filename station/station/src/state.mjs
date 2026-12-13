@@ -266,8 +266,7 @@ export function normalize(st, now = Date.now()) {
     if (!Number.isInteger(m.since) || m.since <= 0) { delete m.since; delete m.sinceFloor; if (now >= GOOD_CLOCK) { m.since = now; m.sinceFloor = true; } }   /* an older save holds no clock for the mibi: it has been yours for at least this long, written once and never again (additive, no schema bump); an unset clock writes nothing and the first good one does */
     if (!(m.growAt > 0) && m.grownTurn == null && (st.turn | 0) - (m.born || 0) < JUVENILE_TURNS && now >= GOOD_CLOCK) m.growAt = now + GROW_UP_MS;   /* a young mibi in a save with no hatch clock counts its two hours from this load (additive, no schema bump) */
     m.plays = m.plays > 0 ? m.plays | 0 : m.tends > 0 ? m.tends | 0 : 0; if (m.grownTurn === undefined) m.grownTurn = null;   /* plays: the Companion's Play together count; an older save back-fills it once from its tends, which stay unread (additive, no schema bump) */ }
-  if (!st.eldersByFamily) { keepOldElders(st); st.eldersByFamily = true; }   /* a save from the turn clock keeps the elders it made, once (nothing a save holds is taken away); a new game and every later load skip it */
-  for (const m of st.mibis) pageOf(m);   /*  her page's state: an older mibi keeps what it had read (looked, doings fully sighted); additive, no schema bump */
+  keepOldElders(st); for (const m of st.mibis) pageOf(m);   /* her page's state: an older mibi keeps what it had read (looked, doings fully sighted); additive, no schema bump */
   if (!Array.isArray(st.roomMeta)) st.roomMeta = []; if (!Array.isArray(st.finds)) st.finds = [];   /* each room's theme and settling, and the themed finds held at home (rooms-rules.json; additive, no schema bump): a room with no entry is the i-th theme, settled */
   if (!Array.isArray(st.carryReqs)) st.carryReqs = []; if (!(st.carrySeq >= 0)) st.carrySeq = 0; if (!(st.carryRefusedSeen >= 0)) st.carryRefusedSeen = 0;
   delete st.bench;   /* the bench's day ledger is gone (2026-11-03): an older save's copy is dropped, nothing else changes */
@@ -464,8 +463,10 @@ function oldClockElderTurn(st, mibi) {
   const at = (mibi.born || 0) + JUVENILE_TURNS + OLD_ELDER_TURNS;
   return !(mibi.growAt > 0) && turn >= at ? at : null;
 }
-// Written once, with no day and no one through whom (nothing the old clock knew).
+// Written once per save (st.eldersByFamily; a new game holds it from the start), with no day and no one through whom (nothing the old clock knew).
 function keepOldElders(st) {
+  if (st.eldersByFamily) return;
+  st.eldersByFamily = true;
   for (const mibi of st.mibis) {
     const turn = mibi.elder ? null : oldClockElderTurn(st, mibi);
     if (turn != null) mibi.elder = { turn, through: null, throughName: null };
