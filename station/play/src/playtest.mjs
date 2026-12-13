@@ -10,7 +10,6 @@ export const PLAYTEST = Object.freeze({
     sittingWait: "minute", // the Sitting's wait: 3 hours in play, one minute
     budScale: 10,          // the Incubator's bud runs ten times as fast: the first bud 30 s (5 min), the later ones about 2 to 3 minutes (20 + n minutes)
     adultTurns: 1,         // juvenile to adult: one world turn (two in play); the Companion reads the same number
-    elderTurns: 4,         // adult to elder: four world turns (sixteen in play); the Companion reads the same number
     watchMs: 5000,         // the bench's habit watch: 5 s (a minute in play)
     mockDelay: 5,          // the mock painter's delay: 5 s (20 s in play)
   }),

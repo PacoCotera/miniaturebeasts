@@ -159,7 +159,7 @@ test("each stage at the cross: a juvenile is barred, an adult and an elder may c
   assert.equal(S.pairBlock(st, null, a, b, settings), "", "two adults cross");
   b.born = st.turn; assert.equal(S.mibiStage(st, b, settings), "juvenile"); assert.equal(S.pairBlock(st, null, a, b, settings), "not adult", "a juvenile does not");
   assert.deepEqual(S.crossPartners(st, null, a, settings), [], "and is not a partner");
-  b.born = st.turn - S.JUVENILE_TURNS - S.ELDER_TURNS; assert.equal(S.mibiStage(st, b, settings), "elder"); assert.equal(S.pairBlock(st, null, a, b, settings), "", "an elder crosses");
+  b.born = st.turn - S.JUVENILE_TURNS - 16; b.elder = { turn: st.turn, through: null, throughName: null }; assert.equal(S.mibiStage(st, b, settings), "elder"); assert.equal(S.pairBlock(st, null, a, b, settings), "", "an elder crosses");
   assert.deepEqual(S.crossPartners(st, null, a, settings), [b]);
 });
 
@@ -174,11 +174,11 @@ test("the forms: gains read '❀ +1', spends '⚡ −1 ❀ −2' with a true min
 });
 
 // ---- 8. elder age follows the juvenile span ----
-test("a mibi is an elder at j + ELDER_TURNS, where j is the adultTurns setting (2 and 4)", () => {
+test("no number of turns makes an elder, whatever the adultTurns setting (2 and 4)", () => {
   const st = fresh(); const m = { born: 0 };
   for (const j of [2, 4]) {
     const s = { ...settings, adultTurns: j };
-    for (const [age, want] of [[j - 1, "juvenile"], [j, "adult"], [j + S.ELDER_TURNS - 1, "adult"], [j + S.ELDER_TURNS, "elder"]]) { st.turn = age; assert.equal(S.mibiStage(st, m, s), want, "j " + j + " age " + age); }
+    for (const [age, want] of [[j - 1, "juvenile"], [j, "adult"], [j + 16, "adult"], [j + 400, "adult"]]) { st.turn = age; assert.equal(S.mibiStage(st, m, s), want, "j " + j + " age " + age); }
   }
 });
 

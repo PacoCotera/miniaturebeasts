@@ -1,4 +1,4 @@
-// Ageing in turns (elder at 18) and the real time a mibi has been the player's: the stage boundaries, the thresholds as settings, the age words,
+// Ageing in turns (young for 2; an elder is made by her family, not by turns) and the real time a mibi has been the player's: the stage boundaries, the thresholds as settings, the age words,
 // and `since` / `sinceFloor` written at the hatch, back-filled once, kept through a save and the dock.   node --test prototypes/station/tests/age.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -21,28 +21,26 @@ const hatch = (st, now, how = "open", placed = true) => {
   return placed ? { ...o, placed: S.placeYoung(st, o.mibi.id, 0, settings, at + MIN) } : o;   // she hatches into her capsule and takes her place a minute later
 };
 
-test("the constants: young for 2 turns, an adult for 16 more (an elder at 18); the elder threshold is a setting beside adultTurns", () => {
-  assert.deepEqual([S.JUVENILE_TURNS, S.ELDER_TURNS, S.DEFAULT_SETTINGS.adultTurns, S.DEFAULT_SETTINGS.elderTurns], [2, 16, 2, 16]);
+test("the constants: young for 2 turns; no elder clock; seven generations make an elder", () => {
+  assert.deepEqual([S.JUVENILE_TURNS, S.ELDER_TURNS, S.DEFAULT_SETTINGS.adultTurns, S.DEFAULT_SETTINGS.elderTurns, S.ELDER_DEPTH], [2, undefined, 2, undefined, 7]);
 });
-test("stage boundaries: young through 1, adult through 17, an elder at 18", () => {
+test("stage boundaries: young through 1, an adult from 2 for ever; only a family makes an elder", () => {
   const st = S.freshSt("w1", 0, T0), m = { born: 0 };
-  for (const [turn, want] of [[0, "juvenile"], [1, "juvenile"], [2, "adult"], [17, "adult"], [18, "elder"], [19, "elder"]]) { st.turn = turn; assert.equal(S.mibiStage(st, m), want, "turn " + turn); assert.equal(S.mibiStage(st, m, settings), want, "turn " + turn + " (the developer settings at their defaults)"); }
-  const g = { born: 0, bonded: true, grownTurn: 4 }; for (const [turn, want] of [[19, "adult"], [20, "elder"]]) { st.turn = turn; assert.equal(S.mibiStage(st, g), want, "grown at 4, turn " + turn); }
+  for (const [turn, want] of [[0, "juvenile"], [1, "juvenile"], [2, "adult"], [17, "adult"], [18, "adult"], [500, "adult"]]) { st.turn = turn; assert.equal(S.mibiStage(st, m), want, "turn " + turn); assert.equal(S.mibiStage(st, m, settings), want); }
+  const g = { born: 0, bonded: true, grownTurn: 4 }; for (const turn of [19, 20, 900]) { st.turn = turn; assert.equal(S.mibiStage(st, g), "adult", "grown at 4, turn " + turn); }
+  st.turn = 3; assert.equal(S.mibiStage(st, { born: 0, elder: { turn: 3 } }), "elder", "a family elder is an elder");
 });
-test("adultTurns and elderTurns are honoured by mibiStage on the Station", () => {
+test("adultTurns is honoured by mibiStage on the Station; no turn count makes an elder", () => {
   const st = S.freshSt("w1", 0, T0), m = { born: 0 };
-  for (const [a, e] of [[1, 4], [3, 2], [0, 0], [2, 1]]) for (let turn = 0; turn <= 8; turn++) {
-    st.turn = turn; const want = turn < a ? "juvenile" : turn >= a + e ? "elder" : "adult";
-    assert.equal(S.mibiStage(st, m, { ...settings, adultTurns: a, elderTurns: e }), want, "adultTurns " + a + ", elderTurns " + e + ", turn " + turn); }
-  st.turn = 6; assert.equal(S.mibiStage(st, m, { ...settings, elderTurns: 4 }), "elder", "elderTurns alone, adultTurns at its default"); assert.equal(S.mibiStage(st, m, { ...settings, elderTurns: undefined }), "adult", "an unset setting reads the constant");
+  for (const a of [1, 3, 0, 2]) for (let turn = 0; turn <= 40; turn += 4) {
+    st.turn = turn; assert.equal(S.mibiStage(st, m, { ...settings, adultTurns: a }), turn < a ? "juvenile" : "adult", "adultTurns " + a + ", turn " + turn); }
 });
 test("age words: turns old, what the stage means, and the span of real time", () => {
   assert.deepEqual([0, 1, 2, 25].map((n) => ageTurns({ born: 1 }, 1 + n)), ["new this turn", "1 turn old", "2 turns old", "25 turns old"]);
   assert.deepEqual([0, 1, 7].map(turnsFor), ["from this turn", "for 1 turn", "for 7 turns"]); assert.deepEqual([1, 2].map(turnsUntil), ["next turn", "in 2 turns"]);
-  const note = (m, turn) => { const r = stageNote(m, turn, 2, 16); return [r.stage, r.n]; };
+  const note = (m, turn) => { const r = stageNote(m, turn, 2); return [r.stage, r.n]; };
   assert.deepEqual(note({ born: 0 }, 1), ["juvenile", 1]); assert.deepEqual(note({ born: 0 }, 2), ["adult", 0]); assert.deepEqual(note({ born: 0 }, 9), ["adult", 7]);
-  assert.deepEqual(note({ born: 0 }, 18), ["elder", 0]); assert.deepEqual(note({ born: 0 }, 25), ["elder", 7], "an elder's count rises from the turn it became one");
-  assert.deepEqual(note({ born: 0, bonded: true }, 30), ["elder", 12], "a bonded young mibi grows on the clock like any other"); assert.deepEqual(note({ born: 0, bonded: true, grownTurn: 5 }, 23), ["elder", 2]);
+  assert.deepEqual(note({ born: 0 }, 25), ["adult", 23], "no turn count makes an elder"); assert.deepEqual(note({ born: 0, bonded: true }, 30), ["adult", 28], "a bonded young mibi grows on the clock like any other"); assert.deepEqual(note({ born: 0, bonded: true, grownTurn: 5 }, 23), ["adult", 18]);
   const at = (since, now, floor) => yoursLine({ since: new Date(...since, 12).getTime(), ...(floor ? { sinceFloor: true } : {}) }, new Date(...now, 12).getTime());
   assert.deepEqual(at([2026, 9, 14], [2026, 9, 27]), { span: "13 days", date: "14 Oct", floor: false, today: false });
   assert.equal(at([2026, 9, 27], [2026, 9, 27]).span, null); assert.equal(at([2026, 9, 26], [2026, 9, 27]).span, "a day"); assert.equal(at([2026, 0, 1], [2026, 3, 10]).span, "99 days"); assert.equal(at([2026, 0, 1], [2026, 3, 11]).span, "3 months");
@@ -74,9 +72,9 @@ test("since and sinceFloor round trip through a schema-4 save and the dock's mer
   assert.deepEqual(Object.keys(sv.mibis[0]).filter((k) => /since/.test(k)), [], "the Companion's copy is made by the Companion at the dock, not by the Station");
 });
 
-test("the dev panel sets elderTurns: 16 (the default), 4 or now", () => {
+test("the dev panel has no elder clock", () => {
   const src = readFileSync(path.resolve(here, "../src/dev.mjs"), "utf8");
-  assert.match(src, /select\("elderTurns", \[16, 4, 0\]/); assert.equal(S.DEFAULT_SETTINGS.elderTurns, 16);
+  assert.doesNotMatch(src, /elderTurns/);
 });
 test("a dev-seeded mibi has been yours since it was made: an integer since, no sinceFloor, through normalize", () => {
   const st = fresh(Date.now()), a = S.seedAdults(st, "S01", 5, 1, settings).mibis[0], b = S.seedSiblings(st, "S01", 9, settings).mibis?.[0];

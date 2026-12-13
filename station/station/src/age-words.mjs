@@ -5,13 +5,13 @@ import { stageAt } from "./state.mjs";
 
 // "{n} turns old", counted from `born`: "1 turn old" at 1, "new this turn" at 0.
 function ageTurns(m, turn) { const n = Math.max(0, turn - (m.born || 0)); return n === 0 ? 'new this turn' : n === 1 ? '1 turn old' : n + ' turns old'; }
-// What the stage means now, as { stage, n }: n is the whole turns spent in an adult's or an elder's stage (an elder's count never warns, it only rises),
+// What the stage means now, as { stage, n }: n is the whole turns spent grown up,
 // or the turns still to grow for a young mibi on the clock.
-function stageNote(m, turn, j, e) {
-  const stage = stageAt(m, turn, j, e);
+function stageNote(m, turn, j) {
+  const stage = stageAt(m, turn, j);
   if (stage === 'juvenile') return m.growAt > 0 ? { stage, n: 0, ms: Math.max(0, m.growAt - Date.now()) } : { stage, n: (m.born || 0) + j - turn };
   const grown = m.grownTurn != null ? m.grownTurn : (m.born || 0) + j;
-  return { stage, n: Math.max(0, turn - (stage === 'elder' ? grown + e : grown)) };
+  return { stage, n: Math.max(0, turn - grown) };
 }
 // The real time still to wait, rounded plainly (ms left): "soon" (a minute or less), "in 40 minutes", "in an hour", "in 2 hours". [copy]
 function growIn(ms) { const n = Math.ceil(ms / 60000); return n <= 1 ? 'soon' : n < 60 ? 'in ' + n + ' minutes' : n < 90 ? 'in an hour' : 'in ' + Math.round(n / 60) + ' hours'; }
