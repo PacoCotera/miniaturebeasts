@@ -3,7 +3,7 @@
 import { spr_of, blit_rle } from '../../src/render/blit.mjs';
 import { TILE } from '../../src/data/walk.mjs';
 import { PATCH_COLS, PATCH_ROWS, hash } from './dress-field.mjs';
-import { tile_at, foot, is_free, take, block } from './dress-state.mjs';
+import { tile_at, inner_tiles, foot, is_free, take, block } from './dress-state.mjs';
 import { BOULDER, ROCK_TURF, HEATHER, THORN, kind_of } from './dress-pieces.mjs';
 
 const WET = 'sdeh';
@@ -204,27 +204,28 @@ export function wind_pines(dress, name) {
   dress.pines = done;
 }
 
-// ---- small standing stones and rock arches as scenery: one or two, on dry rock beside a pine or a boulder group, apart from each other
-// (9 tiles) and from the landmark spot (5 tiles) ----
+// ---- small standing stones and rock arches as scenery: one or two, on dry rock beside a pine or a boulder group ----
 const NEAR = [1.5, 4];   // how far from a pine or a boulder group's blocked tile (tiles)
 function beside_something(dress, name, blocked, [tx, ty]) {
   const near = ([bx, by]) => { const gap = Math.hypot(bx - tx, by - ty); return gap >= NEAR[0] && gap <= NEAR[1]; };
   return dress.pines.some(near) || blocked.some(near);
 }
 
+// the stone or the arch stands 9 tiles from another and 5 from the landmark spot
+function scenery_apart(dress, done, [tx, ty]) {
+  const spot = dress.spot;
+  return !done.some(([px, py]) => Math.hypot(px - tx, py - ty) < 9) && !(spot && Math.hypot(spot[0] - tx, spot[1] - ty) < 5);
+}
+
 export function rock_scenery(dress, name) {
   const blocked = blocked_rock(dress, name), want = 1 + Math.floor(hash(dress.salt, 3, 3, 132) * 2), done = [];
-  const cand = [];
-  for (let ty = 3; ty < PATCH_ROWS - 1; ty++) {
-    for (let tx = 2; tx < PATCH_COLS - 2; tx++) {
-      if (tile_at(dress, tx, ty) === name && dress.rows[ty][tx] === 'r' && dry(dress, tx, ty) && beside_something(dress, name, blocked, [tx, ty])) cand.push([tx, ty]);
-    }
-  }
+  const on_rock = (tx, ty) => tile_at(dress, tx, ty) === name && dress.rows[ty][tx] === 'r' && dry(dress, tx, ty);
+  const cand = inner_tiles((tx, ty) => on_rock(tx, ty) && beside_something(dress, name, blocked, [tx, ty]));
   for (const cell of by_hash(dress, cand, 133)) {
     if (done.length >= want) break;
-    const [tx, ty] = cell;
-    if (done.some(([px, py]) => Math.hypot(px - tx, py - ty) < 9) || (dress.spot && Math.hypot(dress.spot[0] - tx, dress.spot[1] - ty) < 5)) continue;
-    const piece = dress.art[(done.length + Math.floor(hash(dress.salt, 4, 4, 134) * 2)) % 2 === 0 ? 'standing-stone' : 'rock-arch'];
+    if (!scenery_apart(dress, done, cell)) continue;
+    const [tx, ty] = cell, arch = (done.length + Math.floor(hash(dress.salt, 4, 4, 134) * 2)) % 2 !== 0;
+    const piece = dress.art[arch ? 'rock-arch' : 'standing-stone'];
     const x = tx * TILE + TILE / 2, y = ty * TILE + TILE - 6, box = foot(piece, x, y);
     if (!is_free(dress, box, (ground, letter) => ground === name && letter === 'r')) continue;
     take(dress, box); dress.props.push([y, piece, x]); block(dress, tx, ty); done.push(cell);

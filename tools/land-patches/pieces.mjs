@@ -1,5 +1,6 @@
 // The art desk's signed rock-field pieces (mibi-art ledger, slots pixel/land-landmarks/*), read by sha256 and set in the map palette:
-// the standing stone, the rock arch, the wind pine, the willow, the ford and the drowned stump. A file whose sha is not the signed one is refused. Foot: the bottom row, centred.
+// the standing stone, the rock arch, the wind pine, the willow, the ford and the drowned stump. A file whose sha is not the signed one
+// is refused. Foot: the bottom row, centred.
 // The split stone is a piece of the world's picture set (sprite 21), not a file here.
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
