@@ -5047,6 +5047,15 @@
   "room-reeds-reedbed-front-day-326x178": {"group":"rooms","w":326,"h":178,"bytes":113089,"sha":"a1531b671fbb"},
   "room-reeds-reedbed-front-dusk-326x178": {"group":"rooms","w":326,"h":178,"bytes":102795,"sha":"818c88d078d3"},
   "room-reeds-reedbed-front-night-326x178": {"group":"rooms","w":326,"h":178,"bytes":103867,"sha":"eef87322a87b"},
-  "feature-reedbed-52x52": {"group":"vivarium","w":52,"h":52,"bytes":2159,"sha":"4b78ba3c5b9a"}
+  "feature-reedbed-52x52": {"group":"vivarium","w":52,"h":52,"bytes":2159,"sha":"4b78ba3c5b9a"},
+  "room-boulders-path-back-dawn-212x103": {"group":"rooms","w":212,"h":103,"bytes":22420,"sha":"d7fce98b75d9"},
+  "room-boulders-path-back-day-212x103": {"group":"rooms","w":212,"h":103,"bytes":24425,"sha":"49cdc679e551"},
+  "room-boulders-path-back-dusk-212x103": {"group":"rooms","w":212,"h":103,"bytes":21588,"sha":"f865dfbc417e"},
+  "room-boulders-path-back-night-212x103": {"group":"rooms","w":212,"h":103,"bytes":22938,"sha":"b67e81e20a81"},
+  "room-boulders-path-front-dawn-302x147": {"group":"rooms","w":302,"h":147,"bytes":42196,"sha":"63b4d26d82f7"},
+  "room-boulders-path-front-day-302x147": {"group":"rooms","w":302,"h":147,"bytes":46307,"sha":"623c80985e63"},
+  "room-boulders-path-front-dusk-302x147": {"group":"rooms","w":302,"h":147,"bytes":40525,"sha":"bce89e5c186e"},
+  "room-boulders-path-front-night-302x147": {"group":"rooms","w":302,"h":147,"bytes":43297,"sha":"1c00615cbf81"},
+  "feature-path-52x52": {"group":"vivarium","w":52,"h":52,"bytes":1453,"sha":"232616073e44"}
  }
 }

@@ -209,6 +209,69 @@
           }
         ]
       }
+    },
+    "path": {
+      "name": "Worn path",
+      "likes": "path",
+      "e": 1,
+      "minutes": 15,
+      "size": "small",
+      "faces": [
+        "S02",
+        "S03",
+        "S07"
+      ],
+      "piece": "path",
+      "doing": {
+        "S02": [
+          {
+            "trait": "waddle",
+            "chapter": "movement",
+            "written": "seen waddling down the path",
+            "foot": "waddling down the path",
+            "mode": "along"
+          },
+          {
+            "trait": "turning",
+            "chapter": "movement",
+            "written": "seen turning round at the end of the path",
+            "foot": "turning round at the end of the path",
+            "mode": "turn"
+          }
+        ],
+        "S03": [
+          {
+            "trait": "reserve",
+            "chapter": "stamina",
+            "written": "seen digging by the path",
+            "foot": "digging by the path",
+            "mode": "on"
+          },
+          {
+            "trait": "pace",
+            "chapter": "movement",
+            "written": "seen trotting along the path",
+            "foot": "trotting along the path",
+            "mode": "along"
+          },
+          {
+            "trait": "stride",
+            "chapter": "movement",
+            "written": "seen taking the path in long steps",
+            "foot": "taking the path in long steps",
+            "mode": "along"
+          }
+        ],
+        "S07": [
+          {
+            "trait": "strength",
+            "chapter": "stamina",
+            "written": "seen tramping down the path",
+            "foot": "tramping down the path",
+            "mode": "along"
+          }
+        ]
+      }
     }
   },
   "firstMinutes": 3,
@@ -269,6 +332,7 @@
       "has": "rock and grass",
       "kinds": [
         "turf",
+        "path",
         "shelf",
         "shingle"
       ],
@@ -756,6 +820,82 @@
           17,
           18,
           60
+        ]
+      }
+    },
+    "path": {
+      "front": {
+        "picture": {
+          "w": 302,
+          "h": 147
+        },
+        "anchor": [
+          151,
+          134
+        ],
+        "body": [
+          14,
+          16,
+          289,
+          134
+        ],
+        "stand": [
+          [
+            137,
+            76
+          ]
+        ],
+        "span": [
+          100,
+          265
+        ],
+        "spanFeet": [
+          72,
+          111
+        ],
+        "w": 275,
+        "sortRow": 0,
+        "hold": [
+          12,
+          6,
+          10
+        ]
+      },
+      "back": {
+        "picture": {
+          "w": 212,
+          "h": 103
+        },
+        "anchor": [
+          106,
+          94
+        ],
+        "body": [
+          10,
+          11,
+          203,
+          94
+        ],
+        "stand": [
+          [
+            96,
+            53
+          ]
+        ],
+        "span": [
+          70,
+          186
+        ],
+        "spanFeet": [
+          50,
+          78
+        ],
+        "w": 193,
+        "sortRow": 0,
+        "hold": [
+          8,
+          4,
+          7
         ]
       }
     }
