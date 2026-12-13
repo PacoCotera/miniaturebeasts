@@ -101,9 +101,9 @@
         ]
       ],
       "hold": [
-        16,
+        24,
         26,
-        30
+        84
       ]
     },
     "back": {
@@ -183,12 +183,12 @@
         ]
       ],
       "hold": [
-        11,
+        17,
         18,
-        21
+        60
       ]
     },
-    "note": "picture: the room piece's master at its size (room-reeds-pool-<size>-<light>-WxH, tool-graded from the signed pool, make_pieces.py); anchor: [x, y] in the picture of the pool's centre and its foot row (the spot's x and foot); water: the open water's box in the picture; stand: where a Loika's feet stand (front half of the water); sortRow: the row in the picture the pool sorts by (the water's back edge: a mibi whose feet are above it is behind the pool) waterOutline: the open water's polygon in the picture (ripples only when her feet point lies inside it); hold: [pad x beside the solid width w, rows above the water's back edge, rows below the pool's foot]: where a mibi who is not wading never stops, rests or sleeps (she may walk across)"
+    "note": "picture: the room piece's master at its size (room-reeds-pool-<size>-<light>-WxH, tool-graded from the signed pool, make_pieces.py); anchor: [x, y] in the picture of the pool's centre and its foot row (the spot's x and foot); water: the open water's box in the picture; stand: where a Loika's feet stand (front half of the water); sortRow: the row in the picture the pool sorts by (the water's back edge: a mibi whose feet are above it is behind the pool) waterOutline: the open water's polygon in the picture (ripples only when her feet point lies inside it); hold: [pad x beside the solid width w, rows above the water's back edge, rows below the pool's foot (a mibi standing in front of the pool covers it, so about her own height)]: where a mibi who is not wading never stops, rests or sleeps (she may walk across)"
   },
   "rooms": {
     "reeds": {
