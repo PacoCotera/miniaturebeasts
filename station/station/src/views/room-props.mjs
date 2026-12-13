@@ -2,6 +2,7 @@
 // the moving sets). Pure. Props name *what*: `regions.room = { id, base, pieces: { <pieceId>: <picture id> } }`, the ids with the light filled in; the face places the pieces from the same file (screens/room.c).
 import * as S from "../state.mjs";
 import { slot as slotOf } from "./requests.mjs";
+import { pictureIds as featurePictureIds } from "../features.mjs";
 
 let ROOMS = null;
 export const setRooms = (json) => { ROOMS = json || null; };
@@ -22,7 +23,7 @@ export function roomIds(i, light) {
   return { id: roomName(i), base: withLight(r.base, light), near: withLight(r.near, light), bed: r.bed ? withLight(r.bed.picture, light) : null, pieces };
 }
 // Every picture id the room puts on the face in a light (the host drops them when the light changes).
-export const roomPictureIds = (i, light) => { const q = roomIds(i, light); return [q.base, q.near, ...(q.bed ? [q.bed] : []), ...Object.values(q.pieces)]; };
+export const roomPictureIds = (i, light) => { const q = roomIds(i, light); return [q.base, q.near, ...(q.bed ? [q.bed] : []), ...Object.values(q.pieces), ...featurePictureIds(q.id, light)]; };
 
 // The requests of the room's painting and pieces through `req`: a signed master at exactly its size takes its own id (kind slot, as the plates are). Returns regions.room.
 export function roomRegion(req, i, light) {

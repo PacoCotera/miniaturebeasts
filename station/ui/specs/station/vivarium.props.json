@@ -264,7 +264,8 @@
      "enum": [
       "mibi",
       "empty",
-      "none"
+      "none",
+      "feature"
      ]
     },
     "id": {
@@ -306,6 +307,54 @@
     },
     "why": {
      "type": "string"
+    },
+    "rows": {
+     "type": "array",
+     "description": "state feature: the Add a feature panel's rows",
+     "maxItems": 6,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "name",
+       "likes",
+       "price",
+       "time",
+       "picture",
+       "faces",
+       "dim"
+      ],
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "name": {
+        "type": "string"
+       },
+       "likes": {
+        "type": "string"
+       },
+       "price": {
+        "type": "string"
+       },
+       "time": {
+        "type": "string"
+       },
+       "picture": {
+        "type": "string"
+       },
+       "faces": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "dim": {
+        "type": "boolean"
+       }
+      }
+     }
     }
    }
   },
@@ -571,12 +620,112 @@
       "pieces": {
        "type": "object",
        "description": "the room's pieces that have a picture, by piece id (rooms.json), the picture id in the light; Habitat has none"
+      },
+      "features": {
+       "type": "object",
+       "description": "S5 step 2: the features built in the room (features.json): a done one is its picture, one being built its plate; the face puts each at its spot",
+       "required": [
+        "items"
+       ],
+       "additionalProperties": false,
+       "properties": {
+        "items": {
+         "type": "array",
+         "maxItems": 5,
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "spot",
+           "size",
+           "kind",
+           "pic",
+           "state",
+           "plate"
+          ],
+          "properties": {
+           "spot": {
+            "type": "integer"
+           },
+           "size": {
+            "enum": [
+             "front",
+             "back"
+            ]
+           },
+           "kind": {
+            "type": "string"
+           },
+           "pic": {
+            "type": "string"
+           },
+           "state": {
+            "enum": [
+             "built",
+             "building",
+             "free",
+             "taken",
+             "picked"
+            ]
+           },
+           "plate": {
+            "type": "string"
+           }
+          }
+         }
+        }
+       }
+      },
+      "rings": {
+       "type": "object",
+       "description": "the spot rings, only while a spot is being picked",
+       "required": [
+        "items"
+       ],
+       "additionalProperties": false,
+       "properties": {
+        "items": {
+         "type": "array",
+         "maxItems": 5,
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "spot",
+           "size",
+           "state"
+          ],
+          "properties": {
+           "spot": {
+            "type": "integer"
+           },
+           "size": {
+            "enum": [
+             "front",
+             "back"
+            ]
+           },
+           "state": {
+            "enum": [
+             "built",
+             "building",
+             "free",
+             "taken",
+             "picked"
+            ]
+           }
+          }
+         }
+        }
+       }
       }
      }
     },
     "travel": {
      "type": "object",
-     "required": ["max"],
+     "required": [
+      "max"
+     ],
      "additionalProperties": false,
      "properties": {
       "max": {

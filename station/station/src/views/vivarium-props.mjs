@@ -11,6 +11,7 @@ import { frameOf } from "../genome.mjs";
 import { ownLooks } from "../looks.mjs";
 import { fill } from "./words.mjs";
 import { growIn } from "../age-words.mjs";
+import * as F from "../features.mjs";
 import { req as reqOf, slot as slotOf, ph as phOf } from "./requests.mjs";
 
 const sizeOf = (id) => id.match(/-(\d+)x(\d+)$/).slice(1).map(Number);
@@ -143,7 +144,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   lw.sleepers.forEach(marked);
   const region = roomRegion(req, shown, light), rd = roomData(shown);
   regions["window"] = { picture: region.base, edge: { crop: rd.crop, painting: [1024, 568], keep: (rd.keep ?? []).map((k) => ({ id: k.id, form: k.box, ...(k.leaves ? { leaves: k.leaves } : {}) })), joins: (rd.joins ?? []).map((j, i) => ({ id: `${region.id}-join-${i}`, form: j.rect, ...(j.leaves ? { leaves: j.leaves } : {}) })) } };
-  regions.room = region; regions.residents = residents; if (lw.travel) regions.travel = lw.travel; if (lw.bed) regions.bed = lw.bed;
+  regions.room = { ...region, features: F.regionOf(slot, st, shown, light, m.now ?? Date.now()), ...(m.feat ? { rings: F.ringsOf(st, shown, m.feat.spot) } : {}) }; regions.residents = residents; if (lw.travel) regions.travel = lw.travel; if (lw.bed) regions.bed = lw.bed;
   regions.drops = { items: [] };
   const present = [...residents.filter((p) => p.shown !== false).map((p) => +p.id), ...lw.sleepers.map((p) => +p.id)];
   for (const mb of S.inRoom(st, shown)) if (present.includes(mb.id)) add("resident." + mb.id, "resident");
@@ -193,6 +194,24 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   for (const p of card.plates) add(p.id, "plate", { index: +p.id.slice(6) || 0 });
   if (cur && /^plate\./.test(cur) && !has(cur)) cur = firstLive(plates) ?? lit;
 
+  // ---- Add a feature (S5 step 2): the spot choice and its one panel row replace the room's ring and card while it is open; the pad walks the spots, then the row ----
+  let featLine = null;
+  if (m.feat) {
+    const Sf = F.SPEC.strings, kinds = F.KINDS, spots = F.spotsOf(st, shown), pick = m.feat.spot ?? 0;
+    targets.length = 0;
+    spots.forEach((_, i) => add("spot." + i, "spot", { index: i })); kinds.forEach((k, i) => add("feat." + k, "feat", { index: i }));
+    cur = targets.some((t) => t.id === m.focus) ? m.focus : "spot." + pick;
+    resolve["spot.picked"] = "spot." + pick; resolve["feat.first"] = "feat." + kinds[0];
+    const facePic = (k) => F.kindOf(k).faces.map((sp) => all.find((x) => S.speciesOf(x) === sp)).filter(Boolean).map((x) => pic(x, [48, 48], "default"));   // the small face of each kind with a doing there: one of the player's own of it
+    card = { state: "feature", name: Sf.title, looks: [], mark: "", words: fill(Sf.sub, { Room: S.roomName(st, shown), n: pick + 1, total: spots.length, has: F.roomHas(st, shown) }), picture: "", plates: [], why: "",
+      rows: kinds.map((k) => { const w = F.buildWords(st, settings, k); return { id: "feat." + k, name: w.name, likes: F.kindOf(k).likes, price: w.price, time: w.time, picture: slot("feature-" + k + "-52x52", [52, 52]), faces: facePic(k), dim: !!F.buildBlock(st, settings, shown, pick, k) }; }) };
+    regions.card = card; plates = [];
+    featLine = (() => { const k = kinds[0], w = F.buildWords(st, settings, k), b = F.buildBlock(st, settings, shown, pick, k);
+      if (cur.startsWith("spot.")) return { ok: Sf.pick, subject: "", back: "", need: null };
+      const line = { ok: w.ok, subject: "", back: "", need: w.time, price: w.price };
+      if (b && b.key === "short") { const p = F.priceOf(st, settings, k), icons = S.shortIcons(st, p, 0, 0); line.dim = true; line.short = icons; line.need = fill(pods.strings.needMoreFrom[S.shortFrom(st, p, 0, 0)], { icons }); }
+      return line; })();
+  }
   // ---- the selectors ----
   resolve["plate.first"] = firstLive(plates) ?? "";
   resolve["room.lit"] = lit;
@@ -202,7 +221,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   // ---- the bottom line and the why line ----
   const p0 = plates.find((x) => x.id === cur);
   card.why = (p0 ? p0.why : null) ?? card.why ?? "";
-  const line = lineOf({ st, sv, settings, Sg, spec, cur, plates, card, pods });
+  const line = featLine ?? lineOf({ st, sv, settings, Sg, spec, cur, plates, card, pods });
   const props = { state, view, regions, focus: { cur, targets: targets.map(({ id, group, index }) => ({ id, group, ...(index != null ? { index } : {}) })), resolve } };
   return { props, line, requests, top: {}, nav: { ...nav, cur, card: card.id != null ? +card.id : null } };
 }

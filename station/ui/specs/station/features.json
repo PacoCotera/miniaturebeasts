@@ -8,7 +8,6 @@
       "e": 2,
       "minutes": 30,
       "size": "large",
-      "picture": "room-feature-pool",
       "faces": [
         "S01"
       ],
@@ -19,7 +18,8 @@
           "written": "seen wading in the pool",
           "foot": "wading in the pool"
         }
-      }
+      },
+      "piece": "pool"
     }
   },
   "firstMinutes": 3,

@@ -67,3 +67,28 @@ export function seeAtFeature(st, m, kind, now = Date.now()) {
 }
 // What a page says under a doing's scale when it was written by a feature ("" when not).
 export const writtenOf = (m, traitId) => { const w = m?.page?.written?.[traitId]; return w ? fill(FEATURES.strings.written, { what: w }) : ""; };
+
+// --- what the room shows (props name what; the face places it from features.json, screens/room.c) -------------------------------------------------------
+const piece = (kind) => kindOf(kind).piece ?? kind;
+const pictureTpl = (theme, kind, size) => { const p = FEATURES.sizes[size].picture; return `room-${theme}-${piece(kind)}-${size}-{light}-${p.w}x${p.h}`; };
+const withLight = (tpl, light) => tpl.replaceAll("{light}", light);
+// Every picture id a room's features can put on the face in a light (the host drops them when the light changes): both sizes of each kind, for a room that has spots.
+export function pictureIds(theme, light) {
+  if (!FEATURES.rooms[theme]) return [];
+  const sizes = [...new Set(FEATURES.rooms[theme].spots.map((s) => s.size))];
+  return KINDS.flatMap((k) => sizes.map((s) => withLight(pictureTpl(theme, k, s), light)));
+}
+// The room's features as props: a done one is its picture (requested through `slot`), one still being built is its plate "Wading pool · 28 min". { items: [{ spot, size, kind, pic, state: "built" | "building", plate }] }; the face puts each where the spot is.
+export function regionOf(slot, st, room, light, now = Date.now()) {
+  const theme = themeOf(st, room), items = [];
+  for (const f of featuresOf(st)) {
+    if (f.room !== room) continue;
+    const sp = spotsOf(st, room)[f.spot]; if (!sp) continue;
+    const k = kindOf(f.kind), p = FEATURES.sizes[sp.size].picture;
+    if (isDone(f, now)) items.push({ spot: f.spot, size: sp.size, kind: f.kind, pic: slot(withLight(pictureTpl(theme, f.kind, sp.size), light), [p.w, p.h]), state: "built", plate: "" });
+    else items.push({ spot: f.spot, size: sp.size, kind: f.kind, pic: "", state: "building", plate: fill(FEATURES.strings.plate, { Name: k.name, min: minLeft(f, now) }) });
+  }
+  return { items };
+}
+// The rings while a spot is picked: every spot of the room, free, taken or picked (the one the ring is on).
+export const ringsOf = (st, room, picked) => ({ items: spotsOf(st, room).map((s, i) => ({ spot: i, size: s.size, state: !spotFree(st, room, i) ? "taken" : i === picked ? "picked" : "free" })) });

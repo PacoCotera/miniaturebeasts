@@ -11,15 +11,16 @@ import { fill } from "../views/words.mjs";
 import { vivariumBuild, idOf, platesOf, pickHeld, youngWhen } from "../views/vivarium-props.mjs";
 import { walk, wallEntry, firstLive, gridWalk } from "../views/wall-walk.mjs";
 import { wallBuild } from "../views/wall-props.mjs";
+import * as F from "../features.mjs";
 
-export const newViv = () => ({ f: null, prev: null, view: "wall", page: 0, last: null, pin: null, sort: "room", filter: "all", pick: null, row0: 0, first: 0, nudge: null, move: null, moveFirst: 0, pair: null, fromWall: false });
+export const newViv = () => ({ f: null, prev: null, view: "wall", page: 0, last: null, pin: null, sort: "room", filter: "all", pick: null, row0: 0, first: 0, nudge: null, move: null, moveFirst: 0, pair: null, fromWall: false, feat: null });
 const viv = (h) => { const v = h.ui.viv; for (const [k, d] of Object.entries(newViv())) if (!(k in v)) v[k] = d; return v; };
 const Sg = (h) => h.specs.vivarium.strings;
 // the land's name stands where a line says your land
 const say = (h, lines, vals = {}) => h.say(landWord(h.st, (Array.isArray(lines) ? lines : [lines]).map((l) => fill(l, vals)).join("\n")));
 // the field as the props builder sees it now
 export const build = (h) => { const v = viv(h); if (h.vivBuild) return h.vivBuild();
-  const m = { st: h.st, sv: h.sv, settings: h.settings, docked: S.docked(h.st), light: h.light ? h.light() : "day", focus: v.f };
+  const m = { st: h.st, sv: h.sv, settings: h.settings, docked: S.docked(h.st), light: h.light ? h.light() : "day", focus: v.f, feat: v.feat, now: h.now ? h.now() : Date.now() };
   return v.view === "wall" ? wallBuild({ ...m, last: v.last ?? h.ui.hab.id, sort: v.sort, filter: v.filter, pick: v.pick, row0: v.row0, first: v.first, nudge: v.nudge, move: v.move, moveFirst: v.moveFirst, pair: v.pair }, h.specs.vivarium, h.specs.frame, h.specs.home, h.specs.pods)
     : vivariumBuild({ ...m, seen: h.ui.hab.id, last: v.last, view: "room", page: v.page }, h.specs.vivarium, h.specs.frame, h.specs.home, h.specs.pods); };
 const motion = (h) => (h.motion ? h.motion() : true);
@@ -30,6 +31,7 @@ function toRoom(h, i) { const v = viv(h); if ((h.st.face?.room ?? 0) !== i) { v.
 export function focus(h, target) {
   const v = viv(h); v.f = target;
   const id = idOf(target); if (id != null) v.last = id;
+  const sp = v.feat ? /^spot\.(\d)$/.exec(target) : null; if (sp) v.feat.spot = +sp[1];   // the ring on a spot: its panel says which
   const r = /^room\.(\d)$/.exec(target);
   if (r) toRoom(h, +r[1]);   // the ring on a room's chip shows that room
   // a finger on a rail row: the ring there shows its list, as the keys' ▲▼ do (wallStep)
@@ -170,8 +172,27 @@ function heldAdd(h, row) {
   if (row.held === "find") { h.say(M.addNeedsFind); return; }
   if (row.held === "short") { const p = +String(row.price).replace(/[^0-9]/g, "") || 0; say(h, M.addShort, { p, e: st.e }); }
 }
+// ---- Add a feature (S5 step 2; features.json): ✓ on the shown room's own tab, which does nothing else, opens the spot choice and its one panel row; ✓ or a tap on a spot picks it, ✓ on the row builds, ← backs out ----
+function openFeat(h) {
+  const v = viv(h), shown = h.st.face?.room ?? 0, spots = F.spotsOf(h.st, shown); if (!spots.length) return false;
+  const free = spots.findIndex((_, i) => F.spotFree(h.st, shown, i)); if (free < 0) { h.say(F.SPEC.strings.taken); return true; }
+  v.feat = { spot: free }; v.f = "spot." + free; return true;
+}
+function featIntent(h, target, verb) {
+  const v = viv(h), shown = h.st.face?.room ?? 0, Sf = F.SPEC.strings;
+  if (verb === "back") { v.feat = null; v.f = "room." + shown; return; }
+  if (verb !== "confirm") return;
+  const sp = /^spot\.(\d)$/.exec(target ?? "");
+  if (sp) { const i = +sp[1]; if (!F.spotFree(h.st, shown, i)) { h.say(Sf.taken); return; } v.feat.spot = i; v.f = "feat." + F.KINDS[0]; return; }
+  const k = /^feat\.(\w+)$/.exec(target ?? ""); if (!k) return;
+  const r = F.buildFeature(h.st, h.settings, shown, v.feat.spot, k[1], h.now());
+  if (!r.ok) { h.say(r.key === "short" ? S.shortText(h.st, F.priceOf(h.st, h.settings, k[1]), 0, 0) : Sf.taken); return; }   // short of Energy: the game's usual words, nothing taken
+  h.say(fill(Sf.being, { name: F.kindOf(k[1]).name.toLowerCase(), min: r.feature.minutes }));
+  v.feat = null; v.f = "room." + shown; h.save();
+}
 export function intent(h, target, verb, first = false) {
   const v = viv(h);
+  if (v.feat && v.view !== "wall") { featIntent(h, target, verb); return; }
   if (v.view === "wall") {
     if (verb === "back") { v.nudge = null; if (v.move?.swap) { const room = v.move.swap.room; v.move = { ...v.move, swap: null }; v.f = "move." + room; return; }   // the swap grid: Back returns to the room list
       if (v.pair) { const a = v.pair.a; v.pair = null; v.last = a; const nb = build(h); v.f = nb.nav.plates.find((p) => p.act === "breed")?.id ?? null; return; }   // Cancel: the Wall, the card on Breed, A kept
@@ -183,6 +204,7 @@ export function intent(h, target, verb, first = false) {
   if (v.view === "room" && verb === "back") { if (v.fromWall) { v.view = "wall"; v.fromWall = false; v.f = null; } return; }   // the room is the top (station step 4): ← goes back only to the list it was opened from
   if (verb === "back") { h.goto("home"); return; }
   if (verb !== "confirm") return;
+  if (target === `room.${h.st.face?.room ?? 0}` && openFeat(h)) return;   // the shown room's own tab: add a feature
   if (target === "room.land") { openLand(h); return; }   // the Your land tab: the land view; ← comes back to the room, the ring on the tab (landBack holds the room as it was)
   if (target === "room.new") { if (S.roomPrice(h.st, h.settings) !== null) openPanel(h, "vivarium", "addRoom"); return; }   // the panel opens short of Energy too, its Add card dimmed
   if (/^plate\./.test(target ?? "")) { plateDo(h, target, null, first); return; }

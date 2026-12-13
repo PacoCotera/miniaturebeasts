@@ -803,9 +803,28 @@
      "card.of",
      "none"
     ]
+   },
+   "spot": {
+    "axis": "horizontal",
+    "up": "none",
+    "down": [
+     "feat.first",
+     "none"
+    ]
+   },
+   "feat": {
+    "axis": "vertical",
+    "up": [
+     "spot.picked",
+     "none"
+    ],
+    "left": "none",
+    "right": "none"
    }
   },
   "selectors": {
+   "spot.picked": "Add a feature (features.json): the spot picked, its ring",
+   "feat.first": "Add a feature: the panel's first row",
    "plate.first": "the card's first live plate (Look, unless held), else the first plate",
    "room.lit": "the lit chip (the room shown)",
    "card.of": "the card's mibi's own target in the field wherever it now stands, else the lit chip"
@@ -813,6 +832,26 @@
   "rings": "a resident `feet` (sleepers too; raised 8 px with a carried mibi); a chip, a plate, a house place and a cold box `round`",
   "primitives": "lvgl-switch.md §2.6.1 governs: the edge forms, the order of a move and the integer scores on doubled centres; `axis` walks the group's present targets by index and stops at the ends",
   "targets": {
+   "spot": {
+    "group": "spot",
+    "id": "spot.<spot i>",
+    "shape": {
+     "rect": 6
+    },
+    "box": "the spot's tap box: the ring's width, 48 tall on the spot's foot (features.json), 8 clear of the next",
+    "lift": 0,
+    "present": "only while a spot is being picked (Add a feature)"
+   },
+   "feat": {
+    "group": "feat",
+    "id": "feat.<kind>",
+    "shape": {
+     "rect": 6
+    },
+    "box": "the panel's row (feature.row)",
+    "lift": 0,
+    "present": "only while a spot is being picked: one row, the wading pool"
+   },
    "resident": {
     "group": "resident",
     "id": "resident.<mibi id>",
@@ -1202,6 +1241,27 @@
   "companion": "the top bar's Companion zone (station-layouts.md The frame): the glyph and its lamp, then three face places in carried order at (800, 8), (828, 8) and (856, 8), 24×24",
   "back": "← Home (Put back, Drop the pick while an act is under way)"
  },
+ "feature": {
+  "note": "Add a feature (S5 step 2; features.json): the panel in the card's place and the rings on the floor. Rows are 272 wide at the card's x; the face reads the spots from features.json",
+  "title": [720, 84, 272, 28],
+  "sub": [720, 114, 272, 20],
+  "row": {
+   "first": [720, 142, 272, 72],
+   "pitch": 80,
+   "picture": [8, 10, 52, 52],
+   "name": [68, 10],
+   "likes": [68, 34],
+   "price": [264, 12],
+   "faces": [208, 20, 48, 48]
+  },
+  "ring": {
+   "dash": [6, 4],
+   "tapH": 48
+  },
+  "plate": {
+   "note": "a spot being built: its name and minutes left, in the name tag's style, over the spot's ring box"
+  }
+ },
  "colours": {
   "window": {
    "back": "forest",
@@ -1250,6 +1310,11 @@
    "under": "bevel"
   },
   "drop": "fog",
+  "feature": {
+   "ring": "bone",
+   "picked": "orange",
+   "taken": "mist"
+  },
   "silhouette": "fog",
   "pick": "bone",
   "pips": {

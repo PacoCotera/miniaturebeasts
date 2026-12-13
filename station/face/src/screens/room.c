@@ -100,6 +100,21 @@ int room_select(const char *id, int dx, int dy, int main_only) {
     const char *pic = v_pstr(v_fmt("regions.room.pieces.%s", p->id)); if (!pic || !*pic) continue;   /* the props name no picture for it: it is a keep-out alone */
     rp_t *o = p->kind == RP_OCCLUDER ? &g_occ[g_no++] : &g_back[g_nb++];
     snprintf(o->id, sizeof o->id, "%s", p->id); snprintf(o->pic, sizeof o->pic, "%s", pic); o->kind = p->kind; o->x = p->rect[0] + dx; o->y = p->rect[1] + dy; o->w = p->rect[2]; o->h = p->rect[3]; o->foot = p->foot + dy; o->opa = p->opa; o->level = p->level; }
+  /* the features built in the room (features.json, S5 step 2): a done one is an occluder at its spot, sorting by its pool's back edge, so a mibi behind it is behind it; the props name the spot, its size and the picture, the spec says where */
+  if (found && spec_has("features")) {
+    int nf = v_plen("regions.room.features.items");
+    for (int q = 0; q < nf && g_no < RM_PIECES; q++) {
+      char b[64]; snprintf(b, sizeof b, "regions.room.features.items.%d", q);
+      if (strcmp(v_pstr(v_fmt("%s.state", b)), "built") != 0) continue;
+      const char *pic = v_pstr(v_fmt("%s.pic", b)); if (!pic || !*pic) continue;
+      int spot = v_pint(v_fmt("%s.spot", b), -1); char size[8]; snprintf(size, sizeof size, "%s", v_pstr(v_fmt("%s.size", b)));
+      const char *R = r->id; int sx = spec_int("features", P("rooms.%s.spots.%d.x", R, spot), -1), sf = spec_int("features", P("rooms.%s.spots.%d.foot", R, spot), -1);
+      int pw = spec_int("features", P("sizes.%s.picture.w", size), 0), ph = spec_int("features", P("sizes.%s.picture.h", size), 0), ax = spec_int("features", P("sizes.%s.anchor.0", size), 0), ay = spec_int("features", P("sizes.%s.anchor.1", size), 0), sr = spec_int("features", P("sizes.%s.sortRow", size), 0);
+      if (sx < 0 || sf < 0 || pw <= 0 || ph <= 0) continue;
+      rp_t *o = &g_occ[g_no++]; snprintf(o->id, sizeof o->id, "feat.%d", spot); snprintf(o->pic, sizeof o->pic, "%s", pic); o->kind = RP_OCCLUDER;
+      o->x = sx - ax + dx; o->y = sf - ay + dy; o->w = pw; o->h = ph; o->foot = o->y + sr; o->opa = 255; o->level = 0;
+    }
+  }
   return found ? 0 : -1;
 }
 void room_view_mode(int on) { g_viewmode = on; }
