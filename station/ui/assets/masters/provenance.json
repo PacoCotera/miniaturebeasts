@@ -4908,6 +4908,6 @@
   "room-reeds-pool-front-day-388x194": {"sha256":"b18cf5066121b03fe17281c1b795d70f2abaddc1464b6c8525401422468b76a2","signed":"piece signed (art director, wading pool 4a35e1762641); lights graded by tool, s5-pool-1, awaiting the art director's look in the room","from":"tools/credit-runner/runs/s5-pool-1/make_pieces.py"},
   "room-reeds-pool-front-dusk-388x194": {"sha256":"856e1e3d59616de36370c3f0e540b7f9676e69af4d47729225a44696db5181ec","signed":"piece signed (art director, wading pool 4a35e1762641); lights graded by tool, s5-pool-1, awaiting the art director's look in the room","from":"tools/credit-runner/runs/s5-pool-1/make_pieces.py"},
   "room-reeds-pool-front-night-388x194": {"sha256":"7baf010c5cc47e25eb83e0a8407d93d803f1f342e85917d6150758e643af95cc","signed":"piece signed (art director, wading pool 4a35e1762641); lights graded by tool, s5-pool-1, awaiting the art director's look in the room","from":"tools/credit-runner/runs/s5-pool-1/make_pieces.py"},
-  "feature-pool-52x52": {"sha256":"6b5140259f5d7ab5c9e720836d5f56ab509395b5a5d7059c30f2859ee63b003e","signed":"art director, signed (art 68628d, station/room-features/wading-pool-thumb, sha 6b5140259f5d), placed byte for byte","from":"pixel desk, branch pixel/desk boards/art/wading-pool-52.png"}
+  "feature-pool-52x52": {"sha256":"6b5140259f5d7ab5c9e720836d5f56ab509395b5a5d7059c30f2859ee63b003e","signed":"art director, signed (art 68628d, station/room-features/wading-pool-thumb, sha 6b5140259f5d), placed byte for byte","from":"pixel desk: the signed panel thumbnail of the wading pool"}
  }
 }
