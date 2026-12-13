@@ -32,7 +32,7 @@ static int has(const char *asset) { return asset && *asset && wire_has_asset(ass
    resident stands on its pixel and its idle and walk freeze; with motion off it stands at its start. The walk state lives while the screen shows and starts again from the seeds when Home is shown again; a new id starts from its own seed, a props change with the same seed keeps the state. */
 static int g_kx, g_ky, g_kw, g_xlo, g_xhi, g_flo, g_fn;   /* g_kw: the room view's keep-out width (a foot-point rect; Home and Idle keep the box rule, their keep-outs reach the walk's right end) */   /* home.json regions.resident.walk, read at each draw: the keep-out zone's corner, the box.x range 8 px inside the glass, the feet's rows of the spec's own ground band */
 static int g_rlo, g_rhi;   /* the rows the feet may take: Home's own band, or the spec's ground band when no room is chosen; none on the whole and Idle (the room's levels are the feet band there) */
-static int g_stand[8][3], g_nstand, g_wade_in, g_wade_idle[2], g_wade_ankle;   /* the stands in the window's coordinates (fx, feet, spot), read at each draw */
+static int g_stand[8][3], g_nstand, g_wade_in, g_wade_idle[2], g_wade_ankle; static char g_wade_rip[24];   /* the stands in the window's coordinates (fx, feet, spot), read at each draw */
 static int g_lx;   /* the window's left edge (the clip): a rester walks off past it (R4b) */
 static int g_stw;   /* regions.resident.walk.startWiden (Home's home.json, Idle's frame.json idle and the Vivarium's vivarium.json): a start whose ink box meets a shown resident's ink box widened this many px each side is drawn again (up to eight draws); R4b-1b */
 static int g_trmax, g_rdiv, g_lvin, g_spd[3][2], g_nres;   /* vivarium.json rules.travel.max, rules.walk.raisedDiv and .levelOneIn and .speed[stage] = [px, ticks]; the residents shown (the raised cap's N) */
@@ -60,7 +60,7 @@ static void walk_load(void) {
     else if (g_home) { dx = v_sk(sp(), hp("regions.glass.rect"), 0) - spec_int(H, "regions.window.painting.cx", 0); dy = v_sk(sp(), hp("regions.glass.rect"), 1) - spec_int(H, "regions.window.painting.rows.0", 0); }
     room_view_mode(g_viv); room_select(v_pstr("regions.room.id"), dx, dy, g_home); }
   g_nstand = g_viv && spec_has("features") ? room_stands(g_stand, 8) : 0;   /* the wading pool: where the done pools' stands are (the room view only) */
-  g_wade_in = spec_int("features", "wade.oneIn", 0); g_wade_idle[0] = spec_int("features", "wade.idle.0", 0); g_wade_idle[1] = spec_int("features", "wade.idle.1", 0); g_wade_ankle = spec_int("features", "wade.ankle", 89);
+  g_wade_in = spec_int("features", "wade.oneIn", 0); g_wade_idle[0] = spec_int("features", "wade.idle.0", 0); g_wade_idle[1] = spec_int("features", "wade.idle.1", 0); g_wade_ankle = spec_int("features", "wade.ankle", 89); if (spec_str("features", "wade.ripple", g_wade_rip, sizeof g_wade_rip) <= 0) snprintf(g_wade_rip, sizeof g_wade_rip, "fog");
   /* the feet band: the union of the room's levels in the window's coordinates (the levels set it); Home keeps its own band, and so does a window with no room */
   if (g_home || !room_have()) { g_rlo = g_flo; g_rhi = g_flo + g_fn - 1; } else { g_rlo = -(1 << 20); g_rhi = 1 << 20; }
   if (g_viv || g_idle) { int wh = v_pint("windowH", 0); int low = wh - (v_pbool("bare", 0) ? 42 : 6); if (wh > 0 && g_rhi > low) g_rhi = low; }
@@ -866,7 +866,7 @@ static void mv_draw(const ent_t *e, int focused, int lift) {
   if (wade) {   /* standing in the pool: cut at the ankle by the water line, small ripples round the legs */
     int cut = m->fh * g_wade_ankle / 100, h2 = m->fdy + cut + 1, fx = m->x + m->fw / 2, rw = m->fw * 3 / 10 > 8 ? m->fw * 3 / 10 : 8, rh = rw / 4 > 3 ? rw / 4 : 3;
     v_sprite_window(v_fmt("g.%s", e->id), m->walk, 1 + mv_shown_cell(m) * m->w, 0, b[0], b[1] + (m->fh - cut - 1), m->w, h2);   /* her ankle row lands on the pool's foot line */
-    for (int k = 0; k < 2; k++) { int lx = fx + (k ? 1 : -1) * m->fw / 5 - rw / 2; char ops[96]; snprintf(ops, sizeof ops, "[[\"oval\",0,0,%d,%d,\"#d4ecee\"]]", rw, rh);
+    for (int k = 0; k < 2; k++) { int lx = fx + (k ? 1 : -1) * m->fw / 5 - rw / 2; char ops[96]; snprintf(ops, sizeof ops, "[[\"oval\",0,0,%d,%d,\"%s\"]]", rw, rh, g_wade_rip);
       v_composed(v_fmt("g.%s.r%d", e->id, k), lx, m->feet - rh / 2, rw, rh, ops); }
   } else if (m->dl) {
     v_sprite_hidden(v_fmt("g.%s", e->id), m->walk, b[0], b[1]);
@@ -1096,7 +1096,7 @@ static void glass_group(const char *cur) {
         if (wade) {   /* cut at the ankle by the water line (the figure's rows), her ankle row on the pool's foot line; small ripples round the legs */
           int fh = e->box[3], cut = fh * g_wade_ankle / 100, top = e->box[1] - e->draw[1], fx = e->box[0] + e->box[2] / 2, rw = e->box[2] * 3 / 10 > 8 ? e->box[2] * 3 / 10 : 8, rh = rw / 4 > 3 ? rw / 4 : 3, feet = e->box[1] + fh - 1;
           v_name("resident"); v_sprite_window(v_fmt("g.%s", e->id), e->pic, 1, 0, e->draw[0] + 1, y + (fh - cut - 1), e->draw[2] - 1, top + cut + 1);   /* source (1, 0): a window at the origin would be a stretch (vocab v_sprite_window); the picture's first column is clear */
-          for (int r = 0; r < 2; r++) { char ops[96]; snprintf(ops, sizeof ops, "[[\"oval\",0,0,%d,%d,\"#d4ecee\"]]", rw, rh); v_composed(v_fmt("g.%s.r%d", e->id, r), fx + (r ? 1 : -1) * e->box[2] / 5 - rw / 2, feet - rh / 2, rw, rh, ops); }
+          for (int r = 0; r < 2; r++) { char ops[96]; snprintf(ops, sizeof ops, "[[\"oval\",0,0,%d,%d,\"%s\"]]", rw, rh, g_wade_rip); v_composed(v_fmt("g.%s.r%d", e->id, r), fx + (r ? 1 : -1) * e->box[2] / 5 - rw / 2, feet - rh / 2, rw, rh, ops); }
           v_name("resident.lamp"); build_waitingLamp(v_fmt("g.%s.lamp", e->id), e->box[0] + e->box[2] - 12, ly, e->waiting);
           if (g_viv) { int ink[4] = { e->box[0], e->box[1] - up, e->box[2], e->box[3] }; disc_draw(v_fmt("g.%s", e->id), e->mark, ink, glass); pick_draw(e, up); }
           continue; } }
