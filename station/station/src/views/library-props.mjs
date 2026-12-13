@@ -182,8 +182,8 @@ function rowsOf(m, spec, lin, n, { req, slot, pod, home, frame, compare }) {
   else {
     const stage = S.mibiStage(st, mb, settings);
     out.portrait = req(faceReq(st, settings, mb, sid, R.portrait.size)); out.name = S.cap(mb.name ?? "");
-    out.age = [mb.released ? capLine(home.strings.stages[stage] ?? stage) : ageTurns(mb, st.turn), ""];   // a released mibi keeps its stage word; the turns count is for the living, at every stage
-    if (!mb.released && (!compare || stage === "elder")) {   // the stage row and the Yours row: a living mibi's in close (an elder's also in compare, where she has no age line), never a bud's or a released mibi's (compare is about looks: age is one ring move away in close; the stamp keeps its place, so the panel never reflows as the ring moves)
+    out.age = [mb.released ? capLine(home.strings.stages[stage] ?? stage) : stage === "elder" ? "" : ageTurns(mb, st.turn), ""];   // a released mibi keeps its stage word; the turns count is for the living, never an elder's (hers is the day she became one), at every stage
+    if (!mb.released && !compare) {   // the stage row and the Yours row: a living mibi's in close, never a bud's, a released mibi's or compare's (compare is about looks: age is one ring move away in close; the stamp keeps its place, so the panel never reflows as the ring moves)
       const note = stageNote(mb, st.turn, settings.adultTurns ?? S.JUVENILE_TURNS), y = yoursLine(mb, m.now ?? Date.now());
       out.stage = { label: capLine(home.strings.stages[stage] ?? stage), value: stage === "juvenile" ? fill(P.stageYoung, { until: note.ms != null ? growIn(note.ms) : turnsUntil(note.n) }) : turnsFor(note.n) };
       Object.assign(out, familyRows(m, mb, P, y, out.stage));
