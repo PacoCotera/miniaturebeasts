@@ -585,6 +585,13 @@
      16
     ],
     "markX": 880,
+    "wide": [
+     720,
+     232,
+     280,
+     18
+    ],
+    "wideShift": 22,
     "words": [
      900,
      0,
@@ -593,7 +600,7 @@
     ],
     "lines": 3,
     "role": "small",
-    "rule": "its one state (regions.marks.order), the same 16 x 16 master, no disc, after the looks; young has no word; an elder says Elder and, on lines of their own, how deep her family runs (7 generations below), up to three lines; an adult with nothing to report has no line"
+    "rule": "its one state (regions.marks.order), the same 16 x 16 master, no disc, after the looks; young has no word; an elder says, on one line of its own under the portrait and the plates stand one line lower (wide, wideShift), "Elder · 7 generations below"; an adult with nothing to report has no line"
    },
    "plates": {
     "first": [

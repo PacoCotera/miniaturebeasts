@@ -223,6 +223,15 @@ static void hold_mark(const grid_t *g, const slot_t *sl, int ns) {
 }
 
 /* ---- the slots (l3.close.slot, .names): the node's picture, its name under it; a slot with no node, or one not wholly inside the view, has no size ---- */
+/* an elder's family mark on her face: a dark disc with the mark, on the tile's top right corner, over the focus ring's corner when she is selected (drawn after the ring, so the ring never covers it) */
+static void elder_discs(const slot_t *sl) {
+  for (int k = 0; k < SLOTS; k++) { const slot_t *s = &sl[k]; int on = s->drawn;
+    { const char *mk = on ? v_pstr(v_fmt("regions.tree.slots.%d.mark", k)) : ""; int ms[2];
+      if (*mk && v_asset_size(mk, ms) == 0) { int dx = s->box[0] + s->box[2] - 14, dy = s->box[1] - 8; char ops[160];   /* as the room's disc on a figure: right - 14, top - 8, so it lies over the frame's corner */
+        snprintf(ops, sizeof ops, "[[\"rrect\",0,0,20,20,10,\"%s\",\"%s\"]]", v_scol("vivarium", "colours.markDisc.fill"), v_scol("vivarium", "colours.markDisc.rim"));
+        v_region("tree", LAYER_CHROME); v_composed(v_fmt("tree.slot.%d.disc", k), dx, dy, 20, 20, ops); v_slot(v_fmt("tree.slot.%d.mark", k), mk, NULL, dx + (20 - ms[0]) / 2, dy + (20 - ms[1]) / 2, ms[0], ms[1], 1); } }
+  }
+}
 static void slots(const grid_t *g, const slot_t *sl) {
   char ground[24], role[24], rrole[24], fallback[96]; snprintf(ground, sizeof ground, "%s", v_scol(S, "l1.stage.ground")); snprintf(role, sizeof role, "%s", v_sstr(S, C3 ".names.role")); snprintf(rrole, sizeof rrole, "%s", v_sstr(S, C3 ".names.released"));
   snprintf(fallback, sizeof fallback, "%s", v_pstr("regions.stage.picture.0"));
@@ -231,10 +240,6 @@ static void slots(const grid_t *g, const slot_t *sl) {
     const slot_t *s = &sl[k]; int on = s->drawn, x = on ? s->box[0] + s->box[2] / 2 : g->view[0], y = on ? s->box[1] + s->box[3] / 2 : g->view[1], mibi = strcmp(s->kind, "mibi") == 0, bud = strcmp(s->kind, "bud") == 0;   /* a slot not drawn: its nodes with no size at the view's corner */
     char pic[96], name[V_STR], cut[V_STR + 4]; snprintf(pic, sizeof pic, "%s", on ? v_pstr(v_fmt("regions.tree.slots.%d.picture", k)) : ""); snprintf(name, sizeof name, "%s", on && (mibi || bud) ? v_pstr(v_fmt("regions.tree.slots.%d.name", k)) : "");
     v_name("tree"); v_slot(v_fmt("tree.slot.%d.face", k), pic, fallback, on ? s->box[0] : x, on ? s->box[1] : y, s->box[2], s->box[3], on && *pic);
-    { const char *mk = on ? v_pstr(v_fmt("regions.tree.slots.%d.mark", k)) : ""; int ms[2];   /* an elder's family mark on her face: a dark disc with the mark, inside the tile's top right corner (clear of the focus ring) */
-      if (*mk && v_asset_size(mk, ms) == 0) { int dx = s->box[0] + s->box[2] - 22, dy = s->box[1] + 2; char ops[160];
-        snprintf(ops, sizeof ops, "[[\"rrect\",0,0,20,20,10,\"%s\",\"%s\"]]", v_scol("vivarium", "colours.markDisc.fill"), v_scol("vivarium", "colours.markDisc.rim"));
-        v_region("tree", LAYER_CHROME); v_composed(v_fmt("tree.slot.%d.disc", k), dx, dy, 20, 20, ops); v_slot(v_fmt("tree.slot.%d.mark", k), mk, NULL, dx + (20 - ms[0]) / 2, dy + (20 - ms[1]) / 2, ms[0], ms[1], 1); } }
     v_role_clip(name, clip, role, cut, sizeof cut);
     v_region("tree", LAYER_TYPE);
     v_say(v_fmt("tree.slot.%d.name", k), cut, x, on ? y + v_si(S, v_fmt(C3 ".names.%s", bud ? "bud" : "mibi"), 0) : y, V_ANCHOR_LINE, on && v_pbool(v_fmt("regions.tree.slots.%d.released", k), 0) ? rrole : role, ground, V_ALIGN_CENTRE);
@@ -354,6 +359,7 @@ static void close_words(void) {
   panel();
   hold_mark(&g, sl, ns);   /* before the ring */
 }
+static void close_discs(void) { grid_t g = grid_of(); int cam[2]; camera(cam); static slot_t sl[SLOTS]; slots_of(&g, cam, sl); elder_discs(sl); }
 
 void library_family_words(void) {
   int r[4];
@@ -361,6 +367,7 @@ void library_family_words(void) {
   if (is_close()) close_words();
   else { v_srect(S, "l3.far.rect", r); char pic[96]; snprintf(pic, sizeof pic, "%s", v_pstr("regions.far.picture")); v_name("far"); v_slot("far.picture", pic, NULL, r[0], r[1], r[2], r[3], *pic != 0); }
   ring();
+  if (is_close()) close_discs();   /* over the ring */
 }
 
 /* a key on Level 3: ✓ ← and the room keys are intents on the focused node; the pad moves the ring by l3.focus.graph with the host's selectors */
