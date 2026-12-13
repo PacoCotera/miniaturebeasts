@@ -88,7 +88,7 @@ int room_load(char *err, int cap) {
 /* ---- the room chosen for the window drawn now ---- */
 static int g_sel = -1, g_dx, g_dy, g_main, g_viewmode;
 static rp_t g_back[RM_PIECES], g_occ[RM_PIECES]; static int g_nb, g_no;
-static int g_stand[RM_PIECES][6], g_lip[RM_PIECES], g_nst;   /* g_lip: the window row of each pool's near lip (its foot line) */
+static int g_stand[RM_PIECES][8], g_lip[RM_PIECES], g_nst;   /* g_lip: the window row of each pool's near lip (its foot line) */
 static int g_hold[RM_PIECES][4], g_nhold, g_wpoly[RM_PIECES][16][2], g_wn[RM_PIECES], g_nwp;   /* each built feature's hold rect (x, feet, w, h) where no mibi stops, and its water outline, in the window's coordinates */   
 static int g_lk[RM_LEVELS][RM_KEEP][4], g_nlk[RM_LEVELS];   /* each usable level's keep-outs in the window's coordinates */
 static int feat_i(const char *pc, const char *size, const char *key, int d) { return spec_int("features", P("pieces.%s.%s.%s", pc, size, key), d); }
@@ -99,7 +99,8 @@ int room_kind_id(const char *name) { if (!name || !*name) return -1; for (int i 
 static void feat_stand(const char *pc, const char *size, const char *kind, int spot, int ox, int oy, int lip) {
   int stx = feat_i(pc, size, "stand.0.0", -1), sty = feat_i(pc, size, "stand.0.1", -1); if (stx < 0 || sty < 0 || g_nst >= RM_PIECES) return;
   int *st = g_stand[g_nst]; st[0] = ox + stx; st[1] = oy + sty; st[2] = spot; st[3] = room_kind_id(kind);
-  st[4] = ox + feat_i(pc, size, "span.0", stx); st[5] = ox + feat_i(pc, size, "span.1", stx); g_lip[g_nst++] = lip;
+  st[4] = ox + feat_i(pc, size, "span.0", stx); st[5] = ox + feat_i(pc, size, "span.1", stx);   /* a walk along: the two ends, each its x and its feet row (the stand row for a piece that has none of its own) */
+  st[6] = oy + feat_i(pc, size, "spanFeet.0", sty); st[7] = oy + feat_i(pc, size, "spanFeet.1", sty); g_lip[g_nst++] = lip;
 }
 /* a built feature's hold rect (no mibi stops there unless it uses the feature: the solid's width and the pads) and its water outline (the pool's) */
 static void feat_hold(const char *pc, const char *size, int cx, int ox, int oy, int foot) {
@@ -141,8 +142,9 @@ int room_select(const char *id, int dx, int dy, int main_only) {
   return found ? 0 : -1;
 }
 int room_stand_lip(int i) { return i >= 0 && i < g_nst ? g_lip[i] : -1; }
-int room_stands(int out[][6], int cap) { int n = g_nst < cap ? g_nst : cap; for (int i = 0; i < n; i++) memcpy(out[i], g_stand[i], sizeof out[i]); return n; }
+int room_stands(int out[][8], int cap) { int n = g_nst < cap ? g_nst : cap; for (int i = 0; i < n; i++) memcpy(out[i], g_stand[i], sizeof out[i]); return n; }
 int room_feat_hold(int fx, int feet) { for (int i = 0; i < g_nhold; i++) { const int *o = g_hold[i]; if (fx >= o[0] && fx < o[0] + o[2] && feet >= o[1] && feet < o[1] + o[3]) return 1; } return 0; }   /* the ground point is inside a built feature's hold rect */
+int room_feat_over(int x0, int y0, int x1, int y1) { for (int i = 0; i < g_nhold; i++) { const int *o = g_hold[i]; if (x0 < o[0] + o[2] && x1 > o[0] && y0 < o[1] + o[3] && y1 > o[1]) return 1; } return 0; }   /* a box touches a built feature's hold rect */
 int room_in_water(int fx, int feet) {   /* the ground point is inside a built feature's water outline (even-odd) */
   for (int k = 0; k < g_nwp; k++) { int in = 0, n = g_wn[k];
     for (int i = 0, j = n - 1; i < n; j = i++) { int xi = g_wpoly[k][i][0], yi = g_wpoly[k][i][1], xj = g_wpoly[k][j][0], yj = g_wpoly[k][j][1];

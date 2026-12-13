@@ -387,8 +387,12 @@
       300
     ],
     "ankle": 89,
-    "note": "the wading pool's walk (home.c pool_trip): a Loika with a doing at a done pool takes the pool's stand as the waypoint of one trip in oneIn (the household's rest-spot rate); stands in it idle[0]..idle[1] of her own 80 ms ticks (12 to 24 s); ankle: the share of her figure's height (percent) where the water line cuts her legs (the art director's test, place.py ANKLE 0.89)",
-    "ripple": "fog"
+    "note": "the wading pool's walk (home.c pool_trip): a Loika with a doing at a done pool takes the pool's stand as the waypoint of one trip in oneIn (the household's rest-spot rate); stands in it idle[0]..idle[1] of her own 80 ms ticks (12 to 24 s); ankle: the share of her figure's height (percent) where the water line cuts her legs (the art director's test, place.py ANKLE 0.89) along: the pace of a walk along a feature or back and forth on it, as a fraction of her ordinary walking speed (rules.walk.speed): two thirds, unhurried.",
+    "ripple": "fog",
+    "along": [
+      2,
+      3
+    ]
   },
   "pieces": {
     "pool": {

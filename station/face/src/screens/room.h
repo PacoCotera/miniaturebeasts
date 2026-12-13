@@ -20,6 +20,7 @@ int room_pieces(int kind, const rp_t **out);
 /* Whether the ground point (fx, feet), in the window's coordinates, stands in a keep-out of level lv (the occluders' keep-outs, kept by their level). The bed's keep-out keeps its box rule in home.c. */
 int room_keep(int lv, int fx, int feet);
 int room_feat_hold(int fx, int feet);   /* inside a built feature's hold rect: no mibi stops there unless it is using the feature */
+int room_feat_over(int x0, int y0, int x1, int y1);   /* a box (x0, y0, x1, y1) touches a built feature's hold rect */
 int room_in_water(int fx, int feet);    /* inside a built feature's water outline */
 /* R4 (the rooms design §2): the levels, the walk's ground and the joins; every point in the window's coordinates, fx = box.x + w/2, feet the feet's row. Level 0 is main. */
 /* A room is chosen (room_select found a spec and a name) and the walk is on its levels; 0 with none (the walk then keeps the spec's own ground band). */
@@ -39,8 +40,8 @@ int room_route(int from, int to, int leg[2][2][2]);
 int room_join_hop(int jn);
 /* The collection v2 room view (the collection v2 design §3, §4): with the mode on, room_select leaves out the pieces the room view does not hold (rooms.json view: false); room_crop gives a room's crop [cx, cy] (painting); room_drops and
    room_drop the selected room's drop spots (rooms.json drops, foot points) in the window's coordinates; room_level_at the level a ground point stands on (0 when none). */
-/* The built features' stands (features.json pieces.<piece>.<size>.stand: where a mibi's feet stand in the piece) in the window's coordinates: (fx, feet, spot, kind id, span left x, span right x) each: the span is the x range a walk across takes along the stand's row; their number (at most cap). A feature a walker may stand at (the wading pool). */
-int room_stands(int out[][6], int cap);
+/* The built features' stands (features.json pieces.<piece>.<size>.stand: where a mibi's feet stand in the piece) in the window's coordinates: (fx, feet, spot, kind id, span left x, span right x, feet at the left end, feet at the right end) each: the span is the line a walk along takes, end to end; their number (at most cap). A feature a walker may stand at (the wading pool). */
+int room_stands(int out[][8], int cap);
 /* The id of a kind of feature (features.json kinds): the same small number in the stands' kind field and in a resident's behaviours; -1 for none or too many. */
 int room_kind_id(const char *name);
 const char *room_kind_name(int id);
