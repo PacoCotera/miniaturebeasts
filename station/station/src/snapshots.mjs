@@ -34,7 +34,8 @@ export const weekOf = (ms) => {
 export const hashOf = async (text) => hexEncode(await sha256(text));
 export const newestFirst = (left, right) => (right.at - left.at) || (left.id < right.id ? 1 : -1);
 // Newest first, but a copy dated after `tm` (a clock that once ran ahead) comes after every copy dated at or before it.
-export const newestFirstAt = (tm) => (left, right) => ((right.at > tm ? -Infinity : right.at) - (left.at > tm ? -Infinity : left.at)) || newestFirst(left, right);
+const upTo = (rec, tm) => (rec.at > tm ? -Infinity : rec.at);
+export const newestFirstAt = (tm) => (left, right) => (upTo(right, tm) - upTo(left, tm)) || newestFirst(left, right);
 // What a copy's bytes say of themselves: { wid, ver, at (the Station's last write) } or null when they are not a save object.
 export function headOf(raw) {
   let obj; try { obj = JSON.parse(raw); } catch { return null; }
@@ -139,7 +140,9 @@ const lastSaved = (rec, tm) => { const at = headOf(rec.bytes)?.at, when = at > 1
 // newest snapshot; else the snapshot. `from` says which one it was. The two are read at once, each in its own race.
 async function newestReadable(host, key) {
   const tm = host.now();
-  const [snap, mirror] = await Promise.all([within(host, () => newestSnapshot(host, key, tm)), within(host, () => newestMirrored(host, key, tm))]);
+  const [snap, mirror] = await Promise.all([
+    within(host, () => newestSnapshot(host, key, tm)), within(host, () => newestMirrored(host, key, tm)),
+  ]);
   if (mirror && (!snap || lastSaved(mirror, tm) > lastSaved(snap, tm))) return { ...mirror, from: "mirror" };
   return snap && { ...snap, from: "snapshot" };
 }
@@ -231,7 +234,8 @@ export function makeSnapshots(host) {
   return {
     noteWrite, restoreIfAbsent, restoreFromEmpty,
     // the one erase: the snapshots and the Caddy's mirror go together, for every path (a key, several keys, the Station's own reset)
-    clearKey: (key) => { done.delete(key); return erase((store) => store.clearKey(key)); },   // the deliberate reset, and the release's reset
+    // the deliberate reset, and the release's reset
+    clearKey: (key) => { done.delete(key); return erase((store) => store.clearKey(key)); },
     // a reset that erases several keys at once (the pages' own "Reset game" and "Start fresh"): the copies of every key `match` accepts go
     clearWhere: (match) => { done.clear(); return erase((store) => store.clearWhere(match)); },
     // a committed sleep: the old world's copies go

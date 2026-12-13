@@ -3,7 +3,7 @@
 //   node --test station/station/tests/mirror.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { makeSnapshots } from "../src/snapshots.mjs";
+import { makeSnapshots, hashOf } from "../src/snapshots.mjs";
 import { makeMirror, KEEP } from "../src/mirror.mjs";
 
 const KEY = "mbrw-save-v8", DAY = 86400000, T0 = new Date(2026, 9, 1, 10, 0, 0).getTime();
@@ -106,4 +106,28 @@ test("no IndexedDB: the mirror keeps nothing and throws nothing", async () => {
   const none = makeMirror({ db: null });
   assert.equal(await none.put(KEY, save(1, T0), T0), false);
   assert.equal(await none.newest(KEY), null); assert.deepEqual(await none.keys(), []);
+});
+
+test("one dock taken while the clock ran a year ahead does not outlast later docks", async () => {
+  const rg = rig(); rg.clock.t = T0 + 365 * DAY; await rg.dock(99);
+  rg.clock.t = T0; for (let n = 1; n <= 5; n++) { rg.clock.t = T0 + n * 3600000; await rg.dock(n); }
+  assert.equal(rg.mdb.rows.size, KEEP);
+  rg.store.delete(KEY);
+  const back = await rg.snap.restoreIfAbsent(KEY);
+  assert.equal(back.from, "mirror"); assert.equal(JSON.parse(rg.ls.getItem(KEY)).n, 5);
+  // a copy still in the mirror dated after now is never preferred at the restore
+  const late = rig(); await late.mirror.put(KEY, save(6, T0 - 1), T0 - 1);
+  const ahead = save(7, T0 + 365 * DAY);
+  late.mdb.rows.set("f", { id: "f", key: KEY, kind: "m", at: T0 + 365 * DAY, bytes: ahead, sha: await hashOf(ahead), wid: "wA", ver: 10 });
+  late.store.delete(KEY); await late.snap.restoreIfAbsent(KEY); assert.equal(JSON.parse(late.ls.getItem(KEY)).n, 6);
+});
+
+test("a mirror that never answers does not use up the snapshots' time", async () => {
+  const never = () => new Promise(() => {}), hung = { list: never, all: never, put: never, del: never, clearKey: never, clearWorld: never };
+  const sdb = fakeDb(), store = new Map(), clock = { t: T0 };
+  const ls = { getItem: (key) => store.get(key) ?? null, setItem: (key, text) => { store.set(key, String(text)); } };
+  const snap = makeSnapshots({ db: sdb, mirror: makeMirror({ db: hung }), store: ls, now: () => clock.t, saveVs: [10], waitMs: 40 });
+  ls.setItem(KEY, save(1, T0)); await snap.noteWrite(KEY, save(1, T0)); store.delete(KEY);
+  const back = await snap.restoreIfAbsent(KEY);
+  assert.equal(back.from, "snapshot"); assert.equal(JSON.parse(ls.getItem(KEY)).n, 1);
 });

@@ -5,7 +5,8 @@
 // service's realm calls, and a client of it stands behind this same interface.
 //
 //   put(key, bytes, at)  one record per dock: world id, save version, time, SHA-256 of the bytes, the bytes. The new copy is read
-//                        back and trusted only when the hash matches; only then the older ones fall away (2 are kept; a copy dated after the new one goes first).
+//                        back and trusted only when the hash matches; only then the older ones fall away (2 are kept; a copy
+//                        dated after the new one goes first).
 //   newest(key)          the newest whole copy (hash checked) or null;  whole(key) all whole copies, newest first
 //   list(key)            every record, as stored;  keys() the save keys that hold records
 //   clearKey(key) / clearWhere(match) / dropWorld(key, wid)   the deliberate reset / a committed sleep
@@ -25,7 +26,8 @@ async function wholeOf(db, key, tm) {
   }
   return out;
 }
-// One dock's copy: put, read back, trust it only with the right hash, then trim: the new copy stays, copies dated after it go, the newest of the rest fill KEEP.
+// One dock's copy: put, read back, trust it only with the right hash, then trim: the new copy stays, copies dated after it go,
+// the newest of the rest fill KEEP.
 async function putCopy(host, key, bytes, at) {
   const head = headOf(bytes), db = host.db;
   if (!head) return false;   // bytes that are not a save are not kept
