@@ -235,7 +235,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
 function featureRows(ctx, pick) {
   const { st, settings, shown, all, pic, slot } = ctx;
   const facesOf = (kind) => F.kindOf(kind).faces
-    .map((species) => all.find((one) => S.speciesOf(one) === species)).filter(Boolean).map((one) => pic(one, [48, 48], "default"));
+    .map((species) => all.find((one) => S.speciesOf(one) === species)).filter(Boolean).map((one) => pic(one, [36, 37], "vivariumFace36"));
   return F.kindsOf(st, shown).map((kind) => {
     const words = F.buildWords(st, settings, kind);
     return { id: "feat." + kind, name: words.name, likes: F.kindOf(kind).likes, price: words.price, time: words.rowTime,
