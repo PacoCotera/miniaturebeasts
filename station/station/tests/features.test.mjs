@@ -160,3 +160,9 @@ test("the worn path is flat and flush: no raised body, a hold round the strip th
     assert.ok(p.stand[0][0] >= p.span[0] && p.stand[0][0] <= p.span[1], "her stand point is on the run");
   }
 });
+test("a mibi leaves a feature when her stay ends and may come back: the second and third visit write nothing and pay nothing", () => {
+  const { st, m } = withKind("S01"), d0 = st.d;
+  const visits = [1, 2, 3].map((n) => F.seeAtFeature(st, m, "pool", 0, T0 + n));   // in, out, in again, out, in again
+  assert.deepEqual(visits.map((v) => !!v.ok), [true, false, false]); assert.deepEqual(visits.map((v) => !!v.again), [false, true, true]);
+  assert.equal(st.d, d0 + 1, "paid once"); assert.deepEqual(m.featSeen, ["pool"]); assert.equal(F.writtenOf(m, "efficiency"), "written: seen wading in the pool");
+});
