@@ -4,6 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { restoreStationMap, stationMap, saveKeyOf, MAP_KEY } from "../src/companions.mjs";
+import { G, takeRestoredLine } from "../src/game.mjs";
 import { makeSnapshots, dayOf, weekOf, DAYS, WEEKS } from "../src/snapshots.mjs";
 
 const KEY = "mbrw-save-v8", DAY = 86400000, T0 = new Date(2026, 9, 1, 10, 0, 0).getTime();
@@ -18,6 +19,7 @@ function fakeDb() {
   db.list = async (key) => [...rows.values()].filter((rec) => rec.key === key).map((rec) => structuredClone(rec));
   db.del = async (ids) => { write(); for (const id of ids) rows.delete(id); };
   db.clearKey = async (key) => { write(); for (const [id, rec] of rows) if (rec.key === key) rows.delete(id); };
+  db.clearWhere = async (match) => { write(); for (const [id, rec] of rows) if (match(rec.key)) rows.delete(id); };
   db.clearWorld = async (key, wid) => { write(); for (const [id, rec] of rows) if (rec.key === key && rec.wid === wid) rows.delete(id); };
   return db;
 }
@@ -180,4 +182,29 @@ test("a copy dated in the future never pushes out today's: pruning goes by each 
   assert.ok(days.includes(dayOf(T0 + 8 * DAY)), "today's copy stands");
   assert.ok(days.includes(dayOf(T0 + 7 * DAY)));
   assert.equal(days.filter((day) => day > dayOf(T0 + 50 * DAY)).length, 0, "the future ones were the ones that went");
+});
+
+test("a reset that erases every key (Reset game, Start fresh): the copies of all those keys go, nothing comes back", async () => {
+  const rg = rig(), other = "mbrw-save-v8@cother";
+  await rg.write(save(1)); rg.clock.t += DAY; await rg.write(save(2));
+  const rec = { kind: "d", slot: "x", wid: "wA", ver: 10 };
+  await rg.db.put({ ...rec, id: other + "|d|x", key: other, at: rg.clock.t, bytes: save(9), sha: await sha(save(9)) });
+  await rg.db.put({ ...rec, id: "keep|d|x", key: "unrelated", at: 1, bytes: "{}", sha: "" });
+  assert.equal(await rg.snap.clearWhere((key) => key.startsWith("mbrw-save-v8")), true);
+  assert.deepEqual([...rg.db.rows.keys()], ["keep|d|x"], "only the unrelated key's copy stays");
+  rg.store.clear();
+  assert.equal(await rg.snap.restoreIfAbsent(KEY), null);
+  assert.equal(await rg.snap.restoreFromEmpty(), null); assert.equal(rg.ls.getItem(KEY), null);
+});
+
+test("a clear that fails reports false (the page then erases anyway: a db that is down brings nothing back)", async () => {
+  const rg = rig(); await rg.write(save(1)); rg.clock.t += DAY; await rg.write(save(2));
+  rg.db.failAt = rg.db.writes + 1; assert.equal(await rg.snap.clearWhere(() => true), false);
+});
+
+test("the realm-is-back line is handed out once, and only when the first screen is up", () => {
+  G.restoredLine = "Your realm is back, as it was on 13 Dec.";
+  assert.equal(takeRestoredLine(false), null, "before the first screen: kept");
+  assert.equal(takeRestoredLine(true), "Your realm is back, as it was on 13 Dec.");
+  assert.equal(takeRestoredLine(true), null, "once");
 });

@@ -3,7 +3,8 @@
 // there is no drawing here. Also: the Caddy's one key, the shared save's storage event, the developer panel and the test hooks. Rules are in state.mjs, the key's rule call in intents/*, the
 // props in host.mjs.
 import { clock, motion } from "./pixels.mjs";
-import { G, FX, UI, SPECS, msg, save, load, loadSettings, storageChanged, need, docked, hasWorld, bayCrates, aboardCrates, onChange, podById, mibiById, saveKey, probeStorage, restoreSnapshot, switchCompanion, activeCompanion } from "./game.mjs";
+import { G, FX, UI, SPECS, msg, save, load, loadSettings, storageChanged, need, docked, hasWorld, bayCrates, aboardCrates, onChange, podById, mibiById, saveKey, probeStorage, restoreSnapshot,
+  takeRestoredLine, switchCompanion, activeCompanion } from "./game.mjs";
 import * as S from "./state.mjs";
 import * as N from "./nursery.mjs";
 import { readOptions } from "../../play/src/options.mjs";
@@ -39,9 +40,11 @@ let dockElsewhere = false;   // ?embed: the play page's Dock control asked while
 let vctx = null;
 Object.assign(hooks, { wake: () => caddy.wake(), afterSave: () => { if (G.st.outbox?.length) caddy.flush().catch(() => {}); }, present: () => CORE.face.present(vctx), dockElsewhere: () => { const d = dockElsewhere; dockElsewhere = false; return d; } });
 let lastT = null;
+// the realm-is-back plate, once the first screen is up (its props are out)
+function announceRestore() { const back = takeRestoredLine(CORE.lastProps != null); if (back) msg(back, 8000); }
 function frame(t) {
   clock.now = t; const dt = lastT == null ? 0 : t - lastT; lastT = t;
-  if (G.ready && CORE.face) { tick(t, dt); updateCaddy(); postFocus(); if (CORE.lastProps != null && typeof bootDone === "function") bootDone(); }   // the load bar goes when the first screen's props are out
+  if (G.ready && CORE.face) { tick(t, dt); updateCaddy(); postFocus(); if (CORE.lastProps != null && typeof bootDone === "function") bootDone(); announceRestore(); }   // the load bar goes when the first screen's props are out
   requestAnimationFrame(frame);
 }
 // ?embed: where the focus ring is, for the play page's phone window (it pans to keep the ring's target in view); box null when the screen shows no ring. Posted when it changes.
@@ -237,7 +240,6 @@ const ready = Promise.all([loadFrames(), bootAssets({ test: TEST, onProgress: (d
   await faceBoot();
   loadSettings(); await restoreSnapshot(); load(); probeStorage();
   // a page that cannot write says so at once (NOTICE_WORDS.saveFailed), not at the first dock; a realm brought back says so on the plate
-  if (G.restoredLine) { msg(G.restoredLine, 8000); G.restoredLine = null; }
   UI.lastInput = performance.now(); G.ready = true;
   loadRoomsInBackground();   // the other rooms, now that the first screen can draw (the room after the shown one first; 16 in flight)
   buildDevPanel((inShell && parent.document.getElementById("devStation")) || $("devPanel"), { changed: refreshDev, openCrates: () => { CORE.host.goto("cargo"); cargo.openBay(CORE.host); }, motionProof: () => startScene(sceneHost(), clock.now), endMotionProof: () => endScene(sceneHost()) });

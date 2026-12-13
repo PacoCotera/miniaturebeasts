@@ -4,6 +4,8 @@
 // storage (index.html's first script erases every `mbrw-` key when the flag is set), as the reference does: a frame still open would write
 // its save back as it unloaded. Not C-shaped, never ported.
 const FRESH_FLAG = 'mbrw-fresh';
+// the Station's tree stands beside src/ (tools/stage-web.sh)
+const STATION = new URL('../../station/', import.meta.url).href;
 const el = {};
 
 function show(dialog) {
@@ -25,7 +27,13 @@ export function options_open(on_close) {
   el['fresh-1-no'].addEventListener('click', () => el['fresh-1'].close());
   el['fresh-1-yes'].addEventListener('click', () => { el['fresh-1'].close(); show(el['fresh-2']); });
   el['fresh-2-no'].addEventListener('click', () => el['fresh-2'].close());
-  el['fresh-2-yes'].addEventListener('click', () => {
+  el['fresh-2-yes'].addEventListener('click', async () => {
+    // the Station's snapshot copies of the keys erased at the next load go first (its own function, asked for by
+    // address as cassettes.mjs asks for its files), or the last copy would come back
+    try {
+      const { clearSnapshotsWhere } = await import(STATION + 'station/src/snapshots.mjs');
+      await clearSnapshotsWhere((key) => key.startsWith('mbrw-'));
+    } catch { /* a build with no Station beside it keeps no copies */ }
     try { window.sessionStorage.setItem(FRESH_FLAG, '1'); } catch { return; }   // no flag could be kept: nothing is erased
     window.location.reload();
   });
