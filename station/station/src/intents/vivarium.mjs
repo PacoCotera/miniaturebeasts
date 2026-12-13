@@ -186,7 +186,7 @@ function openFeat(host) {
 function pickSpot(host, shown, spot) {
   const state = viv(host);
   if (!F.spotFree(host.st, shown, spot)) { host.say(F.SPEC.strings.taken); return; }
-  state.feat.spot = spot; state.f = "feat." + F.KINDS[0];
+  state.feat.spot = spot; state.f = "feat." + F.kindsOf(host.st, shown)[0];
 }
 // ✓ on the row builds the kind on the picked spot; short of Energy: the game's usual words, nothing taken.
 function buildKind(host, shown, kind) {
@@ -206,15 +206,17 @@ function featIntent(host, target, verb) {
   const kindHit = /^feat\.(\w+)$/.exec(target ?? "");
   if (kindHit) buildKind(host, shown, kindHit[1]);
 }
-// The face says a Loika is standing in the pool (on) or has walked on (off), only while the room view shows her. While she stands
-// in it the foot line says so; the first time a given Loika is seen so, her page gets its line, the message shows and 1 Data is paid.
-export function wade(host, id, on) {
+// The face says a mibi is doing a behaviour at a feature (on) or has finished (off), only while the room view shows her. While she does it
+// the foot line says so; the first time a given mibi is seen doing it, her page gets its line, the message shows and 1 Data is paid.
+// `doing` = { kind, i } of the face's message.
+export function wade(host, id, on, doing = {}) {
   if (host.ui.screen !== "vivarium") return;
   const state = viv(host), mibi = S.mibiById(host.st, +id);
   if (!mibi) return;
-  if (!on) { if (String(state.wading) === String(id)) state.wading = null; return; }
-  state.wading = String(id);
-  const seen = F.seeAtFeature(host.st, mibi, "pool", host.now());
+  if (!on) { if (String(state.wading?.id) === String(id)) state.wading = null; return; }
+  const kind = doing.kind ?? "pool", idx = doing.i | 0;
+  state.wading = { id: String(id), kind, idx };
+  const seen = F.seeAtFeature(host.st, mibi, kind, idx, host.now());
   if (seen.ok) { host.say(seen.msg); host.save(); }
 }
 export function intent(h, target, verb, first = false) {

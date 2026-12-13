@@ -504,8 +504,11 @@
   "vivarium": [
    "crate-open-432x272",
    "crate-sitting-80x56",
-   "feature-pool-52x52",
    "face-24-empty",
+   "feature-pool-52x52",
+   "feature-shelf-52x52",
+   "feature-shingle-52x52",
+   "feature-turf-52x52",
    "frame-bottom-line-1024x38",
    "frame-cap-back-16",
    "frame-cap-confirm-16",
