@@ -167,7 +167,9 @@
       "tool",
       "band",
       "move",
-      "swap"
+      "swap",
+      "spot",
+      "feat"
      ]
     },
     "index": {
