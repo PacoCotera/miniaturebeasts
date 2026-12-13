@@ -80,14 +80,17 @@ test("a second patch joins for a kind that comes home: one patch a kind, the fir
 
 test("a joining patch picks one of three places: east, north, west of the first, then beside the others; its place is kept", () => {
   const st = S.freshSt("w1", 0, 1000), first = landPatchOf(landSeed(st));
-  assert.deepEqual(freePlaces(st).map((one) => [one.cell, one.side, one.by]), [[[1, 0], "east", first], [[0, -1], "north", first], [[-1, 0], "west", first]]);
+  assert.deepEqual(freePlaces(st).map((one) => [one.cell, one.side, one.by]),
+    [[[1, 0], "east", first], [[0, -1], "north", first], [[-1, 0], "west", first]]);
   const id = joinPatch(st, "S03", [0, -1]);
   assert.deepEqual(patchesOf(st).map((one) => one.cell), [[0, 0], [0, -1]]);
   assert.deepEqual(freePlaces(st).map((one) => one.cell), [[1, 0], [-1, 0], [0, 1]], "the first patch's free sides first, in order");
   joinPatch(st, "S02", [1, 0]);
   const places = freePlaces(st);
-  assert.deepEqual(places.map((one) => [one.cell, one.by]), [[[-1, 0], first], [[0, 1], first], [[1, -1], id]], "then the free places beside the others, nearest first");
+  assert.deepEqual(places.map((one) => [one.cell, one.by]), [[[-1, 0], first], [[0, 1], first], [[1, -1], id]],
+    "then the free places beside the others, nearest first");
   assert.deepEqual(places.map((one) => one.side), ["west", "south", "east"]);
   const old = S.freshSt("w1", 0, 1000); old.patches = [{ id: "4-7", kind: "S02" }, { id: "3-190", kind: "S03" }];
-  assert.deepEqual(patchesOf(old).map((one) => one.cell), [[0, 0], [1, 0], [2, 0]], "a patch joined before places sits in the row to the east");
+  assert.deepEqual(patchesOf(old).map((one) => one.cell), [[0, 0], [1, 0], [2, 0]],
+    "a patch joined before places sits in the row to the east");
 });

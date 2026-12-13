@@ -322,13 +322,16 @@ function setMist(out, [width, height], patch, mist) {
 }
 
 // The offer's view (`request.drawnBack`: { scale, places: [{ id, x, y }] every patch of the land and the offered one with where each one's
-// top left stands, frame, outlines (rects of the free places, dashed as `dash`) }): the paintings drawn back, a frame round the offered one, the Companion's frames at 1x on them, the words' plate.
+// top left stands, frame, outlines (rects of the free places, dashed as `dash`) }): the paintings drawn back, a frame round the offered
+// one, the Companion's frames at 1x on them, the words' plate.
 function drawnBack(request, patch, art, { otherOf }) {
   const [width, height] = request.size, out = new Uint8ClampedArray(width * height * 4), [red, green, blue] = RGB[C[request.ground]];
   for (let i = 0; i < width * height; i++) { out[i * 4] = red; out[i * 4 + 1] = green; out[i * 4 + 2] = blue; out[i * 4 + 3] = 255; }
   const { scale, places, frame, mist, outlines, dash } = request.drawnBack, canvas = { out, size: request.size };
   setMist(out, request.size, patch, mist);
-  for (const place of places) setScaled(out, request.size, place.id === request.patch ? patch : otherOf(place.id), [place.x, place.y], scale);
+  for (const place of places) {
+    setScaled(out, request.size, place.id === request.patch ? patch : otherOf(place.id), [place.x, place.y], scale);
+  }
   for (const rect of outlines) setDashed(canvas, { rect, ...dash });
   setFrame(canvas, frame);
   for (const figure of [...request.figures].sort((near, far) => near.y - far.y)) setFigure(out, request.size, art, figure);

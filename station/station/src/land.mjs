@@ -37,9 +37,9 @@ export const JOIN_ORDER = {
   S03: ["3-190", "7-26", "3-289"],    // Tuikis: the rock field, then rock ground
   S07: ["2-11", "2-222", "3-289"],    // Azkon: the fells, then shore
 };
-// Every patch of the land in the order they joined: the first, then the joined ones. Each has its place (land-places-1): `cell`, [column, row]
-// on the land's grid of patch places; the first patch is [0, 0], east is +column, south is +row. A patch joined before the places existed
-// has none saved: it sits in the row to the east, the nth joined at [n, 0].
+// Every patch of the land in the order they joined: the first, then the joined ones. Each has its place (land-places-1): `cell`,
+// [column, row] on the land's grid of patch places; the first patch is [0, 0], east is +column, south is +row. A patch joined before
+// the places existed has none saved: it sits in the row to the east, the nth joined at [n, 0].
 export const patchesOf = (st) => [
   { id: landPatchOf(landSeed(st)), kind: FIRST_KIND, cell: [0, 0] },
   ...(st.patches ?? []).map((one, at) => ({ ...one, cell: one.cell ?? [at + 1, 0] })),
@@ -75,7 +75,7 @@ export const waitingKind = (st, kinds) => kinds.find((kind) => joinFor(st, kind)
 export const withJoined = (st, species, cell) => ({
   ...st, patches: [...patchesOf(st).slice(1), { id: joinFor(st, species), kind: species, cell }],
 });
-// The patch joins for good, at the place `cell` (a joined patch keeps its place; patches saved without one are written down where they sit).
+// The patch joins for good, at the place `cell` (a joined patch keeps its place; one saved without a place is written down as it sits).
 export function joinPatch(st, species, cell) {
   const id = joinFor(st, species);
   if (id) st.patches = [...patchesOf(st).slice(1), { id, kind: species, cell }];

@@ -276,17 +276,20 @@ function diaryKey(pods, verb) {
 // ringed place for good and rings the first of the kind on it; ← "Not yet" joins nothing (the offer comes again the next time the land is
 // opened: there is no free key for it on the whole view). Other keys do nothing.
 function offerKey(host, pods, verb, target) {
-  const free = freePlaces(host.st), touched = /^place\.(\d+)$/.exec(target ?? "");
+  const free = freePlaces(host.st), at = Math.min(pods.place ?? 0, free.length - 1), touched = /^place\.(\d+)$/.exec(target ?? "");
   if (touched) { if (+touched[1] < free.length) pods.place = +touched[1]; return; }
-  if (verb === "step:left" || verb === "step:right") {
-    pods.place = (Math.min(pods.place ?? 0, free.length - 1) + (verb === "step:right" ? 1 : -1) + free.length) % free.length;
-  } else if (verb === "confirm") {
-    const kind = pods.offer, ringed = free[Math.min(pods.place ?? 0, free.length - 1)]; pods.offer = null;
-    if (!joinPatch(host.st, kind, ringed.cell)) return;
-    host.save();
-    const mine = mibisHere(host).find((one) => one.species === kind);
-    if (mine) pods.landRing = mine.id;
-  } else if (verb === "back") { pods.offer = null; pods.waits = true; }   // the foot says a patch waits until the ring first moves
+  if (verb === "step:left" || verb === "step:right") pods.place = (at + (verb === "step:right" ? 1 : -1) + free.length) % free.length;
+  else if (verb === "confirm") joinAt(host, pods, free[at].cell);
+  else if (verb === "back") { pods.offer = null; pods.waits = true; }   // the foot says a patch waits until the ring first moves
+}
+
+// ✓ on the offer: the kind's patch joins at `cell` and the ring goes to the first of the kind on it.
+function joinAt(host, pods, cell) {
+  const kind = pods.offer; pods.offer = null;
+  if (!joinPatch(host.st, kind, cell)) return;
+  host.save();
+  const mine = mibisHere(host).find((one) => one.species === kind);
+  if (mine) pods.landRing = mine.id;
 }
 
 export function landIntent(host, target, verb) {

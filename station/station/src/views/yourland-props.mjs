@@ -69,7 +69,8 @@ export function standsOf(mibis) {
   const at = new Map();
   for (const mibi of mibis) {
     const key = mibi.patch + ":" + mibi.tile, stand = at.get(key);
-    if (stand) stand.ids.push(mibi.id); else at.set(key, { ids: [mibi.id], x: mibi.x, y: mibi.y, gx: mibi.gx ?? mibi.x, gy: mibi.gy ?? mibi.y });
+    if (stand) stand.ids.push(mibi.id);
+    else at.set(key, { ids: [mibi.id], x: mibi.x, y: mibi.y, gx: mibi.gx ?? mibi.x, gy: mibi.gy ?? mibi.y });
   }
   return [...at.values()];
 }
@@ -98,7 +99,8 @@ export function ringStep(mibis, ring, dir) {
   let best = null, bestScore = Infinity;
   for (const stand of standsOf(mibis)) {
     if (stand.ids.includes(here.id)) continue;
-    const dx = stand.gx - (here.gx ?? here.x), dy = stand.gy - (here.gy ?? here.y), along = dx * axis[0] + dy * axis[1], across = Math.abs(dx * axis[1] + dy * axis[0]);
+    const dx = stand.gx - (here.gx ?? here.x), dy = stand.gy - (here.gy ?? here.y);
+    const along = dx * axis[0] + dy * axis[1], across = Math.abs(dx * axis[1] + dy * axis[0]);
     if (along <= 0) continue;
     const score = along + 2 * across;
     if (score < bestScore) { bestScore = score; best = stand.ids[0]; }
@@ -421,11 +423,11 @@ export function landView(view, model, spec, req) {
   return view;
 }
 
-// The offer (a second patch, land-places-1): the view draws back to show the land as laid out: the patches where they stand, and up to three
-// free places that touch it as dashed outlines. The ringed place (pods.place) shows the patch that would join for the kind that is home, in
-// place, with its mibis on it, framed. ✓ is "Join here", ← is "Not yet", the pad's left and right ring another place (intents/land.mjs).
-// Figures stay the Companion's frames at 1x; only the paintings are drawn smaller. offerFigures: the mibis of one patch at its place,
-// their feet scaled.
+// The offer (a second patch, land-places-1): the view draws back to show the land as laid out: the patches where they stand, and up to
+// three free places that touch it as dashed outlines. The ringed place (pods.place) shows the patch that would join for the kind that
+// is home, in place, with its mibis on it, framed. ✓ is "Join here", ← is "Not yet", the pad's left and right ring another place
+// (intents/land.mjs). Figures stay the Companion's frames at 1x; only the paintings are drawn smaller. offerFigures: the mibis of one
+// patch at its place, with their feet scaled to the paintings.
 function offerFigures(st, place, zone) {
   return mibisOf(st, place.id, zone).map((one) => {
     const [across, down] = [one.x - zone.at[0], one.y - zone.at[1]].map((px) => Math.round(px * zone.offer.scale));
@@ -437,7 +439,8 @@ function offerFigures(st, place, zone) {
 // is the spec's, or less when the layout is wider or taller than the room.
 function offerLayout(cells, zone) {
   const tag = zone.offer, [width, height] = zone.rect.slice(2), patchH = height - zone.at[1], room = tag.room;
-  const [cols, rows] = [0, 1].map((axis) => Math.max(...cells.map((cell) => cell[axis])) - Math.min(...cells.map((cell) => cell[axis])) + 1);
+  const span = (axis) => Math.max(...cells.map((cell) => cell[axis])) - Math.min(...cells.map((cell) => cell[axis])) + 1;
+  const [cols, rows] = [span(0), span(1)];
   const scale = Math.min(tag.scale, (width - 2 * room.side) / (cols * width), room.high / (rows * patchH));
   const across = Math.round(width * scale), down = Math.round(patchH * scale);
   const left = Math.round((width - cols * across) / 2) - Math.min(...cells.map((cell) => cell[0])) * across;
@@ -445,31 +448,39 @@ function offerLayout(cells, zone) {
   return { scale, across, down, at: (cell) => [left + cell[0] * across, top + cell[1] * down] };
 }
 
+// The card's three lines (the head, what can join, how many places to pick from), left-aligned as in the picture.
+function offerTexts(zone, Sg, kind, next, count) {
+  const words = zone.offer.text, name = WORD_SPECIES[KIND[kind]];
+  const say = (text, base, role) => ({ ...wordsAt(text, words.x, words.w, base, role), align: "l" });
+  return [
+    say(fill(Sg.head, { Article: /^[AEIOU]/.test(name) ? "An" : "A", Kind: name }), words.headBase, words.headRole),
+    say(Sg.body[next] ?? Sg.body[kind], words.bodyBase, words.bodyRole),
+    say(fill(Sg.pick, { count: Sg.counts[count] ?? String(count) }), words.pickBase, words.bodyRole),
+  ];
+}
+
 function offerView(view, model, spec, req) {
-  const { st, ui } = model, zone = spec.regions.page.land, tag = zone.offer, L = spec.strings.nursery.land, Sg = L.offer, kind = ui.offer;
+  const { st, ui } = model, zone = spec.regions.page.land, tag = zone.offer, kind = ui.offer;
+  const land = spec.strings.nursery.land, Sg = land.offer;
   const first = landPatchOf(landSeed(st)), next = joinFor(st, kind), free = freePlaces(st);
   const at = Math.min(ui.place ?? 0, free.length - 1), ringed = free[at], after = withJoined(st, kind, ringed.cell);
   const lay = offerLayout([...patchesOf(st).map((one) => one.cell), ...free.map((one) => one.cell)], zone);
   const scaled = { ...zone, offer: { ...tag, scale: lay.scale } };
-  const places = patchesOf(after).map((one) => { const [x, y] = lay.at(one.cell); return { id: one.id, x, y }; });
+  const places = patchesOf(after).map((one) => { const [left, top] = lay.at(one.cell); return { id: one.id, x: left, y: top }; });
   const figures = places.flatMap((place) => offerFigures(after, place, scaled));
   const rectOf = (cell) => [...lay.at(cell), lay.across, lay.down];
-  const outlines = free.filter((_, index) => index !== at).map((one) => rectOf(one.cell));
+  const outlines = free.flatMap((one, index) => (index === at ? [] : [rectOf(one.cell)]));
   const pic = {
     size: zone.rect.slice(2), at: zone.at, ground: tag.ground, patch: first, figures, badges: [], ring: null, label: null, plate: tag.plate,
     drawnBack: { scale: lay.scale, mist: tag.mist, places, frame: { rect: rectOf(ringed.cell), ...tag.frame }, outlines, dash: tag.dash },
   };
-  const words = tag.text, name = WORD_SPECIES[KIND[kind]];
-  const head = fill(Sg.head, { Article: /^[AEIOU]/.test(name) ? "An" : "A", Kind: name });
-  const pick = fill(Sg.pick, { count: Sg.counts[free.length] ?? String(free.length) });
-  const say = (text, base, role) => ({ ...wordsAt(text, words.x, words.w, base, role), align: "l" });   // left-aligned as in the picture
-  const texts = [say(head, words.headBase, words.headRole), say(Sg.body[next] ?? Sg.body[kind], words.bodyBase, words.bodyRole), say(pick, words.pickBase, words.bodyRole)];
+  const texts = offerTexts(zone, Sg, kind, next, free.length);
   const stage = req({ kind: "landview", id: `landview:${first}:${hash(JSON.stringify(pic))}`, ...pic });
   const page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] } };
   view.page = { ...page, scale: { texts } };
-  const where = fill(Sg.where, { Side: Sg.sides[ringed.side], ground: groundOf(st, L, ringed.by), n: at + 1, count: free.length });
+  const where = fill(Sg.where, { Side: Sg.sides[ringed.side], ground: groundOf(st, land, ringed.by), place: at + 1, count: free.length });
   view.line = { ok: Sg.join, back: Sg.notYet, subject: where, need: "" };
-  view.top = { readout: { text: landWord(st, L.foot), mark: null } };
+  view.top = { readout: { text: landWord(st, land.foot), mark: null } };
   view.areas = free.map((one, index) => ({ id: "place." + index, rect: rectOf(one.cell) }));
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = 0;
   return view;
