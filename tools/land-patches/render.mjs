@@ -8,7 +8,7 @@ import { TILE, VIEW_W } from '../../src/data/walk.mjs';
 import { place_new, place_view, PLACE_VIEW_OK } from '../../src/store/place.mjs';
 import { place_classes, patch_classes } from './classes.mjs';
 import { CHUNK_W, CHUNK_H, tiles, pal, pp, draw_place } from './ground.mjs';
-import { plan_of, edit_layers } from './dress.mjs';
+import { plan_of, edit_layers, WATER_HOMES } from './dress.mjs';
 import { paint } from './dress-paint.mjs';
 import { place_bytes } from './fetch.mjs';
 
@@ -46,7 +46,7 @@ async function draw_patch(seed, cell, edit) {
 // a patch of rock or wood floor is drawn twice: the second time with the ground tiles dress.mjs edits, then dressed; a meadow once
 async function one(seed, cell, landmark) {
   let { img, rows } = await draw_patch(seed, cell, null), spot = null;
-  const plan = plan_of(rows, img.ground, pal);
+  const plan = plan_of(rows, img.ground, pal, WATER_HOMES.has(seed + '-' + cell));
   if (plan) {
     ({ img, rows } = await draw_patch(seed, cell, (place, half) => edit_layers(place, half, plan)));
     spot = paint(img, plan, rows, pal, { set: tiles.set, seed, cell, landmark }).landmark;
