@@ -12,6 +12,8 @@ import { createFocus } from "../../ui/focus.mjs";
 import * as C from "./companions.mjs";
 import { resetPlan, keepPre10 } from "../../play/src/realm/reset.mjs";
 import { playtestOn, withPlaytest } from "../../play/src/playtest.mjs";
+import { makeSnapshots, idbAdapter } from "./snapshots.mjs";
+import { restoredLine } from "./views/words.mjs";
 
 export const G = { sv: null, st: null, settings: { ...S.DEFAULT_SETTINGS }, ready: false, resetting: false, saveFailed: false };
 export const FX = { msg: "", msgAt: -1e9, arr: null, id: null, read: null, mend: null, moment: null, crateIn: -1e9, wake: 0, transAt: -1e9, restAt: 0, stamp: null, hatch: null, meetId: null };
@@ -27,7 +29,8 @@ export const IDLE_MS = 60000, READ_MS = 2000, ID_MS = 2000;
 const listeners = new Set();
 export const onChange = (fn) => listeners.add(fn);
 const changed = () => { for (const fn of listeners) fn(); };
-export function msg(t, ms = 4000) { FX.msg = t; FX.msgAt = clock.now; FX.msgMs = ms; TL.play({ kind: "plate", target: "msg", ms }); }   // the screens on the layer read the plate's time from the timeline
+// the screens on the layer read the plate's time from the timeline
+export function msg(t, ms = 4000) { FX.msg = t; FX.msgAt = clock.now; FX.msgMs = ms; TL.play({ kind: "plate", target: "msg", ms }); }
 export const now = () => clock.now;
 export const st = () => G.st;
 export const sv = () => G.sv;
@@ -35,6 +38,38 @@ export const sv = () => G.sv;
 // --- the shared save, keyed by the Companion (companions.mjs): the Station shows the save of the last Companion docked ---
 let KEY = null, KEY_STORE = null;
 const store = () => globalThis.localStorage;
+// The snapshots (snapshots.mjs): daily and weekly copies of the save's bytes in the page's own IndexedDB.
+// None where IndexedDB is not there (private mode), and nothing is said.
+const snapDb = () => { try { return idbAdapter(); } catch { return null; } };
+const snapStore = { getItem: (key) => localStorage.getItem(key), setItem: (key, text) => localStorage.setItem(key, text) };
+// What a copy keeps of its Companion, to rebuild the Station's map.
+const whoOf = (key) => {
+  const known = key.startsWith(C.SAVE_PREFIX) ? C.knownCompanion(store(), key.slice(C.SAVE_PREFIX.length)) : null;
+  return known && { id: known.id, name: known.name ?? null, pub: known.pub ?? null, at: known.at, slot: C.slotOfId(store(), known.id) };
+};
+export const Snap = makeSnapshots({ db: snapDb(), store: snapStore, now: () => Date.now(), saveVs: S.SAVE_VS, who: whoOf });
+// No save of any key, and no Station map but the bare one the Station makes by itself (one Companion, no key seen):
+// localStorage was cleared (a page left open makes that bare map again within a second). Taken when this module loads,
+// before anything (the masters' room) reads saveKey().
+const bareMap = () => { const map = C.readMap(store()); return !map || (map.known.length === 1 && map.known[0].pub == null); };
+const storeEmpty = () => {
+  try {
+    const keys = Array.from({ length: store().length }, (_, at) => store().key(at));
+    return !keys.some((key) => key.startsWith(C.LEGACY_KEY)) && bareMap();
+  } catch { return false; }
+};
+const EMPTY_AT_START = storeEmpty();
+// At boot, before load(): a save key with no bytes at all and a copy in the snapshots gets the newest whole copy back;
+// with the whole localStorage gone, the newest copy of any key comes back under its own key and the Station's map points at it again.
+// The plate says so once the page is up. Never touches a save that is there.
+export async function restoreSnapshot() {
+  try {
+    const back = await (EMPTY_AT_START ? Snap.restoreFromEmpty() : Snap.restoreIfAbsent(saveKey()));
+    // the map the boot made is replaced, and the key is read again
+    if (back && EMPTY_AT_START && C.restoreStationMap(store(), back.key, back.comp)) KEY = null;
+    if (back) G.restoredLine = restoredLine(back.day);
+  } catch { /* the game opens without it */ }
+}
 // The active Companion's save key; the first call makes the Station's map (and moves the shared save of earlier builds under Companion A's id).
 export function saveKey() { if (KEY == null || KEY_STORE !== store()) { KEY_STORE = store(); try { KEY = C.activeSaveKey(store(), { rand: cryptoRand }); } catch { KEY = C.LEGACY_KEY; } } return KEY; }
 const cryptoRand = () => { try { const b = new Uint32Array(1); globalThis.crypto.getRandomValues(b); return b[0] / 4294967296; } catch { return 0.5; } };   // never Math.random: a seeded session keeps its own dice
@@ -49,14 +84,22 @@ export function switchCompanion(who) {
 // The release's reset (the Companion does the same for its own page; whichever opens first does it): a v8 or v9 save is copied once, byte for byte, to <key>.pre10, then this key holds
 // { v: 10, wid: a new world, resetFrom: 9 (or 8), st: a fresh Station part }; the Companion then finds a save with no world and starts one under that world id. If the copy cannot be made
 // the key is kept as it is, read-only: nothing is written under it (G.lockedKey).
+// A save with a new world id and an empty Station.
+function freshSave(extra = {}) {
+  const wid = "w" + Date.now().toString(36);
+  return { v: S.SAVE_V, wid, ...extra, st: S.newStation(wid, 0) };
+}
 function resetFound() {
   let raw = null; try { raw = localStorage.getItem(saveKey()); } catch { return; }
   const plan = resetPlan(raw, S.SAVE_V);
   if (plan.action === "broken") { G.lockedKey = saveKey(); return; }   // bytes it cannot read are kept untouched, as the Companion keeps them (audit A6)
   if (plan.action !== "reset") return;
   if (!keepPre10(localStorage, saveKey(), raw)) { G.lockedKey = saveKey(); return; }
-  const wid = "w" + Date.now().toString(36), sv = { v: S.SAVE_V, wid, resetFrom: plan.from, st: S.newStation(wid, 0) };
-  try { localStorage.setItem(saveKey(), JSON.stringify(sv)); } catch { G.lockedKey = saveKey(); }
+  const sv = freshSave({ resetFrom: plan.from });
+  try {
+    localStorage.setItem(saveKey(), JSON.stringify(sv));
+    Snap.clearKey(saveKey());   // a reset stays a reset: the old realm's snapshots go with it
+  } catch { G.lockedKey = saveKey(); }
 }
 export function readStored() {
   try {
@@ -114,7 +157,9 @@ export function save() {
     if (cur && cur.wid === G.st.wid) G.sv = cur;
     else if (cur && cur.wid !== G.st.wid) { G.sv = cur; G.st = S.newStation(cur.wid, cur.turn || 0); }
     G.sv.st = G.st; S.normalize(G.st); S.trimCarryReqs(G.st, G.sv); G.st.at = Date.now();
+    const before = localStorage.getItem(saveKey());
     localStorage.setItem(saveKey(), JSON.stringify(G.sv)); G.saveFailed = false;
+    Snap.noteWrite(saveKey(), before);   // the day's first save keeps the bytes as they stood before it
   } catch { G.saveFailed = true; /* storage full, blocked or private: keep playing in memory; the page says so until a save works again (views/words.mjs NOTICE_WORDS.saveFailed) */ }
   changed();
 }
@@ -129,9 +174,13 @@ export function storageChanged() {
   if (mh && mh.home.length) { save(); return; }   // docked: the care and the welcome; save() calls changed()
   changed();
 }
-export function resetSave() {
+// The deliberate reset: the save, its copies and the key's snapshots go; resolves when they are gone.
+// When the copies could not be cleared the key gets a fresh empty save, so no copy comes back at the reload.
+export async function resetSave() {
   G.resetting = true;
   try { for (const k of [saveKey(), S.SAVE_KEY, saveKey() + ".pre9", saveKey() + ".pre10"].concat(S.OLD_SAVE_KEYS)) localStorage.removeItem(k); } catch { /* nothing to erase */ }
+  if (await Snap.clearKey(saveKey())) return;
+  try { localStorage.setItem(saveKey(), JSON.stringify(freshSave())); } catch { /* storage is blocked: nothing comes back either */ }
 }
 // --- developer settings, under their own key ---
 export function loadSettings() {

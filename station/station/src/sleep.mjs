@@ -298,6 +298,8 @@ export function makeSleep(h) {
         j = step(j, "station");
       }
       if (j.state === "station") {
+        // the sleep is committed: the old world's snapshots go, the new world starts its own set
+        if (h.snapshots) { try { await h.snapshots.dropWorld(h.saveKey(), j.wid); } catch { /* they go at a later boot */ } }
         let r; try { r = await h.caddy.clear(j.wid, j.sha); } catch (e) { return waiting("caddy", e.message); }
         if (r.status !== 200) return waiting("caddy", "clear " + r.status);
         j = step(j, "caddy");
