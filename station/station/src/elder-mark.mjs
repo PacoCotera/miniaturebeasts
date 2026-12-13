@@ -1,5 +1,5 @@
-// The elder's family mark: a node with three lines fanning down to three dots, "the family below her" (the art director's
-// mark, walk.md picture 10). A screen icon of the game, 16 x 16, drawn from these rows (A: amber); the master
+// The elder's family mark: a node with three lines fanning down to three dots, "the family below her". A screen icon
+// of the game, 16 x 16, drawn from these rows (A: amber); the master
 // mark-elder-16.png is written from them (tools/make-elder-mark.mjs), and the land's label draws them in place.
 export const ELDER_MARK_ROWS = [
   "................",
