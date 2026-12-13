@@ -6,7 +6,7 @@ import { PATCH_COLS, PATCH_ROWS, PW, hash, field, rgb_of, is_rock_rgb } from './
 import { dressing, tile_at, foot, is_free, take, put, block } from './dress-state.mjs';
 import { pieces_load, SPLIT_STONE } from './pieces.mjs';
 import {
-  TREE, REED_SHORE, REED_WATER, ROCK_ZONES, ROCK_BETWEEN, FLOOR_ZONES, FLOOR_BETWEEN, pick, kind_of,
+  TREE, ROCK_TURF, HEATHER, DRY_TUFT, TUFT_WIND, REED_SHORE, REED_WATER, ROCK_ZONES, ROCK_BETWEEN, FLOOR_ZONES, FLOOR_BETWEEN, pick, kind_of,
 } from './dress-pieces.mjs';
 import { dress_water } from './dress-water.mjs';
 import { landmark_spot, boulder_groups, wind_pines } from './dress-rocks.mjs';
@@ -14,10 +14,11 @@ import { landmark_spot, boulder_groups, wind_pines } from './dress-rocks.mjs';
 const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 // ---- lighter and darker rock: the palette number nearest the rock's own colour a little lighter or darker ----
-function nearest(pal, colour) {
+function nearest(pal, colour, rock_only = false) {
   let best = 0, gap = 1e9;
   for (let i = 0; i < 208; i++) {
     const [red, green, blue] = rgb_of(pal, i);
+    if (rock_only && !is_rock_rgb([red, green, blue])) continue;
     const dist = (red - colour[0]) ** 2 + (green - colour[1]) ** 2 + (blue - colour[2]) ** 2;
     if (dist < gap) { gap = dist; best = i; }
   }
@@ -32,6 +33,16 @@ function tone_tables(pal) {
     const colour = rgb_of(pal, i);
     table.dark[i] = nearest(pal, colour.map((value) => value * 0.9));
     table.light[i] = nearest(pal, colour.map((value) => Math.min(255, value * 1.09 + 3)));
+  }
+  return table;
+}
+
+// the landmark shadow's table: every rock colour -> the rock colour nearest it times `factor` (the hue stays grey); others stay
+function shade_table(pal, factor) {
+  const table = new Uint8Array(256);
+  for (let i = 0; i < 256; i++) {
+    table[i] = i;
+    if (i < 208 && is_rock_rgb(rgb_of(pal, i))) table[i] = nearest(pal, rgb_of(pal, i).map((value) => value * factor), true);
   }
   return table;
 }
@@ -154,6 +165,39 @@ function landmark_prop(dress, landmark) {
   dress.props.push([sy * TILE + TILE - 6, kind, sx * TILE + TILE / 2]);
 }
 
+// the base of the landmark: 'ring' a ragged ring of the set's own rock turf, heather and dry tufts round the foot (props, so the
+// ones in front draw over the foot and the ones behind under it), or 'shadow' a soft dark contact shadow on the rock under it
+const RING = [ROCK_TURF, HEATHER, DRY_TUFT, TUFT_WIND, ROCK_TURF];
+function landmark_ring(dress) {
+  const fx = dress.spot[0] * TILE + TILE / 2, fy = dress.spot[1] * TILE + TILE - 6, salt = dress.salt;
+  const count = 13 + Math.floor(hash(salt, 1, 2, 200) * 4), turn = hash(salt, 3, 4, 201) * Math.PI * 2;
+  for (let n = 0; n < count; n++) {
+    const angle = turn + (n + (hash(salt, n, 5, 202) - 0.5) * 0.7) * Math.PI * 2 / count;
+    const reach = 0.8 + hash(salt, n, 6, 203) * 0.45;
+    const x = Math.round(fx + Math.cos(angle) * 30 * reach), y = Math.round(fy + Math.sin(angle) * 10 * reach);
+    const kind = kind_of(RING[Math.floor(hash(salt, n, 7, 204) * RING.length)], hash(salt, n, 8, 205), hash(salt, n, 9, 206));
+    dress.props.push([y, kind, x]);
+  }
+}
+
+// a soft ellipse of the rock's own colours two steps darker, three at its core (map palette only)
+function landmark_shadow(dress, ground, pal) {
+  const fx = dress.spot[0] * TILE + TILE / 2, fy = dress.spot[1] * TILE + TILE - 6;
+  const edge = shade_table(pal, 0.84), core = shade_table(pal, 0.7);
+  for (let y = fy - 12; y <= fy + 12; y++) {
+    for (let x = fx - 32; x <= fx + 32; x++) {
+      const d = ((x - fx) / 30) ** 2 + ((y - fy) / 10) ** 2, at = y * PW + x;
+      if (d > 1 || dress.sprite_plane[at] !== 0) continue;
+      ground[at] = (d < 0.4 ? core : edge)[ground[at]];
+    }
+  }
+}
+
+function landmark_base(dress, base, ground, pal) {
+  if (base === 'ring') landmark_ring(dress); else if (base === 'shadow') landmark_shadow(dress, ground, pal);
+  else if (base) throw new Error('base: ring or shadow');
+}
+
 function dress_rock(dress) {
   landmark_spot(dress, 'rock');
   boulder_groups(dress, 'rock');
@@ -168,7 +212,7 @@ function dress_floor(dress) {
 }
 
 // img: { ground, sprites } the ground and sprite planes (palette numbers, PW wide), plan: from plan_of, rows: the classes (boulders
-// and trunks are written into them as x). options: { set, seed, cell, landmark }; landmark: null, or 'stone', 'arch' or 'split': the
+// and trunks are written into them as x). options: { set, seed, cell, landmark, base }; base: with a landmark, null, 'ring' or 'shadow' (see landmark_base); landmark: null, or 'stone', 'arch' or 'split': the
 // one landmark shown at the patch's landmark spot (never part of the shipped picture, only of the sheet). Returns
 // { landmark: [tx, ty] } on a rock patch: the spot, a clear 3 x 3 tiles of rock off the middle, kept free of standing and scatter
 // whichever landmark is shown. The wind pines are scenery and are always laid.
@@ -179,7 +223,7 @@ export function paint(img, plan, rows, pal, options) {
   if (plan.rock) dress_rock(dress);
   if (plan.floor) dress_floor(dress);
   if (plan.water) dress_water(dress);
-  if (dress.spot && options.landmark) landmark_prop(dress, options.landmark);
+  if (dress.spot && options.landmark) { landmark_prop(dress, options.landmark); landmark_base(dress, options.base, img.ground, pal); }
   draw_props(dress);
   return { landmark: dress.spot };
 }

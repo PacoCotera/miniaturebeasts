@@ -4,7 +4,7 @@ The ground of "Your land" is eight fixed meadow patches, cut once from the game'
 
 ```
 node tools/land-patches/scan.mjs <dir> <seed>...          # fetch each seed's places into <dir>, count the ground classes of every two side-by-side places, list those with a path, rock, pond and shore
-node tools/land-patches/render.mjs <dir> <seed>:<cell>... # draw each pair (the place of <cell> and the one east of it) at 48 px a tile with the game's own drawer (render/placepic.mjs); writes r-<seed>-<cell>.rgb/.json
+node tools/land-patches/render.mjs <dir> <seed>:<cell>... # draw each pair (the place of <cell> and the one east of it; a rock patch also `<seed>:<cell>:stone|arch|split[:ring|shadow]`, the landmark at its spot with a base) at 48 px a tile with the game's own drawer (render/placepic.mjs); writes r-<seed>-<cell>.rgb/.json
 python3 tools/land-patches/patch.py <dir> <out> <seed>:<cell>... [--sheet file.png]   # resample once to 18.2857 px a tile, set on mist, write land-<seed>-<cell>.png (1024 x 512) and .json; the contact sheet
 ```
 
