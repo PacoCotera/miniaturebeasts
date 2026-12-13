@@ -110,7 +110,9 @@ function elderWords(st, mibi, settings, words) {
 export function stateWords(st, sv, m, settings, Sg) {
   const key = markOf(st, sv, m, settings, true), T = Sg.state;
   // the turn as the top bar counts it (the rules count from 0)
-  if (S.inStore(m)) return S.mibiStage(st, m, settings) === "elder" ? elderWords(st, m, settings, T) : landWord(st, fill(T.tucked, { n: (m.tucked.turn | 0) + 1 }));   // an elder tucked away says what she is
+  // an elder tucked away says what she is
+  if (S.inStore(m)) return S.mibiStage(st, m, settings) === "elder" ? elderWords(st, m, settings, T)
+    : landWord(st, fill(T.tucked, { n: (m.tucked.turn | 0) + 1 }));
   if (key === "companionAway") return T.away; if (key === "companionDocked") return T.docked;
   if (key === "bonded") return T.bonded; if (key === "elder") return elderWords(st, m, settings, T);
   return "";
