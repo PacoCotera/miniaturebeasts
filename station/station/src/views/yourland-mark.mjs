@@ -51,7 +51,6 @@ function landmarkAsk(model, zone, ask, req, by) {
   const texts = cardTexts(zone, [
     fill(words.head, { ground: by.ground }), fill(words.body, { count: Sg.offer.counts[count] ?? String(count) }),
   ], tag.landmarkBases);
-  const stage = req({ kind: "landview", id: `landview:${ask.patch}:${by.hash(JSON.stringify(pic))}`, ...pic });
   const where = fill(words.where, { name: words.names[ringed.id], place: at + 1, count });
   // a finger's box on each place a landmark would stand: the piece's own, at least a mibi's touch box, round it. Pieces that share one
   // tile are one spot: one box, the ringed piece's, and a tap there rings the next of them.
@@ -62,6 +61,9 @@ function landmarkAsk(model, zone, ask, req, by) {
   const oneSpot = choices.every((one) => one.tile.join() === ringed.tile.join());
   const areas = oneSpot ? [{ id: "mark." + ((at + 1) % count), rect: box(marks[at]) }]
     : marks.map((one, index) => ({ id: "mark." + index, rect: box(one) }));
+  // the spots not ringed show the offer's dashed outline, sized to their touch box (none where the pieces share one spot)
+  if (!oneSpot) { pic.outlines = areas.filter((one) => one.id !== "mark." + at).map((one) => one.rect); pic.dash = tag.dash; }
+  const stage = req({ kind: "landview", id: `landview:${ask.patch}:${by.hash(JSON.stringify(pic))}`, ...pic });
   return { stage, texts, line: { ok: words.ok, back: words.notYet, subject: where, need: "" }, areas };
 }
 

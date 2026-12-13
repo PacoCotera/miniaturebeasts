@@ -316,11 +316,7 @@ const coverForRest = (ui, pic, zone, her) => (
 const fullForRest = (ui) => (ui.bare ? { full: true } : {});
 
 // One of them as the stage shows her with the stage carried `cam` px left.
-function carried(one, cam) {
-  const moved = { ...one };
-  moved.x -= cam;
-  return moved;
-}
+function carried(one, cam) { const moved = { ...one }; moved.x -= cam; return moved; }
 
 // The others in view a finger can ring: all but her, and with her diary open the ones left of its panel.
 const fingersOf = (mibis, zone, diary) => mibis.filter((one) => !one.mine && (!diary || one.x < zone.close.diary.panel.rect[0])).slice(0, zone.touch.max);
@@ -492,7 +488,9 @@ function offerView(view, model, spec, req) {
   const where = fill(Sg.where, { Side: Sg.sides[ringed.side], ground: groundOf(st, land, ringed.by), place: at + 1, count: free.length });
   view.line = { ok: Sg.join, back: Sg.notYet, subject: where, need: "" };
   view.top = { readout: { text: landWord(st, land.foot), mark: null } };
-  view.areas = free.map((one, index) => ({ id: "place." + index, rect: rectOf(one.cell) }));
+  // each tap area is inset 4 px from its outline on every side, so neighbours are 8 px apart; the outlines as drawn stay
+  const inset = ([left, top, across, down]) => [left + 4, top + 4, across - 8, down - 8];
+  view.areas = free.map((one, index) => ({ id: "place." + index, rect: inset(rectOf(one.cell)) }));
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = 0;
   return view;
 }
