@@ -1,6 +1,7 @@
 // The landmark of a joined patch on your land (land-landmark-1): where the picture draws it, and the ask that picks it
 // (pods.landmark = { patch, at }).
 import { fill } from "./words.mjs";
+import { landLight } from "../light-grade.mjs";
 import { wordsAt } from "./land-words.mjs";
 import { landPatch, landMark } from "../land-files.mjs";
 import { patchesOf, LANDMARKS, landmarkOf, landmarkWaiting, withLandmark } from "../land.mjs";
@@ -63,6 +64,7 @@ function landmarkAsk(model, zone, ask, req, by) {
     : marks.map((one, index) => ({ id: "mark." + index, rect: box(one) }));
   // the spots not ringed show the offer's dashed outline, sized to their touch box (none where the pieces share one spot)
   if (!oneSpot) { pic.outlines = areas.filter((one) => one.id !== "mark." + at).map((one) => one.rect); pic.dash = tag.dash; }
+  pic.light = landLight(model.light);
   const stage = req({ kind: "landview", id: `landview:${ask.patch}:${by.hash(JSON.stringify(pic))}`, ...pic });
   return { stage, texts, line: { ok: words.ok, back: words.notYet, subject: where, need: "" }, areas };
 }

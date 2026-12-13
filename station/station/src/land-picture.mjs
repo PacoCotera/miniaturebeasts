@@ -6,8 +6,35 @@
 // Pure: `art` is { palette, frames } (land-files.mjs), `patch` the decoded patch ({ w, h, rgba }).
 import { C, RGB } from "./pixels.mjs";
 import { tableOf } from "./light-grade.mjs";
+import { GRADES, grade as gradeOf } from "../../../src/render/day-grade.mjs";
 
 const SIZE = 32;   // the Companion's frame is 32 x 32 (data/creatures.mjs CREATURE_SIZE)
+
+// The clock's light on the whole view (the field's own grades, src/render/day-grade.mjs: dawn, dusk, night): `light` is the
+// share of each, { dawn, dusk, night } (light-grade.mjs landLight), and a colour is the mix of itself and its graded self by
+// those shares. null is the day. Remembered per colour, as a patch holds few.
+function lighter(light) {
+  if (!light) return null;
+  const names = Object.keys(light).filter((name) => light[name] > 0), seen = new Map();
+  const rest = 1 - names.reduce((sum, name) => sum + light[name], 0);
+  return (colour) => {
+    const key = (colour[0] << 16) | (colour[1] << 8) | colour[2];
+    let got = seen.get(key);
+    if (!got) {
+      const rgb = colour.slice(0, 3), mixed = rgb.map((value) => value * rest);
+      for (const name of names) {
+        gradeOf(rgb, GRADES[name]).forEach((value, channel) => { mixed[channel] += value * light[name]; });
+      }
+      got = mixed.map((value) => Math.round(value)); seen.set(key, got);
+    }
+    return got;
+  };
+}
+
+// The pixels of rows `from` to `to` of `out` (`width` wide) through the light; alpha as it is.
+function setLight(out, width, [from, to], lit) {
+  for (let at = from * width * 4; at < to * width * 4; at += 4) out.set(lit([out[at], out[at + 1], out[at + 2]]), at);
+}
 
 // The drawn box of a frame, [left, top, right, bottom] (right and bottom one past the last drawn pixel).
 function drawnBox(pixels) {
@@ -28,14 +55,15 @@ function setSquare(out, [width, height], rgba, [startX, startY], scale) {
 }
 
 // One figure: her frame set with the middle of its feet at (x, y), facing `flip`.
-function setFigure(out, size, art, { frame, x, y, flip }, scale = 1) {
+function setFigure(out, size, art, { frame, x, y, flip }, lit = null) {
   const pixels = art.frames[frame], [left, top, right, bottom] = drawnBox(pixels);
-  const startX = Math.round(x - ((right - left) * scale) / 2), startY = Math.round(y) - (bottom - top) * scale;
+  const startX = Math.round(x - (right - left) / 2), startY = Math.round(y) - (bottom - top);
   for (let row = top; row < bottom; row++) for (let i = 0; i < right - left; i++) {
     const number = pixels[row * SIZE + (flip ? right - 1 - i : left + i)];
     if (!number) continue;
-    const rgba = [art.palette[number * 3], art.palette[number * 3 + 1], art.palette[number * 3 + 2], 255];
-    setSquare(out, size, rgba, [startX + i * scale, startY + (row - top) * scale], scale);
+    const colour = [art.palette[number * 3], art.palette[number * 3 + 1], art.palette[number * 3 + 2]];
+    const rgba = [...(lit ? lit(colour) : colour), 255];
+    setSquare(out, size, rgba, [startX + i, startY + (row - top)], 1);
   }
 }
 
@@ -226,7 +254,7 @@ function markColour(piece, [x0, x1, y0, y1]) {
 }
 
 // A landmark piece (land-landmark-1) drawn at `scale` with the middle of its foot (its bottom row) at (footX, footY).
-function setMark(out, [width, height], piece, { footX, footY, scale }) {
+function setMark(out, [width, height], piece, { footX, footY, scale }, lit = null) {
   const across = Math.max(1, Math.round(piece.width * scale)), down = Math.max(1, Math.round(piece.height * scale));
   const left = Math.round(footX - across / 2), top = Math.round(footY) - down;
   const span = (at) => [Math.floor(at / scale), Math.max(Math.floor(at / scale) + 1, Math.ceil((at + 1) / scale))];
@@ -234,7 +262,7 @@ function setMark(out, [width, height], piece, { footX, footY, scale }) {
     const at = [left + col, top + row];
     if (at[0] < 0 || at[1] < 0 || at[0] >= width || at[1] >= height) continue;
     const colour = markColour(piece, [...span(col), ...span(row)]);
-    if (colour) out.set(colour, (at[1] * width + at[0]) * 4);
+    if (colour) out.set(lit ? [...lit(colour), 255] : colour, (at[1] * width + at[0]) * 4);
   }
 }
 
@@ -246,11 +274,11 @@ const byRow = (request) => [
 // The figures and the landmarks (request.marks: [{ file, footX, footY, scale }]) back to front by the row they stand on: the Companion's
 // frames, or (the close view) the rooms' pictures with shadow and ring. A landmark is drawn after a figure on its own row.
 function setFigures(canvas, request, art, hands) {
-  const things = byRow(request);
+  const things = byRow(request), lit = lighter(request.light);
   for (const { figure, mark } of things.sort((near, far) => near.row - far.row)) {
-    if (mark) setMark(canvas.out, canvas.size, hands.markOf(mark.file), mark);
+    if (mark) setMark(canvas.out, canvas.size, hands.markOf(mark.file), mark, lit);
     else if (request.place) setStanding(canvas, figure, request, hands.pixelsOf(figure.id));
-    else setFigure(canvas.out, request.size, art, figure);
+    else setFigure(canvas.out, request.size, art, figure, lit);
   }
 }
 
@@ -271,6 +299,8 @@ function setLabel(canvas, art, { plate, faceBack, face }) {
 // place and the figures, { mul: [r, g, b], desat }, or null), cam (px the place is carried left, 0 or none),
 // panel (plates drawn last: her diary's), canvas (the scene's own size, with `cover`), cover ({ from: [x, y, w, h] its part to show, cx }:
 // the finished scene scaled to fill `size`, see `covered`) }
+// light (the whole view and the offer's: the clock's dawn, dusk and night shares, none by day: the land, the landmarks and
+// the figures take it; the ring, label, badges and plates do not),
 // frame: { rect, colour, width } round the ringed landmark of its ask (or none).
 // `placeOf(letter)` gives the painted place's pixels.
 export function landPicture(request, patch, art, hands = {}) {
@@ -367,11 +397,13 @@ function drawnBack(request, patch, art, { otherOf, markOf }) {
   for (const place of places) {
     setScaled(out, request.size, place.id === request.patch ? patch : otherOf(place.id), [place.x, place.y], scale);
   }
+  const lit = lighter(request.light);
+  if (lit) setLight(out, width, [0, height], lit);   // the land, mist and ground take the light; outlines, frame, words do not
   for (const rect of outlines) setDashed(canvas, { rect, ...dash });
   setFrame(canvas, frame);
   const things = byRow(request);
   for (const { figure, mark } of things.sort((near, far) => near.row - far.row)) {
-    if (mark) setMark(out, request.size, markOf(mark.file), mark); else setFigure(out, request.size, art, figure);
+    if (mark) setMark(out, request.size, markOf(mark.file), mark, lit); else setFigure(out, request.size, art, figure, lit);
   }
   setPlates(out, request.size, [request.plate]);
   return pictureOf(request.size, out);
@@ -382,12 +414,18 @@ function setOutlines(canvas, request) {
   for (const rect of request.outlines ?? []) setDashed(canvas, { rect, ...request.dash });
 }
 
+// The whole view's land under everything takes the clock's light (the close view has its own, `grade`, over all of it).
+function setWholeLight(out, request) {
+  if (request.light) setLight(out, request.size[0], [0, request.size[1]], lighter(request.light));
+}
+
 function composed(request, patch, art, hands) {
   const { placeOf } = hands;
   const [width, height] = request.size, out = new Uint8ClampedArray(width * height * 4), [red, green, blue] = RGB[C[request.ground]];
   for (let i = 0; i < width * height; i++) { out[i * 4] = red; out[i * 4 + 1] = green; out[i * 4 + 2] = blue; out[i * 4 + 3] = 255; }
   const place = request.place ? placeOf(request.place) : null, canvas = { out, size: request.size };
   setGround(out, request, patch, place);
+  setWholeLight(out, request);
   if (request.ring) setRing(canvas, request.ring);
   setOutlines(canvas, request);
   if (request.frame) setFrame(canvas, request.frame);   // the landmark ask's frame round the ringed piece

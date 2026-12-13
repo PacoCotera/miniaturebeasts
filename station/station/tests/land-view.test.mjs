@@ -13,7 +13,7 @@ import { setLandPatch, setLandCreatures, landPatch, LandPending } from "../src/l
 import { LAND_PATCHES, landPatchOf, landSeed, spotOf } from "../src/land.mjs";
 import { ringStep, ringTap, mibisOf } from "../src/views/yourland-props.mjs";
 import { bandOf, spreadOthers, figureAt, placeAt, overlaps } from "../src/land-stand.mjs";
-import { landGain } from "../src/light-grade.mjs";
+import { landGain, landLight } from "../src/light-grade.mjs";
 import { decodePNG } from "../../ui/png.mjs";
 import { walkart_load } from "../../../src/store/walkart.mjs";
 import { creatureart_load } from "../../../src/store/creatureart.mjs";
@@ -70,6 +70,20 @@ test("the picture: opaque, the patch under it, a nearer figure over a farther on
   const two = [{ frame: r.figures[0].frame, x: 300, y: 300, flip: false }, { frame: r.figures[1].frame, x: 300, y: 310, flip: false }];
   const order = (list) => landPicture({ ...r, figures: list }, landPatch(r.patch), { palette: walk.art.palette, frames: wild.art.frames }).rgba();
   assert.deepEqual(order(two), order([two[1], two[0]]), "drawn back to front whatever the order given");
+});
+
+test("the whole view takes the clock's light (the field's grades); the ring and the label do not", () => {
+  assert.equal(landLight("day"), null);
+  assert.deepEqual(landLight("night"), { night: 1 });
+  assert.deepEqual(landLight("dusk"), { dusk: 1 });
+  assert.deepEqual(landLight("dawn"), { dawn: 1 });
+  const { view } = build(world(11, ["S01", "S02"])), r = view.requests[0], art = { palette: walk.art.palette, frames: wild.art.frames };
+  const ring = { x: 500, y: 300, rx: 30, ry: 10, colour: "white" }, at = (y) => (y * 1024 + 530) * 4;   // a ring pixel: (530, 300)
+  const draw = (light) => landPicture({ ...r, ring, light }, landPatch(r.patch), art).rgba();
+  const day = draw(null), night = draw({ night: 1 });
+  const sum = (px) => { let total = 0; for (let i = 0; i < px.length; i += 4) total += px[i] + px[i + 1] + px[i + 2]; return total; };
+  assert.ok(sum(night) < sum(day) * 0.6, "night is darker than day: " + sum(night) + " against " + sum(day));
+  assert.deepEqual([...night.subarray(at(300), at(300) + 4)], [...day.subarray(at(300), at(300) + 4)], "the ring keeps its colour");
 });
 
 test("forty of two kinds open in well under a second", () => {

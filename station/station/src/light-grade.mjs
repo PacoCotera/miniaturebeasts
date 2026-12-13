@@ -124,3 +124,13 @@ export function landGain(key, grade) {
   }
   return any ? { mul, desat } : null;
 }
+
+// The clock's light on Your land's whole view: the share of each of the field's own grades (src/render/day-grade.mjs) that the
+// light now on is mixed of, { dawn, dusk, night }, or null by day. The hours are the curve's, as the close view's. `key`: a
+// painting name or a step key.
+export function landLight(key) {
+  const mix = GAIN[key] ? { [key]: 1 } : stepOfLight(key)?.mix ?? {}, out = {};
+  let any = false;
+  for (const name of ["dawn", "dusk", "night"]) if ((mix[name] ?? 0) > 0) { out[name] = mix[name]; any = true; }
+  return any ? out : null;
+}
