@@ -1,8 +1,10 @@
 // Features of a room (features.json): a thing built on one of a room's five spots, with Energy, on the real clock (a growing pod's
 // way: `start` in ms UTC and `minutes`, read from the clock each time; nothing is stored that a reload would lose). Four
-// kinds (the wading pool in Reeds; turf, rock shelf and shingle bank in Boulders); a room lists only its own. The rules only: the pictures, the rings and the plate are the face's.
+// kinds (the wading pool and the reed bed in Reeds; turf, rock shelf and shingle bank in Boulders); a room lists only its own.
+// The rules only: the pictures, the rings and the plate are the face's.
 // `st.features` = [{ room (the room's index), spot (0..4), kind, start, minutes }]; `st.featBuilt` counts the features ever started
-// (the first takes `firstMinutes`); `mibi.featSeen` = the behaviours a mibi has been seen at (seenKey, once each); a mibi's page writes its doing in
+// (the first takes `firstMinutes`); `mibi.featSeen` = the behaviours a mibi has been seen at (seenKey, once each);
+// a mibi's page writes its doing in
 // `mibi.page.written`. All additive, no schema bump: an older save holds none of it.
 import * as S from "./state.mjs";
 import FEATURES from "../../ui/specs/station/features.json" with { type: "json" };
@@ -76,11 +78,12 @@ export const doingsOf = (kind, mibi) => kindOf(kind)?.doing?.[S.speciesOf(mibi)]
 export const doingOf = (kind, mibi, idx = 0) => doingsOf(kind, mibi)[idx] ?? null;
 // The kinds of feature a room can have built (its panel lists only these).
 export const kindsOf = (st, room) => kindsOfTheme(themeOf(st, room));
-// What she may do in this room now: one entry { kind, i, mode } per behaviour at a done feature of the room (the face's walk takes her there).
+// What she may do in this room now: one entry { kind, idx, mode } per behaviour at a done feature of the room
+// (the face's walk takes her there).
 // A species with no behaviour at a feature never does, whatever the clock says.
 export function doesAt(st, mibi, room, now = Date.now()) {
   const kinds = [...new Set(doneIn(st, room, now).map((feat) => feat.kind))];
-  return kinds.flatMap((kind) => doingsOf(kind, mibi).map((one, i) => ({ kind, i, mode: one.mode })));
+  return kinds.flatMap((kind) => doingsOf(kind, mibi).map((one, idx) => ({ kind, idx, mode: one.mode })));
 }
 export const canWade = (st, mibi, room, now = Date.now()) => doesAt(st, mibi, room, now).length > 0;
 // The foot line while she does it: "<Name> · wading in the pool" ("" for a mibi that is not at a feature).

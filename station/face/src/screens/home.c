@@ -408,7 +408,7 @@ static void fb_load(fb_t *b, const char *P) {   /* her behaviours here, from the
   for (int j = 0, n = v_plen(v_fmt("%s.does", P)); j < n && b->n < 8; j++) {
     char q[64], mode[8]; snprintf(q, sizeof q, "%s.does.%d", P, j); snprintf(mode, sizeof mode, "%s", v_pstr(v_fmt("%s.mode", q)));
     int kid = room_kind_id(v_pstr(v_fmt("%s.kind", q)));
-    if (kid >= 0) b->d[b->n++] = kid | v_pint(v_fmt("%s.i", q), 0) << 4 | (!strcmp(mode, "along") ? 2 : !strcmp(mode, "on") ? 1 : 0) << 8; }
+    if (kid >= 0) b->d[b->n++] = kid | v_pint(v_fmt("%s.idx", q), 0) << 4 | (!strcmp(mode, "along") ? 2 : !strcmp(mode, "on") ? 1 : 0) << 8; }
 }
 /* a free stand with a behaviour of hers at it: one of them, by the draw q; 1 with the stand in *oi and the behaviour in *ob */
 static int fb_pick(const fb_t *b, const void *self, unsigned q, int cx, int feet, int *oi, int *ob) {
@@ -908,7 +908,7 @@ static int still_doing(const ent_t *e) { const wk_t *wk = still_of(e); return wk
 static int still_wading(const ent_t *e) { const wk_t *wk = still_of(e); return still_doing(e) && wk->fb.mode == 0 && room_in_water(wk->x + wk->w / 2, wk->feet); }   /* standing in the water: her feet point inside the water outline */
 /* the host hears when she begins a behaviour (with the feature's kind and the behaviour's index) and when she leaves it: the foot line and her page (a face message, as the focus is) */
 static void fb_tell(const char *id, fb_t *b, int on) { char wb[160]; b->wsent = on; int kd = b->pool > 0 && b->pool <= g_nstand ? g_stand[b->pool - 1][3] : -1;
-  if (on) snprintf(wb, sizeof wb, "{\"t\":\"wade\",\"id\":\"%s\",\"on\":1,\"kind\":\"%s\",\"i\":%d}", id, room_kind_name(kd), b->bi); else snprintf(wb, sizeof wb, "{\"t\":\"wade\",\"id\":\"%s\",\"on\":0}", id);
+  if (on) snprintf(wb, sizeof wb, "{\"t\":\"wade\",\"id\":\"%s\",\"on\":1,\"kind\":\"%s\",\"idx\":%d}", id, room_kind_name(kd), b->bi); else snprintf(wb, sizeof wb, "{\"t\":\"wade\",\"id\":\"%s\",\"on\":0}", id);
   wire_emit(wb); }
 static void mv_draw(const ent_t *e, int focused, int lift) {
   const mv_t *m = &g_m[e->mv]; const mv_stage_t *S = m->S; int asleep = mv_in_asleep_form(m);

@@ -208,13 +208,13 @@ function featIntent(host, target, verb) {
 }
 // The face says a mibi is doing a behaviour at a feature (on) or has finished (off), only while the room view shows her. While she does it
 // the foot line says so; the first time a given mibi is seen doing it, her page gets its line, the message shows and 1 Data is paid.
-// `doing` = { kind, i } of the face's message.
+// `doing` = { kind, idx } of the face's message.
 export function wade(host, id, on, doing = {}) {
   if (host.ui.screen !== "vivarium") return;
   const state = viv(host), mibi = S.mibiById(host.st, +id);
   if (!mibi) return;
   if (!on) { if (String(state.wading?.id) === String(id)) state.wading = null; return; }
-  const kind = doing.kind ?? "pool", idx = doing.i | 0;
+  const kind = doing.kind ?? "pool", idx = doing.idx | 0;
   state.wading = { id: String(id), kind, idx };
   const seen = F.seeAtFeature(host.st, mibi, kind, idx, host.now());
   if (seen.ok) { host.say(seen.msg); host.save(); }

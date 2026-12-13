@@ -449,7 +449,7 @@ function habitatFocus(h, target) {
 export let narrowPage = false;
 export function onFaceMessage(h, m) {
   if (m.t === "focus" || (m.t === "intent" && m.verb !== "tap:line")) UI.lit = null;   // any other move or key puts the lit word out
-  if (m.t === "wade") { INTENTS.vivarium.wade(h, m.id, !!m.on, m); return; }   // a mibi does a behaviour at a done feature (on; m.kind, m.i) or has finished (off)
+  if (m.t === "wade") { INTENTS.vivarium.wade(h, m.id, !!m.on, m); return; }   // a mibi does a behaviour at a done feature (on; m.kind, m.idx) or has finished (off)
   if (m.t === "done") { if (m.kind === "hatch" && cuttingHatch(h) && !h.holding()) landHatch(h); return; }   // informative only, but for the hatch with a moving set: a key the face acted on after the hold ended it (its cut), and that key lands the meet
   if (m.t === "intent" && UI.screen === "cargo") UI.cargo.pressed = true;   // his first press at the Bay: who came home goes in (cargo.json, her slot)
   if (UI.flight && (m.t === "intent" || m.t === "focus")) INTENTS.frame.landFlight(h);   // a press during the carry's flight lands it at once, and then acts on the room it opened

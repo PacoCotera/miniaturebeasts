@@ -125,7 +125,7 @@
     "does": {
      "type": "array",
      "maxItems": 8,
-     "items": { "type": "object", "additionalProperties": false, "required": ["kind", "i", "mode"], "properties": { "kind": { "type": "string" }, "i": { "type": "integer" }, "mode": { "enum": ["in", "on", "along"] } } },
+     "items": { "type": "object", "additionalProperties": false, "required": ["kind", "idx", "mode"], "properties": { "kind": { "type": "string" }, "idx": { "type": "integer" }, "mode": { "enum": ["in", "on", "along"] } } },
      "description": "S5 (features.json kinds.<k>.doing): the behaviours this mibi has at the done features of this room, one entry each: the feature's kind, the behaviour's index in her kind's list and its mode (in: stands in it; on: stands on it; along: walks across it); the face's walk may take her to a free one of that kind"
     },
     "enter": {

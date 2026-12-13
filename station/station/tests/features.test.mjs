@@ -140,6 +140,6 @@ test("what she may do in a room: only the done features of that room, each behav
   const { st, m } = withKind("S03"); F.buildFeature(st, settings, { room: BOULDERS, spot: 0, kind: "shelf", now: T0 }); F.buildFeature(st, settings, { room: BOULDERS, spot: 1, kind: "turf", now: T0 });
   assert.deepEqual(F.doesAt(st, m, BOULDERS, T0), [], "nothing is done while building");
   const later = T0 + 40 * 60000;
-  assert.deepEqual(F.doesAt(st, m, BOULDERS, later).map((one) => `${one.kind}:${one.i}:${one.mode}`).sort(), ["shelf:0:on", "shelf:1:on", "turf:0:along", "turf:1:along"]);
+  assert.deepEqual(F.doesAt(st, m, BOULDERS, later).map((one) => `${one.kind}:${one.idx}:${one.mode}`).sort(), ["shelf:0:on", "shelf:1:on", "turf:0:along", "turf:1:along"]);
   assert.deepEqual(F.doesAt(st, m, REEDS, later), [], "another room's features are not hers here");
 });
