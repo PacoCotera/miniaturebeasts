@@ -13,7 +13,8 @@ const frame = JSON.parse(readFileSync(fileURLToPath(new URL("../../ui/specs/stat
 function host() {
   const st = S.newStation("wA", 0), saves = [];
   st.devWorld = true;
-  const h = { st, sv: { v: S.SAVE_V, wid: "wA", st, turn: 0 }, settings: { ...S.DEFAULT_SETTINGS }, ui: { screen: "home", cargo: {}, panel: {} }, specs: { frame, cargo: { strings: { ribbon: "" } } }, now: () => Date.now(),   // a panel open: the arrival waits, so the dock is only its save
+  const h = { st, sv: { v: S.SAVE_V, wid: "wA", st, turn: 0 }, settings: { ...S.DEFAULT_SETTINGS }, ui: { screen: "home", cargo: {}, panel: {} }, specs: { frame, cargo: { strings: { ribbon: "" } } },
+    now: () => Date.now(),   // a panel open: the arrival waits, so the dock is only its save
     play() {}, say() {}, goto() {}, later() {}, save: (d = false) => saves.push(d) };
   return { h, saves };
 }

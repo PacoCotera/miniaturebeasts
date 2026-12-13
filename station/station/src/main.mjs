@@ -195,8 +195,10 @@ if (EMBED) window.addEventListener("message", (e) => {   // the play page's shel
     // (its storage event may come after this word)
     if (G.ready) storageChanged();
     if (m.want === true && m.companion) switchCompanion({ id: m.companion.id, name: m.companion.name, pub: m.companion.pub });   // who docked and the key it signs with (trust on first use, companions.mjs)
-    if (typeof m.want !== "boolean" || docked() !== m.want) act("dock");   // the Station's own dock: intents/frame.mjs dock saves and the mirror takes the copy
-    else { dockElsewhere = false; if (m.want === true) mirrorDock(); }   // already docked here: the Companion's page seated its cradle and wrote its cargo into the save; no dock runs, so the mirror takes that save now
+    // a dock runs intents/frame.mjs dock: it saves and the mirror takes the copy.
+    // A Station already docked runs none, so the mirror takes the save the Companion's page wrote.
+    if (typeof m.want !== "boolean" || docked() !== m.want) act("dock");
+    else { dockElsewhere = false; if (m.want === true) mirrorDock(); }
     postCaddy(true);
   }
   else if (m.t === "mb-dev") showDev(!!m.on);
