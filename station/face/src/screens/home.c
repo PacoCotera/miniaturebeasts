@@ -849,6 +849,8 @@ static void viv_circle(const int fig[4]) {
   snprintf(ops, sizeof ops, "[[\"ring\",\"round\",0,0,%d,%d,3,%d,\"orange\"]]", d, d, d / 2);
   v_composed("focus.circle", cx - d / 2, cy - d / 2, d, d, ops);
 }
+static wk_t *still_of(const ent_t *e) { if (!g_viv || e->sleeper || !e->hasfig) return NULL; for (int j = 0; j < g_nw; j++) if (!strcmp(g_w[j].id, e->id)) return &g_w[j]; return NULL; }
+static int still_wading(const ent_t *e) { const wk_t *wk = still_of(e); return wk && wk->pool > 0 && !wk->walking && wk->pool <= g_nstand && wk->x + wk->w / 2 == g_stand[wk->pool - 1][0] && wk->feet == g_stand[wk->pool - 1][1]; }   /* standing in its pool */
 static void mv_draw(const ent_t *e, int focused, int lift) {
   const mv_t *m = &g_m[e->mv]; const mv_stage_t *S = m->S; int asleep = mv_in_asleep_form(m);
   int up = focused && !asleep && m->clip != C_HOP && m->clip != C_WALK ? lift : 0;
@@ -1056,9 +1058,9 @@ static void glass_group(const char *cur) {
     else if (it[k].kind == 4) count += has(g_res[it[k].ent].pic) + disc_nodes(g_res[it[k].ent].mark);
     else if (it[k].kind == 5) count += 1 + has(cpicb) + disc_nodes(cmark);
     else if (it[k].kind != 1) { const ent_t *e = &g_e[it[k].ent]; int sil = it[k].ent == ce && it[k].kind == 0;
-      if (e->mv >= 0) { const mv_t *m = &g_m[e->mv]; count += 1 + (has(m->shadow) ? 1 : 0) + (m->dl ? 1 : 0) + lampN + (it[k].kind == 2 ? 1 : 0); }   /* a moving resident: its shadow, the picture (hidden while it dithers), the dither node, the lamp */
+      if (e->mv >= 0) { const mv_t *m = &g_m[e->mv]; count += 1 + (has(m->shadow) && !(g_viv && mv_wading(m)) ? 1 : 0) + (m->dl && !(g_viv && mv_wading(m)) ? 1 : 0) + (g_viv && mv_wading(m) ? 2 : 0) + lampN + (it[k].kind == 2 ? 1 : 0); }   /* a moving resident: its shadow, the picture (hidden while it dithers), the dither node, the lamp */
       else if (e->nap >= 0) count += 1 + lampN + (it[k].kind == 2 ? 1 : 0);
-      else count += (sil ? has(outl) : has(e->pic)) + lampN + (it[k].kind == 2 ? 1 : 0);
+      else count += (sil ? has(outl) : has(e->pic)) + lampN + (it[k].kind == 2 ? 1 : 0) + (!sil && still_wading(e) ? 2 : 0);   /* the two ripples of a wader */
       if (!sil && g_viv) count += disc_nodes(e->mark) + pick_nodes(e); }
     else { count += bedPic; for (int i = 0; i < g_ne; i++) if (g_e[i].sleeper && !g_e[i].hidden && i != focused) count += sleeper_nodes(&g_e[i]) + lampN + (g_viv ? disc_nodes(g_e[i].mark) + pick_nodes(&g_e[i]) : 0); }
   }
@@ -1089,8 +1091,7 @@ static void glass_group(const char *cur) {
         if (g_viv && v_pbool("bare", 0)) { int fg[4]; ent_figrect(e, fg); viv_circle(fg); }
         else if (e->hasfig) word_focusRingFigure("focus", sp(), "focus.targets.resident", e->pic, e->box[0] + e->box[2] / 2 + g_vnudge[0], e->box[1] + e->box[3] - 1 - (it[k].ent == ce ? cl : 0) + g_vnudge[1], e->box[2]);   /* the ring on the figure's feet, never lifted (raised with a carried one) */
         else { int rb[4]; memcpy(rb, e->draw, sizeof rb); rb[0] += g_vnudge[0]; rb[1] += g_vnudge[1]; word_focusRingFootprint("focus", sp(), "focus.targets.resident", e->pic, "", rb); } }
-      { wk_t *wk = NULL; if (g_viv && !e->sleeper && !sil && e->hasfig) for (int j = 0; j < g_nw; j++) if (!strcmp(g_w[j].id, e->id)) wk = &g_w[j];
-        int wade = wk && wk->pool > 0 && !wk->walking && wk->pool <= g_nstand && wk->x + wk->w / 2 == g_stand[wk->pool - 1][0] && wk->feet == g_stand[wk->pool - 1][1];   /* standing in its pool */
+      { wk_t *wk = sil ? NULL : still_of(e); int wade = wk && still_wading(e);
         if (wk && wk->wsent != wade) { char wb[96]; wk->wsent = wade; snprintf(wb, sizeof wb, "{\"t\":\"wade\",\"id\":\"%s\",\"on\":%d}", e->id, wade); wire_emit(wb); }   /* the host hears when she steps in and when she leaves */
         if (wade) {   /* cut at the ankle by the water line (the figure's rows), her ankle row on the pool's foot line; small ripples round the legs */
           int fh = e->box[3], cut = fh * g_wade_ankle / 100, top = e->box[1] - e->draw[1], fx = e->box[0] + e->box[2] / 2, rw = e->box[2] * 3 / 10 > 8 ? e->box[2] * 3 / 10 : 8, rh = rw / 4 > 3 ? rw / 4 : 3, feet = e->box[1] + fh - 1;
