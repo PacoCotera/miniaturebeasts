@@ -271,6 +271,7 @@ function setLabel(canvas, art, { plate, faceBack, face }) {
 // place and the figures, { mul: [r, g, b], desat }, or null), cam (px the place is carried left, 0 or none),
 // panel (plates drawn last: her diary's), canvas (the scene's own size, with `cover`), cover ({ from: [x, y, w, h] its part to show, cx }:
 // the finished scene scaled to fill `size`, see `covered`) }
+// frame: { rect, colour, width } round the ringed landmark of its ask (or none).
 // `placeOf(letter)` gives the painted place's pixels.
 export function landPicture(request, patch, art, hands = {}) {
   if (request.drawnBack) return drawnBack(request, patch, art, hands);
@@ -383,6 +384,7 @@ function composed(request, patch, art, hands) {
   const place = request.place ? placeOf(request.place) : null, canvas = { out, size: request.size };
   setGround(out, request, patch, place);
   if (request.ring) setRing(canvas, request.ring);
+  if (request.frame) setFrame(canvas, request.frame);   // the landmark ask's frame round the ringed piece
   setFigures(canvas, request, art, hands);
   if (request.grade) setGrade(out, width, [request.at[1], request.at[1] + place.h], request.grade);
   for (const badge of request.badges ?? []) setBadge(canvas, badge);

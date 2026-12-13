@@ -31,6 +31,13 @@ export function cardTexts(zone, lines, bases = [zone.offer.text.headBase, zone.o
 // finger on the place where one would stand rings it (areas mark.N). The patch is shown as it would be with the ringed one picked, so no
 // mibi stands inside it. `by`: figures(land) the mibis' figures on the patch, Sg (the strings), ground (its words) and hash.
 export const asking = (st, ui) => (ui?.landmark && landmarkWaiting(st) === ui.landmark.patch ? ui.landmark : null);
+// The offer's cream frame round the ringed landmark's piece, with a little room, kept inside the picture.
+function markFrame(zone, one) {
+  const { colour, width } = zone.offer.frame, room = zone.offer.landmarkRoom, [full, tall] = zone.rect.slice(2);
+  const left = Math.max(0, Math.round(one.footX - one.across / 2) - room), top = Math.max(0, Math.round(one.footY - one.down) - room);
+  const right = Math.min(full, Math.round(one.footX + one.across / 2) + room), bottom = Math.min(tall, Math.round(one.footY) + room);
+  return { rect: [left, top, right - left, bottom - top], colour, width };
+}
 function landmarkAsk(model, zone, ask, req, by) {
   const Sg = by.Sg;
   const choices = LANDMARKS[ask.patch], at = Math.min(ask.at ?? 0, choices.length - 1), ringed = choices[at];
@@ -39,7 +46,7 @@ function landmarkAsk(model, zone, ask, req, by) {
   const pic = {
     size: zone.rect.slice(2), at: zone.at, ground: zone.ground, patch: ask.patch,
     figures: by.figures(withLandmark(model.st, ask.patch, ringed)),
-    badges: [], ring: null, label: null, plate: tag.landmarkPlate, marks: [shown(marks[at])],
+    badges: [], ring: null, label: null, plate: tag.landmarkPlate, marks: [shown(marks[at])], frame: markFrame(zone, marks[at]),
   };
   const texts = cardTexts(zone, [
     fill(words.head, { ground: by.ground }), fill(words.body, { count: Sg.offer.counts[count] ?? String(count) }),
@@ -47,8 +54,8 @@ function landmarkAsk(model, zone, ask, req, by) {
   const stage = req({ kind: "landview", id: `landview:${ask.patch}:${by.hash(JSON.stringify(pic))}`, ...pic });
   const where = fill(words.where, { name: words.names[ringed.id], place: at + 1, count });
   // a finger's box on each place a landmark would stand: the piece's own, at least a mibi's touch box, round it
-  const box = zone.touch, areas = marks.map((one, index) => {
-    const wide = Math.max(Math.round(one.across), box.w), high = Math.max(Math.round(one.down), box.h);
+  const least = tag.landmarkTouch, areas = marks.map((one, index) => {
+    const wide = Math.max(Math.round(one.across), least), high = Math.max(Math.round(one.down), least);
     return { id: "mark." + index, rect: [Math.round(one.footX - wide / 2), Math.round(one.footY - one.down / 2 - high / 2), wide, high] };
   });
   return { stage, texts, line: { ok: words.ok, back: words.notYet, subject: where, need: "" }, areas };
