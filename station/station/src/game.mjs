@@ -37,11 +37,18 @@ export const sv = () => G.sv;
 // --- the shared save, keyed by the Companion (companions.mjs): the Station shows the save of the last Companion docked ---
 let KEY = null, KEY_STORE = null;
 const store = () => globalThis.localStorage;
-// The snapshots (snapshots.mjs): daily and weekly copies of the save's bytes in the page's own IndexedDB; none where IndexedDB is not there (private mode), and nothing is said.
-export const Snap = makeSnapshots({ db: (() => { try { return idbAdapter(); } catch { return null; } })(), store: { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) }, now: () => Date.now(), saveVs: S.SAVE_VS });
-// At boot, before load(): a save key with no bytes at all and a copy in the snapshots gets the newest whole copy back; the plate says so once the page is up. Never touches a save that is there.
+// The snapshots (snapshots.mjs): daily and weekly copies of the save's bytes in the page's own IndexedDB.
+// None where IndexedDB is not there (private mode), and nothing is said.
+const snapDb = () => { try { return idbAdapter(); } catch { return null; } };
+const snapStore = { getItem: (key) => localStorage.getItem(key), setItem: (key, text) => localStorage.setItem(key, text) };
+export const Snap = makeSnapshots({ db: snapDb(), store: snapStore, now: () => Date.now(), saveVs: S.SAVE_VS });
+// At boot, before load(): a save key with no bytes at all and a copy in the snapshots gets the newest whole copy back;
+// the plate says so once the page is up. Never touches a save that is there.
 export async function restoreSnapshot() {
-  try { const r = await Snap.restoreIfAbsent(saveKey()); if (r) G.restoredLine = restoredLine(r.day); } catch { /* the game opens without it */ }
+  try {
+    const back = await Snap.restoreIfAbsent(saveKey());
+    if (back) G.restoredLine = restoredLine(back.day);
+  } catch { /* the game opens without it */ }
 }
 // The active Companion's save key; the first call makes the Station's map (and moves the shared save of earlier builds under Companion A's id).
 export function saveKey() { if (KEY == null || KEY_STORE !== store()) { KEY_STORE = store(); try { KEY = C.activeSaveKey(store(), { rand: cryptoRand }); } catch { KEY = C.LEGACY_KEY; } } return KEY; }
@@ -64,7 +71,10 @@ function resetFound() {
   if (plan.action !== "reset") return;
   if (!keepPre10(localStorage, saveKey(), raw)) { G.lockedKey = saveKey(); return; }
   const wid = "w" + Date.now().toString(36), sv = { v: S.SAVE_V, wid, resetFrom: plan.from, st: S.newStation(wid, 0) };
-  try { localStorage.setItem(saveKey(), JSON.stringify(sv)); Snap.clearKey(saveKey()); } catch { G.lockedKey = saveKey(); }   // a reset stays a reset: the old realm's snapshots go with it
+  try {
+    localStorage.setItem(saveKey(), JSON.stringify(sv));
+    Snap.clearKey(saveKey());   // a reset stays a reset: the old realm's snapshots go with it
+  } catch { G.lockedKey = saveKey(); }
 }
 export function readStored() {
   try {
@@ -124,7 +134,7 @@ export function save() {
     G.sv.st = G.st; S.normalize(G.st); S.trimCarryReqs(G.st, G.sv); G.st.at = Date.now();
     const before = localStorage.getItem(saveKey());
     localStorage.setItem(saveKey(), JSON.stringify(G.sv)); G.saveFailed = false;
-    Snap.noteWrite(saveKey(), before);   // the first save of a day keeps the bytes as they stood before it (a write that failed never reaches this line)
+    Snap.noteWrite(saveKey(), before);   // the day's first save keeps the bytes as they stood before it
   } catch { G.saveFailed = true; /* storage full, blocked or private: keep playing in memory; the page says so until a save works again (views/words.mjs NOTICE_WORDS.saveFailed) */ }
   changed();
 }
@@ -139,7 +149,7 @@ export function storageChanged() {
   if (mh && mh.home.length) { save(); return; }   // docked: the care and the welcome; save() calls changed()
   changed();
 }
-// The deliberate reset: the save, its copies and the key's snapshots go; resolves when the snapshots are gone (the page reloads after it).
+// The deliberate reset: the save, its copies and the key's snapshots go; resolves when they are gone.
 export function resetSave() {
   G.resetting = true;
   try { for (const k of [saveKey(), S.SAVE_KEY, saveKey() + ".pre9", saveKey() + ".pre10"].concat(S.OLD_SAVE_KEYS)) localStorage.removeItem(k); } catch { /* nothing to erase */ }
