@@ -492,7 +492,9 @@ function offerView(view, model, spec, req) {
   const where = fill(Sg.where, { Side: Sg.sides[ringed.side], ground: groundOf(st, land, ringed.by), place: at + 1, count: free.length });
   view.line = { ok: Sg.join, back: Sg.notYet, subject: where, need: "" };
   view.top = { readout: { text: landWord(st, land.foot), mark: null } };
-  view.areas = free.map((one, index) => ({ id: "place." + index, rect: rectOf(one.cell) }));
+  // each tap area is inset 4 px from its outline on every side, so neighbours are 8 px apart; the outlines as drawn stay
+  const inset = ([left, top, across, down]) => [left + 4, top + 4, across - 8, down - 8];
+  view.areas = free.map((one, index) => ({ id: "place." + index, rect: inset(rectOf(one.cell)) }));
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = 0;
   return view;
 }

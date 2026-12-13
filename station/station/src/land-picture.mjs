@@ -384,6 +384,7 @@ function composed(request, patch, art, hands) {
   const place = request.place ? placeOf(request.place) : null, canvas = { out, size: request.size };
   setGround(out, request, patch, place);
   if (request.ring) setRing(canvas, request.ring);
+  for (const rect of request.outlines ?? []) setDashed(canvas, { rect, ...request.dash });   // the landmark ask's other spots
   if (request.frame) setFrame(canvas, request.frame);   // the landmark ask's frame round the ringed piece
   setFigures(canvas, request, art, hands);
   if (request.grade) setGrade(out, width, [request.at[1], request.at[1] + place.h], request.grade);
