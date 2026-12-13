@@ -8,8 +8,10 @@
 //   beyond the newest 7 days and 4 weeks are deleted only after the puts succeeded, so a crash between any two writes
 //   loses neither the save nor an older copy. Each record carries its world id, save version, time and a hash of its
 //   bytes, checked when read.
-//   Read: at boot, only when the save key holds no bytes at all (restoreIfAbsent). A save that is there, unreadable or
-//   newer, is never touched.
+//   Read: at boot, only when the save key holds no bytes at all (restoreIfAbsent), or, when the whole localStorage is
+//   gone, under the key the newest copy was made for (restoreFromEmpty; the copy keeps who the Companion was, to
+//   rebuild the Station's map). A save that is there, unreadable or newer, is never touched. The db gets 2 s: a db that
+//   does not answer opens the game as it is, and nothing more is tried that visit.
 //   Cleared: the deliberate reset (clearKey) and a committed sleep (dropWorld).
 //
 // The db adapter (idbAdapter wraps the real IndexedDB; the tests pass a Map that can break any write):
@@ -17,7 +19,7 @@
 import { sha256 } from "../../play/src/realm/keys.mjs";
 import { hexEncode } from "../../play/src/realm/b64.mjs";
 
-export const DB_NAME = "mb-snapshots", DAYS = 7, WEEKS = 4;
+export const DB_NAME = "mb-snapshots", DAYS = 7, WEEKS = 4, WAIT_MS = 2000;
 
 const p2 = (num) => String(num).padStart(2, "0");
 // The player's local day, and the local Monday that starts its week.
@@ -56,18 +58,23 @@ const idbList = (conn, key) => new Promise((ok, no) => {
   const req = conn.transaction("snaps").objectStore("snaps").index("key").getAll(key);
   req.onsuccess = () => ok(req.result); req.onerror = () => no(req.error);
 });
+const idbAll = (conn) => new Promise((ok, no) => {
+  const req = conn.transaction("snaps").objectStore("snaps").getAll();
+  req.onsuccess = () => ok(req.result); req.onerror = () => no(req.error);
+});
 export function idbAdapter(idb = globalThis.indexedDB) {
   if (!idb) return null;
   let conn = null;
   const open = () => conn ??= openDb(idb);
   const list = async (key) => idbList(await open(), key);
+  const all = async () => idbAll(await open());
   const write = async (fn) => idbWrite(await open(), fn);
   const removeWhere = async (key, gone) => {
     const recs = await list(key);
     await write((os) => { for (const rec of recs) if (gone(rec)) os.delete(rec.id); });
   };
   return {
-    list,
+    list, all,
     put: (rec) => write((os) => { os.put(rec); }),
     del: (ids) => write((os) => { for (const id of ids) os.delete(id); }),
     clearKey: (key) => removeWhere(key, () => true),
@@ -76,9 +83,9 @@ export function idbAdapter(idb = globalThis.indexedDB) {
 }
 
 // The copies a first save of the day makes: the day's, and the week's when the week has none. True when one was put.
-async function putCopies(db, key, before, tm) {
-  const have = await db.list(key), hd = headOf(before);
-  const rec = { key, at: tm, sha: await hashOf(before), bytes: before, wid: hd.wid, ver: hd.ver };
+async function putCopies(host, key, before, tm) {
+  const db = host.db, have = await db.list(key), hd = headOf(before);
+  const rec = { key, at: tm, sha: await hashOf(before), bytes: before, wid: hd.wid, ver: hd.ver, comp: host.who ? host.who(key) : null };
   let wrote = false;
   for (const [kind, slot] of [["d", dayOf(tm)], ["w", weekOf(tm)]]) {
     if (have.some((rec) => rec.kind === kind && rec.slot === slot)) continue;
@@ -86,11 +93,13 @@ async function putCopies(db, key, before, tm) {
   }
   return wrote;
 }
-// The copies beyond the newest 7 days and 4 weeks go.
-async function prune(db, key) {
+// The copies beyond the newest 7 days and 4 weeks go, by each copy's own time. One dated after now (a clock that once ran
+// ahead) ranks last: it never pushes out a copy of today.
+async function prune(db, key, tm) {
   const all = await db.list(key), drop = [];
+  const rank = (rec) => (rec.at > tm ? -Infinity : rec.at);
   for (const [kind, num] of [["d", DAYS], ["w", WEEKS]]) {
-    const mine = all.filter((rec) => rec.kind === kind).sort((left, right) => (left.slot < right.slot ? 1 : -1));
+    const mine = all.filter((rec) => rec.kind === kind).sort((left, right) => (rank(right) - rank(left)) || newestFirst(left, right));
     drop.push(...mine.slice(num).map((rec) => rec.id));
   }
   if (drop.length) await db.del(drop);
@@ -104,6 +113,7 @@ async function wholeCopies(db, key) {
   return out;
 }
 
+const given = (host) => !!host.gaveUp;   // the 2 s ran out: nothing more is read from the db this visit
 const reads = (host, hd) => !!hd && hd.ver != null && host.saveVs.includes(hd.ver);
 const isEmpty = (host, key) => { const now = host.store.getItem(key); return now == null || now === ""; };
 // The newest whole copy of a version this page reads (a newer one is left alone; an older one reads through the page's migrations).
@@ -113,20 +123,30 @@ async function newestReadable(host, key) {
 }
 // One first save of the day, after its write succeeded: the copies, then the prune. True when a copy was put.
 async function settle(host, key, before, tm) {
-  const wrote = reads(host, headOf(before)) && await putCopies(host.db, key, before, tm);   // bytes it does not read are not kept
-  await prune(host.db, key);   // always after the puts: a prune that failed is run again at the next save
+  const wrote = reads(host, headOf(before)) && await putCopies(host, key, before, tm);   // bytes it does not read are not kept
+  await prune(host.db, key, tm);   // always after the puts: a prune that failed is run again at the next save
   return wrote;
 }
 // The key holds no bytes at all and a copy exists: it is written back. { day, at, wid } or null.
 async function bringBack(host, key) {
   if (!isEmpty(host, key)) return null;   // a save that is there is never replaced, whatever state it is in
   const rec = await newestReadable(host, key);
-  if (!rec || !isEmpty(host, key)) return null;
+  if (!rec || !isEmpty(host, key) || given(host)) return null;
   host.store.setItem(key, rec.bytes);
   if (host.store.getItem(key) !== rec.bytes) return null;
   // the day the realm was last saved in it, not the day the copy was taken
   const last = headOf(rec.bytes).at, at = last > 1e12 ? last : rec.at;
-  return { day: dayOf(at), at, wid: rec.wid };
+  return { day: dayOf(at), at, wid: rec.wid, key, comp: rec.comp ?? null };
+}
+// The whole localStorage is gone: the key whose newest whole copy is the newest of all comes back under its own key.
+async function bringBackAny(host) {
+  const keys = new Set((await host.db.all()).map((rec) => rec.key));
+  let best = null;
+  for (const key of keys) {
+    const rec = await newestReadable(host, key);
+    if (rec && (!best || newestFirst(rec, best) < 0)) best = rec;
+  }
+  return best ? bringBack(host, best.key) : null;
 }
 
 // Called by save() after a write succeeded, with the bytes that were under the key before it. Never throws; never shown.
@@ -144,15 +164,20 @@ function keepFirst(host, exclusive, done, key, before) {
   });
 }
 
-// At boot: the key's bytes come back from the newest whole copy when it holds none. Never throws.
+// At boot: the bytes come back from the newest whole copy, of `key` or (key null, the whole store empty) of any key.
+// The db gets WAIT_MS; then the game opens as it does without a copy. Never throws.
 function restoreKey(host, exclusive, done, key) {
   if (!host.db) return Promise.resolve(null);
-  return exclusive(async () => {
+  const run = exclusive(async () => {
     try {
-      const back = await bringBack(host, key);
-      if (back) done.set(key, dayOf(host.now()));
+      const back = await (key == null ? bringBackAny(host) : bringBack(host, key));
+      if (back) done.set(back.key, dayOf(host.now()));
       return back;
     } catch { return null; }   // the game opens as it does without a copy
+  });
+  return new Promise((ok) => {
+    const timer = setTimeout(() => { host.gaveUp = true; ok(null); }, host.waitMs ?? WAIT_MS);
+    run.then((back) => { clearTimeout(timer); ok(back); });
   });
 }
 
@@ -162,15 +187,25 @@ function oneAtATime() {
   return (fn) => { const run = chain.then(fn); chain = run.then(() => {}, () => {}); return run; };
 }
 
-// host: { db (an adapter, or null: no snapshots are kept), store (getItem, setItem), now(), saveVs (the versions this page reads) }
+// host: { db (an adapter, or null: no snapshots are kept), store (getItem, setItem), now(), saveVs (the versions this page reads),
+//   who(key) (optional: what a copy keeps of the Companion, to rebuild the Station's map), waitMs (optional, the db's time at boot) }
 export function makeSnapshots(host) {
   const db = host.db, done = new Map();
   const exclusive = oneAtATime();
-  const guarded = (fn) => (db ? exclusive(async () => { try { await fn(); } catch { /* none */ } }) : Promise.resolve());
+  // true when the call went through; false when it failed or the db did not answer within the time (a reset must not wait on it)
+  const guarded = (fn) => {
+    if (!db) return Promise.resolve(true);
+    const run = exclusive(async () => { try { await fn(); return true; } catch { return false; } });
+    return new Promise((ok) => {
+      const timer = setTimeout(() => ok(false), host.waitMs ?? WAIT_MS);
+      run.then((res) => { clearTimeout(timer); ok(res); });
+    });
+  };
   const noteWrite = (key, before) => keepFirst(host, exclusive, done, key, before);
   const restoreIfAbsent = (key) => restoreKey(host, exclusive, done, key);   // at boot, before the save is read
+  const restoreFromEmpty = () => restoreKey(host, exclusive, done, null);   // at boot, when the whole localStorage is gone
   return {
-    noteWrite, restoreIfAbsent,
+    noteWrite, restoreIfAbsent, restoreFromEmpty,
     clearKey: (key) => { done.delete(key); return guarded(() => db.clearKey(key)); },   // the deliberate reset, and the release's reset
     // a committed sleep: the old world's copies go
     dropWorld: (key, wid) => { done.delete(key); return guarded(() => db.clearWorld(key, wid)); },

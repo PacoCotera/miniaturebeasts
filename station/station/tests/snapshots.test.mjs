@@ -3,6 +3,7 @@
 //   node --test station/station/tests/snapshots.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { restoreStationMap, stationMap, saveKeyOf, MAP_KEY } from "../src/companions.mjs";
 import { makeSnapshots, dayOf, weekOf, DAYS, WEEKS } from "../src/snapshots.mjs";
 
 const KEY = "mbrw-save-v8", DAY = 86400000, T0 = new Date(2026, 9, 1, 10, 0, 0).getTime();
@@ -13,16 +14,17 @@ function fakeDb() {
   const rows = new Map(), db = { rows, failAt: Infinity, writes: 0 };
   const write = () => { if (++db.writes >= db.failAt) throw new Error("write failed"); };
   db.put = async (rec) => { write(); rows.set(rec.id, structuredClone(rec)); };
+  db.all = async () => [...rows.values()].map((rec) => structuredClone(rec));
   db.list = async (key) => [...rows.values()].filter((rec) => rec.key === key).map((rec) => structuredClone(rec));
   db.del = async (ids) => { write(); for (const id of ids) rows.delete(id); };
   db.clearKey = async (key) => { write(); for (const [id, rec] of rows) if (rec.key === key) rows.delete(id); };
   db.clearWorld = async (key, wid) => { write(); for (const [id, rec] of rows) if (rec.key === key && rec.wid === wid) rows.delete(id); };
   return db;
 }
-function rig(db = fakeDb()) {
+function rig(db = fakeDb(), extra = {}) {
   const store = new Map(), clock = { t: T0 };
   const ls = { getItem: (key) => store.get(key) ?? null, setItem: (key, text) => { store.set(key, String(text)); } };
-  const snap = makeSnapshots({ db, store: ls, now: () => clock.t, saveVs: [10] });
+  const snap = makeSnapshots({ db, store: ls, now: () => clock.t, saveVs: [10], ...extra });
   // a save as game.mjs makes it: read the bytes before, write, then note
   const write = async (text) => { const before = ls.getItem(KEY); ls.setItem(KEY, text); await snap.noteWrite(KEY, before); };
   return { db, store, ls, clock, snap, write };
@@ -115,4 +117,67 @@ test("a committed sleep drops the old world's copies; the new world starts its o
 test("no IndexedDB: nothing is kept, nothing throws, nothing is shown", async () => {
   const rg = rig(null); await rg.write(save(1)); await rg.write(save(2)); rg.store.delete(KEY);
   assert.equal(await rg.snap.restoreIfAbsent(KEY), null); await rg.snap.clearKey(KEY);
+});
+
+// ---- round 2 ----
+const CID = "cabcdefghijkl", OLD = saveKeyOf(CID), PUB = "A".repeat(43);
+
+test("a db that never answers: the restore gives up at the time and the game opens; nothing is tried again that visit", async () => {
+  const never = () => new Promise(() => {});
+  const hung = { list: never, all: never, put: never, del: never, clearKey: never, clearWorld: never };
+  const rg = rig(hung, { waitMs: 30 }); const start = Date.now();
+  assert.equal(await rg.snap.restoreIfAbsent(KEY), null); assert.ok(Date.now() - start < 1000);
+  assert.equal(await rg.snap.restoreFromEmpty(), null); assert.equal(rg.ls.getItem(KEY), null);
+  assert.equal(await rg.snap.clearKey(KEY), false, "a reset does not wait on it either");
+});
+
+test("late answer after the time is not written into the key", async () => {
+  const rg = rig(fakeDb(), { waitMs: 20 }); await rg.write(save(1)); rg.clock.t += DAY; await rg.write(save(2)); rg.store.delete(KEY);
+  const slow = rg.db.list; rg.db.list = async (key) => { await new Promise((ok) => setTimeout(ok, 80)); return slow(key); };
+  assert.equal(await rg.snap.restoreIfAbsent(KEY), null); await new Promise((ok) => setTimeout(ok, 200));
+  assert.equal(rg.ls.getItem(KEY), null);
+});
+
+test("the whole storage is gone: the newest copy comes back under its own key and the Station's map points at it", async () => {
+  const rg = rig(fakeDb(), { who: (key) => ({ id: CID, name: "Companion A", pub: PUB, at: 5 }) });
+  const old = OLD;
+  const write = async (text) => { const before = rg.ls.getItem(old); rg.ls.setItem(old, text); await rg.snap.noteWrite(old, before); };
+  await write(save(1)); rg.clock.t += DAY; await write(save(2)); rg.clock.t += DAY; await write(save(3));
+  rg.store.clear();   // localStorage.clear()
+  assert.equal(stationMap(rg.ls, { rand: () => 0.5 }).known.length, 1, "the map would be made new, with another id");
+  rg.store.clear();
+  const back = await rg.snap.restoreFromEmpty();
+  assert.equal(back.key, old); assert.equal(rg.ls.getItem(old), save(2)); assert.equal(back.comp.id, CID);
+  assert.ok(restoreStationMap(rg.ls, back.key, back.comp));
+  const map = stationMap(rg.ls, { rand: () => 0.1 });
+  assert.equal(map.active, CID); assert.deepEqual(map.known, [{ id: CID, name: "Companion A", at: 5, pub: PUB }]);
+  assert.equal(restoreStationMap(rg.ls, old, back.comp), false, "a map that is there is never written over");
+});
+
+test("a copy without who: the id is read from the key", () => {
+  const ls = { s: new Map(), getItem(k) { return this.s.get(k) ?? null; }, setItem(k, v) { this.s.set(k, v); } };
+  assert.ok(restoreStationMap(ls, OLD, null)); assert.equal(stationMap(ls).active, CID);
+  assert.equal(MAP_KEY, "mbrw-station-companions");
+});
+
+test("a failed clear reports it; the db that clears reports true", async () => {
+  const rg = rig(); await rg.write(save(1)); rg.clock.t += DAY; await rg.write(save(2));
+  rg.db.failAt = rg.db.writes + 1; assert.equal(await rg.snap.clearKey(KEY), false); assert.ok(rg.db.rows.size > 0);
+  rg.db.failAt = Infinity; assert.equal(await rg.snap.clearKey(KEY), true); assert.equal(rg.db.rows.size, 0);
+});
+
+test("a copy dated in the future never pushes out today's: pruning goes by each copy's own time", async () => {
+  const rg = rig();
+  for (let day = 0; day < 5; day++) {   // a clock that ran ahead: copies named for days in the future
+    const at = T0 + (100 + day) * DAY, slot = dayOf(at);
+    const id = KEY + "|d|" + slot, bytes = save(900 + day);
+    rg.db.rows.set(id, { id, key: KEY, kind: "d", slot, at, wid: "wA", ver: 10, bytes, sha: await sha(bytes) });
+  }
+  await rg.write(save(1));
+  for (let day = 1; day <= 8; day++) { rg.clock.t = T0 + day * DAY; await rg.write(save(day + 1)); }
+  const days = slots(rg.db, "d");
+  assert.equal(days.length, DAYS);
+  assert.ok(days.includes(dayOf(T0 + 8 * DAY)), "today's copy stands");
+  assert.ok(days.includes(dayOf(T0 + 7 * DAY)));
+  assert.equal(days.filter((day) => day > dayOf(T0 + 50 * DAY)).length, 0, "the future ones were the ones that went");
 });

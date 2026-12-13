@@ -41,12 +41,27 @@ const store = () => globalThis.localStorage;
 // None where IndexedDB is not there (private mode), and nothing is said.
 const snapDb = () => { try { return idbAdapter(); } catch { return null; } };
 const snapStore = { getItem: (key) => localStorage.getItem(key), setItem: (key, text) => localStorage.setItem(key, text) };
-export const Snap = makeSnapshots({ db: snapDb(), store: snapStore, now: () => Date.now(), saveVs: S.SAVE_VS });
+// What a copy keeps of its Companion, to rebuild the Station's map.
+const whoOf = (key) => {
+  const known = key.startsWith(C.SAVE_PREFIX) ? C.knownCompanion(store(), key.slice(C.SAVE_PREFIX.length)) : null;
+  return known && { id: known.id, name: known.name ?? null, pub: known.pub ?? null, at: known.at };
+};
+export const Snap = makeSnapshots({ db: snapDb(), store: snapStore, now: () => Date.now(), saveVs: S.SAVE_VS, who: whoOf });
+// No Station map and no save of any key: localStorage was cleared. Checked before saveKey() makes a new map.
+const storeEmpty = () => {
+  try {
+    const keys = Array.from({ length: store().length }, (_, at) => store().key(at));
+    return !keys.some((key) => key === C.MAP_KEY || key.startsWith(C.LEGACY_KEY));
+  } catch { return false; }
+};
 // At boot, before load(): a save key with no bytes at all and a copy in the snapshots gets the newest whole copy back;
-// the plate says so once the page is up. Never touches a save that is there.
+// with the whole localStorage gone, the newest copy of any key comes back under its own key and the Station's map points at it again.
+// The plate says so once the page is up. Never touches a save that is there.
 export async function restoreSnapshot() {
   try {
-    const back = await Snap.restoreIfAbsent(saveKey());
+    const empty = storeEmpty();
+    const back = await (empty ? Snap.restoreFromEmpty() : Snap.restoreIfAbsent(saveKey()));
+    if (back && empty) C.restoreStationMap(store(), back.key, back.comp);
     if (back) G.restoredLine = restoredLine(back.day);
   } catch { /* the game opens without it */ }
 }
@@ -64,13 +79,18 @@ export function switchCompanion(who) {
 // The release's reset (the Companion does the same for its own page; whichever opens first does it): a v8 or v9 save is copied once, byte for byte, to <key>.pre10, then this key holds
 // { v: 10, wid: a new world, resetFrom: 9 (or 8), st: a fresh Station part }; the Companion then finds a save with no world and starts one under that world id. If the copy cannot be made
 // the key is kept as it is, read-only: nothing is written under it (G.lockedKey).
+// A save with a new world id and an empty Station.
+function freshSave(extra = {}) {
+  const wid = "w" + Date.now().toString(36);
+  return { v: S.SAVE_V, wid, ...extra, st: S.newStation(wid, 0) };
+}
 function resetFound() {
   let raw = null; try { raw = localStorage.getItem(saveKey()); } catch { return; }
   const plan = resetPlan(raw, S.SAVE_V);
   if (plan.action === "broken") { G.lockedKey = saveKey(); return; }   // bytes it cannot read are kept untouched, as the Companion keeps them (audit A6)
   if (plan.action !== "reset") return;
   if (!keepPre10(localStorage, saveKey(), raw)) { G.lockedKey = saveKey(); return; }
-  const wid = "w" + Date.now().toString(36), sv = { v: S.SAVE_V, wid, resetFrom: plan.from, st: S.newStation(wid, 0) };
+  const sv = freshSave({ resetFrom: plan.from });
   try {
     localStorage.setItem(saveKey(), JSON.stringify(sv));
     Snap.clearKey(saveKey());   // a reset stays a reset: the old realm's snapshots go with it
@@ -150,10 +170,12 @@ export function storageChanged() {
   changed();
 }
 // The deliberate reset: the save, its copies and the key's snapshots go; resolves when they are gone.
-export function resetSave() {
+// When the copies could not be cleared the key gets a fresh empty save, so no copy comes back at the reload.
+export async function resetSave() {
   G.resetting = true;
   try { for (const k of [saveKey(), S.SAVE_KEY, saveKey() + ".pre9", saveKey() + ".pre10"].concat(S.OLD_SAVE_KEYS)) localStorage.removeItem(k); } catch { /* nothing to erase */ }
-  return Snap.clearKey(saveKey());
+  if (await Snap.clearKey(saveKey())) return;
+  try { localStorage.setItem(saveKey(), JSON.stringify(freshSave())); } catch { /* storage is blocked: nothing comes back either */ }
 }
 // --- developer settings, under their own key ---
 export function loadSettings() {

@@ -52,8 +52,20 @@ export function stationMap(store, opts) {
   migrateLegacy(store, opts);
   const m = read(store, MAP_KEY);
   if (m && m.v === 1 && ID_RE.test(m.active) && Array.isArray(m.known) && m.known.some((k) => k.id === m.active)) return m;
-  const a = companionOf(store, "A", opts), map = { v: 1, active: a.id, known: [{ id: a.id, name: a.name, at: a.at }] };
+  const a = companionOf(store, "A", opts), map = mapOf({ id: a.id, name: a.name, at: a.at });
   writeMap(store, map); return map;
+}
+// The Station's map after the whole storage was lost and a snapshot came back under a Companion's own save key:
+// that Companion is the active one again. `comp` is what the copy kept of it ({ id, name, pub, at }); the id is read from
+// the key when the copy has none. A map that is there is never written over.
+const mapOf = (entry) => ({ v: 1, active: entry.id, known: [entry] });
+const idOfKey = (key) => (key.startsWith(SAVE_PREFIX) ? key.slice(SAVE_PREFIX.length) : null);
+export function restoreStationMap(store, key, comp) {
+  const id = comp?.id ?? idOfKey(key);
+  if (!ID_RE.test(id ?? "") || read(store, MAP_KEY)) return false;
+  const entry = { id, name: typeof comp?.name === "string" ? comp.name : null, at: Number.isFinite(comp?.at) ? comp.at : 0 };
+  if (PUB_RE.test(comp?.pub ?? "")) entry.pub = comp.pub;
+  writeMap(store, mapOf(entry)); return true;
 }
 function writeMap(store, map) { try { store.setItem(MAP_KEY, JSON.stringify(map)); } catch { /* in memory */ } }
 export const activeId = (store, opts) => stationMap(store, opts).active;
