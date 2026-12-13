@@ -467,6 +467,9 @@
      "items": {
       "type": "string"
      }
+    },
+    "wide": {
+     "type": "boolean"
     }
    }
   }
