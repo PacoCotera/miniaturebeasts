@@ -10,7 +10,7 @@ import { seedFromText } from "../../core/base/random.mjs";
 export const LAND_PATCHES = ["7-26", "1-75", "3-289", "7-98", "2-222", "6-198", "2-266", "6-199"];
 // The kinds' own home grounds (land-patch-home-1), made by the patch tool; they join a land for their kind
 // and are never the seed's first patch.
-export const HOME_PATCHES = ["3-190", "2-11"];
+export const HOME_PATCHES = ["3-190", "2-11", "4-7"];
 
 export function landSeed(st) {
   if (st.landSeed == null) st.landSeed = seedFromText("land:" + st.wid + ":" + st.at) >>> 0;
@@ -33,7 +33,7 @@ export const landPatchOf = (seed) => LAND_PATCHES[(seed >>> 0) % LAND_PATCHES.le
 // ground first, then the meadow patches with the most of its first liked class (the fallback if that one is already on the land).
 export const FIRST_KIND = "S01";
 export const JOIN_ORDER = {
-  S02: ["6-198", "2-266"],            // Untuva: open grass (its own home ground is cut later)
+  S02: ["4-7", "6-198", "2-266"],     // Untuva: the riverbank, then the meadow patches with the most open grass
   S03: ["3-190", "7-26", "3-289"],    // Tuikis: the rock field, then rock ground
   S07: ["2-11", "2-222", "3-289"],    // Azkon: the fells, then shore
 };

@@ -4,7 +4,8 @@
 // already holds (assets/tiles/tileset.json: rocks, boulders, pebbles, dry tufts, heather, thorn, shrubs, stumps, leaves, trees, reeds),
 // placed by the same idea as the grass: clusters of one kind that thin out, singles between, pieces never on one another. Nothing is
 // drawn by code and there is no new picture. In the order render.mjs calls it:
-//   plan_of      whether the patch is dressed (rock a fifth or more, or wood floor a fifteenth or more) and which sand squares grass rings
+//   plan_of      whether the patch is dressed (rock a fifth or more, or wood floor a fifteenth or more, or a water home) and which
+//                sand squares grass rings
 //   edit_layers  before the draw: the bank the grass shore has, laid on rock shore from the same tile set; ringed sand taken off
 //   paint        after the draw (dress-paint.mjs): lighter and darker areas of rock, groups of boulders,
 //                then the pieces, the reeds and the trees
@@ -69,12 +70,16 @@ export function shares_of(rows, plane, pal) {
   return { rock: rock / (PATCH_COLS * PATCH_ROWS), floor: floor / (PATCH_COLS * PATCH_ROWS) };
 }
 
-// null: a meadow, left as it is. Else what to do. plane: the ground plane of the first draw (palette numbers, PW wide); rows: its classes.
-export function plan_of(rows, plane, pal) {
+// the patches that are a water home (seed-cell): dressed as a riverbank (dress-water.mjs) whatever their ground
+export const WATER_HOMES = new Set(['4-7']);
+
+// null: a meadow, left as it is. Else what to do. plane: the ground plane of the first draw (palette numbers, PW wide); rows: its classes;
+// water: the patch is a water home.
+export function plan_of(rows, plane, pal, water = false) {
   const share = shares_of(rows, plane, pal);
-  const plan = { rock: share.rock >= ROCK_SHARE, floor: share.floor >= FLOOR_SHARE };
-  if (!plan.rock && !plan.floor) return null;
-  plan.ring = ringed_sand(rows);
+  const plan = { rock: share.rock >= ROCK_SHARE, floor: share.floor >= FLOOR_SHARE, water };
+  if (!plan.rock && !plan.floor && !plan.water) return null;
+  plan.ring = plan.rock || plan.floor ? ringed_sand(rows) : [];
   return plan;
 }
 

@@ -377,7 +377,7 @@ function ringedWords(model, Sg, ringed) {
 
 // The words of a patch's ground (strings land.ground, one table per patch's kind), and the head: only with two patches or more it
 // names the one shown after "Your land" (or the land's name).
-const groundOf = (st, Sg, id) => Sg.ground[kindOfPatch(st, id)] ?? "";
+const groundOf = (st, Sg, id) => Sg.ground[id] ?? Sg.ground[kindOfPatch(st, id)] ?? "";
 const headOf = (st, Sg, id) => landWord(st, patchesOf(st).length > 1 ? fill(Sg.head, { ground: groundOf(st, Sg, id) }) : Sg.foot);
 
 // The species of the kind that is home with no patch of its own yet, the first such kind among those on the land (null: none).
@@ -442,7 +442,7 @@ function offerView(view, model, spec, req) {
   const words = tag.text, name = WORD_SPECIES[KIND[kind]];
   const head = fill(Sg.head, { Article: /^[AEIOU]/.test(name) ? "An" : "A", Kind: name });
   const say = (text, base, role) => ({ ...wordsAt(text, words.x, words.w, base, role), align: "l" });   // left-aligned as in the picture
-  const texts = [say(head, words.headBase, words.headRole), say(Sg.body[kind], words.bodyBase, words.bodyRole)];
+  const texts = [say(head, words.headBase, words.headRole), say(Sg.body[next] ?? Sg.body[kind], words.bodyBase, words.bodyRole)];
   const stage = req({ kind: "landview", id: `landview:${first}:${hash(JSON.stringify(pic))}`, other: next, ...pic });
   const page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] } };
   view.page = { ...page, scale: { texts } };
