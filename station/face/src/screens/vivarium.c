@@ -141,7 +141,7 @@ static void feat_panel(const char *cur) {
     { const char *pro = dim ? "quiet" : "label", *cols[V_PRICE_N] = { pro, pro, pro, pro };
       v_region(v_fmt("%s.price", id), LAYER_TYPE); v_say_price(v_fmt("%s.price", id), line, r[0] + pp[0], price_top(r[1] + pp[1], "label", pro), pro, "pane", cols, pro); }
     int fx = r[0] + v_sk(V, "feature.row.faces", 0), fy = r[1] + v_sk(V, "feature.row.faces", 1);
-    for (int f = 0, m = v_plen(v_fmt("%s.faces", base)); f < m; f++) { char fc[96]; snprintf(fc, sizeof fc, "%s", v_pstr(v_fmt("%s.faces.%d", base, f))); v_name(id); pic(v_fmt("%s.face.%d", id, f), fc, fx + f * 52, fy, v_sk(V, "feature.row.faces", 2), v_sk(V, "feature.row.faces", 3)); }
+    for (int f = 0, m = v_plen(v_fmt("%s.faces", base)); f < m; f++) { char fc[96]; snprintf(fc, sizeof fc, "%s", v_pstr(v_fmt("%s.faces.%d", base, f))); v_name(id); pic(v_fmt("%s.face.%d", id, f), fc, fx + f * v_si(V, "feature.row.facesPitch", 52), fy, v_sk(V, "feature.row.faces", 2), v_sk(V, "feature.row.faces", 3)); }
     if (!strcmp(cur, v_pstr(v_fmt("%s.id", base))) && !anim_holding() && spec_len("props", "overlay") < 0) ring("focus.targets.feat", r, cur);
   }
 }
