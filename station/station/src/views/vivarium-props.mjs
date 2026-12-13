@@ -110,7 +110,9 @@ function elderWords(st, mibi, settings, words) {
 export function stateWords(st, sv, m, settings, Sg) {
   const key = markOf(st, sv, m, settings, true), T = Sg.state;
   // the turn as the top bar counts it (the rules count from 0)
-  if (S.inStore(m)) return landWord(st, fill(T.tucked, { n: (m.tucked.turn | 0) + 1 }));
+  // an elder tucked away says what she is
+  if (S.inStore(m)) return S.mibiStage(st, m, settings) === "elder" ? elderWords(st, m, settings, T)
+    : landWord(st, fill(T.tucked, { n: (m.tucked.turn | 0) + 1 }));
   if (key === "companionAway") return T.away; if (key === "companionDocked") return T.docked;
   if (key === "bonded") return T.bonded; if (key === "elder") return elderWords(st, m, settings, T);
   return "";
@@ -185,7 +187,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
     plates = [{ id: "plate.nursery", act: "nursery", verb: Sg.plate.nursery, price: "", held: false, why: Sg.why.nursery }];
   } else if (cmb) {
     plates = platesOf(st, sv, cmb, settings, Sg, docked);
-    const mk = S.inStore(cmb) ? "tucked" : markOf(st, sv, cmb, settings, true);
+    const mk = S.inStore(cmb) ? (S.mibiStage(st, cmb, settings) === "elder" ? "elder" : "tucked") : markOf(st, sv, cmb, settings, true);
     card = { state: "mibi", id: String(cmb.id), name: cmb.name, looks: looksLine(st, cmb, Sg), mark: markPic(mk), words: stateWords(st, sv, cmb, settings, Sg), picture: pic(cmb, C144, "vivariumCard"), figure: figureOf(st, cmb, C144, settings, "vivariumCard") ?? [0, 0, C144[0], C144[1]],
       plates: plates.map((p) => ({ id: p.id, verb: p.verb, price: p.price, held: p.held })), why: "" };
   } else card = { state: "none", name: "", looks: [], mark: "", words: "", picture: "", plates: [], why: "" };
