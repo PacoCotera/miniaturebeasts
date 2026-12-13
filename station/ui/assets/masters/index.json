@@ -5002,6 +5002,15 @@
   "mibi-adult-S01-yellower-light-lay-saddle-signature-reach-304x312": {"group":"pods","w":304,"h":312,"bytes":111102,"sha":"282573018956"},
   "mibi-adult-S01-yellower-light-lay-patches-signature-reach-304x312": {"group":"pods","w":304,"h":312,"bytes":111146,"sha":"743aea9c5e5d"},
   "mibi-adult-S01-yellower-light-lay-gradient-signature-reach-304x312": {"group":"pods","w":304,"h":312,"bytes":110012,"sha":"901dec11a829"},
-  "mibi-adult-S01-yellower-light-lay-bands-signature-reach-304x312": {"group":"pods","w":304,"h":312,"bytes":108186,"sha":"e4e1d88c2651"}
+  "mibi-adult-S01-yellower-light-lay-bands-signature-reach-304x312": {"group":"pods","w":304,"h":312,"bytes":108186,"sha":"e4e1d88c2651"},
+  "room-reeds-pool-back-dawn-271x136": {"group":"rooms","w":271,"h":136,"bytes":45113,"sha":"9374df73908f"},
+  "room-reeds-pool-back-day-271x136": {"group":"rooms","w":271,"h":136,"bytes":46494,"sha":"2df5d776efe0"},
+  "room-reeds-pool-back-dusk-271x136": {"group":"rooms","w":271,"h":136,"bytes":41266,"sha":"c45a0e490040"},
+  "room-reeds-pool-back-night-271x136": {"group":"rooms","w":271,"h":136,"bytes":41606,"sha":"0104565156ec"},
+  "room-reeds-pool-front-dawn-388x194": {"group":"rooms","w":388,"h":194,"bytes":85245,"sha":"043055bc0cb6"},
+  "room-reeds-pool-front-day-388x194": {"group":"rooms","w":388,"h":194,"bytes":88192,"sha":"b18cf5066121"},
+  "room-reeds-pool-front-dusk-388x194": {"group":"rooms","w":388,"h":194,"bytes":77926,"sha":"856e1e3d5961"},
+  "room-reeds-pool-front-night-388x194": {"group":"rooms","w":388,"h":194,"bytes":78713,"sha":"7baf010c5cc4"},
+  "feature-pool-52x52": {"group":"vivarium","w":52,"h":52,"bytes":1681,"sha":"6b5140259f5d"}
  }
 }

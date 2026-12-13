@@ -203,6 +203,14 @@ static int compose_tokens(uint8_t *px, int w, int h, const char *ops, size_t len
       if (ring_mask(mask, bw, bh, 1, 0, 1) < 0) { free(mask); return -1; }
       for (int yy = 0; yy < bh; yy++) for (int xx = 0; xx < bw; xx++) if (mask[yy * bw + xx]) put(px, w, h, x + xx, y + yy, rgb);
       free(mask);
+    } else if (nl == 4 && strncmp(name, "dovl", 4) == 0 && tok[i].size == 8) {   /* ["dovl", x, y, w, h, on, off, colour]: a 1 px ellipse outline in dashes (on px, off px along it; the room's feature spots), not a focus ring */
+      if (!COL(6)) return -1;
+      int x = A(0), y = A(1), bw = A(2), bh = A(3), on = A(4), off = A(5);
+      if (g_bad || bw < 3 || bh < 3 || on <= 0 || off < 0 || x < 0 || y < 0 || x + bw > w || y + bh > h || (long)bw * bh > 1024L * 600) return -1;
+      uint8_t *mask = (uint8_t *)malloc((size_t)bw * bh); if (!mask) return -1;
+      if (ring_mask(mask, bw, bh, 1, 0, 1) < 0) { free(mask); return -1; }
+      for (int yy = 0; yy < bh; yy++) for (int xx = 0; xx < bw; xx++) if (mask[yy * bw + xx] && (xx + yy) % (on + off) < on) put(px, w, h, x + xx, y + yy, rgb);   /* integers only: the dashes are the diagonal stripes of the outline */
+      free(mask);
     } else if (nl == 4 && strncmp(name, "disc", 4) == 0 && tok[i].size == 6) {   /* ["disc", x, y, w, h, colour]: a filled ellipse in the box (a contact shadow, drawn at an opacity by prim_sprite_opa); not a focus ring, so it sets no ring flag */
       if (!COL(4)) return -1;
       int x = A(0), y = A(1), bw = A(2), bh = A(3);

@@ -2,6 +2,7 @@
 // the moving sets). Pure. Props name *what*: `regions.room = { id, base, pieces: { <pieceId>: <picture id> } }`, the ids with the light filled in; the face places the pieces from the same file (screens/room.c).
 import * as S from "../state.mjs";
 import { slot as slotOf } from "./requests.mjs";
+import { pictureIds as featurePictureIds, regionOf as featuresRegion } from "../features.mjs";
 
 let ROOMS = null;
 export const setRooms = (json) => { ROOMS = json || null; };
@@ -22,14 +23,21 @@ export function roomIds(i, light) {
   return { id: roomName(i), base: withLight(r.base, light), near: withLight(r.near, light), bed: r.bed ? withLight(r.bed.picture, light) : null, pieces };
 }
 // Every picture id the room puts on the face in a light (the host drops them when the light changes).
-export const roomPictureIds = (i, light) => { const q = roomIds(i, light); return [q.base, q.near, ...(q.bed ? [q.bed] : []), ...Object.values(q.pieces)]; };
+export const roomPictureIds = (i, light) => { const q = roomIds(i, light); return [q.base, q.near, ...(q.bed ? [q.bed] : []), ...Object.values(q.pieces), ...featurePictureIds(q.id, light)]; };
 
 // The requests of the room's painting and pieces through `req`: a signed master at exactly its size takes its own id (kind slot, as the plates are). Returns regions.room.
-export function roomRegion(req, i, light) {
+// With `at` ({ st, now }): the features finished in the room too (Home and Idle show it as it stands;
+// a pool still being built shows only in the Vivarium).
+export function roomRegion(req, i, light, at) {
   const q = roomIds(i, light), slot = slotOf(req, "the room's master (rooms.json)");
   slot(q.base, sizeOf(q.base)); const pieces = {};
   for (const [pid, id] of Object.entries(q.pieces)) pieces[pid] = slot(id, sizeOf(id));
-  return { id: q.id, base: q.base, pieces };
+  const out = { id: q.id, base: q.base, pieces };
+  if (at) {
+    const done = featuresRegion(slot, at.st, i, light, at.now ?? Date.now()).items.filter((item) => item.state === "built");
+    out.features = { items: done };
+  }
+  return out;
 }
 // The room's near view of a light (544 × 408), requested through `req`: the id.
 export function nearOf(req, i, light) { const id = roomIds(i, light).near; return slotOf(req, "the room's near master (rooms.json)")(id, sizeOf(id)); }

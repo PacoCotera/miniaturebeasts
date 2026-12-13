@@ -225,3 +225,30 @@ test("R4b a traveller home: it is fresh (roomSince = now pins it among the five)
   assert.equal(p.enter, "edge"); assert.equal(p.shown, true); assert.equal(b.props.regions.residents.filter((q) => q.shown).length, 5);
   assert.deepEqual(validate(b.props, schema), []);
 });
+
+test("S5 step 2: Add a feature in the Reeds room: the spots walk, one panel row, the pool built and the pool being built, all in valid props that name no rectangle", () => {
+  const w = roomsWorld(2); w.st.face.room = 1; w.st.e = 9; inRoom(w, 1, 3); w.st.settings;
+  const FE = "../src/features.mjs";
+  return import(FE).then((F) => {
+    // closed: no rings, no features, the room's own card and ring
+    let b = build(w, sv0()); assert.equal(b.props.regions.room.rings, undefined); assert.deepEqual(b.props.regions.room.features, { items: [] }); assert.notEqual(b.props.regions.card.state, "feature");
+    // open on spot 2: five spot targets, one row, the card the panel, the line ✓ Pick a spot
+    b = build(w, sv0(), { feat: { spot: 2 } });
+    assert.deepEqual(validate(b.props, schema), []);
+    assert.deepEqual(b.props.focus.targets.map((t) => t.id), ["spot.0", "spot.1", "spot.2", "spot.3", "spot.4", "feat.pool"]);
+    assert.equal(b.props.focus.cur, "spot.2"); assert.equal(b.props.regions.card.state, "feature"); assert.equal(b.props.regions.card.rows.length, 1);
+    assert.equal(b.props.regions.card.rows[0].name, "Wading pool"); assert.match(b.props.regions.card.words, /spot 3 of 5/); assert.equal(b.props.regions.room.rings.items.filter((r) => r.state === "picked").length, 1);
+    assert.equal(b.line.ok, "Pick a spot");
+    b = build(w, sv0(), { feat: { spot: 2 }, focus: "feat.pool" }); assert.equal(b.line.ok, "Build the wading pool"); assert.equal(b.line.price, "⚡ 2"); assert.equal(b.line.need, "it takes 3 min"); assert.ok(!b.line.dim);
+    // short of Energy: the row is dim, the line says what is short, nothing is taken
+    w.st.e = 1; b = build(w, sv0(), { feat: { spot: 0 }, focus: "feat.pool" }); assert.equal(b.line.dim, true); assert.equal(b.props.regions.card.rows[0].dim, true); assert.equal(w.st.e, 1);
+    w.st.e = 9;
+    // building: the plate with the minutes left; done: the picture
+    const TF = Date.UTC(2026, 11, 13, 12); F.buildFeature(w.st, w.settings, { room: 1, spot: 0, kind: "pool", now: TF });
+    b = build(w, sv0(), { now: TF + 60000 }); assert.deepEqual(validate(b.props, schema), []);
+    assert.deepEqual(b.props.regions.room.features.items.map((i) => [i.spot, i.state, i.plate]), [[0, "building", "Wading pool · 2 min"]]);
+    b = build(w, sv0(), { now: TF + 3 * 60000 }); const it = b.props.regions.room.features.items[0];
+    assert.deepEqual([it.state, it.size, it.pic], ["built", "front", "room-reeds-pool-front-day-388x194"]); assert.deepEqual(validate(b.props, schema), []);
+    assert.ok(b.requests.some((r) => r.id === it.pic), "the picture is requested");
+  });
+});

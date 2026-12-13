@@ -84,6 +84,68 @@ static void chips_words(const char *cur, int lit[4]) {
   }
 }
 
+/* ---- Add a feature (S5 step 2; features.json, vivarium.json feature): the rings on the floor while a spot is picked, the plate of a spot being built, and the panel in the card's place ---- */
+/* a spot's ring box and tap box on the screen: the painting's point (x, foot) of the spot, moved to the window as the room's pieces are (rooms.json crop), the ring the size of the pool's footprint on the floor (features.json sizes.<size>.ring) */
+static int feat_spot(int spot, const char *size, int rg[4], int tap[4]) {
+  const char *id = v_pstr("regions.room.id"); int c[2]; if (!*id || room_crop(id, c) < 0 || !spec_has("features")) return 0;
+  int sx = spec_int("features", v_fmt("rooms.%s.spots.%d.x", id, spot), -1), sf = spec_int("features", v_fmt("rooms.%s.spots.%d.foot", id, spot), -1);
+  int rw = spec_int("features", v_fmt("sizes.%s.ring.0", size), 0), rh = spec_int("features", v_fmt("sizes.%s.ring.1", size), 0); if (sx < 0 || sf < 0 || rw <= 0) return 0;
+  int dx = v_sk(V, "regions.window.rect", 0) - c[0], dy = v_sk(V, "regions.window.rect", 1) - c[1], th = v_si(V, "feature.ring.tapH", 48);
+  rg[0] = sx - rw / 2 + dx; rg[1] = sf - rh + dy; rg[2] = rw; rg[3] = rh;
+  tap[0] = rg[0]; tap[1] = sf - th + dy; tap[2] = rw; tap[3] = th;
+  return 1;
+}
+static void feat_rings(void) {
+  int n = v_plen("regions.room.rings.items"); if (n <= 0) return;
+  int dash[2] = { v_sk(V, "feature.ring.dash", 0), v_sk(V, "feature.ring.dash", 1) };
+  v_region("rings", LAYER_CHROME);
+  for (int i = 0; i < n; i++) {
+    char b[48]; snprintf(b, sizeof b, "regions.room.rings.items.%d", i); int rg[4], tap[4];
+    if (!feat_spot(v_pint(v_fmt("%s.spot", b), i), v_pstr(v_fmt("%s.size", b)), rg, tap)) continue;
+    const char *st = v_pstr(v_fmt("%s.state", b)), *col = v_scol(V, !strcmp(st, "picked") ? "colours.feature.picked" : !strcmp(st, "taken") ? "colours.feature.taken" : "colours.feature.ring");
+    char ops[200]; if (!strcmp(st, "picked")) snprintf(ops, sizeof ops, "[[\"oval\",0,0,%d,%d,\"%s\"],[\"oval\",1,1,%d,%d,\"%s\"]]", rg[2], rg[3], col, rg[2] - 2, rg[3] - 2, col);   /* the selected spot: its own ring, solid orange, two px */
+    else snprintf(ops, sizeof ops, "[[\"dovl\",0,0,%d,%d,%d,%d,\"%s\"]]", rg[2], rg[3], dash[0], dash[1], col);
+    v_region("rings", LAYER_CHROME); v_composed(v_fmt("ring.%d", i), rg[0], rg[1], rg[2], rg[3], ops);
+  }
+}
+static void feat_plates(void) {   /* a spot being built: its name and the minutes left, over its ring */
+  int n = v_plen("regions.room.features.items");
+  for (int i = 0; i < n; i++) {
+    char b[56]; snprintf(b, sizeof b, "regions.room.features.items.%d", i); if (strcmp(v_pstr(v_fmt("%s.state", b)), "building")) continue;
+    int rg[4], tap[4], tag[4]; if (!feat_spot(v_pint(v_fmt("%s.spot", b), i), v_pstr(v_fmt("%s.size", b)), rg, tap)) continue;
+    char text[64]; snprintf(text, sizeof text, "%s", v_pstr(v_fmt("%s.plate", b)));
+    char pf[16]; snprintf(pf, sizeof pf, "fp%d.", i); nametag_idprefix(pf);
+    kit_nameTag(V, "regions.window", text, rg, rg[1] + rg[3] + 4, rg[1] - 4 - v_si(V, "regions.nameTag.h", 24), KIT_TAG_OVER, 0, v_scol(V, "colours.nameTag.fill"), v_scol(V, "colours.nameTag.edge"), NULL, tag);
+    nametag_idprefix("");
+  }
+}
+static void feat_box_of(const char *id, int r[4]) {   /* a target of Add a feature: spot.<i> or feat.<kind> */
+  if (!strncmp(id, "spot.", 5)) { int rg[4]; int i = atoi(id + 5); char b[48]; snprintf(b, sizeof b, "regions.room.rings.items.%d", i); if (feat_spot(v_pint(v_fmt("%s.spot", b), i), v_pstr(v_fmt("%s.size", b)), rg, r)) return; }
+  else if (!strncmp(id, "feat.", 5)) { for (int k = 0, m = v_plen("regions.card.rows"); k < m; k++) if (!strcmp(v_pstr(v_fmt("regions.card.rows.%d.id", k)), id)) { v_srect(V, "feature.row.first", r); r[1] += k * v_si(V, "feature.row.pitch", 80); return; } }
+}
+static void feat_panel(const char *cur) {
+  int t[4], s[4]; v_srect(V, "feature.title", t); v_srect(V, "feature.sub", s);
+  v_region("card.name", LAYER_TYPE); v_say("card.name", v_pstr("regions.card.name"), t[0], t[1], V_ANCHOR_LINE, "heading", "pane", V_ALIGN_LEFT);
+  char sub[160]; snprintf(sub, sizeof sub, "%s", v_pstr("regions.card.words"));
+  v_region("card.state", LAYER_TYPE); v_say("card.state.0", sub, s[0], s[1], V_ANCHOR_LINE, "small.quiet", "pane", V_ALIGN_LEFT);
+  for (int k = 0, n = v_plen("regions.card.rows"); k < n; k++) {
+    char base[48]; snprintf(base, sizeof base, "regions.card.rows.%d", k); int r[4]; v_srect(V, "feature.row.first", r); r[1] += k * v_si(V, "feature.row.pitch", 80);
+    char id[24]; snprintf(id, sizeof id, "row.%d", k); int dim = v_pbool(v_fmt("%s.dim", base), 0);
+    v_region(id, LAYER_CHROME); kit_panel(id, r[0], r[1], r[2], r[3], NULL, v_scol(V, "colours.card.plate"), NULL, dim);   /* held (short of Energy): no hairline, as a held plate */
+    char pc[96]; snprintf(pc, sizeof pc, "%s", v_pstr(v_fmt("%s.picture", base))); int pr[4]; v_srect(V, "feature.row.picture", pr);
+    v_name(id); pic(v_fmt("%s.pic", id), pc, r[0] + pr[0], r[1] + pr[1], pr[2], pr[3]);   /* the panel picture is a named empty slot until the art director makes it (art list 1) */
+    int nm[2], lk[2], pp[2]; nm[0] = v_sk(V, "feature.row.name", 0); nm[1] = v_sk(V, "feature.row.name", 1); lk[0] = v_sk(V, "feature.row.likes", 0); lk[1] = v_sk(V, "feature.row.likes", 1);
+    v_region(v_fmt("%s.name", id), LAYER_TYPE); v_say(v_fmt("%s.name", id), v_pstr(v_fmt("%s.name", base)), r[0] + nm[0], r[1] + nm[1], V_ANCHOR_LINE, dim ? "plate.held" : "label", "pane", V_ALIGN_LEFT);
+    v_region(v_fmt("%s.likes", id), LAYER_TYPE); v_say(v_fmt("%s.likes", id), v_pstr(v_fmt("%s.likes", base)), r[0] + lk[0], r[1] + lk[1], V_ANCHOR_LINE, "small.quiet", "pane", V_ALIGN_LEFT);
+    char line[80]; snprintf(line, sizeof line, "%s \xc2\xb7 %s", v_pstr(v_fmt("%s.price", base)), v_pstr(v_fmt("%s.time", base))); pp[0] = v_sk(V, "feature.row.price", 0); pp[1] = v_sk(V, "feature.row.price", 1);   /* the price and the time, left under the name */
+    { const char *pro = dim ? "quiet" : "label", *cols[V_PRICE_N] = { pro, pro, pro, pro };
+      v_region(v_fmt("%s.price", id), LAYER_TYPE); v_say_price(v_fmt("%s.price", id), line, r[0] + pp[0], price_top(r[1] + pp[1], "label", pro), pro, "pane", cols, pro); }
+    int fx = r[0] + v_sk(V, "feature.row.faces", 0), fy = r[1] + v_sk(V, "feature.row.faces", 1);
+    for (int f = 0, m = v_plen(v_fmt("%s.faces", base)); f < m; f++) { char fc[96]; snprintf(fc, sizeof fc, "%s", v_pstr(v_fmt("%s.faces.%d", base, f))); v_name(id); pic(v_fmt("%s.face.%d", id, f), fc, fx + f * 52, fy, v_sk(V, "feature.row.faces", 2), v_sk(V, "feature.row.faces", 3)); }
+    if (!strcmp(cur, v_pstr(v_fmt("%s.id", base))) && !anim_holding() && spec_len("props", "overlay") < 0) ring("focus.targets.feat", r, cur);
+  }
+}
+
 /* ---- the card (regions.card) ---- */
 /* a state said on one line of its own under the portrait (an elder: "Elder · 7 generations below"): its words carry a newline between the parts; the plates stand lower by one line */
 static int card_wide(void) { return !strcmp(v_pstr("regions.card.state"), "mibi") && strchr(v_pstr("regions.card.words"), '\n') != NULL; }
@@ -103,6 +165,7 @@ static void card_words(const char *cur) {
   int c[4]; v_srect(V, "regions.card.rect", c); const char *state = v_pstr("regions.card.state"); char st[12]; snprintf(st, sizeof st, "%s", state);
   v_region("card", LAYER_CHROME); kit_panel("card", c[0], c[1], c[2], c[3], v_scol(V, "colours.card.fill"), NULL, v_scol(V, "colours.card.bevel"), 0);
   if (!strcmp(st, "none")) return;
+  if (!strcmp(st, "feature")) { feat_panel(cur); return; }
   int nm[4]; v_srect(V, "regions.card.name.rect", nm);
   char name[48]; snprintf(name, sizeof name, "%s", v_pstr("regions.card.name"));
   if (!strcmp(st, "mibi")) {
@@ -178,6 +241,7 @@ void vivarium_words(void) {
   { int dx, dy; nudge_of(cur, &dx, &dy); home_viv_nudge(dx, dy); }
   if (wall_view()) { wall_words_all(cur); return; }
   home_viv_room(cur);
+  feat_rings(); feat_plates();
   home_viv_nudge(0, 0);
   if (v_pbool("bare", 0)) { bare_cues(); return; }   /* the phone window's room view: the room, its labels and the two cues, nothing else */
   int lit[4]; chips_words(cur, lit);
@@ -194,6 +258,7 @@ int vivarium_focus(focus_target_t *out, int cap) {
     if (wall_view()) wall_target_box(t->id, r);
     else if (strncmp(t->id, "resident.", 9) == 0) home_viv_box(t->id, r);
     else if (strncmp(t->id, "room.", 5) == 0) { for (int k = 0, m = v_plen("regions.rooms.items"); k < m; k++) if (!strcmp(v_pstr(v_fmt("regions.rooms.items.%d.id", k)), t->id + 5)) chip_box(k, r); }
+    else if (strncmp(t->id, "spot.", 5) == 0 || strncmp(t->id, "feat.", 5) == 0) feat_box_of(t->id, r);
     else if (strncmp(t->id, "plate.", 6) == 0) plate_box(!strcmp(t->id, "plate.incubator") ? 0 : atoi(t->id + 6), r);
     focus_fill(t, "focus.targets", i, r);
   }

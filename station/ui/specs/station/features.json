@@ -1,0 +1,250 @@
+{
+  "schema": 1,
+  "source": "S5 step 2 (walkthrough s5-walk-3, the feature table; the art director's pool test s5-pool-test-3): the numbers of the features and their spots; the one home of each",
+  "kinds": {
+    "pool": {
+      "name": "Wading pool",
+      "likes": "shallow water",
+      "e": 2,
+      "minutes": 30,
+      "size": "large",
+      "faces": [
+        "S01"
+      ],
+      "doing": {
+        "S01": {
+          "trait": "efficiency",
+          "chapter": "stamina",
+          "written": "seen wading in the pool",
+          "foot": "wading in the pool"
+        }
+      },
+      "piece": "pool"
+    }
+  },
+  "firstMinutes": 3,
+  "sizes": {
+    "front": {
+      "w": 320,
+      "ring": [
+        176,
+        44
+      ],
+      "scale": 1,
+      "picture": {
+        "w": 388,
+        "h": 194
+      },
+      "anchor": [
+        197,
+        157
+      ],
+      "water": [
+        111,
+        67,
+        275,
+        123
+      ],
+      "stand": [
+        186,
+        107
+      ],
+      "sortRow": 67,
+      "waterOutline": [
+        [
+          88,
+          88
+        ],
+        [
+          112,
+          68
+        ],
+        [
+          150,
+          60
+        ],
+        [
+          200,
+          60
+        ],
+        [
+          250,
+          64
+        ],
+        [
+          282,
+          76
+        ],
+        [
+          300,
+          92
+        ],
+        [
+          278,
+          112
+        ],
+        [
+          240,
+          124
+        ],
+        [
+          190,
+          128
+        ],
+        [
+          140,
+          126
+        ],
+        [
+          104,
+          112
+        ]
+      ],
+      "hold": [
+        24,
+        26,
+        84
+      ]
+    },
+    "back": {
+      "w": 224,
+      "ring": [
+        123,
+        34
+      ],
+      "scale": 0.7,
+      "picture": {
+        "w": 271,
+        "h": 136
+      },
+      "anchor": [
+        138,
+        110
+      ],
+      "water": [
+        78,
+        47,
+        192,
+        86
+      ],
+      "stand": [
+        130,
+        74
+      ],
+      "sortRow": 47,
+      "waterOutline": [
+        [
+          62,
+          62
+        ],
+        [
+          78,
+          48
+        ],
+        [
+          105,
+          42
+        ],
+        [
+          140,
+          42
+        ],
+        [
+          175,
+          45
+        ],
+        [
+          197,
+          53
+        ],
+        [
+          210,
+          64
+        ],
+        [
+          195,
+          78
+        ],
+        [
+          168,
+          87
+        ],
+        [
+          133,
+          90
+        ],
+        [
+          98,
+          88
+        ],
+        [
+          73,
+          78
+        ]
+      ],
+      "hold": [
+        17,
+        18,
+        60
+      ]
+    },
+    "note": "picture: the room piece's master at its size (room-reeds-pool-<size>-<light>-WxH, tool-graded from the signed pool, make_pieces.py); anchor: [x, y] in the picture of the pool's centre and its foot row (the spot's x and foot); water: the open water's box in the picture; stand: where a Loika's feet stand (front half of the water); sortRow: the row in the picture the pool sorts by (the water's back edge: a mibi whose feet are above it is behind the pool) waterOutline: the open water's polygon in the picture (ripples only when her feet point lies inside it); hold: [pad x beside the solid width w, rows above the water's back edge, rows below the pool's foot (a mibi standing in front of the pool covers it, so about her own height)]: where a mibi who is not wading never stops, rests or sleeps (she may walk across)"
+  },
+  "rooms": {
+    "reeds": {
+      "has": "reeds and a path",
+      "note": "painting coordinates (the 1024 x 568 painting; screen = painting - (176, 8)). x is the pool's centre, foot the row its bottom edge stands on. S0 and S1 are the art director's test spots (s5-pool-test-3 place.py: front 250, 540 and back 420, 458 on the screen); S2 to S4 are open floor clear of the rock (x 208 to 450, y to 405), the bank (x from 720 above row 478) and the keep-outs. A ring is the pool's footprint on the floor (0.55 of the picture's width), its tap box 48 tall and 8 clear of its neighbours (tools/spots check in the test)",
+      "spots": [
+        {
+          "size": "front",
+          "x": 426,
+          "foot": 548
+        },
+        {
+          "size": "back",
+          "x": 596,
+          "foot": 466
+        },
+        {
+          "size": "back",
+          "x": 296,
+          "foot": 462
+        },
+        {
+          "size": "back",
+          "x": 440,
+          "foot": 456
+        },
+        {
+          "size": "back",
+          "x": 700,
+          "foot": 530
+        }
+      ]
+    }
+  },
+  "strings": {
+    "title": "Add a feature",
+    "sub": "{Room} · spot {spot} of {total} · has {has}",
+    "pick": "Pick a spot",
+    "build": "Build the {name}",
+    "price": "it takes {min} min",
+    "rowTime": "{min} min",
+    "plate": "{Name} · {min} min",
+    "taken": "That spot is taken",
+    "done": "The {name} is built.",
+    "newLine": "{Name}'s page has a new line.",
+    "written": "written: {what}",
+    "foot": "{Name} · {what}"
+  },
+  "wade": {
+    "oneIn": 6,
+    "idle": [
+      150,
+      300
+    ],
+    "ankle": 89,
+    "note": "the wading pool's walk (home.c pool_trip): a Loika with a doing at a done pool takes the pool's stand as the waypoint of one trip in oneIn (the household's rest-spot rate); stands in it idle[0]..idle[1] of her own 80 ms ticks (12 to 24 s); ankle: the share of her figure's height (percent) where the water line cuts her legs (the art director's test, place.py ANKLE 0.89)",
+    "ripple": "fog"
+  }
+}

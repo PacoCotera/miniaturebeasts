@@ -26,6 +26,8 @@ const PAINTED = [
   /^panel-(housing-840x440|card-(248|380|776)x288(-focused)?|stage-(216|348|744)x48|glow-(216|348|744)x160|light-(216|348|744)x160|scene-wild-(216|348|744)x152|contact-shadow-128x16|chip-40x20|veil-1024x522)(:\d+x\d+)?$/, /^mibi-juvenile-S\d{2}-176x128(:\d+x\d+)?$/,   // the decision panel's masters (T-20261016-47, -70): painted, placed 1:1 or nine-sliced
   /^mibi-juvenile-S\d{2}-(304x312|104x112|96x88|48x48):(dawn|dusk|night|@L\d\d|@\d{4})$/, /^mibi-adult-S\d{2}-(304x312|144x152|96x88|48x48):(dawn|dusk|night|@L\d\d|@\d{4})$/, /^mibi-(juvenile|adult)-S\d{2}-(stand|pass|crouch|air|curl|stepa|stepb|blink|stretch|dig|climb|wingup|wingdown|glide|swima|swimb|swim)(-(b[12]|r[1-4]))?-\d+x\d+:(dawn|dusk|night|@L\d\d|@\d{4})$/, /^mibi-(juvenile|adult)-S\d{2}-shadow-\d+x(16|24):(dawn|dusk|night|@L\d\d|@\d{4})$/,
   /^cross-(gate-(switch|blend)-(8x8|16x16)(-settled)?|tick-[ab]-(6x4|12x8)|wish-(lit|hollow)-(8x8|12x12)|kin-surface-10x10)$/,   // the Cross masters (cross.json masters: the gates, ticks, wish glints and the kin corner, placed 1:1, never recoloured): painted masters; proposed here, the art director confirms the family
+  // the Add a feature panel's picture of a kind (the pixel desk's thumb, signed by the art director: art 68628d): a painted master
+  /^feature-[a-z]+-52x52$/,
   /^cargo-crate-64x64$/,/^crate-(open|sealed)-crop-96x96$/,   // T-20261016-150: the report's crate tile picture, painted at 64
   /^label-plate-cream-216x32$/,   // gate batch 1: the Cargo report's cream label plate (the brief: the painted layer)
   /^mark-guide-16(:16x16)?$/, /^gate-wild-(shut|open)-48x48(:48x48)?$/,   // the species line's guide mark and the Wild gate (fix 3c-habitat G1, W1): painted masters
