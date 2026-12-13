@@ -187,7 +187,6 @@ function featIntent(h, target, verb) {
   const k = /^feat\.(\w+)$/.exec(target ?? ""); if (!k) return;
   const r = F.buildFeature(h.st, h.settings, shown, v.feat.spot, k[1], h.now());
   if (!r.ok) { h.say(r.key === "short" ? S.shortText(h.st, F.priceOf(h.st, h.settings, k[1]), 0, 0) : Sf.taken); return; }   // short of Energy: the game's usual words, nothing taken
-  h.say(fill(Sf.being, { name: F.kindOf(k[1]).name.toLowerCase(), min: r.feature.minutes }));
   v.feat = null; v.f = "room." + shown; h.save();
 }
 // The face says a Loika is standing in the pool (on) or has walked on (off), only while the room view shows her. While she stands in it the foot line says so; the first time a given Loika is seen so, her page gets its line, the message shows and 1 Data is paid.

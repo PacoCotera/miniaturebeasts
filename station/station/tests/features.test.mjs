@@ -62,6 +62,17 @@ test("a kind with no doing at the pool does nothing yet", () => {
   const st = world(); S.seedAdults(st, "S03", 7, 1, settings); const m = st.mibis.find((x) => S.speciesOf(x) !== "S01"); if (!m) return;
   assert.equal(F.seeAtFeature(st, m, "pool", T0).ok, false);
 });
+test("who may wade: a Loika, at a done pool of her room, and nobody else; unseen, nothing is written", () => {
+  const st = world(), m = st.mibis[0]; S.seedAdults(st, "S03", 7, 1, settings); const o = st.mibis.find((x) => S.speciesOf(x) !== "S01");
+  assert.equal(F.canWade(st, m, REEDS, T0), false, "no pool");
+  F.buildFeature(st, settings, REEDS, 0, "pool", T0);
+  assert.equal(F.canWade(st, m, REEDS, T0), false, "still building");
+  assert.equal(F.canWade(st, m, REEDS, T0 + 4 * 60000), true, "done");
+  assert.equal(F.canWade(st, m, 0, T0 + 4 * 60000), false, "another room's pool");
+  if (o) assert.equal(F.canWade(st, o, REEDS, T0 + 4 * 60000), false, "another kind ignores it");
+  assert.equal(F.footOf(m, "pool"), m.name + " \u00b7 wading in the pool"); if (o) assert.equal(F.footOf(o, "pool"), "");
+  assert.equal(m.page?.written?.efficiency, undefined, "not seen: nothing written"); assert.deepEqual(m.featSeen ?? [], []);
+});
 test("an old save loads with no features and nothing else changed", () => {
   const st = world(); delete st.features; delete st.featBuilt; const c = JSON.parse(JSON.stringify(st)); S.normalize(c);
   assert.deepEqual(c.features, []); assert.equal(c.featBuilt, 0); assert.equal(c.e, st.e);

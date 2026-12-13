@@ -103,10 +103,9 @@ static void feat_rings(void) {
     char b[48]; snprintf(b, sizeof b, "regions.room.rings.items.%d", i); int rg[4], tap[4];
     if (!feat_spot(v_pint(v_fmt("%s.spot", b), i), v_pstr(v_fmt("%s.size", b)), rg, tap)) continue;
     const char *st = v_pstr(v_fmt("%s.state", b)), *col = v_scol(V, !strcmp(st, "picked") ? "colours.feature.picked" : !strcmp(st, "taken") ? "colours.feature.taken" : "colours.feature.ring");
-    char ops[160]; snprintf(ops, sizeof ops, "[[\"dovl\",0,0,%d,%d,%d,%d,\"%s\"]]", rg[2], rg[3], dash[0], dash[1], col);
+    char ops[200]; if (!strcmp(st, "picked")) snprintf(ops, sizeof ops, "[[\"oval\",0,0,%d,%d,\"%s\"],[\"oval\",1,1,%d,%d,\"%s\"]]", rg[2], rg[3], col, rg[2] - 2, rg[3] - 2, col);   /* the selected spot: its own ring, solid orange, two px */
+    else snprintf(ops, sizeof ops, "[[\"dovl\",0,0,%d,%d,%d,%d,\"%s\"]]", rg[2], rg[3], dash[0], dash[1], col);
     v_region("rings", LAYER_CHROME); v_composed(v_fmt("ring.%d", i), rg[0], rg[1], rg[2], rg[3], ops);
-    char cur[48]; snprintf(cur, sizeof cur, "%s", v_focus_cur());
-    if (!strncmp(cur, "spot.", 5) && atoi(cur + 5) == i && !anim_holding() && spec_len("props", "overlay") < 0) ring("focus.targets.spot", tap, cur);
   }
 }
 static void feat_plates(void) {   /* a spot being built: its name and the minutes left, over its ring */

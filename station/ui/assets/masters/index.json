@@ -5010,6 +5010,7 @@
   "room-reeds-pool-front-dawn-388x194": {"group":"rooms","w":388,"h":194,"bytes":85245,"sha":"043055bc0cb6"},
   "room-reeds-pool-front-day-388x194": {"group":"rooms","w":388,"h":194,"bytes":88192,"sha":"b18cf5066121"},
   "room-reeds-pool-front-dusk-388x194": {"group":"rooms","w":388,"h":194,"bytes":77926,"sha":"856e1e3d5961"},
-  "room-reeds-pool-front-night-388x194": {"group":"rooms","w":388,"h":194,"bytes":78713,"sha":"7baf010c5cc4"}
+  "room-reeds-pool-front-night-388x194": {"group":"rooms","w":388,"h":194,"bytes":78713,"sha":"7baf010c5cc4"},
+  "feature-pool-52x52": {"group":"vivarium","w":52,"h":52,"bytes":1681,"sha":"6b5140259f5d"}
  }
 }

@@ -120,7 +120,6 @@
     "build": "Build the {name}",
     "price": "it takes {min} min",
     "rowTime": "{min} min",
-    "being": "The {name} is being built \u00b7 {min} min",
     "plate": "{Name} \u00b7 {min} min",
     "taken": "That spot is taken",
     "done": "The {name} is built.",

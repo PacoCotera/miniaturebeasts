@@ -1246,13 +1246,14 @@
   "title": [720, 84, 272, 28],
   "sub": [720, 114, 272, 20],
   "row": {
-   "first": [720, 142, 272, 72],
-   "pitch": 80,
-   "picture": [8, 10, 52, 52],
+   "note": "one layout for keys and taps: the 52 px picture on the left, the name with its price and minutes on its right, the ground word under the name, the kinds' faces bottom right; the row is 76 tall (at least 48) and nothing overlaps",
+   "first": [720, 142, 272, 76],
+   "pitch": 84,
+   "picture": [8, 12, 52, 52],
    "name": [68, 8],
-   "price": [68, 31],
-   "likes": [68, 52],
-   "faces": [208, 20, 48, 48]
+   "price": [172, 8],
+   "likes": [68, 32],
+   "faces": [216, 24, 48, 48]
   },
   "ring": {
    "dash": [6, 4],
