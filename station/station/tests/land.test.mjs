@@ -8,6 +8,8 @@ import * as S from "../src/state.mjs";
 import { failures_of, ponds_of } from "../../../tools/land-patches/rules.mjs";
 import { landSeed, landPatchOf, spotOf, LAND_PATCHES, HOME_PATCHES, LIKES, JOIN_ORDER } from "../src/land.mjs";
 import { patchesOf, patchFor, joinFor, joinPatch, waitingKind, freePlaces } from "../src/land.mjs";
+import { LANDMARKS, landmarkOf, landmarkWaiting, setLandmark, standingPatch } from "../src/land.mjs";
+import { createHash } from "node:crypto";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), dir = path.resolve(here, "../../ui/assets/land");
 const patch = (id) => JSON.parse(readFileSync(path.join(dir, `land-${id}.json`), "utf8"));
@@ -93,4 +95,31 @@ test("a joining patch picks one of three places: east, north, west of the first,
   const old = S.freshSt("w1", 0, 1000); old.patches = [{ id: "4-7", kind: "S02" }, { id: "3-190", kind: "S03" }];
   assert.deepEqual(patchesOf(old).map((one) => one.cell), [[0, 0], [1, 0], [2, 0]],
     "a patch joined before places sits in the row to the east");
+});
+
+test("a landmark for the joined riverbank: three pieces as signed, asked for the oldest patch without one, saved on it, its tiles blocked", () => {
+  const signed = { "willow-big": "1a816efa5694", ford: "f9de8943fe90", "drowned-stump": "277c126acbeb" };
+  assert.deepEqual(Object.keys(LANDMARKS), ["4-7"], "only the riverbank has pieces so far");
+  for (const one of LANDMARKS["4-7"]) {
+    const file = readFileSync(path.join(dir, "landmarks", one.file + ".png"));
+    assert.equal(createHash("sha256").update(file).digest("hex").slice(0, 12), signed[one.file], one.id + " is the signed file, byte for byte");
+  }
+  const st = S.freshSt("w1", 0, 1000);
+  assert.equal(landmarkWaiting(st), null, "the first meadow never asks");
+  joinPatch(st, "S03", [0, -1]); assert.equal(landmarkWaiting(st), null, "the rock field has no pieces yet");
+  st.patches = [{ id: "4-7", kind: "S02" }, ...st.patches];   // a riverbank that joined before landmarks, the oldest
+  assert.equal(landmarkWaiting(st), "4-7");
+  const [willow, ford, stump] = LANDMARKS["4-7"], rows = patch("4-7").classes;
+  setLandmark(st, "4-7", ford);
+  assert.equal(landmarkWaiting(st), null); assert.equal(landmarkOf(st, "4-7").id, "ford");
+  assert.deepEqual(patchesOf(st)[1].cell, [1, 0], "the patch keeps its place beside it");
+  for (const [mark, tiles] of [[willow, [20, 21, 22]], [ford, [42, 43, 44]], [stump, [17]]]) {
+    const own = { ...st, patches: [{ id: "4-7", kind: "S02", landmark: mark.id }] }, blocked = standingPatch(own, "4-7", { classes: rows }).classes;
+    assert.deepEqual([...blocked[mark.tile[1]]].flatMap((letter, at) => (letter === "x" && rows[mark.tile[1]][at] !== "x" ? [at] : [])).filter((at) => tiles.includes(at)),
+      tiles.filter((at) => rows[mark.tile[1]][at] !== "x"), mark.id + ": its tile and the tiles its foot covers are blocked");
+    for (const species of ["S01", "S02", "S03"]) for (let seed = 0; seed < 60; seed++) {
+      const taken = new Set(), spot = spotOf({ classes: blocked }, species, seed * 7919, taken);
+      assert.ok(!(spot.y === mark.tile[1] && tiles.includes(spot.x)), mark.id + ": nobody stands inside it");
+    }
+  }
 });

@@ -11,9 +11,11 @@ import { walkart_load } from "../../../src/store/walkart.mjs";
 import { creatureart_load } from "../../../src/store/creatureart.mjs";
 import { PACK_WALK, PACK_CREATURE } from "../../../src/data/pack-file.mjs";
 import { baked_fetch, bakedPack } from "./map-pane.mjs";
+import { standingPatch } from "./land.mjs";
 
 const PATCHES = new Map();   // patch id -> { data (the class rows), w, h, rgba }
 let creatures = null;        // { palette, frames, rows } once read
+const MARKS = new Map();     // landmark file -> { w, h, rgba }: a signed piece (ui/assets/land/landmarks/<file>.png)
 const PLACES = new Map();    // place file letter -> { w, h, rgba }: the painted place of a ground class (the close view)
 
 export class LandPending extends Error {
@@ -24,11 +26,12 @@ export class LandPending extends Error {
 export const setLandPatch = (id, patch) => PATCHES.set(id, patch);
 export const setLandCreatures = (art) => { creatures = art; };
 
-// The patch `id` ("7-26"): its data and its decoded ground picture, or LandPending while it is not in.
-export function landPatch(id) {
+// The patch `id` ("7-26"): its data and its decoded ground picture, or LandPending while it is not in. With the land `st` the tiles of the
+// patch's landmark are blocked in its rows (land.mjs standingPatch): ask with it wherever someone stands or walks.
+export function landPatch(id, st = null) {
   const patch = PATCHES.get(id);
   if (!patch || !creatures) throw new LandPending(id);
-  return patch;
+  return st ? standingPatch(st, id, patch) : patch;
 }
 export const landCreatures = () => creatures;
 
@@ -39,6 +42,20 @@ export function landPlace(file) {
   return place;
 }
 export const setLandPlace = (file, place) => PLACES.set(file, place);
+
+// The landmark piece `file` ("willow-big"), or LandPending while it is not in.
+export function landMark(file) {
+  const mark = MARKS.get(file);
+  if (!mark) throw new LandPending("mark-" + file);
+  return mark;
+}
+export const setLandMark = (file, mark) => MARKS.set(file, mark);
+async function loadMark(file) {
+  if (MARKS.has(file)) return;
+  const bytes = await fetch(new URL(`ui/assets/land/landmarks/${file}.png`, PROTOTYPES)).then((answer) => answer.arrayBuffer());
+  const png = await decodePNGAsync(new Uint8Array(bytes));
+  MARKS.set(file, { w: png.width, h: png.height, rgba: canvasRound(png.rgba()) });
+}
 
 async function loadPlace(file) {
   if (PLACES.has(file)) return;
@@ -71,8 +88,9 @@ const LOADING = new Map();
 export function loadLand(id) {
   if (!LOADING.has(id)) {
     const forget = (error) => { LOADING.delete(id); throw error; };
-    const place = /^place-(\w)$/.exec(id);
-    LOADING.set(id, (place ? loadPlace(place[1]) : Promise.all([loadPatch(id), loadCreatures()])).then(() => {}, forget));
+    const place = /^place-(\w)$/.exec(id), mark = /^mark-([\w-]+)$/.exec(id);
+    const load = place ? loadPlace(place[1]) : mark ? loadMark(mark[1]) : Promise.all([loadPatch(id), loadCreatures()]);
+    LOADING.set(id, load.then(() => {}, forget));
   }
   return LOADING.get(id);
 }

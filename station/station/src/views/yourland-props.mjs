@@ -9,9 +9,10 @@ import { yoursLine } from "../age-words.mjs";
 import { WORD_SPECIES } from "../../../../src/data/species-words.mjs";
 import {
   landSeed, landPatchOf, spotOf, landWord, patchesOf, patchFor, waitingKind, joinFor, withJoined, kindOfPatch, freePlaces, HOME_PATCHES,
+  LANDMARKS, landmarkOf, landmarkWaiting, withLandmark,
 } from "../land.mjs";
 import { mibiReq, mibiPictureOf, figureOf as roomBoxOf, restOf, hash as seedOf } from "./home-props.mjs";
-import { landPatch, landCreatures } from "../land-files.mjs";
+import { landPatch, landCreatures, landMark } from "../land-files.mjs";
 import { landGain } from "../light-grade.mjs";
 import { diaryPanel } from "./diary-panel.mjs";
 import { wordsAt } from "./land-words.mjs";
@@ -42,7 +43,7 @@ function figureOf(rows, species, gs) {
 // { id, name, species, patch, tile, where (the ground letter), frame, flip, x, y }, feet in stage pixels. Only the mibis whose kind's
 // patch is `patchId` (land.mjs patchFor): each patch holds its own tiles.
 export function mibisOf(st, patchId, spec) {
-  const patch = landPatch(patchId), art = landCreatures(), taken = new Set(), [ox, oy] = spec.at, out = [];
+  const patch = landPatch(patchId, st), art = landCreatures(), taken = new Set(), [ox, oy] = spec.at, out = [];
   const cell = patchesOf(st).find((one) => one.id === patchId)?.cell ?? [0, 0];
   for (const mibi of S.tuckedAway(st)) {
     const species = S.speciesOf(mibi);
@@ -63,6 +64,17 @@ export function mibisOf(st, patchId, spec) {
 export function landMibis(st, spec) {
   return patchesOf(st).flatMap((one, pi) => mibisOf(st, one.id, spec).map((mibi) => ({ ...mibi, pi })));
 }
+
+// A landmark as the picture draws it (land-landmark-1): { file, x, y (the middle of its foot on the stage, the tile's middle as a mibi
+// stands on hers), scale (the piece's pixels to the patch's: tile / 48 px of the ground's painting), w, h (its size on the stage) }.
+const PIECE_TILE = 48;
+export function markFigure(patchId, spec, mark) {
+  const patch = landPatch(patchId), [ox, oy] = spec.at, scale = patch.tile / PIECE_TILE, piece = landMark(mark.file);
+  const feet = (offset, from, tile) => Math.round(offset + from + (tile + 0.5) * patch.tile);
+  return { file: mark.file, x: feet(ox, patch.at[0], mark.tile[0]), y: feet(oy, patch.at[1], mark.tile[1]), scale, w: piece.w * scale, h: piece.h * scale };
+}
+// The landmark picked on each patch of the land, as the picture draws it.
+export const marksOf = (st, spec) => patchesOf(st).flatMap((one) => { const mark = landmarkOf(st, one.id); return mark ? [{ patch: one.id, ...markFigure(one.id, spec, mark) }] : []; });
 
 // The places they stand: one per tile, { ids (in the order they went in), x, y }, the order the pad walks.
 export function standsOf(mibis) {
@@ -197,7 +209,7 @@ export const groundAt = (patch, x, y) => patch.classes[Math.round(y)]?.[Math.rou
 // Who stands in her place and where: she at her point (hers moves; her rest spot is eased free of the others), the others where they
 // settled when the place opened (`follow.others`, settleOthers), so she passes them and they do not move. `first` is her.
 export function closeOf(st, patchId, zone, follow, ratio) {
-  const patch = landPatch(patchId), all = mibisOf(st, patchId, zone), mine = all.find((one) => one.id === follow.id), out = [];
+  const patch = landPatch(patchId, st), all = mibisOf(st, patchId, zone), mine = all.find((one) => one.id === follow.id), out = [];
   if (mine) {
     const hers = herPoint(zone, follow, ratio ?? follow.ratio);
     out.push({ ...mine, x: hers.x, y: hers.y, depth: hers.depth, w: hers.w, h: hers.h, mine: true, ground: follow.cls });
@@ -399,26 +411,57 @@ function wholeLine(model, Sg, ringed, waits) {
   return { ok: ringed ? fill(Sg.ok, { name }) : null, back: landWord(st, Sg.crumb), subject, need: "" };
 }
 
+// The ask for a landmark (land-landmark-1, pods.landmark = { patch, at }): the whole view of the joined patch with the ringed landmark drawn
+// in place and the card's three lines; the others are not drawn, but a finger on the place where one would stand rings it (areas mark.N).
+// `at` is clamped. The land as it would be with the ringed one picked is what the patch shows, so no mibi stands inside it.
+const asking = (st, ui) => (ui?.landmark && landmarkWaiting(st) === ui.landmark.patch ? ui.landmark : null);
+function landmarkAsk(model, zone, Sg, ask, req) {
+  const { st } = model, choices = LANDMARKS[ask.patch], at = Math.min(ask.at ?? 0, choices.length - 1), ringed = choices[at];
+  const land = withLandmark(st, ask.patch, ringed);
+  const mibis = landMibis(land, zone).filter((one) => one.patch === ask.patch), { figures } = placesOf(mibis, null, zone);
+  const marks = choices.map((one) => ({ one, ...markFigure(ask.patch, zone, one) }));
+  const tag = zone.offer, words = Sg.landmark, count = choices.length;
+  const pic = {
+    size: zone.rect.slice(2), at: zone.at, ground: zone.ground, patch: ask.patch, figures, badges: [], ring: null, label: null, plate: tag.landmarkPlate,
+    marks: [marks[at]].map(({ file, x, y, scale }) => ({ file, x, y, scale })),
+  };
+  const texts = cardTexts(zone, [
+    fill(words.head, { ground: groundOf(st, Sg, ask.patch) }), fill(words.body, { count: Sg.offer.counts[count] ?? String(count) }),
+  ], tag.landmarkBases);
+  const stage = req({ kind: "landview", id: `landview:${ask.patch}:${hash(JSON.stringify(pic))}`, ...pic });
+  const where = fill(words.where, { name: words.names[ringed.id], place: at + 1, count });
+  // a finger's box on each place a landmark would stand: the piece's own, at least the size of a mibi's touch box, round the piece's middle
+  const box = zone.touch, areas = marks.map(({ x, y, w, h }, index) => {
+    const across = Math.max(Math.round(w), box.w), down = Math.max(Math.round(h), box.h);
+    return { id: "mark." + index, rect: [Math.round(x - across / 2), Math.round(y - h / 2 - down / 2), across, down] };
+  });
+  return { stage, texts, line: { ok: words.ok, back: words.notYet, subject: where, need: "" }, areas, head: headOf(st, Sg, ask.patch) };
+}
+
 export function landView(view, model, spec, req) {
   if (followed(model, spec.regions.page.land)) return closeView(view, model, spec, req);
   const { st, ui } = model, zone = spec.regions.page.land, Sg = spec.strings.nursery.land, texts = [];
   if (ui?.offer && waitingOf(st) === ui.offer) return offerView(view, model, spec, req);
+  const ask = asking(st, ui);
   const all = landMibis(st, zone), none = !all.length && !S.tuckedAway(st).length, ringed = ringedOf(all, ui?.landRing);
-  const id = ringed?.patch ?? landPatchOf(landSeed(st)), mibis = all.filter((one) => one.patch === id);
+  const id = ask?.patch ?? ringed?.patch ?? landPatchOf(landSeed(st)), mibis = all.filter((one) => one.patch === id);
   const { figures, badges, areas } = placesOf(mibis, ringed, zone);
   const marks = ringed ? ringAndLabel(ringed, zone, texts) : { ring: null, label: null };
   const pic = {
     size: zone.rect.slice(2), at: zone.at, ground: zone.ground, patch: id, figures, badges, ...marks,
     plate: none ? zone.empty.plate : null,
   };
+  const mark = landmarkOf(st, id);
+  if (mark) pic.marks = [markFigure(id, zone, mark)].map(({ file, x, y, scale }) => ({ file, x, y, scale }));
   if (none) texts.push(wordsAt(Sg.empty, zone.empty.x, zone.empty.w, zone.empty.baseline, zone.empty.role));
-  const stage = req({ kind: "landview", id: `landview:${id}:${hash(JSON.stringify(pic))}`, ...pic });
+  const asked = ask ? landmarkAsk(model, zone, Sg, ask, req) : null;
+  const stage = asked ? asked.stage : req({ kind: "landview", id: `landview:${id}:${hash(JSON.stringify(pic))}`, ...pic });
   const page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] } };
-  view.page = { ...page, scale: { texts } };
-  view.line = wholeLine(model, Sg, ringed, ui.waits);
+  view.page = { ...page, scale: { texts: asked ? asked.texts : texts } };
+  view.line = asked ? asked.line : wholeLine(model, Sg, ringed, ui.waits);
   // the top bar keeps the Vivarium's title, its readout is "Your land" (and the patch shown, with more than one)
   view.top = { readout: { text: headOf(st, Sg, id), mark: null } };
-  view.areas = areas;
+  view.areas = asked ? asked.areas : areas;
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = 0;
   return view;
 }
@@ -448,15 +491,18 @@ function offerLayout(cells, zone) {
   return { scale, across, down, at: (cell) => [left + cell[0] * across, top + cell[1] * down] };
 }
 
-// The card's three lines (the head, what can join, how many places to pick from), left-aligned as in the picture.
-function offerTexts(zone, Sg, kind, next, count) {
-  const words = zone.offer.text, name = WORD_SPECIES[KIND[kind]];
+// The card's lines (the offer's three, the landmark's two), left-aligned as in the pictures.
+function cardTexts(zone, lines, bases = [zone.offer.text.headBase, zone.offer.text.bodyBase, zone.offer.text.pickBase]) {
+  const words = zone.offer.text;
   const say = (text, base, role) => ({ ...wordsAt(text, words.x, words.w, base, role), align: "l" });
-  return [
-    say(fill(Sg.head, { Article: /^[AEIOU]/.test(name) ? "An" : "A", Kind: name }), words.headBase, words.headRole),
-    say(Sg.body[next] ?? Sg.body[kind], words.bodyBase, words.bodyRole),
-    say(fill(Sg.pick, { count: Sg.counts[count] ?? String(count) }), words.pickBase, words.bodyRole),
-  ];
+  return lines.map((text, at) => say(text, bases[at], at ? words.bodyRole : words.headRole));
+}
+function offerTexts(zone, Sg, kind, next, count) {
+  const name = WORD_SPECIES[KIND[kind]];
+  return cardTexts(zone, [
+    fill(Sg.head, { Article: /^[AEIOU]/.test(name) ? "An" : "A", Kind: name }), Sg.body[next] ?? Sg.body[kind],
+    fill(Sg.pick, { count: Sg.counts[count] ?? String(count) }),
+  ]);
 }
 
 function offerView(view, model, spec, req) {
@@ -468,10 +514,14 @@ function offerView(view, model, spec, req) {
   const scaled = { ...zone, offer: { ...tag, scale: lay.scale } };
   const places = patchesOf(after).map((one) => { const [left, top] = lay.at(one.cell); return { id: one.id, x: left, y: top }; });
   const figures = places.flatMap((place) => offerFigures(after, place, scaled));
+  const marks = marksOf(after, zone).flatMap((mark) => {   // the landmarks picked, drawn back with their patches
+    const place = places.find((one) => one.id === mark.patch);
+    return [{ file: mark.file, scale: mark.scale * lay.scale, x: place.x + Math.round((mark.x - zone.at[0]) * lay.scale), y: place.y + Math.round((mark.y - zone.at[1]) * lay.scale) }];
+  });
   const rectOf = (cell) => [...lay.at(cell), lay.across, lay.down];
   const outlines = free.flatMap((one, index) => (index === at ? [] : [rectOf(one.cell)]));
   const pic = {
-    size: zone.rect.slice(2), at: zone.at, ground: tag.ground, patch: first, figures, badges: [], ring: null, label: null, plate: tag.plate,
+    size: zone.rect.slice(2), at: zone.at, ground: tag.ground, patch: first, figures, marks, badges: [], ring: null, label: null, plate: tag.plate,
     drawnBack: { scale: lay.scale, mist: tag.mist, places, frame: { rect: rectOf(ringed.cell), ...tag.frame }, outlines, dash: tag.dash },
   };
   const texts = offerTexts(zone, Sg, kind, next, free.length);
