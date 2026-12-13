@@ -432,6 +432,11 @@ static void fb_bind(fb_t *b, int i, int j, unsigned q, int *sx, int *sf) {
   *sf = walk ? g_stand[i][6 + dir] : g_stand[i][1]; *sx = walk ? g_stand[i][4 + dir] : g_stand[i][0];
   b->fe = walk ? g_stand[i][5 - dir] : *sx; b->ff = walk ? g_stand[i][7 - dir] : *sf; b->sx = *sx; b->sf = *sf;
 }
+/* a walk along that would begin where she already stands (she ended the last at this end) begins at the other end instead: a leg of no length is never planned */
+static void fb_other_end(fb_t *b, int *sx, int *sf, int w, int x, int feet) {
+  if (b->mode < FM_ALONG || *sx != x || *sf != feet) return;
+  int cx = b->sx, cf = b->sf; b->sx = b->fe; b->sf = b->ff; b->fe = cx; b->ff = cf; *sx = b->sx - w / 2; *sf = b->sf;
+}
 static int mv_doing(const mv_t *m) { return fb_doing(&m->fb, m->x + m->fw / 2, m->feet, m->clip == C_REST || m->clip == C_ACK); }   /* doing her behaviour now */
 static int mv_wading(const mv_t *m) { return mv_doing(m) && m->fb.mode == 0 && room_in_water(m->x + m->fw / 2, m->feet); }   /* standing in the water of a feature: cut at the ankle */
 static int pool_taken(const void *self, int i) { for (int k = 0; k < g_nw; k++) if ((const void *)&g_w[k] != self && g_w[k].sh && g_w[k].fb.pool == i + 1) return 1; for (int k = 0; k < g_nm; k++) if ((const void *)&g_m[k] != self && g_m[k].sh && g_m[k].fb.pool == i + 1) return 1; return 0; }   /* a stand somebody is at or bound for */
@@ -443,7 +448,7 @@ static int pool_trip(mv_t *m) {
   if (m->fb.n <= 0 || g_nstand <= 0 || g_wade_in <= 0 || m->lv != 0) return 0;
   unsigned q = mr(m); if (q % (unsigned)g_wade_in) return 0;
   int i, b, sx, sf; if (!fb_pick(&m->fb, m, q, m->x + m->fw / 2, m->feet, &i, &b)) return 0;
-  fb_t t = m->fb; fb_bind(&t, i, b, q, &sx, &sf); sx -= m->fw / 2;
+  fb_t t = m->fb; fb_bind(&t, i, b, q, &sx, &sf); sx -= m->fw / 2; fb_other_end(&t, &sx, &sf, m->fw, m->x, m->feet);
   if (!fb_ground(m->fw, m->x, m->feet, sx, sf, t.fe, t.ff)) return 0;
   m->fb = t; m->tlv = 0; m->jn = -1; m->tx = sx; m->tf = sf; m->leg = 0; mv_seg(m, sx, sf); mv_clip_start(m); return 1;
 }
@@ -451,7 +456,7 @@ static int pool_trip_w(wk_t *k) {   /* the stills' trip to a feature (pool_trip)
   if (k->fb.n <= 0 || !k->sh || g_nstand <= 0 || g_wade_in <= 0 || k->lv != 0) return 0;
   unsigned q = wr(k); if (q % (unsigned)g_wade_in) return 0;
   int i, b, sx, sf; if (!fb_pick(&k->fb, k, q, k->x + k->w / 2, k->feet, &i, &b)) return 0;
-  fb_t t = k->fb; fb_bind(&t, i, b, q, &sx, &sf); sx -= k->w / 2;
+  fb_t t = k->fb; fb_bind(&t, i, b, q, &sx, &sf); sx -= k->w / 2; fb_other_end(&t, &sx, &sf, k->w, k->x, k->feet);
   if (!fb_ground(k->w, k->x, k->feet, sx, sf, t.fe, t.ff)) return 0;
   k->fb = t; k->tlv = 0; k->jn = -1; k->tx = sx; k->tf = sf; k->leg = 0; k->walking = 1; wk_seg(k, sx, sf); return 1;
 }
