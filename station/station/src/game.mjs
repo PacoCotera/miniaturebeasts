@@ -13,6 +13,7 @@ import * as C from "./companions.mjs";
 import { resetPlan, keepPre10 } from "../../play/src/realm/reset.mjs";
 import { playtestOn, withPlaytest } from "../../play/src/playtest.mjs";
 import { makeSnapshots, idbAdapter } from "./snapshots.mjs";
+import { makeMirror, mirrorAdapter } from "./mirror.mjs";
 import { restoredLine } from "./views/words.mjs";
 
 export const G = { sv: null, st: null, settings: { ...S.DEFAULT_SETTINGS }, ready: false, resetting: false, saveFailed: false };
@@ -47,7 +48,15 @@ const whoOf = (key) => {
   const known = key.startsWith(C.SAVE_PREFIX) ? C.knownCompanion(store(), key.slice(C.SAVE_PREFIX.length)) : null;
   return known && { id: known.id, name: known.name ?? null, pub: known.pub ?? null, at: known.at, slot: C.slotOfId(store(), known.id) };
 };
-export const Snap = makeSnapshots({ db: snapDb(), store: snapStore, now: () => Date.now(), saveVs: S.SAVE_VS, who: whoOf });
+// The Caddy's mirror (mirror.mjs): its own database, written at every dock, read back when the save key is gone and no snapshot is newer.
+const mirrorDb = () => { try { return mirrorAdapter(); } catch { return null; } };
+export const Mirror = makeMirror({ db: mirrorDb(), who: whoOf });
+export const Snap = makeSnapshots({ db: snapDb(), mirror: Mirror, store: snapStore, now: () => Date.now(), saveVs: S.SAVE_VS, who: whoOf });
+// At a dock, after its save was written: the mirror takes the bytes now under the key (the copy is read back and hashed in mirror.mjs).
+export function mirrorDock() {
+  if (G.saveFailed || G.lockedKey === saveKey()) return Promise.resolve(false);
+  try { const raw = localStorage.getItem(saveKey()); return raw ? Mirror.put(saveKey(), raw, Date.now()) : Promise.resolve(false); } catch { return Promise.resolve(false); }
+}
 // No save of any key, and no Station map but the bare one the Station makes by itself (one Companion, no key seen):
 // localStorage was cleared (a page left open makes that bare map again within a second). Taken when this module loads,
 // before anything (the masters' room) reads saveKey().
@@ -67,7 +76,7 @@ export async function restoreSnapshot() {
     const back = await (EMPTY_AT_START ? Snap.restoreFromEmpty() : Snap.restoreIfAbsent(saveKey()));
     // the map the boot made is replaced, and the key is read again
     if (back && EMPTY_AT_START && C.restoreStationMap(store(), back.key, back.comp)) KEY = null;
-    if (back) G.restoredLine = restoredLine(back.day);
+    if (back) G.restoredLine = restoredLine(back.day, back.from);
   } catch { /* the game opens without it */ }
 }
 // The plate for a realm brought back: handed out once, and only when the first screen is up
