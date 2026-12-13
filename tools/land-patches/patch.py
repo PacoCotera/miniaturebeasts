@@ -36,7 +36,7 @@ def make(src, name, out):
     g.paste(land.resize((PW, VIEW_H), Image.LANCZOS), (ox, 0))
     g = misted(g, (ox, 0, ox + PW, VIEW_H))
     g.save(f'{out}/land-{name}.png', optimize=True)
-    json.dump({'tiles': [TILES_W, TILES_H], 'at': [ox, 0], 'tile': round(TILE, 4), 'classes': meta['classes']},
+    json.dump({'tiles': [TILES_W, TILES_H], 'at': [ox, 0], 'tile': round(TILE, 4), 'classes': meta['classes'], **({'landmark': meta['landmark']} if 'landmark' in meta else {})},
               open(f'{out}/land-{name}.json', 'w'), separators=(',', ':'))
     return g, meta
 
