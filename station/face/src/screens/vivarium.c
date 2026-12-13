@@ -131,7 +131,7 @@ static void feat_panel(const char *cur) {
   for (int k = 0, n = v_plen("regions.card.rows"); k < n; k++) {
     char base[48]; snprintf(base, sizeof base, "regions.card.rows.%d", k); int r[4]; v_srect(V, "feature.row.first", r); r[1] += k * v_si(V, "feature.row.pitch", 80);
     char id[24]; snprintf(id, sizeof id, "row.%d", k); int dim = v_pbool(v_fmt("%s.dim", base), 0);
-    v_region(id, LAYER_CHROME); kit_panel(id, r[0], r[1], r[2], r[3], NULL, v_scol(V, "colours.card.plate"), NULL, 0);
+    v_region(id, LAYER_CHROME); kit_panel(id, r[0], r[1], r[2], r[3], NULL, v_scol(V, "colours.card.plate"), NULL, dim);   /* held (short of Energy): no hairline, as a held plate */
     char pc[96]; snprintf(pc, sizeof pc, "%s", v_pstr(v_fmt("%s.picture", base))); int pr[4]; v_srect(V, "feature.row.picture", pr);
     v_name(id); pic(v_fmt("%s.pic", id), pc, r[0] + pr[0], r[1] + pr[1], pr[2], pr[3]);   /* the panel picture is a named empty slot until the art director makes it (art list 1) */
     int nm[2], lk[2], pp[2]; nm[0] = v_sk(V, "feature.row.name", 0); nm[1] = v_sk(V, "feature.row.name", 1); lk[0] = v_sk(V, "feature.row.likes", 0); lk[1] = v_sk(V, "feature.row.likes", 1);
