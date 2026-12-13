@@ -29,7 +29,8 @@ export function foot(spr, x, y) {
 // the corners of a box stand on tiles `on` says yes to (on(ground, class letter))
 function corners_on(dress, [bx, by, bw, bh], on) {
   for (const [cx, cy] of [[bx, by], [bx + bw - 1, by], [bx, by + bh - 1], [bx + bw - 1, by + bh - 1]]) {
-    if (cx < 0 || cy < 0 || cx >= PW || cy >= PATCH_ROWS * TILE || !on(tile_at(dress, cx / TILE | 0, cy / TILE | 0), dress.rows[cy / TILE | 0][cx / TILE | 0])) return false;
+    if (cx < 0 || cy < 0 || cx >= PW || cy >= PATCH_ROWS * TILE ||
+        !on(tile_at(dress, cx / TILE | 0, cy / TILE | 0), dress.rows[cy / TILE | 0][cx / TILE | 0])) return false;
   }
   return true;
 }

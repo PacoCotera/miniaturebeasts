@@ -4,7 +4,8 @@
 // already holds (assets/tiles/tileset.json: rocks, boulders, pebbles, dry tufts, heather, thorn, shrubs, stumps, leaves, trees, reeds),
 // placed by the same idea as the grass: clusters of one kind that thin out, singles between, pieces never on one another. Nothing is
 // drawn by code and there is no new picture. In the order render.mjs calls it:
-//   plan_of      whether the patch is dressed (rock a fifth or more, or wood floor a fifteenth or more, or a water home) and which sand squares grass rings
+//   plan_of      whether the patch is dressed (rock a fifth or more, or wood floor a fifteenth or more, or a water home) and which
+//                sand squares grass rings
 //   edit_layers  before the draw: the bank the grass shore has, laid on rock shore from the same tile set; ringed sand taken off
 //   paint        after the draw (dress-paint.mjs): lighter and darker areas of rock, groups of boulders,
 //                then the pieces, the reeds and the trees

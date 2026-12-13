@@ -15,7 +15,8 @@ const around_has = (dress, tx, ty, wanted) => AROUND.some(([dx, dy]) => wanted.i
 const on_letters = (wanted) => (ground, letter) => wanted.includes(letter);
 
 // a tile of water with water on its four sides: open water
-const is_open = (dress, tx, ty) => letter_at(dress, tx, ty) === 's' && AROUND.slice(0, 4).every(([dx, dy]) => letter_at(dress, tx + dx, ty + dy) === 's');
+const is_open = (dress, tx, ty) => letter_at(dress, tx, ty) === 's' &&
+  AROUND.slice(0, 4).every(([dx, dy]) => letter_at(dress, tx + dx, ty + dy) === 's');
 
 function lily_at(dress, tx, ty) {
   const salt = dress.salt, area = field(salt + 9, tx * TILE + TILE / 2, ty * TILE + TILE / 2, 5 * TILE);

@@ -8,7 +8,12 @@ node tools/land-patches/render.mjs <dir> <seed>:<cell>... # draw each pair (the 
 python3 tools/land-patches/patch.py <dir> <out> <seed>:<cell>... [--sheet file.png]   # resample once to 18.2857 px a tile, set on mist, write land-<seed>-<cell>.png (1024 x 512) and .json; the contact sheet
 ```
 
-A patch with rock ground a fifth or more, or wood floor a fifteenth or more, is dressed by `dress.mjs` when `render.mjs` draws it: lighter and darker rock, pieces of the world's picture set (pebbles, rocks, boulders, dry tufts, heather, shrubs, stumps, leaves, trees) in clusters and singles, the bank and reeds the grass shore has laid on rock shore, ringed sand taken off. A patch listed in `WATER_HOMES` (dress.mjs) gets the riverbank (`dress-water.mjs`): lily pads in a few groups on open water, reed-water clumps in shallow water beside the shore, the reed shore denser than a meadow's; grass stays open. A meadow patch is drawn exactly as before (the eight shipped come out byte for byte the same).
+A patch with rock ground a fifth or more, or wood floor a fifteenth or more, is dressed by `dress.mjs` when `render.mjs` draws it:
+lighter and darker rock, pieces of the world's picture set (pebbles, rocks, boulders, dry tufts, heather, shrubs, stumps, leaves,
+trees) in clusters and singles, the bank and reeds the grass shore has laid on rock shore, ringed sand taken off. A patch listed
+in `WATER_HOMES` (dress.mjs) gets the riverbank (`dress-water.mjs`): lily pads in a few groups on open water, reed-water clumps in
+shallow water beside the shore, the reed shore denser than a meadow's; grass stays open. A meadow patch is drawn exactly as before
+(the eight shipped come out byte for byte the same).
 
 The ground class of a tile is read from the game's own place: the tile kind says reeds, deep water, a bank and what blocks, the ground picture's colour at the tile's centre says the rest (`classes.mjs`, `ground.mjs`): g grass, p path, r rock ground (stone a mibi can stand on), x blocked (boulder, trunk), w wall (cliff, cliff wall, face, lip, scree), e reeds, s shallow water, d deep water, h shore (a bank, or grass, path or rock touching water). The patches have no reeds and no deep water. The data file holds `tiles` ([48, 28]), `at` (where the patch's top left is in the 1024 x 512 picture), `tile` (px a tile) and `classes` (28 rows of 48 letters).
 
