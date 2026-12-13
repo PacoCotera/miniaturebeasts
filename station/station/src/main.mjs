@@ -3,7 +3,7 @@
 // there is no drawing here. Also: the Caddy's one key, the shared save's storage event, the developer panel and the test hooks. Rules are in state.mjs, the key's rule call in intents/*, the
 // props in host.mjs.
 import { clock, motion } from "./pixels.mjs";
-import { G, FX, UI, SPECS, msg, save, load, loadSettings, storageChanged, need, docked, hasWorld, bayCrates, aboardCrates, onChange, podById, mibiById, saveKey, probeStorage, switchCompanion, activeCompanion } from "./game.mjs";
+import { G, FX, UI, SPECS, msg, save, load, loadSettings, storageChanged, need, docked, hasWorld, bayCrates, aboardCrates, onChange, podById, mibiById, saveKey, probeStorage, restoreSnapshot, switchCompanion, activeCompanion } from "./game.mjs";
 import * as S from "./state.mjs";
 import * as N from "./nursery.mjs";
 import { readOptions } from "../../play/src/options.mjs";
@@ -235,7 +235,7 @@ const bootBar = $("bootBar");   // the load bar: indeterminate until the boot pi
 const bootDone = () => { if (bootBar) bootBar.hidden = true; };
 const ready = Promise.all([loadFrames(), bootAssets({ test: TEST, onProgress: (done, total) => { if (bootBar && total > 0) { bootBar.max = total; bootBar.value = done; } } }), faceUp]).then(async ([info]) => {
   await faceBoot();
-  loadSettings(); load(); probeStorage();   // a page that cannot write says so at once (NOTICE_WORDS.saveFailed), not at the first dock
+  loadSettings(); await restoreSnapshot(); load(); probeStorage(); if (G.restoredLine) { msg(G.restoredLine, 8000); G.restoredLine = null; }   // a page that cannot write says so at once (NOTICE_WORDS.saveFailed), not at the first dock
   UI.lastInput = performance.now(); G.ready = true;
   loadRoomsInBackground();   // the other rooms, now that the first screen can draw (the room after the shown one first; 16 in flight)
   buildDevPanel((inShell && parent.document.getElementById("devStation")) || $("devPanel"), { changed: refreshDev, openCrates: () => { CORE.host.goto("cargo"); cargo.openBay(CORE.host); }, motionProof: () => startScene(sceneHost(), clock.now), endMotionProof: () => endScene(sceneHost()) });
