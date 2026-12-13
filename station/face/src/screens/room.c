@@ -88,9 +88,10 @@ int room_load(char *err, int cap) {
 /* ---- the room chosen for the window drawn now ---- */
 static int g_sel = -1, g_dx, g_dy, g_main, g_viewmode;
 static rp_t g_back[RM_PIECES], g_occ[RM_PIECES]; static int g_nb, g_no;
+static int g_stand[RM_PIECES][3], g_nst;   /* the stands of the room's built features, in the window's coordinates: (fx, feet, spot) */
 static int g_lk[RM_LEVELS][RM_KEEP][4], g_nlk[RM_LEVELS];   /* each usable level's keep-outs in the window's coordinates */
 int room_select(const char *id, int dx, int dy, int main_only) {
-  g_nb = g_no = 0; memset(g_nlk, 0, sizeof g_nlk); g_sel = -1; g_dx = dx; g_dy = dy; g_main = main_only;
+  g_nb = g_no = g_nst = 0; memset(g_nlk, 0, sizeof g_nlk); g_sel = -1; g_dx = dx; g_dy = dy; g_main = main_only;
   if (!g_nr || !id || !*id) return -1;   /* no spec, or props that name no room: no pieces and no keep-outs */
   int found = 0; for (int i = 0; i < g_nr; i++) if (id && !strcmp(g_r[i].id, id)) { g_sel = i; found = 1; }
   if (!found) g_sel = 0;
@@ -111,12 +112,15 @@ int room_select(const char *id, int dx, int dy, int main_only) {
       const char *R = r->id; int sx = spec_int("features", P("rooms.%s.spots.%d.x", R, spot), -1), sf = spec_int("features", P("rooms.%s.spots.%d.foot", R, spot), -1);
       int pw = spec_int("features", P("sizes.%s.picture.w", size), 0), ph = spec_int("features", P("sizes.%s.picture.h", size), 0), ax = spec_int("features", P("sizes.%s.anchor.0", size), 0), ay = spec_int("features", P("sizes.%s.anchor.1", size), 0), sr = spec_int("features", P("sizes.%s.sortRow", size), 0);
       if (sx < 0 || sf < 0 || pw <= 0 || ph <= 0) continue;
+      { int stx = spec_int("features", P("sizes.%s.stand.0", size), -1), sty = spec_int("features", P("sizes.%s.stand.1", size), -1);   /* where a mibi's feet stand in the piece: the front half of the water */
+        if (stx >= 0 && sty >= 0 && g_nst < RM_PIECES) { g_stand[g_nst][0] = sx - ax + stx + dx; g_stand[g_nst][1] = sf - ay + sty + dy; g_stand[g_nst][2] = spot; g_nst++; } }
       rp_t *o = &g_occ[g_no++]; snprintf(o->id, sizeof o->id, "feat.%d", spot); snprintf(o->pic, sizeof o->pic, "%s", pic); o->kind = RP_OCCLUDER;
       o->x = sx - ax + dx; o->y = sf - ay + dy; o->w = pw; o->h = ph; o->foot = o->y + sr; o->opa = 255; o->level = 0;
     }
   }
   return found ? 0 : -1;
 }
+int room_stands(int out[][3], int cap) { int n = g_nst < cap ? g_nst : cap; for (int i = 0; i < n; i++) { out[i][0] = g_stand[i][0]; out[i][1] = g_stand[i][1]; out[i][2] = g_stand[i][2]; } return n; }
 void room_view_mode(int on) { g_viewmode = on; }
 int room_crop(const char *id, int out[2]) { out[0] = out[1] = 0; if (!id || !*id || spec_len(M, P("rooms.%s.crop", id)) != 2) return -1; out[0] = spec_int(M, P("rooms.%s.crop.0", id), 0); out[1] = spec_int(M, P("rooms.%s.crop.1", id), 0); return 0; }
 int room_drop_of(const char *id, int k, int *x, int *y) { if (!id || !*id || k < 0 || k >= spec_len(M, P("rooms.%s.drops", id))) return -1; *x = spec_int(M, P("rooms.%s.drops.%d.0", id, k), 0); *y = spec_int(M, P("rooms.%s.drops.%d.1", id, k), 0); return 0; }

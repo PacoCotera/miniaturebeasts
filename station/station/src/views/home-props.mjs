@@ -17,6 +17,7 @@ import { readyCrates, bayState } from "../sitting.mjs";
 import { roomRegion, roomData, shownRoom, bedOf } from "./room-props.mjs";
 import { layers, relitPod, podArea, bgOf } from "./capsule-props.mjs";
 import { fill, count, plural, capLine } from "./words.mjs";
+import { canWade as wades } from "../features.mjs";
 import { req as reqOf, ph as phOf, slotAt } from "./requests.mjs";
 
 // The Library module's region and the request that makes its specimen (build spec 4.2) come from the specimen painter (views/specimen-props.mjs), which the host registers here: the painter stays out of what the intents import
@@ -229,6 +230,7 @@ export function livingOf(m, R, req, ph, L) {
   const arrived = new Set((m.arrived ?? []).map(String));
   const residents = here.map((mb) => { const p = person(mb, { seed: hash(mb.id) }), mv = standOf(mb) || !atlasOK ? "" : movingProp(mb, stageOf(mb), req, m); if (mv) { p.moving = mv; const mf = movingFigure(mv.walk); if (mf) p.figure = mf; else delete p.figure; } /* a moving resident's figure is its atlas's (measured once), not its stand's */ if (rest) p.rest = rest[String(mb.id)];
     if (p.rest === "asleep" && !mv) { const c = curlOfMibi(st, mb, R.bed.sleepers.ink.max, sizeOf(mb), settings, m.light ?? "day", m.view ?? "home"); if (c) { p.curl = req(c.request); p.curlFigure = c.figure; } }   // a sleeping resident with a curl draws it in place, its foot on its feet line; on waking it cuts back to its stand
+    if (m.view === "vivarium" && wades(st, mb, room, m.now)) p.wades = true;   // a Loika at a done wading pool of this room may go and stand in it (the face's walk; features.json)
     if (rules) p.shown = !rested.has(p.id);
     if (arrived.has(p.id)) p.enter = "edge";   // a traveller home since the walk began: it walks in from the room's rest edge (rooms.json rest.edge)
     return p; });

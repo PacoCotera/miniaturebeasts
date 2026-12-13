@@ -152,7 +152,7 @@ const panelHold = (pb) => { const c = pb.cards?.find((x) => "card." + x.id === p
 // The Vivarium's props from the host's state (the collection v2 design): the view, the cold page, the carry and the pick of two are UI.viv's; the intents build the same (h.vivBuild)
 export const vivariumModel = (light = lightNow()) => { const V = UI.viv;
   if (V.view === "wall") return wallBuild({ st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, focus: V.f, last: V.last ?? UI.hab.id, sort: V.sort, filter: V.filter, pick: V.pick, row0: V.row0, first: V.first, nudge: V.nudge, move: V.move, moveFirst: V.moveFirst, pair: V.pair, ...living() }, SPECS.vivarium, SPECS.frame, SPECS.home, SPECS.pods);
-  return vivariumBuild({ st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, focus: V.f, seen: UI.hab.id, pin: V.pin, last: V.last, view: "room", page: 0, prev: V.prev, feat: V.feat, ...living() }, SPECS.vivarium, SPECS.frame, SPECS.home, SPECS.pods); };
+  return vivariumBuild({ st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, focus: V.f, seen: UI.hab.id, pin: V.pin, last: V.last, view: "room", page: 0, prev: V.prev, feat: V.feat, wading: V.wading, ...living() }, SPECS.vivarium, SPECS.frame, SPECS.home, SPECS.pods); };
 // The room the whole shows changes (the ring on a room's chip, a room added): st.face.room is the rules' one home for it, set here, by seeing a mibi (state.seeRoom, from game.mjs goScreen and the hatch), by a move and by ?dev Room shown; the window and the places pane cross-dither from the room that was shown (vivarium.json events.swap:
 // habitat's swap event, the same dither), the old pictures kept on the face until the event ends; a cut with reduced motion. The chips, the crumb and the line are cuts on the frame of the key.
 export function showRoom(h, i) {
@@ -450,6 +450,7 @@ function habitatFocus(h, target) {
 export let narrowPage = false;
 export function onFaceMessage(h, m) {
   if (m.t === "focus" || (m.t === "intent" && m.verb !== "tap:line")) UI.lit = null;   // any other move or key puts the lit word out
+  if (m.t === "wade") { INTENTS.vivarium.wade(h, m.id, !!m.on); return; }   // the room's walk: a Loika stands in a done pool (on) or has walked on (off); features.json
   if (m.t === "done") { if (m.kind === "hatch" && cuttingHatch(h) && !h.holding()) landHatch(h); return; }   // informative only, but for the hatch with a moving set: a key the face acted on after the hold ended it (its cut), and that key lands the meet
   if (m.t === "intent" && UI.screen === "cargo") UI.cargo.pressed = true;   // his first press at the Bay: who came home goes in (cargo.json, her slot)
   if (UI.flight && (m.t === "intent" || m.t === "focus")) INTENTS.frame.landFlight(h);   // a press during the carry's flight lands it at once, and then acts on the room it opened

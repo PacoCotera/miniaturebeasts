@@ -37,6 +37,8 @@ int room_route(int from, int to, int leg[2][2][2]);
 int room_join_hop(int jn);
 /* The collection v2 room view (the collection v2 design §3, §4): with the mode on, room_select leaves out the pieces the room view does not hold (rooms.json view: false); room_crop gives a room's crop [cx, cy] (painting); room_drops and
    room_drop the selected room's drop spots (rooms.json drops, foot points) in the window's coordinates; room_level_at the level a ground point stands on (0 when none). */
+/* The built features' stands (features.json sizes.<size>.stand: where a mibi's feet stand in the piece) in the window's coordinates: (fx, feet, spot) each; their number (at most cap). A feature a walker may stand at (the wading pool). */
+int room_stands(int out[][3], int cap);
 void room_view_mode(int on);
 int room_crop(const char *id, int out[2]);
 int room_drops(void);

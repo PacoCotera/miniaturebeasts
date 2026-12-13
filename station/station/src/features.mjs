@@ -50,6 +50,10 @@ export const buildWords = (st, settings, kind) => { const S_ = FEATURES.strings,
 export const doingOf = (kind, m) => kindOf(kind)?.doing?.[S.speciesOf(m)] ?? null;
 // The kinds of feature this mibi has a doing at (the pool for a Loika).
 export const kindsFor = (m) => KINDS.filter((k) => doingOf(k, m));
+// Whether this mibi may wade in a done feature of the room now: the face walks her there (props residents.<i>.wades); a kind with no doing there never does.
+export const canWade = (st, m, room, now = Date.now()) => featuresOf(st).some((f) => f.room === room && isDone(f, now) && doingOf(f.kind, m));
+// The foot line while she stands in it: "<Name> · wading in the pool" ("" for a mibi that is not at a feature).
+export const footOf = (m, kind) => { const d = m && doingOf(kind, m); return d ? fill(FEATURES.strings.foot, { Name: m.name, what: d.foot }) : ""; };
 // The first time a given mibi is SEEN at a feature (the player is in that room): her doing is written at its true place on her page, with what was seen, her page says so, and 1 Data is paid, as a first habit does
 // (state.mjs HABIT_DATA). Once per mibi per kind. Returns { ok, msg, trait } or { ok: false, again }.
 export function seeAtFeature(st, m, kind, now = Date.now()) {

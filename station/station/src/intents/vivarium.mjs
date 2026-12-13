@@ -190,6 +190,15 @@ function featIntent(h, target, verb) {
   h.say(fill(Sf.being, { name: F.kindOf(k[1]).name.toLowerCase(), min: r.feature.minutes }));
   v.feat = null; v.f = "room." + shown; h.save();
 }
+// The face says a Loika is standing in the pool (on) or has walked on (off), only while the room view shows her. While she stands in it the foot line says so; the first time a given Loika is seen so, her page gets its line, the message shows and 1 Data is paid.
+export function wade(h, id, on) {
+  if (h.ui.screen !== "vivarium") return;
+  const v = viv(h), m = S.mibiById(h.st, +id); if (!m) return;
+  if (!on) { if (String(v.wading) === String(id)) v.wading = null; return; }
+  v.wading = String(id);
+  const r = F.seeAtFeature(h.st, m, "pool", h.now());
+  if (r.ok) { h.say(r.msg); h.save(); }
+}
 export function intent(h, target, verb, first = false) {
   const v = viv(h);
   if (v.feat && v.view !== "wall") { featIntent(h, target, verb); return; }

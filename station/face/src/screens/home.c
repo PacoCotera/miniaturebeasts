@@ -32,6 +32,7 @@ static int has(const char *asset) { return asset && *asset && wire_has_asset(ass
    resident stands on its pixel and its idle and walk freeze; with motion off it stands at its start. The walk state lives while the screen shows and starts again from the seeds when Home is shown again; a new id starts from its own seed, a props change with the same seed keeps the state. */
 static int g_kx, g_ky, g_kw, g_xlo, g_xhi, g_flo, g_fn;   /* g_kw: the room view's keep-out width (a foot-point rect; Home and Idle keep the box rule, their keep-outs reach the walk's right end) */   /* home.json regions.resident.walk, read at each draw: the keep-out zone's corner, the box.x range 8 px inside the glass, the feet's rows of the spec's own ground band */
 static int g_rlo, g_rhi;   /* the rows the feet may take: Home's own band, or the spec's ground band when no room is chosen; none on the whole and Idle (the room's levels are the feet band there) */
+static int g_stand[8][3], g_nstand, g_wade_in, g_wade_idle[2], g_wade_ankle;   /* the stands in the window's coordinates (fx, feet, spot), read at each draw */
 static int g_lx;   /* the window's left edge (the clip): a rester walks off past it (R4b) */
 static int g_stw;   /* regions.resident.walk.startWiden (Home's home.json, Idle's frame.json idle and the Vivarium's vivarium.json): a start whose ink box meets a shown resident's ink box widened this many px each side is drawn again (up to eight draws); R4b-1b */
 static int g_trmax, g_rdiv, g_lvin, g_spd[3][2], g_nres;   /* vivarium.json rules.travel.max, rules.walk.raisedDiv and .levelOneIn and .speed[stage] = [px, ticks]; the residents shown (the raised cap's N) */
@@ -58,6 +59,8 @@ static void walk_load(void) {
     if (g_viv) { int c[2]; room_crop(v_pstr("regions.room.id"), c); dx = v_sk(sp(), hp("regions.glass.rect"), 0) - c[0]; dy = v_sk(sp(), hp("regions.glass.rect"), 1) - c[1]; }   /* the room view: screen = painting − (cx, cy) + the window's origin (rooms.json crop) */
     else if (g_home) { dx = v_sk(sp(), hp("regions.glass.rect"), 0) - spec_int(H, "regions.window.painting.cx", 0); dy = v_sk(sp(), hp("regions.glass.rect"), 1) - spec_int(H, "regions.window.painting.rows.0", 0); }
     room_view_mode(g_viv); room_select(v_pstr("regions.room.id"), dx, dy, g_home); }
+  g_nstand = g_viv && spec_has("features") ? room_stands(g_stand, 8) : 0;   /* the wading pool: where the done pools' stands are (the room view only) */
+  g_wade_in = spec_int("features", "wade.oneIn", 0); g_wade_idle[0] = spec_int("features", "wade.idle.0", 0); g_wade_idle[1] = spec_int("features", "wade.idle.1", 0); g_wade_ankle = spec_int("features", "wade.ankle", 89);
   /* the feet band: the union of the room's levels in the window's coordinates (the levels set it); Home keeps its own band, and so does a window with no room */
   if (g_home || !room_have()) { g_rlo = g_flo; g_rhi = g_flo + g_fn - 1; } else { g_rlo = -(1 << 20); g_rhi = 1 << 20; }
   if (g_viv || g_idle) { int wh = v_pint("windowH", 0); int low = wh - (v_pbool("bare", 0) ? 42 : 6); if (wh > 0 && g_rhi > low) g_rhi = low; }
@@ -266,9 +269,13 @@ typedef struct {
   int lv, leg, jn, tlv, ax, af, bx, bf, tx, tf;                       /* the level it stands on (on leg 2 the one it leaves), the leg (0 none, 1 to the join, 2 across it, 3 to the target), the join, the level it is going to, the join's ends (box x, feet) and the target */
   int want, focus, focus_t, acked, deferred, stir_hold, pending_stir, wander, wander_left, wander_until, wander_wps;
   int rk, rs, sh, ex, cw;                                             /* cw: the curl's measured ink width (R4b-1b). R4b: where it rests (RK_*), its rest phase (RS_*), shown, on its way off the window's edge */
+  int wd, pool, wsent;                                                /* the wading pool (features.json): wd the props say it may wade; pool the stand it is bound for or stands at (index + 1; 0 none); wsent whether the host was told it is wading */
   long flip_due, curl_end, trip_start;
 } mv_t;
 static mv_t g_m[MAXR]; static int g_nm;
+/* ---- the wading pool (S5 step 2; features.json kinds.pool, sizes.<size>.stand): a Loika the props say may wade (residents.<i>.wades: she has a doing at a done pool of this room) sometimes takes a done pool's stand as the waypoint of a trip
+   (one trip in wade.oneIn), stands in it for wade.idle ticks of her own, and walks on; never two in one pool. The room view only. Drawn cut at the ankle by the water line, with small ripples; the host is told when she stands in it and when she leaves. ---- */
+
 /* a curl's foot x `fx` with ink width `cw` is clear of every other curl at rest, ink to ink (the game designer: |xA - xB| >= ceil(inkA.w / 2) + ceil(inkB.w / 2) + gap, the measured curl ink, at most 96 wide), and of the bed's rect by the same test (R4b-1b) */
 static int curl_clear(const char *self, int fx, int cw, int gap) {
   /* a curl at rest where it lies; one on its way to a spot at that spot (two cannot pick spots in the gap of each other) */
@@ -363,6 +370,19 @@ static void mv_clip_start(mv_t *m) {
   if (m->S->hopper) { m->clip = C_HOP; m->phase = P_CROUCH; m->hop = 1; m->nh = m->leg == 2 && room_join_hop(m->jn) ? 1 : (m->M + m->S->hop_travel - 1) / m->S->hop_travel; if (m->nh < 1) m->nh = 1; m->cell = moving_walk_cell(m->S, "crouch"); }
   else { m->clip = C_WALK; m->tripd = 0; m->td0 = 0; m->cell = m->S->cycle_cell[0]; m->lift = m->cell == moving_walk_cell(m->S, "pass") ? m->S->pass_rise : 0; }
 }
+static int pool_at(const mv_t *m, int i) { return i >= 0 && i < g_nstand && m->x + m->fw / 2 == g_stand[i][0] && m->feet == g_stand[i][1]; }
+static int mv_wading(const mv_t *m) { return m->pool > 0 && pool_at(m, m->pool - 1) && (m->clip == C_REST || m->clip == C_ACK); }   /* standing in its pool (not on its way through it) */
+static int pool_free(const mv_t *self, int i) { for (int k = 0; k < g_nm; k++) if (&g_m[k] != self && g_m[k].pool == i + 1) return 0; return 1; }
+/* a trip to a pool's stand: one trip in wade.oneIn of a resident that may wade, to a pool nobody is in or bound for, on main (the pool is no obstacle: the walk's own ground and path tests); 1 with the trip begun */
+static int pool_trip(mv_t *m) {
+  if (!m->wd || g_nstand <= 0 || g_wade_in <= 0 || m->lv != 0) return 0;
+  unsigned q = mr(m); if (q % (unsigned)g_wade_in) return 0;
+  int c[8], n = 0; for (int i = 0; i < g_nstand; i++) if (pool_free(m, i) && !pool_at(m, i)) c[n++] = i;
+  if (!n) return 0;
+  int i = c[(q / (unsigned)g_wade_in) % (unsigned)n], wx = g_stand[i][0] - m->fw / 2, wf = g_stand[i][1];
+  if (!(gok(0, wx, wf, m->fw, 0) && path_ok(0, m->x, m->feet, wx, wf, m->fw, 0))) return 0;
+  m->pool = i + 1; m->tlv = 0; m->jn = -1; m->tx = wx; m->tf = wf; m->leg = 0; mv_seg(m, wx, wf); mv_clip_start(m); return 1;
+}
 /* the segment ended on its waypoint: the next of the three legs (a leg of no length is skipped), 1; or the trip is over, 0 (lv is the target's) */
 static int mv_legs(mv_t *m) {
   for (;;) {
@@ -377,13 +397,15 @@ static int mv_legs(mv_t *m) {
   }
 }
 /* the trip stops where it stands (focus): a change of level is given up, except on its leg 2, which it resumes on the ramp */
-static void mv_stop(mv_t *m) { if (m->leg != 2) { m->leg = 0; m->tlv = m->lv; if (m->rs == RS_GOING && !m->ex) m->rs = RS_FINISH; } }
+static void mv_stop(mv_t *m) { if (m->leg != 2) { m->pool = 0; m->leg = 0; m->tlv = m->lv; if (m->rs == RS_GOING && !m->ex) m->rs = RS_FINISH; } }
 /* a walker reached the end of a segment: it is placed on its waypoint, and the next leg begins at once (1) or the trip is over (0) */
 static int mv_legs_after(mv_t *m) { mv_along(m, m->M); return mv_legs(m); }
 /* a trip: one draw for the level and then a waypoint (8 tries: ≥ 32 px, off the keep-out, a clear path, not in another sleeper's spot), within ±3·travel for a hopper or ±reach for a wanderer, on its own level; with `lvl`, 1 trip in lvin
    is a change of level (a join links the two and the raised cap allows) by the three legs of (the rooms design §2.2); facing on the cut. A stop on leg 2 resumes there. */
 static int mv_trip(mv_t *m, int reach, int lvl) {
   if (m->leg == 2) { mv_seg(m, m->bx, m->bf); if (!m->M && !mv_legs(m)) return 0; mv_clip_start(m); return 1; }
+  m->pool = 0;   /* a new trip leaves the pool it stood in */
+  if (lvl && reach <= 0 && pool_trip(m)) return 1;
   int ok = 0, wx = m->x, wf = m->feet, r = reach > 0 ? reach : m->S->hopper ? 3 * m->S->hop_travel : 0;
   unsigned q = mr(m); int nl = room_levels(), tlv = m->lv, jn = -1, rt[2][2][2] = { { { 0 } } };
   if (lvl && nl > 1 && q % (unsigned)g_lvin == 0) { int to = m->lv ? 0 : 1 + (int)((q / (unsigned)g_lvin) % (unsigned)(nl - 1)); if ((to == 0 || raised_ok(m->id)) && (jn = room_route(m->lv, to, rt)) >= 0) tlv = to; }
@@ -446,7 +468,7 @@ static void mv_return(mv_t *m) {
   if ((was == RS_REST && out) || (was == RS_GOING && m->ex)) { mv_enter(m); return; }
   m->ex = 0;
 }
-static void mv_to_rest(mv_t *m, int fresh) { m->clip = C_REST; m->ct = 0; m->phase = 0; m->pt = 0; m->lift = 0; m->dy = 0; m->sh75 = 0; m->dl = 0; m->cell = loop_cell(&m->S->breathe, 0); if (fresh) { m->rest = mv_rest_len(m); m->rested = 0; } }
+static void mv_to_rest(mv_t *m, int fresh) { m->clip = C_REST; m->ct = 0; m->phase = 0; m->pt = 0; m->lift = 0; m->dy = 0; m->sh75 = 0; m->dl = 0; m->cell = loop_cell(&m->S->breathe, 0); if (fresh) { m->rest = mv_rest_len(m); m->rested = 0; if (m->pool > 0 && pool_at(m, m->pool - 1) && g_wade_idle[1] >= g_wade_idle[0]) m->rest = g_wade_idle[0] + (int)(mr(m) % (unsigned)(g_wade_idle[1] - g_wade_idle[0] + 1)); } }   /* arrived in a pool: it stands in it for a while */
 static void mv_to_asleep(mv_t *m, int ct) { m->clip = C_ASLEEP; m->ct = ct; m->lift = 0; m->dy = 0; m->sh75 = 0; m->dl = 0; m->cell = loop_cell(&m->S->asleep, ct); }
 static void mv_dither(mv_t *m, int level, int from, int dyf, int to, int dyt) { m->dl = level; m->dfrom = from; m->dto = to; m->ddf = dyf; m->ddt = dyt; }
 static void mv_curl_begin(mv_t *m) { m->clip = C_CURL; m->phase = 0; m->pt = 1; m->dl = 0; m->lift = 0; m->sh75 = 0; m->cell = moving_walk_cell(m->S, "crouch"); m->dy = m->S->curl_nlower > 0 ? m->S->curl_lower[0] : 0; }
@@ -708,6 +730,7 @@ static int ent_load(const char *cur) {
         if (m->want != want) { m->want = want; m->flip_due = (long)g_wticks; m->settle_tried = 0; } }
       else { census_load(kept, nk, mk, nmk, nres); mv_init(m, e->id, e->seed, mset, stage, MS, w, h, hf ? fig : NULL, want, mk, nmk); }
       if (old) { m->hasfig = hf; m->fw = hf ? fig[2] : w; m->fh = hf ? fig[3] : h; m->fdx = hf ? fig[0] : 0; m->fdy = hf ? fig[1] : 0; m->bo = hf ? fig[1] + fig[3] - 1 : h; }
+      m->wd = g_viv && v_pbool(v_fmt("%s.wades", P), 0);
       m->S = MS; m->idx = i; m->cw = curl_ink(P); snprintf(m->walk, sizeof m->walk, "%s", mwalk); snprintf(m->shadow, sizeof m->shadow, "%s", mshadow);
       { int f = ent_focused(e, cur); if (f && !m->focus) { m->focus_t = 0; m->acked = 0; } m->focus = f; }
       m->sh = ssh; if (!ssh) m->rk = srk ? srk : RK_OUT;   /* R4b: a rester finishes its trip, then rests where restAt says; a shown one comes back; a new rester starts at rest */
@@ -815,13 +838,20 @@ static void mv_draw(const ent_t *e, int focused, int lift) {
   const mv_t *m = &g_m[e->mv]; const mv_stage_t *S = m->S; int asleep = mv_in_asleep_form(m);
   int up = focused && !asleep && m->clip != C_HOP && m->clip != C_WALK ? lift : 0;
   int b[4]; mv_box(m, b); b[1] -= up;
-  if (has(m->shadow)) { v_name("resident.shadow"); v_sprite_window(v_fmt("g.%s.s", e->id), m->shadow, 1 + (m->sh75 ? 1 : 0) * S->sww, 0, m->x - m->fdx, m->feet - m->bo + m->h - S->swh, S->sww, S->swh); }
+  int wade = g_viv && mv_wading(m);   /* in the pool: no shadow, her feet are in the water */
+  { mv_t *mw = &g_m[e->mv]; if ((wade ? 1 : 0) != mw->wsent) { char wb[96]; mw->wsent = wade ? 1 : 0; snprintf(wb, sizeof wb, "{\"t\":\"wade\",\"id\":\"%s\",\"on\":%d}", e->id, mw->wsent); wire_emit(wb); } }   /* the host hears when she steps in and when she leaves: the foot line and her page (a face message, as the focus is) */
+  if (!wade && has(m->shadow)) { v_name("resident.shadow"); v_sprite_window(v_fmt("g.%s.s", e->id), m->shadow, 1 + (m->sh75 ? 1 : 0) * S->sww, 0, m->x - m->fdx, m->feet - m->bo + m->h - S->swh, S->sww, S->swh); }
   if (focused) { int rb[4] = { m->x - m->fdx, m->feet - m->bo, m->w, m->h }; v_region("focus", LAYER_CHROME);
     if (g_viv && v_pbool("bare", 0)) { int fg[4] = { m->x, m->feet - m->bo, m->fw, m->h }; viv_circle(fg); }
     else if (m->hasfig && !asleep) word_focusRingFigure("focus", sp(), "focus.targets.resident", m->walk, m->x + m->fw / 2, m->feet, m->fw);   /* held still on the figure's feet while the cells animate; a hop keeps its F */
     else word_focusRingFootprint("focus", sp(), "focus.targets.resident", m->walk, foot_cell(m, asleep), rb); }   /* the footprint on the ground, not lifted */
   v_name("resident");
-  if (m->dl) {
+  if (wade) {   /* standing in the pool: cut at the ankle by the water line, small ripples round the legs */
+    int cut = m->fh * g_wade_ankle / 100, h2 = m->fdy + cut + 1, fx = m->x + m->fw / 2, rw = m->fw * 3 / 10 > 8 ? m->fw * 3 / 10 : 8, rh = rw / 4 > 3 ? rw / 4 : 3;
+    v_sprite_window(v_fmt("g.%s", e->id), m->walk, 1 + mv_shown_cell(m) * m->w, 0, b[0], b[1] + (m->fh - cut - 1), m->w, h2);   /* her ankle row lands on the pool's foot line */
+    for (int k = 0; k < 2; k++) { int lx = fx + (k ? 1 : -1) * m->fw / 5 - rw / 2; char ops[96]; snprintf(ops, sizeof ops, "[[\"oval\",0,0,%d,%d,\"#d4ecee\"]]", rw, rh);
+      v_composed(v_fmt("g.%s.r%d", e->id, k), lx, m->feet - rh / 2, rw, rh, ops); }
+  } else if (m->dl) {
     v_sprite_hidden(v_fmt("g.%s", e->id), m->walk, b[0], b[1]);
     int ca = moving_shown(S, m->dfrom, m->facing, m->native), cb = moving_shown(S, m->dto, m->facing, m->native), D = m->ddf > m->ddt ? m->ddf : m->ddt, hh = m->h - (m->ddf > m->ddt ? m->ddf - m->ddt : m->ddt - m->ddf);
     int y0 = m->feet - m->bo - m->lift + D - up;   /* both cells at their own dy: the node starts at the lower of the two and drops the rows the other lacks */

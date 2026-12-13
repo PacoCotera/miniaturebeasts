@@ -12,6 +12,7 @@ import { ownLooks } from "../looks.mjs";
 import { fill } from "./words.mjs";
 import { growIn } from "../age-words.mjs";
 import * as F from "../features.mjs";
+import { footOf } from "../features.mjs";
 import { req as reqOf, slot as slotOf, ph as phOf } from "./requests.mjs";
 
 const sizeOf = (id) => id.match(/-(\d+)x(\d+)$/).slice(1).map(Number);
@@ -221,13 +222,13 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   // ---- the bottom line and the why line ----
   const p0 = plates.find((x) => x.id === cur);
   card.why = (p0 ? p0.why : null) ?? card.why ?? "";
-  const line = featLine ?? lineOf({ st, sv, settings, Sg, spec, cur, plates, card, pods });
+  const line = featLine ?? lineOf({ st, sv, settings, Sg, spec, cur, plates, card, pods, wading: m.wading });
   const props = { state, view, regions, focus: { cur, targets: targets.map(({ id, group, index }) => ({ id, group, ...(index != null ? { index } : {}) })), resolve } };
   return { props, line, requests, top: {}, nav: { ...nav, cur, card: card.id != null ? +card.id : null } };
 }
 
 // The bottom line (vivarium.json bottomLine): ✓ names its act with the name; no context line; no ← word: in the room ← does nothing
-function lineOf({ st, sv, settings, Sg, cur, plates, card, pods }) {
+function lineOf({ st, sv, settings, Sg, cur, plates, card, pods, wading }) {
   const F = Sg.foot, line = { ok: null, subject: "", back: "", need: null };
   if (cur === "room.new") { const p = S.roomPrice(st, settings), block = S.addRoomBlock(st, settings); line.ok = Sg.newRoom.action; line.price = S.priceText(p, 0, 0); if (block) { const icons = S.shortIcons(st, p, 0, 0); line.dim = true; line.short = icons; line.need = fill(pods.strings.needMoreFrom[S.shortFrom(st, p, 0, 0)], { icons }); } return line; }
   if (cur === "room.land") { line.ok = fill(F.open, { name: landWord(st, Sg.chip.tucked) }); return line; }
@@ -235,7 +236,8 @@ function lineOf({ st, sv, settings, Sg, cur, plates, card, pods }) {
   if (cur === "plate.nursery") { line.ok = F.plate.nursery; return line; }
   const p = plates.find((x) => x.id === cur);
   if (p) { if (p.held) return line; const key = { look: "look", takeAlong: "takealong", bringHome: "bringhome", tuckAway: "tuck", bringOut: "out", breed: "breed", return: "return" }[p.act]; line.ok = fill(F.plate[p.free ? key + "Free" : key], { name: card.name, p: priceFig(p.price) }); return line; }
-  const o = S.mibiById(st, idOf(cur)); if (o && !pickHeld(st, sv, o, settings, Sg, S.docked(st))) line.ok = fill(F.lookCloser, { name: o.name });   // held (a traveller): no ✓, the message plate
+  const o = S.mibiById(st, idOf(cur)); if (o && !pickHeld(st, sv, o, settings, Sg, S.docked(st))) line.ok = fill(F.lookCloser, { name: o.name });
+  if (o && wading != null && String(o.id) === String(wading)) line.subject = footOf(o, "pool");   // standing in the pool: "<Name> · wading in the pool" where the line says what she is doing   // held (a traveller): no ✓, the message plate
   return line;
 }
 const priceFig = (s) => String(s ?? "").replace(/[^0-9]/g, "");

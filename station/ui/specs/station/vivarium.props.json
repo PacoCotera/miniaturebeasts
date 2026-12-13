@@ -122,6 +122,10 @@
      ],
      "description": "R4b: where a rester rests, in the order rules.show.where gives: the bed (it is also in bed.sleepers), a curl in a nice spot (its curl and curlFigure given), or out of sight off the room's rest edge"
     },
+    "wades": {
+     "type": "boolean",
+     "description": "S5 step 2 (features.json kinds.pool.doing): true for a mibi with a doing at a done feature of this room (a Loika and the wading pool); the face's walk may take her to its stand and stand her in it"
+    },
     "enter": {
      "enum": [
       "edge"
