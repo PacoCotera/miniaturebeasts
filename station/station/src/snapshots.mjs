@@ -210,7 +210,8 @@ function oneAtATime() {
 }
 
 // host: { db (an adapter, or null: no snapshots are kept), store (getItem, setItem), now(), saveVs (the versions this page reads),
-//   mirror (optional, mirror.mjs: the Caddy's second copy, read at boot, cleared with the snapshots), who(key) (optional: what a copy keeps of the Companion, to rebuild the Station's map), waitMs (optional, the db's time at boot) }
+//   mirror (optional, mirror.mjs: the Caddy's second copy, read at boot, cleared with the snapshots),
+//   who(key) (optional: what a copy keeps of the Companion, to rebuild the Station's map), waitMs (optional, the db's time at boot) }
 export function makeSnapshots(host) {
   const db = host.db, done = new Map(), mirror = host.mirror ?? null;
   const exclusive = oneAtATime();
@@ -234,7 +235,10 @@ export function makeSnapshots(host) {
     // a reset that erases several keys at once (the pages' own "Reset game" and "Start fresh"): the copies of every key `match` accepts go
     clearWhere: (match) => { done.clear(); return erase((store) => store.clearWhere(match)); },
     // a committed sleep: the old world's copies go
-    dropWorld: (key, wid) => { done.delete(key); return guarded(async () => { await db?.clearWorld(key, wid); await mirror?.dropWorld(key, wid); }); },
+    dropWorld: (key, wid) => {
+      done.delete(key);
+      return guarded(async () => { await db?.clearWorld(key, wid); await mirror?.dropWorld(key, wid); });
+    },
     list: (key) => (db ? exclusive(() => db.list(key)) : Promise.resolve([])),
   };
 }

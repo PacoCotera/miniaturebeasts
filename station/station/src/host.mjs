@@ -418,7 +418,7 @@ export function createHost({ send, nowMs, light, time = null, afterSave = () => 
     keyUp: (k) => { if (downKeys.delete(k)) key(k, "up"); }, keyDown: (k) => { if (!holdOn() || k !== "confirm") return false; downKeys.add(k); key(k, "down"); return true; },   // a held ✓ reaches the face as a press and, later, a release (anim/hold.c); only while the frame carries a hold
     flightPic: (sub) => flightRequest(sub)?.id ?? "",
     now: () => Date.now(), time: () => timeNow(),
-    motion, say: msg, play, at, skip, showRoom: (i) => showRoom(h, i), save: () => { save(); afterSave(); }, mirrorDock, saveSettings, holding, arriving, light: () => shownLight ?? lightNow(), vivBuild: () => vivariumModel(shownLight ?? lightNow()), enterSitting: (m, o) => enterSitting(h, m, o),
+    motion, say: msg, play, at, skip, showRoom: (i) => showRoom(h, i), save: (dock = false) => { save(); afterSave(); if (dock) mirrorDock(); }, saveSettings, holding, arriving, light: () => shownLight ?? lightNow(), vivBuild: () => vivariumModel(shownLight ?? lightNow()), enterSitting: (m, o) => enterSitting(h, m, o),
     // The frame loop's call: what was scheduled and is due runs, in order; then the room key kept through a hold is dispatched once the hold is over.
     frame: () => {
       const t = nowMs(); timers.sort((a, b) => a.t - b.t);

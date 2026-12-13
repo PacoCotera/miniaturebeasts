@@ -1,4 +1,5 @@
-// The Caddy's mirror (src/mirror.mjs): two docks' copies, a failed write, the restore order against snapshots, a wrong hash, a reset, a sleep.
+// The Caddy's mirror (src/mirror.mjs): two docks' copies, a failed write, the restore order against snapshots,
+// a wrong hash, a reset, a sleep.
 //   node --test station/station/tests/mirror.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -22,7 +23,10 @@ function rig() {
   const store = new Map(), clock = { t: T0 }, sdb = fakeDb(), mdb = fakeDb();
   const ls = { getItem: (key) => store.get(key) ?? null, setItem: (key, text) => { store.set(key, String(text)); } };
   const mirror = makeMirror({ db: mdb }), snap = makeSnapshots({ db: sdb, mirror, store: ls, now: () => clock.t, saveVs: [10] });
-  const play = async (num) => { const before = ls.getItem(KEY), text = save(num, clock.t); ls.setItem(KEY, text); await snap.noteWrite(KEY, before); return text; };
+  const play = async (num) => {
+    const before = ls.getItem(KEY), text = save(num, clock.t);
+    ls.setItem(KEY, text); await snap.noteWrite(KEY, before); return text;
+  };
   const dock = async (num) => { const text = await play(num); await mirror.put(KEY, ls.getItem(KEY), clock.t); return text; };
   return { store, ls, clock, sdb, mdb, mirror, snap, play, dock };
 }
@@ -100,5 +104,6 @@ test("the whole storage gone: the mirror's key comes back under its own key", as
 
 test("no IndexedDB: the mirror keeps nothing and throws nothing", async () => {
   const none = makeMirror({ db: null });
-  assert.equal(await none.put(KEY, save(1, T0), T0), false); assert.equal(await none.newest(KEY), null); assert.deepEqual(await none.keys(), []);
+  assert.equal(await none.put(KEY, save(1, T0), T0), false);
+  assert.equal(await none.newest(KEY), null); assert.deepEqual(await none.keys(), []);
 });

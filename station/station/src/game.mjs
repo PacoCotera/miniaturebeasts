@@ -55,7 +55,10 @@ export const Snap = makeSnapshots({ db: snapDb(), mirror: Mirror, store: snapSto
 // At a dock, after its save was written: the mirror takes the bytes now under the key (the copy is read back and hashed in mirror.mjs).
 export function mirrorDock() {
   if (G.saveFailed || G.lockedKey === saveKey()) return Promise.resolve(false);
-  try { const raw = localStorage.getItem(saveKey()); return raw ? Mirror.put(saveKey(), raw, Date.now()) : Promise.resolve(false); } catch { return Promise.resolve(false); }
+  try {
+    const raw = localStorage.getItem(saveKey());
+    return raw ? Mirror.put(saveKey(), raw, Date.now()) : Promise.resolve(false);
+  } catch { return Promise.resolve(false); }
 }
 // No save of any key, and no Station map but the bare one the Station makes by itself (one Companion, no key seen):
 // localStorage was cleared (a page left open makes that bare map again within a second). Taken when this module loads,
