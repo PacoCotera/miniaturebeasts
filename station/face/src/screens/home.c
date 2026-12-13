@@ -90,7 +90,7 @@ static int gok_ground(int lv, int x, int feet, int w, int relaxed) {
   return room_have() ? room_on(lv, x + w / 2, feet, relaxed ? 0 : w) : lv == 0;
 }
 /* a stop: the ground, and not on a built feature's footprint or its near lip (a mibi not using it only walks across; the pool's own stand is gok_ground) */
-static int gok(int lv, int x, int feet, int w, int relaxed) { return gok_ground(lv, x, feet, w, relaxed) && (relaxed || !g_viv || !room_feat_hold(x + w / 2, feet)); }
+static int gok(int lv, int x, int feet, int w, int relaxed) { return gok_ground(lv, x, feet, w, relaxed) && (relaxed || !room_feat_hold(x + w / 2, feet)); }
 /* a point on level lv from two draws: box x in [xa, xb] and feet in [fa, fb] held to the ground (the whole level when the window is wide) */
 static void lvl_draw(int lv, unsigned r1, unsigned r2, int w, int xa, int xb, int fa, int fb, int *x, int *feet) {
   if (xa < g_xlo) xa = g_xlo; if (xb > g_xhi - w) xb = g_xhi - w; if (fa < g_rlo) fa = g_rlo; if (fb > g_rhi) fb = g_rhi;
@@ -194,7 +194,7 @@ static int curl_spot(const char *self, unsigned seed, int lv, int w, int h, int 
 }
 /* a mibi standing on a built feature's footprint or its near lip (not wading in it): the nearest free floor on main to walk to, by the walk's own distance (the larger of the two axes); 1 with the box x in *ox and the feet in *of */
 static int hold_free(const char *self, int w, int h, int x, int feet, int *ox, int *of) {
-  if (!g_viv || !room_feat_hold(x + w / 2, feet)) return 0;
+  if (!room_feat_hold(x + w / 2, feet)) return 0;
   int bd = 1 << 30;
   for (int dy = -160; dy <= 160; dy += 8) for (int dx = -400; dx <= 400; dx += 8) {
     int tx = x + dx, tf = feet + dy, d = iabs(dx) > iabs(dy) ? iabs(dx) : iabs(dy);
@@ -243,7 +243,7 @@ static void wk_return(wk_t *k) {
 }
 static void wk_step(wk_t *k) {   /* one step of this resident's own time */
   if (!k->walking) {
-    if (k->sh && k->pool <= 0 && g_viv && room_feat_hold(k->x + k->w / 2, k->feet)) k->idle = 0;   /* standing on a built feature: no idle there */
+    if (k->sh && k->pool <= 0 && room_feat_hold(k->x + k->w / 2, k->feet)) k->idle = 0;   /* standing on a built feature: no idle there */
     if (k->idle > 0) { k->idle--; }
     if (k->idle > 0) return;
     if (census_travelling() >= g_trmax) return;   /* the ceiling: no trip starts while the most that may travel are travelling; it asks again on its next tick */
@@ -642,7 +642,7 @@ static int mv_household(long j) {
   int ending = 0; for (int i = 0; i < g_nm; i++) { const mv_t *m = &g_m[i]; if (m->group == grp || !mv_travelling(m)) continue;
     if ((m->clip == C_HOP && m->phase == P_STAND && m->pt + 1 > t80(m->S->hop_stand) && m->hop >= m->nh) || (m->clip == C_WALK && m->arrived && m->cell == moving_walk_cell(m->S, "pass"))) ending++; }
   for (int i = 0; i < g_nm && cap > trav; i++) {   /* a mibi at rest on a built feature's footprint or near lip (not wading in it): a trip to the nearest free floor, ahead of the draws */
-    mv_t *m = &g_m[i]; if (m->group != grp || m->clip != C_REST || at[i] < 0 || pr[at[i]].n.clip != C_REST || m->focus || m->want || m->wander || m->pool > 0 || !m->sh || m->lv != 0 || !g_mv_motion || !g_viv) continue;
+    mv_t *m = &g_m[i]; if (m->group != grp || m->clip != C_REST || at[i] < 0 || pr[at[i]].n.clip != C_REST || m->focus || m->want || m->wander || m->pool > 0 || !m->sh || m->lv != 0 || !g_mv_motion) continue;
     int fx, ff; mv_t c = pr[at[i]].n; if (!hold_free(c.id, c.fw, c.fh, c.x, c.feet, &fx, &ff)) continue;
     if (mv_go(&c, 0, fx, ff)) { pr[at[i]].n = c; tried[i] = 1; trav++; } }
   for (int pass = 0; pass < 2; pass++) {   /* G10: rest run out, longest first, while travelling < cap; then rested ≥ minRest, longest first, while travelling < floor */

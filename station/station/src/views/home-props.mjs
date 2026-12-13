@@ -300,7 +300,7 @@ function glassOf(m, spec, frame, housed, requests) {
   const meet = m.ui?.meet != null ? String(m.ui.meet) : null, room = shownRoom(st, m.ui?.meet ?? null), lw = livingOf({ st, sv, settings, docked, light, view: "home", noBed: true, room, time: m.time, now: m.now, restRules: m.restRules, rules: m.rules, ui: { meet }, arrived: m.arrived, motionSets: m.motionSets }, { resident: m.ui?.narrow && spec.narrow?.regions?.resident?.max != null ? { ...R.resident, max: spec.narrow.regions.resident.max } : R.resident, bed: { sleepers: { ink: { max: R.resident.asleep.ink } } } }, req, ph, frame.light);   // the upright phone's window (home.json narrow) holds fewer
   const bayOf = new Map(housed.map((mb) => [String(mb.id), mb.bay]));
   const residents = lw.residents.slice().sort((a, b) => bayOf.get(a.id) - bayOf.get(b.id));
-  const region = roomRegion(req, room, light), glass = { picture: region.base };
+  const region = roomRegion(req, room, light, { st, now: m.now }), glass = { picture: region.base };
   if (meet != null && residents.some((p) => p.id === meet)) glass.tag = meet;
   const out = housed.slice().sort((a, b) => a.bay - b.bay).find((mb) => S.isAway(st, sv, mb));
   if (out) { const size = AWAY_PLACE, p = mibiPictureOf(st, out, size, settings, light, "home"), fig = figureOf(st, out, size, settings, "home"); glass.away = { picture: mibiReq(req, st, out, size, settings, light, "home"), figure: fig ?? [0, 0, ...p.size] }; }

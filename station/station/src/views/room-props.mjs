@@ -2,7 +2,7 @@
 // the moving sets). Pure. Props name *what*: `regions.room = { id, base, pieces: { <pieceId>: <picture id> } }`, the ids with the light filled in; the face places the pieces from the same file (screens/room.c).
 import * as S from "../state.mjs";
 import { slot as slotOf } from "./requests.mjs";
-import { pictureIds as featurePictureIds } from "../features.mjs";
+import { pictureIds as featurePictureIds, regionOf as featuresRegion } from "../features.mjs";
 
 let ROOMS = null;
 export const setRooms = (json) => { ROOMS = json || null; };
@@ -26,11 +26,14 @@ export function roomIds(i, light) {
 export const roomPictureIds = (i, light) => { const q = roomIds(i, light); return [q.base, q.near, ...(q.bed ? [q.bed] : []), ...Object.values(q.pieces), ...featurePictureIds(q.id, light)]; };
 
 // The requests of the room's painting and pieces through `req`: a signed master at exactly its size takes its own id (kind slot, as the plates are). Returns regions.room.
-export function roomRegion(req, i, light) {
+// With `at` ({ st, now }): the features finished in the room too (the Home and Idle views show the room as it stands: a pool being built shows only in the Vivarium).
+export function roomRegion(req, i, light, at) {
   const q = roomIds(i, light), slot = slotOf(req, "the room's master (rooms.json)");
   slot(q.base, sizeOf(q.base)); const pieces = {};
   for (const [pid, id] of Object.entries(q.pieces)) pieces[pid] = slot(id, sizeOf(id));
-  return { id: q.id, base: q.base, pieces };
+  const out = { id: q.id, base: q.base, pieces };
+  if (at) { const f = featuresRegion(slot, at.st, i, light, at.now ?? Date.now()); out.features = { items: f.items.filter((x) => x.state === "built") }; }
+  return out;
 }
 // The room's near view of a light (544 × 408), requested through `req`: the id.
 export function nearOf(req, i, light) { const id = roomIds(i, light).near; return slotOf(req, "the room's near master (rooms.json)")(id, sizeOf(id)); }
