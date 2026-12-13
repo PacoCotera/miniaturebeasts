@@ -155,7 +155,7 @@ function labelSpot(ringed, zone, across, fit) {
 // label as the close view's: her name only, no face.
 function ringAndLabel(ringed, zone, texts, fit = {}) {
   const tag = zone.label, ring = fit.ring ?? zone.ring, name = S.cap(ringed.name), words = name.length * tag.charW;
-  const across = fit.slide ? tag.pad * 2 + words : tag.pad * 3 + tag.face + words;
+  const across = fit.slide ? tag.pad * 3 + words : tag.pad * 4 + tag.face + words;   // the name's measured width is a little short: the right edge gets the left inset again
   const { left, top } = labelSpot(ringed, zone, across, fit), faceTop = top + Math.round((tag.h - tag.face) / 2);
   texts.push(wordsAt(name, left + (fit.slide ? tag.pad : 2 * tag.pad + tag.face), words, top + tag.baseDy, tag.role));
   const plate = { rect: [left, top, across, tag.h], colour: tag.colour, alpha: tag.alpha };
