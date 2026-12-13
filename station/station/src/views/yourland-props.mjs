@@ -156,13 +156,13 @@ function labelSpot(ringed, zone, across, fit) {
 // label as the close view's: her name only, no face.
 function ringAndLabel(ringed, zone, texts, fit = {}) {
   const tag = zone.label, ring = fit.ring ?? zone.ring, name = S.cap(ringed.name), words = name.length * tag.charW;
-  const lead = ringed.elder ? ELDER_MARK_SIDE + tag.pad : 0;   // an elder's mark follows her name; the label widens
+  const gap = tag.pad + 4, lead = ringed.elder ? ELDER_MARK_SIDE + gap : 0;   // an elder's mark follows her name; the label widens
   // the name's measured width is a little short: the right edge gets the left inset again
   const across = (fit.slide ? tag.pad * 3 + words : tag.pad * 4 + tag.face + words) + lead;
   const { left, top } = labelSpot(ringed, zone, across, fit), faceTop = top + Math.round((tag.h - tag.face) / 2);
   const nameLeft = fit.slide ? left + tag.pad : left + 2 * tag.pad + tag.face;
   texts.push(wordsAt(name, nameLeft, words, top + tag.baseDy, tag.role));
-  const mark = lead ? { left: nameLeft + words + tag.pad, top: top + Math.round((tag.h - ELDER_MARK_SIDE) / 2) } : null;
+  const mark = lead ? { left: nameLeft + words + gap, top: top + Math.round((tag.h - ELDER_MARK_SIDE) / 2) } : null;
   return {
     ring: { x: ringed.x, y: ringed.y + ring.dy, rx: ring.rx, ry: ring.ry, colour: zone.ring.colour },
     label: { plate: { rect: [left, top, across, tag.h], colour: tag.colour, alpha: tag.alpha }, mark, ...(fit.slide ? {} : {
