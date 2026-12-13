@@ -296,7 +296,9 @@ function landmarkKey(host, pods, verb, target) {
   const ask = pods.landmark, choices = LANDMARKS[ask.patch], touched = /^mark\.(\d+)$/.exec(target ?? "");
   if (touched) { if (+touched[1] < choices.length) ask.at = +touched[1]; return; }
   if (verb === "step:left" || verb === "step:right") ask.at = (ask.at + (verb === "step:right" ? 1 : -1) + choices.length) % choices.length;
-  else if (verb === "confirm") { setLandmark(host.st, ask.patch, choices[Math.min(ask.at, choices.length - 1)]); pods.landmark = null; host.save(); }
+  else if (verb === "confirm") {
+    setLandmark(host.st, ask.patch, choices[Math.min(ask.at, choices.length - 1)]); pods.landmark = null; host.save();
+  }
   else if (verb === "back") pods.landmark = null;
 }
 
@@ -310,10 +312,15 @@ function joinAt(host, pods, cell) {
   askLandmark(host, pods);   // right after a patch joins: a landmark for its ground, if it has pieces
 }
 
+// The keys of the ask that is open (the patch offer, else the landmark ask); false when none is.
+function askKeys(host, pods, verb, target) {
+  if (pods.offer) offerKey(host, pods, verb, target); else if (pods.landmark) landmarkKey(host, pods, verb, target); else return false;
+  return true;
+}
+
 export function landIntent(host, target, verb) {
   const pods = podsOf(host);
-  if (pods.offer) { offerKey(host, pods, verb, target); return; }
-  if (pods.landmark) { landmarkKey(host, pods, verb, target); return; }
+  if (askKeys(host, pods, verb, target)) return;
   if (pods.diary && diaryKey(pods, verb)) return;
   if (verb === "back" && pods.follow) { pods.follow = null; return; }   // ← from the close view: the whole view, the ring on her
   if (verb === "back") { const back = leave(host); if (back) Object.assign(host.ui.viv, back, { prev: null }); return; }

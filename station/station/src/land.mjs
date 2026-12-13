@@ -83,8 +83,8 @@ export function joinPatch(st, species, cell) {
 }
 
 // A landmark for a joined patch (land-landmark-1): each ground that has signed pieces offers three, `LANDMARKS[patch id]`, the one table:
-// { id, file (ui/assets/land/landmarks/<file>.png: a signed piece, its foot the bottom middle), tile: [column, row] (the foot stands on it),
-// foot (tiles each side of it the foot covers) }. The player picks one for good: it is saved on the patch (st.patches[].landmark, an id).
+// { id, file (ui/assets/land/landmarks/<file>.png: a signed piece, its foot the bottom middle), tile: [column, row] (the foot stands
+// on it), foot (tiles each side of it the foot covers) }. The player picks one for good: it is saved on the patch (landmark: an id).
 // Its tile and the tiles its foot covers are blocked for standing. A ground with no table row (the rock field, the fells, the meadows)
 // has no pieces yet and never asks; adding a row adds the ask there.
 export const LANDMARKS = {

@@ -15,7 +15,7 @@ import { standingPatch } from "./land.mjs";
 
 const PATCHES = new Map();   // patch id -> { data (the class rows), w, h, rgba }
 let creatures = null;        // { palette, frames, rows } once read
-const MARKS = new Map();     // landmark file -> { w, h, rgba }: a signed piece (ui/assets/land/landmarks/<file>.png)
+const MARKS = new Map();     // landmark file -> { width, height, rgba }: a signed piece (ui/assets/land/landmarks/<file>.png)
 const PLACES = new Map();    // place file letter -> { w, h, rgba }: the painted place of a ground class (the close view)
 
 export class LandPending extends Error {
@@ -54,7 +54,7 @@ async function loadMark(file) {
   if (MARKS.has(file)) return;
   const bytes = await fetch(new URL(`ui/assets/land/landmarks/${file}.png`, PROTOTYPES)).then((answer) => answer.arrayBuffer());
   const png = await decodePNGAsync(new Uint8Array(bytes));
-  MARKS.set(file, { w: png.width, h: png.height, rgba: canvasRound(png.rgba()) });
+  MARKS.set(file, { width: png.width, height: png.height, rgba: canvasRound(png.rgba()) });
 }
 
 async function loadPlace(file) {
