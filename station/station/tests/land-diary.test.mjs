@@ -316,11 +316,11 @@ test("the green key when her card's picture is not in yet: the close view stays 
 // the land's own two lines (land-diary-own-1)
 test("her favourite ground: written once, when one ground first reaches three followed minutes", () => {
   const { st, mum } = world(), kindsOf = () => kinds(mum).filter((kind) => kind === "spot");
-  for (const ground of ["g", "p", "g", "p"]) assert.equal(S.landOwn(st, mum, ground, [], T0), false);
+  for (const ground of ["g", "p", "g", "p"]) assert.equal(S.landOwn(st, mum, { ground }, [], T0), false);
   assert.equal(kindsOf().length, 0, "two minutes on each ground is not yet a favourite");
-  assert.equal(S.landOwn(st, mum, "p", [], T0), true);
+  assert.equal(S.landOwn(st, mum, { ground: "p" }, [], T0), true);
   assert.equal(diaryRows(st, mum, diary, words, T0).at(-1).text, "Likes the old path best.");
-  for (let at = 0; at < 6; at++) S.landOwn(st, mum, "g", [], T0);
+  for (let at = 0; at < 6; at++) S.landOwn(st, mum, { ground: "g" }, [], T0);
   assert.equal(kindsOf().length, 1, "once per mibi");
   for (const [letter, line] of Object.entries(diary.spot)) {
     const one = { diary: [{ kind: "spot", ground: letter }], since: T0 };
@@ -329,25 +329,27 @@ test("her favourite ground: written once, when one ground first reaches three fo
 });
 
 test("her favourite ground keeps its patch: grass on a home ground is the grass, not the meadow; old entries keep their words", () => {
-  const { st, mum } = world(), line = (entry) => diaryRows(st, { diary: [{ kind: "spot", ...entry }], since: T0 }, diary, words, T0).at(-1).text;
+  const { st, mum } = world();
+  const line = (entry) => diaryRows(st, { diary: [{ kind: "spot", ...entry }], since: T0 }, diary, words, T0).at(-1).text;
   assert.equal(line({ ground: "g", patch: "3-190" }), "Likes the grass best.", "the rock field");
   assert.equal(line({ ground: "g", patch: "7-26" }), "Likes the meadow best.", "a meadow patch");
   assert.equal(line({ ground: "g" }), "Likes the meadow best.", "an entry from before has no patch");
   assert.equal(line({ ground: "r", patch: "3-190" }), "Likes the rock field best.");
-  for (let at = 0; at < 3; at++) S.landOwn(st, mum, "g", [], T0, "2-11");
+  for (let at = 0; at < 3; at++) S.landOwn(st, mum, { ground: "g", patch: "2-11" }, [], T0);
   assert.equal(mum.diary.find((entry) => entry.kind === "spot").patch, "2-11", "a new entry keeps the patch it was made on");
 });
 
 test("who she ranges with: one count for the pair, a line in both diaries, her first companion only", () => {
   const { st, mum, dad, third } = world();
-  S.landOwn(st, mum, "g", [dad.id], T0); S.landOwn(st, dad, "g", [mum.id], T0);   // either one followed: the same pair
+  S.landOwn(st, mum, { ground: "g" }, [dad.id], T0);
+  S.landOwn(st, dad, { ground: "g" }, [mum.id], T0);   // either one followed: the same pair
   assert.ok(!kinds(mum).includes("ranges"));
-  assert.equal(S.landOwn(st, mum, "g", [dad.id, third.id], T0), true);
+  assert.equal(S.landOwn(st, mum, { ground: "g" }, [dad.id, third.id], T0), true);
   assert.equal(diaryRows(st, mum, diary, words, T0).at(-1).text, `Ranges with ${S.cap(dad.name)}.`);
   assert.equal(diaryRows(st, dad, diary, words, T0).at(-1).text, `Ranges with ${S.cap(mum.name)}.`);
-  for (let at = 0; at < 5; at++) S.landOwn(st, mum, "g", [dad.id, third.id], T0);
+  for (let at = 0; at < 5; at++) S.landOwn(st, mum, { ground: "g" }, [dad.id, third.id], T0);
   assert.equal(kinds(mum).filter((kind) => kind === "ranges").length, 1);
-  for (let at = 0; at < 5; at++) S.landOwn(st, third, "g", [dad.id], T0);
+  for (let at = 0; at < 5; at++) S.landOwn(st, third, { ground: "g" }, [dad.id], T0);
   assert.equal(kinds(third).filter((kind) => kind === "ranges").length, 1, "she has her first");
   assert.equal(kinds(dad).filter((kind) => kind === "ranges").length, 1, "and he keeps his first");
 });

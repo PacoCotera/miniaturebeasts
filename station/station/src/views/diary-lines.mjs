@@ -52,7 +52,8 @@ const WORDS = {
     return chapter ? fill(diary.filled, { chapter: chapter.name }) : "";
   },
   // grass on a home ground is not "the meadow" (the entry keeps its patch; an old entry has none and keeps its words)
-  spot: ({ entry, diary }) => (entry.ground === "g" && HOME_PATCHES.includes(entry.patch) ? diary.spotGrass : diary.spot[entry.ground] ?? ""),
+  spot: ({ entry, diary }) => (
+    entry.ground === "g" && HOME_PATCHES.includes(entry.patch) ? diary.spotGrass : (diary.spot[entry.ground] ?? "")),
   ranges: ({ st, entry, diary }) => fill(diary.ranges, { Name: S.cap(nameOf(st, entry.with, entry.withName)) }),
   cassette: ({ mibi, words }) => (words.hatch?.cassette && gaveOf(mibi) ? cassetteLine(words.hatch, mibi) : ""),
 };
