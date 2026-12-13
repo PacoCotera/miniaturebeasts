@@ -19,6 +19,8 @@ int room_levels(void);
 int room_pieces(int kind, const rp_t **out);
 /* Whether the ground point (fx, feet), in the window's coordinates, stands in a keep-out of level lv (the occluders' keep-outs, kept by their level). The bed's keep-out keeps its box rule in home.c. */
 int room_keep(int lv, int fx, int feet);
+int room_feat_hold(int fx, int feet);   /* inside a built feature's hold rect: no mibi stops there unless it is using the feature */
+int room_in_water(int fx, int feet);    /* inside a built feature's water outline */
 /* R4 (the rooms design §2): the levels, the walk's ground and the joins; every point in the window's coordinates, fx = box.x + w/2, feet the feet's row. Level 0 is main. */
 /* A room is chosen (room_select found a spec and a name) and the walk is on its levels; 0 with none (the walk then keeps the spec's own ground band). */
 int room_have(void);

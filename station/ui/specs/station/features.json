@@ -49,7 +49,62 @@
         186,
         107
       ],
-      "sortRow": 67
+      "sortRow": 67,
+      "waterOutline": [
+        [
+          88,
+          88
+        ],
+        [
+          112,
+          68
+        ],
+        [
+          150,
+          60
+        ],
+        [
+          200,
+          60
+        ],
+        [
+          250,
+          64
+        ],
+        [
+          282,
+          76
+        ],
+        [
+          300,
+          92
+        ],
+        [
+          278,
+          112
+        ],
+        [
+          240,
+          124
+        ],
+        [
+          190,
+          128
+        ],
+        [
+          140,
+          126
+        ],
+        [
+          104,
+          112
+        ]
+      ],
+      "hold": [
+        24,
+        26,
+        30
+      ]
     },
     "back": {
       "w": 224,
@@ -76,9 +131,64 @@
         130,
         74
       ],
-      "sortRow": 47
+      "sortRow": 47,
+      "waterOutline": [
+        [
+          62,
+          62
+        ],
+        [
+          78,
+          48
+        ],
+        [
+          105,
+          42
+        ],
+        [
+          140,
+          42
+        ],
+        [
+          175,
+          45
+        ],
+        [
+          197,
+          53
+        ],
+        [
+          210,
+          64
+        ],
+        [
+          195,
+          78
+        ],
+        [
+          168,
+          87
+        ],
+        [
+          133,
+          90
+        ],
+        [
+          98,
+          88
+        ],
+        [
+          73,
+          78
+        ]
+      ],
+      "hold": [
+        17,
+        18,
+        21
+      ]
     },
-    "note": "picture: the room piece's master at its size (room-reeds-pool-<size>-<light>-WxH, tool-graded from the signed pool, make_pieces.py); anchor: [x, y] in the picture of the pool's centre and its foot row (the spot's x and foot); water: the open water's box in the picture; stand: where a Loika's feet stand (front half of the water); sortRow: the row in the picture the pool sorts by (the water's back edge: a mibi whose feet are above it is behind the pool)"
+    "note": "picture: the room piece's master at its size (room-reeds-pool-<size>-<light>-WxH, tool-graded from the signed pool, make_pieces.py); anchor: [x, y] in the picture of the pool's centre and its foot row (the spot's x and foot); water: the open water's box in the picture; stand: where a Loika's feet stand (front half of the water); sortRow: the row in the picture the pool sorts by (the water's back edge: a mibi whose feet are above it is behind the pool) waterOutline: the open water's polygon in the picture (ripples only when her feet point lies inside it); hold: [pad x, rows above the water's back edge, rows below the pool's foot] around the water box: where a mibi who is not wading never stops, rests or sleeps (she may walk across)"
   },
   "rooms": {
     "reeds": {
@@ -115,17 +225,17 @@
   },
   "strings": {
     "title": "Add a feature",
-    "sub": "{Room} \u00b7 spot {n} of {total} \u00b7 has {has}",
+    "sub": "{Room} · spot {n} of {total} · has {has}",
     "pick": "Pick a spot",
     "build": "Build the {name}",
     "price": "it takes {min} min",
     "rowTime": "{min} min",
-    "plate": "{Name} \u00b7 {min} min",
+    "plate": "{Name} · {min} min",
     "taken": "That spot is taken",
     "done": "The {name} is built.",
     "newLine": "{Name}'s page has a new line.",
     "written": "written: {what}",
-    "foot": "{Name} \u00b7 {what}"
+    "foot": "{Name} · {what}"
   },
   "wade": {
     "oneIn": 6,
