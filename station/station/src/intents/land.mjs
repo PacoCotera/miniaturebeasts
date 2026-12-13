@@ -31,11 +31,12 @@ export function openLand(host, back = null) {
     place: 0,                    // which of the free places is ringed
     landmark: null,              // the ask for a landmark ({ patch, at }), after any patch offer
   });
-  if (!pods.offer) askLandmark(host, pods);
+  // the first time its whole view opens with someone living there: the namer asks its name, once; a landmark is asked the next time
+  const naming = !host.st.landAsked && S.tuckedAway(host.st).length;
+  if (!pods.offer && !naming) askLandmark(host, pods);
   delete host.ui.viv.landReturn;
   host.goto("pods");
-  // the first time its whole view opens with someone living there: the namer asks its name, once
-  if (!host.st.landAsked && S.tuckedAway(host.st).length) openLandNamer(host);
+  if (naming) openLandNamer(host);
 }
 
 function leave(host) {

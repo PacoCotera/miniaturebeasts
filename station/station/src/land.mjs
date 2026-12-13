@@ -84,9 +84,10 @@ export function joinPatch(st, species, cell) {
 
 // A landmark for a joined patch (land-landmark-1): each ground that has signed pieces offers three, `LANDMARKS[patch id]`, the one table:
 // { id, file (ui/assets/land/landmarks/<file>.png: a signed piece, its foot the bottom middle), tile: [column, row] (the foot stands
-// on it), foot (tiles each side of it the foot covers) }. The player picks one for good: it is saved on the patch (landmark: an id).
-// Its tile and the tiles its foot covers are blocked for standing. A ground with no table row (the meadows)
-// has no pieces yet and never asks; adding a row adds the ask there. Pieces at one tile are one spot, drawn one at a time.
+// on it), foot (tiles each side of it the foot covers) }. The player picks one for good: it is saved on the patch
+// (landmark: an id; the first patch's, on the land: st.landmark).
+// Its tile and the tiles its foot covers are blocked for standing. A ground with no table row has no pieces and never asks;
+// adding a row adds the ask there. Pieces at one tile are one spot, drawn one at a time.
 export const LANDMARKS = {
   "4-7": [
     { id: "willow", file: "willow-big", tile: [21, 11], foot: 1 },
@@ -104,18 +105,62 @@ export const LANDMARKS = {
     { id: "cairn", file: "cairn-tall", tile: [44, 18], foot: 0 },
     { id: "pine", file: "pine-great", tile: [44, 18], foot: 1 },
   ],
+  // the meadow patches: a hollow tree, a reed bank (on the bank) and a waystone, each at one tile of its own
+  "1-75": [
+    { id: "hollow", file: "hollow-tree", tile: [22, 11], foot: 1 },
+    { id: "reeds", file: "reed-bank", tile: [9, 11], foot: 0 },
+    { id: "waystone", file: "standing-stone-tall", tile: [31, 8], foot: 0 },
+  ],
+  "2-222": [
+    { id: "hollow", file: "hollow-tree", tile: [34, 4], foot: 1 },
+    { id: "reeds", file: "reed-bank", tile: [36, 13], foot: 0 },
+    { id: "waystone", file: "standing-stone-tall", tile: [25, 10], foot: 0 },
+  ],
+  "2-266": [
+    { id: "hollow", file: "hollow-tree", tile: [19, 7], foot: 1 },
+    { id: "reeds", file: "reed-bank", tile: [15, 12], foot: 0 },
+    { id: "waystone", file: "standing-stone-tall", tile: [31, 12], foot: 0 },
+  ],
+  "3-289": [
+    { id: "hollow", file: "hollow-tree", tile: [23, 10], foot: 1 },
+    { id: "reeds", file: "reed-bank", tile: [10, 16], foot: 0 },
+    { id: "waystone", file: "standing-stone-tall", tile: [9, 6], foot: 0 },
+  ],
+  "6-198": [
+    { id: "hollow", file: "hollow-tree", tile: [26, 13], foot: 1 },
+    { id: "reeds", file: "reed-bank", tile: [36, 12], foot: 0 },
+    { id: "waystone", file: "standing-stone-tall", tile: [17, 11], foot: 0 },
+  ],
+  "6-199": [
+    { id: "hollow", file: "hollow-tree", tile: [25, 20], foot: 1 },
+    { id: "reeds", file: "reed-bank", tile: [12, 12], foot: 0 },
+    { id: "waystone", file: "standing-stone-tall", tile: [21, 9], foot: 0 },
+  ],
+  "7-26": [
+    { id: "hollow", file: "hollow-tree", tile: [4, 4], foot: 1 },
+    { id: "reeds", file: "reed-bank", tile: [27, 4], foot: 0 },
+    { id: "waystone", file: "standing-stone-tall", tile: [23, 13], foot: 0 },
+  ],
+  "7-98": [
+    { id: "hollow", file: "hollow-tree", tile: [29, 10], foot: 1 },
+    { id: "reeds", file: "reed-bank", tile: [34, 14], foot: 0 },
+    { id: "waystone", file: "standing-stone-tall", tile: [19, 10], foot: 0 },
+  ],
 };
+// The first patch is not in st.patches (it never joins): its pick is kept on the land itself, st.landmark.
+const isFirst = (st, id) => id === landPatchOf(landSeed(st));
 export const landmarkOf = (st, id) => {
-  const saved = (st.patches ?? []).find((one) => one.id === id)?.landmark;
+  const saved = isFirst(st, id) ? st.landmark : (st.patches ?? []).find((one) => one.id === id)?.landmark;
   return LANDMARKS[id]?.find((one) => one.id === saved) ?? null;
 };
 // The oldest patch of the land whose ground has pieces and which has none picked (null: nothing to ask).
 export const landmarkWaiting = (st) => patchesOf(st).find((one) => LANDMARKS[one.id] && !landmarkOf(st, one.id))?.id ?? null;
 // The land with `mark` picked on the patch `id` (st itself is not changed).
-export const withLandmark = (st, id, mark) => ({
+export const withLandmark = (st, id, mark) => (isFirst(st, id) ? { ...st, landmark: mark.id } : {
   ...st, patches: (st.patches ?? []).map((one) => (one.id === id ? { ...one, landmark: mark.id } : one)),
 });
 export function setLandmark(st, id, mark) {
+  if (isFirst(st, id)) { st.landmark = mark.id; return; }
   const one = (st.patches ?? []).find((patch) => patch.id === id);
   if (one) one.landmark = mark.id;
 }

@@ -101,8 +101,9 @@ test("a landmark for each joined home ground: pieces as signed, asked for the ol
   const signed = {
     "willow-big": "1a816efa5694", "drowned-snag": "b8dfee0372a3", "river-rock-islet": "6de406322a27", "standing-stone-tall": "5e0677ffe009",
     "cairn-tall": "b44538d2797d", "pine-great": "0f774b180de3", "rock-arch-big": "bd62b6aa208e",
+    "hollow-tree": "c74d01bd8f6c", "reed-bank": "e73f8d479cf6",
   };
-  assert.deepEqual(Object.keys(LANDMARKS), ["4-7", "3-190", "2-11"], "the riverbank, the rock field and the fells have pieces");
+  assert.deepEqual(Object.keys(LANDMARKS), ["4-7", "3-190", "2-11", ...LAND_PATCHES.slice().sort()], "the home grounds and the eight meadow patches have pieces");
   for (const ones of Object.values(LANDMARKS)) for (const one of ones) {
     const file = readFileSync(path.join(dir, "landmarks", one.file + ".png"));
     assert.equal(createHash("sha256").update(file).digest("hex").slice(0, 12), signed[one.file], one.id + " is the signed file, byte for byte");
@@ -110,8 +111,12 @@ test("a landmark for each joined home ground: pieces as signed, asked for the ol
   assert.deepEqual(LANDMARKS["3-190"].map((one) => one.tile), [[12, 5], [12, 5], [12, 5]], "the rock field's three stand at one tile");
   assert.deepEqual(LANDMARKS["2-11"].map((one) => one.tile), [[44, 18], [44, 18], [44, 18]], "the fells' three stand at one tile");
   assert.deepEqual(LANDMARKS["4-7"][2].tile, [5, 14], "the islet stands in open water");
+  for (const id of LAND_PATCHES) assert.deepEqual(LANDMARKS[id].map((one) => one.id), ["hollow", "reeds", "waystone"], id + ": a hollow tree, a reed bank, a waystone");
   const st = S.freshSt("w1", 0, 1000);
-  assert.equal(landmarkWaiting(st), null, "the first meadow never asks");
+  const first = landPatchOf(landSeed(st));
+  assert.equal(landmarkWaiting(st), first, "the first patch asks (it never joins: its pick is kept on the land)");
+  setLandmark(st, first, LANDMARKS[first][1]);
+  assert.equal(landmarkWaiting(st), null); assert.equal(landmarkOf(st, first).id, "reeds"); assert.equal(st.landmark, "reeds");
   joinPatch(st, "S03", [0, -1]); assert.equal(landmarkWaiting(st), "3-190", "the rock field asks once it joins");
   setLandmark(st, "3-190", LANDMARKS["3-190"][0]); assert.equal(landmarkWaiting(st), null);
   st.patches = [{ id: "4-7", kind: "S02" }, ...st.patches];   // a riverbank that joined before landmarks, the oldest
@@ -122,7 +127,8 @@ test("a landmark for each joined home ground: pieces as signed, asked for the ol
   assert.deepEqual(patchesOf(st)[1].cell, [1, 0], "the patch keeps its place beside it");
   for (const [id, ones] of Object.entries(LANDMARKS)) for (const mark of ones) {
     const grid = patch(id).classes, [column, row] = mark.tile, tiles = Array.from({ length: 2 * mark.foot + 1 }, (_, at) => column - mark.foot + at);
-    const own = { ...st, patches: [{ id, kind: "S02", landmark: mark.id }] }, blocked = standingPatch(own, id, { classes: grid }).classes;
+    const own = LAND_PATCHES.includes(id) ? { ...st, landSeed: LAND_PATCHES.indexOf(id), landmark: mark.id, patches: [] }
+      : { ...st, patches: [{ id, kind: "S02", landmark: mark.id }] }, blocked = standingPatch(own, id, { classes: grid }).classes;
     assert.deepEqual([...blocked[row]].flatMap((letter, at) => (letter === "x" && grid[row][at] !== "x" ? [at] : [])).filter((at) => tiles.includes(at)),
       tiles.filter((at) => grid[row][at] !== "x"), id + " " + mark.id + ": its tile and the tiles its foot covers are blocked");
     for (const species of ["S01", "S02", "S03"]) for (let seed = 0; seed < 60; seed++) {
