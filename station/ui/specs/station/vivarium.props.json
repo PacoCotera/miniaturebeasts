@@ -136,6 +136,10 @@
      "type": "string",
      "description": "the collection v2 design §6: the master of its one mark on the figure (the asleep mark, the heart, the stick; the lamp for a coming-out silhouette), absent when none applies"
     },
+    "tagMark": {
+     "type": "string",
+     "description": "an elder's family mark (its master): drawn before her name in her name tag, which widens to hold it; absent for every other stage"
+    },
     "carried": {
      "type": "boolean",
      "description": "§3: the one in hand, in its own room: it pauses where it stands (its point's silhouette while the hand is elsewhere)"

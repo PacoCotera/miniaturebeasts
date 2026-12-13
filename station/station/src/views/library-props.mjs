@@ -125,7 +125,7 @@ function closeBuild(m, spec, lin, { targets, cur, mem, top, requests, req, slot,
   const slots = slotsOf(lin, C, cams, nameBelow(C, frame)).map((n) => {
     const at = { id: n.id, kind: n.kind, u: n.u, row: n.row, released: n.released };
     if (n.kind !== "mibi") return { ...at, picture: pod(sid, C.boxes[n.kind]), name: n.kind === "bud" ? Sg.growing : "" };
-    const mb = S.mibiById(st, n.mibi); return { ...at, picture: req(faceReq(st, settings, mb, sid, C.boxes.mibi[0])), name: S.cap(mb.name ?? "") };
+    const mb = S.mibiById(st, n.mibi); return { ...at, picture: req(faceReq(st, settings, mb, sid, C.boxes.mibi[0])), name: S.cap(mb.name ?? ""), ...(mb.elder && !mb.released ? { mark: slot(L3.marks.elder, [16, 16]) } : {}) };   // an elder wears the family mark on her face
   });
   const input = lineageInput(st, lin), mini = fits || compare ? "" : lineageMiniReq(req)(spec, input), node = (id) => lin.nodes.find((q) => q.id === id), n = node(cur);
   const mibiOf = (q) => (q?.kind === "mibi" ? S.mibiById(st, q.mibi) : null), mb = mibiOf(n), hm = held ? mibiOf(node(held)) : null;
@@ -159,6 +159,19 @@ function stampOf(fr, mb, req, k, bud = null) {
 }
 // The block light in one stamp: each lit chapter's block, { c (its index in the frame), rect (in the stamp's own pixels) }.
 const lightsOf = (fr, mb, lit) => { const B = stampBlocks(fr, mb.genome); return lit.filter((id) => B[id]).map((id) => ({ c: fr.chapters.findIndex((ch) => ch.id === id), rect: B[id] })); };
+// The Yours row of a young one, and the day an elder became one ("since 14 Dec", "since today"; none when the save held no clock).
+const yoursRow = (P, y) => ({ label: P.yours, value: y.span ?? P.sinceToday, since: y.floor ? (y.span ? P.orLonger : P.orBefore) : fill(P.since, { date: y.date }) });
+const sinceDay = (P, day) => (day ? (day.span ? fill(P.since, { date: day.date }) : P.sinceToday) : "");
+// The stage's value and the Yours row of a living mibi. A young one keeps Yours; an adult shows how deep her family runs (never a timer)
+// in its place; an elder also the day she became one and the young who made it so, and no age line.
+function familyRows({ st, settings, now }, mb, P, y, stage) {
+  if (S.mibiStage(st, mb, settings) === "juvenile") return y ? { yours: yoursRow(P, y) } : {};
+  const count = S.generationsBelow(st, mb, settings), elder = mb.elder, words = count === 1 ? P.generation : P.generations;
+  const yours = { label: P.below, value: fill(words, { count }), since: elder && elder.throughName ? fill(P.through, { Name: S.cap(elder.throughName) }) : "" };
+  if (!elder) return { yours };
+  const day = elder.at > 0 ? yoursLine({ since: elder.at }, now ?? Date.now()) : null;
+  return { yours, age: ["", ""], stage: { ...stage, value: sinceDay(P, day) } };
+}
 // The rows of the focused node (l3.close.panel.rows): a mibi's or the bud's portrait, name, mark, age, place, parents and stamp; the words as the strings give them, each drawn line cased (capLine).
 function rowsOf(m, spec, lin, n, { req, slot, pod, home, frame, compare }) {
   const { st, sv, settings } = m, R = spec.l3.close.panel.rows, P = spec.l3.strings.panel, sid = lin.species, fr = frameOf(sid), node = new Map(lin.nodes.map((q) => [q.id, q]));
@@ -169,11 +182,11 @@ function rowsOf(m, spec, lin, n, { req, slot, pod, home, frame, compare }) {
   else {
     const stage = S.mibiStage(st, mb, settings);
     out.portrait = req(faceReq(st, settings, mb, sid, R.portrait.size)); out.name = S.cap(mb.name ?? "");
-    out.age = [mb.released ? capLine(home.strings.stages[stage] ?? stage) : ageTurns(mb, st.turn), ""];   // a released mibi keeps its stage word; the turns count is for the living, at every stage
+    out.age = [mb.released ? capLine(home.strings.stages[stage] ?? stage) : stage === "elder" ? "" : ageTurns(mb, st.turn), ""];   // a released mibi keeps its stage word; the turns count is for the living, never an elder's (hers is the day she became one), at every stage
     if (!mb.released && !compare) {   // the stage row and the Yours row: a living mibi's in close, never a bud's, a released mibi's or compare's (compare is about looks: age is one ring move away in close; the stamp keeps its place, so the panel never reflows as the ring moves)
-      const note = stageNote(mb, st.turn, settings.adultTurns ?? S.JUVENILE_TURNS, settings.elderTurns ?? S.ELDER_TURNS), y = yoursLine(mb, m.now ?? Date.now());
+      const note = stageNote(mb, st.turn, settings.adultTurns ?? S.JUVENILE_TURNS), y = yoursLine(mb, m.now ?? Date.now());
       out.stage = { label: capLine(home.strings.stages[stage] ?? stage), value: stage === "juvenile" ? fill(P.stageYoung, { until: note.ms != null ? growIn(note.ms) : turnsUntil(note.n) }) : turnsFor(note.n) };
-      if (y) out.yours = { label: P.yours, value: y.span ?? P.sinceToday, since: y.floor ? (y.span ? P.orLonger : P.orBefore) : fill(P.since, { date: y.date }) };
+      Object.assign(out, familyRows(m, mb, P, y, out.stage));
     }
     out.now = P.places[mb.released ? "wild" : S.isAway(st, sv, mb) ? "trip" : "home"];
   }

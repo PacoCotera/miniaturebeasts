@@ -386,6 +386,7 @@
   "library.family": [
    "home-rack-pod-body-24x32",
    "home-rack-pod-crown-C01-24x32",
+   "mark-elder-16",
    "mibi-face-S01-between-between-64x64",
    "mibi-face-S01-between-dark-64x64",
    "species-mark-S01-10"
@@ -526,6 +527,7 @@
    "icon-cross-16",
    "icon-wait-16",
    "mark-cold-16",
+   "mark-elder-16",
    "mibi-juvenile-S01-redder-dark-304x312",
    "panel-chip-40x20",
    "panel-contact-shadow-128x16",

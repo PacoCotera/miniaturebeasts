@@ -38,7 +38,8 @@ export const TIER = { 1: { shield: 3 }, 2: { shield: 4 } };
 export const DOCK_MEND_FLOOR = 2;
 // What Probe tier 2 gains, as data the bench shows (the fourth is reading the deep "?"). PLACEHOLDER wording; the copywriter's lists replace the strings.
 export const TIER2_GAINS = [{ id: "reach", text: "reaches 4 cells" }, { id: "pods", text: "carries 3 pods" }, { id: "plates", text: "4 plates" }, { id: "deep", text: "reads the deep" }];
-export const JUVENILE_TURNS = 2, ELDER_TURNS = 16, CARRY_MAX = 3;   // young for 2 world turns, an adult for 16 more: an elder at turn 18 (game designer, option A)
+export const JUVENILE_TURNS = 2, CARRY_MAX = 3;   // young for 2 world turns; an elder is made by her family, never by turns
+export const ELDER_DEPTH = 7;   // generations below her (owner 2026-11-19 20:5x: "id say... 7 generations. I like 7")
 // A device clock before 2026 is unset: no `since` is written from it (normalize back-fills at the first good clock).
 export const GOOD_CLOCK = Date.UTC(2026, 0, 1);
 // The name lists live in ../../play/src/names.mjs (both devices read them): the current list es-pets-1 here, the archived en-short-1 (2026-10-27) for what pins today's English names.
@@ -81,7 +82,7 @@ export const placeAt = (place) => PLACE_AT[place] ?? "in the wild";
 export const FOUND_WORD = { meadow: "in the meadow", pond: "at the pond edge", rock: "on the rock field", wood: "in the wood", cave: "in the cave" };
 export const FIND_WORD = { shake: "as {who} shook dry", calm: "as {who} felt safe", curl: "as {who} curled up", meal: "as {who} ate well", grab: "after a grab for fruit", warm: "as {who} warmed up", dig: "in a fresh hole", fog: "in a fog bank", still: "as {who} settled", air: "as {who} aired out", slab: "it lay under a slab", ground: "it lay buried", deep: "it lay deep below", cave: "it lay buried", shed: "of {name}'s line" };   // shed: a returned mibi's pod; the words are a placeholder until the copywriter's C18 lands (owed)
 // Developer settings (their own key, never in the shared save). The economy is "decided" by default: the playtest runs on the decided prices with no free top-up on each crate (owner 2026-11-18 13:3x). "loose" stays as a developer choice; a saved "loose" the developer never chose (no economyChosen) is dropped on load (game.mjs loadSettings).
-export const DEFAULT_SETTINGS = { jump: "arrival", light: null, economy: "decided", topUp: { e: 2, d: 3, s: 4 }, sealedOpen: false, rooms: null, budScale: 1, firstBud: true, sittingWait: "hours", adultTurns: JUVENILE_TURNS, elderTurns: ELDER_TURNS, mockDelay: 20, growCap: 10, painter: "mock", instantGrowPreset: "rule", watchMs: 60000, realmSleep: false, restOn: "room" };
+export const DEFAULT_SETTINGS = { jump: "arrival", light: null, economy: "decided", topUp: { e: 2, d: 3, s: 4 }, sealedOpen: false, rooms: null, budScale: 1, firstBud: true, sittingWait: "hours", adultTurns: JUVENILE_TURNS, mockDelay: 20, growCap: 10, painter: "mock", instantGrowPreset: "rule", watchMs: 60000, realmSleep: false, restOn: "room" };
 
 export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export const plural = (n, w, p) => n + " " + (n === 1 ? w : p || w + "s");
@@ -123,7 +124,7 @@ export function freshSt(wid, turn, now = Date.now()) {
   return installBud({ schema: ST_SCHEMA, wid: wid == null ? null : wid, at: now, turn: turn || 0, e: START.e, d: START.d, s: START.s,
     tray: [], waiting: [], samples: [], accepted: [], devBay: [], known: [], met: [], knownIds: [], metIds: [], readOnce: {}, guide: {}, libSeen: {}, readEver: false, freeId: false, firstMibi: true,
     mibis: [], nextMibi: 1, nameN: 0, namesUsed: [], bud: null, rooms: 1, sheds: [], sitting: null, moments: {}, welcomeGiven: false, owed: [], doorAt: null, wish: {}, face: {}, sittingCrates: [], outbox: [],
-    dock: { docked: false, at: now }, dockN: 0, carryReqs: [], carrySeq: 0, carryRefusedSeen: 0, probe: null, mendFull: false, returned: [], log: [], dried: [], mapSeen: null, mapSeenExp: null, landSeed: seedFromText("land:" + wid + ":" + now) >>> 0 });   // landSeed: your land's own seed, made at the first run and kept (land.mjs); an older save gets one when it is first read
+    dock: { docked: false, at: now }, dockN: 0, carryReqs: [], carrySeq: 0, carryRefusedSeen: 0, probe: null, mendFull: false, returned: [], log: [], dried: [], mapSeen: null, mapSeenExp: null, landSeed: seedFromText("land:" + wid + ":" + now) >>> 0, eldersByFamily: true });   // eldersByFamily: a new game never holds an elder of the old turn clock (normalize keepOldElders runs once, on a save without it); landSeed: your land's own seed, made at the first run and kept (land.mjs); an older save gets one when it is first read
 }
 // A new player's Station (station-walk-4, picture 14): fresh, with ONE wild Loika pod waiting in the nursery, made from the world's seed and opened as any crate's pod is. An old save is never given one.
 export function newStation(wid, turn, now = Date.now()) {
@@ -265,7 +266,7 @@ export function normalize(st, now = Date.now()) {
     if (!Number.isInteger(m.since) || m.since <= 0) { delete m.since; delete m.sinceFloor; if (now >= GOOD_CLOCK) { m.since = now; m.sinceFloor = true; } }   /* an older save holds no clock for the mibi: it has been yours for at least this long, written once and never again (additive, no schema bump); an unset clock writes nothing and the first good one does */
     if (!(m.growAt > 0) && m.grownTurn == null && (st.turn | 0) - (m.born || 0) < JUVENILE_TURNS && now >= GOOD_CLOCK) m.growAt = now + GROW_UP_MS;   /* a young mibi in a save with no hatch clock counts its two hours from this load (additive, no schema bump) */
     m.plays = m.plays > 0 ? m.plays | 0 : m.tends > 0 ? m.tends | 0 : 0; if (m.grownTurn === undefined) m.grownTurn = null;   /* plays: the Companion's Play together count; an older save back-fills it once from its tends, which stay unread (additive, no schema bump) */ }
-  for (const m of st.mibis) pageOf(m);   /* her page's state: an older mibi keeps what it had read (looked, doings fully sighted); additive, no schema bump */
+  keepOldElders(st); for (const m of st.mibis) pageOf(m);   /* her page's state: an older mibi keeps what it had read (looked, doings fully sighted); additive, no schema bump */
   if (!Array.isArray(st.roomMeta)) st.roomMeta = []; if (!Array.isArray(st.finds)) st.finds = [];   /* each room's theme and settling, and the themed finds held at home (rooms-rules.json; additive, no schema bump): a room with no entry is the i-th theme, settled */
   if (!Array.isArray(st.carryReqs)) st.carryReqs = []; if (!(st.carrySeq >= 0)) st.carrySeq = 0; if (!(st.carryRefusedSeen >= 0)) st.carryRefusedSeen = 0;
   delete st.bench;   /* the bench's day ledger is gone (2026-11-03): an older save's copy is dropped, nothing else changes */
@@ -453,13 +454,83 @@ export function carryRefusal(st, sv) {
   return r ? { seq: r.seq, id: r.id, name: mibiById(st, r.id).name } : null;
 }
 export function seenCarryRefusal(st, sv) { const r = carryRefusal(st, sv); if (r) st.carryRefusedSeen = r.seq; return r; }
-// The stage, one definition on both pages (the Companion's index.html has the same text; the parity test proves they agree).
-export function stageAt(m, turn, j, e) {
-  if (m.grownTurn != null) return turn >= m.grownTurn + e ? 'elder' : 'adult';
-  const age = turn - (m.born || 0), young = m.growAt > 0 ? Date.now() < m.growAt : age < j; return young ? 'juvenile' : m.growAt > 0 || age < j + e ? 'adult' : 'elder';   // a hatched mibi grows up on the real clock (growAt, ms); one without it, on turns
+// The turn an adult became an elder by the old clock (16 turns an adult), or null: read
+// only to keep an old save's elders, never to make one.
+const OLD_ELDER_TURNS = 16;
+function oldClockElderTurn(st, mibi) {
+  const turn = stageTurn(st, mibi);
+  if (mibi.grownTurn != null) return turn >= mibi.grownTurn + OLD_ELDER_TURNS ? mibi.grownTurn + OLD_ELDER_TURNS : null;
+  const at = (mibi.born || 0) + JUVENILE_TURNS + OLD_ELDER_TURNS;
+  return !(mibi.growAt > 0) && turn >= at ? at : null;
+}
+// Written once per save (st.eldersByFamily; a new game holds it from the start), with no day and no one through whom (nothing the old clock knew).
+function keepOldElders(st) {
+  if (st.eldersByFamily) return;
+  st.eldersByFamily = true;
+  for (const mibi of st.mibis) {
+    const turn = mibi.elder ? null : oldClockElderTurn(st, mibi);
+    if (turn != null) mibi.elder = { turn, through: null, throughName: null };
+  }
+}
+// The stage: young on the clock (growAt, real ms; a mibi with none, on turns), an adult once grown, an elder once her
+// family below runs ELDER_DEPTH generations (m.elder, written by settleElders); never by turns.
+export function stageAt(m, turn, j) {
+  if (m.elder) return 'elder';
+  if (m.grownTurn != null) return 'adult';
+  const age = turn - (m.born || 0); return (m.growAt > 0 ? Date.now() < m.growAt : age < j) ? 'juvenile' : 'adult';   // a hatched mibi grows up on the real clock (growAt, ms); one without it, on turns
 }
 export const GROW_UP_MS = 2 * 3600 * 1000;   // a young mibi grows up two real hours after it hatched (owner 2026-11-18 14:3x, 11-19 14:11)
-export const mibiStage = (st, m, settings = DEFAULT_SETTINGS) => stageAt(m, stageTurn(st, m), settings.adultTurns ?? JUVENILE_TURNS, settings.elderTurns ?? ELDER_TURNS);   // a tucked-away mibi's clocks are stopped (stageTurn)
+export const mibiStage = (st, m, settings = DEFAULT_SETTINGS) => stageAt(m, stageTurn(st, m), settings.adultTurns ?? JUVENILE_TURNS);   // a tucked-away mibi's clocks are stopped (stageTurn)
+// The family below a mibi: the longest line of grown young that runs down from her, parent to young, through either parent.
+// Her young count once they are grown (a pod, a bud or a young still growing does not); a young let go while still young never
+// counts. The pedigree is walked through the records of mibis let go too.
+const countsAsYoung = (st, child, settings) => (child.released ? !child.releasedYoung : mibiStage(st, child, settings) !== "juvenile");
+function youngOf(st, settings) {
+  const kids = new Map();
+  for (const child of st.mibis.filter((one) => countsAsYoung(st, one, settings))) {
+    for (const parent of (child.parents || []).filter((one) => one && one.id != null)) {
+      kids.set(parent.id, [...(kids.get(parent.id) || []), child]);
+    }
+  }
+  return kids;
+}
+function grownYoung(st, settings) {
+  const kids = youngOf(st, settings), down = new Map();
+  const line = (id, seen) => {
+    if (down.has(id) || seen.has(id)) return down.get(id) ?? 0;
+    seen.add(id);
+    const depth = Math.max(0, ...(kids.get(id) || []).map((child) => 1 + line(child.id, seen)));
+    seen.delete(id); down.set(id, depth); return depth;
+  };
+  return { line: (id) => line(id, new Set()), kids };
+}
+// The mibi at the seventh step of her deepest line: the young who made the seventh generation (the lowest id when several do).
+function throughOf(mibi, fam) {
+  let cur = mibi;
+  for (let step = 1; step <= ELDER_DEPTH && cur; step++) {
+    const deep = (child) => fam.line(child.id) >= ELDER_DEPTH - step;
+    cur = (fam.kids.get(cur.id) || []).filter(deep).sort((first, second) => first.id - second.id)[0];
+  }
+  return cur ?? null;
+}
+// How deep her family runs now, never less than it has been (mibi.below: young let go or tucked away take nothing from it).
+export function generationsBelow(st, mibi, settings = DEFAULT_SETTINGS, fam = grownYoung(st, settings)) {
+  return Math.max(mibi.below | 0, fam.line(mibi.id));
+}
+// The moment her family reaches seven generations deep, an adult becomes an elder for good: mibi.elder = { turn, at, through,
+// throughName } and a line in her diary. Returns the mibis that turned.
+export function settleElders(st, settings = DEFAULT_SETTINGS, now = Date.now()) {
+  const fam = grownYoung(st, settings), turned = [];
+  for (const mibi of st.mibis.filter((one) => !one.released)) {
+    const depth = fam.line(mibi.id); if (depth > (mibi.below | 0)) mibi.below = depth;
+    if (mibi.elder || depth < ELDER_DEPTH || mibiStage(st, mibi, settings) === "juvenile") continue;
+    const via = throughOf(mibi, fam), at = now >= GOOD_CLOCK ? { at: now } : {};
+    mibi.elder = { turn: st.turn | 0, ...at, through: via?.id ?? null, throughName: via?.name ?? null };
+    diaryNote(st, mibi, { kind: "elder", through: mibi.elder.through, throughName: mibi.elder.throughName }, now);
+    logEv(st, mibi.name + " is an elder now"); turned.push(mibi);
+  }
+  return turned;
+}
 // Who walked with a trip record: its carried set, else (an older record) its partner.
 export const tripCarried = (rec) => (Array.isArray(rec.carried) ? rec.carried : rec.partner != null ? [rec.partner] : []);
 export const tierNow = (st, sv) => (st.probe && st.probe.tier) || (sv && sv.tier) || 1;
@@ -1288,7 +1359,7 @@ export function returnMibiBlock(st, sv, m) {
 }
 export function returnMibi(st, sv, m, settings = DEFAULT_SETTINGS) {
   const b = returnMibiBlock(st, sv, m); if (b) return { ok: false, why: b };   // the block is the Wild module's context, not a plate
-  m.released = true; m.releasedAt = st.turn; m.room = m.slot = null;   // pays nothing (owner 2026-10-28 23:16): the shed pod of its line is its only gift;   // its place is free at once
+  m.releasedYoung = mibiStage(st, m, settings) === "juvenile" || undefined; m.released = true; m.releasedAt = st.turn; m.room = m.slot = null;   // pays nothing (owner 2026-10-28 23:16): the shed pod of its line is its only gift;   // its place is free at once
   if (!Array.isArray(st.releases)) st.releases = [];
   st.releases.push({ id: m.id, name: m.name, sp: m.sp, species: m.species, k: m.from?.k ?? null, g: m.from?.g ?? null, code: m.code, turn: st.turn }); if (st.releases.length > 30) st.releases.shift();
   // the shed pod of its line (owner 2026-10-26 16:33): due no sooner than the later of its growing up and its release, plus two turns; its kinship no lower than the mibi's own

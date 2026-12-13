@@ -14,17 +14,17 @@ import { setAges, mibiStage, canWalk, walkAll } from "../../exploration/src/logi
 test("the preset is one object: the Station's settings, each a cut of a wait the game keeps in play", () => {
   const s = PLAYTEST.settings;
   assert.equal(T.sittingWaitMs(s), 60000, "the Sitting waits a minute"); assert.equal(T.SITTING_WAIT_MS.hours, 3 * 3600000, "in play it is three hours");
-  assert.ok(s.budScale > 1 && s.adultTurns < S.JUVENILE_TURNS && s.elderTurns < S.ELDER_TURNS && s.watchMs < S.DEFAULT_SETTINGS.watchMs && s.mockDelay < S.DEFAULT_SETTINGS.mockDelay);
+  assert.ok(s.budScale > 1 && s.adultTurns < S.JUVENILE_TURNS && s.elderTurns === undefined && s.watchMs < S.DEFAULT_SETTINGS.watchMs && s.mockDelay < S.DEFAULT_SETTINGS.mockDelay);
   assert.equal(PLAYTEST.careDayMs, undefined, "no care day: a bond is three plays together, one a world turn, in play and under the preset alike");
   assert.ok(Object.isFrozen(PLAYTEST) && Object.isFrozen(PLAYTEST.settings));
 });
 
 test("the game's own defaults are untouched, and the preset turns on from the Options panel's setting only", () => {
   const D = S.DEFAULT_SETTINGS;
-  assert.deepEqual([D.sittingWait, D.budScale, D.adultTurns, D.elderTurns, D.watchMs, D.mockDelay, D.playtest], ["hours", 1, 2, 16, 60000, 20, undefined]);
+  assert.deepEqual([D.sittingWait, D.budScale, D.adultTurns, D.watchMs, D.mockDelay, D.playtest], ["hours", 1, 2, 60000, 20, undefined]);
   assert.equal(playtestOn({ playtest: true }), true); assert.equal(playtestOn({ dev: true }), false); assert.equal(playtestOn({}), false); assert.equal(playtestOn(), false, "no page, no preset");
   assert.deepEqual(withPlaytest(D, false), D); assert.equal(withPlaytest(D, true).sittingWait, "minute"); assert.equal(D.sittingWait, "hours", "a copy: the defaults are not changed");
-  setS({ turn: 1 }); setAges(2, 16); assert.equal(mibiStage({ born: 0 }), "juvenile", "the Companion keeps the game's 2 and 16"); setAges(PLAYTEST.settings.adultTurns, PLAYTEST.settings.elderTurns); assert.equal(mibiStage({ born: 0 }), "adult", "and takes the preset's ages under the playtest option"); setAges(2, 16);
+  setS({ turn: 1 }); setAges(2, 16); assert.equal(mibiStage({ born: 0 }), "juvenile", "the Companion keeps the game's 2 and 16"); setAges(PLAYTEST.settings.adultTurns, 16); assert.equal(mibiStage({ born: 0 }), "adult", "and takes the preset's ages under the playtest option"); setAges(2, 16);
 });
 
 // the Companion's care under the preset: its own rules (exploration/src/logic/care.mjs) with the preset's ages, on a driven clock
@@ -32,7 +32,7 @@ test("care under the preset: Play together is once a world turn, with no clock; 
   t.mock.timers.enable({ apis: ["Date"], now: Date.UTC(2026, 10, 8, 12, 0, 10) });
   for (const on of [true, false]) {
     const m = { id: 1, name: "Dot", born: 4, plays: 0, grownTurn: null, bonded: false };
-    setS({ exp: null, turn: 5, carried: [1], mibis: [m], log: [] }); setAges(on ? PLAYTEST.settings.adultTurns : 2, on ? PLAYTEST.settings.elderTurns : 16);
+    setS({ exp: null, turn: 5, carried: [1], mibis: [m], log: [] }); setAges(on ? PLAYTEST.settings.adultTurns : 2, 16);
     assert.ok(walkAll()); assert.equal(walkAll(), null, "the second play waits for a world turn, not for a clock"); t.mock.timers.tick(7 * 24 * 3600000); assert.equal(canWalk(), false, "days pass: still the same turn");
     for (let n = 2; n <= 3; n++) { CS.turn++; assert.ok(walkAll()); }
     assert.equal(m.bonded, true, "three plays bond (preset " + on + ")");

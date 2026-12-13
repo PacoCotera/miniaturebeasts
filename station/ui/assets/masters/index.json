@@ -523,7 +523,7 @@
   "mark-companion-outline-16": {"group":"collection","w":16,"h":16,"bytes":109,"sha":"0b6c1cf5196e","status":"new"},
   "mark-companion-solid-16": {"group":"collection","w":16,"h":16,"bytes":122,"sha":"5d3e88bdaa58","status":"new"},
   "mark-dock-24x24": {"group":"pods","w":24,"h":24,"bytes":866,"sha":"c867103fe99d"},
-  "mark-elder-16": {"group":"collection","w":16,"h":16,"bytes":98,"sha":"b8d35d649d36","status":"new"},
+  "mark-elder-16": {"group":"collection","w":16,"h":16,"bytes":111,"sha":"db408a8fa66c","status":"new"},
   "mark-first-16x16": {"group":"pods","w":16,"h":16,"bytes":147,"sha":"b2b3b00ed063"},
   "mark-guide-16": {"group":"pods","w":16,"h":16,"bytes":508,"sha":"23329c26a29a"},
   "mark-heart-16": {"group":"collection","w":16,"h":16,"bytes":150,"sha":"134eea6aec9c","status":"new"},

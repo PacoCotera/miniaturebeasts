@@ -4,7 +4,9 @@
 // in intents/*, the props in host.mjs.
 import { PALETTE, clock, motion } from "./pixels.mjs";
 import { ICON } from "./art.mjs";
-import { G, FX, UI, SPECS, IDLE_MS, readStored, stationSeconds, loadSettings, LAYER } from "./game.mjs";
+import { G, FX, UI, SPECS, IDLE_MS, readStored, stationSeconds, loadSettings, LAYER, msg } from "./game.mjs";
+import * as S from "./state.mjs";
+import { fill } from "./views/words.mjs";
 import { lightOf } from "./views/home-props.mjs";
 import { stepOfKey } from "./light-curve.mjs";
 import { useCurve } from "./light-grade.mjs";
@@ -189,12 +191,26 @@ export function render() {
 }
 let errN = 0;
 const held = (fn) => { try { fn(); } catch (err) { if (!holdOn(err)) throw err; } };   // a picture or land file not in yet: asked for, the next frame goes on
+// A family that reaches seven generations makes an elder (state.settleElders): looked at once a second, and at the first
+// frame for one who turned while the Station was away. Each says its one message, one after another.
+let eldersAt = -1e9, eldersSaid = [], eldersSaidAt = -1e9;
+const ELDER_MSG_MS = 4000;
+function watchElders(time) {
+  if (G.ready && G.st && time - eldersAt >= 1000) {
+    eldersAt = time;
+    const turned = S.settleElders(G.st, G.settings, Date.now());
+    if (turned.length) CORE.host.save();
+    for (const one of turned) eldersSaid.push(fill(SPECS.frame.strings.elderNow, { Name: S.cap(one.name) }));
+  }
+  if (eldersSaid.length && time - eldersSaidAt >= ELDER_MSG_MS + 200) { eldersSaidAt = time; msg(eldersSaid.shift(), ELDER_MSG_MS); }
+}
 // One frame of the loop at time t (dt since the last): the bench trickle, the motion proof's scene, Idle's entry, then the props, the face's frame and the host's.
 export function tick(t, dt) {
   const H = CORE.host;
   watchHabitat(H, dt);   // the bench trickle (before the Idle check: Idle watches nothing): one mibi up close, rest or meet, not carried (habitat.json rules.watch)
   if (watchHolds(H)) H.ui.lastInput = Math.max(H.ui.lastInput, t);   // a watch that has still to pay is the player being there
   if (landCloseHolds(H)) H.ui.lastInput = Math.max(H.ui.lastInput, t);   // Your land's close view is open: the player is watching her walk
+  watchElders(t);
   held(() => { followTick(H, dt); restTick(H, dt); });   // your land: she walks in the close view and at rest (land.mjs, land-rest.mjs)
   sceneTick(t);   // the motion proof's scene, when one plays (motion-scene.mjs)
   held(() => frameIntents.idleTick(H, t, IDLE_MS));   // frame.json idle.enter: a minute without a press, never in a hold or an arrival

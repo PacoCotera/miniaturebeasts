@@ -68,7 +68,7 @@ export function stateLinesOf(st, sv, m, settings, Sg) {
   if (!S.inStore(m) && !S.isCarried(st, sv, m)) { const rest = restWords(st, Sg.why, m); if (rest) return [rest]; }
   const one = stateWords(st, sv, m, settings, Sg);
   if (one && one === S2.away && S2.awayLines) return S2.awayLines.slice();   // "away with the Companion" is wider than the card's 108 px line: its own two-line form, never clipped
-  return one ? [one] : [];
+  return one ? one.split("\n") : [];   // an elder's two lines
 }
 // A partner's state on the pair card, the card's state form: each part its own line
 export function pairStateLines(why, st, x, settings, Sg) {

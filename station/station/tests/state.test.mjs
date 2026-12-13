@@ -462,12 +462,12 @@ test("T2 the care fixture (Station half): the swap request becomes an add, old b
   const raw = careFixture(), once = S.normalize(S.migrate(raw.st, 777, raw)), twice = S.normalize(S.migrate(structuredClone(once), 778, raw));
   assert.equal(once.schema, S.ST_SCHEMA); assert.deepEqual(once.carryReqs, [{ seq: 1, op: "add", id: 3 }]); assert.equal(once.carrySeq, 1); assert.equal("withReq" in once, false);
   const [dot, moss, fig] = once.mibis;
-  assert.deepEqual([dot.plays, dot.grownTurn], [0, null], "an old bonded adult stays adult on the clock: elder at born + 18"); assert.deepEqual([moss.plays, moss.grownTurn], [0, null], "an old bonded juvenile is on the clock too"); assert.equal(fig.grownTurn, null); assert.equal(fig.bonded, false); assert.equal(fig.bondCare, undefined, "no old care field is added");
+  assert.deepEqual([dot.plays, dot.grownTurn], [0, null], "an old bonded adult stays adult on the clock"); assert.deepEqual([moss.plays, moss.grownTurn], [0, null], "an old bonded juvenile is on the clock too"); assert.equal(fig.grownTurn, null); assert.equal(fig.bonded, false); assert.equal(fig.bondCare, undefined, "no old care field is added");
   assert.deepEqual(twice, once, "run twice: the same JSON");
   assert.deepEqual(S.carriedIds(once, raw), [1], "no `carried` yet: the old `with` is read"); assert.deepEqual(S.carriedIds(once, { ...raw, carried: [1], with: undefined }), [1]);
   const stages = (m) => Array.from({ length: 11 }, (_, i) => S.mibiStage({ ...once, turn: 4 + i }, m));
-  assert.deepEqual(stages(dot), Array.from({ length: 11 }, () => "adult"), "Dot: adult through turn 14, elder at 18"); assert.equal(S.mibiStage({ ...once, turn: 17 }, dot), "adult"); assert.equal(S.mibiStage({ ...once, turn: 18 }, dot), "elder");
-  assert.deepEqual(stages(moss), Array.from({ length: 11 }, () => "juvenile"), "Moss: a bonded juvenile, born 3: two real hours from the load, turns do not grow it (#83)"); assert.deepEqual(stages(fig), Array.from({ length: 11 }, () => "adult")); assert.equal(S.mibiStage({ ...once, turn: 18 }, fig), "adult"); assert.equal(S.mibiStage({ ...once, turn: 19 }, fig), "elder", "born 1: elder at 19");
+  assert.deepEqual(stages(dot), Array.from({ length: 11 }, () => "adult"), "Dot: adult through turn 14"); assert.equal(S.mibiStage({ ...once, turn: 18 }, dot), "adult", "no clock makes an elder");
+  assert.deepEqual(stages(moss), Array.from({ length: 11 }, () => "juvenile"), "Moss: a bonded juvenile, born 3: two real hours from the load, turns do not grow it (#83)"); assert.deepEqual(stages(fig), Array.from({ length: 11 }, () => "adult")); assert.equal(S.mibiStage({ ...once, turn: 19 }, fig), "adult", "born 1: still an adult at 19");
 });
 test("the care step keeps an unapplied request as an add and drops an applied one; a mibi the Companion already carries is not asked for twice", () => {
   const raw = careFixture(); raw.st.withReq = { id: 3, seq: 2 }; raw.withSeen = 2; assert.deepEqual(S.migrate(structuredClone(raw.st), 1, raw).carryReqs, [], "applied");
@@ -514,14 +514,16 @@ test("T7 the refusal plate: the newest unseen 'full' refusal of a Station mibi s
   assert.equal(S.carryRefusal(st, svOf({ carryRefused: [{ seq: 9, id: 404, why: "full" }] })), null, "a refusal of a mibi that is not a Station mibi");
   const s2 = adults(2), svb = svOf({ carryRefused: [{ seq: 1, id: s2.mibis[0].id, why: "full" }, { seq: 2, id: s2.mibis[1].id, why: "full" }] }); assert.equal(S.carryRefusal(s2, svb).id, s2.mibis[1].id, "the newest full"); S.seenCarryRefusal(s2, svb); assert.equal(S.carryRefusal(s2, svb), null, "every refusal up to it is seen");
 });
-test("T6 stageAt (Station): the clock grows every young mibi, bonded or not; adultTurns moves the clock path only", () => {
-  const E = S.ELDER_TURNS, J = S.JUVENILE_TURNS;
-  for (const [j, bondedAt] of [[2, 5], [1, 5], [0, 5]]) { const m = { born: 0, bonded: true, grownTurn: 2 }; assert.equal(S.stageAt(m, 17, j, E), "adult"); assert.equal(S.stageAt(m, 18, j, E), "elder", "bonded at turn 5 → grownTurn 2, elder at 18, whatever adultTurns is"); void bondedAt; }
-  assert.equal(S.stageAt({ born: 0, bonded: true, grownTurn: null }, 14, J, E), "adult", "a bonded young mibi grows on the clock like any other");
-  assert.deepEqual([0, 1, 2, 17, 18].map((t) => S.stageAt({ born: 0, bonded: false, grownTurn: null }, t, J, E)), ["juvenile", "juvenile", "adult", "adult", "elder"]);
-  assert.equal(S.stageAt({ born: 0, grownTurn: null, bonded: false }, 2, 3, E), "juvenile"); assert.equal(S.stageAt({ born: 0, grownTurn: null, bonded: false }, 3, 3, E), "adult"); assert.equal(S.stageAt({ born: 0, grownTurn: null, bonded: false }, 19, 3, E), "elder", "elder follows adultTurns on the clock path");
-  const st = adults(1); st.turn = 19; st.mibis[0].born = 0; assert.equal(S.mibiStage(st, st.mibis[0], { ...settings, adultTurns: 3 }), "elder"); assert.equal(S.mibiStage(st, st.mibis[0]), "elder");
+test("T6 stageAt (Station): the clock grows every young mibi, bonded or not; adultTurns moves the clock path only; no clock makes an elder", () => {
+  const J = S.JUVENILE_TURNS;
+  for (const j of [2, 1, 0]) { const m = { born: 0, bonded: true, grownTurn: 2 }; assert.equal(S.stageAt(m, 17, j), "adult"); assert.equal(S.stageAt(m, 400, j), "adult"); }
+  assert.equal(S.stageAt({ born: 0, bonded: true, grownTurn: null }, 14, J), "adult", "a bonded young mibi grows on the clock like any other");
+  assert.deepEqual([0, 1, 2, 17, 18, 400].map((t) => S.stageAt({ born: 0, bonded: false, grownTurn: null }, t, J)), ["juvenile", "juvenile", "adult", "adult", "adult", "adult"]);
+  assert.equal(S.stageAt({ born: 0, grownTurn: null, bonded: false }, 2, 3), "juvenile"); assert.equal(S.stageAt({ born: 0, grownTurn: null, bonded: false }, 3, 3), "adult");
+  assert.equal(S.stageAt({ born: 0, elder: { turn: 1 } }, 0, J), "elder", "a family elder");
+  const st = adults(1); st.turn = 19; st.mibis[0].born = 0; assert.equal(S.mibiStage(st, st.mibis[0], { ...settings, adultTurns: 3 }), "adult"); assert.equal(S.mibiStage(st, st.mibis[0]), "adult");
 });
+
 test("the Station's own care rules: a carried, pending or bonded mibi is not returned; carried mibis are not watched; there is no bond line in need()", () => {
   const st = adults(4), [a, b, c, d] = st.mibis, sv = svOf({ carried: [a.id] }); st.carryReqs = [{ seq: 1, op: "add", id: b.id }]; st.carrySeq = 1; c.bonded = true; c.grownTurn = 2;
   assert.equal(S.returnMibiBlock(st, sv, a), "already with you"); assert.equal(S.returnMibiBlock(st, sv, b), "goes at the next dock"); assert.match(S.returnMibiBlock(st, sv, c), /bonded/); assert.equal(S.returnMibiBlock(st, sv, d), "", "an unbonded adult at home may be returned");

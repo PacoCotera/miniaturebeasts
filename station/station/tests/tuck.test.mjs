@@ -28,7 +28,7 @@ test("tuck away: the place frees at once, nothing is spent, the land gains one a
   assert.deepEqual(S.freePlace(st, settings, room), { room, slot }, "its place is free at once");
   assert.equal(S.homeMibis(st, docked).includes(m), false, "not at home: not drawn in a room, the rail, Home or Idle");
   const stage = S.mibiStage(st, m, settings); st.turn += 40;
-  assert.equal(S.mibiStage(st, m, settings), stage, "it does not age: still an adult 40 turns on (an elder at 18)");
+  assert.equal(S.mibiStage(st, m, settings), stage, "it does not age: still an adult 40 turns on");
   assert.equal(S.stageTurn(st, m), 5, "its clocks read the turn it went away at");
 });
 test("tuck away is refused with its reason: a traveller, the last at home, one already on the land", () => {
@@ -60,7 +60,7 @@ test("bring back needs a free place; the land has no limit: any number may be tu
 });
 test("bonded, young, elder: each may be tucked away and keeps what it is; a bond is never lost", () => {
   const st = world(4), [a, b, c] = st.mibis;
-  a.bonded = true; a.bondCare = 3; b.born = st.turn; c.grownTurn = st.turn - 30;
+  a.bonded = true; a.bondCare = 3; b.born = st.turn; c.grownTurn = st.turn - 30; c.elder = { turn: st.turn - 12, through: null, throughName: null };
   assert.equal(S.mibiStage(st, b, settings), "juvenile"); assert.equal(S.mibiStage(st, c, settings), "elder");
   for (const m of [a, b, c]) assert.equal(S.tuckAway(st, docked, m).ok, true);
   st.turn += 10; assert.equal(a.bonded, true); assert.equal(S.mibiStage(st, b, settings), "juvenile", "a young one stays young"); assert.equal(S.mibiStage(st, c, settings), "elder");
