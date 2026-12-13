@@ -5,7 +5,7 @@
 // diary beside her (pods.diary = { first (the row at the top), max }; the stage is carried left so she stays in view, holdCam) and ✓ again
 // closes it; the green key there opens her card, the list's own (the Vivarium's wall filtered to the land, her card up with the ring on
 // Bring back, seeHer); that card's Bring back returns here (viv.landReturn holds the room the land was opened from, intents/vivarium.mjs).
-import { landSeed, landPatchOf, walkNext, joinPatch, dryNear } from "../land.mjs";
+import { landSeed, landPatchOf, walkNext, joinPatch, freePlaces, dryNear } from "../land.mjs";
 import { landPatch } from "../land-files.mjs";
 import * as S from "../state.mjs";
 import { openLandCard } from "./vivarium.mjs";
@@ -28,6 +28,7 @@ export function openLand(host, back = null) {
     view: "land", follow: null, diary: null, page: null, only: null, arrival: null, pageBack: null, landBack: back ?? { ...host.ui.viv },
     waits: false,
     offer: waitingOf(host.st),   // a kind is home with no patch of its own: the whole view draws back and offers one
+    place: 0,                    // which of the free places is ringed
   });
   delete host.ui.viv.landReturn;
   host.goto("pods");
@@ -271,12 +272,17 @@ function diaryKey(pods, verb) {
   return true;
 }
 
-// The offer (land-patch-1): ✓ "Join here" joins the patch for good and rings the first of the kind on it; ← "Not yet" joins nothing (the
-// offer comes again the next time the land is opened: there is no free key for it on the whole view). Other keys do nothing.
-function offerKey(host, pods, verb) {
-  if (verb === "confirm") {
-    const kind = pods.offer; pods.offer = null;
-    if (!joinPatch(host.st, kind)) return;
+// The offer (land-places-1): ← and → ring another of the free places (a tap on an outline rings it); ✓ "Join here" joins the patch at the
+// ringed place for good and rings the first of the kind on it; ← "Not yet" joins nothing (the offer comes again the next time the land is
+// opened: there is no free key for it on the whole view). Other keys do nothing.
+function offerKey(host, pods, verb, target) {
+  const free = freePlaces(host.st), touched = /^place\.(\d+)$/.exec(target ?? "");
+  if (touched) { if (+touched[1] < free.length) pods.place = +touched[1]; return; }
+  if (verb === "step:left" || verb === "step:right") {
+    pods.place = (Math.min(pods.place ?? 0, free.length - 1) + (verb === "step:right" ? 1 : -1) + free.length) % free.length;
+  } else if (verb === "confirm") {
+    const kind = pods.offer, ringed = free[Math.min(pods.place ?? 0, free.length - 1)]; pods.offer = null;
+    if (!joinPatch(host.st, kind, ringed.cell)) return;
     host.save();
     const mine = mibisHere(host).find((one) => one.species === kind);
     if (mine) pods.landRing = mine.id;
@@ -285,7 +291,7 @@ function offerKey(host, pods, verb) {
 
 export function landIntent(host, target, verb) {
   const pods = podsOf(host);
-  if (pods.offer) { offerKey(host, pods, verb); return; }
+  if (pods.offer) { offerKey(host, pods, verb, target); return; }
   if (pods.diary && diaryKey(pods, verb)) return;
   if (verb === "back" && pods.follow) { pods.follow = null; return; }   // ← from the close view: the whole view, the ring on her
   if (verb === "back") { const back = leave(host); if (back) Object.assign(host.ui.viv, back, { prev: null }); return; }
@@ -297,16 +303,7 @@ export function landIntent(host, target, verb) {
 // The pad: in the close view the next or the previous one is followed, on the whole view the ring moves.
 function stepLand(host, pods, mibis, dir) {
   if (pods.follow) { stepInView(host, pods, mibis, dir); return; }
-  const to = ringStep(onPatch(mibis, pods.landRing), pods.landRing, dir) ?? crossOver(mibis, pods.landRing, dir);
+  const to = ringStep(mibis, pods.landRing, dir);
   if (to != null) { pods.landRing = to; pods.waits = false; }
 }
 
-// The ring goes on to the other patch's mibis: right or down to the next patch, left or up to the one before, landing on the mibi
-// nearest the side it comes from.
-function crossOver(mibis, ring, dir) {
-  const here = ringedOf(mibis, ring); if (!here) return null;
-  const step = { right: 1, down: 1, left: -1, up: -1 }[dir]; if (!step) return null;
-  const there = mibis.filter((one) => one.pi === here.pi + step); if (!there.length) return null;
-  const order = [...there].sort(byLand);
-  return (step > 0 ? order[0] : order[order.length - 1]).id;
-}

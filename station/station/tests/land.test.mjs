@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import * as S from "../src/state.mjs";
 import { failures_of, ponds_of } from "../../../tools/land-patches/rules.mjs";
 import { landSeed, landPatchOf, spotOf, LAND_PATCHES, HOME_PATCHES, LIKES, JOIN_ORDER } from "../src/land.mjs";
-import { patchesOf, patchFor, joinFor, joinPatch, waitingKind } from "../src/land.mjs";
+import { patchesOf, patchFor, joinFor, joinPatch, waitingKind, freePlaces } from "../src/land.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), dir = path.resolve(here, "../../ui/assets/land");
 const patch = (id) => JSON.parse(readFileSync(path.join(dir, `land-${id}.json`), "utf8"));
@@ -72,8 +72,22 @@ test("a second patch joins for a kind that comes home: one patch a kind, the fir
     const shipped = [...LAND_PATCHES, ...HOME_PATCHES];
     assert.ok(id && id !== first && shipped.includes(id), kind + " joins a shipped patch that is not on the land");
   }
-  const id = joinPatch(st, "S03");
+  const id = joinPatch(st, "S03", [0, -1]);
   assert.equal(patchFor(st, "S03"), id); assert.equal(patchFor(st, "S01"), first); assert.equal(patchFor(st, "S02"), first);
   assert.equal(joinFor(st, "S03"), null, "joined for good: nothing more to offer for it"); assert.equal(joinPatch(st, "S03"), null);
   assert.ok(joinFor(st, "S07") !== id, "a patch already on the land does not join again");
+});
+
+test("a joining patch picks one of three places: east, north, west of the first, then beside the others; its place is kept", () => {
+  const st = S.freshSt("w1", 0, 1000), first = landPatchOf(landSeed(st));
+  assert.deepEqual(freePlaces(st).map((one) => [one.cell, one.side, one.by]), [[[1, 0], "east", first], [[0, -1], "north", first], [[-1, 0], "west", first]]);
+  const id = joinPatch(st, "S03", [0, -1]);
+  assert.deepEqual(patchesOf(st).map((one) => one.cell), [[0, 0], [0, -1]]);
+  assert.deepEqual(freePlaces(st).map((one) => one.cell), [[1, 0], [-1, 0], [0, 1]], "the first patch's free sides first, in order");
+  joinPatch(st, "S02", [1, 0]);
+  const places = freePlaces(st);
+  assert.deepEqual(places.map((one) => [one.cell, one.by]), [[[-1, 0], first], [[0, 1], first], [[1, -1], id]], "then the free places beside the others, nearest first");
+  assert.deepEqual(places.map((one) => one.side), ["west", "south", "east"]);
+  const old = S.freshSt("w1", 0, 1000); old.patches = [{ id: "4-7", kind: "S02" }, { id: "3-190", kind: "S03" }];
+  assert.deepEqual(patchesOf(old).map((one) => one.cell), [[0, 0], [1, 0], [2, 0]], "a patch joined before places sits in the row to the east");
 });
