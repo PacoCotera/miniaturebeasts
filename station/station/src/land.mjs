@@ -108,7 +108,7 @@ export const LANDMARKS = {
   // the meadow patches: a hollow tree, a reed bank (on the bank) and a waystone, each at one tile of its own
   "1-75": [
     { id: "hollow", file: "hollow-tree", tile: [22, 11], foot: 1 },
-    { id: "reeds", file: "reed-bank", tile: [2, 9], foot: 0 },
+    { id: "reeds", file: "reed-bank", tile: [9, 11], foot: 0 },
     { id: "waystone", file: "standing-stone-tall", tile: [31, 8], foot: 0 },
   ],
   "2-222": [
