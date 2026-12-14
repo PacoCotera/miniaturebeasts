@@ -104,7 +104,10 @@ stationEl.addEventListener("contextmenu", (e) => e.preventDefault());
   window.addEventListener("pointerdown", (event) => {
     if (!pointed(event)) return; ids.add(event.pointerId);
     if (ids.size > 1) { one = null; return; }
-    if (onGlass(event)) { one = { id: event.pointerId, at: performance.now(), ...panel(event), go: true, gesture: ++gestures }; careTouch(one.x, one.y, true); }
+    if (onGlass(event)) {
+      one = { id: event.pointerId, at: performance.now(), ...panel(event), go: true, gesture: ++gestures };
+      careTouch(Object.values(panel(event)), true);
+    }
   }, true);
   window.addEventListener("pointermove", (event) => {
     if (!one || event.pointerId !== one.id) return;
@@ -114,7 +117,7 @@ stationEl.addEventListener("contextmenu", (e) => e.preventDefault());
   }, true);
   const end = (event, lifted) => {
     if (event.pointerType !== "touch" && event.pointerType !== "mouse") return; ids.delete(event.pointerId);
-    if (one && event.pointerId === one.id) careTouch(0, 0, false);   // a finger lifted off her: the care hold ends
+    if (one && event.pointerId === one.id) careTouch(null, false);   // a finger lifted off her: the care hold ends
     if (!one || event.pointerId !== one.id) return;
     const point = panel(event), start = one; one = null;
     const still = Math.hypot(point.x - start.x, point.y - start.y) <= TAP_PX, quick = performance.now() - start.at <= TAP_MS;

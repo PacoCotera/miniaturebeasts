@@ -79,18 +79,22 @@ export function habitatBuild(m, spec, frame, home, sittingSpec = null, pods = nu
   const roomOf = shown.room ?? st.face?.room ?? 0, near = nearOf(req, roomOf, m.light);   // the room of the mibi up close: its near view of the light (544 × 408)
   regions.glass = { picture: near };
   regions.room = { id: roomIds(roomOf, m.light).id, base: near, pieces: {} };   // the near view is the room's picture here; the pieces stand in the painting, not up close
-  const careK = !out && m.care && C.hasCare(shown) && String(m.care.id) === String(shown.id) ? C.kindOf(shown) : null;   // the care moment up close (care.mjs): her kind's pose, large
+  // the care moment up close: her kind's pose, large
+  const careK = !out && m.care && C.hasCare(shown) && String(m.care.id) === String(shown.id) ? C.kindOf(shown) : null;
   regions.resident = out
     ? { id: sid, name: shown.name, stage, picture: "", waiting: false, out: slot("mark-out-with-companion-64x96", R.resident.out.rect.slice(2), "the out mark master (pods/; R4b-1b: the glass shows the Companion, not the mibi)") }   // out with the Companion: no mibi in the scene; the out mark stands at resident.out.rect, so the empty glass does not read as an invisible mibi
-    : { id: sid, name: shown.name, stage, picture: mibiReq(req, st, shown, R.resident.rect.slice(2), settings, m.light, "habitat", careK ? careK.pose : "anchor"), waiting, out: "" };
+    : { id: sid, name: shown.name, stage, picture: mibiReq(req, st, shown, R.resident.rect.slice(2), settings, m.light, "habitat", careK ? careK.pose : "anchor"),
+      waiting, out: "" };
   if (!out) {   // its seed (the up-close tick's phase), its moving set up close (close and its shadow) and its rest by the household's stagger
     regions.resident.seed = hash(shown.id);
-    const mv = careK ? "" : movingProp(shown, stage, req, m, ["close", "closeShadow"]); if (mv) regions.resident.moving = { set: mv.set, close: mv.close, shadow: mv.closeShadow };
+    const mv = careK ? "" : movingProp(shown, stage, req, m, ["close", "closeShadow"]);
+    if (mv) regions.resident.moving = { set: mv.set, close: mv.close, shadow: mv.closeShadow };
     if (m.time != null && m.restRules) { const here = S.homeMibis(st, sv); regions.resident.rest = restOf(here.map((mb) => ({ id: String(mb.id), seed: hash(mb.id), species: S.speciesOf(mb), stage: S.mibiStage(st, mb, settings) })), m.time, m.restRules)[sid] ?? "awake"; }
   }
   regions.nameTag = { text: shown.name };
-  if (careK) { const w = C.wordsOf(shown), fig = figureOf(st, shown, R.resident.rect.slice(2), settings, "habitat", careK.pose);
-    regions.care = { on: true, title: w.title, stay: w.stay, letGo: w.letGo, up: w.up, fill: Math.round(1000 * m.care.fill), step: C.stepOf(m.care.fill), ...(fig ? { figure: fig } : {}) }; }
+  if (careK) { const words = C.wordsOf(shown), figure = figureOf(st, shown, R.resident.rect.slice(2), settings, "habitat", careK.pose);
+    regions.care = { on: true, title: words.title, stay: words.stay, letGo: words.letGo, up: words.up, fill: Math.round(1000 * m.care.fill),
+      step: C.stepOf(m.care.fill), ...(figure ? { figure } : {}) }; }
   regions.meetRibbon = { text: meet ? fill(Sg.meet, { name: shown.name }) : "" };
 
   // the card: who it is (the species word is the door to the guide), where it came from and what it remembers, its code, the heart and the notches, its stamp
@@ -194,7 +198,10 @@ export function habitatBuild(m, spec, frame, home, sittingSpec = null, pods = nu
       line = { ok: fill(Sg.chips.see, { Room: S.roomName(st, +id.slice(5)) }), subject: "", back: Sg.back, need: null };   // ✓ shows that room in the Vivarium (the intent), the chip of her own room is Back
     }
   }
-  if (careK && id === "resident") { const w = C.wordsOf(shown); line = { ok: w.holdLine, subject: w.context, back: Sg.back, need: null }; }   // picture 7: ✓ Hold to stay with her · a care moment
+  if (careK && id === "resident") {   // ✓ Hold to stay with her · a care moment
+    const words = C.wordsOf(shown);
+    line = { ok: words.holdLine, subject: words.context, back: Sg.back, need: null };
+  }
   if (m.greet && !out && regions.resident) { regions.resident.heart = true; slot(spec.events.moment.heart.asset, [16, 16], "the Greet heart (events.moment.heart.asset): the art desk's fx-greet-heart-16x16"); line = { ...line, subject: fill(m.greet.asleep ? Sg.greetedAsleep : Sg.greeted, named) }; }   // F5a: Greet answers with a heart and a sentence in the middle slot, for events.moment.heart.greetShowMs
   const top = S.roomCount(st, settings) >= 2 ? { readout: { text: S.roomName(st, roomOf), mark: null } } : {};   // the crumb, as the Vivarium's whole: the room of the mibi up close
   return { props: { state, regions, focus }, line, requests, shown, top, held: rows };

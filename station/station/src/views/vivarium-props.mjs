@@ -145,7 +145,8 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   // ---- the field: the room shown, alive ----
   const state = S.inRoom(st, shown).length ? "rest" : "empty";
   const pin = m.pin != null ? String(m.pin) : m.seen != null ? String(m.seen) : null;   // rules.show.pin: the one brought in, the one last seen up close; the room shows it while it is
-  const lw = livingOf({ view: "vivarium", st, sv, settings, docked, light, room: shown, time: m.time, now: m.now, restRules: m.restRules, rules: m.rules, ui: { focus: pin }, arrived: m.arrived, motionSets: m.motionSets, care: m.care && C.isOn(m.care, m.now ?? Date.now()) ? m.care : null }, R, req, ph, frame.light);
+  const careOn = m.care && C.isOn(m.care, m.now ?? Date.now()) ? m.care : null;
+  const lw = livingOf({ view: "vivarium", st, sv, settings, docked, light, room: shown, time: m.time, now: m.now, restRules: m.restRules, rules: m.rules, ui: { focus: pin }, arrived: m.arrived, motionSets: m.motionSets, care: careOn }, R, req, ph, frame.light);
   const order = new Map(S.inRoom(st, shown).map((mb, i) => [String(mb.id), i]));
   const residents = lw.residents.slice().sort((a, b) => order.get(a.id) - order.get(b.id));
   const marked = (one) => {   // the disc on her figure, and an elder's family mark in her name tag
@@ -235,7 +236,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   // ---- the bottom line and the why line ----
   const p0 = plates.find((x) => x.id === cur);
   card.why = (p0 ? p0.why : null) ?? card.why ?? "";
-  const line = featLine ?? lineOf({ st, sv, settings, Sg, spec, cur, plates, card, pods, wading: m.wading, care: m.care && C.isOn(m.care, m.now ?? Date.now()) ? m.care : null });
+  const line = featLine ?? lineOf({ st, sv, settings, Sg, spec, cur, plates, card, pods, wading: m.wading, care: careOn });
   const props = { state, view, regions, focus: { cur, targets: targets.map(({ id, group, index }) => ({ id, group, ...(index != null ? { index } : {}) })), resolve } };
   return { props, line, requests, top: {}, nav: { ...nav, cur, card: card.id != null ? +card.id : null } };
 }
@@ -287,7 +288,7 @@ function lineOf({ st, sv, settings, Sg, cur, plates, card, pods, wading, care })
   if (p) { if (p.held) return line; const key = { look: "look", takeAlong: "takealong", bringHome: "bringhome", tuckAway: "tuck", bringOut: "out", breed: "breed", return: "return" }[p.act]; line.ok = fill(F.plate[p.free ? key + "Free" : key], { name: card.name, p: priceFig(p.price) }); return line; }
   const o = S.mibiById(st, idOf(cur)); if (o && !pickHeld(st, sv, o, settings, Sg, S.docked(st))) line.ok = fill(F.lookCloser, { name: o.name });   // held (a traveller): no ✓, the message plate
   line.subject = wadingFoot(o, wading);
-  if (o && care && care.id === String(o.id) && C.hasCare(o)) { const w = C.wordsOf(o); line.ok = w.offer; line.subject = w.foot; }   // the care ring is on her: ✓ Be with her, and what she is doing (picture 6)
+  C.offerLine(line, o, care);   // the ring is on her: ✓ Be with her
   return line;
 }
 const priceFig = (s) => String(s ?? "").replace(/[^0-9]/g, "");

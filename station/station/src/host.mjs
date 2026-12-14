@@ -25,7 +25,6 @@ import { roomPictureIds, roomIds } from "./views/room-props.mjs";
 import { shownRoomNow } from "./room-wanted.mjs";
 import { ensureRoom, roomLoaded } from "./masters.mjs";
 import { habitatBuild } from "./views/habitat-props.mjs";
-import * as CARE from "./care.mjs";
 import { namerBuild, namerOf, withNamer } from "./views/namer-props.mjs";
 import { placerBuild } from "./views/placer-props.mjs";
 import { hatchcardBuild } from "./views/hatchcard-props.mjs";
@@ -175,10 +174,8 @@ function hatchcardOver(body) {
   const card = hatchcardBuild({ st: G.st, settings: G.settings, mibi: hatched, goalLook: SPECS.pods.strings.goal.look }, SPECS.hatchcard);
   body.props.overlay = card.overlay; body.line = card.line; body.requests = [...body.requests, ...card.requests];
 }
-// The care moment up close: the mibi, and how full her ring is now (the host's clock; intents/care.mjs).
-const careNow = () => { const c = UI.screen === "habitat" ? UI.hab.care : null; return c ? { id: c.moment.id, fill: c.moment.done ? 1 : CARE.fillOf(c.heldSince, Date.now()) } : null; };
 export function habitatBody(light = lightNow()) {
-  const body = habitatBuild({ st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, focus: UI.hab.f, habId: UI.hab.id, meetId: UI.meet, greet: UI.hab.greet, care: careNow(), ...living() }, SPECS.habitat, SPECS.frame, SPECS.home, SPECS.sitting, SPECS.pods);
+  const body = habitatBuild({ st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, focus: UI.hab.f, habId: UI.hab.id, meetId: UI.meet, greet: UI.hab.greet, care: INTENTS.care.propsOf(UI), ...living() }, SPECS.habitat, SPECS.frame, SPECS.home, SPECS.sitting, SPECS.pods);
   if (!body) return null;
   UI.hab.f = body.props.focus.cur; UI.hab.id = body.shown.id; const rs = body.props.regions.resident; UI.hab.asleep = !!(rs && rs.moving && rs.rest === "asleep");   // a sleeper with a moving set: its Greet is the asleep moment (habitat.json events.moment.asleep)
   const n = UI.hab.namer, who = n && mibiById(n.id), pn = UI.panel, pl = UI.hab.placer, young = pl && mibiById(pl.id);
@@ -418,7 +415,6 @@ export function createHost({ send, nowMs, light, time = null, afterSave = () => 
   const h = {
     get st() { return G.st; }, get sv() { return G.sv; }, get settings() { return G.settings; }, ui: UI, specs: SPECS,
     keyUp: (k) => { if (k === "confirm") INTENTS.care.hold(h, false); if (downKeys.delete(k)) key(k, "up"); }, keyDown: (k) => { if (k === "confirm" && INTENTS.care.hold(h, true)) return true; if (!holdOn() || k !== "confirm") return false; downKeys.add(k); key(k, "down"); return true; },   // a held ✓ reaches the face as a press and, later, a release (anim/hold.c); only while the frame carries a hold
-    careHold: (on, x, y) => { if (on) { const r = SPECS.habitat.regions.resident.rect; if (!INTENTS.care.careOf(h) || x < r[0] || x >= r[0] + r[2] || y < r[1] || y >= r[1] + r[3]) return false; } return INTENTS.care.hold(h, on); },   // a finger on her (the care moment up close) or let go
     flightPic: (sub) => flightRequest(sub)?.id ?? "",
     now: () => Date.now(), time: () => timeNow(),
     motion, say: msg, play, at, skip, showRoom: (i) => showRoom(h, i), save: (dock = false) => { if (G.st && UI.touchWall > 0) G.st.touchedAt = UI.touchWall; save(); afterSave(); if (dock) mirrorDock(); }, saveSettings, holding, arriving, light: () => shownLight ?? lightNow(), vivBuild: () => vivariumModel(shownLight ?? lightNow()), enterSitting: (m, o) => enterSitting(h, m, o),

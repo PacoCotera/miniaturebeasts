@@ -25,39 +25,39 @@ const reload = (st) => { const c = JSON.parse(JSON.stringify(st)); S.normalize(c
 
 test("a moment is offered once between two expeditions, and the next turn offers one again", () => {
   const st = world(), m = st.mibis[0];
-  const one = C.offer(st, m, REEDS, "pool", null, LATER);
+  const one = C.offer(st, m, { room: REEDS, feat: "pool", now: LATER });
   assert.ok(one, "offered"); assert.equal(one.until - one.start, C.SPEC.showMs);
-  assert.equal(C.offer(st, m, REEDS, "pool", null, LATER + 60000), null, "not twice in the same turn");
+  assert.equal(C.offer(st, m, { room: REEDS, feat: "pool", now: LATER + 60000 }), null, "not twice in the same turn");
   st.turn += 1;
-  assert.ok(C.offer(st, m, REEDS, "pool", null, LATER + 120000), "after the next expedition");
+  assert.ok(C.offer(st, m, { room: REEDS, feat: "pool", now: LATER + 120000 }), "after the next expedition");
 });
 test("only at home: a room without her first two likes offers nothing", () => {
   const st = world(), m = st.mibis[0];
-  assert.equal(C.canOffer(st, m, REEDS, null, T0), false, "the pool is still being built");
-  assert.equal(C.canOffer(st, m, REEDS, null, LATER), true);
-  m.room = 0; assert.equal(C.canOffer(st, m, 0, null, LATER), false, "a room with neither reeds nor water");
+  assert.equal(C.canOffer(st, m, { room: REEDS, now: T0 }), false, "the pool is still being built");
+  assert.equal(C.canOffer(st, m, { room: REEDS, now: LATER }), true);
+  m.room = 0; assert.equal(C.canOffer(st, m, { room: 0, now: LATER }), false, "a room with neither reeds nor water");
 });
 test("only a kind whose pose is in the game: no ring for a kind not named in care.json", () => {
   const st = world(); S.seedAdults(st, "S04", 9, 1, settings);
   const o = st.mibis.find((x) => S.speciesOf(x) === "S04"); if (!o) return;
-  o.room = REEDS; assert.equal(C.hasCare(o), false); assert.equal(C.canOffer(st, o, REEDS, null, LATER), false);
+  o.room = REEDS; assert.equal(C.hasCare(o), false); assert.equal(C.canOffer(st, o, { room: REEDS, now: LATER }), false);
 });
 test("one mibi in a room at a time", () => {
-  const st = world(), [a, b] = st.mibis, on = C.offer(st, a, REEDS, "pool", null, LATER);
-  assert.equal(C.canOffer(st, b, REEDS, on, LATER + 1000), false); assert.equal(C.canOffer(st, b, REEDS, null, LATER + 1000), true);
+  const st = world(), [a, b] = st.mibis, on = C.offer(st, a, { room: REEDS, feat: "pool", now: LATER });
+  assert.equal(C.canOffer(st, b, { room: REEDS, active: on, now: LATER + 1000 }), false); assert.equal(C.canOffer(st, b, { room: REEDS, now: LATER + 1000 }), true);
 });
 test("the moment ends by itself and nothing is lost: no sample, no count", () => {
-  const st = world(), m = st.mibis[0], on = C.offer(st, m, REEDS, "pool", null, LATER);
+  const st = world(), m = st.mibis[0], on = C.offer(st, m, { room: REEDS, feat: "pool", now: LATER });
   assert.equal(C.isOn(on, LATER + 19999), true); assert.equal(C.isOn(on, LATER + 20000), false);
   assert.equal(C.samplesOf(m).length, 0); assert.equal(C.pageSample(m), null);
 });
 test("a finished moment leaves ONE sample, once, with its line", () => {
-  const st = world(), m = st.mibis[0], on = C.offer(st, m, REEDS, "pool", null, LATER);
+  const st = world(), m = st.mibis[0], on = C.offer(st, m, { room: REEDS, feat: "pool", now: LATER });
   const r = C.finish(st, m, on, LATER + 9000); assert.equal(r.ok, true);
   assert.equal(C.finish(st, m, on, LATER + 9500).ok, false, "the same moment leaves no second"); assert.equal(C.samplesOf(m).length, 1);
-  assert.equal(C.pageSample(m).line, `A tuft from ${m.name}, shaken dry at the pool`); assert.equal(C.pageSample(m).n, 1);
-  const c = reload(st); assert.equal(C.pageSample(c.mibis[0]).n, 1, "kept in the save");
-  assert.equal(C.canOffer(c, c.mibis[0], REEDS, null, LATER + 1), false, "no second moment this turn after reload");
+  assert.equal(C.pageSample(m).line, `A tuft from ${m.name}, shaken dry at the pool`); assert.equal(C.pageSample(m).total, 1);
+  const c = reload(st); assert.equal(C.pageSample(c.mibis[0]).total, 1, "kept in the save");
+  assert.equal(C.canOffer(c, c.mibis[0], { room: REEDS, now: LATER + 1 }), false, "no second moment this turn after reload");
 });
 test("the ring fills as she is stayed with, in four signed steps", () => {
   assert.equal(C.fillOf(null, 5), 0); assert.equal(C.fillOf(0, C.SPEC.holdMs / 2), 0.5); assert.equal(C.fillOf(0, 99999), 1);
@@ -70,4 +70,17 @@ test("an old save loads: no care, no samples, nothing changed", () => {
 test("every kind switched on has its pose picture placed in the masters", () => {
   const index = JSON.parse(readFileSync(path.resolve(here, "../../ui/assets/masters/index.json"), "utf8")).masters;
   for (const [sp, k] of Object.entries(C.SPEC.kinds)) assert.ok(index[`mibi-adult-${sp}-${k.pose}-304x312`], `${sp} ${k.pose}`);
+});
+test("her page and the close view read the moment", () => {
+  const st = world(), m = st.mibis[0], on = C.offer(st, m, { room: REEDS, feat: "pool", now: LATER });
+  const up = { screen: "habitat", hab: { care: { moment: on, heldSince: LATER } } };
+  assert.deepEqual(C.upCloseOf(up, LATER + 4000), { id: on.id, fill: 0.5 });
+  assert.equal(C.upCloseOf({ ...up, screen: "vivarium" }, LATER), null);
+  C.finish(st, m, on, LATER + 9000);
+  const page = C.pageSample(m);
+  assert.ok(page.noun && page.note && page.count, "the page has its noun, its note and its count");
+  assert.deepEqual(C.sampleProp(page), { sample: page.line }); assert.deepEqual(C.sampleProp(null), {});
+  assert.equal(C.footNote(page, { id: page.chapter }, "x"), page.note); assert.equal(C.footNote(page, { id: "other" }, "x"), "x");
+  const line = { ok: null, subject: "" }; C.offerLine(line, m, { id: String(m.id) });
+  assert.ok(line.ok && line.subject);
 });

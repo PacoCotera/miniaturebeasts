@@ -265,7 +265,8 @@ function railCells(mibi, chs, hand, Sg, Wd) {
   return chs.map((c, i) => {
     const p = petalsOf(mibi, c), left = p.split(",").filter((x) => x === "0").length;
     const sub = isDoings(c) ? (left ? Sg.railWatch : Sg.railDone) : fill(left ? Sg.railToSee : Sg.railSeen, { n: left || c.traits.length });
-    return { id: c.id, name: c.name, sub: care && care.chapter === c.id ? `${sub} · ${care.noun}` : sub, petals: p, hand: i === hand, y: top + i * (Rw.h + Rw.gap) };
+    return { id: c.id, name: c.name, sub: care && care.chapter === c.id ? `${sub} · ${care.noun}` : sub,
+      petals: p, hand: i === hand, y: top + i * (Rw.h + Rw.gap) };
   });
 }
 // Her page's rows and its stage picture: the one `pagestage` picture (pods.json regions.page.wide)
@@ -292,11 +293,13 @@ export function pageView(view, m, spec, req) {
   const { cells, stage, Wd, Rw, hand, ch } = railStage(spec, req, mibi, Sg, ui.lane);
   const name = S.cap(mibi.name);
   const sample = C.pageSample(mibi);
-  view.page = { name, origin: originOf(mibi, Sg), tag: Sg.board, stage, wide: true, ...(sample ? { sample: sample.line } : {}), rail: { cells: cells.map((c) => ({ id: c.id, name: c.name, sub: c.sub, hand: c.hand })) } };
+  view.page = { name, origin: originOf(mibi, Sg), tag: Sg.board, stage, wide: true,
+    ...C.sampleProp(sample), rail: { cells: cells.map((c) => ({ id: c.id, name: c.name, sub: c.sub, hand: c.hand })) } };
   // ← from her page goes to the room she was opened from, or to the nursery
   const leavesTo = m.ui.pageBack ? m.frameSpec.strings.answer.rooms.habitat : spec.strings.nursery.crumb;
   // the foot line as a room's: ✓'s word at the left, what the pad does in the middle (with the pad's sign), ← and its place at the right
-  view.line = { ok: ch ? Sg.pageHintLook : null, back: leavesTo, subject: sample && ch && sample.chapter === ch.id ? sample.note : "\u25c0\u25b6 " + Sg.pageHintChapters, need: "" };   // on the row that holds a sample: what it can answer (care.json)
+  view.line = { ok: ch ? Sg.pageHintLook : null, back: leavesTo, subject: C.footNote(sample, ch, "\u25c0\u25b6 " + Sg.pageHintChapters), need: "",
+  };   // on the row that holds a sample: what it can answer
   view.targets = cells.map((c, i) => ({ id: "rail." + i, group: "rail", index: i }));   // the rows; the frame on the chapter in hand is the ring
   // a finger on a row: the lane goes there, then ✓; a finger on the pill opens her board (the blue key)
   view.areas = [...cells.map((c, i) => ({ id: "rail." + i, rect: [Rw.x, c.y, Rw.w, Rw.h] })), { id: "tag", rect: Wd.tag.rect }];
