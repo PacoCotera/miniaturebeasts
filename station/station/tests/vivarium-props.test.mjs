@@ -269,3 +269,16 @@ test("S5 step 3: Add a feature in Boulders lists turf, the worn path, the rock s
     for (const room of [0, 3]) { w.st.face.room = room; b = build(w, sv0(), { focus: "room." + room }); assert.notEqual(b.line.ok, "Add a feature", "no way in"); }
   });
 });
+test("S5 step 4: the card says what her kind likes under her picture, the ground her room has ticked, and ticks a feature once it is built", () => {
+  const w = roomsWorld(4); w.st.face.room = 1; w.st.e = 9; inRoom(w, 1, 3);
+  return import("../src/features.mjs").then((F) => {
+    const T = Date.UTC(2026, 11, 13, 12), likes = (now) => { const b = build(w, sv0(), { now }); assert.deepEqual(validate(b.props, schema), []); return b.props.regions.card.likes; };
+    assert.match(likes(T), /^Likes (reeds|water|shore|grass|rock|path)/);
+    const sp = S.speciesOf(S.inRoom(w.st, 1)[0]);
+    assert.equal(sp, "S01", "the room's mibis are Loikas");
+    assert.equal(likes(T), "Likes reeds ✓ · water · shore · grass");
+    F.buildFeature(w.st, w.settings, { room: 1, spot: 0, kind: "pool", now: T });
+    assert.equal(likes(T + 60000), "Likes reeds ✓ · water · shore · grass", "still building");
+    assert.equal(likes(T + 4 * 60000), "Likes reeds ✓ · water ✓ · shore · grass");
+  });
+});

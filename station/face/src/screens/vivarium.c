@@ -148,8 +148,11 @@ static void feat_panel(const char *cur) {
 
 /* ---- the card (regions.card) ---- */
 /* a state said on one line of its own under the portrait (an elder: "Elder · 7 generations below"): its words carry a newline between the parts; the plates stand lower by one line */
+/* the likes line under the portrait: the elder line and the plates stand one line lower */
+static int card_likes(void) { return !strcmp(v_pstr("regions.card.state"), "mibi") && *v_pstr("regions.card.likes"); }
+static int likes_shift(void) { return card_likes() ? v_si(V, "regions.card.likes.shift", 22) : 0; }
 static int card_wide(void) { return !strcmp(v_pstr("regions.card.state"), "mibi") && strchr(v_pstr("regions.card.words"), '\n') != NULL; }
-static void plate_box(int k, int r[4]) { v_srect(V, "regions.card.plates.first", r); r[1] += k * v_si(V, "regions.card.plates.pitch", 36) + (card_wide() ? v_si(V, "regions.card.state.wideShift", 22) : 0); }
+static void plate_box(int k, int r[4]) { v_srect(V, "regions.card.plates.first", r); r[1] += k * v_si(V, "regions.card.plates.pitch", 36) + (card_wide() ? v_si(V, "regions.card.state.wideShift", 22) : 0) + likes_shift(); }
 /* a state's words: each part up to a newline wrapped by itself (an elder's "Elder" and "7 generations below" are two lines), the lines one after another, NUL-ended, at most `max` in all */
 static int wrap_parts(const char *s, int w, const char *role, char *out, int cap, int max) {
   int n = 0, used = 0; char part[96];
@@ -185,8 +188,12 @@ static void card_words(const char *cur) {
       for (int i = 0; i < k; i++) { if (i) strncat(joined, " \xc2\xb7 ", sizeof joined - strlen(joined) - 1); strncat(joined, v_pstr(v_fmt("regions.card.looks.%d", i)), sizeof joined - strlen(joined) - 1); }
       nl = v_role_wrap(joined, lw, "small.quiet", buf, sizeof buf, maxl + 3); if (nl <= maxl) break; if (k == 1) nl = maxl; }
     for (int i = 0; i < nl; i++) { v_region("card.looks", LAYER_TYPE); v_say(v_fmt("card.looks.%d", i), q, lx, y, V_ANCHOR_LINE, "small.quiet", "pane", V_ALIGN_LEFT); q += strlen(q) + 1; y += lp; }
+    if (card_likes()) {
+      int lr[4]; v_srect(V, "regions.card.likes.rect", lr); v_region("card.likes", LAYER_TYPE);
+      v_say("card.likes.0", v_pstr("regions.card.likes"), lr[0], lr[1], V_ANCHOR_LINE, "small.quiet", "pane", V_ALIGN_LEFT);
+    }
     const char *mk = v_pstr("regions.card.mark"); char mkb[64]; snprintf(mkb, sizeof mkb, "%s", mk); const char *words = v_pstr("regions.card.words"); char wb[96]; snprintf(wb, sizeof wb, "%s", words);
-    if (*wb && card_wide()) { int wr[4]; v_srect(V, "regions.card.state.wide", wr); char one[160] = ""; for (const char *p = wb; *p; p++) { if (*p == '\n') strncat(one, " \xc2\xb7 ", sizeof one - strlen(one) - 1); else strncat(one, (char[2]){ *p, 0 }, sizeof one - strlen(one) - 1); }
+    if (*wb && card_wide()) { int wr[4]; v_srect(V, "regions.card.state.wide", wr); wr[1] += likes_shift(); char one[160] = ""; for (const char *p = wb; *p; p++) { if (*p == '\n') strncat(one, " \xc2\xb7 ", sizeof one - strlen(one) - 1); else strncat(one, (char[2]){ *p, 0 }, sizeof one - strlen(one) - 1); }
       int lead = 0; if (has(mkb)) { int ms[2] = { 16, 16 }; v_asset_size(mkb, ms); v_name("card.mark"); pic("card.mark", mkb, wr[0] + (16 - ms[0]) / 2, wr[1] + 1 + (16 - ms[1]) / 2, ms[0], ms[1]); lead = 20; }
       v_region("card.state", LAYER_TYPE); v_say("card.state.0", one, wr[0] + lead, wr[1], V_ANCHOR_LINE, "small", "pane", V_ALIGN_LEFT); }
     else if (*wb) { int wr[4]; v_srect(V, "regions.card.state.words", wr); char b2[240]; int n2 = wrap_parts(wb, wr[2], "small", b2, sizeof b2, v_si(V, "regions.card.state.lines", 2)); const char *q2 = b2;

@@ -295,6 +295,9 @@
     "words": {
      "type": "string"
     },
+    "likes": {
+     "type": "string"
+    },
     "picture": {
      "type": "string"
     },

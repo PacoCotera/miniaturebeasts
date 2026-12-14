@@ -579,6 +579,17 @@
     "role": "small.quiet",
     "rule": "the looks on which it differs from your other mibis of its species (housed, carried and tucked away), in trait order, at most three, joined by \" · \"; \"your only {Species}\" for a singleton; nothing for a twin"
    },
+   "likes": {
+    "rect": [
+     720,
+     232,
+     280,
+     18
+    ],
+    "shift": 22,
+    "role": "small.quiet",
+    "rule": "one line under the portrait: what her kind likes, most liked first, in the walkthrough's words, each the room has ticked; on a mibi in the room view; the elder line and the plates stand one line lower (shift)"
+   },
    "state": {
     "mark": [
      16,
@@ -1404,6 +1415,8 @@
    "seePair": "See this pair"
   },
   "card": {
+   "likes": "Likes {list}",
+   "tick": " \u2713",
    "only": "your only {Species}",
    "empty": "No mibis yet",
    "bredClose": "from close kin",
