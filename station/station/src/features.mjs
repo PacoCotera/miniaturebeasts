@@ -22,6 +22,8 @@ export const featuresOf = (st) => (Array.isArray(st.features) ? st.features : []
 export const featureAt = (st, room, spot) => featuresOf(st).find((feat) => feat.room === room && feat.spot === spot) ?? null;
 // A room holds `maxPerRoom` features (features.json); a save with more keeps them all, only a new one is refused.
 export const roomFull = (st, room) => featuresOf(st).filter((feat) => feat.room === room).length >= FEATURES.maxPerRoom;
+// A kind already built or building in the room.
+export const hasKind = (st, room, kind) => featuresOf(st).some((feat) => feat.room === room && feat.kind === kind);
 export const spotFree = (st, room, spot) => spot >= 0 && spot < spotsOf(st, room).length && !featureAt(st, room, spot);
 // The minutes a feature of this kind takes now: the very first ever built takes `firstMinutes`.
 export const minutesFor = (st, kind) => ((st.featBuilt | 0) === 0 ? FEATURES.firstMinutes : kindOf(kind).minutes);
@@ -32,6 +34,7 @@ export function buildBlock(st, settings, room, spot, kind) {
   if (!(spot >= 0 && spot < spotsOf(st, room).length)) return { key: "spot" };
   if (featureAt(st, room, spot)) return { key: "taken" };
   if (roomFull(st, room)) return { key: "full" };
+  if (hasKind(st, room, kind)) return { key: "once" };   // a feature is built once in a room; a save with doubles keeps them
   const price = priceOf(st, settings, kind);
   return S.canPay(st, price, 0, 0) ? null : { key: "short", short: ["e"] };
 }

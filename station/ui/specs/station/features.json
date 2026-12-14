@@ -376,6 +376,7 @@
     "rowTime": "{min} min",
     "plate": "{Name} · {min} min",
     "taken": "That spot is taken",
+    "once": "Already in this room",
     "full": "This room is full: three features",
     "done": "The {name} is built.",
     "newLine": "{Name}'s page has a new line.",
