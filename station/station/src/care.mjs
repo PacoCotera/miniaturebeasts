@@ -61,7 +61,8 @@ export function pageSample(mibi) {
   const list = samplesOf(mibi).filter((one) => CARE.kinds[one.kind]);
   if (!list.length) return null;
   const last = list[list.length - 1], k = CARE.kinds[last.kind];
-  return { line: lineOf(mibi, last), n: list.length, chapter: k.chapter, glyph: k.glyph, note: fill(CARE.strings.pageNote, { the: k.the, look: k.look }), count: fill(CARE.strings.pageCount, { n: list.length }) };
+  const count = fill(CARE.strings.pageCount, { n: list.length });
+  return { line: lineOf(mibi, last), n: list.length, chapter: k.chapter, glyph: k.glyph, noun: list.length > 1 ? `${k.sample} · ${count}` : k.sample, note: fill(CARE.strings.pageNote, { the: k.the, look: k.look }), count };
 }
 // The words of the moment: the foot line, the offer on ✓, the close view's card.
 export function wordsOf(mibi) {
