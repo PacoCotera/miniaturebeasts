@@ -234,3 +234,14 @@ test("a kind is built once in a room; doubles of an old save load and stay", () 
   const full = world(); full.features = [0, 1, 2].map((spot) => ({ room: REEDS, spot, kind: "pool", start: T0, minutes: 3 }));
   assert.equal(F.buildBlock(full, settings, REEDS, 3, "pool").key, "full", "the full room's rule comes first");
 });
+test("a room with every kind it offers built has nothing to add: Reeds with pool and reed bed says so; one kind left, or three features, is as before", () => {
+  const st = world();
+  assert.equal(F.roomClosed(st, REEDS), null);
+  F.buildFeature(st, settings, { room: REEDS, spot: 0, kind: "pool", now: T0 });
+  assert.equal(F.roomClosed(st, REEDS), null, "one kind left: Add a feature stays");
+  F.buildFeature(st, settings, { room: REEDS, spot: 1, kind: "reedbed", now: T0 });
+  assert.equal(F.roomClosed(st, REEDS), "all");
+  assert.match(F.SPEC.strings.all, /has all its features/);
+  const full = world(); full.features = [0, 1, 2].map((spot) => ({ room: REEDS, spot, kind: "pool", start: T0, minutes: 3 }));
+  assert.equal(F.roomClosed(full, REEDS), "full", "full comes first");
+});
