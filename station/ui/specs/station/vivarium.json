@@ -70,6 +70,7 @@
   "walk": {
    "raisedDiv": 3,
    "levelOneIn": 4,
+   "restMore": 200,
    "speed": {
     "juvenile": [
      2,
@@ -575,6 +576,7 @@
      18
     ],
     "pitch": 18,
+    "vigourGap": 4,
     "max": 3,
     "role": "small.quiet",
     "rule": "the looks on which it differs from your other mibis of its species (housed, carried and tucked away), in trait order, at most three, joined by \" · \"; \"your only {Species}\" for a singleton; nothing for a twin"
@@ -1434,6 +1436,7 @@
    "elder": "Elder",
    "below": "{count} generations below",
    "belowOne": "1 generation below",
+   "vigourLower": "Vigour: lower.\nShe rests more.",
    "tucked": "since turn {n}"
   },
   "why": {

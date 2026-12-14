@@ -167,6 +167,8 @@ static int likes_lines(char *first, int cap, const char **rest) {
 /* the likes line's height (its lines at the rect's pitch) and the 8 px gap, as between the plates, to what stands under it */
 static int likes_shift(void) { if (!card_likes()) return 0; char b[200]; const char *r; return likes_lines(b, sizeof b, &r) * v_si(V, "regions.card.likes.pitch", 18) + v_si(V, "regions.card.likes.gap", 8); }
 static int card_wide(void) { return !strcmp(v_pstr("regions.card.state"), "mibi") && strchr(v_pstr("regions.card.words"), '\n') != NULL; }
+/* S5: a mibi of lower vigour says so in the card's head, under the look words; it takes no row */
+static int card_vigour(void) { return !strcmp(v_pstr("regions.card.state"), "mibi") && *v_pstr("regions.card.vigour"); }
 /* how far the plates, and the why line under them, stand below their spec places: the elder line and the likes line above them */
 static int wide_back(void) { return card_wide() && card_likes() ? v_si(V, "regions.card.state.wideBack", 6) : 0; }   /* the elder line stands one text line under the likes line: no extra gap between them */
 static int plates_shift(void) { return (card_wide() ? v_si(V, "regions.card.state.wideShift", 23) : 0) - wide_back() + likes_shift(); }
@@ -219,6 +221,9 @@ static void card_words(const char *cur) {
     else if (*wb) { int wr[4]; v_srect(V, "regions.card.state.words", wr); char b2[240]; int n2 = wrap_parts(wb, wr[2], "small", b2, sizeof b2, v_si(V, "regions.card.state.lines", 2)); const char *q2 = b2;
       if (has(mkb)) { int ms[2] = { 16, 16 }; v_asset_size(mkb, ms); v_name("card.mark"); pic("card.mark", mkb, v_si(V, "regions.card.state.markX", 880) + (16 - ms[0]) / 2, y + 1 + (16 - ms[1]) / 2, ms[0], ms[1]); }
       for (int i = 0; i < n2; i++) { v_region("card.state", LAYER_TYPE); v_say(v_fmt("card.state.%d", i), q2, wr[0], y, V_ANCHOR_LINE, "small", "pane", V_ALIGN_LEFT); q2 += strlen(q2) + 1; y += lp; } }
+    if (card_vigour()) {   /* two short lines in the head column under the look words (and the state words), in their quiet role; no row of their own */
+      char vb[200]; const char *vq = vb; int vn = wrap_parts(v_pstr("regions.card.vigour"), lw, "small.quiet", vb, sizeof vb, 3); y += v_si(V, "regions.card.looks.vigourGap", 4); v_region("card.vigour", LAYER_TYPE);
+      for (int i = 0; i < vn; i++) { v_say(v_fmt("card.vigour.%d", i), vq, lx, y, V_ANCHOR_LINE, "small.quiet", "pane", V_ALIGN_LEFT); vq += strlen(vq) + 1; y += lp; } }
   }
   for (int k = 0, n = v_plen("regions.card.plates"); k < n; k++) {
     char base[40]; snprintf(base, sizeof base, "regions.card.plates.%d", k); int r[4]; plate_box(k, r); int held = v_pbool(v_fmt("%s.held", base), 0);

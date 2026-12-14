@@ -7,7 +7,7 @@ import { landWord } from "../land.mjs";
 import * as S from "../state.mjs";
 import { livingOf, mibiReq, mibiRequest, mibiVariantReq, figureOf } from "./home-props.mjs";
 import { roomRegion, roomData, roomName, withLight } from "./room-props.mjs";
-import { frameOf } from "../genome.mjs";
+import { frameOf, restLowOf } from "../genome.mjs";
 import { ownLooks } from "../looks.mjs";
 import { fill } from "./words.mjs";
 import { growIn } from "../age-words.mjs";
@@ -116,6 +116,8 @@ function elderWords(st, mibi, settings, words) {
   const count = S.generationsBelow(st, mibi, settings);
   return count < 1 ? words.elder : words.elder + "\n" + (count === 1 ? words.belowOne : fill(words.below, { count }));
 }
+// A mibi of lower vigour at home says so in the card's head, under the state words (the plates stay where they are); one away, carried or tucked is as active as today and says nothing
+const vigourLine = (st, sv, m, Sg) => !!Sg.state.vigourLower && whereOf(st, sv, m) === "room" && restLowOf(m) > 0;
 export function stateWords(st, sv, m, settings, Sg) {
   const key = markOf(st, sv, m, settings, true), T = Sg.state;
   // the turn as the top bar counts it (the rules count from 0)
@@ -200,7 +202,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   } else if (cmb) {
     plates = platesOf(st, sv, cmb, settings, Sg, docked);
     const mk = S.inStore(cmb) ? (S.mibiStage(st, cmb, settings) === "elder" ? "elder" : "tucked") : markOf(st, sv, cmb, settings, true);
-    card = { state: "mibi", id: String(cmb.id), name: cmb.name, looks: looksLine(st, cmb, Sg), likes: likesLine(st, cmb, Sg, m.now ?? Date.now()), mark: markPic(mk), words: stateWords(st, sv, cmb, settings, Sg), picture: pic(cmb, C144, "vivariumCard"), figure: figureOf(st, cmb, C144, settings, "vivariumCard") ?? [0, 0, C144[0], C144[1]],
+    card = { state: "mibi", id: String(cmb.id), name: cmb.name, looks: looksLine(st, cmb, Sg), likes: likesLine(st, cmb, Sg, m.now ?? Date.now()), mark: markPic(mk), words: stateWords(st, sv, cmb, settings, Sg), ...(vigourLine(st, sv, cmb, Sg) ? { vigour: Sg.state.vigourLower } : {}), picture: pic(cmb, C144, "vivariumCard"), figure: figureOf(st, cmb, C144, settings, "vivariumCard") ?? [0, 0, C144[0], C144[1]],
       plates: plates.map((p) => ({ id: p.id, verb: p.verb, price: p.price, held: p.held })), why: "" };
   } else card = { state: "none", name: "", looks: [], mark: "", words: "", picture: "", plates: [], why: "" };
   regions.card = card;

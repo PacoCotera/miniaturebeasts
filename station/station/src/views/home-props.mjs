@@ -2,7 +2,7 @@
 // focus targets by id; no rectangle, no measure, no layout rule (the words place everything from home.json). The output is plain JSON: { props (state, regions, focus), requests (none: Home draws no host picture), needs (the needs that hold, in
 // their order), targets }. The living window's shared selectors (livingOf, restOf, lightOf,the figure and picture ids) are Idle's and the Vivarium's whole, and stay here.
 import * as S from "../state.mjs";
-import { frameOf, genomeDigest } from "../genome.mjs";
+import { frameOf, genomeDigest, restLowOf } from "../genome.mjs";
 import { movingIds, playable, movingFigure } from "../moving.mjs";
 import { standLook, placedAt, coatOf, coatMaster, COAT_TRAITS } from "../stands.mjs";
 import { asset as assetOf, manifest } from "../../../ui/assets.mjs";
@@ -231,7 +231,8 @@ export function livingOf(m, R, req, ph, L) {
   const residents = here.map((mb) => { const p = person(mb, { seed: hash(mb.id) }), mv = standOf(mb) || !atlasOK ? "" : movingProp(mb, stageOf(mb), req, m); if (mv) { p.moving = mv; const mf = movingFigure(mv.walk); if (mf) p.figure = mf; else delete p.figure; } /* a moving resident's figure is its atlas's (measured once), not its stand's */ if (rest) p.rest = rest[String(mb.id)];
     if (p.rest === "asleep" && !mv) { const c = curlOfMibi(st, mb, R.bed.sleepers.ink.max, sizeOf(mb), settings, m.light ?? "day", m.view ?? "home"); if (c) { p.curl = req(c.request); p.curlFigure = c.figure; } }   // a sleeping resident with a curl draws it in place, its foot on its feet line; on waking it cuts back to its stand
     // a mibi with behaviours at the done features of this room may go and do them (the face's walk; features.json)
-    if (m.view === "vivarium") { const does = doesAt(st, mb, room, m.now); if (does.length) p.does = does; }
+    if (m.view === "vivarium") {   // a mibi of lower vigour rests more in the room view (vivarium.json rules.walk.restMore)
+      const does = doesAt(st, mb, room, m.now), low = restLowOf(mb); if (does.length) p.does = does; if (low > 0) p.restLow = low; }
     if (rules) p.shown = !rested.has(p.id);
     if (arrived.has(p.id)) p.enter = "edge";   // a traveller home since the walk began: it walks in from the room's rest edge (rooms.json rest.edge)
     return p; });
