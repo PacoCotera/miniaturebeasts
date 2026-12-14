@@ -64,7 +64,10 @@ export function fx_build(lvgl, loaded, scene, hud) {
   fxs.layer = loaded.mapweather;
   floats_build(screen_root(), hud, pod_image(lvgl, loaded, scene));
   counters_reset();
-  platform_mute_bind(platform_element('op-mute'), MUTE_KEY, (muted) => { sound_set_on(fxs.snd, muted === 1 ? 0 : 1); station_sound_muted(muted); });
+  platform_mute_bind(platform_element('op-mute'), MUTE_KEY, (muted) => {
+    sound_set_on(fxs.snd, muted === 1 ? 0 : 1);
+    station_sound_muted(muted);
+  });
 }
 
 // The queue goes to the player.
