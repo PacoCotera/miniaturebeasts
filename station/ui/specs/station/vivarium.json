@@ -589,7 +589,7 @@
     "pitch": 18,
     "gap": 8,
     "role": "small.quiet",
-    "rule": "one line under the portrait: what her kind likes, most liked first, in the walkthrough's words, each the room has ticked; on a mibi in the room view; when it is wider than the rect it breaks after the third like onto a second line (pitch); the elder line and the plates stand below it with an 8 px gap (gap)"
+    "rule": "one line under the portrait: what her kind likes, most liked first, in the walkthrough's words, each the room has ticked; on a mibi in the room view; when it is wider than the rect it drops its first word, then breaks after the third like onto a second line (pitch); the elder line and the plates stand below it with an 8 px gap (gap)"
    },
    "state": {
     "mark": [
