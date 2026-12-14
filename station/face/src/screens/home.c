@@ -142,13 +142,15 @@ static int pick_start(wk_t *k, const char *id, int w, int h, int lv, int *ox, in
   return have;
 }
 /* the last resort when no draw is a stop: the seed's own pick among the free stops on main's floor (every 4 px along, every 6 rows),
-   so the household spreads and no one starts on the edge; 0 when the floor has none */
+   so the household spreads and no one starts on the edge; the rows are the feet band cut to the glass; 0 when the floor has none */
 static int free_start(unsigned seed, int w, int *ox, int *of) {
   int n = 0, pick = 0;
-  if (!(g_rlo > -(1 << 19) && g_rhi > g_rlo)) return 0;
+  int gy = v_sk(sp(), hp("regions.glass.rect"), 1), gh = v_sk(sp(), hp("regions.glass.rect"), 3);
+  int lo = g_rlo > gy ? g_rlo : gy, hi = g_rhi < gy + gh - 1 ? g_rhi : gy + gh - 1;   /* the room view's band is open (home.c's setup): the rows are the glass's own */
+  if (hi < lo) return 0;
   for (int pass = 0; pass < 2; pass++) {
     int i = 0;
-    for (int f = g_rlo; f <= g_rhi; f += 6) {
+    for (int f = lo; f <= hi; f += 6) {
       for (int x = g_xlo; x + w <= g_xhi; x += 4) {
         if (!gok(0, x, f, w, 0)) continue;
         if (pass && i++ == pick) { *ox = x; *of = f; return 1; }
@@ -776,7 +778,7 @@ static void mv_init(mv_t *m, const char *id, unsigned seed, const char *set, int
   int x = 32, feet = 300, ok = 0;
   for (int i = 0; i < 8 && !ok; i++) { unsigned a = mr(m), b = mr(m); lvl_draw(lv, a, b, m->fw, WIDE, WIDE, &x, &feet); ok = gok(lv, x, feet, m->fw, 0) && !start_heap(x, feet, m->fw, m->fh);   /* L4b2: a start lies on no other figure (more tries: the search is wider) */
     if (ok && want) for (int k = 0; k < ne; k++) if (earlier[k].want && in_spot(&earlier[k], x + m->fw / 2, feet)) ok = 0; }   /* at screen show, asleep: not in an earlier sleeper's spot */
-  if (!ok) { lv = 0; lvl_draw(0, 0, 0, m->fw, g_xlo, g_xlo, g_rlo, g_rhi, &x, &feet); }   /* all eight failed: main's leftmost point at its top */
+  if (!ok) { lv = 0; if (!free_start(seed, m->fw, &x, &feet)) lvl_draw(0, 0, 0, m->fw, g_xlo, g_xlo, g_rlo, g_rhi, &x, &feet); }   /* all eight failed: one of main's free stops by the seed, else main's leftmost point at its top */
   m->lv = m->tlv = lv; m->x = x; m->feet = feet; m->facing = (int)(mr(m) & 1u); m->rest = mv_rest_len(m); m->rested = 0;
   if (want) mv_to_asleep(m, (int)(seed % (unsigned)loop_period(&S->asleep))); else { mv_to_rest(m, 0); m->ct = (int)(seed % (unsigned)loop_period(&S->breathe)); m->cell = loop_cell(&S->breathe, m->ct); }
 }

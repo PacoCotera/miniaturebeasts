@@ -296,7 +296,7 @@
   "rooms": {
     "reeds": {
       "has": "reeds and a path",
-      "note": "painting coordinates (the 1024 x 568 painting; screen = painting - (176, 8)). x is the pool's centre, foot the row its bottom edge stands on. S0 and S1 are the art director's test spots (s5-pool-test-3 place.py: front 250, 540 and back 420, 458 on the screen); S2 to S4 are open floor clear of the rock (x 208 to 450, y to 405), the bank (x from 720 above row 478) and the keep-outs. A ring is the pool's footprint on the floor (0.55 of the picture's width), its tap box 48 tall and 8 clear of its neighbours (tools/spots check in the test)",
+      "note": "painting coordinates (the 1024 x 568 painting; screen = painting - (176, 8)). x is the pool's centre, foot the row its bottom edge stands on. S0 and S1 are the art director's test spots (s5-pool-test-3 place.py: front 250, 540 and back 420, 458 on the screen); S2 to S4 are open floor clear of the rock (x 208 to 450, y to 405), the bank (x from 720 above row 478) and the keep-outs. A ring is the pool's footprint on the floor (0.55 of the picture's width), its tap box 48 tall, and no tap box overlaps another (touching at an edge is allowed; the node test checks it)",
       "spots": [
         {
           "size": "front",
