@@ -150,7 +150,16 @@ static void feat_panel(const char *cur) {
 /* a state said on one line of its own under the portrait (an elder: "Elder · 7 generations below"): its words carry a newline between the parts; the plates stand lower by one line */
 /* the likes line under the portrait: the elder line and the plates stand one line lower */
 static int card_likes(void) { return !strcmp(v_pstr("regions.card.state"), "mibi") && *v_pstr("regions.card.likes"); }
-static int likes_shift(void) { return card_likes() ? v_si(V, "regions.card.likes.shift", 22) : 0; }
+/* the likes line's lines: one when it fits the rect's width, else broken after the third like (the third " . "); returns the count, the second line at *rest */
+static int likes_lines(char *first, int cap, const char **rest) {
+  int lr[4]; v_srect(V, "regions.card.likes.rect", lr); snprintf(first, cap, "%s", v_pstr("regions.card.likes")); *rest = NULL;
+  if (v_role_width(first, "small.quiet") <= lr[2]) return 1;
+  char *p = first; for (int k = 0; k < 3 && p; k++) { p = strstr(p, " \xc2\xb7 "); if (p && k < 2) p += 4; }
+  if (!p) return 1;
+  *p = 0; *rest = p + 4; return 2;
+}
+/* the likes line's height (its lines at the rect's pitch) and the 8 px gap, as between the plates, to what stands under it */
+static int likes_shift(void) { if (!card_likes()) return 0; char b[200]; const char *r; return likes_lines(b, sizeof b, &r) * v_si(V, "regions.card.likes.pitch", 18) + v_si(V, "regions.card.likes.gap", 8); }
 static int card_wide(void) { return !strcmp(v_pstr("regions.card.state"), "mibi") && strchr(v_pstr("regions.card.words"), '\n') != NULL; }
 static void plate_box(int k, int r[4]) { v_srect(V, "regions.card.plates.first", r); r[1] += k * v_si(V, "regions.card.plates.pitch", 36) + (card_wide() ? v_si(V, "regions.card.state.wideShift", 22) : 0) + likes_shift(); }
 /* a state's words: each part up to a newline wrapped by itself (an elder's "Elder" and "7 generations below" are two lines), the lines one after another, NUL-ended, at most `max` in all */
@@ -190,7 +199,9 @@ static void card_words(const char *cur) {
     for (int i = 0; i < nl; i++) { v_region("card.looks", LAYER_TYPE); v_say(v_fmt("card.looks.%d", i), q, lx, y, V_ANCHOR_LINE, "small.quiet", "pane", V_ALIGN_LEFT); q += strlen(q) + 1; y += lp; }
     if (card_likes()) {
       int lr[4]; v_srect(V, "regions.card.likes.rect", lr); v_region("card.likes", LAYER_TYPE);
-      v_say("card.likes.0", v_pstr("regions.card.likes"), lr[0], lr[1], V_ANCHOR_LINE, "small.quiet", "pane", V_ALIGN_LEFT);
+      char lb[200]; const char *lrest; int ln = likes_lines(lb, sizeof lb, &lrest);
+      v_say("card.likes.0", lb, lr[0], lr[1], V_ANCHOR_LINE, "small.quiet", "pane", V_ALIGN_LEFT);
+      if (ln > 1) v_say("card.likes.1", lrest, lr[0], lr[1] + v_si(V, "regions.card.likes.pitch", 18), V_ANCHOR_LINE, "small.quiet", "pane", V_ALIGN_LEFT);
     }
     const char *mk = v_pstr("regions.card.mark"); char mkb[64]; snprintf(mkb, sizeof mkb, "%s", mk); const char *words = v_pstr("regions.card.words"); char wb[96]; snprintf(wb, sizeof wb, "%s", words);
     if (*wb && card_wide()) { int wr[4]; v_srect(V, "regions.card.state.wide", wr); wr[1] += likes_shift(); char one[160] = ""; for (const char *p = wb; *p; p++) { if (*p == '\n') strncat(one, " \xc2\xb7 ", sizeof one - strlen(one) - 1); else strncat(one, (char[2]){ *p, 0 }, sizeof one - strlen(one) - 1); }
