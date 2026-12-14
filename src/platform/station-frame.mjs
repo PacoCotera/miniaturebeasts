@@ -21,12 +21,18 @@ function post(msg) {
   try { st.frame.contentWindow.postMessage(msg, st.origin); } catch { /* the frame is loading: its load event says it all again */ }
 }
 
+// The Station's focus word: a page screen slides to the middle, and the screen's name tells the page which room the sound is in.
+function focus_heard(message) {
+  page_set(message.page === true);
+  st.on.screen(String(message.screen || ''));
+}
+
 // The Station's words, one at a time. Anything from another origin or another window is ignored.
 function heard(event) {
   if (event.origin !== st.origin || !st.frame || event.source !== st.frame.contentWindow) return;
   const message = event.data || {};
   if (message.t === 'mb-caddy') st.on.caddy(message);
-  else if (message.t === 'mb-focus') { page_set(message.page === true); st.on.screen(String(message.screen || '')); }
+  else if (message.t === 'mb-focus') focus_heard(message);
   else if (message.t === 'mb-notice') st.on.notice(String(message.text || '').slice(0, 120));
   // nothing here puts a realm to sleep: the Station shows its own dimmed state
   else if (message.t === 'mb-sleep') post({ t: 'mb-sleep-ack', nonce: message.nonce, op: message.op, ok: false, why: 'lifted' });

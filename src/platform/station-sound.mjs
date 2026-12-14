@@ -130,14 +130,20 @@ function room_end(room, seconds) {
 // The room that should be sounding is `state.wanted`; this brings it in, once its files are in, and takes the last one out.
 async function room_change() {
   const name = state.wanted;
-  if (!state.context || sounding() === 0 || name === '' || (state.room && state.room.name === name)) return;
+  if (!room_due(name)) return;
   try {
     const loaded = await room_load(name);
-    if (state.wanted !== name || sounding() === 0 || (state.room && state.room.name === name)) return;
+    if (!room_due(name)) return;
     const last = state.room;
     state.room = room_begin(loaded, state.manifest);
     if (last) room_end(last, FADE_ROOM);
   } catch { /* the pack is not on this server: the Station stays silent */ }
+}
+
+// Is `name` the room to bring in now: wanted, sounding, and not already the one playing?
+function room_due(name) {
+  if (!state.context || sounding() === 0 || name === '' || state.wanted !== name) return false;
+  return !(state.room && state.room.name === name);
 }
 
 function sounding() {
