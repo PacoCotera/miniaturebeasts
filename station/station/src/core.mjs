@@ -279,4 +279,6 @@ export function drag(startX, startY, gesture, travel, travelX) {
   if (wakesRest(host)) return;
   face.drag(Math.round(startX), Math.round(startY), gesture, Math.round(travel), Math.round(travelX)); pump();
 }
+// A finger on her in the care moment (or lifted): the hold of intents/care.mjs. true when it took the touch.
+export function careTouch(x, y, on) { const H = CORE.host; return !!(G.ready && H && H.careHold && H.careHold(on, x, y)); }
 export function release(k) { const H = CORE.host; if (!H || !CORE.face) return; H.keyUp(k); pump(); }   // the page's key-up (a held ✓)

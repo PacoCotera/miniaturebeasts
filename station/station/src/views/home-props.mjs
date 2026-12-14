@@ -18,6 +18,7 @@ import { roomRegion, roomData, shownRoom, bedOf } from "./room-props.mjs";
 import { layers, relitPod, podArea, bgOf } from "./capsule-props.mjs";
 import { fill, count, plural, capLine } from "./words.mjs";
 import { doesAt } from "../features.mjs";
+import * as C from "../care.mjs";
 import { req as reqOf, ph as phOf, slotAt } from "./requests.mjs";
 
 // The Library module's region and the request that makes its specimen (build spec 4.2) come from the specimen painter (views/specimen-props.mjs), which the host registers here: the painter stays out of what the intents import
@@ -211,7 +212,7 @@ export function livingOf(m, R, req, ph, L) {
   const { st, sv, settings } = m, room = m.room ?? st.face?.room ?? 0, hasBed = !m.noBed && !!roomData(room).bed, here = S.homeMibis(st, sv).filter((mb) => mb.room === room);
   const stageOf = (mb) => S.mibiStage(st, mb, settings);
   const sizeOf = (mb) => R.resident[stageOf(mb) === "juvenile" ? "juvenile" : "adult"];
-  const pic = (mb, size) => mibiReq(req, st, mb, size, settings, m.light, m.view ?? "home");
+  const pic = (mb, size, pose = "anchor") => mibiReq(req, st, mb, size, settings, m.light, m.view ?? "home", pose);
   // A species with a layered stand draws a moving resident as that stand translated along its path, with no walk cycle, until its atlases carry the layers at world size: it keeps its own coat and marks, at the stand's size
   const standOf = (mb) => layeredStand(S.speciesOf(mb), stageOf(mb), sizeOf(mb), m.view ?? "home");
   const atlasOK = !viewFactor(m.view ?? "home");   // a factor view (the mibi collection's room view, 96/304): the moving sets' atlases are cut at the world size, so every mibi there walks as its stand translated (vivarium.json notes.scale)
@@ -231,6 +232,8 @@ export function livingOf(m, R, req, ph, L) {
   const residents = here.map((mb) => { const p = person(mb, { seed: hash(mb.id) }), mv = standOf(mb) || !atlasOK ? "" : movingProp(mb, stageOf(mb), req, m); if (mv) { p.moving = mv; const mf = movingFigure(mv.walk); if (mf) p.figure = mf; else delete p.figure; } /* a moving resident's figure is its atlas's (measured once), not its stand's */ if (rest) p.rest = rest[String(mb.id)];
     if (p.rest === "asleep" && !mv) { const c = curlOfMibi(st, mb, R.bed.sleepers.ink.max, sizeOf(mb), settings, m.light ?? "day", m.view ?? "home"); if (c) { p.curl = req(c.request); p.curlFigure = c.figure; } }   // a sleeping resident with a curl draws it in place, its foot on its feet line; on waking it cuts back to its stand
     // a mibi with behaviours at the done features of this room may go and do them (the face's walk; features.json)
+    // the care moment (care.mjs): while the ring is on her she stands in her kind's care pose, held where she is (the face draws it), the ring over her head
+    if (m.care && m.care.id === p.id && C.hasCare(mb)) { const size = sizeOf(mb), pose = C.kindOf(mb).pose, fig = figureOf(st, mb, size, settings, m.view ?? "home", pose); p.care = { picture: pic(mb, size, pose), ...(fig ? { figure: fig } : {}), start: m.care.start, until: m.care.until }; }
     if (m.view === "vivarium") {   // a mibi of lower vigour rests more in the room view (vivarium.json rules.walk.restMore)
       const does = doesAt(st, mb, room, m.now), low = restLowOf(mb); if (does.length) p.does = does; if (low > 0) p.restLow = low; }
     if (rules) p.shown = !rested.has(p.id);
