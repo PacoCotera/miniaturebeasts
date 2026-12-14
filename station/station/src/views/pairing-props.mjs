@@ -108,7 +108,11 @@ export function pairView(view, m, spec, req) {
   const two = can && !!x.two, one = can ? S.crossCost(settings, 1) : null, dear = can ? S.crossCost(settings, 2) : null, short = can && !S.canPay(st, dear.e, dear.d, dear.s);
   const takes = can ? takesLine(st, settings, Sg, R, x.refused, two ? 2 : 1) : "", lines = b ? kinLines(R, takes, Z, m, two ? fill(Sg.twoRest, { n: S.restAfterPairing(st, a, b, 2, now, settings) }) : "") : [];
   const Tw = Z.two, twoRect = can ? [...Tw.rect, Tw.radius] : null;
-  if (can) text(short ? shortWords(st, Sg, dear) : fill(Sg.two, { n: dear.s - one.s }), Tw.rect[0], Tw.rect[1] + Tw.baseline, Tw.role, "c", Tw.rect[2]);
+  if (can) {   // left-aligned, so the run draws ❀ as the top bar's picture (a centred line is plain type); the word is centred by its measured width, the picture a fixed Tw.sign wide
+    const word = short ? shortWords(st, Sg, dear) : fill(Sg.two, { n: dear.s - one.s }), bare = word.replace(/[⚡❀] ?/g, ""), signs = (word.match(/[⚡❀]/g) ?? []).length;
+    const wide = measureRole(m.metrics, m.frameSpec, Tw.role)(bare) + signs * Tw.sign;
+    text(word, Tw.rect[0] + Math.round((Tw.rect[2] - wide) / 2), Tw.rect[1] + Tw.baseline, Tw.role, "l");
+  }
   if (can) areas.push({ id: "two", rect: Tw.rect });
   lines.forEach(({ tx, base }) => text(tx, Z.kinLine.x, base, Z.kinLine.role));
   if (R.done) text(R.done, Z.done.x, (lines[0]?.base ?? Z.kinLine.baseline) - Z.kinLine.pitch, Z.done.role);
