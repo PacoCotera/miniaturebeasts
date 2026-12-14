@@ -10,6 +10,7 @@ import { HAB_NONE, HAB_N, HAB_SAMPLE, REC_NOTED, REC_KEPT } from '../data/habit.
 import { DAY_PART_N } from '../data/day.mjs';
 import { HINT_BED } from '../data/diet.mjs';
 import { her_met_put } from '../state/her.mjs';
+import { young_fill } from './young.mjs';
 import { book_from } from '../state/book.mjs';
 import { day_part, night_rec } from '../state/night.mjs';
 
@@ -31,6 +32,8 @@ export function her_record_new() {
     // what he has been shown of her habits, by habit code: her record of it (REC_NOTED, REC_KEPT, the GOT_* bits) and HER_HABIT_HELD when
     // her keepsake of it is still in the Case; 0 when no range of it was noted
     habit: new Uint8Array(HAB_N),
+    // the block "Her young may land" (rules/young.mjs): 1 when the baked table has her, then each bar's part as its first step and width
+    young: 0, tint_lo: 0, tint_n: 0, eyes_lo: 0, eyes_n: 0,
   };
 }
 
@@ -122,6 +125,7 @@ export function her_fill(out, game, realm, id) {
   out.state = state_of(game, id, out.pod);
   out.home_day = game.night.home[id];
   habits_fill(out, game, id);
+  young_fill(out, realm.seed, id);
   keeps_fill(out, game, id);
 }
 

@@ -14,7 +14,7 @@ import {
   HER_NAME_X, HER_NAME_Y, HER_RULE_Y, HER_CUT_X, HER_CUT_Y, HER_TEXT_X, HER_TEXT_Y, HER_TEXT_W, HER_LINE_H,
   HER_NAME_ROOM, HER_NAME_ROOM_MANY, HER_LINES_MAX, HER_COUNT_X, HER_COUNT_Y, HER_KIND_Y, HER_KIND_GAP, HER_KIND_ROOM, HER_KIND_ROOM_MANY,
   HER_POD_MIN_Y, HER_POD_GAP, HER_KEEP_X, HER_KEEP_ROW_X, HER_KEEP_ROW_ROOM, HER_KEEP_PAW_X, HER_KEEP_LINE_H, HER_KEEP_END_Y,
-  HER_POD_DOT_X, HER_POD_DOT_DY, HER_POD_TEXT_X,
+  HER_POD_DOT_X, HER_POD_DOT_DY, HER_POD_TEXT_X, YOUNG_HEAD_GAP, YOUNG_H,
   HER_POD_NONE, HER_POD_BED, HER_POD_CASE,
 } from '../data/her.mjs';
 import {
@@ -33,6 +33,7 @@ import { put, put_right } from './cargo.mjs';
 import { line_make, line_show } from './line.mjs';
 import { her_lines } from './her-lines.mjs';
 import { her_block_build, her_block_show } from './her-block.mjs';
+import { her_young_build, her_young_show } from './her-young.mjs';
 import { type_clean, type_clip, type_w, type_wrap } from './type.mjs';
 
 const POD_DOT = 14;
@@ -120,6 +121,7 @@ export function herpage_build(art, hud) {
   ui.cut = image_make(root, art.her.dsc, HER_CUT_X, HER_CUT_Y);
   for (let i = 0; i < HER_LINES_MAX; i++) ui.text.push(type_label_make(root, COL_BARK, TYPE_NORMAL));
   her_block_build(root);
+  her_young_build(root);
   keeps_build(root, art);
   ui.line = bar_make(root, SCREEN_H - LINE_H, LINE_H);
   ui.row = line_make(ui.line);
@@ -244,12 +246,20 @@ function keep_row_show(rec, i, y) {
 }
 
 // Where she keeps, below the pod: the header and its rule, then a row for each haunt; a row that names parts of day ends in the paw sign.
+// Returns where the page ends below it.
 function keeps_show(rec, y) {
   const any = rec.keep_n > 0;
   put(ui.keeps, any ? WORD_HER_KEEPS : '', HER_KEEP_X, any ? y : SCREEN_H);
   lv.obj_set_pos(ui.keep_rule, 16, any ? y + 22 : SCREEN_H);
   y += 28;
   for (let i = 0; i < DAY_PART_N; i++) y += keep_row_show(rec, i, y) * HER_KEEP_LINE_H;
+  return any ? y : y - 28;
+}
+
+// Her young's two bars below where she keeps, when she has them and they fit above the foot line.
+function young_show(rec, y) {
+  const at = y + YOUNG_HEAD_GAP;
+  her_young_show(rec, rec.young === 1 && at + YOUNG_H <= SCREEN_H - LINE_H ? 1 : 0, at);
 }
 
 // Shows her page as the record says. rec: rules/her.mjs's record (her_fill);
@@ -265,7 +275,7 @@ export function herpage_show(rec, part) {
   put_right(ui.count, many ? rec.at + WORD_HER_COUNT + rec.met_count : '', HER_COUNT_X, room.count_y);
   const y = text_show(rec, kind_show(name, room.kind));
   const below = Math.max(HER_POD_MIN_Y, y + HER_POD_GAP);   // never above y 214, under her picture
-  keeps_show(rec, pod_show(rec, her_block_show(rec, below)));
+  young_show(rec, keeps_show(rec, pod_show(rec, her_block_show(rec, below))));
   line_show(ui.row, {
     ok: rec.find === 1 ? type_clean(WORD_FIND_HER) : '', back: type_clean(WORD_HER_BACK), forms: many ? [type_clean(WORD_HER_OTHERS)] : [],
   });

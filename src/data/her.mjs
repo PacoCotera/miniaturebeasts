@@ -71,3 +71,20 @@ export const HER_KEEP_ROW_ROOM = 330;
 export const HER_KEEP_PAW_X = 408;
 export const HER_KEEP_LINE_H = 24;
 export const HER_KEEP_END_Y = 542;
+// The block "Her young may land" (rules/young.mjs): below where she keeps, a heading at x 22 and two bars of seven steps. A bar is a
+// clay frame 331 x 14 at x 92 with seven cells 45 wide and 2 apart inside it; the cells of the part where her pod can fall are teal, the
+// others paper. The bar's name stands at x 22 beside it and the words of its two ends under it, 16 below its top. The second bar is
+// YOUNG_BAR_STEP below the first, and the block takes YOUNG_H from the heading to the last words.
+export const YOUNG_STEPS = 7;           // the steps of a bar
+export const YOUNG_X = 22;
+export const YOUNG_BAR_X = 92;
+export const YOUNG_CELL = 45;
+export const YOUNG_CELL_GAP = 2;
+export const YOUNG_BAR_H = 14;
+export const YOUNG_BAR_RIGHT = 423;
+export const YOUNG_HEAD_GAP = 4;        // below where she keeps
+export const YOUNG_BAR_Y = 24;          // the first bar's top, below the heading's
+export const YOUNG_BAR_STEP = 40;       // from one bar to the next
+export const YOUNG_WORD_DY = 16;        // the end words, below the bar's top
+export const YOUNG_NAME_DY = -3;        // the bar's name, against its top
+export const YOUNG_H = 96;              // the block's height, heading to the last words

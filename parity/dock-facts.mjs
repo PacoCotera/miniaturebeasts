@@ -52,7 +52,7 @@ export function cargo_of_game(g) {
   const h = g.hold, out = [];
   for (let i = 0; i < h.pod_n; i++) {
     const her = h.pod_loika[i] !== NO_LOIKA;
-    out.push({ id: pod_id_text(h.pod_idk[i], h.pod_ida[i], h.pod_idb[i]), how: HOW_WORD[h.pod_how[i]], g: WORD_GROUND[h.pod_ground[i]], gs: h.pod_gs[i], k: h.pod_cell[i] === NO_CELL ? null : String(h.pod_cell[i]), d: h.pod_day[i],
+    out.push({ id: pod_id_text(h.pod_idk[i], h.pod_ida[i], h.pod_idb[i]), how: HOW_WORD[h.pod_how[i]], g: WORD_GROUND[h.pod_ground[i]], gs: her ? null : h.pod_gs[i], k: h.pod_cell[i] === NO_CELL ? null : String(h.pod_cell[i]), d: h.pod_day[i],
       loika: her ? String(h.pod_loika[i]) : null, nm: her ? loika_name_of(h.pod_name[i]) : null, bx: her ? h.pod_bx[i] : null, by: her ? h.pod_by[i] : null });
   }
   return out;

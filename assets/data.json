@@ -161,6 +161,15 @@
    "check": "parity/check-words-11b.mjs"
   },
   {
+   "name": "words/young-words",
+   "file": "src/data/young-words.mjs",
+   "sha256": "27dd95d3bb18f6e2f40cdcca51b46aab1bdb2ef7ee1c78bf5bd4faf802c835b6",
+   "origin": "ours",
+   "given_by": "the walkthrough s1b-walk-1 (internal repo, 2026-12-14), the editorial desk to confirm",
+   "made": "typed",
+   "check": "parity/check-words-own.mjs"
+  },
+  {
    "name": "words/map-words",
    "file": "src/data/map-words.mjs",
    "sha256": "bac54c10f533d96b91ce5b9d41610472ee319459e37086c0d28ea514dfd8392c",
