@@ -68,12 +68,19 @@ function bed_start(room, entry, buffer, cross) {
     fade(pass, false, at + buffer.duration - cross, cross);
     source.start(at);
     source.stop(at + buffer.duration);
+    room_track(room, source);
     layer.first = false;
     layer.next = at + buffer.duration - cross;
   }
   schedule();
   layer.timer = setInterval(schedule, TICK);
   return layer;
+}
+
+// A room keeps its playing sources until each ends, so room_end can stop them all.
+function room_track(room, source) {
+  room.sources.add(source);
+  source.onended = () => room.sources.delete(source);
 }
 
 // A single sound: waits a random time from the manifest's least to most, plays, and waits again. Two never sound together: a
@@ -91,6 +98,7 @@ function single_start(room, entry, buffer) {
     source.connect(volume);
     volume.connect(room.out);
     source.start();
+    room_track(room, source);
     room.busy_until = state.context.currentTime + buffer.duration + SINGLE_APART;
     wait(between(entry.gap_min_s, entry.gap_max_s));
   }
@@ -109,9 +117,11 @@ async function room_load(name) {
 // A room's sounds begin, fading in over FADE_ROOM.
 function room_begin(loaded, manifest) {
   const out = state.context.createGain();
-  out.connect(state.master);
+  const exit = state.context.createGain();
+  out.connect(exit);
+  exit.connect(state.master);
   fade(out, true, state.context.currentTime, FADE_ROOM);
-  const room = { name: loaded.name, out, busy_until: 0, beds: [], singles: [] };
+  const room = { name: loaded.name, out, exit, busy_until: 0, beds: [], singles: [], sources: new Set() };
   loaded.entries.forEach((entry, index) => {
     if (entry.role === 'bed') room.beds.push(bed_start(room, entry, loaded.buffers[index], manifest.cross_s));
     else room.singles.push(single_start(room, entry, loaded.buffers[index]));
@@ -119,12 +129,17 @@ function room_begin(loaded, manifest) {
   return room;
 }
 
-// A room's sounds end: faded out over `seconds`, then let go. Nothing new is scheduled from now on.
+// A room's sounds end: faded out over `seconds` on its own exit gain (so a fade-in still running is not cut and nothing jumps), then every
+// source is stopped and the room let go. Nothing new is scheduled from now on.
 function room_end(room, seconds) {
   room.beds.forEach((layer) => clearInterval(layer.timer));
   room.singles.forEach((single) => clearTimeout(single.timer));
-  fade(room.out, false, state.context.currentTime, seconds);
-  setTimeout(() => room.out.disconnect(), (seconds + 0.2) * 1000);
+  fade(room.exit, false, state.context.currentTime, seconds);
+  setTimeout(() => {
+    room.sources.forEach((source) => source.stop());
+    room.sources.clear();
+    room.exit.disconnect();
+  }, (seconds + 0.2) * 1000);
 }
 
 // The room that should be sounding is `state.wanted`; this brings it in, once its files are in, and takes the last one out.
@@ -201,8 +216,13 @@ export function station_sound_watch() {
   station_sound_key(window);
 }
 
-// The first key or tap on a window (the page's, or the Station's frame, whose keys the player presses too) lets the page play sound.
+// A key or a tap on a window (the page's, or the Station's frame, whose keys the player presses too) lets the page play sound. A tap
+// counts at pointerup (not pointerdown) on a touch screen, and every one is heard: a context still not running when the Station should
+// sound (made outside a gesture, or the page was hidden) is resumed inside this gesture.
 export function station_sound_key(target) {
-  const first = () => { want_set('key', 1); };
-  for (const type of ['keydown', 'pointerdown']) target.addEventListener(type, first, { once: true, capture: true });
+  const gesture = () => {
+    want_set('key', 1);
+    if (state.context && sounding() === 1 && state.context.state !== 'running') state.context.resume();
+  };
+  for (const type of ['keydown', 'pointerup']) target.addEventListener(type, gesture, { capture: true });
 }
