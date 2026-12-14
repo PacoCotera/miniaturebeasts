@@ -251,6 +251,10 @@ test("S5 step 2: Add a feature in the Reeds room: the spots walk, the panel rows
     b = build(w, sv0(), { now: TF + 3 * 60000 }); const it = b.props.regions.room.features.items[0];
     assert.deepEqual([it.state, it.size, it.pic], ["built", "front", "room-reeds-pool-front-day-388x194"]); assert.deepEqual(validate(b.props, schema), []);
     assert.ok(b.requests.some((r) => r.id === it.pic), "the picture is requested");
+    // a full room (three built): the tab's foot offers no Add a feature and says the room is full
+    for (const spot of [1, 2]) F.buildFeature(w.st, w.settings, { room: 1, spot, kind: "reedbed", now: TF });
+    b = build(w, sv0(), { now: TF + 3 * 60000, focus: "room.1" });
+    assert.notEqual(b.line.ok, "Add a feature"); assert.equal(b.line.subject, "This room is full: three features");
   });
 });
 test("S5 step 3: Add a feature in Boulders lists turf, the worn path, the rock shelf and the shingle bank, each with its price, time and faces; Roots and Ferns show no way in", () => {
