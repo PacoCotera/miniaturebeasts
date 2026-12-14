@@ -25,6 +25,7 @@ import { roomPictureIds, roomIds } from "./views/room-props.mjs";
 import { shownRoomNow } from "./room-wanted.mjs";
 import { ensureRoom, roomLoaded } from "./masters.mjs";
 import { habitatBuild } from "./views/habitat-props.mjs";
+import * as CARE from "./care.mjs";
 import { namerBuild, namerOf, withNamer } from "./views/namer-props.mjs";
 import { placerBuild } from "./views/placer-props.mjs";
 import { hatchcardBuild } from "./views/hatchcard-props.mjs";
@@ -175,7 +176,7 @@ function hatchcardOver(body) {
   body.props.overlay = card.overlay; body.line = card.line; body.requests = [...body.requests, ...card.requests];
 }
 // The care moment up close: the mibi, and how full her ring is now (the host's clock; intents/care.mjs).
-const careNow = () => { const c = INTENTS.care.careOf(h); return c ? { id: c.moment.id, fill: INTENTS.care.fillNow(h) } : null; };
+const careNow = () => { const c = UI.screen === "habitat" ? UI.hab.care : null; return c ? { id: c.moment.id, fill: c.moment.done ? 1 : CARE.fillOf(c.heldSince, Date.now()) } : null; };
 export function habitatBody(light = lightNow()) {
   const body = habitatBuild({ st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, focus: UI.hab.f, habId: UI.hab.id, meetId: UI.meet, greet: UI.hab.greet, care: careNow(), ...living() }, SPECS.habitat, SPECS.frame, SPECS.home, SPECS.sitting, SPECS.pods);
   if (!body) return null;
