@@ -30,17 +30,18 @@ export function standOf(sp, mb, fr) {
 
 // The line picture 6 keeps for "what it takes, and how long": the price in the top bar's own signs and numbers ("⚡ 1 ❀ 1", the engine's crossCost), then the pod's time. What he is short of,
 // or the refusal of a press, takes the whole line's place and is said in the screen's words ("Needs 2 Energy more"). A free pairing shows the time alone.
-function takesLine(st, settings, Sg, readout, refused) {
-  const c = S.crossCost(settings), cost = [c.e ? "⚡ " + c.e : "", c.s ? "❀ " + c.s : ""].filter(Boolean).join(" ");
+const shortWords = (st, Sg, c) => S.cap(S.shortText(st, c.e, c.d, c.s).replace(/⚡ (\d+)/, (_, n) => fill(Sg.shortEnergy, { n })).replace(/❀ (\d+)/, (_, n) => fill(Sg.shortEssence, { n })));
+function takesLine(st, settings, Sg, readout, refused, pods) {
+  const c = S.crossCost(settings, pods), cost = [c.e ? "⚡ " + c.e : "", c.s ? "❀ " + c.s : ""].filter(Boolean).join(" ");
   const why = refused?.replace(/^Pair them · /, "") ?? (S.canPay(st, c.e, c.d, c.s) ? "" : S.shortText(st, c.e, c.d, c.s));
   if (why) return S.cap(why.replace(/⚡ (\d+)/, (_, n) => fill(Sg.shortEnergy, { n })).replace(/❀ (\d+)/, (_, n) => fill(Sg.shortEssence, { n })));
-  return [cost, readout.pod].filter(Boolean).join(" · ");
+  return [cost, pods === 2 ? fill(Sg.twoEach, { when: readout.when }) : readout.pod].filter(Boolean).join(" · ");
 }
 
 // The kin line and the takes line, wrapped to the right column's width; the block grows upward from the last baseline.
-function kinLines(readout, takes, zone, model) {
+function kinLines(readout, takes, zone, model, rest = "") {
   const line = zone.kinLine, inRole = (role) => measureRole(model.metrics, model.frameSpec, role);
-  const lines = [readout.kin, takes].flatMap((tx) => wrapLines(inRole(line.role), tx, line.w));
+  const lines = [rest, readout.kin, takes].filter(Boolean).flatMap((tx) => wrapLines(inRole(line.role), tx, line.w));
   return lines.map((tx, at) => ({ tx, base: line.baseline - (lines.length - 1 - at) * line.pitch }));
 }
 
@@ -103,17 +104,22 @@ export function pairView(view, m, spec, req) {
   if (b && R.chances.length) { text(R.heads[1], A.chanceX, A.head.baseline, A.head.role); [R.both, ...R.chances].filter(Boolean).forEach((w, i) => text(w, A.chanceX, A.lines.top + i * A.lines.pitch, A.lines.role)); }
   const block = b ? S.pairBlock(st, sv, a, b, settings) : "", can = !!b && !block;
   // a refused ✓ says why on the line about what the pairing takes (the foot's ✓ word is the rooms' own line)
-  const takes = can ? takesLine(st, settings, Sg, R, x.refused) : "", lines = b ? kinLines(R, takes, Z, m) : [];
+  // the Two pods button (s1b-pods-1): offered where Pair them is; chosen with ↓ or a tap, ↑ or ← → partner changes keep it
+  const two = can && !!x.two, one = can ? S.crossCost(settings, 1) : null, dear = can ? S.crossCost(settings, 2) : null, short = can && !S.canPay(st, dear.e, dear.d, dear.s);
+  const takes = can ? takesLine(st, settings, Sg, R, x.refused, two ? 2 : 1) : "", lines = b ? kinLines(R, takes, Z, m, two ? fill(Sg.twoRest, { n: S.restAfterPairing(st, a, b, 2, now, settings) }) : "") : [];
+  const Tw = Z.two, twoRect = can ? [...Tw.rect, Tw.radius] : null;
+  if (can) text(short ? shortWords(st, Sg, dear) : fill(Sg.two, { n: dear.s - one.s }), Tw.rect[0], Tw.rect[1] + Tw.baseline, Tw.role, "c", Tw.rect[2]);
+  if (can) areas.push({ id: "two", rect: Tw.rect });
   lines.forEach(({ tx, base }) => text(tx, Z.kinLine.x, base, Z.kinLine.role));
   if (R.done) text(R.done, Z.done.x, (lines[0]?.base ?? Z.kinLine.baseline) - Z.kinLine.pitch, Z.done.role);
   const frame = steps ? [...Z.frame.rect, Z.frame.radius] : null;
-  const pic = { size: wide.rect.slice(2), left: Z.left, panel: Z.panel, stands, names, frame, arrows, plates, bars, cards };
+  const pic = { size: wide.rect.slice(2), left: Z.left, panel: Z.panel, stands, names, frame, arrows, plates, bars, cards, two: twoRect, twoRing: two };
   const stage = req({ kind: "pairing", id: `pairing:${hash(JSON.stringify(pic))}`, ...pic });
   view.page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
-  view.line = { ok: can ? Sg.pairThem : null, back: S.cap(a.name), subject: b && R.a.resting ? R.a.rest : "", need: block ? S.cap(landWord(st, block)) : x.refused ? S.cap(x.refused) : !b ? (partners.length ? "" : Sg.noPartner) : "" };
+  view.line = { ok: can ? (two ? Sg.pairTwo : Sg.pairThem) : null, back: S.cap(a.name), subject: b && R.a.resting ? R.a.rest : "", need: block ? S.cap(landWord(st, block)) : x.refused ? S.cap(x.refused) : !b ? (partners.length ? "" : Sg.noPartner) : "" };
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = 0;
   view.areas = areas;
-  view.pairing = { aId: a.id, bId: b?.id ?? null, partners, can, block, readout: R, W, noStand };
+  view.pairing = { aId: a.id, bId: b?.id ?? null, partners, can, two, block, readout: R, W, noStand };
   return view;
 }
 // an example young is "new to you" when one of its words shows on none of your mibis of the kind

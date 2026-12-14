@@ -26,7 +26,7 @@ export const SAVE_KEY = "mbrw-save-v8", SAVE_V = 10, SAVE_VS = [10], V7_KEY = "m
 export const OLD_SAVE_KEYS = ["mbrw-exploration-v1", "mbrw-exploration-v2", "mbrw-exploration-v3", "mbrw-exploration-v4", "mbrw-exploration-v5", "mbrw-exploration-v6", V7_KEY];
 export const DEV_KEY = "mbrw-station-dev";
 // The decided prices.
-export const PRICE = { identify: 1 /* Data: ◆1, always, no free first one (owner 2026-10-11 15:20) */, readTrait: 1, change: 1, growE: 2, growS: 4, crossE: 1, crossS: 1 /* a pairing costs 1 Energy and 1 Essence (price sheet, economy-tuning-1) */, mend: 1, tier2E: 12, tier2D: 4 };
+export const PRICE = { identify: 1 /* Data: ◆1, always, no free first one (owner 2026-10-11 15:20) */, readTrait: 1, change: 1, growE: 2, growS: 4, crossE: 1, crossS: 1 /* a pairing costs 1 Energy and 1 Essence (price sheet, economy-tuning-1) */, secondS: 2 /* a second pod from the same pairing: 2 Essence more (owner 2026-12-14 "yes to both") */, mend: 1, tier2E: 12, tier2D: 4 };
 // Letting a pod go and releasing a mibi pay nothing (owner 2026-10-28 20:42 and 23:16): there is no price for them here.
 // Pods at home: no rack and no cap (owner 2026-10-28 20:26, 20:36). Every pod brought home is in st.tray, in the order it came; st.waiting stays in the save's shape, always empty.
 // A pod keeps POD_LIFE world turns after it comes home; world turns move only with expeditions (the pod inventory's design; all tune).
@@ -1386,7 +1386,7 @@ export function seedAdults(st, species, seed, n = 2, settings = DEFAULT_SETTINGS
 
 // --- The cross (decided; M4): two adults of one species make one child --------
 import { cross as crossGenomes, forecast as crossForecast, kinship as pedigreeKinship, directKin, vigourOfF, podMinutes, rest as restOfPairings, restLeft } from "./genome.mjs";
-export const crossCost = (settings = DEFAULT_SETTINGS) => ({ e: price(PRICE.crossE, settings), s: price(PRICE.crossS, settings), d: 0 });
+export const crossCost = (settings = DEFAULT_SETTINGS, pods = 1) => ({ e: price(PRICE.crossE, settings), s: price(PRICE.crossS, settings) + (pods > 1 ? price(PRICE.secondS, settings) : 0), d: 0 });
 // The pedigree by id, never by digest (two mibis with equal genomes are two mibis): an id names a mibi's record in the vivarium, else the
 // parent snapshot a child holds (a parent no longer in the vivarium counts as a founder beyond it).
 export function genomeLookup(st) {
@@ -1479,22 +1479,35 @@ export function exampleYoung(st, a, b, n = 4) {
   const out = []; for (let i = 0; i < n; i++) { const genome = crossGenomes(fr, a, b, { rng, kinship: k, lookup: genomeLookup(st) }); if (!genomeProblems(fr, genome).length) out.push({ sp: a.sp, species: fr.species.id, genome, read: [] }); }
   return out;
 }
-export function pairPod(st, sv, a, b, settings = DEFAULT_SETTINGS, now = Date.now(), rng = Math.random) {
+// `pods` is 1 or 2: two is a second pod from the same pair, its own fresh draw, 2 Essence more; each parent rests as after two pairings (the second is logged one length of a pod's growing later, so the rest is
+// two lengths, and it counts as two toward the longer rest). Short, or a draw that would not build: refused, nothing taken.
+export function pairPod(st, sv, a, b, settings = DEFAULT_SETTINGS, now = Date.now(), rng = Math.random, pods = 1) {
   const block = pairBlock(st, sv, a, b, settings); if (block) return { ok: false, msg: "Pair them · " + block };
   const resting = restingLine(st, a, b, now); if (resting) return { ok: false, msg: resting };
-  const cost = crossCost(settings); if (!canPay(st, cost.e, cost.d, cost.s)) return { ok: false, msg: "Pair them · " + shortText(st, cost.e, cost.d, cost.s) };
-  const fr = frameFor(a), k = kinshipOf(st, a, b);
-  const genome = crossGenomes(fr, a, b, { rng, kinship: k, lookup: genomeLookup(st) });
-  const problems = genomeProblems(fr, genome);
-  if (problems.length) return { ok: false, msg: "This pairing would not build · nothing spent" };
+  const count = pods === 2 ? 2 : 1, cost = crossCost(settings, count); if (!canPay(st, cost.e, cost.d, cost.s)) return { ok: false, msg: "Pair them · " + shortText(st, cost.e, cost.d, cost.s) };
+  const fr = frameFor(a), k = kinshipOf(st, a, b), made = [];
+  for (let i = 0; i < count; i++) {
+    const genome = crossGenomes(fr, a, b, { rng, kinship: k, lookup: genomeLookup(st) });
+    if (genomeProblems(fr, genome).length) return { ok: false, msg: "This pairing would not build · nothing spent" };
+    made.push(genome);
+  }
   st.e -= cost.e; st.s -= cost.s;
-  const sha = genomeSha(genome), fc = crossForecast(fr, a, b, { kinship: k }), read = childKnownChapters(fr, fc), n = (st.pairN = (st.pairN || 0) + 1);
+  const fc = crossForecast(fr, a, b, { kinship: k }), read = childKnownChapters(fr, fc), len = budMinutes(st, 0, settings) * 60000;
   const snap = (m) => ({ id: m.id, name: m.name, code: m.code, sha: m.sha, genome: structuredClone(m.genome) });
-  for (const m of [a, b]) m.pairedAt = [...(m.pairedAt || []), now].slice(-8);
-  const pod = { id: "pair-" + n + ":" + sha, sp: a.sp, species: fr.species.id, g: a.from?.g ?? "meadow", how: "cross", gs: parseInt(String(sha).slice(-8), 16) >>> 0, k: null, n: 0, idd: 0, newSp: 0, read, fresh: 1, homeTurn: st.turn | 0, genome, sha, parents: [snap(a), snap(b)], kinship: k, minutes: podMinutes(budMinutes(st, 0, settings), vigourOfF(k)) };
-  st.tray.push(pod);
-  logEv(st, "Paired " + a.name + " + " + b.name + " · a pod on the shelf · kinship " + Math.round(k * 1000) / 1000 + " · " + spendText(cost.e, cost.d, cost.s));
-  return { ok: true, pod, cost };
+  const parents = [snap(a), snap(b)], out = [];
+  made.forEach((genome, i) => {
+    const sha = genomeSha(genome), n = (st.pairN = (st.pairN || 0) + 1);
+    for (const m of [a, b]) m.pairedAt = [...(m.pairedAt || []), now + i * len].slice(-8);
+    const pod = { id: "pair-" + n + ":" + sha, sp: a.sp, species: fr.species.id, g: a.from?.g ?? "meadow", how: "cross", gs: parseInt(String(sha).slice(-8), 16) >>> 0, k: null, n: 0, idd: 0, newSp: 0, read, fresh: 1, homeTurn: st.turn | 0, genome, sha, parents: structuredClone(parents), kinship: k, minutes: podMinutes(budMinutes(st, 0, settings), vigourOfF(k)) };
+    st.tray.push(pod); out.push(pod);
+  });
+  logEv(st, "Paired " + a.name + " + " + b.name + " · " + (count > 1 ? "two pods" : "a pod") + " on the shelf · kinship " + Math.round(k * 1000) / 1000 + " · " + spendText(cost.e, cost.d, cost.s));
+  return { ok: true, pod: out[0], pods: out, cost };
+}
+// The minutes each parent would rest after pairing now with `pods` pods, the longer of the two (the pairing screen says it under "Two pods").
+export function restAfterPairing(st, a, b, pods = 1, now = Date.now(), settings = DEFAULT_SETTINGS) {
+  const len = budMinutes(st, 0, settings) * 60000, at = Array.from({ length: pods === 2 ? 2 : 1 }, (_, i) => now + i * len);
+  return Math.max(...[[a, b], [b, a]].map(([m, o]) => restLeft(restOfPairings({ pairedAt: [...(m.pairedAt || []), ...at], podMinutes: budMinutes(st, 0), kin: pedigreeKinship(m, o, genomeLookup(st)) > 0, now }), now)));
 }
 // Reading a child (or any mibi with chapters still unread): the same prices as a pod's chapters.
 export function mibiReadCost(st, m, chapterId, settings = DEFAULT_SETTINGS) { return readCost(st, { ...m, idd: 1, read: m.read }, chapterId, settings); }

@@ -243,6 +243,7 @@ export function pairingPicture(r) {
   for (const n of r.names) pill(out, n);
   for (const arrow of r.arrows ?? []) pill(out, arrow);
   for (const n of r.plates ?? []) pill(out, n);   // the copies lines' own dark plate under the other parent's name
+  if (r.two) { pill(out, r.two, [1, 1, 1], 0.07); if (r.twoRing) ring(out, r.two, 2); }   // the Two pods button, a ring when chosen
   landPictures(out, r);
   return out.rgba();
 }
