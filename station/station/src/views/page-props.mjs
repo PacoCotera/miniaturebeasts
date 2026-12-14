@@ -2,6 +2,7 @@
 // state (pods.json regions.page): her name and where she is from, the "All of her" tag, the stage as ONE picture (the room, her, the chips on her body, the ring on the chapter in hand, and the rail band of every chapter
 // with its rings and the frame on the chapter in hand), the two hints, and the rail's cells (name, line, where each stands). Props name what is drawn; the cells' x is the spec's space-between rule (regions.page.rail.cell).
 //   ui.pods: page (the mibi's id), lane (the chapter in hand)
+import * as C from "../care.mjs";
 import * as S from "../state.mjs";
 import { frameOf } from "../genome.mjs";
 import { pageSpotsOf, PAGE_BODY_BOX, closeOf, pagePod } from "../page.mjs";
@@ -260,10 +261,12 @@ function markSpots(sid, chs, ch, mibi, body) {
 // A row a chapter: its petals, the line at the right, where it stands; the rows fill from `top`, a kind with more chapters than fit starts higher, never below the foot (the face places the words by the same rule)
 function railCells(mibi, chs, hand, Sg, Wd) {
   const Rw = Wd.rows, top = Math.min(Rw.top, Wd.rect[3] - 12 - (chs.length * (Rw.h + Rw.gap) - Rw.gap));
+  const care = C.pageSample(mibi);   // a care sample beside the look it showed (care.json): "· a tuft" on that row
   return chs.map((c, i) => {
     const p = petalsOf(mibi, c), left = p.split(",").filter((x) => x === "0").length;
     const sub = isDoings(c) ? (left ? Sg.railWatch : Sg.railDone) : fill(left ? Sg.railToSee : Sg.railSeen, { n: left || c.traits.length });
-    return { id: c.id, name: c.name, sub, petals: p, hand: i === hand, y: top + i * (Rw.h + Rw.gap) };
+    return { id: c.id, name: c.name, sub: care && care.chapter === c.id ? `${sub} · ${care.noun}` : sub,
+      petals: p, hand: i === hand, y: top + i * (Rw.h + Rw.gap) };
   });
 }
 // Her page's rows and its stage picture: the one `pagestage` picture (pods.json regions.page.wide)
@@ -289,11 +292,14 @@ export function pageView(view, m, spec, req) {
     if (ui.at === "scale" && ch0) { const sc = scaleScreen(view, m, spec, req, mibi, fr0, ch0), hand = chs0.indexOf(ch0); view.page = sc.page; view.areas = sc.areas; view.line = { ok: sc.lens ? Sg.hintLens : null, back: S.cap(mibi.name), subject: "", need: "" }; view.targets = chs0.map((c, i) => ({ id: "rail." + i, group: "rail", index: i })); view.cur = "rail." + hand; view.resolve = {}; return view; } }
   const { cells, stage, Wd, Rw, hand, ch } = railStage(spec, req, mibi, Sg, ui.lane);
   const name = S.cap(mibi.name);
-  view.page = { name, origin: originOf(mibi, Sg), tag: Sg.board, stage, wide: true, rail: { cells: cells.map((c) => ({ id: c.id, name: c.name, sub: c.sub, hand: c.hand })) } };
+  const sample = C.pageSample(mibi);
+  view.page = { name, origin: originOf(mibi, Sg), tag: Sg.board, stage, wide: true,
+    ...C.sampleProp(sample), rail: { cells: cells.map((c) => ({ id: c.id, name: c.name, sub: c.sub, hand: c.hand })) } };
   // ← from her page goes to the room she was opened from, or to the nursery
   const leavesTo = m.ui.pageBack ? m.frameSpec.strings.answer.rooms.habitat : spec.strings.nursery.crumb;
   // the foot line as a room's: ✓'s word at the left, what the pad does in the middle (with the pad's sign), ← and its place at the right
-  view.line = { ok: ch ? Sg.pageHintLook : null, back: leavesTo, subject: "\u25c0\u25b6 " + Sg.pageHintChapters, need: "" };
+  view.line = { ok: ch ? Sg.pageHintLook : null, back: leavesTo, subject: "\u25c0\u25b6 " + Sg.pageHintChapters, need: "",
+  };
   view.targets = cells.map((c, i) => ({ id: "rail." + i, group: "rail", index: i }));   // the rows; the frame on the chapter in hand is the ring
   // a finger on a row: the lane goes there, then ✓; a finger on the pill opens her board (the blue key)
   view.areas = [...cells.map((c, i) => ({ id: "rail." + i, rect: [Rw.x, c.y, Rw.w, Rw.h] })), { id: "tag", rect: Wd.tag.rect }];

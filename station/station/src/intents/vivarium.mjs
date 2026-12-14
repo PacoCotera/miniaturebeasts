@@ -12,8 +12,10 @@ import { vivariumBuild, idOf, platesOf, pickHeld, youngWhen } from "../views/viv
 import { walk, wallEntry, firstLive, gridWalk } from "../views/wall-walk.mjs";
 import { wallBuild } from "../views/wall-props.mjs";
 import * as F from "../features.mjs";
+import * as C from "../care.mjs";
+import { openCare } from "./care.mjs";
 
-export const newViv = () => ({ f: null, prev: null, view: "wall", page: 0, last: null, pin: null, sort: "room", filter: "all", pick: null, row0: 0, first: 0, nudge: null, move: null, moveFirst: 0, pair: null, fromWall: false, feat: null });
+export const newViv = () => ({ care: null, f: null, prev: null, view: "wall", page: 0, last: null, pin: null, sort: "room", filter: "all", pick: null, row0: 0, first: 0, nudge: null, move: null, moveFirst: 0, pair: null, fromWall: false, feat: null });
 const viv = (h) => { const v = h.ui.viv; for (const [k, d] of Object.entries(newViv())) if (!(k in v)) v[k] = d; return v; };
 const Sg = (h) => h.specs.vivarium.strings;
 // the land's name stands where a line says your land
@@ -213,15 +215,35 @@ function featIntent(host, target, verb) {
 // The face says a mibi is doing a behaviour at a feature (on) or has finished (off), only while the room view shows her. While she does it
 // the foot line says so; the first time a given mibi is seen doing it, her page gets its line, the message shows and 1 Data is paid.
 // `doing` = { kind, idx } of the face's message.
+// She has just used a feature: her kind's care moment, if the rules offer one (care.mjs). The ring is on her for `showMs`,
+// then it fades; nothing is kept of it, and no word is said.
+function offerCare(host, state, mibi, feat) {
+  const now = host.now(), room = host.st.face?.room ?? 0, active = C.isOn(state.care, now) ? state.care : null;
+  const moment = C.offer(host.st, mibi, { room, feat, active, now, settings: host.settings });
+  if (!moment) return;
+  state.care = moment; host.save();
+  host.at(C.SPEC.showMs, () => { if (state.care === moment) state.care = null; });
+}
 export function wade(host, id, on, doing = {}) {
   if (host.ui.screen !== "vivarium") return;
   const state = viv(host), mibi = S.mibiById(host.st, +id);
   if (!mibi) return;
-  if (!on) { if (String(state.wading?.id) === String(id)) state.wading = null; return; }
+  if (!on) {
+    const was = String(state.wading?.id) === String(id) ? state.wading : null;
+    if (was) { state.wading = null; offerCare(host, state, mibi, was.kind); }
+    return;
+  }
   const kind = doing.kind ?? "pool", idx = doing.idx | 0;
   state.wading = { id: String(id), kind, idx };
   const seen = F.seeAtFeature(host.st, mibi, kind, idx, host.now());
   if (seen.ok) { host.say(seen.msg); host.save(); }
+}
+// The ring is on her: ✓ (or a tap) stays with her (walkthrough picture 6).
+function stayWith(host, target) {
+  const mibi = S.mibiById(host.st, idOf(target)), moment = viv(host).care;
+  if (!mibi || !C.isOn(moment, host.now()) || moment.id !== String(mibi.id)) return false;
+  openCare(host, mibi, moment);
+  return true;
 }
 export function intent(h, target, verb, first = false) {
   const v = viv(h);
@@ -242,6 +264,7 @@ export function intent(h, target, verb, first = false) {
   if (target === "room.land") { openLand(h); return; }   // the Your land tab: the land view; ← comes back to the room, the ring on the tab (landBack holds the room as it was)
   if (target === "room.new") { if (S.roomPrice(h.st, h.settings) !== null) openPanel(h, "vivarium", "addRoom"); return; }   // the panel opens short of Energy too, its Add card dimmed
   if (/^plate\./.test(target ?? "")) { plateDo(h, target, null, first); return; }
+  if (stayWith(h, target)) return;
   const m = S.mibiById(h.st, idOf(target)); if (m) { const held = pickHeld(h.st, h.sv, m, h.settings, Sg(h), S.docked(h.st)); if (held) heldSay(h, held, m); else { h.ui.hab.id = m.id; h.ui.hab.f = "resident"; v.last = m.id; openPage(h, m, 0, "vivarium"); } }   // ✓ on a mibi in the room: look closer, her page (station step 2); ← comes back to the room with the ring on her. Take along, Tuck away, Breed and Return stay on the list's card (the green key)
 }
 // The Add the room card's act (panel.json addRoom): the rule spends ⚡ and adds the room, the room view shows the new room empty with the ring on its chip, and the plate says it is ready.

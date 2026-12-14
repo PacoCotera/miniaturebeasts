@@ -27,7 +27,7 @@ import * as frameIntents from "./intents/frame.mjs";
 import { onFaceMessage, narrowPage, frameIds as frameMarkIds, picture, goalNow } from "./host.mjs";
 import { warmLibraryNext, libraryWaiting } from "./pictures.mjs";
 import { probe, MasterPending, manifest as manifestOf, assetEntry, NOT_FINAL, NOT_IN_GOLDENS, BUILT_NOT_IN_GOLDENS } from "../../ui/assets.mjs";
-import { CORE, hooks, loadFrames, bootAssets, startFace, pump, tick, act, tap, drag, release, dockKey, LIB_ENV } from "./core.mjs";   // the loop, shared with the headless harness (prototypes/playtest)
+import { CORE, hooks, loadFrames, bootAssets, startFace, pump, tick, act, tap, drag, release, careTouch, dockKey, LIB_ENV } from "./core.mjs";   // the loop, shared with the headless harness (prototypes/playtest)
 
 const $ = (id) => document.getElementById(id);
 const vis = $("screen");   // the page's screen: the face copies what it redrew onto it (face.display)
@@ -103,8 +103,11 @@ stationEl.addEventListener("contextmenu", (e) => e.preventDefault());
   };
   window.addEventListener("pointerdown", (event) => {
     if (!pointed(event)) return; ids.add(event.pointerId);
-    if (ids.size > 1) { one = null; return; }
-    if (onGlass(event)) one = { id: event.pointerId, at: performance.now(), ...panel(event), go: true, gesture: ++gestures };
+    if (ids.size > 1) { one = null; careTouch(null, false); return; }   // a second finger ends the care hold
+    if (onGlass(event)) {
+      one = { id: event.pointerId, at: performance.now(), ...panel(event), go: true, gesture: ++gestures };
+      careTouch(Object.values(panel(event)), true);
+    }
   }, true);
   window.addEventListener("pointermove", (event) => {
     if (!one || event.pointerId !== one.id) return;
@@ -114,6 +117,7 @@ stationEl.addEventListener("contextmenu", (e) => e.preventDefault());
   }, true);
   const end = (event, lifted) => {
     if (event.pointerType !== "touch" && event.pointerType !== "mouse") return; ids.delete(event.pointerId);
+    if (one && event.pointerId === one.id) careTouch(null, false);   // a finger lifted off her: the care hold ends
     if (!one || event.pointerId !== one.id) return;
     const point = panel(event), start = one; one = null;
     const still = Math.hypot(point.x - start.x, point.y - start.y) <= TAP_PX, quick = performance.now() - start.at <= TAP_MS;

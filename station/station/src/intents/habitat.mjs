@@ -57,9 +57,11 @@ export function intent(h, target, verb) {
   const m = shown(h);
   if (!m) { if (verb === "back") h.goto("vivarium"); return; }
   if (verb === "back") {   // the Vivarium's whole, the ring on this mibi's resident (its tile while it is out); the dither is held 180 ms
+    a.care = null;
     if (a.id == null) a.id = m.id; endMeet(h); const e = h.specs.habitat.events.back; h.goto("vivarium", h.motion() ? e.hold : 0); return;
   }
   if (verb !== "confirm") return;
+  if (a.care && target === "resident") return;   // a care moment: a tap or ✓ on her does nothing; staying with her (a hold) is its act
   const meet = h.ui.meet != null && String(h.ui.meet) === String(m.id); endMeet(h);
   a.f = target;
   if (target === "resident" || target.startsWith("tile.")) {

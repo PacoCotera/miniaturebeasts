@@ -53,6 +53,7 @@
     "panel": {"x": 590, "ground": [27, 32, 42]},
     "name": {"x": 616, "baseline": 58, "role": "glass.chapter"},
     "origin": {"x": 616, "baseline": 84, "role": "glass.caption"},
+    "sample": {"x": 54, "baseline": 534, "glyph": {"x": 24, "y": 516}, "role": "glass.caption", "note": "S5 step 4 (care.json; walkthrough picture 8): the newest care sample's line under her picture, e.g. \"A tuft from Wren, shaken dry at the pool\"; nothing when she has none"},
     "tag": {"rect": [848, 20, 156, 48], "baseline": 50, "role": "glass.name", "radius": 24, "key": [858, 32, 24, 24], "textX": 890},
     "rows": {"x": 606, "w": 398, "h": 56, "gap": 8, "top": 113, "bottom": 540, "radius": 12, "fill": [38, 45, 58], "ring": 44, "ringX": 16, "nameX": 74, "nameRole": "glass.name", "subRight": 384, "subRole": "glass.quiet", "baseDy": 35, "frame": {"border": 2.5, "fillPct": 12}},
     "hint": {"note": "the foot line's middle: the pad's sign and what it does (strings.read.pageHintChapters)"}

@@ -38,6 +38,13 @@ void word_mibiPage(void) {
     v_region("page.name", LAYER_TYPE);
     snprintf(t, sizeof t, "%s", v_pstr(R ".name")); say("page.name", t, v_si(S, W_ ".name.x", 0), v_si(S, W_ ".name.baseline", 0), v_sstr(S, W_ ".name.role"), V_ALIGN_LEFT);
     snprintf(t, sizeof t, "%s", v_pstr(R ".origin")); say("page.origin", t, v_si(S, W_ ".origin.x", 0), v_si(S, W_ ".origin.baseline", 0), v_sstr(S, W_ ".origin.role"), V_ALIGN_LEFT);
+    /* the newest care sample's line (care.json), at the foot of the picture, its glyph before it */
+    snprintf(t, sizeof t, "%s", v_pstr(R ".sample"));
+    if (*t) {
+      say("page.sample", t, v_si(S, W_ ".sample.x", 0), v_si(S, W_ ".sample.baseline", 0), v_sstr(S, W_ ".sample.role"), V_ALIGN_LEFT);
+      snprintf(a, sizeof a, "%s", v_pstr(R ".sampleGlyph"));
+      if (*a) { v_name("page.sampleGlyph"); v_slot("page.sampleGlyph", a, NULL, v_si(S, W_ ".sample.glyph.x", 0), v_si(S, W_ ".sample.glyph.y", 0), 24, 24, 1); }
+    }
     snprintf(t, sizeof t, "%s", v_pstr(R ".tag")); snprintf(rr, sizeof rr, "%s", v_sstr(S, W_ ".tag.role")); if (*t) { int tx = v_si(S, W_ ".tag.textX", tg[0]); v_say_in("page.tag", t, tx, tg[0] + tg[2] - tx, v_si(S, W_ ".tag.baseline", 0), V_ANCHOR_BASE, rr, "glass"); }
     /* the rows fill from `top`; a kind with more chapters than fit starts higher, never below the foot (views/page-props.mjs, the same rule for the picture) */
     int n = v_plen(R ".rail.cells"), h = v_si(S, W_ ".rows.h", 56), gap = v_si(S, W_ ".rows.gap", 8), top = v_si(S, W_ ".rows.top", 0), x = v_si(S, W_ ".rows.x", 0);

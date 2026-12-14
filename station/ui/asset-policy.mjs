@@ -28,6 +28,8 @@ const PAINTED = [
   /^cross-(gate-(switch|blend)-(8x8|16x16)(-settled)?|tick-[ab]-(6x4|12x8)|wish-(lit|hollow)-(8x8|12x12)|kin-surface-10x10)$/,   // the Cross masters (cross.json masters: the gates, ticks, wish glints and the kin corner, placed 1:1, never recoloured): painted masters; proposed here, the art director confirms the family
   // the Add a feature panel's picture of a kind (the pixel desk's thumb, signed by the art director: art 68628d): a painted master
   /^feature-[a-z]+-52x52$/,
+  // the care moment's signed icons (art director, bus 08bd55; 1:1): the ring's hole is half-strength ink, so painted, not palette-exact; PROPOSED, the art director confirms
+  /^mark-care-ring-(24|48-fill-(0|25|50|100))$/, /^sample-(tuft|wisp|lock|paw)-24$/,
   /^cargo-crate-64x64$/,/^crate-(open|sealed)-crop-96x96$/,   // T-20261016-150: the report's crate tile picture, painted at 64
   /^label-plate-cream-216x32$/,   // gate batch 1: the Cargo report's cream label plate (the brief: the painted layer)
   /^mark-guide-16(:16x16)?$/, /^gate-wild-(shut|open)-48x48(:48x48)?$/,   // the species line's guide mark and the Wild gate (fix 3c-habitat G1, W1): painted masters

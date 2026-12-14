@@ -18,6 +18,7 @@ import { roomRegion, roomData, shownRoom, bedOf } from "./room-props.mjs";
 import { layers, relitPod, podArea, bgOf } from "./capsule-props.mjs";
 import { fill, count, plural, capLine } from "./words.mjs";
 import { doesAt } from "../features.mjs";
+import * as C from "../care.mjs";
 import { req as reqOf, ph as phOf, slotAt } from "./requests.mjs";
 
 // The Library module's region and the request that makes its specimen (build spec 4.2) come from the specimen painter (views/specimen-props.mjs), which the host registers here: the painter stays out of what the intents import
@@ -207,11 +208,17 @@ export function movingProp(mb, stage, req, m, parts = ["walk", "shadow"]) {
 // m: { st, sv, settings, light, view, time, now (ms), restRules, rules (vivarium.json rules: rules.show gives the cap), ui: { focus, meet } mibi ids, arrived (the travellers that came home since the walk began), motionSets, noBed, room }. R: the spec's regions; max: Home's own cap (home.json regions.resident.max) when lower than rules.show.max.
 // A mibi in the carried set is never drawn in a room (R4b, docked or away): `here` leaves it out, its place stays reserved in the room (state.inRoom) and its tile in the rail says where it is. Resters (shownOf) stay in `residents` with shown false and where they rest
 // (restAt: bed, curl or out): the face finishes their trip first. The bed is the resters' alone: a rester that has a curl takes a place on it in rest order (Roots only), and its sleeper is listed in bed.sleepers (rester, shown false) beside its entry in residents.
+// A resident in her care pose, held where she is: the picture, her figure, and when the ring starts and ends.
+function careProp(room, mb, size, pic) {
+  const { st, settings } = room, pose = C.kindOf(mb).pose, figure = figureOf(st, mb, size, settings, room.view ?? "home", pose);
+  return { picture: pic(mb, size, pose), ring: C.SPEC.ring.icon, ringDx: C.ringDx(mb, "room"),
+    ...(figure ? { figure } : {}), start: room.care.start, until: room.care.until };
+}
 export function livingOf(m, R, req, ph, L) {
   const { st, sv, settings } = m, room = m.room ?? st.face?.room ?? 0, hasBed = !m.noBed && !!roomData(room).bed, here = S.homeMibis(st, sv).filter((mb) => mb.room === room);
   const stageOf = (mb) => S.mibiStage(st, mb, settings);
   const sizeOf = (mb) => R.resident[stageOf(mb) === "juvenile" ? "juvenile" : "adult"];
-  const pic = (mb, size) => mibiReq(req, st, mb, size, settings, m.light, m.view ?? "home");
+  const pic = (mb, size, pose = "anchor") => mibiReq(req, st, mb, size, settings, m.light, m.view ?? "home", pose);
   // A species with a layered stand draws a moving resident as that stand translated along its path, with no walk cycle, until its atlases carry the layers at world size: it keeps its own coat and marks, at the stand's size
   const standOf = (mb) => layeredStand(S.speciesOf(mb), stageOf(mb), sizeOf(mb), m.view ?? "home");
   const atlasOK = !viewFactor(m.view ?? "home");   // a factor view (the mibi collection's room view, 96/304): the moving sets' atlases are cut at the world size, so every mibi there walks as its stand translated (vivarium.json notes.scale)
@@ -231,6 +238,7 @@ export function livingOf(m, R, req, ph, L) {
   const residents = here.map((mb) => { const p = person(mb, { seed: hash(mb.id) }), mv = standOf(mb) || !atlasOK ? "" : movingProp(mb, stageOf(mb), req, m); if (mv) { p.moving = mv; const mf = movingFigure(mv.walk); if (mf) p.figure = mf; else delete p.figure; } /* a moving resident's figure is its atlas's (measured once), not its stand's */ if (rest) p.rest = rest[String(mb.id)];
     if (p.rest === "asleep" && !mv) { const c = curlOfMibi(st, mb, R.bed.sleepers.ink.max, sizeOf(mb), settings, m.light ?? "day", m.view ?? "home"); if (c) { p.curl = req(c.request); p.curlFigure = c.figure; } }   // a sleeping resident with a curl draws it in place, its foot on its feet line; on waking it cuts back to its stand
     // a mibi with behaviours at the done features of this room may go and do them (the face's walk; features.json)
+    if (m.care && m.care.id === p.id && C.hasCare(mb)) p.care = careProp(m, mb, sizeOf(mb), pic);   // the care moment: her kind's pose
     if (m.view === "vivarium") {   // a mibi of lower vigour rests more in the room view (vivarium.json rules.walk.restMore)
       const does = doesAt(st, mb, room, m.now), low = restLowOf(mb); if (does.length) p.does = does; if (low > 0) p.restLow = low; }
     if (rules) p.shown = !rested.has(p.id);

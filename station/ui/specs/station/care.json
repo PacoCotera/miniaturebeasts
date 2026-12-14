@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "source": "S5 step 4 (walkthrough s5-walk-3, pictures 6, 7 and 8; owner 11-19 08:1x: care at home as small free moments of each kind's habit, no streaks, missing one loses nothing). The one home of the care moment's numbers, its kinds and its words.",
+  "clock": "turn",
+  "note": "A care moment is offered at most once for a mibi between two expeditions: the Station's turn (st.turn, which a dock advances) is the clock. A kind is switched on by adding it to kinds, with its pose picture placed in the masters (tests/care.test.mjs checks each); no code changes.",
+  "showMs": 20000,
+  "holdMs": 8000,
+  "ring": { "icon": "mark-care-ring-24", "fill": ["mark-care-ring-48-fill-0", "mark-care-ring-48-fill-25", "mark-care-ring-48-fill-50", "mark-care-ring-48-fill-100"] },
+  "kinds": {
+    "S01": { "habit": "shake-dry", "pose": "shake", "what": "shaking herself dry", "look": "her coat", "chapter": "coat", "sample": "a tuft", "line": "A tuft from {Name}, shaken dry {where}", "glyph": "sample-tuft-24" },
+    "S02": { "habit": "puff", "pose": "puff", "what": "fluffing up her fleece", "look": "her coat", "chapter": "coat", "sample": "a wisp of fleece", "line": "A wisp of fleece from {Name}, fluffed up {where}", "glyph": "sample-wisp-24" },
+    "S03": { "habit": "glow", "pose": "glow", "what": "lighting her tail", "look": "her tail", "chapter": "legs-tail", "sample": "a print of her paw", "line": "A print of {Name}'s paw in the dust, left {where}", "glyph": "sample-paw-24", "ringDx": { "close": 62, "room": 30 } },
+    "S07": { "habit": "plant", "pose": "plant", "what": "planting herself", "look": "her coat", "chapter": "coat", "sample": "a lock of plush", "line": "A lock of plush from {Name}, left where she planted herself {where}", "glyph": "sample-lock-24" }
+  },
+  "where": { "pool": "at the pool", "reedbed": "in the reeds", "turf": "on the turf", "path": "on the path", "shelf": "on the rock shelf", "shingle": "on the shingle" },
+  "strings": {
+    "offer": "Be with {Name}",
+    "foot": "{Name} · {what}",
+    "title": "{Name} is {what}",
+    "stay": "Stay with her while she does it.",
+    "letGo": "Let go any time: nothing is lost.",
+    "up": "Up close: {look}",
+    "holdLine": "Hold to stay with her",
+    "context": "a care moment",
+    "pageCount": "{kept} kept"
+  }
+}

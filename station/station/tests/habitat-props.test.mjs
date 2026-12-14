@@ -313,3 +313,16 @@ test("R6 the Return with its pod: the Wild context (C13a), the Return card's lin
   h = hostFor(w, sv, m[1].id); returnNow(h); assert.deepEqual(h.said, [`${m[1].name} goes back to the meadow\n${m[1].name} grows up in its place\nbefore it leaves a pod`], "C13e"); assert.ok(m[1].released);
   assert.equal(w.st.sheds.length, 2, "both leave a shed record"); assert.equal(spec.strings.wildBlocks.young, undefined, "C12a: the young row retires");
 });
+
+test("care moment up close: only she is a target; once the hold completes the left action is empty and ✓ does nothing", async () => {
+  const C = await import("../src/care.mjs"), { hold } = await import("../src/intents/care.mjs");
+  const S0 = scenes(), w = S0.rest.w, mb = w.st.mibis[0];
+  const care = (over) => build(w, S0.rest.sv, { care: { id: String(mb.id), fill: 0.2, done: false, ...over }, focus: "name" });
+  const on = care({});
+  assert.deepEqual(on.props.focus.targets.map((t) => t.id), ["resident"], "only her while the moment is on");
+  assert.equal(on.props.focus.cur, "resident"); assert.equal(on.line.ok, C.wordsOf(mb).holdLine);
+  const done = care({ fill: 1, done: true });
+  assert.equal(done.line.ok, "", "the left action is empty once it completes"); assert.equal(done.line.subject, C.wordsOf(mb).context);
+  const h = { ui: { screen: "habitat", hab: { care: { moment: { id: String(mb.id), done: true }, heldSince: null } } }, now: () => 5 };
+  assert.equal(hold(h, true), true, "swallowed"); assert.equal(h.ui.hab.care.heldSince, null, "no second hold begins");
+});

@@ -169,6 +169,40 @@ static void build_tag(void) {
 
 /* ---- the card ---- */
 static void card_sprite(const char *id, const char *pic, int x, int y, int w, int h) { v_name("card"); v_slot(id, pic, v_pstr("regions.glass.picture"), x, y, w, h, 1); }
+/* ---- the care moment (care.json; props regions.care, walkthrough picture 7): the card's plate holds her care words, the ring stands over her head ---- */
+static int care_on(void) { return v_pbool("regions.care.on", 0); }
+/* the signed care ring (props regions.care.ring: the 48 px picture of the hold's step), drawn 1:1; none once the moment is done */
+static void care_ring(const char *id, int x, int y) {
+  char pic[96]; snprintf(pic, sizeof pic, "%s", v_pstr("regions.care.ring")); if (!*pic) return;
+  int ps[2] = { 48, 48 }; v_asset_size(pic, ps); v_name("careRing"); v_slot(id, pic, NULL, x, y, ps[0], ps[1], 1);
+}
+static int care_rows(void) {
+  if (!care_on()) return 0;
+  const char *sample = v_pstr("regions.care.sample"); if (!*sample) return 0;
+  int r[4]; v_srect(S, "regions.care.rect", r); char buf[400];
+  return v_wrap(sample, r[2] - 24 - v_si(S, "regions.care.glyphGap", 8) - v_si(S, "regions.care.padRight", 24), v_si(S, "regions.care.px", 16), buf, sizeof buf, 3);
+}
+static void build_care(void) {
+  if (!care_on()) return;
+  int r[4]; v_srect(S, "regions.care.rect", r); const int px = v_si(S, "regions.care.px", 16);
+  v_region("care", LAYER_TYPE);
+  v_line_at("care.title", v_pstr("regions.care.title"), r[0], v_si(S, "regions.care.titleTop", 72), V_ANCHOR_LINE, v_si(S, "regions.care.titlePx", 20), v_scol(S, "colours.care.title"), V_ALIGN_LEFT);
+  v_line_at("care.stay", v_pstr("regions.care.stay"), r[0], v_si(S, "regions.care.stayTop", 112), V_ANCHOR_LINE, px, v_scol(S, "colours.care.line"), V_ALIGN_LEFT);
+  v_line_at("care.letGo", v_pstr("regions.care.letGo"), r[0], v_si(S, "regions.care.letGoTop", 136), V_ANCHOR_LINE, px, v_scol(S, "colours.care.line"), V_ALIGN_LEFT);
+  const char *sample = v_pstr("regions.care.sample");
+  if (*sample) {   /* done: the ring is gone and the kept sample's line, with its glyph before it, stands where "Up close" was (care.json) */
+    char gl[96], buf[400]; snprintf(gl, sizeof gl, "%s", v_pstr("regions.care.glyph")); const int gw = 24, gap = v_si(S, "regions.care.glyphGap", 8), top = v_si(S, "regions.care.upTop", 184), lh = v_si(S, "regions.care.lineH", 20);
+    int n = v_wrap(sample, r[2] - gw - gap - v_si(S, "regions.care.padRight", 24), px, buf, sizeof buf, 3); const char *q = buf;
+    for (int i = 0; i < n; i++) { v_line_at(v_fmt("care.sample.%d", i), q, r[0] + gw + gap, top + i * lh, V_ANCHOR_LINE, px, v_scol(S, "colours.care.up"), V_ALIGN_LEFT); q += strlen(q) + 1; }
+    if (*gl) { v_name("careGlyph"); v_slot("care.glyph", gl, NULL, r[0], top - v_si(S, "regions.care.glyphUp", 17), gw, gw, 1); }
+  } else v_line_at("care.up", v_pstr("regions.care.up"), r[0], v_si(S, "regions.care.upTop", 184), V_ANCHOR_LINE, px, v_scol(S, "colours.care.up"), V_ALIGN_LEFT);
+  /* the ring over her head: centred on her figure, a gap above its top, inside the glass; the name tag is under her feet, so it is clear of both */
+  int box[4], gl[4], fx = v_pint("regions.care.figure.0", 0), fy = v_pint("regions.care.figure.1", 0), fw = v_pint("regions.care.figure.2", 0); v_srect(S, "regions.resident.rect", box); v_srect(S, "regions.glass.rect", gl);
+  int rp[2] = { 48, 48 }; char rpic[96]; snprintf(rpic, sizeof rpic, "%s", v_pstr("regions.care.ring")); if (*rpic) v_asset_size(rpic, rp);
+  int sz = rp[0], cx = box[0] + (fw > 0 ? fx + fw / 2 : box[2] / 2) + v_pint("regions.care.ringDx", 0), top = box[1] + fy - rp[1] - v_si(S, "regions.care.ring.gap", 10);
+  if (top < gl[1] + 4) top = gl[1] + 4;
+  care_ring("care.ring", cx - sz / 2, top);
+}
 static void build_card(void) {
   int c[4]; v_srect(S, "regions.card.rect", c);
   { const char *pl = v_pstr("regions.card.plate"); v_region("card", LAYER_PAINTED); if (*pl) v_sprite("card", pl, c[0], c[1], c[2], c[3]); }   /* fix 2 F1: the card is its device plate, 1:1, the region's first node; no picture, no plate (F6) */
@@ -208,7 +242,8 @@ static void build_stamp(void) {
 }
 
 /* ---- the plates: one a chapter in ring order, left-aligned from x 608: the signed ground and the rail's 24 x 24 emblem at (8, 8) ---- */
-static void plate_rect(int n, int i, int out[4]) { layout_list_pitch(S, "regions.plates.places", n, i, out); }
+static int care_rows(void);   /* the kept sample's wrapped rows (0 while none) */
+static void plate_rect(int n, int i, int out[4]) { layout_list_pitch(S, "regions.plates.places", n, i, out); int rows = care_rows(); if (rows > 1) out[1] += (rows - 1) * v_si(S, "regions.care.platesDrop", 0); }   /* a wrapped sample line gives the row below it air (care.json): the plates stand lower by platesDrop for each row after the first */
 static void build_chapterPlates(const char *cur) {
   int n = v_plen("regions.plates.items"); if (n > MAXP) n = MAXP; if (n < 0) n = 0;
   int ex = v_sk(S, "regions.plates.plate.emblem.at", 0), ey = v_sk(S, "regions.plates.plate.emblem.at", 1);
@@ -303,7 +338,7 @@ int habitat_focus(focus_target_t *out, int cap) {
 }
 
 static void build_ring_under(const char *cur) {
-  if (strcmp(cur, "resident") != 0 || spec_len("props", "overlay") >= 0) return;
+  if (strcmp(cur, "resident") != 0 || spec_len("props", "overlay") >= 0 || care_on()) return;   /* no white ring at her feet during her care moment */
   int r[4]; v_srect(S, "regions.resident.rect", r); v_region("focus", LAYER_CHROME);
   const mv_stage_t *S0 = close_set();   /* the footprint ring: on the ground under the creature, as on Home; a moving set's cell by name (curl asleep, stand otherwise), a still's whole picture */
   if (S0) { char at[96]; snprintf(at, sizeof at, "%s", v_pstr("regions.resident.moving.close")); close_t f; close_now(S0, r, &f); word_focusRingFootprint("focus", S, "focus.targets.resident", at, strncmp(f.cell, "curl", 4) == 0 ? "curl" : f.sh75 ? "shadow" : "stand", r);   /* shadow: a hop's air tick that shows shadow-75 */ }
@@ -339,7 +374,7 @@ void habitat_words(void) {
   build_resident(cur);
   build_greetHeart(cur);
   build_tag();
-  build_card(); build_speciesLine(); build_story(); build_chapters(); build_stamp();
+  build_card(); if (care_on()) build_care(); else { build_speciesLine(); build_story(); build_chapters(); build_stamp(); }
   build_chapterPlates(cur);
   build_modules(cur);
   { int rb[4], pb[4]; build_rooms(S, cur, rb); build_places(S, cur, pb);   /* the whole's two panes: the room chips and the eight places of the mibi's room */

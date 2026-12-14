@@ -13,6 +13,7 @@ import { fill } from "./words.mjs";
 import { growIn } from "../age-words.mjs";
 import * as F from "../features.mjs";
 import { footOf, spotsOf, roomClosed, SPEC as FEAT } from "../features.mjs";
+import * as C from "../care.mjs";
 import { req as reqOf, slot as slotOf, ph as phOf } from "./requests.mjs";
 
 const sizeOf = (id) => id.match(/-(\d+)x(\d+)$/).slice(1).map(Number);
@@ -144,7 +145,8 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   // ---- the field: the room shown, alive ----
   const state = S.inRoom(st, shown).length ? "rest" : "empty";
   const pin = m.pin != null ? String(m.pin) : m.seen != null ? String(m.seen) : null;   // rules.show.pin: the one brought in, the one last seen up close; the room shows it while it is
-  const lw = livingOf({ view: "vivarium", st, sv, settings, docked, light, room: shown, time: m.time, now: m.now, restRules: m.restRules, rules: m.rules, ui: { focus: pin }, arrived: m.arrived, motionSets: m.motionSets }, R, req, ph, frame.light);
+  const careOn = m.care && C.isOn(m.care, m.now ?? Date.now()) ? m.care : null;
+  const lw = livingOf({ view: "vivarium", st, sv, settings, docked, light, room: shown, time: m.time, now: m.now, restRules: m.restRules, rules: m.rules, ui: { focus: pin }, arrived: m.arrived, motionSets: m.motionSets, care: careOn }, R, req, ph, frame.light);
   const order = new Map(S.inRoom(st, shown).map((mb, i) => [String(mb.id), i]));
   const residents = lw.residents.slice().sort((a, b) => order.get(a.id) - order.get(b.id));
   const marked = (one) => {   // the disc on her figure, and an elder's family mark in her name tag
@@ -234,7 +236,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   // ---- the bottom line and the why line ----
   const p0 = plates.find((x) => x.id === cur);
   card.why = (p0 ? p0.why : null) ?? card.why ?? "";
-  const line = featLine ?? lineOf({ st, sv, settings, Sg, spec, cur, plates, card, pods, wading: m.wading });
+  const line = featLine ?? lineOf({ st, sv, settings, Sg, spec, cur, plates, card, pods, wading: m.wading, care: careOn });
   const props = { state, view, regions, focus: { cur, targets: targets.map(({ id, group, index }) => ({ id, group, ...(index != null ? { index } : {}) })), resolve } };
   return { props, line, requests, top: {}, nav: { ...nav, cur, card: card.id != null ? +card.id : null } };
 }
@@ -275,7 +277,7 @@ const featTabFoot = (st) => {
 // While she does a feature's behaviour: "<Name> · wading in the pool" where the line says what she is doing ("" for anyone else).
 const wadingFoot = (mibi, wading) => (mibi && wading && String(mibi.id) === String(wading.id) ? footOf(mibi, wading.kind, wading.idx) : "");
 // The bottom line (vivarium.json bottomLine): ✓ names its act with the name; no context line; no ← word: in the room ← does nothing
-function lineOf({ st, sv, settings, Sg, cur, plates, card, pods, wading }) {
+function lineOf({ st, sv, settings, Sg, cur, plates, card, pods, wading, care }) {
   const F = Sg.foot, line = { ok: null, subject: "", back: "", need: null };
   if (cur === "room.new") { const p = S.roomPrice(st, settings), block = S.addRoomBlock(st, settings); line.ok = Sg.newRoom.action; line.price = S.priceText(p, 0, 0); if (block) { const icons = S.shortIcons(st, p, 0, 0); line.dim = true; line.short = icons; line.need = fill(pods.strings.needMoreFrom[S.shortFrom(st, p, 0, 0)], { icons }); } return line; }
   if (cur === "room.land") { line.ok = fill(F.open, { name: landWord(st, Sg.chip.tucked) }); return line; }
@@ -286,6 +288,7 @@ function lineOf({ st, sv, settings, Sg, cur, plates, card, pods, wading }) {
   if (p) { if (p.held) return line; const key = { look: "look", takeAlong: "takealong", bringHome: "bringhome", tuckAway: "tuck", bringOut: "out", breed: "breed", return: "return" }[p.act]; line.ok = fill(F.plate[p.free ? key + "Free" : key], { name: card.name, p: priceFig(p.price) }); return line; }
   const o = S.mibiById(st, idOf(cur)); if (o && !pickHeld(st, sv, o, settings, Sg, S.docked(st))) line.ok = fill(F.lookCloser, { name: o.name });   // held (a traveller): no ✓, the message plate
   line.subject = wadingFoot(o, wading);
+  C.offerLine(line, o, care);   // the ring is on her: ✓ Be with her
   return line;
 }
 const priceFig = (s) => String(s ?? "").replace(/[^0-9]/g, "");

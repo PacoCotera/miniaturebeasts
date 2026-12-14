@@ -1293,6 +1293,7 @@
   "mibi-adult-S07-48x48": {"group":"pods","w":48,"h":48,"bytes":3125,"sha":"057d12c80fd0"},
   "mibi-adult-S07-96x88": {"group":"pods","w":96,"h":88,"bytes":9668,"sha":"edfe70a1c6e6"},
   "mibi-adult-S07-curl-304x312": {"group":"pods","w":304,"h":312,"bytes":87505,"sha":"a24fc84336d6"},
+  "mibi-adult-S07-plant-304x312": {"group":"pods","w":304,"h":312,"bytes":88314,"sha":"c90c45989cb3"},
   "mibi-adult-S08-144x152": {"group":"pods","w":144,"h":152,"bytes":23524,"sha":"d9182e3a9298"},
   "mibi-adult-S08-304x312": {"group":"pods","w":304,"h":312,"bytes":89060,"sha":"3ef460716cdf"},
   "mibi-adult-S08-48x48": {"group":"pods","w":48,"h":48,"bytes":3068,"sha":"f4cd090806f0"},
@@ -5056,6 +5057,15 @@
   "room-boulders-path-front-day-302x147": {"group":"rooms","w":302,"h":147,"bytes":46307,"sha":"623c80985e63"},
   "room-boulders-path-front-dusk-302x147": {"group":"rooms","w":302,"h":147,"bytes":40525,"sha":"bce89e5c186e"},
   "room-boulders-path-front-night-302x147": {"group":"rooms","w":302,"h":147,"bytes":43297,"sha":"1c00615cbf81"},
-  "feature-path-52x52": {"group":"vivarium","w":52,"h":52,"bytes":1453,"sha":"232616073e44"}
+  "feature-path-52x52": {"group":"vivarium","w":52,"h":52,"bytes":1453,"sha":"232616073e44"},
+  "mark-care-ring-24": {"group":"care","w":24,"h":24,"bytes":179,"sha":"1a97259d3186"},
+  "mark-care-ring-48-fill-0": {"group":"care","w":48,"h":48,"bytes":284,"sha":"88403fd04699"},
+  "mark-care-ring-48-fill-100": {"group":"care","w":48,"h":48,"bytes":286,"sha":"b7fcb2cf62ae"},
+  "mark-care-ring-48-fill-25": {"group":"care","w":48,"h":48,"bytes":343,"sha":"d892f445dfde"},
+  "mark-care-ring-48-fill-50": {"group":"care","w":48,"h":48,"bytes":305,"sha":"378530e5f9b5"},
+  "sample-lock-24": {"group":"care","w":24,"h":24,"bytes":161,"sha":"e2b360531a83"},
+  "sample-paw-24": {"group":"care","w":24,"h":24,"bytes":158,"sha":"6a5bbf9f4b23"},
+  "sample-tuft-24": {"group":"care","w":24,"h":24,"bytes":169,"sha":"022ff13fc3a9"},
+  "sample-wisp-24": {"group":"care","w":24,"h":24,"bytes":139,"sha":"0e1821d9f02f"}
  }
 }

@@ -222,6 +222,10 @@
    "until": "the stage ground rect, colours.stageGround",
    "note": "the stage's ground shows round the window and the card (x 688 to 704, y 560 to 562)"
   },
+  "care": {
+   "ring": {"gap": 4},
+   "note": "S5 step 4 (care.json; walkthrough picture 6): the amber care ring over a mibi at home while her care moment is on, 24 px, clear of her face and of her name tag under her feet. The ring is the signed 24 px picture (care.json ring.icon), 1:1, centred over her figure; her target covers her and the ring, so a tap on either opens the moment; no white ring at her feet while it is on."
+  },
   "window": {
    "rect": [
     0,

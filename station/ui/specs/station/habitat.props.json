@@ -334,6 +334,19 @@
       }
      }
     },
+    "care": {
+     "type": "object",
+     "required": ["on"],
+     "additionalProperties": false,
+     "properties": {
+      "on": {"type": "boolean"}, "title": {"type": "string"}, "stay": {"type": "string"}, "letGo": {"type": "string"}, "up": {"type": "string"},
+      "ringDx": {"type": "integer", "description": "the ring's x offset from the middle of her figure (care.json kinds.<S>.ringDx.close)"}, "fill": {"type": "integer", "description": "the ring's fill, thousandths of a turn (0 to 1000)"}, "step": {"type": "integer"},
+      "ring": {"type": "string", "description": "the signed 48 px ring picture of the step; empty once the moment is done"},
+      "glyph": {"type": "string", "description": "the kept sample's 24 px glyph (once the moment is done)"}, "sample": {"type": "string", "description": "the kept sample's line (once the moment is done), shown in place of the up line"},
+      "figure": {"type": "array", "items": {"type": "integer"}, "minItems": 4, "maxItems": 4}
+     },
+     "description": "S5 step 4 (care.json): her care moment up close; the card's plate holds these words and the care ring stands over her head"
+    },
     "nameTag": {
      "type": "object",
      "required": [

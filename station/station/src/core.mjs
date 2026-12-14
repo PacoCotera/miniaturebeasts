@@ -16,6 +16,7 @@ import { setRooms } from "./views/room-props.mjs";
 import { sceneTick } from "./motion-scene.mjs";
 import { setFrames, frameOf } from "./genome.mjs";
 import { watch as watchHabitat, watchHolds } from "./intents/habitat.mjs";
+import { touch as careTouchOn } from "./intents/care.mjs";
 import { followTick, closeHolds as landCloseHolds } from "./intents/land.mjs";
 import { restTick } from "./intents/land-rest.mjs";
 import { LandPending, loadLand } from "./land-files.mjs";
@@ -279,4 +280,6 @@ export function drag(startX, startY, gesture, travel, travelX) {
   if (wakesRest(host)) return;
   face.drag(Math.round(startX), Math.round(startY), gesture, Math.round(travel), Math.round(travelX)); pump();
 }
+// A finger on her in the care moment (or lifted): the hold of intents/care.mjs. true when it took the touch.
+export function careTouch(spot, on) { const host = CORE.host; return !!(G.ready && host && careTouchOn(host, on, spot)); }
 export function release(k) { const H = CORE.host; if (!H || !CORE.face) return; H.keyUp(k); pump(); }   // the page's key-up (a held ✓)
