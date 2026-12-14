@@ -12,7 +12,7 @@ import { ownLooks } from "../looks.mjs";
 import { fill } from "./words.mjs";
 import { growIn } from "../age-words.mjs";
 import * as F from "../features.mjs";
-import { footOf, spotsOf, SPEC as FEAT } from "../features.mjs";
+import { footOf, spotsOf, roomFull, SPEC as FEAT } from "../features.mjs";
 import { req as reqOf, slot as slotOf, ph as phOf } from "./requests.mjs";
 
 const sizeOf = (id) => id.match(/-(\d+)x(\d+)$/).slice(1).map(Number);
@@ -265,6 +265,8 @@ function featureLine(rules, at) {
 }
 // The ring is on the shown room's own tab and the room has a spot: ✓ opens Add a feature.
 const onFeatureTab = (st, cur) => cur === "room." + (st.face?.room ?? 0) && spotsOf(st, st.face?.room ?? 0).length > 0;
+// The foot on the room's own tab: Add a feature, or in a full room the words that it is full and no way in.
+const featTabFoot = (st) => (roomFull(st, st.face?.room ?? 0) ? { subject: FEAT.strings.full } : { ok: FEAT.strings.title });
 // While she does a feature's behaviour: "<Name> · wading in the pool" where the line says what she is doing ("" for anyone else).
 const wadingFoot = (mibi, wading) => (mibi && wading && String(mibi.id) === String(wading.id) ? footOf(mibi, wading.kind, wading.idx) : "");
 // The bottom line (vivarium.json bottomLine): ✓ names its act with the name; no context line; no ← word: in the room ← does nothing
@@ -272,7 +274,7 @@ function lineOf({ st, sv, settings, Sg, cur, plates, card, pods, wading }) {
   const F = Sg.foot, line = { ok: null, subject: "", back: "", need: null };
   if (cur === "room.new") { const p = S.roomPrice(st, settings), block = S.addRoomBlock(st, settings); line.ok = Sg.newRoom.action; line.price = S.priceText(p, 0, 0); if (block) { const icons = S.shortIcons(st, p, 0, 0); line.dim = true; line.short = icons; line.need = fill(pods.strings.needMoreFrom[S.shortFrom(st, p, 0, 0)], { icons }); } return line; }
   if (cur === "room.land") { line.ok = fill(F.open, { name: landWord(st, Sg.chip.tucked) }); return line; }
-  if (onFeatureTab(st, cur)) { line.ok = FEAT.strings.title; return line; }   // a room with no spot has nothing to add
+  if (onFeatureTab(st, cur)) return Object.assign(line, featTabFoot(st));   // a room with no spot has nothing to add
   if (/^room\./.test(cur ?? "")) return line;
   if (cur === "plate.nursery") { line.ok = F.plate.nursery; return line; }
   const p = plates.find((x) => x.id === cur);

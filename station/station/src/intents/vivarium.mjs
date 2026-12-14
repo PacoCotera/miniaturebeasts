@@ -178,8 +178,9 @@ function heldAdd(h, row) {
 function openFeat(host) {
   const state = viv(host), shown = host.st.face?.room ?? 0, spots = F.spotsOf(host.st, shown);
   if (!spots.length) return false;
+  if (F.roomFull(host.st, shown)) { host.say(F.SPEC.strings.full); return true; }
   const free = spots.findIndex((_, i) => F.spotFree(host.st, shown, i));
-  if (free < 0) { host.say(F.roomFull(host.st, shown) ? F.SPEC.strings.full : F.SPEC.strings.taken); return true; }
+  if (free < 0) { host.say(F.SPEC.strings.taken); return true; }
   state.feat = { spot: free }; state.f = "spot." + free; return true;
 }
 // ✓ or a tap on a spot picks it, if it is free, and moves the ring to the row.
