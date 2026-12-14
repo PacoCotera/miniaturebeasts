@@ -201,8 +201,7 @@ export function station_sound_watch() {
   station_sound_key(window);
 }
 
-// The first key or tap on a window (the page's, or the Station's frame, whose keys the player presses too): the browser now lets the
-// page play.
+// The first key or tap on a window (the page's, or the Station's frame, whose keys the player presses too) lets the page play sound.
 export function station_sound_key(target) {
   const first = () => { want_set('key', 1); };
   for (const type of ['keydown', 'pointerdown']) target.addEventListener(type, first, { once: true, capture: true });
