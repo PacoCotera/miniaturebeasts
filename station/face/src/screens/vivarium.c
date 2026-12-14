@@ -200,7 +200,7 @@ static void card_words(const char *cur) {
       for (int i = 0; i < k; i++) { if (i) strncat(joined, " \xc2\xb7 ", sizeof joined - strlen(joined) - 1); strncat(joined, v_pstr(v_fmt("regions.card.looks.%d", i)), sizeof joined - strlen(joined) - 1); }
       nl = v_role_wrap(joined, lw, "small.quiet", buf, sizeof buf, maxl + 3); if (nl <= maxl) break; if (k == 1) nl = maxl; }
     for (int i = 0; i < nl; i++) { v_region("card.looks", LAYER_TYPE); v_say(v_fmt("card.looks.%d", i), q, lx, y, V_ANCHOR_LINE, "small.quiet", "pane", V_ALIGN_LEFT); q += strlen(q) + 1; y += lp; }
-    if (card_likes()) {
+    if (card_likes() && !*v_pstr("regions.card.why")) {   /* a why to show takes the likes line's place while the ring is on its plate */
       int lr[4]; v_srect(V, "regions.card.likes.rect", lr); v_region("card.likes", LAYER_TYPE);
       char lb[200]; const char *lrest; int ln = likes_lines(lb, sizeof lb, &lrest);
       v_say("card.likes.0", lb, lr[0], lr[1], V_ANCHOR_LINE, "small.quiet", "pane", V_ALIGN_LEFT);
@@ -226,7 +226,8 @@ static void card_words(const char *cur) {
     const char *pid = v_pstr(v_fmt("%s.id", base)); if (!strcmp(cur, pid) && !anim_holding() && spec_len("props", "overlay") < 0) ring("focus.targets.plate", r, cur);
   }
   const char *why = v_pstr("regions.card.why"); char wb[300]; snprintf(wb, sizeof wb, "%s", why);
-  if (*wb) { int wr[4]; v_srect(V, "regions.card.why.rect", wr); wr[1] += plates_shift(); char b[600]; int n = v_role_wrap(wb, wr[2], "small.why", b, sizeof b, v_si(V, "regions.card.why.lines", 3)); const char *q = b;
+  if (*wb) { int wr[4]; v_srect(V, card_likes() ? "regions.card.likes.rect" : "regions.card.why.rect", wr); if (!card_likes()) wr[1] += plates_shift();   /* on a mibi it stands in the likes line's place (the plates never move for it); else under the plates */
+    int lines = card_likes() ? 1 : v_si(V, "regions.card.why.lines", 3); char b[600]; int n = v_role_wrap(wb, wr[2], "small.why", b, sizeof b, lines); const char *q = b;
     for (int i = 0; i < n; i++) { v_region("card.why", LAYER_TYPE); v_say_run(v_fmt("card.why.%d", i), q, wr[0], v_role_cap_top(wr[1] + i * v_si(V, "regions.card.why.pitch", 20), V_ANCHOR_LINE, "small.why"), "small.why", "pane", V_ALIGN_LEFT); q += strlen(q) + 1; } }   /* a run: a price's icon inline */
 }
 
