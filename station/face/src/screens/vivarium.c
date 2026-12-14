@@ -164,7 +164,7 @@ static int likes_shift(void) { if (!card_likes()) return 0; char b[200]; const c
 static int card_wide(void) { return !strcmp(v_pstr("regions.card.state"), "mibi") && strchr(v_pstr("regions.card.words"), '\n') != NULL; }
 /* how far the plates, and the why line under them, stand below their spec places: the elder line and the likes line above them */
 static int wide_back(void) { return card_wide() && card_likes() ? v_si(V, "regions.card.state.wideBack", 6) : 0; }   /* the elder line stands one text line under the likes line: no extra gap between them */
-static int plates_shift(void) { return (card_wide() ? v_si(V, "regions.card.state.wideShift", 18) : 0) - wide_back() + likes_shift(); }
+static int plates_shift(void) { return (card_wide() ? v_si(V, "regions.card.state.wideShift", 23) : 0) - wide_back() + likes_shift(); }
 static void plate_box(int k, int r[4]) { v_srect(V, "regions.card.plates.first", r); r[1] += k * v_si(V, "regions.card.plates.pitch", 36) + plates_shift(); }
 /* a state's words: each part up to a newline wrapped by itself (an elder's "Elder" and "7 generations below" are two lines), the lines one after another, NUL-ended, at most `max` in all */
 static int wrap_parts(const char *s, int w, const char *role, char *out, int cap, int max) {
