@@ -96,7 +96,7 @@ test("the screen: the button, the foot, the takes line and the rest line once ch
   ui.pair.two = true;
   const chosen = shown(st, ui), words = wordsOf(chosen);
   assert.equal(chosen.line.ok, "Pair them · two pods"); assert.equal(pairing(chosen).twoRing, true);
-  assert.ok(words.some((text) => /^⚡ 1 ❀ 3 · Two pods, each about \d+ minutes\.$/.test(text)), words.join(" | "));
+  assert.ok(words.some((text) => /^⚡ 1 ❀ 3 · Two pods, each in about \d+ minutes\.$/.test(text)), words.join(" | "));
   assert.ok(words.some((text) => /^They rest (40|60) min, as for two pairings$/.test(text)));
   st.s = 2;
   const short = wordsOf(shown(st, ui));
@@ -109,13 +109,13 @@ test("no button where Pair them is not offered", () => {
   assert.ok(!alone.areas.some((area) => area.id === "two")); assert.ok(!wordsOf(alone).some((text) => /^Two pods/.test(text)));
 });
 
-test("the intents: ↓ ↑ move the ring, ✓ pairs with what is chosen, a first tap chooses and a second pairs, ◀ ▶ keep the choice", () => {
+test("the intents: ↓ ↑ move the ring, ✓ pairs with what is chosen, a first tap chooses and a second pairs, ◀ ▶ drop the choice", () => {
   const { st, first } = world(41), ui = { pods: {}, hab: { id: null }, screen: "habitat" }, { host: pad, said } = host(st, ui);
   openPair(pad, first); const pair = ui.pods.pair;
   pairIntent(pad, "rail.0", "step:down"); assert.equal(pair.two, true);
   pairIntent(pad, "rail.0", "step:up"); assert.equal(pair.two, false);
   pairIntent(pad, "two", "confirm"); assert.equal(pair.two, true); assert.equal(st.tray.length, 0, "the first tap only chooses");
-  if (partnersOf(st, sv, first, settings).length > 1) { pairIntent(pad, "rail.0", "step:right"); assert.equal(pair.two, true); }
+  if (partnersOf(st, sv, first, settings).length > 1) { pairIntent(pad, "rail.0", "step:right"); assert.equal(pair.two, undefined, "another partner: back to one pod"); pairIntent(pad, "rail.0", "step:down"); }
   const essence = st.s; pairIntent(pad, "two", "confirm");
   assert.equal(st.tray.length, 2); assert.equal(essence - st.s, 3); assert.equal(ui.pods.view, "nursery"); assert.equal(said.length, 0);
 });
@@ -127,4 +127,27 @@ test("one pod by Enter stays one pod; two chosen but short is refused on the scr
   openPair(none.host, lacking.first); pairIntent(none.host, "rail.0", "step:down"); lacking.st.s = 2;
   pairIntent(none.host, "rail.0", "confirm");
   assert.equal(lacking.st.tray.length, 0); assert.match(lackingUi.pods.pair.refused, /[Nn]eeds/);
+});
+
+test("↓ does nothing where the button is not drawn: no partner, or a blocked one; leaving drops the choice", () => {
+  const { st, first } = world(41), ui = { pods: {}, hab: { id: null }, screen: "habitat" }, { host: pad } = host(st, ui);
+  openPair(pad, first); ui.pods.pair.bId = null; pairIntent(pad, "rail.0", "step:down"); assert.ok(!ui.pods.pair.two, "no partner");
+  openPair(pad, first); const second = S.mibiById(st, ui.pods.pair.bId), kept = second.parents;
+  second.parents = [{ id: first.id, name: first.name, code: first.code, sha: first.sha, genome: first.genome }, null];
+  assert.ok(S.pairBlock(st, sv, first, second, settings), "family: blocked"); pairIntent(pad, "rail.0", "step:down");
+  assert.ok(!ui.pods.pair.two, "a blocked pair: Pair them is not offered");
+  second.parents = kept; pairIntent(pad, "rail.0", "step:down"); assert.equal(ui.pods.pair.two, true);
+  pairIntent(pad, "rail.0", "back"); openPair(pad, first); assert.ok(!ui.pods.pair.two, "leaving dropped it");
+});
+
+test("a kin pair rests what two real pairings would: 80 min, said under the button", () => {
+  const { st, first, second } = world(31);
+  const dad = { id: 9001, name: "Dad", code: "d", sha: "d", genome: structuredClone(first.genome) };
+  first.parents = [dad, { ...dad, id: 9002 }]; second.parents = [dad, { ...dad, id: 9003 }];
+  assert.ok(S.kinshipOf(st, first, second) > 0, "kin"); assert.equal(S.pairBlock(st, sv, first, second, settings), "");
+  assert.equal(S.restAfterPairing(st, first, second, 1, NOW), 40); assert.equal(S.restAfterPairing(st, first, second, 2, NOW), 80);
+  const words = wordsOf(shown(st, { view: "pair", pair: { aId: first.id, bId: second.id, two: true } }));
+  assert.ok(words.some((text) => /^They rest 80 min, as for two pairings$/.test(text)), words.join(" | "));
+  assert.ok(S.pairPod(st, sv, first, second, settings, NOW, Math.random, 2).ok);
+  assert.equal(rest(st, first, second), 80); assert.equal(first.pairedAt[1] - first.pairedAt[0], 40 * MINUTE);
 });

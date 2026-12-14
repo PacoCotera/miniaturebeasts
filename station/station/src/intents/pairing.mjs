@@ -19,8 +19,9 @@ const leave = (h) => { const p = pods(h), a = p.pair && S.mibiById(h.st, p.pair.
 const TOUCH_STEP = { prev: "step:left", next: "step:right", other: "step:right" };
 export const pairVerb = (target, verb) => (verb === "confirm" ? TOUCH_STEP[target] ?? verb : verb);
 // The Two pods button: ↓ chooses it, ↑ goes back to Pair them; a first tap chooses it, a second pairs
-// (✓ pairs with what is chosen). true when it was one.
-function chooseTwo(pair, target, verb) {
+// (✓ pairs with what is chosen). true when it was one. It belongs to the pair on screen and only where the button is drawn (`offered`).
+function chooseTwo(pair, target, verb, offered) {
+  if (!offered) { delete pair.two; return false; }
   const set = verb === "step:down" || (verb === "confirm" && target === "two" && !pair.two) ? true : verb === "step:up" ? false : null;
   if (set === null) return false;
   delete pair.refused; pair.two = set; return true;
@@ -38,8 +39,9 @@ export function pairIntent(h, target, verb) {
   const p = pods(h), x = p.pair, a = x && S.mibiById(h.st, x.aId); if (!a) { if (verb === "back") leave(h); return; }
   if (verb === "back") return leave(h);
   const ps = partnersOf(h.st, h.sv, a, h.settings);
-  if (chooseTwo(x, target, verb)) return;
-  if (verb === "step:left" || verb === "step:right") { delete x.refused; if (!ps.length) return;const i = Math.max(0, ps.indexOf(x.bId)); x.bId = ps[(i + (verb === "step:right" ? 1 : ps.length - 1)) % ps.length]; return; }
+  const second = S.mibiById(h.st, x.bId), offered = !!second && ps.includes(second.id) && !S.pairBlock(h.st, h.sv, a, second, h.settings);
+  if (chooseTwo(x, target, verb, offered)) return;
+  if (verb === "step:left" || verb === "step:right") { delete x.refused; delete x.two; if (!ps.length) return;const i = Math.max(0, ps.indexOf(x.bId)); x.bId = ps[(i + (verb === "step:right" ? 1 : ps.length - 1)) % ps.length]; return; }
   if (verb !== "confirm") return;
   pairNow(h, a, ps);
 }

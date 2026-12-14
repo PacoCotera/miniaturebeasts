@@ -1480,8 +1480,8 @@ export function exampleYoung(st, a, b, n = 4) {
   const out = []; for (let i = 0; i < n; i++) { const genome = crossGenomes(fr, a, b, { rng, kinship: k, lookup: genomeLookup(st) }); if (!genomeProblems(fr, genome).length) out.push({ sp: a.sp, species: fr.species.id, genome, read: [] }); }
   return out;
 }
-// Two pods from one pairing: a second pod is its own fresh draw, 2 Essence more. Each parent rests as after two pairings:
-// the second is logged one length of a pod's growing later, so the rest is two lengths and it counts as two toward the longer rest.
+// Two pods from one pairing: a second pod is its own fresh draw, 2 Essence more. Each parent rests as after two real pairings:
+// the second is logged when the first one's rest ends (pairTimes), so the rest and the count are what two pairings give.
 const drawPods = (st, first, second, count, rng) => {
   const frame = frameFor(first), kin = kinshipOf(st, first, second), genomes = [];
   for (let at = 0; at < count; at++) genomes.push(crossGenomes(frame, first, second, { rng, kinship: kin, lookup: genomeLookup(st) }));
@@ -1496,6 +1496,10 @@ function shelvePod(st, drawn, genome, settings) {
     parents: [keptParent(first), keptParent(second)], kinship: kin, minutes: podMinutes(budMinutes(st, 0, settings), vigourOfF(kin)) };
   st.tray.push(pod); return pod;
 }
+// When each pairing of one go is logged: the first now, a second when the first's rest ends (the longer of the two parents').
+function pairTimes(st, first, second, pods, now) {
+  return pods === 2 ? [now, now + restAfterPairing(st, first, second, 1, now) * 60000] : [now];
+}
 export function pairPod(st, sv, first, second, settings = DEFAULT_SETTINGS, now = Date.now(), rng = Math.random, pods = 1) {
   const block = pairBlock(st, sv, first, second, settings); if (block) return { ok: false, msg: "Pair them · " + block };
   const resting = restingLine(st, first, second, now); if (resting) return { ok: false, msg: resting };
@@ -1504,8 +1508,8 @@ export function pairPod(st, sv, first, second, settings = DEFAULT_SETTINGS, now 
   const drawn = drawPods(st, first, second, count, rng);
   if (!drawn) return { ok: false, msg: "This pairing would not build · nothing spent" };
   st.e -= cost.e; st.s -= cost.s;
-  const length = budMinutes(st, 0, settings) * 60000, made = drawn.genomes.map((genome, at) => {
-    for (const mibi of [first, second]) mibi.pairedAt = [...(mibi.pairedAt || []), now + at * length].slice(-8);
+  const times = pairTimes(st, first, second, count, now), made = drawn.genomes.map((genome, at) => {
+    for (const mibi of [first, second]) mibi.pairedAt = [...(mibi.pairedAt || []), times[at]].slice(-8);
     return shelvePod(st, drawn, genome, settings);
   });
   const what = count > 1 ? "two pods" : "a pod", kinship = Math.round(drawn.kin * 1000) / 1000;
@@ -1515,7 +1519,7 @@ export function pairPod(st, sv, first, second, settings = DEFAULT_SETTINGS, now 
 }
 // The minutes the pair would rest after pairing now with `pods` pods, the longer of the two parents'.
 export function restAfterPairing(st, first, second, pods, now) {
-  const length = budMinutes(st, 0) * 60000, times = Array.from({ length: pods === 2 ? 2 : 1 }, (_, at) => now + at * length);
+  const times = pairTimes(st, first, second, pods, now);
   const after = (mibi, other) => {
     const kin = pedigreeKinship(mibi, other, genomeLookup(st)) > 0;
     return restLeft(restOfPairings({ pairedAt: [...(mibi.pairedAt || []), ...times], podMinutes: budMinutes(st, 0), kin, now }), now);
