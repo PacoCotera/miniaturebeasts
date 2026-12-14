@@ -103,7 +103,7 @@ stationEl.addEventListener("contextmenu", (e) => e.preventDefault());
   };
   window.addEventListener("pointerdown", (event) => {
     if (!pointed(event)) return; ids.add(event.pointerId);
-    if (ids.size > 1) { one = null; return; }
+    if (ids.size > 1) { one = null; careTouch(null, false); return; }   // a second finger ends the care hold
     if (onGlass(event)) {
       one = { id: event.pointerId, at: performance.now(), ...panel(event), go: true, gesture: ++gestures };
       careTouch(Object.values(panel(event)), true);

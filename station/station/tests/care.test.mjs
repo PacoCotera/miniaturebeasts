@@ -78,12 +78,11 @@ test("her page and the close view read the moment", () => {
   assert.equal(C.upCloseOf({ ...up, screen: "vivarium" }, LATER), null);
   C.finish(st, m, on, LATER + 9000);
   const page = C.pageSample(m);
-  assert.ok(page.noun && page.note && page.count, "the page has its noun, its note and its count");
+  assert.ok(page.noun && page.count, "the page has its noun and its count");
   assert.deepEqual(C.sampleProp(page), { sample: page.line, sampleGlyph: "sample-tuft-24" }); assert.deepEqual(C.sampleProp(null), {});
   assert.equal(C.upCloseOf({ ...up, hab: { care: { moment: on, heldSince: null } } }, LATER).done, true, "a finished moment reads as done");
   m.samples.push({ ...m.samples[0] }); const two = C.sampleProp(C.pageSample(m));
   assert.equal(two.sample, `${page.line} · 2 kept`, "with more than one sample the count is drawn with the line");
-  assert.equal(C.footNote(page, { id: page.chapter }, "x"), page.note); assert.equal(C.footNote(page, { id: "other" }, "x"), "x");
   const line = { ok: null, subject: "" }; C.offerLine(line, m, { id: String(m.id) });
   assert.ok(line.ok && line.subject);
 });

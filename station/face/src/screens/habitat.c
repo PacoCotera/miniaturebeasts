@@ -176,6 +176,12 @@ static void care_ring(const char *id, int x, int y) {
   char pic[96]; snprintf(pic, sizeof pic, "%s", v_pstr("regions.care.ring")); if (!*pic) return;
   int ps[2] = { 48, 48 }; v_asset_size(pic, ps); v_name("careRing"); v_slot(id, pic, NULL, x, y, ps[0], ps[1], 1);
 }
+static int care_rows(void) {
+  if (!care_on()) return 0;
+  const char *sample = v_pstr("regions.care.sample"); if (!*sample) return 0;
+  int r[4]; v_srect(S, "regions.care.rect", r); char buf[400];
+  return v_wrap(sample, r[2] - 24 - v_si(S, "regions.care.glyphGap", 8) - v_si(S, "regions.care.padRight", 24), v_si(S, "regions.care.px", 16), buf, sizeof buf, 3);
+}
 static void build_care(void) {
   if (!care_on()) return;
   int r[4]; v_srect(S, "regions.care.rect", r); const int px = v_si(S, "regions.care.px", 16);
@@ -193,7 +199,7 @@ static void build_care(void) {
   /* the ring over her head: centred on her figure, a gap above its top, inside the glass; the name tag is under her feet, so it is clear of both */
   int box[4], gl[4], fx = v_pint("regions.care.figure.0", 0), fy = v_pint("regions.care.figure.1", 0), fw = v_pint("regions.care.figure.2", 0); v_srect(S, "regions.resident.rect", box); v_srect(S, "regions.glass.rect", gl);
   int rp[2] = { 48, 48 }; char rpic[96]; snprintf(rpic, sizeof rpic, "%s", v_pstr("regions.care.ring")); if (*rpic) v_asset_size(rpic, rp);
-  int sz = rp[0], cx = box[0] + (fw > 0 ? fx + fw / 2 : box[2] / 2), top = box[1] + fy - rp[1] - v_si(S, "regions.care.ring.gap", 10);
+  int sz = rp[0], cx = box[0] + (fw > 0 ? fx + fw / 2 : box[2] / 2) + v_pint("regions.care.ringDx", 0), top = box[1] + fy - rp[1] - v_si(S, "regions.care.ring.gap", 10);
   if (top < gl[1] + 4) top = gl[1] + 4;
   care_ring("care.ring", cx - sz / 2, top);
 }
@@ -236,7 +242,8 @@ static void build_stamp(void) {
 }
 
 /* ---- the plates: one a chapter in ring order, left-aligned from x 608: the signed ground and the rail's 24 x 24 emblem at (8, 8) ---- */
-static void plate_rect(int n, int i, int out[4]) { layout_list_pitch(S, "regions.plates.places", n, i, out); }
+static int care_rows(void);   /* the kept sample's wrapped rows (0 while none) */
+static void plate_rect(int n, int i, int out[4]) { layout_list_pitch(S, "regions.plates.places", n, i, out); int rows = care_rows(); if (rows > 1) out[1] += (rows - 1) * v_si(S, "regions.care.platesDrop", 0); }   /* a wrapped sample line gives the row below it air (care.json): the plates stand lower by platesDrop for each row after the first */
 static void build_chapterPlates(const char *cur) {
   int n = v_plen("regions.plates.items"); if (n > MAXP) n = MAXP; if (n < 0) n = 0;
   int ex = v_sk(S, "regions.plates.plate.emblem.at", 0), ey = v_sk(S, "regions.plates.plate.emblem.at", 1);

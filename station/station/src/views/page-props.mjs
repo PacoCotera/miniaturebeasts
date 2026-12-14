@@ -298,8 +298,8 @@ export function pageView(view, m, spec, req) {
   // ← from her page goes to the room she was opened from, or to the nursery
   const leavesTo = m.ui.pageBack ? m.frameSpec.strings.answer.rooms.habitat : spec.strings.nursery.crumb;
   // the foot line as a room's: ✓'s word at the left, what the pad does in the middle (with the pad's sign), ← and its place at the right
-  view.line = { ok: ch ? Sg.pageHintLook : null, back: leavesTo, subject: C.footNote(sample, ch, "\u25c0\u25b6 " + Sg.pageHintChapters), need: "",
-  };   // on the row that holds a sample: what it can answer
+  view.line = { ok: ch ? Sg.pageHintLook : null, back: leavesTo, subject: "\u25c0\u25b6 " + Sg.pageHintChapters, need: "",
+  };
   view.targets = cells.map((c, i) => ({ id: "rail." + i, group: "rail", index: i }));   // the rows; the frame on the chapter in hand is the ring
   // a finger on a row: the lane goes there, then ✓; a finger on the pill opens her board (the blue key)
   view.areas = [...cells.map((c, i) => ({ id: "rail." + i, rect: [Rw.x, c.y, Rw.w, Rw.h] })), { id: "tag", rect: Wd.tag.rect }];

@@ -15,7 +15,8 @@ export function openCare(host, mibi, moment) {
 // A hold begins (✓ down, or a finger on her) or ends (let go).
 export function hold(host, on) {
   const care = careOf(host);
-  if (!care || care.moment.done) return false;
+  if (!care) return false;
+  if (care.moment.done) return true;   // completed: a press or a hold does nothing (no second sample)
   care.heldSince = on ? care.heldSince ?? host.now() : null;
   return true;
 }

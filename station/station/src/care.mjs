@@ -67,9 +67,11 @@ export function pageSample(mibi) {
   const list = samplesOf(mibi).filter((one) => CARE.kinds[one.kind]);
   if (!list.length) return null;
   const last = list[list.length - 1], kind = CARE.kinds[last.kind], count = fill(CARE.strings.pageCount, { kept: list.length });
-  const note = fill(CARE.strings.pageNote, { the: kind.the, look: kind.look });
-  return { line: lineOf(mibi, last), total: list.length, chapter: kind.chapter, glyph: kind.glyph, noun: kind.sample, note, count };
+  return { line: lineOf(mibi, last), total: list.length, chapter: kind.chapter, glyph: kind.glyph, noun: kind.sample, count };
 }
+// How far her ring moves along x from the middle of her figure ("close" or "room"; px, + to the right), as her kind's pose needs:
+// the glow pose's lit tail ball sits at one side, so the ring goes over the other side of her head. 0 for a kind with none.
+export const ringDx = (mibi, view) => kindOf(mibi).ringDx?.[view] ?? 0;
 // The words of the moment: the foot line, the offer on ✓, the close view's card.
 export function wordsOf(mibi) {
   const kind = kindOf(mibi), strings = CARE.strings, vals = { Name: mibi.name, what: kind.what, look: kind.look };
@@ -88,9 +90,6 @@ export const upCloseOf = (ui, now = Date.now()) => {
 // With more than one sample the count is drawn with the line ("{kept} kept"); one sample shows the line alone. Its glyph stands before it.
 export const sampleProp = (sample) =>
   (sample ? { sample: sample.total > 1 ? `${sample.line} · ${sample.count}` : sample.line, sampleGlyph: sample.glyph } : {});
-
-// The foot's subject on her page: on the row that holds a sample, what it can answer; else `fallback`.
-export const footNote = (sample, chapter, fallback) => (sample && chapter && sample.chapter === chapter.id ? sample.note : fallback);
 
 // The room's foot line while the ring is on her: ✓ Be with her, and what she is doing.
 export function offerLine(line, mibi, moment) {

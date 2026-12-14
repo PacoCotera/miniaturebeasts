@@ -95,7 +95,8 @@ export function habitatBuild(m, spec, frame, home, sittingSpec = null, pods = nu
   if (careK) { const words = C.wordsOf(shown), figure = figureOf(st, shown, R.resident.rect.slice(2), settings, "habitat", careK.pose);
     // done: the ring is gone and the sample's line, with its glyph, stands where "Up close" was
     const step = C.stepOf(m.care.fill), kept = m.care.done ? C.pageSample(shown) : null;
-    regions.care = { on: true, title: words.title, stay: words.stay, letGo: words.letGo, up: words.up, fill: Math.round(1000 * m.care.fill),
+    regions.care = { on: true, title: words.title, stay: words.stay, letGo: words.letGo, up: words.up,
+      fill: Math.round(1000 * m.care.fill), ringDx: C.ringDx(shown, "close"),
       step, ring: kept ? "" : C.SPEC.ring.fill[step], ...(kept ? { glyph: kept.glyph, sample: kept.line } : {}),
       ...(figure ? { figure } : {}) }; }
   regions.meetRibbon = { text: meet ? fill(Sg.meet, { name: shown.name }) : "" };
@@ -154,16 +155,18 @@ export function habitatBuild(m, spec, frame, home, sittingSpec = null, pods = nu
   const { dKind, sitting, look } = mods;
   const targets = [];
   if (state !== "out") targets.push({ id: "resident", group: "resident", enabled: true });
-  if (state !== "meet") targets.push({ id: "name", group: "name", enabled: !out });   // held while carried (heldRule)
-  targets.push({ id: "species", group: "species", enabled: true });   // ✓ Open the guide: the Library's Level 1 on this species
-  targets.push({ id: "family", group: "family", enabled: true, lines: from.of && from.of.length === 2 ? 2 : 1 });   // ✓ See the family: Level 3, close on this mibi; its box is the story's origin lines (the face measures them)
-  plates.forEach((p, i) => targets.push({ id: "plate." + i, group: "plate", enabled: true }));   // every chapter opens her page (station step 2a)
-  targets.push({ id: "door", group: "top", enabled: dKind === "take" || (dKind === "bring" && (docked || !out)) });   // Bring is live only while docked (the owner, R4b)
-  targets.push({ id: "portrait", group: "top", enabled: (!!sitting && doorOpen("sitting")) || look });
-  targets.push({ id: "cross", group: "low", enabled: crossState === "adult" });
-  targets.push({ id: "wild", group: "low", enabled: !wildBlock });   // "already with you" while carried
-  for (const t of tiles) if (t.state !== "free") targets.push({ id: "tile." + t.id, group: "tile", enabled: true });
-  for (const c of chips) targets.push({ id: "room." + c.id, group: "room", enabled: c.id === "new" ? S.roomPrice(st, settings) !== null : true });   // a room's chip opens its room in the Vivarium   // the chips last: the rooms, then the new-room chip; a chip is enabled when ✓ does something live
+  if (!careK) {   // while her care moment is on, she is the only target: ✓ and a finger can only mean her
+    if (state !== "meet") targets.push({ id: "name", group: "name", enabled: !out });   // held while carried (heldRule)
+    targets.push({ id: "species", group: "species", enabled: true });   // ✓ Open the guide: the Library's Level 1 on this species
+    targets.push({ id: "family", group: "family", enabled: true, lines: from.of && from.of.length === 2 ? 2 : 1 });   // ✓ See the family: Level 3, close on this mibi; its box is the story's origin lines (the face measures them)
+    plates.forEach((p, i) => targets.push({ id: "plate." + i, group: "plate", enabled: true }));   // every chapter opens her page (station step 2a)
+    targets.push({ id: "door", group: "top", enabled: dKind === "take" || (dKind === "bring" && (docked || !out)) });   // Bring is live only while docked (the owner, R4b)
+    targets.push({ id: "portrait", group: "top", enabled: (!!sitting && doorOpen("sitting")) || look });
+    targets.push({ id: "cross", group: "low", enabled: crossState === "adult" });
+    targets.push({ id: "wild", group: "low", enabled: !wildBlock });   // "already with you" while carried
+    for (const t of tiles) if (t.state !== "free") targets.push({ id: "tile." + t.id, group: "tile", enabled: true });
+    for (const c of chips) targets.push({ id: "room." + c.id, group: "room", enabled: c.id === "new" ? S.roomPrice(st, settings) !== null : true });   // a room's chip opens its room in the Vivarium   // the chips last: the rooms, then the new-room chip; a chip is enabled when ✓ does something live
+  }
   const has = (id) => targets.some((t) => t.id === id), cur = m.focus && has(m.focus) ? m.focus : out ? "name" : "resident";
   const focus = { cur, targets, resolve: { "tile.shown": "tile." + sid, "room.shown": "room." + roomOf } };
 
@@ -203,7 +206,8 @@ export function habitatBuild(m, spec, frame, home, sittingSpec = null, pods = nu
   }
   if (careK && id === "resident") {   // ✓ Hold to stay with her · a care moment
     const words = C.wordsOf(shown);
-    line = { ok: words.holdLine, subject: words.context, back: Sg.back, need: null };
+    // once the hold has completed the left action is empty (as the pairing screen drops "Pair them" when it cannot pair)
+    line = { ok: m.care.done ? "" : words.holdLine, subject: words.context, back: Sg.back, need: null };
   }
   if (m.greet && !out && regions.resident) { regions.resident.heart = true; slot(spec.events.moment.heart.asset, [16, 16], "the Greet heart (events.moment.heart.asset): the art desk's fx-greet-heart-16x16"); line = { ...line, subject: fill(m.greet.asleep ? Sg.greetedAsleep : Sg.greeted, named) }; }   // F5a: Greet answers with a heart and a sentence in the middle slot, for events.moment.heart.greetShowMs
   const top = S.roomCount(st, settings) >= 2 ? { readout: { text: S.roomName(st, roomOf), mark: null } } : {};   // the crumb, as the Vivarium's whole: the room of the mibi up close
