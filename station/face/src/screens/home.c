@@ -743,7 +743,7 @@ static int mv_household(long j) {
       if (best < 0) break;
       tried[best] = 1; mv_t c = pr[at[best]].n;
       /* a mibi of lower vigour rests again before her trip (S5) */
-      if (pass == 0 && c.vg > 0 && c.sh && c.fb.pool <= 0 && rest_again(c.vg, mr(&c))) {
+      if (c.vg > 0 && c.sh && c.fb.pool <= 0 && rest_again(c.vg, mr(&c))) {
         mv_t *q = &pr[at[best]].n; q->s = c.s; q->rest = mv_rest_len(q); q->rested = 0; continue; }
       if (!c.sh && c.rs == RS_FINISH ? mv_rest_trip(&c) : mv_trip(&c, 0, 1)) { pr[at[best]].n = c; trav++; }
       else { mv_t *q = &pr[at[best]].n; q->s = c.s; q->rest = mv_rest_len(q); q->rested = 0; }   /* eight draws failed: it rests again, and the next is tried */

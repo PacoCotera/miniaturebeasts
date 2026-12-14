@@ -116,7 +116,7 @@ function elderWords(st, mibi, settings, words) {
   const count = S.generationsBelow(st, mibi, settings);
   return count < 1 ? words.elder : words.elder + "\n" + (count === 1 ? words.belowOne : fill(words.below, { count }));
 }
-// A mibi of lower vigour at home says so on a row of its own; one away, carried or tucked is as active as today and says nothing
+// A mibi of lower vigour at home says so in the card's head, under the state words (the plates stay where they are); one away, carried or tucked is as active as today and says nothing
 const vigourLine = (st, sv, m, Sg) => !!Sg.state.vigourLower && whereOf(st, sv, m) === "room" && restLowOf(m) > 0;
 export function stateWords(st, sv, m, settings, Sg) {
   const key = markOf(st, sv, m, settings, true), T = Sg.state;
