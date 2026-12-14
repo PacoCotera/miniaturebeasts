@@ -14,12 +14,13 @@ const HOW_WORD = ['ground', 'slab', 'night'];
 
 const shape = (c) => ({ n: c.n, trip: c.trip, turn: c.turn, e: c.e, d: c.d, s: c.s, explored: c.explored, of: c.of, pods: c.pods, samples: c.samples, met: c.met, ev: c.ev });
 
+// A Loika's pod is drawn at the turn she was met, the reference's at the turn it is taken: her pod's gs is left out on both sides (docs/differences.md).
 // The reference's crate, from its record: the day's end is the suffix `c<trip>` of its id.
 export function crate_of_reference(c) {
   const m = /-\d+c(\d+)$/.exec(c.id);
   return shape({
     n: c.n, trip: m ? Number(m[1]) : 0, turn: c.turn, e: c.e, d: c.d, s: c.s, explored: c.explored, of: c.of,
-    pods: (c.pods || []).map((q) => ({ id: q.id, sp: q.sp, g: q.g, how: q.how, gs: q.gs, dv: q.dv, k: q.k, day: q.got ? q.got.d : null, loika: q.loika || null, nm: q.nm || null, bx: q.loika ? q.bx : null, by: q.loika ? q.by : null })),
+    pods: (c.pods || []).map((q) => ({ id: q.id, sp: q.sp, g: q.g, how: q.how, gs: q.loika ? null : q.gs, dv: q.dv, k: q.k, day: q.got ? q.got.d : null, loika: q.loika || null, nm: q.nm || null, bx: q.loika ? q.bx : null, by: q.loika ? q.by : null })),
     samples: (c.samples || []).map((q) => ({ item: q.item, lo: q.lo, id: q.id })),
     met: c.met.slice(),
     ev: c.world.ev.map((e) => e[0]),
@@ -33,7 +34,7 @@ export function crate_of_rewrite(g, at) {
   for (let i = 0; i < b.pod_n[at]; i++) {
     const k = at * POD_MAX + i;
     const loika = b.pod_loika[k];
-    pods.push({ id: pod_id_text(b.pod_idk[k], b.pod_ida[k], b.pod_idb[k]), sp: b.pod_sp[k], g: WORD_GROUND[b.pod_ground[k]], how: HOW_WORD[b.pod_how[k]], gs: b.pod_gs[k], dv: POD_DV,
+    pods.push({ id: pod_id_text(b.pod_idk[k], b.pod_ida[k], b.pod_idb[k]), sp: b.pod_sp[k], g: WORD_GROUND[b.pod_ground[k]], how: HOW_WORD[b.pod_how[k]], gs: loika === NO_LOIKA ? b.pod_gs[k] : null, dv: POD_DV,
       k: b.pod_cell[k] === NO_CELL ? null : String(b.pod_cell[k]), day: b.pod_day[k], loika: loika === NO_LOIKA ? null : String(loika), nm: loika === NO_LOIKA ? null : loika_name_of(b.pod_name[k]),
       bx: loika === NO_LOIKA ? null : b.pod_bx[k], by: loika === NO_LOIKA ? null : b.pod_by[k] });
   }

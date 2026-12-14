@@ -1,7 +1,7 @@
 // Pods lying in a place: one coming to light under a slab, taking one into the case, and marking the ones a Call has shown. As
 // the reference's takePod (a free cradle only: no swap with a full case) and callPlace's `out`. A pod has an id made of a kind
 // and two numbers (data/pod-id.mjs), and a genome seed fixed at the take: the reference's hash(seed, 'gs', its id, its species,
-// the world turn). Writes only through state/.
+// the world turn; for a Loika's pod the turn she was met). Writes only through state/.
 import { EV_TOOK_POD, MSG_TOOK_POD } from '../data/codes.mjs';
 import { HOW_SLAB, IDK_SLAB, GS_NONE, POD_ID_MAX, POD_MAX, SAMPLE_MAX } from '../data/hold.mjs';
 import { pod_id_spell, pod_id_digits } from '../data/pod-id.mjs';
@@ -153,6 +153,13 @@ export function pods_put_slab(game, lv, slot) {
   podw_set_id(pods, pods.count - 1, { sp: slab_kind, idk: IDK_SLAB, ida: game.cell, idb: lv.feat_id[slot], name: 0, gs: GS_NONE });
 }
 
+// The world turn a pod's genome seed is drawn at: a Loika's pod, the turn she was met (her page holds it; 0 for a record that never wrote
+// it keeps the turn of the take, as before), so taking her pod on any day gives the same pod; any other pod, the turn of the take.
+function pods_turn_of(game, loika) {
+  if (loika !== NO_LOIKA && game.her.day[loika] > 0) return game.her.turn[loika];
+  return game.trip.turn;
+}
+
 // The pod at place `at` of the ground list goes into the case after the others, taken in this expedition and in this place; its genome seed
 // is fixed now unless it already has one.
 export function pods_to_case(game, at) {
@@ -163,7 +170,7 @@ export function pods_to_case(game, at) {
   });
   const gs = pods.gs[at] !== GS_NONE
     ? pods.gs[at]
-    : pods_gs(game.trip.seed, game.trip.turn, pod_named(pods.sp[at], pods.idk[at], pods.ida[at], pods.idb[at]));
+    : pods_gs(game.trip.seed, pods_turn_of(game, pods.loika[at]), pod_named(pods.sp[at], pods.idk[at], pods.ida[at], pods.idb[at]));
   hold_pod_set_id(game.hold, to, {
     sp: pods.sp[at], idk: pods.idk[at], ida: pods.ida[at], idb: pods.idb[at], cell: game.cell, name: pods.name[at], gs,
   });

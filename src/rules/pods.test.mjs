@@ -15,7 +15,8 @@ import { loika_name_of } from '../data/loika-names.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { DIR_UP } from '../data/walk.mjs';
 import { game_new, game_set_pos, game_set_facing, game_set_cell, game_set_phase, game_set_entered, game_set_exp_in, game_here } from '../state/game.mjs';
-import { podw_put, podw_set_id, hold_pod_put_her, hold_pod_set_id, hold_sample_put } from '../state/hold.mjs';
+import { her_met_put } from '../state/her.mjs';
+import { podw_put, podw_put_her, podw_set_id, hold_pod_put_her, hold_pod_set_id, hold_sample_put } from '../state/hold.mjs';
 import { trip_set_seed, trip_met_add, trip_day_turn } from '../state/bay.mjs';
 import { world_new, world_add } from '../state/world.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
@@ -202,4 +203,36 @@ test('the slab pod\'s pick is the reference\'s own hash of the same values', { s
     const home = HOME_KINDS[pin.hash(seed, 'slab', '211') % HOME_KINDS.length];
     assert.equal(pods_slab_kind(roster_of(HERE_NONE), seed, 211, feat), home, seed + ' none');
   }
+});
+
+// A Loika's pod is drawn at the turn she was met, not the turn it is taken.
+function her_pod_world(met_turn, met_day) {
+  const { g } = slab_world();
+  if (met_day > 0) her_met_put(g.her, 5, { day: met_day, turn: met_turn, part: 1, land: 0, from: 0 });
+  podw_put_her(game_here(g).pod, 2, 2, { ground: 0, how: HOW_SLAB, loika: 5, bx: 2, by: 2 });
+  podw_set_id(game_here(g).pod, 0, { sp: LOIKA_KIND, idk: IDK_NIGHT, ida: 5, idb: 0, name: 0, gs: GS_NONE });
+  return g;
+}
+
+test('a Loika\'s pod is the same taken on two different days: its genome seed is drawn at the turn she was met', () => {
+  const seeds = [4, 9, 31].map((turn) => {
+    const g = her_pod_world(2, 1);
+    g.trip.turn = turn; g.trip.camps = 0;
+    assert.equal(pods_take(g, 0), 1);
+    return g.hold.pod_gs[0];
+  });
+  assert.equal(seeds[0], seeds[1]);
+  assert.equal(seeds[1], seeds[2]);
+  assert.equal(seeds[0], pods_gs(1, 2, { sp: LOIKA_KIND, idk: IDK_NIGHT, ida: 5, idb: 0 }));
+});
+
+test('a Loika whose record never wrote her met day keeps the take turn as before; a pod already in the case is untouched', () => {
+  const g = her_pod_world(2, 0);
+  g.trip.turn = 9; g.trip.camps = 0;
+  pods_take(g, 0);
+  assert.equal(g.hold.pod_gs[0], pods_gs(1, 9, { sp: LOIKA_KIND, idk: IDK_NIGHT, ida: 5, idb: 0 }));
+  const before = g.hold.pod_gs[0];
+  g.trip.turn = 40;
+  pods_settle(g);
+  assert.equal(g.hold.pod_gs[0], before);
 });
