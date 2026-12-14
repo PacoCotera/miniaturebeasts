@@ -227,7 +227,8 @@ export function tick(t, dt) {
 const stamp = () => { UI.touchWall = Date.now(); };   // the wall time of the last touch or key (away.mjs: what counts as new)
 function wakeIdle(H) {
   UI.idle = false; UI.landRest = null; FX.wake = clock.now; hooks.wake();
-  if (G.st) G.st.touchedAt = Date.now();   // a touch or any key clears what Idle said of the time away (away.mjs)
+  // a touch or any key clears what Idle said of the time away (away.mjs), and is kept
+  if (G.st) { G.st.touchedAt = Date.now(); H.save(); }
   const w = SPECS.frame.idle.wake; H.play({ kind: "dither", target: "stage", ms: w.transition.ms, hold: motion() ? w.hold : 0 });
 }
 // A key, a touch or a drag on the rest on your land only wakes it.

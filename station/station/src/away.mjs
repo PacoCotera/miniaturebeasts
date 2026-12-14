@@ -15,37 +15,49 @@ import { chapterOf } from "./genome.mjs";
 
 export const wordsIn = (line) => line.split(/\s+/).filter(Boolean).length;
 
-// Each source gives [{ at, line }]: the news of one kind, whatever its time (awayNews keeps the window and the words' length).
+// A line is { line, words }: the words are counted with a land's name and a mibi's name each as ONE word, however many it has
+// (design 12-14); `words` is the line made with each name as "x".
+const say = (template, names, vars = {}) => ({ line: fill(template, { ...names, ...vars }),
+  words: wordsIn(fill(template, { ...Object.fromEntries(Object.keys(names).map((key) => [key, "x"])), ...vars })) });
+const sayLand = (st, mibi, doing, away, other) => {
+  const land = landNameOf(st) || away.land, Name = S.cap(mibi.name);
+  const inner = other ? say(away.ranges, { Other: other }) : { line: doing, words: wordsIn(doing) };
+  const one = say(away.landLine, { land, Name }, { doing: inner.line });
+  return { line: one.line, words: one.words - wordsIn(inner.line) + inner.words };
+};
+
+// Each source gives [{ at, line, words }]: the news of one kind, whatever its time (awayNews keeps the window and the words' length).
 const growing = (mibi, away) => (mibi.growAt > 0 && !mibi.grownTurn
-  ? [{ at: mibi.growAt, line: fill(away.grew, { Name: S.cap(mibi.name) }) }] : []);
-const elderly = (mibi, away) => (mibi.elder?.at > 0 ? [{ at: mibi.elder.at, line: fill(away.elder, { Name: S.cap(mibi.name) }) }] : []);
+  ? [{ at: mibi.growAt, ...say(away.grew, { Name: S.cap(mibi.name) }) }] : []);
+const elderly = (mibi, away) => (mibi.elder?.at > 0 ? [{ at: mibi.elder.at, ...say(away.elder, { Name: S.cap(mibi.name) }) }] : []);
 const pageLine = (mibi, entry, away) => {
   const frame = S.frameFor(mibi);
-  return frame && chapterOf(frame, entry.chapter) ? fill(away.page, { Name: S.cap(mibi.name) }) : "";
+  return frame && chapterOf(frame, entry.chapter) ? say(away.page, { Name: S.cap(mibi.name) }) : null;
 };
 function landLine(st, mibi, entry, away) {
-  const land = landNameOf(st) || away.land, Name = S.cap(mibi.name);
   if (entry.kind === "ranges") {
     const other = S.cap(S.mibiById(st, entry.with)?.name ?? entry.withName ?? "");
-    return other ? fill(away.landLine, { land, Name, doing: fill(away.ranges, { Other: other }) }) : "";
+    return other ? sayLand(st, mibi, "", away, other) : null;
   }
   const doing = entry.ground === "g" && HOME_PATCHES.includes(entry.patch) ? away.spotGrass : away.spot[entry.ground];
-  return doing ? fill(away.landLine, { land, Name, doing }) : "";
+  return doing ? sayLand(st, mibi, doing, away) : null;
 }
 const lineOfEntry = (st, mibi, entry, away) => (entry.kind === "filled" ? pageLine(mibi, entry, away)
-  : entry.kind === "spot" || entry.kind === "ranges" ? landLine(st, mibi, entry, away) : "");
+  : entry.kind === "spot" || entry.kind === "ranges" ? landLine(st, mibi, entry, away) : null);
 const diaryNews = (st, mibi, away) => (mibi.diary ?? []).filter((entry) => entry.at > 0).map((entry) => ({
-  at: entry.at, line: lineOfEntry(st, mibi, entry, away) }));
+  at: entry.at, ...(lineOfEntry(st, mibi, entry, away) ?? { line: "", words: 0 }) }));
 const built = (st, away) => F.featuresOf(st).filter((feat) => F.kindOf(feat.kind)).map((feat) => ({
-  at: feat.start + feat.minutes * 60000, line: fill(away.built, { feature: F.kindOf(feat.kind).name.toLowerCase() }) }));
+  at: feat.start + feat.minutes * 60000, ...say(away.built, {}, { feature: F.kindOf(feat.kind).name.toLowerCase() }) }));
 
-// The things that happened in (touchedAt, now], newest first, at most `away.max`, each of `away.words` words or fewer.
-export function awayNews(st, away, now = Date.now()) {
+// The things that happened in (touchedAt, now], newest first, at most `away.max`, each of `away.words` words or fewer (names count
+// as one) and, when `measure` (text => px, the line's role) is given, no wider than `room` px: a line too wide is left out, not cut.
+export function awayNews(st, away, now = Date.now(), measure = null, room = 0) {
   const since = st?.touchedAt; if (!(since > 0)) return [];
   const mibis = st.mibis.filter((one) => !one.released);
   const ofMibi = (mibi) => [...growing(mibi, away), ...elderly(mibi, away), ...diaryNews(st, mibi, away)];
   const all = [...mibis.flatMap(ofMibi), ...built(st, away)];
-  return all.filter((news) => news.at > since && news.at <= now && news.line && wordsIn(news.line) <= away.words)
+  return all.filter((news) => news.at > since && news.at <= now && news.line && news.words <= away.words
+    && (!measure || measure(news.line) <= room))
     .sort((later, earlier) => earlier.at - later.at).slice(0, away.max);
 }
 

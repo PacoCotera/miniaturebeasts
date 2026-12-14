@@ -377,7 +377,7 @@
     "plate": "{Name} · {min} min",
     "taken": "That spot is taken",
     "full": "This room is full: three features",
-    "done": "The {name} is built.",
+    "done": "The {name} is ready.",
     "newLine": "{Name}'s page has a new line.",
     "written": "written: {what}",
     "foot": "{Name} · {what}"

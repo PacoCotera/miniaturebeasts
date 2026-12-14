@@ -305,7 +305,7 @@ export function screenProps(plate) {
   if (UI.idle) {   // Idle: the whole screen, no frame but its line (frame.json idle): the living window's people, the painting's slot and the one line
     const rest = UI.landRest, idleAt = UI.idleAt, now = Date.now();   // idleAt, now: the rest line's news (away.mjs)
     const idle = { st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, meet: UI.meet, idleAt, now, ...living() };
-    const body = rest ? podsBody(rest.pods) : idleBuild(idle, SPECS.frame);   // resting on your land: the close view alone
+    const body = rest ? podsBody(rest.pods) : idleBuild(idle, SPECS.frame, METRICS);   // resting on your land: the close view alone
     registerPictures(body.requests, { podById, frameOf, mibiGenome: (id) => mibiById(id)?.genome });
     const ids = new Set(body.requests.map((r) => r.id)); walk(body.props, ids);
     return { msg: rest ? { screen: "pods", ...body.props, frame: {} } : { screen, ...body.props }, ids: [...ids], light, lit: litOf(body.requests), owed: owedOf(body.requests), dropped: [...droppedPictures()] };
@@ -417,7 +417,7 @@ export function createHost({ send, nowMs, light, time = null, afterSave = () => 
     keyUp: (k) => { if (downKeys.delete(k)) key(k, "up"); }, keyDown: (k) => { if (!holdOn() || k !== "confirm") return false; downKeys.add(k); key(k, "down"); return true; },   // a held ✓ reaches the face as a press and, later, a release (anim/hold.c); only while the frame carries a hold
     flightPic: (sub) => flightRequest(sub)?.id ?? "",
     now: () => Date.now(), time: () => timeNow(),
-    motion, say: msg, play, at, skip, showRoom: (i) => showRoom(h, i), save: (dock = false) => { save(); afterSave(); if (dock) mirrorDock(); }, saveSettings, holding, arriving, light: () => shownLight ?? lightNow(), vivBuild: () => vivariumModel(shownLight ?? lightNow()), enterSitting: (m, o) => enterSitting(h, m, o),
+    motion, say: msg, play, at, skip, showRoom: (i) => showRoom(h, i), save: (dock = false) => { if (G.st && UI.touchWall > 0) G.st.touchedAt = UI.touchWall; save(); afterSave(); if (dock) mirrorDock(); }, saveSettings, holding, arriving, light: () => shownLight ?? lightNow(), vivBuild: () => vivariumModel(shownLight ?? lightNow()), enterSitting: (m, o) => enterSitting(h, m, o),
     // The frame loop's call: what was scheduled and is due runs, in order; then the room key kept through a hold is dispatched once the hold is over.
     frame: () => {
       const t = nowMs(); timers.sort((a, b) => a.t - b.t);

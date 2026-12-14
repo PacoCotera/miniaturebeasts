@@ -8,7 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setFrames } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
-import { awayNews, roundLine, wordsIn } from "../src/away.mjs";
+import { awayNews, roundLine } from "../src/away.mjs";
 import { idleLine } from "../src/views/idle-props.mjs";
 import { wake } from "../src/intents/frame.mjs";
 
@@ -33,7 +33,7 @@ test("every kind of news, newest first, in the spec's words (and the land's name
   c.diary = [{ kind: "spot", ground: "h", at: T0 + 5 * MIN }, { kind: "spot", ground: "s", at: T0 + 6 * MIN }];
   const lines = (now) => awayNews(st, away, now).map((one) => one.line);
   assert.deepEqual(lines(T0 + 10 * MIN), ["Your land: Kenya took up wading", "Your land: Kenya found the shore",
-    "Wren's page has a new line", "The wading pool is built", "Wren is an elder now", "Charlie grew up"]);
+    "Wren's page has a new line", "The wading pool is ready", "Wren is an elder now", "Charlie grew up"]);
   st.landName = "Hollow"; assert.equal(lines(T0 + 10 * MIN)[0], "Hollow: Kenya took up wading");
   assert.deepEqual(lines(T0 + 2.5 * MIN), ["Wren is an elder now", "Charlie grew up"], "only what has happened by now");
 });
@@ -77,7 +77,9 @@ test("a touch or any key wakes the Station and clears the list; nothing counts w
   st.touchedAt = now - 10 * MIN;
   st.mibis[0].elder.at = now - MIN;
   assert.equal(awayNews(st, away, now).length, 1);
-  wake({ st, ui: { idle: true }, goto() {} }, "home");
+  let saved = null;
+  wake({ st, ui: { idle: true }, goto() {}, save() { saved = JSON.stringify(st); } }, "home");
+  assert.ok(saved, "the wake saves");
   assert.ok(st.touchedAt >= now); assert.deepEqual(awayNews(st, away, st.touchedAt + MIN), []);
   assert.deepEqual(awayNews(st, away, st.touchedAt), [], "not even a moment before it");
 });
@@ -93,11 +95,29 @@ test("every line is six words or fewer; a line that long names would run over is
   const lines = awayNews(st, away, T0 + 5 * MIN).map((one) => one.line);
   assert.ok(lines.includes("Wren grew up") && lines.includes("Mara Lee grew up"));
   assert.ok(lines.includes("Your land: Wren found the shore"));
-  assert.ok(!lines.some((line) => /Mara Lee found/.test(line)), "seven words: left out");
-  for (const line of lines) { assert.ok(wordsIn(line) <= 6, line); assert.ok(!/\d/.test(line), line); }
+  assert.ok(lines.includes("Your land: Mara Lee found the shore"), "a name counts as one word, however many it has");
+  for (const one of awayNews(st, away, T0 + 5 * MIN)) { assert.ok(one.words <= 6, one.line); assert.ok(!/\d/.test(one.line), one.line); }
   st.mibis[2].name = "Bartholomew Maximilian the Third of Hollow";
   st.mibis[2].growAt = T0 + MIN;
-  assert.ok(!awayNews(st, away, T0 + 5 * MIN).some((one) => /Bartholomew/.test(one.line)));
+  assert.ok(awayNews(st, away, T0 + 5 * MIN).some((one) => /Bartholomew/.test(one.line)), "a long name is one word");
+  const wide = (text) => text.length * 20;   // 992 px holds 49 letters
+  const fit = awayNews(st, away, T0 + 5 * MIN, wide, 992);
+  assert.ok(!fit.some((one) => /Bartholomew/.test(one.line)), "wider than the foot line: left out, not cut");
+  assert.ok(fit.some((one) => one.line === "Wren grew up"));
+  const turf = world(); turf.features = [{ room: 0, spot: 0, kind: "reeds", start: T0, minutes: 1 }];
+  for (const line of awayNews(turf, away, T0 + 5 * MIN).map((one) => one.line)) assert.ok(!/\bold path\b/.test(line));
+  turf.mibis[0].name = "Kenya"; turf.mibis[0].diary = [{ kind: "spot", ground: "p", at: T0 + MIN }];
+  assert.ok(awayNews(turf, away, T0 + 5 * MIN).some((one) => one.line === "Your land: Kenya found the path"));
+});
+test("wake, save, reload, rest: the cleared news does not come back", () => {
+  const st = world(); st.mibis[0].elder = { at: T0 + 2 * MIN }; st.touchedAt = T0;
+  assert.equal(awayNews(st, away, T0 + 5 * MIN).length, 1);
+  let bytes = null;
+  const h = { st, ui: { idle: true, touchWall: T0 + 4 * MIN }, goto() {} };
+  h.save = () => { st.touchedAt = h.ui.touchWall; bytes = JSON.stringify(st); };
+  wake(h, "home");
+  const back = JSON.parse(bytes); S.normalize(back);
+  assert.deepEqual(awayNews(back, away, T0 + 9 * MIN), [], "after a reload the list is empty");
 });
 test("an old save loads: no touchedAt, nothing counts, and the line is today's alone", () => {
   const st = world(); delete st.touchedAt; st.mibis[0].elder = { at: T0 + MIN }; st.mibis[1].growAt = T0 + MIN;
