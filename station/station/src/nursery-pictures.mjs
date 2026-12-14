@@ -233,6 +233,12 @@ function landPictures(out, r) {
   for (const stretch of r.bars) stretchPicture(out, stretch, cass);
   for (const card of r.cards) cardPicture(out, card);
 }
+// The Two pods button's soft wash, and its ring when chosen.
+function twoPicture(out, pic) {
+  if (!pic.two) return;
+  pill(out, pic.two, [1, 1, 1], 0.07);
+  if (pic.twoRing) ring(out, pic.two, 2);
+}
 export function pairingPicture(r) {
   const [W, H] = r.size, [, , LW, LH] = r.left, out = new Pane(W, H);
   backdrop(out, LH, LW, r.panel.ground.map((channel) => channel / 255));   // the room at the left, the panel's ground at the right
@@ -243,7 +249,7 @@ export function pairingPicture(r) {
   for (const n of r.names) pill(out, n);
   for (const arrow of r.arrows ?? []) pill(out, arrow);
   for (const n of r.plates ?? []) pill(out, n);   // the copies lines' own dark plate under the other parent's name
-  if (r.two) { pill(out, r.two, [1, 1, 1], 0.07); if (r.twoRing) ring(out, r.two, 2); }   // the Two pods button, a ring when chosen
+  twoPicture(out, r);
   landPictures(out, r);
   return out.rgba();
 }

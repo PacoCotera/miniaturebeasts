@@ -1386,7 +1386,8 @@ export function seedAdults(st, species, seed, n = 2, settings = DEFAULT_SETTINGS
 
 // --- The cross (decided; M4): two adults of one species make one child --------
 import { cross as crossGenomes, forecast as crossForecast, kinship as pedigreeKinship, directKin, vigourOfF, podMinutes, rest as restOfPairings, restLeft } from "./genome.mjs";
-export const crossCost = (settings = DEFAULT_SETTINGS, pods = 1) => ({ e: price(PRICE.crossE, settings), s: price(PRICE.crossS, settings) + (pods > 1 ? price(PRICE.secondS, settings) : 0), d: 0 });
+export const crossCost = (settings = DEFAULT_SETTINGS, pods = 1) => ({ e: price(PRICE.crossE, settings), d: 0,
+  s: price(PRICE.crossS, settings) + (pods > 1 ? price(PRICE.secondS, settings) : 0) });
 // The pedigree by id, never by digest (two mibis with equal genomes are two mibis): an id names a mibi's record in the vivarium, else the
 // parent snapshot a child holds (a parent no longer in the vivarium counts as a founder beyond it).
 export function genomeLookup(st) {
@@ -1479,35 +1480,47 @@ export function exampleYoung(st, a, b, n = 4) {
   const out = []; for (let i = 0; i < n; i++) { const genome = crossGenomes(fr, a, b, { rng, kinship: k, lookup: genomeLookup(st) }); if (!genomeProblems(fr, genome).length) out.push({ sp: a.sp, species: fr.species.id, genome, read: [] }); }
   return out;
 }
-// `pods` is 1 or 2: two is a second pod from the same pair, its own fresh draw, 2 Essence more; each parent rests as after two pairings (the second is logged one length of a pod's growing later, so the rest is
-// two lengths, and it counts as two toward the longer rest). Short, or a draw that would not build: refused, nothing taken.
-export function pairPod(st, sv, a, b, settings = DEFAULT_SETTINGS, now = Date.now(), rng = Math.random, pods = 1) {
-  const block = pairBlock(st, sv, a, b, settings); if (block) return { ok: false, msg: "Pair them · " + block };
-  const resting = restingLine(st, a, b, now); if (resting) return { ok: false, msg: resting };
-  const count = pods === 2 ? 2 : 1, cost = crossCost(settings, count); if (!canPay(st, cost.e, cost.d, cost.s)) return { ok: false, msg: "Pair them · " + shortText(st, cost.e, cost.d, cost.s) };
-  const fr = frameFor(a), k = kinshipOf(st, a, b), made = [];
-  for (let i = 0; i < count; i++) {
-    const genome = crossGenomes(fr, a, b, { rng, kinship: k, lookup: genomeLookup(st) });
-    if (genomeProblems(fr, genome).length) return { ok: false, msg: "This pairing would not build · nothing spent" };
-    made.push(genome);
-  }
-  st.e -= cost.e; st.s -= cost.s;
-  const fc = crossForecast(fr, a, b, { kinship: k }), read = childKnownChapters(fr, fc), len = budMinutes(st, 0, settings) * 60000;
-  const snap = (m) => ({ id: m.id, name: m.name, code: m.code, sha: m.sha, genome: structuredClone(m.genome) });
-  const parents = [snap(a), snap(b)], out = [];
-  made.forEach((genome, i) => {
-    const sha = genomeSha(genome), n = (st.pairN = (st.pairN || 0) + 1);
-    for (const m of [a, b]) m.pairedAt = [...(m.pairedAt || []), now + i * len].slice(-8);
-    const pod = { id: "pair-" + n + ":" + sha, sp: a.sp, species: fr.species.id, g: a.from?.g ?? "meadow", how: "cross", gs: parseInt(String(sha).slice(-8), 16) >>> 0, k: null, n: 0, idd: 0, newSp: 0, read, fresh: 1, homeTurn: st.turn | 0, genome, sha, parents: structuredClone(parents), kinship: k, minutes: podMinutes(budMinutes(st, 0, settings), vigourOfF(k)) };
-    st.tray.push(pod); out.push(pod);
-  });
-  logEv(st, "Paired " + a.name + " + " + b.name + " · " + (count > 1 ? "two pods" : "a pod") + " on the shelf · kinship " + Math.round(k * 1000) / 1000 + " · " + spendText(cost.e, cost.d, cost.s));
-  return { ok: true, pod: out[0], pods: out, cost };
+// Two pods from one pairing: a second pod is its own fresh draw, 2 Essence more. Each parent rests as after two pairings:
+// the second is logged one length of a pod's growing later, so the rest is two lengths and it counts as two toward the longer rest.
+const drawPods = (st, first, second, count, rng) => {
+  const frame = frameFor(first), kin = kinshipOf(st, first, second), genomes = [];
+  for (let at = 0; at < count; at++) genomes.push(crossGenomes(frame, first, second, { rng, kinship: kin, lookup: genomeLookup(st) }));
+  return genomes.some((genome) => genomeProblems(frame, genome).length) ? null : { frame, kin, genomes, first, second };
+};
+const keptParent = (mibi) => ({ id: mibi.id, name: mibi.name, code: mibi.code, sha: mibi.sha, genome: structuredClone(mibi.genome) });
+function shelvePod(st, drawn, genome, settings) {
+  const sha = genomeSha(genome), number = (st.pairN = (st.pairN || 0) + 1), { frame, kin, first, second } = drawn;
+  const read = childKnownChapters(frame, crossForecast(frame, first, second, { kinship: kin }));
+  const pod = { id: "pair-" + number + ":" + sha, sp: first.sp, species: frame.species.id, g: first.from?.g ?? "meadow", how: "cross",
+    gs: parseInt(String(sha).slice(-8), 16) >>> 0, k: null, n: 0, idd: 0, newSp: 0, read, fresh: 1, homeTurn: st.turn | 0, genome, sha,
+    parents: [keptParent(first), keptParent(second)], kinship: kin, minutes: podMinutes(budMinutes(st, 0, settings), vigourOfF(kin)) };
+  st.tray.push(pod); return pod;
 }
-// The minutes each parent would rest after pairing now with `pods` pods, the longer of the two (the pairing screen says it under "Two pods").
-export function restAfterPairing(st, a, b, pods = 1, now = Date.now(), settings = DEFAULT_SETTINGS) {
-  const len = budMinutes(st, 0, settings) * 60000, at = Array.from({ length: pods === 2 ? 2 : 1 }, (_, i) => now + i * len);
-  return Math.max(...[[a, b], [b, a]].map(([m, o]) => restLeft(restOfPairings({ pairedAt: [...(m.pairedAt || []), ...at], podMinutes: budMinutes(st, 0), kin: pedigreeKinship(m, o, genomeLookup(st)) > 0, now }), now)));
+export function pairPod(st, sv, first, second, settings = DEFAULT_SETTINGS, now = Date.now(), rng = Math.random, pods = 1) {
+  const block = pairBlock(st, sv, first, second, settings); if (block) return { ok: false, msg: "Pair them · " + block };
+  const resting = restingLine(st, first, second, now); if (resting) return { ok: false, msg: resting };
+  const count = pods === 2 ? 2 : 1, cost = crossCost(settings, count);
+  if (!canPay(st, cost.e, cost.d, cost.s)) return { ok: false, msg: "Pair them · " + shortText(st, cost.e, cost.d, cost.s) };
+  const drawn = drawPods(st, first, second, count, rng);
+  if (!drawn) return { ok: false, msg: "This pairing would not build · nothing spent" };
+  st.e -= cost.e; st.s -= cost.s;
+  const length = budMinutes(st, 0, settings) * 60000, made = drawn.genomes.map((genome, at) => {
+    for (const mibi of [first, second]) mibi.pairedAt = [...(mibi.pairedAt || []), now + at * length].slice(-8);
+    return shelvePod(st, drawn, genome, settings);
+  });
+  const what = count > 1 ? "two pods" : "a pod", kinship = Math.round(drawn.kin * 1000) / 1000;
+  const names = first.name + " + " + second.name;
+  logEv(st, "Paired " + names + " · " + what + " on the shelf · kinship " + kinship + " · " + spendText(cost.e, cost.d, cost.s));
+  return { ok: true, pod: made[0], pods: made, cost };
+}
+// The minutes the pair would rest after pairing now with `pods` pods, the longer of the two parents'.
+export function restAfterPairing(st, first, second, pods, now) {
+  const length = budMinutes(st, 0) * 60000, times = Array.from({ length: pods === 2 ? 2 : 1 }, (_, at) => now + at * length);
+  const after = (mibi, other) => {
+    const kin = pedigreeKinship(mibi, other, genomeLookup(st)) > 0;
+    return restLeft(restOfPairings({ pairedAt: [...(mibi.pairedAt || []), ...times], podMinutes: budMinutes(st, 0), kin, now }), now);
+  };
+  return Math.max(after(first, second), after(second, first));
 }
 // Reading a child (or any mibi with chapters still unread): the same prices as a pod's chapters.
 export function mibiReadCost(st, m, chapterId, settings = DEFAULT_SETTINGS) { return readCost(st, { ...m, idd: 1, read: m.read }, chapterId, settings); }
