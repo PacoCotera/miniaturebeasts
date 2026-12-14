@@ -5,7 +5,9 @@
 // diary beside her (pods.diary = { first (the row at the top), max }; the stage is carried left so she stays in view, holdCam) and ✓ again
 // closes it; the green key there opens her card, the list's own (the Vivarium's wall filtered to the land, her card up with the ring on
 // Bring back, seeHer); that card's Bring back returns here (viv.landReturn holds the room the land was opened from, intents/vivarium.mjs).
-import { landSeed, landPatchOf, walkNext, joinPatch, freePlaces, dryNear, LANDMARKS, landmarkWaiting, setLandmark } from "../land.mjs";
+import {
+  landSeed, landPatchOf, walkNext, joinPatch, freePlaces, dryNear, LANDMARKS, landmarkWaiting, setLandmark, spotWhere,
+} from "../land.mjs";
 import { landPatch } from "../land-files.mjs";
 import * as S from "../state.mjs";
 import { openLandCard } from "./vivarium.mjs";
@@ -178,7 +180,8 @@ function say(host, follow, text) {
 function minuteDone(host, follow, mibi, result) {
   const sight = S.pageSight(host.st, mibi), words = host.specs.pods.strings.nursery.land.diary;
   const near = (follow.others ?? []).map((one) => one.id);
-  const own = S.landOwn(host.st, mibi, { ground: follow.cls, patch: patchOf(host, follow) }, near);   // the land's own two lines
+  const where = spotWhere(host.st, patchOf(host, follow), follow.x, follow.y);
+  const own = S.landOwn(host.st, mibi, { ground: follow.cls, ...where }, near);   // the land's own two lines
   if (result.earned || result.habit || sight.ok || own) host.save();
   const lines = [watchSaid(host, mibi, result), ...sight.filled.map((id) => filledLine(mibi, id, words))].filter(Boolean);
   if (!lines.length) return;

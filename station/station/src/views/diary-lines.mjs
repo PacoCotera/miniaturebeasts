@@ -51,9 +51,10 @@ const WORDS = {
     const frame = S.frameFor(mibi), chapter = frame && chapterOf(frame, entry.chapter);
     return chapter ? fill(diary.filled, { chapter: chapter.name }) : "";
   },
-  // grass on a home ground is not "the meadow" (the entry keeps its patch; an old entry has none and keeps its words)
-  spot: ({ entry, diary }) => (
-    entry.ground === "g" && HOME_PATCHES.includes(entry.patch) ? diary.spotGrass : (diary.spot[entry.ground] ?? "")),
+  // where she really is: a landmark, else a home ground by its own name (the entry keeps `mark`, `home`); an entry written before keeps
+  // its words (grass on a home ground said "the grass" from PR 1089; older ones, the ground's)
+  spot: ({ entry, diary }) => ((entry.mark ? diary.spotMark[entry.mark] : entry.home ? diary.spotHome[entry.patch]
+    : entry.ground === "g" && HOME_PATCHES.includes(entry.patch) ? diary.spotGrass : diary.spot[entry.ground]) ?? ""),
   // an elder through the young who made the seventh generation
   elder: ({ st, entry, diary }) => fill(diary.elder, { Name: S.cap(nameOf(st, entry.through, entry.throughName)) }),
   ranges: ({ st, entry, diary }) => fill(diary.ranges, { Name: S.cap(nameOf(st, entry.with, entry.withName)) }),

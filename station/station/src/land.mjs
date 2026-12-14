@@ -164,6 +164,14 @@ export function setLandmark(st, id, mark) {
   const one = (st.patches ?? []).find((patch) => patch.id === id);
   if (one) one.landmark = mark.id;
 }
+// Where the diary says she is when her favourite spot is written: { patch, home (a home ground), mark (the picked landmark's id when she
+// stands within NEAR_MARK tiles of it) } at her tile (x, y).
+const NEAR_MARK = 2;
+export function spotWhere(st, id, x, y) {
+  const mark = landmarkOf(st, id), [column, row] = mark?.tile ?? [];
+  const near = mark && Math.abs(Math.floor(x) - column) <= NEAR_MARK && Math.abs(Math.floor(y) - row) <= NEAR_MARK;
+  return { patch: id, home: HOME_PATCHES.includes(id), mark: near ? mark.id : null };
+}
 // The patch's rows with the landmark's tiles blocked ("x"); the patch itself when it has none. Made once for each patch and landmark.
 const BLOCKED = new WeakMap();
 export function standingPatch(st, id, patch) {
