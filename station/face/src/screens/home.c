@@ -35,7 +35,7 @@ static int g_rlo, g_rhi;   /* the rows the feet may take: Home's own band, or th
 static int g_stand[8][8], g_nstand, g_wade_in, g_wade_idle[2], g_wade_ankle, g_wade_slow[2]; static char g_wade_rip[24];   /* the stands in the window's coordinates (fx, feet, spot, kind id, span left x, span right x, feet at the left end, feet at the right end), read at each draw */
 static int g_lx;   /* the window's left edge (the clip): a rester walks off past it (R4b) */
 static int g_stw;   /* regions.resident.walk.startWiden (Home's home.json, Idle's frame.json idle and the Vivarium's vivarium.json): a start whose ink box meets a shown resident's ink box widened this many px each side is drawn again (up to eight draws); R4b-1b */
-static int g_trmax, g_rdiv, g_lvin, g_spd[3][2], g_nres;   /* vivarium.json rules.travel.max, rules.walk.raisedDiv and .levelOneIn and .speed[stage] = [px, ticks]; the residents shown (the raised cap's N) */
+static int g_trmax, g_rdiv, g_lvin, g_restmore, g_spd[3][2], g_nres;   /* vivarium.json rules.travel.max, rules.walk.raisedDiv and .levelOneIn and .speed[stage] = [px, ticks]; the residents shown (the raised cap's N) */
 #define NARROW_W 530   /* the upright phone's window, lp (play/src/layout.mjs NARROW_W) */
 static void fb_remap_all(void);   /* (below the residents' types) */
 static void walk_load(void) {
@@ -70,7 +70,7 @@ static void walk_load(void) {
     int gy = v_sk("vivarium", "regions.window.rect", 1), gh = v_sk("vivarium", "regions.window.rect", 3), wh = v_pint("windowH", 0), ww = v_pint("windowW", v_pbool("narrow", 0) ? NARROW_W : 0), bot = wh > 0 && wh < gy + gh ? wh : gy + gh;
     if (g_xlo < 8 + 32) g_xlo = 8 + 32; if (ww > 0 && g_xhi > ww - 8 - 32) g_xhi = ww - 8 - 32;
     if (g_rhi > bot - 32) g_rhi = bot - 32; if (g_rlo < gy + 152 + 30) g_rlo = gy + 152 + 30; }   /* in the bare room view room is left under the feet for the name label (24) and the circle */   /* the phone's window shows windowH lp of the room's height (a sideways phone's is shorter than the room): the feet stay above its bottom edge, every mibi whole */
-  g_trmax = v_pint("regions.travel.max", v_si("vivarium", "rules.travel.max", 3)); g_rdiv = v_si("vivarium", "rules.walk.raisedDiv", 3); g_lvin = v_si("vivarium", "rules.walk.levelOneIn", 4); if (g_rdiv < 1) g_rdiv = 1; if (g_lvin < 1) g_lvin = 1;
+  g_trmax = v_pint("regions.travel.max", v_si("vivarium", "rules.travel.max", 3)); g_rdiv = v_si("vivarium", "rules.walk.raisedDiv", 3); g_lvin = v_si("vivarium", "rules.walk.levelOneIn", 4); g_restmore = v_si("vivarium", "rules.walk.restMore", 100); if (g_rdiv < 1) g_rdiv = 1; if (g_lvin < 1) g_lvin = 1;
   for (int s = 0; s < 3; s++) { static const char *nm[3] = { "juvenile", "adult", "elder" }; g_spd[s][0] = v_si("vivarium", v_fmt("rules.walk.speed.%s.0", nm[s]), 1); g_spd[s][1] = v_si("vivarium", v_fmt("rules.walk.speed.%s.1", nm[s]), 1); if (g_spd[s][0] < 1) g_spd[s][0] = 1; if (g_spd[s][1] < 1) g_spd[s][1] = 1; }
 }
 /* R4b: a resident the room does not show (props shown false) is a rester. It finishes its trip (a leg 2 included), then rests where the props say (restAt): RK_BED (its sleeper on the bed draws, the walker hides where it stands), RK_CURL (it walks to a nice spot and curls
@@ -79,13 +79,20 @@ enum { RK_NONE, RK_BED, RK_CURL, RK_OUT };
 enum { FM_IN, FM_ON, FM_ALONG, FM_TURN };   /* a behaviour's mode: in a feature, on it, along it, or along it to the end and back (turning) */
 enum { RS_SHOWN, RS_FINISH, RS_GOING, RS_REST };
 typedef struct { int n, d[8], pool, spot, bi, mode, alo, fe, ff, sx, sf, wsent; } fb_t;   /* a resident's behaviours at the room's features (props residents.<i>.does: kind id | i << 4 | mode << 8, mode 0 in, 1 on, 2 along) and the one she is bound to: pool = its stand + 1 (0 none), spot the room spot it stands on (the stand's index moves when a feature finishes; the spot does not), bi its index in her kind's list, alo 1 on her way to a walk across, 2 crossing or at its far end, fe the far end's x */
-typedef struct { char id[24]; unsigned seed, s; int w, h, x, feet, facing, walking, idle, wx, wy, x0, y0, step, stage, pi, lv, leg, jn, tlv, ax, af, bx, bf, tx, tf, hold, rk, rs, sh, ex, cw; long done; int live; fb_t fb; } wk_t;   /* lv: the level it stands on (0 main; on leg 2 the level it leaves); leg: 0 none, 1 to the join, 2 across it, 3 to the target; jn: the join; tlv: the level it is going to; (ax, af), (bx, bf): the join's ends on the two levels and (tx, tf) the target, box x and feet; pi: its index among the props' residents; hold: frozen this frame; rk, rs, sh, ex: where it rests (RK_*), its rest phase (RS_*), shown, and on its way off the window's edge (R4b) */
+typedef struct { char id[24]; unsigned seed, s; int w, h, x, feet, facing, walking, idle, vg, wx, wy, x0, y0, step, stage, pi, lv, leg, jn, tlv, ax, af, bx, bf, tx, tf, hold, rk, rs, sh, ex, cw; long done; int live; fb_t fb; } wk_t;   /* lv: the level it stands on (0 main; on leg 2 the level it leaves); leg: 0 none, 1 to the join, 2 across it, 3 to the target; jn: the join; tlv: the level it is going to; (ax, af), (bx, bf): the join's ends on the two levels and (tx, tf) the target, box x and feet; pi: its index among the props' residents; hold: frozen this frame; rk, rs, sh, ex: where it rests (RK_*), its rest phase (RS_*), shown, and on its way off the window's edge (R4b) */
 static wk_t g_w[MAXR]; static int g_nw; static uint32_t g_t0; static int g_have_t0;
 static long g_wticks;   /* the walk's group ticks applied since its origin g_t0: tick j is at 40 j ms and steps group j mod 2 */
 static int g_ctx = -1;   /* the walk's last context (0 none, 1 Idle, 2 the Vivarium's whole): it starts again from the seeds when the other shows */
 static char g_room[24];   /* the shown room (regions.room.id) the walk was last loaded for: another room restarts the walks (R4c) */
 void home_hidden(void) { g_have_t0 = 0; g_ctx = -1; library_reset(); home_frame_left(); }   /* the moving household starts again from the seeds too (No replay) */
 static unsigned wr(wk_t *k) { k->s = k->s * 1664525u + 1013904223u; return k->s >> 16; }
+/* a mibi of lower vigour rests more (S5): vg is how far below full she is, 1 to 100. At the lowest, rules.walk.restMore per cent is the
+   count of her rests before a trip, against 100 for a full one (200: twice). After a rest she rests again with the chance that makes the
+   average so; r is a draw. Full vigour (vg 0) draws nothing. */
+static int rest_again(int vg, unsigned r) {
+  int f = 100 + (g_restmore - 100) * vg / 100;
+  return f > 100 && (int)(r % 1000u) < 1000 - 100000 / f;
+}
 static int iabs(int v) { return v < 0 ? -v : v; }
 static int bed_k(int x, int feet, int w) { if (g_viv || g_idle) { int fx = x + w / 2; return fx >= g_kx && fx < g_kx + g_kw && feet > g_ky; } return x + w > g_kx && feet > g_ky; }   /* the bed's keep-out keeps its box rule (and Home's away corner); a piece's keep-out is room.c's: the ground point (F.x, feet) inside its rect, by level */
 /* a figure box at x (its left) with width w and its feet row stands on level lv: inside the walk ground, off the bed's keep-out, on the level (room_on; with `relaxed` the level itself, w = 0, for the legs that run to and from a join's end, which lies on the level's edge) */
@@ -279,6 +286,8 @@ static void wk_step(wk_t *k) {   /* one step of this resident's own time */
     if (census_travelling() >= g_trmax) return;   /* the ceiling: no trip starts while the most that may travel are travelling; it asks again on its next tick */
     if (!k->sh && k->rs == RS_FINISH) { if (k->rk == RK_BED) { k->rs = RS_REST; k->hold = 1; return; } wk_rest_plan(k); return; }   /* a rester: its trip is over, it goes to rest (a rest trip is a trip under the ceiling) */
     { int fx, ff; if (k->fb.pool <= 0 && hold_free(k->id, k->w, k->h, k->x, k->feet, &fx, &ff) && wk_go(k, 0, fx, ff)) return; }   /* standing on a built feature: it moves to the nearest free floor */
+    /* a mibi of lower vigour rests again before her trip */
+    if (k->vg > 0 && k->sh && k->fb.pool <= 0 && rest_again(k->vg, wr(k))) { k->idle = 25 + (int)(wr(k) % 38u); return; }
     fb_free(&k->fb);   /* a new trip leaves the feature she did something at */
     if (pool_trip_w(k)) return;
     unsigned r = wr(k); int nl = room_levels(), tlv = k->lv, jn = -1, rt[2][2][2] = { { { 0 } } };   /* one draw: the target level (1 trip in lvin changes level, when a join links the two and the raised cap allows) */
@@ -315,7 +324,7 @@ typedef struct {
   const mv_stage_t *S;
   int x, feet, facing, clip, ct, phase, pt, cell, lift, dy, sh75;     /* the drawn box: (x, feet − h − lift + dy) */
   int dl, dfrom, dto, ddf, ddt;                                       /* a dither: its level (0 none), its from and to base cells and their dy */
-  int rest, rested, wx, wf, x0, f0, M, nh, hop, tripd, td0, arrived, settle_tried;
+  int rest, rested, vg, wx, wf, x0, f0, M, nh, hop, tripd, td0, arrived, settle_tried;
   int lv, leg, jn, tlv, ax, af, bx, bf, tx, tf;                       /* the level it stands on (on leg 2 the one it leaves), the leg (0 none, 1 to the join, 2 across it, 3 to the target), the join, the level it is going to, the join's ends (box x, feet) and the target */
   int want, focus, leave, focus_t, acked, deferred, stir_hold, pending_stir, wander, wander_left, wander_until, wander_wps;
   int rk, rs, sh, ex, cw;                                             /* cw: the curl's measured ink width (R4b-1b). R4b: where it rests (RK_*), its rest phase (RS_*), shown, on its way off the window's edge */
@@ -733,6 +742,9 @@ static int mv_household(long j) {
         if (best < 0 || q->rested > pr[at[best]].n.rested) best = i; }
       if (best < 0) break;
       tried[best] = 1; mv_t c = pr[at[best]].n;
+      /* a mibi of lower vigour rests again before her trip (S5) */
+      if (c.vg > 0 && c.sh && c.fb.pool <= 0 && rest_again(c.vg, mr(&c))) {
+        mv_t *q = &pr[at[best]].n; q->s = c.s; q->rest = mv_rest_len(q); q->rested = 0; continue; }
       if (!c.sh && c.rs == RS_FINISH ? mv_rest_trip(&c) : mv_trip(&c, 0, 1)) { pr[at[best]].n = c; trav++; }
       else { mv_t *q = &pr[at[best]].n; q->s = c.s; q->rest = mv_rest_len(q); q->rested = 0; }   /* eight draws failed: it rests again, and the next is tried */
     }
@@ -842,7 +854,7 @@ static int ent_load(const char *cur) {
         if (m->want != want) { m->want = want; m->flip_due = (long)g_wticks; m->settle_tried = 0; } }
       else { census_load(kept, nk, mk, nmk, nres); mv_init(m, e->id, e->seed, mset, stage, MS, w, h, hf ? fig : NULL, want, mk, nmk); }
       if (old) { m->hasfig = hf; m->fw = hf ? fig[2] : w; m->fh = hf ? fig[3] : h; m->fdx = hf ? fig[0] : 0; m->fdy = hf ? fig[1] : 0; m->bo = hf ? fig[1] + fig[3] - 1 : h; }
-      fb_load(&m->fb, P);
+      fb_load(&m->fb, P); m->vg = v_pint(v_fmt("%s.restLow", P), 0);
       m->S = MS; m->idx = i; m->cw = curl_ink(P); snprintf(m->walk, sizeof m->walk, "%s", mwalk); snprintf(m->shadow, sizeof m->shadow, "%s", mshadow);
       { int f = ent_focused(e, cur) && !(m->fb.pool > 0 || m->leave);   /* the ring never holds her at a feature or on her way off it: her stay ends, she leaves, the feature is free for the next */
         if (f && !m->focus) { m->focus_t = 0; m->acked = 0; } m->focus = f; }
@@ -876,7 +888,7 @@ static int ent_load(const char *cur) {
     wk_t *old = NULL; for (int j = 0; j < g_nw; j++) if (strcmp(g_w[j].id, e->id) == 0 && g_w[j].seed == e->seed && g_w[j].w == fig[2]) old = &g_w[j];
     if (old && g_home && g_kx < (1 << 19) && bed_k(old->x, old->feet, old->w)) old = NULL;   /* release 21h2 (E): the away frame came up over a figure standing where it is drawn: that figure is placed again, off the frame */
     if (old) kept[nk] = *old; else { census_load(kept, nk, mk, nmk, nres); wk_init(&kept[nk], e->id, e->seed, fig[2], fig[3], !strcmp(stg, "juvenile") ? MV_JUV : !strcmp(stg, "elder") ? MV_ELDER : MV_ADULT, i); }
-    wk_t *k = &kept[nk]; k->pi = i; k->cw = curl_ink(P); fb_load(&k->fb, P);
+    wk_t *k = &kept[nk]; k->pi = i; k->cw = curl_ink(P); fb_load(&k->fb, P); k->vg = v_pint(v_fmt("%s.restLow", P), 0);
     k->sh = ssh; if (!ssh) k->rk = srk ? srk : RK_OUT;   /* R4b: a rester finishes its trip, then rests where restAt says; a shown one comes back; a new rester starts at rest */
     if (!old) { if (!ssh) wk_rest_at(k); else if (motion && !firstLoad && !strcmp(v_pstr(v_fmt("%s.enter", P)), "edge")) wk_enter(k); }   /* a traveller home walks in from the edge (reduced motion: a cut to its walk start) */
     else if (!ssh && k->rs == RS_SHOWN) k->rs = RS_FINISH;

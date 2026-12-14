@@ -486,6 +486,12 @@
      "elder": "Became an elder: {Name} grew up, seven generations below her.",
     "spot": {"g": "Likes the meadow best.", "p": "Likes the old path best.", "r": "Likes the rock field best.", "e": "Likes the reeds best.", "s": "Likes the shallows best.", "h": "Likes the shore best."},
     "spotGrass": "Likes the grass best.",
+    "spotHome": {"3-190": "Likes the rock field best.", "2-11": "Likes the fells best.", "4-7": "Likes the riverbank best."},
+    "spotMark": {
+     "willow": "Likes the willow best.", "snag": "Likes the drowned snag best.", "islet": "Likes the rock islet best.",
+     "stone": "Likes the standing stone best.", "cairn": "Likes the cairn best.", "pine": "Likes the great pine best.",
+     "arch": "Likes the rock arch best.", "hollow": "Likes the hollow tree best.", "reeds": "Likes the reed bank best.",
+     "waystone": "Likes the waystone best."},
     "ranges": "Ranges with {Name}."
     },
     "where": {

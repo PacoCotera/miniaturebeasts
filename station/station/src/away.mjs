@@ -39,7 +39,8 @@ function landLine(st, mibi, entry, away) {
     const other = S.cap(S.mibiById(st, entry.with)?.name ?? entry.withName ?? "");
     return other ? sayLand(st, mibi, "", away, other) : null;
   }
-  const doing = entry.ground === "g" && HOME_PATCHES.includes(entry.patch) ? away.spotGrass : away.spot[entry.ground];
+  const doing = (entry.mark ? away.spotMark[entry.mark] : entry.home ? away.spotHome[entry.patch]
+    : entry.ground === "g" && HOME_PATCHES.includes(entry.patch) ? away.spotGrass : away.spot[entry.ground]);
   return doing ? sayLand(st, mibi, doing, away) : null;
 }
 const lineOfEntry = (st, mibi, entry, away) => (entry.kind === "filled" ? pageLine(mibi, entry, away)
