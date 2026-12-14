@@ -1,7 +1,7 @@
 // Pods lying in a place: one coming to light under a slab, taking one into the case, and marking the ones a Call has shown. As
 // the reference's takePod (a free cradle only: no swap with a full case) and callPlace's `out`. A pod has an id made of a kind
 // and two numbers (data/pod-id.mjs), and a genome seed fixed at the take: the reference's hash(seed, 'gs', its id, its species,
-// the world turn; for a Loika's pod the turn she was met). Writes only through state/.
+// the world turn; for a Loika's pod no turn: a wild Loika's young is settled from the start of the world). Writes only through state/.
 import { EV_TOOK_POD, MSG_TOOK_POD } from '../data/codes.mjs';
 import { HOW_SLAB, IDK_SLAB, GS_NONE, POD_ID_MAX, POD_MAX, SAMPLE_MAX } from '../data/hold.mjs';
 import { pod_id_spell, pod_id_digits } from '../data/pod-id.mjs';
@@ -32,15 +32,16 @@ function pod_named(sp, idk, ida, idb) {
   return POD;
 }
 
-// The genome seed of a pod (`pod`: sp, idk, ida, idb): hash(seed, 'gs', its id, its species, the world turn), the reference's takePod.
-// A pod that has one keeps it.
-export function pods_gs(seed, turn, pod) {
+// The genome seed of a pod (`pod`: sp, idk, ida, idb): hash(seed, 'gs', its id, its species, the world turn), the reference's takePod; a
+// Loika's pod (`loika` not NO_LOIKA) leaves the turn out: hash(seed, 'gs', its id, its species), so her young is the same on every day and
+// data/young.mjs can hold it (tools/bake-young.mjs). A pod that has one keeps it.
+export function pods_gs(seed, turn, pod, loika) {
   const spelled = pod_id_spell(pod.idk, pod.ida, pod.idb, id_text);
   let hash = dice_int(dice_start(), seed);
   hash = dice_str(hash, 'gs');
   hash = dice_bytes(hash, id_text, spelled);
   hash = dice_int(hash, pod.sp);
-  hash = dice_int(hash, turn);
+  if (loika === NO_LOIKA) hash = dice_int(hash, turn);
   return dice_end(hash);
 }
 
@@ -68,7 +69,8 @@ function settle_hold(game, seed) {
   const hold = game.hold;
   for (let i = 0; i < hold.pod_n; i++) {
     if (hold.pod_gs[i] !== GS_NONE) continue;
-    hold_pod_set_gs(hold, i, pods_gs(seed, game.trip.turn, pod_named(hold.pod_sp[i], hold.pod_idk[i], hold.pod_ida[i], hold.pod_idb[i])));
+    const pod = pod_named(hold.pod_sp[i], hold.pod_idk[i], hold.pod_ida[i], hold.pod_idb[i]);
+    hold_pod_set_gs(hold, i, pods_gs(seed, game.trip.turn, pod, hold.pod_loika[i]));
   }
   for (let i = 0; i < hold.sample_n; i++) {
     if (hold.sample_id[i] === 0) hold_sample_set_id(hold, i, hold_sample_id(seed, hold.sample_from[i], hold.sample_item[i]));
@@ -80,7 +82,8 @@ function settle_crate(bay, crate, seed) {
   for (let i = 0; i < bay.pod_n[crate]; i++) {
     const at = crate * POD_MAX + i;
     if (bay.pod_gs[at] !== GS_NONE) continue;
-    bay_pod_set_gs(bay, at, pods_gs(seed, bay.turn[crate], pod_named(bay.pod_sp[at], bay.pod_idk[at], bay.pod_ida[at], bay.pod_idb[at])));
+    const pod = pod_named(bay.pod_sp[at], bay.pod_idk[at], bay.pod_ida[at], bay.pod_idb[at]);
+    bay_pod_set_gs(bay, at, pods_gs(seed, bay.turn[crate], pod, bay.pod_loika[at]));
   }
   for (let i = 0; i < bay.sample_n[crate]; i++) {
     const at = crate * SAMPLE_MAX + i;
@@ -153,13 +156,6 @@ export function pods_put_slab(game, lv, slot) {
   podw_set_id(pods, pods.count - 1, { sp: slab_kind, idk: IDK_SLAB, ida: game.cell, idb: lv.feat_id[slot], name: 0, gs: GS_NONE });
 }
 
-// The world turn a pod's genome seed is drawn at: a Loika's pod, the turn she was met (her page holds it; 0 for a record that never wrote
-// it keeps the turn of the take, as before), so taking her pod on any day gives the same pod; any other pod, the turn of the take.
-function pods_turn_of(game, loika) {
-  if (loika !== NO_LOIKA && game.her.day[loika] > 0) return game.her.turn[loika];
-  return game.trip.turn;
-}
-
 // The pod at place `at` of the ground list goes into the case after the others, taken in this expedition and in this place; its genome seed
 // is fixed now unless it already has one.
 export function pods_to_case(game, at) {
@@ -170,7 +166,7 @@ export function pods_to_case(game, at) {
   });
   const gs = pods.gs[at] !== GS_NONE
     ? pods.gs[at]
-    : pods_gs(game.trip.seed, pods_turn_of(game, pods.loika[at]), pod_named(pods.sp[at], pods.idk[at], pods.ida[at], pods.idb[at]));
+    : pods_gs(game.trip.seed, game.trip.turn, pod_named(pods.sp[at], pods.idk[at], pods.ida[at], pods.idb[at]), pods.loika[at]);
   hold_pod_set_id(game.hold, to, {
     sp: pods.sp[at], idk: pods.idk[at], ida: pods.ida[at], idb: pods.idb[at], cell: game.cell, name: pods.name[at], gs,
   });

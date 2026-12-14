@@ -15,8 +15,7 @@ import { loika_name_of } from '../data/loika-names.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { DIR_UP } from '../data/walk.mjs';
 import { game_new, game_set_pos, game_set_facing, game_set_cell, game_set_phase, game_set_entered, game_set_exp_in, game_here } from '../state/game.mjs';
-import { her_met_put } from '../state/her.mjs';
-import { podw_put, podw_put_her, podw_set_id, hold_pod_put_her, hold_pod_set_id, hold_sample_put } from '../state/hold.mjs';
+import { podw_put, podw_put_her, podw_set_id, hold_pod_put_her, hold_pod_set_id, hold_pod_set_gs, hold_sample_put } from '../state/hold.mjs';
 import { trip_set_seed, trip_met_add, trip_day_turn } from '../state/bay.mjs';
 import { world_new, world_add } from '../state/world.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
@@ -39,7 +38,7 @@ test('a pod id is spelled as the reference spells it', () => {
 
 test('the genome seed is the reference\'s hash(seed, "gs", id, species, world turn)', { skip }, () => {
   for (const [seed, turn, idk, ida, idb, text] of [[1, 0, IDK_SLAB, 211, 0, 's:211:s0'], [1, 3, IDK_NIGHT, 94, 0, 'n94'], [20, 5, IDK_LAID, 0, 7, 'b7'], [6, 12, IDK_SLAB, 42, 3, 's:42:s3'], [24, 1, IDK_RETURNED, 0, 130, 'r130']]) {
-    assert.equal(pods_gs(seed, turn, { sp: LOIKA_KIND, idk, ida, idb }), pin.hash(seed, 'gs', text, LOIKA_KIND, turn) >>> 0, text);
+    assert.equal(pods_gs(seed, turn, { sp: LOIKA_KIND, idk, ida, idb }, NO_LOIKA), pin.hash(seed, 'gs', text, LOIKA_KIND, turn) >>> 0, text);
   }
 });
 
@@ -77,7 +76,7 @@ test('a slab shows its pod with the id of its cell and feature; taking it fixes 
   assert.equal(pods_take(g, 0), 1);
   const h = g.hold;
   assert.deepEqual([h.pod_n, h.pod_how[0], h.pod_idk[0], h.pod_ida[0], h.pod_idb[0], h.pod_cell[0], h.pod_day[0], h.pod_sp[0]], [1, HOW_SLAB, IDK_SLAB, 211, 0, 211, 2, LOIKA_KIND]);
-  assert.equal(h.pod_gs[0], pods_gs(1, 3, { sp: LOIKA_KIND, idk: IDK_SLAB, ida: 211, idb: 0 }));
+  assert.equal(h.pod_gs[0], pods_gs(1, 3, { sp: LOIKA_KIND, idk: IDK_SLAB, ida: 211, idb: 0 }, NO_LOIKA));
   assert.notEqual(h.pod_gs[0], GS_NONE);
 });
 
@@ -150,7 +149,7 @@ test('what a record taken up lacks is filled: a pod in the case or a crate witho
   hold_pod_set_id(g.hold, 0, { sp: LOIKA_KIND, idk: IDK_LAID, ida: 0, idb: 7, cell: NO_CELL, name: 0, gs: GS_NONE });
   hold_sample_put(g.hold, ITEM_CLAW, 8, 0);
   pods_settle(g);
-  assert.equal(g.hold.pod_gs[0], pods_gs(1, 6, { sp: LOIKA_KIND, idk: IDK_LAID, ida: 0, idb: 7 }));
+  assert.equal(g.hold.pod_gs[0], pods_gs(1, 6, { sp: LOIKA_KIND, idk: IDK_LAID, ida: 0, idb: 7 }, NO_LOIKA));
   assert.equal(g.hold.sample_id[0], hold_sample_id(1, 8, ITEM_CLAW));
   const had = g.hold.pod_gs[0];
   g.trip.turn = 9; g.trip.camps = 0;
@@ -205,34 +204,36 @@ test('the slab pod\'s pick is the reference\'s own hash of the same values', { s
   }
 });
 
-// A Loika's pod is drawn at the turn she was met, not the turn it is taken.
-function her_pod_world(met_turn, met_day) {
+// A wild Loika's pod: its genome seed is hash(seed, 'gs', her id, her species), no turn.
+function her_pod_world() {
   const { g } = slab_world();
-  if (met_day > 0) her_met_put(g.her, 5, { day: met_day, turn: met_turn, part: 1, land: 0, from: 0 });
   podw_put_her(game_here(g).pod, 2, 2, { ground: 0, how: HOW_SLAB, loika: 5, bx: 2, by: 2 });
   podw_set_id(game_here(g).pod, 0, { sp: LOIKA_KIND, idk: IDK_NIGHT, ida: 5, idb: 0, name: 0, gs: GS_NONE });
   return g;
 }
 
-test('a Loika\'s pod is the same taken on two different days: its genome seed is drawn at the turn she was met', () => {
+test('a Loika\'s pod is the same taken on any day, met or not: its genome seed leaves out the turn', () => {
   const seeds = [4, 9, 31].map((turn) => {
-    const g = her_pod_world(2, 1);
+    const g = her_pod_world();
     g.trip.turn = turn; g.trip.camps = 0;
     assert.equal(pods_take(g, 0), 1);
     return g.hold.pod_gs[0];
   });
   assert.equal(seeds[0], seeds[1]);
   assert.equal(seeds[1], seeds[2]);
-  assert.equal(seeds[0], pods_gs(1, 2, { sp: LOIKA_KIND, idk: IDK_NIGHT, ida: 5, idb: 0 }));
+  assert.equal(seeds[0], pods_gs(1, 0, { sp: LOIKA_KIND, idk: IDK_NIGHT, ida: 5, idb: 0 }, 5));
+  const her = { sp: LOIKA_KIND, idk: IDK_NIGHT, ida: 5, idb: 0 };
+  assert.equal(pods_gs(1, 2, her, 5), pods_gs(1, 40, her, 5));
+  assert.notEqual(pods_gs(1, 2, her, NO_LOIKA), pods_gs(1, 40, her, NO_LOIKA));
 });
 
-test('a Loika whose record never wrote her met day keeps the take turn as before; a pod already in the case is untouched', () => {
-  const g = her_pod_world(2, 0);
+test('a pod already in the case keeps the genome seed it was made with', () => {
+  const g = her_pod_world();
   g.trip.turn = 9; g.trip.camps = 0;
   pods_take(g, 0);
-  assert.equal(g.hold.pod_gs[0], pods_gs(1, 9, { sp: LOIKA_KIND, idk: IDK_NIGHT, ida: 5, idb: 0 }));
   const before = g.hold.pod_gs[0];
+  hold_pod_set_gs(g.hold, 0, (before ^ 1) >>> 0);
   g.trip.turn = 40;
   pods_settle(g);
-  assert.equal(g.hold.pod_gs[0], before);
+  assert.equal(g.hold.pod_gs[0], (before ^ 1) >>> 0);
 });
