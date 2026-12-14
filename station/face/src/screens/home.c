@@ -769,7 +769,7 @@ static int mv_household(long j) {
 }
 
 /* ---- what the last draw put where (the focus reads these boxes) ---- */
-typedef struct { char id[24]; char name[40]; char pic[96], stand[96]; int juvenile, waiting, sleeper, box[4], draw[4], mv, nap, asleep, ink[4], rank, hasfig, curled, sbox[4], hidden, carried, care; char mark[64], emark[64]; unsigned seed; } ent_t;   /* hasfig: box is the figure's, draw the picture's; sbox: the slot a stand picture takes; hidden: a rester out of sight (off the window's edge, or resting on the bed: its sleeper draws) is neither drawn nor a target (R4b) */   /* box: the focus target's; draw: where the picture goes; mv / nap: the moving resident or nap sleeper (-1: a still); asleep: the asleep form, ink its ink box */
+typedef struct { char id[24]; char name[40]; char pic[96], stand[96]; int juvenile, waiting, sleeper, box[4], draw[4], mv, nap, asleep, ink[4], rank, hasfig, curled, sbox[4], hidden, carried, care; char ring[48], mark[64], emark[64]; unsigned seed; } ent_t;   /* hasfig: box is the figure's, draw the picture's; sbox: the slot a stand picture takes; hidden: a rester out of sight (off the window's edge, or resting on the bed: its sleeper draws) is neither drawn nor a target (R4b) */   /* box: the focus target's; draw: where the picture goes; mv / nap: the moving resident or nap sleeper (-1: a still); asleep: the asleep form, ink its ink box */
 static ent_t g_e[MAXR + MAXS]; static int g_ne;
 int g_home_steps;   /* test hook: the residents that stepped since face_frame began (face_test_steps) */
 
@@ -900,7 +900,7 @@ static int ent_load(const char *cur) {
     if (!motion && !ssh && (k->rs == RS_FINISH || k->rs == RS_GOING)) { k->walking = 0; wk_rest_at(k); }   /* with motion off a flip is a cut */
     asleepStill = curlOk && ((propAsleep && (ssh || k->rs == RS_REST)) || (!ssh && k->rs == RS_REST && k->rk == RK_CURL)); if (asleepStill) snprintf(e->pic, sizeof e->pic, "%s", cpic);
     if (careOk && !asleepStill) snprintf(e->pic, sizeof e->pic, "%s", qpic);
-    e->care = careOk && !asleepStill;
+    e->care = careOk && !asleepStill; snprintf(e->ring, sizeof e->ring, "%s", e->care ? v_pstr(v_fmt("%s.care.ring", P)) : "");
     k->hold = (!g_viv && ent_focused(e, cur)) || asleepStill || e->care || (k->rs == RS_REST) || e->carried;   /* a sleeping resident stays where it is; so does one at rest; the room view's focused mibi keeps walking (the collection v2 design §3) and only the carried one pauses */
     memcpy(sg[nk].fig, fig, sizeof fig); memcpy(sg[nk].cf, cf, sizeof cf); memcpy(sg[nk].cp, cp, sizeof cp); memcpy(sg[nk].qf, qf, sizeof qf); memcpy(sg[nk].qp, qp, sizeof qp); sg[nk].care = e->care; sg[nk].asleep = asleepStill; sg[nk].ent = g_ne; sg[nk].w = w; sg[nk].h = h; nk++;
     g_ne++;
@@ -981,7 +981,7 @@ static void mv_draw(const ent_t *e, int focused, int lift) {
   int wade = g_viv && mv_wading(m);   /* in the pool: no shadow, her feet are in the water */
   { mv_t *mw = &g_m[e->mv]; int dng = g_viv && mv_doing(mw); if (dng != mw->fb.wsent) fb_tell(e->id, &mw->fb, dng); }
   if (!wade && has(m->shadow)) { v_name("resident.shadow"); v_sprite_window(v_fmt("g.%s.s", e->id), m->shadow, 1 + (m->sh75 ? 1 : 0) * S->sww, 0, m->x - m->fdx, m->feet - m->bo + m->h - S->swh, S->sww, S->swh); }
-  if (focused && !mv_doing(m)) { int rb[4] = { m->x - m->fdx, m->feet - m->bo, m->w, m->h }; v_region("focus", LAYER_CHROME);   /* using a feature: no ring, her tag marks her */
+  if (focused && !mv_doing(m) && !e->care) { int rb[4] = { m->x - m->fdx, m->feet - m->bo, m->w, m->h }; v_region("focus", LAYER_CHROME);   /* using a feature: no ring, her tag marks her */
     if (g_viv && v_pbool("bare", 0)) { int fg[4] = { m->x, m->feet - m->bo, m->fw, m->h }; viv_circle(fg); }
     else if (m->hasfig && !asleep) word_focusRingFigure("focus", sp(), "focus.targets.resident", m->walk, m->x + m->fw / 2, m->feet, m->fw);   /* held still on the figure's feet while the cells animate; a hop keeps its F */
     else word_focusRingFootprint("focus", sp(), "focus.targets.resident", m->walk, foot_cell(m, asleep), rb); }   /* the footprint on the ground, not lifted */
@@ -1133,9 +1133,15 @@ int home_viv_figure(const char *id, int r[4]) {
   for (int e = 0; e < g_ne; e++) if (!strcmp(g_e[e].id, id + 9) && !g_e[e].hidden) { memcpy(r, g_e[e].draw, sizeof(int) * 4); return r[2] > 0 && r[3] > 0; }
   return 0;
 }
+/* the signed care ring (props residents.<i>.care.ring) over her head, at its own size, 1:1, centred, with the spec's gap of air above her figure: its box; 0 when she has none */
+static int care_ring_box(const ent_t *e, int r[4]) {
+  int ps[2] = { 24, 24 }; if (!e->care || !*e->ring || v_asset_size(e->ring, ps) != 0) return 0;
+  r[2] = ps[0]; r[3] = ps[1]; r[0] = e->box[0] + e->box[2] / 2 - r[2] / 2; r[1] = e->box[1] - r[3] - v_si("vivarium", "regions.care.ring.gap", 4); if (r[1] < 2) r[1] = 2;
+  return 1;
+}
 int home_viv_box(const char *id, int r[4]) {   /* a room-view target's box as the last draw put it: a resident (or a reserved silhouette) by its figure, a drop spot by its ellipse, a flip at the field's edge; 0 when there is none */
   int g[4]; v_srect("vivarium", "regions.window.rect", g);
-  if (strncmp(id, "resident.", 9) == 0) { for (int e = 0; e < g_ne; e++) if (!strcmp(g_e[e].id, id + 9) && !g_e[e].hidden) { memcpy(r, g_e[e].box, sizeof(int) * 4); return 1; } for (int k = 0; k < g_nres2; k++) if (!strcmp(g_res[k].id, id + 9)) { memcpy(r, g_res[k].box, sizeof(int) * 4); return 1; } return 0; }
+  if (strncmp(id, "resident.", 9) == 0) { for (int e = 0; e < g_ne; e++) if (!strcmp(g_e[e].id, id + 9) && !g_e[e].hidden) { memcpy(r, g_e[e].box, sizeof(int) * 4); int rr[4]; if (care_ring_box(&g_e[e], rr)) { int x1 = r[0] + r[2] > rr[0] + rr[2] ? r[0] + r[2] : rr[0] + rr[2]; if (rr[0] < r[0]) r[0] = rr[0]; if (rr[1] < r[1]) r[1] = rr[1]; r[2] = x1 - r[0]; r[3] = (g_e[e].box[1] + g_e[e].box[3]) - r[1]; } return 1; }   /* her target covers her and her care ring */ for (int k = 0; k < g_nres2; k++) if (!strcmp(g_res[k].id, id + 9)) { memcpy(r, g_res[k].box, sizeof(int) * 4); return 1; } return 0; }
   if (strncmp(id, "drop.", 5) == 0) { int fx, feet; if (room_drop(atoi(id + 5), &fx, &feet) != 0) return 0; r[0] = fx - 32; r[1] = feet - 5; r[2] = 64; r[3] = 10; return 1; }
   if (!strcmp(id, "flip.prev")) { r[0] = g[0]; r[1] = g[1]; r[2] = 1; r[3] = g[3]; return 1; }
   if (!strcmp(id, "flip.next")) { r[0] = g[0] + g[2] - 1; r[1] = g[1]; r[2] = 1; r[3] = g[3]; return 1; }
@@ -1217,7 +1223,7 @@ static void glass_group(const char *cur) {
       if (e->nap >= 0) { if (it[k].kind == 2) { const nap_t *z = &g_nap[e->nap]; int rb[4] = { e->draw[0], e->draw[1], z->w, z->h }; v_region("focus", LAYER_CHROME); word_focusRingFootprint("focus", sp(), "focus.targets.resident", z->nap, "curl", rb); } nap_draw(e); if (g_viv) { disc_draw(v_fmt("g.%s", e->id), e->mark, e->hasfig ? e->box : e->draw, glass); pick_draw(e, 0); } continue; }
       int sil = it[k].ent == ce && it[k].kind == 0;   /* the carried one, the hand elsewhere: its 1 px fog silhouette at the point it left */
       int up = it[k].kind == 2 && !e->sleeper && !e->curled ? (it[k].ent == ce ? cl : lift) : 0, y = e->draw[1] - up, ly = e->box[1] - up;
-      if (it[k].kind == 2 && !(!sil && g_viv && still_doing(e))) { v_region("focus", LAYER_CHROME);   /* a mibi using a feature has no ring: her tag marks her */
+      if (it[k].kind == 2 && !e->care && !(!sil && g_viv && still_doing(e))) { v_region("focus", LAYER_CHROME);   /* a mibi using a feature has no ring: her tag marks her */
         if (g_viv && v_pbool("bare", 0)) { int fg[4]; ent_figrect(e, fg); viv_circle(fg); }
         else if (e->hasfig) word_focusRingFigure("focus", sp(), "focus.targets.resident", e->pic, e->box[0] + e->box[2] / 2 + g_vnudge[0], e->box[1] + e->box[3] - 1 - (it[k].ent == ce ? cl : 0) + g_vnudge[1], e->box[2]);   /* the ring on the figure's feet, never lifted (raised with a carried one) */
         else { int rb[4]; memcpy(rb, e->draw, sizeof rb); rb[0] += g_vnudge[0]; rb[1] += g_vnudge[1]; word_focusRingFootprint("focus", sp(), "focus.targets.resident", e->pic, "", rb); } }
@@ -1358,9 +1364,7 @@ void home_viv_room(const char *cur) {   /* the room view's field (screens/vivari
     if (k >= 0) { v_region("focus", LAYER_CHROME); int rb[4]; memcpy(rb, g_res[k].box, sizeof rb); rb[0] += g_vnudge[0]; rb[1] += g_vnudge[1]; word_focusRingFigure("focus", "vivarium", "focus.targets.resident", g_res[k].pic, rb[0] + rb[2] / 2, rb[1] + rb[3] - 1, rb[2]);
       ent_t t; memset(&t, 0, sizeof t); snprintf(t.name, sizeof t.name, "%s", g_res[k].name); memcpy(t.box, g_res[k].box, sizeof t.box); t.hasfig = 1; ent_tag(&t, "regions.window"); } }
   { for (int i = 0; i < g_ne; i++) { const ent_t *e = &g_e[i]; if (!e->care || e->hidden) continue;   /* the care ring (props residents.<i>.care; the same ring as habitat's, whole): over her head, clear of her face and her tag under her feet */
-      int sz = v_si("vivarium", "regions.care.ring.size", 28), wd = v_si("vivarium", "regions.care.ring.width", 4), x = e->box[0] + e->box[2] / 2 - sz / 2, y = e->box[1] - sz - v_si("vivarium", "regions.care.ring.gap", 4); char ops[260];
-      if (y < 2) y = 2;
-      snprintf(ops, sizeof ops, "[[\"arc\",0,0,%d,%d,%d,1000,\"%s\"],[\"arc\",1,1,%d,%d,%d,1000,\"%s\"]]", sz, sz, wd + 2, v_scol("vivarium", "regions.care.ring.track"), sz - 2, sz - 2, wd, v_scol("vivarium", "regions.care.ring.fill"));
-      v_region("careRing", LAYER_CHROME); v_composed(v_fmt("care.ring.%s", e->id), x, y, sz, sz, ops); } }
+      int rr[4]; if (!care_ring_box(e, rr)) continue;
+      v_name("careRing"); v_slot(v_fmt("care.ring.%s", e->id), e->ring, NULL, rr[0], rr[1], rr[2], rr[3], 1); } }
   g_viv = 0;
 }

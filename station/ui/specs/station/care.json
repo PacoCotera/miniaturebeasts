@@ -5,7 +5,7 @@
   "note": "A care moment is offered at most once for a mibi between two expeditions: the Station's turn (st.turn, which a dock advances) is the clock. A kind is switched on by adding it to kinds, with its pose picture placed in the masters (tests/care.test.mjs checks each); no code changes.",
   "showMs": 20000,
   "holdMs": 8000,
-  "ring": { "icon": "mark-care-ring-24", "fill": ["mark-care-ring-48-fill-0", "mark-care-ring-48-fill-25", "mark-care-ring-48-fill-50", "mark-care-ring-48-fill-100"], "stand": { "fill": "#e8a22b", "edge": "#1a1725" } },
+  "ring": { "icon": "mark-care-ring-24", "fill": ["mark-care-ring-48-fill-0", "mark-care-ring-48-fill-25", "mark-care-ring-48-fill-50", "mark-care-ring-48-fill-100"] },
   "kinds": {
     "S01": { "habit": "shake-dry", "pose": "shake", "what": "shaking herself dry", "look": "her coat", "chapter": "coat", "sample": "a tuft", "the": "the tuft", "line": "A tuft from {Name}, shaken dry {where}", "glyph": "sample-tuft-24" },
     "S02": { "habit": "puff", "pose": "puff", "what": "fluffing up her fleece", "look": "her coat", "chapter": "coat", "sample": "a wisp of fleece", "the": "the wisp", "line": "A wisp of fleece from {Name}, fluffed up {where}", "glyph": "sample-wisp-24" },

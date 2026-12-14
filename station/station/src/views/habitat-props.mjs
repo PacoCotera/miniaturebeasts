@@ -93,8 +93,9 @@ export function habitatBuild(m, spec, frame, home, sittingSpec = null, pods = nu
   }
   regions.nameTag = { text: shown.name };
   if (careK) { const words = C.wordsOf(shown), figure = figureOf(st, shown, R.resident.rect.slice(2), settings, "habitat", careK.pose);
+    const step = C.stepOf(m.care.fill), kept = m.care.done ? C.pageSample(shown) : null;   // done: the ring is gone and the sample's line, with its glyph, stands where "Up close" was
     regions.care = { on: true, title: words.title, stay: words.stay, letGo: words.letGo, up: words.up, fill: Math.round(1000 * m.care.fill),
-      step: C.stepOf(m.care.fill), ...(figure ? { figure } : {}) }; }
+      step, ring: kept ? "" : C.SPEC.ring.fill[step], ...(kept ? { glyph: kept.glyph, sample: kept.line } : {}), ...(figure ? { figure } : {}) }; }
   regions.meetRibbon = { text: meet ? fill(Sg.meet, { name: shown.name }) : "" };
 
   // the card: who it is (the species word is the door to the guide), where it came from and what it remembers, its code, the heart and the notches, its stamp

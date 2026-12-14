@@ -189,8 +189,8 @@
    "component": "text",
    "inStates": ["rest"],
    "px": 16, "titlePx": 20, "titleTop": 68, "stayTop": 100, "letGoTop": 124, "upTop": 162,
-   "ring": {"size": 56, "width": 6, "gap": 10, "fill": "amber", "track": "ink"},
-   "note": "S5 step 4 (care.json; walkthrough picture 7): while her care moment is up close, the card's plate holds the care words in place of the species line, the story, the chapters and the stamp (props regions.care), and the care ring stands over her head, clear of her face and her name tag, filling clockwise as you stay. The signed care ring of the UI desk when its pictures are placed; until then a plain amber ring with a dark 1 px edge, drawn from the numbers here. Not a focus target."
+   "ring": {"gap": 10}, "glyphGap": 8, "glyphUp": 17, "lineH": 20, "padRight": 24,
+   "note": "S5 step 4 (care.json; walkthrough picture 7): while her care moment is up close, the card's plate holds the care words in place of the species line, the story, the chapters and the stamp (props regions.care), and the care ring stands over her head, clear of her face and her name tag, filling clockwise as you stay. The ring is the signed 48 px picture of the hold's step (care.json ring.fill), 1:1; once the moment is done it is gone and the kept sample's line, wrapped, stands in place of the up line with its signed 24 px glyph before it. No focus ring at her feet. Not a focus target."
   },
   "speciesLine": {
    "rect": [608, 64, 216, 24],
