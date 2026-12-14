@@ -86,7 +86,8 @@ export const upCloseOf = (ui, now = Date.now()) => {
 
 // Her page: the sample line as a prop (nothing when she has none).
 // With more than one sample the count is drawn with the line ("{kept} kept"); one sample shows the line alone. Its glyph stands before it.
-export const sampleProp = (sample) => (sample ? { sample: sample.total > 1 ? `${sample.line} · ${sample.count}` : sample.line, sampleGlyph: sample.glyph } : {});
+export const sampleProp = (sample) =>
+  (sample ? { sample: sample.total > 1 ? `${sample.line} · ${sample.count}` : sample.line, sampleGlyph: sample.glyph } : {});
 
 // The foot's subject on her page: on the row that holds a sample, what it can answer; else `fallback`.
 export const footNote = (sample, chapter, fallback) => (sample && chapter && sample.chapter === chapter.id ? sample.note : fallback);

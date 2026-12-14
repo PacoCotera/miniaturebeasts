@@ -29,7 +29,7 @@ export function touch(host, on, spot) {
 }
 // The props' view of the moment up close.
 export const propsOf = (ui) => C.upCloseOf(ui);
-// Each frame: a hold that has lasted long enough finishes the moment; the sample is kept; the close view's card shows its line (no message over the strip).
+// Each frame: a hold that has lasted long enough finishes the moment and keeps the sample; the close view's card shows its line.
 export function tick(host) {
   const care = careOf(host);
   if (!care || care.heldSince == null || care.moment.done) return;
