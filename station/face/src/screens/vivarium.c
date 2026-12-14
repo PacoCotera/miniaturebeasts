@@ -135,13 +135,18 @@ static void feat_panel(const char *cur) {
     char pc[96]; snprintf(pc, sizeof pc, "%s", v_pstr(v_fmt("%s.picture", base))); int pr[4]; v_srect(V, "feature.row.picture", pr);
     v_name(id); pic(v_fmt("%s.pic", id), pc, r[0] + pr[0], r[1] + pr[1], pr[2], pr[3]);   /* the panel picture is a named empty slot until the art director makes it (art list 1) */
     int nm[2], lk[2], pp[2]; nm[0] = v_sk(V, "feature.row.name", 0); nm[1] = v_sk(V, "feature.row.name", 1); lk[0] = v_sk(V, "feature.row.likes", 0); lk[1] = v_sk(V, "feature.row.likes", 1);
-    v_region(v_fmt("%s.name", id), LAYER_TYPE); v_say(v_fmt("%s.name", id), v_pstr(v_fmt("%s.name", base)), r[0] + nm[0], r[1] + nm[1], V_ANCHOR_LINE, dim ? "plate.held" : "label", "pane", V_ALIGN_LEFT);
-    v_region(v_fmt("%s.likes", id), LAYER_TYPE); v_say(v_fmt("%s.likes", id), v_pstr(v_fmt("%s.likes", base)), r[0] + lk[0], r[1] + lk[1], V_ANCHOR_LINE, "small.quiet", "pane", V_ALIGN_LEFT);
+    v_region(v_fmt("%s.name", id), LAYER_TYPE); v_say(v_fmt("%s.name", id), v_pstr(v_fmt("%s.name", base)), r[0] + nm[0], r[1] + nm[1], V_ANCHOR_LINE, dim ? "label.state" : "label", "pane", V_ALIGN_LEFT);   /* held: the dim role (mist), also under the ring */
+    v_region(v_fmt("%s.likes", id), LAYER_TYPE); v_say(v_fmt("%s.likes", id), v_pstr(v_fmt("%s.likes", base)), r[0] + lk[0], r[1] + lk[1], V_ANCHOR_LINE, dim ? "small.dim" : "small.quiet", "pane", V_ALIGN_LEFT);
     char line[80]; snprintf(line, sizeof line, "%s \xc2\xb7 %s", v_pstr(v_fmt("%s.price", base)), v_pstr(v_fmt("%s.time", base))); pp[0] = v_sk(V, "feature.row.price", 0); pp[1] = v_sk(V, "feature.row.price", 1);   /* the price and the time, left under the name */
-    { const char *pro = dim ? "quiet" : "label", *cols[V_PRICE_N] = { pro, pro, pro, pro };
+    { const char *pro = dim ? "label.state" : "label", *cols[V_PRICE_N] = { pro, pro, pro, pro };
       v_region(v_fmt("%s.price", id), LAYER_TYPE); v_say_price(v_fmt("%s.price", id), line, r[0] + pp[0], price_top(r[1] + pp[1], "label", pro), pro, "pane", cols, pro); }
     int fx = r[0] + v_sk(V, "feature.row.faces", 0), fy = r[1] + v_sk(V, "feature.row.faces", 1);
     for (int f = 0, m = v_plen(v_fmt("%s.faces", base)); f < m; f++) { char fc[96]; snprintf(fc, sizeof fc, "%s", v_pstr(v_fmt("%s.faces.%d", base, f))); v_name(id); pic(v_fmt("%s.face.%d", id, f), fc, fx + f * v_si(V, "feature.row.facesPitch", 52), fy, v_sk(V, "feature.row.faces", 2), v_sk(V, "feature.row.faces", 3)); }
+    if (dim) {   /* held: the picture and the faces under a Bayer veil of the panel's own colour (a flat dim, no opacity) */
+      int vr[4] = { r[0] + pr[0], r[1] + pr[1], pr[2], pr[3] }; char ops[160];
+      snprintf(ops, sizeof ops, "[[\"lattice\",0,0,%d,%d,2,[[0,0]],\"%s\"]]", vr[2], vr[3], v_token(V, "panel")); v_region(id, LAYER_CHROME); v_composed(v_fmt("%s.veil", id), vr[0], vr[1], vr[2], vr[3], ops);
+      int nf = v_plen(v_fmt("%s.faces", base)); if (nf > 0) { int fw = v_sk(V, "feature.row.faces", 2), fh = v_sk(V, "feature.row.faces", 3), pitch = v_si(V, "feature.row.facesPitch", 52), tw = fw + (nf - 1) * pitch;
+        snprintf(ops, sizeof ops, "[[\"lattice\",0,0,%d,%d,2,[[0,0]],\"%s\"]]", tw, fh, v_token(V, "panel")); v_composed(v_fmt("%s.fveil", id), fx, fy, tw, fh, ops); } }
     if (!strcmp(cur, v_pstr(v_fmt("%s.id", base))) && !anim_holding() && spec_len("props", "overlay") < 0) ring("focus.targets.feat", r, cur);
   }
 }
