@@ -5,7 +5,9 @@ import { game_here } from '../state/game.mjs';
 import { night_is_named } from '../state/night.mjs';
 import { front_new, front_find, FRONT_LOIKA } from './front.mjs';
 import { realm_cheb } from '../state/realm.mjs';
-import { PLACE_RECS } from '../data/expedition.mjs';
+import { PLACE_RECS, PHASE_PLACE } from '../data/expedition.mjs';
+import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
+import { feed_sees } from './feed.mjs';
 
 const faced = front_new();
 
@@ -42,14 +44,30 @@ function follow_sleeper(game) {
   return best;
 }
 
-// The Loika the goal follows: her id, or -1 when none is met (or all met have gone home). A sleeper in her pod comes first.
+// The Loika the goal follows: her id, or -1 when none is met (or all met have gone home). A sleeper in her pod comes first, then a Loika
+// on the screen who is not fed.
 export function follow_best(game) {
   const sleeper = follow_sleeper(game);
   if (sleeper >= 0) return sleeper;
+  const seen = follow_screen(game);
+  if (seen >= 0) return seen;
   const night = game.night;
   const id = game.her.follow;
   if (id >= 0 && night_is_named(night, id) === 1 && night.home[id] === 0) return id;
   for (let i = 0; i < night.met_n; i++) if (night.home[night.met_id[i]] === 0) return night.met_id[i];
+  return -1;
+}
+
+// The named Loika on the screen now who is not yet fed today: the goal band speaks of her, whichever Loika was met first. -1 when none.
+export function follow_screen(game) {
+  if (game.phase !== PHASE_PLACE) return -1;
+  const pl = game_here(game);
+  const night = game.night;
+  for (let i = 0; i < pl.cr_n; i++) {
+    const id = pl.cr_id[i];
+    if ((SP_FLAGS[pl.cr_sp[i]] & SPF_ROUTINE) === 0 || night_is_named(night, id) === 0) continue;
+    if (night.fed[id] === 0 && night.home[id] === 0 && feed_sees(game, id) === 1) return id;
+  }
   return -1;
 }
 

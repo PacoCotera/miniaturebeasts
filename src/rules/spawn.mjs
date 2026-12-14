@@ -15,6 +15,10 @@ import { dock_known_has } from '../state/dock.mjs';
 import { game_here } from '../state/game.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { podw_at } from '../state/hold.mjs';
+import { game_cr_slide } from '../state/creature-turn.mjs';
+import { roster_move } from '../state/roster.mjs';
+import { realm_cheb } from '../state/realm.mjs';
+import { sight_on_screen, sight_reaches } from './sight.mjs';
 import { game_cr_clear, game_cr_add, game_cr_haunts, game_cr_made, game_cr_doings, creature_spec_new } from '../state/creature.mjs';
 import { dice_draw_issi, dice_draw_isii, dice_stream_new, dice_stream_below } from './dice.mjs';
 import { doings_new, haunts_apart, haunts_doings, haunts_on, haunts_slot, haunts_stand } from './haunts.mjs';
@@ -248,11 +252,78 @@ function spawn_spot(game, level, stream, entry, wild_n) {
   return spot_for(game, level, stream, mine, herd_of(kind, wild_n));
 }
 
+// ---------- the first walk of a new world ----------
+// A new world's first screen has a Loika on it: the place he sets out in, made for the first time on the first expedition. When no Loika
+// is in the realm's list for the cell, the nearest Loika of the list moves in (roster_move: her id and her page stay); when none of the
+// Loikas stands on the screen, one stands a few tiles from him on ground she can stand on. Nothing else about the place changes.
+const NEAR_FROM = 3;               // the tiles a Loika put near him keeps from him, at least and at most
+const NEAR_TO = 5;
+
+function first_start(game) {
+  return game.exp_n === 1 && game.cell === game.start_cell && game.x >= 0 ? 1 : 0;
+}
+
+// The nearest Loika of the realm's list that is not in a cave or in her pod, when the cell holds none.
+function first_borrow(game, cell) {
+  if (first_start(game) === 0) return;
+  const roster = game.roster;
+  let best = -1;
+  for (let i = 0; i < roster.count; i++) {
+    if ((SP_FLAGS[roster.sp[i]] & SPF_ROUTINE) === 0 || roster.cv[i] !== 0 || night_asleep(game, roster.id[i])) continue;
+    if (roster.cell[i] === cell) return;
+    if (best < 0 || realm_cheb(roster.cell[i], cell) < realm_cheb(roster.cell[best], cell)) best = i;
+  }
+  if (best >= 0) roster_move(roster, best, cell);
+}
+
+// The place's first Loika, the one put near him when none is on the screen; -1 when none stands in the place.
+function first_loika(game) {
+  const place = game_here(game);
+  let first = -1;
+  for (let i = 0; i < place.cr_n; i++) {
+    if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) === 0) continue;
+    if (sight_on_screen(game, place.cr_x[i], place.cr_y[i]) === 1 && sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 1) return -1;
+    if (first < 0) first = i;
+  }
+  return first;
+}
+
+// May a Loika be put on tile (x, y): near him, on ground she can stand on, in his sight, on the screen and apart from the creatures.
+function near_fits(game, level, x, y) {
+  const far = cheb(x, y, game.x, game.y);
+  if (far < NEAR_FROM || far > NEAR_TO || !grid_holds(level.grid, x, y) || !spot_free(game, level, x, y)) return 0;
+  return sight_reaches(game, x, y) === 1 && sight_on_screen(game, x, y) === 1 && placed_apart(game, x, y, 2) === 1 ? 1 : 0;
+}
+
+// The box's tiles that fit, counted when `pick` is -1, else the pick'th of them (as y * TILE_KEY + x), or -1.
+function near_tiles(game, level, pick) {
+  const side = 2 * NEAR_TO + 1;
+  let count = 0;
+  for (let at = 0; at < side * side; at++) {
+    const x = game.x - NEAR_TO + (at % side);
+    const y = game.y - NEAR_TO + ((at / side) | 0);
+    if (near_fits(game, level, x, y) === 0) continue;
+    if (count === pick) return y * TILE_KEY + x;
+    count++;
+  }
+  return pick < 0 ? count : -1;
+}
+
+function first_near(game, level, stream) {
+  if (first_start(game) === 0) return;
+  const i = first_loika(game);
+  const count = i < 0 ? 0 : near_tiles(game, level, -1);
+  if (count === 0) return;
+  const tile = near_tiles(game, level, dice_stream_below(stream, count));
+  game_cr_slide(game, i, tile % TILE_KEY, (tile / TILE_KEY) | 0, 0);
+}
+
 // The explorer arrives in the place: its creatures are made (the module's header).
 export function spawn_enter(game, level) {
   const cw = level.cw;
   sites_walkable(cw, level);
   game_cr_clear(game);
+  first_borrow(game, cw.cell);
   const wild_n = spawn_wild(game.roster, cw);
   const stream = dice_stream_new(dice_draw_issi(cw.seed, 'live', String(cw.cell), game.exp_n));
   for (let entry = 0; entry < wild_n; entry++) {
@@ -272,6 +343,7 @@ export function spawn_enter(game, level) {
     if (at < 0) continue;
     for (let slot = 0; slot < SLOT_N; slot++) game_cr_haunts(game, at, slot, HAUNTS[slot]);
   }
+  first_near(game, level, stream);
 }
 
 // ---------- a place an old save lists ----------
