@@ -249,7 +249,7 @@ function featureLine(rules, at) {
   if (at.cur.startsWith("spot.")) return { ok: F.SPEC.strings.pick, subject: "", back: "", need: null };
   const words = F.buildWords(st, settings, kind), block = F.buildBlock(st, settings, at.shown, at.pick, kind);
   const line = { ok: words.ok, subject: "", back: "", need: words.time, price: words.price };
-  if (block && block.key === "full") { line.dim = true; line.need = F.SPEC.strings.full; }
+  if (block && (block.key === "full" || block.key === "once")) { line.dim = true; line.need = F.SPEC.strings[block.key]; }
   if (block && block.key === "short") {
     const price = F.priceOf(st, settings, kind), icons = S.shortIcons(st, price, 0, 0);
     line.dim = true; line.short = icons; line.need = fill(pods.strings.needMoreFrom[S.shortFrom(st, price, 0, 0)], { icons });
