@@ -7,6 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setFrames } from "../src/genome.mjs";
 import { withSeals } from "./fixtures/sealed.mjs";
+import { oneStation } from "./fixtures/one-pod.mjs";
 import * as S from "../src/state.mjs";
 import { G, UI, SPECS } from "../src/game.mjs";
 import { createHost, screenProps } from "../src/host.mjs";
@@ -18,7 +19,7 @@ for (const f of readdirSync(sdir).filter((n) => n.endsWith(".json") && !n.endsWi
 
 test("the first young, alone in her capsule, keeps her hatch card over the frames that follow", () => {
   const T0 = 1_000_000;
-  G.st = S.newStation("w1", 0, T0); S.normalize(G.st); G.sv = { v: 10, wid: "w1", turn: 0, carried: [], carryReqs: [], st: G.st };
+  G.st = oneStation("w1", 0, T0); S.normalize(G.st); G.sv = { v: 10, wid: "w1", turn: 0, carried: [], carryReqs: [], st: G.st };
   assert.ok(S.growPod(G.st, G.st.tray[0], S.DEFAULT_SETTINGS, T0).ok); S.skipBud(G.st, S.DEFAULT_SETTINGS);
   const o = S.openBud(G.st, G.sv, S.DEFAULT_SETTINGS, T0 + 60 * 60000); assert.ok(o.ok);
   createHost({ send: () => {}, nowMs: () => 0, light: () => "day", motion: () => false });

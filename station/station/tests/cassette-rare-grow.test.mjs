@@ -10,6 +10,7 @@ import { setFrames, frameOf, cross } from "../src/genome.mjs";
 import { withSeals } from "./fixtures/sealed.mjs";
 import { rng } from "../../species/framework/draws.mjs";
 import { copyValue, LOCI } from "../../species/framework/catalogue.mjs";
+import { oneStation } from "./fixtures/one-pod.mjs";
 import * as S from "../src/state.mjs";
 import * as U from "../src/cassette-use.mjs";
 import * as N from "../src/nursery.mjs";
@@ -35,7 +36,7 @@ const frame = frameOf("S01"), made = (looks, extra = {}) => ({ ...makeCassette(f
 const isFar = (copy) => (typeof copy === "number" ? copy : copyValue(LOCI.get(SIZE), copy)) > 0.33 + 1e-9;
 
 function world(essence) {
-  const st = S.newStation("w1", 0, 1000); S.normalize(st); st.s = essence;
+  const st = oneStation("w1", 0, 1000); S.normalize(st); st.s = essence;
   const row = { no: 1, seed: 7, owner: 4, name: "Rowan", words: [], cassette: made({ [SIZE]: FAR }, { reach: true }) };
   S.keepCassettes(st, { cassettes: [row] });
   const pod = st.tray[0]; assert.ok(U.putIn(st, pod, "7:1").ok);

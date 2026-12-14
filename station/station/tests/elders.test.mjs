@@ -2,6 +2,7 @@
 // Counted through either parent; once an elder, always one; old saves keep the elders the turn clock made.   node --test prototypes/station/tests/elders.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { oneStation } from "./fixtures/one-pod.mjs";
 import * as S from "../src/state.mjs";
 
 const settings = { ...S.DEFAULT_SETTINGS }, T0 = Date.UTC(2026, 9, 1, 15), NAMES = ["Wren", "Kenya", "Simba", "Arya", "Jax", "Churro", "Solovino", "Max", "Charlie", "Nina", "Wero"];
@@ -80,7 +81,7 @@ test("old saves: an elder by the old turn clock stays an elder, with no day and 
   const again = structuredClone(st); S.normalize(again, T0 + 1); assert.deepEqual(again.mibis.map((m) => m.elder), st.mibis.map((m) => m.elder), "written once");
 });
 test("a new game never runs the old clock: an adult grown by care stays adult through 20 turns of load and save", () => {
-  const st = S.newStation("w9", 0, T0), at = { parents: null, room: 0 };
+  const st = oneStation("w9", 0, T0), at = { parents: null, room: 0 };
   st.mibis = [{ id: 1, name: "Wren", born: 0, grownTurn: 2, slot: 1, ...at }, { id: 2, name: "Seeded", born: 0, slot: 2, ...at }];
   for (let t = 1; t <= 20; t++) { st.turn = t; S.normalize(st, T0); }
   assert.deepEqual(st.mibis.map((m) => [m.elder, S.mibiStage(st, m, settings)]), [[undefined, "adult"], [undefined, "adult"]]);

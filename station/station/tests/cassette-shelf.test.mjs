@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setFrames } from "../src/genome.mjs";
 import { withSeals } from "./fixtures/sealed.mjs";
+import { oneStation } from "./fixtures/one-pod.mjs";
 import * as S from "../src/state.mjs";
 import { makeCassette } from "../../species/framework/cassette.mjs";
 import { cassetteRows } from "../src/cassette-shelf.mjs";
@@ -21,7 +22,7 @@ const frame = frames.find((f) => f.species.id === "S01");
 const row = (no, name, looks, words) => ({ no, seed: 7, owner: 3 + no, name, words, cassette: makeCassette(frame, looks).cassette });
 
 function world(n = 2) {
-  const st = S.newStation("w1", 0, 1000); S.normalize(st);
+  const st = oneStation("w1", 0, 1000); S.normalize(st);
   S.keepCassettes(st, { cassettes: [row(0, "Hazel", { "appearance.marking-layout": "patches", "appearance.body-value": "light" }, ["markings: patches", "shade: light"]), row(1, "Rue", { "appearance.body-hue": "high" }, ["tint: yellower"])].slice(0, n) });
   return st;
 }

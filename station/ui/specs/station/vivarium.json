@@ -654,7 +654,7 @@
     "role": "small.why",
     "rule": "only when it adds something: a held reason, a price's consequence, a count that changes; on a mibi in the room view it stands in the likes line's place (one line, 280 wide) while the ring is on its plate, so no plate moves; the likes line is back when the ring leaves; elsewhere under the plates"
    },
-   "empty": "No mibis yet, one plate (the first pod is in the nursery) with the ring on it",
+   "empty": "No mibis yet, one plate (the nursery waits for the first pod) with the ring on it",
    "note": "the only place with words about a mibi: the focused mibi only, a slate pane with the 1 px top-left bevel, no rows or hairlines"
   },
   "drops": {
@@ -1411,7 +1411,7 @@
    "out": "Bring back",
    "breed": "Pair",
    "return": "Return",
-   "nursery": "Your first pod is in the nursery",
+   "nursery": "The nursery waits for your first pod",
    "moveTo": "Move to",
    "clearPicks": "Clear picks",
    "seePair": "See this pair"

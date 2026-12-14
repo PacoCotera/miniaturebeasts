@@ -7,6 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setFrames } from "../src/genome.mjs";
 import { withSeals } from "./fixtures/sealed.mjs";
+import { oneStation } from "./fixtures/one-pod.mjs";
 import * as S from "../src/state.mjs";
 import { makeCassette } from "../../species/framework/cassette.mjs";
 import { cassetteRows } from "../src/cassette-shelf.mjs";
@@ -19,7 +20,7 @@ const spec = JSON.parse(readFileSync(path.resolve(here, "../../ui/specs/station/
 const frame = frames.find((f) => f.species.id === "S01");
 const made = (looks, extra = {}) => ({ ...makeCassette(frame, looks).cassette, ...extra });
 function world() {
-  const st = S.newStation("w1", 0, 1000); S.normalize(st);
+  const st = oneStation("w1", 0, 1000); S.normalize(st);
   S.keepCassettes(st, { cassettes: [
     { no: 0, seed: 7, owner: 3, name: "Hazel", words: [], cassette: made({ "appearance.body-value": "light" }) },
     { no: 1, seed: 7, owner: 4, name: "Rowan", words: [], cassette: made({ "signature.size": 0.363051 }, { reach: true }) },
@@ -66,7 +67,7 @@ import * as N from "../src/nursery.mjs";
 const settings = { ...S.DEFAULT_SETTINGS, economy: "decided", rooms: 3 };
 
 function foundWorld() {
-  const st = S.newStation("w1", 0, 1000); S.normalize(st);
+  const st = oneStation("w1", 0, 1000); S.normalize(st);
   S.keepCassettes(st, { cassettes: [{ no: 1, seed: 7, owner: 4, name: "Rowan", words: [], cassette: made({ "signature.size": 0.363051 }, { reach: true }) }] });
   return { st, pod: st.tray[0] };
 }

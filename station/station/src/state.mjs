@@ -126,12 +126,6 @@ export function freshSt(wid, turn, now = Date.now()) {
     mibis: [], nextMibi: 1, nameN: 0, namesUsed: [], bud: null, rooms: 1, sheds: [], sitting: null, moments: {}, welcomeGiven: false, owed: [], doorAt: null, wish: {}, face: {}, sittingCrates: [], outbox: [],
     dock: { docked: false, at: now }, dockN: 0, carryReqs: [], carrySeq: 0, carryRefusedSeen: 0, probe: null, mendFull: false, returned: [], log: [], dried: [], mapSeen: null, mapSeenExp: null, landSeed: seedFromText("land:" + wid + ":" + now) >>> 0, eldersByFamily: true });   // eldersByFamily: a new game never holds an elder of the old turn clock (normalize keepOldElders runs once, on a save without it); landSeed: your land's own seed, made at the first run and kept (land.mjs); an older save gets one when it is first read
 }
-// A new player's Station (station-walk-4, picture 14): fresh, with ONE wild Loika pod waiting in the nursery, made from the world's seed and opened as any crate's pod is. An old save is never given one.
-export function newStation(wid, turn, now = Date.now()) {
-  const st = freshSt(wid, turn, now), gs = seedFromText("first-pod:" + wid) >>> 0;
-  openCrates(st, null, DEFAULT_SETTINGS, now, [{ id: "first", n: 0, turn: st.turn, at: now, e: 0, d: 0, s: 0, pods: [{ id: "p0", species: "S01", sp: 0, g: "meadow", how: "calm", gs, k: null }] }]);
-  return st;
-}
 // Her diary (land-diary-1): one small entry for each thing that mattered, kept on the mibi in the save:
 // { kind, turn, at (ms, when the clock is set), ...what }. Nothing is ever cut; the words are made when it is shown
 // (views/diary-lines.mjs). A mibi from before has none: her first line is made from her record, the rest start here.
