@@ -1293,6 +1293,7 @@
   "mibi-adult-S07-48x48": {"group":"pods","w":48,"h":48,"bytes":3125,"sha":"057d12c80fd0"},
   "mibi-adult-S07-96x88": {"group":"pods","w":96,"h":88,"bytes":9668,"sha":"edfe70a1c6e6"},
   "mibi-adult-S07-curl-304x312": {"group":"pods","w":304,"h":312,"bytes":87505,"sha":"a24fc84336d6"},
+  "mibi-adult-S07-plant-304x312": {"group":"pods","w":304,"h":312,"bytes":88314,"sha":"c90c45989cb3"},
   "mibi-adult-S08-144x152": {"group":"pods","w":144,"h":152,"bytes":23524,"sha":"d9182e3a9298"},
   "mibi-adult-S08-304x312": {"group":"pods","w":304,"h":312,"bytes":89060,"sha":"3ef460716cdf"},
   "mibi-adult-S08-48x48": {"group":"pods","w":48,"h":48,"bytes":3068,"sha":"f4cd090806f0"},
