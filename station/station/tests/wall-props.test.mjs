@@ -223,7 +223,7 @@ test("the swap into a full room: the card shows that room's residents, 4 across 
   assert.deepEqual(b.props.focus.targets.map((t) => t.group), Array(8).fill("swap"), "the grid is the only target"); assert.equal(b.props.focus.cur, "swap." + W.cells[0].id, "the ring starts on the first resident that can move");
   assert.equal(b.line.ok, "Swap " + m.name + " with " + W.cells[0].name); assert.equal(b.line.back, "Cancel"); assert.equal(b.line.subject, W.cells[0].name + " · Reeds 8 of 8", "the footer centre is the ringed resident and its room");
   const held = wallBuild({ st, sv, settings: { ...settings, rooms: 2 }, docked: true, light: "day", focus: "swap." + W.cells[1].id, move: { id: m.id, swap: { room: 1, chosen: [] } } }, spec, frameSpec, home, pods);
-  assert.equal(held.props.regions.move.swap.why, "On the Companion · bring it home first"); assert.equal(held.line.ok, null, "a held resident: no ✓ act");
+  assert.equal(held.props.regions.move.swap.why, "On the Companion · bring her home first"); assert.equal(held.line.ok, null, "a held resident: no ✓ act");
 });
 
 test("the swap on the host: the grid walks as a grid, ✓ swaps the two at once (the counts do not change), ✓ on a held resident says why and moves nothing", () => {
