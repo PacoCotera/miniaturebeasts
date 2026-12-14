@@ -1,0 +1,199 @@
+{
+ "pack": "station-placeholder-1",
+ "cross_s": 4,
+ "entries": [
+  {
+   "file": "vivarium_air.mp3",
+   "room": "vivarium",
+   "role": "bed",
+   "gain_db": 0,
+   "sources": [
+    {
+     "id": "858679",
+     "author": "moreliketrees",
+     "title": "Outside gentle wind in trees",
+     "licence": "CC0 1.0",
+     "url": "https://freesound.org/people/moreliketrees/sounds/858679/"
+    }
+   ],
+   "placeholder": true
+  },
+  {
+   "file": "vivarium_trickle.mp3",
+   "room": "vivarium",
+   "role": "bed",
+   "gain_db": 0,
+   "sources": [
+    {
+     "id": "611000",
+     "author": "TheWandermiles",
+     "title": "tsukubai loop",
+     "licence": "CC0 1.0",
+     "url": "https://freesound.org/people/TheWandermiles/sounds/611000/"
+    }
+   ],
+   "placeholder": true
+  },
+  {
+   "file": "lab_fans.mp3",
+   "room": "lab",
+   "role": "bed",
+   "gain_db": 0,
+   "sources": [
+    {
+     "id": "637377",
+     "author": "kyles",
+     "title": "computer workstation fans server room.flac",
+     "licence": "CC0 1.0",
+     "url": "https://freesound.org/people/kyles/sounds/637377/"
+    }
+   ],
+   "placeholder": true
+  },
+  {
+   "file": "lab_drive.mp3",
+   "room": "lab",
+   "role": "bed",
+   "gain_db": 0,
+   "sources": [
+    {
+     "id": "570733",
+     "author": "martian",
+     "title": "computer hard drive access fan click.wav",
+     "licence": "CC0 1.0",
+     "url": "https://freesound.org/people/martian/sounds/570733/"
+    }
+   ],
+   "placeholder": true
+  },
+  {
+   "file": "lab_relay.mp3",
+   "room": "lab",
+   "role": "single",
+   "gain_db": 0,
+   "gap_min_s": 150,
+   "gap_max_s": 420,
+   "sources": [
+    {
+     "id": "112844",
+     "author": "xdrav",
+     "title": "rotary_swich_relay.wav",
+     "licence": "CC0 1.0",
+     "url": "https://freesound.org/people/xdrav/sounds/112844/"
+    }
+   ],
+   "placeholder": true
+  },
+  {
+   "file": "lab_key_beep.mp3",
+   "room": "lab",
+   "role": "single",
+   "gain_db": 0,
+   "gap_min_s": 240,
+   "gap_max_s": 540,
+   "sources": [
+    {
+     "id": "572534",
+     "author": "TRP",
+     "title": "Microwave oven beeps.flac",
+     "licence": "CC0 1.0",
+     "url": "https://freesound.org/people/TRP/sounds/572534/"
+    }
+   ],
+   "placeholder": true
+  },
+  {
+   "file": "lab_reading_done.mp3",
+   "room": "lab",
+   "role": "single",
+   "gain_db": 0,
+   "gap_min_s": 300,
+   "gap_max_s": 660,
+   "sources": [
+    {
+     "id": "570733",
+     "author": "martian",
+     "title": "computer hard drive access fan click.wav",
+     "licence": "CC0 1.0",
+     "url": "https://freesound.org/people/martian/sounds/570733/"
+    },
+    {
+     "id": "572534",
+     "author": "TRP",
+     "title": "Microwave oven beeps.flac",
+     "licence": "CC0 1.0",
+     "url": "https://freesound.org/people/TRP/sounds/572534/"
+    }
+   ],
+   "placeholder": true
+  },
+  {
+   "file": "cargo_hold.mp3",
+   "room": "cargo",
+   "role": "bed",
+   "gain_db": 0,
+   "sources": [
+    {
+     "id": "635729",
+     "author": "kyles",
+     "title": "room tone large warehouse props scenery art department TV storage room heavy ventilation.flac",
+     "licence": "CC0 1.0",
+     "url": "https://freesound.org/people/kyles/sounds/635729/"
+    }
+   ],
+   "placeholder": true
+  },
+  {
+   "file": "cargo_latch.mp3",
+   "room": "cargo",
+   "role": "single",
+   "gain_db": 0,
+   "gap_min_s": 240,
+   "gap_max_s": 600,
+   "sources": [
+    {
+     "id": "637647",
+     "author": "kyles",
+     "title": "latch old plastic case open close.flac",
+     "licence": "CC0 1.0",
+     "url": "https://freesound.org/people/kyles/sounds/637647/"
+    }
+   ],
+   "placeholder": true
+  },
+  {
+   "file": "library_rain.mp3",
+   "room": "library",
+   "role": "bed",
+   "gain_db": 0,
+   "sources": [
+    {
+     "id": "81819",
+     "author": "Silencyo",
+     "title": "Silencyo_CC_Rain on Window_Reverberant room_Medium Perspective .aif",
+     "licence": "CC0 1.0",
+     "url": "https://freesound.org/people/Silencyo/sounds/81819/"
+    }
+   ],
+   "placeholder": true
+  },
+  {
+   "file": "library_page.mp3",
+   "room": "library",
+   "role": "single",
+   "gain_db": 0,
+   "gap_min_s": 180,
+   "gap_max_s": 480,
+   "sources": [
+    {
+     "id": "397548",
+     "author": "LilMati",
+     "title": "Page Turn 01",
+     "licence": "CC0 1.0",
+     "url": "https://freesound.org/people/LilMati/sounds/397548/"
+    }
+   ],
+   "placeholder": true
+  }
+ ]
+}

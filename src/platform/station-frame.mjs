@@ -26,7 +26,7 @@ function heard(event) {
   if (event.origin !== st.origin || !st.frame || event.source !== st.frame.contentWindow) return;
   const message = event.data || {};
   if (message.t === 'mb-caddy') st.on.caddy(message);
-  else if (message.t === 'mb-focus') page_set(message.page === true);
+  else if (message.t === 'mb-focus') { page_set(message.page === true); st.on.screen(String(message.screen || '')); }
   else if (message.t === 'mb-notice') st.on.notice(String(message.text || '').slice(0, 120));
   // nothing here puts a realm to sleep: the Station shows its own dimmed state
   else if (message.t === 'mb-sleep') post({ t: 'mb-sleep-ack', nonce: message.nonce, op: message.op, ok: false, why: 'lifted' });
@@ -59,7 +59,7 @@ export async function frame_present(url) {
   try { return (await fetch(url, { method: 'HEAD' })).ok; } catch { return false; }
 }
 
-// Opens the frame `frame` on `url` (inside the page's window for it). on = { caddy(m), notice(text) }.
+// Opens the frame `frame` on `url` (inside the page's window for it). on = { caddy(m), notice(text), screen(name) }.
 export function frame_open(frame, url, on) {
   st.frame = frame;
   st.origin = window.location.origin;
