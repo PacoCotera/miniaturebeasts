@@ -130,8 +130,9 @@ test("pairing is one wide form: the other parent's picture and name are one targ
   const v = podsBuild(model(st, ui), pods), Z = pods.regions.page.pair, big = (x) => x.rect[2] >= 48 && x.rect[3] >= 48;
   const area = (id) => v.areas.find((x) => x.id === id);
   if (ps.length > 1) for (const id of ["other", "prev", "next"]) assert.ok(area(id) && big(area(id)), id + " is 48 or more");
-  const rest = v.areas.filter((x) => !["other", "prev", "next"].includes(x.id));
-  assert.deepEqual(rest, [], "nothing else presses: no name, no bar");
+  const rest = v.areas.filter((x) => !["other", "prev", "next", "two"].includes(x.id));
+  assert.deepEqual(rest, [], "nothing else presses: no name, no bar (the Two pods button is the one new target)");
+  assert.ok(big(area("two")), "the Two pods button is 48 or more");
   assert.equal(v.line.back, S.cap(a.name), "Back names her"); assert.equal(v.line.ok, "Pair them");
   const kin = v.page.scale.texts.filter((t) => /no kin in common/i.test(t.text));
   assert.equal(kin.length, 1, "no kin in common shows once"); assert.ok(kin[0].x >= Z.land.head.x, "on the right");

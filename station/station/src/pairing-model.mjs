@@ -86,7 +86,7 @@ export function readout(st, sv, spec, a, b, settings, now = Date.now()) {
   if (!b) return out;
   const k = S.kinshipOf(st, a, b), kl = P.kinLine(k), base = S.budMinutes(st, 0, settings), mins = podMinutes(base, kl.vigour);
   out.kin = kl.kinship > 0 ? fill(Sg.kinSome, { kin: S.kinshipWord(kl.kinship), vigour: vigourName(Sg, kl.vigour), minutes: mins, base }) : Sg.kinNone;
-  out.pod = fill(Sg.growsIn, { when: whenWords(Sg, mins) });
+  out.when = whenWords(Sg, mins); out.pod = fill(Sg.growsIn, { when: out.when });
   if (aim && !goal) {
     const c = P.chances(aim, a, b);
     // item 3 (AD 15:03): the odds name the marking only when the pair can give it (its card has no dashed rim); a look only another mibi of the household carries is "a marking"
