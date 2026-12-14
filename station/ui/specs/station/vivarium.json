@@ -576,6 +576,7 @@
      18
     ],
     "pitch": 18,
+    "vigourGap": 4,
     "max": 3,
     "role": "small.quiet",
     "rule": "the looks on which it differs from your other mibis of its species (housed, carried and tucked away), in trait order, at most three, joined by \" · \"; \"your only {Species}\" for a singleton; nothing for a twin"
