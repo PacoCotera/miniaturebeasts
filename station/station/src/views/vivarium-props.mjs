@@ -204,7 +204,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   // The pad walks the spots first, then the row. ----
   let featLine = null;
   if (m.feat) {
-    const strings = F.SPEC.strings, kinds = F.KINDS, spots = F.spotsOf(st, shown), pick = m.feat.spot ?? 0;
+    const strings = F.SPEC.strings, kinds = F.kindsOf(st, shown), spots = F.spotsOf(st, shown), pick = m.feat.spot ?? 0;
     targets.length = 0;
     spots.forEach((_, i) => add("spot." + i, "spot", { index: i }));
     kinds.forEach((kind, i) => add("feat." + kind, "feat", { index: i }));
@@ -235,8 +235,8 @@ export function vivariumBuild(m, spec, frame, home, pods) {
 function featureRows(ctx, pick) {
   const { st, settings, shown, all, pic, slot } = ctx;
   const facesOf = (kind) => F.kindOf(kind).faces
-    .map((species) => all.find((one) => S.speciesOf(one) === species)).filter(Boolean).map((one) => pic(one, [48, 48], "default"));
-  return F.KINDS.map((kind) => {
+    .map((species) => all.find((one) => S.speciesOf(one) === species)).filter(Boolean).map((one) => pic(one, [36, 37], "vivariumFace36"));
+  return F.kindsOf(st, shown).map((kind) => {
     const words = F.buildWords(st, settings, kind);
     return { id: "feat." + kind, name: words.name, likes: F.kindOf(kind).likes, price: words.price, time: words.rowTime,
       picture: slot("feature-" + kind + "-52x52", [52, 52]), faces: facesOf(kind), dim: !!F.buildBlock(st, settings, shown, pick, kind) };
@@ -245,7 +245,7 @@ function featureRows(ctx, pick) {
 // The bottom line while the Add a feature choice is open: on a spot, the spot line; on the row, its price and time (short of
 // Energy: dimmed, with what is missing). `rules` = { st, settings, pods }, `at` = { shown, pick, cur }.
 function featureLine(rules, at) {
-  const { st, settings, pods } = rules, kind = F.KINDS[0];
+  const { st, settings, pods } = rules, kind = /^feat\.(\w+)$/.exec(at.cur)?.[1];
   if (at.cur.startsWith("spot.")) return { ok: F.SPEC.strings.pick, subject: "", back: "", need: null };
   const words = F.buildWords(st, settings, kind), block = F.buildBlock(st, settings, at.shown, at.pick, kind);
   const line = { ok: words.ok, subject: "", back: "", need: words.time, price: words.price };
@@ -257,8 +257,8 @@ function featureLine(rules, at) {
 }
 // The ring is on the shown room's own tab and the room has a spot: ✓ opens Add a feature.
 const onFeatureTab = (st, cur) => cur === "room." + (st.face?.room ?? 0) && spotsOf(st, st.face?.room ?? 0).length > 0;
-// While she stands in the pool: "<Name> · wading in the pool" where the line says what she is doing ("" for anyone else).
-const wadingFoot = (mibi, wading) => (mibi && wading != null && String(mibi.id) === String(wading) ? footOf(mibi, "pool") : "");
+// While she does a feature's behaviour: "<Name> · wading in the pool" where the line says what she is doing ("" for anyone else).
+const wadingFoot = (mibi, wading) => (mibi && wading && String(mibi.id) === String(wading.id) ? footOf(mibi, wading.kind, wading.idx) : "");
 // The bottom line (vivarium.json bottomLine): ✓ names its act with the name; no context line; no ← word: in the room ← does nothing
 function lineOf({ st, sv, settings, Sg, cur, plates, card, pods, wading }) {
   const F = Sg.foot, line = { ok: null, subject: "", back: "", need: null };

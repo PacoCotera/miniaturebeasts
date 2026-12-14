@@ -1,8 +1,10 @@
 // Features of a room (features.json): a thing built on one of a room's five spots, with Energy, on the real clock (a growing pod's
-// way: `start` in ms UTC and `minutes`, read from the clock each time; nothing is stored that a reload would lose). The first slice
-// has one kind, the wading pool, in the Reeds room. The rules only: the pictures, the rings and the plate are the face's.
+// way: `start` in ms UTC and `minutes`, read from the clock each time; nothing is stored that a reload would lose). Four
+// kinds (the wading pool and the reed bed in Reeds; turf, rock shelf and shingle bank in Boulders); a room lists only its own.
+// The rules only: the pictures, the rings and the plate are the face's.
 // `st.features` = [{ room (the room's index), spot (0..4), kind, start, minutes }]; `st.featBuilt` counts the features ever started
-// (the first takes `firstMinutes`); `mibi.featSeen` = the kinds a mibi has been seen at (once each); a mibi's page writes its doing in
+// (the first takes `firstMinutes`); `mibi.featSeen` = the behaviours a mibi has been seen at (seenKey, once each);
+// a mibi's page writes its doing in
 // `mibi.page.written`. All additive, no schema bump: an older save holds none of it.
 import * as S from "./state.mjs";
 import FEATURES from "../../ui/specs/station/features.json" with { type: "json" };
@@ -11,6 +13,7 @@ import { fill } from "./views/words.mjs";
 export const SPEC = FEATURES;
 export const KINDS = Object.keys(FEATURES.kinds);
 export const kindOf = (kind) => FEATURES.kinds[kind] ?? null;
+const kindsOfTheme = (theme) => FEATURES.rooms[theme]?.kinds ?? [];
 const themeOf = (st, room) => S.roomMeta(st, room).theme;
 // The spots of a room (its theme's), in the spec's order: [] for a room with none.
 export const spotsOf = (st, room) => FEATURES.rooms[themeOf(st, room)]?.spots ?? [];
@@ -23,7 +26,7 @@ export const minutesFor = (st, kind) => ((st.featBuilt | 0) === 0 ? FEATURES.fir
 export const priceOf = (st, settings, kind) => S.price(kindOf(kind).e, settings);
 // What stops building `kind` on this spot, as a key: null when nothing does.
 export function buildBlock(st, settings, room, spot, kind) {
-  if (!kindOf(kind)) return { key: "kind" };
+  if (!kindOf(kind) || !kindsOf(st, room).includes(kind)) return { key: "kind" };
   if (!(spot >= 0 && spot < spotsOf(st, room).length)) return { key: "spot" };
   if (featureAt(st, room, spot)) return { key: "taken" };
   const price = priceOf(st, settings, kind);
@@ -68,19 +71,24 @@ export function buildWords(st, settings, kind) {
   };
 }
 
-// --- doing: a Loika at home at the pool ------------------------------------------------------------------------------------------
-// A kind's mibi is at the feature when it is done, in the same room, and the kind has a doing there:
-// features.json kinds.<k>.doing.<species id>, read here.
-export const doingOf = (kind, mibi) => kindOf(kind)?.doing?.[S.speciesOf(mibi)] ?? null;
-// The kinds of feature this mibi has a doing at (the pool for a Loika).
-export const kindsFor = (mibi) => KINDS.filter((kind) => doingOf(kind, mibi));
-// Whether this mibi may wade in a done feature of the room now: the face walks her there (props residents.<i>.wades).
-// A kind with no doing there never does, whatever the clock says.
-export const canWade = (st, mibi, room, now = Date.now()) =>
-  featuresOf(st).some((feat) => feat.room === room && isDone(feat, now) && doingOf(feat.kind, mibi));
-// The foot line while she stands in it: "<Name> · wading in the pool" ("" for a mibi that is not at a feature).
-export function footOf(mibi, kind) {
-  const doing = mibi && doingOf(kind, mibi);
+// --- doing: a mibi at home at a feature ------------------------------------------------------------------------------------------
+// A kind's mibi is at the feature when it is done, in the same room, and her species has a behaviour there:
+// features.json kinds.<k>.doing.<species id> = a list of behaviours { trait, chapter, written, foot, mode: in | on | along | turn }.
+export const doingsOf = (kind, mibi) => kindOf(kind)?.doing?.[S.speciesOf(mibi)] ?? [];
+export const doingOf = (kind, mibi, idx = 0) => doingsOf(kind, mibi)[idx] ?? null;
+// The kinds of feature a room can have built (its panel lists only these).
+export const kindsOf = (st, room) => kindsOfTheme(themeOf(st, room));
+// What she may do in this room now: one entry { kind, idx, mode } per behaviour at a done feature of the room
+// (the face's walk takes her there).
+// A species with no behaviour at a feature never does, whatever the clock says.
+export function doesAt(st, mibi, room, now = Date.now()) {
+  const kinds = [...new Set(doneIn(st, room, now).map((feat) => feat.kind))];
+  return kinds.flatMap((kind) => doingsOf(kind, mibi).map((one, idx) => ({ kind, idx, mode: one.mode })));
+}
+export const canWade = (st, mibi, room, now = Date.now()) => doesAt(st, mibi, room, now).length > 0;
+// The foot line while she does it: "<Name> · wading in the pool" ("" for a mibi that is not at a feature).
+export function footOf(mibi, kind, idx = 0) {
+  const doing = mibi && doingOf(kind, mibi, idx);
   return doing ? fill(FEATURES.strings.foot, { Name: mibi.name, what: doing.foot }) : "";
 }
 // The chapter and trait of her page that a doing names, or null when her frame has none.
@@ -97,22 +105,22 @@ function writeDoing(st, mibi, doing, found, now) {
   page.written[found.trait.id] = doing.written;
   if (sightsBefore < S.PAGE_SIGHTS) S.diaryNote(st, mibi, { kind: "filled", chapter: found.chapter.id }, now);
 }
-// The first time a given mibi is SEEN at a feature (the player is in that room): her doing is written at its true place on her
+// The key a behaviour is remembered by in `mibi.featSeen`: the kind for its first (as saved before), kind#n for the next.
+export const seenKey = (kind, idx) => (idx ? `${kind}#${idx}` : kind);
+// The first time a given mibi is SEEN doing a behaviour (the player is in that room): her doing is written at its true place on her
 // page, with what was seen, her page says so, and 1 Data is paid, as a first habit does (state.mjs HABIT_DATA). Once per mibi per
-// kind. Returns { ok, msg, trait } or { ok: false, again }.
-export function seeAtFeature(st, mibi, kind, now = Date.now()) {
-  const doing = mibi && doingOf(kind, mibi);
-  if (!doing || mibi.released) return { ok: false };
-  if (!Array.isArray(mibi.featSeen)) mibi.featSeen = [];
-  if (mibi.featSeen.includes(kind)) return { ok: false, again: true };
-  const found = traitOfDoing(mibi, doing);
+// behaviour. Returns { ok, msg, trait } or { ok: false, again }.
+export function seeAtFeature(st, mibi, kind, idx = 0, now = Date.now()) {
+  const doing = mibi && !mibi.released && doingOf(kind, mibi, idx), found = doing && traitOfDoing(mibi, doing);
   if (!found) return { ok: false };
-  mibi.featSeen.push(kind);
+  if (!Array.isArray(mibi.featSeen)) mibi.featSeen = [];
+  const key = seenKey(kind, idx);
+  if (mibi.featSeen.includes(key)) return { ok: false, again: true };
+  mibi.featSeen.push(key);
   writeDoing(st, mibi, doing, found, now);
   st.d += S.HABIT_DATA;
-  const msg = fill(FEATURES.strings.newLine, { Name: mibi.name });
-  S.logEv(st, mibi.name + " · " + doing.written + " · +" + S.HABIT_DATA + " Data");
-  return { ok: true, msg, trait: found.trait };
+  S.logEv(st, mibi.name + " \u00b7 " + doing.written + " \u00b7 +" + S.HABIT_DATA + " Data");
+  return { ok: true, msg: fill(FEATURES.strings.newLine, { Name: mibi.name }), trait: found.trait };
 }
 // What a page says under a doing's scale when it was written by a feature ("" when not).
 export function writtenOf(mibi, traitId) {
@@ -122,8 +130,9 @@ export function writtenOf(mibi, traitId) {
 
 // --- what the room shows (props name what; the face places it from features.json, screens/room.c) --------------------------------
 const piece = (kind) => kindOf(kind).piece ?? kind;
+export const pieceOf = (kind, size) => FEATURES.pieces[piece(kind)][size];
 function pictureTpl(theme, kind, size) {
-  const pic = FEATURES.sizes[size].picture;
+  const pic = pieceOf(kind, size).picture;
   return `room-${theme}-${piece(kind)}-${size}-{light}-${pic.w}x${pic.h}`;
 }
 const withLight = (tpl, light) => tpl.replaceAll("{light}", light);
@@ -132,14 +141,14 @@ const withLight = (tpl, light) => tpl.replaceAll("{light}", light);
 export function pictureIds(theme, light) {
   if (!FEATURES.rooms[theme]) return [];
   const sizes = [...new Set(FEATURES.rooms[theme].spots.map((spot) => spot.size))];
-  return KINDS.flatMap((kind) => sizes.map((size) => withLight(pictureTpl(theme, kind, size), light)));
+  return kindsOfTheme(theme).flatMap((kind) => sizes.map((size) => withLight(pictureTpl(theme, kind, size), light)));
 }
 // One feature as an item of the room's props: a done one is its picture (requested through `slot`), one still being built is its
 // plate. `at` = { theme, light, now }.
 function itemOf(slot, feat, spot, at) {
   const base = { spot: feat.spot, size: spot.size, kind: feat.kind };
   if (isDone(feat, at.now)) {
-    const pic = FEATURES.sizes[spot.size].picture;
+    const pic = pieceOf(feat.kind, spot.size).picture;
     const id = withLight(pictureTpl(at.theme, feat.kind, spot.size), at.light);
     return { ...base, pic: slot(id, [pic.w, pic.h]), state: "built", plate: "" };
   }

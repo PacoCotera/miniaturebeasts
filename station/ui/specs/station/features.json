@@ -9,186 +9,288 @@
       "minutes": 30,
       "size": "large",
       "faces": [
-        "S01"
+        "S01",
+        "S02",
+        "S07"
       ],
       "doing": {
-        "S01": {
-          "trait": "efficiency",
-          "chapter": "stamina",
-          "written": "seen wading in the pool",
-          "foot": "wading in the pool"
-        }
+        "S01": [
+          {
+            "trait": "efficiency",
+            "chapter": "stamina",
+            "written": "seen wading in the pool",
+            "foot": "wading in the pool",
+            "mode": "in"
+          }
+        ],
+        "S02": [
+          {
+            "trait": "nerve",
+            "chapter": "character",
+            "written": "seen dipping a paw in the pool",
+            "foot": "dipping a paw in the pool",
+            "mode": "in"
+          }
+        ],
+        "S07": [
+          {
+            "trait": "nerve",
+            "chapter": "character",
+            "written": "seen stepping into the pool",
+            "foot": "stepping into the pool",
+            "mode": "in"
+          }
+        ]
       },
       "piece": "pool"
+    },
+    "turf": {
+      "name": "Turf",
+      "likes": "grass",
+      "e": 1,
+      "minutes": 15,
+      "size": "small",
+      "faces": [
+        "S02",
+        "S03",
+        "S07"
+      ],
+      "piece": "turf",
+      "doing": {
+        "S02": [
+          {
+            "trait": "pace",
+            "chapter": "movement",
+            "written": "seen trundling over the turf",
+            "foot": "trundling over the turf",
+            "mode": "along"
+          }
+        ],
+        "S03": [
+          {
+            "trait": "weave",
+            "chapter": "movement",
+            "written": "seen weaving through the turf",
+            "foot": "weaving through the turf",
+            "mode": "along"
+          },
+          {
+            "trait": "turning",
+            "chapter": "movement",
+            "written": "seen turning about in the turf",
+            "foot": "turning about in the turf",
+            "mode": "along"
+          }
+        ],
+        "S07": [
+          {
+            "trait": "reserve",
+            "chapter": "stamina",
+            "written": "seen pushing on through the turf",
+            "foot": "pushing on through the turf",
+            "mode": "along"
+          }
+        ]
+      }
+    },
+    "shelf": {
+      "name": "Rock shelf",
+      "likes": "rock",
+      "e": 2,
+      "minutes": 30,
+      "size": "large",
+      "faces": [
+        "S03",
+        "S07"
+      ],
+      "piece": "shelf",
+      "doing": {
+        "S03": [
+          {
+            "trait": "strength",
+            "chapter": "stamina",
+            "written": "seen climbing the rock shelf",
+            "foot": "climbing the rock shelf",
+            "mode": "on"
+          },
+          {
+            "trait": "nerve",
+            "chapter": "character",
+            "written": "seen hopping down from the rock shelf",
+            "foot": "hopping down from the rock shelf",
+            "mode": "on"
+          }
+        ],
+        "S07": [
+          {
+            "trait": "thrift",
+            "chapter": "stamina",
+            "written": "seen settled on the rock",
+            "foot": "settled on the rock",
+            "mode": "on"
+          },
+          {
+            "trait": "curiosity",
+            "chapter": "character",
+            "written": "seen sniffing round the rock",
+            "foot": "sniffing round the rock",
+            "mode": "on"
+          }
+        ]
+      }
+    },
+    "shingle": {
+      "name": "Shingle bank",
+      "likes": "shore",
+      "e": 2,
+      "minutes": 30,
+      "size": "large",
+      "faces": [
+        "S02",
+        "S03",
+        "S07"
+      ],
+      "piece": "shingle",
+      "doing": {
+        "S02": [
+          {
+            "trait": "curiosity",
+            "chapter": "character",
+            "written": "seen nosing along the shingle",
+            "foot": "nosing along the shingle",
+            "mode": "along"
+          }
+        ],
+        "S03": [
+          {
+            "trait": "curiosity",
+            "chapter": "character",
+            "written": "seen poking about in the shingle",
+            "foot": "poking about in the shingle",
+            "mode": "along"
+          },
+          {
+            "trait": "thrift",
+            "chapter": "stamina",
+            "written": "seen picking her way over the shingle",
+            "foot": "picking her way over the shingle",
+            "mode": "along"
+          }
+        ],
+        "S07": [
+          {
+            "trait": "stride",
+            "chapter": "movement",
+            "written": "seen lumbering along the shingle",
+            "foot": "lumbering along the shingle",
+            "mode": "along"
+          }
+        ]
+      }
+    },
+    "reedbed": {
+      "name": "Reed bed",
+      "likes": "reeds",
+      "e": 1,
+      "minutes": 15,
+      "size": "small",
+      "faces": [
+        "S01"
+      ],
+      "piece": "reedbed",
+      "doing": {
+        "S01": [
+          {
+            "trait": "drive",
+            "chapter": "movement",
+            "written": "seen threading the reeds",
+            "foot": "threading the reeds",
+            "mode": "in"
+          }
+        ]
+      }
+    },
+    "path": {
+      "name": "Worn path",
+      "likes": "path",
+      "e": 1,
+      "minutes": 15,
+      "size": "small",
+      "faces": [
+        "S02",
+        "S03",
+        "S07"
+      ],
+      "piece": "path",
+      "doing": {
+        "S02": [
+          {
+            "trait": "waddle",
+            "chapter": "movement",
+            "written": "seen waddling down the path",
+            "foot": "waddling down the path",
+            "mode": "along"
+          },
+          {
+            "trait": "turning",
+            "chapter": "movement",
+            "written": "seen turning round at the end of the path",
+            "foot": "turning round at the end of the path",
+            "mode": "turn"
+          }
+        ],
+        "S03": [
+          {
+            "trait": "reserve",
+            "chapter": "stamina",
+            "written": "seen digging by the path",
+            "foot": "digging by the path",
+            "mode": "on"
+          },
+          {
+            "trait": "pace",
+            "chapter": "movement",
+            "written": "seen trotting along the path",
+            "foot": "trotting along the path",
+            "mode": "along"
+          },
+          {
+            "trait": "stride",
+            "chapter": "movement",
+            "written": "seen taking the path in long steps",
+            "foot": "taking the path in long steps",
+            "mode": "along"
+          }
+        ],
+        "S07": [
+          {
+            "trait": "strength",
+            "chapter": "stamina",
+            "written": "seen tramping down the path",
+            "foot": "tramping down the path",
+            "mode": "along"
+          }
+        ]
+      }
     }
   },
   "firstMinutes": 3,
   "sizes": {
     "front": {
-      "w": 320,
       "ring": [
         176,
         44
       ],
-      "scale": 1,
-      "picture": {
-        "w": 388,
-        "h": 194
-      },
-      "anchor": [
-        197,
-        157
-      ],
-      "water": [
-        111,
-        67,
-        275,
-        123
-      ],
-      "stand": [
-        186,
-        107
-      ],
-      "sortRow": 67,
-      "waterOutline": [
-        [
-          88,
-          88
-        ],
-        [
-          112,
-          68
-        ],
-        [
-          150,
-          60
-        ],
-        [
-          200,
-          60
-        ],
-        [
-          250,
-          64
-        ],
-        [
-          282,
-          76
-        ],
-        [
-          300,
-          92
-        ],
-        [
-          278,
-          112
-        ],
-        [
-          240,
-          124
-        ],
-        [
-          190,
-          128
-        ],
-        [
-          140,
-          126
-        ],
-        [
-          104,
-          112
-        ]
-      ],
-      "hold": [
-        24,
-        26,
-        84
-      ]
+      "scale": 1
     },
     "back": {
-      "w": 224,
       "ring": [
         123,
         34
       ],
-      "scale": 0.7,
-      "picture": {
-        "w": 271,
-        "h": 136
-      },
-      "anchor": [
-        138,
-        110
-      ],
-      "water": [
-        78,
-        47,
-        192,
-        86
-      ],
-      "stand": [
-        130,
-        74
-      ],
-      "sortRow": 47,
-      "waterOutline": [
-        [
-          62,
-          62
-        ],
-        [
-          78,
-          48
-        ],
-        [
-          105,
-          42
-        ],
-        [
-          140,
-          42
-        ],
-        [
-          175,
-          45
-        ],
-        [
-          197,
-          53
-        ],
-        [
-          210,
-          64
-        ],
-        [
-          195,
-          78
-        ],
-        [
-          168,
-          87
-        ],
-        [
-          133,
-          90
-        ],
-        [
-          98,
-          88
-        ],
-        [
-          73,
-          78
-        ]
-      ],
-      "hold": [
-        17,
-        18,
-        60
-      ]
+      "scale": 0.7
     },
-    "note": "picture: the room piece's master at its size (room-reeds-pool-<size>-<light>-WxH, tool-graded from the signed pool, make_pieces.py); anchor: [x, y] in the picture of the pool's centre and its foot row (the spot's x and foot); water: the open water's box in the picture; stand: where a Loika's feet stand (front half of the water); sortRow: the row in the picture the pool sorts by (the water's back edge: a mibi whose feet are above it is behind the pool) waterOutline: the open water's polygon in the picture (ripples only when her feet point lies inside it); hold: [pad x beside the solid width w, rows above the water's back edge, rows below the pool's foot (a mibi standing in front of the pool covers it, so about her own height)]: where a mibi who is not wading never stops, rests or sleeps (she may walk across)"
+    "note": "a spot's size: ring: the footprint ring on the floor while a spot is picked (the same for every kind); scale: the back spots' piece scale. The pieces' geometry is pieces.<kind>.<size>: picture: the room piece's master at its size (room-<theme>-<piece>-<size>-<light>-WxH, tool-graded from the signed cut); anchor: [x, y] in the picture of the piece's centre and its foot row (the spot's x and foot); body: the solid's box in the picture (the pool's open water); stand: where her feet stand in the piece ([x, y] points; the pool's is the front half of the water); span: for a walk across (along, over, through) the x range of the stand row; sortRow: the row in the picture the piece sorts by (a mibi whose feet are above it is behind the piece); waterOutline: the pool's open water polygon (ripples only when her feet point lies inside it); w: the solid's width the hold is centred on; hold: [pad x beside w, rows above the body's top, rows below the foot]: where a mibi who is not using the feature never stops, rests or sleeps"
   },
   "rooms": {
     "reeds": {
@@ -220,6 +322,47 @@
           "x": 700,
           "foot": 530
         }
+      ],
+      "kinds": [
+        "pool",
+        "reedbed"
+      ]
+    },
+    "boulders": {
+      "has": "rock and grass",
+      "kinds": [
+        "turf",
+        "path",
+        "shelf",
+        "shingle"
+      ],
+      "note": "painting coordinates (the 1024 x 568 painting; screen = painting - (178, 96), the window shows painting x 178 to 866, rooms.json crop). S0 front, S1 to S4 back. Clear of the painting's stones (rooms.json keep and keepOuts), the cushion and stone 2, the pond (y < 404), the ramp and each other (rings 8 px apart): checked by the test (tools/spots check)",
+      "spots": [
+        {
+          "size": "front",
+          "x": 540,
+          "foot": 548
+        },
+        {
+          "size": "back",
+          "x": 700,
+          "foot": 548
+        },
+        {
+          "size": "back",
+          "x": 340,
+          "foot": 540
+        },
+        {
+          "size": "back",
+          "x": 420,
+          "foot": 482
+        },
+        {
+          "size": "back",
+          "x": 610,
+          "foot": 488
+        }
       ]
     }
   },
@@ -244,7 +387,521 @@
       300
     ],
     "ankle": 89,
-    "note": "the wading pool's walk (home.c pool_trip): a Loika with a doing at a done pool takes the pool's stand as the waypoint of one trip in oneIn (the household's rest-spot rate); stands in it idle[0]..idle[1] of her own 80 ms ticks (12 to 24 s); ankle: the share of her figure's height (percent) where the water line cuts her legs (the art director's test, place.py ANKLE 0.89)",
-    "ripple": "fog"
+    "note": "the wading pool's walk (home.c pool_trip): a Loika with a doing at a done pool takes the pool's stand as the waypoint of one trip in oneIn (the household's rest-spot rate); stands in it idle[0]..idle[1] of her own 80 ms ticks (12 to 24 s); ankle: the share of her figure's height (percent) where the water line cuts her legs (the art director's test, place.py ANKLE 0.89) along: the pace of a walk along a feature or back and forth on it, as a fraction of her ordinary walking speed (rules.walk.speed): two thirds, unhurried.",
+    "ripple": "fog",
+    "along": [
+      2,
+      3
+    ]
+  },
+  "pieces": {
+    "pool": {
+      "front": {
+        "picture": {
+          "w": 388,
+          "h": 194
+        },
+        "anchor": [
+          197,
+          157
+        ],
+        "stand": [
+          [
+            186,
+            107
+          ]
+        ],
+        "sortRow": 67,
+        "waterOutline": [
+          [
+            88,
+            88
+          ],
+          [
+            112,
+            68
+          ],
+          [
+            150,
+            60
+          ],
+          [
+            200,
+            60
+          ],
+          [
+            250,
+            64
+          ],
+          [
+            282,
+            76
+          ],
+          [
+            300,
+            92
+          ],
+          [
+            278,
+            112
+          ],
+          [
+            240,
+            124
+          ],
+          [
+            190,
+            128
+          ],
+          [
+            140,
+            126
+          ],
+          [
+            104,
+            112
+          ]
+        ],
+        "hold": [
+          24,
+          26,
+          84
+        ],
+        "body": [
+          111,
+          67,
+          275,
+          123
+        ],
+        "w": 320
+      },
+      "back": {
+        "picture": {
+          "w": 271,
+          "h": 136
+        },
+        "anchor": [
+          138,
+          110
+        ],
+        "stand": [
+          [
+            130,
+            74
+          ]
+        ],
+        "sortRow": 47,
+        "waterOutline": [
+          [
+            62,
+            62
+          ],
+          [
+            78,
+            48
+          ],
+          [
+            105,
+            42
+          ],
+          [
+            140,
+            42
+          ],
+          [
+            175,
+            45
+          ],
+          [
+            197,
+            53
+          ],
+          [
+            210,
+            64
+          ],
+          [
+            195,
+            78
+          ],
+          [
+            168,
+            87
+          ],
+          [
+            133,
+            90
+          ],
+          [
+            98,
+            88
+          ],
+          [
+            73,
+            78
+          ]
+        ],
+        "hold": [
+          17,
+          18,
+          60
+        ],
+        "body": [
+          78,
+          47,
+          192,
+          86
+        ],
+        "w": 224
+      }
+    },
+    "turf": {
+      "front": {
+        "picture": {
+          "w": 263,
+          "h": 82
+        },
+        "anchor": [
+          144,
+          76
+        ],
+        "body": [
+          27,
+          1,
+          262,
+          76
+        ],
+        "stand": [
+          [
+            142,
+            35
+          ]
+        ],
+        "span": [
+          72,
+          212
+        ],
+        "w": 235,
+        "sortRow": 34,
+        "hold": [
+          24,
+          26,
+          84
+        ]
+      },
+      "back": {
+        "picture": {
+          "w": 184,
+          "h": 58
+        },
+        "anchor": [
+          101,
+          54
+        ],
+        "body": [
+          20,
+          1,
+          183,
+          54
+        ],
+        "stand": [
+          [
+            99,
+            24
+          ]
+        ],
+        "span": [
+          50,
+          148
+        ],
+        "w": 163,
+        "sortRow": 23,
+        "hold": [
+          17,
+          18,
+          60
+        ]
+      }
+    },
+    "shelf": {
+      "front": {
+        "picture": {
+          "w": 249,
+          "h": 113
+        },
+        "anchor": [
+          120,
+          110
+        ],
+        "body": [
+          1,
+          2,
+          240,
+          110
+        ],
+        "stand": [
+          [
+            120,
+            31
+          ]
+        ],
+        "span": [
+          48,
+          192
+        ],
+        "w": 239,
+        "sortRow": 30,
+        "hold": [
+          24,
+          26,
+          84
+        ]
+      },
+      "back": {
+        "picture": {
+          "w": 175,
+          "h": 79
+        },
+        "anchor": [
+          84,
+          77
+        ],
+        "body": [
+          1,
+          2,
+          168,
+          77
+        ],
+        "stand": [
+          [
+            84,
+            21
+          ]
+        ],
+        "span": [
+          34,
+          134
+        ],
+        "w": 167,
+        "sortRow": 20,
+        "hold": [
+          17,
+          18,
+          60
+        ]
+      }
+    },
+    "shingle": {
+      "front": {
+        "picture": {
+          "w": 262,
+          "h": 83
+        },
+        "anchor": [
+          131,
+          82
+        ],
+        "body": [
+          2,
+          1,
+          261,
+          82
+        ],
+        "stand": [
+          [
+            131,
+            37
+          ]
+        ],
+        "span": [
+          53,
+          209
+        ],
+        "w": 259,
+        "sortRow": 36,
+        "hold": [
+          24,
+          26,
+          84
+        ]
+      },
+      "back": {
+        "picture": {
+          "w": 183,
+          "h": 58
+        },
+        "anchor": [
+          88,
+          57
+        ],
+        "body": [
+          1,
+          1,
+          175,
+          57
+        ],
+        "stand": [
+          [
+            92,
+            26
+          ]
+        ],
+        "span": [
+          40,
+          144
+        ],
+        "w": 174,
+        "sortRow": 25,
+        "hold": [
+          17,
+          18,
+          60
+        ]
+      }
+    },
+    "reedbed": {
+      "front": {
+        "picture": {
+          "w": 326,
+          "h": 178
+        },
+        "anchor": [
+          146,
+          176
+        ],
+        "body": [
+          1,
+          6,
+          292,
+          176
+        ],
+        "stand": [
+          [
+            151,
+            106
+          ]
+        ],
+        "span": [
+          64,
+          238
+        ],
+        "w": 291,
+        "sortRow": 176,
+        "hold": [
+          24,
+          26,
+          84
+        ]
+      },
+      "back": {
+        "picture": {
+          "w": 228,
+          "h": 125
+        },
+        "anchor": [
+          102,
+          123
+        ],
+        "body": [
+          1,
+          5,
+          204,
+          123
+        ],
+        "stand": [
+          [
+            106,
+            74
+          ]
+        ],
+        "span": [
+          45,
+          167
+        ],
+        "w": 203,
+        "sortRow": 123,
+        "hold": [
+          17,
+          18,
+          60
+        ]
+      }
+    },
+    "path": {
+      "front": {
+        "picture": {
+          "w": 302,
+          "h": 147
+        },
+        "anchor": [
+          151,
+          134
+        ],
+        "body": [
+          14,
+          16,
+          289,
+          134
+        ],
+        "stand": [
+          [
+            137,
+            76
+          ]
+        ],
+        "span": [
+          100,
+          265
+        ],
+        "spanFeet": [
+          72,
+          111
+        ],
+        "w": 275,
+        "sortRow": 0,
+        "hold": [
+          12,
+          6,
+          10
+        ]
+      },
+      "back": {
+        "picture": {
+          "w": 212,
+          "h": 103
+        },
+        "anchor": [
+          106,
+          94
+        ],
+        "body": [
+          10,
+          11,
+          203,
+          94
+        ],
+        "stand": [
+          [
+            96,
+            53
+          ]
+        ],
+        "span": [
+          70,
+          186
+        ],
+        "spanFeet": [
+          50,
+          78
+        ],
+        "w": 193,
+        "sortRow": 0,
+        "hold": [
+          8,
+          4,
+          7
+        ]
+      }
+    }
   }
 }

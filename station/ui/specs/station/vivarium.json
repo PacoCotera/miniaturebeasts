@@ -1246,14 +1246,15 @@
   "title": [720, 84, 272, 28],
   "sub": [720, 114, 272, 20],
   "row": {
-   "note": "one layout for keys and taps: the 52 px picture on the left, the name with its price and minutes on its right, the ground word under the name, the kinds' faces bottom right; the row is 76 tall (at least 48) and nothing overlaps",
-   "first": [720, 142, 272, 76],
-   "pitch": 84,
+   "note": "one layout for keys and taps: the 52 px picture on the left, the name with its price and minutes on its right, the ground word under the name, then the kinds' faces as a row of their own under the ground word (up to four, 36 x 37 px, the Wall's small face, each over 6 px of the one before): the faces never cover the words; the row is 94 tall and nothing overlaps",
+   "first": [720, 142, 272, 94],
+   "pitch": 100,
    "picture": [8, 12, 52, 52],
    "name": [68, 8],
    "price": [172, 8],
    "likes": [68, 32],
-   "faces": [216, 24, 48, 48]
+   "faces": [68, 52, 36, 37],
+   "facesPitch": 30
   },
   "ring": {
    "dash": [6, 4],
