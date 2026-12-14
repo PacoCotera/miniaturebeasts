@@ -579,6 +579,18 @@
     "role": "small.quiet",
     "rule": "the looks on which it differs from your other mibis of its species (housed, carried and tucked away), in trait order, at most three, joined by \" · \"; \"your only {Species}\" for a singleton; nothing for a twin"
    },
+   "likes": {
+    "rect": [
+     720,
+     232,
+     280,
+     18
+    ],
+    "pitch": 18,
+    "gap": 8,
+    "role": "small.quiet",
+    "rule": "one line under the portrait: what her kind likes, most liked first, in the walkthrough's words, each the room has ticked; on a mibi in the room view; when it is wider than the rect it drops its first word, then breaks after the third like onto a second line (pitch); the elder line and the plates stand below it with an 8 px gap (gap)"
+   },
    "state": {
     "mark": [
      16,
@@ -591,7 +603,8 @@
      280,
      18
     ],
-    "wideShift": 22,
+    "wideShift": 23,
+    "wideBack": 6,
     "words": [
      900,
      0,
@@ -600,7 +613,7 @@
     ],
     "lines": 3,
     "role": "small",
-    "rule": "its one state (regions.marks.order), the same 16 x 16 master, no disc, after the looks; young has no word; an elder says, on one line of its own under the portrait and the plates stand one line lower (wide, wideShift), \"Elder · 7 generations below\"; an adult with nothing to report has no line"
+    "rule": "its one state (regions.marks.order), the same 16 x 16 master, no disc, after the looks; young has no word; an elder says, on one line of its own under the portrait and the plates stand one line lower (wide, wideShift; it stands one text line under the likes line, wideBack px back of the gap, and 8 px above Look), \"Elder · 7 generations below\"; an adult with nothing to report has no line"
    },
    "plates": {
     "first": [
@@ -639,7 +652,7 @@
     "lines": 2,
     "pitch": 15,
     "role": "small.why",
-    "rule": "only when it adds something: a held reason, a price's consequence, a count that changes"
+    "rule": "only when it adds something: a held reason, a price's consequence, a count that changes; on a mibi in the room view it stands in the likes line's place (one line, 280 wide) while the ring is on its plate, so no plate moves; the likes line is back when the ring leaves; elsewhere under the plates"
    },
    "empty": "No mibis yet, one plate (the first pod is in the nursery) with the ring on it",
    "note": "the only place with words about a mibi: the focused mibi only, a slate pane with the 1 px top-left bevel, no rows or hairlines"
@@ -1404,6 +1417,8 @@
    "seePair": "See this pair"
   },
   "card": {
+   "likes": "Likes {list}",
+   "tick": " \u2713",
    "only": "your only {Species}",
    "empty": "No mibis yet",
    "bredClose": "from close kin",
@@ -1428,24 +1443,24 @@
    "out": "Free and at once",
    "outPlace": "Bring back needs a free place",
    "last": "Your last mibi at home stays",
-   "onboard": "On the Companion · bring it home first",
+   "onboard": "On the Companion · bring her home first",
    "tucked": "She is on your land",
-   "away": "{name} is away · its place is kept",
+   "away": "{name} is away · her place is kept",
    "noPlace": "No place free · move one or add a room",
    "noPlace4": "No place free · move one",
-   "take": "Goes with the Companion · {k} of 3 · keeps its place",
-   "takeFull": "The Companion carries 3 · bring one home first",
-   "takeOut": "The Companion is out · dock it to send a mibi",
-   "home": "Back to its place in {Room}",
-   "homeAway": "Away with the Companion · comes home when it docks",
+   "take": "Goes along · {k} of 3 · keeps her place",
+   "takeFull": "Companion carries 3 · bring one home",
+   "takeOut": "Companion is out · dock it to send a mibi",
+   "home": "Back to her place in {Room}",
+   "homeAway": "Away · home when the Companion docks",
    "breedYoung": "young · grows up {when}",
    "breedResting": "resting after a pair",
-   "breedOne": "none of its kind at home yet",
-   "breedNone": "None of its kind can pair now",
-   "breedFamily": "only its family at home · find another out exploring",
+   "breedOne": "none of her kind at home yet",
+   "breedNone": "None of her kind can pair now",
+   "breedFamily": "Only her family at home · go exploring",
    "partnerFamily": "family · find another out exploring",
    "returnBond": "A bond is for good",
-   "return": "{name} goes back to the wild · asks first",
+   "return": "{name} returns to the wild · asks first",
    "nursery": "Nobody lives here yet.",
    "pair": "{kin} · {trait} {odds}",
    "pairKin": "{kin}",
@@ -1516,7 +1531,7 @@
      "An expedition can find one to pair with"
     ],
     "none": [
-     "None of its kind can pair now"
+     "None of her kind can pair now"
     ],
     "family": [
      "Only {name}'s family is at home",

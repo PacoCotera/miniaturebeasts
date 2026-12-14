@@ -123,7 +123,7 @@ test("the card (§2): the focused mibi's portrait at 144/304, its name, the look
     assert.deepEqual([C.state, C.name, C.looks], ["mibi", m.name, ["your only Loika"]]);
     assert.deepEqual(C.plates.map((p) => p.verb), ["Look", "Take along", "Tuck away", "Pair", "Return"]); assert.deepEqual(C.plates.map((p) => p.held), [false, false, true, true, true], "one mibi: Tuck away and Return held (the last at home), Breed held");
     assert.equal(C.plates[2].price, "", "Tuck away is free"); assert.equal(C.plates[4].price, "", "Return has no price");
-    assert.equal(build(w, sv, { focus: "plate.2" }).props.regions.card.why, "Your last mibi at home stays"); assert.equal(build(w, sv, { focus: "plate.3" }).props.regions.card.why, "none of its kind at home yet"); }
+    assert.equal(build(w, sv, { focus: "plate.2" }).props.regions.card.why, "Your last mibi at home stays"); assert.equal(build(w, sv, { focus: "plate.3" }).props.regions.card.why, "none of her kind at home yet"); }
   { const w = roomsWorld(1), [a, b2] = inRoom(w, 0, 2); const looks = (m) => build(w, sv0(), { focus: "resident." + m.id }).props.regions.card.looks;
     const twin = Object.assign({}, b2); void twin; assert.ok(looks(a).length <= 3);
     assert.ok(looks(a).every((s) => typeof s === "string" && s.length > 0)); }
@@ -275,5 +275,18 @@ test("S5 step 3: Add a feature in Boulders lists turf, the worn path, the rock s
     b = build(w, sv0(), { now: TF + 3 * 60000 }); const it = b.props.regions.room.features.items[0];
     assert.deepEqual([it.kind, it.state, it.size, it.pic], ["turf", "built", "back", "room-boulders-turf-back-day-184x58"]); assert.deepEqual(validate(b.props, schema), []);
     for (const room of [0, 3]) { w.st.face.room = room; b = build(w, sv0(), { focus: "room." + room }); assert.notEqual(b.line.ok, "Add a feature", "no way in"); }
+  });
+});
+test("S5 step 4: the card says what her kind likes under her picture, the ground her room has ticked, and ticks a feature once it is built", () => {
+  const w = roomsWorld(4); w.st.face.room = 1; w.st.e = 9; inRoom(w, 1, 3);
+  return import("../src/features.mjs").then((F) => {
+    const T = Date.UTC(2026, 11, 13, 12), likes = (now) => { const b = build(w, sv0(), { now }); assert.deepEqual(validate(b.props, schema), []); return b.props.regions.card.likes; };
+    assert.match(likes(T), /^Likes (reeds|water|shore|grass|rock|path)/);
+    const sp = S.speciesOf(S.inRoom(w.st, 1)[0]);
+    assert.equal(sp, "S01", "the room's mibis are Loikas");
+    assert.equal(likes(T), "Likes reeds ✓ · water · shore · grass");
+    F.buildFeature(w.st, w.settings, { room: 1, spot: 0, kind: "pool", now: T });
+    assert.equal(likes(T + 60000), "Likes reeds ✓ · water · shore · grass", "still building");
+    assert.equal(likes(T + 4 * 60000), "Likes reeds ✓ · water ✓ · shore · grass");
   });
 });
