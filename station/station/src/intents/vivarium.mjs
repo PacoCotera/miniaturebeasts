@@ -178,7 +178,8 @@ function heldAdd(h, row) {
 function openFeat(host) {
   const state = viv(host), shown = host.st.face?.room ?? 0, spots = F.spotsOf(host.st, shown);
   if (!spots.length) return false;
-  if (F.roomFull(host.st, shown)) { host.say(F.SPEC.strings.full); return true; }
+  const closed = F.roomClosed(host.st, shown);
+  if (closed) { host.say(F.SPEC.strings[closed]); return true; }
   const free = spots.findIndex((_, i) => F.spotFree(host.st, shown, i));
   if (free < 0) { host.say(F.SPEC.strings.taken); return true; }
   state.feat = { spot: free }; state.f = "spot." + free; return true;

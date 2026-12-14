@@ -24,6 +24,10 @@ export const featureAt = (st, room, spot) => featuresOf(st).find((feat) => feat.
 export const roomFull = (st, room) => featuresOf(st).filter((feat) => feat.room === room).length >= FEATURES.maxPerRoom;
 // A kind already built or building in the room.
 export const hasKind = (st, room, kind) => featuresOf(st).some((feat) => feat.room === room && feat.kind === kind);
+// No kind is left to add: every kind the room offers is already built or building (a feature is built once in a room).
+export const roomAllKinds = (st, room) => kindsOfTheme(themeOf(st, room)).every((kind) => hasKind(st, room, kind));
+// Why the room's tab offers nothing: "full" (three features) first, then "all" (every kind is in); null when a feature can be added.
+export const roomClosed = (st, room) => (roomFull(st, room) ? "full" : roomAllKinds(st, room) ? "all" : null);
 export const spotFree = (st, room, spot) => spot >= 0 && spot < spotsOf(st, room).length && !featureAt(st, room, spot);
 // The minutes a feature of this kind takes now: the very first ever built takes `firstMinutes`.
 export const minutesFor = (st, kind) => ((st.featBuilt | 0) === 0 ? FEATURES.firstMinutes : kindOf(kind).minutes);
