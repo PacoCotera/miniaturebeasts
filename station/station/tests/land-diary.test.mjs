@@ -15,7 +15,7 @@ import { podsBuild } from "../src/views/pods-props.mjs";
 import { diaryRows, wrap, diaryWindow, diaryMaxFirst } from "../src/views/diary-lines.mjs";
 import { landPicture } from "../src/land-picture.mjs";
 import { setLandPatch, setLandCreatures, landPatch } from "../src/land-files.mjs";
-import { LAND_PATCHES } from "../src/land.mjs";
+import { LAND_PATCHES, LANDMARKS, spotWhere } from "../src/land.mjs";
 import { landIntent, followTick, seeHer } from "../src/intents/land.mjs";
 import { MasterPending } from "../../ui/assets.mjs";
 import { carryPlan, cuesOf } from "../src/carry.mjs";
@@ -29,7 +29,8 @@ const framesDir = path.join(ui, "../species/frames/language");
 const frames = readdirSync(framesDir).filter((file) => file.startsWith("species-"));
 setFrames(withSeals(frames.map((file) => JSON.parse(readFileSync(path.join(framesDir, file), "utf8")))));
 const specs = path.join(ui, "specs/station"), json = (name) => JSON.parse(readFileSync(path.join(specs, name), "utf8"));
-const spec = json("pods.json"), habitat = json("habitat.json"), hatchcard = json("hatchcard.json"), diary = spec.strings.nursery.land.diary;
+const frame = json("frame.json"), spec = json("pods.json");
+const habitat = json("habitat.json"), hatchcard = json("hatchcard.json"), diary = spec.strings.nursery.land.diary;
 const words = { watchHabits: habitat.strings.watchHabits, hatch: hatchcard.strings };
 const settings = { ...S.DEFAULT_SETTINGS, economy: "decided", rooms: 3 };
 const walk = walkart_load(new Uint8Array(readFileSync(path.join(root, "baked/pack/walk.pack"))));
@@ -328,15 +329,44 @@ test("her favourite ground: written once, when one ground first reaches three fo
   }
 });
 
-test("her favourite ground keeps its patch: grass on a home ground is the grass, not the meadow; old entries keep their words", () => {
+test("her favourite spot names where she is: a home ground, a landmark; the meadow and old entries keep their words", () => {
   const { st, mum } = world();
   const line = (entry) => diaryRows(st, { diary: [{ kind: "spot", ...entry }], since: T0 }, diary, words, T0).at(-1).text;
-  assert.equal(line({ ground: "g", patch: "3-190" }), "Likes the grass best.", "the rock field");
-  assert.equal(line({ ground: "g", patch: "7-26" }), "Likes the meadow best.", "a meadow patch");
+  const homes = { "3-190": "rock field", "2-11": "fells", "4-7": "riverbank" };
+  for (const [patch, name] of Object.entries(homes)) {
+    assert.equal(line({ ground: "g", patch, home: true }), `Likes the ${name} best.`, patch);
+  }
+  const marks = Object.values(LANDMARKS).flat().map((one) => one.id);
+  assert.equal(new Set(marks).size, Object.keys(diary.spotMark).length, "one string for each landmark");
+  for (const id of marks) {
+    const text = line({ ground: "g", patch: "7-26", mark: id });
+    assert.match(text, /^Likes the [a-z ]+ best\.$/, id);
+    assert.ok(text.split(" ").length <= 6, text);
+    const own = spec.strings.nursery.land.landmark.names[id].replace(/^An? /, "").toLowerCase();
+    assert.equal(text.replace(/^Likes the | best\.$/g, ""), own, "the landmark's own name");
+  }
+  assert.equal(line({ ground: "g", patch: "7-26" }), "Likes the meadow best.", "a meadow patch, not at a landmark");
   assert.equal(line({ ground: "g" }), "Likes the meadow best.", "an entry from before has no patch");
+  assert.equal(line({ ground: "g", patch: "3-190" }), "Likes the grass best.", "a line written by the last build stays");
   assert.equal(line({ ground: "r", patch: "3-190" }), "Likes the rock field best.");
-  for (let at = 0; at < 3; at++) S.landOwn(st, mum, { ground: "g", patch: "2-11" }, [], T0);
-  assert.equal(mum.diary.find((entry) => entry.kind === "spot").patch, "2-11", "a new entry keeps the patch it was made on");
+  // written: the home ground, the landmark when she stands at it (near the picked one), neither on a meadow away from it
+  const place = { patch: "4-7", home: true };
+  st.patches = [{ id: "4-7", kind: "S02", landmark: "willow" }];
+  assert.deepEqual(spotWhere(st, "4-7", 22.5, 12.5), { ...place, mark: "willow" }, "two tiles from the willow");
+  assert.deepEqual(spotWhere(st, "4-7", 3.5, 3.5), { ...place, mark: null }, "far from it");
+  for (let n = 0; n < 3; n++) S.landOwn(st, mum, { ground: "g", ...spotWhere(st, "4-7", 22.5, 12.5) }, [], T0);
+  const written = mum.diary.find((entry) => entry.kind === "spot");
+  assert.deepEqual(written, { kind: "spot", turn: st.turn | 0, at: T0, ground: "g", patch: "4-7", home: true, mark: "willow" });
+  assert.equal(line(mum.diary[0]), "Likes the willow best.");
+});
+
+test("the away line names the same places: a home ground, a landmark, the meadow", () => {
+  const away = frame.idle.strings.away, count = (doing) => 2 + doing.split(" ").length;   // the land and the name count one each
+  for (const [patch, name] of [["3-190", "rock field"], ["2-11", "fells"], ["4-7", "riverbank"]]) {
+    assert.equal(away.spotHome[patch], `found the ${name}`);
+  }
+  for (const id of Object.keys(away.spotMark)) assert.ok(count(away.spotMark[id]) <= away.words, id);
+  assert.deepEqual(Object.keys(away.spotMark), Object.keys(diary.spotMark));
 });
 
 test("who she ranges with: one count for the pair, a line in both diaries, her first companion only", () => {

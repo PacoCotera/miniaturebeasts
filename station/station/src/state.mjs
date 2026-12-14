@@ -146,11 +146,13 @@ export function diaryNote(st, mibi, entry, now = Date.now()) {
 // mibi (`spots` by ground letter; `ranged` by the other's id, kept on the one with the lower id so a pair has one count).
 export const OWN_MINUTES = 3;
 const hasNote = (mibi, kind) => (mibi.diary ?? []).some((entry) => entry.kind === kind);
-function ownSpot(st, mibi, ground, now, patch) {
+// `where`: { patch, home (her patch is a home ground), mark (the landmark she stands at) }; each is kept on the entry only when it holds.
+function ownSpot(st, mibi, ground, now, where) {
   if (!ground || hasNote(mibi, "spot")) return false;
   const spots = mibi.spots ?? (mibi.spots = {});
   if ((spots[ground] = (spots[ground] | 0) + 1) < OWN_MINUTES) return false;
-  diaryNote(st, mibi, { kind: "spot", ground, ...(patch ? { patch } : {}) }, now);
+  const kept = Object.fromEntries(["patch", "home", "mark"].filter((key) => where[key]).map((key) => [key, where[key]]));
+  diaryNote(st, mibi, { kind: "spot", ground, ...kept }, now);
   return true;
 }
 function ownCompany(st, mibi, other, now) {
@@ -164,8 +166,8 @@ function ownCompany(st, mibi, other, now) {
   }
   return wrote;
 }
-export function landOwn(st, mibi, { ground, patch = null }, nearIds, now = Date.now()) {
-  let wrote = ownSpot(st, mibi, ground, now, patch);
+export function landOwn(st, mibi, { ground, ...where }, nearIds, now = Date.now()) {
+  let wrote = ownSpot(st, mibi, ground, now, where);
   for (const id of nearIds) wrote = ownCompany(st, mibi, mibiById(st, id), now) || wrote;
   return wrote;
 }
