@@ -275,6 +275,7 @@
     }
   },
   "firstMinutes": 3,
+  "maxPerRoom": 3,
   "sizes": {
     "front": {
       "ring": [
@@ -345,7 +346,7 @@
         },
         {
           "size": "back",
-          "x": 700,
+          "x": 690,
           "foot": 548
         },
         {
@@ -361,7 +362,7 @@
         {
           "size": "back",
           "x": 610,
-          "foot": 488
+          "foot": 500
         }
       ]
     }
@@ -375,6 +376,7 @@
     "rowTime": "{min} min",
     "plate": "{Name} · {min} min",
     "taken": "That spot is taken",
+    "full": "This room is full: three features",
     "done": "The {name} is built.",
     "newLine": "{Name}'s page has a new line.",
     "written": "written: {what}",
@@ -464,7 +466,7 @@
         ],
         "hold": [
           24,
-          26,
+          0,
           84
         ],
         "body": [
@@ -543,7 +545,7 @@
         ],
         "hold": [
           17,
-          18,
+          0,
           60
         ],
         "body": [
@@ -585,7 +587,7 @@
         "sortRow": 34,
         "hold": [
           24,
-          26,
+          0,
           84
         ]
       },
@@ -618,7 +620,7 @@
         "sortRow": 23,
         "hold": [
           17,
-          18,
+          0,
           60
         ]
       }
@@ -653,7 +655,7 @@
         "sortRow": 30,
         "hold": [
           24,
-          26,
+          0,
           84
         ]
       },
@@ -686,7 +688,7 @@
         "sortRow": 20,
         "hold": [
           17,
-          18,
+          0,
           60
         ]
       }
@@ -721,7 +723,7 @@
         "sortRow": 36,
         "hold": [
           24,
-          26,
+          0,
           84
         ]
       },
@@ -754,7 +756,7 @@
         "sortRow": 25,
         "hold": [
           17,
-          18,
+          0,
           60
         ]
       }
@@ -789,7 +791,7 @@
         "sortRow": 176,
         "hold": [
           24,
-          26,
+          0,
           84
         ]
       },
@@ -822,7 +824,7 @@
         "sortRow": 123,
         "hold": [
           17,
-          18,
+          0,
           60
         ]
       }

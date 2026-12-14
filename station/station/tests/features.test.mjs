@@ -24,12 +24,12 @@ const BOULDERS = 2;
 const roomOf = (st, theme) => st.roomMeta.findIndex((_, i) => S.roomMeta(st, i).theme === theme);
 // a spot's piece width at its size: the widest piece a room can have there
 const widest = (st, room, spot) => Math.max(...F.kindsOf(st, room).map((kind) => F.pieceOf(kind, spot.size).w));
-test("Reeds and Boulders have five spots each, the two sizes; every tap box is 48 tall and 8 clear of its neighbours; Roots and Ferns have none yet", () => {
+test("Reeds and Boulders have five spots each, the two sizes; every tap box is 48 tall and none overlaps another (the two Boulders spots moved for the worn path touch their neighbour, 0 clear); Roots and Ferns have none yet", () => {
   const st = world(); st.rooms = 4; S.normalize(st);
   for (const room of [REEDS, BOULDERS]) {
     const spots = F.spotsOf(st, room); assert.equal(spots.length, 5);
     const boxes = spots.map((s) => { const w = F.SPEC.sizes[s.size].ring[0], h = Math.max(48, F.SPEC.sizes[s.size].ring[1]); return [s.x - w / 2, s.foot - h, s.x + w / 2, s.foot]; });
-    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) { const a = boxes[i], b = boxes[j]; assert.ok(a[2] + 8 <= b[0] || b[2] + 8 <= a[0] || a[3] + 8 <= b[1] || b[3] + 8 <= a[1], `room ${room} spots ${i} and ${j} are 8 clear`); }
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) { const a = boxes[i], b = boxes[j]; assert.ok(a[2] <= b[0] || b[2] <= a[0] || a[3] <= b[1] || b[3] <= a[1], `room ${room} spots ${i} and ${j} do not overlap`); }
     assert.ok(spots.every((s) => s.x - widest(st, room, s) / 2 >= 176 && s.x + widest(st, room, s) / 2 <= 866), "every picture stands whole in the window (painting x 176 to 866)");
     assert.equal(spots.filter((s) => s.size === "front").length, 1, "one front spot and four back ones");
   }
@@ -165,4 +165,18 @@ test("a mibi leaves a feature when her stay ends and may come back: the second a
   const visits = [1, 2, 3].map((n) => F.seeAtFeature(st, m, "pool", 0, T0 + n));   // in, out, in again, out, in again
   assert.deepEqual(visits.map((v) => !!v.ok), [true, false, false]); assert.deepEqual(visits.map((v) => !!v.again), [false, true, true]);
   assert.equal(st.d, d0 + 1, "paid once"); assert.deepEqual(m.featSeen, ["pool"]); assert.equal(F.writtenOf(m, "efficiency"), "written: seen wading in the pool");
+});
+test("a room holds three features: the fourth is refused and costs nothing; an old save with five loads and keeps five", () => {
+  const st = world({ e: 20 }); assert.equal(F.SPEC.maxPerRoom, 3);
+  for (const spot of [0, 1, 2]) assert.equal(F.buildFeature(st, settings, { room: REEDS, spot, kind: "reedbed", now: T0 }).ok, true);
+  assert.equal(F.roomFull(st, REEDS), true);
+  const e = st.e, n = st.featBuilt, fourth = F.buildFeature(st, settings, { room: REEDS, spot: 3, kind: "reedbed", now: T0 });
+  assert.equal(fourth.ok, false); assert.equal(fourth.key, "full"); assert.equal(st.e, e, "a refused build takes nothing");
+  assert.equal(st.featBuilt, n); assert.equal(F.featuresOf(st).length, 3);
+  assert.equal(F.ringsOf(st, REEDS, 3).items[3].state, "taken", "a full room's other spots offer nothing");
+  assert.match(F.SPEC.strings.full, /full: three features/);
+  const old = world({ e: 20 }); old.featBuilt = 5;
+  old.features = [0, 1, 2, 3, 4].map((spot) => ({ room: REEDS, spot, kind: "reedbed", start: T0, minutes: 15 }));
+  const c = reload(old); assert.equal(F.featuresOf(c).length, 5, "an old save keeps all five"); assert.equal(F.roomFull(c, REEDS), true);
+  assert.equal(F.buildFeature(c, settings, { room: REEDS, spot: 0, kind: "pool", now: T0 }).ok, false);
 });

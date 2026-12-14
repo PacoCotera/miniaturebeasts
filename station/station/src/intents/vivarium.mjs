@@ -179,7 +179,7 @@ function openFeat(host) {
   const state = viv(host), shown = host.st.face?.room ?? 0, spots = F.spotsOf(host.st, shown);
   if (!spots.length) return false;
   const free = spots.findIndex((_, i) => F.spotFree(host.st, shown, i));
-  if (free < 0) { host.say(F.SPEC.strings.taken); return true; }
+  if (free < 0) { host.say(F.roomFull(host.st, shown) ? F.SPEC.strings.full : F.SPEC.strings.taken); return true; }
   state.feat = { spot: free }; state.f = "spot." + free; return true;
 }
 // ✓ or a tap on a spot picks it, if it is free, and moves the ring to the row.
@@ -192,7 +192,8 @@ function pickSpot(host, shown, spot) {
 function buildKind(host, shown, kind) {
   const state = viv(host), built = F.buildFeature(host.st, host.settings, { room: shown, spot: state.feat.spot, kind, now: host.now() });
   if (!built.ok) {
-    host.say(built.key === "short" ? S.shortText(host.st, F.priceOf(host.st, host.settings, kind), 0, 0) : F.SPEC.strings.taken);
+    const price = F.priceOf(host.st, host.settings, kind);
+    host.say(built.key === "short" ? S.shortText(host.st, price, 0, 0) : F.SPEC.strings[built.key === "full" ? "full" : "taken"]);
     return;
   }
   state.feat = null; state.f = "room." + shown; host.save();

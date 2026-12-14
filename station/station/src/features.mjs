@@ -20,6 +20,8 @@ export const spotsOf = (st, room) => FEATURES.rooms[themeOf(st, room)]?.spots ??
 export const roomHas = (st, room) => FEATURES.rooms[themeOf(st, room)]?.has ?? "";
 export const featuresOf = (st) => (Array.isArray(st.features) ? st.features : []);
 export const featureAt = (st, room, spot) => featuresOf(st).find((feat) => feat.room === room && feat.spot === spot) ?? null;
+// A room holds `maxPerRoom` features (features.json); a save with more keeps them all, only a new one is refused.
+export const roomFull = (st, room) => featuresOf(st).filter((feat) => feat.room === room).length >= FEATURES.maxPerRoom;
 export const spotFree = (st, room, spot) => spot >= 0 && spot < spotsOf(st, room).length && !featureAt(st, room, spot);
 // The minutes a feature of this kind takes now: the very first ever built takes `firstMinutes`.
 export const minutesFor = (st, kind) => ((st.featBuilt | 0) === 0 ? FEATURES.firstMinutes : kindOf(kind).minutes);
@@ -29,6 +31,7 @@ export function buildBlock(st, settings, room, spot, kind) {
   if (!kindOf(kind) || !kindsOf(st, room).includes(kind)) return { key: "kind" };
   if (!(spot >= 0 && spot < spotsOf(st, room).length)) return { key: "spot" };
   if (featureAt(st, room, spot)) return { key: "taken" };
+  if (roomFull(st, room)) return { key: "full" };
   const price = priceOf(st, settings, kind);
   return S.canPay(st, price, 0, 0) ? null : { key: "short", short: ["e"] };
 }
@@ -169,7 +172,7 @@ export function regionOf(slot, st, room, light, now = Date.now()) {
 }
 // The rings while a spot is picked: every spot of the room, free, taken or picked (the one the ring is on).
 function ringState(st, room, spot, picked) {
-  if (!spotFree(st, room, spot)) return "taken";
+  if (!spotFree(st, room, spot) || roomFull(st, room)) return "taken";
   return spot === picked ? "picked" : "free";
 }
 export const ringsOf = (st, room, picked) => ({
