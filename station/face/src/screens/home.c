@@ -141,6 +141,26 @@ static int pick_start(wk_t *k, const char *id, int w, int h, int lv, int *ox, in
   if (have) { *ox = bx; *of = bf; *olv = blv; }
   return have;
 }
+/* the last resort when no draw is a stop: the seed's own pick among the free stops on main's floor (every 4 px along, every 6 rows),
+   so the household spreads and no one starts on the edge; the rows are the feet band cut to the glass; 0 when the floor has none */
+static int free_start(unsigned seed, int w, int *ox, int *of) {
+  int n = 0, pick = 0;
+  int gy = v_sk(sp(), hp("regions.glass.rect"), 1), gh = v_sk(sp(), hp("regions.glass.rect"), 3);
+  int lo = g_rlo > gy ? g_rlo : gy, hi = g_rhi < gy + gh - 1 ? g_rhi : gy + gh - 1;   /* the room view's band is open (home.c's setup): the rows are the glass's own */
+  if (hi < lo) return 0;
+  for (int pass = 0; pass < 2; pass++) {
+    int i = 0;
+    for (int f = lo; f <= hi; f += 6) {
+      for (int x = g_xlo; x + w <= g_xhi; x += 4) {
+        if (!gok(0, x, f, w, 0)) continue;
+        if (pass && i++ == pick) { *ox = x; *of = f; return 1; }
+        n += !pass;
+      }
+    }
+    if (!pass) { if (!n) return 0; pick = (int)(seed % (unsigned)n); }
+  }
+  return 0;
+}
 static void wk_init(wk_t *k, const char *id, unsigned seed, int w, int h, int stage, int pi) {
   memset(k, 0, sizeof *k); snprintf(k->id, sizeof k->id, "%s", id); k->seed = seed; k->s = seed; k->w = w; k->h = h; k->live = 1; k->done = 0; k->stage = stage; k->pi = pi;
   unsigned r = wr(k); int nl = room_levels(), lv = nl > 1 && r % (unsigned)g_lvin == 0 && raised_ok(id) ? 1 + (int)((r / (unsigned)g_lvin) % (unsigned)(nl - 1)) : 0;   /* one draw: the level (1 start in lvin, while the raised cap allows) */
@@ -148,7 +168,7 @@ static void wk_init(wk_t *k, const char *id, unsigned seed, int w, int h, int st
   int x = 32, feet = 300, ok = 0;
   if (g_stw > 0) ok = pick_start(k, id, w, h, lv, &x, &feet, &lv);
   else for (int i = 0; i < 8 && !ok; i++) { unsigned a = wr(k), b = wr(k); lvl_draw(lv, a, b, w, WIDE, WIDE, &x, &feet); ok = gok(lv, x, feet, w, 0) && !start_heap(x, feet, w, h); }
-  if (!ok) { lv = 0; lvl_draw(0, 0, 0, w, g_xlo, g_xlo, g_rlo, g_rhi, &x, &feet); }   /* all eight failed: main's leftmost point at its top */
+  if (!ok) { lv = 0; if (!free_start(seed, w, &x, &feet)) lvl_draw(0, 0, 0, w, g_xlo, g_xlo, g_rlo, g_rhi, &x, &feet); }   /* no draw found a stop: one of main's free stops by the seed, else main's leftmost point at its top */
   k->lv = k->tlv = lv; k->x = x; k->feet = feet; k->facing = (int)(wr(k) & 1u); k->idle = 25 + (int)(wr(k) % 38u); k->walking = 0;
 }
 /* a straight segment from where it stands to (tx, tf) */
@@ -758,7 +778,7 @@ static void mv_init(mv_t *m, const char *id, unsigned seed, const char *set, int
   int x = 32, feet = 300, ok = 0;
   for (int i = 0; i < 8 && !ok; i++) { unsigned a = mr(m), b = mr(m); lvl_draw(lv, a, b, m->fw, WIDE, WIDE, &x, &feet); ok = gok(lv, x, feet, m->fw, 0) && !start_heap(x, feet, m->fw, m->fh);   /* L4b2: a start lies on no other figure (more tries: the search is wider) */
     if (ok && want) for (int k = 0; k < ne; k++) if (earlier[k].want && in_spot(&earlier[k], x + m->fw / 2, feet)) ok = 0; }   /* at screen show, asleep: not in an earlier sleeper's spot */
-  if (!ok) { lv = 0; lvl_draw(0, 0, 0, m->fw, g_xlo, g_xlo, g_rlo, g_rhi, &x, &feet); }   /* all eight failed: main's leftmost point at its top */
+  if (!ok) { lv = 0; if (!free_start(seed, m->fw, &x, &feet)) lvl_draw(0, 0, 0, m->fw, g_xlo, g_xlo, g_rlo, g_rhi, &x, &feet); }   /* all eight failed: one of main's free stops by the seed, else main's leftmost point at its top */
   m->lv = m->tlv = lv; m->x = x; m->feet = feet; m->facing = (int)(mr(m) & 1u); m->rest = mv_rest_len(m); m->rested = 0;
   if (want) mv_to_asleep(m, (int)(seed % (unsigned)loop_period(&S->asleep))); else { mv_to_rest(m, 0); m->ct = (int)(seed % (unsigned)loop_period(&S->breathe)); m->cell = loop_cell(&S->breathe, m->ct); }
 }
