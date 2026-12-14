@@ -29,7 +29,7 @@ export function touch(host, on, spot) {
 }
 // The props' view of the moment up close.
 export const propsOf = (ui) => C.upCloseOf(ui);
-// Each frame: a hold that has lasted long enough finishes the moment; the sample is kept and the message says what it is.
+// Each frame: a hold that has lasted long enough finishes the moment; the sample is kept; the close view's card shows its line (no message over the strip).
 export function tick(host) {
   const care = careOf(host);
   if (!care || care.heldSince == null || care.moment.done) return;
@@ -38,5 +38,5 @@ export function tick(host) {
   const mibi = S.mibiById(host.st, +care.moment.id);
   care.heldSince = null;
   const done = mibi && C.finish(host.st, mibi, care.moment, now);
-  if (done?.ok) { host.say(C.lineOf(mibi, done.sample)); host.save(); }
+  if (done?.ok) host.save();
 }
