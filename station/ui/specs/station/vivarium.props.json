@@ -301,9 +301,12 @@
     "words": {
      "type": "string"
     },
+    "likes": {
+     "type": "string"
+    },
     "vigour": {
      "type": "string",
-     "description": "S5: the lower-vigour line (strings.state.vigourLower) on a row of its own under the state; absent otherwise"
+     "description": "S5: the lower-vigour line (strings.state.vigourLower), two short lines joined by a newline, in the card head under the look words; absent otherwise"
     },
     "picture": {
      "type": "string"

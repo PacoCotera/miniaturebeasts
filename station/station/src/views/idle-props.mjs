@@ -5,13 +5,25 @@
 import * as S from "../state.mjs";
 import { livingOf } from "./home-props.mjs";
 import { fill, spell } from "./words.mjs";
+import { measureRole } from "../../../ui/specs/measure.mjs";
 import * as N from "../nursery.mjs";
+import { awayNews, roundLine } from "../away.mjs";
 import { req as reqOf, ph as phOf } from "./requests.mjs";
 import { roomRegion, shownRoom } from "./room-props.mjs";
 
 
 // The line (frame.json idle.strings): the words of the one fact the rule gives (S.idleKey); none, empty. More than three crates read without a count; one mibi out is named, two or three are counted.
-export function idleLine(m, I) {
+// While you were away (away.mjs): after today's line, the news since the last touch, one at a time, round again.
+// m.idleAt is when Idle began; with none, today's line alone as before.
+export function idleLine(model, spec) {
+  const today = todayLine(model, spec), away = spec.strings.away, now = model.now ?? Date.now();
+  // the foot line's rect: a news line wider than it is left out
+  const line = model.metrics && model.frameSpec ? model.frameSpec.idle.regions.line : null;
+  const measure = line ? measureRole(model.metrics, model.frameSpec, "body") : null;
+  if (!away || !model.idleAt) return today;
+  return roundLine(today, awayNews(model.st, away, now, measure, line?.rect[2] ?? 0), away, model.idleAt, now);
+}
+function todayLine(m, I) {
   const T = I.strings, k = S.idleKey(m.st, m.sv, m.settings); if (!k) return T.none;
   if (k.key === "crates") return k.n > 3 ? T.crates.many : T.crates[k.n];
   if (k.key === "budGrowing") { const n = N.soonest(m.st, m.settings, m.now ?? Date.now()); return n !== null ? fill(T.budGrowing, { n: Math.max(1, n) }) : T.budGrowing.replace(/ · \{n\} min/, "");   // the soonest growing capsule's minutes left, the capsule's own words ("N min"); the same here or away: it is the capsule's own clock (owner #18)
@@ -20,10 +32,10 @@ export function idleLine(m, I) {
   return T[k.key];
 }
 
-export function idleBuild(m, frame) {
+export function idleBuild(m, frame, metrics = null) {   // metrics: the face's, to measure the foot line (away.mjs)
   const I = frame.idle, R = I.regions, requests = [], req = reqOf(requests);
   const ph = phOf(req, "its master (station-layouts.md, Placeholders on Idle)");
   const room = shownRoom(m.st, m.meet ?? null), lw = livingOf({ ...m, view: "idle", room, ui: { meet: m.meet ?? null } }, R, req, ph, frame.light);
   const region = roomRegion(req, room, m.light, { st: m.st, now: m.now }), vivarium = { picture: region.base };   // the room's painting of the light: the picture Idle shows whole and the Vivarium's whole shows rows 120 to 560 of; one request for both, so a light's painting is on the face once
-  return { props: { idle: true, regions: { vivarium, room: region, residents: lw.residents, ...(lw.travel ? { travel: lw.travel } : {}), ...(lw.bed ? { bed: lw.bed } : {}) }, frame: { idle: { line: idleLine(m, I) } } }, requests };
+  return { props: { idle: true, regions: { vivarium, room: region, residents: lw.residents, ...(lw.travel ? { travel: lw.travel } : {}), ...(lw.bed ? { bed: lw.bed } : {}) }, frame: { idle: { line: idleLine({ ...m, metrics, frameSpec: frame }, I) } } }, requests };
 }

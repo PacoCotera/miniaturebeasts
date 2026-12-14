@@ -194,7 +194,8 @@ function buildKind(host, shown, kind) {
   const state = viv(host), built = F.buildFeature(host.st, host.settings, { room: shown, spot: state.feat.spot, kind, now: host.now() });
   if (!built.ok) {
     const price = F.priceOf(host.st, host.settings, kind);
-    host.say(built.key === "short" ? S.shortText(host.st, price, 0, 0) : F.SPEC.strings[built.key === "full" ? "full" : "taken"]);
+    const key = built.key === "full" || built.key === "once" ? built.key : "taken";
+    host.say(built.key === "short" ? S.shortText(host.st, price, 0, 0) : F.SPEC.strings[key]);
     return;
   }
   state.feat = null; state.f = "room." + shown; host.save();

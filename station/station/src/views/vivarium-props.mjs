@@ -37,6 +37,13 @@ export function markOf(st, sv, m, settings, house = false) {
   return null;
 }
 // The looks line (§2): the looks on which it differs from the player's other mibis of its species (housed, carried and tucked away), in trait order, at most three; "your only {Species}" for a singleton; nothing for a twin
+// What her kind likes under her picture: "Likes rock ✓ · path · grass ✓ · shore" (the ones her room has are ticked);
+// "" for a mibi tucked away.
+export function likesLine(st, m, Sg, now) {
+  if (S.inStore(m)) return "";
+  const words = F.likesOf(st, m, now).map((like) => (F.CARD_WORD[like.word] ?? like.word) + (like.has ? Sg.card.tick : ""));
+  return fill(Sg.card.likes, { list: words.join(" \u00b7 ") });
+}
 export function looksLine(st, m, Sg) {
   const sp = S.speciesOf(m), fr = frameOf(sp), kin = living(st).filter((x) => S.speciesOf(x) === sp);
   if (kin.length < 2) return [fill(Sg.card.only, { Species: S.spName(m) })];
@@ -195,7 +202,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   } else if (cmb) {
     plates = platesOf(st, sv, cmb, settings, Sg, docked);
     const mk = S.inStore(cmb) ? (S.mibiStage(st, cmb, settings) === "elder" ? "elder" : "tucked") : markOf(st, sv, cmb, settings, true);
-    card = { state: "mibi", id: String(cmb.id), name: cmb.name, looks: looksLine(st, cmb, Sg), mark: markPic(mk), words: stateWords(st, sv, cmb, settings, Sg), ...(vigourLine(st, sv, cmb, Sg) ? { vigour: Sg.state.vigourLower } : {}), picture: pic(cmb, C144, "vivariumCard"), figure: figureOf(st, cmb, C144, settings, "vivariumCard") ?? [0, 0, C144[0], C144[1]],
+    card = { state: "mibi", id: String(cmb.id), name: cmb.name, looks: looksLine(st, cmb, Sg), likes: likesLine(st, cmb, Sg, m.now ?? Date.now()), mark: markPic(mk), words: stateWords(st, sv, cmb, settings, Sg), ...(vigourLine(st, sv, cmb, Sg) ? { vigour: Sg.state.vigourLower } : {}), picture: pic(cmb, C144, "vivariumCard"), figure: figureOf(st, cmb, C144, settings, "vivariumCard") ?? [0, 0, C144[0], C144[1]],
       plates: plates.map((p) => ({ id: p.id, verb: p.verb, price: p.price, held: p.held })), why: "" };
   } else card = { state: "none", name: "", looks: [], mark: "", words: "", picture: "", plates: [], why: "" };
   regions.card = card;
@@ -251,7 +258,7 @@ function featureLine(rules, at) {
   if (at.cur.startsWith("spot.")) return { ok: F.SPEC.strings.pick, subject: "", back: "", need: null };
   const words = F.buildWords(st, settings, kind), block = F.buildBlock(st, settings, at.shown, at.pick, kind);
   const line = { ok: words.ok, subject: "", back: "", need: words.time, price: words.price };
-  if (block && block.key === "full") { line.dim = true; line.need = F.SPEC.strings.full; }
+  if (block && (block.key === "full" || block.key === "once")) { line.dim = true; line.need = F.SPEC.strings[block.key]; }
   if (block && block.key === "short") {
     const price = F.priceOf(st, settings, kind), icons = S.shortIcons(st, price, 0, 0);
     line.dim = true; line.short = icons; line.need = fill(pods.strings.needMoreFrom[S.shortFrom(st, price, 0, 0)], { icons });

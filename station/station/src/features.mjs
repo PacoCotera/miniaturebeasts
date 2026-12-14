@@ -9,6 +9,7 @@
 import * as S from "./state.mjs";
 import FEATURES from "../../ui/specs/station/features.json" with { type: "json" };
 import { fill } from "./views/words.mjs";
+import { LIKES } from "./land.mjs";
 
 export const SPEC = FEATURES;
 export const KINDS = Object.keys(FEATURES.kinds);
@@ -22,6 +23,8 @@ export const featuresOf = (st) => (Array.isArray(st.features) ? st.features : []
 export const featureAt = (st, room, spot) => featuresOf(st).find((feat) => feat.room === room && feat.spot === spot) ?? null;
 // A room holds `maxPerRoom` features (features.json); a save with more keeps them all, only a new one is refused.
 export const roomFull = (st, room) => featuresOf(st).filter((feat) => feat.room === room).length >= FEATURES.maxPerRoom;
+// A kind already built or building in the room.
+export const hasKind = (st, room, kind) => featuresOf(st).some((feat) => feat.room === room && feat.kind === kind);
 export const spotFree = (st, room, spot) => spot >= 0 && spot < spotsOf(st, room).length && !featureAt(st, room, spot);
 // The minutes a feature of this kind takes now: the very first ever built takes `firstMinutes`.
 export const minutesFor = (st, kind) => ((st.featBuilt | 0) === 0 ? FEATURES.firstMinutes : kindOf(kind).minutes);
@@ -32,6 +35,7 @@ export function buildBlock(st, settings, room, spot, kind) {
   if (!(spot >= 0 && spot < spotsOf(st, room).length)) return { key: "spot" };
   if (featureAt(st, room, spot)) return { key: "taken" };
   if (roomFull(st, room)) return { key: "full" };
+  if (hasKind(st, room, kind)) return { key: "once" };   // a feature is built once in a room; a save with doubles keeps them
   const price = priceOf(st, settings, kind);
   return S.canPay(st, price, 0, 0) ? null : { key: "short", short: ["e"] };
 }
@@ -73,6 +77,28 @@ export function buildWords(st, settings, kind) {
     rowTime: fill(strings.rowTime, { min }),
   };
 }
+
+// --- a room's ground, what a kind likes, and at home ---------------------------------------------------------------------------
+// The land's ground letters, in the words a card and a feature's `likes` use (features.json kinds.<k>.likes).
+const GROUND_WORDS = new Map([["e", "reeds"], ["s", "shallow water"], ["h", "shore"], ["g", "grass"], ["p", "path"], ["r", "rock"]]);
+// The ground kinds a room has: its painting's own (rooms.<theme>.has, the words of the Add a feature header, "rock and grass") plus
+// the ground of each feature built there and done (one still being built adds none): a set of words.
+export function roomGround(st, room, now = Date.now()) {
+  const own = roomHas(st, room).split(" and ").map((word) => word.replace(/^(a|an|the) /, "")).filter(Boolean);
+  return new Set([...own, ...doneIn(st, room, now).map((feat) => kindOf(feat.kind).likes)]);
+}
+// On a card "shallow water" is "water", so an Azkon's five likes fit one line (the walkthrough's picture 4).
+export const CARD_WORD = { "shallow water": "water" };
+// What her kind likes, most liked first: [{ word, has }] for the room she stands in (the card's own list, the land's LIKES order).
+export function likesOf(st, mibi, now = Date.now()) {
+  const have = roomGround(st, mibi.room, now);
+  return (LIKES[S.speciesOf(mibi)] ?? LIKES.S01).map((letter) => {
+    const word = GROUND_WORDS.get(letter);
+    return { word, has: have.has(word) };
+  });
+}
+// At home: the room has her kind's first two likes. Changes nothing in play yet (the care moments will use it).
+export const atHome = (st, mibi, now = Date.now()) => likesOf(st, mibi, now).slice(0, 2).every((like) => like.has);
 
 // --- doing: a mibi at home at a feature ------------------------------------------------------------------------------------------
 // A kind's mibi is at the feature when it is done, in the same room, and her species has a behaviour there:

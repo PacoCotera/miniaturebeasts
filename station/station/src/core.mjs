@@ -224,8 +224,11 @@ export function tick(t, dt) {
 // A key goes to the face, which moves the ring or says an intent; the intent is the rule call (intents/*). The Dock key is the Caddy's, a world event and not a Station key: the host calls the frame's dock.
 // The Caddy's Dock key, a world event and never a Station key: it wakes Idle (the dither back, held) and docks or lifts. A Dock pressed in a hold is kept by the host and acts when the hold ends (host.mjs).
 // The first key or touch on Idle only wakes it (the dither back, held); the rest on your land leaves the player where they were.
+const stamp = () => { UI.touchWall = Date.now(); };   // the wall time of the last touch or key (away.mjs: what counts as new)
 function wakeIdle(H) {
   UI.idle = false; UI.landRest = null; FX.wake = clock.now; hooks.wake();
+  // a touch or any key clears what Idle said of the time away (away.mjs), and is kept
+  if (G.st) { G.st.touchedAt = Date.now(); H.save(); }
   const w = SPECS.frame.idle.wake; H.play({ kind: "dither", target: "stage", ms: w.transition.ms, hold: motion() ? w.hold : 0 });
 }
 // A key, a touch or a drag on the rest on your land only wakes it.
@@ -244,7 +247,7 @@ function doorKey(key, host) { if (key === "dock") { dockKey(); return true; } if
 function actNow(k) {
   const H = CORE.host, FACE = CORE.face;
   if (!G.ready || !FACE) return;
-  clock.now = performance.now(); UI.lastInput = clock.now; UI.homeSaid = null; if (UI.answer && k !== "call") UI.answerAt = clock.now;   // a press keeps Call's answer up for 8 s more
+  clock.now = performance.now(); UI.lastInput = clock.now; stamp(); UI.homeSaid = null; if (UI.answer && k !== "call") UI.answerAt = clock.now;   // a press keeps Call's answer up for 8 s more
   if (H.holding()) { if (k !== "dock") { FACE.key(k); pump(); } else H.pendingDock = !H.pendingDock; return; }   // an event holds input: the face says only a room key, which the host keeps (the last one) and dispatches when the hold ends, and drops during Home's rest (host.mjs); a Dock key is kept too (two presses cancel) and acts when the hold ends
   syncProps();
   if (doorKey(k, H)) return;
@@ -261,7 +264,7 @@ export function tap(x, y) {
   const host = CORE.host, face = CORE.face;
   if (!G.ready || !face || host.holding()) return;
   syncProps();
-  clock.now = performance.now(); UI.lastInput = clock.now; UI.homeSaid = null; if (UI.answer) UI.answerAt = clock.now;
+  clock.now = performance.now(); UI.lastInput = clock.now; stamp(); UI.homeSaid = null; if (UI.answer) UI.answerAt = clock.now;
   if (wakesRest(host)) return;
   FX.msg = ""; UI.arrival = null;
   face.tap(x, y); pump();
@@ -272,7 +275,7 @@ export function drag(startX, startY, gesture, travel, travelX) {
   const host = CORE.host, face = CORE.face;
   if (!G.ready || !face || host.holding()) return;
   syncProps();
-  clock.now = performance.now(); UI.lastInput = clock.now;
+  clock.now = performance.now(); UI.lastInput = clock.now; stamp();
   if (wakesRest(host)) return;
   face.drag(Math.round(startX), Math.round(startY), gesture, Math.round(travel), Math.round(travelX)); pump();
 }
