@@ -2,7 +2,7 @@
 // the Station's part of that save (`st`, written by the Station, read here only). The recorder (record-ref-9e.mjs) asks for them in order.
 import { hatch_in_station } from './hatch-op.mjs';
 
-const cargo_of = (a, w) => w.__mb.S.exp.cargo.pods.map((q) => ({ id: q.id, how: q.how || 'ground', g: q.g, gs: q.gs, k: q.k || null, d: q.got ? q.got.d : null, loika: q.loika == null ? null : String(q.loika), nm: q.nm || null, bx: q.loika == null ? null : q.bx, by: q.loika == null ? null : q.by }));
+const cargo_of = (a, w) => w.__mb.S.exp.cargo.pods.map((q) => ({ id: q.id, how: q.how || 'ground', g: q.g, gs: q.loika == null ? q.gs : null, k: q.k || null, d: q.got ? q.got.d : null, loika: q.loika == null ? null : String(q.loika), nm: q.nm || null, bx: q.loika == null ? null : q.bx, by: q.loika == null ? null : q.by }));
 const stored_of = (a, w) => JSON.parse(w.localStorage.getItem(w.__mb.SAVE_KEY));
 
 export function ref_lines(ref, rec) {
