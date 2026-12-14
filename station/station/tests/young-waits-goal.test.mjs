@@ -8,6 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setFrames } from "../src/genome.mjs";
 import { withSeals } from "./fixtures/sealed.mjs";
+import { oneStation } from "./fixtures/one-pod.mjs";
 import * as S from "../src/state.mjs";
 import { goalWords } from "../src/views/goal-words.mjs";
 import { G, UI, SPECS } from "../src/game.mjs";
@@ -19,7 +20,7 @@ const J = (f) => JSON.parse(readFileSync(path.join(sdir, f), "utf8")), frame = J
 const T0 = 1_000_000;
 
 function hatched() {   // a fresh game: the first pod grown and opened; the young waits in her capsule
-  const st = S.newStation("w1", 0, T0); S.normalize(st);
+  const st = oneStation("w1", 0, T0); S.normalize(st);
   assert.ok(S.growPod(st, st.tray[0], S.DEFAULT_SETTINGS, T0).ok); S.skipBud(st, S.DEFAULT_SETTINGS);
   const o = S.openBud(st, { v: 10, carried: [], carryReqs: [] }, S.DEFAULT_SETTINGS, T0 + 3_600_000); assert.ok(o.ok);
   return { st, young: o.mibi };
