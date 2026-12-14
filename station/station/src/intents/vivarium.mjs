@@ -256,7 +256,7 @@ export function intent(h, target, verb, first = false) {
   if (target === "room.land") { openLand(h); return; }   // the Your land tab: the land view; ← comes back to the room, the ring on the tab (landBack holds the room as it was)
   if (target === "room.new") { if (S.roomPrice(h.st, h.settings) !== null) openPanel(h, "vivarium", "addRoom"); return; }   // the panel opens short of Energy too, its Add card dimmed
   if (/^plate\./.test(target ?? "")) { plateDo(h, target, null, first); return; }
-  const m = S.mibiById(h.st, idOf(target)); if (m && C.isOn(v.care, h.now()) && v.care.id === String(m.id)) { const moment = v.care; h.at(0, () => openCare(h, m, moment)); return; }   // the ring is on her: ✓ stays with her (picture 6)
+  const m = S.mibiById(h.st, idOf(target)); if (m && C.isOn(v.care, h.now()) && v.care.id === String(m.id)) { openCare(h, m, v.care); return; }   // the ring is on her: ✓ stays with her (picture 6)
   if (m) { const held = pickHeld(h.st, h.sv, m, h.settings, Sg(h), S.docked(h.st)); if (held) heldSay(h, held, m); else { h.ui.hab.id = m.id; h.ui.hab.f = "resident"; v.last = m.id; openPage(h, m, 0, "vivarium"); } }   // ✓ on a mibi in the room: look closer, her page (station step 2); ← comes back to the room with the ring on her. Take along, Tuck away, Breed and Return stay on the list's card (the green key)
 }
 // The Add the room card's act (panel.json addRoom): the rule spends ⚡ and adds the room, the room view shows the new room empty with the ring on its chip, and the plate says it is ready.
