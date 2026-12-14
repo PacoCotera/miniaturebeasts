@@ -149,7 +149,9 @@ static void feat_panel(const char *cur) {
 /* ---- the card (regions.card) ---- */
 /* a state said on one line of its own under the portrait (an elder: "Elder · 7 generations below"): its words carry a newline between the parts; the plates stand lower by one line */
 static int card_wide(void) { return !strcmp(v_pstr("regions.card.state"), "mibi") && strchr(v_pstr("regions.card.words"), '\n') != NULL; }
-static void plate_box(int k, int r[4]) { v_srect(V, "regions.card.plates.first", r); r[1] += k * v_si(V, "regions.card.plates.pitch", 36) + (card_wide() ? v_si(V, "regions.card.state.wideShift", 22) : 0); }
+/* S5: a mibi of lower vigour has a row of her own under the state */
+static int card_vigour(void) { return !strcmp(v_pstr("regions.card.state"), "mibi") && *v_pstr("regions.card.vigour"); }
+static void plate_box(int k, int r[4]) { v_srect(V, "regions.card.plates.first", r); r[1] += k * v_si(V, "regions.card.plates.pitch", 36) + ((card_wide() + card_vigour()) * v_si(V, "regions.card.state.wideShift", 22)); }
 /* a state's words: each part up to a newline wrapped by itself (an elder's "Elder" and "7 generations below" are two lines), the lines one after another, NUL-ended, at most `max` in all */
 static int wrap_parts(const char *s, int w, const char *role, char *out, int cap, int max) {
   int n = 0, used = 0; char part[96];
@@ -192,6 +194,10 @@ static void card_words(const char *cur) {
     else if (*wb) { int wr[4]; v_srect(V, "regions.card.state.words", wr); char b2[240]; int n2 = wrap_parts(wb, wr[2], "small", b2, sizeof b2, v_si(V, "regions.card.state.lines", 2)); const char *q2 = b2;
       if (has(mkb)) { int ms[2] = { 16, 16 }; v_asset_size(mkb, ms); v_name("card.mark"); pic("card.mark", mkb, v_si(V, "regions.card.state.markX", 880) + (16 - ms[0]) / 2, y + 1 + (16 - ms[1]) / 2, ms[0], ms[1]); }
       for (int i = 0; i < n2; i++) { v_region("card.state", LAYER_TYPE); v_say(v_fmt("card.state.%d", i), q2, wr[0], y, V_ANCHOR_LINE, "small", "pane", V_ALIGN_LEFT); q2 += strlen(q2) + 1; y += lp; } }
+    if (card_vigour()) {
+      int vr[4]; v_srect(V, "regions.card.state.wide", vr); v_region("card.vigour", LAYER_TYPE);
+      int y = vr[1] + card_wide() * v_si(V, "regions.card.state.wideShift", 22);
+      v_say("card.vigour.0", v_pstr("regions.card.vigour"), vr[0], y, V_ANCHOR_LINE, "small", "pane", V_ALIGN_LEFT); }
   }
   for (int k = 0, n = v_plen("regions.card.plates"); k < n; k++) {
     char base[40]; snprintf(base, sizeof base, "regions.card.plates.%d", k); int r[4]; plate_box(k, r); int held = v_pbool(v_fmt("%s.held", base), 0);

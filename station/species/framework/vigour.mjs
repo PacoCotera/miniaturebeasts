@@ -19,6 +19,8 @@ export function parentsKinship(x) {
 }
 export const vigourOfF = (F) => round6(Math.max(VIGOUR_FLOOR, 1 - VIGOUR_SLOPE * Math.max(0, F || 0)));
 export const vigourOf = (x) => vigourOfF(parentsKinship(x));
+// How far below full she is, 0 (full) to 100 (the lowest): the room view's walk rests her more by this share.
+export const restLowOf = (x) => Math.round(100 * (1 - vigourOf(x)) / (1 - VIGOUR_FLOOR));
 // The minutes a pod grows, from the base minutes and her vigour (rounded up to a whole minute).
 export const podMinutes = (baseMinutes, vigour) => Math.ceil(round6(baseMinutes * (2 - vigour)));
 // The strength of her partner skill, from the skill's own strength.

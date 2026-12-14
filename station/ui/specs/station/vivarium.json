@@ -70,6 +70,7 @@
   "walk": {
    "raisedDiv": 3,
    "levelOneIn": 4,
+   "restMore": 200,
    "speed": {
     "juvenile": [
      2,
@@ -1419,6 +1420,7 @@
    "elder": "Elder",
    "below": "{count} generations below",
    "belowOne": "1 generation below",
+   "vigourLower": "Vigour: lower. She rests more.",
    "tucked": "since turn {n}"
   },
   "why": {

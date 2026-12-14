@@ -128,6 +128,12 @@
      "items": { "type": "object", "additionalProperties": false, "required": ["kind", "idx", "mode"], "properties": { "kind": { "type": "string" }, "idx": { "type": "integer" }, "mode": { "enum": ["in", "on", "along"] } } },
      "description": "S5 (features.json kinds.<k>.doing): the behaviours this mibi has at the done features of this room, one entry each: the feature's kind, the behaviour's index in her kind's list and its mode (in: stands in it; on: stands on it; along: walks across it); the face's walk may take her to a free one of that kind"
     },
+    "restLow": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100,
+     "description": "S5: how far her vigour is below full, 1 to 100 (100 the lowest); absent at full. The room view's walk rests her more by this share"
+    },
     "enter": {
      "enum": [
       "edge"
@@ -294,6 +300,10 @@
     },
     "words": {
      "type": "string"
+    },
+    "vigour": {
+     "type": "string",
+     "description": "S5: the lower-vigour line (strings.state.vigourLower) on a row of its own under the state; absent otherwise"
     },
     "picture": {
      "type": "string"
