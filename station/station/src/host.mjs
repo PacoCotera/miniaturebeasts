@@ -53,7 +53,6 @@ import { assetEntry, asset as assetOf, dropAsset } from "../../ui/assets.mjs";
 import { policyOf } from "../../ui/asset-policy.mjs";
 import { pinnedPictures } from "../../ui/specs/derive.mjs";
 import { footOf } from "./moving.mjs";
-
 // ---- the pictures ----
 // A picture's pixels for the face: RGBA, straight alpha, with its slice and tile when it is a nine-slice, and its status. `env` reaches the builders (palette lookup).
 let ENV = null;
@@ -304,7 +303,8 @@ export function screenProps(plate) {
   const screen = UI.screen, light = lightNow();   // the light is read once per sync: the props and the pictures dropped after them agree on it
   if (shownLight !== light) { if (shownLight) { dropLight(shownLight); for (const id of roomPictureIds(shownRoomNow(), shownLight)) if (STEP_ID.test(id)) dropAsset(id); } shownLight = light; }   // a step's room pictures are derived: the last step's are dropped (the paintings stay)   // one light's graded residents in the manifest (fix 7): re-derived from the cached master if a light returns
   if (UI.idle) {   // Idle: the whole screen, no frame but its line (frame.json idle): the living window's people, the painting's slot and the one line
-    const rest = UI.landRest, idle = { st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, meet: UI.meet, ...living() };
+    const rest = UI.landRest, idleAt = UI.idleAt, now = Date.now();   // idleAt, now: the rest line's news (away.mjs)
+    const idle = { st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, meet: UI.meet, idleAt, now, ...living() };
     const body = rest ? podsBody(rest.pods) : idleBuild(idle, SPECS.frame);   // resting on your land: the close view alone
     registerPictures(body.requests, { podById, frameOf, mibiGenome: (id) => mibiById(id)?.genome });
     const ids = new Set(body.requests.map((r) => r.id)); walk(body.props, ids);

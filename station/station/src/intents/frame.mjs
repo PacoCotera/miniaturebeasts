@@ -153,6 +153,10 @@ export function idleTick(h, t, idleMs) {
 }
 // The idle timer's enter (frame.json idle.enter): the dither closes over the stage for 180 ms with input held, and Idle shows at its end; with reduced motion it is a cut, Idle on this frame, hold 0.
 export function enterIdle(h) {
+  // what happened after the last touch is what Idle says of the time away (away.mjs); a save from before, never touched: nothing counts
+  const touched = h.ui.touchWall || h.st?.touchedAt;
+  if (touched > 0) { h.st.touchedAt = touched; h.save(); }
+  h.ui.idleAt = Date.now();
   h.ui.landRest = openRest(h);   // the choice in Settings: your land (somebody lives there) or a room, as today
   // the overlays close before Idle starts
   h.ui.hab.namer = null; h.ui.pods.namer = null; h.ui.hab.placer = null; h.ui.hab.hatchcard = null; h.ui.panel = null; h.ui.answer = false;
@@ -165,7 +169,9 @@ export function enterIdle(h) {
 }
 // The first press on Idle only wakes the screen (a landed painting shows from here); the Dock key is a world event: it wakes and docks.
 // any key wakes the room (station step 4): the ring on one who lives in it; the Home key wakes to Settings (its only door in play), and ← there goes to the room
-export function wake(h, verb) { h.ui.idle = false; h.ui.landRest = null; if (verb !== "dock") h.goto(verb === "settings" ? "settings" : "home", 0, { cut: true }); return verb === "dock" ? dock(h, true) : { ok: true, woke: true }; }
+export function wake(h, verb) {
+  if (h.st) h.st.touchedAt = Date.now();   // a wake clears what Idle said of the time away (away.mjs)
+  h.ui.idle = false; h.ui.landRest = null; if (verb !== "dock") h.goto(verb === "settings" ? "settings" : "home", 0, { cut: true }); return verb === "dock" ? dock(h, true) : { ok: true, woke: true }; }
 // The verbs a face intent carries to the frame's functions: "room:<key>" | "wake". The Dock key is not a face verb: the host calls dock(h) itself.
 export function intent(h, target, verb) {
   if (verb && verb.startsWith("room:")) return roomKey(h, verb.slice(5));
