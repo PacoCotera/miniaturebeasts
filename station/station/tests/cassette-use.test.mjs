@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setFrames } from "../src/genome.mjs";
 import { withSeals } from "./fixtures/sealed.mjs";
+import { oneStation } from "./fixtures/one-pod.mjs";
 import * as S from "../src/state.mjs";
 import * as U from "../src/cassette-use.mjs";
 import { makeCassette } from "../../species/framework/cassette.mjs";
@@ -15,7 +16,7 @@ setFrames(withSeals(readdirSync(fdir).filter((f) => f.startsWith("species-")).ma
 const CROWN = "appearance.attitude";
 
 function world() {
-  const st = S.newStation("w1", 0, 1000); S.normalize(st);
+  const st = oneStation("w1", 0, 1000); S.normalize(st);
   const pod = st.tray[0], fr = S.frameFor(pod);
   const have = pod.genome.loci[CROWN][1], want = fr.loci.find((l) => l.id === CROWN).alleles.find((a) => a !== have);
   const made = makeCassette(fr, { [CROWN]: want }); assert.ok(made.cassette, made.refused);
@@ -32,7 +33,7 @@ test("a kept cassette goes in a found pod of its kind, leaves the shelf, and one
   assert.equal(U.putIn(st, pod, key).ok, false, "gone from the shelf");
   assert.equal(U.takeOut(st, pod).ok, true);
   assert.deepEqual([st.cassettes.length, pod.cassette], [1, undefined]);
-  assert.equal(st.s, S.newStation("w1", 0, 1000).s, "nothing spent");
+  assert.equal(st.s, oneStation("w1", 0, 1000).s, "nothing spent");
 });
 
 test("another kind, a second cassette, and a pod of two parents that is not a cross do not take it", () => {
@@ -61,7 +62,7 @@ test("growing with it writes the unmet mate's copy, spends 2 Essence, uses it up
 
 test("a pod without a cassette grows as before, and a used cassette is not kept again at the next dock", () => {
   const plain = world(); const free = U.growPod(plain.st, plain.pod, S.DEFAULT_SETTINGS, 1000);
-  assert.equal(free.ok, true); assert.equal(plain.st.s, S.newStation("w1", 0, 1000).s);
+  assert.equal(free.ok, true); assert.equal(plain.st.s, oneStation("w1", 0, 1000).s);
   const { st, pod, sv } = world(); st.s = 5;
   U.putIn(st, pod, "7:0"); assert.equal(S.keepCassettes(st, sv), 0, "in a pod: not kept again");
   U.growPod(st, pod, S.DEFAULT_SETTINGS, 1000);

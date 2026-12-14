@@ -8,6 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setFrames } from "../src/genome.mjs";
 import { withSeals } from "./fixtures/sealed.mjs";
+import { oneStation } from "./fixtures/one-pod.mjs";
 import * as S from "../src/state.mjs";
 import { goalWords } from "../src/views/goal-words.mjs";
 import { G, UI, SPECS } from "../src/game.mjs";
@@ -20,7 +21,7 @@ const sv = () => ({ v: 10, wid: "w1", turn: 0, carried: [], carryReqs: [] });
 
 // a fresh game (no mibi: the room is empty) in the state the line speaks of; the second pod grows in capsule 1 when `second`
 function game(state) {
-  const st = S.newStation("w1", 0, Date.now()); S.normalize(st);
+  const st = oneStation("w1", 0, Date.now()); S.normalize(st);
   if (state !== "toGrow") assert.ok(S.growPod(st, st.tray[0], S.DEFAULT_SETTINGS, Date.now()).ok);
   if (state === "ready" || state === "young") S.skipBud(st, S.DEFAULT_SETTINGS);
   if (state === "young") assert.ok(S.openBud(st, { v: 10, carried: [], carryReqs: [] }, S.DEFAULT_SETTINGS, Date.now()).ok);

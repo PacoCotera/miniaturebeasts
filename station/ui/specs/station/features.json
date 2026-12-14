@@ -378,6 +378,7 @@
     "taken": "That spot is taken",
     "once": "Already in this room",
     "full": "This room is full: three features",
+    "all": "This room has all its features",
     "done": "The {name} is ready.",
     "newLine": "{Name}'s page has a new line.",
     "written": "written: {what}",

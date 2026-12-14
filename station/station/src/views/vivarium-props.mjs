@@ -12,7 +12,7 @@ import { ownLooks } from "../looks.mjs";
 import { fill } from "./words.mjs";
 import { growIn } from "../age-words.mjs";
 import * as F from "../features.mjs";
-import { footOf, spotsOf, roomFull, SPEC as FEAT } from "../features.mjs";
+import { footOf, spotsOf, roomClosed, SPEC as FEAT } from "../features.mjs";
 import { req as reqOf, slot as slotOf, ph as phOf } from "./requests.mjs";
 
 const sizeOf = (id) => id.match(/-(\d+)x(\d+)$/).slice(1).map(Number);
@@ -268,7 +268,10 @@ function featureLine(rules, at) {
 // The ring is on the shown room's own tab and the room has a spot: ✓ opens Add a feature.
 const onFeatureTab = (st, cur) => cur === "room." + (st.face?.room ?? 0) && spotsOf(st, st.face?.room ?? 0).length > 0;
 // The foot on the room's own tab: Add a feature, or in a full room the words that it is full and no way in.
-const featTabFoot = (st) => (roomFull(st, st.face?.room ?? 0) ? { subject: FEAT.strings.full } : { ok: FEAT.strings.title });
+const featTabFoot = (st) => {
+  const why = roomClosed(st, st.face?.room ?? 0);
+  return why ? { subject: FEAT.strings[why] } : { ok: FEAT.strings.title };
+};
 // While she does a feature's behaviour: "<Name> · wading in the pool" where the line says what she is doing ("" for anyone else).
 const wadingFoot = (mibi, wading) => (mibi && wading && String(mibi.id) === String(wading.id) ? footOf(mibi, wading.kind, wading.idx) : "");
 // The bottom line (vivarium.json bottomLine): ✓ names its act with the name; no context line; no ← word: in the room ← does nothing

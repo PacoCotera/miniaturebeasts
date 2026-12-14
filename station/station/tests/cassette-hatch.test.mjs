@@ -8,6 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setFrames, frameOf, traitState } from "../src/genome.mjs";
 import { withSeals } from "./fixtures/sealed.mjs";
+import { oneStation } from "./fixtures/one-pod.mjs";
 import * as S from "../src/state.mjs";
 import * as U from "../src/cassette-use.mjs";
 import * as N from "../src/nursery.mjs";
@@ -23,7 +24,7 @@ const LAYOUT = "appearance.marking-layout";
 const settings = { ...S.DEFAULT_SETTINGS, economy: "decided", rooms: 2 };
 
 function world(looks) {
-  const st = S.newStation("w1", 0, 1000); S.normalize(st); st.s = 9;
+  const st = oneStation("w1", 0, 1000); S.normalize(st); st.s = 9;
   const pod = st.tray[0], fr = S.frameFor(pod), made = makeCassette(fr, looks(fr, pod)); assert.ok(made.cassette, made.refused);
   S.keepCassettes(st, { cassettes: [{ no: 0, seed: 7, owner: 3, name: "Hazel", words: ["patches"], cassette: made.cassette }] });
   assert.ok(U.putIn(st, pod, "7:0").ok);
@@ -47,7 +48,7 @@ test("a young grown with a cassette keeps whose it was and which copy it wrote; 
 test("the hatch card names the copies the cassette gave her in one line; a young without one has no line", () => {
   const { st, pod } = world(patches), young = hatch(st, pod), props = hatchcardBuild({ st, settings, mibi: young }, spec);
   assert.equal(props.overlay.regions.cassette, "From Hazel's cassette: one copy of markings: patches");
-  const plain = S.newStation("w2", 0, 1000); S.normalize(plain); plain.s = 9; const p2 = plain.tray[0], young2 = hatch(plain, p2);
+  const plain = oneStation("w2", 0, 1000); S.normalize(plain); plain.s = 9; const p2 = plain.tray[0], young2 = hatch(plain, p2);
   assert.equal(hatchcardBuild({ st: plain, settings, mibi: young2 }, spec).overlay.regions.cassette, "", "no cassette, no line");
 });
 
