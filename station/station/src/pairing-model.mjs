@@ -74,7 +74,7 @@ const chipsOf = (Sg, goal, aim) => (m) => (goal ? goalChips(Sg, goal, m) : aim ?
 // What one face says: its chips and its rest.
 export function faceOf(st, Sg, chips, m, other, now) {
   const left = S.restMinutesLeft(st, m, other, now);
-  return { id: m.id, name: m.name, chips: chips(m), rest: left > 0 ? fill(Sg.restingFor, { n: left }) : "", resting: left > 0 };
+  return { id: m.id, name: m.name, chips: chips(m), rest: left > 0 ? fill(Sg.restingFor, { n: left }) : "", resting: left > 0, left };
 }
 
 // The screen's readout for the picks a and b (b may be null: the first pick).

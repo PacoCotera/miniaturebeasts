@@ -67,15 +67,14 @@ export function pairView(view, m, spec, req) {
   const R = readout(st, sv, spec, a, b, settings, now), text = (tx, X, base, role, align = "l", w) => { if (tx) texts.push({ text: tx, x: Math.round(X), ...(w ? { w } : {}), base: Math.round(base), role, align }); };
   const sp = S.speciesOf(a), fr = frameOf(sp), wide = spec.regions.page.wide, W = wide.rect[2], T = Z.stand, noStand = [];
   text(Sg.title, Z.title.x, Z.title.baseline, Z.title.role);
-  const stands = [], names = [], plates = [], restLines = [], N = Z.name;
+  const stands = [], names = [], plates = [], N = Z.name;
   const side = (mb, f, fx, pressable) => { if (!mb) return; const st1 = standOf(sp, mb, fr); if (st1.disc) noStand.push(mb.id);
     stands.push({ id: st1.id, disc: st1.disc, x: fx, y: T.y, w: T.w, h: T.h, tag: null });
     if (pressable) names.push([fx, N.baseline - N.up, N.w, N.h, N.radius]);
     text(S.cap(mb.name), fx, N.baseline, N.role, "c", N.w);   // the first parent's name is a plain label
-    // station step 8-6 (AD 14:28): the copies lines sit below the pill, a line apart, on a dark plate of their own (the pale backdrop gave them no contrast); "resting · n min" is the plate's first line
-    // round 2 (item 4): "resting · n min" no longer rides on this plate (three lines ran into the YOUNG THEY COULD HAVE line); it is said in the middle column, under the kin word, with the mibi's name
+    // station step 8-6 (AD 14:28): the copies lines sit below the pill, a line apart, on a dark plate of their own (the pale backdrop gave them no contrast); the rest is not on the plate
+    // round 2 (item 4): "resting · n min" no longer rides on this plate (three lines ran into the YOUNG THEY COULD HAVE line); the rest is said in the foot's middle, with the mibi's name
     const C = Z.copies, lines = f.chips;
-    if (f.rest) restLines.push(`${S.cap(mb.name)} ${f.rest}`);
     if (lines.length && pressable) plates.push([fx, N.baseline - N.up + N.h + C.plate.dy, N.w, plateHeight(C, lines), C.plate.radius]);
     lines.forEach((tx, i) => text(tx, fx, C.baseline + i * C.pitch, C.role, "c", N.w)); };   // one line a trait, under the name
   side(a, R.a, T.ax, false);
@@ -83,7 +82,6 @@ export function pairView(view, m, spec, req) {
   const steps = !!b && partners.length > 1, { arrows, areas } = arrowsOf(Z, steps, text);
   text(Sg.plus, Z.plus.cx, Z.plus.baseline, Z.plus.role, "c", 40);
   if (!b && !partners.length) text(Sg.noPartner, Z.kin.cx - Z.kin.w / 2, Z.kin.baseline, Z.kin.role, "c", Z.kin.w);   // round 2: a pick with no one to pair with (a young not yet grown) says so on the page, which has no foot line
-  restLines.forEach((tx, i) => text(tx, Z.kin.cx - Z.kin.w / 2, Z.kin.baseline + 20 + i * Z.copies.pitch, Z.kin.role, "c", Z.kin.w));
   // the four examples (standing, grown, the ones new to you tagged), and where the young can land: the tint and shade bars with the parents' marks, the marking cards with their new tags (green)
   let bars = [], cards = [];
   if (b) {
@@ -103,7 +101,7 @@ export function pairView(view, m, spec, req) {
   // the no-aim line sits 6 lp below the head: the refused state's four wrapped lines start at baseline 553, clear of it
   else text(R.noAim, A.head.x, A.head.baseline + A.noAim.dy, A.head.role);
   if (b && R.chances.length) { text(R.heads[1], A.chanceX, A.head.baseline, A.head.role); [R.both, ...R.chances].filter(Boolean).forEach((w, i) => text(w, A.chanceX, A.lines.top + i * A.lines.pitch, A.lines.role)); }
-  const block = b ? S.pairBlock(st, sv, a, b, settings) : "", can = !!b && !block;
+  const block = b ? S.pairBlock(st, sv, a, b, settings) : "", rests = !!b && (R.a.resting || R.b.resting), can = !!b && !block && !rests;
   // a refused ✓ says why on the line about what the pairing takes (the foot's ✓ word is the rooms' own line)
   const two = can ? twoPods(m, Z.two, Sg, { first: a, second: b, chosen: !!x.two, now }) : null;
   const lines = b ? kinLines(R, can ? takesLine(st, settings, Sg, R, { refused: x.refused, pods: two.pods }) : "", Z, m, two?.rest) : [];
@@ -114,7 +112,7 @@ export function pairView(view, m, spec, req) {
   const pic = { size: wide.rect.slice(2), left: Z.left, panel: Z.panel, stands, names, frame, arrows, plates, bars, cards, two: two?.rect ?? null, twoRing: !!two?.chosen };
   const stage = req({ kind: "pairing", id: `pairing:${hash(JSON.stringify(pic))}`, ...pic });
   view.page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
-  view.line = { ok: can ? (two.chosen ? Sg.pairTwo : Sg.pairThem) : null, back: S.cap(a.name), subject: b && R.a.resting ? R.a.rest : "", need: block ? S.cap(landWord(st, block)) : x.refused ? S.cap(x.refused) : !b ? (partners.length ? "" : Sg.noPartner) : "" };
+  view.line = { ok: can ? (two.chosen ? Sg.pairTwo : Sg.pairThem) : null, back: S.cap(a.name), subject: !b ? "" : rests ? (R.b.left > R.a.left ? R.b : R.a).rest : "", need: block ? S.cap(landWord(st, block)) : x.refused ? S.cap(x.refused) : !b ? (partners.length ? "" : Sg.noPartner) : "" };
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = 0;
   view.areas = areas;
   view.pairing = { aId: a.id, bId: b?.id ?? null, partners, can, two: !!two?.chosen, block, readout: R, W, noStand };

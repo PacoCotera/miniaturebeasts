@@ -26,11 +26,16 @@ function chooseTwo(pair, target, verb, offered) {
   if (set === null) return false;
   delete pair.refused; pair.two = set; return true;
 }
+// The second pick is one the pair can be made with now: among the partners, no block, not resting.
+function offeredFor(h, a, second, ps) {
+  return !!second && ps.includes(second.id) && !S.pairBlock(h.st, h.sv, a, second, h.settings) && !S.restingLine(h.st, a, second, h.now());
+}
 // ✓ Pair them: the pod, or two when the Two pods button is chosen, goes to the nursery's shelf; a refusal is read on the
 // screen's own line (a plate over a page screen shifts and clips it), nothing spent. No message plate otherwise.
 function pairNow(host, first, partners) {
   const pair = pods(host).pair, second = S.mibiById(host.st, pair.bId);
   if (!second || !partners.includes(second.id)) { host.say(host.specs.pods.strings.nursery.empty); return; }
+  if (S.restingLine(host.st, first, second, host.now())) return;
   const made = S.pairPod(host.st, host.sv, first, second, host.settings, host.now(), Math.random, pair.two ? 2 : 1);
   if (!made.ok) { pair.refused = made.msg; return; }
   host.save(); pods(host).pair = null; openNursery(host, { from: "habitat", pod: made.pod.id });
@@ -39,8 +44,7 @@ export function pairIntent(h, target, verb) {
   const p = pods(h), x = p.pair, a = x && S.mibiById(h.st, x.aId); if (!a) { if (verb === "back") leave(h); return; }
   if (verb === "back") return leave(h);
   const ps = partnersOf(h.st, h.sv, a, h.settings);
-  const second = S.mibiById(h.st, x.bId), offered = !!second && ps.includes(second.id) && !S.pairBlock(h.st, h.sv, a, second, h.settings);
-  if (chooseTwo(x, target, verb, offered)) return;
+  if (chooseTwo(x, target, verb, offeredFor(h, a, S.mibiById(h.st, x.bId), ps))) return;
   if (verb === "step:left" || verb === "step:right") { delete x.refused; delete x.two; if (!ps.length) return;const i = Math.max(0, ps.indexOf(x.bId)); x.bId = ps[(i + (verb === "step:right" ? 1 : ps.length - 1)) % ps.length]; return; }
   if (verb !== "confirm") return;
   pairNow(h, a, ps);
