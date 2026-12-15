@@ -109,15 +109,19 @@ export function goal_fill(out, game) {
   const id = follow_best(game);
   if (id < 0) return;
   out.goal_id = id;
-  // a Loika fed today stays the line's until her pod is taken: it says where she sleeps, never where she was last seen
-  if (game.night.fed[id]) { goal_fed_fill(out, game, id); return; }
+  // a Loika fed today stays the line's until her pod is taken, where it can say where she sleeps (her pod lies, or he is in her bed's place);
+  // from anywhere else it falls through to the last-seen line, as it was, and never reads a bare "Tonight she sleeps"
+  if (game.night.fed[id]) {
+    if (goal_fed_fill(out, game, id) === 0) last_seen_fill(out, game, id);
+    return;
+  }
   if (last_seen_fill(out, game, id) === 1) return;
   out.goal = GOAL_FEED;
 }
 
 // She was fed today: until night the line says where she sleeps (the side of her bed from where he stands, none from another place);
 // once her pod lies on the ground it points at the pod: by its tile in his own place, else by the first step the map's way-finder knows
-// toward its place, else by the compass to that place.
+// toward its place, else by the compass to that place. Returns 1 when the line can say where, else 0 (the bare line, GOAL_FED with no way).
 function goal_fed_fill(out, game, id) {
   out.goal = GOAL_FED;
   out.goal_way = LAST_NO_WAY;
@@ -130,10 +134,12 @@ function goal_fed_fill(out, game, id) {
       const next = map_way_next(game, game.cell, pod_at.cell);
       out.goal_way = way_to_cell(game, next >= 0 ? next : pod_at.cell);
     }
-    return;
+    return 1;
   }
   const bed = bed_kept(game, id);
-  if (bed >= 0 && game.her.keep_cell[id] === game.cell) out.goal_way = bed_side(bed, game.x, game.y);
+  if (bed < 0 || game.her.keep_cell[id] !== game.cell) return 0;
+  out.goal_way = bed_side(bed, game.x, game.y);
+  return 1;
 }
 const pod_at = { cell: 0, row: 0 };
 const faced = front_new();

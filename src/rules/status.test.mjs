@@ -7,13 +7,14 @@ import { finds_action, finds_front } from './finds.mjs';
 import { left_new, left_fill } from './left.mjs';
 import { idle_way } from './idle.mjs';
 import { press_action } from './press.mjs';
+import { PHASE_PLACE } from '../data/expedition.mjs';
 import { walk_arrive } from './walk.mjs';
 import {
-  game_new, game_set_pos, game_set_facing, game_set_carry, game_set_walked, game_set_msg, game_light_spend, game_here, game_place,
+  game_new, game_set_cell, game_set_phase, game_set_pos, game_set_facing, game_set_carry, game_set_walked, game_set_msg, game_light_spend, game_here, game_place,
 } from '../state/game.mjs';
 import { night_met_add, night_fed_add, night_home_set, night_set_confirm, day_part } from '../state/night.mjs';
 import { hold_pod_put_her, podw_put_her } from '../state/hold.mjs';
-import { her_keep_put, her_keep_place, her_follow_put } from '../state/her.mjs';
+import { her_keep_put, her_keep_place, her_follow_put, her_seen_put } from '../state/her.mjs';
 import { lines_goal } from '../ui/lines.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { HINT_BED } from '../data/diet.mjs';
@@ -28,7 +29,7 @@ import { DIR_UP, DIR_LEFT, DIR_RIGHT, FEAT_BUSH, WAY_N, WAY_S, WAY_SW, WAY_E } f
 import { MAP_W } from '../data/expedition.mjs';
 import { FEAT_CUP, FEAT_STONE, FEAT_MARK } from '../data/pieces.mjs';
 import {
-  ACT_CONFIRM, CHECK_NONE, CHECK_PICK, CHECK_PUSH, CHECK_STILL, CHECK_TAKE_DEW, CHECK_TAKE_CHARGE, CHECK_READ_MARK, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME, GOAL_TARGET, MSG_NONE, MSG_PUSH_MAT,
+  ACT_CONFIRM, CHECK_NONE, CHECK_PICK, CHECK_PUSH, CHECK_STILL, CHECK_TAKE_DEW, CHECK_TAKE_CHARGE, CHECK_READ_MARK, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_LAST, GOAL_HOME, GOAL_TARGET, MSG_NONE, MSG_PUSH_MAT,
 } from '../data/codes.mjs';
 import { replay_play, SLAB_REPLAYS } from '../../parity/replay-kit.mjs';
 
@@ -238,6 +239,27 @@ test('goal: fed, the line says where she sleeps tonight; once her pod lies in th
   status_fill(out, g, lv);
   assert.deepEqual([out.goal, out.goal_way], [GOAL_POD, WAY_S]);
   assert.equal(lines_goal(out), name + ' · Take her up · south');
+});
+
+test('goal: fed, from another place than her bed: the last-seen line as before, never a bare "Tonight she sleeps"', () => {
+  const lv = field(9, 9);
+  const g = at(lv, 4, 4, DIR_UP);
+  night_met_add(g.night, 8, 2);
+  night_fed_add(g.night, 8);
+  const cell = 30;
+  game_set_cell(g, cell, g.slot);
+  game_set_phase(g, PHASE_PLACE);
+  her_keep_put(g.her, 8, PART_NIGHT, 4 * 256 + 7, HINT_BED);
+  her_keep_place(g.her, 8, cell + 1);   // her bed is in the place next door
+  her_seen_put(g.her, 8, cell + 1, g.days, 7 * 256 + 4);
+  const out = status_new();
+  status_fill(out, g, lv);
+  assert.equal(out.goal, GOAL_LAST);
+  assert.match(lines_goal(out), /last seen/);
+  her_keep_place(g.her, 8, cell);   // in her bed's place the fed line says where
+  status_fill(out, g, lv);
+  assert.equal(out.goal, GOAL_FED);
+  assert.equal(lines_goal(out), loika_name(out.names, 8) + ' · Tonight she sleeps to the east');
 });
 
 test('goal: at night a fed Loika asleep in her pod comes before one still to feed, even one he last faced; two pods: the nearer', () => {

@@ -29,7 +29,7 @@ import { side_take, side_drop } from './main-side.mjs';
 import { seed_pick, record_new } from './main-seed.mjs';
 import { open_read } from './convert/open.mjs';
 import { leftout_line } from './convert/leftout.mjs';
-import { camera_new, camera_follow } from './rules/camera.mjs';
+import { camera_new, camera_follow, camera_shown_set } from './rules/camera.mjs';
 import { light_set } from './render/light.mjs';
 import { map_draw } from './render/map.mjs';
 import { panview_draw } from './render/panview.mjs';
@@ -115,6 +115,7 @@ function place_redraw() {
   fx_veil(play.game, far, lv.grid.width, lv.grid.height, platform_now());   // the Call's ring lifts the veil behind itself
   veil_make(scene.veil, far, lv.grid.width + 2 * EDGE_M, lv.grid.height + 2 * EDGE_M);
   camera_follow(cam, world.pic_w, world.pic_h, play.game.x + APRON, play.game.y + APRON);
+  camera_shown_set(play.game.slot, cam, world.pic_w, world.pic_h);
   const out = pan_active(pan) === 1 ? pan_frac(pan, platform_now()) : 0;
   fx_before_draw(play.game, scene, platform_now(), 1 - platform_reduced_motion());
   if (out === 0 && screen_up() === SCREEN_WATCH) world_watch_ground_draw(view.pixels, port_of(view.pixels, cam), world, loaded.set, scene);

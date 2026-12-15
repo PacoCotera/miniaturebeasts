@@ -2,7 +2,7 @@
 // evenly over its travel, no more than half a view apart, and moves to the next rest, one at a time, only when under CAM_MARGIN px of
 // ground would show beyond the explorer's tile. Whole numbers only. Here the move is a cut (the reference's reduced-motion path); the
 // camera has no slide between rests (only the pawn slides, render/pawnslide.mjs).
-import { TILE, CAM_MARGIN, VIEW_W, VIEW_H } from '../data/walk.mjs';
+import { TILE, CAM_MARGIN, VIEW_W, VIEW_H, APRON } from '../data/walk.mjs';
 
 const ANCHOR_MAX = 8;
 
@@ -63,4 +63,25 @@ export function camera_first_shows(pic_w, pic_h, hero, at) {
   const x = at % cols;
   const y = (at / cols) | 0;
   return x * TILE >= cam.x && (x + 1) * TILE <= cam.x + VIEW_W && y * TILE >= cam.y && (y + 1) * TILE <= cam.y + VIEW_H ? 1 : 0;
+}
+
+// The page's own camera of the place he stands in (main.mjs gives it once the place is drawn), so a rule can ask what the picture shows now.
+const shown = { cam: null, slot: -1, pic_w: 0, pic_h: 0 };
+
+export function camera_shown_set(slot, cam, pic_w, pic_h) {
+  shown.cam = cam;
+  shown.slot = slot;
+  shown.pic_w = pic_w;
+  shown.pic_h = pic_h;
+}
+
+// Is the whole of place tile (x, y) in the picture the page shows now, the camera followed to where he stands? 1 when the page has given no
+// camera for this place (a rule run without a page asks the walk view's window instead).
+export function camera_shown_has(game, x, y) {
+  if (shown.cam === null || shown.slot !== game.slot) return 1;
+  const cam = shown.cam;
+  camera_follow(cam, shown.pic_w, shown.pic_h, game.x + APRON, game.y + APRON);
+  const px = (x + APRON) * TILE;
+  const py = (y + APRON) * TILE;
+  return px >= cam.x && px + TILE <= cam.x + VIEW_W && py >= cam.y && py + TILE <= cam.y + VIEW_H ? 1 : 0;
 }
