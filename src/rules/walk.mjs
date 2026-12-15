@@ -118,8 +118,8 @@ function walk_why(game, lv, x, y, dir) {
   return why === WHY_OPEN && thing_stops(game, lv, x + DIR_DX[dir], y + DIR_DY[dir]) === 1 ? WHY_BLOCKED : why;
 }
 
-// Does the step from (x, y) toward `dir` go: 1 when the level and what stands on the tile ahead let him through. The press asks it for his own
-// tile; the Watching step asks it for each tile of the way (rules/watch.mjs).
+// Does the step from (x, y) toward `dir` go: 1 when the level and what stands on the tile ahead let him through. The press asks it for
+// his own tile; the Watching step asks it for each tile of the way (rules/watch.mjs).
 export function walk_goes(game, lv, x, y, dir) {
   return walk_why(game, lv, x, y, dir) === WHY_OPEN ? 1 : 0;
 }

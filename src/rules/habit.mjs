@@ -236,8 +236,8 @@ function habit_start(game, lv, i, hab) {
   game_cr_hab_start(game, i, hab, hab === HAB_SHAKE ? shake_start_count(game, i) : 0, habit_tell(pl.cr_wary[i], pl.cr_drive[i]));
   const told = tell_seen(game, lv, i);
   if (told === 0 && visible(game, pl, i) === 0) return;
-  const missing = habit_missing(game, pl.cr_id[i], hab);
-  game_note_add(game, { kind: MSG_HAB_TELL, first: missing | ((pl.cr_id[i] + 1) << TELL_WHO_SHIFT), second: hab, pri: told === 1 ? PRI_TOLD : PRI_TELL, age: 0 });
+  const first = habit_missing(game, pl.cr_id[i], hab) | ((pl.cr_id[i] + 1) << TELL_WHO_SHIFT);
+  game_note_add(game, { kind: MSG_HAB_TELL, first, second: hab, pri: told === 1 ? PRI_TOLD : PRI_TELL, age: 0 });
   game_told_put(game, pl.cr_id[i], 1);
 }
 

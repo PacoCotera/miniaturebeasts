@@ -22,7 +22,8 @@ import {
 import { GAIT_CREEP, EASE_UP, EASE_WATCH, EASE_GONE } from '../data/ease.mjs';
 import { MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST } from '../data/codes.mjs';
 import {
-  HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE, HAB_N, BEATS, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE, WANT_COAT, WANT_FACE, WANT_PLACE,
+  HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE, HAB_N, BEATS, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE,
+  WANT_COAT, WANT_FACE, WANT_PLACE,
   WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT,
 } from '../data/habit.mjs';
 const ALL_MISSING = GOT_COAT | GOT_FACE | GOT_PLACE;   // a Loika met for the first time: every square of the habit is still to learn

@@ -94,7 +94,7 @@ function last_seen_fill(out, game, lv, id) {
     out.goal_way = !lv ? way : left_way_round(game, lv, heard & 255, heard >> 8, way);
   } else {
     out.goal_way = last_seen_way(game, lv, id);
-    out.goal_prints = game.her.prints[id];
+    out.goal_prints = game.her.prints.has(id) ? 1 : 0;
   }
   out.goal_seen = known_sighting_today(game, id);
   out.goal_kind = known_sighting_kind(game, id);

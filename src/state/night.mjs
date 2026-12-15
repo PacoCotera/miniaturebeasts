@@ -224,6 +224,11 @@ export function day_part(spent) {
   return part;
 }
 
+// Is it day: the light spent is before dusk (dawn to the last of the afternoon)?
+export function day_is_light(spent) {
+  return day_part(spent) < PART_DUSK;
+}
+
 // The key of a Loika's bolt made in `part` of the day, when `nights` nights have passed (rec.cr_gone_key): a bolt made at dusk or at
 // night ends with that night, any other with its part of day. The one place that says so: the rule that makes a bolt, the converter
 // and the migration of format 14 all ask here.

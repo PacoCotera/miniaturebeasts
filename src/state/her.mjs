@@ -28,9 +28,10 @@ export function her_new() {
     // writer: her_seen_put, her_seen_clear. The tile she was last seen on, y * 256 + x, which stays when she is seen to have left it: the
     // goal band's arrow points at it (the reference's S.seenAt[id].x, y), never at her live place. -1 for none
     last_tile: new Int16Array(ID_MAX).fill(-1),
-    // writer: her_prints_put, her_seen_put, her_heard_put. 1 while last_tile is where her prints lead (the lead moved on from an empty spot),
-    // not where she was seen or heard: the line then reads "her prints lead <side>". Not saved: a loaded game reads "last seen" there.
-    prints: new Uint8Array(ID_MAX),
+    // writer: her_prints_put, her_seen_put, her_heard_put, her_seen_clear. The ids for whom last_tile is where her prints lead (the lead
+    // moved on from an empty spot), not where she was seen or heard: the line then reads "her prints lead <side>". Not saved: a loaded
+    // game reads "last seen" there.
+    prints: new Set(),
     // writer: her_follow_put. The Loika the goal follows (the reference's S.follow): the one he last faced, watched or noted; -1 for none
     follow: -1,
     // writer: her_keep_put. The tile in the place of the haunt she was read keeping at a part of day (id * DAY_PART_N + part)
@@ -76,14 +77,14 @@ export function her_seen_put(her, id, cell, turn, tile) {
   her.seen_turn[id] = turn;
   her.seen_tile[id] = tile;
   her.last_tile[id] = tile;
-  her.prints[id] = 0;
+  her.prints.delete(id);
 }
 
 // Loika `id` is heard on this tile (y * 256 + x), in the place she was last seen in: her last tile is this one, and not yet seen empty.
 export function her_heard_put(her, id, tile) {
   her.seen_tile[id] = tile;
   her.last_tile[id] = tile;
-  her.prints[id] = 0;
+  her.prints.delete(id);
 }
 
 // He came to the empty spot she was last seen at: her prints lead on, and the tile he is led to is this one (y * 256 + x). She is not seen
@@ -91,7 +92,7 @@ export function her_heard_put(her, id, tile) {
 export function her_prints_put(her, id, tile) {
   her.seen_tile[id] = -1;
   her.last_tile[id] = tile;
-  her.prints[id] = 1;
+  her.prints.add(id);
 }
 
 // He faced, watched or noted Loika `id`: the goal follows her from now.
@@ -129,5 +130,5 @@ export function her_seen_clear(her, id) {
   her.seen_turn[id] = 0;
   her.seen_tile[id] = -1;
   her.last_tile[id] = -1;
-  her.prints[id] = 0;
+  her.prints.delete(id);
 }

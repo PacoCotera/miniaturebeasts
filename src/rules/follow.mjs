@@ -2,7 +2,7 @@
 // those, the first he met that has not gone home. A Loika newly seen never takes it.
 import { her_follow_put, her_heard_put, her_prints_put } from '../state/her.mjs';
 import { game_here } from '../state/game.mjs';
-import { night_is_named, night_rec, day_part } from '../state/night.mjs';
+import { night_is_named, night_rec, day_is_light } from '../state/night.mjs';
 import { front_new, front_find, FRONT_LOIKA } from './front.mjs';
 import { realm_cheb } from '../state/realm.mjs';
 import { PLACE_RECS, PHASE_PLACE } from '../data/expedition.mjs';
@@ -14,7 +14,6 @@ import { MSG_HAB_TELL } from '../data/codes.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { camera_shown_has } from './camera.mjs';
 import { ID_MAX } from '../data/night.mjs';
-import { PART_AFTERNOON } from '../data/day.mjs';
 
 const faced = front_new();
 
@@ -226,27 +225,38 @@ export function follow_front(game, lv) {
   follow_keep(game, lv);
 }
 
-// By day, he stands within PRINTS_NEAR tiles of the spot the line leads to (the last-seen tile) and she is not in the picture and not heard:
-// the spot is empty, so it moves once, to where her prints lead: the tile on the straight way from the spot toward where she stands now,
-// at most PRINTS_REACH tiles on (her own tile when she is nearer), the nearest tile he can reach on that way. The line then reads "her
-// prints lead <side>" from there; at the new spot the same again, until she is in the picture or heard. By night her pod line rules.
-function follow_prints(game, lv, id) {
+// By day, does the line of Loika `id` lead to an empty spot: he stands within PRINTS_NEAR tiles of the tile it leads to (the last-seen
+// tile) in the place she was seen in, and she is neither in the picture nor heard?
+function prints_due(game, lv, id) {
   const her = game.her;
-  if (game.phase !== PHASE_PLACE || day_part(game.spent) > PART_AFTERNOON || her.seen_cell[id] !== game.cell || her.last_tile[id] < 0) return;
+  if (game.phase !== PHASE_PLACE || !day_is_light(game.spent) || her.seen_cell[id] !== game.cell || her.last_tile[id] < 0) return 0;
   const spot = her.last_tile[id];
-  const sx = spot & 255, sy = spot >> 8;
-  if (cheb(sx, sy, game.x, game.y) > PRINTS_NEAR || feed_sees(game, id) === 1 || follow_heard_tile(game, id, lv) >= 0) return;
+  if (cheb(spot & 255, spot >> 8, game.x, game.y) > PRINTS_NEAR) return 0;
+  return feed_sees(game, id) === 0 && follow_heard_tile(game, id, lv) < 0 ? 1 : 0;
+}
+
+// The tile (y * 256 + x) her prints lead to from the spot (sx, sy), toward where she stands now at (cx, cy): at most PRINTS_REACH tiles on
+// (her own tile when she is nearer), the nearest tile he can reach on that way; -1 for none.
+function prints_tile(lv, sx, sy, cx, cy) {
+  const dist = cheb(sx, sy, cx, cy);
+  for (let t = Math.min(dist, PRINTS_REACH); t > 0; t--) {
+    const x = sx + Math.round(((cx - sx) * t) / dist);
+    const y = sy + Math.round(((cy - sy) * t) / dist);
+    if (lv === null || lv.grid.reach[y * lv.grid.width + x] !== 0) return y * 256 + x;
+  }
+  return -1;
+}
+
+// At an empty spot (prints_due) the lead moves once, to where her prints lead (prints_tile). The line then reads "her prints lead <side>"
+// from there; at the new spot the same again, until she is in the picture or heard. By night her pod line rules.
+function follow_prints(game, lv, id) {
+  if (prints_due(game, lv, id) === 0) return;
+  const spot = game.her.last_tile[id];
   const pl = game_here(game);
   for (let i = 0; i < pl.cr_n; i++) {
     if (pl.cr_id[i] !== id) continue;
-    const dist = cheb(sx, sy, pl.cr_x[i], pl.cr_y[i]);
-    for (let t = Math.min(dist, PRINTS_REACH); t > 0; t--) {
-      const x = sx + Math.round(((pl.cr_x[i] - sx) * t) / dist);
-      const y = sy + Math.round(((pl.cr_y[i] - sy) * t) / dist);
-      if (lv !== null && lv.grid.reach[y * lv.grid.width + x] === 0) continue;
-      her_prints_put(her, id, y * 256 + x);
-      return;
-    }
+    const to = prints_tile(lv, spot & 255, spot >> 8, pl.cr_x[i], pl.cr_y[i]);
+    if (to >= 0) her_prints_put(game.her, id, to);
     return;
   }
 }

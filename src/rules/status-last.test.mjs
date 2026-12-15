@@ -234,7 +234,7 @@ test('by day, at an empty last-seen spot the lead moves once toward where her pr
   follow_front(g, lv);
   assert.equal(g.her.last_tile[40], 10 * 256 + 27, 'her own tile when she is nearer than 8 tiles');
   assert.equal(g.her.seen_tile[40] >= 0, true, 'within hearing now: heard, which marks her tile');
-  assert.equal(g.her.prints[40], 0, 'heard: the line is a sighting again');
+  assert.equal(g.her.prints.has(40), false, 'heard: the line is a sighting again');
 });
 
 test('by night the pod line rules: an empty spot does not move the lead', () => {

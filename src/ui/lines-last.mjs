@@ -13,8 +13,9 @@ import { type_w, type_clean } from './type.mjs';
 // place alone when the way is not known; her name alone when neither is.
 export function lines_last(st) {
   const name = loika_name(st.names, st.goal_id);
-  if (st.goal_heard === 1 && st.goal_way > 0) return name + MID + WORD_HEARD + WORD_WAY[st.goal_way];
-  if (st.goal_prints === 1 && st.goal_way > 0) return name + MID + WORD_PRINTS_LEAD + WORD_WAY[st.goal_way];
+  if (st.goal_way > 0 && (st.goal_heard === 1 || st.goal_prints === 1)) {
+    return name + MID + (st.goal_heard === 1 ? WORD_HEARD : WORD_PRINTS_LEAD) + WORD_WAY[st.goal_way];
+  }
   const seen = name + MID + WORD_LAST_SEEN;
   const where = st.goal_name === '' ? '' : WORD_LAST_IN + st.goal_name;
   if (st.goal_way === LAST_NO_WAY) return where === '' ? name : seen + ' ' + where;
