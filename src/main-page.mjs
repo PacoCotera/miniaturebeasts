@@ -63,8 +63,8 @@ export function page_dock(action) {
   page.changed();
 }
 
-// An expedition ended on this press while docked: the Station is told.
-export function page_ended(game) { link_ended(game); }
+// After a press: an expedition ended while docked tells the Station (it takes the crate), and the Dock control is set as it stands.
+export function page_after(game) { link_ended(game); page_sync(); }
 
 // The Station wrote (its save key changed, or it spoke): what it says is read once; where it changed the game the page writes and draws it.
 function station_read() {
