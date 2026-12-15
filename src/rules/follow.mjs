@@ -8,6 +8,9 @@ import { realm_cheb } from '../state/realm.mjs';
 import { PLACE_RECS, PHASE_PLACE } from '../data/expedition.mjs';
 import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { feed_sees } from './feed.mjs';
+import { cheb } from './cheb.mjs';
+import { HAB_NONE, REC_NOTED, TELL_RANGE } from '../data/habit.mjs';
+import { night_rec } from '../state/night.mjs';
 
 const faced = front_new();
 
@@ -51,13 +54,36 @@ function follow_kept(game, id) {
   return night.fed[id] !== 0 || follow_on_screen(game, id) === 1 ? 1 : 0;
 }
 
-// The Loika the goal follows: her id, or -1 when none is met (or all met have gone home). A sleeper in her pod comes first. Then the one he
-// follows (faced, watched or noted) while she is fed and her pod is not taken, or unfed and on the screen: no other Loika takes the line
-// from her. Else the unfed Loika on the screen nearest to him; else the old rule.
+// The unfed Loika whose habit plays in his place, her tell told to him (named, not hiding, within the tell's range) and not yet noted:
+// the line is hers from the tell until it has played, is lost or he has noted it, wherever she stands on the screen. The nearest when two
+// play. -1 for none.
+function follow_told(game) {
+  if (game.phase !== PHASE_PLACE) return -1;
+  const pl = game_here(game);
+  let best = -1;
+  let best_d = 0;
+  for (let i = 0; i < pl.cr_n; i++) {
+    const id = pl.cr_id[i];
+    if (pl.cr_hab[i] === HAB_NONE || pl.cr_hide[i] !== 0 || night_is_named(game.night, id) === 0) continue;
+    if (game.night.fed[id] !== 0 || game.night.home[id] !== 0 || (night_rec(game.night, id, pl.cr_hab[i]) & REC_NOTED) !== 0) continue;
+    const d = cheb(pl.cr_x[i], pl.cr_y[i], game.x, game.y);
+    if (d <= TELL_RANGE && (best < 0 || d < best_d)) { best = id; best_d = d; }
+  }
+  return best;
+}
+
+// The Loika the goal follows: her id, or -1 when none is met (or all met have gone home). A sleeper in her pod comes first, and a fed
+// Loika he follows while her pod is not taken (her line is never displaced). Then the one whose habit plays (follow_told). Then the one he
+// follows (faced, watched or noted) while she is unfed and on the screen: no other Loika takes the line from her. Else the unfed Loika on
+// the screen nearest to him; else the old rule.
 export function follow_best(game) {
   const sleeper = follow_sleeper(game);
   if (sleeper >= 0) return sleeper;
-  if (follow_kept(game, game.her.follow) === 1) return game.her.follow;
+  const kept = follow_kept(game, game.her.follow);
+  if (kept === 1 && game.night.fed[game.her.follow] !== 0) return game.her.follow;
+  const told = follow_told(game);
+  if (told >= 0) return told;
+  if (kept === 1) return game.her.follow;
   const seen = follow_screen(game);
   if (seen >= 0) return seen;
   return follow_old(game);

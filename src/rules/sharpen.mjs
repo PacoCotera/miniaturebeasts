@@ -1,5 +1,5 @@
 // Sharpening her young's bars with Data (the block "Her young may land", rules/young.mjs): for SHARPEN_PRICE Data the next empty coat (tint
-// bar) or face (eyes bar) square of a habit already noted fills, as that note would have, and the bar narrows the same one step; at most
+// bar) or face (eyes bar) square of a habit already noted fills, as that note would have, and the bar narrows as that note's would (rules/young.mjs: two steps for the first square, 7 to 5); at most
 // SHARPEN_PER_DAY a game day. It never fills "where she goes". The square is marked REC_SHARP_COAT or REC_SHARP_FACE in her
 // habit's record: filled, in the Data blue, until a note of its own gives the GOT_* bit; the bar counts it once. Writes the
 // record, the Data and the day's count (state/her.mjs her_sharp_put).

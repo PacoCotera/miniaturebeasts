@@ -2,7 +2,11 @@
 // (the reference's followFront). The rest of the follow is in status-last.test.mjs. Run: node --test src/rules/follow.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { follow_front } from './follow.mjs';
+import { follow_front, follow_best } from './follow.mjs';
+import { game_here, game_set_phase } from '../state/game.mjs';
+import { PHASE_PLACE } from '../data/expedition.mjs';
+import { night_fed_add, night_rec_set } from '../state/night.mjs';
+import { REC_NOTED } from '../data/habit.mjs';
 import { game_new, game_set_pos, game_set_facing } from '../state/game.mjs';
 import { game_cr_add } from '../state/creature.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
@@ -36,4 +40,23 @@ test('facing a Loika not named, or nobody, changes nothing', () => {
   game_set_facing(g, 0);
   follow_front(g, lv);
   assert.equal(g.her.follow, -1);
+});
+
+test('the line is hers while her habit plays and is not noted: off the screen, nearer Loikas do not take it; a fed Loika keeps hers', () => {
+  const g = game_new();
+  game_set_phase(g, PHASE_PLACE);
+  game_set_pos(g, 4, 4);
+  game_cr_add(g, cr_spec({ id: 40, x: 6, y: 4, drive: 100 }));
+  game_cr_add(g, cr_spec({ id: 41, x: 12, y: 4, drive: 100 }));   // 8 tiles off: heard tell, off a 6-wide screen
+  night_met_add(g.night, 40, 1);
+  night_met_add(g.night, 41, 2);
+  assert.equal(follow_best(g), 40);
+  game_here(g).cr_hab[1] = 1;
+  assert.equal(follow_best(g), 41);
+  night_rec_set(g.night, 41, 1, REC_NOTED);
+  assert.equal(follow_best(g), 40);   // noted: the line is as it was
+  night_rec_set(g.night, 41, 1, 0);
+  night_fed_add(g.night, 40);
+  g.her.follow = 40;
+  assert.equal(follow_best(g), 40);   // a fed one he follows is never displaced
 });

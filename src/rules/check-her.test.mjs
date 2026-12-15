@@ -21,6 +21,7 @@ import {
 } from '../data/codes.mjs';
 import { game_cr_add } from '../state/creature.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
+import { her_follow_put } from '../state/her.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 const ID = 8;
@@ -121,4 +122,20 @@ test('a kind known that eats, with nothing in the hand and no hold to make: brin
   const s = scene(1, 1);
   game_here(s.game).cr_ease[0] = 255;
   assert.equal(check_label(s.game, s.lv, s.front, CHECK_NONE), CHECK_BRING_FRUIT);
+});
+
+test('the Loika he follows, her habit playing in view, takes the button from another in front of him', () => {
+  const s = scene(1, 1);
+  game_set_phase(s.game, PHASE_PLACE);
+  game_cr_add(s.game, cr_spec({ id: 9, x: 9, y: 5, wary: 50, drive: 60 }));
+  night_met_add(s.game.night, 9, 2);
+  game_here(s.game).cr_hab[1] = 1;
+  assert.equal(check_label(s.game, s.lv, s.front, CHECK_NONE), CHECK_KEEP);
+  assert.equal(check_label_slot(), 0);   // not followed: the one in front, as it was
+  her_follow_put(s.game.her, 9);
+  assert.equal(check_label(s.game, s.lv, s.front, CHECK_NONE), CHECK_KEEP);
+  assert.equal(check_label_slot(), 1);   // followed and playing: hers
+  game_here(s.game).cr_hab[1] = 0;
+  check_label(s.game, s.lv, s.front, CHECK_NONE);
+  assert.equal(check_label_slot(), 0);   // her habit over: the one in front again
 });
