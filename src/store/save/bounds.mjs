@@ -18,10 +18,12 @@ import { TILE_KEY } from '../../data/creatures.mjs';
 import { CASSETTE_HOME } from '../../data/cassette.mjs';
 
 const TRACKS_ALL = 2 ** SP_N - 1;   // one bit a kind number: the tracks read in a place, and the kinds seen in it
-import { RANGE_N, GOT_COAT, GOT_FACE, GOT_PLACE, REC_NOTED, REC_KEPT, NOTED_SIGHT, CW_STATE, CW_CAME } from '../../data/habit.mjs';
+import {
+  RANGE_N, GOT_COAT, GOT_FACE, GOT_PLACE, REC_NOTED, REC_KEPT, REC_SHARP_COAT, REC_SHARP_FACE, NOTED_SIGHT, CW_STATE, CW_CAME,
+} from '../../data/habit.mjs';
 
 const NOTES_ALL = (1 << RANGE_N) - 1;
-const REC_ALL = GOT_COAT | GOT_FACE | GOT_PLACE | REC_NOTED | REC_KEPT;
+const REC_ALL = GOT_COAT | GOT_FACE | GOT_PLACE | REC_NOTED | REC_KEPT | REC_SHARP_COAT | REC_SHARP_FACE;
 const NOTED_ALL = (1 << (NOTED_SIGHT + 1)) - 1;
 
 // [count field, the list it counts]
@@ -57,7 +59,7 @@ const CODES = [
   ['seen_cell', MAP_CELLS - 1, 0], ['keep_cell', MAP_CELLS - 1, 0], ['target_cell', MAP_CELLS - 1, 0], ['last_start', MAP_CELLS - 1, 0],
   ['target_who', ID_MAX - 1, 0], ['pl_tracks', TRACKS_ALL, 0], ['pl_signs', SWEEP_ALL, 0],['pl_kinds', TRACKS_ALL, 0],
   ['pl_fruit', FEAT_MAX + FRUIT_MAX, 0],
-  ['seen_tile', PLACE_MAX_H * 256 - 1, 0], ['last_tile', PLACE_MAX_H * 256 - 1, 0], ['her_follow', ID_MAX - 1, 0],
+  ['seen_tile', PLACE_MAX_H * 256 - 1, 0], ['last_tile', PLACE_MAX_H * 256 - 1, 0], ['her_follow', ID_MAX - 1, 0], ['her_sharp', 32767, 0],
   ['lc_gone_tile', PLACE_MAX_H * TILE_KEY - 1, 'lc_count'],
   ['pl_cr_bold', 100, 0], ['lc_bold', 100, 0], ['pl_cr_ready', 1, 0], ['lc_ready', 1, 0], ['pl_cr_go', 1, 0], ['lc_go', 1, 0],
   ['pl_cr_wet', 1, 0], ['lc_wet', 1, 0], ['pl_cr_edge_in', 1, 0], ['lc_edge_in', 1, 0],

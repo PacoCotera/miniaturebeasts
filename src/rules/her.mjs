@@ -11,6 +11,7 @@ import { DAY_PART_N } from '../data/day.mjs';
 import { HINT_BED } from '../data/diet.mjs';
 import { her_met_put } from '../state/her.mjs';
 import { young_fill } from './young.mjs';
+import { sharpen_left } from './sharpen.mjs';
 import { book_from } from '../state/book.mjs';
 import { day_part, night_rec } from '../state/night.mjs';
 
@@ -34,6 +35,8 @@ export function her_record_new() {
     habit: new Uint8Array(HAB_N),
     // the block "Her young may land" (rules/young.mjs): 1 when the baked table has her, then each bar's part as its first step and width
     young: 0, tint_lo: 0, tint_n: 0, eyes_lo: 0, eyes_n: 0,
+    // the notes he can still sharpen with Data today (rules/sharpen.mjs)
+    sharp_left: 0,
   };
 }
 
@@ -126,6 +129,7 @@ export function her_fill(out, game, realm, id) {
   out.home_day = game.night.home[id];
   habits_fill(out, game, id);
   young_fill(out, realm.seed, id);
+  out.sharp_left = sharpen_left(game);
   keeps_fill(out, game, id);
 }
 

@@ -24,7 +24,8 @@ import {
 } from '../data/probe-words.mjs';
 import { screen_root, screen_hide_message } from './screen.mjs';
 import {
-  bar_make, rect_make, image_make, type_label_make, TYPE_NORMAL, COL_INK, COL_NIGHT, COL_STONE, COL_MIST, COL_FOG, COL_BONE, COL_AMBER
+  bar_make, rect_make, image_make, type_label_make, brackets_make, brackets_put, mark_put, TYPE_NORMAL, COL_INK, COL_NIGHT, COL_STONE,
+  COL_MIST, COL_FOG, COL_BONE, COL_AMBER,
 } from './parts.mjs';
 import { put, put_right } from './cargo.mjs';
 import { line_make, line_show } from './line.mjs';
@@ -33,7 +34,6 @@ import { type_clean, type_w } from './type.mjs';
 const COL_VOID = 0x0c0a12;       // the reference's void: the plates' outline
 const COL_MINT = 0xadf6e0;       // an explored cell of the reach grid
 const PLATE_MAX = 4;
-const BRACKET = 8;               // the brackets' arm (the reference's brackets()); they are 2 px thick
 const GUIDE_Y = 420;
 
 const state = { open: 0, focus: 0 };
@@ -49,28 +49,6 @@ const ui = {
 
 function bg_set(obj, colour) {
   lv.obj_set_style_bg_color(obj, lv.color_hex(colour), 0);
-}
-
-// Four corner marks round a box: eight small rectangles.
-function brackets_make(parent, colour) {
-  const out = [];
-  for (let i = 0; i < 8; i++) out.push(rect_make(parent, { x: 0, y: SCREEN_H, w: 2, h: 2 }, colour));
-  return out;
-}
-
-function mark_put(obj, x, y, width, height) {
-  lv.obj_set_pos(obj, x, y);
-  lv.obj_set_size(obj, width, height);
-}
-
-function brackets_put(brackets, x, y, width, height) {
-  const arm = Math.min(BRACKET, Math.floor(width / 3));
-  mark_put(brackets[0], x, y, arm, 2); mark_put(brackets[1], x, y, 2, arm); mark_put(brackets[2], x + width - arm, y, arm, 2);
-  mark_put(brackets[3], x + width - 2, y, 2, arm);
-  mark_put(brackets[4], x, y + height - 2, arm, 2);
-  mark_put(brackets[5], x, y + height - arm, 2, arm);
-  mark_put(brackets[6], x + width - arm, y + height - 2, arm, 2);
-  mark_put(brackets[7], x + width - 2, y + height - arm, 2, arm);
 }
 
 function plates_make(root) {

@@ -71,6 +71,10 @@ export const RANGE_MID_FROM = 3;
 // Data, her page's block). REC_KEPT: the keepsake of the habit was given (its id is made again from the seed, her id and the habit).
 export const REC_NOTED = 8;
 export const REC_KEPT = 16;
+// Sharpened with Data (rules/sharpen.mjs): her coat's (or face's) square of the habit was filled for 1 Data, not by watching. The square
+// counts as filled; it shows in the Data blue until a note of its own gives it (the GOT_* bit), then it is the watched one's.
+export const REC_SHARP_COAT = 32;
+export const REC_SHARP_FACE = 64;
 
 // The day's notes of one creature (a byte of `night.noted[id]`, the reference's day keys sn:, st: and sight:): the bit of a
 // range noted of a sleeper (NOTED_SLEEPER + range), of a plain sight (NOTED_STILL + range), and the sighting paid its Data.
