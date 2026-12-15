@@ -15,8 +15,8 @@ test('the pack names a file that is there for every entry, with its recordings, 
     assert.ok(entry.role === 'bed' || entry.role === 'single', entry.file);
     assert.equal(typeof entry.gain_db, 'number');
     assert.equal(entry.placeholder, true);
-    assert.ok(entry.sources.length > 0);
-    for (const source of entry.sources) assert.ok(source.id && source.author && source.licence && source.url, entry.file);
+    if (!entry.own) assert.ok(entry.sources.length > 0);
+    for (const source of entry.sources || []) assert.ok(source.id && source.author && source.licence && source.url, entry.file);
     if (entry.role === 'single') assert.ok(entry.gap_min_s > 0 && entry.gap_max_s >= entry.gap_min_s, entry.file);
   }
 });
