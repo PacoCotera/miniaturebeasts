@@ -21,7 +21,6 @@ import { GROUND_CAVE } from '../data/hold.mjs';
 import { game_here } from '../state/game.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { night_is_named, night_fed_of } from '../state/night.mjs';
-import { creature_of } from './night.mjs';
 import { cheb } from './cheb.mjs';
 import { keep_runs_to_part } from './keep.mjs';
 import { feed_takes } from './feed.mjs';
@@ -78,21 +77,25 @@ function her_playing(game, lv) {
   if (game.carry !== 0 || lv.ground === GROUND_CAVE) return -1;
   let first = -1;
   for (let i = 0; i < place.cr_n; i++) {
-    if (!routine(place, i) || !at_ease_in_sight(game, place, i) || !playing_or_asleep(game, place, i)) continue;
-    if (seen_is_seen(game, lv, place.cr_x[i], place.cr_y[i]) === 0 || sight_on_screen(game, place.cr_x[i], place.cr_y[i]) === 0) continue;
+    if (playing_in_view(game, lv, place, i) === 0) continue;
     if (place.cr_id[i] === game.her.follow) return i;   // the one he follows (note_take makes the noted one that) comes before the others
     if (first < 0) first = i;
   }
   return first;
 }
 
+// Creature `i` keeps a routine, is in view and at ease, plays a habit or sleeps, on a tile he sees and on the screen.
+function playing_in_view(game, lv, place, i) {
+  if (!routine(place, i) || !at_ease_in_sight(game, place, i) || !playing_or_asleep(game, place, i)) return 0;
+  return seen_is_seen(game, lv, place.cr_x[i], place.cr_y[i]) === 1 && sight_on_screen(game, place.cr_x[i], place.cr_y[i]) === 1 ? 1 : 0;
+}
+
 // The Loika he follows, her habit playing (not asleep) and she in view and on the screen: her place in the list, else -1. She takes the
 // check button from any other creature in front of him: its press makes her note.
 function her_followed_playing(game, lv) {
   const place = game_here(game);
-  const i = creature_of(game, game.her.follow);
-  if (i < 0 || place.cr_hab[i] === HAB_NONE) return -1;
-  return her_playing(game, lv) === i ? i : -1;
+  const i = her_playing(game, lv);   // the one he follows comes first among those that play
+  return i >= 0 && place.cr_id[i] === game.her.follow && place.cr_hab[i] !== HAB_NONE ? i : -1;
 }
 
 // The nearest creature of a known kind that keeps a routine, in view and at ease, within IDLE_RANGE tiles (the first of equal ones), or -1.
@@ -142,14 +145,17 @@ function her_fed(game, place, i, known) {
   return offered ? her_fruit(game, place, i) : her_rest(game, place, i, known);
 }
 
+// The Loika in front, at place `i` of the list: the one he follows takes the button from her when that one's habit plays in view.
+function her_in_front(game, lv, i) {
+  const mine = her_followed_playing(game, lv);
+  return mine >= 0 && mine !== i ? keep(game, mine) : her_front(game, game_here(game), i);
+}
+
 // What the button is about a creature. front: what front_find found; other: what the button would be without her (prints read beside him,
 // a tuft, the idle words, a piece's word, ...), which stays unless a creature takes the button.
 export function check_label(game, lv, front, other) {
   slot = -1;
-  if (front.kind === FRONT_LOIKA) {
-    const mine = her_followed_playing(game, lv);
-    return mine >= 0 && mine !== front.slot ? keep(game, mine) : her_front(game, game_here(game), front.slot);
-  }
+  if (front.kind === FRONT_LOIKA) return her_in_front(game, lv, front.slot);
   const playing = front.kind === FRONT_NONE ? her_playing(game, lv) : -1;
   if (playing >= 0) return keep(game, playing);
   if (game.carry === 0) {
