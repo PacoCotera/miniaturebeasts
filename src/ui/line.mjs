@@ -35,6 +35,19 @@ function line_ok_cut(ok) {
   return ok.length > OK_MAX ? ok.slice(0, OK_MAX - 1) + '…' : ok;
 }
 
+// The left part laid out so it clears the conditions' divider at sep: the check words give way first with '…'
+// (the arrow and its way out never). Returns x_end.
+function line_left_cut(rec, words, sep) {
+  const { ok, back, dim = false } = words;
+  let ok_cut = line_ok_cut(ok);
+  let x_end = line_left(rec, ok_cut, back, dim);
+  while (x_end + PAD > sep && ok_cut.length > 1) {
+    ok_cut = ok_cut.slice(0, ok_cut.length - (ok_cut.endsWith('…') ? 2 : 1)) + '…';
+    x_end = line_left(rec, ok_cut, back, dim);
+  }
+  return x_end;
+}
+
 // The middle's text, cut at its last " · " until it fits the room; "" when not even the first part does.
 function middle_cut(form, room) {
   let cut = form;
@@ -88,16 +101,16 @@ function line_left(rec, ok, back, dim) {
 // ('': the whole middle is mist). The divider is drawn only when the middle has words. The conditions section at the right
 // (ui/cond-line.mjs) takes the room from its divider: seps { with_wind, without_wind } is where that divider stands with the wind's
 // words and without them (SCREEN_W when no section stands). The words stay only when the middle that fits is the same either way (the
-// reference's lineCtx); returns 1 then, else 0.
+// reference's lineCtx) and the left part also clears the divider with them; returns 1 then, else 0.
 export function line_show(rec, words, seps = { with_wind: SCREEN_W, without_wind: SCREEN_W }) {
-  const { ok, back, forms, dim = false, head = '' } = words;
+  const { forms, head = '' } = words;
   const sep_a = seps.with_wind;
   const sep_b = seps.without_wind;
-  const x_end = line_left(rec, line_ok_cut(ok), back, dim);
+  const x_end = line_left_cut(rec, words, sep_b);
   const mx = x_end + PAD + 1 + PAD;
   const r_b = middle_for(forms, sep_b - PAD - mx);
   const r_a = middle_for(forms, sep_a - PAD - mx);
-  const word = r_a === r_b ? 1 : 0;
+  const word = r_a === r_b && x_end + PAD <= sep_a ? 1 : 0;
   const middle = word === 1 ? r_a : r_b;
   if (middle.length === 0) {
     lv.obj_set_pos(rec.sep, 0, LINE_H);
