@@ -54,7 +54,7 @@ test('her habit playing, not noted: the line is hers off the screen; a fed Loika
   assert.equal(follow_best(g), 40);
   game_here(g).cr_hab[1] = 1;
   assert.equal(follow_best(g), 40);   // her habit plays but no tell line was shown for her (walked within range mid-habit)
-  game_told_put(g, 41);
+  game_told_put(g, 41, 1);
   assert.equal(follow_best(g), 41);
   night_rec_set(g.night, 41, 1, REC_NOTED);
   assert.equal(follow_best(g), 40);   // noted: the line is as it was
@@ -76,7 +76,7 @@ test('the tell line makes her tile the one the last-seen line reads; the line go
   assert.equal(g.her.follow, 40);
   game_here(g).cr_hab[1] = 1;
   assert.equal(follow_told_tile(g, 41), -1);
-  game_told_put(g, 41);
+  game_told_put(g, 41, 1);
   assert.equal(follow_told_tile(g, 41), 6 * 256 + 12);
   follow_keep(g);
   assert.equal(follow_best(g), 41);

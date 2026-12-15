@@ -145,7 +145,7 @@ function tell_seen(game, lv, i) {
 // The habit ends: the day's record of it says how; a shake leaves her dry, and a calm leaves her with no visitor, played or lost.
 function habit_end(game, i, state) {
   const pl = game_here(game);
-  if (game.told === pl.cr_id[i]) game_told_put(game, -1);
+  game_told_put(game, pl.cr_id[i], 0);
   if (pl.cr_hab[i] === HAB_SHAKE) {
     night_shake_set(game.night, pl.cr_id[i], state);
     game_cr_wet(game, i, 0);
@@ -229,7 +229,7 @@ function habit_start(game, lv, i, hab) {
   if (told === 0 && visible(game, pl, i) === 0) return;
   const want = habit_want(game, pl.cr_id[i], hab);
   game_note_add(game, { kind: MSG_HAB_TELL, first: want, second: hab, pri: told === 1 ? PRI_TOLD : PRI_TELL, age: 0 });
-  game_told_put(game, pl.cr_id[i]);
+  game_told_put(game, pl.cr_id[i], 1);
 }
 
 // Her bed goes on her page from any sighting of her in it, at her bed from dusk on in sight on the screen (the reference's pageBed, which

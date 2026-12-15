@@ -58,7 +58,7 @@ function follow_kept(game, id) {
 // tell's range when it was said) and not yet noted?
 function told_is(game, pl, i) {
   const id = pl.cr_id[i];
-  if (game.told !== id) return 0;
+  if (!game.told.has(id)) return 0;
   if (pl.cr_hab[i] === HAB_NONE || pl.cr_hide[i] !== 0 || night_is_named(game.night, id) === 0) return 0;
   if (game.night.fed[id] !== 0 || game.night.home[id] !== 0 || (night_rec(game.night, id, pl.cr_hab[i]) & REC_NOTED) !== 0) return 0;
   return cheb(pl.cr_x[i], pl.cr_y[i], game.x, game.y) <= TELL_RANGE ? 1 : 0;
@@ -73,7 +73,7 @@ function follow_told(game) {
 // The tile (y * 256 + x) where Loika `id` stands now while her tell or habit is heard (her tell line was shown, her habit plays here and
 // she is within the tell's range); -1 otherwise: the last-seen line then points at her, not at the tile she was last seen on.
 export function follow_told_tile(game, id) {
-  if (game.phase !== PHASE_PLACE || game.told !== id) return -1;
+  if (game.phase !== PHASE_PLACE || !game.told.has(id)) return -1;
   const pl = game_here(game);
   for (let i = 0; i < pl.cr_n; i++) {
     if (pl.cr_id[i] === id && told_is(game, pl, i) === 1) return pl.cr_y[i] * 256 + pl.cr_x[i];
@@ -154,5 +154,5 @@ export function follow_front(game, lv) {
 // plays (follow_told), and after it the Loika he followed before has the line again.
 export function follow_keep(game) {
   const id = follow_best(game);
-  if (id >= 0 && game.told !== id) follow_set(game, id);
+  if (id >= 0 && !game.told.has(id)) follow_set(game, id);
 }

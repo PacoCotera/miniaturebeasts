@@ -128,7 +128,7 @@ test('her tell heard, she off the picture: the last-seen line points at where sh
   game_here(g).cr_hab[0] = 1;
   const out = status_new();
   goal_fill(out, g);
-  game_told_put(g, 41);
+  game_told_put(g, 41, 1);
   goal_fill(out, g);
   assert.deepEqual([out.goal, out.goal_id, out.goal_way], [GOAL_LAST, 41, WAY_S]);
 });

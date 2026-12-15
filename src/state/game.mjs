@@ -124,12 +124,11 @@ function expedition_new() {
     target_who: -1,               // writer: game_set_target(_who), restore. The Loika he is finding (format 28); -1 for none.
     haunt: haunt_new(),           // writer: state/haunt.mjs. The empty haunt card's read and the trail to a haunt; not saved.
     crossings: 0,                 // writer: game_count_crossing
-    told: -1,                     // writer: game_told_put. The Loika whose tell line was shown, habit not ended; -1 none. Not saved.
+    told: new Set(),              // writer: game_told_put. The Loikas whose tell line was shown, habit not ended. Not saved.
     last_dir: -1,                 // writer: game_set_last_dir. The way he last stepped between cells (ex.lastDir); -1 before any.
     rev: new Uint8Array(MAP_CELLS),    // writer: game_map_reveal. 1 where the map shows the cell (the reference's seen.rev).
     been: new Uint8Array(MAP_CELLS),   // writer: game_map_been. 1 where he has been (seen.been).
-    // acts counts every action of the expedition that spends light or counts as one in the reference's S.exp.actions;
-    // read by the weather, the creatures' draws and the crossing.
+    // acts counts every action that spends light or counts as one (the reference's S.exp.actions); read by the weather, draws and crossing.
     acts: 0,                   // writer: game_act, game_acts_clear (game_acts_clear starts it at none).
     // The action count the place last turned at (rules/act-turn.mjs): a press turns the place once per moved count. Run-time, not saved.
     turn_acts: 0,              // writer: game_turn_mark, game_turn_clear
