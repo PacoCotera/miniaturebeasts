@@ -79,12 +79,29 @@ export async function bringCopyBack(copy) {
   if (G.saveFailed || G.lockedKey === saveKey()) return { ok: false, why: "not written" };
   save();   // the realm as it is now is in the store before it is kept
   const host = { snap: Snap, store: localStorage, now: () => Date.now() };
+  const seen = readStored();   // what the Companion has taken in of the realm as it stands: no copy may put the numbers below it
   G.resetting = true; let res;
   try { res = await bringBack(host, saveKey(), copy); } catch { res = { ok: false, why: "not written" }; }
   G.resetting = false;
   if (!res.ok) return res;
-  load(); UI.lib.pending = null; refreshCopies();
-  return { ok: true, day: dayOf(res.at) };
+  load(); liftNumbers(seen); UI.lib.pending = null; refreshCopies();
+  const pad = (num) => String(num).padStart(2, "0"), at = new Date(res.at), isToday = at.toDateString() === new Date().toDateString();
+  return { ok: true, day: dayOf(res.at), time: isToday ? pad(at.getHours()) + ":" + pad(at.getMinutes()) : null };
+}
+// The numbers the Station gives its asks (a mibi to come along, a Probe mend, a dock, a returned pod) must stay above what the Companion
+// has taken in; an older copy carries lower ones, so the new asks would be dropped.
+// Lifted to what the realm just kept had seen, then saved.
+function liftNumbers(seen) {
+  if (!seen || !G.st) return;
+  const st = G.st, up = (have, floor) => Math.max(have | 0, floor | 0);
+  st.carrySeq = up(st.carrySeq, seen.carrySeen); st.dockN = up(st.dockN, seen.dockSeen);
+  if (st.probe) st.probe.seq = up(st.probe.seq, seen.probeSeen);
+  save();
+  // the returned pods' number lives in the Companion's part of the document, which save() keeps as stored
+  const cur = readStored();
+  if (!cur || (cur.retN | 0) >= (seen.retN | 0)) return;
+  cur.retN = seen.retN; cur.st = G.st;
+  try { localStorage.setItem(saveKey(), JSON.stringify(cur)); G.sv = cur; } catch { /* as saved */ }
 }
 // No save of any key, and no Station map but the bare one the Station makes by itself (one Companion, no key seen):
 // localStorage was cleared (a page left open makes that bare map again within a second). Taken when this module loads,

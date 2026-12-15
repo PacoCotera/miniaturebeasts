@@ -38,7 +38,8 @@ export const capLine = (s) => {
 // [copy] the plate when a save that was gone is brought back from the snapshots (snapshots.mjs):
 // `day` is the day the realm was last saved in the copy, as yyyy-mm-dd; `from` is "mirror" when the Caddy's mirror (mirror.mjs)
 // brought it back. The copywriter may change the words.
-export const restoredLine = (day, from = "snapshot") => {
+export const restoredLine = (day, from = "snapshot", time = null) => {
+  if (time) return "Your realm is back, as it was today at " + time + ".";   // a copy of today: the list's own words for it
   const [year, month, date] = day.split("-").map(Number);
   const shown = new Date(year, month - 1, date).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
   const back = from === "mirror" ? "Your realm is back from the Caddy's copy, as it was on " : "Your realm is back, as it was on ";

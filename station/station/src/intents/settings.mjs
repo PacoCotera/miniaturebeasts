@@ -57,7 +57,7 @@ export async function held(host) {
   ui.busy = true;
   try {
     const done = await host.copies.bring(copy);
-    if (done.ok) { host.goto("home"); host.say(restoredLine(done.day)); return true; }
+    if (done.ok) { host.goto("home"); host.say(restoredLine(done.day, "snapshot", done.time)); return true; }
     const words = host.specs.settings.strings.copies.failed;
     host.say(words[done.why] ?? words["not written"]);
   } finally { ui.busy = false; }

@@ -4,7 +4,7 @@
 //   node --test station/station/tests/copies.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { makeSnapshots, DAYS, WEEKS, KEPT } from "../src/snapshots.mjs";
+import { makeSnapshots, hashOf, DAYS, WEEKS, KEPT } from "../src/snapshots.mjs";
 import { makeMirror } from "../src/mirror.mjs";
 import { listCopies, bringBack, factsOf } from "../src/copies.mjs";
 
@@ -98,4 +98,26 @@ test("the limits (7 days, 4 weeks, 2 docks) never drop the copy kept before a br
     assert.equal((await bringBack(rg.host(), KEY, await pick())).ok, true);
   }
   assert.equal((await listCopies(rg.host(), KEY, "wA")).filter((e) => e.kind === "kept").length, KEPT);
+});
+
+test("the copy just kept is never the one the cut of the newest 3 deletes, even with three kept copies dated after now", async () => {
+  const rg = rig(); await days(rg, 2);
+  const ahead = (n) => JSON.stringify({ v: 10, wid: "wA", st: { wid: "wA", at: T0 + (100 + n) * DAY, turn: n } });
+  for (let n = 0; n < KEPT; n++) {
+    const bytes = ahead(n), tm = T0 + (100 + n) * DAY;
+    const id = KEY + "|b|" + String(tm).padStart(15, "0");
+    await rg.sdb.put({ id, key: KEY, at: tm, sha: await hashOf(bytes), bytes, wid: "wA", ver: 10, kind: "b", slot: String(tm) });
+  }
+  const id = await rg.snap.keepRealm(KEY, rg.ls.getItem(KEY), rg.clock.t);
+  assert.ok(id, "kept");
+  assert.ok((await rg.sdb.list(KEY)).some((rec) => rec.id === id), "today's realm is still there");
+});
+
+test("a store that never answers: keepRealm gives null at the time, the step says not kept, nothing is written", async () => {
+  const rg = rig(); await days(rg, 2);
+  const never = () => new Promise(() => {}), db = { ...fakeDb(), put: never, list: never };
+  const stuck = makeSnapshots({ db, store: rg.ls, now: () => rg.clock.t, saveVs: [10], waitMs: 30 });
+  const day = (await listCopies(rg.host(), KEY, "wA")).find((e) => e.kind === "day"), now = rg.ls.getItem(KEY); rg.log.length = 0;
+  assert.deepEqual(await bringBack({ ...rg.host(), snap: stuck }, KEY, day), { ok: false, why: "not kept" });
+  assert.equal(rg.ls.getItem(KEY), now); assert.deepEqual(rg.log, []);
 });

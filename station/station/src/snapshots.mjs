@@ -107,7 +107,8 @@ async function keepRealm(host, key, bytes, tm) {
   await db.put({ id, key, at: tm, sha, bytes, wid: hd.wid, ver: hd.ver, comp, kind: "b", slot: String(tm) });
   const back = (await db.list(key)).find((rec) => rec.id === id);
   if (!back || back.bytes !== bytes || back.sha !== await hashOf(back.bytes)) { await db.del([id]).catch(() => {}); return null; }
-  const old = (await db.list(key)).filter((rec) => rec.kind === "b").sort(newestFirst).slice(KEPT).map((rec) => rec.id);
+  const kept = (await db.list(key)).filter((rec) => rec.kind === "b").sort(newestFirst);
+  const old = kept.slice(KEPT).map((rec) => rec.id).filter((one) => one !== id);   // never the copy just written
   if (old.length) await db.del(old);
   return id;
 }
@@ -267,7 +268,15 @@ export function makeSnapshots(host) {
     },
     list: (key) => (db ? exclusive(() => db.list(key)) : Promise.resolve([])),
     // a copy of the realm as it stands, kept before an older one is brought back: the record's id, or null when it did not read back whole
-    keepRealm: (key, bytes, tm) => (db ? exclusive(() => keepRealm(host, key, bytes, tm)).catch(() => null) : Promise.resolve(null)),
+    // (a store that does not answer within the time gives null, as the other calls do)
+    keepRealm: (key, bytes, tm) => {
+      if (!db) return Promise.resolve(null);
+      const run = exclusive(() => keepRealm(host, key, bytes, tm)).catch(() => null);
+      return new Promise((ok) => {
+        const timer = setTimeout(() => ok(null), host.waitMs ?? WAIT_MS);
+        run.then((id) => { clearTimeout(timer); ok(id); });
+      });
+    },
   };
 }
 

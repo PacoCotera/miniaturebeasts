@@ -308,7 +308,7 @@
    "title": "Copies of your realm",
    "back": "Settings",
    "dock": "At the Caddy · {when}",
-   "kept": "Kept before a bring-back · {when}",
+   "kept": "Kept before you brought one back · {when}",
    "yesterday": "Yesterday · {day}",
    "week": "Week of {day}",
    "whenToday": "today {time}",
@@ -329,15 +329,15 @@
     "then": "Then: world turn {turn} · {regions} · {mibis} · {pods}",
     "now": "Now: world turn {turn} · {regions} · {mibis} · {pods}",
     "kept": "Today's realm is kept as a copy first, so you can come back to it the same way.",
-    "where": "It is kept on this Station, and the limits of 7 days, 4 weeks and 2 docks cannot drop it at once.",
+    "where": "It is kept on this Station.",
     "foot": "Hold ✓ for 3 seconds.",
     "footAway": "Hold ✓ for 3 seconds. (Dock your Companion first)",
     "ok": "Hold"
    },
    "failed": {
-    "not whole": "This copy is not whole, so it cannot come back.",
+    "not whole": "This copy is damaged, so it cannot be brought back.",
     "not kept": "Today's realm could not be kept as a copy, so nothing was changed.",
-    "not written": "The copy would not read back, so your realm is as it was."
+    "not written": "This copy could not be read, so your realm is as it was."
    }
   },
   "reasons": {
