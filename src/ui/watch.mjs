@@ -23,7 +23,9 @@ import {
 import { fill, panel, dashed, brackets } from '../render/cargo.mjs';
 import { rect } from '../render/blit.mjs';
 import { screen_hide_message, screen_root } from './screen.mjs';
-import { bar_make, image_make, type_label_make, TYPE_NORMAL, COL_BONE, COL_MIST, COL_AMBER, COL_SOIL, COL_BARK } from './parts.mjs';
+import {
+  bar_make, rect_make, mark_put, image_make, type_label_make, TYPE_NORMAL, COL_BONE, COL_MIST, COL_AMBER, COL_SOIL, COL_BARK, COL_SLATE,
+} from './parts.mjs';
 import { topbar_make, topbar_put, topbar_title } from './topbar.mjs';
 import { line_make, line_show } from './line.mjs';
 import { type_clean, type_w, type_wrap } from './type.mjs';
@@ -73,7 +75,10 @@ const L_NOTE_LINE = 11;
 const L_PARKED = L_NOTE_LINE + NOTE_LINES_MAX;
 const L_TOP = L_PARKED;
 const L_ROW = L_PARKED + 1;
+const PLATES = 2;   // the noted line's and the stay line's
+const WATCH_PLATE_H = 24;
 const labels = [];
+const plates = [];   // the dark plates under the noted line and the stay line: objects, as they stand over her picture
 const pics = [];   // the signed cut of each pose, in the pack's order
 let pose_masks = [];   // the mask of each pose, the strip's silhouettes
 
@@ -94,7 +99,9 @@ export function watch_build(hud, cuts, masks) {
   labels[L_SAMPLE] = type_label_make(root, COL_BARK, TYPE_NORMAL);
   for (let i = 0; i < NOTE_LINES_MAX; i++) labels[L_NOTE_LINE + i] = type_label_make(root, COL_SOIL, TYPE_NORMAL);
   for (let pose = 0; pose < cuts.length; pose++) pics[pose] = image_make(root, cuts[pose], 0, SCREEN_H);
-  labels[L_STAY] = type_label_make(root, COL_AMBER, TYPE_NORMAL);   // made after her picture: these two words stand over it
+  // after her picture: the plates stand over it
+  for (let i = 0; i < PLATES; i++) plates[i] = rect_make(root, { x: 0, y: SCREEN_H, w: 1, h: WATCH_PLATE_H }, COL_SLATE);
+  labels[L_STAY] = type_label_make(root, COL_AMBER, TYPE_NORMAL);   // made after the plates: the words stand over them
   labels[L_NOTED] = type_label_make(root, COL_AMBER, TYPE_NORMAL);
   watch_hide();
 }
@@ -149,6 +156,7 @@ export function watch_card_close() {
 export function watch_hide() {
   for (let i = 0; i < L_PARKED; i++) lv.obj_set_pos(labels[i], 0, SCREEN_H);
   for (let pose = 0; pose < pics.length; pose++) lv.obj_set_pos(pics[pose], 0, SCREEN_H);
+  for (let i = 0; i < PLATES; i++) lv.obj_set_pos(plates[i], 0, SCREEN_H);
   topbar_put(labels[L_TOP], SCREEN_H);
 }
 
@@ -165,6 +173,13 @@ function chip(view, label, text, left) {
   panel(view, rect(left, WATCH_CHIP_Y, width, WATCH_CHIP_H), SLATE, -1);
   put(label, clean, left + WATCH_CHIP_PAD, WATCH_CHIP_Y + 5);
   return left + width + WATCH_CHIP_GAP;
+}
+
+// A line on its plate: the chips' slate, as wide as the words, so the line reads over her picture in any pose.
+function plate_line(plate, label, text, y) {
+  const clean = type_clean(text);
+  mark_put(plate, 12, y - 5, type_w(clean, 0) + 2 * WATCH_CHIP_PAD, WATCH_PLATE_H);
+  put(label, clean, 12 + WATCH_CHIP_PAD, y);
 }
 
 // A pose's mask drawn as one flat colour in the middle of a cell, its feet on the same row in every cell.
@@ -205,8 +220,8 @@ function view_show(view, game, read) {
   const next = chip(view, labels[L_CHIP_RANGE], WORD_NOTE_RANGE[read.range] + WORD_CARD_JOIN + tiles, 12);
   chip(view, labels[L_CHIP_GIVES], gives_word(read.gives), next);
   // the Note key is dimmed: the words say why, on the row below the chips; the stay moves down a row
-  if (read.noted === 1) put(labels[L_NOTED], WORD_WATCH_NOTED, 14, WATCH_STAY_Y);
-  if (read.stay >= 0) put(labels[L_STAY], WORD_WATCH_STAY + read.stay, 14, read.noted === 1 ? WATCH_NOTED_Y : WATCH_STAY_Y);
+  if (read.noted === 1) plate_line(plates[0], labels[L_NOTED], WORD_WATCH_NOTED, WATCH_STAY_Y);
+  if (read.stay >= 0) plate_line(plates[1], labels[L_STAY], WORD_WATCH_STAY + read.stay, read.noted === 1 ? WATCH_NOTED_Y : WATCH_STAY_Y);
   strip_show(view, read);
   line_show(labels[L_ROW], { ok: WORD_WATCH_NOTE, dim: read.noted === 1, back: WORD_WATCH_LEAVE, forms: WORD_WATCH_MOVES.map(type_clean) });
 }
