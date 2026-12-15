@@ -3,7 +3,7 @@
 // Run: node --test src/ui/haunt-card.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ACT_CONFIRM, ACT_BACK } from '../data/codes.mjs';
+import { ACT_CONFIRM, ACT_BACK, ACT_UP } from '../data/codes.mjs';
 import { PRINT_SAY_WENT, PRINT_SAY_LEFT } from '../data/prints.mjs';
 import { HINT_SHORE } from '../data/diet.mjs';
 import { game_new } from '../state/game.mjs';
@@ -42,11 +42,14 @@ test('back leaves with no trail', () => {
   assert.equal(game.haunt.follow_x, -1);
 });
 
-test('a print that does not point has no Follow: ✓ does nothing, back leaves', () => {
+test('a print that does not point has no Follow: ✓ shuts the card with no trail, an arrow leaves it up, back leaves', () => {
   const game = game_read(1, false);
+  haunt_card_key(game, ACT_UP);
+  assert.equal(haunt_card_is_open(), 1);
   haunt_card_key(game, ACT_CONFIRM);
   assert.equal(game.haunt.follow_x, -1);
-  assert.equal(haunt_card_is_open(), 1);
-  haunt_card_key(game, ACT_BACK);
+  assert.equal(haunt_card_is_open(), 0);
+  const again = game_read(1, false);
+  haunt_card_key(again, ACT_BACK);
   assert.equal(haunt_card_is_open(), 0);
 });

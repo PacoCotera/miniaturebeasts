@@ -28,7 +28,7 @@ import { pods_take } from './pods.mjs';
 import { hold_pod_room } from './hold.mjs';
 import { near_reachable } from './near.mjs';
 import { idle_check, idle_confirm, idle_bare_check } from './idle.mjs';
-import { prints_check, prints_confirm, PRINTS_NONE } from './prints.mjs';
+import { prints_check, prints_confirm, PRINTS_NEW } from './prints.mjs';
 
 // The bush in front of the explorer as its place in the list, or -1.
 export function finds_front(game, lv) {
@@ -83,8 +83,9 @@ function finds_thing(game, lv, places) {
 // What the check button is for what is in front, with no creature in mind. A thing in front still under the veil says so and spends
 // nothing; a creature in front is check_label's to answer.
 function finds_other(game, lv, places) {
-  // her prints beside him: ✓ reads them (the reference's patchAction)
-  if (front.kind === FRONT_NONE && prints_check(game, lv) !== PRINTS_NONE) return CHECK_READ_PRINTS;
+  // her prints beside him: ✓ reads them once (the reference's patchAction); a print read already is not offered again, the button is
+  // the Keep still it would be without it, so Enter never stops on a check that takes no time
+  if (front.kind === FRONT_NONE && prints_check(game, lv) === PRINTS_NEW) return CHECK_READ_PRINTS;
   // a stone, a cup or a mark under the veil is unknown until a Call: the reference offers nothing there (its patchAction)
   if (front_is_veiled_piece(game, lv)) return CHECK_VEILED;
   // nothing in front, or a stone, a cup, a mark or a tuft: its module's word, else the idle words (rules/idle.mjs, rules/pieces.mjs)
