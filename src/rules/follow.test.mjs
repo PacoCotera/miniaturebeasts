@@ -2,7 +2,7 @@
 // (the reference's followFront). The rest of the follow is in status-last.test.mjs. Run: node --test src/rules/follow.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { follow_front, follow_best, follow_keep, follow_told_tile, follow_set } from './follow.mjs';
+import { follow_front, follow_best, follow_keep, follow_told_tile, follow_set, follow_heard_tile } from './follow.mjs';
 import { game_here, game_set_phase } from '../state/game.mjs';
 import { game_told_put } from '../state/creature-routine.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
@@ -97,4 +97,16 @@ test('a fed Loika keeps the line: facing or noting another, unfed one does not t
   night_fed_add(g.night, 41);
   follow_set(g, 41);
   assert.equal(g.her.follow, 41);
+});
+
+test('heard: where she stands now while within the tell\'s reach (10 tiles), not beyond it', () => {
+  const g = game_new();
+  game_set_phase(g, PHASE_PLACE);
+  game_set_pos(g, 4, 4);
+  game_cr_add(g, cr_spec({ id: 40, x: 14, y: 2, drive: 100 }));
+  game_cr_add(g, cr_spec({ id: 41, x: 15, y: 4, drive: 100 }));
+  night_met_add(g.night, 40, 1);
+  night_met_add(g.night, 41, 2);
+  assert.equal(follow_heard_tile(g, 40), 2 * 256 + 14);
+  assert.equal(follow_heard_tile(g, 41), -1);
 });

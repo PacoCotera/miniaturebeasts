@@ -48,13 +48,35 @@ function follow_sleeper(game) {
   return best;
 }
 
+// The tile (y * 256 + x) where Loika `id` stands now when she is within hearing reach of him: the reach at which a habit's tell is heard
+// behind the veil (habit.mjs tell_seen: TELL_RANGE tiles, by cheb), she named and not hiding. -1 otherwise.
+export function follow_heard_tile(game, id) {
+  if (game.phase !== PHASE_PLACE || night_is_named(game.night, id) === 0) return -1;
+  const pl = game_here(game);
+  for (let i = 0; i < pl.cr_n; i++) {
+    if (pl.cr_id[i] !== id || pl.cr_hide[i] !== 0) continue;
+    if (cheb(pl.cr_x[i], pl.cr_y[i], game.x, game.y) <= TELL_RANGE) return pl.cr_y[i] * 256 + pl.cr_x[i];
+  }
+  return -1;
+}
+
+// 1 when Loika `id` was last seen in the place he stands in, that tile has been in his sight with her not on it (feed.mjs forget_gone
+// drops seen_tile then and keeps last_tile), and she is not in the picture: she has moved on, and the line never names that tile's side.
+export function follow_past(game, id) {
+  if (game.phase !== PHASE_PLACE || game.her.seen_cell[id] !== game.cell) return 0;
+  if (game.her.last_tile[id] < 0 || game.her.seen_tile[id] >= 0) return 0;
+  return feed_sees(game, id) === 1 ? 0 : 1;
+}
+
 // Is Loika `id`, the one he follows, still the line's: named and not gone home, and fed with her pod not taken, or unfed and on the screen;
-// with fruit in his hand an unfed one he has seen keeps the line off the screen too, until she is fed or the fruit is gone.
+// with fruit in his hand an unfed one he has seen keeps the line off the screen too, until she is fed or the fruit is gone, or he has come
+// to the place she was last seen, she has moved on and is beyond hearing (the line then reads the place alone).
 function follow_kept(game, id) {
   const night = game.night;
   if (id < 0 || night_is_named(night, id) === 0 || night.home[id] !== 0) return 0;
   if (night.fed[id] !== 0 || follow_on_screen(game, id) === 1) return 1;
-  return game.carry > 0 && game.her.seen_cell[id] >= 0 ? 1 : 0;
+  if (game.carry <= 0 || game.her.seen_cell[id] < 0) return 0;
+  return follow_past(game, id) === 1 && follow_heard_tile(game, id) < 0 ? 0 : 1;
 }
 
 // Is the creature `i` of the place an unfed Loika whose habit plays, her tell line shown to him (game.told: named, not hiding, within the

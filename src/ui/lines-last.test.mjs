@@ -61,3 +61,14 @@ test('the band puts her chip with the line and takes it off with any other goal'
   screen_show(st, 'meadow', -1, 1);
   assert.equal(chip_calls(log).length, 0, 'no chip');
 });
+
+test('past her last-seen place, within hearing: the line says the side she is heard from, no full stop', () => {
+  const st = last(WAY_NW, 'meadow');
+  st.goal_heard = 1;
+  assert.equal(lines_goal(st), name_of(st) + ' · heard to the north-west');
+});
+
+test('past her last-seen place, beyond hearing: the place alone', () => {
+  const st = last(LAST_NO_WAY, 'meadow');
+  assert.equal(lines_goal(st), name_of(st) + ' · last seen in the meadow');
+});

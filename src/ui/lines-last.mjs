@@ -1,6 +1,6 @@
 // The goal band's last-seen line (the reference's WORDS.target.line): the Loika's name, where he last saw her from where he stands and the
 // place's name. Pure: strings in, strings out.
-import { WORD_WAY, WORD_LAST_SEEN, WORD_LAST_HERE, WORD_LAST_IN } from '../data/words.mjs';
+import { WORD_WAY, WORD_LAST_SEEN, WORD_LAST_HERE, WORD_LAST_IN, WORD_HEARD } from '../data/words.mjs';
 import { HUD_BAND_ROOM } from '../data/hud.mjs';
 import { LAST_NO_WAY } from '../data/codes.mjs';
 import { loika_name } from '../data/loika-names.mjs';
@@ -12,6 +12,7 @@ import { type_w, type_clean } from './type.mjs';
 // place alone when the way is not known; her name alone when neither is.
 export function lines_last(st) {
   const name = loika_name(st.names, st.goal_id);
+  if (st.goal_heard === 1 && st.goal_way > 0) return name + MID + WORD_HEARD + WORD_WAY[st.goal_way];
   const seen = name + MID + WORD_LAST_SEEN;
   const where = st.goal_name === '' ? '' : WORD_LAST_IN + st.goal_name;
   if (st.goal_way === LAST_NO_WAY) return where === '' ? name : seen + ' ' + where;

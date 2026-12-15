@@ -83,18 +83,18 @@ test('seen in the place he stands in, the way is by the tile, and "here" on his 
   assert.equal(out.goal_way, WAY_CLOSE);
 });
 
-test('the tile she left is still the arrow\'s tile, though the map has dropped its mark', () => {
+test('the tile he has seen her leave is never named again: beyond hearing the line names the place alone', () => {
   const g = met_two();
   g.phase = PHASE_PLACE;
   game_set_pos(g, 10, 10);
   her_seen_put(g.her, 40, CELL, 0, 4 * 256 + 10);
-  her_seen_gone(g.her, 40);
   const out = status_new();
   goal_fill(out, g);
-  assert.deepEqual([out.goal, out.goal_way], [GOAL_LAST, WAY_N]);
-  g.her.last_tile[40] = -1;
+  assert.deepEqual([out.goal, out.goal_way, out.goal_heard], [GOAL_LAST, WAY_N, 0], 'not yet seen empty: the side of the tile, as before');
+  her_seen_gone(g.her, 40);
   goal_fill(out, g);
-  assert.deepEqual([out.goal, out.goal_way], [GOAL_LAST, LAST_NO_WAY], 'a save from the map\'s drop: the place is named, no arrow');
+  const want = [GOAL_LAST, LAST_NO_WAY, 0];
+  assert.deepEqual([out.goal, out.goal_way, out.goal_heard], want, 'seen empty, she is beyond hearing: the place alone, no side');
 });
 
 test('her pod going home forgets the sighting, and the goal is to feed the next', () => {
