@@ -91,6 +91,14 @@ function last_seen_fill(out, game, id) {
 // no first-walk limit): the Case holds a pod, or the Loika he follows (rules/follow.mjs) is out of sight and was seen (the last-seen line)
 // or wants feeding, or none is met. Sets out.goal (a GOAL_ code) and out.goal_id (her id).
 // The reference's own-pod and her-pod-in-sight forms are not made.
+// The side of the start as "Take her up" has its side: the map way-finder's first step, else the compass; close by in the start's own place
+// (the whole place is the start: End expedition works anywhere in it).
+function home_way(game) {
+  if (game.cell === game.start_cell) return WAY_CLOSE;
+  const next = map_way_next(game, game.cell, game.start_cell);
+  return way_to_cell(game, next >= 0 ? next : game.start_cell);
+}
+
 export function goal_fill(out, game) {
   out.goal_id = 0;
   out.goal_way = 0;
@@ -107,10 +115,7 @@ export function goal_fill(out, game) {
   }
   out.goal = game.hold.pod_n > 0 ? GOAL_HOME : GOAL_FIND;
   if (out.goal === GOAL_HOME) {
-    // the side of the start, as "Take her up" has its side: by the first step the map's way-finder knows toward the start's place, else by the
-    // compass to it; in the start's own place the whole place is the start (End expedition works anywhere in it): close by
-    const next = game.cell === game.start_cell ? -1 : map_way_next(game, game.cell, game.start_cell);
-    out.goal_way = game.cell === game.start_cell ? WAY_CLOSE : way_to_cell(game, next >= 0 ? next : game.start_cell);
+    out.goal_way = home_way(game);
     return;
   }
   const id = follow_best(game);
@@ -262,6 +267,13 @@ function check_mark_fill(out, game, lv, creature) {
   }
 }
 
+// A Loika met and not fed, nothing in his hand ("feed her", or "last seen" off the screen): the bar says where fruit is.
+function fruit_way_fill(out, game, lv) {
+  const unfed = out.goal === GOAL_FEED || (out.goal === GOAL_LAST && game.night.fed[out.goal_id] === 0);
+  out.fruit_way = unfed && game.carry === 0 ? 1 : 0;
+  if (out.fruit_way === 1) left_feed_fruit(out, game, lv);
+}
+
 export function status_fill(out, game, lv, world = null) {
   out.dark = game.strike.dark;
   const creature = check_fill(out, game, lv, world);
@@ -281,9 +293,7 @@ export function status_fill(out, game, lv, world = null) {
   out.msg_b = asking || card ? 0 : game.msg_b;
   status_clock(out, game);
   goal_fill(out, game);
-  // a Loika met and not fed, nothing in his hand (the line says "feed her", or "last seen" when she is off the screen): the bar says where fruit is
-  out.fruit_way = (out.goal === GOAL_FEED || (out.goal === GOAL_LAST && game.night.fed[out.goal_id] === 0)) && game.carry === 0 ? 1 : 0;
-  if (out.fruit_way === 1) left_feed_fruit(out, game, lv);
+  fruit_way_fill(out, game, lv);
   const her = her_screen(game, lv);
   const at = creature_of(game, her);
   // the one place this reads `known`: spName :1090

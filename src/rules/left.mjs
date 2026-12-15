@@ -180,46 +180,51 @@ const SIDE_DX = [0, 0, -1, 1];
 const SIDE_DY = [-1, 1, 0, 0];
 const SIDE_WAY = [WAY_N, WAY_S, WAY_W, WAY_E];
 
-// A Loika is met and not fed and his hand is empty: the bar names the nearest bush with fruit that he can walk to, in sight or not (a tile
-// not yet lifted does not hide it), and the way to it is the first step of the walk, so water or rock between never points him at a
-// shore: `out.left` counts it, `out.near` is fruit and `out.way` the side of the step ("close by" within 2 tiles of the bush). Nothing
-// changes when no bush with fruit can be walked to.
-export function left_feed_fruit(out, game, lv) {
-  const width = lv.grid.width;
-  sites_field(lv, game.x, game.y, null, WALK);
-  let best = -1;
-  let best_x = 0;
-  let best_y = 0;
-  let best_bush = -1;
+// The tile beside a bush with fruit that he can walk to soonest, into NEAR (x, y, bush); 0 when none. WALK is his walking field.
+const NEAR = { col: 0, row: 0, bush: -1, dist: -1 };
+
+// Does tile (x, y) beside bush `feature` beat the best stand so far (walkable, and nearer by the walk)? Then it is the best.
+function stand_try(lv, feature, col, row) {
+  if (col < 0 || row < 0 || col >= lv.grid.width || row >= lv.grid.height) return;
+  const dist = WALK[row * lv.grid.width + col];
+  if (dist < 0 || (NEAR.dist >= 0 && dist >= NEAR.dist)) return;
+  NEAR.col = col;
+  NEAR.row = row;
+  NEAR.bush = feature;
+  NEAR.dist = dist;
+}
+
+function nearest_stand(game, lv) {
+  NEAR.dist = -1;
   for (let feature = 0; feature < lv.feat_n; feature++) {
     if (lv.feat_kind[feature] !== FEAT_BUSH || game_here(game).bare[feature]) continue;
-    for (let side = 0; side < 4; side++) {
-      const x = lv.feat_x[feature] + SIDE_DX[side];
-      const y = lv.feat_y[feature] + SIDE_DY[side];
-      if (x < 0 || y < 0 || x >= width || y >= lv.grid.height || WALK[y * width + x] < 0) continue;
-      if (best < 0 || WALK[y * width + x] < best) {
-        best = WALK[y * width + x];
-        best_x = x;
-        best_y = y;
-        best_bush = feature;
-      }
-    }
+    for (let side = 0; side < 4; side++) stand_try(lv, feature, lv.feat_x[feature] + SIDE_DX[side], lv.feat_y[feature] + SIDE_DY[side]);
   }
-  if (best_bush < 0) return;
+  return NEAR.dist >= 0 ? 1 : 0;
+}
+
+// The side of his first step toward tile (col, row), or `fallback` when no step is found.
+function first_step_way(game, lv, col, row, fallback) {
+  const width = lv.grid.width;
+  sites_field(lv, col, row, null, ROUTE);
+  for (let side = 0; side < 4; side++) {
+    const nx = game.x + SIDE_DX[side];
+    const ny = game.y + SIDE_DY[side];
+    if (nx < 0 || ny < 0 || nx >= width || ny >= lv.grid.height || ROUTE[ny * width + nx] < 0) continue;
+    if (ROUTE[ny * width + nx] < ROUTE[game.y * width + game.x]) return SIDE_WAY[side];
+  }
+  return fallback;
+}
+
+// A Loika is met and not fed and his hand is empty: the bar names the nearest bush with fruit that he can walk to, in sight or not (a tile
+// still under the veil does not hide it). The way is the first step of the walk, so water or rock between never points him at a shore:
+// `out.left` counts it, `out.near` is fruit and `out.way` the side of the step ("close by" within 2 tiles). No bush to walk to: no change.
+export function left_feed_fruit(out, game, lv) {
+  sites_field(lv, game.x, game.y, null, WALK);
+  if (nearest_stand(game, lv) === 0) return;
   if (out.lcount[LEFT_FRUIT] === 0) out.left += 1;   // fruit in sight is counted already
   out.near = LEFT_FRUIT;
-  if (cheb(lv.feat_x[best_bush], lv.feat_y[best_bush], game.x, game.y) <= 2) {
-    out.way = WAY_CLOSE;
-    return;
-  }
-  sites_field(lv, best_x, best_y, null, ROUTE);
-  out.way = way_to(game, lv.feat_x[best_bush], lv.feat_y[best_bush]);   // when no step is found: the compass
-  for (let side = 0; side < 4; side++) {
-    const x = game.x + SIDE_DX[side];
-    const y = game.y + SIDE_DY[side];
-    if (x >= 0 && y >= 0 && x < width && y < lv.grid.height && ROUTE[y * width + x] >= 0 && ROUTE[y * width + x] < ROUTE[game.y * width + game.x]) {
-      out.way = SIDE_WAY[side];
-      return;
-    }
-  }
+  const bx = lv.feat_x[NEAR.bush];
+  const by = lv.feat_y[NEAR.bush];
+  out.way = cheb(bx, by, game.x, game.y) <= 2 ? WAY_CLOSE : first_step_way(game, lv, NEAR.col, NEAR.row, way_to(game, bx, by));
 }
