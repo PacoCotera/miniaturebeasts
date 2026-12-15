@@ -178,17 +178,21 @@ const SIDE_DX = [0, 0, -1, 1];
 const SIDE_DY = [-1, 1, 0, 0];
 const SIDE_WAY = [WAY_N, WAY_S, WAY_W, WAY_E];
 
-// The stand he walks to soonest to take fruit: the tile beside a bush with fruit, as bush * 4 + side; -1 when none. `walk` is his walking field.
+// The walking distance to the tile on `side` of bush `feature` (-1: off the place or not reachable). `walk` is his walking field.
+function stand_dist(lv, walk, feature, side) {
+  const col = lv.feat_x[feature] + SIDE_DX[side];
+  const row = lv.feat_y[feature] + SIDE_DY[side];
+  return col < 0 || row < 0 || col >= lv.grid.width || row >= lv.grid.height ? -1 : walk[row * lv.grid.width + col];
+}
+
+// The stand he walks to soonest to take fruit, as bush * 4 + side; -1 when no bush with fruit can be walked to.
 function nearest_stand(game, lv, walk) {
   let best = -1;
   let best_dist = -1;
   for (let feature = 0; feature < lv.feat_n; feature++) {
     if (lv.feat_kind[feature] !== FEAT_BUSH || game_here(game).bare[feature]) continue;
     for (let side = 0; side < 4; side++) {
-      const col = lv.feat_x[feature] + SIDE_DX[side];
-      const row = lv.feat_y[feature] + SIDE_DY[side];
-      if (col < 0 || row < 0 || col >= lv.grid.width || row >= lv.grid.height) continue;
-      const dist = walk[row * lv.grid.width + col];
+      const dist = stand_dist(lv, walk, feature, side);
       if (dist < 0 || (best_dist >= 0 && dist >= best_dist)) continue;
       best = feature * 4 + side;
       best_dist = dist;
@@ -197,15 +201,15 @@ function nearest_stand(game, lv, walk) {
   return best;
 }
 
-// The side of his first step toward tile (col, row), or `fallback` when no step is found. `field` is scratch.
-function first_step_way(game, lv, col, row, fallback, field) {
+// The side of his first step toward tile (col, row), or `fallback` when no step is found.
+function first_step_way(game, lv, col, row, fallback) {
   const width = lv.grid.width;
-  sites_field(lv, col, row, null, field);
+  sites_field(lv, col, row, null, SITE_FIELD);
   for (let side = 0; side < 4; side++) {
     const nx = game.x + SIDE_DX[side];
     const ny = game.y + SIDE_DY[side];
-    if (nx < 0 || ny < 0 || nx >= width || ny >= lv.grid.height || field[ny * width + nx] < 0) continue;
-    if (field[ny * width + nx] < field[game.y * width + game.x]) return SIDE_WAY[side];
+    if (nx < 0 || ny < 0 || nx >= width || ny >= lv.grid.height || SITE_FIELD[ny * width + nx] < 0) continue;
+    if (SITE_FIELD[ny * width + nx] < SITE_FIELD[game.y * width + game.x]) return SIDE_WAY[side];
   }
   return fallback;
 }
@@ -215,9 +219,8 @@ function first_step_way(game, lv, col, row, fallback, field) {
 // `out.left` counts it, `out.near` is fruit and `out.way` the side of the step ("close by" within 2 tiles). Returns 1 when it named a bush;
 // no bush to walk to: 0, and nothing changed.
 export function left_feed_fruit(out, game, lv) {
-  const field = SITE_FIELD;
-  sites_field(lv, game.x, game.y, null, field);
-  const stand = nearest_stand(game, lv, field);
+  sites_field(lv, game.x, game.y, null, SITE_FIELD);
+  const stand = nearest_stand(game, lv, SITE_FIELD);
   if (stand < 0) return 0;
   if (out.lcount[LEFT_FRUIT] === 0) out.left += 1;   // fruit in sight is counted already
   out.near = LEFT_FRUIT;
@@ -225,6 +228,7 @@ export function left_feed_fruit(out, game, lv) {
   const side = stand & 3;
   const bx = lv.feat_x[bush];
   const by = lv.feat_y[bush];
-  out.way = cheb(bx, by, game.x, game.y) <= 2 ? WAY_CLOSE : first_step_way(game, lv, bx + SIDE_DX[side], by + SIDE_DY[side], way_to(game, bx, by), field);
+  const walk = () => first_step_way(game, lv, bx + SIDE_DX[side], by + SIDE_DY[side], way_to(game, bx, by));
+  out.way = cheb(bx, by, game.x, game.y) <= 2 ? WAY_CLOSE : walk();
   return 1;
 }
