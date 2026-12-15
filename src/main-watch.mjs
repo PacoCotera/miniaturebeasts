@@ -10,7 +10,7 @@ import { expedition_press } from './rules/expedition.mjs';
 import { dock_refuses } from './rules/dock.mjs';
 import { her_follow_put } from './state/her.mjs';
 import { follow_set } from './rules/follow.mjs';
-import { watch_who, watch_slot, watch_step, watch_read, watch_sample, WATCH_NONE } from './rules/watch.mjs';
+import { watch_who, watch_slot, watch_step, watch_leap, watch_read, watch_sample, WATCH_NONE } from './rules/watch.mjs';
 import {
   watch_open, watch_close, watch_id, watch_cell, watch_face, watch_card_open, watch_card_close,
 } from './ui/watch.mjs';
@@ -54,14 +54,26 @@ function card_press(game, action) {
   watch_settle(game);
 }
 
+// ▲ ▼: one step as the field's own; but while the range he stands in is noted, one press goes the steps that take him into the next
+// range (each the field's own step, so the beats and her stay cost what they cost one by one). No next range, or no way to it: nothing.
+function watch_move(game, held, slot, nearer) {
+  const lv = held.lv[game.slot];
+  const steps = watch_read(game, lv, slot).noted === 1 ? watch_leap(game, lv, slot, nearer) : 1;
+  for (let done = 0; done < steps; done++) {
+    const at = watch_slot(game, watch_id());
+    if (game.cell !== watch_cell() || at === WATCH_NONE) return;
+    game_set_gait(game, GAIT_CREEP);
+    expedition_press(game, held, watch_step(game, at, nearer));
+  }
+}
+
 // The watch view: ✓ notes, ▲ ▼ step, ← leaves.
 function view_press(game, held, action) {
   const slot = watch_slot(game, watch_id());
   if (action === ACT_BACK || slot === WATCH_NONE) watch_close();
   else if (action === ACT_CONFIRM) watch_note(game, held, slot);
   else if (action === ACT_UP || action === ACT_DOWN) {
-    game_set_gait(game, GAIT_CREEP);
-    expedition_press(game, held, watch_step(game, slot, action === ACT_UP));
+    watch_move(game, held, slot, action === ACT_UP);
   }
   watch_settle(game);
 }

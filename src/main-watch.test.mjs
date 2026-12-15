@@ -24,11 +24,11 @@ import { DIR_RIGHT } from './data/walk.mjs';
 const ID = 8;
 
 // A named Loika at (10, 5) playing the sleep habit (a tell of 2 first), him at (px, 5).
-function scene(px) {
+function scene(px, wary = 50) {
   const g = game_new();
   game_set_cell(g, 3 * MAP_W + 8, 0);
   game_set_pos(g, px, 5);
-  const i = game_cr_add(g, cr_spec({ id: ID, x: 10, y: 5, wary: 50, drive: 60 }));
+  const i = game_cr_add(g, cr_spec({ id: ID, x: 10, y: 5, wary, drive: 60 }));
   night_met_add(g.night, ID, 1);
   game_cr_hab_start(g, i, HAB_SLEEP, 0, 2);
   game_set_phase(g, PHASE_PLACE);
@@ -129,5 +129,48 @@ test('the Note press in Watching is about the watched one, with fruit in hand an
   assert.equal(noted(s.i) > 0, true, 'the watched one was noted');
   assert.equal(noted(other), 0, 'the one in front was not');
   assert.equal(s.g.carry, 1, 'the fruit stays in the hand');
+  watch_close();
+});
+
+// Notes the range he stands in (the card is kept) and puts the view back up.
+function noted_here(s) {
+  watch_press(s.g, s.held, ACT_CONFIRM);
+  watch_press(s.g, s.held, ACT_CONFIRM);
+  watch_open(ID, s.g.cell);
+}
+
+// A press of ▲ (nearer) or ▼ from the tile px with that range noted: [tiles from her after, light spent].
+function leap(px, nearer) {
+  const s = scene(px, 0);   // an ear that hears little: the steps do not end her play
+  noted_here(s);
+  const spent = s.g.spent;
+  watch_press(s.g, s.held, nearer ? ACT_UP : ACT_DOWN);
+  watch_close();
+  return [10 - s.g.x, s.g.spent - spent];
+}
+
+test('▲ ▼ while the range is noted go to the nearest tile of the next range, at the light the tiles cost one by one', () => {
+  assert.deepEqual(leap(8, false), [3, 1], 'near to mid: 3 tiles, one step');
+  assert.deepEqual(leap(7, false), [6, 3], 'mid to far: 6 tiles, three steps');
+  assert.deepEqual(leap(4, true), [5, 1], 'far to mid: 5 tiles');
+  assert.deepEqual(leap(7, true), [2, 1], 'mid to near: 2 tiles');
+});
+
+test('no next range, or an unnoted one: nothing nearer than near, one tile where the range is not noted', () => {
+  assert.deepEqual(leap(9, true), [1, 0], 'nearer than near: no step, no cost');
+  const s = scene(8);   // near, not noted
+  watch_press(s.g, s.held, ACT_DOWN);
+  assert.equal(10 - s.g.x, 3, 'one tile as always');
+  watch_close();
+});
+
+test('a leap that a tile on the way blocks does nothing and costs nothing', () => {
+  const s = scene(8);
+  noted_here(s);
+  const lv = s.held.lv[0];
+  lv.line[5 * lv.grid.width + 7] = 1;   // the tile behind him does not take him
+  const spent = s.g.spent;
+  watch_press(s.g, s.held, ACT_DOWN);
+  assert.deepEqual([s.g.x, s.g.spent], [8, spent]);
   watch_close();
 });

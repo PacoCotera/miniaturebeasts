@@ -7,7 +7,7 @@ import { game_here, game_set_phase } from '../state/game.mjs';
 import { game_told_put } from '../state/creature-routine.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { night_fed_add, night_rec_set } from '../state/night.mjs';
-import { REC_NOTED } from '../data/habit.mjs';
+import { REC_NOTED, GOT_COAT, GOT_FACE, GOT_PLACE } from '../data/habit.mjs';
 import { MSG_HAB_TELL } from '../data/codes.mjs';
 import { game_new, game_set_pos, game_set_facing, game_seen_lift } from '../state/game.mjs';
 import { game_cr_add } from '../state/creature.mjs';
@@ -57,12 +57,14 @@ test('her habit playing, not noted: the line is hers off the screen; a fed Loika
   assert.equal(follow_best(g), 40);   // her habit plays but no tell line was shown for her (walked within range mid-habit)
   game_told_put(g, 41, 1);
   assert.equal(follow_best(g), 41);
-  night_rec_set(g.night, 41, 1, REC_NOTED);
-  assert.equal(follow_best(g), 40);   // noted: the line is as it was
-  night_rec_set(g.night, 41, 1, 0);
   night_fed_add(g.night, 40);
   g.her.follow = 40;
-  assert.equal(follow_best(g), 40);   // a fed one he follows is never displaced
+  assert.equal(follow_best(g), 41);   // a fed one holds the line, and the told one's habit still takes it while it plays
+  night_rec_set(g.night, 41, 1, REC_NOTED | GOT_COAT);
+  assert.equal(follow_best(g), 41);   // noted before, with a square still to learn: still hers
+  night_rec_set(g.night, 41, 1, GOT_FACE | GOT_PLACE);
+  assert.equal(follow_best(g), 40);   // every square learned: the line is as it was
+  night_rec_set(g.night, 41, 1, 0);
 });
 
 test('the tell line makes her tile the one the last-seen line reads; the line goes back to the one he followed when her habit ends', () => {
