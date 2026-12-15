@@ -209,7 +209,6 @@ export function benchBody() {
 export function mapBody() {
   return mapBuild({ ui: UI.map, pane: map_pane_now(UI.map, G.sv) }, SPECS.map);
 }
-// ---- Settings ----
 // Four rows and the focused row's detail (settings.json): the realm's counts, the docked Companion and whether the Station trusts a key for it, and the sleeping realms the Station keeps a copy of; the ring is the UI's (UI.settings).
 export function settingsBody() {
   const c = activeCompanion(); let kept = 0; try { const l = JSON.parse(globalThis.localStorage.getItem(SLEEP_INDEX_KEY) ?? "[]"); kept = Array.isArray(l) ? l.length : 0; } catch { /* none */ }

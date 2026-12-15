@@ -27,17 +27,19 @@ export function factsOf(bytes) {
 // The time a copy stands for: a dock's and a kept copy's own time; a day's and a week's, the time the realm was last saved in it.
 const lastSaved = (rec) => { const stamp = headOf(rec.bytes)?.at; return stamp > 1e12 ? stamp : rec.at; };
 const ORDER = { dock: 0, kept: 0, day: 1, week: 2 };
-const KINDS = { b: "kept", w: "week" };
+const KINDS = new Map([["b", "kept"], ["w", "week"]]);   // the snapshot store's kinds; the others are days
 const STAMPED = new Set(["dock", "kept"]);
+
+// The page reads the copy's version and the copy is of the realm asked for (any realm when none is).
+const readsAs = (host, head, wid) => !!head && head.ver != null && host.saveVs.includes(head.ver) && (wid == null || head.wid === wid);
 
 // One stored record as { id, kind, at, rec, facts }, or null: it fails its hash, this page does not read its version,
 // it is another realm's, or it has no facts.
 async function entryOf(host, rec, isMirror, wid) {
   if (typeof rec.bytes !== "string" || rec.sha !== await hashOf(rec.bytes)) return null;   // a copy that fails its hash is not listed
-  const head = headOf(rec.bytes), facts = factsOf(rec.bytes);
-  const readable = head && head.ver != null && host.saveVs.includes(head.ver) && (wid == null || head.wid === wid);
-  if (!readable || !facts) return null;
-  const kind = isMirror ? "dock" : KINDS[rec.kind] ?? "day";
+  const facts = factsOf(rec.bytes);
+  if (!facts || !readsAs(host, headOf(rec.bytes), wid)) return null;
+  const kind = isMirror ? "dock" : KINDS.get(rec.kind) ?? "day";
   return { id: (isMirror ? "m:" : "s:") + rec.id, kind, at: STAMPED.has(kind) ? rec.at : lastSaved(rec), rec, facts };
 }
 async function fromStore(host, store, isMirror, key, wid) {

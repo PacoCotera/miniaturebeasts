@@ -1,4 +1,5 @@
-// Copies of your realm (src/copies.mjs): the list, the order of a bring-back (today's realm kept first and read back, then the copy put in), a copy that fails its
+// Copies of your realm (src/copies.mjs): the list, the order of a bring-back (today's realm kept first and read back, then the copy in),
+// a copy that fails its
 // hash never comes back, and the limits that never drop the copy kept before a bring-back.
 //   node --test station/station/tests/copies.test.mjs
 import { test } from "node:test";
@@ -8,7 +9,10 @@ import { makeMirror } from "../src/mirror.mjs";
 import { listCopies, bringBack, factsOf } from "../src/copies.mjs";
 
 const KEY = "mbrw-save-v8", DAY = 86400000, T0 = new Date(2026, 9, 1, 10, 0, 0).getTime();
-const save = (turn, at, wid = "wA", mibis = 2) => JSON.stringify({ v: 10, wid, regions: [{}, {}], st: { wid, at, turn, mibis: Array.from({ length: mibis }, (_, i) => ({ id: i, released: i === 9 })), tray: [1], waiting: [2, 3] } });
+const mibisOf = (count) => Array.from({ length: count }, (_, i) => ({ id: i, released: i === 9 }));
+const save = (turn, at, wid = "wA", mibis = 2) => JSON.stringify({
+  v: 10, wid, regions: [{}, {}], st: { wid, at, turn, mibis: mibisOf(mibis), tray: [1], waiting: [2, 3] },
+});
 function fakeDb() {
   const rows = new Map(), db = { rows };
   db.put = async (rec) => { rows.set(rec.id, structuredClone(rec)); };
@@ -20,7 +24,10 @@ function fakeDb() {
 }
 function rig() {
   const store = new Map(), clock = { t: T0 }, sdb = fakeDb(), mdb = fakeDb(), log = [];
-  const ls = { getItem: (key) => store.get(key) ?? null, setItem: (key, text) => { log.push("set " + key); store.set(key, String(text)); } };
+  const ls = {
+    getItem: (key) => store.get(key) ?? null,
+    setItem: (key, text) => { log.push("set " + key); store.set(key, String(text)); },
+  };
   const mirror = makeMirror({ db: mdb }), snap = makeSnapshots({ db: sdb, mirror, store: ls, now: () => clock.t, saveVs: [10] });
   const play = async (turn) => { const before = ls.getItem(KEY); ls.setItem(KEY, save(turn, clock.t)); await snap.noteWrite(KEY, before); };
   const dock = async (turn) => { await play(turn); await mirror.put(KEY, ls.getItem(KEY), clock.t); };
@@ -49,7 +56,9 @@ test("bring back: today's realm is kept first and read back, then the copy goes 
   const before = rg.ls.getItem(KEY), list = await listCopies(rg.host(), KEY, "wA"), day = list.find((e) => e.kind === "day");
   rg.log.length = 0;
   const keep = rg.snap.keepRealm; let kept = null;
-  rg.snap.keepRealm = async (...a) => { rg.log.push("keep"); kept = await keep(...a); rg.log.push(kept ? "kept whole" : "not kept"); return kept; };
+  rg.snap.keepRealm = async (...args) => {
+    rg.log.push("keep"); kept = await keep(...args); rg.log.push(kept ? "kept whole" : "not kept"); return kept;
+  };
   const res = await bringBack(rg.host(), KEY, day);
   assert.equal(res.ok, true);
   assert.deepEqual(rg.log, ["keep", "kept whole", "set " + KEY], "the copy of today is kept and read back before the copy is put in");
@@ -60,7 +69,7 @@ test("bring back: today's realm is kept first and read back, then the copy goes 
   assert.equal(rg.ls.getItem(KEY), before, "the realm is as before the first step, byte for byte");
 });
 
-test("a copy that fails its hash is not listed and can never be brought back; a copy that will not read back stops the step with the realm untouched", async () => {
+test("a copy that fails its hash is not listed and never comes back; one that will not read back stops the step", async () => {
   const rg = rig(); await days(rg, 3);
   const list = await listCopies(rg.host(), KEY, "wA"), day = list.find((e) => e.kind === "day");
   const row = [...rg.sdb.rows.values()].find((r) => r.id === day.rec.id); row.bytes = row.bytes.replace('"turn":', '"turn": ');
@@ -75,7 +84,7 @@ test("a copy that fails its hash is not listed and can never be brought back; a 
   assert.equal(rg.ls.getItem(KEY), now); assert.deepEqual(rg.log, [], "the realm is as it was");
 });
 
-test("the limits: 7 days, 4 weeks and 2 docks never drop the copy kept before a bring-back; only the newest 3 such copies stay", async () => {
+test("the limits (7 days, 4 weeks, 2 docks) never drop the copy kept before a bring-back; only the newest 3 such copies stay", async () => {
   const rg = rig(); await days(rg, 3);
   const pick = async () => (await listCopies(rg.host(), KEY, "wA")).find((e) => e.kind === "day");
   rg.clock.t += 1000; assert.equal((await bringBack(rg.host(), KEY, await pick())).ok, true);
@@ -84,6 +93,9 @@ test("the limits: 7 days, 4 weeks and 2 docks never drop the copy kept before a 
   const list = await listCopies(rg.host(), KEY, "wA");
   assert.ok(list.some((e) => e.kind === "kept" && e.rec.id === first.rec.id), "still there");
   assert.equal(list.filter((e) => e.kind === "day").length, DAYS); assert.equal(list.filter((e) => e.kind === "dock").length, 2);
-  for (let k = 0; k < KEPT + 1; k++) { rg.clock.t += 1000 * (k + 1); assert.equal((await bringBack(rg.host(), KEY, (await listCopies(rg.host(), KEY, "wA")).find((e) => e.kind === "day"))).ok, true); }
+  for (let k = 0; k < KEPT + 1; k++) {
+    rg.clock.t += 1000 * (k + 1);
+    assert.equal((await bringBack(rg.host(), KEY, await pick())).ok, true);
+  }
   assert.equal((await listCopies(rg.host(), KEY, "wA")).filter((e) => e.kind === "kept").length, KEPT);
 });

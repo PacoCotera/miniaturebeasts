@@ -68,30 +68,47 @@ function okWord(cur, model, Sg) {
   if (cur === "rest") return Sg.change;
   return cur === "copies" && (model.copies ?? []).length ? Sg.detail.copies.see : null;
 }
-function rowsBuild(model, spec) {
-  const Sg = spec.strings, R = Sg.rows, D = Sg.detail, f = realmFacts(model, spec), block = sleepBlock(model), c = model.companion, count = model.sleeping ?? 0, onLand = model.settings?.restOn === "land";
-  const state = model.docked ? Sg.state.docked : Sg.state.away;
-  const shown = rowsOf(model.settings), cur = shown.includes(model.ui?.f) ? model.ui.f : spec.focus.initial;
-  const all = {
-    realm: { sub: f.began ? fill(R.realm.sub, { began: f.began }) : R.realm.subNoDate },
+// The line each row shows under its title.
+function rowLines(model, spec, ctx) {
+  const R = spec.strings.rows, { facts, block, companion, count, state } = ctx, onLand = model.settings?.restOn === "land";
+  return {
+    realm: { sub: facts.began ? fill(R.realm.sub, { began: facts.began }) : R.realm.subNoDate },
     copies: { sub: copiesRow(model, spec) },
-    companion: { sub: c ? fill(R.companion.sub, { name: c.name, state }) : R.companion.subNone },
+    companion: { sub: companion ? fill(R.companion.sub, { name: companion.name, state }) : R.companion.subNone },
     sleeping: { sub: count ? fill(R.sleeping.count, { n: count }) : R.sleeping.none },
     rest: { sub: R.rest[onLand ? "land" : "room"] },
-    sleep: { sub: block ? Sg.reasons[block] : R.sleep.sub, dim: !!block },
+    sleep: { sub: block ? spec.strings.reasons[block] : R.sleep.sub, dim: !!block },
   };
-  const rows = Object.fromEntries(shown.map((id) => [id, all[id]]));
-  const detail = { key: cur, title: "", blocks: [], foot: "" };
-  if (cur === "realm") { detail.title = D.realm.title; detail.blocks.push({ kind: "facts", text: capLine(fill(f.began ? D.realm.facts : D.realm.factsNoDate, f)) }); if (model.settings?.playtest && D.realm.playtest) detail.blocks.push({ kind: "notice", text: D.realm.playtest }); }   // the playtest preset is on (?playtest): said here and nowhere else
-  else if (cur === "companion") companionDetail(detail, D.companion, c, state);
+}
+// The realm row's detail: its facts, and the playtest note while the preset is on (said here and nowhere else).
+function realmDetail(detail, model, words, facts) {
+  detail.title = words.title;
+  detail.blocks.push({ kind: "facts", text: capLine(fill(facts.began ? words.facts : words.factsNoDate, facts)) });
+  if (model.settings?.playtest && words.playtest) detail.blocks.push({ kind: "notice", text: words.playtest });
+}
+// The focused row's detail.
+function rowDetail(cur, model, spec, ctx) {
+  const D = spec.strings.detail, { facts, block, companion, count, state } = ctx, detail = { key: cur, title: "", blocks: [], foot: "" };
+  if (cur === "realm") realmDetail(detail, model, D.realm, facts);
+  else if (cur === "companion") companionDetail(detail, D.companion, companion, state);
   else if (cur === "copies") copiesDetail(model, spec, detail);
-  else if (cur === "sleeping") { detail.title = D.sleeping.title; detail.blocks.push({ kind: "facts", text: count ? fill(D.sleeping.count, { n: count }) : D.sleeping.none }); }
+  else if (cur === "sleeping") {
+    detail.title = D.sleeping.title;
+    detail.blocks.push({ kind: "facts", text: count ? fill(D.sleeping.count, { n: count }) : D.sleeping.none });
+  }
   else if (cur === "rest") Object.assign(detail, restDetail(model, D.rest));
-  else sleepDetail(detail, Sg, f, block);
+  else sleepDetail(detail, spec.strings, facts, block);
+  return detail;
+}
+function rowsBuild(model, spec) {
+  const Sg = spec.strings, state = model.docked ? Sg.state.docked : Sg.state.away;
+  const ctx = { facts: realmFacts(model, spec), block: sleepBlock(model), companion: model.companion, count: model.sleeping ?? 0, state };
+  const shown = rowsOf(model.settings), cur = shown.includes(model.ui?.f) ? model.ui.f : spec.focus.initial, lines = rowLines(model, spec, ctx);
+  const rows = Object.fromEntries(shown.map((id) => [id, lines[id]]));
   const targets = shown.map((id) => ({ id, group: id }));
   // ✓ on the rest row changes it; no frame notice (it names a pod, nothing of Settings)
-  const line = { ok: okWord(cur, model, Sg), subject: R[cur].title, back: Sg.back, need: "" };
-  return { props: { state: "settings", regions: { ...rows, detail }, focus: { cur, targets } }, line, requests: [] };
+  const line = { ok: okWord(cur, model, Sg), subject: Sg.rows[cur].title, back: Sg.back, need: "" };
+  return { props: { state: "settings", regions: { ...rows, detail: rowDetail(cur, model, spec, ctx) }, focus: { cur, targets } }, line, requests: [] };
 }
 
 // What the host keeps of a built step: the ring and the list's window go back to the UI; a bring-back is a held ✓

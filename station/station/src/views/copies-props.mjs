@@ -15,6 +15,7 @@ const mondayOf = (ms) => {
   const date = new Date(ms); date.setHours(12, 0, 0, 0); date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
   return date.getTime();
 };
+const counted = (num, more = {}) => Object.fromEntries([["n", num], ...Object.entries(more)]);   // the values a plural word reads (words.mjs fill)
 const STAMPED = new Set(["dock", "kept"]);
 
 // The words of one copy: its line in the list, how it was, and the short name the bring-back's title uses.
@@ -30,7 +31,7 @@ export function copyWords(entry, now, words) {
   return { label, how, short: stamped ? stamp : day, day };
 }
 const factsLine = (facts, spec) => {
-  const units = spec.strings.units, count = (key, num) => fill(units[key], { n: num });
+  const units = spec.strings.units, count = (key, num) => fill(units[key], counted(num));
   return {
     turn: String(facts.turn), regions: count("regions", facts.regions), mibis: count("mibis", facts.mibis), pods: count("pods", facts.pods),
   };
@@ -40,7 +41,7 @@ const factsLine = (facts, spec) => {
 export function copiesRow(model, spec) {
   const words = spec.strings.rows.copies, list = model.copies ?? [], dock = list.find((one) => one.kind === "dock");
   if (!list.length) return words.none;
-  return dock ? fill(words.last, { time: clock(dock.at) }) : fill(words.count, { n: list.length });
+  return dock ? fill(words.last, { time: clock(dock.at) }) : fill(words.count, counted(list.length));
 }
 // The row's detail: how they are kept, how many and the newest.
 export function copiesDetail(model, spec, detail) {
@@ -48,7 +49,7 @@ export function copiesDetail(model, spec, detail) {
   detail.title = words.title; detail.blocks.push({ kind: "para", text: words.para });
   if (!list.length) { detail.blocks.push({ kind: "facts", text: words.none }); return; }
   const newest = copyWords(list[0], model.now ?? Date.now(), spec.strings.copies);
-  detail.blocks.push({ kind: "facts", text: fill(words.count, { n: list.length, when: newest.short }) });
+  detail.blocks.push({ kind: "facts", text: fill(words.count, counted(list.length, { when: newest.short })) });
   detail.foot = words.foot;
 }
 

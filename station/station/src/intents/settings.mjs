@@ -1,4 +1,4 @@
-// Settings' intents (settings.json keys): ← goes Home with the ring on the Settings knob; the rows have three steps of their own (UI.settings.mode):
+// Settings' intents (settings.json keys): ← goes Home with the ring on the Settings knob; the rows have three steps (UI.settings.mode):
 //   rows   ✓ on The Station rests on changes it; ✓ on Copies of your realm opens the list (when there are copies). ✓ does nothing on the
 //          other rows yet: the plates that Put this realm to sleep opens come with the sleep's own screens.
 //   list   the copies, newest first: ✓ on one opens its bring-back; the pad past the ten shown moves the list (the face says edge:up and
@@ -17,12 +17,16 @@ const slotOf = (target) => Number(String(target).replace("copy", ""));
 // a step: its mode, where the ring is, the copy picked
 const go = (ui, mode, ring, pick = null) => { ui.mode = mode; ui.f = ring; ui.pick = pick; };
 
+// Back to the list with the ring on the copy that was open (when it is in the window).
+const ringBack = (host, ui) => "copy" + Math.max(0, host.copies.list.findIndex((one) => one.id === ui.pick) - ui.row0);
+
+// A short ✓ on a bring-back says why not when the Companion is not docked (as Put this realm to sleep); docked, only the held ✓ acts.
+function refuseAway(host) { if (!S.docked(host.st)) host.say(host.specs.settings.strings.reasons["not docked"]); }
+
 function bringStep(host, ui, verb) {
-  if (verb === "back") {
-    const at = host.copies.list.findIndex((one) => one.id === ui.pick);
-    go(ui, "list", "copy" + Math.max(0, at - ui.row0));
-  } else if (verb === "confirm" && !S.docked(host.st)) host.say(host.specs.settings.strings.reasons["not docked"]);   // as Put this realm to sleep
-}   // docked: only the held ✓ acts (held, below)
+  if (verb === "back") go(ui, "list", ringBack(host, ui));
+  else if (verb === "confirm") refuseAway(host);
+}
 
 function listStep(host, ui, target, verb) {
   const list = host.copies.list;
@@ -38,7 +42,9 @@ export function intent(host, target, verb) {
   const ui = host.ui.settings;
   if (ui.mode === "bring") return bringStep(host, ui, verb);
   if (ui.mode === "list") return listStep(host, ui, target, verb);
-  if (verb === "confirm" && target === "rest") host.saveSettings({ restOn: host.settings.restOn === "land" ? "room" : "land" });   // room or land
+  if (verb === "confirm" && target === "rest") {   // a room or your land
+    host.saveSettings({ restOn: host.settings.restOn === "land" ? "room" : "land" });
+  }
   else if (verb === "confirm" && target === "copies" && host.copies.list.length) { go(ui, "list", "copy0"); ui.row0 = 0; }
   else if (verb === "back") { host.ui.home.f = "settings"; host.goto("home"); }
 }
