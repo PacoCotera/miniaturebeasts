@@ -174,3 +174,13 @@ test('a leap that a tile on the way blocks does nothing and costs nothing', () =
   assert.deepEqual([s.g.x, s.g.spent], [8, spent]);
   watch_close();
 });
+
+test('a leap that another Loika on the way stops does nothing and costs nothing (the same step as a press of the arrow)', () => {
+  const s = scene(8);
+  noted_here(s);
+  game_cr_add(s.g, cr_spec({ id: ID + 1, x: 7, y: 5, wary: 50, drive: 60 }));   // behind him, on the way a ▼ takes
+  const spent = s.g.spent;
+  watch_press(s.g, s.held, ACT_DOWN);
+  assert.deepEqual([s.g.x, s.g.spent], [8, spent]);
+  watch_close();
+});

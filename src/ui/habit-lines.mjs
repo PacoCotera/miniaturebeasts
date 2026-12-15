@@ -2,7 +2,7 @@
 // (msg_a; msg_b is the habit). Joined to their codes by ui/line-table.mjs.
 // Pure: strings in, strings out.
 import {
-  WORD_TELL, WORD_BEAT, WORD_LOST, WORD_NAME, WORD_WANT, WORD_SHAPE, WORD_CARD_JOIN, WORD_CARD_STILL, WORD_CARD_KNOWN, WORD_TELL_KEEP,
+  WORD_TELL, WORD_TELL_NAMED, WORD_BEAT, WORD_LOST, WORD_NAME, WORD_WANT, WORD_SHAPE, WORD_CARD_JOIN, WORD_CARD_STILL, WORD_CARD_KNOWN, WORD_TELL_KEEP,
   WORD_WANT_SLEEP, WORD_NOTE_ASLEEP, WORD_NOTE_RANGE, WORD_NOTE_GAVE, WORD_NOTE_FIRST,
   WORD_NOTE_SIGHTING, WORD_NOTE_STIRRED, WORD_NOTE_SAMPLE, WORD_NOTE_NO_ROOM,
 } from '../data/habit-words.mjs';
@@ -32,10 +32,14 @@ export function habit_card_asleep(want) {
 }
 
 // The tell and a beat of the habit in the status record's msg_b (data/habit.mjs HAB_*).
+// msg_a: what is still to learn (the low three bits) and who told (her id + 1, above them; 0 for none): a name he knows opens the line.
 export function habit_tell_line(st) {
+  const missing = st.msg_a & 7;
+  const who = (st.msg_a >> 3) - 1;
   // said once, with the tell, while there is still something to learn and she is in the picture (out of it the top line leads)
-  const keep = st.msg_a !== 0 && st.tell_away !== 1 ? WORD_CARD_JOIN + WORD_TELL_KEEP : '';
-  return WORD_TELL[st.msg_b] + WORD_CARD_JOIN + habit_card(st.msg_a, st.msg_b) + keep;
+  const keep = missing !== 0 && st.tell_away !== 1 ? WORD_CARD_JOIN + WORD_TELL_KEEP : '';
+  const tell = who >= 0 && st.names[who] !== 0 ? loika_name(st.names, who) + WORD_TELL_NAMED[st.msg_b] : WORD_TELL[st.msg_b];
+  return tell + WORD_CARD_JOIN + habit_card(missing, st.msg_b) + keep;
 }
 
 export function habit_beat_line(st) {

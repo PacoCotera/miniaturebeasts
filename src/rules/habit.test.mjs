@@ -22,11 +22,12 @@ import {
 import { GAIT_CREEP, EASE_UP, EASE_WATCH, EASE_GONE } from '../data/ease.mjs';
 import { MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST } from '../data/codes.mjs';
 import {
-  HAB_NONE, HAB_SLEEP, HAB_SHAKE, HAB_N, BEATS, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE, WANT_COAT, WANT_FACE, WANT_PLACE,
+  HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE, HAB_N, BEATS, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE, WANT_COAT, WANT_FACE, WANT_PLACE,
   WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT,
 } from '../data/habit.mjs';
 const ALL_MISSING = GOT_COAT | GOT_FACE | GOT_PLACE;   // a Loika met for the first time: every square of the habit is still to learn
 import { game_told_put } from '../state/creature-routine.mjs';
+import { loika_name } from '../data/loika-names.mjs';
 import { habit_tell_line, habit_beat_line, habit_lost_line, habit_card } from '../ui/habit-lines.mjs';
 import { MSG_TEXT, MSG_COMPOSE } from '../ui/line-table.mjs';
 import { game_cr_add, game_cr_haunts } from '../state/creature.mjs';
@@ -143,7 +144,7 @@ test('the tell starts it: she stands still on the count 0 with a tell of 4; the 
   assert.equal(tick(s), 1);
   const p = game_here(s.g);
   assert.deepEqual([p.cr_hab[s.i], p.cr_hab_n[s.i], p.cr_hab_tell[s.i], p.cr_st[s.i]], [HAB_SLEEP, 0, 4, ST_HAB]);
-  assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, ALL_MISSING, PRI_TOLD]]);
+  assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, ALL_MISSING | ((ID + 1) << 3), PRI_TOLD]]);
   const row = lifted(s.g)[5];
   assert.equal(row, 5, 'x 5 to 9 of the row of both');
   assert.equal(lifted(s.g).reduce((a, b) => a + b, 0), 5);
@@ -152,7 +153,7 @@ test('the tell starts it: she stands still on the count 0 with a tell of 4; the 
 test('a Loika he has not met is not told by the veil: her tell is said at priority 2 when she is in sight, and nothing is lifted', () => {
   const s = scene(500, RT_DUSK, 9, 0);
   assert.equal(tick(s), 1);
-  assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, ALL_MISSING, PRI_TELL]]);
+  assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, ALL_MISSING | ((ID + 1) << 3), PRI_TELL]]);
   assert.equal(lifted(s.g).reduce((a, b) => a + b, 0), 0);
 });
 
@@ -167,7 +168,7 @@ test('an old told mark does not make a later habit\'s line hers when that habit 
 test('ten tiles off, past the view\'s window: named and within ten, the line is lifted and the tell is said at priority 4; eleven off: nothing lifted, nothing said', () => {
   const s = scene(500, RT_DUSK, 15);
   assert.equal(tick(s), 1);
-  assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, ALL_MISSING, PRI_TOLD]]);
+  assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, ALL_MISSING | ((ID + 1) << 3), PRI_TOLD]]);
   assert.equal(lifted(s.g).reduce((a, b) => a + b, 0), 11);
   const far = scene(500, RT_DUSK, 16);
   assert.equal(tick(far), 1, 'the habit starts all the same');
@@ -355,7 +356,7 @@ test('her nose lifts before the rain stops: the count starts at the tell less th
   assert.equal(tick(s), 1);
   const p = game_here(s.g);
   assert.deepEqual([p.cr_hab[s.i], p.cr_hab_n[s.i], p.cr_hab_tell[s.i], p.cr_st[s.i]], [HAB_SHAKE, 3, 4, ST_HAB]);
-  assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, ALL_MISSING, PRI_TOLD]]);
+  assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, ALL_MISSING | ((ID + 1) << 3), PRI_TOLD]]);
   const after = wet_scene(9);
   tick(after);
   assert.equal(game_here(after.g).cr_hab_n[after.i], 0, 'the rain has stopped: the tell is spent in the full count');

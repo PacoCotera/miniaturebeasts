@@ -224,6 +224,9 @@ function habit_may_start(game, i) {
   return st === ST_FLEE || st === ST_ALERT || st === ST_APPROACH || st === ST_WATCH ? 0 : 1;
 }
 
+// The tell's note says what is still to learn in its first three bits and who told above them (her id + 1), for the words' first name.
+const TELL_WHO_SHIFT = 3;
+
 // The habit that is due starts: she holds still on the count 0 with her tell, which lifts the veil on the line between them when it is
 // seen so (priority 4), else is said when she is in sight (priority 2).
 // A shake starts at the count the rain's end gives it (shake_start_count), a sleep at 0.
@@ -234,7 +237,7 @@ function habit_start(game, lv, i, hab) {
   const told = tell_seen(game, lv, i);
   if (told === 0 && visible(game, pl, i) === 0) return;
   const missing = habit_missing(game, pl.cr_id[i], hab);
-  game_note_add(game, { kind: MSG_HAB_TELL, first: missing, second: hab, pri: told === 1 ? PRI_TOLD : PRI_TELL, age: 0 });
+  game_note_add(game, { kind: MSG_HAB_TELL, first: missing | ((pl.cr_id[i] + 1) << TELL_WHO_SHIFT), second: hab, pri: told === 1 ? PRI_TOLD : PRI_TELL, age: 0 });
   game_told_put(game, pl.cr_id[i], 1);
 }
 

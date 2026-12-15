@@ -94,6 +94,7 @@ function last_seen_fill(out, game, lv, id) {
     out.goal_way = !lv ? way : left_way_round(game, lv, heard & 255, heard >> 8, way);
   } else {
     out.goal_way = last_seen_way(game, lv, id);
+    out.goal_prints = game.her.prints[id];
   }
   out.goal_seen = known_sighting_today(game, id);
   out.goal_kind = known_sighting_kind(game, id);
@@ -117,6 +118,7 @@ export function goal_fill(out, game, lv = null) {
   out.goal_way = 0;
   out.goal_seen = 1;
   out.goal_heard = 0;
+  out.goal_prints = 0;
   const target = target_place(game);
   if (target >= 0 && game.cell >= 0) {
     // the target he chose on the map (a place, or the place a Loika was last seen in) comes before any other goal: its way from the place
@@ -184,6 +186,7 @@ export function status_new() {
     fruit_way: 0,                              // 1 while the bar names the way to fruit: a Loika met and not fed, nothing in his hand
     goal_way: 0,                               // the way to where she was last seen (GOAL_LAST), a WAY_* code or LAST_NO_WAY
     goal_heard: 0,                             // 1: the line reads "heard to the <side>" (she is within hearing)
+    goal_prints: 0,                            // 1: the line reads "her prints lead <side>" (the lead moved on from an empty spot)
     goal_kind: 0,                              // her kind (GOAL_LAST), whose mini stands on the band's chip
     send: 0, front: -1, left: 0, way: 0, walked: 0, carry: 0, msg_kind: 0, msg_a: 0, msg_b: 0,
     tell_away: 0,                              // 1: the tell line's one is out of the picture; it says no "keep still"
