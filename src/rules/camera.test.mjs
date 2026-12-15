@@ -1,10 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { camera_first_shows } from './camera.mjs';
-import { TILE_KEY } from '../data/creatures.mjs';
 import { TILE } from '../data/walk.mjs';
 
-const key = (x, y) => y * TILE_KEY + x;
+const key = (x, y) => y * 26 + x;
 
 test('the first look from the right edge shows only about nine tiles across, not twelve', () => {
   const pic_w = 26 * TILE;

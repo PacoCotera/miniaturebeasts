@@ -283,8 +283,9 @@ function first_borrow(game, cell) {
 function first_shown(game, level, x, y) {
   if (sight_on_screen(game, x, y) === 0) return 0;
   const grid = level.grid;
-  const hero = (game.y + APRON) * TILE_KEY + game.x + APRON;
-  return camera_first_shows((grid.width + 2 * APRON) * TILE, (grid.height + 2 * APRON) * TILE, hero, (y + APRON) * TILE_KEY + x + APRON);
+  const cols = grid.width + 2 * APRON;
+  const hero = (game.y + APRON) * cols + game.x + APRON;
+  return camera_first_shows(cols * TILE, (grid.height + 2 * APRON) * TILE, hero, (y + APRON) * cols + x + APRON);
 }
 
 // The place's first Loika, the one put near him when none is in the picture; -1 when none stands in the place.
