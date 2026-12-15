@@ -10,6 +10,7 @@ import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { feed_sees } from './feed.mjs';
 import { cheb } from './cheb.mjs';
 import { HAB_NONE, REC_NOTED, TELL_RANGE } from '../data/habit.mjs';
+import { MSG_HAB_TELL } from '../data/codes.mjs';
 import { night_rec } from '../state/night.mjs';
 
 const faced = front_new();
@@ -72,11 +73,12 @@ function follow_told(game) {
   return game.phase === PHASE_PLACE ? follow_nearest(game, told_is) : -1;
 }
 
-// Is the Loika whose tell is shown (follow_told) in the picture now? The tell line says "keep still" only then: from out of it, keeping
-// still notes nothing and the top line names her and the side.
-export function follow_told_in_picture(game) {
+// 1 when the message box shows a tell line (`kind`) and the Loika who told is not in the picture: the line then says no "keep still" (keeping
+// still from there notes nothing; the top line names her and the side). Else 0.
+export function follow_tell_away(game, kind) {
+  if (kind !== MSG_HAB_TELL) return 0;
   const id = follow_told(game);
-  return id >= 0 && feed_sees(game, id) === 1;
+  return id >= 0 && feed_sees(game, id) === 1 ? 0 : 1;
 }
 
 // The tile (y * 256 + x) where Loika `id` stands now while her tell or habit is heard (her tell line was shown, her habit plays here and

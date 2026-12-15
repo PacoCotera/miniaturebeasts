@@ -18,7 +18,7 @@ import {
   CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, GOAL_TARGET, GOAL_LAST, LAST_NO_WAY,
 } from '../data/codes.mjs';
 import { MSG_NONE, MSG_TAKE_ASK, MSG_CASSETTE_CARD, MSG_TEACH_FRUIT, MSG_TEACH_GO, MSG_TEACH_END, MSG_TEACH_STONE,
-  MSG_TEACH_STRIKE, MSG_HAB_TELL } from '../data/codes.mjs';
+  MSG_TEACH_STRIKE } from '../data/codes.mjs';
 import { TILE_KEY } from '../data/creatures.mjs';
 import { prints_tile, prints_marks } from './prints.mjs';
 import { PRINT_MAX } from '../data/prints.mjs';
@@ -28,7 +28,7 @@ import { bed_kept, bed_side } from './bed.mjs';
 import { check_label_slot } from './check-her.mjs';
 import { idle_way } from './idle.mjs';
 import { idle_way_of } from './idle-way.mjs';
-import { follow_best, follow_pod_of, follow_told_tile, follow_told_in_picture } from './follow.mjs';
+import { follow_best, follow_pod_of, follow_told_tile, follow_tell_away } from './follow.mjs';
 import { map_way_next } from '../state/map-way.mjs';
 import { feed_sees } from './feed.mjs';
 import { MAP_W, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
@@ -171,7 +171,7 @@ export function status_new() {
     goal_way: 0,                               // the way to where she was last seen (GOAL_LAST), a WAY_* code or LAST_NO_WAY
     goal_kind: 0,                              // her kind (GOAL_LAST), whose mini stands on the band's chip
     send: 0, front: -1, left: 0, way: 0, walked: 0, carry: 0, msg_kind: 0, msg_a: 0, msg_b: 0,
-    tell_away: 0,                              // 1 while a tell line shows and the one who told is not in the picture: it says no "keep still"
+    tell_away: 0,                              // 1: the tell line's one is out of the picture; it says no "keep still"
     goal_name: '',                             // the place the goal band names when it is the target (main-scene.mjs goal_fill_name)
     spent: 0, days: 0, part: 0, level: 0, exp_n: 1, edge: 0, phase: 2, cell: 0,
     near: LEFT_FRUIT,                          // the kind of the nearest thing in sight to take (pods, slab finds and fruit)
@@ -295,7 +295,7 @@ export function status_fill(out, game, lv, world = null) {
   out.msg_kind = asking ? MSG_TAKE_ASK : card ? MSG_CASSETTE_CARD : game.msg_kind;
   out.msg_a = asking ? game_here(game).pod.loika[game.night.confirm] : card ? game.cassette.card : game.msg_a;
   out.msg_b = asking || card ? 0 : game.msg_b;
-  out.tell_away = out.msg_kind === MSG_HAB_TELL && !follow_told_in_picture(game) ? 1 : 0;
+  out.tell_away = follow_tell_away(game, out.msg_kind);
   status_clock(out, game);
   goal_fill(out, game, lv);
   fruit_way_fill(out, game, lv);
