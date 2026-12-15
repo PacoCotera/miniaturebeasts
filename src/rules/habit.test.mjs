@@ -278,7 +278,8 @@ test('the words: the tell with the card (coat, face, place, learned), the four b
   assert.equal(habit_tell_line(st(WANT_COAT)), 'she walks a small circle · curling up to sleep · still to learn: her coat' + KEEP);
   assert.equal(habit_tell_line(st(WANT_FACE)), 'she walks a small circle · curling up to sleep · still to learn: her face' + KEEP);
   assert.equal(
-    habit_tell_line(st(WANT_PLACE)), 'she walks a small circle · curling up to sleep · still to learn: where she goes at first light' + KEEP,
+    habit_tell_line(st(WANT_PLACE)),
+    'she walks a small circle · curling up to sleep · still to learn: where she goes at first light' + KEEP,
   );
   assert.equal(habit_tell_line(st(WANT_KNOWN)), 'she walks a small circle · curling up to sleep · learned');
   assert.equal(habit_card(WANT_KNOWN, HAB_SLEEP), 'curling up to sleep · learned');
