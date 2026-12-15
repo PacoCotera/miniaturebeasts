@@ -3,35 +3,11 @@
  "cross_s": 4,
  "entries": [
   {
-   "file": "vivarium_air.mp3",
+   "file": "vivarium_bed.mp3",
    "room": "vivarium",
    "role": "bed",
    "gain_db": 0,
-   "sources": [
-    {
-     "id": "858679",
-     "author": "moreliketrees",
-     "title": "Outside gentle wind in trees",
-     "licence": "CC0 1.0",
-     "url": "https://freesound.org/people/moreliketrees/sounds/858679/"
-    }
-   ],
-   "placeholder": true
-  },
-  {
-   "file": "vivarium_trickle.mp3",
-   "room": "vivarium",
-   "role": "bed",
-   "gain_db": 0,
-   "sources": [
-    {
-     "id": "611000",
-     "author": "TheWandermiles",
-     "title": "tsukubai loop",
-     "licence": "CC0 1.0",
-     "url": "https://freesound.org/people/TheWandermiles/sounds/611000/"
-    }
-   ],
+   "own": true,
    "placeholder": true
   },
   {
