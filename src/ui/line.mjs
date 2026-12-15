@@ -35,6 +35,17 @@ function line_ok_cut(ok) {
   return ok.length > OK_MAX ? ok.slice(0, OK_MAX - 1) + '…' : ok;
 }
 
+// The left part laid out so it clears the conditions' divider at sep: the check words give way first with '…' (the arrow and its way out never). Returns x_end.
+function line_left_cut(rec, ok, back, dim, sep) {
+  let ok_cut = line_ok_cut(ok);
+  let x_end = line_left(rec, ok_cut, back, dim);
+  while (x_end + PAD > sep && ok_cut.length > 1) {
+    ok_cut = ok_cut.slice(0, ok_cut.length - (ok_cut.endsWith('…') ? 2 : 1)) + '…';
+    x_end = line_left(rec, ok_cut, back, dim);
+  }
+  return x_end;
+}
+
 // The middle's text, cut at its last " · " until it fits the room; "" when not even the first part does.
 function middle_cut(form, room) {
   let cut = form;
@@ -93,13 +104,7 @@ export function line_show(rec, words, seps = { with_wind: SCREEN_W, without_wind
   const { ok, back, forms, dim = false, head = '' } = words;
   const sep_a = seps.with_wind;
   const sep_b = seps.without_wind;
-  let ok_cut = line_ok_cut(ok);
-  let x_end = line_left(rec, ok_cut, back, dim);
-  // The left part must clear the conditions' divider; the check words give way first with '…' (the arrow and its way out never).
-  while (x_end + PAD > sep_b && ok_cut.length > 1) {
-    ok_cut = ok_cut.slice(0, ok_cut.length - (ok_cut.endsWith('…') ? 2 : 1)) + '…';
-    x_end = line_left(rec, ok_cut, back, dim);
-  }
+  const x_end = line_left_cut(rec, ok, back, dim, sep_b);
   const mx = x_end + PAD + 1 + PAD;
   const r_b = middle_for(forms, sep_b - PAD - mx);
   const r_a = middle_for(forms, sep_a - PAD - mx);
