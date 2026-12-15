@@ -187,6 +187,13 @@ export function keep_menu_wait(game, lv, places) {
   keep_say(game, keep_rest_slice(game, lv, places, OFFER_NONE));
 }
 
+// One beat of her habit, and nothing else: the watch view's Note key when its range is already noted (rules/watch.mjs reading.noted).
+// One plain wait, so her play goes on and he can step to another range.
+export function keep_beat(game, lv, places) {
+  game_press_start(game);
+  wait_light(game, lv, places);
+}
+
 // The offer's hold (the reference's offerHold): fruit in the hand, facing a creature who is not at ease. He keeps still, writing no
 // note, while each hold ends "ease" and she is not at ease, KEEP_MAX light in all; her stay does not count and she does not walk while
 // it runs (the record of the press's `offered`). Then, with the fruit still in his hand and her at ease, she takes it.

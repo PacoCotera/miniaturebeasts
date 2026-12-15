@@ -7,6 +7,7 @@ export const WORD_WATCH_STAY = 'she lets you stay · ';
 export const WORD_WATCH_TELL = 'her tell';
 export const WORD_WATCH_BEAT = ['beat ', ' of '];
 export const WORD_WATCH_NOTE = 'Note';
+export const WORD_WATCH_NOTED = 'noted from here · move for more';
 export const WORD_WATCH_LEAVE = 'leave';
 export const WORD_WATCH_MOVES = ['▲▼ nearer · farther', '▲▼'];
 export const WORD_FIELD_TITLE = 'Field note';

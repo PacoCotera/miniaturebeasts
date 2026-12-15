@@ -229,6 +229,7 @@ function habit_may_start(game, i) {
 // A shake starts at the count the rain's end gives it (shake_start_count), a sleep at 0.
 function habit_start(game, lv, i, hab) {
   const pl = game_here(game);
+  game_told_put(game, pl.cr_id[i], 0);   // an old mark must not make the line hers when this habit has no tell line
   game_cr_hab_start(game, i, hab, hab === HAB_SHAKE ? shake_start_count(game, i) : 0, habit_tell(pl.cr_wary[i], pl.cr_drive[i]));
   const told = tell_seen(game, lv, i);
   if (told === 0 && visible(game, pl, i) === 0) return;

@@ -169,11 +169,12 @@ function state_flags(rec, format, written) {
 }
 
 // Her sleep card and a line waiting for the next press: the card's learnt bits moved to her habit record at format 20, and a tell line's
-// second number named no habit before format 23 (the step gives it the sleep habit).
+// second number named no habit before format 23 (the step gives it the sleep habit); the reader drops a tell line waiting in a record
+// older than format 46 (its first number changed meaning), so the direct build holds none for those.
 function state_habits(rec, format, written) {
   if (written && format < 20) put_at(rec, 'night_sleep_got', 3, 5);
   else put_at(rec, 'night_hab_rec', 3 * C.HAB_N + C.HAB_SLEEP, 5);
-  if (!('held_kind' in rec) || format < 14) return;
+  if (!('held_kind' in rec) || format < 14 || (!written && format < 46)) return;
   put(rec, 'held_n', 1);
   put_at(rec, 'held_kind', 0, C.MSG_HAB_TELL);
   put_at(rec, 'held_a', 0, 2);

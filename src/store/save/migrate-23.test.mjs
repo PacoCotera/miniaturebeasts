@@ -7,7 +7,7 @@ import { save_new } from './record.mjs';
 import { codec_write, codec_read } from './codec.mjs';
 import { SAVE_OK, SAVE_FORMAT } from '../../data/save-limits.mjs';
 import { DAY_PLAYED, DAY_LOST, HAB_SLEEP, HAB_SHAKE } from '../../data/habit.mjs';
-import { MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST } from '../../data/codes.mjs';
+import { MSG_HAB_BEAT, MSG_HAB_LOST } from '../../data/codes.mjs';
 
 function with_shake() {
   const rec = save_new();
@@ -41,10 +41,10 @@ test('a format 22 text: no shake is recorded and the sleep record stays', () => 
   assert.equal(back.record.night_sleep[8], DAY_PLAYED);
 });
 
-test('a format 22 text: a waiting tell or beat line is the sleep habit\'s; any other line is left as it was', () => {
+test('a format 22 text: a waiting beat line is the sleep habit\'s; any other line is left as it was', () => {
   const rec = save_new();
   rec.held_n = 3;
-  rec.held_kind.set([MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST]);
+  rec.held_kind.set([MSG_HAB_BEAT, MSG_HAB_BEAT, MSG_HAB_LOST]);
   rec.held_a.set([1, 2, 7]);
   const doc = JSON.parse(codec_write(rec));
   doc.format = 22;

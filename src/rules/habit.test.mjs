@@ -26,6 +26,7 @@ import {
   WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT,
 } from '../data/habit.mjs';
 const ALL_MISSING = GOT_COAT | GOT_FACE | GOT_PLACE;   // a Loika met for the first time: every square of the habit is still to learn
+import { game_told_put } from '../state/creature-routine.mjs';
 import { habit_tell_line, habit_beat_line, habit_lost_line, habit_card } from '../ui/habit-lines.mjs';
 import { MSG_TEXT, MSG_COMPOSE } from '../ui/line-table.mjs';
 import { game_cr_add, game_cr_haunts } from '../state/creature.mjs';
@@ -153,6 +154,14 @@ test('a Loika he has not met is not told by the veil: her tell is said at priori
   assert.equal(tick(s), 1);
   assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, ALL_MISSING, PRI_TELL]]);
   assert.equal(lifted(s.g).reduce((a, b) => a + b, 0), 0);
+});
+
+test('an old told mark does not make a later habit\'s line hers when that habit starts with no tell line', () => {
+  const s = scene(500, RT_DUSK, 19, 0);   // not named and far from him: no tell line is said
+  game_told_put(s.g, ID, 1);   // the mark an earlier habit left
+  assert.equal(tick(s), 1);
+  assert.deepEqual(notes(s.g), []);
+  assert.equal(s.g.told.has(ID), false);
 });
 
 test('ten tiles off, past the view\'s window: named and within ten, the line is lifted and the tell is said at priority 4; eleven off: nothing lifted, nothing said', () => {

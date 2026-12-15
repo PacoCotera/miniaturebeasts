@@ -14,6 +14,7 @@ import { NO_LOIKA, ID_MAX } from '../../data/night.mjs';
 import { HAB_N, HAB_SLEEP, GOT_COAT, GOT_FACE, GOT_PLACE } from '../../data/habit.mjs';
 import { BAY } from '../../data/cargo.mjs';
 import { MSG_HAB_TELL, MSG_HAB_BEAT } from '../../data/codes.mjs';
+import { migrate_45_to_46 } from './migrate-46.mjs';
 import { MAP_CELLS, FOUND_MAX, SAVE_OK, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../../data/save-limits.mjs';
 import { ONCE_KEY, ONCE_FRUIT, ONCE_MET } from '../../data/once.mjs';
 import { TILE_FRUIT } from '../../data/probe-tiles.mjs';
@@ -486,9 +487,9 @@ const STEPS = [
   [38, migrate_37_to_38],   // no place has a beat or a charge read yet
   [39, migrate_38_to_39],   // no Loika is seen at her bed yet
   [40, migrate_39_to_40],   // no strike mark waits for a place not held
-  // nothing to fill from format 41 on (their fields start at their start values): 41 each Loika's next idle beat, 42 his marks,
-  // 43 the last start, 44 the cassettes found, 45 the notes sharpened with Data
+  // nothing to fill in 41 to 45 (start values): 41 idle beats, 42 his marks, 43 the last start, 44 cassettes found, 45 notes sharpened
   ...[41, 42, 43, 44, 45].map((format) => [format, (rec) => { rec.format = format; }]),
+  [46, migrate_45_to_46],   // a tell line waiting from older code is dropped (its first number changed meaning)
 ];
 
 export function migrate_up(format, rec, old) {
