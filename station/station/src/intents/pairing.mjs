@@ -39,10 +39,11 @@ export function pairIntent(h, target, verb) {
   const p = pods(h), x = p.pair, a = x && S.mibiById(h.st, x.aId); if (!a) { if (verb === "back") leave(h); return; }
   if (verb === "back") return leave(h);
   const ps = partnersOf(h.st, h.sv, a, h.settings);
-  const second = S.mibiById(h.st, x.bId), offered = !!second && ps.includes(second.id) && !S.pairBlock(h.st, h.sv, a, second, h.settings);
+  const second = S.mibiById(h.st, x.bId), rests = !!second && !!S.restingLine(h.st, a, second, h.now());
+  const offered = !!second && ps.includes(second.id) && !S.pairBlock(h.st, h.sv, a, second, h.settings) && !rests;
   if (chooseTwo(x, target, verb, offered)) return;
   if (verb === "step:left" || verb === "step:right") { delete x.refused; delete x.two; if (!ps.length) return;const i = Math.max(0, ps.indexOf(x.bId)); x.bId = ps[(i + (verb === "step:right" ? 1 : ps.length - 1)) % ps.length]; return; }
-  if (verb !== "confirm") return;
+  if (verb !== "confirm" || rests) return;
   pairNow(h, a, ps);
 }
 export function focus() {}

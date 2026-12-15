@@ -72,8 +72,8 @@ export function pairView(view, m, spec, req) {
     stands.push({ id: st1.id, disc: st1.disc, x: fx, y: T.y, w: T.w, h: T.h, tag: null });
     if (pressable) names.push([fx, N.baseline - N.up, N.w, N.h, N.radius]);
     text(S.cap(mb.name), fx, N.baseline, N.role, "c", N.w);   // the first parent's name is a plain label
-    // station step 8-6 (AD 14:28): the copies lines sit below the pill, a line apart, on a dark plate of their own (the pale backdrop gave them no contrast); "resting · n min" is the plate's first line
-    // round 2 (item 4): "resting · n min" no longer rides on this plate (three lines ran into the YOUNG THEY COULD HAVE line); it is said in the middle column, under the kin word, with the mibi's name
+    // station step 8-6 (AD 14:28): the copies lines sit below the pill, a line apart, on a dark plate of their own (the pale backdrop gave them no contrast); the rest is not on the plate
+    // round 2 (item 4): "resting · n min" no longer rides on this plate (three lines ran into the YOUNG THEY COULD HAVE line); the rest is said in the foot's middle, with the mibi's name
     const C = Z.copies, lines = f.chips;
     if (lines.length && pressable) plates.push([fx, N.baseline - N.up + N.h + C.plate.dy, N.w, plateHeight(C, lines), C.plate.radius]);
     lines.forEach((tx, i) => text(tx, fx, C.baseline + i * C.pitch, C.role, "c", N.w)); };   // one line a trait, under the name
@@ -112,7 +112,7 @@ export function pairView(view, m, spec, req) {
   const pic = { size: wide.rect.slice(2), left: Z.left, panel: Z.panel, stands, names, frame, arrows, plates, bars, cards, two: two?.rect ?? null, twoRing: !!two?.chosen };
   const stage = req({ kind: "pairing", id: `pairing:${hash(JSON.stringify(pic))}`, ...pic });
   view.page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
-  view.line = { ok: can ? (two.chosen ? Sg.pairTwo : Sg.pairThem) : null, back: S.cap(a.name), subject: rests ? (R.b.left > R.a.left ? R.b : R.a).rest : R.a.resting ? R.a.rest : "", need: block ? S.cap(landWord(st, block)) : x.refused ? S.cap(x.refused) : !b ? (partners.length ? "" : Sg.noPartner) : "" };
+  view.line = { ok: can ? (two.chosen ? Sg.pairTwo : Sg.pairThem) : null, back: S.cap(a.name), subject: !b ? "" : rests ? (R.b.left > R.a.left ? R.b : R.a).rest : "", need: block ? S.cap(landWord(st, block)) : x.refused ? S.cap(x.refused) : !b ? (partners.length ? "" : Sg.noPartner) : "" };
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = 0;
   view.areas = areas;
   view.pairing = { aId: a.id, bId: b?.id ?? null, partners, can, two: !!two?.chosen, block, readout: R, W, noStand };
