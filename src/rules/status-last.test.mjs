@@ -97,7 +97,7 @@ test('heard: her last tile moves with her; out of hearing the line reads "last s
   goal_fill(out, g);
   assert.deepEqual([out.goal, out.goal_way, out.goal_heard], [GOAL_LAST, WAY_E, 1], 'within hearing, off the picture: heard to the east');
   assert.equal(g.her.last_tile[40], 10 * 256 + 18);
-  assert.ok(g.her.seen_tile[40] >= 0, 'not yet seen empty');
+  assert.ok(g.her.seen_tile[40] >= 0, 'still has her mark');
   game_here(g).cr_x[0] = 24;                         // 14 tiles: beyond hearing
   follow_front(g, lv);
   goal_fill(out, g);

@@ -64,7 +64,7 @@ export function follow_heard_tile(game, id, lv = null) {
 }
 
 // Every step she is heard (follow_heard_tile) in the place she was last seen in and not in the picture, that tile is where she was last
-// seen from now: the line toward it reads "last seen <side>" when she walks out of hearing, and the tile counts as not yet seen empty.
+// seen from now: the line toward it reads "last seen <side>" when she walks out of hearing, and the tile is still unseen empty.
 function follow_heard_note(game, lv) {
   for (let id = 0; id < ID_MAX; id++) {
     if (game.her.seen_cell[id] !== game.cell) continue;
