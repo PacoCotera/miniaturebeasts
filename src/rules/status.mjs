@@ -138,6 +138,8 @@ export function goal_fill(out, game, lv = null) {
   // a Loika fed today stays the line's until her pod is taken, where it can say where she sleeps (her pod lies, or he is in her bed's
   // place); from anywhere else it falls through to the last-seen line, as it was, and never reads a bare "Tonight she sleeps"
   if (game.night.fed[id]) {
+    // the told one whose habit plays, out of the picture: "heard to the <side>", the same as an unfed one
+    if (follow_told_tile(game, id) >= 0 && last_seen_fill(out, game, lv, id) === 1) return;
     if (goal_fed_fill(out, game, id) === 0) last_seen_fill(out, game, lv, id);
     return;
   }

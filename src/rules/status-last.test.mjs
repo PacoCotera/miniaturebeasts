@@ -8,10 +8,10 @@ import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { game_new, game_set_pos, game_here, game_seen_lift } from '../state/game.mjs';
 import { game_told_put } from '../state/creature-routine.mjs';
-import { night_met_add, night_home_set } from '../state/night.mjs';
+import { night_met_add, night_home_set, night_fed_add } from '../state/night.mjs';
 import { her_seen_put, her_seen_gone, her_seen_clear } from '../state/her.mjs';
 import { MAP_W, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
-import { GOAL_LAST, GOAL_FEED, GOAL_FIND, LAST_NO_WAY } from '../data/codes.mjs';
+import { GOAL_LAST, GOAL_FED, GOAL_FEED, GOAL_FIND, LAST_NO_WAY } from '../data/codes.mjs';
 import { game_cr_add } from '../state/creature.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 import { WAY_S, WAY_E, WAY_W, WAY_N, WAY_NE, WAY_NW, WAY_CLOSE } from '../data/walk.mjs';
@@ -185,4 +185,25 @@ test('fruit in hand: facing or noting another unfed Loika does not take the line
   g.carry = 0;
   follow_set(g, 41);
   assert.equal(g.her.follow, 41, 'no fruit in hand: as before');
+});
+
+test('a told one off the picture has the line over a fed one that held it, and gives it back when her habit ends', () => {
+  const g = met_two();
+  g.phase = PHASE_PLACE;
+  game_set_pos(g, 10, 10);
+  night_fed_add(g.night, 41);
+  follow_set(g, 41);
+  her_seen_put(g.her, 40, CELL, 0, 10 * 256 + 18);
+  game_cr_add(g, cr_spec({ id: 40, x: 18, y: 10, drive: 100 }));   // off a 6-wide screen, within hearing
+  const out = status_new();
+  goal_fill(out, g, lv);
+  assert.equal(out.goal_id, 41, 'before the tell: the fed one holds the line');
+  game_here(g).cr_hab[0] = 1;
+  game_told_put(g, 40, 1);
+  goal_fill(out, g, lv);
+  assert.deepEqual([out.goal_id, out.goal, out.goal_way, out.goal_heard], [40, GOAL_LAST, WAY_E, 1], 'her tell: heard to the east');
+  assert.equal(g.her.follow, 41, 'the line is lent, not given');
+  game_here(g).cr_hab[0] = 0;
+  goal_fill(out, g, lv);
+  assert.deepEqual([out.goal_id, out.goal], [41, GOAL_FED], 'her habit over: the fed one has the line again');
 });
