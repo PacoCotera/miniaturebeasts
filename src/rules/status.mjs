@@ -1,6 +1,7 @@
 // What the screens say, as plain numbers: the rule queries gathered into one record that main hands to the ui after each press. The ui
 // never calls a rule; it reads this. Writes nothing in the game; the record is the caller's own (made once, filled again each time).
 import { LEFT_FRUIT, LEFT_KINDS } from '../data/hold.mjs';
+import { WAY_CLOSE } from '../data/walk.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { cassette_new } from '../state/cassette.mjs';
@@ -33,7 +34,7 @@ import { feed_sees } from './feed.mjs';
 import { MAP_W, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { marks_check_a } from './marks.mjs';
 import { day_level } from './day.mjs';
-import { left_new, left_fill } from './left.mjs';
+import { left_new, left_fill, left_feed_fruit } from './left.mjs';
 import { front_new, front_find } from './front.mjs';
 import { conditions_new } from './conditions.mjs';
 import { GAP_NONE } from '../data/weather.mjs';
@@ -90,6 +91,14 @@ function last_seen_fill(out, game, id) {
 // no first-walk limit): the Case holds a pod, or the Loika he follows (rules/follow.mjs) is out of sight and was seen (the last-seen line)
 // or wants feeding, or none is met. Sets out.goal (a GOAL_ code) and out.goal_id (her id).
 // The reference's own-pod and her-pod-in-sight forms are not made.
+// The side of the start as "Take her up" has its side: the map way-finder's first step, else the compass; close by in the start's own place
+// (the whole place is the start: End expedition works anywhere in it).
+function home_way(game) {
+  if (game.cell === game.start_cell) return WAY_CLOSE;
+  const next = map_way_next(game, game.cell, game.start_cell);
+  return way_to_cell(game, next >= 0 ? next : game.start_cell);
+}
+
 export function goal_fill(out, game) {
   out.goal_id = 0;
   out.goal_way = 0;
@@ -105,7 +114,10 @@ export function goal_fill(out, game) {
     return;
   }
   out.goal = game.hold.pod_n > 0 ? GOAL_HOME : GOAL_FIND;
-  if (out.goal === GOAL_HOME) return;
+  if (out.goal === GOAL_HOME) {
+    out.goal_way = home_way(game);
+    return;
+  }
   const id = follow_best(game);
   if (id < 0) return;
   out.goal_id = id;
@@ -151,6 +163,7 @@ export function status_new() {
     cassettes: cassette_new(),                              // the game's cassettes (state/cassette.mjs), read only: the looks' words
     dark: 0,                                   // 1 while the Probe is dark: the bottom line's middle starts "Probe dark" (ui/lines.mjs)
     check: 0, check_a: 0, goal: 0, goal_id: 0, goal_seen: 1,   // goal_seen: 0 for the target a Loika last seen on an earlier day
+    fruit_way: 0,                              // 1 while the bar names the way to fruit: a Loika met and not fed, nothing in his hand
     goal_way: 0,                               // the way to where she was last seen (GOAL_LAST), a WAY_* code or LAST_NO_WAY
     goal_kind: 0,                              // her kind (GOAL_LAST), whose mini stands on the band's chip
     send: 0, front: -1, left: 0, way: 0, walked: 0, carry: 0, msg_kind: 0, msg_a: 0, msg_b: 0,
@@ -254,6 +267,12 @@ function check_mark_fill(out, game, lv, creature) {
   }
 }
 
+// A Loika met and not fed, nothing in his hand ("feed her", or "last seen" off the screen): the bar says where fruit is.
+function fruit_way_fill(out, game, lv) {
+  const unfed = out.goal === GOAL_FEED || (out.goal === GOAL_LAST && game.night.fed[out.goal_id] === 0);
+  out.fruit_way = unfed && game.carry === 0 ? left_feed_fruit(out, game, lv) : 0;   // on only when a bush was named
+}
+
 export function status_fill(out, game, lv, world = null) {
   out.dark = game.strike.dark;
   const creature = check_fill(out, game, lv, world);
@@ -273,6 +292,7 @@ export function status_fill(out, game, lv, world = null) {
   out.msg_b = asking || card ? 0 : game.msg_b;
   status_clock(out, game);
   goal_fill(out, game);
+  fruit_way_fill(out, game, lv);
   const her = her_screen(game, lv);
   const at = creature_of(game, her);
   // the one place this reads `known`: spName :1090

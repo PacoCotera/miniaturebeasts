@@ -49,7 +49,8 @@ extern const char *const WORD_NIGHT_PASSED[2];
 extern const char *const WORD_NEXT_DOOR[4];
 #define WORD_GOAL_FIND "Find a Loika \302\267 feed her"
 #define WORD_GOAL_FEED " \302\267 feed her"
-#define WORD_GOAL_HOME "Bring it home \302\267 back to the start"
+#define WORD_GOAL_HOME "Bring it home"
+#define WORD_GOAL_HOME_AT "Home \302\267 \342\206\220 menu, End expedition"
 extern const char *const WORD_LAND_NAME[6];
 extern const char *const WORD_TURN_FRUIT[3];
 extern const char *const WORD_NUM[11];
