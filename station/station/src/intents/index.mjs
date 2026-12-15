@@ -35,5 +35,5 @@ export function dispatch(h, { screen, target, verb, first }) {
   if (verb && (verb.startsWith("room:") || verb === "wake")) return frame.intent(h, target, verb);
   const m = INTENTS[screen]; return m ? m.intent(h, target, verb, first) : undefined;
 }
-// The hold ring is full (the face's `confirm:held`): what a held ✓ was asking for: a panel's Return card.
-export function heldKey(h) { return h.ui.panel ? panel.held(h) : false; }
+// The hold ring is full (the face's `confirm:held`): what a held ✓ was asking for: a panel's Return card, a copy's bring-back on Settings.
+export function heldKey(h) { return h.ui.panel ? panel.held(h) : h.ui.screen === "settings" ? settings.held(h) : false; }

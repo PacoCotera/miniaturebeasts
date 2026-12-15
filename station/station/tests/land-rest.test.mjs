@@ -73,9 +73,9 @@ test("Settings: a row for where the Station rests, a room by default, your land 
   const room = settingsOf(st, "room").props, land = settingsOf(st, "land").props;
   assert.equal(room.regions.rest.sub, "A room"); assert.equal(land.regions.rest.sub, "Your land");
   const ids = (built) => built.props.focus.targets.map((target) => target.id);
-  assert.deepEqual(ids({ props: room }), ["realm", "companion", "rest"], "three rows without the developer setting realmSleep");
+  assert.deepEqual(ids({ props: room }), ["realm", "copies", "companion", "rest"], "four rows without the developer setting realmSleep");
   const dev = settingsOf(st, "room", "rest", { realmSleep: true });
-  assert.deepEqual(ids(dev), ["realm", "companion", "sleeping", "rest", "sleep"], "five with it");
+  assert.deepEqual(ids(dev), ["realm", "copies", "companion", "sleeping", "rest", "sleep"], "six with it");
   assert.ok(dev.props.regions.sleeping && dev.props.regions.sleep && !room.regions.sleeping && !room.regions.sleep);
   assert.equal(settingsOf(st, "room", "sleep").props.focus.cur, "realm", "a hidden row is never the ring");
   assert.equal(room.regions.detail.foot, "Press ✓ to change it.");
@@ -87,7 +87,7 @@ test("Settings: a row for where the Station rests, a room by default, your land 
   const none = S.freshSt("w2", 5, 1000); S.normalize(none);
   const said = settingsOf(none, "land").props.regions.detail.blocks.at(-1).text;
   assert.match(said, /rests on a room until someone does/, "with nobody there the choice still shows");
-  const saved = [], host = { settings: { restOn: "room" } };
+  const saved = [], host = { settings: { restOn: "room" }, ui: { settings: {} } };
   host.saveSettings = (patch) => { saved.push(patch); Object.assign(host.settings, patch); };
   settingsIntent(host, "rest", "confirm"); settingsIntent(host, "rest", "confirm"); settingsIntent(host, "sleep", "confirm");
   assert.deepEqual(saved, [{ restOn: "land" }, { restOn: "room" }], "✓ on the row toggles it and on no other row does nothing");

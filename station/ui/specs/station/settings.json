@@ -24,7 +24,7 @@
   "row": {
    "component": "panel",
    "build": "bezel",
-   "size": [400, 72],
+   "size": [400, 64],
    "radius": 8,
    "fill": "panel",
    "edge": "hairline",
@@ -38,49 +38,54 @@
     }
    },
    "sub": {
-    "at": [16, 42],
+    "at": [16, 36],
     "role": "quiet"
    },
    "ground": "panel",
-   "note": "each row 400 x 72 at x 48 from y 72 on an 88 px pitch; the fourth row is below a dashed separator"
+   "note": "each row 400 x 64 at x 48 from y 72 on a 76 px pitch; the row that rests is below a dashed separator"
   },
   "realm": {
-   "rect": [48, 72, 400, 72],
+   "rect": [48, 72, 400, 64],
+   "component": "panel",
+   "build": "row"
+  },
+  "copies": {
+   "rect": [48, 148, 400, 64],
    "component": "panel",
    "build": "row"
   },
   "companion": {
-   "rect": [48, 160, 400, 72],
+   "rect": [48, 224, 400, 64],
    "component": "panel",
    "build": "row"
   },
   "sleeping": {
-   "rect": [48, 248, 400, 72],
+   "rect": [48, 300, 400, 64],
    "component": "panel",
    "build": "row"
   },
   "rest": {
-   "rect": [48, 336, 400, 72],
+   "rect": [48, 376, 400, 64],
    "component": "panel",
    "build": "row"
   },
   "sleep": {
-   "rect": [48, 424, 400, 72],
+   "rect": [48, 452, 400, 64],
    "component": "panel",
    "build": "row"
   },
   "short": {
-   "rest": {"rect": [48, 248, 400, 72]},
-   "separator": {"rect": [48, 239, 400, 1]},
+   "rest": {"rect": [48, 300, 400, 64]},
+   "separator": {"rect": [48, 293, 400, 1]},
    "note": "Without the developer setting realmSleep the two rows of the unfinished realm sleep are not drawn (props: no sleeping, no sleep): the rest row moves up under the dashed rule, which moves with it"
   },
   "separator": {
-   "rect": [48, 327, 400, 1],
+   "rect": [48, 369, 400, 1],
    "component": "panel",
    "build": "hairline",
    "dash": [4, 4],
    "colour": "bevel",
-   "note": "the dashed rule between the three rows that only read and the two that act"
+   "note": "the dashed rule between the rows that only read and the ones that act"
   },
   "detail": {
    "rect": [480, 72, 496, 432],
@@ -114,37 +119,80 @@
    },
    "ground": "panel",
    "note": "the focused row's detail: its title, then its blocks flowing down (paragraphs, facts, a label, a notice), then its foot line at the bottom"
+  },
+  "list": {
+   "component": "panel",
+   "build": "bezel",
+   "first": [48, 72, 400, 40],
+   "pitch": 44,
+   "slots": 10,
+   "title": {"at": [16, 6], "role": "heading"},
+   "more": {"at": [384, 6], "role": "quiet", "note": "a quiet word at the right end of the first or last slot when more copies lie above or below the ten shown"},
+   "ground": "panel",
+   "note": "Copies of your realm (the list step): the copies one to a slot of the row's own look, newest first; the focused copy's facts are the detail beside it"
+  },
+  "wide": {
+   "rect": [48, 72, 928, 432],
+   "pad": 24,
+   "flowWidth": 400,
+   "note": "Bring back (the hold step): the detail alone across the stage; its words flow on the left, clear of the hold ring that fills in the middle while ✓ is held"
   }
  },
  "focus": {
   "initial": "realm",
   "graph": {
    "fallback": "none",
-   "realm": {"up": "none", "down": "companion", "left": "none", "right": "none"},
-   "companion": {"up": "realm", "down": "sleeping", "left": "none", "right": "none"},
+   "realm": {"up": "none", "down": "copies", "left": "none", "right": "none"},
+   "copies": {"up": "realm", "down": "companion", "left": "none", "right": "none"},
+   "companion": {"up": "copies", "down": "sleeping", "left": "none", "right": "none"},
    "sleeping": {"up": "companion", "down": "rest", "left": "none", "right": "none"},
    "rest": {"up": "sleeping", "down": "sleep", "left": "none", "right": "none"},
    "sleep": {"up": "rest", "down": "none", "left": "none", "right": "none"}
   },
   "graphShort": {
    "fallback": "none",
-   "realm": {"up": "none", "down": "companion", "left": "none", "right": "none"},
-   "companion": {"up": "realm", "down": "rest", "left": "none", "right": "none"},
+   "realm": {"up": "none", "down": "copies", "left": "none", "right": "none"},
+   "copies": {"up": "realm", "down": "companion", "left": "none", "right": "none"},
+   "companion": {"up": "copies", "down": "rest", "left": "none", "right": "none"},
    "rest": {"up": "companion", "down": "none", "left": "none", "right": "none"}
+  },
+  "graphList": {
+   "fallback": "none",
+   "copy0": {"up": "none", "down": "copy1", "left": "none", "right": "none"},
+   "copy1": {"up": "copy0", "down": "copy2", "left": "none", "right": "none"},
+   "copy2": {"up": "copy1", "down": "copy3", "left": "none", "right": "none"},
+   "copy3": {"up": "copy2", "down": "copy4", "left": "none", "right": "none"},
+   "copy4": {"up": "copy3", "down": "copy5", "left": "none", "right": "none"},
+   "copy5": {"up": "copy4", "down": "copy6", "left": "none", "right": "none"},
+   "copy6": {"up": "copy5", "down": "copy7", "left": "none", "right": "none"},
+   "copy7": {"up": "copy6", "down": "copy8", "left": "none", "right": "none"},
+   "copy8": {"up": "copy7", "down": "copy9", "left": "none", "right": "none"},
+   "copy9": {"up": "copy8", "down": "none", "left": "none", "right": "none"}
+  },
+  "graphBring": {
+   "fallback": "none",
+   "bring": {"up": "none", "down": "none", "left": "none", "right": "none"}
   },
   "targets": {
    "realm": {"group": "realm", "shape": {"rect": 8}, "box": "regions.realm.rect", "lift": 0},
+   "copies": {"group": "copies", "shape": {"rect": 8}, "box": "regions.copies.rect", "lift": 0},
    "companion": {"group": "companion", "shape": {"rect": 8}, "box": "regions.companion.rect", "lift": 0},
+   "copy": {"group": "copy", "shape": {"rect": 8}, "box": "regions.list.first", "lift": 0},
+   "bring": {"group": "bring", "shape": {"rect": 8}, "box": "regions.wide.rect", "lift": 0},
    "sleeping": {"group": "sleeping", "shape": {"rect": 8}, "box": "regions.sleeping.rect", "lift": 0},
    "rest": {"group": "rest", "shape": {"rect": 8}, "box": "regions.rest.rect", "lift": 0},
    "sleep": {"group": "sleep", "shape": {"rect": 8}, "box": "regions.sleep.rect", "lift": 0}
   },
   "vectors": [
    {"from": "realm", "key": "up", "to": "realm"},
-   {"from": "realm", "key": "down", "to": "companion"},
+   {"from": "realm", "key": "down", "to": "copies"},
+   {"from": "copies", "key": "up", "to": "realm"},
+   {"from": "copies", "key": "down", "to": "companion"},
+   {"from": "copies", "key": "left", "to": "copies"},
+   {"from": "copies", "key": "right", "to": "copies"},
    {"from": "realm", "key": "left", "to": "realm"},
    {"from": "realm", "key": "right", "to": "realm"},
-   {"from": "companion", "key": "up", "to": "realm"},
+   {"from": "companion", "key": "up", "to": "copies"},
    {"from": "companion", "key": "down", "to": "sleeping"},
    {"from": "companion", "key": "left", "to": "companion"},
    {"from": "companion", "key": "right", "to": "companion"},
@@ -164,8 +212,8 @@
  },
  "keys": {
   "pad": "focus.graph: ▲ ▼ between the five rows (focus.graphShort between the three, without realmSleep)",
-  "confirm": "on The Station rests on: a room or your land (settings.restOn), the foot says Change it (strings.change); a finger on a row rings it and does what ✓ does; on no other row yet: the plates that Put this realm to sleep opens are the next ticket's",
-  "back": "Home, the ring on the Settings knob",
+  "confirm": "on The Station rests on: a room or your land (settings.restOn), the foot says Change it (strings.change); on Copies of your realm: the list of copies, then one copy's bring-back (✓ held for 3 seconds, the Companion docked); a finger on a row rings it and does what ✓ does; on no other row yet: the plates that Put this realm to sleep opens are the next ticket's",
+  "back": "Home, the ring on the Settings knob; in the list of copies, the rows; in a bring-back, the list",
   "room": "as everywhere (frame.json navigation.roomKeys)"
  },
  "bottomLine": {
@@ -182,6 +230,12 @@
     "title": "Your realm",
     "sub": "Began {began}",
     "subNoDate": "Your Station's realm"
+   },
+   "copies": {
+    "title": "Copies of your realm",
+    "last": "Last at the Caddy {time}",
+    "count": "{n} kept",
+    "none": "None yet"
    },
    "companion": {
     "title": "Your Companion",
@@ -214,6 +268,14 @@
     "factsNoDate": "{regions} · {mibis} · world turn {turn}",
     "playtest": "Playtest waits are on: the waits are short."
    },
+   "copies": {
+    "title": "Copies of your realm",
+    "para": "Kept by themselves: one a day for 7 days, one a week for 4 weeks, and one at each of your last 2 docks.",
+    "count": "{n} {copy|copies} · newest {when}",
+    "none": "None yet",
+    "foot": "Press ✓ to see them.",
+    "see": "See them"
+   },
    "companion": {
     "title": "Your Companion",
     "facts": "{name} · {state} · with this realm since {since}",
@@ -240,6 +302,42 @@
     "facts": ["Began {began} · world turn {turn}", "{regions} · {mibis} · {pods}"],
     "factsNoDate": ["World turn {turn}", "{regions} · {mibis} · {pods}"],
     "foot": "Two steps: see what sleeps, then hold ✓ for 3 seconds."
+   }
+  },
+  "copies": {
+   "title": "Copies of your realm",
+   "back": "Settings",
+   "dock": "At the Caddy · {when}",
+   "kept": "Kept before a bring-back · {when}",
+   "yesterday": "Yesterday · {day}",
+   "week": "Week of {day}",
+   "whenToday": "today {time}",
+   "whenDay": "{day} {time}",
+   "howToday": "today at {time}",
+   "howDay": "on {day} at {time}",
+   "howOn": "on {day}",
+   "as": "As it was {how}",
+   "facts": ["World turn {turn}", "{regions} · {mibis} · {pods}"],
+   "now": "Now: world turn {turn}, {regions} · {mibis} · {pods}",
+   "listFoot": "Press ✓ to bring this one back.",
+   "listOk": "Bring it back",
+   "more": "more",
+   "bring": {
+    "title": "Bring back {short}",
+    "back": "Copies",
+    "para": "Your realm goes back to how it was {how}.",
+    "then": "Then: world turn {turn} · {regions} · {mibis} · {pods}",
+    "now": "Now: world turn {turn} · {regions} · {mibis} · {pods}",
+    "kept": "Today's realm is kept as a copy first, so you can come back to it the same way.",
+    "where": "It is kept on this Station, and the limits of 7 days, 4 weeks and 2 docks cannot drop it at once.",
+    "foot": "Hold ✓ for 3 seconds.",
+    "footAway": "Hold ✓ for 3 seconds. (Dock your Companion first)",
+    "ok": "Hold"
+   },
+   "failed": {
+    "not whole": "This copy is not whole, so it cannot come back.",
+    "not kept": "Today's realm could not be kept as a copy, so nothing was changed.",
+    "not written": "The copy would not read back, so your realm is as it was."
    }
   },
   "reasons": {
