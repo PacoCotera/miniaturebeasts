@@ -88,16 +88,22 @@ function line_left(rec, ok, back, dim) {
 // ('': the whole middle is mist). The divider is drawn only when the middle has words. The conditions section at the right
 // (ui/cond-line.mjs) takes the room from its divider: seps { with_wind, without_wind } is where that divider stands with the wind's
 // words and without them (SCREEN_W when no section stands). The words stay only when the middle that fits is the same either way (the
-// reference's lineCtx); returns 1 then, else 0.
+// reference's lineCtx) and the left part also clears the divider with them; returns 1 then, else 0.
 export function line_show(rec, words, seps = { with_wind: SCREEN_W, without_wind: SCREEN_W }) {
   const { ok, back, forms, dim = false, head = '' } = words;
   const sep_a = seps.with_wind;
   const sep_b = seps.without_wind;
-  const x_end = line_left(rec, line_ok_cut(ok), back, dim);
+  let ok_cut = line_ok_cut(ok);
+  let x_end = line_left(rec, ok_cut, back, dim);
+  // The left part must clear the conditions' divider; the check words give way first with '…' (the arrow and its way out never).
+  while (x_end + PAD > sep_b && ok_cut.length > 1) {
+    ok_cut = ok_cut.slice(0, ok_cut.length - (ok_cut.endsWith('…') ? 2 : 1)) + '…';
+    x_end = line_left(rec, ok_cut, back, dim);
+  }
   const mx = x_end + PAD + 1 + PAD;
   const r_b = middle_for(forms, sep_b - PAD - mx);
   const r_a = middle_for(forms, sep_a - PAD - mx);
-  const word = r_a === r_b ? 1 : 0;
+  const word = r_a === r_b && x_end + PAD <= sep_a ? 1 : 0;
   const middle = word === 1 ? r_a : r_b;
   if (middle.length === 0) {
     lv.obj_set_pos(rec.sep, 0, LINE_H);
