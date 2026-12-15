@@ -56,9 +56,17 @@ test('the label: Offer fruit at once when she grazes with stay left, the offer\'
     front.slot = s.i;
     s.game.her.follow = game_here(s.game).cr_id[s.i];   // the line's Loika: the offer's hold is hers
     assert.equal(check_label(s.game, s.lv, front, CHECK_NONE), want, 'ease ' + ease);
-    s.game.her.follow = game_here(s.game).cr_id[s.i] + 1;   // another's: the press only keeps still, so the bar says Keep still
-    assert.equal(check_label(s.game, s.lv, front, CHECK_NONE), ease === 0 ? CHECK_OFFER : CHECK_KEEP, 'not the line\'s, ease ' + ease);
+    s.game.her.follow = game_here(s.game).cr_id[s.i] + 1;   // another's: an unfed one in front is offered the fruit all the same
+    assert.equal(check_label(s.game, s.lv, front, CHECK_NONE), want, 'not the line\'s, ease ' + ease);
   }
+});
+
+test('the offer to one who is not the line\'s: the press is hers, the fruit is given when she takes it, and the line is hers', () => {
+  const s = scene(EASE_UP);
+  s.game.her.follow = ID + 1;
+  keep_offer(s.game, s.lv, null, s.i);
+  assert.equal(s.game.carry, 0, 'she took it');
+  assert.equal(s.game.her.follow, ID, 'the line is hers');
 });
 
 test('ears up: he keeps still until she is at ease, then she takes the fruit from his hand', () => {

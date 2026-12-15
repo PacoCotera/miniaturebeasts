@@ -5,7 +5,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { watch_or_press, watch_press } from './main-watch.mjs';
 import { watch_open, watch_close, watch_is_open, watch_face, watch_card_close } from './ui/watch.mjs';
-import { game_new, game_set_pos, game_here, game_set_phase, game_set_cell } from './state/game.mjs';
+import { game_new, game_set_pos, game_here, game_set_phase, game_set_cell, game_set_carry, game_set_facing } from './state/game.mjs';
+import { her_follow_put } from './state/her.mjs';
 import { night_met_add } from './state/night.mjs';
 import { game_cr_add } from './state/creature.mjs';
 import { game_cr_hab_start } from './state/creature-routine.mjs';
@@ -18,6 +19,7 @@ import { ACT_UP, ACT_DOWN, ACT_CONFIRM, ACT_BACK } from './data/codes.mjs';
 import { MAP_W, MAP_CELLS, PHASE_PLACE } from './data/expedition.mjs';
 import { HAB_SLEEP, HAB_NONE } from './data/habit.mjs';
 import { BOOK_HABIT } from './data/log.mjs';
+import { DIR_RIGHT } from './data/walk.mjs';
 
 const ID = 8;
 
@@ -97,4 +99,35 @@ test('✓ on the field opens the view only on a named wild one at her habit; any
   game_here(s.g).cr_hab[s.i] = HAB_NONE;
   watch_or_press(s.g, s.held, ACT_CONFIRM);
   assert.equal(watch_is_open(), 0);
+});
+
+test('the dimmed Note key is one beat: her play goes on, no note is made, the light is spent', () => {
+  const s = scene(5);
+  watch_press(s.g, s.held, ACT_CONFIRM);   // the note, and its card
+  watch_press(s.g, s.held, ACT_CONFIRM);   // Keep: back to the field
+  watch_open(ID, s.g.cell);
+  const rows = s.g.book.count;
+  const spent = s.g.spent;
+  const beats = game_here(s.g).cr_hab_n[s.i];
+  watch_press(s.g, s.held, ACT_CONFIRM);   // the range is noted: the key is dimmed
+  assert.equal(s.g.book.count, rows);
+  assert.equal(s.g.spent > spent, true);
+  assert.equal(game_here(s.g).cr_hab_n[s.i], beats + 1, 'her play went on by one beat');
+  assert.equal(game_here(s.g).cr_hab[s.i], HAB_SLEEP);
+  watch_close();
+});
+
+test('the Note press in Watching is about the watched one, with fruit in hand and another Loika in front', () => {
+  const s = scene(5);
+  const other = game_cr_add(s.g, cr_spec({ id: ID + 1, x: 6, y: 5, wary: 50, drive: 60 }));
+  night_met_add(s.g.night, ID + 1, 1);
+  her_follow_put(s.g.her, ID + 1);   // the line holds the other one
+  game_set_carry(s.g, 1);
+  game_set_facing(s.g, DIR_RIGHT);   // he faces east: the other one is directly in front
+  const noted = (i) => game_here(s.g).cr_hab_notes[i];
+  watch_press(s.g, s.held, ACT_CONFIRM);
+  assert.equal(noted(s.i) > 0, true, 'the watched one was noted');
+  assert.equal(noted(other), 0, 'the one in front was not');
+  assert.equal(s.g.carry, 1, 'the fruit stays in the hand');
+  watch_close();
 });

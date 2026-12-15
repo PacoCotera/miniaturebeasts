@@ -283,6 +283,12 @@ test('the habit holds her action in creatures_tick: she does not walk her routin
   assert.equal(game_here(s.g).cr_go_part[s.i], RT_DUSK, 'her routine\'s target was not touched');
 });
 
+test('the tell line ends with the card, and no "keep still", when the one who told is out of the picture', () => {
+  const st = (away) => ({ msg_a: GOT_COAT, msg_b: HAB_SLEEP, tell_away: away });
+  assert.equal(habit_tell_line(st(0)), 'she walks a small circle · curling up to sleep · still to learn: her coat' + KEEP);
+  assert.equal(habit_tell_line(st(1)), 'she walks a small circle · curling up to sleep · still to learn: her coat');
+});
+
 test('the words: the tell with the card (coat, face, place, learned), the four beats and the lost line, letter for letter', () => {
   const st = (a) => ({ msg_a: a, msg_b: HAB_SLEEP });
   assert.equal(habit_tell_line(st(GOT_COAT)), 'she walks a small circle · curling up to sleep · still to learn: her coat' + KEEP);
