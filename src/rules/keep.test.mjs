@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { keep_still } from './keep.mjs';
-import { game_new, game_set_pos, game_set_cell, game_light_spend, game_notes_reset } from '../state/game.mjs';
+import { game_new, game_set_pos, game_set_cell, game_light_spend, game_notes_reset, game_note_add, game_note_top } from '../state/game.mjs';
 import { night_met_add } from '../state/night.mjs';
 import { sites_new } from '../state/sites.mjs';
 import { weather_band_set } from '../state/weather.mjs';
@@ -13,7 +13,7 @@ import { level_make } from '../store/level.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { SLOT_BED, SLOT_N, NO_SITE, TILE_KEY, RT_DUSK, RT_MORNING } from '../data/creatures.mjs';
 import { KEEP_TEN, KEEP_EASE, KEEP_TELL, KEEP_WEATHER, KEEP_PART } from '../data/ease.mjs';
-import { MSG_KEPT, MSG_HAB_NOTE } from '../data/codes.mjs';
+import { MSG_KEPT, MSG_HAB_NOTE, MSG_HAB_TELL } from '../data/codes.mjs';
 import { HAB_SLEEP } from '../data/habit.mjs';
 import { game_cr_add, game_cr_haunts } from '../state/creature.mjs';
 import { game_cr_go, game_cr_move } from '../state/creature-turn.mjs';
@@ -113,4 +113,13 @@ test('a repeat of the same range writes no note and the hold still runs', () => 
   assert.equal(s.game.spent, 121);   // 111 and then ten more
   assert.equal(kinds(s.game).includes(MSG_HAB_NOTE), false);
   assert.equal(s.game.presses, 2);
+});
+
+test('the tell line that stopped a hold is made the loudest note, over a louder line of the same step', () => {
+  const g = game_new();
+  game_note_add(g, { kind: MSG_HAB_TELL, first: 1, second: 2, pri: 2, age: 0 });
+  game_note_add(g, { kind: MSG_KEPT, first: 0, second: 0, pri: 3, age: 0 });
+  game_note_top(g, MSG_HAB_TELL);
+  assert.equal(g.note_pri[0], 4);
+  assert.equal(g.note_pri[1], 3, 'the other line is as it was');
 });

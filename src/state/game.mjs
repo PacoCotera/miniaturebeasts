@@ -474,6 +474,13 @@ export function game_note_add(game, note) {
   game.note_n += 1;
 }
 
+// The notes of kind `kind` become the loudest of the press's notes (one above the loudest other), so the box shows them.
+export function game_note_top(game, kind) {
+  let loudest = 0;
+  for (let i = 0; i < game.note_n; i++) if (game.note_kind[i] !== kind && game.note_pri[i] > loudest) loudest = game.note_pri[i];
+  for (let i = 0; i < game.note_n; i++) if (game.note_kind[i] === kind && game.note_pri[i] <= loudest) game.note_pri[i] = loudest + 1;
+}
+
 export function game_notes_reset(game) {
   game.note_n = 0;
 }

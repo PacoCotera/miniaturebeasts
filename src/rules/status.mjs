@@ -34,7 +34,7 @@ import { feed_sees } from './feed.mjs';
 import { MAP_W, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { marks_check_a } from './marks.mjs';
 import { day_level } from './day.mjs';
-import { left_new, left_fill, left_feed_fruit } from './left.mjs';
+import { left_new, left_fill, left_feed_fruit, left_way_round } from './left.mjs';
 import { front_new, front_find } from './front.mjs';
 import { conditions_new } from './conditions.mjs';
 import { GAP_NONE } from '../data/weather.mjs';
@@ -67,23 +67,25 @@ export function way_to_cell(game, cell) {
 
 // The way to where Loika `id` was last seen (the reference's targetLine): by the tiles when it was in the place he stands in, else by the
 // places across and down. WAY_CLOSE is where he stands; LAST_NO_WAY when she was seen here on a tile the save does not hold.
-function last_seen_way(game, id) {
+function last_seen_way(game, lv, id) {
   const her = game.her;
   const told = follow_told_tile(game, id);
   if (told >= 0) return idle_way_of((told & 255) - game.x, (told >> 8) - game.y);
   if (game.phase !== PHASE_PLACE || her.seen_cell[id] !== game.cell) return way_to_cell(game, her.seen_cell[id]);
   const tile = her.last_tile[id];
-  return tile < 0 ? LAST_NO_WAY : idle_way_of((tile & 255) - game.x, (tile >> 8) - game.y);
+  if (tile < 0) return LAST_NO_WAY;
+  const way = idle_way_of((tile & 255) - game.x, (tile >> 8) - game.y);
+  return !lv ? way : left_way_round(game, lv, tile & 255, tile >> 8, way);   // round water or a wall: the walking way's first step
 }
 
 // Makes the goal the last-seen line when he has seen Loika `id` and she is not in sight now: 1, else 0 and the goal is as it was. Sets
 // out.goal_way, out.goal_seen (1 for a sighting of today, 0 for an earlier day) and out.goal_kind (her kind, for her mini on the chip).
-function last_seen_fill(out, game, id) {
+function last_seen_fill(out, game, lv, id) {
   if (game.phase !== PHASE_PLACE && game.phase !== PHASE_MAP) return 0;   // the band is on those two screens only
   if (game.her.seen_cell[id] < 0 || game.cell < 0) return 0;
   if (game.phase === PHASE_PLACE && feed_sees(game, id) === 1) return 0;
   out.goal = GOAL_LAST;
-  out.goal_way = last_seen_way(game, id);
+  out.goal_way = last_seen_way(game, lv, id);
   out.goal_seen = known_sighting_today(game, id);
   out.goal_kind = known_sighting_kind(game, id);
   return 1;
@@ -101,7 +103,7 @@ function home_way(game) {
   return way_to_cell(game, next >= 0 ? next : game.start_cell);
 }
 
-export function goal_fill(out, game) {
+export function goal_fill(out, game, lv = null) {
   out.goal_id = 0;
   out.goal_way = 0;
   out.goal_seen = 1;
@@ -126,10 +128,10 @@ export function goal_fill(out, game) {
   // a Loika fed today stays the line's until her pod is taken, where it can say where she sleeps (her pod lies, or he is in her bed's
   // place); from anywhere else it falls through to the last-seen line, as it was, and never reads a bare "Tonight she sleeps"
   if (game.night.fed[id]) {
-    if (goal_fed_fill(out, game, id) === 0) last_seen_fill(out, game, id);
+    if (goal_fed_fill(out, game, id) === 0) last_seen_fill(out, game, lv, id);
     return;
   }
-  if (last_seen_fill(out, game, id) === 1) return;
+  if (last_seen_fill(out, game, lv, id) === 1) return;
   out.goal = GOAL_FEED;
 }
 
@@ -293,7 +295,7 @@ export function status_fill(out, game, lv, world = null) {
   out.msg_a = asking ? game_here(game).pod.loika[game.night.confirm] : card ? game.cassette.card : game.msg_a;
   out.msg_b = asking || card ? 0 : game.msg_b;
   status_clock(out, game);
-  goal_fill(out, game);
+  goal_fill(out, game, lv);
   fruit_way_fill(out, game, lv);
   const her = her_screen(game, lv);
   const at = creature_of(game, her);

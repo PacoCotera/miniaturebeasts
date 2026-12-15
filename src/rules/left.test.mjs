@@ -2,7 +2,7 @@
 // The bottom line of the reference's slab recordings (parity/replays/slab-*) is played on the rewrite's core and compared word for word; the edges are made-up fields. Run: node --test src/rules/left.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { left_new, left_fill, left_total, left_pack_ways, left_pack_counts } from './left.mjs';
+import { left_new, left_fill, left_total, left_pack_ways, left_pack_counts, left_way_round } from './left.mjs';
 import { game_new, game_set_pos, game_here } from '../state/game.mjs';
 import { podw_put } from '../state/hold.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
@@ -190,4 +190,32 @@ test('the bottom line of every slab recording: the nearest thing to take, its wa
   }
   assert.ok(compared > 100, 'compared ' + compared);
   assert.ok(none > 100, 'nothing-to-take presses ' + none);
+});
+
+// A 7 x 5 field with a wall of blocked tiles across column 3, open only at the top row (y 0).
+function walled() {
+  const p = place_hand(7, 5);
+  for (let y = 1; y < 5; y++) p.tiles[y * 7 + 3] = 1;
+  const lv = level_make(p, blocked);
+  lv.veilable.fill(0);
+  return lv;
+}
+
+test('the side round a wall: the compass while its step can be walked nearer, else the first step of the walking way', () => {
+  const lv = walled();
+  const to = (x, y, way) => { const g = game_at(x, y); return left_way_round(g, lv, 5, 4, way); };
+  assert.equal(to(2, 4, WAY_E), WAY_N, 'east is the wall: the way round starts north');
+  assert.equal(to(1, 4, WAY_E), WAY_E, 'east can still be walked: the compass');
+  assert.equal(to(2, 1, WAY_SE), WAY_N, 'a corner whose legs lead nowhere nearer');
+  assert.equal(to(2, 0, WAY_SE), WAY_SE, 'the corner, one leg of which is open: the compass kept');
+  assert.equal(to(4, 0, WAY_SE), WAY_SE, 'past the wall: the compass again, and never back');
+  assert.equal(to(5, 4, WAY_CLOSE), WAY_CLOSE, 'on the tile');
+});
+
+test('the side round a wall stays the compass when no walking way exists', () => {
+  const p = place_hand(7, 5);
+  for (let y = 0; y < 5; y++) p.tiles[y * 7 + 3] = 1;
+  const lv = level_make(p, blocked);
+  lv.veilable.fill(0);
+  assert.equal(left_way_round(game_at(1, 4), lv, 5, 4, WAY_E), WAY_E);
 });

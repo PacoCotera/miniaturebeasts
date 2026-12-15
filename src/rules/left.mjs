@@ -203,8 +203,13 @@ function nearest_stand(game, lv, walk) {
 
 // The side of his first step toward tile (col, row), or `fallback` when no step is found.
 function first_step_way(game, lv, col, row, fallback) {
-  const width = lv.grid.width;
   sites_field(lv, col, row, null, SITE_FIELD);
+  return step_down_way(game, lv, fallback);
+}
+
+// With SITE_FIELD filled toward a tile: the side of his first step that lowers the walking distance, or `fallback`.
+function step_down_way(game, lv, fallback) {
+  const width = lv.grid.width;
   for (let side = 0; side < 4; side++) {
     const nx = game.x + SIDE_DX[side];
     const ny = game.y + SIDE_DY[side];
@@ -212,6 +217,35 @@ function first_step_way(game, lv, col, row, fallback) {
     if (SITE_FIELD[ny * width + nx] < SITE_FIELD[game.y * width + game.x]) return SIDE_WAY[side];
   }
   return fallback;
+}
+
+// The compass step of each way (WAY_CLOSE, N, NE, E, SE, S, SW, W, NW): across and down.
+const WAY_DX = [0, 0, 1, 1, 1, 0, -1, -1, -1];
+const WAY_DY = [0, -1, -1, 0, 1, 1, 1, 0, -1];
+
+// Whether a step by (dx, dy) from where he stands walks nearer to the tile the field in SITE_FIELD leads to: the tile can be walked to and
+// its walking distance is shorter than his own.
+function step_nears(game, lv, dx, dy) {
+  const width = lv.grid.width;
+  const nx = game.x + dx;
+  const ny = game.y + dy;
+  if (nx < 0 || ny < 0 || nx >= width || ny >= lv.grid.height) return 0;
+  const there = SITE_FIELD[ny * width + nx];
+  return there >= 0 && there < SITE_FIELD[game.y * width + game.x] ? 1 : 0;
+}
+
+// The side a line gives toward the FIXED tile (col, row) in his own place, from the compass side `way`: the compass while a step that way
+// (either leg of a corner) can be walked and brings him nearer by the walking field, else the side of the first step of the walking way
+// round water, wall or edge. Every step of the walking way brings him nearer, so the line never turns back while he walks round. The compass
+// when no walking way exists, and WAY_CLOSE stays.
+export function left_way_round(game, lv, col, row, way) {
+  if (way === WAY_CLOSE) return way;
+  sites_field(lv, col, row, null, SITE_FIELD);
+  if (SITE_FIELD[game.y * lv.grid.width + game.x] < 0) return way;
+  const dx = WAY_DX[way];
+  const dy = WAY_DY[way];
+  if ((dx !== 0 && step_nears(game, lv, dx, 0) === 1) || (dy !== 0 && step_nears(game, lv, 0, dy) === 1)) return way;
+  return step_down_way(game, lv, way);
 }
 
 // A Loika is met and not fed and his hand is empty: the bar names the nearest bush with fruit that he can walk to, in sight or not (a tile
