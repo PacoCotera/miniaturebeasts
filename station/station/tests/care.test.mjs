@@ -86,3 +86,45 @@ test("her page and the close view read the moment", () => {
   const line = { ok: null, subject: "" }; C.offerLine(line, m, { id: String(m.id) });
   assert.ok(line.ok && line.subject);
 });
+
+// The lens on her own page (S5 step 4): the first lens in each chapter is free; each further one uses up a care sample.
+import { frameOf } from "../src/genome.mjs";
+const lensWorld = () => {
+  const st = world(), m = st.mibis[0], chs = frameOf(S.speciesOf(m)).chapters.filter((c) => !S.isDoingChapter(c) && c.traits.length >= 3);
+  const ch = chs[0]; S.pageOf(m).looked.push(...chs.map((c) => c.id)); return { st, m, ch, chs };
+};
+const sampleOf = (m, n = 1) => { m.samples = Array.from({ length: n }, (_, i) => ({ kind: "S01", feat: "pool", turn: i })); };
+test("the lens: the first in a chapter is free, the next asks for a sample and uses it up", () => {
+  const { st, m, ch } = lensWorld(); sampleOf(m, 2);
+  const [a, b, c] = ch.traits;
+  assert.deepEqual([S.lensIsFree(m, ch), S.lensHeld(m, ch, a)], [true, false]);
+  assert.equal(S.pageLens(st, m, ch.id, a.id).spent, false, "free"); assert.equal(m.samples.length, 2, "nothing spent");
+  assert.equal(S.lensIsFree(m, ch), false);
+  assert.equal(S.pageLens(st, m, ch.id, b.id).spent, true); assert.equal(m.samples.length, 1, "one sample used up");
+  assert.equal(S.pageLens(st, m, ch.id, c.id).ok, true); assert.equal(m.samples.length, 0);
+  assert.ok(S.pageLensed(m, a) && S.pageLensed(m, b) && S.pageLensed(m, c));
+});
+test("the lens: with no sample the row is held and nothing is spent; another chapter still has its free one", () => {
+  const { st, m, chs } = lensWorld(), ch = chs[0]; S.pageLens(st, m, ch.id, ch.traits[0].id);
+  assert.equal(S.lensHeld(m, ch, ch.traits[1]), true);
+  assert.deepEqual(S.pageLens(st, m, ch.id, ch.traits[1].id), { ok: false, held: true });
+  assert.equal(S.pageLensed(m, ch.traits[1]), false, "nothing was lensed");
+  if (chs[1]) assert.equal(S.pageLens(st, m, chs[1].id, chs[1].traits[0].id).ok, true, "that chapter's first is free");
+  sampleOf(m, 1); assert.equal(S.lensHeld(m, ch, ch.traits[1]), false, "a sample frees the row; it does not spoil");
+});
+test("the lens: an old save keeps what it showed, its free one in that chapter counts as spent", () => {
+  const { st, m, ch } = lensWorld(); S.pageOf(m).carried[ch.traits[1].id] = true;
+  const back = reload(st), m2 = back.mibis[0];
+  assert.equal(S.pageLensed(m2, ch.traits[1]), true, "shown still");
+  assert.equal(S.lensIsFree(m2, ch), false); assert.equal(S.pageLens(back, m2, ch.id, ch.traits[0].id).held, true);
+});
+test("the lens: her page's words: the held row says why, a paid lens says it uses the sample, a sample answers on its row", () => {
+  const { m, ch } = lensWorld(); sampleOf(m, 1);
+  assert.equal(C.lensWord(m, ch, "Lens"), "Lens", "free in a chapter not yet lensed");
+  S.pageOf(m).carried[ch.traits[0].id] = true;
+  assert.equal(C.lensWord(m, ch, "Lens"), "Lens · uses a tuft");
+  assert.equal(C.SPEC.strings.lensHeld, "Needs a sample: be with her at home");
+  const page = C.pageSample(m);
+  assert.equal(C.footNote(page, { id: page.chapter }, "x"), page.note); assert.match(page.note, /can answer one question/);
+  assert.equal(C.footNote(page, { id: "other" }, "x"), "x");
+});

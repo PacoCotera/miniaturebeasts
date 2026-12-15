@@ -7,10 +7,10 @@
   "holdMs": 8000,
   "ring": { "icon": "mark-care-ring-24", "fill": ["mark-care-ring-48-fill-0", "mark-care-ring-48-fill-25", "mark-care-ring-48-fill-50", "mark-care-ring-48-fill-100"] },
   "kinds": {
-    "S01": { "habit": "shake-dry", "pose": "shake", "what": "shaking herself dry", "look": "her coat", "chapter": "coat", "sample": "a tuft", "line": "A tuft from {Name}, shaken dry {where}", "glyph": "sample-tuft-24" },
-    "S02": { "habit": "puff", "pose": "puff", "what": "fluffing up her fleece", "look": "her coat", "chapter": "coat", "sample": "a wisp of fleece", "line": "A wisp of fleece from {Name}, fluffed up {where}", "glyph": "sample-wisp-24" },
-    "S03": { "habit": "glow", "pose": "glow", "what": "lighting her tail", "look": "her tail", "chapter": "legs-tail", "sample": "a print of her paw", "line": "A print of {Name}'s paw in the dust, left {where}", "glyph": "sample-paw-24", "ringDx": { "close": 62, "room": 30 } },
-    "S07": { "habit": "plant", "pose": "plant", "what": "planting herself", "look": "her coat", "chapter": "coat", "sample": "a lock of plush", "line": "A lock of plush from {Name}, left where she planted herself {where}", "glyph": "sample-lock-24" }
+    "S01": { "habit": "shake-dry", "pose": "shake", "what": "shaking herself dry", "look": "her coat", "chapter": "coat", "sample": "a tuft", "the": "the tuft", "line": "A tuft from {Name}, shaken dry {where}", "glyph": "sample-tuft-24" },
+    "S02": { "habit": "puff", "pose": "puff", "what": "fluffing up her fleece", "look": "her coat", "chapter": "coat", "sample": "a wisp of fleece", "the": "the wisp", "line": "A wisp of fleece from {Name}, fluffed up {where}", "glyph": "sample-wisp-24" },
+    "S03": { "habit": "glow", "pose": "glow", "what": "lighting her tail", "look": "her tail", "chapter": "legs-tail", "sample": "a print of her paw", "the": "the print", "line": "A print of {Name}'s paw in the dust, left {where}", "glyph": "sample-paw-24", "ringDx": { "close": 62, "room": 30 } },
+    "S07": { "habit": "plant", "pose": "plant", "what": "planting herself", "look": "her coat", "chapter": "coat", "sample": "a lock of plush", "the": "the lock", "line": "A lock of plush from {Name}, left where she planted herself {where}", "glyph": "sample-lock-24" }
   },
   "where": { "pool": "at the pool", "reedbed": "in the reeds", "turf": "on the turf", "path": "on the path", "shelf": "on the rock shelf", "shingle": "on the shingle" },
   "strings": {
@@ -22,6 +22,9 @@
     "up": "Up close: {look}",
     "holdLine": "Hold to stay with her",
     "context": "a care moment",
-    "pageCount": "{kept} kept"
+    "pageCount": "{kept} kept",
+    "pageNote": "{the} can answer one question",
+    "lensUses": "Lens \u00b7 uses {sample}",
+    "lensHeld": "Needs a sample: be with her at home"
   }
 }

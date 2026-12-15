@@ -274,7 +274,7 @@ function bareRim(out, card) {
 // ... and the "she shows" pill sits under it.
 function barePill(out, set, card) {
   const pill = set.pill, pxx = card.x + card.s / 2 - pill.w / 2, pyy = card.y + pill.dy;
-  const tint = card.pill === "blue" ? hex6("#8fd0e6") : PAGE_GOLD;
+  const tint = card.pill === "blue" ? PAGE_BLUE : PAGE_GOLD;
   paintPage(out, pxx - 1, pyy - 1, pxx + pill.w + 1, pyy + pill.h + 1, (px, py) => {
     return [tint, clamp01(0.5 - rrectSd(px, py, pxx, pyy, pill.w, pill.h, 10))];
   });
