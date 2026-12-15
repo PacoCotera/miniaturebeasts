@@ -1,6 +1,7 @@
 // Unit tests of the calm habit's own play (rules/habit.mjs with rules/calm.mjs's calm_due, calm_lost and calm_beat): when it is due, its
 // tell and four beats with their words, the turn to the wary one and its step closer, how it ends, and its record of the day. Made-up
 // open places. Run: node --test src/rules/calm-play.test.mjs
+import { WORD_TELL_KEEP } from '../data/habit-words.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { habit_due, habit_tick } from './habit.mjs';
@@ -99,7 +100,7 @@ test('the tell starts it on the count 0 and says its words with her card; four b
   assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, WANT_COAT, PRI_TOLD]]);
   assert.equal(
     habit_tell_line({ msg_a: WANT_COAT, msg_b: HAB_CALM }),
-    'she stops · ears up, her head turns · calming a wary one · still to learn: her coat',
+    'she stops · ears up, her head turns · calming a wary one · still to learn: her coat · ' + WORD_TELL_KEEP,
   );
   assert.equal(habit_card(WANT_COAT, HAB_CALM), 'calming a wary one · still to learn: her coat');
   const said = ['she stops and looks', 'she sits a little lower', 'the wary one\'s startle drops', 'it comes closer'];

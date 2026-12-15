@@ -2,7 +2,8 @@
 // front :2881-2893, the idle hold :2936 and fruit in the hand :3135-3141).
 // One answer, one CHECK_ code: `finds_action` returns it, the status
 // record carries it to the words, and `finds_confirm` acts on the same code. The creature it is about is check_label_slot(): the amber
-// corners stand on her tile, not always the one in front. The order is the reference's: the one in front; else one playing a habit or
+// corners stand on her tile, not always the one in front. The order is the reference's: the one in front (but the Loika he follows, her
+// habit playing in view, takes it from another in front); else one playing a habit or
 // asleep on the screen when the front is ground; else one near when a print read already or a tuft is the button's other answer; else the
 // nearest known one within ten when the button would only wait.
 // Reads the game; writes nothing. Not here: the rows of a creature that keeps no routine and whose kind is known ("Watch, or Call",
@@ -74,11 +75,27 @@ function playing_or_asleep(game, place, i) {
 function her_playing(game, lv) {
   const place = game_here(game);
   if (game.carry !== 0 || lv.ground === GROUND_CAVE) return -1;
+  let first = -1;
   for (let i = 0; i < place.cr_n; i++) {
-    if (!routine(place, i) || !at_ease_in_sight(game, place, i) || !playing_or_asleep(game, place, i)) continue;
-    if (seen_is_seen(game, lv, place.cr_x[i], place.cr_y[i]) === 1 && sight_on_screen(game, place.cr_x[i], place.cr_y[i]) === 1) return i;
+    if (playing_in_view(game, lv, place, i) === 0) continue;
+    if (place.cr_id[i] === game.her.follow) return i;   // the one he follows (note_take makes the noted one that) comes before the others
+    if (first < 0) first = i;
   }
-  return -1;
+  return first;
+}
+
+// Creature `i` keeps a routine, is in view and at ease, plays a habit or sleeps, on a tile he sees and on the screen.
+function playing_in_view(game, lv, place, i) {
+  if (!routine(place, i) || !at_ease_in_sight(game, place, i) || !playing_or_asleep(game, place, i)) return 0;
+  return seen_is_seen(game, lv, place.cr_x[i], place.cr_y[i]) === 1 && sight_on_screen(game, place.cr_x[i], place.cr_y[i]) === 1 ? 1 : 0;
+}
+
+// The Loika he follows, her habit playing (not asleep) and she in view and on the screen: her place in the list, else -1. She takes the
+// check button from any other creature in front of him: its press makes her note.
+function her_followed_playing(game, lv) {
+  const place = game_here(game);
+  const i = her_playing(game, lv);   // the one he follows comes first among those that play
+  return i >= 0 && place.cr_id[i] === game.her.follow && place.cr_hab[i] !== HAB_NONE ? i : -1;
 }
 
 // The nearest creature of a known kind that keeps a routine, in view and at ease, within IDLE_RANGE tiles (the first of equal ones), or -1.
@@ -128,11 +145,17 @@ function her_fed(game, place, i, known) {
   return offered ? her_fruit(game, place, i) : her_rest(game, place, i, known);
 }
 
+// The Loika in front, at place `i` of the list: the one he follows takes the button from her when that one's habit plays in view.
+function her_in_front(game, lv, i) {
+  const mine = her_followed_playing(game, lv);
+  return mine >= 0 && mine !== i ? keep(game, mine) : her_front(game, game_here(game), i);
+}
+
 // What the button is about a creature. front: what front_find found; other: what the button would be without her (prints read beside him,
 // a tuft, the idle words, a piece's word, ...), which stays unless a creature takes the button.
 export function check_label(game, lv, front, other) {
   slot = -1;
-  if (front.kind === FRONT_LOIKA) return her_front(game, game_here(game), front.slot);
+  if (front.kind === FRONT_LOIKA) return her_in_front(game, lv, front.slot);
   const playing = front.kind === FRONT_NONE ? her_playing(game, lv) : -1;
   if (playing >= 0) return keep(game, playing);
   if (game.carry === 0) {

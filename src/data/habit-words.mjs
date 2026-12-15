@@ -12,6 +12,9 @@ export const WORD_BEAT = [
   ['a shiver runs from her head back', 'the fur flies', 'she turns to the water and trots on', 'the drops settle where she stood'],
 ];
 
+// The once-only words that end the tell's line and tell him what to do, joined by the card's ' · '.
+export const WORD_TELL_KEEP = 'keep still to note it';
+
 // Said when the habit is lost to a heard step, in sight.
 export const WORD_LOST = 'It heard you · the habit is lost';
 

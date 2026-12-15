@@ -2,6 +2,8 @@
 // four beats, the day's record, a habit lost, and the habit holding her action in
 // creatures_tick. Made-up open places (no baked land); the Loika's haunts are only her bed's slot, which is all the habit reads. Run:
 // node --test src/rules/habit.test.mjs
+import { WORD_TELL_KEEP } from '../data/habit-words.mjs';
+const KEEP = ' · ' + WORD_TELL_KEEP;   // the tell line's once-only closing words (editorial's), said while something is still to learn
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { habit_tell, habit_want, habit_due, habit_tick, habit_ease, habit_asleep } from './habit.mjs';
@@ -273,9 +275,12 @@ test('the habit holds her action in creatures_tick: she does not walk her routin
 
 test('the words: the tell with the card (coat, face, place, learned), the four beats and the lost line, letter for letter', () => {
   const st = (a) => ({ msg_a: a, msg_b: HAB_SLEEP });
-  assert.equal(habit_tell_line(st(WANT_COAT)), 'she walks a small circle · curling up to sleep · still to learn: her coat');
-  assert.equal(habit_tell_line(st(WANT_FACE)), 'she walks a small circle · curling up to sleep · still to learn: her face');
-  assert.equal(habit_tell_line(st(WANT_PLACE)), 'she walks a small circle · curling up to sleep · still to learn: where she goes at first light');
+  assert.equal(habit_tell_line(st(WANT_COAT)), 'she walks a small circle · curling up to sleep · still to learn: her coat' + KEEP);
+  assert.equal(habit_tell_line(st(WANT_FACE)), 'she walks a small circle · curling up to sleep · still to learn: her face' + KEEP);
+  assert.equal(
+    habit_tell_line(st(WANT_PLACE)),
+    'she walks a small circle · curling up to sleep · still to learn: where she goes at first light' + KEEP,
+  );
   assert.equal(habit_tell_line(st(WANT_KNOWN)), 'she walks a small circle · curling up to sleep · learned');
   assert.equal(habit_card(WANT_KNOWN, HAB_SLEEP), 'curling up to sleep · learned');
   assert.deepEqual([0, 1, 2, 3].map((b) => habit_beat_line(st(b))), ['she goes round once', 'she folds her legs', 'her nose goes under her tail', 'her breathing slows']);
@@ -364,9 +369,12 @@ test('lost: heard while it plays, the day\'s shake says lost and she is dry', ()
 
 test('the words of the shake: the tell with its card, the four beats and the card learned, as the reference has them', () => {
   const st = (a, b) => ({ msg_a: a, msg_b: b });
-  assert.equal(habit_tell_line(st(WANT_COAT, HAB_SHAKE)), 'her nose lifts · the rain is thinning · shaking dry · still to learn: her coat');
   assert.equal(
-    habit_tell_line(st(WANT_PLACE, HAB_SHAKE)), 'her nose lifts · the rain is thinning · shaking dry · still to learn: where she goes',
+    habit_tell_line(st(WANT_COAT, HAB_SHAKE)), 'her nose lifts · the rain is thinning · shaking dry · still to learn: her coat' + KEEP,
+  );
+  assert.equal(
+    habit_tell_line(st(WANT_PLACE, HAB_SHAKE)),
+    'her nose lifts · the rain is thinning · shaking dry · still to learn: where she goes' + KEEP,
   );
   assert.equal(habit_card(WANT_KNOWN, HAB_SHAKE), 'shaking dry · learned');
   assert.deepEqual([0, 1, 2, 3].map((b) => habit_beat_line(st(b, HAB_SHAKE))), [

@@ -28,7 +28,7 @@ import { bed_kept, bed_side } from './bed.mjs';
 import { check_label_slot } from './check-her.mjs';
 import { idle_way } from './idle.mjs';
 import { idle_way_of } from './idle-way.mjs';
-import { follow_best, follow_pod_of } from './follow.mjs';
+import { follow_best, follow_pod_of, follow_told_tile } from './follow.mjs';
 import { map_way_next } from '../state/map-way.mjs';
 import { feed_sees } from './feed.mjs';
 import { MAP_W, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
@@ -69,6 +69,8 @@ export function way_to_cell(game, cell) {
 // places across and down. WAY_CLOSE is where he stands; LAST_NO_WAY when she was seen here on a tile the save does not hold.
 function last_seen_way(game, id) {
   const her = game.her;
+  const told = follow_told_tile(game, id);
+  if (told >= 0) return idle_way_of((told & 255) - game.x, (told >> 8) - game.y);
   if (game.phase !== PHASE_PLACE || her.seen_cell[id] !== game.cell) return way_to_cell(game, her.seen_cell[id]);
   const tile = her.last_tile[id];
   return tile < 0 ? LAST_NO_WAY : idle_way_of((tile & 255) - game.x, (tile >> 8) - game.y);

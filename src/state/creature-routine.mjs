@@ -99,3 +99,9 @@ export function game_cr_back(game, i) {
     place.cr_go_tile[i] = -1;
   }
 }
+
+// A tell line was shown for Loika `id` (1) or her habit ended (0): the line is hers while her habit plays (rules/follow.mjs). Not saved.
+export function game_told_put(game, id, shown) {
+  if (shown === 1) game.told.add(id);
+  else game.told.delete(id);
+}

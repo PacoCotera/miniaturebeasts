@@ -4,12 +4,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { status_new, goal_fill } from './status.mjs';
 import { follow_best, follow_set } from './follow.mjs';
-import { game_new, game_set_pos } from '../state/game.mjs';
+import { game_new, game_set_pos, game_here } from '../state/game.mjs';
+import { game_told_put } from '../state/creature-routine.mjs';
 import { night_met_add, night_home_set } from '../state/night.mjs';
 import { her_seen_put, her_seen_gone, her_seen_clear } from '../state/her.mjs';
 import { MAP_W, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { GOAL_LAST, GOAL_FEED, GOAL_FIND, LAST_NO_WAY } from '../data/codes.mjs';
-import { WAY_W, WAY_N, WAY_NE, WAY_CLOSE } from '../data/walk.mjs';
+import { game_cr_add } from '../state/creature.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
+import { WAY_S, WAY_W, WAY_N, WAY_NE, WAY_CLOSE } from '../data/walk.mjs';
 
 const CELL = 5 * MAP_W + 5;
 
@@ -112,4 +115,20 @@ test('no Loika met: find one', () => {
   const out = status_new();
   goal_fill(out, g);
   assert.equal(out.goal, GOAL_FIND);
+});
+
+test('her tell heard, she off the picture: the last-seen line points at where she stands now, not where she was seen', () => {
+  const g = game_new();
+  g.cell = CELL;
+  g.phase = PHASE_PLACE;
+  game_set_pos(g, 4, 4);
+  night_met_add(g.night, 41, 1);
+  game_cr_add(g, cr_spec({ id: 41, x: 4, y: 12, drive: 100 }));   // 8 tiles south: off a 7-tall half screen
+  her_seen_put(g.her, 41, CELL, 3, 4 * 256 + 4);   // last seen at the west side
+  game_here(g).cr_hab[0] = 1;
+  const out = status_new();
+  goal_fill(out, g);
+  game_told_put(g, 41, 1);
+  goal_fill(out, g);
+  assert.deepEqual([out.goal, out.goal_id, out.goal_way], [GOAL_LAST, 41, WAY_S]);
 });

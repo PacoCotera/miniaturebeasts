@@ -8,6 +8,9 @@ import { realm_cheb } from '../state/realm.mjs';
 import { PLACE_RECS, PHASE_PLACE } from '../data/expedition.mjs';
 import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { feed_sees } from './feed.mjs';
+import { cheb } from './cheb.mjs';
+import { HAB_NONE, REC_NOTED, TELL_RANGE } from '../data/habit.mjs';
+import { night_rec } from '../state/night.mjs';
 
 const faced = front_new();
 
@@ -51,13 +54,45 @@ function follow_kept(game, id) {
   return night.fed[id] !== 0 || follow_on_screen(game, id) === 1 ? 1 : 0;
 }
 
-// The Loika the goal follows: her id, or -1 when none is met (or all met have gone home). A sleeper in her pod comes first. Then the one he
-// follows (faced, watched or noted) while she is fed and her pod is not taken, or unfed and on the screen: no other Loika takes the line
-// from her. Else the unfed Loika on the screen nearest to him; else the old rule.
+// Is the creature `i` of the place an unfed Loika whose habit plays, her tell line shown to him (game.told: named, not hiding, within the
+// tell's range when it was said) and not yet noted?
+function told_is(game, pl, i) {
+  const id = pl.cr_id[i];
+  if (!game.told.has(id)) return 0;
+  if (pl.cr_hab[i] === HAB_NONE || pl.cr_hide[i] !== 0 || night_is_named(game.night, id) === 0) return 0;
+  if (game.night.fed[id] !== 0 || game.night.home[id] !== 0 || (night_rec(game.night, id, pl.cr_hab[i]) & REC_NOTED) !== 0) return 0;
+  return cheb(pl.cr_x[i], pl.cr_y[i], game.x, game.y) <= TELL_RANGE ? 1 : 0;
+}
+
+// The nearest unfed Loika whose habit plays and is told (told_is): the line is hers from the tell until it has played, is lost or he has
+// noted it, wherever she stands on the screen. -1 for none.
+function follow_told(game) {
+  return game.phase === PHASE_PLACE ? follow_nearest(game, told_is) : -1;
+}
+
+// The tile (y * 256 + x) where Loika `id` stands now while her tell or habit is heard (her tell line was shown, her habit plays here and
+// she is within the tell's range); -1 otherwise: the last-seen line then points at her, not at the tile she was last seen on.
+export function follow_told_tile(game, id) {
+  if (game.phase !== PHASE_PLACE || !game.told.has(id)) return -1;
+  const pl = game_here(game);
+  for (let i = 0; i < pl.cr_n; i++) {
+    if (pl.cr_id[i] === id && told_is(game, pl, i) === 1) return pl.cr_y[i] * 256 + pl.cr_x[i];
+  }
+  return -1;
+}
+
+// The Loika the goal follows: her id, or -1 when none is met (or all met have gone home). A sleeper in her pod comes first, and a fed
+// Loika he follows while her pod is not taken (her line is never displaced). Then the one whose habit plays (follow_told). Then the one he
+// follows (faced, watched or noted) while she is unfed and on the screen: no other Loika takes the line from her. Else the unfed Loika on
+// the screen nearest to him; else the old rule.
 export function follow_best(game) {
   const sleeper = follow_sleeper(game);
   if (sleeper >= 0) return sleeper;
-  if (follow_kept(game, game.her.follow) === 1) return game.her.follow;
+  const kept = follow_kept(game, game.her.follow);
+  if (kept === 1 && game.night.fed[game.her.follow] !== 0) return game.her.follow;
+  const told = follow_told(game);
+  if (told >= 0) return told;
+  if (kept === 1) return game.her.follow;
   const seen = follow_screen(game);
   if (seen >= 0) return seen;
   return follow_old(game);
@@ -77,20 +112,29 @@ function follow_on_screen(game, id) {
   return game.phase === PHASE_PLACE && game.night.fed[id] === 0 && game.night.home[id] === 0 && feed_sees(game, id) === 1 ? 1 : 0;
 }
 
-// The named Loika on the screen now, not yet fed today, who stands nearest to him: the goal band speaks of her. -1 when none.
-export function follow_screen(game) {
-  if (game.phase !== PHASE_PLACE) return -1;
+// The id of the creature of this place that stands nearest to him among those `wanted(game, pl, i)` says 1 for; -1 when none.
+function follow_nearest(game, wanted) {
   const pl = game_here(game);
   let best = -1;
   let best_d = 0;
   for (let i = 0; i < pl.cr_n; i++) {
-    const id = pl.cr_id[i];
-    if ((SP_FLAGS[pl.cr_sp[i]] & SPF_ROUTINE) === 0 || night_is_named(game.night, id) === 0 || follow_on_screen(game, id) === 0) continue;
+    if (wanted(game, pl, i) === 0) continue;
     const dx = pl.cr_x[i] - game.x;
     const dy = pl.cr_y[i] - game.y;
-    if (best < 0 || dx * dx + dy * dy < best_d) { best = id; best_d = dx * dx + dy * dy; }
+    if (best < 0 || dx * dx + dy * dy < best_d) { best = pl.cr_id[i]; best_d = dx * dx + dy * dy; }
   }
   return best;
+}
+
+// Is creature `i` a named Loika-kind routine creature on the screen now, not yet fed today?
+function screen_is(game, pl, i) {
+  const id = pl.cr_id[i];
+  return (SP_FLAGS[pl.cr_sp[i]] & SPF_ROUTINE) !== 0 && night_is_named(game.night, id) === 1 && follow_on_screen(game, id) === 1 ? 1 : 0;
+}
+
+// The named Loika on the screen now, not yet fed today, who stands nearest to him: the goal band speaks of her. -1 when none.
+export function follow_screen(game) {
+  return game.phase === PHASE_PLACE ? follow_nearest(game, screen_is) : -1;
 }
 
 // He faced, watched or noted Loika `id`: the goal follows her, if she is named.
@@ -106,8 +150,9 @@ export function follow_front(game, lv) {
 }
 
 // The Loika the line speaks of is the one it follows from here on, until she is off the screen or fed and gone: she is kept, so a nearer
-// Loika walking up later does not take the line.
+// Loika walking up later does not take the line. The one whose tell was shown is not written: the line is hers only while her habit
+// plays (follow_told), and after it the Loika he followed before has the line again.
 export function follow_keep(game) {
   const id = follow_best(game);
-  if (id >= 0) follow_set(game, id);
+  if (id >= 0 && !game.told.has(id)) follow_set(game, id);
 }
