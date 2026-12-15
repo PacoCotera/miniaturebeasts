@@ -27,7 +27,7 @@ import { night_close_fed_now } from './night.mjs';
 import { weather_rain } from '../state/weather.mjs';
 import { seen_is_seen } from './seen.mjs';
 import { sight_reaches } from './sight.mjs';
-import { note_take } from './note.mjs';
+import { note_take, note_pending } from './note.mjs';
 import { wait_light } from './wait.mjs';
 import { feed_takes, feed_give } from './feed.mjs';
 import { day_spend } from './day.mjs';
@@ -36,8 +36,9 @@ import { day_spend } from './day.mjs';
 const tell_ids = new Int16Array(CR_MAX);
 let tell_count = 0;
 
-// What was true before the wait: her ease when the hold began, the rain over the place, the part of day, the plates held.
-const before = { ease: 0, rain: 0, part: 0, plates: 0 };
+// What was true before the wait: her ease when the hold began, the rain over the place, the part of day, the plates held, and whether the
+// hold is the beat of a habit to watch.
+const before = { ease: 0, rain: 0, part: 0, plates: 0, watching: 0 };
 
 function tells_take(game) {
   const place = game_here(game);
@@ -70,6 +71,12 @@ function rain_now(game, lv) {
 function habit_playing(game, i) {
   const place = game_here(game);
   return i >= 0 && place.cr_hab[i] !== HAB_NONE && place.cr_hide[i] === 0 ? 1 : 0;
+}
+
+// Is a habit to watch now: it plays by the creature `i`, and a note of it at her range is still to be made. Once it is noted, nothing
+// is left to learn by watching: the green key does not open the watch view (rules/watch.mjs) and the hold runs on as for any other.
+export function habit_to_watch(game, i) {
+  return habit_playing(game, i) === 1 && note_pending(game, i) === 1 ? 1 : 0;
 }
 
 // The stops of a hold at camp only, after the part's: a strike waits to land (the place's, the map's or a stray), a plate was lost.
@@ -118,7 +125,7 @@ export function keep_rest_left(game) {
 // Whether a Keep still press on creature `i` (-1: on none) runs to the next part of day (the bar says "until <part>"): at camp by day, and
 // her habit is not playing (it makes the press one beat, and the bar keeps its plain words then).
 export function keep_runs_to_part(game, i) {
-  return keep_rest_left(game) > 0 && habit_playing(game, i) === 0 ? 1 : 0;
+  return keep_rest_left(game) > 0 && habit_to_watch(game, i) === 0 ? 1 : 0;
 }
 
 // The light to the next part's first light, from dawn through dusk; 0 at night, where no part follows.
@@ -145,7 +152,7 @@ function keep_rest_slice(game, lv, places, offered) {
 
 // The hold: why it ended (KEEP_*); KEEP_BEAT for one beat while a habit plays; KEEP_RESTING when it is a rest at camp with slices to run.
 function keep_run(game, lv, places, i, offered) {
-  if (habit_playing(game, i) === 1) {
+  if (before.watching === 1) {
     wait_light(game, lv, places, offered);
     return KEEP_BEAT;
   }
@@ -188,6 +195,7 @@ export function keep_offer(game, lv, places, i) {
   game_press_start(game);
   for (let used = 0; used < KEEP_MAX;) {
     const from = game.spent;
+    before.watching = habit_to_watch(game, i);
     const why = keep_run(game, lv, places, i, place.cr_id[i]);
     keep_say(game, why);
     used += Math.max(1, game.spent - from);
@@ -212,6 +220,7 @@ function note_allowed(game, lv, i) {
 export function keep_still(game, lv, places, i) {
   const id = game_here(game).cr_id[i];
   game_press_start(game);
+  before.watching = habit_to_watch(game, i);   // read before the note: a note made now is still the beat of this play
   const noted = note_allowed(game, lv, i) === 1 ? note_take(game, lv, places, i) : 0;
   keep_say(game, keep_run(game, lv, places, i, OFFER_NONE));
   if (noted !== 0) game_note_add(game, { kind: MSG_HAB_NOTE, first: id, second: noted, pri: NOTE_PRI_DAY, age: 0 });

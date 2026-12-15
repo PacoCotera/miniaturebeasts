@@ -8,7 +8,8 @@ import { EAT_ACTIONS } from '../data/night.mjs';
 import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { NOTE_PRI_DAY } from '../data/day.mjs';
 import {
-  game_set_carry, game_emit, game_note_add, game_count_page, game_count_moment, game_here, game_set_msg, game_kinds_put, game_press_start,
+  game_set_carry, game_emit, game_note_add, game_count_page, game_count_moment, game_here, game_seen_at, game_set_msg, game_kinds_put,
+  game_press_start,
 } from '../state/game.mjs';
 import { night_met_add, night_fed_add, night_eat_set } from '../state/night.mjs';
 import { trip_met_add } from '../state/bay.mjs';
@@ -53,12 +54,12 @@ function in_sight(game, pl, i) {
 }
 
 // Is Loika `id` in the explorer's sight now, in the place he stands in, not hiding, and in the picture the page shows? The goal band says
-// where she was last seen only when she is not in sight.
+// where she was last seen only when she is not in sight. A creature on a tile still under the veil is not drawn: not in the picture.
 export function feed_sees(game, id) {
   const pl = game_here(game);
   for (let i = 0; i < pl.cr_n; i++) {
     const here = pl.cr_id[i] === id && pl.cr_hide[i] === 0 && in_sight(game, pl, i);
-    if (here && camera_shown_has(game, pl.cr_x[i], pl.cr_y[i]) === 1) return 1;
+    if (here && camera_shown_has(game, pl.cr_x[i], pl.cr_y[i]) === 1 && game_seen_at(game, pl.cr_x[i], pl.cr_y[i]) === 1) return 1;
   }
   return 0;
 }
