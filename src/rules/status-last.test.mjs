@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { status_new, goal_fill } from './status.mjs';
 import { follow_best, follow_set } from './follow.mjs';
-import { game_new, game_set_pos, game_here } from '../state/game.mjs';
+import { game_new, game_set_pos, game_here, game_seen_lift } from '../state/game.mjs';
 import { game_told_put } from '../state/creature-routine.mjs';
 import { night_met_add, night_home_set } from '../state/night.mjs';
 import { her_seen_put, her_seen_gone, her_seen_clear } from '../state/her.mjs';
@@ -12,7 +12,7 @@ import { MAP_W, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { GOAL_LAST, GOAL_FEED, GOAL_FIND, LAST_NO_WAY } from '../data/codes.mjs';
 import { game_cr_add } from '../state/creature.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
-import { WAY_S, WAY_W, WAY_N, WAY_NE, WAY_CLOSE } from '../data/walk.mjs';
+import { WAY_S, WAY_W, WAY_N, WAY_NE, WAY_NW, WAY_CLOSE } from '../data/walk.mjs';
 
 const CELL = 5 * MAP_W + 5;
 
@@ -131,4 +131,38 @@ test('her tell heard, she off the picture: the last-seen line points at where sh
   game_told_put(g, 41, 1);
   goal_fill(out, g);
   assert.deepEqual([out.goal, out.goal_id, out.goal_way], [GOAL_LAST, 41, WAY_S]);
+});
+
+test('fruit in hand, she off the picture: the line keeps her and says the side of where she was seen, whatever she does now', () => {
+  const g = met_two();
+  g.phase = PHASE_PLACE;
+  game_set_pos(g, 10, 10);
+  g.carry = 1;
+  game_cr_add(g, cr_spec({ id: 40, x: 10, y: 22, drive: 100 }));   // south, off the screen, not where she was seen
+  her_seen_put(g.her, 40, CELL, 0, 4 * 256 + 10);   // last seen north
+  follow_set(g, 40);
+  const out = status_new();
+  goal_fill(out, g);
+  assert.deepEqual([out.goal, out.goal_id, out.goal_way], [GOAL_LAST, 40, WAY_N]);
+  game_set_pos(g, 16, 10);   // he moved: the line says where she was last seen from where he stands now
+  goal_fill(out, g);
+  assert.deepEqual([out.goal_id, out.goal_way], [40, WAY_NW]);
+  game_set_pos(g, 10, 4);   // he reached the place and she is not in the picture: "here", no way back
+  goal_fill(out, g);
+  assert.deepEqual([out.goal_id, out.goal_way], [40, WAY_CLOSE]);
+});
+
+test('fruit in hand: a Loika who walks into the picture does not take the line from the one he follows off it, until the fruit is gone', () => {
+  const g = met_two();
+  g.phase = PHASE_PLACE;
+  game_set_pos(g, 4, 4);
+  game_cr_add(g, cr_spec({ id: 41, x: 6, y: 4, drive: 100 }));   // in the picture, unfed
+  her_seen_put(g.her, 40, CELL, 0, 4 * 256 + 10);
+  her_seen_put(g.her, 41, CELL, 0, 4 * 256 + 6);
+  game_seen_lift(g, 6, 4);   // her tile is seen: she is in the picture
+  follow_set(g, 40);
+  g.carry = 1;
+  assert.equal(follow_best(g), 40);
+  g.carry = 0;
+  assert.equal(follow_best(g), 41, 'no fruit: the one in the picture, as before');
 });

@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { keep_still } from './keep.mjs';
-import { game_new, game_set_pos, game_set_cell, game_light_spend, game_notes_reset, game_set_carry } from '../state/game.mjs';
+import { game_new, game_set_pos, game_set_cell, game_light_spend, game_notes_reset } from '../state/game.mjs';
 import { night_met_add } from '../state/night.mjs';
 import { sites_new } from '../state/sites.mjs';
 import { weather_band_set } from '../state/weather.mjs';
@@ -26,19 +26,19 @@ const ID = 8;
 const COLUMN = 8;
 
 // A named Loika at her bed (5, 5), the explorer at (px, 5) in the cell of column 8, the clock at `spent`; no fruit in the hand, so keeping
-// still writes no note unless `noting`.
+// still writes no note unless `noting` (her tile is veiled, so there is nothing seen to note).
 function scene(px, spent, rt, noting = 0) {
   const game = game_new();
   game_set_cell(game, 3 * MAP_W + COLUMN, 0);
   game_set_pos(game, px, 5);
   game_light_spend(game, spent);
-  if (noting === 0) game_set_carry(game, 1);
   const i = game_cr_add(game, cr_spec({ id: ID, x: 5, y: 5, wary: 50, drive: 60 }));
   for (let slot = 0; slot < SLOT_N; slot++) game_cr_haunts(game, i, slot, slot === SLOT_BED ? 0 : NO_SITE);
   game_cr_go(game, i, rt, 5 * TILE_KEY + 5);
   night_met_add(game.night, ID, 1);
   const lv = level_make(place_hand(20, 16), blocked);
   lv.veilable.fill(0);   // nothing is veiled: every tile is seen
+  if (noting === 0) lv.veilable[5 * 20 + 5] = 1;
   lv.cw = {
     seed: 1, sites: sites_new(), field_n: 0, field_key: new Int16Array(40), field: [], shut: new Uint8Array(20 * 16),
     scratch: new Int16Array(20 * 16), loika_n: 0, loika_id: new Int16Array(12),

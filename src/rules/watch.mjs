@@ -22,7 +22,7 @@ const READING = { hab: 0, id: 0, tiles: 0, range: 0, gives: 0, noted: 0, stay: 0
 // for keeping still, so the view opens on whoever ✓ would have noted.
 export function watch_who(game, lv, world) {
   const action = finds_action(game, lv, world);
-  if (game.carry !== 0 || (action !== CHECK_KEEP && action !== CHECK_KEEP_TO)) return WATCH_NONE;
+  if (action !== CHECK_KEEP && action !== CHECK_KEEP_TO) return WATCH_NONE;
   const place = game_here(game);
   const i = check_label_slot();
   if (i < 0) return WATCH_NONE;

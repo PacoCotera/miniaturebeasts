@@ -47,11 +47,13 @@ function follow_sleeper(game) {
   return best;
 }
 
-// Is Loika `id`, the one he follows, still the line's: named and not gone home, and fed with her pod not taken, or unfed and on the screen.
+// Is Loika `id`, the one he follows, still the line's: named and not gone home, and fed with her pod not taken, or unfed and on the screen;
+// with fruit in his hand an unfed one he has seen keeps the line off the screen too, until she is fed or the fruit is gone.
 function follow_kept(game, id) {
   const night = game.night;
   if (id < 0 || night_is_named(night, id) === 0 || night.home[id] !== 0) return 0;
-  return night.fed[id] !== 0 || follow_on_screen(game, id) === 1 ? 1 : 0;
+  if (night.fed[id] !== 0 || follow_on_screen(game, id) === 1) return 1;
+  return game.carry > 0 && game.her.seen_cell[id] >= 0 ? 1 : 0;
 }
 
 // Is the creature `i` of the place an unfed Loika whose habit plays, her tell line shown to him (game.told: named, not hiding, within the

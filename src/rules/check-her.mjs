@@ -71,10 +71,10 @@ function playing_or_asleep(game, place, i) {
 }
 
 // A creature that keeps a routine, in view and at ease, playing a habit or asleep, on a tile he sees and on the screen: the first, or -1.
-// Hands free of fruit and no cave.
+// Whatever he holds, no cave.
 function her_playing(game, lv) {
   const place = game_here(game);
-  if (game.carry !== 0 || lv.ground === GROUND_CAVE) return -1;
+  if (lv.ground === GROUND_CAVE) return -1;
   let first = -1;
   for (let i = 0; i < place.cr_n; i++) {
     if (playing_in_view(game, lv, place, i) === 0) continue;

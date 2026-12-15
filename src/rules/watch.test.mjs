@@ -4,8 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { note_take, note_pending } from './note.mjs';
 import { habit_to_watch, keep_beat } from './keep.mjs';
-import { watch_slot, watch_step, watch_read, watch_sample, WATCH_NONE } from './watch.mjs';
-import { game_new, game_set_pos, game_here } from '../state/game.mjs';
+import { watch_who, watch_slot, watch_step, watch_read, watch_sample, WATCH_NONE } from './watch.mjs';
+import { game_new, game_set_pos, game_here, game_set_carry } from '../state/game.mjs';
 import { night_met_add } from '../state/night.mjs';
 import { game_cr_add } from '../state/creature.mjs';
 import { game_cr_move } from '../state/creature-turn.mjs';
@@ -114,4 +114,14 @@ test('the beat of a dimmed Note key is one wait: her play goes on and no note is
   assert.equal(s.g.spent - before, COST_WAIT);
   assert.equal(game_here(s.g).cr_hab[s.i], HAB_SLEEP);   // the play is not over
   assert.equal(s.g.book.count, rows);
+});
+
+test('the view opens on her with fruit in the hand too: the fruit stays, and her habit is noted', () => {
+  const s = scene(6);
+  s.lv.veilable.fill(0);
+  assert.equal(watch_who(s.g, s.lv, null), s.i);
+  game_set_carry(s.g, 1);
+  assert.equal(watch_who(s.g, s.lv, null), s.i);
+  assert.ok(note_pending(s.g, s.i) === 1);
+  assert.equal(s.g.carry, 1);
 });
