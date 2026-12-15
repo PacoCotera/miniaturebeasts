@@ -9,13 +9,15 @@ import { CHECK_TEXT, MSG_TEXT, MSG_COMPOSE } from './line-table.mjs';
 import { lines_map_edge, lines_map_start, lines_map_reach } from './lines-map.mjs';
 import { hold_left_phrase } from './hold-lines.mjs';
 import { MID } from './text.mjs';
+import { WAY_CLOSE } from '../data/walk.mjs';
 import {
   GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, LAST_NO_WAY, GOAL_TARGET, GOAL_LAST, CHECK_TURN, CHECK_WAY_BACK,
   CHECK_READ_MARK, CHECK_READ_PRINTS,
   CHECK_HER_NAME, CHECK_KEEP_TO,
 } from '../data/codes.mjs';
 import { WORD_PRINTS_READ_CTX } from '../data/prints-words.mjs';
-import { WORD_GOAL_FIND, WORD_GOAL_FEED, WORD_GOAL_HOME, WORD_FACE_TURN, WORD_WAY_BACK_TO, WORD_WAY } from '../data/words.mjs';
+import { WORD_GOAL_FIND, WORD_GOAL_FEED, WORD_GOAL_HOME, WORD_GOAL_HOME_AT } from '../data/words.mjs';
+import { WORD_FACE_TURN, WORD_WAY_BACK_TO, WORD_WAY } from '../data/words.mjs';
 import { WORD_CHECK_TAKE_HER, WORD_FED_BED, WORD_BED_SIDE, WORD_BED_TONIGHT } from '../data/night-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { WORD_DARK_LINE } from '../data/dark-words.mjs';
@@ -37,7 +39,7 @@ export function lines_goal(st) {
   if (st.goal === GOAL_FEED) return loika_name(st.names, st.goal_id) + WORD_GOAL_FEED;
   if (st.goal === GOAL_FED) return goal_fed(st);
   if (st.goal === GOAL_POD) return loika_name(st.names, st.goal_id) + MID + WORD_CHECK_TAKE_HER + MID + WORD_WAY[st.goal_way];
-  if (st.goal === GOAL_HOME) return WORD_GOAL_HOME;
+  if (st.goal === GOAL_HOME) return st.goal_way === WAY_CLOSE ? WORD_GOAL_HOME_AT : WORD_GOAL_HOME + MID + WORD_WAY[st.goal_way];
   return '';
 }
 
@@ -84,7 +86,13 @@ function middle_forms(st, land) {
   // a strike mark says what its read adds, before the place
   if (st.check === CHECK_READ_MARK) forms.unshift(...pieces_mark_ctx(st.check_a));
   if (st.check === CHECK_READ_PRINTS) forms.unshift(WORD_PRINTS_READ_CTX);           // prints say what the read does, before the place
-  return lines_wild_forms(st, forms);   // a named Loika in sight leads the line, without the place
+  return fruit_lead(st, lines_wild_forms(st, forms));   // a named Loika in sight leads the line, without the place
+}
+
+// A Loika met and not fed, nothing in his hand: the way to fruit leads everything but her own face to face (she is named in the top line).
+function fruit_lead(st, lead) {
+  if (st.fruit_way === 1 && st.left > 0 && st.wl.faced !== 1 && st.wl.cf !== 1) lead.unshift(hold_left_phrase(st.near, 1, st.way));
+  return lead;
 }
 
 // The message box: one thing the last press made, or empty.

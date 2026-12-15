@@ -319,6 +319,46 @@ test('goal: a pod in the Case is Bring it home whoever is met', () => {
   assert.deepEqual([out.goal, out.goal_id], [GOAL_HOME, 0]);
 });
 
+test('goal: Bring it home carries the side of the start; close by in the start place itself', () => {
+  const lv = field(9, 9);
+  const g = at(lv, 4, 4, DIR_UP);
+  game_set_cell(g, 40, 0);
+  g.start_cell = 40 - MAP_W;   // the start lies one place north
+  hold_pod_put_her(g.hold, g.hold.pod_n, { ground: 0, how: HOW_SLAB, day: 1, loika: NO_LOIKA, bx: 0, by: 0 });
+  const out = status_new();
+  status_fill(out, g, lv);
+  assert.deepEqual([out.goal, out.goal_way], [GOAL_HOME, WAY_N]);
+  assert.equal(lines_goal(out), 'Bring it home · north');
+  g.start_cell = 40;
+  status_fill(out, g, lv);
+  assert.equal(lines_goal(out), 'Home · ← menu, End expedition');
+});
+
+test('status_fill: "feed her" with an empty hand names the way to a bush he can walk to, though its tile is under the veil', () => {
+  const lv = field(9, 9, [bush(7, 4)]);
+  lv.veilable.fill(1);
+  const g = at(lv, 1, 4, DIR_UP);
+  night_met_add(g.night, 8, 2);
+  const out = status_new();
+  status_fill(out, g, lv);
+  assert.equal(out.goal, GOAL_FEED);
+  assert.deepEqual([out.left, out.near, out.way], [1, LEFT_FRUIT, WAY_E]);
+  game_set_carry(g, 1);   // fruit in his hand: the bar is as it was
+  status_fill(out, g, lv);
+  assert.equal(out.left, 0);
+});
+
+test('status_fill: "feed her" with no bush he can walk to leaves the fruit way off and the bar as it was', () => {
+  const lv = field(9, 9, [slab(4, 2)]);
+  const g = at(lv, 1, 4, DIR_UP);
+  night_met_add(g.night, 8, 2);
+  const out = status_new();
+  status_fill(out, g, lv);
+  assert.equal(out.goal, GOAL_FEED);
+  assert.equal(out.fruit_way, 0);
+  assert.equal(out.left, 0);   // no fruit counted: the bar is as it was
+});
+
 test('status_fill: the same record filled again after a press shows the new state (the check button, the light, the box)', () => {
   const lv = field(9, 9, [slab(4, 3)]);
   const g = at(lv, 4, 4, DIR_UP);

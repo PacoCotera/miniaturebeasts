@@ -40,8 +40,8 @@ test('the Station screens are mapped to their room; Home, Settings and Idle are 
 // A small stand-in for Web Audio that records what the module does with it.
 let shared = null;   // the module keeps one context for the page, so the tests share one stand-in
 function fake_audio() {
-  if (shared) { shared.gains.length = 0; shared.sources.length = 0; return shared; }
-  const made = shared = { gains: [], sources: [], resumes: 0 };
+  if (shared) { shared.gains.length = 0; shared.sources.length = 0; shared.singles.length = 0; return shared; }
+  const made = shared = { gains: [], sources: [], resumes: 0, singles: [] };
   class Param {
     constructor() { this.value = 0; this.ops = []; }
     cancelScheduledValues(at) { this.ops.push(['cancel', at]); }
@@ -53,7 +53,12 @@ function fake_audio() {
     resume() { made.resumes++; this.state = 'running'; return Promise.resolve(); }
     createGain() { const g = { gain: new Param(), connect() {}, disconnect() { g.gone = true; } }; made.gains.push(g); return g; }
     createBufferSource() {
-      const n = { connect() {}, start() {}, stop(at) { if (at === undefined) n.stopped = true; } };   // stopped: stop() with no time
+      // stopped: stop() with no time; a start with no time is a single sound, noted at the context's time
+      const n = {
+        connect() {},
+        start(at) { if (at === undefined) made.singles.push(made.context.currentTime); },
+        stop(at) { if (at === undefined) n.stopped = true; },
+      };
       made.sources.push(n);
       return n;
     }
@@ -112,5 +117,31 @@ test('a room change stops the old room\'s sources when its fade ends; its exit f
   assert.deepEqual(exit.gain.ops.map((o) => o[0]), ['cancel', 'set', 'curve']);
   assert.ok(exit.gain.ops[2][1] > 0.99 && exit.gain.ops[2][2] < 0.01, 'the exit falls from 1 to 0');
   assert.ok(exit.gone, 'and is let go');
+  station_sound_view(0);
+});
+
+test('no two single sounds of a room start less than 60 s apart, even entered again', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
+  const made = fake_audio();
+  const lab = manifest.entries.filter((e) => e.room === 'lab' && e.role !== 'bed');
+  assert.ok(lab.length >= 2);
+  const real = Math.random;
+  try {
+    for (const seed of [1, 2, 3]) {   // three runs of pseudo-random gaps
+      let n = seed * 2654435761 % 4294967296;
+      Math.random = () => { n = (n * 1664525 + 1013904223) % 4294967296; return n / 4294967296; };
+      station_sound_view(0);
+      station_sound_screen('pods');
+      station_sound_view(1);
+      window.dispatchEvent(new Event('keydown'));
+      await settle();
+      for (let second = 0; second < 6 * 3600; second++) { made.context.currentTime += 1; t.mock.timers.tick(1000); }
+    }
+  } finally { Math.random = real; }
+  assert.ok(made.singles.length >= 3, 'singles sounded: ' + made.singles.length);
+  for (let i = 1; i < made.singles.length; i++) {
+    const gap = made.singles[i] - made.singles[i - 1];
+    assert.ok(gap >= 60, 'gap ' + gap);
+  }
   station_sound_view(0);
 });
