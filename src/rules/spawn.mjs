@@ -12,7 +12,8 @@ import { CR_MAX, SLOT_N, NO_SITE, TILE_KEY } from '../data/creatures.mjs';
 import { PLACE_AREA_MAX } from '../data/place-file.mjs';
 import { SP_FLAGS, SPF_ROUTINE, SP_SHED_BELOW } from '../data/species.mjs';
 import { dock_known_has } from '../state/dock.mjs';
-import { game_here, game_seen_at } from '../state/game.mjs';
+import { game_here } from '../state/game.mjs';
+import { seen_is_seen } from './seen.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { podw_at } from '../state/hold.mjs';
 import { game_cr_slide } from '../state/creature-turn.mjs';
@@ -282,7 +283,7 @@ function first_borrow(game, cell) {
 // of the veil (a creature under it is not drawn)? The window of onScreen is wider than the picture: the page shows about 9 tiles
 // across and 11 up and down, and not centred on him.
 function first_shown(game, level, x, y) {
-  if (sight_on_screen(game, x, y) === 0 || game_seen_at(game, x, y) === 0) return 0;
+  if (sight_on_screen(game, x, y) === 0 || seen_is_seen(game, level, x, y) === 0) return 0;
   const grid = level.grid;
   const cols = grid.width + 2 * APRON;
   const hero = (game.y + APRON) * cols + game.x + APRON;

@@ -84,3 +84,18 @@ test('the green key opens the view only while a note of her habit at her range i
   game_set_pos(g, 9, 5);   // another range is a new note
   assert.equal(note_pending(g, s.i), 1);
 });
+
+test('a habit never noted can be watched from a range a plain sight noted today, until it is noted', () => {
+  const g = game_new();
+  game_set_pos(g, 7, 5);   // mid
+  const i = game_cr_add(g, cr_spec({ id: ID, x: 10, y: 5, wary: 50, drive: 60 }));
+  night_met_add(g.night, ID, 1);
+  const lv = level_make(place_hand(20, 16), Uint8Array.from([0, 1]));
+  note_take(g, lv, null, i);   // a plain sight at mid range
+  game_cr_hab_start(g, i, HAB_SHAKE, 0, 2);   // her habit starts
+  assert.equal(note_pending(g, i), 1);
+  assert.equal(habit_to_watch(g, i), 1);
+  note_take(g, lv, null, i);   // the habit is noted at this range
+  assert.equal(note_pending(g, i), 0);
+  assert.equal(habit_to_watch(g, i), 0);   // the bar offers keeping still again
+});

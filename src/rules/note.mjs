@@ -77,9 +77,11 @@ function note_repeated(game, i) {
   return night_noted_has(game.night, making.id, (making.hab === HAB_SLEEP ? NOTED_SLEEPER : NOTED_STILL) + making.range);
 }
 
-// Is there still something to learn by watching creature `i` now: a note at her range today (or in this play) not yet made.
+// Is there still something to learn by watching creature `i` now: a note at her range today (or in this play) not yet made, or the habit
+// that plays never noted on her record (a plain sight or another habit at this range does not note it; a range that notes is one step away).
 export function note_pending(game, i) {
   note_look(game, i);
+  if (making.hab !== HAB_NONE && making.asleep === 0 && (night_rec(game.night, making.id, making.hab) & REC_NOTED) === 0) return 1;
   return note_repeated(game, i) === 0 ? 1 : 0;
 }
 
