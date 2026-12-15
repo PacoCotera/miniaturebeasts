@@ -2,7 +2,7 @@
 // (the reference's followFront). The rest of the follow is in status-last.test.mjs. Run: node --test src/rules/follow.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { follow_front, follow_best, follow_keep, follow_told_tile } from './follow.mjs';
+import { follow_front, follow_best, follow_keep, follow_told_tile, follow_set } from './follow.mjs';
 import { game_here, game_set_phase } from '../state/game.mjs';
 import { game_told_put } from '../state/creature-routine.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
@@ -84,4 +84,17 @@ test('the tell line makes her tile the one the last-seen line reads; the line go
   game_here(g).cr_hab[1] = 0;
   assert.equal(follow_best(g), 40);
   assert.equal(follow_told_tile(g, 41), -1);
+});
+
+test('a fed Loika keeps the line: facing or noting another, unfed one does not take it; feeding that one does', () => {
+  const g = game_new();
+  night_met_add(g.night, 40, 1);
+  night_met_add(g.night, 41, 2);
+  follow_set(g, 40);
+  night_fed_add(g.night, 40);
+  follow_set(g, 41);
+  assert.equal(g.her.follow, 40);
+  night_fed_add(g.night, 41);
+  follow_set(g, 41);
+  assert.equal(g.her.follow, 41);
 });

@@ -77,6 +77,14 @@ function note_repeated(game, i) {
   return night_noted_has(game.night, making.id, (making.hab === HAB_SLEEP ? NOTED_SLEEPER : NOTED_STILL) + making.range);
 }
 
+// Is there something left to learn by watching creature `i` now: a note at her range to make today (or in this play), or the habit that
+// plays missing from her record (a plain sight or another habit at this range does not note it; a range that notes is a step away).
+export function note_pending(game, i) {
+  note_look(game, i);
+  if (making.hab !== HAB_NONE && making.asleep === 0 && (night_rec(game.night, making.id, making.hab) & REC_NOTED) === 0) return 1;
+  return note_repeated(game, i) === 0 ? 1 : 0;
+}
+
 // The marks of the note: the play's bit; the day's bit of the sleeper (a stirred sleeper's near note does not use up the range), or the
 // day's bit of the plain sight.
 function note_mark(game, i) {

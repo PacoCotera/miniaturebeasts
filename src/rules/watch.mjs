@@ -10,7 +10,7 @@ import { cheb } from './cheb.mjs';
 import { finds_action } from './finds.mjs';
 import { check_label_slot } from './check-her.mjs';
 import { ease_stay_left } from './ease.mjs';
-import { note_range, note_gives_now } from './note.mjs';
+import { note_range, note_gives_now, note_pending } from './note.mjs';
 import { sight_reaches } from './sight.mjs';
 
 export const WATCH_NONE = -1;
@@ -26,7 +26,8 @@ export function watch_who(game, lv, world) {
   const place = game_here(game);
   const i = check_label_slot();
   if (i < 0) return WATCH_NONE;
-  return place.cr_hab[i] !== HAB_NONE && night_is_named(game.night, place.cr_id[i]) === 1 ? i : WATCH_NONE;
+  const open = place.cr_hab[i] !== HAB_NONE && night_is_named(game.night, place.cr_id[i]) === 1 && note_pending(game, i) === 1;
+  return open ? i : WATCH_NONE;
 }
 
 // Where creature `id` stands in the list while her habit still plays and she is in sight, else WATCH_NONE.

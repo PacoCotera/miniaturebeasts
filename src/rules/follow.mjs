@@ -137,9 +137,20 @@ export function follow_screen(game) {
   return game.phase === PHASE_PLACE ? follow_nearest(game, screen_is) : -1;
 }
 
-// He faced, watched or noted Loika `id`: the goal follows her, if she is named.
+// Is the pod of Loika `id` in the Case (taken up)?
+function pod_in_case(game, id) {
+  for (let i = 0; i < game.hold.pod_n; i++) if (game.hold.pod_loika[i] === id) return true;
+  return false;
+}
+
+// He faced, watched or noted Loika `id`: the goal follows her, if she is named. A Loika fed today whose pod is not yet taken keeps
+// the line: facing, watching or noting an unfed one does not take it from her (feeding another does: she is fed then).
 export function follow_set(game, id) {
-  if (night_is_named(game.night, id) === 1) her_follow_put(game.her, id);
+  const now = game.her.follow;
+  const night = game.night;
+  const fed_now = now >= 0 && night.fed[now] !== 0 && night.home[now] === 0 && !pod_in_case(game, now);
+  const holds = fed_now && now !== id && night.fed[id] === 0;
+  if (night_is_named(night, id) === 1 && !holds) her_follow_put(game.her, id);
 }
 
 // After an action in a place: the Loika he faces is the one followed.
