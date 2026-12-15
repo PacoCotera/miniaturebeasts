@@ -19,7 +19,7 @@ import { MAP_W } from '../data/expedition.mjs';
 import { RAIN_OFF } from '../data/weather.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST } from '../data/codes.mjs';
-import { game_here, game_note_add, game_count_page, game_told_put } from '../state/game.mjs';
+import { game_here, game_note_add, game_count_page } from '../state/game.mjs';
 import { her_bed_seen_put } from '../state/her.mjs';
 import {
   night_sleep_set, night_sleep_of, night_shake_set, night_calmed_set, night_rec, day_part, night_is_named,
@@ -30,7 +30,7 @@ import { doings_new, haunts_slot } from './haunts.mjs';
 import { sight_reaches, sight_on_screen } from './sight.mjs';
 import { seen_line_lift } from './seen.mjs';
 import { game_cr_face, game_cr_wet } from '../state/creature-turn.mjs';
-import { game_cr_hab_start, game_cr_hab_step, game_cr_hab_end, game_cr_visitor_clear } from '../state/creature-routine.mjs';
+import { game_cr_hab_start, game_cr_hab_step, game_cr_hab_end, game_cr_visitor_clear, game_told_put } from '../state/creature-routine.mjs';
 import { calm_due, calm_lost, calm_beat } from './calm.mjs';
 
 const DOINGS = doings_new();

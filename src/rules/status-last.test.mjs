@@ -4,7 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { status_new, goal_fill } from './status.mjs';
 import { follow_best, follow_set } from './follow.mjs';
-import { game_new, game_set_pos, game_here, game_told_put } from '../state/game.mjs';
+import { game_new, game_set_pos, game_here } from '../state/game.mjs';
+import { game_told_put } from '../state/creature-routine.mjs';
 import { night_met_add, night_home_set } from '../state/night.mjs';
 import { her_seen_put, her_seen_gone, her_seen_clear } from '../state/her.mjs';
 import { MAP_W, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
@@ -116,7 +117,7 @@ test('no Loika met: find one', () => {
   assert.equal(out.goal, GOAL_FIND);
 });
 
-test('her tell heard with her off the picture: the last-seen line points at where she stands now, not at the tile she was last seen on', () => {
+test('her tell heard, she off the picture: the last-seen line points at where she stands now, not where she was seen', () => {
   const g = game_new();
   g.cell = CELL;
   g.phase = PHASE_PLACE;

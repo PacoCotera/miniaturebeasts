@@ -3,7 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { follow_front, follow_best, follow_keep, follow_told_tile } from './follow.mjs';
-import { game_here, game_set_phase, game_told_put } from '../state/game.mjs';
+import { game_here, game_set_phase } from '../state/game.mjs';
+import { game_told_put } from '../state/creature-routine.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { night_fed_add, night_rec_set } from '../state/night.mjs';
 import { REC_NOTED } from '../data/habit.mjs';
@@ -63,7 +64,7 @@ test('her habit playing, not noted: the line is hers off the screen; a fed Loika
   assert.equal(follow_best(g), 40);   // a fed one he follows is never displaced
 });
 
-test('the tell line makes her tile the one the last-seen line reads, and the line goes back to the one he followed when her habit ends', () => {
+test('the tell line makes her tile the one the last-seen line reads; the line goes back to the one he followed when her habit ends', () => {
   const g = game_new();
   game_set_phase(g, PHASE_PLACE);
   game_set_pos(g, 4, 4);
