@@ -1,7 +1,7 @@
 // Keeping still on a creature is one act (the reference's keepStill, holdStill and holdRun, index.html f901589 :2052-2067 and
 // src/logic/ease.mjs): the note (one light), then the hold, then the note's line put on the box last so it stands over the hold's.
-// The hold is one beat while any habit plays in the place; else waits until a stop, KEEP_MAX at most, the stops tested after each wait
-// in this order: her ease is not what it was when the hold began, a tell started or ended in the place, the rain over the place started
+// The hold is one beat while the habit of the one he is on plays; else waits until a stop, KEEP_MAX at most, the stops tested after each wait
+// in this order: her ease is not what it was when the hold began, a tell started or ended in his sight, the rain over the place started
 // or stopped, the part of day changed. The plain hold is a loop inside one press: nothing of it is kept in the game.
 // At camp by day (keep_rest_left) the hold is a rest to the next part's first light, run in slices of KEEP_MAX: the first in the press, the
 // others one a frame (keep_rest_next, while game.rest.on), the keys waiting; a strike waiting to land and a lost plate end it too.
@@ -43,7 +43,7 @@ function tells_take(game) {
   const place = game_here(game);
   tell_count = 0;
   for (let i = 0; i < place.cr_n; i++) {
-    if (ST_TELLS[place.cr_st[i]] === 0) continue;
+    if (ST_TELLS[place.cr_st[i]] === 0 || sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 0) continue;
     tell_ids[tell_count] = place.cr_id[i];
     tell_count += 1;
   }
@@ -53,7 +53,7 @@ function tells_changed(game) {
   const place = game_here(game);
   let at = 0;
   for (let i = 0; i < place.cr_n; i++) {
-    if (ST_TELLS[place.cr_st[i]] === 0) continue;
+    if (ST_TELLS[place.cr_st[i]] === 0 || sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 0) continue;
     if (at >= tell_count || tell_ids[at] !== place.cr_id[i]) return 1;
     at += 1;
   }
@@ -65,11 +65,11 @@ function rain_now(game, lv) {
   return lv.ground !== GROUND_CAVE && weather_rain(game.weather, game.cell % MAP_W) ? 1 : 0;
 }
 
-// Is a habit playing in the place, by a creature that is not hiding: then keeping still is one beat of it.
-function habit_playing(game) {
+// Is a habit playing by the creature `i` he keeps still on (-1: none), and she not hiding: then keeping still is one beat of it, a moment
+// to watch her. A habit of another creature, or none held, is not watched: it does not make the hold a beat.
+function habit_playing(game, i) {
   const place = game_here(game);
-  for (let i = 0; i < place.cr_n; i++) if (place.cr_hab[i] !== HAB_NONE && place.cr_hide[i] === 0) return 1;
-  return 0;
+  return i >= 0 && place.cr_hab[i] !== HAB_NONE && place.cr_hide[i] === 0 ? 1 : 0;
 }
 
 // The stops of a hold at camp only, after the part's: a strike waits to land (the place's, the map's or a stray), a plate was lost.
@@ -115,10 +115,10 @@ export function keep_rest_left(game) {
   return end_can_send(game) === 1 ? keep_part_left(game) : 0;
 }
 
-// Whether a Keep still press runs to the next part of day (the bar says "until <part>"): at camp by day, and no habit is playing (a habit
-// makes it one beat, and the bar keeps its plain words then).
-export function keep_runs_to_part(game) {
-  return keep_rest_left(game) > 0 && habit_playing(game) === 0 ? 1 : 0;
+// Whether a Keep still press on creature `i` (-1: on none) runs to the next part of day (the bar says "until <part>"): at camp by day, and
+// her habit is not playing (it makes the press one beat, and the bar keeps its plain words then).
+export function keep_runs_to_part(game, i) {
+  return keep_rest_left(game) > 0 && habit_playing(game, i) === 0 ? 1 : 0;
 }
 
 // The light to the next part's first light, from dawn through dusk; 0 at night, where no part follows.
@@ -145,7 +145,7 @@ function keep_rest_slice(game, lv, places, offered) {
 
 // The hold: why it ended (KEEP_*); KEEP_BEAT for one beat while a habit plays; KEEP_RESTING when it is a rest at camp with slices to run.
 function keep_run(game, lv, places, i, offered) {
-  if (habit_playing(game) === 1) {
+  if (habit_playing(game, i) === 1) {
     wait_light(game, lv, places, offered);
     return KEEP_BEAT;
   }
