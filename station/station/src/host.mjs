@@ -4,7 +4,7 @@
 //   events   the presenter's ticks and flashes, the plate, the screen change's dither
 //   faces    the intents and the focus the face sends, turned into the rules (intents/*) and the screens' state (UI)
 // The rules are state.mjs's, the screens' state is game.mjs's UI, and the key's rule call is intents/*: nothing here decides a rule or a layout.
-import { G, FX, UI, SPECS, LAYER, msg, goScreen, save, saveSettings, need, docked, hasWorld, podById, mibiById, onScreenChange, stationDate, activeCompanion, mirrorDock } from "./game.mjs";
+import { G, FX, UI, SPECS, LAYER, msg, goScreen, save, saveSettings, need, docked, hasWorld, podById, mibiById, onScreenChange, stationDate, activeCompanion, mirrorDock, Copies, bringCopyBack } from "./game.mjs";
 import * as S from "./state.mjs";
 import { speciesStatus } from "./library.mjs";
 import { frameOf, genomeDigest } from "./genome.mjs";
@@ -32,7 +32,7 @@ import { panelBuild } from "./views/panel-props.mjs";
 import { benchBuild } from "./views/bench-props.mjs";
 import { mapBuild } from "./views/map-props.mjs";
 import { map_pane_now } from "./map-pane.mjs";
-import { settingsBuild, SLEEP_INDEX_KEY } from "./views/settings-props.mjs";
+import { settingsBuild, keepSettings, SLEEP_INDEX_KEY } from "./views/settings-props.mjs";
 import { libraryBuild, familyBuild } from "./views/library-props.mjs";
 import { speciesBuild } from "./views/library-kind.mjs";
 import { idleBuild } from "./views/idle-props.mjs";
@@ -209,11 +209,11 @@ export function benchBody() {
 export function mapBody() {
   return mapBuild({ ui: UI.map, pane: map_pane_now(UI.map, G.sv) }, SPECS.map);
 }
-// ---- Settings ----
 // Four rows and the focused row's detail (settings.json): the realm's counts, the docked Companion and whether the Station trusts a key for it, and the sleeping realms the Station keeps a copy of; the ring is the UI's (UI.settings).
 export function settingsBody() {
   const c = activeCompanion(); let kept = 0; try { const l = JSON.parse(globalThis.localStorage.getItem(SLEEP_INDEX_KEY) ?? "[]"); kept = Array.isArray(l) ? l.length : 0; } catch { /* none */ }
-  return settingsBuild({ st: G.st, sv: G.sv, settings: G.settings, docked: docked(), companion: c ? { name: c.name ?? "Companion", since: c.at, keyed: !!c.pub && !c.pubMismatch } : null, sleeping: kept, ui: UI.settings }, SPECS.settings);
+  const body = settingsBuild({ st: G.st, sv: G.sv, settings: G.settings, docked: docked(), companion: c ? { name: c.name ?? "Companion", since: c.at, keyed: !!c.pub && !c.pubMismatch } : null, sleeping: kept, ui: UI.settings, copies: Copies.list, now: Date.now() }, SPECS.settings);
+  holdNow = keepSettings(UI.settings, body, docked()) ?? holdNow; return body;   // the list window, the ring, the hold
 }
 
 // ---- The Library's Level 1 ----
@@ -319,7 +319,7 @@ export function screenProps(plate) {
   if (screen === "library.family" && !fam) return { msg: { screen, state: "notBuilt", frame: withHold({ top, line: notBuiltLine(screen), plate: pl }) }, ids: [], light };   // no found species shown: as any screen not built
   if (screen === "sitting" && !UI.sit) { goScreen("habitat"); return screenProps(plate); }   // no visit to show: one mibi up close
   const sat = screen === "sitting" ? sittingBody(light) : null; if (screen === "sitting" && !sat) { UI.sit = null; goScreen("habitat"); return screenProps(plate); }
-  const body = screen === "sitting" ? sat : screen === "home" ? homeBody(light) : screen === "cargo" ? cargoBody() : screen === "incubator" ? incubatorBody() : screen === "vivarium" ? vivariumBody(light) : screen === "habitat" ? habitatBody(light) : screen === "library" ? libraryBody() : screen === "library.species" ? speciesBody() : screen === "library.family" ? fam : screen === "bench" ? benchBody() : screen === "map" ? mapBody() : screen === "settings" ? settingsBody() : podsBody(), reqs = [...body.requests, ...iconRequests()];
+  const body = screen === "sitting" ? sat : screen === "home" ? homeBody(light) : screen === "cargo" ? cargoBody() : screen === "incubator" ? incubatorBody() : screen === "vivarium" ? vivariumBody(light) : screen === "habitat" ? habitatBody(light) : screen === "library" ? libraryBody() : screen === "library.species" ? speciesBody() : screen === "library.family" ? fam : screen === "bench" ? benchBody() : screen === "map" ? mapBody() : screen === "settings" ? settingsBody() : podsBody(), reqs = [...body.requests, ...iconRequests()]; if (screen === "settings" && body.top) top.title = body.top;   // a copies step names itself in the top bar
   const fl = UI.flight ? flightRequest(UI.flight.sub) : null; if (fl) reqs.push(...fl.requests);   // the carry's flight picture goes to the face with this screen's
   registerPictures(reqs, { podById: (id) => (isPageId(id) ? pagePod(G.st, +id.slice(PAGE_PREFIX.length)) : podById(id)), frameOf, mibiGenome: (id) => mibiById(id)?.genome, budGenome: () => G.st.bud?.genome, founderGenome: S.founderGenome });
   // her page, her board, her chapter, the Nursery, the arrival, a pod's page and pairing are the wide form (props regions.page.wide): the screen above a room's foot line, no top bar;
@@ -416,7 +416,7 @@ export function createHost({ send, nowMs, light, time = null, afterSave = () => 
     get st() { return G.st; }, get sv() { return G.sv; }, get settings() { return G.settings; }, ui: UI, specs: SPECS,
     keyUp: (k) => { if (k === "confirm") INTENTS.care.hold(h, false); if (downKeys.delete(k)) key(k, "up"); }, keyDown: (k) => { if (k === "confirm" && INTENTS.care.hold(h, true)) return true; if (!holdOn() || k !== "confirm") return false; downKeys.add(k); key(k, "down"); return true; },   // a held ✓ reaches the face as a press and, later, a release (anim/hold.c); only while the frame carries a hold
     flightPic: (sub) => flightRequest(sub)?.id ?? "",
-    now: () => Date.now(), time: () => timeNow(),
+    now: () => Date.now(), time: () => timeNow(), copies: { get list() { return Copies.list; }, bring: bringCopyBack },
     motion, say: msg, play, at, skip, showRoom: (i) => showRoom(h, i), save: (dock = false) => { if (G.st && UI.touchWall > 0) G.st.touchedAt = UI.touchWall; save(); afterSave(); if (dock) mirrorDock(); }, saveSettings, holding, arriving, light: () => shownLight ?? lightNow(), vivBuild: () => vivariumModel(shownLight ?? lightNow()), enterSitting: (m, o) => enterSitting(h, m, o),
     // The frame loop's call: what was scheduled and is due runs, in order; then the room key kept through a hold is dispatched once the hold is over.
     frame: () => {

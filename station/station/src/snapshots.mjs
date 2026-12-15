@@ -19,7 +19,7 @@
 import { sha256 } from "../../play/src/realm/keys.mjs";
 import { hexEncode } from "../../play/src/realm/b64.mjs";
 
-export const DB_NAME = "mb-snapshots", MIRROR_DB = "mb-caddy-card", DAYS = 7, WEEKS = 4, WAIT_MS = 2000;
+export const DB_NAME = "mb-snapshots", MIRROR_DB = "mb-caddy-card", DAYS = 7, WEEKS = 4, KEPT = 3, WAIT_MS = 2000;
 
 const p2 = (num) => String(num).padStart(2, "0");
 // The player's local day, and the local Monday that starts its week.
@@ -96,6 +96,21 @@ async function putCopies(host, key, before, tm) {
     await db.put({ ...rec, id: key + "|" + kind + "|" + slot, kind, slot }); wrote = true;
   }
   return wrote;
+}
+// The realm as it stood just before a copy was brought back by hand (copies.mjs): kind "b", put, read back and hash-checked. The 7-day and
+// 4-week limits (prune) never touch it; only a later one pushes the oldest of the newest KEPT out, and only after this one read back whole.
+async function keepRealm(host, key, bytes, tm) {
+  const db = host.db, hd = headOf(bytes);
+  if (!db || !hd || !reads(host, hd)) return null;   // bytes this page does not read are not kept
+  const sha = await hashOf(bytes), id = key + "|b|" + String(tm).padStart(15, "0");
+  const comp = host.who ? host.who(key) : null;
+  await db.put({ id, key, at: tm, sha, bytes, wid: hd.wid, ver: hd.ver, comp, kind: "b", slot: String(tm) });
+  const back = (await db.list(key)).find((rec) => rec.id === id);
+  if (!back || back.bytes !== bytes || back.sha !== await hashOf(back.bytes)) { await db.del([id]).catch(() => {}); return null; }
+  const kept = (await db.list(key)).filter((rec) => rec.kind === "b").sort(newestFirst);
+  const old = kept.slice(KEPT).map((rec) => rec.id).filter((one) => one !== id);   // never the copy just written
+  if (old.length) await db.del(old);
+  return id;
 }
 // The copies beyond the newest 7 days and 4 weeks go, by each copy's own time. One dated after now (a clock that once ran
 // ahead) ranks last: it never pushes out a copy of today.
@@ -252,6 +267,16 @@ export function makeSnapshots(host) {
       return eraseBoth(host, exclusive, (store) => store.clearWorld(key, wid), (store) => store.dropWorld(key, wid));
     },
     list: (key) => (db ? exclusive(() => db.list(key)) : Promise.resolve([])),
+    // a copy of the realm as it stands, kept before an older one is brought back: the record's id, or null when it did not read back whole
+    // (a store that does not answer within the time gives null, as the other calls do)
+    keepRealm: (key, bytes, tm) => {
+      if (!db) return Promise.resolve(null);
+      const run = exclusive(() => keepRealm(host, key, bytes, tm)).catch(() => null);
+      return new Promise((ok) => {
+        const timer = setTimeout(() => ok(null), host.waitMs ?? WAIT_MS);
+        run.then((id) => { clearTimeout(timer); ok(id); });
+      });
+    },
   };
 }
 

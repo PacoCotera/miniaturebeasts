@@ -596,7 +596,7 @@ export function dockKey(st, sv, settings = DEFAULT_SETTINGS, now = Date.now(), a
   st.turn = Math.max(st.turn, (sv && sv.turn) || 0); const dried = dryPods(st);
   const pr = probeNow(st, sv), broke = pr.shield <= 0, floor = Math.min(DOCK_MEND_FLOOR, pr.smax);
   let sh = pr.shield, free = 0; if (broke) { free = pr.smax; sh = pr.smax; } else if (sh < floor) { free = floor - sh; sh = floor; }
-  st.probe = { shield: sh, smax: pr.smax, tier: pr.tier, seq: (st.probe ? st.probe.seq : 0) + 1 };
+  st.probe = { shield: sh, smax: pr.smax, tier: pr.tier, seq: Math.max(st.probe ? st.probe.seq : 0, (sv && sv.probeSeen) | 0) + 1 };
   const paid = st.mendFull ? payMend(st, settings) : 0;
   // what came home with the Companion: the care it earned (mergeCare), the habits it did and the places it entered on the way
   const habits = [], home = mergeCare(st, sv, habits);

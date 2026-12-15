@@ -11,13 +11,35 @@
 #include <string.h>
 
 #define S "settings"
-static const char *ROWS[5] = { "realm", "companion", "sleeping", "rest", "sleep" };
+static const char *ROWS[6] = { "realm", "copies", "companion", "sleeping", "rest", "sleep" };
 
 /* Without the developer setting realmSleep the props carry three rows (no sleeping, no sleep): the rest row and the dashed rule
    stand higher (regions.short) and the pad walks focus.graphShort */
 static int is_short(void) { return *v_pstr("regions.sleeping.sub") == 0; }
+/* Copies of your realm has two steps on this screen: the list (props regions.list: ten slots of regions.list, the facts of the focused copy in the detail) and a bring-back (props wide: the detail across the stage) */
+static int in_list(void) { return v_plen("regions.list.rows") > 0; }
+static int in_wide(void) { return v_pbool("wide", 0); }
 static void rect_of(const char *key, int r[4]) {
+  if (strncmp(key, "copy", 4) == 0 && key[4] >= '0' && key[4] <= '9') {
+    v_srect(S, "regions.list.first", r); r[1] += (key[4] - '0') * v_si(S, "regions.list.pitch", 44); return;
+  }
+  if (strcmp(key, "bring") == 0) { v_srect(S, "regions.wide.rect", r); return; }
   v_srect(S, is_short() && strcmp(key, "rest") == 0 ? "regions.short.rest.rect" : v_fmt("regions.%s.rect", key), r);
+}
+
+/* the copies, newest first: one slot each in the row's own look, a quiet "more" at the right end of the first or last when the list goes on */
+static void list_slots(void) {
+  int n = v_plen("regions.list.rows");
+  for (int i = 0; i < n; i++) {
+    char id[24], key[16]; snprintf(key, sizeof key, "copy%d", i); snprintf(id, sizeof id, "slot.%s", key);
+    int r[4]; rect_of(key, r);
+    v_region(id, LAYER_CHROME);
+    kit_bezel(id, r[0], r[1], r[2], r[3], v_si(S, "regions.row.radius", 8), v_scol(S, "regions.row.fill"), v_scol(S, "regions.row.edge"), v_scol(S, "regions.row.bevel"), NULL);
+    v_region(id, LAYER_TYPE);
+    v_say(v_fmt("%s.title", id), v_pstr(v_fmt("regions.list.rows.%d.title", i)), r[0] + v_sk(S, "regions.list.title.at", 0), r[1] + v_sk(S, "regions.list.title.at", 1), V_ANCHOR_LINE, v_sstr(S, "regions.list.title.role"), v_sstr(S, "regions.row.ground"), V_ALIGN_LEFT);
+    const char *more = i == 0 ? v_pstr("regions.list.up") : i == n - 1 ? v_pstr("regions.list.down") : "";
+    if (*more) v_say(v_fmt("%s.more", id), more, r[0] + r[2] - 16, r[1] + v_sk(S, "regions.list.more.at", 1), V_ANCHOR_LINE, v_sstr(S, "regions.list.more.role"), v_sstr(S, "regions.row.ground"), V_ALIGN_RIGHT);
+  }
 }
 
 static void row(const char *key) {
@@ -37,11 +59,11 @@ static void row(const char *key) {
 
 /* the detail: the title, the blocks flowing from the top of the flow, the foot at the bottom */
 static void detail(void) {
-  int r[4]; v_srect(S, "regions.detail.rect", r);
+  int r[4], wide = in_wide(); v_srect(S, wide ? "regions.wide.rect" : "regions.detail.rect", r);
   v_region("detail", LAYER_CHROME);
   kit_bezel("detail", r[0], r[1], r[2], r[3], v_si(S, "regions.detail.radius", 8), v_scol(S, "regions.detail.fill"), v_scol(S, "regions.detail.edge"), v_scol(S, "regions.detail.bevel"), NULL);
   const char *ground = v_sstr(S, "regions.detail.ground"); char g[24]; snprintf(g, sizeof g, "%s", ground);
-  int pad = v_si(S, "regions.detail.pad", 24), x = r[0] + pad, w = v_si(S, "regions.detail.flow.width", 448), y = r[1] + v_si(S, "regions.detail.flow.top", 72), gap = v_si(S, "regions.detail.flow.gap", 16);
+  int pad = v_si(S, wide ? "regions.wide.pad" : "regions.detail.pad", 24), x = r[0] + pad, w = wide ? v_si(S, "regions.wide.flowWidth", 400) : v_si(S, "regions.detail.flow.width", 448), y = r[1] + v_si(S, "regions.detail.flow.top", 72), gap = v_si(S, "regions.detail.flow.gap", 16);
   char title[V_STR], role[40]; snprintf(title, sizeof title, "%s", v_pstr("regions.detail.title")); snprintf(role, sizeof role, "%s", v_sstr(S, strcmp(v_pstr("regions.detail.key"), "sleep") == 0 ? "regions.detail.title.variants.sleep" : "regions.detail.title.role"));
   v_region("detail", LAYER_TYPE);
   v_say("detail.title", title, x, r[1] + v_si(S, "regions.detail.title.y", 20), V_ANCHOR_LINE, role, g, V_ALIGN_LEFT);
@@ -69,7 +91,12 @@ int settings_focus(focus_target_t *out, int cap) {
 }
 static void ring(const char *cur) {
   if (!cur[0] || anim_holding()) return;
-  for (int i = 0; i < 5; i++) if (strcmp(cur, ROWS[i]) == 0) {
+  int copy = strncmp(cur, "copy", 4) == 0 && cur[4] >= '0' && cur[4] <= '9';
+  if (copy || strcmp(cur, "bring") == 0) {
+    int box[4]; rect_of(cur, box); v_region("focus", LAYER_CHROME);
+    word_focusRing("focus", S, copy ? "focus.targets.copy" : "focus.targets.bring", box); return;
+  }
+  for (int i = 0; i < 6; i++) if (strcmp(cur, ROWS[i]) == 0) {
     int box[4]; rect_of(cur, box); v_region("focus", LAYER_CHROME);
     word_focusRing("focus", S, v_fmt("focus.targets.%s", cur), box); return;
   }
@@ -78,8 +105,8 @@ static void ring(const char *cur) {
 void settings_words(void) {
   char cur[48]; snprintf(cur, sizeof cur, "%s", v_focus_cur());
   kit_stage(S, "regions.stage.rect", v_scol("frame", "colours.stageGround"), "stage", "stage.ground", NULL, NULL);
-  for (int i = 0; i < 5; i++) row(ROWS[i]);
-  {
+  if (in_list()) list_slots(); else if (!in_wide()) for (int i = 0; i < 6; i++) row(ROWS[i]);
+  if (!in_list() && !in_wide()) {
     int s[4]; v_srect(S, is_short() ? "regions.short.separator.rect" : "regions.separator.rect", s);
     int dash[2] = { v_sk(S, "regions.separator.dash", 0), v_sk(S, "regions.separator.dash", 1) };
     v_region("separator", LAYER_CHROME); kit_hairline("separator", s[0], s[1], s[2], v_scol(S, "regions.separator.colour"), 0, dash);
@@ -92,5 +119,8 @@ void settings_words(void) {
 /* a finger on a row: the ring goes there and ✓ is said on it (the host acts as for ✓) */
 void settings_tap(int x, int y) { screens_tap_target(settings_focus, "focus.cur", TAP_MIN, NULL, NULL, x, y); }
 void settings_key(int code) {
-  screens_key_graph(code, S, is_short() ? "focus.graphShort" : "focus.graph", settings_focus, "realm", &(screens_keys_t){ 0 });
+  int stuck = 0; screens_keys_t o = { 0 }; o.stuck = &stuck;
+  char cur[48]; snprintf(cur, sizeof cur, "%s", v_focus_cur());
+  screens_key_graph(code, S, in_wide() ? "focus.graphBring" : in_list() ? "focus.graphList" : is_short() ? "focus.graphShort" : "focus.graph", settings_focus, in_list() ? "copy0" : in_wide() ? "bring" : "realm", &o);
+  if (in_list() && (stuck == FOCUS_UP + 1 || stuck == FOCUS_DOWN + 1)) screens_say("intent", cur[0] ? cur : "copy0", stuck == FOCUS_UP + 1 ? "edge:up" : "edge:down");   /* the ring is on the first or last slot shown: the host moves the list */
 }

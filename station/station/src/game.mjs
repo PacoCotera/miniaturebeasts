@@ -12,9 +12,10 @@ import { createFocus } from "../../ui/focus.mjs";
 import * as C from "./companions.mjs";
 import { resetPlan, keepPre10 } from "../../play/src/realm/reset.mjs";
 import { playtestOn, withPlaytest } from "../../play/src/playtest.mjs";
-import { makeSnapshots, idbAdapter } from "./snapshots.mjs";
+import { makeSnapshots, idbAdapter, dayOf } from "./snapshots.mjs";
 import { makeMirror, mirrorAdapter } from "./mirror.mjs";
 import { restoredLine } from "./views/words.mjs";
+import { listCopies, bringBack } from "./copies.mjs";
 
 export const G = { sv: null, st: null, settings: { ...S.DEFAULT_SETTINGS }, ready: false, resetting: false, saveFailed: false };
 export const FX = { msg: "", msgAt: -1e9, arr: null, id: null, read: null, mend: null, moment: null, crateIn: -1e9, wake: 0, transAt: -1e9, restAt: 0, stamp: null, hatch: null, meetId: null };
@@ -59,6 +60,48 @@ export function mirrorDock() {
     const raw = localStorage.getItem(saveKey());
     return raw ? Mirror.put(saveKey(), raw, Date.now()) : Promise.resolve(false);
   } catch { return Promise.resolve(false); }
+}
+// The copies of this realm for Settings (copies.mjs): listed again whenever Settings opens and after a bring-back;
+// the screen reads the last list.
+export const Copies = { list: [] };
+let listing = 0;
+export async function refreshCopies() {
+  const ticket = ++listing, key = saveKey();
+  try {
+    const list = await listCopies({ snap: Snap, mirror: Mirror, saveVs: S.SAVE_VS }, key, G.sv?.wid ?? null);
+    if (ticket === listing) { Copies.list = list; changed(); }
+  } catch { /* the list stays as it was */ }
+}
+// One copy brought back by hand: the realm as it stands is written first (the save, then a copy that reads back, copies.mjs),
+// then the copy goes under the save key and the game reads it as the realm. { ok, day } or { ok: false, why }.
+// No save is written while the swap runs (G.resetting), so nothing puts the old realm back over it.
+export async function bringCopyBack(copy) {
+  if (G.saveFailed || G.lockedKey === saveKey()) return { ok: false, why: "not written" };
+  save();   // the realm as it is now is in the store before it is kept
+  const host = { snap: Snap, store: localStorage, now: () => Date.now() };
+  const seen = readStored();   // what the Companion has taken in of the realm as it stands: no copy may put the numbers below it
+  G.resetting = true; let res;
+  try { res = await bringBack(host, saveKey(), copy); } catch { res = { ok: false, why: "not written" }; }
+  G.resetting = false;
+  if (!res.ok) return res;
+  load(); liftNumbers(seen); UI.lib.pending = null; refreshCopies();
+  const pad = (num) => String(num).padStart(2, "0"), at = new Date(res.at), isToday = at.toDateString() === new Date().toDateString();
+  return { ok: true, day: dayOf(res.at), time: isToday ? pad(at.getHours()) + ":" + pad(at.getMinutes()) : null };
+}
+// The numbers the Station gives its asks (a mibi to come along, a Probe mend, a dock, a returned pod) must stay above what the Companion
+// has taken in; an older copy carries lower ones, so the new asks would be dropped.
+// Lifted to what the realm just kept had seen, then saved.
+function liftNumbers(seen) {
+  if (!seen || !G.st) return;
+  const st = G.st, up = (have, floor) => Math.max(have | 0, floor | 0);
+  st.carrySeq = up(st.carrySeq, seen.carrySeen); st.dockN = up(st.dockN, seen.dockSeen);
+  if (st.probe) st.probe.seq = up(st.probe.seq, seen.probeSeen);
+  save();
+  // the returned pods' number lives in the Companion's part of the document, which save() keeps as stored
+  const cur = readStored();
+  if (!cur || (cur.retN | 0) >= (seen.retN | 0)) return;
+  cur.retN = seen.retN; cur.st = G.st;
+  try { localStorage.setItem(saveKey(), JSON.stringify(cur)); G.sv = cur; } catch { /* as saved */ }
 }
 // No save of any key, and no Station map but the bare one the Station makes by itself (one Companion, no key seen):
 // localStorage was cleared (a page left open makes that bare map again within a second). Taken when this module loads,
@@ -237,7 +280,7 @@ export function goScreen(name) {
   if (SCREENS[name]?.enter) SCREENS[name].enter();
   if (name === "habitat" && UI.hab.id != null) S.seeRoom(G.st, S.mibiById(G.st, UI.hab.id));   // one mibi up close: the room the whole last showed is its room
   if (fresh && name === "vivarium") UI.viv.f = null;
-  if (fresh && name === "settings") UI.settings.f = null;   // Settings opens with the ring on the first row
+  if (fresh && name === "settings") { Object.assign(UI.settings, { mode: "rows", row0: 0, pick: null }); UI.settings.f = null; refreshCopies(); }
   if (fresh && name === "vivarium" && was !== "habitat") { Object.assign(UI.viv, { view: "wall", page: 0, pin: null, last: null, sort: "room", filter: "all", pick: null, row0: 0, first: 0, nudge: null, move: null, moveFirst: 0, pair: null }); }   // from anywhere the room view (the collection v2 design §1); back from up close or the pair screen, the view it left   // the way in reads only st.face.room; the ring on the mibi last seen up close if it is in that room, else the room's first resident, else its chip (vivarium.json focus.entry)
   if (toRoom) roomPick();
   if (fresh) UI.viv.prev = null;   // a swap's old room leaves with the screen
