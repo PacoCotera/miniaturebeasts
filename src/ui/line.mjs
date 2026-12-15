@@ -35,8 +35,10 @@ function line_ok_cut(ok) {
   return ok.length > OK_MAX ? ok.slice(0, OK_MAX - 1) + '…' : ok;
 }
 
-// The left part laid out so it clears the conditions' divider at sep: the check words give way first with '…' (the arrow and its way out never). Returns x_end.
-function line_left_cut(rec, ok, back, dim, sep) {
+// The left part laid out so it clears the conditions' divider at sep: the check words give way first with '…'
+// (the arrow and its way out never). Returns x_end.
+function line_left_cut(rec, words, sep) {
+  const { ok, back, dim = false } = words;
   let ok_cut = line_ok_cut(ok);
   let x_end = line_left(rec, ok_cut, back, dim);
   while (x_end + PAD > sep && ok_cut.length > 1) {
@@ -101,10 +103,10 @@ function line_left(rec, ok, back, dim) {
 // words and without them (SCREEN_W when no section stands). The words stay only when the middle that fits is the same either way (the
 // reference's lineCtx) and the left part also clears the divider with them; returns 1 then, else 0.
 export function line_show(rec, words, seps = { with_wind: SCREEN_W, without_wind: SCREEN_W }) {
-  const { ok, back, forms, dim = false, head = '' } = words;
+  const { forms, head = '' } = words;
   const sep_a = seps.with_wind;
   const sep_b = seps.without_wind;
-  const x_end = line_left_cut(rec, ok, back, dim, sep_b);
+  const x_end = line_left_cut(rec, words, sep_b);
   const mx = x_end + PAD + 1 + PAD;
   const r_b = middle_for(forms, sep_b - PAD - mx);
   const r_a = middle_for(forms, sep_a - PAD - mx);
