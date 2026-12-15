@@ -53,3 +53,14 @@ export function camera_follow(cam, pic_w, pic_h, tx, ty) {
   cam.x = cam.ax[cam.ix];
   cam.y = cam.ay[cam.iy];
 }
+
+// Is the whole of tile `at` (row * columns + column of the picture, apron included) in the picture of a first look from tile `hero`
+// (a fresh camera: the rest nearest him, then the rule)? Rules hold this file because the first screen of a new world is placed by it.
+export function camera_first_shows(pic_w, pic_h, hero, at) {
+  const cam = camera_new();
+  const cols = pic_w / TILE;
+  camera_follow(cam, pic_w, pic_h, hero % cols, (hero / cols) | 0);
+  const x = at % cols;
+  const y = (at / cols) | 0;
+  return x * TILE >= cam.x && (x + 1) * TILE <= cam.x + VIEW_W && y * TILE >= cam.y && (y + 1) * TILE <= cam.y + VIEW_H ? 1 : 0;
+}

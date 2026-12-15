@@ -1148,6 +1148,17 @@ int home_viv_box(const char *id, int r[4]) {   /* a room-view target's box as th
   return 0;
 }
 
+/* her care moment is offered (the ring is on her) and a finger is on her figure or on her ring: her id, as a target; 0 when not. She wins over any other mibi's picture that lies under the same point (the ring sits over the one behind her). */
+int home_viv_care_at(int x, int y, char *id, int cap) {
+  for (int e = 0; e < g_ne; e++) {
+    char tid[40]; int r[4]; if (!g_e[e].care || g_e[e].hidden) continue;
+    snprintf(tid, sizeof tid, "resident.%.23s", g_e[e].id);
+    if (!home_viv_box(tid, r) || x < r[0] || y < r[1] || x >= r[0] + r[2] || y >= r[1] + r[3]) continue;
+    snprintf(id, (size_t)cap, "%s", tid); return 1;
+  }
+  return 0;
+}
+
 /* ---- the glass: the room's back pieces over the base, then residents, the bed and the room's occluders in the order of their feet, clipped to the glass; the focused one last: its feet ring, then it ---- */
 typedef struct { int kind; int ent; } item_t;   /* kind 0: a resident; 1: the bed group (the bed, then its sleepers right to left); 2: the focused resident or sleeper, drawn last under its ring; 3: an occluder (ent: its index in room_pieces); 4: a reserved silhouette (ent: its index in g_res); 5: the hand (the carried mibi over the hand's target) */
 static int piece_in(const rp_t *p, const int g[4]) { return p->x < g[0] + g[2] && p->x + p->w > g[0] && p->y < g[1] + g[3] && p->y + p->h > g[1]; }   /* a piece that falls in the glass: Home draws the pieces in its window, clipped */

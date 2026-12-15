@@ -29,7 +29,7 @@ import { side_take, side_drop } from './main-side.mjs';
 import { seed_pick, record_new } from './main-seed.mjs';
 import { open_read } from './convert/open.mjs';
 import { leftout_line } from './convert/leftout.mjs';
-import { camera_new, camera_follow } from './render/camera.mjs';
+import { camera_new, camera_follow } from './rules/camera.mjs';
 import { light_set } from './render/light.mjs';
 import { map_draw } from './render/map.mjs';
 import { panview_draw } from './render/panview.mjs';

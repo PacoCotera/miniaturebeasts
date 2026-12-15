@@ -19,6 +19,8 @@ import { game_cr_slide } from '../state/creature-turn.mjs';
 import { roster_move } from '../state/roster.mjs';
 import { realm_cheb } from '../state/realm.mjs';
 import { sight_on_screen, sight_reaches } from './sight.mjs';
+import { camera_first_shows } from './camera.mjs';
+import { APRON, TILE } from '../data/walk.mjs';
 import { game_cr_clear, game_cr_add, game_cr_haunts, game_cr_made, game_cr_doings, creature_spec_new } from '../state/creature.mjs';
 import { dice_draw_issi, dice_draw_isii, dice_stream_new, dice_stream_below } from './dice.mjs';
 import { doings_new, haunts_apart, haunts_doings, haunts_on, haunts_slot, haunts_stand } from './haunts.mjs';
@@ -276,13 +278,23 @@ function first_borrow(game, cell) {
   if (best >= 0) roster_move(roster, best, cell);
 }
 
-// The place's first Loika, the one put near him when none is on the screen; -1 when none stands in the place.
-function first_loika(game) {
+// Is tile (x, y) in the picture the page shows at set-out (its camera's first look), as well as on the walk view's screen? The window of
+// onScreen is wider than the picture: the page shows about 9 tiles across and 11 up and down, and not centred on him.
+function first_shown(game, level, x, y) {
+  if (sight_on_screen(game, x, y) === 0) return 0;
+  const grid = level.grid;
+  const cols = grid.width + 2 * APRON;
+  const hero = (game.y + APRON) * cols + game.x + APRON;
+  return camera_first_shows(cols * TILE, (grid.height + 2 * APRON) * TILE, hero, (y + APRON) * cols + x + APRON);
+}
+
+// The place's first Loika, the one put near him when none is in the picture; -1 when none stands in the place.
+function first_loika(game, level) {
   const place = game_here(game);
   let first = -1;
   for (let i = 0; i < place.cr_n; i++) {
     if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) === 0) continue;
-    if (sight_on_screen(game, place.cr_x[i], place.cr_y[i]) === 1 && sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 1) return -1;
+    if (first_shown(game, level, place.cr_x[i], place.cr_y[i]) === 1 && sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 1) return -1;
     if (first < 0) first = i;
   }
   return first;
@@ -292,7 +304,7 @@ function first_loika(game) {
 function near_fits(game, level, x, y) {
   const far = cheb(x, y, game.x, game.y);
   if (far < NEAR_FROM || far > NEAR_TO || !grid_holds(level.grid, x, y) || !spot_free(game, level, x, y)) return 0;
-  return sight_reaches(game, x, y) === 1 && sight_on_screen(game, x, y) === 1 && placed_apart(game, x, y, 2) === 1 ? 1 : 0;
+  return sight_reaches(game, x, y) === 1 && first_shown(game, level, x, y) === 1 && placed_apart(game, x, y, 2) === 1 ? 1 : 0;
 }
 
 // The box's tiles that fit, counted when `pick` is -1, else the pick'th of them (as y * TILE_KEY + x), or -1.
@@ -311,7 +323,7 @@ function near_tiles(game, level, pick) {
 
 function first_near(game, level, stream) {
   if (first_start(game) === 0) return;
-  const i = first_loika(game);
+  const i = first_loika(game, level);
   const count = i < 0 ? 0 : near_tiles(game, level, -1);
   if (count === 0) return;
   const tile = near_tiles(game, level, dice_stream_below(stream, count));

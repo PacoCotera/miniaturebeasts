@@ -312,7 +312,7 @@ void vivarium_tap(int x, int y) {
     return;
   }
   char id[48];   /* a mibi: its feet, or the figure above them */
-  if (!screens_hit(vivarium_focus, x, y, 0, NULL, home_viv_figure, id, sizeof id)) return;
+  if (!home_viv_care_at(x, y, id, sizeof id) && !screens_hit(vivarium_focus, x, y, 0, NULL, home_viv_figure, id, sizeof id)) return;
   if (g_nudge) { g_nudge = 0; screens_redraw(); }
   screens_tap_on("focus.cur", id);
 }

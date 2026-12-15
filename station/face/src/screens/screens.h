@@ -63,6 +63,7 @@ int wall_target_box(const char *id, int r[4]);   /* a Wall target's box as the w
 void home_viv_room(const char *cur);   /* the room view's field: the window at the room's crop, its mibis at one scale, the drop spots, the reserved silhouettes, the hand and the marks (screens/home.c) */
 int home_viv_box(const char *id, int r[4]);   /* a room-view target's box as the last draw put it (a resident, a reserved silhouette, a drop spot, a flip): 1, or 0 when there is none */
 int home_viv_figure(const char *id, int r[4]);   /* a resident's picture rectangle as drawn (the finger's target; the ring's box is its feet): 1, or 0 when it is not drawn */
+int home_viv_care_at(int x, int y, char *id, int cap);   /* her care moment is offered and (x, y) is on her figure or her ring: 1 and her target id (a tap there is her care moment, whichever picture lies under it), else 0 */
 void home_viv_nudge(int dx, int dy);   /* the room view's ring nudged by (dx, dy) (a press with nothing beyond) */
 /* One mibi up close (screens/habitat.c): its words, the targets as they drew them, its keys */
 void habitat_words(void);
