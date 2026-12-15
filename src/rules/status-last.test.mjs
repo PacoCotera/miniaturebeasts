@@ -152,7 +152,7 @@ test('fruit in hand, she off the picture: the line keeps her and says the side o
   assert.deepEqual([out.goal_id, out.goal_way], [40, WAY_CLOSE]);
 });
 
-test('fruit in hand: a Loika who walks into the picture does not take the line from the one he follows off it, until the fruit is gone', () => {
+test('fruit in hand: a Loika in the picture does not take the line from the one he follows off it', () => {
   const g = met_two();
   g.phase = PHASE_PLACE;
   game_set_pos(g, 4, 4);

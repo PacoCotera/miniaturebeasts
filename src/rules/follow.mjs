@@ -145,16 +145,19 @@ function pod_in_case(game, id) {
   return false;
 }
 
-// He faced, watched or noted Loika `id`: the goal follows her, if she is named. A Loika fed today whose pod is not yet taken keeps
-// the line: facing, watching or noting an unfed one does not take it from her (feeding another does: she is fed then).
-export function follow_set(game, id) {
-  const now = game.her.follow;
+// Does the Loika he follows (`now`) keep the line against the unfed Loika `id`: she was fed today and her pod is not yet taken, or he holds
+// fruit and she is unfed and kept (follow_kept): until she is fed or the fruit is gone.
+function follow_holds(game, now, id) {
   const night = game.night;
-  const fed_now = now >= 0 && night.fed[now] !== 0 && night.home[now] === 0 && !pod_in_case(game, now);
-  // with fruit in his hand an unfed Loika he follows keeps the line against another he faces or notes, until she is fed or the fruit is gone
-  const keeps = game.carry > 0 && now >= 0 && now !== id && night.fed[id] === 0 && night.fed[now] === 0 && follow_kept(game, now) === 1;
-  const holds = (fed_now && now !== id && night.fed[id] === 0) || keeps;
-  if (night_is_named(night, id) === 1 && !holds) her_follow_put(game.her, id);
+  if (now < 0 || now === id || night.fed[id] !== 0) return false;
+  if (night.fed[now] !== 0) return night.home[now] === 0 && !pod_in_case(game, now);
+  return game.carry > 0 && follow_kept(game, now) === 1;
+}
+
+// He faced, watched or noted Loika `id`: the goal follows her, if she is named. The Loika he follows keeps the line (follow_holds):
+// facing, watching or noting an unfed one does not take it from her (feeding another does: she is fed then).
+export function follow_set(game, id) {
+  if (night_is_named(game.night, id) === 1 && !follow_holds(game, game.her.follow, id)) her_follow_put(game.her, id);
 }
 
 // After an action in a place: the Loika he faces is the one followed.
