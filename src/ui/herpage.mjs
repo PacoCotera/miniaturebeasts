@@ -15,7 +15,7 @@ import {
   HER_NAME_ROOM, HER_NAME_ROOM_MANY, HER_LINES_MAX, HER_COUNT_X, HER_COUNT_Y, HER_KIND_Y, HER_KIND_GAP, HER_KIND_ROOM, HER_KIND_ROOM_MANY,
   HER_POD_MIN_Y, HER_POD_GAP, HER_KEEP_X, HER_KEEP_ROW_X, HER_KEEP_ROW_ROOM, HER_KEEP_PAW_X, HER_KEEP_LINE_H, HER_KEEP_END_Y,
   HER_POD_DOT_X, HER_POD_DOT_DY, HER_POD_TEXT_X, YOUNG_HEAD_GAP, YOUNG_H, YOUNG_X, YOUNG_BAR_RIGHT, YOUNG_BAR_Y, YOUNG_BAR_STEP,
-  HER_FOCUS_FIND, HER_FOCUS_TINT, HER_FOCUS_EYES, SHARPEN_PRICE, SHARP_DONE,
+  HER_FOCUS_FIND, HER_FOCUS_TINT, HER_FOCUS_EYES, SHARPEN_PRICE, SHARP_DONE, SHARP_SHORT,
   HER_POD_NONE, HER_POD_BED, HER_POD_CASE,
 } from '../data/her.mjs';
 import {
@@ -23,7 +23,7 @@ import {
   WORD_HER_HOME, WORD_HER_OTHERS, WORD_HER_BACK, WORD_HER_KEEPS,
 } from '../data/her-words.mjs';
 import { WORD_FIND_HER } from '../data/map-words.mjs';
-import { WORD_SHARP, WORD_SHARP_LEFT, WORD_SHARP_SAID, WORD_SHARP_LIKE, WORD_SHARP_PAID, WORD_SHARP_REFUSE } from '../data/young-words.mjs';
+import { WORD_SHARP, WORD_SHARP_LEFT, WORD_SHARP_SAID, WORD_SHARP_LIKE, WORD_SHARP_PAID, WORD_SHARP_REFUSE, WORD_SHARP_SHORT } from '../data/young-words.mjs';
 import { screen_root, screen_hide_message, message_lines_show } from './screen.mjs';
 import { topbar_make, topbar_put, topbar_case } from './topbar.mjs';
 import { FACE_LOG, FACE_N, tab_box, tab_word, face_day_make, face_day_show } from './case-tabs.mjs';
@@ -201,7 +201,8 @@ export function herpage_said(rec, code, bar) {
     state.said = [name + type_clean(WORD_SHARP_SAID[bar]), type_clean(WORD_SHARP_LIKE),
       type_clean(WORD_SHARP_PAID[0] + SHARPEN_PRICE + WORD_SHARP_PAID[1] + rec.sharp_left + WORD_SHARP_PAID[2])];
   } else {
-    state.said = type_wrap(type_clean(WORD_SHARP_REFUSE[code - 1]), MSG_ROOM, 3);
+    const said = code === SHARP_SHORT ? WORD_SHARP_SHORT[0] + SHARPEN_PRICE + WORD_SHARP_SHORT[1] : WORD_SHARP_REFUSE[code - 1];
+    state.said = type_wrap(type_clean(said), MSG_ROOM, 3);
   }
 }
 
@@ -308,7 +309,7 @@ function young_show(rec, y) {
   const bar = herpage_bar();
   const top = bar >= 0 ? at + YOUNG_BAR_Y - 7 + bar * YOUNG_BAR_STEP : SCREEN_H;
   brackets_put(ui.brackets, YOUNG_X - BRACKET_PAD, top, YOUNG_BAR_RIGHT - YOUNG_X + 2 * BRACKET_PAD, BRACKET_H);
-  return on === 1 ? at + YOUNG_H : y;
+  return on === 1 ? at + YOUNG_H + YOUNG_HEAD_GAP : y;   // where she keeps has the same gap above it
 }
 
 // The foot's words: "Find her" on her page, or what the pad can do on a bar (sharpen it), with the day's sharpenings left in the middle.
