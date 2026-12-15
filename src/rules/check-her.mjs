@@ -72,13 +72,13 @@ function playing_or_asleep(game, place, i) {
 
 // A creature that keeps a routine, in view and at ease, playing a habit or asleep, on a tile he sees and on the screen: the first, or -1.
 // Whatever he holds, no cave.
-function her_playing(game, lv) {
+function her_playing(game, lv, who) {
   const place = game_here(game);
   if (lv.ground === GROUND_CAVE) return -1;
   let first = -1;
   for (let i = 0; i < place.cr_n; i++) {
     if (playing_in_view(game, lv, place, i) === 0) continue;
-    if (place.cr_id[i] === game.her.follow) return i;   // the one he follows (note_take makes the noted one that) comes before the others
+    if (place.cr_id[i] === who) return i;   // the one he follows (or the one the watch view is on) comes before the others
     if (first < 0) first = i;
   }
   return first;
@@ -94,8 +94,15 @@ function playing_in_view(game, lv, place, i) {
 // check button from any other creature in front of him: its press makes her note.
 function her_followed_playing(game, lv) {
   const place = game_here(game);
-  const i = her_playing(game, lv);   // the one he follows comes first among those that play
-  return i >= 0 && place.cr_id[i] === game.her.follow && place.cr_hab[i] !== HAB_NONE ? i : -1;
+  const who = watched >= 0 ? watched : game.her.follow;   // the watch view's Loika, else the one he follows
+  const i = her_playing(game, lv, who);   // she comes first among those that play
+  return i >= 0 && place.cr_id[i] === who && place.cr_hab[i] !== HAB_NONE ? i : -1;
+}
+
+// The watch view's Note press is about the Loika it watches, whoever stands in front of him (-1: none watched).
+let watched = -1;
+export function check_watched_put(id) {
+  watched = id;
 }
 
 // The nearest creature of a known kind that keeps a routine, in view and at ease, within IDLE_RANGE tiles (the first of equal ones), or -1.
@@ -114,11 +121,10 @@ function her_nearest(game, lv) {
 
 // Fruit in the hand, facing one who keeps a routine and eats, in view: Keep still when she plays a habit, is asleep or was fed today (there
 // is nothing to offer); Offer fruit when she takes it now; else Offer fruit as the offer's hold, which keeps still until she is at ease,
-// for the Loika the line is about; for any other it reads what the press does, Keep still (a hold that offers nothing).
+// for any unfed one in front (the press makes her the line's: rules/follow.mjs follow_take).
 function her_fruit(game, place, i) {
   if (playing_or_asleep(game, place, i) || night_fed_of(game.night, place.cr_id[i]) !== 0) return keep(game, i);
   if (feed_takes(game, i) === 1) { slot = i; return CHECK_OFFER; }
-  if (place.cr_id[i] !== game.her.follow) return keep(game, i);
   slot = i;
   return CHECK_OFFER_HOLD;
 }
@@ -159,7 +165,7 @@ function her_in_front(game, lv, i) {
 export function check_label(game, lv, front, other) {
   slot = -1;
   if (front.kind === FRONT_LOIKA) return her_in_front(game, lv, front.slot);
-  const playing = front.kind === FRONT_NONE ? her_playing(game, lv) : -1;
+  const playing = front.kind === FRONT_NONE ? her_playing(game, lv, game.her.follow) : -1;
   if (playing >= 0) return keep(game, playing);
   if (game.carry === 0) {
     const near = her_near(game, lv, front, other);

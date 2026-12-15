@@ -31,6 +31,7 @@ import { sight_reaches } from './sight.mjs';
 import { note_take, note_pending } from './note.mjs';
 import { wait_light } from './wait.mjs';
 import { feed_takes, feed_give } from './feed.mjs';
+import { follow_take } from './follow.mjs';
 import { day_spend } from './day.mjs';
 
 // The ids of the creatures in a tell or a habit before a wait, in the place's order (the reference joins them into a text and compares).
@@ -183,7 +184,9 @@ export function keep_menu_wait(game, lv, places) {
   game_press_start(game);
   const left = keep_part_left(game);
   if (left === 0) {
+    const tells = game.tells_made;
     wait_light(game, lv, places);
+    if (game.tells_made !== tells) game_note_top(game, MSG_HAB_TELL);   // the night's one wait raises a tell line as a hold does
     return;
   }
   rest_begin(game.rest, game.spent, -1, left);
@@ -203,6 +206,7 @@ export function keep_beat(game, lv, places) {
 export function keep_offer(game, lv, places, i) {
   const place = game_here(game);
   game_press_start(game);
+  follow_take(game, place.cr_id[i]);   // the offer is hers: the line is hers from this press
   for (let used = 0; used < KEEP_MAX;) {
     const from = game.spent;
     before.watching = habit_to_watch(game, i);

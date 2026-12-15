@@ -72,6 +72,13 @@ function follow_told(game) {
   return game.phase === PHASE_PLACE ? follow_nearest(game, told_is) : -1;
 }
 
+// Is the Loika whose tell is shown (follow_told) in the picture now? The tell line says "keep still" only then: from out of it, keeping
+// still notes nothing and the top line names her and the side.
+export function follow_told_in_picture(game) {
+  const id = follow_told(game);
+  return id >= 0 && feed_sees(game, id) === 1;
+}
+
 // The tile (y * 256 + x) where Loika `id` stands now while her tell or habit is heard (her tell line was shown, her habit plays here and
 // she is within the tell's range); -1 otherwise: the last-seen line then points at her, not at the tile she was last seen on.
 export function follow_told_tile(game, id) {
@@ -158,6 +165,11 @@ function follow_holds(game, now, id) {
 // facing, watching or noting an unfed one does not take it from her (feeding another does: she is fed then).
 export function follow_set(game, id) {
   if (night_is_named(game.night, id) === 1 && !follow_holds(game, game.her.follow, id)) her_follow_put(game.her, id);
+}
+
+// He offers fruit to Loika `id`, who is in front of him: the line is hers whatever it held (the offer is the one thing that moves it).
+export function follow_take(game, id) {
+  if (night_is_named(game.night, id) === 1) her_follow_put(game.her, id);
 }
 
 // After an action in a place: the Loika he faces is the one followed.

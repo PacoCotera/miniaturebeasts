@@ -8,6 +8,7 @@ import { GAIT_CREEP } from './data/ease.mjs';
 import { game_here, game_set_gait, game_msg_clear } from './state/game.mjs';
 import { expedition_press } from './rules/expedition.mjs';
 import { dock_refuses } from './rules/dock.mjs';
+import { check_watched_put } from './rules/check-her.mjs';
 import { watch_who, watch_slot, watch_step, watch_read, watch_sample, WATCH_NONE } from './rules/watch.mjs';
 import {
   watch_open, watch_close, watch_id, watch_cell, watch_face, watch_card_open, watch_card_close,
@@ -33,7 +34,9 @@ function watch_note(game, held, slot) {
   const who = watch_read(game, held.lv[game.slot], slot);
   if (who.noted === 1) { expedition_press(game, held, ACT_BEAT); return; }   // the key is dimmed: one beat, her play goes on
   const rows = game.book.count;
+  check_watched_put(watch_id());   // the press is hers, with another Loika in front too
   expedition_press(game, held, ACT_CONFIRM);
+  check_watched_put(-1);
   if (game.book.count === rows) return;
   const parts = game.msg_kind === MSG_HAB_NOTE ? game.msg_b : 0;
   if (game.msg_kind === MSG_HAB_NOTE) game_msg_clear(game);
