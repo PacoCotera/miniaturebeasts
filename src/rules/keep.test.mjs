@@ -123,3 +123,15 @@ test('the tell line that stopped a hold is made the loudest note, over a louder 
   assert.equal(g.note_pri[0], 4);
   assert.equal(g.note_pri[1], 3, 'the other line is as it was');
 });
+
+test('a full list of quiet notes gives way to a louder note, and not to an equal one', () => {
+  const g = game_new();
+  for (let i = 0; i < 8; i++) game_note_add(g, { kind: MSG_KEPT, first: i, second: 0, pri: 1, age: 0 });
+  game_note_add(g, { kind: MSG_KEPT, first: 9, second: 0, pri: 1, age: 0 });
+  assert.equal(g.note_n, 8);
+  assert.equal(g.note_a[7], 7, 'an equal note is dropped');
+  game_note_add(g, { kind: MSG_HAB_TELL, first: 1, second: 2, pri: 2, age: 0 });
+  assert.equal(g.note_n, 8);
+  assert.equal(g.note_kind[7], MSG_HAB_TELL);
+  assert.equal(g.note_a[0], 1, 'the oldest quiet one went');
+});
