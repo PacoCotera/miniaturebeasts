@@ -66,6 +66,11 @@ export function habit_want(game, id, hab) {
   return WANT_KNOWN;
 }
 
+// The squares of her record of the habit `hab` not yet filled, as the GOT_* bits (coat, face, where she goes): 0 when she has given all three.
+export function habit_missing(game, id, hab) {
+  return (GOT_COAT | GOT_FACE | GOT_PLACE) & ~night_rec(game.night, id, hab);
+}
+
 // In sight and on the screen, and not gone (the reference's hbVisible).
 function visible(game, pl, i) {
   const in_view = sight_reaches(game, pl.cr_x[i], pl.cr_y[i]) === 1 && sight_on_screen(game, pl.cr_x[i], pl.cr_y[i]) === 1;
@@ -227,8 +232,8 @@ function habit_start(game, lv, i, hab) {
   game_cr_hab_start(game, i, hab, hab === HAB_SHAKE ? shake_start_count(game, i) : 0, habit_tell(pl.cr_wary[i], pl.cr_drive[i]));
   const told = tell_seen(game, lv, i);
   if (told === 0 && visible(game, pl, i) === 0) return;
-  const want = habit_want(game, pl.cr_id[i], hab);
-  game_note_add(game, { kind: MSG_HAB_TELL, first: want, second: hab, pri: told === 1 ? PRI_TOLD : PRI_TELL, age: 0 });
+  const missing = habit_missing(game, pl.cr_id[i], hab);
+  game_note_add(game, { kind: MSG_HAB_TELL, first: missing, second: hab, pri: told === 1 ? PRI_TOLD : PRI_TELL, age: 0 });
   game_told_put(game, pl.cr_id[i], 1);
 }
 

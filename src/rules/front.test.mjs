@@ -3,13 +3,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  front_new, front_at, front_find, FRONT_STONE, FRONT_TUFT, FRONT_NONE, FRONT_BUSH, FRONT_SLAB, FRONT_POD, FRONT_SLAB_LEFT, FRONT_LOIKA,
+  front_new, front_at, front_find, FRONT_STONE, FRONT_TUFT, FRONT_NONE, FRONT_BUSH, FRONT_SLAB, FRONT_POD, FRONT_SLAB_LEFT, FRONT_LOIKA, FRONT_CUP,
 } from './front.mjs';
 import { game_new, game_set_pos, game_set_facing, game_here } from '../state/game.mjs';
-import { podw_put } from '../state/hold.mjs';
+import { podw_put, podw_put_her } from '../state/hold.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
+import { HOW_NIGHT } from '../data/night.mjs';
 import { HOW_SLAB, FEAT_SLAB, UNDER_MAT } from '../data/hold.mjs';
+import { FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
 import { replay_play, SLAB_REPLAYS } from '../../parity/replay-kit.mjs';
 import { game_cr_add } from '../state/creature.mjs';
@@ -166,4 +168,22 @@ test('every slab recording: where the reference says a slab, a left-over, a pod 
   }
   assert.ok(seen['Push the slab'] > 0 && seen['Take the pod'] > 0 && seen['Keep still'] > 100, JSON.stringify(seen));
   assert.ok(seen['Pick up the Essence'] > 0 || seen['Pick up the find'] > 0, JSON.stringify(seen));
+});
+
+test('her pod comes before a dew cup or a mark on its tile; an empty pod and the cup\'s own tile are as before', () => {
+  const lv = field(20, 20, [{ kind: FEAT_CUP, id: 0, x: 5, y: 5 }, { kind: FEAT_MARK, id: 1, x: 9, y: 9 }]);
+  const g = game_new();
+  const out = front_new();
+  front_at(g, lv, 5, 5, out);
+  assert.equal(out.kind, FRONT_CUP);   // no pod: the cup
+  podw_put(game_here(g).pod, 5, 5, 0, HOW_SLAB);
+  front_at(g, lv, 5, 5, out);
+  assert.equal(out.kind, FRONT_CUP);   // an empty pod does not take the tile from the cup
+  const g2 = game_new();
+  podw_put_her(game_here(g2).pod, 5, 5, { ground: 0, how: HOW_NIGHT, loika: 8, bx: 5, by: 5 });
+  front_at(g2, lv, 5, 5, out);
+  assert.equal(out.kind, FRONT_POD);   // her pod on the cup's tile: the pod first
+  podw_put_her(game_here(g2).pod, 9, 9, { ground: 0, how: HOW_NIGHT, loika: 9, bx: 9, by: 9 });
+  front_at(g2, lv, 9, 9, out);
+  assert.equal(out.kind, FRONT_POD);   // and on a mark's
 });

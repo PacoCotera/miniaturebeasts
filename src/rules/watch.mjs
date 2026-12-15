@@ -10,13 +10,13 @@ import { cheb } from './cheb.mjs';
 import { finds_action } from './finds.mjs';
 import { check_label_slot } from './check-her.mjs';
 import { ease_stay_left } from './ease.mjs';
-import { note_range, note_gives_now, note_pending } from './note.mjs';
+import { note_range, note_gives_now, note_pending, note_habit_made } from './note.mjs';
 import { sight_reaches } from './sight.mjs';
 
 export const WATCH_NONE = -1;
 
 // What the view says of her, one fixed record as the other rules keep theirs: filled by watch_read.
-const READING = { hab: 0, id: 0, tiles: 0, range: 0, gives: 0, stay: 0, beat: 0 };
+const READING = { hab: 0, id: 0, tiles: 0, range: 0, gives: 0, noted: 0, stay: 0, beat: 0 };
 
 // The named wild one ✓ is about while she plays a habit, as her place in the list, or WATCH_NONE: the same answer the check button gives
 // for keeping still, so the view opens on whoever ✓ would have noted.
@@ -61,6 +61,7 @@ export function watch_read(game, lv, i) {
   out.tiles = cheb(place.cr_x[i], place.cr_y[i], game.x, game.y);
   out.range = note_range(out.tiles);
   out.gives = note_gives_now(game, lv, out.range);
+  out.noted = note_habit_made(game, i, out.range);
   out.stay = ease_stay_left(game, i, game.x, game.y);
   out.beat = place.cr_hab_n[i] - place.cr_hab_tell[i];
   return out;

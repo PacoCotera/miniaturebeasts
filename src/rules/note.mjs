@@ -70,15 +70,20 @@ function note_look(game, i) {
   making.no_room = 0;
 }
 
+// Was this range of the habit in play already noted in this play? Her habit's squares are its own: a plain sight noted today, or another
+// habit, does not count.
+export function note_habit_made(game, i, range) {
+  return ((game_here(game).cr_hab_notes[i] >> range) & 1);
+}
+
 // Was this range already noted: of a habit in play, in this play; of a sleeper's, today; of a plain sight, today.
 function note_repeated(game, i) {
-  const place = game_here(game);
-  if (place.cr_hab[i] !== HAB_NONE && ((place.cr_hab_notes[i] >> making.range) & 1) === 1) return 1;
+  if (game_here(game).cr_hab[i] !== HAB_NONE) return note_habit_made(game, i, making.range);
   return night_noted_has(game.night, making.id, (making.hab === HAB_SLEEP ? NOTED_SLEEPER : NOTED_STILL) + making.range);
 }
 
-// Is there something left to learn by watching creature `i` now: a note at her range to make today (or in this play), or the habit that
-// plays missing from her record (a plain sight or another habit at this range does not note it; a range that notes is a step away).
+// Is there something left to learn by watching creature `i` now: a note at her range to make (a habit in play: once a range a play; a
+// sleeper's or a plain sight: once a range a day), or the habit that plays missing from her record (a range that notes is a step away).
 export function note_pending(game, i) {
   note_look(game, i);
   if (making.hab !== HAB_NONE && making.asleep === 0 && (night_rec(game.night, making.id, making.hab) & REC_NOTED) === 0) return 1;

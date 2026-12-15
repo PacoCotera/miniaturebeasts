@@ -1,4 +1,4 @@
-// What stands on the tile the explorer faces, in the order the reference's occupant() looks: a slab or a bush, then a pod, then the old
+// What stands on the tile the explorer faces, in the order the reference's occupant() looks (her pod, a pod with a Loika in it, comes right after the creatures, before a dew cup or a mark on its tile): a slab or a bush, then a pod, then the old
 // tile of a slab that left something, then a fruit on the ground. A pure read: it fills a small record the caller owns (kind, the place in
 // the list, the tile) and writes nothing.
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
@@ -11,6 +11,7 @@ import { tuft_at } from '../state/pieces.mjs';
 import { cassette_at } from '../state/cassette.mjs';
 import { pods_at } from './pods.mjs';
 import { fruit_at } from '../state/fruit.mjs';
+import { NO_LOIKA } from '../data/night.mjs';
 import { slabs_at, slabs_left_at } from './stand.mjs';
 
 export const FRONT_NONE = 0;
@@ -56,6 +57,8 @@ export function front_at(game, lv, x, y, out) {
   if (!grid_holds(lv.grid, x, y)) return;
   let slot = creature_on(game_here(game), x, y);   // the reference's occupant() looks at the creatures before the place's finds
   if (slot >= 0) { out.kind = FRONT_LOIKA; out.slot = slot; return; }
+  slot = pods_at(game, x, y);   // her pod comes first, whatever else lies on its tile (a dew cup, a mark): that is taken after her
+  if (slot >= 0 && game_here(game).pod.loika[slot] !== NO_LOIKA) { out.kind = FRONT_POD; out.slot = slot; return; }
   slot = level_feat_at(lv, x, y);
   if (slot >= 0) { out.kind = FRONT_BUSH; out.slot = slot; return; }
   slot = slabs_at(game, lv, x, y);

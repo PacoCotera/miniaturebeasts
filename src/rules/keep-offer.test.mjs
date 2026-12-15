@@ -16,7 +16,7 @@ import { level_make } from '../store/level.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { SLOT_BED, SLOT_N, NO_SITE, TILE_KEY, RT_MORNING } from '../data/creatures.mjs';
 import { EASE_UP, EASE_WATCH, KEEP_EASE } from '../data/ease.mjs';
-import { CHECK_OFFER, CHECK_OFFER_HOLD, CHECK_NONE, MSG_KEPT, MSG_FED } from '../data/codes.mjs';
+import { CHECK_OFFER, CHECK_OFFER_HOLD, CHECK_KEEP, CHECK_NONE, MSG_KEPT, MSG_FED } from '../data/codes.mjs';
 import { game_cr_add, game_cr_haunts } from '../state/creature.mjs';
 import { game_cr_go } from '../state/creature-turn.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
@@ -54,7 +54,10 @@ test('the label: Offer fruit at once when she grazes with stay left, the offer\'
     const front = front_new();
     front.kind = FRONT_LOIKA;
     front.slot = s.i;
+    s.game.her.follow = game_here(s.game).cr_id[s.i];   // the line's Loika: the offer's hold is hers
     assert.equal(check_label(s.game, s.lv, front, CHECK_NONE), want, 'ease ' + ease);
+    s.game.her.follow = game_here(s.game).cr_id[s.i] + 1;   // another's: the press only keeps still, so the bar says Keep still
+    assert.equal(check_label(s.game, s.lv, front, CHECK_NONE), ease === 0 ? CHECK_OFFER : CHECK_KEEP, 'not the line\'s, ease ' + ease);
   }
 });
 
