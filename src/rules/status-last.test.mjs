@@ -101,7 +101,8 @@ test('heard: her last tile moves with her; out of hearing the line reads "last s
   game_here(g).cr_x[0] = 24;                         // 14 tiles: beyond hearing
   follow_front(g, lv);
   goal_fill(out, g);
-  assert.deepEqual([out.goal, out.goal_way, out.goal_heard], [GOAL_LAST, WAY_E, 0], 'beyond hearing: last seen, the side she was last heard');
+  const want = [GOAL_LAST, WAY_E, 0];
+  assert.deepEqual([out.goal, out.goal_way, out.goal_heard], want, 'beyond hearing: last seen, the side she was last heard');
 });
 
 test('her pod going home forgets the sighting, and the goal is to feed the next', () => {

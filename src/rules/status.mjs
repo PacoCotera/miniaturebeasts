@@ -179,7 +179,7 @@ export function status_new() {
     check: 0, check_a: 0, goal: 0, goal_id: 0, goal_seen: 1,   // goal_seen: 0 for the target a Loika last seen on an earlier day
     fruit_way: 0,                              // 1 while the bar names the way to fruit: a Loika met and not fed, nothing in his hand
     goal_way: 0,                               // the way to where she was last seen (GOAL_LAST), a WAY_* code or LAST_NO_WAY
-    goal_heard: 0,                             // 1: the last-seen line reads "heard to the <side>" (she is within hearing, in the place she was last seen in)
+    goal_heard: 0,                             // 1: the line reads "heard to the <side>" (she is within hearing)
     goal_kind: 0,                              // her kind (GOAL_LAST), whose mini stands on the band's chip
     send: 0, front: -1, left: 0, way: 0, walked: 0, carry: 0, msg_kind: 0, msg_a: 0, msg_b: 0,
     tell_away: 0,                              // 1: the tell line's one is out of the picture; it says no "keep still"

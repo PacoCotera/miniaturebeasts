@@ -116,7 +116,8 @@ export function follow_tell_away(game, kind) {
   if (kind !== MSG_HAB_TELL) return 0;
   const pl = game_here(game);
   for (let i = 0; i < pl.cr_n; i++) {
-    if (game.told.has(pl.cr_id[i]) && pl.cr_hab[i] !== HAB_NONE && feed_sees(game, pl.cr_id[i]) === 1) return 0;   // one who plays is in the picture
+    // one whose habit plays and whose tell was shown is in the picture
+    if (game.told.has(pl.cr_id[i]) && pl.cr_hab[i] !== HAB_NONE && feed_sees(game, pl.cr_id[i]) === 1) return 0;
   }
   return 1;
 }
