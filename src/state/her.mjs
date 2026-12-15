@@ -23,7 +23,7 @@ export function her_new() {
     from: new Uint8Array(ID_MAX),                 // writer: her_met_put. Where that place lies from the flag (data/log.mjs FROM_*)
     seen_cell: new Int16Array(ID_MAX).fill(-1),   // writer: her_seen_put, her_seen_clear. The realm cell she was last seen in, -1 for none
     seen_turn: new Int16Array(ID_MAX),            // writer: her_seen_put. The world turn she was last seen on
-    // writer: her_seen_put, her_seen_gone, her_seen_clear. The tile she stood on then, y * 256 + x, -1 for none
+    // writer: her_seen_put, her_heard_put, her_seen_gone, her_seen_clear. The tile she stood on then, y * 256 + x, -1 for none
     seen_tile: new Int16Array(ID_MAX).fill(-1),
     // writer: her_seen_put, her_seen_clear. The tile she was last seen on, y * 256 + x, which stays when she is seen to have left it: the
     // goal band's arrow points at it (the reference's S.seenAt[id].x, y), never at her live place. -1 for none
@@ -71,6 +71,12 @@ export function her_met_put(her, id, met) {
 export function her_seen_put(her, id, cell, turn, tile) {
   her.seen_cell[id] = cell;
   her.seen_turn[id] = turn;
+  her.seen_tile[id] = tile;
+  her.last_tile[id] = tile;
+}
+
+// Loika `id` is heard on this tile (y * 256 + x), in the place she was last seen in: her last tile is this one, and not yet seen empty.
+export function her_heard_put(her, id, tile) {
   her.seen_tile[id] = tile;
   her.last_tile[id] = tile;
 }
