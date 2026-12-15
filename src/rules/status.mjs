@@ -109,10 +109,10 @@ export function goal_fill(out, game) {
   const id = follow_best(game);
   if (id < 0) return;
   out.goal_id = id;
-  // a Loika asleep in her pod is not out of sight: the line points at the pod, not at where she was last seen
-  if (follow_pod_of(game, id, pod_at) === 0 && last_seen_fill(out, game, id) === 1) return;
-  if (game.night.fed[id]) goal_fed_fill(out, game, id);
-  else out.goal = GOAL_FEED;
+  // a Loika fed today stays the line's until her pod is taken: it says where she sleeps (her bed, or her pod), never where she was last seen
+  if (game.night.fed[id]) { goal_fed_fill(out, game, id); return; }
+  if (last_seen_fill(out, game, id) === 1) return;
+  out.goal = GOAL_FEED;
 }
 
 // She was fed today: until night the line says where she sleeps (the side of her bed from where he stands, none from another place);

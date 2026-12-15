@@ -48,6 +48,7 @@ import { call_next_door } from './call-next.mjs';
 import { spawn_arrive } from './spawn.mjs';
 import { turn_arrive, turn_world_pass } from './turn.mjs';
 import { feed_name_sight } from './feed.mjs';
+import { follow_keep } from './follow.mjs';
 import { lines_apply } from './lines.mjs';
 import { fit_enter } from './fit.mjs';
 import { TIER_RANGE } from '../data/fit.mjs';
@@ -119,6 +120,7 @@ function arrive(game, world, entry, dir, along) {
   turn_arrive(game, world.lv[slot], slot);
   dock_pods_place(game, world.lv[slot], x, y);   // a pod the Station returned to this place is buried now, near where he came in
   feed_name_sight(game, world.realm);      // a Loika in sight on arrival is named at once
+  follow_keep(game);                       // and the nearest one unfed is the one the line follows
   sweep_read(game, game.cell);   // the reference's recordSigns on coming into a place (:2441)
   game_emit(game, EV_ENTERED, game.cell, first);
   if (first && game.msg_kind === MSG_NONE) game_set_msg(game, MSG_PLACE_NAMED, 0, 0);
