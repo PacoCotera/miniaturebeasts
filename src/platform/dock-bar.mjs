@@ -25,8 +25,13 @@ export function bar_open(on_tab, on_dock, on_keys) {
     el[id] = document.getElementById(id);
   el.companion = el['tab-companion'];
   el.station = el['tab-station'];
-  el.companion.addEventListener('click', () => { pick('companion', on_tab); el.companion.blur(); });
-  el.station.addEventListener('click', () => { pick('station', on_tab); el.station.blur(); });
+  el.companion.addEventListener('click', () => { pick('companion', on_tab); el.companion.blur(); on_keys(); });
+  el.station.addEventListener('click', () => { pick('station', on_tab); el.station.blur(); on_keys(); });
+  // a click on the bars' empty part: the keys stay with the device in view
+  for (const id of ['bar', 'bar-in', 'tabs', 'dockrow']) {
+    const box = document.getElementById(id);
+    if (box) box.addEventListener('click', (event) => { if (event.target === box) on_keys(); });
+  }
   el['dock-key'].addEventListener(
     'click', () => { if (el['dock-key'].getAttribute('aria-disabled') !== 'true') on_dock(); el['dock-key'].blur(); on_keys(); }
   );
