@@ -13,7 +13,7 @@
 //   m.habits          the habits seen (ids from the frame's `habits`); m.walked the places it walked to; m.portrait null | { state, pose, place, crate, start, at, digest }; digest: the first 16 hex of the SHA-256 of the 528×392 RGBA of the portrait's opening, written only by a rule when the source lands (not yet written in play)
 //   st.face           the species' face in the book: { "<species>": mibiId }   (library.mjs)
 import { frameOf } from "./genome.mjs";
-import { mibiById, speciesOf, mergeCare, bayCrates, docked, logEv, plural, clamp, habitsOf, placesOf, frameFor, carriedIds, noteCarried, mibiStage, dockKey, redock, DEFAULT_SETTINGS } from "./state.mjs";
+import { mibiById, speciesOf, mergeCare, bayCrates, docked, logEv, plural, clamp, habitsOf, placesOf, frameFor, carriedIds, noteCarried, mibiStage, dockKey, DEFAULT_SETTINGS } from "./state.mjs";
 import { fieldGuide } from "./library.mjs";
 import { poseFor, HABIT_POSE } from "./layered-stand.mjs";
 import { parentsOf, crossDepth, walkMemo } from "./lineage.mjs";
@@ -130,18 +130,10 @@ export function checkWelcome(st, now = Date.now(), home = []) {
   return grantSitting(st, "welcome", null, now);
 }
 // The dock, with the welcome: the Companion docks, what came home is recorded (habits, places), and the first walk home gives the welcome.
-export function dock(st, sv, settings = DEFAULT_SETTINGS, now = Date.now()) {
-  const r = dockKey(st, sv, settings, now);
+export function dock(st, sv, settings = DEFAULT_SETTINGS, now = Date.now(), again = false) {
+  const r = dockKey(st, sv, settings, now, again);
   r.back = noteCarried(st, sv, now);   // R4b: a traveller that left the carried set since the last read is a fresh arrival (roomSince = now)
   if (r.ok && r.docked) r.welcome = checkWelcome(st, now, r.home || []);
-  return r;
-}
-// The expedition ended while docked: the crate crosses as at a dock (state.mjs redock); { ok: false } when nothing is due.
-export function redockNow(st, sv, settings = DEFAULT_SETTINGS, now = Date.now()) {
-  const r = redock(st, sv, settings, now);
-  if (!r.ok) return r;
-  r.back = noteCarried(st, sv, now);
-  r.welcome = checkWelcome(st, now, r.home || []);
   return r;
 }
 // The save read while docked (the other page wrote it, or the page loaded): the care that came home, and the welcome if a mibi came home from a walk.

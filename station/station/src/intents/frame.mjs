@@ -108,10 +108,9 @@ function benchAfter(h, docked) {
 export function dock(h, fromIdle = false, keysElsewhere = false) {
   return docking(h, T.dock(h.st, h.sv, h.settings, h.now()), fromIdle);
 }
-// The Companion's expedition ended while it sits docked: its sealed crate crosses as if it had docked now (the same arrival). Returns the result, { ok: false } when nothing was due.
+// The Companion's expedition ended while it sits docked and its sealed crate waits (core.mjs redockEnded asks): the crate crosses as if it had docked now (the same arrival).
 export function redock(h, fromIdle = false) {
-  const r = T.redockNow(h.st, h.sv, h.settings, h.now());
-  return r.ok ? docking(h, r, fromIdle) : r;
+  return docking(h, T.dock(h.st, h.sv, h.settings, h.now(), true), fromIdle);
 }
 function docking(h, r, fromIdle) {
   if (!r.ok) { h.say(r.msg); return r; }
