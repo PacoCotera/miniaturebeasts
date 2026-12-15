@@ -57,7 +57,8 @@ function in_sight(game, pl, i) {
 export function feed_sees(game, id) {
   const pl = game_here(game);
   for (let i = 0; i < pl.cr_n; i++) {
-    if (pl.cr_id[i] === id && pl.cr_hide[i] === 0 && in_sight(game, pl, i) && camera_shown_has(game, pl.cr_x[i], pl.cr_y[i]) === 1) return 1;
+    const here = pl.cr_id[i] === id && pl.cr_hide[i] === 0 && in_sight(game, pl, i);
+    if (here && camera_shown_has(game, pl.cr_x[i], pl.cr_y[i]) === 1) return 1;
   }
   return 0;
 }

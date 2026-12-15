@@ -1,10 +1,15 @@
 // The rest at camp inside the one game record (state/game.mjs holds it as g.rest): the hold that lasts across frames (rules/keep.mjs).
 // on: 1 while slices remain; slot: the creature it holds on, its place in the place's list, or -1 for none (the menu's Wait); from: the
-// light spent when it began; left: the light it runs for. Run-time, not saved: a reload in the middle of a rest finds none, as the
-// reference's closure is gone. Nothing outside this file assigns to them.
+// light spent when it began; left: the light it runs for; idle: 1 when the idle Keep still (nobody to hold on) rests too, 0 for
+// the reference's one wait (the parity players set it, parity/start.mjs). Run-time, not saved: a reload in the middle of a rest finds
+// none, as the reference's closure is gone. Nothing outside this file assigns to them.
 
 export function rest_new() {
-  return { on: 0, slot: -1, from: 0, left: 0 };
+  return { on: 0, slot: -1, from: 0, left: 0, idle: 1 };
+}
+
+export function rest_idle_set(rest, idle) {
+  rest.idle = idle;
 }
 
 // A rest begins at `spent` light: on creature `slot` (-1: none) and for `left` light.

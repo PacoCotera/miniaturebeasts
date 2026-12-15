@@ -7,7 +7,7 @@ import { TILE, CAM_MARGIN, VIEW_W, VIEW_H, APRON } from '../data/walk.mjs';
 const ANCHOR_MAX = 8;
 
 export function camera_new() {
-  return { ix: -1, iy: -1, x: 0, y: 0, ax: new Int32Array(ANCHOR_MAX), nx: 0, ay: new Int32Array(ANCHOR_MAX), ny: 0 };
+  return { ix: -1, iy: -1, x: 0, y: 0, w: 0, h: 0, ax: new Int32Array(ANCHOR_MAX), nx: 0, ay: new Int32Array(ANCHOR_MAX), ny: 0 };
 }
 
 // The rests along one axis: travel T = the place's size minus the view's, view size V. Writes them to out and returns how many.
@@ -38,6 +38,8 @@ function axis_rest(rests, count, i, lo, view) {
 
 // Follows the explorer on tile (tx, ty) of the picture (apron included). Sets cam.x and cam.y, the view's top-left in picture pixels.
 export function camera_follow(cam, pic_w, pic_h, tx, ty) {
+  cam.w = pic_w;
+  cam.h = pic_h;
   cam.nx = anchors_make(cam.ax, pic_w - VIEW_W, VIEW_W);
   cam.ny = anchors_make(cam.ay, pic_h - VIEW_H, VIEW_H);
   const x0 = tx * TILE;
@@ -65,22 +67,12 @@ export function camera_first_shows(pic_w, pic_h, hero, at) {
   return x * TILE >= cam.x && (x + 1) * TILE <= cam.x + VIEW_W && y * TILE >= cam.y && (y + 1) * TILE <= cam.y + VIEW_H ? 1 : 0;
 }
 
-// The page's own camera of the place he stands in (main.mjs gives it once the place is drawn), so a rule can ask what the picture shows now.
-const shown = { cam: null, slot: -1, pic_w: 0, pic_h: 0 };
-
-export function camera_shown_set(slot, cam, pic_w, pic_h) {
-  shown.cam = cam;
-  shown.slot = slot;
-  shown.pic_w = pic_w;
-  shown.pic_h = pic_h;
-}
-
-// Is the whole of place tile (x, y) in the picture the page shows now, the camera followed to where he stands? 1 when the page has given no
-// camera for this place (a rule run without a page asks the walk view's window instead).
+// What the page shows now: is the whole of the place's tile (x, y) in the picture, the page's camera (game.cam) followed to where he
+// stands? 1 when the game has none (a rule run without a page asks the walk view's window instead).
 export function camera_shown_has(game, x, y) {
-  if (shown.cam === null || shown.slot !== game.slot) return 1;
-  const cam = shown.cam;
-  camera_follow(cam, shown.pic_w, shown.pic_h, game.x + APRON, game.y + APRON);
+  const cam = game.cam;
+  if (cam === null) return 1;
+  camera_follow(cam, cam.w, cam.h, game.x + APRON, game.y + APRON);
   const px = (x + APRON) * TILE;
   const py = (y + APRON) * TILE;
   return px >= cam.x && px + TILE <= cam.x + VIEW_W && py >= cam.y && py + TILE <= cam.y + VIEW_H ? 1 : 0;

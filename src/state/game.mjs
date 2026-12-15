@@ -52,6 +52,7 @@ function parts_new() {
     // writer: game_set_world. The seed's land, read-only (state/world.mjs): the world turn reads the realm's edges and the far stones from
     // it. Null in a game made without one.
     world: null,
+    cam: null,                    // writer: game_set_cam. The page's camera of his place, run-time only (rules/camera.mjs camera_shown_has)
     book: book_new(),             // the Log's rows (state/book.mjs); the save record holds them (store/save/record-pages.mjs)
     hold: hold_new(),             // what is carried (state/hold.mjs holds its writers)
     // what each place keeps (state/place.mjs), by realm cell; the last is the "no place" record. Read the one he is in through game_here.
@@ -145,6 +146,11 @@ function expedition_new() {
 // The seed's land the game is played on (never changed by the game).
 export function game_set_world(game, world) {
   game.world = world;
+}
+
+// The page's camera of the place he stands in (main.mjs sets it at each draw).
+export function game_set_cam(game, cam) {
+  game.cam = cam;
 }
 
 export function game_new() {

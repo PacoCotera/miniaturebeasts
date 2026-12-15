@@ -109,8 +109,8 @@ export function goal_fill(out, game) {
   const id = follow_best(game);
   if (id < 0) return;
   out.goal_id = id;
-  // a Loika fed today stays the line's until her pod is taken, where it can say where she sleeps (her pod lies, or he is in her bed's place);
-  // from anywhere else it falls through to the last-seen line, as it was, and never reads a bare "Tonight she sleeps"
+  // a Loika fed today stays the line's until her pod is taken, where it can say where she sleeps (her pod lies, or he is in her bed's
+  // place); from anywhere else it falls through to the last-seen line, as it was, and never reads a bare "Tonight she sleeps"
   if (game.night.fed[id]) {
     if (goal_fed_fill(out, game, id) === 0) last_seen_fill(out, game, id);
     return;

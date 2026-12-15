@@ -10,7 +10,8 @@ import { press_action } from './press.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { walk_arrive } from './walk.mjs';
 import {
-  game_new, game_set_cell, game_set_phase, game_set_pos, game_set_facing, game_set_carry, game_set_walked, game_set_msg, game_light_spend, game_here, game_place,
+  game_new, game_set_cell, game_set_phase,
+  game_set_pos, game_set_facing, game_set_carry, game_set_walked, game_set_msg, game_light_spend, game_here, game_place,
 } from '../state/game.mjs';
 import { night_met_add, night_fed_add, night_home_set, night_set_confirm, day_part } from '../state/night.mjs';
 import { hold_pod_put_her, podw_put_her } from '../state/hold.mjs';
@@ -29,7 +30,8 @@ import { DIR_UP, DIR_LEFT, DIR_RIGHT, FEAT_BUSH, WAY_N, WAY_S, WAY_SW, WAY_E } f
 import { MAP_W } from '../data/expedition.mjs';
 import { FEAT_CUP, FEAT_STONE, FEAT_MARK } from '../data/pieces.mjs';
 import {
-  ACT_CONFIRM, CHECK_NONE, CHECK_PICK, CHECK_PUSH, CHECK_STILL, CHECK_TAKE_DEW, CHECK_TAKE_CHARGE, CHECK_READ_MARK, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_LAST, GOAL_HOME, GOAL_TARGET, MSG_NONE, MSG_PUSH_MAT,
+  ACT_CONFIRM, CHECK_NONE, CHECK_PICK, CHECK_PUSH, CHECK_STILL, CHECK_TAKE_DEW, CHECK_TAKE_CHARGE, CHECK_READ_MARK, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_LAST,
+  GOAL_HOME, GOAL_TARGET, MSG_NONE, MSG_PUSH_MAT,
 } from '../data/codes.mjs';
 import { replay_play, SLAB_REPLAYS } from '../../parity/replay-kit.mjs';
 

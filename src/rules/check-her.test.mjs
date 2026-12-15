@@ -10,6 +10,7 @@ import {
   game_new, game_here, game_set_pos, game_set_cell, game_set_carry, game_set_phase, game_set_out, game_light_spend,
 } from '../state/game.mjs';
 import { night_met_add, night_fed_add } from '../state/night.mjs';
+import { rest_idle_set } from '../state/rest.mjs';
 import { dock_known_add } from '../state/dock.mjs';
 import { sites_new } from '../state/sites.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
@@ -66,6 +67,9 @@ test('at camp by day the hold and the idle button read "until <part>"; at night,
   const idle = { ...lone.front, kind: FRONT_NONE };
   assert.equal(check_label(lone.game, lone.lv, idle, CHECK_STILL), CHECK_KEEP_TO);   // nobody to hold on: the rest to the next part
   assert.equal(check_label_slot(), -1);
+  rest_idle_set(lone.game.rest, 0);
+  assert.equal(check_label(lone.game, lone.lv, idle, CHECK_STILL), CHECK_STILL);   // the reference's one wait, as the parity players set it
+  rest_idle_set(lone.game.rest, 1);
   game_light_spend(lone.game, 560);
   assert.equal(check_label(lone.game, lone.lv, idle, CHECK_STILL), CHECK_STILL);   // night: one wait
   game_set_out(lone.game, lone.game.cell + 1, 0);

@@ -1,7 +1,7 @@
 // Keeping still on a creature is one act (the reference's keepStill, holdStill and holdRun, index.html f901589 :2052-2067 and
 // src/logic/ease.mjs): the note (one light), then the hold, then the note's line put on the box last so it stands over the hold's.
-// The hold is one beat while the habit of the one he is on plays; else waits until a stop, KEEP_MAX at most, the stops tested after each wait
-// in this order: her ease is not what it was when the hold began, a tell started or ended in his sight, the rain over the place started
+// The hold is one beat while the habit of the one he is on plays; else waits until a stop, KEEP_MAX at most, the stops tested after each
+// wait in this order: her ease is not what it was when the hold began, a tell started or ended in his sight, the rain over the place started
 // or stopped, the part of day changed. The plain hold is a loop inside one press: nothing of it is kept in the game.
 // At camp by day (keep_rest_left) the hold is a rest to the next part's first light, run in slices of KEEP_MAX: the first in the press, the
 // others one a frame (keep_rest_next, while game.rest.on), the keys waiting; a strike waiting to land and a lost plate end it too.
@@ -109,8 +109,8 @@ function keep_waits(game, lv, places, i, offered) {
   return KEEP_TEN;
 }
 
-// The light a hold at camp runs for: from dawn through dusk, to the next part of day's first light; 0 anywhere else and at night, where a hold
-// is KEEP_MAX at most. (The reference stopped the rest at dusk; a dusk of 50 light was 50 presses of one light.)
+// The light a hold at camp runs for: from dawn through dusk, to the next part of day's first light; 0 anywhere else and at night, where a
+// hold is KEEP_MAX at most. (The reference stopped the rest at dusk; a dusk of 50 light was 50 presses of one light.)
 export function keep_rest_left(game) {
   return end_can_send(game) === 1 ? keep_part_left(game) : 0;
 }
