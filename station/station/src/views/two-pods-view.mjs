@@ -18,7 +18,9 @@ function wordAt(word, zone, model) {
 export function twoPods(model, zone, strings, pair) {
   const { st, settings } = model, { chosen, now } = pair;
   const one = S.crossCost(settings, 1), both = S.crossCost(settings, 2), short = !S.canPay(st, both.e, both.d, both.s);
-  const word = short ? (both.s > st.s ? fill(strings.twoShort, { n: both.s - st.s }) : shortWords(st, strings, both)) : fill(strings.two, { more: both.s - one.s });
+  const word = short
+    ? (both.s > st.s ? fill(strings.twoShort, { more: both.s - st.s }) : shortWords(st, strings, both))
+    : fill(strings.two, { more: both.s - one.s });
   const rest = chosen ? fill(strings.twoRest, { minutes: S.restAfterPairing(st, pair.first, pair.second, 2, now) }) : "";
   return { chosen, label: wordAt(word, zone, model), rest, rect: [...zone.rect, zone.radius], area: { id: "two", rect: zone.rect }, pods: chosen ? 2 : 1 };
 }
