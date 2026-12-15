@@ -29,8 +29,8 @@ export function her_new() {
     // goal band's arrow points at it (the reference's S.seenAt[id].x, y), never at her live place. -1 for none
     last_tile: new Int16Array(ID_MAX).fill(-1),
     // writer: her_prints_put, her_seen_put, her_heard_put, her_seen_clear. The ids for whom last_tile is where her prints lead (the lead
-    // moved on from an empty spot), not where she was seen or heard: the line then reads "her prints lead <side>". Not saved: a loaded
-    // game reads "last seen" there.
+    // moved on from an empty spot), not where she was seen or heard: the line then reads "her prints lead <side>". Not saved, so a
+    // loaded game reads "last seen" there.
     prints: new Set(),
     // writer: her_follow_put. The Loika the goal follows (the reference's S.follow): the one he last faced, watched or noted; -1 for none
     follow: -1,

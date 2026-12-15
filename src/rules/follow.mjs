@@ -239,9 +239,9 @@ function prints_due(game, lv, id) {
 // (her own tile when she is nearer), the nearest tile he can reach on that way; -1 for none.
 function prints_tile(lv, sx, sy, cx, cy) {
   const dist = cheb(sx, sy, cx, cy);
-  for (let t = Math.min(dist, PRINTS_REACH); t > 0; t--) {
-    const x = sx + Math.round(((cx - sx) * t) / dist);
-    const y = sy + Math.round(((cy - sy) * t) / dist);
+  for (let along = Math.min(dist, PRINTS_REACH); along > 0; along--) {
+    const x = sx + Math.round(((cx - sx) * along) / dist);
+    const y = sy + Math.round(((cy - sy) * along) / dist);
     if (lv === null || lv.grid.reach[y * lv.grid.width + x] !== 0) return y * 256 + x;
   }
   return -1;

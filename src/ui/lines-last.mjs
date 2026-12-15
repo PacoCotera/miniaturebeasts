@@ -15,8 +15,8 @@ function lead_word(st) {
 
 // The line for Loika `st.goal_id` seen `st.goal_way` of where he stands, in the place called `st.goal_name` (empty when it has no name).
 // Full: "Sorrel · last seen west, in the meadow"; the way alone when the full does not fit the band; "here" for the tile he stands on; the
-// place alone when the way is not known; her name alone when neither is. With her prints leading (st.goal_prints): "Sorrel · her prints
-// lead west".
+// place alone when the way is not known; her name alone when neither is. With her prints leading (st.goal_prints) the words are "her
+// prints lead west", as the heard line's are "heard to the west".
 export function lines_last(st) {
   const name = loika_name(st.names, st.goal_id);
   const lead = lead_word(st);
