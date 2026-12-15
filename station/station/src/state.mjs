@@ -1560,7 +1560,7 @@ export const pageLensed = (m, t) => !!pageOf(m).carried[t.id];
 // ✓ can point the lens at a trait once: its chapter is read, it is known whole, and it has not been lensed yet
 export const canLens = (mibi, chapter, trait) =>
   !pageOf(mibi).carried[trait.id] && pageRead(mibi).includes(chapter.id) && pageKnown(mibi, trait) >= 1;
-// Care (S5): the FIRST lens in each chapter of her page is free; each further one in that chapter uses up one of her care samples (m.samples).
+// Care (S5): the FIRST lens in each chapter of her page is free; each further one in it uses up one of her care samples (m.samples).
 // Which lens was the free one needs no saving: a chapter with any trait already lensed has had it (an older save keeps what it showed).
 export const lensIsFree = (m, ch) => !ch.traits.some((x) => pageOf(m).carried[x.id]);
 export const lensSamples = (m) => (Array.isArray(m.samples) ? m.samples.length : 0);

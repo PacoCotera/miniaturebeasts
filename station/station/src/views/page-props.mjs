@@ -281,6 +281,11 @@ function railStage(spec, req, mibi, Sg, lane) {
   return { cells, stage, Wd, Rw, hand, ch };
 }
 
+// The foot of her chapter: ✓ Lens (free, or "uses a tuft" past the chapter's first), or the held row and why it is held (care.json).
+const lensLine = (mibi, ch, sc, Sg) => ({
+  ok: sc.lens && !sc.held ? C.lensWord(mibi, ch, Sg.hintLens) : null,
+  back: S.cap(mibi.name), subject: sc.held ? C.SPEC.strings.lensHeld : "", need: "",
+});
 // The page's view: { mode: "page", page: {...}, line, targets, cur, requests }
 export function pageView(view, m, spec, req) {
   const { st, ui } = m, Sg = spec.strings.read, mibi = S.mibiById(st, ui.page);
@@ -289,7 +294,11 @@ export function pageView(view, m, spec, req) {
     if (ui.at === "board" && fr0) {
       const b = boardScreen(view, m, spec, req, mibi, fr0); view.page = b.page; view.areas = b.areas;
       view.line = { ok: null, back: S.cap(mibi.name), subject: "", need: "" }; view.targets = [{ id: "trait", group: "trait" }]; view.cur = "trait"; view.resolve = {}; return view; }
-    if (ui.at === "scale" && ch0) { const sc = scaleScreen(view, m, spec, req, mibi, fr0, ch0), hand = chs0.indexOf(ch0); view.page = sc.page; view.areas = sc.areas; view.line = { ok: sc.lens && !sc.held ? C.lensWord(mibi, ch0, Sg.hintLens) : null, back: S.cap(mibi.name), subject: sc.held ? C.SPEC.strings.lensHeld : "", need: "" }; view.targets = chs0.map((c, i) => ({ id: "rail." + i, group: "rail", index: i })); view.cur = "rail." + hand; view.resolve = {}; return view; } }
+    if (ui.at === "scale" && ch0) {
+      const sc = scaleScreen(view, m, spec, req, mibi, fr0, ch0), hand = chs0.indexOf(ch0);
+      view.page = sc.page; view.areas = sc.areas; view.line = lensLine(mibi, ch0, sc, Sg);
+      view.targets = chs0.map((c, i) => ({ id: "rail." + i, group: "rail", index: i }));
+      view.cur = "rail." + hand; view.resolve = {}; return view; } }
   const { cells, stage, Wd, Rw, hand, ch } = railStage(spec, req, mibi, Sg, ui.lane);
   const name = S.cap(mibi.name);
   const sample = C.pageSample(mibi);
