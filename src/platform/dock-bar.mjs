@@ -13,6 +13,15 @@ function pick(name, on_tab) {
   on_tab(name);
 }
 
+// A click on the page's ground (the bar's empty part, the stage round the Station's face): the keys go back to the device in view,
+// unless the click is on a button, label, field, dialog or Options, which keep what they do.
+function empty_click_bind(on_keys) {
+  document.addEventListener('click', (event) => {
+    const keeps = 'button, label, input, textarea, select, dialog, [role="button"], #options';
+    if (event.target instanceof Element && event.target.closest(keeps) === null) on_keys();
+  });
+}
+
 // ids are the page's element ids; on_tab(name) takes 'companion' or 'station'; on_dock() the Dock control pressed;
 // on_keys() after it, to give the keys to the device in view.
 export function bar_open(on_tab, on_dock, on_keys) {
@@ -25,8 +34,9 @@ export function bar_open(on_tab, on_dock, on_keys) {
     el[id] = document.getElementById(id);
   el.companion = el['tab-companion'];
   el.station = el['tab-station'];
-  el.companion.addEventListener('click', () => { pick('companion', on_tab); el.companion.blur(); });
-  el.station.addEventListener('click', () => { pick('station', on_tab); el.station.blur(); });
+  el.companion.addEventListener('click', () => { pick('companion', on_tab); el.companion.blur(); on_keys(); });
+  el.station.addEventListener('click', () => { pick('station', on_tab); el.station.blur(); on_keys(); });
+  empty_click_bind(on_keys);
   el['dock-key'].addEventListener(
     'click', () => { if (el['dock-key'].getAttribute('aria-disabled') !== 'true') on_dock(); el['dock-key'].blur(); on_keys(); }
   );
