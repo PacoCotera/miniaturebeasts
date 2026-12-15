@@ -59,11 +59,11 @@ function card_press(game, action) {
 function watch_move(game, held, slot, nearer) {
   const lv = held.lv[game.slot];
   const steps = watch_read(game, lv, slot).noted === 1 ? watch_leap(game, lv, slot, nearer) : 1;
-  for (let n = 0; n < steps; n++) {
-    const s = watch_slot(game, watch_id());
-    if (game.cell !== watch_cell() || s === WATCH_NONE) return;
+  for (let done = 0; done < steps; done++) {
+    const at = watch_slot(game, watch_id());
+    if (game.cell !== watch_cell() || at === WATCH_NONE) return;
     game_set_gait(game, GAIT_CREEP);
-    expedition_press(game, held, watch_step(game, s, nearer));
+    expedition_press(game, held, watch_step(game, at, nearer));
   }
 }
 

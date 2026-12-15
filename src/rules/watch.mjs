@@ -68,12 +68,12 @@ export function watch_leap(game, lv, i, nearer) {
   if (goal < RANGE_FAR || goal > RANGE_NEAR) return 0;
   let x = game.x;
   let y = game.y;
-  for (let n = 1; n <= LEAP_MAX; n++) {
+  for (let steps = 1; steps <= LEAP_MAX; steps++) {
     const dir = walk_dir_of(step_act(cx - x, cy - y, nearer));
     if (walk_check(lv, x, y, dir) !== WHY_OPEN) return 0;
     x += DIR_DX[dir];
     y += DIR_DY[dir];
-    if (note_range(cheb(cx, cy, x, y)) === goal) return n;
+    if (note_range(cheb(cx, cy, x, y)) === goal) return steps;
   }
   return 0;
 }
