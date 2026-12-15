@@ -65,19 +65,26 @@ test("the pairing screen names its price in the top bar's signs, from crossCost,
   const { st, a, ps } = world(41), Z = pods.regions.page.pair, ui = { view: "pair", pair: { aId: a.id, bId: ps[0] } };
   const c = S.crossCost(settings), at = (m) => podsBuild(m, pods).page.scale.texts.find((t) => t.x === Z.kinLine.x && t.base === Z.kinLine.baseline);
   const line = () => at(model(st, ui));
-  assert.equal(line().text, `⚡ ${c.e} ❀ ${c.s} · ${podsBuild(model(st, ui), pods).pairing.readout.pod}`, "the price, then how long");
+  assert.equal(line().text, `❀ ${c.s} · ${podsBuild(model(st, ui), pods).pairing.readout.pod}`, "the price, then how long");
+  assert.ok(!/⚡/.test(line().text), "no Energy in the price")
   const free = { ...model(st, ui), settings: { ...settings, economy: "free" } }, t = at(free);
   assert.ok(/^Its pod grows/.test(t.text), "a free pairing names no price: " + t.text);
-  st.e = c.e - 1; assert.equal(line().text, "Needs 1 Energy more", "short: the line says so before the press");
+  st.e = 0;
+  assert.ok(!/Needs/.test(line().text), "no Energy held: a pairing needs none");
+  st.e = 9;
+  st.s = c.s - 1;
+  assert.equal(line().text, "Needs 1 Essence more", "short: the line says so before the press")
 });
 
-test("item 6: a refused Pair them reads on the screen's line, with no plate and nothing spent (short of Energy)", () => {
+test("item 6: a refused Pair them reads on the screen's line, with no plate and nothing spent (short of Essence)", () => {
   const { st, a, ps } = world(41), ui = { pods: {}, hab: { id: null }, screen: "habitat" }, { h, said } = fake(st, ui);
-  openPair(h, a); st.e = 0; const was = [st.e, st.d, st.s, st.tray.length];
+  openPair(h, a); st.s = 0; const was = [st.e, st.d, st.s, st.tray.length];
   const before = podsBuild(model(st, ui.pods), pods).line; assert.equal(before.ok, "Pair them"); assert.ok(!before.need, "no reason before the press");
   pairIntent(h, "rail.0", "confirm");
   assert.deepEqual([st.e, st.d, st.s, st.tray.length], was, "nothing spent, no pod"); assert.equal(said.length, 0, "no message plate over a page screen"); assert.equal(ui.pods.view, "pair");
-  const shown = podsBuild(model(st, ui.pods), pods).page.scale.texts.map((t) => t.text); assert.ok(shown.includes("Needs 1 Energy more") && !shown.some((t) => /⚡/.test(t)), "the page says why on the takes line: " + shown.filter((t) => /Needs|Pair/.test(t)).join(" | "));
+  const shown = podsBuild(model(st, ui.pods), pods).page.scale.texts.map((t) => t.text);
+  const says = shown.filter((t) => /Needs|Pair/.test(t)).join(" | ");
+  assert.ok(shown.includes("Needs 1 Essence more") && !shown.some((t) => /⚡/.test(t)), "the page says why on the takes line: " + says)
   assert.ok(shown.includes("Pair them"), "the word stays where it was");
   const after = podsBuild(model(st, ui.pods), pods).line; assert.match(after.need, /\S/, "the reason is on the line"); pairIntent(h, "rail.0", "step:right"); assert.ok(!podsBuild(model(st, ui.pods), pods).line.need, "a new pick clears it"); console.log("refusal line: " + after.need);
 });
@@ -117,8 +124,12 @@ test("◀ ▶ pick the second mibi; ✓ Pair them makes a pod on the shelf and o
   const { st, a, ps } = world(41), ui = { pods: {}, hab: { id: null }, screen: "habitat" }, { h, said } = fake(st, ui);
   openPair(h, a); assert.equal(ui.pods.view, "pair"); assert.equal(ui.pods.pair.bId, ps[0]); assert.equal(ui.screen, "pods");
   if (ps.length > 1) { pairIntent(h, "rail.0", "step:right"); assert.equal(ui.pods.pair.bId, ps[1]); pairIntent(h, "rail.0", "step:left"); assert.equal(ui.pods.pair.bId, ps[0]); }
-  const e0 = st.e; pairIntent(h, "rail.0", "confirm");
-  assert.equal(st.tray.length, 1); assert.ok(st.e < e0); assert.equal(ui.pods.view, "nursery"); assert.equal(said.length, 0, "no plate over a page screen");
+  const e0 = st.e, s0 = st.s; pairIntent(h, "rail.0", "confirm");
+  assert.equal(st.tray.length, 1);
+  assert.equal(st.e, e0, "no Energy spent");
+  assert.equal(st.s, s0 - 1);
+  assert.equal(ui.pods.view, "nursery");
+  assert.equal(said.length, 0, "no plate over a page screen")
   openPair(h, a); pairIntent(h, "rail.0", "back"); assert.equal(ui.screen, "habitat"); assert.equal(ui.hab.id, a.id);
 });
 

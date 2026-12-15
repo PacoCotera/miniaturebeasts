@@ -229,7 +229,7 @@ test("restOf (R1): the worked example: four diurnal residents settle across the 
   assert.deepEqual(Object.values(restOf(here, hm(6, 30), REST)), ["awake", "awake", "awake", "awake"], "06:30 all diurnal awake");
 });
 test("B4: two adults at home that could cross are a need above new pods and a pod that can be incubated; short of the price it says what is missing; it names the pair and its ✓ goes to Cross", () => {
-  assert.deepEqual(S.crossCost(settings), { e: 1, s: 1, d: 0 }, "a cross is 1 Energy and 1 Essence");
+  assert.deepEqual(S.crossCost(settings), { e: 0, s: 1, d: 0 }, "a cross is 1 Essence and no Energy");
   const st = world(); dock(st); const r = S.seedAdults(st, "S01", 5, 2, settings), [a, b] = r.mibis; const p = pod(st, "S01", 5, false); p.seen = 0;
   const needs = () => homeNeeds(st, sv0(), settings, {}, Date.now() + 1000);
   assert.deepEqual(needs().map((n) => n.key), ["pair", "newPods"], "above the new pods");

@@ -27,7 +27,7 @@ export const SAVE_KEY = "mbrw-save-v8", SAVE_V = 10, SAVE_VS = [10], V7_KEY = "m
 export const OLD_SAVE_KEYS = ["mbrw-exploration-v1", "mbrw-exploration-v2", "mbrw-exploration-v3", "mbrw-exploration-v4", "mbrw-exploration-v5", "mbrw-exploration-v6", V7_KEY];
 export const DEV_KEY = "mbrw-station-dev";
 // The decided prices.
-export const PRICE = { identify: 1 /* Data: ◆1, always, no free first one (owner 2026-10-11 15:20) */, readTrait: 1, change: 1, growE: 2, growS: 4, crossE: 1, crossS: 1 /* a pairing costs 1 Energy and 1 Essence (price sheet, economy-tuning-1) */, secondS: 2 /* a second pod from the same pairing: 2 Essence more (owner 2026-12-14 "yes to both") */, mend: 1, tier2E: 12, tier2D: 4 };
+export const PRICE = { identify: 1 /* Data: ◆1, always, no free first one (owner 2026-10-11 15:20) */, readTrait: 1, change: 1, growE: 2, growS: 4, crossE: 0, crossS: 1 /* a pairing costs 1 Essence and no Energy (owner 2026-12-15 "ok" to the S1b price sheet) */, secondS: 2 /* a second pod from the same pairing: 2 Essence more (owner 2026-12-14 "yes to both") */, mend: 1, tier2E: 12, tier2D: 4 };
 // Letting a pod go and releasing a mibi pay nothing (owner 2026-10-28 20:42 and 23:16): there is no price for them here.
 // Pods at home: no rack and no cap (owner 2026-10-28 20:26, 20:36). Every pod brought home is in st.tray, in the order it came; st.waiting stays in the save's shape, always empty.
 // A pod keeps POD_LIFE world turns after it comes home; world turns move only with expeditions (the pod inventory's design; all tune).
@@ -125,7 +125,7 @@ export function freshSt(wid, turn, now = Date.now()) {
   return installBud({ schema: ST_SCHEMA, wid: wid == null ? null : wid, at: now, turn: turn || 0, e: START.e, d: START.d, s: START.s,
     tray: [], waiting: [], samples: [], accepted: [], devBay: [], known: [], met: [], knownIds: [], metIds: [], readOnce: {}, guide: {}, libSeen: {}, readEver: false, freeId: false, firstMibi: true,
     mibis: [], nextMibi: 1, nameN: 0, namesUsed: [], bud: null, rooms: 1, sheds: [], sitting: null, moments: {}, welcomeGiven: false, owed: [], doorAt: null, wish: {}, face: {}, sittingCrates: [], outbox: [],
-    dock: { docked: false, at: now }, dockN: 0, carryReqs: [], carrySeq: 0, carryRefusedSeen: 0, probe: null, mendFull: false, returned: [], log: [], dried: [], mapSeen: null, mapSeenExp: null, landSeed: seedFromText("land:" + wid + ":" + now) >>> 0, eldersByFamily: true });   // eldersByFamily: a new game never holds an elder of the old turn clock (normalize keepOldElders runs once, on a save without it); landSeed: your land's own seed, made at the first run and kept (land.mjs); an older save gets one when it is first read
+    dock: { docked: false, at: now }, dockN: 0, carryReqs: [], carrySeq: 0, carryRefusedSeen: 0, probe: null, mendFull: false, watchDay: "", returned: [], log: [], dried: [], mapSeen: null, mapSeenExp: null, landSeed: seedFromText("land:" + wid + ":" + now) >>> 0, eldersByFamily: true });   // eldersByFamily: a new game never holds an elder of the old turn clock (normalize keepOldElders runs once, on a save without it); landSeed: your land's own seed, made at the first run and kept (land.mjs); an older save gets one when it is first read
 }
 // Her diary (land-diary-1): one small entry for each thing that mattered, kept on the mibi in the save:
 // { kind, turn, at (ms, when the clock is set), ...what }. Nothing is ever cut; the words are made when it is shown
@@ -675,14 +675,18 @@ export function watchResident(st, m, habit, focusedMs) {
 }
 
 // --- Data for a watch (the owner's rule, 2026-11-03: Data comes only when something happens; the price sheet, economy-tuning-1) -----------------------------------------
-// A watch of a resident at home pays HABIT_DATA, at most once a day (the Station's day is its world turn, st.turn). A habit never seen before always pays its one, and counts as that day's one.
-// The day's one is kept in memory only, like the watch clock: nothing is added to the save.
+// A watch of a resident at home pays HABIT_DATA, at most once a real local calendar day (owner 2026-12-15 "ok" to the S1b price sheet).
+// A habit never seen before always pays its one, and counts as that day's one.
+// The day it last paid is kept in the save (st.watchDay, "YYYY-MM-DD"; an older save has none and pays on its first watch),
+// so a dock or a reload does not pay again.
 export const HABIT_DATA = 1;
-const paidDay = new WeakMap();   // st -> the world turn a watch last paid, never saved
-const paidToday = (st) => paidDay.get(st) === (st.turn | 0);
+const pad2 = (num) => String(num).padStart(2, "0");
+const dayKey = () => { const day = new Date(Date.now()); return day.getFullYear() + "-" + pad2(day.getMonth() + 1) + "-" + pad2(day.getDate()); };
+const paidToday = (st) => st.watchDay === dayKey();
+const markPaid = (st) => { st.watchDay = dayKey(); };
 // A habit seen at home: recordHabit says ok for a first sighting and that pays. (A habit the Companion's mibi did on a walk is recorded at the dock and is paid in the walk's yield, not here.)
 export function seeAtHome(st, m, habit) {
-  const r = recordHabit(st, m, habit); if (r.ok) { st.d += HABIT_DATA; paidDay.set(st, st.turn | 0); }
+  const r = recordHabit(st, m, habit); if (r.ok) { st.d += HABIT_DATA; markPaid(st); }
   return r;
 }
 const watchClocks = new WeakMap();   // st -> { id: ms }, never saved
@@ -700,7 +704,7 @@ function tickWatchClock(st, mibi, dtMs, need) {
 function payWatch(st, mibi, habit) {
   if (habit) { const seen = seeAtHome(st, mibi, habit); return { ok: true, done: true, earned: seen.ok ? HABIT_DATA : 0, habit: seen.ok ? habit : null }; }
   if (paidToday(st)) return { ok: true, done: true, earned: 0, habit: null };
-  st.d += HABIT_DATA; paidDay.set(st, st.turn | 0);
+  st.d += HABIT_DATA; markPaid(st);
   return { ok: true, done: true, earned: HABIT_DATA, habit: null };
 }
 // Whether a watch of this resident has anything left to pay now: a habit not yet seen, or the day's one unpaid.

@@ -324,11 +324,19 @@ test("T-219 case 6: with the free preset Hatch now hatches with no price, and th
   const free = { ...settings, instantGrowPreset: "free" }, st = twin(), s0 = [st.e, st.d, st.s], r = S.instantGrow(st, free, T0 + MIN);
   assert.equal(r.ok, true); assert.deepEqual([st.e, st.d, st.s], s0); assert.equal(st.bud, null); assert.equal(st.log.at(-1), hatchLog(st, r.mibi, S.spendText(0, 0, 0))); assert.ok(st.log.at(-1).endsWith(" · free"));
 });
-test("economy-tuning-1: a watch with every habit seen pays 1 Data, at most once a day; a new habit still pays and counts as the day's one", () => {
-  const st = bench(), [m] = st.mibis, fr = frameOf("S01"); m.habits = fr.habits.filter((h) => !["calm", "tiptoe", "stone-sense", "slab-lift", "break-through", "bank-dig", "high-look", "ride-current", "pod-carry", "dew-find", "find-hug", "fog-lift", "fog-wait", "catch-strike", "beacon-sit", "wind-stream", "wave-hello", "hop-down"].includes(h)); st.turn = 4;
-  assert.equal(watchFor(st, m, 60000).earned, 1, "the first watch of the day pays"); assert.equal(st.d, 1);
-  assert.equal(watchFor(st, m, 60000).earned, 0, "the second watch the same day pays nothing"); assert.equal(st.d, 1);
-  st.turn = 5; assert.equal(watchFor(st, m, 60000).earned, 1, "the next day pays again"); assert.equal(st.d, 2);
-  st.turn = 6; m.habits.pop(); assert.equal(watchFor(st, m, 60000).earned, 1, "a habit not seen before pays its 1"); assert.equal(st.d, 3);
-  assert.equal(watchFor(st, m, 60000).earned, 0, "and that was the day's one"); assert.equal(st.d, 3);
+test("S1b prices: a watch pays 1 Data once a real day, not once a world turn; a dock or a reload does not pay again", (ctx) => {
+  const st = bench(), [m] = st.mibis, fr = frameOf("S01"); m.habits = fr.habits.filter((hab) => !["calm", "tiptoe", "stone-sense", "slab-lift", "break-through", "bank-dig", "high-look", "ride-current", "pod-carry", "dew-find", "find-hug", "fog-lift", "fog-wait", "catch-strike", "beacon-sit", "wind-stream", "wave-hello", "hop-down"].includes(hab)); st.turn = 4;
+  let at = 0; ctx.mock.method(Date, "now", () => at);
+  const when = (offset, hour = 12) => { at = new Date(2026, 11, 15 + offset, hour, 0).getTime(); }, w = (save, mibi) => watchFor(save, mibi, 60000);
+  when(0, 8); assert.equal(w(st, m).earned, 1, "day 1: the first watch pays"); assert.equal(st.d, 1);
+  st.turn = 5; when(0, 20); assert.equal(w(st, m).earned, 0, "a dock (a new world turn) the same day pays nothing"); assert.equal(st.d, 1);
+  assert.equal(S.watchPays(st, m), false, "paid today: the Station may rest");
+  const saved = JSON.parse(JSON.stringify(st)); assert.equal(saved.watchDay, "2026-12-15", "the day is in the save");
+  assert.equal(w(saved, saved.mibis[0]).earned, 0, "a reload the same day pays nothing"); assert.equal(saved.d, 1);
+  when(1); assert.equal(S.watchPays(st, m), true); assert.equal(w(st, m).earned, 1, "day 2 pays again"); assert.equal(st.d, 2);
+  m.habits.pop(); assert.equal(w(st, m).earned, 1, "a habit not seen before pays its 1 even after the day's one"); assert.equal(st.d, 3);
+  assert.equal(w(st, m).earned, 0, "and that was the day's one"); assert.equal(st.d, 3);
+  const old = bench(), [o] = old.mibis; o.habits = m.habits.slice(); assert.equal(old.watchDay, "", "a new save starts with none");
+  delete old.watchDay;
+  assert.equal(w(old, o).earned, 1, "an older save with no field pays on its first watch");
 });

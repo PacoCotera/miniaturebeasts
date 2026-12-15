@@ -44,18 +44,18 @@ const wordsOf = (view) => view.page.scale.texts.map((entry) => entry.text);
 const pairing = (view) => view.requests.find((request) => request.kind === "pairing");
 const rest = (st, mibi, other, at = NOW) => S.restMinutesLeft(st, mibi, other, at);
 
-test("the price: one pod 1 Energy 1 Essence as before, two pods 1 Energy 3 Essence", () => {
-  assert.deepEqual(S.crossCost(settings), { e: 1, s: 1, d: 0 });
-  assert.deepEqual(S.crossCost(settings, 1), { e: 1, s: 1, d: 0 });
-  assert.deepEqual(S.crossCost(settings, 2), { e: 1, s: 3, d: 0 });
+test("the price: one pod 1 Essence, two pods 3 Essence, never any Energy (owner 2026-12-15)", () => {
+  assert.deepEqual(S.crossCost(settings), { e: 0, s: 1, d: 0 });
+  assert.deepEqual(S.crossCost(settings, 1), { e: 0, s: 1, d: 0 });
+  assert.deepEqual(S.crossCost(settings, 2), { e: 0, s: 3, d: 0 });
   assert.equal(S.crossCost({ ...settings, economy: "free" }, 2).s, 0, "free stays free");
 });
 
-test("two pods: two fresh draws on the shelf, 1 Energy and 3 Essence, both parents rest 40 min as for two pairings", () => {
+test("two pods: two fresh draws on the shelf, 3 Essence and no Energy, both parents rest 40 min as for two pairings", () => {
   const { st, first, second } = world(31), energy = st.e, essence = st.s;
   const made = S.pairPod(st, sv, first, second, settings, NOW, Math.random, 2);
   assert.ok(made.ok); assert.equal(made.pods.length, 2); assert.equal(st.tray.length, 2);
-  assert.equal(energy - st.e, 1); assert.equal(essence - st.s, 3);
+  assert.equal(energy - st.e, 0, "no Energy"); assert.equal(essence - st.s, 3);
   assert.notEqual(st.tray[0].id, st.tray[1].id);
   assert.ok(st.tray.every((pod) => pod.parents.length === 2 && pod.how === "cross"));
   for (const [mibi, other] of [[first, second], [second, first]]) {
@@ -79,6 +79,19 @@ test("two pods refused when short of Essence: nothing taken, no pod, no rest; on
   assert.ok(S.pairPod(st, sv, first, second, settings, NOW).ok);
 });
 
+test("a pairing with 0 Energy held: paid in Essence alone; short of Essence it is refused with Essence named, never Energy", () => {
+  const { st, first, second } = world(31); st.e = 0; st.s = 1;
+  const refused = S.pairPod(st, sv, first, second, settings, NOW, Math.random, 2);
+  assert.equal(refused.ok, false); assert.ok(/❀/.test(refused.msg) && !/⚡/.test(refused.msg), refused.msg); assert.equal(st.s, 1);
+  st.s = 0;
+  const none = S.pairPod(st, sv, first, second, settings, NOW);
+  assert.equal(none.ok, false);
+  assert.ok(/❀/.test(none.msg) && !/⚡/.test(none.msg), none.msg)
+  st.s = 1;
+  assert.ok(S.pairPod(st, sv, first, second, settings, NOW).ok);
+  assert.deepEqual([st.e, st.s], [0, 0], "one Essence paid, no Energy")
+});
+
 test("an old save loads and pairs two pods: no new saved field", () => {
   const { st, first, second } = world(31); first.pairedAt = [NOW - 30 * 60 * MINUTE];
   const back = JSON.parse(JSON.stringify(st)); S.normalize(back);
@@ -96,7 +109,7 @@ test("the screen: the button, the foot, the takes line and the rest line once ch
   ui.pair.two = true;
   const chosen = shown(st, ui), words = wordsOf(chosen);
   assert.equal(chosen.line.ok, "Pair them · two pods"); assert.equal(pairing(chosen).twoRing, true);
-  assert.ok(words.some((text) => /^⚡ 1 ❀ 3 · Two pods, each in about \d+ minutes\.$/.test(text)), words.join(" | "));
+  assert.ok(words.some((text) => /^❀ 3 · Two pods, each in about \d+ minutes\.$/.test(text)), words.join(" | "));
   assert.ok(words.some((text) => /^They rest (40|60) min, as for two pairings$/.test(text)));
   st.s = 2;
   const short = wordsOf(shown(st, ui));
