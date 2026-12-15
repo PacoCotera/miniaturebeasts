@@ -3,9 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { status_new } from '../rules/status.mjs';
-import { lines_goal } from './lines.mjs';
-import { GOAL_TARGET, GOAL_FIND } from '../data/codes.mjs';
-import { WAY_SW, WAY_E } from '../data/walk.mjs';
+import { lines_goal, lines_middle } from './lines.mjs';
+import { GOAL_TARGET, GOAL_FIND, GOAL_HOME } from '../data/codes.mjs';
+import { WAY_SW, WAY_E, WAY_N } from '../data/walk.mjs';
+import { LEFT_FRUIT } from '../data/hold.mjs';
 
 test('the target names its place and points the way', () => {
   const st = status_new();
@@ -21,4 +22,23 @@ test('with no target the goal is as it was', () => {
   const st = status_new();
   st.goal = GOAL_FIND;
   assert.equal(lines_goal(st), 'Find a Loika · feed her');
+});
+
+test('Bring it home says the side of the start, in the form of "Take her up"', () => {
+  const st = status_new();
+  st.goal = GOAL_HOME;
+  st.goal_way = WAY_SW;
+  assert.equal(lines_goal(st), 'Bring it home · south-west');
+  st.goal_way = 0;
+  assert.equal(lines_goal(st), 'Bring it home · close by');
+});
+
+test('a Loika met and not fed, nothing in his hand: the bar leads with the way to fruit', () => {
+  const st = status_new();
+  st.left = 2;
+  st.near = LEFT_FRUIT;
+  st.way = WAY_N;
+  assert.equal(lines_middle(st, 'meadow')[0], 'meadow · fruit north · 1 more to take');
+  st.fruit_way = 1;
+  assert.deepEqual(lines_middle(st, 'meadow').slice(0, 2), ['fruit north', 'meadow · fruit north · 1 more to take']);
 });

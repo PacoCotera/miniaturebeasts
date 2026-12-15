@@ -4,7 +4,7 @@
 // the count and the way to the nearest one; for the bottom line, the one nearest of all and how many there are. The caller owns the
 // record; nothing in the game changes.
 import {
-  FEAT_BUSH, WAY_CLOSE,
+  FEAT_BUSH, WAY_CLOSE, WAY_N, WAY_S, WAY_W, WAY_E, PLACE_MAX_W, PLACE_MAX_H,
 } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
 import {
@@ -18,6 +18,7 @@ import { marks_left } from './marks.mjs';
 import { seen_is_seen } from './seen.mjs';
 import { cheb } from './cheb.mjs';
 import { finds_way_of, finds_reachable_near, finds_fruit_in_sight } from './finds.mjs';
+import { sites_field } from './sites.mjs';
 
 export function left_new() {
   return {
@@ -171,3 +172,54 @@ export function left_fill(game, lv, out) {
   left_bar(out);
 }
 
+
+// ---------- the way to the fruit, while he has a Loika to feed and none in his hand ----------
+const WALK = new Int16Array(PLACE_MAX_W * PLACE_MAX_H);    // left_feed_fruit: the walking distance from him
+const ROUTE = new Int16Array(PLACE_MAX_W * PLACE_MAX_H);   // and from the tile he stands on to take the nearest fruit
+const SIDE_DX = [0, 0, -1, 1];
+const SIDE_DY = [-1, 1, 0, 0];
+const SIDE_WAY = [WAY_N, WAY_S, WAY_W, WAY_E];
+
+// A Loika is met and not fed and his hand is empty: the bar names the nearest bush with fruit that he can walk to, in sight or not (a tile
+// not yet lifted does not hide it), and the way to it is the first step of the walk, so water or rock between never points him at a
+// shore: `out.left` counts it, `out.near` is fruit and `out.way` the side of the step ("close by" within 2 tiles of the bush). Nothing
+// changes when no bush with fruit can be walked to.
+export function left_feed_fruit(out, game, lv) {
+  const width = lv.grid.width;
+  sites_field(lv, game.x, game.y, null, WALK);
+  let best = -1;
+  let best_x = 0;
+  let best_y = 0;
+  let best_bush = -1;
+  for (let feature = 0; feature < lv.feat_n; feature++) {
+    if (lv.feat_kind[feature] !== FEAT_BUSH || game_here(game).bare[feature]) continue;
+    for (let side = 0; side < 4; side++) {
+      const x = lv.feat_x[feature] + SIDE_DX[side];
+      const y = lv.feat_y[feature] + SIDE_DY[side];
+      if (x < 0 || y < 0 || x >= width || y >= lv.grid.height || WALK[y * width + x] < 0) continue;
+      if (best < 0 || WALK[y * width + x] < best) {
+        best = WALK[y * width + x];
+        best_x = x;
+        best_y = y;
+        best_bush = feature;
+      }
+    }
+  }
+  if (best_bush < 0) return;
+  if (out.lcount[LEFT_FRUIT] === 0) out.left += 1;   // fruit in sight is counted already
+  out.near = LEFT_FRUIT;
+  if (cheb(lv.feat_x[best_bush], lv.feat_y[best_bush], game.x, game.y) <= 2) {
+    out.way = WAY_CLOSE;
+    return;
+  }
+  sites_field(lv, best_x, best_y, null, ROUTE);
+  out.way = way_to(game, lv.feat_x[best_bush], lv.feat_y[best_bush]);   // when no step is found: the compass
+  for (let side = 0; side < 4; side++) {
+    const x = game.x + SIDE_DX[side];
+    const y = game.y + SIDE_DY[side];
+    if (x >= 0 && y >= 0 && x < width && y < lv.grid.height && ROUTE[y * width + x] >= 0 && ROUTE[y * width + x] < ROUTE[game.y * width + game.x]) {
+      out.way = SIDE_WAY[side];
+      return;
+    }
+  }
+}

@@ -37,7 +37,7 @@ export function lines_goal(st) {
   if (st.goal === GOAL_FEED) return loika_name(st.names, st.goal_id) + WORD_GOAL_FEED;
   if (st.goal === GOAL_FED) return goal_fed(st);
   if (st.goal === GOAL_POD) return loika_name(st.names, st.goal_id) + MID + WORD_CHECK_TAKE_HER + MID + WORD_WAY[st.goal_way];
-  if (st.goal === GOAL_HOME) return WORD_GOAL_HOME;
+  if (st.goal === GOAL_HOME) return WORD_GOAL_HOME + MID + WORD_WAY[st.goal_way];
   return '';
 }
 
@@ -81,6 +81,8 @@ function middle_forms(st, land) {
   if (st.edge) return [lines_map_edge(st)];
   const state = st.walked ? WORD_EXPLORED : WORD_NOTHING_SEEN;
   const forms = [land + MID + place_line(st, 0), land + MID + place_line(st, 1), place_line(st, 1), state];
+  // a Loika met and not fed, nothing in his hand: the way to fruit leads the forms (what else to take is the count's, not the line's)
+  if (st.fruit_way === 1 && st.left > 0) forms.unshift(hold_left_phrase(st.near, 1, st.way));
   // a strike mark says what its read adds, before the place
   if (st.check === CHECK_READ_MARK) forms.unshift(...pieces_mark_ctx(st.check_a));
   if (st.check === CHECK_READ_PRINTS) forms.unshift(WORD_PRINTS_READ_CTX);           // prints say what the read does, before the place
