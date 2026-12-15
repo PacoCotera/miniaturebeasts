@@ -3,7 +3,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { status_new, goal_fill } from './status.mjs';
-import { follow_best, follow_set } from './follow.mjs';
+import { follow_best, follow_set, follow_front } from './follow.mjs';
+import { place_hand } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { game_new, game_set_pos, game_here, game_seen_lift } from '../state/game.mjs';
 import { game_told_put } from '../state/creature-routine.mjs';
 import { night_met_add, night_home_set } from '../state/night.mjs';
@@ -12,9 +14,10 @@ import { MAP_W, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { GOAL_LAST, GOAL_FEED, GOAL_FIND, LAST_NO_WAY } from '../data/codes.mjs';
 import { game_cr_add } from '../state/creature.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
-import { WAY_S, WAY_W, WAY_N, WAY_NE, WAY_NW, WAY_CLOSE } from '../data/walk.mjs';
+import { WAY_S, WAY_E, WAY_W, WAY_N, WAY_NE, WAY_NW, WAY_CLOSE } from '../data/walk.mjs';
 
 const CELL = 5 * MAP_W + 5;
+const lv = level_make(place_hand(30, 30), Uint8Array.from([0, 1]));
 
 // Two Loikas met, 40 first and 41 second; he stands in cell CELL on the map.
 function met_two() {
@@ -83,18 +86,23 @@ test('seen in the place he stands in, the way is by the tile, and "here" on his 
   assert.equal(out.goal_way, WAY_CLOSE);
 });
 
-test('the tile she left is still the arrow\'s tile, though the map has dropped its mark', () => {
+test('heard: her last tile moves with her; out of hearing the line reads "last seen" toward where she was last heard', () => {
   const g = met_two();
   g.phase = PHASE_PLACE;
   game_set_pos(g, 10, 10);
-  her_seen_put(g.her, 40, CELL, 0, 4 * 256 + 10);
-  her_seen_gone(g.her, 40);
+  her_seen_put(g.her, 40, CELL, 0, 4 * 256 + 10);   // seen to the north, then she walks off to the east
+  game_cr_add(g, cr_spec({ id: 40, x: 18, y: 10, drive: 100 }));
   const out = status_new();
+  follow_front(g, lv);
   goal_fill(out, g);
-  assert.deepEqual([out.goal, out.goal_way], [GOAL_LAST, WAY_N]);
-  g.her.last_tile[40] = -1;
+  assert.deepEqual([out.goal, out.goal_way, out.goal_heard], [GOAL_LAST, WAY_E, 1], 'within hearing, off the picture: heard to the east');
+  assert.equal(g.her.last_tile[40], 10 * 256 + 18);
+  assert.ok(g.her.seen_tile[40] >= 0, 'still has her mark');
+  game_here(g).cr_x[0] = 24;                         // 14 tiles: beyond hearing
+  follow_front(g, lv);
   goal_fill(out, g);
-  assert.deepEqual([out.goal, out.goal_way], [GOAL_LAST, LAST_NO_WAY], 'a save from the map\'s drop: the place is named, no arrow');
+  const want = [GOAL_LAST, WAY_E, 0];
+  assert.deepEqual([out.goal, out.goal_way, out.goal_heard], want, 'beyond hearing: last seen, the side she was last heard');
 });
 
 test('her pod going home forgets the sighting, and the goal is to feed the next', () => {

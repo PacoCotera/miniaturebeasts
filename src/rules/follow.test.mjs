@@ -2,13 +2,14 @@
 // (the reference's followFront). The rest of the follow is in status-last.test.mjs. Run: node --test src/rules/follow.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { follow_front, follow_best, follow_keep, follow_told_tile, follow_set } from './follow.mjs';
+import { follow_front, follow_best, follow_keep, follow_told_tile, follow_set, follow_heard_tile, follow_tell_away } from './follow.mjs';
 import { game_here, game_set_phase } from '../state/game.mjs';
 import { game_told_put } from '../state/creature-routine.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { night_fed_add, night_rec_set } from '../state/night.mjs';
 import { REC_NOTED } from '../data/habit.mjs';
-import { game_new, game_set_pos, game_set_facing } from '../state/game.mjs';
+import { MSG_HAB_TELL } from '../data/codes.mjs';
+import { game_new, game_set_pos, game_set_facing, game_seen_lift } from '../state/game.mjs';
 import { game_cr_add } from '../state/creature.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 import { night_met_add } from '../state/night.mjs';
@@ -97,4 +98,33 @@ test('a fed Loika keeps the line: facing or noting another, unfed one does not t
   night_fed_add(g.night, 41);
   follow_set(g, 41);
   assert.equal(g.her.follow, 41);
+});
+
+test('heard: where she stands now while within the tell\'s reach (10 tiles), not beyond it', () => {
+  const g = game_new();
+  game_set_phase(g, PHASE_PLACE);
+  game_set_pos(g, 4, 4);
+  game_cr_add(g, cr_spec({ id: 40, x: 14, y: 2, drive: 100 }));
+  game_cr_add(g, cr_spec({ id: 41, x: 15, y: 4, drive: 100 }));
+  night_met_add(g.night, 40, 1);
+  night_met_add(g.night, 41, 2);
+  assert.equal(follow_heard_tile(g, 40), 2 * 256 + 14);
+  assert.equal(follow_heard_tile(g, 41), -1);
+});
+
+test('tell_away: no "keep still" is dropped while a Loika whose habit plays is in the picture, noted before or fed included', () => {
+  const g = game_new();
+  game_set_phase(g, PHASE_PLACE);
+  game_set_pos(g, 4, 4);
+  game_cr_add(g, cr_spec({ id: 40, x: 6, y: 4, drive: 100 }));
+  night_met_add(g.night, 40, 1);
+  game_here(g).cr_hab[0] = 1;
+  game_told_put(g, 40, 1);
+  night_rec_set(g.night, 40, 1, REC_NOTED);      // noted once before
+  night_fed_add(g.night, 40);                     // and fed today
+  game_seen_lift(g, 6, 4);                        // her tile is seen: she is in the picture
+  assert.equal(follow_tell_away(g, MSG_HAB_TELL), 0, 'in the picture: the words stay');
+  game_here(g).cr_x[0] = 4;
+  game_here(g).cr_y[0] = 16;                      // off the picture
+  assert.equal(follow_tell_away(g, MSG_HAB_TELL), 1);
 });

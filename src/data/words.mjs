@@ -64,6 +64,7 @@ export const WORD_GOAL_HOME_AT = 'Home · ← menu, End expedition';   // in the
 // The goal band's last-seen line (the reference's WORDS.target.line, the editor's, bus 08:35 MX): "Sorrel · last seen west, in the meadow".
 export const WORD_LAST_SEEN = 'last seen';
 export const WORD_LAST_HERE = 'here';
+export const WORD_HEARD = 'heard to the ';
 export const WORD_LAST_IN = 'in the ';
 export const WORD_LAND_NAME =['meadow', 'pond edge', 'rock field', 'wood', 'ford', 'cliff'];
 export const WORD_TURN_FRUIT = ['Fruit is back on one bush.', 'Fruit is back on ', ' bushes.'];

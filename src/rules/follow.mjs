@@ -1,6 +1,6 @@
 // The Loika the goal follows (the reference's metBest, followSet and followFront): the one he last faced, watched or noted; before any of
 // those, the first he met that has not gone home. A Loika newly seen never takes it.
-import { her_follow_put } from '../state/her.mjs';
+import { her_follow_put, her_heard_put } from '../state/her.mjs';
 import { game_here } from '../state/game.mjs';
 import { night_is_named } from '../state/night.mjs';
 import { front_new, front_find, FRONT_LOIKA } from './front.mjs';
@@ -10,7 +10,11 @@ import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { feed_sees } from './feed.mjs';
 import { cheb } from './cheb.mjs';
 import { HAB_NONE, REC_NOTED, TELL_RANGE } from '../data/habit.mjs';
+import { MSG_HAB_TELL } from '../data/codes.mjs';
+import { GROUND_CAVE } from '../data/hold.mjs';
+import { camera_shown_has } from './camera.mjs';
 import { night_rec } from '../state/night.mjs';
+import { ID_MAX } from '../data/night.mjs';
 
 const faced = front_new();
 
@@ -47,13 +51,47 @@ function follow_sleeper(game) {
   return best;
 }
 
+// The tile (y * 256 + x) where Loika `id` stands now when she is within hearing reach of him: the reach at which a habit's tell is heard
+// behind the veil (habit.mjs tell_seen: TELL_RANGE tiles, by cheb; never in a cave), she named and not hiding. -1 otherwise.
+export function follow_heard_tile(game, id, lv = null) {
+  if (game.phase !== PHASE_PLACE || night_is_named(game.night, id) === 0 || (lv !== null && lv.ground === GROUND_CAVE)) return -1;
+  const pl = game_here(game);
+  for (let i = 0; i < pl.cr_n; i++) {
+    if (pl.cr_id[i] !== id || pl.cr_hide[i] !== 0) continue;
+    if (cheb(pl.cr_x[i], pl.cr_y[i], game.x, game.y) <= TELL_RANGE) return pl.cr_y[i] * 256 + pl.cr_x[i];
+  }
+  return -1;
+}
+
+// Every step she is heard (follow_heard_tile) in the place she was last seen in and not in the picture, that tile is where she was last
+// seen from now: the line toward it reads "last seen <side>" when she walks out of hearing, and the tile is still unseen empty.
+function follow_heard_note(game, lv) {
+  for (let id = 0; id < ID_MAX; id++) {
+    if (game.her.seen_cell[id] !== game.cell) continue;
+    const tile = follow_heard_tile(game, id, lv);
+    if (tile >= 0 && feed_sees(game, id) === 0) her_heard_put(game.her, id, tile);
+  }
+}
+
+// 1 when Loika `id` was last seen in the place he stands in, that tile is in the picture with her not on it (feed.mjs forget_gone drops
+// seen_tile when it has been in his sight so, and keeps last_tile), and she is not in the picture: she has moved on from it. Once the
+// tile has left the picture it is 0 again and the line names its side.
+export function follow_past(game, id) {
+  if (game.phase !== PHASE_PLACE || game.her.seen_cell[id] !== game.cell) return 0;
+  const tile = game.her.last_tile[id];
+  if (tile < 0 || game.her.seen_tile[id] >= 0 || camera_shown_has(game, tile & 255, tile >> 8) === 0) return 0;
+  return feed_sees(game, id) === 1 ? 0 : 1;
+}
+
 // Is Loika `id`, the one he follows, still the line's: named and not gone home, and fed with her pod not taken, or unfed and on the screen;
-// with fruit in his hand an unfed one he has seen keeps the line off the screen too, until she is fed or the fruit is gone.
-function follow_kept(game, id) {
+// with fruit in his hand an unfed one he has seen keeps the line off the screen too, until she is fed or the fruit is gone, or he has come
+// to the place she was last seen, she has moved on and is beyond hearing (the line then reads the place alone).
+function follow_kept(game, id, lv) {
   const night = game.night;
   if (id < 0 || night_is_named(night, id) === 0 || night.home[id] !== 0) return 0;
   if (night.fed[id] !== 0 || follow_on_screen(game, id) === 1) return 1;
-  return game.carry > 0 && game.her.seen_cell[id] >= 0 ? 1 : 0;
+  if (game.carry <= 0 || game.her.seen_cell[id] < 0) return 0;
+  return follow_past(game, id) === 1 && follow_heard_tile(game, id, lv) < 0 ? 0 : 1;
 }
 
 // Is the creature `i` of the place an unfed Loika whose habit plays, her tell line shown to him (game.told: named, not hiding, within the
@@ -72,6 +110,18 @@ function follow_told(game) {
   return game.phase === PHASE_PLACE ? follow_nearest(game, told_is) : -1;
 }
 
+// 1 when the message box shows a tell line (`kind`) and no Loika whose habit plays and whose tell was shown is in the picture: the line
+// then says no "keep still" (keeping still from there notes nothing; the top line names her and the side). Else 0.
+export function follow_tell_away(game, kind) {
+  if (kind !== MSG_HAB_TELL) return 0;
+  const pl = game_here(game);
+  for (let i = 0; i < pl.cr_n; i++) {
+    // one whose habit plays and whose tell was shown is in the picture
+    if (game.told.has(pl.cr_id[i]) && pl.cr_hab[i] !== HAB_NONE && feed_sees(game, pl.cr_id[i]) === 1) return 0;
+  }
+  return 1;
+}
+
 // The tile (y * 256 + x) where Loika `id` stands now while her tell or habit is heard (her tell line was shown, her habit plays here and
 // she is within the tell's range); -1 otherwise: the last-seen line then points at her, not at the tile she was last seen on.
 export function follow_told_tile(game, id) {
@@ -87,10 +137,10 @@ export function follow_told_tile(game, id) {
 // Loika he follows while her pod is not taken (her line is never displaced). Then the one whose habit plays (follow_told). Then the one he
 // follows (faced, watched or noted) while she is unfed and on the screen: no other Loika takes the line from her. Else the unfed Loika on
 // the screen nearest to him; else the old rule.
-export function follow_best(game) {
+export function follow_best(game, lv = null) {
   const sleeper = follow_sleeper(game);
   if (sleeper >= 0) return sleeper;
-  const kept = follow_kept(game, game.her.follow);
+  const kept = follow_kept(game, game.her.follow, lv);
   if (kept === 1 && game.night.fed[game.her.follow] !== 0) return game.her.follow;
   const told = follow_told(game);
   if (told >= 0) return told;
@@ -160,17 +210,23 @@ export function follow_set(game, id) {
   if (night_is_named(game.night, id) === 1 && !follow_holds(game, game.her.follow, id)) her_follow_put(game.her, id);
 }
 
+// He offers fruit to Loika `id`, who is in front of him: the line is hers whatever it held (the offer is the one thing that moves it).
+export function follow_take(game, id) {
+  if (night_is_named(game.night, id) === 1) her_follow_put(game.her, id);
+}
+
 // After an action in a place: the Loika he faces is the one followed.
 export function follow_front(game, lv) {
   front_find(game, lv, faced);
   if (faced.kind === FRONT_LOIKA) follow_set(game, game_here(game).cr_id[faced.slot]);
-  follow_keep(game);
+  follow_heard_note(game, lv);
+  follow_keep(game, lv);
 }
 
 // The Loika the line speaks of is the one it follows from here on, until she is off the screen or fed and gone: she is kept, so a nearer
 // Loika walking up later does not take the line. The one whose tell was shown is not written: the line is hers only while her habit
 // plays (follow_told), and after it the Loika he followed before has the line again.
-export function follow_keep(game) {
-  const id = follow_best(game);
+export function follow_keep(game, lv = null) {
+  const id = follow_best(game, lv);
   if (id >= 0 && !game.told.has(id)) follow_set(game, id);
 }
