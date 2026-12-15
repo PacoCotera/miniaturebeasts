@@ -9,7 +9,7 @@
   "kinds": {
     "S01": { "habit": "shake-dry", "pose": "shake", "what": "shaking herself dry", "look": "her coat", "chapter": "coat", "sample": "a tuft", "the": "the tuft", "line": "A tuft from {Name}, shaken dry {where}", "glyph": "sample-tuft-24" },
     "S02": { "habit": "puff", "pose": "puff", "what": "fluffing up her fleece", "look": "her coat", "chapter": "coat", "sample": "a wisp of fleece", "the": "the wisp", "line": "A wisp of fleece from {Name}, fluffed up {where}", "glyph": "sample-wisp-24" },
-    "S03": { "habit": "glow", "pose": "glow", "what": "lighting her tail", "look": "her tail", "chapter": "legs-tail", "sample": "a print of her paw", "the": "the print", "line": "A print of {Name}'s paw in the dust, left {where}", "glyph": "sample-paw-24", "ringDx": { "close": 62, "room": 18 }, "ringDy": { "room": 12 } },
+    "S03": { "habit": "glow", "pose": "glow", "what": "lighting her tail", "look": "her tail", "chapter": "legs-tail", "sample": "a print of her paw", "the": "the print", "line": "A print of {Name}'s paw in the dust, left {where}", "glyph": "sample-paw-24", "ringDx": { "close": 62, "room": 22 }, "ringDy": { "room": 30 } },
     "S07": { "habit": "plant", "pose": "plant", "what": "planting herself", "look": "her coat", "chapter": "coat", "sample": "a lock of plush", "the": "the lock", "line": "A lock of plush from {Name}, left where she planted herself {where}", "glyph": "sample-lock-24" }
   },
   "where": { "pool": "at the pool", "reedbed": "in the reeds", "turf": "on the turf", "path": "on the path", "shelf": "on the rock shelf", "shingle": "on the shingle" },
