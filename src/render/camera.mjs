@@ -53,3 +53,11 @@ export function camera_follow(cam, pic_w, pic_h, tx, ty) {
   cam.x = cam.ax[cam.ix];
   cam.y = cam.ay[cam.iy];
 }
+
+// Is the whole of tile (x, y) of the place in the picture the page shows the first time it looks at a place from tile (hx, hy) (the apron
+// of one tile round the place, a fresh camera: the rest nearest him, then the rule)? The first screen of a new world is placed by it.
+export function camera_first_shows(pic_w, pic_h, hx, hy, x, y) {
+  const cam = camera_new();
+  camera_follow(cam, pic_w, pic_h, hx, hy);
+  return x * TILE >= cam.x && (x + 1) * TILE <= cam.x + VIEW_W && y * TILE >= cam.y && (y + 1) * TILE <= cam.y + VIEW_H ? 1 : 0;
+}
