@@ -12,6 +12,10 @@ export const WORD_BEAT = [
   ['a shiver runs from her head back', 'the fur flies', 'she turns to the water and trots on', 'the drops settle where she stood'],
 ];
 
+// PLACEHOLDER FOR EDITORIAL: the once-only words that end the tell's line and tell him what to do ("keep still to note it" in meaning),
+// joined by the card's ' · '. Editorial writes the string; at most about 28 characters fit after the card (see the job's report).
+export const WORD_TELL_KEEP = 'keep still to note it';
+
 // Said when the habit is lost to a heard step, in sight.
 export const WORD_LOST = 'It heard you · the habit is lost';
 

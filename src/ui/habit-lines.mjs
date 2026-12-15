@@ -2,7 +2,7 @@
 // (msg_a; msg_b is the habit). Joined to their codes by ui/line-table.mjs.
 // Pure: strings in, strings out.
 import {
-  WORD_TELL, WORD_BEAT, WORD_LOST, WORD_NAME, WORD_WANT, WORD_SHAPE, WORD_CARD_JOIN, WORD_CARD_STILL, WORD_CARD_KNOWN,
+  WORD_TELL, WORD_BEAT, WORD_LOST, WORD_NAME, WORD_WANT, WORD_SHAPE, WORD_CARD_JOIN, WORD_CARD_STILL, WORD_CARD_KNOWN, WORD_TELL_KEEP,
   WORD_WANT_SLEEP, WORD_NOTE_ASLEEP, WORD_NOTE_RANGE, WORD_NOTE_GAVE, WORD_NOTE_FIRST,
   WORD_NOTE_SIGHTING, WORD_NOTE_STIRRED, WORD_NOTE_SAMPLE, WORD_NOTE_NO_ROOM,
 } from '../data/habit-words.mjs';
@@ -30,7 +30,8 @@ export function habit_card_asleep(want) {
 
 // The tell and a beat of the habit in the status record's msg_b (data/habit.mjs HAB_*).
 export function habit_tell_line(st) {
-  return WORD_TELL[st.msg_b] + WORD_CARD_JOIN + habit_card(st.msg_a, st.msg_b);
+  const keep = st.msg_a < WANT_KNOWN ? WORD_CARD_JOIN + WORD_TELL_KEEP : '';   // said once, with the tell, while there is still something to learn
+  return WORD_TELL[st.msg_b] + WORD_CARD_JOIN + habit_card(st.msg_a, st.msg_b) + keep;
 }
 
 export function habit_beat_line(st) {
