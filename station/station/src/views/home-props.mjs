@@ -211,7 +211,7 @@ export function movingProp(mb, stage, req, m, parts = ["walk", "shadow"]) {
 // A resident in her care pose, held where she is: the picture, her figure, and when the ring starts and ends.
 function careProp(room, mb, size, pic) {
   const { st, settings } = room, pose = C.kindOf(mb).pose, figure = figureOf(st, mb, size, settings, room.view ?? "home", pose);
-  return { picture: pic(mb, size, pose), ring: C.SPEC.ring.icon, ringDx: C.ringDx(mb, "room"),
+  return { picture: pic(mb, size, pose), ring: C.SPEC.ring.icon, ringDx: C.ringDx(mb, "room"), ringDy: C.ringDy(mb, "room"),
     ...(figure ? { figure } : {}), start: room.care.start, until: room.care.until };
 }
 export function livingOf(m, R, req, ph, L) {

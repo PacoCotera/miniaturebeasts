@@ -769,7 +769,7 @@ static int mv_household(long j) {
 }
 
 /* ---- what the last draw put where (the focus reads these boxes) ---- */
-typedef struct { char id[24]; char name[40]; char pic[96], stand[96]; int juvenile, waiting, sleeper, box[4], draw[4], mv, nap, asleep, ink[4], rank, hasfig, curled, sbox[4], hidden, carried, care, ringDx; char ring[48], mark[64], emark[64]; unsigned seed; } ent_t;   /* hasfig: box is the figure's, draw the picture's; sbox: the slot a stand picture takes; hidden: a rester out of sight (off the window's edge, or resting on the bed: its sleeper draws) is neither drawn nor a target (R4b) */   /* box: the focus target's; draw: where the picture goes; mv / nap: the moving resident or nap sleeper (-1: a still); asleep: the asleep form, ink its ink box */
+typedef struct { char id[24]; char name[40]; char pic[96], stand[96]; int juvenile, waiting, sleeper, box[4], draw[4], mv, nap, asleep, ink[4], rank, hasfig, curled, sbox[4], hidden, carried, care, ringDx, ringDy; char ring[48], mark[64], emark[64]; unsigned seed; } ent_t;   /* hasfig: box is the figure's, draw the picture's; sbox: the slot a stand picture takes; hidden: a rester out of sight (off the window's edge, or resting on the bed: its sleeper draws) is neither drawn nor a target (R4b) */   /* box: the focus target's; draw: where the picture goes; mv / nap: the moving resident or nap sleeper (-1: a still); asleep: the asleep form, ink its ink box */
 static ent_t g_e[MAXR + MAXS]; static int g_ne;
 int g_home_steps;   /* test hook: the residents that stepped since face_frame began (face_test_steps) */
 
@@ -900,7 +900,7 @@ static int ent_load(const char *cur) {
     if (!motion && !ssh && (k->rs == RS_FINISH || k->rs == RS_GOING)) { k->walking = 0; wk_rest_at(k); }   /* with motion off a flip is a cut */
     asleepStill = curlOk && ((propAsleep && (ssh || k->rs == RS_REST)) || (!ssh && k->rs == RS_REST && k->rk == RK_CURL)); if (asleepStill) snprintf(e->pic, sizeof e->pic, "%s", cpic);
     if (careOk && !asleepStill) snprintf(e->pic, sizeof e->pic, "%s", qpic);
-    e->care = careOk && !asleepStill; snprintf(e->ring, sizeof e->ring, "%s", e->care ? v_pstr(v_fmt("%s.care.ring", P)) : ""); e->ringDx = e->care ? v_pint(v_fmt("%s.care.ringDx", P), 0) : 0;
+    e->care = careOk && !asleepStill; snprintf(e->ring, sizeof e->ring, "%s", e->care ? v_pstr(v_fmt("%s.care.ring", P)) : ""); e->ringDx = e->care ? v_pint(v_fmt("%s.care.ringDx", P), 0) : 0; e->ringDy = e->care ? v_pint(v_fmt("%s.care.ringDy", P), 0) : 0;
     k->hold = (!g_viv && ent_focused(e, cur)) || asleepStill || e->care || (k->rs == RS_REST) || e->carried;   /* a sleeping resident stays where it is; so does one at rest; the room view's focused mibi keeps walking (the collection v2 design §3) and only the carried one pauses */
     memcpy(sg[nk].fig, fig, sizeof fig); memcpy(sg[nk].cf, cf, sizeof cf); memcpy(sg[nk].cp, cp, sizeof cp); memcpy(sg[nk].qf, qf, sizeof qf); memcpy(sg[nk].qp, qp, sizeof qp); sg[nk].care = e->care; sg[nk].asleep = asleepStill; sg[nk].ent = g_ne; sg[nk].w = w; sg[nk].h = h; nk++;
     g_ne++;
@@ -1136,7 +1136,7 @@ int home_viv_figure(const char *id, int r[4]) {
 /* the signed care ring (props residents.<i>.care.ring) over her head, at its own size, 1:1, centred, with the spec's gap of air above her figure: its box; 0 when she has none */
 static int care_ring_box(const ent_t *e, int r[4]) {
   int ps[2] = { 24, 24 }; if (!e->care || !*e->ring || v_asset_size(e->ring, ps) != 0) return 0;
-  r[2] = ps[0]; r[3] = ps[1]; r[0] = e->box[0] + e->box[2] / 2 + e->ringDx - r[2] / 2; r[1] = e->box[1] - r[3] - v_si("vivarium", "regions.care.ring.gap", 4); if (r[1] < 2) r[1] = 2;
+  r[2] = ps[0]; r[3] = ps[1]; r[0] = e->box[0] + e->box[2] / 2 + e->ringDx - r[2] / 2; r[1] = e->box[1] + e->ringDy - r[3] - v_si("vivarium", "regions.care.ring.gap", 4); if (r[1] < 2) r[1] = 2;
   return 1;
 }
 int home_viv_box(const char *id, int r[4]) {   /* a room-view target's box as the last draw put it: a resident (or a reserved silhouette) by its figure, a drop spot by its ellipse, a flip at the field's edge; 0 when there is none */
