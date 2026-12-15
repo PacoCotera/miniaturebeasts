@@ -73,7 +73,8 @@ export function pageSample(mibi) {
 // How far her ring moves along x from the middle of her figure ("close" or "room"; px, + to the right), as her kind's pose needs:
 // the glow pose's lit tail ball sits at one side, so the ring goes over the other side of her head. 0 for a kind with none.
 export const ringDx = (mibi, view) => kindOf(mibi).ringDx?.[view] ?? 0;
-// How far her ring is lowered from the top of her figure in the room (px): a pose whose figure reaches above her head (the glow pose's lit tail ball) would leave the ring floating clear of her; 0 for a kind with none.
+// How far her ring is lowered from the top of her figure in the room (px), for a pose whose figure reaches above her head
+// (the glow pose's lit tail ball), which would leave the ring floating clear of her. 0 for a kind with none.
 export const ringDy = (mibi, view) => kindOf(mibi).ringDy?.[view] ?? 0;
 // The foot's subject on her page: on the row that holds a sample, what it can answer (the lens uses it); else `fallback`.
 export const footNote = (sample, chapter, fallback) => (sample && chapter && sample.chapter === chapter.id ? sample.note : fallback);
