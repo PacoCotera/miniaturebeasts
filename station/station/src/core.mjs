@@ -234,8 +234,13 @@ function wakeIdle(H) {
 }
 // A key, a touch or a drag on the rest on your land only wakes it.
 const wakesRest = (host) => (UI.idle && UI.landRest ? (wakeIdle(host), true) : false);
-// The Companion's expedition ended while it sits docked (the save it wrote carries the crate and no expedition): the crate crosses as at a dock.
-export function redockEnded() { if (G.ready && S.docked(G.st) && !G.sv.expOut && S.aboardCrates(G.st, G.sv).length) { const H = CORE.host, wasIdle = UI.idle; if (wasIdle) wakeIdle(H); frameIntents.redock(H, wasIdle); } }
+// The Companion's expedition ended while it sits docked (its save carries the crate, no expedition): the crate crosses as at a dock.
+export function redockEnded() {
+  if (!G.ready || !S.docked(G.st) || G.sv.expOut || !S.aboardCrates(G.st, G.sv).length) return;
+  const wasIdle = UI.idle;
+  if (wasIdle) wakeIdle(CORE.host);
+  frameIntents.dock(CORE.host, wasIdle, false, true);
+}
 export function dockKey() { const H = CORE.host, dockElsewhere = hooks.dockElsewhere(); const wasIdle = UI.idle; if (wasIdle) { wakeIdle(H); } frameIntents.dock(H, wasIdle, dockElsewhere); }
 // Call (the controls scheme): things answer; free, never a screen change. On Idle it only wakes the screen, as any first key does.
 export function callKey() { const H = CORE.host; if (UI.idle) { wakeIdle(H); return; } frameIntents.call(H, clock.now); }
