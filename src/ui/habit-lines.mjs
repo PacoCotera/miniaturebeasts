@@ -30,7 +30,8 @@ export function habit_card_asleep(want) {
 
 // The tell and a beat of the habit in the status record's msg_b (data/habit.mjs HAB_*).
 export function habit_tell_line(st) {
-  const keep = st.msg_a < WANT_KNOWN ? WORD_CARD_JOIN + WORD_TELL_KEEP : '';   // said once, with the tell, while there is still something to learn
+  // said once, with the tell, while there is still something to learn
+  const keep = st.msg_a < WANT_KNOWN ? WORD_CARD_JOIN + WORD_TELL_KEEP : '';
   return WORD_TELL[st.msg_b] + WORD_CARD_JOIN + habit_card(st.msg_a, st.msg_b) + keep;
 }
 

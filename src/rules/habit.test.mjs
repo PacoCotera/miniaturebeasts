@@ -277,7 +277,9 @@ test('the words: the tell with the card (coat, face, place, learned), the four b
   const st = (a) => ({ msg_a: a, msg_b: HAB_SLEEP });
   assert.equal(habit_tell_line(st(WANT_COAT)), 'she walks a small circle · curling up to sleep · still to learn: her coat' + KEEP);
   assert.equal(habit_tell_line(st(WANT_FACE)), 'she walks a small circle · curling up to sleep · still to learn: her face' + KEEP);
-  assert.equal(habit_tell_line(st(WANT_PLACE)), 'she walks a small circle · curling up to sleep · still to learn: where she goes at first light' + KEEP);
+  assert.equal(
+    habit_tell_line(st(WANT_PLACE)), 'she walks a small circle · curling up to sleep · still to learn: where she goes at first light' + KEEP,
+  );
   assert.equal(habit_tell_line(st(WANT_KNOWN)), 'she walks a small circle · curling up to sleep · learned');
   assert.equal(habit_card(WANT_KNOWN, HAB_SLEEP), 'curling up to sleep · learned');
   assert.deepEqual([0, 1, 2, 3].map((b) => habit_beat_line(st(b))), ['she goes round once', 'she folds her legs', 'her nose goes under her tail', 'her breathing slows']);
@@ -366,9 +368,12 @@ test('lost: heard while it plays, the day\'s shake says lost and she is dry', ()
 
 test('the words of the shake: the tell with its card, the four beats and the card learned, as the reference has them', () => {
   const st = (a, b) => ({ msg_a: a, msg_b: b });
-  assert.equal(habit_tell_line(st(WANT_COAT, HAB_SHAKE)), 'her nose lifts · the rain is thinning · shaking dry · still to learn: her coat' + KEEP);
   assert.equal(
-    habit_tell_line(st(WANT_PLACE, HAB_SHAKE)), 'her nose lifts · the rain is thinning · shaking dry · still to learn: where she goes' + KEEP,
+    habit_tell_line(st(WANT_COAT, HAB_SHAKE)), 'her nose lifts · the rain is thinning · shaking dry · still to learn: her coat' + KEEP,
+  );
+  assert.equal(
+    habit_tell_line(st(WANT_PLACE, HAB_SHAKE)),
+    'her nose lifts · the rain is thinning · shaking dry · still to learn: where she goes' + KEEP,
   );
   assert.equal(habit_card(WANT_KNOWN, HAB_SHAKE), 'shaking dry · learned');
   assert.deepEqual([0, 1, 2, 3].map((b) => habit_beat_line(st(b, HAB_SHAKE))), [

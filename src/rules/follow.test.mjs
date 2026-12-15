@@ -42,7 +42,7 @@ test('facing a Loika not named, or nobody, changes nothing', () => {
   assert.equal(g.her.follow, -1);
 });
 
-test('the line is hers while her habit plays and is not noted: off the screen, nearer Loikas do not take it; a fed Loika keeps hers', () => {
+test('her habit playing, not noted: the line is hers off the screen; a fed Loika keeps hers', () => {
   const g = game_new();
   game_set_phase(g, PHASE_PLACE);
   game_set_pos(g, 4, 4);
