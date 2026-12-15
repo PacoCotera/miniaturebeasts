@@ -32,7 +32,7 @@ function household() {
   return st;
 }
 const named = (st, n) => st.mibis.find((m) => m.name === n);
-const pic = (st, ui) => { let out; pageView({}, { st, ui: { page: named(st, "Tita").id, lane: 0, ...ui } }, pods, (r) => { out = r; return 1; }); return out; };
+const pic = (st, ui) => { let out; pageView({}, { st, ui: { page: named(st, "Tita").id, lane: 0, ...ui }, metrics, frameSpec }, pods, (r) => { out = r; return 1; }); return out; };
 
 test("8: every other of yours has a pin on her Tint, as on her Shade, and a dot on her board that her mark does not cover", () => {
   const st = household();
