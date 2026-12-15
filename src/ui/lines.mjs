@@ -86,8 +86,11 @@ function middle_forms(st, land) {
   // a strike mark says what its read adds, before the place
   if (st.check === CHECK_READ_MARK) forms.unshift(...pieces_mark_ctx(st.check_a));
   if (st.check === CHECK_READ_PRINTS) forms.unshift(WORD_PRINTS_READ_CTX);           // prints say what the read does, before the place
-  const lead = lines_wild_forms(st, forms);   // a named Loika in sight leads the line, without the place
-  // a Loika met and not fed, nothing in his hand: the way to fruit leads everything but her own face to face (she is named in the top line)
+  return fruit_lead(st, lines_wild_forms(st, forms));   // a named Loika in sight leads the line, without the place
+}
+
+// A Loika met and not fed, nothing in his hand: the way to fruit leads everything but her own face to face (she is named in the top line).
+function fruit_lead(st, lead) {
   if (st.fruit_way === 1 && st.left > 0 && st.wl.faced !== 1 && st.wl.cf !== 1) lead.unshift(hold_left_phrase(st.near, 1, st.way));
   return lead;
 }

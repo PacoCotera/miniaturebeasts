@@ -348,6 +348,17 @@ test('status_fill: "feed her" with an empty hand names the way to a bush he can 
   assert.equal(out.left, 0);
 });
 
+test('status_fill: "feed her" with no bush he can walk to leaves the fruit way off and the bar as it was', () => {
+  const lv = field(9, 9, [slab(4, 2)]);
+  const g = at(lv, 1, 4, DIR_UP);
+  night_met_add(g.night, 8, 2);
+  const out = status_new();
+  status_fill(out, g, lv);
+  assert.equal(out.goal, GOAL_FEED);
+  assert.equal(out.fruit_way, 0);
+  assert.equal(out.left, 0);   // no fruit counted: the bar is as it was
+});
+
 test('status_fill: the same record filled again after a press shows the new state (the check button, the light, the box)', () => {
   const lv = field(9, 9, [slab(4, 3)]);
   const g = at(lv, 4, 4, DIR_UP);

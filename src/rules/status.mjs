@@ -270,8 +270,7 @@ function check_mark_fill(out, game, lv, creature) {
 // A Loika met and not fed, nothing in his hand ("feed her", or "last seen" off the screen): the bar says where fruit is.
 function fruit_way_fill(out, game, lv) {
   const unfed = out.goal === GOAL_FEED || (out.goal === GOAL_LAST && game.night.fed[out.goal_id] === 0);
-  out.fruit_way = unfed && game.carry === 0 ? 1 : 0;
-  if (out.fruit_way === 1) left_feed_fruit(out, game, lv);
+  out.fruit_way = unfed && game.carry === 0 ? left_feed_fruit(out, game, lv) : 0;   // on only when a bush was named
 }
 
 export function status_fill(out, game, lv, world = null) {
