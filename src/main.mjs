@@ -69,7 +69,7 @@ import {
   hud_images, day_images, cover_image, face_images, load_files, set_fetch, cassettes_open, land_first, build_read, cond_images, card_icons,
   load_failure, load_why, load_stopped,
 } from './main-load.mjs';
-import { page_boot, page_sync, page_dock } from './main-page.mjs';
+import { page_boot, page_sync, page_dock, page_ended } from './main-page.mjs';
 import { loaded_new, scene_new, play_new, goal_fill_name, pawn_right, pawn_foot } from './main-scene.mjs';
 import { wipe_build, wipe_before, wipe_after, wipe_paint } from './main-wipe.mjs';
 import { wipe_frame } from './ui/wipe.mjs';
@@ -224,6 +224,7 @@ function press_run(action) {
   if (screen_press(play.game, play.held, loaded.realm, action) === PRESS_NEW_WORLD) { menu_new_world(); return; }
   wipe_after(play.game, platform_now(), 1 - platform_reduced_motion());
   fx_press(play.game, play.game.slot >= 0 ? play.held.lv[play.game.slot] : null, platform_now(), 1 - platform_reduced_motion());
+  page_ended(play.game);
   const up = screen_up();
   // the clock crossed into dusk or night, or the night passed: its card
   if (up === SCREEN_FIELD || up === SCREEN_MAP || up === SCREEN_FACES || up === SCREEN_WATCH) card_note(play.game, spent, days);

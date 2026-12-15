@@ -22,7 +22,7 @@ import { station_keys_style, companion_keys_dress, station_keys_dress } from './
 import { fit_open, frame_fit } from './platform/frame-fit.mjs';
 import { station_sound_view, station_sound_screen, station_sound_watch, station_sound_key } from './platform/station-sound.mjs';
 import { tap_open } from './main-tap.mjs';
-import { link_open, link_dock, link_lift, link_read, link_reconcile, link_note } from './main-dock.mjs';
+import { link_open, link_ended, link_dock, link_lift, link_read, link_reconcile, link_note } from './main-dock.mjs';
 
 const page = { root: '', present: 0, play: null, changed: null, save_text: null, notice: '' };
 fit_open();   // the frame is sized from the first paint, before the game is in play (the boot screens stand in it)
@@ -62,6 +62,9 @@ export function page_dock(action) {
   else if (action !== ACT_DOCK) tab_set('companion');
   page.changed();
 }
+
+// An expedition ended on this press while docked: the Station is told.
+export function page_ended(game) { link_ended(game); }
 
 // The Station wrote (its save key changed, or it spoke): what it says is read once; where it changed the game the page writes and draws it.
 function station_read() {

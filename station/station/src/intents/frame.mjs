@@ -106,7 +106,14 @@ function benchAfter(h, docked) {
 // The Companion's Dock key: it docks or lifts. Docked, the arrival plays (intents/arrival.mjs; specs/station-dock-arrival-spec.md): over the screen the player is on, over Home when the screen slept, or after their next screen change when they are
 // mid-decision (frame.json navigation.dock). A lift never moves the Station's screen; a lift during the arrival ends it, back to the screen it came over.
 export function dock(h, fromIdle = false, keysElsewhere = false) {
-  const r = T.dock(h.st, h.sv, h.settings, h.now());
+  return docking(h, T.dock(h.st, h.sv, h.settings, h.now()), fromIdle);
+}
+// The Companion's expedition ended while it sits docked: its sealed crate crosses as if it had docked now (the same arrival). Returns the result, { ok: false } when nothing was due.
+export function redock(h, fromIdle = false) {
+  const r = T.redockNow(h.st, h.sv, h.settings, h.now());
+  return r.ok ? docking(h, r, fromIdle) : r;
+}
+function docking(h, r, fromIdle) {
   if (!r.ok) { h.say(r.msg); return r; }
   h.ui.caddyOpened = null;   // a dock or a lift: the Caddy's "after the opening" lines are over
   if (r.back && r.back.length) h.ui.arrived = [...new Set([...(h.ui.arrived ?? []), ...r.back.map(String)])];   // R4b: the travellers home walk in from their room's rest edge

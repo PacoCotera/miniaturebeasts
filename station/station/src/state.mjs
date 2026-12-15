@@ -591,6 +591,14 @@ export function mergeCare(st, sv, seen = null) {   // seen: if given, each habit
 export function dockKey(st, sv, settings = DEFAULT_SETTINGS, now = Date.now()) {
   if (!hasWorld(sv) && !st.devBay.length && !st.devWorld) return { ok: false, msg: "The Companion has no world yet: set out with it first" };
   if (docked(st)) { st.dock = { docked: false, at: now }; logEv(st, "Companion lifted"); return { ok: true, lifted: true, msg: "Lifted · the Companion can set out" }; }
+  return seat(st, sv, settings, now);
+}
+// The Companion's expedition ended while it sits docked: the sealed crate crosses now, exactly as if it had docked at this moment (the same seat, the same arrival). Nothing when the expedition is still out or no crate waits.
+export function redock(st, sv, settings = DEFAULT_SETTINGS, now = Date.now()) {
+  if (!docked(st) || !sv || sv.expOut || !aboardCrates(st, sv).length) return { ok: false };
+  return seat(st, sv, settings, now);
+}
+function seat(st, sv, settings, now) {
   const outMs = Math.max(0, now - (st.dock && Number.isFinite(st.dock.at) ? st.dock.at : now));   // the out-time of this outing: from the lift to the seat, a backwards clock counts as zero
   st.dock = { docked: true, at: now }; st.dockN = (st.dockN || 0) + 1;
   st.turn = Math.max(st.turn, (sv && sv.turn) || 0); const dried = dryPods(st);

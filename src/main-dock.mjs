@@ -2,7 +2,7 @@
 // the Station's frame, and what the Station wrote back to dock_take. main.mjs calls these and redraws; the rules know nothing of pages, the
 // adapter nothing of rules (platform/station-old.mjs). One writer of the two records, here: dock_offer fills dock_out, dock_take reads
 // dock_in. The Station's part of the shared save is never written here (the adapter keeps it as stored).
-import { EV_CRATES_TAKEN, MSG_STATION_HAS } from './data/codes.mjs';
+import { EV_CRATES_TAKEN, EV_ENDED, MSG_STATION_HAS } from './data/codes.mjs';
 import { dock_out_new, dock_in_new, dock_trips_handed } from './state/dock.mjs';
 import { game_set_msg } from './state/game.mjs';
 import { cassette_home, cassette_dock_rows } from './state/cassette.mjs';
@@ -66,6 +66,13 @@ export function link_dock(game, keys_elsewhere) {
   frame_dock(1, keys_elsewhere, link.ad.id, COMPANION_NAME);
   link.posted = 1;
   return 1;
+}
+
+// A press ended the expedition while the Companion sits docked: the Station is told again (the crate sealed, no expedition out), and it
+// takes the crate as at a dock.
+export function link_ended(game) {
+  if (link.ad === null || game.dock.seated === 0) return;
+  for (let i = 0; i < game.ev_count; i++) if (game.ev_kind[i] === EV_ENDED) { offer(game); return; }
 }
 
 // The Dock control pressed while docked: lifted, the Station is told.
