@@ -70,8 +70,8 @@ function note_look(game, i) {
   making.no_room = 0;
 }
 
-// Was this range of the habit in play already noted in this play? Her habit's squares are its own: a plain sight noted today, or another
-// habit, does not count.
+// Was this range of the habit in play already noted in this play? Her habit's squares are its own: a plain sight noted today or another
+// habit's note at the range does not count.
 export function note_habit_made(game, i, range) {
   return ((game_here(game).cr_hab_notes[i] >> range) & 1);
 }

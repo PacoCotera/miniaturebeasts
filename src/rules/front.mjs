@@ -1,6 +1,6 @@
-// What stands on the tile the explorer faces, in the order the reference's occupant() looks (her pod, a pod with a Loika in it, comes right after the creatures, before a dew cup or a mark on its tile): a slab or a bush, then a pod, then the old
-// tile of a slab that left something, then a fruit on the ground. A pure read: it fills a small record the caller owns (kind, the place in
-// the list, the tile) and writes nothing.
+// What stands on the tile the explorer faces, in the order the reference's occupant() looks: her pod (a pod with a Loika in it) first,
+// before a dew cup or a mark on its tile; then a slab or a bush, then any pod, then the old tile of a slab that left something, then a
+// fruit on the ground. A pure read: it fills a small record the caller owns (kind, the place in the list, the tile) and writes nothing.
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';

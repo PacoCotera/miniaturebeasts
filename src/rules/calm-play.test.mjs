@@ -21,7 +21,8 @@ import {
 } from '../data/creatures.mjs';
 import { MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST } from '../data/codes.mjs';
 import {
-  HAB_NONE, HAB_SLEEP, HAB_CALM, BEATS, DAY_PLAYED, DAY_LOST, WANT_COAT, PRI_TOLD, PRI_BEAT, PRI_LOST, CALM_ARRIVE, RANGE_MID, RANGE_FAR,
+  HAB_NONE, HAB_SLEEP, HAB_CALM, BEATS, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE,
+  PRI_TOLD, PRI_BEAT, PRI_LOST, CALM_ARRIVE, RANGE_MID, RANGE_FAR,
 } from '../data/habit.mjs';
 import { LOG_NOTE_MAX } from '../data/log.mjs';
 import { habit_tell_line, habit_beat_line, habit_card, habit_log_line } from '../ui/habit-lines.mjs';
@@ -97,12 +98,12 @@ test('the tell starts it on the count 0 and says its words with her card; four b
   assert.equal(tick(s), 1);
   const pl = game_here(s.g);
   assert.deepEqual([pl.cr_hab[s.her], pl.cr_hab_n[s.her], pl.cr_hab_tell[s.her], pl.cr_st[s.her]], [HAB_CALM, 0, 4, ST_HAB]);
-  assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, WANT_COAT, PRI_TOLD]]);
+  assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, GOT_COAT | GOT_FACE | GOT_PLACE, PRI_TOLD]]);
   assert.equal(
-    habit_tell_line({ msg_a: WANT_COAT, msg_b: HAB_CALM }),
+    habit_tell_line({ msg_a: GOT_COAT, msg_b: HAB_CALM }),
     'she stops · ears up, her head turns · calming a wary one · still to learn: her coat · ' + WORD_TELL_KEEP,
   );
-  assert.equal(habit_card(WANT_COAT, HAB_CALM), 'calming a wary one · still to learn: her coat');
+  assert.equal(habit_card(GOT_COAT, HAB_CALM), 'calming a wary one · still to learn: her coat');
   const said = ['she stops and looks', 'she sits a little lower', 'the wary one\'s startle drops', 'it comes closer'];
   for (let beat = 0; beat < BEATS; beat++) assert.equal(habit_beat_line({ msg_a: beat, msg_b: HAB_CALM }), said[beat]);
 });

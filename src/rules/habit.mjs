@@ -66,7 +66,7 @@ export function habit_want(game, id, hab) {
   return WANT_KNOWN;
 }
 
-// The squares of her record of the habit `hab` not yet filled, as the GOT_* bits (coat, face, where she goes): 0 when she has given all three.
+// The squares of her record of the habit `hab` not yet filled, as GOT_* bits (coat, face, where she goes); 0 when all three are.
 export function habit_missing(game, id, hab) {
   return (GOT_COAT | GOT_FACE | GOT_PLACE) & ~night_rec(game.night, id, hab);
 }

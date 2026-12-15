@@ -3,7 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  front_new, front_at, front_find, FRONT_STONE, FRONT_TUFT, FRONT_NONE, FRONT_BUSH, FRONT_SLAB, FRONT_POD, FRONT_SLAB_LEFT, FRONT_LOIKA, FRONT_CUP,
+  front_new, front_at, front_find, FRONT_STONE, FRONT_TUFT, FRONT_NONE, FRONT_BUSH, FRONT_SLAB, FRONT_POD, FRONT_SLAB_LEFT, FRONT_LOIKA,
+  FRONT_CUP,
 } from './front.mjs';
 import { game_new, game_set_pos, game_set_facing, game_here } from '../state/game.mjs';
 import { podw_put, podw_put_her } from '../state/hold.mjs';
