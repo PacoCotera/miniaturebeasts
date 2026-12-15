@@ -1560,10 +1560,21 @@ export const pageLensed = (m, t) => !!pageOf(m).carried[t.id];
 // ✓ can point the lens at a trait once: its chapter is read, it is known whole, and it has not been lensed yet
 export const canLens = (mibi, chapter, trait) =>
   !pageOf(mibi).carried[trait.id] && pageRead(mibi).includes(chapter.id) && pageKnown(mibi, trait) >= 1;
+// Care (S5): the FIRST lens in each chapter of her page is free; each further one in that chapter uses up one of her care samples (m.samples).
+// Which lens was the free one needs no saving: a chapter with any trait already lensed has had it (an older save keeps what it showed).
+export const lensIsFree = (m, ch) => !ch.traits.some((x) => pageOf(m).carried[x.id]);
+export const lensSamples = (m) => (Array.isArray(m.samples) ? m.samples.length : 0);
+// Held: the lens could be pointed, but it asks for a sample she has none of.
+export const lensHeld = (m, ch, t) => canLens(m, ch, t) && !lensIsFree(m, ch) && lensSamples(m) === 0;
 export function pageLens(st, m, chapterId, traitId) {
   const fr = frameFor(m), ch = fr && chapterOf(fr, chapterId), t = ch && ch.traits.find((x) => x.id === traitId), pg = pageOf(m);
   if (!t || !canLens(m, ch, t)) return { ok: false };
-  pg.carried[t.id] = true; logEv(st, "Lens on " + m.name + "'s " + t.name + " · free"); return { ok: true, trait: t };
+  const free = lensIsFree(m, ch);
+  if (!free && !lensSamples(m)) return { ok: false, held: true };
+  if (!free) m.samples.shift();   // the oldest goes, so the newest line stays on her page
+  pg.carried[t.id] = true;
+  logEv(st, "Lens on " + m.name + "'s " + t.name + (free ? " · free" : " · a sample"));
+  return { ok: true, trait: t, spent: !free };
 }
 const sightsOf = (m, t) => Math.max(0, Math.min(PAGE_SIGHTS, pageOf(m).sights[t.id] | 0));
 // The chapters of her page that are read: the looked ones, and a doing chapter with a sighting on any trait.

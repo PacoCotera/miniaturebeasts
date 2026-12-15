@@ -201,7 +201,7 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
     ...(gaveHere ? { cassIcon: { id: gave.rare ? cassIcon.rareId : cassIcon.id, window: cassIcon.window } } : {})
   };
   const stage = req({ kind: "pagescale", id: `pagescale:${sid}:${hash(JSON.stringify(pic))}`, ...pic });
-  return { page: { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } }, areas, lens: S.canLens(mibi, ch, t) };
+  return { page: { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } }, areas, lens: S.canLens(mibi, ch, t), held: S.lensHeld(mibi, ch, t) };
 }
 
 // Her board (station-match-7; the accepted walk-5-glance): "All of her" and the blue key open it (ui.pods.at "board"). The stage is the `pageboard` picture and `page.scale.texts` the words over it (the same list her chapters use),
@@ -289,7 +289,7 @@ export function pageView(view, m, spec, req) {
     if (ui.at === "board" && fr0) {
       const b = boardScreen(view, m, spec, req, mibi, fr0); view.page = b.page; view.areas = b.areas;
       view.line = { ok: null, back: S.cap(mibi.name), subject: "", need: "" }; view.targets = [{ id: "trait", group: "trait" }]; view.cur = "trait"; view.resolve = {}; return view; }
-    if (ui.at === "scale" && ch0) { const sc = scaleScreen(view, m, spec, req, mibi, fr0, ch0), hand = chs0.indexOf(ch0); view.page = sc.page; view.areas = sc.areas; view.line = { ok: sc.lens ? Sg.hintLens : null, back: S.cap(mibi.name), subject: "", need: "" }; view.targets = chs0.map((c, i) => ({ id: "rail." + i, group: "rail", index: i })); view.cur = "rail." + hand; view.resolve = {}; return view; } }
+    if (ui.at === "scale" && ch0) { const sc = scaleScreen(view, m, spec, req, mibi, fr0, ch0), hand = chs0.indexOf(ch0); view.page = sc.page; view.areas = sc.areas; view.line = { ok: sc.lens && !sc.held ? C.lensWord(mibi, ch0, Sg.hintLens) : null, back: S.cap(mibi.name), subject: sc.held ? C.SPEC.strings.lensHeld : "", need: "" }; view.targets = chs0.map((c, i) => ({ id: "rail." + i, group: "rail", index: i })); view.cur = "rail." + hand; view.resolve = {}; return view; } }
   const { cells, stage, Wd, Rw, hand, ch } = railStage(spec, req, mibi, Sg, ui.lane);
   const name = S.cap(mibi.name);
   const sample = C.pageSample(mibi);
@@ -298,7 +298,7 @@ export function pageView(view, m, spec, req) {
   // ← from her page goes to the room she was opened from, or to the nursery
   const leavesTo = m.ui.pageBack ? m.frameSpec.strings.answer.rooms.habitat : spec.strings.nursery.crumb;
   // the foot line as a room's: ✓'s word at the left, what the pad does in the middle (with the pad's sign), ← and its place at the right
-  view.line = { ok: ch ? Sg.pageHintLook : null, back: leavesTo, subject: "\u25c0\u25b6 " + Sg.pageHintChapters, need: "",
+  view.line = { ok: ch ? Sg.pageHintLook : null, back: leavesTo, subject: C.footNote(sample, ch, "\u25c0\u25b6 " + Sg.pageHintChapters), need: "",
   };
   view.targets = cells.map((c, i) => ({ id: "rail." + i, group: "rail", index: i }));   // the rows; the frame on the chapter in hand is the ring
   // a finger on a row: the lane goes there, then ✓; a finger on the pill opens her board (the blue key)
