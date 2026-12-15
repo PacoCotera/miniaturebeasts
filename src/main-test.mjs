@@ -113,6 +113,7 @@ function look_state(ctx) {
     ...look_screens(game),
     peek: ctx.play.peeking, pan: pan_active(pan) === 1 ? pan_frac(pan, platform_now()) : 0, pan_dir: pan.dir, walk: scene.walk,
     phase: game.phase, cell: game.cell,
+    place_w: game.slot >= 0 ? held.lv[game.slot].grid.width : 0, place_h: game.slot >= 0 ? held.lv[game.slot].grid.height : 0,
     cursor: game.cursor, spent: game.spent, days: game.days, level: status.level,
     crossings: game.crossings, rev: Array.from(game.rev), been: Array.from(game.been),
     ...look_loikas(game, here),

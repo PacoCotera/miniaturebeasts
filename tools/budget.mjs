@@ -47,7 +47,7 @@ import { placepic_new } from '../src/render/placepic.mjs';
 import { mapland_new } from '../src/render/mapland.mjs';
 import { mapfile_new } from '../src/store/mapfile.mjs';
 import { cornermap_new } from '../src/render/cornermap.mjs';
-import { camera_new } from '../src/render/camera.mjs';
+import { camera_new } from '../src/rules/camera.mjs';
 import { fx_new } from '../src/render/fx.mjs';
 import { cut_new } from '../src/render/blit.mjs';
 import { light_new } from '../src/render/light.mjs';
