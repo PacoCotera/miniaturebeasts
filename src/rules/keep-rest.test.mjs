@@ -10,7 +10,7 @@ import { MENU_WAIT_NONE, MENU_WAIT_PLAIN } from '../data/end.mjs';
 import { COST_WAIT } from '../data/day.mjs';
 import { press_rest_slice } from './press.mjs';
 import {
-  game_new, game_set_pos, game_set_cell, game_set_phase, game_set_out, game_light_spend, game_notes_reset, game_set_carry,
+  game_new, game_set_pos, game_set_cell, game_set_phase, game_set_out, game_light_spend, game_notes_reset,
 } from '../state/game.mjs';
 import { night_met_add } from '../state/night.mjs';
 import { sites_new } from '../state/sites.mjs';
@@ -34,7 +34,7 @@ const ID = 8;
 const CELL = 3 * MAP_W + 8;
 
 // A named Loika asleep nowhere near (11 tiles off), the explorer at the flag's place in the cell the expedition set out from, the clock
-// at `spent`; hands full, so no note is written. `at_flag` 0 puts the flag in another cell.
+// at `spent`; her tile is veiled, so no note is written. `at_flag` 0 puts the flag in another cell.
 function scene(spent, at_flag = 1) {
   const game = game_new();
   game_set_cell(game, CELL, 0);
@@ -42,13 +42,13 @@ function scene(spent, at_flag = 1) {
   game_set_out(game, at_flag === 1 ? CELL : CELL + 1, 0);
   game_set_pos(game, 16, 5);
   game_light_spend(game, spent);
-  game_set_carry(game, 1);
   const i = game_cr_add(game, cr_spec({ id: ID, x: 5, y: 5, wary: 50, drive: 60 }));
   for (let slot = 0; slot < SLOT_N; slot++) game_cr_haunts(game, i, slot, slot === SLOT_BED ? 0 : NO_SITE);
   game_cr_go(game, i, RT_MORNING, 5 * TILE_KEY + 5);
   night_met_add(game.night, ID, 1);
   const lv = level_make(place_hand(20, 16), blocked);
   lv.veilable.fill(0);
+  lv.veilable[5 * 20 + 5] = 1;
   lv.cw = {
     seed: 1, sites: sites_new(), field_n: 0, field_key: new Int16Array(40), field: [], shut: new Uint8Array(20 * 16),
     scratch: new Int16Array(20 * 16), loika_n: 0, loika_id: new Int16Array(12),
