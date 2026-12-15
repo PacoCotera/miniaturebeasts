@@ -1,4 +1,4 @@
-// The place camera (in rules: the first screen of a new world is placed by it), as the reference has it (places/src/camera.mjs, half-screen steps): on each axis the view rests only on anchors spread
+// The place camera, as the reference has it (places/src/camera.mjs, half-screen steps): on each axis the view rests only on anchors spread
 // evenly over its travel, no more than half a view apart, and moves to the next rest, one at a time, only when under CAM_MARGIN px of
 // ground would show beyond the explorer's tile. Whole numbers only. Here the move is a cut (the reference's reduced-motion path); the
 // camera has no slide between rests (only the pawn slides, render/pawnslide.mjs).
@@ -54,8 +54,8 @@ export function camera_follow(cam, pic_w, pic_h, tx, ty) {
   cam.y = cam.ay[cam.iy];
 }
 
-// Is the whole of tile `at` of the place (as y * (pic_w / TILE) + x, the tile's row and column in the picture, apron included) in the picture the page shows the first time it looks at a
-// place from tile `hero` (a fresh camera: the rest nearest him, then the rule)? The first screen of a new world is placed by it.
+// Is the whole of tile `at` (row * columns + column of the picture, apron included) in the picture of a first look from tile `hero`
+// (a fresh camera: the rest nearest him, then the rule)? Rules hold this file because the first screen of a new world is placed by it.
 export function camera_first_shows(pic_w, pic_h, hero, at) {
   const cam = camera_new();
   const cols = pic_w / TILE;
