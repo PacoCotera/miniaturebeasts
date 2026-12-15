@@ -64,7 +64,7 @@ export function lineOf(mibi, sample) {
 }
 // What her page shows: the newest line, how many she has, and the look (chapter) it sits beside. null when she has none.
 export function pageSample(mibi) {
-  const list = samplesOf(mibi).filter((one) => CARE.kinds[one.kind]);
+  const list = S.careSamples(mibi);
   if (!list.length) return null;
   const last = list[list.length - 1], kind = CARE.kinds[last.kind], count = fill(CARE.strings.pageCount, { kept: list.length });
   const note = fill(CARE.strings.pageNote, { the: kind.the, look: kind.look });
@@ -75,10 +75,10 @@ export function pageSample(mibi) {
 export const ringDx = (mibi, view) => kindOf(mibi).ringDx?.[view] ?? 0;
 // The foot's subject on her page: on the row that holds a sample, what it can answer (the lens uses it); else `fallback`.
 export const footNote = (sample, chapter, fallback) => (sample && chapter && sample.chapter === chapter.id ? sample.note : fallback);
-// ✓'s word for the lens in her chapter: `base` (free) for the chapter's first, else it says it uses up one of her samples.
-export function lensWord(mibi, chapter, base) {
-  if (S.lensIsFree(mibi, chapter)) return base;
-  const list = samplesOf(mibi).filter((one) => CARE.kinds[one.kind]);
+// ✓'s word for the lens on a trait: `base` when it is free (a chapter's first, a doing's own), else it says it uses up one of her samples.
+export function lensWord(mibi, chapter, trait, base) {
+  if (S.lensIsFree(mibi, chapter, trait)) return base;
+  const list = S.careSamples(mibi);
   return list.length ? fill(CARE.strings.lensUses, { sample: CARE.kinds[list[0].kind].sample }) : base;
 }
 // The words of the moment: the foot line, the offer on ✓, the close view's card.

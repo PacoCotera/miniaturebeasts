@@ -97,9 +97,9 @@ const sampleOf = (m, n = 1) => { m.samples = Array.from({ length: n }, (_, i) =>
 test("the lens: the first in a chapter is free, the next asks for a sample and uses it up", () => {
   const { st, m, ch } = lensWorld(); sampleOf(m, 2);
   const [a, b, c] = ch.traits;
-  assert.deepEqual([S.lensIsFree(m, ch), S.lensHeld(m, ch, a)], [true, false]);
+  assert.deepEqual([S.lensIsFree(m, ch, a), S.lensHeld(m, ch, a)], [true, false]);
   assert.equal(S.pageLens(st, m, ch.id, a.id).spent, false, "free"); assert.equal(m.samples.length, 2, "nothing spent");
-  assert.equal(S.lensIsFree(m, ch), false);
+  assert.equal(S.lensIsFree(m, ch, ch.traits[0]), false);
   assert.equal(S.pageLens(st, m, ch.id, b.id).spent, true); assert.equal(m.samples.length, 1, "one sample used up");
   assert.equal(S.pageLens(st, m, ch.id, c.id).ok, true); assert.equal(m.samples.length, 0);
   assert.ok(S.pageLensed(m, a) && S.pageLensed(m, b) && S.pageLensed(m, c));
@@ -116,15 +116,41 @@ test("the lens: an old save keeps what it showed, its free one in that chapter c
   const { st, m, ch } = lensWorld(); S.pageOf(m).carried[ch.traits[1].id] = true;
   const back = reload(st), m2 = back.mibis[0];
   assert.equal(S.pageLensed(m2, ch.traits[1]), true, "shown still");
-  assert.equal(S.lensIsFree(m2, ch), false); assert.equal(S.pageLens(back, m2, ch.id, ch.traits[0].id).held, true);
+  assert.equal(S.lensIsFree(m2, ch, ch.traits[0]), false); assert.equal(S.pageLens(back, m2, ch.id, ch.traits[0].id).held, true);
 });
 test("the lens: her page's words: the held row says why, a paid lens says it uses the sample, a sample answers on its row", () => {
   const { m, ch } = lensWorld(); sampleOf(m, 1);
-  assert.equal(C.lensWord(m, ch, "Lens"), "Lens", "free in a chapter not yet lensed");
+  assert.equal(C.lensWord(m, ch, ch.traits[0], "Lens"), "Lens", "free in a chapter not yet lensed");
   S.pageOf(m).carried[ch.traits[0].id] = true;
-  assert.equal(C.lensWord(m, ch, "Lens"), "Lens · uses a tuft");
+  assert.equal(C.lensWord(m, ch, ch.traits[0], "Lens"), "Lens · uses a tuft");
   assert.equal(C.SPEC.strings.lensHeld, "Needs a sample: be with her at home");
   const page = C.pageSample(m);
   assert.equal(C.footNote(page, { id: page.chapter }, "x"), page.note); assert.match(page.note, /can answer one question/);
   assert.equal(C.footNote(page, { id: "other" }, "x"), "x");
+});
+// Follow-up: each doing has its own free lens; the count, the word and the spend use the one list of care samples.
+const asKind = (st, sp) => { const m = st.mibis[0]; m.sp = sp; m.species = sp; m.samples = []; return m; };
+test("the lens: free lenses with no samples: a body chapter's first, and each doing's own (Untuva 9, Tuikis 13, Azkon 10, Loika 6)", () => {
+  for (const [sp, want] of [["S02", 9], ["S03", 13], ["S07", 10], ["S01", 6]]) {
+    const st = world(), m = asKind(st, sp), fr = frameOf(sp), pg = S.pageOf(m); pg.looked.push(...fr.chapters.map((c) => c.id));
+    for (const c of fr.chapters) for (const t of c.traits) if (t.nature === "doing") pg.sights[t.id] = S.PAGE_SIGHTS;
+    let free = 0; for (const c of fr.chapters) for (const t of c.traits) if (S.pageLens(st, m, c.id, t.id).ok) free++;
+    assert.equal(free, want, sp);
+  }
+});
+test("the lens: two doings of one chapter are both free; a second coat trait asks for a sample", () => {
+  const st = world(), m = asKind(st, "S03"), fr = frameOf("S03"), pg = S.pageOf(m);
+  const dc = fr.chapters.find((c) => S.isDoingChapter(c) && c.traits.length >= 2), bc = fr.chapters.find((c) => !S.isDoingChapter(c) && c.traits.length >= 2);
+  pg.looked.push(bc.id); for (const t of dc.traits) pg.sights[t.id] = S.PAGE_SIGHTS;
+  const lens = (c, i) => S.pageLens(st, m, c.id, c.traits[i].id);
+  assert.equal(lens(dc, 0).spent, false); assert.equal(lens(dc, 1).spent, false);
+  assert.equal(lens(bc, 0).spent, false); assert.equal(lens(bc, 1).held, true);
+});
+test("the lens: a sample of a kind not in care.json is not counted, worded or spent", () => {
+  const { st, m, ch } = lensWorld(), [a, b] = ch.traits; S.pageLens(st, m, ch.id, a.id);
+  m.samples = [{ kind: "ZZ99", feat: "pool", turn: 0 }];
+  assert.equal(S.lensSamples(m), 0); assert.equal(S.lensHeld(m, ch, b), true); assert.equal(C.lensWord(m, ch, b, "Lens"), "Lens");
+  m.samples.push({ kind: "S01", feat: "pool", turn: 1 }, { kind: "S01", feat: "pool", turn: 2 });
+  assert.equal(S.lensSamples(m), 2); assert.equal(S.pageLens(st, m, ch.id, b.id).spent, true);
+  assert.deepEqual(m.samples.map((one) => one.kind + one.turn), ["ZZ990", "S012"], "the unknown one stays; the first care one went");
 });
