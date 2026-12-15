@@ -50,18 +50,35 @@ test('in front, hands free: keep still, and the amber corners belong to her plac
   assert.equal(check_label_slot(), 0);
 });
 
-test('at camp by day the hold reads "until <part>"; from dusk on, and the plain idle button, never', () => {
+test('at camp by day the hold and the idle button read "until <part>"; at night, or while a habit plays, never', () => {
   const s = scene(1, 1);
   game_set_phase(s.game, PHASE_PLACE);
   game_set_out(s.game, s.game.cell, 0);
   assert.equal(check_label(s.game, s.lv, s.front, CHECK_NONE), CHECK_KEEP_TO);
   assert.equal(check_label(s.game, s.lv, { ...s.front, kind: FRONT_NONE }, CHECK_STILL), CHECK_KEEP_TO);   // the nearest known one at camp
   game_light_spend(s.game, 520);
+  assert.equal(check_label(s.game, s.lv, s.front, CHECK_NONE), CHECK_KEEP_TO);   // dusk: until night
+  game_light_spend(s.game, 40);
   assert.equal(check_label(s.game, s.lv, s.front, CHECK_NONE), CHECK_KEEP);
   const lone = scene(1, 0);
   game_set_phase(lone.game, PHASE_PLACE);
   game_set_out(lone.game, lone.game.cell, 0);
-  assert.equal(check_label(lone.game, lone.lv, { ...lone.front, kind: FRONT_NONE }, CHECK_STILL), CHECK_STILL);   // nobody to hold on
+  const idle = { ...lone.front, kind: FRONT_NONE };
+  assert.equal(check_label(lone.game, lone.lv, idle, CHECK_STILL), CHECK_KEEP_TO);   // nobody to hold on: the rest to the next part
+  assert.equal(check_label_slot(), -1);
+  game_light_spend(lone.game, 560);
+  assert.equal(check_label(lone.game, lone.lv, idle, CHECK_STILL), CHECK_STILL);   // night: one wait
+  game_set_out(lone.game, lone.game.cell + 1, 0);
+  assert.equal(check_label(lone.game, lone.lv, idle, CHECK_STILL), CHECK_STILL);   // away from camp: one wait
+});
+
+test('a habit playing in the place makes Keep still one beat: the plain words, not "until <part>"', () => {
+  const s = scene(1, 1);
+  game_set_phase(s.game, PHASE_PLACE);
+  game_set_out(s.game, s.game.cell, 0);
+  assert.equal(check_label(s.game, s.lv, s.front, CHECK_NONE), CHECK_KEEP_TO);
+  game_here(s.game).cr_hab[0] = 1;
+  assert.equal(check_label(s.game, s.lv, s.front, CHECK_NONE), CHECK_KEEP);
 });
 
 test('in front with fruit in the hand: offer fruit; once fed today keep still instead', () => {

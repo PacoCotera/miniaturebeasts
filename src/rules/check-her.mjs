@@ -8,7 +8,7 @@
 // Reads the game; writes nothing. Not here: the rows of a creature that keeps no routine and whose kind is known ("Watch, or Call",
 // "Doesn't eat fruit", "Offer fruit · <kind>": the next species jobs), the idle word's "a creature near has noticed him" (it reads her
 // alert state) and the storm line of the shake habit (the rewrite does not play it). At camp by day a Keep still reads "until <part>"
-// (CHECK_KEEP_TO); the idle button with nobody to hold on never does. Fruit in hand facing one who is not at ease is CHECK_OFFER_HOLD.
+// (CHECK_KEEP_TO), with a creature or with nobody (slot -1); not while a habit plays in the place (one beat then). Fruit in hand facing one who is not at ease is CHECK_OFFER_HOLD.
 import {
   CHECK_NONE, CHECK_STILL, CHECK_KEEP, CHECK_KEEP_TO, CHECK_OFFER, CHECK_OFFER_HOLD, CHECK_HER_NAME, CHECK_UNKNOWN, CHECK_BRING_FRUIT,
 } from '../data/codes.mjs';
@@ -20,7 +20,7 @@ import { game_here } from '../state/game.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { night_is_named, night_fed_of } from '../state/night.mjs';
 import { cheb } from './cheb.mjs';
-import { keep_rest_left } from './keep.mjs';
+import { keep_runs_to_part } from './keep.mjs';
 import { feed_takes } from './feed.mjs';
 import { habit_asleep } from './habit.mjs';
 import { creatures_rt_part } from './creatures.mjs';
@@ -42,7 +42,7 @@ export function check_label_slot() {
 // Keep still on creature `i`: at camp by day the hold runs to the next part of day, and the label says so.
 function keep(game, i) {
   slot = i;
-  return keep_rest_left(game) > 0 ? CHECK_KEEP_TO : CHECK_KEEP;
+  return keep_runs_to_part(game) === 1 ? CHECK_KEEP_TO : CHECK_KEEP;
 }
 
 function routine(place, i) {
@@ -134,9 +134,12 @@ export function check_label(game, lv, front, other) {
   if (front.kind === FRONT_LOIKA) return her_front(game, game_here(game), front.slot);
   const playing = front.kind === FRONT_NONE ? her_playing(game, lv) : -1;
   if (playing >= 0) return keep(game, playing);
-  if (game.carry !== 0) return other;
-  const near = her_near(game, lv, front, other);
-  return near >= 0 ? keep(game, near) : other;
+  if (game.carry === 0) {
+    const near = her_near(game, lv, front, other);
+    if (near >= 0) return keep(game, near);
+  }
+  // nobody to hold on: the plain Keep still is a rest to the next part too where a hold at camp would be (the menu's Wait row)
+  return other === CHECK_STILL && keep_runs_to_part(game) === 1 ? CHECK_KEEP_TO : other;
 }
 
 // With hands free and no creature in front: the one whose prints are read beside him or by a tuft in front, else, when the button would
