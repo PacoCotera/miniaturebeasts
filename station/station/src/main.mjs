@@ -27,7 +27,7 @@ import * as frameIntents from "./intents/frame.mjs";
 import { onFaceMessage, narrowPage, frameIds as frameMarkIds, picture, goalNow } from "./host.mjs";
 import { warmLibraryNext, libraryWaiting } from "./pictures.mjs";
 import { probe, MasterPending, manifest as manifestOf, assetEntry, NOT_FINAL, NOT_IN_GOLDENS, BUILT_NOT_IN_GOLDENS } from "../../ui/assets.mjs";
-import { CORE, hooks, loadFrames, bootAssets, startFace, pump, tick, act, tap, drag, release, careTouch, dockKey, LIB_ENV } from "./core.mjs";   // the loop, shared with the headless harness (prototypes/playtest)
+import { CORE, hooks, loadFrames, bootAssets, startFace, pump, tick, act, tap, drag, release, careTouch, dockKey, redockEnded, LIB_ENV } from "./core.mjs";   // the loop, shared with the headless harness (prototypes/playtest)
 
 const $ = (id) => document.getElementById(id);
 const vis = $("screen");   // the page's screen: the face copies what it redrew onto it (face.display)
@@ -212,7 +212,7 @@ if (EMBED) window.addEventListener("message", (e) => {   // the play page's shel
     parent.postMessage({ t: "mb-note-state", id: m.id, state: c ? { screen: UI.idle ? "idle" : UI.screen, store: c.ledger, crates: c.crates, podHome: c.podHome, docked: c.docked } : { screen: "boot" } }, location.origin);
   }
 });
-window.addEventListener("storage", (e) => { if (e.key !== saveKey() && e.key !== null) return; if (!G.ready) return; storageChanged(); updateCaddy(); startPackage(G.sv); });   // updateCaddy here too: a hidden frame's animation frames may pause, and the shell still hears a Companion change
+window.addEventListener("storage", (e) => { if (e.key !== saveKey() && e.key !== null) return; if (!G.ready) return; storageChanged(); redockEnded(); updateCaddy(); startPackage(G.sv); });   // updateCaddy here too: a hidden frame's animation frames may pause, and the shell still hears a Companion change
 const inShell = (() => { try { return EMBED && parent !== window && !!parent.document; } catch { return false; } })();   // the developer panel is built into the play page's drawer (nodes made here are adopted on append; their listeners run in this realm)
 const devEl = $("dev"), devBtn = $("devBtn"), devOut = (inShell && parent.document.getElementById("devStationOut")) || $("devOut");
 let devOn = false;

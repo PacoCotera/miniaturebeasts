@@ -587,10 +587,10 @@ export function mergeCare(st, sv, seen = null) {   // seen: if given, each habit
   for (const rec of (sv && Array.isArray(sv.trips)) ? sv.trips : []) for (const id of tripCarried(rec)) { const q = mibiById(st, id); if (q) for (const p of rec.places || []) recordWalk(st, q, p); }   // a set insert: the whole list every time is idempotent
   return home;
 }
-// Dock or lift: docking always works; it brings the crates and the Probe (a break mended free, else up to two plates, then 1 Energy a plate while the switch is on).
-export function dockKey(st, sv, settings = DEFAULT_SETTINGS, now = Date.now()) {
+// Dock or lift (again: the Companion sits docked and docks once more, as when its expedition ended with a crate): docking always works; it brings the crates and the Probe (a break mended free, else up to two plates, then 1 Energy a plate while the switch is on).
+export function dockKey(st, sv, settings = DEFAULT_SETTINGS, now = Date.now(), again = false) {
   if (!hasWorld(sv) && !st.devBay.length && !st.devWorld) return { ok: false, msg: "The Companion has no world yet: set out with it first" };
-  if (docked(st)) { st.dock = { docked: false, at: now }; logEv(st, "Companion lifted"); return { ok: true, lifted: true, msg: "Lifted · the Companion can set out" }; }
+  if (docked(st) && !again) { st.dock = { docked: false, at: now }; logEv(st, "Companion lifted"); return { ok: true, lifted: true, msg: "Lifted · the Companion can set out" }; }
   const outMs = Math.max(0, now - (st.dock && Number.isFinite(st.dock.at) ? st.dock.at : now));   // the out-time of this outing: from the lift to the seat, a backwards clock counts as zero
   st.dock = { docked: true, at: now }; st.dockN = (st.dockN || 0) + 1;
   st.turn = Math.max(st.turn, (sv && sv.turn) || 0); const dried = dryPods(st);

@@ -69,7 +69,7 @@ import {
   hud_images, day_images, cover_image, face_images, load_files, set_fetch, cassettes_open, land_first, build_read, cond_images, card_icons,
   load_failure, load_why, load_stopped,
 } from './main-load.mjs';
-import { page_boot, page_sync, page_dock } from './main-page.mjs';
+import { page_boot, page_dock, page_after } from './main-page.mjs';
 import { loaded_new, scene_new, play_new, goal_fill_name, pawn_right, pawn_foot } from './main-scene.mjs';
 import { wipe_build, wipe_before, wipe_after, wipe_paint } from './main-wipe.mjs';
 import { wipe_frame } from './ui/wipe.mjs';
@@ -235,7 +235,7 @@ function game_changed() {
   game_save();
   land_ahead();   // the places round the new one are fetched now, so the next step finds them
   view_redraw();
-  page_sync();
+  page_after(play.game);
 }
 
 const hold_can = () => (screen_hold(play) === HOLD_NONE ? 0 : 1);   // Call can be held where the screen says (main-screen.mjs)
