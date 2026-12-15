@@ -54,10 +54,11 @@ function follow_kept(game, id) {
   return night.fed[id] !== 0 || follow_on_screen(game, id) === 1 ? 1 : 0;
 }
 
-// Is the creature `i` of the place an unfed Loika whose habit plays, her tell told to him (named, not hiding, within the tell's range)
-// and not yet noted?
+// Is the creature `i` of the place an unfed Loika whose habit plays, her tell line shown to him (game.told: named, not hiding, within the
+// tell's range when it was said) and not yet noted?
 function told_is(game, pl, i) {
   const id = pl.cr_id[i];
+  if (game.told !== id) return 0;
   if (pl.cr_hab[i] === HAB_NONE || pl.cr_hide[i] !== 0 || night_is_named(game.night, id) === 0) return 0;
   if (game.night.fed[id] !== 0 || game.night.home[id] !== 0 || (night_rec(game.night, id, pl.cr_hab[i]) & REC_NOTED) !== 0) return 0;
   return cheb(pl.cr_x[i], pl.cr_y[i], game.x, game.y) <= TELL_RANGE ? 1 : 0;
@@ -67,6 +68,17 @@ function told_is(game, pl, i) {
 // noted it, wherever she stands on the screen. -1 for none.
 function follow_told(game) {
   return game.phase === PHASE_PLACE ? follow_nearest(game, told_is) : -1;
+}
+
+// The tile (y * 256 + x) where Loika `id` stands now while her tell or habit is heard (her tell line was shown, her habit plays here and
+// she is within the tell's range); -1 otherwise: the last-seen line then points at her, not at the tile she was last seen on.
+export function follow_told_tile(game, id) {
+  if (game.phase !== PHASE_PLACE || game.told !== id) return -1;
+  const pl = game_here(game);
+  for (let i = 0; i < pl.cr_n; i++) {
+    if (pl.cr_id[i] === id && told_is(game, pl, i) === 1) return pl.cr_y[i] * 256 + pl.cr_x[i];
+  }
+  return -1;
 }
 
 // The Loika the goal follows: her id, or -1 when none is met (or all met have gone home). A sleeper in her pod comes first, and a fed
@@ -138,8 +150,9 @@ export function follow_front(game, lv) {
 }
 
 // The Loika the line speaks of is the one it follows from here on, until she is off the screen or fed and gone: she is kept, so a nearer
-// Loika walking up later does not take the line.
+// Loika walking up later does not take the line. The one whose tell was shown is not written: the line is hers only while her habit
+// plays (follow_told), and after it the Loika he followed before has the line again.
 export function follow_keep(game) {
   const id = follow_best(game);
-  if (id >= 0) follow_set(game, id);
+  if (id >= 0 && game.told !== id) follow_set(game, id);
 }

@@ -124,6 +124,7 @@ function expedition_new() {
     target_who: -1,               // writer: game_set_target(_who), restore. The Loika he is finding (format 28); -1 for none.
     haunt: haunt_new(),           // writer: state/haunt.mjs. The empty haunt card's read and the trail to a haunt; not saved.
     crossings: 0,                 // writer: game_count_crossing
+    told: -1,                     // writer: game_told_put. The Loika whose tell line was shown and whose habit has not ended; -1 for none. Not saved.
     last_dir: -1,                 // writer: game_set_last_dir. The way he last stepped between cells (ex.lastDir); -1 before any.
     rev: new Uint8Array(MAP_CELLS),    // writer: game_map_reveal. 1 where the map shows the cell (the reference's seen.rev).
     been: new Uint8Array(MAP_CELLS),   // writer: game_map_been. 1 where he has been (seen.been).
@@ -347,6 +348,11 @@ export function game_set_cursor(game, cell) {
 
 export function game_count_crossing(game) {
   game.crossings += 1;
+}
+
+// A tell line was shown for Loika `id` (-1 clears it).
+export function game_told_put(game, id) {
+  game.told = id;
 }
 
 export function game_set_last_dir(game, dir) {
