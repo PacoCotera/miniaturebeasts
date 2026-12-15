@@ -201,7 +201,7 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
     ...(gaveHere ? { cassIcon: { id: gave.rare ? cassIcon.rareId : cassIcon.id, window: cassIcon.window } } : {})
   };
   const stage = req({ kind: "pagescale", id: `pagescale:${sid}:${hash(JSON.stringify(pic))}`, ...pic });
-  return { page: { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } }, areas, lens: S.canLens(mibi, ch, t), held: S.lensHeld(mibi, ch, t) };
+  return { page: { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } }, areas, trait: t, lens: S.canLens(mibi, ch, t), held: S.lensHeld(mibi, ch, t) };
 }
 
 // Her board (station-match-7; the accepted walk-5-glance): "All of her" and the blue key open it (ui.pods.at "board"). The stage is the `pageboard` picture and `page.scale.texts` the words over it (the same list her chapters use),
@@ -283,7 +283,7 @@ function railStage(spec, req, mibi, Sg, lane) {
 
 // The foot of her chapter: ✓ Lens (free, or "uses a tuft" past the chapter's first), or the held row and why it is held (care.json).
 const lensLine = (mibi, ch, sc, Sg) => ({
-  ok: sc.lens && !sc.held ? C.lensWord(mibi, ch, Sg.hintLens) : null,
+  ok: sc.lens && !sc.held ? C.lensWord(mibi, ch, sc.trait, Sg.hintLens) : null,
   back: S.cap(mibi.name), subject: sc.held ? C.SPEC.strings.lensHeld : "", need: "",
 });
 // The page's view: { mode: "page", page: {...}, line, targets, cur, requests }
