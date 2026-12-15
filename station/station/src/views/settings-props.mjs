@@ -113,9 +113,9 @@ function rowsBuild(model, spec) {
 
 // What the host keeps of a built step: the ring and the list's window go back to the UI; a bring-back is a held ✓
 // (the frame's hold ring) while the Companion is docked.
-export function keepSettings(ui, body, isDocked) {
+export function keepSettings(ui, body, isDocked, spec) {
   if (!body.nav) return null;
   ui.f = body.nav.cur;
   if (body.nav.row0 != null) ui.row0 = body.nav.row0;
-  return body.hold && isDocked ? { ms: 0 } : null;
+  return body.hold && isDocked ? { ms: 0, cx: spec.regions.wide.holdCx } : null;
 }

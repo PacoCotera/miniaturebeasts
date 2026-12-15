@@ -1,4 +1,4 @@
-/* The hold ring word (common/): the ring that fills while ✓ is held (frame.json hold). Props: frame.hold (present: the frame holds; nothing is read from it). Spec: hold.size (the ring's outer
+/* The hold ring word (common/): the ring that fills while ✓ is held (frame.json hold). Props: frame.hold (present: the frame holds; only an optional cx, the ring's centre x for a screen that holds off the middle). Spec: hold.size (the ring's outer
    diameter, 96), hold.centre ([x, y] of its centre), hold.width (the band's thickness), hold.track and hold.fill (palette colours). The fill is anim/hold.c's, in thousandths of a turn, clockwise from twelve
    o'clock. Region "hold", chrome layer, one composed node "hold.ring": the track whole, then the filled part over it. Draws nothing, and says so to the host, when the spec lacks any of these. */
 #include "../vocab.h"
@@ -14,6 +14,7 @@ void word_holdRing(void) {
   spec_str("frame", "hold.track", track, sizeof track); spec_str("frame", "hold.fill", fill, sizeof fill);
   if (spec_len("frame", "hold.centre") != 2) { v_error("word holdRing: frame hold.centre is [x, y]"); return; }
   cx = spec_int("frame", "hold.centre.0", -1); cy = spec_int("frame", "hold.centre.1", -1);
+  { int px = spec_int("props", "frame.hold.cx", 0); if (px > 0) cx = px; }   /* a screen that holds elsewhere across (Copies' bring-back: the right half) says its x; the height stays the frame's */
   if (size < 8 || width < 1 || width * 2 > size || cx < 0 || cy < 0 || !track[0] || !fill[0]) { v_error("word holdRing: frame hold needs size, centre, width, track and fill"); return; }
   int f = hold_fill(); char ops[400];
   int n = snprintf(ops, sizeof ops, "[[\"arc\",0,0,%d,%d,%d,1000,\"%s\"]", size, size, width, track);   /* the track: the whole band */

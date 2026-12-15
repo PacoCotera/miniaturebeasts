@@ -135,7 +135,8 @@
    "rect": [48, 72, 928, 432],
    "pad": 24,
    "flowWidth": 400,
-   "note": "Bring back (the hold step): the detail alone across the stage; its words flow on the left, clear of the hold ring that fills in the middle while ✓ is held"
+   "holdCx": 712,
+   "note": "Bring back (the hold step): the detail alone across the stage; its words flow on the left, the hold ring that fills while ✓ is held stands in the middle of the right half (holdCx: between the end of the words' column, 48 + pad + flowWidth = 472, and the panel's right inner edge, 976 - pad = 952), at the frame's own height"
   }
  },
  "focus": {
