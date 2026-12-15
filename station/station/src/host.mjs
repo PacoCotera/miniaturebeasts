@@ -213,7 +213,7 @@ export function mapBody() {
 export function settingsBody() {
   const c = activeCompanion(); let kept = 0; try { const l = JSON.parse(globalThis.localStorage.getItem(SLEEP_INDEX_KEY) ?? "[]"); kept = Array.isArray(l) ? l.length : 0; } catch { /* none */ }
   const body = settingsBuild({ st: G.st, sv: G.sv, settings: G.settings, docked: docked(), companion: c ? { name: c.name ?? "Companion", since: c.at, keyed: !!c.pub && !c.pubMismatch } : null, sleeping: kept, ui: UI.settings, copies: Copies.list, now: Date.now() }, SPECS.settings);
-  holdNow = keepSettings(UI.settings, body, docked()) ?? holdNow; return body;   // the list window, the ring, the hold
+  holdNow = keepSettings(UI.settings, body, docked(), SPECS.settings) ?? holdNow; return body;   // the list window, the ring, the hold
 }
 
 // ---- The Library's Level 1 ----
@@ -292,7 +292,7 @@ function flightRequest(sub) {
 // A plate that holds ✓ (the hold ring, frame.json hold): UI.hold names it, and the developer setting realmSleep lets it show; with either off the frame carries no hold and ✓ is an ordinary key.
 export let holdNow = null;   // the hold a screen asks for this frame (the pods picker's Let go, the Return card): { ms } (0: the frame's own), set by the screen's body and read by the frame and the keys
 export const holdOn = () => !!((UI.hold && G.settings.realmSleep) || holdNow);
-const withHold = (frame) => (holdOn() ? { ...frame, hold: { on: 1, ...(holdNow?.ms ? { ms: holdNow.ms } : {}) } } : frame);
+const withHold = (frame) => (holdOn() ? { ...frame, hold: { on: 1, ...holdNow } } : frame);
 const answerPart = (line) => (UI.answer ? { answer: answerOf({ st: G.st, sv: G.sv, settings: G.settings, ui: UI, specs: SPECS }, line) } : {});   // Call's answer: a tag over each key (carry.mjs answerOf)
 // A young who has just hatched waits in her capsule, in no room: she is up close with her hatch card, her namer or her placer open.
 const someoneUpClose = () => S.housed(G.st).length > 0 || !!(UI.hab.hatchcard || UI.hab.namer || UI.hab.placer);
