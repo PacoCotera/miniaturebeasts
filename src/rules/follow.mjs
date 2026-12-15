@@ -151,7 +151,9 @@ export function follow_set(game, id) {
   const now = game.her.follow;
   const night = game.night;
   const fed_now = now >= 0 && night.fed[now] !== 0 && night.home[now] === 0 && !pod_in_case(game, now);
-  const holds = fed_now && now !== id && night.fed[id] === 0;
+  // with fruit in his hand an unfed Loika he follows keeps the line against another he faces or notes, until she is fed or the fruit is gone
+  const keeps = game.carry > 0 && now >= 0 && now !== id && night.fed[id] === 0 && night.fed[now] === 0 && follow_kept(game, now) === 1;
+  const holds = (fed_now && now !== id && night.fed[id] === 0) || keeps;
   if (night_is_named(night, id) === 1 && !holds) her_follow_put(game.her, id);
 }
 

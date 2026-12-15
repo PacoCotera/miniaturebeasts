@@ -232,10 +232,3 @@ export function left_feed_fruit(out, game, lv) {
   out.way = cheb(bx, by, game.x, game.y) <= 2 ? WAY_CLOSE : walk();
   return 1;
 }
-
-// The side of his first step toward where Loika is standing at (x, y) now, by his walking field; "close by" within 2 tiles. The same
-// steps as the way to fruit (left_feed_fruit), so a line that leads to her reads as steadily as the bar leads to a bush.
-export function left_step_to(game, lv, x, y) {
-  if (cheb(x, y, game.x, game.y) <= 2) return WAY_CLOSE;
-  return first_step_way(game, lv, x, y, way_to(game, x, y));
-}

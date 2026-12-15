@@ -166,3 +166,15 @@ test('fruit in hand: a Loika who walks into the picture does not take the line f
   g.carry = 0;
   assert.equal(follow_best(g), 41, 'no fruit: the one in the picture, as before');
 });
+
+test('fruit in hand: facing or noting another unfed Loika does not take the line, until the fruit is gone', () => {
+  const g = met_two();
+  her_seen_put(g.her, 40, CELL, 0, 4 * 256 + 10);
+  follow_set(g, 40);
+  g.carry = 1;
+  follow_set(g, 41);
+  assert.equal(g.her.follow, 40);
+  g.carry = 0;
+  follow_set(g, 41);
+  assert.equal(g.her.follow, 41, 'no fruit in hand: as before');
+});
