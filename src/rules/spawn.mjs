@@ -281,11 +281,10 @@ function first_borrow(game, cell) {
 // Is tile (x, y) in the picture the page shows at set-out (its camera's first look), as well as on the walk view's screen? The window of
 // onScreen is wider than the picture: the page shows about 9 tiles across and 11 up and down, and not centred on him.
 function first_shown(game, level, x, y) {
-  const g = level.grid;
   if (sight_on_screen(game, x, y) === 0) return 0;
-  const pic_w = (g.width + 2 * APRON) * TILE;
-  const pic_h = (g.height + 2 * APRON) * TILE;
-  return camera_first_shows(pic_w, pic_h, game.x + APRON, game.y + APRON, x + APRON, y + APRON);
+  const grid = level.grid;
+  const hero = (game.y + APRON) * TILE_KEY + game.x + APRON;
+  return camera_first_shows((grid.width + 2 * APRON) * TILE, (grid.height + 2 * APRON) * TILE, hero, (y + APRON) * TILE_KEY + x + APRON);
 }
 
 // The place's first Loika, the one put near him when none is in the picture; -1 when none stands in the place.

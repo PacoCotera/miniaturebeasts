@@ -3,6 +3,7 @@
 // ground would show beyond the explorer's tile. Whole numbers only. Here the move is a cut (the reference's reduced-motion path); the
 // camera has no slide between rests (only the pawn slides, render/pawnslide.mjs).
 import { TILE, CAM_MARGIN, VIEW_W, VIEW_H } from '../data/walk.mjs';
+import { TILE_KEY } from '../data/creatures.mjs';
 
 const ANCHOR_MAX = 8;
 
@@ -54,10 +55,12 @@ export function camera_follow(cam, pic_w, pic_h, tx, ty) {
   cam.y = cam.ay[cam.iy];
 }
 
-// Is the whole of tile (x, y) of the place in the picture the page shows the first time it looks at a place from tile (hx, hy) (the apron
-// of one tile round the place, a fresh camera: the rest nearest him, then the rule)? The first screen of a new world is placed by it.
-export function camera_first_shows(pic_w, pic_h, hx, hy, x, y) {
+// Is the whole of tile `at` of the place (as y * TILE_KEY + x, apron included) in the picture the page shows the first time it looks at a
+// place from tile `hero` (a fresh camera: the rest nearest him, then the rule)? The first screen of a new world is placed by it.
+export function camera_first_shows(pic_w, pic_h, hero, at) {
   const cam = camera_new();
-  camera_follow(cam, pic_w, pic_h, hx, hy);
+  camera_follow(cam, pic_w, pic_h, hero % TILE_KEY, (hero / TILE_KEY) | 0);
+  const x = at % TILE_KEY;
+  const y = (at / TILE_KEY) | 0;
   return x * TILE >= cam.x && (x + 1) * TILE <= cam.x + VIEW_W && y * TILE >= cam.y && (y + 1) * TILE <= cam.y + VIEW_H ? 1 : 0;
 }
