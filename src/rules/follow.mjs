@@ -44,19 +44,30 @@ function follow_sleeper(game) {
   return best;
 }
 
-// The Loika the goal follows: her id, or -1 when none is met (or all met have gone home). A sleeper in her pod comes first. Then the one
-// he follows (faced, watched or noted) while she is fed and her pod is not taken, or still unfed and on the screen: no other Loika takes the
-// line from her. Else the unfed Loika on the screen nearest to him; else the old rule.
+// Is Loika `id`, the one he follows, still the line's: named and not gone home, and fed with her pod not taken, or unfed and on the screen.
+function follow_kept(game, id) {
+  const night = game.night;
+  if (id < 0 || night_is_named(night, id) === 0 || night.home[id] !== 0) return 0;
+  return night.fed[id] !== 0 || follow_on_screen(game, id) === 1 ? 1 : 0;
+}
+
+// The Loika the goal follows: her id, or -1 when none is met (or all met have gone home). A sleeper in her pod comes first. Then the one he
+// follows (faced, watched or noted) while she is fed and her pod is not taken, or unfed and on the screen: no other Loika takes the line
+// from her. Else the unfed Loika on the screen nearest to him; else the old rule.
 export function follow_best(game) {
   const sleeper = follow_sleeper(game);
   if (sleeper >= 0) return sleeper;
-  const night = game.night;
-  const id = game.her.follow;
-  const kept = id >= 0 && night_is_named(night, id) === 1 && night.home[id] === 0;
-  if (kept && (night.fed[id] !== 0 || follow_on_screen(game, id) === 1)) return id;
+  if (follow_kept(game, game.her.follow) === 1) return game.her.follow;
   const seen = follow_screen(game);
   if (seen >= 0) return seen;
-  if (kept) return id;
+  return follow_old(game);
+}
+
+// The old rule: the one he follows if not gone home, else the first he met that has not.
+function follow_old(game) {
+  const night = game.night;
+  const id = game.her.follow;
+  if (id >= 0 && night_is_named(night, id) === 1 && night.home[id] === 0) return id;
   for (let i = 0; i < night.met_n; i++) if (night.home[night.met_id[i]] === 0) return night.met_id[i];
   return -1;
 }
@@ -66,8 +77,7 @@ function follow_on_screen(game, id) {
   return game.phase === PHASE_PLACE && game.night.fed[id] === 0 && game.night.home[id] === 0 && feed_sees(game, id) === 1 ? 1 : 0;
 }
 
-// The named Loika on the screen now who is not yet fed today and stands nearest to him: the goal band speaks of her, whichever Loika was met
-// first. -1 when none.
+// The named Loika on the screen now, not yet fed today, who stands nearest to him: the goal band speaks of her. -1 when none.
 export function follow_screen(game) {
   if (game.phase !== PHASE_PLACE) return -1;
   const pl = game_here(game);

@@ -19,7 +19,7 @@ import { game_cr_slide } from '../state/creature-turn.mjs';
 import { roster_move } from '../state/roster.mjs';
 import { realm_cheb } from '../state/realm.mjs';
 import { sight_on_screen, sight_reaches } from './sight.mjs';
-import { camera_first_shows } from '../render/camera.mjs';
+import { camera_first_shows } from './camera.mjs';
 import { APRON, TILE } from '../data/walk.mjs';
 import { game_cr_clear, game_cr_add, game_cr_haunts, game_cr_made, game_cr_doings, creature_spec_new } from '../state/creature.mjs';
 import { dice_draw_issi, dice_draw_isii, dice_stream_new, dice_stream_below } from './dice.mjs';
@@ -283,7 +283,9 @@ function first_borrow(game, cell) {
 function first_shown(game, level, x, y) {
   const g = level.grid;
   if (sight_on_screen(game, x, y) === 0) return 0;
-  return camera_first_shows((g.width + 2 * APRON) * TILE, (g.height + 2 * APRON) * TILE, game.x + APRON, game.y + APRON, x + APRON, y + APRON);
+  const pic_w = (g.width + 2 * APRON) * TILE;
+  const pic_h = (g.height + 2 * APRON) * TILE;
+  return camera_first_shows(pic_w, pic_h, game.x + APRON, game.y + APRON, x + APRON, y + APRON);
 }
 
 // The place's first Loika, the one put near him when none is in the picture; -1 when none stands in the place.
