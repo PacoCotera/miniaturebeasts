@@ -103,7 +103,8 @@ async function keepRealm(host, key, bytes, tm) {
   const db = host.db, hd = headOf(bytes);
   if (!db || !hd || !reads(host, hd)) return null;   // bytes this page does not read are not kept
   const sha = await hashOf(bytes), id = key + "|b|" + String(tm).padStart(15, "0");
-  await db.put({ id, key, at: tm, sha, bytes, wid: hd.wid, ver: hd.ver, comp: host.who ? host.who(key) : null, kind: "b", slot: String(tm) });
+  const comp = host.who ? host.who(key) : null;
+  await db.put({ id, key, at: tm, sha, bytes, wid: hd.wid, ver: hd.ver, comp, kind: "b", slot: String(tm) });
   const back = (await db.list(key)).find((rec) => rec.id === id);
   if (!back || back.bytes !== bytes || back.sha !== await hashOf(back.bytes)) { await db.del([id]).catch(() => {}); return null; }
   const old = (await db.list(key)).filter((rec) => rec.kind === "b").sort(newestFirst).slice(KEPT).map((rec) => rec.id);
