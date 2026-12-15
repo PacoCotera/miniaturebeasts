@@ -2,9 +2,12 @@
 // note gives now, the stay that is left, the beat). Reads only: the note, the stay and the heard step are the field's own rules, and the
 // view's keys go through them (main-watch.mjs).
 import { ACT_UP, ACT_RIGHT, ACT_DOWN, ACT_LEFT, CHECK_KEEP, CHECK_KEEP_TO } from '../data/codes.mjs';
-import { HAB_NONE, HAB_SAMPLE, RANGE_NEAR, NOTE_B_ITEM } from '../data/habit.mjs';
+import { HAB_NONE, HAB_SAMPLE, RANGE_NEAR, RANGE_FAR, NOTE_B_ITEM } from '../data/habit.mjs';
 import { SAMPLE_NONE, SAMPLE_TAKEN, SAMPLE_COME } from '../data/watch.mjs';
 import { game_here } from '../state/game.mjs';
+import { walk_check } from '../state/edge.mjs';
+import { DIR_DX, DIR_DY, WHY_OPEN } from '../data/walk.mjs';
+import { walk_dir_of } from './walk.mjs';
 import { night_is_named } from '../state/night.mjs';
 import { cheb } from './cheb.mjs';
 import { finds_action } from './finds.mjs';
@@ -14,6 +17,7 @@ import { note_range, note_gives_now, note_pending, note_habit_made } from './not
 import { sight_reaches } from './sight.mjs';
 
 export const WATCH_NONE = -1;
+const LEAP_MAX = 6;   // more steps than any range is across
 
 // What the view says of her, one fixed record as the other rules keep theirs: filled by watch_read.
 const READING = { hab: 0, id: 0, tiles: 0, range: 0, gives: 0, noted: 0, stay: 0, beat: 0 };
@@ -41,14 +45,37 @@ export function watch_slot(game, id) {
   return WATCH_NONE;
 }
 
-// The press that takes one step toward her (nearer) or away from her along the longer of the two distances.
-export function watch_step(game, i, nearer) {
-  const place = game_here(game);
-  const dx = place.cr_x[i] - game.x;
-  const dy = place.cr_y[i] - game.y;
+// The press that takes one step toward her (nearer) or away from her along the longer of the two distances, from a tile dx, dy from her.
+function step_act(dx, dy, nearer) {
   const toward = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? ACT_RIGHT : ACT_LEFT) : (dy > 0 ? ACT_DOWN : ACT_UP);
   if (nearer) return toward;
   return toward === ACT_RIGHT ? ACT_LEFT : toward === ACT_LEFT ? ACT_RIGHT : toward === ACT_DOWN ? ACT_UP : ACT_DOWN;
+}
+
+// The press that takes one step toward her (nearer) or away from her.
+export function watch_step(game, i, nearer) {
+  const place = game_here(game);
+  return step_act(place.cr_x[i] - game.x, place.cr_y[i] - game.y, nearer);
+}
+
+// How many one-tile steps take him into the next range toward her (nearer) or away from her, walked on the level as it is now: 0 when
+// there is no such range (nearer than near, farther than far) or a step on the way does not take him (the press then does nothing).
+export function watch_leap(game, lv, i, nearer) {
+  const place = game_here(game);
+  const cx = place.cr_x[i];
+  const cy = place.cr_y[i];
+  const goal = note_range(cheb(cx, cy, game.x, game.y)) + (nearer ? 1 : -1);
+  if (goal < RANGE_FAR || goal > RANGE_NEAR) return 0;
+  let x = game.x;
+  let y = game.y;
+  for (let n = 1; n <= LEAP_MAX; n++) {
+    const dir = walk_dir_of(step_act(cx - x, cy - y, nearer));
+    if (walk_check(lv, x, y, dir) !== WHY_OPEN) return 0;
+    x += DIR_DX[dir];
+    y += DIR_DY[dir];
+    if (note_range(cheb(cx, cy, x, y)) === goal) return n;
+  }
+  return 0;
 }
 
 // What the view says of her now: her habit, the range and the tiles, what a note would give, the light left of the stay (-1 beyond 2
