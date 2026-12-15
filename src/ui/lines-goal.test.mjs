@@ -24,13 +24,13 @@ test('with no target the goal is as it was', () => {
   assert.equal(lines_goal(st), 'Find a Loika · feed her');
 });
 
-test('Bring it home says the side of the start, in the form of "Take her up"', () => {
+test('Bring it home says the side of the start, in the form of "Take her up"; at home it says what to do', () => {
   const st = status_new();
   st.goal = GOAL_HOME;
   st.goal_way = WAY_SW;
   assert.equal(lines_goal(st), 'Bring it home · south-west');
   st.goal_way = 0;
-  assert.equal(lines_goal(st), 'Bring it home · close by');
+  assert.equal(lines_goal(st), 'Home · ← menu, End expedition');
 });
 
 test('a Loika met and not fed, nothing in his hand: the bar leads with the way to fruit', () => {

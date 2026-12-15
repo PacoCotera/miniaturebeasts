@@ -59,7 +59,8 @@ export const WORD_SHORE = 'Wide water · no way across';
 export const WORD_NEXT_DOOR = ['The Call lifted the land next door · ', 'no finds', ' find', ' finds'];
 export const WORD_GOAL_FIND = 'Find a Loika · feed her';
 export const WORD_GOAL_FEED = ' · feed her';
-export const WORD_GOAL_HOME = 'Bring it home';   // then MID and the side of the start, "close by" in the start's own place
+export const WORD_GOAL_HOME = 'Bring it home';   // then MID and the side of the start
+export const WORD_GOAL_HOME_AT = 'Home · ← menu, End expedition';   // in the start's own place: the pod goes in a crate by End expedition
 // The goal band's last-seen line (the reference's WORDS.target.line, the editor's, bus 08:35 MX): "Sorrel · last seen west, in the meadow".
 export const WORD_LAST_SEEN = 'last seen';
 export const WORD_LAST_HERE = 'here';

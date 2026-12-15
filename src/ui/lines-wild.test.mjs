@@ -7,6 +7,8 @@ import { lines_middle } from './lines.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { LOIKA_NAMES } from '../data/loika-names.mjs';
 import { EASE_UP, EASE_WATCH, EASE_WORD_ASLEEP } from '../data/ease.mjs';
+import { LEFT_FRUIT } from '../data/hold.mjs';
+import { WAY_N } from '../data/walk.mjs';
 import { DIET_EATS_FRUIT, DIET_DEW, DIET_DEW_SETTLES, DIET_UNKNOWN, HINT_REED, HINT_NONE } from '../data/diet.mjs';
 import { TAG_NONE, TAG_DATA, TAG_FULL } from '../data/diet.mjs';
 
@@ -168,4 +170,14 @@ test('a sleeper at her bed adds her sleep card: with the stage word unless she l
   assert.equal(stirred[1], 'Bracken · ' + asleep);
   const plain = lines_middle({ ...st, wl: { ...st.wl, hud: 1, card: -1 } }, 'meadow');
   assert.ok(!plain.some((form) => form.includes('still to learn')));
+});
+
+test('fruit way leads the forms before a wild Loika in sight; the top line names her', () => {
+  const st = sight(0);
+  st.left = 1;
+  st.near = LEFT_FRUIT;
+  st.way = WAY_N;
+  st.fruit_way = 1;
+  assert.equal(lines_middle(st, 'meadow')[0], 'fruit north');
+  assert.ok(lines_middle(st, 'meadow').includes('Bracken · a wild Loika'));
 });

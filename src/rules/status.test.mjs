@@ -330,7 +330,7 @@ test('goal: Bring it home carries the side of the start; close by in the start p
   assert.equal(lines_goal(out), 'Bring it home · north');
   g.start_cell = 40;
   status_fill(out, g, lv);
-  assert.equal(lines_goal(out), 'Bring it home · close by');
+  assert.equal(lines_goal(out), 'Home · ← menu, End expedition');
 });
 
 test('status_fill: "feed her" with an empty hand names the way to a bush he can walk to, though its tile is under the veil', () => {
