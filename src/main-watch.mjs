@@ -2,7 +2,7 @@
 // note (one press of the check button, so the one note per range per play, the Data, the light and the heard step are the field's), ▲ ▼ are
 // one step nearer or farther at a creep (the field's own step, so her ease and the stay apply), ← leaves. A note opens the field note card.
 // The screen shuts by itself when her play ends, she is gone or he is in another place.
-import { ACT_UP, ACT_DOWN, ACT_CONFIRM, ACT_BACK, MSG_HAB_NOTE } from './data/codes.mjs';
+import { ACT_UP, ACT_DOWN, ACT_CONFIRM, ACT_BACK, ACT_BEAT, MSG_HAB_NOTE } from './data/codes.mjs';
 import { PHASE_PLACE } from './data/expedition.mjs';
 import { GAIT_CREEP } from './data/ease.mjs';
 import { game_here, game_set_gait, game_msg_clear } from './state/game.mjs';
@@ -27,9 +27,11 @@ function watch_settle(game) {
   if (game.cell !== watch_cell() || watch_slot(game, watch_id()) === WATCH_NONE) watch_close();
 }
 
-// ✓ Note: the field's own press. A note that wrote Log rows opens the card, and the message box does not say it again.
+// ✓ Note: the field's own press, or one beat when this range is already noted. A note that wrote Log rows opens the card, and the
+// message box does not say it again.
 function watch_note(game, held, slot) {
   const who = watch_read(game, held.lv[game.slot], slot);
+  if (who.noted === 1) { expedition_press(game, held, ACT_BEAT); return; }   // the key is dimmed: one beat, her play goes on
   const rows = game.book.count;
   expedition_press(game, held, ACT_CONFIRM);
   if (game.book.count === rows) return;

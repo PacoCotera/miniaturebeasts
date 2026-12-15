@@ -27,6 +27,7 @@ export const WATCH_CHIP_H = 26;
 export const WATCH_CHIP_PAD = 8;
 export const WATCH_CHIP_GAP = 8;
 export const WATCH_STAY_Y = BAR_H + 50;
+export const WATCH_NOTED_Y = BAR_H + 74;
 // The strip along the bottom: the habit and its beat, then one cell for each of the four beats.
 export const WATCH_STRIP = { x: 8, y: BAR_H + VIEW_H - 124, w: 434, h: 116 };
 export const WATCH_STRIP_TEXT_Y = WATCH_STRIP.y + 10;

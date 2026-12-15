@@ -18,7 +18,8 @@ export const ACT_DOCK = 9;        // the page's Dock control: the Companion is s
 export const ACT_LIFT = 10;       // the page's Dock control again: lifted out
 export const ACT_REST = 11;        // the rest at camp's next slice: a frame's press, never a key (main.mjs asks while game.rest.on)
 export const ACT_WAIT = 12;        // the menu's Wait row (not a device key; the menu's confirm on that row makes it)
-export const ACT_COUNT = 13;
+export const ACT_BEAT = 13;        // one beat of her habit while the watch view is up and the Note key is dimmed (not a device key)
+export const ACT_COUNT = 14;
 
 // ---- Events: what a press made, read by tests and by the screen
 export const EV_NONE = 0;

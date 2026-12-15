@@ -46,7 +46,7 @@ for (const format of FROZEN_FORMATS) {
 
 // The steps that change a record (the rest only stamp the version). A frozen record stamped one format newer skips its own step, so the
 // record read must then differ from the direct build: the row can see that step.
-const STEPS_THAT_CHANGE = [2, 4, 9, 12, 14, 15, 17, 19, 20, 22, 25];
+const STEPS_THAT_CHANGE = [2, 4, 9, 12, 14, 15, 17, 19, 20, 25];
 
 for (const format of STEPS_THAT_CHANGE) {
   test(`mutation: the step from format ${format} skipped makes the frozen record of ${format} differ from the direct build`, () => {

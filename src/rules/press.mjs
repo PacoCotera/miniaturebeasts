@@ -1,6 +1,6 @@
 // One press: the action input made goes to the one rule that answers it. The page and the replay checks both press through here. Around the
 // rule, the message box's notes: what waited comes back first, and what the press and the day said is made into the one line the box shows.
-import { ACT_CALL, ACT_CONFIRM, ACT_WAIT } from '../data/codes.mjs';
+import { ACT_CALL, ACT_CONFIRM, ACT_WAIT, ACT_BEAT } from '../data/codes.mjs';
 import { walk_press, walk_dir_of } from './walk.mjs';
 import { call_press } from './call.mjs';
 import { finds_confirm, finds_action } from './finds.mjs';
@@ -10,7 +10,7 @@ import { signs_after_act, signs_after_call } from './signs.mjs';
 import { cassettes_after_act, cassettes_card_close } from './cassette.mjs';
 import { dock_refuses } from './dock.mjs';
 import { act_mark, act_turn } from './act-turn.mjs';
-import { keep_rest_next, keep_menu_wait } from './keep.mjs';
+import { keep_rest_next, keep_menu_wait, keep_beat } from './keep.mjs';
 import { OFFER_NONE } from '../data/ease.mjs';
 import { follow_front } from './follow.mjs';
 
@@ -80,4 +80,5 @@ function action_run(game, lv, action, world) {
   }
   else if (action === ACT_CONFIRM) finds_confirm(game, lv, world);
   else if (action === ACT_WAIT) keep_menu_wait(game, lv, world);
+  else if (action === ACT_BEAT) keep_beat(game, lv, world);
 }

@@ -11,13 +11,14 @@ import { WORD_NAME, WORD_NOTE_RANGE, WORD_NOTE_GAVE, WORD_CARD_JOIN } from '../d
 import { loika_name } from '../data/loika-names.mjs';
 import {
   WATCH_PIC, WATCH_POSES, WATCH_MASK,
-  WATCH_CHIP_Y, WATCH_CHIP_H, WATCH_CHIP_PAD, WATCH_CHIP_GAP, WATCH_STAY_Y, WATCH_STRIP, WATCH_STRIP_TEXT_Y, WATCH_CELL,
+  WATCH_CHIP_Y, WATCH_CHIP_H, WATCH_CHIP_PAD, WATCH_CHIP_GAP, WATCH_STAY_Y, WATCH_NOTED_Y, WATCH_STRIP, WATCH_STRIP_TEXT_Y, WATCH_CELL,
   NOTE_CARD, NOTE_HEAD_Y, NOTE_CHIP_Y, NOTE_CHIP_H, NOTE_PIC, NOTE_RULE_Y, NOTE_TEXT_Y, NOTE_LINE_H, NOTE_LINES_MAX, NOTE_TEXT_X,
   NOTE_TEXT_W, NOTE_LINES_PER_ROW, NOTE_FRAME, NOTE_SAMPLE, SAMPLE_NONE,
 } from '../data/watch.mjs';
 import {
   WORD_WATCH_TITLE, WORD_WATCH_TILES, WORD_WATCH_SHAPE, WORD_WATCH_STAY, WORD_WATCH_TELL, WORD_WATCH_BEAT, WORD_WATCH_NOTE,
-  WORD_WATCH_LEAVE, WORD_WATCH_MOVES, WORD_FIELD_TITLE, WORD_FIELD_DATA, WORD_FIELD_KEEP, WORD_FIELD_WATCH, WORD_FIELD_SAMPLE,
+  WORD_WATCH_NOTED, WORD_WATCH_LEAVE, WORD_WATCH_MOVES, WORD_FIELD_TITLE, WORD_FIELD_DATA, WORD_FIELD_KEEP, WORD_FIELD_WATCH,
+  WORD_FIELD_SAMPLE,
 } from '../data/watch-words.mjs';
 import { fill, panel, dashed, brackets } from '../render/cargo.mjs';
 import { rect } from '../render/blit.mjs';
@@ -67,7 +68,8 @@ const L_HEAD = 6;
 const L_NOTE_RANGE = 7;
 const L_NOTE_DATA = 8;
 const L_SAMPLE = 9;
-const L_NOTE_LINE = 10;
+const L_NOTED = 10;
+const L_NOTE_LINE = 11;
 const L_PARKED = L_NOTE_LINE + NOTE_LINES_MAX;
 const L_TOP = L_PARKED;
 const L_ROW = L_PARKED + 1;
@@ -84,7 +86,6 @@ export function watch_build(hud, cuts, masks) {
   labels[L_ROW] = line_make(labels[L_LINE]);
   labels[L_CHIP_RANGE] = type_label_make(root, COL_BONE, TYPE_NORMAL);
   labels[L_CHIP_GIVES] = type_label_make(root, COL_BONE, TYPE_NORMAL);
-  labels[L_STAY] = type_label_make(root, COL_AMBER, TYPE_NORMAL);
   labels[L_HABIT] = type_label_make(root, COL_BONE, TYPE_NORMAL);
   labels[L_BEAT] = type_label_make(root, COL_MIST, TYPE_NORMAL);
   labels[L_HEAD] = type_label_make(root, COL_SOIL, TYPE_NORMAL);
@@ -93,6 +94,8 @@ export function watch_build(hud, cuts, masks) {
   labels[L_SAMPLE] = type_label_make(root, COL_BARK, TYPE_NORMAL);
   for (let i = 0; i < NOTE_LINES_MAX; i++) labels[L_NOTE_LINE + i] = type_label_make(root, COL_SOIL, TYPE_NORMAL);
   for (let pose = 0; pose < cuts.length; pose++) pics[pose] = image_make(root, cuts[pose], 0, SCREEN_H);
+  labels[L_STAY] = type_label_make(root, COL_AMBER, TYPE_NORMAL);   // made after her picture: these two words stand over it
+  labels[L_NOTED] = type_label_make(root, COL_AMBER, TYPE_NORMAL);
   watch_hide();
 }
 
@@ -201,7 +204,9 @@ function view_show(view, game, read) {
   const tiles = read.tiles + WORD_WATCH_TILES[read.tiles === 1 ? 0 : 1];
   const next = chip(view, labels[L_CHIP_RANGE], WORD_NOTE_RANGE[read.range] + WORD_CARD_JOIN + tiles, 12);
   chip(view, labels[L_CHIP_GIVES], gives_word(read.gives), next);
-  if (read.stay >= 0) put(labels[L_STAY], WORD_WATCH_STAY + read.stay, 14, WATCH_STAY_Y);
+  // the Note key is dimmed: the words say why, on the row below the chips; the stay moves down a row
+  if (read.noted === 1) put(labels[L_NOTED], WORD_WATCH_NOTED, 14, WATCH_STAY_Y);
+  if (read.stay >= 0) put(labels[L_STAY], WORD_WATCH_STAY + read.stay, 14, read.noted === 1 ? WATCH_NOTED_Y : WATCH_STAY_Y);
   strip_show(view, read);
   line_show(labels[L_ROW], { ok: WORD_WATCH_NOTE, dim: read.noted === 1, back: WORD_WATCH_LEAVE, forms: WORD_WATCH_MOVES.map(type_clean) });
 }
