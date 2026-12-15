@@ -16,7 +16,7 @@ import { seen_is_seen } from './seen.mjs';
 import { front_new, front_find, FRONT_NONE, FRONT_SLAB, FRONT_POD, FRONT_SLAB_LEFT, FRONT_LOIKA, FRONT_FRUIT, FRONT_STONE, FRONT_CUP,
   FRONT_MARK } from './front.mjs';
 import { check_label, check_label_slot } from './check-her.mjs';
-import { keep_still, keep_offer } from './keep.mjs';
+import { keep_still, keep_offer, keep_menu_wait } from './keep.mjs';
 import { idle_way_pick } from './idle-way.mjs';
 import { fruit_check, fruit_put_down, fruit_pick_up } from './fruit.mjs';
 import { pieces_front, pieces_check, pieces_acts, pieces_confirm } from './pieces.mjs';
@@ -28,7 +28,7 @@ import { pods_take } from './pods.mjs';
 import { hold_pod_room } from './hold.mjs';
 import { near_reachable } from './near.mjs';
 import { idle_check, idle_confirm, idle_bare_check } from './idle.mjs';
-import { prints_check, prints_confirm, PRINTS_NONE } from './prints.mjs';
+import { prints_check, prints_confirm, PRINTS_NEW } from './prints.mjs';
 
 // The bush in front of the explorer as its place in the list, or -1.
 export function finds_front(game, lv) {
@@ -83,8 +83,9 @@ function finds_thing(game, lv, places) {
 // What the check button is for what is in front, with no creature in mind. A thing in front still under the veil says so and spends
 // nothing; a creature in front is check_label's to answer.
 function finds_other(game, lv, places) {
-  // her prints beside him: ✓ reads them (the reference's patchAction)
-  if (front.kind === FRONT_NONE && prints_check(game, lv) !== PRINTS_NONE) return CHECK_READ_PRINTS;
+  // her prints beside him: ✓ reads them once (the reference's patchAction); a print read already is not offered again, the button is
+  // the Keep still it would be without it, so Enter never stops on a check that takes no time
+  if (front.kind === FRONT_NONE && prints_check(game, lv) === PRINTS_NEW) return CHECK_READ_PRINTS;
   // a stone, a cup or a mark under the veil is unknown until a Call: the reference offers nothing there (its patchAction)
   if (front_is_veiled_piece(game, lv)) return CHECK_VEILED;
   // nothing in front, or a stone, a cup, a mark or a tuft: its module's word, else the idle words (rules/idle.mjs, rules/pieces.mjs)
@@ -146,7 +147,8 @@ function finds_take_here(game, lv, action) {
 // by keeping still until she is at ease; or a line that says to bring fruit, no light. Returns 1 when the action was one of these.
 function creature_confirm(game, lv, world, action) {
   const slot = check_label_slot();
-  if (action === CHECK_KEEP || action === CHECK_KEEP_TO) keep_still(game, lv, world, slot);
+  if (action === CHECK_KEEP_TO && slot < 0) keep_menu_wait(game, lv, world);   // nobody to hold on: the rest to the next part
+  else if (action === CHECK_KEEP || action === CHECK_KEEP_TO) keep_still(game, lv, world, slot);
   else if (action === CHECK_OFFER_HOLD) keep_offer(game, lv, world, slot);
   else if (action === CHECK_BRING_FRUIT) feed_bring(game, slot);
   else return 0;

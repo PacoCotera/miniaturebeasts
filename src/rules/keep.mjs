@@ -1,14 +1,14 @@
 // Keeping still on a creature is one act (the reference's keepStill, holdStill and holdRun, index.html f901589 :2052-2067 and
 // src/logic/ease.mjs): the note (one light), then the hold, then the note's line put on the box last so it stands over the hold's.
-// The hold is one beat while any habit plays in the place; else waits until a stop, KEEP_MAX at most, the stops tested after each wait
-// in this order: her ease is not what it was when the hold began, a tell started or ended in the place, the rain over the place started
+// The hold is one beat while the habit of the one he is on plays; else waits until a stop, KEEP_MAX at most, the stops tested after each
+// wait in this order: her ease is not what it was when the hold began, a tell started or ended in his sight, the rain over the place started
 // or stopped, the part of day changed. The plain hold is a loop inside one press: nothing of it is kept in the game.
 // At camp by day (keep_rest_left) the hold is a rest to the next part's first light, run in slices of KEEP_MAX: the first in the press, the
 // others one a frame (keep_rest_next, while game.rest.on), the keys waiting; a strike waiting to land and a lost plate end it too.
 // The offer's hold (keep_offer) and the menu's Wait row (keep_menu_wait) are the hold's other two callers. The reference's "the day ends"
 // stop is not made: no wait can end the walk.
 import { MSG_KEPT, MSG_HAB_NOTE } from '../data/codes.mjs';
-import { NOTE_PRI_PLAIN, NOTE_PRI_DAY, PART_AFTERNOON, PART_FROM, COST_TAKE } from '../data/day.mjs';
+import { NOTE_PRI_PLAIN, NOTE_PRI_DAY, PART_DUSK, PART_FROM, COST_TAKE } from '../data/day.mjs';
 import { MAP_W, PHASE_PLACE } from '../data/expedition.mjs';
 import { MENU_WAIT_NONE, MENU_WAIT_PLAIN } from '../data/end.mjs';
 import { CR_MAX, ST_TELLS } from '../data/creatures.mjs';
@@ -43,7 +43,7 @@ function tells_take(game) {
   const place = game_here(game);
   tell_count = 0;
   for (let i = 0; i < place.cr_n; i++) {
-    if (ST_TELLS[place.cr_st[i]] === 0) continue;
+    if (ST_TELLS[place.cr_st[i]] === 0 || sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 0) continue;
     tell_ids[tell_count] = place.cr_id[i];
     tell_count += 1;
   }
@@ -53,7 +53,7 @@ function tells_changed(game) {
   const place = game_here(game);
   let at = 0;
   for (let i = 0; i < place.cr_n; i++) {
-    if (ST_TELLS[place.cr_st[i]] === 0) continue;
+    if (ST_TELLS[place.cr_st[i]] === 0 || sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 0) continue;
     if (at >= tell_count || tell_ids[at] !== place.cr_id[i]) return 1;
     at += 1;
   }
@@ -65,11 +65,11 @@ function rain_now(game, lv) {
   return lv.ground !== GROUND_CAVE && weather_rain(game.weather, game.cell % MAP_W) ? 1 : 0;
 }
 
-// Is a habit playing in the place, by a creature that is not hiding: then keeping still is one beat of it.
-function habit_playing(game) {
+// Is a habit playing by the creature `i` he keeps still on (-1: none), and she not hiding: then keeping still is one beat of it, a moment
+// to watch her. A habit of another creature, or none held, is not watched: it does not make the hold a beat.
+function habit_playing(game, i) {
   const place = game_here(game);
-  for (let i = 0; i < place.cr_n; i++) if (place.cr_hab[i] !== HAB_NONE && place.cr_hide[i] === 0) return 1;
-  return 0;
+  return i >= 0 && place.cr_hab[i] !== HAB_NONE && place.cr_hide[i] === 0 ? 1 : 0;
 }
 
 // The stops of a hold at camp only, after the part's: a strike waits to land (the place's, the map's or a stray), a plate was lost.
@@ -109,16 +109,22 @@ function keep_waits(game, lv, places, i, offered) {
   return KEEP_TEN;
 }
 
-// The light a hold at camp runs for: from dawn through the afternoon, to the next part of day's first light; 0 anywhere else and from dusk
-// on, where a hold is KEEP_MAX at most (the reference's restTarget).
+// The light a hold at camp runs for: from dawn through dusk, to the next part of day's first light; 0 anywhere else and at night, where a
+// hold is KEEP_MAX at most. (The reference stopped the rest at dusk; a dusk of 50 light was 50 presses of one light.)
 export function keep_rest_left(game) {
   return end_can_send(game) === 1 ? keep_part_left(game) : 0;
 }
 
-// The light to the next part's first light, from dawn through the afternoon; 0 from dusk on, where no part follows.
+// Whether a Keep still press on creature `i` (-1: on none) runs to the next part of day (the bar says "until <part>"): at camp by day, and
+// her habit is not playing (it makes the press one beat, and the bar keeps its plain words then).
+export function keep_runs_to_part(game, i) {
+  return keep_rest_left(game) > 0 && habit_playing(game, i) === 0 ? 1 : 0;
+}
+
+// The light to the next part's first light, from dawn through dusk; 0 at night, where no part follows.
 function keep_part_left(game) {
   const part = day_part(game.spent);
-  return part <= PART_AFTERNOON ? PART_FROM[part + 1] - game.spent : 0;
+  return part <= PART_DUSK ? PART_FROM[part + 1] - game.spent : 0;
 }
 
 // What the menu's Wait row is (MENU_WAIT_*): in a place only; by day the part of day the wait runs to, anywhere in the place;
@@ -139,7 +145,7 @@ function keep_rest_slice(game, lv, places, offered) {
 
 // The hold: why it ended (KEEP_*); KEEP_BEAT for one beat while a habit plays; KEEP_RESTING when it is a rest at camp with slices to run.
 function keep_run(game, lv, places, i, offered) {
-  if (habit_playing(game) === 1) {
+  if (habit_playing(game, i) === 1) {
     wait_light(game, lv, places, offered);
     return KEEP_BEAT;
   }
@@ -162,7 +168,7 @@ export function keep_rest_next(game, lv, places) {
 
 // The menu's Wait row (the reference's menuWait :2074, away from camp the rewrite's own): by day, anywhere in a place, it is a rest to the
 // next part's first light with no creature to hold on and no habit's beat (the slices go on as keep_rest_next), stopped at the first of the
-// hold's stops; from dusk on it is one plain wait.
+// hold's stops; at night it is one plain wait.
 export function keep_menu_wait(game, lv, places) {
   game_press_start(game);
   const left = keep_part_left(game);

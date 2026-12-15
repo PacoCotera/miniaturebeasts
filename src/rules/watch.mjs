@@ -25,6 +25,7 @@ export function watch_who(game, lv, world) {
   if (game.carry !== 0 || (action !== CHECK_KEEP && action !== CHECK_KEEP_TO)) return WATCH_NONE;
   const place = game_here(game);
   const i = check_label_slot();
+  if (i < 0) return WATCH_NONE;
   return place.cr_hab[i] !== HAB_NONE && night_is_named(game.night, place.cr_id[i]) === 1 ? i : WATCH_NONE;
 }
 

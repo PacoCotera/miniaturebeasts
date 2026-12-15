@@ -12,6 +12,7 @@ import { world_new, world_add } from '../src/state/world.mjs';
 import { game_new, game_set_cell, game_set_pos, game_set_facing, game_light_spend } from '../src/state/game.mjs';
 import { trip_set_seed } from '../src/state/bay.mjs';
 import { weather_clear } from '../src/state/weather.mjs';
+import { rest_idle_set } from '../src/state/rest.mjs';
 import { walk_arrive } from '../src/rules/walk.mjs';
 import { names_order } from '../src/rules/loika-names.mjs';
 import { press_action } from '../src/rules/press.mjs';
@@ -95,6 +96,7 @@ export function start_game(doc) {
   const g = game_new();
   start_names(START_NAMES, doc.seed);
   trip_set_seed(g.trip, doc.seed);
+  rest_idle_set(g.rest, 0);   // the reference's idle Keep still is one wait; the rewrite's own rest of it is not in the recordings
   return g;
 }
 

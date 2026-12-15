@@ -23,6 +23,7 @@ import { names_free } from './loika-names.mjs';
 import { habit_asleep } from './habit.mjs';
 import { bed_told } from './bed.mjs';
 import { creatures_rt_part } from './creatures.mjs';
+import { camera_shown_has } from './camera.mjs';
 import { ease_stay_left } from './ease.mjs';
 import { HAB_NONE } from '../data/habit.mjs';
 
@@ -51,12 +52,13 @@ function in_sight(game, pl, i) {
   return sight_on_screen(game, pl.cr_x[i], pl.cr_y[i]) === 1 && sight_reaches(game, pl.cr_x[i], pl.cr_y[i]) === 1;
 }
 
-// Is Loika `id` in the explorer's sight now, in the place he stands in, and not hiding? The goal band says where she was
-// last seen only when she is not in sight.
+// Is Loika `id` in the explorer's sight now, in the place he stands in, not hiding, and in the picture the page shows? The goal band says
+// where she was last seen only when she is not in sight.
 export function feed_sees(game, id) {
   const pl = game_here(game);
   for (let i = 0; i < pl.cr_n; i++) {
-    if (pl.cr_id[i] === id && pl.cr_hide[i] === 0 && in_sight(game, pl, i)) return 1;
+    const here = pl.cr_id[i] === id && pl.cr_hide[i] === 0 && in_sight(game, pl, i);
+    if (here && camera_shown_has(game, pl.cr_x[i], pl.cr_y[i]) === 1) return 1;
   }
   return 0;
 }

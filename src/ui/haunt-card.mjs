@@ -70,10 +70,11 @@ export function haunt_card_open(game) {
   card.trail = card.points === 1 ? type_clean(prints_trail(game.night.name_no, read.who, read.say)) : '';
 }
 
-// The card's keys: ✓ follows where she went when her prints point, back leaves. Either shuts the card.
+// The card's keys: ✓ follows where she went when her prints point; ✓ shuts a card with nothing to follow (every other key was taken and
+// did nothing, the card stood and the day could not go on); back leaves. Any of them shuts the card.
 export function haunt_card_key(game, action) {
   if (action === ACT_CONFIRM && card.points === 1) haunt_follow_put(game.haunt, game.haunt.to_x, game.haunt.to_y);
-  else if (action !== ACT_BACK) return;
+  else if (action !== ACT_BACK && action !== ACT_CONFIRM) return;
   haunt_clear(game.haunt);
   card.open = 0;
 }
