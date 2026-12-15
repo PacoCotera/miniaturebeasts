@@ -82,14 +82,24 @@ test("item 6: a refused Pair them reads on the screen's line, with no plate and 
   const after = podsBuild(model(st, ui.pods), pods).line; assert.match(after.need, /\S/, "the reason is on the line"); pairIntent(h, "rail.0", "step:right"); assert.ok(!podsBuild(model(st, ui.pods), pods).line.need, "a new pick clears it"); console.log("refusal line: " + after.need);
 });
 
-test("item 4: a resting parent says so in the middle column and the copies plate stays two lines, clear of the YOUNG THEY COULD HAVE line", () => {
-  const { st, a, ps } = world(31), ui = { view: "pair", pair: { aId: a.id, bId: ps[0] } }, Z = pods.regions.page.pair;
+test("item 4 (ui-pair-rest-1): a resting pair says so in the foot's middle, not on the picture; the copies plate stays two lines", () => {
+  const { st, a, ps } = world(31), ui = { view: "pair", pair: { aId: a.id, bId: ps[0] } }, Z = pods.regions.page.pair, b = S.mibiById(st, ps[0]);
   a.pairedAt = [5_000_000 - 60_000];
   const v = podsBuild(model(st, ui), pods), req = v.requests.find((r) => r.kind === "pairing"), t = v.page.scale.texts;
-  const rest = t.find((x) => /resting · \d+ min$/.test(x.text)); assert.ok(rest, "the resting line is said"); assert.ok(rest.text.startsWith(S.cap(a.name)), "with the name: " + rest.text);
-  assert.ok(rest.x > Z.stand.ax + Z.name.w && rest.x + rest.w < Z.frame.rect[0] + Z.frame.rect[2] / 2, "in the middle column, between the two parents");
+  assert.ok(!t.some((x) => /resting · \d+ min/i.test(x.text)), "no rest text on the page picture");
+  const left = Math.max(S.restMinutesLeft(st, a, b, 5_000_000), S.restMinutesLeft(st, b, a, 5_000_000));
+  assert.match(v.line.subject, /^resting · \d+ min$/i, "the foot's middle says it: " + v.line.subject); assert.equal(v.line.subject.toLowerCase(), "resting · " + left + " min", "the longer of the two rests");
   const head = t.find((x) => x.text.startsWith("YOUNG THEY COULD HAVE")), plate = Math.max(...req.plates.map((p) => p[1] + p[3]));
-  assert.ok(req.plates.every((p) => p[3] === Z.copies.plate.h), "the copies plate is two lines"); assert.ok(head.base - 10 - plate >= 4, `the plate ends ${head.base - 10 - plate} lp above the young line`);});
+  assert.ok(req.plates.every((p) => p[3] === Z.copies.plate.h), "the copies plate is two lines"); assert.ok(head.base - 10 - plate >= 4, `the plate ends ${head.base - 10 - plate} lp above the young line`);
+});
+
+test("while the pair rests, ✓ makes no pod and sets no refusal, and ↓ leaves the two-pods choice unset", () => {
+  const { st, a, ps } = world(31), ui = { pods: {}, hab: { id: null }, screen: "habitat" }, { h } = fake(st, ui);
+  openPair(h, a); a.pairedAt = [5_000_000 - 60_000]; const e0 = st.e;
+  pairIntent(h, "rail.0", "confirm");
+  assert.equal(st.tray.length, 0, "no pod"); assert.equal(st.e, e0, "nothing spent"); assert.equal(ui.pods.view, "pair"); assert.equal(ui.pods.pair.refused, undefined, "no refusal set");
+  pairIntent(h, "rail.0", "step:down"); assert.equal(ui.pods.pair.two, undefined, "two pods stays unset");
+});
 
 test("her page's line under her name does not carry the line's copies (they stay on the pairing screen's parent chips)", () => {
   const { st, a } = world(31), v = podsBuild(model(st, { page: a.id }), pods);
