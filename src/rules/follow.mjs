@@ -9,7 +9,7 @@ import { PLACE_RECS, PHASE_PLACE } from '../data/expedition.mjs';
 import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { feed_sees } from './feed.mjs';
 import { cheb } from './cheb.mjs';
-import { HAB_NONE, REC_NOTED, TELL_RANGE } from '../data/habit.mjs';
+import { HAB_NONE, GOT_COAT, GOT_FACE, GOT_PLACE, TELL_RANGE } from '../data/habit.mjs';
 import { MSG_HAB_TELL } from '../data/codes.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { camera_shown_has } from './camera.mjs';
@@ -32,6 +32,7 @@ export function follow_pod_of(game, id, out) {
   return 0;
 }
 
+const SQUARES = GOT_COAT | GOT_FACE | GOT_PLACE;   // the three squares of a habit's record
 const lying = { cell: 0, row: 0 };
 
 // The Loika fed today whose pod lies on the ground and is not yet taken up: from nightfall until he takes her up or first light she comes
@@ -94,18 +95,18 @@ function follow_kept(game, id, lv) {
   return follow_past(game, id) === 1 && follow_heard_tile(game, id, lv) < 0 ? 0 : 1;
 }
 
-// Is the creature `i` of the place an unfed Loika whose habit plays, her tell line shown to him (game.told: named, not hiding, within the
-// tell's range when it was said) and not yet noted?
+// Is the creature `i` of the place a named Loika whose habit plays, her tell line shown to him (game.told: named, not hiding, within the
+// tell's range when it was said) and a square of her record of it still to learn? Fed or noted before does not matter.
 function told_is(game, pl, i) {
   const id = pl.cr_id[i];
   if (!game.told.has(id)) return 0;
   if (pl.cr_hab[i] === HAB_NONE || pl.cr_hide[i] !== 0 || night_is_named(game.night, id) === 0) return 0;
-  if (game.night.fed[id] !== 0 || game.night.home[id] !== 0 || (night_rec(game.night, id, pl.cr_hab[i]) & REC_NOTED) !== 0) return 0;
+  if (game.night.home[id] !== 0 || (SQUARES & ~night_rec(game.night, id, pl.cr_hab[i])) === 0) return 0;
   return cheb(pl.cr_x[i], pl.cr_y[i], game.x, game.y) <= TELL_RANGE ? 1 : 0;
 }
 
-// The nearest unfed Loika whose habit plays and is told (told_is): the line is hers from the tell until it has played, is lost or he has
-// noted it, wherever she stands on the screen. -1 for none.
+// The nearest Loika whose habit plays and is told (told_is): the line is hers from the tell until it has played, is lost or every square of
+// it is learned, wherever she stands on the screen and whoever held the line. -1 for none.
 function follow_told(game) {
   return game.phase === PHASE_PLACE ? follow_nearest(game, told_is) : -1;
 }
@@ -140,10 +141,10 @@ export function follow_told_tile(game, id) {
 export function follow_best(game, lv = null) {
   const sleeper = follow_sleeper(game);
   if (sleeper >= 0) return sleeper;
-  const kept = follow_kept(game, game.her.follow, lv);
-  if (kept === 1 && game.night.fed[game.her.follow] !== 0) return game.her.follow;
   const told = follow_told(game);
   if (told >= 0) return told;
+  const kept = follow_kept(game, game.her.follow, lv);
+  if (kept === 1 && game.night.fed[game.her.follow] !== 0) return game.her.follow;
   if (kept === 1) return game.her.follow;
   const seen = follow_screen(game);
   if (seen >= 0) return seen;
